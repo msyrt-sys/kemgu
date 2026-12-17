@@ -601,7 +601,8 @@ yuvarlanır. Alt normal sayılar ve işaretli sıfır korunur.
 `--llvm`, tip denetiminden geçen kaynağın x86_64 LLVM IR metnini
 standart çıktıya yazar. `>` ile dosyaya kaydedip Düzenle'de
 inceleyebilirsiniz. Çıktı `.ll` uzantılı LLVM IR metnidir.
-`kesirli32` sabitlerinin derleme anında hesaplanması konukta tanı ile durur.
+Sonlu `kesirli32` sabitleri de derlenir. Örneğin `0.1` değeri tek
+duyarlığa yuvarlanır. İki aday eşit uzaklıktaysa son biti çift olan seçilir.
 
 Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
 `kemgu.elf` programı `/bin`, çalışma dizini, `/KEMGU` ve

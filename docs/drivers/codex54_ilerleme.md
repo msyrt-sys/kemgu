@@ -136,3 +136,12 @@ de %1 altında. Sıfır sayaç ve tek ölçümü %1,01 yapma mutasyonları
 reddedildi. Lint geçti. Sayaçlı seride toplam süre farkı C +%2,39,
 self-host −%3,16 (`build/d54/12c.log`). Disk beklemelerini içeren
 toplam süre oynak, %1 sınırı doğrudan tanı çalışması için doğrulandı.
+
+## 13. Dalga 53 bulguları
+
+[C53-001 kapandı, C53-002 açık](codex54_bulgular.md).
+`dalga53-llvm`, `dalga53-arm`, `dalga53-ondalik`, `dalga51-acpi`,
+111 konu dizini ve lint geçti. 10.205 ondalık örneği, 4.096 mantis
+ve 14 metin denendi. Mantisi bir artıran mutasyonu iki x86 konuğu da
+IR karşılaştırmasında reddetti. Ortak metin biçimleyicisiyle son
+LLVM tekrarında iki mimari ve iki derleyici geçti.

@@ -17,6 +17,7 @@ from surec_elf import KEMGU_KESIR_ABI, KEMGU_METIN_ABI, KEMGU_ONDALIK, KEMGU_SUR
 RUNTIME = Path('runtime/mimari/arm64/kullanici/kem_llvm.kem')
 GIRIS = Path('test/kullanici/kemgu_arm_llvm.kem.in')
 KAYNAKLAR = {
+    'kesir32': 'işlev main() -> tam32 { değişken x: kesirli32 = 0.1; ver 0; }\n',
     'temel': 'işlev main() -> tam32 { ver 53; }\n',
     'fonksiyon': 'işlev kare(a:tam32) -> tam32 { ver a*a; }\nişlev main() -> tam32 { ver kare(7); }\n',
     'ondalik': 'işlev main() -> tam32 { değişken a: kesirli64=1.2345678901234567; ver 0; }\n',

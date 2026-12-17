@@ -80,7 +80,14 @@ def kos(w, derleyici, *, tekrar=0, runtime=KEMGU_ARAC_RT):
                      ("ornek.kem", "turkce.kem", "tip.kem", "sentaks.kem", "ondalik.kem")}
     veri = {ad: baytlar for ad, baytlar in kaynaklar.items() if ad != "ornek.kem"}
     if not tekrar:
-        veri["kesir32.kem"] = KESIRLI32
+        # 1 + 2^-24 ve 1 + 3*2^-24 eşit uzaklıkta, ters yönlere yuvarlanır.
+        sinir = ("işlev main() -> tam32 { " + "".join(
+            f"değişken x{i}: kesirli32 = {x}; " for i, x in enumerate((
+                "1.000000059604644775390625", "1.000000178813934326171875",
+                "1.401298464324817e-45", "5.0e-324", "-0.85", "65536.0", "0.0",
+                "3.4028234663852886e38"))) + "ver 0; }\n").encode()
+        kesirler = {"kesir32.kem": KESIRLI32, "sinir.kem": sinir}
+        veri.update(kesirler)
     usb, nvme, sata = imajlar(w, {hedef.name: hedef.read_bytes()}, dosyalar=veri,
                              ek_dizinler={"": {"ornek.kem": kaynaklar["ornek.kem"]}})
     with boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=("-nic", "none")) as (q, p, seri):
@@ -103,17 +110,18 @@ def kos(w, derleyici, *, tekrar=0, runtime=KEMGU_ARAC_RT):
             c.run(komut, host.stdout + host.stderr + cikis)
         c.run(f"calistir {PROGRAM} --llvm /ev/yok.kem",
               b"kemgu: kaynak okunamadi (sinir 1 MiB)\n[kemgu.elf pid=6 cikis=1]\n")
-        def kesir_tani(cikti):
-            assert cikti.endswith(b"kemgu: kesirli32 sabit donusumu desteklenmiyor\n"
-                                  b"[kemgu.elf pid=7 cikis=1]\n"), cikti[-200:]
-            assert b"ret i32 0\n}" not in cikti
-
-        c.run(f"calistir {PROGRAM} --llvm /ev/veri/kesir32.kem", kesir_tani)
+        for pid, (ad, veri) in enumerate(kesirler.items(), 7):
+            kaynak = w / ad
+            kaynak.write_bytes(veri)
+            ir = subprocess.check_output(["build/codegen", "--llvm", "--mimari", "x86_64-none", kaynak])
+            assert b"store float" in ir
+            c.run(f"calistir {PROGRAM} --llvm /ev/veri/{ad}",
+                  ir + f"[kemgu.elf pid={pid} cikis=0]\n".encode())
         c.run(KOMUT_DOSYA)
         c.shutdown()
     beklenen = subprocess.check_output(["build/codegen", "--llvm", "--mimari", "x86_64-none", w / "ornek.kem"])
     assert icerik(Fat(usb[1].read()), "ornek.ll") == beklenen
-    print(f"DALGA53 LLVM OK {derleyici}, 3 IR + 4 tanı + FAT belge", flush=True)
+    print(f"DALGA53 LLVM OK {derleyici}, 5 IR + 3 tanı + FAT belge", flush=True)
 
 
 if __name__ == "__main__":

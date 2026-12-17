@@ -63,6 +63,43 @@ def girdiler():
                 "9.99999999999999999e14", "0.00009999999999999999999")
 
 
+def kesir_abi(w, kaynak):
+    # Yalnız geçerli aritmetik adımları beklenir. Tanı yolu konak sınamasını durdurur.
+    tani = w / 'tani.c'
+    tani.write_text('void kdl_yazdir_hata(const char *s) { (void)s; }\n'
+                    'void sis_cik(long long k) { (void)k; __builtin_trap(); }\n')
+    lib = w / 'kesir.so'
+    subprocess.run([arac("clang"), "-O2", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC",
+                    "-DKEMGU_ONDALIK_KONAK", kaynak, "test/kullanici/kemgu_kesir_abi.c",
+                    tani, "-o", lib], check=True)
+    c = ctypes.CDLL(str(lib))
+    u = ctypes.c_uint64
+    for f in (c.__muldf3, c.__adddf3, c.__subdf3, c.__eqdf2):
+        f.argtypes = (u, u)
+        f.restype = u
+    c.__eqdf2.restype = ctypes.c_int
+    for f in (c.__floatdidf, c.__fixdfdi):
+        f.argtypes = (u,)
+        f.restype = u
+    for s in (b'', b'+1', b'0.', b'.2', b'1e', b'1e+z', b'--1', b'nan', b'1_0', None):
+        assert not c.kdl_metin_kesirli_gecerli(s)
+    for s in (b'-0', b'12.345', b'1E-5', b'-1.2e+23'):
+        assert c.kdl_metin_kesirli_gecerli(s)
+    rng = random.Random(54)
+    for _ in range(4096):
+        x = rng.uniform(0.5, 2**24)
+        a, b = bit(x), bit(float(int(x)))
+        assert c.__fixdfdi(a) == int(x) and c.__floatdidf(int(x)) == b
+        assert c.__subdf3(a, b) == bit(x - int(x))
+        assert c.__subdf3(0, a) == bit(-x)
+        assert c.__adddf3(a, a) == bit(x + x)
+        assert c.__muldf3(a, bit(0.5)) == bit(x / 2)
+        assert c.__eqdf2(a, b) == (x > int(x))
+        assert c.__eqdf2(bit(-x), bit(-float(int(x)))) == -(x > int(x))
+    assert c.__eqdf2(bit(-0.0), 0) == 0
+    print("KESIR ABI OK 4096 mantis, 14 dizgi", flush=True)
+
+
 def kos(w, kaynak):
     lib = w / "ondalik.so"
     subprocess.run([arac("clang"), "-O2", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC",
@@ -93,3 +130,4 @@ if __name__ == "__main__":
     args = ap.parse_args()
     with calisma_dizini(prefix="d53ondalik-", soket=False) as tmp:
         kos(Path(tmp), args.kaynak)
+        kesir_abi(Path(tmp), args.kaynak)
