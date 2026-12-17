@@ -62,6 +62,7 @@ def takim(w):
 
     for derleyici in ("build/kemgu", "build/codegen"):
         subprocess.run([sys.executable, "tests/qemu/dalga52_arm_token.py", derleyici], check=True)
+        subprocess.run([sys.executable, "tests/qemu/dalga53_arm_llvm.py", derleyici], check=True)
 
 
 if __name__=='__main__':

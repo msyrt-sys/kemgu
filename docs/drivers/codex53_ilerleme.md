@@ -304,3 +304,18 @@ Gerçek ARM kaydından ilerleme satırlarını silen mutasyon ve aynı
 kayıtla verilen başarısız make çıkışı ayrı ayrı reddedildi. Taramanın
 önündeki yedi altyapı testi de geçti. Ham raporlar
 `build/dalga49/yuk/tara-e_an7bgd/` ve `build/dalga53/15/` altında.
+
+## Ara tam takım 15
+
+Spark'taki ilk `make -k -j10 --output-sync=target test_tumu_olcum`
+koşusu `55b07224` üzerinde 21 dk 20 sn sürdü. Zaman raporundaki 264
+kapıdan `calistir_kapi_yuzey` ve `calistir_baremetal_diff` kırmızıydı.
+Çıkış 2. ARM aşırı abonelik kapısı geçti. Ham kayıtlar
+`build/dalga53/tam-15/` altında.
+
+ARM LLVM kâhini tam takımın mevcut ARM kullanıcı ELF kapısına
+bağlandı. Konuk aracının ortak metin kodu, onu kullanan kullanıcı
+ELF kaynaklarının yanına taşındı. Kök Makefile değişmedi.
+Kapsam denetimi 1.966 dosyanın hepsini kapsadı, bare-metal paritesi
+42/42 geçti. ARM LLVM yeni bağlantıdan, x86 LLVM kendi hedefinden
+iki derleyicide geçti. Lint yeşil.

@@ -36,6 +36,7 @@ KEMGU_LEXER = Path("selfhost/lexer.kem")
 KEMGU_SURUCU = Path("selfhost/codegen.kem")
 KEMGU_DENETIM = Path("test/kullanici/kemgu_denetim.kem.in")
 KEMGU_ARAC_RT = Path("runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem")
+KEMGU_METIN_ABI = Path("test/kullanici/kemgu_arac_metin.kem")
 KEMGU_KESIR_ABI = Path("test/kullanici/kemgu_kesir_abi.c")
 KEMGU_ONDALIK = Path("test/kullanici/kemgu_ondalik.c")
 MASA_YARDIM = Path("boot/masa_yardim.dat")
@@ -191,7 +192,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
             ek += ("runtime/mimari/x86_64/kullanici/kem_fark.kem",)
         kemgu_araci = Path(kaynak).stem == "kemgu"
         if kemgu_araci:
-            ek += (kemgu_arac_rt, "runtime/kem_arac_metin.kem")
+            ek += (kemgu_arac_rt, KEMGU_METIN_ABI)
         birlesik.write_bytes(b"".join(Path(p).read_bytes() for p in (*ORTAK, *ek, kaynak)))
         linker = Path("linker/user-x86_64.ld")
         if eski:

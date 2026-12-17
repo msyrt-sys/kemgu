@@ -12,10 +12,9 @@ from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, ORTAK, SON, disk_yaz, nesne
 from qemu_arm import hizlandirici
-from surec_elf import KEMGU_KESIR_ABI, KEMGU_ONDALIK, KEMGU_SURUCU
+from surec_elf import KEMGU_KESIR_ABI, KEMGU_METIN_ABI, KEMGU_ONDALIK, KEMGU_SURUCU
 
 RUNTIME = Path('runtime/mimari/arm64/kullanici/kem_llvm.kem')
-METIN = Path('runtime/kem_arac_metin.kem')
 GIRIS = Path('test/kullanici/kemgu_arm_llvm.kem.in')
 KAYNAKLAR = {
     'temel': 'işlev main() -> tam32 { ver 53; }\n',
@@ -26,7 +25,7 @@ KAYNAKLAR = {
 
 def elf_derle(w, derleyici, giris):
     arac_kaynak = w / 'llvm-arac.kem'
-    arac_kaynak.write_bytes(b'\n'.join(p.read_bytes() for p in (*ORTAK, RUNTIME, METIN)))
+    arac_kaynak.write_bytes(b'\n'.join(p.read_bytes() for p in (*ORTAK, RUNTIME, KEMGU_METIN_ABI)))
     derleyici_kaynak = w / 'llvm-surucu.kem'
     derleyici_kaynak.write_bytes(KEMGU_SURUCU.read_bytes() + giris.read_bytes())
     ek = ('-mgeneral-regs-only',)
