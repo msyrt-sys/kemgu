@@ -27,3 +27,30 @@ iki x86_64 kullanıcı ELF'ine bağlanır. Kâhin Python'un `float()`
 ve `repr()` gidiş dönüşünü kullanır. Metin baytları KEMGU
 konak biçiminin 15–17 hanelik `%g` kuralını izler. Bu kuralın
 tam sayı ve üs yazımı Python'un `repr()` yazımından farklıdır.
+
+## 7. Konuk ve konak performansı
+
+Spark'ta x86_64 TCG konuğunda her satır üç koşumun medyanıdır.
+Kaynak okuma ve IR çıktısı ölçüme dahil. Konuk süresi 10 ms
+tıklardan hesaplandı. Konak süresi süreç ve ölçüm aracının
+başlatılmasını da kapsar. Konuk heap üst noktası ile konak
+tepe RSS'i farklı bellek ölçüleridir.
+
+| Kaynak | ELF derleyicisi | IR (B) | Konuk tık (aralık) | Konuk (ms) | Konuk heap (B) | Konak (ms) | Konak tepe RSS (KiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 53 B | kemgu | 6.456 | 4 (3–5) | 40 | 791.552 | 1,995 | 2.244 |
+| 53 B | codegen | 6.456 | 3 (3–5) | 30 | 791.552 | 1,616 | 2.180 |
+| 4.703 B | kemgu | 17.274 | 32 (31–32) | 320 | 1.316.288 | 8,266 | 2.724 |
+| 4.703 B | codegen | 17.274 | 32 (32–32) | 320 | 1.316.288 | 5,566 | 2.724 |
+
+```sh
+python3 tests/qemu/dalga53_llvm.py build/kemgu --tekrar 3
+python3 tests/qemu/dalga53_llvm.py build/codegen --tekrar 3
+```
+
+Önceki 72 işlevli ayrıştırma fikstüründe `değer` anahtar sözcüğü
+tanımlayıcı olarak kullanılmıştı. IR ölçümü aynı ölçekte geçerli
+bir fikstür ve bir `main` işlevi kullanır. Konak RSS'i GNU
+`time` ile doğrudan ölçülür. Python sürecinden `wait4` ile
+alınan ilk ölçüm, disk imajı hazırlığında ayrılan belleği de
+saydığı için tablodan çıkarıldı.

@@ -132,3 +132,11 @@ QMP kâhini, konak IR'dan aldığı hedef üçlüsü satırını font
 kurallarından çizip iki konukta karşılaştırdı. Kısayolun Shift
 koşulunu değiştiren mutasyon iki derleyicide de IR penceresi
 denetiminde kırmızı oldu. [Örnek ekran](dalga53_ekranlar/06_llvm.png).
+
+## 7. LLVM performansı
+
+İki kaynak ve iki ELF için üçer tur ölçüldü. IR her turda
+konakla bayt bayt eşleşti. 53 B kaynak iki ELF'te 791.552 B,
+4.703 B kaynak 1.316.288 B konuk heap üst noktası verdi.
+Sıfır heap bildiren mutasyon iki konukta da reddedildi.
+[Konuk ve konak ölçümleri](dalga53_oz_barindirma.md#7-konuk-ve-konak-performansı).
