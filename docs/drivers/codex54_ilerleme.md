@@ -199,3 +199,20 @@ kayıt kopyasıyla tekrar ve iki yeni açılış geçti. Yarım günlük,
 çelişen makine, geçersiz seri tercihi uyarıldı. NVMe sınıfını
 değiştiren mutasyon reddedildi. `dalga54-model` 6/6,
 `dalga47-rapor` 8/8 ve lint geçti.
+
+## 17. İki ardışık yeşil tam takım
+
+Spark 31b0b2c5. Her turdan önce geçici dizin ve Python önbelleği
+temizlendi. `make -k -j10 --output-sync=target test_tumu_olcum` iki
+kez çıkış 0. Her iki zaman raporunda 264 kapı ve günlükte 18 ATLANDI
+izi var. `kapilar.tsv` adları eşleşti, kopyadan bir satırı silme
+ve çıkışı 1 yapma mutasyonları reddedildi.
+
+| Kayıt | İstanbul saati | Süre | Self-host kabuk RSS |
+| --- | --- | --- | --- |
+| `build/d54/son17a` | 17 Aralık 23.17–23.39 | 21 dk 21 sn | 279.892 KiB |
+| `build/d54/son17b` | 17 Aralık 23.39–18 Aralık 00.00 | 21 dk 24 sn | 279.784 KiB |
+
+[Bulgular ve donanım sınırları](codex54_bulgular.md). İki koşumda
+da kapsam dışı çekirdek ve derleyici değişikliği yok. Ek havuz
+aynı dalda sürüyor.
