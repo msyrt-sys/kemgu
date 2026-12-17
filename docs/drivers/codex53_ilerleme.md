@@ -195,3 +195,11 @@ kapatıp kendi doğrulamalarına devam ediyor. Güç onayında tuş bırakma
 olayları işleme alınmıyor. İlk karma koşuda self-host güç bildirimi
 aralıklı düştü ve üç tekil koşunun ikisi geçti. Değişiklikle güç tercihi,
 S3, grafik güncellemesi ve HTTPS bildirim kapıları iki derleyicide geçti.
+
+## Ara tam takım 10
+
+Spark yerel, `5fa0d54a`, 17 Aralık 2026 15:38:19–15:59:56 TSİ.
+`make -k -j10 --output-sync=target test_tumu_olcum` çıkış 0.
+Zaman raporu 264 kapı ve 21 dk 36 sn duvar süresi kaydetti.
+Takım başında ve sonunda etkin geçici dizin sayısı sıfırdı.
+Ham raporlar `build/dalga53/tam-10/` altında.
