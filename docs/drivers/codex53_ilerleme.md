@@ -332,3 +332,12 @@ izleniyor.
 Kırmızı veren düzenleyici kapısının ilk beş koşusu C ve self-host
 ile yeniden çalıştırıldı ve her ikisi geçti. Kapsam haritası ve lint
 de geçti.
+
+Spark'ta `69bcaf2b` üzerinde aynı komutun son tekrarı
+17 Aralık 2026 17:51:12–18:12:23 TSİ aralığında çıkış 0 verdi.
+Zaman raporunda 264 kapı ve 21 dk 10 sn duvar süresi var.
+ARM SMP aşırı abonelik, bare-metal paritesi, kaynak kapsamı ve
+iki ARM LLVM kâhini geçti. ARM kullanıcı ELF kapısı yeni iki LLVM
+koşusuyla 127,447 sn, önceki medyanı 60,080 sn. Bu süre uyarısı
+raporda yer alıyor. Geçici dizin sayısı başta ve sonda sıfırdı.
+Ham kayıtlar `build/dalga53/tam-15-yesil/` altında.
