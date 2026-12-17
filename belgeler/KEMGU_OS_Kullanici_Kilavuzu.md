@@ -242,6 +242,10 @@ Güncelleme kaynağını boş bırakabilir veya bir HTTP(S) adresi yazabilirsini
 **Esc** son onaydan önce sihirbazı kapatır ve mevcut ayarları korur.
 Son ekranda **Enter** ayarları ve ilk kullanıcıyı kaydeder.
 
+ARM64 QEMU'da sihirbaz kurulu olarak işaretlenmiş EFI diski, RAMFB
+ekranı ve VirtIO klavyeyle açılır. İlk hesap kaydedilince seri
+konsolda `giris <ad>` komutuyla oturum açın.
+
 ## Ayarlar
 
 **Ayarlar → Ekran** satırında firmware'in sunduğu çözünürlükler
@@ -608,9 +612,9 @@ Klasörde bulunan aynı adlı dosyaları korur.
 calistir /diskler/usb0p2/bin/kemgu.elf --ornekler /ev/ornekler
 ```
 
-ARM64 Model B QEMU kâhini ayrı kullanıcı ELF'inde `--token`
-çıktısını doğrular. ARM seri kabuğunun `calistir` komutu `.ks`
-betikleri içindir. [ARM64 çalıştırma koşulları ve kâhin](../docs/drivers/dalga52_oz_barindirma.md#13-arm64-kullanıcı-elfi).
+ARM64 Model B QEMU kâhinleri ayrı kullanıcı ELF'lerinde `--token`
+ve `--llvm` çıktılarını doğrular. ARM seri kabuğunun `calistir` komutu
+`.ks` betikleri içindir. [Model B ELF ve IR kâhini](../docs/drivers/dalga53_oz_barindirma.md#11-arm64-model-b).
 
 ## Düzenleyici, geçmiş ve işler
 

@@ -5,7 +5,7 @@ kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
 kullan drivers::disk::crc32::{ crc32_adim };
 kullan drivers::uygulama::hesapla::{ ifade_hesapla, ifade_bilimsel };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi, BulAkis, bul_harf };
-kullan drivers::uygulama::kullanici::{ kullanici_ad_gecerli };
+kullan drivers::uygulama::ilk_acilis::{ ilk_acilis_adlar, ilk_acilis_aciklama, ilk_acilis_varsayilan, ilk_acilis_dogrula, ilk_acilis_esp_satiri };
 kullan drivers::zaman::rtc::{ RtcAn };
 kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi, takvim_hafta_gunu, takvim_ay_adi, takvim_gun_adi, tarih_bicim, takvim_unix };
 kullan drivers::zaman::saat::{ SaatSayac, SaatIbre, saat_sayac_yeni, saat_sayac_sure, saat_sayac_cevir, saat_cift_okuma, saat_ibre };
@@ -8008,28 +8008,13 @@ işlev masa_ilk_alan(p: tam64, adim: tam32, ad: metin, aciklama: metin, ileti: m
     ver -1;
 }
 
-işlev masa_ilk_kaynak(s: metin) -> mantıksal {
-    değişken n: tam32=metin_uzunluk(s);
-    eğer n==0 veya s=="-" { ver doğru; }
-    eğer n<9 veya n>80 veya (metin_kes(s,0,7)!="http://" ve metin_kes(s,0,8)!="https://") { ver yanlış; }
-    değişken i: tam32=0;
-    iken i<n {
-        değişken c: tam32=metin_bayt(s,i) olarak tam32;
-        eğer c<33 veya c>126 { ver yanlış; }
-        i=i+1;
-    }
-    ver doğru;
-}
-
 işlev masa_ilk_kaydet(a: &değişken MasaErisim, cevap: Dizi<metin>, ilk: mantıksal,is: tam64) -> mantıksal {
     masa_ayar_sistem(a,[metin_birlestir("klavye=",dizi_al(cevap,1)),
         metin_birlestir("saat_dilimi=",dizi_al(cevap,2))],is);
     eğer a.ileti!="Ayar kaydedildi" { ver yanlış; }
     masa_ayar_ag_yaz(a,dizi_al(cevap,5),is);
     eğer a.ileti!="Ağ ayarı kaydedildi" { ver yanlış; }
-    değişken profil: metin=metin_birlestir("ilk_acilis=dil:tr klavye:",dizi_al(cevap,1));
-    profil=metin_birlestir(metin_birlestir(profil," saat:"),dizi_al(cevap,2));
-    profil=metin_birlestir(metin_birlestir(profil," kaynak:"),dizi_al(cevap,6));
+    değişken profil: metin=ilk_acilis_esp_satiri(cevap);
     masa_metin_yaz(is,profil);
     eğer sis_masa_ayar_yaz(5,is,metin_uzunluk(profil) olarak tam64)!=0 { ver yanlış; }
     eğer ilk {
@@ -8043,12 +8028,9 @@ işlev masa_ilk_kaydet(a: &değişken MasaErisim, cevap: Dizi<metin>, ilk: mant�
 işlev masa_ilk_acilis(p: tam64, ilk: mantıksal) {
     değişken a: MasaErisim=masa_erisim_oku(p+512);
     a.kurulu=doğru;
-    değişken adlar: Dizi<metin> = ["Dil","Klavye düzeni","Saat dilimi","İlk kullanıcı",
-        "Parola","Ağ","Güncelleme kaynağı","Ayarları onaylayın"];
-    değişken aciklama: Dizi<metin> = ["Türkçe", "tr-q / tr-f / us (varsayılan tr-q)",
-        "UTC veya +SS:DD", "İlk yönetici için bir hesap adı girin.", "8–128 bayt",
-        "dhcp veya IPv4/Önek Geçit DNS", "İsteğe bağlı HTTP(S) adresi", "Enter ile kaydedin."];
-    değişken cevap: Dizi<metin> = ["tr","tr-q","UTC","","","dhcp","-",""];
+    değişken adlar: Dizi<metin> = ilk_acilis_adlar();
+    değişken aciklama: Dizi<metin> = ilk_acilis_aciklama();
+    değişken cevap: Dizi<metin> = ilk_acilis_varsayilan();
     değişken adim: tam32=0;
     değişken ileti: metin="";
     iken adim<8 {
@@ -8061,23 +8043,8 @@ işlev masa_ilk_acilis(p: tam64, ilk: mantıksal) {
         } değilse {
             değişken yanit: metin=dizi_al(cevap,adim);
             eğer n>0 { yanit=metin_kes(sis_dize(p+64),0,n); }
-            eğer adim==1 veya adim==2 {
-                değişken anahtar: metin="klavye=";
-                eğer adim==2 { anahtar="saat_dilimi="; }
-                eşleş ayar_degistir(a.sistem,[metin_birlestir(anahtar,yanit)]) {
-                    hata(e)=>{ileti="Geçersiz seçim";} tamam(v)=>{}
-                }
-            } değilse eğer adim==3 {
-                eğer değil kullanici_ad_gecerli(yanit) { ileti="Geçersiz kullanıcı adı"; }
-            } değilse eğer adim==4 {
-                eğer metin_uzunluk(yanit)<8 { ileti="Parola en az 8 bayt olmalı"; }
-            } değilse eğer adim==5 {
-                eşleş ayar_ag_profili(a.sistem,yanit) {
-                    hata(e)=>{ileti="Geçersiz ağ ayarı";} tamam(v)=>{}
-                }
-            } değilse eğer adim==6 {
-                eğer değil masa_ilk_kaynak(yanit) { ileti="Geçersiz güncelleme adresi"; }
-            } değilse eğer adim==7 {
+            ileti=ilk_acilis_dogrula(adim,yanit,a.sistem);
+            eğer adim==7 {
                 eğer değil masa_ilk_kaydet(&değişken a,cevap,ilk,p+512) { ileti="Kurulum kaydedilemedi"; }
             }
             eğer metin_uzunluk(ileti)==0 {

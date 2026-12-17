@@ -203,3 +203,23 @@ Spark yerel, `5fa0d54a`, 17 Aralık 2026 15:38:19–15:59:56 TSİ.
 Zaman raporu 264 kapı ve 21 dk 36 sn duvar süresi kaydetti.
 Takım başında ve sonunda etkin geçici dizin sayısı sıfırdı.
 Ham raporlar `build/dalga53/tam-10/` altında.
+
+## 11. ARM64 paritesi
+
+Model B KVM konuğundaki `--llvm` C ELF'i 620.040 B, self-host ELF'i
+645.760 B. Her biri üç kaynağın LLVM IR'ını konak ARM hedefiyle
+birebir üretti. Eksik MiniFS dosyası ve geçersiz kip tanı ve uygun
+çıkış koduyla döndü. x86 hedef üçlüsü mutasyonu iki ELF'te ilk bayt
+karşılaştırmasında reddedildi. Model B yükleyicisi yürütülebilir
+segmentin tüm önbellek satırlarını temizliyor. Önceki ARM `--token`
+ve x86 `--llvm` kâhinleri de iki derleyicide geçti.
+
+128 MiB ARM64 EFI imajında RAMFB ve VirtIO klavye sihirbazı iki
+çekirdekte sekiz adımı çizdi. QMP iptal ve parola maskesini ölçtü.
+FAT kâhini ESP'nin önceki anahtarını, yeni ayarları ve ilk hesabın
+tuzlu parola özetini okudu. Soğuk açılışta PL011 girişi geçti.
+F2 mutasyonu iki çekirdekte önceki adımın piksel denetiminde reddedildi.
+İlk karma self-host koşusunda QMP klavye kuyruğu bir parola vuruşunu
+kaçırdı. Kâhin artık her karakterin ekranda tüketilmesini bekliyor.
+Bu düzenle self-host üç tekil tekrarın üçünü tamamladı. `dalga53-arm`
+ve x86 `dalga53-ilk-acilis` yeşil. Ham kayıtlar `build/dalga53/11/` altında.

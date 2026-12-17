@@ -141,8 +141,7 @@ def yuva_dene(w, elf, efi, saglam, *, bellek="128M", eski_yerlesim=False):
     print("ARM EFI", "kalıcı B" if saglam else "iki deneme ve A'ya geri dönüş", flush=True)
 
 
-def takim(kok, efi_128=False):
-    assert FIRMWARE.is_file(), FIRMWARE
+def efi_stub_derle(kok):
     efi = kok / "BOOTAA64.EFI"
     obj = kok / "stub.obj"
     subprocess.run(["clang", "--target=aarch64-unknown-windows", "-ffreestanding",
@@ -151,6 +150,12 @@ def takim(kok, efi_128=False):
                     "boot/efi/stub.c", "-o", obj], check=True)
     subprocess.run(["lld-link", "-subsystem:efi_application", "-entry:efi_main", "-nodefaultlib",
                     f"-out:{efi}", obj], check=True)
+    return efi
+
+
+def takim(kok, efi_128=False):
+    assert FIRMWARE.is_file(), FIRMWARE
+    efi = efi_stub_derle(kok)
     for ad in ("kemgu", "codegen"):
         w = kok / ad
         imaj = derle(w, Path("build") / ad, Path("build/kem_os_comb.kem"))

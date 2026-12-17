@@ -54,3 +54,28 @@ bir fikstür ve bir `main` işlevi kullanır. Konak RSS'i GNU
 `time` ile doğrudan ölçülür. Python sürecinden `wait4` ile
 alınan ilk ölçüm, disk imajı hazırlığında ayrılan belleği de
 saydığı için tablodan çıkarıldı.
+
+## 11. ARM64 Model B
+
+KVM konuğunda `--llvm <MiniFS-adi>` mevcut Model B ELF yükleyicisiyle
+çalışır. Ana kaynak MiniFS'nin dört baytlık adını kullanır ve 512
+bayttan küçük olmalıdır. Yordamın hedefi `aarch64-unknown-none-elf`.
+Karşılaştırma `build/codegen --llvm --mimari arm64` ile yapılır.
+
+```sh
+make -f tests/drivers/Makefile.drivers dalga53-arm
+```
+
+C ile bağlanan ELF 620.040 B, self-host ile bağlanan ELF 645.760 B.
+Yüklenen segmentler 2 MiB Model B penceresinde, yığından önce kalır.
+Ayrılan heap 917.504 B. Yükleyici yürütülebilir segmentin bütün
+önbellek satırlarını temizler. MiniFS kaynakları tamsayı dönüşü,
+çağrılı işlev ve bir `kesirli64` sabiti içerir. İki ELF de bu üç
+IR metninde konakla birebir eşleşti. Eksik dosya çıkış 1, yanlış
+kip çıkış 2 verdi. Hedef üçlüsünü x86 olarak yazan mutasyonlar ilk
+IR karşılaştırmasında reddedildi.
+
+Kurulu EFI imajı RAMFB ve VirtIO klavyeyle ilk açılış sihirbazını
+kullanır. ARM64, KEMGU'nun FAT `KEMINST` işaretli ESP'sine açılış
+ayarlarını yazar. İlk yönetici hesabı kurulduğunda PL011 kabuğu
+giriş ister. Kullanıcı özellikleri iki mimaride aynı doğrulayıcıdan geçer.

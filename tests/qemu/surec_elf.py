@@ -187,7 +187,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
             ek += ("runtime/mimari/x86_64/kullanici/kem_fark.kem",)
         kemgu_araci = Path(kaynak).stem == "kemgu"
         if kemgu_araci:
-            ek += (kemgu_arac_rt,)
+            ek += (kemgu_arac_rt, "runtime/kem_arac_metin.kem")
         birlesik.write_bytes(b"".join(Path(p).read_bytes() for p in (*ORTAK, *ek, kaynak)))
         linker = Path("linker/user-x86_64.ld")
         if eski:

@@ -1,0 +1,48 @@
+// İlk açılış adımlarının iki masaüstünde ortak olan metinleri ve doğrulaması.
+kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_degistir, ayar_ag_profili };
+kullan drivers::uygulama::kullanici::{ kullanici_ad_gecerli };
+
+genel işlev ilk_acilis_adlar() -> Dizi<metin> {
+    ver ["Dil","Klavye düzeni","Saat dilimi","İlk kullanıcı","Parola","Ağ","Güncelleme kaynağı","Ayarları onaylayın"];
+}
+genel işlev ilk_acilis_aciklama() -> Dizi<metin> {
+    ver ["Türkçe", "tr-q / tr-f / us (varsayılan tr-q)", "UTC veya +SS:DD",
+        "İlk yönetici için bir hesap adı girin.", "8–128 bayt", "dhcp veya IPv4/Önek Geçit DNS",
+        "İsteğe bağlı HTTP(S) adresi", "Enter ile kaydedin."];
+}
+genel işlev ilk_acilis_varsayilan() -> Dizi<metin> {
+    ver ["tr","tr-q","UTC","","","dhcp","-",""];
+}
+işlev ilk_acilis_kaynak(s: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n==0 veya s=="-" { ver doğru; }
+    eğer n<9 veya n>80 veya (metin_kes(s,0,7)!="http://" ve metin_kes(s,0,8)!="https://") { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer c<33 veya c>126 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+genel işlev ilk_acilis_dogrula(adim: tam32,yanit: metin,ayar: SistemAyarlari) -> metin {
+    eğer adim==1 veya adim==2 {
+        değişken anahtar: metin="klavye=";
+        eğer adim==2 { anahtar="saat_dilimi="; }
+        eşleş ayar_degistir(ayar,[metin_birlestir(anahtar,yanit)]) {
+            hata(e)=>{ver "Geçersiz seçim";} tamam(v)=>{}
+        }
+    } değilse eğer adim==3 ve değil kullanici_ad_gecerli(yanit) { ver "Geçersiz kullanıcı adı"; }
+    değilse eğer adim==4 ve metin_uzunluk(yanit)<8 { ver "Parola en az 8 bayt olmalı"; }
+    değilse eğer adim==5 {
+        eşleş ayar_ag_profili(ayar,yanit) {
+            hata(e)=>{ver "Geçersiz ağ ayarı";} tamam(v)=>{}
+        }
+    } değilse eğer adim==6 ve değil ilk_acilis_kaynak(yanit) { ver "Geçersiz güncelleme adresi"; }
+    ver "";
+}
+genel işlev ilk_acilis_esp_satiri(cevap: Dizi<metin>) -> metin {
+    değişken profil: metin=metin_birlestir("ilk_acilis=dil:tr klavye:",dizi_al(cevap,1));
+    profil=metin_birlestir(metin_birlestir(profil," saat:"),dizi_al(cevap,2));
+    ver metin_birlestir(metin_birlestir(profil," kaynak:"),dizi_al(cevap,6));
+}
