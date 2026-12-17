@@ -216,3 +216,11 @@ ve çıkışı 1 yapma mutasyonları reddedildi.
 [Bulgular ve donanım sınırları](codex54_bulgular.md). İki koşumda
 da kapsam dışı çekirdek ve derleyici değişikliği yok. Ek havuz
 aynı dalda sürüyor.
+
+## Ek 1. Bilinen makinelerle PCI karşılaştırması
+
+`rapor_oku.py` her profil için dört ayrı özelliği sayıyor.
+SMBIOS sonucu değişmiyor. Beş yapay şekil, altı model açılışı,
+iki masaüstü ve lint geçti. Q35 AHCI ve çift NVMe ile her iki
+profil de 1/4 verdi. İkinci disk puanı artırmadı. Yanlış I219
+kimliği mutasyonu reddedildi.

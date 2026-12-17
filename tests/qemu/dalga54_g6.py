@@ -22,6 +22,7 @@ def esp_ozeti(w, esp):
     satirlar = metin.splitlines()
     for beklenen in ('Açılış sayacı 1 (1 kayıt saklanıyor)', 'Son kayıtlı aşama MASAUSTU',
                      'Açılış kipi NORMAL', 'Makine ' + G6, 'Beklenip bulunamayan aygıtlar I219-LM',
+                     '  G6 Mini 1/4 — NVMe', '  M900 Tiny 1/4 — SATA',
                      'PCI denetleyicileri NVMe 2, xHCI 1, HDA 1, Ethernet 1',
                      'Geçerli panik kaydı bulunamadı'):
         assert satirlar.count(beklenen) == 1, (beklenen, satirlar)

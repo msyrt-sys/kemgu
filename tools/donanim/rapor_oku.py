@@ -183,7 +183,39 @@ def pci_kayitlari(rapor):
         yield (*aygit, baglar.get(bdf))
 
 
+# Her özellik bir kez sayılır. Sınıf eşleşmesi model kimliğini değiştirmez.
+PROFILLER = {
+    "G6 Mini": (
+        ("Q470", "0601", ("0687",)),
+        ("UHD 630", "03", ("9bc5", "9bc8")),
+        ("I219-LM", "0200", ("0d4e", "0d4c", "0d53")),
+        ("NVMe", "010802", ()),
+    ),
+    "M900 Tiny": (
+        ("Q170", "0601", ("a146",)),
+        ("HD 530", "03", ("1912",)),
+        ("I219-LM", "0200", ("156f", "15b7")),
+        ("SATA", ("0106", "0104"), ()),
+    ),
+}
+
+
+def benzerlik(kayitlar):
+    if not kayitlar:
+        return
+    yield "Bilinen makinelerle PCI benzerliği"
+    for model, ozellikler in PROFILLER.items():
+        ortak = []
+        for ad, sinif, kimlikler in ozellikler:
+            if any(tur.startswith(sinif) and (not kimlikler or
+                   (kim.startswith("8086:") and kim[5:] in kimlikler))
+                   for _, kim, tur, _, _ in kayitlar):
+                ortak.append(ad)
+        yield f"  {model} {len(ortak)}/{len(ozellikler)} — {', '.join(ortak) or 'eşleşme yok'}"
+
+
 def pci_ozeti(kayitlar):
+    yield from benzerlik(kayitlar)
     sayilar = []
     for sinif, ad in (("010802", "NVMe"), ("0c0330", "xHCI"), ("040300", "HDA"), ("0200", "Ethernet")):
         adet = sum(k[2].startswith(sinif) for k in kayitlar)

@@ -33,3 +33,15 @@ Kaynaklar [M900 ilk açılış notları](M900_Tiny_Ilk_Acilis.md),
 ve yerel PCI kataloğudur. QEMU q35, sanal e1000e ve sanal seri uç
 işletim sistemi yollarını sınar. Q470 PHY, AMT ve Sure Start fiziksel
 doğrulama gerektirir.
+
+## PCI benzerliğini okuma
+
+`python3 tools/donanim/rapor_oku.py build/tani.img` her modelde PCH,
+görüntü birimi, I219-LM kuşağı ve depolama denetleyicisi için birer
+eşleşme arar. İlk üçünde sınıf ve Intel kimliği birlikte aranır.
+Depolamada denetleyici sınıfı yeterlidir. İkinci NVMe aynı ölçütü
+yeniden saydırmaz. İki modelde de yaygın xHCI ve HDA ayrıca listelenir.
+
+Q35 üzerinde hem AHCI denetleyicisi hem NVMe bulunduğunda iki model
+de 1/4 alabilir. Bu satırlar PCI benzerliğini gösterir. `Makine`
+satırını SMBIOS, sürücü bağını tek tek PCI işlevleri belirler.
