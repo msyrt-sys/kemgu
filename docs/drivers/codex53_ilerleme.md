@@ -98,3 +98,20 @@ kâhinde reddedildi. Ham kayıtlar `build/dalga53/05/` altında.
 İki x86_64 konuk ELF'i geniş mantisli sayının ve uç değerlerin
 AST çıktısını konakla aynı verdi. Sözcük, ayrıştırma, tip denetimi,
 eksik dosya ve kaynak örnekleri regresyonları da geçti.
+
+## Ara tam takım 5
+
+Spark'ta `e3fea4d7` üzerinde
+`make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 45 sn
+sürdü ve çıkış 2 verdi. 265 kapıdan `calistir_bm_x86_guc`
+kırmızıydı. Self-host konuğu FADT yeniden başlatma satırını
+yazdıktan sonra kâhin son Enter'ın PS/2 halkasını QMP üzerinden
+okumaya çalıştı. QMP okuması zaman aşımına ulaştı. ARM SMP aşırı
+abonelik kapısı normal takımda geçti. Ham kayıtlar
+`build/dalga53/tam-5/` altında.
+
+Güç kapısı tek başına özgün haliyle üç kez geçti. Son Enter
+artık QMP'ye gönderildikten sonra kâhin QEMU'nun çıkışını bekliyor.
+Çıkış kodu, seri kayıt, tek açılış ve disk özeti denetimleri duruyor.
+Düzeltilen kapıda iki derleyicinin sekiz senaryosu geçti. Son Enter'ı
+boşlukla değiştiren mutasyon QEMU çıkışı gelmediği için reddedildi.
