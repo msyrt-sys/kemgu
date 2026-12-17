@@ -239,3 +239,75 @@ işlev arm_nvme_oku(s: &değişken NvmeDurum,bar: tam64,dma: tam64,lba: tam64,ad
     değişken p: *tam8=smp_heap_ayir(n+4095);
     ver p olarak tam64;
 }
+
+// QEMU virt alçak ECAM. Port numarası CPU adresi değildir. PCI G/Ç
+// penceresini aygıt ağacındaki ranges kaydıyla eşleştirmeden kullanma.
+küresel değişken arm_seri_taban: tam64=0;
+işlev arm_seri_kur() {
+    değişken dtb: tam64=kdtb_adres();
+    eğer kdtb_gecerli_mi(dtb)!=1 { ver; }
+    değişken dugum: tam64=kdtb_uyumlu_ara(dtb,"pci-host-ecam-generic");
+    eğer dugum==0 veya kdtb_reg(dtb,dugum,0)!=0x3f000000 veya kdtb_reg(dtb,dugum,1)<1048576 { ver; }
+    değişken r: tam64=kdtb_prop_ara(dtb,dugum,"ranges");
+    eğer r==0 veya kdtb_o64s(KDTB_UZ_SLOT)<28 veya kdtb_be32(r)!=0x01000000 veya kdtb_be64(r+4)!=0 veya
+        kdtb_be64(r+12)!=0x3eff0000 veya kdtb_be64(r+20)!=65536 { ver; }
+    değişken i: tam64=0;
+    değişken a: tam64=0;
+    iken i<256 {
+        değişken p: tam64=0x3f000000+i*4096;
+        // GIC ile aynı geri yazmasız MMIO okuması. KVM adresi de
+        // güncelleyen bir yüklemede PCI erişimini tamamlayamıyor.
+        değişken sinif: tam64=((kgic_oku32(p+8) olarak tam64)&4294967295)>>8;
+        eğer sinif!=0xffffff {
+            eğer sinif==0x070002 ve arm_gc_oku32(p)==0x00021b36 {
+                eğer a!=0 { ver; }
+                a=p;
+            }
+            // Etkin G/Ç aygıtı varsa sabit port atama.
+            değilse eğer (arm_gc_oku32(p+4)&1)!=0 { ver; }
+        }
+        i=i+1;
+    }
+    eğer a==0 { ver; }
+    değişken eski: tam64=arm_gc_oku32(a+16);
+    değişken komut: tam64=arm_gc_oku32(a+4)&65535;
+    eğer (eski&3)!=1 { ver; }
+    değişken port: tam64=eski&4294967292;
+    eğer port==0 ve (komut&1)==0 {
+        port=4096;
+        arm_gc_yaz32(a+16,port|1);
+    }
+    eğer port<256 veya port>65528 veya (port&7)!=0 { ver; }
+    arm_gc_yaz32(a+4,komut|1);
+    kem_dma_bariyeri();
+    değişken u: tam64=0x3eff0000+port;
+    değişken once: tam32=kis_buf_oku8(u,7);
+    kis_buf_yaz8(u,7,90); kem_dma_bariyeri();
+    değişken ilk: tam32=kis_buf_oku8(u,7);
+    kis_buf_yaz8(u,7,165); kem_dma_bariyeri();
+    değişken son: tam32=kis_buf_oku8(u,7);
+    kis_buf_yaz8(u,7,once);
+    eğer ilk!=90 veya son!=165 {
+        arm_gc_yaz32(a+4,komut); arm_gc_yaz32(a+16,eski); ver;
+    }
+    kis_buf_yaz8(u,3,3); kis_buf_yaz8(u,1,0);
+    kis_buf_yaz8(u,3,131); kis_buf_yaz8(u,0,1); kis_buf_yaz8(u,1,0);
+    kis_buf_yaz8(u,3,3); kis_buf_yaz8(u,2,7); kis_buf_yaz8(u,4,3);
+    güvensiz { arm_seri_taban=u; }
+}
+
+çıplak işlev arm_seri_yaz(b: tam32) {
+    eğer arm_seri_taban==0 { ver; }
+    değişken n: tam32=0;
+    iken n<1000 {
+        kem_dma_bariyeri();
+        eğer (kis_buf_oku8(arm_seri_taban,5)&32)!=0 { kis_buf_yaz8(arm_seri_taban,0,b); ver; }
+        n=n+1;
+    }
+}
+
+çıplak işlev arm_seri_oku(taban: tam64) -> tam32 {
+    eğer (vblk_o32(taban+24)&16)==0 { ver vblk_o32(taban)&255; }
+    eğer arm_seri_taban!=0 ve (kis_buf_oku8(arm_seri_taban,5)&1)!=0 { ver kis_buf_oku8(arm_seri_taban,0); }
+    ver -1;
+}

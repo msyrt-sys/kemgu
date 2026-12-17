@@ -88,3 +88,14 @@ iki turda da reddedildi. Sınır doğrusal, tek yardımcı işlevli tam32.
 İki derleyici, iki kaynak ve üç tekrarda 12/12 konuk IR metni
 konakla eşleşti. [Süre ve bellek tablosu](dalga54_oz_barindirma.md#konukta-derleme-süresi-ve-bellek).
 Ölçüm kaydında 6.456 yerine 6.455 bayt verilince tablo üretimi reddetti.
+
+## 10. ARM64 seri paritesi
+
+`dalga54-arm` iki derleyici ve iki arayüz ile 4/4 geçti. QEMU virt
+`highmem-ecam=off` ve GICv3/KVM altında aygıt ağacındaki alçak
+ECAM ve G/Ç aralığı doğrulanır. Tek QEMU PCI 16550 varsa ve başka
+etkin port aygıtı yoksa PL011 ve PCI aynı çıktıyı verdi. İki giriş
+de kabukta sınandı. Sınıf mutasyonunda QMP iki kez atanmamış BAR
+gördü. İlk KVM denemesinin adres geri yazmalı okuması yerine GIC'in
+mevcut MMIO okuması kullanıldı. Bare-metal parite 42/42, tip kapısı
+415 ve 25 muaf, QEMU çekirdek ARM 2/2 x86 1/1, lint geçti.
