@@ -145,3 +145,29 @@ toplam süre oynak, %1 sınırı doğrudan tanı çalışması için doğruland�
 ve 14 metin denendi. Mantisi bir artıran mutasyonu iki x86 konuğu da
 IR karşılaştırmasında reddetti. Ortak metin biçimleyicisiyle son
 LLVM tekrarında iki mimari ve iki derleyici geçti.
+
+## 14. x86 SMP ve ağ yük taraması
+
+Spark 22.23–22.52 TSİ. Dalga 53 gibi seçili kapı başına bir tur.
+`make -f tests/drivers/Makefile.drivers yuk-taramasi` ile
+`YUK_TARAMA_SECENEKLERI` içinde `--tur 1 --cpu A B` ve her kapı için
+`--kapi` kullanıldı. Her çiftte iki yük konuğu, CPU doluluğu
+%95,5–100. Alt tarifler üst kapı içinde sayıldı. ARM ile ortak
+`ag_iki` taramanın dışında kaldı. Ham plan `build/d54/yuk/plan`,
+CSV dizinleri `build/dalga49/yuk/tara-*` altında.
+
+| CPU | x86 kapıları | Hata/tur | QEMU | Kayıt son eki |
+| --- | --- | --- | --- | --- |
+| 5, 6 | smp_surec | 0/1 | 32 | wz4ewcva |
+| 7, 8 | SMP ap, bellek, ipi, keşif, kilit, paralel, sağlamlık, tik, tlb | 0/9 | 47 | 44qmt89y |
+| 9, 15 | ağ araç, L3, parça, sağlamlık, UDP, soket | 0/6 | 26 | w_k6to7_ |
+| 16, 17 | HTTP, TCP kayıp, seçenek, temel, verim | 0/5 | 22 | gjlbw3ey |
+| 18, 19 | ağ PC, e1000, NTP, paket, TFTP teşhis, USB ağ, ağ dayanıklılık | 0/7 | 50 | wgwov35b |
+
+Toplam 28 kapı ve 177 QEMU. Süre sınırında doğrulanan üç kısmi
+koşu var. Dört vCPU bellek C 54.006/54.006, self-host 54.416/54.416
+olay, iki imajda da 50 süreç tekrarında sızıntı yok. Kilit dört
+vCPU'da iki kez dört milyon, sekiz vCPU'da self-host sekiz milyon
+işlemi bitirdi. C sekiz vCPU'da 3.181.711 işleme ulaştı. Her iki
+SMP kapısında kayıt kopyasından ilerleme satırlarını ve QEMU izini
+ayrı ayrı silen dört mutasyon reddedildi. 28 ham kayıt tekrar okundu.
