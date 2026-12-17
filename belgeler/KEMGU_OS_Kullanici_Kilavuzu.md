@@ -1309,6 +1309,17 @@ yaz /ev/tab/alfa.txt ilk
 yaz /ev/tab/alfa2.txt ikinci
 ```
 
+`kaynak` ile yüklenen betik işlevleri de komut adının ilk
+sözcüğünde tamamlanır. Örnekte işlev betiğini yükleyin, `d52s`
+yazıp Tab'a basın. `d52say` ve `d52satir` listelenir, önek
+`d52sa` olur. `y bir` ekleyip Enter'a basınca `say:bir`
+yazılır. `calistir` işlevleri betiğin çalıştığı süre boyunca tutar.
+
+<!-- dalga52-kapi: tests/qemu/dalga35_tab_kahin.py -->
+```text
+kaynak /ev/veri/d52sekme.ks
+```
+
 ### Ondalık hesap ve metin biçimleme
 
 `hesap --kayan` dokuz anlamlı basamaklı ondalık kayan nokta kullanır.

@@ -2763,6 +2763,16 @@ _dalga52-betik-iz: $(X86_KAHIN_ON)
 	  python3 -B tests/qemu/dalga31_betik_kahin.py --derleyici build/$$d || exit $$?; \
 	done
 
+.PHONY: dalga52-betik-tab _dalga52-betik-tab
+test-drivers: dalga52-betik-tab
+dalga52-betik-tab:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-betik-tab
+
+_dalga52-betik-tab: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  python3 -B tests/qemu/dalga35_tab_kahin.py --derleyici build/$$d || exit $$?; \
+	done
+
 .PHONY: dalga52-arama _dalga52-arama
 test-drivers: dalga52-arama
 dalga52-arama:

@@ -300,3 +300,14 @@ Bu iki koşumun ardından ek havuza geçildi.
   reddedildi. Kesinti, eski yedek ve RTC yedek kapıları geçti.
   Derleme belleği kapısında self-host tepe RSS 278.960 KiB oldu.
   Kılavuz, yardım ve lint geçti. Ham kayıtlar `build/dalga52/ek2/`.
+
+## Ek 3. Betik işlevlerinde Tab tamamlama
+
+- Kabuğun mevcut işlev adayları kullanıldı. Yeni kâhin `calistir`
+  bitince geçici işlevin istemde bulunmadığını, `kaynak` sonrasında
+  iki adayın listelendiğini ve ortak önekin tamamlandığını doğruladı.
+  İmleç komut adındayken tek aday argümanları korudu.
+- `make -f tests/drivers/Makefile.drivers dalga52-betik-tab` iki
+  derleyicide geçti. İşlev adaylarını çıkaran mutasyon iki
+  derleyicide aday listesi denetiminde reddedildi. Kılavuz,
+  gömülü yardım ve lint geçti. Ham kayıtlar `build/dalga52/ek3/`.
