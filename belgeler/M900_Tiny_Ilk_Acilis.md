@@ -24,6 +24,21 @@ dd if=build/m900-tiny.img of=/dev/sdX bs=4M conv=fsync status=progress
 3. **F12** menüsünden USB belleğin UEFI girdisini seçin. İç SSD'yi önyükleme sırasında seçmeyin.
 4. KEMGU açılış ekranından sonra masaüstünü veya `>` kabuk istemini bekleyin. Kabukta `donanim rapor`, SMBIOS bilgileri ve PCI sürücülerinin bağlanma durumlarıyla birlikte `MAKINE Lenovo ThinkCentre M900 Tiny (10FL)` satırını gösterir.
 
+## İlk açılış kontrol listesi
+
+- [ ] `build/m900-tiny.img` imajını oluşturun. [USB imajı](#usb-imajı) bölümündeki aygıt denetimini tamamlayın.
+- [ ] [BIOS](#bios) ayarlarını kontrol edin. F12 menüsünde önce dağıtım USB'sinin UEFI girdisini seçin. Kurulumdan sonra kurulu KEMGU hedefini kendi UEFI girdisinden açın.
+- [ ] [Sihirbazda](#kurulu-sistemde-ilk-açılış-sihirbazı) Türkçe dili, klavye düzenini ve UTC farkını onaylayın. İlk yönetici gerekiyorsa hesap adını girin ve parolanın yıldızlarla gösterildiğini kontrol edin.
+- [ ] DHCP veya ağınız için hazırlanmış statik profili seçin. Çevrimdışı ilk açılış için DHCP'yi seçip güncelleme kaynağını boş bırakabilirsiniz. Son ekranda **Enter** ile kaydedin.
+- [ ] [Ekran ayarlarında](#çözünürlüğü-seçme-ve-geri-alma) UEFI kipini önizleyin. Görüntüyü okuyabiliyorsanız 15 saniye içinde **Enter** ile onaylayın. Görüntü kaybolursa süre dolunca önceki kipin geri gelmesini bekleyin.
+- [ ] Kapatıp yeniden açın. Hesapla oturum açın ve klavye, saat farkı ve çözünürlüğü doğrulayın. Açılış veya görüntü sorunu varsa [tanı kaydını](#tanıyı-başka-bilgisayarda-okuma) saklayın.
+
+Çevrimdışı kurulum ve ilk oturum akışı, sanal SATA diski ve USB klavye ile C ve self-host QEMU imajlarında doğrulandı. Geliştirme bilgisayarında aynı QEMU sınamasını çalıştırabilirsiniz.
+
+```sh
+make -f tests/drivers/Makefile.drivers dalga53-m900
+```
+
 ## Kurulu sistemde ilk açılış sihirbazı
 
 Dağıtım USB'si deneme masaüstünü açar. Sihirbazı görmek için KEMGU'nun

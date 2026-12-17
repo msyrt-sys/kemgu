@@ -341,3 +341,17 @@ iki ARM LLVM kâhini geçti. ARM kullanıcı ELF kapısı yeni iki LLVM
 koşusuyla 127,447 sn, önceki medyanı 60,080 sn. Bu süre uyarısı
 raporda yer alıyor. Geçici dizin sayısı başta ve sonda sıfırdı.
 Ham kayıtlar `build/dalga53/tam-15-yesil/` altında.
+
+## 16. M900 ilk açılış kontrol listesi
+
+M900 kılavuzu, dağıtım USB'si ile kurulu hedefin UEFI girişlerini,
+çevrimdışı DHCP ve boş kaynak seçimini, hesabı, GOP onayı ve geri
+almasını, yeniden açılışı ve tanı kaydını altı adımda topluyor.
+Ayrıntılara ve ekran görüntülerine mevcut bölümlerden ulaşılıyor.
+
+`dalga53-m900`, C ve self-host QEMU imajlarında 1024×768 GOP,
+AHCI SATA ve USB klavyeyle iptali, doğrulamayı, FAT kayıtlarını ve
+ilk oturumu geçti. Kılavuzun beş bölüm bağlantısı, ekran dosyaları
+ve koşum hedefi doğrulandı. Bozuk ekran bölümü bağlantısı ile hatalı
+make hedefi mutasyonları reddedildi. Lint yeşil. Ham kayıtlar
+`build/dalga53/16/` altında.
