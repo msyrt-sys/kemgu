@@ -10,7 +10,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from bekle import bekle, qmp_baglan, seri_oku
+from bekle import BeklemeAsimi, bekle, qmp_baglan, seri_oku
+from cpu_cekisme import yuk_taramasi
 from dalga12_imaj import images
 from dalga12_kahin import Console, Qmp, boot
 
@@ -310,9 +311,21 @@ def kilit(q, p, seri, w, sim, adet, tekrar, sure):
         return seri_sonu, (bilet, durum)
 
     desen = rb"^SMP_KILIT ([a-fA-F0-9]+) ([a-fA-F0-9]+) ([a-fA-F0-9]+)$"
-    veri, _ = bekle("bütün çekirdeklerin bilet stresi", durum,
-                    lambda v: re.search(desen, v[0], re.MULTILINE) or b"KILIT TERS SIRA" in v[0] or b"\nPANIK " in v[0] or b"\nISTISNA tip=" in v[0],
-                    sure=sure, aralik=.5, surec=p)
+    try:
+        veri, _ = bekle("bütün çekirdeklerin bilet stresi", durum,
+                        lambda v: re.search(desen, v[0], re.MULTILINE) or b"KILIT TERS SIRA" in v[0] or b"\nPANIK " in v[0] or b"\nISTISNA tip=" in v[0],
+                        sure=sure, aralik=.5, surec=p)
+    except BeklemeAsimi as hata:
+        if not yuk_taramasi() or hata.kod is not None:
+            raise
+        q.call("stop")
+        adr = sayac(q, w, sim["smp_kilit_alan"])
+        assert adr and time.monotonic() - son_ilerleme <= 35
+        assert not smp_hata(seri)
+        ham = bellek(q, w, adr, 256 + adet * 64)
+        kilit_kismi_dogrula(ham, adet, tekrar)
+        print("YUK_ILERLEME sure-siniri", flush=True)
+        return
     es = re.search(desen, veri, re.MULTILINE)
     assert es, veri[-800:]
     adr, n, toplam = (int(x, 16) for x in es.groups())
@@ -329,6 +342,26 @@ def kilit(q, p, seri, w, sim, adet, tekrar, sure):
     assert sum(beklemeler) > 0, beklemeler
     print(f"SMP kilit {adet}: toplam={gercek}, bilet={sunulan}, çekirdek başı bekleme={beklemeler}, "
           f"host süre={time.monotonic()-bas:.3f} sn", flush=True)
+    if yuk_taramasi():
+        print("YUK_ILERLEME tamam", flush=True)
+
+
+def kilit_kismi_dogrula(ham, adet, tekrar):
+    sonraki, sunulan, _, sahip = struct.unpack_from("<IIQQ", ham)
+    toplam, deneme, basladi, bitti = struct.unpack_from("<4Q", ham, 128)
+    assert (deneme, basladi, bitti) == (1, 1, 0) and 0 < toplam < adet * tekrar
+    # Ön sınamalar üç bilet tüketir. Duran görüntüde mevcut sahip henüz
+    # bırakmadıysa sayacı sunulan biletten bir iş ileride olabilir.
+    assert sunulan in (toplam + 2, toplam + 3), ("bilet/sayaç", sunulan, toplam)
+    assert 0 <= sonraki - sunulan <= adet and 0 <= sahip <= adet
+    yerel_biten = 0
+    for i in range(adet):
+        hazir, biten, ortak = struct.unpack_from("<3Q", ham, 256 + i * 64)
+        assert hazir == 1 and biten in (0, tekrar) and ortak in (0, 8192)
+        assert not biten or ortak == 8192
+        yerel_biten += biten
+    assert yerel_biten <= toplam
+    print(f"SMP kilit örneği {adet}: sayaç={toplam}, bilet={sunulan}/{sonraki}", flush=True)
 
 
 def ipi(q, p, seri, w, sim, adet):
@@ -390,20 +423,68 @@ def cerceve_haritasi(q, w, sim):
                                      sayac(q, w, sim["uefi_surec_ayirici"]))
 
 
+def smp_hata(seri):
+    return re.search(rb"^\s*(?:PANIK |ISTISNA tip=|KILIT TERS SIRA)", seri_oku(seri), re.M)
+
+
+def bellek_izi_dogrula(iz, n, *, tamam=True):
+    sahipler, sayaclar, zirve = {}, [0] * n, 0
+    for (veri,) in struct.iter_unpack("<Q", iz):
+        sayfa, no = veri >> 8, (veri >> 1) & 127
+        assert 0 < sayfa < 65536 and no < n
+        if veri & 1:
+            assert sayfa not in sahipler, ("iki canlı sahip", sayfa, no)
+            sahipler[sayfa] = no
+            zirve = max(zirve, len(sahipler))
+        else:
+            assert sahipler.pop(sayfa, None) == no, ("iade eden sahip", sayfa, no)
+            sayaclar[no] += 1
+    if tamam:
+        assert not sahipler and sayaclar == [10000] * n and zirve == n
+    else:
+        assert 0 < sum(sayaclar) and max(sayaclar) <= 10000 and zirve == n
+    return sayaclar, zirve
+
+
 def bellek_stresi(q, p, seri, w, sim, n):
     adr = bekle("sahiplik deneyinin fiziksel adresi", lambda: sayac(q, w, sim["smp_bellek_olcum"]),
                 sure=20, surec=p)
     once, ilk = cerceve_haritasi(q, w, sim)
     assert sayac(q, w, adr+8) == ilk
     q.call("human-monitor-command", {"command-line": "o /b 0x3ff 0xa1"})
+    son_olay, son_ilerleme = 0, time.monotonic()
 
     def durum():
+        nonlocal son_olay, son_ilerleme
         ham = bellek(q, w, adr, 128+64*n)
         durumlar = [struct.unpack_from("<q", ham, 128+j*64)[0] for j in range(n)]
         assert min(durumlar) >= 0, ("çerçeve/heap sahipliği", durumlar)
+        if yuk_taramasi():
+            olay = struct.unpack_from("<Q", ham)[0]
+            if olay > son_olay:
+                son_olay, son_ilerleme = olay, time.monotonic()
         return ham if struct.unpack_from("<Q", ham, 32)[0] else None
 
-    ham = bekle("çekirdek başına on bin çerçeve", durum, sure=150, aralik=.1, surec=p)
+    try:
+        ham = bekle("çekirdek başına on bin çerçeve", durum, sure=150, aralik=.1, surec=p)
+    except BeklemeAsimi as hata:
+        if not yuk_taramasi() or hata.kod is not None:
+            raise
+        q.call("stop")
+        assert not durum() and time.monotonic() - son_ilerleme <= 35
+        assert not smp_hata(seri)
+        olay = sayac(q, w, adr)
+        assert 0 < olay < n * 20000
+        iz = bellek(q, w, adr + 528384, olay * 8)
+        # Her işçi bir kayıt yeri ayırıp henüz yazmamış olabilir.
+        # Tam bir ön ek olmadan ver/iade sırası hakkında karar verme.
+        kayitlar = struct.unpack(f"<{olay}Q", iz)
+        assert kayitlar.count(0) <= n
+        sinir = kayitlar.index(0) if 0 in kayitlar else olay
+        sayaclar, zirve = bellek_izi_dogrula(iz[:sinir * 8], n, tamam=False)
+        print(f"SMP bellek örneği {n}: {sayaclar} ver/iade, canlı zirvesi={zirve}, iz={sinir}/{olay}", flush=True)
+        print("YUK_ILERLEME sure-siniri", flush=True)
+        return
     bekle("bellek son işareti", lambda: seri_oku(seri), lambda s: b"\nSMP_BELLEK " in s,
           sure=3, surec=p)
     son, bos = cerceve_haritasi(q, w, sim)
@@ -417,21 +498,12 @@ def bellek_stresi(q, p, seri, w, sim, n):
     assert len({heap for _, _, _, heap in yuvalar}) == n
     assert not any(bellek(q, w, adr+4096, 524288)), "iade edilmemiş sahiplik"
     iz = bellek(q, w, adr+528384, olay*8)
-    sahipler, sayaclar, zirve = {}, [0]*n, 0
-    for (veri,) in struct.iter_unpack("<Q", iz):
-        sayfa, no = veri >> 8, (veri >> 1) & 127
-        assert 0 < sayfa < 65536 and no < n
-        if veri & 1:
-            assert sayfa not in sahipler, ("iki canlı sahip", sayfa, no)
-            sahipler[sayfa] = no
-            zirve = max(zirve, len(sahipler))
-        else:
-            assert sahipler.pop(sayfa) == no
-            sayaclar[no] += 1
-    assert not sahipler and sayaclar == [10000]*n and zirve == n
+    sayaclar, zirve = bellek_izi_dogrula(iz, n)
     q.call("human-monitor-command", {"command-line": "o /b 0x3ff 0xa2"})
     print(f"SMP bellek {n}: {sayaclar} ver/iade, canlı zirvesi={zirve}, "
           f"boş çerçeve {ilk}→{bos}, bit eşlemi aynı, kilit edinimi çerçeve={f1-f0} heap={h1-h0}", flush=True)
+    if yuk_taramasi():
+        print("YUK_ILERLEME tamam", flush=True)
 
 
 def tlb(q, p, seri, w, sim, n):

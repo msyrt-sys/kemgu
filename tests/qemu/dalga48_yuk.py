@@ -30,7 +30,8 @@ ATLAMA = re.compile(
 # Dalga 49'da 8257x/igb ve RTL8139 koşularını ayrı çalışma yürütür.
 DALGA49_AYRI = {'calistir_bm_x86_nic_matris'}
 SMP_ILERLEME = {'calistir_arm_smp', 'calistir_arm_smp_kilit',
-                 'calistir_arm_smp_paralel', 'calistir_arm_smp_asiri'}
+                 'calistir_arm_smp_paralel', 'calistir_arm_smp_asiri',
+                 'calistir_bm_x86_smp_kilit', 'calistir_bm_x86_smp_bellek'}
 ILERLEME = re.compile(r'^YUK_ILERLEME (tamam|sure-siniri|bant-disi|esik-disi)$', re.MULTILINE)
 ACILIS = 'calistir_bm_x86_acilis_suresi'
 BASARIM = {ACILIS}
