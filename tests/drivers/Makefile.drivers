@@ -2734,6 +2734,11 @@ _dalga53-llvm: $(X86_KAHIN_ON)
 	  python3 -B tests/qemu/dalga53_llvm.py build/$$d || exit $$?; \
 	done
 
+.PHONY: dalga53-ondalik
+test-drivers: dalga53-ondalik
+dalga53-ondalik:
+	@python3 -B tests/qemu/dalga53_ondalik.py
+
 .PHONY: dalga52-yedek _dalga52-yedek
 dalga52-yedek:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-yedek

@@ -83,3 +83,18 @@ eksik kaynakta IR üretmeden çıkış 1 ile sonlandı. Geçici
 [fizibilite kaydında](dalga53_oz_barindirma.md) yer alır.
 IR sonuna bir satır sonu ekleyen mutasyon iki ELF'te de bayt
 karşılaştırmasında reddedildi. Ham kayıtlar `build/dalga53/04/` altında.
+
+## 5. Binary64 ondalık dönüşümü
+
+Konuk çalışma zamanı ondalık sözcüğü tamsayılarla binary64'e
+yuvarlıyor. Sonucu konak çalışma zamanının 15, 16 ve 17 hanelik
+`%g` adımlarıyla biçimliyor. Python, 10.000 rastgele binary64
+örüntüsü dahil 10.205 girdiyi denetledi. Her girdide `float()` ile
+bit örüntüsü, gidiş dönüş ve metnin bütün baytları eşleşti.
+Korpus işaretli sıfırı, en büyük sonlu değeri, alt normalleri,
+çok uzun mantisleri, taşmayı ve iki değerin tam ortasını kapsadı.
+Tam ortada tek değerin yukarı yuvarlanmasını kaldıran mutasyon
+kâhinde reddedildi. Ham kayıtlar `build/dalga53/05/` altında.
+İki x86_64 konuk ELF'i geniş mantisli sayının ve uç değerlerin
+AST çıktısını konakla aynı verdi. Sözcük, ayrıştırma, tip denetimi,
+eksik dosya ve kaynak örnekleri regresyonları da geçti.

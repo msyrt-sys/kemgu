@@ -21,3 +21,9 @@ Bağlayıcıda görülen yerleşikler `metin_kesirli_gecerli`,
 `metin_kesirli`, `kesirli_metin` ve `__adddf3` gibi on
 yazılım aritmetiği işlevidir. Konuk bu yola girerse tanı verip
 çıkış 1 ile durur. Hedeflenen küçük IR örnekleri bu yolu kullanmaz.
+
+Binary64 sözcük dönüşümü için aynı C yordamı konak kâhinine ve
+iki x86_64 kullanıcı ELF'ine bağlanır. Kâhin Python'un `float()`
+ve `repr()` gidiş dönüşünü kullanır. Metin baytları KEMGU
+konak biçiminin 15–17 hanelik `%g` kuralını izler. Bu kuralın
+tam sayı ve üs yazımı Python'un `repr()` yazımından farklıdır.

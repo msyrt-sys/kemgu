@@ -32,6 +32,11 @@ DENETIM = {
     "tip.kem": 'işlev main() -> tam32 { ver "hata"; }\n'.encode(),
     "sentaks.kem": "işlev main() -> tam32 { ver 0 }\n".encode(),
     "hane.kem": "işlev main() -> tam32 { değişken e: kesirli64 = 1.2345678901234567; ver 0; }\n".encode(),
+    "uc.kem": (
+        "işlev main() -> tam32 { değişken a: kesirli64 = 5.0e-324; "
+        "değişken b: kesirli64 = 1.7976931348623157e308; "
+        "değişken c: kesirli64 = -0.0; ver 0; }\n"
+    ).encode(),
 }
 
 
@@ -69,7 +74,7 @@ def konuk(w, derleyici, rt, olc, tekrar):
         pid = 1
         orta = tuple(OLCUM_KAYNAGI) if olc else ()
         for kip, adlar in (("--token", (*KAYNAKLAR, *orta)),
-                            ("--parse", ("ornek.kem", "turkce.kem", "ondalik.kem", *orta)),
+                            ("--parse", ("ornek.kem", "turkce.kem", "ondalik.kem", "hane.kem", "uc.kem", *orta)),
                             ("--check", ("ornek.kem", "turkce.kem", "tip.kem", "sentaks.kem"))):
             for ad in adlar:
                 adet = tekrar if olc and kip != "--check" and ad in ("ornek.kem", "orta.kem") else 1
@@ -103,7 +108,6 @@ def konuk(w, derleyici, rt, olc, tekrar):
             ("--token /ev/yok.kem", b"kemgu: kaynak okunamadi (sinir 1 MiB)\n", 1),
             ("--yok /ev/ornek.kem",
              b"Kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem> veya kemgu --ornekler <dizin>\n", 2),
-            ("--parse /ev/veri/hane.kem", b"kemgu: ondalik bicim siniri\n", 1),
         ):
             c.run(f"calistir {PROGRAM} {arg}", tani + f"[kemgu.elf pid={pid} cikis={kod}]\n".encode())
             pid += 1

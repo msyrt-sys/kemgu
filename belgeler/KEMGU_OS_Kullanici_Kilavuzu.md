@@ -559,8 +559,8 @@ calistir /diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem
 `--token` sözcük türünü, satırı, sütunu, bayt ofsetini ve uzunluğunu
 tab ayrımlı olarak yazar. `--parse` düz sözdizimi ağacını, `--check`
 tanı kodunu ve konumunu ya da `OK` sonucunu verir. Kaynak en çok
-1 MiB olabilir. Ondalık ayrıştırma 15 anlamlı basamak ve −99 ile +99
-arasındaki bilimsel gösterim üssünü destekler. Sınırı aşan sayı hata verir.
+1 MiB olabilir. Ondalık sabitler binary64'e en yakın değere
+yuvarlanır. Alt normal sayılar ve işaretli sıfır korunur.
 
 `--llvm`, tip denetiminden geçen kaynağın x86_64 LLVM IR metnini
 standart çıktıya yazar. `kesirli32` sabitlerinin derleme anında

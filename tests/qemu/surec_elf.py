@@ -37,7 +37,9 @@ KEMGU_SURUCU = Path("selfhost/codegen.kem")
 KEMGU_DENETIM = Path("test/kullanici/kemgu_denetim.kem.in")
 KEMGU_ARAC_RT = Path("runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem")
 KEMGU_KESIR_ABI = Path("test/kullanici/kemgu_kesir_abi.c")
-KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, KEMGU_KESIR_ABI, Path("selfhost/konak.kem"))
+KEMGU_ONDALIK = Path("test/kullanici/kemgu_ondalik.c")
+KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, KEMGU_KESIR_ABI,
+                   KEMGU_ONDALIK, Path("selfhost/konak.kem"))
 METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir", "fark", "degistir", "alanla"}
 # Aynı adlar ELF içinde kendi kullanıcı çalışma zamanından çözülebilir.
 KULLANICI_SEMBOLLERI = {
@@ -237,12 +239,13 @@ def kemgu_arac_nesneleri(derleyici, w):
             subprocess.run([arac("llvm-objcopy"), "--redefine-sym", f"main={giris}", nesne], check=True)
         subprocess.run([arac("llvm-objcopy"), "--keep-global-symbol", giris, nesne], check=True)
         yield nesne
-    abi = w / "kemgu-kesir.o"
-    subprocess.run([arac("clang"), "-target", "x86_64-unknown-none", "-ffreestanding",
-                    "-mgeneral-regs-only", "-Wall", "-Wextra", "-Werror", "-O2",
-                    "-ffunction-sections", "-fdata-sections", "-c", KEMGU_KESIR_ABI, "-o", abi],
-                   check=True)
-    yield abi
+    for kaynak in (KEMGU_KESIR_ABI, KEMGU_ONDALIK):
+        nesne = w / kaynak.with_suffix(".o").name
+        subprocess.run([arac("clang"), "-target", "x86_64-unknown-none", "-ffreestanding",
+                        "-mgeneral-regs-only", "-Wall", "-Wextra", "-Werror", "-O2",
+                        "-ffunction-sections", "-fdata-sections", "-c", kaynak, "-o", nesne],
+                       check=True)
+        yield nesne
 
 
 def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci=False):
