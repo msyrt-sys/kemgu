@@ -423,3 +423,17 @@ Terminal pikselinde reddedildi. Sürükleme kapısı ve lint yeşil.
 Ham kayıtlar `build/dalga53/20/` altında.
 
 [1024×768 simge yerleşimi](dalga53_ekranlar/20_simge_duzeni.png)
+
+## Ek havuz sonrası tam takım
+
+Spark'ta `6d94f969` üzerinde
+`make -k -j10 --output-sync=target test_tumu_olcum`, 17 Aralık
+2026 19:25:32–19:47:12 TSİ aralığında çıkış 0 verdi. Zaman raporunda
+264 kapı ve 21 dk 39 sn duvar süresi var. Self-host kabuk derlemesi
+279.316 KiB tepe RSS ile 280.000 KiB tavanının altında kaldı.
+Geçici dizin sayısı başta ve sonda sıfırdı. Eski geçici çıktılar
+koşu dizinlerinin `temizlenenler/` klasörlerine taşındı.
+
+67 değişiklik yolu kapsam listesine uyuyor. Görev dosyası ilk
+commit ile aynı, on PNG doğrulandı ve lint yeşil. Ham kayıtlar
+`build/dalga53/tam-son/` ile `build/dalga53/teslim/` altında.
