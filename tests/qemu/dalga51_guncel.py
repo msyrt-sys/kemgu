@@ -122,6 +122,9 @@ def dene(kok, derleyici, grafik=False):
                 c = acilis_konsolu(w, q, p, seri)
                 assert b"KEMGU EFI ESP A IMI" in seri.read_bytes()
                 if grafik:
+                    from dalga53_ilk_acilis import sihirbazi_gec
+
+                    sihirbazi_gec(c)
                     arayuzden_guncelle(c, ip)
                 else:
                     assert b"AG AYAR OK" in komut(c, "ag ayarla 10.0.2.15/24 10.0.2.2")

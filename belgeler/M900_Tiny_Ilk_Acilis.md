@@ -24,6 +24,46 @@ dd if=build/m900-tiny.img of=/dev/sdX bs=4M conv=fsync status=progress
 3. **F12** menüsünden USB belleğin UEFI girdisini seçin. İç SSD'yi önyükleme sırasında seçmeyin.
 4. KEMGU açılış ekranından sonra masaüstünü veya `>` kabuk istemini bekleyin. Kabukta `donanim rapor`, SMBIOS bilgileri ve PCI sürücülerinin bağlanma durumlarıyla birlikte `MAKINE Lenovo ThinkCentre M900 Tiny (10FL)` satırını gösterir.
 
+## İlk açılış kontrol listesi
+
+- [ ] `build/m900-tiny.img` imajını oluşturun. [USB imajı](#usb-imajı) bölümündeki aygıt denetimini tamamlayın.
+- [ ] [BIOS](#bios) ayarlarını kontrol edin. F12 menüsünde önce dağıtım USB'sinin UEFI girdisini seçin. Kurulumdan sonra kurulu KEMGU hedefini kendi UEFI girdisinden açın.
+- [ ] [Sihirbazda](#kurulu-sistemde-ilk-açılış-sihirbazı) Türkçe dili, klavye düzenini ve UTC farkını onaylayın. İlk yönetici gerekiyorsa hesap adını girin ve parolanın yıldızlarla gösterildiğini kontrol edin.
+- [ ] DHCP veya ağınız için hazırlanmış statik profili seçin. Çevrimdışı ilk açılış için DHCP'yi seçip güncelleme kaynağını boş bırakabilirsiniz. Son ekranda **Enter** ile kaydedin.
+- [ ] [Ekran ayarlarında](#çözünürlüğü-seçme-ve-geri-alma) UEFI kipini önizleyin. Görüntüyü okuyabiliyorsanız 15 saniye içinde **Enter** ile onaylayın. Görüntü kaybolursa süre dolunca önceki kipin geri gelmesini bekleyin.
+- [ ] Kapatıp yeniden açın. Hesapla oturum açın ve klavye, saat farkı ve çözünürlüğü doğrulayın. Açılış veya görüntü sorunu varsa [tanı kaydını](#tanıyı-başka-bilgisayarda-okuma) saklayın.
+
+Çevrimdışı kurulum ve ilk oturum akışı, sanal SATA diski ve USB klavye ile C ve self-host QEMU imajlarında doğrulandı. Geliştirme bilgisayarında aynı QEMU sınamasını çalıştırabilirsiniz.
+
+```sh
+make -f tests/drivers/Makefile.drivers dalga53-m900
+```
+
+## Kurulu sistemde ilk açılış sihirbazı
+
+Dağıtım USB'si deneme masaüstünü açar. Sihirbazı görmek için KEMGU'nun
+kurulu olduğu ve veri bölümü bulunan hedefi kendi UEFI girdisinden açın.
+Kullanıcı veritabanı boşsa sihirbaz ilk yönetici hesabını hazırlar.
+
+1. Türkçe dili onaylayın ve klavyenize uygun `tr-q`, `tr-f` veya `us` düzenini seçin.
+2. Saat için `UTC` veya `+03:00` gibi bir UTC farkı girin.
+3. İlk yönetici için hesap adı ve 8–128 baytlık parola girin.
+4. Ağ için `dhcp` seçin veya `IPv4/Önek Geçit DNS` yazın. İsteğe bağlı güncelleme kaynağına bir HTTP(S) adresi girin.
+5. **F2** ile önceki adıma dönebilirsiniz. **F3** yüksek karşıtlığı, **F4** büyük yazıyı açıp kapatır. **Esc** mevcut ayarları koruyarak çıkar. Son ekranda **Enter** seçimleri ve ilk hesabı kaydeder.
+
+![Kurulu SATA QEMU konuğunda ilk açılış sihirbazı](../docs/drivers/dalga53_ekranlar/10_m900.png)
+
+## Çözünürlüğü seçme ve geri alma
+
+**KEMGU → Ayarlar → Ekran** satırında firmware'in bildirdiği desteklenen
+kipleri görün. Sol ve sağ oklarla bir kip seçin. **Enter** önizlemeyi
+gösterir. Görüntü uygunsa 15 saniye içinde yeniden **Enter**'a basın.
+**Esc** veya sayacın bitmesi önceki görüntüyü geri getirir. Ekran
+kararırsa 15 saniye bekleyin. Canlı kip değişimi yapılamıyorsa onaylı
+kip bir sonraki UEFI açılışında devreye girer.
+
+![QEMU masaüstünde çözünürlük onay sayacı](../docs/drivers/dalga53_ekranlar/09_gop_onizleme.png)
+
 ## İlk ağ güncellemesi ve geri dönüş
 
 1. İki yuvalı kurulumu [ESP hazırlama kılavuzuna](../docs/drivers/dalga51_yuvalar.md#m900-için-ilk-esp-hazırlığı) göre geliştirme bilgisayarında hazırlayın. Yalnız doğruladığınız KEMGU USB belleğinin EFI sistem bölümüne aktarın. Mevcut ESP'nin yedeğini alın ve kullanıcı verilerini taşıyan bölümleri koruyun.

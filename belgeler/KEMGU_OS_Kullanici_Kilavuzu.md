@@ -230,7 +230,34 @@ PBKDF2-HMAC-SHA256 ile türetilir. Kurulum ve yazma için RDSEED veya
 RDRAND gerekir. İki yazma yuvası ve doğrulama verisi nedeniyle bölüm
 yaklaşık dört fiziksel sektör başına bir kullanılabilir sektör ayırır.
 
+## İlk açılış sihirbazı
+
+Kurulu x86 masaüstünde kullanıcı veritabanı yoksa ilk açılış sihirbazı
+görünür. `AYAR.TXT` boşsa yönetici oturumunda ayar adımları açılır.
+Türkçe arayüzü, klavye düzenini, UTC farkını ve ağ profilini seçin.
+İlk yönetici için bir kullanıcı adı ve 8–128 baytlık parola girin.
+Güncelleme kaynağını boş bırakabilir veya bir HTTP(S) adresi yazabilirsiniz.
+
+**Enter** bir sonraki adıma geçer. **F2** önceki adıma döner.
+**Esc** son onaydan önce sihirbazı kapatır ve mevcut ayarları korur.
+Son ekranda **Enter** ayarları ve ilk kullanıcıyı kaydeder.
+**F3** yüksek karşıtlığı, **F4** iki kat büyük yazıyı açıp kapatır.
+Bu iki seçenek sihirbaz boyunca birbirinden bağımsız çalışır.
+
+ARM64 QEMU'da sihirbaz kurulu olarak işaretlenmiş EFI diski, RAMFB
+ekranı ve VirtIO klavyeyle açılır. İlk hesap kaydedilince seri
+konsolda `giris <ad>` komutuyla oturum açın.
+
 ## Ayarlar
+
+**Ayarlar → Ekran** satırında firmware'in sunduğu çözünürlükler
+listelenir. Sol ve sağ oklarla bir kip seçin ve **Enter** ile önizleyin.
+15 saniye içinde **Enter** seçimi kaydeder. **Esc** veya sayacın bitmesi
+eski çözünürlüğü geri getirir. Canlı geçiş yapılamayan ekranlarda
+onaylanan seçim bir sonraki açılışta uygulanır.
+Küçük çözünürlükte kenarda kalan masaüstü simgeleri en yakın boş
+hücreye sığdırılır. Önizlemeyi iptal ettiğinizde veya daha geniş
+bir kipe döndüğünüzde simgeler kayıtlı yerlerine döner.
 
 Kurulu x86 sistemin veri bölümünde `/ayarlar/sistem.cfg` bulunur.
 Satırlar ASCII `anahtar=değer` biçimindedir. Boş satırlar ve `#` ile
@@ -551,17 +578,34 @@ calistir /diskler/usb0p2/bin/kemgu.elf --parse /ev/ornek.kem
 calistir /diskler/usb0p2/bin/kemgu.elf --check /ev/ornek.kem
 ```
 
+<!-- dalga53-kapi: tests/qemu/dalga53_llvm.py -->
+```text
+calistir /diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem
+/diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem > /ev/ornek.ll
+```
+
 `--token` sözcük türünü, satırı, sütunu, bayt ofsetini ve uzunluğunu
 tab ayrımlı olarak yazar. `--parse` düz sözdizimi ağacını, `--check`
 tanı kodunu ve konumunu ya da `OK` sonucunu verir. Kaynak en çok
-1 MiB olabilir. Ondalık ayrıştırma 15 anlamlı basamak ve −99 ile +99
-arasındaki bilimsel gösterim üssünü destekler. Sınırı aşan sayı hata verir.
+1 MiB olabilir. Ondalık sabitler binary64'e en yakın değere
+yuvarlanır. Alt normal sayılar ve işaretli sıfır korunur.
+
+`--llvm`, tip denetiminden geçen kaynağın x86_64 LLVM IR metnini
+standart çıktıya yazar. `>` ile dosyaya kaydedip Düzenle'de
+inceleyebilirsiniz. Çıktı `.ll` uzantılı LLVM IR metnidir.
+`kesirli32` sabitlerinin derleme anında hesaplanması konukta tanı ile durur.
 
 Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
 `kemgu.elf` programı `/bin`, çalışma dizini, `/KEMGU` ve
 `/diskler/usb0p2/bin` altında bu sırayla aranır. Bir tanıya
 tıklayınca düzenleyici ilgili satır ve sütuna gider. Değişiklik
 yaptıysanız denetimden önce dosyayı kaydedin.
+
+Kayıtlı bir `.kem` dosyasında **Shift+F7**, konukta LLVM IR üretir
+ve metni salt okunur **LLVM IR** penceresinde açar. Satır sayısı ve
+tanımlanan işlevlerin adları metnin üstünde görünür. Pencereyi
+kapatınca düzenleyiciye dönersiniz. Kaydedilmemiş kaynak
+değişikliklerini önce kaydedin.
 
 Düzenle'de `Ctrl+Shift+N` ile **Yeni KEMGU dosyası** şablonunu açın.
 `Ctrl+S` ile `.kem` uzantılı bir dosya adı verin. Açık belgenizde
@@ -576,9 +620,9 @@ Klasörde bulunan aynı adlı dosyaları korur.
 calistir /diskler/usb0p2/bin/kemgu.elf --ornekler /ev/ornekler
 ```
 
-ARM64 Model B QEMU kâhini ayrı kullanıcı ELF'inde `--token`
-çıktısını doğrular. ARM seri kabuğunun `calistir` komutu `.ks`
-betikleri içindir. [ARM64 çalıştırma koşulları ve kâhin](../docs/drivers/dalga52_oz_barindirma.md#13-arm64-kullanıcı-elfi).
+ARM64 Model B QEMU kâhinleri ayrı kullanıcı ELF'lerinde `--token`
+ve `--llvm` çıktılarını doğrular. ARM seri kabuğunun `calistir` komutu
+`.ks` betikleri içindir. [Model B ELF ve IR kâhini](../docs/drivers/dalga53_oz_barindirma.md#11-arm64-model-b).
 
 ## Düzenleyici, geçmiş ve işler
 
@@ -2036,6 +2080,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | `dalga52-denetle` |
+| Düzenleyici'de Shift+F7 | Kayıtlı `.kem` için LLVM IR metnini satır sayısı ve işlev adlarıyla açar. | `dalga53-duzenle-ir` |
 | Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | `dalga52-denetle` |
 | Dosyalar'da ZIP veya TAR üzerinde Enter | Arşiv yöneticisini açar. Oklarla bir üye seçip Enter ile arşivin yanına çıkarın. | `dalga49-arsiv` |
 | Dosyalar'da F11 | Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar. | `dalga49-zip-yaz` |
@@ -2044,6 +2089,8 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
+| İlk açılış | F2 önceki adıma döner. Enter ilerler. Esc kurulumu kapatır. F3 yüksek karşıtlığı, F4 büyük yazıyı açıp kapatır. | `dalga53-ilk-acilis` |
+| Ayarlar'da Ekran | Sol ve Sağ aday kipi seçer. Enter önizler. 15 saniyede Enter onaylar, Esc geri alır. | `dalga43-gop` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
 | Ayarlar'da F1 | Ağ sekmesini açar. Ağ arayüzlerini gösterir ve DHCP veya sabit IPv4 ayarını uygular. | `dalga50-ag-ayar` |
 | Ayarlar'da F12 | Yönetici açılış ESP'sinde NTP, ağ günlüğü ve sürücü kara listesini düzenler. | `dalga49-ayarlar` |

@@ -1,0 +1,64 @@
+// Model B, ELF kodunu 0x54000000'a ve yığın tepesini 0x54100000'a yerleştirir.
+// Yığından sonraki 64 KiB boş bırakılır. Tahsis sınırı 2 MiB pencerenin içindedir.
+sabit KAT_LLVM_HEAP: tam64=0x54110000;
+sabit KAT_LLVM_SON: tam64=0x541f0000;
+küresel değişken kat_cikis_adresi: tam64=0;
+
+çıplak işlev sis_metin_adres(m: metin) -> tam64 {
+    değişken p: *tam64=(&m) olarak *tam64;
+    ver *p;
+}
+çıplak işlev sis_dize(p: tam64) -> metin { ver kat_metin(p); }
+çıplak işlev sis_bayt_koy(p: tam64,b: tam32) { kat_bayt(p,b); }
+çıplak işlev kdl_yaz_bayt(b: tam32) { kdl_yaz_karakter(b&255); }
+çıplak işlev kdl_dosya_var_mi(ad: metin) -> mantıksal {
+    değişken once: mantıksal=kat_okuma_hatasi;
+    kat_okuma_hatasi=yanlış;
+    kdl_dosya_oku(ad);
+    değişken varmi: mantıksal=değil kat_okuma_hatasi;
+    kat_okuma_hatasi=once;
+    ver varmi;
+}
+çıplak işlev kdl_yazdir_hata(m: metin) { kat_bosalt(); kat_satir(m); }
+çıplak işlev kem_arac_yaz_hata(m: metin) { kdl_yazdir_hata(m); }
+çıplak işlev sis_cik(durum: tam64) { kat_cik(durum,kat_cikis_adresi); }
+
+çıplak işlev kat_llvm(rho: *tam8,kaynak: tam64,yol: tam64) -> tam64 {
+    değişken r: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"bl kemgu_arm_llvm_main
+sxtw x0, w0"#
+            çıktı("={x0}",&r) girdi("{x0}",rho) girdi("{x1}",kaynak) girdi("{x2}",yol)
+            bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}")
+            bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}")
+            bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}")
+            bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}")
+            bozulan("~{x17}") bozulan("~{x30}") bozulan("~{cc}") bozulan("~{memory}")
+        }
+    }
+    ver r;
+}
+
+çıplak işlev _start(kip: tam64,yol: tam64,sonuc: tam64,svc_bellek: tam64) {
+    kat_svc_bellek=svc_bellek;
+    kat_tampon=svc_bellek;
+    kat_cikis_adresi=sonuc;
+    kat_yol=yol;
+    kem_heap_kur(KAT_LLVM_HEAP,KAT_LLVM_SON);
+    eğer kat_metin(kip)!="--llvm" {
+        kat_satir("Kullanim: kemgu --llvm <MiniFS-adi>"); kat_cik(2,sonuc); ver;
+    }
+    değişken ad: metin=kat_metin(yol);
+    değişken okunan: metin=kdl_dosya_oku(ad);
+    eğer kat_okuma_hatasi {
+        kat_satir("kemgu: kaynak okunamadi"); kat_cik(1,sonuc); ver;
+    }
+    // Dosya yoklamaları ortak SVC tamponunu kullanır. Ana kaynağın kopyası bu çağrı boyunca canlıdır.
+    değişken n: tam64=metin_uzunluk(okunan) olarak tam64;
+    değişken bellek: *tam8=malloc(n+1);
+    eğer (bellek olarak tam64)==0 { kdl_panik("kemgu: bellek yetersiz"); ver; }
+    memcpy(bellek,sis_metin_adres(okunan) olarak *tam8,n+1);
+    değişken durum: tam64=kat_llvm(kdl_global_bolge_al(),bellek olarak tam64,yol);
+    kat_bosalt();
+    kat_cik(durum,sonuc);
+}

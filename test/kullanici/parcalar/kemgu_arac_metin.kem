@@ -1,0 +1,86 @@
+// Konuk KEMGU kullanıcı ELF'lerine katılan ortak metin yerleşikleri.
+çıplak işlev kem_arac_metin_esles(s: metin,bas: tam32,aranan: metin,n: tam32) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i < n {
+        eğer metin_bayt(s,bas+i) != metin_bayt(aranan,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+çıplak işlev kdl_metin_baslar(s: metin,onek: metin) -> mantıksal {
+    değişken n: tam32 = metin_uzunluk(onek);
+    ver n <= metin_uzunluk(s) ve kem_arac_metin_esles(s,0,onek,n);
+}
+
+çıplak işlev kdl_metin_icerir(s: metin,aranan: metin) -> mantıksal {
+    değişken n: tam32 = metin_uzunluk(aranan);
+    değişken son: tam32 = metin_uzunluk(s)-n;
+    değişken i: tam32 = 0;
+    iken i <= son {
+        eğer kem_arac_metin_esles(s,i,aranan,n) { ver doğru; }
+        i=i+1;
+    }
+    ver yanlış;
+}
+
+çıplak işlev kdl_metin_yer_degistir(s: metin,eski: metin,yeni: metin) -> metin {
+    değişken n: tam32 = metin_uzunluk(s);
+    değişken e: tam32 = metin_uzunluk(eski);
+    değişken y: tam32 = metin_uzunluk(yeni);
+    eğer e == 0 veya e > n { ver s; }
+    değişken adet: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i <= n-e {
+        eğer kem_arac_metin_esles(s,i,eski,e) { adet=adet+1; i=i+e; }
+        değilse { i=i+1; }
+    }
+    eğer adet == 0 { ver s; }
+    değişken boy: tam64 = (n olarak tam64)+adet*((y-e) olarak tam64);
+    değişken hedef: *tam8 = kdl_bolge_ayir(kdl_global_bolge_al(),boy+1);
+    eğer (hedef olarak tam64) == 0 { kem_arac_yaz_hata("kemgu: bellek yetersiz"); sis_cik(1); }
+    değişken taban: tam64 = hedef olarak tam64;
+    değişken konum: tam64 = 0;
+    i=0;
+    iken i < n {
+        eğer i <= n-e ve kem_arac_metin_esles(s,i,eski,e) {
+            memcpy((taban+konum) olarak *tam8,sis_metin_adres(yeni) olarak *tam8,y olarak tam64);
+            konum=konum+(y olarak tam64);
+            i=i+e;
+        } değilse {
+            sis_bayt_koy(taban+konum,metin_bayt(s,i) olarak tam32);
+            konum=konum+1;
+            i=i+1;
+        }
+    }
+    sis_bayt_koy(taban+konum,0);
+    ver sis_dize(taban);
+}
+
+çıplak işlev kdl_metin_tam(s: metin) -> tam64 {
+    değişken n: tam32 = metin_uzunluk(s);
+    eğer n == 0 { ver 0; }
+    değişken i: tam32 = 0;
+    değişken eksi: mantıksal = metin_bayt(s,i)==45;
+    eğer eksi veya metin_bayt(s,i)==43 { i=i+1; }
+    // Negatif tarafta biriktirmek en küçük tam64 değerini de kapsar.
+    değişken deger: tam64 = 0;
+    değişken tasma: mantıksal = yanlış;
+    değişken son: tam64 = 7;
+    eğer eksi { son=8; }
+    iken i < n {
+        değişken b: tam64 = (metin_bayt(s,i) olarak tam64)-48;
+        eğer b < 0 veya b > 9 { ver 0; }
+        eğer deger < -922337203685477580 veya (deger == -922337203685477580 ve b > son) {
+            tasma=doğru;
+        }
+        eğer değil tasma { deger=deger*10-b; }
+        i=i+1;
+    }
+    eğer tasma {
+        eğer eksi { ver -9223372036854775807-1; }
+        ver 9223372036854775807;
+    }
+    eğer eksi { ver deger; }
+    ver 0-deger;
+}

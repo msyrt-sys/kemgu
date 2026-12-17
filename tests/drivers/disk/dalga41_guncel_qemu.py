@@ -175,6 +175,9 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal,bildirim=False):
                     return komut(c,metin)
 
                 if bildirim:
+                    from dalga53_ilk_acilis import sihirbazi_gec
+
+                    sihirbazi_gec(c)
                     uygulama_hucre(c,72,92,'> ')
                     kanal_seri=yigin.enter_context(socket.socket(socket.AF_UNIX))
                     kanal_seri.connect(str(w/'dalga12-uart.sock'))

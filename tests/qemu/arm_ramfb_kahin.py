@@ -18,7 +18,7 @@ from surec_imaj import dosyali_fat
 
 @contextmanager
 def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=None, salt_okunur=False,
-             ag=('-nic', 'none'), firmware=None):
+             ag=('-nic', 'none'), firmware=None, isaret=ISTEM):
     w.mkdir()
     if disk is None:
         esp, veri, disk = (w / ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
@@ -39,7 +39,7 @@ def kabuk_ac(w, imaj, aygit=False, *, dosyalar=None, bolumler=(), ek=(), disk=No
         bas = monotonic_ns()
         with qemu_ac(argv, stdin=subprocess.PIPE, stdout=f) as p:
             c = ArmKabuk(seri, p)
-            c.bekle(ISTEM)
+            c.bekle(isaret)
             olcum = (monotonic_ns()-bas)/1e6
             with qmp_baglan(soket, p) as sock, sock.makefile('wb', buffering=0) as fw, sock.makefile('rb') as fr:
                 yield c, Qmp(fw, fr), olcum

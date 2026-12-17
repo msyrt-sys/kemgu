@@ -1552,6 +1552,8 @@ işlev ksv_gop_kipler() -> tam64 {
             eğer g==1024 ve h==768 { kipler=kipler|1; }
             eğer g==1280 ve h==800 { kipler=kipler|2; }
             eğer g==1920 ve h==1080 { kipler=kipler|4; }
+            eğer g==640 ve h==480 { kipler=kipler|8; }
+            eğer g==800 ve h==600 { kipler=kipler|16; }
         }
         i=i+1;
     }
@@ -1560,7 +1562,10 @@ işlev ksv_gop_kipler() -> tam64 {
 işlev ksv_masa_gop(b: &değişken KsvBaglam,no: tam64) -> tam64 {
     değişken kipler: tam64=ksv_gop_kipler();
     eğer no==0 { ver kipler; }
-    eğer no<1 veya no>3 veya (kipler&(1<<(no-1)))==0 { ver -22; }
+    eğer no< -5 veya no>5 { ver -22; }
+    eğer no>0 ve (kipler&(1<<(no-1)))==0 { ver -22; }
+    değişken kip: tam64=no;
+    eğer no<0 { kip= -no; }
     güvensiz {
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 veya ksv_ekran_adr==0 { ver -19; }
@@ -1568,15 +1573,20 @@ işlev ksv_masa_gop(b: &değişken KsvBaglam,no: tam64) -> tam64 {
         değişken ke: KabukEkran=*ptr;
         eğer değil ke.var { ver -19; }
         değişken g: tam32=1024; değişken h: tam32=768;
-        eğer no==2 { g=1280; h=800; }
-        eğer no==3 { g=1920; h=1080; }
-        değişken a: SistemAyarlari=ayar_varsayilan();
-        eşleş kd_ayar_oku(&değişken b.disk) { hata(e)=>{} tamam(v)=>{a=v;} }
-        a.kip=ke_cozunurluk(g,h);
-        b.degisti=doğru;
-        eşleş kd_ayar_kaydet(&değişken b.disk,a) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
-        değişken r: tam64=ksv_esitle(b);
-        eğer r!=0 { ver r; }
+        eğer kip==2 { g=1280; h=800; }
+        eğer kip==3 { g=1920; h=1080; }
+        eğer kip==4 { g=640; h=480; }
+        eğer kip==5 { g=800; h=600; }
+        // Eksi kip yalnız ekranı değiştirir. Olumlu seçim onaydan sonra yazılır.
+        eğer no>0 {
+            değişken a: SistemAyarlari=ayar_varsayilan();
+            eşleş kd_ayar_oku(&değişken b.disk) { hata(e)=>{} tamam(v)=>{a=v;} }
+            a.kip=ke_cozunurluk(g,h);
+            b.degisti=doğru;
+            eşleş kd_ayar_kaydet(&değişken b.disk,a) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+            değişken r: tam64=ksv_esitle(b);
+            eğer r!=0 { ver r; }
+        }
         eğer ke.e.gen==g ve ke.e.yuk==h { ver 0; }
         eşleş konsol_yeni((g-16)/ke.f.genislik,(h-16)/ke.f.yukseklik,KE_ON,KE_ARKA olarak tam32) {
             hata(e)=>{ver 1;}
@@ -1641,6 +1651,31 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
     güvensiz {
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }
+        // Kimliği doğrulanmış hesap için açılışta okunan ESP durumunu kullan.
+        eğer tur==10 ve b.disk.oturum {
+            eğer kd_efi_ayar_dolu { ver 0; }
+            ver 2;
+        }
+    }
+    eğer tur==10 veya tur==11 {
+        eşleş kd_kullanicilar(&değişken b.disk) {
+            hata(e)=>{ver ksv_hata(e);}
+            tamam(xs)=>{eğer dizi_boyut(xs)>0 { eğer tur==10 { ver 0; } ver -17; }}
+        }
+        eğer tur==10 { ver 1; }
+        eğer kxs_dize_boyu(p,33)<=0 veya kxs_dize_boyu(n,129)<8 { ver -22; }
+        değişken ad: metin=ksv_metin(p);
+        eğer değil kullanici_ad_gecerli(ad) { ver -22; }
+        eşleş kd_kullanici_hazir(&değişken b.disk,metin_birlestir(metin_birlestir("ekle ",ad)," 0 0")) {
+            hata(e)=>{ver ksv_hata(e);}
+            tamam(taslak)=>{eşleş taslak {
+                hiç=>{ver -22;}
+                değer(t)=>{eşleş kd_kullanici_tamamla(&değişken b.disk,t,ksv_metin(n),bm_tsc_oku()) {
+                    hata(e)=>{ver ksv_hata(e);}
+                    tamam(v)=>{b.degisti=doğru; ver ksv_esitle(b);}
+                }}
+            }}
+        }
     }
     eğer tur==8 veya tur==9 {
         güvensiz {

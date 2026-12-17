@@ -17,12 +17,13 @@ from qemu_arm import hizlandirici
 RUNTIME = Path("runtime/mimari/arm64/kullanici/kem_token.kem")
 ORTAK = (Path("runtime/kem_heap.kem"), Path("runtime/kem_dizi_genis.kem"),
          Path("runtime/mimari/x86_64/kullanici/kem_metin_elf.kem"),
-         Path("runtime/mimari/arm64/kem_dosya_abi.kem"))
+         Path("runtime/mimari/arm64/kem_dosya_abi.kem"),
+         Path("runtime/mimari/arm64/kullanici/kem_arac_svc.kem"))
 BAS = b"ARM TOKEN BAS"
 SON = b"ARM TOKEN SON"
 
 
-def nesne(w, derleyici, kaynak, ad):
+def nesne(w, derleyici, kaynak, ad, *, ek=()):
     with (w / f"{ad}.ham.ll").open("wb") as f:
         subprocess.run([derleyici, "--llvm", "--mimari", "arm64", kaynak], stdout=f, check=True)
     ir = w / f"{ad}.ll"
@@ -32,7 +33,7 @@ def nesne(w, derleyici, kaynak, ad):
     sonuc = w / f"{ad}.o"
     subprocess.run([arac("clang"), "-target", "aarch64-unknown-none", "-ffreestanding", "-nostdlib",
                     "-O2", "-Wno-override-module", "-ffunction-sections", "-fdata-sections",
-                    "-x", "ir", ir, "-c", "-o", sonuc], check=True)
+                    *ek, "-x", "ir", ir, "-c", "-o", sonuc], check=True)
     return sonuc
 
 

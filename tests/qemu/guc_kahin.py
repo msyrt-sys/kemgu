@@ -47,9 +47,12 @@ def denetle(command,dump,w,descriptors,text,serial,p):
                 for basili in (True,False)
             ]})
         else:
-            konsol.vurus('ret')
-    except (AssertionError,BrokenPipeError,ConnectionResetError):
-        # Reset son key komutunun QMP yanıtından önce gelebilir; aşağıda çıkış/seri tamlığı zorunlu.
+            # Enter reseti başlatır. Ardından PS/2 halkası için QMP okumak
+            # yerine işlemin sona ermesini ve seri kaydını denetle.
+            command('send-key', {'keys': [{'type': 'qcode', 'data': 'ret'}], 'hold-time': 12})
+    except (AssertionError,BrokenPipeError,ConnectionResetError,TimeoutError):
+        # Son tuşun QMP yanıtı resetle yarışabilir. Çıkış kodu, tek
+        # açılış ve beklenen seri kaydı aşağıda birlikte doğrulanır.
         pass
     try:
         p.wait(timeout=5)

@@ -1,0 +1,5 @@
+
+// Model B kullanıcı ELF'inin değişmemiş IR üreticisine giriş noktası.
+işlev kemgu_arm_llvm_main(kaynak: metin,yol: metin) -> tam32 {
+    ver llvm_ana(kaynak,yol,"arm64","aarch64-unknown-none-elf","",0,0,"",0,0);
+}

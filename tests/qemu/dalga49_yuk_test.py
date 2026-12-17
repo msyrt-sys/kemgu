@@ -1,10 +1,12 @@
 """Taramanın süreyi, atlamayı ve QEMU yürütme kanıtını değerlendirmesini sınar."""
 from pathlib import Path
+import struct
 import unittest
 
 from arm_kilit_kahin import kismi_dogrula
 from calisma_dizini import calisma_dizini
 from dalga48_yuk import ACILIS, KOK, acilis_olcumleri, tarama_plani, tur_olc
+from smp_kahin import bellek_izi_dogrula, kilit_kismi_dogrula
 
 
 class YukTaramasi(unittest.TestCase):
@@ -67,6 +69,25 @@ class YukTaramasi(unittest.TestCase):
             self.assertTrue(tur_olc(ad, {ad}, yol, 2, 1.0, True)[0])
             log.write_text('QEMU konuğu geçti\n', encoding='utf-8')
             self.assertTrue(tur_olc(ad, {ad}, yol, 0, 1.0, True)[0])
+
+    def test_x86_kismi_bilet(self):
+        ham = bytearray(256 + 2 * 64)
+        struct.pack_into("<IIQQ", ham, 0, 106, 104, 10, 1)
+        struct.pack_into("<4Q", ham, 128, 102, 1, 1, 0)
+        for i in range(2):
+            struct.pack_into("<3Q", ham, 256 + i * 64, 1, 0, 0)
+        kilit_kismi_dogrula(ham, 2, 1000000)
+        struct.pack_into("<Q", ham, 128, 100)
+        with self.assertRaisesRegex(AssertionError, "bilet/sayaç"):
+            kilit_kismi_dogrula(ham, 2, 1000000)
+
+    def test_x86_kismi_cerceve(self):
+        # Sayfa 3'ün sahibi CPU 0, sayfa 4'ün sahibi CPU 1.
+        iz = [3 << 8 | 1, 4 << 8 | 3, 3 << 8]
+        self.assertEqual(bellek_izi_dogrula(struct.pack("<3Q", *iz), 2, tamam=False), ([1, 0], 2))
+        iz[1] = 3 << 8 | 3
+        with self.assertRaisesRegex(AssertionError, "iki canlı sahip"):
+            bellek_izi_dogrula(struct.pack("<3Q", *iz), 2, tamam=False)
 
     def test_acilis_iki_derleyicinin_olcumu(self):
         c = ('Süreç derleyicisi: build/kemgu; ölçüm dizini: build/c\n'

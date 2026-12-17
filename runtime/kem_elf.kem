@@ -145,6 +145,12 @@ sabit KELF_2MB: tam64 = 2097152;
                     eğer kmmu_sayfa_kod(as_i, s) != 1 { ver 0; }
                     s = s + 1;
                 }
+                // Yüklenen yürütülebilir aralığın her önbellek satırını görünür kıl.
+                değişken c: tam64=rel&(-64);
+                iken c<rel+msz {
+                    kg_icache_flush(sayfa_pa+c);
+                    c=c+64;
+                }
             }
             yuklendi = yuklendi + 1;
         }
@@ -152,14 +158,6 @@ sabit KELF_2MB: tam64 = 2097152;
     }
     eğer yuklendi == 0 { ver 0; }                     // PT_LOAD yoksa çalıştırılamaz
 
-    // I-cache bakımı ZORUNLU: kod baytlarını VERİ olarak yazdık (identity görüş).
-    // Bakım yapılmazsa CPU eski/çöp komutları getirebilir — bu, "bazen çalışan"
-    // türden bir hata olurdu. 64 baytlık satırlarla tüm yüklenen bölge temizlenir.
-    değişken c: tam64 = 0;
-    iken c < KELF_ICACHE_BOLGE {
-        kg_icache_flush(sayfa_pa + c);
-        c = c + 64;
-    }
     ver giris;
 }
 
@@ -176,7 +174,6 @@ sabit KELF_2MB: tam64 = 2097152;
 sabit KELF_AS: tam64 = 4;                    // 0..3 MB-1 testlerinin
 sabit KELF_KSTK: tam64 = 1191182336;         // 0x47000000: EL0 görevinin çekirdek yığını
 sabit KELF_USTK: tam64 = 1410334720;         // 0x54100000: EL0 user yığını (özel sayfa içi)
-sabit KELF_ICACHE_BOLGE: tam64 = 65536;      // 64KB — yüklenen kod bölgesi payı
 
 // ============================================================================
 // MB-3b kapısı: W^X DONANIMDA ZORLANIYOR MU?

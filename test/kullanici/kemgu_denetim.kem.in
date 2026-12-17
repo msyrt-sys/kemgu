@@ -1,6 +1,5 @@
 
-// Bu giriş mevcut birleşik sürücü kaynağının sonuna eklenir. Ana giriş
-// bağlanmadığından LLVM üretimi ve konak ayarları ELF'e girmez.
+// Konuk komut satırını mevcut birleşik sürücünün girişlerine bağlar.
 işlev kemgu_denetim_main() -> tam32 {
     değişken yol: metin = arg_al(1);
     değişken kaynak: metin = dosya_oku(yol);
@@ -8,6 +7,9 @@ işlev kemgu_denetim_main() -> tam32 {
 }
 
 işlev kemgu_denetim_calistir(kaynak: metin,yol: metin,kip: metin) -> tam32 {
+    eğer kip == "--llvm" {
+        ver llvm_ana(kaynak,yol,"x86_64","x86_64-unknown-none-elf","",0,0,"",0,0);
+    }
     değişken p: Ayr = ayr_olustur(kaynak);
     p.hedef_mim="x86_64";
     p.hedef_triple="x86_64-unknown-none-elf";
