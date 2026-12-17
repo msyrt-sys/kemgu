@@ -187,3 +187,15 @@ Spark 3d957898, 22.54–23.15 TSİ.
 `make -k -j10 --output-sync=target test_tumu_olcum` çıkış 0.
 264 kapı, 21 dk 32 sn, self-host kabuk 279.896 KiB. 18 ATLANDI
 izi önceki ara koşumlarla aynı kategorilerde. Kayıt `build/d54/ara15`.
+
+## 16. G6 ESP özeti
+
+`dalga54-g6` ile iki QEMU imajında GPT diski, ayrılmış FAT32 bölümü
+ve dizin aynı özeti verdi. Açılış 1, NORMAL, MASAUSTU, iki NVMe,
+birer xHCI, HDA ve Ethernet, eksik I219-LM, panik yok. İlk denemede
+`sfdisk` ham FAT bölümünü boş DOS tablosu olarak gördü. Okuyucu bu
+durumda da FAT32 başlığını ve sınırlarını doğruluyor. İki gerçek
+kayıt kopyasıyla tekrar ve iki yeni açılış geçti. Yarım günlük,
+çelişen makine, geçersiz seri tercihi uyarıldı. NVMe sınıfını
+değiştiren mutasyon reddedildi. `dalga54-model` 6/6,
+`dalga47-rapor` 8/8 ve lint geçti.

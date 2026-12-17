@@ -11,10 +11,10 @@ import subprocess
 
 
 DOSYALAR = {"GUNLUK.TXT": 40 * 1024, "PANIK.TXT": 4096,
-            "DONANIM.TXT": 64 * 1024, "AYAR.TXT": 1024}
+            "DONANIM.TXT": 64 * 1024, "AYAR.TXT": 1024, "SERI.CFG": 1}
 ESP_TURLERI = {"c12a7328-f81f-11d2-ba4b-00a0c93ec93b", "ef"}
 GUNLUK_BASLIK = re.compile(rb"KEMGU ([1-9][0-9]{0,18}) ([0-9]{1,19}) ([1-9][0-9]{0,3})\n")
-PCI_AYGIT = re.compile(r"PCI_AYGIT (\S+) ([0-9a-f]{4}:[0-9a-f]{4}) [0-9a-f]{6} "
+PCI_AYGIT = re.compile(r"PCI_AYGIT (\S+) ([0-9a-f]{4}:[0-9a-f]{4}) ([0-9a-f]{6}) "
                        r"IRQ/MSI/MSI-X \d+ \d+ \d+ (.+)")
 PCI_BAG = re.compile(r"PCI_BAG (\d{1,5}) (.+)")
 OTOMATIK_SURUCULER = {2: "NVMe", 8: "HDA", 256: "E1000", 512: "E1000E", 1024: "IGB",
@@ -105,6 +105,9 @@ def imaj_esp(yol, imaj):
     except subprocess.CalledProcessError:
         return Fat32(imaj, 0, yol.stat().st_size)
     tablo = json.loads(cikti.stdout)["partitiontable"]
+    # Ham FAT önyükleme imzası sfdisk'e boş bir DOS tablosu olarak da görünebilir.
+    if tablo.get("label") == "dos" and not tablo.get("partitions"):
+        return Fat32(imaj, 0, yol.stat().st_size)
     esp = [p for p in tablo.get("partitions", []) if p["type"].casefold() in ESP_TURLERI]
     if len(esp) != 1:
         raise ValueError("imajda tam bir EFI sistem bölümü bekleniyor")
@@ -164,22 +167,37 @@ def metin(ham):
     return "".join(c for c in ham.decode("utf-8", errors="replace") if c.isprintable() or c in "\r\n\t")
 
 
-def pci_aygitlari(rapor):
+def pci_kayitlari(rapor):
     aygitlar = {}
     baglar = {}
     for satir in rapor.splitlines():
         if es := PCI_AYGIT.fullmatch(satir):
-            adres, kimlik, ad = es.groups()
+            adres, kimlik, sinif, ad = es.groups()
             bdf = re.fullmatch(r"0000:([0-9a-f]{2}):([01][0-9a-f])\.([0-7])", adres)
             if bdf:
                 bus, aygit, islev = (int(x, 16) for x in bdf.groups())
-                aygitlar[bus * 256 + aygit * 8 + islev] = (adres, kimlik, ad.split(" | ")[-1])
+                aygitlar[bus * 256 + aygit * 8 + islev] = (adres, kimlik, sinif, ad.split(" | ")[-1])
         elif es := PCI_BAG.fullmatch(satir):
             baglar[int(es[1])] = es[2]
-    for bdf, (adres, kimlik, ad) in aygitlar.items():
-        durum = baglar.get(bdf)
-        if durum != "bağlı":
-            yield f"  {adres} {kimlik} {ad} — {durum or 'bağlanma kaydı eksik'}"
+    for bdf, aygit in aygitlar.items():
+        yield (*aygit, baglar.get(bdf))
+
+
+def pci_ozeti(kayitlar):
+    sayilar = []
+    for sinif, ad in (("010802", "NVMe"), ("0c0330", "xHCI"), ("040300", "HDA"), ("0200", "Ethernet")):
+        adet = sum(k[2].startswith(sinif) for k in kayitlar)
+        if adet:
+            sayilar.append(f"{ad} {adet}")
+    if sayilar:
+        yield "PCI denetleyicileri " + ", ".join(sayilar)
+    eksik = [f"  {adres} {kimlik} {ad} — {durum or 'bağlanma kaydı eksik'}"
+             for adres, kimlik, _, ad, durum in kayitlar if durum != "bağlı"]
+    if eksik:
+        yield "Bağlanmamış PCI aygıtları"
+        yield from eksik
+    else:
+        yield "Bağlanmamış PCI aygıtı kaydı bulunamadı"
 
 
 def ozet(dosyalar, uyarilar):
@@ -213,9 +231,15 @@ def ozet(dosyalar, uyarilar):
         eksik = re.findall(r"^EKSIK (xHCI|HDA|I219-LM|NVMe|SATA)$", donanim, re.M)
         if eksik:
             satirlar.append("Beklenip bulunamayan aygıtlar " + ", ".join(eksik))
-    rapor = list(pci_aygitlari(donanim))
-    satirlar.extend(["Bağlanmamış PCI aygıtları", *rapor] if rapor else
-                    ["Bağlanmamış PCI aygıtı kaydı bulunamadı"])
+    elif len(modeller) > 1:
+        uyarilar.append("Birden fazla makine kaydı bulundu")
+    satirlar.extend(pci_ozeti(list(pci_kayitlari(donanim))))
+    if "SERI.CFG" in dosyalar:
+        ad = {b"0": "otomatik", b"1": "COM1", b"2": "PCI seri", b"3": "kapalı"}.get(dosyalar["SERI.CFG"])
+        if ad:
+            satirlar.append("Seri konsol tercihi " + ad)
+        else:
+            uyarilar.append("SERI.CFG geçersiz")
     panik = metin(dosyalar.get("PANIK.TXT", b"")).splitlines()
     if panik and panik[0] in ("PANIK", "PANIK ARM64"):
         satirlar.append(f"Panik kaydı ({panik[0]})")
