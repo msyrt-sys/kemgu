@@ -115,3 +115,8 @@ artık QMP'ye gönderildikten sonra kâhin QEMU'nun çıkışını bekliyor.
 Çıkış kodu, seri kayıt, tek açılış ve disk özeti denetimleri duruyor.
 Düzeltilen kapıda iki derleyicinin sekiz senaryosu geçti. Son Enter'ı
 boşlukla değiştiren mutasyon QEMU çıkışı gelmediği için reddedildi.
+
+Spark'ta `9a0190ba` üzerinde aynı tam takımın tekrarı 21 dk 15 sn
+sürdü ve çıkış 0 verdi. 264 kapı geçti. Güç ve ARM SMP aşırı
+abonelik kapıları yeşildi. Geçici dizin sayısı önce ve sonra
+sıfırdı. Ham kayıtlar `build/dalga53/tam-5-tekrar/` altında.
