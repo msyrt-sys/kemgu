@@ -120,6 +120,26 @@ static void menu_satir(volatile U32 *fb,U32 adim,U32 x,U32 y,const char *metin,U
    if(glif[r]&(128U>>k))fb[(y+r)*adim+x+k]=on;
  }
 }
+/* Tek baytlık tercih yalnız açılış ESP'sinde. Eksik kayıt otomatiğe döner. */
+#if !defined(__aarch64__)
+static U8 konsol;
+static U16 *konsol_yol=L"\\EFI\\KEMGU\\SERI.CFG";
+static void konsol_oku(Dosya *kok){
+ Dosya *f=0;U8 b[2];U64 n=sizeof(b);
+ if(kok->ac(kok,&f,konsol_yol,1,0))return;
+ if(!f->oku(f,&n,b)&&n==1&&b[0]>='0'&&b[0]<='3')konsol=b[0]-'0';
+ f->kapat(f);
+}
+static int konsol_yaz(Dosya *kok){
+ Dosya *f=0;U8 b='0'+konsol;U64 n=1;
+ if(kok->ac(kok,&f,konsol_yol,0x8000000000000003ULL,0))return 0;
+ Durum rc=f->yaz(f,&n,&b);
+ if(!rc&&n==1)rc=f->aktar(f);
+ return !f->kapat(f)&&!rc&&n==1;
+}
+static const char *const konsol_ad[]={"5 SERI KONSOL OTOMATIK","5 SERI KONSOL COM1",
+                                      "5 SERI KONSOL PCI SERI","5 SERI KONSOL KAPALI"};
+#endif
 static int menu_gop(void){
  Gop *g=0;
  if(s->servis->bul(&gop_guid,0,(void**)&g)||!g||!g->kip||!g->kip->bilgi)return 0;
@@ -137,6 +157,9 @@ static int menu_gop(void){
  menu_satir(fb,k->satir,36,96,"2 GUVENLI KIP",on);
  menu_satir(fb,k->satir,36,124,"3 AYRINTILI GUNLUK",on);
  menu_satir(fb,k->satir,36,152,"4 BELLEK TESTI",on);
+#if !defined(__aarch64__)
+ menu_satir(fb,k->satir,36,180,konsol_ad[konsol],on);
+#endif
  return 1;
 }
 
@@ -154,21 +177,45 @@ static U64 bellek_sina(Servis *bs){
  bs->birak(tampon);
  return sonuc;
 }
-static U64 acilis_menu(U64 *bellek){
+static U64 acilis_menu(U64 *bellek,Dosya *kok){
+#if !defined(__aarch64__)
+ U8 once=konsol;
+#else
+ (void)kok;
+#endif
  Servis *bs=s->servis;Girdi *g=s->girdi;void *sure=0;
  if(!g||!g->bekle||bs->olay_yeni(0x80000000U,0,0,0,&sure))return 0;
  if(bs->sayac(sure,2,30000000)){bs->olay_kapat(sure);return 0;}
  void *olaylar[2]={sure,g->bekle};U64 secim=0,no;
  U16 *metin=L"\r\nKEMGU ACILIS MENUSU\r\n1 Normal\r\n2 Guvenli kip\r\n3 Ayrintili gunluk\r\n4 Bellek testi\r\n";
  if(menu_gop())seri_yaz(metin);else gorunur(metin);
+#if !defined(__aarch64__)
+ seri_yaz(L"5 Seri konsol (otomatik / COM1 / PCI seri / kapali)\r\n");
+#endif
  while(!bs->olay_bekle(2,olaylar,&no)&&no==1){
   Tus tus;if(g->oku(g,&tus))continue;
-  if(tus.karakter=='1'||tus.karakter==13)break;
+#if !defined(__aarch64__)
+  if(tus.karakter=='5'){
+   konsol=(konsol+1)%4;
+   menu_gop();
+   const char *ad=konsol_ad[konsol];
+   U16 satir[32];unsigned i=0;
+   while(*ad)satir[i++]=(U8)*ad++;
+   satir[i++]='\r';satir[i++]='\n';satir[i]=0;
+   seri_yaz(satir);
+   bs->sayac(sure,2,30000000);
+   continue;
+  }
+#endif
+  if(tus.karakter=='1' ||tus.karakter==13)break;
   if(tus.karakter=='2'){secim=1;break;}
   if(tus.karakter=='3'){secim=2;break;}
   if(tus.karakter=='4'){*bellek=bellek_sina(bs);break;}
  }
  bs->olay_kapat(sure);
+#if !defined(__aarch64__)
+ if(once!=konsol&&!konsol_yaz(kok))gorunur(L"KEMGU EFI SERI KAYDEDILEMEDI\r\n");
+#endif
  if(secim==1)gorunur(L"KEMGU EFI KIP GUVENLI\r\n");
  else if(secim==2)gorunur(L"KEMGU EFI KIP AYRINTILI\r\n");
  else gorunur(L"KEMGU EFI KIP NORMAL\r\n");
@@ -582,7 +629,15 @@ Durum efi_main(void *handle,Sistem *system){
   kurulu=kurulu_esp(bs,image->aygit,root,hd);
   if(usb&&hd)usb_tani=tani_esp(root);
   acilis_ayar(root,&tani,&istisna,&port,&hiz,&menu,&kara,&yuva_ayar);
-  if(menu)kip=acilis_menu(&bellek);
+#if !defined(__aarch64__)
+  konsol_oku(root);
+#endif
+  if(menu)kip=acilis_menu(&bellek,root);
+#if !defined(__aarch64__)
+  if(konsol==1||konsol==3)kara|=32;
+  if(konsol==1)port=0x3f8;
+  if(konsol>=2){seri_port=0;port=0xffff;}
+#endif
   if(yuva_ayar!=YUVA_KAPALI)yuva=esp_yuva_elf(bs,root,yuva_ayar,&elf_tampon,&boy,&yuva_surum);
   if(yuva||(yuva_ayar==YUVA_KAPALI&&kurulu&&guncel_elf(bs,hd,&elf_tampon,&boy,&guncel))){
    elf=elf_tampon;root->kapat(root);
@@ -591,7 +646,7 @@ Durum efi_main(void *handle,Sistem *system){
    if((rc=f->konumla(f,~0ULL))||(rc=f->konum(f,&boy))||(rc=f->konumla(f,0)))return hata(L"ELF boy",rc);
   }
  }
- if(port!=0x3f8||hiz!=115200)seri_kur(port,hiz);
+ if(port!=0xffff&&(port!=0x3f8||hiz!=115200))seri_kur(port,hiz);
  seri_yaz(L"KEMGU EFI AYAR\r\n");
  if(boy<64||boy>64*1024*1024)return hata(L"ELF sinir",0);
  if(f){

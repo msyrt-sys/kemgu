@@ -31,7 +31,8 @@ for tus,kip in (('2','GUVENLI'),('3','AYRINTILI'),('9','NORMAL'),('4','NORMAL'))
         for y in range(64,88):
             beklenen[y*gen+28:y*gen+274]=[0x29445d]*246
         for y,m,arka in ((26,'KEMGU ACILIS MENUSU',0x17283b),(68,'1 NORMAL',0x29445d),
-                         (96,'2 GUVENLI KIP',0x17283b),(124,'3 AYRINTILI GUNLUK',0x17283b),(152,'4 BELLEK TESTI',0x17283b)):
+                         (96,'2 GUVENLI KIP',0x17283b),(124,'3 AYRINTILI GUNLUK',0x17283b),(152,'4 BELLEK TESTI',0x17283b),
+                         (180,'5 SERI KONSOL OTOMATIK',0x17283b)):
             for x,c in enumerate(m):
                 glif_ciz(beklenen,gen,yuk,font,36+x*8,y,ord(c),0xe6eef5,arka)
         fark,ilk=karsilastir(px,beklenen,gen)

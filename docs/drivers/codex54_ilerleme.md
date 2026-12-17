@@ -64,3 +64,13 @@ RAM (5) ve Lean açıklaması (1). Ham kayıt `build/d54/ara5`.
 için yerel belge bağlantıları ve gerekli adımlar denetlendi. Otomatiğe
 dönüş yerine sabit A seçimi reddedildi. Lint geçti. Fiziksel BIOS,
 ağ ve AMT oturumu kullanılmadı.
+
+## 7. Kalıcı seri konsol
+
+[Menüde 5](dalga54_ekranlar/07_menu.png) ile otomatik, COM1, PCI seri
+ve kapalı arasında geçiş yapılır. EFI/KEMGU/SERI.CFG tek baytlık
+seçimi tutar. AYAR.TXT korunur. Menü ve firmware çıkışı bu çekirdek
+tercihinden bağımsızdır. `dalga54-menu` 8/8, `dalga46-acilis-menu`
+8/8, lint ve derleme ölçümü geçti. QMP piksel karşılaştırması, kapalı
+kipte RAM günlüğü ve yeniden açılışlar doğrulandı. Hep sıfır yazma
+mutasyonu iki derleyicide de ESP içeriğinde reddedildi.

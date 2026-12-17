@@ -121,6 +121,8 @@ küresel değişken kem_uart_pci_port: tam64 = 0;
 çıplak işlev kem_uart_efi(bilgi: tam64) {
     değişken p: *tam64=(bilgi+320) olarak *tam64;
     değişken port: tam64=*p;
+    // EFI yalnız PCI veya kapalı seçtiğinde eski portu hiç yoklama.
+    eğer port==65535 { kem_uart_durum=2; ver; }
     eğer port!=kem_uart_port olarak tam64 ve (port==1016 veya port==760 veya port==1000 veya port==744) {
         kem_uart_port=port olarak tam32;
         kem_uart_durum=0;

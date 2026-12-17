@@ -46,6 +46,12 @@ için hazırlanmıştır. BIOS menü adları ve fiziksel SOL bağlantısı
    `surucu_kapali=sol` PCI seri yolunu kapatır. Sanal port görünmüyorsa
    AMT sağlama durumunu ve SOL iznini cihaz sahibine doğrulatın.
 
+[Seri konsol ayarında](KEMGU_OS_Kullanici_Kilavuzu.md#seri-konsol)
+**5** ile otomatik veya PCI seri seçin. İlk denemede otomatik seçimi
+yerel COM bağlantısını korur.
+
+![Seri konsol tercihi](../docs/drivers/dalga54_ekranlar/07_menu.png)
+
 ## İki yuvalı güncelleme ve dönüş
 
 ESP ve ev verisini yedekleyin. [Dalga 51 hazırlığı](../docs/drivers/dalga51_yuvalar.md#m900-için-ilk-esp-hazırlığı)

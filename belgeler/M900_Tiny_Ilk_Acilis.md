@@ -114,7 +114,7 @@ python3 tools/amt/m900.py sol M900_YONETIM_ADRESI
 
 ## Açılış kipi ve tanı dosyaları
 
-M900 imajı üç saniye boyunca bir UEFI menüsü gösterir. Normal açılış için bekleyin veya 1'e basın. 2 güvenli kipi seçer. GOP, PS/2, USB klavye ve fare ile SATA AHCI üzerinden açılabilirsiniz. Ağ, ses, PCI seri ve ek çekirdekler kapalı olur. 3 ayrıntılı tanıyı etkinleştirir. 4, firmware tarafından ayrılan 256 KiB üzerinde iki desenli bellek denemesi çalıştırır ve sonucu açılış günlüğüne ekler. Seçim yalnız o açılış için geçerlidir.
+M900 imajı üç saniye boyunca bir UEFI menüsü gösterir. Normal açılış için bekleyin veya 1'e basın. 2 güvenli kipi seçer. GOP, PS/2, USB klavye ve fare ile SATA AHCI üzerinden açılabilirsiniz. Ağ, ses, PCI seri ve ek çekirdekler kapalı olur. 3 ayrıntılı tanıyı etkinleştirir. 4, firmware tarafından ayrılan 256 KiB üzerinde iki desenli bellek denemesi çalıştırır ve sonucu açılış günlüğüne ekler. 1–4 yalnız o açılış için geçerlidir. **5** ile [kalıcı seri konsolu](KEMGU_OS_Kullanici_Kilavuzu.md#seri-konsol) seçin.
 
 Açılış günlüğü, aynı sürücü aşamasında art arda iki yarım açılış
 gösterirse üçüncü açılış o sürücüyü devre dışı bırakır ve masaüstünde

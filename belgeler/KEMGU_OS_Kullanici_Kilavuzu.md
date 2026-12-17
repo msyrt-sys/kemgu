@@ -31,6 +31,14 @@ COM2 adresi 760'tır. `KABUK_HAZIR` satırından sonra kabuk komut alır.
 Yazdığınız satırı ok tuşlarıyla düzenleyebilir, istemde Ctrl+C ile
 temizleyebilirsiniz. Seri konsol UTF-8 Türkçe metni alır ve yazar.
 
+x86 UEFI menüsünde **5** tuşu çekirdek konsolunu sırayla otomatik
+(COM ve PCI), yalnız COM1, yalnız PCI seri veya kapalı yapar. Enter
+ile devam edin. Tercih açılış ESP'sinde `EFI/KEMGU/SERI.CFG` dosyasına
+yazılır. Kaydetme başarısızsa seçim yalnız bu açılışta geçerlidir.
+Menü için `EFI/KEMGU/AYAR.TXT` içinde `acilis_menu=1` kullanın. Güvenli
+kipte PCI seri çalışmaz. Yerel klavyeyle otomatiğe dönebilirsiniz.
+Firmware ve menü iletileri çekirdek seçiminin dışındadır.
+
 <!-- dalga36-kapi: tests/drivers/uart/dalga36_pty_qemu.py -->
 ```text
 echo Ağaç İş
