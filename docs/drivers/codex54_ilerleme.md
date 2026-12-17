@@ -109,3 +109,7 @@ boru kâhini şimdi yönlendirilmiş IR'dan ELF üretimini de çalıştırıyor.
 Kapsam haritası 1.967 kaynakla, seçici ve çağrı sayıları geçti.
 `calistir_bm_x86_boru` her derleyicide altı mevcut senaryo ve yeni
 üç program ile üç ret şekli geçti. İlk kayıt `build/d54/ara10`.
+
+Tekrar, 019acddd, Spark 21.49–22.10 TSİ. Aynı komut çıkış 0,
+264 kapı, 21 dk 24 sn. Self-host kabuk 279.872 KiB. 18 ATLANDI
+izi ilk ara koşumla aynı kategorilerde. Ham kayıt `build/d54/ara10b`.
