@@ -113,3 +113,9 @@ Kapsam haritası 1.967 kaynakla, seçici ve çağrı sayıları geçti.
 Tekrar, 019acddd, Spark 21.49–22.10 TSİ. Aynı komut çıkış 0,
 264 kapı, 21 dk 24 sn. Self-host kabuk 279.872 KiB. 18 ATLANDI
 izi ilk ara koşumla aynı kategorilerde. Ham kayıt `build/d54/ara10b`.
+
+## 11. Kılavuz
+
+[Gerçek donanım kılavuzu](../../belgeler/KEMGU_OS_Gercek_Donanim_Kilavuzu.md#mini-masaüstünde-ilk-deneme)
+iki modele göre USB, SOL ve rapor yorumunu birleştirir. Bağlantılar,
+başlıklar ve lint geçti. Var olmayan SOL başlığı mutasyonu reddedildi.

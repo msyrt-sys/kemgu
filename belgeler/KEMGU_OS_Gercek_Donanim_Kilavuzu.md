@@ -1,5 +1,31 @@
 # KEMGU-OS gerçek donanım denemesi
 
+## Mini masaüstünde ilk deneme
+
+| Model | BIOS ve USB seçimi | İlk açılış | Seri konsol |
+| --- | --- | --- | --- |
+| HP EliteDesk 800 G6 Desktop Mini | Esc, F10 ve F9 | [G6 USB adımları](G6_Mini_Ilk_Acilis.md#usb-ile-deneme) | [G6 MEBx ve SOL](G6_Mini_Ilk_Acilis.md#amt-ve-sol) |
+| Lenovo ThinkCentre M900 Tiny | F1 ve F12 | [M900 USB adımları](M900_Tiny_Ilk_Acilis.md#bios) | [M900 MEBx ve SOL](M900_Tiny_Ilk_Acilis.md#amt-ve-seri-konsol) |
+
+[Donanım farklarına](G6_Mini_Donanim.md) göre G6'da NVMe, M900'de
+SATA denetleyicisini kontrol edin. İki modelde de PCI seri isteğe
+bağlıdır. Ekransız denemeden önce [seri konsol seçimini](KEMGU_OS_Kullanici_Kilavuzu.md#seri-konsol)
+ve yerel klavyeden geri dönüşü sınayın.
+
+Tanı işaretli USB'nin ESP'sinde `EFI/KEMGU/DONANIM.TXT` bulunur.
+Bilgisayarı kapattıktan sonra geliştirme bilgisayarında bağlı ESP
+dizinini veya aynı diskin imajını okuyun.
+
+```sh
+python3 tools/donanim/rapor_oku.py build/tani.img
+```
+
+`Makine` satırı SMBIOS eşleşmesini gösterir. `Beklenip bulunamayan
+aygıtlar` listesi takılı denetleyicilere göre hesaplanır.
+`Bağlanmamış PCI aygıtları` başlığı altındaki donanım algılanmış
+olsa da sürücü etkinleşmemiş olabilir. G6 benzetiminde çalışan
+e1000e, fiziksel I219-LM beklentisini karşılamaz.
+
 ## Spark'ta USB belleği hazırlama
 
 Depo kökünde `make -j10 kem_os_usb_tani.img` çalıştırın. Çıktı `build/kem_os_usb_tani.img` dosyasıdır. ESP üzerindeki `KEMGU/AYAR.TXT` içinde `tani=1` bulunur. İkinci FAT32 bölümüne açılış günlüğü ve CPU, PCI, USB ile ACPI özeti yazılır.
