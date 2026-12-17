@@ -269,3 +269,23 @@ Taşınan 14.788 bayt önceki içerikle birebir eşleşti.
 279.204 KiB ve eşzamanlı üç tekrarda 279.344, 279.296, 279.272 KiB
 ile geçti. `dalga41-kur`, `dalga53-m900`, `dalga46-i219`, lint
 ve sekiz işlevsel Dalga 54 hedefi yeniden yeşil.
+
+## Son doğrulama
+
+Ek havuz ve bellek düzeltmesi dahil 5dfd986f üzerinde Spark'ta tekrar
+iki ardışık `make -k -j10 --output-sync=target test_tumu_olcum`.
+Her tur ayrı temizlikten sonra, tek başına, çıkış 0 ile bitti.
+
+| 18 Aralık TSİ | Kayıt | Kapı | Süre | Self-host kabuk |
+| --- | --- | --- | --- | --- |
+| 00.19–00.41 | `build/d54/ekA` | 264 | 21 dk 49 sn | 279.200 KiB |
+| 00.41–01.03 | `build/d54/ekB` | 264 | 21 dk 21 sn | 279.436 KiB |
+
+17 bölüm ve 3 ek, 9 yeni make hedefi. Her bölümde olumsuz denetim
+veya mutasyon sınandı. Beşinci, onuncu ve on beşinci bölüm sonrasında
+ara takımlar geçti. İlk kırmızı dahil 8 tam takım koşumundan 7'si
+yeşil. Son iki turda da aynı 18 ATLANDI izi var. Tüm sürücüleri
+toplayan hedef SSH kimliği üreten eski hedefleri de çağırdığından
+bu dalganın sürücü kapıları seçilerek çalıştırıldı. Çalışma
+17 Aralık 20.35–18 Aralık 01.03, yaklaşık 4 saat 28 dakika.
+[Son süre ölçümü ve açık sınırlar](codex54_bulgular.md).

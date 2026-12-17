@@ -43,3 +43,13 @@ C53-001 x86_64 ve ARM64 konuklarında kapandı. İki derleyicide
 ayrıca sekiz sınır sabiti, iki farklı eşit uzaklık durumu ve üç
 olumsuz kaynak/erişim şekli denetlendi. Son kayıtlar
 `build/d54/13-*.log`. Yeni bir derleyici kusuru saptanmadı.
+
+## Model tanıma ve süre sınırı
+
+`dalga54-olcum` son kaynaklarda tanı çalışmasının payını C ve
+self-host ile sırasıyla en çok %0,00831 ve %0,00782 ölçtü. Beşer
+çiftin toplam açılış medyan farkı +%0,96 ve +%2,23 oldu. Bu seri
+tüm açılış için %1 sınırını iki derleyicide birden doğrulamıyor.
+Gözlemlenen tekil farklar −%5,55 ile +%10,32 arasında. İlk serilerde
+işaret de değişti. Bu nedenle toplam farkı doğrudan SMBIOS maliyeti
+olarak yorumlamıyoruz. Kayıt `build/d54/sonolcum.log`.
