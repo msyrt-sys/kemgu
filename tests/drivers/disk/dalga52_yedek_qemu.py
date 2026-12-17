@@ -4,7 +4,8 @@ import argparse
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
-from zipfile import ZipFile
+import re
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from calisma_dizini import calisma_dizini
 from dalga12_fat import Fat
@@ -21,11 +22,15 @@ KOK = "/ev/belge"
 TAM_YEDEK = "yedekle /diskler/usb0p1/tam.zip /ev/belge"
 ARTIM_YEDEK = "yedekle --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim.zip /ev/belge"
 ARTIM_GERI = "geri_yukle --degistir /diskler/usb0p1/artim.zip /ev/belge/bir.txt"
+SIKISTIR = "yedekle --deflate /diskler/usb0p1/sikismis.zip /ev/oran"
+ARTIM_SIKISTIR = "yedekle --deflate --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim-s.zip /ev/belge"
 YOL = "ev/BELGE/bir.txt"
 SABIT_YOL = "ev/BELGE/iki.txt"
 ESKI = b"degisiklik-eski"
 YENI = b"degisiklik-yeni"
 SABIT = "aynı içerik".encode()
+TEKRAR = "tekrar eden veri\n".encode() * 320
+TEKRAR_YOL = "ev/ORAN/tekrar.txt"
 
 
 def basar(c, satir, sonuc=None):
@@ -38,6 +43,21 @@ def basar(c, satir, sonuc=None):
 
 def zip_ac(part, ad):
     return ZipFile(BytesIO(fat_oku(part, (ad,))))
+
+
+def sikisma_raporu(part, ad, cikti, uye, beklenen):
+    desen = rb"YEDEK GIRDI_BAYT (\d+)\nYEDEK ZIP_BAYT (\d+)\nYEDEK ZIP_YUZDE (\d+)\nYEDEK SURE_US (\d+)\n"
+    rapor = re.search(desen, cikti)
+    assert rapor, cikti
+    ham, boy, oran, sure = map(int, rapor.groups())
+    zip_baytlari = fat_oku(part, (ad,))
+    with ZipFile(BytesIO(zip_baytlari)) as arsiv:
+        assert arsiv.testzip() is None and arsiv.read(uye) == beklenen
+        assert arsiv.getinfo(uye).compress_type == ZIP_DEFLATED
+        assert ham == sum(g.file_size for g in arsiv.infolist())
+    assert boy == len(zip_baytlari) and oran == boy * 100 // ham and sure > 0, rapor.groups()
+    print(f"DALGA52 DEFLATE {ad} girdi={ham} ZIP={boy} oran=%{oran} süre={sure} µs", flush=True)
+    return oran
 
 
 def zip_bilgi(zip_dosya):
@@ -76,6 +96,7 @@ def kos(w, derleyici, kaynak):
     sata = imaj(w, "kucuk.img", 32 * 2048)
     veri = kur(w, kurulum, nvme, sata)
     veri_yukle(w, veri, {"belge": {"bir.txt": ESKI, "iki.txt": SABIT},
+                        "oran": {"tekrar.txt": TEKRAR},
                         "diger": {"gizli.txt": b"secim disinda"}, "ayarlar": {}})
     bos = w / "aktarim.fat"
     dosyali_fat(bos, {"": {"bozuk.zip": bytes(40)}})
@@ -84,12 +105,19 @@ def kos(w, derleyici, kaynak):
         c = acilis_konsolu(w, q, p, ser)
         basar(c, BAGLA)
         basar(c, TAM_YEDEK, b"YEDEK TAMAM")
+        sikisma = basar(c, SIKISTIR, b"YEDEK TAMAM")
+        red = komut(c, SIKISTIR)
+        assert b"HATA " in red and b"YEDEK ZIP_BAYT" not in red, red
+        basar(c, "sil /ev/oran/tekrar.txt")
+        basar(c, f"geri_yukle {USB}/sikismis.zip /ev/oran/tekrar.txt", b"GERI YUKLE TAMAM")
         liste = basar(c, f"yedek_liste {USB}/tam.zip")
         assert YOL.encode() in liste and b"gizli.txt" not in liste, liste
         bozuk = komut(c, f"yedek_liste {USB}/bozuk.zip")
         assert b"HATA" in bozuk and b"TAMAM" not in bozuk
         c.expected = c.output()
         c.shutdown()
+    assert sikisma_raporu(aktarim, "sikismis.zip", sikisma, TEKRAR_YOL, TEKRAR) < 100
+    assert fat_oku(veri, ("oran", "tekrar.txt")) == TEKRAR
     with zip_ac(aktarim, "tam.zip") as dosya:
         assert dosya.testzip() is None
         assert set(dosya.namelist()) == {"ev/", "ayarlar/", "ev/BELGE/", YOL, SABIT_YOL, "yedek-bilgi.tsv"}
@@ -101,6 +129,7 @@ def kos(w, derleyici, kaynak):
         c = acilis_konsolu(w, q, p, ser)
         basar(c, BAGLA)
         basar(c, ARTIM_YEDEK, b"YEDEK TAMAM")
+        artim_sikisma = basar(c, ARTIM_SIKISTIR, b"YEDEK TAMAM")
         assert b"HATA" in komut(c, f"geri_yukle {USB}/tam.zip {KOK}/yok.txt")
         basar(c, f"sil {KOK}/bir.txt")
         basar(c, f"sil {KOK}/iki.txt")
@@ -113,6 +142,9 @@ def kos(w, derleyici, kaynak):
         assert dosya.testzip() is None and dosya.read(YOL) == YENI
         assert SABIT_YOL not in dosya.namelist()
         assert zip_bilgi(dosya)[YOL] == (tarih, saat, len(YENI), sha256(YENI).hexdigest())
+    sikisma_raporu(aktarim, "artim-s.zip", artim_sikisma, YOL, YENI)
+    with zip_ac(aktarim, "artim-s.zip") as dosya:
+        assert SABIT_YOL not in dosya.namelist()
     assert fat_oku(veri, ("belge", "bir.txt")) == YENI
     print(f"DALGA52 YEDEK OK {derleyici}, artım + CRC + seçili geri yükleme", flush=True)
     return nvme, aktarim, sata
@@ -132,7 +164,7 @@ def kesinti(w, derleyici, aygitlar):
 jmp 1b"# }
                     }
                 }""")
-    nokta = "eşleş kd_mutasyon(d,y,FatYazIslem::Yaz(b)) { hata(e)=>{ver hata(e);} tamam(v)=>{ver kd_sync(d);} }"
+    nokta = "eşleş kd_mutasyon(d,y,FatYazIslem::Yaz(b)) {"
     bas = metin.index("işlev kd_yedek_yaz(")
     i = metin.index(nokta, bas)
     metin = metin[:i] + "güvensiz { dalga52_kes=doğru; }\n        " + metin[i:]

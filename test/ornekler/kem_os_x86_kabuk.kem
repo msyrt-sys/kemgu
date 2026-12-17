@@ -9992,7 +9992,17 @@ işlev kd_yedek_satir(d: &değişken KabukDisk,uye: TarYazGirdisi) -> sonuç<met
     } }
 }
 
-işlev kd_yedek_yaz(d: &değişken KabukDisk,y: KabukYol,secilen: Dizi<metin>,onceki: metin,varsa: mantıksal) -> sonuç<mantıksal,metin> {
+işlev kd_yedek_rapor(uyeler: Dizi<TarYazGirdisi>,zip_boy: tam64,sure: tam64) {
+    değişken ham: tam64=0;
+    için uye: uyeler { ham=ham+(dizi_boyut(uye.veri) olarak tam64); }
+    ekran_cift_yaz(kd_tamsayi("YEDEK GIRDI_BAYT",ham));
+    ekran_cift_yaz(kd_tamsayi("YEDEK ZIP_BAYT",zip_boy));
+    // Bilgi kaydı her yedekte yer alır, boş kaynakta da payda pozitiftir.
+    ekran_cift_yaz(kd_tamsayi("YEDEK ZIP_YUZDE",zip_boy*100/ham));
+    ekran_cift_yaz(kd_tamsayi("YEDEK SURE_US",sure));
+}
+
+işlev kd_yedek_yaz(d: &değişken KabukDisk,y: KabukYol,secilen: Dizi<metin>,onceki: metin,sikistir: mantıksal,varsa: mantıksal) -> sonuç<mantıksal,metin> {
     eşleş kd_kayit_var(d,y) { hata(e)=>{ver hata(e);} tamam(varmi)=>{
         eğer varmi {
             eğer varsa { ver tamam(yanlış); }
@@ -10004,6 +10014,8 @@ işlev kd_yedek_yaz(d: &değişken KabukDisk,y: KabukYol,secilen: Dizi<metin>,on
         eşleş kd_yazilabilir(d,k.kayit.ad) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     }
     eşleş kd_yazma_izni(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    değişken bas: tam64=0;
+    eğer sikistir { bas=ag_us(); }
     değişken plan: KdArsivPlan=KdArsivPlan {toplam:1536,uyeler:[]};
     eşleş kd_yedek_ev(d,y,&değişken plan,secilen) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     eğer dizi_boyut(secilen)==0 {
@@ -10030,8 +10042,12 @@ işlev kd_yedek_yaz(d: &değişken KabukDisk,y: KabukYol,secilen: Dizi<metin>,on
     eşleş kd_satir_baytlari(bilgi,16384,"yedek: bilgi boy siniri") { hata(e)=>{ver hata(e);} tamam(veri)=>{
         dizi_ekle(uyeler,TarYazGirdisi {ad:YEDEK_BILGI,dizin:yanlış,veri:veri});
     } }
-    eşleş zip_yaz(uyeler,yanlış,65536) { hata(e)=>{ver hata(e);} tamam(b)=>{
-        eşleş kd_mutasyon(d,y,FatYazIslem::Yaz(b)) { hata(e)=>{ver hata(e);} tamam(v)=>{ver kd_sync(d);} }
+    eşleş zip_yaz(uyeler,sikistir,65536) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eşleş kd_mutasyon(d,y,FatYazIslem::Yaz(b)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        eşleş kd_sync(d) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            eğer sikistir { kd_yedek_rapor(uyeler,dizi_boyut(b) olarak tam64,ag_us()-bas); }
+            ver tamam(v);
+        } }
     } }
 }
 
@@ -10165,23 +10181,24 @@ işlev kd_yedek(d: &değişken KabukDisk,arg: metin,kip: tam32) -> sonuç<mantı
         eğer kip==3 { ver kd_yedek_takvim_kur(d,args); }
         değişken ilk: tam32=0;
         değişken degistir: mantıksal=kip==1 ve bm_esit(args[0],"--degistir");
+        değişken sikistir: mantıksal=kip==0 ve bm_esit(args[0],"--deflate");
         değişken onceki: metin="";
-        eğer degistir { ilk=1; }
-        eğer kip==0 ve bm_esit(args[0],"--artimli") {
-            eğer n<3 { ver hata("yedekle --artimli onceki.zip yeni.zip"); }
-            eşleş kd_yedek_usb(d,args[1]) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        eğer degistir veya sikistir { ilk=1; }
+        eğer kip==0 ve ilk<n ve bm_esit(args[ilk],"--artimli") {
+            eğer n-ilk<3 { ver hata("yedekle --artimli onceki.zip yeni.zip"); }
+            eşleş kd_yedek_usb(d,args[ilk+1]) { hata(e)=>{ver hata(e);} tamam(v)=>{
                 eşleş kd_yedek_ac(d,v) { hata(e)=>{ver hata(e);} tamam(a)=>{
                     onceki=a.bilgi;
                     eğer metin_uzunluk(onceki)==0 { ver hata("yedek: artimli tabanda bilgi kaydi gerekli"); }
                 } }
             } }
-            ilk=2;
+            ilk=ilk+2;
         }
         eğer ilk>=n veya (kip==2 ve n!=1) { ver hata("yedek: gecersiz arguman"); }
         eşleş kd_yedek_usb(d,args[ilk]) { hata(e)=>{ver hata(e);} tamam(y)=>{
             eşleş kd_yedek_secim(d,args,ilk+1,kip!=0) { hata(e)=>{ver hata(e);} tamam(secilen)=>{
                 eğer kip==0 {
-                    eşleş kd_yedek_yaz(d,y,secilen,onceki,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                    eşleş kd_yedek_yaz(d,y,secilen,onceki,sikistir,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{
                         ekran_cift_yaz("YEDEK TAMAM"); ver tamam(v);
                     } }
                 }
@@ -10276,7 +10293,7 @@ işlev kd_yedek_takvim_yurut(d: &değişken KabukDisk) {
         değişken tumu: Dizi<metin> = [];
         değişken uid: tam32=d.uid;
         d.uid=0;
-        değişken r: sonuç<mantıksal,metin> = kd_yedek_yaz(d,y,tumu,"",doğru);
+        değişken r: sonuç<mantıksal,metin> = kd_yedek_yaz(d,y,tumu,"",yanlış,doğru);
         d.uid=uid;
         eşleş r { hata(e)=>{ver;} tamam(v)=>{
             güvensiz { kd_yedek_yoklama=kem_tik_oku()+6000; }

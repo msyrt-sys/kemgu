@@ -285,3 +285,18 @@ Bu iki koşumun ardından ek havuza geçildi.
   baytları iki derleyicide doğrulandı. Kısayolu M'ye taşıyan iki
   mutasyon şablon pikselini üretmedi. Kılavuz ve lint geçti.
   [QEMU ekranı](dalga52_ekranlar/18_sablon.png)
+
+## Ek 2. Yedek sıkıştırma ve süre raporu
+
+- `yedekle --deflate` seçili ve artımlı ZIP'e mevcut Deflate
+  yazıcısını uyguluyor. Eşitleme tamamlanınca giriş ve ZIP baytları,
+  ZIP'in yüzdesi ve süre yazılıyor. 64 KiB arşiv sınırı korundu.
+- Python `zipfile` ve FAT kâhinleri iki derleyicide 5.551 bayt girişten
+  680 bayt ZIP ve %12 oran okudu. Süre C'de 38.834 µs, self-host'ta
+  44.693 µs oldu. Küçük artımda başlıklarla 215 bayttan 720 bayt
+  oluştu, rapor %334 verdi. Her iki arşiv için CRC, geri yükleme
+  ve içerik denetimleri geçti.
+- Deflate seçeneğini ZIP yazıcısında devre dışı bırakan iki mutasyon
+  reddedildi. Kesinti, eski yedek ve RTC yedek kapıları geçti.
+  Derleme belleği kapısında self-host tepe RSS 278.960 KiB oldu.
+  Kılavuz, yardım ve lint geçti. Ham kayıtlar `build/dalga52/ek2/`.

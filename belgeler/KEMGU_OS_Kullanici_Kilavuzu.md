@@ -316,6 +316,21 @@ yedekle --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim.zip /ev/belge
 geri_yukle --degistir /diskler/usb0p1/artim.zip /ev/belge/bir.txt
 ```
 
+`yedekle --deflate` ZIP üyelerini sıkıştırır ve başarılı yazımdan
+sonra giriş boyutunu, ZIP boyutunu, ZIP'in girişe oranını ve geçen
+mikrosaniyeyi bildirir. Giriş boyutuna yedek bilgi kaydı dâhildir.
+Oran, ZIP boyutunun giriş boyutuna tam sayı yüzdesidir. Küçük
+arşivlerde ZIP başlıkları yüzünden oran %100'ü aşabilir. Süre
+arşivin hazırlanmasından USB'ye yazılan baytların eşitlenmesine
+kadar ölçülür. Artımlı kipte `--deflate` seçeneğini `--artimli`
+seçeneğinden önce yazın.
+
+<!-- dalga52-kapi: tests/drivers/disk/dalga52_yedek_qemu.py -->
+```text
+yedekle --deflate /diskler/usb0p1/sikismis.zip /ev/oran
+yedekle --deflate --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim-s.zip /ev/belge
+```
+
 `yedek_zamanla gunluk /diskler/usb0p1 2026-12-25 23:30:00` yedeği
 belirtilen RTC tarihinden başlayarak her gün çalıştırır. `haftalik`
 aynı gün ve saatte yedi günde bir
@@ -3620,7 +3635,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
 | `kur` | kur [--onayla veya --sil] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
-| `yedekle` | yedekle [--artimli USB-taban.zip] USB-yeni.zip [/ev/dizin ...] ile dosyaları yedekler. |
+| `yedekle` | yedekle [--deflate] [--artimli USB-taban.zip] USB-yeni.zip [/ev/dizin ...] ile yedekler. --deflate sıkıştırma oranını ve süreyi bildirir. |
 | `yedek_liste` | yedek_liste USB-yedek.zip arşivin CRC'sini denetler ve üyeleri gösterir. |
 | `yedek_zamanla` | yedek_zamanla gunluk veya haftalik USB-dizini YYYY-AA-GG SS:DD:SN ya da iptal. |
 | `geri_yukle` | geri_yukle [--degistir] USB-yedek.zip [/ev/dosya ...] seçilen veya tüm arşiv üyelerini yazar. |
