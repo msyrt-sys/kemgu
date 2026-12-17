@@ -99,3 +99,13 @@ de kabukta sınandı. Sınıf mutasyonunda QMP iki kez atanmamış BAR
 gördü. İlk KVM denemesinin adres geri yazmalı okuması yerine GIC'in
 mevcut MMIO okuması kullanıldı. Bare-metal parite 42/42, tip kapısı
 415 ve 25 muaf, QEMU çekirdek ARM 2/2 x86 1/1, lint geçti.
+
+## Ara tam takım 10
+
+Spark 492a5baa, `make -k -j10 --output-sync=target test_tumu_olcum`,
+21 dk 43 sn, 264 kapı, çıkış 2. Yalnız `calistir_kapi_yuzey`
+kırmızı. Yeni IR çeviricisini özel kapısı okuyordu. Tam takımın
+boru kâhini şimdi yönlendirilmiş IR'dan ELF üretimini de çalıştırıyor.
+Kapsam haritası 1.967 kaynakla, seçici ve çağrı sayıları geçti.
+`calistir_bm_x86_boru` her derleyicide altı mevcut senaryo ve yeni
+üç program ile üç ret şekli geçti. İlk kayıt `build/d54/ara10`.
