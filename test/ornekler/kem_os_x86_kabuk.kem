@@ -18,7 +18,7 @@ kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
 kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
 kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
-kullan drivers::pci::donanim::{ pci_donanim_adi, pci_m900_tiny, pci_m900_aygit_adi };
+kullan drivers::pci::donanim::{ pci_donanim_adi, pci_bulunan, pci_beklenen, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
 kullan drivers::pci::surucu::{ pci_surucu, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
@@ -6078,10 +6078,12 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim:
         _ => { ver "sürücü yok"; }
     }
 }
-işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) {
+işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) -> tam32 {
+    değişken bulunan: tam32=0;
     için bdf: kem_pci_islevler() {
         değişken kim: tam64=kem_pci_oku32(bdf,0);
         değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
+        bulunan=bulunan|pci_bulunan(kim,sinif);
         değişken s: metin=metin_birlestir("PCI_AYGIT 0000:",kd_hex_n((bdf/256) olarak tam64,2));
         s=metin_birlestir(s,metin_birlestir(":",kd_hex_n(((bdf/8)%32) olarak tam64,2)));
         s=metin_birlestir(s,metin_birlestir(".",kd_hex_n((bdf%8) olarak tam64,1)));
@@ -6128,6 +6130,7 @@ işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) {
             i=i+1;
         }
     }
+    ver bulunan;
 }
 işlev kd_firmware_dizgi(adres: tam64) -> metin {
     değişken s: metin="";
@@ -6140,7 +6143,7 @@ işlev kd_firmware_dizgi(adres: tam64) -> metin {
     }
     ver s;
 }
-işlev kd_firmware_rapor(satirlar: Dizi<metin>) {
+işlev kd_firmware_rapor(satirlar: Dizi<metin>,bulunan: tam32) {
     değişken a: tam64=kem_pvh_bilgi();
     eğer kem_mmio_oku64(a+328)!=1 { ver; }
     değişken uretici: metin=kd_firmware_dizgi(a+336);
@@ -6149,7 +6152,7 @@ işlev kd_firmware_rapor(satirlar: Dizi<metin>) {
     dizi_ekle(satirlar,metin_birlestir("SMBIOS üretici ",uretici));
     dizi_ekle(satirlar,metin_birlestir("SMBIOS model ",model));
     dizi_ekle(satirlar,metin_birlestir("SMBIOS BIOS ",bios));
-    eğer pci_m900_tiny(uretici,model) { dizi_ekle(satirlar,"MAKINE Lenovo ThinkCentre M900 Tiny (10FL)"); }
+    pci_beklenen(uretici,model,bulunan,satirlar);
     değişken n: tam64=kem_mmio_oku64(a+528);
     değişken i: tam64=0;
     iken i<n ve i<64 {
@@ -6170,14 +6173,14 @@ işlev kd_cpu_kimlik() -> metin {
     güvensiz { ver kd_tamsayi(s,smp_cevrimici olarak tam64); }
 }
 işlev kd_donanim_ayrinti(d: &KabukDisk,x: &değişken XhciDurum,satirlar: Dizi<metin>,canli: mantıksal) {
-    kd_pci_rapor_ayrinti(d,x,satirlar);
+    değişken bulunan: tam32=kd_pci_rapor_ayrinti(d,x,satirlar);
     // Grafik çağrısı ses denetleyicisini sıfırlamadan ve PHY komutu vermeden raporlar.
     eğer canli {
         hda_rapor(satirlar);
         eşleş ag_phy_satir() { hata(e)=>{} tamam(s)=>{ dizi_ekle(satirlar,s); } }
     }
     dizi_ekle(satirlar,kd_cpu_kimlik());
-    eğer uefi_mi() { kd_firmware_rapor(satirlar); }
+    eğer uefi_mi() { kd_firmware_rapor(satirlar,bulunan); }
     için a: x.aygitlar { eğer a.yuva!=0 {
         değişken k: metin=kd_tamsayi(kd_tamsayi("USB_AYGIT",a.yuva olarak tam64),a.kimlik.sinif olarak tam64);
         dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(k,a.port olarak tam64),a.ust olarak tam64));

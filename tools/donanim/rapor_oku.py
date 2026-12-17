@@ -206,7 +206,14 @@ def ozet(dosyalar, uyarilar):
             satirlar.append(f"Otomatik güvenli kipte kapalı sürücü {ad}")
     else:
         satirlar.append("Açılış sayacı ve aşaması için geçerli kayıt bulunamadı")
-    rapor = list(pci_aygitlari(metin(dosyalar.get("DONANIM.TXT", b""))))
+    donanim = metin(dosyalar.get("DONANIM.TXT", b""))
+    modeller = re.findall(r"^MAKINE (HP EliteDesk 800 G6 Desktop Mini|Lenovo ThinkCentre M900 Tiny \(10FL\))$", donanim, re.M)
+    if len(modeller) == 1:
+        satirlar.append("Makine " + modeller[0])
+        eksik = re.findall(r"^EKSIK (xHCI|HDA|I219-LM|NVMe|SATA)$", donanim, re.M)
+        if eksik:
+            satirlar.append("Beklenip bulunamayan aygıtlar " + ", ".join(eksik))
+    rapor = list(pci_aygitlari(donanim))
     satirlar.extend(["Bağlanmamış PCI aygıtları", *rapor] if rapor else
                     ["Bağlanmamış PCI aygıtı kaydı bulunamadı"])
     panik = metin(dosyalar.get("PANIK.TXT", b"")).splitlines()

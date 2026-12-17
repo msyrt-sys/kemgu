@@ -47,3 +47,27 @@ genel işlev pci_donanim_adi(kim: tam64,sinif: tam64) -> metin {
     eğer model==PCI_UART { ver "PCI seri 16550"; }
     ver "";
 }
+
+// Yalnız takılı olması beklenen aygıtları say. SOL ve ikinci M.2 isteğe bağlı.
+genel işlev pci_bulunan(kim: tam64,sinif: tam64) -> tam32 {
+    eğer sinif==0x0c0330 { ver 1; }
+    eğer sinif==0x040300 veya sinif==0x040100 ve kim==0x06c88086 { ver 2; }
+    eğer (sinif>>8)==0x0200 ve pci_i219_deneysel(kim) { ver 4; }
+    eğer sinif==0x010802 { ver 8; }
+    eğer (sinif>>8)==0x0106 veya (sinif>>8)==0x0104 { ver 16; }
+    ver 0;
+}
+
+genel işlev pci_beklenen(uretici: metin,urun: metin,var: tam32,satirlar: Dizi<metin>) {
+    değişken g6: mantıksal=(metin_esit(uretici,"HP") veya metin_esit(uretici,"Hewlett-Packard")) ve
+        (metin_esit(urun,"HP EliteDesk 800 G6 Desktop Mini PC") veya metin_esit(urun,"HP EliteDesk 800 G6 DM") veya
+         metin_esit(urun,"HP EliteDesk 800 G6 Desktop Mini"));
+    eğer g6 { dizi_ekle(satirlar,"MAKINE HP EliteDesk 800 G6 Desktop Mini"); }
+    değilse eğer pci_m900_tiny(uretici,urun) { dizi_ekle(satirlar,"MAKINE Lenovo ThinkCentre M900 Tiny (10FL)"); }
+    değilse { ver; }
+    eğer (var&1)==0 { dizi_ekle(satirlar,"EKSIK xHCI"); }
+    eğer (var&2)==0 { dizi_ekle(satirlar,"EKSIK HDA"); }
+    eğer (var&4)==0 { dizi_ekle(satirlar,"EKSIK I219-LM"); }
+    eğer g6 ve (var&8)==0 { dizi_ekle(satirlar,"EKSIK NVMe"); }
+    eğer değil g6 ve (var&16)==0 { dizi_ekle(satirlar,"EKSIK SATA"); }
+}

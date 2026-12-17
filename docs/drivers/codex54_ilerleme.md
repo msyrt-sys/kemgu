@@ -18,3 +18,13 @@ ULP, PHY süreleri ve NVM otomatik yükleme maskesi ayrı denetlendi.
 0d54'ü seçmek çıkış 10, ME yönetiminde PHY sıfırlamak çıkış 26
 verdi. Sürücü paritesi 18/18 (bir muaf ve bir atlama), host mock
 4/4, lint yeşil. QEMU I219 sunmuyor. Fiziksel doğrulama yapılmadı.
+
+## 3. SMBIOS ve ilk açılış raporu
+
+`dalga54-model` tek PCI taramasından aygıt varlığını toplar.
+Takılı fakat sürücüsüz aygıtların listesi ayrı kalır. İşaretli ESP ve
+ev kopyası, HP, LENOVO ve aynı ürün adını taşıyan QEMU üreticisi için
+karşılaştırıldı. G6'da HDA, I219-LM ve NVMe, M900'de HDA ve I219-LM
+eksik. Bilinmeyen üreticiye profil atanmadı. Eksik NVMe yerine
+xHCI bitine bakma mutasyonu çıkış 10 ile reddedildi. Derleme ölçümü
+279.440 KiB self-host tepe RSS verdi.

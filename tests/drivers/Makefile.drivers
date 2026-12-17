@@ -2865,3 +2865,11 @@ _dalga52-png-pano: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
 	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_png_pano.py build/$$d || exit $$?; \
 	done
+
+.PHONY: dalga54-model _dalga54-model
+test-drivers: dalga54-model
+dalga54-model:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-model
+_dalga54-model: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/pci/donanim_test.kem
+	@bash tests/drivers/dalga54.sh model

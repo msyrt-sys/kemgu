@@ -1,4 +1,4 @@
-kullan drivers::pci::donanim::{ pci_donanim_adi, pci_m900_tiny, pci_m900_aygit_adi };
+kullan drivers::pci::donanim::{ pci_donanim_adi, pci_beklenen, pci_bulunan, pci_m900_tiny, pci_m900_aygit_adi };
 işlev m900_kimlikleri() -> mantıksal {
     // PCI kimliği: Python (device << 16) | vendor. RAID ve AHCI sınıfları PCI 01:04 ve 01:06.
     değişken kimlikler: Dizi<tam64> = [0x156f8086,0xa12f8086,0xa1708086,0xa13a8086,0xa13d8086,0x19128086];
@@ -24,5 +24,14 @@ işlev main() -> tam32 {
     eğer değil pci_m900_tiny("LENOVO","10FL0001US") veya değil pci_m900_tiny("LENOVO","ThinkCentre M900 Tiny") { ver 6; }
     eğer pci_m900_tiny("QEMU","10FL0001US") veya pci_m900_tiny("LENOVO","10F") veya pci_m900_tiny("LENOVO","10FM0001US") { ver 7; }
     eğer değil m900_kimlikleri() { ver 8; }
+    değişken s: Dizi<metin> = [];
+    değişken g: metin="HP EliteDesk 800 G6 Desktop Mini PC";
+    pci_beklenen("QEMU",g,0,s);
+    eğer dizi_boyut(s)!=0 { ver 9; }
+    değişken var: tam32=pci_bulunan(0,0x0c0330)|pci_bulunan(0,0x040300)|pci_bulunan(0x0d4c8086,0x020000);
+    pci_beklenen("HP",g,var,s);
+    eğer dizi_boyut(s)!=2 veya değil metin_esit(dizi_al(s,1),"EKSIK NVMe") { ver 10; }
+    pci_beklenen("LENOVO","10FL",var|pci_bulunan(0,0x010601),s);
+    eğer dizi_boyut(s)!=3 veya pci_bulunan(0x0d4c8086,0x010000)!=0 { ver 11; }
     ver 0;
 }
