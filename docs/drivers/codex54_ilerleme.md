@@ -57,3 +57,10 @@ Spark, 050b5c92, 17 Aralık 20.46–21.09 TSİ.
 265 kapı, 22 dk 57 sn, self-host kabuk 279.744 KiB. Geçici
 dizin 0 → 0. 18 ATLANDI izi artımlı derleme sayaçları (12), düşük
 RAM (5) ve Lean açıklaması (1). Ham kayıt `build/d54/ara5`.
+
+## 6. G6 ilk açılış
+
+[USB, MEBx, SOL, güncelleme ve geri dönüş](../../belgeler/G6_Mini_Ilk_Acilis.md)
+için yerel belge bağlantıları ve gerekli adımlar denetlendi. Otomatiğe
+dönüş yerine sabit A seçimi reddedildi. Lint geçti. Fiziksel BIOS,
+ağ ve AMT oturumu kullanılmadı.
