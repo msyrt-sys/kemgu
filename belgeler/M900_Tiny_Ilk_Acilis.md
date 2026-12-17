@@ -49,7 +49,7 @@ Kullanıcı veritabanı boşsa sihirbaz ilk yönetici hesabını hazırlar.
 2. Saat için `UTC` veya `+03:00` gibi bir UTC farkı girin.
 3. İlk yönetici için hesap adı ve 8–128 baytlık parola girin.
 4. Ağ için `dhcp` seçin veya `IPv4/Önek Geçit DNS` yazın. İsteğe bağlı güncelleme kaynağına bir HTTP(S) adresi girin.
-5. **F2** ile önceki adıma dönebilirsiniz. **Esc** mevcut ayarları koruyarak çıkar. Son ekranda **Enter** seçimleri ve ilk hesabı kaydeder.
+5. **F2** ile önceki adıma dönebilirsiniz. **F3** yüksek karşıtlığı, **F4** büyük yazıyı açıp kapatır. **Esc** mevcut ayarları koruyarak çıkar. Son ekranda **Enter** seçimleri ve ilk hesabı kaydeder.
 
 ![Kurulu SATA QEMU konuğunda ilk açılış sihirbazı](../docs/drivers/dalga53_ekranlar/10_m900.png)
 

@@ -34,7 +34,7 @@ def girdi(q, hucre, metin, *, gizli=False):
         hucre(32, 128, '> ' + gorunen, on=0xffffff, arka=0x102040)
 
 
-def kos(w, derleyici, kaynak, ekran):
+def kos(w, derleyici, kaynak, ekran, erisim_ekran=None):
     derle(w, derleyici, kaynak)
     elf = efi_elf(w)
     efi = efi_stub_derle(w)
@@ -53,6 +53,22 @@ def kos(w, derleyici, kaynak, ekran):
         hucre(32, 64, 'Dil', on=0xffffff)
         tus(q, 'ret')
         hucre(32, 64, 'Klavye düzeni', on=0xffffff)
+        girdi(q, hucre, 'us')
+        tus(q, 'f3')
+        hucre(32, 64, 'Klavye düzeni', on=0xffffff, arka=0)
+        hucre(32, 128, '> us', on=0, arka=0xffffff)
+        tus(q, 'f4')
+        hucre(32, 32, 'İlk açılış', on=0, arka=0xffffff, olcek=2)
+        hucre(32, 128, '> us', on=0, arka=0xffffff, olcek=2)
+        ppm = hucre(32, 224, 'F3 Karşıtlık   F4 Büyük yazı', on=0xffffff, arka=0, olcek=2)
+        if erisim_ekran:
+            from PIL import Image
+            with Image.open(ppm) as resim:
+                resim.save(erisim_ekran)
+        tus(q, 'f3')
+        hucre(32, 128, '> us', on=0xffffff, arka=0x102040, olcek=2)
+        tus(q, 'f4')
+        hucre(32, 128, '> us', on=0xffffff, arka=0x102040)
         tus(q, 'f2')
         hucre(32, 64, 'Dil', on=0xffffff)
         tus(q, 'esc')
@@ -120,6 +136,7 @@ if __name__ == '__main__':
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, default=Path('build/kem_os_comb.kem'))
     p.add_argument('--ekran', type=Path)
+    p.add_argument('--erisim-ekran', type=Path)
     args = p.parse_args()
     with calisma_dizini(prefix='d53-arm-ilk-') as tmp:
-        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran)
+        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.erisim_ekran)

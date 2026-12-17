@@ -241,6 +241,8 @@ Güncelleme kaynağını boş bırakabilir veya bir HTTP(S) adresi yazabilirsini
 **Enter** bir sonraki adıma geçer. **F2** önceki adıma döner.
 **Esc** son onaydan önce sihirbazı kapatır ve mevcut ayarları korur.
 Son ekranda **Enter** ayarları ve ilk kullanıcıyı kaydeder.
+**F3** yüksek karşıtlığı, **F4** iki kat büyük yazıyı açıp kapatır.
+Bu iki seçenek sihirbaz boyunca birbirinden bağımsız çalışır.
 
 ARM64 QEMU'da sihirbaz kurulu olarak işaretlenmiş EFI diski, RAMFB
 ekranı ve VirtIO klavyeyle açılır. İlk hesap kaydedilince seri
@@ -2083,7 +2085,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
-| İlk açılış | F2 önceki adıma döner. Enter ilerler. Esc kurulumu kapatır. | `dalga53-ilk-acilis` |
+| İlk açılış | F2 önceki adıma döner. Enter ilerler. Esc kurulumu kapatır. F3 yüksek karşıtlığı, F4 büyük yazıyı açıp kapatır. | `dalga53-ilk-acilis` |
 | Ayarlar'da Ekran | Sol ve Sağ aday kipi seçer. Enter önizler. 15 saniyede Enter onaylar, Esc geri alır. | `dalga43-gop` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
 | Ayarlar'da F1 | Ağ sekmesini açar. Ağ arayüzlerini gösterir ve DHCP veya sabit IPv4 ayarını uygular. | `dalga50-ag-ayar` |

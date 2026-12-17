@@ -20,8 +20,8 @@ KAYNAK = 'http://127.0.0.1/paket'
 PROFIL = '10.61.0.42/24 10.61.0.2 10.61.0.3'
 
 
-def metin(c, satir, yazi, *, on=0xffffff, arka=0x17283b):
-    return uygulama_hucre(c, 32, satir * 16, yazi, on=on, arka=arka)[1]
+def metin(c, satir, yazi, *, on=0xffffff, arka=0x17283b, olcek=1):
+    return uygulama_hucre(c, 32, satir * 16, yazi, on=on, arka=arka, olcek=olcek)[1]
 
 
 def sihirbazi_gec(c):
@@ -50,7 +50,7 @@ def olmayan_kayit(veri, yol):
     raise AssertionError(yol)
 
 
-def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=False):
+def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=False, erisim_ekran=None):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masa = w / 'masaustu.elf'
     derle(derleyici, kaynak, masa)
@@ -85,6 +85,22 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
         c.vurus('ret')
         metin(c, 4, 'Klavye düzeni')
         girdi(c, 'us')
+        metin(c, 8, '> us', arka=0x102040)
+        c.vurus('f3')
+        metin(c, 4, 'Klavye düzeni', arka=0)
+        metin(c, 8, '> us', on=0, arka=0xffffff)
+        c.vurus('f4')
+        metin(c, 2, 'İlk açılış', on=0, arka=0xffffff, olcek=2)
+        metin(c, 8, '> us', on=0, arka=0xffffff, olcek=2)
+        ppm = metin(c, 14, 'F3 Karşıtlık   F4 Büyük yazı', arka=0, olcek=2)
+        if erisim_ekran:
+            from PIL import Image
+            with Image.open(ppm) as goruntu:
+                goruntu.save(erisim_ekran)
+        c.vurus('f3')
+        metin(c, 8, '> us', arka=0x102040, olcek=2)
+        c.vurus('f4')
+        metin(c, 8, '> us', arka=0x102040)
         c.vurus('ret')
         metin(c, 4, 'Saat dilimi')
         c.vurus('f2')
@@ -162,9 +178,11 @@ if __name__ == '__main__':
     p.add_argument('derleyici')
     p.add_argument('--kaynak', type=Path, default=Path('test/kullanici/masaustu.kem'))
     p.add_argument('--ekran', type=Path)
+    p.add_argument('--erisim-ekran', type=Path)
     p.add_argument('--iptal-sonra', action='store_true')
     p.add_argument('--m900', action='store_true', help='AHCI/SATA ve USB klavyeli M900 QEMU profili')
     p.add_argument('--bos-hesap', action='store_true')
     args = p.parse_args()
     with calisma_dizini(prefix='d53-ilk-') as tmp:
-        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.iptal_sonra, args.m900, args.bos_hesap)
+        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.iptal_sonra,
+            args.m900, args.bos_hesap, args.erisim_ekran)

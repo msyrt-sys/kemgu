@@ -372,3 +372,21 @@ Başarısız çıkış, değişen kaynak commit'i ve örtüşen çalışma
 kayıtları ardışıklık denetiminde ayrı ayrı reddedildi. Kapsam
 listesi ve ham raporlar `build/dalga53/17/`, `build/dalga53/tam-17a/`
 ve `build/dalga53/tam-17b/` altında.
+
+## Ek 1. Sihirbazda erişilebilirlik
+
+F3 siyah-beyaz yüksek karşıtlığı, F4 16×32 piksel çift boyutlu
+PSF gliflerini açıp kapatır. İki seçim bağımsızdır ve sihirbaz
+boyunca korunur. Girilmiş metin ve iptal yolu çalışmaya devam eder.
+Sihirbazın tuş satırı, gömülü yardım, kullanıcı ve M900 kılavuzları
+güncellendi.
+
+C ve self-host ile x86_64 NVMe/PS/2, 1024×768 M900 SATA/USB ve ARM64
+640×400 RAMFB/VirtIO sınamaları geçti. QMP kâhinleri normal boyutu,
+yüksek karşıtlığı, çift boyutu ve seçimi kapatınca önceki görünümü
+bağımsız doğruladı. F4'ü F5'e taşıyan mutasyon dört çalışmada da
+büyük yazı piksel kâhininde reddedildi. Gömülü yardım ve lint yeşil.
+Ham kayıtlar `build/dalga53/18/` altında.
+
+[Erişilebilir x86 sihirbazı](dalga53_ekranlar/18_ilk_acilis_erisim.png) ·
+[Erişilebilir ARM sihirbazı](dalga53_ekranlar/18_arm_ilk_acilis_erisim.png)

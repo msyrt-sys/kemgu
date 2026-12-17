@@ -5,7 +5,8 @@ kullan drivers::ekran::jpeg::{ jpeg_imza, jpeg_coz };
 kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_piksel, tarama_yaz };
 kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_varsayilan, ayar_coz, ayar_degistir, ayar_satirlar, ayar_klavye_sonraki, ayar_ag_profili, ayar_ag_metin };
-kullan drivers::uygulama::ilk_acilis::{ ilk_acilis_adlar, ilk_acilis_aciklama, ilk_acilis_varsayilan, ilk_acilis_dogrula, ilk_acilis_esp_satiri };
+kullan drivers::uygulama::ilk_acilis::{ IlkAcilisPalet, ilk_acilis_adlar, ilk_acilis_aciklama, ilk_acilis_varsayilan,
+    ilk_acilis_dogrula, ilk_acilis_esp_satiri, ilk_acilis_palet };
 kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemePencere, izleme_ornekle, izleme_pencere, izleme_ciz };
 kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
@@ -3501,20 +3502,35 @@ işlev arf_ilk_esp(d: &değişken KabukDisk) -> tam32 {
     }
     ver sonuc;
 }
-işlev arf_ilk_hucre(fb: tam64,satir: tam32,s: metin,on: tam32,arka: tam32) {
+işlev arf_ilk_hucre(fb: tam64,satir: tam32,s: metin,on: tam32,arka: tam32,olcek: tam32) {
     değişken xs: Dizi<tam32> = utf8_coz(s);
     değişken i: tam32=0;
-    iken i<16 {
+    iken i<16*olcek {
         değişken p: tam64=fb+((satir*16+i) olarak tam64)*ARF_SATIR;
         arf_masa_doldur(p,32,640,arka);
-        arf_masa_kodlar(p,xs,32,i,32,640,on,1,yanlış);
+        arf_masa_kodlar(p,xs,32,i,32,640,on,olcek,yanlış);
         i=i+1;
     }
     vblk_dsb();
 }
-yapı ArfIlkGirdi { yazi: metin; }
-işlev arf_ilk_girdi(fb: tam64,t: &değişken AvTablet,k: &değişken KlavyeDurumu,adim: tam32,
-    giris: &değişken ArfIlkGirdi) -> tam32 {
+yapı ArfIlkGorunum { olcek: tam32; karsit: mantıksal; }
+yapı ArfIlkSayfa { adim: tam32; ad: metin; aciklama: metin; ileti: metin; yazi: metin; }
+
+işlev arf_ilk_sayfa(fb: tam64,s: &ArfIlkSayfa,g: &ArfIlkGorunum,renk: IlkAcilisPalet) {
+    arf_masa_doldur(fb,0,640*400,renk.arka);
+    arf_ilk_hucre(fb,2,"İlk açılış",renk.vurgu_on,renk.baslik,g.olcek);
+    arf_ilk_hucre(fb,4,s.ad,renk.on,renk.arka,g.olcek);
+    arf_ilk_hucre(fb,6,s.aciklama,renk.aciklama,renk.arka,g.olcek);
+    arf_ilk_hucre(fb,8,"",renk.vurgu_on,renk.girdi,g.olcek);
+    arf_ilk_hucre(fb,10,s.ileti,renk.uyari,renk.arka,g.olcek);
+    arf_ilk_hucre(fb,12,"F2 Geri   Enter İleri   Esc İptal",renk.aciklama,renk.arka,g.olcek);
+    arf_ilk_hucre(fb,14,"F3 Karşıtlık   F4 Büyük yazı",renk.aciklama,renk.arka,g.olcek);
+}
+
+işlev arf_ilk_girdi(fb: tam64,t: &değişken AvTablet,k: &değişken KlavyeDurumu,
+    s: &değişken ArfIlkSayfa,g: &değişken ArfIlkGorunum) -> tam32 {
+    değişken renk: IlkAcilisPalet=ilk_acilis_palet(g.karsit);
+    arf_ilk_sayfa(fb,s,g,renk);
     iken doğru {
         eşleş avk_tus(t,k) {
             hiç=>{güvensiz {
@@ -3527,22 +3543,34 @@ işlev arf_ilk_girdi(fb: tam64,t: &değişken AvTablet,k: &değişken KlavyeDuru
                     eğer v.kod==1 { ver -1; }
                     eğer v.kod==60 { ver -2; }
                     eğer v.kod==28 { ver 0; }
-                    eğer adim!=0 ve adim!=7 {
-                        değişken n: tam32=metin_uzunluk(giris.yazi);
+                    eğer v.kod==61 veya v.kod==62 {
+                        eğer v.kod==61 { g.karsit=değil g.karsit; }
+                        değilse { g.olcek=3-g.olcek; }
+                        renk=ilk_acilis_palet(g.karsit);
+                        arf_ilk_sayfa(fb,s,g,renk);
+                    }
+                    eğer s.adim!=0 ve s.adim!=7 {
+                        değişken n: tam32=metin_uzunluk(s.yazi);
                         eğer v.kod==14 ve n>0 {
                             n=n-1;
-                            iken n>0 ve ((metin_bayt(giris.yazi,n) olarak tam32)&192)==128 { n=n-1; }
-                            giris.yazi=metin_kes(giris.yazi,0,n);
+                            iken n>0 ve ((metin_bayt(s.yazi,n) olarak tam32)&192)==128 { n=n-1; }
+                            s.yazi=metin_kes(s.yazi,0,n);
                         } değilse eğer v.unicode>=32 ve v.unicode!=127 {
                             değişken harf: metin=utf8_kodla([v.unicode]);
-                            eğer n+metin_uzunluk(harf)<=128 { giris.yazi=metin_birlestir(giris.yazi,harf); }
+                            eğer n+metin_uzunluk(harf)<=128 { s.yazi=metin_birlestir(s.yazi,harf); }
                         }
-                        değişken goster: metin=giris.yazi;
-                        eğer adim==4 {
-                            goster=""; n=metin_uzunluk(giris.yazi);
+                        değişken goster: metin=s.yazi;
+                        değişken sinir: tam32=608/(8*g.olcek)-2;
+                        n=metin_uzunluk(s.yazi);
+                        eğer s.adim==4 {
+                            goster=""; eğer n>sinir { n=sinir; }
                             iken n>0 { goster=metin_birlestir(goster,"*"); n=n-1; }
+                        } değilse eğer n>sinir {
+                            değişken bas: tam32=n-sinir;
+                            iken bas<n ve ((metin_bayt(s.yazi,bas) olarak tam32)&192)==128 { bas=bas+1; }
+                            goster=metin_kes(s.yazi,bas,n-bas);
                         }
-                        arf_ilk_hucre(fb,8,metin_birlestir("> ",goster),0xffffff,0x102040);
+                        arf_ilk_hucre(fb,8,metin_birlestir("> ",goster),renk.vurgu_on,renk.girdi,g.olcek);
                     }
                 }
             }
@@ -3635,17 +3663,12 @@ işlev arf_ilk_yurut(d: &değişken KabukDisk,y: KabukYol,ilk: mantıksal,fb: ta
     değişken ileti: metin="";
     değişken adim: tam32=0;
     değişken ayar: SistemAyarlari=ayar_varsayilan();
+    değişken g: ArfIlkGorunum=ArfIlkGorunum {olcek:1,karsit:yanlış};
     uart_satir("ARM ILK ACILIS");
-    arf_masa_doldur(fb,0,640*400,0x17283b);
-    arf_ilk_hucre(fb,2,"İlk açılış",0xffffff,0x326fb2);
-    arf_ilk_hucre(fb,12,"F2 Geri   Enter İleri   Esc İptal",0xe6eef5,0x17283b);
     iken adim<8 {
-        arf_ilk_hucre(fb,4,dizi_al(adlar,adim),0xffffff,0x17283b);
-        arf_ilk_hucre(fb,6,dizi_al(aciklama,adim),0xe6eef5,0x17283b);
-        arf_ilk_hucre(fb,8,"",0xffffff,0x102040);
-        arf_ilk_hucre(fb,10,ileti,0xffce73,0x17283b);
-        değişken girdi: ArfIlkGirdi=ArfIlkGirdi {yazi:""};
-        değişken r: tam32=arf_ilk_girdi(fb,t,&değişken k,adim,&değişken girdi);
+        değişken girdi: ArfIlkSayfa=ArfIlkSayfa {adim:adim,ad:dizi_al(adlar,adim),
+            aciklama:dizi_al(aciklama,adim),ileti:ileti,yazi:""};
+        değişken r: tam32=arf_ilk_girdi(fb,t,&değişken k,&değişken girdi,&değişken g);
         değişken yanit: metin=girdi.yazi;
         ileti="";
         eğer r== -1 { ver yanlış; }

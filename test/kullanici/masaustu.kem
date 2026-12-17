@@ -5,7 +5,8 @@ kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
 kullan drivers::disk::crc32::{ crc32_adim };
 kullan drivers::uygulama::hesapla::{ ifade_hesapla, ifade_bilimsel };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi, BulAkis, bul_harf };
-kullan drivers::uygulama::ilk_acilis::{ ilk_acilis_adlar, ilk_acilis_aciklama, ilk_acilis_varsayilan, ilk_acilis_dogrula, ilk_acilis_esp_satiri };
+kullan drivers::uygulama::ilk_acilis::{ IlkAcilisPalet, ilk_acilis_adlar, ilk_acilis_aciklama, ilk_acilis_varsayilan,
+    ilk_acilis_dogrula, ilk_acilis_esp_satiri, ilk_acilis_palet };
 kullan drivers::zaman::rtc::{ RtcAn };
 kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi, takvim_hafta_gunu, takvim_ay_adi, takvim_gun_adi, tarih_bicim, takvim_unix };
 kullan drivers::zaman::saat::{ SaatSayac, SaatIbre, saat_sayac_yeni, saat_sayac_sure, saat_sayac_cevir, saat_cift_okuma, saat_ibre };
@@ -7964,35 +7965,103 @@ işlev masa_izleme(olay: tam64,z: &değişken IzlemePencere) -> tam64 {
     ver 0;
 }
 
-işlev masa_ilk_alan(p: tam64, adim: tam32, ad: metin, aciklama: metin, ileti: metin) -> tam32 {
+yapı MasaIlkGorunum { buyuk: mantıksal; karsit: mantıksal; satir: tam64; font: seçimlik<PsfFont>; }
+sabit MASA_ILK_GEN: tam32=608;
+
+işlev masa_ilk_boyut(g: &değişken MasaIlkGorunum) {
+    eğer g.satir==0 {
+        eşleş psf_coz(font_tr16()) {
+            hata(e)=>{ ver; }
+            tamam(f)=>{ g.font=değer(f); }
+        }
+        g.satir=kag_ayir((MASA_ILK_GEN*32*4) olarak tam64);
+    }
+    eğer g.satir!=0 { g.buyuk=değil g.buyuk; }
+}
+
+işlev masa_ilk_hucre(p: tam64,g: &MasaIlkGorunum,satir: tam32,s: metin,on: tam32,arka: tam32) {
+    eğer değil g.buyuk { sis_hucre(satir olarak tam64,4,s,on olarak tam64,arka olarak tam64); ver; }
+    eşleş g.font {
+        hiç=>{}
+        değer(f)=>{
+            değişken kodlar: Dizi<tam32> = utf8_coz(s);
+            değişken adet: tam32=masa_alt(dizi_boyut(kodlar),MASA_ILK_GEN/16);
+            eğer adet==0 { ver; }
+            değişken gen: tam32=adet*16;
+            değişken y: tam32=0;
+            iken y<32 {
+                masa_satir_doldur(g.satir+((y*gen*4) olarak tam64),0,gen,arka);
+                y=y+1;
+            }
+            değişken i: tam32=0;
+            iken i<adet {
+                değişken glif: tam32=term_glif(f,dizi_al(kodlar,i));
+                eğer glif>=0 {
+                    değişken taban: tam32=f.veri_ofseti+glif*f.glif_bayt;
+                    y=0;
+                    iken y<16 {
+                        değişken bitler: tam32=dizi_al(f.veri,taban+y) olarak tam32;
+                        değişken x: tam32=0;
+                        iken x<8 {
+                            eğer (bitler&(128>>x))!=0 {
+                                değişken r: tam64=g.satir+((2*y*gen*4) olarak tam64);
+                                değişken x2: tam32=i*16+2*x;
+                                masa_satir_doldur(r,x2,x2+2,on);
+                                masa_satir_doldur(r+((gen*4) olarak tam64),x2,x2+2,on);
+                            }
+                            x=x+1;
+                        }
+                        y=y+1;
+                    }
+                }
+                i=i+1;
+            }
+            term_sayi_koy(p,0,32); term_sayi_koy(p,1,(satir*16) olarak tam64);
+            term_sayi_koy(p,2,gen olarak tam64); term_sayi_koy(p,3,32);
+            sis_piksel_dikdortgeni(p,g.satir,gen olarak tam64);
+        }
+    }
+}
+
+işlev masa_ilk_alan(p: tam64,g: &değişken MasaIlkGorunum,adim: tam32,ad: metin,aciklama: metin,ileti: metin) -> tam32 {
     değişken veri: tam64=p+64;
     değişken n: tam32=0;
-    sis_ekran_temizle(PNC_IC olarak tam64);
-    sis_hucre(2,4,"İlk açılış",0xffffff,0x326fb2);
-    sis_hucre(4,4,ad,0xffffff,PNC_IC olarak tam64);
-    sis_hucre(6,4,aciklama,TERM_ON olarak tam64,PNC_IC olarak tam64);
-    sis_hucre(10,4,ileti,0xffce73,PNC_IC olarak tam64);
-    sis_hucre(12,4,"F2 Geri   Enter İleri   Esc İptal",TERM_ON olarak tam64,PNC_IC olarak tam64);
+    değişken yeniden: mantıksal=doğru;
     iken doğru {
+        değişken renk: IlkAcilisPalet=ilk_acilis_palet(g.karsit);
+        eğer yeniden {
+            sis_ekran_temizle(renk.arka olarak tam64);
+            masa_ilk_hucre(p+224,g,2,"İlk açılış",renk.vurgu_on,renk.baslik);
+            masa_ilk_hucre(p+224,g,4,ad,renk.on,renk.arka);
+            masa_ilk_hucre(p+224,g,6,aciklama,renk.aciklama,renk.arka);
+            masa_ilk_hucre(p+224,g,10,ileti,renk.uyari,renk.arka);
+            masa_ilk_hucre(p+224,g,12,"F2 Geri   Enter İleri   Esc İptal",renk.aciklama,renk.arka);
+            masa_ilk_hucre(p+224,g,14,"F3 Karşıtlık   F4 Büyük yazı",renk.aciklama,renk.arka);
+            yeniden=yanlış;
+        }
+        değişken sinir: tam32=48;
+        eğer g.buyuk { sinir=MASA_ILK_GEN/16-2; }
         sis_bayt_koy(veri+(n olarak tam64),0);
         değişken giris: metin="";
         eğer adim==4 {
             değişken i: tam32=0;
-            iken i<n ve i<48 { giris=metin_birlestir(giris,"*"); i=i+1; }
+            iken i<n ve i<sinir { giris=metin_birlestir(giris,"*"); i=i+1; }
         } değilse {
-            değişken bas: tam32=masa_ust(0,n-48);
+            değişken bas: tam32=masa_ust(0,n-sinir);
             iken bas<n ve (sis_bayt_al(veri+(bas olarak tam64))&192)==128 { bas=bas+1; }
             giris=sis_dize(veri+(bas olarak tam64));
         }
-        sis_hucre(8,4,"                                                      ",TERM_ON olarak tam64,0x102040);
-        eğer adim!=0 ve adim!=7 { sis_hucre(8,4,metin_birlestir("> ",giris),0xffffff,0x102040); }
+        masa_ilk_hucre(p+224,g,8,"                                                      ",renk.vurgu_on,renk.girdi);
+        eğer adim!=0 ve adim!=7 { masa_ilk_hucre(p+224,g,8,metin_birlestir("> ",giris),renk.vurgu_on,renk.girdi); }
         eğer sis_olay_bekle(p,1,-1)<0 { ver -1; }
         eğer sis_alan(p,0)==1 ve sis_alan(p,3)!=0 {
             değişken tus: tam64=sis_alan(p,1);
             eğer tus==1 { ver -1; }
             eğer tus==60 { ver -2; }
             eğer tus==28 { ver n; }
-            eğer tus==14 ve n>0 {
+            eğer tus==61 { g.karsit=değil g.karsit; yeniden=doğru; }
+            değilse eğer tus==62 { masa_ilk_boyut(g); yeniden=doğru; }
+            değilse eğer tus==14 ve n>0 {
                 n=n-1;
                 iken n>0 ve (sis_bayt_al(veri+(n olarak tam64))&192)==128 { n=n-1; }
             } değilse eğer adim!=0 ve adim!=7 ve sis_alan(p,2)>=32 {
@@ -8027,6 +8096,7 @@ işlev masa_ilk_kaydet(a: &değişken MasaErisim, cevap: Dizi<metin>, ilk: mant�
 
 işlev masa_ilk_acilis(p: tam64, ilk: mantıksal) {
     değişken a: MasaErisim=masa_erisim_oku(p+512);
+    değişken g: MasaIlkGorunum=MasaIlkGorunum {buyuk:yanlış,karsit:yanlış,satir:0,font:hiç};
     a.kurulu=doğru;
     değişken adlar: Dizi<metin> = ilk_acilis_adlar();
     değişken aciklama: Dizi<metin> = ilk_acilis_aciklama();
@@ -8034,10 +8104,10 @@ işlev masa_ilk_acilis(p: tam64, ilk: mantıksal) {
     değişken adim: tam32=0;
     değişken ileti: metin="";
     iken adim<8 {
-        değişken n: tam32=masa_ilk_alan(p,adim,dizi_al(adlar,adim),dizi_al(aciklama,adim),ileti);
+        değişken n: tam32=masa_ilk_alan(p,&değişken g,adim,dizi_al(adlar,adim),dizi_al(aciklama,adim),ileti);
         ileti="";
-        eğer n== -1 { ver; }
-        eğer n== -2 {
+        eğer n== -1 { adim=8; }
+        değilse eğer n== -2 {
             eğer adim>0 { adim=adim-1; }
             eğer değil ilk ve adim==4 { adim=2; }
         } değilse {
@@ -8054,6 +8124,7 @@ işlev masa_ilk_acilis(p: tam64, ilk: mantıksal) {
             }
         }
     }
+    eğer g.satir!=0 { güvensiz { free(g.satir olarak *tam8); } }
 }
 
 işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {

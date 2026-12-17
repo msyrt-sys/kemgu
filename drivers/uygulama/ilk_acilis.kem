@@ -7,8 +7,20 @@ genel işlev ilk_acilis_adlar() -> Dizi<metin> {
 }
 genel işlev ilk_acilis_aciklama() -> Dizi<metin> {
     ver ["Türkçe", "tr-q / tr-f / us (varsayılan tr-q)", "UTC veya +SS:DD",
-        "İlk yönetici için bir hesap adı girin.", "8–128 bayt", "dhcp veya IPv4/Önek Geçit DNS",
+        "Yönetici hesabının adını girin.", "8–128 bayt", "dhcp veya IPv4/Önek Geçit DNS",
         "İsteğe bağlı HTTP(S) adresi", "Enter ile kaydedin."];
+}
+genel yapı IlkAcilisPalet {
+    genel arka: tam32; genel on: tam32; genel aciklama: tam32; genel uyari: tam32;
+    genel vurgu_on: tam32; genel baslik: tam32; genel girdi: tam32;
+}
+genel işlev ilk_acilis_palet(yuksek: mantıksal) -> IlkAcilisPalet {
+    eğer yuksek {
+        ver IlkAcilisPalet {arka:0,on:0xffffff,aciklama:0xffffff,uyari:0xffffff,
+            vurgu_on:0,baslik:0xffffff,girdi:0xffffff};
+    }
+    ver IlkAcilisPalet {arka:0x17283b,on:0xffffff,aciklama:0xe6eef5,uyari:0xffce73,
+        vurgu_on:0xffffff,baslik:0x326fb2,girdi:0x102040};
 }
 genel işlev ilk_acilis_varsayilan() -> Dizi<metin> {
     ver ["tr","tr-q","UTC","","","dhcp","-",""];

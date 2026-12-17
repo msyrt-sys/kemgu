@@ -1799,6 +1799,7 @@ def masa_yardim_kos(w, nvme, sata, veri, elf, ornek):
         sayfalarda_ara(c, 'Kilit ekranında F2  Yerel giriş ekranına döner.')
         sayfalarda_ara(c, 'Super+V  Oturumda kopyalanan son 20 metni açar.')
         sayfalarda_ara(c, 'İlk açılış  F2 önceki adıma döner.')
+        sayfalarda_ara(c, '  kurulumu kapatır. F3 yüksek karşıtlığı, F4 büyük')
         _, yol = sayfalarda_ara(c, "Ayarlar'da Ekran  Sol ve Sağ aday kipi seçer.")
         ornek.with_suffix('.kurulum.ppm').write_bytes(yol.read_bytes())
         sayfalarda_ara(c, 'Günlük uygulamalar')
