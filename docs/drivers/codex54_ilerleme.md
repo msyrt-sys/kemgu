@@ -49,3 +49,11 @@ fiziksel MMIO UART ve Intel SOL doğrulanmadı. Yedi baytlık BAR kabulü
 çıkış 13 verdi. COM1 yazımı doğrudan bayt yolunda çağrılınca
 `calistir_kem_os_x86` da geçti. Tip kontrolü 415 geçti, 25 muaf,
 bare-metal paritesi 42/42, lint ve derleme ölçümü geçti (279.696 KiB).
+
+## Ara tam takım 5
+
+Spark, 050b5c92, 17 Aralık 20.46–21.09 TSİ.
+`make -k -j10 --output-sync=target test_tumu_olcum` çıkış 0.
+265 kapı, 22 dk 57 sn, self-host kabuk 279.744 KiB. Geçici
+dizin 0 → 0. 18 ATLANDI izi artımlı derleme sayaçları (12), düşük
+RAM (5) ve Lean açıklaması (1). Ham kayıt `build/d54/ara5`.
