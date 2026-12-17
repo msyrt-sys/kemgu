@@ -180,3 +180,10 @@ yedi karşılaştırma ve kurulu hedef için dört ortak adım içeriyor.
 M900 USB tuşunu F9 yapma ve G6 SOL bağlantısını bozma reddedildi.
 Türkçe büyük İ ile başlayan güncelleme başlıklarına açık çapa eklendi.
 Kılavuz denetimi ve lint geçti.
+
+## Ara tam takım 15
+
+Spark 3d957898, 22.54–23.15 TSİ.
+`make -k -j10 --output-sync=target test_tumu_olcum` çıkış 0.
+264 kapı, 21 dk 32 sn, self-host kabuk 279.896 KiB. 18 ATLANDI
+izi önceki ara koşumlarla aynı kategorilerde. Kayıt `build/d54/ara15`.
