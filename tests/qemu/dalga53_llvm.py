@@ -19,6 +19,7 @@ from surec_imaj import imajlar
 
 KOMUT = "calistir /diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem"
 KOMUT_DOSYA = "/diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem > /ev/ornek.ll"
+KESIRLI32 = 'işlev main() -> tam32 { değişken x: kesirli32 = 0.1; ver 0; }\n'.encode()
 ORTA = ("".join(f"işlev deneme_{i}() -> tam32 {{ değişken n: tam32 = {i}; ver n; }}\n"
                 for i in range(72)) + "işlev main() -> tam32 { ver deneme_0(); }\n").encode()
 
@@ -78,6 +79,8 @@ def kos(w, derleyici, *, tekrar=0, runtime=KEMGU_ARAC_RT):
         kaynaklar = {ad: havuz[ad] for ad in
                      ("ornek.kem", "turkce.kem", "tip.kem", "sentaks.kem", "ondalik.kem")}
     veri = {ad: baytlar for ad, baytlar in kaynaklar.items() if ad != "ornek.kem"}
+    if not tekrar:
+        veri["kesir32.kem"] = KESIRLI32
     usb, nvme, sata = imajlar(w, {hedef.name: hedef.read_bytes()}, dosyalar=veri,
                              ek_dizinler={"": {"ornek.kem": kaynaklar["ornek.kem"]}})
     with boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=("-nic", "none")) as (q, p, seri):
@@ -100,11 +103,17 @@ def kos(w, derleyici, *, tekrar=0, runtime=KEMGU_ARAC_RT):
             c.run(komut, host.stdout + host.stderr + cikis)
         c.run(f"calistir {PROGRAM} --llvm /ev/yok.kem",
               b"kemgu: kaynak okunamadi (sinir 1 MiB)\n[kemgu.elf pid=6 cikis=1]\n")
+        def kesir_tani(cikti):
+            assert cikti.endswith(b"kemgu: kesirli32 sabit donusumu desteklenmiyor\n"
+                                  b"[kemgu.elf pid=7 cikis=1]\n"), cikti[-200:]
+            assert b"ret i32 0\n}" not in cikti
+
+        c.run(f"calistir {PROGRAM} --llvm /ev/veri/kesir32.kem", kesir_tani)
         c.run(KOMUT_DOSYA)
         c.shutdown()
     beklenen = subprocess.check_output(["build/codegen", "--llvm", "--mimari", "x86_64-none", w / "ornek.kem"])
     assert icerik(Fat(usb[1].read()), "ornek.ll") == beklenen
-    print(f"DALGA53 LLVM OK {derleyici}, 3 IR + 3 tanı + FAT belge", flush=True)
+    print(f"DALGA53 LLVM OK {derleyici}, 3 IR + 4 tanı + FAT belge", flush=True)
 
 
 if __name__ == "__main__":

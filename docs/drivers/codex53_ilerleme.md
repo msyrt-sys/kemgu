@@ -261,3 +261,16 @@ tekrarda bütün örnekler %1'in altında kaldı ve medyan %0,1593 oldu.
 25 ms gecikme mutasyonu C'de %10,9035, self-host'ta %9,8807 ile
 reddedildi. Derleme tepe RSS'i 279.200 KiB. CSV ve ham kayıtlar
 `build/dalga53/13/` altında.
+
+## 14. Dalga 52 bulgularının yeniden ölçümü
+
+10.205 örneğin binary64 değerleri ve `%g` metni yeniden geçti.
+`dalga51-arm` iki derleyicide 128 MiB EFI ile sağlıklı B'nin
+kalıcılaştığını ve bozuk B'nin iki deneme sonra A'ya döndüğünü
+doğruladı. Açık kalan C1 MWAIT koşulu, sağlam FADT/SSDT ve QEMU
+`max,monitor=on` ile iki derleyicide yine HLT yoluna girdi.
+
+`kesirli32` için konak IR üretirken iki konuk ELF'i aynı tanıyı ve
+çıkış 1'i verdi. Çıkış kodunu değiştiren iki mutasyon reddedildi.
+`codex53_bulgular.md` yeniden üretimleri ve açık koşulları içeriyor.
+Kayıtlar `build/dalga53/14/` altında.
