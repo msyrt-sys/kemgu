@@ -311,3 +311,12 @@ Bu iki koşumun ardından ek havuza geçildi.
   derleyicide geçti. İşlev adaylarını çıkaran mutasyon iki
   derleyicide aday listesi denetiminde reddedildi. Kılavuz,
   gömülü yardım ve lint geçti. Ham kayıtlar `build/dalga52/ek3/`.
+
+## Eklerden sonra tam takım
+
+Spark'ta ek havuzun son commit'i `d138f987` ile
+`make -k -j10 --output-sync=target test_tumu_olcum` 22 dk 57 sn
+sürdü ve çıkış kodu 0 verdi. 264 kapı ve `test_tumu` geçti.
+Geçici dizin sayısı önce ve sonra sıfırdı. Self-host kabuk
+derlemesi 278.968 KiB tepe RSS ile 280.000 KiB tavanının
+altında kaldı. Ham kayıtlar `build/dalga52/tam-final-ek/`.
