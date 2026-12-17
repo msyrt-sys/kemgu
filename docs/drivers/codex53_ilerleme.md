@@ -42,7 +42,32 @@ iade etti. Sekiz vCPU matrisinde iki imaj da 8.000.000 edinim ve
 8.000.003 sunulan bilet gösterdi. İki CPU tam yükte, 15 saniyelik
 tanı koşusunda kilit kâhini her iki imajda geçerli bir ön ek
 doğruladı. Normal tarifte 480 ve 150 saniyelik sınırlar kullanılıyor.
+Bellek kâhini 150 saniyelik sınırda C için 55.910, self-host için
+56.700 ver/iade kaydının tamamını okudu. İki izde de eşzamanlı
+sahiplik zirvesi dört, doğrulanan olaylarda çift sahip ve yanlış
+iade sıfırdı.
 
 Kısmi bilet denkleminde kayıp ve çerçeve izinde çift sahip olumsuz
 örnekleri reddedildi. Bu denetimleri kaldıran iki Python mutasyonu
 iki ayrı test hatası verdi. Ham kayıtlar `build/dalga53/02/` altında.
+
+## 3. 128 MiB ARM64 EFI açılışı
+
+EDK2, ham imajın `0x40080000` tabanından geçen aralığın bazı
+sayfalarını Runtime Services için ayırıyor. Ara denemede
+`0x40500000` da EFI yükleyicisinin `0x4073d000–0x40744000`
+aralığını kapsadı. EFI ELF'i `0x40800000` tabanına bağlanır.
+KMMU, W^X sayfalarını çekirdeğin gerçek 2 MiB bloğundan kurar.
+Eski KMMU ile yeni ELF, EFI devrinden sonra kabuk istemine
+ulaşamadı. Ham `-kernel` imajı ARM QEMU kapısında geçti.
+
+`boot/efi/arm_yerlesim.ld`, ESP'ye konacak ELF için ayrı
+bağlayıcı betiğidir. Betik, kod ve salt okunur verilerin çekirdek
+bloğunun W^X sınırları içinde kalmasını bağlama sırasında denetler.
+Eski ELF düzenini kullanan olumsuz koşum aynı firmware haritasındaki
+Runtime Services çakışmasını yeniden ölçer.
+128 MiB'da iki derleyici sağlam B'yi kalıcılaştırdı ve bozuk B'yi
+iki denemeden sonra A'ya döndürdü. Eski yerleşim 256 MiB'da açıldı,
+128 MiB'da iki derleyicide de `EFI HATA ARM AllocateAddress` verdi
+ve sağlam B yuvasının ESP baytlarını korudu. Ham kayıtlar
+`build/dalga53/03/efi-mmu.log` altında.

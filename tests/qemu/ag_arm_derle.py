@@ -42,6 +42,13 @@ def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o'):
     return imaj
 
 
+def efi_elf(w, *, baslangic='build/bm_a64_start.o'):
+    elf = w / 'kem_os-efi.elf'
+    subprocess.run([arac('ld.lld'), '-m', 'aarch64linux', '-T', 'boot/efi/arm_yerlesim.ld',
+                    '--gc-sections', '-o', elf, w / 'yonlendirilmis.o', baslangic], check=True)
+    return elf
+
+
 def takim(w):
     imaj=derle(w/'self',Path('build/codegen'),Path('build/kem_os_comb.kem'))
     if not shutil.which('qemu-system-aarch64'):

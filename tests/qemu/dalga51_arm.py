@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from time import monotonic
 
-from ag_arm_derle import derle
+from ag_arm_derle import derle, efi_elf
 from dalga12_imaj import DATA, ESP, gpt
 from dalga51_yuva import kayit
 from arm_kabuk_parite import ISTEM
@@ -90,9 +90,8 @@ def efi_cakisma_dene(w, disk):
     print("ARM EFI 128 MiB Runtime Services", araliklar, flush=True)
 
 
-def yuva_dene(w, imaj, efi, saglam, efi_128=False):
+def yuva_dene(w, elf, efi, saglam, *, bellek="128M", eski_yerlesim=False):
     w.mkdir()
-    elf = imaj.with_suffix(".elf")
     cekirdek = elf.read_bytes()
     aday = cekirdek if saglam else b"\x00" + cekirdek[1:]
     a = kayit(1, len(cekirdek), 0, 2)
@@ -105,7 +104,7 @@ def yuva_dene(w, imaj, efi, saglam, efi_128=False):
     gpt(disk, [(esp, 0, ESP), (veri, 0, DATA)])
 
     def ac(no, izler, masaustu, kalan, durum):
-        with kabuk_ac(w / f"acilis{no}", imaj, True, disk=disk, ek=(*EK, "-m", "256M"),
+        with kabuk_ac(w / f"acilis{no}", elf, True, disk=disk, ek=(*EK, "-m", bellek),
                       firmware=FIRMWARE) as (c, q, _):
             acilis = c.seri.read_bytes()
             assert all(s in acilis for s in izler), acilis[-1800:]
@@ -133,7 +132,7 @@ def yuva_dene(w, imaj, efi, saglam, efi_128=False):
         ac(1, (deneme, b_iz), True, 0, 2)
         ac(2, (b_iz,), False, 0, 2)
         assert deneme not in (w / "acilis2/seri").read_bytes()
-        if efi_128:
+        if eski_yerlesim:
             efi_cakisma_dene(w, disk)
     else:
         ac(1, (deneme, b"KEMGU EFI ESP ELF HATA", a_iz), False, 1, 1)
@@ -157,8 +156,12 @@ def takim(kok, efi_128=False):
         imaj = derle(w, Path("build") / ad, Path("build/kem_os_comb.kem"))
         print("ARM derleyici", ad, flush=True)
         dene(w / "wfi", imaj, 8, True)
-        yuva_dene(w / "bozuk", imaj, efi, False)
-        yuva_dene(w / "saglam", imaj, efi, True, efi_128=efi_128)
+        elf = efi_elf(w)
+        yuva_dene(w / "bozuk", elf, efi, False)
+        yuva_dene(w / "saglam", elf, efi, True)
+        if efi_128:
+            yuva_dene(w / "eski", imaj.with_suffix(".elf"), efi, True,
+                      bellek="256M", eski_yerlesim=True)
 
 
 if __name__ == "__main__":
@@ -168,7 +171,7 @@ if __name__ == "__main__":
     p.add_argument("--sure", type=float, default=8)
     p.add_argument("--taban", action="store_true")
     p.add_argument("--efi-128", action="store_true",
-                   help="128 MiB EDK2 Runtime Services çakışmasının tanısını denetle")
+                   help="128 MiB EDK2'de eski ELF yerleşiminin çakışmasını da denetle")
     a = p.parse_args()
     if a.imaj and a.efi_128:
         p.error("--efi-128 iki derleyicili EFI takımında kullanılır")
