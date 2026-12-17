@@ -171,3 +171,12 @@ vCPU'da iki kez dört milyon, sekiz vCPU'da self-host sekiz milyon
 işlemi bitirdi. C sekiz vCPU'da 3.181.711 işleme ulaştı. Her iki
 SMP kapısında kayıt kopyasından ilerleme satırlarını ve QEMU izini
 ayrı ayrı silen dört mutasyon reddedildi. 28 ham kayıt tekrar okundu.
+
+## 15. İlk açılış kontrol listesi
+
+[Ortak liste](../../belgeler/KEMGU_OS_Gercek_Donanim_Kilavuzu.md#mini-masaüstünde-ilk-deneme)
+yedi karşılaştırma ve kurulu hedef için dört ortak adım içeriyor.
+İki makine kılavuzundan dönüşler ve bölüm bağlantıları doğrulandı.
+M900 USB tuşunu F9 yapma ve G6 SOL bağlantısını bozma reddedildi.
+Türkçe büyük İ ile başlayan güncelleme başlıklarına açık çapa eklendi.
+Kılavuz denetimi ve lint geçti.

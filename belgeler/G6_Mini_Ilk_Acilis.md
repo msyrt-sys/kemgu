@@ -4,6 +4,8 @@
 için hazırlanmıştır. BIOS menü adları ve fiziksel SOL bağlantısı
 **DOĞRULANACAK**. Denenen ortam [QEMU masaüstüdür](../docs/drivers/dalga54_ekranlar/04_g6.png).
 
+[M900 ve G6 ortak kontrol listesini](KEMGU_OS_Gercek_Donanim_Kilavuzu.md#mini-masaüstünde-ilk-deneme) izleyin.
+
 ## USB ile deneme
 
 1. `make -f tests/drivers/Makefile.drivers m900-tiny.img` ile ortak
@@ -51,6 +53,8 @@ için hazırlanmıştır. BIOS menü adları ve fiziksel SOL bağlantısı
 yerel COM bağlantısını korur.
 
 ![Seri konsol tercihi](../docs/drivers/dalga54_ekranlar/07_menu.png)
+
+<a id="g6-guncelleme"></a>
 
 ## İki yuvalı güncelleme ve dönüş
 
