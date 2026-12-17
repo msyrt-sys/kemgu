@@ -15,8 +15,6 @@ from surec_elf import derle
 from surec_imaj import usb_hazirla
 from uefi_kabuk_kahin import keys
 
-ACILIS = dict(acilis='nvme', xhci=False, klavye='ps2', gop_coz=(1280, 800),
-              ag_aygitlari=('-nic', 'none'))
 PAROLA = 'konuk5319'
 KAYNAK = 'http://127.0.0.1/paket'
 PROFIL = '10.61.0.42/24 10.61.0.2 10.61.0.3'
@@ -24,6 +22,11 @@ PROFIL = '10.61.0.42/24 10.61.0.2 10.61.0.3'
 
 def metin(c, satir, yazi, *, on=0xffffff, arka=0x17283b):
     return uygulama_hucre(c, 32, satir * 16, yazi, on=on, arka=arka)[1]
+
+
+def sihirbazi_gec(c):
+    metin(c, 2, 'İlk açılış', arka=0x326fb2)
+    c.vurus('esc')
 
 
 def girdi(c, yazi):
@@ -47,25 +50,34 @@ def olmayan_kayit(veri, yol):
     raise AssertionError(yol)
 
 
-def kos(w, derleyici, kaynak, ekran, iptal_sonra=False):
+def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masa = w / 'masaustu.elf'
     derle(derleyici, kaynak, masa)
     usb, _ = usb_hazirla(w, {}, masaustu=masa.read_bytes())
-    nvme = imaj(w, 'kurulu.img', HEDEF_SEKTOR)
-    sata = imaj(w, 'bos.img', 32 * 2048)
-    with boot(w, usb, nvme, sata, klavye='ps2', gop_coz=(1280, 800),
-              ag_aygitlari=('-nic', 'none')) as (q, p, ser):
+    hedef = imaj(w, 'kurulu.img', HEDEF_SEKTOR)
+    bos = imaj(w, 'bos.img', 32 * 2048)
+    nvme, sata = (bos, hedef) if m900 else (hedef, bos)
+    aygit = 'sata' if m900 else 'nvme'
+    gop = (1024, 768) if m900 else (1280, 800)
+    secenek = dict(klavye='usb' if m900 else 'ps2', gop_coz=gop, ag_aygitlari=('-nic', 'none'),
+                   nvme_ns=not m900, pci_topolojisi='kok' if m900 else 'duz')
+    acilis = dict(acilis=aygit, xhci=m900, **secenek)
+    cubuk_y = gop[1] - 16
+    profil = '' if m900 else PROFIL
+    adres = '' if m900 else KAYNAK
+    with boot(w, usb, nvme, sata, **secenek) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
-        uygulama_hucre(c, 8, 784, ' KEMGU', arka=0x384c65)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=0x384c65)
         konum = len(c.output())
         c.vurus('esc', 'ctrl', 'shift')
         wait_for(p, lambda: c.output()[konum:].endswith(b'KABUK_HAZIR\n'))
-        assert b'KUR TAMAM' in komut(c, 'kur nvme0')
-    esp, _, _, veri = bolumler(nvme.disk)
+        assert b'KUR TAMAM' in komut(c, f'kur {aygit}0')
+    esp, _, _, veri = bolumler(hedef.disk)
     once = ayar(esp)
-    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+    with boot(w, hedef, nvme, bos, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
+        assert f'ACILIS_BOLUMU /diskler/{aygit}0p1\n'.encode() in ser.read_bytes()
         metin(c, 2, 'İlk açılış', arka=0x326fb2)
         metin(c, 4, 'Dil')
         c.vurus('ret')
@@ -76,7 +88,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False):
         c.vurus('f2')
         metin(c, 4, 'Klavye düzeni')
         c.vurus('esc')
-        uygulama_hucre(c, 8, 784, ' KEMGU', arka=0x384c65)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=0x384c65)
         q.call('quit')
         assert p.wait(timeout=10) == 0
     assert once == ayar(esp)
@@ -84,7 +96,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False):
     olmayan_kayit(veri, ('sistem', 'kullanicilar'))
     if iptal_sonra:
         return
-    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+    with boot(w, hedef, nvme, bos, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         metin(c, 4, 'Dil')
         c.vurus('ret')
@@ -104,9 +116,9 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False):
         metin(c, 8, '> ' + '*' * len(PAROLA), arka=0x102040)
         c.vurus('ret')
         metin(c, 4, 'Ağ')
-        c.input(PROFIL)
+        c.input(profil)
         metin(c, 4, 'Güncelleme kaynağı')
-        c.input(KAYNAK)
+        c.input(adres)
         ppm = metin(c, 4, 'Ayarları onaylayın')
         if ekran:
             from PIL import Image
@@ -114,12 +126,12 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False):
             with Image.open(ppm) as goruntu:
                 goruntu.save(ekran)
         c.vurus('ret')
-        uygulama_hucre(c, 8, 784, ' KEMGU', arka=0x384c65)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=0x384c65)
         q.call('quit')
         assert p.wait(timeout=10) == 0
     esp_ayar = ayar(esp)
-    assert esp_ayar == (f'ag_ipv4={PROFIL}\n'
-                        f'ilk_acilis=dil:tr klavye:us saat:+02:00 kaynak:{KAYNAK}\n').encode(), esp_ayar
+    assert esp_ayar == (f'ag_ipv4={profil or "dhcp"}\n'
+                        f'ilk_acilis=dil:tr klavye:us saat:+02:00 kaynak:{adres or "-"}\n').encode(), esp_ayar
     sistem = fat_oku(veri, ('ayarlar', 'sistem.cfg'))
     assert b'klavye=us\n' in sistem and b'saat_dilimi=+02:00\n' in sistem, sistem
     db = fat_oku(veri, ('sistem', 'kullanicilar'))
@@ -127,7 +139,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False):
     assert (ad, uid, gid, ev) == ('ada', '0', '0', '/ev/ada'), db
     assert len(tuz) == 32 and ozet == sha256((tuz + PAROLA).encode()).hexdigest()
     assert PAROLA.encode() not in esp_ayar + sistem + db
-    with boot(w, nvme, nvme, sata, **ACILIS) as (q, p, ser):
+    with boot(w, hedef, nvme, bos, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
         for yazi in ('ada', PAROLA):
@@ -135,9 +147,9 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False):
                 c.vurus(harf)
             c.vurus('ret')
         wait_for(p, lambda: b'GIRIS ada\n' in c.output())
-        uygulama_hucre(c, 8, 784, ' KEMGU', arka=0x384c65)
+        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=0x384c65)
     assert ayar(esp) == esp_ayar
-    print(f'DALGA53 İLK AÇILIŞ OK {derleyici}', flush=True)
+    print(f'DALGA53 İLK AÇILIŞ OK {derleyici} {aygit} {secenek["klavye"]} {gop}', flush=True)
 
 
 if __name__ == '__main__':
@@ -146,6 +158,7 @@ if __name__ == '__main__':
     p.add_argument('--kaynak', type=Path, default=Path('test/kullanici/masaustu.kem'))
     p.add_argument('--ekran', type=Path)
     p.add_argument('--iptal-sonra', action='store_true')
+    p.add_argument('--m900', action='store_true', help='AHCI/SATA ve USB klavyeli M900 QEMU profili')
     args = p.parse_args()
     with calisma_dizini(prefix='d53-ilk-') as tmp:
-        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.iptal_sonra)
+        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.iptal_sonra, args.m900)

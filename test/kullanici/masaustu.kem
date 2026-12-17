@@ -7008,7 +7008,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 masa_hasar_ekle(&değişken h,&m,masa_bildirim_alan(&m));
                 eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
             }
-            eğer guc_onay_paneli ve tur==1 {
+            eğer guc_onay_paneli ve tur==1 ve sis_alan(olay,3)==1 {
                 değişken harf: tam64=sis_alan(olay,2);
                 eğer (harf==69 veya harf==101 veya ham_kod==28) ve sis_masa_guc(3)==0 {
                     masa_oturum_kaydet(masa_kayit,&m,oturumlar);

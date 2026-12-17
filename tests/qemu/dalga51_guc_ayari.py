@@ -15,6 +15,7 @@ from dalga41_kur_qemu import acilis_konsolu
 from dalga42_masaustu_kahin import seri_komut, tus_vur, uygulama_hucre
 from dalga43_masaustu import ayarlar_ac, tikla
 from dalga51_guncel import kurulu_esp
+from dalga53_ilk_acilis import sihirbazi_gec
 from surec_imaj import imajlar
 from uefi_imaj import hazirla_uefi
 
@@ -38,6 +39,7 @@ def dene(kok):
 
     def ac(q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
+        sihirbazi_gec(c)
         uygulama_hucre(c, 72, 92, "> ")
         return c
 
@@ -114,6 +116,7 @@ def dene(kok):
         q.call("system_wakeup")
         bekle("S3 uyanışından sonra masaüstü", lambda: seri.read_bytes().count(b"KEMGU-OS UEFI\n"),
               lambda n: n == 2, sure=50, surec=p)
+        sihirbazi_gec(c)
         satir(c, "Uyku / ekran kapat", secili=False)
         assert [o["event"] for o in q.olaylar if o["event"] in ("SUSPEND", "WAKEUP")] == ["SUSPEND", "WAKEUP"]
     fsck(w, esp, "guc-ayari-esp")

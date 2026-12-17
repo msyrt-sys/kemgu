@@ -176,3 +176,22 @@ kaldı ve 1920×1080 seçimini diske yazdı. Beş saniyelik sayaç mutasyonu
 iki derleyicide süre aralığı denetiminde kırmızı verdi.
 Self-host kabuk derlemesi 279.204 KiB tepe RSS ile geçti.
 Kayıtlar `build/dalga53/09/` altında.
+
+## 10. M900 ilk açılış ve çözünürlük kılavuzu
+
+Kılavuzda deneme USB'sinden kurulu UEFI hedefinin açılışına geçiş,
+sekiz sihirbaz adımı, çözünürlük önizlemesi ve 15 saniyelik geri alma
+anlatılıyor. İki ekran örneği doğrudan QMP yakalamalarından geliyor.
+Görsel bağlantı ve PNG bütünlüğü denetimi, adı bozulan görseli reddetti.
+
+M900'e benzeyen ağsız Q35/AHCI, SATA imajı ve USB klavye profili iki
+derleyicide 1024×768 açıldı. Boş ağ ve kaynak alanları DHCP ve boş
+kaynak olarak kaydedildi. İptalde yalnız mevcut ayarlar korundu ve
+soğuk açılışta yeni hesapla giriş yapıldı. İki F2 mutasyonu önceki
+adımın piksel denetiminde reddedildi. Kayıtlar `build/dalga53/10/` altında.
+
+Kurulu imaj kullanan mevcut güç ve güncelleme kâhinleri sihirbazı
+kapatıp kendi doğrulamalarına devam ediyor. Güç onayında tuş bırakma
+olayları işleme alınmıyor. İlk karma koşuda self-host güç bildirimi
+aralıklı düştü ve üç tekil koşunun ikisi geçti. Değişiklikle güç tercihi,
+S3, grafik güncellemesi ve HTTPS bildirim kapıları iki derleyicide geçti.

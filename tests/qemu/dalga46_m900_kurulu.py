@@ -12,6 +12,7 @@ from dalga12_kahin import boot,fsck,screendump,wait_for
 from dalga29_ses_kahin import olc
 from dalga41_kur_qemu import acilis_konsolu,bolumler,imaj,komut
 from dalga42_masaustu_kahin import uygulama_hucre
+from dalga53_ilk_acilis import sihirbazi_gec
 from surec_elf import derle
 from surec_imaj import dosyali_fat
 from uefi_imaj import hazirla_uefi
@@ -64,6 +65,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as sunucu:
             with boot(w,sata,nvme,nvme,acilis='sata',nvme_ns=False,klavye='usb',fare='none',
                       pci_topolojisi='kok',gop_coz=(g,h),ag_aygitlari=ek) as (q,p,ser):
                 c=acilis_konsolu(w,q,p,ser)
+                sihirbazi_gec(c)
                 uygulama_hucre(c,72,92,'> ')
                 en,boy,_=screendump(q.f,w/f'm900-{g}.ppm',q.response)
                 assert (en,boy)==(g,h),(en,boy)
