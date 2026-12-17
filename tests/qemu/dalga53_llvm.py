@@ -8,13 +8,17 @@ import subprocess
 from time import perf_counter_ns
 
 from calisma_dizini import calisma_dizini
-from dalga12_kahin import boot, Console
+from acilis_kaydi import icerik
+from boru_kahin import BoruConsole
+from dalga12_fat import Fat
+from dalga12_kahin import boot
 from dalga52_kemgu_kahin import PROGRAM, DENETIM, KAYNAKLAR
 from surec_elf import derle, KEMGU_ARAC_RT
 from surec_imaj import imajlar
 
 
 KOMUT = "calistir /diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem"
+KOMUT_DOSYA = "/diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem > /ev/ornek.ll"
 ORTA = ("".join(f"işlev deneme_{i}() -> tam32 {{ değişken n: tam32 = {i}; ver n; }}\n"
                 for i in range(72)) + "işlev main() -> tam32 { ver deneme_0(); }\n").encode()
 
@@ -77,7 +81,7 @@ def kos(w, derleyici, *, tekrar=0, runtime=KEMGU_ARAC_RT):
     usb, nvme, sata = imajlar(w, {hedef.name: hedef.read_bytes()}, dosyalar=veri,
                              ek_dizinler={"": {"ornek.kem": kaynaklar["ornek.kem"]}})
     with boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=("-nic", "none")) as (q, p, seri):
-        c = Console(w, q, p, seri)
+        c = BoruConsole(w, q, p, seri)
         if tekrar:
             konuk_olc(c, w, kaynaklar, derleyici, tekrar)
             c.shutdown()
@@ -96,8 +100,11 @@ def kos(w, derleyici, *, tekrar=0, runtime=KEMGU_ARAC_RT):
             c.run(komut, host.stdout + host.stderr + cikis)
         c.run(f"calistir {PROGRAM} --llvm /ev/yok.kem",
               b"kemgu: kaynak okunamadi (sinir 1 MiB)\n[kemgu.elf pid=6 cikis=1]\n")
+        c.run(KOMUT_DOSYA)
         c.shutdown()
-    print(f"DALGA53 LLVM OK {derleyici}, 3 IR + 3 tanı", flush=True)
+    beklenen = subprocess.check_output(["build/codegen", "--llvm", "--mimari", "x86_64-none", w / "ornek.kem"])
+    assert icerik(Fat(usb[1].read()), "ornek.ll") == beklenen
+    print(f"DALGA53 LLVM OK {derleyici}, 3 IR + 3 tanı + FAT belge", flush=True)
 
 
 if __name__ == "__main__":

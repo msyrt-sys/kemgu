@@ -576,6 +576,7 @@ calistir /diskler/usb0p2/bin/kemgu.elf --check /ev/ornek.kem
 <!-- dalga53-kapi: tests/qemu/dalga53_llvm.py -->
 ```text
 calistir /diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem
+/diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem > /ev/ornek.ll
 ```
 
 `--token` sözcük türünü, satırı, sütunu, bayt ofsetini ve uzunluğunu
@@ -585,8 +586,9 @@ tanı kodunu ve konumunu ya da `OK` sonucunu verir. Kaynak en çok
 yuvarlanır. Alt normal sayılar ve işaretli sıfır korunur.
 
 `--llvm`, tip denetiminden geçen kaynağın x86_64 LLVM IR metnini
-standart çıktıya yazar. `kesirli32` sabitlerinin derleme anında
-hesaplanması konukta tanı ile durur.
+standart çıktıya yazar. `>` ile dosyaya kaydedip Düzenle'de
+inceleyebilirsiniz. Çıktı `.ll` uzantılı LLVM IR metnidir.
+`kesirli32` sabitlerinin derleme anında hesaplanması konukta tanı ile durur.
 
 Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
 `kemgu.elf` programı `/bin`, çalışma dizini, `/KEMGU` ve
@@ -2081,6 +2083,8 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Ctrl+C, Ctrl+V | Terminal ve Düzenle arasında seçili metni aktarır | `dalga42-pano` |
 | Super+V | Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. Esc panoyu değiştirmeden kapatır. | `dalga45-pano-gecmis` |
 | Dosyalar'dan Düzenle'ye sürükleme | Metin dosyasını açar | `dalga42-surukle` |
+| İlk açılış | F2 önceki adıma döner. Enter ilerler. Esc kurulumu kapatır. | `dalga53-ilk-acilis` |
+| Ayarlar'da Ekran | Sol ve Sağ aday kipi seçer. Enter önizler. 15 saniyede Enter onaylar, Esc geri alır. | `dalga43-gop` |
 | Ayarlar'da F2 ve F3 | İçerik yazısını büyütür ve yüksek karşıtlığı açar | `dalga42-erisim` |
 | Ayarlar'da F1 | Ağ sekmesini açar. Ağ arayüzlerini gösterir ve DHCP veya sabit IPv4 ayarını uygular. | `dalga50-ag-ayar` |
 | Ayarlar'da F12 | Yönetici açılış ESP'sinde NTP, ağ günlüğü ve sürücü kara listesini düzenler. | `dalga49-ayarlar` |

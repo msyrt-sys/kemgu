@@ -223,3 +223,17 @@ F2 mutasyonu iki çekirdekte önceki adımın piksel denetiminde reddedildi.
 kaçırdı. Kâhin artık her karakterin ekranda tüketilmesini bekliyor.
 Bu düzenle self-host üç tekil tekrarın üçünü tamamladı. `dalga53-arm`
 ve x86 `dalga53-ilk-acilis` yeşil. Ham kayıtlar `build/dalga53/11/` altında.
+
+## 12. Kullanıcı kılavuzu ve masaüstü yardımı
+
+Kılavuz LLVM IR'ı kabuktan `.ll` dosyasına yazmayı, Düzenle'de
+Shift+F7 ile incelemeyi, ilk açılış adımlarını ve çözünürlük onayını
+anlatıyor. Yerleşik yardımda sihirbaz ve ekran tuşları da bulunuyor.
+İki derleyicide yönlendirilen `.ll` dosyası FAT üzerinden okunup
+konak IR'ıyla birebir karşılaştırıldı. İki QMP yardım kâhini yeni
+satırları doğruladı. Belge kapısı ve lint geçti.
+
+İlk yardım koşusu eski ELF'i önbellekten aldı. Önbellek anahtarı
+artık assembler'ın ELF'e eklediği `boot/masa_yardim.dat` içeriğini
+kapsıyor. F2 metni mutasyonu yardım üretim denetiminde reddedildi ve
+ELF önbellek anahtarını değiştirdi. Kayıtlar `build/dalga53/12/` altında.

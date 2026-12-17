@@ -38,6 +38,7 @@ KEMGU_DENETIM = Path("test/kullanici/kemgu_denetim.kem.in")
 KEMGU_ARAC_RT = Path("runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem")
 KEMGU_KESIR_ABI = Path("test/kullanici/kemgu_kesir_abi.c")
 KEMGU_ONDALIK = Path("test/kullanici/kemgu_ondalik.c")
+MASA_YARDIM = Path("boot/masa_yardim.dat")
 KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, KEMGU_KESIR_ABI,
                    KEMGU_ONDALIK, Path("selfhost/konak.kem"))
 METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir", "fark", "degistir", "alanla"}
@@ -132,6 +133,9 @@ def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=F
                 Path("test/strip_defined_declares.awk"), Path(__file__)):
         ozet.update(hashlib.sha256(yol.read_bytes()).digest())
     ozet.update(modul_ozeti(birlesik).encode("ascii"))
+    # Assembler bu metni doğrudan ELF'e ekler. Kaynak özeti dosyanın içeriğini kapsamaz.
+    if b'.incbin "boot/masa_yardim.dat"' in birlesik.read_bytes():
+        ozet.update(hashlib.sha256(MASA_YARDIM.read_bytes()).digest())
     ozet.update(str(eski).encode("ascii"))
     ozet.update(kaynak.stem.encode("utf-8"))
     araclar = ("clang", "ld.lld", "awk")
