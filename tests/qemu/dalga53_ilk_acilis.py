@@ -7,7 +7,7 @@ from pathlib import Path
 from calisma_dizini import calisma_dizini
 from dalga12_fat import Fat
 from dalga12_kahin import boot, wait_for
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut
+from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
 from dalga41_yedek_qemu import fat_oku
 from dalga42_masaustu_kahin import uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
@@ -50,7 +50,7 @@ def olmayan_kayit(veri, yol):
     raise AssertionError(yol)
 
 
-def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False):
+def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=False):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masa = w / 'masaustu.elf'
     derle(derleyici, kaynak, masa)
@@ -74,6 +74,8 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False):
         wait_for(p, lambda: c.output()[konum:].endswith(b'KABUK_HAZIR\n'))
         assert b'KUR TAMAM' in komut(c, f'kur {aygit}0')
     esp, _, _, veri = bolumler(hedef.disk)
+    if bos_hesap:
+        veri_yukle(w, veri, {'sistem': {'kullanicilar': b''}})
     once = ayar(esp)
     with boot(w, hedef, nvme, bos, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
@@ -93,7 +95,10 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False):
         assert p.wait(timeout=10) == 0
     assert once == ayar(esp)
     olmayan_kayit(veri, ('ayarlar', 'sistem.cfg'))
-    olmayan_kayit(veri, ('sistem', 'kullanicilar'))
+    if bos_hesap:
+        assert fat_oku(veri, ('sistem', 'kullanicilar')) == b''
+    else:
+        olmayan_kayit(veri, ('sistem', 'kullanicilar'))
     if iptal_sonra:
         return
     with boot(w, hedef, nvme, bos, **acilis) as (q, p, ser):
@@ -159,6 +164,7 @@ if __name__ == '__main__':
     p.add_argument('--ekran', type=Path)
     p.add_argument('--iptal-sonra', action='store_true')
     p.add_argument('--m900', action='store_true', help='AHCI/SATA ve USB klavyeli M900 QEMU profili')
+    p.add_argument('--bos-hesap', action='store_true')
     args = p.parse_args()
     with calisma_dizini(prefix='d53-ilk-') as tmp:
-        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.iptal_sonra, args.m900)
+        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.iptal_sonra, args.m900, args.bos_hesap)

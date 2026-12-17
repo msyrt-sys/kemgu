@@ -1651,6 +1651,11 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
     güvensiz {
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }
+        // Kimliği doğrulanmış hesap için açılışta okunan ESP durumunu kullan.
+        eğer tur==10 ve b.disk.oturum {
+            eğer kd_efi_ayar_dolu { ver 0; }
+            ver 2;
+        }
     }
     eğer tur==10 veya tur==11 {
         eşleş kd_kullanicilar(&değişken b.disk) {

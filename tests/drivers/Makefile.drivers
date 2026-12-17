@@ -2768,13 +2768,24 @@ dalga53-ilk-acilis dalga53-m900:
 
 _dalga53-ilk-acilis: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
-	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga53_ilk_acilis.py build/$$d || exit $$?; \
+	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga53_ilk_acilis.py build/$$d --bos-hesap || exit $$?; \
 	done
 
 _dalga53-m900: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do \
 	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga53_ilk_acilis.py build/$$d --m900 || exit $$?; \
 	done
+
+.PHONY: dalga53-acilis-olcum _dalga53-acilis-olcum
+dalga53-acilis-olcum:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga53-acilis-olcum: $(X86_KAHIN_ON)
+	@mkdir -p build/dalga53
+	@w=$$(mktemp -d build/dalga53/acilis-XXXXXX); \
+	  for d in kemgu codegen; do \
+	    PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga53_ilk_acilis_olcum.py build/$$d "$$w/$$d" || exit $$?; \
+	  done
 
 .PHONY: dalga52-yedek _dalga52-yedek
 dalga52-yedek:

@@ -1216,10 +1216,13 @@ işlev kd_kilitle(d: &değişken KabukDisk) {
 işlev kd_giris_var(d: &değişken KabukDisk) -> mantıksal {
     eğer kd_sistem_bolumu(d)<0 { ver yanlış; }
     değişken y: KabukYol=KabukYol {indeks:kd_sistem_bolumu(d),yol:"/sistem/kullanicilar"};
-    eşleş kd_kayit_var(d,y) {
-        hata(e)=>{ver doğru;}
-        tamam(v)=>{ver v;}
-    }
+    eşleş kd_fat(d,y) { hata(e)=>{ver doğru;} tamam(v)=>{
+        değişken f: FatSektor=v;
+        eşleş kv_bilgi(d,y,&değişken f) {
+            hata(e)=>{ver değil bm_esit(e,"bulunamadi");}
+            tamam(g)=>{ver g.dizin_mi veya g.boyut>0;}
+        }
+    } }
 }
 
 işlev kd_yonetici_mi(d: &değişken KabukDisk) -> mantıksal {

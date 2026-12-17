@@ -8071,7 +8071,7 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     eğer değil oturum ve değil kag_esit(sis_argv(argv,1),"terminal") { ver 2; }
     eğer oturum ve kag_esit(sis_argv(argv,0),"/KEMGU/MASAUSTU.ELF") {
         değişken ilk: tam64=sis_masa_ayar_yaz(10,0,0);
-        eğer ilk>=0 ve (ilk==1 veya metin_uzunluk(masa_efi_oku(olay+512))==0) {
+        eğer ilk>0 {
             masa_ilk_acilis(olay,ilk==1);
         }
     }

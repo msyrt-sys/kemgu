@@ -237,3 +237,27 @@ satırları doğruladı. Belge kapısı ve lint geçti.
 artık assembler'ın ELF'e eklediği `boot/masa_yardim.dat` içeriğini
 kapsıyor. F2 metni mutasyonu yardım üretim denetiminde reddedildi ve
 ELF önbellek anahtarını değiştirdi. Kayıtlar `build/dalga53/12/` altında.
+
+## 13. Kullanıcı varken açılış maliyeti
+
+Spark'taki x86 TCG konuğunda yönetici hesabı olan EFI imajı beş
+çift soğuk açılışta ölçüldü. Eşler sırayla ters çevrildi. Konuk
+TSC'si masaüstündeki denetimi, çekirdek sayacı ilk kabuğa kadar
+geçen süreyi ölçtü. Konak giriş ekranı zamanı da CSV'ye yazıldı.
+
+| Masaüstü ELF'i | İlk medyan | Son medyan | Çekirdek açılışına oran |
+| --- | ---: | ---: | ---: |
+| C | 27,384 ms (%9,5748) | 0,443 ms | %0,1627 |
+| Self-host | 29,441 ms (%10,0290) | 0,411 ms | %0,1479 |
+
+Doğrulanmış oturumda hesap veritabanını yeniden açmak gerekmiyor.
+Çekirdek açılışta okuduğu ESP durumunu aktarıyor ve ayar yazılınca
+durumu güncelliyor. Boş hesap dosyası ilk kullanıcı adımlarını,
+hesaplı ve boş ESP ayarı yalnız ayar adımlarını açtı. İkisi de
+iki derleyicide doğrulandı.
+
+Eşzamanlı C ölçümünde bir örnek %2,6438'e çıktı. C tekil beşli
+tekrarda bütün örnekler %1'in altında kaldı ve medyan %0,1593 oldu.
+25 ms gecikme mutasyonu C'de %10,9035, self-host'ta %9,8807 ile
+reddedildi. Derleme tepe RSS'i 279.200 KiB. CSV ve ham kayıtlar
+`build/dalga53/13/` altında.

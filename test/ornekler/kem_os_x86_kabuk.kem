@@ -4119,6 +4119,8 @@ işlev kd_efi_ayar_gecerli(ad: metin,deger: metin) -> mantıksal {
     ver yanlış;
 }
 
+// Açılış okuyucusunun gördüğü ESP durumu, doğrulanmış masaüstü oturumuna aktarılır.
+küresel değişken kd_efi_ayar_dolu: mantıksal=yanlış;
 işlev kd_efi_ayar_degistir(d: &değişken KabukDisk,satir: metin) -> sonuç<mantıksal,metin> {
     değişken ayr: tam32=kd_efi_ayar_ayrac(satir,61);
     değişken ad: metin=kd_bas(satir,ayr);
@@ -4160,6 +4162,7 @@ işlev kd_efi_ayar_degistir(d: &değişken KabukDisk,satir: metin) -> sonuç<man
             eşleş kd_esp_yaz(d,y,b,var) {
                 hata(e)=>{ver hata(e);}
                 tamam(v)=>{
+                    güvensiz { kd_efi_ayar_dolu=dizi_boyut(b)>0; }
                     eğer bm_esit(ad,"ag_ipv4") {
                         eşleş ayar_ag_profili(ayar_varsayilan(),deger) { hata(e)=>{ver hata(e);} tamam(a)=>{kd_efi_ag_kaydet(a);} }
                     }
@@ -4177,6 +4180,7 @@ işlev kd_esp_ayar_kur(d: &değişken KabukDisk) {
     değişken y: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/AYAR.TXT"};
     eşleş kd_icerik(d,y) { hata(e)=>{} tamam(b)=>{
         değişken n: tam32=dizi_boyut(b);
+        güvensiz { kd_efi_ayar_dolu=n>0; }
         eğer n>1024 { ver; }
         değişken i: tam32=0;
         değişken ag_ayar_var: mantıksal=yanlış;
