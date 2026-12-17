@@ -255,6 +255,9 @@ listelenir. Sol ve sağ oklarla bir kip seçin ve **Enter** ile önizleyin.
 15 saniye içinde **Enter** seçimi kaydeder. **Esc** veya sayacın bitmesi
 eski çözünürlüğü geri getirir. Canlı geçiş yapılamayan ekranlarda
 onaylanan seçim bir sonraki açılışta uygulanır.
+Küçük çözünürlükte kenarda kalan masaüstü simgeleri en yakın boş
+hücreye sığdırılır. Önizlemeyi iptal ettiğinizde veya daha geniş
+bir kipe döndüğünüzde simgeler kayıtlı yerlerine döner.
 
 Kurulu x86 sistemin veri bölümünde `/ayarlar/sistem.cfg` bulunur.
 Satırlar ASCII `anahtar=değer` biçimindedir. Boş satırlar ve `#` ile

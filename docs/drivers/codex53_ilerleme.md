@@ -405,3 +405,21 @@ de reddedildi. Konuk LLVM bayt kâhini, gömülü yardım ve lint yeşil.
 Ham kayıtlar `build/dalga53/19/` altında.
 
 [LLVM IR özeti](dalga53_ekranlar/19_llvm_ozet.png)
+
+## Ek 3. Çözünürlük değişiminde masaüstü simgeleri
+
+Simgeler mevcut masaüstü ızgarasına sığdırılıyor. İki kayıt aynı
+hücreye gelirse, zaten ekrana sığan konum korunuyor ve öteki simge
+boş komşuya taşınıyor. Önizlemeyi iptal etmek veya geniş kipe dönmek
+kayıtlı yerleşimi geri getiriyor. Kayıt yalnız sürükleme sırasında
+güncelleniyor ve mevcut 32 baytlık biçimi koruyor.
+
+C ve self-host VGA konukları iki sağ kenar simgesini 1024×768'de
+(952, 24) ve (880, 24) hücrelerine yerleştirdi. 1920×1080'e geri
+dönünce iki kayıtlı konum tekrar göründü. FAT kaydı birebir korundu.
+Önizleme iptali, açılışta yerleşim, kalıcı GOP kipi ve VirtIO
+sınamaları geçti. Çakışmayı zorlayan mutasyon iki derleyicide de
+Terminal pikselinde reddedildi. Sürükleme kapısı ve lint yeşil.
+Ham kayıtlar `build/dalga53/20/` altında.
+
+[1024×768 simge yerleşimi](dalga53_ekranlar/20_simge_duzeni.png)

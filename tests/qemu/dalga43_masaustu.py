@@ -356,7 +356,8 @@ def cop_kos(w, nvme, sata, veri, elf, ornek):
 
 def gop_kos(w, nvme, sata, veri, elf, ornek):
     cfg = {'sistem.cfg': b'ekran=1280x800\n'}
-    fikstur = {'ayarlar': cfg, '': {'masaustu.elf': elf.read_bytes()}}
+    tercih = struct.pack('<4Q', 1096, 24, 1168, 24)
+    fikstur = {'ayarlar': cfg, '': {'masaustu.elf': elf.read_bytes(), '.masa_simgeleri': tercih}}
     acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
     veri_yukle(w, veri, fikstur)
 
@@ -367,9 +368,17 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         uygulama_hucre(c, 8, ((yuk - 16) // 16) * 16, ' KEMGU', arka=0x384c65)
         return yol
 
+    def simgeler(c, gen):
+        # İki kayıt 1024 pikselde aynı hücreye sıkışıyor. Merhaba soldaki hücreye geçer.
+        xler = (952, 880) if gen == 1024 else (1096, 1168)
+        for x, ad in zip(xler, ('Terminal', 'Merhaba')):
+            _, yol = uygulama_hucre(c, x, 56, ad, arka=0x102032)
+        return yol
+
     def kip(c, g, h):
         tus_vur(c, 'ret')
         boyut(c, g, h)
+        simgeler(c, g)
         uygulama_hucre(c, 88, 212, f'Ekran: {g}x{h}', arka=0x326fb2)
         uygulama_hucre(c, 88, 228, 'Enter Onayla / Esc Geri al')
         tus_vur(c, 'ret')
@@ -379,6 +388,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         boyut(c, 1280, 800)
+        simgeler(c, 1280)
         surukle(c, 104, 74, 978, 580)
         ayarlar_ac(c)
         uygulama_hucre(c, 88, 212, 'Ekran: 1280x800')
@@ -407,7 +417,17 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         for _ in range(3):
             tus_vur(c, 'right')
         uygulama_hucre(c, 88, 228, 'Seçim: 1024x768')
+        tus_vur(c, 'ret')
+        boyut(c, 1024, 768)
+        simgeler(c, 1024)
+        tus_vur(c, 'esc')
+        boyut(c, 1920, 1080)
+        simgeler(c, 1920)
+        for _ in range(3):
+            tus_vur(c, 'right')
+        uygulama_hucre(c, 88, 228, 'Seçim: 1024x768')
         kip(c, 1024, 768)
+        ornek.with_suffix('.simgeler.ppm').write_bytes(simgeler(c, 1024).read_bytes())
         uygulama_hucre(c, 760, 574, 'Terminal 1', arka=0x384c65)
         kip(c, 1280, 800)
         kip(c, 1920, 1080)
@@ -422,9 +442,11 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         kapat(c, konum)
         c.shutdown()
 
-    kayit = ayar_dosyasi(Fat(veri.read()), 'sistem.cfg')
+    fat = Fat(veri.read())
+    kayit = ayar_dosyasi(fat, 'sistem.cfg')
     assert b'ekran=1920x1080\n' in kayit, kayit
     assert b'saat_dilimi=+02:00\n' in kayit, kayit
+    assert fat.get('/.masa_simgeleri') == tercih
     with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         assert b'KEMGU EFI GOP AYAR' in ser.read_bytes(), ser.read_bytes()
@@ -432,6 +454,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         konum = len(c.output())
         c.input(KOMUT)
         boyut(c, 1920, 1080)
+        simgeler(c, 1920)
         uygulama_hucre(c, 760, 574, 'Terminal 1', arka=0x384c65)
         kapat(c, konum)
         c.shutdown()
