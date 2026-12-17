@@ -360,10 +360,10 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
     acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
     veri_yukle(w, veri, fikstur)
 
-    def boyut(c, gen, yuk):
+    def boyut(c, gen, yuk, *, sure=15):
         yol = c.w / 'gop-kip.ppm'
         bekle(f'GOP {gen}×{yuk}', lambda: screendump(c.q.f, yol, c.q.response)[:2],
-              lambda deger: deger == (gen, yuk), surec=c.p)
+              lambda deger: deger == (gen, yuk), sure=sure, surec=c.p)
         uygulama_hucre(c, 8, ((yuk - 16) // 16) * 16, ' KEMGU', arka=0x384c65)
         return yol
 
@@ -371,19 +371,42 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'ret')
         boyut(c, g, h)
         uygulama_hucre(c, 88, 212, f'Ekran: {g}x{h}', arka=0x326fb2)
+        uygulama_hucre(c, 88, 228, 'Enter Onayla / Esc Geri al')
+        tus_vur(c, 'ret')
         uygulama_hucre(c, 88, 228, 'Ekran kipi kaydedildi')
 
-    with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
+    with boot(w, nvme, nvme, sata, qemu_ek=('-vga', 'none', '-device', 'VGA'), **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         boyut(c, 1280, 800)
         surukle(c, 104, 74, 978, 580)
         ayarlar_ac(c)
         uygulama_hucre(c, 88, 212, 'Ekran: 1280x800')
-        uygulama_hucre(c, 88, 244, '1024x768 1280x800 1920x1080')
+        uygulama_hucre(c, 88, 244, '1024x768 1280x800 1920x1080 640x480 800x600')
         tus_vur(c, 'up')
+        tus_vur(c, 'up')
+        uygulama_hucre(c, 88, 212, 'Ekran: 1280x800', arka=0x326fb2)
+        bas = c.tik()
+        tus_vur(c, 'ret')
+        boyut(c, 1920, 1080)
+        _, onizleme = uygulama_hucre(c, 88, 228, 'Enter Onayla / Esc Geri al')
+        ornek.with_suffix('.onizleme.ppm').write_bytes(onizleme.read_bytes())
+        assert ayar_dosyasi(Fat(veri.read()), 'sistem.cfg') == cfg['sistem.cfg']
+        boyut(c, 1280, 800, sure=19)
+        gecen = c.tik() - bas
+        assert 1490 <= gecen <= 1700, gecen
+        uygulama_hucre(c, 88, 228, 'Önceki ekran kipi geri geldi')
+        assert ayar_dosyasi(Fat(veri.read()), 'sistem.cfg') == cfg['sistem.cfg']
+        tus_vur(c, 'ret')
+        boyut(c, 1920, 1080)
+        tus_vur(c, 'esc')
+        boyut(c, 1280, 800)
+        uygulama_hucre(c, 88, 228, 'Önceki ekran kipi geri geldi')
         kip(c, 1920, 1080)
         uygulama_hucre(c, 946, 574, 'Terminal 1', arka=0x384c65)
+        for _ in range(3):
+            tus_vur(c, 'right')
+        uygulama_hucre(c, 88, 228, 'Seçim: 1024x768')
         kip(c, 1024, 768)
         uygulama_hucre(c, 760, 574, 'Terminal 1', arka=0x384c65)
         kip(c, 1280, 800)
@@ -415,15 +438,26 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
 
     cfg['sistem.cfg'] = b'ekran=1920x1111\n'
     veri_yukle(w, veri, fikstur)
-    with boot(w, nvme, nvme, sata, gop_coz=(1280,800), **acilis) as (q, p, ser):
+    with boot(w, nvme, nvme, sata, gop_coz=(1280,800),
+              qemu_ek=('-vga', 'none', '-device', 'virtio-vga'), **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         assert b'UYARI ayarlar varsayilan' in ser.read_bytes()
         assert b'KEMGU EFI GOP AYAR' not in ser.read_bytes()
         konum = baslat(c)
         boyut(c, 1280, 800)
+        ayarlar_ac(c)
+        for _ in range(2):
+            tus_vur(c, 'up')
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 212, 'Ekran: 1920x1080 (açılışta)', arka=0x326fb2)
+        boyut(c, 1280, 800)
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 228, 'Yeniden açınca uygulanır')
+        boyut(c, 1280, 800)
         kapat(c, konum)
         c.shutdown()
-    print('DALGA43 GOP OK 1024x768, 1280x800, 1920x1080, pencere sınırı, kalıcılık ve geçersiz kip', flush=True)
+    assert b'ekran=1920x1080\n' in ayar_dosyasi(Fat(veri.read()), 'sistem.cfg')
+    print('DALGA43 GOP OK beş kip, süre, iptal, pencere sınırı, kalıcılık ve geçersiz kip', flush=True)
 
 
 def piksel_alani(c, x, y, gen, yuk, piksel, ad, *, boyut=(1280, 800)):

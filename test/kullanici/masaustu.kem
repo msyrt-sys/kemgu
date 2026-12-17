@@ -140,6 +140,7 @@ yapı MasaErisim {
     olcek: tam32; tema: tam32; yumusak: mantıksal; etkiler: mantıksal; duvar: metin; duvar_bolge: tam64; sistem: SistemAyarlari;
     kurulu: mantıksal; sec: tam32; duzen: tam32; girdi: metin; ileti: metin; efi: metin;
     kipler: tam64; kip: tam32; ekran_degisti: mantıksal; ses: tam32; parlaklik: tam32; bos_sn: tam32;
+    kip_secim: tam32; kip_onceki: tam32; kip_son: tam64; kip_sayac: tam64;
     ag_sekme: mantıksal; ag_satirlar: Dizi<metin>; guncel_gecmis: mantıksal;
     kisisel: mantıksal; ortak_tema: tam32; ortak_klavye: tam32;
 }
@@ -2538,6 +2539,7 @@ işlev masa_kisayol_ciz(m: &PencereMasa,k: &MasaKisayol) -> mantıksal {
 işlev masa_erisim_bos() -> MasaErisim {
     ver MasaErisim {olcek:1,tema:0,yumusak:yanlış,etkiler:yanlış,duvar:"",duvar_bolge:0,sistem:ayar_varsayilan(),
         kurulu:yanlış,sec:-1,duzen:-1,girdi:"",ileti:"",efi:"",kipler:0,kip:0,ekran_degisti:yanlış,ses:100,parlaklik:100,bos_sn:300,
+        kip_secim:0,kip_onceki:0,kip_son:0,kip_sayac:0,
         ag_sekme:yanlış,ag_satirlar:[],guncel_gecmis:yanlış,kisisel:yanlış,ortak_tema:0,ortak_klavye:0};
 }
 işlev masa_erisim_oku(is: tam64) -> MasaErisim {
@@ -2679,6 +2681,8 @@ işlev masa_ekran_adi(kip: tam32) -> metin {
         1=>{ver "1024x768";}
         2=>{ver "1280x800";}
         3=>{ver "1920x1080";}
+        4=>{ver "640x480";}
+        5=>{ver "800x600";}
         _=>{ver "Firmware";}
     }
 }
@@ -2686,18 +2690,48 @@ işlev masa_ekran_no(gen: tam64,yuk: tam64) -> tam32 {
     eğer gen==1024 ve yuk==768 { ver 1; }
     eğer gen==1280 ve yuk==800 { ver 2; }
     eğer gen==1920 ve yuk==1080 { ver 3; }
+    eğer gen==640 ve yuk==480 { ver 4; }
+    eğer gen==800 ve yuk==600 { ver 5; }
     ver 0;
+}
+işlev masa_ekran_aday(a: &değişken MasaErisim,yon: tam32) {
+    eğer a.kipler==0 { ver; }
+    değişken kip: tam32=a.kip_secim;
+    eğer kip==0 { kip=a.kip; }
+    kip=(kip+yon+4)%5+1;
+    iken (a.kipler&((1<<(kip-1)) olarak tam64))==0 { kip=(kip+yon+4)%5+1; }
+    a.kip_secim=kip;
+    a.ileti=metin_birlestir("Seçim: ",masa_ekran_adi(kip));
 }
 işlev masa_ekran_sec(a: &değişken MasaErisim) {
     eğer a.kipler<=0 { a.ileti="GOP kipi bulunamadı"; ver; }
-    değişken kip: tam32=a.kip%3+1;
-    iken (a.kipler&((1<<(kip-1)) olarak tam64))==0 { kip=kip%3+1; }
-    değişken r: tam64=sis_masa_gop(kip olarak tam64);
-    eğer r<0 { a.ileti="Ekran kipi kaydedilemedi"; ver; }
-    a.ekran_degisti=r==0 ve a.kip!=kip;
-    a.kip=kip; a.sistem.kip=masa_ekran_adi(kip);
-    a.ileti="Ekran kipi kaydedildi";
-    eğer r==1 { a.ileti="Yeniden açınca uygulanır"; }
+    eğer a.kip_secim==0 { masa_ekran_aday(a,1); }
+    değişken r: tam64=1;
+    eğer a.kip>0 { r=sis_masa_gop(-(a.kip_secim olarak tam64)); }
+    eğer r<0 { a.ileti="Ekran kipi uygulanamadı"; a.kip_secim=0; ver; }
+    a.kip_onceki=a.kip;
+    a.ekran_degisti=r==0 ve a.kip!=a.kip_secim;
+    eğer r==0 { a.kip=a.kip_secim; }
+    a.kip_son=sis_tik()+1500;
+    a.kip_sayac=15;
+}
+işlev masa_ekran_bitir(a: &değişken MasaErisim,onay: mantıksal) {
+    değişken r: tam64= -1;
+    eğer onay { r=sis_masa_gop(a.kip_secim olarak tam64); }
+    eğer r>=0 {
+        a.sistem.kip=masa_ekran_adi(a.kip_secim);
+        a.ekran_degisti=r==0 ve a.kip!=a.kip_secim;
+        a.ileti="Yeniden açınca uygulanır";
+        eğer r==0 { a.kip=a.kip_secim; a.ileti="Ekran kipi kaydedildi"; }
+    } değilse {
+        a.ileti="Önceki ekran kipi geri geldi";
+        eğer a.kip!=a.kip_onceki {
+            eğer sis_masa_gop(-(a.kip_onceki olarak tam64))==0 { a.kip=a.kip_onceki; a.ekran_degisti=doğru; }
+            değilse { a.ileti="Önceki ekran kipi uygulanamadı"; }
+        }
+        eğer onay { a.ileti="Ekran kipi kaydedilemedi"; }
+    }
+    a.kip_secim=0; a.kip_son=0;
 }
 işlev masa_boyut_degistir(m: &değişken PencereMasa,a: &değişken MasaErisim,is: tam64) -> mantıksal {
     değişken ayir: mantıksal=yanlış;
@@ -2874,10 +2908,14 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
         eğer a.duzen==16 { masa_efi_satirlar(t,&a); }
     } değilse {
         eğer a.kipler>0 {
-            masa_ayar_satir(t,&a,7,metin_birlestir("Ekran: ",masa_ekran_adi(a.kip)));
+            değişken ekran: metin=masa_ekran_adi(a.kip);
+            eğer a.kip_son>0 ve a.kip!=a.kip_secim {
+                ekran=metin_birlestir(masa_ekran_adi(a.kip_secim)," (açılışta)");
+            }
+            masa_ayar_satir(t,&a,7,metin_birlestir("Ekran: ",ekran));
             değişken kipler: metin="";
             değişken i: tam32=1;
-            iken i<=3 {
+            iken i<=5 {
                 eğer (a.kipler&((1<<(i-1)) olarak tam64))!=0 {
                     eğer metin_uzunluk(kipler)>0 { kipler=metin_birlestir(kipler," "); }
                     kipler=metin_birlestir(kipler,masa_ekran_adi(i));
@@ -2903,7 +2941,10 @@ işlev masa_erisim_ayar(t: &değişken MasaTerminal,a: MasaErisim) {
             eğer a.olcek==2 { satir=9; }
             masa_ayar_satir(t,&a,satir,guc);
         }
-        eğer metin_uzunluk(a.ileti)>0 { masa_ayar_satir(t,&a,alt,a.ileti); }
+        eğer a.kip_son>0 {
+            değişken sure: metin=tam_metin(a.kip_sayac);
+            masa_ayar_satir(t,&a,alt,metin_birlestir(metin_birlestir("Enter Onayla / Esc Geri al (",sure)," sn)"));
+        } değilse eğer metin_uzunluk(a.ileti)>0 { masa_ayar_satir(t,&a,alt,a.ileti); }
         değilse eğer a.kurulu { masa_ayar_satir(t,&a,alt,"Açılış ayarları F12"); }
     }
 }
@@ -3054,7 +3095,11 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
         } değilse { ver yanlış; }
         ver doğru;
     }
-    eğer kod==59 { masa_ayar_sec(a,16,is); }
+    eğer a.sec==7 ve a.kipler>0 ve (kod==331 veya kod==333) {
+        değişken yon: tam32=1;
+        eğer kod==331 { yon= -1; }
+        masa_ekran_aday(a,yon);
+    } değilse eğer kod==59 { masa_ayar_sec(a,16,is); }
     değilse eğer kod==60 { masa_ayar_sec(a,0,is); }
     değilse eğer kod==61 {
         değişken tema: tam32=0;
@@ -6978,6 +7023,31 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                 }
             }
             tur=0; ham_kod=0; ham_mod=0;
+        }
+        eğer erisim.kip_son>0 {
+            değişken kalan: tam64=erisim.kip_son-sis_tik();
+            değişken saniye: tam64=(kalan+99)/100;
+            değişken basildi: mantıksal=tur==1 ve sis_alan(olay,3)==1;
+            değişken onay: mantıksal=basildi ve ham_kod==28 ve kalan>0;
+            değişken bitti: mantıksal=kalan<=0 veya onay veya (basildi ve ham_kod==1);
+            değişken yenile: mantıksal=erisim.kip_sayac!=saniye;
+            erisim.kip_sayac=saniye;
+            eğer bitti { masa_ekran_bitir(&değişken erisim,onay); }
+            eğer bitti veya yenile {
+                değişken boyut: mantıksal=erisim.ekran_degisti;
+                masa_erisim_uygula(erisim,&değişken m,baglam,oturumlar,saat);
+                eğer değil masa_boyut_degistir(&değişken m,&değişken erisim,is) { ver 3; }
+                eğer boyut {
+                    masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
+                    eğer değil masa_arka_ciz(&değişken h,&m,baglam) veya
+                        değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+                } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+            }
+            eğer tur==2 {
+                once_tuslar=(sis_alan(olay,5)&7) olarak tam32;
+                once_sol=(once_tuslar&1)!=0; once_orta=(once_tuslar&4)!=0;
+            }
+            eğer tur==1 veya tur==2 { tur=0; ham_kod=0; ham_mod=0; }
         }
         eğer kapat_belge>=1 {
             eğer tur==2 {

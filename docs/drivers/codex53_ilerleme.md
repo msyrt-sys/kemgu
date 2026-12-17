@@ -158,3 +158,21 @@ F2 kodunu değiştiren mutasyon her iki ELF'te beklenen önceki adımın
 piksellerinde reddedildi. Kılavuz ve kılavuz indeksi güncellendi.
 Derleme ölçümünde self-host kabuk zirvesi 279.476 KiB, tavan 280.000 KiB.
 Kayıtlar `build/dalga53/08/` altında.
+
+## 9. GOP çözünürlük önizlemesi
+
+Ayarlar, firmware'in bildirdiği ve masaüstünün desteklediği beş kipi
+listeliyor. Sol ve sağ ok aday seçiyor. Enter ile gösterilen önizleme,
+ikinci Enter ile `sistem.cfg` dosyasına yazılıyor. Esc veya 15 saniyenin
+sonu eski ekranı geri getiriyor. Canlı kip değişimini desteklemeyen
+aygıtta aday ve uygulanacağı açılış ekranda belirtiliyor.
+
+İki derleyicide `dalga43-gop` geçti. QMP `-device VGA` ile 1280×800,
+1920×1080 ve 1024×768 yüzeylerini, geri sayımı, Esc ve süre dolumu
+sonrasında eski boyutu ve yeniden açılışta onaylanan kipi ölçtü.
+Disk kâhini önizlemenin ve geri almanın ilk `sistem.cfg` baytlarını
+koruduğunu doğruladı. `-device virtio-vga` onaydan sonra 1280×800'de
+kaldı ve 1920×1080 seçimini diske yazdı. Beş saniyelik sayaç mutasyonu
+iki derleyicide süre aralığı denetiminde kırmızı verdi.
+Self-host kabuk derlemesi 279.204 KiB tepe RSS ile geçti.
+Kayıtlar `build/dalga53/09/` altında.

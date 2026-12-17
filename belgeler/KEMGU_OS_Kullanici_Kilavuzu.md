@@ -244,6 +244,12 @@ Son ekranda **Enter** ayarları ve ilk kullanıcıyı kaydeder.
 
 ## Ayarlar
 
+**Ayarlar → Ekran** satırında firmware'in sunduğu çözünürlükler
+listelenir. Sol ve sağ oklarla bir kip seçin ve **Enter** ile önizleyin.
+15 saniye içinde **Enter** seçimi kaydeder. **Esc** veya sayacın bitmesi
+eski çözünürlüğü geri getirir. Canlı geçiş yapılamayan ekranlarda
+onaylanan seçim bir sonraki açılışta uygulanır.
+
 Kurulu x86 sistemin veri bölümünde `/ayarlar/sistem.cfg` bulunur.
 Satırlar ASCII `anahtar=değer` biçimindedir. Boş satırlar ve `#` ile
 başlayan açıklamalar geçilir. Bilinmeyen, yinelenen veya bozuk bir ayar
