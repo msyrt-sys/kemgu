@@ -210,6 +210,13 @@ Kurulum tamamlanınca USB'yi çıkarıp iç diskten açın.
 kur nvme0
 ```
 
+İkinci M.2 diski için önce `kur --liste` çalıştırın. Çıktıdaki adın
+yanında 512 baytlık sektör sayısı vardır. Boş diskler de görünür.
+`nvme1` o açılışta tanınan ikinci NVMe aygıtıdır. Fiziksel yuva
+numarası ve algılama sırası farklı olabilir. Hedefin kimliğini
+doğrulayamıyorsanız kurulum yapmayın. İkinci aygıtın boş ve doğru
+hedef olduğunu doğruladıysanız `kur nvme1` kullanın.
+
 AHCI diskine kurulumda aygıt adını `sata0` olarak seçin.
 
 <!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
@@ -3709,7 +3716,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
-| `kur` | kur [--onayla veya --sil] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
+| `kur` | kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. kur [--onayla veya --sil] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
 | `yedekle` | yedekle [--deflate] [--artimli USB-taban.zip] USB-yeni.zip [/ev/dizin ...] ile yedekler. --deflate sıkıştırma oranını ve süreyi bildirir. |
 | `yedek_liste` | yedek_liste USB-yedek.zip arşivin CRC'sini denetler ve üyeleri gösterir. |
 | `yedek_zamanla` | yedek_zamanla gunluk veya haftalik USB-dizini YYYY-AA-GG SS:DD:SN ya da iptal. |

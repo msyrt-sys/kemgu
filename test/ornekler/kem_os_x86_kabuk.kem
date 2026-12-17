@@ -9884,6 +9884,21 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
     eğer metin_uzunluk(ad)==0 veya (onay ve sil) { ver hata("kur [--onayla | --sil] [--sifreli] <nvmeN|sataN>"); }
     eğer d.kok<0 { ver hata("kur: acilis bolumu bilinmiyor"); }
     değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
+    // Boş hedefler bağlama tablosunda görünmez. Kurulumla aynı sırayı kullan.
+    eğer bm_esit(arg,"--liste") {
+        değişken nv: tam64=0; değişken sa: tam64=0; değişken i: tam32=0;
+        için a: d.aygitlar {
+            değişken tur: metin=kd_tur(a);
+            değişken no: tam64 = -1;
+            eğer bm_esit(tur,"nvme") { no=nv; nv=nv+1; }
+            değilse eğer bm_esit(tur,"sata") { no=sa; sa=sa+1; }
+            eğer no>=0 ve i!=kok.indeks ve blok_sektor(a.aygit)==512 {
+                ekran_cift_yaz(kd_tamsayi(metin_birlestir(tur,tam_metin(no)),blok_kapasite(a.aygit)));
+            }
+            i=i+1;
+        }
+        ver tamam(doğru);
+    }
     eşleş kd_disk_aygiti(d,ad) { hata(e)=>{ver hata(e);} tamam(i)=>{
         eğer i==kok.indeks { ver hata("kur: acilis diskine kurulum reddedildi"); }
         değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);

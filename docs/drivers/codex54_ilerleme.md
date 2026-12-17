@@ -240,3 +240,19 @@ da yasaklı giriş sınamasında kaldı. `dalga54-menu` 8/8,
 `dalga54-sol` 6/6, `dalga46-acilis-menu`, kılavuz dizini ve lint
 geçti. [GOP menüsü](dalga54_ekranlar/07_menu.png) değişmedi.
 Gerçek SOL ve MMIO firmware erişimi doğrulanmadı.
+
+## Ek 3. İkinci M.2 kurulum hedefi
+
+Önce `kur nvme1` mevcut yolunun iki imajla çalıştığı doğrulandı.
+`diskler` yalnız bağlı bölümleri gösteriyordu. `kur --liste` şimdi
+boş aygıtları da kapsıyor, iç disklerin adlarını ve 512 baytlık
+sektör sayılarını diske yazmadan gösteriyor. [G6 seçimi](../../belgeler/G6_Mini_Ilk_Acilis.md#m2-hedef)
+ve `yardim kur` güncellendi. Donanım sıra numarası fiziksel M.2
+yuva numarası garantisi vermiyor.
+
+`dalga54-m2` iki derleyiciyle geçti. 360.448 sektörlük dolu ilk
+hedef ve olmayan üçüncü aygıt reddedildi. 327.680 sektörlük boş
+ikinci aygıta kurulumdan sonra ilk diskin SHA-256 özeti değişmedi.
+İki GPT kopyası, CRC, FAT, EFI dosyası ve çekirdek doğrulandı.
+İkinci imaj tek başına USB'siz açıldı ve kurucu kaynağa yazmayı
+reddetti. İkinci adı nvme2 yapan mutasyon iki turda da reddedildi.

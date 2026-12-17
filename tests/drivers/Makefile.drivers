@@ -2923,3 +2923,10 @@ dalga54-solmenu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-solmenu
 _dalga54-solmenu: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga54.sh solmenu
+
+.PHONY: dalga54-m2 _dalga54-m2
+test-drivers: dalga54-m2
+dalga54-m2:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-m2
+_dalga54-m2: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga54.sh m2

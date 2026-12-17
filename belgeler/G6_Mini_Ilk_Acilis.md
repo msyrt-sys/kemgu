@@ -76,3 +76,19 @@ hazırlayın. Yönetici oturumunda `guncelle <url>` komutundan sonra
 `EFI/KEMGU/AYAR.TXT` içinde bilinen iyi `cekirdek_yuvasi=A` veya
 `cekirdek_yuvasi=B` değerini seçin. Sonraki güncellemeden önce
 `cekirdek_yuvasi=otomatik` ile bir kez açın.
+
+<a id="m2-hedef"></a>
+
+## İkinci M.2 diskini seçme
+
+USB denemesi bittikten sonra kurulum yapacaksanız önce verilerinizi
+yedekleyin. Yönetici olarak `kur --liste` çalıştırın. Bağlanmış bir
+bölümü olmayan diskler de görünür. Sağdaki sayı 512 baytlık sektör
+sayısıdır. Liste diskin boş olduğunu garanti etmez.
+
+İki NVMe tanındığında adlar `nvme0` ve `nvme1` olur. Sıra fiziksel
+yuva numarasından farklı olabilir. Hedefi ayırt edemiyorsanız durun.
+Yalnız boş olduğu doğrulanan ikinci aygıt için `kur nvme1` kullanın.
+Kurulumdan sonra USB'yi çıkarın ve F9 menüsünde kurulu sistemi seçin.
+[Kurulum ve kesinti sonrası devam](KEMGU_OS_Kullanici_Kilavuzu.md#diske-kurulum)
+adımlarında da her açılışta hedef adını yeniden kontrol edin.
