@@ -355,3 +355,20 @@ ilk oturumu geçti. Kılavuzun beş bölüm bağlantısı, ekran dosyaları
 ve koşum hedefi doğrulandı. Bozuk ekran bölümü bağlantısı ile hatalı
 make hedefi mutasyonları reddedildi. Lint yeşil. Ham kayıtlar
 `build/dalga53/16/` altında.
+
+## 17. İki ardışık Spark tam takımı
+
+İki koşu da `410ca01f` üzerinde aynı kaynakla ve
+`make -k -j10 --output-sync=target test_tumu_olcum` komutuyla
+çalıştı. İlk koşu sonlandıktan sonra ikincisi başladı.
+
+| Koşu | Başlangıç – bitiş (17 Aralık 2026, TSİ) | Ölçülen duvar süresi | Kapı | Çıkış |
+| --- | --- | --- | ---: | ---: |
+| 1 | 18:14:47 – 18:36:09 | 21 dk 21 sn | 264 | 0 |
+| 2 | 18:36:09 – 18:57:28 | 21 dk 19 sn | 264 | 0 |
+
+Her koşudan önce ve sonra etkin geçici dizin sayısı sıfırdı.
+Başarısız çıkış, değişen kaynak commit'i ve örtüşen çalışma
+kayıtları ardışıklık denetiminde ayrı ayrı reddedildi. Kapsam
+listesi ve ham raporlar `build/dalga53/17/`, `build/dalga53/tam-17a/`
+ve `build/dalga53/tam-17b/` altında.
