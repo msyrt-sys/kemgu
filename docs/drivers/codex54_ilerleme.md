@@ -28,3 +28,13 @@ karşılaştırıldı. G6'da HDA, I219-LM ve NVMe, M900'de HDA ve I219-LM
 eksik. Bilinmeyen üreticiye profil atanmadı. Eksik NVMe yerine
 xHCI bitine bakma mutasyonu çıkış 10 ile reddedildi. Derleme ölçümü
 279.440 KiB self-host tepe RSS verdi.
+
+## 4. G6 benzetimi
+
+`make -f tests/drivers/Makefile.drivers dalga54-g6` iki derleyiciyle
+q35, xHCI, iki NVMe, e1000e, HDA ve HP SMBIOS ile geçti. QMP ile
+üretilen terminal glifleri [masaüstünde](dalga54_ekranlar/04_g6.png)
+eşleşti. 127.0.0.1 HTTP sunucusundan 2.313 bayt FAT üzerinde birebir
+okundu. WAV tepe frekansı 1.001,95 Hz, genlik 7.000. NVMe imaj
+özetleri değişmedi. İkinci denetleyici çıkarılınca iki tur da PCI
+sınıfı sayısında reddedildi. İki model kapısı toplam altı açılışta geçti.
