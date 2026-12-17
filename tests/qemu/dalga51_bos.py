@@ -79,7 +79,10 @@ def dene(w, cekirdek, masaustu, sure, klavye, smp, tik_kipi):
                      girdi_ms=ms, girdi_medyan=median(ms))
         (w / "olcum.json").write_text(json.dumps(sonuc)+"\n", encoding="utf-8")
         print(json.dumps(sonuc), flush=True)
-        assert all(n*2>=ornekler for n in hlt), "Boşta işlemci HLT örneklerinin yarısından azında"
+        # Yük ölçümünü ve kısa tık kapısındaki örnek payını C52 ilerleme kaydı açıklar.
+        assert ornekler > 0 and all(n * 10 >= ornekler * 9 for n in hlt), (
+            f"Boşta bir vCPU %90 HLT altında: {hlt} / {ornekler}"
+        )
         if tik_kipi:
             bsp, *aplar = sonuc["tik_hz"]
             assert 60 < bsp < 135 and aplar, sonuc

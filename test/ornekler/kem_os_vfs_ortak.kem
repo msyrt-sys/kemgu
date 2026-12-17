@@ -2337,22 +2337,38 @@ işlev kd_arsiv_icerik(d: &değişken KabukDisk,tar: Dizi<dtam8>,cikar: mantıks
     } }
 }
 yapı KdArsivPlan { toplam: tam64; uyeler: Dizi<TarYazGirdisi>; }
-işlev kd_arsive_ekle(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,ad: metin,plan: &değişken KdArsivPlan) -> sonuç<mantıksal,metin> {
+işlev kd_arsiv_alt_mi(yol: metin,kok: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(kok);
+    eğer yol_bilesen_esit(yol,kok) { ver doğru; }
+    ver metin_uzunluk(yol)>n ve metin_bayt(yol,n)==47 ve yol_bilesen_esit(metin_kes(yol,0,n),kok);
+}
+
+işlev kd_arsiv_secilen(ad: metin,dizin: mantıksal,yollar: Dizi<metin>) -> mantıksal {
+    eğer dizi_boyut(yollar)==0 { ver doğru; }
+    için y: yollar {
+        eğer kd_arsiv_alt_mi(ad,y) veya (dizin ve kd_arsiv_alt_mi(y,ad)) { ver doğru; }
+    }
+    ver yanlış;
+}
+
+işlev kd_arsive_ekle(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,ad: metin,plan: &değişken KdArsivPlan,secilen: Dizi<metin>) -> sonuç<mantıksal,metin> {
     eşleş kd_agac_oku(d,src,yanlış) { hata(e) => { ver hata(e); } tamam(agac) => {
         değişken n: tam32 = metin_uzunluk(src.yol);
         için dugum: agac.dugumler {
             eğer src.indeks==dst.indeks ve yol_bilesen_esit(dugum.yol,dst.yol) { ver hata("arsiv hedefi kaynakta"); }
             değişken uye: metin = metin_birlestir(ad,metin_kes(dugum.yol,n,metin_uzunluk(dugum.yol)-n));
-            değişken veri: Dizi<dtam8> = [];
-            değişken boy: tam64 = dugum.girdi.boyut;
-            eğer dugum.girdi.dizin_mi { boy=0; uye=metin_birlestir(uye,"/"); }
-            plan.toplam=plan.toplam+512+((boy+511)/512)*512;
-            eğer plan.toplam>65536 { ver hata("arsiv boy siniri"); }
-            eğer değil dugum.girdi.dizin_mi {
-                değişken y: KabukYol = KabukYol {indeks:src.indeks,yol:dugum.yol};
-                eşleş kd_icerik(d,y) { hata(e) => { ver hata(e); } tamam(b) => { veri=b; } }
+            eğer kd_arsiv_secilen(uye,dugum.girdi.dizin_mi,secilen) {
+                değişken veri: Dizi<dtam8> = [];
+                değişken boy: tam64 = dugum.girdi.boyut;
+                eğer dugum.girdi.dizin_mi { boy=0; uye=metin_birlestir(uye,"/"); }
+                plan.toplam=plan.toplam+512+((boy+511)/512)*512;
+                eğer plan.toplam>65536 { ver hata("arsiv boy siniri"); }
+                eğer değil dugum.girdi.dizin_mi {
+                    değişken y: KabukYol = KabukYol {indeks:src.indeks,yol:dugum.yol};
+                    eşleş kd_icerik(d,y) { hata(e) => { ver hata(e); } tamam(b) => { veri=b; } }
+                }
+                dizi_ekle(plan.uyeler,TarYazGirdisi {ad:uye,dizin:dugum.girdi.dizin_mi,veri:veri});
             }
-            dizi_ekle(plan.uyeler,TarYazGirdisi {ad:uye,dizin:dugum.girdi.dizin_mi,veri:veri});
         }
         ver tamam(doğru);
     } }
@@ -2362,7 +2378,8 @@ işlev kd_arsiv_kaynak(d: &değişken KabukDisk,dst: KabukYol,girdi: metin,plan:
         eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(src) => {
             eşleş yol_bol(src.yol) { hata(e) => { ver hata(e); } tamam(adlar) => {
                 eğer dizi_boyut(adlar)==0 { ver hata("arsiv kaynak kok"); }
-                ver kd_arsive_ekle(d,src,dst,dizi_al(adlar,dizi_boyut(adlar)-1),plan);
+                değişken secilen: Dizi<metin> = [];
+                ver kd_arsive_ekle(d,src,dst,dizi_al(adlar,dizi_boyut(adlar)-1),plan,secilen);
             } }
         } }
     } }

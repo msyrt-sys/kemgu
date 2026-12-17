@@ -53,6 +53,9 @@ def takim(w):
     kabuk_kos(w/'kabuk-c',Path('build/kem_os.img').resolve())
     kabuk_kos(w/'kabuk-self',imaj)
 
+    for derleyici in ("build/kemgu", "build/codegen"):
+        subprocess.run([sys.executable, "tests/qemu/dalga52_arm_token.py", derleyici], check=True)
+
 
 if __name__=='__main__':
     takim(Path(sys.argv[1]).resolve())

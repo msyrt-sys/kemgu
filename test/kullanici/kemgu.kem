@@ -1,0 +1,103 @@
+// Ayrı nesnelerdeki lexer ve denetim girişleri kullanıcı ABI'siyle çağrılır.
+çıplak işlev kemgu_arac_cagir(rho: *tam8, token: tam64) -> tam32 {
+    değişken sonuc: tam32 = 0;
+    güvensiz {
+        satıriçi_asm {
+            mimari: x86_64
+            şablon: r#"movq %rsp, %r11
+andq $$-16, %rsp
+subq $$16, %rsp
+movq %r11, (%rsp)
+testq %rsi, %rsi
+jz 1f
+call kemgu_lexer_main
+jmp 2f
+1: call kemgu_denetim_main
+2:
+movq (%rsp), %rsp"#
+            çıktı("={eax}", &sonuc)
+            girdi("{rdi}", rho) girdi("{rsi}", token)
+            bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
+            bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+            bozulan("~{memory}") bozulan("~{cc}")
+        }
+    }
+    ver sonuc;
+}
+
+işlev kemgu_ornek_yaz(yol: metin, satirlar: Dizi<metin>) -> mantıksal {
+    // Örnekleri yeniden kurarken kullanıcının düzenlediği dosyayı koru.
+    değişken fd: tam64 = sis_ac(yol,35);
+    eğer fd== -17 {
+        fd=sis_ac(yol,0);
+        ver fd>=0 ve sis_kapat(fd)==0;
+    }
+    eğer fd<0 { ver yanlış; }
+    değişken icerik: metin = "";
+    değişken son: metin = kod_metin(10);
+    için satir: satirlar { icerik=metin_birlestir(metin_birlestir(icerik,satir),son); }
+    değişken boy: tam64 = metin_uzunluk(icerik) olarak tam64;
+    değişken yazilan: tam64 = kag_hepsini_yaz(fd,sis_metin_adres(icerik),boy);
+    değişken kapandi: tam64 = sis_kapat(fd);
+    eğer yazilan!=boy veya kapandi<0 { sis_sil(yol); ver yanlış; }
+    ver doğru;
+}
+
+işlev kemgu_ornekler(dizin: metin) -> tam64 {
+    değişken r: tam64 = sis_olustur_dizin(dizin);
+    eğer r<0 ve r!= -17 {
+        kem_arac_yaz_hata("kemgu: ornek dizini olusturulamadi");
+        ver 1;
+    }
+    değişken temel: Dizi<metin> = [
+        "// Programdan başarı kodu döndürür.",
+        "işlev main() -> tam32 {",
+        "    ver 0;",
+        "}"
+    ];
+    değişken dongu: Dizi<metin> = [
+        "işlev main() -> tam32 {",
+        "    değişken sayaç: tam32 = 0;",
+        "    iken sayaç < 3 {",
+        "        sayaç = sayaç + 1;",
+        "    }",
+        "    ver sayaç;",
+        "}"
+    ];
+    eğer değil kemgu_ornek_yaz(metin_birlestir(dizin,"/temel.kem"),temel) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/sayac.kem"),dongu) veya sis_esitle()<0 {
+        kem_arac_yaz_hata("kemgu: ornek dosyalari yazilamadi");
+        ver 1;
+    }
+    kag_satir("KEMGU ORNEKLER HAZIR");
+    ver 0;
+}
+
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    değişken kip: metin = "";
+    eğer argc == 3 {
+        kip=sis_argv(argv,1);
+        eğer kip=="--ornekler" { ver kemgu_ornekler(sis_argv(argv,2)); }
+    }
+    eğer argc != 3 veya (kip != "--token" ve kip != "--parse" ve kip != "--check") {
+        kem_arac_yaz_hata("Kullanim: kemgu [--token|--parse|--check] <kaynak.kem> veya kemgu --ornekler <dizin>");
+        ver 2;
+    }
+    güvensiz {
+        kem_arac_yol=sis_metin_adres(sis_argv(argv,2));
+        kem_arac_kip=sis_metin_adres(kip);
+        kem_arac_cikti=malloc(KEM_ARAC_CIKTI_KAP) olarak tam64;
+        eğer kem_arac_cikti == 0 { kem_arac_yaz_hata("kemgu: bellek yetersiz"); ver 1; }
+        kem_arac_ilk_tik=sis_tik();
+        değişken token: tam64 = 0;
+        eğer kip == "--token" { token=1; }
+        değişken sonuc: tam32 = kemgu_arac_cagir(kdl_global_bolge_al(),token);
+        eğer kem_arac_okuma_hatasi {
+            kem_arac_yaz_hata("kemgu: kaynak okunamadi (sinir 1 MiB)");
+            ver 1;
+        }
+        kem_arac_bosalt();
+        kem_arac_olcum();
+        ver sonuc olarak tam64;
+    }
+}

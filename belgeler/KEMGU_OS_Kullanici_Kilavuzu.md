@@ -293,6 +293,51 @@ dosya adı seçin. Geri yükleme her üyeyi ve çakışmaları yazmadan önce
 denetler. Aynı baytları içeren dosyaları korur ve farklı içerikle
 karşılaşırsa işlemi durdurur.
 
+Bir veya daha fazla `/ev` alt dizinini seçmek için yedek dosyası adından
+sonra dizinleri yazın. `yedekle --artimli önceki.zip yeni.zip` kipinde iki
+dosya için de USB üzerindeki yolu belirtin. Yeni ZIP, FAT değişiklik
+zamanı, boyut ve SHA-256 özeti önceki kayıttan farklı olan dosyaları
+saklar. Başlangıç arşivini ve artımlı arşivleri saklayın. Silinen
+dosyalar için işlem kaydı üretilmez.
+
+`yedek_liste` arşiv üyelerini CRC denetiminden sonra gösterir.
+`geri_yukle` komutunda ZIP'ten sonra `/ev` altındaki dosya veya dizin
+yollarını yazarak geri yüklenecek üyeleri seçin. Başlangıç ve artımlı
+yedekleri sırayla uygularken değişen dosyaları değiştirmek için
+`geri_yukle --degistir` kullanın.
+
+Aşağıdaki sıra `/ev/belge` için temel yedek, sonraki değişiklikleri
+içeren ZIP ve artımdan tek dosya geri yükleme örneğidir.
+
+<!-- dalga52-kapi: tests/drivers/disk/dalga52_yedek_qemu.py -->
+```text
+yedekle /diskler/usb0p1/tam.zip /ev/belge
+yedekle --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim.zip /ev/belge
+geri_yukle --degistir /diskler/usb0p1/artim.zip /ev/belge/bir.txt
+```
+
+`yedekle --deflate` ZIP üyelerini sıkıştırır ve başarılı yazımdan
+sonra giriş boyutunu, ZIP boyutunu, ZIP'in girişe oranını ve geçen
+mikrosaniyeyi bildirir. Giriş boyutuna yedek bilgi kaydı dâhildir.
+Oran, ZIP boyutunun giriş boyutuna tam sayı yüzdesidir. Küçük
+arşivlerde ZIP başlıkları yüzünden oran %100'ü aşabilir. Süre
+arşivin hazırlanmasından USB'ye yazılan baytların eşitlenmesine
+kadar ölçülür. Artımlı kipte `--deflate` seçeneğini `--artimli`
+seçeneğinden önce yazın.
+
+<!-- dalga52-kapi: tests/drivers/disk/dalga52_yedek_qemu.py -->
+```text
+yedekle --deflate /diskler/usb0p1/sikismis.zip /ev/oran
+yedekle --deflate --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim-s.zip /ev/belge
+```
+
+`yedek_zamanla gunluk /diskler/usb0p1 2026-12-25 23:30:00` yedeği
+belirtilen RTC tarihinden başlayarak her gün çalıştırır. `haftalik`
+aynı gün ve saatte yedi günde bir
+çalışır. Takvimi kaydederken hedef USB takılı olmalıdır. Saatinde USB
+takılı değilse aynı birim yeniden takılınca bekleyen yedek alınır.
+Masaüstü tamamlanan yedeği bildirir. `yedek_zamanla iptal` takvimi kaldırır.
+
 <!-- dalga41-kapi: tests/drivers/disk/dalga41_yedek_qemu.py -->
 ```text
 bagla --yazilabilir usb0p1
@@ -470,6 +515,12 @@ Kapıdaki `deneme.ks` örneğinde ilk koşum 1 döndürür.
 `-e` olmadan sonraki satırlar çalışır. `/ev/.kabukrc`
 varsa açılışta okunur ve değişkenler açılan kabuğa geçer.
 
+Kimlik doğrulamalı oturum açıldığında kullanıcının ev dizinindeki
+`.baslangic` o kullanıcıyla ve ev dizininden çalışır.
+`bildir Hoş geldin` betikten masaüstüne bir satır gönderir. İleti
+1–96 UTF-8 bayt olabilir. Masaüstü son iletiyi gösterir ve bildirim
+geçmişine ekler. Başlangıç dosyası isteğe bağlıdır.
+
 `eğer komut` sıfır çıkış kodunda ilk bloğu, sıfır dışı kodda
 varsa `değilse` bloğunu çalıştırır. `iken komut` koşul sıfır
 döndükçe bloğu tekrarlar. Her iki yapı `son` ile kapanır.
@@ -480,6 +531,54 @@ Aşağıdaki kapı örneği iki metin argümanıyla çalışır.
 ```text
 calistir -e akis.ks iki uc
 ```
+
+### KEMGU kaynak araçları
+
+Konakta x86_64 kullanıcı ELF'ini üretin.
+
+```sh
+make build/kemgu build/codegen
+python3 tests/qemu/surec_elf.py build/kemgu.elf --kaynak test/kullanici/kemgu.kem --derleyici build/kemgu
+```
+
+ELF'i USB veri bölümünüzün `bin/` dizinine koyun. Örnekte USB bölümü
+`/diskler/usb0p2`, kaynak dosyası `/ev/ornek.kem` yolunda.
+
+<!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->
+```text
+calistir /diskler/usb0p2/bin/kemgu.elf --token /ev/ornek.kem
+calistir /diskler/usb0p2/bin/kemgu.elf --parse /ev/ornek.kem
+calistir /diskler/usb0p2/bin/kemgu.elf --check /ev/ornek.kem
+```
+
+`--token` sözcük türünü, satırı, sütunu, bayt ofsetini ve uzunluğunu
+tab ayrımlı olarak yazar. `--parse` düz sözdizimi ağacını, `--check`
+tanı kodunu ve konumunu ya da `OK` sonucunu verir. Kaynak en çok
+1 MiB olabilir. Ondalık ayrıştırma 15 anlamlı basamak ve −99 ile +99
+arasındaki bilimsel gösterim üssünü destekler. Sınırı aşan sayı hata verir.
+
+Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
+`kemgu.elf` programı `/bin`, çalışma dizini, `/KEMGU` ve
+`/diskler/usb0p2/bin` altında bu sırayla aranır. Bir tanıya
+tıklayınca düzenleyici ilgili satır ve sütuna gider. Değişiklik
+yaptıysanız denetimden önce dosyayı kaydedin.
+
+Düzenle'de `Ctrl+Shift+N` ile **Yeni KEMGU dosyası** şablonunu açın.
+`Ctrl+S` ile `.kem` uzantılı bir dosya adı verin. Açık belgenizde
+kaydedilmemiş değişiklik varsa önce onu kaydedin.
+
+Kaynak örneklerini konukta bir klasöre çıkarmak için `--ornekler`
+kullanın. Komut `temel.kem` ve `sayac.kem` dosyalarını oluşturur.
+Klasörde bulunan aynı adlı dosyaları korur.
+
+<!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->
+```text
+calistir /diskler/usb0p2/bin/kemgu.elf --ornekler /ev/ornekler
+```
+
+ARM64 Model B QEMU kâhini ayrı kullanıcı ELF'inde `--token`
+çıktısını doğrular. ARM seri kabuğunun `calistir` komutu `.ks`
+betikleri içindir. [ARM64 çalıştırma koşulları ve kâhin](../docs/drivers/dalga52_oz_barindirma.md#13-arm64-kullanıcı-elfi).
 
 ## Düzenleyici, geçmiş ve işler
 
@@ -1210,6 +1309,17 @@ yaz /ev/tab/alfa.txt ilk
 yaz /ev/tab/alfa2.txt ikinci
 ```
 
+`kaynak` ile yüklenen betik işlevleri de komut adının ilk
+sözcüğünde tamamlanır. Örnekte işlev betiğini yükleyin, `d52s`
+yazıp Tab'a basın. `d52say` ve `d52satir` listelenir, önek
+`d52sa` olur. `y bir` ekleyip Enter'a basınca `say:bir`
+yazılır. `calistir` işlevleri betiğin çalıştığı süre boyunca tutar.
+
+<!-- dalga52-kapi: tests/qemu/dalga35_tab_kahin.py -->
+```text
+kaynak /ev/veri/d52sekme.ks
+```
+
 ### Ondalık hesap ve metin biçimleme
 
 `hesap --kayan` dokuz anlamlı basamaklı ondalık kayan nokta kullanır.
@@ -1911,6 +2021,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Girdi | İşlev | QEMU kapısı |
 | --- | --- | --- |
 | Alt+F1, oklar, Enter | Uygulama menüsünü açar ve uygulamayı seçer | `dalga42-menu` |
+| Super | Tek başına basıp bırakınca masaüstü aramasını açar. Uygulama, ayar veya dosya adı yazın. | `dalga52-arama` |
 | Super+F1 | Masaüstü Yardım penceresini açar. Oklar ve PgUp/PgDn metni kaydırır. Esc pencereyi kapatır. | `dalga45-masa-yardim` |
 | Alt+Tab | Etkin masaüstündeki pencerelerin küçük önizlemelerini açar. Alt basılıyken Tab ile sıradaki uygulamaya geçer. | `dalga45-pencere-gecisi` |
 | Alt+F4 | Odaktaki pencereyi kapatır. | `dalga45-pencere-gecisi` |
@@ -1924,6 +2035,8 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
+| Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | `dalga52-denetle` |
+| Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | `dalga52-denetle` |
 | Dosyalar'da ZIP veya TAR üzerinde Enter | Arşiv yöneticisini açar. Oklarla bir üye seçip Enter ile arşivin yanına çıkarın. | `dalga49-arsiv` |
 | Dosyalar'da F11 | Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar. | `dalga49-zip-yaz` |
 | Dosyalar'da Ctrl+F | Açık dizinde dosya aramasını başlatır. F2 ile ad ve içerik arasında geçiş yapılır. | `dalga49-arama` |
@@ -2211,6 +2324,14 @@ geçiş yapın veya küçük resme tıklayın. + ve - önizlemeyi ortasından
 yakınlaştırır ve uzaklaştırır. Ctrl+L ile bir dizin yolu girin.
 Bozuk dosya seçildiğinde hata satırı görünür.
 
+#### Masaüstü arama
+
+`Super` tuşuna tek başına basıp bırakın. Uygulama, ayar ya da
+`/ev` altındaki bir dosyanın adından bir parça yazıp Enter ile arayın.
+Ok tuşlarıyla sonucu seçip Enter ile açın. Bir ayar sonucu
+Ayarlar penceresini açar. Yeni bir sorgu için tekrar `Super`
+veya `Ctrl+F` kullanın.
+
 #### Dosya arama
 
 KEMGU menüsünden Dosya arama'yı açın. Bir dosya adı parçası yazıp
@@ -2366,6 +2487,10 @@ bölümüne kaydeder. Dosya adı `ekran_001.png` ile başlar ve mevcut
 bir dosya varsa ilk boş numaraya geçer. Sonuç sağ alttaki bildirimde
 görünür.
 
+Kaydedilen PNG panoya görüntü olarak alınır. Dosyalar'da hedef
+dizine gidip `Ctrl+V` tuşlarına basın. Aynı PNG baytları, dizindeki
+ilk boş ekran görüntüsü adıyla yazılır.
+
 #### Aylık takvim
 
 Görev çubuğunun sağındaki saate tıklayın. Takvim RTC saatine ve
@@ -2411,6 +2536,13 @@ Disk dolduğunda taşıma durur ve kaynak konumunda kalır.
 Bir metin dosyasını Dosyalar'dan açık bir Düzenle penceresinin içine
 sürükleyip bırakmak dosyayı o pencerede açar. Açık belgede kaydedilmemiş
 değişiklik varsa önce kaydetmeniz istenir.
+
+#### Son kullanılan dosyalar
+
+Dosyalar veya Düzenle penceresindeyken `Ctrl+Shift+O`, masaüstü
+oturumunda kullanılan son 12 dosyayı gösterir. Oklar bir dosya seçer,
+Enter dosyayı yeni pencerede açar ve Esc listeyi kapatır. Açılan dosya
+listenin başına taşınır. Aynı dosya tek kez görünür.
 
 #### Düzenle ve Görüntüleyici
 
@@ -3018,13 +3150,17 @@ calistir tablo.elf veri.csv --suz 2 izmir --toplam 3 --toplam 4 --sirala 1
 ### Betik izleme ve hata konumu
 
 `calistir -x` yürütülen kaynak komutlarını fiziksel satır numarasıyla
-gösterir. Hata satırları boş satır ve yorumları da sayar.
-`hata_durdur` çalıştığı betikte ilk hatada yürütmeyi keser.
+gösterir. Fiziksel satır numarası boş satırları, yorumları ve
+burada belge gövdesini sayar. İç içe betikte hata iç dosyanın
+satırına işaret eder. `hata_durdur` çalıştığı betikte ilk hatada
+yürütmeyi keser. Hemen sonraki kabuk komutunda `echo $?`
+çıkış kodunu gösterir.
 
 <!-- dalga31-kapi: tests/qemu/dalga31_betik_kahin.py -->
 ```text
 calistir -x /ev/veri/iz.ks
 calistir -x /ev/veri/dur.ks
+calistir -x -e /ev/veri/dis.ks
 ```
 
 ### Düzenleyicide onaylı değiştirme
@@ -3396,7 +3532,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
-| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü açar. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Hesap makinesi ve Görev yöneticisi menüden açılır. Tanı açıkken Günlükler, ESP açılış kayıtlarını ve UDP durumunu gösterir. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
+| `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü, tek başına Super masaüstü aramasını açar. Dosyalar ve Düzenle içinde Ctrl+Shift+O son dosyaları listeler. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Son PNG panoya alınır ve Dosyalar içinde Ctrl+V ile yapıştırılır. Hesap makinesi ve Görev yöneticisi menüden açılır. Tanı açıkken Günlükler, ESP açılış kayıtlarını ve UDP durumunu gösterir. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
@@ -3500,6 +3636,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `giris` | giris &lt;ad&gt; parolayı gizli istemde okuyup x86 veya ARM oturumu açar. |
 | `parola` | Açık oturumun parolasını değiştirir. Eski parola ve yeni parolanın tekrarı gerekir. |
 | `sifreli` | sifreli ac &lt;bölüm&gt; bir KEMGU şifreli bölümünü gizli parola ile açar. |
+| `bildir` | bildir metin komutu, kabuk betiğinden aynı kullanıcının masaüstüne en çok 96 UTF-8 bayt gönderir. |
 | `cikis` | Açık oturumu kilitler ve kabuk geçmişini, ortamını ve panosunu temizler. |
 | `kimlik` | Geçerli hesap adı ile uid ve gid değerlerini gösterir. |
 | `sahiplik` | sahiplik &lt;uid:gid&gt; &lt;yol&gt; yazılabilir ext2 dosyasının sahibini ve grubunu değiştirir. |
@@ -3509,8 +3646,10 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
 | `kur` | kur [--onayla veya --sil] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
-| `yedekle` | yedekle &lt;USB üzerinde yeni .zip yolu&gt; kullanıcı dosyalarını ve ayarları tek arşivde saklar. |
-| `geri_yukle` | geri_yukle &lt;USB üzerinde .zip yolu&gt; yedeğin dosyalarını ve ayarlarını kurulu veri bölümüne açar. |
+| `yedekle` | yedekle [--deflate] [--artimli USB-taban.zip] USB-yeni.zip [/ev/dizin ...] ile yedekler. --deflate sıkıştırma oranını ve süreyi bildirir. |
+| `yedek_liste` | yedek_liste USB-yedek.zip arşivin CRC'sini denetler ve üyeleri gösterir. |
+| `yedek_zamanla` | yedek_zamanla gunluk veya haftalik USB-dizini YYYY-AA-GG SS:DD:SN ya da iptal. |
+| `geri_yukle` | geri_yukle [--degistir] USB-yedek.zip [/ev/dosya ...] seçilen veya tüm arşiv üyelerini yazar. |
 | `ayarlar` | ayarlar [pencere veya yaz anahtar=deger ...] kurulum ayarlarını listeler ve geçerli değişiklikleri hemen uygular. |
 | `guncelle` | guncelle http://ana_makine/paket imzalı ESP paketini boş yuvaya yazar. HTTPS de kullanılabilir. Ham disk bölümlü kurulumlar HTTPS kullanır. guncelle --denetle https://ana_makine/bildirim kanal ve sürüm bilgisini gösterir. |
 | `ext2_buyut` | ext2_buyut &lt;aygıt&gt; &lt;no&gt; bağlı olmayan temiz ext2'yi mevcut grup sınırı içinde bölüm boyutuna büyütür. |

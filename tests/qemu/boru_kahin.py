@@ -38,6 +38,43 @@ class BoruConsole(SurecConsole):
 def say(b):
     return f'satir={b.count(bytes([10]))} kelime={len(b.split())} bayt={len(b)}\n'.encode()
 
+DALGA52_BETIK_DOSYALARI = {
+    'd52-bilesik.ks': """islev sayim {
+  kedi < $1 | say >> dalga52.txt
+}
+ayarla DEVAM=1
+iken koşul $DEVAM -eq 1
+  için DOSYA içinde d52-b.txt d52-yok.txt d52-a.txt {
+    eğer koşul -f $DOSYA
+      sayim $DOSYA
+    değilse
+      echo bulunamadı:$DOSYA
+    son
+  }
+  ayarla DEVAM=0
+son
+echo durum:$DEVAM
+""".encode(),
+    'd52-donus.ks': """islev hata_kodu {
+  dön 7
+}
+hata_kodu
+echo ulaşılmamalı
+""".encode(),
+    'd52-a.txt': b'bir iki\n',
+    'd52-b.txt': b'uzun metin\nikinci satir\n',
+}
+
+
+def dalga52_betik_kos(c):
+    c.run('calistir -e d52-bilesik.ks', 'bulunamadı:d52-yok.txt\ndurum:0\n'.encode())
+    c.run('echo $?', b'0\n')
+    c.run('calistir -e d52-donus.ks', b'HATA betik satir 4: betik cikis 7\n')
+    c.run('echo $?', b'7\n')
+    print('DALGA52 BETIK OK', flush=True)
+    return {'dalga52.txt': say(DALGA52_BETIK_DOSYALARI['d52-b.txt']) + say(DALGA52_BETIK_DOSYALARI['d52-a.txt'])}
+
+
 def betik_kos(c):
     c.run('ayarla AD=ağaç')
     c.run('echo $AD', 'ağaç\n'.encode())
@@ -158,6 +195,7 @@ def kos(w,tur, secim=None):
         dosyalar[kilitle.name]=kilitle.read_bytes()
     if tur == 'betik':
         dosyalar.update(UZUN_BETIKLER)
+        dosyalar.update(DALGA52_BETIK_DOSYALARI)
         dosyalar.update({
             'deneme.ks': b'  # yorum\r\n\r\necho basla\r\ncat /ev/yok.txt\r\necho $?\r\necho devam',
             'cikis.ks': b'bul\necho ulasma\n',
@@ -200,6 +238,7 @@ def kos(w,tur, secim=None):
         elif tur == 'betik':
             betik_kos(c)
             c.run('cd /diskler/usb0p2/bin')
+            bek.update(dalga52_betik_kos(c))
             uzun_betik_kos(c)
             bek['durum.txt'] = b'ikinci\n'
         elif tur == 'metin':

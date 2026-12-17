@@ -1,0 +1,25 @@
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le64, yaz_u8, yaz_le64 };
+kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_kodla };
+
+genel yapı YedekTakvim {
+    genel aralik: tam64; genel sonraki: tam64; genel seri: tam64; genel yol: metin;
+}
+
+// Sürüm, üç 64 bit alan ve tam UTF-8 USB yolu.
+genel işlev yedek_takvim_coz(b: Dizi<dtam8>) -> sonuç<YedekTakvim,metin> {
+    değişken boy: tam32=dizi_boyut(b)-25;
+    eğer boy<=0 veya oku_u8(b,0)!=1 { ver hata("yedek takvimi gecersiz"); }
+    değişken z: YedekTakvim=YedekTakvim {aralik:oku_le64(b,1),sonraki:oku_le64(b,9),
+        seri:oku_le64(b,17),yol:utf8_kodla(utf8_bayt_coz(b,25,boy))};
+    eğer (z.aralik!=86400 ve z.aralik!=604800) veya z.sonraki<=0 veya z.seri<=0 veya
+        metin_uzunluk(z.yol)!=boy veya metin_bayt(z.yol,0)!=47 { ver hata("yedek takvimi gecersiz"); }
+    ver tamam(z);
+}
+
+genel işlev yedek_takvim_bayt(z: YedekTakvim) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = bayt_sifir(25);
+    yaz_u8(b,0,1); yaz_le64(b,1,z.aralik); yaz_le64(b,9,z.sonraki); yaz_le64(b,17,z.seri);
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(z.yol) { dizi_ekle(b,metin_bayt(z.yol,i) olarak dtam8); i=i+1; }
+    ver b;
+}

@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 from time import monotonic
@@ -17,6 +18,7 @@ from bekle import bekle, gozle
 from dalga43_arm import EK, piksel_kahini, tus
 from dalga51_bos import cpu_saniye
 from fat_yazici import bolum, bolumden_oku
+from qemu_arm import kos as qemu_kos
 from smp_kahin import sayac, semboller
 from surec_imaj import dosyali_fat
 from uefi_imaj import hazirla_uefi
@@ -67,7 +69,28 @@ def dene(w, imaj, sure, bekle_wfi):
         c.komut("echo arm-uyandi", b"arm-uyandi\n")
 
 
-def yuva_dene(w, imaj, efi, saglam):
+def efi_cakisma_dene(w, disk):
+    kopya = w / "128m.img"
+    shutil.copyfile(disk, kopya)
+    seri = w / "128m.seri"
+    qemu_kos(["-display", "none", "-nic", "none", "-bios", str(FIRMWARE),
+              "-machine", "acpi=off", "-m", "128M", "-device", "ramfb",
+              "-global", "virtio-mmio.force-legacy=false",
+              "-drive", f"file={kopya},format=raw,if=none,id=d0",
+              "-device", "virtio-blk-device,drive=d0", *EK],
+             seri, "EFI HATA ARM AllocateAddress", 30)
+    kayit = seri.read_bytes()
+    assert b"KEMGU EFI ESP B IMI" in kayit and ISTEM not in kayit, kayit[-1600:]
+    desen = rb"MAP tur ([\da-f]+)\r?\nMAP bas ([\da-f]+)\r?\nMAP son ([\da-f]+)"
+    alanlar = [tuple(int(x, 16) for x in m) for m in re.findall(desen, kayit)]
+    firmware = [(tur, bas, son) for tur, bas, son in alanlar if tur in (5, 6)]
+    assert firmware, alanlar
+    assert bolum(kopya) == bolum(disk), "Başarısız tahsis sağlam B yuvasını değiştirdi"
+    araliklar = [(tur, hex(bas), hex(son)) for tur, bas, son in firmware]
+    print("ARM EFI 128 MiB Runtime Services", araliklar, flush=True)
+
+
+def yuva_dene(w, imaj, efi, saglam, efi_128=False):
     w.mkdir()
     elf = imaj.with_suffix(".elf")
     cekirdek = elf.read_bytes()
@@ -110,6 +133,8 @@ def yuva_dene(w, imaj, efi, saglam):
         ac(1, (deneme, b_iz), True, 0, 2)
         ac(2, (b_iz,), False, 0, 2)
         assert deneme not in (w / "acilis2/seri").read_bytes()
+        if efi_128:
+            efi_cakisma_dene(w, disk)
     else:
         ac(1, (deneme, b"KEMGU EFI ESP ELF HATA", a_iz), False, 1, 1)
         ac(2, (deneme, b"KEMGU EFI ESP ELF HATA", a_iz), False, 0, 1)
@@ -117,7 +142,7 @@ def yuva_dene(w, imaj, efi, saglam):
     print("ARM EFI", "kalıcı B" if saglam else "iki deneme ve A'ya geri dönüş", flush=True)
 
 
-def takim(kok):
+def takim(kok, efi_128=False):
     assert FIRMWARE.is_file(), FIRMWARE
     efi = kok / "BOOTAA64.EFI"
     obj = kok / "stub.obj"
@@ -133,7 +158,7 @@ def takim(kok):
         print("ARM derleyici", ad, flush=True)
         dene(w / "wfi", imaj, 8, True)
         yuva_dene(w / "bozuk", imaj, efi, False)
-        yuva_dene(w / "saglam", imaj, efi, True)
+        yuva_dene(w / "saglam", imaj, efi, True, efi_128=efi_128)
 
 
 if __name__ == "__main__":
@@ -142,9 +167,13 @@ if __name__ == "__main__":
     p.add_argument("imaj", type=Path, nargs="?")
     p.add_argument("--sure", type=float, default=8)
     p.add_argument("--taban", action="store_true")
+    p.add_argument("--efi-128", action="store_true",
+                   help="128 MiB EDK2 Runtime Services çakışmasının tanısını denetle")
     a = p.parse_args()
+    if a.imaj and a.efi_128:
+        p.error("--efi-128 iki derleyicili EFI takımında kullanılır")
     if a.imaj:
         dene(a.dizin.resolve(), a.imaj.resolve(), a.sure, not a.taban)
     else:
         a.dizin.mkdir(parents=True, exist_ok=True)
-        takim(Path(tempfile.mkdtemp(prefix="arm-", dir=a.dizin)).resolve())
+        takim(Path(tempfile.mkdtemp(prefix="arm-", dir=a.dizin)).resolve(), efi_128=a.efi_128)
