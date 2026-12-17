@@ -7,8 +7,8 @@ from tempfile import TemporaryDirectory
 def kaynak():
     cikti = [
         'kullan drivers::ag::i219::{ I219Yazac, i219_guc_cevrimi, i219_sifirlama_hazirligi,'
-        ' i219_sifirla_sozcugu, i219_me_ulp_iste, i219_me_ulp_bitir, i219_mdic_emir };',
-        'kullan drivers::pci::surucu::{ pci_i219_deneysel, pci_surucu };',
+        ' i219_sifirla_sozcugu, i219_me_ulp_iste, i219_me_ulp_bitir, i219_mdic_emir, i219_sifirlama, i219_phy_us, i219_ulp_tur, i219_nvm_maske };',
+        'kullan drivers::pci::surucu::{ pci_i219_deneysel, pci_i219_kusak, pci_surucu };',
         'kullan drivers::pci::donanim::{ pci_donanim_adi };',
         'işlev main() -> tam32 {',
     ]
@@ -16,9 +16,14 @@ def kaynak():
     def denetle(esitlik, hata):
         cikti.append(f'    eğer değil ({esitlik}) {{ ver {hata}; }}')
 
-    for aygit, deneysel in ((0x156f, True), (0x15b7, True), (0x10d3, False), (0x15b8, False)):
+    for aygit, deneysel in ((0x156f, True), (0x15b7, True), (0x0d4e, True), (0x0d4c, True),
+                            (0x0d53, True), (0x0d54, False), (0x10d3, False), (0x15b8, False)):
         kimlik = (aygit << 16) | 0x8086
         denetle(f'pci_i219_deneysel({kimlik})=={"doğru" if deneysel else "yanlış"}', 10)
+        kusak = (1 if aygit in (0x156f, 0x15b7) else 2) if deneysel else 0
+        denetle(f'pci_i219_kusak({kimlik})=={kusak}', 14)
+        if aygit == 0x0d54:
+            denetle(f'pci_surucu({kimlik},0x020000)==0', 15)
         if deneysel:
             denetle(f'pci_surucu({kimlik},0x020000)==2', 11)
             denetle(f'metin_esit(pci_donanim_adi({kimlik},0x020000),"Ethernet Intel I219-LM (deneysel)")', 12)
@@ -29,6 +34,19 @@ def kaynak():
     denetle(f'dizi_boyut(xs)=={len(durdur)}', 20)
     for i, (ofset, deger) in enumerate(durdur):
         denetle(f'dizi_al(xs,{i}).ofset=={ofset} ve dizi_al(xs,{i}).deger=={deger}', 21)
+    denetle('dizi_boyut(i219_sifirlama(0,0,64))==0', 22)
+    for nesil, ulp_ms, phy_ms, nvm in ((1, 2500, 20, 0), (2, 5000, 50, 1 << 9)):
+        denetle(f'i219_ulp_tur({nesil})=={ulp_ms//10} ve i219_phy_us({nesil})=={phy_ms*1000}', 23)
+        denetle(f'i219_nvm_maske({nesil})=={nvm}', 24)
+        for me in (0, 1):
+            for izin in (0, 1):
+                fw = (me << 15) | (izin << 6)
+                phy = int(izin and (nesil == 1 or not me))
+                plan = [(0, (phy << 31) | (1 << 26) | 8)]
+                cikti.append(f'    xs=i219_sifirlama({nesil},{(1 << 31)+8},{fw});')
+                denetle(f'dizi_boyut(xs)=={len(plan)}', 25)
+                for i, (ofset, veri) in enumerate(plan):
+                    denetle(f'dizi_al(xs,{i}).ofset=={ofset} ve dizi_al(xs,{i}).deger=={veri}', 26)
     ctrl_koru = 0xffffffff ^ (2**16 | 2**17)
     for ctrl in (0, 0x0400, 0x8003002a, 0xffffffff):
         cikti.append(f'    xs=i219_guc_cevrimi({ctrl});')

@@ -6,9 +6,14 @@ genel sabit PCI_HDA: tam32 = 23;
 genel sabit PCI_AC97: tam32 = 24;
 genel sabit PCI_UART: tam32 = 25;
 
-// Geliştirme yolu yalnız ölçülen PCH yazmaç düzeniyle eşleşen LM kimlikleri içindir.
+// Intel LM kimlikleri. Bilinmeyen kuşağa PHY komutu gönderilmez.
+genel işlev pci_i219_kusak(kim: tam64) -> tam32 {
+    eğer kim==0x156f8086 veya kim==0x15b78086 { ver 1; }
+    eğer kim==0x0d4e8086 veya kim==0x0d4c8086 veya kim==0x0d538086 { ver 2; }
+    ver 0;
+}
 genel işlev pci_i219_deneysel(kim: tam64) -> mantıksal {
-    ver kim==0x156f8086 veya kim==0x15b78086;
+    ver pci_i219_kusak(kim)!=0;
 }
 
 genel işlev pci_ag_model(kim: tam64) -> tam32 {
@@ -25,7 +30,7 @@ genel işlev pci_ag_model(kim: tam64) -> tam32 {
     eğer (kim&65535)!=0x8086 { ver 0; }
     değişken aygit: tam64=kim>>16;
     // Yerel pci.ids adları Linux e1000e/igb modinfo alias listesiyle kesiştirilir.
-    değişken pch: Dizi<tam64> = [0x0d4c,0x0d4d,0x0d4e,0x0d4f,0x0d53,0x0d55,0x0dc5,0x0dc6,
+    değişken pch: Dizi<tam64> = [0x0d4d,0x0d4f,0x0d55,0x0dc5,0x0dc6,
         0x153a,0x153b,0x1559,0x155a,0x1570,0x15a0,0x15a1,0x15a2,0x15a3,
         0x15b8,0x15b9,0x15bb,0x15bc,0x15bd,0x15be,0x15d6,0x15d7,0x15d8,
         0x15df,0x15e0,0x15e1,0x15e2,0x15e3,0x15f4,0x15f5,0x15f9,0x15fa,0x15fb,0x15fc,

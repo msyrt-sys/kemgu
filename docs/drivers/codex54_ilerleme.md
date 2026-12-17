@@ -9,3 +9,12 @@ kapsam kapısı ve lint geçti. İki derleyicide köprü 236 test, qtest
 altı aygıt ailesi geçti. Başlangıçta calistir_kem_os_x86 davranış
 denetiminden sonra UART komutlarının işlev içindeki konumunda kaldı.
 Bölüm 5'te seri yoluyla birlikte yeniden sınanacak.
+
+## 2. Deneysel Comet Lake Ethernet
+
+Beş LM kimliği iki hazırlık yoluna ayrıldı. ME izni, K1 koruması,
+ULP, PHY süreleri ve NVM otomatik yükleme maskesi ayrı denetlendi.
+`dalga46-i219` C ve self-host ile geçti. 0d53 yerine bilinmeyen
+0d54'ü seçmek çıkış 10, ME yönetiminde PHY sıfırlamak çıkış 26
+verdi. Sürücü paritesi 18/18 (bir muaf ve bir atlama), host mock
+4/4, lint yeşil. QEMU I219 sunmuyor. Fiziksel doğrulama yapılmadı.

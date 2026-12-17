@@ -20,7 +20,7 @@ kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::pci::donanim::{ pci_donanim_adi, pci_m900_tiny, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
-kullan drivers::pci::surucu::{ pci_surucu, pci_i219_deneysel, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
+kullan drivers::pci::surucu::{ pci_surucu, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
@@ -55,7 +55,7 @@ kullan drivers::ortak::bayt::{ imza_esit } olarak kur_bayt;
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
 kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
 kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu, e1k_link_mbps, e1k_phy_bmsr_istek };
-kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_sifirla_sozcugu, i219_phy_ulp_ayar, i219_guc_cevrimi, i219_sifirlama_hazirligi, I219Yazac };
+kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_phy_ulp_ayar, i219_guc_cevrimi, i219_sifirlama_hazirligi, i219_sifirlama, i219_ulp_tur, i219_phy_us, i219_nvm_maske, I219Yazac };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
@@ -3806,14 +3806,14 @@ işlev ag_i219_phy_ulp(bar: tam64) -> mantıksal {
     }
     ver ag_i219_mdic(bar,doğru,31,0)>=0 ve oldu;
 }
-işlev ag_i219_hazirla(bar: tam64) -> sonuç<mantıksal,metin> {
+işlev ag_i219_hazirla(bar: tam64,kusak: tam32) -> sonuç<mantıksal,metin> {
     değişken fwsm: tam64=kem_mmio_oku32(bar+I219_FWSM);
     ag_i219_kayit("FWSM",fwsm);
     eğer (fwsm&I219_FW_GECERLI)!=0 {
         değişken adres: tam64=bar+I219_H2ME;
         kem_mmio_yaz32(adres,i219_me_ulp_iste(kem_mmio_oku32(adres)));
         ag_i219_kayit("H2ME ULP isteği",kem_mmio_oku32(adres));
-        fwsm=ag_i219_bekle(bar+I219_FWSM,I219_ULP_TAMAM,0,250,10000);
+        fwsm=ag_i219_bekle(bar+I219_FWSM,I219_ULP_TAMAM,0,i219_ulp_tur(kusak),10000);
         kem_mmio_yaz32(adres,i219_me_ulp_bitir(kem_mmio_oku32(adres)));
         ag_i219_kayit("FWSM ULP sonucu",fwsm);
         eğer (fwsm&I219_ULP_TAMAM)!=0 { ver hata("I219 ME ULP zaman asimi"); }
@@ -3825,12 +3825,16 @@ işlev ag_i219_hazirla(bar: tam64) -> sonuç<mantıksal,metin> {
     }
     için yazac: i219_sifirlama_hazirligi() { kem_mmio_yaz32(bar+yazac.ofset,yazac.deger); }
     kem_bekle_us(10000);
-    değişken ctrl: tam64=i219_sifirla_sozcugu(kem_mmio_oku32(bar),kem_mmio_oku32(bar+I219_FWSM));
-    ag_i219_kayit("CTRL sıfırlama",ctrl);
-    kem_mmio_yaz32(bar,ctrl);
-    kem_bekle_us(20000);
+    // ME iznini beklemeden sonra, sıfırlamadan hemen önce yeniden oku.
+    için yazac: i219_sifirlama(kusak,kem_mmio_oku32(bar),kem_mmio_oku32(bar+I219_FWSM)) {
+        ag_i219_kayit("CTRL sıfırlama",yazac.deger);
+        kem_mmio_yaz32(bar+yazac.ofset,yazac.deger);
+    }
+    kem_bekle_us(i219_phy_us(kusak));
     ag_i219_birak(bar);
     eğer (ag_i219_bekle(bar,0x84000000,0,100,1000)&0x84000000)!=0 { ver hata("I219 CTRL zaman asimi"); }
+    değişken nvm: tam64=i219_nvm_maske(kusak);
+    eğer nvm!=0 ve (ag_i219_bekle(bar+16,nvm,nvm,100,1000)&nvm)==0 { ver hata("I219 NVM yuklenmedi"); }
     eğer değil ag_i219_kilitle(bar) { ver hata("I219 sifirlama sonrasi SWFLAG alinamadi"); }
     değişken phy: tam32=ag_i219_mdic(bar,yanlış,2,0);
     ag_i219_birak(bar);
@@ -3864,7 +3868,7 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                     kgun_ilet("I219-LM (deneysel)",1);
                     eğer kem_mmio_oku64(p+32)<I219_FWSM+4 { ver hata("I219 BAR0 dar"); }
                     kem_pci_yaz16(bdf,4,(eski|2)&65531);
-                    eşleş ag_i219_hazirla(bar) {
+                    eşleş ag_i219_hazirla(bar,pci_i219_kusak(kimlik)) {
                         hata(e) => { kem_pci_yaz16(bdf,4,eski&65531); ver hata(e); }
                         tamam(v) => {}
                     }
