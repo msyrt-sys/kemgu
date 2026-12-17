@@ -256,3 +256,16 @@ ikinci aygıta kurulumdan sonra ilk diskin SHA-256 özeti değişmedi.
 İki GPT kopyası, CRC, FAT, EFI dosyası ve çekirdek doğrulandı.
 İkinci imaj tek başına USB'siz açıldı ve kurucu kaynağa yazmayı
 reddetti. İkinci adı nvme2 yapan mutasyon iki turda da reddedildi.
+
+### Derleme belleği
+
+İlk tekil kurulum ölçümü 279.956 KiB. Seçili sürücü testleriyle
+eşzamanlı üç tekrarda 280.280, 280.024 ve 280.076 KiB görüldü.
+280.000 KiB tavanı korundu. Yalnız bağımsız x86 örneğinin çağırdığı
+üç test yordamı ortak ring3 dosyasından çağıran örneğe taşındı.
+Taşınan 14.788 bayt önceki içerikle birebir eşleşti.
+`calistir_kem_os_x86` 55 değer satırıyla geçti. UEFI kabuğu
+28.126 satırdan 27.789 satıra indi. `calistir_derleme_olcum` tekil
+279.204 KiB ve eşzamanlı üç tekrarda 279.344, 279.296, 279.272 KiB
+ile geçti. `dalga41-kur`, `dalga53-m900`, `dalga46-i219`, lint
+ve sekiz işlevsel Dalga 54 hedefi yeniden yeşil.
