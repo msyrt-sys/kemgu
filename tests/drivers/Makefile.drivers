@@ -2909,3 +2909,9 @@ dalga54-arm:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-arm
 _dalga54-arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 	@PYTHONPATH=tests/qemu:tools python3 -B tests/qemu/dalga54_arm.py
+
+.PHONY: dalga54-olcum _dalga54-olcum
+dalga54-olcum:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-olcum
+_dalga54-olcum: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do python3 -B tests/qemu/dalga54_olcum.py build/$$d || exit $$?; done

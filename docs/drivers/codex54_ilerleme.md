@@ -119,3 +119,20 @@ izi ilk ara koşumla aynı kategorilerde. Ham kayıt `build/d54/ara10b`.
 [Gerçek donanım kılavuzu](../../belgeler/KEMGU_OS_Gercek_Donanim_Kilavuzu.md#mini-masaüstünde-ilk-deneme)
 iki modele göre USB, SOL ve rapor yorumunu birleştirir. Bağlantılar,
 başlıklar ve lint geçti. Var olmayan SOL başlığı mutasyonu reddedildi.
+
+## 12. Model tanıma maliyeti
+
+`dalga54-olcum` q35 TCG icount 3, G6, taze ESP, sırası dönüşümlü
+beşer çift. Her çiftte iki raporun SMBIOS alanları ve yalnız yeni
+imajda model ile eksik aygıt satırları okundu. İlk sayaçsız seride
+çekirdek girişinden ilk isteme kadar eşlenmiş medyan fark C −%1,28,
+self-host −%0,34 (`build/d54/12.log`).
+
+Ölçüm imajında PCI varlık bitlerini, mevcut SMBIOS dizgilerinin
+okunmasını ve profil satırlarını çevreleyen TSC sayaçlarının toplamı,
+aynı açılışın süresine bölündü. C medyan %0,00799, en yüksek
+%0,00828. Self-host medyan %0,00803, en yüksek %0,00818. On ölçüm
+de %1 altında. Sıfır sayaç ve tek ölçümü %1,01 yapma mutasyonları
+reddedildi. Lint geçti. Sayaçlı seride toplam süre farkı C +%2,39,
+self-host −%3,16 (`build/d54/12c.log`). Disk beklemelerini içeren
+toplam süre oynak, %1 sınırı doğrudan tanı çalışması için doğrulandı.
