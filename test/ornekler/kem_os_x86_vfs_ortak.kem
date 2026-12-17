@@ -1642,6 +1642,26 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }
     }
+    eğer tur==10 veya tur==11 {
+        eşleş kd_kullanicilar(&değişken b.disk) {
+            hata(e)=>{ver ksv_hata(e);}
+            tamam(xs)=>{eğer dizi_boyut(xs)>0 { eğer tur==10 { ver 0; } ver -17; }}
+        }
+        eğer tur==10 { ver 1; }
+        eğer kxs_dize_boyu(p,33)<=0 veya kxs_dize_boyu(n,129)<8 { ver -22; }
+        değişken ad: metin=ksv_metin(p);
+        eğer değil kullanici_ad_gecerli(ad) { ver -22; }
+        eşleş kd_kullanici_hazir(&değişken b.disk,metin_birlestir(metin_birlestir("ekle ",ad)," 0 0")) {
+            hata(e)=>{ver ksv_hata(e);}
+            tamam(taslak)=>{eşleş taslak {
+                hiç=>{ver -22;}
+                değer(t)=>{eşleş kd_kullanici_tamamla(&değişken b.disk,t,ksv_metin(n),bm_tsc_oku()) {
+                    hata(e)=>{ver ksv_hata(e);}
+                    tamam(v)=>{b.degisti=doğru; ver ksv_esitle(b);}
+                }}
+            }}
+        }
+    }
     eğer tur==8 veya tur==9 {
         güvensiz {
             eğer ks_guncel_url==0 { ver -19; }

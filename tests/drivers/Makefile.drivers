@@ -2749,6 +2749,16 @@ _dalga53-duzenle-ir: $(X86_KAHIN_ON)
 	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/$$d --ir || exit $$?; \
 	done
 
+.PHONY: dalga53-ilk-acilis _dalga53-ilk-acilis
+test-drivers: dalga53-ilk-acilis
+dalga53-ilk-acilis:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga53-ilk-acilis
+
+_dalga53-ilk-acilis: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga53_ilk_acilis.py build/$$d || exit $$?; \
+	done
+
 .PHONY: dalga52-yedek _dalga52-yedek
 dalga52-yedek:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-yedek

@@ -230,6 +230,18 @@ PBKDF2-HMAC-SHA256 ile türetilir. Kurulum ve yazma için RDSEED veya
 RDRAND gerekir. İki yazma yuvası ve doğrulama verisi nedeniyle bölüm
 yaklaşık dört fiziksel sektör başına bir kullanılabilir sektör ayırır.
 
+## İlk açılış sihirbazı
+
+Kurulu x86 masaüstünde kullanıcı veritabanı yoksa ilk açılış sihirbazı
+görünür. `AYAR.TXT` boşsa yönetici oturumunda ayar adımları açılır.
+Türkçe arayüzü, klavye düzenini, UTC farkını ve ağ profilini seçin.
+İlk yönetici için bir kullanıcı adı ve 8–128 baytlık parola girin.
+Güncelleme kaynağını boş bırakabilir veya bir HTTP(S) adresi yazabilirsiniz.
+
+**Enter** bir sonraki adıma geçer. **F2** önceki adıma döner.
+**Esc** son onaydan önce sihirbazı kapatır ve mevcut ayarları korur.
+Son ekranda **Enter** ayarları ve ilk kullanıcıyı kaydeder.
+
 ## Ayarlar
 
 Kurulu x86 sistemin veri bölümünde `/ayarlar/sistem.cfg` bulunur.

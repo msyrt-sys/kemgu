@@ -4089,6 +4089,14 @@ işlev kd_efi_ayar_ayrac(s: metin,ayrac: tam32) -> tam32 {
     ver i;
 }
 işlev kd_efi_ayar_gecerli(ad: metin,deger: metin) -> mantıksal {
+    eğer bm_esit(ad,"ilk_acilis") {
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(deger) {
+            değişken c: tam32=metin_bayt(deger,i) olarak tam32;
+            eğer c<32 veya c>126 { ver yanlış; } i=i+1;
+        }
+        ver i>0 ve i<=140;
+    }
     eğer bm_esit(ad,"ag_ipv4") {
         eşleş ayar_ag_profili(ayar_varsayilan(),deger) { hata(e)=>{ver yanlış;} tamam(v)=>{ver doğru;} }
     }

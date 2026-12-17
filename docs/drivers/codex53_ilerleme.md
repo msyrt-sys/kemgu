@@ -140,3 +140,21 @@ konakla bayt bayt eşleşti. 53 B kaynak iki ELF'te 791.552 B,
 4.703 B kaynak 1.316.288 B konuk heap üst noktası verdi.
 Sıfır heap bildiren mutasyon iki konukta da reddedildi.
 [Konuk ve konak ölçümleri](dalga53_oz_barindirma.md#7-konuk-ve-konak-performansı).
+
+## 8. x86 ilk açılış sihirbazı
+
+Kurulu diskin otomatik masaüstü, kullanıcı veritabanı boşsa veya yönetici
+oturumunda `AYAR.TXT` boşsa sihirbazı açıyor. Dil, klavye, UTC farkı,
+ilk hesap, parola, ağ ve güncelleme kaynağı son onaydan önce düzenlenir.
+Parola ekranda maskelenir. Hesap, mevcut kullanıcı veritabanına tuzlu
+özetle eklenir. Klavye ve saat veri bölümüne, ağ ve kaynak ESP'ye yazılır.
+
+QMP kâhini iki derleyicide sekiz adımın hücrelerini, F2 ile dönüşü,
+geçersiz seçimi, kısa parolayı ve iptali doğruladı. İptalden sonra
+ESP ayarı aynı kaldı, sistem ayarı ve hesap oluşmadı. Başarı koşusunda
+statik ağ ve kaynak baytları, UTC farkı, klavye ve parola özeti konakta
+FAT imajından okundu. Yeniden açılışta yeni hesapla giriş geçti.
+F2 kodunu değiştiren mutasyon her iki ELF'te beklenen önceki adımın
+piksellerinde reddedildi. Kılavuz ve kılavuz indeksi güncellendi.
+Derleme ölçümünde self-host kabuk zirvesi 279.476 KiB, tavan 280.000 KiB.
+Kayıtlar `build/dalga53/08/` altında.

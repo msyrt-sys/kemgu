@@ -5,6 +5,7 @@ kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
 kullan drivers::disk::crc32::{ crc32_adim };
 kullan drivers::uygulama::hesapla::{ ifade_hesapla, ifade_bilimsel };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi, BulAkis, bul_harf };
+kullan drivers::uygulama::kullanici::{ kullanici_ad_gecerli };
 kullan drivers::zaman::rtc::{ RtcAn };
 kullan drivers::zaman::takvim::{ takvim_ay, takvim_gun_sayisi, takvim_hafta_gunu, takvim_ay_adi, takvim_gun_adi, tarih_bicim, takvim_unix };
 kullan drivers::zaman::saat::{ SaatSayac, SaatIbre, saat_sayac_yeni, saat_sayac_sure, saat_sayac_cevir, saat_cift_okuma, saat_ibre };
@@ -7893,6 +7894,131 @@ işlev masa_izleme(olay: tam64,z: &değişken IzlemePencere) -> tam64 {
     ver 0;
 }
 
+işlev masa_ilk_alan(p: tam64, adim: tam32, ad: metin, aciklama: metin, ileti: metin) -> tam32 {
+    değişken veri: tam64=p+64;
+    değişken n: tam32=0;
+    sis_ekran_temizle(PNC_IC olarak tam64);
+    sis_hucre(2,4,"İlk açılış",0xffffff,0x326fb2);
+    sis_hucre(4,4,ad,0xffffff,PNC_IC olarak tam64);
+    sis_hucre(6,4,aciklama,TERM_ON olarak tam64,PNC_IC olarak tam64);
+    sis_hucre(10,4,ileti,0xffce73,PNC_IC olarak tam64);
+    sis_hucre(12,4,"F2 Geri   Enter İleri   Esc İptal",TERM_ON olarak tam64,PNC_IC olarak tam64);
+    iken doğru {
+        sis_bayt_koy(veri+(n olarak tam64),0);
+        değişken giris: metin="";
+        eğer adim==4 {
+            değişken i: tam32=0;
+            iken i<n ve i<48 { giris=metin_birlestir(giris,"*"); i=i+1; }
+        } değilse {
+            değişken bas: tam32=masa_ust(0,n-48);
+            iken bas<n ve (sis_bayt_al(veri+(bas olarak tam64))&192)==128 { bas=bas+1; }
+            giris=sis_dize(veri+(bas olarak tam64));
+        }
+        sis_hucre(8,4,"                                                      ",TERM_ON olarak tam64,0x102040);
+        eğer adim!=0 ve adim!=7 { sis_hucre(8,4,metin_birlestir("> ",giris),0xffffff,0x102040); }
+        eğer sis_olay_bekle(p,1,-1)<0 { ver -1; }
+        eğer sis_alan(p,0)==1 ve sis_alan(p,3)!=0 {
+            değişken tus: tam64=sis_alan(p,1);
+            eğer tus==1 { ver -1; }
+            eğer tus==60 { ver -2; }
+            eğer tus==28 { ver n; }
+            eğer tus==14 ve n>0 {
+                n=n-1;
+                iken n>0 ve (sis_bayt_al(veri+(n olarak tam64))&192)==128 { n=n-1; }
+            } değilse eğer adim!=0 ve adim!=7 ve sis_alan(p,2)>=32 {
+                değişken s: metin=kod_metin(sis_alan(p,2) olarak tam32);
+                değişken boy: tam32=metin_uzunluk(s);
+                eğer n+boy<=128 {
+                    değişken i: tam32=0;
+                    iken i<boy { sis_bayt_koy(veri+(n olarak tam64),metin_bayt(s,i) olarak tam32); n=n+1; i=i+1; }
+                }
+            }
+        }
+    }
+    ver -1;
+}
+
+işlev masa_ilk_kaynak(s: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n==0 veya s=="-" { ver doğru; }
+    eğer n<9 veya n>80 veya (metin_kes(s,0,7)!="http://" ve metin_kes(s,0,8)!="https://") { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer c<33 veya c>126 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev masa_ilk_kaydet(a: &değişken MasaErisim, cevap: Dizi<metin>, ilk: mantıksal,is: tam64) -> mantıksal {
+    masa_ayar_sistem(a,[metin_birlestir("klavye=",dizi_al(cevap,1)),
+        metin_birlestir("saat_dilimi=",dizi_al(cevap,2))],is);
+    eğer a.ileti!="Ayar kaydedildi" { ver yanlış; }
+    masa_ayar_ag_yaz(a,dizi_al(cevap,5),is);
+    eğer a.ileti!="Ağ ayarı kaydedildi" { ver yanlış; }
+    değişken profil: metin=metin_birlestir("ilk_acilis=dil:tr klavye:",dizi_al(cevap,1));
+    profil=metin_birlestir(metin_birlestir(profil," saat:"),dizi_al(cevap,2));
+    profil=metin_birlestir(metin_birlestir(profil," kaynak:"),dizi_al(cevap,6));
+    masa_metin_yaz(is,profil);
+    eğer sis_masa_ayar_yaz(5,is,metin_uzunluk(profil) olarak tam64)!=0 { ver yanlış; }
+    eğer ilk {
+        değişken ad: metin=dizi_al(cevap,3);
+        değişken parola: metin=dizi_al(cevap,4);
+        eğer sis_masa_ayar_yaz(11,sis_metin_adres(ad),sis_metin_adres(parola))!=0 { ver yanlış; }
+    }
+    ver doğru;
+}
+
+işlev masa_ilk_acilis(p: tam64, ilk: mantıksal) {
+    değişken a: MasaErisim=masa_erisim_oku(p+512);
+    a.kurulu=doğru;
+    değişken adlar: Dizi<metin> = ["Dil","Klavye düzeni","Saat dilimi","İlk kullanıcı",
+        "Parola","Ağ","Güncelleme kaynağı","Ayarları onaylayın"];
+    değişken aciklama: Dizi<metin> = ["Türkçe", "tr-q / tr-f / us (varsayılan tr-q)",
+        "UTC veya +SS:DD", "İlk yönetici için bir hesap adı girin.", "8–128 bayt",
+        "dhcp veya IPv4/Önek Geçit DNS", "İsteğe bağlı HTTP(S) adresi", "Enter ile kaydedin."];
+    değişken cevap: Dizi<metin> = ["tr","tr-q","UTC","","","dhcp","-",""];
+    değişken adim: tam32=0;
+    değişken ileti: metin="";
+    iken adim<8 {
+        değişken n: tam32=masa_ilk_alan(p,adim,dizi_al(adlar,adim),dizi_al(aciklama,adim),ileti);
+        ileti="";
+        eğer n== -1 { ver; }
+        eğer n== -2 {
+            eğer adim>0 { adim=adim-1; }
+            eğer değil ilk ve adim==4 { adim=2; }
+        } değilse {
+            değişken yanit: metin=dizi_al(cevap,adim);
+            eğer n>0 { yanit=metin_kes(sis_dize(p+64),0,n); }
+            eğer adim==1 veya adim==2 {
+                değişken anahtar: metin="klavye=";
+                eğer adim==2 { anahtar="saat_dilimi="; }
+                eşleş ayar_degistir(a.sistem,[metin_birlestir(anahtar,yanit)]) {
+                    hata(e)=>{ileti="Geçersiz seçim";} tamam(v)=>{}
+                }
+            } değilse eğer adim==3 {
+                eğer değil kullanici_ad_gecerli(yanit) { ileti="Geçersiz kullanıcı adı"; }
+            } değilse eğer adim==4 {
+                eğer metin_uzunluk(yanit)<8 { ileti="Parola en az 8 bayt olmalı"; }
+            } değilse eğer adim==5 {
+                eşleş ayar_ag_profili(a.sistem,yanit) {
+                    hata(e)=>{ileti="Geçersiz ağ ayarı";} tamam(v)=>{}
+                }
+            } değilse eğer adim==6 {
+                eğer değil masa_ilk_kaynak(yanit) { ileti="Geçersiz güncelleme adresi"; }
+            } değilse eğer adim==7 {
+                eğer değil masa_ilk_kaydet(&değişken a,cevap,ilk,p+512) { ileti="Kurulum kaydedilemedi"; }
+            }
+            eğer metin_uzunluk(ileti)==0 {
+                dizi_yaz(cevap,adim,yanit);
+                adim=adim+1;
+                eğer değil ilk ve adim==3 { adim=5; }
+            }
+        }
+    }
+}
+
 işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     eğer argc<1 veya argc>4 { ver 2; }
     değişken olay: tam64=kag_ayir(64+(MASA_EN_GEN olarak tam64)*4+1040);
@@ -7906,6 +8032,12 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     }
     değişken oturum: mantıksal=argc==2 ve kag_esit(sis_argv(argv,1),"oturum");
     eğer değil oturum ve değil kag_esit(sis_argv(argv,1),"terminal") { ver 2; }
+    eğer oturum ve kag_esit(sis_argv(argv,0),"/KEMGU/MASAUSTU.ELF") {
+        değişken ilk: tam64=sis_masa_ayar_yaz(10,0,0);
+        eğer ilk>=0 ve (ilk==1 veya metin_uzunluk(masa_efi_oku(olay+512))==0) {
+            masa_ilk_acilis(olay,ilk==1);
+        }
+    }
     değişken tam_ekran: mantıksal=argc==4;
     eğer oturum ve sis_ekran_bilgi(olay)==0 {
         tam_ekran=sis_alan(olay,2)>=(MASA_TAM_GEN olarak tam64) ve sis_alan(olay,3)>=(MASA_TAM_YUK olarak tam64);
