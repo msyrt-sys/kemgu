@@ -82,3 +82,9 @@ konuk içinde üç .kem → LLVM → x86_64 ELF → süreç zinciri, C ve
 self-host imajlarında 42, 12, 45 verdi. Her turda üç olumsuz IR
 reddedildi. Çıkarma yerine toplama mutasyonu 42 yerine 44 ile
 iki turda da reddedildi. Sınır doğrusal, tek yardımcı işlevli tam32.
+
+## 9. Dalga 53 karşılaştırması
+
+İki derleyici, iki kaynak ve üç tekrarda 12/12 konuk IR metni
+konakla eşleşti. [Süre ve bellek tablosu](dalga54_oz_barindirma.md#konukta-derleme-süresi-ve-bellek).
+Ölçüm kaydında 6.456 yerine 6.455 bayt verilince tablo üretimi reddetti.

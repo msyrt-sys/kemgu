@@ -56,3 +56,23 @@ Bu süreler tek çalıştırmadaki IR okuma, çeviri ve ELF yazma
 adımını kapsar. Bir tık 10 ms. Çekirdek ELF yükleyicisi ve komut
 girişi dahil değildir. Konuk kapandıktan sonra konak FAT'tan IR
 baytlarını karşılaştırır ve ELF başlıkları ile bölüm izinlerini doğrular.
+
+## Konukta derleme süresi ve bellek
+
+[Dalga 53](dalga53_oz_barindirma.md) ile aynı iki kaynak ve aynı
+`--llvm` yolu ölçüldü. IR'dan ELF'e geçiş yukarıdaki ayrı ölçümdür.
+Süre üç turun medyanı, parantez içi en küçük ve en büyük değerdir.
+Bellek konuk heap üst noktasıdır. Yöntem ve örnekler korunarak
+`python3 -B tests/qemu/dalga53_llvm.py build/kemgu --tekrar 3`
+ve aynı komut `build/codegen` ile çalıştırıldı.
+
+| Kaynak B | Derleyici | Dalga 53 ms | Dalga 54 ms | Dalga 53 B | Dalga 54 B |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 53 | kemgu | 40 | 40 (30–50) | 791552 | 791552 |
+| 53 | codegen | 30 | 40 (30–50) | 791552 | 791552 |
+| 4703 | kemgu | 320 | 320 (320–320) | 1316288 | 1316288 |
+| 4703 | codegen | 320 | 320 (320–320) | 1316288 | 1316288 |
+
+Kısa self-host örneği bir tık yavaş ölçüldü. İki dalganın 30–50 ms
+aralığı örtüşüyor. Üç tekrardan kalıcı bir yavaşlama çıkarılamaz.
+Her iki kaynakta heap değişmedi. IR boyları 6.456 ve 17.274 bayt.
