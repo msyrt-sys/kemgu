@@ -319,3 +319,16 @@ ELF kaynaklarının yanına taşındı. Kök Makefile değişmedi.
 Kapsam denetimi 1.966 dosyanın hepsini kapsadı, bare-metal paritesi
 42/42 geçti. ARM LLVM yeni bağlantıdan, x86 LLVM kendi hedefinden
 iki derleyicide geçti. Lint yeşil.
+
+İlk tekrar `8c292caf` üzerinde 10 dk 01 sn sürdü ve çıkış 2
+verdi. Kapsam, bare-metal paritesi ve ARM LLVM geçti. Tam takımın
+x86 süreç tarifleri `test/kullanici/*.kem` girdilerinin her birini
+ayrı ELF olarak derliyordu. Ortak parça bu tariflerde kendi başına
+derlenince `kem_arac_yaz_hata` çözülemedi. Ölçümde 70 kapı hatalı,
+ikisi eksik kaydedildi. `build/dalga53/tam-15-tekrar/` ham kaydıdır.
+Parça `test/kullanici/parcalar/` altına alındı. İki mimaride de
+KEMGU aracının derlemesine açıkça katılıyor ve kapsam haritasında
+izleniyor.
+Kırmızı veren düzenleyici kapısının ilk beş koşusu C ve self-host
+ile yeniden çalıştırıldı ve her ikisi geçti. Kapsam haritası ve lint
+de geçti.

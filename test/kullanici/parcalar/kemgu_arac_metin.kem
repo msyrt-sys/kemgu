@@ -1,4 +1,4 @@
-// Konuk KEMGU kullanıcı ELF'lerinin ortak metin yerleşikleri.
+// Konuk KEMGU kullanıcı ELF'lerine katılan ortak metin yerleşikleri.
 çıplak işlev kem_arac_metin_esles(s: metin,bas: tam32,aranan: metin,n: tam32) -> mantıksal {
     değişken i: tam32 = 0;
     iken i < n {
