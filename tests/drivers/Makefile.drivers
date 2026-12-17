@@ -2895,3 +2895,10 @@ dalga54-menu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-menu
 _dalga54-menu: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga54.sh menu
+
+.PHONY: dalga54-elf _dalga54-elf
+test-drivers: dalga54-elf
+dalga54-elf:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-elf
+_dalga54-elf: $(X86_KAHIN_ON)
+	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh elf

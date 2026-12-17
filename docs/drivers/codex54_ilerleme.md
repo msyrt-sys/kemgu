@@ -74,3 +74,11 @@ tercihinden bağımsızdır. `dalga54-menu` 8/8, `dalga46-acilis-menu`
 8/8, lint ve derleme ölçümü geçti. QMP piksel karşılaştırması, kapalı
 kipte RAM günlüğü ve yeniden açılışlar doğrulandı. Hep sıfır yazma
 mutasyonu iki derleyicide de ESP içeriğinde reddedildi.
+
+## 8. Konukta yerel ELF
+
+[Ölçüm ve öneri](dalga54_oz_barindirma.md). `dalga54-elf` ile
+konuk içinde üç .kem → LLVM → x86_64 ELF → süreç zinciri, C ve
+self-host imajlarında 42, 12, 45 verdi. Her turda üç olumsuz IR
+reddedildi. Çıkarma yerine toplama mutasyonu 42 yerine 44 ile
+iki turda da reddedildi. Sınır doğrusal, tek yardımcı işlevli tam32.
