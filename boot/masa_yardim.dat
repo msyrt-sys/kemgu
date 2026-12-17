@@ -78,8 +78,8 @@ Düzenleyici'de F7  Kayıtlı .kem dosyasını kemgu.elf
   --check ile denetler. İlk altı tanıdan birine
   tıklayarak satır ve sütuna gidin.
 
-Düzenleyici'de Shift+F7  Kayıtlı .kem dosyasının LLVM
-  IR metnini yeni pencerede açar.
+Düzenleyici'de Shift+F7  Kayıtlı .kem için LLVM IR
+  metnini satır sayısı ve işlev adlarıyla açar.
 
 Düzenleyici'de Ctrl+Shift+N  Yeni KEMGU dosyası
   şablonunu açar.

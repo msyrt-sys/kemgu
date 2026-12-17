@@ -5184,6 +5184,57 @@ leaq .Lmasa_yardim_veri(%rip), $0"# çıktı("=r",&p) }
     }
     ver sis_dize(p);
 }
+işlev belge_ir_islev(ir: metin,bas: tam32,son: tam32) -> metin {
+    eğer son-bas<7 veya metin_kes(ir,bas,7)!="define " { ver ""; }
+    değişken adres: tam64=sis_metin_adres(ir);
+    değişken i: tam32=bas+7;
+    iken i<son ve sis_bayt_al(adres+(i olarak tam64))!=64 { i=i+1; }
+    i=i+1;
+    eğer i>=son { ver ""; }
+    değişken bitis: tam32=40;
+    eğer sis_bayt_al(adres+(i olarak tam64))==34 { bitis=34; i=i+1; }
+    değişken ad: tam32=i;
+    iken i<son ve sis_bayt_al(adres+(i olarak tam64))!=bitis { i=i+1; }
+    eğer i==son { ver ""; }
+    ver metin_kes(ir,ad,i-ad);
+}
+
+işlev belge_ir_ozet(ir: metin) -> Dizi<dtam8> {
+    değişken n: tam32=metin_uzunluk(ir);
+    değişken adres: tam64=sis_metin_adres(ir);
+    değişken adlar: Dizi<metin> = [];
+    değişken satir: tam32=0;
+    değişken bas: tam32=0;
+    değişken i: tam32=0;
+    iken i<n {
+        değişken yeni: mantıksal=sis_bayt_al(adres+(i olarak tam64))==10;
+        eğer yeni veya i+1==n {
+            değişken son: tam32=i+1;
+            eğer yeni { son=i; }
+            eğer bas<son ve sis_bayt_al(adres+(bas olarak tam64))==100 {
+                değişken ad: metin=belge_ir_islev(ir,bas,son);
+                eğer ad!="" { dizi_ekle(adlar,ad); }
+            }
+            satir=satir+1;
+            bas=i+1;
+        }
+        i=i+1;
+    }
+    değişken satir_sonu: metin=kod_metin(10);
+    değişken parcalar: Dizi<metin> = ["IR satır sayısı: ",tam_metin(satir olarak tam64),satir_sonu,"İşlevler:",satir_sonu];
+    eğer dizi_boyut(adlar)==0 { dizi_ekle(parcalar,"(yok)"); dizi_ekle(parcalar,satir_sonu); }
+    için ad: adlar { dizi_ekle(parcalar,ad); dizi_ekle(parcalar,satir_sonu); }
+    dizi_ekle(parcalar,satir_sonu); dizi_ekle(parcalar,ir);
+    değişken veri: Dizi<dtam8> = dizi_olustur(n+64);
+    için parca: parcalar {
+        değişken boy: tam32=metin_uzunluk(parca);
+        adres=sis_metin_adres(parca);
+        i=0;
+        iken i<boy { dizi_ekle(veri,sis_bayt_al(adres+(i olarak tam64)) olarak dtam8); i=i+1; }
+    }
+    ver veri;
+}
+
 işlev belge_ac_icerik(t: &değişken MasaTerminal,yol: metin,is: tam64) {
     eğer t.tur==MENU_ARSIV {
         arsiv_ac_icerik(t,yol,is);
@@ -5191,9 +5242,11 @@ işlev belge_ac_icerik(t: &değişken MasaTerminal,yol: metin,is: tam64) {
         ver;
     }
     değişken b: MasaBelge=belge_bos();
-    eğer t.tur==MENU_YARDIM veya t.tur==MENU_LLVM {
-        değişken metinler: metin=yol;
-        eğer t.tur==MENU_YARDIM { metinler=masa_yardim_metni(); }
+    eğer t.tur==MENU_LLVM {
+        b.t.veri=belge_ir_ozet(yol);
+        b.t.boy=dizi_boyut(b.t.veri);
+    } değilse eğer t.tur==MENU_YARDIM {
+        değişken metinler: metin=masa_yardim_metni();
         değişken boy: tam32=metin_uzunluk(metinler);
         b.t.veri=dizi_olustur(boy);
         değişken i: tam32=0;

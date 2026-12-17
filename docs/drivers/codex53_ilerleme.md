@@ -390,3 +390,18 @@ Ham kayıtlar `build/dalga53/18/` altında.
 
 [Erişilebilir x86 sihirbazı](dalga53_ekranlar/18_ilk_acilis_erisim.png) ·
 [Erişilebilir ARM sihirbazı](dalga53_ekranlar/18_arm_ilk_acilis_erisim.png)
+
+## Ek 2. LLVM IR penceresinde özet
+
+Salt okunur IR penceresinin başında satır sayısı ve tanımlanan
+LLVM işlevleri listeleniyor. Gövde pencerenin devamında okunabiliyor.
+Konsola ve `.ll` dosyasına verilen derleyici çıktısı aynı kaldı.
+
+QMP kâhini konak LLVM çıktısından 182 satırı, üç işlevi ve hedef
+üçlüsünü türetti. Türkçe `artır` adı LLVM'de tırnaklı, özette
+okunur biçimde gösterildi. C ve self-host çıktılarını ve salt okunur
+pencereyi doğruladı. Satır sayısına bir ekleyen mutasyon iki derleyicide
+de reddedildi. Konuk LLVM bayt kâhini, gömülü yardım ve lint yeşil.
+Ham kayıtlar `build/dalga53/19/` altında.
+
+[LLVM IR özeti](dalga53_ekranlar/19_llvm_ozet.png)
