@@ -51,8 +51,16 @@ genel işlev pci_surucu(kim: tam64,sinif: tam64) -> tam32 {
         0x040300 => { ver PCI_HDA; }
         0x040100 => { eğer kim==0x24158086 { ver PCI_AC97; } }
         0x070002 => { ver PCI_UART; }
-        0x070000 => { eğer kim==0xa13d8086 { ver PCI_UART; } }
+        0x070000 => { eğer kim==0xa13d8086 veya kim==0x06e38086 veya kim==0x02e38086 { ver PCI_UART; } }
         _ => {}
     }
+    ver 0;
+}
+
+// UART sekiz ardışık bayt kullanır. Ayrı adres uzaylarını karıştırma.
+genel işlev pci_seri_komut(tur: tam64,adres: tam64,boy: tam64) -> tam32 {
+    eğer boy<8 veya (adres&7)!=0 { ver 0; }
+    eğer tur==1 ve adres>=256 ve adres<=65528 { ver 1; }
+    eğer (tur==0 veya tur==2) ve adres>=65536 ve adres<=0x7ffffffffff8 { ver 2; }
     ver 0;
 }

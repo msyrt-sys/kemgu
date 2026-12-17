@@ -20,7 +20,7 @@ kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::pci::donanim::{ pci_donanim_adi, pci_bulunan, pci_beklenen, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
-kullan drivers::pci::surucu::{ pci_surucu, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
+kullan drivers::pci::surucu::{ pci_surucu, pci_seri_komut, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
@@ -6005,14 +6005,15 @@ işlev kd_pci_uart_kur() {
         değişken i: tam64=0;
         iken i<pci_bar_sayi {
             değişken p: tam64=pci_bar_tablo+i*40; i=i+1;
-            eğer kem_mmio_oku64(p+8)==0 ve (kem_mmio_oku64(p+16)&1)!=0 ve kem_mmio_oku64(p+32)>=8 {
+            eğer kem_mmio_oku64(p+8)==0 ve kem_mmio_oku64(p+32)>=8 {
                 değişken bdf: tam32=kem_mmio_oku64(p) olarak tam32;
                 değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&0xffffff;
                 değişken port: tam64=kem_mmio_oku64(p+24);
-                eğer port>=256 ve port<=65528 ve pci_surucu(kem_pci_oku32(bdf,0),sinif)==PCI_UART {
+                değişken komut: tam32=pci_seri_komut(kem_mmio_oku64(p+16),port,kem_mmio_oku64(p+32));
+                eğer komut!=0 ve pci_surucu(kem_pci_oku32(bdf,0),sinif)==PCI_UART {
                     değişken eski: tam32=kem_pci_oku16(bdf,4);
-                    kem_pci_yaz16(bdf,4,eski|1);
-                    eğer kem_uart_pci_kur(port olarak tam32) { kd_pci_uart_secili=bdf+1; ver; }
+                    kem_pci_yaz16(bdf,4,eski|komut);
+                    eğer kem_uart_pci_kur(port) { kd_pci_uart_secili=bdf+1; ver; }
                     kem_pci_yaz16(bdf,4,eski);
                 }
             }
@@ -6028,7 +6029,7 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim:
         eğer model==PCI_UART {
             eğer kd_pci_uart_secili==bdf+1 { ver "bağlı"; }
             eğer kd_pci_uart_secili!=0 { ver "başka PCI seri port seçildi"; }
-            ver "PCI seri G/Ç BAR veya 16550 karalama yazmacı yok";
+            ver "PCI seri BAR veya 16550 karalama yazmacı yok";
         }
         eğer (model>=1 ve model<=4) veya model==8 {
             eğer bdf+1==ag_pci_secili { ver "bağlı"; }

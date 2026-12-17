@@ -38,3 +38,14 @@ eşleşti. 127.0.0.1 HTTP sunucusundan 2.313 bayt FAT üzerinde birebir
 okundu. WAV tepe frekansı 1.001,95 Hz, genlik 7.000. NVMe imaj
 özetleri değişmedi. İkinci denetleyici çıkarılınca iki tur da PCI
 sınıfı sayısında reddedildi. İki model kapısı toplam altı açılışta geçti.
+
+## 5. PCI seri konsol
+
+BAR0 için G/Ç ve eşlenmiş MMIO bayt erişimi, 16550 karalama sınaması
+ve sınırlı verici beklemesi kullanılıyor. `dalga54-sol` iki derleyicide
+COM1 ile birlikte, yalnız PCI ve uyumsuz arayüz olmak üzere 6/6 geçti.
+QEMU pci-serial G/Ç sunuyor. MMIO adres seçimi birim testinde,
+fiziksel MMIO UART ve Intel SOL doğrulanmadı. Yedi baytlık BAR kabulü
+çıkış 13 verdi. COM1 yazımı doğrudan bayt yolunda çağrılınca
+`calistir_kem_os_x86` da geçti. Tip kontrolü 415 geçti, 25 muaf,
+bare-metal paritesi 42/42, lint ve derleme ölçümü geçti (279.696 KiB).

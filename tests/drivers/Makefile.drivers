@@ -2880,3 +2880,11 @@ dalga54-g6:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-g6
 _dalga54-g6: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga54.sh g6
+
+.PHONY: dalga54-sol _dalga54-sol
+test-drivers: dalga54-sol
+dalga54-sol:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-sol
+_dalga54-sol: $(X86_KAHIN_ON) $(RT)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/pci/donanim_test.kem
+	@bash tests/drivers/dalga54.sh sol
