@@ -50,7 +50,12 @@ için hazırlanmıştır. BIOS menü adları ve fiziksel SOL bağlantısı
 
 [Seri konsol ayarında](KEMGU_OS_Kullanici_Kilavuzu.md#seri-konsol)
 **5** ile otomatik veya PCI seri seçin. İlk denemede otomatik seçimi
-yerel COM bağlantısını korur.
+yerel COM bağlantısını korur. `acilis_menu=1` ile yeniden başlatın.
+SOL terminalinde `KEMGU ACILIS MENUSU` görünürse üç saniye içinde
+**3** tuşuna basın. `KEMGU EFI KIP AYRINTILI` yanıtını bekleyin.
+**2** güvenli kipe geçirir ve çekirdek PCI seri konsolunu kapatır.
+Bu durumda yerel ekrandan izleyin. Firmware'in PCI I/O protokolünde
+seri aygıtı göstermediği sistemlerde menüyü yerel klavyeden kullanın.
 
 ![Seri konsol tercihi](../docs/drivers/dalga54_ekranlar/07_menu.png)
 

@@ -224,3 +224,19 @@ SMBIOS sonucu değişmiyor. Beş yapay şekil, altı model açılışı,
 iki masaüstü ve lint geçti. Q35 AHCI ve çift NVMe ile her iki
 profil de 1/4 verdi. İkinci disk puanı artırmadı. Yanlış I219
 kimliği mutasyonu reddedildi.
+
+## Ek 2. SOL ile UEFI menüsü
+
+x86 EFI, PCI I/O protokolünün BAR0 erişimini ve 10 ms yoklama olayını
+kullanıyor. Menünün zaman aşımı bağımsız. COM1 olmadan ayrıntılı
+kip, seri tercihini kaydedip güvenli kip, SOL kapalı, kapalıyken
+yerel klavye ve uyumsuz seri sınıfı iki derleyicide 10/10 geçti.
+`dalga54-solmenu` soketi doğrudan okuyor. Bağlı soketin QEMU
+dosyası ilk denemede yalnız firmware başlangıcını içerdi.
+
+OVMF seri tuşları birleşik ConIn girdisine de iletti. PCI girişi
+etkin değilken UART yollarını ayıran denetimi kaldırınca iki imaj
+da yasaklı giriş sınamasında kaldı. `dalga54-menu` 8/8,
+`dalga54-sol` 6/6, `dalga46-acilis-menu`, kılavuz dizini ve lint
+geçti. [GOP menüsü](dalga54_ekranlar/07_menu.png) değişmedi.
+Gerçek SOL ve MMIO firmware erişimi doğrulanmadı.

@@ -37,6 +37,14 @@ ile devam edin. Tercih açılış ESP'sinde `EFI/KEMGU/SERI.CFG` dosyasına
 yazılır. Kaydetme başarısızsa seçim yalnız bu açılışta geçerlidir.
 Menü için `EFI/KEMGU/AYAR.TXT` içinde `acilis_menu=1` kullanın. Güvenli
 kipte PCI seri çalışmaz. Yerel klavyeyle otomatiğe dönebilirsiniz.
+
+Otomatik veya PCI seri seçiliyken firmware PCI seri aygıtını sunuyorsa
+SOL oturumunda da üç saniye içinde **1** veya **Enter** ile normal,
+**2** ile güvenli, **3** ile ayrıntılı açılışı seçin. **4** belleği
+sınar. **5** konsol tercihini değiştirir ve süreyi yeniden başlatır.
+COM1 veya kapalı kaydederseniz sonraki açılışta SOL menüsüne erişmek
+için önce yerel klavyeden otomatik seçin. `surucu_kapali=sol` yazılıysa
+menü PCI seri girişini kullanmaz.
 Firmware ve menü iletileri çekirdek seçiminin dışındadır.
 
 <!-- dalga36-kapi: tests/drivers/uart/dalga36_pty_qemu.py -->

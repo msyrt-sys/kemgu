@@ -122,6 +122,110 @@ static void menu_satir(volatile U32 *fb,U32 adim,U32 x,U32 y,const char *metin,U
 }
 /* Tek baytlık tercih yalnız açılış ESP'sinde. Eksik kayıt otomatiğe döner. */
 #if !defined(__aarch64__)
+/* UEFI PCI I/O protokolünün kullandığımız başlangıç alanları. BAR sınırını
+ * ve erişim türünü firmware denetler. Menü yalnız BAR0'ı kullanır. */
+typedef struct Pci Pci;
+typedef Durum (*PciBayt)(Pci*,U32,U8,U64,U64,void*);
+typedef Durum (*PciAyar)(Pci*,U32,U32,U64,void*);
+struct Pci {
+ void *bellek_bekle,*port_bekle;
+ PciBayt bellek_oku,bellek_yaz,port_oku,port_yaz;
+ PciAyar oku,yaz;
+};
+_Static_assert(offsetof(Pci,oku)==6*sizeof(void*),"PCI IO");
+typedef struct {
+ Pci *p;
+ PciBayt oku,yaz;
+ U16 komut;
+ U8 lcr;
+} MenuSol;
+
+static void sol_birak(MenuSol *a){
+ if(!a->p)return;
+ a->yaz(a->p,0,0,3,1,&a->lcr);
+ a->p->yaz(a->p,1,4,1,&a->komut);
+ a->p=0;
+}
+static int sol_dene(MenuSol *a,Pci *p){
+ U32 h[5];
+ if(p->oku(p,2,0,5,h))return 0;
+ U32 sinif=h[2]>>8,bar=h[4];
+ int intel=h[0]==0xa13d8086||h[0]==0x06e38086||h[0]==0x02e38086;
+ if(sinif!=0x070002&&!(intel&&sinif==0x070000))return 0;
+ if(!bar||bar==0xffffffffU)return 0;
+ if(bar&1){
+  if(!(bar&~3U))return 0;
+  a->oku=p->port_oku;a->yaz=p->port_yaz;
+ }else{
+  if(!(bar&~15U))return 0;
+  a->oku=p->bellek_oku;a->yaz=p->bellek_yaz;
+ }
+ a->komut=(U16)h[1];
+ U16 komut=a->komut|((bar&1)?1:2);
+ if(komut!=a->komut&&p->yaz(p,1,4,1,&komut))return 0;
+ U8 durum,kip=3;
+ if(a->oku(p,0,0,5,1,&durum)||durum==255||a->oku(p,0,0,3,1,&a->lcr)||
+    a->yaz(p,0,0,3,1,&kip)){
+  p->yaz(p,1,4,1,&a->komut);
+  return 0;
+ }
+ a->p=p;
+ return 1;
+}
+static void sol_bul(MenuSol *a,Servis *bs){
+ Guid guid={0x4cf5b200,0x68b8,0x4ca5,{0x9e,0xec,0xb2,0x3e,0x3f,0x50,0x02,0x9a}};
+ U64 n=0;void **liste=0;
+ if(bs->tara(2,&guid,0,&n,&liste))return;
+ for(U64 i=0;i<n;i++){
+  Pci *p=0;
+  if(!bs->protokol(liste[i],&guid,(void**)&p)&&p&&sol_dene(a,p))break;
+ }
+ bs->birak(liste);
+}
+static void sol_yaz(MenuSol *a,const U16 *m){
+ if(!a->p)return;
+ while(*m){
+  U8 durum,c=(U8)*m++;
+  unsigned n=2048;
+  do{
+   if(!n--||a->oku(a->p,0,0,5,1,&durum)||durum==255)return;
+  }while(!(durum&32));
+  if(a->yaz(a->p,0,0,0,1,&c))return;
+ }
+}
+static U16 sol_tus(MenuSol *a){
+ U8 durum,c;
+ if(a->oku(a->p,0,0,5,1,&durum)||!(durum&1)||durum==255)return 0;
+ if(a->oku(a->p,0,0,0,1,&c)||(durum&30))return 0;
+ return c;
+}
+
+/* OVMF seri terminali de ConIn'e katabilir. PCI seri kapalıyken
+ * birleştirilmiş girdiden aynı tuşun yeniden gelmesini önle. */
+static U64 menu_klavye(Servis *bs,Girdi **g,U64 sinir){
+ Guid guid={0x387477c1,0x69c7,0x11d2,{0x8e,0x39,0,0xa0,0xc9,0x69,0x72,0x3b}};
+ U64 n=0,adet=0;void **liste=0;int seri=0;
+ if(bs->tara(2,&guid,0,&n,&liste))return 0;
+ for(U64 i=0;i<n;i++){
+  const U8 *yol=0;Girdi *aygit=0;
+  if(bs->protokol(liste[i],&yol_guid,(void**)&yol)||!yol)continue;
+  for(U64 j=0;j<=4092;){
+   const U8 *p=yol+j;U64 boy=le(p+2,2);
+   if(boy<4||boy>4096-j)break;
+   if(p[0]==3&&p[1]==14){seri=1;break;}
+   if(p[0]==0x7f){
+    if(p[1]==0xff&&j&&adet<sinir&&!bs->protokol(liste[i],&guid,(void**)&aygit)
+       &&aygit&&aygit->bekle)g[adet++]=aygit;
+    break;
+   }
+   j+=boy;
+  }
+ }
+ bs->birak(liste);
+ if(!seri&&s->girdi&&s->girdi->bekle){g[0]=s->girdi;return 1;}
+ return adet;
+}
+
 static U8 konsol;
 static U16 *konsol_yol=L"\\EFI\\KEMGU\\SERI.CFG";
 static void konsol_oku(Dosya *kok){
@@ -133,6 +237,9 @@ static void konsol_oku(Dosya *kok){
 static int konsol_yaz(Dosya *kok){
  Dosya *f=0;U8 b='0'+konsol;U64 n=1;
  if(kok->ac(kok,&f,konsol_yol,0x8000000000000003ULL,0))return 0;
+ /* EFI oluşturma kipi uzun, bozuk bir dosyayı kendiliğinden kısaltmaz. */
+ U8 eski[2];U64 boy=sizeof(eski);
+ if(f->oku(f,&boy,eski)||boy>1||f->konumla(f,0)){f->kapat(f);return 0;}
  Durum rc=f->yaz(f,&n,&b);
  if(!rc&&n==1)rc=f->aktar(f);
  return !f->kapat(f)&&!rc&&n==1;
@@ -177,23 +284,44 @@ static U64 bellek_sina(Servis *bs){
  bs->birak(tampon);
  return sonuc;
 }
-static U64 acilis_menu(U64 *bellek,Dosya *kok){
+static U64 acilis_menu(U64 *bellek,Dosya *kok,U64 kara){
 #if !defined(__aarch64__)
  U8 once=konsol;
 #else
- (void)kok;
+ (void)kok;(void)kara;
 #endif
- Servis *bs=s->servis;Girdi *g=s->girdi;void *sure=0;
- if(!g||!g->bekle||bs->olay_yeni(0x80000000U,0,0,0,&sure))return 0;
+ Servis *bs=s->servis;Girdi *g[8]={s->girdi};void *sure=0;
+ if(bs->olay_yeni(0x80000000U,0,0,0,&sure))return 0;
  if(bs->sayac(sure,2,30000000)){bs->olay_kapat(sure);return 0;}
- void *olaylar[2]={sure,g->bekle};U64 secim=0,no;
+ void *olaylar[10]={sure};U64 secim=0,no,adet=1;
+ U64 klavye=g[0]&&g[0]->bekle?1:0;
+#if !defined(__aarch64__)
+ MenuSol sol={0};void *yokla=0;
+ if(!(kara&32)&&(konsol==0||konsol==2))sol_bul(&sol,bs);
+ if(sol.p){
+  /* Seri alıcıyı 10 ms'de bir yokla. Üç saniye sınırı ayrı olayda. */
+  if(bs->olay_yeni(0x80000000U,0,0,0,&yokla)||bs->sayac(yokla,1,100000)){
+   sol_birak(&sol);
+  }
+ }
+ if(!sol.p)klavye=menu_klavye(bs,g,8);
+#endif
+ for(U64 i=0;i<klavye;i++)olaylar[adet++]=g[i]->bekle;
+#if !defined(__aarch64__)
+ if(sol.p)olaylar[adet++]=yokla;
+#endif
  U16 *metin=L"\r\nKEMGU ACILIS MENUSU\r\n1 Normal\r\n2 Guvenli kip\r\n3 Ayrintili gunluk\r\n4 Bellek testi\r\n";
  if(menu_gop())seri_yaz(metin);else gorunur(metin);
 #if !defined(__aarch64__)
- seri_yaz(L"5 Seri konsol (otomatik / COM1 / PCI seri / kapali)\r\n");
+ U16 *secenek=L"5 Seri konsol (otomatik / COM1 / PCI seri / kapali)\r\n";
+ seri_yaz(secenek);sol_yaz(&sol,metin);sol_yaz(&sol,secenek);
 #endif
- while(!bs->olay_bekle(2,olaylar,&no)&&no==1){
-  Tus tus;if(g->oku(g,&tus))continue;
+ while(adet>1&&!bs->olay_bekle(adet,olaylar,&no)&&no){
+  Tus tus={0};
+#if !defined(__aarch64__)
+  if(no>klavye)tus.karakter=sol_tus(&sol);
+#endif
+  if(no<=klavye&&g[no-1]->oku(g[no-1],&tus))continue;
 #if !defined(__aarch64__)
   if(tus.karakter=='5'){
    konsol=(konsol+1)%4;
@@ -202,7 +330,7 @@ static U64 acilis_menu(U64 *bellek,Dosya *kok){
    U16 satir[32];unsigned i=0;
    while(*ad)satir[i++]=(U8)*ad++;
    satir[i++]='\r';satir[i++]='\n';satir[i]=0;
-   seri_yaz(satir);
+   seri_yaz(satir);sol_yaz(&sol,satir);
    bs->sayac(sure,2,30000000);
    continue;
   }
@@ -214,7 +342,14 @@ static U64 acilis_menu(U64 *bellek,Dosya *kok){
  }
  bs->olay_kapat(sure);
 #if !defined(__aarch64__)
- if(once!=konsol&&!konsol_yaz(kok))gorunur(L"KEMGU EFI SERI KAYDEDILEMEDI\r\n");
+ if(yokla)bs->olay_kapat(yokla);
+ sol_yaz(&sol,secim==1?L"KEMGU EFI KIP GUVENLI\r\n":
+              secim==2?L"KEMGU EFI KIP AYRINTILI\r\n":L"KEMGU EFI KIP NORMAL\r\n");
+ if(once!=konsol&&!konsol_yaz(kok)){
+  U16 *uyari=L"KEMGU EFI SERI KAYDEDILEMEDI\r\n";
+  gorunur(uyari);sol_yaz(&sol,uyari);
+ }
+ sol_birak(&sol);
 #endif
  if(secim==1)gorunur(L"KEMGU EFI KIP GUVENLI\r\n");
  else if(secim==2)gorunur(L"KEMGU EFI KIP AYRINTILI\r\n");
@@ -632,7 +767,7 @@ Durum efi_main(void *handle,Sistem *system){
 #if !defined(__aarch64__)
   konsol_oku(root);
 #endif
-  if(menu)kip=acilis_menu(&bellek,root);
+  if(menu)kip=acilis_menu(&bellek,root,kara);
 #if !defined(__aarch64__)
   if(konsol==1||konsol==3)kara|=32;
   if(konsol==1)port=0x3f8;

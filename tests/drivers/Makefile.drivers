@@ -2916,3 +2916,10 @@ dalga54-olcum:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-olcum
 _dalga54-olcum: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do python3 -B tests/qemu/dalga54_olcum.py build/$$d || exit $$?; done
+
+.PHONY: dalga54-solmenu _dalga54-solmenu
+test-drivers: dalga54-solmenu
+dalga54-solmenu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-solmenu
+_dalga54-solmenu: $(X86_KAHIN_ON)
+	@bash tests/drivers/dalga54.sh solmenu
