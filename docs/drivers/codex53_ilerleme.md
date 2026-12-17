@@ -274,3 +274,33 @@ doğruladı. Açık kalan C1 MWAIT koşulu, sağlam FADT/SSDT ve QEMU
 çıkış 1'i verdi. Çıkış kodunu değiştiren iki mutasyon reddedildi.
 `codex53_bulgular.md` yeniden üretimleri ve açık koşulları içeriyor.
 Kayıtlar `build/dalga53/14/` altında.
+
+## 15. SMP yük taraması
+
+Spark'ta `yuk-taramasi`, 12 ve 13 numaralı CPU'lara sabitlenmiş iki
+sürekli yük konuğuyla altı SMP kapısını birer kez çalıştırdı. Her kapı
+boyunca ölçülen CPU doluluğu %100'dü. Tarihsel sayılar salt okunur
+`/home/msyrt/ky49_tarama.log` kaydındaki üç turdan alındı.
+
+| Kapı | Dalga 49 hata/tur | Dalga 53 hata/tur | QEMU | İlerleme |
+| --- | ---: | ---: | ---: | --- |
+| ARM SMP aşırı abonelik | 3/3 | 0/1 | 20 | 18 tamam, 2 süre sınırı |
+| ARM SMP kilit | 1/3 | 0/1 | 6 | 4 tamam, 2 süre sınırı |
+| ARM SMP sağlamlık | — | 0/1 | 12 | — |
+| x86 SMP bellek | 3/3 | 0/1 | 4 | İki stres koşusu süre sınırında |
+| x86 SMP kilit | 3/3 | 0/1 | 4 | 2 tamam, 2 süre sınırı |
+| x86 SMP sağlamlık | 0/3 | 0/1 | 2 | — |
+
+ARM aşırı aboneliğinde iki kısmi koşunun sayaçları 12.424 ve
+15.808 oldu. İkisinde de yerel yazım toplamı sayaçla eşleşti ve
+kayıp sıfırdı. x86 bellek stresinde C'de 53.674, self-host'ta
+56.452 çerçeve olayı doğrulandı. Tek vCPU süreç sınaması iki
+derleyicide 50 tekrar boyunca çerçeve veya heap kaybı göstermedi.
+x86 kilitte dört vCPU ile iki derleyici dört milyon işlemi tamamladı.
+Sekiz vCPU ile C'de 6.249.365, self-host'ta 4.849.095 işlem
+süre sınırına kadar tutarlı kaldı. Normal takım sınırları korunuyor.
+
+Gerçek ARM kaydından ilerleme satırlarını silen mutasyon ve aynı
+kayıtla verilen başarısız make çıkışı ayrı ayrı reddedildi. Taramanın
+önündeki yedi altyapı testi de geçti. Ham raporlar
+`build/dalga49/yuk/tara-e_an7bgd/` ve `build/dalga53/15/` altında.

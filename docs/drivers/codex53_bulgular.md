@@ -36,6 +36,9 @@ x86 koşucusu gerektiriyor. Kayıt `build/dalga53/14/acpi.log`.
 - C52-002. Yeni ARM EFI yerleşiminde 128 MiB açılış ve B yuvasından
   dönüş iki derleyicide doğrulandı. Dalga 53 bölüm 3 ve 11 kayıtları.
 - C52-004. Normal çekişme matrisi iki derleyicide ayrı ayrı 30/30
-  geçti. Ağır yük doğruluk ve ilerleme ölçümü bölüm 15'te kaydedilir.
+  geçti. %100 yüklü iki CPU ile ARM aşırı abonelik taramasındaki 20
+  başlatmanın 18'i tamamlandı. Süre sınırına ulaşan iki çalışmada da
+  bilet sırası ve sayaç eşitliği doğrulandı. Ağır yük sonuçları
+  [bölüm 15'te](codex53_ilerleme.md#15-smp-yük-taraması) yer alıyor.
 
 [Dalga 52 bulguları](codex52_bulgular.md)
