@@ -22,7 +22,7 @@ SAGLAM = "işlev main() -> tam32 {\n    ver 52;\n}\n"
 SABLON = "işlev main() -> tam32 {\n    ver 0;\n}\n"
 
 
-def kos(w, derleyici, kaynak, ekran, sablon_ekran):
+def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masaustu, kemgu = w / "masaustu.elf", w / "kemgu.elf"
     derle(derleyici, kaynak, masaustu)
@@ -81,6 +81,21 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran):
         dosya_sec("iyi.kem")
         c.vurus("f7")
         uygulama_hucre(c, 104, 108, "Denetim tamam", arka=0x223249, satirlar=24)
+        if ir:
+            iyi = w / "iyi.kem"
+            iyi.write_bytes(belge["iyi.kem"])
+            llvm = subprocess.check_output(
+                ["build/codegen", "--llvm", "--mimari", "x86_64-none", iyi],
+                text=True, encoding="utf-8",
+            )
+            baslik, = (s for s in llvm.splitlines() if s.startswith("target triple = "))
+            c.vurus("f7", "shift")
+            _, dump = uygulama_hucre(c, 120, 116, baslik, satirlar=12)
+            if ir_ekran:
+                from PIL import Image
+                with Image.open(dump) as resim:
+                    resim.save(ir_ekran)
+            c.vurus("f4", "alt")
         c.vurus("n", "ctrl", "shift")
         _, dump = uygulama_hucre(c, 104, 108, "Yeni KEMGU dosyası", arka=0x223249, satirlar=24)
         if sablon_ekran:
@@ -88,6 +103,9 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran):
 
             with Image.open(dump) as resim:
                 resim.save(sablon_ekran)
+        if ir:
+            c.vurus("f7", "shift")
+            uygulama_hucre(c, 104, 108, "LLVM IR için .kem gerekli", arka=0x223249, satirlar=24)
         c.vurus("n", "ctrl", "shift")
         uygulama_hucre(c, 104, 108, "Önce belgeyi kaydedin", arka=0x223249, satirlar=24)
         c.vurus("s", "ctrl")
@@ -107,6 +125,8 @@ if __name__ == "__main__":
     p.add_argument("--kaynak", type=Path, default=Path("test/kullanici/masaustu.kem"))
     p.add_argument("--ekran", type=Path)
     p.add_argument("--sablon-ekran", type=Path)
+    p.add_argument("--ir", action="store_true")
+    p.add_argument("--ir-ekran", type=Path)
     args = p.parse_args()
     with calisma_dizini(prefix="d52d-") as tmp:
-        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.sablon_ekran)
+        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.sablon_ekran, args.ir, args.ir_ekran)

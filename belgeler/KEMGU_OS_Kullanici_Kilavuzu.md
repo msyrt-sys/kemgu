@@ -572,6 +572,11 @@ Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
 tıklayınca düzenleyici ilgili satır ve sütuna gider. Değişiklik
 yaptıysanız denetimden önce dosyayı kaydedin.
 
+Kayıtlı bir `.kem` dosyasında **Shift+F7**, konukta LLVM IR üretir
+ve metni salt okunur **LLVM IR** penceresinde açar. Pencereyi
+kapatınca düzenleyiciye dönersiniz. Kaydedilmemiş kaynak
+değişikliklerini önce kaydedin.
+
 Düzenle'de `Ctrl+Shift+N` ile **Yeni KEMGU dosyası** şablonunu açın.
 `Ctrl+S` ile `.kem` uzantılı bir dosya adı verin. Açık belgenizde
 kaydedilmemiş değişiklik varsa önce onu kaydedin.
@@ -2045,6 +2050,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | `dalga52-denetle` |
+| Düzenleyici'de Shift+F7 | Kayıtlı `.kem` dosyasının LLVM IR metnini yeni pencerede açar. | `dalga53-duzenle-ir` |
 | Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | `dalga52-denetle` |
 | Dosyalar'da ZIP veya TAR üzerinde Enter | Arşiv yöneticisini açar. Oklarla bir üye seçip Enter ile arşivin yanına çıkarın. | `dalga49-arsiv` |
 | Dosyalar'da F11 | Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar. | `dalga49-zip-yaz` |

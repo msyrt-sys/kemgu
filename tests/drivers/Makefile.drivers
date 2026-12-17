@@ -2739,6 +2739,16 @@ test-drivers: dalga53-ondalik
 dalga53-ondalik:
 	@python3 -B tests/qemu/dalga53_ondalik.py
 
+.PHONY: dalga53-duzenle-ir _dalga53-duzenle-ir
+test-drivers: dalga53-duzenle-ir
+dalga53-duzenle-ir:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga53-duzenle-ir
+
+_dalga53-duzenle-ir: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do \
+	  PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/$$d --ir || exit $$?; \
+	done
+
 .PHONY: dalga52-yedek _dalga52-yedek
 dalga52-yedek:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-yedek

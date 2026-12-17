@@ -120,3 +120,15 @@ Spark'ta `9a0190ba` üzerinde aynı tam takımın tekrarı 21 dk 15 sn
 sürdü ve çıkış 0 verdi. 264 kapı geçti. Güç ve ARM SMP aşırı
 abonelik kapıları yeşildi. Geçici dizin sayısı önce ve sonra
 sıfırdı. Ham kayıtlar `build/dalga53/tam-5-tekrar/` altında.
+
+## 6. Düzenle'de LLVM IR penceresi
+
+Shift+F7 kayıtlı `.kem` dosyasına `kemgu.elf --llvm` uyguluyor.
+En çok 64 KiB IR, istendiğinde kapatılabilen salt okunur bir
+pencerede açılıyor. Kayıtsız kaynakta düzenleyici tanı gösteriyor.
+F7 tanıları ve tanıdan imlece geçiş ayrı olarak sınandı.
+
+QMP kâhini, konak IR'dan aldığı hedef üçlüsü satırını font
+kurallarından çizip iki konukta karşılaştırdı. Kısayolun Shift
+koşulunu değiştiren mutasyon iki derleyicide de IR penceresi
+denetiminde kırmızı oldu. [Örnek ekran](dalga53_ekranlar/06_llvm.png).
