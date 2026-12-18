@@ -14,3 +14,13 @@ sağlam KEMUPD2 kabukta echo verdi, sıfır imza, imza biti ve gövde biti
 reddedildi. 8/8, 8,46–11,40 sn (build/d58/pxe1.log). İmza hatasını yok
 sayan koşul değişikliği kâhinde kırmızı verdi (m1.log). USB ve eski
 gömülü ELF girişleri ayrı kaldı.
+
+## 2 · OVMF geri dönüşü
+
+Sunucu sunulmayan ağda OVMF, IPv4 sonrasında IPv6 ve HTTP girdilerini
+de deniyor. İlk 120 sn'lik duvar saati denemesi bu yüzden yetersizdi.
+Yalnız bu şekilde QEMU konuk saatini hızlandırdım. İki derleyici de
+PXE-E16 ardından USB diski açtı ve echo yanıtı verdi (29,30 ve 29,37 sn,
+usb.log). İmaj içeriğini Python okuyucusu ve fsck doğruladı.
+USB'yi ilk sıraya alan mutasyon PXE denemesini atladığı için kırmızı
+(m2.log).

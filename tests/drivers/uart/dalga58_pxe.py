@@ -11,6 +11,7 @@ from dalga36_pty_qemu import qemu_pty, uefi_komutu, SeriKosucu
 
 sys.path.insert(0, 'tools/g6')
 from imaj import uret
+from uefi_imaj import hazirla_uefi
 
 
 def derle(w, c):
@@ -36,10 +37,28 @@ def deney(w, kip):
     komut = uefi_komutu(dizin)+[
         '-no-reboot', '-netdev', f'user,id=lan,restrict=on,tftp={kok.resolve()},bootfile=KEMGU.EFI',
         '-device', 'virtio-net-pci,netdev=lan,bootindex=1', '-device', 'qemu-xhci,id=x']
+    if kip == 'usb':
+        # Firmware DHCP alır ama hiçbir açılış sunucusu duyurulmaz.
+        komut[komut.index('-netdev')+1] = 'user,id=lan,restrict=on'
+        # Firmware'in IPv4/IPv6 sürelerini konuk saatinde tüket.
+        komut += ['-icount', 'shift=5,align=off,sleep=off']
+        disk = dizin/'usb.img'
+        hazirla_uefi(disk, w/'esp/EFI/BOOT/BOOTX64.EFI', w/'k.elf')
+        komut += ['-drive', f'if=none,file={disk},format=raw,id=u',
+                  '-device', 'usb-storage,drive=u,bus=x.0,bootindex=2']
     with qemu_pty(dizin, komut) as (_, qmp, hedef), (dizin/'seri.jsonl').open('w', encoding='utf-8') as log:
         with SeriKosucu(hedef, log) as seri:
             bas = time.monotonic()
             qmp.call('cont')
+            if kip == 'usb':
+                veri = seri.bekle(sure=120)
+                assert b'Start PXE over IPv4' in veri, veri[:400]
+                assert veri.index(b'PXE-E16: No valid offer') < veri.index(b'USB HARDDRIVE')
+                assert b'KEMGU EFI TFTP BASLA' not in veri
+                assert veri.count(b'KEMGU EFI GIRIS') == 1 and b'KEMGU EFI SONRASI' in veri
+                assert b'\nusb-ok\n' in seri.komut('echo usb-ok')
+                print(w.name, kip, round(time.monotonic()-bas, 2), 'sn OK', flush=True)
+                return
             if kip == 'saglam':
                 veri = seri.bekle(sure=75)
                 assert b'KEMGU EFI AG IMZA OK' in veri and b'KEMGU EFI SONRASI' in veri
@@ -71,4 +90,4 @@ def main(kipler):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or ['saglam', 'imza', 'imzasiz', 'govde'])
+    main(sys.argv[1:] or ['saglam', 'imza', 'imzasiz', 'govde', 'usb'])
