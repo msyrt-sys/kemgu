@@ -108,3 +108,9 @@ içinde. Genel envanter toplamı 91 kaynak, 133 blok.
 build/d58-yuk-quv4oew6, CPU 0 ve 1, iki QEMU TCG yük konuğu,
 doluluk %100. G6 15,28 sn, HTML 3,80 sn, CSS 10,72 sn, envanter
 0,61 sn. Tümü geçti. Her günlükte ilk OK işaretinin silinmesi reddedildi.
+
+## 15 · T1 kılavuzu ve sınır tutarlılığı · 02.05
+
+15 bütçenin tamamı belge ile eşleşti. BAYT satırını 65535 yapan
+mutasyon rc 1. Lint eski Dalga 43 listesinde yeni görev dosyasını
+tanımadı. Teslim denetiminde değişmez başlangıç kaydı eklenecek.

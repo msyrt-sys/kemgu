@@ -3104,3 +3104,4 @@ test-dalga59: dalga59-envanter
 dalga59-envanter:
 	@python3 -B tools/kapi/guvensiz.py
 	@python3 -B tests/drivers/tarayici/envanter.py
+	@python3 -B tests/drivers/tarayici/belge.py
