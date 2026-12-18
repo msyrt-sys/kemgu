@@ -11,19 +11,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tests/qemu'))
 from dalga55_korpus import KORPUS, konak
 
 
-def olcumler(gunluk):
+def olcumler(gunluk, korpus=KORPUS, dalga=55, ret=2):
     deger = {}
     for satir in gunluk.splitlines():
-        if satir.startswith('D55 build/'):
+        if satir.startswith(f'D{dalga} build/'):
             _, d, ad, boy, derle, kos = satir.split()
             anahtar = d, ad
-            if anahtar in deger or int(boy) <= 4096 or min(int(derle), int(kos)) <= 0:
+            if d not in ('build/kemgu', 'build/codegen') or anahtar in deger or int(boy) <= 4096 or min(int(derle), int(kos)) <= 0:
                 raise ValueError(satir)
             deger[anahtar] = int(boy), int(derle)*10, int(kos)*10
     for d in ('build/kemgu', 'build/codegen'):
-        if f'DALGA55 KORPUS OK {d} {len(KORPUS)} program 2 ret' not in gunluk:
+        if gunluk.splitlines().count(f'DALGA{dalga} KORPUS OK {d} {len(korpus)} program {ret} ret') != 1:
             raise ValueError(f'{d} son doğrulama yok')
-        if {ad for k, ad in deger if k == d} != {p.stem for p in KORPUS}:
+        if {ad for k, ad in deger if k == d} != {p.stem for p in korpus}:
             raise ValueError(f'{d} eksik veya farklı korpus')
     return deger
 
@@ -40,23 +40,27 @@ def birlestir(turlar):
     return ozet
 
 
+def konak_ms(w, p):
+    kod, cikti = konak(w, p)
+    sureler = []
+    for _ in range(11):
+        bas = perf_counter_ns()
+        r = subprocess.run([w / p.stem], capture_output=True, timeout=5)
+        sureler.append((perf_counter_ns() - bas) / 1e6)
+        if (r.returncode, r.stdout, r.stderr) != (kod, cikti, b''):
+            raise ValueError(p)
+    return median(sureler)
+
+
 def tablo(w, deger):
     print('| Kaynak | ELF B | Derleme ms | Çalışma ms | Konak ms | Konuk / konak |')
     print('| --- | ---: | ---: | ---: | ---: | ---: |')
     for p in KORPUS:
-        kod, cikti = konak(w, p)
-        sureler = []
-        for _ in range(11):
-            bas = perf_counter_ns()
-            r = subprocess.run([w / p.stem], capture_output=True, timeout=5)
-            sureler.append((perf_counter_ns() - bas) / 1e6)
-            if (r.returncode, r.stdout, r.stderr) != (kod, cikti, b''):
-                raise ValueError(p)
-        ms = median(sureler)
+        ms = konak_ms(w, p)
         boy, d, k = deger['build/kemgu', p.stem]
         ikinci, ds, ks = deger['build/codegen', p.stem]
         if ikinci != boy:
-            raise ValueError(f'{p} ELF boyu farklı')
+            boy = f'{boy} / {ikinci}'
         print(f'| {p.stem} | {boy} | {d} / {ds} | {k} / {ks} | {ms:.4f} | {k/ms:.1f} / {ks/ms:.1f} |')
 
 

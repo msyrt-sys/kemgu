@@ -49,7 +49,7 @@ sxtw x0, w0"#
         kat_satir("Kullanim: kemgu --llvm <MiniFS-adi>"); kat_cik(2,sonuc); ver;
     }
     değişken ad: metin=kat_metin(yol);
-    değişken okunan: metin=kdl_dosya_oku(ad);
+    değişken okunan: metin=kat_ana_kaynak(ad);
     eğer kat_okuma_hatasi {
         kat_satir("kemgu: kaynak okunamadi"); kat_cik(1,sonuc); ver;
     }

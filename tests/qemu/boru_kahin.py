@@ -284,3 +284,5 @@ if __name__ == '__main__':
         elf_kos(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']), BoruConsole)
         from dalga55_korpus import kos as korpus_kos
         korpus_kos(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))
+        from dalga56_korpus import korpus_kos as yeni_korpus
+        yeni_korpus(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))

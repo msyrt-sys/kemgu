@@ -78,6 +78,9 @@ Düzenleyici'de F5  Kayıtlı .kem dosyasını kemgu.elf ve
   ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı
   satırını, çıkış kodunu, ayrılan belleği ve süreyi
   gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler.
+  Kaynakta hata varsa imleç ilk tanıya gider. Dizi ve
+  metin için --ornekler ile kurulan ulke.kem, yazi.kem
+  ve zaman.kem dosyalarını açabilirsiniz.
 
 Düzenleyici'de F7  Kayıtlı .kem dosyasını kemgu.elf
   --check ile denetler. İlk altı tanıdan birine

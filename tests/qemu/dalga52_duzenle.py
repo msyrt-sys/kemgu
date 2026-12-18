@@ -60,7 +60,8 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
     nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
     sata = imaj(w, "kucuk.img", 32 * 2048)
     veri = kur(w, usb, nvme, sata)
-    belge = {"hata.kem": HATALI.encode(), "iyi.kem": (IR_SAGLAM if ir else SAGLAM).encode()}
+    hatali_metin = HATALI.replace('    ver', '    /* ü */ ver') if f5 else HATALI
+    belge = {"hata.kem": hatali_metin.encode(), "iyi.kem": (IR_SAGLAM if ir else SAGLAM).encode()}
     araclar = {"masaustu.elf": masaustu.read_bytes(), "kemgu.elf": kemgu.read_bytes()}
     if f5:
         derle(derleyici, Path("test/kullanici/parcalar/ir_elf.kem"), w / "ir.elf")
@@ -77,7 +78,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
         "": araclar,
     })
     hatali = w / "hata.kem"
-    hatali.write_bytes(HATALI.encode())
+    hatali.write_bytes(hatali_metin.encode())
     kod, satir, sutun = subprocess.check_output(
         ["build/codegen", "--check", "--mimari", "x86_64-none", hatali],
         text=True, encoding="utf-8",
@@ -104,23 +105,29 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             c.vurus("ret")
 
         if ornekler:
-            programlar = {"ebob": 6, "faktor": 120, "fib": 55, "kare": 81, "toplam": 55}
+            programlar = {"ebob": 6, "faktor": 120, "fib": 55, "kare": 81, "toplam": 55,
+                          "ulke": ["Peru", "Türkiye"][-1], "yazi": "KEM" + "GU", "zaman": f"{30+15} dk"}
             for ad, sonuc in programlar.items():
-                if ad == "toplam":
-                    # Dar pencerede son girdi görünür alanın altında.
-                    for _ in range(7):
+                if ad in ("toplam", "ulke", "yazi", "zaman"):
+                    # Son dört dosya dar pencerede görünür alanın altında.
+                    if ad == "toplam":
+                        for _ in range(10):
+                            c.vurus("down")
+                        for _ in range(3):
+                            c.vurus("up")
+                    else:
                         c.vurus("down")
-                    uygulama_hucre(c, 168, 116, "toplam.kem", arka=0x326fb2, satirlar=7)
+                    uygulama_hucre(c, 168, 116, ad + ".kem", arka=0x326fb2, satirlar=7)
                     c.vurus("ret")
                 else:
                     dosya_sec(ad + ".kem")
                 c.vurus("f5")
                 y, dump = uygulama_hucre(c, 104, 108, str(sonuc) + " ", arka=0x28374d, satirlar=24)
                 uygulama_hucre(c, 104, y + 16, "Çıkış 0", arka=0x223249)
-                if f5_ekran and ad == "fib":
+                if f5_ekran and ad in ("fib", "ulke", "yazi", "zaman"):
                     from PIL import Image
                     with Image.open(dump) as resim:
-                        resim.save(f5_ekran)
+                        resim.save(f5_ekran if ad == "fib" else f5_ekran.with_name("11_" + ad + ".png"))
                 c.vurus("f4", "alt")
             c.vurus("esc", "ctrl", "shift")
             kapat(c, konum, esc=False)
@@ -134,15 +141,19 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
         c.vurus("f5" if f5 else "f7")
         y, dump = uygulama_hucre(c, 104, 108, f"{kod}  {satir}:{sutun}", arka=0x28374d, satirlar=24)
         uygulama_hucre(c, 104, y + 16, "Denetim tanıları", arka=0x223249)
-        tikla(c, 110, y + 6)
-        # Tanı sütunu bayt tabanlıdır. Bu satır bütünüyle ASCII'dir.
-        x = 104 + 8 * (int(sutun) - 1)
+        # F5 ilk tanıya kendiliğinden, F7 tıklayınca gitmeli.
+        if not f5:
+            tikla(c, 110, y + 6)
+        sat = hatali_metin.splitlines()[int(satir) - 1]
+        once = sat.encode()[:int(sutun)-1].decode()
+        assert sat[len(once):].startswith('ver ') and (not f5 or 'ü' in once)
+        x = 104 + 8 * len(once)
         satir_y = (108 + 16 * (int(satir) - 1))
         def imlec():
             gen, _, px = screendump(c.q.f, dump, c.q.response)
             ilk = ((satir_y + 15) * gen + x + 7) * 3
             return px[ilk:ilk+3]
-        bekle("Tanıya tıklayınca imleç", imlec, lambda durum: durum == bytes.fromhex("326fb2"), surec=p)
+        bekle("F5 ilk tanı" if f5 else "Tanıya tıklayınca imleç", imlec, lambda durum: durum == bytes.fromhex("326fb2"), surec=p)
         if ekran:
             from PIL import Image
 

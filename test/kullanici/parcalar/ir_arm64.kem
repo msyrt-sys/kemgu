@@ -1,0 +1,280 @@
+// AArch64 küçük uçlu komutlar. Sabit komutların karşılığı clang -target
+// aarch64-unknown-none ile derlenip llvm-objcopy -j .text ile doğrulanır.
+// X0 ifade sonucu, X1 sağ işlenen ya da saklanacak değer. X9..X12 geçici.
+// X29-80..X29-9 gelen X0..X8, X29-88 öncül, X29-96'dan sonra SSA.
+işlev arm(r: &değişken IrOkur,k: tam64) { ir_ekle(r,k,4); }
+işlev arm_sabit(r: &değişken IrOkur,y: tam64,v: tam64) {
+    arm(r,A64_movz_x0_0+y+((v&65535)<<5));
+    değişken i: tam32=1;
+    iken i<4 {
+        değişken a: tam64=(v>>(i*16))&65535;
+        eğer a!=0 { arm(r,A64_movk_x0_0+y+((i olarak tam64)<<21)+(a<<5)); }
+        i=i+1;
+    }
+}
+işlev arm_cerceve(r: &değişken IrOkur,y: tam64,n: tam64) {
+    arm_sabit(r,9,n);
+    arm(r,A64_sub_x0_x29_x9+y);
+}
+işlev arm_yuva(r: &değişken IrOkur,no: tam64,yaz: mantıksal) {
+    arm_cerceve(r,9,96+no*8);
+    eğer yaz { arm(r,A64_str_x0_x9); } değilse { arm(r,A64_ldr_x0_x9); }
+}
+işlev arm_dal_koy(r: &değişken IrOkur,p: tam64,hedef: tam64,komut: tam64) {
+    değişken fark: tam64=hedef-p;
+    // Kod alanının tümü koşullu dalın da erişiminde.
+    eğer fark%4!=0 veya fark< -1048576 veya fark>=1048576 { r.tasdi=doğru; ver; }
+    eğer komut==A64_b veya komut==A64_bl {
+        ir_koy(p,komut+((fark/4)&67108863),4);
+    } değilse { ir_koy(p,komut+(((fark/4)&524287)<<5),4); }
+}
+işlev arm_dal(r: &değişken IrOkur,hedef: tam64,komut: tam64) {
+    değişken p: tam64=r.kod;
+    arm(r,0);
+    eğer değil r.tasdi { arm_dal_koy(r,p,hedef,komut); }
+}
+işlev arm_it(r: &değişken IrOkur) { arm(r,A64_str_x0_sp_eksi16_guncelle); }
+işlev arm_al(r: &değişken IrOkur,y: tam64) { arm(r,A64_ldr_x0_sp_16+y); }
+
+işlev arm_kopya(r: &değişken IrOkur,t: tam64,sifir: mantıksal) {
+    // X0 hedef, X1 kaynak. Kopyadan sonra hedefin adresi korunur.
+    arm(r,A64_mov_x9_x0);
+    arm_sabit(r,10,ir_boy(r,t));
+    eğer sifir { arm(r,A64_strb_wzr_x9_1); }
+    değilse { arm(r,A64_ldrb_w11_x1_1); arm(r,A64_strb_w11_x9_1); }
+    arm(r,A64_subs_x10_x10_1);
+    eğer sifir { arm(r,A64_b_ne_eksi8); } değilse { arm(r,A64_b_ne_eksi12); }
+}
+işlev arm_oku(r: &değişken IrOkur,t: tam64) {
+    eğer t<=8 { arm(r,A64_ldrb_w0_x0); }
+    değilse eğer t==16 { arm(r,A64_ldrh_w0_x0); }
+    değilse eğer t==32 { arm(r,A64_ldr_w0_x0); }
+    değilse eğer t<=65 { arm(r,A64_ldr_x0_x0); }
+    değilse { arm(r,A64_mov_x1_x0); ir_ayir(r,t); arm_kopya(r,t,yanlış); }
+}
+işlev arm_sakla(r: &değişken IrOkur,t: tam64) {
+    eğer t<=8 { arm(r,A64_strb_w1_x0); }
+    değilse eğer t==16 { arm(r,A64_strh_w1_x0); }
+    değilse eğer t==32 { arm(r,A64_str_w1_x0); }
+    değilse eğer t<=65 { arm(r,A64_str_x1_x0); }
+    değilse { arm_kopya(r,t,yanlış); }
+}
+
+işlev arm_islem(r: &değişken IrOkur,t: tam64,op: tam64,k: tam64) -> tam64 {
+    arm(r,A64_mov_x1_x0); arm_al(r,0);
+    değişken genis: tam64=0;
+    eğer t==64 { genis=2147483648; }
+    eğer op==0 {
+        eğer t<=8 { arm(r,A64_uxtb_w0_w0); arm(r,A64_uxtb_w1_w1); }
+        eğer t==16 { arm(r,A64_uxth_w0_w0); arm(r,A64_uxth_w1_w1); }
+        arm(r,A64_cmp_w0_w1+genis);
+        eğer k==4 { arm(r,A64_cset_w0_eq); }
+        değilse eğer k==5 { arm(r,A64_cset_w0_ne); }
+        değilse eğer k==12 { arm(r,A64_cset_w0_lt); }
+        değilse eğer k==13 { arm(r,A64_cset_w0_ge); }
+        değilse eğer k==14 { arm(r,A64_cset_w0_le); }
+        değilse eğer k==15 { arm(r,A64_cset_w0_gt); }
+        değilse eğer k==2 { arm(r,A64_cset_w0_lo); }
+        değilse eğer k==3 { arm(r,A64_cset_w0_hs); }
+        değilse eğer k==6 { arm(r,A64_cset_w0_ls); }
+        değilse { arm(r,A64_cset_w0_hi); }
+        ver 1;
+    }
+    eğer op==1 { arm(r,A64_add_w0_w0_w1+genis); }
+    değilse eğer op==2 { arm(r,A64_sub_w0_w0_w1+genis); }
+    değilse eğer op==3 { arm(r,A64_mul_w0_w0_w1+genis); }
+    değilse eğer op<=5 {
+        arm(r,A64_cmp_w1_0+genis);
+        arm_dal(r,r.panik,A64_b_eq);
+        eğer op==4 { arm(r,A64_sdiv_w0_w0_w1+genis); }
+        değilse {
+            arm(r,A64_sdiv_w9_w0_w1+genis);
+            arm(r,A64_msub_w0_w9_w1_w0+genis);
+        }
+    } değilse {
+        arm(r,A64_cmp_w1_0+genis+(t<<10));
+        arm_dal(r,r.kaydirma,A64_b_hs);
+        eğer op==6 { arm(r,A64_lsl_w0_w0_w1+genis); }
+        değilse eğer op==7 { arm(r,A64_asr_w0_w0_w1+genis); }
+        değilse { arm(r,A64_lsr_w0_w0_w1+genis); }
+    }
+    ver t;
+}
+işlev arm_donustur(r: &değişken IrOkur,t: tam64,h: tam64,isaret: mantıksal) {
+    değişken n: tam64=t;
+    eğer h<t { n=h; }
+    eğer isaret { arm(r,A64_sbfx_x0_x0_0_1+((n-1)<<10)); }
+    değilse { arm(r,A64_ubfx_x0_x0_0_1+((n-1)<<10)); }
+}
+
+// AAPCS64. 16 bayta kadar yapı bir veya iki yazmaç, daha büyüğü
+// kopyaya işaretçi. Sekiz yazmaçtan sonrakiler çağıranın yığınında.
+işlev arm_yer(r: &değişken IrOkur,t: tam64,sira: tam64) -> tam64 {
+    değişken b: tam64=ir_boy(r,t);
+    eğer b>8 ve b<=16 ve sira==7 { ver 8; }
+    ver sira;
+}
+işlev arm_adim(r: &değişken IrOkur,t: tam64) -> tam64 {
+    değişken b: tam64=ir_boy(r,t);
+    eğer b>8 ve b<=16 { ver 2; }
+    ver 1;
+}
+işlev arm_param(r: &değişken IrOkur,i: tam64,t: tam64) {
+    değişken sira: tam64=0;
+    eğer i>=0 {
+        sira=1;
+        değişken a: tam64=0;
+        iken a<i {
+            değişken u: tam64=sis_alan(r.tur,4096+a);
+            sira=arm_yer(r,u,sira)+arm_adim(r,u);
+            a=a+1;
+        }
+        sira=arm_yer(r,t,sira);
+    }
+    eğer sira<8 { arm_cerceve(r,0,80-sira*8); }
+    değilse { arm(r,A64_add_x0_x29_16+((sira-8)<<13)); }
+    eğer t<=65 veya ir_boy(r,t)>16 { arm(r,A64_ldr_x0_x0); }
+}
+işlev arm_parametreler(r: &değişken IrOkur,n: tam64,t: tam64) -> tam64 {
+    değişken sira: tam64=0;
+    değişken i: tam64=0;
+    iken i<n {
+        değişken u: tam64=sis_alan(r.arg,i);
+        sira=arm_yer(r,u,sira)+arm_adim(r,u);
+        i=i+1;
+    }
+    değişken ek: tam64=0;
+    eğer sira>8 { ek=ir_hizala((sira-8)*8,16); arm(r,A64_sub_sp_sp_0+(ek<<10)); }
+    sira=0; i=0;
+    iken i<n {
+        değişken u: tam64=sis_alan(r.arg,i);
+        sira=arm_yer(r,u,sira);
+        arm(r,A64_ldr_x9_sp+(((n-1-i)*2+ek/8)<<10));
+        değişken j: tam64=0;
+        iken j<arm_adim(r,u) {
+            değişken hedef: tam64=sira;
+            eğer hedef>=8 { hedef=10; }
+            eğer u>=66 ve ir_boy(r,u)<=16 { arm(r,A64_ldr_x0_x9+hedef+(j<<10)); }
+            değilse { arm(r,A64_mov_x0_x9+hedef); }
+            eğer sira>=8 { arm(r,A64_str_x10_sp+((sira-8)<<10)); }
+            sira=sira+1; j=j+1;
+        }
+        i=i+1;
+    }
+    eğer t>=66 ve ir_boy(r,t)>16 { arm_cerceve(r,8,r.alan); }
+    ver n*16+ek;
+}
+işlev arm_sonuc(r: &değişken IrOkur,t: tam64) {
+    arm_cerceve(r,9,r.alan);
+    eğer ir_boy(r,t)<=16 {
+        arm(r,A64_str_x0_x9);
+        eğer ir_boy(r,t)>8 { arm(r,A64_str_x1_x9_8); }
+    }
+    arm(r,A64_mov_x0_x9);
+}
+işlev arm_don(r: &değişken IrOkur) {
+    eğer r.donus>=66 {
+        değişken n: tam64=ir_boy(r,r.donus);
+        eğer n>16 {
+            arm(r,A64_mov_x1_x0); arm(r,A64_ldur_x0_x29_eksi16);
+            arm_kopya(r,r.donus,yanlış);
+        } değilse {
+            eğer n>8 { arm(r,A64_ldr_x1_x0_8); }
+            arm(r,A64_ldr_x0_x0);
+        }
+    }
+    arm(r,A64_mov_sp_x29); arm(r,A64_ldp_x29_x30_sp_16); arm(r,A64_ret);
+}
+işlev arm_basla(r: &değişken IrOkur) {
+    arm(r,A64_stp_x29_x30_sp_eksi16_guncelle); arm(r,A64_mov_x29_sp);
+    arm(r,A64_movz_x9_0); arm(r,A64_lsl_x9_x9_4);
+    arm(r,A64_sub_sp_sp_x9);
+    arm(r,A64_stp_x0_x1_x29_eksi80); arm(r,A64_stp_x2_x3_x29_eksi64);
+    arm(r,A64_stp_x4_x5_x29_eksi48); arm(r,A64_stp_x6_x7_x29_eksi32);
+    arm(r,A64_stur_x8_x29_eksi16);
+}
+
+// Sabit komut sözcükleri. Değişken alanlar yukarıda eklenir.
+sabit A64_movz_x0_0: tam64=0xd2800000; // movz x0, #0
+sabit A64_movk_x0_0: tam64=0xf2800000; // movk x0, #0
+sabit A64_sub_x0_x29_x9: tam64=0xcb0903a0; // sub x0, x29, x9
+sabit A64_str_x0_x9: tam64=0xf9000120; // str x0, [x9]
+sabit A64_ldr_x0_x9: tam64=0xf9400120; // ldr x0, [x9]
+sabit A64_bl: tam64=0x94000000; // bl .
+sabit A64_str_x0_sp_eksi16_guncelle: tam64=0xf81f0fe0; // str x0, [sp, #-16]!
+sabit A64_ldr_x0_sp_16: tam64=0xf84107e0; // ldr x0, [sp], #16
+sabit A64_mov_x9_x0: tam64=0xaa0003e9; // mov x9, x0
+sabit A64_strb_wzr_x9_1: tam64=0x3800153f; // strb wzr, [x9], #1
+sabit A64_ldrb_w11_x1_1: tam64=0x3840142b; // ldrb w11, [x1], #1
+sabit A64_strb_w11_x9_1: tam64=0x3800152b; // strb w11, [x9], #1
+sabit A64_subs_x10_x10_1: tam64=0xf100054a; // subs x10, x10, #1
+sabit A64_b_ne_eksi8: tam64=0x54ffffc1; // b.ne .-8
+sabit A64_b_ne_eksi12: tam64=0x54ffffa1; // b.ne .-12
+sabit A64_ldrb_w0_x0: tam64=0x39400000; // ldrb w0, [x0]
+sabit A64_ldrh_w0_x0: tam64=0x79400000; // ldrh w0, [x0]
+sabit A64_ldr_w0_x0: tam64=0xb9400000; // ldr w0, [x0]
+sabit A64_ldr_x0_x0: tam64=0xf9400000; // ldr x0, [x0]
+sabit A64_mov_x1_x0: tam64=0xaa0003e1; // mov x1, x0
+sabit A64_strb_w1_x0: tam64=0x39000001; // strb w1, [x0]
+sabit A64_strh_w1_x0: tam64=0x79000001; // strh w1, [x0]
+sabit A64_str_w1_x0: tam64=0xb9000001; // str w1, [x0]
+sabit A64_str_x1_x0: tam64=0xf9000001; // str x1, [x0]
+sabit A64_uxtb_w0_w0: tam64=0x53001c00; // uxtb w0, w0
+sabit A64_uxtb_w1_w1: tam64=0x53001c21; // uxtb w1, w1
+sabit A64_uxth_w0_w0: tam64=0x53003c00; // uxth w0, w0
+sabit A64_uxth_w1_w1: tam64=0x53003c21; // uxth w1, w1
+sabit A64_cmp_w0_w1: tam64=0x6b01001f; // cmp w0, w1
+sabit A64_cset_w0_eq: tam64=0x1a9f17e0; // cset w0, eq
+sabit A64_cset_w0_ne: tam64=0x1a9f07e0; // cset w0, ne
+sabit A64_cset_w0_lt: tam64=0x1a9fa7e0; // cset w0, lt
+sabit A64_cset_w0_ge: tam64=0x1a9fb7e0; // cset w0, ge
+sabit A64_cset_w0_le: tam64=0x1a9fc7e0; // cset w0, le
+sabit A64_cset_w0_gt: tam64=0x1a9fd7e0; // cset w0, gt
+sabit A64_cset_w0_lo: tam64=0x1a9f27e0; // cset w0, lo
+sabit A64_cset_w0_hs: tam64=0x1a9f37e0; // cset w0, hs
+sabit A64_cset_w0_ls: tam64=0x1a9f87e0; // cset w0, ls
+sabit A64_cset_w0_hi: tam64=0x1a9f97e0; // cset w0, hi
+sabit A64_add_w0_w0_w1: tam64=0x0b010000; // add w0, w0, w1
+sabit A64_sub_w0_w0_w1: tam64=0x4b010000; // sub w0, w0, w1
+sabit A64_mul_w0_w0_w1: tam64=0x1b017c00; // mul w0, w0, w1
+sabit A64_cmp_w1_0: tam64=0x7100003f; // cmp w1, #0
+sabit A64_b_eq: tam64=0x54000000; // b.eq .
+sabit A64_sdiv_w0_w0_w1: tam64=0x1ac10c00; // sdiv w0, w0, w1
+sabit A64_sdiv_w9_w0_w1: tam64=0x1ac10c09; // sdiv w9, w0, w1
+sabit A64_msub_w0_w9_w1_w0: tam64=0x1b018120; // msub w0, w9, w1, w0
+sabit A64_b_hs: tam64=0x54000002; // b.hs .
+sabit A64_lsl_w0_w0_w1: tam64=0x1ac12000; // lsl w0, w0, w1
+sabit A64_asr_w0_w0_w1: tam64=0x1ac12800; // asr w0, w0, w1
+sabit A64_lsr_w0_w0_w1: tam64=0x1ac12400; // lsr w0, w0, w1
+sabit A64_sbfx_x0_x0_0_1: tam64=0x93400000; // sbfx x0, x0, #0, #1
+sabit A64_ubfx_x0_x0_0_1: tam64=0xd3400000; // ubfx x0, x0, #0, #1
+sabit A64_add_x0_x29_16: tam64=0x910043a0; // add x0, x29, #16
+sabit A64_sub_sp_sp_0: tam64=0xd10003ff; // sub sp, sp, #0
+sabit A64_ldr_x9_sp: tam64=0xf94003e9; // ldr x9, [sp]
+sabit A64_mov_x0_x9: tam64=0xaa0903e0; // mov x0, x9
+sabit A64_str_x10_sp: tam64=0xf90003ea; // str x10, [sp]
+sabit A64_str_x1_x9_8: tam64=0xf9000521; // str x1, [x9, #8]
+sabit A64_ldur_x0_x29_eksi16: tam64=0xf85f03a0; // ldur x0, [x29, #-16]
+sabit A64_ldr_x1_x0_8: tam64=0xf9400401; // ldr x1, [x0, #8]
+sabit A64_mov_sp_x29: tam64=0x910003bf; // mov sp, x29
+sabit A64_ldp_x29_x30_sp_16: tam64=0xa8c17bfd; // ldp x29, x30, [sp], #16
+sabit A64_ret: tam64=0xd65f03c0; // ret
+sabit A64_stp_x29_x30_sp_eksi16_guncelle: tam64=0xa9bf7bfd; // stp x29, x30, [sp, #-16]!
+sabit A64_mov_x29_sp: tam64=0x910003fd; // mov x29, sp
+sabit A64_movz_x9_0: tam64=0xd2800009; // movz x9, #0
+sabit A64_lsl_x9_x9_4: tam64=0xd37ced29; // lsl x9, x9, #4
+sabit A64_sub_sp_sp_x9: tam64=0xcb2963ff; // sub sp, sp, x9
+sabit A64_stp_x0_x1_x29_eksi80: tam64=0xa93b07a0; // stp x0, x1, [x29, #-80]
+sabit A64_stp_x2_x3_x29_eksi64: tam64=0xa93c0fa2; // stp x2, x3, [x29, #-64]
+sabit A64_stp_x4_x5_x29_eksi48: tam64=0xa93d17a4; // stp x4, x5, [x29, #-48]
+sabit A64_stp_x6_x7_x29_eksi32: tam64=0xa93e1fa6; // stp x6, x7, [x29, #-32]
+sabit A64_stur_x8_x29_eksi16: tam64=0xf81f03a8; // stur x8, [x29, #-16]
+sabit A64_add_x0_x0_0: tam64=0x91000000; // add x0, x0, #0
+sabit A64_add_sp_sp_0: tam64=0x910003ff; // add sp, sp, #0
+sabit A64_ldur_x9_x29_eksi88: tam64=0xf85a83a9; // ldur x9, [x29, #-88]
+sabit A64_cmp_x9_0: tam64=0xf100013f; // cmp x9, #0
+sabit A64_b_ne: tam64=0x54000001; // b.ne .
+sabit A64_stur_x0_x29_eksi88: tam64=0xf81a83a0; // stur x0, [x29, #-88]
+sabit A64_cmp_w0_0: tam64=0x7100001f; // cmp w0, #0
+sabit A64_brk_0: tam64=0xd4200000; // brk #0
+sabit A64_b: tam64=0x14000000; // b .

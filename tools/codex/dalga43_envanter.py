@@ -27,6 +27,7 @@ GOREVLER = {
     'otomasyon/chatgpt/CODEX_GOREV_53.md': 'deb729ff',
     'otomasyon/chatgpt/CODEX_GOREV_54.md': '7515ab06',
     'otomasyon/chatgpt/CODEX_GOREV_55.md': 'c4f44e06',
+    'otomasyon/chatgpt/CODEX_GOREV_56.md': 'dc0fedd4',
 }
 
 

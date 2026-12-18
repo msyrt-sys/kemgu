@@ -1,0 +1,155 @@
+"""ARM virt: konukta IR → ELF, QMP ile teslim, ikinci konukta ELF yürütme."""
+from pathlib import Path
+import argparse
+import re
+import struct
+import subprocess
+
+from arm_deney_derle import deney_derle
+from arm_smp_kahin import makine
+from bekle import bekle
+from calisma_dizini import calisma_dizini
+from dalga52_arm_token import BAS, SON, ORTAK, disk_yaz, nesne
+from dalga53_arm_llvm import elf_derle, GIRIS
+from dalga55_ir import hedef_retleri
+from dalga55_korpus import KORPUS, konak
+from dalga56_korpus import RED, kaynaklar
+from dalga56_sinir import konak_panik, sinirlar
+from ir_calisma import calistir, hazirla
+from qemu_arm import hizlandirici
+from smp_kahin import bellek
+
+PARCA = Path('test/kullanici/parcalar')
+TABAN = 0x54000000
+# runtime/kem_mmu.kem KMMU_OZEL_PA + runtime/kem_elf.kem KELF_AS * KELF_2MB.
+SAYFA = 0x47400000 + 4 * 2097152
+CIKTI = SAYFA + 0x541a0000 - TABAN
+
+
+def bolumler(veri):
+    tip, mimari, surum, giris, ph = struct.unpack_from('<HHIQQ', veri, 16)
+    assert veri.startswith(b'\x7fELF\x02\x01\x01')
+    assert (tip, mimari, surum, giris) == (2, 183, 1, TABAN)
+    boy, n = struct.unpack_from('<HH', veri, 54)
+    assert boy == 56 and 1 <= n <= 16 and ph + n * boy <= len(veri)
+    for i in range(n):
+        tur, izin, ofset, va, _, dosya, bellek_boy, _ = struct.unpack_from('<II6Q', veri, ph+i*boy)
+        if tur == 1:
+            assert izin in (4, 5, 6) and TABAN <= va <= va + bellek_boy <= TABAN + 0xf0000
+            assert dosya <= bellek_boy and ofset + dosya <= len(veri)
+            yield izin, ofset, va, dosya
+
+
+def derle(w, d):
+    arac = w / 'ir.kem'
+    parcalar = [*ORTAK, PARCA / 'ir_elf.kem', PARCA / 'ir_arm64.kem', PARCA / 'ir_arm_giris.kem']
+    arac.write_bytes(b'\n'.join(p.read_bytes() for p in parcalar) + hazirla(w, d, ORTAK, True))
+    kod = nesne(w, d, arac, 'ir', ek=('-mgeneral-regs-only',))
+    girdi = w / 'girdi.S'
+    girdi.write_text('.section .rodata\n.balign 8\n.global ir_girdi\nir_girdi:\n.space 65544\n',
+                     encoding='utf-8')
+    calistir('clang', '-target', 'aarch64-unknown-none', '-c', girdi, '-o', w / 'girdi.o')
+    elf = w / 'ir.elf'
+    calistir('ld.lld', '-m', 'aarch64linux', '-z', 'max-page-size=4096', '-T', 'linker/user-aarch64.ld',
+             '--gc-sections', '-o', elf, kod, w / 'paket.o', w / 'girdi.o')
+    return girdi_bul(elf)
+
+
+def girdi_bul(elf):
+    adres, = re.findall(rb'^(\w+) R ir_girdi$', calistir('llvm-nm', elf), re.M)
+    a = int(adres, 16)
+    veri = elf.read_bytes()
+    yer, = (ofset + a - va for izin, ofset, va, boy in bolumler(veri)
+            if izin == 4 and va <= a and a + 65544 <= va + boy)
+    return veri, yer
+
+
+def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir'):
+    w.mkdir()
+    disk = w / 'disk.img'
+    disk_yaz(disk, veri, b'', kip, b'KAYN')
+    if kip == b'--llvm':
+        with disk.open('r+b') as f:
+            f.seek(3584+31)
+            f.write(bytes([56]))
+    with makine(w, cekirdek, None, 1, hiz, 3, disk=disk, netdev=None) as (q, p, seri):
+        bitis = re.compile(SON + rb'\n(\d+)\n')
+        ham = bekle(w.name, seri.read_bytes, lambda b: bitis.search(b) or b'ARM TOKEN HATA' in b,
+                    sure=18, surec=p)
+        assert bitis.search(ham) and ham.count(BAS) == 1, (w, ham[-250:])
+        cikti = ham.split(BAS+b'\n', 1)[1].split(SON+b'\n', 1)[0]
+        kod = int(bitis.search(ham)[1])
+        if uret and kod > 1:
+            assert 4096 < kod <= 266240 and not cikti, (kod, cikti)
+            elf = bellek(q, w, CIKTI, kod)
+            assert list(bolumler(elf)) == [(5, 4096, TABAN, kod-4096)]
+            return 0, elf
+        if uret:
+            assert not any(bellek(q, w, CIKTI, 64)), 'Ret sonrası ELF başlığı'
+        return kod, cikti
+
+
+def kos(w, d, sec, cekirdek=None):
+    veri, yer = derle(w, d)
+    on, taban = girdi_bul(elf_derle(w, d, GIRIS, girdi=w / "girdi.o"))
+    calisma = w / 'kdl_runtime.o'
+    calistir('cc', '-std=c11', '-O0', '-c', 'runtime/kdl_runtime.c', '-o', calisma)
+    if cekirdek is None:
+        cekirdek = deney_derle(w, 'dalga52_arm_token_konuk.kem', derleyici=Path(d))
+    hiz = hizlandirici()
+    yollar = [*KORPUS, *kaynaklar(w)]
+    ret = []
+    for ad, metin in RED.items():
+        p = w / (ad + '.kem')
+        p.write_text(metin, encoding='utf-8')
+        ret.append(p)
+    panik = []
+    for i, metin in enumerate(sinirlar()):
+        p = w / f'panik{i}.kem'
+        p.write_text(metin, encoding='utf-8')
+        panik.append(p)
+    ornek = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', KORPUS[1]])
+    for ad, (girdi, tani) in hedef_retleri(ornek, b'aarch64', b'x86_64').items():
+        arac = bytearray(veri)
+        struct.pack_into('<Q', arac, yer, len(girdi))
+        arac[yer+8:yer+8+len(girdi)] = girdi
+        durum = calistir_elf(w / ('hedef-' + ad), cekirdek, hiz, arac, True)
+        assert durum == (1, tani), (ad, durum[0], len(durum[1]))
+    print('ARM56 dört hedef reddi geçti', d, flush=True)
+    sayi = 0
+    for p in [*yollar, *ret, *panik]:
+        if sec and p.stem not in sec:
+            continue
+        ir = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', p])
+        assert 0 < len(ir) <= 65536
+        src = p.read_bytes()
+        assert 0 < len(src) < 65536 and 0 not in src
+        derleyici = bytearray(on)
+        derleyici[taban+8:taban+8+len(src)] = src
+        kod, uretilen = calistir_elf(w / (p.stem + '-llvm'), cekirdek, hiz, derleyici, kip=b'--llvm')
+        assert kod == 0 and uretilen == ir, (p, kod, len(uretilen), len(ir), uretilen[:100])
+        # Yalnız salt okunur girdi alanı doldurulur. Çevirici tüm vakalarda aynı.
+        arac = bytearray(veri)
+        struct.pack_into('<Q', arac, yer, len(ir))
+        arac[yer+8:yer+8+len(ir)] = uretilen
+        kod, sonuc = calistir_elf(w / (p.stem + '-uret'), cekirdek, hiz, arac, True)
+        if p in ret:
+            assert kod == 1 and sonuc.startswith(b'ir_elf: desteklenmeyen IR\n'), (p, kod)
+        else:
+            assert kod == 0, (p, sonuc[:160])
+            beklenen = (konak_panik if p in panik else konak)(w, p, calisma)
+            gercek = calistir_elf(w / (p.stem + '-kos'), cekirdek, hiz, sonuc)
+            assert gercek == beklenen, (p, gercek, beklenen)
+        print('ARM56', d, p.stem, len(ir), len(sonuc), flush=True)
+        sayi += 1
+    assert sayi == (len(set(sec)) if sec else len(yollar)+len(ret)+len(panik))
+    print('DALGA56 ARM OK', d, hiz, sayi, flush=True)
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('derleyici')
+    ap.add_argument('sec', nargs='*')
+    a = ap.parse_args()
+    with calisma_dizini(prefix='d56-arm-') as tmp:
+        kos(Path(tmp).resolve(), a.derleyici, a.sec)

@@ -24,9 +24,14 @@ KAYNAKLAR = {
 }
 
 
-def elf_derle(w, derleyici, giris):
+def elf_derle(w, derleyici, giris, *, girdi=None):
     arac_kaynak = w / 'llvm-arac.kem'
     arac_kaynak.write_bytes(b'\n'.join(p.read_bytes() for p in (*ORTAK, RUNTIME, KEMGU_METIN_ABI)))
+    with arac_kaynak.open('ab') as f:
+        if girdi is None:
+            f.write('\nçıplak işlev kat_ana_kaynak(ad: metin) -> metin { ver kdl_dosya_oku(ad); }\n'.encode())
+        else:
+            f.write(Path('test/kullanici/parcalar/ir_arm_kaynak.kem').read_bytes())
     derleyici_kaynak = w / 'llvm-surucu.kem'
     derleyici_kaynak.write_bytes(KEMGU_SURUCU.read_bytes() + giris.read_bytes())
     ek = ('-mgeneral-regs-only',)
@@ -34,6 +39,8 @@ def elf_derle(w, derleyici, giris):
     surucu_nesne = nesne(w, derleyici, derleyici_kaynak, 'surucu', ek=ek)
     subprocess.run([arac('llvm-objcopy'), '--keep-global-symbol', 'kemgu_arm_llvm_main', surucu_nesne], check=True)
     nesneler = [arac_nesne, surucu_nesne]
+    if girdi is not None:
+        nesneler.append(girdi)
     for kaynak in (KEMGU_KESIR_ABI, KEMGU_ONDALIK):
         sonuc = w / (kaynak.stem + '.o')
         subprocess.run([arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib',
@@ -55,7 +62,7 @@ def elf_derle(w, derleyici, giris):
     return elf
 
 
-def kos(w, derleyici, giris):
+def kos(w, derleyici, giris, ir=False):
     elf = elf_derle(w, derleyici, giris)
     cekirdek = deney_derle(w, 'dalga52_arm_token_konuk.kem', derleyici=Path(derleyici))
     bicim = hizlandirici()
@@ -93,12 +100,18 @@ def kos(w, derleyici, giris):
             assert veri == beklenen, (ad, len(veri), len(beklenen), veri[:160], beklenen[:160])
             bekle(ad + ' çıkış kodu', seri.read_bytes, lambda b: bitis in b, sure=3, surec=p)
     print(f'DALGA53 ARM LLVM OK {derleyici} {bicim}', flush=True)
+    if ir:
+        from dalga56_arm import kos as ir_kos
+        alt = w.resolve() / 'ir'
+        alt.mkdir()
+        ir_kos(alt, derleyici, [], cekirdek.resolve())
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('derleyici')
     p.add_argument('--giris', type=Path, default=GIRIS)
+    p.add_argument('--ir', action='store_true')
     a = p.parse_args()
     with calisma_dizini(prefix='d53-arm-ir-') as tmp:
-        kos(Path(tmp), a.derleyici, a.giris)
+        kos(Path(tmp), a.derleyici, a.giris, a.ir)

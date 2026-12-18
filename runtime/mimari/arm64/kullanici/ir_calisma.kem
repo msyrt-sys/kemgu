@@ -1,0 +1,52 @@
+// Model B başlangıcında X2 sonuç sözcüğü, X3 yazı için SVC sayfası.
+küresel değişken ir_durum: tam64=0;
+küresel değişken ir_svc: tam64=0;
+çıplak işlev ir_kur(kip: tam64,yol: tam64,durum: tam64,tampon: tam64) {
+    ir_durum=durum;
+    ir_svc=tampon;
+    kem_heap_kur(0x54111000,0x541f0000);
+}
+çıplak işlev ir_cikis(kod: tam64) {
+    değişken p: *tam64=ir_durum olarak *tam64;
+    *p=kod&255;
+    kul_afd_svc(13,kod&255,0,0);
+    // SVC ölü işaretini koyar. Zamanlayıcı devralana dek dönme.
+    iken doğru { }
+}
+çıplak işlev ir_yazi(m: metin) {
+    değişken adres: *tam64=(&m) olarak *tam64;
+    eğer *adres==0 { m="(bos)"; }
+    değişken n: tam64=metin_uzunluk(m) olarak tam64;
+    değişken i: tam64=0;
+    iken i<n {
+        değişken a: tam64=n-i;
+        eğer a>1024 { a=1024; }
+        memcpy(ir_svc olarak *tam8,(*adres+i) olarak *tam8,a);
+        kem_bayt_yaz(ir_svc+a,0);
+        kul_afd_svc(5,ir_svc,0,0);
+        i=i+a;
+    }
+}
+çıplak işlev kdl_yazdir_satir() { kul_afd_svc(7,0,0,0); }
+çıplak işlev kdl_yazdir_metin(m: metin) { ir_yazi(m); kdl_yazdir_satir(); }
+çıplak işlev kdl_yazdir_hata(m: metin) { kdl_yazdir_metin(m); }
+çıplak işlev kdl_yaz_tam64(v: tam64) { ir_yazi(tam_metin(v)); }
+çıplak işlev kdl_yaz_tam(v: tam32) { kdl_yaz_tam64(v olarak tam64); }
+çıplak işlev kdl_yazdir_tam64(v: tam64) { kdl_yaz_tam64(v); kdl_yazdir_satir(); }
+çıplak işlev kdl_yazdir_tam(v: tam32) { kdl_yazdir_tam64(v olarak tam64); }
+çıplak işlev kem_uart_bayt(b: tam32) {
+    kem_bayt_yaz(ir_svc,b);
+    kem_bayt_yaz(ir_svc+1,0);
+    kul_afd_svc(5,ir_svc,0,0);
+    eğer b==10 { ir_cikis(134); }
+}
+çıplak işlev kdl_panik(m: metin) {
+    ir_yazi("PANIK: "); kdl_yazdir_metin(m); ir_cikis(134);
+}
+çıplak işlev ir_sifir() { kdl_panik("sifira bolme"); }
+çıplak işlev ir_kaydir() { kdl_panik("kaydirma miktari gecersiz"); }
+çıplak işlev kdl_mimari_dizi_oob(i: tam32,boyut: tam32) {
+    ir_yazi("PANIK: dizi sınır ihlali (i="); kdl_yaz_tam(i);
+    ir_yazi(", boyut="); kdl_yaz_tam(boyut); kdl_yazdir_metin(")");
+    ir_cikis(134);
+}

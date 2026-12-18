@@ -17,20 +17,20 @@ KORPUS = [Path('test/cg_korpus', ad + '.kem') for ad in (
     'cg1_bolme', 'cg1_mod', 'cg4_elseif', 'cg6_i64param', 'cg6_tam64',
 )] + [Path('test/ornekler', ad + '.kem') for ad in ('dongu_toplam', 'toplama')]
 RED = {'ret1': 'işlev main() -> tam32 { değişken x: kesirli32 = 0.5; ver 0; }',
-       'ret2': 'işlev main() -> tam32 { ver metin_uzunluk("abc"); }'}
+       'ret2': 'işlev main() -> tam32 { ver metin_uzunluk(metin_kirp(" abc ")); }'}
 
 
-def konak(w, kaynak):
+def konak(w, kaynak, calisma='build/kdl_runtime.o'):
     exe = w / kaynak.stem
     ir = subprocess.check_output(['build/codegen', '--llvm', kaynak])
-    subprocess.run(['clang', '-O0', '-x', 'ir', '-', '-x', 'none', 'build/kdl_runtime.o',
+    subprocess.run(['clang', '-O0', '-x', 'ir', '-', '-x', 'none', calisma,
                     '-o', exe], input=ir, check=True)
     r = subprocess.run([exe], capture_output=True, timeout=5)
     assert r.returncode >= 0 and not r.stderr, (kaynak, r)
     return r.returncode, r.stdout
 
 
-def kos(w, d):
+def kos(w, d, korpus=KORPUS, red=RED):
     programlar = {}
     for ad, kaynak in [('kemgu', 'test/kullanici/kemgu.kem'),
                        ('ir', 'test/kullanici/parcalar/ir_elf.kem'),
@@ -38,30 +38,49 @@ def kos(w, d):
         elf = w / (ad + '.elf')
         derle(d, Path(kaynak), elf)
         programlar[elf.name] = elf.read_bytes()
-    yollar = {f'd{i}': yol for i, yol in enumerate(KORPUS)}
+    yollar = {f'd{i}': yol for i, yol in enumerate(korpus)}
     dosya = {ad + '.kem': yol.read_bytes() for ad, yol in yollar.items()}
-    dosya.update({ad + '.kem': kaynak.encode() for ad, kaynak in RED.items()})
+    dosya.update({ad + '.kem': kaynak.encode() for ad, kaynak in red.items()})
+    ret_ir = {}
+    for ad in red:
+        kaynak = w / (ad + '.kem')
+        kaynak.write_bytes(dosya[kaynak.name])
+        ret_ir[ad] = llvm(kaynak)
+    # Kısa gruplar klavye maliyetini düşürür. Her satır ayrı süreçtir.
+    gruplar = []
+    # Dalga 56'da dört büyük örnek iki CPU'luk yükte komut süresini aşıyor.
+    adet = 4 if korpus is KORPUS else 2
+    for i in range(0, len(yollar), adet):
+        grup = list(yollar)[i:i+adet]
+        betik = f'olc{i}.ks'
+        dosya[betik] = ''.join(f'calistir /ev/bin/olc.elf {ad}\n' for ad in grup).encode()
+        gruplar.append((betik, grup))
     beklenen = {ad: konak(w, yol) for ad, yol in yollar.items()}
     assert any(cikti for _, cikti in beklenen.values())
     usb, nvme, sata = imajlar(w, programlar, dosyalar=dosya)
     sure = {}
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = BoruConsole(w, q, p, ser)
-        for ad, (kod, _) in beklenen.items():
+        for betik, grup in gruplar:
             def sonuc(ham):
-                m = re.fullmatch(rb'(\d+)\n(\d+)\n(\d+)\n\[olc.elf pid=\d+ cikis=0\]\n', ham)
-                assert m and int(m[3]) == kod, (ad, kod, ham)
-                sure[ad] = tuple(map(int, m.groups()[:2]))
-            c.run('calistir /ev/bin/olc.elf ' + ad, sonuc)
+                for ad in grup:
+                    m = re.match(rb'(\d+)\n(\d+)\n(\d+)\n\[olc.elf pid=\d+ cikis=0\]\n', ham)
+                    assert m and int(m[3]) == beklenen[ad][0], (ad, beklenen[ad][0], ham)
+                    sure[ad] = tuple(map(int, m.groups()[:2]))
+                    ham = ham[m.end():]
+                assert not ham, ham
+            c.run('calistir /ev/veri/' + betik, sonuc)
+
         def ret(ham):
             assert re.fullmatch(rb'\[olc.elf pid=\d+ cikis=4\]\n', ham), ham
-        for ad in RED:
+        for ad in red:
             c.run('calistir /ev/bin/olc.elf ' + ad, ret)
         c.shutdown()
     fat = Fat(usb[1].read())
-    for ad in RED:
+    for ad in red:
+        assert icerik(fat, ad + '.ll') == ret_ir[ad], ad
         assert ad.upper() + '.ELF' not in {s.upper() for s in fat.directory(fat.root)}
-        assert icerik(fat, ad + '.log').startswith(b'ir_elf: desteklenmeyen IR\n')
+        assert re.fullmatch(rb'ir_elf: desteklenmeyen IR\n\d+\n[^\n]+\n', icerik(fat, ad + '.log'))
     for ad, yol in yollar.items():
         assert icerik(fat, ad + '.ll') == llvm(yol), yol
         cikti = ad + '.out'
@@ -70,8 +89,9 @@ def kos(w, d):
         elf = w / (ad + '.elf')
         elf.write_bytes(icerik(fat, elf.name))
         denetle(elf)
-        print('D55', d, yol.stem, elf.stat().st_size, *sure[ad], flush=True)
-    print('DALGA55 KORPUS OK', d, len(yollar), 'program', len(RED), 'ret')
+        print('D55' if korpus is KORPUS else 'D56', d, yol.stem, elf.stat().st_size, *sure[ad], flush=True)
+    print('DALGA55 KORPUS OK' if korpus is KORPUS else 'DALGA56 KORPUS OK',
+          d, len(yollar), 'program', len(red), 'ret')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,49 @@
+// MiniFS tek sektör sınırını aşan LLVM metni, araç ELF'inin
+// salt okunur bölümündeki 8 bayt boy + 65536 bayt girdiden okunur.
+çıplak işlev sis_alan(p: tam64,i: tam64) -> tam64 {
+    değişken v: *tam64=(p+i*8) olarak *tam64;
+    ver *v;
+}
+çıplak işlev kag_koy(p: tam64,i: tam64,v: tam64) {
+    değişken a: *tam64=(p+i*8) olarak *tam64;
+    *a=v;
+}
+çıplak işlev sis_bayt_al(p: tam64) -> tam32 {
+    değişken v: *dtam8=p olarak *dtam8;
+    ver (*v) olarak tam32;
+}
+çıplak işlev sis_bayt_koy(p: tam64,b: tam32) { kat_bayt(p,b); }
+çıplak işlev kag_ayir(n: tam64) -> tam64 { ver malloc(n) olarak tam64; }
+çıplak işlev kag_satir(s: metin) { kat_satir(s); }
+çıplak işlev sis_bayt_yaz(fd: tam64,b: tam32) { kdl_yaz_karakter(b); kat_bosalt(); }
+çıplak işlev kag_hepsini_yaz(fd: tam64,p: tam64,n: tam64) {
+    değişken i: tam64=0;
+    iken i<n { kdl_yaz_karakter(sis_bayt_al(p+i)); i=i+1; }
+    kat_bosalt();
+}
+çıplak işlev _start(kip: tam64,yol: tam64,sonuc: tam64,svc: tam64) {
+    kat_svc_bellek=svc; kat_tampon=svc;
+    kem_heap_kur(0x54110000,0x541a0000);
+    değişken p: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, ir_girdi
+add $0, $0, :lo12:ir_girdi"# çıktı("=r",&p) }
+    }
+    // Normal işlevin gizli bölgesi X0'da. Girdi, boy ve hedef X1..X3.
+    değişken rho: tam64=kdl_global_bolge_al() olarak tam64;
+    değişken boy: tam64=0;
+    değişken hedef: tam64=0x541a0000;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"bl ir_uret"#
+            çıktı("={x0}",&boy) girdi("{x0}",rho) girdi("{x1}",p+8)
+            girdi("{x2}",sis_alan(p,0)) girdi("{x3}",hedef)
+            bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}")
+            bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}")
+            bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}")
+            bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}")
+            bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}") bozulan("~{cc}") bozulan("~{memory}")
+        }
+    }
+    eğer boy<=0 { kat_cik(1,sonuc); ver; }
+    kat_cik(boy,sonuc);
+}
