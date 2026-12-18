@@ -107,7 +107,7 @@ def konuk(w, derleyici, rt, olc, tekrar):
         for arg, tani, kod in (
             ("--token /ev/yok.kem", b"kemgu: kaynak okunamadi (sinir 1 MiB)\n", 1),
             ("--yok /ev/ornek.kem",
-             b"Kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem> veya kemgu --ornekler <dizin>\n", 2),
+             b"Kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem> veya kemgu --ornekler <dizin> veya kemgu derle <kaynak.kem>\n", 2),
         ):
             c.run(f"calistir {PROGRAM} {arg}", tani + f"[kemgu.elf pid={pid} cikis={kod}]\n".encode())
             pid += 1

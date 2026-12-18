@@ -76,3 +76,11 @@ reddedildi. 41 alanlı IrOkur artık 64 alanlık kayda sığıyor.
 
 Tekrar için `make -f tests/drivers/Makefile.drivers dalga56-oz dalga57-arm-oz`.
 Bu iki hedef beklenen engeli ve kontrol programlarını doğrular.
+
+## Ek havuzdan sonra
+
+x86-64 kabuğunda `kemgu derle x.kem` aynı dizine `x.elf` üretir.
+Ön ucu ve üreticiyi ayrı süreçlerde çağırır. Konak zincirin arasına
+girmez. Dalga 57 tek komut kâhininde iki araçla da üretilen program
+3.75 yazdı ve 42 döndürdü. Kaynak, mevcut ara dosya ve hedef
+korundu. Bu kolaylık üreticinin kendi IR'ındaki engeli gidermez.

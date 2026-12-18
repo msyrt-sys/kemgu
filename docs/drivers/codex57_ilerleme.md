@@ -192,3 +192,11 @@ Spark 76aee385. Aynı commit'te iki ardışık yerel
 dizin 0 → 0. İkisinde APIC ve çocuk süreç şemsiye bütçesi uyarısı,
 ikincide drf_test 0,027 sn (geçmiş medyan 0,018 sn). PR ek havuzdan
 sonra mevcut daldan taslak olarak açılacak.
+
+## Ek 1. Tek komut · 16.31
+
+`kemgu derle x.kem` için iki araçta 3.75 ve çıkış 42, beş olumsuz
+koşul, kaynak ve mevcut hedef koruma, FAT ve ELF kontrolü (ek1q).
+Geçici dosyayı silmeyen sürümde iki diskte de x.ll yakalandı (mek1).
+Ön uç eski kipleri, kullanım ve örnekler geçti (ek1k). Kılavuz ve
+yardım üretildi. Test boru kapısına da bağlı.
