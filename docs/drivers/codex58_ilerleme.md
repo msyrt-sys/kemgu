@@ -242,3 +242,19 @@ ELF önbelleğiyle geçti (tum58.log).
 Ek yük taraması d58-yuk-mgtw3jik, iki CPU ve iki TCG konuğu, doluluk
 %100. Çizim 14,92 sn, yılan 19,51 sn, tablo 17,01 sn, gezgin 39,03 sn,
 G6 araçları 8,76 sn ve 20 PXE açılışı 643,15 sn. Altısı da geçti.
+
+## Ek havuz sonrası teslim
+
+Spark, e0639b8e, her koşudan önce geçici dizinler temizlendi.
+`make -k -j10 --output-sync=target test_tumu_olcum` iki kez sırayla çalıştı.
+
+| Koşu | TSİ, 18–19 Aralık | Süre | Kapı | Çıkış | Geçici dizin |
+|---|---|---:|---:|---:|---|
+| sonTakim1 | 23.17–23.39 | 22 dk 42 sn | 264 | 0 | 0 → 0 |
+| sonTakim2 | 23.39–00.02 | 22 dk 42 sn | 264 | 0 | 0 → 0 |
+
+Her iki günlükte 18 ATLANDI satırı var. Dağılımı ara takım 15 ile aynı.
+Son raporda ARM ağ 424,895 sn, x86 boru 353,519 sn, çekirdek önbelleği
+158,382 sn. APIC ve çok süreç çocuk üst toplamları da süre uyarısı
+verdi. Tavanlar korunuyor. Lint, görev dosyası ve kapsam denetimi geçti.
+58 yolun biri başlangıçtaki değişmemiş görev dosyasıdır.

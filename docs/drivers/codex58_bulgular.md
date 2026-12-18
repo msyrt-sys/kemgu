@@ -53,3 +53,11 @@
 Yazılabilir küresel veri ve `_start` girişi hâlâ gerekli. Ortak
 104834 baytlık sade kaynakta konuk ön ucunun tahsis reddi de sürüyor.
 ELF₁ üretilemedi, ELF₂ ve ELF₃ karşılaştırılamadı.
+
+## Fiziksel doğrulama sınırı
+
+Güç yönetimi yerel WS-Man taklidiyle, SOL bayt akışı yerel soketle,
+gerçek kabuk çıktısı QEMU PTY ile sınandı. Döngü amtterm sürecini güç
+komutundan önce başlatır. AMT oturumunun o anda kurulduğunu bildiren
+ayrı bir onay beklemez. Cihazdaki bağlantı süresi, güç kesintisinde
+SOL sürekliliği ve PCI seri yönlendirmesi fiziksel doğrulama bekliyor.
