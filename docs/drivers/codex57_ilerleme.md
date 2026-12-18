@@ -175,3 +175,10 @@ yeniden üretildi ve birebir aynı kaldı (son13).
 yeniden oluşturuldu (rapor14). x86-64 için 275, ARM64 için 198 işlev.
 Her birinde _start adını main yapan mutasyon reddedildi. Konuk ret
 ofsetleri ve boylar 9. bölümle aynı.
+
+## 15. Teslim denetimi · 15.41
+
+[Bulgu kaydı](codex57_bulgular.md). İlk lint görev dosyasını tanımadı.
+Önceki görevlerle aynı denetimde değişmez 40017f39 kaydı eklendi.
+`make -f tests/drivers/Makefile.drivers lint` geçti. Yedi yasak örnek
+yol kapsam denetiminden geçmedi. Görev dosyası aynen duruyor.
