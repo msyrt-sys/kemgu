@@ -4981,6 +4981,19 @@ işlev belge_derleyici_cikti(b: &değişken MasaBelge,kip: metin,is: tam64,hedef
     ver -1;
 }
 
+// Ayrıntılı süreç listesinde 12. alan, sayfa tabloları dahil
+// ayrılan 4 KiB çerçeveleridir. Çocuğu beklemeden önce örnekle.
+işlev belge_bellek(pid: tam64,is: tam64) -> tam64 {
+    değişken n: tam64=sis_surec_listesi(is,776);
+    değişken i: tam64=0;
+    iken i<n {
+        değişken kayit: tam64=is+i*112;
+        eğer sis_alan(kayit,0)==pid { ver sis_alan(kayit,12)*4; }
+        i=i+1;
+    }
+    ver 0;
+}
+
 işlev belge_surec(program: metin,kip: metin,yol: metin,is: tam64,hedef: tam64,kap: tam64) -> tam64 {
     eğer sis_boru(is)!=0 { ver -1; }
     değişken rd: tam64=sis_alan(is,0); değişken wr: tam64=sis_alan(is,1);
@@ -4991,6 +5004,8 @@ işlev belge_surec(program: metin,kip: metin,yol: metin,is: tam64,hedef: tam64,k
     değişken pid: tam64=sis_baslat_eslemeli(program,is+16,is);
     sis_kapat(wr);
     eğer pid<=0 { sis_kapat(rd); ver -1; }
+    değişken bellek: tam64=0;
+    eğer metin_uzunluk(kip)==0 { bellek=belge_bellek(pid,is); }
     term_sayi_koy(is,0,rd); term_sayi_koy(is,1,1); term_sayi_koy(is,2,0);
     değişken n: tam64=0;
     değişken r: tam64=1;
@@ -5008,7 +5023,10 @@ işlev belge_surec(program: metin,kip: metin,yol: metin,is: tam64,hedef: tam64,k
     sis_kapat(rd);
     eğer r!=0 { sis_sinyal_gonder(pid,15); }
     eğer sis_bekle(pid,is)<0 { ver -1; }
-    eğer r==0 ve sis_alan(is,0)==0 { ver n; }
+    eğer r==0 ve sis_alan(is,0)==0 {
+        term_sayi_koy(is,2,bellek);
+        ver n;
+    }
     eğer kip=="--check" ve n==kap { term_sayi_koy(is,1,0); ver n; }
     ver -1;
 }
@@ -5069,10 +5087,16 @@ işlev belge_derle_kos(b: &değişken MasaBelge,is: tam64,ham: tam64,dizin: meti
         }
         sis_sil(elf); ver;
     }
+    değişken bas: tam64=sis_tik();
     n=belge_surec(elf,"","",is,ham,4096);
+    değişken sure: tam64=(sis_tik()-bas)*10;
     sis_sil(elf);
     eğer n<0 { b.ileti="Çalışma hatası, süre veya çıktı sınırı"; ver; }
     b.ileti=metin_birlestir("Çıkış ",tam_metin(sis_alan(is,1)));
+    değişken bellek: metin="?";
+    eğer sis_alan(is,2)>0 { bellek=tam_metin(sis_alan(is,2)); }
+    b.ileti=metin_birlestir(b.ileti,metin_birlestir("  ",metin_birlestir(bellek," KiB  ")));
+    b.ileti=metin_birlestir(b.ileti,metin_birlestir(tam_metin(sure)," ms"));
     belge_panel(b,ham,n);
 }
 

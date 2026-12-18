@@ -16,6 +16,7 @@ from dalga43_surec import CEKIRDEK, cekirdek_derle
 from surec_elf import derle
 from surec_imaj import usb_hazirla
 from bekle import bekle
+from psf_kahin import font_yukle, glif_ciz
 
 ACILIS = dict(klavye="ps2", ag_aygitlari=("-nic", "none"))
 HATALI = 'işlev main() -> tam32 {\n    ver "hata";\n}\n'
@@ -24,6 +25,29 @@ IR_SAGLAM = ('işlev kare(x: tam32) -> tam32 { ver x * x; }\n'
              'işlev artır(x: tam32) -> tam32 { ver x + 1; }\n'
              'işlev main() -> tam32 { ver artır(kare(7)); }\n')
 SABLON = "işlev main() -> tam32 {\n    ver 0;\n}\n"
+
+
+def olcum_denetle(c, y):
+    # Yeni kullanıcı adres aralığı 14 MiB, ek olarak on sayfa tablo.
+    on = f"Çıkış 42  {14 * 1024 + 10 * 4} KiB  "
+    _, dump = uygulama_hucre(c, 104, y, on, arka=0x223249)
+    # Tık değişebildiği için her rakamı ayrı üretilen glifle karşılaştır.
+    font = font_yukle()
+    glif = {}
+    for harf in '0123456789 ':
+        renk = [0x223249] * 128
+        glif_ciz(renk, 8, 16, font, 0, 0, ord(harf), 0xe6eef5, 0x223249)
+        glif[b''.join(v.to_bytes(3, 'big') for v in renk)] = harf
+    gen, _, veri = screendump(c.q.f, dump, c.q.response)
+    sayi = ''
+    for i in range(5):
+        x = 104 + (len(on) + i) * 8
+        hucre = b''.join(veri[(sat * gen + x) * 3:(sat * gen + x + 8) * 3] for sat in range(y, y + 16))
+        if glif[hucre] == ' ':
+            break
+        sayi += glif[hucre]
+    assert sayi and int(sayi) % 10 == 0 and 0 <= int(sayi) <= 3100, sayi
+    uygulama_hucre(c, 104, y, on + sayi + ' ms', arka=0x223249)
 
 
 def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=False, f5_ekran=None, ornekler=False):
@@ -131,7 +155,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             c.vurus("f5")
             y, dump = uygulama_hucre(c, 104, 108, "Sonuç", arka=0x28374d, satirlar=24)
             uygulama_hucre(c, 104, y + 16, "49", arka=0x28374d)
-            uygulama_hucre(c, 104, y + 32, "Çıkış 42", arka=0x223249)
+            olcum_denetle(c, y + 32)
             if f5_ekran:
                 from PIL import Image
                 with Image.open(dump) as resim:

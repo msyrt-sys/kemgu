@@ -766,7 +766,10 @@ işlev ksv_bekle(pid: tam64,out: tam64) -> tam64 {
 }
 işlev ksv_surec_listesi(out: tam64,kapasite: tam64) -> tam64 {
     değişken n: tam64=kapasite&255;
-    eğer kapasite<0 veya kapasite>264 veya n>8 { ver -22; }
+    // Ayrıntılı kipte 9. bit, anlık kullanım yerine sürece ayrılan
+    // çerçeve sayısını ister. Kısa ömürlü çocuk beklenene dek ölçülebilir.
+    değişken ayrilan: mantıksal=kapasite>=768 ve kapasite<=776;
+    eğer kapasite<0 veya (kapasite>264 ve değil ayrilan) veya n>8 { ver -22; }
     // Kapasitenin 8. biti, 96 baytlık kayda iki u64 ekleyen ayrıntılı kipi seçer.
     değişken ayrinti: mantıksal=(kapasite&256)!=0;
     değişken kayit_boyu: tam64=96;
@@ -790,7 +793,13 @@ işlev ksv_surec_listesi(out: tam64,kapasite: tam64) -> tam64 {
                 değişken i: tam32 = 0;
                 iken i < metin_uzunluk(ad) { kxr_y8(out+24+(i olarak tam64),metin_bayt(ad,i) olarak dtam8); i=i+1; }
                 eğer ayrinti {
-                    kxm_y64(out+96,kxs_bellek_bayti(y)/4096);
+                    değişken blok: tam64=kxs_bellek_bayti(y)/4096;
+                    eğer ayrilan ve blok==0 ve ks_bitti(ks_durum(y)) {
+                        // Tahsis sabit. Aynı giriş adresi, aynı pencere ve tablo sayısı.
+                        değişken yer: KxsYer=kxs_yer(kxm_o64(kxs_baglam(y)+256));
+                        blok=kxs_cerceve_sayisi(yer) olarak tam64;
+                    }
+                    kxm_y64(out+96,blok);
                     kxm_y64(out+104,ks_mikrosaniye(kxm_o64(kxs_baglam(y)+KXS_CPU_OFS)));
                 }
                 out=out+kayit_boyu;

@@ -199,3 +199,14 @@ Katlamayı ve elemeyi ayrı kapatmak boy denetimini iki araçta
 da bozdu (me1.log, me1b.log). Tasarruf 18 ve 17 bayt.
 [Ölçüm tablosu](dalga55_olcum.md) iyileştirmelerden sonra üç
 açılışla yenilendi (e1-1, e1-2, e1-3.log). 06.56.
+
+## Ek 2. F5 süre ve bellek
+
+İlk örnekte çocuk, liste okunmadan önce bitebildi. Ayrıntılı süreç
+listesinin isteğe bağlı 9. biti, beklenmemiş bitmiş çocuk için de
+giriş adresinden sabit tahsis boyunu verir. Eski kip canlı blokları
+göstermeye devam eder. Sayfa tabloları dahil 14.376 KiB, başlangıçtan
+bekleme sonuna kadar 10 ms çözünürlüklü süre. İki araçta QMP hücreleri
+ve olumsuz yollar geçti (e2b-*). Çerçeve boyunu yarıya indirmek
+piksel denetiminde reddedildi (me2.log). Kılavuz ve dizin geçti.
+[Ekran](dalga55_ekranlar/19_olcum.png). 07.00.
