@@ -1,0 +1,137 @@
+// Düğümler ebeveynlerinden sonra gelir. İlk üç konum html, head, body.
+kullan test::kullanici::tarayici::html::{ Belirtec, Akis, belirtec, tara };
+kullan test::kullanici::tarayici::sinir::{ DUGUM, DERINLIK, BICIM };
+kullan test::kullanici::tarayici::kaynak::{ ara };
+
+genel yapı Dugum { genel ust: tam32; genel kat: tam32; genel et: Belirtec; }
+genel yapı Belge {
+    genel agac: Dizi<Dugum>; genel tani: tam32; genel adim: tam32;
+    son: tam32; govde: mantıksal;
+}
+
+genel işlev biri(ad: metin, liste: metin) -> mantıksal {
+    değişken n: tam32 = metin_uzunluk(ad);
+    eğer n == 0 { ver yanlış; }
+    değişken i: tam32 = 0;
+    değişken bas: tam32 = 0;
+    iken i <= metin_uzunluk(liste) {
+        eğer i == metin_uzunluk(liste) veya metin_bayt(liste,i) == 32 {
+            eğer i-bas == n ve metin_esit(ad,metin_kes(liste,bas,n)) { ver doğru; }
+            bas = i+1;
+        }
+        i = i+1;
+    }
+    ver yanlış;
+}
+
+işlev beyaz(s: metin) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        eğer değil ara(metin_bayt(s,i) olarak tam32) { ver yanlış; }
+        i = i+1;
+    }
+    ver doğru;
+}
+
+işlev ekle(d: &değişken Belge, t: Belirtec, ac: mantıksal) {
+    değişken kat: tam32 = d.agac[d.son].kat+1;
+    değişken no: tam32 = dizi_boyut(d.agac);
+    eğer kat > DERINLIK veya no >= DUGUM {
+        d.tani = d.tani+1;
+        ver;
+    }
+    dizi_ekle(d.agac,Dugum { ust:d.son, kat:kat, et:t });
+    eğer ac { d.son = no; }
+}
+
+sabit ETKIN: metin = "b i strong em u s small big strike font code tt a";
+sabit BASLIK: metin = "h1 h2 h3 h4 h5 h6";
+sabit BLOK: metin = "address article aside blockquote div dl fieldset footer form header hr main nav ol p pre section table ul li dt dd";
+
+// En yakın eşleşmeyi kapat. Biçimlerin üzerinden atlandıysa içten
+// dışa topla, sonra tersine aç. Blok taşıma adımı bu alt kümede yok.
+işlev kapa(d: &değişken Belge, ad: metin, grup: metin, sinir: metin, onar: mantıksal) {
+    değişken i: tam32 = d.son;
+    değişken acik: Dizi<Belirtec> = [];
+    iken i > 2 {
+        değişken t: Belirtec = d.agac[i].et;
+        eğer metin_esit(ad,t.ad) veya biri(t.ad,grup) {
+            d.son = d.agac[i].ust;
+            değişken j: tam32 = dizi_boyut(acik);
+            iken j > 0 {
+                j = j-1;
+                ekle(d,acik[j],doğru);
+            }
+            ver;
+        }
+        eğer biri(t.ad,sinir) { ver; }
+        eğer onar ve biri(t.ad,ETKIN) {
+            eğer dizi_boyut(acik) < BICIM { dizi_ekle(acik,t); }
+            değilse { d.tani = d.tani+1; }
+        }
+        i = d.agac[i].ust;
+    }
+}
+
+işlev tablo(d: &değişken Belge, ad: metin) {
+    eğer biri(ad,"thead tbody tfoot") {
+        kapa(d,ad,"thead tbody tfoot","table",yanlış);
+    }
+    eğer metin_esit(ad,"tr") { kapa(d,ad,"","table",yanlış); }
+    eğer biri(ad,"td th") { kapa(d,ad,"td th","tr table",yanlış); }
+    eğer biri(ad,"tr td th") ve metin_esit(d.agac[d.son].et.ad,"table") {
+        ekle(d,belirtec("tbody"),doğru);
+    }
+    eğer biri(ad,"td th") ve biri(d.agac[d.son].et.ad,"tbody thead tfoot") {
+        ekle(d,belirtec("tr"),doğru);
+    }
+}
+
+işlev isle(d: &değişken Belge, t: Belirtec) {
+    değişken ad: metin = t.ad;
+    eğer biri(ad,"html head body") {
+        değişken no: tam32 = 0;
+        eğer metin_esit(ad,"head") { no = 1; }
+        eğer metin_esit(ad,"body") { no = 2; }
+        eğer değil t.kapat ve (no != 1 veya değil d.govde) {
+            değişken x: Dugum = d.agac[no];
+            x.et = t;
+            dizi_yaz(d.agac,no,x);
+        }
+        eğer no == 2 ve değil d.govde { d.son = 2; d.govde = doğru; }
+        ver;
+    }
+    eğer t.kapat {
+        eğer biri(ad,BASLIK) { kapa(d,ad,BASLIK,"table",yanlış); }
+        değilse { kapa(d,ad,"","",biri(ad,ETKIN)); }
+        ver;
+    }
+    eğer değil d.govde ve d.son == 1 {
+        eğer metin_esit(ad,"") ve beyaz(t.yazi) { ver; }
+        eğer değil biri(ad,"title style script meta link base noscript") {
+            d.son = 2; d.govde = doğru;
+        }
+    }
+    eğer metin_esit(ad,"") { ekle(d,t,yanlış); ver; }
+    eğer biri(ad,BLOK) veya biri(ad,BASLIK) { kapa(d,"p","","table td th",yanlış); }
+    eğer metin_esit(ad,"li") { kapa(d,ad,"","ul ol",yanlış); }
+    eğer biri(ad,"dt dd") { kapa(d,ad,"dt dd","dl",yanlış); }
+    eğer biri(ad,BASLIK) ve biri(d.agac[d.son].et.ad,BASLIK) { d.son = d.agac[d.son].ust; }
+    eğer metin_esit(ad,"a") { kapa(d,ad,"","table",doğru); }
+    tablo(d,ad);
+    ekle(d,t,değil biri(ad,"area base br col embed hr img input link meta param source track wbr"));
+}
+
+genel işlev kur(a: Akis) -> Belge {
+    değişken agac: Dizi<Dugum> = [];
+    dizi_ekle(agac,Dugum { ust:-1, kat:0, et:belirtec("html") });
+    dizi_ekle(agac,Dugum { ust:0, kat:1, et:belirtec("head") });
+    dizi_ekle(agac,Dugum { ust:0, kat:1, et:belirtec("body") });
+    değişken d: Belge = Belge { agac:agac, tani:a.tani, adim:a.adim, son:1, govde:yanlış };
+    için t: a.liste {
+        isle(&değişken d,t);
+        d.adim = d.adim+1;
+    }
+    ver d;
+}
+genel işlev belge(b: Dizi<dtam8>) -> Belge { ver kur(tara(b)); }

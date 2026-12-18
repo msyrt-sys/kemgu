@@ -31,3 +31,9 @@ dogrula.sh html_test iki derleyicide geçti. Bozuk UTF-8, NUL, geçersiz
 ve taşan sayısal başvuru, ilk öznitelik, eksik tırnak, RAWTEXT, RCDATA
 ve yorumlar sınandı. 21 adın kodu Python html.unescape ile denetlendi.
 Sıfır başvurusunu kabul eden mutasyon çıkış 2 verdi.
+
+## 5 · DOM kurma ve sınırlar · 00.44
+
+dalga59-html iki araçta geçti. Örtük elemanlar ve kapanma,
+tablo, biçim onarımı, derinlik, düğüm, öznitelik sayı ve boy sınırları.
+li kapanmasının kaldırılması rc 2. Tam adoption agency yok.

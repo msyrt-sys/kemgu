@@ -3088,3 +3088,8 @@ test-dalga59: dalga59-g6
 dalga59-g6: dalga58-g6
 	@python3 -B tests/drivers/uart/dalga59_sol.py
 	@python3 -B tests/drivers/uart/dalga59_guc.py
+
+.PHONY: dalga59-html
+test-dalga59: dalga59-html
+dalga59-html:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/tarayici/html_test.kem tests/drivers/tarayici/dom_test.kem
