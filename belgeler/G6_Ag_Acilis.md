@@ -76,3 +76,10 @@ KEMGU ACILIS ardından KABUK_HAZIR gelince kapanır.
 
 3. Sonuç dizininde sol.jsonl ile DONANIM.TXT dosyalarını karşılaştırın.
    Yeni koşuda sürümü ve sonuç yolunu değiştirin. Eşzamanlı yayın yapmayın.
+
+`python3 tools/donanim/rapor_oku.py --sol build/g6-2/sol.jsonl` ile
+son açılışın özetini okuyun. İmzalı PXE veya PCI SOL seçiliyse
+KEMGU ACILIS sonrasında KEMGU DONANIM 1 ve satır sayısı gelir.
+KEMGU DONANIM SON ile blok biter. KABUK_HAZIR bulunamazsa ya da satır
+sayısı tutmazsa okuyucu önceki açılışa dönmeden hata verir. ESP günlük
+sayacı ve panik dosyası bu akışta taşınmaz.

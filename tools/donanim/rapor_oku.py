@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import struct
 import subprocess
+import sys
 
 
 DOSYALAR = {"GUNLUK.TXT": 40 * 1024, "PANIK.TXT": 4096,
@@ -299,13 +300,20 @@ def ozet(dosyalar, uyarilar):
 
 def main():
     secenek = argparse.ArgumentParser(description=__doc__)
-    secenek.add_argument("esp", type=Path, help="bağlı ESP dizini, FAT32 veya ham disk imajı")
+    secenek.add_argument("--sol", action="store_true", help="SOL JSONL veya düz seri günlüğü")
+    secenek.add_argument("esp", type=Path, help="bağlı ESP, disk imajı veya --sol ile seri günlük")
     args = secenek.parse_args()
     uyarilar = []
     try:
-        dosyalar = dosyalari_oku(args.esp, uyarilar)
+        if args.sol:
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'g6'))
+            from rapor import sol_oku, donanim
+            dosyalar = {"DONANIM.TXT": donanim(sol_oku(args.esp))}
+        else:
+            dosyalar = dosyalari_oku(args.esp, uyarilar)
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as hata:
-        secenek.exit(2, f"ESP okunamadı: {hata}\n")
+        kaynak = "SOL" if args.sol else "ESP"
+        secenek.exit(2, f"{kaynak} okunamadı: {hata}\n")
     print(ozet(dosyalar, uyarilar))
 
 

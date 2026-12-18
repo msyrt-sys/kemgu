@@ -63,3 +63,11 @@ dalga58_g6.py 8/8. Gerçek derleme, geçici dizine yayın, yerel WS-Man
 ve soket üzerinden SOL raporu geçti. Var olan sonuç dizini ikinci güç
 isteğinden önce reddedildi. Satır sayısı denetimi kaldırılınca test_yarim
 kırmızı. Anahtar ve parola yalnız geçici test verisiydi.
+
+## 7 · Seri donanım raporu (ana madde 5)
+
+İmzalı PXE veya PCI SOL yolunda kd_donanim_tam çıktısı dosya yazmadan
+satır sayısıyla gönderiliyor. Normal USB ekran akışı aynı. dalga58-g6
+ve iki OVMF kabuğu geçti (sol2.log). JSONL ve ham UART içerikleri aynı,
+ilk C kaydında 6941 bayt ve 6 PCI aygıtı. Okuyucunun sürümünü 2 yapan
+mutasyon 1 sürümlü kaydı çıkış 2 ile reddetti.

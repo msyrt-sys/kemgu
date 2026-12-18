@@ -834,6 +834,9 @@ Durum efi_main(void *handle,Sistem *system){
  if(!b||!map)return hata(L"bilgi/harita sayfasi",0);sifir(b,4096);
  b->alan[0]=3551447044756161867ULL;b->alan[1]=sizeof(*b);b->alan[2]=1;
  *(U64*)((U8*)b+328)=1;
+#ifdef KEMGU_PXE_IMZALI
+ *(U64*)((U8*)b+1704)=826628176;
+#endif
  if(guncel){
   U64 *saglik=(U64*)((U8*)b+1600);saglik[0]=3554549879135880523ULL;saglik[1]=guncel;
  }

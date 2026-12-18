@@ -11,6 +11,7 @@ from dalga36_pty_qemu import qemu_pty, uefi_komutu, SeriKosucu
 
 sys.path.insert(0, 'tools/g6')
 from imaj import uret
+from rapor import donanim, sol_oku
 from uefi_imaj import hazirla_uefi
 
 
@@ -61,6 +62,11 @@ def deney(w, kip):
                 return
             if kip == 'saglam':
                 veri = seri.bekle(sure=75)
+                rapor = donanim(sol_oku(dizin/'seri.jsonl'))
+                assert b'BELLEK bolge sayfa ' in rapor and b'PCI_AYGIT ' in rapor
+                assert rapor == donanim(veri.replace(b'\r\n', b'\n'))
+                subprocess.run([sys.executable, '-B', 'tools/donanim/rapor_oku.py',
+                                '--sol', dizin/'seri.jsonl'], check=True, stdout=subprocess.PIPE)
                 assert b'KEMGU EFI AG IMZA OK' in veri and b'KEMGU EFI SONRASI' in veri
                 assert b'\npxe-ok\n' in seri.komut('echo pxe-ok')
             else:
