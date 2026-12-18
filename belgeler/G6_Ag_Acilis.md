@@ -138,3 +138,17 @@ sayacı ve panik dosyası bu akışta taşınmaz.
    `KEMGU EFI ONBELLEK ISABET` durumunda KGU aktarımı gerekmez.
    Bozuk veya eski kayıt tekrar indirilir. Geçersiz işaretli dosyaya
    yazılmaz. Yarım yazma sonraki doğrulamada yakalanır.
+
+## SOL süreleri
+
+1. Döngü çıktısındaki `sure.json` dosyasını açın. Önceden kaydedilmiş
+   bir JSONL için `python3 tools/g6/sure.py build/g6-2/sol.jsonl` kullanın.
+2. `seri_ms` anahtarları iki satırın son baytlarının Spark'ta alınması
+   arasındaki milisaniyeleri verir. `indirme_bas_indirme_son` KGU
+   aktarımıdır. Önbellek isabetinde bu alan yoktur. Aynı okuma içinde
+   biten satırlar için sıfır görülebilir. SOL geç bağlanırsa önceki
+   EFI aşamaları raporda yer almaz.
+3. `konuk_ms` aşamaları komşu ACILIS_TSC değerlerinin farkını
+   ACILIS_CEVRIM_MS ile böler. Kalibrasyon yoksa bu bölüm boştur.
+   İki saat kaynağını toplamayın. Son açılış yarımsa veya kayıt zamanı
+   geriye giderse araç hata verir.

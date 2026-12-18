@@ -80,6 +80,32 @@ class Sol(Yerel):
             with self.assertRaises(FileExistsError):
                 sol.kaydet(fd.fileno(), yol, 1)
 
+    def test_sure(self):
+        yol = self.w/'sure.jsonl'
+
+        def ekle(ms, veri, yon='al'):
+            with yol.open('a', encoding='utf-8') as f:
+                f.write(json.dumps(dict(zaman=f'2026-01-01T00:00:00.{ms:03}+00:00',
+                                        yon=yon, baytlar=base64.b64encode(veri).decode()))+'\n')
+
+        ekle(0, b'KEMGU ACILIS\nKABUK_HAZIR\nKEMGU EFI GIRIS\n')
+        ekle(2, b'KEMGU ACILIS', 'yaz')
+        ekle(4, b'KEMGU ACILIS\r')
+        ekle(7, b'\nACILIS_TSC a 100\nACILIS_CEVRIM_MS 200\n')
+        ekle(19, b'ACILIS_TSC b 550\nKABUK_HAZIR\n')
+        self.assertEqual(dongu.olc(yol), {'seri_ms': {'efi_acilis': 7, 'acilis_istem': 12},
+                                          'konuk_ms': {'a_b': 2.25}})
+        ekle(20, b'KEMGU ACILIS\n')
+        with self.assertRaises(ValueError):
+            dongu.olc(yol)
+        ekle(18, b'KABUK_HAZIR\n')
+        with self.assertRaises(ValueError):
+            dongu.olc(yol)
+        yol.unlink()
+        ekle(0, b'KEMGU ACILIS\nACILIS_TSC a 10\nACILIS_TSC b 9\nKABUK_HAZIR\n')
+        with self.assertRaises(ValueError):
+            dongu.olc(yol)
+
     def kanal(self):
         oku, self.yaz = socket.socketpair()
         self.addCleanup(self.yaz.close)
@@ -131,6 +157,7 @@ class Dongu(Yerel):
         self.addCleanup(self.yaz.close)
         with patch('dongu.oturum', sahte), patch('dongu.uygula', guc_iste):
             dongu.dongu(yayin, self.dosya, anahtar, 2, cikti)
+            self.assertIn('acilis_rapor', json.loads((cikti/'sure.json').read_text())['seri_ms'])
             self.assertEqual((cikti/'DONANIM.TXT').read_bytes(), b'CPU ornek\n')
             with self.assertRaises(FileExistsError):
                 dongu.dongu(yayin, self.dosya, anahtar, 2, cikti)

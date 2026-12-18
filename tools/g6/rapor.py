@@ -4,21 +4,27 @@ import json
 from pathlib import Path
 
 
-def sol_oku(yol: Path):
+def parcalar(yol: Path):
     if yol.stat().st_size > 32*1024*1024:
         raise ValueError('SOL günlüğü çok büyük')
-    veri = bytearray()
+    boy = 0
     with yol.open('rb') as f:
         for satir in f:
+            damga = None
             if satir.startswith(b'{'):
                 parca = json.loads(satir)
                 if parca['yon'] != 'al':
                     continue
+                damga = parca.get('zaman')
                 satir = base64.b64decode(parca['baytlar'], validate=True)
-            veri.extend(satir)
-            if len(veri) > 8*1024*1024:
+            boy += len(satir)
+            if boy > 8*1024*1024:
                 raise ValueError('SOL verisi çok uzun')
-    return bytes(veri).replace(b'\r\n', b'\n')
+            yield damga, satir
+
+
+def sol_oku(yol: Path):
+    return b''.join(veri for _, veri in parcalar(yol)).replace(b'\r\n', b'\n')
 
 
 def donanim(veri):

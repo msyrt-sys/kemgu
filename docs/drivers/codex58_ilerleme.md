@@ -209,3 +209,12 @@ Bozuk gövde ve değişmiş özet yeniden indirildi. İşareti değişmiş dosya
 korundu. Her açılış sonrası Python FAT okuyucusuyla içerik, iki FAT
 kopyası ve boş alan sayıldı. Boy koşulu bir bayt azaltılınca yazma
 beklentisi kırmızı. Önbellek yalnız isteğe bağlı deney imajında açık.
+
+## Ek 2 · SOL aşama süreleri
+
+`sure.py` ve döngünün sure.json çıktısı alım zamanı ile konuk
+çevrimlerini ayrı ölçüyor. Gerçek OVMF kaydında KGU aktarımı 517 ms,
+ACPI → PCI 22,981 ms, PCI → USB 156,105 ms. İki araçla sağlam yol
+ve beş önbellek şekli geçti. dalga58-g6 9/9. Parçalı satır, ters zaman,
+gerileyen sayaç ve yarım son açılış sınandı. Sayaç farkı yerine son
+sayacı bölme mutasyonu kırmızı verdi.

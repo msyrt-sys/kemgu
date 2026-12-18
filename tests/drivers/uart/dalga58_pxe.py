@@ -17,6 +17,7 @@ from imaj import uret
 from surec_imaj import dosyali_fat
 from dalga12_fat import Fat
 from rapor import donanim, sol_oku
+from sure import olc
 from uefi_imaj import hazirla_uefi
 
 
@@ -34,9 +35,9 @@ def indirme_ms(yol):
         if parca['yon'] == 'al':
             veri.extend(base64.b64decode(parca['baytlar'], validate=True))
             an = datetime.fromisoformat(parca['zaman'])
-            if bas is None and b'KEMGU EFI TFTP BASLA' in veri:
+            if bas is None and b'KEMGU EFI TFTP BASLA\r\n' in veri:
                 bas = an
-            if b'KEMGU EFI TFTP BITTI' in veri:
+            if b'KEMGU EFI TFTP BITTI\r\n' in veri:
                 assert bas and bas <= an
                 return round((an-bas).total_seconds()*1000)
     raise AssertionError('İndirme süresi ölçülemedi')
@@ -111,6 +112,12 @@ def deney(w, kip, disk=None):
                 assert rapor == donanim(veri.replace(b'\r\n', b'\n'))
                 subprocess.run([sys.executable, '-B', 'tools/donanim/rapor_oku.py',
                                 '--sol', dizin/'seri.jsonl'], check=True, stdout=subprocess.PIPE)
+                sure = olc(dizin/'seri.jsonl')
+                assert sure['konuk_ms']['diskler_kabuk'] >= 0
+                if kip == 'isabet':
+                    assert 'onbellek_imza' in sure['seri_ms']
+                else:
+                    assert sure['seri_ms']['indirme_bas_indirme_son'] == indirme_ms(dizin/'seri.jsonl')
                 assert b'KEMGU EFI AG IMZA OK' in veri and b'KEMGU EFI SONRASI' in veri
                 assert b'\npxe-ok\n' in seri.komut('echo pxe-ok')
             else:

@@ -1,5 +1,7 @@
 """İmzalı imajı üret, yayımla, G6'yı yeniden başlat ve SOL raporunu ayır."""
 import argparse
+import json
+from sure import olc
 import os
 from pathlib import Path
 import shutil
@@ -37,6 +39,7 @@ def dongu(yayin, parola, anahtar, surum, cikti, derleyici='kemgu'):
     with oturum(parola) as fd:
         kaydet(fd, gunluk, baslat=lambda: uygula('yeniden-baslat', parola))
     (cikti/'DONANIM.TXT').write_bytes(donanim(sol_oku(gunluk)))
+    (cikti/'sure.json').write_text(json.dumps(olc(gunluk), indent=2)+'\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
