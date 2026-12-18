@@ -10,3 +10,9 @@
    olarak da bağlıyor, gövde ile özeti karşılaştırıyor. Kaynak grafiği
    boot yolunu da izliyor. Yenilenen yüzey belgesi, seçici ve
    calistir_bm_x86_uefi ayrı ayrı geçti (kapi.log).
+
+3. İlk takımda USB kâhininin ecm-hub-es kaydındaki ilk çerçeve
+   103 bayt, hedefi AG18 MAC, ICMP kimliği 18 ve sıra numarası 6023.
+   Aynı anda çalışan AG18'in RX sayacı 6170'te kaldı. İki deney artık
+   EthernetEs'in var olan koşuma özel Unix datagram yolunu kullanıyor.
+   Sağlama denetimleri ve bekleme sınırları aynı kaldı.

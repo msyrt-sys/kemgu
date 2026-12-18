@@ -11,8 +11,8 @@ TAM_PAKET = bytes(range(22))
 
 
 class HamHat(EthernetEs):
-    def __init__(self, mac):
-        super().__init__()
+    def __init__(self, mac, dizin):
+        super().__init__(dizin=dizin)
         self.konuk_mac = mac
         self.tam_yanit = threading.Event()
 
@@ -96,7 +96,7 @@ def ham_depo(depo,mac):
     dosyalar={'/'+ad:(depo/ad).read_bytes() for ad in ('paketler.txt','hesapla.elf','veri.bin')}
     kayit=[]
     hatalar=[]
-    with HamHat(mac) as hat:
+    with HamHat(mac, depo.parent) as hat:
         tcp=TcpEs(hat,mac)
         dur=threading.Event()
         def calis():

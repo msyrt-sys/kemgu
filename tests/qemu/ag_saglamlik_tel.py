@@ -199,7 +199,8 @@ def http_yuz(c,p,s,tcp):
 def kos(w,kip):
     programlar={'sunucu.elf':(w/'sunucu.elf').read_bytes(),'iz.txt':HTTP_DOSYA} if kip=='cerceve' else {}
     usb,nvme,sata=imajlar(w,programlar)
-    with EthernetEs() as es:
+    # USB eşinin portuyla çakışma olmasın. İki uç da bu koşuma ait.
+    with EthernetEs(dizin=w) as es:
         net=('-netdev',es.qemu_netdev(),'-device',f'e1000,id=ag0,netdev=n0,mac={MAC.hex(":")}')
         with boot(w,usb[0],nvme,sata,ag_aygitlari=net) as (q,p,s):
             c=SurecConsole(w,q,p,s)

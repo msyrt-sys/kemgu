@@ -43,3 +43,12 @@ dalga58_g6.py 6/6. Yerel soket, UTC zaman damgası, 0600, kapalı uç,
 yanlış sıra, süre sınırı ve amtterm çağrısı. İlk denemede soket
 yerine fileno() gerekti. Açılış denetimini kaldırma mutasyonu düzeltme
 sonrasında test_eksik üzerinde kırmızı. Gerçek AMT bağlantısı yok.
+
+## Ara tam takım 5
+
+Spark, 18.50–19.14. Geçici dizinleri ve Python önbelleklerini temizledikten
+sonra `make -k -j10 --output-sync=target test_tumu_olcum` 2 döndü
+(ara5, 265 kapı, 18 ATLANDI satırı). Yüzey haritası düzeltildi.
+USB ağ ve self çerçeve kapıları ayrı ayrı 3/3 geçti. Aynı koşuda
+ag_saglamlik_tel'in 6023 numaralı çerçevesi USB kaydında çıktı.
+Koşuma özel soketlerle birlikte iki kapı geçti (ag2.log, 8 USB senaryosu).
