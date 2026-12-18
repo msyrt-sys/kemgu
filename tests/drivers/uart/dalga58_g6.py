@@ -7,6 +7,11 @@ import xml.etree.ElementTree as xml
 
 sys.path.insert(0, 'tools/g6')
 import guc
+import sol
+import socket
+import base64
+import json
+from unittest.mock import patch
 import m900_amt_test as ws
 
 
@@ -55,6 +60,44 @@ class Guc(Yerel):
         with self.assertRaises(ValueError):
             guc.uygula('ac', self.dosya, '127.0.0.1', s.server_port)
         self.assertEqual(s.sorgular, 4)
+
+
+
+class Sol(Yerel):
+    def test_akis(self):
+        with self.kanal() as fd:
+            veri = b'KABUK_HAZIR\nKEMGU ACILIS\r\nDONANIM\nKABUK_HAZIR\n'
+            self.yaz.sendall(veri)
+            yol = self.w/'sol.jsonl'
+            sol.kaydet(fd.fileno(), yol, 1)
+            satir = json.loads(yol.read_text(encoding='utf-8'))
+            self.assertEqual(base64.b64decode(satir['baytlar']), veri)
+            self.assertTrue(satir['zaman'].endswith('+00:00'))
+            self.assertEqual(yol.stat().st_mode & 0o777, 0o600)
+            with self.assertRaises(FileExistsError):
+                sol.kaydet(fd.fileno(), yol, 1)
+
+    def kanal(self):
+        oku, self.yaz = socket.socketpair()
+        self.addCleanup(self.yaz.close)
+        return oku
+
+    def test_eksik(self):
+        with self.kanal() as fd:
+            self.yaz.sendall(b'KABUK_HAZIR\nKEMGU ACILIS MENUSU\nKABUK_HAZIR\n')
+            with self.assertRaises(TimeoutError):
+                sol.kaydet(fd.fileno(), self.w/'eksik', 0.1)
+            self.yaz.close()
+            with self.assertRaises(EOFError):
+                sol.kaydet(fd.fileno(), self.w/'kapali', 1)
+
+    def test_istemci(self):
+        with patch('sol.subprocess.Popen') as basla:
+            with sol.oturum(self.dosya):
+                komut = basla.call_args.args[0]
+                self.assertEqual(komut[0], 'amtterm')
+                self.assertNotIn('ornek-satir', str(komut))
+                self.assertEqual(basla.call_args.kwargs['env']['AMT_PASSWORD'], 'ornek-satir')
 
 
 if __name__ == '__main__':

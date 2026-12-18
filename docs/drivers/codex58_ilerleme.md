@@ -36,3 +36,10 @@ mutasyon interface hatası verdi. Gerçek hizmet çalıştırılmadı.
 dalga58_g6.py Guc 3/3. Yerel Digest sunucusu üç CIM durumunu ve
 başarısız dönüşü sınadı. 0644'ü kabul eden izin maskesi mutasyonunda
 test_izin kırmızı. Parola yalnız dosyadan okunuyor.
+
+## 5 · SOL kaydı (4b)
+
+dalga58_g6.py 6/6. Yerel soket, UTC zaman damgası, 0600, kapalı uç,
+yanlış sıra, süre sınırı ve amtterm çağrısı. İlk denemede soket
+yerine fileno() gerekti. Açılış denetimini kaldırma mutasyonu düzeltme
+sonrasında test_eksik üzerinde kırmızı. Gerçek AMT bağlantısı yok.

@@ -53,3 +53,11 @@ Yalnız cihaz sahibi, izole kablo kurulduktan sonra
 Diğer komutlar `kapat` ve `yeniden-baslat`. Bunlar donanım gücünü
 değiştirir, açık dosyaları önce kaydedin. Araç 10.57.0.2:16992 üzerinde
 HTTP Digest kullanır. Trafik şifrelenmez. TLS zorunluysa kullanmayın.
+
+## SOL kaydı
+
+`python3 tools/g6/sol.py --parola /korumali/g6 build/g6-sol.jsonl`
+yeni bir günlük açar. Standart amtterm portu kullanılır. Parola
+yalnız alt sürecin AMT_PASSWORD ortam değişkenine aktarılır. Aynı
+hesapta güvenilmeyen süreçler çalıştırmayın. Günlük, tam satır
+KEMGU ACILIS ardından KABUK_HAZIR gelince kapanır.
