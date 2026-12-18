@@ -191,3 +191,11 @@ envanterine ekledim. Bir önceki commit'i karşılaştırma noktası yapınca
 denetim reddetti. `make -f tests/drivers/Makefile.drivers lint` ve
 `git diff --check origin/main` geçti. 48 yol kapsam içinde. SSH
 kimliği üreten eski hedefler nedeniyle toplu test-drivers çalıştırılmadı.
+
+## 17 · Ardışık takımlar (12b)
+
+16a11c55 üzerinde temiz başlangıçla Spark, 22.05–22.28 (teslim1,
+22 dk 44 sn) ve 22.28–22.51 (teslim2, 23 dk 18 sn). İkisinde
+264 kapı, 18 ATLANDI satırı, çıkış 0, geçici dizin 0 → 0. Koşu
+sırasını ters veren denetim reddedildi. ARM ağ, boru ve çekirdek
+önbelleği süre uyarıları sürüyor. Ek havuz sonrası tekrar ölçülecek.
