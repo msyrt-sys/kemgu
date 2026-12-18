@@ -5131,6 +5131,9 @@ işlev belge_derle_kos(b: &değişken MasaBelge,is: tam64,ham: tam64,dizin: meti
 
 işlev belge_calistir(b: &değişken MasaBelge,is: tam64,simge: mantıksal) {
     belge_denetle(b,is);
+    // Kaynak konumu yalnız ön uç tanısında var. IR hatası veya kirli
+    // dosya için eski bir satıra atlama.
+    eğer b.tani_adet>0 { belge_tani_git(b,0); ver; }
     eğer değil kag_esit(b.ileti,"Denetim tamam") { ver; }
     eğer simge ve sis_bilgi(MASA_PROGRAM,is)==0 { b.ileti="f5uyg.elf zaten var"; ver; }
     // Yalnız bu çalıştırma için başarıyla oluşturduğumuz dizine yaz.

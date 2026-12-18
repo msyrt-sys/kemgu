@@ -197,3 +197,13 @@ ret, 48 program, bölge ve 28 panik iki araçta geçti. Görünüm sayacı
 üç yerine ikide doyurulduğunda çift kullanımlı örnek iki konukta da
 42 yerine 21 döndürdü (me1). 384 satırın tamamı yeniden tarandı,
 10. bölüm tablosuyla bayt bayt aynı (e1red, e1test, e1speed, e1son).
+
+## Ek 2. F5 ile ilk tanıya atlama
+
+11.55 · F5 artık ilk kaynak hatasına kendiliğinden gider. Türkçe
+ü karakterinin yer aldığı yorumdan sonra T020 2:14 için imleç
+[QMP ekranında](dalga56_ekranlar/17_tani.png) tıklamadan doğrulandı.
+F7 tıklaması, temiz dosya, kaydedilmemiş dosya, desteklenmeyen IR,
+çıktı ve kalıcı simge iki araçta geçti. Önceki masaüstü kaynağını
+kullanmak F5 imleç sınamasını kırdı (e2*, me2). Kılavuz, dizin ve
+yerleşik yardım doğrulandı.

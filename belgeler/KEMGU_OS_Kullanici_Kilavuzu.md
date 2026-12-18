@@ -652,7 +652,10 @@ Dizinin ilk indisi 0'dır. Negatif indis veya dizi boyuna eşit ya da
 daha büyük bir indis, okumada ve yazmada programı 134 koduyla
 durdurur. Örneğin kesirli bir
 değişkenin IR'ı üretilebilir ancak F5, desteklenmeyen `alloca float`
-satırını gösterir. Tip hatasında F7 ile aynı tanıya tıklayabilirsiniz.
+satırını gösterir. F5 ve Shift+F5 kaynak denetiminde hata bulursa
+imleç ilk tanının satır ve sütununa gider. Başka bir tanıya tıklayarak
+o konuma geçebilirsiniz. Kaynak konumu olmayan IR hatalarında imleç
+yerinde kalır.
 Kalıcı bir ELF için kabukta önce yukarıdaki yönlendirmeyle
 `/ev/ornek.ll` dosyasını oluşturun. Sonra
 `calistir /diskler/usb0p2/bin/ir.elf /ev/ornek.ll /ev/ornek.elf`
@@ -2154,7 +2157,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
-| Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. Dizi ve metin için --ornekler ile kurulan ulke.kem, yazi.kem ve zaman.kem dosyalarını açabilirsiniz. | `dalga55-f5` |
+| Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. Kaynakta hata varsa imleç ilk tanıya gider. Dizi ve metin için --ornekler ile kurulan ulke.kem, yazi.kem ve zaman.kem dosyalarını açabilirsiniz. | `dalga55-f5` |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | `dalga52-denetle` |
 | Düzenleyici'de Shift+F7 | Kayıtlı `.kem` için LLVM IR metnini satır sayısı ve işlev adlarıyla açar. | `dalga53-duzenle-ir` |
 | Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | `dalga52-denetle` |
