@@ -206,6 +206,8 @@ işlev ir_deger(r: &değişken IrOkur,t: tam64,phi: mantıksal) -> mantıksal {
 // Tür 66..97 için bir kayıt: ad, uzunluk, boy, hizalama, alan sayısı,
 // ardından en çok 64 (tür, ofset) çifti. Kaydı sekiz sözcüğe hizala.
 sabit IR_ALAN_SINIRI: tam64=64;
+// Tam konuk biriminde 280 işlev ölçüldü. main ayrı tutulur.
+sabit IR_SIMGE_SINIRI: tam64=320;
 sabit IR_KAYIT_BOYU: tam64=1088;
 işlev ir_kayit(r: &değişken IrOkur,t: tam64) -> tam64 {
     ver r.yapilar+(t-66)*IR_KAYIT_BOYU;
@@ -1204,7 +1206,7 @@ işlev ir_simgeler(r: &değişken IrOkur,elf: tam64) -> mantıksal {
 işlev ir_fonksiyon(r: &değişken IrOkur) -> mantıksal {
     r.rho=yanlış;
     r.donus=ir_tip(r);
-    eğer r.donus<0 veya değil ir_al(r," @") veya r.adet>=128 { ver yanlış; }
+    eğer r.donus<0 veya değil ir_al(r," @") { ver yanlış; }
     değişken imza: tam64=r.donus+1;
     r.param=0; r.dallar=0; r.ssa=0; r.blok=1024;
     eğer r.ayikla {
@@ -1216,6 +1218,7 @@ işlev ir_fonksiyon(r: &değişken IrOkur) -> mantıksal {
         eğer (r.donus!=32 ve r.donus!=1) veya r.ana!=0 { ver yanlış; }
         r.ana=r.kod;
     } değilse {
+        eğer r.adet>=IR_SIMGE_SINIRI { ver yanlış; }
         değişken ad: tam64=ir_ad(r);
         eğer ad==0 { ver yanlış; }
         r.rho=ir_al(r,"ptr %rho");
@@ -1389,11 +1392,14 @@ işlev ir_uret_ayar(p: tam64,n: tam64,elf: tam64,iz: mantıksal) -> tam64 {
     eğer n<=0 veya n>IR_GIRDI { kag_satir("ir_elf: IR boyut siniri asildi"); ver 0; }
     değişken i: tam64=0;
     iken i<4096 { sis_bayt_koy(elf+i,0); i=i+1; }
-    değişken tablo: tam64=kag_ayir(168192+32*IR_KAYIT_BOYU+128);
-    eğer tablo==0 { ver 0; }
+    // Her simge üç sözcük. Önceki yerleşimde simgelere ayrılan
+    // 3072 bayttan sonraki tabloların birbirine uzaklığını koru.
+    değişken simgeler: tam64=kag_ayir(IR_SIMGE_SINIRI*24+168192-3072+32*IR_KAYIT_BOYU+128);
+    eğer simgeler==0 { ver 0; }
+    değişken tablo: tam64=simgeler+IR_SIMGE_SINIRI*24-3072;
     değişken r: IrOkur=IrOkur {
         p:p,son:p+n,arm64_hedef:yanlış,kod:elf+4096,sinir:elf+266240,tasdi:yanlış,
-        simge:tablo,adet:0,cagri:tablo+3072,cagrilar:0,
+        simge:simgeler,adet:0,cagri:tablo+3072,cagrilar:0,
         etiket:tablo+52224,dal:tablo+60424,dallar:0,blok:0,
         tur:tablo+93192,ssa:0,param:0,donus:0,ileri:tablo+126024,
         sayim:tablo+164096,saf:yanlış,anlik:yanlış,deger:0,

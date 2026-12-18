@@ -9,7 +9,7 @@ from acilis_kaydi import icerik
 from boru_kahin import BoruConsole
 from dalga12_fat import Fat
 from dalga12_kahin import boot
-from dalga55_ir import llvm
+from dalga55_ir import llvm, simge_siniri
 from dalga57_olcum import clang_olc, konuk_olc
 from dalga55_korpus import konak
 from surec_elf import derle
@@ -76,6 +76,7 @@ def kos(w, d):
                 'bozuk.ll': sinir + b'beklenmeyen\n',
                 'fazla.ll': sinir.ljust(2097153, b'\n'),
                 'bayt.kem': Path('drivers/ag/bayt.kem').read_bytes()}
+    dosyalar['simge.ll'], dosyalar['cok.ll'], simge_tani = simge_siniri(b'x86_64')
     usb, nvme, sata = imajlar(w, paket, dosyalar=dosyalar)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = BoruConsole(w, q, p, ser)
@@ -123,9 +124,19 @@ def kos(w, d):
         c.run('calistir /ev/bin/ir.elf /ev/veri/uzun.ll /ev/uzun.elf', gecerli)
         c.run('calistir /ev/bin/ir.elf /ev/veri/bozuk.ll /ev/bozuk.elf', bozuk)
         c.run('calistir /ev/bin/ir.elf /ev/veri/fazla.ll /ev/fazla.elf', fazla)
+        def simge_red(ham):
+            assert re.fullmatch(re.escape(simge_tani) + rb'\[ir.elf pid=\d+ cikis=1\]\n', ham), ham[:140]
+
+        def calisti(ham):
+            assert re.fullmatch(rb'\[simge.elf pid=\d+ cikis=42\]\n', ham), ham[:140]
+
+        c.run('calistir /ev/bin/ir.elf /ev/veri/simge.ll /ev/simge.elf', gecerli)
+        c.run('calistir /ev/simge.elf', calisti)
+        c.run('calistir /ev/bin/ir.elf /ev/veri/cok.ll /ev/cok.elf', simge_red)
         c.shutdown()
     fat = Fat(usb[1].read())
     adlar = {ad.lower() for ad in fat.directory(fat.root)}
+    assert 'simge.elf' in adlar and 'cok.elf' not in adlar
     assert {'bozuk.elf', 'fazla.elf', 'yeni.elf', 'tek.elf', 'tam.elf'}.isdisjoint(adlar)
     assert icerik(fat, 'veri/konak.ll') == tam
     assert icerik(fat, 'alt.ll') == llvm(alt)

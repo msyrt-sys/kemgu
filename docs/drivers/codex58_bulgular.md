@@ -40,3 +40,16 @@
   ölçümde AP2 uyanıktı. Tek başına üç tekrar geçti. Kâhin artık BSP'yi
   dışarıda bırakıp üç AP'nin aynı anda HLT'de olmasını 3 sn içinde
   arıyor. Eksik ve bozuk ACPI tabloları ayrı ayrı sınanıyor.
+
+## Sabit nokta
+
+| Konuk | C / self IR bayt | İlk ret ofseti | İlk redde dek tepe bayt |
+|---|---:|---:|---:|
+| x86-64 | 624510 / 624509 | 21601 | 1229856 |
+| ARM64 | 550226 / 550225 | 20933 | 338992 |
+
+320 simge iki birimin işlev sayılarına yeterli. Her iki hedefte de
+`@kem_bump = internal global i64 0` ilk desteklenmeyen satır.
+Yazılabilir küresel veri ve `_start` girişi hâlâ gerekli. Ortak
+104834 baytlık sade kaynakta konuk ön ucunun tahsis reddi de sürüyor.
+ELF₁ üretilemedi, ELF₂ ve ELF₃ karşılaştırılamadı.

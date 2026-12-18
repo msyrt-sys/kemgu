@@ -134,3 +134,11 @@ C56-001/002 en küçük tekrarları, dalga56-oz ve dalga51-acpi.
 [C56-003 ve C53-002 dahil sonuçlar](codex58_bulgular.md).
 ACPI tek başına önce 3/3, AP kimliklerini ayırdıktan sonra 3/3 geçti.
 Olmayan dördüncü AP koşulu iki araçta da zaman aşımıyla yakalandı.
+
+## 13 · Konuk aracın simge tablosu (9b)
+
+`dalga56-oz dalga57-arm-oz` iki araçta geçti (t13.log). Yardımcı
+işlev sınırı 128 → 320, ek tahsis 4608 bayt. İlk ve son simgeyi
+çağıran ELF iki mimaride 42 döndü. 321. yardımcı işlevin konumu ve
+tanısı denetlendi, yarım çıktı yok. Sınırı 319 yapınca ARM olumlu
+örneği reddetti. Tam IR için [kalan engel](codex58_bulgular.md).
