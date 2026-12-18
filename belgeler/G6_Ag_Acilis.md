@@ -1,7 +1,9 @@
 # G6 ağdan açılış
 
 Bu şablonlar konakta uygulanmadı. Yalnız yalıtılmış iki makine için
-hazırlandı. Fiziksel G6 ve AMT doğrulaması bekliyor.
+hazırlandı. Yeni istemci yalnız yerel taklitle sınandı.
+18 Aralık 2026 G6 ölçümünde HP Startup Menu → ME Setup (F6)
+MEBx girişidir. MEBx ABD klavye düzeni kullanır.
 
 ## Önce yerel sınama
 
@@ -11,7 +13,7 @@ hazırlandı. Fiziksel G6 ve AMT doğrulaması bekliyor.
 
    ```sh
    make -f tests/drivers/Makefile.drivers dalga58-pxe
-   make -f tests/drivers/Makefile.drivers dalga58-g6
+   make -f tests/drivers/Makefile.drivers dalga59-g6
    ```
 
 2. Her iki derleyicide sağlam imajın kabuğa ulaştığını, bozuk gövde
@@ -39,7 +41,7 @@ hazırlandı. Fiziksel G6 ve AMT doğrulaması bekliyor.
    (0700) ve yalnız sahibi okuyabilecek biçimde (0600) tutulmalı.
    Parolayı komut satırında veya günlükte kullanmayın.
 5. **sudo gerekir** (paket kurulumu ve hizmet başlatma). Eksikse
-   dnsmasq ve amtterm araçlarını kurun. Ayrı yapılandırmayı doğrulayıp
+   dnsmasq kurun. Ayrı yapılandırmayı doğrulayıp
    yalnız yalıtılmış portta hizmeti başlatın. Ev ağına DHCP vermeyin.
 6. Yayına yalnız KEMGU.EFI ve KEMGU.KGU koyun. İmzalı paket tek x86_64
    çekirdeği taşır. UEFI'de önce kablolu IPv4 PXE, ardından USB seçin.
@@ -76,30 +78,41 @@ yükleyici gerekir. Depodaki üretici Secure Boot imzası eklemez. Daha
 
 ## Güç denetimi
 
+Araçlar yalnız `~/.config/kemgu/amt_g6` içindeki tek satırı okur.
+Dosya hesabınıza ait, normal ve tam 0600 olmalı. Dosya yoksa getpass
+istemi açılır. Parolayı ortama, komuta veya günlüğe yazmayın.
+
 Yalnız cihaz sahibi, izole kablo kurulduktan sonra
-`python3 tools/g6/guc.py ac --parola /korumali/g6` kullanabilir.
+`python3 tools/g6/guc.py ac` kullanabilir.
 Diğer komutlar `kapat` ve `yeniden-baslat`. Bunlar donanım gücünü
 değiştirir, açık dosyaları önce kaydedin. Araç 10.57.0.2:16992 üzerinde
 HTTP Digest kullanır. Trafik şifrelenmez. TLS zorunluysa kullanmayın.
 
 ## SOL kaydı
 
-`python3 tools/g6/sol.py --parola /korumali/g6 build/g6-sol.jsonl`
-yeni bir günlük açar. Standart amtterm portu kullanılır. Parola
-yalnız alt sürecin AMT_PASSWORD ortam değişkenine aktarılır. Aynı
-hesapta güvenilmeyen süreçler çalıştırmayın. Günlük, tam satır
-KEMGU ACILIS ardından KABUK_HAZIR gelince kapanır.
+`python3 tools/g6/sol.py build/g6-sol.jsonl`
+yeni bir günlük açar. G6 AMT 14 yalnız Digest tür 4 (qop=auth)
+kabul eder. amtterm 1.4 bu cihazda “session authentication failed”
+verir. Python istemcisi 16994 bağlantısında iki saniyede bir nabız
+gönderir. Nabız kesilirse RxTimeout oturumu kapatır.
+
+Düz sıfırlamada HP BIOS seri çıktı vermeyebilir. Önce
+`python3 tools/g6/guc.py sol` ile AMT_BootSettingData üzerinde
+UseSOL=true seçip SetBootConfigRole uygulayın. `bios` komutu ayrıca
+BIOSSetup seçer. Bu iki komut gücü değiştirmez. Kaydı başlattıktan
+sonra ayrı bir terminalden yeniden başlatın. Döngü bunu otomatik
+yapar. Günlük KEMGU ACILIS ardından KABUK_HAZIR gelince kapanır.
 
 ## Tek döngü
 
-1. Depo kökünde `make -f tests/drivers/Makefile.drivers dalga58-g6`
+1. Depo kökünde `make -f tests/drivers/Makefile.drivers dalga59-g6`
    ile derleme önkoşullarını ve sahte sunucuları doğrulayın.
 2. Yeni bir sonuç dizini adı seçin. Aşağıdaki komut dosyaları değiştirir
    ve G6'yı yeniden başlatır. Yalnız sahibi, ayarlar hazırken çalıştırır.
 
    ```sh
    python3 tools/g6/dongu.py --yayin /srv/kemgu/g6 --surum 2 \
-     --anahtar /korumali/yayinci.key --parola /korumali/g6 --cikti build/g6-2
+     --anahtar /korumali/yayinci.key --cikti build/g6-2
    ```
 
 3. Sonuç dizininde sol.jsonl ile DONANIM.TXT dosyalarını karşılaştırın.

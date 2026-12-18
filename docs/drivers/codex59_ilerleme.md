@@ -19,3 +19,8 @@ beklentisi kaldırıldı, hedef kısıtı ve gerçek soket sınaması eklendi.
 dalga59-g6 geçti (9+3+2). Mevcut CIM güç yolu, Get/Put/SetBootConfigRole,
 SOL öncesi rol seçimi ve 0600 denetimi. UseSOL=false mutasyonu rc 1.
 Parola komut satırından kaldırıldı. Sadece yerel test verisi kullanıldı.
+
+## 3 · G6 ilk açılış ve ağ kılavuzları · 00.41
+
+İki belgede giriş, klavye ve SOL uyarısı denetlendi. F6 → F9
+mutasyonu yakalandı. Üç komutun --help çıktısı parola seçeneği içermiyor.

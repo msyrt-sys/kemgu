@@ -1,8 +1,9 @@
 # HP EliteDesk 800 G6 Desktop Mini ilk açılış
 
 Önce [donanım tablosuna](G6_Mini_Donanim.md) bakın. Bu yönerge G6
-için hazırlanmıştır. BIOS menü adları ve fiziksel SOL bağlantısı
-**DOĞRULANACAK**. Denenen ortam [QEMU masaüstüdür](../docs/drivers/dalga54_ekranlar/04_g6.png).
+için hazırlanmıştır. 18 Aralık 2026 G6 ölçümü AMT adımlarına
+yansıtıldı. Yeni Python istemcisi yerel taklitle sınandı.
+Denenen masaüstü [QEMU üzerindedir](../docs/drivers/dalga54_ekranlar/04_g6.png).
 
 [M900 ve G6 ortak kontrol listesini](KEMGU_OS_Gercek_Donanim_Kilavuzu.md#mini-masaüstünde-ilk-deneme) izleyin.
 
@@ -28,21 +29,17 @@ için hazırlanmıştır. BIOS menü adları ve fiziksel SOL bağlantısı
 ## AMT ve SOL
 
 1. Makine ve BIOS sürümü destekliyorsa F10 içindeki Intel yönetim
-   seçeneklerinde AMT'yi etkinleştirin. Başlangıç menüsünün sunduğu
-   MEBx girdisini seçin. **Ctrl+P** yalnız firmware gösteriyorsa
-   kullanılabilir. Seçenek yoksa yerel ekranla devam edin.
+   seçeneklerinde AMT'yi etkinleştirin. HP Startup Menu → ME Setup (F6)
+   ile MEBx'e girin. MEBx ABD klavye düzeni kullanır.
 2. Yönetici parolasını ve kablolu yönetim ağını cihaz sahibi MEBx'te
    yapılandırır. SOL yönlendirmesini etkinleştirin. Yönetim adresini
    MEBx üzerinden doğrulayın. Testi yalıtılmış,
    güvenilir yönetim ağıyla sınırlayın. KEMGU'nun IP adresi farklı olabilir.
-3. Aynı yönetim ağındaki diğer bilgisayarda açık kaynak `amtterm` ile
-   bağlanın. Aşağıdaki yer tutucuyu AMT adresiyle değiştirin. Parolayı
-   istemde girin. TLS zorunluysa kurumunuzun TLS uyumlu istemcisini
-   kullanın ve yönetim politikasını koruyun.
-
-   ```sh
-   amtterm -u admin G6_YONETIM_ADRESI
-   ```
+3. G6 AMT 14 için amtterm 1.4 doğrulaması başarısız olur. Tür 4
+   Digest ve düzenli nabız gerekir. Düz sıfırlama BIOS çıktısını SOL'a
+   aktarmayabilir. [SOL kaydındaki](G6_Ag_Acilis.md#sol-kaydı)
+   UseSOL ve SetBootConfigRole adımlarını izleyin. TLS zorunluysa
+   kurumunuzun TLS uyumlu istemcisini kullanın.
 
 4. Oturumu açık tutup USB'den başlatın. PCI 16550 bağlandığında
    `KEMGU-OS UEFI` ve `KABUK_HAZIR` satırlarını arayın. Yerel ekranda
