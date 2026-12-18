@@ -95,6 +95,7 @@ def kos(w, derleyici):
     assert once == [sha(d.disk) for d in (nvme, ikinci)]
     assert icerik(Fat(usb[1].read()), 'g6.dat') == veri
     rapor = denetle(usb, G6, ['I219-LM'])
+    assert 'RİSK Ses HDA' in rapor and 'RİSK Ağ e1000e' in rapor
     siniflar = [s.split()[3] for s in rapor if s.startswith('PCI_AYGIT ')]
     assert siniflar.count('010802') == 2 and '0c0330' in siniflar, siniflar
     esp_ozeti(w, usb[0])

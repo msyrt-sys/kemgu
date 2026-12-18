@@ -265,6 +265,13 @@ def ozet(dosyalar, uyarilar):
             satirlar.append("Beklenip bulunamayan aygıtlar " + ", ".join(eksik))
     elif len(modeller) > 1:
         uyarilar.append("Birden fazla makine kaydı bulundu")
+    risk = re.findall(r"^RİSK (Ses|USB|Ağ|Ekran) ([^\x00-\x1f\x7f-\x9f]{1,64})$", donanim, re.M)
+    if risk:
+        if [ad for ad, _ in risk] == ["Ses", "USB", "Ağ", "Ekran"]:
+            satirlar.append("İlk açılış için risk özeti")
+            satirlar.extend(f"  {ad} — {yol}" for ad, yol in risk)
+        else:
+            uyarilar.append("Risk özeti eksik veya yinelenmiş")
     satirlar.extend(pci_ozeti(list(pci_kayitlari(donanim))))
     if "SERI.CFG" in dosyalar:
         ad = {b"0": "otomatik", b"1": "COM1", b"2": "PCI seri", b"3": "kapalı"}.get(dosyalar["SERI.CFG"])

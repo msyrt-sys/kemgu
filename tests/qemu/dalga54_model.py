@@ -34,6 +34,11 @@ def denetle(usb, model, eksik):
     assert [s[6:] for s in satirlar if s.startswith('EKSIK ')] == eksik
     ozet = subprocess.check_output([sys.executable, 'tools/donanim/rapor_oku.py', usb[0].disk],
                                    encoding='utf-8')
+    riskler = [s[5:] for s in satirlar if s.startswith("RİSK ")]
+    assert len(riskler) == 4 and riskler[-1] == "Ekran UEFI GOP", riskler
+    assert riskler[1] == "USB xHCI" and ozet.count("İlk açılış için risk özeti") == 1
+    for satir in riskler:
+        assert "  " + satir.replace(" ", " — ", 1) in ozet.splitlines()
     assert ('Makine ' in ozet) == bool(model), ozet
     if model:
         assert 'Makine ' + model in ozet and 'Beklenip bulunamayan aygıtlar ' + ', '.join(eksik) in ozet, ozet

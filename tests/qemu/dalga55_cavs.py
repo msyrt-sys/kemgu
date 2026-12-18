@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 
+from donanim.rapor_oku import ozet
 from ag_iki_konuk import hazir
 from calisma_dizini import calisma_dizini
 from dalga12_kahin import boot, Console
@@ -41,6 +42,8 @@ işlev d55_pci(bdf: tam32,ofs: tam32) -> tam64 {
             assert bagli == (0 if slot == 12 else slot * 8 + 1), (kip, bagli)
             c.shutdown()
         satirlar = denetle(usb, G6, ['I219-LM', 'NVMe'])
+        assert ('RİSK Ses cAVS DSP atlandı' if slot == 12 else 'RİSK Ses HDA') in satirlar
+        assert 'RİSK Ağ bağlı sürücü yok' in satirlar
         assert satirlar.count('SES cAVS ' + kip) == 1, [x for x in satirlar if 'SES' in x]
         # Kodek bilgisi seri konsola değil, canlı donanım raporuna yazılır.
         assert any(x.startswith('HDA_CODEC ') for x in satirlar) == (slot == 13)
@@ -49,6 +52,18 @@ işlev d55_pci(bdf: tam32,ofs: tam32) -> tam64 {
         print('DALGA55 cAVS OK', d, kip, flush=True)
 
 
+def risk_denetle():
+    def oku(s):
+        return ozet({"DONANIM.TXT": s.encode()}, [])
+
+    s = "RİSK Ses HDA\nRİSK USB xHCI\nRİSK Ağ I219-LM deneysel\nRİSK Ekran UEFI GOP\n"
+    assert "Ağ — I219-LM deneysel" in oku(s)
+    for bozuk in [s + s, s.split("RİSK Ekran")[0], s.replace("HDA", "HDA\t")]:
+        assert "Risk özeti eksik" in oku(bozuk) and "Ağ —" not in oku(bozuk)
+    assert "Risk özeti" not in oku("")
+
+
 if __name__ == '__main__':
+    risk_denetle()
     with calisma_dizini(prefix='c55-') as tmp:
         kos(Path(tmp), sys.argv[1])
