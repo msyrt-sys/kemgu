@@ -175,3 +175,18 @@ dört risk satırıyla güncellendi. dalga54-model, dalga55-cavs ve
 dalga55-usb iki derleyicide geçti (16.log). Alan adları kabukla,
 aday kimlikler donanım tablosuyla karşılaştırıldı. G6 xHCI kimliğini
 M900 değeriyle değiştirme reddedildi (m16.log). 06.08.
+
+## 17. Ardışık tam takımlar
+
+Spark, 0a4db86e. Her koşudan önce temizlik, ardından yerel
+`make -k -j10 --output-sync=target test_tumu_olcum`.
+
+| Kayıt | TSİ | Duvar | Kapı | ATLANDI izi | Çıkış |
+| --- | --- | --- | ---: | ---: | ---: |
+| takim-17a.log | 06.08–06.29 | 21 dk 27 sn | 264 | 18 | 0 |
+| takim-17b.log | 06.29–06.51 | 21 dk 27 sn | 264 | 18 | 0 |
+
+Her iki kapı listesi aynı. TSV'de şemsiye ve önbellek durumları
+ayrı. Bir kapıyı düşürmek veya çıkış kodunu 1 yapmak reddedildi.
+APIC ve çok süreç çocuk toplam süre uyarıları sürüyor. Yeni geçici
+dizin yok. Ek havuz sonrasında taslak PR açılacak.
