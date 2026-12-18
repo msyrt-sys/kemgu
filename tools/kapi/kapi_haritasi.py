@@ -122,6 +122,9 @@ def kaynak_grafi(kok):
         if kapi == "calistir_u045_tavan":
             # Kaynak kümesi tarifteki globdan değil, git ve fikstür hariçlerinden gelir.
             girdiler_kapi.update(u045_dosyalari(kok))
+            girdiler_kapi.update({"tools/kapi/guvensiz.py", "tools/kapi/guvensiz.tsv"})
+            girdiler_kapi.update(p.relative_to(kok).as_posix()
+                                 for p in (kok / "test/kullanici").rglob("*.kem.in"))
         bekleyen = list(girdiler_kapi)
         gorulen = set()
         while bekleyen:

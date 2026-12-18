@@ -105,3 +105,25 @@ Sekiz terminali içeren 1280×776 çalışma alanı sürükleyip geri getirince
 hem ilk kareye hem Python modeline eşit. Dolgunun bir bitini çevirmek
 (0, 0) konumunda yakalandı. [Kare](dalga58_ekranlar/10_masaustu.png).
 Profilde işlemci grafiğinin etkisi bulgu 4'te.
+
+## Ara tam takım 10
+
+20.21–20.44, Spark, ara10, 23 dk 00 sn, 264 kapı, 18 ATLANDI
+satırı, çıkış 0. Geçici dizin 0 → 0. Süre tavanları değişmedi.
+
+## 11 · Dosya başına güvensiz tavanı (8)
+
+| Ölçüm | ed65e03d | Bölüm 11 |
+|---|---:|---:|
+| goster.kem | 8 | 4 |
+| masaustu.kem | 93 | 89 |
+| Doğrudan 74 uygulama, 27'sinde blok var | 142 | 134 |
+| 7 parça ve 2 şablon dahil 83 kaynak | 145 | 137 |
+
+İki sürümde iki derleyicinin belirteç akışı aynı sayıları verdi.
+`make calistir_u045_tavan` artık her dosyayı `tools/kapi/guvensiz.tsv`
+ile karşılaştırıyor. Azalışları ve yeni sıfırları kaydetmek için
+`python3 tools/kapi/guvensiz.py --yaz` kullanın. Artış varsa yazmaz.
+`--derleyici build/codegen` ikinci sayımı yapar. Python testi iç içe
+yorumları, ham metni, yeni şablonu ve azalışı sınadı. Artış reddini
+kaldırınca test kırmızı. Yüzey ve seçici kapıları da geçti.
