@@ -54,3 +54,16 @@ Dönüş türü için kullanılan ilk basamak sıfır olunca parametre sayısı
 ayırt edilemiyordu. Dönüş türü artık bir fazlasıyla kodlanıyor.
 İki araç hatalı çağrıyı çıkış 1 ile reddetti, dosya oluşmadı.
 Doğru imzalı eş program ikisinde de 42 döndürdü (m15.log, 15.log).
+
+## Son durum
+
+Yeni derleyici kusuru gözlenmedi. C55-001 kullanıcı aracında düzeltildi.
+Son iki yerel takım çıkış 0 ile tamamlandı. Her iki raporda çekirdek
+önbelleği ve ARM ağ kapıları süre bütçelerini, APIC ve çok süreç çocuk
+birleşik süre bütçelerini aştı. İkinci koşuda ARM MCS ilerleme kapısı
+74,654 sn ile geçmiş medyanın 1,61 katı sürdü. Ölçüm tavanları değiştirilmedi.
+
+İki günlükteki 18 büyük harfli ATLANDI satırının 12'si artımlı
+derleme sayacı, biri Lean denetiminin açıklaması. Beşi RAM en çok
+1 GiB olduğu için üst bellek deneyinin yapılmadığını bildiriyor.
+Dalga 55 korpusu her iki takımda iki derleyiciyle çalıştı.

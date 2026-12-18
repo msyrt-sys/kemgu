@@ -221,3 +221,34 @@ tıklama, Sonuç ve 49, ikinci eklemenin reddi, FAT'ta ELF ve ikinci
 açılışta simge geçti (e3d-*). Hedefi eksik dosyayla değiştirmek
 terminal çıktı denetiminde reddedildi (me3.log).
 [Ekran](dalga55_ekranlar/20_simge.png). 07.06.
+
+## Eklerden sonra teslim denetimi
+
+Spark bb1c2779, her seferinde temizlikten sonra
+`make -k -j10 --output-sync=target test_tumu_olcum`.
+
+| Kayıt | TSİ | Duvar | Kapı | ATLANDI izi | Çıkış |
+| --- | --- | --- | ---: | ---: | ---: |
+| takim-sona.log | 07.06–07.27 | 21 dk 45 sn | 264 | 18 | 0 |
+| takim-sonb.log | 07.27–07.49 | 21 dk 29 sn | 264 | 18 | 0 |
+
+İki koşuda da yeni geçici dizin yok. Kapı adları aynı. Eksik kapı
+ve yanlış çıkış kodu reddedildi. [Süre uyarıları ve açık bulgular](codex55_bulgular.md).
+İlk lint, Dalga 43 kapsam listesinde yeni görev kaydı bulunmadığını
+gösterdi. Son iki takımdan sonra yalnız raporlar ve kapsam aracının
+görev tablosu güncellendi. Görev dosyası c4f44e06 ile aynı. Yanlış
+commit ile denetleme reddedildi (mpin.log). Son
+`make -f tests/drivers/Makefile.drivers lint` uyarısız geçti
+(lint-son.log). `git diff --check origin/main` temiz. 40 yolun
+biri değişmeden kalan görev dosyası. Toplu test-drivers, kapsam dışı
+eski kimlik hedeflerini de çağırdığı için ilgili alt hedefler seçildi.
+
+## Özet
+
+18 Aralık 03.47–07.55 TSİ, yaklaşık 4 sa 8 dk. 17 bölüm ve 3 ek
+tamamlandı. Yedi yerel tam takım geçti. Altı yeni sürücü hedefi,
+12 program ve 2 ret içeren korpus, ayrıca 13 çalışma ve 3 ret içeren
+IR sınaması var. 30 farklı mutasyon denetlendi. Bölüm 1–16 ve eklerde
+21 ayrı günlük, yükte 6 kayıt bozulması, takımda 2 kayıt bozulması
+ve lint için 1 yanlış görev kimliği. Kayıt mutasyonlarının tekrarları
+yeniden sayılmadı. C55-001 kapandı. Fiziksel ölçüm ve C1 MWAIT açık.
