@@ -20,7 +20,7 @@ kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::pci::donanim::{ pci_donanim_adi, pci_bulunan, pci_beklenen, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
-kullan drivers::pci::surucu::{ pci_surucu, pci_seri_komut, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
+kullan drivers::pci::surucu::{ pci_cavs_dsp, pci_surucu, pci_seri_komut, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
@@ -6021,6 +6021,7 @@ işlev kd_pci_uart_kur() {
     }
 }
 işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim: tam64,sinif: tam64) -> metin {
+    eğer pci_cavs_dsp(kim,sinif) { ver "cAVS DSP desteklenmiyor"; }
     eğer kd_pci_ayar_kara(model,kim) { ver "açılış ayarında kapalı"; }
     güvensiz {
         eğer surucu_engelli(kd_esp_otomatik_kara,kd_pci_surucu_biti(model,kim)) {
@@ -6079,12 +6080,44 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim:
         _ => { ver "sürücü yok"; }
     }
 }
+// Ayrıntılı rapor, bağlı yolları yeniden başlatmadan özetler.
+işlev kd_ilk_risk(satirlar: Dizi<metin>,x: &XhciDurum,dsp: mantıksal) {
+    değişken ses: metin="bağlı sürücü yok";
+    değişken ag: metin="bağlı sürücü yok";
+    değişken usb: metin="xHCI etkin değil";
+    değişken ekran: metin="seri konsol";
+    eğer dsp { ses="cAVS DSP atlandı"; }
+    güvensiz {
+        eğer ses_ac97_pci!=0 { ses="AC97"; }
+        eğer ses_hda_pci!=0 { ses="HDA"; }
+        eğer ag_model!=0 { ag=ag_model_adi(ag_model); }
+        eğer ag_pci_secili!=0 ve pci_i219_deneysel(kem_pci_oku32(ag_pci_secili-1,0)) {
+            ag="I219-LM deneysel";
+        }
+    }
+    eğer x.c.caplength>0 { usb="xHCI"; }
+    eğer uefi_mi() {
+        eşleş uefi_bilgi() {
+            hata(e)=>{}
+            tamam(b)=>{ eğer dizi_al(b.alan,3)!=0 veya dizi_al(b.alan,4)!=0 { ekran="UEFI GOP"; } }
+        }
+    } değilse { ekran="PVH BGA adayı"; }
+    dizi_ekle(satirlar,"İlk açılış için risk özeti");
+    dizi_ekle(satirlar,metin_birlestir("RİSK Ses ",ses));
+    dizi_ekle(satirlar,metin_birlestir("RİSK USB ",usb));
+    dizi_ekle(satirlar,metin_birlestir("RİSK Ağ ",ag));
+    dizi_ekle(satirlar,metin_birlestir("RİSK Ekran ",ekran));
+}
+
 işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) -> tam32 {
+    değişken dsp: mantıksal=yanlış;
     değişken bulunan: tam32=0;
     için bdf: kem_pci_islevler() {
         değişken kim: tam64=kem_pci_oku32(bdf,0);
         değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
         bulunan=bulunan|pci_bulunan(kim,sinif);
+        eğer pci_cavs_dsp(kim,sinif) { dsp=doğru; dizi_ekle(satirlar,"SES cAVS DSP atlandı"); }
+        değilse eğer kim==0x06c88086 ve sinif==0x040300 { dizi_ekle(satirlar,"SES cAVS HDA uyum"); }
         değişken s: metin=metin_birlestir("PCI_AYGIT 0000:",kd_hex_n((bdf/256) olarak tam64,2));
         s=metin_birlestir(s,metin_birlestir(":",kd_hex_n(((bdf/8)%32) olarak tam64,2)));
         s=metin_birlestir(s,metin_birlestir(".",kd_hex_n((bdf%8) olarak tam64,1)));
@@ -6131,6 +6164,7 @@ işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) -
             i=i+1;
         }
     }
+    kd_ilk_risk(satirlar,x,dsp);
     ver bulunan;
 }
 işlev kd_firmware_dizgi(adres: tam64) -> metin {

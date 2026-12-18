@@ -10,12 +10,14 @@ from dalga41_yedek_qemu import fat_oku
 from dalga12_kahin import boot, screendump
 from dalga41_kur_qemu import acilis_konsolu, veri_yukle, imaj, HEDEF_SEKTOR
 from dalga41_yedek_qemu import kur
-from dalga42_masaustu_kahin import uygulama_hucre
-from dalga43_masaustu import baslat, kapat, tikla
+from dalga42_masaustu_kahin import dugme_bekle, uygulama_hucre
+from dalga43_masaustu import KOMUT, baslat, kapat, tikla
+from dalga33_pencere_kahin import git
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from surec_elf import derle
 from surec_imaj import usb_hazirla
 from bekle import bekle
+from psf_kahin import font_yukle, glif_ciz
 
 ACILIS = dict(klavye="ps2", ag_aygitlari=("-nic", "none"))
 HATALI = 'işlev main() -> tam32 {\n    ver "hata";\n}\n'
@@ -26,7 +28,30 @@ IR_SAGLAM = ('işlev kare(x: tam32) -> tam32 { ver x * x; }\n'
 SABLON = "işlev main() -> tam32 {\n    ver 0;\n}\n"
 
 
-def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None):
+def olcum_denetle(c, y):
+    # Yeni kullanıcı adres aralığı 14 MiB, ek olarak on sayfa tablo.
+    on = f"Çıkış 42  {14 * 1024 + 10 * 4} KiB  "
+    _, dump = uygulama_hucre(c, 104, y, on, arka=0x223249)
+    # Tık değişebildiği için her rakamı ayrı üretilen glifle karşılaştır.
+    font = font_yukle()
+    glif = {}
+    for harf in '0123456789 ':
+        renk = [0x223249] * 128
+        glif_ciz(renk, 8, 16, font, 0, 0, ord(harf), 0xe6eef5, 0x223249)
+        glif[b''.join(v.to_bytes(3, 'big') for v in renk)] = harf
+    gen, _, veri = screendump(c.q.f, dump, c.q.response)
+    sayi = ''
+    for i in range(5):
+        x = 104 + (len(on) + i) * 8
+        hucre = b''.join(veri[(sat * gen + x) * 3:(sat * gen + x + 8) * 3] for sat in range(y, y + 16))
+        if glif[hucre] == ' ':
+            break
+        sayi += glif[hucre]
+    assert sayi and int(sayi) % 10 == 0 and 0 <= int(sayi) <= 3100, sayi
+    uygulama_hucre(c, 104, y, on + sayi + ' ms', arka=0x223249)
+
+
+def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=False, f5_ekran=None, ornekler=False):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masaustu, kemgu = w / "masaustu.elf", w / "kemgu.elf"
     derle(derleyici, kaynak, masaustu)
@@ -36,13 +61,23 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None):
     sata = imaj(w, "kucuk.img", 32 * 2048)
     veri = kur(w, usb, nvme, sata)
     belge = {"hata.kem": HATALI.encode(), "iyi.kem": (IR_SAGLAM if ir else SAGLAM).encode()}
+    araclar = {"masaustu.elf": masaustu.read_bytes(), "kemgu.elf": kemgu.read_bytes()}
+    if f5:
+        derle(derleyici, Path("test/kullanici/parcalar/ir_elf.kem"), w / "ir.elf")
+        araclar["ir.elf"] = (w / "ir.elf").read_bytes()
+        belge["iyi.kem"] = ('işlev kare(x: tam32) -> tam32 { ver x * x; }\n'
+                             'işlev main() -> tam32 {\n    yazdir_metin("Sonuç");\n'
+                             '    yazdir_tam(kare(7));\n    ver 42;\n}\n').encode()
+        belge["ret.kem"] = 'işlev main() -> tam32 { değişken x: kesirli32 = 0.5; ver 0; }'.encode()
+    if ornekler:
+        belge = {}
     veri_yukle(w, veri, {
         "ayarlar": {"sistem.cfg": b"ekran=1280x800\n", "menu": b"dosyalar\nterminal\nkapat\n"},
         "metin": belge,
-        "": {"masaustu.elf": masaustu.read_bytes(), "kemgu.elf": kemgu.read_bytes()},
+        "": araclar,
     })
     hatali = w / "hata.kem"
-    hatali.write_bytes(belge["hata.kem"])
+    hatali.write_bytes(HATALI.encode())
     kod, satir, sutun = subprocess.check_output(
         ["build/codegen", "--check", "--mimari", "x86_64-none", hatali],
         text=True, encoding="utf-8",
@@ -51,6 +86,11 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None):
 
     with boot(w, nvme, nvme, sata, acilis="nvme", xhci=False, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
+        if ornekler:
+            for _ in range(2):
+                def dogrula(ham):
+                    assert re.fullmatch(rb'KEMGU ORNEKLER HAZIR\n\[kemgu.elf pid=\d+ cikis=0\]\n', ham), ham
+                c.run("calistir /ev/kemgu.elf --ornekler /ev/metin", dogrula)
         konum = baslat(c)
         c.vurus("f1", "alt")
         c.vurus("ret")
@@ -63,8 +103,35 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None):
             tikla(c, 184, y + 6)
             c.vurus("ret")
 
+        if ornekler:
+            programlar = {"ebob": 6, "faktor": 120, "fib": 55, "kare": 81, "toplam": 55}
+            for ad, sonuc in programlar.items():
+                if ad == "toplam":
+                    # Dar pencerede son girdi görünür alanın altında.
+                    for _ in range(7):
+                        c.vurus("down")
+                    uygulama_hucre(c, 168, 116, "toplam.kem", arka=0x326fb2, satirlar=7)
+                    c.vurus("ret")
+                else:
+                    dosya_sec(ad + ".kem")
+                c.vurus("f5")
+                y, dump = uygulama_hucre(c, 104, 108, str(sonuc) + " ", arka=0x28374d, satirlar=24)
+                uygulama_hucre(c, 104, y + 16, "Çıkış 0", arka=0x223249)
+                if f5_ekran and ad == "fib":
+                    from PIL import Image
+                    with Image.open(dump) as resim:
+                        resim.save(f5_ekran)
+                c.vurus("f4", "alt")
+            c.vurus("esc", "ctrl", "shift")
+            kapat(c, konum, esc=False)
+            c.shutdown()
+            for ad, sonuc in programlar.items():
+                veri_kem = fat_oku(veri, ("metin", ad + ".kem"))
+                assert veri_kem.startswith(b"// ") and f"F5 ile {sonuc} yazar.".encode() in veri_kem
+            print("DALGA55 ÖRNEK OK", derleyici, len(programlar))
+            return
         dosya_sec("hata.kem")
-        c.vurus("f7")
+        c.vurus("f5" if f5 else "f7")
         y, dump = uygulama_hucre(c, 104, 108, f"{kod}  {satir}:{sutun}", arka=0x28374d, satirlar=24)
         uygulama_hucre(c, 104, y + 16, "Denetim tanıları", arka=0x223249)
         tikla(c, 110, y + 6)
@@ -85,6 +152,41 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None):
         dosya_sec("iyi.kem")
         c.vurus("f7")
         uygulama_hucre(c, 104, 108, "Denetim tamam", arka=0x223249, satirlar=24)
+        if f5:
+            c.vurus("f5")
+            y, dump = uygulama_hucre(c, 104, 108, "Sonuç", arka=0x28374d, satirlar=24)
+            uygulama_hucre(c, 104, y + 16, "49", arka=0x28374d)
+            olcum_denetle(c, y + 32)
+            if f5_ekran:
+                from PIL import Image
+                with Image.open(dump) as resim:
+                    resim.save(f5_ekran)
+            c.vurus("f5", "shift")
+            uygulama_hucre(c, 104, 108, "Masaüstüne eklendi", arka=0x223249, satirlar=24)
+            uygulama_hucre(c, 16, 200, "F5 ELF", arka=0x101e30 + (200 // 24) * 257)
+            c.vurus("f5", "shift")
+            uygulama_hucre(c, 104, 108, "f5uyg.elf zaten var", arka=0x223249, satirlar=24)
+            git(c, 44, 180)
+            for _ in range(2):
+                dugme_bekle(c, True)
+                dugme_bekle(c, False)
+            git(c, 1180, 640)
+            uygulama_hucre(c, 120, 92, "Terminal 4", arka=0x326fb2)
+            uygulama_hucre(c, 120, 116, "Sonuç")
+            _, simge = uygulama_hucre(c, 120, 132, "49")
+            if f5_ekran:
+                from PIL import Image
+                with Image.open(simge) as resim:
+                    resim.save(f5_ekran.with_suffix('.simge.png'))
+            c.vurus("f4", "alt")
+            c.vurus("x")
+            c.vurus("f5")
+            uygulama_hucre(c, 104, 108, "Denetim için önce kaydedin", arka=0x223249, satirlar=24)
+            c.vurus("f4", "alt")
+            c.vurus("e")
+            dosya_sec("ret.kem")
+            c.vurus("f5")
+            uygulama_hucre(c, 104, 108, "  %0 = alloca float", arka=0x28374d, satirlar=24)
         if ir:
             iyi = w / "iyi.kem"
             iyi.write_bytes(belge["iyi.kem"])
@@ -130,6 +232,19 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None):
         c.shutdown()
     assert fat_oku(veri, ("metin", "yeni.kem")) == SABLON.encode()
     assert fat_oku(veri, ("metin", "iyi.kem")) == belge["iyi.kem"]
+    if f5:
+        assert fat_oku(veri, ("f5uyg.elf",)).startswith(b'\x7fELF')
+        # Bellekte kalmış simgeyi gerçek disk kaydından ayır.
+        with boot(w, nvme, nvme, sata, acilis="nvme", xhci=False, **ACILIS) as (q, p, ser):
+            c = acilis_konsolu(w, q, p, ser)
+            konum = len(c.output())
+            c.input(KOMUT)
+            uygulama_hucre(c, 16, 200, "F5 ELF", arka=0x101e30 + (200 // 24) * 257)
+            c.vurus("esc", "ctrl", "shift")
+            kapat(c, konum, esc=False)
+            c.shutdown()
+        print(f"DALGA55 F5 OK {derleyici}, tanı, çıktı, süre, bellek, kalıcı simge ve ret", flush=True)
+        return
     print(f"DALGA52 F7 OK {derleyici}, tip tanısı + imleç + temiz dosya + şablon", flush=True)
 
 
@@ -141,6 +256,9 @@ if __name__ == "__main__":
     p.add_argument("--sablon-ekran", type=Path)
     p.add_argument("--ir", action="store_true")
     p.add_argument("--ir-ekran", type=Path)
+    p.add_argument("--f5", action="store_true")
+    p.add_argument("--f5-ekran", type=Path)
+    p.add_argument("--ornekler", action="store_true")
     args = p.parse_args()
     with calisma_dizini(prefix="d52d-") as tmp:
-        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.sablon_ekran, args.ir, args.ir_ekran)
+        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.sablon_ekran, args.ir, args.ir_ekran, args.f5 or args.ornekler, args.f5_ekran, args.ornekler)

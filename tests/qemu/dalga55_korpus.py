@@ -1,0 +1,78 @@
+"""Konukta kaynak → IR → ELF. Konak referansını ve disk baytlarını karşılaştır."""
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from acilis_kaydi import icerik
+from boru_kahin import BoruConsole
+from dalga12_fat import Fat
+from dalga12_kahin import boot
+from dalga55_ir import llvm
+from surec_elf import denetle, derle
+from surec_imaj import imajlar
+
+KORPUS = [Path('test/cg_korpus', ad + '.kem') for ad in (
+    'cg_bos_donus', 'cg5_fib', 'cg5_fakt', 'cg5_gcd', 'cg5_kare',
+    'cg1_bolme', 'cg1_mod', 'cg4_elseif', 'cg6_i64param', 'cg6_tam64',
+)] + [Path('test/ornekler', ad + '.kem') for ad in ('dongu_toplam', 'toplama')]
+RED = {'ret1': 'işlev main() -> tam32 { değişken x: kesirli32 = 0.5; ver 0; }',
+       'ret2': 'işlev main() -> tam32 { ver metin_uzunluk("abc"); }'}
+
+
+def konak(w, kaynak):
+    exe = w / kaynak.stem
+    ir = subprocess.check_output(['build/codegen', '--llvm', kaynak])
+    subprocess.run(['clang', '-O0', '-x', 'ir', '-', '-x', 'none', 'build/kdl_runtime.o',
+                    '-o', exe], input=ir, check=True)
+    r = subprocess.run([exe], capture_output=True, timeout=5)
+    assert r.returncode >= 0 and not r.stderr, (kaynak, r)
+    return r.returncode, r.stdout
+
+
+def kos(w, d):
+    programlar = {}
+    for ad, kaynak in [('kemgu', 'test/kullanici/kemgu.kem'),
+                       ('ir', 'test/kullanici/parcalar/ir_elf.kem'),
+                       ('olc', 'test/kullanici/parcalar/ir_olc.kem')]:
+        elf = w / (ad + '.elf')
+        derle(d, Path(kaynak), elf)
+        programlar[elf.name] = elf.read_bytes()
+    yollar = {f'd{i}': yol for i, yol in enumerate(KORPUS)}
+    dosya = {ad + '.kem': yol.read_bytes() for ad, yol in yollar.items()}
+    dosya.update({ad + '.kem': kaynak.encode() for ad, kaynak in RED.items()})
+    beklenen = {ad: konak(w, yol) for ad, yol in yollar.items()}
+    assert any(cikti for _, cikti in beklenen.values())
+    usb, nvme, sata = imajlar(w, programlar, dosyalar=dosya)
+    sure = {}
+    with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
+        c = BoruConsole(w, q, p, ser)
+        for ad, (kod, _) in beklenen.items():
+            def sonuc(ham):
+                m = re.fullmatch(rb'(\d+)\n(\d+)\n(\d+)\n\[olc.elf pid=\d+ cikis=0\]\n', ham)
+                assert m and int(m[3]) == kod, (ad, kod, ham)
+                sure[ad] = tuple(map(int, m.groups()[:2]))
+            c.run('calistir /ev/bin/olc.elf ' + ad, sonuc)
+        def ret(ham):
+            assert re.fullmatch(rb'\[olc.elf pid=\d+ cikis=4\]\n', ham), ham
+        for ad in RED:
+            c.run('calistir /ev/bin/olc.elf ' + ad, ret)
+        c.shutdown()
+    fat = Fat(usb[1].read())
+    for ad in RED:
+        assert ad.upper() + '.ELF' not in {s.upper() for s in fat.directory(fat.root)}
+        assert icerik(fat, ad + '.log').startswith(b'ir_elf: desteklenmeyen IR\n')
+    for ad, yol in yollar.items():
+        assert icerik(fat, ad + '.ll') == llvm(yol), yol
+        cikti = ad + '.out'
+        boy, = (v[1] for k, v in fat.directory(fat.root).items() if k.lower() == cikti)
+        assert (icerik(fat, cikti) if boy else b'') == beklenen[ad][1], yol
+        elf = w / (ad + '.elf')
+        elf.write_bytes(icerik(fat, elf.name))
+        denetle(elf)
+        print('D55', d, yol.stem, elf.stat().st_size, *sure[ad], flush=True)
+    print('DALGA55 KORPUS OK', d, len(yollar), 'program', len(RED), 'ret')
+
+
+if __name__ == '__main__':
+    kos(Path(sys.argv[1]).resolve(), Path(sys.argv[2]))

@@ -174,6 +174,14 @@ gerektiren piller için durum bilgisi bulunmaz.
 
 ### Donanım raporu
 
+**İlk açılış için risk özeti** ses, USB, ağ ve ekran yollarını
+gösterir. G6 Mini'de “cAVS DSP atlandı” yazıyorsa KEMGU o denetleyicide
+ses başlatmaz. “HDA uyum” satırı denetleyicinin kipini bildirir.
+“RİSK Ses HDA” satırı bağlı sürücüyü doğrular. xHCI görünse de USB
+klavye ve belleği ayrı ayrı deneyin. I219-LM yolu deneyseldir.
+“UEFI GOP” firmware ekranını belirtir. [G6 ve M900 karşılaştırmasına](G6_Mini_Donanim.md)
+bakın.
+
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
 USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
 kiplerini, bellek bölgelerini ve varsa SMBIOS bilgilerini gösterir.
@@ -584,14 +592,15 @@ calistir -e akis.ks iki uc
 
 ### KEMGU kaynak araçları
 
-Konakta x86_64 kullanıcı ELF'ini üretin.
+Konakta x86_64 için iki kullanıcı aracını üretin.
 
 ```sh
 make build/kemgu build/codegen
 python3 tests/qemu/surec_elf.py build/kemgu.elf --kaynak test/kullanici/kemgu.kem --derleyici build/kemgu
+python3 tests/qemu/surec_elf.py build/ir.elf --kaynak test/kullanici/parcalar/ir_elf.kem --derleyici build/kemgu
 ```
 
-ELF'i USB veri bölümünüzün `bin/` dizinine koyun. Örnekte USB bölümü
+İki ELF'i de USB veri bölümünüzün `bin/` dizinine koyun. Örnekte USB bölümü
 `/diskler/usb0p2`, kaynak dosyası `/ev/ornek.kem` yolunda.
 
 <!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->
@@ -619,6 +628,34 @@ inceleyebilirsiniz. Çıktı `.ll` uzantılı LLVM IR metnidir.
 Sonlu `kesirli32` sabitleri de derlenir. Örneğin `0.1` değeri tek
 duyarlığa yuvarlanır. İki aday eşit uzaklıktaysa son biti çift olan seçilir.
 
+Düzenle'de örneğin `fib.kem` dosyasını açın. Değişiklikleri
+**Ctrl+S** ile kaydedip **F5**'e basın. Düzenleyici kaynağı denetler,
+`kemgu.elf` ile IR üretir ve `ir.elf` ile derler. Alt panelde 55,
+durum satırında çıkış kodu 0, ayrılan bellek ve süre görünür.
+Bellek, sürece ayrılan sabit adres alanı ve sayfa tablolarının
+KiB cinsinden toplamıdır. Süre, programı başlatmadan çıkışını
+alana kadar 10 ms çözünürlükte ölçülür. Derlemeyi içermez.
+F5 geçici dosyalarını işlem
+sonunda siler. Yazılabilir `/ev` gerekir. İlk altı satır gösterilir.
+Her süreç için üç saniye, IR için 64 KiB ve program çıktısı için
+4.096 bayttan kısa bir akış sınırı vardır.
+
+**Shift+F5** kayıtlı dosyayı derler ve masaüstüne **F5 ELF** simgesini
+ekler. Simgeye çift tıklayın. Program yeni bir terminalde çalışır.
+Bu tek kısayol için `/ev/f5uyg.elf` kullanılır. Var olan dosya korunur.
+Başka bir program eklemek için önce Dosyalar'da eski ELF'in adını
+değiştirin. Kaynağı sonradan düzenlemek bu ELF'i değiştirmez.
+
+Yalnız güvenilir kaynaklarınızı çalıştırın. Tamsayı döngüleri,
+işlevler ve sabit metin çıktısı desteklenir. Örneğin kesirli bir
+değişkenin IR'ı üretilebilir ancak F5, desteklenmeyen `alloca float`
+satırını gösterir. Tip hatasında F7 ile aynı tanıya tıklayabilirsiniz.
+Kalıcı bir ELF için kabukta önce yukarıdaki yönlendirmeyle
+`/ev/ornek.ll` dosyasını oluşturun. Sonra
+`calistir /diskler/usb0p2/bin/ir.elf /ev/ornek.ll /ev/ornek.elf`
+ve `calistir /ev/ornek.elf` komutlarını çalıştırın. Çıktı yolunda
+önceden bir dosya bulunmamalıdır.
+
 Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
 `kemgu.elf` programı `/bin`, çalışma dizini, `/KEMGU` ve
 `/diskler/usb0p2/bin` altında bu sırayla aranır. Bir tanıya
@@ -636,7 +673,10 @@ Düzenle'de `Ctrl+Shift+N` ile **Yeni KEMGU dosyası** şablonunu açın.
 kaydedilmemiş değişiklik varsa önce onu kaydedin.
 
 Kaynak örneklerini konukta bir klasöre çıkarmak için `--ornekler`
-kullanın. Komut `temel.kem` ve `sayac.kem` dosyalarını oluşturur.
+kullanın. Komut `temel.kem` ve `sayac.kem` ile birlikte beş F5 örneği kurar.
+`kare.kem` iki kez kare alır (81), `ebob.kem` ortak böleni bulur (6),
+`faktor.kem` faktöriyel hesaplar (120), `fib.kem` Fibonacci terimini
+bulur (55) ve `toplam.kem` 1 ile 10 arasındaki sayıları toplar (55).
 Klasörde bulunan aynı adlı dosyaları korur.
 
 <!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->
@@ -2103,6 +2143,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
+| Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. | `dalga55-f5` |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | `dalga52-denetle` |
 | Düzenleyici'de Shift+F7 | Kayıtlı `.kem` için LLVM IR metnini satır sayısı ve işlev adlarıyla açar. | `dalga53-duzenle-ir` |
 | Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | `dalga52-denetle` |

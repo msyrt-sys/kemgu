@@ -64,8 +64,67 @@ işlev kemgu_ornekler(dizin: metin) -> tam64 {
         "    ver sayaç;",
         "}"
     ];
+    değişken ornek_kare: Dizi<metin> = [
+        "// Bir işlevi iki kez çağırır. F5 ile 81 yazar.",
+        "işlev kare(n: tam32) -> tam32 { ver n*n; }",
+        "işlev main() -> tam32 {",
+        "    yazdir_tam(kare(kare(3)));",
+        "    ver 0;",
+        "}"
+    ];
+    değişken ornek_ebob: Dizi<metin> = [
+        "// Kalanla en büyük ortak böleni bulur. F5 ile 6 yazar.",
+        "işlev ebob(a: tam32,b: tam32) -> tam32 {",
+        "    iken b!=0 { değişken t: tam32=b; b=a%b; a=t; }",
+        "    ver a;",
+        "}",
+        "işlev main() -> tam32 {",
+        "    yazdir_tam(ebob(84,30));",
+        "    ver 0;",
+        "}"
+    ];
+    değişken ornek_faktor: Dizi<metin> = [
+        "// Özyinelemeyle faktöriyel hesaplar. F5 ile 120 yazar.",
+        "işlev fakt(n: tam32) -> tam32 {",
+        "    eğer n<=1 { ver 1; }",
+        "    ver n*fakt(n-1);",
+        "}",
+        "işlev main() -> tam32 {",
+        "    yazdir_tam(fakt(5));",
+        "    ver 0;",
+        "}"
+    ];
+    değişken ornek_fib: Dizi<metin> = [
+        "// Fibonacci dizisinin onuncu terimini bulur. F5 ile 55 yazar.",
+        "işlev fib(n: tam32) -> tam32 {",
+        "    eğer n<2 { ver n; }",
+        "    ver fib(n-1)+fib(n-2);",
+        "}",
+        "işlev main() -> tam32 {",
+        "    yazdir_tam(fib(10));",
+        "    ver 0;",
+        "}"
+    ];
+    değişken ornek_toplam: Dizi<metin> = [
+        "// Birden ona kadar sayıları toplar. F5 ile 55 yazar.",
+        "işlev topla(n: tam32) -> tam32 {",
+        "    değişken t: tam32=0;",
+        "    iken n>0 { t=t+n; n=n-1; }",
+        "    ver t;",
+        "}",
+        "işlev main() -> tam32 {",
+        "    yazdir_tam(topla(10));",
+        "    ver 0;",
+        "}"
+    ];
     eğer değil kemgu_ornek_yaz(metin_birlestir(dizin,"/temel.kem"),temel) veya
-        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/sayac.kem"),dongu) veya sis_esitle()<0 {
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/sayac.kem"),dongu) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/kare.kem"),ornek_kare) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/ebob.kem"),ornek_ebob) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/faktor.kem"),ornek_faktor) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/fib.kem"),ornek_fib) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/toplam.kem"),ornek_toplam) veya
+        sis_esitle()<0 {
         kem_arac_yaz_hata("kemgu: ornek dosyalari yazilamadi");
         ver 1;
     }

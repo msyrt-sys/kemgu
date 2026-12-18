@@ -60,11 +60,20 @@ def kos(w, derleyici, giris):
     cekirdek = deney_derle(w, 'dalga52_arm_token_konuk.kem', derleyici=Path(derleyici))
     bicim = hizlandirici()
     vakalar = []
-    for ad, kaynak in KAYNAKLAR.items():
+    kaynaklar = dict(KAYNAKLAR)
+    for ad in ('cg5_gcd', 'cg5_fib', 'cg6_i64param'):
+        kaynaklar[ad] = Path('test/cg_korpus', ad + '.kem').read_text(encoding='utf-8')
+    for ad, kaynak in kaynaklar.items():
         dosya = w / (ad + '.kem')
         veri = kaynak.encode()
         dosya.write_bytes(veri)
         beklenen = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', dosya])
+        if ad.startswith('cg'):
+            x86 = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'x86_64-none', dosya])
+            assert len(veri) < 512 and len(beklenen) <= 65536
+            assert beklenen.startswith(b'target triple = "aarch64-unknown-none-elf"')
+            assert beklenen.splitlines()[1:] == x86.replace(b' noredzone {', b' {').splitlines()[1:]
+            print('D55 ARM IR', ad, len(veri), len(beklenen), flush=True)
         vakalar.append((ad, veri, b'--llvm', b'KAYN', beklenen, 0))
     vakalar.extend((
         ('eksik', b'', b'--llvm', b'YOKK', b'kemgu: kaynak okunamadi\n', 1),

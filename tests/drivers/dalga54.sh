@@ -6,12 +6,13 @@ source test/calisma_dizini.sh
 export PYTHONPATH=tests/qemu:tests/drivers/disk:tools
 export PYTHONDONTWRITEBYTECODE=1
 senaryo=$1
+dalga=${2:-54}
 tur() (
     local derleyici=$1 w
     w=$(calisma_ac build/d54q)
     calisma_izle "$w"
     UEFI_YALNIZ_DERLE=1 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
         UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" bash test/bm_x86_uefi_harness.sh
-    python3 -B "tests/qemu/dalga54_${senaryo}.py" "$w" "$derleyici"
+    python3 -B "tests/qemu/dalga${dalga}_${senaryo}.py" "$w" "$derleyici"
 )
-calisma_iki_tur "dalga54-$senaryo" "build/d54-$senaryo" tur build/kemgu build/codegen
+calisma_iki_tur "dalga$dalga-$senaryo" "build/d$dalga-$senaryo" tur build/kemgu build/codegen

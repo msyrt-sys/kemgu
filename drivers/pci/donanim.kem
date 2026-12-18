@@ -1,6 +1,6 @@
 // Donanım raporu PCI sınıfını ve ağ aygıtının sürücü eşlemesini kullanır.
 kullan drivers::ag::arayuz::{ ag_model_adi };
-kullan drivers::pci::surucu::{ pci_surucu, pci_i219_deneysel, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
+kullan drivers::pci::surucu::{ pci_cavs_dsp, pci_surucu, pci_i219_deneysel, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 
 // SMBIOS Type 1 ürün alanı makine tipinin ardından model uzantısını taşıyabilir.
 genel işlev pci_m900_tiny(uretici: metin, urun: metin) -> mantıksal {
@@ -51,7 +51,7 @@ genel işlev pci_donanim_adi(kim: tam64,sinif: tam64) -> metin {
 // Yalnız takılı olması beklenen aygıtları say. SOL ve ikinci M.2 isteğe bağlı.
 genel işlev pci_bulunan(kim: tam64,sinif: tam64) -> tam32 {
     eğer sinif==0x0c0330 { ver 1; }
-    eğer sinif==0x040300 veya sinif==0x040100 ve kim==0x06c88086 { ver 2; }
+    eğer sinif==0x040300 veya pci_cavs_dsp(kim,sinif) { ver 2; }
     eğer (sinif>>8)==0x0200 ve pci_i219_deneysel(kim) { ver 4; }
     eğer sinif==0x010802 { ver 8; }
     eğer (sinif>>8)==0x0106 veya (sinif>>8)==0x0104 { ver 16; }

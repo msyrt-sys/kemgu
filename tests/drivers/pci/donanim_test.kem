@@ -1,5 +1,5 @@
 kullan drivers::pci::donanim::{ pci_donanim_adi, pci_beklenen, pci_bulunan, pci_m900_tiny, pci_m900_aygit_adi };
-kullan drivers::pci::surucu::{ pci_seri_komut, pci_surucu, PCI_UART };
+kullan drivers::pci::surucu::{ pci_cavs_dsp, PCI_HDA, pci_seri_komut, pci_surucu, PCI_UART };
 
 işlev m900_kimlikleri() -> mantıksal {
     // PCI kimliği: Python (device << 16) | vendor. RAID ve AHCI sınıfları PCI 01:04 ve 01:06.
@@ -17,6 +17,10 @@ işlev m900_kimlikleri() -> mantıksal {
 }
 
 işlev main() -> tam32 {
+    // Python (0x06c8 << 16) | 0x8086, sınıf kodu PCI 04:03:00.
+    eğer değil pci_cavs_dsp(0x06c88086,0x040100) veya pci_cavs_dsp(0x06c88086,0x040300) veya
+        pci_cavs_dsp(0x06c81234,0x040100) veya pci_surucu(0x06c88086,0x040300)!=PCI_HDA veya
+        pci_surucu(0x06c88086,0x040100)!=0 veya pci_bulunan(0x06c88086,0x040380)!=2 { ver 55; }
     // Python int('020000',16), int('028000',16) ve (0x10d3 << 16) | 0x8086.
     eğer değil metin_esit(pci_donanim_adi(282296454,131072),"Ethernet e1000e") { ver 1; }
     eğer değil metin_esit(pci_donanim_adi(368279686,131072),"Ethernet Intel igc sürücü yok") { ver 2; }
