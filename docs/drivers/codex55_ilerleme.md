@@ -210,3 +210,14 @@ bekleme sonuna kadar 10 ms çözünürlüklü süre. İki araçta QMP hücreleri
 ve olumsuz yollar geçti (e2b-*). Çerçeve boyunu yarıya indirmek
 piksel denetiminde reddedildi (me2.log). Kılavuz ve dizin geçti.
 [Ekran](dalga55_ekranlar/19_olcum.png). 07.00.
+
+## Ek 3. Masaüstü uygulama kısayolu
+
+Shift+F5 tek kalıcı uygulamayı /ev/f5uyg.elf olarak derler. F5 ELF
+simgesi terminal açar. Aynı hedefin üzerine yazılmaz. Kılavuz,
+yardım ve dizin güncel. Ekran denetimi terminal renklerini ve önceki
+oturumdan geri gelen pencereleri hesaba katıyor. İki araçta çift
+tıklama, Sonuç ve 49, ikinci eklemenin reddi, FAT'ta ELF ve ikinci
+açılışta simge geçti (e3d-*). Hedefi eksik dosyayla değiştirmek
+terminal çıktı denetiminde reddedildi (me3.log).
+[Ekran](dalga55_ekranlar/20_simge.png). 07.06.

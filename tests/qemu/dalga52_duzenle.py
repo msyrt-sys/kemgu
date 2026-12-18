@@ -10,8 +10,9 @@ from dalga41_yedek_qemu import fat_oku
 from dalga12_kahin import boot, screendump
 from dalga41_kur_qemu import acilis_konsolu, veri_yukle, imaj, HEDEF_SEKTOR
 from dalga41_yedek_qemu import kur
-from dalga42_masaustu_kahin import uygulama_hucre
-from dalga43_masaustu import baslat, kapat, tikla
+from dalga42_masaustu_kahin import dugme_bekle, uygulama_hucre
+from dalga43_masaustu import KOMUT, baslat, kapat, tikla
+from dalga33_pencere_kahin import git
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from surec_elf import derle
 from surec_imaj import usb_hazirla
@@ -160,6 +161,24 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
                 from PIL import Image
                 with Image.open(dump) as resim:
                     resim.save(f5_ekran)
+            c.vurus("f5", "shift")
+            uygulama_hucre(c, 104, 108, "Masaüstüne eklendi", arka=0x223249, satirlar=24)
+            uygulama_hucre(c, 16, 200, "F5 ELF", arka=0x101e30 + (200 // 24) * 257)
+            c.vurus("f5", "shift")
+            uygulama_hucre(c, 104, 108, "f5uyg.elf zaten var", arka=0x223249, satirlar=24)
+            git(c, 44, 180)
+            for _ in range(2):
+                dugme_bekle(c, True)
+                dugme_bekle(c, False)
+            git(c, 1180, 640)
+            uygulama_hucre(c, 120, 92, "Terminal 4", arka=0x326fb2)
+            uygulama_hucre(c, 120, 116, "Sonuç")
+            _, simge = uygulama_hucre(c, 120, 132, "49")
+            if f5_ekran:
+                from PIL import Image
+                with Image.open(simge) as resim:
+                    resim.save(f5_ekran.with_suffix('.simge.png'))
+            c.vurus("f4", "alt")
             c.vurus("x")
             c.vurus("f5")
             uygulama_hucre(c, 104, 108, "Denetim için önce kaydedin", arka=0x223249, satirlar=24)
@@ -214,7 +233,17 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
     assert fat_oku(veri, ("metin", "yeni.kem")) == SABLON.encode()
     assert fat_oku(veri, ("metin", "iyi.kem")) == belge["iyi.kem"]
     if f5:
-        print(f"DALGA55 F5 OK {derleyici}, tanı, çıktı, kirli dosya ve ret", flush=True)
+        assert fat_oku(veri, ("f5uyg.elf",)).startswith(b'\x7fELF')
+        # Bellekte kalmış simgeyi gerçek disk kaydından ayır.
+        with boot(w, nvme, nvme, sata, acilis="nvme", xhci=False, **ACILIS) as (q, p, ser):
+            c = acilis_konsolu(w, q, p, ser)
+            konum = len(c.output())
+            c.input(KOMUT)
+            uygulama_hucre(c, 16, 200, "F5 ELF", arka=0x101e30 + (200 // 24) * 257)
+            c.vurus("esc", "ctrl", "shift")
+            kapat(c, konum, esc=False)
+            c.shutdown()
+        print(f"DALGA55 F5 OK {derleyici}, tanı, çıktı, süre, bellek, kalıcı simge ve ret", flush=True)
         return
     print(f"DALGA52 F7 OK {derleyici}, tip tanısı + imleç + temiz dosya + şablon", flush=True)
 

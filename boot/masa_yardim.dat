@@ -77,7 +77,7 @@ Dosyalar'da Delete, F7, F8, F9  Çöpe taşır, çöpü açar,
 Düzenleyici'de F5  Kayıtlı .kem dosyasını kemgu.elf ve
   ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı
   satırını, çıkış kodunu, ayrılan belleği ve süreyi
-  gösterir.
+  gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler.
 
 Düzenleyici'de F7  Kayıtlı .kem dosyasını kemgu.elf
   --check ile denetler. İlk altı tanıdan birine
