@@ -61,3 +61,19 @@ I219-LM PHY ve flash, AMT SOL, G6 DSP ürün yazılımı, xHCI BIOS
 devri ve gerçek port gücü fiziksel doğrulama bekliyor. Bu koşum
 yalnız sanal makineleri kapsıyor. C55-001 imza reddi ve doğru
 imzayla 42 sonucu 9. bölümde iki araçta da tekrar geçti.
+
+## Son iki yerel takım
+
+Her iki koşumda 264 kapı, çıkış 0. ARM ağ (330,346 ve 333,487 sn),
+x86 boru (259,055 ve 257,930 sn) ve çekirdek önbellek kapıları
+süre bütçesini aştı. APIC ve çok süreç çocuk birleşik süreleri
+de bütçenin üstünde. İlk raporda x86 SMP sağlamlık 1,51 kat,
+ikincide UART 16550 testi 1,55 kat geçmiş medyan uyarısı verdi.
+Süre ve bellek tavanları değiştirilmedi. Her bir koşumdaki 18
+ATLANDI satırının 12'si artımlı derleme sayacı, biri Lean açıklaması,
+beşi RAM en çok 1 GiB iken üst bellek deneyi.
+
+[Öz derleme deneyi](dalga56_oz_barindirma.md) tam birimde ön uç
+tahsis sınırına takıldı. Ayrı olarak, konakta üretilen tam IR giriş
+sınırını aştı. İki yolda da yarım ELF oluşmadı. Bu sonuçların
+ayrıntıları ve bir işlevin başarılı çalışması aynı notta kayıtlıdır.

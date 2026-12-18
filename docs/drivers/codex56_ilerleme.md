@@ -217,3 +217,23 @@ konakta üretilen IR'da açık 64 KiB reddi. Alt işlev gerçek konukta
 Üst sınırı bir bayt daraltma mutasyonu ikisinde de reddedildi
 (e3a, e3b, e3c, me3). Dalga 43 envanterindeki görev listesine
 dc0fedd4 eklendi ve lint geçti. Görev dosyası değişmedi.
+
+## 16. Son doğrulama
+
+18 Aralık 2026 · Spark · `make -k -j10 --output-sync=target test_tumu_olcum`.
+İki koşum da aynı 0441b4c6 üzerinde. Arada kod değişmedi. Her
+başlatmadan önce geçici dizinler temizlendi.
+
+| Günlük | TSİ | Duvar saati | Kapı | Çıkış | Geçici dizin |
+|---|---|---|---:|---:|---|
+| takim-16a | 11.58–12.20 | 22 dk 04 sn | 264 | 0 | 0 → 0 |
+| takim-16b | 12.20–12.42 | 21 dk 47 sn | 264 | 0 | 0 → 0 |
+
+Beş yeşil ölçüm için sıra, yerellik, çıkış, kapı dökümü ve korpus
+sonuçları kontrol edildi. Her günlükten self-host Dalga 55 başarı
+kaydı silinince denetim reddetti (son.py). Son iki günlükte C ve
+self-host için x86-64 üzerinde 12 + 36 olumlu, 2 + 5 ret, ARM64
+üzerinde 81 vaka ve dört hedef reddi var. [Uyarılar ve açık
+konular](codex56_bulgular.md). Lint ve kapsam denetimleri yeşil.
+Görev gereği SSH kimliği üreten eski hedefleri de kapsayan toplu
+`test-drivers` yerine bu dalganın seçili kapıları kullanıldı.
