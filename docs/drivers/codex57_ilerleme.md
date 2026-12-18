@@ -200,3 +200,10 @@ koşul, kaynak ve mevcut hedef koruma, FAT ve ELF kontrolü (ek1q).
 Geçici dosyayı silmeyen sürümde iki diskte de x.ll yakalandı (mek1).
 Ön uç eski kipleri, kullanım ve örnekler geçti (ek1k). Kılavuz ve
 yardım üretildi. Test boru kapısına da bağlı.
+
+## Ek 2. F5 hata konumu · 16.32
+
+Dalga 56'da tamamlanmıştı. İki araçta [tanı](dalga56_ekranlar/17_tani.png),
+ilk hataya atlama, sonuç ekranı, Shift+F5 ve ret geçti (ek2).
+Beklenen imleci bir sütun sağa kaydırınca her iki QMP kâhini de
+hücre uyuşmazlığını saptadı (mek2). İkinci bir atlama yolu eklenmedi.
