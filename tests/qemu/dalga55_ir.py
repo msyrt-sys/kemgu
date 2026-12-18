@@ -98,7 +98,16 @@ entry:
     sec = llvm(Path('test/cg_korpus/cg_secimlik.kem'))
     dizi = llvm(Path('test/cg_korpus/cg8_temel.kem'))
     metin = llvm(Path('test/cg_korpus/cg7a_uzunluk.kem'))
+    kap = llvm(Path('test/cg_korpus/cg_kapanis_temel.kem'))
     bozuk = {
+        'kapboy': (llvm(Path('test/cg_korpus/cg_kapanis_dizi.kem')),
+                   b'@malloc(i64 ptrtoint (ptr getelementptr ({ i32 }, ptr null, i32 1) to i64))',
+                   b'@malloc(i64 1)'),
+        'kapad': (kap, b'ptr @lambda_0, 0', b'ptr @olmayan, 0'),
+        'kapalan': (kap, b'ptr @lambda_0, 0', b'ptr @lambda_0, 2'),
+        'kaphedef': (kap, b'call i32 %17(', b'call i32 %18('),
+        'kapsahte': (kap, b'inttoptr (i64 1 to ptr)', b'inttoptr (i64 2 to ptr)'),
+        'kapcevre': (kap, b'ptr %env, i32 0, i32 0', b'ptr %env, i32 0, i32 1'),
         'fpbol': (dosya['kesir.ll'], b'fpext float', b'fpext double'),
         'fptip': (dosya['kesir.ll'], b'fptoui double', b'fptoui i64'),
         'fpus': (dosya['kesir.ll'], b'9.9999999e-06', b'9.9999999e-'),

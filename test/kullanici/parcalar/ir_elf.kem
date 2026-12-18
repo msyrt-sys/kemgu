@@ -8,7 +8,7 @@ yapı IrOkur {
     sayim: tam64; saf: mantıksal; anlik: mantıksal; deger: tam64;
     arg: tam64; yapilar: tam64; turson: tam64; alan: tam64; yuvalar: tam64;
     bolge: tam64; islev: tam64; calisma: tam64; imza: tam64;
-    rax: tam64; rax_kod: tam64;
+    rho: mantıksal; rax: tam64; rax_kod: tam64;
     metinler: tam64; ana: tam64; panik: tam64; kaydirma: tam64; satir: tam64;
 }
 
@@ -142,7 +142,7 @@ işlev ir_ayni(a: tam64,b: tam64) -> mantıksal {
         eğer sis_bayt_al(a)==40 { ver doğru; }
         a=a+1; b=b+1;
     }
-    ver yanlış;
+    ver sis_bayt_al(a)==40 ve sis_bayt_al(b)==44;
 }
 
 // RBP-8 öncül bloğu, sonraki her sekiz bayt bir SSA değerini tutar.
@@ -157,15 +157,11 @@ işlev ir_deger(r: &değişken IrOkur,t: tam64,phi: mantıksal) -> mantıksal {
     eğer t<=0 { ver yanlış; }
     r.anlik=yanlış;
     eğer t==65 ve ir_al(r,"%rho") {
-        eğer r.ana==r.islev { ver yanlış; }
+        eğer değil r.rho { ver yanlış; }
         eğer r.arm64_hedef { arm_param(r,-1,t); }
         değilse { ir_ekle(r,0x858b48,3); ir_ekle(r,16+r.param*8,4); }
-    } değilse eğer ir_al(r,"%a") {
-        değişken i: tam64=ir_sayi(r);
-        eğer i<0 veya i>=r.param veya sis_alan(r.tur,4096+i)!=t { ver yanlış; }
-        eğer r.arm64_hedef { arm_param(r,i,t); }
-        değilse { ir_ekle(r,0x858b48,3); ir_ekle(r,16+(r.param-i-1)*8,4); }
     } değilse eğer ir_al(r,"%") {
+        eğer r.p<r.son ve sis_bayt_al(r.p)>57 { ver ir_param_bul(r,t); }
         değişken no: tam64=ir_sayi(r);
         eğer no<0 veya no>=4096 { ver yanlış; }
         eğer no>=r.ssa {
@@ -180,9 +176,9 @@ işlev ir_deger(r: &değişken IrOkur,t: tam64,phi: mantıksal) -> mantıksal {
             r.rax= -1;
         } değilse { ir_yuva(r,no,yanlış); }
     } değilse {
-        eğer t==32 ve ir_al(r,"ptrtoint (ptr getelementptr (") {
+        eğer (t==32 veya t==64) ve ir_al(r,"ptrtoint (ptr getelementptr (") {
             değişken eleman: tam64=ir_tip(r);
-            eğer eleman<66 veya değil ir_al(r,", ptr null, i32 1) to i32)") { ver yanlış; }
+            eğer eleman<66 veya değil ir_al(r,", ptr null, i32 1) to i") veya ir_sayi(r)!=t veya değil ir_al(r,")") { ver yanlış; }
             ir_anlik(r,ir_boy(r,eleman)); ver doğru;
         }
         eğer t==65 ve ir_al(r,"null") { ir_anlik(r,0); ver doğru; }
@@ -329,10 +325,17 @@ işlev ir_yerel(r: &değişken IrOkur,t: tam64,yaz: mantıksal) -> mantıksal {
     ver doğru;
 }
 işlev ir_alan(r: &değişken IrOkur,adres: mantıksal) -> tam64 {
+    değişken p: tam64=r.p;
+    değişken cift: mantıksal=ir_al(r,"{ ptr, ptr } ");
+    r.p=p;
     değişken t: tam64=ir_tip(r);
     eğer t<66 { ver 0; }
     eğer adres {
-        eğer değil ir_adres(r,t) veya değil ir_al(r,", i32 0, i32 ") { ver 0; }
+        eğer ir_al(r,", ptr %env,") {
+            r.p=r.p-4;
+            eğer değil ir_param_bul(r,65) { ver 0; }
+        } değilse eğer değil ir_adres(r,t) { ver 0; }
+        eğer değil ir_al(r,", i32 0, i32 ") { ver 0; }
     } değilse {
         eğer değil ir_al(r," ") veya değil ir_deger(r,t,yanlış) veya değil ir_al(r,", ") { ver 0; }
     }
@@ -345,6 +348,7 @@ işlev ir_alan(r: &değişken IrOkur,adres: mantıksal) -> tam64 {
     değilse { ir_ekle(r,0x0548,2); ir_ekle(r,ofset,4); }
     eğer adres { ver 0-u; }
     ir_oku(r,u);
+    eğer cift ve i==0 { ver 102; }
     ver u;
 }
 
@@ -391,12 +395,15 @@ işlev ir_islem(r: &değişken IrOkur) -> tam64 {
     değilse eğer ir_al(r,"icmp ") { kosul=ir_kosul(r); eğer kosul<0 { ver -1; } }
     değilse { ver -1; }
     değişken t: tam64=ir_tip(r);
-    değişken dar: mantıksal=(t==1 veya t==8 veya t==16) ve (kosul==4 veya kosul==5);
+    değişken dar: mantıksal=(t==1 veya t==8 veya t==16 veya t==65) ve (kosul==4 veya kosul==5);
     eğer (t!=32 ve t!=64 ve değil dar) veya değil ir_al(r," ") veya değil ir_deger(r,t,yanlış) { ver -1; }
     değişken sol: tam64=r.deger;
     değişken katla: mantıksal=r.anlik ve ir_katlanir(sol);
     ir_it(r);
-    eğer değil ir_al(r,", ") veya değil ir_deger(r,t,yanlış) { ver -1; }
+    eğer değil ir_al(r,", ") { ver -1; }
+    eğer t==65 ve ir_al(r,"inttoptr (i64 1 to ptr)") { ir_anlik(r,1); }
+    değilse eğer değil ir_deger(r,t,yanlış) { ver -1; }
+    eğer t==65 { t=64; }
     r.saf=op<=3;
     eğer op>=1 ve op<=3 ve katla ve r.anlik ve ir_katlanir(r.deger) {
         değişken v: tam64=sol+r.deger;
@@ -551,6 +558,8 @@ işlev ir_dis_cagir(r: &değişken IrOkur,t: tam64,ofset: tam64) -> mantıksal {
 // İmza, dönüş türü ve en çok sekiz parametreyi taban 100'de kodlar.
 // Dönüşe bir ekle ki void baştaki sıfır olarak kaybolmasın.
 işlev ir_cagir(r: &değişken IrOkur,t: tam64) -> mantıksal {
+    r.bolge=0;
+    eğer t>=0 ve ir_al(r," %") { ver ir_dolayli(r,t); }
     eğer t<0 veya değil ir_al(r," @") { ver yanlış; }
     eğer t==0 ve ir_al(r,"kdl_panik(ptr @.str.kaydirma_panik)") {
         eğer r.arm64_hedef { arm_dal(r,r.kaydirma,A64_b); }
@@ -569,6 +578,12 @@ işlev ir_cagir(r: &değişken IrOkur,t: tam64) -> mantıksal {
     r.bolge=0;
     değişken ofset: tam64=ir_dis(r);
     eğer ofset>=0 {
+        // Yalnız ön ucun sabit boylu kapanış ortamı kalıbını kabul et.
+        eğer r.bolge==5 {
+            değişken yer: tam64=r.p;
+            eğer değil ir_al(r,"i64 ptrtoint (ptr getelementptr ({") { ver yanlış; }
+            r.p=yer;
+        }
         // Serbest yalnız yerel tanıtıcı alır. Ayırma üst bölgeyi de kullanabilir.
         eğer r.bolge==3 veya r.bolge==4 {
             değişken konum: tam64=r.p;
@@ -764,6 +779,117 @@ işlev ir_kesir(r: &değişken IrOkur) -> tam64 {
     ver h;
 }
 
+// İşlev adresi yalnız aynı birimdeki bir tanıma bağlanır. 101 yarım
+// kapanış, 102 çiftin ilk alanından çıkarılmış çağrı hedefidir.
+işlev ir_kapanis(r: &değişken IrOkur) -> tam64 {
+    değişken p: tam64=r.p;
+    eğer değil ir_al(r,"{ ptr, ptr } ") { ver 0; }
+    r.p=p;
+    değişken t: tam64=ir_tip(r);
+    eğer t<66 { ver 0; }
+    eğer ir_al(r," undef, ptr @") {
+        değişken ad: tam64=r.p;
+        iken r.p<r.son ve sis_bayt_al(r.p)>32 ve sis_bayt_al(r.p)!=44 {
+            eğer r.p-ad>=127 veya sis_bayt_al(r.p)==40 { ver 0; }
+            r.p=r.p+1;
+        }
+        eğer r.p==ad veya değil ir_al(r,", 0") veya r.cagrilar>=2048 { ver 0; }
+        değişken k: tam64=r.cagri+r.cagrilar*24;
+        eğer değil r.arm64_hedef { ir_ekle(r,0x058d48,3); }
+        kag_koy(k,0,ad); kag_koy(k,1,0); kag_koy(k,2,r.kod);
+        r.cagrilar=r.cagrilar+1;
+        ir_ekle(r,0,4);
+        ver 101;
+    }
+    eğer değil ir_al(r," %") { ver 0; }
+    değişken no: tam64=ir_sayi(r);
+    eğer no<0 veya no>=r.ssa veya sis_alan(r.tur,no)!=101 veya değil ir_al(r,", ptr ") { ver 0; }
+    // 1 yalnız bölgesiz çağrı etiketidir, bellek adresi olarak ayrıştırılmaz.
+    eğer ir_al(r,"inttoptr (i64 1 to ptr)") { ir_anlik(r,1); }
+    değilse eğer değil ir_deger(r,65,yanlış) { ver 0; }
+    eğer değil ir_al(r,", 1") { ver 0; }
+    ir_it(r);
+    ir_yuva(r,no,yanlış);
+    ir_it(r);
+    ir_ayir(r,t);
+    eğer r.arm64_hedef {
+        arm_al(r,1); arm(r,A64_str_x1_x0);
+        arm_al(r,1); arm(r,A64_str_x1_x0+1024);
+    } değilse {
+        ir_ekle(r,0x08894859,4);
+        ir_ekle(r,0x48894859,4); ir_ekle(r,8,1);
+    }
+    ver t;
+}
+
+işlev ir_dolayli(r: &değişken IrOkur,t: tam64) -> mantıksal {
+    değişken no: tam64=ir_sayi(r);
+    eğer no<0 veya no>=r.ssa veya sis_alan(r.tur,no)!=102 veya değil ir_al(r,"(") { ver yanlış; }
+    değişken dolgu: tam64=r.kod;
+    eğer değil r.arm64_hedef { ir_ekle(r,0xec8348,3); ir_ekle(r,0,1); }
+    değişken ek: tam64=0;
+    eğer t>=66 {
+        ir_ayir(r,t);
+        eğer değil r.arm64_hedef { ir_it(r); ek=1; }
+    }
+    değişken n: tam64=0;
+    değişken son: mantıksal=ir_al(r,")");
+    iken değil son {
+        değişken u: tam64=ir_tip(r);
+        eğer n>=10 veya değil ir_al(r," ") veya değil ir_deger(r,u,yanlış) { ver yanlış; }
+        kag_koy(r.arg,n,u); ir_it(r); n=n+1;
+        son=ir_al(r,")");
+        eğer değil son ve değil ir_al(r,", ") { ver yanlış; }
+    }
+    eğer r.arm64_hedef {
+        değişken y: tam64=arm_parametreler(r,n,t);
+        arm_cerceve(r,9,96+no*8);
+        arm(r,A64_ldr_x0_x9+11);
+        arm(r,A64_blr_x11);
+        arm(r,A64_add_sp_sp_0+(y<<10));
+        eğer t>=66 { arm_sonuc(r,t); }
+    } değilse {
+        eğer r.tasdi { ver yanlış; }
+        değişken hiz: tam64=((n+ek)%2)*8;
+        ir_koy(dolgu+3,hiz,1);
+        ir_yuva(r,no,yanlış);
+        ir_ekle(r,0xd0ff,2);
+        ir_ekle(r,0xc48348,3); ir_ekle(r,(n+ek)*8+hiz,1);
+    }
+    ver doğru;
+}
+
+// Parametreler normal tanımda a0, a1, ...; lambdada kaynak adını taşır.
+işlev ir_param_adi(r: &değişken IrOkur) -> tam64 {
+    değişken p: tam64=r.p;
+    iken r.p<r.son {
+        değişken c: tam32=sis_bayt_al(r.p);
+        eğer c<=32 veya c==44 veya c==41 { ver r.p-p; }
+        eğer r.p-p>=127 { ver -1; }
+        r.p=r.p+1;
+    }
+    ver -1;
+}
+işlev ir_param_bul(r: &değişken IrOkur,t: tam64) -> mantıksal {
+    değişken p: tam64=r.p;
+    değişken n: tam64=ir_param_adi(r);
+    değişken i: tam64=0;
+    iken i<r.param {
+        değişken ad: tam64=sis_alan(r.arg,16+i*2);
+        eğer n>0 ve n==sis_alan(r.arg,17+i*2) ve t==sis_alan(r.tur,4096+i) {
+            değişken j: tam64=0;
+            iken j<n ve sis_bayt_al(ad+j)==sis_bayt_al(p+j) { j=j+1; }
+            eğer j==n {
+                eğer r.arm64_hedef { arm_param(r,i,t); }
+                değilse { ir_ekle(r,0x858b48,3); ir_ekle(r,16+(r.param-i-1)*8,4); }
+                ver doğru;
+            }
+        }
+        i=i+1;
+    }
+    ver yanlış;
+}
+
 işlev ir_ifade(r: &değişken IrOkur) -> tam64 {
     eğer ir_al(r,"getelementptr [") {
         değişken n: tam64=ir_sayi(r);
@@ -775,6 +901,7 @@ işlev ir_ifade(r: &değişken IrOkur) -> tam64 {
         ver 65;
     }
     eğer ir_al(r,"getelementptr ") { ver ir_alan(r,doğru); }
+    eğer ir_al(r,"insertvalue ") { ver ir_kapanis(r); }
     eğer ir_al(r,"extractvalue ") { ver ir_alan(r,yanlış); }
     eğer ir_al(r,"alloca ") {
         değişken t: tam64=ir_tip(r);
@@ -898,7 +1025,7 @@ işlev ir_govde(r: &değişken IrOkur) -> mantıksal {
                 kag_koy(r.tur,r.ssa,t);
                 // Önce ifadeyi doğrula, kullanılmayan saf sonucu sonra sil.
                 eğer r.saf ve sis_bayt_al(r.sayim+r.ssa)==1 { r.kod=bas; }
-                değilse eğer değil sec ve t<100 { ir_sonuc(r,t); }
+                değilse eğer değil sec ve t!=100 { ir_sonuc(r,t); }
                 r.ssa=r.ssa+1;
             } değilse eğer ir_al(r,"store ") {
                 değişken t: tam64=ir_tip(r);
@@ -938,7 +1065,7 @@ işlev ir_govde(r: &değişken IrOkur) -> mantıksal {
 }
 
 işlev ir_fonksiyon(r: &değişken IrOkur) -> mantıksal {
-    r.islev=r.kod;
+    r.rho=yanlış; r.islev=r.kod;
     r.donus=ir_tip(r);
     eğer r.donus<0 veya değil ir_al(r," @") veya r.adet>=128 { ver yanlış; }
     değişken imza: tam64=r.donus+1;
@@ -948,10 +1075,19 @@ işlev ir_fonksiyon(r: &değişken IrOkur) -> mantıksal {
         r.ana=r.kod;
     } değilse {
         değişken ad: tam64=ir_ad(r);
-        eğer ad==0 veya değil ir_al(r,"ptr %rho") { ver yanlış; }
-        iken ir_al(r,", ") {
+        eğer ad==0 { ver yanlış; }
+        r.rho=ir_al(r,"ptr %rho");
+        değişken varmi: mantıksal=yanlış;
+        eğer r.rho { varmi=ir_al(r,", "); }
+        değilse { varmi=r.p<r.son ve sis_bayt_al(r.p)!=41; }
+        iken varmi {
             değişken t: tam64=ir_tip(r);
-            eğer r.param>=8 veya t<=0 veya değil ir_al(r," %a") veya ir_sayi(r)!=r.param { ver yanlış; }
+            eğer r.param>=8 veya t<=0 veya değil ir_al(r," %") { ver yanlış; }
+            değişken p: tam64=r.p;
+            değişken uzun: tam64=ir_param_adi(r);
+            eğer uzun<=0 veya sis_bayt_al(p)<=57 { ver yanlış; }
+            kag_koy(r.arg,16+r.param*2,p); kag_koy(r.arg,17+r.param*2,uzun);
+            varmi=ir_al(r,", ");
             kag_koy(r.tur,4096+r.param,t); r.param=r.param+1;
             imza=imza*100+t;
         }
@@ -961,6 +1097,7 @@ işlev ir_fonksiyon(r: &değişken IrOkur) -> mantıksal {
             eğer ir_ayni(ad,sis_alan(r.simge,i*3)) { ver yanlış; }
             i=i+1;
         }
+        eğer değil r.rho { imza=0-imza; }
         kag_koy(r.simge,i*3,ad); kag_koy(r.simge,i*3+1,imza); kag_koy(r.simge,i*3+2,r.kod);
         r.adet=r.adet+1;
     }
@@ -1013,12 +1150,13 @@ işlev ir_bagla(r: &değişken IrOkur) -> mantıksal {
         değişken k: tam64=r.cagri+j*24;
         değişken i: tam64=0;
         iken i<r.adet ve değil ir_ayni(sis_alan(r.simge,i*3),sis_alan(k,0)) { i=i+1; }
-        eğer i==r.adet veya sis_alan(r.simge,i*3+1)!=sis_alan(k,1) {
+        eğer i==r.adet veya (sis_alan(k,1)!=0 ve sis_alan(r.simge,i*3+1)!=sis_alan(k,1)) {
             r.p=sis_alan(k,0); r.satir=r.p; ver yanlış;
         }
         değişken yer: tam64=sis_alan(k,2);
         değişken hedef: tam64=sis_alan(r.simge,i*3+2);
-        eğer r.arm64_hedef { arm_dal_koy(r,yer,hedef,A64_bl); }
+        eğer r.arm64_hedef ve sis_alan(k,1)==0 { arm_dal_koy(r,yer,hedef,A64_adr_x0); }
+        değilse eğer r.arm64_hedef { arm_dal_koy(r,yer,hedef,A64_bl); }
         değilse { ir_koy(yer,hedef-yer-4,4); }
         j=j+1;
     }
@@ -1104,7 +1242,7 @@ işlev ir_uret(p: tam64,n: tam64,elf: tam64) -> tam64 {
         tur:tablo+93192,ssa:0,param:0,donus:0,ileri:tablo+126024,
         sayim:tablo+164096,saf:yanlış,anlik:yanlış,deger:0,
         arg:tablo+159000,yapilar:tablo+168192,turson:66,alan:0,yuvalar:0,
-        bolge:0,islev:0,calisma:0,imza:0,rax: -1,rax_kod:0,metinler:tablo+160000,ana:0,panik:0,kaydirma:0,satir:p
+        bolge:0,islev:0,calisma:0,imza:0,rho:yanlış,rax: -1,rax_kod:0,metinler:tablo+160000,ana:0,panik:0,kaydirma:0,satir:p
     };
     i=0;
     iken i<512 { kag_koy(r.metinler,i,0); i=i+1; }

@@ -122,7 +122,7 @@ işlev arm_adim(r: &değişken IrOkur,t: tam64) -> tam64 {
 işlev arm_param(r: &değişken IrOkur,i: tam64,t: tam64) {
     değişken sira: tam64=0;
     eğer i>=0 {
-        sira=1;
+        eğer r.rho { sira=1; }
         değişken a: tam64=0;
         iken a<i {
             değişken u: tam64=sis_alan(r.tur,4096+a);
@@ -278,3 +278,7 @@ sabit A64_stur_x0_x29_eksi88: tam64=0xf81a83a0; // stur x0, [x29, #-88]
 sabit A64_cmp_w0_0: tam64=0x7100001f; // cmp w0, #0
 sabit A64_brk_0: tam64=0xd4200000; // brk #0
 sabit A64_b: tam64=0x14000000; // b .
+
+// İşlevler dört bayta hizalı olduğundan ADR farkının alt iki biti sıfır.
+sabit A64_adr_x0: tam64=0x10000000;
+sabit A64_blr_x11: tam64=0xd63f0160;

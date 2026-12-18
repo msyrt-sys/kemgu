@@ -6,7 +6,7 @@ import subprocess
 
 # Yalnız bu girişler bağlayıcının kökü ve konuk çağrı hedefi olabilir.
 BOLGE = {'kdl_bolge_olustur': 1, 'kdl_global_bolge_al': 2,
-         'kdl_bolge_serbest': 3, 'kdl_bolge_ayir': 4}
+         'kdl_bolge_serbest': 3, 'kdl_bolge_ayir': 4, 'malloc': 5}
 GIRISLER = (
     'kdl_metin_uzunluk', 'kdl_metin_bayt', 'kdl_metin_esit', 'kdl_metin_kes',
     'kdl_metin_birlestir', 'kdl_tam_metin', 'kdl_kod_metin',

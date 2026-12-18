@@ -647,12 +647,13 @@ Başka bir program eklemek için önce Dosyalar'da eski ELF'in adını
 değiştirin. Kaynağı sonradan düzenlemek bu ELF'i değiştirmez.
 
 Yalnız güvenilir kaynaklarınızı çalıştırın. Tamsayı döngüleri,
-işlevler, metin işlemleri, diziler ve basit yapılar desteklenir.
+kesirli32 ve kesirli64 aritmetiği, işlev değerleri, lambdalar, metin
+işlemleri, diziler ve basit yapılar desteklenir. Kesirli sonucu görmek
+için örneğin `yazdir_metin(kesirli_metin(7.0 / 3.0));` yazın.
 Dizinin ilk indisi 0'dır. Negatif indis veya dizi boyuna eşit ya da
 daha büyük bir indis, okumada ve yazmada programı 134 koduyla
-durdurur. Örneğin kesirli bir
-değişkenin IR'ı üretilebilir ancak F5, desteklenmeyen `alloca float`
-satırını gösterir. F5 ve Shift+F5 kaynak denetiminde hata bulursa
+durdurur. Desteklenmeyen bir çağrıda, örneğin `arg_sayi()` için
+F5 ilgili IR satırını gösterir. F5 ve Shift+F5 kaynak denetiminde hata bulursa
 imleç ilk tanının satır ve sütununa gider. Başka bir tanıya tıklayarak
 o konuma geçebilirsiniz. Kaynak konumu olmayan IR hatalarında imleç
 yerinde kalır.

@@ -22,3 +22,14 @@ IR 15 çalışma ve 16 ret, eski korpuslar 12 + 40 olumlu, 36 panik
 (fpiro, fpreg). Önceki float retleri olumlu örneklere taşındı.
 Çarpma yerine toplama iki konukta da 42 yerine 13 verdi (m2).
 Kısa yazdırma doğrudan IR ile sınandı. Kaynakta kesirli_metin kullanılıyor.
+
+## 3. İşlev değerleri · 13.32
+
+İki araçta x86 15 program, ARM64 sekiz yeni program, x86 44 panik,
+15 doğrudan IR ve 22 ret geçti (cl3, cla3, clneg2). F5 ret satırı
+iki QMP ekranında doğrulandı (clf5). Ortam adını bir bayt kaydırmak
+iki konuğun da 52 döndüren kapanışı derleme aşamasında reddetmesine
+yol açtı (m3). cg_kapanis_golge ve cg_ciplak_islev_degeri ayrıca görev
+başlatma gerektiriyor. Görevler kapsam ölçümünde reddedilmeye devam ediyor.
+Dalga 18'in sekiz ortak kapısı ilk koşuda geçti (ilk18). Bu koşu sırasında
+değişen x86 çekirdeği ayrıca tam takımda denetlenecek.

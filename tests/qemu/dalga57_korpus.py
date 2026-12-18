@@ -4,9 +4,16 @@ import sys
 
 from dalga55_korpus import kos
 
-YENI = ['cg_kesirli_double', 'cg_kesirli32_negatif_literal', 'cg_kesirli_dizi',
+YENI = ['cg_kapanis_temel', 'cg_islev_deger_ic_ice', 'cg_kapanis_env_bolge',
+        'cg_kapanis_yakalanan_dizi', 'cg_kapanis_yapi_alani', 'cg_kapanis_dizi', 'cg_kapanis_metin',
+        'cg_kesirli_double', 'cg_kesirli32_negatif_literal', 'cg_kesirli_dizi',
         'cg_kesirli_metin', 'cg_kesirli_ustel']
 EK = {
+    'yalin': '''çıplak işlev fark(a: tam64, b: tam64) -> tam64 { ver a-b; }
+işlev main() -> tam32 {
+    değişken f: işlev(tam64, tam64) -> tam64 = fark;
+    ver f(45, 3) olarak tam32;
+}''',
     'kesir': '''işlev main() -> tam32 {
     değişken i: tam32 = 7;
     değişken a: kesirli64 = i olarak kesirli64;

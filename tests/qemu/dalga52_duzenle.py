@@ -69,7 +69,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
         belge["iyi.kem"] = ('işlev kare(x: tam32) -> tam32 { ver x * x; }\n'
                              'işlev main() -> tam32 {\n    yazdir_metin("Sonuç");\n'
                              '    yazdir_tam(kare(7));\n    ver 42;\n}\n').encode()
-        belge["ret.kem"] = 'işlev main() -> tam32 { değişken x: kesirli32 = 0.5; ver 0; }'.encode()
+        belge["ret.kem"] = 'işlev main() -> tam32 { ver arg_sayi(); }'.encode()
     if ornekler:
         belge = {}
     veri_yukle(w, veri, {
@@ -197,7 +197,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             c.vurus("e")
             dosya_sec("ret.kem")
             c.vurus("f5")
-            uygulama_hucre(c, 104, 108, "  %0 = alloca float", arka=0x28374d, satirlar=24)
+            uygulama_hucre(c, 104, 108, "  %2 = call i32 @kdl_arg_sayi()", arka=0x28374d, satirlar=24)
         if ir:
             iyi = w / "iyi.kem"
             iyi.write_bytes(belge["iyi.kem"])
