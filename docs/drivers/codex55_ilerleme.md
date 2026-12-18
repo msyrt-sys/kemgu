@@ -137,3 +137,17 @@ hesabından önce reddedildi (m12.log). 05.01.
 dalga51-acpi ve dalga54-olcum geçti. Sağlam SSDT yerine bozuk
 sağlandığında pozitif C1 ve PSS denetimi reddetti (m13.log).
 MWAIT ve toplam açılışta %1 hedefi açık. 05.12.
+
+## 14. Seçili yük taraması
+
+05.12–05.17. Spark, kapı başına bir tur, ayrı işlemci çiftlerinde
+ikişer sürekli TCG yük konuğu. Tümünde çıkış 0, doluluk %99,7–100.
+`yuk-taramasi --tur 1` ile boru (CPU 5–6, 18 QEMU), düzenleyici
+(7–8, 20 QEMU), donanım (9–10, 4 QEMU) geçti. Üç kaydın her
+birinde QEMU izlerini kaldırma ve doluluğu %60 bildirme reddedildi.
+
+Ek sürücü hedefleri aynı dalga48_yuk.yuk_konuklari ve kapi_kos
+ile çalıştı. CPU 11–12 üzerinde dalga55-ir ve dalga55-usb,
+13–14 üzerinde dalga55-cavs, 15–16 üzerinde dalga55-f5, 17–18
+üzerinde dalga55-ornek geçti. İki derleyicinin ayrı sonuç
+satırları denetlendi. Kayıtlar 14-*.log ve yuk-*/make.log.
