@@ -181,3 +181,19 @@ Tek parça T002. Tam birimde C ve self-host 262 işlev, sırasıyla
 12 ret geçti (15.log). Sayıcının sahte dizgi içindeki komut adını
 saymadığı, and → or ve main → alt değişimlerini gördüğü doğrulandı
 (m15.py).
+
+## Ara tam takım 15
+
+11.23–11.47 · Spark, 41a990ce, `make -k -j10 --output-sync=target test_tumu_olcum`.
+Yerel çıkış 0, 264 kapı, 23 dk 41 sn, geçici dizin 0 → 0.
+18 ATLANDI satırı. ARM ağ 335,500 sn, x86 boru 258,168 sn
+ile bütçe uyarıları sürdü (takim-15).
+
+## Ek 1. Tek kullanımlı yazmaç
+
+11.53 · [Ölçüm](dalga56_yazmac.md). RAX ile toplama zincirinde medyan
+süre C'de %36,07, self-host'ta %34,43 azaldı. IR 14 çalışma ve 12
+ret, 48 program, bölge ve 28 panik iki araçta geçti. Görünüm sayacı
+üç yerine ikide doyurulduğunda çift kullanımlı örnek iki konukta da
+42 yerine 21 döndürdü (me1). 384 satırın tamamı yeniden tarandı,
+10. bölüm tablosuyla bayt bayt aynı (e1red, e1test, e1speed, e1son).

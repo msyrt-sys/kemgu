@@ -8,6 +8,7 @@ yapı IrOkur {
     sayim: tam64; saf: mantıksal; anlik: mantıksal; deger: tam64;
     arg: tam64; yapilar: tam64; turson: tam64; alan: tam64; yuvalar: tam64;
     bolge: tam64; islev: tam64; calisma: tam64; imza: tam64;
+    rax: tam64; rax_kod: tam64;
     metinler: tam64; ana: tam64; panik: tam64; kaydirma: tam64; satir: tam64;
 }
 
@@ -171,7 +172,11 @@ işlev ir_deger(r: &değişken IrOkur,t: tam64,phi: mantıksal) -> mantıksal {
             eğer once!=0 ve once!=t { ver yanlış; }
             kag_koy(r.ileri,no,t);
         } değilse eğer sis_alan(r.tur,no)!=t ve (t!=65 veya (sis_alan(r.tur,no)>=0 ve sis_alan(r.tur,no)!=98 ve sis_alan(r.tur,no)!=99)) { ver yanlış; }
-        ir_yuva(r,no,yanlış);
+        eğer r.rax==no {
+            // Araya komut girmemeli. Tüketimden sonra değer artık canlı değil.
+            eğer r.kod!=r.rax_kod { ver yanlış; }
+            r.rax= -1;
+        } değilse { ir_yuva(r,no,yanlış); }
     } değilse {
         eğer t==32 ve ir_al(r,"ptrtoint (ptr getelementptr (") {
             değişken eleman: tam64=ir_tip(r);
@@ -723,7 +728,7 @@ işlev ir_ifade(r: &değişken IrOkur) -> tam64 {
     ver tur;
 }
 
-// Tanım da sayılır. İki görünümden sonrası önemli değil. Geri
+// Tanım da sayılır. 1 ölü, 2 tek kullanımlı, 3 çok kullanımlı. Geri
 // kenardaki phi kullanımları dahil tüm işlevi baştan tara.
 işlev ir_say(r: &değişken IrOkur) {
     değişken bas: tam64=r.p;
@@ -735,14 +740,38 @@ işlev ir_say(r: &değişken IrOkur) {
             eğer no>=0 ve no<4096 {
                 eğer ir_al(r," = ") { r.yuvalar=r.yuvalar+1; }
                 değişken n: tam32=sis_bayt_al(r.sayim+no);
-                eğer n<2 { sis_bayt_koy(r.sayim+no,n+1); }
+                eğer n<3 { sis_bayt_koy(r.sayim+no,n+1); }
             }
         } değilse { r.p=r.p+1; }
     }
     r.p=bas;
 }
 
+// Tek kullanımlı tamsayıyı sonraki komutun ilk işleneni olarak RAX'ta
+// bırak. Yalnız ilk işleneni okumadan kod üretmeyen kalıplara izin ver.
+sabit IR_YAZMAC: mantıksal=doğru;
+işlev ir_ardil(r: &değişken IrOkur,t: tam64) -> mantıksal {
+    eğer değil ir_al(r,"|  ") { ver yanlış; }
+    eğer ir_al(r,"%") {
+        eğer ir_sayi(r)!=r.ssa+1 veya değil ir_al(r," = ") { ver yanlış; }
+        eğer değil ir_al(r,"add ") ve değil ir_al(r,"sub ") ve değil ir_al(r,"mul ") { ver yanlış; }
+    } değilse eğer değil ir_al(r,"store ") { ver yanlış; }
+    eğer t==32 { eğer değil ir_al(r,"i32 %") { ver yanlış; } }
+    değilse eğer değil ir_al(r,"i64 %") { ver yanlış; }
+    ver ir_sayi(r)==r.ssa ve ir_al(r,", ");
+}
+işlev ir_sonuc(r: &değişken IrOkur,t: tam64) {
+    eğer IR_YAZMAC ve değil r.arm64_hedef ve (t==32 veya t==64) ve sis_bayt_al(r.sayim+r.ssa)==2 {
+        değişken bas: tam64=r.p;
+        değişken uygun: mantıksal=ir_ardil(r,t);
+        r.p=bas;
+        eğer uygun { r.rax=r.ssa; r.rax_kod=r.kod; ver; }
+    }
+    ir_yuva(r,r.ssa,doğru);
+}
+
 işlev ir_govde(r: &değişken IrOkur) -> mantıksal {
+    r.rax= -1;
     değişken bitti: mantıksal=yanlış;
     değişken phi: tam64=0;
     iken değil r.tasdi {
@@ -774,7 +803,7 @@ işlev ir_govde(r: &değişken IrOkur) -> mantıksal {
                 kag_koy(r.tur,r.ssa,t);
                 // Önce ifadeyi doğrula, kullanılmayan saf sonucu sonra sil.
                 eğer r.saf ve sis_bayt_al(r.sayim+r.ssa)==1 { r.kod=bas; }
-                değilse eğer değil sec ve t<100 { ir_yuva(r,r.ssa,doğru); }
+                değilse eğer değil sec ve t<100 { ir_sonuc(r,t); }
                 r.ssa=r.ssa+1;
             } değilse eğer ir_al(r,"store ") {
                 değişken t: tam64=ir_tip(r);
@@ -980,7 +1009,7 @@ işlev ir_uret(p: tam64,n: tam64,elf: tam64) -> tam64 {
         tur:tablo+93192,ssa:0,param:0,donus:0,ileri:tablo+126024,
         sayim:tablo+164096,saf:yanlış,anlik:yanlış,deger:0,
         arg:tablo+159000,yapilar:tablo+168192,turson:66,alan:0,yuvalar:0,
-        bolge:0,islev:0,calisma:0,imza:0,metinler:tablo+160000,ana:0,panik:0,kaydirma:0,satir:p
+        bolge:0,islev:0,calisma:0,imza:0,rax: -1,rax_kod:0,metinler:tablo+160000,ana:0,panik:0,kaydirma:0,satir:p
     };
     i=0;
     iken i<512 { kag_koy(r.metinler,i,0); i=i+1; }

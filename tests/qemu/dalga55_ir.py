@@ -81,6 +81,8 @@ entry:
     for ad, ifade in {
         'sabit': b'ret i32 42',
         'katla': b'%0 = mul i32 -6, -7\n  ret i32 %0',
+        # İkinci kullanım varsa tek kullanımlık RAX yolu seçilmemeli.
+        'cift': b'%0 = add i32 20, 1\n  %1 = add i32 %0, %0\n  ret i32 %1',
         'olu': b'%0 = add i32 1, 5\n  ret i32 42',
         'tasma': b'%0 = add i32 2147483647, 1\n  %1 = icmp slt i32 %0, 0\n'
                  b'  %2 = zext i1 %1 to i32\n  %3 = add i32 %2, 41\n  ret i32 %3',
