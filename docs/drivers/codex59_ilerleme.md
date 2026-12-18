@@ -114,3 +114,16 @@ doluluk %100. G6 15,28 sn, HTML 3,80 sn, CSS 10,72 sn, envanter
 15 bütçenin tamamı belge ile eşleşti. BAYT satırını 65535 yapan
 mutasyon rc 1. Lint eski Dalga 43 listesinde yeni görev dosyasını
 tanımadı. Teslim denetiminde değişmez başlangıç kaydı eklenecek.
+
+## Ara tam takım 15
+
+Spark, 94db59be, 02.05–02.28, 22 dk 41 sn, 264 kapı,
+çıkış 0. Dokuz T1 köprü testi görüldü. 18 ATLANDI satırı.
+Geçici dizin 0 → 0. Aynı yerel ölçüm komutu.
+
+## 16 · Teslim kapsam denetimi · 02.28
+
+Dalga 43 listesinde başlangıç görevi 2e17f5f8'e sabitlendi.
+Bir önceki commit mutasyonu reddedildi. 42 yol, lint, diff --check
+ve test-dalga59 geçti. Teslim doğrulamasının ilk kısmı bu denetim,
+ikinci kısmı 17. bölümdeki iki ardışık takım.
