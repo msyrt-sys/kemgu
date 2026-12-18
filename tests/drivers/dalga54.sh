@@ -15,4 +15,11 @@ tur() (
         UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" bash test/bm_x86_uefi_harness.sh
     python3 -B "tests/qemu/dalga${dalga}_${senaryo}.py" "$w" "$derleyici"
 )
-calisma_iki_tur "dalga$dalga-$senaryo" "build/d$dalga-$senaryo" tur build/kemgu build/codegen
+# İki CPU zaten iki TCG yük konuğuna ayrılmışken büyük ön uç
+# deneylerini sırayla ölç. Her iki derleyicinin tanısı da zorunlu.
+if [[ $dalga == 56 && $senaryo == oz_konuk && ${KEMGU_YUK_TARAMASI:-0} == 1 ]]; then
+    tur build/kemgu
+    tur build/codegen
+else
+    calisma_iki_tur "dalga$dalga-$senaryo" "build/d$dalga-$senaryo" tur build/kemgu build/codegen
+fi

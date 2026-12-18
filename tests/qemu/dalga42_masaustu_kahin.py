@@ -233,8 +233,9 @@ def cizim_kos(c, ornek=None, *, profil=None, golge=False):
     if ornek:
         ornek.write_bytes(yol.read_bytes())
     if profil is None:
-        for _ in range(12):
-            fare_olayi(c, 'rel', axis='x', value=-12)
+        # PS/2 kuyruğu boşalmadan sonraki göreli hareketi gönderme.
+        for i in reversed(range(12)):
+            git(c, 220 + 12 * i, 135)
         assert goruntu('başlangıç noktasına dönüş') == onceki
     dugme_bekle(c, False)
     uygulamayi_kapat(c, konum, 'baslat masaustu terminal 8 --tam-ekran')

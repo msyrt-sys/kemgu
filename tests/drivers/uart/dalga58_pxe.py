@@ -84,7 +84,8 @@ def main(kipler):
         kok = Path(yer)
         anahtar = kok/'test.key'
         anahtar.write_bytes(os.urandom(32))
-        with ThreadPoolExecutor(max_workers=4) as isler:
+        # İki CPU üzerindeki yük taramasında her konuk kendi süresini ölçsün.
+        with ThreadPoolExecutor(max_workers=1 if os.getenv('KEMGU_YUK_TARAMASI') else 4) as isler:
             gorevler = []
             for c in ('kemgu', 'codegen'):
                 w = kok/c

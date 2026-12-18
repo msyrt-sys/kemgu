@@ -142,3 +142,26 @@ işlev sınırı 128 → 320, ek tahsis 4608 bayt. İlk ve son simgeyi
 çağıran ELF iki mimaride 42 döndü. 321. yardımcı işlevin konumu ve
 tanısı denetlendi, yarım çıktı yok. Sınırı 319 yapınca ARM olumlu
 örneği reddetti. Tam IR için [kalan engel](codex58_bulgular.md).
+
+## 14 · Yük taraması (ana madde 10)
+
+İki TCG yük konuğu ve CPU 0,1 ile birer tur, doluluk %100. Kök
+yuk-taramasi --tur 1 ile dört --kapi (tara-m913z730), 19 QEMU.
+Dokuz ek kapı için [komut](../../belgeler/Test_Kosucu.md) ve
+d58-yuk-t9drvjg7, iki düzeltmenin tekrarı d58-yuk-5r20q_l4.
+
+| Kapı | Saniye | Sonuç |
+|---|---:|---|
+| AG18 çerçeve C / self | 50,6 / 50,9 | geçti |
+| UEFI | 93,5 | geçti, 65 sn bütçe aşıldı |
+| USB ağ | 116,6 | geçti |
+| PXE / G6 | 377,54 / 8,74 | geçti |
+| BMP / galeri / ölçekli profil | 26,37 / 41,13 / 41,46 | geçti |
+| ACPI / ARM öz | 37,16 / 218,62 | geçti |
+| Masaüstü geri dönüş | 33,99 → 19,91 | tekrarda geçti |
+| x86 öz | 83,85 → 159,05 | tekrarda geçti |
+
+İlkinde dönüş adımı kayboldu, ikincisinde C konuğunda tam kaynak
+15 sn içinde bitmedi. İkisi de tek başına 3/3. Konum onaylı dönüş ve
+yük altında iki derleyiciyi sırayla ölçme sonrası ikisi de geçti.
+Atlama satırı denetimini kaldırınca sahte başarı testi kırmızı.
