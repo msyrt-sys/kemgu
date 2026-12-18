@@ -41,6 +41,11 @@ bb2:
     denemeler['phi'] = 42
     dosya['bos.ll'] = dosya['cg1_bolme.ll'].replace(b'84, 2', b'84, 0')
     denemeler['bos'] = 134
+    yaz = w / 'yaz.kem'
+    yaz.write_text('işlev main() -> tam32 { yazdir_metin("ölçüm"); yazdir_tam(-23); '
+                   'yaz_tam(0); yazdir_satir(); yazdir_tam64(5 olarak tam64); ver 42; }', encoding='utf-8')
+    dosya['yaz.ll'] = llvm(yaz)
+    denemeler['yaz'] = 42
     dosya['yok.ll'] = dosya['phi.ll'].replace(b'label %bb2', b'label %bb9')
     dosya['tip.ll'] = dosya['cg6_i64param.ll'].replace(b'load i64', b'load i32')
     usb, nvme, sata = imajlar(w, {'ir.elf': (w / 'ir.elf').read_bytes()}, dosyalar=dosya)
@@ -51,6 +56,8 @@ bb2:
                 assert re.fullmatch(rb'ELF bayt, heap, tik\n(\d+\n){3}\[ir.elf pid=\d+ cikis=0\]\n', ham), (ad, ham)
             def sonuc(ham):
                 on = b'PANIK: sifira bolme\n' if ad == 'bos' else b''
+                if ad == 'yaz':
+                    on = 'ölçüm\n-23\n0\n5\n'.encode()
                 assert re.fullmatch(on + fr'\[{ad}.elf pid=\d+ cikis={kod}\]\n'.encode(), ham), (ad, kod, ham)
             c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/{ad}.elf', cevir)
             c.run(f'calistir /ev/{ad}.elf', sonuc)

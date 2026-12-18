@@ -45,7 +45,7 @@ def kos(w, derleyici, konsol):
         assert re.fullmatch(fr'\[{ad}.elf pid=\d+ cikis={sonuc}\]\n'.encode(), ham), ('dönüş', sonuc, ham[-100:])
 
     def red(ham):
-        assert re.fullmatch(rb'ir_elf: desteklenmeyen IR\n\d+\n\[ir.elf pid=\d+ cikis=1\]\n', ham), ham[-100:]
+        assert re.fullmatch(rb'ir_elf: desteklenmeyen IR\n\d+\n[^\n]+\n\[ir.elf pid=\d+ cikis=1\]\n', ham), ham[-100:]
 
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = konsol(w, q, p, ser)
