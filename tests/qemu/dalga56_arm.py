@@ -66,7 +66,7 @@ def girdi_bul(elf, kapasite=65536):
     return veri, yer
 
 
-def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir'):
+def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir', olc=None):
     w.mkdir()
     disk = w / 'disk.img'
     disk_yaz(disk, veri, b'', kip, b'KAYN')
@@ -81,6 +81,8 @@ def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir'):
         assert bitis.search(ham) and ham.count(BAS) == 1, (w, ham[-250:])
         cikti = ham.split(BAS+b'\n', 1)[1].split(SON+b'\n', 1)[0]
         kod = int(bitis.search(ham)[1])
+        if olc is not None:
+            olc(q, w)
         if uret and kod > 1:
             assert 4096 < kod <= 266240 and not cikti, (kod, cikti)
             elf = bellek(q, w, CIKTI, kod)

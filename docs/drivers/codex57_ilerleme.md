@@ -95,3 +95,10 @@ kontrol kısa kontrolle aynı ELF'i verdi ve 42 döndürdü. Bir bayt fazlası
 ve 64 KiB sonrası bozuk satır reddedildi. Sınırı dışlayıcı yapınca
 iki araçta tam kapasite testi bozuldu (m7). Normal boyla kesir, kapanış
 ve 19 ret geçti (a7reg). ELF₁, ELF₂ ve ELF₃ yok.
+
+## 8. Öz derleme denemesinin maliyeti · 14.36
+
+[Ölçüm](dalga57_olcum.md) üçer örnek, iki mimari ve iki araç.
+Konukta ret süresi ölçüldü. Konaktaki nesne üretimiyle bir hız
+oranı verilmedi (x8, a8). Bir eksik örnek, sıfır süre, düşük ve aşırı
+bellek mutasyonlarının 16'sı da yakalandı (m8).

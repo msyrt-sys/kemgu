@@ -34,6 +34,9 @@ işlev main() -> tam32 {
     kem_preempt_ac();
     değişken bas: tam64=kgic_sayac();
     iken kg_oku64(KG_OLU+t*8)==0 ve kgic_sayac()-bas<5*kz_cntfrq() { }
+    // Süre ve frekans yalnız bu deneyin sonuç alanında, dönüş kodundan sonra.
+    kg_yaz64(pa+40,kgic_sayac()-bas);
+    kg_yaz64(pa+48,kz_cntfrq());
     kg_yaz64(KG_AKTIF,0);
     kmmu_ttbr_yaz(KMMU_L1);
     eğer kg_oku64(KG_OLU+t*8)==0 veya kg_oku64(pa+32)<0 {

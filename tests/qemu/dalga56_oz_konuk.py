@@ -1,6 +1,7 @@
 """Üretecin kendi kaynağını ve bir işlevini gerçek konukta derlemeyi dene."""
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -9,6 +10,7 @@ from boru_kahin import BoruConsole
 from dalga12_fat import Fat
 from dalga12_kahin import boot
 from dalga55_ir import llvm
+from dalga57_olcum import clang_olc, konuk_olc
 from dalga55_korpus import konak
 from surec_elf import derle
 from surec_imaj import imajlar
@@ -26,6 +28,21 @@ def kos(w, d):
         paket[hedef.name] = hedef.read_bytes()
     birim = kaynak(w, d)
     tam = llvm(birim)
+    clang_olc(w, d, 'x86_64', tam)
+    # Ölçüm için yalnız ret dönüşüne iki sayaç ekle. Girdi asıl aracın IR'ı.
+    for ad in ('ir_elf.kem', 'ir_arm64.kem', 'ir_x86_64.kem'):
+        shutil.copyfile(PARCA.with_name(ad), w / ad)
+    giris = w / 'ir_x86_64.kem'
+    kod = giris.read_text(encoding='utf-8')
+    red = 'eğer n<=0 { ver 1; }'
+    assert kod.count(red) == 1
+    giris.write_text(kod.replace(red, '''eğer n<=0 {
+        değişken tik: tam64=sis_tik()-ilk;
+        değişken tepe: tam64=ir_heap();
+        kag_satir(tam_metin(tik)); kag_satir(tam_metin(tepe)); ver 1;
+    }'''), encoding='utf-8')
+    derle(d, w / 'ir_elf.kem', w / 'say.elf')
+    paket['say.elf'] = (w / 'say.elf').read_bytes()
     # Konuk ön ucunda tam yorumlu kaynak yığın sınırına geliyor (C56-003).
     # Kod satırlarına dokunmadan yalnız bağımsız yorumları çıkar. Her iki
     # aracın kendi tam birimiyle bayt eşitliği olmadan deneye devam etme.
@@ -84,6 +101,17 @@ def kos(w, d):
             assert re.fullmatch(rb'ELF bayt, heap, tik\n(\d+\n){3}\[ir.elf pid=\d+ cikis=0\]\n', ham), ham
 
         c.run('calistir /ev/bin/ir.elf /ev/veri/konak.ll /ev/yeni.elf', buyuk)
+        olcumler = []
+
+        def say(ham):
+            m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n(\d+)\n(\d+)\n'
+                             rb'\[say.elf pid=\d+ cikis=1\]\n', ham)
+            assert m and int(m[1]) == tam.index(engel) and m[2] == engel, ham
+            olcumler.append((int(m[3])*10, int(m[4])))
+
+        for _ in range(3):
+            c.run('calistir /ev/bin/say.elf /ev/veri/konak.ll /ev/yeni.elf', say)
+        konuk_olc(d, 'x86_64', olcumler, len(tam) + 266240 + 168192, 8388608)
         c.run('calistir /ev/bin/ir.elf /ev/veri/tam.ll /ev/sinir.elf', gecerli)
         c.run('calistir /ev/bin/ir.elf /ev/veri/uzun.ll /ev/uzun.elf', gecerli)
         c.run('calistir /ev/bin/ir.elf /ev/veri/bozuk.ll /ev/bozuk.elf', bozuk)
