@@ -139,3 +139,13 @@ Dalga 52 token kapısında eksik yol reddi ve aynı adlı kullanıcı dosyasın�
 korunması geçti (11token). 15 → 16 mutasyonunda ekranda 46 dk vardı,
 45 dk hücre denetimi reddetti (m11). Kılavuz, dizin ve yardım kontrolleri
 geçti. İlk denemelerdeki tırnak sorunu [bulgularda](codex56_bulgular.md).
+
+## 12. Performans
+
+11.03 · [Ölçüm](dalga56_olcum.md). Üç tur Dalga 55 ve 56 korpusu,
+her turda C ve self-host. Ortak 12 programda medyan boy 4.421,5
+bayttan 11.855 / 11.491 bayta, derleme 180 / 180 ms'den 200 / 190
+ms'ye çıktı. Çalışma 20 / 20 ms kaldı. 36 yeni programda derleme
+240 / 250 ms. Her programda konak clang -O0 ile 11 çalıştırma.
+Tek turda yığın örneği boyunu bozmak, Fibonacci satırını ya da son
+başarı kaydını silmek ayrı ayrı reddedildi (p1–p3, m12.py).
