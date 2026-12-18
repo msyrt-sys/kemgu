@@ -48,14 +48,14 @@ işlev arm_kopya(r: &değişken IrOkur,t: tam64,sifir: mantıksal) {
 işlev arm_oku(r: &değişken IrOkur,t: tam64) {
     eğer t<=8 { arm(r,A64_ldrb_w0_x0); }
     değilse eğer t==16 { arm(r,A64_ldrh_w0_x0); }
-    değilse eğer t==32 { arm(r,A64_ldr_w0_x0); }
+    değilse eğer t==32 veya t==33 { arm(r,A64_ldr_w0_x0); }
     değilse eğer t<=65 { arm(r,A64_ldr_x0_x0); }
     değilse { arm(r,A64_mov_x1_x0); ir_ayir(r,t); arm_kopya(r,t,yanlış); }
 }
 işlev arm_sakla(r: &değişken IrOkur,t: tam64) {
     eğer t<=8 { arm(r,A64_strb_w1_x0); }
     değilse eğer t==16 { arm(r,A64_strh_w1_x0); }
-    değilse eğer t==32 { arm(r,A64_str_w1_x0); }
+    değilse eğer t==32 veya t==33 { arm(r,A64_str_w1_x0); }
     değilse eğer t<=65 { arm(r,A64_str_x1_x0); }
     değilse { arm_kopya(r,t,yanlış); }
 }
@@ -83,6 +83,9 @@ işlev arm_islem(r: &değişken IrOkur,t: tam64,op: tam64,k: tam64) -> tam64 {
     eğer op==1 { arm(r,A64_add_w0_w0_w1+genis); }
     değilse eğer op==2 { arm(r,A64_sub_w0_w0_w1+genis); }
     değilse eğer op==3 { arm(r,A64_mul_w0_w0_w1+genis); }
+    değilse eğer op==9 { arm(r,A64_and_w0_w0_w1+genis); }
+    değilse eğer op==10 { arm(r,A64_orr_w0_w0_w1+genis); }
+    değilse eğer op==11 { arm(r,A64_eor_w0_w0_w1+genis); }
     değilse eğer op<=5 {
         arm(r,A64_cmp_w1_0+genis);
         arm_dal(r,r.panik,A64_b_eq);
@@ -122,7 +125,7 @@ işlev arm_adim(r: &değişken IrOkur,t: tam64) -> tam64 {
 işlev arm_param(r: &değişken IrOkur,i: tam64,t: tam64) {
     değişken sira: tam64=0;
     eğer i>=0 {
-        sira=1;
+        eğer r.rho { sira=1; }
         değişken a: tam64=0;
         iken a<i {
             değişken u: tam64=sis_alan(r.tur,4096+a);
@@ -278,3 +281,10 @@ sabit A64_stur_x0_x29_eksi88: tam64=0xf81a83a0; // stur x0, [x29, #-88]
 sabit A64_cmp_w0_0: tam64=0x7100001f; // cmp w0, #0
 sabit A64_brk_0: tam64=0xd4200000; // brk #0
 sabit A64_b: tam64=0x14000000; // b .
+
+// İşlevler dört bayta hizalı olduğundan ADR farkının alt iki biti sıfır.
+sabit A64_adr_x0: tam64=0x10000000;
+sabit A64_blr_x11: tam64=0xd63f0160;
+sabit A64_and_w0_w0_w1: tam64=0x0a010000;
+sabit A64_orr_w0_w0_w1: tam64=0x2a010000;
+sabit A64_eor_w0_w0_w1: tam64=0x4a010000;

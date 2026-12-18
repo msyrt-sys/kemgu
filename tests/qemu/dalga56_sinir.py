@@ -15,8 +15,24 @@ from surec_imaj import imajlar
 def sinirlar():
     for islem, miktar in (('/', 0), ('%', 0), ('<<', -1), ('>>', 32)):
         yield f'işlev main() -> tam32 {{ değişken i: tam32 = {miktar}; ver 3 {islem} i; }}'
-    for tur in ('Y', 'tam8', 'tam16', 'tam32', 'tam64', 'metin'):
+    for indis in (-1, 1):
+        for eylem in ('ver d[i]();', 'dizi_yaz(d, i, f); ver 0;'):
+            yield f"""işlev main() -> tam32 {{
+    değişken f: işlev() -> tam32 = || 3;
+    değişken d: Dizi<işlev() -> tam32> = [f];
+    değişken i: tam32 = {indis};
+    {eylem}
+}}"""
+        for islem in ('ver dizi_al(d, i);', 'dizi_yaz(d, i, 3); ver 0;'):
+            yield f"""işlev main() -> tam32 {{
+    değişken d: Dizi<tam32> = [7];
+    değişken f: işlev(tam32) -> tam32 = |i: tam32| {{ {islem} }};
+    ver f({indis});
+}}"""
+    for tur in ('Y', 'tam8', 'tam16', 'tam32', 'tam64', 'metin', 'kesirli32', 'kesirli64'):
         deger = '"abc"' if tur == 'metin' else f'(7 olarak {tur})'
+        if tur.startswith('kesirli'):
+            deger = '0.5'
         if tur == 'Y':
             deger = 'Y { a: 7, b: 9 }'
         for indis in (-1, 1):

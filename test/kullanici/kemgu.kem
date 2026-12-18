@@ -151,6 +151,23 @@ işlev kemgu_ornekler(dizin: metin) -> tam64 {
         "    ver 0;",
         "}"
     ];
+    değişken ornek_kesir: Dizi<metin> = [
+        "// İki ölçümün ortalaması. F5 ile 3.75 yazar.",
+        "işlev main() -> tam32 {",
+        "    değişken ort: kesirli64 = (3.0 + 4.5) / 2.0;",
+        "    yazdir_metin(kesirli_metin(ort));",
+        "    ver 0;",
+        "}"
+    ];
+    değişken ornek_lambda: Dizi<metin> = [
+        "// Lambda dışarıdaki payı ekler. F5 ile 42 yazar.",
+        "işlev main() -> tam32 {",
+        "    değişken pay: tam32 = 7;",
+        "    değişken ekle: işlev(tam32) -> tam32 = |x: tam32| x + pay;",
+        "    yazdir_tam(ekle(35));",
+        "    ver 0;",
+        "}"
+    ];
     eğer değil kemgu_ornek_yaz(metin_birlestir(dizin,"/temel.kem"),temel) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/sayac.kem"),dongu) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/kare.kem"),ornek_kare) veya
@@ -161,6 +178,8 @@ işlev kemgu_ornekler(dizin: metin) -> tam64 {
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/ulke.kem"),ornek_ulke) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/yazi.kem"),ornek_yazi) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/zaman.kem"),ornek_zaman) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/kesir.kem"),ornek_kesir) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/lambda.kem"),ornek_lambda) veya
         sis_esitle()<0 {
         kem_arac_yaz_hata("kemgu: ornek dosyalari yazilamadi");
         ver 1;
@@ -169,14 +188,71 @@ işlev kemgu_ornekler(dizin: metin) -> tam64 {
     ver 0;
 }
 
+// Ön uç ve üretici ayrı süreçlerde çalışır. Boruyu çocuk bitmeden
+// boşalt ki kapasiteden büyük bir IR da sonuna kadar aktarılabilsin.
+işlev kemgu_aktar(p: tam64,arac: metin,a: metin,b: metin,hedef: tam64,iz: mantıksal) -> mantıksal {
+    eğer sis_boru(p)!=0 { ver yanlış; }
+    değişken rd: tam64=sis_alan(p,0);
+    değişken wr: tam64=sis_alan(p,1);
+    kag_koy(p,0,-1);
+    değişken i: tam64=2;
+    eğer iz { kag_koy(p,2,sis_metin_adres("--ayikla")); i=3; }
+    kag_koy(p,i,sis_metin_adres(a));
+    kag_koy(p,i+1,sis_metin_adres(b));
+    kag_koy(p,i+2,0);
+    değişken pid: tam64=sis_baslat_eslemeli(arac,p+16,p);
+    sis_kapat(wr);
+    eğer pid<=0 { sis_kapat(rd); ver yanlış; }
+    değişken n: tam64=sis_oku(rd,p+128,4096);
+    iken n>0 {
+        eğer kag_hepsini_yaz(hedef,p+128,n)!=n { n= -1; }
+        değilse { n=sis_oku(rd,p+128,4096); }
+    }
+    sis_kapat(rd);
+    eğer n<0 { sis_sinyal_gonder(pid,15); }
+    değişken bekle: tam64=sis_bekle(pid,p);
+    ver n==0 ve bekle==0 ve sis_alan(p,0)==0 ve sis_alan(p,1)==0;
+}
+
+işlev kemgu_derle(program: metin,kaynak: metin,iz: mantıksal) -> tam64 {
+    değişken n: tam32=metin_uzunluk(kaynak);
+    eğer n<=4 veya metin_kes(kaynak,n-4,4)!=".kem" veya metin_bayt(kaynak,n-5)==47 {
+        kem_arac_yaz_hata("Kullanim: kemgu derle kaynak.kem"); ver 2;
+    }
+    değişken p: tam64=kag_ayir(4224);
+    eğer p==0 { kem_arac_yaz_hata("kemgu: bellek yetersiz"); ver 1; }
+    değişken i: tam32=metin_uzunluk(program);
+    iken i>0 ve metin_bayt(program,i-1)!=47 { i=i-1; }
+    değişken arac: metin=metin_birlestir(metin_kes(program,0,i),"ir.elf");
+    eğer sis_bilgi(arac,p)!=0 { kem_arac_yaz_hata("kemgu: ir.elf bulunamadi"); ver 1; }
+    değişken kok: metin=metin_kes(kaynak,0,n-4);
+    değişken ir: metin=metin_birlestir(kok,".ll");
+    değişken elf: metin=metin_birlestir(kok,".elf");
+    eğer sis_bilgi(elf,p)==0 { kem_arac_yaz_hata("kemgu: hedef zaten var"); ver 1; }
+    // Yalnız bu çağrının oluşturduğu ara dosyayı kaldır.
+    değişken fd: tam64=sis_ac(ir,35);
+    eğer fd<0 { kem_arac_yaz_hata("kemgu: ara dosya olusturulamadi"); ver 1; }
+    değişken sonuc: mantıksal=kemgu_aktar(p,program,"--llvm",kaynak,fd,yanlış);
+    eğer sis_kapat(fd)!=0 { sonuc=yanlış; }
+    eğer sonuc { sonuc=kemgu_aktar(p,arac,ir,elf,1,iz); }
+    eğer sis_sil(ir)!=0 { kem_arac_yaz_hata("kemgu: ara dosya silinemedi"); ver 1; }
+    eğer değil sonuc { kem_arac_yaz_hata("kemgu: derleme basarisiz"); ver 1; }
+    kag_satir(elf);
+    ver 0;
+}
+
 işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     değişken kip: metin = "";
+    eğer argc==4 ve sis_argv(argv,1)=="derle" ve sis_argv(argv,2)=="--ayikla" {
+        ver kemgu_derle(sis_argv(argv,0),sis_argv(argv,3),doğru);
+    }
     eğer argc == 3 {
         kip=sis_argv(argv,1);
+        eğer kip=="derle" { ver kemgu_derle(sis_argv(argv,0),sis_argv(argv,2),yanlış); }
         eğer kip=="--ornekler" { ver kemgu_ornekler(sis_argv(argv,2)); }
     }
     eğer argc != 3 veya (kip != "--token" ve kip != "--parse" ve kip != "--check" ve kip != "--llvm") {
-        kem_arac_yaz_hata("Kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem> veya kemgu --ornekler <dizin>");
+        kem_arac_yaz_hata("Kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem> veya kemgu --ornekler <dizin> veya kemgu derle [--ayikla] <kaynak.kem>");
         ver 2;
     }
     güvensiz {

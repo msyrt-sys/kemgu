@@ -286,3 +286,7 @@ if __name__ == '__main__':
         korpus_kos(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))
         from dalga56_korpus import korpus_kos as yeni_korpus
         yeni_korpus(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))
+        from dalga57_korpus import korpus_kos as kesir_korpus
+        kesir_korpus(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))
+        from dalga57_derle import kos as derle_kos
+        derle_kos(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))

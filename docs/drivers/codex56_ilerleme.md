@@ -237,3 +237,9 @@ self-host için x86-64 üzerinde 12 + 36 olumlu, 2 + 5 ret, ARM64
 konular](codex56_bulgular.md). Lint ve kapsam denetimleri yeşil.
 Görev gereği SSH kimliği üreten eski hedefleri de kapsayan toplu
 `test-drivers` yerine bu dalganın seçili kapıları kullanıldı.
+
+## Dalga 57 devam kaydı
+
+Bu dosyadaki ölçümler Dalga 56'ya aittir. Dalga 57'nin bölüm, kapı,
+mutasyon ve ek havuz notları [yeni ilerleme kaydında](codex57_ilerleme.md).
+Zorunlu ara takımlar aynı kayıtta 5, 10 ve 15 başlıkları altında.

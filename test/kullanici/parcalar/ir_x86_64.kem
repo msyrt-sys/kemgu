@@ -1,26 +1,39 @@
+sabit IR_GIRDI: tam64=2097152;
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    eğer argc!=3 { kag_satir("ir_elf girdi.ll yeni.elf"); ver 2; }
+    değişken sira: tam64=1;
+    eğer argc==4 ve sis_argv(argv,1)=="--ayikla" { sira=2; }
+    değilse eğer argc!=3 { kag_satir("ir_elf [--ayikla] girdi.ll yeni.elf"); ver 2; }
     değişken ilk: tam64=sis_tik();
-    değişken p: tam64=kag_ayir(65537);
+    // Simge adları girdi içindeki adreslerdir. Önce dosya boyunu al,
+    // sonra tek tahsise parçalar halinde oku. Son bayt büyümeyi yakalar.
+    değişken girdi: metin=sis_argv(argv,sira);
+    değişken bilgi: tam64=kag_ayir(64);
+    eğer bilgi==0 veya sis_bilgi(girdi,bilgi)<0 veya sis_alan(bilgi,1)!=0 {
+        kag_satir("ir_elf: girdi acilamadi"); ver 1;
+    }
+    değişken boy: tam64=sis_alan(bilgi,0);
+    eğer boy<=0 veya boy>IR_GIRDI { kag_satir("ir_elf: IR boyut siniri asildi"); ver 1; }
+    değişken p: tam64=kag_ayir(boy+1);
     değişken elf: tam64=kag_ayir(266240);
-    eğer p==0 veya elf==0 { ver 1; }
-    değişken fd: tam64=sis_ac(sis_argv(argv,1),0);
+    eğer p==0 veya elf==0 { kag_satir("ir_elf: bellek yetersiz"); ver 1; }
+    değişken fd: tam64=sis_ac(girdi,0);
     eğer fd<0 { kag_satir("ir_elf: girdi acilamadi"); ver 1; }
+    eğer boy>65536 ve sis_dosya_akis(fd,1,boy+1)!=0 {
+        sis_kapat(fd); kag_satir("ir_elf: akis acilamadi"); ver 1;
+    }
     değişken n: tam64=0;
-    değişken oku: mantıksal=doğru;
-    iken oku ve n<65537 {
-        değişken parca: tam64=65537-n;
-        eğer parca>4096 { parca=4096; }
+    iken n<boy {
+        değişken parca: tam64=boy-n;
+        eğer parca>16384 { parca=16384; }
         değişken a: tam64=sis_oku(fd,p+n,parca);
-        eğer a<0 { sis_kapat(fd); kag_satir("ir_elf: okuma hatasi"); ver 1; }
-        eğer a==0 { oku=yanlış; }
+        eğer a<=0 { sis_kapat(fd); kag_satir("ir_elf: okuma hatasi"); ver 1; }
         n=n+a;
     }
-    eğer sis_kapat(fd)<0 { ver 1; }
-    eğer n>65536 { kag_satir("ir_elf: IR 65536 bayti asiyor"); ver 1; }
-    n=ir_uret(p,n,elf);
+    değişken son: tam64=sis_oku(fd,p+n,1);
+    eğer sis_kapat(fd)<0 veya son!=0 { kag_satir("ir_elf: girdi degisti"); ver 1; }
+    n=ir_uret_ayar(p,n,elf,sira==2);
     eğer n<=0 { ver 1; }
-    değişken yol: metin=sis_argv(argv,2);
+    değişken yol: metin=sis_argv(argv,sira+1);
     fd=sis_ac(yol,35);
     eğer fd<0 { kag_satir("ir_elf: cikti olusturulamadi"); ver 1; }
     değişken yazilan: tam64=kag_hepsini_yaz(fd,elf,n);

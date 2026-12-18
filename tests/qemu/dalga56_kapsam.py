@@ -22,8 +22,6 @@ def kos(w, d):
             if r.returncode:
                 assert r.returncode == 1 and r.stderr, (yol, r.returncode)
                 tablo[str(yol)] = 'ön uç ' + r.stderr.decode().split()[0]
-            elif len(r.stdout) > 65536:
-                tablo[str(yol)] = 'IR > 64 KiB'
             else:
                 assert r.stdout.startswith(b'target triple'), yol
                 dosyalar[f'i{len(sirada)}.ll'] = r.stdout

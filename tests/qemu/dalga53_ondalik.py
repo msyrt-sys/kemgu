@@ -109,6 +109,8 @@ def kos(w, kaynak):
     c.kem_ondalik_bit.restype = ctypes.c_uint64
     c.kem_ondalik_yaz.argtypes = (ctypes.c_uint64, ctypes.POINTER(ctypes.c_char))
     c.kem_ondalik_yaz.restype = None
+    c.kem_ondalik_kisa.argtypes = c.kem_ondalik_yaz.argtypes
+    c.kem_ondalik_kisa.restype = None
     tampon = ctypes.create_string_buffer(32)
     adet = 0
     for girdi in girdiler():
@@ -120,6 +122,8 @@ def kos(w, kaynak):
         c.kem_ondalik_yaz(gercek, tampon)
         sonuc = bicim(x).encode("ascii")
         assert tampon.value == sonuc, (girdi, sonuc, tampon.value)
+        c.kem_ondalik_kisa(gercek, tampon)
+        assert tampon.value == format(x, '.6g').encode('ascii'), (girdi, tampon.value)
         adet += 1
     print(f"ONDALIK OK {adet} örnek, bit ve %g baytları birebir", flush=True)
 

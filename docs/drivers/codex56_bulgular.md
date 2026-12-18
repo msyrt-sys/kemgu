@@ -77,3 +77,60 @@ beşi RAM en çok 1 GiB iken üst bellek deneyi.
 tahsis sınırına takıldı. Ayrı olarak, konakta üretilen tam IR giriş
 sınırını aştı. İki yolda da yarım ELF oluşmadı. Bu sonuçların
 ayrıntıları ve bir işlevin başarılı çalışması aynı notta kayıtlıdır.
+
+## C56-003 · Konuk ön ucunda büyük kaynak (Dalga 57)
+
+`tools/codex/dalga56_oz.py` içindeki `kaynak(w,d)` ile kurulan birimi
+`/ev/veri/tam.kem`, `drivers/ag/bayt.kem` dosyasını aynı dizinin
+`drivers/ag` altına yerleştirin. Konukta tek komut yeterli.
+
+```sh
+calistir /ev/bin/kemgu.elf --llvm /ev/veri/tam.kem
+```
+
+Bölüm 4'te C ve self-host paketleriyle 134.696 ve 134.695 bayt
+kaynakta sonuç aynıydı. Çekirdek iki işlemi de kullanıcı sayfa
+hatasıyla durdurdu. Hata adresi kullanıcı yığınının başlangıcından
+8 bayt aşağıda. Konakta her iki derleyici de IR üretti (çıkış 0).
+Denetim nesnesinde boyut optimizasyonu da sonucu değiştirmedi.
+
+Yalnız başlı başına yorum olan satırlar çıkarıldığında iki konak
+derleyicisinin her biri kendi eski IR'ını bayt bayt üretti. Konukların
+ön ucu bu kez `PANIK: dizi buyutulemedi (tahsis basarisiz)` verdi.
+Daha küçük bir tahsis örneği için `işlev main() -> tam32 { değişken x:
+tam32=0;` sonrasına 8.000 kez `x=1;` ve sona `ver x; }` koymak yetti.
+Bu ikinci sonuç tek başına sayfa hatasının nedenini açıklamıyor.
+Derleyici, bellek tavanları ve koruma sayfası değiştirilmedi.
+
+9. bölümde üretici büyüdükten sonra, yalnız yorumları çıkarılmış
+114.637 baytlık C paketi tahsis paniği, 114.636 baytlık self paketi
+yalnız satır sonu verdi (3/3). Girintisiz 101.913 baytlık C biriminde
+`T001 1820 9` gözlendi. İki ayrı paketin farklı adres sabitleri var.
+İki ön uca da aynı 101.912 baytlık girintisiz self birimi verildiğinde
+ikisi de tahsis paniği verdi. Bu ortak kaynakta konak C ve self,
+kendi yorumlu sürümleriyle bayt eşit IR üretti. Ön uçtaki büyük girdi
+sorunu açık. Arka uç deneyinde her paketin kendi tam IR'ı kullanıldı.
+
+## Dalga 57 tekrarları · 18 Aralık
+
+C56-001 ve C56-002 yukarıdaki en küçük kaynaklarla tekrarlandı.
+İki araç da ilkinde baştaki ve sondaki ters eğik çizgiyi korudu,
+ikincisinde IR yazmadan P010 konum 1:39 ile çıktı. Düz "a"
+metniyle kontrol iki araçta 0 döndü ve bir a satırı yazdı.
+F5 örneklerinde `kod_metin(34)` yolu geçerli. C56-003 açık.
+
+Altı ACPI açılışında sağlam, eksik ve bozuk tablo ayrımı doğrulandı.
+İki araçta da 800 ve 2500 MHz görüldü, monitor açıkken de
+MWAIT görülmedi. C53-002 ve fiziksel doğrulama bekleyenler açık.
+`dalga54-olcum` beşer çiftte model tanıma payını C için medyan
+%0,00717 (en çok %0,00777), self için %0,00721 (en çok %0,00876)
+ölçtü. Toplam açılış medyan farkları +%11,68 ve −%5,15.
+Toplam sürede %1 sınırı bu ölçümden çıkarılamaz.
+
+### C56-003 için ek havuz sonrası tekrar
+
+Tam birimler C ve self paketlerinde 139.716 ve 139.715 bayt oldu.
+Ortak girintisiz 104.678 baytlık kaynakta iki konukta da tahsis reddi
+tekrarlandı. Her iki konak derleyicisinde özgün ve sadeleştirilmiş
+kaynağın IR eşitliği sınandı. Arka uç deneyi kendi tam IR'ını ayrı
+aldı. [Son ölçümler](dalga57_olcum.md).

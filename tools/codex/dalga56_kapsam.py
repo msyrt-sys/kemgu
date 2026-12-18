@@ -46,24 +46,28 @@ def sinif(s):
     return s.split()[0]
 
 
-def rapor(once, sonra=None):
+def rapor(once, sonra=None, dalga=56):
     turlar = {'Önce': oku(once)}
     if sonra:
         turlar['Sonra'] = oku(sonra)
-    print('# Dalga 56 · x86-64 konuk kabul ölçümü\n')
+    print(f'# Dalga {dalga} · x86-64 konuk kabul ölçümü\n')
     print('Her .kem ayrı bir derleme birimidir. Konakta `build/codegen --llvm --mimari x86_64-none` '
-          'çalışır. Ön uç tanısı ve 64 KiB giriş sınırı ayrıca sayılır. Geri kalan her dosyayı '
+          'çalışır. Ön uç tanısı ve boyut nedeniyle atlanan girdiler ayrıca sayılır. Geri kalan her dosyayı '
           'Spark üzerinde iki ayrı QEMU konuğunda C ve self-host ile kurulan `ir.elf` okur. '
           'Kabul, ELF yazımının başarıyla tamamlanmasıdır. Yürütme doğrulaması ayrı korpustadır. '
           'Ret sütununda aracın durduğu ilk satırın başı veya bağlanamayan çağrı görünür.\n')
+    if dalga == 57 and sonra:
+        print('[Öz derleme ve bellek](dalga57_olcum.md) · [Hız karşılaştırması](dalga57_yazmac.md)\n')
+        print('Her iki mimaride ilk yazılabilir küresel tanımında ret alındı. '
+              'ELF₁ üretilemediği için sabit nokta sınanamadı.\n')
     print('Tekrar için `bash tests/drivers/dalga54.sh kapsam 56 > build/tarama.log` ve '
-          '`python3 tools/codex/dalga56_kapsam.py build/tarama.log` kullanın. '
+          f'`python3 tools/codex/dalga56_kapsam.py --dalga {dalga} build/tarama.log` kullanın. '
           'İkinci günlük verilirse aynı kaynak kümesini karşılaştırır.\n')
     for ad, t in turlar.items():
         print(f'## {ad}\n')
         kabul = list(t.values()).count('kabul')
         ir = [s for s in t.values() if not s.startswith(('ön uç ', 'IR >'))]
-        print(f'{kabul}/{len(t)} kabul (%{100*kabul/len(t):.2f}). 64 KiB sınırına uyan IR için '
+        print(f'{kabul}/{len(t)} kabul (%{100*kabul/len(t):.2f}). Konuğa verilen IR için '
               f'{kabul}/{len(ir)} (%{100*kabul/len(ir):.2f}). '
               f'Ön uç reddi {sum(s.startswith("ön uç ") for s in t.values())}, '
               f'boyut sınırı {sum(s.startswith("IR >") for s in t.values())}.\n')
@@ -77,6 +81,9 @@ def rapor(once, sonra=None):
         print(f'{len(son - ilk)} yeni kabul, {len(ilk - son)} kayıp. '
               f'Tüm kaynaklarda fark {100*(len(son)-len(ilk))/len(turlar["Önce"]):+.2f} yüzde puan.\n')
         assert not ilk - son, sorted(ilk - son)
+        if dalga == 57:
+            assert 5*len(son) > 3*len(turlar['Sonra']), 'Kabul %60 üzerinde olmalı'
+            assert not any(v.startswith('IR >') for v in turlar['Sonra'].values())
     print('## Dosyalar\n')
     print('| Kaynak | ' + ' | '.join(turlar) + ' |')
     print('|---|' + '---|' * len(turlar))
@@ -89,4 +96,5 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('once', type=Path)
     p.add_argument('sonra', type=Path, nargs='?')
+    p.add_argument('--dalga', type=int, default=56)
     rapor(**vars(p.parse_args()))

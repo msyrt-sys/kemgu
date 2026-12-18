@@ -11,9 +11,10 @@ from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, SON, ORTAK, disk_yaz, nesne
 from dalga53_arm_llvm import elf_derle, GIRIS
-from dalga55_ir import hedef_retleri
+from dalga55_ir import hedef_retleri, olumsuzlar
 from dalga55_korpus import KORPUS, konak
 from dalga56_korpus import RED, kaynaklar
+from dalga57_korpus import kaynaklar as yeni_kaynaklar
 from dalga56_sinir import konak_panik, sinirlar
 from ir_calisma import calistir, hazirla
 from qemu_arm import hizlandirici
@@ -40,31 +41,32 @@ def bolumler(veri):
             yield izin, ofset, va, dosya
 
 
-def derle(w, d):
+def derle(w, d, kapasite=65536):
     arac = w / 'ir.kem'
     parcalar = [*ORTAK, PARCA / 'ir_elf.kem', PARCA / 'ir_arm64.kem', PARCA / 'ir_arm_giris.kem']
-    arac.write_bytes(b'\n'.join(p.read_bytes() for p in parcalar) + hazirla(w, d, ORTAK, True))
+    sinir = f'sabit IR_GIRDI: tam64={kapasite};\n'.encode()
+    arac.write_bytes(sinir + b'\n'.join(p.read_bytes() for p in parcalar) + hazirla(w, d, ORTAK, True))
     kod = nesne(w, d, arac, 'ir', ek=('-mgeneral-regs-only',))
     girdi = w / 'girdi.S'
-    girdi.write_text('.section .rodata\n.balign 8\n.global ir_girdi\nir_girdi:\n.space 65544\n',
+    girdi.write_text(f'.section .rodata\n.balign 8\n.global ir_girdi\nir_girdi:\n.space {kapasite+8}\n',
                      encoding='utf-8')
     calistir('clang', '-target', 'aarch64-unknown-none', '-c', girdi, '-o', w / 'girdi.o')
     elf = w / 'ir.elf'
     calistir('ld.lld', '-m', 'aarch64linux', '-z', 'max-page-size=4096', '-T', 'linker/user-aarch64.ld',
              '--gc-sections', '-o', elf, kod, w / 'paket.o', w / 'girdi.o')
-    return girdi_bul(elf)
+    return girdi_bul(elf, kapasite)
 
 
-def girdi_bul(elf):
+def girdi_bul(elf, kapasite=65536):
     adres, = re.findall(rb'^(\w+) R ir_girdi$', calistir('llvm-nm', elf), re.M)
     a = int(adres, 16)
     veri = elf.read_bytes()
     yer, = (ofset + a - va for izin, ofset, va, boy in bolumler(veri)
-            if izin == 4 and va <= a and a + 65544 <= va + boy)
+            if izin == 4 and va <= a and a + 8 + kapasite <= va + boy)
     return veri, yer
 
 
-def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir'):
+def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir', olc=None):
     w.mkdir()
     disk = w / 'disk.img'
     disk_yaz(disk, veri, b'', kip, b'KAYN')
@@ -79,6 +81,8 @@ def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir'):
         assert bitis.search(ham) and ham.count(BAS) == 1, (w, ham[-250:])
         cikti = ham.split(BAS+b'\n', 1)[1].split(SON+b'\n', 1)[0]
         kod = int(bitis.search(ham)[1])
+        if olc is not None:
+            olc(q, w)
         if uret and kod > 1:
             assert 4096 < kod <= 266240 and not cikti, (kod, cikti)
             elf = bellek(q, w, CIKTI, kod)
@@ -97,7 +101,7 @@ def kos(w, d, sec, cekirdek=None):
     if cekirdek is None:
         cekirdek = deney_derle(w, 'dalga52_arm_token_konuk.kem', derleyici=Path(d))
     hiz = hizlandirici()
-    yollar = [*KORPUS, *kaynaklar(w)]
+    yollar = [*KORPUS, *kaynaklar(w), *yeni_kaynaklar(w)]
     ret = []
     for ad, metin in RED.items():
         p = w / (ad + '.kem')
@@ -115,7 +119,14 @@ def kos(w, d, sec, cekirdek=None):
         arac[yer+8:yer+8+len(girdi)] = girdi
         durum = calistir_elf(w / ('hedef-' + ad), cekirdek, hiz, arac, True)
         assert durum == (1, tani), (ad, durum[0], len(durum[1]))
-    print('ARM56 dört hedef reddi geçti', d, flush=True)
+    for ad, girdi in olumsuzlar(b'aarch64'):
+        arac = bytearray(veri)
+        struct.pack_into('<Q', arac, yer, len(girdi))
+        arac[yer+8:yer+8+len(girdi)] = girdi
+        kod, tani = calistir_elf(w / ('ret-' + ad), cekirdek, hiz, arac, True)
+        m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n', tani)
+        assert kod == 1 and m and int(m[1]) <= len(girdi) and m[2] in girdi, (ad, kod, tani)
+    print('ARM56 dört hedef ve', len(list(olumsuzlar(b'aarch64'))), 'biçim reddi geçti', d, flush=True)
     sayi = 0
     for p in [*yollar, *ret, *panik]:
         if sec and p.stem not in sec:

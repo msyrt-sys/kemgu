@@ -647,12 +647,13 @@ Başka bir program eklemek için önce Dosyalar'da eski ELF'in adını
 değiştirin. Kaynağı sonradan düzenlemek bu ELF'i değiştirmez.
 
 Yalnız güvenilir kaynaklarınızı çalıştırın. Tamsayı döngüleri,
-işlevler, metin işlemleri, diziler ve basit yapılar desteklenir.
+kesirli32 ve kesirli64 aritmetiği, işlev değerleri, lambdalar, metin
+işlemleri, diziler ve basit yapılar desteklenir. Kesirli sonucu görmek
+için örneğin `yazdir_metin(kesirli_metin(7.0 / 3.0));` yazın.
 Dizinin ilk indisi 0'dır. Negatif indis veya dizi boyuna eşit ya da
 daha büyük bir indis, okumada ve yazmada programı 134 koduyla
-durdurur. Örneğin kesirli bir
-değişkenin IR'ı üretilebilir ancak F5, desteklenmeyen `alloca float`
-satırını gösterir. F5 ve Shift+F5 kaynak denetiminde hata bulursa
+durdurur. Desteklenmeyen bir çağrıda, örneğin `arg_sayi()` için
+F5 ilgili IR satırını gösterir. F5 ve Shift+F5 kaynak denetiminde hata bulursa
 imleç ilk tanının satır ve sütununa gider. Başka bir tanıya tıklayarak
 o konuma geçebilirsiniz. Kaynak konumu olmayan IR hatalarında imleç
 yerinde kalır.
@@ -678,17 +679,34 @@ Düzenle'de `Ctrl+Shift+N` ile **Yeni KEMGU dosyası** şablonunu açın.
 `Ctrl+S` ile `.kem` uzantılı bir dosya adı verin. Açık belgenizde
 kaydedilmemiş değişiklik varsa önce onu kaydedin.
 
+Kabukta **kemgu derle x.kem** yazınca ön uç ve kod üreticisi
+sırayla çalışır. `kemgu.elf` ile `ir.elf` aynı program dizininde
+olmalıdır. Kaynağın yanına `x.elf` yazılır. Programı çalıştırmak için
+örneğin `calistir /ev/veri/x.elf` kullanın. Derleme, aynı adlı bir
+`.ll` veya `.elf` zaten varsa onu korur. Kendi oluşturduğu geçici
+`.ll` dosyasını bitince siler. Çıktı dizini yazılabilir olmalıdır.
+Derleme için kaynak yolunu da verebilirsiniz.
+
+x86-64 üzerinde hata ayıklarken **kemgu derle --ayikla x.kem**
+kullanın. ELF içinde işlev adlarını adreslerle eşleyen bir simge
+tablosu oluşur. Sıfıra bölme, geçersiz kaydırma ve dizi sınırı
+paniklerinde tanının altında `Islev: hesap` gibi bir satır görünür.
+Program yine 134 koduyla durur. IR dosyanız hazırsa
+`ir --ayikla x.ll x.elf` de aynı bilgiyi ekler.
+
 Kaynak örneklerini konukta bir klasöre çıkarmak için `--ornekler`
-kullanın. Komut `temel.kem` ve `sayac.kem` ile birlikte sekiz F5 örneği kurar.
+kullanın. Komut `temel.kem` ve `sayac.kem` ile birlikte on F5 örneği kurar.
 `kare.kem` iki kez kare alır (81), `ebob.kem` ortak böleni bulur (6),
 `faktor.kem` faktöriyel hesaplar (120), `fib.kem` Fibonacci terimini
 bulur (55) ve `toplam.kem` 1 ile 10 arasındaki sayıları toplar (55).
 Komut klasörde bulunan aynı adlı dosyaları korur.
 
-Dizi ve metin örneklerini Düzenle'de açıp **F5** ile çalıştırın.
+Şu örnekleri Düzenle'de açıp **F5** ile çalıştırın.
 
 | Dosya | İşlem | Çıktı |
 |---|---|---|
+| `kesir.kem` | 3 ve 4,5 ölçümlerinin ortalamasını hesaplar. | 3.75 |
+| `lambda.kem` | Dışarıdaki `pay` değerini yakalayan işlevle 35’e 7 ekler. | 42 |
 | `ulke.kem` | Metin dizisinin son öğesini boyutundan bir çıkararak seçer. | Türkiye |
 | `yazi.kem` | Boş diziye iki parça ekleyip birleştirir. | KEMGU |
 | `zaman.kem` | İki süreyi toplar, ilk öğeyi değiştirir ve birim ekler. | 45 dk |
@@ -2157,7 +2175,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
-| Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. Kaynakta hata varsa imleç ilk tanıya gider. Dizi ve metin için --ornekler ile kurulan ulke.kem, yazi.kem ve zaman.kem dosyalarını açabilirsiniz. | `dalga55-f5` |
+| Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. Kaynakta hata varsa imleç ilk tanıya gider. --ornekler ile kurulan kesir.kem, lambda.kem, ulke.kem, yazi.kem ve zaman.kem dosyalarını açabilirsiniz. | `dalga55-f5` |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | `dalga52-denetle` |
 | Düzenleyici'de Shift+F7 | Kayıtlı `.kem` için LLVM IR metnini satır sayısı ve işlev adlarıyla açar. | `dalga53-duzenle-ir` |
 | Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | `dalga52-denetle` |
@@ -3659,6 +3677,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü, tek başına Super masaüstü aramasını açar. Dosyalar ve Düzenle içinde Ctrl+Shift+O son dosyaları listeler. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Son PNG panoya alınır ve Dosyalar içinde Ctrl+V ile yapıştırılır. Hesap makinesi ve Görev yöneticisi menüden açılır. Tanı açıkken Günlükler, ESP açılış kayıtlarını ve UDP durumunu gösterir. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
+| `kemgu` | kemgu derle [--ayikla] x.kem aynı dizine x.elf yazar. --ayikla işlev adlarını ekler. Var olan x.elf ve x.ll korunur. kemgu --ornekler dizin örnek kaynakları kurar. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |

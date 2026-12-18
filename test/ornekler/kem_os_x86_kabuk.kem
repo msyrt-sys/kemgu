@@ -23,7 +23,7 @@ kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_
 kullan drivers::pci::surucu::{ pci_cavs_dsp, pci_surucu, pci_seri_komut, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
-kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
+kullan drivers::uygulama::bul::{ satirda_bul, bul_harf, BulAkis, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi } olarak kilavuz_ara;
 kullan drivers::ag::ipv4::{ ip4_sonraki, ip4_baslik, ip4_yaz };
 kullan drivers::ps2::fare::{ FareDurumu, FareOlayi, fare_yeni, fare_bayt };
 kullan drivers::usb::hid_fare::{ hid_fare_rapor };
@@ -7420,6 +7420,18 @@ işlev kd_kilavuz_kok(soz: metin,ekler: tam64) -> metin {
     }
     ver sonuc;
 }
+// Gömülü UTF-8 kaydını tek geçişte tara. Son adres, kd_veri_metin
+// tarafından ilerletilen ilk sonraki kayıttır. Sonlandırıcıyı tarama.
+işlev kd_kilavuz_bul(bas: tam64,son: tam64,kodlar: Dizi<tam32>,on_ek: Dizi<tam32>) -> mantıksal {
+    değişken taban: tam64=kd_kilavuz_taban();
+    eğer bas<taban veya son<=bas veya son>taban+KILAVUZ_EK_OFSET { ver yanlış; }
+    değişken akis: BulAkis=BulAkis { kod:0, eksik:0, enaz:0, eslesme:0 };
+    iken bas<son-1 {
+        eğer bul_akis_adimi(&değişken akis,kodlar,on_ek,kem_fiz_oku8(bas)) { ver doğru; }
+        bas=bas+1;
+    }
+    ver yanlış;
+}
 işlev kd_kilavuz(arg: metin) -> sonuç<mantıksal,metin> {
     değişken p: tam32=kd_bosluk(arg);
     değişken secim: metin=kd_bas(arg,p);
@@ -7439,20 +7451,26 @@ işlev kd_kilavuz(arg: metin) -> sonuç<mantıksal,metin> {
         eğer metin_uzunluk(aranan)==0 { ver hata("kilavuz ara --kok <sozcuk>"); }
         aranan=metin_birlestir(metin_birlestir(" ",aranan)," ");
     }
+    // Üretilmiş kök dizini de Türkçe küçük harflerden oluşur.
+    değişken kodlar: Dizi<tam32> = bul_katli_kodlar(aranan);
+    değişken on_ek: Dizi<tam32> = bul_kod_on_ek(kodlar);
     iken i<KILAVUZ_KONU_ADEDI {
         // Her konuda sıfırla sonlanan ad, başlık, gövde ve kök dizini vardır.
         değişken ad: metin=kd_veri_metin(&değişken adres);
+        değişken b: tam64=adres;
         değişken baslik: metin=kd_veri_metin(&değişken adres);
+        değişken g: tam64=adres;
         değişken govde: metin=kd_veri_metin(&değişken adres);
-        değişken kokler: metin=kd_veri_metin(&değişken adres);
+        değişken k: tam64=adres;
+        kd_veri_metin(&değişken adres);
         eğer konu ve bm_esit(ad,aranan) {
             ekran_cift_yaz(baslik);
             eğer metin_uzunluk(govde)>0 { ekran_cift_yaz(govde); }
             ver tamam(doğru);
         }
         değişken eslesir: mantıksal=liste;
-        eğer kok { eslesir=satirda_bul(kokler,aranan,yanlış); }
-        değilse eğer ara { eslesir=satirda_bul(baslik,aranan,doğru) veya satirda_bul(govde,aranan,doğru); }
+        eğer kok { eslesir=kd_kilavuz_bul(k,adres,kodlar,on_ek); }
+        değilse eğer ara { eslesir=kd_kilavuz_bul(b,g,kodlar,on_ek) veya kd_kilavuz_bul(g,k,kodlar,on_ek); }
         eğer eslesir {
             ekran_cift_yaz(metin_birlestir(metin_birlestir(ad," "),baslik));
             bulundu=doğru;

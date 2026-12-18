@@ -1,5 +1,6 @@
 // MiniFS tek sektör sınırını aşan LLVM metni, araç ELF'inin
-// salt okunur bölümündeki 8 bayt boy + 65536 bayt girdiden okunur.
+// salt okunur bölümündeki 8 bayt boy + IR_GIRDI bayt alandan okunur.
+// Derleme yordamı sınırı ve salt okunur bölümü aynı boyla kurar.
 çıplak işlev sis_alan(p: tam64,i: tam64) -> tam64 {
     değişken v: *tam64=(p+i*8) olarak *tam64;
     ver *v;

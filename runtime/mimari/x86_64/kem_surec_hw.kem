@@ -382,18 +382,41 @@ movq $$0, kdl_dilim_etkin(%rip)"#
 hlt
 cli"# bozulan("~{memory}") } }
 }
-çıplak işlev kxs_fpu_kapat() -> tam64 {
-    değişken cr0: tam64 = 0;
-    güvensiz {
-        satıriçi_asm { mimari: x86_64 şablon: r#"movq %cr0, $0
-movq $0, %r11
-orq $$8, %r11
-movq %r11, %cr0"# çıktı("=r", &cr0) bozulan("~{r11}") bozulan("~{cc}") bozulan("~{memory}") }
-    }
-    ver cr0;
+// Genel yazmaçlarla derlenen çekirdek, dilim başına kullanıcı x87 ve
+// SSE2 durumunu değiştirir. Göçte de aynı süreç yuvası kullanılır.
+çıplak işlev kxs_fp_adres(yuva: tam64) -> tam64 {
+    değişken p: tam64=0;
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"leaq kdl_dilim_fp(%rip), $0"# çıktı("=r",&p) } }
+    ver p+yuva*1040;
 }
-çıplak işlev kxs_fpu_geri(cr0: tam64) {
-    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"movq $0, %cr0"# girdi("r", cr0) bozulan("~{memory}") } }
+çıplak işlev kxs_fp_kur(yuva: tam64) {
+    değişken p: tam64=kxs_fp_adres(yuva);
+    memset(p olarak *tam8,0,512);
+    // İlk dilimde tüm veri yazmaçları sıfır, FCW ve MXCSR varsayılan.
+    kxm_y64(p,895);
+    kxm_y64(p+24,8064);
+}
+çıplak işlev kxs_fp_gir(yuva: tam64) {
+    değişken p: tam64=kxs_fp_adres(yuva);
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"movq %cr0, %r11
+movq %r11, 1024($0)
+andq $$-13, %r11
+movq %r11, %cr0
+movq %cr4, %r11
+movq %r11, 1032($0)
+orq $$1536, %r11
+movq %r11, %cr4
+fxsave64 512($0)
+fxrstor64 ($0)"# girdi("r",p) bozulan("~{r11}") bozulan("~{cc}") bozulan("~{memory}") } }
+}
+çıplak işlev kxs_fp_cik(yuva: tam64) {
+    değişken p: tam64=kxs_fp_adres(yuva);
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"fxsave64 ($0)
+fxrstor64 512($0)
+movq 1032($0), %r11
+movq %r11, %cr4
+movq 1024($0), %r11
+movq %r11, %cr0"# girdi("r",p) bozulan("~{r11}") bozulan("~{memory}") } }
 }
 çıplak işlev kxs_bellek_sifirla(taban: tam64,adet: tam32) {
     memset(taban olarak *tam8, 0, (adet olarak tam64)*4096);
@@ -497,6 +520,7 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
         kxm_nx_ac();
         değişken kayit: tam64 = kxs_baglam(yuva);
         kxs_baglam_kur(kayit,e.giris,yer.ust);
+        kxs_fp_kur(yuva);
         kxm_y64(kayit+256,yer.alt);
         kxs_pid_son=kxs_pid_son+1;
         kxm_y64(kayit+KXS_PID_OFS,kxs_pid_son);
@@ -540,7 +564,7 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
     kxs_cikis_kodu=0;
     kxm_y64(kayit+KXS_DURUM_OFS,KXS_KOSUYOR);
     kx_sis_vekil=kxs_hizmet_adresi();
-    değişken cr0: tam64 = kxs_fpu_kapat();
+    kxs_fp_gir(yuva);
     smp_alan_degistir(kxs_cr3,kxs_pid);
     değişken cpu:tam64=smp_bsp_verisi();
     ipi_yaz(cpu+192,ipi_oku(cpu+192)+1);
@@ -550,7 +574,7 @@ işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<meti
     değişken durdu: tam64 = kxs_dilim(kayit);
     kxs_cpu_ekle(kayit,bas,kxs_sistem_cevrim);
     smp_alan_degistir(ana,0);
-    kxs_fpu_geri(cr0);
+    kxs_fp_cik(yuva);
     kx_sis_vekil=0;
     eğer durdu == 0 {
         eğer kxs_durum == KXS_KOSUYOR {
@@ -740,14 +764,14 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     değişken cpu:tam64=kzs_cpu(no);
     eğer cekirdek_no()!=no veya ipi_oku(cpu)!=no { kdl_panik("SMP goc cekirdek kimligi"); ver 0; }
     değişken ana:tam64=kxm_cr3_oku();
-    değişken cr0:tam64=kxs_fpu_kapat();
+    kxs_fp_gir(y);
     smp_alan_degistir(kxm_o64(r+KXS_CR3_OFS),kxm_o64(r+KXS_PID_OFS));
     kzs_surec_say(cpu,y,kxm_o64(r+KXS_PID_OFS));
     değişken bas: tam64=bm_tsc_oku();
     kxs_smp_gir(r);
     kxs_cpu_ekle(r,bas,0);
     smp_alan_degistir(ana,0);
-    kxs_fpu_geri(cr0);
+    kxs_fp_cik(y);
     f=kilit_al_kesmesiz(kzs_kilit());
     değişken m:tam64=kzs_is(y);
     değişken v:tam64=ipi_oku(cpu+168);

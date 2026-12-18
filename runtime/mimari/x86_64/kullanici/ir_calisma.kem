@@ -1,6 +1,8 @@
 // Yeni ELF'in ilk heap sayfası sıfır başlangıçlı çalışma zamanı alanıdır.
 // Kalan sayfaları var olan kullanıcı ayırıcısına ver.
 çıplak işlev ir_kur() {
+    // Paket yalnız kod içerir. İlk kimliği BSS'te başlangıçta kur.
+    kem_yetki_sayac=1;
     kem_heap_kur(0x54601000,0x54e00000);
 }
 çıplak işlev ir_satir(fd: tam64,m: metin) {
@@ -18,19 +20,26 @@
 }
 çıplak işlev kdl_yazdir_metin(m: metin) { ir_satir(1,m); }
 çıplak işlev kdl_yazdir_hata(m: metin) { ir_satir(2,m); }
+// Üreticinin yerleştirdiği sonlandırılmış ad yalnız hata ayıklama
+// kipinde bildirilir. Başlangıçta BSS sıfırdır.
+küresel değişken ir_iz_ad: tam64=0;
+çıplak işlev ir_izle(ad: tam64) { ir_iz_ad=ad; }
+çıplak işlev ir_tani() {
+    eğer ir_iz_ad!=0 { ir_satir(2,sis_dize(ir_iz_ad)); }
+}
 çıplak işlev kem_uart_bayt(b: tam32) {
     sis_bayt_yaz(2,b);
-    eğer b==10 { sis_cik(134); }
+    eğer b==10 { ir_tani(); sis_cik(134); }
 }
 çıplak işlev kdl_panik(m: metin) {
     ir_satir(2,m);
-    sis_cik(134);
+    ir_tani(); sis_cik(134);
 }
 çıplak işlev kdl_mimari_dizi_oob(i: tam32,boyut: tam32) {
     değişken on: metin=metin_birlestir("PANIK: dizi sınır ihlali (i=",tam_metin(i olarak tam64));
     değişken son: metin=metin_birlestir(tam_metin(boyut olarak tam64),")");
     ir_satir(2,metin_birlestir(metin_birlestir(on,", boyut="),son));
-    sis_cik(134);
+    ir_tani(); sis_cik(134);
 }
 // Yalnız ölçüm bağlamasının çağrı tablosuna girer.
 çıplak işlev ir_doluluk() -> tam64 { ver kem_bump-0x54601000; }
