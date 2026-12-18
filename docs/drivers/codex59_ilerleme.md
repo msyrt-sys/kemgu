@@ -96,3 +96,9 @@ eklenince rc 3.
 59002 tohumu, 10.000 girdi. İki araçla 2,03 sn. Ayrıştırılan
 kurallar ayrıca küçük DOM'a uygulanıyor. 256 kurallı girdide 129.
 kuralı kabul eden mutasyon rc 5 verdi.
+
+## 13 · T1 sıfır tavan kapısı · 02.03
+
+Sekiz modülün hepsi envanterde sıfır. İki lexer ile doğrulandı.
+kaynak.kem içine boş güvensiz blok koyunca rc 1. Bütçeler sinir.kem
+içinde. Genel envanter toplamı 91 kaynak, 133 blok.

@@ -3098,3 +3098,9 @@ dalga59-html:
 test-dalga59: dalga59-css
 dalga59-css:
 	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t1_,$(addsuffix _test.kem,css sec stil hesap css_bulanik))
+
+.PHONY: dalga59-envanter
+test-dalga59: dalga59-envanter
+dalga59-envanter:
+	@python3 -B tools/kapi/guvensiz.py
+	@python3 -B tests/drivers/tarayici/envanter.py
