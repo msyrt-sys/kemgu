@@ -8,6 +8,9 @@ import xml.etree.ElementTree as xml
 sys.path.insert(0, 'tools/g6')
 import guc
 import sol
+import dongu
+import os
+from contextlib import contextmanager
 import socket
 import base64
 import json
@@ -98,6 +101,46 @@ class Sol(Yerel):
                 self.assertEqual(komut[0], 'amtterm')
                 self.assertNotIn('ornek-satir', str(komut))
                 self.assertEqual(basla.call_args.kwargs['env']['AMT_PASSWORD'], 'ornek-satir')
+
+
+
+class Dongu(Yerel):
+    def test_yayin(self):
+        yayin = self.w/'pxe'
+        yayin.mkdir()
+        anahtar = self.w/'test.key'
+        anahtar.write_bytes(os.urandom(32))
+        sunucu = ws.AmtTest()
+        sunucu.setUp()
+        self.addCleanup(sunucu.tearDown)
+        s = sunucu.server
+        cikti = self.w/'sonuc'
+
+        @contextmanager
+        def sahte(parola):
+            with self.okuma:
+                yield self.okuma.fileno()
+
+        def guc_iste(komut, parola):
+            self.assertEqual(komut, 'yeniden-baslat')
+            self.assertEqual(sorted(p.name for p in yayin.iterdir()), ['KEMGU.EFI', 'KEMGU.KGU'])
+            guc.uygula(komut, parola, '127.0.0.1', s.server_port)
+            self.yaz.sendall(b'KEMGU ACILIS\nKEMGU DONANIM 1 1\nCPU ornek\nKEMGU DONANIM SON\nKABUK_HAZIR\n')
+
+        self.okuma, self.yaz = socket.socketpair()
+        self.addCleanup(self.yaz.close)
+        with patch('dongu.oturum', sahte), patch('dongu.uygula', guc_iste):
+            dongu.dongu(yayin, self.dosya, anahtar, 2, cikti)
+            self.assertEqual((cikti/'DONANIM.TXT').read_bytes(), b'CPU ornek\n')
+            with self.assertRaises(FileExistsError):
+                dongu.dongu(yayin, self.dosya, anahtar, 2, cikti)
+            self.assertEqual(len(s.istekler), 1)
+
+    def test_yarim(self):
+        for veri in (b'', b'KEMGU ACILIS\nKABUK_HAZIR\n',
+                     b'KEMGU ACILIS\nKEMGU DONANIM 1 2\nCPU\nKEMGU DONANIM SON\nKABUK_HAZIR\n'):
+            with self.assertRaises(ValueError):
+                dongu.donanim(veri)
 
 
 if __name__ == '__main__':

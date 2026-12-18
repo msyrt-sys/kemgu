@@ -52,3 +52,14 @@ sonra `make -k -j10 --output-sync=target test_tumu_olcum` 2 döndü
 USB ağ ve self çerçeve kapıları ayrı ayrı 3/3 geçti. Aynı koşuda
 ag_saglamlik_tel'in 6023 numaralı çerçevesi USB kaydında çıktı.
 Koşuma özel soketlerle birlikte iki kapı geçti (ag2.log, 8 USB senaryosu).
+
+Tekrar ara5b, 19.20–19.43, çıkış 0, 22 dk 44 sn, 264 kapı,
+18 ATLANDI satırı, geçici dizin 0 → 0. ARM ağ, boru, önbellek,
+APIC ve çocuk süreç süre uyarıları. Tavanlar değiştirilmedi.
+
+## 6 · Yayın ve yeniden başlatma (4c)
+
+dalga58_g6.py 8/8. Gerçek derleme, geçici dizine yayın, yerel WS-Man
+ve soket üzerinden SOL raporu geçti. Var olan sonuç dizini ikinci güç
+isteğinden önce reddedildi. Satır sayısı denetimi kaldırılınca test_yarim
+kırmızı. Anahtar ve parola yalnız geçici test verisiydi.

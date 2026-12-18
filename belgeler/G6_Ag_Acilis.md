@@ -61,3 +61,18 @@ yeni bir günlük açar. Standart amtterm portu kullanılır. Parola
 yalnız alt sürecin AMT_PASSWORD ortam değişkenine aktarılır. Aynı
 hesapta güvenilmeyen süreçler çalıştırmayın. Günlük, tam satır
 KEMGU ACILIS ardından KABUK_HAZIR gelince kapanır.
+
+## Tek döngü
+
+1. Depo kökünde `make -f tests/drivers/Makefile.drivers dalga58-g6`
+   ile derleme önkoşullarını ve sahte sunucuları doğrulayın.
+2. Yeni bir sonuç dizini adı seçin. Aşağıdaki komut dosyaları değiştirir
+   ve G6'yı yeniden başlatır. Yalnız sahibi, ayarlar hazırken çalıştırır.
+
+   ```sh
+   python3 tools/g6/dongu.py --yayin /srv/kemgu/g6 --surum 2 \
+     --anahtar /korumali/yayinci.key --parola /korumali/g6 --cikti build/g6-2
+   ```
+
+3. Sonuç dizininde sol.jsonl ile DONANIM.TXT dosyalarını karşılaştırın.
+   Yeni koşuda sürümü ve sonuç yolunu değiştirin. Eşzamanlı yayın yapmayın.
