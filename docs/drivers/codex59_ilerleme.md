@@ -78,3 +78,15 @@ yanlış eşleşti (indis 5, rc 2). Zincir geri dönüşü aynı bütçeyi kulla
 dalga59-css iki araçla 3/3. Tarayıcı varsayılanları, özgüllük,
 kaynak sırası, geçersiz değer, yüzde boy ve kalıtım sınandı. Eşit
 özgüllükte ilk bildirimi tutan değişiklik rc 2.
+
+## Ara tam takım 10
+
+Spark, 8328d7a4, 01.36–01.59, 22 dk 44 sn, 264 kapı, rc 0.
+Aynı ölçüm komutu, 18 ATLANDI satırı. ARM ağ 423,008 sn ve x86 boru
+345,5 sn süre uyarılı. Tavan değiştirilmedi.
+
+## 11 · Stil dökümü ve bağımsız beklentiler · 02.03
+
+131 ayrı HTML/CSS çifti, son düğümün 13 alanı iki derleyicide
+Python'da hazırlanan beklentilerle aynı. Yüzde boy hesabına bir piksel
+eklenince rc 3.

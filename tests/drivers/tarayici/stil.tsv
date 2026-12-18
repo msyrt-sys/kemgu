@@ -1,0 +1,131 @@
+<span>	span{display:none}	none|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{display:block}	block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{display:inline-block}	inline-block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{display:list-item}	list-item|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{display:table}	table|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{color:#123}	inline|#123|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{color:#abcdef}	inline|#abcdef|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{color:green}	inline|green|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{color:blue}	inline|blue|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{color:white}	inline|white|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{background-color:#ffe}	inline|black|#ffe|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{background-color:#ffeeaa}	inline|black|#ffeeaa|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{background-color:purple}	inline|black|purple|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{background-color:teal}	inline|black|teal|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{background-color:black}	inline|black|black|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-size:0}	inline|black|transparent|0|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-size:1px}	inline|black|transparent|1px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-size:20px}	inline|black|transparent|20px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-size:40px}	inline|black|transparent|40px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-size:16384px}	inline|black|transparent|16384px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-weight:bold}	inline|black|transparent|16px|bold|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-weight:100}	inline|black|transparent|16px|100|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-weight:300}	inline|black|transparent|16px|300|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-weight:500}	inline|black|transparent|16px|500|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-weight:900}	inline|black|transparent|16px|900|normal|start|0|0|0|auto|normal|disc
+<span>	span{font-style:italic}	inline|black|transparent|16px|normal|italic|start|0|0|0|auto|normal|disc
+<span>	span{font-style:oblique}	inline|black|transparent|16px|normal|oblique|start|0|0|0|auto|normal|disc
+<span>	span{text-align:left}	inline|black|transparent|16px|normal|normal|left|0|0|0|auto|normal|disc
+<span>	span{text-align:right}	inline|black|transparent|16px|normal|normal|right|0|0|0|auto|normal|disc
+<span>	span{text-align:center}	inline|black|transparent|16px|normal|normal|center|0|0|0|auto|normal|disc
+<span>	span{text-align:justify}	inline|black|transparent|16px|normal|normal|justify|0|0|0|auto|normal|disc
+<span>	span{text-align:end}	inline|black|transparent|16px|normal|normal|end|0|0|0|auto|normal|disc
+<span>	span{margin:auto}	inline|black|transparent|16px|normal|normal|start|auto|0|0|auto|normal|disc
+<span>	span{margin:1px}	inline|black|transparent|16px|normal|normal|start|1px|0|0|auto|normal|disc
+<span>	span{margin:-2px 0}	inline|black|transparent|16px|normal|normal|start|-2px 0|0|0|auto|normal|disc
+<span>	span{margin:2% auto}	inline|black|transparent|16px|normal|normal|start|2% auto|0|0|auto|normal|disc
+<span>	span{margin:0 1px 2px 3px}	inline|black|transparent|16px|normal|normal|start|0 1px 2px 3px|0|0|auto|normal|disc
+<span>	span{padding:4px}	inline|black|transparent|16px|normal|normal|start|0|4px|0|auto|normal|disc
+<span>	span{padding:50%}	inline|black|transparent|16px|normal|normal|start|0|50%|0|auto|normal|disc
+<span>	span{padding:0 2px}	inline|black|transparent|16px|normal|normal|start|0|0 2px|0|auto|normal|disc
+<span>	span{padding:1px 2px 3px}	inline|black|transparent|16px|normal|normal|start|0|1px 2px 3px|0|auto|normal|disc
+<span>	span{border-width:thin}	inline|black|transparent|16px|normal|normal|start|0|0|thin|auto|normal|disc
+<span>	span{border-width:medium}	inline|black|transparent|16px|normal|normal|start|0|0|medium|auto|normal|disc
+<span>	span{border-width:thick}	inline|black|transparent|16px|normal|normal|start|0|0|thick|auto|normal|disc
+<span>	span{border-width:1px 2px 3px 4px}	inline|black|transparent|16px|normal|normal|start|0|0|1px 2px 3px 4px|auto|normal|disc
+<span>	span{width:0}	inline|black|transparent|16px|normal|normal|start|0|0|0|0|normal|disc
+<span>	span{width:42px}	inline|black|transparent|16px|normal|normal|start|0|0|0|42px|normal|disc
+<span>	span{width:100%}	inline|black|transparent|16px|normal|normal|start|0|0|0|100%|normal|disc
+<span>	span{width:50%}	inline|black|transparent|16px|normal|normal|start|0|0|0|50%|normal|disc
+<span>	span{width:16384px}	inline|black|transparent|16px|normal|normal|start|0|0|0|16384px|normal|disc
+<span>	span{white-space:nowrap}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|nowrap|disc
+<span>	span{white-space:pre}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|pre|disc
+<span>	span{white-space:pre-wrap}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|pre-wrap|disc
+<span>	span{white-space:pre-line}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|pre-line|disc
+<span>	span{list-style-type:decimal}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|decimal
+<span>	span{list-style-type:circle}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|circle
+<span>	span{list-style-type:square}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|square
+<span>	span{list-style-type:none}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|none
+<span>	span{list-style-type:lower-roman}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|lower-roman
+<span>	span{list-style-type:upper-alpha}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|upper-alpha
+<span>	*{display:hidden}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{color:#ggg}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{background-color:blue!}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{font-size:-1px}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{font-weight:150}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{font-style:italics}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{text-align:middle}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{margin:1 2}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{padding:-1px}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{border-width:5%}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{width:16385px}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{white-space:wrap}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	*{list-style-type:url(x)}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<section>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<ol>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|decimal
+<ul>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<p>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<article>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<header>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<footer>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<hr>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<main>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<i>		inline|black|transparent|16px|normal|italic|start|0|0|0|auto|normal|disc
+<em>		inline|black|transparent|16px|normal|italic|start|0|0|0|auto|normal|disc
+<b>		inline|black|transparent|16px|bold|normal|start|0|0|0|auto|normal|disc
+<strong>		inline|black|transparent|16px|bold|normal|start|0|0|0|auto|normal|disc
+<h1>		block|black|transparent|32px|bold|normal|start|0|0|0|auto|normal|disc
+<h2>		block|black|transparent|24px|bold|normal|start|0|0|0|auto|normal|disc
+<h3>		block|black|transparent|19px|bold|normal|start|0|0|0|auto|normal|disc
+<p><span>	p{font-size:21px}span{font-size:0%}	inline|black|transparent|0px|normal|normal|start|0|0|0|auto|normal|disc
+<p><span>	p{font-size:21px}span{font-size:10%}	inline|black|transparent|2px|normal|normal|start|0|0|0|auto|normal|disc
+<p><span>	p{font-size:21px}span{font-size:50%}	inline|black|transparent|10px|normal|normal|start|0|0|0|auto|normal|disc
+<p><span>	p{font-size:21px}span{font-size:75%}	inline|black|transparent|15px|normal|normal|start|0|0|0|auto|normal|disc
+<p><span>	p{font-size:21px}span{font-size:100%}	inline|black|transparent|21px|normal|normal|start|0|0|0|auto|normal|disc
+<p><span>	p{font-size:21px}span{font-size:125%}	inline|black|transparent|26px|normal|normal|start|0|0|0|auto|normal|disc
+<p><span>	p{font-size:21px}span{font-size:150%}	inline|black|transparent|31px|normal|normal|start|0|0|0|auto|normal|disc
+<p><span>	p{font-size:21px}span{font-size:200%}	inline|black|transparent|42px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	*{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	span{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	#a{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	.x{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	[title]{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	div>span{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	body span{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	body > div .x{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	div span.x[title]{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	span#a{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	span.x.y{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	.z, .x{color:red}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	#A{color:red}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	.X{color:red}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	.xy{color:red}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	[href]{color:red}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	body>span{color:red}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	p span{color:red}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	div + span{color:red}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<div><span class="x y" id=a title>	span:first-child{color:red}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span id=a>	#a{color:red}span{color:blue}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{color:red}span{color:blue}	inline|blue|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{color:red;color:no}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{border:solid 2px blue}	inline|black|transparent|16px|normal|normal|start|0|0|2px|auto|normal|disc
+<span>	span{border-width:3px;border:none}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<p><em>	p{padding:1px;color:red}	inline|red|transparent|16px|normal|italic|start|0|0|0|auto|normal|disc
+<p><em>	p{padding:1px} em{padding:inherit}	inline|black|transparent|16px|normal|italic|start|0|1px|0|auto|normal|disc
+<a href=x>		inline|blue|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<a>		inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<ol><li>		list-item|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|decimal
+<p hidden>		none|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<pre>		block|black|transparent|16px|normal|normal|start|0|0|0|auto|pre|disc

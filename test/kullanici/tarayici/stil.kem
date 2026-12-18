@@ -162,3 +162,13 @@ genel işlev hesapla(d: Belge, p: Sayfa) -> Stiller {
     }
     ver r;
 }
+
+// Alan sırası css.alan_adlari ile aynı. Her düğüm için tek satır.
+genel işlev stil_dokumu(s: Stil) -> metin {
+    değişken sat: metin = "";
+    için v: s.alan {
+        eğer metin_uzunluk(sat) > 0 { sat = metin_birlestir(sat,"|"); }
+        sat = metin_birlestir(sat,v);
+    }
+    ver sat;
+}
