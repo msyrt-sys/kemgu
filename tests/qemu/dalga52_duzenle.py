@@ -104,23 +104,29 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             c.vurus("ret")
 
         if ornekler:
-            programlar = {"ebob": 6, "faktor": 120, "fib": 55, "kare": 81, "toplam": 55}
+            programlar = {"ebob": 6, "faktor": 120, "fib": 55, "kare": 81, "toplam": 55,
+                          "ulke": ["Peru", "Türkiye"][-1], "yazi": "KEM" + "GU", "zaman": f"{30+15} dk"}
             for ad, sonuc in programlar.items():
-                if ad == "toplam":
-                    # Dar pencerede son girdi görünür alanın altında.
-                    for _ in range(7):
+                if ad in ("toplam", "ulke", "yazi", "zaman"):
+                    # Son dört dosya dar pencerede görünür alanın altında.
+                    if ad == "toplam":
+                        for _ in range(10):
+                            c.vurus("down")
+                        for _ in range(3):
+                            c.vurus("up")
+                    else:
                         c.vurus("down")
-                    uygulama_hucre(c, 168, 116, "toplam.kem", arka=0x326fb2, satirlar=7)
+                    uygulama_hucre(c, 168, 116, ad + ".kem", arka=0x326fb2, satirlar=7)
                     c.vurus("ret")
                 else:
                     dosya_sec(ad + ".kem")
                 c.vurus("f5")
                 y, dump = uygulama_hucre(c, 104, 108, str(sonuc) + " ", arka=0x28374d, satirlar=24)
                 uygulama_hucre(c, 104, y + 16, "Çıkış 0", arka=0x223249)
-                if f5_ekran and ad == "fib":
+                if f5_ekran and ad in ("fib", "ulke", "yazi", "zaman"):
                     from PIL import Image
                     with Image.open(dump) as resim:
-                        resim.save(f5_ekran)
+                        resim.save(f5_ekran if ad == "fib" else f5_ekran.with_name("11_" + ad + ".png"))
                 c.vurus("f4", "alt")
             c.vurus("esc", "ctrl", "shift")
             kapat(c, konum, esc=False)

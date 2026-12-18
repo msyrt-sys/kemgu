@@ -43,6 +43,13 @@ işlev kemgu_ornek_yaz(yol: metin, satirlar: Dizi<metin>) -> mantıksal {
     ver doğru;
 }
 
+// Örnek kaynağındaki tırnakları iki araçta da aynı baytla üret.
+işlev kemgu_alinti(once: metin, icerik: metin, sonra: metin) -> metin {
+    değişken t: metin = kod_metin(34);
+    değişken alinti: metin = metin_birlestir(t,metin_birlestir(icerik,t));
+    ver metin_birlestir(once,metin_birlestir(alinti,sonra));
+}
+
 işlev kemgu_ornekler(dizin: metin) -> tam64 {
     değişken r: tam64 = sis_olustur_dizin(dizin);
     eğer r<0 ve r!= -17 {
@@ -117,6 +124,33 @@ işlev kemgu_ornekler(dizin: metin) -> tam64 {
         "    ver 0;",
         "}"
     ];
+    değişken ornek_ulke: Dizi<metin> = [
+        "// Son ülkeyi seçer. F5 ile Türkiye yazar.",
+        "işlev main() -> tam32 {",
+        kemgu_alinti("    değişken ad: Dizi<metin> = [","Peru",kemgu_alinti(", ","Türkiye","];")),
+        "    yazdir_metin(ad[dizi_boyut(ad)-1]);",
+        "    ver 0;",
+        "}"
+    ];
+    değişken ornek_yazi: Dizi<metin> = [
+        "// İki parçayı birleştirir. F5 ile KEMGU yazar.",
+        "işlev main() -> tam32 {",
+        "    değişken parca: Dizi<metin> = [];",
+        kemgu_alinti("    dizi_ekle(parca, ","KEM",");"),
+        kemgu_alinti("    dizi_ekle(parca, ","GU",");"),
+        "    yazdir_metin(metin_birlestir(parca[0], parca[1]));",
+        "    ver 0;",
+        "}"
+    ];
+    değişken ornek_zaman: Dizi<metin> = [
+        "// Süreyi artırır. F5 ile 45 dk yazar.",
+        "işlev main() -> tam32 {",
+        "    değişken sure: Dizi<tam32> = [30, 15];",
+        "    sure[0] = sure[0] + sure[1];",
+        kemgu_alinti("    yazdir_metin(metin_birlestir(tam_metin(sure[0] olarak tam64), "," dk","));"),
+        "    ver 0;",
+        "}"
+    ];
     eğer değil kemgu_ornek_yaz(metin_birlestir(dizin,"/temel.kem"),temel) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/sayac.kem"),dongu) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/kare.kem"),ornek_kare) veya
@@ -124,6 +158,9 @@ işlev kemgu_ornekler(dizin: metin) -> tam64 {
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/faktor.kem"),ornek_faktor) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/fib.kem"),ornek_fib) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/toplam.kem"),ornek_toplam) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/ulke.kem"),ornek_ulke) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/yazi.kem"),ornek_yazi) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/zaman.kem"),ornek_zaman) veya
         sis_esitle()<0 {
         kem_arac_yaz_hata("kemgu: ornek dosyalari yazilamadi");
         ver 1;

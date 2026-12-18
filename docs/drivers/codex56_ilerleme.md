@@ -123,3 +123,19 @@ eskidi. `python3 -B tools/kapi/yuzey_haritasi.py --yaz` ve
 `make calistir_kapi_yuzey` geçti. 1974 izlenen .kem dosyası. Her
 iki ARM konuğunda 81 vaka ve dört hedef reddi geçti. Süre uyarıları
 ARM ağ ve x86 boru kapılarında, bütçeler değiştirilmedi (takim-10).
+
+10.28–10.49 · Harita düzeltmesiyle Spark'ta `make -k -j10 --output-sync=target test_tumu_olcum`
+yeniden koşuldu. Yerel çıkış 0, 264 kapı, 21 dk 43 sn, geçici dizin
+0 → 0, 18 ATLANDI satırı. Harita geçti. ARM ağ 332,877 sn ve x86 boru
+250,250 sn süre uyarısı verdi (takim-10b).
+
+## 11. F5 örnekleri
+
+10.57 · İki araçta sekiz örnek kuruldu, kurulum ikinci kez çalıştırıldı.
+FAT içeriği ve PSF glifleriyle QMP'den çıktı ve çıkış 0 kontrol edildi
+(11f, 11g). [Ülke](dalga56_ekranlar/11_ulke.png),
+[yazı](dalga56_ekranlar/11_yazi.png) ve [zaman](dalga56_ekranlar/11_zaman.png).
+Dalga 52 token kapısında eksik yol reddi ve aynı adlı kullanıcı dosyasının
+korunması geçti (11token). 15 → 16 mutasyonunda ekranda 46 dk vardı,
+45 dk hücre denetimi reddetti (m11). Kılavuz, dizin ve yardım kontrolleri
+geçti. İlk denemelerdeki tırnak sorunu [bulgularda](codex56_bulgular.md).
