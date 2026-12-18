@@ -32,3 +32,10 @@ normal dosyayı reddetti (3.log), boru üzerinden aktarım geçti (3b.log).
 Dönüş koduna bir eklemek iki turda 42 yerine 43 verdi (m3.log).
 Tam takımın boru kapısına bağlandı. Kapsam haritası 1.968 kaynak,
 köprü 236 test ve qtest geçti. 03.57.
+
+## 4. Ölçüm
+
+[Tablo ve yöntem](dalga55_olcum.md). İki konukta derleme 150–200 ms,
+çalışma 20–30 ms. 3b.log üzerinden 12 satır üretildi. Bir ölçümü
+silmek ve tek ELF boyunu bir artırmak ayrı ayrı reddedildi
+(m4eksik.log ve m4boy.log). 03.58.
