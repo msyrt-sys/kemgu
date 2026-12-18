@@ -106,14 +106,15 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
 
         if ornekler:
             programlar = {"ebob": 6, "faktor": 120, "fib": 55, "kare": 81, "toplam": 55,
-                          "ulke": ["Peru", "Türkiye"][-1], "yazi": "KEM" + "GU", "zaman": f"{30+15} dk"}
+                          "ulke": ["Peru", "Türkiye"][-1], "yazi": "KEM" + "GU", "zaman": f"{30+15} dk",
+                          "kesir": (3.0 + 4.5) / 2, "lambda": 35+7}
             for ad, sonuc in programlar.items():
-                if ad in ("toplam", "ulke", "yazi", "zaman"):
-                    # Son dört dosya dar pencerede görünür alanın altında.
+                if ad in ("toplam", "ulke", "yazi", "zaman", "kesir", "lambda"):
+                    # Son altı dosya FAT kayıt sırasıyla dar pencerede görünür alanın altında.
                     if ad == "toplam":
-                        for _ in range(10):
+                        for _ in range(len(programlar)+2):
                             c.vurus("down")
-                        for _ in range(3):
+                        for _ in range(5):
                             c.vurus("up")
                     else:
                         c.vurus("down")
@@ -124,7 +125,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
                 c.vurus("f5")
                 y, dump = uygulama_hucre(c, 104, 108, str(sonuc) + " ", arka=0x28374d, satirlar=24)
                 uygulama_hucre(c, 104, y + 16, "Çıkış 0", arka=0x223249)
-                if f5_ekran and ad in ("fib", "ulke", "yazi", "zaman"):
+                if f5_ekran and ad in ("fib", "ulke", "yazi", "zaman", "kesir", "lambda"):
                     from PIL import Image
                     with Image.open(dump) as resim:
                         resim.save(f5_ekran if ad == "fib" else f5_ekran.with_name("11_" + ad + ".png"))
@@ -135,6 +136,10 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             for ad, sonuc in programlar.items():
                 veri_kem = fat_oku(veri, ("metin", ad + ".kem"))
                 assert veri_kem.startswith(b"// ") and f"F5 ile {sonuc} yazar.".encode() in veri_kem
+                if ad == 'kesir':
+                    assert b'kesirli_metin(ort)' in veri_kem
+                if ad == 'lambda':
+                    assert b'|x: tam32| x + pay' in veri_kem
             print("DALGA55 ÖRNEK OK", derleyici, len(programlar))
             return
         dosya_sec("hata.kem")

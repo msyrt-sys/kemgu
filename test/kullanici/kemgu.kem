@@ -151,6 +151,23 @@ işlev kemgu_ornekler(dizin: metin) -> tam64 {
         "    ver 0;",
         "}"
     ];
+    değişken ornek_kesir: Dizi<metin> = [
+        "// İki ölçümün ortalaması. F5 ile 3.75 yazar.",
+        "işlev main() -> tam32 {",
+        "    değişken ort: kesirli64 = (3.0 + 4.5) / 2.0;",
+        "    yazdir_metin(kesirli_metin(ort));",
+        "    ver 0;",
+        "}"
+    ];
+    değişken ornek_lambda: Dizi<metin> = [
+        "// Lambda dışarıdaki payı ekler. F5 ile 42 yazar.",
+        "işlev main() -> tam32 {",
+        "    değişken pay: tam32 = 7;",
+        "    değişken ekle: işlev(tam32) -> tam32 = |x: tam32| x + pay;",
+        "    yazdir_tam(ekle(35));",
+        "    ver 0;",
+        "}"
+    ];
     eğer değil kemgu_ornek_yaz(metin_birlestir(dizin,"/temel.kem"),temel) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/sayac.kem"),dongu) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/kare.kem"),ornek_kare) veya
@@ -161,6 +178,8 @@ işlev kemgu_ornekler(dizin: metin) -> tam64 {
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/ulke.kem"),ornek_ulke) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/yazi.kem"),ornek_yazi) veya
         değil kemgu_ornek_yaz(metin_birlestir(dizin,"/zaman.kem"),ornek_zaman) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/kesir.kem"),ornek_kesir) veya
+        değil kemgu_ornek_yaz(metin_birlestir(dizin,"/lambda.kem"),ornek_lambda) veya
         sis_esitle()<0 {
         kem_arac_yaz_hata("kemgu: ornek dosyalari yazilamadi");
         ver 1;

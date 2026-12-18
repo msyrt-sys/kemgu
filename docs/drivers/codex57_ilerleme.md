@@ -130,3 +130,11 @@ Spark 8ca23e6b, 14.46–15.09. Yerel
 çıkış 0, 1.367 sn, 264 kapı ve 18 ATLANDI satırı. Geçici dizin 0 → 0.
 Boru içinde Dalga 57 korpusu iki araçta 23 program. APIC ve çocuk
 süreç şemsiye bütçesi uyarıları sürdü.
+
+## 11. F5 örnekleri · 15.14
+
+İki kurulum ve on F5 örneği, QMP piksel ve FAT denetimi geçti
+(e11b). Dosya seçimi FAT sırasını izliyor. Kaynakları koruma ve
+olmayan klasör reddi de geçti (k11). 3.75 yerine 3.76 bekleyince
+iki araçta da hücre bulunamadı (m11b). [Kesir](dalga56_ekranlar/11_kesir.png)
+ve [lambda](dalga56_ekranlar/11_lambda.png) ekranları yalnız belgedir.

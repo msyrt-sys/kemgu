@@ -680,16 +680,18 @@ Düzenle'de `Ctrl+Shift+N` ile **Yeni KEMGU dosyası** şablonunu açın.
 kaydedilmemiş değişiklik varsa önce onu kaydedin.
 
 Kaynak örneklerini konukta bir klasöre çıkarmak için `--ornekler`
-kullanın. Komut `temel.kem` ve `sayac.kem` ile birlikte sekiz F5 örneği kurar.
+kullanın. Komut `temel.kem` ve `sayac.kem` ile birlikte on F5 örneği kurar.
 `kare.kem` iki kez kare alır (81), `ebob.kem` ortak böleni bulur (6),
 `faktor.kem` faktöriyel hesaplar (120), `fib.kem` Fibonacci terimini
 bulur (55) ve `toplam.kem` 1 ile 10 arasındaki sayıları toplar (55).
 Komut klasörde bulunan aynı adlı dosyaları korur.
 
-Dizi ve metin örneklerini Düzenle'de açıp **F5** ile çalıştırın.
+Şu örnekleri Düzenle'de açıp **F5** ile çalıştırın.
 
 | Dosya | İşlem | Çıktı |
 |---|---|---|
+| `kesir.kem` | 3 ve 4,5 ölçümlerinin ortalamasını hesaplar. | 3.75 |
+| `lambda.kem` | Dışarıdaki `pay` değerini yakalayan işlevle 35’e 7 ekler. | 42 |
 | `ulke.kem` | Metin dizisinin son öğesini boyutundan bir çıkararak seçer. | Türkiye |
 | `yazi.kem` | Boş diziye iki parça ekleyip birleştirir. | KEMGU |
 | `zaman.kem` | İki süreyi toplar, ilk öğeyi değiştirir ve birim ekler. | 45 dk |
@@ -2158,7 +2160,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
-| Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. Kaynakta hata varsa imleç ilk tanıya gider. Dizi ve metin için --ornekler ile kurulan ulke.kem, yazi.kem ve zaman.kem dosyalarını açabilirsiniz. | `dalga55-f5` |
+| Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını, çıkış kodunu, ayrılan belleği ve süreyi gösterir. Shift+F5 masaüstüne F5 ELF kısayolu ekler. Kaynakta hata varsa imleç ilk tanıya gider. --ornekler ile kurulan kesir.kem, lambda.kem, ulke.kem, yazi.kem ve zaman.kem dosyalarını açabilirsiniz. | `dalga55-f5` |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | `dalga52-denetle` |
 | Düzenleyici'de Shift+F7 | Kayıtlı `.kem` için LLVM IR metnini satır sayısı ve işlev adlarıyla açar. | `dalga53-duzenle-ir` |
 | Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | `dalga52-denetle` |
