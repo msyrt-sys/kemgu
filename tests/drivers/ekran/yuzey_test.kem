@@ -1,0 +1,34 @@
+// İki satır, her satırdan sonra bekçi piksel. 0b01101000 = int("01101000",2).
+kullan drivers::ekran::yuzey::{ Yuzey,yuzey_satir_ac,yuzey_satir_kodu,yuzey_bagla,yuzey_satir,yuzey_yaz,yuzey_oku,yuzey_glif,yuzey_doldur,yuzey_kopyala };
+
+işlev dene(p: tam64) -> tam32 {
+    değişken t: Yuzey=yuzey_bagla(p,12,6,2,6);
+    yuzey_doldur(t,0,0,6,2,77);
+    değişken c: Yuzey=yuzey_bagla(p+4,10,4,2,6);
+    yuzey_doldur(c,-2,-1,2147483647,2147483647,5);
+    yuzey_yaz(c,-1,0,8); yuzey_yaz(c,4,1,8);
+    yuzey_doldur(c,2147483647,0,2147483647,2,9);
+    yuzey_doldur(c,0,0,-2147483648,2,7);
+    yuzey_glif(c,-1,0,104,3);
+    yuzey_glif(c,2147483647,0,255,8);
+    eğer yuzey_oku(c,0,0)!=3 veya yuzey_oku(c,1,0)!=3 veya yuzey_oku(c,2,0)!=5 veya yuzey_oku(c,3,0)!=3 { ver 1; }
+    yuzey_kopyala(c,-1,1,c,0,0,2147483647,2147483647);
+    eğer yuzey_oku(c,0,1)!=3 veya yuzey_oku(c,1,1)!=5 veya yuzey_oku(c,2,1)!=3 veya yuzey_oku(c,3,1)!=5 { ver 2; }
+    yuzey_kopyala(c,1,1,c,0,1,3,1);
+    eğer yuzey_oku(c,2,1)!=5 veya yuzey_oku(c,3,1)!=3 { ver 3; }
+    yuzey_kopyala(c,0,0,c,-2147483648,0,2147483647,1);
+    eğer yuzey_satir(c,2)!=0 veya yuzey_oku(c,-1,0)!=0 { ver 4; }
+    eğer yuzey_satir(yuzey_bagla(p,9,4,2,6),0)!=0 veya yuzey_satir(yuzey_bagla(p,12,4,2,3),0)!=0 { ver 5; }
+    eğer yuzey_satir(yuzey_bagla(9223372036854775804,4,4,1,4),0)!=0 { ver 6; }
+    eğer yuzey_oku(t,0,0)!=77 veya yuzey_oku(t,5,0)!=77 veya yuzey_oku(t,0,1)!=77 veya yuzey_oku(t,5,1)!=77 { ver 7; }
+    değişken satir: Yuzey=yuzey_satir_ac(yuzey_satir_kodu(c,1));
+    yuzey_yaz(satir,4,0,9); yuzey_yaz(satir,3,0,9);
+    eğer yuzey_oku(c,3,1)!=9 veya yuzey_oku(t,5,1)!=77 { ver 8; }
+    eğer yuzey_satir_kodu(yuzey_bagla(281474976710656,1,1,1,1),0)!=0 { ver 9; }
+    ver 0;
+}
+yapı Bellek { a:tam64; b:tam64; c:tam64; d:tam64; e:tam64; f:tam64; }
+işlev main() -> tam32 {
+    değişken b: Bellek=Bellek {a:0,b:0,c:0,d:0,e:0,f:0};
+    güvensiz { ver dene(((&değişken b) olarak *Bellek) olarak tam64); }
+}

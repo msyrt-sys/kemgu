@@ -71,3 +71,17 @@ satır sayısıyla gönderiliyor. Normal USB ekran akışı aynı. dalga58-g6
 ve iki OVMF kabuğu geçti (sol2.log). JSONL ve ham UART içerikleri aynı,
 ilk C kaydında 6941 bayt ve 6 PCI aygıtı. Okuyucunun sürümünü 2 yapan
 mutasyon 1 sürümlü kaydı çıkış 2 ile reddetti.
+
+## Ara tam takım 5 (ana madde)
+
+19.46–20.09, madde5, 23 dk 18 sn, 264 kapı, 18 ATLANDI satırı, çıkış
+0. Geçici dizin 0 → 0. Süre uyarıları var, tavanlar değişmedi.
+
+## 8 · Çerçeve arayüzü (6)
+
+Yuzey ödünç BGRX tahsisinden doğrulanmış adım, yükseklik ve genişlik
+alıyor. Sahibi gerçek tahsis boyunu ve geçerli tabanı sağlamakla
+yükümlü. Satır kodu yalnız güvenilen uygulama içi geri çağrılar içindir.
+yuzey_test.kem iki derleyicide geçti, sağ sınırı açmak bekçi pikselini
+değiştirdi (çıkış 7). Kapsam ve köprü 237 test geçti. Geri çağrı satırı
+eklenince iki derleyicide hedef yeniden geçti.
