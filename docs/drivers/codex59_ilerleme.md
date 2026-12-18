@@ -67,3 +67,8 @@ dış döngü adımları denetlendi. İki adım sayan mutasyon rc 1.
 İki derleyicide css_test geçti. Yorum, alıntı, çoklu seçici, harf
 katlama, bildirim kurtarma, bilinmeyen sayaç ve yarım blok sınandı.
 Bilinmeyen sayacını donduran mutasyon rc 1.
+
+## 9 · CSS seçici eşlemesi · 01.35
+
+17 seçici × öğe ve metin, iki araç. Çocuk kısıtını kaldırınca div>p
+yanlış eşleşti (indis 5, rc 2). Zincir geri dönüşü aynı bütçeyi kullanıyor.

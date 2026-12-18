@@ -1,0 +1,83 @@
+// Sağdan sola eşle. Torun adımında ilk uygun ata zincirin kalanına
+// uymuyorsa üsttekileri dene. Her dal aynı deneme bütçesini tüketir.
+kullan test::kullanici::tarayici::html::{ Belirtec, bul, nitelik };
+kullan test::kullanici::tarayici::dom::{ Belge, biri };
+kullan test::kullanici::tarayici::kaynak::{ ara, harf };
+kullan test::kullanici::tarayici::css::{ kucuk };
+kullan test::kullanici::tarayici::sinir::{ ESLEME, SECICI };
+
+işlev sinif(s: metin, ad: metin) -> mantıksal {
+    değişken bas: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i <= metin_uzunluk(s) {
+        eğer i == metin_uzunluk(s) veya ara(metin_bayt(s,i) olarak tam32) {
+            eğer i-bas == metin_uzunluk(ad) ve metin_esit(metin_kes(s,bas,i-bas),ad) { ver doğru; }
+            bas = i+1;
+        }
+        i = i+1;
+    }
+    ver yanlış;
+}
+işlev isim_mi(s: metin) -> mantıksal {
+    değişken c: tam32 = (metin_bayt(s,0) olarak tam32)&255;
+    ver harf(c) veya c == 95 veya c == 45 veya c >= 128;
+}
+
+// SECICI < 100. Her basamağın toplamı bir üst basamağa taşamaz.
+işlev bilesik(t: Belirtec, s: Dizi<metin>, i: tam32, son: tam32) -> tam32 {
+    değişken puan: tam32 = 0;
+    eğer i >= son { ver -1; }
+    eğer isim_mi(s[i]) {
+        eğer değil metin_esit(t.ad,kucuk(s[i])) { ver -1; }
+        puan = 1; i = i+1;
+    } değilse eğer metin_esit(s[i],"*") { i = i+1; }
+    iken i < son {
+        eğer i+1 >= son veya değil isim_mi(s[i+1]) { ver -1; }
+        değişken ad: metin = s[i+1];
+        eğer metin_esit(s[i],"#") {
+            eğer değil metin_esit(nitelik(t,"id"),ad) { ver -1; }
+            puan = puan+10000;
+        } değilse eğer metin_esit(s[i],".") {
+            eğer değil sinif(nitelik(t,"class"),ad) { ver -1; }
+            puan = puan+100;
+        } değilse eğer metin_esit(s[i],"[") {
+            eğer i+2 >= son veya değil metin_esit(s[i+2],"]") veya bul(t,kucuk(ad)) < 0 { ver -1; }
+            puan = puan+100; i = i+1;
+        } değilse { ver -1; }
+        i = i+2;
+    }
+    ver puan;
+}
+
+işlev zincir(d: Belge, no: tam32, s: Dizi<metin>, son: tam32, butce: Dizi<tam32>) -> tam32 {
+    eğer no < 0 veya son <= 0 veya butce[0] <= 0 { ver -1; }
+    dizi_yaz(butce,0,butce[0]-1);
+    değişken i: tam32 = son;
+    iken i > 0 ve değil metin_esit(s[i-1]," ") ve değil metin_esit(s[i-1],">") { i = i-1; }
+    değişken puan: tam32 = bilesik(d.agac[no].et,s,i,son);
+    eğer i == 0 veya puan < 0 { ver puan; }
+    eğer metin_esit(s[i-1]," ") { i = i-1; }
+    değişken cocuk: mantıksal = i > 0 ve metin_esit(s[i-1],">");
+    eğer cocuk {
+        i = i-1;
+        eğer i > 0 ve metin_esit(s[i-1]," ") { i = i-1; }
+    }
+    değişken ust: tam32 = d.agac[no].ust;
+    iken ust >= 0 ve butce[0] > 0 {
+        değişken q: tam32 = zincir(d,ust,s,i,butce);
+        eğer q >= 0 { ver puan+q; }
+        eğer cocuk { ver -1; }
+        ust = d.agac[ust].ust;
+    }
+    ver -1;
+}
+
+// -1 eşleşme yok, -2 bütçe bitti.
+genel işlev ozgulluk(d: Belge, no: tam32, s: Dizi<metin>) -> tam32 {
+    eğer no < 0 veya no >= dizi_boyut(d.agac) veya metin_esit(d.agac[no].et.ad,"") { ver -1; }
+    eğer dizi_boyut(s) > SECICI { ver -2; }
+    değişken butce: Dizi<tam32> = [ESLEME];
+    değişken p: tam32 = zincir(d,no,s,dizi_boyut(s),butce);
+    eğer p < 0 ve butce[0] == 0 { ver -2; }
+    ver p;
+}
