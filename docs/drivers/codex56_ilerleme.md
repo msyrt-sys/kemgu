@@ -23,3 +23,14 @@ ile dalga55-ir, dalga55-korpus ve dalga56-korpus geçti (2.log).
 Yeni 7 program ve 1 ret var. Satır sonunu boşluğa değiştirmek iki
 FAT çıktısında da metin.kem karşılaştırmasını bozdu (m2.log).
 Önbelleğe birleşik kaynak ile çalışma zamanı baytları girer.
+
+## 3. Diziler ve panikler
+
+08.59 · KdlDizi düzeni ve denetimli tam, tam64 ve ptr işlevleri
+mevcut KEMGU çalışma zamanından geliyor. Sahip bölge ve gizli rho
+çağrılarda taşınıyor. C ve self-host ile dalga56-korpus 15 program ve
+1 ret, dalga55-ir 13 çalışma ve 3 ret, dalga56-sinir 24 panik geçti
+(3final.log). Beş tür × iki uç × okuma/yazma, sıfırla bölüm ve kalan,
+negatif ve genişlik kadar kaydırma ölçüldü. Konak SIGABRT sonucu
+128 + 6 olarak karşılaştırıldı. İndisi bir fazla yazmak her iki
+konukta -1 yerine 0 verdi ve tanı denetimi durdu (m3.log).

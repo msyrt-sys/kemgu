@@ -2981,3 +2981,10 @@ dalga56-korpus:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga56-korpus
 _dalga56-korpus: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
 	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh korpus 56
+
+.PHONY: dalga56-sinir _dalga56-sinir
+test-drivers: dalga56-sinir
+dalga56-sinir:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga56-sinir
+_dalga56-sinir: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
+	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh sinir 56

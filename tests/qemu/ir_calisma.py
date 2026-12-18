@@ -9,6 +9,10 @@ GIRISLER = (
     'kdl_metin_uzunluk', 'kdl_metin_bayt', 'kdl_metin_esit', 'kdl_metin_kes',
     'kdl_metin_birlestir', 'kdl_tam_metin', 'kdl_kod_metin',
     'kdl_yazdir_metin', 'kdl_yazdir_hata',
+    'kdl_global_bolge_al', 'kdl_bolge_olustur', 'kdl_bolge_serbest',
+    'kdl_dizi_olustur', 'kdl_dizi_boyut', 'kdl_dizi_kapasite_ayarla',
+    *(f'kdl_dizi_{islem}_{tur}' for tur in ('tam', 'tam64', 'ptr')
+      for islem in ('ekle', 'al', 'yaz')),
 )
 TUR = {'ptr': 65, 'void': 0, **{f'i{n}': n for n in (1, 8, 16, 32, 64)}}
 
