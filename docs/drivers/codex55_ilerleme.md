@@ -52,3 +52,20 @@ yeniden üretildi. [Ekran](dalga55_ekranlar/05_f5.png). 04.02.
 
 Tekil boru koşumu korpus sırasında SIGTERM aldı (143), başarı
 sayılmadı. Birleşik kapı aşağıdaki tam takımda yeniden sınanacak.
+
+## Ara tam takım 5
+
+Spark 41d810bf, 04.02–04.24. `make -k -j10 --output-sync=target test_tumu_olcum`
+çıkış 0, 22 dk 16 sn, zaman raporunda 265 kapı. Büyük harfli ATLANDI
+izi 18, geçici dizin 0 → 0. Boru iki derleyicide tam korpusla geçti.
+APIC, çok süreç çocuk ve v1 tam için toplam süre bütçesi uyarısı
+vardı. Kayıtlar takim-5.log ve 5-zaman_raporu.txt.
+
+## 6. Örnekler
+
+Kare, EBOB, faktöriyel, Fibonacci ve toplam örnekleri iki defa
+kuruldu. F5 ile her biri iki derleyicide de beklenen sonucu verdi.
+QMP doğrulaması dar pencerede son dosyaya kaydırır. FAT açıklamaları
+ve dalga52-token ile kullanıcı dosyasının korunması geçti (6b-*,
+6token). EBOB girdisi 30 yerine 28 olunca 6 pikseli bulunamadı
+(m6.log). [Fibonacci](dalga55_ekranlar/06_fib.png). 04.28.

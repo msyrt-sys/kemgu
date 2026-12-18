@@ -2951,3 +2951,10 @@ dalga55-f5:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-f5
 _dalga55-f5: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/$$d --f5 || exit $$?; done
+
+.PHONY: dalga55-ornek _dalga55-ornek
+test-drivers: dalga55-ornek
+dalga55-ornek:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-ornek
+_dalga55-ornek: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/$$d --ornekler || exit $$?; done

@@ -636,7 +636,10 @@ Düzenle'de `Ctrl+Shift+N` ile **Yeni KEMGU dosyası** şablonunu açın.
 kaydedilmemiş değişiklik varsa önce onu kaydedin.
 
 Kaynak örneklerini konukta bir klasöre çıkarmak için `--ornekler`
-kullanın. Komut `temel.kem` ve `sayac.kem` dosyalarını oluşturur.
+kullanın. Komut `temel.kem` ve `sayac.kem` ile birlikte beş F5 örneği kurar.
+`kare.kem` iki kez kare alır (81), `ebob.kem` ortak böleni bulur (6),
+`faktor.kem` faktöriyel hesaplar (120), `fib.kem` Fibonacci terimini
+bulur (55) ve `toplam.kem` 1 ile 10 arasındaki sayıları toplar (55).
 Klasörde bulunan aynı adlı dosyaları korur.
 
 <!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->

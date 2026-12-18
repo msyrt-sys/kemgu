@@ -26,7 +26,7 @@ IR_SAGLAM = ('işlev kare(x: tam32) -> tam32 { ver x * x; }\n'
 SABLON = "işlev main() -> tam32 {\n    ver 0;\n}\n"
 
 
-def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=False, f5_ekran=None):
+def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=False, f5_ekran=None, ornekler=False):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masaustu, kemgu = w / "masaustu.elf", w / "kemgu.elf"
     derle(derleyici, kaynak, masaustu)
@@ -44,13 +44,15 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
                              'işlev main() -> tam32 {\n    yazdir_metin("Sonuç");\n'
                              '    yazdir_tam(kare(7));\n    ver 42;\n}\n').encode()
         belge["ret.kem"] = 'işlev main() -> tam32 { değişken x: kesirli32 = 0.5; ver 0; }'.encode()
+    if ornekler:
+        belge = {}
     veri_yukle(w, veri, {
         "ayarlar": {"sistem.cfg": b"ekran=1280x800\n", "menu": b"dosyalar\nterminal\nkapat\n"},
         "metin": belge,
         "": araclar,
     })
     hatali = w / "hata.kem"
-    hatali.write_bytes(belge["hata.kem"])
+    hatali.write_bytes(HATALI.encode())
     kod, satir, sutun = subprocess.check_output(
         ["build/codegen", "--check", "--mimari", "x86_64-none", hatali],
         text=True, encoding="utf-8",
@@ -59,6 +61,11 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
 
     with boot(w, nvme, nvme, sata, acilis="nvme", xhci=False, **ACILIS) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
+        if ornekler:
+            for _ in range(2):
+                def dogrula(ham):
+                    assert re.fullmatch(rb'KEMGU ORNEKLER HAZIR\n\[kemgu.elf pid=\d+ cikis=0\]\n', ham), ham
+                c.run("calistir /ev/kemgu.elf --ornekler /ev/metin", dogrula)
         konum = baslat(c)
         c.vurus("f1", "alt")
         c.vurus("ret")
@@ -71,6 +78,33 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
             tikla(c, 184, y + 6)
             c.vurus("ret")
 
+        if ornekler:
+            programlar = {"ebob": 6, "faktor": 120, "fib": 55, "kare": 81, "toplam": 55}
+            for ad, sonuc in programlar.items():
+                if ad == "toplam":
+                    # Dar pencerede son girdi görünür alanın altında.
+                    for _ in range(7):
+                        c.vurus("down")
+                    uygulama_hucre(c, 168, 116, "toplam.kem", arka=0x326fb2, satirlar=7)
+                    c.vurus("ret")
+                else:
+                    dosya_sec(ad + ".kem")
+                c.vurus("f5")
+                y, dump = uygulama_hucre(c, 104, 108, str(sonuc) + " ", arka=0x28374d, satirlar=24)
+                uygulama_hucre(c, 104, y + 16, "Çıkış 0", arka=0x223249)
+                if f5_ekran and ad == "fib":
+                    from PIL import Image
+                    with Image.open(dump) as resim:
+                        resim.save(f5_ekran)
+                c.vurus("f4", "alt")
+            c.vurus("esc", "ctrl", "shift")
+            kapat(c, konum, esc=False)
+            c.shutdown()
+            for ad, sonuc in programlar.items():
+                veri_kem = fat_oku(veri, ("metin", ad + ".kem"))
+                assert veri_kem.startswith(b"// ") and f"F5 ile {sonuc} yazar.".encode() in veri_kem
+            print("DALGA55 ÖRNEK OK", derleyici, len(programlar))
+            return
         dosya_sec("hata.kem")
         c.vurus("f5" if f5 else "f7")
         y, dump = uygulama_hucre(c, 104, 108, f"{kod}  {satir}:{sutun}", arka=0x28374d, satirlar=24)
@@ -171,6 +205,7 @@ if __name__ == "__main__":
     p.add_argument("--ir-ekran", type=Path)
     p.add_argument("--f5", action="store_true")
     p.add_argument("--f5-ekran", type=Path)
+    p.add_argument("--ornekler", action="store_true")
     args = p.parse_args()
     with calisma_dizini(prefix="d52d-") as tmp:
-        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.sablon_ekran, args.ir, args.ir_ekran, args.f5, args.f5_ekran)
+        kos(Path(tmp), args.derleyici, args.kaynak, args.ekran, args.sablon_ekran, args.ir, args.ir_ekran, args.f5 or args.ornekler, args.f5_ekran, args.ornekler)
