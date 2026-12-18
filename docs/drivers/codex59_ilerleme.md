@@ -102,3 +102,9 @@ kuralı kabul eden mutasyon rc 5 verdi.
 Sekiz modülün hepsi envanterde sıfır. İki lexer ile doğrulandı.
 kaynak.kem içine boş güvensiz blok koyunca rc 1. Bütçeler sinir.kem
 içinde. Genel envanter toplamı 91 kaynak, 133 blok.
+
+## 14 · Dört kapı ailesinde yük ölçümü · 02.05
+
+build/d58-yuk-quv4oew6, CPU 0 ve 1, iki QEMU TCG yük konuğu,
+doluluk %100. G6 15,28 sn, HTML 3,80 sn, CSS 10,72 sn, envanter
+0,61 sn. Tümü geçti. Her günlükte ilk OK işaretinin silinmesi reddedildi.
