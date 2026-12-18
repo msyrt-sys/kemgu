@@ -160,7 +160,27 @@ def ayri_acilis(girdi):
             shutil.copyfile(seri, W / seri.name)
         return gunluk.read_text(encoding='utf-8')
 
+def pxe_paket_denetle():
+    # Tam takımda da EFI ile aynı çekirdekten imzalı bir ağ paketi bağla.
+    import importlib.util
+    if not shutil.which('opt') or not importlib.util.find_spec('cryptography'):
+        print('ATLANDI (PXE için opt veya cryptography yok)')
+        return
+    with calisma_dizini(prefix='pxe-', dir=W, soket=False) as temp:
+        w = Path(temp)
+        (w/'test.key').write_bytes(os.urandom(32))
+        subprocess.run([sys.executable, '-B', 'tools/g6/imaj.py', W/'k.elf', w,
+                        '--anahtar', w/'test.key', '--surum', '2', '--sunucu', '10.0.2.2'], check=True)
+        paket = (w/'KEMGU.KGU').read_bytes()
+        assert paket[128+56:] == (W/'k.elf').read_bytes()
+        assert paket[32:64] == hashlib.sha256(paket[128:]).digest()
+        assert (w/'KEMGU.EFI').read_bytes()[:2] == b'MZ'
+        print('✓ PXE EFI bağlandı, paket özeti ve çekirdek aynı')
+
+
 if __name__=='__main__':
+    if not KABUK and not os.environ.get('UEFI_KAYNAK'):
+        pxe_paket_denetle()
     if not PC:
         kernel=W/'esp/KEMGU/CEKIRDEK.ELF';save=kernel.read_bytes()
         try:

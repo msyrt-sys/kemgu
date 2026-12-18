@@ -1,0 +1,13 @@
+# Yalnız iki makine arasındaki doğrudan kablo için ayrı örnek.
+port=0
+interface=enP7s7
+except-interface=lo
+bind-interfaces
+dhcp-range=10.57.0.10,10.57.0.20,255.255.255.0,15m
+dhcp-option=3
+dhcp-option=6
+dhcp-match=set:efi64,option:client-arch,7
+dhcp-match=set:efi64,option:client-arch,9
+dhcp-boot=tag:efi64,KEMGU.EFI,,10.57.0.1
+enable-tftp=enP7s7
+tftp-root=/srv/kemgu/g6

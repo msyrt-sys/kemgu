@@ -53,7 +53,9 @@ def ekran(c, komut, genislik, yukseklik):
         wait_for(c.p, ayni, seconds=16)
     except AssertionError as e:
         raise AssertionError(f'BMP ekran pikselleri farklı: {komut}') from e
+    kare = (c.w/'resim.ppm').read_bytes()
     c.vurus('q')
+    return kare
 
 
 def kos(w):
@@ -62,6 +64,7 @@ def kos(w):
     dosyalar = {
         'yirmi4.bmp': bmp(37, 13, 24, False),
         'otuz2.bmp': bmp(263, 251, 32, True),
+        'es.bmp': bmp(263, 251, 24, False),
         'maske.bmp': bmp(19, 17, 32, False, maske=True),
         'eksik.bmp': bmp(19, 17, 32, False)[:-1],
     }
@@ -72,13 +75,21 @@ def kos(w):
         for pid, (komut, gen, yuk) in enumerate([
                 ('baslat goster /diskler/usb0p2/veri/yirmi4.bmp', 37, 13),
                 ('baslat goster /diskler/usb0p2/veri/otuz2.bmp', 263, 251),
-                ('baslat goster /diskler/usb0p2/veri/maske.bmp', 19, 17)], 1):
-            ekran(c, komut, gen, yuk)
+                ('baslat goster /diskler/usb0p2/veri/maske.bmp', 19, 17),
+                ('baslat goster /diskler/usb0p2/veri/es.bmp', 263, 251)], 1):
+            kare = ekran(c, komut, gen, yuk)
+            if pid == 2:
+                ust = kare
+            if pid == 4:
+                assert ust == kare, 'Üstten 32 bit ve alttan 24 bit ekranları farklı'
+                if os.getenv('KEMGU_GOSTER_KARE'):
+                    ad = Path(os.environ['SUREC_KAHIN_DERLEYICI']).name
+                    (Path(os.environ['KEMGU_GOSTER_KARE'])/(ad+'.ppm')).write_bytes(kare)
             isaret = f'[goster.elf pid={pid} cikis=0]\n'.encode()
             wait_for(p, lambda: isaret in seri.read_bytes())
         c.input('baslat goster /diskler/usb0p2/veri/eksik.bmp')
         wait_for(p, lambda: b'HATA BMP piksel verisi\n' in seri.read_bytes())
-        wait_for(p, lambda: b'[goster.elf pid=4 cikis=2]\n' in seri.read_bytes())
+        wait_for(p, lambda: b'[goster.elf pid=5 cikis=2]\n' in seri.read_bytes())
     print('QMP ekranı: 24 bit dolgu, 32 bit üstten dizilim, BGR maskeleri ve eksik piksel reddi')
 
 

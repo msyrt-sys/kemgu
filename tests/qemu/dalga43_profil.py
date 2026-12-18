@@ -8,8 +8,14 @@ from bekle import bekle
 from surec_kahin import kullanici_bellek
 
 
-def olcum_kaynagi(kaynak, calisma):
+def olcum_kaynagi(kaynak, calisma, *, sabit_cpu=False):
     kod = kaynak.read_text(encoding='utf-8')
+    if sabit_cpu:
+        # Ölçekli sürükleme ölçümünde görev çubuğunun yarım saniyelik
+        # işlemci örneklerini sabitle. Saat ve çizim yolları çalışır.
+        ornek = 'değişken yeni_olcum: MasaOlcum=masa_olcum(is,cpu.grafik);'
+        assert kod.count(ornek) == 1
+        kod = kod.replace(ornek, 'cpu.grafik=0; ' + ornek)
     bayrak = 'sabit MASA_PROFIL: mantıksal = yanlış;'
     assert kod.count(bayrak) == 1, bayrak
     sonuc = calisma / 'masaustu.kem'

@@ -1,0 +1,112 @@
+// Ödünç BGRX bellek. Sahibi tabanı ve tahsis boyunu verir, koordinatlar
+// yalnız bu modülde adrese çevrilir. Adım ve kapasite piksel cinsindendir.
+genel yapı Yuzey {
+    adres: tam64;
+    gen: tam32;
+    yuk: tam32;
+    adim: tam32;
+}
+
+genel çıplak işlev yuzey_bagla(p: tam64, kapasite: tam64, g: tam32, h: tam32, adim: tam32) -> Yuzey {
+    eğer p<=0 veya (p&3)!=0 veya g<1 veya h<1 veya g>16384 veya h>16384 veya adim<g veya adim>16384 {
+        ver Yuzey {adres:0,gen:0,yuk:0,adim:0};
+    }
+    değişken boy: tam64=((h-1) olarak tam64)*(adim olarak tam64)+(g olarak tam64);
+    eğer boy>kapasite veya p>9223372036854775807-boy*4 {
+        ver Yuzey {adres:0,gen:0,yuk:0,adim:0};
+    }
+    ver Yuzey {adres:p,gen:g,yuk:h,adim:adim};
+}
+
+genel çıplak işlev yuzey_satir(c: Yuzey,y: tam32) -> tam64 {
+    eğer y<0 veya y>=c.yuk { ver 0; }
+    ver c.adres+(y olarak tam64)*(c.adim olarak tam64)*4;
+}
+
+// Sistem çağrısına yalnız tüm satırları yüzey içinde olan alanı sun.
+genel çıplak işlev yuzey_alan_adresi(c: Yuzey,x: tam32,y: tam32,g: tam32,h: tam32) -> tam64 {
+    eğer x<0 veya y<0 veya g<1 veya h<1 veya x>=c.gen veya y>=c.yuk { ver 0; }
+    eğer g>c.gen-x veya h>c.yuk-y { ver 0; }
+    ver yuzey_satir(c,y)+(x olarak tam64)*4;
+}
+
+genel çıplak işlev yuzey_yaz(c: Yuzey,x: tam32,y: tam32,renk: tam32) {
+    eğer x<0 veya x>=c.gen veya y<0 veya y>=c.yuk { ver; }
+    güvensiz {
+        değişken p: *tam32=(yuzey_satir(c,y)+(x olarak tam64)*4) olarak *tam32;
+        *p=renk;
+    }
+}
+
+genel çıplak işlev yuzey_oku(c: Yuzey,x: tam32,y: tam32) -> tam32 {
+    eğer x<0 veya x>=c.gen veya y<0 veya y>=c.yuk { ver 0; }
+    güvensiz {
+        değişken p: *tam32=(yuzey_satir(c,y)+(x olarak tam64)*4) olarak *tam32;
+        ver *p;
+    }
+}
+
+çıplak işlev yuzey_alt(a: tam64,b: tam64) -> tam64 { eğer a<b { ver a; } ver b; }
+çıplak işlev yuzey_ust(a: tam64,b: tam64) -> tam64 { eğer a>b { ver a; } ver b; }
+
+genel çıplak işlev yuzey_doldur(c: Yuzey,x: tam32,y: tam32,g: tam32,h: tam32,renk: tam32) {
+    eğer g<=0 veya h<=0 { ver; }
+    değişken son: tam64=yuzey_alt((x olarak tam64)+(g olarak tam64),c.gen olarak tam64);
+    değişken alt: tam64=yuzey_alt((y olarak tam64)+(h olarak tam64),c.yuk olarak tam64);
+    değişken j: tam32=y;
+    eğer j<0 { j=0; }
+    eğer x<0 { x=0; }
+    eğer (x olarak tam64)>=son { ver; }
+    iken (j olarak tam64)<alt {
+        değişken i: tam32=x;
+        iken (i olarak tam64)<son { yuzey_yaz(c,i,j,renk); i=i+1; }
+        j=j+1;
+    }
+}
+
+// Önce iki yüzeyde de görünen aralığı bul. Aynı yüzeyde örtüşme
+// varsa kaynak pikseli ezmeden ters yönde ilerle.
+genel çıplak işlev yuzey_kopyala(d: Yuzey,x: tam32,y: tam32,k: Yuzey,sx: tam32,sy: tam32,g: tam32,h: tam32) {
+    eğer g<=0 veya h<=0 { ver; }
+    değişken sol: tam64=yuzey_ust(0,yuzey_ust(0-(x olarak tam64),0-(sx olarak tam64)));
+    değişken ust: tam64=yuzey_ust(0,yuzey_ust(0-(y olarak tam64),0-(sy olarak tam64)));
+    değişken sag: tam64=yuzey_alt(g olarak tam64,yuzey_alt((d.gen olarak tam64)-(x olarak tam64),(k.gen olarak tam64)-(sx olarak tam64)));
+    değişken alt: tam64=yuzey_alt(h olarak tam64,yuzey_alt((d.yuk olarak tam64)-(y olarak tam64),(k.yuk olarak tam64)-(sy olarak tam64)));
+    eğer sag<=sol veya alt<=ust { ver; }
+    değişken j: tam64=ust;
+    iken j<alt {
+        değişken b: tam32=j olarak tam32;
+        eğer y>sy { b=(alt-1-(j-ust)) olarak tam32; }
+        değişken i: tam64=sol;
+        iken i<sag {
+            değişken a: tam32=i olarak tam32;
+            eğer x>sx { a=(sag-1-(i-sol)) olarak tam32; }
+            yuzey_yaz(d,x+a,y+b,yuzey_oku(k,sx+a,sy+b));
+            i=i+1;
+        }
+        j=j+1;
+    }
+}
+
+// Bir glif satırında en soldaki piksel bit 7'dir. Arka plan saydamdır.
+genel çıplak işlev yuzey_glif(c: Yuzey,x: tam32,y: tam32,bitler: tam32,renk: tam32) {
+    eğer x<= -8 veya x>=c.gen veya y<0 veya y>=c.yuk { ver; }
+    değişken i: tam32=0;
+    iken i<8 {
+        eğer (bitler&(128>>i))!=0 { yuzey_yaz(c,x+i,y,renk); }
+        i=i+1;
+    }
+}
+
+// Pencere çizim geri çağrısı tek tam64 taşır. Alt 48 bit kullanıcı
+// adresi, üst 15 bit satır genişliği. Sığmayan adresi kesmeden reddet.
+genel çıplak işlev yuzey_satir_kodu(c: Yuzey,y: tam32) -> tam64 {
+    değişken p: tam64=yuzey_satir(c,y);
+    eğer p==0 veya p>281474976710655 { ver 0; }
+    ver p|((c.gen olarak tam64)<<48);
+}
+
+genel çıplak işlev yuzey_satir_ac(kod: tam64) -> Yuzey {
+    değişken g: tam32=(kod>>48) olarak tam32;
+    ver yuzey_bagla(kod&281474976710655,g olarak tam64,g,1,g);
+}

@@ -6369,6 +6369,25 @@ işlev kd_donanim_tam(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: 
     } }
 }
 
+// PXE1 ve PCI SOL açılışında rapor yalnız seri hatta gider. USB diske yazılmaz.
+işlev kd_sol_acilis() -> mantıksal {
+    güvensiz { eğer kd_pci_uart_secili!=0 { ver doğru; } }
+    eğer değil uefi_mi() { ver yanlış; }
+    değişken p: tam64=kem_pvh_bilgi();
+    ver p<=4294965584 ve kem_mmio_oku64(p+1704)==826628176;
+}
+
+işlev kd_sol_rapor(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32) {
+    eşleş kd_donanim_tam(d,x,indeks,doğru) {
+        hata(e)=>{ bm_yaz(metin_birlestir("KEMGU DONANIM HATA ",e)); }
+        tamam(satirlar)=>{
+            bm_yaz(metin_birlestir("KEMGU DONANIM 1 ",tam_metin(dizi_boyut(satirlar) olarak tam64)));
+            için s: satirlar { bm_yaz(s); }
+            bm_yaz("KEMGU DONANIM SON");
+        }
+    }
+}
+
 işlev kd_donanim_rapor_yaz(d: &değişken KabukDisk,satirlar: Dizi<metin>) -> sonuç<mantıksal,metin> {
     eşleş kd_yol(d,"/ev/donanim.txt") { hata(e)=>{ver hata(e);} tamam(k)=>{
         eşleş kd_satir_baytlari(satirlar,65536,"donanim raporu 64 KiB siniri") { hata(e)=>{ver hata(e);} tamam(b)=>{
@@ -12873,6 +12892,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         }
         kem_tani_canli=yanlış;
     }
+    eğer kd_sol_acilis() { kd_sol_rapor(d,x,indeks); }
         ekran_cift_yaz("KEMGU-OS kabuk v0");
         eğer d.kok >= 0 {
             değişken k: KabukBag = dizi_al(d.baglar,d.kok);
@@ -13530,6 +13550,7 @@ işlev main() -> tam32 {
             eşleş uefi_bellek_kur_surec(b) { hata(e) => { bm_yaz(e); acilis_goster(0,1); kem_qemu_cik(1); ver 1; } tamam(v) => { } }
    acilis_asama(7);
    eğer uefi_acilis_kipi()!=1 ve değil uefi_surucu_kapali(32) { kd_pci_uart_kur(); }
+   eğer kd_sol_acilis() { bm_yaz("KEMGU ACILIS"); }
    kap_damga("bellek");
    acilis_asama(8);
    eşleş uefi_acpi_dok(b) { hata(e) => { acilis_goster(0,1); bm_yaz(e); kem_qemu_cik(1); ver 1; } tamam(v) => { } }

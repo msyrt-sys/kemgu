@@ -6,7 +6,7 @@ import sys
 
 from arm_deney_derle import deney_derle
 from calisma_dizini import calisma_dizini
-from dalga55_ir import genis_yapi
+from dalga55_ir import genis_yapi, simge_siniri
 from dalga56_arm import SAYFA, TABAN, derle, calistir_elf, hizlandirici
 from dalga57_olcum import clang_olc, konuk_olc
 from smp_kahin import bellek, semboller
@@ -47,6 +47,11 @@ def kos(w, d):
     assert uret('fazla', b'', KAPASITE + 1) == (1, b'ir_elf: IR boyut siniri asildi\n')
     assert uret('son', kisa.ljust(65536, b'\n') + b'bozuk\n') == (
         1, b'ir_elf: desteklenmeyen IR\n65536\nbozuk\n')
+    sinir, cok, tani = simge_siniri(b'aarch64')
+    sonuc, program = uret('simge', sinir)
+    assert sonuc == 0, (sonuc, len(program))
+    assert calistir_elf(w / 'simge-kos', cekirdek, hiz, program) == (42, b'')
+    assert uret('simge-fazla', cok) == (1, tani)
     engel = b'@kem_bump = internal global i64 0'
     for i in range(3):
         kod, tani = uret(f'tam{i}', tam, olc=say)

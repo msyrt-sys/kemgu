@@ -1,3 +1,4 @@
+kullan drivers::ekran::yuzey::{ Yuzey,yuzey_alan_adresi,yuzey_bagla,yuzey_satir,yuzey_satir_kodu,yuzey_satir_ac,yuzey_yaz,yuzey_oku,yuzey_doldur,yuzey_kopyala };
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_ac, zip_yaz };
 kullan drivers::fs::gzip::{ deflate_yaz_sinir };
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol };
@@ -243,6 +244,7 @@ yapı MasaCpuOlcum {adet: tam64; sure: tam64; bos: tam64; grafik: tam64;}
 yapı MasaMenu { sira: Dizi<tam32>; adlar: Dizi<metin>; acik: mantıksal; secim: tam32; guc: mantıksal; }
 yapı MasaHasar {
     taban: tam64;
+    kapasite: tam64;
     istek: tam64;
     kirli: Dizi<PencereAlan>;
     adet: tam32;
@@ -327,10 +329,8 @@ işlev term_glif_ciz(ic: &MasaIcerik, taban: tam64, x: tam32, satir: tam32, kod:
             değişken k: tam32=yazi_gri_kapsam(b,yan,bas-x);
             eğer k==16 { masa_piksel(taban,bas,renk); }
             değilse eğer k>0 {
-                güvensiz {
-                    değişken p: *tam32=(taban+(bas olarak tam64)*4) olarak *tam32;
-                    *p=yazi_gri_renk(renk,*p,k);
-                }
+                değişken c: Yuzey=yuzey_satir_ac(taban);
+                yuzey_yaz(c,bas,0,yazi_gri_renk(renk,yuzey_oku(c,bas,0),k));
             }
             bas=bas+1;
         }
@@ -792,39 +792,17 @@ işlev term_is_bak(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
     ver doğru;
 }
 
-// C43-001: Bu yaprak yalnız piksel yazar ve geçici bölgeye ihtiyaç duymaz.
+// Pencere geri çağrıları satır kodu taşır. Sistem çağrıları gerçek adresi alır.
+çıplak işlev masa_satir_kodu(p: tam64,gen: tam32) -> tam64 {
+    ver yuzey_satir_kodu(yuzey_bagla(p,MASA_EN_GEN olarak tam64,gen,1,gen),0);
+}
 çıplak işlev masa_piksel(taban: tam64, x: tam32, renk: tam32) -> tam32 {
-    güvensiz {
-        değişken p: *tam32=(taban+(x olarak tam64)*4) olarak *tam32;
-        *p=renk;
-    }
+    yuzey_yaz(yuzey_satir_ac(taban),x,0,renk);
     ver renk;
 }
-
 çıplak işlev masa_satir_doldur(taban: tam64, sol: tam32, sag: tam32, renk: tam32) -> tam32 {
-    eğer sag<=sol { ver 0; }
-    eğer sag==sol+1 {
-        değişken p: *tam32=(taban+(sol olarak tam64)*4) olarak *tam32;
-        *p=renk;
-        ver 0;
-    }
-    değişken p: tam64=taban+(sol olarak tam64)*4;
-    değişken n: tam64=(sag-sol) olarak tam64;
-    değişken r: tam64=(renk olarak tam64)&16777215;
-    güvensiz { satıriçi_asm {
-        mimari:x86_64
-        şablon:r#"movq $0,%rdi
-movq $1,%rcx
-movq $2,%rax
-cld
-shrq $$1,%rcx
-rep stosq
-jnc 1f
-stosl
-1:"#
-        girdi("r",p) girdi("r",n) girdi("r",r|(r<<32))
-        bozulan("~{rdi}") bozulan("~{rcx}") bozulan("~{rax}") bozulan("~{dirflag}") bozulan("~{cc}") bozulan("~{memory}")
-    } }
+    eğer sol<0 { sol=0; }
+    eğer sag>sol { yuzey_doldur(yuzey_satir_ac(taban),sol,0,sag-sol,1,renk); }
     ver 0;
 }
 çıplak işlev masa_olcek_sinir(x: tam32) -> tam32 {
@@ -833,20 +811,10 @@ stosl
 çıplak işlev masa_mantiksal(x: tam64) -> tam32 {
     ver ((x*100)/(masa_oran olarak tam64)) olarak tam32;
 }
-çıplak işlev masa_satir_kopyala(hedef: tam64,kaynak: tam64,gen: tam64) {
-    güvensiz { satıriçi_asm {
-        mimari:x86_64
-        şablon:r#"movq $0,%rdi
-movq $1,%rsi
-movq $2,%rcx
-cld
-rep movsl"#
-        girdi("r",hedef) girdi("r",kaynak) girdi("r",gen)
-        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rcx}") bozulan("~{dirflag}") bozulan("~{memory}")
-    } }
-}
 işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: tam64) -> tam64 {
     güvensiz {
+        eğer x<0 veya y<0 veya x>MASA_EN_GEN veya y>1080 veya gen<=0 veya gen>MASA_EN_GEN veya
+            yuk<=0 veya yuk>MASA_SUNUM_SATIR veya adim<(gen olarak tam64) veya adim>(MASA_EN_GEN olarak tam64) { ver 0; }
         değişken fx: tam32=masa_olcek_sinir(x);
         değişken fy: tam32=masa_olcek_sinir(y);
         değişken sag: tam32=masa_alt(masa_olcek_sinir(x+gen),masa_fiz_gen);
@@ -859,29 +827,24 @@ işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: 
         // %150'de çift mantıksal sütun iki, tek sütun bir piksel olur.
         değişken ilk: tam32=2;
         eğer uclu { ilk=2-(x&1); }
-        değişken satir_boyu: tam64=(boy olarak tam64)*4;
+        değişken kaynak: Yuzey=yuzey_bagla(renk,adim*(yuk olarak tam64),gen,yuk,adim olarak tam32);
+        değişken hedef: Yuzey=yuzey_bagla(masa_sunum_renk,(MASA_EN_GEN*MASA_OLCEK_SERIT) olarak tam64,boy,MASA_OLCEK_SERIT,boy);
         iken fy<alt {
             değişken n: tam32=masa_alt(MASA_OLCEK_SERIT,alt-fy);
             değişken j: tam32=0;
             değişken onceki_satir: tam32=-1;
             iken j<n {
                 değişken satir: tam32=masa_mantiksal((fy+j) olarak tam64)-y;
-                değişken cikti: tam64=masa_sunum_renk+(j olarak tam64)*satir_boyu;
                 eğer j>0 ve satir==onceki_satir {
-                    masa_satir_kopyala(cikti,cikti-satir_boyu,boy olarak tam64);
+                    yuzey_kopyala(hedef,0,j,hedef,0,j-1,boy,1);
                 } değilse {
-                    değişken kaynak: tam64=renk+(satir olarak tam64)*adim*4;
-                    değişken son: tam64=cikti+satir_boyu;
+                    değişken i: tam32=0;
+                    değişken sx: tam32=0;
                     değişken tekrar: tam32=ilk;
-                    iken cikti<son {
-                        değişken p: *tam32=kaynak olarak *tam32;
-                        değişken q: *tam32=cikti olarak *tam32;
-                        değişken rgb: tam32=*p;
-                        *q=rgb; cikti=cikti+4; kaynak=kaynak+4;
-                        eğer tekrar==2 ve cikti<son {
-                            değişken cift: *tam32=cikti olarak *tam32;
-                            *cift=rgb; cikti=cikti+4;
-                        }
+                    iken i<boy {
+                        değişken rgb: tam32=yuzey_oku(kaynak,sx,satir);
+                        yuzey_yaz(hedef,i,j,rgb); i=i+1; sx=sx+1;
+                        eğer tekrar==2 ve i<boy { yuzey_yaz(hedef,i,j,rgb); i=i+1; }
                         eğer uclu { tekrar=3-tekrar; }
                     }
                 }
@@ -929,6 +892,7 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
             değişken ptr: *MasaIcerik=masa_font_baglam olarak *MasaIcerik;
             değişken ic: MasaIcerik=*ptr;
             ic.tema=0; ic.klip_sol=0; ic.klip_sag=gen;
+            değişken yazi: Yuzey=yuzey_bagla(masa_yazi_renk,(MASA_EN_GEN*16) olarak tam64,gen,16,gen);
             iken bayt<n ve hucre+8<=gen {
                 değişken kod: tam32=metin_bayt(s,bayt) olarak tam32;
                 değişken kalan: tam32=0;
@@ -942,7 +906,7 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
                 }
                 değişken j: tam32=0;
                 iken j<16 {
-                    değişken satir: tam64=masa_yazi_renk+((j*gen) olarak tam64)*4;
+                    değişken satir: tam64=yuzey_satir_kodu(yazi,j);
                     masa_satir_doldur(satir,hucre,hucre+8,arka olarak tam32);
                     term_glif_ciz(&ic,satir,hucre,j,kod,on olarak tam32,1);
                     j=j+1;
@@ -956,7 +920,7 @@ işlev masa_hucre(y: tam64,x: tam64,s: metin,on: tam64,arka: tam64) -> tam64 {
 işlev masa_ciz_aralik(m: &PencereMasa, taban: tam64, baglam: tam64, bas: tam32, son: tam32) -> mantıksal {
     değişken y: tam32=bas;
     iken y<son {
-        pnc_satir(m,y,taban,masa_piksel,baglam,term_gorunum);
+        pnc_satir(m,y,masa_satir_kodu(taban,m.gen),masa_piksel,baglam,term_gorunum);
         eğer masa_piksel_satiri(y olarak tam64,taban,m.gen olarak tam64)!=0 { ver yanlış; }
         y=y+1;
     }
@@ -981,7 +945,7 @@ işlev masa_hasar_kur(m: &PencereMasa, istek: tam64, ayir_gen: tam32) -> MasaHas
     eğer m.denetimler {
         bellek=kag_ayir((ayir_gen olarak tam64)*(MASA_SUNUM_SATIR olarak tam64)*4);
     }
-    ver MasaHasar {taban:bellek,istek:istek,kirli:[],adet:0,once:[],once_adet:0,
+    ver MasaHasar {taban:bellek,kapasite:(ayir_gen*MASA_SUNUM_SATIR) olarak tam64,istek:istek,kirli:[],adet:0,once:[],once_adet:0,
         odak:-1,fare_x:0,fare_y:0};
 }
 işlev masa_dikdortgen(x: tam32, y: tam32, gen: tam32, yuk: tam32) -> PencereAlan {
@@ -1679,6 +1643,8 @@ işlev masa_bildirim_satiri(m: &PencereMasa,baglam: tam64,taban: tam64,y: tam32)
 işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -> mantıksal {
     değişken i: tam32=0;
     değişken adim: tam64=m.gen olarak tam64;
+    değişken arka: Yuzey=yuzey_bagla(h.taban,h.kapasite,m.gen,MASA_SUNUM_SATIR,m.gen);
+    eğer yuzey_satir(arka,0)==0 { ver yanlış; }
     iken i<h.adet {
         değişken a: PencereAlan=dizi_al(h.kirli,i);
         değişken ilk: tam32=a.y;
@@ -1689,7 +1655,7 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
             eğer MASA_PROFIL { baslangic=masa_profil_saat(); }
             değişken y: tam32=ilk;
             iken y<son {
-                değişken satir: tam64=h.taban+((y-ilk) olarak tam64)*adim*4;
+                değişken satir: tam64=yuzey_satir_kodu(arka,y-ilk);
                 pnc_satir_bilesik(m,y,a.x,a.x+a.gen,satir,baglam,masa_satir_doldur,masa_parca_icerik,masa_parca_simge);
                 masa_klip_ayarla(baglam,a.x,a.x+a.gen);
                 masa_bildirim_satiri(m,baglam,satir,y);
@@ -1701,7 +1667,8 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
             eğer MASA_PROFIL { cizim_sonu=masa_profil_saat(); }
             term_sayi_koy(h.istek,0,a.x olarak tam64); term_sayi_koy(h.istek,1,ilk olarak tam64);
             term_sayi_koy(h.istek,2,a.gen olarak tam64); term_sayi_koy(h.istek,3,(son-ilk) olarak tam64);
-            değişken bas: tam64=h.taban+(a.x olarak tam64)*4;
+            değişken bas: tam64=yuzey_alan_adresi(arka,a.x,0,a.gen,son-ilk);
+            eğer bas==0 { ver yanlış; }
             eğer masa_piksel_dikdortgeni(h.istek,bas,adim)!=0 { ver yanlış; }
             eğer MASA_PROFIL {
                 güvensiz {
@@ -1938,8 +1905,9 @@ işlev masa_sanal_satiri(m: &PencereMasa,taban: tam64,y: tam32) {
         no=no+1;
     }
 }
-işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: tam64,
+işlev masa_cubuk(m: &PencereMasa, adres: tam64, is: tam64, saat: tam64, durum: tam64,
     olcum: MasaOlcum, oturumlar: Dizi<MasaTerminal>, ses: tam32) -> mantıksal {
+    değişken taban: tam64=masa_satir_kodu(adres,m.gen);
     değişken y: tam32=m.yuk;
     değişken satir: tam64=((m.yuk+8)/16) olarak tam64;
     değişken adim: tam32=masa_dugme_adim(m);
@@ -1979,7 +1947,7 @@ işlev masa_cubuk(m: &PencereMasa, taban: tam64, is: tam64, saat: tam64, durum: 
         }
         eğer (durum&1099511627776)!=0 { masa_ses_satiri(taban,y-m.yuk,ses,ofset); }
         masa_pil_satiri(taban,y-m.yuk,durum,ofset);
-        eğer masa_piksel_satiri(y olarak tam64,taban,m.gen olarak tam64)!=0 { ver yanlış; }
+        eğer masa_piksel_satiri(y olarak tam64,adres,m.gen olarak tam64)!=0 { ver yanlış; }
         y=y+1;
     }
     eğer m.duvar ve masa_hucre(satir,1," KEMGU",on olarak tam64,pnc_tema_renk(PNC_BASLIK,m.tema) olarak tam64)!=0 { ver yanlış; }
@@ -4191,13 +4159,15 @@ işlev galeri_olcek(r: Tarama,gen: tam32,yuk: tam32) -> PencereAlan {
     eğer h>yuk { h=yuk; w=masa_ust(1,yuk*r.gen/r.yuk); }
     ver masa_dikdortgen((gen-w)/2,(yuk-h)/2,w,h);
 }
+işlev galeri_tuval(g: &MasaGaleri) -> Yuzey {
+    ver yuzey_bagla(g.bellek,(4*GALERI_KUCUK_GEN*GALERI_KUCUK_YUK) olarak tam64,
+        GALERI_KUCUK_GEN,4*GALERI_KUCUK_YUK,GALERI_KUCUK_GEN);
+}
 işlev galeri_kucuk(g: &MasaGaleri,yer: tam32,r: seçimlik<Tarama>) {
-    değişken taban: tam64=g.bellek+((yer*GALERI_KUCUK_GEN*GALERI_KUCUK_YUK*4) olarak tam64);
-    değişken h: tam32=0;
-    iken h<GALERI_KUCUK_YUK {
-        masa_satir_doldur(taban+((h*GALERI_KUCUK_GEN*4) olarak tam64),0,GALERI_KUCUK_GEN,GALERI_TUVAL);
-        h=h+1;
-    }
+    eğer yer<0 veya yer>=4 { ver; }
+    değişken tuval: Yuzey=galeri_tuval(g);
+    değişken ilk: tam32=yer*GALERI_KUCUK_YUK;
+    yuzey_doldur(tuval,0,ilk,GALERI_KUCUK_GEN,GALERI_KUCUK_YUK,GALERI_TUVAL);
     eşleş r {
         hiç=>{}
         değer(v)=>{
@@ -4205,9 +4175,8 @@ işlev galeri_kucuk(g: &MasaGaleri,yer: tam32,r: seçimlik<Tarama>) {
             değişken y: tam32=0;
             iken y<alan.yuk {
                 değişken x: tam32=0;
-                değişken satir: tam64=taban+(((y+alan.y)*GALERI_KUCUK_GEN*4) olarak tam64);
                 iken x<alan.gen {
-                    masa_piksel(satir,x+alan.x,tarama_piksel(v,x*v.gen/alan.gen,y*v.yuk/alan.yuk));
+                    yuzey_yaz(tuval,x+alan.x,ilk+y+alan.y,tarama_piksel(v,x*v.gen/alan.gen,y*v.yuk/alan.yuk));
                     x=x+1;
                 }
                 y=y+1;
@@ -4275,10 +4244,6 @@ işlev galeri_ciz(t: &değişken MasaTerminal) {
     dosya_satir(t,yardim,0,2,t.konsol.sutunlar,TERM_ON,PNC_IC);
     konsol_imlec(&değişken t.konsol,0,0);
 }
-çıplak işlev galeri_piksel_oku(p: tam64) -> tam32 {
-    değişken a: *tam32=p olarak *tam32;
-    ver *a;
-}
 işlev galeri_piksel_satiri(g: &MasaGaleri,ic: &MasaIcerik,taban: tam64,p: Pencere,y: tam32,olcek: tam32) -> mantıksal {
     değişken raf: tam32=28+48*olcek+4;
     eğer y>=raf ve y<raf+GALERI_KUCUK_YUK ve y<p.yuk-12 {
@@ -4287,9 +4252,9 @@ işlev galeri_piksel_satiri(g: &MasaGaleri,ic: &MasaIcerik,taban: tam64,p: Pence
             değişken sol: tam32=p.x+8+i*GALERI_ARALIK;
             değişken x: tam32=masa_ust(sol,ic.klip_sol);
             değişken son: tam32=masa_alt(p.x+p.gen-8,masa_alt(sol+GALERI_KUCUK_GEN,ic.klip_sag));
-            değişken s: tam64=g.bellek+(((i*GALERI_KUCUK_YUK+y-raf)*GALERI_KUCUK_GEN*4) olarak tam64);
+            değişken tuval: Yuzey=galeri_tuval(g);
             iken x<son {
-                değişken renk: tam32=galeri_piksel_oku(s+(((x-sol)*4) olarak tam64));
+                değişken renk: tam32=yuzey_oku(tuval,x-sol,i*GALERI_KUCUK_YUK+y-raf);
                 eğer g.ilk+i==g.sec ve (x==sol veya x==sol+GALERI_KUCUK_GEN-1 veya y==raf veya y==raf+GALERI_KUCUK_YUK-1) {
                     renk=GALERI_SECIM;
                 }
@@ -8152,7 +8117,7 @@ işlev masa_izleme_gorunum(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> ta
 işlev masa_izleme_ciz(m: &PencereMasa,taban: tam64,baglam: tam64) -> mantıksal {
     değişken y: tam32=0;
     iken y<m.yuk {
-        pnc_satir(m,y,taban,masa_piksel,baglam,masa_izleme_gorunum);
+        pnc_satir(m,y,masa_satir_kodu(taban,m.gen),masa_piksel,baglam,masa_izleme_gorunum);
         eğer masa_piksel_satiri(y olarak tam64,taban,m.gen olarak tam64)!=0 { ver yanlış; }
         y=y+1;
     }
@@ -8208,10 +8173,8 @@ işlev masa_ilk_hucre(p: tam64,g: &MasaIlkGorunum,satir: tam32,s: metin,on: tam3
             eğer adet==0 { ver; }
             değişken gen: tam32=adet*16;
             değişken y: tam32=0;
-            iken y<32 {
-                masa_satir_doldur(g.satir+((y*gen*4) olarak tam64),0,gen,arka);
-                y=y+1;
-            }
+            değişken c: Yuzey=yuzey_bagla(g.satir,(MASA_ILK_GEN*32) olarak tam64,gen,32,gen);
+            yuzey_doldur(c,0,0,gen,32,arka);
             değişken i: tam32=0;
             iken i<adet {
                 değişken glif: tam32=term_glif(f,dizi_al(kodlar,i));
@@ -8223,10 +8186,7 @@ işlev masa_ilk_hucre(p: tam64,g: &MasaIlkGorunum,satir: tam32,s: metin,on: tam3
                         değişken x: tam32=0;
                         iken x<8 {
                             eğer (bitler&(128>>x))!=0 {
-                                değişken r: tam64=g.satir+((2*y*gen*4) olarak tam64);
-                                değişken x2: tam32=i*16+2*x;
-                                masa_satir_doldur(r,x2,x2+2,on);
-                                masa_satir_doldur(r+((gen*4) olarak tam64),x2,x2+2,on);
+                                yuzey_doldur(c,i*16+2*x,2*y,2,2,on);
                             }
                             x=x+1;
                         }

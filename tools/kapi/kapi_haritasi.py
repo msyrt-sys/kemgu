@@ -20,7 +20,7 @@ SURUCU_TABLOSU = Path(__file__).with_name("surucu_kapilari.tsv")
 # Kabuğun ve Python'un yer tutucuları dosya deseni olarak genişletilir. Böylece
 # örneğin {MODE}_qtest.kem bütün olası kipleri kapsar.
 YOL = re.compile(
-    r"(?<![\w/])((?:test|tests|drivers|runtime|stdlib|tools|otomasyon|belgeler|selfhost)/"
+    r"(?<![\w/])((?:boot|test|tests|drivers|runtime|stdlib|tools|otomasyon|belgeler|selfhost)/"
     r"(?:[\w./*?-]|\$?\{\w+\}|\$\w+)+?\.(?:kem|py|sh|md))\b"
 )
 # [D-864] G1: harness'ın DİZİN olarak andığı korpus (`d=test/arayuz` + `$d/*.kem`) ve kâhinlerin çıplak adla
@@ -122,6 +122,9 @@ def kaynak_grafi(kok):
         if kapi == "calistir_u045_tavan":
             # Kaynak kümesi tarifteki globdan değil, git ve fikstür hariçlerinden gelir.
             girdiler_kapi.update(u045_dosyalari(kok))
+            girdiler_kapi.update({"tools/kapi/guvensiz.py", "tools/kapi/guvensiz.tsv"})
+            girdiler_kapi.update(p.relative_to(kok).as_posix()
+                                 for p in (kok / "test/kullanici").rglob("*.kem.in"))
         bekleyen = list(girdiler_kapi)
         gorulen = set()
         while bekleyen:

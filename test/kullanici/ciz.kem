@@ -1,9 +1,12 @@
+kullan drivers::ekran::yuzey::{ Yuzey, yuzey_bagla, yuzey_yaz };
 kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, piksel_oku };
 kullan drivers::ekran::ornek::{ ciz_resim };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::psf::{ psf_coz };
 
 işlev ciz_dikey(c: Cerceve,p: tam64,y: tam32,mx: tam32,my: tam32) -> mantıksal {
+    eğer c.genislik<1 veya c.genislik>128 { ver yanlış; }
+    değişken tampon: Yuzey=yuzey_bagla(p,128,c.genislik,1,c.genislik);
     değişken i: tam32=0;
     iken i<c.genislik {
         eşleş piksel_oku(c,i,y) {
@@ -13,7 +16,7 @@ işlev ciz_dikey(c: Cerceve,p: tam64,y: tam32,mx: tam32,my: tam32) -> mantıksal
                 eğer mx>=0 ve ((y==my ve i>=mx-4 ve i<=mx+4) veya (i==mx ve y>=my-4 ve y<=my+4)) {
                     renk=0xffff00;
                 }
-                güvensiz { değişken k: *tam32=(p+(i olarak tam64)*4) olarak *tam32; *k=renk; }
+                yuzey_yaz(tampon,i,0,renk);
             }
         }
         i=i+1;

@@ -1,0 +1,23 @@
+// Dalga 51'in imza, paket ve dosya denetimlerini EFI'de de aynen kullan.
+kullan drivers::disk::guncelleme::{guncel_esp_bildirim, guncel_esp_dosyalari};
+
+genel işlev ag_dogrula(b: Dizi<dtam8>, k: Dizi<dtam8>, imaj: Dizi<dtam8>) -> tam32 {
+    eşleş guncel_esp_bildirim(b,k,62,1) {
+        hata(e)=>{ver 1;}
+        tamam(v)=>{
+            eşleş guncel_esp_dosyalari(v,imaj) {
+                hata(e)=>{ver 2;}
+                tamam(ds)=>{
+                    // Tek dosyalı pakette çekirdek tabloyu hemen izler.
+                    eğer dizi_boyut(ds)!=1 { ver 3; }
+                    ver 0;
+                }
+            }
+        }
+    }
+}
+
+// EFI'de dizi sınırı paniği devri durdurur. UART'ı firmware yönetir.
+çıplak işlev kdl_mimari_dizi_oob(i: tam32, boyut: tam32) { kem_panik("EFI dizi"); }
+çıplak işlev kem_uart_bayt(b: tam32) { }
+işlev main() -> tam32 { ver 0; }

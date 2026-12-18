@@ -1,3 +1,4 @@
+kullan drivers::ekran::yuzey::{ Yuzey, yuzey_bagla, yuzey_doldur };
 kullan drivers::uygulama::yilan::{ Yilan, YILAN_GEN, YILAN_YUK, yilan_yeni, yilan_don, yilan_adim, yilan_renk };
 
 sabit YILAN_KARE: tam32=10;
@@ -49,19 +50,14 @@ işlev oyun_ciz(y: Yilan,p: tam64,basladi: mantıksal,rekor: tam32,kayit: mantı
     eğer değil kayit { en=metin_birlestir(en,"  kaydedilemedi"); }
     sis_hucre(0,0,metin_birlestir(metin_birlestir(skor,en),"                     "),16777215,0);
     sis_hucre(1,0,metin_birlestir(bilgi,"                     "),16777215,0);
+    değişken gen: tam32=YILAN_GEN*YILAN_KARE;
+    değişken tampon: Yuzey=yuzey_bagla(p,gen olarak tam64,gen,1,gen);
     değişken sat: tam32=0;
     iken sat<YILAN_YUK {
         değişken sut: tam32=0;
         iken sut<YILAN_GEN {
             değişken renk: tam32=yilan_renk(y,sat*YILAN_GEN+sut);
-            değişken j: tam32=0;
-            iken j<YILAN_KARE {
-                güvensiz {
-                    değişken a: *tam32=(p+4*((sut*YILAN_KARE+j) olarak tam64)) olarak *tam32;
-                    *a=renk;
-                }
-                j=j+1;
-            }
+            yuzey_doldur(tampon,sut*YILAN_KARE,0,YILAN_KARE,1,renk);
             sut=sut+1;
         }
         değişken j: tam32=0;

@@ -2671,7 +2671,7 @@ def main():
     kaynak = a.kaynak
     if a.senaryo == 'olcekli-profil':
         from dalga43_profil import olcum_kaynagi
-        kaynak = olcum_kaynagi(kaynak, w)
+        kaynak = olcum_kaynagi(kaynak, w, sabit_cpu=True)
     temel = os.environ.get('DALGA48_DUZENLE_TEMEL_ELFLER') if a.senaryo == 'duzenle-buyuk-d48' else None
     if temel:
         elf.write_bytes((Path(temel) / (Path(a.derleyici).name + '.elf')).read_bytes())

@@ -29,6 +29,25 @@ def hedef_retleri(ir, yerel, yabanci):
     }
 
 
+def simge_siniri(hedef):
+    # İlk ve son simgenin adresleri ayrı çözülmeli. main tabloyu tüketmez.
+    ek = b' noredzone' if hedef == b'x86_64' else b''
+    bas = b'target triple = "' + hedef + b'-unknown-none-elf"\n'
+
+    def yardimci(i):
+        deger = 11 if i == 0 else 31 if i == 319 else 0
+        return (b'define i32 @f%d(ptr %%rho)' % i + ek
+                + b' {\nentry:\n  ret i32 %d\n}\n' % deger)
+
+    tam = bas + b''.join(yardimci(i) for i in range(320))
+    tam += (b'define i32 @main()' + ek + b' {\nentry:\n  %0 = call i32 @f0(ptr null)\n'
+            b'  %1 = call i32 @f319(ptr null)\n  %2 = add i32 %0, %1\n  ret i32 %2\n}\n')
+    son = yardimci(320)
+    tani = b'ir_elf: desteklenmeyen IR\n%d\n%s\n' % (
+        len(tam) + len(b'define i32 @'), son.splitlines()[0])
+    return tam, tam + son, tani
+
+
 def genis_yapi(hedef, n):
     govde = b'target triple = "' + hedef + b'-unknown-none-elf"\n'
     govde += b'%Y = type { ' + b', '.join([b'i64'] * n) + b' }\n'
