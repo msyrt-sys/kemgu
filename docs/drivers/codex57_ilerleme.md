@@ -61,3 +61,10 @@ Son tarama 253/384, %65,89. Boyut nedeniyle atlanan girdi kalmadı.
 İlk tam takımda iki harita eskimişti. Araçlarla yeniden üretildi.
 calistir_kapi_yuzey ve calistir_kapi_secici ayrı geçti (kapi5).
 1.974 izlenen .kem, drivers/duzenle için 114 tüketici.
+
+## 5. Kılavuz dizini · 14.06
+
+İlk tam takım (takim5, 13.42–14.05, 1.437 sn, çıkış 2) iki harita
+ve belge15'te durdu. Kılavuzun gömülü dizini Markdown'dan yeniden
+üretildi. 111 konu denetimi geçti. Boru kapısında iki derleyicinin
+her biriyle 12 + 41 + 22 program çalıştı.
