@@ -30,3 +30,9 @@ USB'yi ilk sıraya alan mutasyon PXE denemesini atladığı için kırmızı
 Birleşik dalga58-pxe 10/10 geçti (pxe3.log). G6_Ag_Acilis ve ayrı dnsmasq
 örneği eklendi. dalga58_sablon.py 1 kabul, 3 ret. Arayüzü eth0 yapan
 mutasyon interface hatası verdi. Gerçek hizmet çalıştırılmadı.
+
+## 4 · WS-Man (4a)
+
+dalga58_g6.py Guc 3/3. Yerel Digest sunucusu üç CIM durumunu ve
+başarısız dönüşü sınadı. 0644'ü kabul eden izin maskesi mutasyonunda
+test_izin kırmızı. Parola yalnız dosyadan okunuyor.

@@ -45,3 +45,11 @@ yükleyici gerekir. Depodaki üretici Secure Boot imzası eklemez. Daha
 `make -f tests/drivers/Makefile.drivers dalga58-pxe` geçici yayıncı
 anahtarıyla iki derleyicide OVMF'yi çalıştırır. QEMU kullanıcı ağı
 yalıtılmıştır. İmajlar build altında kalır.
+
+## Güç denetimi
+
+Yalnız cihaz sahibi, izole kablo kurulduktan sonra
+`python3 tools/g6/guc.py ac --parola /korumali/g6` kullanabilir.
+Diğer komutlar `kapat` ve `yeniden-baslat`. Bunlar donanım gücünü
+değiştirir, açık dosyaları önce kaydedin. Araç 10.57.0.2:16992 üzerinde
+HTTP Digest kullanır. Trafik şifrelenmez. TLS zorunluysa kullanmayın.
