@@ -1,0 +1,68 @@
+"""Üretecin denetim akışını ve retlerini gerçek x86 konuğunda sına."""
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from boru_kahin import BoruConsole
+from dalga12_fat import Fat
+from dalga12_kahin import boot
+from surec_elf import derle
+from surec_imaj import imajlar
+
+
+def llvm(yol):
+    return subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'x86_64-none', yol])
+
+
+def kos(w, d):
+    derle(d, Path('test/kullanici/parcalar/ir_elf.kem'), w / 'ir.elf')
+    dosya = {}
+    denemeler = {'cg5_gcd': 42, 'cg5_fib': 55, 'cg6_i64param': 42, 'cg1_bolme': 42}
+    for ad in denemeler:
+        dosya[ad + '.ll'] = llvm(Path('test/cg_korpus', ad + '.kem'))
+    # Aynı kenarda iki phi. Yinelemede değerler eşzamanlı yer değiştirmeli.
+    ilk = dosya['cg5_fib.ll'].split(b'define ')[0]
+    dosya['phi.ll'] = ilk + b'''define i32 @main() noredzone {
+entry:
+  br label %bb0
+bb0:
+  %0 = phi i32 [ 6, %entry ], [ %1, %bb1 ]
+  %1 = phi i32 [ 7, %entry ], [ %0, %bb1 ]
+  %2 = icmp eq i32 %0, 6
+  br i1 %2, label %bb1, label %bb2
+bb1:
+  br label %bb0
+bb2:
+  %3 = mul i32 %0, %1
+  ret i32 %3
+}
+'''
+    denemeler['phi'] = 42
+    dosya['bos.ll'] = dosya['cg1_bolme.ll'].replace(b'84, 2', b'84, 0')
+    denemeler['bos'] = 134
+    dosya['yok.ll'] = dosya['phi.ll'].replace(b'label %bb2', b'label %bb9')
+    dosya['tip.ll'] = dosya['cg6_i64param.ll'].replace(b'load i64', b'load i32')
+    usb, nvme, sata = imajlar(w, {'ir.elf': (w / 'ir.elf').read_bytes()}, dosyalar=dosya)
+    with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
+        c = BoruConsole(w, q, p, ser)
+        for ad, kod in denemeler.items():
+            def cevir(ham):
+                assert re.fullmatch(rb'ELF bayt, heap, tik\n(\d+\n){3}\[ir.elf pid=\d+ cikis=0\]\n', ham), (ad, ham)
+            def sonuc(ham):
+                on = b'PANIK: sifira bolme\n' if ad == 'bos' else b''
+                assert re.fullmatch(on + fr'\[{ad}.elf pid=\d+ cikis={kod}\]\n'.encode(), ham), (ad, kod, ham)
+            c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/{ad}.elf', cevir)
+            c.run(f'calistir /ev/{ad}.elf', sonuc)
+        def red(ham):
+            assert ham.startswith(b'ir_elf: desteklenmeyen IR') and ham.endswith(b'cikis=1]\n'), ham
+        for ad in ('yok', 'tip'):
+            c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/red.elf', red)
+        c.shutdown()
+    fat = Fat(usb[1].read())
+    assert 'RED.ELF' not in {s.upper() for s in fat.directory(fat.root)}
+    print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma, iki ret')
+
+
+if __name__ == '__main__':
+    kos(Path(sys.argv[1]).resolve(), Path(sys.argv[2]))

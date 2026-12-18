@@ -2930,3 +2930,10 @@ dalga54-m2:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-m2
 _dalga54-m2: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga54.sh m2
+
+.PHONY: dalga55-ir _dalga55-ir
+test-drivers: dalga55-ir
+dalga55-ir:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-ir
+_dalga55-ir: $(X86_KAHIN_ON)
+	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh ir 55
