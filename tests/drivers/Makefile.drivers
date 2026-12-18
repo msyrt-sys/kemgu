@@ -3047,3 +3047,10 @@ dalga57-ayikla:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga57-ayikla
 _dalga57-ayikla: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
 	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh ayikla 57
+
+.PHONY: dalga58-pxe _dalga58-pxe
+dalga58-pxe:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+
+_dalga58-pxe: $(X86_KAHIN_ON)
+	@python3 -B tests/drivers/uart/dalga58_pxe.py

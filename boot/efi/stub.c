@@ -738,6 +738,9 @@ static Durum arm_devret(void *handle,U64 giris,U64 alt,U64 ust,U64 yuva,U64 suru
  for(;;)__asm__ volatile("msr daifset,#15; wfi");
 }
 #endif
+#ifdef KEMGU_PXE_IMZALI
+#include "ag.h"
+#endif
 Durum efi_main(void *handle,Sistem *system){
  s=system;Servis *bs=s->servis;Durum rc;Yuklu *image=0;Fs *fs=0;Dosya *root=0,*f=0;
 #if !defined(__aarch64__)
@@ -753,6 +756,11 @@ Durum efi_main(void *handle,Sistem *system){
  U64 tani=0,istisna=0,boy=0,guncel=0,menu=0,kip=0,kara=0,bellek=0;
  U64 yuva_surum=0;U32 yuva_ayar=YUVA_KAPALI;int yuva=0;
  const U8 *elf=0;void *elf_tampon=0;
+#ifdef KEMGU_PXE_IMZALI
+ if((rc=ag_al(bs,image->aygit,&elf_tampon,&boy,&elf)))return rc;
+ else if(!elf)
+#endif
+ {
  rc=bs->protokol(image->aygit,&fs_guid,(void**)&fs);
 #ifdef KEMGU_AG_ACILIS
  if(rc){elf=kemgu_ag_elf;boy=(U64)kemgu_ag_elf_son-(U64)kemgu_ag_elf;}
@@ -780,6 +788,7 @@ Durum efi_main(void *handle,Sistem *system){
    if((rc=root->ac(root,&f,L"\\KEMGU\\CEKIRDEK.ELF",1,0)))return hata(L"ELF ac",rc);
    if((rc=f->konumla(f,~0ULL))||(rc=f->konum(f,&boy))||(rc=f->konumla(f,0)))return hata(L"ELF boy",rc);
   }
+ }
  }
  if(port!=0xffff&&(port!=0x3f8||hiz!=115200))seri_kur(port,hiz);
  seri_yaz(L"KEMGU EFI AYAR\r\n");

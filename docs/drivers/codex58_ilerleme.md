@@ -1,0 +1,16 @@
+# Dalga 58 · Spark · codex/dalga58
+
+Başlangıç 18 Aralık 2026, 18.40 (TSİ). Görev metni 12 ana madde ve 3 ek içeriyor.
+17 bölüm için sıra 1, 2, 3, 4a (güç), 4b (SOL), 4c (döngü), 5, 6, 7a
+(göster), 7b (masaüstü), 8, 9a (bulgular), 9b (sabit nokta), 10, 11,
+12a (teslim denetimi), 12b (tam takımlar). Ek havuzdan sonra son ölçüm ve
+taslak PR. Ara takım hem bu sırada 5/10/15 hem ana madde 5 ve 10 sonunda.
+Dosya ve dal adlarında teslim maddesindeki 58 kullanıldı.
+
+## 1 · İmzalı PXE
+
+OVMF ve VirtIO ağ kartı ile iki ayrı EFI ve kabuk derlemesi. Her birinde
+sağlam KEMUPD2 kabukta echo verdi, sıfır imza, imza biti ve gövde biti
+reddedildi. 8/8, 8,46–11,40 sn (build/d58/pxe1.log). İmza hatasını yok
+sayan koşul değişikliği kâhinde kırmızı verdi (m1.log). USB ve eski
+gömülü ELF girişleri ayrı kaldı.
