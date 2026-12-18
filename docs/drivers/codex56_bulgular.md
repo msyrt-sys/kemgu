@@ -110,3 +110,19 @@ yalnız satır sonu verdi (3/3). Girintisiz 101.913 baytlık C biriminde
 ikisi de tahsis paniği verdi. Bu ortak kaynakta konak C ve self,
 kendi yorumlu sürümleriyle bayt eşit IR üretti. Ön uçtaki büyük girdi
 sorunu açık. Arka uç deneyinde her paketin kendi tam IR'ı kullanıldı.
+
+## Dalga 57 tekrarları · 18 Aralık
+
+C56-001 ve C56-002 yukarıdaki en küçük kaynaklarla tekrarlandı.
+İki araç da ilkinde baştaki ve sondaki ters eğik çizgiyi korudu,
+ikincisinde IR yazmadan P010 konum 1:39 ile çıktı. Düz "a"
+metniyle kontrol iki araçta 0 döndü ve bir a satırı yazdı.
+F5 örneklerinde `kod_metin(34)` yolu geçerli. C56-003 açık.
+
+Altı ACPI açılışında sağlam, eksik ve bozuk tablo ayrımı doğrulandı.
+İki araçta da 800 ve 2500 MHz görüldü, monitor açıkken de
+MWAIT görülmedi. C53-002 ve fiziksel doğrulama bekleyenler açık.
+`dalga54-olcum` beşer çiftte model tanıma payını C için medyan
+%0,00717 (en çok %0,00777), self için %0,00721 (en çok %0,00876)
+ölçtü. Toplam açılış medyan farkları +%11,68 ve −%5,15.
+Toplam sürede %1 sınırı bu ölçümden çıkarılamaz.

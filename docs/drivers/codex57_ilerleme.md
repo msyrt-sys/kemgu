@@ -138,3 +138,10 @@ süreç şemsiye bütçesi uyarıları sürdü.
 olmayan klasör reddi de geçti (k11). 3.75 yerine 3.76 bekleyince
 iki araçta da hücre bulunamadı (m11b). [Kesir](dalga56_ekranlar/11_kesir.png)
 ve [lambda](dalga56_ekranlar/11_lambda.png) ekranları yalnız belgedir.
+
+## 12. Açık bulgular · 15.17
+
+[Devredenler](codex56_bulgular.md) C56-001, C56-002, C56-003 ve
+C53-002 açık. Konak düz metin kontrolü ve iki küçük tekrar, QEMU
+dalga51-acpi ve dalga54-olcum geçti (b12, s12). Eksik tur, sıfır
+pay ve %1,01 pay iki araçta reddedildi (m12). Fiziksel aygıt yok.
