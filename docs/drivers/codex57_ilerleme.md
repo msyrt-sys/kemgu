@@ -182,3 +182,13 @@ ofsetleri ve boylar 9. bölümle aynı.
 Önceki görevlerle aynı denetimde değişmez 40017f39 kaydı eklendi.
 `make -f tests/drivers/Makefile.drivers lint` geçti. Yedi yasak örnek
 yol kapsam denetiminden geçmedi. Görev dosyası aynen duruyor.
+
+## Ara tam takım 15 · 16.27
+
+Spark 76aee385. Aynı commit'te iki ardışık yerel
+`make -k -j10 --output-sync=target test_tumu_olcum` koşusu.
+15.41–16.04 (takim15a, 1.383 sn) ve 16.04–16.26 (takim15b,
+1.360 sn) çıkış 0. Her biri 264 kapı, 18 ATLANDI satırı ve geçici
+dizin 0 → 0. İkisinde APIC ve çocuk süreç şemsiye bütçesi uyarısı,
+ikincide drf_test 0,027 sn (geçmiş medyan 0,018 sn). PR ek havuzdan
+sonra mevcut daldan taslak olarak açılacak.
