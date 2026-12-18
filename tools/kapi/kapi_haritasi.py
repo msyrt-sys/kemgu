@@ -20,7 +20,7 @@ SURUCU_TABLOSU = Path(__file__).with_name("surucu_kapilari.tsv")
 # Kabuğun ve Python'un yer tutucuları dosya deseni olarak genişletilir. Böylece
 # örneğin {MODE}_qtest.kem bütün olası kipleri kapsar.
 YOL = re.compile(
-    r"(?<![\w/])((?:test|tests|drivers|runtime|stdlib|tools|otomasyon|belgeler|selfhost)/"
+    r"(?<![\w/])((?:boot|test|tests|drivers|runtime|stdlib|tools|otomasyon|belgeler|selfhost)/"
     r"(?:[\w./*?-]|\$?\{\w+\}|\$\w+)+?\.(?:kem|py|sh|md))\b"
 )
 # [D-864] G1: harness'ın DİZİN olarak andığı korpus (`d=test/arayuz` + `$d/*.kem`) ve kâhinlerin çıplak adla
