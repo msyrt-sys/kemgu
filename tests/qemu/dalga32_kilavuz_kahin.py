@@ -49,6 +49,15 @@ def kilavuz_kos(c):
         _, baslik, govde = next(k for k in kayitlar if k[0] == ad)
         c.run(f'kilavuz konu {ad}', f'{baslik}\n{govde}\n'.encode())
     masa_kilavuzu(c)
+    # Son konudaki sözcüğü de bul. İki kayıt arasındaki sıfır baytı
+    # atlayıp başlığın sonuyla gövdenin başını birleştirme.
+    assert 'yardim' in kayitlar[-1][2]
+    beklenen=[k for k in kayitlar if 'yardim' in (k[1]+'\n'+k[2]).replace('I','ı').lower()]
+    c.run('kilavuz ara yardim',liste(beklenen))
+    sinir=kayitlar[0][1][-4:]+kayitlar[0][2][:4]
+    assert sinir.isascii() and sinir.isalpha()
+    assert not any(sinir.lower() in (b+'\n'+g).lower() for _,b,g in kayitlar)
+    c.run('kilavuz ara '+sinir,b'HATA kilavuz eslesmesi bulunamadi\n')
     c.run('kilavuz ara xkqzxqz',b'HATA kilavuz eslesmesi bulunamadi\n')
     c.run('kilavuz konu xkqzxqz',b'HATA kilavuz eslesmesi bulunamadi\n')
     c.run('kilavuz ara',b'HATA kilavuz konular, ara <metin>, konu <ad>\n')

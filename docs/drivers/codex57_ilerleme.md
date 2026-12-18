@@ -145,3 +145,26 @@ ve [lambda](dalga56_ekranlar/11_lambda.png) ekranları yalnız belgedir.
 C53-002 açık. Konak düz metin kontrolü ve iki küçük tekrar, QEMU
 dalga51-acpi ve dalga54-olcum geçti (b12, s12). Eksik tur, sıfır
 pay ve %1,01 pay iki araçta reddedildi (m12). Fiziksel aygıt yok.
+
+## 13. Yük taraması · 15.39
+
+Spark, seçili kapı başına bir tur, ayrık iki CPU ve iki TCG yük konuğu.
+`yuk-taramasi` sonuçları (y13-CPU). Süre duvar saatidir.
+
+| Kapı | CPU | QEMU | Yük | sn |
+|---|---|---:|---:|---:|
+| bm_x86_smp_surec_boru | 1–2 | 14 | %100 | 227,1 |
+| bm_x86_belge15 | 3–4 | 4 | %100 | 186,1 |
+| bm_x86_boru | 5–6 | 22 | %100 | 563,3 |
+| bm_x86_duzenle | 7–8 | 20 | %100 | 282,4 |
+| kem_os_arm_ag | 9–10 | 794 | %99,7 | 710,3 |
+
+Aynı yük yordamlarıyla 11–12 IR ve bölge, 13–14 sınır, 15–16 F5,
+17–18 örnekler iki araçta da geçti. Doluluk en az %99,9.
+Kılavuzda ilk tur ve üç ayrı tekrar `kilavuz ara pencere` için 15 sn
+sınırında kaldı. Her baytta uzunluğu tekrar hesaplayan yolu kaldırıp
+mevcut UTF-8 akış aramasına geçince belge15 yeşil. Süre değişmedi.
+İki kaydı birleştiren arama reddedildi. Son kökü dışlayan mutasyon
+iki araçta da yakalandı (kok13). Beş taramada eksik iz ve %60 doluluk
+reddedildi (m13). Derleme tavanları geçti (tavan13), kapsam raporu
+yeniden üretildi ve birebir aynı kaldı (son13).
