@@ -5,6 +5,7 @@ import sys
 from dalga55_korpus import kos
 
 YENI = [
+    'cg_secimlik', 'cg_sonuc', 'cg_c008_sonuc_donus', 'cg_sonuc_mantiksal_yuva',
     'cg7b_alan_sira', 'cg7b_donus', 'cg7b_karisik', 'cg7b_nokta', 'cg7b_uc_alan',
     'cg7c_coklu', 'cg7c_mutasyon', 'cg7c_nested', 'cg7c_ref_oku', 'cg8_struct_ref',
     'cg_c6_001_ic_ice', 'cg_c6_001_alan', 'cg_c6_001_parametre', 'cg_c011_tam32_alan',
@@ -52,6 +53,8 @@ işlev main() -> tam32 {
 }''',
 }
 RED = {
+    'secfloat': '''işlev sec() -> seçimlik<kesirli32> { ver hiç; }
+işlev main() -> tam32 { değişken x: seçimlik<kesirli32> = sec(); ver 0; }''',
     'floatalan': 'yapı F { x: kesirli32; } işlev main() -> tam32 { değişken f: F = F { x: 0.5 }; ver 0; }',
     'kirp': 'işlev main() -> tam32 { ver metin_uzunluk(metin_kirp(" abc ")); }',
 }

@@ -55,3 +55,19 @@ küresel bölgenin kapatılmasını reddetti. Tur başına iki ayrı 24 KiB
 tahsis, toplam 192 MiB. İlk ve 4.096. turda heap tepe değeri
 131.232 bayt (5.log). Her ölçümde 16 bayt tahsisi geri vermemek
 iki araçta da 262.400 bayta çıkardı, kapı reddetti (m5.log).
+
+## Ara tam takım 5
+
+Spark 537dba2e · 09.07–09.29 · `make -k -j10 --output-sync=target test_tumu_olcum`
+yerel, çıkış 0, 265 kapı, 22 dk 28 sn. Geçici dizin 0 → 0.
+18 ATLANDI satırının 12'si artımlı yapım sayacı, biri Lean açıklaması,
+beşi ≤1 GiB RAM için üst bellek deneyi. Dalga 55 korpusu iki araçta
+da geçti. Kayıtlar takım sıra numarasıyla `build/d56/takim-5.{log,txt,tsv}`.
+
+## 6. Seçimlik ve sonuç
+
+09.33 · Adsız yapı türleri, dar etiket karşılaştırmaları, sıfır
+başlatma ve null dönüşü. İlk koşuda cg_c008_sonuc_donus için FAT
+tanısı zeroinitializer gösterdi. Ekledikten sonra iki konukta 35
+program ve 3 ret geçti (6b.log). Dar etiket eşitliğini ters çevirmek
+cg_secimlik sonucunu 42 yerine 0 yaptı (m6.log).

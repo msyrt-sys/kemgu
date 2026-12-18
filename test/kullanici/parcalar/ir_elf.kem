@@ -97,6 +97,27 @@ işlev ir_tip(r: &değişken IrOkur) -> tam64 {
         eğer n<=0 { ver -1; }
         ver ir_bul(r,p,n);
     }
+    eğer ir_al(r,"{") {
+        // Adsız etiketli toplamı, tam yazımına göre bir kez kaydet.
+        değişken p: tam64=r.p-1;
+        değişken derinlik: tam64=1;
+        iken r.p<r.son ve derinlik>0 {
+            değişken c: tam32=sis_bayt_al(r.p);
+            eğer c==10 { ver -1; }
+            eğer c==123 { derinlik=derinlik+1; }
+            eğer c==125 { derinlik=derinlik-1; }
+            r.p=r.p+1;
+        }
+        eğer derinlik!=0 { ver -1; }
+        değişken n: tam64=r.p-p;
+        değişken t: tam64=ir_bul(r,p,n);
+        eğer t>=0 { ver t; }
+        eğer r.turson>=98 { ver -1; }
+        r.p=p+1;
+        t=r.turson;
+        eğer değil ir_alanlar(r,p,n) { ver -1; }
+        ver t;
+    }
     eğer ir_al(r,"void") { ver 0; }
     ver -1;
 }
@@ -152,6 +173,14 @@ işlev ir_deger(r: &değişken IrOkur,t: tam64,phi: mantıksal) -> mantıksal {
             eğer eleman<66 veya değil ir_al(r,", ptr null, i32 1) to i32)") { ver yanlış; }
             ir_anlik(r,ir_boy(r,eleman)); ver doğru;
         }
+        eğer t==65 ve ir_al(r,"null") { ir_anlik(r,0); ver doğru; }
+        eğer t>=66 ve ir_al(r,"zeroinitializer") {
+            ir_ayir(r,t);
+            ir_ekle(r,80,1); ir_ekle(r,0xc78948,3); ir_ekle(r,0xc031,2);
+            ir_ekle(r,185,1); ir_ekle(r,ir_boy(r,t),4);
+            ir_ekle(r,0xaaf3,2); ir_ekle(r,88,1);
+            ver doğru;
+        }
         eğer t>=65 { ver yanlış; }
         değişken v: tam64=ir_sabit(r);
         eğer t==32 ve (v< -2147483648 veya v>4294967295) { ver yanlış; }
@@ -191,7 +220,7 @@ işlev ir_bul(r: &değişken IrOkur,p: tam64,n: tam64) -> tam64 {
         eğer sis_alan(k,1)==n {
             değişken i: tam64=0;
             iken i<n ve sis_bayt_al(p+i)==sis_bayt_al(sis_alan(k,0)+i) { i=i+1; }
-            eğer i==n { ver t; }
+            eğer i==n ve sis_alan(k,2)>0 { ver t; }
         }
         t=t+1;
     }
@@ -201,7 +230,12 @@ işlev ir_yapi(r: &değişken IrOkur) -> mantıksal {
     değişken p: tam64=r.p;
     değişken n: tam64=ir_yapi_adi(r);
     eğer n<=0 veya r.turson>=98 veya ir_bul(r,p,n)>=0 veya değil ir_al(r," = type {") { ver yanlış; }
+    ver ir_alanlar(r,p,n) ve ir_al(r,"|");
+}
+işlev ir_alanlar(r: &değişken IrOkur,p: tam64,n: tam64) -> mantıksal {
     değişken k: tam64=ir_kayit(r,r.turson);
+    r.turson=r.turson+1;
+    kag_koy(k,2,0);
     kag_koy(k,0,p); kag_koy(k,1,n);
     değişken boy: tam64=0;
     değişken hiz: tam64=1;
@@ -222,9 +256,8 @@ işlev ir_yapi(r: &değişken IrOkur) -> mantıksal {
         son=değil ir_al(r,", ");
     }
     ir_al(r," ");
-    eğer değil ir_al(r,"}|") { ver yanlış; }
+    eğer değil ir_al(r,"}") { ver yanlış; }
     kag_koy(k,2,ir_hizala(boy,hiz)); kag_koy(k,3,hiz); kag_koy(k,4,i);
-    r.turson=r.turson+1;
     ver doğru;
 }
 
@@ -332,7 +365,8 @@ işlev ir_islem(r: &değişken IrOkur) -> tam64 {
     değilse eğer ir_al(r,"icmp ") { kosul=ir_kosul(r); eğer kosul<0 { ver -1; } }
     değilse { ver -1; }
     değişken t: tam64=ir_tip(r);
-    eğer (t!=32 ve t!=64) veya değil ir_al(r," ") veya değil ir_deger(r,t,yanlış) { ver -1; }
+    değişken dar: mantıksal=(t==1 veya t==8 veya t==16) ve (kosul==4 veya kosul==5);
+    eğer (t!=32 ve t!=64 ve değil dar) veya değil ir_al(r," ") veya değil ir_deger(r,t,yanlış) { ver -1; }
     değişken sol: tam64=r.deger;
     değişken katla: mantıksal=r.anlik ve ir_katlanir(sol);
     ir_ekle(r,80,1);
@@ -354,7 +388,9 @@ işlev ir_islem(r: &değişken IrOkur) -> tam64 {
     değilse eğer op==2 { ir_ekle(r,0xc829,2); }
     değilse eğer op==3 { ir_ekle(r,0xc1af0f,3); }
     değilse eğer op==0 {
-        ir_ekle(r,0xc839,2); ir_ekle(r,15,1); ir_ekle(r,144+kosul,1);
+        eğer t==16 { ir_ekle(r,102,1); }
+        eğer t<=8 { ir_ekle(r,0xc838,2); } değilse { ir_ekle(r,0xc839,2); }
+        ir_ekle(r,15,1); ir_ekle(r,144+kosul,1);
         ir_ekle(r,0xc0b60fc0,4); ver 1;
     } değilse eğer op>=6 {
         // İşaretsiz karşılaştırma negatif miktarı da reddeder.
