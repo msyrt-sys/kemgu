@@ -90,3 +90,9 @@ Aynı ölçüm komutu, 18 ATLANDI satırı. ARM ağ 423,008 sn ve x86 boru
 131 ayrı HTML/CSS çifti, son düğümün 13 alanı iki derleyicide
 Python'da hazırlanan beklentilerle aynı. Yüzde boy hesabına bir piksel
 eklenince rc 3.
+
+## 12 · CSS bozuk girdi taraması · 02.03
+
+59002 tohumu, 10.000 girdi. İki araçla 2,03 sn. Ayrıştırılan
+kurallar ayrıca küçük DOM'a uygulanıyor. 256 kurallı girdide 129.
+kuralı kabul eden mutasyon rc 5 verdi.

@@ -3097,4 +3097,4 @@ dalga59-html:
 .PHONY: dalga59-css
 test-dalga59: dalga59-css
 dalga59-css:
-	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t1_,$(addsuffix _test.kem,css sec stil))
+	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t1_,$(addsuffix _test.kem,css sec stil hesap css_bulanik))

@@ -1,0 +1,49 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::sinir::{ KURAL, BILDIRIM, SECICI, ALAN, STIL_IS };
+kullan test::kullanici::tarayici::css::{ css, Sayfa };
+kullan test::kullanici::tarayici::stil::{ hesapla, Stiller };
+kullan test::kullanici::tarayici::dom::{ belge, Belge };
+
+işlev dene(b: Dizi<dtam8>, d: Belge) -> tam32 {
+    değişken p: Sayfa = css(b);
+    eğer p.adim > dizi_boyut(b) veya dizi_boyut(p.kurallar) > KURAL { ver 1; }
+    için k: p.kurallar {
+        eğer dizi_boyut(k.alan) > BILDIRIM veya dizi_boyut(k.sec) > SECICI { ver 2; }
+        için a: k.alan {
+            eğer metin_uzunluk(a.icerik) > ALAN { ver 3; }
+        }
+    }
+    eğer dizi_boyut(p.kurallar) > 0 {
+        değişken r: Stiller = hesapla(d,p);
+        eğer dizi_boyut(r.liste) != dizi_boyut(d.agac) veya r.is > STIL_IS { ver 4; }
+    }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken d: Belge = belge(baytlar("<div><p class=x id=y>ş"));
+    değişken s: metin = ".x{width:5px}";
+    değişken i: tam32 = 0;
+    iken i < 8 { s = metin_birlestir(s,s); i = i+1; }
+    değişken p: Sayfa = css(baytlar(s));
+    eğer p.tani == 0 veya dizi_boyut(p.kurallar) != KURAL { ver 5; }
+    değişken on: Dizi<metin> = ["",".x{color:","/*","#y{margin:","div > p","@media{","p,","p{font-size:"];
+    değişken alfabe: metin = "p #.>{[x]}%012xy:;/*'-";
+    değişken tohum: tam64 = 59002;
+    i = 0;
+    iken i < 10000 {
+        değişken b: Dizi<dtam8> = baytlar(on[i%8]);
+        değişken j: tam32 = 0;
+        iken j < i%96 {
+            tohum = (tohum*48271)%2147483647;
+            değişken c: tam32 = (tohum%256) olarak tam32;
+            eğer i%3 != 0 { c = metin_bayt(alfabe,c%metin_uzunluk(alfabe)) olarak tam32; }
+            dizi_ekle(b,c olarak dtam8); j = j+1;
+        }
+        değişken rc: tam32 = dene(b,d);
+        eğer rc != 0 { yazdir_tam(i); ver rc; }
+        i = i+1;
+    }
+    yazdir_tam(i);
+    ver 0;
+}
