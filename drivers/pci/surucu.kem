@@ -41,8 +41,14 @@ genel işlev pci_ag_model(kim: tam64) -> tam32 {
     ver 0;
 }
 
+// 06c8 kimliği tek başına HDA yazmaçlarının kullanılabileceğini göstermez.
+// Yalnız standart HDA sınıfı uyum yoluna girer. DSP için ürün yazılımı yüklemeyiz.
+genel işlev pci_cavs_dsp(kim: tam64,sinif: tam64) -> mantıksal {
+    ver kim==0x06c88086 ve (sinif==0x040100 veya sinif==0x040380);
+}
+
 genel işlev pci_surucu(kim: tam64,sinif: tam64) -> tam32 {
-    eğer (kim&65535)==65535 { ver 0; }
+    eğer (kim&65535)==65535 veya pci_cavs_dsp(kim,sinif) { ver 0; }
     eğer (sinif&0xffff00)==0x020000 { ver pci_ag_model(kim); }
     eşleş sinif {
         0x0c0330 => { ver PCI_XHCI; }

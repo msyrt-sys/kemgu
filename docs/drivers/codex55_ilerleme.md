@@ -69,3 +69,15 @@ QMP doğrulaması dar pencerede son dosyaya kaydırır. FAT açıklamaları
 ve dalga52-token ile kullanıcı dosyasının korunması geçti (6b-*,
 6token). EBOB girdisi 30 yerine 28 olunca 6 pikseli bulunamadı
 (m6.log). [Fibonacci](dalga55_ekranlar/06_fib.png). 04.28.
+
+## 7. cAVS ve HDA
+
+dalga44-hda tabanı iki derleyicide çıkış, çift yön, kodeksiz ve
+aygıtsız açılışı geçti. Intel 06c8 için 040100 ve 040380 DSP
+sınıfları atlanıyor. 040300 mevcut süre bekçili HDA yolunda.
+dalga55-cavs, QEMU ICH9'un yalnız kimlik ve sınıf okumalarını
+değiştiriyor. İki derleyicide QMP bağlanma değeri, ESP ve veri
+raporları, HDA kodek ve çıkış yolu 3 → 2 doğrulandı. Kodek kaydını
+önce yanlışlıkla seride aradım, doğru kaynak donanım raporu
+(7b-*). DSP'yi HDA'ya bağlamak 0 yerine 97 verdi (m7.log).
+PCI saf testi de geçti. Gerçek DSP ve kodek sınanmadı. 04.31.

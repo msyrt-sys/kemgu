@@ -20,7 +20,7 @@ kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
 kullan drivers::pci::donanim::{ pci_donanim_adi, pci_bulunan, pci_beklenen, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
-kullan drivers::pci::surucu::{ pci_surucu, pci_seri_komut, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
+kullan drivers::pci::surucu::{ pci_cavs_dsp, pci_surucu, pci_seri_komut, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
@@ -6021,6 +6021,7 @@ işlev kd_pci_uart_kur() {
     }
 }
 işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim: tam64,sinif: tam64) -> metin {
+    eğer pci_cavs_dsp(kim,sinif) { ver "cAVS DSP desteklenmiyor"; }
     eğer kd_pci_ayar_kara(model,kim) { ver "açılış ayarında kapalı"; }
     güvensiz {
         eğer surucu_engelli(kd_esp_otomatik_kara,kd_pci_surucu_biti(model,kim)) {
@@ -6085,6 +6086,8 @@ işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) -
         değişken kim: tam64=kem_pci_oku32(bdf,0);
         değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
         bulunan=bulunan|pci_bulunan(kim,sinif);
+        eğer pci_cavs_dsp(kim,sinif) { dizi_ekle(satirlar,"SES cAVS DSP atlandı"); }
+        değilse eğer kim==0x06c88086 ve sinif==0x040300 { dizi_ekle(satirlar,"SES cAVS HDA uyum"); }
         değişken s: metin=metin_birlestir("PCI_AYGIT 0000:",kd_hex_n((bdf/256) olarak tam64,2));
         s=metin_birlestir(s,metin_birlestir(":",kd_hex_n(((bdf/8)%32) olarak tam64,2)));
         s=metin_birlestir(s,metin_birlestir(".",kd_hex_n((bdf%8) olarak tam64,1)));
