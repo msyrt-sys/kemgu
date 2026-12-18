@@ -81,3 +81,12 @@ raporları, HDA kodek ve çıkış yolu 3 → 2 doğrulandı. Kodek kaydını
 önce yanlışlıkla seride aradım, doğru kaynak donanım raporu
 (7b-*). DSP'yi HDA'ya bağlamak 0 yerine 97 verdi (m7.log).
 PCI saf testi de geçti. Gerçek DSP ve kodek sınanmadı. 04.31.
+
+## 8. xHCI
+
+[Kimlik, devralma ve güç riskleri](../../belgeler/G6_Mini_Donanim.md).
+Yerel pci.ids Intel 06ed kaydını doğruladı. dalga55-usb iki
+derleyici ve iki QEMU modelinde 8 kök, 2 bağlı, 8 PP açık, USBLEGSUP
+yok (8.log). PP'yi resetten çıkarmak saf testte portsc hatası verdi.
+QMP örneğinde PP'yi silmek iki turda reddedildi (m8 ve m8q).
+Gerçek G6 firmware devri ve güç durumu açık. 04.32.

@@ -45,3 +45,36 @@ yeniden saydırmaz. İki modelde de yaygın xHCI ve HDA ayrıca listelenir.
 Q35 üzerinde hem AHCI denetleyicisi hem NVMe bulunduğunda iki model
 de 1/4 alabilir. Bu satırlar PCI benzerliğini gösterir. `Makine`
 satırını SMBIOS, sürücü bağını tek tek PCI işlevleri belirler.
+
+## Comet Lake USB ve ses uyumluluğu
+
+Yerel PCI ID Project listesinin 2024.03.31 sürümünde **8086**
+üreticisi altında 06ed Comet Lake USB 3.1 xHCI ve 06c8 Comet Lake
+PCH cAVS olarak geçer. Fiziksel G6 üzerindeki PCI işlevleri henüz
+okunmadı. 06c8 için sınıf 040300 ise HDA keşfi süre bekçisiyle
+çalışır. 040100 ve 040380 için KEMGU DSP yolunu atlar. Bu seçim
+bir PCI sınıfı kuralıdır. DSP ürün yazılımının durumunu ölçmez.
+
+[xHCI devir kaydı](KEMGU_OS_Donanim_Yol_Haritasi.md),
+[xHCI §7.1 uygulaması](../test/ornekler/kem_os_x86_kabuk.kem)
+ve [PORTSC denetimleri](../tests/drivers/usb/xhci_kayit_test.kem)
+aşağıdaki ayrımı destekliyor.
+
+* **Sahiplik.** HCRST öncesi USBLEGSUP varsa işletim sistemi
+  sahiplik ister, BIOS bitini en çok 1.000 kez birer ms bekler ve
+  SMI ayarını günceller. Süre aşımında BIOS bitini kendisi temizlemeyi
+  dener. Firmware'in gerçekten çekildiği ve portların G6'da doğru
+  yönlendirildiği doğrulanmadı. G6'ya özgü bir yönlendirme yazmacı
+  varsayılmadı.
+* **Güç.** [Kök port taraması](../drivers/usb/xhci_cekirdek.kem)
+  bağlantı gördüğünde sıfırlamada PORTSC.PP bitini kurar. Gücü
+  kapalı olduğu için bağlantı göstermeyen bir port taramada
+  atlanabilir. Soğuk açılış, D3'ten dönüş ve firmware'in güç
+  kesmesi açık risklerdir. USB bellek ve klavyeyi ayrı portlarda
+  kontrol edin, görünmeyen portu ve açılış türünü kaydedin.
+* **Ölçüm.** `make -f tests/drivers/Makefile.drivers dalga55-usb`
+  QMP üzerinden iki denetleyicinin BAR'ını ve genişletilmiş
+  yetenek zincirini okur. QEMU 8.2.2'de qemu-xhci ve nec-usb-xhci
+  için iki derleyicide de sekiz kök portun sekizinde PP açıktı,
+  ikisinde bağlantı vardı. USBLEGSUP yoktu. Bu deney BIOS'un
+  sahipliği bırakmadığı koşulu veya G6 güç yönetimini kapsamaz.
