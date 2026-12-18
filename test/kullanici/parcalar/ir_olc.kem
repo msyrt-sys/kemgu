@@ -1,0 +1,46 @@
+// QEMU kâhini. Kaynak, ara dosya ve çıktı aynı konuk diskindedir.
+// Her adımı ayrı süreçte çalıştır. Çocukların stdout baytlarını değiştirme.
+işlev olc_baslat(p: tam64,yol: metin,a: metin,b: metin,cikti: metin) -> tam64 {
+    değişken fd: tam64=sis_ac(cikti,35);
+    eğer fd<0 { ver -1; }
+    eğer sis_boru(p)!=0 { sis_kapat(fd); ver -1; }
+    değişken rd: tam64=sis_alan(p,0);
+    değişken wr: tam64=sis_alan(p,1);
+    kag_koy(p,0,-1);
+    kag_koy(p,2,0); kag_koy(p,3,0); kag_koy(p,4,0);
+    eğer metin_uzunluk(a)>0 { kag_koy(p,2,sis_metin_adres(a)); kag_koy(p,3,sis_metin_adres(b)); }
+    değişken pid: tam64=sis_baslat_eslemeli(yol,p+16,p);
+    sis_kapat(wr);
+    değişken n: tam64=sis_oku(rd,p+128,4096);
+    iken n>0 {
+        eğer kag_hepsini_yaz(fd,p+128,n)!=n { n= -1; }
+        değilse { n=sis_oku(rd,p+128,4096); }
+    }
+    sis_kapat(rd);
+    değişken kapat: tam64=sis_kapat(fd);
+    eğer pid<=0 { kag_satir(tam_metin(pid)); }
+    eğer n<0 { kag_satir("aktarim hatasi"); ver -1; }
+    eğer pid<=0 veya sis_bekle(pid,p)!=0 veya kapat!=0 veya sis_alan(p,0)!=0 { ver -1; }
+    ver sis_alan(p,1);
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 { ver 1; }
+    değişken ad: metin=sis_argv(argv,1);
+    değişken p: tam64=kag_ayir(4224);
+    eğer p==0 { ver 2; }
+    değişken kaynak: metin=metin_birlestir(metin_birlestir("/ev/veri/",ad),".kem");
+    değişken on: metin=metin_birlestir("/ev/",ad);
+    değişken ir: metin=metin_birlestir(on,".ll");
+    değişken elf: metin=metin_birlestir(on,".elf");
+    değişken t: tam64=sis_tik();
+    eğer olc_baslat(p,"/ev/bin/kemgu.elf","--llvm",kaynak,ir)!=0 { ver 3; }
+    değişken sonuc: tam64=olc_baslat(p,"/ev/bin/ir.elf",ir,elf,metin_birlestir(on,".log"));
+    değişken u: tam64=sis_tik();
+    eğer sonuc==1 { ver 4; }
+    eğer sonuc!=0 { ver 5; }
+    değişken kod: tam64=olc_baslat(p,elf,"","",metin_birlestir(on,".out"));
+    değişken v: tam64=sis_tik();
+    eğer kod<0 { ver 6; }
+    kag_satir(tam_metin(u-t)); kag_satir(tam_metin(v-u)); kag_satir(tam_metin(kod));
+    ver 0;
+}

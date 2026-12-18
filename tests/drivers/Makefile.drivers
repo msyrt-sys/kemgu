@@ -2937,3 +2937,10 @@ dalga55-ir:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-ir
 _dalga55-ir: $(X86_KAHIN_ON)
 	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh ir 55
+
+.PHONY: dalga55-korpus _dalga55-korpus
+test-drivers: dalga55-korpus
+dalga55-korpus:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-korpus
+_dalga55-korpus: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
+	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh korpus 55

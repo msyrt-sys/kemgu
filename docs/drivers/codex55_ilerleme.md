@@ -21,3 +21,14 @@ konum ve IR satırı var. Yazma yalnız başarılı bağlamadan sonra başlar.
 dalga54-elf ve dalga55-ir iki derleyicide geçti (2.log). Sayılardan
 sonra satır sonunu kaldırmak her iki konukta -23 ile 0'ı birleştirdi,
 bayt karşılaştırması reddetti (m2.log). 03.55.
+
+## 3. Bağımsız korpus
+
+dalga55-korpus, iki derleyicide 12 program ve 2 ret geçti. Konak
+build/codegen --llvm + clang -O0 ile çalışma sonucunu hesaplar.
+Konuk kaynaklardan başlayarak üç süreci başlatır. FAT üzerindeki
+IR, stdout ve ELF yapısı ayrıca sınanır. İlk koşuda süreç eşlemesi
+normal dosyayı reddetti (3.log), boru üzerinden aktarım geçti (3b.log).
+Dönüş koduna bir eklemek iki turda 42 yerine 43 verdi (m3.log).
+Tam takımın boru kapısına bağlandı. Kapsam haritası 1.968 kaynak,
+köprü 236 test ve qtest geçti. 03.57.
