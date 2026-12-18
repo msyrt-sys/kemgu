@@ -45,3 +45,13 @@ Spark, `make -k -j10 --output-sync=target test_tumu_olcum`, f02b1d0d,
 İki hata da bağlantı eksikliğiydi. Sıfır tavan kayıtlarını öne aldım
 ve testleri mevcut uygulama jokerine taşıdım. calistir_kapi_yuzey
 (1983 dosya), calistir_u045_tavan ve dalga59-html geçti.
+
+Düzeltme sonrası f2d1e8e8, 01.09–01.31, 22 dk 49 sn, 264 kapı,
+rc 0. 18 ATLANDI satırının 12'si artımlı derleme, beşi düşük RAM'de
+üst bellek, biri Lean kapısının açıklaması. Geçici dizin 0 → 0.
+
+## 6 · HTML ağaç dökümü · 01.33
+
+164 ayrı elle yazılmış WHATWG örneği iki derleyicide aynı tam dökümü
+verdi. Beklenen her satır derlemeden bağımsız, başında bölüm adı var.
+Body dalını atlayan mutasyon ilk boş belgede rc 3.
