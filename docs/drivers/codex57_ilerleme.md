@@ -11,3 +11,14 @@ bm_x86 nesneleri saptandı, oluşturulup yeniden koşuldu (once2.log).
 Köprü 236 test, qtest iki araçta geçti. Self-host satırı çıkarılınca
 rapor AssertionError ile durdu (m1.log). İlk engeller 18 yapı tanımı,
 12 insertvalue ve 11 yetki tahsisi. Yapılardaki kesirli alanlar ilk hedef.
+
+## 2. Kesirli sayılar · 13.20
+
+İki araçla x86 ve ARM64 üzerinde 7 yeni program geçti (fp, fparm,
+fparms). İşlem paketi SSE2 ve ARM FP kullanıyor. Dilim başına FXSAVE64
+ve FXRSTOR64, 500.000 adımlı kesirli döngü. 10.205 ondalık örnekte
+hem kısa hem dönüşlü biçim, 4.096 mantis denendi. x86 üzerinde doğrudan
+IR 15 çalışma ve 16 ret, eski korpuslar 12 + 40 olumlu, 36 panik
+(fpiro, fpreg). Önceki float retleri olumlu örneklere taşındı.
+Çarpma yerine toplama iki konukta da 42 yerine 13 verdi (m2).
+Kısa yazdırma doğrudan IR ile sınandı. Kaynakta kesirli_metin kullanılıyor.

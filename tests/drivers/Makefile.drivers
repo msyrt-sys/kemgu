@@ -3019,3 +3019,10 @@ dalga56-oz:
 _dalga56-oz: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
 	@python3 -B tools/codex/dalga56_oz.py
 	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh oz_konuk 56
+
+.PHONY: dalga57-korpus _dalga57-korpus
+test-drivers: dalga57-korpus
+dalga57-korpus:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga57-korpus
+_dalga57-korpus: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
+	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh korpus 57

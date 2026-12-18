@@ -14,6 +14,7 @@ from dalga53_arm_llvm import elf_derle, GIRIS
 from dalga55_ir import hedef_retleri
 from dalga55_korpus import KORPUS, konak
 from dalga56_korpus import RED, kaynaklar
+from dalga57_korpus import kaynaklar as yeni_kaynaklar
 from dalga56_sinir import konak_panik, sinirlar
 from ir_calisma import calistir, hazirla
 from qemu_arm import hizlandirici
@@ -97,7 +98,7 @@ def kos(w, d, sec, cekirdek=None):
     if cekirdek is None:
         cekirdek = deney_derle(w, 'dalga52_arm_token_konuk.kem', derleyici=Path(d))
     hiz = hizlandirici()
-    yollar = [*KORPUS, *kaynaklar(w)]
+    yollar = [*KORPUS, *kaynaklar(w), *yeni_kaynaklar(w)]
     ret = []
     for ad, metin in RED.items():
         p = w / (ad + '.kem')

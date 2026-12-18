@@ -48,14 +48,14 @@ işlev arm_kopya(r: &değişken IrOkur,t: tam64,sifir: mantıksal) {
 işlev arm_oku(r: &değişken IrOkur,t: tam64) {
     eğer t<=8 { arm(r,A64_ldrb_w0_x0); }
     değilse eğer t==16 { arm(r,A64_ldrh_w0_x0); }
-    değilse eğer t==32 { arm(r,A64_ldr_w0_x0); }
+    değilse eğer t==32 veya t==33 { arm(r,A64_ldr_w0_x0); }
     değilse eğer t<=65 { arm(r,A64_ldr_x0_x0); }
     değilse { arm(r,A64_mov_x1_x0); ir_ayir(r,t); arm_kopya(r,t,yanlış); }
 }
 işlev arm_sakla(r: &değişken IrOkur,t: tam64) {
     eğer t<=8 { arm(r,A64_strb_w1_x0); }
     değilse eğer t==16 { arm(r,A64_strh_w1_x0); }
-    değilse eğer t==32 { arm(r,A64_str_w1_x0); }
+    değilse eğer t==32 veya t==33 { arm(r,A64_str_w1_x0); }
     değilse eğer t<=65 { arm(r,A64_str_x1_x0); }
     değilse { arm_kopya(r,t,yanlış); }
 }

@@ -202,7 +202,7 @@ static void g_yaz(uint64_t m, int adet, int derece, char *s)
     *s = '\0';
 }
 
-void kem_ondalik_yaz(uint64_t bit, char *s)
+static void ondalik_yaz(uint64_t bit, char *s, int ilk)
 {
     const uint64_t mutlak = bit & ~ISARET;
     if (bit & ISARET) *s++ = '-';
@@ -236,7 +236,7 @@ void kem_ondalik_yaz(uint64_t bit, char *s)
     int derece = (int)(son - bas) + ondalik_nokta - 1;
     int uzunluk = (int)(son - bas);
 
-    for (int adet = 15; adet <= 17; ++adet) {
+    for (int adet = ilk; adet <= 17; ++adet) {
         uint64_t mantis = 0, tavan = 1;
         for (int i = 0; i < adet; ++i) {
             mantis = mantis * 10 + (uint64_t)(i < uzunluk ? bas[i] - '0' : 0);
@@ -250,9 +250,13 @@ void kem_ondalik_yaz(uint64_t bit, char *s)
         int yeni_derece = derece;
         if (mantis == tavan) { mantis /= 10; ++yeni_derece; }
         g_yaz(mantis, adet, yeni_derece, s);
-        if (adet == 17 || kem_ondalik_bit(s) == mutlak) return;
+        if (adet == 6 || adet == 17 || kem_ondalik_bit(s) == mutlak) return;
     }
 }
+
+void kem_ondalik_yaz(uint64_t bit, char *s) { ondalik_yaz(bit, s, 15); }
+/* yazdir için konak printf("%g") varsayılanı altı anlamlı basamaktır. */
+void kem_ondalik_kisa(uint64_t bit, char *s) { ondalik_yaz(bit, s, 6); }
 
 #ifndef KEMGU_ONDALIK_KONAK
 extern void *kdl_global_bolge_al(void);

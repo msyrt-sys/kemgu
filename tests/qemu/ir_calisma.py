@@ -36,7 +36,10 @@ def hazirla(w, d, ortak, arm=False):
         hedef, mimari = 'aarch64-unknown-none', 'arm64'
         parcalar = [*ortak[:4], 'runtime/mimari/arm64/kullanici/ir_calisma.kem']
         dis += ('kdl_yazdir_tam', 'kdl_yazdir_tam64', 'kdl_yaz_tam', 'kdl_yaz_tam64', 'kdl_yazdir_satir')
+    kesir = {'kdl_yazdir_kesirli': ('ir_kesir_yaz', 163),
+             'kdl_kesirli_metin': ('kdl_kesirli_metin', 6663)}
     kokler = (*dis, *ozel) if arm else dis
+    kokler += ('ir_kesir_islem', *(ad for ad, _ in kesir.values()))
     kaynak = w / 'rt.kem'
     kaynak.write_bytes(b'\n'.join(Path(p).read_bytes() for p in parcalar))
     ham = w / 'rt.ham.ll'
@@ -47,6 +50,14 @@ def hazirla(w, d, ortak, arm=False):
     calistir('clang', '-target', hedef, '-ffreestanding', '-nostdlib', '-O2',
              '-mgeneral-regs-only', '-Wno-override-module', '-ffunction-sections',
              '-fdata-sections', '-c', ir, '-o', nesne)
+    # Yalnız bu sayısal paket donanım FP kullanır. Çağrı sınırı tamsayıdır.
+    ek = []
+    for ad in ('ir_kesir', 'kemgu_ondalik'):
+        ek.append(w / (ad + '.o'))
+        calistir('clang', '-target', hedef, '-ffreestanding', '-nostdlib', '-O2',
+                 '-Wall', '-Wextra', '-Werror', '-ffunction-sections', '-fdata-sections',
+                 *(('-Dsis_cik=ir_cikis',) if arm else ('-msse2', '-mno-red-zone')),
+                 '-c', 'test/kullanici/' + ad + '.c', '-o', ek[-1])
     betik = w / 'rt.ld'
     betik.write_text(f'''ENTRY(ir_kur)
 SECTIONS {{
@@ -59,7 +70,7 @@ SECTIONS {{
     ASSERT(SIZEOF(.bss) <= 4096, "BSS sayfayi asti")
     /DISCARD/ : {{ *(.note* .comment .eh_frame*) }}
 }}''', encoding='utf-8')
-    calistir('ld.lld', '--gc-sections', '-T', betik, '-o', elf, nesne,
+    calistir('ld.lld', '--gc-sections', '-T', betik, '-o', elf, nesne, *ek,
              *('--undefined=' + ad for ad in kokler))
     calistir('llvm-objcopy', '-O', 'binary', '-j', '.kod', elf, veri)
     boy = veri.stat().st_size
@@ -72,7 +83,9 @@ SECTIONS {{
     asm = w / 'rt.S'
     asm.write_text(f'.section .rodata\n.global ir_paket\nir_paket:\n.incbin "{veri.resolve().as_posix()}"\n',
                    encoding='utf-8')
-    calistir('clang', '-target', hedef, '-c', asm, '-o', w / 'paket.o')
+    calistir('clang', '-target', hedef, '-c', asm, '-o', w / 'veri.o')
+    # Sabit çözümleme üreticide, işlemler ise üretilen programda çalışır.
+    calistir('ld.lld', '-r', w / 'veri.o', *ek, '-o', w / 'paket.o')
     paket = 'leaq ir_paket(%rip), $0'
     if arm:
         paket = 'adrp $0, ir_paket\nadd $0, $0, :lo12:ir_paket'
@@ -92,7 +105,24 @@ SECTIONS {{
             imza = imza * 100 + TUR[arg.split()[0]]
         kimlik = f'r.bolge={BOLGE[ad]}; ' if ad in BOLGE else ''
         kod.append(f'    eğer ir_al(r,"{ad}(") {{ {kimlik}r.imza={imza}; ver {adres[ad]}; }}')
+    for ad, (hedef_ad, imza) in kesir.items():
+        kod.append(f'    eğer ir_al(r,"{ad}(") {{ r.imza={imza}; ver {adres[hedef_ad]}; }}')
     kod.extend(('    ver -1;', '}'))
+    kod.append(f'sabit IR_KESIR: tam64={adres["ir_kesir_islem"]};')
+    # Elle yazılmış bağın geçici yazmaçları çağrı kuralına göre belirtilir.
+    if arm:
+        cagri, cikti, a, b = 'bl ir_sabit_bit', 'x0', 'x0', 'x1'
+        gecici = [f'x{i}' for i in range(1, 19)] + ['x30']
+    else:
+        cagri, cikti, a, b = 'pushq %rbx\nmovq %rsp, %rbx\nandq $$-16, %rsp\ncall ir_sabit_bit\nmovq %rbx, %rsp\npopq %rbx', 'rax', 'rdi', 'rsi'
+        gecici = ['rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9', 'r10', 'r11']
+    bozulan = ' '.join('bozulan("~{' + x + '}")' for x in [*gecici, 'memory', 'cc'])
+    kod.extend(['çıplak işlev ir_sabit_oku(p: tam64,t: tam64) -> tam64 {',
+                '    değişken v: tam64=0;',
+                '    güvensiz { satıriçi_asm { mimari: ' + ('arm64' if arm else 'x86_64')
+                + ' şablon: r#"' + cagri + '"# çıktı("={' + cikti + '}",&v) '
+                + 'girdi("{' + a + '}",p) girdi("{' + b + '}",t) ' + bozulan + ' } }',
+                '    ver v;', '}'])
     kod.append('sabit IR_ARM: mantıksal=' + ('doğru;' if arm else 'yanlış;'))
     for simge, ad in zip(('CIK', 'SIFIR', 'KAYDIR'), ozel):
         kod.append(f'sabit IR_{simge}: tam64={adres[ad] if arm else 0};')

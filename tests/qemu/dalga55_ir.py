@@ -80,6 +80,10 @@ entry:
     denemeler['dogru'] = 42
     for ad, ifade in {
         'sabit': b'ret i32 42',
+        'kesir': b'call void @kdl_yazdir_kesirli(double 1.2345678901234567)\n'
+                 b'  call void @kdl_yazdir_kesirli(double 9.9999999e-06)\n'
+                 b'  %0 = uitofp i32 42 to float\n  %1 = fpext float %0 to double\n'
+                 b'  %2 = fptoui double %1 to i32\n  ret i32 %2',
         'katla': b'%0 = mul i32 -6, -7\n  ret i32 %0',
         # İkinci kullanım varsa tek kullanımlık RAX yolu seçilmemeli.
         'cift': b'%0 = add i32 20, 1\n  %1 = add i32 %0, %0\n  ret i32 %1',
@@ -95,6 +99,10 @@ entry:
     dizi = llvm(Path('test/cg_korpus/cg8_temel.kem'))
     metin = llvm(Path('test/cg_korpus/cg7a_uzunluk.kem'))
     bozuk = {
+        'fpbol': (dosya['kesir.ll'], b'fpext float', b'fpext double'),
+        'fptip': (dosya['kesir.ll'], b'fptoui double', b'fptoui i64'),
+        'fpus': (dosya['kesir.ll'], b'9.9999999e-06', b'9.9999999e-'),
+        'fpbit': (dosya['kesir.ll'], b'fpext float', b'bitcast float'),
         'alan': (nokta, b', i32 0, i32 1', b', i32 0, i32 2'),
         'etiket': (sec, b'{i8, i32}', b'{i8, float}'),
         'dizitur': (dizi, b'call i32 @kdl_dizi_al_tam(', b'call i32 @kdl_dizi_al_tam64('),
@@ -115,6 +123,8 @@ entry:
                 assert re.fullmatch(rb'ELF bayt, heap, tik\n(\d+\n){3}\[ir.elf pid=\d+ cikis=0\]\n', ham), (ad, ham)
             def sonuc(ham):
                 on = b'PANIK: sifira bolme\n' if ad in ('bos', 'panik') else b''
+                if ad == 'kesir':
+                    on = re.escape(b'1.23457\n1e-05\n')
                 if ad == 'yaz':
                     on = 'ölçüm\n-23\n0\n5\n'.encode()
                 assert re.fullmatch(on + fr'\[{ad}.elf pid=\d+ cikis={kod}\]\n'.encode(), ham), (ad, kod, ham)

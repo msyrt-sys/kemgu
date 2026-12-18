@@ -16,7 +16,7 @@ KORPUS = [Path('test/cg_korpus', ad + '.kem') for ad in (
     'cg_bos_donus', 'cg5_fib', 'cg5_fakt', 'cg5_gcd', 'cg5_kare',
     'cg1_bolme', 'cg1_mod', 'cg4_elseif', 'cg6_i64param', 'cg6_tam64',
 )] + [Path('test/ornekler', ad + '.kem') for ad in ('dongu_toplam', 'toplama')]
-RED = {'ret1': 'işlev main() -> tam32 { değişken x: kesirli32 = 0.5; ver 0; }',
+RED = {'ret1': 'işlev main() -> tam32 { ver arg_sayi(); }',
        'ret2': 'işlev main() -> tam32 { ver metin_uzunluk(metin_kirp(" abc ")); }'}
 
 
@@ -38,6 +38,7 @@ def kos(w, d, korpus=KORPUS, red=RED):
         elf = w / (ad + '.elf')
         derle(d, Path(kaynak), elf)
         programlar[elf.name] = elf.read_bytes()
+    etiket = '55' if korpus is KORPUS else ('57' if not red else '56')
     yollar = {f'd{i}': yol for i, yol in enumerate(korpus)}
     dosya = {ad + '.kem': yol.read_bytes() for ad, yol in yollar.items()}
     dosya.update({ad + '.kem': kaynak.encode() for ad, kaynak in red.items()})
@@ -89,8 +90,8 @@ def kos(w, d, korpus=KORPUS, red=RED):
         elf = w / (ad + '.elf')
         elf.write_bytes(icerik(fat, elf.name))
         denetle(elf)
-        print('D55' if korpus is KORPUS else 'D56', d, yol.stem, elf.stat().st_size, *sure[ad], flush=True)
-    print('DALGA55 KORPUS OK' if korpus is KORPUS else 'DALGA56 KORPUS OK',
+        print(f'D{etiket}', d, yol.stem, elf.stat().st_size, *sure[ad], flush=True)
+    print(f'DALGA{etiket} KORPUS OK',
           d, len(yollar), 'program', len(red), 'ret')
 
 

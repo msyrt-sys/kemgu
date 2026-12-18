@@ -59,8 +59,7 @@ işlev main() -> tam32 {
     eğer metin_esit(m, "Türk") { ver 1; }
     ver metin_uzunluk(m);
 }''',
-}
-RED = {
+    'tekfloat': 'işlev main() -> tam32 { değişken x: kesirli32 = 0.5; ver 0; }',
     'dizif': '''işlev main() -> tam32 {
     değişken d: Dizi<kesirli32> = [0.5];
     ver dizi_boyut(d);
@@ -70,6 +69,8 @@ işlev main() -> tam32 { değişken x: sonuç<kesirli32, tam32> = deger(); ver 0
     'secfloat': '''işlev sec() -> seçimlik<kesirli32> { ver hiç; }
 işlev main() -> tam32 { değişken x: seçimlik<kesirli32> = sec(); ver 0; }''',
     'floatalan': 'yapı F { x: kesirli32; } işlev main() -> tam32 { değişken f: F = F { x: 0.5 }; ver 0; }',
+}
+RED = {
     'kirp': 'işlev main() -> tam32 { ver metin_uzunluk(metin_kirp(" abc ")); }',
 }
 

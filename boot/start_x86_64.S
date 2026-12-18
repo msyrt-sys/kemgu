@@ -875,6 +875,10 @@ kdl_dilim_gir:
 
 .pushsection .bss
 .balign 16
+/* Yuva başına FXSAVE64 alanları (süreç ve çekirdek) ile CR0 ve CR4.
+ * 8 * (2 * 512 + 16), her alan 16 bayta hizalı. */
+.global kdl_dilim_fp
+kdl_dilim_fp: .skip 8 * 1040
 .global kdl_dilim_tablo
 kdl_dilim_tablo: .skip 2176
 .global kdl_dilim_pay

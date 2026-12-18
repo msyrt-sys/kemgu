@@ -143,6 +143,7 @@ def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=F
         ozet.update(hashlib.sha256(yol.read_bytes()).digest())
     if kaynak.stem == "ir_elf":
         ozet.update((birlesik.parent / "rt.bin").read_bytes())
+        ozet.update((birlesik.parent / "paket.o").read_bytes())
     ozet.update(modul_ozeti(birlesik).encode("ascii"))
     # Assembler bu metni doğrudan ELF'e ekler. Kaynak özeti dosyanın içeriğini kapsamaz.
     if b'.incbin "boot/masa_yardim.dat"' in birlesik.read_bytes():
