@@ -30,3 +30,15 @@ belleğini kapsar.
 Tekrar için `make -f tests/drivers/Makefile.drivers dalga56-oz` ve
 `make -f tests/drivers/Makefile.drivers dalga57-arm-oz` çalıştırın.
 IR boyları ve ret ofsetleri kaynak değiştikçe yeniden hesaplanır.
+
+## Yazmaç değişikliğinden sonra
+
+Aynı yöntemle 9. bölümde yeniden ölçüldü. İlk engel ve ofset iki
+mimaride de değişmedi. ELF₁ oluşmadı.
+
+| Konuk | Araç | IR bayt | İlk ret ms | Heap tepe bayt | clang -O0 ms | RSS medyan KiB |
+|---|---|---:|---:|---:|---:|---:|
+| x86-64 TCG | C | 605388 | 20 | 1206128 | 54,60 | 86056 |
+| x86-64 TCG | self | 605387 | 20 | 1206128 | 69,02 | 85848 |
+| AArch64 KVM | C | 532154 | 16,406 | 334384 | 81,37 | 86180 |
+| AArch64 KVM | self | 532153 | 12,104 | 334384 | 97,71 | 86008 |

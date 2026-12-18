@@ -113,3 +113,12 @@ döndürdü (m9). [Bağımsız ölçüm](dalga57_yazmac.md) RAX'a göre
 Ön uç tanı farkı üç tekrarda da gözlendi (oz9tek1–3). Aynı kaynakla
 iki ön uçta aynı tahsis paniği (oz9c). C56-003 açık. İki mimaride
 öz derleme ilk engeli değişmedi (oz9c, armoz9).
+
+## 10. Kapsam ve karşılaştırma · 14.46
+
+[Kapsam](dalga57_kapsam.md) 192 → 253. Tüm kaynaklarda %65,89,
+ön uçtan geçenlerde %71,88. 61 yeni, sıfır kayıp. Eski günlüğü
+sonuç olarak vermek eşiğe, cg1_aritmetik kabulünü iki kayıtta da
+silmek kayıp denetimine takıldı. [Öz derleme](dalga57_olcum.md) iki
+mimaride de kem_bump tanımında kaldı. [Süreler](dalga57_yazmac.md)
+yalnız örnek programın ölçümüdür.

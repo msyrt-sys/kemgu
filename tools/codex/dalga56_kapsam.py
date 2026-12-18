@@ -56,8 +56,12 @@ def rapor(once, sonra=None, dalga=56):
           'Spark üzerinde iki ayrı QEMU konuğunda C ve self-host ile kurulan `ir.elf` okur. '
           'Kabul, ELF yazımının başarıyla tamamlanmasıdır. Yürütme doğrulaması ayrı korpustadır. '
           'Ret sütununda aracın durduğu ilk satırın başı veya bağlanamayan çağrı görünür.\n')
+    if dalga == 57 and sonra:
+        print('[Öz derleme ve bellek](dalga57_olcum.md) · [Hız karşılaştırması](dalga57_yazmac.md)\n')
+        print('Her iki mimaride ilk yazılabilir küresel tanımında ret alındı. '
+              'ELF₁ üretilemediği için sabit nokta sınanamadı.\n')
     print('Tekrar için `bash tests/drivers/dalga54.sh kapsam 56 > build/tarama.log` ve '
-          '`python3 tools/codex/dalga56_kapsam.py build/tarama.log` kullanın. '
+          f'`python3 tools/codex/dalga56_kapsam.py --dalga {dalga} build/tarama.log` kullanın. '
           'İkinci günlük verilirse aynı kaynak kümesini karşılaştırır.\n')
     for ad, t in turlar.items():
         print(f'## {ad}\n')
@@ -77,6 +81,9 @@ def rapor(once, sonra=None, dalga=56):
         print(f'{len(son - ilk)} yeni kabul, {len(ilk - son)} kayıp. '
               f'Tüm kaynaklarda fark {100*(len(son)-len(ilk))/len(turlar["Önce"]):+.2f} yüzde puan.\n')
         assert not ilk - son, sorted(ilk - son)
+        if dalga == 57:
+            assert 5*len(son) > 3*len(turlar['Sonra']), 'Kabul %60 üzerinde olmalı'
+            assert not any(v.startswith('IR >') for v in turlar['Sonra'].values())
     print('## Dosyalar\n')
     print('| Kaynak | ' + ' | '.join(turlar) + ' |')
     print('|---|' + '---|' * len(turlar))
