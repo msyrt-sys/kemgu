@@ -205,9 +205,14 @@ konuğa uygulanan süre sınırından bağımsızdır. `--kapi` ile birden çok
 hedef seçilebilir. `--tur` kısa tanı koşularını seçilen hedeflerle
 sınırlar.
 
-Dalga 58'de kök liste dışındaki dokuz kapıyı taramak için Spark'ta
+Dalga 58'de kök liste dışındaki 13 kapıyı taramak için Spark'ta
 `python3 -B tests/qemu/dalga58_yuk.py` çalıştırın. İlk iki uygun CPU'da
 iki TCG konuğuyla bir tur sürer. `build/d58-yuk-*/turlar.tsv` her
 kapının dönüş kodunu, saniyeyi, CPU doluluğunu, yük doğrulamasını ve
 beklenen başarı satırlarının eksiksizliğini kaydeder. Yük altında PXE
 açılışları ve x86-64 büyük ön uç deneyleri sırayla çalışır.
+
+Alt küme için her seçimi ayrı verin. Örneğin
+`python3 -B tests/qemu/dalga58_yuk.py --kapi dalga58-pxe --kapi dalga58-g6`
+yalnız G6 kapılarını ölçer. Yüksüz yerel doğrulama için
+`make -f tests/drivers/Makefile.drivers test-dalga58` çalıştırın.

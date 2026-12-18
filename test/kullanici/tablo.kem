@@ -1,3 +1,4 @@
+kullan drivers::ekran::yuzey::{ yuzey_bagla, yuzey_satir_kodu, yuzey_satir_ac, yuzey_yaz };
 kullan drivers::ekran::pencere::{ Pencere, PencereMasa, PNC_ARKA, pnc_masa, pnc_ac, pnc_satir };
 kullan drivers::uygulama::hesap_tablo::{ HesapTablo, hesap_kur, hesap_hucre, hesap_sayi };
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
@@ -331,7 +332,7 @@ işlev ctg_veri(t: CsvTablo,sutun: tam32) -> sonuç<CsvGrafik,metin> {
     ver tamam(CsvGrafik{konum:konum,sifir:ctg_oran(0,lo,hi)});
 }
 işlev ctg_piksel(taban: tam64,x: tam32,renk: tam32) -> tam32 {
-    güvensiz { değişken p: *tam32=(taban+(x olarak tam64)*4) olarak *tam32; *p=renk; }
+    yuzey_yaz(yuzey_satir_ac(taban),x,0,renk);
     ver renk;
 }
 işlev ctg_satir(baglam: tam64,taban: tam64,p: Pencere,y: tam32) -> tam32 {
@@ -366,9 +367,11 @@ işlev ctg_goster(g: CsvGrafik,sutun: tam32) -> sonuç<mantıksal,metin> {
     eğer değil pnc_ac(&değişken m,1,64,64,512,240) veya sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 { ver hata("tablo grafik ekran"); }
     değişken baglam: tam64=0;
     güvensiz { baglam=((&g) olarak *CsvGrafik) olarak tam64; }
+    değişken tampon: tam64=yuzey_satir_kodu(yuzey_bagla(p+64,CTG_GEN olarak tam64,CTG_GEN,1,CTG_GEN),0);
+    eğer tampon==0 { ver hata("tablo grafik tamponu"); }
     değişken y: tam32=0;
     iken y<CTG_YUK {
-        pnc_satir(&m,y,p+64,ctg_piksel,baglam,ctg_satir);
+        pnc_satir(&m,y,tampon,ctg_piksel,baglam,ctg_satir);
         eğer sis_piksel_satiri(y olarak tam64,p+64,CTG_GEN olarak tam64)!=0 { ver hata("tablo grafik cizim"); }
         y=y+1;
     }

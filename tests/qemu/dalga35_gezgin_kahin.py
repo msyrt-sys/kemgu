@@ -78,6 +78,10 @@ def kos(w):
         for i, etiket in enumerate(rows):
             satir(c, 72, y(i), etiket, ODAK if i == 0 else IC)
         satir(c, 72, y(4), 'alt/', IC)
+        # İlk tam kareyi son kenar satırı da çizildikten sonra sakla.
+        bekle('Gezgin alt kenarı', lambda: alan(c, 64, 311, 480, 1),
+              lambda px: px == bytes.fromhex('72839a')*480, sure=9, surec=p)
+        (w/'ilk.ppm').write_bytes((w/'gezgin.ppm').read_bytes())
         tikla(c, 605, y(4)+8, 2)
         satir(c, 72, 74, YOL, IC)
         gir(4)
@@ -102,6 +106,8 @@ def kos(w):
         satir(c, 72, 52, 'Dosyalar', ODAK)
 
         gir(3, 1)
+        # Klavye olayı fare kuyruğundaki seçimi geçmesin.
+        satir(c, 72, y(3), rows[3], ODAK)
         c.vurus('delete')
         satir(c, 72, 288, 'Seçili girdiyi sil? E/H', IC)
         c.vurus('h')

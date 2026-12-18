@@ -1,4 +1,5 @@
 """Kök tarama listesi dışındaki Dalga 58 sürücü kapılarını aynı yükle ölç."""
+import argparse
 from contextlib import ExitStack
 import csv
 import os
@@ -15,6 +16,10 @@ KAPILAR = {
                     for kip in ('saglam', 'imza', 'imzasiz', 'govde', 'usb', 'ilk', 'isabet', 'onar', 'eski', 'koru')],
     'dalga58-g6': [('G6 şablon .* OK$', 1), ('OK$', 1)],
     'calistir_dalga29_bmp': [('QMP ekranı: 24 bit dolgu', 2)],
+    'calistir_dalga29_ciz': [('QMP ekranı: çizgi, kırpma', 2)],
+    'calistir_dalga31_x86': [('İlk kare, puan, QMP yön değişimi', 2)],
+    'calistir_dalga34_x86': [('Tablo grafiği: negatif, pozitif', 2)],
+    'calistir_dalga35_gezgin': [('GEZGIN PENCERE OK', 2)],
     'dalga42-cizim': [('DALGA42 CIZIM OK 12 kare', 2)],
     'dalga43-galeri': [('DALGA43 GALERİ OK', 2)],
     'dalga45-profil': [('DALGA45 PROFIL OK 12 kare', 2)],
@@ -29,7 +34,7 @@ def tam(ad, cikti):
         len(re.findall('^' + desen, cikti, re.M)) == n for desen, n in KAPILAR[ad])
 
 
-def tara():
+def tara(kapilar):
     os.chdir(KOK)
     cpular = sorted(os.sched_getaffinity(0))[:2]
     if len(cpular) != 2:
@@ -49,9 +54,13 @@ def tara():
         f = yonetim.enter_context((dizin / 'turlar.tsv').open('w', encoding='utf-8', newline=''))
         yaz = csv.writer(f, delimiter='\t')
         yaz.writerow(('kapı', 'make', 'süre_sn', 'doluluk', 'yük', 'tam'))
-        for ad in KAPILAR:
+        for ad in kapilar:
             log = dizin / (ad + '.log')
             komut = [*sabitle, 'make', '-j1', '-f', 'tests/drivers/Makefile.drivers', ad]
+            if ad == 'calistir_dalga31_x86':
+                komut.append('DALGA31_X86=yilan')
+            if ad == 'calistir_dalga34_x86':
+                komut.append('DALGA34_X86=tablo_grafik')
             rc, sure, oran = kapi_kos(komut, ortam, log, cpular)
             canli = all(p.poll() is None for p in yuk) and oran >= .90
             uygun = tam(ad, log.read_text(encoding='utf-8', errors='replace'))
@@ -66,4 +75,6 @@ def tara():
 
 
 if __name__ == '__main__':
-    raise SystemExit(tara())
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--kapi', choices=KAPILAR, action='append', help='Yalnız seçilen kapılarda birer tur')
+    raise SystemExit(tara(dict.fromkeys(p.parse_args().kapi or KAPILAR)))

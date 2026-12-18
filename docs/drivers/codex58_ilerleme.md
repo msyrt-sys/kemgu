@@ -218,3 +218,27 @@ ACPI → PCI 22,981 ms, PCI → USB 156,105 ms. İki araçla sağlam yol
 ve beş önbellek şekli geçti. dalga58-g6 9/9. Parçalı satır, ters zaman,
 gerileyen sayaç ve yarım son açılış sınandı. Sayaç farkı yerine son
 sayacı bölme mutasyonu kırmızı verdi.
+
+## Ek 3 · Kalan piksel yazımları
+
+| Uygulama | Önce | Sonra | Kare |
+|---|---:|---:|---|
+| ciz | 1 | 0 | [Çizim](dalga58_ekranlar/ek03_ciz.png) |
+| dosyalar | 6 | 5 | [Gezgin](dalga58_ekranlar/ek03_gezgin.png) |
+| tablo | 3 | 2 | [Grafik](dalga58_ekranlar/ek03_tablo_grafik.png) |
+| yilan | 1 | 0 | [Yılan](dalga58_ekranlar/ek03_yilan.png) |
+| 83 kaynak | 137 | 133 | Başlangıç 145 |
+
+Dört uygulamada QMP piksel modeli ve her iki aracın geçiş öncesi /
+sonrası PPM eşitliği doğrulandı. Gezgin için son hareket sırasında
+alınan görüntü değişkendi. İlk tam pencereyi alt kenar çizildikten sonra
+karşılaştırdım. Delete komutu fare seçiminin önüne geçebildiğinden
+seçili satır da komuttan önce doğrulanıyor. Tek başına 3/3 geçti.
+Çizimde bir piksel kaydırma iki araçta da yakalandı. Kullanıcı
+kaynaklarında doğrudan *tam32 veya *dtam32 piksel yazımı kalmadı.
+`make -k -j3 --output-sync=target -f tests/drivers/Makefile.drivers test-dalga58`
+ELF önbelleğiyle geçti (tum58.log).
+
+Ek yük taraması d58-yuk-mgtw3jik, iki CPU ve iki TCG konuğu, doluluk
+%100. Çizim 14,92 sn, yılan 19,51 sn, tablo 17,01 sn, gezgin 39,03 sn,
+G6 araçları 8,76 sn ve 20 PXE açılışı 643,15 sn. Altısı da geçti.
