@@ -284,6 +284,7 @@ işlev ir_cikti(r: &değişken IrOkur) -> mantıksal {
 }
 
 // İmza, dönüş türü ve en çok sekiz parametreyi taban 100'de kodlar.
+// Dönüşe bir ekle ki void baştaki sıfır olarak kaybolmasın.
 işlev ir_cagir(r: &değişken IrOkur,t: tam64) -> mantıksal {
     eğer t<0 veya değil ir_al(r," @") { ver yanlış; }
     eğer t==0 ve ir_al(r,"kdl_panik(ptr @.str.sifir_bolme_panik)") {
@@ -301,7 +302,7 @@ işlev ir_cagir(r: &değişken IrOkur,t: tam64) -> mantıksal {
         değişken bolge: tam64=ir_sayi(r);
         eğer bolge<0 veya bolge>=r.ssa veya sis_alan(r.tur,bolge)!=100 { ver yanlış; }
     }
-    değişken imza: tam64=t;
+    değişken imza: tam64=t+1;
     değişken n: tam64=0;
     iken ir_al(r,", ") {
         değişken tip: tam64=ir_tip(r);
@@ -462,7 +463,7 @@ işlev ir_govde(r: &değişken IrOkur) -> mantıksal {
 işlev ir_fonksiyon(r: &değişken IrOkur) -> mantıksal {
     r.donus=ir_tip(r);
     eğer r.donus<0 veya değil ir_al(r," @") veya r.adet>=128 { ver yanlış; }
-    değişken imza: tam64=r.donus;
+    değişken imza: tam64=r.donus+1;
     r.param=0; r.dallar=0; r.ssa=0; r.blok=1024;
     eğer ir_al(r,"main()") {
         eğer r.donus!=32 veya r.ana!=0 { ver yanlış; }

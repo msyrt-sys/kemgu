@@ -151,3 +151,12 @@ ile çalıştı. CPU 11–12 üzerinde dalga55-ir ve dalga55-usb,
 13–14 üzerinde dalga55-cavs, 15–16 üzerinde dalga55-f5, 17–18
 üzerinde dalga55-ornek geçti. İki derleyicinin ayrı sonuç
 satırları denetlendi. Kayıtlar 14-*.log ve yuk-*/make.log.
+
+## 15. Öz barındırma
+
+[Alt küme ve sınırlar](dalga55_oz_barindirma.md) yazıldı.
+İmza incelemesinde C55-001 bulundu ve giderildi. Çağrı türünü
+ve parametre sayısını bozan IR ilk olarak iki araçta da kabul
+edildi (m15.log). Düzeltmeden sonra dalga54-elf, dalga55-ir
+(8 çalışma, 3 ret), dalga55-korpus (12 program, 2 ret) geçti.
+İki derleyici aynı sonucu verdi (15.log). 05.35.

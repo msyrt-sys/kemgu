@@ -48,6 +48,22 @@ bb2:
     denemeler['yaz'] = 42
     dosya['yok.ll'] = dosya['phi.ll'].replace(b'label %bb2', b'label %bb9')
     dosya['tip.ll'] = dosya['cg6_i64param.ll'].replace(b'load i64', b'load i32')
+    # void(i32) ile i32() aynı imzaya indirgenmemeli.
+    dosya['imza.ll'] = ilk + b"""define void @is(ptr %rho, i32 %a0) noredzone {
+entry:
+  ret void
+}
+define i32 @main() noredzone {
+entry:
+  %0 = call ptr @kdl_global_bolge_al()
+  %1 = call i32 @is(ptr %0)
+  ret i32 %1
+}
+"""
+    dosya['dogru.ll'] = dosya['imza.ll'].replace(
+        b'%1 = call i32 @is(ptr %0)\n  ret i32 %1',
+        b'call void @is(ptr %0, i32 3)\n  ret i32 42')
+    denemeler['dogru'] = 42
     usb, nvme, sata = imajlar(w, {'ir.elf': (w / 'ir.elf').read_bytes()}, dosyalar=dosya)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = BoruConsole(w, q, p, ser)
@@ -63,12 +79,12 @@ bb2:
             c.run(f'calistir /ev/{ad}.elf', sonuc)
         def red(ham):
             assert ham.startswith(b'ir_elf: desteklenmeyen IR') and ham.endswith(b'cikis=1]\n'), ham
-        for ad in ('yok', 'tip'):
+        for ad in ('yok', 'tip', 'imza'):
             c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/red.elf', red)
         c.shutdown()
     fat = Fat(usb[1].read())
     assert 'RED.ELF' not in {s.upper() for s in fat.directory(fat.root)}
-    print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma, iki ret')
+    print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma, üç ret')
 
 
 if __name__ == '__main__':

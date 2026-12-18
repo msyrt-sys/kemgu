@@ -44,3 +44,13 @@ QEMU'daki ses deneyi PCI kimlik ve sınıf okumalarını değiştiriyor.
 `dalga53-llvm` ile iki konukta da beş IR ve üç tanı geçti
 (13-llvm.log). Önceki kayıttaki `kesirli32 = 0.1` ve sınır değerler
 konakla aynı çıktıyı verdi. ARM64 kontrolü bölüm 10'da geçti.
+
+## C55-001 kapandı · kullanıcı aracı işlev imzası
+
+`dalga55-ir` içindeki imza.ll bir `void @is(ptr %rho, i32 %a0)`
+tanımlayıp `call i32 @is(ptr %0)` kullanır. İlk sürümde C ve self-host
+ile kurulan ir.elf bu çağrıyı çıkış 0 ve 4.217 baytla kabul etti.
+Dönüş türü için kullanılan ilk basamak sıfır olunca parametre sayısı
+ayırt edilemiyordu. Dönüş türü artık bir fazlasıyla kodlanıyor.
+İki araç hatalı çağrıyı çıkış 1 ile reddetti, dosya oluşmadı.
+Doğru imzalı eş program ikisinde de 42 döndürdü (m15.log, 15.log).
