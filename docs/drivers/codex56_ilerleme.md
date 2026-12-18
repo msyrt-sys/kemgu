@@ -114,3 +114,12 @@ Her 72 programda yeni imaj, komutta sekiz işlemle aynı süre sınırı
 korundu (10ilk, 10). İlk ve son günlükler birlikte işlendi. Bir
 araçta Fibonacci kararını bozmak eşitlik denetimine, ikisinde birden
 bozmak gerileme denetimine takıldı (m10.py).
+
+## Ara tam takım 10
+
+10.05–10.27 · İlk yerel koşum 22 dk 41 sn, çıkış 2. Tek kırmızı
+calistir_kapi_yuzey. Yeni ARM64 çalışma zamanı dosyasıyla harita
+eskidi. `python3 -B tools/kapi/yuzey_haritasi.py --yaz` ve
+`make calistir_kapi_yuzey` geçti. 1974 izlenen .kem dosyası. Her
+iki ARM konuğunda 81 vaka ve dört hedef reddi geçti. Süre uyarıları
+ARM ağ ve x86 boru kapılarında, bütçeler değiştirilmedi (takim-10).
