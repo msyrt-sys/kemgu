@@ -1,0 +1,51 @@
+// Tohum 59001. Park-Miller çarpımı tam64 içinde. Her girdide
+// serbest baytlar, etiket alfabesi veya eksik RAWTEXT/RCDATA üret.
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::sinir::{ DERINLIK, DUGUM, BELIRTEC, NITELIK, ALAN, AD, BAYT };
+kullan test::kullanici::tarayici::html::{ tara, Akis };
+kullan test::kullanici::tarayici::dom::{ kur, Belge };
+
+işlev dene(b: Dizi<dtam8>) -> tam32 {
+    değişken a: Akis = tara(b);
+    değişken d: Belge = kur(a);
+    değişken n: tam32 = dizi_boyut(b);
+    eğer a.adim > n veya dizi_boyut(a.liste) > BELIRTEC veya d.adim > 2*n { ver 1; }
+    eğer dizi_boyut(d.agac) > DUGUM veya dizi_boyut(d.agac) < 3 { ver 2; }
+    eğer n > BAYT ve d.tani < 1 { ver 3; }
+    değişken i: tam32 = 0;
+    için x: d.agac {
+        eğer x.kat > DERINLIK veya x.ust >= i { ver 4; }
+        eğer i > 0 ve (x.ust < 0 veya x.kat != d.agac[x.ust].kat+1) { ver 5; }
+        eğer dizi_boyut(x.et.alanlar) > NITELIK veya metin_uzunluk(x.et.ad) > AD*4 { ver 6; }
+        için o: x.et.alanlar {
+            eğer metin_uzunluk(o.ad) > AD*4 veya metin_uzunluk(o.icerik) > ALAN*4 { ver 7; }
+        }
+        i = i+1;
+    }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken tohum: tam64 = 59001;
+    değişken alfabe: metin = "<>!-/= 'p&;a0#x";
+    değişken on: Dizi<metin> = ["","<p ","<script>","<textarea>","<table><td>","<!--","<b><i>","<x a='"];
+    değişken i: tam32 = 0;
+    iken i < 10000 {
+        değişken b: Dizi<dtam8> = baytlar(on[i%8]);
+        değişken j: tam32 = 0;
+        iken j < i%127 {
+            tohum = (tohum*48271)%2147483647;
+            değişken c: tam32 = (tohum%256) olarak tam32;
+            eğer i%3 != 0 { c = metin_bayt(alfabe,c%metin_uzunluk(alfabe)) olarak tam32; }
+            dizi_ekle(b,c olarak dtam8);
+            j = j+1;
+        }
+        değişken rc: tam32 = dene(b);
+        eğer rc != 0 { yazdir_tam(i); ver rc; }
+        i = i+1;
+    }
+    değişken uzun: Dizi<dtam8> = [];
+    iken dizi_boyut(uzun) <= BAYT { dizi_ekle(uzun,97 olarak dtam8); }
+    yazdir_tam(i);
+    ver dene(uzun);
+}

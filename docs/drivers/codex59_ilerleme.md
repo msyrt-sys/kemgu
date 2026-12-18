@@ -55,3 +55,9 @@ rc 0. 18 ATLANDI satırının 12'si artımlı derleme, beşi düşük RAM'de
 164 ayrı elle yazılmış WHATWG örneği iki derleyicide aynı tam dökümü
 verdi. Beklenen her satır derlemeden bağımsız, başında bölüm adı var.
 Body dalını atlayan mutasyon ilk boş belgede rc 3.
+
+## 7 · HTML bozuk girdi taraması · 01.33
+
+59001 tohumu, 10.000 girdi ve 65.537 baytlık sınır aşımı.
+Her iki araçta dalga59-html 4/4. Ağaç ebeveynleri, derinlik, boy ve
+dış döngü adımları denetlendi. İki adım sayan mutasyon rc 1.
