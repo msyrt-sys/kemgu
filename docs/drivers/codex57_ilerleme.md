@@ -168,3 +168,10 @@ mevcut UTF-8 akış aramasına geçince belge15 yeşil. Süre değişmedi.
 iki araçta da yakalandı (kok13). Beş taramada eksik iz ve %60 doluluk
 reddedildi (m13). Derleme tavanları geçti (tavan13), kapsam raporu
 yeniden üretildi ve birebir aynı kaldı (son13).
+
+## 14. Konuk araç zinciri · 15.40
+
+[Durum ve yol haritası](dalga57_oz_barindirma.md). Dört tam birim
+yeniden oluşturuldu (rapor14). x86-64 için 275, ARM64 için 198 işlev.
+Her birinde _start adını main yapan mutasyon reddedildi. Konuk ret
+ofsetleri ve boylar 9. bölümle aynı.
