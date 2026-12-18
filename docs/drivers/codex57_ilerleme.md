@@ -68,3 +68,11 @@ calistir_kapi_yuzey ve calistir_kapi_secici ayrı geçti (kapi5).
 ve belge15'te durdu. Kılavuzun gömülü dizini Markdown'dan yeniden
 üretildi. 111 konu denetimi geçti. Boru kapısında iki derleyicinin
 her biriyle 12 + 41 + 22 program çalıştı.
+
+## Ara tam takım 5 · 14.29
+
+Spark bd9f3f47, 14.06–14.29. Yerel
+`make -k -j10 --output-sync=target test_tumu_olcum` (takim5b) çıkış 0,
+1.413 sn, 264 kapı, 18 ATLANDI satırı. Geçici dizin 0 → 0.
+APIC ve çocuk süreç şemsiye bütçesi uyarıları var. Derleme tavanları
+değişmedi. İlk koşudaki üç üretilmiş dosya denetimi de geçti.
