@@ -278,3 +278,7 @@ if __name__ == '__main__':
     a=p.parse_args()
     for tur in ([a.tur] if a.tur else turlar):
         kos(a.dizin.resolve(),tur,a.metin_araci)
+    # Yönlendirilen LLVM çıktısını aynı konukta çalıştırılabilir ELF'e dönüştür.
+    if not a.tur and os.environ.get('KEMGU_QEMU_SMP', '1') == '1':
+        from dalga54_elf import kos as elf_kos
+        elf_kos(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']), BoruConsole)

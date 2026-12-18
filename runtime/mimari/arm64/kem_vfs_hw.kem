@@ -632,8 +632,9 @@ işlev av_betik(d: &değişken KabukDisk,p: &değişken AvKabuk,c: AvBetikCagri,
     } }
 }
 işlev av_uart_tus(taban: tam64) -> tam32 {
-    iken (vblk_o32(taban+24)&16)!=0 { }
-    ver vblk_o32(taban)&255;
+    değişken b: tam32=arm_seri_oku(taban);
+    iken b<0 { b=arm_seri_oku(taban); }
+    ver b;
 }
 işlev av_parola_oku(p: &değişken AvKabuk,etiket: metin) -> sonuç<metin,metin> {
     ekran_cift_yaz(etiket);
@@ -2233,8 +2234,8 @@ işlev av_kabuk(d: &değişken KabukDisk) {
     }
     uart_metin("kemgu> ");
     iken doğru {
-        eğer (vblk_o32(taban+24)&16)==0 {
-            değişken ch: tam32=vblk_o32(taban)&255;
+        değişken ch: tam32=arm_seri_oku(taban);
+        eğer ch>=0 {
             eğer ch==10 ve durum.cr { durum.cr=yanlış; }
             değilse eğer ch==10 veya ch==13 {
                 durum.cr=ch==13; uart_satir(""); kis_buf_yaz8(p,i,0);
@@ -3048,8 +3049,8 @@ işlev arf_grafik_temizle() { güvensiz {
 // Seri terminal ANSI ok tuşlarıyla gelir. Tek Esc kısa aradan sonra çıkış sayılır.
 yapı AvMedyaTusu { esc: tam32; son: tam64; cr: mantıksal; }
 işlev av_medya_tusu(d: &değişken AvMedyaTusu,taban: tam64,simdi: tam64,gecikme: tam64) -> tam32 {
-    eğer (vblk_o32(taban+24)&16)==0 {
-        değişken c: tam32=vblk_o32(taban)&255;
+    değişken c: tam32=arm_seri_oku(taban);
+    eğer c>=0 {
         değişken cr: mantıksal=d.cr; d.cr=c==13;
         eğer c==10 ve cr { ver -1; }
         eğer d.esc==1 ve c==91 { d.esc=2; ver -1; }

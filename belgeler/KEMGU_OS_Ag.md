@@ -41,7 +41,7 @@ Q35’in tanınan kök yuvalarında sürücü IOAPIC üzerinden INTx yönlendirm
 |---|---|---|
 | `8086:100e` | Intel 82540EM | Eski tanımlayıcılar, INTx veya yoklama |
 | `8086:10d3` | Intel 82574L | Eski tanımlayıcılar, kuyruk 0 ve MSI-X |
-| `8086:156f`, `8086:15b7` | Intel I219-LM (deneysel) | PCH PHY hazırlığı, ortak e1000e halkaları |
+| `8086:156f`, `8086:15b7`, `8086:0d4e`, `8086:0d4c`, `8086:0d53` | Intel I219-LM (deneysel) | PCH PHY hazırlığı, ortak e1000e halkaları |
 | `8086:10c9` | Intel 82576 | Gelişmiş tek tamponlu RX ve gelişmiş TX, kuyruk etkinleştirme, MSI-X |
 | `1af4:1000`, `1af4:1041` | VirtIO ağ | Modern PCI yetenekleri, split RX/TX kuyrukları, yoklama |
 | `10ec:8139` | Realtek RTL8139 | Klasik 8 KiB Rx halkası, dört Tx yuvası, yoklama |
@@ -55,6 +55,16 @@ RTL8139 klasik kipte 8 KiB alma halkası ve dört gönderme yuvası
 kullanır. DMA adresleri 4 GiB altında ayrılır. QEMU'da `ag phy` bağlantı
 durumunu, `donanim rapor` bağlanan sürücüyü gösterir. [QEMU RTL8139 modeli](https://github.com/qemu/qemu/blob/v8.2.2/hw/net/rtl8139.c)
 [QEMU 82574L uygulaması](https://github.com/qemu/qemu/blob/v8.2.2/hw/net/e1000e_core.c) [QEMU 82576 yazmaçları](https://github.com/qemu/qemu/blob/v8.2.2/hw/net/igb_regs.h)
+
+### G6 Mini deneysel I219-LM
+
+Comet Lake için ULP yanıt bütçesi 5 sn, sıfırlama beklemesi
+50 ms'dir (Sunrise Point 2,5 sn ve 20 ms). ME geçerliyse K1
+ayarını firmware'e bırakmak için yalnız MAC sıfırlanır. ME yoksa
+ortak MDIO yolu ve FWSM izni geçerlidir. EECD otomatik yüklemesi
+100 ms içinde tamamlanmazsa başlatma durur. İki yolda da doğrudan
+flash erişimi yoktur. Bunlar [G6](G6_Mini_Donanim.md) için fiziksel
+ölçüm bekleyen tercihlerdir.
 
 ### M900 Tiny I219-LM ile 82574L karşılaştırması
 

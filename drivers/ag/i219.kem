@@ -1,4 +1,4 @@
-// I219-LM (Sunrise Point): MAC MMIO yazmaçları ve PHY MDIO komutları.
+// I219-LM (Sunrise Point ve deneysel Comet Lake): MAC MMIO yazmaçları ve PHY MDIO komutları.
 genel sabit I219_MDIC: tam64=0x20;
 genel sabit I219_EXTCNF_CTRL: tam64=0x0f00;
 genel sabit I219_H2ME: tam64=0x5b50;
@@ -43,4 +43,26 @@ genel işlev i219_sifirlama_hazirligi() -> Dizi<I219Yazac> {
     ver [I219Yazac {ofset:216,deger:0xffffffff},
          I219Yazac {ofset:256,deger:0},
          I219Yazac {ofset:1024,deger:8}];
+}
+
+// Süreler fiziksel ölçüm bekleyen üst sınırlardır. K1'i yöneten ME varsa
+// Comet Lake PHY'yi sıfırlamadan MAC'i yenile. Flash'a doğrudan erişme.
+genel işlev i219_sifirlama(kusak: tam32, ctrl: tam64, fwsm: tam64) -> Dizi<I219Yazac> {
+    eğer kusak!=1 ve kusak!=2 { ver []; }
+    değişken izin: tam64=fwsm;
+    eğer kusak==2 ve (fwsm&I219_FW_GECERLI)!=0 { izin=0; }
+    ver [I219Yazac {ofset:0,deger:i219_sifirla_sozcugu(ctrl,izin)}];
+}
+genel işlev i219_ulp_tur(kusak: tam32) -> tam32 {
+    eğer kusak==2 { ver 500; }
+    ver 250;
+}
+genel işlev i219_phy_us(kusak: tam32) -> tam32 {
+    eğer kusak==2 { ver 50000; }
+    ver 20000;
+}
+// EECD.AUTO_RD tamamlanmadan Comet Lake RAL/RAH değerleri kullanılamaz.
+genel işlev i219_nvm_maske(kusak: tam32) -> tam64 {
+    eğer kusak==2 { ver 512; }
+    ver 0;
 }

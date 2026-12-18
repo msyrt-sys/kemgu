@@ -26,12 +26,7 @@ dd if=build/m900-tiny.img of=/dev/sdX bs=4M conv=fsync status=progress
 
 ## İlk açılış kontrol listesi
 
-- [ ] `build/m900-tiny.img` imajını oluşturun. [USB imajı](#usb-imajı) bölümündeki aygıt denetimini tamamlayın.
-- [ ] [BIOS](#bios) ayarlarını kontrol edin. F12 menüsünde önce dağıtım USB'sinin UEFI girdisini seçin. Kurulumdan sonra kurulu KEMGU hedefini kendi UEFI girdisinden açın.
-- [ ] [Sihirbazda](#kurulu-sistemde-ilk-açılış-sihirbazı) Türkçe dili, klavye düzenini ve UTC farkını onaylayın. İlk yönetici gerekiyorsa hesap adını girin ve parolanın yıldızlarla gösterildiğini kontrol edin.
-- [ ] DHCP veya ağınız için hazırlanmış statik profili seçin. Çevrimdışı ilk açılış için DHCP'yi seçip güncelleme kaynağını boş bırakabilirsiniz. Son ekranda **Enter** ile kaydedin.
-- [ ] [Ekran ayarlarında](#çözünürlüğü-seçme-ve-geri-alma) UEFI kipini önizleyin. Görüntüyü okuyabiliyorsanız 15 saniye içinde **Enter** ile onaylayın. Görüntü kaybolursa süre dolunca önceki kipin geri gelmesini bekleyin.
-- [ ] Kapatıp yeniden açın. Hesapla oturum açın ve klavye, saat farkı ve çözünürlüğü doğrulayın. Açılış veya görüntü sorunu varsa [tanı kaydını](#tanıyı-başka-bilgisayarda-okuma) saklayın.
+[M900 ve G6 ortak kontrol listesini](KEMGU_OS_Gercek_Donanim_Kilavuzu.md#mini-masaüstünde-ilk-deneme) izleyin.
 
 Çevrimdışı kurulum ve ilk oturum akışı, sanal SATA diski ve USB klavye ile C ve self-host QEMU imajlarında doğrulandı. Geliştirme bilgisayarında aynı QEMU sınamasını çalıştırabilirsiniz.
 
@@ -63,6 +58,8 @@ kararırsa 15 saniye bekleyin. Canlı kip değişimi yapılamıyorsa onaylı
 kip bir sonraki UEFI açılışında devreye girer.
 
 ![QEMU masaüstünde çözünürlük onay sayacı](../docs/drivers/dalga53_ekranlar/09_gop_onizleme.png)
+
+<a id="m900-guncelleme"></a>
 
 ## İlk ağ güncellemesi ve geri dönüş
 
@@ -114,7 +111,7 @@ python3 tools/amt/m900.py sol M900_YONETIM_ADRESI
 
 ## Açılış kipi ve tanı dosyaları
 
-M900 imajı üç saniye boyunca bir UEFI menüsü gösterir. Normal açılış için bekleyin veya 1'e basın. 2 güvenli kipi seçer. GOP, PS/2, USB klavye ve fare ile SATA AHCI üzerinden açılabilirsiniz. Ağ, ses, PCI seri ve ek çekirdekler kapalı olur. 3 ayrıntılı tanıyı etkinleştirir. 4, firmware tarafından ayrılan 256 KiB üzerinde iki desenli bellek denemesi çalıştırır ve sonucu açılış günlüğüne ekler. Seçim yalnız o açılış için geçerlidir.
+M900 imajı üç saniye boyunca bir UEFI menüsü gösterir. Normal açılış için bekleyin veya 1'e basın. 2 güvenli kipi seçer. GOP, PS/2, USB klavye ve fare ile SATA AHCI üzerinden açılabilirsiniz. Ağ, ses, PCI seri ve ek çekirdekler kapalı olur. 3 ayrıntılı tanıyı etkinleştirir. 4, firmware tarafından ayrılan 256 KiB üzerinde iki desenli bellek denemesi çalıştırır ve sonucu açılış günlüğüne ekler. 1–4 yalnız o açılış için geçerlidir. **5** ile [kalıcı seri konsolu](KEMGU_OS_Kullanici_Kilavuzu.md#seri-konsol) seçin.
 
 Açılış günlüğü, aynı sürücü aşamasında art arda iki yarım açılış
 gösterirse üçüncü açılış o sürücüyü devre dışı bırakır ve masaüstünde

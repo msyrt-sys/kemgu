@@ -18,9 +18,9 @@ kullan drivers::ag::virtio_pci::{ vnic_ozellik, vnic_bildirim };
 kullan drivers::ag::arayuz::{ AgArayuz, ag_pci_model, ag_model_adi };
 kullan drivers::ekran::girdi::{ girdi_bas, girdi_kod };
 kullan drivers::girdi::seri_tus::{ SeriTus, seri_tus_yeni, seri_tus_bayt };
-kullan drivers::pci::donanim::{ pci_donanim_adi, pci_m900_tiny, pci_m900_aygit_adi };
+kullan drivers::pci::donanim::{ pci_donanim_adi, pci_bulunan, pci_beklenen, pci_m900_aygit_adi };
 kullan drivers::ag::rtl8139::{ RTL_RCR, RTL_TCR, RTL_RX_BOY, RTL_TX_BAS, RTL_RX_KOPYA, rtl_rx_boyu, rtl_rx_ilerle };
-kullan drivers::pci::surucu::{ pci_surucu, pci_i219_deneysel, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
+kullan drivers::pci::surucu::{ pci_surucu, pci_seri_komut, pci_i219_deneysel, pci_i219_kusak, PCI_XHCI, PCI_NVME, PCI_AHCI, PCI_HDA, PCI_AC97, PCI_UART };
 kullan drivers::kripto::rastgele_x86::{ rastgele_x86_kaynak, rastgele_x86_donanim_baytlari, RASTGELE_RDRAND, RASTGELE_RDSEED };
 kullan drivers::ag::eth::{ eth_mac_yaz, eth_mac, eth_yaz, eth_tur };
 kullan drivers::uygulama::bul::{ satirda_bul, bul_harf } olarak kilavuz_ara;
@@ -55,7 +55,7 @@ kullan drivers::ortak::bayt::{ imza_esit } olarak kur_bayt;
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
 kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
 kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu, e1k_link_mbps, e1k_phy_bmsr_istek };
-kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_sifirla_sozcugu, i219_phy_ulp_ayar, i219_guc_cevrimi, i219_sifirlama_hazirligi, I219Yazac };
+kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_phy_ulp_ayar, i219_guc_cevrimi, i219_sifirlama_hazirligi, i219_sifirlama, i219_ulp_tur, i219_phy_us, i219_nvm_maske, I219Yazac };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
@@ -3806,14 +3806,14 @@ işlev ag_i219_phy_ulp(bar: tam64) -> mantıksal {
     }
     ver ag_i219_mdic(bar,doğru,31,0)>=0 ve oldu;
 }
-işlev ag_i219_hazirla(bar: tam64) -> sonuç<mantıksal,metin> {
+işlev ag_i219_hazirla(bar: tam64,kusak: tam32) -> sonuç<mantıksal,metin> {
     değişken fwsm: tam64=kem_mmio_oku32(bar+I219_FWSM);
     ag_i219_kayit("FWSM",fwsm);
     eğer (fwsm&I219_FW_GECERLI)!=0 {
         değişken adres: tam64=bar+I219_H2ME;
         kem_mmio_yaz32(adres,i219_me_ulp_iste(kem_mmio_oku32(adres)));
         ag_i219_kayit("H2ME ULP isteği",kem_mmio_oku32(adres));
-        fwsm=ag_i219_bekle(bar+I219_FWSM,I219_ULP_TAMAM,0,250,10000);
+        fwsm=ag_i219_bekle(bar+I219_FWSM,I219_ULP_TAMAM,0,i219_ulp_tur(kusak),10000);
         kem_mmio_yaz32(adres,i219_me_ulp_bitir(kem_mmio_oku32(adres)));
         ag_i219_kayit("FWSM ULP sonucu",fwsm);
         eğer (fwsm&I219_ULP_TAMAM)!=0 { ver hata("I219 ME ULP zaman asimi"); }
@@ -3825,12 +3825,16 @@ işlev ag_i219_hazirla(bar: tam64) -> sonuç<mantıksal,metin> {
     }
     için yazac: i219_sifirlama_hazirligi() { kem_mmio_yaz32(bar+yazac.ofset,yazac.deger); }
     kem_bekle_us(10000);
-    değişken ctrl: tam64=i219_sifirla_sozcugu(kem_mmio_oku32(bar),kem_mmio_oku32(bar+I219_FWSM));
-    ag_i219_kayit("CTRL sıfırlama",ctrl);
-    kem_mmio_yaz32(bar,ctrl);
-    kem_bekle_us(20000);
+    // ME iznini beklemeden sonra, sıfırlamadan hemen önce yeniden oku.
+    için yazac: i219_sifirlama(kusak,kem_mmio_oku32(bar),kem_mmio_oku32(bar+I219_FWSM)) {
+        ag_i219_kayit("CTRL sıfırlama",yazac.deger);
+        kem_mmio_yaz32(bar+yazac.ofset,yazac.deger);
+    }
+    kem_bekle_us(i219_phy_us(kusak));
     ag_i219_birak(bar);
     eğer (ag_i219_bekle(bar,0x84000000,0,100,1000)&0x84000000)!=0 { ver hata("I219 CTRL zaman asimi"); }
+    değişken nvm: tam64=i219_nvm_maske(kusak);
+    eğer nvm!=0 ve (ag_i219_bekle(bar+16,nvm,nvm,100,1000)&nvm)==0 { ver hata("I219 NVM yuklenmedi"); }
     eğer değil ag_i219_kilitle(bar) { ver hata("I219 sifirlama sonrasi SWFLAG alinamadi"); }
     değişken phy: tam32=ag_i219_mdic(bar,yanlış,2,0);
     ag_i219_birak(bar);
@@ -3864,7 +3868,7 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                     kgun_ilet("I219-LM (deneysel)",1);
                     eğer kem_mmio_oku64(p+32)<I219_FWSM+4 { ver hata("I219 BAR0 dar"); }
                     kem_pci_yaz16(bdf,4,(eski|2)&65531);
-                    eşleş ag_i219_hazirla(bar) {
+                    eşleş ag_i219_hazirla(bar,pci_i219_kusak(kimlik)) {
                         hata(e) => { kem_pci_yaz16(bdf,4,eski&65531); ver hata(e); }
                         tamam(v) => {}
                     }
@@ -6001,14 +6005,15 @@ işlev kd_pci_uart_kur() {
         değişken i: tam64=0;
         iken i<pci_bar_sayi {
             değişken p: tam64=pci_bar_tablo+i*40; i=i+1;
-            eğer kem_mmio_oku64(p+8)==0 ve (kem_mmio_oku64(p+16)&1)!=0 ve kem_mmio_oku64(p+32)>=8 {
+            eğer kem_mmio_oku64(p+8)==0 ve kem_mmio_oku64(p+32)>=8 {
                 değişken bdf: tam32=kem_mmio_oku64(p) olarak tam32;
                 değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&0xffffff;
                 değişken port: tam64=kem_mmio_oku64(p+24);
-                eğer port>=256 ve port<=65528 ve pci_surucu(kem_pci_oku32(bdf,0),sinif)==PCI_UART {
+                değişken komut: tam32=pci_seri_komut(kem_mmio_oku64(p+16),port,kem_mmio_oku64(p+32));
+                eğer komut!=0 ve pci_surucu(kem_pci_oku32(bdf,0),sinif)==PCI_UART {
                     değişken eski: tam32=kem_pci_oku16(bdf,4);
-                    kem_pci_yaz16(bdf,4,eski|1);
-                    eğer kem_uart_pci_kur(port olarak tam32) { kd_pci_uart_secili=bdf+1; ver; }
+                    kem_pci_yaz16(bdf,4,eski|komut);
+                    eğer kem_uart_pci_kur(port) { kd_pci_uart_secili=bdf+1; ver; }
                     kem_pci_yaz16(bdf,4,eski);
                 }
             }
@@ -6024,7 +6029,7 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim:
         eğer model==PCI_UART {
             eğer kd_pci_uart_secili==bdf+1 { ver "bağlı"; }
             eğer kd_pci_uart_secili!=0 { ver "başka PCI seri port seçildi"; }
-            ver "PCI seri G/Ç BAR veya 16550 karalama yazmacı yok";
+            ver "PCI seri BAR veya 16550 karalama yazmacı yok";
         }
         eğer (model>=1 ve model<=4) veya model==8 {
             eğer bdf+1==ag_pci_secili { ver "bağlı"; }
@@ -6074,10 +6079,12 @@ işlev kd_pci_bag_durum(d: &KabukDisk,x: &XhciDurum,bdf: tam32,model: tam32,kim:
         _ => { ver "sürücü yok"; }
     }
 }
-işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) {
+işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) -> tam32 {
+    değişken bulunan: tam32=0;
     için bdf: kem_pci_islevler() {
         değişken kim: tam64=kem_pci_oku32(bdf,0);
         değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
+        bulunan=bulunan|pci_bulunan(kim,sinif);
         değişken s: metin=metin_birlestir("PCI_AYGIT 0000:",kd_hex_n((bdf/256) olarak tam64,2));
         s=metin_birlestir(s,metin_birlestir(":",kd_hex_n(((bdf/8)%32) olarak tam64,2)));
         s=metin_birlestir(s,metin_birlestir(".",kd_hex_n((bdf%8) olarak tam64,1)));
@@ -6124,6 +6131,7 @@ işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) {
             i=i+1;
         }
     }
+    ver bulunan;
 }
 işlev kd_firmware_dizgi(adres: tam64) -> metin {
     değişken s: metin="";
@@ -6136,7 +6144,7 @@ işlev kd_firmware_dizgi(adres: tam64) -> metin {
     }
     ver s;
 }
-işlev kd_firmware_rapor(satirlar: Dizi<metin>) {
+işlev kd_firmware_rapor(satirlar: Dizi<metin>,bulunan: tam32) {
     değişken a: tam64=kem_pvh_bilgi();
     eğer kem_mmio_oku64(a+328)!=1 { ver; }
     değişken uretici: metin=kd_firmware_dizgi(a+336);
@@ -6145,7 +6153,7 @@ işlev kd_firmware_rapor(satirlar: Dizi<metin>) {
     dizi_ekle(satirlar,metin_birlestir("SMBIOS üretici ",uretici));
     dizi_ekle(satirlar,metin_birlestir("SMBIOS model ",model));
     dizi_ekle(satirlar,metin_birlestir("SMBIOS BIOS ",bios));
-    eğer pci_m900_tiny(uretici,model) { dizi_ekle(satirlar,"MAKINE Lenovo ThinkCentre M900 Tiny (10FL)"); }
+    pci_beklenen(uretici,model,bulunan,satirlar);
     değişken n: tam64=kem_mmio_oku64(a+528);
     değişken i: tam64=0;
     iken i<n ve i<64 {
@@ -6166,14 +6174,14 @@ işlev kd_cpu_kimlik() -> metin {
     güvensiz { ver kd_tamsayi(s,smp_cevrimici olarak tam64); }
 }
 işlev kd_donanim_ayrinti(d: &KabukDisk,x: &değişken XhciDurum,satirlar: Dizi<metin>,canli: mantıksal) {
-    kd_pci_rapor_ayrinti(d,x,satirlar);
+    değişken bulunan: tam32=kd_pci_rapor_ayrinti(d,x,satirlar);
     // Grafik çağrısı ses denetleyicisini sıfırlamadan ve PHY komutu vermeden raporlar.
     eğer canli {
         hda_rapor(satirlar);
         eşleş ag_phy_satir() { hata(e)=>{} tamam(s)=>{ dizi_ekle(satirlar,s); } }
     }
     dizi_ekle(satirlar,kd_cpu_kimlik());
-    eğer uefi_mi() { kd_firmware_rapor(satirlar); }
+    eğer uefi_mi() { kd_firmware_rapor(satirlar,bulunan); }
     için a: x.aygitlar { eğer a.yuva!=0 {
         değişken k: metin=kd_tamsayi(kd_tamsayi("USB_AYGIT",a.yuva olarak tam64),a.kimlik.sinif olarak tam64);
         dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(k,a.port olarak tam64),a.ust olarak tam64));
@@ -9876,6 +9884,21 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
     eğer metin_uzunluk(ad)==0 veya (onay ve sil) { ver hata("kur [--onayla | --sil] [--sifreli] <nvmeN|sataN>"); }
     eğer d.kok<0 { ver hata("kur: acilis bolumu bilinmiyor"); }
     değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
+    // Boş hedefler bağlama tablosunda görünmez. Kurulumla aynı sırayı kullan.
+    eğer bm_esit(arg,"--liste") {
+        değişken nv: tam64=0; değişken sa: tam64=0; değişken i: tam32=0;
+        için a: d.aygitlar {
+            değişken tur: metin=kd_tur(a);
+            değişken no: tam64 = -1;
+            eğer bm_esit(tur,"nvme") { no=nv; nv=nv+1; }
+            değilse eğer bm_esit(tur,"sata") { no=sa; sa=sa+1; }
+            eğer no>=0 ve i!=kok.indeks ve blok_sektor(a.aygit)==512 {
+                ekran_cift_yaz(kd_tamsayi(metin_birlestir(tur,tam_metin(no)),blok_kapasite(a.aygit)));
+            }
+            i=i+1;
+        }
+        ver tamam(doğru);
+    }
     eşleş kd_disk_aygiti(d,ad) { hata(e)=>{ver hata(e);} tamam(i)=>{
         eğer i==kok.indeks { ver hata("kur: acilis diskine kurulum reddedildi"); }
         değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);

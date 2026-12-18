@@ -31,6 +31,22 @@ COM2 adresi 760'tır. `KABUK_HAZIR` satırından sonra kabuk komut alır.
 Yazdığınız satırı ok tuşlarıyla düzenleyebilir, istemde Ctrl+C ile
 temizleyebilirsiniz. Seri konsol UTF-8 Türkçe metni alır ve yazar.
 
+x86 UEFI menüsünde **5** tuşu çekirdek konsolunu sırayla otomatik
+(COM ve PCI), yalnız COM1, yalnız PCI seri veya kapalı yapar. Enter
+ile devam edin. Tercih açılış ESP'sinde `EFI/KEMGU/SERI.CFG` dosyasına
+yazılır. Kaydetme başarısızsa seçim yalnız bu açılışta geçerlidir.
+Menü için `EFI/KEMGU/AYAR.TXT` içinde `acilis_menu=1` kullanın. Güvenli
+kipte PCI seri çalışmaz. Yerel klavyeyle otomatiğe dönebilirsiniz.
+
+Otomatik veya PCI seri seçiliyken firmware PCI seri aygıtını sunuyorsa
+SOL oturumunda da üç saniye içinde **1** veya **Enter** ile normal,
+**2** ile güvenli, **3** ile ayrıntılı açılışı seçin. **4** belleği
+sınar. **5** konsol tercihini değiştirir ve süreyi yeniden başlatır.
+COM1 veya kapalı kaydederseniz sonraki açılışta SOL menüsüne erişmek
+için önce yerel klavyeden otomatik seçin. `surucu_kapali=sol` yazılıysa
+menü PCI seri girişini kullanmaz.
+Firmware ve menü iletileri çekirdek seçiminin dışındadır.
+
 <!-- dalga36-kapi: tests/drivers/uart/dalga36_pty_qemu.py -->
 ```text
 echo Ağaç İş
@@ -193,6 +209,13 @@ Kurulum tamamlanınca USB'yi çıkarıp iç diskten açın.
 ```text
 kur nvme0
 ```
+
+İkinci M.2 diski için önce `kur --liste` çalıştırın. Çıktıdaki adın
+yanında 512 baytlık sektör sayısı vardır. Boş diskler de görünür.
+`nvme1` o açılışta tanınan ikinci NVMe aygıtıdır. Fiziksel yuva
+numarası ve algılama sırası farklı olabilir. Hedefin kimliğini
+doğrulayamıyorsanız kurulum yapmayın. İkinci aygıtın boş ve doğru
+hedef olduğunu doğruladıysanız `kur nvme1` kullanın.
 
 AHCI diskine kurulumda aygıt adını `sata0` olarak seçin.
 
@@ -593,7 +616,8 @@ yuvarlanır. Alt normal sayılar ve işaretli sıfır korunur.
 `--llvm`, tip denetiminden geçen kaynağın x86_64 LLVM IR metnini
 standart çıktıya yazar. `>` ile dosyaya kaydedip Düzenle'de
 inceleyebilirsiniz. Çıktı `.ll` uzantılı LLVM IR metnidir.
-`kesirli32` sabitlerinin derleme anında hesaplanması konukta tanı ile durur.
+Sonlu `kesirli32` sabitleri de derlenir. Örneğin `0.1` değeri tek
+duyarlığa yuvarlanır. İki aday eşit uzaklıktaysa son biti çift olan seçilir.
 
 Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
 `kemgu.elf` programı `/bin`, çalışma dizini, `/KEMGU` ve
@@ -3692,7 +3716,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
-| `kur` | kur [--onayla veya --sil] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
+| `kur` | kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. kur [--onayla veya --sil] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
 | `yedekle` | yedekle [--deflate] [--artimli USB-taban.zip] USB-yeni.zip [/ev/dizin ...] ile yedekler. --deflate sıkıştırma oranını ve süreyi bildirir. |
 | `yedek_liste` | yedek_liste USB-yedek.zip arşivin CRC'sini denetler ve üyeleri gösterir. |
 | `yedek_zamanla` | yedek_zamanla gunluk veya haftalik USB-dizini YYYY-AA-GG SS:DD:SN ya da iptal. |

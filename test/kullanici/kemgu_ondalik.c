@@ -260,7 +260,7 @@ extern char *kdl_bolge_ayir(void *bolge, long long boy);
 extern void kdl_yazdir_hata(const char *metin);
 extern void sis_cik(long long kod);
 
-const char *kdl_ondalik_bicimle(const char *s)
+const char *kdl_kesirli_metin(uint64_t bit)
 {
     char *sonuc = kdl_bolge_ayir(kdl_global_bolge_al(), 32);
     if (!sonuc) {
@@ -268,7 +268,12 @@ const char *kdl_ondalik_bicimle(const char *s)
         sis_cik(1);
         return "";
     }
-    kem_ondalik_yaz(kem_ondalik_bit(s), sonuc);
+    kem_ondalik_yaz(bit, sonuc);
     return sonuc;
+}
+
+const char *kdl_ondalik_bicimle(const char *s)
+{
+    return kdl_kesirli_metin(kem_ondalik_bit(s));
 }
 #endif
