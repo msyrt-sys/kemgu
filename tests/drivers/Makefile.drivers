@@ -2974,3 +2974,10 @@ dalga55-usb:
 _dalga55-usb: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/xhci_kayit_test.kem tests/drivers/usb/xhci_port_bekleme_test.kem
 	@bash tests/drivers/dalga54.sh usb 55
+
+.PHONY: dalga56-korpus _dalga56-korpus
+test-drivers: dalga56-korpus
+dalga56-korpus:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga56-korpus
+_dalga56-korpus: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
+	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh korpus 56

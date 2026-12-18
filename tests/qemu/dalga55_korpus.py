@@ -17,7 +17,7 @@ KORPUS = [Path('test/cg_korpus', ad + '.kem') for ad in (
     'cg1_bolme', 'cg1_mod', 'cg4_elseif', 'cg6_i64param', 'cg6_tam64',
 )] + [Path('test/ornekler', ad + '.kem') for ad in ('dongu_toplam', 'toplama')]
 RED = {'ret1': 'işlev main() -> tam32 { değişken x: kesirli32 = 0.5; ver 0; }',
-       'ret2': 'işlev main() -> tam32 { ver metin_uzunluk("abc"); }'}
+       'ret2': 'işlev main() -> tam32 { ver metin_uzunluk(metin_kirp(" abc ")); }'}
 
 
 def konak(w, kaynak):
@@ -30,7 +30,7 @@ def konak(w, kaynak):
     return r.returncode, r.stdout
 
 
-def kos(w, d):
+def kos(w, d, korpus=KORPUS, red=RED):
     programlar = {}
     for ad, kaynak in [('kemgu', 'test/kullanici/kemgu.kem'),
                        ('ir', 'test/kullanici/parcalar/ir_elf.kem'),
@@ -38,9 +38,9 @@ def kos(w, d):
         elf = w / (ad + '.elf')
         derle(d, Path(kaynak), elf)
         programlar[elf.name] = elf.read_bytes()
-    yollar = {f'd{i}': yol for i, yol in enumerate(KORPUS)}
+    yollar = {f'd{i}': yol for i, yol in enumerate(korpus)}
     dosya = {ad + '.kem': yol.read_bytes() for ad, yol in yollar.items()}
-    dosya.update({ad + '.kem': kaynak.encode() for ad, kaynak in RED.items()})
+    dosya.update({ad + '.kem': kaynak.encode() for ad, kaynak in red.items()})
     beklenen = {ad: konak(w, yol) for ad, yol in yollar.items()}
     assert any(cikti for _, cikti in beklenen.values())
     usb, nvme, sata = imajlar(w, programlar, dosyalar=dosya)
@@ -55,11 +55,11 @@ def kos(w, d):
             c.run('calistir /ev/bin/olc.elf ' + ad, sonuc)
         def ret(ham):
             assert re.fullmatch(rb'\[olc.elf pid=\d+ cikis=4\]\n', ham), ham
-        for ad in RED:
+        for ad in red:
             c.run('calistir /ev/bin/olc.elf ' + ad, ret)
         c.shutdown()
     fat = Fat(usb[1].read())
-    for ad in RED:
+    for ad in red:
         assert ad.upper() + '.ELF' not in {s.upper() for s in fat.directory(fat.root)}
         assert icerik(fat, ad + '.log').startswith(b'ir_elf: desteklenmeyen IR\n')
     for ad, yol in yollar.items():
@@ -70,8 +70,9 @@ def kos(w, d):
         elf = w / (ad + '.elf')
         elf.write_bytes(icerik(fat, elf.name))
         denetle(elf)
-        print('D55', d, yol.stem, elf.stat().st_size, *sure[ad], flush=True)
-    print('DALGA55 KORPUS OK', d, len(yollar), 'program', len(RED), 'ret')
+        print('D55' if korpus is KORPUS else 'D56', d, yol.stem, elf.stat().st_size, *sure[ad], flush=True)
+    print('DALGA55 KORPUS OK' if korpus is KORPUS else 'DALGA56 KORPUS OK',
+          d, len(yollar), 'program', len(red), 'ret')
 
 
 if __name__ == '__main__':

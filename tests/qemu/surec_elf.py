@@ -133,6 +133,8 @@ def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=F
     for yol in (birlesik, Path(arac(derleyici)), Path(arac("build/kemgu")), baglayici,   # Windows: .exe (arac/PATHEXT)
                 Path("test/strip_defined_declares.awk"), Path(__file__)):
         ozet.update(hashlib.sha256(yol.read_bytes()).digest())
+    if kaynak.stem == "ir_elf":
+        ozet.update((birlesik.parent / "rt.bin").read_bytes())
     ozet.update(modul_ozeti(birlesik).encode("ascii"))
     # Assembler bu metni doğrudan ELF'e ekler. Kaynak özeti dosyanın içeriğini kapsamaz.
     if b'.incbin "boot/masa_yardim.dat"' in birlesik.read_bytes():
@@ -194,6 +196,10 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
         if kemgu_araci:
             ek += (kemgu_arac_rt, KEMGU_METIN_ABI)
         birlesik.write_bytes(b"".join(Path(p).read_bytes() for p in (*ORTAK, *ek, kaynak)))
+        if Path(kaynak).stem == "ir_elf":
+            from ir_calisma import hazirla
+            with birlesik.open("ab") as f:
+                f.write(hazirla(w, derleyici, ORTAK))
         linker = Path("linker/user-x86_64.ld")
         if eski:
             # Dalga 13'ün sabit giriş, heap ve argc adresleriyle bir ET_EXEC üret.
@@ -267,6 +273,8 @@ def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, ke
         ir.write_bytes(kod)
     ir_nesne(ir, nesne)
     nesneler = [nesne]
+    if Path(kaynak).stem == "ir_elf":
+        nesneler.append(ir.parent / "paket.o")
     if kemgu_araci:
         nesneler.extend(kemgu_arac_nesneleri(derleyici, ir.parent))
     subprocess.run([

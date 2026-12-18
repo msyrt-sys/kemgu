@@ -12,3 +12,14 @@ aynı, 49 kabul. İlk denemede /ram üzerindeki beşinci çıktı tanısız
 çıkış 1 verdi. Kapı sonucu reddetti. Ayrı FAT imajında /ev kullanınca
 her ret tanısıyla ölçüldü (1b.log). Self-host satırını silme mutasyonu
 raporu AssertionError ile durdurdu (m1.out).
+
+## 2. Metin ve kullanıcı çalışma zamanı
+
+08.55 · Köprü 236 test, qtest ve kapı kapsamı geçti. KEMGU çalışma
+zamanının gerekli işlevleri ir.elf içine bağlanıyor. Adres ve imzalar
+aynı derlemeden alınır. Dalga 55'in uzunluk reddi artık olumlu
+korpusta, olumsuz eşinde desteklenmeyen metin_kirp var. C ve self-host
+ile dalga55-ir, dalga55-korpus ve dalga56-korpus geçti (2.log).
+Yeni 7 program ve 1 ret var. Satır sonunu boşluğa değiştirmek iki
+FAT çıktısında da metin.kem karşılaştırmasını bozdu (m2.log).
+Önbelleğe birleşik kaynak ile çalışma zamanı baytları girer.
