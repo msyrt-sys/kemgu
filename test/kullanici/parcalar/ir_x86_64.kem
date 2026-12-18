@@ -16,7 +16,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         eğer a==0 { oku=yanlış; }
         n=n+a;
     }
-    eğer sis_kapat(fd)<0 veya n>65536 { ver 1; }
+    eğer sis_kapat(fd)<0 { ver 1; }
+    eğer n>65536 { kag_satir("ir_elf: IR 65536 bayti asiyor"); ver 1; }
     n=ir_uret(p,n,elf);
     eğer n<=0 { ver 1; }
     değişken yol: metin=sis_argv(argv,2);

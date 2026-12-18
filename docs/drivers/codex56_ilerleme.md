@@ -207,3 +207,13 @@ F7 tıklaması, temiz dosya, kaydedilmemiş dosya, desteklenmeyen IR,
 çıktı ve kalıcı simge iki araçta geçti. Önceki masaüstü kaynağını
 kullanmak F5 imleç sınamasını kırdı (e2*, me2). Kılavuz, dizin ve
 yerleşik yardım doğrulandı.
+
+## Ek 3. Gerçek konukta öz derleme denemesi
+
+11.58 · [Öz derleme](dalga56_oz_barindirma.md). İki araçta tek
+parça T002, bağımlılığı kurulan tam kaynakta ön uç tahsis paniği,
+konakta üretilen IR'da açık 64 KiB reddi. Alt işlev gerçek konukta
+42 döndü. Tam sınırdaki geçerli girdi bayt bayt aynı ELF'i verdi.
+Üst sınırı bir bayt daraltma mutasyonu ikisinde de reddedildi
+(e3a, e3b, e3c, me3). Dalga 43 envanterindeki görev listesine
+dc0fedd4 eklendi ve lint geçti. Görev dosyası değişmedi.

@@ -63,3 +63,28 @@ dönüşümleri, bit işlemleri, küresel veri ve değer içine alan ekleme
 ayrı engellerdir. Dizi eleman boyu için tanınan sabit `ptrtoint`
 kalıbı genel dönüşümü karşılamaz. Çalışma paketi ve asm bağları
 da hâlâ konakta clang ve ld.lld ile hazırlanır.
+
+## Konukta gerçek derleme denemesi
+
+Ek 3, yazmaç iyileştirmesinden sonraki sürüm. Tekrar için
+`make -f tests/drivers/Makefile.drivers dalga56-oz` çalıştırın.
+İki konukta da QEMU kapanınca FAT üzerindeki bağımlılık ve çıktılar okundu.
+
+1. Tek başına 42.177 baytlık parça ilk olarak `T002 24 15` verir.
+   Konuk tanılarının tamamı konak self-host ile aynıdır.
+2. Birleşik kaynak, C paketi ile 121.307, self-host paketi ile 121.308
+   bayttır. `drivers/ag/bayt.kem` eksikken ilk ret `T040 1092 1`.
+   Modül `/ev/veri/drivers/ag/bayt.kem` konumuna kopyalandığında
+   her iki konukta ön uç `PANIK: dizi buyutulemedi (tahsis basarisiz)`
+   yazdı. Ölçüm aracı derleme aşamasından 3 ile döndü. ELF oluşmadı.
+3. Konak C ve self-host kendi paketleri için sırasıyla 488.596 ve
+   501.573 bayt IR ve 264 işlev üretti. İki paketi de self-host ile
+   çevirdiğimizde 501.572 ve 501.573 baytlık IR'lar çıktı. Bu girdiler
+   konukta `ir_elf: IR 65536 bayti asiyor` tanısı ve 1 ile reddedildi.
+4. Parçadan değişiklik yapılmadan okunan `ir_hizala` işlevi, yalnız
+   `ir_hizala(39, 6)` çağıran main ile konukta 7.161 bayt IR üretti.
+   Program iki konukta ve clang ile 42 döndürdü. IR satır sonlarıyla
+   tam 65.536 bayta doldurulduğunda da aynı ELF elde edildi.
+
+Bu deneme kullanıcı programının bir işlevini doğruluyor. Kendi
+üreticisini baştan sona üretebilen bir konuk henüz yok.
