@@ -122,3 +122,11 @@ sonuç olarak vermek eşiğe, cg1_aritmetik kabulünü iki kayıtta da
 silmek kayıp denetimine takıldı. [Öz derleme](dalga57_olcum.md) iki
 mimaride de kem_bump tanımında kaldı. [Süreler](dalga57_yazmac.md)
 yalnız örnek programın ölçümüdür.
+
+## Ara tam takım 10 · 15.09
+
+Spark 8ca23e6b, 14.46–15.09. Yerel
+`make -k -j10 --output-sync=target test_tumu_olcum` (takim10)
+çıkış 0, 1.367 sn, 264 kapı ve 18 ATLANDI satırı. Geçici dizin 0 → 0.
+Boru içinde Dalga 57 korpusu iki araçta 23 program. APIC ve çocuk
+süreç şemsiye bütçesi uyarıları sürdü.
