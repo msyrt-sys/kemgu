@@ -156,3 +156,19 @@ başarı kaydını silmek ayrı ayrı reddedildi (p1–p3, m12.py).
 Altı ACPI açılışı ve on karşılaştırma çifti. MWAIT doğrulanamadı.
 Eksik tur, %1,01 ve sıfır pay mutasyonlarının altısı da reddedildi
 (13.log, m13.py). [Sayısal sonuçlar](codex56_bulgular.md).
+
+## 14. Yük taraması
+
+11.07–11.21 · Spark, seçili kapı başına bir tur, ikişer TCG yük
+konuğu. `yuk-taramasi` ile düzenleyici (7–8, 20 QEMU, %100),
+ARM ağ ve IR (9–10, 516 QEMU, %99,3) geçti. Boruda her iki derleyici
+son dört örneğin birleşik 15 sn komut sınırına takıldı. Dalga 56
+grubu ikiye inince boru da geçti (5–6, 20 QEMU, %100). Süre
+sınırı değişmedi. Üç geçerli kayıtta da QEMU izini kaldırma ve %60
+doluluk mutasyonları reddedildi (14-5b, 14-7, 14-9, m14.py).
+
+Aynı `dalga48_yuk.yuk_konuklari` ve `kapi_kos` ile ek kapılar iki
+derleyicide de yeşil. CPU 11–12 IR ve bölge, 13–14 sınır, 15–16
+F5, 17–18 örnekler. 17–18 ilk açılışta yük eşiği sağlanmadan
+durduruldu, tekrar geçerli. Tüm ek ölçümlerde doluluk ≥%99,9
+(14-11, 14-13, 14-15, 14-17b).

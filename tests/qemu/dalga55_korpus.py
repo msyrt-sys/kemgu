@@ -48,8 +48,10 @@ def kos(w, d, korpus=KORPUS, red=RED):
         ret_ir[ad] = llvm(kaynak)
     # Kısa gruplar klavye maliyetini düşürür. Her satır ayrı süreçtir.
     gruplar = []
-    for i in range(0, len(yollar), 4):
-        grup = list(yollar)[i:i+4]
+    # Dalga 56'da dört büyük örnek iki CPU'luk yükte komut süresini aşıyor.
+    adet = 4 if korpus is KORPUS else 2
+    for i in range(0, len(yollar), adet):
+        grup = list(yollar)[i:i+adet]
         betik = f'olc{i}.ks'
         dosya[betik] = ''.join(f'calistir /ev/bin/olc.elf {ad}\n' for ad in grup).encode()
         gruplar.append((betik, grup))
