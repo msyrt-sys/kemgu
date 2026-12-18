@@ -34,3 +34,14 @@ mevcut KEMGU çalışma zamanından geliyor. Sahip bölge ve gizli rho
 negatif ve genişlik kadar kaydırma ölçüldü. Konak SIGABRT sonucu
 128 + 6 olarak karşılaştırıldı. İndisi bir fazla yazmak her iki
 konukta -1 yerine 0 verdi ve tanı denetimi durdu (m3.log).
+
+## 4. Yapılar
+
+09.04 · Adlandırılmış yapılar, hizalı alanlar, kopya, parametre ve
+çağıranın çerçevesine dönüş eklendi. İlk seçimdeki genel Kutu tanımları
+float içerdiğinden reddedildi (4.log). Desteklenen iç içe yapıları ve
+ayrı bir float alan reddini ölçtüm. İkinci alan yerine ilkini okumak
+cg7b_alan_sira sonucunu iki konukta 42 yerine 80 yaptı (m4.log).
+Dalga 54 ELF, Dalga 55 IR ve iki derleyicide 31 program, 2 ret,
+28 panik geçti (4.log ve 4c.log). Yapı dizisi için dört sınır ihlali
+ve geçerli al/yaz aynı değişiklikte.
