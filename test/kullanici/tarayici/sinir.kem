@@ -1,0 +1,9 @@
+// T1 bütçeleri. Bayt sınırı kod noktalarına dönüşümden önce uygulanır.
+genel sabit BAYT: tam32 = 65536;
+genel sabit AD: tam32 = 64;
+genel sabit ALAN: tam32 = 512;
+genel sabit NITELIK: tam32 = 16;
+genel sabit BELIRTEC: tam32 = 4096;
+genel sabit DUGUM: tam32 = 2048;
+genel sabit DERINLIK: tam32 = 48;
+genel sabit BICIM: tam32 = 8;

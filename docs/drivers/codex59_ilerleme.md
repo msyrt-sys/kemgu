@@ -24,3 +24,10 @@ Parola komut satırından kaldırıldı. Sadece yerel test verisi kullanıldı.
 
 İki belgede giriş, klavye ve SOL uyarısı denetlendi. F6 → F9
 mutasyonu yakalandı. Üç komutun --help çıktısı parola seçeneği içermiyor.
+
+## 4 · HTML belirteçleri ve Unicode · 00.43
+
+dogrula.sh html_test iki derleyicide geçti. Bozuk UTF-8, NUL, geçersiz
+ve taşan sayısal başvuru, ilk öznitelik, eksik tırnak, RAWTEXT, RCDATA
+ve yorumlar sınandı. 21 adın kodu Python html.unescape ile denetlendi.
+Sıfır başvurusunu kabul eden mutasyon çıkış 2 verdi.

@@ -1,0 +1,17 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::html::{ Akis, tara, nitelik };
+
+işlev main() -> tam32 {
+    // WHATWG Tokenization, Character references. Python chr(0x1f642), chr(0xfffd).
+    değişken a: Akis = tara(baytlar("<!DOCTYPE html><!-- x > --><P A='a&amp;b' a=2>ş&#x1f642;&#0;&#55296;&#99999999999999;</P>"));
+    eğer dizi_boyut(a.liste) != 3 veya değil metin_esit(nitelik(a.liste[0],"a"),"a&b") { ver 1; }
+    eğer değil metin_esit(a.liste[1].yazi,"ş🙂���") veya değil a.liste[2].kapat { ver 2; }
+    a = tara(baytlar("<script>a</scripted><p></SCRIPT><style>&amp;</style><title>x<b>&gt;</title>"));
+    eğer dizi_boyut(a.liste) != 7 veya değil metin_esit(a.liste[5].yazi,"x<b>>") { ver 3; }
+    değişken b: Dizi<dtam8> = [255,0,195,65];
+    a = tara(b);
+    eğer değil metin_esit(a.liste[0].yazi,"���A") { ver 4; }
+    a = tara(baytlar("<a href='eksik"));
+    eğer a.tani == 0 veya dizi_boyut(a.liste) != 0 { ver 5; }
+    ver 0;
+}
