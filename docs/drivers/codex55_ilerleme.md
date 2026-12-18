@@ -99,3 +99,10 @@ dalga54-g6, dalga55-cavs ve dalga55-usb iki derleyicide geçti (9.log).
 Eski rapor kabul edildi. Eksik, yinelenen ve denetim karakterli
 özetler reddedildi. Alan sırasını ve sayısını denetlememek ilk bozuk
 özeti geçirdiği için test kırmızı oldu (m9.log). 04.35.
+
+## 10. ARM64 fizibilitesi
+
+[Karar ve ölçüm](dalga55_arm64.md). calistir_kem_os_arm geçti.
+Model B KVM iki derleyicide yedi IR ve iki ret doğruladı. Giriş
+kopyasında hedefi x86_64 yapmak ilk IR karşılaştırmasında reddedildi
+(10-*, m10). ARM64 ELF üretimi uygulanmadı. 04.36.
