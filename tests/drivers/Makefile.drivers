@@ -3040,3 +3040,10 @@ dalga57-derle:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga57-derle
 _dalga57-derle: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
 	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh derle 57
+
+.PHONY: dalga57-ayikla _dalga57-ayikla
+test-drivers: dalga57-ayikla
+dalga57-ayikla:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga57-ayikla
+_dalga57-ayikla: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
+	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh ayikla 57

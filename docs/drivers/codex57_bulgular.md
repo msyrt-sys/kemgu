@@ -3,7 +3,7 @@
 ## Öz derleme
 
 İki mimaride de `@kem_bump = internal global i64 0` ilk engel.
-x86-64'te 21.111, AArch64'te 20.520 bayt ofset. ELF₁ yok.
+Son ölçümde x86-64'te 21.601, AArch64'te 20.933 bayt ofset. ELF₁ yok.
 Bu üreticide yazılabilir veri bölümü, `_start` girişi ve yeterli
 simge kapasitesi de eksik. [Deney](dalga57_oz_barindirma.md)
 ve [ölçümler](dalga57_olcum.md) ilk ret ile sınırlı.

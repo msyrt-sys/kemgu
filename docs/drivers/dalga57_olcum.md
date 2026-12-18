@@ -42,3 +42,16 @@ mimaride de değişmedi. ELF₁ oluşmadı.
 | x86-64 TCG | self | 605387 | 20 | 1206128 | 69,02 | 85848 |
 | AArch64 KVM | C | 532154 | 16,406 | 334384 | 81,37 | 86180 |
 | AArch64 KVM | self | 532153 | 12,104 | 334384 | 97,71 | 86008 |
+
+## Ek havuzdan sonra
+
+Hata ayıklama desteğini içeren araçla tekrar ölçüldü. İlk ret aynı
+küreselde, x86-64'te 21601, AArch64'te 20933 bayt ofsetinde.
+Konak nesneleri sırasıyla 183104 ve 145504 bayt. ELF₁ üretilemedi.
+
+| Konuk | Araç | IR bayt | İlk ret ms | Heap tepe bayt | clang -O0 ms | RSS medyan KiB |
+|---|---|---:|---:|---:|---:|---:|
+| x86-64 TCG | C | 624367 | 20 | 1225104 | 68,94 | 86184 |
+| x86-64 TCG | self | 624366 | 20 | 1225104 | 69,49 | 85984 |
+| AArch64 KVM | C | 550083 | 13,288 | 334384 | 97,27 | 86192 |
+| AArch64 KVM | self | 550082 | 13,024 | 334384 | 99,69 | 86152 |

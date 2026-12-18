@@ -126,3 +126,11 @@ MWAIT görülmedi. C53-002 ve fiziksel doğrulama bekleyenler açık.
 %0,00717 (en çok %0,00777), self için %0,00721 (en çok %0,00876)
 ölçtü. Toplam açılış medyan farkları +%11,68 ve −%5,15.
 Toplam sürede %1 sınırı bu ölçümden çıkarılamaz.
+
+### C56-003 için ek havuz sonrası tekrar
+
+Tam birimler C ve self paketlerinde 139.716 ve 139.715 bayt oldu.
+Ortak girintisiz 104.678 baytlık kaynakta iki konukta da tahsis reddi
+tekrarlandı. Her iki konak derleyicisinde özgün ve sadeleştirilmiş
+kaynağın IR eşitliği sınandı. Arka uç deneyi kendi tam IR'ını ayrı
+aldı. [Son ölçümler](dalga57_olcum.md).

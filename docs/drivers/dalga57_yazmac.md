@@ -13,7 +13,7 @@ sabitler eski yoldan geçer.
 
 ## Aynı konukta karşılaştırma
 
-Spark, QEMU TCG. `make -f tests/drivers/Makefile.drivers dalga56-yazmac`.
+9. bölüm, hata ayıklama desteğinden önce. Spark, QEMU TCG. `make -f tests/drivers/Makefile.drivers dalga56-yazmac`.
 Sırayı değiştirerek her sürümü beş kez çalıştırır. Yığın için IR_YAZMAC,
 RAX için yalnız IR_KISA kapalıdır. Aynı kaynak 2 milyon turda 32 milyon
 toplama yapar. Her ELF 42 döndürür, çıktı ve IR konakla aynıdır.
@@ -30,3 +30,17 @@ ELF boyları sırasıyla C'de 21.184, 20.946, 20.722 bayt, self'te
 medyanları 390 ve 400 ms idi. Bu değerlere göre azalma %46,15 ve
 %57,50. İki dalganın çalışma zamanı paketleri farklıdır. Bu sonuçlar
 yalnız bu döngüyü ölçer. ARM64'te süre karşılaştırması yapılmadı.
+
+## Ek havuzdan sonraki tekrar
+
+Aynı beş tur, hata ayıklama seçeneği kapalı. Tüm çıktılar ve 42
+dönüş kodu korundu. Karşılaştırma aynı çalışma zamanı içinde yapıldı.
+
+| Araç | Yığın ms | RAX ms | Kısa sabit ms | RAX'a göre medyan azalma |
+|---|---|---|---|---:|
+| C | 640,610,610,610,610 | 390,400,400,390,390 | 170,160,170,170,170 | %56,41 |
+| self | 630,640,630,630,640 | 400,400,390,400,400 | 170,160,160,170,170 | %57,50 |
+
+ELF boyları C'de 22.160, 21.922, 21.698 bayt ve self'te 20.688,
+20.450, 20.226 bayt. İlk iki sütunun medyanları son sürümde farklı
+olsa da kısa sabitlerle iki aracın medyanı da 170 ms.

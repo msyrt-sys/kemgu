@@ -207,3 +207,20 @@ Dalga 56'da tamamlanmıştı. İki araçta [tanı](dalga56_ekranlar/17_tani.png)
 ilk hataya atlama, sonuç ekranı, Shift+F5 ve ret geçti (ek2).
 Beklenen imleci bir sütun sağa kaydırınca her iki QMP kâhini de
 hücre uyuşmazlığını saptadı (mek2). İkinci bir atlama yolu eklenmedi.
+
+## Ek 3. Simge tablosu ve panik tanısı · 17.06
+
+x86-64 için `kemgu derle --ayikla x.kem` ve `ir --ayikla x.ll x.elf`.
+İlk sıfıra bölmede main görünüyordu. Ön ucun doğrudan panik çağrılarında
+da işlev adını kaydedince üç hesap ve yardımcıdan dönen bir main
+doğrulandı. İki ret, FAT ve llvm-nm denetimi geçti. İşlev adresini
+bir bayt kaydıran mutasyon yakalandı. Normal kipin panik tanıları
+korundu. Yardım, kılavuz, haritalar ve lint geçti (fkem, kson, lintson).
+
+Eşzamanlı koşularda konakta panik üretmesi beklenen programlar 5 sn
+sınırına takıldı. Sınırı değiştirmeden ayrı ayrı üç kez iki araçta da
+geçti (ayikla5–7, mek3c1–3, sinirson1–3, armsonk1–3). x86-64'te
+44 panik, 19 IR ve 43 ret, ARM64'te 121 vaka ve 19 biçim/hedef
+reddi. Kapsam tablosu birebir aynı (son56kapsam). Son [süreler](dalga57_yazmac.md)
+ve [öz derleme](dalga57_olcum.md) yenilendi (yson, son56oz_konuk,
+armfinal, f14). Kendi tam IR'ında iki hedef yine kem_bump'ta kaldı.

@@ -40,7 +40,7 @@ def hazirla(w, d, ortak, arm=False):
         dis += ('kdl_yazdir_tam', 'kdl_yazdir_tam64', 'kdl_yaz_tam', 'kdl_yaz_tam64', 'kdl_yazdir_satir')
     kesir = {'kdl_yazdir_kesirli': ('ir_kesir_yaz', 163),
              'kdl_kesirli_metin': ('kdl_kesirli_metin', 6663)}
-    kokler = (*dis, *ozel) if arm else dis
+    kokler = (*dis, *ozel) if arm else (*dis, 'ir_izle', 'ir_tani')
     kokler += ('ir_kesir_islem', *(ad for ad, _ in kesir.values()))
     kaynak = w / 'rt.kem'
     kaynak.write_bytes(b'\n'.join(Path(p).read_bytes() for p in parcalar))
@@ -112,6 +112,8 @@ SECTIONS {{
     for ad, (hedef_ad, imza) in kesir.items():
         kod.append(f'    eğer ir_al(r,"{ad}(") {{ r.imza={imza}; ver {adres[hedef_ad]}; }}')
     kod.extend(('    ver -1;', '}'))
+    for sabit, ad in [('IZ', 'ir_izle'), ('TANI', 'ir_tani')]:
+        kod.append(f'sabit IR_{sabit}: tam64={0 if arm else adres[ad]};')
     kod.append(f'sabit IR_KESIR: tam64={adres["ir_kesir_islem"]};')
     # Elle yazılmış bağın geçici yazmaçları çağrı kuralına göre belirtilir.
     if arm:

@@ -687,6 +687,13 @@ olmalıdır. Kaynağın yanına `x.elf` yazılır. Programı çalıştırmak iç
 `.ll` dosyasını bitince siler. Çıktı dizini yazılabilir olmalıdır.
 Derleme için kaynak yolunu da verebilirsiniz.
 
+x86-64 üzerinde hata ayıklarken **kemgu derle --ayikla x.kem**
+kullanın. ELF içinde işlev adlarını adreslerle eşleyen bir simge
+tablosu oluşur. Sıfıra bölme, geçersiz kaydırma ve dizi sınırı
+paniklerinde tanının altında `Islev: hesap` gibi bir satır görünür.
+Program yine 134 koduyla durur. IR dosyanız hazırsa
+`ir --ayikla x.ll x.elf` de aynı bilgiyi ekler.
+
 Kaynak örneklerini konukta bir klasöre çıkarmak için `--ornekler`
 kullanın. Komut `temel.kem` ve `sayac.kem` ile birlikte on F5 örneği kurar.
 `kare.kem` iki kez kare alır (81), `ebob.kem` ortak böleni bulur (6),
@@ -3670,7 +3677,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
 | `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü, tek başına Super masaüstü aramasını açar. Dosyalar ve Düzenle içinde Ctrl+Shift+O son dosyaları listeler. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Son PNG panoya alınır ve Dosyalar içinde Ctrl+V ile yapıştırılır. Hesap makinesi ve Görev yöneticisi menüden açılır. Tanı açıkken Günlükler, ESP açılış kayıtlarını ve UDP durumunu gösterir. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
-| `kemgu` | kemgu derle x.kem aynı dizine x.elf yazar. Var olan x.elf ve x.ll korunur. kemgu --ornekler dizin örnek kaynakları kurar. |
+| `kemgu` | kemgu derle [--ayikla] x.kem aynı dizine x.elf yazar. --ayikla işlev adlarını ekler. Var olan x.elf ve x.ll korunur. kemgu --ornekler dizin örnek kaynakları kurar. |
 | `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |

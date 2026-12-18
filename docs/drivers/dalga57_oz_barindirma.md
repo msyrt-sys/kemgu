@@ -1,7 +1,7 @@
 # Dalga 57 · Konukta kaynaktan ELF'e
 
 **Kullanıcı programları konukta derlenip çalışabiliyor. Üretici henüz
-kendisini derleyemiyor.** 9. bölümün iki araçlı deneyinde de ilk ret
+kendisini derleyemiyor.** Son deneyde her iki araçta ilk ret
 `@kem_bump = internal global i64 0`. İlk kuşak ELF oluşmadığı için
 ikinci ve üçüncü kuşaklar arasında eşitlik ölçülmedi.
 
@@ -26,7 +26,7 @@ zamanı paketi hâlâ konak derlemesine bağlıdır.
 | [x86-64 kabul](dalga57_kapsam.md) | 192 → 253 / 384, %65,89. 32 ön uç reddi, 99 üretici reddi. |
 | Konuk kaynak → IR → ELF → çalıştırma | 12 + 41 + 23 olumlu program, 3 ret ve 44 panik. ARM64'te toplam 121 vaka. |
 | Doğrudan x86-64 IR | 19 çalıştırma, 43 ret. Başarısız çevirilerde FAT'ta kısmi çıktı yok. |
-| [Süre](dalga57_yazmac.md) | Toplama döngüsünde kısa sabitler aynı pakette RAX sürümüne göre %52,27 ve %57,50 süre kazandırdı. |
+| [Süre](dalga57_yazmac.md) | Son toplama döngüsü ölçümünde kısa sabitler aynı pakette RAX sürümüne göre süreyi %56,41 ve %57,50 azalttı. |
 
 Kabul sayısı çalıştırılan program sayısından ayrıdır. Tarama konakta
 üretilmiş IR ile başlar. 14 ret görev başlatma çağrısında, 11 ret
@@ -39,19 +39,19 @@ güvenilmeyen girdiler için doğrulama garantisi vermez.
 bağımsız program değildir. Yardımcı tanımlar olmadan T002 verir.
 Öz derleme girdisi, kullanıcı aracında gerçekten kullanılan hedefe
 özgü tam birimin `build/codegen --llvm` çıktısıdır. Aşağıdaki
-boyutlar 9. bölümden sonra ölçüldü. C ve self sütunları, çalışma
+boyutlar hata ayıklama desteği eklendikten sonra ölçüldü. C ve self sütunları, çalışma
 zamanı paketini kuran aracı gösterir.
 
 | Hedef | C IR bayt | self IR bayt | İlk ret ofseti | İşlev | Küresel | asm | inttoptr / ptrtoint |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| x86-64 | 605388 | 605387 | 21111 | 275 | 6 | 7 | 134 / 93 |
-| ARM64 | 532154 | 532153 | 20520 | 198 | 11 | 6 | 129 / 90 |
+| x86-64 | 624367 | 624366 | 21601 | 280 | 6 | 7 | 134 / 93 |
+| ARM64 | 550083 | 550082 | 20933 | 203 | 11 | 6 | 129 / 90 |
 
 x86-64 girişinde 16 KiB parçalar tek arabelleğe okunur. Dosya üst
 sınırı 2 MiB, ELF üst sınırı 266.240 bayttır. 131.073 baytlık geçerli
 girdi kısa sürümle aynı ELF'i verdi. ARM64 öz deneyinde 704 KiB giriş
 alanı kullanıldı. İki hedefte de 65.536. ofsetteki bozuk satır
-reddedildi. 41 alanlı IrOkur artık 64 alanlık kayda sığıyor.
+reddedildi. IrOkur artık 64 alanlık kayda sığıyor.
 [Ölçümler](dalga57_olcum.md) ret anına kadardır.
 
 ## Sonraki doğrulama adımları
@@ -84,3 +84,9 @@ x86-64 kabuğunda `kemgu derle x.kem` aynı dizine `x.elf` üretir.
 girmez. Dalga 57 tek komut kâhininde iki araçla da üretilen program
 3.75 yazdı ve 42 döndürdü. Kaynak, mevcut ara dosya ve hedef
 korundu. Bu kolaylık üreticinin kendi IR'ındaki engeli gidermez.
+
+`kemgu derle --ayikla x.kem` ve `ir --ayikla x.ll x.elf` x86-64
+çıktısına ELF simge tablosu ekler. İşlevlerin giriş adresleri
+`llvm-nm` ile okunabilir. Panik tanısının ardından etkin işlevin
+adı yazılır. Bu kip satır numarası veya çağrı yığını üretmez.
+Seçenek verilmezse panik tanısı konakla aynı kalır.

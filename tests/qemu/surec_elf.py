@@ -85,7 +85,7 @@ def cekirdek_sembolleri():
     return adlar
 
 
-def denetle(elf):
+def yuklemeyi_denetle(elf):
     veri = elf.read_bytes()
     if len(veri) < 64:
         raise ValueError("ELF başlığı eksik")
@@ -117,6 +117,11 @@ def denetle(elf):
         raise ValueError("Giriş, dosyada yer alan R-X segmentinde bulunamadı")
     if subprocess.check_output([arac("llvm-nm"), "-u", elf], text=True).strip():
         raise ValueError("Kullanıcı ELF'inde çözümlenmemiş sembol var")
+    return len(veri), len(bolgeler)
+
+
+def denetle(elf):
+    boy, adet = yuklemeyi_denetle(elf)
     tanimli = subprocess.check_output(
         [arac("llvm-nm"), "--defined-only", elf], text=True
     )
@@ -125,7 +130,7 @@ def denetle(elf):
     yabanci = {s for s in semboller - KULLANICI_SEMBOLLERI if s in cekirdek or s.startswith("kdl_")}
     if yabanci:
         raise ValueError(f"Kullanıcı ELF'inde dış semboller var: {sorted(yabanci)}")
-    print(f"✓ {elf.name}: ET_EXEC x86_64, {len(veri)} bayt, {len(bolgeler)} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
+    print(f"✓ {elf.name}: ET_EXEC x86_64, {boy} bayt, {adet} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
 
 
 def ir_parcalari(w, derleyici, kaynak, birlesik):

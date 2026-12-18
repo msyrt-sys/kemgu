@@ -1,10 +1,12 @@
 sabit IR_GIRDI: tam64=2097152;
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    eğer argc!=3 { kag_satir("ir_elf girdi.ll yeni.elf"); ver 2; }
+    değişken sira: tam64=1;
+    eğer argc==4 ve sis_argv(argv,1)=="--ayikla" { sira=2; }
+    değilse eğer argc!=3 { kag_satir("ir_elf [--ayikla] girdi.ll yeni.elf"); ver 2; }
     değişken ilk: tam64=sis_tik();
     // Simge adları girdi içindeki adreslerdir. Önce dosya boyunu al,
     // sonra tek tahsise parçalar halinde oku. Son bayt büyümeyi yakalar.
-    değişken girdi: metin=sis_argv(argv,1);
+    değişken girdi: metin=sis_argv(argv,sira);
     değişken bilgi: tam64=kag_ayir(64);
     eğer bilgi==0 veya sis_bilgi(girdi,bilgi)<0 veya sis_alan(bilgi,1)!=0 {
         kag_satir("ir_elf: girdi acilamadi"); ver 1;
@@ -29,9 +31,9 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     }
     değişken son: tam64=sis_oku(fd,p+n,1);
     eğer sis_kapat(fd)<0 veya son!=0 { kag_satir("ir_elf: girdi degisti"); ver 1; }
-    n=ir_uret(p,n,elf);
+    n=ir_uret_ayar(p,n,elf,sira==2);
     eğer n<=0 { ver 1; }
-    değişken yol: metin=sis_argv(argv,2);
+    değişken yol: metin=sis_argv(argv,sira+1);
     fd=sis_ac(yol,35);
     eğer fd<0 { kag_satir("ir_elf: cikti olusturulamadi"); ver 1; }
     değişken yazilan: tam64=kag_hepsini_yaz(fd,elf,n);
