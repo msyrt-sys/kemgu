@@ -37,3 +37,11 @@ Sıfır başvurusunu kabul eden mutasyon çıkış 2 verdi.
 dalga59-html iki araçta geçti. Örtük elemanlar ve kapanma,
 tablo, biçim onarımı, derinlik, düğüm, öznitelik sayı ve boy sınırları.
 li kapanmasının kaldırılması rc 2. Tam adoption agency yok.
+
+## Ara tam takım 5
+
+Spark, `make -k -j10 --output-sync=target test_tumu_olcum`, f02b1d0d,
+00.44–01.08. İlk koşu 24 dk 36 sn, 265 kapı, rc 2, 18 ATLANDI.
+İki hata da bağlantı eksikliğiydi. Sıfır tavan kayıtlarını öne aldım
+ve testleri mevcut uygulama jokerine taşıdım. calistir_kapi_yuzey
+(1983 dosya), calistir_u045_tavan ve dalga59-html geçti.

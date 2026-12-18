@@ -3092,4 +3092,4 @@ dalga59-g6: dalga58-g6
 .PHONY: dalga59-html
 test-dalga59: dalga59-html
 dalga59-html:
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/tarayici/html_test.kem tests/drivers/tarayici/dom_test.kem
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t1_html_test.kem tests/drivers/uygulama/t1_dom_test.kem
