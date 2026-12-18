@@ -1,0 +1,46 @@
+# Dalga 55 bulguları
+
+## Dalga 54 kayıtlarının yeniden sınanması
+
+[Önceki ölçüm](codex54_bulgular.md). Spark, 18 Aralık 2026.
+`make -f tests/drivers/Makefile.drivers` ile hedefler ayrı seçildi.
+Kayıt dizini `build/d55/`.
+
+### C53-002 açık · C1 MWAIT
+
+`dalga51-acpi` ile C ve self-host konuklarında tablo yokken
+`_CST yok`, bozuk SSDT ile `_CST gecersiz`, sağlam FFH tablosu
+ile `_CST durum 2` ve `_PSS durum MHz 2 800 2500` görüldü.
+Spark x86 TCG, `max,monitor=on` ile de `AP MWAIT yok HLT`
+yolunu seçti. MWAIT yerine HLT çalıştı. Donanım yeteneklerini
+doğrulayan CPUID yaprak 5 koşulları korunuyor. C1 alt durumunu
+sunan bir konukta sayacın arttığı hâlâ gösterilmeli (13.log).
+
+### Model tanıma
+
+`dalga54-olcum` beşer açılış çiftinde model tanıma açık ve
+kapalı çekirdeklerin sırasını dönüşümlü seçti (13.log).
+
+| Araç | Toplam açılış farkı medyanı | Tanıma payı medyanı | En çok |
+| --- | ---: | ---: | ---: |
+| C | +%7,29 | %0,00739 | %0,00770 |
+| Self-host | +%5,00 | %0,00744 | %0,00758 |
+
+İç sayaçlarla ölçülen tanıma işlemi %1 sınırının altında.
+Toplam açılış için aynı sınır doğrulanamadı. Çiftler arasında
+−%8,66 ile +%37,39 fark ölçüldü. Tüm farkı SMBIOS okumalarına
+bağlamak için yeterli veri yok.
+
+### Fiziksel doğrulama bekleyenler
+
+I219-LM PHY ve flash, AMT SOL, G6 DSP ürün yazılımı, xHCI
+BIOS sahipliğini devralma ve gerçek port gücü açık kalıyor.
+QEMU'daki ses deneyi PCI kimlik ve sınıf okumalarını değiştiriyor.
+İki sanal USB denetleyicisinde de USBLEGSUP yeteneği yok.
+[Açılış kaydı](../../belgeler/G6_Mini_Donanim.md) bu ayrımı açıklar.
+
+### C53-001 kapalı · kesirli32
+
+`dalga53-llvm` ile iki konukta da beş IR ve üç tanı geçti
+(13-llvm.log). Önceki kayıttaki `kesirli32 = 0.1` ve sınır değerler
+konakla aynı çıktıyı verdi. ARM64 kontrolü bölüm 10'da geçti.

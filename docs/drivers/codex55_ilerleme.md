@@ -130,3 +130,10 @@ verdi (m11.log). Geri alma sonrası dizin geçti. 04.59.
 çalışma, 12 ret. Derleme 160–200 ms, çalışma 20–30 ms, ELF
 4.246–4.698 B. Bir turun Fibonacci ELF boyunu bir artırmak medyan
 hesabından önce reddedildi (m12.log). 05.01.
+
+## 13. Dalga 54 bulguları
+
+[Ölçüm sonuçları](codex55_bulgular.md). İki derleyicide dalga53-llvm,
+dalga51-acpi ve dalga54-olcum geçti. Sağlam SSDT yerine bozuk
+sağlandığında pozitif C1 ve PSS denetimi reddetti (m13.log).
+MWAIT ve toplam açılışta %1 hedefi açık. 05.12.
