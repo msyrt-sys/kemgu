@@ -1,0 +1,164 @@
+kullan test::kullanici::tarayici::dom::{ Belge, biri };
+kullan test::kullanici::tarayici::css::{ Sayfa, numara, css };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::sec::{ ozgulluk };
+kullan test::kullanici::tarayici::sinir::{ OLCU, STIL_IS };
+
+genel yapı Stil { genel alan: Dizi<metin>; }
+genel yapı Stiller { genel liste: Dizi<Stil>; genel tani: tam32; genel is: tam32; }
+
+işlev ilk() -> Dizi<metin> {
+    ver ["inline","black","transparent","16px","normal","normal","start","0","0","0","auto","normal","disc"];
+}
+
+işlev miras(i: tam32) -> mantıksal {
+    ver i == 1 veya (i >= 3 ve i <= 6) veya i == 11 veya i == 12;
+}
+
+işlev renk(s: metin) -> mantıksal {
+    eğer biri(s,"black white red green blue gray grey yellow orange purple navy teal maroon aqua lime silver olive fuchsia transparent") { ver doğru; }
+    değişken n: tam32 = metin_uzunluk(s);
+    eğer (n != 4 ve n != 7) veya metin_bayt(s,0) != 35 { ver yanlış; }
+    değişken i: tam32 = 1;
+    iken i < n {
+        değişken c: tam32 = metin_bayt(s,i) olarak tam32;
+        eğer değil ((c >= 48 ve c <= 57) veya (c >= 97 ve c <= 102)) { ver yanlış; }
+        i = i+1;
+    }
+    ver doğru;
+}
+
+işlev miktar(s: metin, eksi: mantıksal) -> tam32 {
+    değişken i: tam32 = 0;
+    eğer eksi ve metin_bayt(s,0) == 45 { i = 1; }
+    değişken bas: tam32 = i;
+    değişken v: tam32 = 0;
+    iken i < metin_uzunluk(s) ve metin_bayt(s,i) >= 48 ve metin_bayt(s,i) <= 57 {
+        v = v*10+(metin_bayt(s,i) olarak tam32)-48;
+        eğer v > OLCU { ver -1; }
+        i = i+1;
+    }
+    eğer i == bas { ver -1; }
+    ver v;
+}
+
+işlev birim(s: metin, eksi: mantıksal, yuzde: mantıksal) -> mantıksal {
+    eğer metin_esit(s,"0") { ver doğru; }
+    eğer miktar(s,eksi) < 0 { ver yanlış; }
+    değişken i: tam32 = 0;
+    eğer metin_bayt(s,0) == 45 { i = 1; }
+    iken i < metin_uzunluk(s) ve metin_bayt(s,i) >= 48 ve metin_bayt(s,i) <= 57 { i = i+1; }
+    değişken ek: metin = metin_kes(s,i,metin_uzunluk(s)-i);
+    ver metin_esit(ek,"px") veya (yuzde ve metin_esit(ek,"%"));
+}
+
+işlev kenar(s: metin, no: tam32) -> mantıksal {
+    değişken i: tam32 = 0;
+    değişken bas: tam32 = 0;
+    değişken n: tam32 = 0;
+    iken i <= metin_uzunluk(s) {
+        eğer i == metin_uzunluk(s) veya metin_bayt(s,i) == 32 {
+            değişken v: metin = metin_kes(s,bas,i-bas);
+            eğer değil (birim(v,no == 7,no != 9) veya (no == 7 ve metin_esit(v,"auto"))
+                   veya (no == 9 ve biri(v,"thin medium thick"))) { ver yanlış; }
+            n = n+1; bas = i+1;
+        }
+        i = i+1;
+    }
+    ver n <= 4;
+}
+
+işlev uygun(i: tam32, s: metin) -> mantıksal {
+    eşleş i {
+        0 => { ver biri(s,"none block inline inline-block list-item table table-row table-cell"); }
+        1 => { ver renk(s); }
+        2 => { ver renk(s); }
+        3 => { ver birim(s,yanlış,doğru); }
+        4 => { ver biri(s,"normal bold 100 200 300 400 500 600 700 800 900"); }
+        5 => { ver biri(s,"normal italic oblique"); }
+        6 => { ver biri(s,"start end left right center justify"); }
+        10 => { ver metin_esit(s,"auto") veya birim(s,yanlış,doğru); }
+        11 => { ver biri(s,"normal pre nowrap pre-wrap pre-line"); }
+        12 => { ver biri(s,"none disc circle square decimal lower-alpha upper-alpha lower-roman upper-roman"); }
+        _ => { ver kenar(s,i); }
+    }
+}
+
+işlev cerceve(s: metin) -> metin {
+    değişken i: tam32 = 0;
+    değişken bas: tam32 = 0;
+    değişken en: metin = "";
+    iken i <= metin_uzunluk(s) {
+        eğer i == metin_uzunluk(s) veya metin_bayt(s,i) == 32 {
+            değişken v: metin = metin_kes(s,bas,i-bas);
+            eğer biri(v,"none hidden") { ver "0"; }
+            eğer birim(v,yanlış,yanlış) veya biri(v,"thin medium thick") { en = v; }
+            değilse eğer değil biri(v,"solid dotted dashed double") ve değil renk(v) { ver ""; }
+            bas = i+1;
+        }
+        i = i+1;
+    }
+    ver en;
+}
+
+işlev kullanici_ajani() -> Sayfa {
+    ver css(baytlar("html,body,article,aside,section,div,header,footer,main,nav,p,pre,ol,ul,dl,dt,dd,blockquote,form,hr,h1,h2,h3,h4,h5,h6{display:block} head,script,style,meta,link,title,[hidden]{display:none} li{display:list-item} ol{list-style-type:decimal} pre{white-space:pre} b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:bold} h1{font-size:32px} h2{font-size:24px} h3{font-size:19px} i,em{font-style:italic} a[href]{color:blue} table{display:table} tr{display:table-row} td,th{display:table-cell}"));
+}
+
+işlev katman(d: Belge, no: tam32, p: Sayfa, s: Dizi<metin>, ust: Dizi<metin>, r: &değişken Stiller, yazar: mantıksal) {
+    değişken puan: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(s) { dizi_ekle(puan,-1); i = i+1; }
+    için k: p.kurallar {
+        eğer yazar {
+            eğer r.is >= STIL_IS { r.tani = r.tani+1; ver; }
+            r.is = r.is+1;
+        }
+        değişken q: tam32 = ozgulluk(d,no,k.sec);
+        eğer q == -2 { r.tani = r.tani+1; }
+        eğer q >= 0 {
+            için a: k.alan {
+                değişken v: metin = a.icerik;
+                i = numara(a.ad);
+                eğer metin_esit(a.ad,"border") { i = 9; v = cerceve(v); }
+                eğer i >= 0 ve q >= puan[i] {
+                    eğer metin_esit(v,"inherit") { v = ust[i]; }
+                    eğer metin_esit(v,"initial") { değişken taban: Dizi<metin> = ilk(); v = taban[i]; }
+                    eğer uygun(i,v) {
+                        eğer i == 3 ve metin_bayt(v,metin_uzunluk(v)-1) == 37 {
+                            değişken boy: tam32 = miktar(ust[3],yanlış)*miktar(v,yanlış)/100;
+                            eğer boy > OLCU { boy = OLCU; r.tani = r.tani+1; }
+                            v = metin_birlestir(tam_metin(boy olarak tam64),"px");
+                        }
+                        dizi_yaz(s,i,v);
+                        dizi_yaz(puan,i,q);
+                    } değilse { r.tani = r.tani+1; }
+                }
+            }
+        }
+    }
+}
+
+genel işlev hesapla(d: Belge, p: Sayfa) -> Stiller {
+    değişken ua: Sayfa = kullanici_ajani();
+    değişken liste: Dizi<Stil> = [];
+    değişken r: Stiller = Stiller { liste:liste, tani:p.tani+d.tani, is:0 };
+    değişken no: tam32 = 0;
+    için x: d.agac {
+        değişken s: Dizi<metin> = ilk();
+        değişken ust: Dizi<metin> = ilk();
+        eğer x.ust >= 0 { ust = liste[x.ust].alan; }
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(s) {
+            eğer miras(i) { dizi_yaz(s,i,ust[i]); }
+            i = i+1;
+        }
+        eğer değil metin_esit(x.et.ad,"") {
+            katman(d,no,ua,s,ust,&değişken r,yanlış);
+            katman(d,no,p,s,ust,&değişken r,doğru);
+        }
+        dizi_ekle(liste,Stil { alan:s });
+        no = no+1;
+    }
+    ver r;
+}

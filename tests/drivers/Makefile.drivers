@@ -3093,3 +3093,8 @@ dalga59-g6: dalga58-g6
 test-dalga59: dalga59-html
 dalga59-html:
 	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t1_,$(addsuffix _test.kem,html dom dokum bulanik))
+
+.PHONY: dalga59-css
+test-dalga59: dalga59-css
+dalga59-css:
+	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t1_,$(addsuffix _test.kem,css sec stil))

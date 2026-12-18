@@ -72,3 +72,9 @@ Bilinmeyen sayacını donduran mutasyon rc 1.
 
 17 seçici × öğe ve metin, iki araç. Çocuk kısıtını kaldırınca div>p
 yanlış eşleşti (indis 5, rc 2). Zincir geri dönüşü aynı bütçeyi kullanıyor.
+
+## 10 · Hesaplanmış stil ve kalıtım · 01.36
+
+dalga59-css iki araçla 3/3. Tarayıcı varsayılanları, özgüllük,
+kaynak sırası, geçersiz değer, yüzde boy ve kalıtım sınandı. Eşit
+özgüllükte ilk bildirimi tutan değişiklik rc 2.
