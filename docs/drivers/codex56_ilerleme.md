@@ -80,3 +80,17 @@ ve olumsuz IR, çıkış ve stdout ile retlerde tanı ve eksik ELF denetimi
 eklendi. İki derleyicide dalga55-korpus, dalga56-korpus, dalga55-ir
 (8 ret) ve birleşik calistir_bm_x86_boru geçti. Çocuk koduna bir
 eklemek iki konukta 42 yerine 43 verdi (7, 7ir, 7boru ve m7 günlükleri).
+
+## 8. ARM64
+
+09.54 · Model B, virt/KVM. Dalga 53 LLVM ve Dalga 56 ARM kapısı iki
+derleyicide geçti. Her tur 48 olumlu, 5 ret, 28 panik. Ön uç IR'ı konakla
+aynı. QMP ile alınan AArch64 ELF yeni bir konukta çalıştı. Çıkış ve
+çıktı clang -O0 ile aynı. 8kemgu.log, 8codegen.log. MiniFS tek sektör
+sınırını aşan kaynak ve IR salt okunur girdi bölümünde. Büyük sonuç
+örneği ilk pencerede T012 verdi. Test çekirdeğinde yalnız ön uç için
+boş son alanın çalıştırılamaz 2 MiB sayfaları kullanıldı. Üretim
+tavanları değişmedi. AAPCS64 yığın taşması örneği x86-64'te de geçti
+(8y.log). 8x.log önceki iki korpus, IR, sınır ve bölgeyi kapsar.
+ARM toplamasını çıkarmaya dönüştürmek Fibonacci'yi 55 yerine 255
+yaptı (m8.log).

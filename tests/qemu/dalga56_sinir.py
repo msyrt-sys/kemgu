@@ -31,10 +31,10 @@ def sinirlar():
 }}'''
 
 
-def konak_panik(w, yol):
+def konak_panik(w, yol, calisma='build/kdl_runtime.o'):
     exe = w / yol.stem
     ir = subprocess.check_output(['build/codegen', '--llvm', yol])
-    subprocess.run(['clang', '-O0', '-x', 'ir', '-', '-x', 'none', 'build/kdl_runtime.o',
+    subprocess.run(['clang', '-O0', '-x', 'ir', '-', '-x', 'none', calisma,
                     '-o', exe], input=ir, check=True)
     r = subprocess.run([exe], cwd=w, capture_output=True, timeout=5)
     assert r.returncode == -signal.SIGABRT and not r.stdout, (yol, r.returncode)

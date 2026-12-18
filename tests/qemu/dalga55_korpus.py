@@ -20,10 +20,10 @@ RED = {'ret1': 'işlev main() -> tam32 { değişken x: kesirli32 = 0.5; ver 0; }
        'ret2': 'işlev main() -> tam32 { ver metin_uzunluk(metin_kirp(" abc ")); }'}
 
 
-def konak(w, kaynak):
+def konak(w, kaynak, calisma='build/kdl_runtime.o'):
     exe = w / kaynak.stem
     ir = subprocess.check_output(['build/codegen', '--llvm', kaynak])
-    subprocess.run(['clang', '-O0', '-x', 'ir', '-', '-x', 'none', 'build/kdl_runtime.o',
+    subprocess.run(['clang', '-O0', '-x', 'ir', '-', '-x', 'none', calisma,
                     '-o', exe], input=ir, check=True)
     r = subprocess.run([exe], capture_output=True, timeout=5)
     assert r.returncode >= 0 and not r.stderr, (kaynak, r)

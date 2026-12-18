@@ -15,6 +15,14 @@ YENI = [
     'cg7a_turkce', 'cg7a_uzunluk',
 ]
 EK = {
+    # Gizli bölge ve altı tam sayıdan sonra iki sözcüklük yapı X7'ye sığmaz.
+    'yigin': '''yapı Ikili { x: tam64; y: tam64; }
+işlev topla(a: tam32, b: tam32, c: tam32, d: tam32, e: tam32, f: tam32, g: Ikili, h: tam32) -> tam32 {
+    ver a + b + c + d + e + f + (g.x olarak tam32) + (g.y olarak tam32) + h;
+}
+işlev main() -> tam32 {
+    ver topla(1, 2, 3, 4, 5, 6, Ikili { x: 7, y: 8 }, 6);
+}''',
     'diziyapi': '''yapı H { a: tam32; b: tam64; }
 işlev main() -> tam32 {
     değişken d: Dizi<H> = [];

@@ -5,8 +5,15 @@ işlev main() -> tam32 {
     eğer base==0 veya vblk_kur(base)!=0 { ver 1; }
     değişken l1: tam64=kmmu_as_olustur(KELF_AS);
     eğer l1==0 { ver 1; }
+    // Dalga 56 kâhininde tek süreç var. Sadece geniş kaynak kipinde
+    // kullanılmayan son alanı ayrı, çalıştırılamaz veri sayfaları olarak bağla.
     değişken pc: tam64=kelf_yukle(base,KELF_AS);
     eğer pc==0 veya vblk_oku(base,7)!=0 { ver 1; }
+    eğer vblk_data_oku(31)==56 {
+        değişken ek: tam64=kmmu_as_olustur(KELF_AS+1);
+        eğer ek==0 { ver 1; }
+        kmmu_y64(l1+4096+(KMMU_OZEL_IDX+1)*8,ek+8192+3);
+    }
     değişken pa: tam64=KMMU_OZEL_PA+KELF_AS*KELF_2MB+KELF_USTK-KMMU_OZEL_VA;
     değişken i: tam32=0;
     iken i<32 {

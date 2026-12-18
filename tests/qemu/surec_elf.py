@@ -199,6 +199,8 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
         if Path(kaynak).stem == "ir_elf":
             from ir_calisma import hazirla
             with birlesik.open("ab") as f:
+                for ad in ("ir_arm64.kem", "ir_x86_64.kem"):
+                    f.write(Path(kaynak).with_name(ad).read_bytes())
                 f.write(hazirla(w, derleyici, ORTAK))
         linker = Path("linker/user-x86_64.ld")
         if eski:

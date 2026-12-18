@@ -1,0 +1,12 @@
+
+// MiniFS sektörüyle sınırlanmayan, salt okunur kâhin girdisi.
+çıplak işlev kat_ana_kaynak(ad: metin) -> metin {
+    // ARM kâhininin ayrı 2 MiB veri penceresi. İlk tahsisten önce kurulur.
+    kem_heap_kur(0x54200000,0x54400000);
+    değişken p: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, ir_girdi
+add $0, $0, :lo12:ir_girdi"# çıktı("=r",&p) }
+    }
+    ver kat_metin(p+8);
+}
