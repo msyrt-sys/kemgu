@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 
+from acilis_kaydi import icerik
 from boru_kahin import BoruConsole
 from dalga12_fat import Fat
 from dalga12_kahin import boot
@@ -64,6 +65,16 @@ entry:
         b'%1 = call i32 @is(ptr %0)\n  ret i32 %1',
         b'call void @is(ptr %0, i32 3)\n  ret i32 42')
     denemeler['dogru'] = 42
+    for ad, ifade in {
+        'sabit': b'ret i32 42',
+        'katla': b'%0 = mul i32 -6, -7\n  ret i32 %0',
+        'olu': b'%0 = add i32 1, 5\n  ret i32 42',
+        'tasma': b'%0 = add i32 2147483647, 1\n  %1 = icmp slt i32 %0, 0\n'
+                 b'  %2 = zext i1 %1 to i32\n  %3 = add i32 %2, 41\n  ret i32 %3',
+        'panik': b'%0 = srem i32 5, 0\n  ret i32 42',
+    }.items():
+        dosya[ad + '.ll'] = ilk + b'define i32 @main() noredzone {\nentry:\n  ' + ifade + b'\n}\n'
+        denemeler[ad] = 134 if ad == 'panik' else 42
     usb, nvme, sata = imajlar(w, {'ir.elf': (w / 'ir.elf').read_bytes()}, dosyalar=dosya)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = BoruConsole(w, q, p, ser)
@@ -71,7 +82,7 @@ entry:
             def cevir(ham):
                 assert re.fullmatch(rb'ELF bayt, heap, tik\n(\d+\n){3}\[ir.elf pid=\d+ cikis=0\]\n', ham), (ad, ham)
             def sonuc(ham):
-                on = b'PANIK: sifira bolme\n' if ad == 'bos' else b''
+                on = b'PANIK: sifira bolme\n' if ad in ('bos', 'panik') else b''
                 if ad == 'yaz':
                     on = 'ölçüm\n-23\n0\n5\n'.encode()
                 assert re.fullmatch(on + fr'\[{ad}.elf pid=\d+ cikis={kod}\]\n'.encode(), ham), (ad, kod, ham)
@@ -84,6 +95,10 @@ entry:
         c.shutdown()
     fat = Fat(usb[1].read())
     assert 'RED.ELF' not in {s.upper() for s in fat.directory(fat.root)}
+    # Katlanmış değer için yalnız yuvaya yazma ve geri okuma eklenir.
+    boy = {ad: len(icerik(fat, ad + '.elf')) for ad in ('sabit', 'katla', 'olu')}
+    assert boy['katla'] == boy['sabit'] + 14, boy
+    assert boy['olu'] == boy['sabit'], boy
     print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma, üç ret')
 
 

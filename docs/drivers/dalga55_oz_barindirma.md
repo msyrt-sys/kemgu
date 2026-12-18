@@ -47,6 +47,15 @@ başlığı ilk sayfada, tek RX yükleme bölümü 4096 bayt ofsettedir.
   başarısızsa araç konumu ve ilgili satırın başlangıcını gösterir.
   Çıktıyı ancak tüm çağrıları bağladıktan sonra açar.
 
+## Yerel iyileştirmeler
+
+İki sabit işlenen işaretli 32 bite sığarsa toplama, çıkarma ve çarpma
+64 bitte hesaplanır. i32 için alt 32 bit alınır. İkinci bir kullanım
+görülmeyen sayısal SSA tanımlarından yalnız bu üç işlem ve karşılaştırma
+elenir. Geri kenarlar dahil tüm işlev taranır. Araç önce ifadeyi
+doğrular, dolayısıyla kullanılmayan hatalı bir tür de reddedilir.
+Bölme, kalan, çağrı ve bellek erişimleri korunur.
+
 ## Doğrulama ve sonraki adım
 
 `make -f tests/drivers/Makefile.drivers dalga55-ir dalga55-korpus dalga55-f5`

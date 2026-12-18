@@ -190,3 +190,12 @@ Her iki kapı listesi aynı. TSV'de şemsiye ve önbellek durumları
 ayrı. Bir kapıyı düşürmek veya çıkış kodunu 1 yapmak reddedildi.
 APIC ve çok süreç çocuk toplam süre uyarıları sürüyor. Yeni geçici
 dizin yok. Ek havuz sonrasında taslak PR açılacak.
+
+## Ek 1. Sabit katlama ve ölü kod eleme
+
+İki araçta 13 çalışma ve 3 ret (ek1.log). Kullanılmayan sıfıra
+bölme yine 134, taşma ve geri kenarlı phi beklenen sonucu verdi.
+Katlamayı ve elemeyi ayrı kapatmak boy denetimini iki araçta
+da bozdu (me1.log, me1b.log). Tasarruf 18 ve 17 bayt.
+[Ölçüm tablosu](dalga55_olcum.md) iyileştirmelerden sonra üç
+açılışla yenilendi (e1-1, e1-2, e1-3.log). 06.56.
