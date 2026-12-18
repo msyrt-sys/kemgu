@@ -55,3 +55,9 @@ ve dört hedef reddi (a5). Sıralı eşitlik yerine sırasız eşitliği kabul
 eden değişiklikte fpkars iki araçta yanlışlıkla ELF üretti, kâhin
 ikisini de yakaladı (m5). Boru kapısına 22 program eklendi.
 Son tarama 253/384, %65,89. Boyut nedeniyle atlanan girdi kalmadı.
+
+## 5. Kapı haritaları · 13.47
+
+İlk tam takımda iki harita eskimişti. Araçlarla yeniden üretildi.
+calistir_kapi_yuzey ve calistir_kapi_secici ayrı geçti (kapi5).
+1.974 izlenen .kem, drivers/duzenle için 114 tüketici.
