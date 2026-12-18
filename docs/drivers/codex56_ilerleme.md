@@ -94,3 +94,13 @@ tavanları değişmedi. AAPCS64 yığın taşması örneği x86-64'te de geçti
 (8y.log). 8x.log önceki iki korpus, IR, sınır ve bölgeyi kapsar.
 ARM toplamasını çıkarmaya dönüştürmek Fibonacci'yi 55 yerine 255
 yaptı (m8.log).
+
+## 9. Hedef seçimi
+
+09.57 · target triple, komut biçimini ve ELF başlığını belirliyor.
+Yerel çalışma paketiyle uyuşmazlık ve geçersiz başlık ayrı tanılar.
+İki araçta x86-64 13 çalışma ve 12 ret, ARM64 dört çalışma ve dört
+hedef reddi. Yabancı, bilinmeyen, eksik ve sonuna ek yapılmış hedefler
+çıktı bırakmadı (9x, 9kemgu, 9codegen). Uyuşmazlık denetimi çıkarılınca
+her iki x86-64 konuğunda beklenen hedef tanısı yerine genel IR hatası
+geldi, test reddetti (m9).

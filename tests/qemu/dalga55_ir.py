@@ -16,6 +16,19 @@ def llvm(yol):
     return subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'x86_64-none', yol])
 
 
+def hedef_retleri(ir, yerel, yabanci):
+    ilk, kalan = ir.split(b'\n', 1)
+    assert ilk == b'target triple = "' + yerel + b'-unknown-none-elf"'
+    gecersiz = b'ir_elf: gecersiz target triple\n'
+    uyusmaz = b'ir_elf: target triple konuk mimarisiyle uyusmuyor\n'
+    return {
+        'ters': (ir.replace(yerel, yabanci, 1), uyusmaz),
+        'bilinmez': (ir.replace(yerel, b'riscv64', 1), gecersiz),
+        'eksik': (kalan, gecersiz),
+        'onek': (ir.replace(b'-elf"', b'-elf-ek"', 1), gecersiz),
+    }
+
+
 def kos(w, d):
     derle(d, Path('test/kullanici/parcalar/ir_elf.kem'), w / 'ir.elf')
     dosya = {}
@@ -89,6 +102,9 @@ entry:
     for ad, (ir, eski, yeni) in bozuk.items():
         assert eski in ir, ad
         dosya[ad + '.ll'] = ir.replace(eski, yeni, 1)
+    hedef = hedef_retleri(dosya['sabit.ll'], b'x86_64', b'aarch64')
+    for ad, (girdi, _) in hedef.items():
+        dosya[ad + '.ll'] = girdi
     usb, nvme, sata = imajlar(w, {'ir.elf': (w / 'ir.elf').read_bytes()}, dosyalar=dosya)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = BoruConsole(w, q, p, ser)
@@ -106,6 +122,10 @@ entry:
             assert ham.startswith(b'ir_elf: desteklenmeyen IR') and ham.endswith(b'cikis=1]\n'), ham
         for ad in ('yok', 'tip', 'imza', *bozuk):
             c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/red.elf', red)
+        for ad, (_, tani) in hedef.items():
+            def mimari_red(ham):
+                assert re.fullmatch(re.escape(tani) + rb'\[ir.elf pid=\d+ cikis=1\]\n', ham), ham
+            c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/red.elf', mimari_red)
         c.shutdown()
     fat = Fat(usb[1].read())
     assert 'RED.ELF' not in {s.upper() for s in fat.directory(fat.root)}
@@ -113,7 +133,7 @@ entry:
     boy = {ad: len(icerik(fat, ad + '.elf')) for ad in ('sabit', 'katla', 'olu')}
     assert boy['katla'] == boy['sabit'] + 14, boy
     assert boy['olu'] == boy['sabit'], boy
-    print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma,', 3 + len(bozuk), 'ret')
+    print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma,', 3 + len(bozuk) + len(hedef), 'ret')
 
 
 if __name__ == '__main__':

@@ -11,6 +11,7 @@ from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, SON, ORTAK, disk_yaz, nesne
 from dalga53_arm_llvm import elf_derle, GIRIS
+from dalga55_ir import hedef_retleri
 from dalga55_korpus import KORPUS, konak
 from dalga56_korpus import RED, kaynaklar
 from dalga56_sinir import konak_panik, sinirlar
@@ -107,6 +108,14 @@ def kos(w, d, sec, cekirdek=None):
         p = w / f'panik{i}.kem'
         p.write_text(metin, encoding='utf-8')
         panik.append(p)
+    ornek = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'arm64', KORPUS[1]])
+    for ad, (girdi, tani) in hedef_retleri(ornek, b'aarch64', b'x86_64').items():
+        arac = bytearray(veri)
+        struct.pack_into('<Q', arac, yer, len(girdi))
+        arac[yer+8:yer+8+len(girdi)] = girdi
+        durum = calistir_elf(w / ('hedef-' + ad), cekirdek, hiz, arac, True)
+        assert durum == (1, tani), (ad, durum[0], len(durum[1]))
+    print('ARM56 dört hedef reddi geçti', d, flush=True)
     sayi = 0
     for p in [*yollar, *ret, *panik]:
         if sec and p.stem not in sec:
