@@ -104,3 +104,13 @@ hedef reddi. Yabancı, bilinmeyen, eksik ve sonuna ek yapılmış hedefler
 çıktı bırakmadı (9x, 9kemgu, 9codegen). Uyuşmazlık denetimi çıkarılınca
 her iki x86-64 konuğunda beklenen hedef tanısı yerine genel IR hatası
 geldi, test reddetti (m9).
+
+## 10. Son kabul ölçümü
+
+10.05 · [Önce ve sonra](dalga56_kapsam.md). İki derleyici aynı
+384 satırı verdi. 49 → 192 kabul, 143 yeni, kayıp yok. İlk denemede
+iki araç da uzun FAT dizininde 12'li komutun 15 sn sınırına takıldı.
+Her 72 programda yeni imaj, komutta sekiz işlemle aynı süre sınırı
+korundu (10ilk, 10). İlk ve son günlükler birlikte işlendi. Bir
+araçta Fibonacci kararını bozmak eşitlik denetimine, ikisinde birden
+bozmak gerileme denetimine takıldı (m10.py).

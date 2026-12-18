@@ -28,9 +28,19 @@ def kos(w, d):
                 assert r.stdout.startswith(b'target triple'), yol
                 dosyalar[f'i{len(sirada)}.ll'] = r.stdout
                 sirada.append(str(yol))
+    # FAT dizinindeki arama maliyeti birikmesin. Her 72 kaynakta imajlar yenilenir.
+    for bas in range(0, len(sirada), 72):
+        son = min(len(sirada), bas+72)
+        tur(w, elf, sirada, tablo, {f'i{i}.ll': dosyalar[f'i{i}.ll'] for i in range(bas, son)}, bas, son)
+    assert tablo['test/cg_korpus/cg5_fib.kem'] == 'kabul'
+    assert tablo['test/cg_korpus/cg6_trunc.kem'].startswith('ön uç ')
+    print('KAPSAM56', d.name, json.dumps(tablo, sort_keys=True, ensure_ascii=False))
+
+
+def tur(w, elf, sirada, tablo, dosyalar, bas, son):
     gruplar = []
-    for i in range(0, len(sirada), 12):
-        grup = range(i, min(i + 12, len(sirada)))
+    for i in range(bas, son, 8):
+        grup = range(i, min(i + 8, son))
         betik = ''.join(f'calistir /ev/bin/ir.elf /ev/veri/i{j}.ll /ev/x{j}\n' for j in grup)
         ad = f't{i}.ks'
         dosyalar[ad] = betik.encode()
@@ -56,9 +66,6 @@ def kos(w, d):
                     tablo[sirada[j]] = durum
             c.run(f'calistir /ev/veri/{ad}', sonuc)
         c.shutdown()
-    assert tablo['test/cg_korpus/cg5_fib.kem'] == 'kabul'
-    assert tablo['test/cg_korpus/cg6_trunc.kem'].startswith('ön uç ')
-    print('KAPSAM56', d.name, json.dumps(tablo, sort_keys=True, ensure_ascii=False))
 
 
 if __name__ == '__main__':
