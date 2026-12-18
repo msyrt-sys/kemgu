@@ -41,18 +41,34 @@ def kos(w, d, korpus=KORPUS, red=RED):
     yollar = {f'd{i}': yol for i, yol in enumerate(korpus)}
     dosya = {ad + '.kem': yol.read_bytes() for ad, yol in yollar.items()}
     dosya.update({ad + '.kem': kaynak.encode() for ad, kaynak in red.items()})
+    ret_ir = {}
+    for ad in red:
+        kaynak = w / (ad + '.kem')
+        kaynak.write_bytes(dosya[kaynak.name])
+        ret_ir[ad] = llvm(kaynak)
+    # Kısa gruplar klavye maliyetini düşürür. Her satır ayrı süreçtir.
+    gruplar = []
+    for i in range(0, len(yollar), 4):
+        grup = list(yollar)[i:i+4]
+        betik = f'olc{i}.ks'
+        dosya[betik] = ''.join(f'calistir /ev/bin/olc.elf {ad}\n' for ad in grup).encode()
+        gruplar.append((betik, grup))
     beklenen = {ad: konak(w, yol) for ad, yol in yollar.items()}
     assert any(cikti for _, cikti in beklenen.values())
     usb, nvme, sata = imajlar(w, programlar, dosyalar=dosya)
     sure = {}
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = BoruConsole(w, q, p, ser)
-        for ad, (kod, _) in beklenen.items():
+        for betik, grup in gruplar:
             def sonuc(ham):
-                m = re.fullmatch(rb'(\d+)\n(\d+)\n(\d+)\n\[olc.elf pid=\d+ cikis=0\]\n', ham)
-                assert m and int(m[3]) == kod, (ad, kod, ham)
-                sure[ad] = tuple(map(int, m.groups()[:2]))
-            c.run('calistir /ev/bin/olc.elf ' + ad, sonuc)
+                for ad in grup:
+                    m = re.match(rb'(\d+)\n(\d+)\n(\d+)\n\[olc.elf pid=\d+ cikis=0\]\n', ham)
+                    assert m and int(m[3]) == beklenen[ad][0], (ad, beklenen[ad][0], ham)
+                    sure[ad] = tuple(map(int, m.groups()[:2]))
+                    ham = ham[m.end():]
+                assert not ham, ham
+            c.run('calistir /ev/veri/' + betik, sonuc)
+
         def ret(ham):
             assert re.fullmatch(rb'\[olc.elf pid=\d+ cikis=4\]\n', ham), ham
         for ad in red:
@@ -60,8 +76,9 @@ def kos(w, d, korpus=KORPUS, red=RED):
         c.shutdown()
     fat = Fat(usb[1].read())
     for ad in red:
+        assert icerik(fat, ad + '.ll') == ret_ir[ad], ad
         assert ad.upper() + '.ELF' not in {s.upper() for s in fat.directory(fat.root)}
-        assert icerik(fat, ad + '.log').startswith(b'ir_elf: desteklenmeyen IR\n')
+        assert re.fullmatch(rb'ir_elf: desteklenmeyen IR\n\d+\n[^\n]+\n', icerik(fat, ad + '.log'))
     for ad, yol in yollar.items():
         assert icerik(fat, ad + '.ll') == llvm(yol), yol
         cikti = ad + '.out'

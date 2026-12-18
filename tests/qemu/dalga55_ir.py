@@ -75,6 +75,20 @@ entry:
     }.items():
         dosya[ad + '.ll'] = ilk + b'define i32 @main() noredzone {\nentry:\n  ' + ifade + b'\n}\n'
         denemeler[ad] = 134 if ad == 'panik' else 42
+    nokta = llvm(Path('test/cg_korpus/cg7b_nokta.kem'))
+    sec = llvm(Path('test/cg_korpus/cg_secimlik.kem'))
+    dizi = llvm(Path('test/cg_korpus/cg8_temel.kem'))
+    metin = llvm(Path('test/cg_korpus/cg7a_uzunluk.kem'))
+    bozuk = {
+        'alan': (nokta, b', i32 0, i32 1', b', i32 0, i32 2'),
+        'etiket': (sec, b'{i8, i32}', b'{i8, float}'),
+        'dizitur': (dizi, b'call i32 @kdl_dizi_al_tam(', b'call i32 @kdl_dizi_al_tam64('),
+        'uzunluk': (metin, b'call i32 @kdl_metin_uzunluk(', b'call i64 @kdl_metin_uzunluk('),
+        'dizgi': (metin, b'merhaba\\00', b'merhaba!!'),
+    }
+    for ad, (ir, eski, yeni) in bozuk.items():
+        assert eski in ir, ad
+        dosya[ad + '.ll'] = ir.replace(eski, yeni, 1)
     usb, nvme, sata = imajlar(w, {'ir.elf': (w / 'ir.elf').read_bytes()}, dosyalar=dosya)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
         c = BoruConsole(w, q, p, ser)
@@ -90,7 +104,7 @@ entry:
             c.run(f'calistir /ev/{ad}.elf', sonuc)
         def red(ham):
             assert ham.startswith(b'ir_elf: desteklenmeyen IR') and ham.endswith(b'cikis=1]\n'), ham
-        for ad in ('yok', 'tip', 'imza'):
+        for ad in ('yok', 'tip', 'imza', *bozuk):
             c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/red.elf', red)
         c.shutdown()
     fat = Fat(usb[1].read())
@@ -99,7 +113,7 @@ entry:
     boy = {ad: len(icerik(fat, ad + '.elf')) for ad in ('sabit', 'katla', 'olu')}
     assert boy['katla'] == boy['sabit'] + 14, boy
     assert boy['olu'] == boy['sabit'], boy
-    print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma, üç ret')
+    print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma,', 3 + len(bozuk), 'ret')
 
 
 if __name__ == '__main__':

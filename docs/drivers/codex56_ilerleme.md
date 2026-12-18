@@ -71,3 +71,12 @@ başlatma ve null dönüşü. İlk koşuda cg_c008_sonuc_donus için FAT
 tanısı zeroinitializer gösterdi. Ekledikten sonra iki konukta 35
 program ve 3 ret geçti (6b.log). Dar etiket eşitliğini ters çevirmek
 cg_secimlik sonucunu 42 yerine 0 yaptı (m6.log).
+
+## 7. Korpus ve olumsuz örnekler
+
+09.38 · Yeni 31 ayrı kaynak ilk tabloda reddedilmişti. Dört özel
+örnekle toplam 35. Dalga 55'in 12 programı da korunuyor. Olumlu
+ve olumsuz IR, çıkış ve stdout ile retlerde tanı ve eksik ELF denetimi
+eklendi. İki derleyicide dalga55-korpus, dalga56-korpus, dalga55-ir
+(8 ret) ve birleşik calistir_bm_x86_boru geçti. Çocuk koduna bir
+eklemek iki konukta 42 yerine 43 verdi (7, 7ir, 7boru ve m7 günlükleri).

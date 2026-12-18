@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 
-from dalga55_korpus import kos
+from dalga55_korpus import KORPUS, kos
 
 YENI = [
     'cg_secimlik', 'cg_sonuc', 'cg_c008_sonuc_donus', 'cg_sonuc_mantiksal_yuva',
@@ -53,6 +53,12 @@ işlev main() -> tam32 {
 }''',
 }
 RED = {
+    'dizif': '''işlev main() -> tam32 {
+    değişken d: Dizi<kesirli32> = [0.5];
+    ver dizi_boyut(d);
+}''',
+    'sonucf': '''işlev deger() -> sonuç<kesirli32, tam32> { ver hata(3); }
+işlev main() -> tam32 { değişken x: sonuç<kesirli32, tam32> = deger(); ver 0; }''',
     'secfloat': '''işlev sec() -> seçimlik<kesirli32> { ver hiç; }
 işlev main() -> tam32 { değişken x: seçimlik<kesirli32> = sec(); ver 0; }''',
     'floatalan': 'yapı F { x: kesirli32; } işlev main() -> tam32 { değişken f: F = F { x: 0.5 }; ver 0; }',
@@ -61,6 +67,8 @@ işlev main() -> tam32 { değişken x: seçimlik<kesirli32> = sec(); ver 0; }'''
 
 
 def kaynaklar(w):
+    assert len(set(YENI)) == len(YENI) >= 25
+    assert set(YENI).isdisjoint(p.stem for p in KORPUS)
     yollar = [Path('test/cg_korpus', ad + '.kem') for ad in YENI]
     for ad, metin in EK.items():
         yol = w / (ad + '.kem')
@@ -69,6 +77,10 @@ def kaynaklar(w):
     return yollar
 
 
+def korpus_kos(w, d):
+    kos(w, d, kaynaklar(w), RED)
+
+
 if __name__ == '__main__':
     w = Path(sys.argv[1]).resolve()
-    kos(w, Path(sys.argv[2]), kaynaklar(w), RED)
+    korpus_kos(w, Path(sys.argv[2]))
