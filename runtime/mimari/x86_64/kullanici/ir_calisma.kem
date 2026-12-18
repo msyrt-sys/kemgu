@@ -32,3 +32,5 @@
     ir_satir(2,metin_birlestir(metin_birlestir(on,", boyut="),son));
     sis_cik(134);
 }
+// Yalnız ölçüm bağlamasının çağrı tablosuna girer.
+çıplak işlev ir_doluluk() -> tam64 { ver kem_bump-0x54601000; }

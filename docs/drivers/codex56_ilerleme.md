@@ -45,3 +45,13 @@ cg7b_alan_sira sonucunu iki konukta 42 yerine 80 yaptı (m4.log).
 Dalga 54 ELF, Dalga 55 IR ve iki derleyicide 31 program, 2 ret,
 28 panik geçti (4.log ve 4c.log). Yapı dizisi için dört sınır ihlali
 ve geçerli al/yaz aynı değişiklikte.
+
+## 5. Bölge ömrü
+
+09.07 · Dizi adımında bağlanan bölge kurma ve iade işlevlerine doğrudan
+ayırma, yerel ve küresel tanıtıcı ayrımı eklendi. Dalga 55 IR ve
+korpus, Dalga 56 korpus ve bölge geçti. dalga56-bolge iki ayrı konukta
+küresel bölgenin kapatılmasını reddetti. Tur başına iki ayrı 24 KiB
+tahsis, toplam 192 MiB. İlk ve 4.096. turda heap tepe değeri
+131.232 bayt (5.log). Her ölçümde 16 bayt tahsisi geri vermemek
+iki araçta da 262.400 bayta çıkardı, kapı reddetti (m5.log).

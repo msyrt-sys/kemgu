@@ -7,7 +7,7 @@ yapı IrOkur {
     tur: tam64; ssa: tam64; param: tam64; donus: tam64; ileri: tam64;
     sayim: tam64; saf: mantıksal; anlik: mantıksal; deger: tam64;
     yapilar: tam64; turson: tam64; alan: tam64; yuvalar: tam64;
-    islev: tam64; calisma: tam64; imza: tam64;
+    bolge: tam64; islev: tam64; calisma: tam64; imza: tam64;
     metinler: tam64; ana: tam64; panik: tam64; kaydirma: tam64; satir: tam64;
 }
 
@@ -144,7 +144,7 @@ işlev ir_deger(r: &değişken IrOkur,t: tam64,phi: mantıksal) -> mantıksal {
             değişken once: tam64=sis_alan(r.ileri,no);
             eğer once!=0 ve once!=t { ver yanlış; }
             kag_koy(r.ileri,no,t);
-        } değilse eğer sis_alan(r.tur,no)!=t ve (t!=65 veya sis_alan(r.tur,no)>=0) { ver yanlış; }
+        } değilse eğer sis_alan(r.tur,no)!=t ve (t!=65 veya (sis_alan(r.tur,no)>=0 ve sis_alan(r.tur,no)!=98 ve sis_alan(r.tur,no)!=99)) { ver yanlış; }
         ir_yuva(r,no,yanlış);
     } değilse {
         eğer t==32 ve ir_al(r,"ptrtoint (ptr getelementptr (") {
@@ -494,8 +494,23 @@ işlev ir_cagir(r: &değişken IrOkur,t: tam64) -> mantıksal {
         değişken no: tam64=ir_sayi(r);
         ver no>=0 ve no<r.ssa ve sis_alan(r.tur,no)==100 ve ir_al(r,")");
     }
+    r.bolge=0;
     değişken ofset: tam64=ir_dis(r);
-    eğer ofset>=0 { ver ir_dis_cagir(r,t,ofset); }
+    eğer ofset>=0 {
+        // Serbest yalnız yerel tanıtıcı alır. Ayırma üst bölgeyi de kullanabilir.
+        eğer r.bolge==3 veya r.bolge==4 {
+            değişken konum: tam64=r.p;
+            eğer değil ir_al(r,"ptr %") { ver yanlış; }
+            eğer r.bolge!=4 veya değil ir_al(r,"rho") {
+                değişken no: tam64=ir_sayi(r);
+                eğer no<0 veya no>=r.ssa { ver yanlış; }
+                değişken tur: tam64=sis_alan(r.tur,no);
+                eğer tur!=98 ve (r.bolge!=4 veya tur!=99) { ver yanlış; }
+            }
+            r.p=konum;
+        }
+        ver ir_dis_cagir(r,t,ofset);
+    }
     değişken bas: tam64=r.p;
     eğer t==0 ve ir_al(r,"kdl_yaz") { r.p=bas; ver ir_cikti(r); }
     değişken ad: tam64=ir_ad(r);
@@ -597,7 +612,11 @@ işlev ir_ifade(r: &değişken IrOkur) -> tam64 {
     eğer ir_al(r,"call ptr @llvm.stacksave.p0()") { ver 100; }
     eğer ir_al(r,"call ") {
         değişken t: tam64=ir_tip(r);
-        eğer t>0 ve ir_cagir(r,t) { ver t; }
+        eğer t>0 ve ir_cagir(r,t) {
+            eğer r.bolge==1 { ver 98; }
+            eğer r.bolge==2 { ver 99; }
+            ver t;
+        }
         ver 0;
     }
     değişken isaret: mantıksal=ir_al(r,"sext ");
@@ -860,7 +879,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         tur:tablo+93192,ssa:0,param:0,donus:0,ileri:tablo+126024,
         sayim:tablo+164096,saf:yanlış,anlik:yanlış,deger:0,
         yapilar:tablo+168192,turson:66,alan:0,yuvalar:0,
-        islev:0,calisma:0,imza:0,metinler:tablo+160000,ana:0,panik:0,kaydirma:0,satir:p
+        bolge:0,islev:0,calisma:0,imza:0,metinler:tablo+160000,ana:0,panik:0,kaydirma:0,satir:p
     };
     i=0;
     iken i<512 { kag_koy(r.metinler,i,0); i=i+1; }

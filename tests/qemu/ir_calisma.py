@@ -5,11 +5,13 @@ import shutil
 import subprocess
 
 # Yalnız bu girişler bağlayıcının kökü ve konuk çağrı hedefi olabilir.
+BOLGE = {'kdl_bolge_olustur': 1, 'kdl_global_bolge_al': 2,
+         'kdl_bolge_serbest': 3, 'kdl_bolge_ayir': 4}
 GIRISLER = (
     'kdl_metin_uzunluk', 'kdl_metin_bayt', 'kdl_metin_esit', 'kdl_metin_kes',
     'kdl_metin_birlestir', 'kdl_tam_metin', 'kdl_kod_metin',
     'kdl_yazdir_metin', 'kdl_yazdir_hata',
-    'kdl_global_bolge_al', 'kdl_bolge_olustur', 'kdl_bolge_serbest',
+    *BOLGE,
     'kdl_dizi_olustur', 'kdl_dizi_boyut', 'kdl_dizi_kapasite_ayarla',
     *(f'kdl_dizi_{islem}_{tur}' for tur in ('tam', 'tam64', 'ptr', 'yapi')
       for islem in ('ekle', 'al', 'yaz')),
@@ -75,6 +77,7 @@ SECTIONS {{
         imza = TUR[donus] + 1
         for arg in param.split(', ') if param else ():
             imza = imza * 100 + TUR[arg.split()[0]]
-        kod.append(f'    eğer ir_al(r,"{ad}(") {{ r.imza={imza}; ver {adres[ad]}; }}')
+        kimlik = f'r.bolge={BOLGE[ad]}; ' if ad in BOLGE else ''
+        kod.append(f'    eğer ir_al(r,"{ad}(") {{ {kimlik}r.imza={imza}; ver {adres[ad]}; }}')
     kod.extend(('    ver -1;', '}'))
     return ('\n' + '\n'.join(kod) + '\n').encode()
