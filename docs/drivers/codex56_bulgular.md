@@ -37,3 +37,27 @@ ve `build/codegen --llvm build/ham.kem` çıkışı 1. C ilk tanısı
 `P010 1 39`. Belirtimdeki ham metin örneği genel ifade konumunda
 kabul edilmiyor. Satıriçi asm şablonları ayrı yoldan geçiyor.
 Bu iki kayıtta da derleyiciye müdahale edilmedi.
+
+## Dalga 55'ten devredenler
+
+[Önceki bulgular](codex55_bulgular.md) için Spark'ta
+`make -f tests/drivers/Makefile.drivers dalga51-acpi dalga54-olcum`
+çalıştı. Altı ACPI açılışında iki araç da eksik, bozuk ve sağlam
+tabloları ayırdı. Sağlam SSDT'de iki C durumu ve 800, 2500 MHz
+görüldü. `max,monitor=on` altında da AP'ler HLT seçti. MWAIT
+sayacı sıfır kaldığından **C53-002 açık**. CPUID koşulu korunuyor.
+
+Beşer çiftte tanıma açık ve kapalı çekirdeklerin sırası değiştirildi.
+İç sayaçlarla ölçülen model tanıma payı her çiftte %1'in altında.
+Toplam açılış için %1 sınırı gösterilemedi. Değişimin yönü iki
+araçta farklı ve gözlenen fark başka açılış maliyetlerini de içeriyor.
+
+| Araç | Toplam süre farkı medyanı | Tanıma payı medyanı | En büyük pay |
+|---|---:|---:|---:|
+| C | +%1,79 | %0,00755 | %0,00812 |
+| Self-host | −%2,14 | %0,00776 | %0,00812 |
+
+I219-LM PHY ve flash, AMT SOL, G6 DSP ürün yazılımı, xHCI BIOS
+devri ve gerçek port gücü fiziksel doğrulama bekliyor. Bu koşum
+yalnız sanal makineleri kapsıyor. C55-001 imza reddi ve doğru
+imzayla 42 sonucu 9. bölümde iki araçta da tekrar geçti.

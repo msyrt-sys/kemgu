@@ -149,3 +149,10 @@ ms'ye çıktı. Çalışma 20 / 20 ms kaldı. 36 yeni programda derleme
 240 / 250 ms. Her programda konak clang -O0 ile 11 çalıştırma.
 Tek turda yığın örneği boyunu bozmak, Fibonacci satırını ya da son
 başarı kaydını silmek ayrı ayrı reddedildi (p1–p3, m12.py).
+
+## 13. Devreden bulgular
+
+11.06 · İki derleyicide dalga51-acpi ve dalga54-olcum yeşil.
+Altı ACPI açılışı ve on karşılaştırma çifti. MWAIT doğrulanamadı.
+Eksik tur, %1,01 ve sıfır pay mutasyonlarının altısı da reddedildi
+(13.log, m13.py). [Sayısal sonuçlar](codex56_bulgular.md).
