@@ -23,6 +23,13 @@ genel çıplak işlev yuzey_satir(c: Yuzey,y: tam32) -> tam64 {
     ver c.adres+(y olarak tam64)*(c.adim olarak tam64)*4;
 }
 
+// Sistem çağrısına yalnız tüm satırları yüzey içinde olan alanı sun.
+genel çıplak işlev yuzey_alan_adresi(c: Yuzey,x: tam32,y: tam32,g: tam32,h: tam32) -> tam64 {
+    eğer x<0 veya y<0 veya g<1 veya h<1 veya x>=c.gen veya y>=c.yuk { ver 0; }
+    eğer g>c.gen-x veya h>c.yuk-y { ver 0; }
+    ver yuzey_satir(c,y)+(x olarak tam64)*4;
+}
+
 genel çıplak işlev yuzey_yaz(c: Yuzey,x: tam32,y: tam32,renk: tam32) {
     eğer x<0 veya x>=c.gen veya y<0 veya y>=c.yuk { ver; }
     güvensiz {

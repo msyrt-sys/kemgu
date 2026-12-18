@@ -1,5 +1,5 @@
 // İki satır, her satırdan sonra bekçi piksel. 0b01101000 = int("01101000",2).
-kullan drivers::ekran::yuzey::{ Yuzey,yuzey_satir_ac,yuzey_satir_kodu,yuzey_bagla,yuzey_satir,yuzey_yaz,yuzey_oku,yuzey_glif,yuzey_doldur,yuzey_kopyala };
+kullan drivers::ekran::yuzey::{ Yuzey,yuzey_alan_adresi,yuzey_satir_ac,yuzey_satir_kodu,yuzey_bagla,yuzey_satir,yuzey_yaz,yuzey_oku,yuzey_glif,yuzey_doldur,yuzey_kopyala };
 
 işlev dene(p: tam64) -> tam32 {
     değişken t: Yuzey=yuzey_bagla(p,12,6,2,6);
@@ -25,6 +25,8 @@ işlev dene(p: tam64) -> tam32 {
     yuzey_yaz(satir,4,0,9); yuzey_yaz(satir,3,0,9);
     eğer yuzey_oku(c,3,1)!=9 veya yuzey_oku(t,5,1)!=77 { ver 8; }
     eğer yuzey_satir_kodu(yuzey_bagla(281474976710656,1,1,1,1),0)!=0 { ver 9; }
+    eğer yuzey_alan_adresi(c,3,1,1,1)!=p+40 veya yuzey_alan_adresi(c,3,1,2,1)!=0 { ver 10; }
+    eğer yuzey_alan_adresi(c,-2147483648,0,1,1)!=0 veya yuzey_alan_adresi(c,0,1,1,2147483647)!=0 { ver 11; }
     ver 0;
 }
 yapı Bellek { a:tam64; b:tam64; c:tam64; d:tam64; e:tam64; f:tam64; }

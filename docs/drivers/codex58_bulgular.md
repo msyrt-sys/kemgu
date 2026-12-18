@@ -16,3 +16,11 @@
    Aynı anda çalışan AG18'in RX sayacı 6170'te kaldı. İki deney artık
    EthernetEs'in var olan koşuma özel Unix datagram yolunu kullanıyor.
    Sağlama denetimleri ve bekleme sınırları aynı kaldı.
+
+4. dalga45-profil ilk karede 102240 yerine 204480 piksel ölçtü.
+   Önceki masaustu.kem ile de iki derleyicide aynı sonuç. Fare sabitken
+   örneklenen sunum sayacı yarım saniyede bir 102240 artıyor. Pencere
+   hasarı 284×160 mantıksal piksel kaldı. Ölçekli profilin geçici
+   kaynağında işlemci grafiğini sabit tutmak görev çubuğunun bu bağımsız
+   güncellemesini ayırdı. Saat kontrolü ve tam alan eşitliği korundu.
+   Normal uygulama işlemci grafiğini güncellemeye devam ediyor.

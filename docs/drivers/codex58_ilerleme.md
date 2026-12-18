@@ -94,3 +94,14 @@ geçti. Aynı görüntünün 24 ve 32 bit biçimleriyle iki derleyicinin
 QMP kareleri birebir aynı. JPEG bağımsız modele göre mevcut toleransta
 (tepe 3, ortalama 0,105). Yatay bir piksel kaydırma BMP kâhininde
 kırmızı. [Kare](dalga58_ekranlar/09_goster.png).
+
+## 10 · Masaüstü (7b)
+
+masaustu.kem 93 → 89 blok. Piksel yazma, dolgu, gri glif, ölçekleme,
+galeri, ilk açılış ve sunum adresi yüzeyden geçiyor. Yüzey sınırları,
+dalga42-cizim, dalga43-galeri ve dalga45-profil iki derleyicide geçti
+(t10y.log, t10b.log). 12 karede 45440, %150 ölçekte 102240 piksel.
+Sekiz terminali içeren 1280×776 çalışma alanı sürükleyip geri getirince
+hem ilk kareye hem Python modeline eşit. Dolgunun bir bitini çevirmek
+(0, 0) konumunda yakalandı. [Kare](dalga58_ekranlar/10_masaustu.png).
+Profilde işlemci grafiğinin etkisi bulgu 4'te.

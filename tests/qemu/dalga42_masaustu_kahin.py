@@ -203,6 +203,17 @@ def cizim_kos(c, ornek=None, *, profil=None, golge=False):
     ekran_bekle(c, ilk, 'tam ekran sekiz terminal', gen, yuk)
     git(c, 220, 135)
     dugme_bekle(c, True)
+    if profil is None:
+        # Saat çubuğundan bağımsız olarak bütün çalışma alanını karşılaştır.
+        baslangic = kare(pencereler, 8, (220, 135), ts, gen=gen, yuk=yuk, denetimler=True, golge=golge)
+
+        def goruntu(asama):
+            ppm = ekran_bekle(c, baslangic, asama, gen, yuk).read_bytes()
+            baslik, boyut, ust, veri = ppm.split(b'\n', 3)
+            assert (baslik, boyut, ust) == (b'P6', b'1280 800', b'255')
+            return veri[:gen*yuk*3]
+
+        onceki = goruntu('sürüklemeden önce')
     sureler, alanlar = [], []
     for i in range(1, 13):
         x = 220 + 12 * i
@@ -219,9 +230,13 @@ def cizim_kos(c, ornek=None, *, profil=None, golge=False):
         alanlar.append(alan)
         if profil is not None:
             profil(c, i)
-    dugme_bekle(c, False)
     if ornek:
         ornek.write_bytes(yol.read_bytes())
+    if profil is None:
+        for _ in range(12):
+            fare_olayi(c, 'rel', axis='x', value=-12)
+        assert goruntu('başlangıç noktasına dönüş') == onceki
+    dugme_bekle(c, False)
     uygulamayi_kapat(c, konum, 'baslat masaustu terminal 8 --tam-ekran')
     print(f'DALGA42 CIZIM OK {len(sureler)} kare, '
           f'medyan={median(sureler):.1f} ms, en_uzun={max(sureler):.1f} ms, '
