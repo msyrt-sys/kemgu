@@ -31,7 +31,7 @@ def kos(w, derleyici, konsol):
         kaynaklar[yol.name] = veri
         ir[ad] = subprocess.check_output(['build/codegen', '--llvm', '--mimari', 'x86_64-none', yol])
     kaynaklar.update({'kesik.ll': ir['kat'][:-3], 'fark.ll': ir['kat'].replace(b'call i32 @kat', b'call i32 @yok'),
-                      'tur.ll': ir['kat'].replace(b'mul i32', b'xor i32')})
+                      'tur.ll': ir['kat'].replace(b'mul i32', b'udiv i32')})
     usb, nvme, sata = imajlar(w, programlar, dosyalar=kaynaklar)
     boy = {}
 

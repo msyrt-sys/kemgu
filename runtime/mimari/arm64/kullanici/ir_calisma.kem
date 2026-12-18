@@ -4,6 +4,8 @@ küresel değişken ir_svc: tam64=0;
 çıplak işlev ir_kur(kip: tam64,yol: tam64,durum: tam64,tampon: tam64) {
     ir_durum=durum;
     ir_svc=tampon;
+    // Paket yalnız kod içerir. İlk kimliği BSS'te başlangıçta kur.
+    kem_yetki_sayac=1;
     kem_heap_kur(0x54111000,0x541f0000);
 }
 çıplak işlev ir_cikis(kod: tam64) {

@@ -99,7 +99,15 @@ entry:
     dizi = llvm(Path('test/cg_korpus/cg8_temel.kem'))
     metin = llvm(Path('test/cg_korpus/cg7a_uzunluk.kem'))
     kap = llvm(Path('test/cg_korpus/cg_kapanis_temel.kem'))
+    yetki = llvm(Path('test/cg_korpus/cg_yetki.kem'))
+    kanal = llvm(Path('test/cg_korpus/cg_kanal_temel.kem'))
     bozuk = {
+        'yetyuva': (yetki, b'@kdl_yetki_olustur(ptr %5', b'@kdl_yetki_olustur(ptr %1'),
+        'yetalan': (yetki, b'i16, i8, [3 x i8]', b'i16, i8, [8 x i8]'),
+        'yetiptal': (yetki, b'@kdl_yetki_geri_al(ptr %0)', b'@kdl_yetki_geri_al(ptr null)'),
+        'kanalbos': (kanal, b'@kdl_kanal_gonder(ptr %4,', b'@kdl_kanal_gonder(ptr null,'),
+        'kanaltip': (kanal, b'@kdl_kanal_al(ptr %10)', b'@kdl_kanal_al(ptr %2)'),
+        'bitdar': (dosya['katla.ll'], b'mul i32', b'and i24'),
         'kapboy': (llvm(Path('test/cg_korpus/cg_kapanis_dizi.kem')),
                    b'@malloc(i64 ptrtoint (ptr getelementptr ({ i32 }, ptr null, i32 1) to i64))',
                    b'@malloc(i64 1)'),

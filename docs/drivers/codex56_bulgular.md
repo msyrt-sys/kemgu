@@ -77,3 +77,27 @@ beşi RAM en çok 1 GiB iken üst bellek deneyi.
 tahsis sınırına takıldı. Ayrı olarak, konakta üretilen tam IR giriş
 sınırını aştı. İki yolda da yarım ELF oluşmadı. Bu sonuçların
 ayrıntıları ve bir işlevin başarılı çalışması aynı notta kayıtlıdır.
+
+## C56-003 · Konuk ön ucunda büyük kaynak (Dalga 57)
+
+`tools/codex/dalga56_oz.py` içindeki `kaynak(w,d)` ile kurulan birimi
+`/ev/veri/tam.kem`, `drivers/ag/bayt.kem` dosyasını aynı dizinin
+`drivers/ag` altına yerleştirin. Konukta tek komut yeterli.
+
+```sh
+calistir /ev/bin/kemgu.elf --llvm /ev/veri/tam.kem
+```
+
+Bölüm 4'te C ve self-host paketleriyle 134.696 ve 134.695 bayt
+kaynakta sonuç aynıydı. Çekirdek iki işlemi de kullanıcı sayfa
+hatasıyla durdurdu. Hata adresi kullanıcı yığınının başlangıcından
+8 bayt aşağıda. Konakta her iki derleyici de IR üretti (çıkış 0).
+Denetim nesnesinde boyut optimizasyonu da sonucu değiştirmedi.
+
+Yalnız başlı başına yorum olan satırlar çıkarıldığında iki konak
+derleyicisinin her biri kendi eski IR'ını bayt bayt üretti. Konukların
+ön ucu bu kez `PANIK: dizi buyutulemedi (tahsis basarisiz)` verdi.
+Daha küçük bir tahsis örneği için `işlev main() -> tam32 { değişken x:
+tam32=0;` sonrasına 8.000 kez `x=1;` ve sona `ver x; }` koymak yetti.
+Bu ikinci sonuç tek başına sayfa hatasının nedenini açıklamıyor.
+Derleyici, bellek tavanları ve koruma sayfası değiştirilmedi.

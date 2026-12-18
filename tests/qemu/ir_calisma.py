@@ -6,12 +6,14 @@ import subprocess
 
 # Yalnız bu girişler bağlayıcının kökü ve konuk çağrı hedefi olabilir.
 BOLGE = {'kdl_bolge_olustur': 1, 'kdl_global_bolge_al': 2,
-         'kdl_bolge_serbest': 3, 'kdl_bolge_ayir': 4, 'malloc': 5}
+         'kdl_bolge_serbest': 3, 'kdl_bolge_ayir': 4, 'malloc': 5,
+         'kdl_yetki_olustur': 6, 'kdl_yetki_geri_al': 6,
+         'kdl_kanal_al': 7, 'kdl_kanal_gonder': 7, 'kdl_kanal_serbest': 7}
 GIRISLER = (
     'kdl_metin_uzunluk', 'kdl_metin_bayt', 'kdl_metin_esit', 'kdl_metin_kes',
     'kdl_metin_birlestir', 'kdl_tam_metin', 'kdl_kod_metin',
     'kdl_yazdir_metin', 'kdl_yazdir_hata',
-    *BOLGE,
+    *BOLGE, 'kdl_kanal_olustur',
     'kdl_dizi_olustur', 'kdl_dizi_boyut', 'kdl_dizi_kapasite_ayarla',
     *(f'kdl_dizi_{islem}_{tur}' for tur in ('tam', 'tam64', 'ptr', 'yapi')
       for islem in ('ekle', 'al', 'yaz')),
@@ -63,11 +65,13 @@ def hazirla(w, d, ortak, arm=False):
 SECTIONS {{
     . = {taban};
     .kod : {{ *(.text .text.* .rodata .rodata.*) }}
-    .data : {{ *(.data .data.*) }}
+    .data : {{ *(.data) }}
     ASSERT(SIZEOF(.data) == 0, "Ilk degerli veri desteklenmiyor")
     . = {heap};
-    .bss (NOLOAD) : {{ *(.bss .bss.* COMMON) }}
+    .bss (NOLOAD) : {{ *(.data.kem_yetki_sayac) *(.bss .bss.* COMMON) }}
     ASSERT(SIZEOF(.bss) <= 4096, "BSS sayfayi asti")
+    .diger : {{ *(.data.*) }}
+    ASSERT(SIZEOF(.diger) == 0, "Ek veri desteklenmiyor")
     /DISCARD/ : {{ *(.note* .comment .eh_frame*) }}
 }}''', encoding='utf-8')
     calistir('ld.lld', '--gc-sections', '-T', betik, '-o', elf, nesne, *ek,

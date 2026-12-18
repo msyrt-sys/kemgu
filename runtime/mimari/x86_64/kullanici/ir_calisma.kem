@@ -1,6 +1,8 @@
 // Yeni ELF'in ilk heap sayfası sıfır başlangıçlı çalışma zamanı alanıdır.
 // Kalan sayfaları var olan kullanıcı ayırıcısına ver.
 çıplak işlev ir_kur() {
+    // Paket yalnız kod içerir. İlk kimliği BSS'te başlangıçta kur.
+    kem_yetki_sayac=1;
     kem_heap_kur(0x54601000,0x54e00000);
 }
 çıplak işlev ir_satir(fd: tam64,m: metin) {

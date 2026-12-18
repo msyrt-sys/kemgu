@@ -1,3 +1,4 @@
+sabit IR_GIRDI: tam64=65536;
 // MiniFS tek sektör sınırını aşan LLVM metni, araç ELF'inin
 // salt okunur bölümündeki 8 bayt boy + 65536 bayt girdiden okunur.
 çıplak işlev sis_alan(p: tam64,i: tam64) -> tam64 {

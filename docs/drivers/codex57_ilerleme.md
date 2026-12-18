@@ -33,3 +33,16 @@ yol açtı (m3). cg_kapanis_golge ve cg_ciplak_islev_degeri ayrıca görev
 başlatma gerektiriyor. Görevler kapsam ölçümünde reddedilmeye devam ediyor.
 Dalga 18'in sekiz ortak kapısı ilk koşuda geçti (ilk18). Bu koşu sırasında
 değişen x86 çekirdeği ayrıca tam takımda denetlenecek.
+
+## 4. Kalan sık engeller · 13.38
+
+İşlev değerleriyle 238/384, bu bölümde ilk taramada 253/384, sıfır
+kayıp (clolc ve d4olc). Artık 352 IR da konuğa veriliyor. Mevcut i1,
+ptr ve toplam dönüşlerine yeni türler eklendi. Standart 16 baytlık
+yetki için oluşturma ve iptal, tek süreçli kanal ve dar işlemler
+sınandı. İki araçta x86 22 program, ARM64 yedi yeni program ve x86
+15 IR, 28 ret geçti (dort, dortarm, d4neg). AND yerine OR iki araçta
+42 yerine 48 verdi (m4). x86 boy ölçümü ve akış çağrısıyla 131.073
+bayt aynı ELF'i verdi. Hatalı son ve 2 MiB üstü retlerinde dosya yok.
+C56-003 açık. Yorum satırları çıkarılmış eşdeğer birim ve tam IR
+deneyleri ayrı kaydedildi (d4oz2, d4oz3). ARM aktarımı ayrı ele alınacak.

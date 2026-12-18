@@ -83,6 +83,9 @@ işlev arm_islem(r: &değişken IrOkur,t: tam64,op: tam64,k: tam64) -> tam64 {
     eğer op==1 { arm(r,A64_add_w0_w0_w1+genis); }
     değilse eğer op==2 { arm(r,A64_sub_w0_w0_w1+genis); }
     değilse eğer op==3 { arm(r,A64_mul_w0_w0_w1+genis); }
+    değilse eğer op==9 { arm(r,A64_and_w0_w0_w1+genis); }
+    değilse eğer op==10 { arm(r,A64_orr_w0_w0_w1+genis); }
+    değilse eğer op==11 { arm(r,A64_eor_w0_w0_w1+genis); }
     değilse eğer op<=5 {
         arm(r,A64_cmp_w1_0+genis);
         arm_dal(r,r.panik,A64_b_eq);
@@ -282,3 +285,6 @@ sabit A64_b: tam64=0x14000000; // b .
 // İşlevler dört bayta hizalı olduğundan ADR farkının alt iki biti sıfır.
 sabit A64_adr_x0: tam64=0x10000000;
 sabit A64_blr_x11: tam64=0xd63f0160;
+sabit A64_and_w0_w0_w1: tam64=0x0a010000;
+sabit A64_orr_w0_w0_w1: tam64=0x2a010000;
+sabit A64_eor_w0_w0_w1: tam64=0x4a010000;
