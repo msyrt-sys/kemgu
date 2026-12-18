@@ -86,3 +86,12 @@ araçta 16 olumlu + 43 ret, sınırı 32'ye çekince alan64 bozuldu
 Girdi FAT'ta değişmedi, ELF₁ yok. ELF₂ ve ELF₃ üretilemedi. 274 işlev,
 6 yazılabilir küresel, 7 asm, main yok. Alt birim iki araçta 42
 (oz6b). Bu deney sabit nokta göstermiyor.
+
+## 7. ARM64 öz derleme · 14.34
+
+KVM'de C/self tam IR 523.379/523.378 bayt. İlk ret 20.520 ofsetinde
+aynı kem_bump tanımı, QMP'de ELF başlığı sıfır (a7b). 720.896 baytlık
+kontrol kısa kontrolle aynı ELF'i verdi ve 42 döndürdü. Bir bayt fazlası
+ve 64 KiB sonrası bozuk satır reddedildi. Sınırı dışlayıcı yapınca
+iki araçta tam kapasite testi bozuldu (m7). Normal boyla kesir, kapanış
+ve 19 ret geçti (a7reg). ELF₁, ELF₂ ve ELF₃ yok.

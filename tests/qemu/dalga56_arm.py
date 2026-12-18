@@ -41,27 +41,28 @@ def bolumler(veri):
             yield izin, ofset, va, dosya
 
 
-def derle(w, d):
+def derle(w, d, kapasite=65536):
     arac = w / 'ir.kem'
     parcalar = [*ORTAK, PARCA / 'ir_elf.kem', PARCA / 'ir_arm64.kem', PARCA / 'ir_arm_giris.kem']
-    arac.write_bytes(b'\n'.join(p.read_bytes() for p in parcalar) + hazirla(w, d, ORTAK, True))
+    sinir = f'sabit IR_GIRDI: tam64={kapasite};\n'.encode()
+    arac.write_bytes(sinir + b'\n'.join(p.read_bytes() for p in parcalar) + hazirla(w, d, ORTAK, True))
     kod = nesne(w, d, arac, 'ir', ek=('-mgeneral-regs-only',))
     girdi = w / 'girdi.S'
-    girdi.write_text('.section .rodata\n.balign 8\n.global ir_girdi\nir_girdi:\n.space 65544\n',
+    girdi.write_text(f'.section .rodata\n.balign 8\n.global ir_girdi\nir_girdi:\n.space {kapasite+8}\n',
                      encoding='utf-8')
     calistir('clang', '-target', 'aarch64-unknown-none', '-c', girdi, '-o', w / 'girdi.o')
     elf = w / 'ir.elf'
     calistir('ld.lld', '-m', 'aarch64linux', '-z', 'max-page-size=4096', '-T', 'linker/user-aarch64.ld',
              '--gc-sections', '-o', elf, kod, w / 'paket.o', w / 'girdi.o')
-    return girdi_bul(elf)
+    return girdi_bul(elf, kapasite)
 
 
-def girdi_bul(elf):
+def girdi_bul(elf, kapasite=65536):
     adres, = re.findall(rb'^(\w+) R ir_girdi$', calistir('llvm-nm', elf), re.M)
     a = int(adres, 16)
     veri = elf.read_bytes()
     yer, = (ofset + a - va for izin, ofset, va, boy in bolumler(veri)
-            if izin == 4 and va <= a and a + 65544 <= va + boy)
+            if izin == 4 and va <= a and a + 8 + kapasite <= va + boy)
     return veri, yer
 
 

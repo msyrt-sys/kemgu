@@ -1269,7 +1269,7 @@ işlev ir_cevir(r: &değişken IrOkur) -> mantıksal {
 
 // Her iki kullanıcı ortamı aynı tampon sözleşmesini kullanır.
 işlev ir_uret(p: tam64,n: tam64,elf: tam64) -> tam64 {
-    eğer n<=0 veya n>IR_GIRDI { ver 0; }
+    eğer n<=0 veya n>IR_GIRDI { kag_satir("ir_elf: IR boyut siniri asildi"); ver 0; }
     değişken i: tam64=0;
     iken i<4096 { sis_bayt_koy(elf+i,0); i=i+1; }
     değişken tablo: tam64=kag_ayir(168192+32*IR_KAYIT_BOYU+128);
