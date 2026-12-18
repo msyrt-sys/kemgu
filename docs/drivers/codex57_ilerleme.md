@@ -224,3 +224,23 @@ geçti (ayikla5–7, mek3c1–3, sinirson1–3, armsonk1–3). x86-64'te
 reddi. Kapsam tablosu birebir aynı (son56kapsam). Son [süreler](dalga57_yazmac.md)
 ve [öz derleme](dalga57_olcum.md) yenilendi (yson, son56oz_konuk,
 armfinal, f14). Kendi tam IR'ında iki hedef yine kem_bump'ta kaldı.
+
+## Ek havuz sonrası iki tam takım · 17.53
+
+Spark d78a8089, her koşudan önce geçici dizinler temizlendi.
+`make -k -j10 --output-sync=target test_tumu_olcum` ardışık iki kez
+çıkış 0 verdi. 17.06–17.30 (takimson1, 1.445 sn) ve 17.30–17.53
+(takimson2, 1.364 sn). Her koşuda 264 kapı, ATLANDI geçen 18 satır,
+geçici dizin 0 → 0. İki pakette de boru kapısı tek komutla 42
+dönüşünü ve beş reddi doğruladı.
+
+İki koşuda ARM ağ, x86 boru ve çekirdek önbellek süre bütçeleri
+ile APIC ve çocuk süreç şemsiye bütçeleri aşıldı. İlkinde ayrıca
+v1_tam şemsiye uyarısı görüldü. İlk turdaki beş süre gerilemesi
+(gezgin salt, ramdisk, kaynak editör 1 ve 6, kaynak çocuk 6)
+ikinci turda tekrarlanmadı. İkinci turda drf_test 0,027 sn,
+geçmiş medyan 0,018 sn. Tavanlar değiştirilmedi.
+
+Son denetimde 56 yol görev kapsamı içinde. Bunlardan biri önceki
+40017f39 commit'ine ait değişmeyen görev metni. SSH kimliği oluşturan
+eski hedefleri çalıştırmamak için sürücü testleri ayrı seçildi.
