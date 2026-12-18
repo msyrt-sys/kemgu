@@ -84,8 +84,15 @@ def dene(w, cekirdek, kip, cpu):
             print(f"MWAIT sayacı {ilk_adet} → {son}", flush=True)
         else:
             assert bekleme.endswith(b" HLT") and c.sayi("smp_mwait_adet") == 0, rapor
-            yazmaclar = q.call("human-monitor-command", {"command-line": "info registers -a"})
-            assert len(re.findall(r"HLT=1", yazmaclar)) >= 3, yazmaclar
+            # Kesmeyle uyanan AP yeniden HLT'ye girebilir. Önyükleme
+            # çekirdeğini sayma ve tanıya yalnız bekleme bitlerini taşı.
+            def bekleyenler():
+                ham = q.call("human-monitor-command", {"command-line": "info registers -a"})
+                return {int(no): int(bit) for no, bit in
+                        re.findall(r"CPU#(\d+)\b.*?\bHLT=([01])", ham, re.S) if no != "0"}
+
+            bekle("Üç AP aynı anda HLT", bekleyenler,
+                  lambda durum: durum == {1: 1, 2: 1, 3: 1}, sure=3, surec=p)
         secilen = [s.decode() for s in satirlar if s.startswith((b"ACPI _CST", b"ACPI _PSS", b"AP MWAIT"))]
         print(kip, cpu, *secilen, sep=" / ", flush=True)
 

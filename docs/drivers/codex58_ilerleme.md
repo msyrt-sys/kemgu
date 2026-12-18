@@ -127,3 +127,10 @@ ile karşılaştırıyor. Azalışları ve yeni sıfırları kaydetmek için
 `--derleyici build/codegen` ikinci sayımı yapar. Python testi iç içe
 yorumları, ham metni, yeni şablonu ve azalışı sınadı. Artış reddini
 kaldırınca test kırmızı. Yüzey ve seçici kapıları da geçti.
+
+## 12 · Dalga 57 bulguları (9a)
+
+C56-001/002 en küçük tekrarları, dalga56-oz ve dalga51-acpi.
+[C56-003 ve C53-002 dahil sonuçlar](codex58_bulgular.md).
+ACPI tek başına önce 3/3, AP kimliklerini ayırdıktan sonra 3/3 geçti.
+Olmayan dördüncü AP koşulu iki araçta da zaman aşımıyla yakalandı.

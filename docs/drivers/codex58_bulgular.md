@@ -24,3 +24,19 @@
    kaynağında işlemci grafiğini sabit tutmak görev çubuğunun bu bağımsız
    güncellemesini ayırdı. Saat kontrolü ve tam alan eşitliği korundu.
    Normal uygulama işlemci grafiğini güncellemeye devam ediyor.
+
+## Dalga 57'den devredenler
+
+- [C56-001 ve C56-002](codex56_bulgular.md) açık. Aynı en küçük girdilerde
+  iki konak derleyicisi de düz a harfini tek satır yazdı, kaçışlı çift
+  tırnaktaki ters eğik çizgiyi korudu. Ham metin ifadesi P010 ile durdu,
+  dönüş 1 ve IR çıktısı boştu.
+- C56-003 açık. dalga56-oz ile ortak 104678 baytlık birimde iki konukta
+  da tahsis reddi, tek işlevde 42. İki konak aracı kendi yorumlu ve sade
+  sürümlerinden aynı IR'ı üretti. Paketlerin tam IR'ı 624367 ve 624366
+  bayt. İkisi de ilk küreselde 21601 ofsetinde reddedildi, yarım ELF yok.
+- [C53-002](codex53_bulgular.md) açık. TCG'de geçerli SSDT ve
+  monitor açıkken 800 ve 2500 MHz, AP MWAIT sayacı sıfır. İlk eşzamanlı
+  ölçümde AP2 uyanıktı. Tek başına üç tekrar geçti. Kâhin artık BSP'yi
+  dışarıda bırakıp üç AP'nin aynı anda HLT'de olmasını 3 sn içinde
+  arıyor. Eksik ve bozuk ACPI tabloları ayrı ayrı sınanıyor.
