@@ -12,7 +12,7 @@ import threading
 import yonlendirme
 import time
 
-from guc import G6, parola_oku
+from guc import G6, parola_al
 
 
 @contextmanager
@@ -20,7 +20,7 @@ def oturum(parola, hedef=G6, port=16994):
     if hedef not in (G6, '127.0.0.1'):
         raise ValueError('G6 veya yerel sınama adresi gerekli')
     with socket.create_connection((hedef, port), timeout=10) as s:
-        yonlendirme.baslat(s, parola_oku(parola))
+        yonlendirme.baslat(s, parola)
         s.settimeout(None)
         al, yaz = socket.socketpair()
         with al:
@@ -73,11 +73,10 @@ def kaydet(fd, yol, sure=180, baslat=None):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--parola', type=Path, required=True)
     p.add_argument('gunluk', type=Path)
     a = p.parse_args()
     try:
-        with oturum(a.parola) as fd:
+        with oturum(parola_al()) as fd:
             kaydet(fd, a.gunluk)
     except Exception:
         p.exit(1, 'SOL günlüğü tamamlanamadı.\n')

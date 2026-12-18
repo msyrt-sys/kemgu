@@ -13,3 +13,9 @@ Yerel sunucu 3/3 (5,41 sn). Tür 1 ret, tür 4 Digest doğrulaması,
 parçalı veri ve nabızsız zaman aşımı. Nabız aralığı 2 → 5 sn
 mutasyonu veri yerine EOF üretti (rc 1). Eski amtterm ortam değişkeni
 beklentisi kaldırıldı, hedef kısıtı ve gerçek soket sınaması eklendi.
+
+## 2 · WS-Man açılış rolü ve parola kaynağı · 00.41
+
+dalga59-g6 geçti (9+3+2). Mevcut CIM güç yolu, Get/Put/SetBootConfigRole,
+SOL öncesi rol seçimi ve 0600 denetimi. UseSOL=false mutasyonu rc 1.
+Parola komut satırından kaldırıldı. Sadece yerel test verisi kullanıldı.

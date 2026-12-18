@@ -100,7 +100,7 @@ def yerel():
 class Deneme(Yerel):
     def test_veri(self):
         with yerel() as (adres, olay):
-            with sol.oturum(self.dosya, *adres) as fd:
+            with sol.oturum("ornek-satir", *adres) as fd:
                 self.assertEqual(os.read(fd, 5), b'kemgu')
         self.assertEqual(olay, ['veri'])
 
