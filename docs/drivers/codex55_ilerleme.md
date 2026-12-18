@@ -122,3 +122,11 @@ riskleri eklendi. Kılavuz dizini 111 konu, örnek kapısı 200 örnek,
 520 satır ve 161 kâhin geçti. Belgelenen ir.elf üretimi 42.880 B.
 Yalnız Markdown'da F5 açıklamasını bozmak bayat dizin hatası
 verdi (m11.log). Geri alma sonrası dizin geçti. 04.59.
+
+## 12. Performans
+
+[Tablo](dalga55_olcum.md) üç açılışın medyanıyla yenilendi.
+12-1, 12-2 ve 12-3 günlüklerinde iki derleyicide toplam 72 doğru
+çalışma, 12 ret. Derleme 160–200 ms, çalışma 20–30 ms, ELF
+4.246–4.698 B. Bir turun Fibonacci ELF boyunu bir artırmak medyan
+hesabından önce reddedildi (m12.log). 05.01.

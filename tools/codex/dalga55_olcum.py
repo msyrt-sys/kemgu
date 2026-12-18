@@ -28,6 +28,18 @@ def olcumler(gunluk):
     return deger
 
 
+def birlestir(turlar):
+    if len(turlar) % 2 != 1:
+        raise ValueError('Tek sayıda koşum gerekli')
+    ozet = {}
+    for anahtar in turlar[0]:
+        boy, derle, kos = zip(*(tur[anahtar] for tur in turlar))
+        if len(set(boy)) != 1:
+            raise ValueError(f'{anahtar} koşumlar arasında ELF boyu değişti')
+        ozet[anahtar] = boy[0], median(derle), median(kos)
+    return ozet
+
+
 def tablo(w, deger):
     print('| Kaynak | ELF B | Derleme ms | Çalışma ms | Konak ms | Konuk / konak |')
     print('| --- | ---: | ---: | ---: | ---: | ---: |')
@@ -50,7 +62,8 @@ def tablo(w, deger):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('gunluk', type=Path)
+    parser.add_argument('gunluk', type=Path, nargs='+')
     args = parser.parse_args()
     with TemporaryDirectory(dir='build') as tmp:
-        tablo(Path(tmp), olcumler(args.gunluk.read_text(encoding='utf-8')))
+        turlar = [olcumler(p.read_text(encoding='utf-8')) for p in args.gunluk]
+        tablo(Path(tmp), birlestir(turlar))
