@@ -46,3 +46,12 @@ sınandı. İki araçta x86 22 program, ARM64 yedi yeni program ve x86
 bayt aynı ELF'i verdi. Hatalı son ve 2 MiB üstü retlerinde dosya yok.
 C56-003 açık. Yorum satırları çıkarılmış eşdeğer birim ve tam IR
 deneyleri ayrı kaydedildi (d4oz2, d4oz3). ARM aktarımı ayrı ele alınacak.
+
+## 5. Açık ret ve dosya bütünlüğü · 13.42
+
+C ve self için 15 çalıştırma, 42 ret (e5). FAT kökünde her reddin
+kendi çıktı adı denetlendi. ARM64 KVM'de üç olumlu, 14 ortak ret
+ve dört hedef reddi (a5). Sıralı eşitlik yerine sırasız eşitliği kabul
+eden değişiklikte fpkars iki araçta yanlışlıkla ELF üretti, kâhin
+ikisini de yakaladı (m5). Boru kapısına 22 program eklendi.
+Son tarama 253/384, %65,89. Boyut nedeniyle atlanan girdi kalmadı.

@@ -42,6 +42,10 @@ def kaynaklar(w):
     return yollar
 
 
+def korpus_kos(w, d):
+    kos(w, d, kaynaklar(w), {})
+
+
 if __name__ == '__main__':
     w = Path(sys.argv[1]).resolve()
-    kos(w, Path(sys.argv[2]), kaynaklar(w), {})
+    korpus_kos(w, Path(sys.argv[2]))

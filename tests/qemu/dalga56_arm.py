@@ -11,7 +11,7 @@ from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, SON, ORTAK, disk_yaz, nesne
 from dalga53_arm_llvm import elf_derle, GIRIS
-from dalga55_ir import hedef_retleri
+from dalga55_ir import hedef_retleri, olumsuzlar
 from dalga55_korpus import KORPUS, konak
 from dalga56_korpus import RED, kaynaklar
 from dalga57_korpus import kaynaklar as yeni_kaynaklar
@@ -116,7 +116,14 @@ def kos(w, d, sec, cekirdek=None):
         arac[yer+8:yer+8+len(girdi)] = girdi
         durum = calistir_elf(w / ('hedef-' + ad), cekirdek, hiz, arac, True)
         assert durum == (1, tani), (ad, durum[0], len(durum[1]))
-    print('ARM56 dört hedef reddi geçti', d, flush=True)
+    for ad, girdi in olumsuzlar(b'aarch64'):
+        arac = bytearray(veri)
+        struct.pack_into('<Q', arac, yer, len(girdi))
+        arac[yer+8:yer+8+len(girdi)] = girdi
+        kod, tani = calistir_elf(w / ('ret-' + ad), cekirdek, hiz, arac, True)
+        m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n', tani)
+        assert kod == 1 and m and int(m[1]) <= len(girdi) and m[2] in girdi, (ad, kod, tani)
+    print('ARM56 dört hedef ve 14 biçim reddi geçti', d, flush=True)
     sayi = 0
     for p in [*yollar, *ret, *panik]:
         if sec and p.stem not in sec:

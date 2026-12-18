@@ -29,6 +29,32 @@ def hedef_retleri(ir, yerel, yabanci):
     }
 
 
+def olumsuzlar(hedef):
+    # Hatalı komutun ardından geçerli dönüş bulunur. Çevirici hatayı
+    # atlayıp yürütülebilir bir dosya üretirse bu da başarısızlıktır.
+    bas = b'target triple = "' + hedef + b'-unknown-none-elf"\n'
+    bas += b'define i32 @main()' + (b' noredzone' if hedef == b'x86_64' else b'')
+    bas += b' {\nentry:\n  '
+    for ad, komut in {
+        'fptur': 'fadd i32 21, 21',
+        'fpkars': 'fcmp ueq double 1.0, 0.0',
+        'fpcikti': 'call void @kdl_yazdir_kesirli(float 1.0)',
+        'fptasi': 'fptosi double 1.0 to i8',
+        'fpdon': 'sitofp i64 42 to i64',
+        'fpyapi': 'alloca {float, half}',
+        'fpuzun': 'fadd double 1.' + '0' * 127 + ', 2.0',
+        'ham': 'inttoptr i64 1 to ptr',
+        'kapbos': 'insertvalue { ptr, ptr } undef, ptr null, 0',
+        'kapyok': 'call i32 %88()',
+        'kanal': 'call ptr @kdl_kanal_olustur(i64 4)',
+        'kbit': 'xor float 2.0, 1.0',
+        'yeteksik': 'alloca %kdl_yetki',
+        'yetdon': 'call i32 @kdl_yetki_geri_al(ptr null)',
+    }.items():
+        satir = ('' if komut.startswith('call void') else '%0 = ') + komut
+        yield ad, bas + satir.encode() + b'\n  ret i32 42\n}\n'
+
+
 def kos(w, d):
     derle(d, Path('test/kullanici/parcalar/ir_elf.kem'), w / 'ir.elf')
     dosya = {}
@@ -129,6 +155,10 @@ entry:
     for ad, (ir, eski, yeni) in bozuk.items():
         assert eski in ir, ad
         dosya[ad + '.ll'] = ir.replace(eski, yeni, 1)
+    ek = dict(olumsuzlar(b'x86_64'))
+    for ad, veri in ek.items():
+        assert ad + '.ll' not in dosya
+        dosya[ad + '.ll'] = veri
     hedef = hedef_retleri(dosya['sabit.ll'], b'x86_64', b'aarch64')
     for ad, (girdi, _) in hedef.items():
         dosya[ad + '.ll'] = girdi
@@ -147,22 +177,28 @@ entry:
                 assert re.fullmatch(on + fr'\[{ad}.elf pid=\d+ cikis={kod}\]\n'.encode(), ham), (ad, kod, ham)
             c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/{ad}.elf', cevir)
             c.run(f'calistir /ev/{ad}.elf', sonuc)
-        def red(ham):
-            assert ham.startswith(b'ir_elf: desteklenmeyen IR') and ham.endswith(b'cikis=1]\n'), ham
-        for ad in ('yok', 'tip', 'imza', *bozuk):
-            c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/red.elf', red)
+        retler = ('yok', 'tip', 'imza', *bozuk, *ek)
+        for ad in retler:
+            def red(ham):
+                m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n'
+                                 rb'\[ir\.elf pid=\d+ cikis=1\]\n', ham)
+                ir = dosya[ad + '.ll']
+                assert m and int(m[1]) <= len(ir) and m[2] in ir, (ad, ham)
+            c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/{ad}.bad', red)
         for ad, (_, tani) in hedef.items():
             def mimari_red(ham):
                 assert re.fullmatch(re.escape(tani) + rb'\[ir.elf pid=\d+ cikis=1\]\n', ham), ham
             c.run(f'calistir /ev/bin/ir.elf /ev/veri/{ad}.ll /ev/red.elf', mimari_red)
         c.shutdown()
     fat = Fat(usb[1].read())
-    assert 'RED.ELF' not in {s.upper() for s in fat.directory(fat.root)}
+    adlar = {s.lower() for s in fat.directory(fat.root)}
+    assert 'red.elf' not in adlar
+    assert not adlar.intersection(ad + '.bad' for ad in retler)
     # Katlanmış değer için yalnız yuvaya yazma ve geri okuma eklenir.
     boy = {ad: len(icerik(fat, ad + '.elf')) for ad in ('sabit', 'katla', 'olu')}
     assert boy['katla'] == boy['sabit'] + 14, boy
     assert boy['olu'] == boy['sabit'], boy
-    print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma,', 3 + len(bozuk) + len(hedef), 'ret')
+    print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma,', len(retler) + len(hedef), 'ret')
 
 
 if __name__ == '__main__':
