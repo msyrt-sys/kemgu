@@ -177,3 +177,17 @@ satırı, çıkış 0. Geçici dizin 0 → 0. Süre uyarıları korunuyor.
 SOL işaretleri. dalga58-g6 geçti (şablon, iki belge ve 8 test).
 G6 yönetim adresini tek belgede değiştirmek denetimi kırdı.
 Fiziksel ağ, AMT ve konak hizmetleri üzerinde işlem yapılmadı.
+
+## Ara tam takım 15
+
+21.41–22.04, Spark, ara15, 22 dk 40 sn, 264 kapı, 18 ATLANDI
+satırı, çıkış 0. Geçici dizin 0 → 0. On iki satır artımlı derleme
+sayacı, biri Lean açıklaması, beşi küçük RAM'deki üst bellek deneyi.
+
+## 16 · Teslim denetimi (12a)
+
+Görev dosyasını değişmez başlangıç commit'i ed65e03d ile Dalga 43
+envanterine ekledim. Bir önceki commit'i karşılaştırma noktası yapınca
+denetim reddetti. `make -f tests/drivers/Makefile.drivers lint` ve
+`git diff --check origin/main` geçti. 48 yol kapsam içinde. SSH
+kimliği üreten eski hedefler nedeniyle toplu test-drivers çalıştırılmadı.
