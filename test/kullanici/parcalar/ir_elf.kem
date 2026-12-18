@@ -204,9 +204,11 @@ işlev ir_deger(r: &değişken IrOkur,t: tam64,phi: mantıksal) -> mantıksal {
 }
 
 // Tür 66..97 için bir kayıt: ad, uzunluk, boy, hizalama, alan sayısı,
-// ardından en çok 32 (tür, ofset) çifti. Her kayda 72 tam64 ayrılır.
+// ardından en çok 64 (tür, ofset) çifti. Kaydı sekiz sözcüğe hizala.
+sabit IR_ALAN_SINIRI: tam64=64;
+sabit IR_KAYIT_BOYU: tam64=1088;
 işlev ir_kayit(r: &değişken IrOkur,t: tam64) -> tam64 {
-    ver r.yapilar+(t-66)*576;
+    ver r.yapilar+(t-66)*IR_KAYIT_BOYU;
 }
 işlev ir_boy(r: &değişken IrOkur,t: tam64) -> tam64 {
     eğer t>=66 { ver sis_alan(ir_kayit(r,t),2); }
@@ -257,7 +259,7 @@ işlev ir_alanlar(r: &değişken IrOkur,p: tam64,n: tam64) -> mantıksal {
     değişken son: mantıksal=yanlış;
     iken değil son {
         değişken t: tam64=ir_tip(r);
-        eğer i>=32 veya t<=0 { ver yanlış; }
+        eğer i>=IR_ALAN_SINIRI veya t<=0 { ver yanlış; }
         değişken b: tam64=ir_boy(r,t);
         değişken a: tam64=b;
         eğer t>=66 { a=sis_alan(ir_kayit(r,t),3); }
@@ -737,7 +739,7 @@ işlev ir_kesir_sabit(r: &değişken IrOkur,t: tam64) -> mantıksal {
     }
     eğer r.p-p>=128 { ver yanlış; }
     değişken i: tam64=0;
-    değişken tampon: tam64=r.yapilar+32*576;
+    değişken tampon: tam64=r.yapilar+32*IR_KAYIT_BOYU;
     iken i<r.p-p { sis_bayt_koy(tampon+i,sis_bayt_al(p+i)); i=i+1; }
     sis_bayt_koy(tampon+i,0);
     ir_anlik(r,ir_sabit_oku(tampon,t));
@@ -1270,7 +1272,7 @@ işlev ir_uret(p: tam64,n: tam64,elf: tam64) -> tam64 {
     eğer n<=0 veya n>IR_GIRDI { ver 0; }
     değişken i: tam64=0;
     iken i<4096 { sis_bayt_koy(elf+i,0); i=i+1; }
-    değişken tablo: tam64=kag_ayir(168192+32*576+128);
+    değişken tablo: tam64=kag_ayir(168192+32*IR_KAYIT_BOYU+128);
     eğer tablo==0 { ver 0; }
     değişken r: IrOkur=IrOkur {
         p:p,son:p+n,arm64_hedef:yanlış,kod:elf+4096,sinir:elf+266240,tasdi:yanlış,

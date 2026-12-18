@@ -123,7 +123,7 @@ def kos(w, d, sec, cekirdek=None):
         kod, tani = calistir_elf(w / ('ret-' + ad), cekirdek, hiz, arac, True)
         m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n', tani)
         assert kod == 1 and m and int(m[1]) <= len(girdi) and m[2] in girdi, (ad, kod, tani)
-    print('ARM56 dört hedef ve 14 biçim reddi geçti', d, flush=True)
+    print('ARM56 dört hedef ve', len(list(olumsuzlar(b'aarch64'))), 'biçim reddi geçti', d, flush=True)
     sayi = 0
     for p in [*yollar, *ret, *panik]:
         if sec and p.stem not in sec:

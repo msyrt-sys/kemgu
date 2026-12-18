@@ -29,7 +29,15 @@ def hedef_retleri(ir, yerel, yabanci):
     }
 
 
+def genis_yapi(hedef, n):
+    govde = b'target triple = "' + hedef + b'-unknown-none-elf"\n'
+    govde += b'%Y = type { ' + b', '.join([b'i64'] * n) + b' }\n'
+    govde += b'define i32 @main()' + (b' noredzone' if hedef == b'x86_64' else b'')
+    return govde + b' {\nentry:\n  %0 = alloca %Y\n  ret i32 42\n}\n'
+
+
 def olumsuzlar(hedef):
+    yield 'alan65', genis_yapi(hedef, 65)
     # Hatalı komutun ardından geçerli dönüş bulunur. Çevirici hatayı
     # atlayıp yürütülebilir bir dosya üretirse bu da başarısızlıktır.
     bas = b'target triple = "' + hedef + b'-unknown-none-elf"\n'
@@ -61,6 +69,8 @@ def kos(w, d):
     denemeler = {'cg5_gcd': 42, 'cg5_fib': 55, 'cg6_i64param': 42, 'cg1_bolme': 42}
     for ad in denemeler:
         dosya[ad + '.ll'] = llvm(Path('test/cg_korpus', ad + '.kem'))
+    dosya['alan64.ll'] = genis_yapi(b'x86_64', 64)
+    denemeler['alan64'] = 42
     # Aynı kenarda iki phi. Yinelemede değerler eşzamanlı yer değiştirmeli.
     ilk = dosya['cg5_fib.ll'].split(b'define ')[0]
     dosya['phi.ll'] = ilk + b'''define i32 @main() noredzone {

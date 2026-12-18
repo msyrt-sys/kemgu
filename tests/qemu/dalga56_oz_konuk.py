@@ -14,7 +14,7 @@ from surec_elf import derle
 from surec_imaj import imajlar
 
 sys.path.insert(0, 'tools/codex')
-from dalga56_oz import PARCA, kaynak
+from dalga56_oz import PARCA, kaynak, olc
 
 
 def kos(w, d):
@@ -42,6 +42,9 @@ def kos(w, d):
     tek = subprocess.run(['build/codegen', '--llvm', '--mimari', 'x86_64-none', PARCA], capture_output=True)
     assert tek.returncode == 1 and tek.stderr.startswith(b'T002 ') and not tek.stdout
     assert len(tam) > 65536
+    print('ÖZ IR', d, len(tam), olc(tam), flush=True)
+    engel = b'@kem_bump = internal global i64 0'
+    assert tam.index(b'%IrOkur = type {') < tam.index(engel)
     sinir = llvm(alt).ljust(65536, b'\n')
     dosyalar = {'alt.kem': alt.read_bytes(), 'tek.kem': PARCA.read_bytes(),
                 'tam.kem': sade.read_bytes(), 'konak.ll': tam, 'tam.ll': sinir,
@@ -67,7 +70,7 @@ def kos(w, d):
 
         def buyuk(ham):
             m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n\[ir.elf pid=\d+ cikis=1\]\n', ham)
-            assert m and m[2] in tam, ham
+            assert m and int(m[1]) == tam.index(engel) and m[2] == engel, ham
             print('ÖZ RET', d, int(m[1]), m[2].decode(), flush=True)
 
         def bozuk(ham):
@@ -89,6 +92,7 @@ def kos(w, d):
     fat = Fat(usb[1].read())
     adlar = {ad.lower() for ad in fat.directory(fat.root)}
     assert {'bozuk.elf', 'fazla.elf', 'yeni.elf', 'tek.elf', 'tam.elf'}.isdisjoint(adlar)
+    assert icerik(fat, 'veri/konak.ll') == tam
     assert icerik(fat, 'alt.ll') == llvm(alt)
     assert icerik(fat, 'uzun.elf') == icerik(fat, 'sinir.elf') == icerik(fat, 'alt.elf')
     assert icerik(fat, 'veri/drivers/ag/bayt.kem') == dosyalar['bayt.kem']

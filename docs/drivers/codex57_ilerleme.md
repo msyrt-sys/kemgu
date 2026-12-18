@@ -76,3 +76,13 @@ Spark bd9f3f47, 14.06–14.29. Yerel
 1.413 sn, 264 kapı, 18 ATLANDI satırı. Geçici dizin 0 → 0.
 APIC ve çocuk süreç şemsiye bütçesi uyarıları var. Derleme tavanları
 değişmedi. İlk koşudaki üç üretilmiş dosya denetimi de geçti.
+
+## 6. x86-64 öz derleme · 14.32
+
+IrOkur 41 alanlı. Kayıt başına 64 alan, 65. alana açık ret. İki
+araçta 16 olumlu + 43 ret, sınırı 32'ye çekince alan64 bozuldu
+(ir6, m6). Konakta üretilen 596.498 ve 596.497 bayt IR, konukta
+21.111 ofsetinde `@kem_bump = internal global i64 0` ile durdu.
+Girdi FAT'ta değişmedi, ELF₁ yok. ELF₂ ve ELF₃ üretilemedi. 274 işlev,
+6 yazılabilir küresel, 7 asm, main yok. Alt birim iki araçta 42
+(oz6b). Bu deney sabit nokta göstermiyor.
