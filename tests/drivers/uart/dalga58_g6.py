@@ -121,13 +121,11 @@ class Sol(Yerel):
                 sol.kaydet(fd.fileno(), self.w/'kapali', 1)
 
     def test_istemci(self):
-        with patch('sol.subprocess.Popen') as basla:
-            with sol.oturum(self.dosya):
-                komut = basla.call_args.args[0]
-                self.assertEqual(komut[0], 'amtterm')
-                self.assertNotIn('ornek-satir', str(komut))
-                self.assertEqual(basla.call_args.kwargs['env']['AMT_PASSWORD'], 'ornek-satir')
-
+        with patch('sol.socket.create_connection') as bag:
+            with self.assertRaises(ValueError):
+                with sol.oturum(self.dosya, '192.0.2.1'):
+                    self.fail()
+            bag.assert_not_called()
 
 
 class Dongu(Yerel):

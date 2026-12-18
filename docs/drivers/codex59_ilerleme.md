@@ -1,0 +1,15 @@
+# Dalga 59 · Spark · codex/dalga59
+
+Başlangıç 19 Aralık 00.37 TSİ. Metindeki 10 ana maddeyi Dalga 58
+gibi 17 bölüme ayırdım. Sıra SOL, WS-Man, G6 belgeleri, HTML tarama,
+DOM, döküm, HTML bulanık sınama, CSS sözdizimi, seçiciler, basamaklama,
+stil dökümü, CSS bulanık sınama, envanter, yük, T1 belgesi, iki teslim
+koşusu. Sonra üç ek. Tam takım yalnız Spark'ta, 5/10/15 sonrasında da
+ayrı ölçülür. Fiziksel aygıt veya kullanıcı parolası kullanılmaz.
+
+## 1 · SOL Digest ve nabız · 00.39
+
+Yerel sunucu 3/3 (5,41 sn). Tür 1 ret, tür 4 Digest doğrulaması,
+parçalı veri ve nabızsız zaman aşımı. Nabız aralığı 2 → 5 sn
+mutasyonu veri yerine EOF üretti (rc 1). Eski amtterm ortam değişkeni
+beklentisi kaldırıldı, hedef kısıtı ve gerçek soket sınaması eklendi.

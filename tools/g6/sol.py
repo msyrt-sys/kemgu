@@ -1,4 +1,4 @@
-"""amtterm çıktısını zaman damgalı JSONL olarak kaydet."""
+"""AMT SOL çıktısını zaman damgalı JSONL olarak kaydet."""
 import argparse
 import base64
 from contextlib import contextmanager
@@ -6,33 +6,35 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
-import pty
+import socket
 import select
-import subprocess
+import threading
+import yonlendirme
 import time
 
 from guc import G6, parola_oku
 
 
 @contextmanager
-def oturum(parola):
-    ana, uc = pty.openpty()
-    try:
-        with subprocess.Popen(['amtterm', '-q', '-u', 'admin', '--', G6],
-                              stdin=uc, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                              env=dict(os.environ, AMT_PASSWORD=parola_oku(parola))) as p:
+def oturum(parola, hedef=G6, port=16994):
+    if hedef not in (G6, '127.0.0.1'):
+        raise ValueError('G6 veya yerel sınama adresi gerekli')
+    with socket.create_connection((hedef, port), timeout=10) as s:
+        yonlendirme.baslat(s, parola_oku(parola))
+        s.settimeout(None)
+        al, yaz = socket.socketpair()
+        with al:
+            isci = threading.Thread(target=yonlendirme.aktar, args=(s, yaz))
+            isci.start()
             try:
-                yield p.stdout.fileno()
+                yield al.fileno()
             finally:
-                if p.poll() is None:
-                    p.terminate()
-                    try:
-                        p.wait(3)
-                    except subprocess.TimeoutExpired:
-                        p.kill()
-    finally:
-        os.close(ana)
-        os.close(uc)
+                al.close()
+                try:
+                    s.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+                isci.join()
 
 
 def kaydet(fd, yol, sure=180, baslat=None):
