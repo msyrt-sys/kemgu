@@ -14,7 +14,7 @@ sys.path.insert(0, str(KOK / 'tools/guncelleme'))
 from paketle import paketle
 
 
-def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu'):
+def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu', onbellek=False):
     with anahtar.open('rb') as f:
         acik = Ed25519PrivateKey.from_private_bytes(f.read(33)).public_key().public_bytes(
             serialization.Encoding.Raw, serialization.PublicFormat.Raw)
@@ -28,8 +28,16 @@ def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu'):
         def dizi(veri):
             return '{' + ','.join(map(str, veri)) + '}'
 
+        paketle(anahtar, 'x86_64', surum, elf, [], w/'KEMGU.KGU')
+        ek = ''
+        if onbellek:
+            with (w/'KEMGU.KGU').open('rb') as f:
+                baslik = f.read(128)
+            ek = ('#define KEMGU_PXE_ONBELLEK 1\n'
+                  f'static const U8 beklenen[128]={dizi(baslik)};\n'
+                  f'static const U64 paket_boyu={(w/"KEMGU.KGU").stat().st_size};\n')
         (w/'yayinci.h').write_text(f'static const U8 yayinci[32]={dizi(acik)};\n'
-                                   f'static _Alignas(4) U8 sunucu[16]={dizi(ip)};\n', encoding='ascii')
+                                   f'static _Alignas(4) U8 sunucu[16]={dizi(ip)};\n' + ek, encoding='ascii')
         birim = w/'ag.kem'
         birim.write_bytes(b'\n'.join((KOK/p).read_bytes() for p in (
             'runtime/kem_heap.kem', 'runtime/kem_dizi_genis.kem', 'boot/efi/ag.kem')))
@@ -47,7 +55,6 @@ def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu'):
                  'boot/efi/stub.c', '-o', w/'stub.obj')
         calistir('lld-link', '-subsystem:efi_application', '-entry:efi_main', '-nodefaultlib',
                  f'-out:{w}/KEMGU.EFI', w/'stub.obj', w/'ag.obj')
-        paketle(anahtar, 'x86_64', surum, elf, [], w/'KEMGU.KGU')
         for ad in ('KEMGU.KGU', 'KEMGU.EFI'):
             (w/ad).replace(cikti/ad)
 
@@ -60,4 +67,6 @@ if __name__ == '__main__':
     p.add_argument('--surum', type=int, required=True)
     p.add_argument('--sunucu', default='10.57.0.1')
     p.add_argument('--derleyici', choices=['kemgu', 'codegen'], default='kemgu')
+    p.add_argument('--onbellek', action='store_true',
+                   help='QEMU deneyinde ayrılmış K58CACHE.BIN dosyasını kullan')
     uret(**vars(p.parse_args()))

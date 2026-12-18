@@ -199,3 +199,13 @@ kimliği üreten eski hedefler nedeniyle toplu test-drivers çalıştırılmadı
 264 kapı, 18 ATLANDI satırı, çıkış 0, geçici dizin 0 → 0. Koşu
 sırasını ters veren denetim reddedildi. ARM ağ, boru ve çekirdek
 önbelleği süre uyarıları sürüyor. Ek havuz sonrası tekrar ölçülecek.
+
+## Ek 1 · İmaj aktarımı ve önbellek
+
+dalga58-pxe 20/20 (cache3.log). İlk KGU aktarımı 605 / 673 ms
+(C / self, seri alım zamanı). Sunucudan KGU kaldırılınca EFI iki
+derleyicide de aynı ayrılmış FAT dosyasından doğrulayarak açtı.
+Bozuk gövde ve değişmiş özet yeniden indirildi. İşareti değişmiş dosya
+korundu. Her açılış sonrası Python FAT okuyucusuyla içerik, iki FAT
+kopyası ve boş alan sayıldı. Boy koşulu bir bayt azaltılınca yazma
+beklentisi kırmızı. Önbellek yalnız isteğe bağlı deney imajında açık.

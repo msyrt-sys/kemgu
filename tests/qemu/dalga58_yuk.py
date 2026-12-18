@@ -12,7 +12,7 @@ from dalga48_yuk import ATLAMA, KOK, cpu_mesgul, kapi_kos, yuk_konuklari
 KAPILAR = {
     'dalga58-pxe': [(rf'{d} {kip} [0-9.]+ sn OK$', 1)
                     for d in ('kemgu', 'codegen')
-                    for kip in ('saglam', 'imza', 'imzasiz', 'govde', 'usb')],
+                    for kip in ('saglam', 'imza', 'imzasiz', 'govde', 'usb', 'ilk', 'isabet', 'onar', 'eski', 'koru')],
     'dalga58-g6': [('G6 şablon .* OK$', 1), ('OK$', 1)],
     'calistir_dalga29_bmp': [('QMP ekranı: 24 bit dolgu', 2)],
     'dalga42-cizim': [('DALGA42 CIZIM OK 12 kare', 2)],

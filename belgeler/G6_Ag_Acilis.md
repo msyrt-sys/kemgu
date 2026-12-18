@@ -120,3 +120,21 @@ sayacı ve panik dosyası bu akışta taşınmaz.
    SOL günlüklerini ve donanım seri numaralarını özel tutun. Kayıt
    alınamadıysa önce yerel ekran ve USB yoluyla durumu kontrol edin.
    Güç komutunu otomatik tekrarlamayın.
+
+## İsteğe bağlı QEMU önbelleği
+
+1. Normal yayın ve USB yolunda önbellek kapalıdır. Deneyi çalıştırmak
+   için `python3 -B tests/drivers/uart/dalga58_pxe.py onbellek` kullanın.
+   İki sanal makineye ayrı FAT imajı hazırlanır. Bu kip fiziksel G6'da
+   sınanmadı.
+2. Deney `imaj.py --onbellek` seçeneğiyle imzalı 128 baytlık başlığı
+   EFI'ye de koyar. Önbellek yalnız kökteki 16 MiB boyunda, ilk sekiz
+   baytı `K58CACHE` olan `K58CACHE.BIN` dosyasına yazabilir. Yükleyici
+   dosya oluşturmaz. Bu özel imajı gerçek disklerle kullanmayın.
+3. İlk açılışta `TFTP BASLA` ve `TFTP BITTI` arasındaki seri kayıt
+   süresini milisaniye cinsinden okuyun. KGU imzası ve özetleri
+   doğrulanınca paket kaydedilir. Sonraki açılışta EFI yine ağdan gelir.
+   Sürüm, imza ve SHA-256 dahil başlık eşleşirse gövde yeniden doğrulanır.
+   `KEMGU EFI ONBELLEK ISABET` durumunda KGU aktarımı gerekmez.
+   Bozuk veya eski kayıt tekrar indirilir. Geçersiz işaretli dosyaya
+   yazılmaz. Yarım yazma sonraki doğrulamada yakalanır.
