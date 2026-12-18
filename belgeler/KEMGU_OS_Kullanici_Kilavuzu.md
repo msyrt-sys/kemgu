@@ -174,6 +174,14 @@ gerektiren piller için durum bilgisi bulunmaz.
 
 ### Donanım raporu
 
+**İlk açılış için risk özeti** ses, USB, ağ ve ekran yollarını
+gösterir. G6 Mini'de “cAVS DSP atlandı” yazıyorsa KEMGU o denetleyicide
+ses başlatmaz. “HDA uyum” satırı denetleyicinin kipini bildirir.
+“RİSK Ses HDA” satırı bağlı sürücüyü doğrular. xHCI görünse de USB
+klavye ve belleği ayrı ayrı deneyin. I219-LM yolu deneyseldir.
+“UEFI GOP” firmware ekranını belirtir. [G6 ve M900 karşılaştırmasına](G6_Mini_Donanim.md)
+bakın.
+
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
 USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
 kiplerini, bellek bölgelerini ve varsa SMBIOS bilgilerini gösterir.
@@ -584,14 +592,15 @@ calistir -e akis.ks iki uc
 
 ### KEMGU kaynak araçları
 
-Konakta x86_64 kullanıcı ELF'ini üretin.
+Konakta x86_64 için iki kullanıcı aracını üretin.
 
 ```sh
 make build/kemgu build/codegen
 python3 tests/qemu/surec_elf.py build/kemgu.elf --kaynak test/kullanici/kemgu.kem --derleyici build/kemgu
+python3 tests/qemu/surec_elf.py build/ir.elf --kaynak test/kullanici/parcalar/ir_elf.kem --derleyici build/kemgu
 ```
 
-ELF'i USB veri bölümünüzün `bin/` dizinine koyun. Örnekte USB bölümü
+İki ELF'i de USB veri bölümünüzün `bin/` dizinine koyun. Örnekte USB bölümü
 `/diskler/usb0p2`, kaynak dosyası `/ev/ornek.kem` yolunda.
 
 <!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->
@@ -618,6 +627,24 @@ standart çıktıya yazar. `>` ile dosyaya kaydedip Düzenle'de
 inceleyebilirsiniz. Çıktı `.ll` uzantılı LLVM IR metnidir.
 Sonlu `kesirli32` sabitleri de derlenir. Örneğin `0.1` değeri tek
 duyarlığa yuvarlanır. İki aday eşit uzaklıktaysa son biti çift olan seçilir.
+
+Düzenle'de örneğin `fib.kem` dosyasını açın. Değişiklikleri
+**Ctrl+S** ile kaydedip **F5**'e basın. Düzenleyici kaynağı denetler,
+`kemgu.elf` ile IR üretir ve `ir.elf` ile derler. Alt panelde 55,
+durum satırında çıkış kodu 0 görünür. F5 geçici dosyalarını işlem
+sonunda siler. Yazılabilir `/ev` gerekir. İlk altı satır gösterilir.
+Her süreç için üç saniye, IR için 64 KiB ve program çıktısı için
+4.096 bayttan kısa bir akış sınırı vardır.
+
+Yalnız güvenilir kaynaklarınızı çalıştırın. Tamsayı döngüleri,
+işlevler ve sabit metin çıktısı desteklenir. Örneğin kesirli bir
+değişkenin IR'ı üretilebilir ancak F5, desteklenmeyen `alloca float`
+satırını gösterir. Tip hatasında F7 ile aynı tanıya tıklayabilirsiniz.
+Kalıcı bir ELF için kabukta önce yukarıdaki yönlendirmeyle
+`/ev/ornek.ll` dosyasını oluşturun. Sonra
+`calistir /diskler/usb0p2/bin/ir.elf /ev/ornek.ll /ev/ornek.elf`
+ve `calistir /ev/ornek.elf` komutlarını çalıştırın. Çıktı yolunda
+önceden bir dosya bulunmamalıdır.
 
 Düzenle'de kayıtlı bir `.kem` dosyasını açıp F7'ye basın.
 `kemgu.elf` programı `/bin`, çalışma dizini, `/KEMGU` ve

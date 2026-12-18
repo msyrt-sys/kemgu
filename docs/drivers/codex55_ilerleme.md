@@ -106,3 +106,19 @@ Eski rapor kabul edildi. Eksik, yinelenen ve denetim karakterli
 Model B KVM iki derleyicide yedi IR ve iki ret doğruladı. Giriş
 kopyasında hedefi x86_64 yapmak ilk IR karşılaştırmasında reddedildi
 (10-*, m10). ARM64 ELF üretimi uygulanmadı. 04.36.
+
+## Ara tam takım 10
+
+Spark 4dacc445, 04.36–04.58. `make -k -j10 --output-sync=target test_tumu_olcum`
+çıkış 0, 21 dk 56 sn, 264 kapı, 18 ATLANDI izi, geçici dizin 0 → 0.
+APIC ve çok süreç çocuk için toplam süre uyarıları, runtime link
+testinde 3 ms → 4 ms uyarısı var. Kayıtlar takim-10.log ve
+10-zaman_raporu.txt.
+
+## 11. Kılavuz
+
+Konuk araçlarının kurulumu, F5, komutla kalıcı ELF üretimi ve G6
+riskleri eklendi. Kılavuz dizini 111 konu, örnek kapısı 200 örnek,
+520 satır ve 161 kâhin geçti. Belgelenen ir.elf üretimi 42.880 B.
+Yalnız Markdown'da F5 açıklamasını bozmak bayat dizin hatası
+verdi (m11.log). Geri alma sonrası dizin geçti. 04.59.
