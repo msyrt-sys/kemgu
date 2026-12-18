@@ -14,8 +14,17 @@ boş bir USB kullanın. İlk denemede iç diske kurulum yapmayın.
 | ☐ İsteğe bağlı SOL | [M900 MEBx ve SOL](M900_Tiny_Ilk_Acilis.md#amt-ve-seri-konsol), varsa Ctrl+P | [G6 MEBx ve SOL](G6_Mini_Ilk_Acilis.md#amt-ve-sol), firmware menüsünden |
 | ☐ USB açılışı | F12 ile USB'nin UEFI girdisi | Esc → F9 ile USB'nin UEFI girdisi |
 | ☐ `donanim rapor` | M900 Tiny (10FL), Q170 ve SATA | EliteDesk 800 G6, Q470 ve NVMe |
-| ☐ Kablolu ağ | Sunrise Point I219-LM | Comet Lake I219-LM, deneysel |
+| ☐ `RİSK Ses` | 8086:a170 adayı. HDA bağını ve kodek yanıtını kaydedin. | 8086:06c8 adayı. `SES cAVS HDA uyum` görülürse bağı denetleyin. `SES cAVS DSP atlandı` görülürse sessiz devam edin. |
+| ☐ `RİSK USB` | 8086:a12f adayı. xHCI ile klavyeyi ve belleği sınayın. | 8086:06ed adayı. Klavye ve belleği ayrı portlarda soğuk açılışta ve yeniden başlatmada karşılaştırın. |
+| ☐ `RİSK Ağ` | Sunrise Point I219-LM, deneysel. PCI bağını kaydedin. | Comet Lake I219-LM, deneysel. Bağ yoksa çevrimdışı devam edin. |
+| ☐ `RİSK Ekran` | GOP kipini ve kullanılan DP veya VGA çıkışını yazın. | GOP kipini, satır adımını ve kullanılan DP çıkışını yazın. |
 | ☐ Güncelleme ve geri dönüş | [M900 yuva denetimi](M900_Tiny_Ilk_Acilis.md#m900-guncelleme) | [G6 yuva denetimi](G6_Mini_Ilk_Acilis.md#g6-guncelleme) |
+
+“İlk açılış için risk özeti” seçilen yolları gösterir. Her satırı
+`PCI_AYGIT` ve `PCI_BAG` kayıtlarıyla karşılaştırın. Aday kimlikler
+farklıysa gözlenen kimliği not edin. Klavye veya USB bellek görünmüyorsa
+kuruluma geçmeyin. [USB sahipliği, güç ve ses sınıfı notlarını](G6_Mini_Donanim.md#comet-lake-usb-ve-ses-uyumluluğu)
+inceleyin.
 
 İmzasız imaj için Secure Boot'u yalnız politika izin veriyorsa geçici
 olarak kapatın. TPM'yi temizlemeyin. Deneme bitince önceki ayarları

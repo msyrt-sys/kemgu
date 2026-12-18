@@ -160,3 +160,18 @@ ve parametre sayısını bozan IR ilk olarak iki araçta da kabul
 edildi (m15.log). Düzeltmeden sonra dalga54-elf, dalga55-ir
 (8 çalışma, 3 ret), dalga55-korpus (12 program, 2 ret) geçti.
 İki derleyici aynı sonucu verdi (15.log). 05.35.
+
+## Ara tam takım 15
+
+Spark bf08e3d0, 05.35–05.56. `make -k -j10 --output-sync=target test_tumu_olcum`
+çıkış 0, 21 dk 44 sn, 264 kapı, 18 ATLANDI izi, geçici dizin 0 → 0.
+APIC ve çok süreç çocuk için toplam süre uyarıları görüldü.
+İki korpus turu da geçti. Kayıtlar takim-15.log ve 15-zaman_raporu.txt.
+
+## 16. Karşılaştırmalı ilk açılış
+
+[İki modelin kontrol listesi](../../belgeler/KEMGU_OS_Gercek_Donanim_Kilavuzu.md#mini-masaüstünde-ilk-deneme)
+dört risk satırıyla güncellendi. dalga54-model, dalga55-cavs ve
+dalga55-usb iki derleyicide geçti (16.log). Alan adları kabukla,
+aday kimlikler donanım tablosuyla karşılaştırıldı. G6 xHCI kimliğini
+M900 değeriyle değiştirme reddedildi (m16.log). 06.08.
