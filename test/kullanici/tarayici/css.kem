@@ -1,0 +1,155 @@
+// CSS Syntax. Yorum ve dizgilerin içindeki noktalama kural sınırı değildir.
+kullan test::kullanici::tarayici::sinir::{ BAYT, AD, ALAN, CSS_SOZ, KURAL, BILDIRIM, SECICI };
+kullan test::kullanici::tarayici::kaynak::{ kodlar, ara, bak, atla, harf, baslar, kes, kucult };
+kullan test::kullanici::tarayici::dom::{ biri };
+
+genel yapı Bildirim { genel ad: metin; genel icerik: metin; }
+genel yapı Kural { genel sec: Dizi<metin>; genel alan: Dizi<Bildirim>; }
+genel yapı Sayfa {
+    genel kurallar: Dizi<Kural>; genel tani: tam32; genel bilinmeyen: tam32;
+    genel adim: tam32;
+}
+
+genel işlev kucuk(s: metin) -> metin {
+    değişken r: metin = "";
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken c: tam32 = (metin_bayt(s,i) olarak tam32)&255;
+        eğer c > 127 { ver s; }
+        r = metin_birlestir(r,kod_metin(kucult(c)));
+        i = i+1;
+    }
+    ver r;
+}
+
+işlev isim(c: tam32) -> mantıksal {
+    ver harf(c) veya c == 45 veya c == 95 veya c >= 128 veya (c >= 48 ve c <= 57);
+}
+
+işlev ayir(b: Dizi<dtam8>, p: &değişken Sayfa) -> Dizi<metin> {
+    değişken k: Dizi<tam32> = kodlar(b);
+    değişken v: Dizi<metin> = [];
+    değişken n: tam32 = dizi_boyut(k);
+    değişken i: tam32 = 0;
+    iken i < n ve dizi_boyut(v) < CSS_SOZ {
+        değişken c: tam32 = k[i];
+        p.adim = p.adim+1;
+        eğer baslar(k,i,"/*") {
+            i = i+2;
+            iken i < n ve değil baslar(k,i,"*/") { i = i+1; }
+            eğer i < n { i = i+2; } değilse { p.tani = p.tani+1; }
+        } değilse eğer ara(c) {
+            dizi_ekle(v," "); i = atla(k,i);
+        } değilse eğer c == 34 veya c == 39 {
+            i = i+1;
+            iken i < n ve k[i] != c {
+                eğer k[i] == 92 ve i+1 < n { i = i+1; }
+                i = i+1;
+            }
+            eğer i < n { i = i+1; } değilse { p.tani = p.tani+1; }
+            dizi_ekle(v,"?");
+        } değilse eğer isim(c) {
+            değişken bas: tam32 = i;
+            iken i < n ve isim(k[i]) { i = i+1; }
+            eğer i-bas > AD { p.tani = p.tani+1; dizi_ekle(v,"?"); }
+            değilse { dizi_ekle(v,kes(k,bas,i,yanlış)); }
+        } değilse { dizi_ekle(v,kod_metin(c)); i = i+1; }
+    }
+    eğer i < n veya dizi_boyut(b) > BAYT { p.tani = p.tani+1; }
+    ver v;
+}
+
+genel işlev alan_adlari() -> Dizi<metin> {
+    ver ["display","color","background-color","font-size","font-weight","font-style","text-align",
+         "margin","padding","border-width","width","white-space","list-style-type"];
+}
+
+genel işlev numara(ad: metin) -> tam32 {
+    değişken adlar: Dizi<metin> = alan_adlari();
+    değişken j: tam32 = 0;
+    iken j < dizi_boyut(adlar) {
+        eğer metin_esit(ad,adlar[j]) { ver j; }
+        j = j+1;
+    }
+    ver -1;
+}
+
+işlev bildirim(v: Dizi<metin>, i: tam32, son: tam32, p: &değişken Sayfa, a: Dizi<Bildirim>) {
+    iken i < son ve metin_esit(v[i]," ") { i = i+1; }
+    eğer i == son { ver; }
+    değişken ad: metin = kucuk(v[i]);
+    i = i+1;
+    iken i < son ve metin_esit(v[i]," ") { i = i+1; }
+    eğer i == son veya değil metin_esit(v[i],":") { p.tani = p.tani+1; ver; }
+    eğer numara(ad) < 0 ve değil metin_esit(ad,"border") { p.bilinmeyen = p.bilinmeyen+1; ver; }
+    i = i+1;
+    değişken s: metin = "";
+    değişken bosluk: mantıksal = yanlış;
+    iken i < son {
+        eğer metin_esit(v[i]," ") { bosluk = metin_uzunluk(s) > 0; }
+        değilse {
+            eğer bosluk { s = metin_birlestir(s," "); bosluk = yanlış; }
+            s = metin_birlestir(s,kucuk(v[i]));
+            eğer metin_uzunluk(s) > ALAN { p.tani = p.tani+1; ver; }
+        }
+        i = i+1;
+    }
+    eğer metin_uzunluk(s) == 0 veya dizi_boyut(a) >= BILDIRIM { p.tani = p.tani+1; ver; }
+    dizi_ekle(a,Bildirim { ad:ad, icerik:s });
+}
+
+işlev kurallar(v: Dizi<metin>, bas: tam32, son: tam32, a: Dizi<Bildirim>, p: &değişken Sayfa) {
+    iken bas < son {
+        değişken s: Dizi<metin> = [];
+        değişken bosluk: mantıksal = yanlış;
+        iken bas < son ve değil metin_esit(v[bas],",") {
+            eğer metin_esit(v[bas]," ") { bosluk = dizi_boyut(s) > 0; }
+            değilse eğer dizi_boyut(s) <= SECICI {
+                eğer bosluk { dizi_ekle(s," "); bosluk = yanlış; }
+                dizi_ekle(s,v[bas]);
+            }
+            bas = bas+1;
+        }
+        eğer dizi_boyut(s) == 0 veya dizi_boyut(s) > SECICI veya dizi_boyut(p.kurallar) >= KURAL {
+            p.tani = p.tani+1;
+        } değilse { dizi_ekle(p.kurallar,Kural { sec:s, alan:a }); }
+        bas = bas+1;
+    }
+}
+
+genel işlev css(b: Dizi<dtam8>) -> Sayfa {
+    değişken r: Dizi<Kural> = [];
+    değişken p: Sayfa = Sayfa { kurallar:r, tani:0, bilinmeyen:0, adim:0 };
+    değişken v: Dizi<metin> = ayir(b,&değişken p);
+    değişken n: tam32 = dizi_boyut(v);
+    değişken i: tam32 = 0;
+    iken i < n {
+        iken i < n ve (biri(v[i],"; }") veya metin_esit(v[i]," ")) { i = i+1; }
+        eğer i == n { ver p; }
+        değişken bas: tam32 = i;
+        iken i < n ve değil biri(v[i],"{ ; }") { i = i+1; }
+        eğer i == n { p.tani = p.tani+1; ver p; }
+        eğer değil metin_esit(v[i],"{") { p.tani = p.tani+1; i = i+1; }
+        değilse {
+            değişken son: tam32 = i;
+            değişken a: Dizi<Bildirim> = [];
+            i = i+1;
+            değişken kat: tam32 = 1;
+            değişken ilk: tam32 = i;
+            değişken ic: mantıksal = yanlış;
+            iken i < n ve kat > 0 {
+                eğer metin_esit(v[i],"{") { kat = kat+1; ic = doğru; }
+                eğer metin_esit(v[i],"}") { kat = kat-1; }
+                eğer kat == 0 veya (kat == 1 ve metin_esit(v[i],";")) {
+                    eğer değil ic { bildirim(v,ilk,i,&değişken p,a); }
+                    ilk = i+1;
+                }
+                i = i+1;
+            }
+            eğer kat > 0 { p.tani = p.tani+1; bildirim(v,ilk,i,&değişken p,a); }
+            eğer ic veya metin_esit(v[bas],"@") { p.tani = p.tani+1; }
+            değilse { kurallar(v,bas,son,a,&değişken p); }
+        }
+    }
+    ver p;
+}

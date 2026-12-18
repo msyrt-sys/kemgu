@@ -61,3 +61,9 @@ Body dalını atlayan mutasyon ilk boş belgede rc 3.
 59001 tohumu, 10.000 girdi ve 65.537 baytlık sınır aşımı.
 Her iki araçta dalga59-html 4/4. Ağaç ebeveynleri, derinlik, boy ve
 dış döngü adımları denetlendi. İki adım sayan mutasyon rc 1.
+
+## 8 · CSS tarama ve kural ayrıştırma · 01.34
+
+İki derleyicide css_test geçti. Yorum, alıntı, çoklu seçici, harf
+katlama, bildirim kurtarma, bilinmeyen sayaç ve yarım blok sınandı.
+Bilinmeyen sayacını donduran mutasyon rc 1.

@@ -1,0 +1,12 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::css::{ css, Sayfa };
+
+işlev main() -> tam32 {
+    değişken p: Sayfa = css(baytlar("/* } */ p, .X { COLOR : #F00 ; q:'};';padding: 1px  2px } x{width:50%}"));
+    eğer p.tani != 0 veya p.bilinmeyen != 1 veya dizi_boyut(p.kurallar) != 3 { ver 1; }
+    eğer değil metin_esit(p.kurallar[1].sec[1],"X") veya değil metin_esit(p.kurallar[0].alan[0].icerik,"#f00") { ver 2; }
+    eğer değil metin_esit(p.kurallar[1].alan[1].icerik,"1px 2px") { ver 3; }
+    p = css(baytlar("@media a{p{color:red}} div {oops; width:5px"));
+    eğer p.tani < 3 veya dizi_boyut(p.kurallar) != 1 veya dizi_boyut(p.kurallar[0].alan) != 1 { ver 4; }
+    ver 0;
+}
