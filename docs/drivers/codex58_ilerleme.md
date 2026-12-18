@@ -85,3 +85,12 @@ yükümlü. Satır kodu yalnız güvenilen uygulama içi geri çağrılar içind
 yuzey_test.kem iki derleyicide geçti, sağ sınırı açmak bekçi pikselini
 değiştirdi (çıkış 7). Kapsam ve köprü 237 test geçti. Geri çağrı satırı
 eklenince iki derleyicide hedef yeniden geçti.
+
+## 9 · Görüntüleyici (7a)
+
+goster.kem 8 → 4 blok. Kalan dört blok pencere bağlamı taşır.
+calistir_dalga29_bmp ve calistir_dalga35_resim her iki derleyicide
+geçti. Aynı görüntünün 24 ve 32 bit biçimleriyle iki derleyicinin
+QMP kareleri birebir aynı. JPEG bağımsız modele göre mevcut toleransta
+(tepe 3, ortalama 0,105). Yatay bir piksel kaydırma BMP kâhininde
+kırmızı. [Kare](dalga58_ekranlar/09_goster.png).
