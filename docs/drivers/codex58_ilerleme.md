@@ -165,3 +165,15 @@ d58-yuk-t9drvjg7, iki düzeltmenin tekrarı d58-yuk-5r20q_l4.
 15 sn içinde bitmedi. İkisi de tek başına 3/3. Konum onaylı dönüş ve
 yük altında iki derleyiciyi sırayla ölçme sonrası ikisi de geçti.
 Atlama satırı denetimini kaldırınca sahte başarı testi kırmızı.
+
+## Ara tam takım 10 (ana madde)
+
+21.18–21.40, madde10, Spark, 22 dk 46 sn, 264 kapı, 18 ATLANDI
+satırı, çıkış 0. Geçici dizin 0 → 0. Süre uyarıları korunuyor.
+
+## 15 · G6 kılavuzları (11)
+
+İki kılavuzda numaralı hazırlık ve geri dönüş, sudo ayrımı, kablo ve
+SOL işaretleri. dalga58-g6 geçti (şablon, iki belge ve 8 test).
+G6 yönetim adresini tek belgede değiştirmek denetimi kırdı.
+Fiziksel ağ, AMT ve konak hizmetleri üzerinde işlem yapılmadı.

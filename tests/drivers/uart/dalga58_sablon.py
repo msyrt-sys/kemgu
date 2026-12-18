@@ -23,3 +23,9 @@ for bozuk in (s+'interface=eth0\n', s.replace('10.57.0.10,', '10.57.0.2,'), s.re
         continue
     raise AssertionError('Gevşek ağ ayarı kabul edildi')
 print('G6 şablon 1 kabul, 3 ret OK')
+
+for ad, hedef in [('Ag_Acilis', 'G6_Mini_Ilk_Acilis.md'), ('Mini_Ilk_Acilis', 'G6_Ag_Acilis.md')]:
+    metin = Path(f'belgeler/G6_{ad}.md').read_text(encoding='utf-8')
+    for isaret in ('10.57.0.1', '10.57.0.2', 'enP7s7', '**sudo gerekir', 'KEMGU ACILIS',
+                   'KEMGU DONANIM SON', 'KABUK_HAZIR', '](' + hedef):
+        assert isaret in metin, (ad, isaret)

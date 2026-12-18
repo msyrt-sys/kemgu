@@ -3,6 +3,21 @@
 Bu şablonlar konakta uygulanmadı. Yalnız yalıtılmış iki makine için
 hazırlandı. Fiziksel G6 ve AMT doğrulaması bekliyor.
 
+## Önce yerel sınama
+
+1. Spark'ta depo kökünden, normal kullanıcı olarak aşağıdaki iki
+   deneyi çalıştırın. QEMU kullanıcı ağı yalıtılmıştır. OVMF testi
+   geçici yayıncı anahtarı ve yalnız build altındaki imajları kullanır.
+
+   ```sh
+   make -f tests/drivers/Makefile.drivers dalga58-pxe
+   make -f tests/drivers/Makefile.drivers dalga58-g6
+   ```
+
+2. Her iki derleyicide sağlam imajın kabuğa ulaştığını, bozuk gövde
+   ve imzanın reddedildiğini ve sunucu yokken USB'nin açıldığını
+   doğrulayın. İkinci deney WS-Man ve SOL için yerel taklitler kullanır.
+
 ## Hazırlık
 
 1. Spark'ın boş **enP7s7** portunu doğrudan G6'ya bağlayın. Anahtar,
@@ -23,13 +38,16 @@ hazırlandı. Fiziksel G6 ve AMT doğrulaması bekliyor.
    İkisi de sunum dizini ve depo dışında, sahibine özel bir dizinde
    (0700) ve yalnız sahibi okuyabilecek biçimde (0600) tutulmalı.
    Parolayı komut satırında veya günlükte kullanmayın.
-5. Yayına yalnız KEMGU.EFI ve KEMGU.KGU koyun. İmzalı paket tek x86_64
+5. **sudo gerekir** (paket kurulumu ve hizmet başlatma). Eksikse
+   dnsmasq ve amtterm araçlarını kurun. Ayrı yapılandırmayı doğrulayıp
+   yalnız yalıtılmış portta hizmeti başlatın. Ev ağına DHCP vermeyin.
+6. Yayına yalnız KEMGU.EFI ve KEMGU.KGU koyun. İmzalı paket tek x86_64
    çekirdeği taşır. UEFI'de önce kablolu IPv4 PXE, ardından USB seçin.
    Paket bozuksa EFI HATA AG IMZA veya EFI HATA AG PAKET ile ağ girişi
    sonlanır. Açılış sunucusu yanıt vermezse firmware sıradaki girdiye
    geçer. Süre firmware'e ve etkin diğer ağ girişlerine bağlıdır.
-6. Deneme bitince ağ hizmetini durdurup geçici ağ ayarlarını kaldırın
-   (**sudo gerekir**). Firmware açılış sırasını geri yükleyin.
+7. Aşağıdaki tek döngüyü çalıştırın. Sonra **sudo gerekir** işaretli
+   temizlik adımlarını uygulayın.
 
 ## Güven sınırı
 
@@ -40,11 +58,21 @@ yükleyici gerekir. Depodaki üretici Secure Boot imzası eklemez. Daha
 önce imzalanmış sürümün yeniden sunulmasını önleyen kalıcı sayaç yoktur.
 Üretim anahtarını QEMU denemesinde kullanmayın.
 
-## Yerel sınama
+## Yalnız imaj üretme
 
-`make -f tests/drivers/Makefile.drivers dalga58-pxe` geçici yayıncı
-anahtarıyla iki derleyicide OVMF'yi çalıştırır. QEMU kullanıcı ağı
-yalıtılmıştır. İmajlar build altında kalır.
+1. Dalga 51'in ham 32 bayt Ed25519 özel anahtar dosyasını kullanın.
+   Güvenilir x86-64 kabuk ELF'ini ilk argüman olarak verin. Örnek
+   kullanıcı hesabıyla çalışır ve yönetim aygıtına bağlanmaz.
+
+   ```sh
+   python3 tools/g6/imaj.py build/g6/k.elf build/g6/yayin \
+     --anahtar /korumali/yayinci.key --surum 2
+   ```
+
+2. Çıktıdaki KEMGU.EFI ve KEMGU.KGU aynı sürüme ait olmalı. Çalışan
+   bir aktarım sırasında dosya değiştirmeyin. Varsayılan sunucu
+   10.57.0.1, varsayılan derleyici kemgu. İkinci araç için
+   `--derleyici codegen` kullanın.
 
 ## Güç denetimi
 
@@ -83,3 +111,12 @@ KEMGU ACILIS sonrasında KEMGU DONANIM 1 ve satır sayısı gelir.
 KEMGU DONANIM SON ile blok biter. KABUK_HAZIR bulunamazsa ya da satır
 sayısı tutmazsa okuyucu önceki açılışa dönmeden hata verir. ESP günlük
 sayacı ve panik dosyası bu akışta taşınmaz.
+
+## Sonlandırma
+
+1. **sudo gerekir.** Denemeye özel DHCP ve TFTP hizmetlerini, varsa
+   HTTP sunumunu durdurun. Geçici adresi yalnız enP7s7'den kaldırın.
+2. Kaydettiğiniz firmware ayarlarına ve önceki açılış sırasına dönün.
+   SOL günlüklerini ve donanım seri numaralarını özel tutun. Kayıt
+   alınamadıysa önce yerel ekran ve USB yoluyla durumu kontrol edin.
+   Güç komutunu otomatik tekrarlamayın.
