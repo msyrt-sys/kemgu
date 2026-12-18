@@ -120,6 +120,9 @@ entry:
                  b'  call void @kdl_yazdir_kesirli(double 9.9999999e-06)\n'
                  b'  %0 = uitofp i32 42 to float\n  %1 = fpext float %0 to double\n'
                  b'  %2 = fptoui double %1 to i32\n  ret i32 %2',
+        'katbit': b'%0 = xor i32 63, 21\n  ret i32 %0',
+        'katve': b'%0 = and i32 43, 62\n  ret i32 %0',
+        'katveya': b'%0 = or i32 40, 2\n  ret i32 %0',
         'katla': b'%0 = mul i32 -6, -7\n  ret i32 %0',
         # İkinci kullanım varsa tek kullanımlık RAX yolu seçilmemeli.
         'cift': b'%0 = add i32 20, 1\n  %1 = add i32 %0, %0\n  ret i32 %1',
@@ -205,8 +208,9 @@ entry:
     assert 'red.elf' not in adlar
     assert not adlar.intersection(ad + '.bad' for ad in retler)
     # Katlanmış değer için yalnız yuvaya yazma ve geri okuma eklenir.
-    boy = {ad: len(icerik(fat, ad + '.elf')) for ad in ('sabit', 'katla', 'olu')}
+    boy = {ad: len(icerik(fat, ad + '.elf')) for ad in ('sabit', 'katla', 'olu', 'katbit', 'katve', 'katveya')}
     assert boy['katla'] == boy['sabit'] + 14, boy
+    assert all(boy[ad] == boy['katla'] for ad in ('katbit', 'katve', 'katveya')), boy
     assert boy['olu'] == boy['sabit'], boy
     print('DALGA55 IR OK', d, len(denemeler), 'çalıştırma,', len(retler) + len(hedef), 'ret')
 

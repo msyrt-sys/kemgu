@@ -101,3 +101,12 @@ Daha küçük bir tahsis örneği için `işlev main() -> tam32 { değişken x:
 tam32=0;` sonrasına 8.000 kez `x=1;` ve sona `ver x; }` koymak yetti.
 Bu ikinci sonuç tek başına sayfa hatasının nedenini açıklamıyor.
 Derleyici, bellek tavanları ve koruma sayfası değiştirilmedi.
+
+9. bölümde üretici büyüdükten sonra, yalnız yorumları çıkarılmış
+114.637 baytlık C paketi tahsis paniği, 114.636 baytlık self paketi
+yalnız satır sonu verdi (3/3). Girintisiz 101.913 baytlık C biriminde
+`T001 1820 9` gözlendi. İki ayrı paketin farklı adres sabitleri var.
+İki ön uca da aynı 101.912 baytlık girintisiz self birimi verildiğinde
+ikisi de tahsis paniği verdi. Bu ortak kaynakta konak C ve self,
+kendi yorumlu sürümleriyle bayt eşit IR üretti. Ön uçtaki büyük girdi
+sorunu açık. Arka uç deneyinde her paketin kendi tam IR'ı kullanıldı.

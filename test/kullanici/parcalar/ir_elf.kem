@@ -384,6 +384,29 @@ işlev ir_katlanir(v: tam64) -> mantıksal {
     ver v>= -2147483648 ve v<=2147483647;
 }
 
+// Küçük sağ sabit doğrudan toplayıcıya uygulanır. Yazmaçta duran
+// sol değer için ayrıca yığına itme ve geri yükleme gerekmez.
+sabit IR_KISA: mantıksal=doğru;
+işlev ir_kisa(r: &değişken IrOkur,t: tam64,op: tam64,sol_son: tam64) -> mantıksal {
+    eğer değil IR_YAZMAC veya değil IR_KISA veya değil r.anlik veya (t!=32 ve t!=64) veya (op!=1 ve op!=2) { ver yanlış; }
+    değişken v: tam64=r.deger;
+    eğer r.arm64_hedef {
+        eğer v<0 veya v>4095 { ver yanlış; }
+        r.kod=sol_son;
+        değişken kod: tam64=A64_add_x0_x0_0;
+        eğer t==32 { kod=kod-2147483648; }
+        eğer op==2 { kod=kod+1073741824; }
+        arm(r,kod+(v<<10));
+    } değilse {
+        eğer v< -128 veya v>127 { ver yanlış; }
+        r.kod=sol_son;
+        eğer t==64 { ir_ekle(r,72,1); }
+        eğer op==1 { ir_ekle(r,0xc083,2); } değilse { ir_ekle(r,0xe883,2); }
+        ir_ekle(r,v&255,1);
+    }
+    ver doğru;
+}
+
 işlev ir_islem(r: &değişken IrOkur) -> tam64 {
     değişken bas: tam64=r.kod;
     değişken op: tam64=0;
@@ -407,21 +430,26 @@ işlev ir_islem(r: &değişken IrOkur) -> tam64 {
     eğer (t!=32 ve t!=64 ve değil dar) veya değil ir_al(r," ") veya değil ir_deger(r,t,yanlış) { ver -1; }
     değişken sol: tam64=r.deger;
     değişken katla: mantıksal=r.anlik ve ir_katlanir(sol);
+    değişken sol_son: tam64=r.kod;
     ir_it(r);
     eğer değil ir_al(r,", ") { ver -1; }
     eğer t==65 ve ir_al(r,"inttoptr (i64 1 to ptr)") { ir_anlik(r,1); }
     değilse eğer değil ir_deger(r,t,yanlış) { ver -1; }
     eğer t==65 { t=64; }
     r.saf=op<=3 veya op>=9;
-    eğer op>=1 ve op<=3 ve katla ve r.anlik ve ir_katlanir(r.deger) {
+    eğer ((op>=1 ve op<=3) veya op>=9) ve katla ve r.anlik ve ir_katlanir(r.deger) {
         değişken v: tam64=sol+r.deger;
         eğer op==2 { v=sol-r.deger; }
         eğer op==3 { v=sol*r.deger; }
+        eğer op==9 { v=sol&r.deger; }
+        eğer op==10 { v=sol|r.deger; }
+        eğer op==11 { v=sol^r.deger; }
         eğer t<64 { v=v&((1<<t)-1); }
         r.kod=bas;
         ir_anlik(r,v);
         ver t;
     }
+    eğer ir_kisa(r,t,op,sol_son) { ver t; }
     eğer r.arm64_hedef {
         değişken tur: tam64=arm_islem(r,t,op,kosul);
         eğer dar ve op!=0 { arm_donustur(r,32,t,yanlış); }
@@ -1000,21 +1028,22 @@ işlev ir_say(r: &değişken IrOkur) {
     r.p=bas;
 }
 
-// Tek kullanımlı tamsayıyı sonraki komutun ilk işleneni olarak RAX'ta
+// Tek kullanımlı tamsayıyı sonraki komutun ilk işleneni olarak RAX veya X0'da
 // bırak. Yalnız ilk işleneni okumadan kod üretmeyen kalıplara izin ver.
 sabit IR_YAZMAC: mantıksal=doğru;
 işlev ir_ardil(r: &değişken IrOkur,t: tam64) -> mantıksal {
     eğer değil ir_al(r,"|  ") { ver yanlış; }
     eğer ir_al(r,"%") {
         eğer ir_sayi(r)!=r.ssa+1 veya değil ir_al(r," = ") { ver yanlış; }
-        eğer değil ir_al(r,"add ") ve değil ir_al(r,"sub ") ve değil ir_al(r,"mul ") { ver yanlış; }
+        eğer değil ir_al(r,"add ") ve değil ir_al(r,"sub ") ve değil ir_al(r,"mul ") ve
+            değil ir_al(r,"and ") ve değil ir_al(r,"or ") ve değil ir_al(r,"xor ") { ver yanlış; }
     } değilse eğer değil ir_al(r,"store ") { ver yanlış; }
     eğer t==32 { eğer değil ir_al(r,"i32 %") { ver yanlış; } }
     değilse eğer değil ir_al(r,"i64 %") { ver yanlış; }
     ver ir_sayi(r)==r.ssa ve ir_al(r,", ");
 }
 işlev ir_sonuc(r: &değişken IrOkur,t: tam64) {
-    eğer IR_YAZMAC ve değil r.arm64_hedef ve (t==32 veya t==64) ve sis_bayt_al(r.sayim+r.ssa)==2 {
+    eğer IR_YAZMAC ve (t==32 veya t==64) ve sis_bayt_al(r.sayim+r.ssa)==2 {
         değişken bas: tam64=r.p;
         değişken uygun: mantıksal=ir_ardil(r,t);
         r.p=bas;

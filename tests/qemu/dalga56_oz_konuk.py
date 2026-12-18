@@ -44,14 +44,21 @@ def kos(w, d):
     derle(d, w / 'ir_elf.kem', w / 'say.elf')
     paket['say.elf'] = (w / 'say.elf').read_bytes()
     # Konuk ön ucunda tam yorumlu kaynak yığın sınırına geliyor (C56-003).
-    # Kod satırlarına dokunmadan yalnız bağımsız yorumları çıkar. Her iki
+    # Bağımsız yorumları ve satır başlarındaki girintiyi çıkar. Her iki
     # aracın kendi tam birimiyle bayt eşitliği olmadan deneye devam etme.
+    # Paket adresleri araçtan araca değişir. Ön uç karşılaştırmasında
+    # iki konuğa da aynı self-host birimini ver.
+    if d.name != 'codegen':
+        (w / 'ortak').mkdir()
+        on_kaynak = kaynak(w / 'ortak', 'build/codegen')
+    else:
+        on_kaynak = birim
     sade = w / 'sade.kem'
-    sade.write_bytes(b''.join(s for s in birim.read_bytes().splitlines(keepends=True)
+    sade.write_bytes(b''.join(s.lstrip(b' \t') for s in on_kaynak.read_bytes().splitlines(keepends=True)
                               if not s.lstrip().startswith(b'//')))
     for derleyici in ('build/kemgu', 'build/codegen'):
         komut = [derleyici, '--llvm', '--mimari', 'x86_64-none']
-        assert subprocess.check_output([*komut, sade]) == subprocess.check_output([*komut, birim])
+        assert subprocess.check_output([*komut, sade]) == subprocess.check_output([*komut, on_kaynak])
     satir, = [s for s in PARCA.read_text(encoding='utf-8').splitlines() if s.startswith('işlev ir_hizala(')]
     alt = w / 'alt.kem'
     alt.write_text(satir + '\nişlev main() -> tam32 { ver ir_hizala(39, 6) olarak tam32; }\n', encoding='utf-8')

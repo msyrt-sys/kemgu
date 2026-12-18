@@ -102,3 +102,14 @@ ve 19 ret geçti (a7reg). ELF₁, ELF₂ ve ELF₃ yok.
 Konukta ret süresi ölçüldü. Konaktaki nesne üretimiyle bir hız
 oranı verilmedi (x8, a8). Bir eksik örnek, sıfır süre, düşük ve aşırı
 bellek mutasyonlarının 16'sı da yakalandı (m8).
+
+## 9. Yazmaçlar ve sabit katlama · 14.46
+
+Korpus 12+41+23 program ve 3 ret, Dalga 54 ELF, 19 doğrudan IR,
+43 ret, 44 panik ve bölge sınamaları iki araçta geçti. ARM64'te
+121'er vaka ve hedef/biçim retleri. XOR yerine OR, 42 yerine 63
+döndürdü (m9). [Bağımsız ölçüm](dalga57_yazmac.md) RAX'a göre
+%52,27 ve %57,50 süre azalması (y9tek). Kabul 253/384 (sonra).
+Ön uç tanı farkı üç tekrarda da gözlendi (oz9tek1–3). Aynı kaynakla
+iki ön uçta aynı tahsis paniği (oz9c). C56-003 açık. İki mimaride
+öz derleme ilk engeli değişmedi (oz9c, armoz9).
