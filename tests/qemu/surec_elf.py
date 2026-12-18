@@ -128,6 +128,14 @@ def denetle(elf):
     print(f"✓ {elf.name}: ET_EXEC x86_64, {len(veri)} bayt, {len(bolgeler)} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
 
 
+def ir_parcalari(w, derleyici, kaynak, birlesik):
+    from ir_calisma import hazirla
+    with birlesik.open("ab") as f:
+        for ad in ("ir_arm64.kem", "ir_x86_64.kem"):
+            f.write(Path(kaynak).with_name(ad).read_bytes())
+        f.write(hazirla(w, derleyici, ORTAK))
+
+
 def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=False):
     ozet = hashlib.sha256()
     for yol in (birlesik, Path(arac(derleyici)), Path(arac("build/kemgu")), baglayici,   # Windows: .exe (arac/PATHEXT)
@@ -197,11 +205,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
             ek += (kemgu_arac_rt, KEMGU_METIN_ABI)
         birlesik.write_bytes(b"".join(Path(p).read_bytes() for p in (*ORTAK, *ek, kaynak)))
         if Path(kaynak).stem == "ir_elf":
-            from ir_calisma import hazirla
-            with birlesik.open("ab") as f:
-                for ad in ("ir_arm64.kem", "ir_x86_64.kem"):
-                    f.write(Path(kaynak).with_name(ad).read_bytes())
-                f.write(hazirla(w, derleyici, ORTAK))
+            ir_parcalari(w, derleyici, Path(kaynak), birlesik)
         linker = Path("linker/user-x86_64.ld")
         if eski:
             # Dalga 13'ün sabit giriş, heap ve argc adresleriyle bir ET_EXEC üret.

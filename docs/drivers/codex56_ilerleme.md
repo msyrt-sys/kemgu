@@ -172,3 +172,12 @@ derleyicide de yeşil. CPU 11–12 IR ve bölge, 13–14 sınır, 15–16
 F5, 17–18 örnekler. 17–18 ilk açılışta yük eşiği sağlanmadan
 durduruldu, tekrar geçerli. Tüm ek ölçümlerde doluluk ≥%99,9
 (14-11, 14-13, 14-15, 14-17b).
+
+## 15. Öz barındırmaya kalan mesafe
+
+11.23 · [Ölçüm ve sınırlar](dalga56_oz_barindirma.md).
+Tek parça T002. Tam birimde C ve self-host 262 işlev, sırasıyla
+480.721 ve 492.413 bayt IR. İki araçta IR kapısı 13 çalışma ve
+12 ret geçti (15.log). Sayıcının sahte dizgi içindeki komut adını
+saymadığı, and → or ve main → alt değişimlerini gördüğü doğrulandı
+(m15.py).
