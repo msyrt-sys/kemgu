@@ -24,3 +24,9 @@ PXE-E16 ardından USB diski açtı ve echo yanıtı verdi (29,30 ve 29,37 sn,
 usb.log). İmaj içeriğini Python okuyucusu ve fsck doğruladı.
 USB'yi ilk sıraya alan mutasyon PXE denemesini atladığı için kırmızı
 (m2.log).
+
+## 3 · Doğrudan kablo şablonu
+
+Birleşik dalga58-pxe 10/10 geçti (pxe3.log). G6_Ag_Acilis ve ayrı dnsmasq
+örneği eklendi. dalga58_sablon.py 1 kabul, 3 ret. Arayüzü eth0 yapan
+mutasyon interface hatası verdi. Gerçek hizmet çalıştırılmadı.
