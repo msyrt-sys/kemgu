@@ -2103,6 +2103,7 @@ taşıyıp boyutlandırdıktan sonra kaydı ve yeniden açılışı doğrular.
 | Dosyalar'da F2, F5, F6 | Görünümü değiştirir, kopyalar ya da taşır | `dalga42-dosyalar` |
 | USB dizininde F3 | USB diskini eşitleyip güvenle çıkarır | `dalga44-usb` |
 | Dosyalar'da Delete, F7, F8, F9 | Çöpe taşır, çöpü açar, geri alır veya boşaltır | `dalga43-cop` |
+| Düzenleyici'de F5 | Kayıtlı .kem dosyasını kemgu.elf ve ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı satırını ve çıkış kodunu gösterir. | `dalga55-f5` |
 | Düzenleyici'de F7 | Kayıtlı `.kem` dosyasını `kemgu.elf --check` ile denetler. İlk altı tanıdan birine tıklayarak satır ve sütuna gidin. | `dalga52-denetle` |
 | Düzenleyici'de Shift+F7 | Kayıtlı `.kem` için LLVM IR metnini satır sayısı ve işlev adlarıyla açar. | `dalga53-duzenle-ir` |
 | Düzenleyici'de Ctrl+Shift+N | Yeni KEMGU dosyası şablonunu açar. | `dalga52-denetle` |

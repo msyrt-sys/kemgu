@@ -74,6 +74,10 @@ USB dizininde F3  USB diskini eşitleyip güvenle çıkarır
 Dosyalar'da Delete, F7, F8, F9  Çöpe taşır, çöpü açar,
   geri alır veya boşaltır
 
+Düzenleyici'de F5  Kayıtlı .kem dosyasını kemgu.elf ve
+  ir.elf ile derleyip çalıştırır. Altta ilk altı çıktı
+  satırını ve çıkış kodunu gösterir.
+
 Düzenleyici'de F7  Kayıtlı .kem dosyasını kemgu.elf
   --check ile denetler. İlk altı tanıdan birine
   tıklayarak satır ve sütuna gidin.

@@ -127,7 +127,7 @@ yapı MasaBelge {
     t: DuTampon; gecmis: DuGecmis; yol: metin; ileti: metin; sec: tam32; resim: seçimlik<Tarama>;
     girdi: tam32; numara: mantıksal; katla: mantıksal; kapat_onay: mantıksal; aranan: metin; yerine: metin;
     renk_bas: tam32; renk_sur: tam64; renk_dur: DuRenkDurumu;
-    tanilar: Dizi<MasaTani>; tani_adet: tam32;
+    tanilar: Dizi<MasaTani>; tani_adet: tam32; cikti: Dizi<metin>;
 }
 sabit BELGE_KAYDET: tam32 = 1;
 sabit BELGE_BUL: tam32 = 2;
@@ -4860,7 +4860,7 @@ işlev arsiv_tus(t: &değişken MasaTerminal,kod: tam64,is: tam64) {
 işlev belge_bos() -> MasaBelge {
     ver MasaBelge {t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",sec:-1,resim:hiç,
         girdi:0,numara:yanlış,katla:doğru,kapat_onay:yanlış,aranan:"",yerine:"",
-        renk_bas:0,renk_sur:0,renk_dur:du_renk_durumu(),tanilar:[],tani_adet:0};
+        renk_bas:0,renk_sur:0,renk_dur:du_renk_durumu(),tanilar:[],tani_adet:0,cikti:[]};
 }
 işlev belge_yukle(b: &değişken MasaBelge,yol: metin,is: tam64,duzenle: mantıksal) -> tam64 {
     değişken sinir: tam64=65536;
@@ -4932,6 +4932,7 @@ işlev belge_renk_basla(b: &değişken MasaBelge,bas: tam32) -> DuRenkDurumu {
     ver b.renk_dur;
 }
 işlev belge_tani_satirlari(b: &MasaBelge,yuk: tam32) -> tam32 {
+    eğer dizi_boyut(b.cikti)>0 { ver masa_alt(dizi_boyut(b.cikti),masa_ust(0,yuk-2)); }
     ver masa_alt(b.tani_adet,masa_alt(6,yuk/3));
 }
 
@@ -4975,11 +4976,18 @@ işlev belge_tani_oku(b: &değişken MasaBelge,p: tam64,n: tam64) -> mantıksal 
 işlev belge_derleyici_cikti(b: &değişken MasaBelge,kip: metin,is: tam64,hedef: tam64,kap: tam64) -> tam64 {
     değişken program: metin=term_program_yolu("kemgu",is);
     eğer sis_bilgi(program,is)!=0 { b.ileti="kemgu.elf bulunamadı"; ver -1; }
+    değişken n: tam64=belge_surec(program,kip,b.yol,is,hedef,kap);
+    eğer n>=0 ve sis_alan(is,1)==0 { ver n; }
+    ver -1;
+}
+
+işlev belge_surec(program: metin,kip: metin,yol: metin,is: tam64,hedef: tam64,kap: tam64) -> tam64 {
     eğer sis_boru(is)!=0 { ver -1; }
     değişken rd: tam64=sis_alan(is,0); değişken wr: tam64=sis_alan(is,1);
     term_sayi_koy(is,0,-1); term_sayi_koy(is,1,wr);
     term_sayi_koy(is,2,sis_metin_adres(kip));
-    term_sayi_koy(is,3,sis_metin_adres(b.yol)); term_sayi_koy(is,4,0);
+    term_sayi_koy(is,3,sis_metin_adres(yol)); term_sayi_koy(is,4,0);
+    eğer metin_uzunluk(kip)==0 { term_sayi_koy(is,2,0); }
     değişken pid: tam64=sis_baslat_eslemeli(program,is+16,is);
     sis_kapat(wr);
     eğer pid<=0 { sis_kapat(rd); ver -1; }
@@ -5000,13 +5008,13 @@ işlev belge_derleyici_cikti(b: &değişken MasaBelge,kip: metin,is: tam64,hedef
     sis_kapat(rd);
     eğer r!=0 { sis_sinyal_gonder(pid,15); }
     eğer sis_bekle(pid,is)<0 { ver -1; }
-    eğer r==0 ve sis_alan(is,0)==0 ve sis_alan(is,1)==0 { ver n; }
-    eğer kip=="--check" ve n==kap { ver n; }
+    eğer r==0 ve sis_alan(is,0)==0 { ver n; }
+    eğer kip=="--check" ve n==kap { term_sayi_koy(is,1,0); ver n; }
     ver -1;
 }
 
 işlev belge_denetle(b: &değişken MasaBelge,is: tam64) {
-    b.tani_adet=0;
+    b.tani_adet=0; b.cikti=[];
     eğer değil belge_uzanti(b.yol,"kem") { b.ileti="Denetim için .kem dosyası gerekli"; ver; }
     eğer b.t.kirli { b.ileti="Denetim için önce kaydedin"; ver; }
     b.ileti="Denetim çalıştırılamadı";
@@ -5015,7 +5023,76 @@ işlev belge_denetle(b: &değişken MasaBelge,is: tam64) {
     b.tani_adet=0;
 }
 
+işlev belge_tampon_birak(ham: tam64) {
+    güvensiz { free(ham olarak *tam8); }
+}
+
+işlev belge_panel(b: &değişken MasaBelge,p: tam64,n: tam64) {
+    sis_bayt_koy(p+n,0);
+    değişken ham: metin=sis_dize(p);
+    değişken i: tam64=0;
+    değişken bas: tam64=0;
+    iken i<=n ve dizi_boyut(b.cikti)<6 {
+        eğer i==n veya sis_bayt_al(p+i)==10 {
+            eğer i<n veya i>bas {
+                dizi_ekle(b.cikti,metin_kes(ham,bas olarak tam32,(i-bas) olarak tam32));
+            }
+            bas=i+1;
+        }
+        i=i+1;
+    }
+}
+
+işlev belge_derle_kos(b: &değişken MasaBelge,is: tam64,ham: tam64,dizin: metin) {
+    değişken ir: metin=metin_birlestir(dizin,"/kaynak.ll");
+    değişken elf: metin=metin_birlestir(dizin,"/sonuc.elf");
+    değişken arac: metin=term_program_yolu("ir",is);
+    eğer sis_bilgi(arac,is)!=0 { b.ileti="ir.elf bulunamadı"; ver; }
+    b.ileti="LLVM IR üretilemedi";
+    değişken n: tam64=belge_derleyici_cikti(b,"--llvm",is,ham,BELGE_IR_SINIRI+1);
+    eğer n<=0 veya n>BELGE_IR_SINIRI { ver; }
+    b.ileti="IR yazılamadı";
+    değişken fd: tam64=sis_ac(ir,35);
+    eğer fd<0 { ver; }
+    değişken yazilan: tam64=kag_hepsini_yaz(fd,ham,n);
+    eğer sis_kapat(fd)!=0 veya yazilan!=n { sis_sil(ir); ver; }
+    n=belge_surec(arac,ir,elf,is,ham,4096);
+    sis_sil(ir);
+    eğer n<0 { b.ileti="IR aracı çalıştırılamadı"; sis_sil(elf); ver; }
+    eğer sis_alan(is,1)!=0 {
+        b.ileti="ELF üretilemedi";
+        belge_panel(b,ham,n);
+        eğer dizi_boyut(b.cikti)>=3 ve kag_esit(dizi_al(b.cikti,0),"ir_elf: desteklenmeyen IR") {
+            b.ileti="Desteklenmeyen IR";
+            değişken satir: metin=dizi_al(b.cikti,2);
+            b.cikti=[satir];
+        }
+        sis_sil(elf); ver;
+    }
+    n=belge_surec(elf,"","",is,ham,4096);
+    sis_sil(elf);
+    eğer n<0 { b.ileti="Çalışma hatası, süre veya çıktı sınırı"; ver; }
+    b.ileti=metin_birlestir("Çıkış ",tam_metin(sis_alan(is,1)));
+    belge_panel(b,ham,n);
+}
+
+işlev belge_calistir(b: &değişken MasaBelge,is: tam64) {
+    belge_denetle(b,is);
+    eğer değil kag_esit(b.ileti,"Denetim tamam") { ver; }
+    // Yalnız bu çalıştırma için başarıyla oluşturduğumuz dizine yaz.
+    değişken dizin: metin=metin_birlestir("/ev/f5-",metin_birlestir(tam_metin(sis_pid()),metin_birlestir("-",tam_metin(sis_tik()))));
+    eğer sis_olustur_dizin(dizin)!=0 { b.ileti="Geçici dizin açılamadı"; ver; }
+    değişken ham: tam64=kag_ayir(BELGE_IR_SINIRI+1);
+    b.ileti="Derleme belleği yetersiz";
+    eğer ham!=0 {
+        belge_derle_kos(b,is,ham,dizin);
+        belge_tampon_birak(ham);
+    }
+    sis_sil_dizin(dizin);
+}
+
 işlev belge_tani_git(b: &değişken MasaBelge,i: tam32) {
+    eğer i<0 veya i>=b.tani_adet { ver; }
     değişken tani: MasaTani=dizi_al(b.tanilar,i);
     eğer du_goto(&değişken b.t,tani.satir) {
         değişken son: tam32=du_son(&değişken b.t,b.t.yer);
@@ -5072,6 +5149,10 @@ işlev belge_satirlar_icerik(u: &değişken MasaTerminal,is: tam64) {
     }
     eğer duzenle {
         değişken i: tam32=0;
+        iken i<tani_satirlari ve i<dizi_boyut(b.cikti) {
+            dosya_satir(u,dizi_al(b.cikti,i),0,n+i,gen,TERM_ON,0x28374d);
+            i=i+1;
+        }
         iken i<tani_satirlari {
             değişken tani: MasaTani=dizi_al(b.tanilar,i);
             değişken kod: metin=metin_birlestir(kod_metin(tani.tur),tam_metin((1000+tani.kod) olarak tam64));
@@ -5417,6 +5498,8 @@ işlev belge_tus_icerik(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicod
                 değer(s)=>{ belge_girdi_uygula(&değişken b,s,t.cwd,is); }
             }
         }
+    } değilse eğer yaz ve mod==0 ve kod==63 {
+        belge_calistir(&değişken b,is);
     } değilse eğer yaz ve mod==0 ve kod==65 {
         belge_denetle(&değişken b,is);
     } değilse eğer yaz ve mod==3 ve kod==49 {
@@ -5463,7 +5546,7 @@ işlev belge_tus_icerik(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicod
             değilse eğer unicode>=32 ve unicode!=127 { belge_yapistir(&değişken b,kod_metin(unicode olarak tam32)); }
         }
     }
-    eğer b.t.kirli { b.tani_adet=0; }
+    eğer b.t.kirli { b.tani_adet=0; b.cikti=[]; }
     t.belge=b;
     belge_satirlar(t,is);
 }
@@ -6378,7 +6461,7 @@ işlev masa_llvm_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, t: &değ
                 t.belge.ileti="LLVM IR penceresi açılamadı";
                 eğer acildi { t.belge.ileti="LLVM IR hazır"; }
             }
-            güvensiz { free(ham olarak *tam8); }
+            belge_tampon_birak(ham);
         }
     }
     belge_satirlar(t,is);

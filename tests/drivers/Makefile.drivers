@@ -2944,3 +2944,10 @@ dalga55-korpus:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-korpus
 _dalga55-korpus: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
 	@KEMGU_ELF_ONBELLEK=1 bash tests/drivers/dalga54.sh korpus 55
+
+.PHONY: dalga55-f5 _dalga55-f5
+test-drivers: dalga55-f5
+dalga55-f5:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-f5
+_dalga55-f5: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/$$d --f5 || exit $$?; done

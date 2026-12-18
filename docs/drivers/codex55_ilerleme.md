@@ -39,3 +39,16 @@ köprü 236 test ve qtest geçti. 03.57.
 çalışma 20–30 ms. 3b.log üzerinden 12 satır üretildi. Bir ölçümü
 silmek ve tek ELF boyunu bir artırmak ayrı ayrı reddedildi
 (m4eksik.log ve m4boy.log). 03.58.
+
+## 5. Düzenleyici F5
+
+Kayıtlı kaynağın F7 denetiminden sonra geçici dizinde LLVM ve ELF
+üretilir. Çıktı ve dönüş kodu panelde görünür. Küçük pencerede
+üçüncü satırdaki IR hatası görünmüyordu. İlgili satır öne alındı.
+İki derleyicide QMP piksel karşılaştırması, tanıdan imlece geçiş,
+kirli dosya ve float reddi geçti (f5b-*.log). F5'i yalnız F7'ye
+yönlendirmek Sonuç satırını kaybettirdi (m5.log). Kılavuz ve yardım
+yeniden üretildi. [Ekran](dalga55_ekranlar/05_f5.png). 04.02.
+
+Tekil boru koşumu korpus sırasında SIGTERM aldı (143), başarı
+sayılmadı. Birleşik kapı aşağıdaki tam takımda yeniden sınanacak.
