@@ -9,3 +9,5 @@ Bölüm test komutu `make -f tests/drivers/Makefile.drivers test-dalga64`. Sayı
 - **1** · 25 hedef ve önkoşulları rc=0 · Seçici 5 hedef, rc=0 · 18.49
 
 - **2** · 21 dizin, 1.406 tekrar. Tek dosya özeti değişince küme eşitliği bozuldu · Seçici 2 hedef, rc=0 · 18.51
+
+- **3** · 12 uyku noktası, eksik çağrı sayımı reddedildi · Seçici 2 hedef, rc=0 · 18.53

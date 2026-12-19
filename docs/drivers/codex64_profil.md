@@ -62,3 +62,9 @@ Dalga başlangıcında `tests/qemu/*.py` içindeki doğrudan `sleep` çağrılar
 | dalga43_yuk, dalga47_dayanik | 2 | Yük ve dayanıklılık zaman çizelgesi. |
 
 Kabukta `test/calisma_dizini.sh` 100 ve 50 ms temizlik yoklamaları, koşucuda `kabul.py` 50 ms bellek payı yoklaması. Açılışın sessizlik döngüsü `acilis_karar.py` içindeki uyku parametresini kullanır ve doğrudan çağrı sayısına girmez. Zaman aşımı veya erken QEMU ölümü hata kalır.
+
+## 4. Geç başlama
+
+Dalga 61 `zaman.tsv` dosyasında başlangıca göre saniyeler. `selfhost/konak.kem` FORCE denetimi 0,02'de bitti. `cgboot-stage0` 402,85–403,42, `codegen_diff` 402,85–434,55 ve `ramdisk` 402,89–501,56 aralığındaydı. Bootstrap checker 1267,64 ve disk 1267,61'de başladı. 1266. saniyede 31 tarif bitti. İlk ikisinin hazır olmasından sonra sırasıyla 864 ve 766 saniye boşluk var. Dalga 62’de checker/disk başlangıcı 1272,67/1272,68, Dalga 63’te 1274,29/1274,31. Takım kilidi bütün ölçümün dışında. Bu iki tarifte .NOTPARALLEL veya ortak ürün kilidi yok.
+
+GNU Make 4.3, -j4 ile 10 ms önkoşul → 20 ms ara ürün → 50 ms erken iş, ilk önkoşula bağlı 50 ms disk ve bağımsız 30 × 25 ms iş. Komut satırına erken ve disk önce yazılsa da Make ilk taramada hazır işleri dağıtırken yuva bekliyor. Önkoşuldan dönüş sonraki taramaya kaldı. Disk ve erken son iki sırada bitti. Aynı deneyde ilk 3 ve 7 bağımsız işten sonra sadece sıralama amaçlı iki boş tarifle Make’e yeniden tarama fırsatı verince ikisi de ilk 12 sonuç arasına girdi. Kilit, QEMU ve FORCE olmadan aynı gecikme üretildi.
