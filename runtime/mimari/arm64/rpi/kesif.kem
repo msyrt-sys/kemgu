@@ -23,6 +23,14 @@
     değişken ad: tam64 = kdtb_str_bas(d);
     değişken bit: tam64 = ad + kdtb_be32(d+32);
     eğer p < d+40 veya (p & 3) != 0 veya son > ad veya bit > d+n { ver 0; }
+    // FDT v17 ayrılmış bellek tablosu sekiz hizalıdır ve (0,0) ile biter.
+    değişken r: tam64 = d+kdtb_be32(d+16);
+    eğer r < d+40 veya (r & 7) != 0 { ver 0; }
+    eğer r+16 > p { ver 0; }
+    iken kdtb_be64(r) != 0 veya kdtb_be64(r+8) != 0 {
+        r = r+16;
+        eğer r+16 > p { ver 0; }
+    }
     değişken der: tam64 = 0;
     değişken kok: tam32 = 0;
     iken p+4 <= son {
@@ -132,7 +140,8 @@
 }
 
 çıplak işlev rpi_platform(d: tam64, sinir: tam64) -> tam32 {
-    eğer d == 0 { ver -2; }
+    // raspi3b -dtb olmadan ATAG işaretçisini 0x100 olarak verir.
+    eğer d == 0 veya d == 0x100 { ver -2; }
     eğer rpi_gecerli(d,sinir) != 1 { ver -1; }
     eğer rpi_kok_uyar(d,"raspberrypi,4-model-b") { ver 4; }
     eğer rpi_kok_uyar(d,"raspberrypi,3-model-b") veya rpi_kok_uyar(d,"raspberrypi,3-model-b-plus")
@@ -166,4 +175,21 @@
     değişken a: tam64 = kdtb_be64(v);
     eğer no < 1 veya no > 3 veya a != 0xd8+8*no { ver 0; }
     ver a;
+}
+
+// Pi 4 ağacında birden fazla PL011 olabilir. Varsayılan konsolun düğümünü
+// doğrudan adı ve durumu ile doğrula. UART1/2..5 ayrı hatta kalır.
+çıplak işlev rpi_konsol(d: tam64) -> tam64 {
+    değişken n: tam64 = kdtb_dugum_ara(d,"serial@7e201000");
+    eğer n == 0 { ver kdtb_uart_tabani(d); }
+    eğer kdtb_ad_esit(n+4,"serial@7e201000") != 1 { ver 0; }
+    değişken durum: tam64 = kdtb_prop_ara(d,n,"status");
+    eğer durum != 0 ve kdtb_ad_esit(durum,"okay") != 1 ve kdtb_ad_esit(durum,"ok") != 1 { ver 0; }
+    değişken p: tam64 = kdtb_prop_ara(d,n,"compatible");
+    değişken son: tam64 = p+kdtb_o64s(kdtb_uz_adres);
+    iken p < son {
+        eğer kdtb_ad_esit(p,"arm,pl011") == 1 { ver kdtb_reg_cift(d,n,0); }
+        p = p+kdtb_strlen(p)+1;
+    }
+    ver 0;
 }

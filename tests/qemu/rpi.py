@@ -14,6 +14,7 @@ from calisma_dizini import calisma_dizini
 from rpi_birim import dene
 from rpi_derle import derle, paketle
 from rpi_dtb import agac
+from rpi_sd import hazirla, denetle, komutlar
 from rpi_qmp import Qmp, bellek, semboller, sayac
 
 
@@ -22,11 +23,15 @@ def makine(w, imaj, dtb, ek=()):
     soket = w/'qmp'
     seri = w/'seri'
     seri.touch()
-    (w/'kart.dtb').write_bytes(dtb)
+    (w/'iz').write_text('sdhci_send_command\nsdcard_write_block\n', encoding='ascii')
+    agac_arg = []
+    if dtb is not None:
+        (w/'kart.dtb').write_bytes(dtb)
+        agac_arg = ['-dtb', w/'kart.dtb']
     komut = ['qemu-system-aarch64', '-M', 'raspi3b', '-accel', 'tcg', '-no-reboot',
-             '-trace', f'enable=sdcard_write_block,file={w}/sd.log',
+             '-trace', f'events={w}/iz,file={w}/sd.log',
              '-display', 'none', '-serial', 'stdio', '-kernel', imaj,
-             '-dtb', w/'kart.dtb', '-qmp', f'unix:{soket},server=on,wait=off', *ek]
+             *agac_arg, '-qmp', f'unix:{soket},server=on,wait=off', *ek]
     with seri.open('wb') as fseri, subprocess.Popen(komut, stdin=subprocess.PIPE, stdout=fseri) as p:
         try:
             with qmp_baglan(soket, p) as s, s.makefile('rwb', buffering=0) as f:
@@ -46,12 +51,23 @@ def komut(p, seri, satir):
 def acilis(w, imaj):
     sim = semboller(w/'pi.elf')
     assert sim['_start'] == 0x80000
-    from rpi_sd import hazirla, denetle, komutlar
     disk = hazirla(w)
     with makine(w, imaj, agac(), ['-drive', f'if=sd,format=raw,file={disk}']) as (q, p, seri):
         ham = bekle('Pi seri', seri.read_bytes, lambda b: b'pi> ' in b, surec=p)
         print(ham.decode(), flush=True)
+        assert ham.count(b'KEMGU EL') == 1
+        # PL011 için 1/64 biriminde böleni konakta üret.
+        bol64 = round(48000000*4/115200)
+        assert sayac(q, w, 0x3f201024) == (bol64 % 64 << 32) | (bol64 // 64)
+        assert sayac(q, w, 0x3f200004) & 0x3f000 == 0x24000
         assert b'PLATFORM Pi 3\r\nCPU 4\r\n' in ham
+        assert b'FAT32 /diskler/sd0p1 4bit HS=1 RO' in ham
+        assert sayac(q, w, 0x3f300028) & 6 == 6
+        assert sayac(q, w, 0x3f200010) & 0xfff3f000000 == 0xfff3f000000
+        mhz = (sayac(q, w, 0x3f300040) >> 8) & 255
+        saat = int.from_bytes(bellek(q, w, 0x3f30002c, 2), 'little')
+        bolen = (saat >> 8) | ((saat & 192) << 2)
+        assert mhz > 0 and bolen == (mhz+99)//100
         assert len(q.call('query-cpus-fast')) == 4
         for i in range(1, 4):
             assert sayac(q, w, 0x200100 + i*8) == i
@@ -77,8 +93,6 @@ def acilis(w, imaj):
         assert b'yardim | donanim rapor' in komut(p, seri, b'yardix\x7fm')
         komutlar(q, p, seri, komut, False)
         assert dt['/']['compatible'].startswith(b'raspberrypi,3-model-b\0')
-
-
     denetle(disk, False, w)
     rw = w/'rw'
     rw.mkdir()
@@ -96,10 +110,25 @@ def acilis(w, imaj):
         ham = bekle('Bozuk BPB', seri.read_bytes, lambda b: b'pi> ' in b, surec=p)
         assert b'SD HATA' in ham and b'FAT32 /diskler' not in ham
         assert b'SD hata' in komut(p, seri, b'oku /diskler/sd0p1/merhaba.txt')
-    assert not (bozuk/'sd.log').read_bytes()
+    assert b'sdcard_write_block' not in (bozuk/'sd.log').read_bytes()
+    for i, (veri, tani) in enumerate([
+        (agac(ceviri=False), b'UART adresi gecersiz'),
+        (agac(kapali=True), b'UART adresi gecersiz'),
+        (agac(8), b'bilinmeyen kart'),
+        (None, b'DTB yok'),
+    ]):
+        hata = w/f'd{i}'
+        hata.mkdir()
+        with makine(hata, imaj, veri) as (q, p, seri):
+            ham = bekle('Pi DTB tanısı', seri.read_bytes, lambda b: b'\n' in b, sure=4, surec=p)
+            assert ham == b'PLATFORM '+tani+b'\r\n', ham
+    print('Pi DTB tanıları OK')
+    return tuple((dizin/'seri').read_bytes() for dizin in (w, rw, bozuk))
 
 
 def sinama():
+    from rpi_belge import denetle
+    denetle(Path('docs/drivers/rpi4_tftp.md').read_text(encoding='utf-8'))
     subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', 'tests/drivers/rpi/pcie_test.kem'], check=True)
     for kart in (3, 4):
         d = dugumler(agac(kart))
@@ -108,6 +137,7 @@ def sinama():
     if os.name != 'posix':
         print('ATLANDI Pi ELF paylaşımlı kitaplık ve QEMU (POSIX gerekli)')
         return
+    ciktilar = []
     for derleyici in ('build/kemgu', 'build/codegen'):
         with calisma_dizini(prefix='pi-') as td:
             w = Path(td)
@@ -120,9 +150,12 @@ def sinama():
             assert {'arm_64bit=1', 'enable_uart=1', 'kernel=kernel8.img', 'uart_2ndstage=1',
                     'init_uart_clock=48000000', 'dtoverlay=disable-bt'} <= set(ayar)
             if shutil.which('qemu-system-aarch64'):
-                acilis(w, imaj)
+                ciktilar.append(acilis(w, imaj))
             else:
                 print('ATLANDI raspi3b (qemu-system-aarch64 yok)')
+    if ciktilar:
+        assert len(ciktilar) == 2 and ciktilar[0] == ciktilar[1]
+        print('Pi C/self seri çıktıları birebir')
 
 
 if __name__ == '__main__':

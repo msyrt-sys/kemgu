@@ -6,7 +6,8 @@ def hucre(*deger):
     return struct.pack('>' + 'I' * len(deger), *deger)
 
 
-def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, ek=False, uyum=None, yaz=False):
+def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, cok=False, kapali=False,
+         ek=False, uyum=None, yaz=False):
     dort = kart == 4
     taban = 0xfe000000 if dort else 0x3f000000
     yapi = bytearray()
@@ -73,7 +74,14 @@ def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, ek=False, uyum=No
     if ceviri:
         oz('ranges', hucre(0x7e000000, 0, taban, 0x1800000 if dort else 0x1000000,
                            0x40000000, 0, 0xff800000 if dort else 0x40000000, 0x800000))
-    aygit('serial@7e201000', 'arm,pl011\0arm,primecell', 0x7e201000, 0x200)
+    if cok:
+        aygit('serial@7e201400', 'arm,pl011', 0x7e201400, 0x200)
+    basla('serial@7e201000')
+    oz('compatible', 'arm,pl011\0arm,primecell')
+    oz('reg', hucre(0x7e201000, 0x200))
+    if kapali:
+        oz('status', 'disabled')
+    bitir()
     aygit('aux@7e215040', 'brcm,bcm2835-aux-uart', 0x7e215040, 0x40)
     if dort:
         aygit('intc@40041000', 'arm,gic-400', 0x40041000, 0x1000, 0x40042000, 0x2000)

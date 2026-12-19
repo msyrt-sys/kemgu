@@ -35,8 +35,8 @@ genel işlev pi_pcie(s: &değişken PiKok, y: GcYanit) -> GcIstek {
     eğer e == 4 { ver GcIstek::Oku32(p+0x4204); }
     eğer e == 5 { ver GcIstek::Yaz32(p+0x4204,y.deger & 4294967291); }
     eğer e == 6 { ver GcIstek::Bekle(100); }
-    // SCB erişimi, 1 GiB DMA penceresi, diğer iki gelen BAR kapalı.
-    eğer e == 7 { ver GcIstek::Yaz32(p+0x4008,0x88003000); }
+    // SCB erişimi, 1 GiB DMA penceresi (30-15=15), diğer iki gelen BAR kapalı.
+    eğer e == 7 { ver GcIstek::Yaz32(p+0x4008,0x78003000); }
     eğer e == 8 { ver GcIstek::Yaz32(p+0x402c,0); }
     eğer e == 9 { ver GcIstek::Yaz32(p+0x4034,15); }
     eğer e == 10 { ver GcIstek::Yaz32(p+0x4038,0); }

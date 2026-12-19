@@ -31,10 +31,14 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
 }
 
 çıplak işlev rpi_baslat(d: tam64, ilk: tam64, simdi: tam64) {
+    // DTB geçersizse bile A72 kartında tanı Pi 4 UART'ına gitmeli.
+    değişken kim: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, midr_el1"# çıktı("=r",&kim) } }
+    eğer ((kim >> 4) & 4095) == 0xd08 { pi_uart = 0xfe201000; }
     rpi_alan(0x200000);
     değişken kart: tam32 = rpi_platform(d,0x200000);
     eğer kart != 3 ve kart != 4 { pi_satir(rpi_platform_satiri(kart)); ver; }
-    değişken a: tam64 = kdtb_uart_tabani(d);
+    değişken a: tam64 = rpi_konsol(d);
     eğer (kart == 3 ve a != 0x3f201000) veya (kart == 4 ve a != 0xfe201000) {
         pi_satir("PLATFORM UART adresi gecersiz");
         ver;

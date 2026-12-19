@@ -22,7 +22,7 @@ def kutuphane(w, derleyici):
 
 def dene(w, derleyici):
     k = kutuphane(w, derleyici)
-    for ad in ('rpi_aygit', 'rpi_stdout', 'rpi_sd', 'rpi_bellek', 'kdtb_ram_boyutu',
+    for ad in ('rpi_konsol', 'rpi_aygit', 'rpi_stdout', 'rpi_sd', 'rpi_bellek', 'kdtb_ram_boyutu',
                'kdtb_uart_tabani', 'kdtb_uyumlu_ara', 'kdtb_gic_dist', 'kdtb_gic_cpu'):
         getattr(k, ad).restype = c.c_int64
     k.rpi_alan.argtypes = [c.c_void_p]
@@ -41,6 +41,7 @@ def dene(w, derleyici):
         assert k.rpi_gecerli(d, len(d)-1) == 0
         for bozuk in (bytes(len(d)), d[:8]+hucre(len(d))+d[12:],
                       d.replace(b'arm,pl011\0arm,primecell\0', b'arm,pl011\0arm,primecell!'),
+                      d[:16]+hucre(41)+d[20:], d[:48]+hucre(0,1)+d[56:],
                       d[:56]+hucre(2)+d[60:]):
             assert not k.rpi_gecerli(bozuk, len(bozuk))
         b = (c.c_int64 * 6)()
@@ -50,6 +51,8 @@ def dene(w, derleyici):
         assert k.kdtb_ram_boyutu(d) == b[1]
         assert c.string_at(k.rpi_stdout(d)) == b'/soc/serial@7e201000:115200n8'
         assert k.kdtb_uart_tabani(d) == taban + 0x201000
+        assert k.rpi_konsol(agac(kart, cok=True)) == taban + 0x201000
+        assert not k.rpi_konsol(agac(kart, kapali=True))
         assert k.rpi_aygit(d, b'brcm,bcm2835-aux-uart') == taban + 0x215040
         assert k.kdtb_uyumlu_ara(d, b'arm,armv8-timer')
         assert k.rpi_sd(d) == taban + (0x340000 if kart == 4 else 0x300000)
@@ -64,6 +67,9 @@ def dene(w, derleyici):
 
 def platform(k):
     k.rpi_platform_satiri.restype = c.c_char_p
+    for ad in ('raspberrypi,3-model-b-plus', 'raspberrypi,model-zero-2-w'):
+        d = agac(uyum=ad)
+        assert k.rpi_platform(d, len(d)) == 3
     for d, kod, ad in [(agac(3), 3, b'Pi 3'), (agac(4), 4, b'Pi 4'),
                        (agac(8), 0, b'bilinmeyen kart'), (None, -2, b'DTB yok'),
                        (bytes(64), -1, b'DTB bozuk'),
@@ -74,7 +80,7 @@ def platform(k):
 def gic_sahte():
     # C ve self-host aynı üretim işlevlerini çağırır. Yalnız veri yolu kayıt tutar.
     s = Path('runtime/mimari/arm64/kem_gic_hw.kem').read_text(encoding='utf-8')
-    kod = s[:s.index('// KVM')]
+    kod = s[:s.index('çıplak işlev kgic_yaz32(')]
     for ad in ('kgic_ppi_ac', 'kgic_v2_yerel_kur'):
         bas = s.index('çıplak işlev '+ad+'(')
         kod += s[bas:s.index('\n}', bas)+2]+'\n'

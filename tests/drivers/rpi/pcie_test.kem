@@ -9,10 +9,12 @@ işlev sına(kusur: tam32) -> mantıksal {
     değişken s: PiKok = pi_kok(p);
     değişken y: GcYanit = gc_bos();
     değişken evre: tam32 = 0;
+    değişken pencere: tam32 = 0;
     değişken b: Dizi<dtam8> = [];
     değişken i: tam32 = 0;
     eşleş pi_xhci(s,4194304) { tamam(x) => { ver yanlış; } hata(e) => { } }
     iken i < 64 {
+        eğer kusur == 5 ve evre == 1 { y.basarili = yanlış; }
         değişken q: GcIstek = pi_pcie(&değişken s,y);
         y = gc_bos();
         eşleş q {
@@ -25,11 +27,13 @@ işlev sına(kusur: tam32) -> mantıksal {
                     eğer evre != 3 { ver yanlış; }
                     eğer kusur != 2 { y.deger = 881004806; }
                 }
-                eğer a == 4261460096 { y.deger = 0x201008; }
+                eğer a == 4261460096 ve kusur != 4 { y.deger = 0x201008; }
             }
             GcIstek::Yaz32(a,v) => {
+                eğer a == p+0x4008 ve (v >> 27) == 15 ve (v & 12288) == 12288 { pencere = 1; }
+                eğer a == p+0x4034 ve pencere == 1 ve v == 15 { pencere = 2; }
                 eğer a == p+0x9210 ve v == 3 { evre = 1; }
-                eğer a == p+0x9210 ve v == 0 ve evre == 1 { evre = 2; }
+                eğer a == p+0x9210 ve v == 0 ve evre == 1 ve pencere == 2 { evre = 2; }
                 eğer a == p+0x9000 ve evre == 2 ve v == 1048576 { evre = 3; }
                 eğer a == 4261460128 ve v == 0x201008 ve evre == 4 { evre = 5; }
                 eğer a == p+0x8010 ve evre == 6 ve v == 3221225472 { evre = 7; }
@@ -47,7 +51,8 @@ işlev sına(kusur: tam32) -> mantıksal {
                 y.baytlar = b;
                 evre = 6;
             }
-            GcIstek::Hata(e) => { ver (kusur==1 ve evre==2) veya (kusur==2 ve evre==3) veya (kusur==3 ve evre==6); }
+            GcIstek::Hata(e) => { ver (kusur==1 ve evre==2) veya (kusur==2 ve evre==3) veya (kusur==3 ve evre==6) veya
+                (kusur==4 ve evre==5) veya (kusur==5 ve evre==1); }
             GcIstek::Bitti => {
                 eğer kusur != 0 veya evre != 8 { ver yanlış; }
                 eşleş pi_xhci(s,4194304) {
@@ -71,7 +76,7 @@ işlev sına(kusur: tam32) -> mantıksal {
 
 işlev main() -> tam32 {
     değişken i: tam32 = 0;
-    iken i < 4 {
+    iken i < 6 {
         eğer değil sına(i) { ver i+1; }
         i = i+1;
     }
