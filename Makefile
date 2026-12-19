@@ -5188,10 +5188,12 @@ KOSUCU_ARM_TCG ?= 0
 .PHONY: test_tumu_bolunmus _test_tumu_bolunmus test_tumu_hizli _test_tumu_hizli takim_kilidi_zorla
 test_tumu_bolunmus: export KOSUCU := $(KOSUCU)
 test_tumu_bolunmus: export KOSUCU_ARM_TCG := $(KOSUCU_ARM_TCG)
+test_tumu_bolunmus: export KOSUCU_UZAK_IS := $(KOSUCU_UZAK_IS)
 test_tumu_bolunmus: takim_kilidi_bolunmus
 
 test_tumu_hizli: export KEMGU_HIZLI_KOSUCU := $(if $(filter file,$(origin KOSUCU)),,$(KOSUCU))
 test_tumu_hizli: export KOSUCU_ARM_TCG := $(KOSUCU_ARM_TCG)
+test_tumu_hizli: export KOSUCU_UZAK_IS := $(KOSUCU_UZAK_IS)
 test_tumu_hizli: takim_kilidi_hizli
 
 # Tüm kipler aynı yayımlanan raporu kullanır ve tek tariften kilitlenir.
@@ -5236,6 +5238,9 @@ calistir_kapi_butcesi: | $(BUILD)
 	@python3 tools/kapi/siniflar.py
 	@python3 tools/kosucu/bellek.py
 	@python3 -B tools/kosucu/uzun_once.py --denetle
+# tests/kosucu birim testleri hiçbir kapıdan çağrılmıyordu (D-446 sınıfı; kilavuz_test bayatlamıştı).
+# Koşucu altyapısı POSIX'e özgü (sched_getaffinity, bash, /tmp): Windows'ta AÇIKÇA atlanır.
+	$(if $(filter Windows_NT,$(OS)),@echo "KOSUCU_BIRIM ATLANDI: Windows (koşucu altyapısı yalnız POSIX)",@python3 -B -m unittest discover -s tests/kosucu -p '*_test.py')
 	@python3 test/calisma_dizini_test.py   # [D-888] G30: soket yolu sun_path sinirinin acik tanisi
 
 # [D-794] Açılış süresi kapısının çekişme kararı (QEMU'suz): çekişmesiz aşım hemen kırmızı,
