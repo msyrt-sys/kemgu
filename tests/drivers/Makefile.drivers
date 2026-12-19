@@ -3235,3 +3235,8 @@ dalga61-gezin:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_gezin_test.kem
 
 DALGA61_QEMU += gezin
+
+.PHONY: dalga61-envanter
+test-dalga61: dalga61-envanter
+dalga61-envanter: dalga60-envanter
+	@python3 -B tools/codex/dalga32_kilavuz_indeks.py

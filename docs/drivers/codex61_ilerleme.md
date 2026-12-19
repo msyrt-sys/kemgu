@@ -52,3 +52,14 @@ QMP ekranında etiket tıklaması, Tab, Shift+Tab, düzenleme, kutu, liste ve En
 ## 10 · Parça ve arama · 11.03 TSİ
 
 İki QEMU konuğunda tek ağ isteğiyle #orta, Ctrl+F izmir → İzmir ve bulunamayan sözcük geçti. Harf katlaması iptal edilince çıkış 2. Envanter 22, köprü 271, lint geçti. Kılavuz, yardım ve görev dosyası için değişmezlik kaydı güncellendi.
+
+## Ara tam takım 10
+
+Spark, bc401194, 11.03–11.26 TSİ, 23 dk 06 sn, 264 kapı.
+`make -k -j10 --output-sync=target test_tumu_olcum`, make ve tee 0.
+Kart + 271 test, T3 10/10. Geçici dizin 0 → 0. 18 ATLANDI satırı
+(12 artımlı derleme, 5 düşük RAM, 1 açıklama). ARM ağ, x86 boru ve çekirdek önbelleği süre uyarıları iki ara koşuda da görüldü.
+
+## 11 · Sıfır tavan · 11.27 TSİ
+
+İki lexer 22 tarayıcı dosyasında 0 blok buldu. Envanteri çift yönlü karşılaştırdım. Çerez tavanını 1 yapma mutasyonu reddedildi. T1–T3 belge tabloları ve kılavuz geçti.
