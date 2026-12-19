@@ -1,0 +1,46 @@
+// Yalnız tanı için erken PL011. Normal konsol DTB adresi doğrulandıktan sonra kurulur.
+küresel değişken pi_uart: tam64 = 0x3f201000;
+
+çıplak işlev kem_uart_bayt(b: tam32) {
+    iken (kdl_mmio_oku32(pi_uart+24) & 32) != 0 { }
+    kdl_mmio_yaz32(pi_uart,b);
+}
+
+çıplak işlev kdl_mimari_dizi_oob(i: tam32, boyut: tam32) {
+    kem_panik("Pi dizi siniri");
+}
+
+çıplak işlev pi_yaz(m: metin) {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(m) {
+        kem_uart_bayt(metin_bayt(m,i) olarak tam32);
+        i = i+1;
+    }
+}
+
+çıplak işlev pi_sayi(n: tam64) {
+    eğer n >= 10 { pi_sayi(n/10); }
+    kem_uart_bayt(48+((n%10) olarak tam32));
+}
+
+çıplak işlev pi_satir(m: metin) {
+    pi_yaz(m);
+    kem_uart_bayt(13);
+    kem_uart_bayt(10);
+}
+
+çıplak işlev rpi_baslat(d: tam64, ilk: tam64, simdi: tam64) {
+    rpi_alan(0x200000);
+    değişken kart: tam32 = rpi_platform(d,0x200000);
+    eğer kart != 3 ve kart != 4 { pi_satir(rpi_platform_satiri(kart)); ver; }
+    değişken a: tam64 = kdtb_uart_tabani(d);
+    eğer (kart == 3 ve a != 0x3f201000) veya (kart == 4 ve a != 0xfe201000) {
+        pi_satir("PLATFORM UART adresi gecersiz");
+        ver;
+    }
+    pi_uart = a;
+    pi_yaz("KEMGU EL"); pi_sayi(ilk); pi_yaz(" -> EL"); pi_sayi(simdi);
+    pi_yaz(" DTB "); pi_sayi(kdtb_adres()); pi_satir("");
+    pi_satir(rpi_platform_satiri(kart));
+}
+çıplak işlev kdl_panik(m: metin) { kem_panik(m); }

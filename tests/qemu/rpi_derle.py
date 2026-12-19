@@ -1,0 +1,25 @@
+"""Ürün yazılımı eklemeden KEMGU ARM64 ham Pi imajı oluştur."""
+from pathlib import Path
+import subprocess
+
+
+def derle(w, derleyici):
+    kaynak = w / 'pi.kem'
+    kaynak.write_text('\n'.join(Path(ad).read_text(encoding='utf-8') for ad in [
+        'runtime/kem_heap.kem', 'runtime/kem_dtb.kem', 'runtime/mimari/arm64/kem_kesif.kem',
+        'runtime/mimari/arm64/rpi/kesif.kem', 'test/ornekler/kem_os_rpi.kem'
+    ]), encoding='utf-8')
+    ham, ir = w/'ham.ll', w/'pi.ll'
+    with ham.open('wb') as f:
+        subprocess.run([derleyici, '--llvm', '--mimari', 'arm64', kaynak], stdout=f, check=True)
+    with ir.open('wb') as f:
+        subprocess.run(['awk', '-f', 'test/strip_defined_declares.awk', ham], stdout=f, check=True)
+    cc = ['clang', '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib', '-O2',
+          '-Wno-override-module', '-ffunction-sections', '-fdata-sections', '-c']
+    subprocess.run([*cc, ir, '-o', w/'pi.o'], check=True)
+    subprocess.run([*cc, 'boot/rpi/basla.S', '-o', w/'basla.o'], check=True)
+    subprocess.run(['ld.lld', '-m', 'aarch64linux', '--gc-sections', '-T',
+                    'boot/rpi/bare-metal-aarch64-rpi.ld', w/'basla.o', w/'pi.o',
+                    '-o', w/'pi.elf'], check=True)
+    subprocess.run(['llvm-objcopy', '-O', 'binary', w/'pi.elf', w/'kernel8.img'], check=True)
+    return w/'kernel8.img'
