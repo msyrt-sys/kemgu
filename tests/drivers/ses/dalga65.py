@@ -34,7 +34,7 @@ def deney(w, hiz, msi='on'):
     # İki ayrı doğrusal dizi. Tam halkadan uzun ve son dönemi kısmi.
     n = 24001
     pcm = b''.join(struct.pack('<hh', (i*71+1)%30001-15000, (i*53)%32003-16000) for i in range(n))
-    esp, _ = usb_hazirla(w, {}, dosyalar={'ses.wav': dalga(hiz, pcm), 'kisa.wav': b'RIFF'})
+    esp, _ = usb_hazirla(w, {}, dosyalar={'ses.wav': dalga(hiz, pcm), 'kisa.wav': b'RIFF', 'hiz.wav': dalga(32000, pcm)})
     yol = w / f'{hiz}-{msi}.wav'
     komut = uefi_komutu(w) + [
         '-no-reboot', '-nic', 'none', '-device', 'qemu-xhci,id=x',
@@ -47,8 +47,12 @@ def deney(w, hiz, msi='on'):
             q.call('cont')
             c.bekle()
             kok = '/diskler/usb0p2/veri/'
-            assert b'HATA WAV' in c.komut('cal '+kok+'kisa.wav')
-            sonuc = c.komut('cal '+kok+'ses.wav', sure=18)
+            assert b'HATA WAV' in c.komut('ses cal '+kok+'kisa.wav')
+            assert b'HATA WAV PCM 16 bit' in c.komut('ses cal '+kok+'hiz.wav')
+            assert b'HATA ses seviye' in c.komut('ses seviye 101')
+            assert b'HDA_SEVIYE 60' in c.komut('ses rapor')
+            assert b'HDA_SEVIYE 100' in c.komut('ses seviye 100')
+            sonuc = c.komut('ses cal '+kok+'ses.wav', sure=18)
             assert f'CAL PCM cerceve {n}\n'.encode() in sonuc, sonuc[-600:]
             h, = [d for b in q.call('query-pci') for d in b['devices'] if d.get('qdev_id') == 'h']
             bar = next(r['address'] for r in h['regions'] if r['bar'] == 0)
@@ -68,6 +72,13 @@ def deney(w, hiz, msi='on'):
             kip = 'MSI' if msi == 'on' else 'yoklama'
             olay = (n+2047)//2048 + 2
             assert re.search(fr'HDA_AKIS {kip} LPIB [1-9][0-9]* IOC {olay}\n'.encode(), rapor), rapor
+            assert b'HATA ses ton' in c.komut('ses ton 0 500')
+            assert b'HDA_SEVIYE 0' in c.komut('ses seviye 0')
+            assert b'CAL PCM cerceve 24000' in c.komut('ses ton 1000 500')
+            c.komut('ses ton 400 3000', isaret=b'HDA_AKIS basladi Hz 48000\n')
+            assert b'HDA_AKIS durduruldu' in c.komut('ses dur', sure=3)
+            assert not mmio(q, sd, 'b') & 2
+            assert b'zaten durdu' in c.komut('ses dur')
         q.call('quit')
         assert p.wait(timeout=10) == 0
     dogrula(yol, hiz, pcm)

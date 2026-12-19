@@ -1945,8 +1945,17 @@ fark -r sol sag > /diskler/usb0p2/agac.txt
 
 AC97 veya Intel HDA bağlı x86 QEMU konuğunda `ses dene` bir sınama tonu çalar.
 `cal`, FAT32 veya ext2'den en fazla 2 MiB, 8 veya 16 bit mono veya
-stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir. HDA şu anda 48 kHz
+stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir. HDA 44,1 ve 48 kHz
 dosyaları çalar. AC97 değişken örnekleme hızlarını da destekler.
+
+Intel HDA için `ses seviye 60` ile oturumun çalma düzeyini seçin.
+Başlangıç değeri 60, sessiz düzey 0, tam düzey 100'dür.
+`ses ton 1000 500` yarım saniye sürer. Aralık 20–10000 Hz ve 10–5000 ms.
+`ses cal /diskler/usb0p2/veri/ses.wav` 16 bit mono veya stereo PCM,
+44,1 veya 48 kHz, en fazla 2 MiB ve 524288 çerçeve kabul eder.
+Çalma sırasında seri konsol yalnız `ses dur` satırını ve Ctrl-C'yi işler.
+Başka bir komut girmeden önce KABUK_HAZIR satırını bekleyin.
+`ses rapor` son akışın LPIB konumunu, IOC sayısını, pin ve EAPD bilgisini gösterir.
 
 Masaüstünde Dosyalar'da bir WAV seçip Enter'a basın veya çift tıklayın.
 Görev çubuğundaki güç simgesinin hemen sağındaki ses çubuklarını tıklayarak
@@ -3841,7 +3850,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
-| `ses` | ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
+| `ses` | ses cal &lt;wav&gt; ve ses ton &lt;hz&gt; &lt;ms&gt; HDA çıkışına çalar. ses dur seri konsoldan durdurur. ses seviye 0..100 düzeyi seçer. ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
 | `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97/HDA veya ARM virtio-sound çıkışında çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |

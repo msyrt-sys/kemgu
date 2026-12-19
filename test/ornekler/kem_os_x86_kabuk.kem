@@ -8587,7 +8587,7 @@ işlev hda_msi_kapat(m: HdaMsi) {
     kesme_birak(m.vektor);
 }
 
-yapı HdaPcm { hiz: tam32; veri: Dizi<dtam8>; bas: tam32; cerceve: tam32; kanallar: tam32; bit: tam32; duzey: tam32; }
+yapı HdaPcm { konsol: mantıksal; hiz: tam32; veri: Dizi<dtam8>; bas: tam32; cerceve: tam32; kanallar: tam32; bit: tam32; duzey: tam32; }
 işlev hda_pcm_ornek(p: HdaPcm, ofset: tam32) -> tam32 {
     değişken s: tam32=0;
     eğer p.bit==8 { s=(oku_u8(p.veri,ofset)-128)*256; }
@@ -8705,7 +8705,17 @@ işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, msi: seçimlik
     değişken tamamlanan: tam32=0;
     değişken son: tam32=(p.cerceve+HDA_PCM_DONEM-1)/HDA_PCM_DONEM+2;
     değişken bitis: tam64=kem_tik_oku()+((p.cerceve olarak tam64)*100/(p.hiz olarak tam64))+150;
+    değişken komut: tam32=0;
+    eğer p.konsol { bm_yaz(kd_tamsayi("HDA_AKIS basladi Hz",p.hiz olarak tam64)); }
     iken tamamlanan<son {
+        // Çalma eşzamanlıdır. SOL'dan tam bir durdurma satırı veya Ctrl-C bekle.
+        eğer p.konsol ve kis_rx_hazir()==1 {
+            değişken b: tam32=kis_rx_oku();
+            eğer b==3 veya (komut==7 ve (b==13 veya b==10)) { ver tamam(yanlış); }
+            eğer b==13 veya b==10 { komut=0; }
+            değilse eğer komut<7 ve b==(metin_bayt("ses dur",komut) olarak tam32) { komut=komut+1; }
+            değilse { komut=8; }
+        }
         değişken durum: tam32=kem_fiz_oku8(sd+3);
         eğer (durum&8)!=0 { ver hata("HDA_AKIS underrun FIFO"); }
         eğer (durum&16)!=0 { ver hata("HDA_AKIS BDL hatasi"); }
@@ -9035,7 +9045,7 @@ işlev ses_pcm_cal(b: Dizi<dtam8>,bas: tam32,cerceve: tam32,kanallar: tam32,bit:
     eğer bas<0 veya bas>dizi_boyut(b) veya cerceve>(dizi_boyut(b)-bas)/adim { ver hata("PCM verisi"); }
     eğer hiz==48000 veya hiz==44100 {
         eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(bdf)=>{
-            değişken p: HdaPcm=HdaPcm {hiz:hiz,veri:b,bas:bas,cerceve:cerceve,kanallar:kanallar,bit:bit,duzey:duzey};
+            değişken p: HdaPcm=HdaPcm {konsol:yanlış,hiz:hiz,veri:b,bas:bas,cerceve:cerceve,kanallar:kanallar,bit:bit,duzey:duzey};
             eşleş hda_pcm_cal(bdf,p) {
                 tamam(ok)=>{ver tamam(ok);}
                 hata(e)=>{
@@ -9065,6 +9075,40 @@ işlev kd_ton(arg: metin) -> sonuç<mantıksal,metin> {
     değişken taban: metin=metin_birlestir(kd_tamsayi("TON",hz)," Hz");
     değişken mesaj: metin=metin_birlestir(kd_tamsayi(taban,ms)," ms");
     ver ses_ton_cal(hz olarak tam32,ms olarak tam32,mesaj);
+}
+
+küresel değişken hda_seviye: tam32=60;
+
+işlev kd_hda_pcm(b: Dizi<dtam8>,bas: tam32,n: tam32,kanal_adedi: tam32,hiz: tam32) -> sonuç<mantıksal,metin> {
+    eğer n<=0 veya n>524288 { ver hata("PCM cerceve siniri"); }
+    değişken ses: tam32=0;
+    güvensiz {
+        eğer ks_muzik_pid!=0 { ver hata("Müzik oynatıcısı ses aygıtını kullanıyor"); }
+        ses=hda_seviye;
+    }
+    eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{ver hata("HDA aygit bulunamadi");} tamam(bdf)=>{
+        değişken p: HdaPcm=HdaPcm {konsol:doğru,hiz:hiz,veri:b,bas:bas,cerceve:n,kanallar:kanal_adedi,bit:16,duzey:ses};
+        eşleş hda_pcm_cal(bdf,p) { hata(e)=>{ver hata(e);} tamam(bitti)=>{
+            ekran_cift_yaz(hda_akis_raporu());
+            eğer bitti { ekran_cift_yaz(kd_tamsayi("CAL PCM cerceve",n olarak tam64)); }
+            değilse { ekran_cift_yaz("HDA_AKIS durduruldu"); }
+            ver tamam(doğru);
+        } }
+    } }
+}
+
+işlev kd_hda_cal(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(ad)==0 { ver hata("ses cal <dosya.wav>"); }
+    eşleş kd_mutlak(d.cwd,ad) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{
+            eşleş kv_tum(d,y,2097152) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                eşleş wav_coz(b) { hata(e)=>{ver hata(e);} tamam(w)=>{
+                    eğer w.bit!=16 veya (w.hiz!=48000 ve w.hiz!=44100) { ver hata("WAV PCM 16 bit 44100/48000 Hz gerekli"); }
+                    ver kd_hda_pcm(b,w.bas,w.boy/(2*w.kanallar),w.kanallar,w.hiz);
+                } }
+            } }
+        } }
+    } }
 }
 
 işlev kd_ses_duzeyi(d: &değişken KabukDisk) -> tam64 {
@@ -9373,7 +9417,7 @@ işlev ks_muzik_yukle(ham: tam64) {
                             tamam(w)=>{
                                 değişken n: tam32=w.boy/(w.kanallar*(w.bit/8));
                                 eğer n>0 ve n<=524288 ve w.hiz>=8000 ve w.hiz<=48000 {
-                                    değişken p: HdaPcm=HdaPcm {hiz:w.hiz,veri:b,bas:w.bas,cerceve:n,kanallar:w.kanallar,bit:w.bit,duzey:100};
+                                    değişken p: HdaPcm=HdaPcm {konsol:yanlış,hiz:w.hiz,veri:b,bas:w.bas,cerceve:n,kanallar:w.kanallar,bit:w.bit,duzey:100};
                                     eşleş pci_uygun_aygit(PCI_HDA) {
                                         hata(e)=>{}
                                         tamam(bdf)=>{ks_muzik_yaz(muzik_hda_baslat(bdf,p,w.hiz,(*y).ses));}
@@ -11907,15 +11951,35 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"ton") { ver kd_ton(arg); }
     eğer bm_esit(cmd,"ses") {
         değişken ayir: tam32=kd_bosluk(arg);
-        eğer bm_esit(kd_bas(arg,ayir),"kaydet") { ver kd_ses_kaydet(d,kd_kalan(arg,ayir)); }
+        değişken alt: metin=kd_bas(arg,ayir);
+        değişken kalan: metin=kd_kalan(arg,ayir);
+        eğer bm_esit(alt,"cal") { ver kd_hda_cal(d,kalan); }
+        eğer bm_esit(alt,"ton") {
+            değişken ara: tam32=kd_bosluk(kalan);
+            değişken hz: tam64=kd_sayi_arg(kd_bas(kalan,ara));
+            değişken ms: tam64=kd_sayi_arg(kd_kalan(kalan,ara));
+            eğer hz<20 veya hz>10000 veya ms<10 veya ms>5000 { ver hata("ses ton 20..10000 Hz 10..5000 ms"); }
+            eşleş ac97_ton(hz olarak tam32,ms olarak tam32) { hata(e)=>{ver hata(e);} tamam(t)=>{
+                ver kd_hda_pcm(t.veri,0,t.cerceve,1,48000);
+            } }
+        }
+        eğer bm_esit(alt,"seviye") {
+            değişken yuzde: tam64=kd_sayi_arg(kalan);
+            eğer metin_uzunluk(kalan)==0 veya yuzde<0 veya yuzde>100 { ver hata("ses seviye 0..100"); }
+            güvensiz { hda_seviye=yuzde olarak tam32; }
+            ekran_cift_yaz(kd_tamsayi("HDA_SEVIYE",yuzde)); ver tamam(doğru);
+        }
+        eğer bm_esit(arg,"dur") { ekran_cift_yaz("HDA_AKIS zaten durdu"); ver tamam(doğru); }
+        eğer bm_esit(alt,"kaydet") { ver kd_ses_kaydet(d,kalan); }
         eğer bm_esit(arg,"rapor") {
             değişken satirlar: Dizi<metin> = [];
             hda_rapor(satirlar);
             dizi_ekle(satirlar,hda_akis_raporu());
+            güvensiz { dizi_ekle(satirlar,kd_tamsayi("HDA_SEVIYE",hda_seviye olarak tam64)); }
             için s: satirlar { ekran_cift_yaz(s); }
             ver tamam(doğru);
         }
-        eğer değil bm_esit(arg,"dene") { ver hata("ses rapor | ses dene | ses kaydet <yol.wav> <100..2000 ms>"); }
+        eğer değil bm_esit(arg,"dene") { ver hata("ses rapor | ses dene | ses cal <wav> | ses ton <hz> <ms> | ses dur | ses seviye 0..100 | ses kaydet <yol.wav> <100..2000 ms>"); }
         eşleş pci_uygun_aygit(PCI_HDA) {
             hata(e)=>{ver ses_ton_cal(1000,250,"AC97 PCM OK");}
             tamam(bdf)=>{ver ses_ton_cal(1000,250,"HDA PCM OK");}

@@ -11,3 +11,6 @@ Her seçici önceki bölümün son commit'ini taban alır.
   Seçici 5 hedef, rc=0 · 21.21
 
 - **3** · dalga65-ses ve hda_analog_test geçti. D0, DAC, pin ve biçim CORB üzerinden okundu. Pin çıkışı kapatılınca 0x70740 denetimi rc=1. EAPD ve karıştırıcı için fiziksel doğrulama gerekiyor.
+  Seçici 5 hedef, rc=0 · 21.22
+
+- **4** · ses cal, ton, dur, seviye ve rapor iki derleyicide geçti. 32 kHz reddi, sıfır düzeyinde sessizlik, seri komutla erken durma ve RUN denetlendi. Üst sınır 101 yapılınca rc=1.
