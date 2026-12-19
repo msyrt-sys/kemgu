@@ -3,17 +3,21 @@ import ctypes as c
 from pathlib import Path
 import subprocess
 from rpi_dtb import agac, hucre
+from rpi_seri import seri_sahte, seri_dene
 
 
 def kutuphane(w, derleyici):
     kaynak = w / 'kesif.kem'
     kaynak.write_text('çıplak işlev kdtb_adres() -> tam64 { ver 0; }\n' +
                       '\n'.join(Path(p).read_text(encoding='utf-8') for p in
-                                ['runtime/kem_dtb.kem', 'runtime/mimari/arm64/rpi/kesif.kem']) + '\n' + gic_sahte(),
+                                ['runtime/kem_dtb.kem', 'runtime/mimari/arm64/rpi/kesif.kem']) + '\n' + gic_sahte() + seri_sahte(),
                       encoding='utf-8')
     ir = w / 'kesif.ll'
-    with ir.open('wb') as f:
+    ham = w/'kesif_ham.ll'
+    with ham.open('wb') as f:
         subprocess.run([derleyici, '--llvm', kaynak], stdout=f, check=True)
+    with ir.open('wb') as f:
+        subprocess.run(['awk', '-f', 'test/strip_defined_declares.awk', ham], stdout=f, check=True)
     so = w / 'kesif.so'
     subprocess.run(['clang', '-fPIC', '-shared', '-Wno-override-module', ir,
                     'runtime/kdl_runtime.c', '-o', so], check=True)
@@ -29,6 +33,7 @@ def dene(w, derleyici):
     alan = c.create_string_buffer(256)
     k.rpi_alan(alan)
     platform(k)
+    seri_dene(k)
     iz = (c.c_int64 * 10)()
     assert not k.gic_dene(agac(3), iz) and not any(iz)
     assert k.gic_dene(agac(4), iz) == 1

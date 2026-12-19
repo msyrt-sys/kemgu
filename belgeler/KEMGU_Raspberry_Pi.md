@@ -64,3 +64,28 @@ sıralayan bir istek üreticisidir. Mailbox 0x00030058 yanıtı doğrulanmadan
 mevcut xHCI durum makinesi oluşturulmaz. Gerçek BAR ve DMA taşıyıcısı
 kabukta bağlı değildir. Fiziksel kart deneyinden önce firmware sürümü
 ve pencere ayarları gözden geçirilmelidir.
+
+## Ek sürücüler
+
+- Pi 3 DWC2 sürücüsü EP0 üzerinden doğrudan aygıtı veya hub ve ilk dolu
+  portu tarar. QEMU'da USB klavye 2 adresini alır. Klavyenin tanınması
+  tuş okuma veya USB üzerinden seri kabuk desteği anlamına gelmez.
+  Gerçek Pi 3B/3B+ üzerindeki LAN9514/LAN7515 ayrıca sınanmalıdır.
+- `drivers/rpi/genet.kem` GENET v5 için 16 girişli alım ve gönderim
+  halkalarını yönetir. 1 Gbit tam çift yönlü bağlantı önceden kurulmuş
+  kabul edilir. Taşıyıcı tanımlayıcı erişimlerinde DMA görünürlüğünden
+  sorumludur. PHY anlaşması ve ağ yığını bağlantısı kartta henüz yoktur.
+- Varsayılan olarak ek UART kapalıdır. Özel DTB'de `/chosen` altına
+  `kemgu,ek-uart = <3 115200 48000000>;` özelliği koymak Pi 4'te
+  UART3'ü seçer. Üç hücre port, baud ve Hz cinsinden saattir.
+  Kullanılan pinler başka aygıta atanmış olmamalıdır. UART0 konsoluna
+  dokunulmaz. `pi_hat_oku` veri yokken -1, `pi_hat_yaz` verici doluyken
+  yanlış döner. Bu arayüz yalnız seri bayt taşır.
+
+| Hat | TX ve RX | İşlev | Gereksinim |
+|---|---|---|---|
+| UART1 | GPIO32/33 | ALT5 | Sabit çekirdek saati ve pinleri yönlendiren özel kart. Standart 40 pin başlıkta yoktur. |
+| UART2 | GPIO0/1 | ALT4 | Pi 4, HAT kimlik hattıyla çakışabilir |
+| UART3 | GPIO4/5 | ALT4 | Pi 4 |
+| UART4 | GPIO8/9 | ALT4 | Pi 4, SPI ile çakışabilir |
+| UART5 | GPIO12/13 | ALT4 | Pi 4, PWM ile çakışabilir |

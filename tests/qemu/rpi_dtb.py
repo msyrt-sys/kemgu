@@ -7,7 +7,7 @@ def hucre(*deger):
 
 
 def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, cok=False, kapali=False,
-         ek=False, uyum=None, yaz=False):
+         ek=False, uyum=None, yaz=False, seri=None):
     dort = kart == 4
     taban = 0xfe000000 if dort else 0x3f000000
     yapi = bytearray()
@@ -52,6 +52,8 @@ def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, cok=False, kapali
     if ek:
         aygit('memory@200000000', 'ram', 2, 0, 4096)
     basla('chosen')
+    if seri:
+        oz('kemgu,ek-uart', hucre(*seri))
     oz('stdout-path', '/soc/serial@7e201000:115200n8')
     bitir()
     basla('cpus')

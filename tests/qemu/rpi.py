@@ -99,9 +99,12 @@ def acilis(w, imaj):
     denetle(disk, False, w)
     rw = w/'rw'
     rw.mkdir()
-    with makine(rw, imaj, agac(yaz=True), ['-drive', f'if=sd,format=raw,file={disk}']) as (q, p, seri):
+    with makine(rw, imaj, agac(yaz=True, seri=(1, 115200, 250000000)), ['-serial', 'null', '-drive', f'if=sd,format=raw,file={disk}']) as (q, p, seri):
         ham = bekle('Pi RW', seri.read_bytes, lambda b: b'pi> ' in b, surec=p)
         assert b'HS=1 RW' in ham
+        assert f'EK UART {0x3f215040}\r\n'.encode() in ham
+        assert sayac(q, rw, 0x3f20000c) & (63 << 6) == (18 << 6)
+        print('UART1 GPIO32/33 ALT5 OK')
         assert b'DWC2 portlar bos' in ham and b'HID KLAVYE' not in ham, ham
         komutlar(q, p, seri, komut, True)
     denetle(disk, True, rw)
