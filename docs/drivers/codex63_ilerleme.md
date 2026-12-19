@@ -26,3 +26,7 @@ RUN onayı yapay olarak geciktirildi. İki derleyicide ikişer ses denemesi geç
 ## 6 · 16.17
 
 ses rapor komutu ve yardım eklendi. Gerçek hda-duplex 0, kimlik 1af40022, yol 3 2. STATESTS deneyinde 2 yanıt vermedi ve iki derleyicide ses dene geçti. Eksik yanıt satırı rc 1.
+
+## 7 · 16.19
+
+G6 seri hattı ve diğer HDA aygıtları için çekirdek günlüğü ayrıldı. QEMU seri tanı deneyinde 7 adım ve 1001,95 Hz, genlik 7000 iki derleyicide geçti. Yanlış adım numarası rc 1.

@@ -61,6 +61,29 @@ def pci(w):
     assert any(s.startswith('HDA_CODEC ') for s in satirlar)
 
 
+def wav(w):
+    from dalga29_ses_kahin import olc
+    from surec_imaj import imajlar
+    usb, nvme, sata = imajlar(w, {})
+    yol = w / 'hda.wav'
+    ek = ('-nic', 'none', '-audiodev', f'wav,id=s,path={yol},out.frequency=48000,out.channels=2,out.format=s16',
+          '-device', 'intel-hda,id=h', '-device', 'hda-duplex,audiodev=s')
+    with boot(w, usb[0], nvme, sata, qemu_ek=ek) as (q, p, ser):
+        from dalga12_kahin import wait_for
+        wait_for(p, lambda: ser.exists() and b'KABUK_HAZIR' in ser.read_bytes(), seconds=50)
+        h, = [a for a in q.call('query-pci')[0]['devices'] if a.get('qdev_id') == 'h']
+        satir = [s for s in ser.read_text(encoding='utf-8', errors='replace').splitlines()
+                 if s.startswith('HDA_ADIM ')]
+        assert satir == [f"HDA_ADIM 1 BDF {h['slot']*8}", f"HDA_ADIM 2 BAR {h['regions'][0]['address']}",
+                         'HDA_ADIM 3 CRST STATESTS 1', 'HDA_ADIM 4 CORB RIRB', 'HDA_ADIM 5 codec 0',
+                         'HDA_ADIM 6 DMA durdu', 'HDA_ADIM 7 bagli'], satir
+        c = Console(w, q, p, ser, acilis_cikti=''.join(s+'\n' for s in satir).encode())
+        c.run('ses dene', b'HDA PCM OK\n')
+        q.call('quit')
+        assert p.wait(timeout=10) == 0
+    olc(yol, 1000, (3000, 12000))
+
+
 def akis(w):
     from ag_arac_kahin import komut
     from surec_imaj import imajlar
@@ -114,9 +137,16 @@ if __name__ == '__main__':
         w = Path(tmp)
         kip = sys.argv[2] if len(sys.argv) > 2 else 'pci'
         kaynak = CEKIRDEK
+        if kip == 'wav':
+            # Intel HDA üzerinde G6 seri tanısını aç. PCI ve DMA gerçek QEMU.
+            kaynak = w / CEKIRDEK.name
+            kod = CEKIRDEK.read_text(encoding='utf-8')
+            a = 'sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;'
+            assert kod.count(a) == 2
+            kaynak.write_text(kod.replace(a, 'sol: mantıksal=doğru;'), encoding='utf-8')
         if kip in ('akis', 'kodek'):
             kaynak = w / CEKIRDEK.name
             kaynak.write_text((deney if kip == 'akis' else hdmi)(CEKIRDEK.read_text(encoding='utf-8')), encoding='utf-8')
         cekirdek_derle(w, sys.argv[1], kaynak)
-        {'pci': pci, 'akis': akis, 'kodek': kodek}[kip](w)
+        {'pci': pci, 'akis': akis, 'kodek': kodek, 'wav': wav}[kip](w)
         print('DALGA63', kip, 'OK', sys.argv[1])

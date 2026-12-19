@@ -8284,7 +8284,10 @@ işlev hda_adres_raporu(h: &değişken HdaHalkalar,satirlar: Dizi<metin>) {
     }
 }
 
-işlev hda_codec_oku(bar: tam64,
+işlev hda_adim(s: metin,sol: mantıksal) {
+    eğer sol { bm_yaz(s); } değilse { kgun_ilet(s,1); }
+}
+işlev hda_codec_oku(bar: tam64,sol: mantıksal,
     // CORB ve RIRB aynı sayfayı kullanır. DMA kapatıldıktan sonra sayfa iade edilir.
     pencere: tekkez<tam64>,tani: mantıksal,satirlar: Dizi<metin>
 ) -> sonuç<HdaCodec,metin> {
@@ -8293,17 +8296,23 @@ işlev hda_codec_oku(bar: tam64,
     değişken bitis: tam64=surucu_init_son(1000);
     değişken sonuc: sonuç<HdaCodec,metin> = hata("HDA init zaman asimi");
     eğer hda_reset_sinirli(bar,bitis) {
+        eğer tani { hda_adim(kd_tamsayi("HDA_ADIM 3 CRST STATESTS",kem_mmio_oku16(bar+14) olarak tam64),sol); }
         sonuc=hata("HDA halka baslatilamadi");
         eğer hda_halkalari_kur(bar,dma) {
+            eğer tani { hda_adim("HDA_ADIM 4 CORB RIRB",sol); }
             değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:bitis};
             eşleş hda_codec_ara(&değişken h,yanlış,tani) {
                 hiç=>{sonuc=hata("HDA codec cikis yolu yok");}
-                değer(c)=>{sonuc=tamam(c);}
+                değer(c)=>{
+                    eğer tani { hda_adim(kd_tamsayi("HDA_ADIM 5 codec",c.adres olarak tam64),sol); }
+                    sonuc=tamam(c);
+                }
             }
             eğer değil tani { hda_adres_raporu(&değişken h,satirlar); }
         }
     }
     eğer değil hda_halkalari_durdur(bar) { ver hata("HDA DMA durdurulamadi"); }
+    eğer tani { hda_adim("HDA_ADIM 6 DMA durdu",sol); }
     uefi_surec_iade(dma,1);
     eğer surucu_init_asim(bitis) { ver hata("HDA init zaman asimi"); }
     ver sonuc;
@@ -8322,8 +8331,11 @@ işlev hda_kesfet(bdf: tam32,tani: mantıksal,satirlar: Dizi<metin>) -> sonuç<H
     eğer dma==0 { ver hata("HDA DMA sayfasi yok"); }
     // Codec keşfinde CORB ve RIRB sayfası tek sahip üzerinden geri verilir.
     değişken pencere: tekkez<tam64> = tekkez_olustur(dma);
-    eşleş hda_codec_oku(bar,pencere,tani,satirlar) {
+    değişken sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;
+    eğer tani { hda_adim(kd_tamsayi("HDA_ADIM 2 BAR",bar),sol); }
+    eşleş hda_codec_oku(bar,sol,pencere,tani,satirlar) {
         hata(e)=>{
+            eğer tani { hda_adim(metin_birlestir("HDA_ADIM 7 ",e),sol); }
             eğer bm_esit(e,"HDA init zaman asimi") veya bm_esit(e,"HDA DMA durdurulamadi") {
                 kem_mmio_yaz32(bar+32,0); kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
                 kem_dma_bariyeri();
@@ -8336,7 +8348,9 @@ işlev hda_kesfet(bdf: tam32,tani: mantıksal,satirlar: Dizi<metin>) -> sonuç<H
 }
 
 işlev ks_ses_kesfet() {
-    eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(bdf)=>{
+    eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{kgun_ilet("HDA_ADIM 1 aday yok",1);} tamam(bdf)=>{
+        değişken sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;
+        hda_adim(kd_tamsayi("HDA_ADIM 1 BDF",bdf olarak tam64),sol);
         değişken bos: Dizi<metin> = [];
         eşleş hda_kesfet(bdf,doğru,bos) {
             hata(e)=>{
@@ -8349,7 +8363,7 @@ işlev ks_ses_kesfet() {
                     }
                 }
             }
-            tamam(c)=>{ güvensiz { ks_ses_var=doğru; ses_hda_pci=bdf+1; } }
+            tamam(c)=>{ hda_adim("HDA_ADIM 7 bagli",sol); güvensiz { ks_ses_var=doğru; ses_hda_pci=bdf+1; } }
         }
     } }
     eşleş pci_uygun_aygit(PCI_AC97) { hata(e)=>{} tamam(bdf)=>{
