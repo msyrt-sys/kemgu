@@ -27,6 +27,17 @@ işlev main() -> tam32 {
     iken i < 8 { s = metin_birlestir(s,s); i = i+1; }
     değişken p: Sayfa = css(baytlar(s));
     eğer p.tani == 0 veya dizi_boyut(p.kurallar) != KURAL { ver 5; }
+    // Bir kuralda fazla bildirim, uzun seçici ve yarım yorum.
+    s = "width:1px;";
+    i = 0;
+    iken i < 6 { s = metin_birlestir(s,s); i = i+1; }
+    p = css(baytlar(metin_birlestir("p{",metin_birlestir(s,"}/*"))));
+    eğer p.tani < 2 veya dizi_boyut(p.kurallar[0].alan) != BILDIRIM { ver 6; }
+    s = ".a";
+    i = 0;
+    iken i < 5 { s = metin_birlestir(s,s); i = i+1; }
+    p = css(baytlar(metin_birlestir(s,"{color:red}")));
+    eğer p.tani == 0 veya dizi_boyut(p.kurallar) != 0 { ver 7; }
     değişken on: Dizi<metin> = ["",".x{color:","/*","#y{margin:","div > p","@media{","p,","p{font-size:"];
     değişken alfabe: metin = "p #.>{[x]}%012xy:;/*'-";
     değişken tohum: tam64 = 59002;

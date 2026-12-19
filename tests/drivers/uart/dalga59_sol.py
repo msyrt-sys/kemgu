@@ -56,7 +56,10 @@ def sun(s, olay):
         h1 = md5(b'admin:lab:ornek-satir').hexdigest()
         h2 = md5(b'POST:/RedirectionService').hexdigest()
         bekle = md5(f'{h1}:test:00000001:{a[4].decode()}:auth:{h2}'.encode()).hexdigest()
-        assert a[6].decode() == bekle
+        if a[6].decode() != bekle:
+            yanit(4, 1, b'')
+            olay.append('özet reddedildi')
+            return
         yanit(4, 0, b'')
         assert al(21)[0] == 32
         s.sendall(bytes([33]) + bytes(22))
@@ -103,6 +106,13 @@ class Deneme(Yerel):
             with sol.oturum("ornek-satir", *adres) as fd:
                 self.assertEqual(os.read(fd, 5), b'kemgu')
         self.assertEqual(olay, ['veri'])
+
+    def test_yanlis_parola(self):
+        with yerel() as (adres, olay):
+            with self.assertRaises(ValueError):
+                with sol.oturum('yanlis', *adres):
+                    self.fail('SOL açılmamalı')
+        self.assertEqual(olay, ['özet reddedildi'])
 
     def test_ret(self):
         with yerel() as (adres, olay):

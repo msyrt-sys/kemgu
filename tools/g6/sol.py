@@ -9,8 +9,9 @@ from pathlib import Path
 import socket
 import select
 import threading
-import yonlendirme
 import time
+
+import yonlendirme
 
 from guc import G6, parola_al
 

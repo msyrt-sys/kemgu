@@ -50,7 +50,9 @@ Denenen masaüstü [QEMU üzerindedir](../docs/drivers/dalga54_ekranlar/04_g6.pn
 5. [Seri konsol ayarında](KEMGU_OS_Kullanici_Kilavuzu.md#seri-konsol)
    **5** ile otomatik veya PCI seri seçin. İlk denemede otomatik seçimi
    yerel COM bağlantısını korur. `acilis_menu=1` ile yeniden başlatın.
-   SOL terminalinde `KEMGU ACILIS MENUSU` görünürse üç saniye içinde
+   Python kayıt aracı salt okunurdur. Tuş göndermek için yerel klavye
+   veya etkileşimli bir SOL terminali gerekir.
+   `KEMGU ACILIS MENUSU` görünürse üç saniye içinde
    **3** tuşuna basın. `KEMGU EFI KIP AYRINTILI` yanıtını bekleyin.
    **2** güvenli kipe geçirir ve çekirdek PCI seri konsolunu kapatır.
    Bu durumda yerel ekrandan izleyin. Firmware'in PCI I/O protokolünde

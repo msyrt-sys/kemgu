@@ -14,5 +14,9 @@ işlev main() -> tam32 {
         eğer ozgulluk(d,6,r.sec) != sonuc[i] veya ozgulluk(d,7,r.sec) != -1 { yazdir_tam(i); ver 2; }
         i = i+1;
     }
+    // Çok sayıda olası ata eşleşmesi sonunda ortak bütçe tükenir.
+    d = belge(baytlar("<b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><b><p>"));
+    p = css(baytlar("x b b b b b p{color:red}"));
+    eğer ozgulluk(d,dizi_boyut(d.agac)-1,p.kurallar[0].sec) != -2 { ver 3; }
     ver 0;
 }

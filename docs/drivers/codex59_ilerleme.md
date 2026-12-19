@@ -3,8 +3,8 @@
 Başlangıç 19 Aralık 00.37 TSİ. Metindeki 10 ana maddeyi Dalga 58
 gibi 17 bölüme ayırdım. Sıra SOL, WS-Man, G6 belgeleri, HTML tarama,
 DOM, döküm, HTML bulanık sınama, CSS sözdizimi, seçiciler, basamaklama,
-stil dökümü, CSS bulanık sınama, envanter, yük, T1 belgesi, iki teslim
-koşusu. Sonra üç ek. Tam takım yalnız Spark'ta, 5/10/15 sonrasında da
+stil dökümü, CSS bulanık sınama, envanter, yük, T1 belgesi, kapsam
+denetimi, ardışık teslim koşuları. Sonra üç ek. Tam takım yalnız Spark'ta, 5/10/15 sonrasında da
 ayrı ölçülür. Fiziksel aygıt veya kullanıcı parolası kullanılmaz.
 
 ## 1 · SOL Digest ve nabız · 00.39
@@ -156,3 +156,12 @@ dalga59-olcum, iki araç × dört kip × beş tekrar. 62.720 HTML ve
 4.614 CSS baytı. Stil dahil ortanca 53,10 / 64,22 ms, tepe 18.308 KiB.
 Kalıtılan rengi değiştiren mutasyon rc 3. İki TCG yük konuğuyla
 dalga59-ek 3,66 sn ve dalga59-envanter 0,71 sn geçti (%100).
+
+## Ek havuz sonrası doğrulama
+
+Yanlış Digest yanıtının reddi, CSS bildirim ve seçici tavanları,
+geri dönüş bütçesi eklendi. Bütçeyi düşürmeyen mutasyon rc 3.
+G6 9+4+2 test, T1 12 köprü programı, 10 kaynak sıfır tavan,
+16 belge sınırı, lint ve test-dalga59 geçti. Son yük turunda
+d58-yuk-0ammn326, iki TCG konuğu ve %100 dolulukta G6 15,28 sn,
+HTML 3,79 sn, CSS 10,70 sn, envanter 0,69 sn ve ekler 3,67 sn.

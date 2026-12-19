@@ -1,4 +1,4 @@
-"""G6 güç komutlarını ayrı bir parola dosyasıyla çalıştır."""
+"""G6 güç veya açılış ayarını değiştir. sol ve bios yalnız sonraki açılışı ayarlar."""
 import argparse
 from getpass import getpass
 import os
