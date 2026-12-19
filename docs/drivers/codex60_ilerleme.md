@@ -133,3 +133,12 @@ CPU 10, beş tekrar, 50.000 bayt, 30.000 glif. Çizim dahil C/self 71,34/72,80 m
 ## Ek doğrulama · Bağlantı ve sınır · 08.24
 
 4.096 bayt + 96 ayraç kabul edildi. İki QEMU konuğunda doğrudan iki sözcüğün arasına tıklamak hedefe ulaştı. Bağlantı karşılaştırmasını ters çevirme çıkış 7 verdi.
+
+## Eklerden sonra yük
+
+d3619ce9, 08.24–08.33, CPU 0 ve 1, iki TCG konuğu,
+%100 doluluk, 11/11 eksiksiz ve çıkış 0. Saniye cinsinden
+kutu 2,26, yerleşim 21,34, ağ 2,88, envanter 1,63, ekran 35,78,
+getir 178,96, masa 149,65, eski tarayıcı 145,41, T1 HTML 3,84,
+CSS 10,81, T1 ekler 3,73. Üç TSV yeniden üretildi ve birebir eşleşti.
+Lint, 2017 kaynaklı kapı haritası ve 61 yolun kapsam denetimi geçti.
