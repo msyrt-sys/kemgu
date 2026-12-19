@@ -39,8 +39,13 @@ def acilis(w, imaj):
     sim = semboller(w/'pi.elf')
     assert sim['_start'] == 0x80000
     with makine(w, imaj, agac()) as (q, p, seri):
-        ham = bekle('Pi seri', seri.read_bytes, lambda b: b'PLATFORM Pi 3\r\n' in b, surec=p)
+        ham = bekle('Pi seri', seri.read_bytes, lambda b: b'CPU ' in b and b.endswith(b'\n'), surec=p)
         print(ham.decode(), flush=True)
+        assert b'PLATFORM Pi 3\r\nCPU 4\r\n' in ham
+        assert len(q.call('query-cpus-fast')) == 4
+        for i in range(1, 4):
+            assert sayac(q, w, 0x200100 + i*8) == i
+            assert sayac(q, w, 0xd8 + i*8) == sim['_start']
         m = re.search(rb'KEMGU EL2 -> EL1 DTB (\d+)\r\n', ham)
         assert m and int(m[1]) == sayac(q, w, sim['kdl_dtb_adres'])
         d = int(m[1])

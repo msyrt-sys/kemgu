@@ -26,7 +26,20 @@ _start:
     msr cpacr_el1, x1
     isb
     ldr x1, =__tepe
+    mrs x19, mpidr_el1
+    and x19, x19, #0xff
+    sub x1, x1, x19, lsl #16
     mov sp, x1
+    cbz x19, 5f
+    /* Her ikincil işlemci kendi EL1 yığınından kimliğini yayımlar. */
+    ldr x2, =0x200100
+    str x19, [x2, x19, lsl #3]
+    dsb sy
+    b 4f
+5:
+    ldr x2, =0x200100
+    stp xzr, xzr, [x2]
+    stp xzr, xzr, [x2, #16]
     ldr x1, =__bss
     ldr x2, =__son
 2:

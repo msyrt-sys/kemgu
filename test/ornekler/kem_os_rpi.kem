@@ -42,5 +42,6 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
     pi_yaz("KEMGU EL"); pi_sayi(ilk); pi_yaz(" -> EL"); pi_sayi(simdi);
     pi_yaz(" DTB "); pi_sayi(kdtb_adres()); pi_satir("");
     pi_satir(rpi_platform_satiri(kart));
+    pi_yaz("CPU "); pi_sayi(pi_smp(d) olarak tam64); pi_satir("");
 }
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }

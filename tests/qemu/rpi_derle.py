@@ -7,7 +7,8 @@ def derle(w, derleyici):
     kaynak = w / 'pi.kem'
     kaynak.write_text('\n'.join(Path(ad).read_text(encoding='utf-8') for ad in [
         'runtime/kem_heap.kem', 'runtime/kem_dtb.kem', 'runtime/mimari/arm64/kem_kesif.kem',
-        'runtime/mimari/arm64/rpi/kesif.kem', 'test/ornekler/kem_os_rpi.kem'
+        'runtime/mimari/arm64/rpi/kesif.kem', 'runtime/mimari/arm64/rpi/smp.kem',
+        'test/ornekler/kem_os_rpi.kem'
     ]), encoding='utf-8')
     ham, ir = w/'ham.ll', w/'pi.ll'
     with ham.open('wb') as f:

@@ -149,3 +149,21 @@
     eğer kart == -1 { ver "PLATFORM DTB bozuk"; }
     ver "PLATFORM bilinmeyen kart";
 }
+
+// Firmware bekleme yuvaları dışında bir adrese DTB güdümlü yazma yapma.
+çıplak işlev rpi_yuva(d: tam64, ad: metin, no: tam64) -> tam64 {
+    değişken n: tam64 = kdtb_dugum_ara(d,ad);
+    eğer n == 0 veya kdtb_ad_esit(n+4,ad) != 1 { ver 0; }
+    değişken ata: tam64 = kdtb_ebeveyn(d,n);
+    eğer ata == 0 veya kdtb_ebeveyn(d,ata) != kdtb_kok(d) veya kdtb_ad_esit(ata+4,"cpus") != 1 { ver 0; }
+    değişken v: tam64 = kdtb_prop_ara(d,n,"reg");
+    değişken ac: tam64 = kdtb_dugum_hucre(d,ata,"#address-cells",1);
+    eğer v == 0 veya kdtb_o64s(kdtb_uz_adres) != 4*ac veya kdtb_hucre_oku(v,ac) != no { ver 0; }
+    v = kdtb_prop_ara(d,n,"enable-method");
+    eğer v == 0 veya kdtb_ad_esit(v,"spin-table") != 1 { ver 0; }
+    v = kdtb_prop_ara(d,n,"cpu-release-addr");
+    eğer v == 0 veya kdtb_o64s(kdtb_uz_adres) != 8 { ver 0; }
+    değişken a: tam64 = kdtb_be64(v);
+    eğer no < 1 veya no > 3 veya a != 0xd8+8*no { ver 0; }
+    ver a;
+}

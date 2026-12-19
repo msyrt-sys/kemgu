@@ -29,6 +29,8 @@ def dene(w, derleyici):
     alan = c.create_string_buffer(256)
     k.rpi_alan(alan)
     platform(k)
+    assert k.rpi_yuva(agac(), b'cpu@2', 2) == 0xe8
+    assert not k.rpi_yuva(agac(spin=0x80000), b'cpu@2', 2)
     for kart, taban in [(3, 0x3f000000), (4, 0xfe000000)]:
         d = agac(kart, ek=True)
         assert k.rpi_gecerli(d, len(d)) == 1
