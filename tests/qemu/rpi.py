@@ -133,7 +133,8 @@ def acilis(w, imaj):
 def sinama():
     from rpi_belge import denetle
     denetle(Path('docs/drivers/rpi4_tftp.md').read_text(encoding='utf-8'))
-    subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', 'tests/drivers/rpi/pcie_test.kem'], check=True)
+    subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', 'tests/drivers/rpi/pcie_test.kem',
+                    'tests/drivers/rpi/genet_test.kem'], check=True)
     for kart in (3, 4):
         d = dugumler(agac(kart))
         assert d['/chosen']['stdout-path'].split(b':')[0].decode() in d

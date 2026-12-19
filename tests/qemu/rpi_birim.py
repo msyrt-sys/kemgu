@@ -61,6 +61,7 @@ def dene(w, derleyici):
             assert k.rpi_aygit(d, b'brcm,bcm2835-armctrl-ic') == taban+0xb200
         else:
             assert k.rpi_aygit(d, b'brcm,bcm2711-pcie') == 0xfd500000
+            assert k.rpi_aygit(d, b'brcm,bcm2711-genet-v5') == 0xfd580000
             assert k.kdtb_gic_dist(d) == 0xff841000 and k.kdtb_gic_cpu(d) == 0xff842000
     print(derleyici, 'Pi FDT OK')
 

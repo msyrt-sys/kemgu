@@ -1,0 +1,102 @@
+// python3 -c 'print(0xfd580000,0x2000+256*12+16*64,0x4000+256*12+16*64)'
+kullan drivers::rpi::genet::{ Genet, genet_yeni, genet_adim, genet_gonder, genet_al };
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
+
+işlev dene(hata_no: tam32) -> mantıksal {
+    değişken p: tam64 = 4250402816;
+    değişken dma: tam64 = 8388608;
+    eşleş genet_yeni(p,dma,0x020000000001) {
+        hata(e) => { ver yanlış; }
+        tamam(v) => {
+            değişken s: Genet = v;
+            değişken y: GcYanit = gc_bos();
+            değişken adres: tam64 = 0;
+            değişken mod: tam32 = 0;
+            değişken tx: tam64 = 0;
+            değişken rx: tam64 = 0;
+            değişken etkin: tam32 = 0;
+            değişken b: Dizi<dtam8> = bayt_sifir(42);
+            yaz_u8(b,0,2); yaz_u8(b,41,123);
+            değişken i: tam32 = 0;
+            iken i < 700 {
+                değişken q: GcIstek = genet_adim(&değişken s,y);
+                y = gc_bos();
+                eşleş q {
+                    GcIstek::Oku32(a) => {
+                        eğer a == p ve hata_no != 1 { y.deger = 100663296; }
+                        eğer a == p+20488 ve hata_no != 2 { y.deger = tx; }
+                        eğer a == p+12296 {
+                            y.deger = rx+1;
+                            eğer hata_no == 3 { y.deger = rx+17; }
+                        }
+                        eğer a == p+8192+12*(rx%16) {
+                            y.deger = 64*65536+12288;
+                            eğer hata_no == 4 { y.deger = 64*65536+8192; }
+                        }
+                    }
+                    GcIstek::Yaz32(a,n) => {
+                        eğer mod == 0 {
+                            eğer n >= dma ve n < dma+65536 {
+                                değişken g: tam64 = 8192;
+                                eğer adres >= 16 { g = 16384; }
+                                eğer a != p+g+12*(adres%16)+4 veya n != dma+2048*adres { ver yanlış; }
+                                adres = adres+1;
+                            }
+                            eğer (a == p+12356 veya a == p+20548) ve n == 131073 ve adres == 32 { etkin = etkin+1; }
+                            eğer a == p+2056 ve n == 11 ve etkin == 2 { etkin = 3; }
+                        } değilse eğer a == p+16384+12*(tx%16) {
+                            eğer mod != 2 veya n != 60*65536+16320 { ver yanlış; }
+                            mod = 3;
+                        } değilse eğer a == p+20492 {
+                            eğer mod != 3 veya n != tx+1 { ver yanlış; }
+                            tx = n; mod = 4;
+                        } değilse eğer a == p+12300 {
+                            eğer mod != 6 veya n != rx+1 { ver yanlış; }
+                            rx = n; mod = 7;
+                        } değilse { ver yanlış; }
+                    }
+                    GcIstek::BellekYaz(a,k) => {
+                        eğer mod != 1 veya a != dma+32768+(tx%16)*2048 veya dizi_boyut(k) != 60 veya
+                            oku_u8(k,41) != 123 veya oku_u8(k,59) != 0 { ver yanlış; }
+                        mod = 2;
+                    }
+                    GcIstek::BellekOku(a,n) => {
+                        eğer mod != 5 veya n != 60 veya a != dma+(rx%16)*2048 { ver yanlış; }
+                        değişken t: Dizi<dtam8> = bayt_sifir(60);
+                        yaz_u8(t,59,rx);
+                        eğer hata_no != 5 { y.baytlar = t; }
+                        mod = 6;
+                    }
+                    GcIstek::Bitti => {
+                        eğer etkin != 3 { ver yanlış; }
+                        eğer mod == 4 {
+                            eğer değil genet_al(&değişken s) { ver yanlış; }
+                            mod = 5;
+                        } değilse {
+                            eğer mod == 7 ve oku_u8(s.alinan,59) != (rx-1) olarak tam32 { ver yanlış; }
+                            eğer rx == 17 { ver hata_no == 0 ve tx == 17; }
+                            eğer genet_gonder(&değişken s,bayt_sifir(13)) { ver yanlış; }
+                            eğer değil genet_gonder(&değişken s,b) veya genet_al(&değişken s) { ver yanlış; }
+                            mod = 1;
+                        }
+                    }
+                    GcIstek::Hata(e) => {
+                        ver (hata_no == 1 ve mod == 0) veya (hata_no == 2 ve mod == 4) veya
+                            ((hata_no == 3 veya hata_no == 4) ve mod == 5) veya (hata_no == 5 ve mod == 6);
+                    }
+                    GcIstek::Bekle(us) => {}
+                    _ => { ver yanlış; }
+                }
+                i = i+1;
+            }
+            ver yanlış;
+        }
+    }
+}
+işlev main() -> tam32 {
+    eşleş genet_yeni(4250402816,8388609,0x020000000001) { tamam(v) => { ver 10; } hata(e) => {} }
+    değişken i: tam32 = 0;
+    iken i < 6 { eğer değil dene(i) { ver i+1; } i = i+1; }
+    ver 0;
+}
