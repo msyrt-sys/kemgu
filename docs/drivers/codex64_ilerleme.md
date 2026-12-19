@@ -31,3 +31,5 @@ Bölüm test komutu `make -f tests/drivers/Makefile.drivers test-dalga64`. Sayı
 `make -k -j10 --output-sync=target test_tumu_olcum` · 299ef93e · rc=0. 265 ölçülen kapı, 24 dk 27 sn, toplam 3 sa 29 dk 46 sn, yeni geçici dizin 0. Önceki 264 kapı, 24 dk 09 sn, 3 sa 40 dk 39 sn. Ek süre satırı soğuk ağaçta UART derlemesi. 18 büyük harfli ATLANDI izi, 45 büyük/küçük harf duyarsız eşleşme (iç testler, mimari, RAM, MMIO ve açıklama satırları dahil). Önceki ölçümdeki bütün kapılar var. C ve self-host yeniden ölçüm 0/1. 8.708 kullanıcı ELF isabeti, 16 derleme.
 
 Disk 1.274,31→221,0 sn, bootstrap checker 1.274,29→241,2 sn başlangıç. Kapı toplamı 653 sn düştü. Duvar 18 sn uzadı. Yerel geçmişi olmayan ilk koşuda ARM ağ tahmini 22,52 sn kaldığından 419,81 sn süren iş 1.047,67’de başladı. Bu ölçüm tek başına takım hızlanması göstermiyor.
+
+- **11** · TCG 50 ve 150 tur, C 45.029, self-host 44.966 boş sayfa. /ram 8→7 sabotajı QMP ile fazla 323. sayfayı yakaladı. Eşit adetli yanlış bit sırası da reddedildi. x86 KVM adımları [ayrı belgede](codex64_kvm.md) · Seçici 7 hedef, rc=0 · 19.41

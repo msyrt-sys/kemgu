@@ -20,3 +20,19 @@ done
 ```
 
 Her kipte iki derleyici ve iki kapı için dört denge satırını karşılaştırın. Aynı firmware ve ELF için bir sayfanın kaynağını UEFI kullanılabilir toplamı ve açılış tablo sayısıyla ayırın. Önceki koşucunun 53.138 değeri bu makinede yeniden üretilemedi. Farkın kesin nedeni x86 KVM kaydına kadar açık.
+
+## 12. Diğer sayısal kâhinler
+
+`tests/qemu/*.py` içinde Python AST ile assert altındaki karşılaştırmaları taradım. Doğrudan pozitif tamsayı kullanan ve sayfa, çerçeve, bayt, zaman, sayaç, tik, heap veya toplam adlarıyla eşleşen 28 dosyada 41 aday var. Bayt dönüştürmelerini de bulduğu için bu sayı duyarlı eşik sayısı değildir. Parametreyle gelen açılış ve TSC sınırlarını ayrıca okudum.
+
+| Kâhin | Değer | Hızlandırıcı etkisi |
+|---|---|---|
+| `acilis_suresi`, `arm_acilis_suresi` | x86 iki medyan <650 ms, ARM isteğe bağlı azami ms | Yük ve hızlandırıcı etkiler. TSC tek başına bağımsız saat sayılmaz. |
+| `arm_zaman_kahin`, `arm_gic_kahin` | ≥50 tik, 75–125 Hz ve ≥3 kesme | Zaman dilimi ve QMP gecikmesi etkileyebilir. Konak ve konuk birlikte ölçülür. |
+| `ag_http_kahin`, `dalga26_uygulama` | ≥950 ve ≥200 konuk tiki | TCG/KVM duvar süresi değişebilir. Protokol alt sınırı korunur. |
+| `arm_kilit_kahin`, `smp_kahin` | Sunulanla fark 0–1, sayaç ≤10.000, 0 < sayfa <65.536, TSC hızı pozitif | Serpiştirme değişebilir. Sayfa ve iş sınırları deneyin parçasıdır. |
+| `arm_nvme_kahin`, `arm_tlb_yayin`, `dalga43_surec` | 1.024 okuma baytı, 1.000 tur ve 200.402, tek kullanıcı sayfası | İş miktarına veya düzene bağlı, hızdan bağımsız. |
+| `dalga52_kemgu_kahin`, `dalga53_llvm` | 0 < heap ≤8.388.608 | Bellek tavanı korunur. |
+| TCP pencereleri, ekran renkleri, seri belirteçler, MAC/IP ve aygıt kimlikleri | Protokol veya fikstür değeri | Zaman eşiği değiller. |
+
+Bu taramada ikinci bir sabit UEFI toplamı bulmadım. Bir değişkenden türetilen tüm eşitlikleri otomatik sınıflandırmıyor. Süre tahmin tablosu karar eşiği değildir. Dalga 61–63 ARM ağ süreleri 418,294 / 417,319 / 414,522 sn olduğundan geçmiş yokken kullanılacak tahmini medyana çektim. Bütçe değişmedi.
