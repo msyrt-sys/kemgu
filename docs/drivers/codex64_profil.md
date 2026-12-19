@@ -67,7 +67,7 @@ Kabukta `test/calisma_dizini.sh` 100 ve 50 ms temizlik yoklamaları, koşucuda `
 
 Dalga 61 `zaman.tsv` dosyasında başlangıca göre saniyeler. `selfhost/konak.kem` FORCE denetimi 0,02'de bitti. `cgboot-stage0` 402,85–403,42, `codegen_diff` 402,85–434,55 ve `ramdisk` 402,89–501,56 aralığındaydı. Bootstrap checker 1267,64 ve disk 1267,61'de başladı. 1266. saniyede 31 tarif bitti. İlk ikisinin hazır olmasından sonra sırasıyla 864 ve 766 saniye boşluk var. Dalga 62’de checker/disk başlangıcı 1272,67/1272,68, Dalga 63’te 1274,29/1274,31. Takım kilidi bütün ölçümün dışında. Bu iki tarifte .NOTPARALLEL veya ortak ürün kilidi yok.
 
-GNU Make 4.3, -j4 ile 10 ms önkoşul → 20 ms ara ürün → 50 ms erken iş, ilk önkoşula bağlı 50 ms disk ve bağımsız 30 × 25 ms iş. Komut satırına erken ve disk önce yazılsa da Make ilk taramada hazır işleri dağıtırken yuva bekliyor. Önkoşuldan dönüş sonraki taramaya kaldı. Disk ve erken son iki sırada bitti. Aynı deneyde ilk 3 ve 7 bağımsız işten sonra sadece sıralama amaçlı iki boş tarifle Make’e yeniden tarama fırsatı verince ikisi de ilk 12 sonuç arasına girdi. Kilit, QEMU ve FORCE olmadan aynı gecikme üretildi.
+GNU Make 4.3, -j4 ile 10 ms önkoşul → 20 ms ara ürün → 50 ms erken iş, ilk önkoşula bağlı 50 ms disk ve bağımsız 30 × 25 ms iş. Komut satırına erken ve disk önce yazılsa da Make ilk taramada hazır işleri dağıtırken yuva bekliyor. Önkoşuldan dönüş sonraki taramaya kaldı. Disk ve erken son iki sırada bitti. Aynı deneyde ilk 3 ve 7 bağımsız işten sonra sadece sıralama amaçlı iki boş tarifle Make’e yeniden tarama fırsatı verince ilk denemede ikisi de ilk 12 sonuç arasına girdi. Tekrarda sonuncusu 13. sıradaydı. Kilit, QEMU ve FORCE olmadan aynı gecikme üretildi.
 
 ## 9. Alt ağaç süresi
 
@@ -92,3 +92,32 @@ Dalga 63 kaydında 219 kökün 21'inde bağımlılık zinciri tek kapı süresin
 | Toplam | 295 | 180 (%61,0) | 111 (%37,6) | 0 |
 
 Dalga 58’de açıkça tam takım isteyen iki yol korunur. Harita yalnız kök takımın hedeflerini seçebilir. Ayrı donanım ve yük senaryoları için ilgili dalganın alt Makefile hedefleri ayrıca gereklidir. Yeni ve tanınmayan dosyalar yine tam takım seçer.
+
+## Ek havuz, son takımın konak ve disk ölçümü
+
+63d86fed üzerinde 264 kapı, 556 tarif satırı. Örneklenen CPU saniyeleri QEMU 8.877,49, Python 1.603,17, LLVM 669,28, KEMGU 119,48 ve diğer 397,68. Bunlar önbelleği dolu Spark koşusuna ait. Başlangıçtaki 25 kapı ölçümünde ELF önbelleği kapalıydı.
+
+`build/` altındaki imaj ve derleme işlerini karşılaştırmak için Linux süreç ağacının blok yazımını kullandım. Toplam 116,59 GiB. `ru_oublock × 512` tüm yolları kapsar, günlükler ve başka dizinler de sayılabilir. `build/` dizininin koşu sonundaki boyutu ise 11.452.416 bayt azaldı. Dört imajlık kontrollü deneyde FAT ara kopyalarının kaldırılması tur başına yazımı 26.320.896 bayttan 11.640.832 bayta düşürdü. Dört imajın içerik özetleri korundu.
+
+| Sıra | Kapı | Yazım (MiB) |
+|---:|---|---:|
+| 1 | `calistir_bm_x86_v1_kesinti` | 6880,91 |
+| 2 | `calistir_bm_x86_disk` | 6183,38 |
+| 3 | `calistir_kem_os_pc_matris_mbr` | 5540,82 |
+| 4 | `calistir_kem_os_pc_matris_gpt` | 5539,82 |
+| 5 | `calistir_bm_x86_duzenle` | 3876,80 |
+| 6 | `calistir_bm_x86_ekran_fare_bolum_self_ps2` | 3806,60 |
+| 7 | `calistir_bm_x86_ekran_fare_bolum_c_ps2` | 3422,21 |
+| 8 | `calistir_bm_x86_kabuk14_1` | 3100,72 |
+| 9 | `calistir_bm_x86_kabuk14_6` | 3100,06 |
+| 10 | `calistir_bm_x86_boru` | 2957,01 |
+| 11 | `calistir_bm_x86_ps2_irq_self` | 2376,41 |
+| 12 | `calistir_bm_x86_ps2_irq_c` | 2257,62 |
+| 13 | `calistir_bm_x86_v1_tam_bolum_self_1` | 2131,53 |
+| 14 | `calistir_bm_x86_v1_tam_bolum_self_6` | 2128,63 |
+| 15 | `calistir_bm_x86_ps2_karma_self` | 2128,54 |
+| 16 | `calistir_bm_x86_v1_tam_bolum_c_6` | 2120,02 |
+| 17 | `calistir_bm_x86_v1_tam_bolum_c_1` | 2117,02 |
+| 18 | `calistir_bm_x86_ps2_karma_c` | 2100,77 |
+| 19 | `calistir_bm_x86_surec` | 1827,04 |
+| 20 | `calistir_bm_x86_ag_pc` | 1800,18 |
