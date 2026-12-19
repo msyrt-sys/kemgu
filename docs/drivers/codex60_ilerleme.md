@@ -78,3 +78,7 @@ Yerel test CA ve iki TLS 1.3 sunucusu. İki derleyicide 4/4. Yanlış ad ve yaba
 ## 13 · Masaüstü Okuyucu · 07.39
 
 Okuyucu menüsü, gömülü style, pencere, URL girişi, tıklama, gezinme ve kaydırma. İki QEMU ekranı aynı. Sağ uç sınırı dahil edildiğinde test çıkışı 3. 111 konu ve yardım yenilendi. Pencere bütçesi 4096 bayt, 96 açılı ayraç ve 512 CSS baytı.
+
+## 14 · Pencere etkileşimi · 07.42
+
+İki konukta gömülü stil ve 536×256 piksel, kaydırma, tıklama, geri ve ileri, 4097 bayt, 97 ayraç ve TLS ret ekranı geçti. İlk satırı beklemek yarım kareye yol açıyordu. Tam kare kâhini arka planın tek kanallık farkını (0,0) konumunda yakaladı.

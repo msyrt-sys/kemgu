@@ -3144,3 +3144,11 @@ dalga60-getir:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga60-getir: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga60_ag.py build/$$d || exit $$?; done
+
+.PHONY: dalga60-masa _dalga60-masa
+test-dalga60: dalga60-masa
+dalga60-masa:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+_dalga60-masa: $(X86_KAHIN_ON)
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t2_okuma_test.kem
+	@for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga60_ag.py build/$$d masa || exit $$?; done
