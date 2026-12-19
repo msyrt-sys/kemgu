@@ -1,0 +1,140 @@
+// KG 1. Ağdan gelen hiçbir alan doğrulanmış durumun yerini tutmaz.
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, oku_le64, yaz_le32, yaz_le64 };
+kullan drivers::ag::tls_bayt::{ tls_acik, tls_ekle };
+kullan drivers::kripto::gizli_kdf::{ kripto_sil, kripto_esit_sabit };
+kullan drivers::kripto::chacha20_poly1305::{ kripto_le, kripto_poly, kripto_sil32, kripto_aead_ac, kripto_aead_yaz };
+
+genel sabit GH_OTP: tam32=1;
+genel sabit GH_PSK: tam32=2;
+genel sabit GH_BAS: tam32=40;
+genel sabit GH_YUK: tam32=1024;
+
+genel yapı GizliYon {
+    genel kip: tam32;
+    genel yon: tam32;
+    genel kimlik: Dizi<dtam8>;
+    genel sira: tam64;
+    genel konum: tam32;
+    genel ret: Dizi<tam32>;
+}
+
+genel işlev gh_yon(kip: tam32, yon: tam32, kimlik: Dizi<dtam8>, konum: tam32) -> GizliYon {
+    ver GizliYon {kip:kip,yon:yon,kimlik:kimlik,sira:0,konum:konum,ret:[0,0,0,0,0,0,0,0,0]};
+}
+
+genel işlev gh_gizle(b: Dizi<dtam8>, bas: tam32, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    eğer bas<0 veya n<0 veya n>dizi_boyut(b)-bas { ver []; }
+    değişken r: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(r,sabitsüre_olustur(b[bas+i])); i=i+1; }
+    ver r;
+}
+
+işlev gh_gecerli(s: &GizliYon) -> mantıksal {
+    ver (s.kip==GH_OTP veya s.kip==GH_PSK) ve (s.yon==0 veya s.yon==1) ve dizi_boyut(s.kimlik)==16 ve
+        s.sira>=0 ve s.sira<4294967295 ve s.konum>=0 ve s.konum<=67108864 ve (s.kip==GH_OTP veya s.konum==0);
+}
+
+işlev gh_baslik(s: &GizliYon, tur: tam32, n: tam32) -> Dizi<dtam8> {
+    değişken h: Dizi<dtam8> =bayt_sifir(GH_BAS);
+    h[0]=75; h[1]=71; h[2]=1; h[3]=s.kip olarak dtam8;
+    h[4]=s.yon olarak dtam8; h[5]=tur olarak dtam8;
+    değişken i: tam32=0;
+    iken i<16 { h[8+i]=s.kimlik[i]; i=i+1; }
+    yaz_le64(h,24,s.sira);
+    yaz_le32(h,32,s.konum olarak tam64);
+    yaz_le32(h,36,n olarak tam64);
+    ver h;
+}
+
+işlev gh_nonce(s: &GizliYon, sira: tam64) -> Dizi<sabitsüre<dtam8>> {
+    değişken v: Dizi<dtam8> =bayt_sifir(12);
+    v[0]=s.yon olarak dtam8;
+    yaz_le64(v,4,sira);
+    ver gh_gizle(v,0,12);
+}
+
+işlev gh_etiket(k: Dizi<sabitsüre<dtam8>>, tel: Dizi<dtam8>, boy: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken w: Dizi<sabitsüre<dtam32>> =kripto_le(k,0,8);
+    değişken t: Dizi<sabitsüre<dtam32>> =kripto_poly(w,gh_gizle(tel,0,boy));
+    kripto_sil32(w);
+    değişken r: Dizi<sabitsüre<dtam8>> =dizi_olustur(16);
+    değişken i: tam32=0;
+    iken i<16 { dizi_ekle(r,(t[i/4]>>((i%4)*8)) olarak sabitsüre<dtam8>); i=i+1; }
+    ver r;
+}
+
+işlev gh_pad(k: Dizi<sabitsüre<dtam8>>, b: Dizi<dtam8>, bas: tam32, n: tam32) -> Dizi<dtam8> {
+    değişken r: Dizi<dtam8> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(r,ifşa(k[32+i]^sabitsüre_olustur(b[bas+i]))); i=i+1; }
+    ver r;
+}
+
+// OTP için k yalnız gd_ayir'ın bu iletiye ayırdığı malzemedir.
+genel işlev gh_yaz(s: &değişken GizliYon, tur: tam32, b: Dizi<dtam8>, k: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken n: tam32=dizi_boyut(b);
+    eğer değil gh_gecerli(s) veya tur<1 veya tur>3 veya n<1 veya n>GH_YUK { ver hata("cerceve siniri"); }
+    değişken h: Dizi<dtam8> =gh_baslik(s,tur,n);
+    eğer s.kip==GH_OTP {
+        eğer dizi_boyut(k)!=32+n { ver hata("defter tukendi"); }
+        tls_ekle(h,gh_pad(k,b,0,n));
+        tls_ekle(h,tls_acik(gh_etiket(k,h,GH_BAS+n)));
+        kripto_sil(k);
+        s.konum=s.konum+32+n;
+    } değilse {
+        eğer dizi_boyut(k)!=32 { ver hata("PSK boyu"); }
+        değişken w: Dizi<sabitsüre<dtam32>> =kripto_le(k,0,8);
+        değişken r: sonuç<Dizi<sabitsüre<dtam8>>,metin> =kripto_aead_yaz(w,gh_nonce(s,s.sira),gh_gizle(h,0,GH_BAS),gh_gizle(b,0,n));
+        kripto_sil32(w);
+        eşleş r { hata(e)=>{ver hata(e);} tamam(c)=>{tls_ekle(h,tls_acik(c));} }
+    }
+    s.sira=s.sira+1;
+    ver tamam(h);
+}
+
+// Sıralı teslim. PSK en çok 63 kayıp paketi atlayabilir. OTP boşluk bırakmaz.
+genel işlev gh_denetle(s: &GizliYon, h: Dizi<dtam8>) -> tam32 {
+    değişken n: tam32=dizi_boyut(h)-GH_BAS-16;
+    eğer değil gh_gecerli(s) veya n<1 veya n>GH_YUK { ver 1; }
+    eğer h[0]!=75 veya h[1]!=71 veya h[2]!=1 veya h[5]<1 veya h[5]>3 veya h[6]!=0 veya h[7]!=0 veya
+        oku_le32(h,36)!=(n olarak tam64) { ver 1; }
+    eğer oku_u8(h,3)!=s.kip { ver 2; }
+    eğer oku_u8(h,4)!=s.yon { ver 3; }
+    değişken i: tam32=0;
+    iken i<16 { eğer h[8+i]!=s.kimlik[i] { ver 3; } i=i+1; }
+    değişken no: tam64=oku_le64(h,24);
+    eğer no<s.sira { ver 4; }
+    eğer no>=4294967295 veya no-s.sira>=64 veya (s.kip==GH_OTP ve no!=s.sira) { ver 5; }
+    eğer oku_le32(h,32)!=(s.konum olarak tam64) { ver 6; }
+    ver 0;
+}
+
+genel işlev gh_ret(s: &değişken GizliYon, kod: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    s.ret[kod]=s.ret[kod]+1;
+    ver hata("GIZLI cerceve reddedildi");
+}
+
+genel işlev gh_ac(s: &değişken GizliYon, h: Dizi<dtam8>, k: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken kod: tam32=gh_denetle(s,h);
+    eğer kod!=0 { ver gh_ret(s,kod); }
+    değişken no: tam64=oku_le64(h,24);
+    değişken n: tam32=dizi_boyut(h)-GH_BAS-16;
+    değişken b: Dizi<dtam8> =[];
+    eğer s.kip==GH_OTP {
+        eğer dizi_boyut(k)!=32+n { ver gh_ret(s,7); }
+        değişken t: Dizi<sabitsüre<dtam8>> =gh_etiket(k,h,GH_BAS+n);
+        eğer değil kripto_esit_sabit(t,gh_gizle(h,GH_BAS+n,16)) { kripto_sil(k); ver gh_ret(s,8); }
+        b=gh_pad(k,h,GH_BAS,n);
+        kripto_sil(k);
+        s.konum=s.konum+32+n;
+    } değilse {
+        eğer dizi_boyut(k)!=32 { ver gh_ret(s,7); }
+        değişken w: Dizi<sabitsüre<dtam32>> =kripto_le(k,0,8);
+        değişken r: sonuç<Dizi<sabitsüre<dtam8>>,metin> =kripto_aead_ac(w,gh_nonce(s,no),gh_gizle(h,0,GH_BAS),gh_gizle(h,GH_BAS,n+16));
+        kripto_sil32(w);
+        eşleş r { hata(e)=>{ver gh_ret(s,8);} tamam(p)=>{b=tls_acik(p); kripto_sil(p);} }
+    }
+    s.sira=no+1;
+    ver tamam(b);
+}
