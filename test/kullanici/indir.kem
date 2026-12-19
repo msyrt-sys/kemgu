@@ -1,4 +1,5 @@
 kullan drivers::ag::http::{ http_crlf };
+kullan test::kullanici::tarayici::indirme::{ ek_basligi };
 kullan test::kullanici::tarayici::onbellek::{ Politika, ilk_ilke, ilke_ekle, kalan_sure, gecerli_etiket };
 kullan test::kullanici::tarayici::css::{ kucuk };
 kullan test::kullanici::tarayici::butce::{ CEREZ_ADET, CEREZ_BAYT, FORM_BAYT, RESIM_BAYT, YON_SINIR, DIS_BAYT, PENCERE_BAYT, PENCERE_ETIKET };
@@ -141,7 +142,7 @@ işlev indir_govde_oku(r: &değişken KagOkuyucu,p: tam64) -> sonuç<metin,metin
     ver tamam(sis_dize(p+1024));
 }
 
-işlev indir_oku_iste(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOkuyucu,h: &değişken HttpBaslik,post: mantıksal,govde: metin,cerez: metin,al: Dizi<metin>,etiket: metin,ilke: &değişken Politika) -> tam64 {
+işlev indir_oku_iste(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOkuyucu,h: &değişken HttpBaslik,post: mantıksal,govde: metin,cerez: metin,al: Dizi<metin>,etiket: metin,ilke: &değişken Politika,ek: Dizi<metin>) -> tam64 {
     değişken son: metin=http_crlf();
     değişken yontem: metin="GET ";
     eğer post { yontem="POST "; }
@@ -177,6 +178,8 @@ işlev indir_oku_iste(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOkuyu
         değişken satir: metin=sis_dize(p);
         eğer değil http_alan(h,satir) { ver -74; }
         ilke_ekle(ilke,satir);
+        değişken ad: metin=ek_basligi(satir);
+        eğer metin_uzunluk(ad)>0 { dizi_yaz(ek,0,ad); }
         eğer n>11 ve n<=12+(CEREZ_BAYT olarak tam64) ve dizi_boyut(al)<CEREZ_ADET ve
              kag_esit(kucuk(metin_kes(satir,0,11)),"set-cookie:") {
             dizi_ekle(al,metin_kes(satir,11,(n olarak tam32)-11));
@@ -194,7 +197,13 @@ işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: 
         değişken h: HttpBaslik=http_yeni();
         değişken ilke: Politika=ilk_ilke();
         değişken sonuc: tam64=0;
-        eğer okuyucu ve yon==0 { sonuc=indir_oku_iste(o,u,&değişken r,&değişken h,post,govde,cerez,al,etiket,&değişken ilke); }
+        değişken ek: Dizi<metin> = [""];
+        eğer okuyucu ve yon==0 { sonuc=indir_oku_iste(o,u,&değişken r,&değişken h,post,govde,cerez,al,etiket,&değişken ilke,ek); }
+        değilse eğer okuyucu {
+            // Yeni hedefe ilk isteğin çerezini, gövdesini veya ETag bilgisini taşıma.
+            kh_kapat(o);
+            sonuc=indir_oku_iste(o,u,&değişken r,&değişken h,yanlış,"","",al,"",&değişken ilke,ek);
+        }
         değilse { sonuc=kh_iste(o,u,0,&değişken r,&değişken h); }
         eğer sonuc<0 {
             eğer sonuc== -110 { ver 6; }
@@ -230,6 +239,16 @@ işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: 
             }
             eğer h.kod!=200 { ver 8; }
             eğer yon>0 veya post veya metin_uzunluk(cerez)>0 { ilke.yasak=doğru; }
+            eğer okuyucu ve metin_uzunluk(ek[0])>0 {
+                eğer h.boy>(BAYT olarak tam64) { ver 14; }
+                eğer h.icerik_kodu>0 { ver 9; }
+                // Ünlemle başlayan satırın ardından yalnız ikili dosya baytları gelir.
+                kag_satir(metin_birlestir("!",ek[0]));
+                değişken n: tam64=kh_govde(o,&değişken r,h,1,o.tampon+1024,BAYT olarak tam64,0);
+                eğer n== -27 { ver 14; }
+                eğer n<0 { ver 7; }
+                ver 15;
+            }
             eğer h.icerik_kodu==HTTP_DIGER { ver 7; }
             değişken rc: tam64=indir_sayfa_govde(o,okuyucu,u,&değişken r,h,ilke);
             eğer rc==0 ve okuyucu ve yon==0 {

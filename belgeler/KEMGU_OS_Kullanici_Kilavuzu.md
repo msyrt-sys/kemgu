@@ -2261,6 +2261,11 @@ Ctrl+W sekmeyi kapatır. Sonuncuyu kapatırsanız boş bir sekme kalır.
 En çok sekiz sekme açabilirsiniz. Her sekmenin gezinme geçmişi,
 yakınlaştırması ve kaydırma konumu ayrıdır. Sekme değiştirmeden önce
 yüklemenin tamamlanmasını bekleyin. Form alanları geçişte sıfırlanır.
+
+Sunucu bir dosya eki gönderirse Okuyucu alınan bayt sayısını gösterir.
+64 KiB sınırına kadar sıkıştırılmamış ekleri Enter ile /ev altına kaydedin.
+Esc aktarımı veya kaydı iptal eder. Güvenli olmayan adlar indirme.bin olur.
+Var olan bir dosyanın üzerine yazılmaz.
 Bağlantıyı tıklayın, Alt+Sol ile geri ve Alt+Sağ ile ileri gidin.
 Yukarı ve Aşağı tuşları veya fare tekerleği sayfayı kaydırır.
 Geniş sayfada Sol ve Sağ yatay kaydırır. Form alanındaysanız

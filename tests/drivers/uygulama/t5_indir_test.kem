@@ -1,0 +1,10 @@
+kullan test::kullanici::tarayici::indirme::{ ek_basligi, ek_adi };
+
+işlev main() -> tam32 {
+    eğer değil metin_esit(ek_basligi("Content-Disposition: inline; filename=a.txt"),"") { ver 1; }
+    eğer değil metin_esit(ek_basligi("content-disposition: ATTACHMENT; filename=../a.txt"),"indirme.bin") { ver 2; }
+    eğer değil metin_esit(ek_basligi("Content-Disposition: attachment; filename = s-2.wav"),"s-2.wav") { ver 3; }
+    eğer değil metin_esit(ek_adi(".sakli"),"indirme.bin") { ver 4; }
+    eğer değil metin_esit(ek_basligi("Content-Disposition: attachment"),"indirme.bin") { ver 5; }
+    ver 0;
+}

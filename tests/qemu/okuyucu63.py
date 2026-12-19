@@ -9,8 +9,27 @@ from dalga43_tarayici import kos
 from dalga62 import Sunucu as Temel, yazi, dogrula, kaydet
 
 
+DOSYA = bytes(range(256)) * 256
+
+
 class Sunucu(Temel):
     def do_GET(self):
+        if self.path.startswith('/ek/'):
+            ad = self.path[4:]
+            self.server.ziyaretler.append(ad)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/octet-stream')
+            isim = '../sahte.txt' if ad == 'kotu' else ad
+            self.send_header('Content-Disposition', f'attachment; filename="{isim}"')
+            self.send_header('Content-Length', str(len(DOSYA) + (ad == 'buyuk')))
+            self.end_headers()
+            if ad == 'iptal.bin':
+                self.wfile.write(DOSYA[:512])
+                self.wfile.flush()
+                self.server.dur.wait(40)
+            elif ad != 'buyuk':
+                self.wfile.write(DOSYA)
+            return
         if self.path.startswith('/bellek/'):
             ad = self.path.split('/')[-1]
             etiket = self.headers.get('If-None-Match')
@@ -107,10 +126,40 @@ def onbellek(c, git, satir, acik, web, yabanci, ornek):
     kaydet(ppm, ornek)
 
 
+def indir(c, git, satir, acik, web, yabanci, ornek):
+    git('http://dalga39.test/ek/iptal.bin')
+    _, ppm = satir(2, 'İndiriliyor 512 bayt  Esc iptal', sure=30)
+    kaydet(ppm, ornek)
+    tus_vur(c, 'esc')
+    acik.dur.set()
+    satir(2, 'İndirme iptal edildi')
+    git('https://dalga39.test/ek/buyuk')
+    satir(2, 'İndirme 64 KiB sınırını aşıyor', sure=30)
+    for ad in ('kotu', 'ret.bin', 'ornek.bin', 'eski.txt'):
+        git('http://dalga39.test/ek/' + ad)
+        dosya = 'indirme.bin' if ad == 'kotu' else ad
+        satir(2, 'Enter kaydet  Esc iptal  /ev/' + dosya, sure=45)
+        if ad == 'ret.bin':
+            tus_vur(c, 'esc')
+            satir(2, 'İndirme iptal edildi')
+            continue
+        tus_vur(c, 'ret')
+        satir(2, 'Bu adda dosya zaten var' if ad == 'eski.txt' else 'İndirme /ev altına kaydedildi')
+
+
+def dosya_denetle(fat):
+    assert fat.get('/ornek.bin') == DOSYA
+    assert fat.get('/indirme.bin') == DOSYA
+    assert fat.get('/eski.txt') == b'koru'
+    assert not {'iptal.bin', 'ret.bin', 'buyuk', 'sahte.txt'} & set(fat.directory(fat.root))
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir='build', prefix='ok63-') as td:
-        sinama = {'kutu': kutu, 'sekme': sekme, 'onbellek': onbellek}[kip]
+        sinama = {'kutu': kutu, 'sekme': sekme, 'onbellek': onbellek, 'indir': indir}[kip]
         ayar = {}
+        if kip == 'indir':
+            ayar = dict(disk_denetle=dosya_denetle, ek_dizinler={'': {'eski.txt': b'koru'}})
         kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b'okuyucu', **ayar)
         print('T5 QEMU', derleyici, kip, 'OK', flush=True)

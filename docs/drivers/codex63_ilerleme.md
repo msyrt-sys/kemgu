@@ -95,3 +95,7 @@ C ve self ile kutu konak ve QMP piksel kâhinleri, dalga59-css ve dalga61-stil g
 ## 13 · 17.10
 
 C ve self, 10 gezinme, 8 istek, tek koşullu 304. En eski B tahliye edildi. no-store kaldırılınca E isteği eksildi, rc 1. Konak testi Age, Vary, taşma ve doğrulayıcı biçimini denetledi.
+
+## 14 · 17.10
+
+İlk denemede ilerleme sayacı yalnız işlem çıkışında çiziliyordu. Etkin aktarımda çizim yenilendi. İki derleyiciyle 512 bayt sonrası iptal, kayıt reddi, 65536 bayt tam eşleşme, 65537 ret, ad ve mevcut dosya koruması geçti. Gizli ad yasağı kalkınca konak testi çıkış 4.
