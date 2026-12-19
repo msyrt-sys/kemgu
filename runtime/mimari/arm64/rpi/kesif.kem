@@ -119,3 +119,33 @@
     eğer a != 0 { ver a; }
     ver rpi_aygit(d,"brcm,bcm2835-sdhci");
 }
+
+// Yalnız kökün uyumluluk listesi kart seçebilir.
+çıplak işlev rpi_kok_uyar(d: tam64, ad: metin) -> mantıksal {
+    değişken p: tam64 = kdtb_prop_ara(d,kdtb_kok(d),"compatible");
+    değişken son: tam64 = p+kdtb_o64s(kdtb_uz_adres);
+    iken p < son {
+        eğer kdtb_ad_esit(p,ad) == 1 { ver doğru; }
+        p = p+kdtb_strlen(p)+1;
+    }
+    ver yanlış;
+}
+
+çıplak işlev rpi_platform(d: tam64, sinir: tam64) -> tam32 {
+    eğer d == 0 { ver -2; }
+    eğer rpi_gecerli(d,sinir) != 1 { ver -1; }
+    eğer rpi_kok_uyar(d,"raspberrypi,4-model-b") { ver 4; }
+    eğer rpi_kok_uyar(d,"raspberrypi,3-model-b") veya rpi_kok_uyar(d,"raspberrypi,3-model-b-plus")
+        veya rpi_kok_uyar(d,"raspberrypi,model-zero-2-w") { ver 3; }
+    eğer rpi_kok_uyar(d,"linux,dummy-virt") { ver 1; }
+    ver 0;
+}
+
+çıplak işlev rpi_platform_satiri(kart: tam32) -> metin {
+    eğer kart == 3 { ver "PLATFORM Pi 3"; }
+    eğer kart == 4 { ver "PLATFORM Pi 4"; }
+    eğer kart == 1 { ver "PLATFORM virt"; }
+    eğer kart == -2 { ver "PLATFORM DTB yok"; }
+    eğer kart == -1 { ver "PLATFORM DTB bozuk"; }
+    ver "PLATFORM bilinmeyen kart";
+}

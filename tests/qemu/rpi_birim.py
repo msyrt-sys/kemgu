@@ -28,6 +28,7 @@ def dene(w, derleyici):
     k.rpi_alan.argtypes = [c.c_void_p]
     alan = c.create_string_buffer(256)
     k.rpi_alan(alan)
+    platform(k)
     for kart, taban in [(3, 0x3f000000), (4, 0xfe000000)]:
         d = agac(kart, ek=True)
         assert k.rpi_gecerli(d, len(d)) == 1
@@ -52,3 +53,13 @@ def dene(w, derleyici):
         else:
             assert k.kdtb_gic_dist(d) == 0xff841000 and k.kdtb_gic_cpu(d) == 0xff842000
     print(derleyici, 'Pi FDT OK')
+
+
+def platform(k):
+    k.rpi_platform_satiri.restype = c.c_char_p
+    for d, kod, ad in [(agac(3), 3, b'Pi 3'), (agac(4), 4, b'Pi 4'),
+                       (agac(8), 0, b'bilinmeyen kart'), (None, -2, b'DTB yok'),
+                       (bytes(64), -1, b'DTB bozuk'),
+                       (agac(8, uyum='bilinmiyor\0linux,dummy-virt'), 1, b'virt')]:
+        assert k.rpi_platform(d, len(d or b'')) == kod
+        assert k.rpi_platform_satiri(kod) == b'PLATFORM ' + ad
