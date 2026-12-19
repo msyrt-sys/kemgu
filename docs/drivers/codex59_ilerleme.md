@@ -165,3 +165,23 @@ G6 9+4+2 test, T1 12 köprü programı, 10 kaynak sıfır tavan,
 16 belge sınırı, lint ve test-dalga59 geçti. Son yük turunda
 d58-yuk-0ammn326, iki TCG konuğu ve %100 dolulukta G6 15,28 sn,
 HTML 3,79 sn, CSS 10,70 sn, envanter 0,69 sn ve ekler 3,67 sn.
+
+## Son iki tam takım
+
+Spark, 29e80ab0, `make -k -j10 --output-sync=target test_tumu_olcum`.
+Koşular sıralı ve her birinden önce geçici dizinler temizlendi.
+
+| Koşu | TSİ | Süre | Kapı | Çıkış | Geçici dizin |
+|---|---|---|---:|---:|---|
+| son1 | 03.19–03.42 | 22 dk 42 sn | 264 | 0 | 0 → 0 |
+| son2 | 03.42–04.04 | 22 dk 43 sn | 264 | 0 | 0 → 0 |
+
+İki günlükte de 249 köprü testi ve 12 T1 programı ayrı ayrı doğrulandı.
+Eksik işaret mutasyonu reddedildi. 18 ATLANDI satırı ara takım 5'teki
+dağılımla aynı. ARM ağ ve x86 boru süre uyarıları sürüyor.
+Tavan değiştirilmedi.
+
+19 Aralık 00.37–04.05 TSİ, yaklaşık 3 sa 28 dk. 17 bölüm, üç ek,
+bölüm başına en az bir olumsuz denetim. 164 HTML ve 131 stil örneği,
+20.000 tohumlu girdi. 48 yolun biri 2e17f5f8'deki değişmemiş görev.
+Derleyici, kök Makefile ve fiziksel aygıtlara müdahale edilmedi.
