@@ -11,3 +11,6 @@ QMP örneği [tablo](dalga56_ekranlar/28_tablo.png).
 
 ## 2 · İç içe tablolar
 Üç kat ve görünüm dışındaki alt ağacı atlama. Dördüncü katı kabul eden mutasyon çıkış 2 verdi.
+
+## 3 · Listeler
+Başlangıç, ters sıra, harf ve Roma, alt liste ve tanım örnekleri geçti. Ters başlangıç 1 olunca çıkış 1.

@@ -1,0 +1,25 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku };
+kullan test::kullanici::tarayici::yerlesim::{ Plan };
+
+işlev ornek_plan(s: metin) -> Plan {
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",320);
+    ver a[0].plan;
+}
+işlev harfler(p: Plan) -> metin {
+    değişken s: metin = "";
+    için h: p.harf { s = metin_birlestir(s,kod_metin(h.kod)); }
+    ver s;
+}
+işlev main() -> tam32 {
+    değişken p: Plan = ornek_plan("<ol reversed type=I><li>İzmir<li>Çay</ol><dl><dt>Ad<dd>Şule</dl>");
+    eğer değil metin_esit(harfler(p),"II.İzmirI.ÇayAdŞule") { yazdir_metin(harfler(p)); ver 1; }
+    eğer p.harf[15].alan.x != 16 { ver 2; }
+    p = ornek_plan("<ol start=26 type=a><li>A<li>B</ol><ol start=4000 type=i><li>C</ol>");
+    eğer değil metin_esit(harfler(p),"z.Aaa.B4000.C") { ver 3; }
+    p = ornek_plan("<ol start=4 reversed type=i><li>A<li>B</ol><ol type=A start=xx><li>C</ol>");
+    eğer değil metin_esit(harfler(p),"iv.Aiii.BA.C") { ver 4; }
+    p = ornek_plan("<ul><li>Üst<ul><li>Alt</ul></ul>");
+    eğer değil metin_esit(harfler(p),"•Üst-Alt") veya p.harf[4].alan.x != 32 { ver 5; }
+    ver 0;
+}

@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/liste": "<p>Liste</p><ol start=4 type=I reversed><li>İzmir<li>Çay</ol><dl><dt>Ad<dd>Şule</dl>",
     "/kat": "<p>İç</p><table><tr><td><table><tr><td>Ş</table></table>",
     "/tablo": "<table><caption>Ad</caption><tr><th rowspan=2>ABC<td>X"
               "<tr><td>Y<tr><td colspan=2>Z</table>",
@@ -74,9 +75,19 @@ def kat(c, git, satir, acik, web, yabanci, ornek):
     dogrula(ppm, im, ornek)
 
 
+def liste(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/liste")
+    _, ppm = satir(3, "Liste", on=0, arka=0xffffff)
+    im = Image.new("RGB", (128, 80), "white")
+    for i, (x, s) in enumerate([(0, "Liste"), (16, "IV. İzmir"), (16, "III. Çay"),
+                                (0, "Ad"), (16, "Şule")]):
+        yazi(im, x, i*16, s)
+    dogrula(ppm, im, ornek)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"tablo": tablo, "kat": kat}[kip]
+        sinama = {"liste": liste, "tablo": tablo, "kat": kat}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T4 QEMU", derleyici, kip, "OK", flush=True)

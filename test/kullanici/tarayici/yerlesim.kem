@@ -1,3 +1,4 @@
+kullan test::kullanici::tarayici::liste::{ imler };
 kullan test::kullanici::tarayici::tablo::{ Izgara, izgara };
 kullan test::kullanici::tarayici::resim::{ Resim, olcu };
 kullan test::kullanici::tarayici::dom::{ Belge, biri };
@@ -29,7 +30,7 @@ yapı Akim {
     hiz: metin; ara_en: tam32;
 }
 yapı Is {
-    d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan; kat: tam32; okuyucu: mantıksal; sutun: Dizi<tam32>;
+    d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan; im: Dizi<metin>; kat: tam32; okuyucu: mantıksal; sutun: Dizi<tam32>;
 }
 
 işlev satir_bitir(p: &değişken Plan, f: &değişken Akim) {
@@ -179,6 +180,10 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
             b.ic.g = kis(b.ic.g-2,en); b.alt = b.alt+1;
         }
     }
+    eğer k.kaynak >= 0 ve biri(t.d.agac[no].et.ad,"ol ul dd") {
+        değişken gir: tam32 = kis(piksel(s[3],en),b.ic.g);
+        b.ic.x = b.ic.x+gir; b.ic.g = b.ic.g-gir;
+    }
     değişken z: tam32 = dizi_boyut(t.p.zemin);
     dizi_ekle(t.p.zemin,Zemin { son:z+1, no:k.kaynak, kutu:b });
     değişken f: Akim = Akim { x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
@@ -226,7 +231,7 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
             } değilse eğer metin_esit(c.tur,"alt") veya metin_esit(t.d.agac[c.kaynak].et.ad,"img") {
                 resim_yerlestir(t,&değişken f,c.kaynak,piksel(c.genislik,f.en));
             } değilse eğer metin_esit(c.tur,"im") {
-                yazi(t,&değişken f,c.kaynak,"• ",-1);
+                yazi(t,&değişken f,c.kaynak,t.im[c.kaynak],-1);
             } değilse eğer metin_esit(t.d.agac[c.kaynak].et.ad,"br") {
                 eğer f.yuk == 0 { f.yuk = kis(piksel(s[3],en),PUNTO); }
                 satir_bitir(&değişken t.p,&değişken f);
@@ -288,7 +293,7 @@ genel işlev yerles_resimli(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resi
 }
 
 işlev planla(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resim>, okuyucu: mantıksal) -> Plan {
-    değişken t: Is = Is { kat:0, okuyucu:okuyucu, d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
+    değişken t: Is = Is { im:imler(d), kat:0, okuyucu:okuyucu, d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
     t.p.resimler = resimler;
     eğer değil okuyucu { t.sutun = sutunlar(t.a); }
     t.p.tani = r.tani;

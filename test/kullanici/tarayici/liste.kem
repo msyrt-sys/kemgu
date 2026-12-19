@@ -1,0 +1,78 @@
+kullan test::kullanici::tarayici::butce::{ LISTE_SAYI, ROMA };
+kullan test::kullanici::tarayici::html::{ bul, nitelik };
+kullan test::kullanici::tarayici::dom::{ Belge, biri };
+
+işlev basla(s: metin, ilk: tam32) -> tam32 {
+    değişken n: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken yon: tam32 = 1;
+    eğer metin_uzunluk(s) > 0 ve metin_bayt(s,0) == 45 { yon = -1; i = 1; }
+    eğer i == metin_uzunluk(s) { ver ilk; }
+    iken i < metin_uzunluk(s) {
+        değişken c: tam32 = metin_bayt(s,i) olarak tam32;
+        eğer c < 48 veya c > 57 { ver ilk; }
+        n = n*10+c-48;
+        eğer n > LISTE_SAYI { ver ilk; }
+        i = i+1;
+    }
+    ver n*yon;
+}
+
+işlev numara(n: tam32, tur: metin) -> metin {
+    değişken s: metin = "";
+    eğer n > 0 ve biri(tur,"a A") {
+        değişken taban: tam32 = metin_bayt(tur,0) olarak tam32;
+        iken n > 0 {
+            n = n-1; s = metin_birlestir(kod_metin(taban+n%26),s); n = n/26;
+        }
+        ver s;
+    }
+    eğer n > 0 ve n <= ROMA ve biri(tur,"i I") {
+        değişken sayi: Dizi<tam32> = [1000,900,500,400,100,90,50,40,10,9,5,4,1];
+        değişken harf: Dizi<metin> = ["M","CM","D","CD","C","XC","L","XL","X","IX","V","IV","I"];
+        eğer metin_esit(tur,"i") { harf = ["m","cm","d","cd","c","xc","l","xl","x","ix","v","iv","i"]; }
+        değişken j: tam32 = 0;
+        iken n > 0 {
+            eğer n >= sayi[j] { s = metin_birlestir(s,harf[j]); n = n-sayi[j]; }
+            değilse { j = j+1; }
+        }
+        ver s;
+    }
+    ver tam_metin(n olarak tam64);
+}
+
+// Ters sayımda yalnız doğrudan çocuklar başlangıca katkı verir.
+genel işlev imler(d: Belge) -> Dizi<metin> {
+    değişken adet: Dizi<tam32> = [];
+    değişken sira: Dizi<tam32> = [];
+    değişken im: Dizi<metin> = [];
+    için x: d.agac {
+        dizi_ekle(adet,0); dizi_ekle(sira,0);
+        eğer metin_esit(x.et.ad,"li") { dizi_yaz(adet,x.ust,adet[x.ust]+1); }
+    }
+    için x: d.agac {
+        değişken u: tam32 = x.ust;
+        değişken s: metin = "• ";
+        eğer u >= 0 ve metin_esit(x.et.ad,"li") {
+            eğer metin_esit(d.agac[u].et.ad,"ol") {
+                değişken ters: mantıksal = bul(d.agac[u].et,"reversed") >= 0;
+                değişken ilk: tam32 = 1;
+                değişken yon: tam32 = 1;
+                eğer ters { ilk = adet[u]; yon = -1; }
+                değişken v: tam32 = basla(nitelik(d.agac[u].et,"start"),ilk);
+                s = metin_birlestir(numara(v+yon*sira[u],nitelik(d.agac[u].et,"type")),". ");
+                dizi_yaz(sira,u,sira[u]+1);
+            } değilse {
+                değişken kat: tam32 = 0;
+                iken u >= 0 {
+                    eğer biri(d.agac[u].et.ad,"ul ol") { kat = kat+1; }
+                    u = d.agac[u].ust;
+                }
+                eğer kat == 2 { s = "- "; }
+                eğer kat > 2 { s = "* "; }
+            }
+        }
+        dizi_ekle(im,s);
+    }
+    ver im;
+}
