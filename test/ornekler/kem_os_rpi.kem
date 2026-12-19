@@ -39,9 +39,72 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
         ver;
     }
     pi_uart = a;
+    pi_seri_kur();
     pi_yaz("KEMGU EL"); pi_sayi(ilk); pi_yaz(" -> EL"); pi_sayi(simdi);
     pi_yaz(" DTB "); pi_sayi(kdtb_adres()); pi_satir("");
-    pi_satir(rpi_platform_satiri(kart));
-    pi_yaz("CPU "); pi_sayi(pi_smp(d) olarak tam64); pi_satir("");
+    değişken cpu: tam32 = pi_smp(d);
+    pi_rapor(d,kart,cpu);
+    pi_kabuk(d,kart,cpu);
 }
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
+
+// 48 MHz / (16 × 115200) = 26 + 3/64 (en yakın kesir).
+çıplak işlev pi_seri_kur() {
+    değişken g: tam64 = pi_uart-0x1000;
+    değişken v: tam32 = kdl_mmio_oku32(g+4);
+    kdl_mmio_yaz32(g+4,(v & -258049) | 0x24000);
+    kdl_mmio_yaz32(pi_uart+0x30,0);
+    kdl_mmio_yaz32(pi_uart+0x44,0x7ff);
+    kdl_mmio_yaz32(pi_uart+0x24,26);
+    kdl_mmio_yaz32(pi_uart+0x28,3);
+    kdl_mmio_yaz32(pi_uart+0x2c,0x70);
+    kdl_mmio_yaz32(pi_uart+0x38,0);
+    kdl_mmio_yaz32(pi_uart+0x30,0x301);
+}
+
+çıplak işlev pi_rapor(d: tam64, kart: tam32, cpu: tam32) {
+    pi_satir(rpi_platform_satiri(kart));
+    pi_yaz("CPU "); pi_sayi(cpu olarak tam64); pi_satir("");
+    değişken n: tam64 = rpi_bellek(d,0x200400,32);
+    eğer n <= 0 { pi_satir("BELLEK DTB hata"); ver; }
+    değişken i: tam64 = 0;
+    iken i < n {
+        pi_yaz("BELLEK "); pi_sayi(kdtb_o64s(0x200400+i*16));
+        pi_yaz(" "); pi_sayi(kdtb_o64s(0x200408+i*16)); pi_satir("");
+        i = i+1;
+    }
+}
+
+çıplak işlev pi_bayt(a: tam64, b: tam32) {
+    değişken p: *dtam8 = a olarak *dtam8;
+    *p = b olarak dtam8;
+}
+
+çıplak işlev pi_kabuk(d: tam64, kart: tam32, cpu: tam32) {
+    değişken sat: tam64 = 0x200200;
+    değişken n: tam64 = 0;
+    değişken uzun: mantıksal = yanlış;
+    pi_yaz("pi> ");
+    iken doğru {
+        iken (kdl_mmio_oku32(pi_uart+24) & 16) != 0 { }
+        değişken b: tam32 = kdl_mmio_oku32(pi_uart) & 255;
+        eğer b == 13 veya b == 10 {
+            eğer n != 0 veya uzun {
+                pi_satir("");
+                pi_bayt(sat+n,0);
+                eğer uzun { pi_satir("Satir uzun"); }
+                değilse eğer kdtb_ad_esit(sat,"donanim rapor")==1 { pi_rapor(d,kart,cpu); }
+                değilse eğer kdtb_ad_esit(sat,"yardim")==1 { pi_satir("yardim | donanim rapor"); }
+                değilse { pi_satir("Bilinmeyen komut"); }
+                n = 0;
+                uzun = yanlış;
+                pi_yaz("pi> ");
+            }
+        } değilse eğer b == 8 veya b == 127 {
+            eğer n > 0 { n = n-1; kem_uart_bayt(8); kem_uart_bayt(32); kem_uart_bayt(8); }
+        } değilse eğer b >= 32 ve b < 127 {
+            eğer n < 127 { pi_bayt(sat+n,b); n = n+1; kem_uart_bayt(b); }
+            değilse { uzun = doğru; }
+        }
+    }
+}

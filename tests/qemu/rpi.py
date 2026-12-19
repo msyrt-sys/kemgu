@@ -24,9 +24,9 @@ def makine(w, imaj, dtb, ek=()):
     seri.touch()
     (w/'kart.dtb').write_bytes(dtb)
     komut = ['qemu-system-aarch64', '-M', 'raspi3b', '-accel', 'tcg', '-no-reboot',
-             '-display', 'none', '-serial', f'file:{seri}', '-kernel', imaj,
+             '-display', 'none', '-serial', 'stdio', '-kernel', imaj,
              '-dtb', w/'kart.dtb', '-qmp', f'unix:{soket},server=on,wait=off', *ek]
-    with subprocess.Popen(komut) as p:
+    with seri.open('wb') as fseri, subprocess.Popen(komut, stdin=subprocess.PIPE, stdout=fseri) as p:
         try:
             with qmp_baglan(soket, p) as s, s.makefile('rwb', buffering=0) as f:
                 yield Qmp(f, f), p, seri
@@ -35,11 +35,18 @@ def makine(w, imaj, dtb, ek=()):
             p.wait(timeout=10)
 
 
+def komut(p, seri, satir):
+    bas = len(seri.read_bytes())
+    p.stdin.write(satir + b'\r')
+    p.stdin.flush()
+    return bekle('Pi komut', lambda: seri.read_bytes()[bas:], lambda b: b.endswith(b'pi> '), surec=p)
+
+
 def acilis(w, imaj):
     sim = semboller(w/'pi.elf')
     assert sim['_start'] == 0x80000
     with makine(w, imaj, agac()) as (q, p, seri):
-        ham = bekle('Pi seri', seri.read_bytes, lambda b: b'CPU ' in b and b.endswith(b'\n'), surec=p)
+        ham = bekle('Pi seri', seri.read_bytes, lambda b: b'pi> ' in b, surec=p)
         print(ham.decode(), flush=True)
         assert b'PLATFORM Pi 3\r\nCPU 4\r\n' in ham
         assert len(q.call('query-cpus-fast')) == 4
@@ -52,6 +59,14 @@ def acilis(w, imaj):
         boy = int.from_bytes(bellek(q, w, d+4, 4), 'big')
         assert 56 <= boy <= 0x200000
         dt = dugumler(bellek(q, w, d, boy))
+        yanit = komut(p, seri, b'donanim rapor')
+        assert b'PLATFORM Pi 3\r\nCPU 4\r\n' in yanit
+        from arm_dtb import kok_reg
+        for a, n in kok_reg(dt, dt['/memory@0']):
+            assert f'BELLEK {a} {n}\r\n'.encode() in yanit, yanit
+        assert b'Bilinmeyen' in komut(p, seri, b'donanim')
+        assert b'Satir uzun' in komut(p, seri, b'x'*128)
+        assert b'yardim | donanim rapor' in komut(p, seri, b'yardix\x7fm')
         assert dt['/']['compatible'].startswith(b'raspberrypi,3-model-b\0')
 
 
