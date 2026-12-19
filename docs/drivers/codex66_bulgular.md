@@ -22,3 +22,7 @@
   hazır B kopyasını veya PSK dosyasını okur. 64 KiB üzerindeki
   çıktı önceden aynı boyda ayrılmalıdır. Fiziksel G6, Spark ağı
   ve kullanıcının aygıtları üzerinde koşum yapılmadı.
+- **C66-006** · Ek havuzdaki hibrit deney Linux konağı ve JDK 25 ile
+  sınırlı. Sağlayıcının X25519MLKEM768 grubu kullanıldı. Depoda veya
+  kurulu araçlarda resmî FIPS 203 vektörleri bulunamadı. İndirme yapılmadı.
+  KEMGU içinde hibrit anahtar kuruluşu ve resmî vektör doğrulaması açık.

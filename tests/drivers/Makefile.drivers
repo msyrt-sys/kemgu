@@ -3368,3 +3368,7 @@ dalga66-ilkel: dalga66-defter
 .PHONY: dalga66-defter
 dalga66-defter:
 	@python3 -B tests/drivers/gizli/defter.py
+
+.PHONY: dalga66-hibrit
+dalga66-hibrit:
+	@python3 -B tests/drivers/gizli/hibrit.py

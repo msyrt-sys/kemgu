@@ -120,3 +120,18 @@ aktarımları ve geçici ARM çekirdeğinde ret ve kesinti örneklerini sınar.
 Konak kayıtlı UDP yüklerini test girdilerinden yeniden üretir ve
 alıcıdaki baytları FAT üzerinden okur. Girdi olarak ekran görüntüsü
 veya önceki koşunun şifreli çıktısı kullanılmaz.
+
+## Yerel hibrit PSK deneyi
+
+`make -f tests/drivers/Makefile.drivers dalga66-hibrit` için JDK 25
+ve keytool gerekir. İki süreç yalnız 127.0.0.1 üzerinde TLS 1.3 ve
+X25519MLKEM768 ile anlaşır. Geçici PKCS12 kimlikleri ve önceden
+doğrulanmış karşılıklı sertifikalar kullanılır. TLS oturumundan
+`EXPORTER-KEMGU-Gizli-Hat-v1` etiketiyle 48 bayt alınır. İki çıktı da
+`hat.psk` biçimindedir. Dosyalar karşılaştırıldıktan sonra deneme
+dizini silinir. Bu deney yüz yüze PSK taşımayı gerektirmez. Sertifikaları
+doğru uçlarla ilişkilendirme gereği devam eder.
+
+Bu bir konak uygulamasıdır. KEMGU konuğunda hibrit TLS yoktur.
+Örnek sertifikalar klasik EC imzalıdır. Kuantuma dayanıklı kimlik
+doğrulaması veya FIPS 203 uygunluğu gösterilmemiştir.
