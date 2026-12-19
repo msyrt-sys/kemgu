@@ -45,3 +45,20 @@ Süreler saniye. İlk sütunlardan sonra her çift toplam süreç duvarı / CPU 
 | C | duzenle | 0,861 | 0,955 | 0,096 |
 | self-host | merhaba | 0,384 | 0,421 | 0,104 |
 | self-host | duzenle | 1,446 | 0,964 | 0,102 |
+
+## 3. Bekleme envanteri
+
+Dalga başlangıcında `tests/qemu/*.py` içindeki doğrudan `sleep` çağrıları, Python AST ile 12 yer. Kapsam ayrı işleyen yerel sunucular ve konuk kâhinleridir. Süre üst sınırı, her koşuda o kadar beklendiği anlamına gelmez.
+
+| Dosya | Sayı | Süre ve karar |
+|---|---:|---|
+| arm_ag_yalitim | 2 | 20 ms aralıklı dosya görünürlüğü ve stream durumu, ortak 10 sn sınır. Dosya görünürlüğü yerine gerçek QMP bağlantısı beklenebilir. |
+| arm_mcs_kahin | 1 | 12 ms sayaç/seri yoklaması, ilerleme şartlı üç dönem sınırı korunur. |
+| bekle | 1 | Genel koşul yoklaması, kalan süreye kırpılıyor. |
+| dalga42_saglam_kahin | 2 | 50 ms arena bekleme (10 sn), 250 ms yük temposu. İlki koşullu, ikincisi deney girdisi. |
+| ag_dayaniklilik | 1 | 500 ms hat kesintisi, deney girdisi. |
+| ag_ntp_kahin, ag_saglamlik_tel | 2 | NTP ve TCP gecikmeleri protokol girdisi. |
+| dalga31_parola_kahin | 1 | 31 saniyelik kilit gözlemi korunur. |
+| dalga43_yuk, dalga47_dayanik | 2 | Yük ve dayanıklılık zaman çizelgesi. |
+
+Kabukta `test/calisma_dizini.sh` 100 ve 50 ms temizlik yoklamaları, koşucuda `kabul.py` 50 ms bellek payı yoklaması. Açılışın sessizlik döngüsü `acilis_karar.py` içindeki uyku parametresini kullanır ve doğrudan çağrı sayısına girmez. Zaman aşımı veya erken QEMU ölümü hata kalır.
