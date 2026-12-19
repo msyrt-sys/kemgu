@@ -59,6 +59,12 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
         eğer sd_taban == 0x3f300000 { pi_yaz(" DURUM "); pi_sayi((sd_oku(48) olarak tam64) & 0xffffffff); }
         pi_satir("");
     }
+    eğer kart == 3 {
+        değişken du: tam32 = du_baslat(d);
+        eğer du == 0 { pi_satir("DWC2 OK"); }
+        değilse eğer du == 28 { pi_satir("DWC2 portlar bos"); }
+        değilse { pi_yaz("DWC2 hata "); pi_sayi(du olarak tam64); pi_satir(""); }
+    }
     pi_kabuk(d,kart,cpu);
 }
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }

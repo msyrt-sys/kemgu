@@ -52,9 +52,12 @@ def acilis(w, imaj):
     sim = semboller(w/'pi.elf')
     assert sim['_start'] == 0x80000
     disk = hazirla(w)
-    with makine(w, imaj, agac(), ['-drive', f'if=sd,format=raw,file={disk}']) as (q, p, seri):
+    with makine(w, imaj, agac(), ['-device', 'usb-kbd', '-drive', f'if=sd,format=raw,file={disk}']) as (q, p, seri):
         ham = bekle('Pi seri', seri.read_bytes, lambda b: b'pi> ' in b, surec=p)
         print(ham.decode(), flush=True)
+        usb = q.call('human-monitor-command', {'command-line': 'info usb'})
+        assert 'Device 0.1, Port 1,' in usb and 'Device 0.2, Port 1.1,' in usb and 'QEMU USB Keyboard' in usb
+        assert b'USB 2 VID 1575 PID 1\r\nUSB SINIF 3\r\nHID KLAVYE\r\nDWC2 OK' in ham
         assert ham.count(b'KEMGU EL') == 1
         # PL011 için 1/64 biriminde böleni konakta üret.
         bol64 = round(48000000*4/115200)
@@ -99,6 +102,7 @@ def acilis(w, imaj):
     with makine(rw, imaj, agac(yaz=True), ['-drive', f'if=sd,format=raw,file={disk}']) as (q, p, seri):
         ham = bekle('Pi RW', seri.read_bytes, lambda b: b'pi> ' in b, surec=p)
         assert b'HS=1 RW' in ham
+        assert b'DWC2 portlar bos' in ham and b'HID KLAVYE' not in ham, ham
         komutlar(q, p, seri, komut, True)
     denetle(disk, True, rw)
     bozuk = w/'bozuk'

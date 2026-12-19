@@ -87,6 +87,7 @@ def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, cok=False, kapali
         aygit('intc@40041000', 'arm,gic-400', 0x40041000, 0x1000, 0x40042000, 0x2000)
         aygit('mmc@7e340000', 'brcm,bcm2711-emmc2', 0x7e340000, 0x100)
     else:
+        aygit('usb@7e980000', 'brcm,bcm2835-usb', 0x7e980000, 0x10000)
         aygit('local@40000000', 'brcm,bcm2836-l1-intc', 0x40000000, 0x100)
         aygit('intc@7e00b200', 'brcm,bcm2835-armctrl-ic', 0x7e00b200, 0x200)
         aygit('mmc@7e300000', 'brcm,bcm2835-sdhci', 0x7e300000, 0x100)
