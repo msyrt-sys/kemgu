@@ -67,3 +67,7 @@ Kart + 271 test, T3 10/10. Geçici dizin 0 → 0. 18 ATLANDI satırı
 ## 12 · Bütçe ve sınır ilişkileri · 11.29 TSİ
 
 Tablolar, 22.844 bayt azami paket, arama belleği, resim ve seçim sınırları denetlendi. Bir fazla seçenek kabul edilince çıkış 2. Köprü 272 geçti.
+
+## 13 · Mimari ve güvenlik belgesi · 11.29 TSİ
+
+T3 kullanım, mimari, sınırlar, güvenlik ve eksikler yazıldı. Dört görsel bağlantısı denetlendi. Var olmayan örnek adı belge kapısını kırdı.

@@ -35,3 +35,10 @@ assert paket <= sinir['BAYT'] < 2**16 + 1
 assert sinir['CEREZ_KONAK'] * (sinir['CEREZ_BAYT'] + 2) <= sinir['FORM_BAYT']
 assert sinir['RESIM_KENAR'] * sinir['RESIM_PIKSEL'] < 2**31
 print('T3 boru üst sınırı', paket)
+
+# Belgeyle dağıtılan ekranlar denetim girdisi değildir.
+resimler = re.findall(r'!\[[^]]*\]\(([^)]+)\)', b)
+assert resimler
+for yol in resimler:
+    assert (Path('belgeler') / yol).is_file(), yol
+print('T3 ekran bağlantıları OK', len(resimler))
