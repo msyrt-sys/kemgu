@@ -66,6 +66,14 @@ paylaşıldığı için belgeye aktarımdan daha küçük sınır uygulanır.
 | YON_SINIR | 5 | Takip edilen yönlendirme |
 | WEB_GECMIS | 16 | Pencere başına adres |
 
+## Tablolar
+
+En çok görünen hücreye sahip satır sütun sayısını belirler. i numaralı
+sütun, iç genişliğin i ile çarpımının sütun sayısına tam bölündüğü
+konumda başlar. Artan pikseller sütunlara dağılır. Bir sonraki satır
+en yüksek hücrenin altından başlar. colspan, rowspan ve içeriğe göre
+otomatik genişlik yoktur.
+
 ## Bilinen eksikler
 
 - Tam CSS biçimlendirmesi yoktur. inline-block yalnız doğrudan metin ve

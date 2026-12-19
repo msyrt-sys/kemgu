@@ -9,7 +9,7 @@ def kopru(*adlar):
 
 OKUYUCU = {
     'dalga60-kutu': kopru('agac', 'kutu'),
-    'dalga60-yerlesim': kopru('blok', 'satir', 'sinir', 'kaydir', 'boya'),
+    'dalga60-yerlesim': kopru('blok', 'satir', 'sinir', 'kaydir', 'boya', 'tablo'),
     'dalga60-ag': kopru('url', 'icerik'),
     'dalga60-envanter': [('T2 sınır tablosu OK [0-9]+$', 1),
                          (r'(kemgu|codegen) T1 [0-9]+ kaynak sıfır tavan OK$', 2)],

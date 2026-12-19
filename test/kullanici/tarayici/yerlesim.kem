@@ -23,7 +23,7 @@ yapı Akim {
     hiz: metin; ara_en: tam32;
 }
 yapı Is {
-    d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan;
+    d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan; sutun: Dizi<tam32>;
 }
 
 işlev satir_bitir(p: &değişken Plan, f: &değişken Akim) {
@@ -101,6 +101,32 @@ işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_e
     eğer sabit_en >= 0 { f.gen = son; }
 }
 
+// Aynı tablodaki bütün satırlar en geniş satırın sütun sayısını
+// kullanır. Örtük tbody ve iç içe tablolarda en yakın tabloyu seç.
+işlev sutunlar(a: Dizi<Kutu>) -> Dizi<tam32> {
+    değişken adet: Dizi<tam32> = [];
+    değişken tablo: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    için k: a {
+        değişken ust: tam32 = i;
+        eğer k.ust >= 0 ve değil metin_esit(k.tur,"table") { ust = tablo[k.ust]; }
+        dizi_ekle(tablo,ust);
+        dizi_ekle(adet,0);
+        eğer metin_esit(k.tur,"table-cell") ve k.ust >= 0 ve metin_esit(a[k.ust].tur,"table-row") {
+            değişken n: tam32 = adet[k.ust]+1;
+            dizi_yaz(adet,k.ust,n);
+            eğer adet[ust] < n { dizi_yaz(adet,ust,n); }
+        }
+        i = i+1;
+    }
+    i = 0;
+    için k: a {
+        eğer metin_esit(k.tur,"table-row") { dizi_yaz(adet,i,adet[tablo[i]]); }
+        i = i+1;
+    }
+    ver adet;
+}
+
 // Kutular ön sırada. Her çağrı kendi alt ağacını tek geçişte tüketir.
 işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Blok {
     değişken ilk: tam32 = t.i;
@@ -113,10 +139,20 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     dizi_ekle(t.p.zemin,Zemin { no:k.kaynak, kutu:b });
     değişken f: Akim = Akim { x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
     değişken pay: tam32 = 0;
+    değişken sutun: tam32 = 0;
+    değişken toplam: tam32 = t.sutun[ilk];
     t.i = t.i+1;
     iken t.i < dizi_boyut(t.a) ve t.a[t.i].ust >= ilk {
         değişken c: Kutu = t.a[t.i];
-        eğer biri(c.tur,"blok anonim list-item table table-row table-cell") {
+        eğer metin_esit(k.tur,"table-row") ve c.ust == ilk ve metin_esit(c.tur,"table-cell") ve sutun < toplam {
+            değişken sol: tam32 = f.en*sutun/toplam;
+            sutun = sutun+1;
+            değişken g: tam32 = f.en*sutun/toplam-sol;
+            değişken hucre: Blok = akis(t,f.x+sol,b.ic.y,g,0);
+            değişken bit: tam32 = hucre.dis.y+hucre.dis.h+hucre.pay;
+            eğer bit > f.y { f.y = bit; }
+            f.bas = dizi_boyut(t.p.harf);
+        } değilse eğer biri(c.tur,"blok anonim list-item table table-row table-cell") {
             satir_bitir(&değişken t.p,&değişken f);
             değişken alt: Blok = akis(t,f.x,f.y,f.en,pay);
             f.y = alt.dis.y+alt.dis.h; pay = alt.pay; f.bas = dizi_boyut(t.p.harf);
@@ -143,7 +179,8 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
 }
 
 genel işlev yerles(d: Belge, r: Stiller, en: tam32) -> Plan {
-    değişken t: Is = Is { d:d, r:r, a:agac(d,r), i:0, p:bos_plan() };
+    değişken t: Is = Is { d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
+    t.sutun = sutunlar(t.a);
     t.p.tani = r.tani;
     eğer en <= 0 veya en > EN { t.p.tani = t.p.tani+1; }
     eğer dizi_boyut(t.a) > 0 ve en > 0 {

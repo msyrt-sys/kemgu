@@ -33,6 +33,7 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     eğer goster(300,"<p>Çay <a href='/'>Git</a></p><li>Elma</li><h1>Abi</h1>","body{padding:4px;background-color:#def}",0) != 0 { ver 2; }
     eğer goster(500,"<div>Çay <a href='x'><span>Git</span></a></div><div class=l>Elma</div><p>Abi</p>","body{padding:4px;background-color:#ddeeff}.l{display:list-item}p{font-size:200%;font-weight:700}",0) != 0 { ver 3; }
     eğer goster(700,"<pre>A&#10;B&#10;C&#10;D&#10;E&#10;F&#10;G&#10;H&#10;I&#10;J</pre>","pre{background-color:#ffe}",2147483647) != 0 { ver 4; }
+    eğer goster(900,"<table><tr><td>A<td>B<td>C<tr><td>D</table>","td{background-color:#def;padding:2px;border:1px solid}",0) != 0 { ver 5; }
     değişken a: tam64 = kag_ayir(64);
     iken sis_olay_bekle(a,1,5000) == 0 { }
     ver 0;

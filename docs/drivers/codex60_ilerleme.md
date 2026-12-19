@@ -117,3 +117,7 @@ her birinden tek başarı satırı silinince denetim reddetti.
 | dalga59-html | 3,84 |
 | dalga59-css | 10,77 |
 | dalga59-ek | 3,72 |
+
+## Ek 1 · Tablolar · 08.20
+
+En geniş satırdan sabit sütun sayısı, kalan pikseller, taşan hücre ve gizli hücre iki araçta geçti. İki QEMU ekranında 3+1 hücreli tablo Python ile eşleşti. Böleni bir artırmak çıkış 2.

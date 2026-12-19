@@ -1,0 +1,21 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ Belge, belge };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::stil::{ hesapla };
+kullan test::kullanici::tarayici::blok::{ dort };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles };
+
+işlev main() -> tam32 {
+    değişken d: Belge = belge(baytlar("<table><tr><td>ABCDEF<td>X<td>Y<tr><td>Z<td hidden>G</table>"));
+    değişken p: Plan = yerles(d,hesapla(d,css(baytlar(""))),100);
+    // Python [100*i//3 for i in range(4)] = [0,33,66,100]. İlk hücre iki satır.
+    değişken bekle: Dizi<metin> = ["0,0,32,16","0,16,16,16","33,0,8,16","66,0,8,16","0,32,8,16"];
+    eğer dizi_boyut(p.satir) != 5 veya p.boy != 48 { yazdir_tam(p.boy); ver 1; }
+    değişken i: tam32 = 0;
+    için s: p.satir {
+        yazdir_metin(dort(s));
+        eğer değil metin_esit(dort(s),bekle[i]) { ver 2; }
+        i = i+1;
+    }
+    ver 0;
+}
