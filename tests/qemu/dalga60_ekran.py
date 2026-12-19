@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageChops
 from bekle import bekle
 from dalga12_kahin import boot
 from dalga43_surec import CEKIRDEK, cekirdek_derle
-from psf_kahin import screendump
+from psf_kahin import screendump, font_yukle, glif_ciz
 from surec_elf import derle
 from surec_imaj import imajlar
 
@@ -18,6 +18,24 @@ def zemin():
     d.rectangle((0, 0, 191, 43), '#ddeeff')
     d.rectangle((8, 8, 183, 35), 'navy')
     d.rectangle((10, 10, 181, 33), '#ffcc33')
+    return im
+
+
+def yazi():
+    im = Image.new('RGB', (192, 112), 'white')
+    ImageDraw.Draw(im).rectangle((0, 0, 191, 72), '#ddeeff')
+    font = font_yukle()
+    for metin, x, y, carp in [('Çay Git', 4, 4, 1), ('• Elma', 4, 20, 1), ('Abi', 4, 36, 2)]:
+        for i, harf in enumerate(metin):
+            bag = y == 4 and i >= 4
+            maske = [0]*128
+            glif_ciz(maske, 8, 16, font, 0, 0, ord(harf), 1, 0)
+            for j in range(16*carp):
+                for k in range(8*carp):
+                    off = j//carp*8
+                    if (maske[off+k//carp] or (carp == 2 and k and maske[off+(k-1)//carp])
+                            or (bag and j == 15)):
+                        im.putpixel((x+i*8*carp+k,y+j), (0, 0, 255 if bag else 0))
     return im
 
 
@@ -32,19 +50,22 @@ def dene(derleyici, ornek=None):
             def oku():
                 g, h, px = screendump(q.f, w/'ekran.ppm', q.response)
                 im = Image.frombytes('RGB', (g, h), px)
-                return im.crop((100, 100, 292, 212))
+                return im
 
             try:
-                im = bekle('T2 yüzeyi', oku, lambda a: a.getpixel((12, 12)) == (255, 204, 51),
+                im = bekle('T2 yüzeyi', oku, lambda a: a.width >= 492 and a.getpixel((300, 100)) == (221, 238, 255),
                            sure=65, aralik=.2, surec=p)
             except AssertionError:
                 print(Path(seri).read_text(encoding='utf-8', errors='replace')[-800:])
                 raise
-            fark = ImageChops.difference(im, zemin()).getbbox()
+            fark = ImageChops.difference(im.crop((100,100,292,212)), zemin()).getbbox()
             assert not fark, ('zemin', fark)
+            im = im.crop((300,100,492,212))
+            fark = ImageChops.difference(im, yazi()).getbbox()
+            assert not fark, ('yazı', fark, im.getpixel(fark[:2]), yazi().getpixel(fark[:2]))
             if ornek:
                 im.save(ornek)
-            print(derleyici, 'T2 QMP zemin OK')
+            print(derleyici, 'T2 QMP zemin ve yazı OK')
 
 
 if __name__ == '__main__':

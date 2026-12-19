@@ -38,3 +38,7 @@ Geçici dizin 0 → 0. ARM ağ ve x86 boru süre uyarıları sürdü.
 ## 6 · Zemin ve kenarlık · 06.45
 
 192×112 GOP alanı iki x86_64 QEMU konuğunda Python ile piksel eşit. Gizli alt ağaç çizilmedi. Sağ kenarı 1 piksel kaydırma farkı (182,8)–(185,36) bulundu.
+
+## 7 · Metin · 06.46
+
+PSF 8×16, Türkçe, iki kat kalın başlık, madde imi ve mavi bağlantı. Her iki QMP görüntüsü Python ile aynı. Alt çizgiyi yukarı taşıma farkı (36,18)–(60,20).

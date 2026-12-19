@@ -1,7 +1,8 @@
-kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur };
+kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur, yuzey_yaz };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::blok::{ Alan, Kenar, kis };
-kullan test::kullanici::tarayici::yerlesim::{ Plan };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf };
+kullan drivers::ekran::psf::{ PsfFont, glif_indeksi };
 
 // Saydam renk dolgu üretmez. T1 yalnız küçük harfli doğrulanmış renk verir.
 genel işlev rgb(s: metin) -> tam32 {
@@ -57,4 +58,44 @@ genel işlev zemin_ciz(c: Yuzey, p: Plan, r: Stiller, kay: tam32, yuk: tam32) {
             }
         }
     }
+}
+
+// Mevcut PSF yazı tipi 8×16. Ölçekleme en yakın komşu ile yapılır.
+işlev glif(c: Yuzey, font: PsfFont, h: Harf, y: tam32, renk: tam32) {
+    değişken no: tam32 = -1;
+    eşleş glif_indeksi(font,h.kod) {
+        değer(i) => { no = i; }
+        hiç => { eşleş glif_indeksi(font,63) { değer(j) => { no = j; } hiç => { ver; } } }
+    }
+    değişken a: Alan = h.alan;
+    değişken boy: tam32 = a.h;
+    eğer h.kalin { boy = boy-1; }
+    değişken j: tam32 = 0;
+    iken j < boy {
+        değişken b: tam32 = font.veri[font.veri_ofseti+no*font.glif_bayt+j*16/boy] olarak tam32;
+        değişken i: tam32 = 0;
+        iken i < a.g {
+            eğer (b & (128 >> (i*8/a.g))) != 0 {
+                yuzey_yaz(c,a.x+i,y+j,renk);
+                eğer h.kalin ve i+1 < a.g { yuzey_yaz(c,a.x+i+1,y+j,renk); }
+            }
+            i = i+1;
+        }
+        j = j+1;
+    }
+    eğer h.bag >= 0 { yuzey_doldur(c,a.x,y+a.h-1,a.g,1,renk); }
+}
+
+genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: tam32) -> tam32 {
+    zemin_ciz(c,p,r,kay,yuk);
+    eğer font.genislik != 8 veya font.yukseklik != 16 { ver 0; }
+    değişken adet: tam32 = 0;
+    için h: p.harf {
+        değişken y: tam32 = h.alan.y-kay;
+        eğer y < yuk ve y+h.alan.h > 0 {
+            değişken renk: tam32 = rgb(r.liste[h.no].alan[1]);
+            eğer renk >= 0 { glif(c,font,h,y,renk); adet = adet+1; }
+        }
+    }
+    ver adet;
 }
