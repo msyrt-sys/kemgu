@@ -24,3 +24,11 @@ def derle(w, derleyici):
                     '-o', w/'pi.elf'], check=True)
     subprocess.run(['llvm-objcopy', '-O', 'binary', w/'pi.elf', w/'kernel8.img'], check=True)
     return w/'kernel8.img'
+
+
+def paketle(imaj, dizin):
+    import shutil
+    dizin.mkdir(exist_ok=True)
+    for kaynak in (imaj, Path('boot/rpi/config.txt'), Path('boot/rpi/dosyalar.txt')):
+        shutil.copyfile(kaynak, dizin/kaynak.name)
+    return dizin/'kernel8.img'

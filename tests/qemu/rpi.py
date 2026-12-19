@@ -12,7 +12,7 @@ from bekle import bekle, qmp_baglan
 from calisma_dizini import calisma_dizini
 from dalga12_kahin import Qmp
 from rpi_birim import dene
-from rpi_derle import derle
+from rpi_derle import derle, paketle
 from rpi_dtb import agac
 from smp_kahin import bellek, semboller, sayac
 
@@ -68,6 +68,12 @@ def sinama():
             w = Path(td)
             dene(w, derleyici)
             imaj = derle(w, derleyici)
+            paket = w/'rpi'
+            imaj = paketle(imaj, paket)
+            assert {p.name for p in paket.iterdir()} == {'kernel8.img', 'config.txt', 'dosyalar.txt'}
+            ayar = (paket/'config.txt').read_text(encoding='ascii').splitlines()
+            assert {'arm_64bit=1', 'enable_uart=1', 'kernel=kernel8.img', 'uart_2ndstage=1',
+                    'init_uart_clock=48000000', 'dtoverlay=disable-bt'} <= set(ayar)
             if shutil.which('qemu-system-aarch64'):
                 acilis(w, imaj)
             else:
@@ -75,4 +81,10 @@ def sinama():
 
 
 if __name__ == '__main__':
-    sinama()
+    if sys.argv[1:] == ['--imaj']:
+        with calisma_dizini(prefix='pi-', soket=False) as td:
+            print(paketle(derle(Path(td), 'build/kemgu'), Path('build/rpi')))
+    elif len(sys.argv) == 1:
+        sinama()
+    else:
+        sys.exit('rpi.py [--imaj]')
