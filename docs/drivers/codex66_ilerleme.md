@@ -17,3 +17,4 @@ RFC 5869 A.1–3 ara ve son değerleri, SHA-256 abc, farklı boy,
 ilk/orta/son bayt, 8161 bayt reddi ve yapı denetimi geçti.
 Fark birikimini silince çalıştırma rc=7, erken dönüş eklenince yapı rc=1.
 Vektör testleri artık ağ köprüsünün otomatik listesinde.
+Seçici 6 hedef, rc=0 · 00.03
