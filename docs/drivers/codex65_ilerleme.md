@@ -26,3 +26,6 @@ Her seçici önceki bölümün son commit'ini taban alır.
   Seçici 8 hedef, rc=0 · 21.32
 
 - **8** · VGA ve klavye olmadan ses raporu 129 bayt, donanım raporu 6.957 bayt. İki derleyicide seri çıktı FAT ile aynı. Donanımdan HDA çağrısı silinince eksik rapor yakalandı, rc=1.
+  Seçici 5 hedef, rc=0 · 21.34
+
+- **9** · G6 için kılavuzdaki Python örneği 22.050 stereo çerçeve üretti. WAV başlığı ve iki IOC hesabı doğrulandı. Ton için 14 yerine 13 yazınca rc=1.
