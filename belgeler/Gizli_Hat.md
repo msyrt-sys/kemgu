@@ -135,3 +135,13 @@ doğru uçlarla ilişkilendirme gereği devam eder.
 Bu bir konak uygulamasıdır. KEMGU konuğunda hibrit TLS yoktur.
 Örnek sertifikalar klasik EC imzalıdır. Kuantuma dayanıklı kimlik
 doğrulaması veya FIPS 203 uygunluğu gösterilmemiştir.
+
+## İzinli durum sorgusu
+
+B'de `gizli kabuk dinle 6600 durum`, A'da
+`gizli kabuk 192.0.2.2 6600 durum` kullanın. Yalnız PSK kipinde,
+yeni oturum başına tek bir `durum` isteği kabul edilir. İki yönde
+tür 3 çerçeveleri, ayrı trafik anahtarları ve sıfırıncı sıra kullanılır.
+Yanıtta yalnız son aktarımın sıra bilgisi, ret toplamı ve son neden
+yer alır. Örneğin `GIZLI es sira ret neden 1025 0 0`. İzin listesinde
+başka bir komut yoktur. Gelen metin yerel komut yorumlayıcısına verilmez.

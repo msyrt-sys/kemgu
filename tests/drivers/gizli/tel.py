@@ -54,5 +54,14 @@ def dogrula(kayit, defter, psk, veri):
                     beklenen = h+ChaCha20Poly1305(k).encrypt(struct.pack('<IQ', 0, no), b, h)
                 assert next(tel) == beklenen, (kip, tur, no)
                 assert next(tel) == beklenen[-16:], (kip, tur, no, 'akış yanıtı')
-    assert len(katkilar) == 4 and next(tel, None) is None
-    print('UDP 2054 çerçeve, akış yanıtları ve iki oturum OK')
+    a, b = next(tel), next(tel)
+    assert a[:21] == b'KGN1\0'+psk[:16] and b[:21] == b'KGN1\1'+psk[:16]
+    katkilar.update((a[21:], b[21:53]))
+    kok = hkdf(psk[16:], b'KG1-PSK'+psk[:16], a[21:]+b[21:53])
+    assert b[53:] == hkdf(kok, b'KG1-CONFIRM')
+    for yon, veri in enumerate((b'durum', struct.pack('<QQQ', 1025, 0, 0))):
+        h = struct.pack('<2sBBBBxx16sQII', b'KG', 1, 2, yon, 3, psk[:16], 0, 0, len(veri))
+        k = hkdf(kok, b'KG1-DATA'+bytes([yon])+bytes(4))
+        assert next(tel) == h+ChaCha20Poly1305(k).encrypt(struct.pack('<IQ', yon, 0), veri, h)
+    assert len(katkilar) == 6 and next(tel, None) is None
+    print('UDP 2054 çerçeve, akış yanıtları ve üç PSK oturumu ile durum sorgusu OK')

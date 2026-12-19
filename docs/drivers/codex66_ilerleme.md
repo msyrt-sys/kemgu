@@ -144,3 +144,10 @@ sertifika ve oturumdan türetilen 48 bayt. Başka eş sertifikasıyla
 iki süreç de reddetti ve dosya oluşmadı. İstemci sertifikası zorunluluğu
 kaldırılınca sınama rc=1. FIPS 203 resmî vektörleri bulunmadı.
 Seçici 6 hedef, rc=0 · 02.06
+
+## Ek 2. Tek izinli durum sorgusu
+
+Yalnız PSK, iki tarafta da açıkça onaylanan tek bir `durum` sorgusu.
+Her yönde ayrı anahtar ve tür 3 çerçevesi konakta üretildi.
+Genel komut çalıştırılmaz. OTP, farklı ad ve ek argüman reddedildi.
+İzin kontrolünü kaldırınca ARM yanlış adla dinlemeye geçti, test rc=1.

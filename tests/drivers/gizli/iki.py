@@ -41,6 +41,8 @@ def iki(w, imaj):
             for kip in ('otp', 'psk'):
                 g('gizli sec ' + kip + ' a', 'GIZLI secildi')
                 a('gizli sec ' + kip + ' b', 'GIZLI secildi')
+                if kip == 'otp':
+                    a('gizli kabuk dinle 6600 durum', 'GIZLI sorgu PSK gerektirir')
                 isim = 'ornek.bin' if kip == 'otp' else 'ters.bin'
                 mesaj = 'Merhaba' if kip == 'otp' else 'Selam'
                 for ad, kaynak, n in [('gonder', mesaj, len(mesaj)), ('dosya', '/diskler/usb0p2/veri/'+isim, len(veri))]:
@@ -61,6 +63,13 @@ def iki(w, imaj):
                     else:
                         assert fat.get('/GIZLI/alindi.bin') == (veri if kip == 'otp' else ters)
                     print(kip, ad, 'FAT OK', n, flush=True)
+            a('gizli kabuk dinle 6600 dosya', 'GIZLI izin yok')
+            g('gizli kabuk 192.0.2.2 6600 durum ek', 'GIZLI izin yok')
+            hazir = threading.Event()
+            gelecek = havuz.submit(a, 'gizli kabuk dinle 6600 durum', 'GIZLI durum paylasildi', 45, hazir)
+            assert hazir.wait(15)
+            g('gizli kabuk 192.0.2.2 6600 durum', 'GIZLI es sira ret neden 1025 0 0')
+            gelecek.result()
     dogrula(w/'ag.pcap', sol['A.kgd'], psk, veri)
     a = Fat(disk.read()).get('/GIZLI/A.kgd')
     b = Fat(hedef.read()).get('/GIZLI/B.kgd')

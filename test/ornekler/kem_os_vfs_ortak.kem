@@ -2618,7 +2618,7 @@ kullan drivers::kripto::gizli_hat::{ GizliYon, gh_yon, gh_yaz, gh_ac, gh_denetle
 kullan drivers::kripto::gizli_oturum::{ gh_oturum, gh_anahtar };
 kullan drivers::kripto::gizli_kdf::{ kripto_sil, kripto_esit_sabit, kripto_hkdf };
 kullan drivers::ag::tls_bayt::{ tls_metin, tls_ekle, tls_es, tls_acik };
-kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, bayt_sifir } olarak gb;
+kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, oku_le64, yaz_le64, bayt_sifir } olarak gb;
 kullan drivers::disk::crc32::{ crc32 } olarak gs;
 
 yapı GizliAg {
@@ -2970,7 +2970,14 @@ işlev gizli_komut(d: &değişken KabukDisk,alan: tam64,arg: metin) -> sonuç<ma
         }
         ver tamam(doğru);
     }
-    eğer değil al ve değil dosya ve değil bm_esit(ad,"gonder") { ver hata("GIZLI komut"); }
+    değişken sorgu: mantıksal=bm_esit(ad,"kabuk");
+    eğer sorgu {
+        eğer kip!=2 { ver hata("GIZLI sorgu PSK gerektirir"); }
+        kes=kd_bosluk(x);
+        al=bm_esit(kd_bas(x,kes),"dinle");
+        eğer al { x=kd_kalan(x,kes); }
+    }
+    eğer değil sorgu ve değil al ve değil dosya ve değil bm_esit(ad,"gonder") { ver hata("GIZLI komut"); }
     değişken ip: tam64=0;
     değişken veri: Dizi<dtam8> =[];
     değişken yon: tam32=rol;
@@ -2990,8 +2997,9 @@ işlev gizli_komut(d: &değişken KabukDisk,alan: tam64,arg: metin) -> sonuç<ma
         port=port*10+r;
         i=i+1;
     }
-    eğer port<1 veya port>65535 veya (al ve kes!=metin_uzunluk(x)) { ver hata("GIZLI port"); }
+    eğer port<1 veya port>65535 veya (al ve değil sorgu ve kes!=metin_uzunluk(x)) { ver hata("GIZLI port"); }
     x=kd_kalan(x,kes);
+    eğer sorgu ve değil bm_esit(x,"durum") { ver hata("GIZLI izin yok"); }
     eğer dosya {
         eşleş kd_yol(d,x) { hata(e)=>{ver hata(e);} tamam(y)=>{
             eşleş kv_tum(d,y,1048576) { hata(e)=>{ver hata(e);} tamam(b)=>{veri=b;} }
@@ -3008,10 +3016,10 @@ işlev gizli_komut(d: &değişken KabukDisk,alan: tam64,arg: metin) -> sonuç<ma
         değişken el: sonuç<Dizi<sabitsüre<dtam8>>,metin> =gizli_el(&değişken a,&f,&s,al);
         eğer kip==2 { gizli_temizle(f.bas); }
         eşleş el { hata(e)=>{gizli_reddet(2); ver hata(e);} tamam(kok)=>{
-            değişken sonuc: sonuç<mantıksal,metin> =gizli_aktar(d,&değişken a,&değişken f,&değişken s,kok,al,dosya,veri);
+            değişken sonuc: sonuç<mantıksal,metin> =gizli_islem(d,&değişken a,&değişken f,&değişken s,kok,al,dosya,veri,sorgu);
             gizli_temizle(f.pad);
             kripto_sil(kok);
-            güvensiz { gizli_son_sira=s.sira; }
+            eğer değil sorgu { güvensiz { gizli_son_sira=s.sira; } }
             ver sonuc;
         } }
     } }
@@ -3041,4 +3049,64 @@ işlev gizli_birak(n: GizliNokta) {
         *boy=n.boy;
         *adet=n.adet;
     }
+}
+
+// Yalnız bir durum sorgusu. Komut yorumlayıcısına giriş verilmez.
+// Her iki uç da yerel kabuktan o sorguyu açıkça seçmiş olmalıdır.
+işlev gizli_durum_yaz(a: &değişken GizliAg,s: &değişken GizliYon,kok: Dizi<sabitsüre<dtam8>>,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eşleş gh_anahtar(kok,s.yon,0) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        değişken r: sonuç<Dizi<dtam8>,metin> =gh_yaz(s,3,b,k);
+        kripto_sil(k);
+        eşleş r { hata(e)=>{ver hata(e);} tamam(t)=>{
+            eğer değil gizli_udp(a,t) { ver hata("GIZLI durum iletilemedi"); }
+            ver tamam(doğru);
+        } }
+    } }
+}
+
+işlev gizli_sorgu(a: &değişken GizliAg,s: &değişken GizliYon,kok: Dizi<sabitsüre<dtam8>>,al: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken cevap: GizliYon=gh_yon(2,1-s.yon,s.kimlik,0);
+    değişken istek: Dizi<dtam8> =tls_metin("durum");
+    eğer değil al {
+        eşleş gizli_durum_yaz(a,s,kok,istek) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    }
+    değişken gelen: GizliYon=cevap;
+    eğer al { gelen=gh_yon(2,s.yon,s.kimlik,0); }
+    değişken t: Dizi<dtam8> =gizli_bekle(a,30000);
+    değişken kod: tam32=gh_denetle(&gelen,t);
+    eğer kod!=0 { gizli_reddet(kod); ver hata("GIZLI baslik reddi"); }
+    eğer t[5]!=3 veya gb::oku_le64(t,24)!=0 { gizli_reddet(1); ver hata("GIZLI sorgu bicimi"); }
+    eşleş gh_anahtar(kok,gelen.yon,0) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        değişken r: sonuç<Dizi<dtam8>,metin> =gh_ac(&değişken gelen,t,k);
+        kripto_sil(k);
+        eşleş r {
+            hata(e)=>{gizli_reddet(8); ver hata(e);}
+            tamam(b)=>{
+                eğer al {
+                    eğer değil kripto_esit_sabit(gh_gizle(b,0,dizi_boyut(b)),gh_gizle(istek,0,5)) {
+                        gizli_reddet(1); ver hata("GIZLI izin yok");
+                    }
+                    değişken v: Dizi<dtam8> =gb::bayt_sifir(24);
+                    güvensiz {
+                        gb::yaz_le64(v,0,gizli_son_sira);
+                        gb::yaz_le64(v,8,gizli_son_ret);
+                        gb::yaz_le64(v,16,gizli_son_neden olarak tam64);
+                    }
+                    eşleş gizli_durum_yaz(a,&değişken cevap,kok,v) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
+                    ekran_cift_yaz("GIZLI durum paylasildi");
+                } değilse {
+                    eğer dizi_boyut(b)!=24 { gizli_reddet(1); ver hata("GIZLI yanit boyu"); }
+                    ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("GIZLI es sira ret neden",
+                        gb::oku_le64(b,0)),gb::oku_le64(b,8)),gb::oku_le64(b,16)));
+                }
+                ver tamam(doğru);
+            }
+        }
+    } }
+}
+
+işlev gizli_islem(d: &değişken KabukDisk,a: &değişken GizliAg,f: &değişken GizliDosya,s: &değişken GizliYon,
+        kok: Dizi<sabitsüre<dtam8>>,al: mantıksal,dosya: mantıksal,b: Dizi<dtam8>,sorgu: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer sorgu { ver gizli_sorgu(a,s,kok,al); }
+    ver gizli_aktar(d,a,f,s,kok,al,dosya,b);
 }
