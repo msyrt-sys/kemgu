@@ -13438,11 +13438,46 @@ işlev acilis_asama(adim: tam32) {
     güvensiz { kd_esp_asama_maskesi=kd_esp_asama_maskesi|(1<<adim); }
     acilis_goster(adim,0);
 }
+// Ortak blok tarayıcısı yalnız DET=3 portları kurar. Boş portu
+// zaman aşımı sayan eski toplu uyarı yerine her uygulanan portu değerlendir.
+işlev kd_ahci_portlari() -> mantıksal {
+    eğer uefi_surucu_kapali(4) { ver doğru; }
+    değişken hepsi_bagli: mantıksal=doğru;
+    için bdf: kem_pci_islevler() {
+        eğer pci_surucu(kem_pci_oku32(bdf,0),kem_pci_oku32(bdf,8)>>8)==PCI_AHCI {
+            değişken bar: tam64=ag_pci_pencere(bdf,5,0,384);
+            eğer bar==0 { bm_yaz("AHCI BAR eslenmedi"); güvensiz { bd_ahci_acilis_izin=yanlış; } ver yanlış; }
+            kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|2);
+            değişken pi: tam64=kem_mmio_oku32(bar+12);
+            değişken port: tam32=0;
+            değişken bagli: mantıksal=yanlış;
+            iken port<32 {
+                eğer (pi&((1 olarak tam64)<<port))!=0 {
+                    değişken ssts: tam64=bar+296+(port olarak tam64)*128;
+                    değişken det: tam64=kem_mmio_oku32(ssts)&15;
+                    değişken tur: tam32=0;
+                    iken det==1 ve tur<100 {
+                        kem_bekle_us(1000); tur=tur+1; det=kem_mmio_oku32(ssts)&15;
+                    }
+                    değişken ad: metin=kd_tamsayi("AHCI port",port olarak tam64);
+                    eğer det==0 veya det==4 { bm_yaz(metin_birlestir(ad," bos")); }
+                    değilse eğer det==3 { bagli=doğru; }
+                    değilse eğer det==1 { bm_yaz(metin_birlestir("KABUK HATA ahci PxSSTS zaman asimi ",ad)); }
+                    değilse { bm_yaz(kd_tamsayi(metin_birlestir(ad," DET"),det)); }
+                }
+                port=port+1;
+            }
+            eğer değil bagli { hepsi_bagli=yanlış; }
+        }
+    }
+    ver hepsi_bagli;
+}
 işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) -> sonuç<mantıksal,metin> {
     değişken diskler: Dizi<BlokDonanim> = [];
     değişken erken: seçimlik<Dizi<BlokDonanim>> = hiç;
     değişken usb_tani: mantıksal=xb!=0 ve uefi_usb_tani_esp();
-    eğer uefi_mi() ve değil usb_tani { erken=değer(diskler); }
+    değişken erken_uyar: mantıksal=uefi_mi() ve kd_ahci_portlari();
+    eğer uefi_mi() ve değil usb_tani ve erken_uyar { erken=değer(diskler); }
     eğer xb != 0 { eşleş bd_xsur_ortak(xb,x,erken) { hata(e) => { ver hata(e); } tamam(v) => { } }
         eşleş bh_hublari_kur(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     }
@@ -13461,10 +13496,13 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
             eğer ag_adayi { bm_yaz("UYARI desteklenmeyen USB ag aygiti"); }
         } }
         eğer xb!=0 ve uefi_mi() {
+            eğer değil usb_tani ve değil erken_uyar {
+                eşleş bd_sabit_bul(diskler,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            }
             eşleş bd_usb_diskleri(x,xb,diskler) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
             eğer dizi_boyut(diskler)==0 { bm_yaz("KABUK HATA disk bulunamadi"); }
             d.aygitlar=diskler;
-        } değilse { eşleş bd_bul(x,xb,uefi_mi()) { hata(e)=>{ver hata(e);} tamam(xs)=>{d.aygitlar=xs;} } }
+        } değilse { eşleş bd_bul(x,xb,erken_uyar) { hata(e)=>{ver hata(e);} tamam(xs)=>{d.aygitlar=xs;} } }
         eşleş kd_bagla(&değişken d) { hata(e) => { ver hata(e); } tamam(v) => { } }
         eğer usb_tani {
             değişken bit: tam64=0;
@@ -13477,7 +13515,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
             }
             eğer bit!=0 { kd_acilis_surucu_esp(&değişken d,11,bit); }
             değişken ilk: tam32=dizi_boyut(d.aygitlar);
-            eşleş bd_sabit_bul(d.aygitlar,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş bd_sabit_bul(d.aygitlar,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
             eğer dizi_boyut(d.aygitlar)>ilk {
                 eşleş kd_bagla_bas(&değişken d,ilk) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
             }

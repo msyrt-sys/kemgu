@@ -9,7 +9,7 @@ from surec_kahin import SurecConsole
 DURUMLAR = {
     "disksiz": (dict(yalniz_firmware_diski=True), "KABUK HATA disk bulunamadi"),
     "xhci-yok": (dict(xhci=False, acilis="nvme"), "KABUK HATA xhci denetleyici yok"),
-    "sata-bos": (dict(sata_takili=False), "KABUK HATA ahci PxSSTS zaman asimi"),
+    "sata-bos": (dict(sata_takili=False), "AHCI port 0 bos"),
     "nvme-bos": (dict(nvme_ns=False), "KABUK HATA nvme"),
     "usb-cikar-klavye": ({"klavye": "usb"}, "KABUK HATA usb bellek cikarildi"),
     "usb-cikar": ({}, "KABUK HATA usb bellek cikarildi"),
@@ -30,6 +30,8 @@ def kos(dizin, durum):
             konsol.run("ls /diskler/usb0p2/notlar", (hata + "\n").encode())
         else:
             satirlar = ser.read_text(encoding="utf-8", errors="replace").splitlines()
+            if durum == "sata-bos":
+                assert not any("ahci PxSSTS zaman asimi" in s for s in satirlar)
             assert any(s == hata or s.startswith(hata + " ") for s in satirlar), satirlar
         if durum == "disksiz":
             q.call('device_del', {'id':'devir'})

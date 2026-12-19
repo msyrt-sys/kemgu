@@ -34,3 +34,7 @@ G6 seri hattı ve diğer HDA aygıtları için çekirdek günlüğü ayrıldı. 
 ### 6 ve 7 için yardım düzeltmesi
 
 Kılavuz dizini güncellendiğinde ayrı kabuk yardım verisi eski kaldı. Bölüm 6 seçicisi belge15 ile rc 2 verdi. dalga27_yardim.py --yaz ile ürettim. 5. bölüm tabanından iki bölümü yeniden ölçüyorum.
+
+## 8 · 16.21
+
+DET 0/4 boş, DET 1 en çok 100 yoklama, DET 3 bağlı. Ortak blok kaynağı değiştirilmedi. QMP ile tüm boş portlar ve çalışan kabuk iki derleyicide doğrulandı. DET 0 çıkarılınca rc 1.

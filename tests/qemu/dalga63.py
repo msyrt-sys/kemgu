@@ -61,6 +61,27 @@ def pci(w):
     assert any(s.startswith('HDA_CODEC ') for s in satirlar)
 
 
+def ahci(w):
+    from surec_imaj import imajlar
+    usb, nvme, sata = imajlar(w, {})
+    with boot(w, usb[0], nvme, sata, sata_takili=False, qemu_ek=('-nic', 'none')) as (q, p, ser):
+        c = Console(w, q, p, ser)
+        a, = [a for a in q.call('query-pci')[0]['devices'] if a['class_info']['class'] == 0x106]
+        bar, = [r['address'] for r in a['regions'] if r['bar'] == 5]
+        def oku(ofs):
+            s = q.call('human-monitor-command', {'command-line': f'xp /1wx {bar+ofs:#x}'})
+            return int(s.rsplit(':', 1)[1], 16)
+        pi = oku(12)
+        bos = [i for i in range(32) if pi >> i & 1 and oku(296+128*i) & 15 in (0, 4)]
+        assert bos and len(bos) == pi.bit_count(), (pi, bos)
+        s = ser.read_bytes()
+        assert b'ahci PxSSTS zaman asimi' not in s
+        for no in bos:
+            assert s.splitlines().count(f'AHCI port {no} bos'.encode()) == 1
+        c.run('echo yasiyor', b'yasiyor\n')
+        c.shutdown()
+
+
 def wav(w):
     from dalga29_ses_kahin import olc
     from surec_imaj import imajlar
@@ -148,5 +169,5 @@ if __name__ == '__main__':
             kaynak = w / CEKIRDEK.name
             kaynak.write_text((deney if kip == 'akis' else hdmi)(CEKIRDEK.read_text(encoding='utf-8')), encoding='utf-8')
         cekirdek_derle(w, sys.argv[1], kaynak)
-        {'pci': pci, 'akis': akis, 'kodek': kodek, 'wav': wav}[kip](w)
+        {'pci': pci, 'akis': akis, 'kodek': kodek, 'wav': wav, 'ahci': ahci}[kip](w)
         print('DALGA63', kip, 'OK', sys.argv[1])
