@@ -169,3 +169,37 @@ geçti. 7aa5ca02 ile liste ekranı da yeniden üretildi. Her iki lexer
 | dalga62-etkilesim | 445.17 | %100.0 | 0 | Tam |
 | dalga62-konak | 83.57 | %100.0 | 0 | Tam |
 | dalga62-olcum | 25.23 | %100.0 | 0 | Tam |
+
+## Son tam takım
+
+9676b364 üzerindeki ekran ve ilerleme güncellemesinde
+`make test_secili TABAN=7aa5ca02` iki kapı seçti, rc 0.
+Dalga 61 ana dala #488 ile girdi. `git merge origin/main` ile
+f8de9f35 çakışmasız birleşti. Birleştirme commit'i a8bc66ed.
+
+Spark, 19.12.2026 15.09–15.37, yerel
+`make -k -j10 --output-sync=target test_tumu_olcum` rc 0.
+265 kapı, 27 dk 19 sn. Köprü kartı ve 291 test geçti. Günlük
+denetiminde T3 12/12, T4 18/18, eksik veya yinelenen sonuç yok.
+Geçici dizin 0 → 0. ATLANDI ifadelerinin dağılımı ara takımla aynı.
+Tam takım iki kez çalıştırıldı. Sonraki onay entegrasyon betiğine ait.
+
+Süre uyarıları aşağıdadır. Bunlar zaman raporundan alınmıştır.
+Derleme belleği ve süre tavanları değişmedi.
+
+| Kapı veya grup | Ölçülen sn | Bütçe sn |
+|---|---:|---:|
+| calistir_kem_os_arm_ag | 411,603 | 60 |
+| calistir_bm_x86_boru | 346,797 | 179 |
+| calistir_cekirdek_onbellek | 165,133 | 138 |
+| calistir_bm_x86_apic | 1015,870 | 412 |
+| calistir_bm_x86_cok_surec_cocuk | 909,510 | 408 |
+| calistir_bm_x86_ekran_fare | 683,202 | 667 |
+| calistir_bm_x86_kaynak_cocuk | 868,791 | 533 |
+| calistir_bm_x86_kaynak_editor | 801,928 | 600 |
+| calistir_bm_x86_v1_tam | 567,291 | 566 |
+
+Kapsam denetimi origin/main karşısında 71 yolu kabul etti. Bunlardan
+biri a7372aee ile gelen görev dosyasıdır. Bu dosya değiştirilmedi.
+Genel test-drivers içinde kapsam dışı eski SSH hedefleri bulunduğundan
+doğrudan tarayıcı kapıları kullanıldı.
