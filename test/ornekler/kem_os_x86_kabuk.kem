@@ -8485,6 +8485,8 @@ işlev hda_rapor(satirlar: Dizi<metin>) {
                     değişken durum: metin=" EAPD yok";
                     eğer (pin.pin&65536)!=0 { durum=" EAPD destekli"; }
                     dizi_ekle(satirlar,metin_birlestir(kd_tamsayi("HDA_PIN",pin.no olarak tam64),durum));
+                    dizi_ekle(satirlar,hda_akis_raporu());
+                    güvensiz { dizi_ekle(satirlar,kd_tamsayi("HDA_SEVIYE",hda_seviye olarak tam64)); }
                 }
             }
         }
@@ -11996,8 +11998,6 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer bm_esit(arg,"rapor") {
             değişken satirlar: Dizi<metin> = [];
             hda_rapor(satirlar);
-            dizi_ekle(satirlar,hda_akis_raporu());
-            güvensiz { dizi_ekle(satirlar,kd_tamsayi("HDA_SEVIYE",hda_seviye olarak tam64)); }
             için s: satirlar { ekran_cift_yaz(s); }
             ver tamam(doğru);
         }

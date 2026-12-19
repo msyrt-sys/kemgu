@@ -23,3 +23,6 @@ Her seçici önceki bölümün son commit'ini taban alır.
   Seçici 7 hedef, rc=0 · 21.29
 
 - **7** · 115200 varsayılan UART, 65.529 baytlık satır ve karışık LF/CRLF içeren 65.536 bayt dosya iki derleyicide birebir geçti. CRLF kapatılınca hazır satırı zaman aşımı, rc=1.
+  Seçici 8 hedef, rc=0 · 21.32
+
+- **8** · VGA ve klavye olmadan ses raporu 129 bayt, donanım raporu 6.957 bayt. İki derleyicide seri çıktı FAT ile aynı. Donanımdan HDA çağrısı silinince eksik rapor yakalandı, rc=1.
