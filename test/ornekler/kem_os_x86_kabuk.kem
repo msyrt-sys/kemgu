@@ -8264,9 +8264,29 @@ küresel değişken ses_hda_pci: tam32=0;
 küresel değişken ses_hda_hata: tam32=0;
 küresel değişken ses_ac97_pci: tam32=0;
 
+// Seçilen çıkıştan sonra diğer adaylar da rapora girer. Bir HDMI
+// zaman aşımı seçilmiş analog yolu geçersiz kılmaz.
+işlev hda_adres_raporu(h: &değişken HdaHalkalar,satirlar: Dizi<metin>) {
+    değişken maske: tam32=kem_mmio_oku16(h.bar+14)&32767;
+    değişken a: tam32=0;
+    iken a<15 {
+        eğer (maske&(1<<a))!=0 {
+            değişken s: metin=kd_tamsayi("HDA_ADRES",a olarak tam64);
+            değişken kim: tam64=hda_komut(h,a,0,3840,0);
+            eğer kim<=0 veya kim==4294967295 {
+                dizi_ekle(satirlar,metin_birlestir(s," yanıt yok"));
+            } değilse {
+                s=metin_birlestir(s," yanıt ");
+                dizi_ekle(satirlar,metin_birlestir(s,kd_hex_n(kim,8)));
+            }
+        }
+        a=a+1;
+    }
+}
+
 işlev hda_codec_oku(bar: tam64,
     // CORB ve RIRB aynı sayfayı kullanır. DMA kapatıldıktan sonra sayfa iade edilir.
-    pencere: tekkez<tam64>,tani: mantıksal
+    pencere: tekkez<tam64>,tani: mantıksal,satirlar: Dizi<metin>
 ) -> sonuç<HdaCodec,metin> {
     değişken dma: tam64=kullan(pencere);
     // Sıfırlama ve bütün codec keşfi için ortak süre. Her komut kalan süreyi kullanır.
@@ -8280,6 +8300,7 @@ işlev hda_codec_oku(bar: tam64,
                 hiç=>{sonuc=hata("HDA codec cikis yolu yok");}
                 değer(c)=>{sonuc=tamam(c);}
             }
+            eğer değil tani { hda_adres_raporu(&değişken h,satirlar); }
         }
     }
     eğer değil hda_halkalari_durdur(bar) { ver hata("HDA DMA durdurulamadi"); }
@@ -8288,7 +8309,7 @@ işlev hda_codec_oku(bar: tam64,
     ver sonuc;
 }
 
-işlev hda_kesfet(bdf: tam32,tani: mantıksal) -> sonuç<HdaCodec,metin> {
+işlev hda_kesfet(bdf: tam32,tani: mantıksal,satirlar: Dizi<metin>) -> sonuç<HdaCodec,metin> {
     değişken bar: tam64=ag_pci_pencere(bdf,0,0,4096);
     eğer bar==0 { ver hata("HDA MMIO BAR eslenmedi"); }
     kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|6);
@@ -8301,7 +8322,7 @@ işlev hda_kesfet(bdf: tam32,tani: mantıksal) -> sonuç<HdaCodec,metin> {
     eğer dma==0 { ver hata("HDA DMA sayfasi yok"); }
     // Codec keşfinde CORB ve RIRB sayfası tek sahip üzerinden geri verilir.
     değişken pencere: tekkez<tam64> = tekkez_olustur(dma);
-    eşleş hda_codec_oku(bar,pencere,tani) {
+    eşleş hda_codec_oku(bar,pencere,tani,satirlar) {
         hata(e)=>{
             eğer bm_esit(e,"HDA init zaman asimi") veya bm_esit(e,"HDA DMA durdurulamadi") {
                 kem_mmio_yaz32(bar+32,0); kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
@@ -8316,7 +8337,8 @@ işlev hda_kesfet(bdf: tam32,tani: mantıksal) -> sonuç<HdaCodec,metin> {
 
 işlev ks_ses_kesfet() {
     eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(bdf)=>{
-        eşleş hda_kesfet(bdf,doğru) {
+        değişken bos: Dizi<metin> = [];
+        eşleş hda_kesfet(bdf,doğru,bos) {
             hata(e)=>{
                 güvensiz {
                     eğer bm_esit(e,"HDA MMIO BAR eslenmedi") { ses_hda_hata=1; }
@@ -8343,7 +8365,7 @@ işlev hda_rapor(satirlar: Dizi<metin>) {
     eşleş pci_uygun_aygit(PCI_HDA) {
         hata(e)=>{dizi_ekle(satirlar,"HDA aygit bulunamadi");}
         tamam(bdf)=>{
-            eşleş hda_kesfet(bdf,yanlış) {
+            eşleş hda_kesfet(bdf,yanlış,satirlar) {
                 hata(e)=>{dizi_ekle(satirlar,e);}
                 tamam(c)=>{
                     değişken s: metin=kd_tamsayi("HDA_CODEC",c.adres olarak tam64);
@@ -11715,7 +11737,13 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"ses") {
         değişken ayir: tam32=kd_bosluk(arg);
         eğer bm_esit(kd_bas(arg,ayir),"kaydet") { ver kd_ses_kaydet(d,kd_kalan(arg,ayir)); }
-        eğer değil bm_esit(arg,"dene") { ver hata("ses dene | ses kaydet <yol.wav> <100..2000 ms>"); }
+        eğer bm_esit(arg,"rapor") {
+            değişken satirlar: Dizi<metin> = [];
+            hda_rapor(satirlar);
+            için s: satirlar { ekran_cift_yaz(s); }
+            ver tamam(doğru);
+        }
+        eğer değil bm_esit(arg,"dene") { ver hata("ses rapor | ses dene | ses kaydet <yol.wav> <100..2000 ms>"); }
         eşleş pci_uygun_aygit(PCI_HDA) {
             hata(e)=>{ver ses_ton_cal(1000,250,"AC97 PCM OK");}
             tamam(bdf)=>{ver ses_ton_cal(1000,250,"HDA PCM OK");}

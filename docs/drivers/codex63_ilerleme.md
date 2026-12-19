@@ -22,3 +22,7 @@ Linux eşlemesi uygulamadan önce yazıldı. Yerel Linux başlıkları kullanıl
 ## 5 · 16.15
 
 RUN onayı yapay olarak geciktirildi. İki derleyicide ikişer ses denemesi geçti. Kurtarmayı kapatınca HDA akis SRST zaman asimi ile rc 1. İlk kâhin kapanışta denenen komutları beklenen günlüğe eklemiyordu, tam satır denetimi eklendi.
+
+## 6 · 16.17
+
+ses rapor komutu ve yardım eklendi. Gerçek hda-duplex 0, kimlik 1af40022, yol 3 2. STATESTS deneyinde 2 yanıt vermedi ve iki derleyicide ses dene geçti. Eksik yanıt satırı rc 1.

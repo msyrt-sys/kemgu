@@ -76,6 +76,32 @@ def akis(w):
         c.shutdown()
 
 
+def kodek(w):
+    import re
+    from ag_arac_kahin import komut
+    from surec_imaj import imajlar
+    usb, nvme, sata = imajlar(w, {})
+    ek = ('-nic', 'none', '-audiodev', 'none,id=s', '-device', 'intel-hda,id=h',
+          '-device', 'hda-duplex,audiodev=s')
+    with boot(w, usb[0], nvme, sata, qemu_ek=ek) as (q, p, ser):
+        c = Console(w, q, p, ser)
+        s = komut(c, 'ses rapor')
+        print(s.decode(), flush=True)
+        kim = int(re.search(rb'HDA_CODEC 0 (\d+) ', s)[1])
+        assert f'HDA_ADRES 0 yanıt {kim:08x}\n'.encode() in s
+        assert 'HDA_ADRES 2 yanıt yok\n'.encode() in s and b'HDA_CIKIS 3 2\n' in s
+        c.expected += s
+        c.run('ses dene', b'HDA PCM OK\n')
+        c.shutdown()
+
+
+def hdmi(kod):
+    # Kodek 2 bağlantı bildirir, QEMU'da ise yalnız adres 0 bağlıdır.
+    a = 'kem_mmio_oku16(h.bar+14)&32767;'
+    assert kod.count(a) == 2
+    return kod.replace(a, '(kem_mmio_oku16(h.bar+14)&32767)|4;')
+
+
 def deney(kod):
     # Yalnız ilk RUN onayını geciktir. Sonraki SRST okumaları gerçek aygıttan.
     a = 'eğer (kem_fiz_oku8(sd)&2)==0 { ver doğru; }'
@@ -88,9 +114,9 @@ if __name__ == '__main__':
         w = Path(tmp)
         kip = sys.argv[2] if len(sys.argv) > 2 else 'pci'
         kaynak = CEKIRDEK
-        if kip == 'akis':
+        if kip in ('akis', 'kodek'):
             kaynak = w / CEKIRDEK.name
-            kaynak.write_text(deney(CEKIRDEK.read_text(encoding='utf-8')), encoding='utf-8')
+            kaynak.write_text((deney if kip == 'akis' else hdmi)(CEKIRDEK.read_text(encoding='utf-8')), encoding='utf-8')
         cekirdek_derle(w, sys.argv[1], kaynak)
-        {'pci': pci, 'akis': akis}[kip](w)
+        {'pci': pci, 'akis': akis, 'kodek': kodek}[kip](w)
         print('DALGA63', kip, 'OK', sys.argv[1])
