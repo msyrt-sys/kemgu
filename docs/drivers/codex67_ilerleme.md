@@ -93,3 +93,5 @@ Pi kapısı iki derleyiciyle geçti. Tip kontrolünde 415 geçti,
   gerekenler [bulgular](codex67_bulgular.md) içinde.
 - **14** · Birleştirme sonrası son ölçüm ve kapsam sonuçları kaydedildi. Kapsam mutasyonu 14a altında. Taslak PR için dal codex/dalga67.
   Seçici f7ebfc5b · 2 hedef, rc=0 · 02.00
+
+Toplam yerel çalışma süresi yaklaşık 1 saat 52 dakika (00.08–02.00, kilit beklemeleri dahil).
