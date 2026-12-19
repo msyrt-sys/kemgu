@@ -9,3 +9,5 @@ seçici `make test_secili TABAN=<önceki bölüm sonu>`. Saatler İstanbul.
   Seçici a94c591e · 1 hedef, rc=0 · 00.19
 - **3** · 0x80000 giriş, BSS ve EL2 → EL1. QMP iki derleyicide 134217728 adresindeki gerçek ağacı okudu. X0 kaydını sıfırlama kırmızı.
   Seçici 927a3b8d · 1 hedef, rc=0 · 00.20
+- **4** · C/self, QMP dört CPU, üç release adresi ve MPIDR kaydı doğrulandı. Üçüncü AP atlanınca CPU 3, rc=2.
+  Seçici ca78aa96 · 1 hedef, rc=0 · 00.21
