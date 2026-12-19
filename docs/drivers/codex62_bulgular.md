@@ -30,3 +30,9 @@ karakteri gördü. KEMGU sabitindeki ters eğik çizgi ve n hem testte
 hem uygulamada aynı sonucu verdiğinden konak testi bunu kaçırmıştı.
 Üretim ve birim testi kod_metin(10) kullanıyor. İmaj kâhini Python
 UTF-8 ve LF beklentisini koruyor.
+
+## C62-003 · U+FFFD glifi
+
+QMP beklentisinde soru işareti kullandığım için bozuk UTF-8 ekranı
+eşleşmedi. psf_kahin.font_yukle() ile U+FFFD için glif 4, soru işareti
+için 63 ölçtüm. Kâhin artık doğrudan U+FFFD glifini çiziyor.

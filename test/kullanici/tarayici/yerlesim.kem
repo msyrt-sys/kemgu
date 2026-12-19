@@ -16,14 +16,14 @@ genel yapı Harf {
 genel yapı Zemin { genel son: tam32; genel no: tam32; genel kutu: Blok; }
 genel yapı Aralik { genel ilk: tam32; genel bit: tam32; }
 genel yapı Plan {
-    genel en: tam32; genel sol: tam32; genel bant: Dizi<Aralik>;
+    genel odak: tam32; genel en: tam32; genel sol: tam32; genel bant: Dizi<Aralik>;
     genel bas: tam32; genel son: tam32;
     genel resimler: Dizi<Resim>;
     genel zemin: Dizi<Zemin>; genel satir: Dizi<Alan>; genel harf: Dizi<Harf>;
     genel boy: tam32; genel tani: tam32; genel adim: tam32;
 }
 genel işlev bos_plan() -> Plan {
-    ver Plan { en:0, sol:0, bant:[], bas:-1, son:-1, resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
+    ver Plan { odak:-1, en:0, sol:0, bant:[], bas:-1, son:-1, resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
 }
 yapı Akim {
     x: tam32; y: tam32; en: tam32; bas: tam32; gen: tam32; yuk: tam32;

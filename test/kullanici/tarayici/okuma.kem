@@ -3,7 +3,7 @@ kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur };
 kullan test::kullanici::tarayici::resim::{ Resim };
 kullan test::kullanici::tarayici::form::{ Formlar, bos_form, goster };
-kullan test::kullanici::tarayici::html::{ Akis, tara };
+kullan test::kullanici::tarayici::html::{ Akis, tara, nitelik };
 kullan test::kullanici::tarayici::dom::{ Belge, Dugum, kur, biri };
 kullan test::kullanici::tarayici::css::{ birlestir_css };
 kullan test::kullanici::tarayici::kaynak::{ baytlar, kodlar };
@@ -14,7 +14,7 @@ kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
 kullan test::kullanici::tarayici::butce::{ EN, PUNTO, OKUMA_EN, YAKIN, SEKME, PENCERE_BAYT, PENCERE_ETIKET };
 
-genel yapı Okuma { genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
+genel yapı Okuma { d: Belge; genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
 
 // Dizi, sayfa bölgesinde tutulan tek planı taşır. Boşsa sınır aşıldı.
 genel işlev oku(b: Dizi<dtam8>, taban: metin, en: tam32) -> Dizi<Okuma> {
@@ -94,7 +94,7 @@ genel işlev oku_sutun(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>
     eşleş psf_coz(font_tr16()) {
         hata(e) => { ver a; }
         tamam(f) => {
-            dizi_ekle(a,Okuma { plan:yerles_resimli(d,r,sayfa_eni(d,r,en),resimler), r:r, f:f, liste:baglar(d,taban) });
+            dizi_ekle(a,Okuma { d:d, plan:yerles_resimli(d,r,sayfa_eni(d,r,en),resimler), r:r, f:f, liste:baglar(d,taban) });
         }
     }
     ver a;
@@ -173,4 +173,45 @@ genel işlev bag_sec(o: Okuma, odak: tam32, ilk: tam32, son: tam32) -> metin {
         ilk = ilk+1;
     }
     ver "";
+}
+
+// Form ve bağlantılar aynı görünür glif sırasını paylaşır.
+genel yapı Odak { genel bag: tam32; genel alan: tam32; genel harf: tam32; genel alt: metin; }
+genel işlev odak_sonraki(o: Okuma, f: Formlar, bag: tam32, geri: mantıksal) -> Odak {
+    değişken yok: Odak = Odak { bag:-1, alan:-1, harf:-1, alt:"" };
+    değişken aday: Dizi<Odak> = [];
+    değişken sira: tam32 = -1;
+    değişken once: tam32 = -1;
+    değişken i: tam32 = 0;
+    için h: o.plan.harf {
+        değişken no: tam32 = h.no;
+        eğer h.bag >= 0 { no = h.bag; }
+        eğer no != once {
+            değişken a: Odak = yok;
+            a.harf = i;
+            eğer h.bag >= 0 ve metin_uzunluk(bag_hedef(o,no)) > 0 {
+                a.bag = no;
+                a.alt = nitelik(o.d.agac[h.no].et,"alt");
+            } değilse {
+                değişken j: tam32 = 0;
+                için x: f.alan {
+                    eğer x.no == no ve x.odaklanir { a.alan = j; }
+                    j = j+1;
+                }
+            }
+            eğer a.bag >= 0 veya a.alan >= 0 {
+                eğer (a.bag >= 0 ve a.bag == bag) veya (a.alan >= 0 ve a.alan == f.odak) { sira = dizi_boyut(aday); }
+                dizi_ekle(aday,a);
+            }
+            once = no;
+        }
+        i = i+1;
+    }
+    değişken n: tam32 = dizi_boyut(aday);
+    eğer n == 0 { ver yok; }
+    eğer geri {
+        eğer sira < 0 { sira = 0; }
+        ver aday[(sira+n-1)%n];
+    }
+    ver aday[(sira+1)%n];
 }

@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/odak": "<p>Odak</p><a href='hedef'>Git</a> <a href='son'><img alt='Şekil'></a>",
     "/son?q": "Bitti",
     "/meta": "<meta charset=iso-8859-9><p>İçerik</p>".encode("iso8859_9"),
     "/onar": "<ol><li>İlk<li>Son",
@@ -218,8 +219,8 @@ def onar(c, git, satir, acik, web, yabanci, ornek):
 
 
 def kodlama(c, git, satir, acik, web, yabanci, ornek):
-    for yol, s in [("meta", "İçerik"), ("latin", "Çağrı IĞŞ"), ("bozukutf", "A?B"),
-                   ("diger", "C?D")]:
+    for yol, s in [("meta", "İçerik"), ("latin", "Çağrı IĞŞ"), ("bozukutf", "A\ufffdB"),
+                   ("diger", "C\ufffdD")]:
         git("https://dalga39.test/"+yol)
         _, ppm = satir(3, s, on=0, arka=0xffffff)
         if yol == "latin":
@@ -242,9 +243,33 @@ def yon(c, git, satir, acik, web, yabanci, ornek):
     assert not acik.ziyaretler and not yabanci.ziyaretler
 
 
+def odak(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/odak")
+    satir(3, "Odak", on=0, arka=0xffffff)
+    tus_vur(c, "tab")
+    im = Image.new("RGB", (24, 32), "white")
+    yazi(im, 0, 0, "Oda")
+    yazi(im, 0, 16, "Git", on=255)
+    ImageDraw.Draw(im).rectangle((0, 16, 23, 31), outline="#285482")
+    from bekle import bekle
+
+    def odakta():
+        _, ppm = satir(3, "Odak", on=0, arka=0xffffff)
+        with Image.open(ppm) as ekran:
+            if ekran.crop((88, 148, 112, 180)).tobytes() == im.tobytes():
+                return ppm
+        return None
+
+    kaydet(bekle("Bağlantı çerçevesi", odakta, surec=c.p), ornek)
+    tus_vur(c, "tab")
+    satir(2, "Şekil")
+    tus_vur(c, "ret")
+    satir(3, "Son", on=0, arka=0xffffff)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"yon": yon, "kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"odak": odak, "yon": yon, "kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):

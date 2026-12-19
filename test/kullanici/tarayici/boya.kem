@@ -129,6 +129,19 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
                 }
                 eğer renk >= 0 { glif(c,font,h,y,renk,değil metin_esit(r.liste[h.no].alan[5],"normal")); adet = adet+1; }
             }
+            eğer p.odak >= 0 ve h.bag == p.odak {
+                değişken x: tam32 = h.alan.x;
+                değişken g: tam32 = h.alan.g;
+                değişken boy: tam32 = h.alan.h;
+                yuzey_doldur(c,x,y,g,1,0x285482);
+                yuzey_doldur(c,x,y+boy-1,g,1,0x285482);
+                eğer no == 0 veya p.harf[no-1].bag != h.bag veya p.harf[no-1].alan.y != h.alan.y {
+                    yuzey_doldur(c,x,y,1,boy,0x285482);
+                }
+                eğer no+1 == dizi_boyut(p.harf) veya p.harf[no+1].bag != h.bag veya p.harf[no+1].alan.y != h.alan.y {
+                    yuzey_doldur(c,x+g-1,y,1,boy,0x285482);
+                }
+            }
         }
         no = no+1;
     }

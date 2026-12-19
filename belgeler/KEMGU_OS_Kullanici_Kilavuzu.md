@@ -2282,6 +2282,10 @@ Ctrl+= ile üç kata kadar büyütün, Ctrl+- ile küçültün. Ctrl+0
 Ctrl+R okuma kipini açar veya kapatır. Gezinme, kenar ve alt bilgi
 öğeleri gizlenir. Geçmişte her sayfa kendi kipini korur.
 
+Tab ve Shift+Tab görünür bağlantılar ile alanlar arasında dolaşır.
+Çerçeveli bağlantıyı Enter ile açın. Resim bağlantısının alternatif
+metni durum satırında gösterilir. Esc odağı bırakır.
+
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
 Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
 16 adres tutar. Bozuk liste üzerine yazılmaz.

@@ -47,3 +47,6 @@ ISO-8859-9, meta, HTTP önceliği, bozuk UTF-8 ve bilinmeyen kod. Ğ eşlemesini
 
 ## 14 · Yönlendirme
 Göreli yol ve sorgu, boş Location, beş ve altı geçiş ile HTTPS düşüşü. Düşürmeyi kabul ettiren değişiklik çıkış 4.
+
+## 15 · Erişilebilirlik
+Tab, Shift+Tab, alternatif metin, çerçeve ve Enter. Geri dolaşım mutasyonu çıkış 2. U+FFFD ekran beklentisi fontun kendi eşlemesine bağlandı.
