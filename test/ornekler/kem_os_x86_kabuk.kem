@@ -10345,6 +10345,37 @@ işlev kd_kur_eski_tablo_sil(d: &değişken KabukDisk,i: tam32,kapasite: tam64,t
     dizi_yaz(d.aygitlar,i,ay);
     ver r;
 }
+// Her imzalı başlıkta dosya sırası, uzunluk ve SHA-256 özeti birlikte korunur.
+// Açık anahtar kurulum ortamından gelir. Donanım güven kökü varsayılmaz.
+işlev kd_kur_dogrula(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    eğer değil kd_kurulu_mi(d) { ver hata("kur: kurulu disk gerekli"); }
+    değişken pub: KabukYol=KabukYol {indeks:d.kok,yol:"/KEMGU/YAYINCI.PUB"};
+    değişken imz: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/KUR.IMZ"};
+    eşleş kv_tum(d,pub,32) { hata(e)=>{ver hata("kur: yayinci eksik");} tamam(anahtar)=>{
+    eşleş kv_tum(d,imz,3*GUNCEL_BASLIK) { hata(e)=>{ver hata("kur: imza eksik");} tamam(imzalar)=>{
+        eğer dizi_boyut(imzalar)!=3*GUNCEL_BASLIK { ver hata("kur: imza boyutu"); }
+        değişken yollar: Dizi<metin> = ["/EFI/KEMGU/KEMGU.EFI","/EFI/KEMGU/AYAR.TXT","/KEMGU/CEKIRDEK.ELF","/EFI/BOOT/BOOTX64.EFI"];
+        değişken i: tam32=0;
+        için ad: yollar {
+            değişken bas: tam32=(i%3)*GUNCEL_BASLIK;
+            değişken b: Dizi<dtam8> = dizi_olustur(GUNCEL_BASLIK);
+            değişken j: tam32=0;
+            iken j<GUNCEL_BASLIK { dizi_ekle(b,dizi_al(imzalar,bas+j)); j=j+1; }
+            eşleş guncel_bildirim(b,anahtar,GUNCEL_X86_64,0) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                eğer v.surum!=((i%3+1) olarak tam64) { ver hata("kur: imza sirasi"); }
+                değişken y: KabukYol=KabukYol {indeks:d.kok,yol:ad};
+                eşleş kv_tum(d,y,v.boy) { hata(e)=>{ver hata(e);} tamam(veri)=>{
+                    eşleş guncel_imaj_dogrula(v,veri) { hata(e)=>{ver hata(metin_birlestir(ad,e));} tamam(ok)=>{} }
+                } }
+            } }
+            i=i+1;
+        }
+        ekran_cift_yaz("KUR DOGRULA OK");
+        ver tamam(doğru);
+    } }
+    } }
+}
+
 işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     eğer d.uid!=0 { ver hata("EACCES"); }
@@ -12021,6 +12052,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"bolumle") { ver kd_bolumle(d,arg); }
     eğer bm_esit(cmd,"kur") {
         eğer p.betik_derinligi>0 veya p.islev_derinligi>0 { ver hata("kur etkilesimli komut"); }
+        eğer bm_esit(arg,"dogrula") { ver kd_kur_dogrula(d); }
         ver kd_kur(d,p,arg,x,xb,indeks,h,tr);
     }
     eğer bm_esit(cmd,"guncelle") { ver kb_guncelle(d,p,arg,x,xb,indeks,h,tr); }

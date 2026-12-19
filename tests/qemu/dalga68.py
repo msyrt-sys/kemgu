@@ -152,7 +152,23 @@ def yuva(w, args):
         denetle(kalan, durum)
 
 
-ISLER = {'kur': kur, 'yuva': yuva}
+def dogrula(w, args):
+    nvme, sata, esp, _ = kurulu(w)
+    def dene(beklenen):
+        with boot(w, nvme, nvme, sata, acilis='nvme', xhci=False, **KAPALI) as (q, p, s):
+            c = acilis_konsolu(w, q, p, s)
+            sonuc = komut(c, 'kur dogrula')
+            assert beklenen in sonuc, sonuc
+            assert (b'KUR DOGRULA OK' in sonuc) == (beklenen == b'KUR DOGRULA OK')
+    dene(b'KUR DOGRULA OK')
+    boz(esp, 'KUR.IMZ', 64)
+    dene(b'Ed25519 imzasi gecersiz')
+    boz(esp, 'KUR.IMZ', 64)
+    boz(esp, 'AYAR.TXT', 2)
+    dene(b'SHA-256 ozeti gecersiz')
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula}
 
 
 def main():
