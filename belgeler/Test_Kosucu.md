@@ -237,3 +237,5 @@ Sıralı yerel takımda doğrudan hedeflere de `KEMGU_TAM_TAKIM=1` geçer. İçe
 | Dalga 63 / 64 ara takım duvarı | 24 dk 09 sn | 24 dk 27 sn |
 
 İlk takımın sonuna kalan ARM ağ işi için geçmiş yoksa artık üç ölçümün medyanı kullanılır. Ayrıntılar [profil tablosunda](../docs/drivers/codex64_profil.md) ve [koşum günlüğünde](../docs/drivers/codex64_ilerleme.md).
+
+Linux'ta yerel `test_tumu_olcum` kapı tariflerini varsayılan olarak örnekler. `build/kosucu/olcum/profil.json` son koşunun kapı bazlı sayaçlarını, `build/zaman_raporu.txt` süreç türü toplamlarını içerir. `KEMGU_PROFIL=0` örnekleme maliyetini ayrı ölçmek için kullanılabilir. Her koşu yeni bir dizinde toplanır. Önceki koşunun sayaçları eklenmez.

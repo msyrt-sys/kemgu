@@ -98,6 +98,42 @@ def calistir(kapi, komut, dizin, aralik=0.05):
     return sonuc["rc"]
 
 
+def etkinlestir(komut, ortam, dizin):
+    """Ölçüm kabuğunu yalnız bu make çağrısının kapı tariflerinde sar."""
+    if not sys.platform.startswith("linux") or not any(s.startswith("ZAMAN_KAYDI=") for s in komut):
+        raise ValueError("Konak profili Linux ve ZAMAN_KAYDI gerektirir")
+    dizin.mkdir()
+    ortam["KEMGU_PROFIL_DIZINI"] = str(dizin.resolve())
+    ek = dizin / "profil.mk"
+    ek.write_text("calistir_%: private SHELL := $(abspath tools/kosucu/profil.py)\n", encoding="utf-8")
+    ana = [] if "-f" in komut else ["-f", "Makefile"]
+    return [*komut, *ana, "-f", str(ek)]
+
+
+def birlestir(dizin):
+    toplam = {}
+    for yol in dizin.glob("*.json"):
+        kayit = json.loads(yol.read_text(encoding="utf-8"))
+        hedef = toplam.setdefault(kayit["kapi"], dict(duvar=Counter(), cpu=Counter(), yazilan=0, tarif=0))
+        for ad in ("duvar", "cpu"):
+            hedef[ad].update(kayit[ad])
+        hedef["yazilan"] += kayit["yazilan"]
+        hedef["tarif"] += 1
+    return toplam
+
+
+def raporla(kapilar):
+    if not kapilar:
+        return
+    print(f"  Konak tarafı süre dağılımı ({len(kapilar)} kapı, örtüşen süreç süreleri)")
+    duvar, cpu = Counter(), Counter()
+    for k in kapilar.values():
+        duvar.update(k["duvar"])
+        cpu.update(k["cpu"])
+    for tur in ("kemgu", "llvm", "python", "qemu", "imaj", "sleep", "diger"):
+        print(f"    {tur:8} duvar {duvar[tur]:.2f} sn · CPU {cpu[tur]:.2f} sn")
+
+
 def main():
     if os.environ.get("KEMGU_PROFIL_DIZINI") and "-c" in sys.argv[1:3]:
         komut = ["test/zaman_kabuk.sh", *sys.argv[1:]]

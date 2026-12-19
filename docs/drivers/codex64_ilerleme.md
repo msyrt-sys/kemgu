@@ -35,3 +35,5 @@ Disk 1.274,31→221,0 sn, bootstrap checker 1.274,29→241,2 sn başlangıç. Ka
 - **11** · TCG 50 ve 150 tur, C 45.029, self-host 44.966 boş sayfa. /ram 8→7 sabotajı QMP ile fazla 323. sayfayı yakaladı. Eşit adetli yanlış bit sırası da reddedildi. x86 KVM adımları [ayrı belgede](codex64_kvm.md) · Seçici 7 hedef, rc=0 · 19.41
 
 - **12** · 41 aday, 28 dosya. ARM ağ medyanı 417,319 sn ile sıralamada 4. Eski 22,520 sn geri konunca 62. sıraya kaydı. Hiçbir süre sınırı değişmedi · Seçici 4 hedef, rc=0 · 19.44
+
+- **13** · İki kılavuz güncellendi. Profil komutu rc=0. Bozuk bağlantı kontrolü reddedildi · Seçici 2 hedef, rc=0 · 19.46

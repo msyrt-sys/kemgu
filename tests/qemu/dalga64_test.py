@@ -167,5 +167,23 @@ class Sayfa(unittest.TestCase):
             kullanilabilir(ham[:-1], 48, [])
 
 
+class Rapor(unittest.TestCase):
+    def test_toplam(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from contextlib import redirect_stdout
+        from io import StringIO
+        with TemporaryDirectory(dir=KOK/"build") as td:
+            self.assertFalse(profil.birlestir(Path(td)))
+            for i in range(3):
+                r = dict(kapi=str(i%2), cpu={"qemu": .5}, duvar={"qemu": 2}, yazilan=4096)
+                (Path(td)/f"{i}.json").write_text(json.dumps(r), encoding="utf-8")
+            ozet = profil.birlestir(Path(td))
+            self.assertEqual(ozet["0"]["yazilan"], 8192)
+            with redirect_stdout(StringIO()) as cikti:
+                profil.raporla(ozet)
+            self.assertIn("duvar 6.00 sn · CPU 1.50 sn", cikti.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

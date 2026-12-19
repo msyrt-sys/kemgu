@@ -81,6 +81,10 @@ def makine_raporu(ad, dizin, tarifler, kayit):
     mib = kaynaklar["kullanilabilir_mib"]
     bellek = f"{mib} MiB" if mib is not None else "bellek ölçümü yok"
     print(f"  {ad}: {kaynaklar['cpu']} CPU · {bellek} · -j{kaynaklar['is']}")
+    ozet = dizin / "profil.json"
+    if ozet.is_file():
+        from profil import raporla as profil_raporu
+        profil_raporu(json.loads(ozet.read_text(encoding="utf-8")))
     acilis = dizin / "acilis.json"
     if acilis.is_file():
         tekrarlar = json.loads(acilis.read_text(encoding="utf-8"))
