@@ -91,3 +91,24 @@ QEMU senaryosu ayrı hedeflerde ölçüldü.
 | dalga59-html | 3,99 |
 | dalga59-css | 11,15 |
 | dalga59-ek | 3,85 |
+
+## Tam takım uyarıları
+
+Beş yerel takımda ARM ağ, x86 boru ve çekirdek önbelleği süreleri
+bütçeyi aştı. APIC ve çok süreçli çocuk kapılarında toplam süre
+uyarısı da görüldü. İlk ara takımda x86 v1 tam kapısında ayrıca
+toplam süre uyarısı vardı. Tavanlar değiştirilmedi.
+
+| Kapı | Bütçe (sn) | Teslim 1 (sn) | Teslim 2 (sn) |
+|---|---:|---:|---:|
+| calistir_kem_os_arm_ag | 60 | 424,687 | 421,143 |
+| calistir_bm_x86_boru | 179 | 353,010 | 354,452 |
+| calistir_cekirdek_onbellek | 138 | 162,262 | 160,981 |
+| calistir_bm_x86_apic (toplam) | 412 | 561,331 | 548,720 |
+| calistir_bm_x86_cok_surec_cocuk (toplam) | 408 | 589,246 | 585,407 |
+
+Her teslim günlüğündeki 18 büyük harfli ATLANDI satırının 12 tanesi
+artımlı derleme sonuçları, beşi RAM ≤ 1 GiB konuklarda üst bellek
+denetimleri, biri Lean açıklamasıdır. Ayrıca eşdeğerlik ve parite
+özetlerinde mimari ve kapsam atlamaları ile C denetiminden geçmeyen
+VirtIO örnekleri raporlandı. İki teslimde de T3 atlaması yok.

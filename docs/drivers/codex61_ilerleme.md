@@ -3,8 +3,8 @@
 19 Aralık, Spark, aarch64, başlangıç 10.12 TSİ. C ve self-host
 derleyiciler, QEMU x86_64 TCG. Kök dal codex/dalga61.
 Görevdeki 1–10 aynı numaradadır. 11 ve 12 içindeki teslim işlerini
-17 bölüme tamamlamak için ayrı denetliyorum. Eklerden sonra iki
-ardışık teslim takımı çalıştırılacak.
+17 bölüme tamamlamak için ayrı denetledim. Üç ek görevden sonra
+iki ardışık teslim takımı çalıştırdım.
 
 ## 1 · Stil kaynakları · 10.16 TSİ
 
@@ -31,7 +31,7 @@ Python urlencode ve iki QEMU ile gerçek GET ve POST, HTTP onayı ve iptali, par
 Spark, 611c2b93, 10.26–10.50 TSİ, 23 dk 58 sn, 265 kapı.
 `make -k -j10 --output-sync=target test_tumu_olcum`, make ve tee 0.
 Kart + 266 test, T3 5/5. Geçici dizin 0 → 0. 18 ATLANDI satırı
-(12 artımlı derleme, 5 düşük RAM, 1 açıklama). ARM ağ ve x86 boru süre uyarıları var. Tavanlar değişmedi.
+(12 artımlı derleme, 5 düşük RAM, 1 açıklama). ARM ağ, x86 boru ve çekirdek önbelleği süre uyarıları var. Tavanlar değişmedi.
 
 ## 6 · Etkileşim · 10.53 TSİ
 
@@ -114,3 +114,19 @@ Alt+Sol ile boş form, Alt+Sağ ile GET ve yeni pencerede çerezsiz istek iki de
 ## Teslim yük taraması · 12.53 TSİ
 
 26/26 geçti. Yük altında iki derleyicinin ana QEMU kapısı 449,57 sn, ek kapısı 217,49 sn. Önceki T1, T2 ve Dalga 43 tarayıcı kapıları da geçti.
+
+## Ardışık teslim takımları
+
+Spark, 27a34bac. Her koşudan önce geçici dosya ve dizinler temizlendi.
+Her iki koşuda `make -k -j10 --output-sync=target test_tumu_olcum`
+yerel çalıştı. make ve tee çıkış kodları 0.
+
+| Koşu | Saat (TSİ) | Süre | Kapı | Köprü | T3 | Geçici dizin |
+|---|---|---|---:|---:|---:|---|
+| 1 | 12.53–13.16 | 23 dk 01 sn | 264 | 273 | 12/12 | 0 → 0 |
+| 2 | 13.16–13.39 | 22 dk 41 sn | 264 | 273 | 12/12 | 0 → 0 |
+
+`python3 -B tests/drivers/tarayici/teslim.py build/d61/son1.log build/d61/son2.log`
+iki günlükte her T3 testinin tam bir kez geçtiğini doğruladı.
+T3 dışındaki atlama ve süre uyarılarının ayrıntıları
+[bulgular](codex61_bulgular.md) içinde.
