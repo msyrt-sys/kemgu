@@ -1,0 +1,27 @@
+kullan test::kullanici::tarayici::cerez::{ Cerez, sakla, cerez_basligi };
+kullan test::kullanici::tarayici::butce::{ CEREZ_ADET, CEREZ_KONAK };
+
+işlev main() -> tam32 {
+    değişken a: Dizi<Cerez> = [];
+    değişken u: metin = "https://a/x/y";
+    eğer değil sakla(a,u,"a=1; Secure; HttpOnly; Max-Age=3; SameSite=Lax",10) veya değil a[0].http { ver 1; }
+    eğer değil metin_esit(cerez_basligi(a,u,12),"a=1") { ver 2; }
+    için s: ["https://b/x/y","http://a/x/y","https://a/xx"] {
+        eğer metin_uzunluk(cerez_basligi(a,s,11)) != 0 { ver 3; }
+    }
+    eğer metin_uzunluk(cerez_basligi(a,u,13)) != 0 veya sakla(a,u,"x=1; Domain=b",15) { ver 4; }
+    eğer sakla(a,u,"b=2; Expires=Thu, 01 Jan 1970 00:00:00 GMT",15) { ver 5; }
+    eğer değil sakla(a,u,"b=2; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=3",15) { ver 6; }
+    eğer değil metin_esit(cerez_basligi(a,"https://a/",16),"b=2") { ver 7; }
+    sakla(a,u,"b=3; Path=/; Max-Age=0",16);
+    eğer metin_uzunluk(cerez_basligi(a,u,16)) != 0 { ver 8; }
+    için sunucu: ["https://a/","https://b/","https://c/"] {
+        değişken i: tam32 = 0;
+        iken i <= CEREZ_KONAK {
+            sakla(a,sunucu,metin_birlestir(tam_metin(i olarak tam64),"=x"),20);
+            i = i+1;
+        }
+    }
+    eğer dizi_boyut(a) != CEREZ_ADET veya değil metin_esit(cerez_basligi(a,u,21),"0=x; 1=x; 2=x; 3=x") { ver 9; }
+    ver 0;
+}

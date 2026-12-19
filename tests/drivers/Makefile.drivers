@@ -3221,3 +3221,10 @@ dalga61-resim:
 test-dalga61: dalga61-resim-bulanik
 dalga61-resim-bulanik:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_resim_bulanik_test.kem
+
+.PHONY: dalga61-cerez
+test-dalga61: dalga61-cerez
+dalga61-cerez:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_cerez_test.kem
+
+DALGA61_QEMU += cerez

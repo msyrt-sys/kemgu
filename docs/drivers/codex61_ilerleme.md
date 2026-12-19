@@ -44,3 +44,7 @@ QMP ekranında etiket tıklaması, Tab, Shift+Tab, düzenleme, kutu, liste ve En
 ## 8 · Bozuk resimler · 10.57 TSİ
 
 61008 tohumu ile 2.000 dosya, kesik PNG önekleri, geçerli CRC ile bozuk sıkıştırma, dev IHDR ve bitmeyen parça. İki ikili 64 MiB sınırla 2000 yazdı. Tepe RSS 2108/2116 KiB. Piksel çarpımını yok sayma çıkış 3. Köprü 269 geçti.
+
+## 9 · Oturum çerezleri · 11.01 TSİ
+
+İki QEMU konuğunda sunucu GET başlıklarını, Path ve Secure ayrımını doğruladı. Gönderim kapısı tekrar geçti. Secure denetimini yok sayma çıkış 3. Envanter ve köprü 270 geçti. Sınır olarak çerezler yalnız ilk üst düzey isteğe eklenir.

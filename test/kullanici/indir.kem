@@ -1,5 +1,6 @@
 kullan drivers::ag::http::{ http_crlf };
-kullan test::kullanici::tarayici::butce::{ FORM_BAYT, RESIM_BAYT, YON_SINIR, DIS_BAYT, PENCERE_BAYT, PENCERE_ETIKET };
+kullan test::kullanici::tarayici::css::{ kucuk };
+kullan test::kullanici::tarayici::butce::{ CEREZ_ADET, CEREZ_BAYT, FORM_BAYT, RESIM_BAYT, YON_SINIR, DIS_BAYT, PENCERE_BAYT, PENCERE_ETIKET };
 kullan test::kullanici::tarayici::dis::{ Ekler, ekler };
 kullan test::kullanici::tarayici::dom::{ belge };
 kullan test::kullanici::tarayici::icerik::{ kodlama, tur_kodlama };
@@ -112,20 +113,30 @@ işlev indir_sayfa_govde(o: &değişken KhOturum,okuyucu: mantıksal,u: HttpUrl,
     }
 }
 // POST gövdesi yalnız ebeveynin borusundan gelir. Yeniden gönderme yok.
-işlev indir_govde_oku(p: tam64) -> sonuç<metin,metin> {
-    değişken r: KagOkuyucu=kag_okuyucu(0,p);
-    değişken n: tam64=kag_satir_oku(&değişken r,p+1024,(FORM_BAYT olarak tam64)+1);
+işlev indir_govde_oku(r: &değişken KagOkuyucu,p: tam64) -> sonuç<metin,metin> {
+    değişken n: tam64=kag_satir_oku(r,p+1024,(FORM_BAYT olarak tam64)+1);
     eğer n<1 veya sis_bayt_al(p+1024+n-1)!=10 { ver hata("Eksik istek"); }
+    değişken i: tam64=0;
+    iken i<n-1 {
+        değişken c: tam32=sis_bayt_al(p+1024+i);
+        eğer c<32 veya c>126 { ver hata("Geçersiz istek"); }
+        i=i+1;
+    }
     sis_bayt_koy(p+1024+n-1,0);
     ver tamam(sis_dize(p+1024));
 }
 
-işlev indir_post(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOkuyucu,h: &değişken HttpBaslik,govde: metin) -> tam64 {
+işlev indir_oku_iste(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOkuyucu,h: &değişken HttpBaslik,post: mantıksal,govde: metin,cerez: metin,al: Dizi<metin>) -> tam64 {
     değişken son: metin=http_crlf();
-    değişken s: metin=metin_birlestir("POST ",metin_birlestir(u.yol," HTTP/1.1"));
+    değişken yontem: metin="GET ";
+    eğer post { yontem="POST "; }
+    değişken s: metin=metin_birlestir(yontem,metin_birlestir(u.yol," HTTP/1.1"));
     s=metin_birlestir(s,metin_birlestir(son,metin_birlestir("Host: ",u.yetkili)));
-    s=metin_birlestir(s,metin_birlestir(son,"Content-Type: application/x-www-form-urlencoded"));
-    s=metin_birlestir(s,metin_birlestir(son,metin_birlestir("Content-Length: ",tam_metin(metin_uzunluk(govde) olarak tam64))));
+    eğer metin_uzunluk(cerez)>0 { s=metin_birlestir(s,metin_birlestir(son,metin_birlestir("Cookie: ",cerez))); }
+    eğer post {
+        s=metin_birlestir(s,metin_birlestir(son,"Content-Type: application/x-www-form-urlencoded"));
+        s=metin_birlestir(s,metin_birlestir(son,metin_birlestir("Content-Length: ",tam_metin(metin_uzunluk(govde) olarak tam64))));
+    } değilse { s=metin_birlestir(s,metin_birlestir(son,"Accept-Encoding: gzip")); }
     s=metin_birlestir(s,metin_birlestir(son,metin_birlestir(son,govde)));
     o.ag=kh_bagla(u);
     eğer o.ag<0 { ver o.ag; }
@@ -140,10 +151,24 @@ işlev indir_post(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOkuyucu,h
     } değilse { v=kag_hepsini_yaz(o.ag,sis_metin_adres(s),n); }
     eğer v<0 { ver v; }
     r.fd=o.ag;
-    ver kh_baslik(o,r,h,o.tampon+1024);
+    değişken p: tam64=o.tampon+1024;
+    n=kh_satir(o,r,p);
+    eğer n<0 { ver n; }
+    eğer değil http_ilk(h,sis_dize(p),doğru) { ver -74; }
+    iken doğru {
+        n=kh_satir(o,r,p);
+        eğer n<=0 { ver n; }
+        değişken satir: metin=sis_dize(p);
+        eğer değil http_alan(h,satir) { ver -74; }
+        eğer n>11 ve n<=12+(CEREZ_BAYT olarak tam64) ve dizi_boyut(al)<CEREZ_ADET ve
+             kag_esit(kucuk(metin_kes(satir,0,11)),"set-cookie:") {
+            dizi_ekle(al,metin_kes(satir,11,(n olarak tam32)-11));
+        }
+    }
+    ver -74;
 }
 
-işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: mantıksal,govde: metin) -> tam64 {
+işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: mantıksal,govde: metin,cerez: metin,al: Dizi<metin>) -> tam64 {
     değişken u: HttpUrl=HttpUrl {yetkili:"",ad:"",port:0,yol:"",tls:yanlış};
     eşleş http_url_tls(istek_adresi(url)) { hata(e)=>{ver 2;} tamam(v)=>{u=v;} }
     değişken yon: tam32=0;
@@ -151,7 +176,7 @@ işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: 
         değişken r: KagOkuyucu=kag_okuyucu(o.ag,o.tampon);
         değişken h: HttpBaslik=http_yeni();
         değişken sonuc: tam64=0;
-        eğer post { sonuc=indir_post(o,u,&değişken r,&değişken h,govde); }
+        eğer okuyucu ve yon==0 { sonuc=indir_oku_iste(o,u,&değişken r,&değişken h,post,govde,cerez,al); }
         değilse { sonuc=kh_iste(o,u,0,&değişken r,&değişken h); }
         eğer sonuc<0 {
             eğer sonuc== -110 { ver 6; }
@@ -180,7 +205,17 @@ işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: 
         } değilse {
             eğer h.kod!=200 { ver 8; }
             eğer h.icerik_kodu==HTTP_DIGER { ver 7; }
-            ver indir_sayfa_govde(o,okuyucu,u,&değişken r,h);
+            değişken rc: tam64=indir_sayfa_govde(o,okuyucu,u,&değişken r,h);
+            eğer rc==0 ve okuyucu ve yon==0 {
+                için satir: al {
+                    değişken boy: tam64=metin_uzunluk(satir) olarak tam64;
+                    eğer boy<=(CEREZ_BAYT olarak tam64) {
+                        indir_parca(65535,boy);
+                        eğer kag_hepsini_yaz(1,sis_metin_adres(satir),boy)<0 { ver 1; }
+                    }
+                }
+            }
+            ver rc;
         }
     }
     ver 5;
@@ -193,10 +228,16 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
         değişken p: tam64=kag_ayir(6144); eğer p==0 { ver 1; }
         değişken o: KhOturum=kh_yeni(p,kguven_ev(argc,argv),doğru,yanlış);
         değişken govde: metin="";
-        eğer post {
-            eşleş indir_govde_oku(p) { hata(e)=>{ver 1;} tamam(v)=>{govde=v;} }
+        değişken al: Dizi<metin> = [];
+        değişken cerez: metin="";
+        değişken giris: KagOkuyucu=kag_okuyucu(0,p);
+        eğer post veya kag_esit(sis_argv(argv,1),"--okuyucu") {
+            eşleş indir_govde_oku(&değişken giris,p) { hata(e)=>{ver 1;} tamam(v)=>{cerez=v;} }
         }
-        değişken r: tam64=indir_sayfa(&değişken o,post veya kag_esit(sis_argv(argv,1),"--okuyucu"),sis_argv(argv,2),post,govde);
+        eğer post {
+            eşleş indir_govde_oku(&değişken giris,p+2048) { hata(e)=>{ver 1;} tamam(v)=>{govde=v;} }
+        }
+        değişken r: tam64=indir_sayfa(&değişken o,post veya kag_esit(sis_argv(argv,1),"--okuyucu"),sis_argv(argv,2),post,govde,cerez,al);
         kh_kapat(&değişken o); kh_bilet_birak(&değişken o);
         ver r;
     }

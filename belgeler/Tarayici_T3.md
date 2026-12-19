@@ -14,3 +14,6 @@
 | RESIM_BAYT | 16384 | Toplam resim gövdesi, bayt |
 | RESIM_PIKSEL | 16384 | Açılmış resim başına piksel |
 | RESIM_KENAR | 536 | Çizilen kenar, piksel |
+| CEREZ_ADET | 8 | Pencere başına çerez |
+| CEREZ_KONAK | 4 | Konak başına çerez |
+| CEREZ_BAYT | 192 | Set-Cookie değerinin bayt sayısı |

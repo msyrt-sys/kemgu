@@ -265,7 +265,7 @@ işlev http_hafta(t: tam64) -> metin {
 işlev http_aylar() -> Dizi<metin> {
     ver ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 }
-işlev http_tarih_oku(s: metin) -> tam64 {
+genel işlev http_tarih_oku(s: metin) -> tam64 {
     eğer metin_uzunluk(s)!=29 veya değil http_es(s,3,5,", ",yanlış) veya değil http_es(s,25,29," GMT",yanlış)
         veya http_bayt(s,7)!=32 veya http_bayt(s,11)!=32 veya http_bayt(s,16)!=32
         veya http_bayt(s,19)!=58 veya http_bayt(s,22)!=58 { ver -1; }

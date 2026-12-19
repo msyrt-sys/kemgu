@@ -6,11 +6,11 @@ kullan test::kullanici::tarayici::html::{ nitelik, bul };
 kullan test::kullanici::tarayici::dom::{ Belge };
 kullan test::kullanici::tarayici::css::{ kucuk };
 kullan test::kullanici::tarayici::kaynak::{ kodlar, kes, ara };
-kullan test::kullanici::tarayici::butce::{ DIS_ADET, DIS_BAYT, RESIM_ADET, RESIM_BAYT, PENCERE_BAYT };
+kullan test::kullanici::tarayici::butce::{ CEREZ_ADET, CEREZ_BAYT, DIS_ADET, DIS_BAYT, RESIM_ADET, RESIM_BAYT, PENCERE_BAYT };
 
 genel yapı Ek { genel resim: mantıksal; genel no: tam32; genel adres: metin; }
 genel yapı Ekler { genel liste: Dizi<Ek>; genel tani: tam32; }
-genel yapı Paket { genel resimler: Dizi<Resim>; genel html: Dizi<dtam8>; genel stiller: Dizi<metin>; genel tani: tam32; }
+genel yapı Paket { genel cerez: Dizi<metin>; genel resimler: Dizi<Resim>; genel html: Dizi<dtam8>; genel stiller: Dizi<metin>; genel tani: tam32; }
 
 genel işlev ayni(a: metin, b: metin) -> mantıksal {
     eşleş http_url_tls(a) {
@@ -67,7 +67,7 @@ genel işlev ekler(d: Belge, sayfa: metin) -> Ekler {
 }
 
 genel işlev paket_ac(b: Dizi<dtam8>) -> Paket {
-    değişken p: Paket = Paket { resimler:[], html:[], stiller:[], tani:0 };
+    değişken p: Paket = Paket { cerez:[], resimler:[], html:[], stiller:[], tani:0 };
     değişken i: tam32 = 0;
     değişken toplam: tam32 = 0;
     değişken resim_boy: tam32 = 0;
@@ -80,6 +80,14 @@ genel işlev paket_ac(b: Dizi<dtam8>) -> Paket {
             eğer boy > PENCERE_BAYT { p.tani = 1; ver p; }
             p.tani = no;
             iken boy > 0 { dizi_ekle(p.html,b[i]); i = i+1; boy = boy-1; }
+        } değilse eğer no == 65535 {
+            eğer boy > CEREZ_BAYT veya dizi_boyut(p.cerez) >= CEREZ_ADET { p.tani = p.tani+1; ver p; }
+            değişken s: metin = "";
+            iken boy > 0 {
+                s = metin_birlestir(s,kod_metin(b[i] olarak tam32));
+                i = i+1; boy = boy-1;
+            }
+            dizi_ekle(p.cerez,s);
         } değilse eğer no >= 32768 {
             resim_boy = resim_boy+boy;
             eğer resim_boy > RESIM_BAYT veya dizi_boyut(p.resimler) >= RESIM_ADET { p.tani = p.tani+1; ver p; }

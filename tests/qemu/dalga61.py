@@ -31,6 +31,20 @@ class Sunucu(Okuyucu):
         self.yanit("<p>POST OK")
 
     def do_GET(self):
+        if self.path == "/kur":
+            self.server.ziyaretler.append(self.path)
+            self.send_response(200)
+            self.send_header("Set-Cookie", "a=1; Path=/k; Secure; HttpOnly; SameSite=Lax")
+            self.send_header("Set-Cookie", "b=2; Max-Age=3600; Path=/")
+            self.send_header("Set-Cookie", "sil=0; Max-Age=0")
+            self.send_header("Set-Cookie", "eski=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT")
+            self.send_header("Content-Length", "3")
+            self.end_headers()
+            self.wfile.write(b"Kur")
+            return
+        if self.path in ("/k/bak", "/kontrol", "/acik"):
+            self.server.cerez = self.headers.get("Cookie")
+            return self.yanit({"/k/bak": "Bak", "/kontrol": "Kontrol", "/acik": "Acik"}[self.path])
         if self.path == "/resim":
             return self.yanit("<img src='/r.png' width=60 height=32>"
                               "<img src='/r.bmp' width=45 height=32>"
@@ -175,6 +189,18 @@ def resim(c, git, satir, acik, web, yabanci, ornek):
     assert not acik.ziyaretler and not yabanci.ziyaretler
 
 
+def cerez(c, git, satir, acik, web, yabanci, ornek):
+    for yol, yazi, beklenen in (("/kur", "Kur", None), ("/k/bak", "Bak", "a=1; b=2"),
+                               ("/kontrol", "Kontrol", "b=2"), ("/acik", "Acik", "b=2")):
+        git(("http" if yol == "/acik" else "https")+"://dalga39.test"+yol)
+        satir(3, yazi, on=0, arka=0xffffff)
+        if beklenen:
+            sunucu = acik if yol == "/acik" else web
+            assert sunucu.cerez == beklenen
+    assert web.ziyaretler == ["/kur", "/k/bak", "/kontrol"]
+    assert acik.ziyaretler == ["/acik"] and not yabanci.ziyaretler
+
+
 def kaydet(ppm, ornek):
     if ornek:
         with Image.open(ppm) as ekran:
@@ -183,7 +209,7 @@ def kaydet(ppm, ornek):
 
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok61-") as td:
-        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim}[kip]
+        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim, "cerez": cerez}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T3 QEMU", derleyici, kip, "OK", flush=True)
