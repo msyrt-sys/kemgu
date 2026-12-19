@@ -13340,6 +13340,7 @@ işlev ks_masa_baslat(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ke: 
     ver tamam(yok);
 }
 
+küresel değişken kabuk_canli: tam64=0;
 küresel değişken kabuk_tur_bolge: tam64=0;
 // QMP gözlemi için bölge adresi bağlanmış çekirdekte korunur.
 çıplak işlev kabuk_tur_bolge_oku() -> tam64 { ver kabuk_tur_bolge; }
@@ -13477,6 +13478,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
     }
     iken doğru {
+        // Konak gözetçisi ana döngü ilerlemesini LAPIC tıkından ayrı okur.
+        güvensiz { kabuk_canli=kabuk_canli+1; }
         güvensiz { kabuk_tur_bolge=bölge_bu() olarak tam64; }
         değişken guncel_url: metin="";
         güvensiz {

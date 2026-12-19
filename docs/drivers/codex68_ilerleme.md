@@ -19,3 +19,4 @@ Dalga 41 kurulum tabanı C ve self-host geçti.
   Deneme sayısı 2 yerine 1 yazılınca konak YUVA-B.DAT karşılaştırması rc=1.
 - **3** · `kur dogrula` C ve self-host geçti. İmza baytı ve AYAR içeriği değişince ayrı retler alındı. Özet hatasını yok sayınca bozuk ayar kabul edildi, sınama rc=1. Ortamın yayıncı anahtarı güvenilir varsayılıyor. Yüzey ve seçici kapıları ayrı tekrar geçti.
 - **4** · QEMU tanı ESP’sinde kasıtlı panik, 4096 bayt döküm, iki açılışta tek uyarı ve kalıcı `cokme rapor` geçti. Bayrak 1 bırakılınca sektör karşılaştırması rc=1. İlk klavye beklemesi Enter bırakılmadan durduğu için panik kâhini yalnız basmayı gönderiyor.
+- **5** · Konak yazılım gözetçisi QMP ile kabuk turu ve LAPIC sayacını ayrı okur. İki derleyicide girdisay ile tüketici durduğunda tanı ve ikinci açılış görüldü. Yalnız tık ilerlemesini de sağlıklı sayınca 8 sn zaman aşımı. Sıfır artış denemesinde derleyici sembolü kaldırdığı için bu ikinci mutasyon kullanıldı.

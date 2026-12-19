@@ -198,7 +198,58 @@ def cokme(w, args):
     fsck(e, esp, 'panik')
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme}
+class KabukGozetici:
+    """QEMU konak gözetçisi. Çalışmayan sanal makinede süreyi dondurur."""
+
+    def __init__(self, konsol, esik=90):
+        from time import monotonic
+        self.c = konsol
+        self.esik = esik
+        self.saat = monotonic
+        self.son = self.saat()
+        self.tur = konsol.sayi('kabuk_canli')
+        self.tik = konsol.tik()
+        self.tani = None
+
+    def yokla(self):
+        if self.tani is not None:
+            return self.tani
+        if not self.c.q.call('query-status')['running']:
+            self.son = self.saat()
+            return None
+        tur = self.c.sayi('kabuk_canli')
+        tik = self.c.tik()
+        simdi = self.saat()
+        if tur != self.tur:
+            self.son, self.tur, self.tik = simdi, tur, tik
+        elif simdi - self.son >= self.esik:
+            self.tani = dict(kabuk_turu=tur, ilk_tik=self.tik, son_tik=tik)
+            print('GOZETICI kabuk ilerlemiyor', self.tani, flush=True)
+            self.c.q.call('system_reset')
+        return self.tani
+
+
+def gozet(w, args):
+    from surec_imaj import imajlar
+    from bekle import bekle
+    usb, nvme, sata = imajlar(w, {})
+    with boot(w, usb[0], nvme, sata, yeniden_ac=True, **KAPALI) as (q, p, s):
+        c = acilis_konsolu(w, q, p, s)
+        g = KabukGozetici(c, esik=2)
+        ilk = g.tur
+        assert b'canli' in komut(c, 'echo canli')
+        assert g.yokla() is None and g.tur > ilk
+        # PS/2 sınaması kabuk tüketicisini durdurur. LAPIC ilerlemeyi sürdürür.
+        c.input('girdisay 15')
+        wait_for(p, lambda: b'PS2_SAY BASLA' in s.read_bytes())
+        tani = bekle('kabuk nöbeti', g.yokla, sure=8, aralik=.1, surec=p)
+        assert tani['son_tik'] > tani['ilk_tik']
+        wait_for(p, lambda: s.read_bytes().count(b'KEMGU-OS kabuk v0') == 2
+                 and s.read_bytes().endswith(b'KABUK_HAZIR\n'), seconds=70)
+        assert g.yokla() == tani
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet}
 
 
 def main():
