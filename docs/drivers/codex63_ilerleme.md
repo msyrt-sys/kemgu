@@ -10,3 +10,7 @@ QMP ve ESP ile iki x86 derleyicisi geçti. ARM64 iki derleyicide yüksek ve dü�
 ## 2 · 16.11
 
 16 KiB, 8 GiB, G6 adresi, bozuk üst yarı, hizasız adres ve delikli maske iki derleyicide sınandı. Üst yarı sınırını kaldıran mutasyon çıkış 5 verdi. Q35 geçti.
+
+## 3 · 16.13
+
+Kılavuz ve yardım dizini yenilendi. İki çekirdeğin ESP raporu QMP ile karşılaştırıldı. Yüksek yerine düşük yazınca 0xc040004000 için rc 1.

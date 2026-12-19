@@ -185,6 +185,10 @@ bakın.
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
 USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
 kiplerini, bellek bölgelerini ve varsa SMBIOS bilgilerini gösterir.
+Her `PCI_BAR` satırı aygıt numarası, BAR sırası, onaltılık adres, bayt
+sayısı ve türü gösterir. “yüksek” en az 4 GiB adresi, “eşlendi UC”
+önbelleksiz belleği belirtir. “G/Ç” portu ve “atanmadı” adresi olmayan
+pencereyi gösterir. Sürücünün bağlandığını `PCI_BAG` satırından denetleyin.
 Yazılabilir kullanıcı alanı varsa raporu `/ev/donanim.txt` yoluna kaydeder.
 Masaüstünde güç menüsünden **Sistem Bilgisi** ile raporu bir pencerede
 açabilirsiniz. Pencere, çekirdek girişinden kabuğun hazır işaretine

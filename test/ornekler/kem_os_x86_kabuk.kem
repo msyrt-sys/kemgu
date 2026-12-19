@@ -6160,7 +6160,16 @@ işlev kd_pci_rapor_ayrinti(d: &KabukDisk,x: &XhciDurum,satirlar: Dizi<metin>) -
             değişken bas: tam64=kem_mmio_oku64(p+24);
             değişken s: metin=kd_tamsayi(kd_tamsayi("PCI_BAR",bdf),kem_mmio_oku64(p+8));
             s=metin_birlestir(s,metin_birlestir(" 0x",kd_hex_n(bas,16)));
-            dizi_ekle(satirlar,kd_tamsayi(kd_tamsayi(s,kem_mmio_oku64(p+32)),kem_mmio_oku64(p+16)));
+            değişken tur: tam64=kem_mmio_oku64(p+16);
+            s=kd_tamsayi(kd_tamsayi(s,kem_mmio_oku64(p+32)),tur);
+            eğer (tur&1)!=0 { s=metin_birlestir(s," G/Ç"); }
+            değilse eğer bas==0 { s=metin_birlestir(s," atanmadı"); }
+            değilse {
+                eğer bas>=4294967296 { s=metin_birlestir(s," yüksek"); }
+                eğer (uefi_yaprak(bas)&25)==25 { s=metin_birlestir(s," eşlendi UC"); }
+                değilse { s=metin_birlestir(s," eşlenmedi"); }
+            }
+            dizi_ekle(satirlar,s);
             i=i+1;
         }
     }

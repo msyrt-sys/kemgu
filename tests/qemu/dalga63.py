@@ -40,6 +40,13 @@ def pci(w):
     satirlar = icerik(Fat(usb[0].read()), 'efi/kemgu/donanim.txt').decode().splitlines()
     for a in agac:
         bdf = a['bus']*256 + a['slot']*8 + a['function']
+        for r in a['regions']:
+            adr = r['address']
+            if adr <= 0:
+                continue
+            bas = f"PCI_BAR {bdf} {r['bar']} 0x{adr:016x} {r['size']} "
+            son = ' G/Ç' if r['type'] == 'io' else (' yüksek' if adr >= 2**32 else '') + ' eşlendi UC'
+            assert sum(s.startswith(bas) and s.endswith(son) for s in satirlar) == 1, (bas, son)
         if a.get('qdev_id') == 'h' or (not a['bus'] and a['class_info']['class'] == 0x108):
             assert f'PCI_BAG {bdf} bağlı' in satirlar, [s for s in satirlar if 'BAG' in s]
     assert any(s.startswith('HDA_CODEC ') for s in satirlar)
