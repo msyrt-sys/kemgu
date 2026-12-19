@@ -151,3 +151,4 @@ Yalnız PSK, iki tarafta da açıkça onaylanan tek bir `durum` sorgusu.
 Her yönde ayrı anahtar ve tür 3 çerçevesi konakta üretildi.
 Genel komut çalıştırılmaz. OTP, farklı ad ve ek argüman reddedildi.
 İzin kontrolünü kaldırınca ARM yanlış adla dinlemeye geçti, test rc=1.
+Seçici 8 hedef, rc=0 · 02.18
