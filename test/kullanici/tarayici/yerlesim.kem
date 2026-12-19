@@ -230,7 +230,7 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
             değişken bit: tam32 = hucre.dis.y+hucre.dis.h+hucre.pay;
             eğer bit > f.y { f.y = bit; }
             f.bas = dizi_boyut(t.p.harf);
-        } değilse eğer biri(c.tur,"blok anonim list-item table table-row table-cell") {
+        } değilse eğer biri(c.tur,"blok anonim list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group") {
             satir_bitir(&değişken t.p,&değişken f);
             değişken alt: Blok = akis(t,f.x,f.y,f.en,pay);
             f.y = alt.dis.y+alt.dis.h; pay = alt.pay; f.bas = dizi_boyut(t.p.harf);

@@ -11,6 +11,8 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/gorunum": "<span style='display:block'>Satır</span><u style='display:none'>Yok</u>"
+                "<span style='display:inline-block;width:48px'>A</span>B",
     "/kod": "<pre>A&#9;B"+"Z"*65+"</pre><code>  ç  Ş</code>",
     "/liste": "<p>Liste</p><ol start=4 type=I reversed><li>İzmir<li>Çay</ol><dl><dt>Ad<dd>Şule</dl>",
     "/kat": "<p>İç</p><table><tr><td><table><tr><td>Ş</table></table>",
@@ -95,9 +97,16 @@ def kod(c, git, satir, acik, web, yabanci, ornek):
     satir(3, "    B"+"Z"*62, on=0, arka=0xffffff)
 
 
+def gorunum(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/gorunum")
+    satir(3, "Satır", on=0, arka=0xffffff)
+    _, ppm = satir(4, "A     B", on=0, arka=0xffffff)
+    kaydet(ppm, ornek)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T4 QEMU", derleyici, kip, "OK", flush=True)

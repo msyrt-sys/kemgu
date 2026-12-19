@@ -71,7 +71,7 @@ işlev kenar(s: metin, no: tam32) -> mantıksal {
 
 işlev uygun(i: tam32, s: metin) -> mantıksal {
     eşleş i {
-        0 => { ver biri(s,"none block inline inline-block list-item table table-row table-cell"); }
+        0 => { ver biri(s,"none block inline inline-block list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group table-column table-column-group"); }
         1 => { ver renk(s); }
         2 => { ver renk(s); }
         3 => { ver birim(s,yanlış,doğru); }

@@ -17,11 +17,11 @@ genel işlev kutular(d: Belge, r: Stiller) -> Dizi<Kutu> {
         eğer x.ust >= 0 { ust = indis[x.ust]; }
         değişken s: Dizi<metin> = r.liste[i].alan;
         değişken tur: metin = s[0];
-        eğer metin_esit(tur,"none") veya (x.ust >= 0 ve ust < 0) {
+        eğer biri(tur,"none table-column table-column-group") veya (x.ust >= 0 ve ust < 0) {
             dizi_ekle(indis,-1);
         } değilse {
             eğer metin_esit(x.et.ad,"") { tur = "metin"; }
-            değilse eğer biri(tur,"block list-item table table-row table-cell") { tur = "blok"; }
+            değilse eğer biri(tur,"block list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group") { tur = "blok"; }
             değilse { tur = "satır"; }
             dizi_ekle(indis,dizi_boyut(a));
             dizi_ekle(a,Kutu { kaynak:i, ust:ust, tur:tur, genislik:s[10] });
@@ -73,7 +73,7 @@ genel işlev agac(d: Belge, r: Stiller) -> Dizi<Kutu> {
         }
         değişken s: Dizi<metin> = r.liste[k.kaynak].alan;
         değişken tur: metin = k.tur;
-        eğer biri(s[0],"inline-block list-item table table-row table-cell") { tur = s[0]; }
+        eğer biri(s[0],"inline-block list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group") { tur = s[0]; }
         eğer metin_esit(d.agac[k.kaynak].et.ad,"img") ve metin_esit(tur,"satır") { tur = "alt"; }
         değişken no: tam32 = dizi_boyut(a);
         dizi_ekle(yeni,no);

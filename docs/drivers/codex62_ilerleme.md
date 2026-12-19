@@ -17,3 +17,6 @@ Başlangıç, ters sıra, harf ve Roma, alt liste ve tanım örnekleri geçti. T
 
 ## 4 · Kod ve boşluk
 Sekme, satır sonu, normal kip ve yatay genişlik geçti. Sabit sekiz boşluk mutasyonu çıkış 1.
+
+## 5 · CSS display
+Başlık, satır, hücre, gizleme, bilinmeyen değer, liste ve satır içi blok. table-caption kaldırılınca çıkış 1.

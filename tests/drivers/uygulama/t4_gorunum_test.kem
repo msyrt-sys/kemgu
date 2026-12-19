@@ -1,0 +1,24 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku };
+kullan test::kullanici::tarayici::yerlesim::{ Plan };
+
+işlev ornek_plan(s: metin) -> Plan {
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",320);
+    ver a[0].plan;
+}
+işlev harfler(p: Plan) -> metin {
+    değişken s: metin = "";
+    için h: p.harf { s = metin_birlestir(s,kod_metin(h.kod)); }
+    ver s;
+}
+işlev main() -> tam32 {
+    değişken p: Plan = ornek_plan("<style>div{display:table}p{display:table-row}span{display:table-cell}i{display:table-caption}u{display:none}</style><div><i>Ad</i><p><span>A</span><span>B</span><u>X</u></p></div>");
+    eğer p.tani != 0 veya değil metin_esit(harfler(p),"AdAB") veya p.harf[3].alan.x != 161 { ver 1; }
+    p = ornek_plan("<p style='display:xyz'>A</p><p>B</p>");
+    eğer p.tani == 0 veya p.boy != 32 { ver 2; }
+    p = ornek_plan("<span style='display:inline-block;width:40px'>A</span>B");
+    eğer p.harf[1].alan.x != 40 { ver 3; }
+    p = ornek_plan("<div style='display:table-column'>X</div><span style='display:list-item'>A</span>");
+    eğer değil metin_esit(harfler(p),"•A") { ver 4; }
+    ver 0;
+}
