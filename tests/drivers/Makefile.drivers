@@ -3347,3 +3347,9 @@ _dalga65-okuyucu: $(X86_KAHIN_ON)
 	@for kip in $(DALGA65_KIP); do for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/okuyucu65.py build/$$d $$kip $(DALGA65_ORNEK) || exit $$?; done; done
 
 test-dalga65: dalga44-kayit
+
+.PHONY: test-dalga66 dalga66-ilkel
+test-dalga66: dalga66-ilkel
+dalga66-ilkel:
+	+$(MAKE) build/kemgu$(EXE) build/codegen$(EXE) build/kdl_runtime.o build/kdl_runtime_mmio.o
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/gizli/*_test.kem tests/drivers/ag/tls_kripto_test.kem tests/drivers/ag/ssh_sifre_test.kem

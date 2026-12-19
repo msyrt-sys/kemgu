@@ -1,0 +1,35 @@
+// RFC 8439 §2.3–2.8. Bağımsız hesap için dalga36_kripto_kahin.py vektorler().
+kullan tests::drivers::gizli::vektor::{ vektor, ayni };
+kullan drivers::kripto::chacha20_poly1305::{ kripto_le, kripto_blok, kripto_akis,
+    kripto_poly, kripto_aead_yaz, kripto_aead_ac, kripto_sifir };
+işlev soz(a: Dizi<sabitsüre<dtam32>>, s: metin) -> mantıksal {
+    değişken n: tam32=(metin_uzunluk(s) olarak tam32)/8;
+    değişken b: Dizi<sabitsüre<dtam32>> =kripto_le(vektor(s),0,n);
+    eğer dizi_boyut(a)<n { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<n { eğer ifşa(a[i])!=ifşa(b[i]) { ver yanlış; } i=i+1; }
+    ver doğru;
+}
+işlev main() -> tam32 {
+    değişken k: Dizi<sabitsüre<dtam32>> =kripto_le(vektor("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"),0,8);
+    değişken iv: Dizi<sabitsüre<dtam32>> =kripto_le(vektor("000000090000004a00000000"),0,3);
+    eğer değil soz(kripto_blok(k,iv,1),"10f1e7e4d13b5915500fdd1fa32071c4c7d1f4c733c068030422aa9ac3d46c4ed2826446079faa0914c2d705d98b02a2b5129cd1de164eb9cbd083e8a2503c4e") { ver 1; }
+    iv=kripto_le(vektor("000000000000004a00000000"),0,3);
+    değişken m: Dizi<sabitsüre<dtam8>> =vektor("4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e");
+    eğer değil ayni(kripto_akis(k,iv,1,m),vektor("6e2e359a2568f98041ba0728dd0d6981e97e7aec1d4360c20a27afccfd9fae0bf91b65c5524733ab8f593dabcd62b3571639d624e65152ab8f530c359f0861d807ca0dbf500d6a6156a38e088a22b65e52bc514d16ccf806818ce91ab77937365af90bbf74a35be6b40b8eedf2785e42874d")) { ver 2; }
+    eğer dizi_boyut(kripto_akis(k,iv,0xffffffff,m))!=0 { ver 3; }
+    k=kripto_le(vektor("85d6be7857556d337f4452fe42d506a80103808afb0db2fd4abff6af4149f51b"),0,8);
+    eğer değil soz(kripto_poly(k,vektor("43727970746f6772617068696320466f72756d2052657365617263682047726f7570")),"a8061dc1305136c6c22b8baf0c0127a9") { ver 4; }
+    k=kripto_le(vektor("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"),0,8);
+    iv=kripto_le(vektor("000000000001020304050607"),0,3);
+    eğer değil soz(kripto_blok(k,iv,0),"8ad5a08b905f81cc815040274ab29471a833b637e3fd0da508dbb8e2fdd1a646") { ver 5; }
+    değişken nonce: Dizi<sabitsüre<dtam8>> =vektor("070000004041424344454647");
+    değişken ek: Dizi<sabitsüre<dtam8>> =vektor("50515253c0c1c2c3c4c5c6c7");
+    değişken tel: Dizi<sabitsüre<dtam8>> =vektor("d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b61161ae10b594f09e26a7e902ecbd0600691");
+    eşleş kripto_aead_yaz(k,nonce,ek,m) { hata(e)=>{ver 6;} tamam(c)=>{eğer değil ayni(c,tel) {ver 7;}} }
+    eşleş kripto_aead_ac(k,nonce,ek,tel) { hata(e)=>{ver 8;} tamam(p)=>{eğer değil ayni(p,m) {ver 9;}} }
+    tel[129]=sabitsüre_olustur(0 olarak dtam8);
+    eşleş kripto_aead_ac(k,nonce,ek,tel) { hata(e)=>{} tamam(p)=>{ver 10;} }
+    eşleş kripto_aead_ac(k,nonce,ek,kripto_sifir(15)) { hata(e)=>{} tamam(p)=>{ver 11;} }
+    ver 0;
+}

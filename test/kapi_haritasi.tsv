@@ -39,6 +39,7 @@ tests/qemu/dalga65_sol_test.py	calistir_kapi_secici
 tests/qemu/okuyucu65*.py	calistir_chatgpt_kopru calistir_kullanici_metin
 tests/drivers/uygulama/t6_*	calistir_chatgpt_kopru
 tests/drivers/ses/dalga44_kayit_qemu.py	calistir_bm_x86_pci16 calistir_bm_x86_uefi_pc
+tests/drivers/gizli/*	calistir_kripto_kosum calistir_chatgpt_kopru
 tests/drivers/Makefile.drivers	calistir_chatgpt_kopru calistir_kapi_secici
 tests/drivers/tarayici/*	calistir_chatgpt_kopru calistir_belge_kapisi
 tests/qemu/dalga43_tarayici.py	calistir_kullanici_metin calistir_chatgpt_kopru
