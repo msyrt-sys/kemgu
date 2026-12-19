@@ -79,3 +79,14 @@ test-dalga61, 11 çift derleyici testi, envanter ve 6×2 QEMU koşusu geçti. Se
 ## 15 · Yük taraması · 11.54 TSİ
 
 CPU 0 ve 1, iki ek TCG konuğu, %100 doluluk. 24/24 geçti. QEMU 412,50 sn. Yinelenen stil başarı satırıyla denetim reddetti. Kapı süreleri bulgu dosyasında.
+
+## Ara tam takım 15
+
+Spark, d889dcea, 11.54–12.17 TSİ, 22 dk 48 sn, 264 kapı.
+`make -k -j10 --output-sync=target test_tumu_olcum`, make ve tee 0.
+Kart + 272 test, T3 11/11. Geçici dizin 0 → 0. 18 ATLANDI satırı
+(12 artımlı derleme, 5 düşük RAM, 1 açıklama). ARM ağ, x86 boru ve çekirdek önbelleği süre uyarıları. 24 kapılık yük koşusundan sonraki ilk tam takım.
+
+## 16 · Tekrar üretim · 12.18 TSİ
+
+81 TSV satırı ve dört PNG örneği yeniden üretildi. Mavi kanalı bir azaltmak envanter kapısında PNG uyuşmazlığı verdi. Geri alımın ardından kapı geçti.

@@ -3239,6 +3239,7 @@ DALGA61_QEMU += gezin
 .PHONY: dalga61-envanter
 test-dalga61: dalga61-envanter
 dalga61-envanter: dalga60-envanter
+	@python3 -B tests/drivers/tarayici/yeniden.py
 	@python3 -B tools/codex/dalga32_kilavuz_indeks.py
 
 .PHONY: dalga61-butce
