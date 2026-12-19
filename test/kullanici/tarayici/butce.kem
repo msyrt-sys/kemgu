@@ -38,3 +38,5 @@ genel sabit LISTE_SAYI: tam32 = 999999;
 genel sabit ROMA: tam32 = 3999;
 genel sabit SEKME: tam32 = 8;
 genel sabit PANO_BAYT: tam32 = 1023;
+genel sabit KAYIT_AD: tam32 = 128;
+genel sabit KAYIT_BAYT: tam32 = 16384;

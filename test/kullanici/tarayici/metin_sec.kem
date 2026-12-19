@@ -1,5 +1,6 @@
 // Konumlar glifler arasındadır. Sağ sınır seçime dahil değildir.
 kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf };
+kullan test::kullanici::tarayici::butce::{ KAYIT_AD };
 kullan test::kullanici::tarayici::blok::{ kis };
 
 genel işlev konum(p: Plan, x: tam32, y: tam32) -> tam32 {
@@ -59,4 +60,20 @@ genel işlev sec_metin(p: Plan, bas: tam32, son: tam32, tavan: tam32) -> metin {
         i = i+1;
     }
     ver metin_birlestir(s,sat);
+}
+
+// 1 düz metin, 2 kaynak. Kullanıcının tek bir yaprak adı vermesi gerekir.
+genel işlev kayit_turu(s: metin) -> tam32 {
+    değişken n: tam32 = metin_uzunluk(s);
+    eğer n < 5 veya n > KAYIT_AD { ver 0; }
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken c: tam32 = (metin_bayt(s,i) olarak tam32)&255;
+        eğer c < 32 veya c == 127 veya c == 47 veya c == 92 veya c == 58 { ver 0; }
+        eğer c == 46 ve i > 0 ve metin_bayt(s,i-1) == 46 { ver 0; }
+        i = i+1;
+    }
+    eğer metin_esit(metin_kes(s,n-4,4),".txt") { ver 1; }
+    eğer n > 5 ve metin_esit(metin_kes(s,n-5,5),".html") { ver 2; }
+    ver 0;
 }

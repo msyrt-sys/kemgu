@@ -2269,6 +2269,10 @@ Metni fareyle sürükleyerek veya Shift ve ok tuşlarıyla seçin.
 Ctrl+C seçimi masaüstü panosuna kopyalar. İlk 1023 bayt içinde
 kalan tam karakterler alınır.
 
+Ctrl+S ile /ev altında kaydetmek için bir dosya adı yazın.
+.txt görünür metni, .html sayfa kaynağını saklar. Var olan dosyanın
+üzerine yazmak için Enter, iptal etmek için Esc kullanın.
+
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
 Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
 16 adres tutar. Bozuk liste üzerine yazılmaz.

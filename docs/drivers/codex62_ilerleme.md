@@ -23,3 +23,6 @@ Başlık, satır, hücre, gizleme, bilinmeyen değer, liste ve satır içi blok.
 
 ## 6 · Seçim ve pano
 Fare, Shift+ok, Ctrl+C ve pano boyu sınaması. Tam sığan harfi dışlayınca çıkış 5. Yardım dizini yeniden üretildi.
+
+## 7 · Kaydetme
+Ad, uzantı ve görünür metin testi. Çift noktayı kabul eden mutasyon çıkış 2. QEMU sonrası FAT okuması eklendi.

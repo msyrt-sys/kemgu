@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/kayit": "<p>Bir iki</p><p hidden>Yok</p><p>Şule</p>",
     "/secim": "<p>İzmir Şehir</p>",
     "/gorunum": "<span style='display:block'>Satır</span><u style='display:none'>Yok</u>"
                 "<span style='display:inline-block;width:48px'>A</span>B",
@@ -121,11 +122,39 @@ def secim(c, git, satir, acik, web, yabanci, ornek):
     satir(1, "İzmir", arka=0x285482)
 
 
+def kayit(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/kayit")
+    satir(3, "Bir iki", on=0, arka=0xffffff)
+
+    def yaz(ad):
+        tus_vur(c, "s", "ctrl")
+        satir(2, "Dosya adı (/ev)")
+        c.input(ad)
+
+    yaz("../a.txt")
+    satir(2, "Bir .txt veya .html adı girin")
+    yaz("sayfa.html")
+    satir(2, "Sayfa /ev altına kaydedildi")
+    for sec in ("esc", "ret"):
+        yaz("sayfa.txt")
+        _, ppm = satir(2, "Üzerine yazılsın mı?")
+        kaydet(ppm, ornek)
+        tus_vur(c, sec)
+        satir(2, "Kayıt iptal edildi" if sec == "esc" else "Sayfa /ev altına kaydedildi")
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        ek = {}
+        if kip == "kayit":
+            def denetle(fat):
+                assert fat.get("/sayfa.txt") == "Bir iki\nŞule".encode()
+                assert fat.get("/sayfa.html") == SAYFA["/kayit"].encode()
+
+            ek = dict(disk_denetle=denetle, ek_dizinler={"": {"sayfa.txt": b"eski"}})
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
-            sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
+            sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu", **ek)
         print("T4 QEMU", derleyici, kip, "OK", flush=True)
 
 
