@@ -7,6 +7,7 @@ import struct
 import threading
 import time
 
+from bekle import bekle, qmp_baglan
 from arm_deney_derle import deney_derle
 from arm_blok_kahin import kos, hizlandirici
 from calisma_dizini import calisma_dizini
@@ -61,27 +62,31 @@ def dene(dizin, imaj, hiz):
         # gösterir (ölçüldü). Konuk ANCAK uç bağlandıktan sonra çalıştırılır (`cont`).
         try:
             bitis = time.monotonic() + 10
-            while not qmp_yol.exists() and time.monotonic() < bitis:
-                time.sleep(0.02)
-            with socket.socket(socket.AF_UNIX) as q, q.makefile('rw') as f:
-                q.connect(str(qmp_yol))
-                f.readline()
+            # bind ile listen arasındaki aralıkta soket henüz hazır değildir.
+            with qmp_baglan(qmp_yol, None, sure=10) as q, q.makefile('rw') as f:
+                def yanit():
+                    kalan = bitis - time.monotonic()
+                    if kalan <= 0:
+                        raise TimeoutError('QMP başlatma süresi doldu')
+                    q.settimeout(kalan)
+                    return json.loads(f.readline())
+
+                assert 'QMP' in yanit()
 
                 def komut(x):
-                    f.write(json.dumps(x) + '\n'); f.flush()
+                    f.write(json.dumps(x) + '\n')
+                    f.flush()
                     while True:
-                        r = json.loads(f.readline())
-                        if 'return' in r or 'error' in r:
-                            return r
+                        r = yanit()
+                        assert 'error' not in r, r
+                        if 'return' in r:
+                            return r['return']
 
                 komut({'execute': 'qmp_capabilities'})
-                while True:
-                    bilgi = komut({'execute': 'human-monitor-command',
-                                   'arguments': {'command-line': 'info network'}})['return']
-                    if re.search(r'alici: index=\d+,type=stream,unix:', bilgi):
-                        break
-                    assert time.monotonic() < bitis, ('stream ucu bağlanmadı', bilgi)
-                    time.sleep(0.02)
+                bekle('stream ucu', lambda: komut({'execute': 'human-monitor-command',
+                      'arguments': {'command-line': 'info network'}}),
+                      lambda bilgi: re.search(r'alici: index=\d+,type=stream,unix:', bilgi),
+                      sure=bitis - time.monotonic())
                 komut({'execute': 'cont'})
         except Exception as e:
             sonuc['baslat_hata'] = e
