@@ -9,7 +9,7 @@ kullan test::kullanici::tarayici::css::{ birlestir_css };
 kullan test::kullanici::tarayici::kaynak::{ baytlar, kodlar };
 kullan test::kullanici::tarayici::blok::{ Alan, piksel, kis };
 kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
-kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, yerles_resimli, kaydir, gorulur };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, yerles_resimli, kaydir, gorulur, odak_yeri };
 kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
 kullan test::kullanici::tarayici::butce::{ AYRINTI, EN, PUNTO, OKUMA_EN, YAKIN, SEKME, PENCERE_BAYT, PENCERE_ETIKET };
@@ -249,10 +249,29 @@ genel işlev bag_sec(o: Okuma, odak: tam32, ilk: tam32, son: tam32) -> metin {
 }
 
 // Form ve bağlantılar aynı görünür glif sırasını paylaşır.
+// 1..32767 önce, sıfır ve geçersiz değerler belge sırasında en sonda.
+işlev sekme_degeri(s: metin) -> tam32 {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    değişken v: tam32=0;
+    değişken eksi: mantıksal=n>0 ve metin_bayt(s,0)==45;
+    eğer eksi veya (n>0 ve metin_bayt(s,0)==43) { i=1; }
+    iken i<n {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer c<48 veya c>57 { ver 32768; }
+        v=kis(v*10+c-48,32767);
+        i=i+1;
+    }
+    eğer v==0 { ver 32768; }
+    eğer eksi { ver -1; }
+    ver v;
+}
+
 genel yapı Odak { genel bag: tam32; genel alan: tam32; genel harf: tam32; genel alt: metin; }
 genel işlev odak_sonraki(o: Okuma, f: Formlar, bag: tam32, geri: mantıksal) -> Odak {
     değişken yok: Odak = Odak { bag:-1, alan:-1, harf:-1, alt:"" };
     değişken aday: Dizi<Odak> = [];
+    değişken deger: Dizi<tam32> = [];
     değişken sira: tam32 = -1;
     değişken once: tam32 = -1;
     değişken i: tam32 = 0;
@@ -273,16 +292,34 @@ genel işlev odak_sonraki(o: Okuma, f: Formlar, bag: tam32, geri: mantıksal) ->
                     j = j+1;
                 }
             }
-            eğer a.bag != -1 veya a.alan >= 0 {
-                eğer (a.bag != -1 ve a.bag == bag) veya (a.alan >= 0 ve a.alan == f.odak) { sira = dizi_boyut(aday); }
-                dizi_ekle(aday,a);
+            değişken yer: Alan=odak_yeri(o.plan,h,yanlış);
+            eğer yer.g>0 ve yer.h>0 {
+                once=no;
+                eğer a.bag != -1 veya a.alan >= 0 {
+                    değişken v: tam32=32768;
+                    eğer no>=0 { v=sekme_degeri(nitelik(o.d.agac[no].et,"tabindex")); }
+                    eğer v>=0 {
+                        // Eşit değerler için eski sırayı koru.
+                        değişken j: tam32=dizi_boyut(aday);
+                        dizi_ekle(aday,a); dizi_ekle(deger,v);
+                        iken j>0 ve deger[j-1]>v {
+                            dizi_yaz(aday,j,aday[j-1]); dizi_yaz(deger,j,deger[j-1]);
+                            j=j-1;
+                        }
+                        dizi_yaz(aday,j,a); dizi_yaz(deger,j,v);
+                    }
+                }
             }
-            once = no;
         }
         i = i+1;
     }
     değişken n: tam32 = dizi_boyut(aday);
     eğer n == 0 { ver yok; }
+    i=0;
+    için a: aday {
+        eğer (a.bag != -1 ve a.bag == bag) veya (a.alan >= 0 ve a.alan == f.odak) { sira=i; }
+        i=i+1;
+    }
     eğer geri {
         eğer sira < 0 { sira = 0; }
         ver aday[(sira+n-1)%n];

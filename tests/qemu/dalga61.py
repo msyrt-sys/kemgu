@@ -149,7 +149,27 @@ def alan(c, git, satir, acik, web, yabanci, ornek):
     git("https://dalga39.test/gir")
 
     def gor(s):
-        return satir(3, s, on=0, arka=0xffffff)
+        if "{" not in s:
+            return satir(3, s, on=0, arka=0xffffff)
+        # T6 odağı karakterlerin kenarlarına bir piksellik halka çizer.
+        from PIL import ImageDraw
+        from bekle import bekle
+        en = 8 * len(s)
+        pikseller = [0xffffff] * (16 * en)
+        font = font_yukle()
+        for i, harf in enumerate(s):
+            glif_ciz(pikseller, en, 16, font, 8*i, 0, ord(harf), 0, 0xffffff)
+        im = Image.frombytes("RGB", (en, 16), b"".join(x.to_bytes(3, "big") for x in pikseller))
+        ImageDraw.Draw(im).rectangle((8*s.index("{"), 0, 8*s.index("}")+7, 15), outline="#285482")
+
+        def ayni():
+            sonuc = satir(3, "Ad", on=0, arka=0xffffff)
+            with Image.open(sonuc[1]) as ekran:
+                if ekran.crop((88, 148, 88+en, 164)).tobytes() == im.tobytes():
+                    return sonuc
+            return None
+
+        return bekle("alan odağı", ayni, sure=15, surec=c.p)
 
     gor("Ad[][][_][A][Git]")
     tikla(c, 94, 153)

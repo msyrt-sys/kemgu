@@ -24,14 +24,14 @@ genel yapı Zemin { genel kirp: tam32; genel son: tam32; genel no: tam32; genel 
 genel yapı Aralik { genel ilk: tam32; genel bit: tam32; }
 genel yapı Plan {
     genel tasma: Dizi<Tasma>;
-    genel odak: tam32; genel en: tam32; genel sol: tam32; genel bant: Dizi<Aralik>;
+    genel alan_odak: tam32; genel odak: tam32; genel en: tam32; genel sol: tam32; genel bant: Dizi<Aralik>;
     genel bas: tam32; genel son: tam32;
     genel resimler: Dizi<Resim>;
     genel zemin: Dizi<Zemin>; genel satir: Dizi<Alan>; genel harf: Dizi<Harf>;
     genel boy: tam32; genel tani: tam32; genel adim: tam32;
 }
 genel işlev bos_plan() -> Plan {
-    ver Plan { tasma:[], odak:-1, en:0, sol:0, bant:[], bas:-1, son:-1, resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
+    ver Plan { tasma:[], alan_odak:-1, odak:-1, en:0, sol:0, bant:[], bas:-1, son:-1, resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
 }
 yapı Akim {
     x: tam32; y: tam32; en: tam32; bas: tam32; gen: tam32; yuk: tam32;
@@ -525,4 +525,22 @@ genel işlev ic_kaydir(p: Plan,ust: tam32,yuk: tam32,adim: tam32) -> mantıksal 
         i=i+1;
     }
     ver yanlış;
+}
+
+// Adayları tararken kaydırma. Yalnız seçilen öğe için içten dışa uygula.
+genel işlev odak_yeri(p: Plan,h: Harf,degistir: mantıksal) -> Alan {
+    değişken i: tam32=h.kirp;
+    değişken a: Alan=h.alan;
+    iken i>=0 {
+        değişken t: Tasma=p.tasma[i];
+        eğer t.son>0 {
+            eğer a.y+a.h>t.alan.y+t.alan.h+t.kay { t.kay=kis(a.y+a.h-t.alan.y-t.alan.h,t.son); }
+            eğer a.y<t.alan.y+t.kay { t.kay=kis(a.y-t.alan.y,t.son); }
+            eğer degistir { dizi_yaz(p.tasma,i,t); }
+        }
+        a.y=a.y-t.kay;
+        a=kesisim(a,t.alan);
+        i=t.ust;
+    }
+    ver a;
 }

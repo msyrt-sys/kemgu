@@ -2340,7 +2340,9 @@ Ctrl+R okuma kipini açar veya kapatır. Gezinme, kenar ve alt bilgi
 öğeleri gizlenir. Geçmişte her sayfa kendi kipini korur.
 
 Tab ve Shift+Tab görünür bağlantılar ile alanlar arasında dolaşır.
-Çerçeveli bağlantıyı Enter ile açın. Resim bağlantısının alternatif
+Önce pozitif tabindex değerleri küçükten büyüğe, ardından sıfır
+ve sıra belirtilmemiş öğeler gelir. Negatif değerler atlanır.
+Mavi çerçeve odağı gösterir. Bağlantıyı Enter ile açın. Resim bağlantısının alternatif
 metni durum satırında gösterilir. Esc odağı bırakır.
 
 Ctrl+H son ziyaret edilen adresleri en yeniden başlayarak listeler.

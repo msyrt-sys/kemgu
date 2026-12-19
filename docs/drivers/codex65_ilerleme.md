@@ -39,7 +39,7 @@ Her seçici önceki bölümün son commit'ini taban alır.
 `make -k -j10 --output-sync=target test_tumu_olcum` · c3c308bc · rc=0.
 265 ölçülen kapı, duvar 21 dk 01 sn, kapı toplamı 3 sa 28 dk 34 sn.
 Yeni geçici dizin 0. Günlükte 18 büyük harfli ATLANDI, `grep -ic atlandı` ile 46 satır.
-ARM ağ ve x86 boru süre bütçelerini aştı. Bu iki uyarı kapı hatası üretmedi.
+ARM ağ, x86 boru ve çekirdek önbelleği süre bütçelerini aştı. Bu üç uyarı kapı hatası üretmedi.
 Takım sürerken T6 ve ek havuz denemeleri ayrı kaynak kopyasında yapıldı.
 
 ## Okuyucu ve teslim
@@ -48,3 +48,6 @@ Takım sürerken T6 ve ek havuz denemeleri ayrı kaynak kopyasında yapıldı.
   Seçici 5 hedef, rc=0 · 22.02
 
 - **12** · T6 GET. İki derleyicide konak, QMP ve yerel sunucu geçti. Türkçe, boşluk, artı ve & kodlaması, edilgen seçenek ve göndermeyen düğme sınandı. Son seçili radyo düğmesinin önceliği kaldırılınca rc=1.
+  Seçici 5 hedef, rc=0 · 22.04
+
+- **13** · İki derleyicide Tab, Shift+Tab, iç kutuda bağlantı, form halkası ve yalnız klavyeyle GET piksel kapısı geçti. Eşit ve negatif sıralar ile kırpılan öğe konakta sınandı. Öncelik karşılaştırmasını ters çevirince rc=1. Dalga 61 alan kâhini yeni çerçeve dahil iki derleyicide geçti.

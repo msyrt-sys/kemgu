@@ -127,6 +127,10 @@ işlev glif(c: Yuzey, sinir: Alan, font: PsfFont, h: Harf, y: tam32, renk: tam32
     eğer h.bag >= 0 { doldur(c,sinir,a.x,y+a.h-1,a.g,1,renk); }
 }
 
+işlev odakta(p: Plan, h: Harf) -> mantıksal {
+    ver (p.odak != -1 ve h.bag == p.odak) veya (p.alan_odak >= 0 ve h.no == p.alan_odak);
+}
+
 genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: tam32) -> tam32 {
     kay = kaydir(p,yuk,kay,0);
     zemin_ciz(c,p,r,kay,yuk);
@@ -163,16 +167,16 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
                 }
                 eğer renk >= 0 { glif(c,sinir,font,h,y,renk,değil metin_esit(r.liste[h.no].alan[5],"normal")); adet = adet+1; }
             }
-            eğer p.odak != -1 ve h.bag == p.odak {
+            eğer odakta(p,h) {
                 değişken x: tam32 = h.alan.x;
                 değişken g: tam32 = h.alan.g;
                 değişken boy: tam32 = h.alan.h;
                 doldur(c,sinir,x,y,g,1,0x285482);
                 doldur(c,sinir,x,y+boy-1,g,1,0x285482);
-                eğer no == 0 veya p.harf[no-1].bag != h.bag veya p.harf[no-1].alan.y != h.alan.y {
+                eğer no == 0 veya değil odakta(p,p.harf[no-1]) veya p.harf[no-1].alan.y != h.alan.y {
                     doldur(c,sinir,x,y,1,boy,0x285482);
                 }
-                eğer no+1 == dizi_boyut(p.harf) veya p.harf[no+1].bag != h.bag veya p.harf[no+1].alan.y != h.alan.y {
+                eğer no+1 == dizi_boyut(p.harf) veya değil odakta(p,p.harf[no+1]) veya p.harf[no+1].alan.y != h.alan.y {
                     doldur(c,sinir,x+g-1,y,1,boy,0x285482);
                 }
             }
