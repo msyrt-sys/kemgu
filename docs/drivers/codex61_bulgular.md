@@ -54,3 +54,40 @@ doluluk %100 ve tüm başarı satırları tam.
 | dalga59-html | 3,99 |
 | dalga59-css | 11,1 |
 | dalga59-ek | 3,86 |
+
+## Eklerden sonra yük taraması
+
+Spark, 220c229a, CPU 0 ve 1, iki TCG yük konuğu, 12.32–12.53 TSİ.
+`python3 -B tests/qemu/dalga61_yuk.py`. 26 farklı kapı, her birinde
+make 0 ve doluluk %100. İki yük konuğu da çalışır durumda kaldı.
+Başarı sayıları eksiksiz. İki derleyicideki altı ana ve dört ek
+QEMU senaryosu ayrı hedeflerde ölçüldü.
+
+| Kapı | Saniye |
+|---|---:|
+| dalga61-stil | 1,13 |
+| dalga61-dis | 2,52 |
+| dalga61-bulanik | 10,62 |
+| dalga61-form | 0,93 |
+| dalga61-gonder | 1,86 |
+| dalga61-alan | 3,83 |
+| dalga61-resim | 2,52 |
+| dalga61-resim-bulanik | 1,1 |
+| dalga61-cerez | 1,53 |
+| dalga61-gezin | 4,07 |
+| dalga61-butce | 2,6 |
+| dalga61-genis | 3,84 |
+| dalga61-envanter | 2,12 |
+| dalga61-qemu | 449,57 |
+| dalga61-ek | 217,49 |
+| dalga60-kutu | 2,34 |
+| dalga60-yerlesim | 27,19 |
+| dalga60-ag | 2,94 |
+| dalga60-envanter | 1,79 |
+| dalga60-ekran | 39,76 |
+| dalga60-getir | 177,65 |
+| dalga60-masa | 151,65 |
+| dalga43-tarayici | 146,75 |
+| dalga59-html | 3,99 |
+| dalga59-css | 11,15 |
+| dalga59-ek | 3,85 |

@@ -110,3 +110,7 @@ Ortak yer imi dosyasını kullandım. İki QEMU konuğunda Ctrl+D, yineleme, yen
 ## Teslim öncesi · Pencere ve geçmiş · 12.32 TSİ
 
 Alt+Sol ile boş form, Alt+Sağ ile GET ve yeni pencerede çerezsiz istek iki derleyicide geçti. test-dalga61 15/15, lint 0. Bozuk kayıt senaryosunun self-host satırı çıkartılınca eksik kapı reddedildi. Sekiz PNG bağlantısı doğrulandı.
+
+## Teslim yük taraması · 12.53 TSİ
+
+26/26 geçti. Yük altında iki derleyicinin ana QEMU kapısı 449,57 sn, ek kapısı 217,49 sn. Önceki T1, T2 ve Dalga 43 tarayıcı kapıları da geçti.
