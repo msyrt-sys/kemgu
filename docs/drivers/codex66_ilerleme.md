@@ -54,3 +54,4 @@ Seçici 9 hedef, rc=0 · 00.30
 Her iki kipte 40 bayt başlık, 16 bayt etiket, 1024 bayt yük sınırı,
 ileri pencere ve tekrar reddi iki derleyicide geçti. Bir eski sıraya
 izin verince tekrar sayacı testi rc=8.
+Seçici 5 hedef, rc=0 · 00.34
