@@ -16,3 +16,5 @@ seçici `make test_secili TABAN=<önceki bölüm sonu>`. Saatler İstanbul.
   Seçici 3d3cbf4d · 1 hedef, rc=0 · 00.22
 - **6** · GPIO14/15 ALT0, 48 MHz, 115200, yardım ve donanim rapor. İki derleyicide DTB bellek boyu QMP ile aynı, eksik komut ve uzun satır reddedildi. 128 sınırı kırmızı.
   Seçici 1e3f6daa · 3 hedef, rc=0 · 00.26
+- **8** · 10 ms CNTV dilimi ve gerçekzamanlı ISR. Yerel yönlendirme sıfırlanınca QMP sayacı 0 kaldı. GICD etkinleştirmesi silinince Pi 4 MMIO sırası kırmızı. İki derleyicide geçti.
+  Seçici 736b8ff6 · 1 hedef, rc=0 · 00.27
