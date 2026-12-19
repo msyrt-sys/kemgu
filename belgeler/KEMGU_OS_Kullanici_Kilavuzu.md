@@ -3739,6 +3739,27 @@ ortak sıfır çizgisinden uzanır. Esc veya Q pencereyi kapatır.
 tablo /ev/veri/grafik.csv --grafik 2
 ```
 
+## Gizli Hat ile aktarım
+
+Bu eğitim protokolünde iki uç aynı kipi ve farklı rolleri seçer. Yeni
+bir OTP defteri için yazılabilir USB veri bölümünde `gizli defter uret 4`
+çalıştırın. A cihazına yalnız A.kgd, B cihazına yalnız B.kgd verin.
+İki uç kendi veri bölümünde `/gizli` dizinini kullanır. PSK kipinde
+`/gizli/hat.psk` her iki uçta aynı 16 bayt açık kimliği ve ardından
+32 rastgele gizli baytı içerir. Anahtarı komut satırına yazmayın.
+
+Ağ adreslerini ayarladıktan sonra B üzerinde `gizli sec otp b` ve
+`gizli dinle 6600` çalıştırın. A üzerinde `gizli sec otp a` ve
+`gizli gonder 192.0.2.2 6600 Merhaba` ile bir ileti gönderin. PSK için
+iki seçimde de `otp` yerine `psk` kullanın. Her dinleme tek aktarım alır.
+`gizli durum` son sıra numarasını, ret sayaçlarını ve OTP'de kalan
+yön baytlarını gösterir. İletiler 1–1024 bayt, dosyalar 1 bayt–1 MiB
+olabilir. `gizli dosya 192.0.2.2 6600 /ev/ornek.bin` dosyayı gönderir.
+Alıcı önceki `/gizli/mesaj.txt` veya `/gizli/alindi.bin` içeriğini
+değiştirir. 64 KiB üzeri dosyalarda alindi.bin aynı boyda önceden
+ayrılmış olmalıdır. Alıcıda sonucu ayrıca kontrol edin. Kesinti iki
+defteri ayırırsa yeni çift üretin. Eski defteri geri yüklemeyin.
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -3861,7 +3882,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
-| `gizli` | gizli rastgele rapor ile güçlü kaynağı denetler. x86 üzerinde RDSEED veya RDRAND, ARM üzerinde RNDR veya virtio-rng kullanılır. Kaynak yoksa anahtar üretilmez. x86 üzerinde gizli defter uret &lt;MiB&gt; yeni USB veri dizininde /gizli/A.kgd ve B.kgd oluşturur. 1..63 MiB iki yön toplamıdır. Eksik çifti kullanmayın. |
+| `gizli` | gizli rastgele rapor ile güçlü kaynağı denetler. x86 üzerinde RDSEED veya RDRAND, ARM üzerinde RNDR veya virtio-rng kullanılır. Kaynak yoksa anahtar üretilmez. x86 üzerinde gizli defter uret &lt;MiB&gt; yeni USB veri dizininde /gizli/A.kgd ve B.kgd oluşturur. 1..63 MiB iki yön toplamıdır. Eksik çifti kullanmayın. gizli sec otp a veya gizli sec psk b ile kip ve taraf seçin. gizli dinle &lt;port&gt;, gizli gonder &lt;ip&gt; &lt;port&gt; &lt;metin&gt;, gizli dosya &lt;ip&gt; &lt;port&gt; &lt;yol&gt; ve gizli durum desteklenir. |
 | `ses` | ses cal &lt;wav&gt; ve ses ton &lt;hz&gt; &lt;ms&gt; HDA çıkışına çalar. ses dur seri konsoldan durdurur. ses seviye 0..100 düzeyi seçer. ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
 | `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97/HDA veya ARM virtio-sound çıkışında çalar. |

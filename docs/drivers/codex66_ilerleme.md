@@ -68,3 +68,14 @@ Seçici 4 hedef, rc=0 · 00.38
 sonuçlarıyla karşılaştırıldı. 2048 çerçeve mutasyonu rc=6.
 Bu birim kapısı UDP alışverişini ölçmüyor.
 Seçici 5 hedef, rc=0 · 00.41
+
+## 10. Kabuk
+
+İki mimaride kip ve taraf seçimi, UDP alıcı ve gönderici, PSK karşı
+uç doğrulaması, dosya ve sayaçlar eklendi. FAT üzerinde önce başlık,
+sonra silme eşitleniyor. İki derleyicide üretim, seçim, geçersiz giriş,
+kalan iki bölge ve kaynaklar sınandı. Üst sınır 65536 yapılınca x86
+hatalı portta dinlemeye geçti ve QEMU denetimi rc=1 oldu.
+Yeniden üretim aynı USB dizininde reddedildi. Üretici her 16 baytlık
+donanım örneğinden sonra geçici alanı bırakır. Akış yanıtındaki etiket
+de tam taramalı karşılaştırmadan geçer.

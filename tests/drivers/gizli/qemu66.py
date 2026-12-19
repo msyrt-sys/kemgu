@@ -57,9 +57,18 @@ def rastgele(w, imaj):
         with kabuk(w, f'x{i}', x86(w, esp.disk, cpu) + ['-nic', 'none'], HAZIR) as calistir:
             calistir('gizli rastgele rapor', sonuc)
             if i == 0:
+                calistir('gizli dinle 6600', 'gizli sec otp/psk a/b')
                 calistir('gizli defter uret 0', 'defter boyu')
                 calistir('bagla --yazilabilir usb0p2', 'KABUK_HAZIR')
                 calistir('gizli defter uret 1', 'KGDEFTER1 /diskler/usb0p2', 120)
+                calistir('gizli defter uret 1', 'GIZLI dizin zaten var')
+                calistir('gizli sec otp a', 'GIZLI secildi otp a')
+                calistir('gizli dinle 65536', 'GIZLI port')
+                calistir('gizli dinle -1', 'GIZLI port')
+                calistir('gizli gonder 0.0.0.0 6600 yok', 'GIZLI adres')
+                calistir('gizli durum', 'GIZLI kalan AB BA 524288 524288')
+                calistir('gizli sec gecersiz', 'gizli sec otp/psk a/b')
+                calistir('gizli durum', 'gizli sec otp/psk a/b')
             if i == 2:
                 calistir('gizli defter uret 1', yok)
         if i == 0:

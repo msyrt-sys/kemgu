@@ -4539,6 +4539,7 @@ işlev ag_udp_girdi(rx: Dizi<dtam8>,n: tam32) -> mantıksal {
             değişken r: DnsA = dns_cevap(rx,h+8,u,ag_dns_id,ag_dizi8(ag_l5+288),ag_dizi8(ag_l5+320));
             eğer r.kod!= -74 { ag_dns_sonuc=r.kod; ag_dns_ip=r.adres; ag_dns_ttl=r.ttl; } ver doğru;
         }
+        eğer dst==(*l).ip ve gizli_x86_girdi(rx,h+8,u,src,sp,dp) { ver doğru; }
         eğer sk_udp_girdi(rx,h+8,u,src,sp,dp) { ver doğru; }
         eğer dp==ag_udp_port ve udp_yuva(ag_dizi64(ag_l5+256),dp)>=0 ve u<=PARCA_SINIR-8 {
             eğer u>1472 { tx=ag_dizi8(ag_parca_alan+262144); }
@@ -12087,6 +12088,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"gizli") ve metin_uzunluk(arg)>=12 ve bm_esit(metin_kes(arg,0,12),"defter uret ") {
         ver gizli_uret(d,kd_sayi_arg(metin_kes(arg,12,metin_uzunluk(arg)-12)));
     }
+    eğer bm_esit(cmd,"gizli") { ver gizli_komut(d,0,arg); }
     eğer bm_esit(cmd,"ses") {
         değişken ayir: tam32=kd_bosluk(arg);
         değişken alt: metin=kd_bas(arg,ayir);
@@ -14110,6 +14112,8 @@ işlev gizli_cift_yaz(d: &değişken KabukDisk, indeks: tam32, adres: tam64, n: 
     eşleş rastgele_x86_donanim_baytlari(16) { hata(e)=>{ver hata(e);} tamam(kimlik)=>{
         değişken i: tam32=0;
         iken i<n {
+            // Küçük rastgelelik tamponlarını bütün defter boyunca biriktirme.
+            değişken nokta: GizliNokta=gizli_isaret();
             eşleş rastgele_x86_donanim_baytlari(16) {
                 hata(e)=>{ver hata(e);}
                 tamam(b)=>{
@@ -14121,6 +14125,7 @@ işlev gizli_cift_yaz(d: &değişken KabukDisk, indeks: tam32, adres: tam64, n: 
                     }
                 }
             }
+            gizli_birak(nokta);
             i=i+16;
         }
         // Yalnız yeni bir dizin. Eski bir çiftin konumu sıfırlanamaz.
@@ -14152,6 +14157,12 @@ işlev gizli_uret(d: &değişken KabukDisk, mib: tam64) -> sonuç<mantıksal,met
         ver hata("USB veri bolumu gerekli");
     }
     eğer rastgele_x86_kaynak()==0 { ver hata("GIZLI kaynak yok, anahtar uretilmedi"); }
+    // Kullanımdaki veya yarım kalmış çifti sıfırlamadan önce dur.
+    değişken dizin: KabukYol=KabukYol {indeks:d.veri,yol:"/gizli"};
+    eşleş kd_yol_bilgisi(d,dizin) {
+        tamam(g)=>{ver hata("GIZLI dizin zaten var");}
+        hata(e)=>{eğer ksv_hata(e)!= -2 { ver hata(e); }}
+    }
     değişken n: tam32=(mib olarak tam32)*1048576;
     değişken sayfa: tam32=n/4096+1;
     değişken adres: tam64=uefi_surec_ayir(sayfa);
@@ -14165,5 +14176,45 @@ işlev gizli_uret(d: &değişken KabukDisk, mib: tam64) -> sonuç<mantıksal,met
     eşleş r {
         hata(e)=>{ver hata(e);}
         tamam(v)=>{ekran_cift_yaz(metin_birlestir("KGDEFTER1 ",k.kayit.ad)); ver tamam(doğru);}
+    }
+}
+
+işlev gizli_ms() -> tam64 { ver ag_us()/1000; }
+işlev gizli_tohum() -> sonuç<Dizi<dtam8>,metin> {
+    eşleş rastgele_x86_donanim_baytlari(16) { hata(e)=>{ver hata(e);} tamam(a)=>{
+        eşleş rastgele_x86_donanim_baytlari(16) { hata(e)=>{ver hata(e);} tamam(b)=>{
+            tls_ekle(a,b);
+            ver tamam(a);
+        } }
+    } }
+}
+
+// Yalnız eşzamanlı ag_al çağrısı boyunca geçerli kabuk alım tamponu.
+küresel değişken gizli_alici: tam64=0;
+işlev gizli_yokla(a: &değişken GizliAg) {
+    güvensiz { gizli_alici=a olarak *GizliAg olarak tam64; ag_al(); gizli_alici=0; }
+}
+işlev gizli_x86_girdi(rx: Dizi<dtam8>,bas: tam32,n: tam32,ip: tam64,sp: tam32,dp: tam32) -> mantıksal {
+    güvensiz {
+        eğer gizli_alici==0 veya n<=0 veya n>1472 veya sp==0 { ver yanlış; }
+        değişken p: *GizliAg=gizli_alici olarak *GizliAg;
+        eğer dp!=(*p).yerel veya ((*p).ip!=0 ve ((*p).ip!=ip veya (*p).port!=sp)) { ver yanlış; }
+        eğer (*p).boy==0 {
+            ag_kopyala((*p).gelen,0,rx,bas,n);
+            (*p).boy=n; (*p).ip=ip; (*p).port=sp;
+        }
+        ver doğru;
+    }
+}
+işlev gizli_udp(a: &değişken GizliAg,b: Dizi<dtam8>) -> mantıksal {
+    güvensiz {
+        eğer ag_l3_alan==0 { ver yanlış; }
+        değişken l: *AgL3=ag_l3_alan olarak *AgL3;
+        değişken hop: tam64=ag_rota_sonraki((*l).ip,(*l).onek,(*l).gecit,a.ip);
+        eğer hop<=0 { ver yanlış; }
+        değişken tx: Dizi<dtam8> =ag_dizi8(ag_l3_alan+288);
+        ag_kopyala(tx,42,b,0,dizi_boyut(b));
+        değişken boy: tam32=ag_udp_cerceve(tx,(*l).ip,a.ip,a.yerel,a.port,dizi_boyut(b),0);
+        ver boy>0 ve ag_ip_cik(tx,boy,hop,3000)>=0;
     }
 }

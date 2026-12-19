@@ -21,7 +21,12 @@ genel işlev gd_baslik(kimlik: Dizi<dtam8>, rol: tam32, boy: tam32) -> Dizi<dtam
 
 // CRC yalnız yarım yazma tanısıdır. Eski bir kopyanın geri yüklenmesini algılamaz.
 genel işlev gd_gecerli(b: Dizi<dtam8>) -> mantıksal {
-    değişken n: tam32=dizi_boyut(b)-GD_BAS;
+    ver gd_bas_gecerli(b,dizi_boyut(b));
+}
+
+genel işlev gd_bas_gecerli(b: Dizi<dtam8>, toplam: tam32) -> mantıksal {
+    eğer dizi_boyut(b)<GD_BAS veya toplam<GD_BAS { ver yanlış; }
+    değişken n: tam32=toplam-GD_BAS;
     eğer n<66 veya n>GD_AZAMI veya n%2!=0 { ver yanlış; }
     değişken yarim: tam64=(n/2) olarak tam64;
     ver imza_esit(b,0,"KGDEFTER1") ve oku_u8(b,9)==1 ve oku_u8(b,10)<2 ve oku_u8(b,11)==0 ve
