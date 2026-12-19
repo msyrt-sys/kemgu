@@ -86,8 +86,11 @@ sabit KDTB_HDR_STRUCT: tam64 = 8;       // off_dt_struct
 sabit KDTB_HDR_STRINGS: tam64 = 12;     // off_dt_strings
 sabit KDTB_HDR_RSVMAP: tam64 = 16;      // off_mem_rsvmap
 sabit KDTB_HDR_STRUCT_BOY: tam64 = 36;  // size_dt_struct
-küresel değişken KDTB_UZ_SLOT: tam64 = 1157640264; // 0x45003048: son bulunan prop uzunluğu
+sabit KDTB_UZ_SLOT: tam64 = 1157640264; // 0x45003048: son bulunan prop uzunluğu
 
+// virt adresi, blok ve MMU katmanları için sabit kalır. Pi açılışında
+// ortak gezginin çalışma alanı kartın RAM'inden verilir.
+küresel değişken kdtb_uz_adres: tam64 = 1157640264;
 çıplak işlev kdtb_y64(adr: tam64, v: tam64) { değişken p: *tam64 = adr olarak *tam64; *p = v; }
 çıplak işlev kdtb_o64s(adr: tam64) -> tam64 { değişken p: *tam64 = adr olarak *tam64; ver *p; }
 
@@ -159,7 +162,7 @@ küresel değişken KDTB_UZ_SLOT: tam64 = 1157640264; // 0x45003048: son bulunan
 // Uzunluk KDTB_UZ_SLOT'a yazılır (KEMGU'da çoklu dönüş yok; bu dosyadaki diğer
 // durum değişkenleriyle aynı sabit-RAM deseni).
 çıplak işlev kdtb_prop_ara(dtb: tam64, dugum: tam64, ad: metin) -> tam64 {
-    kdtb_y64(KDTB_UZ_SLOT, 0);
+    kdtb_y64(kdtb_uz_adres, 0);
     değişken p: tam64 = dugum + 4 + kdtb_hiz4(kdtb_strlen(dugum + 4) + 1);
     değişken str: tam64 = kdtb_str_bas(dtb);
     değişken devam: tam32 = 1;
@@ -168,7 +171,7 @@ küresel değişken KDTB_UZ_SLOT: tam64 = 1157640264; // 0x45003048: son bulunan
         eğer tok == 3 {
             değişken uz: tam64 = kdtb_be32(p + 4);
             eğer kdtb_ad_esit(str + kdtb_be32(p + 8), ad) == 1 {
-                kdtb_y64(KDTB_UZ_SLOT, uz);
+                kdtb_y64(kdtb_uz_adres, uz);
                 ver p + 12;
             }
             p = p + 12 + kdtb_hiz4(uz);
@@ -189,7 +192,7 @@ küresel değişken KDTB_UZ_SLOT: tam64 = 1157640264; // 0x45003048: son bulunan
         eğer tok == 1 {
             değişken v: tam64 = kdtb_prop_ara(dtb, p, "compatible");
             eğer v != 0 {
-                değişken uz: tam64 = kdtb_o64s(KDTB_UZ_SLOT);
+                değişken uz: tam64 = kdtb_o64s(kdtb_uz_adres);
                 değişken q: tam64 = v;
                 iken q < (v + uz) {
                     eğer kdtb_ad_esit(q, uyumlu) == 1 { ver p; }
@@ -325,7 +328,7 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
     eğer vyolu == 0 { ver adr; }
     değişken r: tam64 = kdtb_prop_ara(dtb, vyolu, "ranges");
     eğer r == 0 { ver adr; }
-    değişken uz: tam64 = kdtb_o64s(KDTB_UZ_SLOT);
+    değişken uz: tam64 = kdtb_o64s(kdtb_uz_adres);
     eğer uz == 0 { ver adr; }                       // boş ranges = birebir
     değişken cac: tam64 = kdtb_dugum_hucre(dtb, vyolu, "#address-cells", kdtb_ac(dtb));
     değişken csc: tam64 = kdtb_dugum_hucre(dtb, vyolu, "#size-cells", kdtb_sc(dtb));
@@ -363,11 +366,11 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
 // `reg`in i. (adres, boyut) çiftinin ADRESİ. Boyut KDTB_UZ_SLOT'a yazılır.
 // Aralık dışı → 0 (çöp okuma yok).
 çıplak işlev kdtb_reg_cift(dtb: tam64, dugum: tam64, i: tam64) -> tam64 {
-    kdtb_y64(KDTB_UZ_SLOT, 0);
+    kdtb_y64(kdtb_uz_adres, 0);
     eğer dugum == 0 veya i < 0 { ver 0; }
     değişken v: tam64 = kdtb_prop_ara(dtb, dugum, "reg");
     eğer v == 0 { ver 0; }
-    değişken uz: tam64 = kdtb_o64s(KDTB_UZ_SLOT);
+    değişken uz: tam64 = kdtb_o64s(kdtb_uz_adres);
     // AH-6: `reg` daima EBEVEYNİN hücre sayılarıyla yorumlanır — kökünkiyle
     // DEĞİL. Önceki sürüm kök değerlerini kullanıyordu; bu yalnız kökün
     // DOĞRUDAN çocukları için doğru (QEMU virt böyle). Raspberry Pi'de cihazlar
@@ -376,7 +379,7 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
     değişken ac: tam64 = kdtb_dugum_hucre(dtb, eb, "#address-cells", kdtb_ac(dtb));
     değişken sc: tam64 = kdtb_dugum_hucre(dtb, eb, "#size-cells", kdtb_sc(dtb));
     değişken adim: tam64 = (ac + sc) * 4;
-    eğer i >= uz / adim { kdtb_y64(KDTB_UZ_SLOT, 0); ver 0; }
+    eğer i >= uz / adim { kdtb_y64(kdtb_uz_adres, 0); ver 0; }
     değişken taban: tam64 = v + i * adim;
     değişken adr: tam64 = kdtb_hucre_oku(taban, ac);
     değişken boy: tam64 = kdtb_hucre_oku(taban + ac * 4, sc);
@@ -385,7 +388,7 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
     // o da KDTB_UZ_SLOT'u EZER. Boyut bu yüzden çeviriden SONRA yazılır.
     // (İlk sürümde ters sıradaydı ve RAM boyutu sessizce 0 oldu — kapı yakaladı.)
     değişken cevrili: tam64 = kdtb_cevir_zincir(dtb, dugum, adr);
-    kdtb_y64(KDTB_UZ_SLOT, boy);
+    kdtb_y64(kdtb_uz_adres, boy);
     ver cevrili;
 }
 
@@ -396,7 +399,7 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
     değişken cift: tam64 = i / 2;
     değişken adr: tam64 = kdtb_reg_cift(dtb, dugum, cift);
     eğer (i - cift * 2) == 0 { ver adr; }
-    ver kdtb_o64s(KDTB_UZ_SLOT);       // tek indeks → o çiftin boyutu
+    ver kdtb_o64s(kdtb_uz_adres);       // tek indeks → o çiftin boyutu
 }
 
 // --- Keşif API'si: sabit adreslerin YERİNE geçecek olanlar ------------------
@@ -406,7 +409,7 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
 çıplak işlev kdtb_ram_boyutu(dtb: tam64) -> tam64 {
     değişken a: tam64 = kdtb_reg_cift(dtb, kdtb_dugum_ara(dtb, "memory"), 0);
     // Pi RAM adresi sıfırdan başlayabilir. Eksik reg boyu zaten sıfırdır.
-    ver kdtb_o64s(KDTB_UZ_SLOT);
+    ver kdtb_o64s(kdtb_uz_adres);
 }
 çıplak işlev kdtb_uart_tabani(dtb: tam64) -> tam64 {
     ver kdtb_reg_cift(dtb, kdtb_uyumlu_ara(dtb, "arm,pl011"), 0);
@@ -427,7 +430,7 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
 çıplak işlev kdtb_gicr_bolge_sayisi(dtb: tam64, dugum: tam64) -> tam64 {
     değişken oz: tam64 = kdtb_prop_ara(dtb, dugum, "#redistributor-regions");
     eğer oz == 0 { ver 1; }
-    eğer kdtb_o64s(KDTB_UZ_SLOT) != 4 { ver 0; }
+    eğer kdtb_o64s(kdtb_uz_adres) != 4 { ver 0; }
     değişken n: tam64 = kdtb_be32(oz);
     eğer n > 256 { ver 0; }
     ver n;
@@ -443,14 +446,14 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
 // /memreserve girdileri: (adres, boyut) çiftleri, (0,0) ile biter. Firmware'in
 // "buraya DOKUNMA" dediği bölgeler. i. çiftin adresi döner; boyut KDTB_UZ_SLOT'ta.
 çıplak işlev kdtb_rsv(dtb: tam64, i: tam64) -> tam64 {
-    kdtb_y64(KDTB_UZ_SLOT, 0);
+    kdtb_y64(kdtb_uz_adres, 0);
     değişken p: tam64 = dtb + kdtb_be32(dtb + KDTB_HDR_RSVMAP);
     değişken k: tam64 = 0;
     iken k < 64 {
         değişken adr: tam64 = kdtb_be64(p);
         değişken boy: tam64 = kdtb_be64(p + 8);
         eğer (adr == 0) ve (boy == 0) { ver 0; }
-        eğer k == i { kdtb_y64(KDTB_UZ_SLOT, boy); ver adr; }
+        eğer k == i { kdtb_y64(kdtb_uz_adres, boy); ver adr; }
         p = p + 16;
         k = k + 1;
     }
@@ -476,7 +479,7 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
     değişken k: tam64 = 0;
     iken k < n {
         değişken a: tam64 = kdtb_rsv(dtb, k);
-        değişken b: tam64 = kdtb_o64s(KDTB_UZ_SLOT);
+        değişken b: tam64 = kdtb_o64s(kdtb_uz_adres);
         eğer (adr >= a) ve (adr < (a + b)) { ver 1; }
         k = k + 1;
     }
@@ -520,7 +523,7 @@ sabit KDTB_DERINLIK_AZAMI: tam64 = 16;
                 eğer tip != 0 ve kdtb_ad_esit(tip, "cpu") == 1 ve
                     (durum == 0 veya kdtb_ad_esit(durum, "okay") == 1 veya kdtb_ad_esit(durum, "ok") == 1) {
                     değişken reg: tam64 = kdtb_prop_ara(dtb, p, "reg");
-                    eğer reg == 0 veya kdtb_o64s(KDTB_UZ_SLOT) != ac * 4 { ver -1; }
+                    eğer reg == 0 veya kdtb_o64s(kdtb_uz_adres) != ac * 4 { ver -1; }
                     değişken aff: tam64 = kdtb_hucre_oku(reg, ac);
                     değişken no: tam64 = 0;
                     eğer aff == bsp { bsp_sayi = bsp_sayi + 1; }

@@ -1,6 +1,6 @@
 // Yalnız açılış işlemcisi kullanır. virt'in sabit çalışma alanı Pi RAM'i dışındadır.
 çıplak işlev rpi_alan(a: tam64) {
-    KDTB_UZ_SLOT = a;
+    kdtb_uz_adres = a;
     KDTB_YIGIN = a + 8;
 }
 
@@ -85,7 +85,7 @@
         eğer t == 1 {
             eğer der == 1 ve (kdtb_ad_esit(p+4,"memory")==1 veya kdtb_ad_onek(p+4,"memory@")==1) {
                 değişken a: tam64 = kdtb_prop_ara(d,p,"reg");
-                değişken bit: tam64 = a+kdtb_o64s(KDTB_UZ_SLOT);
+                değişken bit: tam64 = a+kdtb_o64s(kdtb_uz_adres);
                 eğer a == 0 veya a == bit { ver -1; }
                 iken a < bit {
                     eğer a+boy > bit veya adet >= kapasite { ver -1; }
