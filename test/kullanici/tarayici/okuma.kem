@@ -12,7 +12,7 @@ kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles_resimli, kaydir };
 kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
-kullan test::kullanici::tarayici::butce::{ EN, PUNTO, PENCERE_BAYT, PENCERE_ETIKET };
+kullan test::kullanici::tarayici::butce::{ EN, PUNTO, SEKME, PENCERE_BAYT, PENCERE_ETIKET };
 
 genel yapı Okuma { genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
 
@@ -104,6 +104,7 @@ işlev sayfa_eni(d: Belge, r: Stiller, en: tam32) -> tam32 {
                 değişken sat: tam32 = 0;
                 için c: kodlar(baytlar(x.et.yazi)) {
                     eğer (c == 10 veya c == 13) ve metin_esit(s[11],"pre") { sat = 0; }
+                    değilse eğer c == 9 ve bir > 0 ve metin_esit(s[11],"pre") { sat = sat+bir*(SEKME-(sat/bir)%SEKME); }
                     değilse { sat = sat+bir; }
                     eğer sat > gen { gen = sat; }
                 }

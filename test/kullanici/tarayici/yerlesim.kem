@@ -7,7 +7,7 @@ kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::kutu::{ Kutu, agac };
 kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar, ara };
 kullan test::kullanici::tarayici::blok::{ Alan, Blok, Kenar, blok, bitir, kis, piksel };
-kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO, RESIM_KENAR, BANT, TABLO_KAT };
+kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO, RESIM_KENAR, BANT, TABLO_KAT, SEKME };
 
 genel yapı Harf {
     genel kod: tam32; genel alan: Alan; genel no: tam32;
@@ -78,7 +78,19 @@ işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_e
         eğer f.y >= BOY veya dizi_boyut(t.p.harf) >= GLIF { t.p.tani = t.p.tani+1; ver; }
         değişken c: tam32 = k[i];
         değişken j: tam32 = i+1;
-        eğer ara(c) ve değil pre {
+        eğer pre ve c == 9 {
+            değişken adet: tam32 = SEKME-(f.gen/g)%SEKME;
+            iken adet > 0 ve g <= son ve dizi_boyut(t.p.harf) < GLIF {
+                eğer kir ve f.gen+g > son { satir_bitir(&değişken t.p,f); }
+                eğer f.gen+g <= son ve f.y < BOY {
+                    değişken a: Alan = Alan { x:f.gen, y:0, g:g, h:h };
+                    dizi_ekle(t.p.harf,Harf { kod:32, alan:a, no:no, bag:bag, kalin:kalin });
+                    f.gen = f.gen+g;
+                    eğer f.yuk < h { f.yuk = h; }
+                }
+                adet = adet-1;
+            }
+        } değilse eğer ara(c) ve değil pre ve değil (metin_esit(stil[11],"pre-line") ve (c == 10 veya c == 13)) {
             eğer f.gen > 0 { f.ara_en = g; }
         } değilse eğer c == 10 veya c == 13 {
             eğer c == 13 ve j < dizi_boyut(k) ve k[j] == 10 { j = j+1; }

@@ -103,7 +103,7 @@ işlev cerceve(s: metin) -> metin {
 }
 
 işlev kullanici_ajani() -> Sayfa {
-    ver css(baytlar("html,body,article,aside,section,div,header,footer,main,nav,caption,p,pre,ol,ul,dl,dt,dd,blockquote,form,hr,h1,h2,h3,h4,h5,h6{display:block} head,script,style,meta,link,title,[hidden]{display:none} li{display:list-item} ol{list-style-type:decimal} pre{white-space:pre} b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:bold} h1{font-size:32px} h2{font-size:24px} h3{font-size:19px} i,em{font-style:italic} a[href]{color:blue} table{display:table} tr{display:table-row} td,th{display:table-cell}"));
+    ver css(baytlar("html,body,article,aside,section,div,header,footer,main,nav,caption,p,pre,ol,ul,dl,dt,dd,blockquote,form,hr,h1,h2,h3,h4,h5,h6{display:block} head,script,style,meta,link,title,[hidden]{display:none} li{display:list-item} ol{list-style-type:decimal} pre,code{white-space:pre} b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:bold} h1{font-size:32px} h2{font-size:24px} h3{font-size:19px} i,em{font-style:italic} a[href]{color:blue} table{display:table} tr{display:table-row} td,th{display:table-cell}"));
 }
 
 işlev katman(d: Belge, no: tam32, p: Sayfa, s: Dizi<metin>, ust: Dizi<metin>, r: &değişken Stiller, kat: tam32, puan: Dizi<tam32>) {

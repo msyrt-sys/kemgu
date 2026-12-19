@@ -1,0 +1,25 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku };
+kullan test::kullanici::tarayici::yerlesim::{ Plan };
+
+işlev ornek_plan(s: metin) -> Plan {
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",320);
+    ver a[0].plan;
+}
+işlev harfler(p: Plan) -> metin {
+    değişken s: metin = "";
+    için h: p.harf { s = metin_birlestir(s,kod_metin(h.kod)); }
+    ver s;
+}
+işlev main() -> tam32 {
+    değişken p: Plan = ornek_plan("<code>Ş&#9;X  Y</code><pre>12345678&#9;Z</pre>");
+    // python3 -c 'print("Ş\tX  Y12345678\tZ".split("Y")[0].expandtabs())'
+    eğer p.harf[8].alan.x != 64 veya p.harf[28].alan.x != 128 veya p.boy != 32 { ver 1; }
+    p = ornek_plan("<p style='white-space:pre-line'>A  B&#10;C</p>");
+    eğer p.boy != 32 veya dizi_boyut(p.harf) != 3 { ver 2; }
+    p = ornek_plan("<pre>1234567890123456789012345678901234567890&#9;X</pre>");
+    eğer p.en != 392 veya p.boy != 16 { ver 3; }
+    p = ornek_plan("<code style='white-space:normal'>A&#9;B</code>");
+    eğer dizi_boyut(p.harf) != 2 veya p.harf[1].alan.x != 16 { ver 4; }
+    ver 0;
+}

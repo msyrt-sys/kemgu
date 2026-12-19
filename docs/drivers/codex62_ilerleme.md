@@ -14,3 +14,6 @@ QMP örneği [tablo](dalga56_ekranlar/28_tablo.png).
 
 ## 3 · Listeler
 Başlangıç, ters sıra, harf ve Roma, alt liste ve tanım örnekleri geçti. Ters başlangıç 1 olunca çıkış 1.
+
+## 4 · Kod ve boşluk
+Sekme, satır sonu, normal kip ve yatay genişlik geçti. Sabit sekiz boşluk mutasyonu çıkış 1.

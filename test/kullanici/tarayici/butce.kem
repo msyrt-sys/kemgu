@@ -36,3 +36,4 @@ genel sabit YAYILIM: tam32 = 8;
 genel sabit TABLO_KAT: tam32 = 3;
 genel sabit LISTE_SAYI: tam32 = 999999;
 genel sabit ROMA: tam32 = 3999;
+genel sabit SEKME: tam32 = 8;
