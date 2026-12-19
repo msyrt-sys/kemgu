@@ -108,3 +108,4 @@ birebir karşılaştırıldı. Her koşuda 2054 veri çerçevesi ve akış yanı
 konakta yeniden üretildi. PSK dönem sınırı geçildi. İki imleç 1.081.457,
 kullanılan alan sıfır, kalanı özgün. Konukta alınan gövde sıfırlanınca
 'GIZLI alindi' çıktısına rağmen FAT testi rc=1 oldu.
+Seçici 6 hedef, rc=0 · 01.46
