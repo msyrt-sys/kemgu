@@ -3372,3 +3372,8 @@ dalga66-defter:
 .PHONY: dalga66-hibrit
 dalga66-hibrit:
 	@python3 -B tests/drivers/gizli/hibrit.py
+
+.PHONY: dalga66-belge
+test-dalga66: dalga66-belge
+dalga66-belge:
+	@python3 -B tests/drivers/gizli/belge.py --g6

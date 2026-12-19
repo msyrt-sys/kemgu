@@ -15,6 +15,9 @@ def denetle(kok, donanim=False):
                'gizli gonder 192.0.2.2 6600 Merhaba', 'gizli dosya', 'KGDEFTER1',
                'İmleci geri almayın', 'Trafik', '64 KiB', '1024 çerçevede'):
         assert ad in ana, ad
+    for n in (1, 7, 1024, 1025, 65536, 1048576):
+        parca, harcama, udp = maliyet(n)
+        assert f'| {n} | {parca} | {harcama} | {16*parca} | {udp} |' in ana
     if donanim:
         g6 = (kok/'docs/drivers/g6_dalga66_sinama.md').read_text(encoding='utf-8')
         assert 'hostfwd=udp:10.57.0.1:6600-:6600' in g6

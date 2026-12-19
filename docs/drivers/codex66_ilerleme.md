@@ -152,3 +152,9 @@ Her yönde ayrı anahtar ve tür 3 çerçevesi konakta üretildi.
 Genel komut çalıştırılmaz. OTP, farklı ad ve ek argüman reddedildi.
 İzin kontrolünü kaldırınca ARM yanlış adla dinlemeye geçti, test rc=1.
 Seçici 8 hedef, rc=0 · 02.18
+
+## Ek 3. Defter tüketimi
+
+Üstbilgi, gövde, parça başına 32 bayt, etiket ve akış yanıtları
+ayrı sayıldı. Sınırların iki yanında ve 1 MiB için belge tablosu
+denetlendi. 32 yerine 31 bayt hesaplayan mutasyon rc=1.

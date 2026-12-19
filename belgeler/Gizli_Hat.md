@@ -145,3 +145,26 @@ tür 3 çerçeveleri, ayrı trafik anahtarları ve sıfırıncı sıra kullanıl
 Yanıtta yalnız son aktarımın sıra bilgisi, ret toplamı ve son neden
 yer alır. Örneğin `GIZLI es sira ret neden 1025 0 0`. İzin listesinde
 başka bir komut yoktur. Gelen metin yerel komut yorumlayıcısına verilmez.
+
+## Aktarım başına OTP maliyeti
+
+n baytlık gövde için üstbilgi dahil çerçeve sayısı
+`c = 1 + tavan(n / 1024)`. Bir yönde tüketilen defter
+`n + 5 + 32 × c` bayttır. Her çerçevede yeni 32 bayt Poly1305
+anahtarı kullanılır. 16 baytlık etiket defterden tüketilmez.
+İki yöndeki UDP yüklerinin toplamı, 40 bayt başlık, 16 bayt etiket
+ve 16 bayt akış yanıtıyla `n + 5 + 72 × c` olur. Ethernet, IP ve UDP
+başlıkları sayılmadı. PSK'da bu veri trafiğine ayrıca 53 ve 85 bayt
+oturum açılışı eklenir. PSK defter tüketmez.
+
+| Gövde (B) | Çerçeve | Defter (B) | İleri etiketler (B) | Toplam UDP yükü (B) |
+|---:|---:|---:|---:|---:|
+| 1 | 2 | 70 | 32 | 150 |
+| 7 | 2 | 76 | 32 | 156 |
+| 1024 | 2 | 1093 | 32 | 1173 |
+| 1025 | 3 | 1126 | 48 | 1246 |
+| 65536 | 65 | 67621 | 1040 | 70221 |
+| 1048576 | 1025 | 1081381 | 16400 | 1122381 |
+
+İki QEMU testinde 7 bayt ve 1 MiB satırları için gerçek imleç farkı
+ve her UDP yükü ölçülür. Diğer satırlar aynı tel biçiminden hesaplanır.
