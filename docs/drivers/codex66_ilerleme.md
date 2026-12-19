@@ -119,3 +119,4 @@ sekiz sayacı ve kalan iki bölgeyi seri porttan okuduk. Etiket sayacına
 iki eklenince rc=1. İki ayrı diskle eşitlemenin hemen öncesi ve
 sonrasında QEMU kapatılıp tekrar açıldı. FAT ve kabuk imleçleri 0 ve 37,
 henüz kullanılmamış baytlar aynı. Fiziksel güç kaybı modellenmedi.
+Seçici 6 hedef, rc=0 · 01.56
