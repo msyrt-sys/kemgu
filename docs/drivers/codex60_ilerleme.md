@@ -74,3 +74,7 @@ Mevcut HTTP/1.1 GET, Content-Length, gzip ve chunked yolu kullanıldı. İki QEM
 ## 12 · Sertifika zinciri · 07.37
 
 Yerel test CA ve iki TLS 1.3 sunucusu. İki derleyicide 4/4. Yanlış ad ve yabancı kök, GET gönderilmeden hata ekranı verdi. Yabancı sunucuya geçerli test zinciri verildiğinde olumsuz ekran beklentisi kırıldı.
+
+## 13 · Masaüstü Okuyucu · 07.39
+
+Okuyucu menüsü, gömülü style, pencere, URL girişi, tıklama, gezinme ve kaydırma. İki QEMU ekranı aynı. Sağ uç sınırı dahil edildiğinde test çıkışı 3. 111 konu ve yardım yenilendi. Pencere bütçesi 4096 bayt, 96 açılı ayraç ve 512 CSS baytı.

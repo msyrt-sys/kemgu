@@ -72,6 +72,17 @@ def https(c, git, satir, acik, web, yabanci, ornek):
     print('T2 TLS 4/4 OK', flush=True)
 
 
+def masa(c, git, satir, acik, web, yabanci, ornek):
+    satir(0, 'Geri   İleri    Ctrl+L Adres   Okuyucu', arka=0x285482)
+    git('https://dalga39.test/utf')
+    _, ppm = satir(3, 'Türkçe', on=0, arka=0xffffff, sure=30)
+    if ornek:
+        with Image.open(ppm) as ekran:
+            ekran.crop((80, 72, 640, 416)).save(ornek)
+    assert web.ziyaretler == ['/utf']
+    print('T2 Okuyucu OK', flush=True)
+
+
 def dene(derleyici, kip='hepsi', ornek=None):
     with TemporaryDirectory(dir='build', prefix='ag60-') as td:
         def sinama(*args):
@@ -80,9 +91,11 @@ def dene(derleyici, kip='hepsi', ornek=None):
                 args[3].ziyaretler.clear()
             if kip in ('tls', 'hepsi'):
                 https(*args)
-        assert kip in ('http', 'tls', 'hepsi')
+            if kip == 'masa':
+                masa(*args)
+        assert kip in ('http', 'tls', 'hepsi', 'masa')
         kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), ornek,
-            sunucu_sinifi=Okuyucu, sinama=sinama)
+            sunucu_sinifi=Okuyucu, sinama=sinama, menu=b'okuyucu' if kip == 'masa' else b'tarayici')
 
 
 if __name__ == '__main__':

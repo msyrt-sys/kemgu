@@ -2243,6 +2243,13 @@ ondalık basamak gösterir. Üs −31 ile 31 arasında olmalıdır.
 Notlar'da `notlar listele --markdown` kayıtlı metinlerdeki başlıkları,
 listeleri ve kalın vurguları terminalde biçimlendirir.
 
+Okuyucu'da Ctrl+L ile HTTP veya HTTPS adresi yazıp Enter'a basın.
+Bağlantıyı tıklayın, Alt+Sol ile geri ve Alt+Sağ ile ileri gidin.
+Yukarı ve Aşağı tuşları veya fare tekerleği sayfayı kaydırır.
+Sertifika doğrulanamazsa sayfa açılmaz. Okuyucu küçük HTML
+belgelerini gösterir. Sınırlar 4 KiB, 96 açılı ayraç (`<`)
+ve 512 bayt gömülü CSS. JavaScript çalışmaz.
+
 Metin tarayıcıda Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ
 sayfalar arasında gezinir. Ctrl+F sayfada metin arar. Ctrl+S
 dosya adı sorar ve sayfanın HTML içeriğini `/ev` altında kaydeder.
@@ -2394,7 +2401,7 @@ kapatır. Kapat öğesi grafik kabuğa döner.
 `/ayarlar/menu` dosyası menünün sırasını belirler. Canlı imajlarda
 `/KEMGU/MENU.TXT` kullanılabilir. Her satıra bir öğe yazılır.
 Geçerli adlar `terminal`, `dosyalar`, `duzenle`, `goruntuleyici`,
-`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `galeri`, `arama`, `yardim` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
+`ayarlar`, `hesapla`, `izleyici`, `tarayici`, `okuyucu`, `galeri`, `arama`, `yardim` ve `kapat`. Boş dosya, bilinmeyen veya yinelenen öğe varsa
 varsayılan liste açılır.
 
 #### Klavye kısayolları

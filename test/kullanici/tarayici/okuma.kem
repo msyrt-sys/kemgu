@@ -1,0 +1,53 @@
+kullan drivers::ekran::psf::{ PsfFont, psf_coz };
+kullan drivers::ekran::font_tr16::{ font_tr16 };
+kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur };
+kullan test::kullanici::tarayici::html::{ Akis, tara };
+kullan test::kullanici::tarayici::dom::{ Belge, kur };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::stil::{ Stiller, hesapla };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles, kaydir };
+kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
+kullan test::kullanici::tarayici::boya::{ ciz };
+kullan test::kullanici::tarayici::butce::{ PENCERE_BAYT, PENCERE_ETIKET };
+
+genel yapı Okuma { genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
+
+// Dizi, sayfa bölgesinde tutulan tek planı taşır. Boşsa sınır aşıldı.
+genel işlev oku(b: Dizi<dtam8>, taban: metin, en: tam32) -> Dizi<Okuma> {
+    değişken a: Dizi<Okuma> = [];
+    eğer dizi_boyut(b) > PENCERE_BAYT { ver a; }
+    değişken adet: tam32 = 0;
+    için v: b {
+        eğer v == 60 { adet = adet+1; }
+    }
+    eğer adet > PENCERE_ETIKET { ver a; }
+    değişken akis: Akis = tara(b);
+    değişken d: Belge = kur(akis);
+    değişken r: Stiller = hesapla(d,css(baytlar(akis.stil)));
+    eşleş psf_coz(font_tr16()) {
+        hata(e) => { ver a; }
+        tamam(f) => {
+            dizi_ekle(a,Okuma { plan:yerles(d,r,en), r:r, f:f, liste:baglar(d,taban) });
+        }
+    }
+    ver a;
+}
+
+genel işlev goruntu(c: Yuzey, o: Okuma, en: tam32, yuk: tam32, kay: tam32) -> tam32 {
+    değişken konum: tam32 = kaydir(o.plan,yuk,kay,0);
+    yuzey_doldur(c,0,0,en,yuk,0xffffff);
+    ciz(c,o.plan,o.r,o.f,konum,yuk);
+    ver konum;
+}
+
+genel işlev tikla(o: Okuma, x: tam32, y: tam32) -> metin {
+    için h: o.plan.harf {
+        eğer h.bag >= 0 ve x >= h.alan.x ve x < h.alan.x+h.alan.g ve y >= h.alan.y ve y < h.alan.y+h.alan.h {
+            için b: o.liste.liste {
+                eğer b.no == h.bag { ver b.adres; }
+            }
+        }
+    }
+    ver "";
+}
