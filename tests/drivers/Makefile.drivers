@@ -3247,6 +3247,9 @@ dalga61-genis:
 test-drivers: test-dalga62
 test-dalga62: dalga62-konak dalga62-qemu
 dalga62-konak:
+	@python3 -B tools/codex/dalga32_kilavuz_indeks.py
+	@python3 -B tools/kapi/guvensiz.py
+	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t4_*_test.kem
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py

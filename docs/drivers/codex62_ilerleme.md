@@ -50,3 +50,6 @@ Göreli yol ve sorgu, boş Location, beş ve altı geçiş ile HTTPS düşüşü
 
 ## 15 · Erişilebilirlik
 Tab, Shift+Tab, alternatif metin, çerçeve ve Enter. Geri dolaşım mutasyonu çıkış 2. U+FFFD ekran beklentisi fontun kendi eşlemesine bağlandı.
+
+## 16 · Envanter ve belgeler
+25 tarayıcı kaynağı ve 16 deney dosyası iki lexer'da sıfır. Belgede TABLO_KAT değişince denetim rc 1. Lint için görev dosyası a7372aee ile sabitlendi ve kapı haritası eklendi. Kodlama ekranı iki derleyicide geçti.

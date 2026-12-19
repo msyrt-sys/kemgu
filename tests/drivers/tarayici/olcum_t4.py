@@ -37,8 +37,6 @@ def olc(w, der):
             sure.append(ns/1e6)
             rss.append(int(rapor.read_text(encoding='utf-8')))
         print(f'{der} {ad} {median(sure):.2f} ms {max(rss)} KiB', flush=True)
-
-
         assert median(sure) <= BUTCE["BUYUK_MS"], (ad, sure)
         assert max(rss) <= BUTCE["BUYUK_KIB"], (ad, rss)
 

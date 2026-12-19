@@ -33,6 +33,7 @@ GOREVLER = {
     'otomasyon/chatgpt/CODEX_GOREV_59.md': '2e17f5f8',
     'otomasyon/chatgpt/CODEX_GOREV_60.md': '7db0b063',
     'otomasyon/chatgpt/CODEX_GOREV_61.md': 'ce6f19a6',
+    'otomasyon/chatgpt/CODEX_GOREV_62.md': 'a7372aee',
 }
 
 
@@ -42,7 +43,7 @@ def kapsam():
                                     cwd=KOK, text=True).strip()
     fark = subprocess.check_output(['git', 'diff', '--name-only', taban, '--'],
                                    cwd=KOK, text=True).splitlines()
-    izin = re.compile(r'^(?:test/ornekler/[^/]+\.kem$|runtime/[^/]+\.kem$|'
+    izin = re.compile(r'^(?:test/kapi_haritasi\.tsv$|test/ornekler/[^/]+\.kem$|runtime/[^/]+\.kem$|'
                       r'(?:runtime/mimari|drivers|tests|test/kullanici|tools|belgeler|boot|docs)/)')
     korunan = {'runtime/kem_heap.kem', 'runtime/kem_tahliye.kem'}
     disarida = [yol for yol in fark if yol not in GOREVLER and
