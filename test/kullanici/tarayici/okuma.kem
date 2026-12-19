@@ -5,7 +5,7 @@ kullan test::kullanici::tarayici::html::{ Akis, tara };
 kullan test::kullanici::tarayici::dom::{ Belge, kur };
 kullan test::kullanici::tarayici::css::{ birlestir_css };
 kullan test::kullanici::tarayici::kaynak::{ baytlar };
-kullan test::kullanici::tarayici::stil::{ Stiller, hesapla };
+kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles, kaydir };
 kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
@@ -15,6 +15,11 @@ genel yapı Okuma { genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
 
 // Dizi, sayfa bölgesinde tutulan tek planı taşır. Boşsa sınır aşıldı.
 genel işlev oku(b: Dizi<dtam8>, taban: metin, en: tam32) -> Dizi<Okuma> {
+    değişken dis: Dizi<metin> = [];
+    ver oku_ekli(b,taban,en,dis);
+}
+
+genel işlev oku_ekli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>) -> Dizi<Okuma> {
     değişken a: Dizi<Okuma> = [];
     eğer dizi_boyut(b) > PENCERE_BAYT { ver a; }
     değişken adet: tam32 = 0;
@@ -24,7 +29,7 @@ genel işlev oku(b: Dizi<dtam8>, taban: metin, en: tam32) -> Dizi<Okuma> {
     eğer adet > PENCERE_ETIKET { ver a; }
     değişken akis: Akis = tara(b);
     değişken d: Belge = kur(akis);
-    değişken r: Stiller = hesapla(d,birlestir_css(akis.parcalar));
+    değişken r: Stiller = basamak(d,birlestir_css(dis),birlestir_css(akis.parcalar));
     eşleş psf_coz(font_tr16()) {
         hata(e) => { ver a; }
         tamam(f) => {

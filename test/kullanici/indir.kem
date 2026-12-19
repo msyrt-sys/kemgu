@@ -1,22 +1,81 @@
-kullan test::kullanici::tarayici::butce::{ YON_SINIR };
-kullan test::kullanici::tarayici::icerik::{ kodlama };
+kullan test::kullanici::tarayici::butce::{ YON_SINIR, DIS_BAYT, PENCERE_BAYT, PENCERE_ETIKET };
+kullan test::kullanici::tarayici::dis::{ Ekler, ekler };
+kullan test::kullanici::tarayici::dom::{ belge };
+kullan test::kullanici::tarayici::icerik::{ kodlama, tur_kodlama };
 kullan test::kullanici::tarayici::sinir::{ BAYT };
 kullan test::kullanici::tarayici::baglanti::{ istek_adresi, yon_adresi };
 kullan drivers::ag::tls_istemci::{ ktls_sertifika_hatasi };
 
 // Tarayıcı küçük bir belge ister ve göreli bağlantılar için son adresi alır.
-işlev indir_sayfa_yaz(u: HttpUrl,p: tam64,n: tam64,kip: tam32) -> tam64 {
+// Alt kaynaklarda yönlendirme izlenmez. Her hata yalnız ilgili eki düşürür.
+işlev indir_ek(o: &değişken KhOturum,adres: metin,p: tam64,kalan: tam64) -> tam64 {
+    eğer kalan<=0 { ver 0; }
+    eşleş http_url_tls(adres) {
+        hata(e)=>{ver 0;}
+        tamam(u)=>{
+            değişken r: KagOkuyucu=kag_okuyucu(o.ag,o.tampon);
+            değişken h: HttpBaslik=http_yeni();
+            eğer kh_iste(o,u,0,&değişken r,&değişken h)<0 veya h.kod!=200 veya h.boy>kalan veya
+                 h.icerik_kodu>0 veya metin_uzunluk(h.icerik_turu)==0 { ver 0; }
+            değişken kip: tam32=tur_kodlama(h.icerik_turu,"text/css");
+            eğer kip==0 { ver 0; }
+            değişken n: tam64=kh_govde(o,&değişken r,h,-1,o.tampon+1024,kalan,p);
+            eğer n<=0 { ver 0; }
+            eğer kip==2 {
+                değişken i: tam64=0;
+                iken i<n { eğer sis_bayt_al(p+i)>127 { ver 0; } i=i+1; }
+            }
+            ver n;
+        }
+    }
+}
+
+işlev indir_parca(no: tam32,n: tam64) {
+    sis_bayt_yaz(1,no/256); sis_bayt_yaz(1,no%256);
+    sis_bayt_yaz(1,(n/256) olarak tam32); sis_bayt_yaz(1,(n%256) olarak tam32);
+}
+
+işlev indir_okuyucu(o: &değişken KhOturum,adres: metin,p: tam64,n: tam64) -> tam64 {
+    eğer n>(PENCERE_BAYT olarak tam64) { ver 10; }
+    değişken b: Dizi<dtam8> = [];
+    değişken i: tam64=0;
+    değişken etiket: tam32=0;
+    iken i<n {
+        değişken c: tam32=sis_bayt_al(p+i);
+        eğer c==60 { etiket=etiket+1; }
+        dizi_ekle(b,c olarak dtam8); i=i+1;
+    }
+    eğer etiket>PENCERE_ETIKET { ver 11; }
+    değişken liste: Ekler=ekler(belge(b),adres);
+    indir_parca(liste.tani,n);
+    eğer kag_hepsini_yaz(1,p,n)<0 { ver 1; }
+    değişken kalan: tam64=DIS_BAYT olarak tam64;
+    değişken tampon: tam64=kag_ayir(kalan);
+    eğer tampon==0 { ver 0; }
+    için ek: liste.liste {
+        kh_kapat(o);
+        değişken boy: tam64=indir_ek(o,ek.adres,tampon,kalan);
+        indir_parca(ek.no,boy);
+        eğer boy>0 ve kag_hepsini_yaz(1,tampon,boy)<0 { ver 1; }
+        kalan=kalan-boy;
+    }
+    ver 0;
+}
+
+işlev indir_sayfa_yaz(o: &değişken KhOturum,okuyucu: mantıksal,u: HttpUrl,p: tam64,n: tam64,kip: tam32) -> tam64 {
     eğer kip==2 {
         değişken i: tam64=0;
         iken i<n { eğer sis_bayt_al(p+i)>127 { ver 9; } i=i+1; }
     }
     değişken sema: metin="http://";
     eğer u.tls { sema="https://"; }
-    kag_satir(metin_birlestir(metin_birlestir(sema,u.yetkili),u.yol));
+    değişken adres: metin=metin_birlestir(metin_birlestir(sema,u.yetkili),u.yol);
+    kag_satir(adres);
+    eğer okuyucu { ver indir_okuyucu(o,adres,p,n); }
     eğer kag_hepsini_yaz(1,p,n)<0 { ver 1; }
     ver 0;
 }
-işlev indir_sayfa_govde(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOkuyucu,h: HttpBaslik) -> tam64 {
+işlev indir_sayfa_govde(o: &değişken KhOturum,okuyucu: mantıksal,u: HttpUrl,r: &değişken KagOkuyucu,h: HttpBaslik) -> tam64 {
     değişken kip: tam32=kodlama(h.icerik_turu);
     eğer kip==0 { ver 9; }
     değişken sinir: tam64=BAYT olarak tam64;
@@ -29,7 +88,7 @@ işlev indir_sayfa_govde(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOk
     eğer n== -110 { ver 6; }
     eğer n== -74 { ver 7; }
     eğer n<0 { ver 1; }
-    eğer h.icerik_kodu!=HTTP_GZIP { ver indir_sayfa_yaz(u,b,n,kip); }
+    eğer h.icerik_kodu!=HTTP_GZIP { ver indir_sayfa_yaz(o,okuyucu,u,b,n,kip); }
     eşleş gzip_boyut(b,kh_gzip_oku,n olarak tam32) {
         hata(e)=>{ver 7;}
         tamam(boy)=>{
@@ -37,12 +96,12 @@ işlev indir_sayfa_govde(o: &değişken KhOturum,u: HttpUrl,r: &değişken KagOk
             değişken acik: tam64=kag_ayir(boy+1);
             eğer acik==0 { ver 1; }
             eşleş gzip_coz(b,kh_gzip_oku,n olarak tam32,acik,kh_gzip_yaz,boy olarak tam32) {
-                hata(e)=>{ver 7;} tamam(m)=>{ver indir_sayfa_yaz(u,acik,m olarak tam64,kip);}
+                hata(e)=>{ver 7;} tamam(m)=>{ver indir_sayfa_yaz(o,okuyucu,u,acik,m olarak tam64,kip);}
             }
         }
     }
 }
-işlev indir_sayfa(o: &değişken KhOturum,url: metin) -> tam64 {
+işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin) -> tam64 {
     değişken u: HttpUrl=HttpUrl {yetkili:"",ad:"",port:0,yol:"",tls:yanlış};
     eşleş http_url_tls(istek_adresi(url)) { hata(e)=>{ver 2;} tamam(v)=>{u=v;} }
     değişken yon: tam32=0;
@@ -73,7 +132,7 @@ işlev indir_sayfa(o: &değişken KhOturum,url: metin) -> tam64 {
         } değilse {
             eğer h.kod!=200 { ver 8; }
             eğer h.icerik_kodu==HTTP_DIGER { ver 7; }
-            ver indir_sayfa_govde(o,u,&değişken r,h);
+            ver indir_sayfa_govde(o,okuyucu,u,&değişken r,h);
         }
     }
     ver 5;
@@ -81,10 +140,10 @@ işlev indir_sayfa(o: &değişken KhOturum,url: metin) -> tam64 {
 
 // Her URL/hedef çiftinden sonra aynı kökendeki açık bağlantı sonraki çifte devredilir.
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
-    eğer argc==3 ve kag_esit(sis_argv(argv,1),"--sayfa") {
+    eğer argc==3 ve (kag_esit(sis_argv(argv,1),"--sayfa") veya kag_esit(sis_argv(argv,1),"--okuyucu")) {
         değişken p: tam64=kag_ayir(6144); eğer p==0 { ver 1; }
         değişken o: KhOturum=kh_yeni(p,kguven_ev(argc,argv),doğru,yanlış);
-        değişken r: tam64=indir_sayfa(&değişken o,sis_argv(argv,2));
+        değişken r: tam64=indir_sayfa(&değişken o,kag_esit(sis_argv(argv,1),"--okuyucu"),sis_argv(argv,2));
         kh_kapat(&değişken o); kh_bilet_birak(&değişken o);
         ver r;
     }

@@ -9,3 +9,7 @@ ardışık teslim takımı çalıştırılacak.
 ## 1 · Stil kaynakları · 10.16 TSİ
 
 81 Python türetimi × 13 alan, C ve self-host eşit. Önem puanı sıfırlanınca çıkış 3. Köprü kart + 262 geçti.
+
+## 2 · Harici stil · 10.19 TSİ
+
+Üç istek, toplam 768 bayt, mevcut 10 sn soket okuma sınırı. İki QEMU ve T2 masa testi geçti. Yerel sunucu 4 istek, ekranda 5 tanı ve iki yazı rengi. Port eşitliği kaldırıldığında çıkış 1. Köprü 263, iki envanter geçti.

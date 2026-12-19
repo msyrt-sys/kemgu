@@ -11,3 +11,7 @@ genel sabit TUVAL_EN: tam32 = 536;
 genel sabit TUVAL_BOY: tam32 = 256;
 genel sabit YON_SINIR: tam32 = 5;
 genel sabit WEB_GECMIS: tam32 = 16;
+
+// T3. Ekler HTML bütçesinden bağımsızdır.
+genel sabit DIS_ADET: tam32 = 3;
+genel sabit DIS_BAYT: tam32 = 768;

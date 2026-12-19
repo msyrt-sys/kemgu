@@ -3172,3 +3172,16 @@ test-drivers: test-dalga61
 test-dalga61: dalga61-stil
 dalga61-stil:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_stil_test.kem
+
+.PHONY: dalga61-dis
+test-dalga61: dalga61-dis
+dalga61-dis:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_dis_test.kem
+
+DALGA61_QEMU := stil
+.PHONY: dalga61-qemu _dalga61-qemu
+test-dalga61: dalga61-qemu
+dalga61-qemu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+_dalga61-qemu: $(X86_KAHIN_ON)
+	@for kip in $(DALGA61_QEMU); do for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga61.py build/$$d $$kip || exit $$?; done; done

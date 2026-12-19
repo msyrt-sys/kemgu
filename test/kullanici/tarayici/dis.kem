@@ -1,0 +1,88 @@
+// İndir ve masaüstü arasındaki ekler uzunlukla ayrılır, içerikte ayraç aranmaz.
+kullan drivers::ag::http::{ http_url_tls };
+kullan test::kullanici::tarayici::baglanti::{ adres_coz, istek_adresi };
+kullan test::kullanici::tarayici::html::{ nitelik, bul };
+kullan test::kullanici::tarayici::dom::{ Belge };
+kullan test::kullanici::tarayici::css::{ kucuk };
+kullan test::kullanici::tarayici::kaynak::{ kodlar, kes, ara };
+kullan test::kullanici::tarayici::butce::{ DIS_ADET, DIS_BAYT, PENCERE_BAYT };
+
+genel yapı Ek { genel no: tam32; genel adres: metin; }
+genel yapı Ekler { genel liste: Dizi<Ek>; genel tani: tam32; }
+genel yapı Paket { genel html: Dizi<dtam8>; genel stiller: Dizi<metin>; genel tani: tam32; }
+
+genel işlev ayni(a: metin, b: metin) -> mantıksal {
+    eşleş http_url_tls(a) {
+        hata(e) => { ver yanlış; }
+        tamam(u) => {
+            eşleş http_url_tls(b) {
+                hata(e) => { ver yanlış; }
+                tamam(v) => { ver u.tls == v.tls ve u.port == v.port ve metin_esit(kucuk(u.ad),kucuk(v.ad)); }
+            }
+        }
+    }
+}
+
+işlev stil_mi(s: metin) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken j: tam32 = i;
+        iken i < metin_uzunluk(s) ve değil ara(metin_bayt(s,i) olarak tam32) { i = i+1; }
+        eğer metin_esit(kucuk(metin_kes(s,j,i-j)),"stylesheet") { ver doğru; }
+        i = i+1;
+    }
+    ver yanlış;
+}
+
+genel işlev ekler(d: Belge, sayfa: metin) -> Ekler {
+    değişken r: Ekler = Ekler { liste:[], tani:0 };
+    değişken taban: metin = sayfa;
+    değişken secildi: mantıksal = yanlış;
+    için x: d.agac {
+        eğer değil secildi ve metin_esit(x.et.ad,"base") ve bul(x.et,"href") >= 0 {
+            taban = adres_coz(sayfa,nitelik(x.et,"href"));
+            secildi = doğru;
+        }
+    }
+    değişken no: tam32 = 0;
+    için x: d.agac {
+        eğer metin_esit(x.et.ad,"link") ve stil_mi(nitelik(x.et,"rel")) {
+            değişken yol: metin = nitelik(x.et,"href");
+            değişken a: metin = istek_adresi(adres_coz(taban,yol));
+            eğer metin_uzunluk(yol) == 0 veya dizi_boyut(r.liste) >= DIS_ADET veya değil ayni(sayfa,a) {
+                r.tani = r.tani+1;
+            } değilse { dizi_ekle(r.liste,Ek { no:no, adres:a }); }
+        }
+        no = no+1;
+    }
+    ver r;
+}
+
+genel işlev paket_ac(b: Dizi<dtam8>) -> Paket {
+    değişken p: Paket = Paket { html:[], stiller:[], tani:0 };
+    değişken i: tam32 = 0;
+    değişken toplam: tam32 = 0;
+    iken i+4 <= dizi_boyut(b) {
+        değişken no: tam32 = (b[i] olarak tam32)*256+(b[i+1] olarak tam32);
+        değişken boy: tam32 = (b[i+2] olarak tam32)*256+(b[i+3] olarak tam32);
+        i = i+4;
+        eğer i+boy > dizi_boyut(b) { p.tani = p.tani+1; ver p; }
+        eğer i == 4 {
+            eğer boy > PENCERE_BAYT { p.tani = 1; ver p; }
+            p.tani = no;
+            iken boy > 0 { dizi_ekle(p.html,b[i]); i = i+1; boy = boy-1; }
+        } değilse {
+            toplam = toplam+boy;
+            eğer boy == 0 { p.tani = p.tani+1; }
+            değilse eğer toplam > DIS_BAYT veya dizi_boyut(p.stiller) >= DIS_ADET { p.tani = p.tani+1; ver p; }
+            değilse {
+                değişken a: Dizi<dtam8> = [];
+                iken boy > 0 { dizi_ekle(a,b[i]); i = i+1; boy = boy-1; }
+                değişken k: Dizi<tam32> = kodlar(a);
+                dizi_ekle(p.stiller,kes(k,0,dizi_boyut(k),yanlış));
+            }
+        }
+    }
+    eğer i == 0 veya i != dizi_boyut(b) { p.tani = p.tani+1; }
+    ver p;
+}

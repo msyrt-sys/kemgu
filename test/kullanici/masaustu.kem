@@ -1,5 +1,6 @@
+kullan test::kullanici::tarayici::dis::{ Paket, paket_ac };
 kullan test::kullanici::tarayici::sinir::{ BAYT, URL_BOY };
-kullan test::kullanici::tarayici::okuma::{ Okuma, oku, tikla, goruntu };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku_ekli, tikla, goruntu };
 kullan test::kullanici::tarayici::butce::{ TUVAL_EN, TUVAL_BOY, PENCERE_BAYT, WEB_GECMIS };
 kullan test::kullanici::tarayici::yerlesim::{ kaydir };
 kullan drivers::ekran::yuzey::{ Yuzey,yuzey_alan_adresi,yuzey_bagla,yuzey_satir,yuzey_satir_kodu,yuzey_satir_ac,yuzey_yaz,yuzey_oku,yuzey_doldur,yuzey_kopyala };
@@ -151,7 +152,7 @@ yapı MasaErisim {
 }
 işlev web_mi(tur: tam32) -> mantıksal { ver tur==MENU_TARAYICI veya tur==MENU_OKUYUCU; }
 yapı MasaWeb {
-    tuval: tam64; yuk: tam32; okuma: Dizi<Okuma>; kaynak: Dizi<dtam8>;
+    tuval: tam64; yuk: tam32; okuma: Dizi<Okuma>; stiller: Dizi<metin>; ek_tani: tam32; kaynak: Dizi<dtam8>;
     bellek: tam64; bolge: tam64; govde: tam64; govde_boy: tam32; yanit: tam64; yanit_boy: tam64;
     yanit_tamam: mantıksal;
     bas: tam32; konum: tam32; adet: tam32; kaydir: tam32;
@@ -3545,7 +3546,7 @@ işlev dosya_satir(t: &değişken MasaTerminal, metinler: metin, x: tam32,y: tam
 }
 
 işlev web_bos() -> MasaWeb {
-    ver MasaWeb {tuval:0,yuk:0,okuma:[],kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
+    ver MasaWeb {tuval:0,yuk:0,okuma:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
         bas:0,konum:0,adet:0,kaydir:0,
         girdi:0,ileti:"Ctrl+L ile HTTP veya HTTPS adresi girin",belge:html_belge_bos(),
         aranan:0,eslesme_bas:-1,eslesme_son:-1,
@@ -3556,7 +3557,7 @@ işlev web_sayfa_birak(w: &değişken MasaWeb) {
         eğer w.plan_bolge!=0 { kdl_bolge_serbest(w.plan_bolge olarak *tam8); w.plan_bolge=0; }
         eğer w.bolge!=0 { kdl_bolge_serbest(w.bolge olarak *tam8); w.bolge=0; }
     }
-    w.okuma=[]; w.kaynak=[]; w.yuk=0;
+    w.okuma=[]; w.kaynak=[]; w.stiller=[]; w.ek_tani=0; w.yuk=0;
     w.belge=html_belge_bos(); w.satirlar=[]; w.kaydir=0; w.plan_gen=0;
     w.eslesme_bas= -1; w.eslesme_son= -1;
 }
@@ -3739,6 +3740,7 @@ işlev web_ciz(t: &değişken MasaTerminal) {
     eğer kag_esit(t.web.ileti,"Sertifika doğrulanamadı") { renk=0xf8c673; }
     değişken bilgi: metin=t.web.ileti;
     eğer metin_uzunluk(bilgi)==0 { bilgi=t.web.belge.baslik; }
+    eğer metin_uzunluk(bilgi)==0 ve t.web.ek_tani>0 { bilgi=metin_birlestir("Atlanan kaynak ",tam_metin(t.web.ek_tani olarak tam64)); }
     eğer t.web.girdi==WEB_BUL { bilgi="Bulunacak metin"; }
     eğer t.web.girdi==WEB_KAYDET { bilgi="Dosya adı (/ev)"; }
     dosya_satir(t,bilgi,0,2,t.konsol.sutunlar,renk,PNC_IC);
@@ -3803,6 +3805,7 @@ işlev web_git(t: &değişken MasaTerminal,url: metin,ekle: mantıksal,is: tam64
     web_sayfa_birak(&değişken t.web);
     t.web.govde_boy=0; t.web.yanit_boy=0; t.web.yanit_tamam=yanlış; sis_bayt_koy(t.web.yanit,0);
     değişken komut: Dizi<metin> = ["calistir",term_program_yolu("indir",is),"--sayfa",web_adres(&t.web)];
+    eğer t.web.tuval!=0 { dizi_yaz(komut,2,"--okuyucu"); }
     term_baslat(t,komut,is);
     eğer t.pid>0 { t.web.ileti="Sayfa yükleniyor"; }
     değilse { t.web.ileti="HTTP istemcisi açılamadı"; }
@@ -3816,7 +3819,10 @@ işlev web_sayfa_oku(ham: tam64,bolge: tam64) {
         iken i<(*w).govde_boy {
             dizi_ekle(b,sis_bayt_al((*w).govde+(i olarak tam64)) olarak dtam8); i=i+1;
         }
-        eğer (*w).tuval!=0 { (*w).kaynak=b; }
+        eğer (*w).tuval!=0 {
+            değişken paket: Paket=paket_ac(b);
+            (*w).kaynak=paket.html; (*w).stiller=paket.stiller; (*w).ek_tani=paket.tani;
+        }
         değilse { (*w).belge=html_belge_oku(b); }
         (*w).bolge=bolge;
     }
@@ -3849,7 +3855,7 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
                 değişken p: *MasaWebPlan=ham olarak *MasaWebPlan;
                 değişken w: *MasaWeb=(*p).web olarak *MasaWeb;
                 eğer (*w).tuval!=0 {
-                    (*w).okuma=oku((*w).kaynak,sis_dize((*w).yanit),(*p).gen);
+                    (*w).okuma=oku_ekli((*w).kaynak,sis_dize((*w).yanit),(*p).gen,(*w).stiller);
                 } değilse { (*w).satirlar=html_belge_satirlari(&(*w).belge,(*p).gen); }
                 (*w).plan_gen=(*p).gen; (*w).plan_bolge=bolge;
             } değilse eğer tur==MASA_BOLGE_DIZIN {
@@ -3982,9 +3988,8 @@ işlev web_bekle(t: &değişken MasaTerminal,is: tam64,n: tam64) -> mantıksal {
     eğer sonuc==7 { t.web.ileti="HTTP yanıtı eksik veya bozuk"; }
     eğer sonuc==8 { t.web.ileti="Sunucu sayfayı vermedi"; }
     eğer sonuc==9 { t.web.ileti="Desteklenmeyen tür veya karakter kodlaması"; }
-    eğer sonuc==0 ve t.web.tuval!=0 ve t.web.govde_boy>PENCERE_BAYT {
-        sonuc=4; t.web.ileti="Okuyucu sayfa sınırı aşıldı";
-    }
+    eğer sonuc==10 { t.web.ileti="Okuyucu sayfa sınırı aşıldı"; }
+    eğer sonuc==11 { t.web.ileti="Okuyucu yerleşim sınırı aşıldı"; }
     eğer sonuc==0 ve t.web.yanit_tamam ve t.web.yanit_boy>0 {
         t.web.ileti="Sayfa verisi okunamadı";
         güvensiz {
