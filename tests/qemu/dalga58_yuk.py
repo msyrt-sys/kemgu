@@ -12,6 +12,8 @@ from dalga48_yuk import ATLAMA, KOK, cpu_mesgul, kapi_kos, yuk_konuklari
 # Her ifade bir kez görülmeli. Başarı metni ortaksa iki derleyiciden birer kez.
 KAPILAR = {
     'dalga59-g6': [('G6 şablon .* OK$', 1), ('OK$', 3)],
+    'dalga59-ek': [(rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t1_{ad}_test[.]kem$', 1)
+                   for ad in ('kutu', 'baglanti', 'olcum')],
     'dalga59-html': [(rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t1_{ad}_test[.]kem$', 1)
                      for ad in ('html', 'dom', 'dokum', 'bulanik')],
     'dalga59-css': [(rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t1_{ad}_test[.]kem$', 1)

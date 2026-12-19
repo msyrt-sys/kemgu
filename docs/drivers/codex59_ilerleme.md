@@ -149,3 +149,10 @@ ve gizli kök doğrulandı. Gizli ata kontrolünü atlayan mutasyon rc 1.
 
 İki araçla 19 URL ve base/bağlantı listesi geçti. 11 ortak örneği
 urljoin ile çapraz denetledim. Üst dizine çıkışı kaldırmak rc 1.
+
+## Ek3 · Büyük sentetik sayfanın süre ve RSS ölçümü · 03.17
+
+dalga59-olcum, iki araç × dört kip × beş tekrar. 62.720 HTML ve
+4.614 CSS baytı. Stil dahil ortanca 53,10 / 64,22 ms, tepe 18.308 KiB.
+Kalıtılan rengi değiştiren mutasyon rc 3. İki TCG yük konuğuyla
+dalga59-ek 3,66 sn ve dalga59-envanter 0,71 sn geçti (%100).

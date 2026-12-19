@@ -113,3 +113,22 @@ Yol, sorgu, parça, //sunucu, nokta ve kodlanmış nokta parçaları
 desteklenir. Girdi boşluksuz ASCII olmalı. Kullanıcı bilgisi,
 ters bölü, IDNA ve HTTP(S) dışı şemalar desteklenmez. URL çözümü
 bir bağlantı açmaz veya bağlantı izni vermez.
+
+## Sentetik sayfa ölçümü
+
+Spark'ta `make -f tests/drivers/Makefile.drivers dalga59-olcum`.
+Her satır ayrı süreçlerde beş kez çalıştı. Süre duvar saatinin
+ortancası, bellek GNU time ile en yüksek süreç RSS değeridir.
+Derleme hariç, süreç açılışı ve girdi üretimi dahil. Değerler
+birikimlidir. Ardışık satırların farkı bir aşamanın kesin süresini
+vermez. Bu bir konak ölçümüdür.
+
+62.720 HTML baytı, 4.614 CSS baytı, 1.795 düğüm, 64 kural,
+57.536 yazar kuralı karşılaştırması.
+
+| Son aşama | C derleyicisi (ms) | Self-host (ms) | Tepe RSS (KiB, ikisi) |
+|---|---:|---:|---:|
+| Girdi | 1,82 | 2,18 | 1508 |
+| HTML ve DOM | 12,09 | 19,95 | 5188 |
+| CSS ayrıştırma | 21,17 | 21,26 | 5668 |
+| Stiller | 53,10 | 64,22 | 18308 |

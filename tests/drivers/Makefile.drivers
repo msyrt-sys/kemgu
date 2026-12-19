@@ -3105,3 +3105,11 @@ dalga59-envanter:
 	@python3 -B tools/kapi/guvensiz.py
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py
+
+.PHONY: dalga59-ek dalga59-olcum
+test-dalga59: dalga59-ek
+dalga59-ek:
+	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t1_,$(addsuffix _test.kem,kutu baglanti olcum))
+
+dalga59-olcum: dalga59-ek
+	@python3 -B tests/drivers/tarayici/olcum.py
