@@ -81,8 +81,14 @@ def hedefleri_sirala(tarifler, hedefler, sureler):
     # ve disk imajını, ilk make işlerinde başlatır.
     once = {"calistir_codegen_bootstrap", "calistir_codegen_diff", "calistir_bm_x86_disk"}
 
+    from rapor import bagimlilik_zinciri
+
     def agirlik(ad):
-        return ad in once, max((sureler.get(k, 0.0) for k in agac(tarifler, (ad,))), default=0.0)
+        # Paralel kardeşleri seri sayma. Alt make ile erişilen ek kapılar
+        # da eski en uzun tek kapı hesabının içinde kalır.
+        alt = [sureler.get(k, 0.0) for k in sorted(agac(tarifler, (ad,)))]
+        zincir, _ = bagimlilik_zinciri(tarifler, sureler, ad)
+        return ad in once, max([zincir, *alt]), sum(alt)
 
     return tuple(sorted(hedefler, key=agirlik, reverse=True)) if sureler else hedefler
 

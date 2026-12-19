@@ -111,5 +111,18 @@ class Piksel(unittest.TestCase):
                 self.assertEqual(karsilastir(ham, bek, 64), (len(fark), ilk))
 
 
+class Sira(unittest.TestCase):
+    def test_zincir(self):
+        from make_tarifleri import Tarif
+        from takim import hedefleri_sirala
+        a, b, c, d = ("calistir_" + harf for harf in "abcd")
+        tablo = {ad: Tarif((), 1, "true") for ad in (a, b, c, d)}
+        tablo[b] = Tarif((a,), 1, "true")
+        tablo[d] = Tarif((a, c), 0, "")
+        # Seri 6+6, paralel max(6,10) ve tek 10. Eşit zincirde iş toplamı belirler.
+        self.assertEqual(hedefleri_sirala(tablo, (c, d, b), {a: 6, b: 6, c: 10}), (b, d, c))
+        self.assertEqual(hedefleri_sirala(tablo, (a, b), {}), (a, b))
+
+
 if __name__ == "__main__":
     unittest.main()
