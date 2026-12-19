@@ -72,6 +72,19 @@ ssh -o BatchMode=yes kosucu@x86-kosucu true
 make -k -j10 --output-sync=target test_tumu_bolunmus KOSUCU=ssh://kosucu@x86-kosucu
 ```
 
+## Az bellekli koşucuda iş sayısı
+
+Koşucu her make işine 1 GiB bellek ayırır ve varsayılan iş sayısı
+koşucunun CPU sayısıdır. Çok çekirdekli ama az bellekli bir makinede
+konuk havuzu birkaç yüz MiB'e düşer ve yerleştirme koşucuya hiçbir kapı
+göndermez (12 CPU ve 15 GiB'lik G6'da havuz 883 MiB idi). Bu durumda
+`KOSUCU_UZAK_IS` ile koşucudaki iş sayısını sınırlayın. Değer pozitif
+bir tamsayıdır; boş bırakılırsa CPU sayısı kullanılır.
+
+```bash
+make -k -j10 --output-sync=target test_tumu_bolunmus KOSUCU=ssh://kosucu@x86-kosucu KOSUCU_UZAK_IS=6
+```
+
 ## Hızlı takım için yerel ayar
 
 `$XDG_CONFIG_HOME/kemgu/kosucu` veya `~/.config/kemgu/kosucu` dosyasına

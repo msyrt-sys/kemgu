@@ -21,7 +21,9 @@ class KilavuzTest(unittest.TestCase):
     def test_bash_ornekleri(self):
         metin = BELGE.read_text(encoding="utf-8")
         parcalar = re.findall(r"```bash\n(.+?)\n```", metin, re.S)
-        self.assertEqual(len(parcalar), 4)
+        # Sabit sayı kılavuz büyüdükçe bayatlıyordu (5 != 4, kapısız kaldığı için görülmedi): en az
+        # dört örnek ve hepsi bash -n ile geçerli.
+        self.assertGreaterEqual(len(parcalar), 4)
         for parca in parcalar:
             subprocess.run(["bash", "-n"], input=parca, text=True, check=True)
 

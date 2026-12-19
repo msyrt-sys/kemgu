@@ -46,6 +46,20 @@ def sureli(komut, *, timeout, capture_output=False, **ayar):
     return subprocess.CompletedProcess(komut, surec.returncode, cikti, hata)
 
 
+def uzak_is_siniri(ortam=os.environ):
+    """KOSUCU_UZAK_IS: SSH koşucusundaki make işi sayısının üst sınırı (boş → koşucunun CPU sayısı).
+
+    Her make işine IS_YEDEK bellek ayrılır; çok çekirdekli ama az bellekli koşucuda (ör. 12 iş, 15 GiB)
+    konuk havuzu birkaç yüz MiB'e düşer ve yerleştirme hiçbir kapıyı koşucuya göndermez.
+    """
+    deger = ortam.get("KOSUCU_UZAK_IS", "").strip()
+    if not deger:
+        return None
+    if not deger.isdigit() or int(deger) < 1:
+        raise ValueError("KOSUCU_UZAK_IS pozitif bir tamsayı olmalı")
+    return int(deger)
+
+
 class SSH:
     def __init__(self, esleme):
         u = urlsplit(esleme)
@@ -55,6 +69,7 @@ class SSH:
                 or not re.fullmatch(r"[A-Za-z0-9:_.-]+", u.hostname)
                 or u.hostname.startswith("-")):
             raise ValueError("koşucu adresi ssh://kullanici@konak[:port] biçiminde olmalı")
+        self.en_cok = uzak_is_siniri()
         self.komut = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5",
                       "-o", "StrictHostKeyChecking=yes", "-o", "UpdateHostKeys=no",
                       "-o", "ControlMaster=no", "-o", "ServerAliveInterval=5",
@@ -193,7 +208,8 @@ def aktar(tasima, uzak, cikti, kapilar, kaynak=None):
         raise
     aktarim_kodu(r, "kaynak eşitleme")
     ust = (["--en-cok", str(tasima.en_cok), "--bellek-bolen", str(tasima.bolen)]
-           if isinstance(tasima, Sahte) else [])
+           if isinstance(tasima, Sahte) else
+           ["--en-cok", str(tasima.en_cok)] if getattr(tasima, "en_cok", None) else [])
     hizlar = []
     if ARM_TCG_KOKLER.intersection(kapilar):
         hizlar.append("--arm-tcg")
@@ -273,7 +289,7 @@ def uzak_kaynaklari(tasima, *, arm_tcg=False):
         cpu, mib = bilgi.get("cpu"), bilgi.get("kullanilabilir_mib")
         if type(cpu) is not int or type(mib) is not int or cpu < 1 or mib < 0:
             raise ValueError("koşucu geçersiz kaynak ölçümü döndürdü")
-        is_sayisi = cpu
+        is_sayisi = min(cpu, tasima.en_cok) if getattr(tasima, "en_cok", None) else cpu
         wsl = bilgi["wsl"] is True
     tavan = kapasite(mib, is_sayisi)
     if not isinstance(tasima, Sahte) and tavan <= 0:
