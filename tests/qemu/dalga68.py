@@ -168,7 +168,37 @@ def dogrula(w, args):
     dene(b'SHA-256 ozeti gecersiz')
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula}
+def cokme(w, args):
+    import re
+    from dalga47_rapor import imaj_hazirla
+    e, esp, nvme, sata = imaj_hazirla(w, "tani", tani=True, panik=True)
+    with boot(e, esp, nvme, sata, **KAPALI) as (q, p, s):
+        c = acilis_konsolu(e, q, p, s)
+        assert b'kayit yok' in komut(c, 'cokme rapor')
+        # Panik klavye kesmelerini durdurur. Enter'ın bırakılmasını bekleme.
+        from uefi_kabuk_kahin import keys
+        for harf in 'kesme sina':
+            c.vurus(keys(harf)[0])
+        c.tus_gonder('ret', True)
+        wait_for(p, lambda: b'PANIK.TXT yazildi' in s.read_bytes(), seconds=20)
+    dosya = '/EFI/KEMGU/PANIK.TXT'
+    b = Fat(esp.read()).get(dosya)
+    assert len(b) == 4096 and b[4094] == 49
+    assert b.startswith(b'PANIK\nSMP DURUS DENEYI\n')
+    assert re.search(rb'RSP [0-9a-f]{16} RBP [0-9a-f]{16} CR3 [0-9a-f]{16}', b)
+    assert b'KABUK_HAZIR' in b
+    uyari = 'KABUK UYARI önceki açılış çöktü: SMP DURUS DENEYI'.encode()
+    for ilk in (True, False):
+        with boot(e, esp, nvme, sata, **KAPALI) as (q, p, s):
+            c = acilis_konsolu(e, q, p, s)
+            assert s.read_bytes().count(uyari) == int(ilk)
+            cevap = komut(c, 'cokme rapor')
+            assert b[:4094].rstrip() in cevap, cevap[:120]
+        assert Fat(esp.read()).get(dosya) == b[:4094] + b' \n'
+    fsck(e, esp, 'panik')
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme}
 
 
 def main():
@@ -183,7 +213,9 @@ def main():
         with tempfile.TemporaryDirectory(dir='build', prefix='d68-') as dizin:
             kok = Path(dizin).resolve()
             subprocess.run(['bash', 'test/bm_x86_uefi_harness.sh'], check=True, env={
-                **os.environ, 'UEFI_YALNIZ_DERLE': '1', 'UEFI_DERLEYICI': derleyici,
+                **os.environ,
+                'UEFI_SMP_DENEY': 'saglamlik' if 'cokme' in (args.isler or ISLER) else '',
+                'UEFI_YALNIZ_DERLE': '1', 'UEFI_DERLEYICI': derleyici,
                 'UEFI_CALISMA_DIZINI': str(kok), 'UEFI_KAYNAK': 'test/ornekler/kem_os_x86_kabuk.kem'})
             args.derleyici = derleyici
             for ad in args.isler or ISLER:

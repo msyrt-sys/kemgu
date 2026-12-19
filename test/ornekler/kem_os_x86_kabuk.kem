@@ -6757,6 +6757,24 @@ işlev kd_esp_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: 
         } }
     } }
 }
+// Kayıt bayrağı tüketilse de son döküm okunabilir. Paniğe ait
+// belleği yeniden kullanma, yalnız önceden ayrılmış dosyayı oku.
+işlev kd_cokme_rapor(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    değişken no: tam32=kd_tani_esp(d,doğru);
+    eğer no<0 { ver hata("cokme: tani ESP yok"); }
+    değişken y: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/PANIK.TXT"};
+    eşleş kv_tum(d,y,4096) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer dizi_boyut(b)!=4096 veya değil imza_esit(b,0,"PANIK") veya oku_u8(b,5)!=10 {
+            ver hata("cokme: kayit yok");
+        }
+        değişken son: tam32=4094;
+        iken son>6 ve oku_u8(b,son-1)==32 { son=son-1; }
+        ekran_cift_yaz(utf8_kodla(utf8_bayt_coz(b,0,son)));
+        ver tamam(doğru);
+    } }
+}
+
 küresel değişken kd_onceki_panik: mantıksal=yanlış;
 işlev kd_panik_esp(d: &değişken KabukDisk) {
     değişken no: tam32=kd_tani_esp(d,doğru);
@@ -6768,6 +6786,11 @@ işlev kd_panik_esp(d: &değişken KabukDisk) {
         eğer dizi_boyut(b)!=4096 veya (oku_u8(b,0)!=0 ve değil imza_esit(b,0,"PANIK")) { ver; }
         eski=b;
         yeni_panik=imza_esit(b,0,"PANIK") ve oku_u8(b,4094)==49;
+        eğer yeni_panik {
+            değişken son: tam32=6;
+            iken son<262 ve oku_u8(b,son)!=10 { son=son+1; }
+            bm_yaz(metin_birlestir("KABUK UYARI önceki açılış çöktü: ",utf8_kodla(utf8_bayt_coz(b,6,son-6))));
+        }
         güvensiz { kd_onceki_panik=yeni_panik; }
     } }
     değişken k: KabukBag=dizi_al(d.baglar,no);
@@ -12050,6 +12073,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"ext2_buyut") { ver kd_ext2_buyut(d,arg); }
     eğer bm_esit(cmd,"bolumle") { ver kd_bolumle(d,arg); }
+    eğer bm_esit(cmd,"cokme") {
+        eğer değil bm_esit(arg,"rapor") { ver hata("cokme rapor"); }
+        ver kd_cokme_rapor(d);
+    }
     eğer bm_esit(cmd,"kur") {
         eğer p.betik_derinligi>0 veya p.islev_derinligi>0 { ver hata("kur etkilesimli komut"); }
         eğer bm_esit(arg,"dogrula") { ver kd_kur_dogrula(d); }
