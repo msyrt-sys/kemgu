@@ -127,3 +127,4 @@ Tasarım, güven varsayımları, kayıp ve tehdit modeli, ret kodları,
 disk ve tel biçimi yazıldı. İmleci geri almama uyarısını kaldırınca
 belge denetimi rc=1. Gizli içeriğin çıkarılması gösterimi kapsam dışında
 bırakıldı. Ayrıntı C66-004'te.
+Seçici 5 hedef, rc=0 · 02.00
