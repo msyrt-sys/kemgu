@@ -137,8 +137,26 @@ def main():
     bas = monotonic()
     with TemporaryDirectory(prefix="bellek-", dir=a.cikti) as td, cpu_ornekleme(a.cikti / "cpu.procstat"):
         env = {**ortam, **havuz_ortami(Path(td) / "havuz", kaynaklar)}
+        acilis = Path(td) / "acilis"
+        acilis.mkdir()
+        env["KEMGU_ACILIS_RAPORU"] = str(acilis.resolve())
+        if "test_tumu" in komut:
+            # Sıralı kökler test_tumu hedefinden önce ve doğrudan çağrılır.
+            # Hedefe özel export bu çağrılara miras kalmaz.
+            env["KEMGU_TAM_TAKIM"] = "1"
+            from uzun_once import taramalari_bol
+            komut = taramalari_bol(komut, is_sayisi, Path(td))
+        profil_dizini = Path(td) / "profil"
+        varsayilan = "1" if "test_tumu" in komut and sys.platform.startswith("linux") else "0"
+        if env.get("KEMGU_PROFIL", varsayilan) == "1":
+            import profil
+            komut = profil.etkinlestir(komut, env, profil_dizini)
         # Alt make, üst make'in iş sunucusuna bağlanabilmeli.
         kod = subprocess.run(komut, env=env, close_fds=False, check=False).returncode
+        ozet = profil.birlestir(profil_dizini) if profil_dizini.exists() else {}
+        (a.cikti / "profil.json").write_text(json.dumps(ozet, sort_keys=True), encoding="utf-8")
+        tekrarlar = {p.stem: int(p.read_text(encoding="ascii")) for p in acilis.glob("*.txt")}
+    (a.cikti / "acilis.json").write_text(json.dumps(tekrarlar), encoding="utf-8")
     (a.cikti / "sonuc.json").write_text(
         json.dumps({"kod": kod, "sure": monotonic() - bas, "is": is_sayisi}) + "\n",
         encoding="utf-8")

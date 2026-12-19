@@ -26,6 +26,50 @@ def sirali_hedefler(tarifler, gecmis_yolu):
     return hedefler, hedefleri_sirala(tarifler, hedefler, sureler)
 
 
+def tarama_sirasi(tarifler, hedefler, yuva):
+    """Hazır işlerin ilk taramada tüm kuyruğu doldurmasını sınırla."""
+    gorulen = set()
+    isler = []
+
+    def ekle(ad):
+        if ad in gorulen or ad not in tarifler:
+            return
+        gorulen.add(ad)
+        for on in tarifler[ad].onkosullar:
+            ekle(on)
+        if ad.startswith("calistir_") and tarifler[ad].komut:
+            isler.append(ad)
+
+    for hedef in hedefler:
+        ekle(hedef)
+    # GNU Make 4.3 bir bağımlılığı tekrar taramadan önce hazır kardeşler
+    # için iş yuvası bekleyebiliyor. Her grup yalnız bir önceki boş tarife
+    # bağlı. Gerçek kapılar birbirini beklemez, -k hataları yalıtık kalır.
+    satirlar = []
+    onceki = ""
+    for i in range(yuva, len(isler), yuva):
+        ad = f"_kemgu_tarama_{i}"
+        satirlar.extend([f".PHONY: {ad}", f"{ad}: {onceki}", "\t@true",
+                         f"{' '.join(isler[i:i+yuva])}: | {ad}"])
+        onceki = ad
+    return "\n".join(satirlar) + "\n"
+
+
+def taramalari_bol(komut, yuva, dizin):
+    if yuva < 2 or "test_tumu" not in komut:
+        return komut
+    from make_tarifleri import tarifleri_oku
+    from siniflar import KOK
+
+    tarifler = tarifleri_oku(KOK)
+    hedefler = [ad for ad in komut if ad.startswith("calistir_")]
+    if set(hedefler) != set(tarifler["test_tumu"].onkosullar):
+        return komut
+    ek = dizin / "tarama.mk"
+    ek.write_text(tarama_sirasi(tarifler, hedefler, yuva), encoding="utf-8")
+    return [komut[0], "-f", "Makefile", "-f", str(ek), *komut[1:]]
+
+
 def ana(argv):
     from make_tarifleri import tarifleri_oku
     from siniflar import KOK

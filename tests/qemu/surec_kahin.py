@@ -354,7 +354,10 @@ def tekrar_kos(c, exe, bos):
         toplam = bos + sayfa + len(nic) + efi_sayfa
         print(f"SMP tek vCPU: boş={bos}, ELF={sayfa} sayfa, NIC={len(nic)}, EFI={efi_sayfa}, toplam={toplam}, "
               f"kabuk heap={once}/{sonra}, süreç artışı={surec_artisi}", flush=True)
-        assert toplam == 53137, (bos, sayfa, len(nic), efi_sayfa)
+        from smp_sayfa import sayfa_denetle
+        bitler, son_bos = fiziksel_cerceve_haritasi(c.mem, c.sayi("uefi_surec_ayirici"))
+        assert son_bos == bos
+        sayfa_denetle(c, alanlar, nic, efi_sayfa, bitler, bos)
         # [D-784] Kesin (önce, sonra) çiftleri D-772 ayırıcısına göre ölçülmüştü (C 4788464/5247552;
         # self-host dört çift, 5,05-5,18 MB → zamanlamaya bağlı ±1 blok oynuyordu). D-777 (yerinde
         # uzatma) ve D-778 (dar eleman) sonrası aynı senaryo C 2820848/2886432, self-host

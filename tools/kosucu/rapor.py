@@ -81,6 +81,18 @@ def makine_raporu(ad, dizin, tarifler, kayit):
     mib = kaynaklar["kullanilabilir_mib"]
     bellek = f"{mib} MiB" if mib is not None else "bellek ölçümü yok"
     print(f"  {ad}: {kaynaklar['cpu']} CPU · {bellek} · -j{kaynaklar['is']}")
+    ozet = dizin / "profil.json"
+    if ozet.is_file():
+        from profil import raporla as profil_raporu
+        profil_raporu(json.loads(ozet.read_text(encoding="utf-8")))
+    acilis = dizin / "acilis.json"
+    if acilis.is_file():
+        tekrarlar = json.loads(acilis.read_text(encoding="utf-8"))
+        if tekrarlar:
+            print("    Açılış yeniden ölçümü (derleyici başına en çok 1) " +
+                  " · ".join(f"{ad} {n}/1" for ad, n in sorted(tekrarlar.items())))
+        elif "calistir_bm_x86_acilis_suresi" in kayit.sureler:
+            print("    Açılış yeniden ölçümü kaydı yok")
     ham = dizin / "zaman.ham.tsv"
     kayit = kayitlari_oku(ham) if ham.is_file() else kayit
     sure, zincir = bagimlilik_zinciri(tarifler, kayit.sureler)

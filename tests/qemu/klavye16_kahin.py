@@ -71,6 +71,9 @@ def duzen(c):
 
 
 def duzen_f(c):
+    # Önceki komutun KABUK_HAZIR satırı yazılırken anlık görüntü alınırsa beklenen çıktı yarım satırla başlar
+    # (dalga 64 entegrasyon takımı, 2026-12-19: 'kabuk\nKABUK' + 'KABUK_HAZIR'). Önce satırın bitmesini bekle.
+    wait_for(c.p, lambda: c.output().endswith(b'KABUK_HAZIR\n'))
     c.expected = c.output()
     c.run('duzen tr-f')
     adres = c.sayi('EKRAN_AYNA_TABAN')

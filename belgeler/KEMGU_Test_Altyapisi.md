@@ -150,3 +150,20 @@ Kapılar kısa worktree yolunda QMP, fiziksel bellek, GOP, FAT32 ve yerel Ethern
 | calistir_x86_usb_cikar_tak | 37.10 sn | 43.81 sn | 54.52 sn | 90.10 sn |
 | calistir_x86_usb_cok_uc | 42.25 sn | 33.14 sn | 41.75 sn | 71.75 sn |
 | calistir_x86_usb_matris | 78.33 sn | 69.07 sn | 88.81 sn | 141.14 sn |
+
+## Dalga 64 ölçümü ve önbelleği
+
+`python3 -B tools/kosucu/profil.py calistir_bm_x86_smp_bellek` Linux'ta o kapının make ağacını ölçer. Süreç duvarı ve CPU sayaçlarını ayrı yorumlayın. Bir kapı grubunda en uzun bağımlılık zinciri önceliği belirler. Paralel kardeş süreleri yalnız eşitlikte toplam iş olarak kullanılır. Yerel ölçümlü takımın geçici `tarama.mk` dosyası bir grup hazır işten sonra GNU Make'in önceki önkoşullara dönmesine fırsat verir. Kapıların birbirine başarı bağımlılığı eklenmez.
+
+Kullanıcı ELF anahtarı birleşik kaynak, içe aktarılan modüller, kullanılan derleyiciler, bağlayıcı betiği, AWK süzgeci, derleme komutlarını ve bayraklarını taşıyan Python kaynağı, araç yolları ve araç içeriklerini kapsar. Kip, program adı, varsa gömülen veri, IR ve derleyici yardımcı girdileri de anahtardadır. Yazım anahtar kilidi altında geçici dosyadan atomik değiştirmeyle yapılır. İsabette ELF, yükleme ve sembol denetimleri yeniden çalışır. Konuğun yazabildiği disk imajları her koşuya özeldir.
+
+`KEMGU_ELF_ONBELLEK=1` seçili koşuda da açar, `0` kapatır. `KEMGU_ELF_ONBELLEK_KOK` ayrı depo seçer. Temizlik için işlerin bitmesini bekleyip varsayılan `build/surec_elf_onbellek` dizinini silin. Çekirdek deposu ayrıdır. `make -f tests/drivers/Makefile.drivers test-dalga64` iki derleyiciyle aynı boyda kaynak değişimini ve değişiklik geri alındığında isabeti sınar.
+
+| Ölçüm | Önce | Sonra |
+|---|---:|---:|
+| 640×480, tek farklı piksel, 15 tur medyan | 42,88 ms | 4,45 ms |
+| 640×480, tüm pikseller farklı | 45,34 ms | 4,89 ms |
+| 640×480, eşit kare | 4,45 ms | 3,51 ms |
+| 63 / 64 ara takım kapı toplamı | 3 sa 40 dk 39 sn | 3 sa 29 dk 46 sn |
+
+Açılışta 650 ms sınırı korunur. Çekişme altında aşım varsa derleyici başına en çok bir kez yeniden ölçülür. Yerel rapor `build/kosucu/olcum/acilis.json` kaydından sayıları gösterir. [TCG ve KVM bellek kontrolü](../docs/drivers/codex64_kvm.md) bağımsız sayfa hesabını anlatır.
