@@ -26,12 +26,12 @@ def kabuk(w, ad, komut, istem, fdler=()):
             with qmp_baglan(soket, p) as bag:
                 bekle(bag, log, istem, 90)
 
-                def calistir(s, beklenen, sure=30, hazir=None):
+                def calistir(s, beklenen, sure=30, hazir=None, *, dur=False):
                     bag.sendall(s.encode() + (b'\r' if istem == HAZIR else b'\n'))
                     if hazir is not None:
                         bekle(bag, log, b'GIZLI dinliyor ', 12)
                         hazir.set()
-                    cikti = bekle(bag, log, istem, sure)
+                    cikti = bekle(bag, log, beklenen.encode() if dur else istem, sure)
                     assert beklenen.encode() in cikti, (s, cikti[-300:])
                     print(ad, s[:40], beklenen, flush=True)
                     return cikti

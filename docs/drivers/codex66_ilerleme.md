@@ -109,3 +109,13 @@ konakta yeniden üretildi. PSK dönem sınırı geçildi. İki imleç 1.081.457,
 kullanılan alan sıfır, kalanı özgün. Konukta alınan gövde sıfırlanınca
 'GIZLI alindi' çıktısına rağmen FAT testi rc=1 oldu.
 Seçici 6 hedef, rc=0 · 01.46
+
+## 12. Ret nedenleri ve kesinti
+
+Yalnız geçici ARM CAT kopyasında UDP okuma ve akış yanıtına örnekler
+bağlandı. Kesik paket, kip, kimlik, ileri sıra, tekrar, eski konum,
+bozuk etiket, tükenme sırasıyla denendi. Her adımda toplamı, son nedeni,
+sekiz sayacı ve kalan iki bölgeyi seri porttan okuduk. Etiket sayacına
+iki eklenince rc=1. İki ayrı diskle eşitlemenin hemen öncesi ve
+sonrasında QEMU kapatılıp tekrar açıldı. FAT ve kabuk imleçleri 0 ve 37,
+henüz kullanılmamış baytlar aynı. Fiziksel güç kaybı modellenmedi.
