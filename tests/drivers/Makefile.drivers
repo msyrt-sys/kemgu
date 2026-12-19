@@ -3264,3 +3264,12 @@ _dalga62-qemu: $(X86_KAHIN_ON)
 test-dalga62: dalga62-olcum
 dalga62-olcum:
 	@python3 -B tests/drivers/tarayici/olcum_t4.py
+
+# İki TCG yük konuğuyla yürütülebilecek bağımsız ekran grupları.
+.PHONY: dalga62-duzen dalga62-etkilesim dalga62-belge
+dalga62-duzen:
+	+$(MAKE) -f tests/drivers/Makefile.drivers dalga62-qemu DALGA62_KIP="tablo kat liste kod gorunum"
+dalga62-etkilesim:
+	+$(MAKE) -f tests/drivers/Makefile.drivers dalga62-qemu DALGA62_KIP="secim kayit hedef olcek sade"
+dalga62-belge:
+	+$(MAKE) -f tests/drivers/Makefile.drivers dalga62-qemu DALGA62_KIP="onar kodlama yon odak"

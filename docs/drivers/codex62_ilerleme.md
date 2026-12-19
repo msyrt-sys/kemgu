@@ -53,3 +53,6 @@ Tab, Shift+Tab, alternatif metin, çerçeve ve Enter. Geri dolaşım mutasyonu �
 
 ## 16 · Envanter ve belgeler
 25 tarayıcı kaynağı ve 16 deney dosyası iki lexer'da sıfır. Belgede TABLO_KAT değişince denetim rc 1. Lint için görev dosyası a7372aee ile sabitlendi ve kapı haritası eklendi. Kodlama ekranı iki derleyicide geçti.
+
+## 17 · Yük taraması ve teslim
+Dalga 59–61 taraması bölüm 16 kopyasında başladı. T4 ayrı çalışır. Bölüm günlüklerindeki 5 grup doğrulandı. Self yönlendirme satırını silince belge grubu reddedildi. Ek havuz sonrasında birleştirme ve son takım sonuçları aşağıda.
