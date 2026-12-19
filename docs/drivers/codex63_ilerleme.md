@@ -107,3 +107,35 @@ Yerel NXDOMAIN, bağlanılamayan port, güvenilmeyen TLS ve HTTP 503 için hata 
 ## 16 · 17.14
 
 dalga63-konak iki derleyicide 27 tarayıcı kaynağı ve 3 T5 testinde sıfır güvensiz blok gösterdi. Genel envanter 110 kaynak ve 133 blok. Belgedeki sekme boyu 100457 olunca denetim rc 1. SOL gözlem adımları ve ayrıcalıklı erişimler belgelendi.
+
+## 17 · 17.19
+
+İki TCG konuğu, CPU 0 ve 1. Tüm satırlarda doluluk 1,00, yük canlı, rc 0 ve tam sonuç. Ek dalga63-red turu günlük düzeltmesini içeren kopyada koşuldu. İki günlük grubu birlikte denetlendi. Sekme başarı satırını silince denetim rc 1.
+
+Kapı | Süre (sn)
+---|---:
+dalga63-pci | 31.94
+dalga63-akis | 138.45
+dalga63-kodek | 155.62
+dalga63-wav | 160.62
+dalga63-ahci | 28.9
+dalga63-buyuk | 30.31
+dalga63-durum | 54.74
+calistir_dalga27_arm_nvme | 157.99
+dalga55-cavs | 194.31
+dalga63-konak | 11.87
+dalga63-okuyucu | 620.52
+dalga59-css | 11.73
+dalga63-red | 27.38
+
+### Bölüm seçicileri
+
+Bölüm | Taban | Kapı | rc
+---|---|---|---
+10 düzeltme | b6080d2c | 7 | 0
+11 | bbde425839 | 5 | 0
+12 | add289a509 | 5 | 0
+13 | 5f5578770a | 5 | 0
+14 | d4e1cefa7a | 5 | 0
+15 | 58bc56803f | 5 | 0
+16 | 1a54e5c159 | 4 | 0

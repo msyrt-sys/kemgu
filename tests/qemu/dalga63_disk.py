@@ -52,8 +52,7 @@ def hazirla(disk, kirli):
 
 def buyuk(w, kirli=True):
     if not all(shutil.which(a) for a in ('sgdisk', 'mkfs.fat', 'mkfs.ext4')):
-        print('ATLANDI GPT veya biçimlendirme aracı eksik')
-        return
+        raise RuntimeError('GPT veya biçimlendirme aracı eksik')
     usb, nvme, sata = imajlar(w, {})
     disk = w / 'g6.img'
     esp, ext = hazirla(disk, kirli)
