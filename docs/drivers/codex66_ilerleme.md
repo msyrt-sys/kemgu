@@ -135,3 +135,4 @@ G6 ve Spark planındaki IP ve bölüm adları örnektir. Gerçek aygıt
 kullanılmadı. İleti ve dosya maliyetlerinden beklenen sayaçlar
 tekrar hesaplandı. Son kalan değeri bir azaltınca belge denetimi
 rc=1. Birleştirme ve son takım ek havuzdan sonra kaydedilecek.
+Seçici 2 hedef, rc=0 · 02.03
