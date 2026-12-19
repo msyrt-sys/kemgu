@@ -18,3 +18,5 @@ seçici `make test_secili TABAN=<önceki bölüm sonu>`. Saatler İstanbul.
   Seçici 1e3f6daa · 3 hedef, rc=0 · 00.26
 - **8** · 10 ms CNTV dilimi ve gerçekzamanlı ISR. Yerel yönlendirme sıfırlanınca QMP sayacı 0 kaldı. GICD etkinleştirmesi silinince Pi 4 MMIO sırası kırmızı. İki derleyicide geçti.
   Seçici 736b8ff6 · 1 hedef, rc=0 · 00.27
+- **7** · Mailbox ARM RAM, sürüm ve iki saat okundu. C/self QMP 640×480 eşit. Beyazı bir bit değiştirme 2359 piksel farkı verdi. QEMU UART 3 MHz bildiriyor, config.txt kartta 48 MHz ister.
+  Seçici e0ae78ca · 5 hedef, rc=0 · 00.30
