@@ -154,3 +154,54 @@ Bölüm | Taban | Kapı | rc
 ## 19 · 17.28
 
 C ve self, doğrudan ve göreli kaynak, geçersiz adres ve yedek metin geçti. Bağlantı kimliğini kaldıran mutasyon çıkış 1. Piksel beklentisinde boşluk altı düzeltildi. Otomatik istek yok, Tab ve Enter sonrası tek GET, onay sonrası 512 bayt FAT üzerinde bire bir aynı. Lint görev dosyasını d1160843 ile karşılaştırıyor. Ek havuzun ARM64 sınaması 1. bölümde tamamlandı.
+
+### Ek havuz ve birleştirme
+
+19. bölümün seçicisi 727417f92a tabanından 5 kapı seçti, rc 0.
+Köprü 295 test geçti. 17–19 arasında tam takım koşulmadı.
+`git merge origin/main` ile 131bf2ad ana dalı 085d585a içinde
+birleşti. Son koşu öncesi tekrar denetlendi.
+
+Ek yük taramasında CPU 0 ve 1 üzerinde iki TCG konuğu çalıştı.
+PCI ve JSON 31,87 sn, dört T5 konak testi dahil konak kapısı
+15,14 sn ve ses indirme 62,83 sn sürdü. Üçünde de doluluk 1,00,
+yük canlı ve rc 0. Yenilenen iki kapı ve ek ses kipi önceki
+kayıtlarla birlikte 13 kapının tüm başarı satırlarını sağladı.
+
+`make -j4 -k --output-sync=target -f tests/drivers/Makefile.drivers test-dalga63`
+geçti. İki derleyicide sekiz G6 kipi, BAR birim testi, üç ARM NVMe şekli,
+altı T5 QEMU kipi ve dört T5 konak testi doğrulandı. 27 tarayıcı
+kaynağı ve dört T5 testinde güvensiz blok yok. Önceki dalgalardan
+çerez, gönderim, stil, geçmiş, kayıt, hedef ve ölçek için 14 QEMU
+koşusu ve dalga62-konak geçti. Genel test-drivers kapsam dışındaki
+eski SSH hedeflerini içerdiğinden dalga kapıları kullanıldı.
+
+## Son tam takım
+
+Spark 085d585a, 19.12.2026 17.33.31–18.00.25.
+`make -k -j10 --output-sync=target test_tumu_olcum` rc 0.
+26 dk 54 sn, zaman raporunda 264 kapı. Başarısız kapı yok.
+kapilar.tsv içinde calistir_lexer_test iki satırda yer alıyor.
+Önbellek olarak kaydedilen calistir_uart_merhaba_bare_metal
+ayrıca tek başına çalıştırıldı, rc 0. Ara takımda sorun görülen
+x86 günlük ve ARM ağ kapıları son takımda geçti.
+
+Geçici dizin sayısı 0 → 0, build boyutu 85254144 bayt azaldı.
+Günlükteki 18 büyük harfli ATLANDI ifadesi beş düşük bellekli
+konuk, on iki artımlı derleme sayacı ve bir Lean açıklamasıdır.
+Süre uyarıları aşağıda. Derleme belleği ve süre tavanları değişmedi.
+
+| Kapı veya grup | Ölçülen sn | Bütçe sn |
+|---|---:|---:|
+| calistir_kem_os_arm_ag | 410,865 | 60 |
+| calistir_bm_x86_boru | 348,493 | 179 |
+| calistir_cekirdek_onbellek | 164,670 | 138 |
+| calistir_bm_x86_apic | 976,641 | 412 |
+| calistir_bm_x86_cok_surec_cocuk | 875,603 | 408 |
+| calistir_bm_x86_kaynak_cocuk | 836,383 | 533 |
+| calistir_bm_x86_kaynak_editor | 771,015 | 600 |
+
+Lint ve origin/main karşısında 54 yolun kapsam denetimi geçti.
+Görev dosyası d1160843 ile aynı. Fiziksel G6 ve SOL ölçümü yapılmadı.
+Son takımdan sonra yalnız bu kayıt güncellendi. İkinci onay takımını
+entegrasyon betiği çalıştıracak.
