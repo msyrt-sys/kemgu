@@ -12,6 +12,30 @@ from dalga63_disk import buyuk, durum
 from pci16_kahin import dugumler, yaprak
 
 
+def karsilastir(w, belge):
+    import json
+    import subprocess
+
+    ilk, ikinci = w / 'once.json', w / 'sonra.json'
+    ilk.write_text(json.dumps(belge), encoding='utf-8')
+
+    def dene(kod=0):
+        ikinci.write_text(json.dumps(belge), encoding='utf-8')
+        r = subprocess.run([sys.executable, 'tools/g6/rapor_karsilastir.py', ilk, ikinci],
+                           capture_output=True, encoding='utf-8')
+        assert r.returncode == kod, r.stderr
+        return r.stdout.splitlines()
+
+    belge['NVMe'].reverse()
+    assert dene() == ['Fark yok']
+    ses, = belge['HDA']
+    ses['durum'] = 'kapalı'
+    belge['I219'].append(dict(ses, bdf=254, kimlik='8086:0d4c'))
+    assert dene() == [f"HDA BDF {ses['bdf']} durum bağlı → kapalı", '+ I219 BDF 254 8086:0d4c']
+    belge['I219'].append(belge['I219'][0])
+    dene(2)
+
+
 def pci(w):
     usb, nvme, sata = tani_disk(w)
     # OVMF köprüdeki non-prefetchable pencereyi 32 bitle sınırlar.
@@ -46,6 +70,26 @@ def pci(w):
         assert oku(8, 'w') & 1 and oku(14, 'h') & 1
         assert not (oku(76, 'b') | oku(92, 'b')) & 2
         assert 0 < oku(72, 'h') == oku(88, 'h') & 255
+        from ag_arac_kahin import komut
+        import json
+        cikti = komut(c, 'donanim rapor --json')
+        c.expected += cikti
+        belge = json.loads(cikti.removesuffix(b'KABUK_HAZIR\n'))
+        assert set(belge) == {'surum', 'NVMe', 'AHCI', 'I219', 'HDA'}
+        assert belge['surum'] == 1 and belge['I219'] == []
+        for tur, sinif, no in [('NVMe', 0x108, 0), ('AHCI', 0x106, 5), ('HDA', 0x403, 0)]:
+            gercek = [a for a in agac if a['class_info']['class'] == sinif]
+            assert len(belge[tur]) == len(gercek) > 0
+            for a in gercek:
+                bdf = a['bus']*256 + a['slot']*8 + a['function']
+                veri, = [v for v in belge[tur] if v['bdf'] == bdf]
+                adres, = [r['address'] for r in a['regions'] if r['bar'] == no]
+                assert veri['kimlik'] == f"{a['id']['vendor']:04x}:{a['id']['device']:04x}"
+                assert veri['adres'] == adres and veri['bar'] == no
+                assert veri['yuksek'] == (adres >= 2**32) and veri['eslendi_uc']
+                if tur == 'HDA' or (tur == 'NVMe' and not a['bus']):
+                    assert veri['durum'] == 'bağlı', veri
+        karsilastir(w, belge)
         c.shutdown()
     satirlar = icerik(Fat(usb[0].read()), 'efi/kemgu/donanim.txt').decode().splitlines()
     for a in agac:

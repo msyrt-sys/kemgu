@@ -201,6 +201,14 @@ donanim rapor
 cat /ev/donanim.txt
 ```
 
+`donanim rapor --json` komutu NVMe, AHCI, HDA ve I219 bilgilerini
+tek JSON belgesi olarak ekrana ve seri hatta verir. Dosya oluşturmaz.
+Her dizide BDF, kimlik, BAR numarası, bayt adresi, yüksek adres ve
+UC eşleme durumu ile sürücü sonucu yer alır. Olmayan aygıtların
+dizisi boştur. İki JSON kaydını geliştirme makinesinde
+`python3 tools/g6/rapor_karsilastir.py once.json sonra.json`
+komutuyla karşılaştırın.
+
 Yazılabilir USB veri bölümü bağlıysa `donanim rapor usb` aynı raporu
 bölümün kökündeki `donanim.txt` dosyasına da yazar.
 
@@ -3782,7 +3790,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yeniden_baslat` | yeniden_baslat açık dosyaları kapatır, diskleri eşitler ve x86 sistemi yeniden başlatır. |
 | `yenidenbaslat` | yenidenbaslat ve yeniden, yeniden_baslat komutunun önceki yazımlarıdır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
-| `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler, /ev/donanim.txt dosyasına yazar. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
+| `donanim` | donanim rapor --json NVMe, AHCI, HDA ve I219 durumunu gösterir. donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler, /ev/donanim.txt dosyasına yazar. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. UDP gönderimi için EFI ayarında ag_log_duzey aynı alt sınırı uygular. |
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |

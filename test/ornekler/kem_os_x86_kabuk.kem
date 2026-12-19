@@ -6431,6 +6431,58 @@ işlev kd_sol_rapor(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: ta
     }
 }
 
+// Yalnız sabit etiketler, kimlikler ve sürücüdeki durum cümleleri girer.
+// Ürün dizeleri ve kullanıcının verdiği dosya adları rapora girmez.
+işlev kd_json_tirnak(s: metin) -> metin {
+    değişken t: metin=kod_metin(34);
+    ver metin_birlestir(t,metin_birlestir(s,t));
+}
+işlev kd_json_alan(ad: metin,v: metin) -> metin {
+    ver metin_birlestir(kd_json_tirnak(ad),metin_birlestir(":",v));
+}
+işlev kd_json_bit(b: mantıksal) -> metin {
+    eğer b { ver "true"; }
+    ver "false";
+}
+işlev kd_donanim_json(d: &KabukDisk,x: &XhciDurum) {
+    değişken adlar: Dizi<metin> = ["NVMe","AHCI","HDA","I219"];
+    değişken islevler: Dizi<tam32> = kem_pci_islevler();
+    değişken no: tam32=0;
+    ekran_cift_yaz(metin_birlestir("{",kd_json_alan("surum","1")));
+    için ad: adlar {
+        ekran_cift_yaz(metin_birlestir(",",kd_json_alan(ad,"[")));
+        değişken ilk: mantıksal=doğru;
+        için bdf: islevler {
+            değişken kim: tam64=kem_pci_oku32(bdf,0);
+            değişken sinif: tam64=(kem_pci_oku32(bdf,8)>>8)&16777215;
+            değişken model: tam32=pci_surucu(kim,sinif);
+            eğer (no==0 ve model==PCI_NVME) veya (no==1 ve model==PCI_AHCI) veya
+                (no==2 ve (model==PCI_HDA veya pci_cavs_dsp(kim,sinif))) veya
+                (no==3 ve pci_i219_deneysel(kim)) {
+                değişken bir: tam32=0;
+                eğer no==1 { bir=5; }
+                değişken bar: tam64=ag_pci_pencere(bdf,bir,0,1);
+                değişken durum: metin=kd_pci_bag_durum(d,x,bdf,model,kim,sinif);
+                değişken s: metin="{";
+                eğer değil ilk { s=",{"; }
+                ilk=yanlış;
+                s=metin_birlestir(s,kd_json_alan("bdf",tam_metin(bdf olarak tam64)));
+                değişken id: metin=metin_birlestir(kd_hex_n(kim&65535,4),metin_birlestir(":",kd_hex_n(kim>>16,4)));
+                s=metin_birlestir(s,metin_birlestir(",",kd_json_alan("kimlik",kd_json_tirnak(id))));
+                s=metin_birlestir(s,metin_birlestir(",",kd_json_alan("bar",tam_metin(bir olarak tam64))));
+                s=metin_birlestir(s,metin_birlestir(",",kd_json_alan("adres",tam_metin(bar))));
+                s=metin_birlestir(s,metin_birlestir(",",kd_json_alan("yuksek",kd_json_bit(bar>=4294967296))));
+                s=metin_birlestir(s,metin_birlestir(",",kd_json_alan("eslendi_uc",kd_json_bit(bar!=0 ve (uefi_yaprak(bar)&25)==25))));
+                s=metin_birlestir(s,metin_birlestir(",",kd_json_alan("durum",kd_json_tirnak(durum))));
+                ekran_cift_yaz(metin_birlestir(s,"}"));
+            }
+        }
+        ekran_cift_yaz("]");
+        no=no+1;
+    }
+    ekran_cift_yaz("}");
+}
+
 işlev kd_donanim_rapor_yaz(d: &değişken KabukDisk,satirlar: Dizi<metin>) -> sonuç<mantıksal,metin> {
     eşleş kd_yol(d,"/ev/donanim.txt") { hata(e)=>{ver hata(e);} tamam(k)=>{
         eşleş kd_satir_baytlari(satirlar,65536,"donanim raporu 64 KiB siniri") { hata(e)=>{ver hata(e);} tamam(b)=>{
@@ -11826,6 +11878,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"donanim") {
         eğer metin_uzunluk(arg) == 0 { ver kd_donanim(d,x,indeks,bh_fare() >= 0,""); }
+        eğer bm_esit(arg,"rapor --json") { kd_donanim_json(d,x); ver tamam(doğru); }
         eğer bm_esit(arg,"rapor") veya bm_esit(arg,"rapor usb") { ver kd_donanim_rapor(d,x,indeks,bm_esit(arg,"rapor usb")); }
         değişken bos: tam32 = kd_bosluk(arg);
         eğer değil bm_esit(kd_bas(arg,bos),"kaydet") { ver hata("donanim kaydet <yol>"); }

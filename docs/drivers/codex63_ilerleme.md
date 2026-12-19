@@ -139,3 +139,7 @@ Bölüm | Taban | Kapı | rc
 14 | d4e1cefa7a | 5 | 0
 15 | 58bc56803f | 5 | 0
 16 | 1a54e5c159 | 4 | 0
+
+## 18 · 17.22
+
+C ve self QMP karşılaştırması NVMe, AHCI, HDA ve boş I219 dizisini doğruladı. Araç sıralamayı yok saydı, HDA durum değişimini ve eklenen örnek I219 kaydını buldu, yinelenen BDF için rc 2. Yüksek adres bayrağını ters çevirince QMP rc 1.

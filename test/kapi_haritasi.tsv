@@ -16,6 +16,7 @@ belgeler/KEMGU_Grammar_EBNF.md	calistir_belge_kapisi calistir_bm_x86_belge15 cal
 otomasyon/chatgpt/KEMGU_dil_karti.md	calistir_belge_kapisi calistir_bm_x86_belge15 calistir_chatgpt_kopru
 belgeler/*	calistir_belge_kapisi calistir_bm_x86_belge15
 *.md	calistir_belge_kapisi calistir_bm_x86_belge15
+tools/g6/rapor_karsilastir.py	calistir_belge_kapisi calistir_bm_x86_pci16
 tools/kapi/u045_tavan.py	calistir_u045_tavan
 test/olcum/u045_taban.tsv	calistir_u045_tavan
 test/arayuz/*.kem	calistir_arayuz calistir_u045_tavan
