@@ -39,3 +39,5 @@ Bu koşumda bütçe uyarıları vardı. Tavanlar değişmedi. İkinci tam
   Seçici 410e2006 · 2 hedef, rc=0 · 01.24
 - **12** · Takımda calistir_rpi. İki derleyicide seri baytlar birebir, SD komut izi ve GPIO doğrulandı. Çoklu PL011, eksik DTB, kapalı UART, yanlış kart denendi. 128 MiB imajın tamamı ve DTB rezervasyon sınırları denetlendi. Boş glif, yanlış PLATFORM, ATAG, baud böleni ve bölüm dışındaki son bayt ayrı ayrı kırmızı. SCB boyu ve VL805 hata yolları denetlendi.
   Seçici 479c75c8 · 3 hedef, rc=0 · 01.25
+- **13** · Firmware listesi, yapılandırma, kart gereksinimleri ve adresler denetlendi. start4.elf eksik bırakılınca rc=1.
+  Seçici 1f6152a9 · 4 hedef, rc=0 · 01.28
