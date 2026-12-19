@@ -13,3 +13,7 @@ ardışık teslim takımı çalıştırılacak.
 ## 2 · Harici stil · 10.19 TSİ
 
 Üç istek, toplam 768 bayt, mevcut 10 sn soket okuma sınırı. İki QEMU ve T2 masa testi geçti. Yerel sunucu 4 istek, ekranda 5 tanı ve iki yazı rengi. Port eşitliği kaldırıldığında çıkış 1. Köprü 263, iki envanter geçti.
+
+## 3 · Stil dayanıklılığı · 10.21 TSİ
+
+61003 tohumu, 5.000 belge, büyük gövde ve binlerce kural. İç içe at kuralları sayılıyor. Sayacı sıfırlamak çıkış 3. İki derleyici ve köprü 264 geçti.

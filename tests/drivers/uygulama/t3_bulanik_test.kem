@@ -1,0 +1,45 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::html::{ tara, Akis };
+kullan test::kullanici::tarayici::dom::{ kur, Belge };
+kullan test::kullanici::tarayici::css::{ birlestir_css, Sayfa, css };
+kullan test::kullanici::tarayici::stil::{ hesapla, Stiller };
+kullan test::kullanici::tarayici::butce::{ PENCERE_CSS };
+kullan test::kullanici::tarayici::sinir::{ STIL_IS, KURAL };
+
+işlev main() -> tam32 {
+    değişken s: metin = "p{color:red}";
+    iken metin_uzunluk(s) < 32000 { s = metin_birlestir(s,s); }
+    değişken p: Sayfa = css(baytlar(s));
+    eğer p.tani == 0 veya dizi_boyut(p.kurallar) != KURAL veya p.adim > metin_uzunluk(s) { ver 1; }
+    değişken a: Akis = tara(baytlar(metin_birlestir("<style>",metin_birlestir(s,"</style><p>X"))));
+    eğer a.tani == 0 veya dizi_boyut(a.parcalar) != 0 { ver 2; }
+    a = tara(baytlar("<style>@import 'x';@media a{@media b{p{color:red}}}/*</style><style>p{color:blue}</style><p>"));
+    p = birlestir_css(a.parcalar);
+    eğer p.atlanan != 3 veya p.tani < 3 veya dizi_boyut(p.kurallar) != 1 { ver 3; }
+    değişken r: Stiller = hesapla(kur(a),p);
+    eğer değil metin_esit(r.liste[dizi_boyut(r.liste)-1].alan[1],"blue") { ver 4; }
+    değişken tohum: tam64 = 61003;
+    değişken i: tam32 = 0;
+    değişken on: Dizi<metin> = ["/*","@media{","@import ","p{color:red!important","p{width:","*/</style><b style='","p{x:",""];
+    değişken alfabe: metin = "!{}<>p/'@:;*=-012abc ";
+    iken i < 5000 {
+        değişken b: Dizi<dtam8> = baytlar(metin_birlestir("<style>",on[i%8]));
+        değişken j: tam32 = 0;
+        iken j < i%96 {
+            tohum = (tohum*48271)%2147483647;
+            değişken c: tam32 = (tohum%256) olarak tam32;
+            eğer i%3 != 0 { c = metin_bayt(alfabe,c%metin_uzunluk(alfabe)) olarak tam32; }
+            dizi_ekle(b,c olarak dtam8); j = j+1;
+        }
+        için c: baytlar("</style><p style='color:red'>") { dizi_ekle(b,c); }
+        a = tara(b);
+        p = birlestir_css(a.parcalar);
+        değişken d: Belge = kur(a);
+        r = hesapla(d,p);
+        eğer a.adim > dizi_boyut(b) veya metin_uzunluk(a.stil) > PENCERE_CSS veya p.adim > PENCERE_CSS
+            veya dizi_boyut(p.kurallar) > KURAL veya r.is > STIL_IS veya dizi_boyut(r.liste) != dizi_boyut(d.agac) { ver 5; }
+        i = i+1;
+    }
+    yazdir_tam(i);
+    ver 0;
+}

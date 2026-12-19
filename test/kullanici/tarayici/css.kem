@@ -7,7 +7,7 @@ genel yapı Bildirim { genel ad: metin; genel icerik: metin; genel onemli: mant�
 genel yapı Kural { genel sec: Dizi<metin>; genel alan: Dizi<Bildirim>; }
 genel yapı Sayfa {
     genel kurallar: Dizi<Kural>; genel tani: tam32; genel bilinmeyen: tam32;
-    genel adim: tam32;
+    genel adim: tam32; genel atlanan: tam32;
 }
 
 genel işlev kucuk(s: metin) -> metin {
@@ -126,9 +126,14 @@ işlev kurallar(v: Dizi<metin>, bas: tam32, son: tam32, a: Dizi<Bildirim>, p: &d
 
 genel işlev css(b: Dizi<dtam8>) -> Sayfa {
     değişken r: Dizi<Kural> = [];
-    değişken p: Sayfa = Sayfa { kurallar:r, tani:0, bilinmeyen:0, adim:0 };
+    değişken p: Sayfa = Sayfa { kurallar:r, tani:0, bilinmeyen:0, adim:0, atlanan:0 };
     değişken v: Dizi<metin> = ayir(b,&değişken p);
     değişken n: tam32 = dizi_boyut(v);
+    // Desteklenmeyen at kurallarını, iç içe düzeylerde de say.
+    // Dizgi ve yorumların içindeki işaretler ayırıcıdan geçmez.
+    için simge: v {
+        eğer metin_esit(simge,"@") { p.atlanan = p.atlanan+1; }
+    }
     değişken i: tam32 = 0;
     iken i < n {
         iken i < n ve (biri(v[i],"; }") veya metin_esit(v[i]," ")) { i = i+1; }
@@ -163,11 +168,12 @@ genel işlev css(b: Dizi<dtam8>) -> Sayfa {
 
 // Her kaynak bağımsız ayrıştırılır. Yarım yorum sonraki kaynağı yutamaz.
 genel işlev birlestir_css(parcalar: Dizi<metin>) -> Sayfa {
-    değişken p: Sayfa = Sayfa { kurallar:[], tani:0, bilinmeyen:0, adim:0 };
+    değişken p: Sayfa = Sayfa { kurallar:[], tani:0, bilinmeyen:0, adim:0, atlanan:0 };
     için s: parcalar {
         değişken a: Sayfa = css(baytlar(s));
         p.tani = p.tani+a.tani;
         p.adim = p.adim+a.adim;
+        p.atlanan = p.atlanan+a.atlanan;
         p.bilinmeyen = p.bilinmeyen+a.bilinmeyen;
         için k: a.kurallar {
             eğer dizi_boyut(p.kurallar) >= KURAL { p.tani = p.tani+1; ver p; }
@@ -179,7 +185,7 @@ genel işlev birlestir_css(parcalar: Dizi<metin>) -> Sayfa {
 
 // Öznitelik yalnız bildirim listesi olabilir, seçici başlatamaz.
 genel işlev satir_css(s: metin) -> Sayfa {
-    değişken p: Sayfa = Sayfa { kurallar:[], tani:0, bilinmeyen:0, adim:0 };
+    değişken p: Sayfa = Sayfa { kurallar:[], tani:0, bilinmeyen:0, adim:0, atlanan:0 };
     değişken v: Dizi<metin> = ayir(baytlar(s),&değişken p);
     değişken a: Dizi<Bildirim> = [];
     değişken i: tam32 = 0;
