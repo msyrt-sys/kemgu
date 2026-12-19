@@ -9,6 +9,11 @@ boot/kabuk_yardim.dat	calistir_bm_x86_belge15 calistir_belge_kapisi
 boot/kilavuz.dat	calistir_bm_x86_belge15 calistir_belge_kapisi
 boot/masa_yardim.dat	calistir_bm_x86_belge15 calistir_belge_kapisi
 test/ornekler/kem_os_kilavuz_indeks.kem	calistir_bm_x86_belge15 calistir_belge_kapisi
+boot/rpi/*	calistir_rpi
+runtime/mimari/arm64/rpi/*	calistir_rpi
+runtime/kem_dtb.kem	calistir_kem_os_arm calistir_bm_x86_uefi_pc calistir_rpi
+tests/qemu/rpi*	calistir_rpi
+test/ornekler/kem_os_rpi.kem	calistir_rpi
 boot/*	test_tumu
 linker/*	test_tumu
 belgeler/KEMGU_OS_Syscall_ABI.md	calistir_belge_kapisi calistir_bm_x86_belge15 calistir_bm_x86_surec_abi calistir_bm_x86_boru calistir_bm_x86_arac16 calistir_bm_x86_soket
