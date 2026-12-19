@@ -150,6 +150,7 @@ def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=F
         ozet.update((birlesik.parent / "rt.bin").read_bytes())
         ozet.update((birlesik.parent / "paket.o").read_bytes())
     ozet.update(modul_ozeti(birlesik).encode("ascii"))
+    ozet.update(hashlib.sha256((KOK / "test/cekirdek_modulleri.py").read_bytes()).digest())
     # Assembler bu metni doğrudan ELF'e ekler. Kaynak özeti dosyanın içeriğini kapsamaz.
     if b'.incbin "boot/masa_yardim.dat"' in birlesik.read_bytes():
         ozet.update(hashlib.sha256(MASA_YARDIM.read_bytes()).digest())
@@ -162,6 +163,9 @@ def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=F
         araclar += ("llvm-objcopy",)
     for ad in araclar:
         yol = Path(arac(ad)).resolve(strict=True)
+        # Boy ve zaman damgası aynı kalsa da araç değişmiş olabilir.
+        with yol.open("rb") as girdi:
+            ozet.update(hashlib.sha256(girdi.read()).digest())
         bilgi = yol.stat()
         ozet.update(f"{yol}\0{bilgi.st_size}\0{bilgi.st_mtime_ns}\0{bilgi.st_ctime_ns}\0".encode("utf-8"))
     return ozet.hexdigest()

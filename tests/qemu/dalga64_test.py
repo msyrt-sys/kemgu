@@ -56,5 +56,40 @@ class Tarama(unittest.TestCase):
             self.assertCountEqual(r.stdout.split(), t.keys())
 
 
+class Elf(unittest.TestCase):
+    def test_gecersizlesme(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        import os
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import surec_elf
+
+        with TemporaryDirectory(dir=KOK/"build") as td:
+            yol = Path(td)
+            kaynak = yol/"merhaba.kem"
+            asil = (KOK/"test/kullanici/merhaba.kem").read_text(encoding="utf-8")
+            farkli = asil.replace("ver 124;", "ver 123;")
+            self.assertNotEqual(asil, farkli)
+            hedef = yol/"merhaba.elf"
+
+            def uret(metin, acik, iz):
+                kaynak.write_text(metin, encoding="utf-8")
+                ortam = {"KEMGU_ELF_ONBELLEK": str(acik), "KEMGU_ELF_ONBELLEK_KOK": str(yol/"depo")}
+                with patch.dict(os.environ, ortam), redirect_stdout(StringIO()) as cikti:
+                    surec_elf.derle(derleyici, kaynak, hedef)
+                self.assertIn(iz, cikti.getvalue())
+                return hedef.read_bytes()
+
+            for derleyici in ("build/kemgu", "build/codegen"):
+                referans = uret(asil, 0, "ET_EXEC")
+                self.assertEqual(referans, uret(asil, 1, "derlendi"))
+                self.assertEqual(referans, uret(asil, 1, "isabet"))
+                degisen = uret(farkli, 1, "derlendi")
+                self.assertNotEqual(referans, degisen)
+                self.assertEqual(degisen, uret(farkli, 0, "ET_EXEC"))
+                self.assertEqual(referans, uret(asil, 1, "isabet"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -13,3 +13,5 @@ Bölüm test komutu `make -f tests/drivers/Makefile.drivers test-dalga64`. Sayı
 - **3** · 12 uyku noktası, eksik çağrı sayımı reddedildi · Seçici 2 hedef, rc=0 · 18.53
 
 - **4** · GNU Make 4.3 ile gerçek önkoşul gecikmesi ve küçük örnekte gecikmeyi geri getiren boş tarif iptali ölçüldü · Seçici 2 hedef, rc=0 · 18.55
+
+- **5** · 26 boş tarama tarifi. Sekiz hedefin birinde kasıtlı hata ile 8/8 çalıştı, rc=2. Tarama üretimi kapatılınca birim testi rc=1. Takım ölçümü aşağıda · Seçici 4 hedef, rc=0 · 18.57

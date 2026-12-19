@@ -138,6 +138,9 @@ def main():
     with TemporaryDirectory(prefix="bellek-", dir=a.cikti) as td, cpu_ornekleme(a.cikti / "cpu.procstat"):
         env = {**ortam, **havuz_ortami(Path(td) / "havuz", kaynaklar)}
         if "test_tumu" in komut:
+            # Sıralı kökler test_tumu hedefinden önce ve doğrudan çağrılır.
+            # Hedefe özel export bu çağrılara miras kalmaz.
+            env["KEMGU_TAM_TAKIM"] = "1"
             from uzun_once import taramalari_bol
             komut = taramalari_bol(komut, is_sayisi, Path(td))
         # Alt make, üst make'in iş sunucusuna bağlanabilmeli.
