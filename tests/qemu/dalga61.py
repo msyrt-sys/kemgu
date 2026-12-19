@@ -31,6 +31,8 @@ class Sunucu(Okuyucu):
         self.yanit("<p>POST OK")
 
     def do_GET(self):
+        if self.path == "/genis":
+            return self.yanit("<pre>abcdEFGH" + "Z"*65 + "</pre><p>Sol</p>")
         if self.path == "/yazi":
             return self.yanit("<p>Okuyucu</p><p><b>Şemsiye</b></p><p><i>Şemsiye</i></p>"
                               "<p><b><i>Şemsiye</i></b></p>")
@@ -246,6 +248,17 @@ def yazi(c, git, satir, acik, web, yabanci, ornek):
     assert web.ziyaretler == ["/yazi"]
 
 
+def genis(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/genis")
+    satir(3, "abcdEFGH", on=0, arka=0xffffff)
+    tus_vur(c, "right")
+    _, ppm = satir(3, "EFGH"+"Z"*63, on=0, arka=0xffffff)
+    kaydet(ppm, ornek)
+    tus_vur(c, "left")
+    satir(3, "abcdEFGH", on=0, arka=0xffffff)
+    assert web.ziyaretler == ["/genis"]
+
+
 def kaydet(ppm, ornek):
     if ornek:
         with Image.open(ppm) as ekran:
@@ -254,7 +267,7 @@ def kaydet(ppm, ornek):
 
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok61-") as td:
-        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim, "cerez": cerez, "gezin": gezin, "yazi": yazi}[kip]
+        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim, "cerez": cerez, "gezin": gezin, "yazi": yazi, "genis": genis}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T3 QEMU", derleyici, kip, "OK", flush=True)

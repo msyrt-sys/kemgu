@@ -6,12 +6,13 @@ kullan test::kullanici::tarayici::form::{ Formlar, bos_form, goster };
 kullan test::kullanici::tarayici::html::{ Akis, tara };
 kullan test::kullanici::tarayici::dom::{ Belge, Dugum, kur, biri };
 kullan test::kullanici::tarayici::css::{ birlestir_css };
-kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::kaynak::{ baytlar, kodlar };
+kullan test::kullanici::tarayici::blok::{ piksel, kis };
 kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles_resimli, kaydir };
 kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
-kullan test::kullanici::tarayici::butce::{ PENCERE_BAYT, PENCERE_ETIKET };
+kullan test::kullanici::tarayici::butce::{ EN, PUNTO, PENCERE_BAYT, PENCERE_ETIKET };
 
 genel yapı Okuma { genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
 
@@ -60,7 +61,7 @@ genel işlev oku_resimli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<meti
     eşleş psf_coz(font_tr16()) {
         hata(e) => { ver a; }
         tamam(f) => {
-            dizi_ekle(a,Okuma { plan:yerles_resimli(d,r,en,resimler), r:r, f:f, liste:baglar(d,taban) });
+            dizi_ekle(a,Okuma { plan:yerles_resimli(d,r,sayfa_eni(d,r,en),resimler), r:r, f:f, liste:baglar(d,taban) });
         }
     }
     ver a;
@@ -82,4 +83,38 @@ genel işlev tikla(o: Okuma, x: tam32, y: tam32) -> metin {
         }
     }
     ver "";
+}
+
+// Sabit genişlik ve kırılmayan satırlar için pencereyi büyütmeden
+// yerleşim alanını genişlet. Yüzdelerin tabanı görünür genişliktir.
+işlev sayfa_eni(d: Belge, r: Stiller, en: tam32) -> tam32 {
+    değişken gen: tam32 = en;
+    değişken i: tam32 = 0;
+    değişken gizli: Dizi<tam32> = [];
+    için x: d.agac {
+        değişken s: Dizi<metin> = r.liste[i].alan;
+        eğer metin_esit(s[0],"none") veya (x.ust >= 0 ve gizli[x.ust] == 1) {
+            dizi_ekle(gizli,1);
+        } değilse {
+            dizi_ekle(gizli,0);
+            değişken g: tam32 = piksel(s[10],en);
+            eğer g > gen { gen = g; }
+            eğer metin_esit(x.et.ad,"") ve biri(s[11],"pre nowrap") {
+                değişken bir: tam32 = (kis(piksel(s[3],en),PUNTO)+1)/2;
+                değişken sat: tam32 = 0;
+                için c: kodlar(baytlar(x.et.yazi)) {
+                    eğer (c == 10 veya c == 13) ve metin_esit(s[11],"pre") { sat = 0; }
+                    değilse { sat = sat+bir; }
+                    eğer sat > gen { gen = sat; }
+                }
+            }
+        }
+        i = i+1;
+    }
+    ver kis(gen,EN);
+}
+
+genel işlev yatay(p: Plan, en: tam32, sol: tam32) -> tam32 {
+    eğer p.en <= en { ver 0; }
+    ver kis(sol,p.en-en);
 }

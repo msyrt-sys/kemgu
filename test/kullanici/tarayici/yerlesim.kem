@@ -5,21 +5,23 @@ kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::kutu::{ Kutu, agac };
 kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar, ara };
 kullan test::kullanici::tarayici::blok::{ Alan, Blok, blok, bitir, kis, piksel };
-kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO, RESIM_KENAR };
+kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO, RESIM_KENAR, BANT };
 
 genel yapı Harf {
     genel kod: tam32; genel alan: Alan; genel no: tam32;
     genel bag: tam32; genel kalin: mantıksal;
 }
 genel yapı Zemin { genel no: tam32; genel kutu: Blok; }
+genel yapı Aralik { genel ilk: tam32; genel bit: tam32; }
 genel yapı Plan {
+    genel en: tam32; genel sol: tam32; genel bant: Dizi<Aralik>;
     genel bas: tam32; genel son: tam32;
     genel resimler: Dizi<Resim>;
     genel zemin: Dizi<Zemin>; genel satir: Dizi<Alan>; genel harf: Dizi<Harf>;
     genel boy: tam32; genel tani: tam32; genel adim: tam32;
 }
 genel işlev bos_plan() -> Plan {
-    ver Plan { bas:-1, son:-1, resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
+    ver Plan { en:0, sol:0, bant:[], bas:-1, son:-1, resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
 }
 yapı Akim {
     x: tam32; y: tam32; en: tam32; bas: tam32; gen: tam32; yuk: tam32;
@@ -233,6 +235,8 @@ genel işlev yerles_resimli(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resi
         t.p.boy = b.dis.y+b.dis.h;
     }
     t.p.adim = t.i;
+    t.p.en = kis(en,EN);
+    dizinle(&değişken t.p);
     ver t.p;
 }
 
@@ -242,4 +246,35 @@ genel işlev kaydir(p: Plan, yuk: tam32, konum: tam32, adim: tam32) -> tam32 {
     eğer adim > son { ver son; }
     eğer adim < 0-son { ver 0; }
     ver kis(kis(konum,son)+adim,son);
+}
+
+// Hücreler belge sırasında yerleşir. Aynı y değerindeki harfler
+// ardışık olmayabilir. Her banda kesişen en küçük ve en büyük indis girer.
+işlev dizinle(p: &değişken Plan) {
+    değişken i: tam32 = 0;
+    için h: p.harf {
+        değişken j: tam32 = h.alan.y/BANT;
+        değişken son: tam32 = kis(h.alan.y+h.alan.h,BOY);
+        iken j*BANT < son {
+            iken dizi_boyut(p.bant) <= j { dizi_ekle(p.bant,Aralik { ilk:GLIF, bit:0 }); }
+            değişken a: Aralik = p.bant[j];
+            eğer i < a.ilk { a.ilk = i; }
+            a.bit = i+1;
+            dizi_yaz(p.bant,j,a); j = j+1;
+        }
+        i = i+1;
+    }
+}
+
+genel işlev gorunen(p: Plan, kay: tam32, yuk: tam32) -> Aralik {
+    değişken r: Aralik = Aralik { ilk:dizi_boyut(p.harf), bit:0 };
+    değişken i: tam32 = kis(kay,BOY)/BANT;
+    iken i < dizi_boyut(p.bant) ve i*BANT < kay+yuk {
+        değişken a: Aralik = p.bant[i];
+        eğer a.ilk < r.ilk { r.ilk = a.ilk; }
+        eğer a.bit > r.bit { r.bit = a.bit; }
+        i = i+1;
+    }
+    eğer r.bit == 0 { r.ilk = 0; }
+    ver r;
 }

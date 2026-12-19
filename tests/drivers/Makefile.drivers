@@ -3248,3 +3248,10 @@ dalga61-butce:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_butce_test.kem
 
 DALGA61_QEMU += yazi
+
+DALGA61_QEMU += genis
+
+.PHONY: dalga61-genis
+test-dalga61: dalga61-genis
+dalga61-genis:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_genis_test.kem

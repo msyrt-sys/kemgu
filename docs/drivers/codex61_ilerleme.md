@@ -98,3 +98,7 @@ Ara 15 günlüğü geçti. T3 stil satırı çıkartılınca çıkış 1. Diğer
 ## Ek 1 · PSF · 12.20 TSİ
 
 Kalın, eğik ve ikisi birlikte. İki QEMU ekranında 56×50 piksel bağımsız PSF hesabıyla aynı. Eğimi sıfırlamak QMP piksel karşılaştırmasını kırdı. Geri alım sonrası C QEMU tekrar geçti.
+
+## Ek 2 · Geniş sayfa · 12.23 TSİ
+
+Sağ ve Sol QMP pikselleri iki derleyicide geçti. Örnekte 136 glifin 12 tanesine gidildi. İlk bandı sıfırlama çıkış 2. Köprü 273, lint ve envanter geçti. Zemin listesi hâlâ tümüyle dolaşılır.

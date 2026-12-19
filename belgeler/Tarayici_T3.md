@@ -18,6 +18,7 @@
 | CEREZ_KONAK | 4 | Konak başına çerez |
 | CEREZ_BAYT | 192 | Set-Cookie değerinin bayt sayısı |
 | ARAMA_BAYT | 256 | Arama metni baytı |
+| BANT | 64 | Çizim dizininde bant yüksekliği |
 
 ## Kullanım
 
@@ -147,3 +148,18 @@ bir piksel daha sağa kaydırma uygulanır. İki etki birlikte çalışır
 ve glifler komşu hücreye taşmaz. Orantılı yazı tipi yoktur.
 
 ![Kalın ve italik örnekleri](../docs/drivers/dalga56_ekranlar/25_yazi.png)
+
+## Geniş sayfa
+
+Okuyucu, sabit genişlik ve pre veya nowrap metni için yerleşimi
+en çok 4096 piksele genişletir. Pencere genişliği değişmez.
+Sol ve Sağ 32 piksel kaydırır. Bir form alanında önce Esc ile
+odağı bırakın. Tıklama, çizim ve arama aynı yatay konumu kullanır.
+
+Plan, her 64 piksellik dikey bant için ilk ve son glif indislerini
+saklar. Bu sayede çizim yalnız görünümle kesişen bantların glif
+aralığını dolaşır. Tablo hücreleri belge sırasındadır. Aralığa
+düşen görünmez glifler ayrıca elenir. Zemin listesi hâlâ baştan
+sona taranır.
+
+![Yatay kaydırma](../docs/drivers/dalga56_ekranlar/26_genis.png)

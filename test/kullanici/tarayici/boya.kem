@@ -2,7 +2,7 @@ kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur, yuzey_yaz };
 kullan test::kullanici::tarayici::resim::{ Resim, ornek };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::blok::{ Alan, Kenar, kis };
-kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, kaydir };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, kaydir, Aralik, gorunen };
 kullan drivers::ekran::psf::{ PsfFont, glif_indeksi };
 
 // Saydam renk dolgu üretmez. T1 yalnız küçük harfli doğrulanmış renk verir.
@@ -42,6 +42,7 @@ genel işlev rgb(s: metin) -> tam32 {
 genel işlev zemin_ciz(c: Yuzey, p: Plan, r: Stiller, kay: tam32, yuk: tam32) {
     için z: p.zemin {
         değişken a: Alan = z.kutu.dis;
+        a.x = a.x-p.sol;
         değişken y: tam32 = a.y-kay;
         eğer z.no >= 0 ve y < yuk ve y+a.h > 0 {
             değişken s: Dizi<metin> = r.liste[z.no].alan;
@@ -95,9 +96,11 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
     zemin_ciz(c,p,r,kay,yuk);
     eğer font.genislik != 8 veya font.yukseklik != 16 { ver 0; }
     değişken adet: tam32 = 0;
-    değişken no: tam32 = -1;
-    için h: p.harf {
-        no = no+1;
+    değişken aralik: Aralik = gorunen(p,kay,yuk);
+    değişken no: tam32 = aralik.ilk;
+    iken no < aralik.bit {
+        değişken h: Harf = p.harf[no];
+        h.alan.x = h.alan.x-p.sol;
         değişken y: tam32 = h.alan.y-kay;
         eğer y < yuk ve y+h.alan.h > 0 {
             eğer h.kod < 0 {
@@ -122,6 +125,7 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
                 eğer renk >= 0 { glif(c,font,h,y,renk,değil metin_esit(r.liste[h.no].alan[5],"normal")); adet = adet+1; }
             }
         }
+        no = no+1;
     }
     ver adet;
 }

@@ -219,10 +219,12 @@ terminalde biçimlendirir.
 Okuyucu'da Ctrl+L ile HTTP veya HTTPS adresi yazıp
 Enter'a basın. Bağlantıyı tıklayın, Alt+Sol ile geri ve
 Alt+Sağ ile ileri gidin. Yukarı ve Aşağı tuşları veya
-fare tekerleği sayfayı kaydırır. Sertifika
-doğrulanamazsa sayfa açılmaz. Okuyucu küçük HTML
-belgelerini gösterir. Sınırlar 4 KiB, 96 açılı ayraç
-(<) ve 512 bayt gömülü CSS. JavaScript çalışmaz.
+fare tekerleği sayfayı kaydırır. Geniş sayfada Sol ve
+Sağ yatay kaydırır. Form alanındaysanız önce Esc ile
+odaktan çıkın. Sertifika doğrulanamazsa sayfa açılmaz.
+Okuyucu küçük HTML belgelerini gösterir. Sınırlar 4 KiB,
+96 açılı ayraç (<) ve 512 bayt gömülü CSS. JavaScript
+çalışmaz.
 
 Formda bir alanı veya etiketini tıklayın. Tab ileri,
 Shift+Tab geri gider. Metinde oklar, Home, End,

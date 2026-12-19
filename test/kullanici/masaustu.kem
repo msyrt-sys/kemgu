@@ -7,7 +7,7 @@ kullan test::kullanici::tarayici::gonder::{ gonder };
 kullan test::kullanici::tarayici::dom::{ belge, biri };
 kullan test::kullanici::tarayici::dis::{ ayni, Paket, paket_ac };
 kullan test::kullanici::tarayici::sinir::{ BAYT, URL_BOY };
-kullan test::kullanici::tarayici::okuma::{ Okuma, oku_resimli, tikla, goruntu };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku_resimli, tikla, goruntu, yatay };
 kullan test::kullanici::tarayici::butce::{ ARAMA_BAYT, CEREZ_ADET, CEREZ_BAYT, TUVAL_EN, TUVAL_BOY, PENCERE_BAYT, WEB_GECMIS };
 kullan test::kullanici::tarayici::yerlesim::{ kaydir };
 kullan drivers::ekran::yuzey::{ Yuzey,yuzey_alan_adresi,yuzey_bagla,yuzey_satir,yuzey_satir_kodu,yuzey_satir_ac,yuzey_yaz,yuzey_oku,yuzey_doldur,yuzey_kopyala };
@@ -159,7 +159,7 @@ yapı MasaErisim {
 }
 işlev web_mi(tur: tam32) -> mantıksal { ver tur==MENU_TARAYICI veya tur==MENU_OKUYUCU; }
 yapı MasaWeb {
-    atla: mantıksal; depo: tam64; cerez_adet: tam32; an: tam64; form: Formlar; uyari: mantıksal;
+    sol_kay: tam32; atla: mantıksal; depo: tam64; cerez_adet: tam32; an: tam64; form: Formlar; uyari: mantıksal;
     tuval: tam64; yuk: tam32; okuma: Dizi<Okuma>; resimler: Dizi<Resim>; stiller: Dizi<metin>; ek_tani: tam32; kaynak: Dizi<dtam8>;
     bellek: tam64; bolge: tam64; govde: tam64; govde_boy: tam32; yanit: tam64; yanit_boy: tam64;
     yanit_tamam: mantıksal;
@@ -3554,7 +3554,7 @@ işlev dosya_satir(t: &değişken MasaTerminal, metinler: metin, x: tam32,y: tam
 }
 
 işlev web_bos() -> MasaWeb {
-    ver MasaWeb {atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos_form(),uyari:yanlış,tuval:0,yuk:0,okuma:[],resimler:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
+    ver MasaWeb {sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos_form(),uyari:yanlış,tuval:0,yuk:0,okuma:[],resimler:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
         bas:0,konum:0,adet:0,kaydir:0,
         girdi:0,ileti:"Ctrl+L ile HTTP veya HTTPS adresi girin",belge:html_belge_bos(),
         aranan:0,eslesme_bas:-1,eslesme_son:-1,
@@ -3566,7 +3566,7 @@ işlev web_sayfa_birak(w: &değişken MasaWeb) {
         eğer w.bolge!=0 { kdl_bolge_serbest(w.bolge olarak *tam8); w.bolge=0; }
     }
     w.form=bos_form(); w.uyari=yanlış; w.okuma=[]; w.kaynak=[]; w.stiller=[]; w.resimler=[]; w.ek_tani=0; w.yuk=0;
-    w.belge=html_belge_bos(); w.satirlar=[]; w.kaydir=0; w.plan_gen=0;
+    w.belge=html_belge_bos(); w.satirlar=[]; w.kaydir=0; w.sol_kay=0; w.plan_gen=0;
     w.eslesme_bas= -1; w.eslesme_son= -1;
 }
 işlev web_birak(w: &değişken MasaWeb) {
@@ -3767,6 +3767,8 @@ işlev web_ciz(t: &değişken MasaTerminal) {
                     değilse { t.web.ileti="Hedef bulunamadı"; }
                 }
             }
+            t.web.sol_kay=yatay(o.plan,t.web.plan_gen,t.web.sol_kay);
+            o.plan.sol=t.web.sol_kay;
             o.plan.bas=t.web.eslesme_bas; o.plan.son=t.web.eslesme_son;
             t.web.kaydir=goruntu(web_tuval(&t.web),o,t.web.plan_gen,t.web.yuk,t.web.kaydir);
         } değilse eğer t.web.bolge!=0 {
@@ -4123,6 +4125,7 @@ işlev web_bul(t: &değişken MasaTerminal,s: metin) {
         eğer sonuc.bas>=0 {
             t.web.eslesme_bas=sonuc.bas; t.web.eslesme_son=sonuc.son;
             t.web.kaydir=t.web.okuma[0].plan.harf[sonuc.bas].alan.y;
+            t.web.sol_kay=t.web.okuma[0].plan.harf[sonuc.bas].alan.x;
             t.web.ileti="";
         }
         ver;
@@ -4211,6 +4214,7 @@ işlev web_fare(t: &değişken MasaTerminal,x: tam32,y: tam32,px: tam32,py: tam3
         }
     } değilse eğer y>=3 ve t.web.tuval!=0 {
         eğer dizi_boyut(t.web.okuma)>0 ve py>=0 ve py<t.web.yuk {
+            px=px+t.web.sol_kay;
             eğer dizi_boyut(t.web.form.alan)>0 {
                 için h: t.web.okuma[0].plan.harf {
                     eğer px>=h.alan.x ve px<h.alan.x+h.alan.g ve py+t.web.kaydir>=h.alan.y ve py+t.web.kaydir<h.alan.y+h.alan.h {
@@ -4320,6 +4324,8 @@ işlev web_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam64,
             duzenle(&değişken t.web.form,kod olarak tam32,unicode olarak tam32);
         }
     }
+    değilse eğer mod==0 ve t.web.tuval!=0 ve kod==331 { t.web.sol_kay=t.web.sol_kay-32; }
+    değilse eğer mod==0 ve t.web.tuval!=0 ve kod==333 { t.web.sol_kay=t.web.sol_kay+32; }
     değilse eğer kod==328 { web_kaydir(t,-1); }
     değilse eğer kod==336 { web_kaydir(t,1); }
     web_ciz(t);

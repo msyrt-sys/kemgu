@@ -27,3 +27,4 @@ genel sabit CEREZ_ADET: tam32 = 8;
 genel sabit CEREZ_KONAK: tam32 = 4;
 genel sabit CEREZ_BAYT: tam32 = 192;
 genel sabit ARAMA_BAYT: tam32 = 256;
+genel sabit BANT: tam32 = 64;
