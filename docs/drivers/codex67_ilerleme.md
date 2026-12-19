@@ -11,3 +11,5 @@ seçici `make test_secili TABAN=<önceki bölüm sonu>`. Saatler İstanbul.
   Seçici 927a3b8d · 1 hedef, rc=0 · 00.20
 - **4** · C/self, QMP dört CPU, üç release adresi ve MPIDR kaydı doğrulandı. Üçüncü AP atlanınca CPU 3, rc=2.
   Seçici ca78aa96 · 1 hedef, rc=0 · 00.21
+- **5** · make rpi_imaj ve paketle QEMU geçti. Yalnız imaj, config.txt ve dosyalar.txt. arm_64bit=0 mutasyonu reddedildi.
+  Seçici 3d3cbf4d · 1 hedef, rc=0 · 00.22
