@@ -90,3 +90,7 @@ Kart + 272 test, T3 11/11. Geçici dizin 0 → 0. 18 ATLANDI satırı
 ## 16 · Tekrar üretim · 12.18 TSİ
 
 81 TSV satırı ve dört PNG örneği yeniden üretildi. Mavi kanalı bir azaltmak envanter kapısında PNG uyuşmazlığı verdi. Geri alımın ardından kapı geçti.
+
+## 17 · Teslim denetimi · 12.18 TSİ
+
+Ara 15 günlüğü geçti. T3 stil satırı çıkartılınca çıkış 1. Diğer kapıların çalıştırdığı 25 doğrulama köprü sayısına eklenmiyor. Lint ve kapsam denetimi geçti. Ek havuzdan sonra iki teslim koşusu ve draft PR.

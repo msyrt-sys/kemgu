@@ -118,3 +118,23 @@ dosya yükleme, çoklu seçim, istemci tarafı form doğrulaması ve kalıcı
 Okuyucuya özgü sınırlar yukarıda, ortak sınırlar T1 ve T2
 belgelerinde bulunur. Büyük resimler ve geniş stil sayfaları için
 tanı veya alternatif metin beklenir.
+
+## Doğrulama
+
+Depo kökünde `make -f tests/drivers/Makefile.drivers test-dalga61`
+çalıştırın. İki derleyicinin test çıktılarını, QEMU yerel sunucu ve
+ekran senaryolarını, sıfır tavanı, belge ve örnekleri doğrular.
+PNG ekran görüntüleri yalnız belgedir. Beklentiler mevcut PSF ve
+Python kullanılarak yeniden oluşturulur. Yük altında aynı aileleri
+sınamak için Spark'ta `python3 -B tests/qemu/dalga61_yuk.py`
+kullanın. Tam takım için yerel komut aşağıdadır.
+
+```sh
+make -k -j10 --output-sync=target test_tumu_olcum
+```
+
+Çıkış kodunu ve zaman raporunu denetleyin. Kaydettiğiniz günlükleri
+`python3 -B tests/drivers/tarayici/teslim.py ilk.log ikinci.log`
+ile ayrıca sınayın. Bu denetim köprü sonuçlarını kendi başlıkları
+arasında sayar. Başka kapılardaki tekrarlı doğrulamalar bu sayıya
+eklenmez.
