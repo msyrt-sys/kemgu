@@ -38,3 +38,7 @@ Kılavuz dizini güncellendiğinde ayrı kabuk yardım verisi eski kaldı. Böl�
 ## 8 · 16.21
 
 DET 0/4 boş, DET 1 en çok 100 yoklama, DET 3 bağlı. Ortak blok kaynağı değiştirilmedi. QMP ile tüm boş portlar ve çalışan kabuk iki derleyicide doğrulandı. DET 0 çıkarılınca rc 1.
+
+## 9 · 16.23
+
+Seyrek 1 GiB ESP ve 237 GiB ext4 ile iki çekirdek açıldı. PANIK satırı normal tahsis. QMP sıfır yazma, imaj bölgeleri aynı. tanınmadı etiketi silinince rc 1.

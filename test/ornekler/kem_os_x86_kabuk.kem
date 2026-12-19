@@ -948,6 +948,25 @@ işlev kd_diskler(d: &değişken KabukDisk) {
         eğer k.kayit.kok { kip=metin_birlestir(kip," kok"); }
         ekran_cift_yaz(metin_birlestir(k.kayit.ad,kip)); }
     }
+    // Bağlanamayan dahili GPT bölümlerini yalnız listele. Bir bağlama
+    // kaydı üretmek bu bölümlere yanlışlıkla FAT yazma izni verebilirdi.
+    değişken i: tam32=0;
+    iken i<dizi_boyut(d.aygitlar) {
+        değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+        eğer bm_esit(kd_tur(a),"nvme") ve blok_sektor(a.aygit)==512 {
+            eşleş kd_bolumler(d,i) { hata(e)=>{} tamam(ps)=>{
+                için p: ps {
+                    eğer dizi_boyut(p.tur)==16 ve değil kd_bolum_bagli(d,i,p) ve
+                          değil sifre_turu(p.tur) ve değil sifre_veri_turu(p.tur) {
+                        değişken ad: metin=metin_birlestir("/diskler/",a.ad);
+                        ad=metin_birlestir(ad,metin_birlestir("p",tam_metin(p.no olarak tam64)));
+                        ekran_cift_yaz(metin_birlestir(ad," tanınmadı"));
+                    }
+                }
+            } }
+        }
+        i=i+1;
+    }
 }
 işlev kd_yazilabilir(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> {
     değişken i: tam32 = 0;
