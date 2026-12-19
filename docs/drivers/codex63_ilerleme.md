@@ -46,3 +46,21 @@ Seyrek 1 GiB ESP ve 237 GiB ext4 ile iki çekirdek açıldı. PANIK satırı nor
 ## 10 · 16.24
 
 BPB bit 0 ile FAT[1] bit 27 ayrı denetlendi. Temiz ve yalnız FAT kirli imajlar C ve self üzerinde geçti. Temiz kapanış bitini ters yorumlayınca temiz imaj rc 1.
+
+### Bölüm seçicileri
+
+Bölüm | Taban | Kapı | rc
+---|---|---|---
+1 | d1160843e0 | 8 | 0
+2 | 0cf0021d12 | 6 | 0
+3 | d87107dcca | 4 | 0
+4 | 941ec401f3 | 4 | 0
+5 | 93ed102899 | 6 | 0
+6 | 46a671c033 | 6 | 2
+7 | 4553c5f2f0 | 6 | 2
+8 | 69d3cd702f | 7 | 0
+9 | 9b1eea9248 | 6 | 0
+10 | af883c2d12 | 6 | 0
+6 ve 7 düzeltme | 46a671c0 | 6 | 0
+
+6 ve 7 için eski yardım dizini belge15 kapısını kırdı. Dizin yenilendi ve ortak seçici geçti. dalga55-cavs kapısı artık yedi yeni seri satırı QMP adresleriyle denetliyor. C ve self geçti.
