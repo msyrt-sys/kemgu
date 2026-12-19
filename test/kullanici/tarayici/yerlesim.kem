@@ -1,0 +1,155 @@
+kullan test::kullanici::tarayici::dom::{ Belge, biri };
+kullan test::kullanici::tarayici::html::{ bul };
+kullan test::kullanici::tarayici::stil::{ Stiller };
+kullan test::kullanici::tarayici::kutu::{ Kutu, agac };
+kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar, ara };
+kullan test::kullanici::tarayici::blok::{ Alan, Blok, blok, bitir, kis, piksel };
+kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO };
+
+genel yapı Harf {
+    genel kod: tam32; genel alan: Alan; genel no: tam32;
+    genel bag: tam32; genel kalin: mantıksal;
+}
+genel yapı Zemin { genel no: tam32; genel kutu: Blok; }
+genel yapı Plan {
+    genel zemin: Dizi<Zemin>; genel satir: Dizi<Alan>; genel harf: Dizi<Harf>;
+    genel boy: tam32; genel tani: tam32; genel adim: tam32;
+}
+genel işlev bos_plan() -> Plan {
+    ver Plan { zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
+}
+yapı Akim {
+    x: tam32; y: tam32; en: tam32; bas: tam32; gen: tam32; yuk: tam32;
+    hiz: metin; ara_en: tam32;
+}
+yapı Is {
+    d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan;
+}
+
+işlev satir_bitir(p: &değişken Plan, f: &değişken Akim) {
+    değişken x: tam32 = f.x;
+    eğer metin_esit(f.hiz,"center") { x = x+(f.en-f.gen)/2; }
+    eğer biri(f.hiz,"right end") { x = x+f.en-f.gen; }
+    eğer f.yuk > 0 ve f.y < BOY {
+        dizi_ekle(p.satir,Alan { x:x, y:f.y, g:f.gen, h:kis(f.yuk,BOY-f.y) });
+    }
+    iken f.bas < dizi_boyut(p.harf) {
+        değişken h: Harf = p.harf[f.bas];
+        h.alan.x = h.alan.x+x;
+        h.alan.y = f.y+f.yuk-h.alan.h;
+        dizi_yaz(p.harf,f.bas,h);
+        f.bas = f.bas+1;
+    }
+    eğer f.y+f.yuk > BOY { p.tani = p.tani+1; }
+    f.y = kis(f.y+f.yuk,BOY);
+    f.gen = 0; f.yuk = 0; f.ara_en = 0;
+}
+
+işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_en: tam32) {
+    değişken stil: Dizi<metin> = t.r.liste[no].alan;
+    değişken h: tam32 = piksel(stil[3],f.en);
+    eğer h > PUNTO { h = PUNTO; t.p.tani = t.p.tani+1; }
+    eğer h == 0 veya f.en == 0 { ver; }
+    değişken g: tam32 = (h+1)/2;
+    değişken kalin: mantıksal = biri(stil[4],"bold 600 700 800 900");
+    eğer kalin { h = h+1; }
+    değişken pre: mantıksal = biri(stil[11],"pre pre-wrap");
+    değişken kir: mantıksal = değil biri(stil[11],"pre nowrap") ve sabit_en < 0;
+    değişken bag: tam32 = no;
+    iken bag >= 0 ve değil (metin_esit(t.d.agac[bag].et.ad,"a") ve bul(t.d.agac[bag].et,"href") >= 0) {
+        bag = t.d.agac[bag].ust;
+    }
+    değişken k: Dizi<tam32> = kodlar(baytlar(s));
+    değişken i: tam32 = 0;
+    değişken son: tam32 = f.en;
+    eğer sabit_en >= 0 {
+        eğer sabit_en > f.en { sabit_en = f.en; t.p.tani = t.p.tani+1; }
+        eğer f.gen+f.ara_en+sabit_en > f.en { satir_bitir(&değişken t.p,f); }
+        son = f.gen+f.ara_en+sabit_en;
+    }
+    iken i < dizi_boyut(k) {
+        eğer f.y >= BOY veya dizi_boyut(t.p.harf) >= GLIF { t.p.tani = t.p.tani+1; ver; }
+        değişken c: tam32 = k[i];
+        değişken j: tam32 = i+1;
+        eğer ara(c) ve değil pre {
+            eğer f.gen > 0 { f.ara_en = g; }
+        } değilse eğer c == 10 veya c == 13 {
+            eğer c == 13 ve j < dizi_boyut(k) ve k[j] == 10 { j = j+1; }
+            eğer f.yuk < h { f.yuk = h; }
+            satir_bitir(&değişken t.p,f);
+        } değilse {
+            eğer değil ara(c) {
+                iken j < dizi_boyut(k) ve değil ara(k[j]) { j = j+1; }
+            }
+            değişken uzun: tam32 = (j-i)*g;
+            eğer kir ve f.gen > 0 ve f.gen+f.ara_en+uzun > son { satir_bitir(&değişken t.p,f); }
+            eğer uzun > son veya (değil kir ve f.gen+f.ara_en+uzun > son) { t.p.tani = t.p.tani+1; }
+            eğer f.gen+f.ara_en <= son { f.gen = f.gen+f.ara_en; }
+            f.ara_en = 0;
+            eğer f.yuk < h { f.yuk = h; }
+            iken i < j ve g <= son ve (kir veya f.gen+g <= son) {
+                eğer kir ve f.gen > 0 ve f.gen+g > son { satir_bitir(&değişken t.p,f); }
+                eğer f.y >= BOY veya dizi_boyut(t.p.harf) >= GLIF { t.p.tani = t.p.tani+1; ver; }
+                eğer h > f.yuk { f.yuk = h; }
+                değişken a: Alan = Alan { x:f.gen, y:0, g:g, h:h };
+                dizi_ekle(t.p.harf,Harf { kod:k[i], alan:a, no:no, bag:bag, kalin:kalin });
+                f.gen = f.gen+g; i = i+1;
+            }
+        }
+        i = j;
+    }
+    eğer sabit_en >= 0 { f.gen = son; }
+}
+
+// Kutular ön sırada. Her çağrı kendi alt ağacını tek geçişte tüketir.
+işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Blok {
+    değişken ilk: tam32 = t.i;
+    değişken k: Kutu = t.a[ilk];
+    değişken no: tam32 = k.kaynak;
+    eğer no < 0 { no = t.a[k.ust].kaynak; }
+    değişken s: Dizi<metin> = t.r.liste[no].alan;
+    değişken b: Blok = blok(s,x,y,en,once,k.kaynak < 0);
+    değişken z: tam32 = dizi_boyut(t.p.zemin);
+    dizi_ekle(t.p.zemin,Zemin { no:k.kaynak, kutu:b });
+    değişken f: Akim = Akim { x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
+    değişken pay: tam32 = 0;
+    t.i = t.i+1;
+    iken t.i < dizi_boyut(t.a) ve t.a[t.i].ust >= ilk {
+        değişken c: Kutu = t.a[t.i];
+        eğer biri(c.tur,"blok anonim list-item table table-row table-cell") {
+            satir_bitir(&değişken t.p,&değişken f);
+            değişken alt: Blok = akis(t,f.x,f.y,f.en,pay);
+            f.y = alt.dis.y+alt.dis.h; pay = alt.pay; f.bas = dizi_boyut(t.p.harf);
+        } değilse {
+            eğer metin_esit(c.tur,"metin") {
+                değişken u: Kutu = t.a[c.ust];
+                değişken gen: tam32 = -1;
+                eğer metin_esit(u.tur,"inline-block") { gen = piksel(u.genislik,f.en); }
+                yazi(t,&değişken f,c.kaynak,t.d.agac[c.kaynak].et.yazi,gen);
+            } değilse eğer metin_esit(c.tur,"im") {
+                yazi(t,&değişken f,c.kaynak,"• ",-1);
+            } değilse eğer metin_esit(t.d.agac[c.kaynak].et.ad,"br") {
+                eğer f.yuk == 0 { f.yuk = kis(piksel(s[3],en),PUNTO); }
+                satir_bitir(&değişken t.p,&değişken f);
+            }
+            t.i = t.i+1;
+        }
+    }
+    satir_bitir(&değişken t.p,&değişken f);
+    b = bitir(b,f.y+pay);
+    t.p.tani = t.p.tani+b.tani;
+    dizi_yaz(t.p.zemin,z,Zemin { no:k.kaynak, kutu:b });
+    ver b;
+}
+
+genel işlev yerles(d: Belge, r: Stiller, en: tam32) -> Plan {
+    değişken t: Is = Is { d:d, r:r, a:agac(d,r), i:0, p:bos_plan() };
+    t.p.tani = r.tani;
+    eğer en <= 0 veya en > EN { t.p.tani = t.p.tani+1; }
+    eğer dizi_boyut(t.a) > 0 ve en > 0 {
+        değişken b: Blok = akis(&değişken t,0,0,kis(en,EN),0);
+        t.p.boy = b.dis.y+b.dis.h;
+    }
+    t.p.adim = t.i;
+    ver t.p;
+}

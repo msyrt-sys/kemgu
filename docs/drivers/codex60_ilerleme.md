@@ -19,3 +19,7 @@ Python ile üç kardeşin 5³ görünümünün tümü üretildi. dalga60-kutu ik
 ## 3 · Blok ölçüleri · 06.16
 
 İç ve dış x,y,w,h dökümleri iki araçta 72/72. Yüzde, taşma, 2 ve 4 kenar, otomatik pay ve dikey birleşme. Merkezde 2 yerine 3 böleni çıkış 3. Sıfır tavan kaydı eklendi.
+
+## 4 · Satır yerleşimi · 06.18
+
+54 satır dökümü iki derleyicide geçti. normal, pre, nowrap, üç hizalama, üç punto ve iki ağırlık. Kalın satıra fazladan piksel mutasyonu çıkış 3. İlk karşılaştırmada nowrap taşmasında yarım boşluk ölçüldü, düzeltildi.
