@@ -24,6 +24,7 @@ def makine(w, imaj, dtb, ek=()):
     seri.touch()
     (w/'kart.dtb').write_bytes(dtb)
     komut = ['qemu-system-aarch64', '-M', 'raspi3b', '-accel', 'tcg', '-no-reboot',
+             '-trace', f'enable=sdcard_write_block,file={w}/sd.log',
              '-display', 'none', '-serial', 'stdio', '-kernel', imaj,
              '-dtb', w/'kart.dtb', '-qmp', f'unix:{soket},server=on,wait=off', *ek]
     with seri.open('wb') as fseri, subprocess.Popen(komut, stdin=subprocess.PIPE, stdout=fseri) as p:
@@ -45,7 +46,9 @@ def komut(p, seri, satir):
 def acilis(w, imaj):
     sim = semboller(w/'pi.elf')
     assert sim['_start'] == 0x80000
-    with makine(w, imaj, agac()) as (q, p, seri):
+    from rpi_sd import hazirla, denetle, komutlar
+    disk = hazirla(w)
+    with makine(w, imaj, agac(), ['-drive', f'if=sd,format=raw,file={disk}']) as (q, p, seri):
         ham = bekle('Pi seri', seri.read_bytes, lambda b: b'pi> ' in b, surec=p)
         print(ham.decode(), flush=True)
         assert b'PLATFORM Pi 3\r\nCPU 4\r\n' in ham
@@ -72,7 +75,28 @@ def acilis(w, imaj):
         assert b'Bilinmeyen' in komut(p, seri, b'donanim')
         assert b'Satir uzun' in komut(p, seri, b'x'*128)
         assert b'yardim | donanim rapor' in komut(p, seri, b'yardix\x7fm')
+        komutlar(q, p, seri, komut, False)
         assert dt['/']['compatible'].startswith(b'raspberrypi,3-model-b\0')
+
+
+    denetle(disk, False, w)
+    rw = w/'rw'
+    rw.mkdir()
+    with makine(rw, imaj, agac(yaz=True), ['-drive', f'if=sd,format=raw,file={disk}']) as (q, p, seri):
+        ham = bekle('Pi RW', seri.read_bytes, lambda b: b'pi> ' in b, surec=p)
+        assert b'HS=1 RW' in ham
+        komutlar(q, p, seri, komut, True)
+    denetle(disk, True, rw)
+    bozuk = w/'bozuk'
+    bozuk.mkdir()
+    with disk.open('r+b') as f:
+        f.seek(2048*512+13)
+        f.write(bytes(1))
+    with makine(bozuk, imaj, agac(yaz=True), ['-drive', f'if=sd,format=raw,file={disk}']) as (q, p, seri):
+        ham = bekle('Bozuk BPB', seri.read_bytes, lambda b: b'pi> ' in b, surec=p)
+        assert b'SD HATA' in ham and b'FAT32 /diskler' not in ham
+        assert b'SD hata' in komut(p, seri, b'oku /diskler/sd0p1/merhaba.txt')
+    assert not (bozuk/'sd.log').read_bytes()
 
 
 def sinama():

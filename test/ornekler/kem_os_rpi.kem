@@ -47,6 +47,14 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
     değişken cpu: tam32 = pi_smp(d);
     eğer değil pi_zaman(d,kart) { pi_satir("KESME hata"); }
     pi_rapor(d,kart,cpu);
+    eğer sd_baslat(d) ve pf_bagla(d) {
+        pi_yaz("FAT32 /diskler/sd0p1 4bit HS="); pi_sayi(sd_hizli olarak tam64);
+        eğer pf_yaz == 1 { pi_satir(" RW"); } değilse { pi_satir(" RO"); }
+    } değilse {
+        pi_yaz("SD HATA "); pi_sayi(sd_son olarak tam64);
+        eğer sd_taban == 0x3f300000 { pi_yaz(" DURUM "); pi_sayi((sd_oku(48) olarak tam64) & 0xffffffff); }
+        pi_satir("");
+    }
     pi_kabuk(d,kart,cpu);
 }
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
@@ -98,7 +106,11 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
                 pi_bayt(sat+n,0);
                 eğer uzun { pi_satir("Satir uzun"); }
                 değilse eğer kdtb_ad_esit(sat,"donanim rapor")==1 { pi_rapor(d,kart,cpu); }
-                değilse eğer kdtb_ad_esit(sat,"yardim")==1 { pi_satir("yardim | donanim rapor"); }
+                değilse eğer kdtb_ad_esit(sat,"yardim")==1 { pi_satir("yardim | donanim rapor | oku /diskler/sd0p1/AD | yaz /diskler/sd0p1/AD VERI"); }
+                değilse eğer kdtb_ad_onek(sat,"oku /diskler/sd0p1/")==1 veya kdtb_ad_onek(sat,"yaz /diskler/sd0p1/")==1 {
+                    eğer pf_komut(sat,kdtb_o8(sat)==121) { pi_satir(" SD OK"); }
+                    değilse { pi_satir("SD hata"); }
+                }
                 değilse { pi_satir("Bilinmeyen komut"); }
                 n = 0;
                 uzun = yanlış;

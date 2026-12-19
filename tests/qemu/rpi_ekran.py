@@ -9,7 +9,7 @@ def ekran(q, w, dtb, ram, saat):
     beklenen = [0] * (640*480)
     satirlar = [f'KEMGU EL2 -> EL1 DTB {dtb}', 'PLATFORM Pi 3', 'CPU 4',
                 f'VC RAM {ram} KART 10494082 UART {saat} ARM 700000000',
-                f'BELLEK 0 {ram}', 'pi> ']
+                f'BELLEK 0 {ram}', 'FAT32 /diskler/sd0p1 4bit HS=1 RO', 'pi> ']
     for y, satir in enumerate(satirlar):
         for x, harf in enumerate(satir):
             glif_ciz(beklenen, 640, 480, font, x*8, y*16, ord(harf), 0xffffff, 0)

@@ -6,7 +6,7 @@ def hucre(*deger):
     return struct.pack('>' + 'I' * len(deger), *deger)
 
 
-def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, ek=False, uyum=None):
+def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, ek=False, uyum=None, yaz=False):
     dort = kart == 4
     taban = 0xfe000000 if dort else 0x3f000000
     yapi = bytearray()
@@ -42,6 +42,8 @@ def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, ek=False, uyum=No
     oz('compatible', uyum or f'raspberrypi,{kart}-model-b\0brcm,bcm{2711 if dort else 2837}')
     oz('#address-cells', hucre(2))
     oz('#size-cells', hucre(1))
+    if yaz:
+        oz('kemgu,qemu-sd-test', hucre(1))
     basla('memory@0')
     oz('device_type', 'memory')
     oz('reg', hucre(0, 0, bellek) + (hucre(1, 0, 8192) if ek else b""))
