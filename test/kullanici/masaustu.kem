@@ -4687,7 +4687,8 @@ işlev web_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam64,
         t.web.plan_gen=0;
         eğer kod==1 { t.web.form.odak= -1; }
         değilse eğer kod==28 ve kag_esit(tur,"textarea") { duzenle(&değişken t.web.form,0,10); }
-        değilse eğer kod==28 { web_gonder(t,is); }
+        değilse eğer (kod==28 veya kod==57) ve kag_esit(tur,"button") { }
+        değilse eğer kod==28 veya (kod==57 ve kag_esit(tur,"submit")) { web_gonder(t,is); }
         değilse eğer (kod==57 ve biri(tur,"radio checkbox select")) veya
             (kag_esit(tur,"select") ve (kod==328 veya kod==336)) {
             etkinlestir(&değişken t.web.form,kod==328);

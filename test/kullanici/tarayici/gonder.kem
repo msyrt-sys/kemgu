@@ -45,6 +45,7 @@ işlev tls_mi(u: metin) -> mantıksal {
 genel işlev gonder(d: Belge, f: Formlar, sayfa: metin, onay: mantıksal) -> sonuç<Gonderi,metin> {
     eğer f.odak < 0 veya f.odak >= dizi_boyut(f.alan) { ver hata("Alan seçin"); }
     değişken etkin: AlanDurumu = f.alan[f.odak];
+    eğer metin_esit(etkin.tur,"button") { ver hata("Gönderme düğmesi değil"); }
     değişken no: tam32 = etkin.form;
     eğer no < 0 veya no >= dizi_boyut(d.agac) { ver hata("Form yok"); }
     eğer f.tani > 0 { ver hata("Form sınırı aşıldı"); }
@@ -62,7 +63,7 @@ genel işlev gonder(d: Belge, f: Formlar, sayfa: metin, onay: mantıksal) -> son
     }
     değişken s: metin = "";
     için a: f.alan {
-        eğer a.form == no ve metin_uzunluk(a.ad) > 0 ve (değil biri(a.tur,"checkbox radio") veya a.isaret)
+        eğer a.form == no ve değil metin_esit(a.tur,"button") ve metin_uzunluk(a.ad) > 0 ve (değil biri(a.tur,"checkbox radio") veya a.isaret)
             ve (değil metin_esit(a.tur,"submit") veya a.no == etkin.no)
             ve (değil metin_esit(a.tur,"select") veya dizi_boyut(a.secenek) > 0) {
             eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s,"&"); }

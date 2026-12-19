@@ -13,6 +13,15 @@ from dalga62 import Sunucu as Temel, yazi, kaydet
 
 class Sunucu(Temel):
     def do_GET(self):
+        if self.path == '/alan':
+            return self.yanit(
+                "<p>Seçim</p><form action='/son?eski' method=get><input name=q value='Ş +'>"
+                "<input name=x type=checkbox><input name=r type=radio value=a checked>"
+                "<input name=r type=radio value=b><select name=s><option>A</option>"
+                "<option disabled>K</option><option value='&amp;'>B</option></select>"
+                "<button type=button name=y>Dur</button><button name=g value=1>Git</button></form>")
+        if self.path.startswith('/son?'):
+            return self.yanit('<p>Alındı</p>')
         if self.path == '/duzen':
             return self.yanit(
                 "<p>Düzen</p><div style='display:flex;width:144px'>"
@@ -64,10 +73,31 @@ def duzen(c, git, satir, acik, web, yabanci, ornek):
     ekran(c, satir, 'Düzen', im)
 
 
+def alan(c, git, satir, acik, web, yabanci, ornek):
+    from urllib.parse import urlencode
+    git('https://dalga39.test/alan')
+    im = Image.new('RGB', (320, 32), 'white')
+    yazi(im, 0, 0, 'Seçim')
+    yazi(im, 0, 16, '[Ş +][_][x][_][A][Dur][Git]')
+    ekran(c, satir, 'Seçim', im)
+    for k in ('tab', 'a', 'tab', 'spc', 'tab', 'tab', 'spc', 'tab', 'down', 'tab', 'ret', 'tab'):
+        tus_vur(c, k)
+    tus_vur(c, 'esc')
+    yazi(im, 0, 16, '[Ş +a][x][_][x][B][Dur][Git]')
+    ekran(c, satir, 'Seçim', im, ornek)
+    assert web.ziyaretler == ['/alan']
+    tus_vur(c, 'tab', 'shift')
+    tus_vur(c, 'spc')
+    satir(3, 'Alındı', on=0, arka=0xffffff)
+    beklenen = urlencode(dict(q='Ş +a', x='on', r='b', s='&', g='1'))
+    assert web.ziyaretler == ['/alan', '/son?'+beklenen], web.ziyaretler
+    assert not acik.ziyaretler and not yabanci.ziyaretler
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir='build', prefix='t6-') as td:
         kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), ornek,
-            sunucu_sinifi=Sunucu, sinama={'duzen': duzen}[kip], menu=b'okuyucu')
+            sunucu_sinifi=Sunucu, sinama={'duzen': duzen, 'alan': alan}[kip], menu=b'okuyucu')
         print('T6 QEMU', derleyici, kip, 'OK', flush=True)
 
 

@@ -45,3 +45,6 @@ Takım sürerken T6 ve ek havuz denemeleri ayrı kaynak kopyasında yapıldı.
 ## Okuyucu ve teslim
 
 - **11** · T6 CSS. C ve self-host ile konak ve QMP pikselleri geçti. Üç kutu, göreli ve mutlak konum, yarım glif, iç kutuda aşağı ve yukarı kaydırma. Sabit genişlik toplamını sıfırlayınca yerleşim testi rc=1.
+  Seçici 5 hedef, rc=0 · 22.02
+
+- **12** · T6 GET. İki derleyicide konak, QMP ve yerel sunucu geçti. Türkçe, boşluk, artı ve & kodlaması, edilgen seçenek ve göndermeyen düğme sınandı. Son seçili radyo düğmesinin önceliği kaldırılınca rc=1.

@@ -3340,7 +3340,7 @@ dalga65-sol:
 test-dalga65: dalga65-konak dalga65-okuyucu
 dalga65-konak:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t6_*_test.kem
-DALGA65_KIP ?= duzen
+DALGA65_KIP ?= duzen alan
 dalga65-okuyucu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga65-okuyucu: $(X86_KAHIN_ON)
