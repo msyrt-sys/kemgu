@@ -3,7 +3,7 @@ kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur };
 kullan test::kullanici::tarayici::html::{ Akis, tara };
 kullan test::kullanici::tarayici::dom::{ Belge, kur };
-kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::css::{ birlestir_css };
 kullan test::kullanici::tarayici::kaynak::{ baytlar };
 kullan test::kullanici::tarayici::stil::{ Stiller, hesapla };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles, kaydir };
@@ -24,7 +24,7 @@ genel işlev oku(b: Dizi<dtam8>, taban: metin, en: tam32) -> Dizi<Okuma> {
     eğer adet > PENCERE_ETIKET { ver a; }
     değişken akis: Akis = tara(b);
     değişken d: Belge = kur(akis);
-    değişken r: Stiller = hesapla(d,css(baytlar(akis.stil)));
+    değişken r: Stiller = hesapla(d,birlestir_css(akis.parcalar));
     eşleş psf_coz(font_tr16()) {
         hata(e) => { ver a; }
         tamam(f) => {

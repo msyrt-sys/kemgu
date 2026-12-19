@@ -3164,3 +3164,11 @@ dalga60-envanter:
 .PHONY: dalga60-olcum
 dalga60-olcum:
 	@python3 -B tests/drivers/tarayici/olcum_t2.py
+
+.PHONY: test-dalga61
+test-drivers: test-dalga61
+
+.PHONY: dalga61-stil
+test-dalga61: dalga61-stil
+dalga61-stil:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_stil_test.kem

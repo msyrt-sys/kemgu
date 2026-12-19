@@ -1,9 +1,9 @@
 // CSS Syntax. Yorum ve dizgilerin içindeki noktalama kural sınırı değildir.
 kullan test::kullanici::tarayici::sinir::{ BAYT, AD, ALAN, CSS_SOZ, KURAL, BILDIRIM, SECICI };
-kullan test::kullanici::tarayici::kaynak::{ kodlar, ara, bak, atla, harf, baslar, kes, kucult };
+kullan test::kullanici::tarayici::kaynak::{ baytlar, kodlar, ara, bak, atla, harf, baslar, kes, kucult };
 kullan test::kullanici::tarayici::dom::{ biri };
 
-genel yapı Bildirim { genel ad: metin; genel icerik: metin; }
+genel yapı Bildirim { genel ad: metin; genel icerik: metin; genel onemli: mantıksal; }
 genel yapı Kural { genel sec: Dizi<metin>; genel alan: Dizi<Bildirim>; }
 genel yapı Sayfa {
     genel kurallar: Dizi<Kural>; genel tani: tam32; genel bilinmeyen: tam32;
@@ -83,6 +83,13 @@ işlev bildirim(v: Dizi<metin>, i: tam32, son: tam32, p: &değişken Sayfa, a: D
     eğer i == son veya değil metin_esit(v[i],":") { p.tani = p.tani+1; ver; }
     eğer numara(ad) < 0 ve değil metin_esit(ad,"border") { p.bilinmeyen = p.bilinmeyen+1; ver; }
     i = i+1;
+    değişken onemli: mantıksal = yanlış;
+    iken son > i ve metin_esit(v[son-1]," ") { son = son-1; }
+    eğer son > i ve metin_esit(kucuk(v[son-1]),"important") {
+        değişken j: tam32 = son-1;
+        iken j > i ve metin_esit(v[j-1]," ") { j = j-1; }
+        eğer j > i ve metin_esit(v[j-1],"!") { onemli = doğru; son = j-1; }
+    }
     değişken s: metin = "";
     değişken bosluk: mantıksal = yanlış;
     iken i < son {
@@ -95,7 +102,7 @@ işlev bildirim(v: Dizi<metin>, i: tam32, son: tam32, p: &değişken Sayfa, a: D
         i = i+1;
     }
     eğer metin_uzunluk(s) == 0 veya dizi_boyut(a) >= BILDIRIM { p.tani = p.tani+1; ver; }
-    dizi_ekle(a,Bildirim { ad:ad, icerik:s });
+    dizi_ekle(a,Bildirim { ad:ad, icerik:s, onemli:onemli });
 }
 
 işlev kurallar(v: Dizi<metin>, bas: tam32, son: tam32, a: Dizi<Bildirim>, p: &değişken Sayfa) {
@@ -151,5 +158,38 @@ genel işlev css(b: Dizi<dtam8>) -> Sayfa {
             değilse { kurallar(v,bas,son,a,&değişken p); }
         }
     }
+    ver p;
+}
+
+// Her kaynak bağımsız ayrıştırılır. Yarım yorum sonraki kaynağı yutamaz.
+genel işlev birlestir_css(parcalar: Dizi<metin>) -> Sayfa {
+    değişken p: Sayfa = Sayfa { kurallar:[], tani:0, bilinmeyen:0, adim:0 };
+    için s: parcalar {
+        değişken a: Sayfa = css(baytlar(s));
+        p.tani = p.tani+a.tani;
+        p.adim = p.adim+a.adim;
+        p.bilinmeyen = p.bilinmeyen+a.bilinmeyen;
+        için k: a.kurallar {
+            eğer dizi_boyut(p.kurallar) >= KURAL { p.tani = p.tani+1; ver p; }
+            dizi_ekle(p.kurallar,k);
+        }
+    }
+    ver p;
+}
+
+// Öznitelik yalnız bildirim listesi olabilir, seçici başlatamaz.
+genel işlev satir_css(s: metin) -> Sayfa {
+    değişken p: Sayfa = Sayfa { kurallar:[], tani:0, bilinmeyen:0, adim:0 };
+    değişken v: Dizi<metin> = ayir(baytlar(s),&değişken p);
+    değişken a: Dizi<Bildirim> = [];
+    değişken i: tam32 = 0;
+    değişken ilk: tam32 = 0;
+    iken i <= dizi_boyut(v) {
+        eğer i == dizi_boyut(v) veya metin_esit(v[i],";") {
+            bildirim(v,ilk,i,&değişken p,a); ilk = i+1;
+        }
+        i = i+1;
+    }
+    dizi_ekle(p.kurallar,Kural { sec:["*"], alan:a });
     ver p;
 }
