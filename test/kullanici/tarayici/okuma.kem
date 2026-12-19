@@ -12,7 +12,7 @@ kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles_resimli, kaydir };
 kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
-kullan test::kullanici::tarayici::butce::{ EN, PUNTO, SEKME, PENCERE_BAYT, PENCERE_ETIKET };
+kullan test::kullanici::tarayici::butce::{ EN, PUNTO, YAKIN, SEKME, PENCERE_BAYT, PENCERE_ETIKET };
 
 genel yapı Okuma { genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
 
@@ -28,7 +28,29 @@ genel işlev oku_ekli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>,
 }
 
 genel işlev oku_resimli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>) -> Dizi<Okuma> {
+    ver oku_kip(b,taban,en,dis,f,resimler,1);
+}
+
+genel işlev yakinlastir(olcek: tam32, kod: tam32) -> tam32 {
+    eğer kod == 11 { ver 1; }
+    eğer kod == 13 ve olcek < YAKIN { ver olcek+1; }
+    eğer kod == 12 ve olcek > 1 { ver olcek-1; }
+    ver olcek;
+}
+
+// Ekrana giren ilk metin düğümü satır kırıldığında da aynı kimliktedir.
+genel işlev dayanak(p: Plan, y: tam32) -> tam32 {
+    için h: p.harf { eğer h.alan.y+h.alan.h > y { ver h.no; } }
+    ver -1;
+}
+genel işlev dayanak_y(p: Plan, no: tam32) -> tam32 {
+    için h: p.harf { eğer h.no == no { ver h.alan.y; } }
+    ver 0;
+}
+
+genel işlev oku_kip(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>, olcek: tam32) -> Dizi<Okuma> {
     değişken a: Dizi<Okuma> = [];
+    eğer olcek < 1 veya olcek > YAKIN { ver a; }
     eğer dizi_boyut(b) > PENCERE_BAYT { ver a; }
     değişken adet: tam32 = 0;
     için v: b {
@@ -42,6 +64,10 @@ genel işlev oku_resimli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<meti
     // gönderim için korunur. Seçenek ve düğme çocukları iki kez çizilmez.
     değişken i: tam32 = 0;
     için x: d.agac {
+        eğer olcek > 1 {
+            değişken yuk: tam32 = kis(piksel(r.liste[i].alan[3],en)*olcek,PUNTO);
+            dizi_yaz(r.liste[i].alan,3,metin_birlestir(tam_metin(yuk olarak tam64),"px"));
+        }
         eğer biri(x.et.ad,"input textarea select button") {
             değişken y: Dugum = x;
             y.et.ad = ""; y.et.yazi = "";

@@ -40,3 +40,4 @@ genel sabit SEKME: tam32 = 8;
 genel sabit PANO_BAYT: tam32 = 1023;
 genel sabit KAYIT_AD: tam32 = 128;
 genel sabit KAYIT_BAYT: tam32 = 16384;
+genel sabit YAKIN: tam32 = 3;

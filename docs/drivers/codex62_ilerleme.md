@@ -29,3 +29,6 @@ Ad, uzantı ve görünür metin testi. Çift noktayı kabul eden mutasyon çık�
 
 ## 8 · Bağlantı hedefi
 Ctrl+K ve Ctrl+Enter. Son harfi atlayan mutasyon çıkış 2. Bölüm 7 QEMU koşusunda Esc masaüstünü kapattı. Bekleyen kayıt onayını genel Esc denetimine ekledim.
+
+## 9 · Yakınlaştırma
+Üç ölçek, satır kırılması ve DOM dayanağı geçti. Dördüncü ölçeğe izin verilince çıkış 2.

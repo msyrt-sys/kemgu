@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/olcek": "<p>Çay</p><p>İzmir</p>",
     "/hedef": "<p>İlk</p><a href='./son'>Git</a>", "/son": "Son",
     "/kayit": "<p>Bir iki</p><p hidden>Yok</p><p>Şule</p>",
     "/secim": "<p>İzmir Şehir</p>",
@@ -161,9 +162,22 @@ def hedef(c, git, satir, acik, web, yabanci, ornek):
     assert web.ziyaretler == ["/hedef", "/son", "/hedef"]
 
 
+def olcek(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/olcek")
+    for tus, n in [(None, 1), ("equal", 2), ("equal", 3), ("minus", 2), ("0", 1)]:
+        if tus:
+            tus_vur(c, tus, "ctrl")
+        _, ppm = satir(3, "Çay", on=0, arka=0xffffff, olcek=n)
+        im = Image.new("RGB", (n*40, n*32), "white")
+        yazi(im, 0, 0, "Çay", olcek=n)
+        yazi(im, 0, 16*n, "İzmir", olcek=n)
+        dogrula(ppm, im, ornek if n == 3 else None)
+    assert web.ziyaretler == ["/olcek"]
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):

@@ -2276,6 +2276,9 @@ Ctrl+S ile /ev altında kaydetmek için bir dosya adı yazın.
 Ctrl+K seçili bağlantının adresini kopyalar. Ctrl+Enter sekme yerine
 geçmişe ekleyerek açar. Seçim yoksa sayfadaki ilk bağlantı kullanılır.
 
+Ctrl+= ile üç kata kadar büyütün, Ctrl+- ile küçültün. Ctrl+0
+özgün boyuta döner. İlk görünen metin düğümü ekranda tutulur.
+
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
 Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
 16 adres tutar. Bozuk liste üzerine yazılmaz.
