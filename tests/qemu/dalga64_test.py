@@ -202,5 +202,17 @@ class Fat(unittest.TestCase):
                 self.assertEqual(p.read_bytes(), veri)
 
 
+class Harita(unittest.TestCase):
+    def test_dalga_kapilari(self):
+        from kapi_secici import TAM, kurallari_oku, sec
+        from kapi_haritasi import harita_oku
+        kurallar = kurallari_oku(harita_oku())
+        for yol, hedef in (("tests/qemu/dalga57_korpus.py", "calistir_bm_x86_boru"),
+                           ("tests/qemu/dalga56_arm.py", "calistir_kem_os_arm_ag"),
+                           ("tests/drivers/uygulama/t1_baglanti_test.kem", "calistir_chatgpt_kopru")):
+            self.assertIn(hedef, sec(kurallar, [yol])[0])
+        self.assertEqual(sec(kurallar, ["tools/g6/gelecek.py"])[0], TAM)
+
+
 if __name__ == "__main__":
     unittest.main()

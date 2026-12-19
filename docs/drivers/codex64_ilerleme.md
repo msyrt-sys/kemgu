@@ -39,3 +39,5 @@ Disk 1.274,31→221,0 sn, bootstrap checker 1.274,29→241,2 sn başlangıç. Ka
 - **13** · İki kılavuz güncellendi. Profil komutu rc=0. Bozuk bağlantı kontrolü reddedildi · Seçici 2 hedef, rc=0 · 19.46
 
 - **E1** · İki gerçek kapının üç tarifinden profil özeti. CPU alanına duvar süresi verince toplam testi rc=1 · Seçici 4 hedef, rc=0 · 19.49
+
+- **E2** · 4 aynı imaj üretimi ortalama 327→208 ms, blok yazımı 26.320.896→11.640.832 bayt. Kaydırma dosyası atılınca SHA-256 testi rc=1. 9 hedef geçti · Seçici 9 hedef, rc=0 · 19.53

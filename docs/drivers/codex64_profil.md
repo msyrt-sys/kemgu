@@ -72,3 +72,23 @@ GNU Make 4.3, -j4 ile 10 ms önkoşul → 20 ms ara ürün → 50 ms erken iş, 
 ## 9. Alt ağaç süresi
 
 Dalga 63 kaydında 219 kökün 21'inde bağımlılık zinciri tek kapı süresinden bir saniyeden fazla uzun. RAM disk ve disk sıralı olduğundan 174,67 yerine 274,12 sn, ARM işletim sistemi ve ağ için 414,52 yerine 436,59 sn. Kaynak grubunun toplamı 1.205,24 sn, paralel zinciri 208,88 sn. Öne alınan üç kök korunuyor. Sonra rapordaki en uzun bağımlılık zinciri ve alt make kapsamındaki en uzun kapının büyüğü, eşitlikte yinelenmeyen toplam iş kullanılır.
+
+## Ek havuz, seçici geriye dönük denetimi
+
+`origin/main` ilk ebeveyn zincirinden 54–63 numaralı birleşmeleri seçtim. Her biri için `git diff --diff-filter=A --name-only -z <birleşme>^1 <birleşme>` yollarını tek tek `kapi_secici.sec` ile sınadım. Bu ölçü, tek bir yeni dosya değişse eşleşme yokluğu nedeniyle kaç kez tam takım seçileceğini gösterir. Gerçekte yapılan tam koşum sayısı değildir.
+
+| Dalga | Yeni | Birleştiği gün eşlenmeyen | Dalga 64 başında | Son |
+|---|---:|---:|---:|---:|
+| 54 | 20 | 14 | 14 | 0 |
+| 55 | 16 | 10 | 9 | 0 |
+| 56 | 29 | 22 | 17 | 0 |
+| 57 | 15 | 8 | 6 | 0 |
+| 58 | 28 | 21 | 20 | 0 |
+| 59 | 36 | 32 | 16 | 0 |
+| 60 | 44 | 40 | 15 | 0 |
+| 61 | 37 | 33 | 14 | 0 |
+| 62 | 46 | 0 | 0 | 0 |
+| 63 | 24 | 0 | 0 | 0 |
+| Toplam | 295 | 180 (%61,0) | 111 (%37,6) | 0 |
+
+Dalga 58’de açıkça tam takım isteyen iki yol korunur. Harita yalnız kök takımın hedeflerini seçebilir. Ayrı donanım ve yük senaryoları için ilgili dalganın alt Makefile hedefleri ayrıca gereklidir. Yeni ve tanınmayan dosyalar yine tam takım seçer.
