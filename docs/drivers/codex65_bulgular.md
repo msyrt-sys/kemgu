@@ -10,3 +10,14 @@
 - T6 tek yatay satır ve düşey iç kaydırma uygular. Yeniden yerleşimde kutuların önceki kaydırma konumu saklanmaz. Klavyeyle odak değiştiğinde yeni hedef görünür konuma alınır.
 - QEMU hda-output HDMI sağlamıyor. ELD yanıtları yalnız geçici test kaynağında üretildi. Fiziksel ekran adı ve güç kuyusu sınanmadı. Sayısal çıkışa yönlendirme tasarım notuyla sınırlı.
 - QEMU hda-duplex pin 5'i hat girişi olarak bildiriyor. Kayıtta kaynak ALSA dosyasıdır. Mikrofon önceliği, karıştırıcı indisi ve VREF için geçici çekirdekte sentetik ağacı kullandım. Fiziksel mikrofon ölçümü yapılmadı.
+
+## C65-001 · ARM64 KVM aşırı yükte aralıklı süre aşımı
+
+Teslim öncesi ikinci tam takımda 8 vCPU, iki konak CPU'su ve GICv3 ile
+`calistir_arm_smp_asiri` 16. turda `ARM KILIT ZAMAN HATA` bildirdi.
+12,034 saniyede 14268 yerel yazım ve 14268 toplam görüldü. Sayaç kaybı
+yoktu. Görev dağılımı 2048, 2048, 1568, 2048, 2048, 2048, 1230, 1230 idi.
+Tek başına `make calistir_arm_smp_asiri` art arda üç kez geçti. Altmış
+turun en uzunu 0,456 saniye sürdü. Aynı kaynakla ek tam takım geçti.
+Dalga 47 bulgularındaki benzer olay gibi kök neden açık. ARM kilit koduna,
+kâhine veya süre sınırına müdahale edilmedi.

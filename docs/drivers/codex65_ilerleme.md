@@ -69,3 +69,27 @@ Takım sürerken T6 ve ek havuz denemeleri ayrı kaynak kopyasında yapıldı.
 deney, iki seri oturum, altı T6 QEMU deneyi ve üç konak testi geçti.
 Geçici çekirdekteki hata ve kodek denemeleri de geçti. Sahte FIFO için
 altı birim testi geçti. `make -f tests/drivers/Makefile.drivers lint` rc=0.
+
+## Teslim öncesi kırmızı takım ve tekil tekrarlar
+
+`5e03ee5e` üzerinde ikinci tam takım, 264 kapı ve 20 dk 44 sn sonunda rc=2.
+Tek kırmızı kapı `calistir_arm_smp_asiri` oldu. KVM 16. turda konuk
+`ARM KILIT ZAMAN HATA` döndürdü. Sayaç ve yerel yazım 14268, kayıp 0.
+İki tanı dizini korundu. ATLANDI 18, harf duyarsız eşleşme 46.
+`make calistir_arm_smp_asiri` tek başına art arda üç kez rc=0.
+Her çalıştırmada 20/20 tur, sayaç ve yazım 16384, kayıp 0.
+Testte, süre sınırlarında ve kaynakta değişiklik yapılmadı. Görevde
+kırmızı sonrası izin verilen bir ek takım aynı commit üzerinde çalıştı.
+
+## Son tam takım
+
+`git merge origin/main` ile 968aafd5, 5e03ee5e birleşmesine alındı. Rebase yapılmadı.
+`make -k -j10 --output-sync=target test_tumu_olcum` · 5e03ee5e · rc=0.
+264 ölçülen kapı, duvar 20 dk 17 sn, kapı toplamı 3 sa 22 dk 08 sn.
+Yeni geçici dizin 0. Günlükte 18 büyük harfli ATLANDI, `grep -ic atlandı` ile 46 satır.
+Süre bütçesini aşan 3 kapı var. `calistir_kem_os_arm_ag`, `calistir_bm_x86_boru`, `calistir_cekirdek_onbellek`.
+
+Üç tam takımın ikisi ve 16 bölüm seçicisi geçti. İkinci onay takımını entegrasyon
+betiği çalıştıracak. Birleşme sonrası lint ve `git diff --check origin/main`
+geçti. 39 yol kapsamda. Görev dosyası b3fc0206 ile aynı. Korunan yedi
+işlev ve USB klavye bloğu başlangıç sürümüyle aynı.
