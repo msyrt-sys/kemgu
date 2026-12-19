@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/kosucu"))
 from kaynak import MIB, baska_takim, saglik, yerel_is_sayisi
-from tasima import baglanti
+from tasima import SSH, baglanti, uzak_is_siniri, uzak_kaynaklari
 
 
 class KaynakTest(unittest.TestCase):
@@ -80,6 +80,20 @@ class KaynakTest(unittest.TestCase):
                     self.fail("uyumsuz makinede işçi başladı")
             self.assertEqual(kos.call_count, 2)
             yuva.assert_not_called()
+
+    def test_uzak_is_siniri_konuk_havuzunu_buyutur(self):
+        # G6 ölçümü (2026-12-19): 12 CPU, 15219 MiB → sınırsız havuz 883 MiB; 6 işle 7027 MiB.
+        olcum = subprocess.CompletedProcess([], 0, b'{"cpu":12,"kullanilabilir_mib":15219,"wsl":false}', b"")
+        with patch.dict(os.environ, {"KOSUCU_UZAK_IS": ""}), patch("tasima.SSH.kos", return_value=olcum):
+            self.assertEqual(uzak_kaynaklari(SSH("ssh://k@ornek.invalid"))["konuk_havuzu_mib"], 883)
+        with patch.dict(os.environ, {"KOSUCU_UZAK_IS": "6"}), patch("tasima.SSH.kos", return_value=olcum):
+            bilgi = uzak_kaynaklari(SSH("ssh://k@ornek.invalid"))
+        self.assertEqual((bilgi["is"], bilgi["konuk_havuzu_mib"]), (6, 7027))
+        with patch.dict(os.environ, {"KOSUCU_UZAK_IS": "64"}), patch("tasima.SSH.kos", return_value=olcum):
+            self.assertEqual(uzak_kaynaklari(SSH("ssh://k@ornek.invalid"))["is"], 12)
+        for kotu in ("0", "-2", "x", "1.5"):
+            with self.assertRaisesRegex(ValueError, "KOSUCU_UZAK_IS"):
+                uzak_is_siniri({"KOSUCU_UZAK_IS": kotu})
 
     def test_yalniz_ayri_kemgu_agacinda_tam_takim_isi_azaltir(self):
         with TemporaryDirectory() as td:
