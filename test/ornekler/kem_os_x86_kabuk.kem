@@ -8319,7 +8319,8 @@ işlev hda_adres_raporu(h: &değişken HdaHalkalar,satirlar: Dizi<metin>) {
 }
 
 işlev hda_adim(s: metin,sol: mantıksal) {
-    eğer sol { bm_yaz(s); } değilse { kgun_ilet(s,1); }
+    // Yalnız G6 için seri iz üret. Günlük ile seri satır sayısı aynı kalır.
+    eğer sol { bm_yaz(s); }
 }
 işlev hda_codec_oku(bar: tam64,sol: mantıksal,
     // CORB ve RIRB aynı sayfayı kullanır. DMA kapatıldıktan sonra sayfa iade edilir.
@@ -8354,7 +8355,12 @@ işlev hda_codec_oku(bar: tam64,sol: mantıksal,
 
 işlev hda_kesfet(bdf: tam32,tani: mantıksal,satirlar: Dizi<metin>) -> sonuç<HdaCodec,metin> {
     değişken bar: tam64=ag_pci_pencere(bdf,0,0,4096);
-    eğer bar==0 { ver hata("HDA MMIO BAR eslenmedi"); }
+    değişken sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;
+    eğer bar==0 {
+        eğer tani { hda_adim("HDA_ADIM 2 BAR eslenmedi",sol); }
+        ver hata("HDA MMIO BAR eslenmedi");
+    }
+    eğer tani { hda_adim(kd_tamsayi("HDA_ADIM 2 BAR",bar),sol); }
     kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|6);
     // Comet Lake klasik HDA. TCSEL dışında PCI ve DSP ayarlarını koru.
     eğer kem_pci_oku32(bdf,0)==0x06c88086 {
@@ -8362,11 +8368,12 @@ işlev hda_kesfet(bdf: tam32,tani: mantıksal,satirlar: Dizi<metin>) -> sonuç<H
         eğer (tc&7)!=0 { kem_pci_yaz16(bdf,68,tc&65528); }
     }
     değişken dma: tam64=uefi_surec_sifir_ayir(1);
-    eğer dma==0 { ver hata("HDA DMA sayfasi yok"); }
+    eğer dma==0 {
+        eğer tani { hda_adim("HDA_ADIM 3 DMA sayfasi yok",sol); }
+        ver hata("HDA DMA sayfasi yok");
+    }
     // Codec keşfinde CORB ve RIRB sayfası tek sahip üzerinden geri verilir.
     değişken pencere: tekkez<tam64> = tekkez_olustur(dma);
-    değişken sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;
-    eğer tani { hda_adim(kd_tamsayi("HDA_ADIM 2 BAR",bar),sol); }
     eşleş hda_codec_oku(bar,sol,pencere,tani,satirlar) {
         hata(e)=>{
             eğer tani { hda_adim(metin_birlestir("HDA_ADIM 7 ",e),sol); }
@@ -8382,7 +8389,7 @@ işlev hda_kesfet(bdf: tam32,tani: mantıksal,satirlar: Dizi<metin>) -> sonuç<H
 }
 
 işlev ks_ses_kesfet() {
-    eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{kgun_ilet("HDA_ADIM 1 aday yok",1);} tamam(bdf)=>{
+    eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(bdf)=>{
         değişken sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;
         hda_adim(kd_tamsayi("HDA_ADIM 1 BDF",bdf olarak tam64),sol);
         değişken bos: Dizi<metin> = [];
@@ -13472,6 +13479,21 @@ işlev acilis_asama(adim: tam32) {
     güvensiz { kd_esp_asama_maskesi=kd_esp_asama_maskesi|(1<<adim); }
     acilis_goster(adim,0);
 }
+// Ortak tarayıcı NVMe BAR çiftini doğrudan PCI'den okur. Düşük yarıya
+// kırpılmış veya eşlenmemiş bir pencereyle başlatılmasına izin verme.
+işlev kd_nvme_pencereleri() {
+    için bdf: kem_pci_islevler() {
+        eğer pci_surucu(kem_pci_oku32(bdf,0),kem_pci_oku32(bdf,8)>>8)==PCI_NVME {
+            değişken alt: tam64=kem_pci_oku32(bdf,16);
+            değişken ham: tam64=(alt&4294967280)|(kem_pci_oku32(bdf,20)<<32);
+            eğer (alt&7)!=4 veya ham==0 veya ag_pci_pencere(bdf,0,0,8192)!=ham {
+                bm_yaz(kd_tamsayi("NVMe BAR eslenmedi BDF",bdf olarak tam64));
+                güvensiz { bd_nvme_acilis_izin=yanlış; }
+                ver;
+            }
+        }
+    }
+}
 // Ortak blok tarayıcısı yalnız DET=3 portları kurar. Boş portu
 // zaman aşımı sayan eski toplu uyarı yerine her uygulanan portu değerlendir.
 işlev kd_ahci_portlari() -> mantıksal {
@@ -13487,6 +13509,11 @@ işlev kd_ahci_portlari() -> mantıksal {
             değişken bagli: mantıksal=yanlış;
             iken port<32 {
                 eğer (pi&((1 olarak tam64)<<port))!=0 {
+                    eğer ag_pci_pencere(bdf,5,256+(port olarak tam64)*128,128)==0 {
+                        bm_yaz(kd_tamsayi("AHCI port BAR disinda",port olarak tam64));
+                        güvensiz { bd_ahci_acilis_izin=yanlış; }
+                        ver yanlış;
+                    }
                     değişken ssts: tam64=bar+296+(port olarak tam64)*128;
                     değişken det: tam64=kem_mmio_oku32(ssts)&15;
                     değişken tur: tam32=0;
@@ -13510,6 +13537,7 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
     değişken diskler: Dizi<BlokDonanim> = [];
     değişken erken: seçimlik<Dizi<BlokDonanim>> = hiç;
     değişken usb_tani: mantıksal=xb!=0 ve uefi_usb_tani_esp();
+    eğer uefi_mi() ve değil uefi_surucu_kapali(2) { kd_nvme_pencereleri(); }
     değişken erken_uyar: mantıksal=uefi_mi() ve kd_ahci_portlari();
     eğer uefi_mi() ve değil usb_tani ve erken_uyar { erken=değer(diskler); }
     eğer xb != 0 { eşleş bd_xsur_ortak(xb,x,erken) { hata(e) => { ver hata(e); } tamam(v) => { } }

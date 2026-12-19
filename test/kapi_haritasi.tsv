@@ -37,7 +37,7 @@ runtime/kem_mmu.kem	calistir_kem_os_arm calistir_arm_blok_bolum
 runtime/mimari/arm64/kem_blok_hw.kem	calistir_arm_blok_bolum
 tests/qemu/arm_nvme_*	calistir_arm_blok_bolum
 runtime/mimari/x86_64/kem_bellek_harita.kem	calistir_bm_x86_pci16 calistir_bm_x86_pat
-test/ornekler/kem_os_x86_kabuk.kem	calistir_bm_x86_pci16 calistir_bm_x86_uefi_pc
+test/ornekler/kem_os_x86_kabuk.kem	calistir_bm_x86_pci16 calistir_bm_x86_uefi_pc calistir_bm_x86_log
 tests/qemu/saglamlik_kahin.py	calistir_bm_x86_saglamlik
 tests/qemu/dalga55_cavs.py	calistir_bm_x86_pci16
 tests/qemu/dalga63*.py	calistir_bm_x86_pci16

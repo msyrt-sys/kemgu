@@ -64,3 +64,22 @@ Bölüm | Taban | Kapı | rc
 6 ve 7 düzeltme | 46a671c0 | 6 | 0
 
 6 ve 7 için eski yardım dizini belge15 kapısını kırdı. Dizin yenilendi ve ortak seçici geçti. dalga55-cavs kapısı artık yedi yeni seri satırı QMP adresleriyle denetliyor. C ve self geçti.
+
+## Ara tam takım 10
+
+Spark 58180709, 16.30–16.57. `make -k -j10 --output-sync=target test_tumu_olcum`
+143 ile kesildi. Son rapor üretilmedi. build/zaman.tsv içinde 264 ayrı
+çalıştırma kapısının 263'ü başarılı. Kayıtsız kalan calistir_kem_os_arm_ag
+ayrı koşuldu ve geçti. Bu sonuç tam yeşil takım sayılmadı.
+
+calistir_bm_x86_log iki derleyicide de kırmızıydı. Aygıt olmayan
+konukta fazladan bir günlük satırı seri ile halka arasındaki düşen satır
+sayısını değiştiriyordu. 7. bölümdeki günlük yolu kaldırıldı. İz yalnız
+G6 seri hattına gidiyor. Bu kapı tek başına düzeltmeden sonra üç turda
+C ve self ile geçti. Seçiciye günlük kapısı eklendi.
+
+Doğrudan PCI okuyan sabit disk tarayıcısından önce NVMe adresi ölçülen
+pencereyle karşılaştırıldı. Uygulanan AHCI portlarının her biri ABAR
+boyuna karşı denetlendi. dalga63-red ile dar pencere, DET 4 ve sürekli
+DET 1 iki derleyicide doğrulandı. dalga63-pci, dalga63-ahci ve dalga63-wav
+yeniden geçti. Korunan ortak blok kaynağı değişmedi.

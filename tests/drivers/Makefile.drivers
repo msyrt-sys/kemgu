@@ -3282,14 +3282,15 @@ test-dalga63: dalga63-durum
 .PHONY: dalga63-buyuk _dalga63-buyuk
 test-dalga63: dalga63-buyuk
 .PHONY: dalga63-ahci _dalga63-ahci
-test-dalga63: dalga63-ahci
+.PHONY: dalga63-red _dalga63-red
+test-dalga63: dalga63-ahci dalga63-red
 .PHONY: dalga63-wav _dalga63-wav dalga63-akis _dalga63-akis dalga63-kodek _dalga63-kodek
 test-dalga63: dalga63-wav dalga63-akis dalga63-kodek
-dalga63-durum dalga63-buyuk dalga63-ahci dalga63-wav dalga63-kodek dalga63-akis dalga63-pci:
+dalga63-red dalga63-durum dalga63-buyuk dalga63-ahci dalga63-wav dalga63-kodek dalga63-akis dalga63-pci:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga63-pci: dalga63-bar
 .PHONY: dalga63-bar
 dalga63-bar: $(X86_KAHIN_ON)
 	@python3 -B tests/qemu/dalga63_bar.py
-_dalga63-durum _dalga63-buyuk _dalga63-ahci _dalga63-wav _dalga63-pci _dalga63-kodek _dalga63-akis: $(X86_KAHIN_ON)
+_dalga63-red _dalga63-durum _dalga63-buyuk _dalga63-ahci _dalga63-wav _dalga63-pci _dalga63-kodek _dalga63-akis: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools python3 -B tests/qemu/dalga63.py build/$$d $(patsubst _dalga63-%,%,$@) || exit $$?; done

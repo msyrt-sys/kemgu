@@ -83,6 +83,39 @@ def ahci(w):
         c.shutdown()
 
 
+def red(w):
+    from ag_arac_kahin import komut
+    from surec_imaj import imajlar
+    usb, nvme, sata = imajlar(w, {})
+    with boot(w, usb[0], nvme, sata, sata_takili=False, qemu_ek=('-nic', 'none')) as (q, p, ser):
+        c = Console(w, q, p, ser)
+        a, = [a for a in q.call('query-pci')[0]['devices'] if a['class_info']['class'] == 0x108]
+        s = ser.read_bytes().splitlines()
+        assert f"NVMe BAR eslenmedi BDF {a['slot']*8+a['function']}".encode() in s
+        assert s.count(b'AHCI port 0 bos') == 1
+        assert [x for x in s if b'PxSSTS' in x] == [b'KABUK HATA ahci PxSSTS zaman asimi AHCI port 1']
+        cikti = komut(c, 'diskler')
+        assert b'/diskler/nvme' not in cikti
+        c.expected += cikti
+        c.shutdown()
+
+
+def pencere_yok(kod):
+    # Ölçülen BAR'ı düşür. İlk iki port için DET 4 ve kalıcı DET 1 uygula.
+    once = 'ag_pci_pencere(bdf,0,0,8192)!=ham'
+    assert kod.count(once) == 1
+    kod = kod.replace(once, 'ag_pci_pencere(bdf,0,0,1073741824)!=ham')
+    okuma = 'kem_mmio_oku32(ssts)&15'
+    assert kod.count(okuma) == 2
+    return kod.replace(okuma, 'deney_det(port,kem_mmio_oku32(ssts)&15)') + """
+işlev deney_det(port: tam32,gercek: tam64) -> tam64 {
+    eğer port==0 { ver 4; }
+    eğer port==1 { ver 1; }
+    ver gercek;
+}
+"""
+
+
 def wav(w):
     from dalga29_ses_kahin import olc
     from surec_imaj import imajlar
@@ -166,9 +199,12 @@ if __name__ == '__main__':
             a = 'sol: mantıksal=kem_pci_oku32(bdf,0)==0x06c88086;'
             assert kod.count(a) == 2
             kaynak.write_text(kod.replace(a, 'sol: mantıksal=doğru;'), encoding='utf-8')
+        if kip == 'red':
+            kaynak = w / CEKIRDEK.name
+            kaynak.write_text(pencere_yok(CEKIRDEK.read_text(encoding='utf-8')), encoding='utf-8')
         if kip in ('akis', 'kodek'):
             kaynak = w / CEKIRDEK.name
             kaynak.write_text((deney if kip == 'akis' else hdmi)(CEKIRDEK.read_text(encoding='utf-8')), encoding='utf-8')
         cekirdek_derle(w, sys.argv[1], kaynak)
-        {'pci': pci, 'akis': akis, 'kodek': kodek, 'wav': wav, 'ahci': ahci, 'buyuk': buyuk, 'durum': durum}[kip](w)
+        {'pci': pci, 'red': red, 'akis': akis, 'kodek': kodek, 'wav': wav, 'ahci': ahci, 'buyuk': buyuk, 'durum': durum}[kip](w)
         print('DALGA63', kip, 'OK', sys.argv[1])
