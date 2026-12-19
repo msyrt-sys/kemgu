@@ -7,3 +7,5 @@ seçici `make test_secili TABAN=<önceki bölüm sonu>`. Saatler İstanbul.
 - **1** · C ve self-host ile Pi 3/4, iki memory düğümünde üç bölge, stdout-path, UART, kesme, SD ve bozuk ağaçlar geçti. ranges iptali UART adresinde kırmızı.
 - **2** · Kök compatible listesi ve PLATFORM satırları iki derleyicide geçti. Eksik DTB için virt döndürülünce rc=2. Seri komut bölüm 6 ile bağlanacak.
   Seçici a94c591e · 1 hedef, rc=0 · 00.19
+- **3** · 0x80000 giriş, BSS ve EL2 → EL1. QMP iki derleyicide 134217728 adresindeki gerçek ağacı okudu. X0 kaydını sıfırlama kırmızı.
+  Seçici 927a3b8d · 1 hedef, rc=0 · 00.20
