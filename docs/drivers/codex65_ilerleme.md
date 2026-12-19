@@ -60,3 +60,12 @@ Takım sürerken T6 ve ek havuz denemeleri ayrı kaynak kopyasında yapıldı.
   Seçici 5 hedef, rc=0 · 22.11
 
 - **Ek 2** · Kayıt. C ve self-host, hda-duplex ADC 4 ve pin 5, FAT WAV 9600 çerçeve fark 0. ADC yokken dosya oluşmadı. Geçici karma ağaçta ADC 2, karıştırıcı giriş 1 ve mikrofon 5 seçildi. ADC etiketi 2 yapılınca rc=1.
+  Seçici 7 hedef, rc=0 · 22.13
+
+## Teslim hazırlığı
+
+`make -j4 -f tests/drivers/Makefile.drivers test-dalga65` · 338d8658 · rc=0.
+İki derleyicide altı çıkış yakalaması, iki giriş kaydı, ADC'siz iki olumsuz
+deney, iki seri oturum, altı T6 QEMU deneyi ve üç konak testi geçti.
+Geçici çekirdekteki hata ve kodek denemeleri de geçti. Sahte FIFO için
+altı birim testi geçti. `make -f tests/drivers/Makefile.drivers lint` rc=0.
