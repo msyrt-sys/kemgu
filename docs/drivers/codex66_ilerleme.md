@@ -35,3 +35,8 @@ yazma geri çağrısını atlayınca rc=3. Bu kapı disk sürücüsünü ölçm�
 Lint ilk çalışmada Dalga 66 görev dosyasını tanımadı. Önceki dalgalardaki
 gibi envantere yalnız bu yol ve özgün 54121cff eklendi. Görev metni korunuyor.
 Seçici 6 hedef, rc=0 · 00.16
+
+## 5. Tüketim
+
+İki yönde kullanılan alanı sıfırlama, ikinci eşitleme hatası, yüzde on
+uyarısı, tam dolum ve tükenme reddi geçti. Sıfır yerine bir yazınca rc=11.

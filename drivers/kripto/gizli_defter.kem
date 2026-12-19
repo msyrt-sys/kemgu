@@ -49,7 +49,24 @@ genel işlev gd_ayir(b: Dizi<dtam8>, yon: tam32, konum: tam32, boy: tam32,
     değişken i: tam32=0;
     iken i<boy+32 {
         dizi_ekle(k,sabitsüre_olustur(b[bas+i]));
+        b[bas+i]=0;
         i=i+1;
     }
+    eğer değil kaydet(b) {
+        b[0]=0;
+        i=0;
+        iken i<boy+32 { k[i]=sabitsüre_olustur(0 olarak dtam8); i=i+1; }
+        ver hata("defter silinemedi");
+    }
     ver tamam(k);
+}
+
+// 0 normal, 1 son yüzde on, 2 tek baytlık iletiye dahi yer yok.
+genel işlev gd_durum(b: Dizi<dtam8>, yon: tam32) -> tam32 {
+    değişken konum: tam32=gd_konum(b,yon);
+    eğer konum<0 { ver -1; }
+    değişken boy: tam32=(dizi_boyut(b)-GD_BAS)/2;
+    eğer boy-konum<33 { ver 2; }
+    eğer boy-konum<=boy/10 { ver 1; }
+    ver 0;
 }
