@@ -16,7 +16,7 @@ işlev main() -> tam32 {
     değişken p: Plan = ornek_plan("<p>İz mir</p><p>Şule</p>");
     eğer konum(p,1,1) != 0 veya konum(p,14,1) != 2 { ver 1; }
     eğer sec_ok(p,0,331) != 0 veya sec_ok(p,1,336) != 6 veya sec_ok(p,6,328) != 1 { ver 2; }
-    eğer değil metin_esit(sec_metin(p,0,9,64),"İz mir\nŞule") { ver 3; }
+    eğer değil metin_esit(sec_metin(p,0,9,64),metin_birlestir("İz mir",metin_birlestir(kod_metin(10),"Şule"))) { ver 3; }
     // python3 -c 'print(len("İz mir".encode()))'
     eğer değil metin_esit(sec_metin(p,0,9,9),"İz mir") veya metin_uzunluk(sec_metin(p,0,2,1)) != 0 { ver 4; }
     eğer değil metin_esit(sec_metin(p,5,9,2),"Ş") { ver 5; }

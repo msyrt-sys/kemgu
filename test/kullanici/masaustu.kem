@@ -8,7 +8,7 @@ kullan test::kullanici::tarayici::gonder::{ gonder };
 kullan test::kullanici::tarayici::dom::{ belge, biri };
 kullan test::kullanici::tarayici::dis::{ ayni, Paket, paket_ac };
 kullan test::kullanici::tarayici::sinir::{ BAYT, URL_BOY };
-kullan test::kullanici::tarayici::okuma::{ bag_sec, Okuma, oku_kip, yakinlastir, dayanak, dayanak_y, tikla, goruntu, yatay };
+kullan test::kullanici::tarayici::okuma::{ bag_sec, Okuma, oku_sutun, yakinlastir, dayanak, dayanak_y, tikla, goruntu, yatay };
 kullan test::kullanici::tarayici::butce::{ KAYIT_BAYT, PANO_BAYT, ARAMA_BAYT, CEREZ_ADET, CEREZ_BAYT, TUVAL_EN, TUVAL_BOY, WEB_GECMIS };
 kullan test::kullanici::tarayici::yerlesim::{ kaydir };
 kullan drivers::ekran::yuzey::{ Yuzey,yuzey_alan_adresi,yuzey_bagla,yuzey_satir,yuzey_satir_kodu,yuzey_satir_ac,yuzey_yaz,yuzey_oku,yuzey_doldur,yuzey_kopyala };
@@ -160,7 +160,7 @@ yapı MasaErisim {
 }
 işlev web_mi(tur: tam32) -> mantıksal { ver tur==MENU_TARAYICI veya tur==MENU_OKUYUCU; }
 yapı MasaWeb {
-    yakin: tam32; bag_odak: tam32; capa: tam32; uc: tam32; kayit_onay: mantıksal;
+    sade: tam32; yakin: tam32; bag_odak: tam32; capa: tam32; uc: tam32; kayit_onay: mantıksal;
     sol_kay: tam32; atla: mantıksal; depo: tam64; cerez_adet: tam32; an: tam64; form: Formlar; uyari: mantıksal;
     tuval: tam64; yuk: tam32; okuma: Dizi<Okuma>; resimler: Dizi<Resim>; stiller: Dizi<metin>; ek_tani: tam32; kaynak: Dizi<dtam8>;
     bellek: tam64; bolge: tam64; govde: tam64; govde_boy: tam32; yanit: tam64; yanit_boy: tam64;
@@ -3556,7 +3556,7 @@ işlev dosya_satir(t: &değişken MasaTerminal, metinler: metin, x: tam32,y: tam
 }
 
 işlev web_bos() -> MasaWeb {
-    ver MasaWeb {yakin:1,bag_odak:-1,kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos_form(),uyari:yanlış,tuval:0,yuk:0,okuma:[],resimler:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
+    ver MasaWeb {sade:0,yakin:1,bag_odak:-1,kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos_form(),uyari:yanlış,tuval:0,yuk:0,okuma:[],resimler:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
         bas:0,konum:0,adet:0,kaydir:0,
         girdi:0,ileti:"Ctrl+L ile HTTP veya HTTPS adresi girin",belge:html_belge_bos(),
         aranan:0,eslesme_bas:-1,eslesme_son:-1,
@@ -3877,6 +3877,9 @@ işlev web_iste(t: &değişken MasaTerminal,url: metin,ekle: mantıksal,is: tam6
         eğer t.web.adet>0 { t.web.konum=t.web.konum+1; }
         eğer t.web.konum==WEB_GECMIS { t.web.bas=(t.web.bas+1)%WEB_GECMIS; t.web.konum=WEB_GECMIS-1; }
         t.web.adet=t.web.konum+1;
+        // Halka yuvası yeniden kullanılırken eski sayfanın kipini bırak.
+        değişken bit: tam32=1 << ((t.web.bas+t.web.konum)%WEB_GECMIS);
+        t.web.sade=t.web.sade-(t.web.sade & bit);
         masa_metin_yaz(t.web.bellek+(((t.web.bas+t.web.konum)%WEB_GECMIS) olarak tam64)*web_url_boy(),url);
     }
     t.web.atla=doğru;
@@ -3950,7 +3953,7 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
                 değişken p: *MasaWebPlan=ham olarak *MasaWebPlan;
                 değişken w: *MasaWeb=(*p).web olarak *MasaWeb;
                 eğer (*w).tuval!=0 {
-                    (*w).okuma=oku_kip((*w).kaynak,sis_dize((*w).yanit),(*p).gen,(*w).stiller,(*w).form,(*w).resimler,(*w).yakin);
+                    (*w).okuma=oku_sutun((*w).kaynak,sis_dize((*w).yanit),(*p).gen,(*w).stiller,(*w).form,(*w).resimler,(*w).yakin,((*w).sade & (1 << (((*w).bas+(*w).konum)%WEB_GECMIS)))!=0);
                 } değilse { (*w).satirlar=html_belge_satirlari(&(*w).belge,(*p).gen); }
                 (*w).plan_gen=(*p).gen; (*w).plan_bolge=bolge;
             } değilse eğer tur==MASA_BOLGE_DIZIN {
@@ -4369,6 +4372,14 @@ işlev web_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam64,
                 }
             }
         }
+    } değilse eğer mod==2 ve kod==19 ve dizi_boyut(t.web.okuma)>0 {
+        değişken bit: tam32=1 << ((t.web.bas+t.web.konum)%WEB_GECMIS);
+        t.web.sade=t.web.sade ^ bit;
+        t.web.plan_gen=0; t.web.sol_kay=0; t.web.kaydir=0;
+        t.web.capa=0; t.web.uc=0; t.web.bag_odak= -1;
+        t.web.eslesme_bas= -1; t.web.eslesme_son= -1;
+        t.web.ileti="Okuma kipi kapalı";
+        eğer (t.web.sade & bit)!=0 { t.web.ileti="Okuma kipi açık"; }
     } değilse eğer mod==2 ve (kod==11 veya kod==12 veya kod==13) ve dizi_boyut(t.web.okuma)>0 {
         değişken no: tam32=dayanak(t.web.okuma[0].plan,t.web.kaydir);
         değişken yeni: tam32=yakinlastir(t.web.yakin,kod olarak tam32);

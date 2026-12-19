@@ -21,3 +21,12 @@ işlev main() -> tam32 {
     ver p.boy-16;
 }
 ```
+
+## C62-002 · Kaydedilen satır sonu
+
+İlk QEMU koşusunda Esc genel masaüstü çıkışını tetikledi. Kayıt onayı
+bu koşuldan çıkarıldı. Tekrarda FAT okuyucusu LF yerine iki yazı
+karakteri gördü. KEMGU sabitindeki ters eğik çizgi ve n hem testte
+hem uygulamada aynı sonucu verdiğinden konak testi bunu kaçırmıştı.
+Üretim ve birim testi kod_metin(10) kullanıyor. İmaj kâhini Python
+UTF-8 ve LF beklentisini koruyor.

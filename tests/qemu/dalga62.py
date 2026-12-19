@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/sade": "<nav>Üst</nav><main>Yazı</main><aside>Yan</aside><footer>Alt</footer>",
     "/olcek": "<p>Çay</p><p>İzmir</p>",
     "/hedef": "<p>İlk</p><a href='./son'>Git</a>", "/son": "Son",
     "/kayit": "<p>Bir iki</p><p hidden>Yok</p><p>Şule</p>",
@@ -175,14 +176,29 @@ def olcek(c, git, satir, acik, web, yabanci, ornek):
     assert web.ziyaretler == ["/olcek"]
 
 
+def sade(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/sade")
+    satir(3, "Üst", on=0, arka=0xffffff)
+    tus_vur(c, "r", "ctrl")
+    _, ppm = satir(3, "Yazı", on=0, arka=0xffffff)
+    satir(4, "   ", on=0, arka=0xffffff)
+    kaydet(ppm, ornek)
+    git("https://dalga39.test/son")
+    satir(3, "Son", on=0, arka=0xffffff)
+    tus_vur(c, "left", "alt")
+    satir(3, "Yazı", on=0, arka=0xffffff)
+    tus_vur(c, "r", "ctrl")
+    satir(3, "Üst", on=0, arka=0xffffff)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):
-                assert fat.get("/sayfa.txt") == "Bir iki\nŞule".encode()
-                assert fat.get("/sayfa.html") == SAYFA["/kayit"].encode()
+                assert fat.get("/sayfa.txt") == "Bir iki\nŞule".encode(), fat.get("/sayfa.txt").decode(errors="replace")
+                assert fat.get("/sayfa.html") == SAYFA["/kayit"].encode(), fat.get("/sayfa.html").decode(errors="replace")
 
             ek = dict(disk_denetle=denetle, ek_dizinler={"": {"sayfa.txt": b"eski"}})
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,

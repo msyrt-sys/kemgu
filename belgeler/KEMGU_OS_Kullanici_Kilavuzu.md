@@ -2279,6 +2279,9 @@ geçmişe ekleyerek açar. Seçim yoksa sayfadaki ilk bağlantı kullanılır.
 Ctrl+= ile üç kata kadar büyütün, Ctrl+- ile küçültün. Ctrl+0
 özgün boyuta döner. İlk görünen metin düğümü ekranda tutulur.
 
+Ctrl+R okuma kipini açar veya kapatır. Gezinme, kenar ve alt bilgi
+öğeleri gizlenir. Geçmişte her sayfa kendi kipini korur.
+
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
 Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
 16 adres tutar. Bozuk liste üzerine yazılmaz.

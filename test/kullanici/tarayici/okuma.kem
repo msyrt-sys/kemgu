@@ -12,7 +12,7 @@ kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles_resimli, kaydir };
 kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
-kullan test::kullanici::tarayici::butce::{ EN, PUNTO, YAKIN, SEKME, PENCERE_BAYT, PENCERE_ETIKET };
+kullan test::kullanici::tarayici::butce::{ EN, PUNTO, OKUMA_EN, YAKIN, SEKME, PENCERE_BAYT, PENCERE_ETIKET };
 
 genel yapı Okuma { genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
 
@@ -49,7 +49,12 @@ genel işlev dayanak_y(p: Plan, no: tam32) -> tam32 {
 }
 
 genel işlev oku_kip(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>, olcek: tam32) -> Dizi<Okuma> {
+    ver oku_sutun(b,taban,en,dis,f,resimler,olcek,yanlış);
+}
+
+genel işlev oku_sutun(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>, olcek: tam32, sade: mantıksal) -> Dizi<Okuma> {
     değişken a: Dizi<Okuma> = [];
+    eğer sade { en = kis(en,OKUMA_EN); }
     eğer olcek < 1 veya olcek > YAKIN { ver a; }
     eğer dizi_boyut(b) > PENCERE_BAYT { ver a; }
     değişken adet: tam32 = 0;
@@ -64,6 +69,7 @@ genel işlev oku_kip(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, 
     // gönderim için korunur. Seçenek ve düğme çocukları iki kez çizilmez.
     değişken i: tam32 = 0;
     için x: d.agac {
+        eğer sade ve biri(x.et.ad,"nav aside footer") { dizi_yaz(r.liste[i].alan,0,"none"); }
         eğer olcek > 1 {
             değişken yuk: tam32 = kis(piksel(r.liste[i].alan[3],en)*olcek,PUNTO);
             dizi_yaz(r.liste[i].alan,3,metin_birlestir(tam_metin(yuk olarak tam64),"px"));

@@ -32,3 +32,6 @@ Ctrl+K ve Ctrl+Enter. Son harfi atlayan mutasyon çıkış 2. Bölüm 7 QEMU ko�
 
 ## 9 · Yakınlaştırma
 Üç ölçek, satır kırılması ve DOM dayanağı geçti. Dördüncü ölçeğe izin verilince çıkış 2.
+
+## 10 · Okuma kipi
+400 piksel, nav/aside/footer ve geçmiş. footer görünür kalınca test çıkış 1. FAT kâhiniyle bulunan LF hatası da düzeltildi.

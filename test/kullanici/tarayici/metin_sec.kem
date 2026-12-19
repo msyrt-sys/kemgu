@@ -47,7 +47,7 @@ genel işlev sec_metin(p: Plan, bas: tam32, son: tam32, tavan: tam32) -> metin {
             eğer i > bas ve i > 0 {
                 değişken once: Harf = p.harf[i-1];
                 eğer h.alan.y >= once.alan.y+once.alan.h {
-                    parca = metin_birlestir("\n",parca);
+                    parca = metin_birlestir(kod_metin(10),parca);
                 } değilse eğer h.alan.x > once.alan.x+once.alan.g {
                     parca = metin_birlestir(" ",parca);
                 }
