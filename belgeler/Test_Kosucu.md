@@ -216,3 +216,24 @@ Alt küme için her seçimi ayrı verin. Örneğin
 `python3 -B tests/qemu/dalga58_yuk.py --kapi dalga58-pxe --kapi dalga58-g6`
 yalnız G6 kapılarını ölçer. Yüksüz yerel doğrulama için
 `make -f tests/drivers/Makefile.drivers test-dalga58` çalıştırın.
+
+## Tek kapının konak maliyeti
+
+Linux'ta depo kökünden çalıştırın.
+
+```sh
+python3 -B tools/kosucu/profil.py calistir_bm_x86_dosyalar_bolum_c_gezgin --dizin build/profil --aralik 0.05
+make -f tests/drivers/Makefile.drivers test-dalga64
+```
+
+Her çağrı `build/profil` altında ayrı bir JSON kaydı bırakır ve make sonucunu döndürür. `sure` kapının geçen süresidir. `duvar` ve `cpu` alanları alt süreç türüne göre saniye toplamıdır. Bir Python kâhini QEMU’yu beklerken ikisinin de duvar saati ilerler. Süreleri toplayarak kapı süresini çıkarmayın. `adet` gözlenen süreç sayısıdır. Örnek aralığından kısa işler kaçabilir. `yazilan` Linux blok yazımı tahminidir.
+
+Sıralı yerel takımda doğrudan hedeflere de `KEMGU_TAM_TAKIM=1` geçer. İçerik değişirse ELF yeniden üretilir. `KEMGU_ELF_ONBELLEK=0` ile aynı kapıyı önbelleksiz karşılaştırın. Çalışan iş kalmadığında yalnız `build/surec_elf_onbellek` silinerek soğuk başlangıç ölçülebilir.
+
+| Spark örneği | Önce | Sonra |
+|---|---:|---:|
+| İki program ve iki derleyici, kapalı / isabet | 2,254 sn | 0,291 sn |
+| Disk kapısının başlama anı | 1.274,31 sn | 221,0 sn |
+| Dalga 63 / 64 ara takım duvarı | 24 dk 09 sn | 24 dk 27 sn |
+
+İlk takımın sonuna kalan ARM ağ işi için geçmiş yoksa artık üç ölçümün medyanı kullanılır. Ayrıntılar [profil tablosunda](../docs/drivers/codex64_profil.md) ve [koşum günlüğünde](../docs/drivers/codex64_ilerleme.md).
