@@ -50,3 +50,7 @@ Farklı HTML ve CSS ile aynı görünüm, iki QEMU ve Python aynı 21.504 piksel
 ## 9 · Kaydırma · 06.47
 
 İki QEMU konuğunda son yedi satır ve yalnız yedi çizilen harf doğrulandı. Beş uç durum iki derleyicide geçti. Büyük adımı sıfıra indirme çıkış 2.
+
+## 10 · İstek URL ve yönlendirme · 06.47
+
+İndir sayfa yolunda mutlak URL ve Location normalleştirmesi. İki araçta 17 URL, iki x86_64 ELF ve 14 kayıt sıfır tavan geçti. HTTPS düşüş denetimi kaldırılınca çıkış 7.

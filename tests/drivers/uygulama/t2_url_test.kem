@@ -1,0 +1,23 @@
+kullan drivers::ag::http::{ http_url_tls };
+kullan test::kullanici::tarayici::baglanti::{ istek_adresi, yon_adresi };
+
+işlev main() -> tam32 {
+    değişken s: metin = istek_adresi("HTTPS://ORNEK.TEST:443/x/./a/y/../b?c#d");
+    eğer değil metin_esit(s,"https://ornek.test/x/a/b?c") { ver 1; }
+    eğer değil metin_esit(istek_adresi("HTTP://[::1]:88?q"),"http://[::1]:88/?q") { ver 2; }
+    için ad: ["//a","https:","http://x/ a","http://a:0","ftp://a","http://x/# a","https://u@a/"] {
+        eğer metin_uzunluk(istek_adresi(ad)) != 0 { ver 3; }
+    }
+    eşleş http_url_tls(s) {
+        hata(e) => { ver 4; }
+        tamam(u) => {
+            eğer değil metin_esit(yon_adresi(u,"%2e./k#z"),"https://ornek.test/x/k") { ver 5; }
+            eğer değil metin_esit(yon_adresi(u,"?x"),"https://ornek.test/x/a/b?x") { ver 6; }
+            için yol: ["","http://x/","hTtP://x/","bad url","data:x","//x:65536/"] {
+                eğer metin_uzunluk(yon_adresi(u,yol)) != 0 { ver 7; }
+            }
+        }
+    }
+    yazdir_metin(s);
+    ver 0;
+}
