@@ -90,11 +90,6 @@ def izle(komut, aralik=0.05):
                 adet=adet, yazilan=yazim, aralik=aralik)
 
 
-    print("  En çok disk yazan 20 kapı (Linux süreç ağacı, tüm yollar)")
-    for ad, kayit in sorted(kapilar.items(), key=lambda k: (-k[1]["yazilan"], k[0]))[:20]:
-        print(f"    {kayit['yazilan']/2**20:9.2f} MiB · {ad}")
-
-
 def calistir(kapi, komut, dizin, aralik=0.05):
     dizin.mkdir(parents=True, exist_ok=True)
     sonuc = izle(komut, aralik)
@@ -137,6 +132,10 @@ def raporla(kapilar):
         cpu.update(k["cpu"])
     for tur in ("kemgu", "llvm", "python", "qemu", "imaj", "sleep", "diger"):
         print(f"    {tur:8} duvar {duvar[tur]:.2f} sn · CPU {cpu[tur]:.2f} sn")
+
+    print("  En çok disk yazan 20 kapı (Linux süreç ağacı, tüm yollar)")
+    for ad, kayit in sorted(kapilar.items(), key=lambda k: (-k[1]["yazilan"], k[0]))[:20]:
+        print(f"    {kayit['yazilan']/2**20:9.2f} MiB · {ad}")
 
 
 def main():

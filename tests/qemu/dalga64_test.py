@@ -183,6 +183,9 @@ class Rapor(unittest.TestCase):
             with redirect_stdout(StringIO()) as cikti:
                 profil.raporla(ozet)
             self.assertIn("duvar 6.00 sn · CPU 1.50 sn", cikti.getvalue())
+            self.assertIn("En çok disk yazan 20 kapı", cikti.getvalue())
+            self.assertEqual([s.split()[-1] for s in cikti.getvalue().splitlines() if "MiB" in s],
+                             ["0", "1"])
 
 
 class Fat(unittest.TestCase):

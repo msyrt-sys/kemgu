@@ -41,3 +41,11 @@ Disk 1.274,31→221,0 sn, bootstrap checker 1.274,29→241,2 sn başlangıç. Ka
 - **E1** · İki gerçek kapının üç tarifinden profil özeti. CPU alanına duvar süresi verince toplam testi rc=1 · Seçici 4 hedef, rc=0 · 19.49
 
 - **E2** · 4 aynı imaj üretimi ortalama 327→208 ms, blok yazımı 26.320.896→11.640.832 bayt. Kaydırma dosyası atılınca SHA-256 testi rc=1. 9 hedef geçti · Seçici 9 hedef, rc=0 · 19.53
+
+- **E3** · 295 yeni dosyada dalga başına göre eşlenmeyen 111→0. t1 kuralını kaldırınca kontrol rc=1. Tam takım isteyen iki açık kural değişmedi · Seçici 4 hedef, rc=0 · 19.56
+
+## Teslim hazırlığı
+
+`git merge origin/main` ile 20cc2eba, 8ac45f09 birleşmesinde alındı. E3 ile birleşme arasındaki Makefile değişikliği açıkça tam takım gerektirdiğinden teslim değişikliklerinin seçici tabanı 8ac45f09. Birleşme sonrasındaki tüm kaynaklar son takımın kapsamında.
+
+Lint önce Dalga 64 görev dosyasını kapsam dışında saydı. Görev envanterine özgün 6a8043e5 eklendi ve lint geçti. Disk sıralamasının çıktı satırları ilk yama sırasında dönüşten sonra kalmıştı. Rapor işlevine taşındı ve ters sıralama sabotajı rc=1 verdi. Yeni kapı, iki derleyiciyi de önkoşul olarak hazırlıyor.

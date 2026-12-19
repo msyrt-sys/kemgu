@@ -71,7 +71,8 @@ def dene(dizin, imaj, hiz):
                     q.settimeout(kalan)
                     return json.loads(f.readline())
 
-                assert 'QMP' in yanit()
+                selam = yanit()
+                assert 'QMP' in selam, selam
 
                 def komut(x):
                     f.write(json.dumps(x) + '\n')
