@@ -71,3 +71,7 @@ Tablolar, 22.844 bayt azami paket, arama belleği, resim ve seçim sınırları 
 ## 13 · Mimari ve güvenlik belgesi · 11.29 TSİ
 
 T3 kullanım, mimari, sınırlar, güvenlik ve eksikler yazıldı. Dört görsel bağlantısı denetlendi. Var olmayan örnek adı belge kapısını kırdı.
+
+## 14 · Birleşik kâhin · 11.32 TSİ
+
+test-dalga61, 11 çift derleyici testi, envanter ve 6×2 QEMU koşusu geçti. Self-host gezinme satırı çıkartılmış log reddedildi. 2034 kaynaklı kapı haritası geçti.
