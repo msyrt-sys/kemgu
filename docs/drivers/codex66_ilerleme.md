@@ -61,3 +61,9 @@ Seçici 5 hedef, rc=0 · 00.34
 Kip ve kimlik değişikliği, geçerli başka bir içerik türü ile başlığı
 değiştirme ve sıra sayacının korunması geçti. Kip denetimi kaldırılınca rc=10.
 Seçici 4 hedef, rc=0 · 00.38
+
+## 9. PSK oturum türetimi
+
+İki nonce, kimlik, yön ve 1024 çerçevelik dönemler Python HKDF
+sonuçlarıyla karşılaştırıldı. 2048 çerçeve mutasyonu rc=6.
+Bu birim kapısı UDP alışverişini ölçmüyor.
