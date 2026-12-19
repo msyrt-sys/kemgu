@@ -249,7 +249,48 @@ def gozet(w, args):
         assert g.yokla() == tani
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet}
+def dayaniklilik(w, args):
+    from time import monotonic
+    from omur_kahin import sayaclar
+    from surec_elf import derle
+    from surec_imaj import imajlar
+    from surec_kahin import SurecConsole
+    basla = monotonic()
+    derle(args.derleyici, Path('tests/qemu/omur_konuk.kem'), w/'omur.elf')
+    betik = (b'cd /ev\n'*24 + b'echo tur68\n')*20 + Path('tests/drivers/karisik.ks').read_bytes()
+    usb, nvme, sata = imajlar(w, {'omur.elf': (w/'omur.elf').read_bytes(), 'yuk.ks': betik})
+    ag = ('-netdev', 'user,id=n0,restrict=on', '-device', 'e1000,netdev=n0')
+    with boot(w, usb[0], nvme, sata, ag_aygitlari=ag, klavye='ps2') as (q, p, seri):
+        c = SurecConsole(w, q, p, seri)
+
+        def tur():
+            pid = c.sayi('kxs_pid_son')
+            yanit = komut(c, 'calistir -e /ev/bin/yuk.ks')
+            assert yanit.count(b'tur68\n') == 20, yanit[-200:]
+            assert b'KARISIK_OK' in yanit, yanit[-200:]
+            for kip in ('surec', 'dosya', 'tcp'):
+                assert f'OMUR {kip} 5\n'.encode() in yanit, yanit[-200:]
+            assert c.sayi('kxs_pid_son') == pid + 8
+            wait_for(p, lambda: c.mem(c.symbols['ag_tcp_etkin'], 4) == bytes(4), seconds=10)
+            fd = komut(c, 'ps -kaynak')
+            assert fd.splitlines() == [b'PID DURUM AD DILIM CPU_US BELLEK FD AGIRLIK', b'KABUK_HAZIR'], fd
+            return wait_for(p, lambda: sayaclar(c, bosta=True), seconds=10)
+
+        tur()
+        ilk = tur()
+        bas = monotonic()
+        adet = 0
+        while adet < 4 or monotonic()-bas < args.sure:
+            son = tur()
+            adet += 1
+            assert son == ilk, (adet, ilk, son)
+        print('DAYANIKLILIK', adet*500, 'komut', ilk, son, 'FD 0', monotonic()-basla, flush=True)
+        c.expected = c.output()
+        c.shutdown()
+    fsck(w, usb[1], 'dayaniklilik')
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik}
 
 
 def main():
@@ -257,6 +298,8 @@ def main():
     ap.add_argument('isler', nargs='*')
     ap.add_argument('--sure', type=int, default=0)
     args = ap.parse_args()
+    if args.sure < 0 or any(ad not in ISLER for ad in args.isler):
+        ap.error('Geçersiz süre veya bölüm')
     if not shutil.which('qemu-system-x86_64') or not Path('/usr/share/OVMF/OVMF_CODE_4M.fd').exists():
         print('ATLANDI (QEMU veya OVMF yok)')
         return
