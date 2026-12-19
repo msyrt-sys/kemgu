@@ -8,7 +8,7 @@ kullan test::kullanici::tarayici::dom::{ belge, biri };
 kullan test::kullanici::tarayici::dis::{ ayni, Paket, paket_ac };
 kullan test::kullanici::tarayici::sinir::{ BAYT, URL_BOY };
 kullan test::kullanici::tarayici::okuma::{ Okuma, oku_resimli, tikla, goruntu, yatay };
-kullan test::kullanici::tarayici::butce::{ ARAMA_BAYT, CEREZ_ADET, CEREZ_BAYT, TUVAL_EN, TUVAL_BOY, PENCERE_BAYT, WEB_GECMIS };
+kullan test::kullanici::tarayici::butce::{ ARAMA_BAYT, CEREZ_ADET, CEREZ_BAYT, TUVAL_EN, TUVAL_BOY, WEB_GECMIS };
 kullan test::kullanici::tarayici::yerlesim::{ kaydir };
 kullan drivers::ekran::yuzey::{ Yuzey,yuzey_alan_adresi,yuzey_bagla,yuzey_satir,yuzey_satir_kodu,yuzey_satir_ac,yuzey_yaz,yuzey_oku,yuzey_doldur,yuzey_kopyala };
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_ac, zip_yaz };

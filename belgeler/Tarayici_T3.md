@@ -96,6 +96,7 @@ imi dosyalarına girmesini engeller. DOM dökümü ve çizim parolayı
 maskeler. Gövde komut satırına eklenmez, istemciye boruyla iletilir.
 307 ve 308 durumunda POST gövdesi yeniden gönderilmez.
 
+![GET ve POST düğmeleri](../docs/drivers/dalga56_ekranlar/21_gonder.png)
 ![Maskeli alan](../docs/drivers/dalga56_ekranlar/22_alan.png)
 
 ## Oturum

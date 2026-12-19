@@ -82,6 +82,8 @@ class Sunucu(Okuyucu):
                               "<input type=hidden name=h value=2><button>GET</button></form>"
                               "<form action=/al method=POST><input type=checkbox checked name=x>"
                               "<textarea name=t>Türkçe</textarea><button>POST</button></form>")
+        if self.path == "/al":
+            return self.yanit("<p>GET tekrar</p>")
         if self.path.startswith("/al?"):
             return self.yanit("<p>GET OK")
 
@@ -167,6 +169,12 @@ def alan(c, git, satir, acik, web, yabanci, ornek):
     tus_vur(c, "ret")
     satir(3, "POST OK", on=0, arka=0xffffff)
     assert web.govde == b"ad=ab&p=p621v&k=on&s=B"
+    # Geçmiş adresi saklar. Eski form ve POST gövdesi geri yüklenmez.
+    tus_vur(c, "left", "alt")
+    gor("Ad[][][_][A][Git]")
+    tus_vur(c, "right", "alt")
+    gor("GET tekrar")
+    assert web.ziyaretler == ["/gir", "/al", "/gir", "/al"]
     assert b"p621v" not in c.output()
     assert not acik.ziyaretler and not yabanci.ziyaretler
 
@@ -208,6 +216,10 @@ def cerez(c, git, satir, acik, web, yabanci, ornek):
             assert sunucu.cerez == beklenen
     assert web.ziyaretler == ["/kur", "/k/bak", "/kontrol"]
     assert acik.ziyaretler == ["/acik"] and not yabanci.ziyaretler
+    yeniden_ac(c, satir)
+    git("https://dalga39.test/k/bak")
+    satir(3, "Bak", on=0, arka=0xffffff)
+    assert web.ziyaretler[-1] == "/k/bak" and web.cerez is None
 
 
 def gezin(c, git, satir, acik, web, yabanci, ornek):
@@ -263,6 +275,14 @@ YER = "https://dalga39.test/ascii"
 BOZUK = YER.encode() + b"\0fazla\n"
 
 
+def yeniden_ac(c, satir):
+    tus_vur(c, "f4", "alt")
+    uygulama_hucre(c, 72, 92, "> ")
+    tus_vur(c, "f1", "alt")
+    tus_vur(c, "ret")
+    satir(2, "Ctrl+L ile HTTP veya HTTPS adresi girin")
+
+
 def yer(c, git, satir, acik, web, yabanci, ornek):
     git(YER)
     satir(3, "ASCII", on=0, arka=0xffffff)
@@ -270,11 +290,7 @@ def yer(c, git, satir, acik, web, yabanci, ornek):
     satir(2, "Yer imi eklendi")
     tus_vur(c, "d", "ctrl")
     satir(2, "Yer imi zaten var")
-    tus_vur(c, "f4", "alt")
-    uygulama_hucre(c, 72, 92, "> ")
-    tus_vur(c, "f1", "alt")
-    tus_vur(c, "ret")
-    satir(2, "Ctrl+L ile HTTP veya HTTPS adresi girin")
+    yeniden_ac(c, satir)
     tus_vur(c, "b", "ctrl")
     satir(2, "Yer imleri")
     _, ppm = satir(3, YER, arka=0x285482)

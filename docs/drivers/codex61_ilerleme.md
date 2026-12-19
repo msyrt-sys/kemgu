@@ -106,3 +106,7 @@ Sağ ve Sol QMP pikselleri iki derleyicide geçti. Örnekte 136 glifin 12 tanesi
 ## Ek 3 · Yer imleri · 12.28 TSİ
 
 Ortak yer imi dosyasını kullandım. İki QEMU konuğunda Ctrl+D, yineleme, yeniden açma ve Ctrl+B geçti. FAT okuması kayıt içeriğini ve bozuk dosyaya yazılmadığını doğruladı. NUL denetimini kaldıran mutasyonda beklenen hata mesajı görülmedi. Geri alımda 12 örnek, 20 QEMU ve envanter, toplam 15 kapı geçti. QEMU eklerini ayrı hedefe böldüm.
+
+## Teslim öncesi · Pencere ve geçmiş · 12.32 TSİ
+
+Alt+Sol ile boş form, Alt+Sağ ile GET ve yeni pencerede çerezsiz istek iki derleyicide geçti. test-dalga61 15/15, lint 0. Bozuk kayıt senaryosunun self-host satırı çıkartılınca eksik kapı reddedildi. Sekiz PNG bağlantısı doğrulandı.
