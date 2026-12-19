@@ -120,3 +120,10 @@ iki eklenince rc=1. İki ayrı diskle eşitlemenin hemen öncesi ve
 sonrasında QEMU kapatılıp tekrar açıldı. FAT ve kabuk imleçleri 0 ve 37,
 henüz kullanılmamış baytlar aynı. Fiziksel güç kaybı modellenmedi.
 Seçici 6 hedef, rc=0 · 01.56
+
+## 13. Eğitim belgesi
+
+Tasarım, güven varsayımları, kayıp ve tehdit modeli, ret kodları,
+disk ve tel biçimi yazıldı. İmleci geri almama uyarısını kaldırınca
+belge denetimi rc=1. Gizli içeriğin çıkarılması gösterimi kapsam dışında
+bırakıldı. Ayrıntı C66-004'te.
