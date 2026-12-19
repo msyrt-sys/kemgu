@@ -1,6 +1,7 @@
 """Gerçek QEMU HDA üzerinde bağımsız örnek ve yazmaç denetimi."""
 from io import BytesIO
 from pathlib import Path
+import re
 import struct
 import sys
 import wave
@@ -56,6 +57,10 @@ def deney(w, hiz, msi='on'):
             assert mmio(q, sd+8, 'w') == 4*8192 and mmio(q, sd+12, 'h') == 3
             assert mmio(q, sd+18, 'h') == (0x4011 if hiz == 44100 else 0x11)
             assert 0 < mmio(q, sd+4, 'w') < 4*8192
+            rapor = c.komut('ses rapor')
+            kip = 'MSI' if msi == 'on' else 'yoklama'
+            olay = (n+2047)//2048 + 2
+            assert re.search(fr'HDA_AKIS {kip} LPIB [1-9][0-9]* IOC {olay}\n'.encode(), rapor), rapor
         q.call('quit')
         assert p.wait(timeout=10) == 0
     dogrula(yol, hiz, pcm)
@@ -67,3 +72,4 @@ if __name__ == '__main__':
         cekirdek_derle(w, sys.argv[1], CEKIRDEK)
         deney(w, 44100)
         deney(w, 48000)
+        deney(w, 48000, "off")

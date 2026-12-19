@@ -5,3 +5,6 @@ Bölüm komutları için `make -f tests/drivers/Makefile.drivers` kullanıldı.
 Her seçici önceki bölümün son commit'ini taban alır.
 
 - **1** · dalga65-ses rc=0. C ve self-host, 44.100 ve 48.000 Hz, her birinde 24.001 stereo çerçeve birebir. Kısa RIFF reddedildi. Bit 14 temizlenince SDnFMT denetimi rc=1.
+  Seçici 7 hedef, rc=0 · 21.17
+
+- **2** · MSI ve MSI kapalı BCIS yoklaması iki derleyicide geçti. 14 IOC, LPIB ilerledi. Yoklamada olayı ikişer sayınca HDA_AKIS underrun donem kaybi, rc=1.

@@ -8640,7 +8640,20 @@ işlev hda_akis_bdl_kur(sd: tam64,dma: tam64,hiz: tam32) -> tam64 {
     ver pcm;
 }
 
-işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, m: HdaMsi, p: HdaPcm) -> sonuç<mantıksal,metin> {
+// Son PCM işleminin kanıtı. Rapor sırasında denetleyici yeniden sıfırlanır.
+küresel değişken hda_son_lpib: tam64=0;
+küresel değişken hda_son_ioc: tam64=0;
+küresel değişken hda_son_msi: mantıksal=yanlış;
+
+işlev hda_akis_raporu() -> metin {
+    değişken s: metin="HDA_AKIS yoklama LPIB";
+    güvensiz {
+        eğer hda_son_msi { s="HDA_AKIS MSI LPIB"; }
+        ver kd_tamsayi(metin_birlestir(kd_tamsayi(s,hda_son_lpib)," IOC"),hda_son_ioc);
+    }
+}
+
+işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, msi: seçimlik<HdaMsi>, p: HdaPcm) -> sonuç<mantıksal,metin> {
     eğer değil hda_akis_reset(sd) { ver hata("HDA akis sifirlama zaman asimi"); }
     değişken pcm: tam64=hda_akis_bdl_kur(sd,dma,p.hiz);
     değişken i: tam32=0;
@@ -8648,23 +8661,43 @@ işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, m: HdaMsi, p: 
         hda_donem_doldur(p,pcm+(i olarak tam64)*8192,i);
         i=i+1;
     }
-    kem_mmio_yaz32(bar+32,2147483648|((1 olarak tam64)<<no));
-    değişken once: tam64=kem_mmio_oku64(m.sayac);
+    değişken sayac: tam64=0;
+    değişken once: tam64=0;
+    eşleş msi {
+        hiç=>{ kem_mmio_yaz32(bar+32,0); }
+        değer(m)=>{
+            sayac=m.sayac; once=kem_mmio_oku64(sayac);
+            kem_mmio_yaz32(bar+32,2147483648|((1 olarak tam64)<<no));
+        }
+    }
+    güvensiz { hda_son_msi=sayac!=0; hda_son_lpib=0; hda_son_ioc=0; }
     kem_dma_bariyeri();
     kem_fiz_yaz8(sd,6);
     değişken tamamlanan: tam32=0;
     değişken son: tam32=(p.cerceve+HDA_PCM_DONEM-1)/HDA_PCM_DONEM+2;
     değişken bitis: tam64=kem_tik_oku()+((p.cerceve olarak tam64)*100/(p.hiz olarak tam64))+150;
     iken tamamlanan<son {
-        değişken olay: tam64=kem_mmio_oku64(m.sayac)-once;
-        eğer olay>(tamamlanan+1) olarak tam64 { ver hata("HDA PCM donem kaybi"); }
-        eğer (kem_fiz_oku8(sd+3)&24)!=0 { ver hata("HDA PCM DMA hatasi"); }
+        değişken durum: tam32=kem_fiz_oku8(sd+3);
+        eğer (durum&8)!=0 { ver hata("HDA_AKIS underrun FIFO"); }
+        eğer (durum&16)!=0 { ver hata("HDA_AKIS BDL hatasi"); }
+        değişken olay: tam64=tamamlanan olarak tam64;
+        // BCIS yalnız bir yerden temizlenir. MSI varsa sahip kdl_disk_irq.
+        eğer sayac!=0 { olay=kem_mmio_oku64(sayac)-once; }
+        değilse eğer (durum&4)!=0 {
+            kem_fiz_yaz8(sd+3,4); olay=olay+1;
+        }
+        eğer olay>(tamamlanan+1) olarak tam64 { ver hata("HDA_AKIS underrun donem kaybi"); }
         eğer olay==(tamamlanan+1) olarak tam64 {
+            değişken lpib: tam64=kem_mmio_oku32(sd+4);
+            güvensiz { hda_son_lpib=lpib; hda_son_ioc=olay; }
+            eğer lpib/8192==(tamamlanan%HDA_PCM_YUVA) olarak tam64 {
+                ver hata("HDA_AKIS underrun etkin yuva");
+            }
             değişken adres: tam64=pcm+((tamamlanan%HDA_PCM_YUVA) olarak tam64)*8192;
             hda_donem_doldur(p,adres,tamamlanan+HDA_PCM_YUVA);
             tamamlanan=tamamlanan+1;
         } değilse {
-            eğer kem_tik_oku()>=bitis { ver hata("HDA PCM kesme zaman asimi"); }
+            eğer kem_tik_oku()>=bitis { ver hata("HDA_AKIS IOC zaman asimi"); }
             kem_bekle_us(50);
         }
     }
@@ -8687,15 +8720,11 @@ işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
             eşleş hda_codec_ara(&değişken h,yanlış,yanlış) { hiç=>{} değer(c)=>{
                 eğer hda_codec_cal(&değişken h,c,p.hiz) {
                     sd=bar+128+32*(no olarak tam64);
-                    eşleş hda_msi_ac(bdf,sd+3) {
-                        hiç=>{sonuc=hata("HDA MSI bulunamadi");}
-                        değer(m)=>{
-                            sonuc=hda_pcm_akis(bar,sd,no,dma,m,p);
-                            kem_mmio_yaz32(bar+32,0);
-                            eğer değil hda_akis_durdur(sd) { sonuc=hata("HDA akis SRST zaman asimi"); }
-                            hda_msi_kapat(m);
-                        }
-                    }
+                    değişken msi: seçimlik<HdaMsi> = hda_msi_ac(bdf,sd+3);
+                    sonuc=hda_pcm_akis(bar,sd,no,dma,msi,p);
+                    kem_mmio_yaz32(bar+32,0);
+                    eğer değil hda_akis_durdur(sd) { sonuc=hata("HDA akis SRST zaman asimi"); }
+                    eşleş msi { hiç=>{} değer(m)=>{hda_msi_kapat(m);} }
                 }
             } }
         }
@@ -11853,6 +11882,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer bm_esit(arg,"rapor") {
             değişken satirlar: Dizi<metin> = [];
             hda_rapor(satirlar);
+            dizi_ekle(satirlar,hda_akis_raporu());
             için s: satirlar { ekran_cift_yaz(s); }
             ver tamam(doğru);
         }
