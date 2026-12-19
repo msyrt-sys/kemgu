@@ -34,3 +34,4 @@ Kayıt öncesi ve sonrası kesinti modelini iki derleyici geçti. Kalıcı
 yazma geri çağrısını atlayınca rc=3. Bu kapı disk sürücüsünü ölçmüyor.
 Lint ilk çalışmada Dalga 66 görev dosyasını tanımadı. Önceki dalgalardaki
 gibi envantere yalnız bu yol ve özgün 54121cff eklendi. Görev metni korunuyor.
+Seçici 6 hedef, rc=0 · 00.16
