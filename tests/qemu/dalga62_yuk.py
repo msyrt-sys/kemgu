@@ -9,7 +9,7 @@ from dalga61_yuk import T3
 GRUPLAR = {
     "dalga62-duzen": ("tablo", "kat", "liste", "kod", "gorunum"),
     "dalga62-etkilesim": ("secim", "kayit", "hedef", "olcek", "sade"),
-    "dalga62-belge": ("gecmis", "yuzer", "onar", "kodlama", "yon", "odak"),
+    "dalga62-belge": ("ayrinti", "gecmis", "yuzer", "onar", "kodlama", "yon", "odak"),
 }
 ORNEKLER = ["buyuk", *(ad for grup in GRUPLAR.values() for ad in grup)]
 T4 = {

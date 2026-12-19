@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/ayrinti": "<details><summary>Özet</summary><p>İçerik</p></details><p>Son</p>",
     "/gecmis": "<p>İzmir</p><p>İzmir</p>",
     "/yuzer": "<p>Şekil</p><p><img src='/r.png' width=48 height=32 style='float:left'>"
                "Bir<br>İki<br>Üç</p><p><img src='/r.png' width=48 height=32 style='float:right'>Son</p>",
@@ -303,9 +304,25 @@ def gecmis(c, git, satir, acik, web, yabanci, ornek):
     satir(1, "İzmir", arka=0x285482)
 
 
+def ayrinti(c, git, satir, acik, web, yabanci, ornek):
+    from dalga43_masaustu import tikla
+    git("https://dalga39.test/ayrinti")
+    satir(3, "Özet", on=0, arka=0xffffff)
+    satir(4, "Son", on=0, arka=0xffffff)
+    tus_vur(c, "tab")
+    satir(2, "Ayrıntı için Enter veya Boşluk")
+    tus_vur(c, "ret")
+    _, ppm = satir(4, "İçerik", on=0, arka=0xffffff)
+    kaydet(ppm, ornek)
+    tus_vur(c, "spc")
+    satir(4, "Son", on=0, arka=0xffffff)
+    tikla(c, 100, 155)
+    satir(4, "İçerik", on=0, arka=0xffffff)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"gecmis": gecmis, "yuzer": yuzer, "odak": odak, "yon": yon, "kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"ayrinti": ayrinti, "gecmis": gecmis, "yuzer": yuzer, "odak": odak, "yon": yon, "kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):

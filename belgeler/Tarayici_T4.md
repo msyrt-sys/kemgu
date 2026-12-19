@@ -99,7 +99,7 @@ Enter izler. Esc odağı kaldırır.
 
 [butce.kem](../test/kullanici/tarayici/butce.kem) ile aşağıdaki tablo
 otomatik karşılaştırılır. Masaüstü için 4096 ham bayt ve 96 etiket
-işareti sınırı geçerlidir. Son dört satır yalnız konak deneyine aittir.
+işareti sınırı geçerlidir. BUYUK_ önekli satırlar yalnız konak deneyine aittir.
 
 | Sabit | Sınır | Birim |
 |---|---:|---|
@@ -119,6 +119,7 @@ işareti sınırı geçerlidir. Son dört satır yalnız konak deneyine aittir.
 | BUYUK_DUGUM | 20000 | Deneydeki DOM düğümü |
 | BUYUK_MS | 5000 | Birikimli aşama ortancası, ms |
 | BUYUK_KIB | 524288 | Süreç tepe RSS, KiB |
+| AYRINTI | 16 | Açılıp kapatılabilen ayrıntı sayısı |
 
 ## Ölçüm ve doğrulama
 
@@ -166,3 +167,13 @@ Metin sonraki satırlarda resmin yanında akar ve altına gelince tam
 genişliğe döner. Aynı anda ikinci kayan resim veya metne 32 pikselden
 az yer kalması tanılı satır içi yerleşime neden olur. Blok sınırı
 resmin altına iner.
+
+### Geçmiş ve ayrıntılar
+
+Ctrl+H son ziyaretleri gösterir. F3 bulunan metni seçer, Ctrl+F seçimi
+arama alanına taşır. Ctrl+C ile aynı seçim panoya alınabilir.
+
+İlk doğrudan summary öğesine tıklayın veya Tab ile odağa getirip
+Enter ya da Boşluk tuşuna basın. Açılış durumunu details üzerindeki
+open belirler. Sayfa değişince açma ve kapama tercihleri sıfırlanır.
+Özeti olmayan ve sınır dışında kalan ayrıntılar açık gösterilir.

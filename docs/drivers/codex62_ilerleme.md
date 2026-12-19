@@ -62,3 +62,6 @@ Sol, sağ, yetersiz genişlik ve bilinmeyen değer. Sağ konumu sıfırlayınca 
 
 ## 19 · Ek 2 · Geçmiş ve seçim
 Ters seçim normalleştirmesi kaldırılınca çıkış 1.
+
+## 20 · Ek 3 · Açılır ayrıntılar
+İç içe özetlerde open ve kullanıcı tercihinin karşılaştırması ters çevrilince çıkış 1.

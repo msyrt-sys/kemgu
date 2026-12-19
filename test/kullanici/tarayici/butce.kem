@@ -47,3 +47,4 @@ genel sabit BUYUK_BAYT: tam32 = 1048576;
 genel sabit BUYUK_DUGUM: tam32 = 20000;
 genel sabit BUYUK_MS: tam32 = 5000;
 genel sabit BUYUK_KIB: tam32 = 524288;
+genel sabit AYRINTI: tam32 = 16;

@@ -272,6 +272,10 @@ başlayarak listeler. F3 son arama eşleşmesini seçer.
 Ctrl+F seçili metni arama alanına getirir. 256 baytı
 aşan bir seçimde arama alanı boş kalır.
 
+Okuyucu'da ayrıntı özetine tıklayın veya Tab ile özete
+gelip Enter ya da Boşluk tuşuna basın. Aynı işlemi
+tekrarlayarak ayrıntıyı kapatabilirsiniz.
+
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer
 imlerini, Ctrl+H geçmişi açar. Oklarla seçip Enter ile
 gidin. Her liste 16 adres tutar. Bozuk liste üzerine

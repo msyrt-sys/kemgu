@@ -1,0 +1,28 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku, oku_ayrinti, odak_sonraki };
+kullan test::kullanici::tarayici::yerlesim::{ Plan };
+kullan test::kullanici::tarayici::resim::{ Resim };
+kullan test::kullanici::tarayici::form::{ bos_form };
+
+işlev ornek_plan(s: metin) -> Plan {
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",320);
+    ver a[0].plan;
+}
+işlev harfler(p: Plan) -> metin {
+    değişken s: metin = "";
+    için h: p.harf { s = metin_birlestir(s,kod_metin(h.kod)); }
+    ver s;
+}
+işlev main() -> tam32 {
+    değişken s: metin = "<details><summary><b>A</b></summary>B<details open><summary>C</summary>D</details></details>E";
+    eğer değil metin_esit(harfler(ornek_plan(s)),"AE") { ver 1; }
+    değişken dis: Dizi<metin> = [];
+    değişken r: Dizi<Resim> = [];
+    değişken a: Dizi<Okuma> = oku_ayrinti(baytlar(s),"https://a/",320,dis,bos_form(),r,1,yanlış,1);
+    eğer değil metin_esit(harfler(a[0].plan),"ABCDE") { ver 2; }
+    eğer odak_sonraki(a[0],bos_form(),-2,yanlış).bag != -3 { ver 3; }
+    a = oku_ayrinti(baytlar(s),"https://a/",320,dis,bos_form(),r,1,yanlış,3);
+    eğer değil metin_esit(harfler(a[0].plan),"ABCE") { ver 4; }
+    eğer değil metin_esit(harfler(ornek_plan("<details>X</details><summary>Y</summary>")),"XY") { ver 5; }
+    ver 0;
+}
