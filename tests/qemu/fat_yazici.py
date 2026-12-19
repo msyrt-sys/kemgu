@@ -6,7 +6,7 @@ SEKTOR=512
 MERHABA='Merhaba Dünya — ğüşıöç'.encode()
 NOT=b'Bagimsiz FAT32 yazicisi\n'
 KAYDIR=''.join(f'Satır {i:02d} ğ\n' for i in range(70)).encode('utf-8')
-BLOK_BOYU = 1024 * 1024
+BLOK_BOYU = 64 * 1024
 BOS_BLOK = bytes(BLOK_BOYU)
 
 def seyrek_yaz(path, veri):
@@ -20,7 +20,8 @@ def seyrek_yaz(path, veri):
                 dosya.write(parca)
         dosya.truncate()
 
-def hazirla(path,gpt=False,kaydir=False,toplam=64*1024*1024//SEKTOR):
+def fat_taban(gpt=False, kaydir=False, toplam=64*1024*1024//SEKTOR):
+    """Her konuğa bağımsız, üzerine yazılabilir bir FAT32 tabanı ver."""
     ayr=32; fs=1
     while fs*128 < toplam-ayr-2*fs+2:fs+=1
     ilk=ayr+2*fs;kume=toplam-ilk
@@ -68,6 +69,11 @@ def hazirla(path,gpt=False,kaydir=False,toplam=64*1024*1024//SEKTOR):
         for taban in (512,7*512):struct.pack_into('<II',b,taban+488,kume-7-adet,9+adet)
         put(2,root+named('kaydir.txt',b'KAYDIR  TXT',9,len(KAYDIR)))
         put(9,KAYDIR)
+    return b
+
+
+def hazirla(path,gpt=False,kaydir=False,toplam=64*1024*1024//SEKTOR):
+    b = fat_taban(gpt, kaydir, toplam)
     if not gpt:seyrek_yaz(path,b);return
     bas=2048;son=bas+toplam-1;n=son+34
     disk=bytearray(n*512);disk[bas*512:(son+1)*512]=b

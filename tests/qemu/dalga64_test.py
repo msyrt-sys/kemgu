@@ -185,5 +185,22 @@ class Rapor(unittest.TestCase):
             self.assertIn("duvar 6.00 sn · CPU 1.50 sn", cikti.getvalue())
 
 
+class Fat(unittest.TestCase):
+    def test_ayni_bayt(self):
+        from hashlib import sha256
+        from tempfile import TemporaryDirectory
+        from fat_yazici import fat_taban, seyrek_yaz
+        # Eski hazirla(p, kaydir=k) çıktısı için Python hashlib.sha256(p.read_bytes()).hexdigest()
+        beklenen = ("936a732a6c615e751b2602fdf4e149769438dc6c24eb7667982252988620adee",
+                    "35c5bd50988ea2e19e6d8e49ec5868ceef7a5ccc86141d3300cc28a9e5b46365")
+        for kaydir in (False, True):
+            self.assertEqual(sha256(fat_taban(kaydir=kaydir)).hexdigest(), beklenen[kaydir])
+        with TemporaryDirectory(dir=KOK/"build") as td:
+            p = Path(td)/"disk.img"
+            for veri in (b"A"+bytes(2**17)+b"B"+bytes(300000), bytes(65537)):
+                seyrek_yaz(p, veri)
+                self.assertEqual(p.read_bytes(), veri)
+
+
 if __name__ == "__main__":
     unittest.main()

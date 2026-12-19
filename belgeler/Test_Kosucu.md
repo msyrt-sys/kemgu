@@ -239,3 +239,5 @@ Sıralı yerel takımda doğrudan hedeflere de `KEMGU_TAM_TAKIM=1` geçer. İçe
 İlk takımın sonuna kalan ARM ağ işi için geçmiş yoksa artık üç ölçümün medyanı kullanılır. Ayrıntılar [profil tablosunda](../docs/drivers/codex64_profil.md) ve [koşum günlüğünde](../docs/drivers/codex64_ilerleme.md).
 
 Linux'ta yerel `test_tumu_olcum` kapı tariflerini varsayılan olarak örnekler. `build/kosucu/olcum/profil.json` son koşunun kapı bazlı sayaçlarını, `build/zaman_raporu.txt` süreç türü toplamlarını içerir. `KEMGU_PROFIL=0` örnekleme maliyetini ayrı ölçmek için kullanılabilir. Her koşu yeni bir dizinde toplanır. Önceki koşunun sayaçları eklenmez.
+
+Rapordaki en çok yazan 20 kapı, Linux `ru_oublock × 512` sayacına göre sıralanır. Bu sayaç süreç ağacının tüm dosya sistemi yazımlarını kapsar. Yalnız `build/` dosyalarını ayıramaz. Günlükler, dosya sistemi önbelleği ve seyrek dosyalar nedeniyle kalan dosya boyutlarından farklıdır. Dosya düzeyindeki deneyde aynı `build/` girdileriyle dört FAT/ESP kurulumunda ortalama süre 327→208 ms, tur başına yazım 26.320.896→11.640.832 bayttı. Ara FAT kopyaları kaldırıldı. GPT, MBR, fsck ve imaj karşılaştırmaları korunuyor.

@@ -37,3 +37,5 @@ Disk 1.274,31→221,0 sn, bootstrap checker 1.274,29→241,2 sn başlangıç. Ka
 - **12** · 41 aday, 28 dosya. ARM ağ medyanı 417,319 sn ile sıralamada 4. Eski 22,520 sn geri konunca 62. sıraya kaydı. Hiçbir süre sınırı değişmedi · Seçici 4 hedef, rc=0 · 19.44
 
 - **13** · İki kılavuz güncellendi. Profil komutu rc=0. Bozuk bağlantı kontrolü reddedildi · Seçici 2 hedef, rc=0 · 19.46
+
+- **E1** · İki gerçek kapının üç tarifinden profil özeti. CPU alanına duvar süresi verince toplam testi rc=1 · Seçici 4 hedef, rc=0 · 19.49

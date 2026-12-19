@@ -4,14 +4,13 @@ import argparse
 from pathlib import Path
 import struct,zlib,uuid,subprocess,shutil
 from calisma_dizini import calisma_dizini
-from fat_yazici import bolum, bolumden_oku, hazirla, seyrek_yaz, MERHABA, NOT, KAYDIR
+from fat_yazici import bolum, bolumden_oku, fat_taban, seyrek_yaz, MERHABA, NOT, KAYDIR
 
 def hazirla_uefi(path,efi,elf,ramdisk=None,*,ntp_otomatik=False, hub_acilisi=False, ayar=None, guven_pem=None,
                 yayinci_anahtari=None, guncel_indir=None, masaustu=None, masa_menu=None, duvar=None, ssh=None,
                  tani=False, panik=False, tani_ayar=None, esp_yuvalar=None, esp_doldur=False):
     path=Path(path)
-    with calisma_dizini(dir=path.parent, soket=False) as tmp:
-        base=Path(tmp)/'base.fat';hazirla(base,False,True);b=bytearray(base.read_bytes())
+    b = fat_taban(kaydir=True)
     sb=512;ayr=struct.unpack_from('<H',b,14)[0];fs=struct.unpack_from('<I',b,36)[0]
     ilk=ayr+2*fs;toplam=len(b)//sb
     sonraki=struct.unpack_from('<I',b,512+492)[0];baslangic=sonraki
