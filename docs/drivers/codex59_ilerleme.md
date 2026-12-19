@@ -127,3 +127,15 @@ Dalga 43 listesinde başlangıç görevi 2e17f5f8'e sabitlendi.
 Bir önceki commit mutasyonu reddedildi. 42 yol, lint, diff --check
 ve test-dalga59 geçti. Teslim doğrulamasının ilk kısmı bu denetim,
 ikinci kısmı 17. bölümdeki iki ardışık takım.
+
+## 17 · Ardışık tam takımlar · 03.15
+
+Spark 343d713d. Ölçüm komutu her iki koşu öncesinde temiz başlangıçla
+sırayla uygulandı. Her ikisinde 264 kapı, 18 ATLANDI satırı,
+geçici dizin 0 → 0, köprüde 246 test ve 9 T1 satırı. Her günlükten
+bir T1 başarı satırı kaldırılınca teslim kontrolü reddetti.
+
+| Koşu | TSİ | Süre | Çıkış |
+|---|---|---|---|
+| teslim1 | 02.28–02.51 | 22 dk 42 sn | 0 |
+| teslim2 | 02.51–03.14 | 22 dk 47 sn | 0 |
