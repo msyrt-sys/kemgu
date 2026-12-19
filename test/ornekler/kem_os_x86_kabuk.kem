@@ -1,3 +1,4 @@
+kullan drivers::kripto::gizli_defter::{ gd_baslik };
 // Önce mevcut ve küçük modülleri, ardından daha geniş bağımlılıkları al.
 kullan drivers::fs::yedek_takvim::{ YedekTakvim, yedek_takvim_coz, yedek_takvim_bayt };
 kullan drivers::ekran::istem::{ istem_bicim };
@@ -12083,6 +12084,9 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
             }
         }
     }
+    eğer bm_esit(cmd,"gizli") ve metin_uzunluk(arg)>=12 ve bm_esit(metin_kes(arg,0,12),"defter uret ") {
+        ver gizli_uret(d,kd_sayi_arg(metin_kes(arg,12,metin_uzunluk(arg)-12)));
+    }
     eğer bm_esit(cmd,"ses") {
         değişken ayir: tam32=kd_bosluk(arg);
         değişken alt: metin=kd_bas(arg,ayir);
@@ -14100,4 +14104,66 @@ işlev kd_bagli_say(d: &değişken KabukDisk) -> tam32 {
     değişken n: tam32=0;
     için k: d.baglar { eğer kd_hub_bagli(d,k.indeks) { n=n+1; } }
     ver n;
+}
+
+işlev gizli_cift_yaz(d: &değişken KabukDisk, indeks: tam32, adres: tam64, n: tam32) -> sonuç<mantıksal,metin> {
+    eşleş rastgele_x86_donanim_baytlari(16) { hata(e)=>{ver hata(e);} tamam(kimlik)=>{
+        değişken i: tam32=0;
+        iken i<n {
+            eşleş rastgele_x86_donanim_baytlari(16) {
+                hata(e)=>{ver hata(e);}
+                tamam(b)=>{
+                    değişken j: tam32=0;
+                    iken j<16 {
+                        kis_buf_yaz8(adres,512+i+j,oku_u8(b,j));
+                        b[j]=0;
+                        j=j+1;
+                    }
+                }
+            }
+            i=i+16;
+        }
+        // Yalnız yeni bir dizin. Eski bir çiftin konumu sıfırlanamaz.
+        değişken dizin: KabukYol=KabukYol {indeks:indeks,yol:"/gizli"};
+        eşleş kd_mutasyon(d,dizin,FatYazIslem::DizinOlustur) {
+            hata(e)=>{ver hata(e);} tamam(v)=>{}
+        }
+        değişken rol: tam32=0;
+        iken rol<2 {
+            değişken y: KabukYol=KabukYol {indeks:indeks,yol:"/gizli/A.kgd"};
+            eğer rol==1 { y.yol="/gizli/B.kgd"; }
+            değişken h: Dizi<dtam8> =gd_baslik(kimlik,rol,n);
+            i=0;
+            iken i<512 { kis_buf_yaz8(adres,i,oku_u8(h,i)); i=i+1; }
+            eşleş kd_buyuk_hedef(d,y,adres,(n+512) olarak tam64) {
+                hata(e)=>{ver hata("eksik cifti kullanmayin");} tamam(v)=>{}
+            }
+            rol=rol+1;
+        }
+        ver tamam(doğru);
+    } }
+}
+
+işlev gizli_uret(d: &değişken KabukDisk, mib: tam64) -> sonuç<mantıksal,metin> {
+    eğer mib<1 veya mib>63 { ver hata("defter boyu 1..63 MiB"); }
+    eğer d.veri<0 veya d.veri>=dizi_boyut(d.baglar) { ver hata("USB veri bolumu gerekli"); }
+    değişken k: KabukBag=dizi_al(d.baglar,d.veri);
+    eğer metin_uzunluk(k.kayit.ad)<12 veya değil bm_esit(metin_kes(k.kayit.ad,0,12),"/diskler/usb") {
+        ver hata("USB veri bolumu gerekli");
+    }
+    eğer rastgele_x86_kaynak()==0 { ver hata("GIZLI kaynak yok, anahtar uretilmedi"); }
+    değişken n: tam32=(mib olarak tam32)*1048576;
+    değişken sayfa: tam32=n/4096+1;
+    değişken adres: tam64=uefi_surec_ayir(sayfa);
+    eğer adres==0 { ver hata("cerceve yok"); }
+    // İki kopyanın ortak aktarım alanı silindikten sonra bir kez iade edilir.
+    değişken alan: tekkez<tam64> =tekkez_olustur(adres);
+    değişken r: sonuç<mantıksal,metin> =gizli_cift_yaz(d,d.veri,adres,n);
+    değişken i: tam32=0;
+    iken i<n+512 { kis_buf_yaz8(adres,i,0); i=i+1; }
+    uefi_surec_iade(kullan(alan),sayfa);
+    eşleş r {
+        hata(e)=>{ver hata(e);}
+        tamam(v)=>{ekran_cift_yaz(metin_birlestir("KGDEFTER1 ",k.kayit.ad)); ver tamam(doğru);}
+    }
 }

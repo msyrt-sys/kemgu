@@ -11,6 +11,8 @@ from dalga36_pty_qemu import uefi_komutu, usb_hazirla
 from calisma_dizini import calisma_dizini
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from ag_arm_derle import derle
+from dalga12_fat import Fat
+from defter import dogrula
 from arm_blok_kahin import disk_yap
 
 
@@ -54,6 +56,17 @@ def rastgele(w, imaj):
         esp, disk = usb_hazirla(w, {})
         with kabuk(w, f'x{i}', x86(w, esp.disk, cpu) + ['-nic', 'none'], HAZIR) as calistir:
             calistir('gizli rastgele rapor', sonuc)
+            if i == 0:
+                calistir('gizli defter uret 0', 'defter boyu')
+                calistir('bagla --yazilabilir usb0p2', 'KABUK_HAZIR')
+                calistir('gizli defter uret 1', 'KGDEFTER1 /diskler/usb0p2', 120)
+            if i == 2:
+                calistir('gizli defter uret 1', yok)
+        if i == 0:
+            fat = Fat(disk.read())
+            dogrula(fat.get('/gizli/A.kgd'), fat.get('/gizli/B.kgd'), 1)
+            fat.verify_info()
+            print('USB KGDEFTER1 1 MiB OK', flush=True)
     for i, (cpu, sonuc) in enumerate([('cortex-a72', yok), ('cortex-a72', 'GIZLI virtio-rng'),
                                         ('max', 'GIZLI RNDR')]):
         komut = arm(imaj, disk_yap(w, 'gpt'), cpu) + ['-nic', 'none']

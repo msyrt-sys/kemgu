@@ -41,3 +41,9 @@ Seçici 6 hedef, rc=0 · 00.16
 İki yönde kullanılan alanı sıfırlama, ikinci eşitleme hatası, yüzde on
 uyarısı, tam dolum ve tükenme reddi geçti. Sıfır yerine bir yazınca rc=11.
 Seçici 5 hedef, rc=0 · 00.20
+
+## 6. Defter üretimi
+
+Python os.urandom ve x86 donanım kaynağından 1 MiB çift üretildi.
+Konak FAT okuyucusu iki rolü, CRC, boy, yönler ve rastgele bölgenin
+eşitliğini ölçtü. İki rolü de A yapınca biçim denetimi rc=1.
