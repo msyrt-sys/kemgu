@@ -41,3 +41,5 @@ Bu koşumda bütçe uyarıları vardı. Tavanlar değişmedi. İkinci tam
   Seçici 479c75c8 · 3 hedef, rc=0 · 01.25
 - **13** · Firmware listesi, yapılandırma, kart gereksinimleri ve adresler denetlendi. start4.elf eksik bırakılınca rc=1.
   Seçici 1f6152a9 · 4 hedef, rc=0 · 01.28
+- **E0** · İki derleyicide QMP hub 1, HID klavye 2 adresinde. Boş port, ekran ve seri eşitliği geçti. İkinci aygıtı atlama kırmızı. Tuş aktarımı kapsam dışı.
+  Seçici 01d738bc · 2 hedef, rc=0 · 01.29
