@@ -106,6 +106,7 @@ işlev bm_esit(a: metin, b: metin) -> mantıksal {
 sabit KE_ON: tam32 = 16777215;       // 0xFFFFFF
 sabit KE_ARKA: tam64 = 1056832;      // 0x102040
 yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; geriye: tam32; istem: metin; istem_kod: Dizi<tam32>; }
+küresel değişken kb_usb_bozuk: mantıksal = yanlış;
 küresel değişken ks_masa_pid: tam64 = 0;
 küresel değişken ks_acilis_ms: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
@@ -13460,14 +13461,21 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 }
             }
         } değilse {
-            eğer indeks < 0 ve değil guc_ps2_izin() {
-                // Klavye de 8042 de yok: yalnız seri girdi beklenir (PS/2 portu okunmaz).
+            değişken kb_bozuk: mantıksal = yanlış; güvensiz { kb_bozuk = kb_usb_bozuk; }
+            eğer indeks >= 0 ve değil kb_bozuk ve bh_gonder(x,xb,indeks,0) < 0 {
+                // G6 (2026-12-18): gerçek donanımda ilk HID aktarımı hata verdi ve kabuk tümüyle durdu. Klavye
+                // hatası artık ölümcül değil: kod kaydedilir, USB klavye bırakılır, seri konsol (SOL) girdisi sürer.
+                değişken kod: tam64 = 0; güvensiz { eğer bh_kayitlar != 0 { kod = kem_mmio_oku64(bh_kayitlar+56); } kb_usb_bozuk = doğru; }
+                bm_yaz(metin_birlestir("KABUK UYARI USB klavye aktarimi kod ",tam_metin(kod)));
+                kb_bozuk = doğru;
+            }
+            // Bozuk USB klavye ya da hiç klavye/8042 yok: yalnız seri girdi beklenir (PS/2 portu okunmaz).
+            eğer (indeks >= 0 ve kb_bozuk) veya (indeks < 0 ve değil guc_ps2_izin()) {
                 iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
                     güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } }
                     ag_al(); bh_olaylar();
                 }
             } değilse eğer indeks >= 0 {
-                eğer bh_gonder(x,xb,indeks,0) < 0 { ver hata("USB klavye aktarimi"); }
                 bh_olaylar();
                 iken bh_durum(0) == 1 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
                     kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
