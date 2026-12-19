@@ -5238,8 +5238,9 @@ calistir_kapi_butcesi: | $(BUILD)
 	@python3 tools/kapi/siniflar.py
 	@python3 tools/kosucu/bellek.py
 	@python3 -B tools/kosucu/uzun_once.py --denetle
-	@# tests/kosucu birim testleri hiçbir kapıdan çağrılmıyordu (D-446 sınıfı; kilavuz_test bayatlamıştı).
-	@python3 -B -m unittest discover -s tests/kosucu -p '*_test.py'
+# tests/kosucu birim testleri hiçbir kapıdan çağrılmıyordu (D-446 sınıfı; kilavuz_test bayatlamıştı).
+# Koşucu altyapısı POSIX'e özgü (sched_getaffinity, bash, /tmp): Windows'ta AÇIKÇA atlanır.
+	$(if $(filter Windows_NT,$(OS)),@echo "KOSUCU_BIRIM ATLANDI: Windows (koşucu altyapısı yalnız POSIX)",@python3 -B -m unittest discover -s tests/kosucu -p '*_test.py')
 	@python3 test/calisma_dizini_test.py   # [D-888] G30: soket yolu sun_path sinirinin acik tanisi
 
 # [D-794] Açılış süresi kapısının çekişme kararı (QEMU'suz): çekişmesiz aşım hemen kırmızı,
