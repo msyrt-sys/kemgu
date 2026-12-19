@@ -1,0 +1,55 @@
+// KGDEFTER1. Başlık tek sektördür. İki kopyanın rolü farklı, yönlerin sırası aynıdır.
+kullan drivers::ortak::bayt::{ bayt_sifir, imza_esit, yaz_ascii, oku_le32, yaz_le32, oku_u8 };
+kullan drivers::disk::crc32::{ crc32 };
+
+genel sabit GD_BAS: tam32=512;
+genel sabit GD_AZAMI: tam32=67108864;
+
+genel işlev gd_baslik(kimlik: Dizi<dtam8>, rol: tam32, boy: tam32) -> Dizi<dtam8> {
+    eğer dizi_boyut(kimlik)!=16 veya rol<0 veya rol>1 veya boy<66 veya boy>GD_AZAMI veya boy%2!=0 { ver []; }
+    değişken b: Dizi<dtam8> =bayt_sifir(GD_BAS);
+    yaz_ascii(b,0,"KGDEFTER1");
+    b[9]=1; b[10]=rol olarak dtam8;
+    değişken i: tam32=0;
+    iken i<16 { b[12+i]=kimlik[i]; i=i+1; }
+    yaz_le32(b,28,boy olarak tam64);
+    yaz_le32(b,32,GD_BAS olarak tam64);
+    yaz_le32(b,36,(GD_BAS+boy/2) olarak tam64);
+    yaz_le32(b,508,crc32(b,0,508));
+    ver b;
+}
+
+// CRC yalnız yarım yazma tanısıdır. Eski bir kopyanın geri yüklenmesini algılamaz.
+genel işlev gd_gecerli(b: Dizi<dtam8>) -> mantıksal {
+    değişken n: tam32=dizi_boyut(b)-GD_BAS;
+    eğer n<66 veya n>GD_AZAMI veya n%2!=0 { ver yanlış; }
+    değişken yarim: tam64=(n/2) olarak tam64;
+    ver imza_esit(b,0,"KGDEFTER1") ve oku_u8(b,9)==1 ve oku_u8(b,10)<2 ve oku_u8(b,11)==0 ve
+        oku_le32(b,28)==(n olarak tam64) ve oku_le32(b,32)==512 ve oku_le32(b,36)==512+yarim ve
+        oku_le32(b,40)<=yarim ve oku_le32(b,44)<=yarim ve oku_le32(b,508)==crc32(b,0,508);
+}
+
+genel işlev gd_konum(b: Dizi<dtam8>, yon: tam32) -> tam32 {
+    eğer yon<0 veya yon>1 veya değil gd_gecerli(b) { ver -1; }
+    ver oku_le32(b,40+yon*4) olarak tam32;
+}
+
+// Tek yazıcı, kilit altında çağırır. Kaydet yalnız kalıcı yazma ve eşitlemeden
+// sonra doğru döner. Belirsiz sonuçta bellekteki kopya tekrar kullanılamaz.
+genel işlev gd_ayir(b: Dizi<dtam8>, yon: tam32, konum: tam32, boy: tam32,
+        kaydet: işlev(Dizi<dtam8>) -> mantıksal) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken eski: tam32=gd_konum(b,yon);
+    eğer eski<0 veya konum!=eski { ver hata("defter konumu"); }
+    eğer boy<1 veya boy>(dizi_boyut(b)-GD_BAS)/2-eski-32 { ver hata("defter tukendi"); }
+    değişken bas: tam32=(oku_le32(b,32+yon*4) olarak tam32)+eski;
+    yaz_le32(b,40+yon*4,(eski+boy+32) olarak tam64);
+    yaz_le32(b,508,crc32(b,0,508));
+    eğer değil kaydet(b) { b[0]=0; ver hata("defter esitleme"); }
+    değişken k: Dizi<sabitsüre<dtam8>> =dizi_olustur(boy+32);
+    değişken i: tam32=0;
+    iken i<boy+32 {
+        dizi_ekle(k,sabitsüre_olustur(b[bas+i]));
+        i=i+1;
+    }
+    ver tamam(k);
+}

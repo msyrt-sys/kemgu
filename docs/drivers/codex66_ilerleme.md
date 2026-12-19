@@ -26,3 +26,11 @@ ARM cortex-a72 kaynaksız ret, virtio-rng, max RNDR. Seri raporlar
 QEMU işlemci seçeneklerine göre sınandı. ARM üzerinde kaynak yokken
 sıfır döndürülünce kaynaksız ret sınaması kırıldı.
 Seçici 11 hedef, rc=0 · 00.12
+
+## 4. Kalıcı imleç sözleşmesi
+
+KGDEFTER1, iki bağımsız bölge, sürüm, kimlik, boy, CRC ve imleçler.
+Kayıt öncesi ve sonrası kesinti modelini iki derleyici geçti. Kalıcı
+yazma geri çağrısını atlayınca rc=3. Bu kapı disk sürücüsünü ölçmüyor.
+Lint ilk çalışmada Dalga 66 görev dosyasını tanımadı. Önceki dalgalardaki
+gibi envantere yalnız bu yol ve özgün 54121cff eklendi. Görev metni korunuyor.

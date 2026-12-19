@@ -1,0 +1,37 @@
+kullan drivers::kripto::gizli_defter::{ gd_baslik, gd_gecerli, gd_konum, gd_ayir };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+işlev ornek() -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =gd_baslik(bayt_sifir(16),0,128);
+    değişken i: tam32=0;
+    iken i<128 { dizi_ekle(b,i olarak dtam8); i=i+1; }
+    ver b;
+}
+işlev kesinti(b: Dizi<dtam8>) -> mantıksal { ver yanlış; }
+işlev yazildi(b: Dizi<dtam8>) -> mantıksal { ver gd_gecerli(b) ve gd_konum(b,0)==36; }
+
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> =ornek();
+    eğer değil gd_gecerli(b) veya gd_gecerli(bayt_sifir(511)) { ver 1; }
+    b[12]=1;
+    eğer gd_gecerli(b) { ver 2; }
+    b=ornek();
+    eşleş gd_ayir(b,0,0,4,kesinti) { tamam(x)=>{ver 3;} hata(e)=>{} }
+    eğer gd_gecerli(b) { ver 4; }
+    // Yazmadan önce kesilince yeni açılış eski konumu görür, hiçbir anahtar verilmedi.
+    b=ornek();
+    eşleş gd_ayir(b,0,0,4,yazildi) {
+        tamam(x)=>{eğer dizi_boyut(x)!=36 veya ifşa(x[35])!=35 { ver 5; }}
+        hata(e)=>{ver 6;}
+    }
+    // Kayıttan sonra kesinti. Kalıcı görüntünün ayrı kopyası tekrar açılır.
+    değişken d: Dizi<dtam8> =[];
+    için x: b { dizi_ekle(d,x); }
+    eşleş gd_ayir(d,0,0,4,yazildi) { tamam(x)=>{ver 7;} hata(e)=>{} }
+    eğer gd_konum(d,0)!=36 veya gd_konum(d,1)!=0 { ver 8; }
+    eşleş gd_ayir(d,1,0,4,yazildi) {
+        tamam(x)=>{eğer ifşa(x[0])!=64 { ver 9; }}
+        hata(e)=>{ver 10;}
+    }
+    ver 0;
+}
