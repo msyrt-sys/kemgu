@@ -59,3 +59,6 @@ Dalga 59–61 taraması bölüm 16 kopyasında başladı. T4 ayrı çalışır. 
 
 ## 18 · Ek 1 · Kayan resim
 Sol, sağ, yetersiz genişlik ve bilinmeyen değer. Sağ konumu sıfırlayınca çıkış 2. T1/T3 stil dökümleri geçti.
+
+## 19 · Ek 2 · Geçmiş ve seçim
+Ters seçim normalleştirmesi kaldırılınca çıkış 1.

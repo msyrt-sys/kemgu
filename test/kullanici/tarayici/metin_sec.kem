@@ -1,6 +1,6 @@
 // Konumlar glifler arasındadır. Sağ sınır seçime dahil değildir.
 kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf };
-kullan test::kullanici::tarayici::butce::{ KAYIT_AD };
+kullan test::kullanici::tarayici::butce::{ ARAMA_BAYT, KAYIT_AD };
 kullan test::kullanici::tarayici::blok::{ kis };
 
 genel işlev konum(p: Plan, x: tam32, y: tam32) -> tam32 {
@@ -76,4 +76,18 @@ genel işlev kayit_turu(s: metin) -> tam32 {
     eğer metin_esit(metin_kes(s,n-4,4),".txt") { ver 1; }
     eğer n > 5 ve metin_esit(metin_kes(s,n-5,5),".html") { ver 2; }
     ver 0;
+}
+
+genel işlev sec_sorgu(p: Plan, bas: tam32, son: tam32) -> metin {
+    eğer bas > son { değişken i: tam32 = bas; bas = son; son = i; }
+    değişken s: metin = sec_metin(p,bas,son,ARAMA_BAYT+5);
+    eğer metin_uzunluk(s) > ARAMA_BAYT { ver ""; }
+    değişken j: tam32 = 0;
+    iken j < metin_uzunluk(s) {
+        eğer metin_bayt(s,j) == 10 {
+            s = metin_birlestir(metin_kes(s,0,j),metin_birlestir(" ",metin_kes(s,j+1,metin_uzunluk(s)-j-1)));
+        }
+        j = j+1;
+    }
+    ver s;
 }

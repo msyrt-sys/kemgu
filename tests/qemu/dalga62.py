@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/gecmis": "<p>İzmir</p><p>İzmir</p>",
     "/yuzer": "<p>Şekil</p><p><img src='/r.png' width=48 height=32 style='float:left'>"
                "Bir<br>İki<br>Üç</p><p><img src='/r.png' width=48 height=32 style='float:right'>Son</p>",
     "/odak": "<p>Odak</p><a href='hedef'>Git</a> <a href='son'><img alt='Şekil'></a>",
@@ -282,9 +283,29 @@ def yuzer(c, git, satir, acik, web, yabanci, ornek):
     dogrula(ppm, im, ornek)
 
 
+def gecmis(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/son")
+    satir(3, "Son", on=0, arka=0xffffff)
+    git("https://dalga39.test/gecmis")
+    satir(3, "İzmir", on=0, arka=0xffffff)
+    tus_vur(c, "h", "ctrl")
+    satir(2, "Son ziyaret edilenler")
+    satir(3, "https://dalga39.test/gecmis", arka=0x285482)
+    _, ppm = satir(4, "https://dalga39.test/son")
+    kaydet(ppm, ornek)
+    tus_vur(c, "esc")
+    tus_vur(c, "f", "ctrl")
+    c.input("izmir")
+    satir(3, "İzmir", on=0, arka=0xffe38a)
+    tus_vur(c, "f3")
+    satir(2, "Eşleşme seçildi")
+    tus_vur(c, "f", "ctrl")
+    satir(1, "İzmir", arka=0x285482)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"yuzer": yuzer, "odak": odak, "yon": yon, "kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"gecmis": gecmis, "yuzer": yuzer, "odak": odak, "yon": yon, "kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):

@@ -2286,6 +2286,10 @@ Tab ve Shift+Tab görünür bağlantılar ile alanlar arasında dolaşır.
 Çerçeveli bağlantıyı Enter ile açın. Resim bağlantısının alternatif
 metni durum satırında gösterilir. Esc odağı bırakır.
 
+Ctrl+H son ziyaret edilen adresleri en yeniden başlayarak listeler.
+F3 son arama eşleşmesini seçer. Ctrl+F seçili metni arama alanına
+getirir. 256 baytı aşan bir seçimde arama alanı boş kalır.
+
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
 Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
 16 adres tutar. Bozuk liste üzerine yazılmaz.

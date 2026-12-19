@@ -3254,7 +3254,7 @@ dalga62-konak:
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py
 
-DALGA62_KIP ?= yuzer odak yon kodlama onar sade olcek hedef kayit secim gorunum kod liste tablo kat
+DALGA62_KIP ?= gecmis yuzer odak yon kodlama onar sade olcek hedef kayit secim gorunum kod liste tablo kat
 dalga62-qemu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga62-qemu: $(X86_KAHIN_ON)
@@ -3272,4 +3272,4 @@ dalga62-duzen:
 dalga62-etkilesim:
 	+$(MAKE) -f tests/drivers/Makefile.drivers dalga62-qemu DALGA62_KIP="secim kayit hedef olcek sade"
 dalga62-belge:
-	+$(MAKE) -f tests/drivers/Makefile.drivers dalga62-qemu DALGA62_KIP="yuzer onar kodlama yon odak"
+	+$(MAKE) -f tests/drivers/Makefile.drivers dalga62-qemu DALGA62_KIP="gecmis yuzer onar kodlama yon odak"

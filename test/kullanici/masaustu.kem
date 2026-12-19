@@ -1,5 +1,5 @@
 kullan test::kullanici::tarayici::icerik::{ ic_baytlar };
-kullan test::kullanici::tarayici::metin_sec::{ kayit_turu, sec_metin, sec_ok, konum };
+kullan test::kullanici::tarayici::metin_sec::{ sec_sorgu, kayit_turu, sec_metin, sec_ok, konum };
 kullan test::kullanici::tarayici::gezin::{ parca, hedef_y, ara_plan, Eslesme };
 kullan test::kullanici::tarayici::baglanti::{ istek_adresi };
 kullan test::kullanici::tarayici::cerez::{ Cerez, sakla, cerez_basligi };
@@ -3689,6 +3689,7 @@ işlev web_panel_ciz(t: &değişken MasaTerminal) {
     değişken gen: tam32=t.konsol.sutunlar;
     değişken son: tam32=t.konsol.satirlar-1;
     değişken baslik: metin="Geçmiş";
+    eğer t.web.tuval!=0 { baslik="Son ziyaret edilenler"; }
     eğer t.web.panel==WEB_YER_IMLERI { baslik="Yer imleri"; }
     dosya_satir(t,baslik,0,2,gen,TERM_ON,PNC_IC);
     eğer t.web.kayit_adet==0 { dosya_satir(t,"Henüz kayıt yok",0,3,gen,TERM_ON,PNC_IC); }
@@ -4124,6 +4125,10 @@ işlev web_girdi_ac(t: &değişken MasaTerminal,kip: tam32) {
     }
     term_duzen(t,TusOlayi::Yok,doğru,"");
     t.web.girdi=kip;
+    eğer kip==WEB_BUL ve dizi_boyut(t.web.okuma)>0 ve t.web.uc!=t.web.capa {
+        değişken s: metin=sec_sorgu(t.web.okuma[0].plan,t.web.uc,t.web.capa);
+        eğer metin_uzunluk(s)>0 { term_duzen(t,TusOlayi::Yok,yanlış,s); }
+    }
 }
 işlev web_eslesme(w: &MasaWeb,bas: tam32,aranan: Dizi<tam32>) -> mantıksal {
     eğer bas+dizi_boyut(aranan)>dizi_boyut(w.belge.harfler) { ver yanlış; }
@@ -4143,6 +4148,7 @@ işlev web_bul(t: &değişken MasaTerminal,s: metin) {
     t.web.ileti="Eşleşme bulunamadı";
     eğer metin_uzunluk(s)>ARAMA_BAYT { ver; }
     eğer t.web.tuval!=0 ve dizi_boyut(t.web.okuma)>0 {
+        t.web.uc=0; t.web.capa=0;
         değişken sonuc: Eslesme=ara_plan(t.web.okuma[0].plan,s,bas);
         masa_metin_yaz(t.web.aranan,s);
         eğer sonuc.bas>=0 {
@@ -4396,6 +4402,12 @@ işlev web_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam64,
     }
     değilse eğer mod==4 ve kod==331 { web_gecmis(t,-1,is); }
     değilse eğer mod==4 ve kod==333 { web_gecmis(t,1,is); }
+    değilse eğer kod==61 ve mod==0 ve dizi_boyut(t.web.okuma)>0 {
+        eğer t.web.eslesme_bas>=0 ve t.web.eslesme_son<=dizi_boyut(t.web.okuma[0].plan.harf) {
+            t.web.capa=t.web.eslesme_bas; t.web.uc=t.web.eslesme_son;
+            t.web.ileti="Eşleşme seçildi";
+        } değilse { t.web.ileti="Önce Ctrl+F ile bir sözcük bulun"; }
+    }
     değilse eğer t.pid==0 ve dizi_boyut(t.web.okuma)>0 ve kod==15 {
         değişken o: Okuma=t.web.okuma[0];
         değişken a: Odak=odak_sonraki(o,t.web.form,t.web.bag_odak,(mod&1)!=0);
