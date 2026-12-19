@@ -28,6 +28,11 @@ class Sunucu(Okuyucu):
         self.yanit("<p>POST OK")
 
     def do_GET(self):
+        if self.path == "/gir":
+            return self.yanit("<form method=post action='/al'><label for=x>Ad</label>"
+                              "<input id=x name=ad><input name=p type=password>"
+                              "<input type=checkbox name=k><select name=s>"
+                              "<option>A</option><option>B</option></select><button>Git</button></form>")
         if self.path == "/uyari":
             return self.yanit(f"<form action='http://{IP}/al' method=post>"
                               "<button>Uyar</button></form>"
@@ -99,6 +104,34 @@ def gonder(c, git, satir, acik, web, yabanci, ornek):
     assert acik.ziyaretler == ["/al"] and acik.govde == b""
 
 
+def alan(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/gir")
+
+    def gor(s):
+        return satir(3, s, on=0, arka=0xffffff)
+
+    gor("Ad[][][_][A][Git]")
+    tikla(c, 94, 153)
+    gor("Ad{|}[]")
+    for k in ("a", "c", "left", "b", "end", "backspace", "tab"):
+        tus_vur(c, k)
+    gor("Ad[ab]{|}")
+    for k in "p621v":
+        tus_vur(c, k)
+    _, ppm = gor("Ad[ab]{*****|}[_][A][Git]")
+    kaydet(ppm, ornek)
+    for k in ("tab", "spc", "tab", "down"):
+        tus_vur(c, k)
+    gor("Ad[ab][*****][x]{B}")
+    tus_vur(c, "tab", "shift")
+    gor("Ad[ab][*****]{x}[B]")
+    tus_vur(c, "ret")
+    satir(3, "POST OK", on=0, arka=0xffffff)
+    assert web.govde == b"ad=ab&p=p621v&k=on&s=B"
+    assert b"p621v" not in c.output()
+    assert not acik.ziyaretler and not yabanci.ziyaretler
+
+
 def kaydet(ppm, ornek):
     if ornek:
         with Image.open(ppm) as ekran:
@@ -107,7 +140,7 @@ def kaydet(ppm, ornek):
 
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok61-") as td:
-        sinama = {"stil": stil, "gonder": gonder}[kip]
+        sinama = {"stil": stil, "gonder": gonder, "alan": alan}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T3 QEMU", derleyici, kip, "OK", flush=True)

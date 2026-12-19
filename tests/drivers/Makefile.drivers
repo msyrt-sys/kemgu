@@ -3202,3 +3202,10 @@ dalga61-gonder:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_gonder_test.kem
 
 DALGA61_QEMU += gonder
+
+DALGA61_QEMU += alan
+
+.PHONY: dalga61-alan
+test-dalga61: dalga61-alan
+dalga61-alan:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_alan_test.kem

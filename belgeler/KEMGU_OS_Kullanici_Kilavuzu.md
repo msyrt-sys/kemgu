@@ -2250,7 +2250,11 @@ Sertifika doğrulanamazsa sayfa açılmaz. Okuyucu küçük HTML
 belgelerini gösterir. Sınırlar 4 KiB, 96 açılı ayraç (`<`)
 ve 512 bayt gömülü CSS. JavaScript çalışmaz.
 
-Göndermek için form düğmesine tıklayın. HTTPS sayfasından HTTP
+Formda bir alanı veya etiketini tıklayın. Tab ileri, Shift+Tab
+geri gider. Metinde oklar, Home, End, Backspace ve Delete çalışır.
+Boşluk işaretler, listede oklar seçer. Esc alanı bırakır.
+Göndermek için düğmeyi tıklayın veya Enter kullanın. Çok satırlı
+alanda Enter yeni satır açar. HTTPS sayfasından HTTP
 adresine geçişte uyarıyı Enter ile onaylayın veya Esc ile iptal edin.
 Parola yalnız HTTPS üzerinden POST ile gönderilebilir.
 

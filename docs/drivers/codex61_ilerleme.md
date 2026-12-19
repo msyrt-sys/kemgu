@@ -25,3 +25,14 @@ ardışık teslim takımı çalıştırılacak.
 ## 5 · Form gönderimi · 10.26 TSİ
 
 Python urlencode ve iki QEMU ile gerçek GET ve POST, HTTP onayı ve iptali, parola yasağı geçti. Esc bulgusu düzeltildi. HTTP parola koruması kaldırılınca çıkış 6. Köprü 266, kılavuz 111 konu ve envanter geçti.
+
+## Ara tam takım 5
+
+Spark, 611c2b93, 10.26–10.50 TSİ, 23 dk 58 sn, 265 kapı.
+`make -k -j10 --output-sync=target test_tumu_olcum`, make ve tee 0.
+Kart + 266 test, T3 5/5. Geçici dizin 0 → 0. 18 ATLANDI satırı
+(12 artımlı derleme, 5 düşük RAM, 1 açıklama). ARM ağ ve x86 boru süre uyarıları var. Tavanlar değişmedi.
+
+## 6 · Etkileşim · 10.53 TSİ
+
+QMP ekranında etiket tıklaması, Tab, Shift+Tab, düzenleme, kutu, liste ve Enter iki derleyicide geçti. Parola seri çıktıda yok. İmleç konumunu sola kaydırmak çıkış 2. Köprü 267. Kılavuz ve yardım güncel.
