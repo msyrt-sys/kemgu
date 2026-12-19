@@ -47,3 +47,5 @@ Bu koşumda bütçe uyarıları vardı. Tavanlar değişmedi. İkinci tam
   Seçici 76e98a8a · 2 hedef, rc=0 · 01.29
 - **E2** · UART1 GPIO32/33 QMP, UART1–5 sahte MMIO, pin komşuları, bölücüler, TX dolu/RX boş ve geçersiz seçim C/self geçti. Hatalı ALT kırmızı.
   Seçici f803d11e · 3 hedef, ilk süreç SIGTERM ile kesildi (143). Aynı tabanla tekrar rc=0 · 01.33
+- **14a** · İlk lint eski kapsamdan dolayı Makefile ve görev dosyasını reddetti. 67. dalga için kayıt yapıldı. 14 yasak örnek ve görev dosyasının yanlış commit ile karşılaştırılması reddedildi. Makefile yalnız bu görevde kabul edildi. Lint tekrar geçti.
+  Seçici d1909f6a · 2 hedef, rc=0 · 01.34
