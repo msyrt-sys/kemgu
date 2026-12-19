@@ -2256,6 +2256,11 @@ Notlar'da `notlar listele --markdown` kayıtlı metinlerdeki başlıkları,
 listeleri ve kalın vurguları terminalde biçimlendirir.
 
 Okuyucu'da Ctrl+L ile HTTP veya HTTPS adresi yazıp Enter'a basın.
+Ctrl+T yeni sekme açar, Ctrl+Tab sıradaki açık sekmeye geçer.
+Ctrl+W sekmeyi kapatır. Sonuncuyu kapatırsanız boş bir sekme kalır.
+En çok sekiz sekme açabilirsiniz. Her sekmenin gezinme geçmişi,
+yakınlaştırması ve kaydırma konumu ayrıdır. Sekme değiştirmeden önce
+yüklemenin tamamlanmasını bekleyin. Form alanları geçişte sıfırlanır.
 Bağlantıyı tıklayın, Alt+Sol ile geri ve Alt+Sağ ile ileri gidin.
 Yukarı ve Aşağı tuşları veya fare tekerleği sayfayı kaydırır.
 Geniş sayfada Sol ve Sağ yatay kaydırır. Form alanındaysanız

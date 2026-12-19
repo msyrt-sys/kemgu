@@ -87,3 +87,7 @@ yeniden geçti. Korunan ortak blok kaynağı değişmedi.
 ## 11 · 17.05
 
 C ve self ile kutu konak ve QMP piksel kâhinleri, dalga59-css ve dalga61-stil geçti. Kesik uzunluğu 3 yerine 4 kat olunca fark (4, 20, 132, 68), rc 1.
+
+## 12 · 17.05
+
+İki derleyici, iki sayfa, kaydırma, geri ve ağ isteği yapmadan geçiş. Sekiz yuva doluyken dokuzuncu reddedildi. Kaydırmayı sıfırlayan mutasyonda Konu 1 görünmedi, rc 1. Kılavuz ve yardım yenilendi.

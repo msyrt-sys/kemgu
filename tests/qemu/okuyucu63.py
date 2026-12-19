@@ -11,6 +11,10 @@ from dalga62 import Sunucu as Temel, yazi, dogrula, kaydet
 
 class Sunucu(Temel):
     def do_GET(self):
+        if self.path == '/uzun':
+            return self.yanit(''.join(f'<p>Konu {j}</p>' for j in range(28)))
+        if self.path in ('/bir', '/iki'):
+            return self.yanit('<p>İlk</p>' if self.path == '/bir' else '<p>Diğer</p>')
         if self.path == '/kutu':
             return self.yanit("<p>Baş</p><div style='width:112px;margin:4px;padding:6px;"
                               "border:2px dashed blue;color:red;background-color:yellow;"
@@ -44,9 +48,42 @@ def kutu(c, git, satir, acik, web, yabanci, ornek):
     dogrula(ppm, tam, ornek)
 
 
+def sekme(c, git, satir, acik, web, yabanci, ornek):
+    def oku(metin):
+        return satir(3, metin, on=0, arka=0xffffff)
+
+    git('https://dalga39.test/bir')
+    oku('İlk')
+    git('https://dalga39.test/uzun')
+    oku('Konu 0')
+    tus_vur(c, 'down')
+    oku('Konu 1')
+    tus_vur(c, 't', 'ctrl')
+    satir(0, 'Sekme 2 ', arka=0x285482)
+    git('https://dalga39.test/iki')
+    oku('Diğer')
+    tus_vur(c, 'tab', 'ctrl')
+    _, ppm = oku('Konu 1')
+    kaydet(ppm, ornek)
+    assert web.ziyaretler == ['/bir', '/uzun', '/iki'], web.ziyaretler
+    tus_vur(c, 'left', 'alt')
+    oku('İlk')
+    tus_vur(c, 'w', 'ctrl')
+    oku('Diğer')
+    for no in (1, 3, 4, 5, 6, 7, 8):
+        tus_vur(c, 't', 'ctrl')
+        satir(0, f'Sekme {no} ', arka=0x285482)
+    tus_vur(c, 't', 'ctrl')
+    satir(2, 'Sekme sınırı 8')
+    tus_vur(c, 'tab', 'ctrl')
+    satir(0, 'Sekme 1 ', arka=0x285482)
+    tus_vur(c, 'tab', 'ctrl')
+    oku('Diğer')
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir='build', prefix='ok63-') as td:
-        sinama = {'kutu': kutu}[kip]
+        sinama = {'kutu': kutu, 'sekme': sekme}[kip]
         ayar = {}
         kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b'okuyucu', **ayar)
