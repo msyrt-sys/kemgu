@@ -117,29 +117,38 @@ class Sayfalar(BaseHTTPRequestHandler):
         pass
 
 
-def kos(w, derleyici, kaynak, ornek):
+def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, menu=b'tarayici'):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masaustu, indir = w / 'masaustu.elf', w / 'indir.elf'
     derle(derleyici, kaynak, masaustu)
     istemci = Path('test/kullanici/indir.kem')
     if os.environ.get('DALGA48_YON_MUTASYON') == '1':
         metin = istemci.read_text(encoding='utf-8')
-        assert metin.count('iken yon<=5') == metin.count('eğer yon==5') == 1
+        assert metin.count('iken yon<=YON_SINIR') == metin.count('eğer yon==YON_SINIR') == 1
         istemci = w / 'indir.kem'
-        istemci.write_text(metin.replace('iken yon<=5', 'iken yon<=6').replace('eğer yon==5', 'eğer yon==6'),
+        istemci.write_text(metin.replace('iken yon<=YON_SINIR', 'iken yon<=YON_SINIR+1').replace('eğer yon==YON_SINIR', 'eğer yon==YON_SINIR+1'),
                            encoding='utf-8')
     derle(derleyici, istemci, indir)
     with ExitStack() as yigin:
         tls, kok = tls_hazirla(w)
-        web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), Sayfalar))
-        acik_web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), Sayfalar))
+        web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), sunucu_sinifi))
+        acik_web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), sunucu_sinifi))
         dns = yigin.enter_context(socketserver.TCPServer(('127.0.0.1', 0), DNS))
         web.ziyaretler = []
         acik_web.ziyaretler = []
         acik_web.yon_portlari = {}
         acik_web.dur = threading.Event()
         web.socket = tls.wrap_socket(web.socket, server_side=True)
-        for sunucu in (web, acik_web, dns):
+        sunucular = [web, acik_web, dns]
+        if sinama:
+            # İkinci zincirin kökü konuğun güven deposunda yok.
+            (w/'ikinci').mkdir()
+            yabanci_tls, _ = tls_hazirla(w/'ikinci')
+            yabanci = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), sunucu_sinifi))
+            yabanci.socket = yabanci_tls.wrap_socket(yabanci.socket, server_side=True)
+            yabanci.ziyaretler = []
+            sunucular.append(yabanci)
+        for sunucu in sunucular:
             isci = threading.Thread(target=sunucu.serve_forever)
             isci.start()
             yigin.callback(isci.join)
@@ -147,9 +156,11 @@ def kos(w, derleyici, kaynak, ornek):
         yigin.callback(acik_web.dur.set)
         fwd = ''.join(f',guestfwd=tcp:{IP}:{p}-cmd:nc -N 127.0.0.1 {q}' for p, q in
                       ((443, web.server_port), (80, acik_web.server_port), (53, dns.server_address[1])))
+        if sinama:
+            fwd += f',guestfwd=tcp:{IP}:444-cmd:nc -N 127.0.0.1 {yabanci.server_port}'
         usb, nvme, sata = imajlar(w, {indir.name: indir.read_bytes()},
                                  guven_pem=kok, masaustu=masaustu.read_bytes(),
-                                 masa_menu=b'tarayici\nterminal\nkapat\n')
+                                 masa_menu=menu+b'\nterminal\nkapat\n')
         ag = ('-netdev', f'user,id=n0,restrict=on{fwd}', '-device', 'e1000,netdev=n0')
         with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800),
                   ag_aygitlari=ag, seri_baglanti=True, cpu_modeli='max,+rdrand') as (q, p, dosya):
@@ -171,6 +182,8 @@ def kos(w, derleyici, kaynak, ornek):
                 tus_vur(c, 'f1', 'alt')
                 tus_vur(c, 'ret')
                 satir(2, 'Ctrl+L ile HTTP veya HTTPS adresi girin')
+                if sinama is not None:
+                    return sinama(c, git, satir, acik_web, web, yabanci, ornek)
                 tus_vur(c, 'b', 'ctrl')
                 satir(2, 'Yer imleri')
                 satir(3, 'Henüz kayıt yok')

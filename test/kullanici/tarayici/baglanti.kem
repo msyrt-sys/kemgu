@@ -132,3 +132,21 @@ genel işlev baglar(d: Belge, taban: metin) -> Baglar {
     }
     ver r;
 }
+
+// Ağ isteğinde parça gönderilmez. İlk adres mutlak olmak zorunda.
+// HTTPS yanıtından gelen Location güvenli taşımanın dışına çıkamaz.
+genel işlev istek_adresi(s: metin) -> metin {
+    eğer değil uygun_url(s) { ver ""; }
+    değişken i: tam32 = bulgu(s,58);
+    eğer i != 4 ve i != 5 { ver ""; }
+    değişken u: metin = mutlak(metin_birlestir(kucuk(metin_kes(s,0,i)),kalan(s,i)));
+    eğer metin_uzunluk(u) > URL_BOY { ver ""; }
+    ver metin_kes(u,0,bulgu(u,35));
+}
+
+genel işlev yon_adresi(u: HttpUrl, konum: metin) -> metin {
+    eğer metin_uzunluk(konum) == 0 { ver ""; }
+    değişken s: metin = istek_adresi(adres_coz(metin_birlestir(kok(u),u.yol),konum));
+    eğer u.tls ve (metin_uzunluk(s) < 8 veya değil metin_esit(metin_kes(s,0,8),"https://")) { ver ""; }
+    ver s;
+}

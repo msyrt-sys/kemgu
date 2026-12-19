@@ -1,0 +1,27 @@
+kullan drivers::ekran::yuzey::{ yuzey_bagla };
+kullan drivers::ekran::font_tr16::{ font_tr16 };
+kullan drivers::ekran::psf::{ psf_coz };
+kullan test::kullanici::tarayici::dom::{ Belge, belge };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::stil::{ Stiller, hesapla };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles };
+kullan test::kullanici::tarayici::boya::{ rgb, ciz };
+
+işlev main() -> tam32 {
+    // Python int("aabbcc",16). Boş hedef hiçbir piksel yazımına izin vermez.
+    eğer rgb("#abc") != 11189196 veya rgb("#aabbcc") != rgb("#abc") { ver 1; }
+    eğer rgb("transparent") != -1 veya rgb("navy") != 128 { ver 2; }
+    değişken d: Belge = belge(baytlar("<p>ABC</p><p>DE</p><p>F</p>"));
+    değişken r: Stiller = hesapla(d,css(baytlar("p{background-color:gray}")));
+    değişken p: Plan = yerles(d,r,128);
+    eşleş psf_coz(font_tr16()) {
+        hata(e) => { ver 3; }
+        tamam(f) => {
+            değişken n: tam32 = ciz(yuzey_bagla(0,0,0,0,0),p,r,f,16,16);
+            yazdir_tam(n);
+            eğer n != 2 { ver 4; }
+        }
+    }
+    ver 0;
+}

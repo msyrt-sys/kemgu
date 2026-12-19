@@ -62,7 +62,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/kaydirma` | 2 | sifir_bolme, u045_tavan |
 | `test/kullanici` | 111 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+105) |
 | `test/kullanici/parcalar` | 111 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+105) |
-| `test/kullanici/tarayici` | 2 | chatgpt_kopru, u045_tavan |
+| `test/kullanici/tarayici` | 112 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+106) |
 | `test/lex_korpus` | 4 | dizi_sinir_test, lexer_diff, self_driver, u045_tavan |
 | `test/moduller` | 4 | alan_uyari, birim, checker_diff, modul_codegen |
 | `test/moduller/f005/sag` | 119 | alan_uyari, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+113) |

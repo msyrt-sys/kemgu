@@ -1,0 +1,97 @@
+kullan test::kullanici::tarayici::butce::{ EN, BOY };
+
+genel yapı Kenar { genel ust: tam32; genel sag: tam32; genel alt: tam32; genel sol: tam32; }
+genel yapı Alan { genel x: tam32; genel y: tam32; genel g: tam32; genel h: tam32; }
+genel yapı Blok {
+    genel dis: Alan; genel ic: Alan; genel cizgi: Kenar;
+    genel alt: tam32; genel pay: tam32; genel tani: tam32;
+}
+
+genel işlev kis(v: tam32, n: tam32) -> tam32 {
+    eğer v < 0 { ver 0; }
+    eğer v > n { ver n; }
+    ver v;
+}
+
+// Yalnız T1'in doğruladığı ölçüler. -1 auto, -2 kırpılan negatif pay.
+genel işlev piksel(s: metin, en: tam32) -> tam32 {
+    eğer metin_esit(s,"auto") { ver -1; }
+    eğer metin_esit(s,"thin") { ver 1; }
+    eğer metin_esit(s,"medium") { ver 3; }
+    eğer metin_esit(s,"thick") { ver 5; }
+    değişken v: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken c: tam32 = metin_bayt(s,i) olarak tam32;
+        eğer c == 45 { ver -2; }
+        eğer c == 37 { ver v*en/100; }
+        eğer c < 48 veya c > 57 { ver v; }
+        v = v*10+c-48;
+        i = i+1;
+    }
+    ver v;
+}
+
+işlev kenarlar(s: metin, en: tam32) -> Kenar {
+    değişken a: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    değişken bas: tam32 = 0;
+    iken i <= metin_uzunluk(s) {
+        eğer i == metin_uzunluk(s) veya metin_bayt(s,i) == 32 {
+            dizi_ekle(a,piksel(metin_kes(s,bas,i-bas),en));
+            bas = i+1;
+        }
+        i = i+1;
+    }
+    değişken n: tam32 = dizi_boyut(a);
+    değişken k: Kenar = Kenar { ust:a[0], sag:a[1%n], alt:a[2%n], sol:a[1%n] };
+    eğer n == 4 { k.sol = a[3]; }
+    ver k;
+}
+
+genel işlev blok(s: Dizi<metin>, x: tam32, y: tam32, en: tam32, once: tam32, anonim: mantıksal) -> Blok {
+    değişken z: Kenar = Kenar { ust:0, sag:0, alt:0, sol:0 };
+    değişken m: Kenar = z;
+    değişken p: Kenar = z;
+    değişken b: Kenar = z;
+    değişken g: tam32 = -1;
+    değişken tani: tam32 = 0;
+    eğer değil anonim {
+        m = kenarlar(s[7],en);
+        p = kenarlar(s[8],en);
+        b = kenarlar(s[9],en);
+        g = piksel(s[10],en);
+        eğer m.ust < -1 veya m.alt < -1 veya m.sol < -1 veya m.sag < -1 { tani = 1; }
+    }
+    // Taşan kutu sağdan kırpılır. Komşu dikey payların büyüğü kullanılır.
+    değişken sol: tam32 = kis(m.sol,en);
+    değişken yan: tam32 = p.sol+p.sag+b.sol+b.sag;
+    değişken bos: tam32 = en-sol-kis(m.sag,en)-yan;
+    eğer bos < 0 { tani = tani+1; bos = 0; }
+    eğer g > bos { tani = tani+1; }
+    eğer g < 0 veya g > bos { g = bos; }
+    eğer m.sol == -1 {
+        sol = bos-g;
+        eğer m.sag == -1 { sol = sol/2; }
+    }
+    eğer m.ust > once { once = m.ust; }
+    y = y+once;
+    eğer y > BOY { y = BOY; tani = tani+1; }
+    değişken dis: Alan = Alan { x:x+sol, y:y, g:kis(g+yan,en-sol), h:0 };
+    değişken ic: Alan = Alan { x:dis.x+kis(b.sol+p.sol,dis.g), y:kis(y+b.ust+p.ust,BOY), g:g, h:0 };
+    ver Blok { dis:dis, ic:ic, cizgi:b, alt:p.alt+b.alt, pay:kis(m.alt,EN), tani:tani };
+}
+
+genel işlev bitir(b: Blok, son: tam32) -> Blok {
+    b.ic.h = kis(son-b.ic.y,BOY-b.ic.y);
+    eğer son+b.alt > BOY { b.tani = b.tani+1; }
+    b.dis.h = kis(son+b.alt-b.dis.y,BOY-b.dis.y);
+    ver b;
+}
+
+genel işlev dort(a: Alan) -> metin {
+    değişken s: metin = tam_metin(a.x olarak tam64);
+    s = metin_birlestir(s,metin_birlestir(",",tam_metin(a.y olarak tam64)));
+    s = metin_birlestir(s,metin_birlestir(",",tam_metin(a.g olarak tam64)));
+    ver metin_birlestir(s,metin_birlestir(",",tam_metin(a.h olarak tam64)));
+}

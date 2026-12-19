@@ -1,0 +1,20 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku, tikla };
+kullan drivers::uygulama::masa_menu::{ menu_coz, menu_ad, MENU_OKUYUCU };
+
+işlev main() -> tam32 {
+    değişken s: metin = "<style>p{padding:5px}</style><p><a href='../a'>X</a>Y";
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://x/b/c",100);
+    eğer dizi_boyut(a) != 1 { ver 1; }
+    eğer değil metin_esit(tikla(a[0],5,5),"https://x/a") { ver 2; }
+    eğer metin_uzunluk(tikla(a[0],13,5)) != 0 veya metin_uzunluk(tikla(a[0],5,21)) != 0 { ver 3; }
+    eşleş menu_coz("okuyucu") {
+        hata(e) => { ver 4; }
+        tamam(m) => { eğer m[0] != MENU_OKUYUCU veya değil metin_esit(menu_ad(m[0]),"Okuyucu") { ver 5; } }
+    }
+    iken metin_uzunluk(s) < 4097 { s = metin_birlestir(s,s); }
+    eğer dizi_boyut(oku(baytlar(s),"https://x/",100)) != 0 { ver 6; }
+    a = oku(baytlar("<a href='x'>a b</a> c"),"https://x/",100);
+    eğer değil metin_esit(tikla(a[0],8,0),"https://x/x") veya metin_uzunluk(tikla(a[0],24,0)) != 0 { ver 7; }
+    ver 0;
+}

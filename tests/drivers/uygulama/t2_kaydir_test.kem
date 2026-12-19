@@ -1,0 +1,12 @@
+kullan test::kullanici::tarayici::yerlesim::{ Plan, bos_plan, kaydir };
+
+işlev main() -> tam32 {
+    değişken p: Plan = bos_plan();
+    eğer kaydir(p,10,0,100) != 0 { ver 1; }
+    p.boy = 200;
+    eğer kaydir(p,50,149,2147483647) != 150 { ver 2; }
+    eğer kaydir(p,50,150,-2147483648) != 0 { ver 3; }
+    eğer kaydir(p,50,150,-32) != 118 { ver 4; }
+    eğer kaydir(p,400,150,10) != 0 { ver 5; }
+    ver 0;
+}

@@ -1,0 +1,14 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ Belge, belge };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::stil::{ hesapla };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles };
+
+işlev main() -> tam32 {
+    değişken d: Belge = belge(baytlar("<a href='x'><img alt='A&amp;B' src='y'></a><img><img alt=''><img hidden alt='H'><pre><code>Wi  i</code></pre>"));
+    değişken p: Plan = yerles(d,hesapla(d,css(baytlar(""))),128);
+    eğer dizi_boyut(p.harf) != 8 veya dizi_boyut(p.satir) != 2 { ver 1; }
+    eğer p.harf[1].kod != 38 veya p.harf[1].bag != 3 { ver 2; }
+    eğer p.harf[7].alan.x != 32 veya p.harf[4].alan.g != p.harf[3].alan.g { ver 3; }
+    ver 0;
+}

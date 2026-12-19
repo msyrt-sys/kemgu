@@ -1,0 +1,13 @@
+// Okuyucu T2. Yerleşimde bütün uzaklıklar tam piksel.
+genel sabit EN: tam32 = 4096;
+genel sabit BOY: tam32 = 65536;
+genel sabit PUNTO: tam32 = 64;
+genel sabit GLIF: tam32 = 32768;
+// Masaüstü süreci diğer pencerelerle 8 MiB yığını paylaşır.
+genel sabit PENCERE_BAYT: tam32 = 4096;
+genel sabit PENCERE_ETIKET: tam32 = 96;
+genel sabit PENCERE_CSS: tam32 = 512;
+genel sabit TUVAL_EN: tam32 = 536;
+genel sabit TUVAL_BOY: tam32 = 256;
+genel sabit YON_SINIR: tam32 = 5;
+genel sabit WEB_GECMIS: tam32 = 16;

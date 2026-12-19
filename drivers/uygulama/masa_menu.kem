@@ -20,6 +20,7 @@ genel sabit MENU_YARDIM: tam32 = 18;
 genel sabit MENU_GUNLUK: tam32 = 19;
 genel sabit MENU_ARSIV: tam32 = 20;
 genel sabit MENU_GUNCEL_GECMIS: tam32 = 21;
+genel sabit MENU_OKUYUCU: tam32 = 23;
 genel sabit MENU_LLVM: tam32 = 22;
 
 genel işlev menu_varsayilan() -> Dizi<tam32> {
@@ -33,6 +34,7 @@ genel işlev menu_ad(kimlik: tam32) -> metin {
     eğer kimlik==MENU_AYARLAR { ver "Ayarlar"; }
     eğer kimlik==MENU_HESAP { ver "Hesap makinesi"; }
     eğer kimlik==MENU_IZLEYICI { ver "Görev yöneticisi"; }
+    eğer kimlik==MENU_OKUYUCU { ver "Okuyucu"; }
     eğer kimlik==MENU_TARAYICI { ver "Metin tarayıcı"; }
     eğer kimlik==MENU_GALERI { ver "Resim galerisi"; }
     eğer kimlik==MENU_ARAMA { ver "Dosya arama"; }
@@ -68,6 +70,7 @@ işlev menu_kimlik(ad: metin) -> tam32 {
     eğer menu_esit(ad,"ayarlar") { ver MENU_AYARLAR; }
     eğer menu_esit(ad,"hesapla") { ver MENU_HESAP; }
     eğer menu_esit(ad,"izleyici") { ver MENU_IZLEYICI; }
+    eğer menu_esit(ad,"okuyucu") { ver MENU_OKUYUCU; }
     eğer menu_esit(ad,"tarayici") { ver MENU_TARAYICI; }
     eğer menu_esit(ad,"galeri") { ver MENU_GALERI; }
     eğer menu_esit(ad,"arama") { ver MENU_ARAMA; }
