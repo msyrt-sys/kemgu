@@ -13,7 +13,9 @@ EKRANLAR = KOK / 'docs/drivers/dalga43_ekranlar'
 SON_BOLUM = 18
 EK_ADEDI = 4
 SATIR = re.compile(r'^\| (?:\d+|Ek [1-4]) \|')
+GOREV_67 = 'otomasyon/chatgpt/CODEX_GOREV_67.md'
 GOREVLER = {
+    GOREV_67: 'dfba7f13',
     'otomasyon/chatgpt/CODEX_GOREV_43.md': 'ca320748',
     'otomasyon/chatgpt/CODEX_GOREV_44.md': '30871082',
     'otomasyon/chatgpt/CODEX_GOREV_45.md': '4d0aaac3',
@@ -49,7 +51,17 @@ def kapsam():
     izin = re.compile(r'^(?:test/kapi_haritasi\.tsv$|test/ornekler/[^/]+\.kem$|runtime/[^/]+\.kem$|'
                       r'(?:runtime/mimari|drivers|tests|test/kullanici|tools|belgeler|boot|docs)/)')
     korunan = {'runtime/kem_heap.kem', 'runtime/kem_tahliye.kem'}
+    # Pi kapısının Makefile kaydı yalnız 67. dalganın kapsamında.
+    # Görev dosyası da aşağıda ilk commit ile karşılaştırılır.
+    pi = GOREV_67 in fark
+    if pi:
+        yasak = re.compile(r'^(?:drivers/(?:usb/|kripto/|ag/(?:tls_|ssh_|gizli|i219\.kem$))|'
+                           r'tests/(?:.*/)?gizli|tools/gizli/|tests/drivers/ag/i219|'
+                           r'runtime/mimari/x86_67/kem_acpi_uefi\.kem$|'
+                           r'test/ornekler/kem_os_x86_blok_ortak\.kem$)')
+        korunan.update(yol for yol in fark if yasak.match(yol))
     disarida = [yol for yol in fark if yol not in GOREVLER and
+                not (pi and yol == 'Makefile') and
                 (yol in korunan or not izin.match(yol))]
     if disarida:
         raise ValueError(f'Kapsam dışı yollar {disarida}')
