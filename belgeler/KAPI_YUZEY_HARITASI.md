@@ -27,10 +27,11 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `drivers/ortak` | 150 | alan_uyari, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+144) |
 | `drivers/pci` | 135 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+129) |
 | `drivers/ps2` | 136 | alan_uyari, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+130) |
+| `drivers/rpi` | 2 | rpi, u045_tavan |
 | `drivers/ses` | 130 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+124) |
 | `drivers/sim` | 2 | chatgpt_kopru, u045_tavan |
 | `drivers/smp` | 131 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+125) |
-| `drivers/usb` | 136 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+130) |
+| `drivers/usb` | 137 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+131) |
 | `drivers/uygulama` | 134 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+128) |
 | `drivers/virtio` | 134 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+128) |
 | `drivers/zaman` | 134 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+128) |
@@ -101,6 +102,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `tests/drivers/ortak` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/pci` | 3 | bm_x86_pci16, chatgpt_kopru, u045_tavan |
 | `tests/drivers/ps2` | 2 | chatgpt_kopru, u045_tavan |
+| `tests/drivers/rpi` | 2 | rpi, u045_tavan |
 | `tests/drivers/sim` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/sinir` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/smp` | 3 | bm_x86_smp_kilit, chatgpt_kopru, u045_tavan |

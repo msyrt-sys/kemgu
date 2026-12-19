@@ -65,6 +65,8 @@ def agac(kart=3, *, ceviri=True, bellek=0x3c000000, spin=0xd8, ek=False, uyum=No
         bitir()
     bitir()
     aygit('timer', 'arm,armv8-timer')
+    if dort:
+        aygit('pcie@fd500000', 'brcm,bcm2711-pcie', 0, 0xfd500000, 0x9310)
     basla('soc')
     oz('#address-cells', hucre(1))
     oz('#size-cells', hucre(1))

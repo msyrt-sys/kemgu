@@ -100,6 +100,7 @@ def acilis(w, imaj):
 
 
 def sinama():
+    subprocess.run(['bash', 'otomasyon/chatgpt/dogrula.sh', 'tests/drivers/rpi/pcie_test.kem'], check=True)
     for kart in (3, 4):
         d = dugumler(agac(kart))
         assert d['/chosen']['stdout-path'].split(b':')[0].decode() in d
