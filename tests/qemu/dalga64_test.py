@@ -27,5 +27,34 @@ class Profil(unittest.TestCase):
         self.assertEqual(profil.izle(["true"])["rc"], 0)
 
 
+class Tarama(unittest.TestCase):
+    def test_onkosul(self):
+        from make_tarifleri import Tarif
+        from uzun_once import tarama_sirasi
+        t = Tarif((), 1, "true")
+        ilk = "calistir_ilk"
+        d = {ilk: t, "grup": Tarif((ilk, "calistir_ikinci"), 0, ""),
+             "calistir_ikinci": t, "calistir_son": t}
+        s = tarama_sirasi(d, [ilk, "grup", "calistir_son"], 2)
+        self.assertIn("calistir_son: | _kemgu_tarama_2", s)
+        self.assertNotIn(ilk, s)
+        self.assertNotIn("grup", s)
+
+    def test_kirmizi_korunur(self):
+        from tempfile import TemporaryDirectory
+        from make_tarifleri import Tarif
+        from uzun_once import tarama_sirasi
+        import subprocess
+        t = {f"calistir_{i}": Tarif((), 1, "true") for i in range(8)}
+        with TemporaryDirectory(dir=KOK/"build") as w:
+            p = Path(w)/"deney.mk"
+            p.write_text(" ".join(t) + ":\n\t@echo $@\n\t@test $@ != calistir_1\n"
+                         + tarama_sirasi(t, t, 2), encoding="utf-8")
+            r = subprocess.run(["make", "--no-print-directory", "-f", str(p), "-j2", "-k", *t],
+                               cwd=w, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2)
+            self.assertCountEqual(r.stdout.split(), t.keys())
+
+
 if __name__ == "__main__":
     unittest.main()
