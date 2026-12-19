@@ -290,7 +290,27 @@ def dayaniklilik(w, args):
     fsck(w, usb[1], 'dayaniklilik')
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik}
+def durum(w, args):
+    import re
+    from surec_imaj import imajlar
+    usb, nvme, sata = imajlar(w, {})
+    with boot(w, usb[0], nvme, sata, **KAPALI) as (q, p, s):
+        c = acilis_konsolu(w, q, p, s)
+        assert b'HATA' in komut(c, 'sistem yok')
+        ilk = 0
+        for _ in range(2):
+            bos = c.bos_cerceve()
+            veri = komut(c, 'sistem durum')
+            m = re.search(rb'CALISMA ms (\d+)\nSAYFA bos kullanilan tepe (\d+) (\d+) (\d+)', veri)
+            assert m, veri
+            ms, serbest, kullanim, tepe = map(int, m.groups())
+            assert ms > ilk and serbest == bos and 0 < kullanim <= tepe, (veri, bos)
+            ilk = ms
+            assert b'KAYNAK surec fd soket 0 0 0' in veri
+            assert b'AG rx tx dusen 0 0 0' in veri and b'SON COKME yok' in veri
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum}
 
 
 def main():

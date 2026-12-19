@@ -2903,6 +2903,62 @@ işlev kd_bos_bayt(d: &değişken KabukDisk,k: KabukBag) -> sonuç<tam64,metin> 
         eşleş r { hata(e) => { ver hata(e); } tamam(n) => { ver tamam(n*birim); } }
     }
 }
+// Komut sınırlarında gözlenen en yüksek fiziksel çerçeve kullanımı.
+küresel değişken kd_tepe_sayfa: tam64=0;
+işlev kd_sayfa_ornekle() {
+    eğer değil uefi_mi() { ver; }
+    değişken c: CerceveAyirici=uefi_ayirici_al();
+    değişken n: tam64=(c.toplam olarak tam64)-(uefi_bos_say() olarak tam64);
+    güvensiz { eğer n>kd_tepe_sayfa { kd_tepe_sayfa=n; } }
+}
+işlev kd_sistem_durum(d: &değişken KabukDisk,p: &değişken KsKabukSureci) -> sonuç<mantıksal,metin> {
+    eğer değil uefi_mi() { ver hata("sistem: UEFI gerekli"); }
+    değişken sure: tam64=kem_tik_oku()*10;
+    değişken rx: tam64=0; değişken tx: tam64=0; değişken dusen: tam64=0;
+    değişken bos: tam64=uefi_bos_say() olarak tam64;
+    değişken c: CerceveAyirici=uefi_ayirici_al();
+    değişken kullanilan: tam64=(c.toplam olarak tam64)-bos;
+    değişken tepe: tam64=kullanilan;
+    değişken soket: tam64=0;
+    güvensiz {
+        eğer kap_tsc_ms>0 ve kap_tsc_bas>0 { sure=(bm_tsc_oku()-kap_tsc_bas)/kap_tsc_ms; }
+        eğer kd_tepe_sayfa>tepe { tepe=kd_tepe_sayfa; }
+        rx=ag_rx_sayi; tx=ag_tx_sayi; dusen=ag_atilan;
+        değişken i: tam32=0;
+        iken sk_alan!=0 ve i<SK_ADET {
+            eğer kxm_o64(sk_alan+SK_ADIM*(i olarak tam64))!=0 { soket=soket+1; }
+            i=i+1;
+        }
+    }
+    değişken surec: tam64=0; değişken fdler: tam64=0; değişken y: tam64=0;
+    iken y<KXS_YUVA_ADEDI {
+        eğer ks_durum(y)!=KXS_BOS ve değil ks_bitti(ks_durum(y)) {
+            surec=surec+1;
+            değişken bag: KsvBaglam=dizi_al(p.baglamlar,y olarak tam32);
+            için fd: bag.fds { eğer fd.acik { fdler=fdler+1; } }
+        }
+        y=y+1;
+    }
+    ekran_cift_yaz(kd_tamsayi("CALISMA ms",sure));
+    ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("SAYFA bos kullanilan tepe",bos),kullanilan),tepe));
+    ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("KAYNAK surec fd soket",surec),fdler),soket));
+    ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("AG rx tx dusen",rx),tx),dusen));
+    değişken son: metin="yok";
+    değişken no: tam32=kd_tani_esp(d,doğru);
+    eğer no>=0 {
+        değişken yol: KabukYol=KabukYol {indeks:no,yol:"/EFI/KEMGU/PANIK.TXT"};
+        eşleş kv_tum(d,yol,4096) { hata(e)=>{} tamam(b)=>{
+            eğer dizi_boyut(b)==4096 ve imza_esit(b,0,"PANIK") ve oku_u8(b,5)==10 {
+                değişken n: tam32=6;
+                iken n<262 ve oku_u8(b,n)!=10 { n=n+1; }
+                son=utf8_kodla(utf8_bayt_coz(b,6,n-6));
+            }
+        } }
+    }
+    ekran_cift_yaz(metin_birlestir("SON COKME ",son));
+    ver tamam(doğru);
+}
+
 işlev kd_bilgi(d: &değişken KabukDisk,indeks: tam32,us: mantıksal) -> sonuç<mantıksal,metin> {
     değişken sure: tam64 = kem_tik_oku()*10;
     güvensiz { eğer kap_tsc_ms > 0 ve kap_tsc_bas > 0 { sure=(bm_tsc_oku()-kap_tsc_bas)/kap_tsc_ms; } }
@@ -12073,6 +12129,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"ext2_buyut") { ver kd_ext2_buyut(d,arg); }
     eğer bm_esit(cmd,"bolumle") { ver kd_bolumle(d,arg); }
+    eğer bm_esit(cmd,"sistem") {
+        eğer bm_esit(arg,"durum") { ver kd_sistem_durum(d,p); }
+        ver hata("sistem durum");
+    }
     eğer bm_esit(cmd,"cokme") {
         eğer değil bm_esit(arg,"rapor") { ver hata("cokme rapor"); }
         ver kd_cokme_rapor(d);
@@ -12925,6 +12985,7 @@ işlev ke_giris_panel(ke: &KabukEkran,satir: SatirDuzenleyici,parola: mantıksal
 
 işlev ke_kabuk_hazir(ke: &değişken KabukEkran,d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir: SatirDuzenleyici) {
     ke_istem_yenile(ke,d,p);
+    kd_sayfa_ornekle();
     ekran_cift_yaz("KABUK_HAZIR");
     ke_ciz(ke); ke_girdi(ke,satir);
     eğer d.uid<0 { ke_giris_panel(ke,satir,yanlış); }
