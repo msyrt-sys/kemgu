@@ -2304,6 +2304,8 @@ Geniş sayfada Sol ve Sağ yatay kaydırır. Form alanındaysanız
 Sertifika doğrulanamazsa sayfa açılmaz. Okuyucu küçük HTML
 belgelerini gösterir. Sınırlar 4 KiB, 96 açılı ayraç (`<`)
 ve 512 bayt gömülü CSS. JavaScript çalışmaz.
+Yukarı ve aşağı okları veya fare tekerleği önce görünür bir
+kaydırma kutusunu, sınırda sayfayı kaydırır.
 
 Formda bir alanı veya etiketini tıklayın. Tab ileri, Shift+Tab
 geri gider. Metinde oklar, Home, End, Backspace ve Delete çalışır.

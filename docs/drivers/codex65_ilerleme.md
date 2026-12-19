@@ -32,3 +32,16 @@ Her seçici önceki bölümün son commit'ini taban alır.
   Seçici 2 hedef, rc=0 · 21.36
 
 - **10** · dalga65-sol rc=0. Sahte FIFO ve günlükte 6 test. Günlüğün başına dönünce eski hazır satırı kabul edildi, test_bayat_satir rc=1.
+  Seçici 4 hedef, rc=0 · 21.38
+
+## Ara tam takım 10
+
+`make -k -j10 --output-sync=target test_tumu_olcum` · c3c308bc · rc=0.
+265 ölçülen kapı, duvar 21 dk 01 sn, kapı toplamı 3 sa 28 dk 34 sn.
+Yeni geçici dizin 0. Günlükte 18 büyük harfli ATLANDI, `grep -ic atlandı` ile 46 satır.
+ARM ağ ve x86 boru süre bütçelerini aştı. Bu iki uyarı kapı hatası üretmedi.
+Takım sürerken T6 ve ek havuz denemeleri ayrı kaynak kopyasında yapıldı.
+
+## Okuyucu ve teslim
+
+- **11** · T6 CSS. C ve self-host ile konak ve QMP pikselleri geçti. Üç kutu, göreli ve mutlak konum, yarım glif, iç kutuda aşağı ve yukarı kaydırma. Sabit genişlik toplamını sıfırlayınca yerleşim testi rc=1.

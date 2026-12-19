@@ -13,7 +13,8 @@ kullan test::kullanici::tarayici::dis::{ ayni, Paket, paket_ac };
 kullan test::kullanici::tarayici::sinir::{ BAYT, URL_BOY };
 kullan test::kullanici::tarayici::okuma::{ Odak, odak_sonraki, bag_hedef, bag_sec, Okuma, oku_ayrinti, yakinlastir, dayanak, dayanak_y, tikla, goruntu, yatay };
 kullan test::kullanici::tarayici::butce::{ KAYIT_BAYT, PANO_BAYT, ARAMA_BAYT, CEREZ_ADET, CEREZ_BAYT, TUVAL_EN, TUVAL_BOY, WEB_GECMIS };
-kullan test::kullanici::tarayici::yerlesim::{ kaydir };
+kullan test::kullanici::tarayici::yerlesim::{ kaydir, gorulur, ic_kaydir };
+kullan test::kullanici::tarayici::blok::{ Alan };
 kullan drivers::ekran::yuzey::{ Yuzey,yuzey_alan_adresi,yuzey_bagla,yuzey_satir,yuzey_satir_kodu,yuzey_satir_ac,yuzey_yaz,yuzey_oku,yuzey_doldur,yuzey_kopyala };
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_ac, zip_yaz };
 kullan drivers::fs::gzip::{ deflate_yaz_sinir };
@@ -4505,7 +4506,8 @@ işlev web_fare(t: &değişken MasaTerminal,x: tam32,y: tam32,px: tam32,py: tam3
         eğer dizi_boyut(t.web.okuma)>0 ve py>=0 ve py<t.web.yuk {
             px=px+t.web.sol_kay; t.web.bag_odak= -1;
             için h: t.web.okuma[0].plan.harf {
-                eğer px>=h.alan.x ve px<h.alan.x+h.alan.g ve py+t.web.kaydir>=h.alan.y ve py+t.web.kaydir<h.alan.y+h.alan.h {
+                değişken a: Alan=gorulur(t.web.okuma[0].plan,h);
+                eğer px>=a.x ve px<a.x+a.g ve py+t.web.kaydir>=a.y ve py+t.web.kaydir<a.y+a.h {
                     eğer h.bag < -1 { web_ayrinti(t,h.bag); web_ciz(t); ver; }
                     değişken sec: tam32= -1;
                     eğer dizi_boyut(t.web.form.alan)>0 { sec=odak_bul(belge(t.web.kaynak),t.web.form,h.no); }
@@ -4551,7 +4553,9 @@ işlev web_fare(t: &değişken MasaTerminal,x: tam32,y: tam32,px: tam32,py: tam3
 işlev web_kaydir(t: &değişken MasaTerminal,adim: tam32) {
     eğer t.web.panel!=0 { web_panel_kaydir(t,adim); }
     değilse eğer dizi_boyut(t.web.okuma)>0 {
-        t.web.kaydir=kaydir(t.web.okuma[0].plan,t.web.yuk,t.web.kaydir,adim*16);
+        eğer değil ic_kaydir(t.web.okuma[0].plan,t.web.kaydir,t.web.yuk,adim*16) {
+            t.web.kaydir=kaydir(t.web.okuma[0].plan,t.web.yuk,t.web.kaydir,adim*16);
+        }
     } değilse { t.web.kaydir=masa_ust(0,masa_alt(web_son_satir(t),t.web.kaydir+adim)); }
     web_ciz(t);
 }

@@ -6,16 +6,24 @@ kullan test::kullanici::tarayici::html::{ bul, nitelik };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::kutu::{ Kutu, agac };
 kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar, ara };
-kullan test::kullanici::tarayici::blok::{ Alan, Blok, Kenar, blok, bitir, kis, piksel };
+kullan test::kullanici::tarayici::blok::{ Alan, Blok, Kenar, blok_olcu, bitir, kis, piksel };
 kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO, RESIM_KENAR, BANT, TABLO_KAT, SEKME };
 
+// Kırpma zincirindeki indisler yerleşim planının ömrüyle sınırlıdır.
+genel yapı Tasma {
+    genel ust: tam32; genel alan: Alan; genel kay: tam32; genel son: tam32;
+}
+genel yapı Kesit { genel alan: Alan; genel kay: tam32; }
+
 genel yapı Harf {
+    genel kirp: tam32;
     genel kod: tam32; genel alan: Alan; genel no: tam32;
     genel bag: tam32; genel kalin: mantıksal;
 }
-genel yapı Zemin { genel son: tam32; genel no: tam32; genel kutu: Blok; }
+genel yapı Zemin { genel kirp: tam32; genel son: tam32; genel no: tam32; genel kutu: Blok; }
 genel yapı Aralik { genel ilk: tam32; genel bit: tam32; }
 genel yapı Plan {
+    genel tasma: Dizi<Tasma>;
     genel odak: tam32; genel en: tam32; genel sol: tam32; genel bant: Dizi<Aralik>;
     genel bas: tam32; genel son: tam32;
     genel resimler: Dizi<Resim>;
@@ -23,7 +31,7 @@ genel yapı Plan {
     genel boy: tam32; genel tani: tam32; genel adim: tam32;
 }
 genel işlev bos_plan() -> Plan {
-    ver Plan { odak:-1, en:0, sol:0, bant:[], bas:-1, son:-1, resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
+    ver Plan { tasma:[], odak:-1, en:0, sol:0, bant:[], bas:-1, son:-1, resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
 }
 yapı Akim {
     x: tam32; y: tam32; en: tam32; bas: tam32; gen: tam32; yuk: tam32;
@@ -31,6 +39,7 @@ yapı Akim {
     hiz: metin; ara_en: tam32;
 }
 yapı Is {
+    kirp: tam32; ata: Alan;
     d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan; im: Dizi<metin>; kat: tam32; okuyucu: mantıksal; sutun: Dizi<tam32>;
 }
 
@@ -87,7 +96,7 @@ işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_e
                 eğer kir ve f.gen+g > son { satir_bitir(&değişken t.p,f); }
                 eğer f.gen+g <= son ve f.y < BOY {
                     değişken a: Alan = Alan { x:f.gen, y:0, g:g, h:h };
-                    dizi_ekle(t.p.harf,Harf { kod:32, alan:a, no:no, bag:bag, kalin:kalin });
+                    dizi_ekle(t.p.harf,Harf { kirp:t.kirp, kod:32, alan:a, no:no, bag:bag, kalin:kalin });
                     f.gen = f.gen+g;
                     eğer f.yuk < h { f.yuk = h; }
                 }
@@ -112,7 +121,7 @@ işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_e
             eğer bag >= 0 ve f.ara_en > 0 ve son_harf >= f.bas ve t.p.harf[son_harf].bag == bag
                 ve f.gen+f.ara_en+g <= son {
                 değişken bos: Alan = Alan { x:f.gen, y:0, g:f.ara_en, h:h };
-                dizi_ekle(t.p.harf,Harf { kod:32, alan:bos, no:no, bag:bag, kalin:kalin });
+                dizi_ekle(t.p.harf,Harf { kirp:t.kirp, kod:32, alan:bos, no:no, bag:bag, kalin:kalin });
             }
             eğer f.gen+f.ara_en <= son { f.gen = f.gen+f.ara_en; }
             f.ara_en = 0;
@@ -123,7 +132,7 @@ işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_e
                 eğer sabit_en < 0 { son = f.en; }
                 eğer h > f.yuk { f.yuk = h; }
                 değişken a: Alan = Alan { x:f.gen, y:0, g:g, h:h };
-                dizi_ekle(t.p.harf,Harf { kod:k[i], alan:a, no:no, bag:bag, kalin:kalin });
+                dizi_ekle(t.p.harf,Harf { kirp:t.kirp, kod:k[i], alan:a, no:no, bag:bag, kalin:kalin });
                 f.gen = f.gen+g; i = i+1;
             }
         }
@@ -178,14 +187,14 @@ işlev resim_yerlestir(t: &değişken Is, f: &değişken Akim, no: tam32, gen: t
                         eğer metin_esit(yon,"left") { f.x = f.x+g; }
                         değilse { sol = f.x+f.en-g; }
                         değişken kutu: Alan = Alan { x:sol, y:f.y, g:g, h:h };
-                        dizi_ekle(t.p.harf,Harf { kod:-1-i, alan:kutu, no:no, bag:bag, kalin:yanlış });
+                        dizi_ekle(t.p.harf,Harf { kirp:t.kirp, kod:-1-i, alan:kutu, no:no, bag:bag, kalin:yanlış });
                         f.bas = dizi_boyut(t.p.harf); f.en = f.en-g;
                         f.yan_bit = kis(f.y+h,BOY); ver;
                     }
                     t.p.tani = t.p.tani+1;
                 }
                 değişken a: Alan = Alan { x:f.gen+f.ara_en, y:0, g:g, h:h };
-                dizi_ekle(t.p.harf,Harf { kod:-1-i, alan:a, no:no, bag:bag, kalin:yanlış });
+                dizi_ekle(t.p.harf,Harf { kirp:t.kirp, kod:-1-i, alan:a, no:no, bag:bag, kalin:yanlış });
                 f.gen = a.x+g; f.ara_en = 0;
                 eğer f.yuk < h { f.yuk = h; }
                 ver;
@@ -198,13 +207,48 @@ işlev resim_yerlestir(t: &değişken Is, f: &değişken Akim, no: tam32, gen: t
 }
 
 // Kutular ön sırada. Her çağrı kendi alt ağacını tek geçişte tüketir.
+işlev kayma(s: metin) -> tam32 {
+    eğer metin_bayt(s,0)==45 { ver 0-piksel(metin_kes(s,1,metin_uzunluk(s)-1),0); }
+    ver piksel(s,0);
+}
+
+// Kardeşlerin açık genişliklerini ayır. Kalanı auto öğeler paylaşır.
+// Sabit genişlikler taşarsa hepsi aynı oranda küçülür.
+yapı Esnek { adet: tam32; sabitler: tam32; bos: tam32; }
+işlev esnek_olcu(t: &Is,ilk: tam32,en: tam32) -> Esnek {
+    değişken r: Esnek=Esnek {adet:0,sabitler:0,bos:en};
+    değişken i: tam32=ilk+1;
+    iken i<dizi_boyut(t.a) ve t.a[i].ust>=ilk {
+        değişken c: Kutu=t.a[i];
+        eğer c.ust==ilk ve c.kaynak>=0 ve değil metin_esit(t.r.liste[c.kaynak].alan[16],"absolute") {
+            değişken g: tam32=piksel(c.genislik,en);
+            eğer g<0 { r.adet=r.adet+1; }
+            değilse { r.sabitler=r.sabitler+kis(g,en); }
+        }
+        i=i+1;
+    }
+    r.bos=kis(en-r.sabitler,en);
+    ver r;
+}
+
 işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Blok {
     değişken ilk: tam32 = t.i;
     değişken k: Kutu = t.a[ilk];
     değişken no: tam32 = k.kaynak;
     eğer no < 0 { no = t.a[k.ust].kaynak; }
     değişken s: Dizi<metin> = t.r.liste[no].alan;
-    değişken b: Blok = blok(s,x,y,en,once,k.kaynak < 0);
+    değişken onceki: Alan=t.ata;
+    değişken mutlak: mantıksal=k.kaynak>=0 ve metin_esit(s[16],"absolute");
+    değişken goreli: mantıksal=k.kaynak>=0 ve metin_esit(s[16],"relative");
+    değişken dy: tam32=0;
+    eğer mutlak { x=t.ata.x; y=t.ata.y; en=t.ata.g; once=0; }
+    eğer mutlak veya goreli {
+        x=x+kayma(s[17]); dy=kayma(s[18]); y=y+dy;
+    }
+    değişken paylasildi: mantıksal=değil mutlak ve k.ust>=0 ve t.a[k.ust].kaynak>=0
+        ve metin_esit(t.r.liste[t.a[k.ust].kaynak].alan[0],"flex");
+    değişken b: Blok = blok_olcu(s,x,y,en,once,k.kaynak < 0,paylasildi);
+    eğer mutlak veya goreli { t.ata=b.ic; }
     eğer t.okuyucu ve metin_esit(k.tur,"table-cell") ve en >= 2 {
         eğer b.cizgi.ust+b.cizgi.alt+b.cizgi.sol+b.cizgi.sag == 0 {
             b.cizgi = Kenar { ust:1, sag:1, alt:1, sol:1 };
@@ -226,11 +270,21 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
         b.ic.x = b.ic.x+gir; b.ic.g = b.ic.g-gir;
     }
     değişken z: tam32 = dizi_boyut(t.p.zemin);
-    dizi_ekle(t.p.zemin,Zemin { son:z+1, no:k.kaynak, kutu:b });
+    değişken ust_kirp: tam32=t.kirp;
+    dizi_ekle(t.p.zemin,Zemin { kirp:ust_kirp, son:z+1, no:k.kaynak, kutu:b });
+    eğer k.kaynak>=0 ve değil metin_esit(s[20],"visible") {
+        t.kirp=dizi_boyut(t.p.tasma);
+        dizi_ekle(t.p.tasma,Tasma {ust:ust_kirp,alan:b.ic,kay:0,son:0});
+    }
     değişken f: Akim = Akim { normal_x:b.ic.x, normal_en:b.ic.g, yan_bit:0, x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
     eğer k.kaynak >= 0 ve metin_esit(t.d.agac[no].et.ad,"img") {
         resim_yerlestir(t,&değişken f,no,-1);
     }
+    değişken esnek: mantıksal=k.kaynak>=0 ve metin_esit(s[0],"flex");
+    değişken olcu: Esnek=Esnek {adet:0,sabitler:0,bos:0};
+    değişken kullanilan: tam32=0;
+    eğer esnek { olcu=esnek_olcu(t,ilk,f.en); }
+    eğer metin_esit(k.tur,"metin") { yazi(t,&değişken f,no,t.d.agac[no].et.yazi,-1); }
     değişken pay: tam32 = 0;
     değişken sutun: tam32 = 0;
     değişken toplam: tam32 = 0;
@@ -251,7 +305,23 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     }
     iken t.i < dizi_boyut(t.a) ve t.a[t.i].ust >= ilk {
         değişken c: Kutu = t.a[t.i];
-        eğer değil t.okuyucu ve metin_esit(k.tur,"table-row") ve c.ust == ilk ve metin_esit(c.tur,"table-cell") ve sutun < toplam {
+        eğer c.kaynak>=0 ve metin_esit(t.r.liste[c.kaynak].alan[16],"absolute") {
+            satir_bitir(&değişken t.p,&değişken f);
+            akis(t,f.x,f.y,f.en,0);
+            f.bas=dizi_boyut(t.p.harf);
+        } değilse eğer esnek ve c.ust==ilk {
+            değişken g: tam32=piksel(c.genislik,f.en);
+            eğer g<0 ve olcu.adet>0 {
+                g=olcu.bos/olcu.adet;
+                olcu.adet=olcu.adet-1; olcu.bos=olcu.bos-g;
+            } değilse eğer olcu.sabitler>f.en { g=kis(g,f.en)*f.en/olcu.sabitler; }
+            g=kis(g,f.en-kullanilan);
+            değişken oge: Blok=akis(t,b.ic.x+kullanilan,b.ic.y,g,0);
+            kullanilan=kullanilan+g;
+            değişken alt: tam32=oge.dis.y+oge.dis.h+oge.pay;
+            eğer alt>f.y { f.y=alt; }
+            f.bas=dizi_boyut(t.p.harf);
+        } değilse eğer değil t.okuyucu ve metin_esit(k.tur,"table-row") ve c.ust == ilk ve metin_esit(c.tur,"table-cell") ve sutun < toplam {
             değişken sol: tam32 = f.en*sutun/toplam;
             sutun = sutun+1;
             değişken g: tam32 = f.en*sutun/toplam-sol;
@@ -285,9 +355,23 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     }
     satir_bitir(&değişken t.p,&değişken f);
     eğer f.y < f.yan_bit { f.y = f.yan_bit; }
-    b = bitir(b,f.y+pay);
+    değişken icerik: tam32=f.y+pay;
+    değişken yuk: tam32= -1;
+    eğer k.kaynak>=0 { yuk=piksel(s[19],en); }
+    eğer yuk>=0 { b=bitir(b,b.ic.y+yuk); }
+    değilse { b=bitir(b,icerik); }
+    eğer t.kirp!=ust_kirp {
+        değişken r: Tasma=t.p.tasma[t.kirp];
+        r.alan=b.ic;
+        eğer metin_esit(s[20],"auto") { r.son=kis(icerik-b.ic.y-b.ic.h,BOY); }
+        dizi_yaz(t.p.tasma,t.kirp,r);
+        t.kirp=ust_kirp;
+    }
+    t.ata=onceki;
     t.p.tani = t.p.tani+b.tani;
-    dizi_yaz(t.p.zemin,z,Zemin { son:dizi_boyut(t.p.zemin), no:k.kaynak, kutu:b });
+    dizi_yaz(t.p.zemin,z,Zemin { kirp:ust_kirp, son:dizi_boyut(t.p.zemin), no:k.kaynak, kutu:b });
+    // Göreli kayma bir sonraki kardeşin normal konumunu etkilemez.
+    b.dis.y=b.dis.y-dy;
     ver b;
 }
 
@@ -338,7 +422,7 @@ genel işlev yerles_resimli(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resi
 }
 
 işlev planla(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resim>, okuyucu: mantıksal) -> Plan {
-    değişken t: Is = Is { im:imler(d), kat:0, okuyucu:okuyucu, d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
+    değişken t: Is = Is { kirp:-1, ata:Alan {x:0,y:0,g:en,h:0}, im:imler(d), kat:0, okuyucu:okuyucu, d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
     t.p.resimler = resimler;
     eğer değil okuyucu { t.sutun = sutunlar(t.a); }
     t.p.tani = r.tani;
@@ -366,7 +450,7 @@ genel işlev kaydir(p: Plan, yuk: tam32, konum: tam32, adim: tam32) -> tam32 {
 işlev dizinle(p: &değişken Plan) {
     değişken i: tam32 = 0;
     için h: p.harf {
-        değişken j: tam32 = h.alan.y/BANT;
+        değişken j: tam32 = kis(h.alan.y,BOY)/BANT;
         değişken son: tam32 = kis(h.alan.y+h.alan.h,BOY);
         iken j*BANT < son {
             iken dizi_boyut(p.bant) <= j { dizi_ekle(p.bant,Aralik { ilk:GLIF, bit:0 }); }
@@ -380,6 +464,8 @@ işlev dizinle(p: &değişken Plan) {
 }
 
 genel işlev gorunen(p: Plan, kay: tam32, yuk: tam32) -> Aralik {
+    // İç kaydırma glifleri ilk banttan başka bir banda taşıyabilir.
+    eğer dizi_boyut(p.tasma)>0 { ver Aralik {ilk:0,bit:dizi_boyut(p.harf)}; }
     değişken r: Aralik = Aralik { ilk:dizi_boyut(p.harf), bit:0 };
     değişken i: tam32 = kis(kay,BOY)/BANT;
     iken i < dizi_boyut(p.bant) ve i*BANT < kay+yuk {
@@ -390,4 +476,53 @@ genel işlev gorunen(p: Plan, kay: tam32, yuk: tam32) -> Aralik {
     }
     eğer r.bit == 0 { r.ilk = 0; }
     ver r;
+}
+
+genel işlev kesisim(a: Alan,b: Alan) -> Alan {
+    değişken sag: tam32=a.x+a.g;
+    değişken alt: tam32=a.y+a.h;
+    eğer b.x+b.g<sag { sag=b.x+b.g; }
+    eğer b.y+b.h<alt { alt=b.y+b.h; }
+    eğer b.x>a.x { a.x=b.x; }
+    eğer b.y>a.y { a.y=b.y; }
+    a.g=kis(sag-a.x,EN); a.h=kis(alt-a.y,BOY);
+    ver a;
+}
+
+// En içten dışarıya çıkarak her ata için pencereyi de ötele.
+genel işlev kesit(p: Plan,i: tam32) -> Kesit {
+    değişken r: Kesit=Kesit {alan:Alan {x:0,y:0,g:EN,h:BOY},kay:0};
+    iken i>=0 {
+        değişken t: Tasma=p.tasma[i];
+        r.kay=r.kay+t.kay;
+        r.alan.y=r.alan.y-t.kay;
+        r.alan=kesisim(r.alan,t.alan);
+        i=t.ust;
+    }
+    ver r;
+}
+
+genel işlev gorulur(p: Plan,h: Harf) -> Alan {
+    değişken k: Kesit=kesit(p,h.kirp);
+    değişken a: Alan=h.alan;
+    a.y=a.y-k.kay;
+    ver kesisim(a,k.alan);
+}
+
+genel işlev ic_kaydir(p: Plan,ust: tam32,yuk: tam32,adim: tam32) -> mantıksal {
+    değişken i: tam32=0;
+    için t: p.tasma {
+        eğer t.son>0 {
+            değişken k: Kesit=kesit(p,t.ust);
+            değişken a: Alan=t.alan; a.y=a.y-k.kay;
+            a=kesisim(a,k.alan);
+            değişken yeni: tam32=kis(t.kay+adim,t.son);
+            eğer a.h>0 ve a.y<ust+yuk ve a.y+a.h>ust ve yeni!=t.kay {
+                değişken r: Tasma=t; r.kay=yeni;
+                dizi_yaz(p.tasma,i,r); ver doğru;
+            }
+        }
+        i=i+1;
+    }
+    ver yanlış;
 }

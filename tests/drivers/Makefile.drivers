@@ -3335,3 +3335,13 @@ _dalga65-seri: $(X86_KAHIN_ON)
 test-dalga65: dalga65-sol
 dalga65-sol:
 	@python3 -B tests/qemu/dalga65_sol_test.py -v
+
+.PHONY: dalga65-okuyucu _dalga65-okuyucu dalga65-konak
+test-dalga65: dalga65-konak dalga65-okuyucu
+dalga65-konak:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t6_*_test.kem
+DALGA65_KIP ?= duzen
+dalga65-okuyucu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+_dalga65-okuyucu: $(X86_KAHIN_ON)
+	@for kip in $(DALGA65_KIP); do for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/okuyucu65.py build/$$d $$kip $(DALGA65_ORNEK) || exit $$?; done; done

@@ -7,6 +7,17 @@ genel yapı Kutu {
     genel kaynak: tam32; genel ust: tam32; genel tur: metin; genel genislik: metin;
 }
 
+// Flex satırında girinti amaçlı boş metin bağımsız öğe değildir.
+işlev bos_metin(s: metin) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(s) {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer c!=9 ve c!=10 ve c!=12 ve c!=13 ve c!=32 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
 genel işlev kutular(d: Belge, r: Stiller) -> Dizi<Kutu> {
     değişken a: Dizi<Kutu> = [];
     eğer dizi_boyut(r.liste) != dizi_boyut(d.agac) { ver a; }
@@ -17,11 +28,13 @@ genel işlev kutular(d: Belge, r: Stiller) -> Dizi<Kutu> {
         eğer x.ust >= 0 { ust = indis[x.ust]; }
         değişken s: Dizi<metin> = r.liste[i].alan;
         değişken tur: metin = s[0];
-        eğer biri(tur,"none table-column table-column-group") veya (x.ust >= 0 ve ust < 0) {
+        değişken bos: mantıksal=x.ust>=0 ve metin_esit(r.liste[x.ust].alan[0],"flex")
+            ve metin_esit(x.et.ad,"") ve bos_metin(x.et.yazi);
+        eğer bos veya biri(tur,"none table-column table-column-group") veya (x.ust >= 0 ve ust < 0) {
             dizi_ekle(indis,-1);
         } değilse {
             eğer metin_esit(x.et.ad,"") { tur = "metin"; }
-            değilse eğer biri(tur,"block list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group") { tur = "blok"; }
+            değilse eğer değil metin_esit(s[16],"static") veya biri(tur,"block flex list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group") { tur = "blok"; }
             değilse { tur = "satır"; }
             dizi_ekle(indis,dizi_boyut(a));
             dizi_ekle(a,Kutu { kaynak:i, ust:ust, tur:tur, genislik:s[10] });
@@ -63,7 +76,7 @@ genel işlev agac(d: Belge, r: Stiller) -> Dizi<Kutu> {
             ust = yeni[u];
             eğer metin_esit(k.tur,"blok") {
                 dizi_yaz(anonim,u,-1);
-            } değilse eğer bloklu[u] == 1 ve değil metin_esit(a[ust].tur,"satır") {
+            } değilse eğer değil metin_esit(r.liste[ham[u].kaynak].alan[0],"flex") ve bloklu[u] == 1 ve değil metin_esit(a[ust].tur,"satır") {
                 eğer anonim[u] < 0 {
                     dizi_yaz(anonim,u,dizi_boyut(a));
                     dizi_ekle(a,Kutu { kaynak:-1, ust:ust, tur:"anonim", genislik:"auto" });

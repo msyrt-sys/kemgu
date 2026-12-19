@@ -2,7 +2,7 @@ kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur, yuzey_yaz };
 kullan test::kullanici::tarayici::resim::{ Resim, ornek };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::blok::{ Alan, Kenar, kis };
-kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, Zemin, kaydir, Aralik, gorunen };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, Zemin, Kesit, kesisim, kesit, kaydir, Aralik, gorunen };
 kullan drivers::ekran::psf::{ PsfFont, glif_indeksi };
 
 // Saydam renk dolgu üretmez. T1 yalnız küçük harfli doğrulanmış renk verir.
@@ -40,7 +40,15 @@ genel işlev rgb(s: metin) -> tam32 {
 }
 
 // Kesikler kenar başından ölçülür. Kaydırmada desenin fazı değişmez.
-işlev kenar_ciz(c: Yuzey,x: tam32,y: tam32,n: tam32,kalin: tam32,renk: tam32,dikey: mantıksal,kesik: mantıksal,yuk: tam32) {
+işlev doldur(c: Yuzey,sinir: Alan,x: tam32,y: tam32,g: tam32,h: tam32,renk: tam32) {
+    değişken a: Alan=kesisim(sinir,Alan {x:x,y:y,g:g,h:h});
+    eğer a.g>0 ve a.h>0 { yuzey_doldur(c,a.x,a.y,a.g,a.h,renk); }
+}
+işlev nokta(c: Yuzey,sinir: Alan,x: tam32,y: tam32,renk: tam32) {
+    eğer x>=sinir.x ve x<sinir.x+sinir.g ve y>=sinir.y ve y<sinir.y+sinir.h { yuzey_yaz(c,x,y,renk); }
+}
+
+işlev kenar_ciz(c: Yuzey,sinir: Alan,x: tam32,y: tam32,n: tam32,kalin: tam32,renk: tam32,dikey: mantıksal,kesik: mantıksal,yuk: tam32) {
     eğer kalin<=0 veya n<=0 { ver; }
     değişken uzun: tam32=n;
     değişken i: tam32=0;
@@ -52,26 +60,28 @@ işlev kenar_ciz(c: Yuzey,x: tam32,y: tam32,n: tam32,kalin: tam32,renk: tam32,di
         değişken parca: tam32=kis(uzun,n-i);
         eğer dikey {
             eğer y+i>=yuk { ver; }
-            yuzey_doldur(c,x,y+i,kalin,parca,renk);
-        } değilse { yuzey_doldur(c,x+i,y,parca,kalin,renk); }
+            doldur(c,sinir,x,y+i,kalin,parca,renk);
+        } değilse { doldur(c,sinir,x+i,y,parca,kalin,renk); }
         i=i+2*uzun;
     }
 }
 
 genel işlev zemin_ciz(c: Yuzey, p: Plan, r: Stiller, kay: tam32, yuk: tam32) {
-    // Ön sıradaki hücrenin tamamı dışarıdaysa içteki tabloyu da atla.
+    // Mutlak konumlu çocuk ebeveynin boyunu büyütmeden görünebilir.
     değişken i: tam32 = 0;
     iken i < dizi_boyut(p.zemin) {
         değişken z: Zemin = p.zemin[i];
         i = i+1;
         değişken a: Alan = z.kutu.dis;
         a.x = a.x-p.sol;
-        değişken y: tam32 = a.y-kay;
-        eğer y >= yuk veya y+a.h <= 0 { i = z.son; }
-        değilse eğer z.no >= 0 {
+        değişken k: Kesit=kesit(p,z.kirp);
+        değişken sinir: Alan=k.alan;
+        sinir.x=sinir.x-p.sol; sinir.y=sinir.y-kay;
+        değişken y: tam32 = a.y-kay-k.kay;
+        eğer y < yuk ve y+a.h > 0 ve z.no >= 0 {
             değişken s: Dizi<metin> = r.liste[z.no].alan;
             değişken renk: tam32 = rgb(s[2]);
-            eğer renk >= 0 { yuzey_doldur(c,a.x,y,a.g,a.h,renk); }
+            eğer renk >= 0 { doldur(c,sinir,a.x,y,a.g,a.h,renk); }
             renk = rgb(s[1]);
             eğer değil metin_esit(s[15],"currentcolor") { renk=rgb(s[15]); }
             değişken kesik: mantıksal=metin_esit(s[14],"dashed");
@@ -79,17 +89,17 @@ genel işlev zemin_ciz(c: Yuzey, p: Plan, r: Stiller, kay: tam32, yuk: tam32) {
                 değişken b: Kenar = z.kutu.cizgi;
                 değişken alt: tam32 = kis(b.alt,a.h);
                 değişken sag: tam32 = kis(b.sag,a.g);
-                kenar_ciz(c,a.x,y,a.g,kis(b.ust,a.h),renk,yanlış,kesik,yuk);
-                kenar_ciz(c,a.x,y+a.h-alt,a.g,alt,renk,yanlış,kesik,yuk);
-                kenar_ciz(c,a.x,y,a.h,kis(b.sol,a.g),renk,doğru,kesik,yuk);
-                kenar_ciz(c,a.x+a.g-sag,y,a.h,sag,renk,doğru,kesik,yuk);
+                kenar_ciz(c,sinir,a.x,y,a.g,kis(b.ust,a.h),renk,yanlış,kesik,yuk);
+                kenar_ciz(c,sinir,a.x,y+a.h-alt,a.g,alt,renk,yanlış,kesik,yuk);
+                kenar_ciz(c,sinir,a.x,y,a.h,kis(b.sol,a.g),renk,doğru,kesik,yuk);
+                kenar_ciz(c,sinir,a.x+a.g-sag,y,a.h,sag,renk,doğru,kesik,yuk);
             }
         }
     }
 }
 
 // Mevcut PSF yazı tipi 8×16. Ölçekleme en yakın komşu ile yapılır.
-işlev glif(c: Yuzey, font: PsfFont, h: Harf, y: tam32, renk: tam32, egik: mantıksal) {
+işlev glif(c: Yuzey, sinir: Alan, font: PsfFont, h: Harf, y: tam32, renk: tam32, egik: mantıksal) {
     değişken no: tam32 = -1;
     eşleş glif_indeksi(font,h.kod) {
         değer(i) => { no = i; }
@@ -107,14 +117,14 @@ işlev glif(c: Yuzey, font: PsfFont, h: Harf, y: tam32, renk: tam32, egik: mant�
         değişken i: tam32 = 0;
         iken i+fark < a.g {
             eğer (b & (128 >> (i*8/a.g))) != 0 {
-                yuzey_yaz(c,a.x+i+fark,y+j,renk);
-                eğer h.kalin ve i+fark+1 < a.g { yuzey_yaz(c,a.x+i+fark+1,y+j,renk); }
+                nokta(c,sinir,a.x+i+fark,y+j,renk);
+                eğer h.kalin ve i+fark+1 < a.g { nokta(c,sinir,a.x+i+fark+1,y+j,renk); }
             }
             i = i+1;
         }
         j = j+1;
     }
-    eğer h.bag >= 0 { yuzey_doldur(c,a.x,y+a.h-1,a.g,1,renk); }
+    eğer h.bag >= 0 { doldur(c,sinir,a.x,y+a.h-1,a.g,1,renk); }
 }
 
 genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: tam32) -> tam32 {
@@ -127,7 +137,10 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
     iken no < aralik.bit {
         değişken h: Harf = p.harf[no];
         h.alan.x = h.alan.x-p.sol;
-        değişken y: tam32 = h.alan.y-kay;
+        değişken k: Kesit=kesit(p,h.kirp);
+        değişken sinir: Alan=k.alan;
+        sinir.x=sinir.x-p.sol; sinir.y=sinir.y-kay;
+        değişken y: tam32 = h.alan.y-kay-k.kay;
         eğer y < yuk ve y+h.alan.h > 0 {
             eğer h.kod < 0 {
                 değişken a: Alan = h.alan;
@@ -137,7 +150,7 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
                     eğer j+y >= 0 {
                         değişken i: tam32 = 0;
                         iken i < a.g {
-                            yuzey_yaz(c,a.x+i,y+j,ornek(resim,i,j,a.g,a.h));
+                            nokta(c,sinir,a.x+i,y+j,ornek(resim,i,j,a.g,a.h));
                             i = i+1;
                         }
                     }
@@ -146,21 +159,21 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
             } değilse {
                 değişken renk: tam32 = rgb(r.liste[h.no].alan[1]);
                 eğer no >= p.bas ve no < p.son {
-                    yuzey_doldur(c,h.alan.x,y,h.alan.g,h.alan.h,0xffe38a); renk = 0;
+                    doldur(c,sinir,h.alan.x,y,h.alan.g,h.alan.h,0xffe38a); renk = 0;
                 }
-                eğer renk >= 0 { glif(c,font,h,y,renk,değil metin_esit(r.liste[h.no].alan[5],"normal")); adet = adet+1; }
+                eğer renk >= 0 { glif(c,sinir,font,h,y,renk,değil metin_esit(r.liste[h.no].alan[5],"normal")); adet = adet+1; }
             }
             eğer p.odak != -1 ve h.bag == p.odak {
                 değişken x: tam32 = h.alan.x;
                 değişken g: tam32 = h.alan.g;
                 değişken boy: tam32 = h.alan.h;
-                yuzey_doldur(c,x,y,g,1,0x285482);
-                yuzey_doldur(c,x,y+boy-1,g,1,0x285482);
+                doldur(c,sinir,x,y,g,1,0x285482);
+                doldur(c,sinir,x,y+boy-1,g,1,0x285482);
                 eğer no == 0 veya p.harf[no-1].bag != h.bag veya p.harf[no-1].alan.y != h.alan.y {
-                    yuzey_doldur(c,x,y,1,boy,0x285482);
+                    doldur(c,sinir,x,y,1,boy,0x285482);
                 }
                 eğer no+1 == dizi_boyut(p.harf) veya p.harf[no+1].bag != h.bag veya p.harf[no+1].alan.y != h.alan.y {
-                    yuzey_doldur(c,x+g-1,y,1,boy,0x285482);
+                    doldur(c,sinir,x+g-1,y,1,boy,0x285482);
                 }
             }
         }

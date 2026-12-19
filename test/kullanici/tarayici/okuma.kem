@@ -7,9 +7,9 @@ kullan test::kullanici::tarayici::html::{ Akis, tara, nitelik, bul };
 kullan test::kullanici::tarayici::dom::{ Belge, Dugum, kur, biri };
 kullan test::kullanici::tarayici::css::{ birlestir_css };
 kullan test::kullanici::tarayici::kaynak::{ baytlar, kodlar };
-kullan test::kullanici::tarayici::blok::{ piksel, kis };
+kullan test::kullanici::tarayici::blok::{ Alan, piksel, kis };
 kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
-kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, yerles_resimli, kaydir };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, yerles_resimli, kaydir, gorulur };
 kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
 kullan test::kullanici::tarayici::butce::{ AYRINTI, EN, PUNTO, OKUMA_EN, YAKIN, SEKME, PENCERE_BAYT, PENCERE_ETIKET };
@@ -181,7 +181,8 @@ genel işlev goruntu(c: Yuzey, o: Okuma, en: tam32, yuk: tam32, kay: tam32) -> t
 
 genel işlev tikla(o: Okuma, x: tam32, y: tam32) -> metin {
     için h: o.plan.harf {
-        eğer h.bag >= 0 ve x >= h.alan.x ve x < h.alan.x+h.alan.g ve y >= h.alan.y ve y < h.alan.y+h.alan.h {
+        değişken a: Alan=gorulur(o.plan,h);
+        eğer h.bag >= 0 ve x >= a.x ve x < a.x+a.g ve y >= a.y ve y < a.y+a.h {
             için b: o.liste.liste {
                 eğer b.no == h.bag { ver b.adres; }
             }
