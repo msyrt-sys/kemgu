@@ -1,0 +1,33 @@
+# Dalga 64 konak profili
+
+Dalga 63 Spark `build/zaman.tsv` kaydında aynı hedefin bütün tariflerini toplayarak ilk 25’i seçtim. Bu seçim rapordaki süreye göre sıralanmış satırlardan bağımsızdır. Bu 25 hedefi tek bir `make -k -j10 --output-sync=target` çağrısıyla ve önkoşullarıyla koştum. Tam takım çalışmadı. İlk koşuda kullanıcı ELF önbelleği kapalıydı.
+
+Süreler saniye. İlk sütunlardan sonra her çift toplam süreç duvarı / CPU süresidir. Aynı anda çalışan veya birbirini bekleyen süreçlerin duvar süreleri örtüşür. Python sütunu imaj üreticilerini ve kâhinleri, LLVM sütunu clang, lld ve llvm araçlarını, diğer sütunu kabukları kapsar. Linux /proc örnek aralığı 50 ms. Çok kısa alt süreçler kaçabilir. 0,0 ölçüm çözünürlüğü altında da olabilir. Python içindeki uyku ayrı süreç değildir. Son sütun tarif dönüş kodudur.
+
+| calistir_ sonrası | Tarif | KEMGU | LLVM | Python | QEMU | İmaj aracı | sleep | Diğer | rc |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| kem_os_arm_ag | 413.6 | 12.6/11.7 | 149.7/132.5 | 819.6/6.1 | 123.4/117.8 | 0.0/0.0 | 0.0/0.0 | 513.0/0.7 | 0 |
+| bm_x86_boru | 570.2 | 31.9/23.7 | 472.1/440.6 | 1112.6/42.2 | 601.8/477.5 | 0.0/0.0 | 0.0/0.0 | 3441.0/0.6 | 0 |
+| bm_x86_ekran_fare_bolum_c_ps2 | 333.8 | 3.9/1.5 | 92.0/86.6 | 333.9/20.9 | 220.1/111.2 | 0.0/0.0 | 0.0/0.0 | 1003.4/0.2 | 0 |
+| bm_x86_dosyalar_bolum_c_gezgin | 284.6 | 3.8/1.5 | 90.9/85.6 | 284.2/21.9 | 175.0/66.7 | 0.0/0.0 | 0.0/0.0 | 856.1/0.3 | 0 |
+| bm_x86_ekran_fare_bolum_c_usb | 263.2 | 4.1/1.5 | 92.7/87.2 | 262.6/14.8 | 150.4/54.3 | 0.0/0.0 | 0.0/0.0 | 791.6/0.2 | 0 |
+| bm_x86_ekran_fare_bolum_self_ps2 | 359.5 | 17.1/13.7 | 103.8/98.3 | 334.9/20.9 | 219.9/112.1 | 0.0/0.0 | 0.0/0.0 | 1105.1/0.3 | 0 |
+| bm_x86_cok_surec_cocuk_bolum_c_6 | 215.3 | 3.8/1.5 | 90.3/84.9 | 214.8/9.5 | 110.5/71.0 | 0.0/0.0 | 0.0/0.0 | 647.8/0.2 | 0 |
+| bm_x86_cok_surec_cocuk_bolum_c_1 | 217.0 | 4.1/1.5 | 91.6/86.6 | 216.6/9.7 | 110.3/71.0 | 0.0/0.0 | 0.0/0.0 | 652.9/0.1 | 0 |
+| bm_x86_duzenle | 343.6 | 23.6/17.3 | 205.4/193.5 | 641.7/63.2 | 406.8/154.2 | 0.0/0.0 | 0.0/0.0 | 2050.8/0.6 | 0 |
+| bm_x86_v1_tam_bolum_c_6 | 214.5 | 3.7/1.6 | 93.1/87.6 | 214.0/14.6 | 105.2/43.6 | 0.0/0.0 | 0.0/0.0 | 645.5/0.2 | 0 |
+| bm_x86_v1_tam_bolum_c_1 | 212.0 | 4.1/1.4 | 90.5/85.2 | 211.8/14.9 | 105.4/43.6 | 0.0/0.0 | 0.0/0.0 | 637.7/0.1 | 0 |
+| bm_x86_kaynak_cocuk_bolum_c_1 | 206.3 | 3.6/1.5 | 91.6/86.3 | 206.1/12.8 | 99.1/72.2 | 0.0/0.0 | 0.0/0.0 | 620.7/0.2 | 0 |
+| bm_x86_uefi_kabuk | 224.6 | 1.4/1.4 | 19.6/19.4 | 203.7/33.3 | 196.9/107.4 | 0.0/0.0 | 0.0/0.0 | 450.2/0.1 | 0 |
+| bm_x86_kabuk_tahliye | 303.1 | 18.0/12.1 | 187.5/176.0 | 602.7/35.7 | 379.8/206.7 | 0.0/0.0 | 0.0/0.0 | 1816.8/0.5 | 0 |
+| bm_x86_v1_kesinti | 301.0 | 18.3/12.2 | 187.7/176.5 | 598.4/48.6 | 355.9/142.2 | 0.0/0.0 | 0.0/0.0 | 1804.2/0.4 | 0 |
+| bm_x86_klavye16 | 297.6 | 17.8/12.2 | 185.1/173.2 | 591.4/20.5 | 372.6/302.0 | 0.0/0.0 | 0.0/0.0 | 1783.4/0.4 | 0 |
+| bm_x86_kaynak_editor_bolum_c_1 | 206.6 | 4.1/2.1 | 101.0/95.4 | 206.3/18.2 | 90.4/52.2 | 0.0/0.0 | 0.0/0.0 | 621.6/0.2 | 0 |
+| bm_x86_kaynak_cocuk_bolum_c_6 | 213.2 | 4.6/1.9 | 98.3/92.8 | 212.8/13.3 | 98.8/79.8 | 0.0/0.0 | 0.0/0.0 | 641.9/0.3 | 0 |
+| bm_x86_kaynak_editor_bolum_c_6 | 210.1 | 5.1/2.0 | 99.4/93.4 | 209.8/19.8 | 95.0/57.0 | 0.0/0.0 | 0.0/0.0 | 632.1/0.2 | 0 |
+| bm_x86_dosyalar_bolum_self_gezgin | 283.3 | 12.5/9.0 | 80.4/74.5 | 283.3/22.1 | 176.0/68.5 | 0.0/0.0 | 0.0/0.0 | 851.5/0.2 | 0 |
+| bm_x86_dosyalar_bolum_c_gezgin_salt | 202.3 | 4.3/1.9 | 98.7/92.8 | 202.2/20.1 | 82.6/61.0 | 0.0/0.0 | 0.0/0.0 | 608.8/0.1 | 0 |
+| bm_x86_tftp_teshis | 184.9 | 0.3/0.1 | 1.9/1.4 | 372.1/8.9 | 364.2/40.8 | 0.0/0.0 | 0.0/0.0 | 1295.6/0.0 | 0 |
+| bm_x86_disk | 175.1 | 0.1/0.0 | 1.8/1.3 | 348.5/37.1 | 583.2/493.8 | 0.0/0.0 | 0.0/0.0 | 1223.7/0.1 | 0 |
+| kem_os_pc_matris_gpt | 263.0 | 16.0/10.2 | 173.6/162.8 | 522.1/44.7 | 289.7/206.6 | 0.0/0.0 | 0.0/0.0 | 1574.0/0.3 | 0 |
+| kem_os_pc_matris_mbr | 258.3 | 15.4/9.7 | 166.1/156.0 | 512.9/43.7 | 288.7/203.8 | 0.0/0.0 | 0.0/0.0 | 1546.3/0.3 | 0 |

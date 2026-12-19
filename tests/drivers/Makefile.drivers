@@ -3310,3 +3310,7 @@ dalga63-okuyucu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga63-okuyucu: $(X86_KAHIN_ON)
 	@for kip in $(DALGA63_KIP); do for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/okuyucu63.py build/$$d $$kip $(DALGA63_ORNEK) || exit $$?; done; done
+
+.PHONY: test-dalga64
+test-dalga64:
+	@python3 -B tests/qemu/dalga64_test.py -v

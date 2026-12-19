@@ -1,0 +1,7 @@
+# Dalga 64 ilerleme günlüğü
+
+Spark (aarch64), GNU Make 4.3, başlangıç 19 Aralık 18.29. Dalga 63 üzerine bırakılan 6a8043e5 korundu.
+Seçici her adımda önceki bölümün son commit’ine göre çalışır. Seçili koşularda kullanıcı ELF önbelleği açık.
+Bölüm test komutu `make -f tests/drivers/Makefile.drivers test-dalga64`. Sayılar seçicinin doğrudan hedef sayılarıdır.
+
+1. **Profil.** Dalga 63 ham kaydından 25 hedef, gerçek Spark koşusu, süreç türüne göre süreler [profilde](codex64_profil.md). İki birim testi. QEMU sınıfını diğer yaptığımda sınıflandırma testi rc=1. İlk başlatmada Python döngü değişkeni ayrılmış kelimeydi, düzelttim ve ölçümü baştan aldım.

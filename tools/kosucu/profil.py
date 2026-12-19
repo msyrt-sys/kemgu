@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Linux'ta bir kapının alt süreçlerini örnekle, dönüş kodunu koru."""
+import argparse
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import uuid
+
+
+def sinif(ad):
+    if ad.startswith("qemu-system"):
+        return "qemu"
+    if ad.startswith(("clang", "ld.lld", "lld", "llvm-")):
+        return "llvm"
+    if ad.startswith("python"):
+        return "python"
+    if ad.startswith(("mkfs", "mcopy", "mformat", "mmd", "dd", "truncate")):
+        return "imaj"
+    if ad in ("kemgu", "codegen", "kemcheck", "lexer", "parser"):
+        return "kemgu"
+    return "sleep" if ad == "sleep" else "diger"
+
+
+def ornekle(kok):
+    bekleyen = [str(kok)]
+    gorulen = set()
+    while bekleyen:
+        pid = bekleyen.pop()
+        if pid in gorulen:
+            continue
+        gorulen.add(pid)
+        dizin = Path("/proc") / pid
+        try:
+            veri = (dizin / "stat").read_text(encoding="utf-8", errors="replace")
+            ad, alan = veri.rsplit(") ", 1)
+            ad = ad.partition("(")[2]
+            s = alan.split()
+            if s[0] != "Z":
+                yield (pid, s[19]), ad, int(s[11]) + int(s[12])
+            for gorev in (dizin / "task").iterdir():
+                try:
+                    bekleyen.extend((gorev / "children").read_text(encoding="ascii").split())
+                except OSError:
+                    continue
+        except OSError:
+            continue
+
+
+def izle(komut, aralik=0.05):
+    import resource
+    import select
+    tik = os.sysconf("SC_CLK_TCK")
+    bas = once = time.monotonic()
+    duvar, cpu, adet = Counter(), Counter(), Counter()
+    eski = {}
+    ilk = resource.getrusage(resource.RUSAGE_CHILDREN)
+    surec = subprocess.Popen(komut, close_fds=False)
+    try:
+        fd = os.pidfd_open(surec.pid)
+    except (AttributeError, OSError):
+        fd = None
+    while surec.poll() is None:
+        simdi = time.monotonic()
+        yeni = {}
+        for kimlik, ad, sayac in ornekle(surec.pid):
+            tur = sinif(ad)
+            onceki, isim = eski.get(kimlik, (0, None))
+            if isim != ad:
+                adet[tur] += 1
+            duvar[tur] += simdi - once
+            cpu[tur] += max(0, sayac - onceki) / tik
+            yeni[kimlik] = sayac, ad
+        eski, once = yeni, simdi
+        # Kısa tarifin sonuna bir örnek aralığı ekleme.
+        if fd is not None:
+            select.select([fd], [], [], aralik)
+        else:
+            time.sleep(aralik)
+    if fd is not None:
+        os.close(fd)
+    # Bu süreç yalnız bir komutu bekler. Linux blok sayacı 512 bayt birimlidir.
+    son = resource.getrusage(resource.RUSAGE_CHILDREN)
+    yazim = (son.ru_oublock - ilk.ru_oublock) * 512
+    rc = surec.returncode
+    return dict(rc=rc, sure=time.monotonic() - bas, duvar=duvar, cpu=cpu,
+                adet=adet, yazilan=yazim, aralik=aralik)
+
+
+def calistir(kapi, komut, dizin, aralik=0.05):
+    dizin.mkdir(parents=True, exist_ok=True)
+    sonuc = izle(komut, aralik)
+    sonuc["kapi"] = kapi
+    (dizin / f"{uuid.uuid4().hex}.json").write_text(json.dumps(sonuc), encoding="utf-8")
+    return sonuc["rc"]
+
+
+def main():
+    if os.environ.get("KEMGU_PROFIL_DIZINI") and "-c" in sys.argv[1:3]:
+        komut = ["test/zaman_kabuk.sh", *sys.argv[1:]]
+        if not sys.argv[1].startswith("calistir_"):
+            os.execv(komut[0], komut)
+        return calistir(sys.argv[1], komut, Path(os.environ["KEMGU_PROFIL_DIZINI"]))
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("kapi")
+    p.add_argument("--dizin", type=Path, default=Path("build/profil"))
+    p.add_argument("--aralik", type=float, default=0.05)
+    a = p.parse_args()
+    if not a.kapi.startswith("calistir_") or not a.kapi.isidentifier() or not 0 < a.aralik <= 1:
+        p.error("calistir_ hedefi ve (0, 1] saniye aralığı gerekli")
+    return calistir(a.kapi, ["make", a.kapi], a.dizin, a.aralik)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
