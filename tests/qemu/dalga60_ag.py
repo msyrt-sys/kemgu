@@ -14,7 +14,7 @@ from dalga43_tarayici import IP, Sayfalar, kos
 class Okuyucu(Sayfalar):
     def do_GET(self):
         assert self.request_version == 'HTTP/1.1' and self.headers['Host']
-        if self.path in ('/oku', '/sinir', '/etiket'):
+        if self.path in ('/oku', '/sinir', '/etiket', '/tam'):
             self.server.ziyaretler.append(self.path)
             html = ('<style>body{padding:8px;background-color:#eff6ff;color:navy}'
                     'h1{background-color:#16335b;color:white;padding:6px}'
@@ -22,6 +22,9 @@ class Okuyucu(Sayfalar):
                     '<p><a href="./ascii">Sonraki sayfa</a></p>'
                     '<ul><li>HTML ve CSS</li><li>Türkçe metin</li></ul>' +
                     ''.join(f'<p>Belge satırı {i:02}</p>' for i in range(20)))
+            if self.path == '/tam':
+                html = ('<p>' + 'a'*39)*96 + 'b'*64
+                assert len(html) == 4096 and html.count('<') == 96
             if self.path == '/sinir':
                 html = 'x'*4097
             if self.path == '/etiket':
@@ -102,7 +105,7 @@ def belge_resmi(kay):
 
     def yaz(metin, x, y, renk, buyuk=False, bag=False):
         for i, harf in enumerate(metin):
-            if harf == ' ':
+            if harf == ' ' and not bag:
                 continue
             maske = [0]*128
             glif_ciz(maske, 8, 16, font, 0, 0, ord(harf), 1, 0)
@@ -150,20 +153,22 @@ def masa(c, git, satir, acik, web, yabanci, ornek):
     ilk(16)
     tus_vur(c, 'up')
     ilk()
-    tikla(c, 108, 240)
+    tikla(c, 156, 240)
     satir(1, 'https://dalga39.test/ascii')
     satir(3, 'ASCII', on=0, arka=0xffffff)
     tikla(c, 100, 106)
     ilk()
     tus_vur(c, 'right', 'alt')
     satir(3, 'ASCII', on=0, arka=0xffffff)
+    git('https://dalga39.test/tam')
+    satir(3, 'a'*39, on=0, arka=0xffffff, sure=25)
     git('https://dalga39.test/sinir')
     satir(2, 'Okuyucu sayfa sınırı aşıldı')
     git('https://dalga39.test/etiket')
     satir(2, 'Okuyucu yerleşim sınırı aşıldı')
     git('https://dalga39.test:444/oku')
     satir(2, 'Sertifika doğrulanamadı', on=0xf8c673)
-    assert web.ziyaretler == ['/utf', '/oku', '/ascii', '/oku', '/ascii', '/sinir', '/etiket']
+    assert web.ziyaretler == ['/utf', '/oku', '/ascii', '/oku', '/ascii', '/tam', '/sinir', '/etiket']
     assert not yabanci.ziyaretler
     print('T2 Okuyucu OK', flush=True)
 

@@ -84,6 +84,13 @@ işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_e
             değişken uzun: tam32 = (j-i)*g;
             eğer kir ve f.gen > 0 ve f.gen+f.ara_en+uzun > son { satir_bitir(&değişken t.p,f); }
             eğer uzun > son veya (değil kir ve f.gen+f.ara_en+uzun > son) { t.p.tani = t.p.tani+1; }
+            // Aynı bağlantı içindeki boşluk da tıklanabilir ve altı çizilidir.
+            değişken son_harf: tam32 = dizi_boyut(t.p.harf)-1;
+            eğer bag >= 0 ve f.ara_en > 0 ve son_harf >= f.bas ve t.p.harf[son_harf].bag == bag
+                ve f.gen+f.ara_en+g <= son {
+                değişken bos: Alan = Alan { x:f.gen, y:0, g:f.ara_en, h:h };
+                dizi_ekle(t.p.harf,Harf { kod:32, alan:bos, no:no, bag:bag, kalin:kalin });
+            }
             eğer f.gen+f.ara_en <= son { f.gen = f.gen+f.ara_en; }
             f.ara_en = 0;
             eğer f.yuk < h { f.yuk = h; }

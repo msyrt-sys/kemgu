@@ -14,5 +14,7 @@ işlev main() -> tam32 {
     }
     iken metin_uzunluk(s) < 4097 { s = metin_birlestir(s,s); }
     eğer dizi_boyut(oku(baytlar(s),"https://x/",100)) != 0 { ver 6; }
+    a = oku(baytlar("<a href='x'>a b</a> c"),"https://x/",100);
+    eğer değil metin_esit(tikla(a[0],8,0),"https://x/x") veya metin_uzunluk(tikla(a[0],24,0)) != 0 { ver 7; }
     ver 0;
 }
