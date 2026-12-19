@@ -1,0 +1,13 @@
+# Dalga 60 · Spark · codex/dalga60
+
+19 Aralık, 06.09 TSİ. Dokuz ana madde 17 bölüme ayrıldı.
+1–5 kutular, döküm, bloklar, satırlar, sınır taraması.
+6–10 zemin, yazı, piksel karşılaştırma, kaydırma, URL.
+11–15 HTTP, HTTPS, masaüstü, etkileşim, envanter.
+16–17 belge ve yük. Üç ek ve son iki teslim koşusu.
+Tüm ara takımlar Spark üzerinde sırayla, koşucusuz
+`make -k -j10 --output-sync=target test_tumu_olcum` ile ölçülür.
+
+## 1 · Kutu ağacı · 06.15
+
+T1 görünürlük çıktısından anonim bloklar, liste imi ve inline-block. 13 kutu ve gizli gövde iki derleyicide geçti. Anonim blok koşulu kaldırılınca test çıkışı 1.

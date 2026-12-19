@@ -1,0 +1,20 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ belge, Belge };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::stil::{ hesapla };
+kullan test::kullanici::tarayici::kutu::{ agac, kutu_dokumu };
+
+işlev main() -> tam32 {
+    değişken d: Belge = belge(baytlar("A<span>B</span><li>C</li><i>D</i><p hidden>E</p>F"));
+    değişken sat: Dizi<metin> = kutu_dokumu(agac(d,hesapla(d,css(baytlar("i{display:inline-block}")))));
+    değişken bekle: Dizi<metin> = ["-1 0 blok auto","0 2 blok auto","1 -1 anonim auto","2 3 metin auto","2 4 satır auto","4 5 metin auto","1 6 list-item auto","6 6 im auto","6 7 metin auto","1 -1 anonim auto","9 8 inline-block auto","10 9 metin auto","9 12 metin auto"];
+    eğer dizi_boyut(sat) != dizi_boyut(bekle) { ver 1; }
+    değişken i: tam32 = 0;
+    için s: sat {
+        yazdir_metin(s);
+        eğer değil metin_esit(s,bekle[i]) { ver 2; }
+        i = i+1;
+    }
+    eğer dizi_boyut(agac(d,hesapla(d,css(baytlar("body{display:none}"))))) != 1 { ver 3; }
+    ver 0;
+}

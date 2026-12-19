@@ -41,3 +41,45 @@ genel işlev kutu_dokumu(a: Dizi<Kutu>) -> Dizi<metin> {
     }
     ver r;
 }
+
+// T1 görünürlük süzgecinden sonra, karma içerikte her bitişik satır
+// içi kardeş kümesine tek anonim blok ver. Kaynağı -1 olan kutu stilini
+// ebeveyninden alır fakat onun kenarlarını ve arka planını yinelemez.
+genel işlev agac(d: Belge, r: Stiller) -> Dizi<Kutu> {
+    değişken ham: Dizi<Kutu> = kutular(d,r);
+    değişken bloklu: Dizi<tam32> = [];
+    değişken anonim: Dizi<tam32> = [];
+    değişken yeni: Dizi<tam32> = [];
+    değişken a: Dizi<Kutu> = [];
+    için k: ham {
+        dizi_ekle(bloklu,0);
+        dizi_ekle(anonim,-1);
+        eğer k.ust >= 0 ve metin_esit(k.tur,"blok") { dizi_yaz(bloklu,k.ust,1); }
+    }
+    için k: ham {
+        değişken u: tam32 = k.ust;
+        değişken ust: tam32 = -1;
+        eğer u >= 0 {
+            ust = yeni[u];
+            eğer metin_esit(k.tur,"blok") {
+                dizi_yaz(anonim,u,-1);
+            } değilse eğer bloklu[u] == 1 ve değil metin_esit(a[ust].tur,"satır") {
+                eğer anonim[u] < 0 {
+                    dizi_yaz(anonim,u,dizi_boyut(a));
+                    dizi_ekle(a,Kutu { kaynak:-1, ust:ust, tur:"anonim", genislik:"auto" });
+                }
+                ust = anonim[u];
+            }
+        }
+        değişken s: Dizi<metin> = r.liste[k.kaynak].alan;
+        değişken tur: metin = k.tur;
+        eğer biri(s[0],"inline-block list-item table table-row table-cell") { tur = s[0]; }
+        değişken no: tam32 = dizi_boyut(a);
+        dizi_ekle(yeni,no);
+        dizi_ekle(a,Kutu { kaynak:k.kaynak, ust:ust, tur:tur, genislik:k.genislik });
+        eğer metin_esit(tur,"list-item") ve değil metin_esit(s[12],"none") {
+            dizi_ekle(a,Kutu { kaynak:k.kaynak, ust:no, tur:"im", genislik:"auto" });
+        }
+    }
+    ver a;
+}
