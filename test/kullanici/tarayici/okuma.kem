@@ -49,6 +49,7 @@ genel işlev dayanak_y(p: Plan, no: tam32) -> tam32 {
 }
 
 genel işlev oku_kip(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>, olcek: tam32) -> Dizi<Okuma> {
+    eğer dizi_boyut(b) > PENCERE_BAYT { değişken bos: Dizi<Okuma> = []; ver bos; }
     ver oku_sutun(b,taban,en,dis,f,resimler,olcek,yanlış);
 }
 
@@ -56,7 +57,7 @@ genel işlev oku_sutun(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>
     değişken a: Dizi<Okuma> = [];
     eğer sade { en = kis(en,OKUMA_EN); }
     eğer olcek < 1 veya olcek > YAKIN { ver a; }
-    eğer dizi_boyut(b) > PENCERE_BAYT { ver a; }
+    eğer dizi_boyut(b) > 3*PENCERE_BAYT { ver a; }
     değişken adet: tam32 = 0;
     için v: b {
         eğer v == 60 { adet = adet+1; }

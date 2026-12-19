@@ -1,3 +1,5 @@
+kullan test::kullanici::tarayici::html::{ tara, nitelik, bul, Akis };
+kullan test::kullanici::tarayici::butce::{ PENCERE_BAYT };
 kullan test::kullanici::tarayici::css::{ kucuk };
 kullan test::kullanici::tarayici::kaynak::{ ara };
 kullan test::kullanici::tarayici::dom::{ biri };
@@ -16,7 +18,16 @@ genel işlev kodlama(s: metin) -> tam32 {
 }
 
 genel işlev tur_kodlama(s: metin, tur: metin) -> tam32 {
+    ver tur_kip(s,tur,yanlış);
+}
+
+// Okuyucu için 3 Latin-5, 4 bilinmeyen, 5 HTTP bildirmedi.
+genel işlev okuyucu_kodlama(s: metin) -> tam32 {
+    ver tur_kip(s,"text/html",doğru);
+}
+işlev tur_kip(s: metin, tur: metin, esnek: mantıksal) -> tam32 {
     değişken n: tam32 = metin_uzunluk(s);
+    eğer n == 0 ve esnek { ver 5; }
     eğer n == 0 { ver 1; }
     eğer n > ALAN { ver 0; }
     değişken i: tam32 = 0;
@@ -38,9 +49,52 @@ genel işlev tur_kodlama(s: metin, tur: metin) -> tam32 {
             eğer m >= 2 ve metin_bayt(v,0) == 34 ve metin_bayt(v,m-1) == 34 { v = metin_kes(v,1,m-2); }
             eğer biri(v,"utf-8 utf8") { kip = 1; }
             değilse eğer biri(v,"us-ascii ascii") { kip = 2; }
+            değilse eğer esnek ve metin_esit(v,"iso-8859-9") { kip = 3; }
+            değilse eğer esnek ve metin_uzunluk(v) > 0 { kip = 4; }
             değilse { ver 0; }
         }
     }
+    eğer kip == 0 ve esnek { ver 5; }
     eğer kip == 0 { ver 1; }
     ver kip;
+}
+
+genel işlev sayfa_kodu(b: Dizi<dtam8>, kip: tam32) -> tam32 {
+    eğer kip != 5 { ver kip; }
+    // Yorum ve betik içindeki sahte meta etiketleri T1 tarafından elenir.
+    değişken a: Akis = tara(b);
+    için t: a.liste {
+        eğer değil t.kapat ve metin_esit(t.ad,"meta") ve bul(t,"charset") >= 0 {
+            değişken v: metin = kucuk(nitelik(t,"charset"));
+            eğer biri(v,"utf-8 utf8") { ver 1; }
+            eğer metin_esit(v,"iso-8859-9") { ver 3; }
+            ver 4;
+        }
+    }
+    ver 1;
+}
+
+genel işlev ic_baytlar(b: Dizi<dtam8>, kip: tam32) -> Dizi<dtam8> {
+    değişken r: Dizi<dtam8> = [];
+    eğer dizi_boyut(b) > PENCERE_BAYT { ver r; }
+    eğer kip != 3 ve kip != 4 { ver b; }
+    için v: b {
+        değişken c: tam32 = v olarak tam32;
+        eğer c < 128 { dizi_ekle(r,v); }
+        değilse {
+            eğer kip == 4 { c = 65533; }
+            değilse eğer c == 208 { c = 286; }
+            değilse eğer c == 221 { c = 304; }
+            değilse eğer c == 222 { c = 350; }
+            değilse eğer c == 240 { c = 287; }
+            değilse eğer c == 253 { c = 305; }
+            değilse eğer c == 254 { c = 351; }
+            değişken s: metin = kod_metin(c);
+            değişken j: tam32 = 0;
+            iken j < metin_uzunluk(s) {
+                dizi_ekle(r,metin_bayt(s,j) olarak dtam8); j = j+1;
+            }
+        }
+    }
+    ver r;
 }

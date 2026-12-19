@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/meta": "<meta charset=iso-8859-9><p>İçerik</p>".encode("iso8859_9"),
     "/onar": "<ol><li>İlk<li>Son",
     "/sade": "<nav>Üst</nav><main>Yazı</main><aside>Yan</aside><footer>Alt</footer>",
     "/olcek": "<p>Çay</p><p>İzmir</p>",
@@ -30,6 +31,12 @@ SAYFA = {
 
 class Sunucu(Temel):
     def do_GET(self):
+        if self.path == "/latin":
+            return self.yanit("Çağrı IĞŞ".encode("iso8859_9"), "text/html; charset=ISO-8859-9")
+        if self.path == "/bozukutf":
+            return self.yanit(b"A\xffB", "text/html; charset=utf-8")
+        if self.path == "/diger":
+            return self.yanit(b"C\xffD", "text/html; charset=xyz")
         if self.path in SAYFA:
             return self.yanit(SAYFA[self.path])
         return super().do_GET()
@@ -199,9 +206,19 @@ def onar(c, git, satir, acik, web, yabanci, ornek):
     kaydet(ppm, ornek)
 
 
+def kodlama(c, git, satir, acik, web, yabanci, ornek):
+    for yol, s in [("meta", "İçerik"), ("latin", "Çağrı IĞŞ"), ("bozukutf", "A?B"),
+                   ("diger", "C?D")]:
+        git("https://dalga39.test/"+yol)
+        _, ppm = satir(3, s, on=0, arka=0xffffff)
+        if yol == "latin":
+            kaydet(ppm, ornek)
+    satir(2, "Bilinmeyen kodlama")
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):

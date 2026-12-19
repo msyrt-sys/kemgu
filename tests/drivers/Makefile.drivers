@@ -3251,7 +3251,7 @@ dalga62-konak:
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py
 
-DALGA62_KIP ?= onar sade olcek hedef kayit secim gorunum kod liste tablo kat
+DALGA62_KIP ?= kodlama onar sade olcek hedef kayit secim gorunum kod liste tablo kat
 dalga62-qemu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga62-qemu: $(X86_KAHIN_ON)

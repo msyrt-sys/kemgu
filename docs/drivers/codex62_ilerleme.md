@@ -41,3 +41,6 @@ Ctrl+K ve Ctrl+Enter. Son harfi atlayan mutasyon çıkış 2. Bölüm 7 QEMU ko�
 
 ## 12 · Bozuk HTML
 Örtük li/td kapanışları geçerli. Eksik kapsayıcı ve yanlış ebeveyn tanılı. ol tanısını kaldırınca çıkış 1. Bölüm 7 FAT doğrulaması iki derleyicide geçti.
+
+## 13 · Kodlama
+ISO-8859-9, meta, HTTP önceliği, bozuk UTF-8 ve bilinmeyen kod. Ğ eşlemesini değiştirince çıkış 1.
