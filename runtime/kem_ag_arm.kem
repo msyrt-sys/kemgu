@@ -932,3 +932,44 @@ işlev atls_http(a: &değişken ArmAg,ip: tam64,port: tam32,ad: metin,
     atls_birak(b);
     ver r;
 }
+
+// FEAT_RNG yoksa RNDR okumak tanımsız komut üretir.
+çıplak işlev gizli_rndr_var() -> mantıksal {
+    değişken kimlik: dtam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, id_aa64isar0_el1"# çıktı("=r",&kimlik) }
+    }
+    ver (kimlik>>60)==1;
+}
+
+çıplak işlev gizli_rndr(sonuc: &değişken dtam64) -> mantıksal {
+    değişken v: dtam64=0;
+    değişken ok: dtam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, S3_3_C2_C4_0
+        cset $1, ne"# çıktı("=&r",&v) çıktı("=r",&ok) bozulan("~{cc}") }
+        *sonuc=v;
+    }
+    ver ok==1;
+}
+
+işlev gizli_arm_tohum() -> sonuç<Dizi<dtam8>,metin> {
+    eğer değil gizli_rndr_var() { ver atls_tohum(); }
+    değişken b: Dizi<dtam8> =dizi_olustur(32);
+    iken dizi_boyut(b)<32 {
+        değişken v: dtam64=0;
+        değişken deneme: tam32=0;
+        iken deneme<64 ve değil gizli_rndr(&değişken v) { deneme=deneme+1; }
+        eğer deneme==64 {
+            değişken j: tam32=0;
+            iken j<dizi_boyut(b) { b[j]=0; j=j+1; }
+            ver hata("RNDR hazir degil");
+        }
+        değişken i: tam32=0;
+        iken i<64 {
+            dizi_ekle(b,((v>>i) olarak dtam32) olarak dtam8);
+            i=i+8;
+        }
+    }
+    ver tamam(b);
+}

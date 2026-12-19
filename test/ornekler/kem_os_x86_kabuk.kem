@@ -12071,6 +12071,18 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"ping6") { ver ag_ping6_komut(arg); }
     eğer bm_esit(cmd,"cal") { ver kd_cal(d,arg); }
     eğer bm_esit(cmd,"ton") { ver kd_ton(arg); }
+    eğer bm_esit(cmd,"gizli") ve bm_esit(arg,"rastgele rapor") {
+        eşleş rastgele_x86_donanim_baytlari(16) {
+            hata(e)=>{ver hata("GIZLI kaynak yok, anahtar uretilmedi");}
+            tamam(b)=>{
+                değişken i: tam32=0;
+                iken i<dizi_boyut(b) { b[i]=0; i=i+1; }
+                eğer (rastgele_x86_kaynak()&RASTGELE_RDSEED)!=0 { ekran_cift_yaz("GIZLI RDSEED"); }
+                değilse { ekran_cift_yaz("GIZLI RDRAND"); }
+                ver tamam(doğru);
+            }
+        }
+    }
     eğer bm_esit(cmd,"ses") {
         değişken ayir: tam32=kd_bosluk(arg);
         değişken alt: metin=kd_bas(arg,ayir);

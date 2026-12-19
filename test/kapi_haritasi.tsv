@@ -43,6 +43,9 @@ tests/drivers/ses/dalga44_kayit_qemu.py	calistir_bm_x86_pci16 calistir_bm_x86_ue
 tests/drivers/ag/gizli_*	calistir_kripto_kosum calistir_chatgpt_kopru
 drivers/kripto/gizli_*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
 tools/kapi/surucu_kapilari.tsv	calistir_kapi_secici
+runtime/kem_ag_arm.kem	calistir_kem_os_arm_ag calistir_arm_ag_yalitim calistir_arm_fat_kabuk
+runtime/mimari/arm64/kem_vfs_hw.kem	calistir_kem_os_arm_ag calistir_arm_fat_kabuk calistir_arm_fd
+tests/drivers/gizli/qemu66.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
 tests/drivers/gizli/*	calistir_kripto_kosum calistir_chatgpt_kopru
 tests/drivers/Makefile.drivers	calistir_chatgpt_kopru calistir_kapi_secici
 tests/drivers/tarayici/*	calistir_chatgpt_kopru calistir_belge_kapisi

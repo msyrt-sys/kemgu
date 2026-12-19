@@ -1836,6 +1836,18 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
         ver av_ping6(p,arg);
     }
+    eğer bm_esit(cmd,"gizli") ve bm_esit(arg,"rastgele rapor") {
+        eşleş gizli_arm_tohum() {
+            hata(e)=>{ver hata("GIZLI kaynak yok, anahtar uretilmedi");}
+            tamam(b)=>{
+                değişken i: tam32=0;
+                iken i<dizi_boyut(b) { b[i]=0; i=i+1; }
+                eğer gizli_rndr_var() { ekran_cift_yaz("GIZLI RNDR"); }
+                değilse { ekran_cift_yaz("GIZLI virtio-rng"); }
+                ver tamam(doğru);
+            }
+        }
+    }
     eğer bm_esit(cmd,"ag") ve bm_esit(arg,"adres") { ver av_ag6_adres(p); }
     eğer bm_esit(cmd,"cozumle") {
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }

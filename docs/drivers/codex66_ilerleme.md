@@ -18,3 +18,10 @@ ilk/orta/son bayt, 8161 bayt reddi ve yapı denetimi geçti.
 Fark birikimini silince çalıştırma rc=7, erken dönüş eklenince yapı rc=1.
 Vektör testleri artık ağ köprüsünün otomatik listesinde.
 Seçici 6 hedef, rc=0 · 00.03
+
+## 3. Donanım rastgeleliği
+
+İki derleyici, her biri için x86 RDSEED, RDRAND, kaynaksız ret ve
+ARM cortex-a72 kaynaksız ret, virtio-rng, max RNDR. Seri raporlar
+QEMU işlemci seçeneklerine göre sınandı. ARM üzerinde kaynak yokken
+sıfır döndürülünce kaynaksız ret sınaması kırıldı.
