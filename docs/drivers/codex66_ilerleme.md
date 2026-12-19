@@ -79,3 +79,4 @@ hatalı portta dinlemeye geçti ve QEMU denetimi rc=1 oldu.
 Yeniden üretim aynı USB dizininde reddedildi. Üretici her 16 baytlık
 donanım örneğinden sonra geçici alanı bırakır. Akış yanıtındaki etiket
 de tam taramalı karşılaştırmadan geçer.
+Seçici 14 hedef, rc=0 · 00.52
