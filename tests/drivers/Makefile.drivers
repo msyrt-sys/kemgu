@@ -3242,3 +3242,17 @@ dalga61-butce:
 test-dalga61: dalga61-genis
 dalga61-genis:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_genis_test.kem
+
+.PHONY: test-dalga62 dalga62-konak dalga62-qemu _dalga62-qemu
+test-drivers: test-dalga62
+test-dalga62: dalga62-konak dalga62-qemu
+dalga62-konak:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t4_*_test.kem
+	@python3 -B tests/drivers/tarayici/envanter.py
+	@python3 -B tests/drivers/tarayici/belge.py
+
+DALGA62_KIP ?= tablo
+dalga62-qemu:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+_dalga62-qemu: $(X86_KAHIN_ON)
+	@for kip in $(DALGA62_KIP); do for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga62.py build/$$d $$kip $(DALGA62_ORNEK) || exit $$?; done; done

@@ -17,6 +17,7 @@ belge = re.findall(r'^\| (\w+) \| (\d+) \|', b, re.M)
 assert kod and kod == belge, (kod, belge)
 print('T2 sınır tablosu OK', len(kod))
 
+t3, t4 = t3.split('// T4.', 1)
 b = Path('belgeler/Tarayici_T3.md').read_text(encoding='utf-8')
 kod = re.findall(r'genel sabit (\w+): tam32 = (\d+);', t3)
 belge = re.findall(r'^\| (\w+) \| (\d+) \|', b, re.M)

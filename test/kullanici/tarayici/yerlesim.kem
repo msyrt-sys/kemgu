@@ -1,10 +1,11 @@
+kullan test::kullanici::tarayici::tablo::{ Izgara, izgara };
 kullan test::kullanici::tarayici::resim::{ Resim, olcu };
 kullan test::kullanici::tarayici::dom::{ Belge, biri };
 kullan test::kullanici::tarayici::html::{ bul, nitelik };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::kutu::{ Kutu, agac };
 kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar, ara };
-kullan test::kullanici::tarayici::blok::{ Alan, Blok, blok, bitir, kis, piksel };
+kullan test::kullanici::tarayici::blok::{ Alan, Blok, Kenar, blok, bitir, kis, piksel };
 kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO, RESIM_KENAR, BANT };
 
 genel yapı Harf {
@@ -28,7 +29,7 @@ yapı Akim {
     hiz: metin; ara_en: tam32;
 }
 yapı Is {
-    d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan; sutun: Dizi<tam32>;
+    d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan; okuyucu: mantıksal; sutun: Dizi<tam32>;
 }
 
 işlev satir_bitir(p: &değişken Plan, f: &değişken Akim) {
@@ -171,6 +172,13 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     eğer no < 0 { no = t.a[k.ust].kaynak; }
     değişken s: Dizi<metin> = t.r.liste[no].alan;
     değişken b: Blok = blok(s,x,y,en,once,k.kaynak < 0);
+    eğer t.okuyucu ve metin_esit(k.tur,"table-cell") ve en >= 2 {
+        eğer b.cizgi.ust+b.cizgi.alt+b.cizgi.sol+b.cizgi.sag == 0 {
+            b.cizgi = Kenar { ust:1, sag:1, alt:1, sol:1 };
+            b.ic.x = b.ic.x+1; b.ic.y = kis(b.ic.y+1,BOY);
+            b.ic.g = kis(b.ic.g-2,en); b.alt = b.alt+1;
+        }
+    }
     değişken z: tam32 = dizi_boyut(t.p.zemin);
     dizi_ekle(t.p.zemin,Zemin { no:k.kaynak, kutu:b });
     değişken f: Akim = Akim { x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
@@ -179,11 +187,23 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     }
     değişken pay: tam32 = 0;
     değişken sutun: tam32 = 0;
-    değişken toplam: tam32 = t.sutun[ilk];
+    değişken toplam: tam32 = 0;
+    eğer değil t.okuyucu { toplam = t.sutun[ilk]; }
     t.i = t.i+1;
+    eğer t.okuyucu ve metin_esit(k.tur,"table") {
+        değişken izg: Izgara = izgara(t.d,t.r,t.a,ilk,f.en);
+        eğer izg.uygun {
+            f.y = tablo_ciz(t,izg,f.x,f.y,f.en);
+            f.bas = dizi_boyut(t.p.harf);
+        } değilse {
+            t.p.tani = t.p.tani+1;
+            yazi(t,&değişken f,no,"Tablo: düz akış",-1);
+            satir_bitir(&değişken t.p,&değişken f);
+        }
+    }
     iken t.i < dizi_boyut(t.a) ve t.a[t.i].ust >= ilk {
         değişken c: Kutu = t.a[t.i];
-        eğer metin_esit(k.tur,"table-row") ve c.ust == ilk ve metin_esit(c.tur,"table-cell") ve sutun < toplam {
+        eğer değil t.okuyucu ve metin_esit(k.tur,"table-row") ve c.ust == ilk ve metin_esit(c.tur,"table-cell") ve sutun < toplam {
             değişken sol: tam32 = f.en*sutun/toplam;
             sutun = sutun+1;
             değişken g: tam32 = f.en*sutun/toplam-sol;
@@ -219,15 +239,56 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     ver b;
 }
 
+// İkinci geçişte her hücre bir kez yerleşir. Yayılımın alt kenarı
+// yalnız son satırın alt sınırını zorlar.
+işlev tablo_ciz(t: &değişken Is, p: Izgara, x: tam32, y: tam32, en: tam32) -> tam32 {
+    eğer p.baslik >= 0 {
+        t.i = p.baslik;
+        değişken b: Blok = akis(t,x,y,en,0);
+        y = b.dis.y+b.dis.h;
+    }
+    değişken alt: Dizi<tam32> = [y];
+    değişken z: Dizi<tam32> = [];
+    iken dizi_boyut(alt) <= p.adet { dizi_ekle(alt,y); }
+    değişken sat: tam32 = 0;
+    için h: p.hucre {
+        iken sat < h.sat {
+            sat = sat+1;
+            eğer alt[sat] < alt[sat-1] { dizi_yaz(alt,sat,alt[sat-1]); }
+        }
+        t.i = h.no;
+        dizi_ekle(z,dizi_boyut(t.p.zemin));
+        değişken b: Blok = akis(t,x+p.x[h.sol],alt[sat],p.x[h.sag]-p.x[h.sol],0);
+        değişken bit: tam32 = kis(h.bit,p.adet);
+        eğer b.dis.y+b.dis.h > alt[bit] { dizi_yaz(alt,bit,b.dis.y+b.dis.h); }
+    }
+    iken sat < p.adet {
+        sat = sat+1;
+        eğer alt[sat] < alt[sat-1] { dizi_yaz(alt,sat,alt[sat-1]); }
+    }
+    değişken j: tam32 = 0;
+    için h: p.hucre {
+        değişken taban: Zemin = t.p.zemin[z[j]];
+        taban.kutu.dis.h = alt[kis(h.bit,p.adet)]-taban.kutu.dis.y;
+        dizi_yaz(t.p.zemin,z[j],taban); j = j+1;
+    }
+    t.i = p.son;
+    ver alt[p.adet];
+}
+
 genel işlev yerles(d: Belge, r: Stiller, en: tam32) -> Plan {
     değişken resimler: Dizi<Resim> = [];
-    ver yerles_resimli(d,r,en,resimler);
+    ver planla(d,r,en,resimler,yanlış);
 }
 
 genel işlev yerles_resimli(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resim>) -> Plan {
-    değişken t: Is = Is { d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
+    ver planla(d,r,en,resimler,doğru);
+}
+
+işlev planla(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resim>, okuyucu: mantıksal) -> Plan {
+    değişken t: Is = Is { okuyucu:okuyucu, d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
     t.p.resimler = resimler;
-    t.sutun = sutunlar(t.a);
+    eğer değil okuyucu { t.sutun = sutunlar(t.a); }
     t.p.tani = r.tani;
     eğer en <= 0 veya en > EN { t.p.tani = t.p.tani+1; }
     eğer dizi_boyut(t.a) > 0 ve en > 0 {

@@ -1,0 +1,113 @@
+// İlk geçişte hücrelerin kapladığı aralıkları ve içerik ölçülerini topla.
+// Dolu sütun, onu serbest bırakacak satırın indisini tutar.
+kullan test::kullanici::tarayici::butce::{ SUTUN, SATIR, YAYILIM, PUNTO, EN };
+kullan test::kullanici::tarayici::blok::{ piksel, kis };
+kullan test::kullanici::tarayici::dom::{ Belge };
+kullan test::kullanici::tarayici::stil::{ Stiller };
+kullan test::kullanici::tarayici::kutu::{ Kutu };
+kullan test::kullanici::tarayici::html::{ nitelik };
+kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar, ara };
+
+genel yapı Hucre {
+    genel no: tam32; genel sat: tam32; genel bit: tam32;
+    genel sol: tam32; genel sag: tam32;
+}
+genel yapı Izgara {
+    genel hucre: Dizi<Hucre>; genel x: Dizi<tam32>; genel adet: tam32;
+    genel baslik: tam32; genel son: tam32; genel uygun: mantıksal;
+}
+
+işlev yay(s: metin) -> tam32 {
+    eğer metin_uzunluk(s) == 0 { ver 1; }
+    değişken i: tam32 = 0;
+    değişken v: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken c: tam32 = metin_bayt(s,i) olarak tam32;
+        eğer c < 48 veya c > 57 { ver 0; }
+        v = v*10+c-48;
+        eğer v > YAYILIM { ver 0; }
+        i = i+1;
+    }
+    ver v;
+}
+
+genel işlev izgara(d: Belge, r: Stiller, a: Dizi<Kutu>, ilk: tam32, en: tam32) -> Izgara {
+    değişken p: Izgara = Izgara { hucre:[], x:[0], adet:0, baslik:-1, son:ilk+1, uygun:yanlış };
+    değişken dolu: Dizi<tam32> = [];
+    değişken az: Dizi<tam32> = [];
+    değişken tam: Dizi<tam32> = [];
+    iken dizi_boyut(az) < SUTUN {
+        dizi_ekle(az,2); dizi_ekle(tam,2); dizi_ekle(dolu,0);
+    }
+    değişken n: tam32 = 0;
+    değişken sat: tam32 = -1;
+    değişken x: tam32 = 0;
+    iken p.son < dizi_boyut(a) ve a[p.son].ust >= ilk {
+        değişken i: tam32 = p.son;
+        değişken k: Kutu = a[i];
+        p.son = i+1;
+        eğer metin_esit(k.tur,"table-row") {
+            eğer p.adet >= SATIR { ver p; }
+            sat = i; p.adet = p.adet+1; x = 0;
+        } değilse eğer metin_esit(k.tur,"table-cell") {
+            eğer sat < 0 veya k.ust != sat { ver p; }
+            değişken g: tam32 = yay(nitelik(d.agac[k.kaynak].et,"colspan"));
+            değişken h: tam32 = yay(nitelik(d.agac[k.kaynak].et,"rowspan"));
+            iken x < SUTUN ve dolu[x] >= p.adet { x = x+1; }
+            eğer g == 0 veya h == 0 veya x+g > SUTUN { ver p; }
+            değişken uzun: tam32 = 0;
+            değişken bir: tam32 = 0;
+            değişken alt: tam32 = 0;
+            iken p.son < dizi_boyut(a) ve a[p.son].ust >= i {
+                değişken c: Kutu = a[p.son];
+                eğer metin_esit(c.tur,"metin") {
+                    değişken boy: tam32 = (kis(piksel(r.liste[c.kaynak].alan[3],en),PUNTO)+1)/2;
+                    için kod: kodlar(baytlar(d.agac[c.kaynak].et.yazi)) {
+                        uzun = kis(uzun+boy,EN);
+                        eğer ara(kod) { bir = 0; } değilse { bir = bir+boy; }
+                        eğer bir > alt { alt = bir; }
+                    }
+                }
+                p.son = p.son+1;
+            }
+            değişken bit: tam32 = p.adet-1+h;
+            değişken j: tam32 = x;
+            iken j < x+g {
+                eğer dolu[j] >= p.adet { ver p; }
+                dizi_yaz(dolu,j,bit);
+                değişken m: tam32 = (kis(alt,EN)+g+1)/g;
+                değişken v: tam32 = (uzun+g+1)/g;
+                eğer m > az[j] { dizi_yaz(az,j,m); }
+                eğer v > tam[j] { dizi_yaz(tam,j,v); }
+                j = j+1;
+            }
+            dizi_ekle(p.hucre,Hucre { no:i, sat:p.adet-1, bit:bit, sol:x, sag:x+g });
+            x = x+g;
+            eğer x > n { n = x; }
+        } değilse eğer k.kaynak >= 0 ve metin_esit(d.agac[k.kaynak].et.ad,"caption") {
+            p.baslik = i;
+            iken p.son < dizi_boyut(a) ve a[p.son].ust >= i { p.son = p.son+1; }
+        }
+    }
+    eğer n == 0 veya en < n*2 { ver p; }
+    // Önce sözcükleri sığdır, sonra tek satır isteğini karşıla.
+    // Fazlalığı eşit bölüştür. Dar alanda sözcükler harften kırılır.
+    değişken j: tam32 = 0;
+    değişken min_top: tam32 = 0;
+    değişken tam_top: tam32 = 0;
+    iken j < n {
+        min_top = min_top+az[j]; tam_top = tam_top+tam[j]; j = j+1;
+    }
+    değişken m: tam32 = 0;
+    değişken v: tam32 = 0;
+    j = 0;
+    iken j < n {
+        m = m+az[j]; v = v+tam[j]; j = j+1;
+        değişken sag: tam32 = v+(en-tam_top)*j/n;
+        eğer en < min_top { sag = 2*j+(en-2*n)*(m-2*j)/(min_top-2*n); }
+        değilse eğer en < tam_top { sag = m+(en-min_top)*(v-m)/(tam_top-min_top); }
+        dizi_ekle(p.x,sag);
+    }
+    p.uygun = doğru;
+    ver p;
+}

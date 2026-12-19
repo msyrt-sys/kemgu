@@ -1,0 +1,74 @@
+"""Okuyucu T4. Gerçek konuk, geçici imaj ve yerel sunucular."""
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+from PIL import Image, ImageDraw
+from dalga43_tarayici import kos
+from dalga61 import Sunucu as Temel, kaydet
+from dalga42_masaustu_kahin import tus_vur, uygulama_hucre
+from psf_kahin import font_yukle, glif_ciz
+
+
+SAYFA = {
+    "/tablo": "<table><caption>Ad</caption><tr><th rowspan=2>ABC<td>X"
+              "<tr><td>Y<tr><td colspan=2>Z</table>",
+    "/tasma": "<table><tr><td>A<td rowspan=2>B<tr><td colspan=2>C</table>",
+}
+
+
+class Sunucu(Temel):
+    def do_GET(self):
+        if self.path in SAYFA:
+            return self.yanit(SAYFA[self.path])
+        return super().do_GET()
+
+
+def yazi(im, x, y, s, kalin=False, olcek=1, on=0, arka=0xffffff):
+    font = font_yukle()
+    for i, harf in enumerate(s):
+        maske = [0]*128
+        glif_ciz(maske, 8, 16, font, 0, 0, ord(harf), 1, 0)
+        for j in range(16):
+            for k in range(8):
+                dolu = maske[j*8+k] or (kalin and k and maske[j*8+k-1])
+                renk = on if dolu else arka
+                a = x + (8*i+k)*olcek
+                b = y + j*olcek
+                im.paste(tuple(renk.to_bytes(3, "big")), (a, b, a+olcek, b+olcek))
+
+
+def dogrula(ppm, im, ornek):
+    with Image.open(ppm) as ekran:
+        bolge = ekran.crop((88, 148, 88+im.width, 148+im.height))
+        if bolge.tobytes() != im.tobytes():
+            from PIL import ImageChops
+            raise AssertionError(ImageChops.difference(bolge, im).getbbox())
+    kaydet(ppm, ornek)
+
+
+def tablo(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/tablo")
+    _, ppm = satir(3, "Ad", on=0, arka=0xffffff, sure=45)
+    im = Image.new("RGB", (536, 70), "white")
+    yazi(im, 0, 0, "Ad")
+    sol = 26+(im.width-26-10)//2
+    for x, y, g, h, s in [(0, 16, sol, 36, "ABC"), (sol, 16, 536-sol, 18, "X"),
+                          (sol, 34, 536-sol, 18, "Y"), (0, 52, 536, 18, "Z")]:
+        ImageDraw.Draw(im).rectangle((x, y, x+g-1, y+h-1), outline="black")
+        yazi(im, x+1, y+1, s, len(s)>1)
+    dogrula(ppm, im, ornek)
+    git("https://dalga39.test/tasma")
+    satir(3, "Tablo: düz akış", on=0, arka=0xffffff)
+
+
+def dene(derleyici, kip, ornek=None):
+    with TemporaryDirectory(dir="build", prefix="ok62-") as td:
+        sinama = {"tablo": tablo}[kip]
+        kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
+            sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
+        print("T4 QEMU", derleyici, kip, "OK", flush=True)
+
+
+if __name__ == "__main__":
+    dene(*sys.argv[1:])
