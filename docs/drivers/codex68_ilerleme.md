@@ -11,3 +11,9 @@ Dalga 41 kurulum tabanı C ve self-host geçti.
   yeniden kurulum, imza dosyası, AYAR.TXT, koruyucu MBR, GPT CRC ve iki
   FAT için fsck geçti. Eski sınamalar açık onayı kullanıyor.
   Onay denetimi kaldırılınca nvme0 için KUR TAMAM görüldü, rc=1.
+  314028c0 · 9 seçili hedef. İlk iki denemede üretilen bağımlılık ve
+  yüzey haritaları bayattı. Haritalar yenilendi.
+- **2** · USB'siz kurulu NVMe, yerel HTTP ile imzalı güncelleme ve B
+  sağlık kaydı, bozuk B için iki deneme ve A'ya dönüş iki derleyicide geçti.
+  Ayrılan ELF alanı 512 bayta yuvarlanır, dolgu sıfırları ayrıca ölçüldü.
+  Deneme sayısı 2 yerine 1 yazılınca konak YUVA-B.DAT karşılaştırması rc=1.

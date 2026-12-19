@@ -20,7 +20,7 @@ AYAR = b'cekirdek_yuvasi=otomatik\n'
 KAPALI = dict(klavye='ps2', ag_aygitlari=('-nic', 'none'))
 
 
-def ortam(w, yuvalar=None):
+def ortam(w, yuvalar=None, indir=None):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
     ozel = Ed25519PrivateKey.generate()
@@ -31,15 +31,15 @@ def ortam(w, yuvalar=None):
         h = struct.pack('<8sHHIQQ32s', b'KEMUPD1', 1, 62, 0, i, len(veri), sha256(veri).digest())
         imza += h + ozel.sign(h)
     hazirla_uefi(w/'ilk.img', efi, elf, tani_ayar=AYAR, panik=True, kur_imza=imza,
-                 yayinci_anahtari=acik, esp_yuvalar=yuvalar)
+                 yayinci_anahtari=acik, esp_yuvalar=yuvalar, guncel_indir=indir)
     dosyali_fat(w/'veri.fat', {'eski': {'koru.txt': b'koru'}})
     usb, _ = gpt(w/'usb.img', [(w/'ilk.img', 2048, ESP), (w/'veri.fat', 0, DATA)])
     sata, _, _ = gpt(w/'bagli.img', [(w/'veri.fat', 0, DATA)]*3)
-    return usb, imaj(w, 'hedef.img', HEDEF_SEKTOR), sata, imza
+    return usb, imaj(w, 'hedef.img', HEDEF_SEKTOR), sata, imza, ozel
 
 
 def kur(w, args):
-    usb, nvme, sata, imza = ortam(w)
+    usb, nvme, sata, imza, _ = ortam(w)
     once = ozet(nvme.disk), ozet(sata.disk)
     with boot(w, usb, nvme, sata, **KAPALI) as (q, p, s):
         c = acilis_konsolu(w, q, p, s)
@@ -76,7 +76,83 @@ def kur(w, args):
         fsck(w, bolum, f'kur-{bolum.no}')
 
 
-ISLER = {'kur': kur}
+def kurulu(w, **ayar):
+    usb, nvme, sata, _, ozel = ortam(w, **ayar)
+    with boot(w, usb, nvme, sata, **KAPALI) as (q, p, s):
+        c = acilis_konsolu(w, q, p, s)
+        sonuc = komut(c, 'kur nvme0 --evet')
+        assert b'KUR TAMAM' in sonuc, sonuc
+    return nvme, sata, bolumler(nvme.disk)[0], ozel
+
+
+def boz(esp, ad, ofset=0):
+    fat = Fat(esp.read())
+    k, boy, dizin = fat.get('/EFI/KEMGU')[ad]
+    assert not dizin and 0 <= ofset < min(boy, 512)
+    with esp.disk.open('r+b') as f:
+        pos = (esp.start + fat.first + (k-2)*fat.spc)*512 + ofset
+        f.seek(pos)
+        v = f.read(1)[0]
+        f.seek(pos)
+        f.write(bytes([v ^ 1]))
+
+
+def yuva(w, args):
+    from http.server import ThreadingHTTPServer
+    from threading import Thread
+    from dalga51_guncel import Sunucu
+    from surec_elf import derle
+    from acilis_kaydi import icerik
+    derle(args.derleyici, Path('test/kullanici/indir.kem'), w/'indir.elf')
+    elf = (w/'k.elf').read_bytes()
+    aday = elf + b'KEMGU 68'
+    kapasite = (len(aday)+511)//512*512
+    yuvalar = ((elf, kayit(1, len(elf), 0, 2)), (elf.ljust(kapasite, bytes(1)), kayit(1, kapasite, 0, 3)))
+    nvme, sata, esp, ozel = kurulu(w, yuvalar=yuvalar, indir=(w/'indir.elf').read_bytes())
+    govde = struct.pack('<I16sI32s', 1, b'CEKIRDEK.ELF', len(aday), sha256(aday).digest()) + aday
+    h = struct.pack('<8sHHIQQ32s', b'KEMUPD2', 1, 62, 0, 2, len(govde), sha256(govde).digest())
+    sec = dict(acilis='nvme', xhci=False, klavye='ps2')
+    with ThreadingHTTPServer(('127.0.0.1', 0), Sunucu) as web:
+        web.istekler = []
+        web.paket = h + ozel.sign(h) + govde
+        t = Thread(target=web.serve_forever)
+        t.start()
+        try:
+            ag = ('-netdev', f'user,id=n0,restrict=on,guestfwd=tcp:10.0.2.100:80-cmd:nc -N 127.0.0.1 {web.server_port}',
+                  '-device', 'e1000,netdev=n0')
+            with boot(w, nvme, nvme, sata, **sec, ag_aygitlari=ag) as (q, p, s):
+                c = acilis_konsolu(w, q, p, s)
+                assert b'ACILIS_BOLUMU /diskler/nvme0p1' in s.read_bytes()
+                assert b'KEMGU EFI ESP A IMI' in s.read_bytes()
+                assert b'AG AYAR OK' in komut(c, 'ag ayarla 10.0.2.15/24 10.0.2.2')
+                sonuc = komut(c, 'guncelle http://10.0.2.100/iyi')
+                assert b'GUNCELLE ESP HAZIR 2' in sonuc, sonuc
+            assert web.istekler == ['/iyi']
+        finally:
+            web.shutdown()
+            t.join()
+    def denetle(kalan, durum):
+        fat = Fat(esp.read())
+        assert icerik(fat, 'efi/kemgu/yuva-b.dat') == kayit(2, len(aday), kalan, durum)
+        assert icerik(fat, 'efi/kemgu/kern-a.elf') == elf
+    denetle(2, 1)
+    assert icerik(Fat(esp.read()), 'efi/kemgu/kern-b.elf') == aday.ljust(kapasite, bytes(1))
+    shutil.copyfile(nvme.disk, w/'deneme.img')
+    with boot(w, nvme, nvme, sata, **sec, ag_aygitlari=('-nic', 'none')) as (q, p, s):
+        acilis_konsolu(w, q, p, s)
+        assert b'GUNCELLE ESP SAGLIKLI 2' in s.read_bytes()
+    denetle(0, 2)
+    shutil.copyfile(w/'deneme.img', nvme.disk)
+    boz(esp, 'KERN-B.ELF')
+    for kalan, durum in ((1, 1), (0, 1), (0, 3)):
+        with boot(w, nvme, nvme, sata, **sec, ag_aygitlari=('-nic', 'none')) as (q, p, s):
+            acilis_konsolu(w, q, p, s)
+            assert b'KEMGU EFI ESP A IMI' in s.read_bytes()
+            assert (b'ESP ELF HATA' if durum == 1 else b'ESP GERI DONUS') in s.read_bytes()
+        denetle(kalan, durum)
+
+
+ISLER = {'kur': kur, 'yuva': yuva}
 
 
 def main():
