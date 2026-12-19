@@ -39,3 +39,19 @@
   kaynağı ayrıca `build/kemgu --check --mimari arm64` ile denetler.
   Muafiyet listesine dokunulmadı. Tekil tip kapısında 415 geçti, 25
   mevcut muafiyet, 0 ret. Pi imajı iki derleyiciyle tekrar geçti.
+
+## Ek havuz ve teslim
+
+- QEMU'nun DWC2 kökünde hub 1, HID klavye 2 adresinde görüldü. EP0
+  numaralandırması ve boş port sınandı. Tuş raporları ve gerçek kartın
+  LAN9514/LAN7515 bağlantısı sınanmadı.
+- GENET v5 için sahte taşıyıcıda halka devri, RX taşması, kısa DMA
+  ve TX zaman aşımı denendi. PHY anlaşması ile ağ yığını bağlantısı
+  açık. Gerçek bir sunucuya paket gönderilmedi.
+- Mini UART GPIO32/33 için işlev seçimi QMP'den okundu. QEMU'nun
+  mini UART bölen yazmacı sıfır döndürdü. Bölücüler ve ek Pi 4
+  UART'ları sahte MMIO üzerinde sınandı.
+- İlk lint çalışmasında Dalga 43 kapsam aracı yalnız 65'e kadar
+  görev tanıyordu. Dalga 67 görev dosyası dfba7f13'e sabitlendi.
+  Sadece bu görevde Makefile izinli. DOKUNMA yolları için ek ret
+  kontrolleri var. Yanlış görev sabitlemesi ve 14 yasak yol reddedildi.
