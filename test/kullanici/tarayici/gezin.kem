@@ -1,0 +1,71 @@
+kullan test::kullanici::tarayici::dom::{ Belge };
+kullan test::kullanici::tarayici::html::{ nitelik };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf };
+kullan drivers::uygulama::bul::{ bul_harf };
+kullan drivers::ortak::utf8::{ utf8_coz };
+kullan test::kullanici::tarayici::butce::{ ARAMA_BAYT };
+
+genel işlev parca(s: metin) -> metin {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        eğer metin_bayt(s,i) == 35 { ver metin_kes(s,i+1,metin_uzunluk(s)-i-1); }
+        i = i+1;
+    }
+    ver "";
+}
+
+genel işlev hedef_y(d: Belge, p: Plan, id: metin) -> tam32 {
+    eğer metin_uzunluk(id) == 0 { ver 0; }
+    değişken i: tam32 = 0;
+    için x: d.agac {
+        eğer metin_esit(nitelik(x.et,"id"),id) {
+            için z: p.zemin { eğer z.no == i { ver z.kutu.dis.y; } }
+            için h: p.harf {
+                değişken j: tam32 = h.no;
+                iken j > i { j = d.agac[j].ust; }
+                eğer j == i { ver h.alan.y; }
+            }
+            ver -1;
+        }
+        i = i+1;
+    }
+    ver -1;
+}
+
+genel yapı Eslesme { genel bas: tam32; genel son: tam32; }
+
+işlev esle(p: Plan, i: tam32, k: Dizi<tam32>) -> tam32 {
+    değişken j: tam32 = 0;
+    iken i < dizi_boyut(p.harf) ve j < dizi_boyut(k) {
+        değişken h: Harf = p.harf[i];
+        eğer j > 0 ve h.kod != 32 {
+            değişken once: Harf = p.harf[i-1];
+            eğer once.kod != 32 ve (h.alan.x > once.alan.x+once.alan.g veya h.alan.y != once.alan.y) {
+                eğer k[j] == 32 { j = j+1; }
+                değilse eğer h.alan.y == once.alan.y { ver -1; }
+            }
+        }
+        eğer j >= dizi_boyut(k) veya bul_harf(h.kod) != k[j] { ver -1; }
+        i = i+1; j = j+1;
+    }
+    eğer j == dizi_boyut(k) { ver i; }
+    ver -1;
+}
+
+genel işlev ara_plan(p: Plan, s: metin, bas: tam32) -> Eslesme {
+    değişken yok: Eslesme = Eslesme { bas:-1, son:-1 };
+    eğer metin_uzunluk(s) == 0 veya metin_uzunluk(s) > ARAMA_BAYT { ver yok; }
+    değişken k: Dizi<tam32> = utf8_coz(s);
+    değişken n: tam32 = dizi_boyut(p.harf);
+    eğer bas < 0 veya bas >= n { bas = 0; }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(k) { dizi_yaz(k,i,bul_harf(k[i])); i = i+1; }
+    i = 0;
+    iken i < n {
+        değişken j: tam32 = (bas+i)%n;
+        değişken son: tam32 = esle(p,j,k);
+        eğer son > j { ver Eslesme { bas:j, son:son }; }
+        i = i+1;
+    }
+    ver yok;
+}

@@ -48,3 +48,7 @@ QMP ekranında etiket tıklaması, Tab, Shift+Tab, düzenleme, kutu, liste ve En
 ## 9 · Oturum çerezleri · 11.01 TSİ
 
 İki QEMU konuğunda sunucu GET başlıklarını, Path ve Secure ayrımını doğruladı. Gönderim kapısı tekrar geçti. Secure denetimini yok sayma çıkış 3. Envanter ve köprü 270 geçti. Sınır olarak çerezler yalnız ilk üst düzey isteğe eklenir.
+
+## 10 · Parça ve arama · 11.03 TSİ
+
+İki QEMU konuğunda tek ağ isteğiyle #orta, Ctrl+F izmir → İzmir ve bulunamayan sözcük geçti. Harf katlaması iptal edilince çıkış 2. Envanter 22, köprü 271, lint geçti. Kılavuz, yardım ve görev dosyası için değişmezlik kaydı güncellendi.

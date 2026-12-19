@@ -17,3 +17,4 @@
 | CEREZ_ADET | 8 | Pencere başına çerez |
 | CEREZ_KONAK | 4 | Konak başına çerez |
 | CEREZ_BAYT | 192 | Set-Cookie değerinin bayt sayısı |
+| ARAMA_BAYT | 256 | Arama metni baytı |

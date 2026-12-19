@@ -3228,3 +3228,10 @@ dalga61-cerez:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_cerez_test.kem
 
 DALGA61_QEMU += cerez
+
+.PHONY: dalga61-gezin
+test-dalga61: dalga61-gezin
+dalga61-gezin:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_gezin_test.kem
+
+DALGA61_QEMU += gezin

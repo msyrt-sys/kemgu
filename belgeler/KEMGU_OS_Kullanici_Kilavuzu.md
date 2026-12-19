@@ -2258,6 +2258,11 @@ alanda Enter yeni satır açar. HTTPS sayfasından HTTP
 adresine geçişte uyarıyı Enter ile onaylayın veya Esc ile iptal edin.
 Parola yalnız HTTPS üzerinden POST ile gönderilebilir.
 
+Ctrl+F ile metni arayın. Aynı metni tekrarlamak sonraki eşleşmeye
+gider. İ ve i aynı kabul edilir, I ve ı ayrı bir çifttir. Bir
+bağlantıdaki #id ilgili öğeye gider. Geri ve ileri sayfayı yeniden
+yükler, doldurduğunuz alanları saklamaz.
+
 Metin tarayıcıda Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ
 sayfalar arasında gezinir. Ctrl+F sayfada metin arar. Ctrl+S
 dosya adı sorar ve sayfanın HTML içeriğini `/ev` altında kaydeder.

@@ -13,12 +13,13 @@ genel yapı Harf {
 }
 genel yapı Zemin { genel no: tam32; genel kutu: Blok; }
 genel yapı Plan {
+    genel bas: tam32; genel son: tam32;
     genel resimler: Dizi<Resim>;
     genel zemin: Dizi<Zemin>; genel satir: Dizi<Alan>; genel harf: Dizi<Harf>;
     genel boy: tam32; genel tani: tam32; genel adim: tam32;
 }
 genel işlev bos_plan() -> Plan {
-    ver Plan { resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
+    ver Plan { bas:-1, son:-1, resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
 }
 yapı Akim {
     x: tam32; y: tam32; en: tam32; bas: tam32; gen: tam32; yuk: tam32;

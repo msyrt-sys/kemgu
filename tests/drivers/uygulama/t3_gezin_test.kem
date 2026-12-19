@@ -1,0 +1,17 @@
+kullan test::kullanici::tarayici::gezin::{ parca, hedef_y, ara_plan, Eslesme };
+kullan test::kullanici::tarayici::dom::{ belge };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku };
+
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = baytlar("<p>İz Işık</p><p id=son>İz</p>");
+    değişken a: Dizi<Okuma> = oku(b,"https://a/",256);
+    eğer hedef_y(belge(b),a[0].plan,parca("https://a/#son")) != 16 veya hedef_y(belge(b),a[0].plan,"yok") != -1 { ver 1; }
+    değişken v: Eslesme = ara_plan(a[0].plan,"iz ışık",0);
+    eğer v.bas != 0 veya v.son != 6 { ver 2; }
+    v = ara_plan(a[0].plan,"iz",v.son);
+    eğer v.bas != 6 { ver 3; }
+    v = ara_plan(a[0].plan,"ız",0);
+    eğer v.bas != -1 { ver 4; }
+    ver 0;
+}

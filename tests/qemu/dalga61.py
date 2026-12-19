@@ -31,6 +31,10 @@ class Sunucu(Okuyucu):
         self.yanit("<p>POST OK")
 
     def do_GET(self):
+        if self.path == "/gezin":
+            return self.yanit("<a href='#orta'>Git</a>"+"<p>Bir</p>"*15+
+                              "<p id=orta>Orta</p>"+"<p>Iki</p>"*15+
+                              "<p>İzmir</p>"+"<p>Son</p>"*15)
         if self.path == "/kur":
             self.server.ziyaretler.append(self.path)
             self.send_response(200)
@@ -201,6 +205,22 @@ def cerez(c, git, satir, acik, web, yabanci, ornek):
     assert acik.ziyaretler == ["/acik"] and not yabanci.ziyaretler
 
 
+def gezin(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/gezin")
+    satir(4, "Bir", on=0, arka=0xffffff)
+    tikla(c, 98, 154)
+    satir(3, "Orta", on=0, arka=0xffffff)
+    tus_vur(c, "f", "ctrl")
+    satir(2, "Bulunacak metin")
+    c.input("izmir")
+    _, ppm = satir(3, "İzmir", on=0, arka=0xffe38a)
+    kaydet(ppm, ornek)
+    tus_vur(c, "f", "ctrl")
+    c.input("yok")
+    satir(2, "Eşleşme bulunamadı")
+    assert web.ziyaretler == ["/gezin"] and not acik.ziyaretler and not yabanci.ziyaretler
+
+
 def kaydet(ppm, ornek):
     if ornek:
         with Image.open(ppm) as ekran:
@@ -209,7 +229,7 @@ def kaydet(ppm, ornek):
 
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok61-") as td:
-        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim, "cerez": cerez}[kip]
+        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim, "cerez": cerez, "gezin": gezin}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T3 QEMU", derleyici, kip, "OK", flush=True)

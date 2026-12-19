@@ -92,7 +92,9 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
     zemin_ciz(c,p,r,kay,yuk);
     eğer font.genislik != 8 veya font.yukseklik != 16 { ver 0; }
     değişken adet: tam32 = 0;
+    değişken no: tam32 = -1;
     için h: p.harf {
+        no = no+1;
         değişken y: tam32 = h.alan.y-kay;
         eğer y < yuk ve y+h.alan.h > 0 {
             eğer h.kod < 0 {
@@ -111,6 +113,9 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
                 }
             } değilse {
                 değişken renk: tam32 = rgb(r.liste[h.no].alan[1]);
+                eğer no >= p.bas ve no < p.son {
+                    yuzey_doldur(c,h.alan.x,y,h.alan.g,h.alan.h,0xffe38a); renk = 0;
+                }
                 eğer renk >= 0 { glif(c,font,h,y,renk); adet = adet+1; }
             }
         }
