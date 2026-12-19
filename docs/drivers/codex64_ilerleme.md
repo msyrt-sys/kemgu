@@ -21,3 +21,5 @@ Bölüm test komutu `make -f tests/drivers/Makefile.drivers test-dalga64`. Sayı
 - **7** · QMP bağlantısı ve stream yanıtı aynı 10 sn içinde. 7 tur medyan TCG 118→97 ms, ARM KVM 135→133 ms. Beklenen 60 baytın içeriğini kaydırınca paket denetimi kırmızı · Seçici 4 hedef, rc=0 · 19.03
 
 - **8** · 640×480 karşılaştırma, 15 tur medyan. Tek fark 42,88→4,45 ms, tam fark 45,34→4,89 ms, eşit kare 4,45→3,51 ms. Mavi kanalı çıkarınca fark testi rc=1. ARM önkoşulunda 5 üst bellek bildirimi 7. bölümün 1 GiB yapılandırmasına ait · Seçici 7 hedef, rc=0 · 19.06
+
+- **9** · 219 kök, en uzun bağımlılık zinciri. 14 koşucu testi. Zincir hesaptan silindiğinde seri ve paralel sırası yanlış, rc=1 · Seçici 5 hedef, rc=0 · 19.08

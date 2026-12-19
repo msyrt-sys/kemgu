@@ -124,5 +124,29 @@ class Sira(unittest.TestCase):
         self.assertEqual(hedefleri_sirala(tablo, (a, b), {}), (a, b))
 
 
+class Acilis(unittest.TestCase):
+    def test_sinir(self):
+        from acilis_suresi import olcumlu_karar
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import os
+
+        with TemporaryDirectory(dir=KOK/"build") as td:
+            def dene(*turlar):
+                return olcumlu_karar(iter(turlar).__next__, 650, bekle=lambda _: True)
+            with patch.dict(os.environ, KEMGU_ACILIS_RAPORU=td, SUREC_KAHIN_DERLEYICI="build/kemgu"):
+                sonuc = Path(td)/"kemgu.txt"
+                dene((649, 649, 0))
+                self.assertEqual(sonuc.read_text(encoding="ascii"), "0")
+                dene((651, 651, 3), (649, 649, 0))
+                self.assertEqual(sonuc.read_text(encoding="ascii"), "1")
+                with self.assertRaisesRegex(AssertionError, "eşiği"):
+                    dene((650, 649, 1), (649, 650, 1))
+                self.assertEqual(sonuc.read_text(encoding="ascii"), "1")
+                with patch("acilis_suresi.karar", lambda olc, *_a, **_k: all(olc() for _ in range(3))):
+                    with self.assertRaisesRegex(AssertionError, "İkinci"):
+                        dene(*[(651, 651, 2)]*3)
+
+
 if __name__ == "__main__":
     unittest.main()

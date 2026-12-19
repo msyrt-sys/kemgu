@@ -52,6 +52,26 @@ def tur(w,tekrar,esik):
     return median(host),median(konuk),max(cekisme)
 
 
+def olcumlu_karar(olc, sinir, **secenekler):
+    """D-794 kararını değiştirmeden her derleyicinin yeniden ölçümünü say."""
+    adet = 0
+    def say():
+        nonlocal adet
+        if adet >= 2:
+            raise AssertionError("İkinci yeniden ölçüm yasak")
+        adet += 1
+        return olc()
+
+    try:
+        assert karar(say, sinir, **secenekler), 'açılış süresi eşiği aşıldı'
+    finally:
+        derleyici = Path(os.environ.get("SUREC_KAHIN_DERLEYICI", "tek")).stem
+        tekrar = max(0, adet - 1)
+        print(f"ACILIS_YENIDEN {derleyici} {tekrar}/1", flush=True)
+        if dizin := os.environ.get("KEMGU_ACILIS_RAPORU"):
+            (Path(dizin) / f"{derleyici}.txt").write_text(str(tekrar), encoding="ascii")
+
+
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('dizin',type=Path)
@@ -67,4 +87,4 @@ if __name__ == '__main__':
     if yuk_taramasi():
         tur(w, a.tekrar, sinir)
     else:
-        assert karar(lambda: tur(w, a.tekrar, sinir), sinir), 'açılış süresi eşiği aşıldı'
+        olcumlu_karar(lambda: tur(w, a.tekrar, sinir), sinir)
