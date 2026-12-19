@@ -71,3 +71,6 @@ Ters seçim normalleştirmesi kaldırılınca çıkış 1.
 
 ## 22 · Yük düzeltmesi · Araç çubuğu
 Okuyucu adının kaldırılması eski QMP kâhinini kırdı. Ad geri kondu. İki düğmenin tıklama alanlarını ve tüm araç satırını denetleyen T4 sınaması eklendi.
+
+## 23 · Yük düzeltmesi · Liste girintisi
+Dış ul içeriğini tekrar bir em sağa öteleyen mutasyon çıkış 5 verdi. T2 tam kare kâhini değiştirilmedi.

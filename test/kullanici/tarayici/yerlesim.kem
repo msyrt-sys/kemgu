@@ -212,7 +212,16 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
             b.ic.g = kis(b.ic.g-2,en); b.alt = b.alt+1;
         }
     }
-    eğer k.kaynak >= 0 ve biri(t.d.agac[no].et.ad,"ol ul dd") {
+    // T2'de dış ul satır başından başlar. Alt listeleri bir em girintile.
+    değişken girintili: mantıksal = biri(t.d.agac[no].et.ad,"ol dd");
+    eğer k.kaynak >= 0 ve metin_esit(t.d.agac[no].et.ad,"ul") {
+        değişken u: tam32 = t.d.agac[no].ust;
+        iken u >= 0 ve değil girintili {
+            girintili = biri(t.d.agac[u].et.ad,"ul ol");
+            u = t.d.agac[u].ust;
+        }
+    }
+    eğer k.kaynak >= 0 ve girintili {
         değişken gir: tam32 = kis(piksel(s[3],en),b.ic.g);
         b.ic.x = b.ic.x+gir; b.ic.g = b.ic.g-gir;
     }

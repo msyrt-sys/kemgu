@@ -21,6 +21,6 @@ işlev main() -> tam32 {
     p = ornek_plan("<ol start=4 reversed type=i><li>A<li>B</ol><ol type=A start=xx><li>C</ol>");
     eğer değil metin_esit(harfler(p),"iv.Aiii.BA.C") { ver 4; }
     p = ornek_plan("<ul><li>Üst<ul><li>Alt</ul></ul>");
-    eğer değil metin_esit(harfler(p),"•Üst-Alt") veya p.harf[4].alan.x != 32 { ver 5; }
+    eğer değil metin_esit(harfler(p),"•Üst-Alt") veya p.harf[0].alan.x != 0 veya p.harf[4].alan.x != 16 { ver 5; }
     ver 0;
 }

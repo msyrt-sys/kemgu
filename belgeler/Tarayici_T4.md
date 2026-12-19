@@ -48,7 +48,7 @@ Glifler T3'ün bant dizininden seçilir. Tüm belge planı bellekte kalır.
 
 ol için start, reversed ve 1, a, A, i, I türleri desteklenir. Roma
 aralığı dışında ondalık sayı kullanılır. ul derinliğe göre im değiştirir.
-dd bir yazı yüksekliği kadar girer. pre ve code içinde boşluklar korunur.
+Dış ul soldan başlar. Alt liste ve dd bir yazı yüksekliği kadar girer. pre ve code içinde boşluklar korunur.
 Sekme sonraki sekizli durağa gider. Sol ve Sağ yatay kaydırır.
 white-space için normal, nowrap, pre, pre-line ve pre-wrap geçerlidir.
 display için none, block, inline, inline-block, list-item, table,

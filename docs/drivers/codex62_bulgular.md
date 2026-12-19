@@ -51,3 +51,11 @@ metin ve birden çok açıklama da bu yola alındı.
 Okuyucu adı kaldırılmıştı. T2 kâhini ilk satırı 15 saniyede bulamadı.
 Adı geri koydum. Düğmelerin piksel konumlarını ve iki tıklamayı T4
 kayıt sınamasına ekledim. T2 beklentisi ve zaman sınırı değişmedi.
+
+## C62-006 · İlk liste düzeyi
+
+Araç çubuğu onarıldığında dalga60-masa ilk belgenin (25, 113)
+pikseline kadar ilerledi. Dış ul için eklenen girinti HTML yazısını
+16 piksel sağa taşıyordu. T2 gibi dış im satır başında kalıyor, her
+iç liste bir yazı yüksekliği kadar giriyor. Konak testi dış ve iç
+konumları birlikte denetliyor.
