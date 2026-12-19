@@ -18,3 +18,4 @@ genel sabit DIS_BAYT: tam32 = 768;
 genel sabit FORM_ADET: tam32 = 24;
 genel sabit FORM_YAZI: tam32 = 128;
 genel sabit FORM_SECENEK: tam32 = 16;
+genel sabit FORM_BAYT: tam32 = 1024;

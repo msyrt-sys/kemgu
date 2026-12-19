@@ -21,7 +21,26 @@ class Sunucu(Okuyucu):
         self.end_headers()
         self.wfile.write(veri)
 
+    def do_POST(self):
+        assert self.path == "/al"
+        assert self.headers["Content-Type"] == "application/x-www-form-urlencoded"
+        self.server.govde = self.rfile.read(int(self.headers["Content-Length"]))
+        self.yanit("<p>POST OK")
+
     def do_GET(self):
+        if self.path == "/uyari":
+            return self.yanit(f"<form action='http://{IP}/al' method=post>"
+                              "<button>Uyar</button></form>"
+                              f"<form action='http://{IP}/al' method=post>"
+                              "<input type=password><button>Dur</button></form>")
+        if self.path == "/form":
+            return self.yanit("<form action='/al?eski'><input name=q value='İ ı+%&='>"
+                              "<input type=hidden name=h value=2><button>GET</button></form>"
+                              "<form action=/al method=POST><input type=checkbox checked name=x>"
+                              "<textarea name=t>Türkçe</textarea><button>POST</button></form>")
+        if self.path.startswith("/al?"):
+            return self.yanit("<p>GET OK")
+
         if self.path == "/stil":
             return self.yanit(
                 "<link rel=stylesheet href='http://dalga39.test/acik'>"
@@ -50,6 +69,36 @@ def stil(c, git, satir, acik, web, yabanci, ornek):
     kaydet(ppm, ornek)
 
 
+def gonder(c, git, satir, acik, web, yabanci, ornek):
+    from urllib.parse import urlencode
+    git("https://dalga39.test/form")
+    _, ppm = satir(3, "[İ ı+%&=][GET]", on=0, arka=0xffffff)
+    satir(4, "[x][Türkçe][POST]", on=0, arka=0xffffff)
+    kaydet(ppm, ornek)
+    tikla(c, 176, 155)
+    satir(3, "GET OK", on=0, arka=0xffffff)
+    git("https://dalga39.test/form")
+    satir(4, "[x][Türkçe][POST]", on=0, arka=0xffffff)
+    tikla(c, 198, 170)
+    satir(3, "POST OK", on=0, arka=0xffffff)
+    assert web.ziyaretler == ["/form", "/al?"+urlencode(dict(q="İ ı+%&=", h=2)), "/form", "/al"], web.ziyaretler
+    assert web.govde == urlencode(dict(x="on", t="Türkçe")).encode()
+    git("https://dalga39.test/uyari")
+    satir(3, "[Uyar]", on=0, arka=0xffffff)
+    tikla(c, 102, 155)
+    satir(2, "Güvensiz HTTP! Enter onaylar, Esc iptal eder")
+    tus_vur(c, "esc")
+    satir(2, "Gönderim iptal edildi")
+    tikla(c, 119, 170)
+    satir(2, "Parola HTTP ile gönderilemez")
+    assert not acik.ziyaretler and not yabanci.ziyaretler
+    tikla(c, 102, 155)
+    satir(2, "Güvensiz HTTP! Enter onaylar, Esc iptal eder")
+    tus_vur(c, "ret")
+    satir(3, "POST OK", on=0, arka=0xffffff)
+    assert acik.ziyaretler == ["/al"] and acik.govde == b""
+
+
 def kaydet(ppm, ornek):
     if ornek:
         with Image.open(ppm) as ekran:
@@ -58,7 +107,7 @@ def kaydet(ppm, ornek):
 
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok61-") as td:
-        sinama = {"stil": stil}[kip]
+        sinama = {"stil": stil, "gonder": gonder}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T3 QEMU", derleyici, kip, "OK", flush=True)

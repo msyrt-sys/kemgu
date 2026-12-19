@@ -224,6 +224,11 @@ doğrulanamazsa sayfa açılmaz. Okuyucu küçük HTML
 belgelerini gösterir. Sınırlar 4 KiB, 96 açılı ayraç
 (<) ve 512 bayt gömülü CSS. JavaScript çalışmaz.
 
+Göndermek için form düğmesine tıklayın. HTTPS
+sayfasından HTTP adresine geçişte uyarıyı Enter ile
+onaylayın veya Esc ile iptal edin. Parola yalnız HTTPS
+üzerinden POST ile gönderilebilir.
+
 Metin tarayıcıda Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ
 sayfalar arasında gezinir. Ctrl+F sayfada metin arar.
 Ctrl+S dosya adı sorar ve sayfanın HTML içeriğini /ev

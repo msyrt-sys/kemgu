@@ -3195,3 +3195,10 @@ dalga61-bulanik:
 test-dalga61: dalga61-form
 dalga61-form:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_form_test.kem
+
+.PHONY: dalga61-gonder
+test-dalga61: dalga61-gonder
+dalga61-gonder:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_gonder_test.kem
+
+DALGA61_QEMU += gonder

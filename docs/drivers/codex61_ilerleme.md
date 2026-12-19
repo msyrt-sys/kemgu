@@ -21,3 +21,7 @@ ardışık teslim takımı çalıştırılacak.
 ## 4 · Form alanları · 10.23 TSİ
 
 10 alan, odak, etiket, imleç, silme, seçim ve sınır testleri. Yıldız yerine A yazdırma çıkış 6. Parola DOM dökümünde maskeli. İki derleyici, envanter ve köprü 265 geçti. Seri çıktı ve ekran bölüm 6 kapsamında.
+
+## 5 · Form gönderimi · 10.26 TSİ
+
+Python urlencode ve iki QEMU ile gerçek GET ve POST, HTTP onayı ve iptali, parola yasağı geçti. Esc bulgusu düzeltildi. HTTP parola koruması kaldırılınca çıkış 6. Köprü 266, kılavuz 111 konu ve envanter geçti.

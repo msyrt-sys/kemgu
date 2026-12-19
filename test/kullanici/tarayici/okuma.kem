@@ -1,8 +1,9 @@
 kullan drivers::ekran::psf::{ PsfFont, psf_coz };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur };
+kullan test::kullanici::tarayici::form::{ Formlar, bos_form, goster };
 kullan test::kullanici::tarayici::html::{ Akis, tara };
-kullan test::kullanici::tarayici::dom::{ Belge, kur };
+kullan test::kullanici::tarayici::dom::{ Belge, Dugum, kur, biri };
 kullan test::kullanici::tarayici::css::{ birlestir_css };
 kullan test::kullanici::tarayici::kaynak::{ baytlar };
 kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
@@ -16,10 +17,10 @@ genel yapı Okuma { genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
 // Dizi, sayfa bölgesinde tutulan tek planı taşır. Boşsa sınır aşıldı.
 genel işlev oku(b: Dizi<dtam8>, taban: metin, en: tam32) -> Dizi<Okuma> {
     değişken dis: Dizi<metin> = [];
-    ver oku_ekli(b,taban,en,dis);
+    ver oku_ekli(b,taban,en,dis,bos_form());
 }
 
-genel işlev oku_ekli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>) -> Dizi<Okuma> {
+genel işlev oku_ekli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar) -> Dizi<Okuma> {
     değişken a: Dizi<Okuma> = [];
     eğer dizi_boyut(b) > PENCERE_BAYT { ver a; }
     değişken adet: tam32 = 0;
@@ -30,6 +31,26 @@ genel işlev oku_ekli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>)
     değişken akis: Akis = tara(b);
     değişken d: Belge = kur(akis);
     değişken r: Stiller = basamak(d,birlestir_css(dis),birlestir_css(akis.parcalar));
+    // Değerleri yalnız yerleşim kopyasında düz metin yap. Asıl DOM
+    // gönderim için korunur. Seçenek ve düğme çocukları iki kez çizilmez.
+    değişken i: tam32 = 0;
+    için x: d.agac {
+        eğer biri(x.et.ad,"input textarea select button") {
+            değişken y: Dugum = x;
+            y.et.ad = ""; y.et.yazi = "";
+            değişken j: tam32 = 0;
+            için alan: f.alan {
+                eğer alan.no == i { y.et.yazi = goster(alan,j == f.odak); }
+                j = j+1;
+            }
+            dizi_yaz(d.agac,i,y);
+            j = i+1;
+            iken j < dizi_boyut(d.agac) ve d.agac[j].kat > x.kat {
+                dizi_yaz(r.liste[j].alan,0,"none"); j = j+1;
+            }
+        }
+        i = i+1;
+    }
     eşleş psf_coz(font_tr16()) {
         hata(e) => { ver a; }
         tamam(f) => {
