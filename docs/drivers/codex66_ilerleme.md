@@ -128,3 +128,10 @@ disk ve tel biçimi yazıldı. İmleci geri almama uyarısını kaldırınca
 belge denetimi rc=1. Gizli içeriğin çıkarılması gösterimi kapsam dışında
 bırakıldı. Ayrıntı C66-004'te.
 Seçici 5 hedef, rc=0 · 02.00
+
+## 14. Teslim hazırlığı
+
+G6 ve Spark planındaki IP ve bölüm adları örnektir. Gerçek aygıt
+kullanılmadı. İleti ve dosya maliyetlerinden beklenen sayaçlar
+tekrar hesaplandı. Son kalan değeri bir azaltınca belge denetimi
+rc=1. Birleştirme ve son takım ek havuzdan sonra kaydedilecek.
