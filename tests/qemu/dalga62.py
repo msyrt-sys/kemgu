@@ -162,12 +162,16 @@ def kayit(c, git, satir, acik, web, yabanci, ornek):
     satir(2, "Bir .txt veya .html adı girin")
     yaz("sayfa.html")
     satir(2, "Sayfa /ev altına kaydedildi")
-    for sec in ("esc", "ret"):
+    from dalga43_masaustu import tikla
+    for sec in ("esc", "fare", "ret"):
         yaz("sayfa.txt")
         _, ppm = satir(2, "Üzerine yazılsın mı?")
         kaydet(ppm, ornek)
-        tus_vur(c, sec)
-        satir(2, "Kayıt iptal edildi" if sec == "esc" else "Sayfa /ev altına kaydedildi")
+        if sec == "fare":
+            tikla(c, 100, 155)
+        else:
+            tus_vur(c, sec)
+        satir(2, "Sayfa /ev altına kaydedildi" if sec == "ret" else "Kayıt iptal edildi")
 
 
 def hedef(c, git, satir, acik, web, yabanci, ornek):

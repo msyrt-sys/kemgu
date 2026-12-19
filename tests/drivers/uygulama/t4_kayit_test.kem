@@ -14,7 +14,7 @@ işlev harfler(p: Plan) -> metin {
 }
 işlev main() -> tam32 {
     eğer kayit_turu("Çay.txt") != 1 veya kayit_turu("ev.html") != 2 { ver 1; }
-    değişken red: Dizi<metin> = ["..a.txt","a/b.html","a\\b.txt",metin_birlestir(kod_metin(10),"b.txt"),".html","x.zip"];
+    değişken red: Dizi<metin> = ["..a.txt","a/b.html","a\\b.txt",metin_birlestir(kod_metin(10),"b.txt"),metin_birlestir(kod_metin(133),"b.txt"),".html","x.zip"];
     için s: red { eğer kayit_turu(s) != 0 { ver 2; } }
     değişken p: Plan = ornek_plan("<p>Bir iki</p><p hidden>Yok</p><p>Şule</p>");
     eğer değil metin_esit(sec_metin(p,0,100,128),metin_birlestir("Bir iki",metin_birlestir(kod_metin(10),"Şule"))) { ver 3; }

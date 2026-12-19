@@ -65,3 +65,6 @@ Ters seçim normalleştirmesi kaldırılınca çıkış 1.
 
 ## 20 · Ek 3 · Açılır ayrıntılar
 İç içe özetlerde open ve kullanıcı tercihinin karşılaştırması ters çevrilince çıkış 1.
+
+## 21 · Ek denetim · Dar tablo ve kayıt onayı
+Önceki sütun hesabı çıkış 7, C1 süzgeci devreden çıkınca kayıt testi çıkış 2 verdi. Fareyle iptal QMP akışına eklendi. Üç ek ekran T4 belgesine bağlandı.

@@ -36,3 +36,11 @@ UTF-8 ve LF beklentisini koruyor.
 QMP beklentisinde soru işareti kullandığım için bozuk UTF-8 ekranı
 eşleşmedi. psf_kahin.font_yukle() ile U+FFFD için glif 4, soru işareti
 için 63 ölçtüm. Kâhin artık doğrudan U+FFFD glifini çiziyor.
+
+## C62-004 · Dar sütunda kaybolan harf
+
+32 pikselde ABCDEFGHIJKL ile Ş yan yana gelince eski dağıtım ikinci
+hücreye kenarlıklar dışında bir harf genişliği bırakmadı. Eklenen
+regresyon testi çıkış 7 verdi. Her sütunda en az bir glif için pay
+ayrılıyor. Tablo sığmazsa yazı düz akışta kalıyor. Hücre dışındaki
+metin ve birden çok açıklama da bu yola alındı.

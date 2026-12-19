@@ -4270,6 +4270,9 @@ işlev web_ayrinti(t: &değişken MasaTerminal, bag: tam32) {
 }
 
 işlev web_fare(t: &değişken MasaTerminal,x: tam32,y: tam32,px: tam32,py: tam32,adet: tam32,is: tam64) {
+    eğer t.web.kayit_onay {
+        t.web.kayit_onay=yanlış; t.web.ileti="Kayıt iptal edildi"; web_ciz(t); ver;
+    }
     eğer t.web.panel!=0 ve y>=3 {
         değişken i: tam32=t.web.panel_ilk+y-3;
         eğer y<t.konsol.satirlar-1 ve i<t.web.kayit_adet {
@@ -4347,7 +4350,7 @@ işlev web_kaydir(t: &değişken MasaTerminal,adim: tam32) {
 işlev web_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam64,is: tam64) {
     eğer t.web.kayit_onay {
         t.web.kayit_onay=yanlış;
-        eğer kod==28 { web_okuyucu_kaydet(t,sis_dize(t.web.kayit),doğru,is); }
+        eğer kod==28 ve mod==0 { web_okuyucu_kaydet(t,sis_dize(t.web.kayit),doğru,is); }
         değilse { t.web.ileti="Kayıt iptal edildi"; }
     }
     değilse eğer t.web.uyari {
@@ -8313,7 +8316,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         t.web.ileti="Bağlantı panoya kopyalandı";
                     }
                     web_ciz(&değişken t);
-                } değilse eğer t.web.girdi==0 ve t.web.panel==0 ve mod==2 ve kod==46 ve dizi_boyut(t.web.okuma)>0 ve t.web.uc!=t.web.capa {
+                } değilse eğer t.web.girdi==0 ve t.web.panel==0 ve değil t.web.kayit_onay ve değil t.web.uyari ve mod==2 ve kod==46 ve dizi_boyut(t.web.okuma)>0 ve t.web.uc!=t.web.capa {
                     değişken s: metin=sec_metin(t.web.okuma[0].plan,masa_alt(t.web.uc,t.web.capa),masa_ust(t.web.uc,t.web.capa),PANO_BAYT);
                     pano=pano_sakla(s,pano_taban); kopyalandi=doğru;
                     t.web.ileti="Seçim panoya kopyalandı"; web_ciz(&değişken t);

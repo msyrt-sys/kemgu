@@ -19,6 +19,13 @@ işlev main() -> tam32 {
     eğer p.tani == 0 veya p.harf[0].kod != 84 { ver 3; }
     p = dene("<table><td colspan=999999999>bozuk</table>",200);
     eğer p.tani == 0 veya p.harf[0].kod != 84 { ver 4; }
+    // Dar sütunda uzun komşu ikinci hücrenin tek harfini yutmamalı.
+    p = dene("<table><tr><td>ABCDEFGHIJKL<td>Ş</table>",32);
+    eğer dizi_boyut(p.harf) != 13 veya p.harf[12].kod != 350 { ver 7; }
+    p = dene("<table>Ön<tr><td>B</table>",200);
+    eğer p.tani == 0 veya p.harf[0].kod != 84 { ver 8; }
+    p = dene("<table><caption>Bir</caption><caption>İki</caption><tr><td>A</table>",200);
+    eğer p.tani == 0 veya p.harf[0].kod != 84 { ver 9; }
     // Park-Miller ile yayılım, genişlik ve eksik etiketleri karıştır.
     değişken tohum: tam64 = 62001;
     değişken i: tam32 = 0;

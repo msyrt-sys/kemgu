@@ -30,7 +30,8 @@ Okuyucu ilk geçişte görünür hücrelerin dolu sütunlarını, en uzun sözc�
 ve tek satır genişliklerini ölçer. Yayılımlı hücrenin isteği sütunlara
 paylaştırılır. İkinci geçişte önce asgari genişlik, sonra tercih edilen
 genişlik karşılanır. Artan pikseller eşit dağıtılır. Çok dar sütunda
-sözcük bölünebilir. Satır yüksekliğini o satırda biten hücreler belirler.
+sözcük bölünebilir. Tek harf bile sığmazsa veya hücre dışında metin
+kalırsa tanılı düz akış kullanılır. Satır yüksekliğini o satırda biten hücreler belirler.
 Başlık üstte, th varsayılan olarak kalındır. Kenarlıksız hücreye bir
 piksel çizgi eklenir. T2'nin yalın yerles girişi eşit sütunları korur.
 
@@ -73,8 +74,8 @@ Ctrl+Enter geçmişte yeni bir kayıt açar. Okuyucu tek sekmelidir.
 
 Ctrl+S ardından .txt veya .html uzantılı bir ad yazın. Dosya /ev altında
 oluşturulur. Yol ayırıcıları, çift nokta dizisi, iki nokta işareti ve
-ASCII denetim baytları reddedilir. Yeni dosya özel oluşturma ile açılır.
-Var olan ad için Enter onaylar, Esc iptal eder. Düz metin tüm görünür
+C0, DEL ve C1 denetim karakterleri reddedilir. Yeni dosya özel oluşturma ile açılır.
+Var olan ad için yalnız Enter onaylar. Esc veya tıklama iptal eder. Düz metin tüm görünür
 planın metnidir. Gizli öğeler ve resim pikselleri alınmaz. Parola alanı
 plandaki maskesiyle yazılır. HTML kaydı özgün yanıt gövdesidir. Ekler,
 oturum çerezleri ve sonradan girilen form değerleri kaynağa eklenmez.
@@ -177,3 +178,9 @@ arama alanına taşır. Ctrl+C ile aynı seçim panoya alınabilir.
 Enter ya da Boşluk tuşuna basın. Açılış durumunu details üzerindeki
 open belirler. Sayfa değişince açma ve kapama tercihleri sıfırlanır.
 Özeti olmayan ve sınır dışında kalan ayrıntılar açık gösterilir.
+
+![Resim çevresinde akış](../docs/drivers/dalga56_ekranlar/43_yuzer.png)
+
+![Son ziyaretler](../docs/drivers/dalga56_ekranlar/44_gecmis.png)
+
+![Açık ayrıntı](../docs/drivers/dalga56_ekranlar/45_ayrinti.png)

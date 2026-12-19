@@ -70,6 +70,8 @@ genel işlev kayit_turu(s: metin) -> tam32 {
     iken i < n {
         değişken c: tam32 = (metin_bayt(s,i) olarak tam32)&255;
         eğer c < 32 veya c == 127 veya c == 47 veya c == 92 veya c == 58 { ver 0; }
+        // UTF-8 içindeki U+0080–U+009F denetim karakterleri.
+        eğer c == 194 ve i+1 < n ve ((metin_bayt(s,i+1) olarak tam32)&255) < 160 { ver 0; }
         eğer c == 46 ve i > 0 ve metin_bayt(s,i-1) == 46 { ver 0; }
         i = i+1;
     }

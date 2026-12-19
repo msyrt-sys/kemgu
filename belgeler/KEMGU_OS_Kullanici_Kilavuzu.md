@@ -2271,10 +2271,11 @@ kalan tam karakterler alınır.
 
 Ctrl+S ile /ev altında kaydetmek için bir dosya adı yazın.
 .txt görünür metni, .html sayfa kaynağını saklar. Var olan dosyanın
-üzerine yazmak için Enter, iptal etmek için Esc kullanın.
+üzerine yazmak için Enter tuşuna basın. Esc veya tıklama iptal eder.
 
-Ctrl+K seçili bağlantının adresini kopyalar. Ctrl+Enter sekme yerine
-geçmişe ekleyerek açar. Seçim yoksa sayfadaki ilk bağlantı kullanılır.
+Ctrl+K odaktaki bağlantının adresini kopyalar. Ctrl+Enter bağlantıyı
+geçmişe ekleyerek açar. Odak yoksa seçimdeki ilk bağlantı kullanılır.
+Seçim de yoksa sayfadaki ilk bağlantı kullanılır.
 
 Ctrl+= ile üç kata kadar büyütün, Ctrl+- ile küçültün. Ctrl+0
 özgün boyuta döner. İlk görünen metin düğümü ekranda tutulur.
@@ -2290,7 +2291,8 @@ Ctrl+H son ziyaret edilen adresleri en yeniden başlayarak listeler.
 F3 son arama eşleşmesini seçer. Ctrl+F seçili metni arama alanına
 getirir. 256 baytı aşan bir seçimde arama alanı boş kalır.
 
-Okuyucu'da ayrıntı özetine tıklayın veya Tab ile özete gelip Enter ya da Boşluk tuşuna basın. Aynı işlemi tekrarlayarak ayrıntıyı kapatabilirsiniz.
+Ayrıntı özetine tıklayın veya Tab ile özete gelip Enter ya da Boşluk
+tuşuna basın. Aynı işlemi tekrarlayarak ayrıntıyı kapatabilirsiniz.
 
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
 Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
