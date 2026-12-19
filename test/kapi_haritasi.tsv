@@ -28,6 +28,7 @@ test/arayuz/*.kem	calistir_arayuz calistir_u045_tavan
 test/arayuz/*	calistir_arayuz
 test/arayuz_harness.sh	calistir_arayuz
 # Okuyucu host örnekleri köprüden, ekranlar ayrıca test-dalga62 ile koşar.
+tools/kapi/surucu_kapilari.tsv	calistir_kapi_secici calistir_kapi_yuzey
 test/kapi_haritasi.tsv	calistir_kapi_secici
 test/kullanici/tarayici/*	calistir_chatgpt_kopru
 test/kullanici/masaustu.kem	calistir_chatgpt_kopru calistir_kullanici_metin

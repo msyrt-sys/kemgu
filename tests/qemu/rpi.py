@@ -7,14 +7,14 @@ import shutil
 import subprocess
 import sys
 
-from arm_dtb import dugumler
+from arm_dtb import dugumler, kok_reg
+from rpi_ekran import ekran
 from bekle import bekle, qmp_baglan
 from calisma_dizini import calisma_dizini
-from dalga12_kahin import Qmp
 from rpi_birim import dene
 from rpi_derle import derle, paketle
 from rpi_dtb import agac
-from smp_kahin import bellek, semboller, sayac
+from rpi_qmp import Qmp, bellek, semboller, sayac
 
 
 @contextmanager
@@ -29,7 +29,7 @@ def makine(w, imaj, dtb, ek=()):
     with seri.open('wb') as fseri, subprocess.Popen(komut, stdin=subprocess.PIPE, stdout=fseri) as p:
         try:
             with qmp_baglan(soket, p) as s, s.makefile('rwb', buffering=0) as f:
-                yield Qmp(f, f), p, seri
+                yield Qmp(f), p, seri
         finally:
             p.terminate()
             p.wait(timeout=10)
@@ -59,9 +59,11 @@ def acilis(w, imaj):
         boy = int.from_bytes(bellek(q, w, d+4, 4), 'big')
         assert 56 <= boy <= 0x200000
         dt = dugumler(bellek(q, w, d, boy))
+        ram = kok_reg(dt, dt['/memory@0'])[0][1]
+        assert f'VC RAM {ram} KART 10494082 UART 3000000 ARM 700000000'.encode() in ham
+        ekran(q, w, d, ram, 3000000)
         yanit = komut(p, seri, b'donanim rapor')
         assert b'PLATFORM Pi 3\r\nCPU 4\r\n' in yanit
-        from arm_dtb import kok_reg
         for a, n in kok_reg(dt, dt['/memory@0']):
             assert f'BELLEK {a} {n}\r\n'.encode() in yanit, yanit
         assert b'Bilinmeyen' in komut(p, seri, b'donanim')

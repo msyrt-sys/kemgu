@@ -1,0 +1,112 @@
+// MMU ve önbellekler kapalı. Posta kutusunu yalnız açılış işlemcisi kullanır.
+// 16 hizalı özellik iletisi. Son 4 bayt daima sıfır etiketidir.
+sabit PI_ILETI: tam64 = 0x201000;
+küresel değişken pi_ekran: tam64 = 0;
+küresel değişken pi_adim: tam64 = 0;
+küresel değişken pi_imlec: tam64 = 0;
+
+çıplak işlev pi_etiket(i: tam64, tur: tam32, boy: tam32, a: tam32, b: tam32) {
+    kdl_mmio_yaz32(PI_ILETI+i,tur);
+    kdl_mmio_yaz32(PI_ILETI+i+4,boy);
+    kdl_mmio_yaz32(PI_ILETI+i+8,0);
+    kdl_mmio_yaz32(PI_ILETI+i+12,a);
+    eğer boy == 8 { kdl_mmio_yaz32(PI_ILETI+i+16,b); }
+}
+
+çıplak işlev pi_posta(son: tam64) -> mantıksal {
+    değişken kutu: tam64 = pi_uart-0x201000+0xb880;
+    değişken bas: tam64 = pi_sayac();
+    değişken sure: tam64 = pi_frekans();
+    kdl_mmio_yaz32(PI_ILETI,(son+4) olarak tam32);
+    kdl_mmio_yaz32(PI_ILETI+4,0);
+    kdl_mmio_yaz32(PI_ILETI+son,0);
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb sy"# bozulan("~{memory}") } }
+    iken kdl_mmio_oku32(kutu+0x38) < 0 {
+        eğer pi_sayac()-bas > sure { ver yanlış; }
+    }
+    değişken istek: tam32 = (PI_ILETI olarak tam32) | 8;
+    kdl_mmio_yaz32(kutu+32,istek);
+    iken pi_sayac()-bas <= sure {
+        eğer (kdl_mmio_oku32(kutu+24) & 0x40000000) == 0 {
+            eğer kdl_mmio_oku32(kutu) == istek {
+                güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb sy"# bozulan("~{memory}") } }
+                eğer kdl_mmio_oku32(PI_ILETI+4) != -2147483647-1 { ver yanlış; }
+                değişken p: tam64 = 8;
+                iken p < son {
+                    değişken n: tam32 = kdl_mmio_oku32(PI_ILETI+p+4);
+                    eğer n != 4 ve n != 8 { ver yanlış; }
+                    eğer kdl_mmio_oku32(PI_ILETI+p+8) != (-2147483647-1+n) { ver yanlış; }
+                    p = p+12+(n olarak tam64);
+                }
+                ver p == son;
+            }
+        }
+    }
+    ver yanlış;
+}
+
+çıplak işlev pi_vc_rapor() {
+    pi_etiket(8,0x10005,8,0,0);
+    pi_etiket(28,0x10002,4,0,0);
+    pi_etiket(44,0x30002,8,2,0);
+    pi_etiket(64,0x30002,8,3,0);
+    eğer değil pi_posta(84) { pi_satir("VC hata"); ver; }
+    pi_yaz("VC RAM "); pi_sayi(kdl_mmio_oku32(PI_ILETI+24) olarak tam64);
+    pi_yaz(" KART "); pi_sayi(kdl_mmio_oku32(PI_ILETI+40) olarak tam64);
+    pi_yaz(" UART "); pi_sayi(kdl_mmio_oku32(PI_ILETI+60) olarak tam64);
+    pi_yaz(" ARM "); pi_sayi(kdl_mmio_oku32(PI_ILETI+80) olarak tam64); pi_satir("");
+}
+
+çıplak işlev pi_temizle() {
+    değişken i: tam64 = 0;
+    iken i < pi_adim*480 {
+        kdl_mmio_yaz32(pi_ekran+i,0);
+        i = i+4;
+    }
+    pi_imlec = 0;
+}
+
+çıplak işlev pi_hdmi() {
+    pi_etiket(8,0x48003,8,640,480);
+    pi_etiket(28,0x48004,8,640,480);
+    pi_etiket(48,0x48005,4,32,0);
+    pi_etiket(64,0x40001,8,4096,0);
+    pi_etiket(84,0x40008,4,0,0);
+    eğer değil pi_posta(100) { pi_satir("HDMI hata"); ver; }
+    değişken a: tam64 = (kdl_mmio_oku32(PI_ILETI+76) olarak tam64) & 0x3fffffff;
+    değişken adim: tam64 = kdl_mmio_oku32(PI_ILETI+96) olarak tam64;
+    eğer a < 0x400000 veya adim < 2560 veya adim > 16384 veya (adim & 3) != 0 veya
+        kdl_mmio_oku32(PI_ILETI+60) != 32 veya kdl_mmio_oku32(PI_ILETI+20) != 640 veya
+        kdl_mmio_oku32(PI_ILETI+24) != 480 veya (kdl_mmio_oku32(PI_ILETI+80) olarak tam64) < adim*480 {
+        pi_satir("HDMI boyut hata"); ver;
+    }
+    pi_ekran = a;
+    pi_adim = adim;
+    pi_temizle();
+}
+
+çıplak işlev pi_glif(b: tam32) {
+    eğer pi_ekran == 0 { ver; }
+    eğer b == 10 { pi_imlec = (pi_imlec/80+1)*80; ver; }
+    eğer b == 8 ve pi_imlec > 0 { pi_imlec = pi_imlec-1; ver; }
+    eğer b < 32 veya b > 126 { ver; }
+    eğer pi_imlec >= 2400 { pi_temizle(); }
+    değişken font: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, pi_font
+add $0, $0, :lo12:pi_font"# çıktı("=r",&font) } }
+    değişken a: tam64 = pi_ekran+(pi_imlec/80)*16*pi_adim+(pi_imlec%80)*32;
+    değişken y: tam64 = 0;
+    iken y < 16 {
+        değişken desen: tam64 = kdtb_o8(font+((b-32) olarak tam64)*16+y);
+        değişken x: tam64 = 0;
+        iken x < 8 {
+            değişken renk: tam32 = 0;
+            eğer (desen & ((128 olarak tam64) >> x)) != 0 { renk = 0xffffff; }
+            kdl_mmio_yaz32(a+x*4,renk);
+            x = x+1;
+        }
+        a = a+pi_adim;
+        y = y+1;
+    }
+    pi_imlec = pi_imlec+1;
+}

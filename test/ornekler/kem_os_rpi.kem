@@ -4,6 +4,7 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
 çıplak işlev kem_uart_bayt(b: tam32) {
     iken (kdl_mmio_oku32(pi_uart+24) & 32) != 0 { }
     kdl_mmio_yaz32(pi_uart,b);
+    pi_glif(b);
 }
 
 çıplak işlev kdl_mimari_dizi_oob(i: tam32, boyut: tam32) {
@@ -40,6 +41,7 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
     }
     pi_uart = a;
     pi_seri_kur();
+    pi_hdmi();
     pi_yaz("KEMGU EL"); pi_sayi(ilk); pi_yaz(" -> EL"); pi_sayi(simdi);
     pi_yaz(" DTB "); pi_sayi(kdtb_adres()); pi_satir("");
     değişken cpu: tam32 = pi_smp(d);
@@ -65,6 +67,7 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
 çıplak işlev pi_rapor(d: tam64, kart: tam32, cpu: tam32) {
     pi_satir(rpi_platform_satiri(kart));
     pi_yaz("CPU "); pi_sayi(cpu olarak tam64); pi_satir("");
+    pi_vc_rapor();
     değişken n: tam64 = rpi_bellek(d,0x200400,32);
     eğer n <= 0 { pi_satir("BELLEK DTB hata"); ver; }
     değişken i: tam64 = 0;
