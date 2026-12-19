@@ -85,6 +85,49 @@ def deney(w, hiz, msi='on'):
     dogrula(yol, hiz, pcm)
 
 
+# QEMU hda-duplex yalnız hat girişi sunar. İkinci bir örnek ağaçta
+# ADC 2 → karıştırıcı 3 → hat 4 / mikrofon 5. Yalnız giriş 1 ve %80 VREF geçer.
+MIKROFON = """
+    eğer adres==1 {
+        eğer no==1 ve fiil==3840 ve veri==4 { ver 0x20004; }
+        eğer no==1 ve fiil==1797 ve veri==0 { ver 0; }
+        eğer no==2 {
+            eğer fiil==3840 ve veri==9 { ver 0x100101; }
+            eğer fiil==3840 ve veri==14 { ver 1; }
+            eğer fiil==3842 { ver 3; }
+            eğer fiil==512 ve veri==17 { ver 0; }
+            eğer fiil==1798 ve veri==16 { ver 0; }
+        }
+        eğer no==3 {
+            eğer fiil==3840 ve veri==9 { ver 0x20010a; }
+            eğer fiil==3840 ve veri==14 { ver 2; }
+            eğer fiil==3842 { ver 0x0504; }
+            eğer fiil==3840 ve veri==13 { ver 0x1008; }
+            eğer fiil==0x371 ve veri==8 { ver 0; }
+        }
+        eğer no==4 veya no==5 {
+            eğer fiil==3840 ve veri==9 { ver 0x400000; }
+            eğer fiil==3840 ve veri==12 { ver 0x1020; }
+            eğer fiil==3868 ve no==4 { ver 0x800000; }
+            eğer fiil==3868 ve no==5 { ver 0xa00000; }
+            eğer fiil==1799 ve no==5 ve veri==36 { ver 0; }
+        }
+        ver -1;
+    }
+"""
+
+MIKROFON_SINA = """
+    eşleş hda_agac_oku(h,1,1,1,doğru,yanlış) {
+        hiç=>{}
+        değer(c)=>{
+            eğer c.yol.pin==5 ve c.yol.cevirici==2 ve hda_codec_kayit(h,c,c.yol) {
+                dizi_ekle(satirlar,"ADC 2 mikrofon 5");
+            }
+        }
+    }
+"""
+
+
 def eld_yanitlari():
     # python3 -c 'print(len(b"KEMGU G6"), (16+len(b"KEMGU G6"))//4)'
     # QEMU'da HDMI yok. Adres 0 gerçek kalır, adres 2 için okuma yanıtları üret.
@@ -124,8 +167,8 @@ def hata_deneyi(w, derleyici, kaynak):
     kod = kaynak.read_text(encoding='utf-8')
     for eski, yeni in [
         ('değişken maske: tam32=kem_mmio_oku16(h.bar+14)&32767;',
-         'değişken maske: tam32=(kem_mmio_oku16(h.bar+14)&32767)|4;'),
-        ('h.corb=(h.corb+1)&255;', eld_yanitlari()+'h.corb=(h.corb+1)&255;'),
+         MIKROFON_SINA+'değişken maske: tam32=(kem_mmio_oku16(h.bar+14)&32767)|4;'),
+        ('h.corb=(h.corb+1)&255;', MIKROFON+eld_yanitlari()+'h.corb=(h.corb+1)&255;'),
         ('kem_mmio_yaz16(h.bar+72,h.corb);',
          'güvensiz { eğer değil deneme_sus { kem_mmio_yaz16(h.bar+72,h.corb); } }'),
         ('işlev hda_pcm_sur(', 'küresel değişken deneme_sus: mantıksal=yanlış;\nişlev hda_pcm_sur('),
@@ -157,6 +200,7 @@ def hata_deneyi(w, derleyici, kaynak):
             q.call('cont')
             c.bekle()
             rapor = c.komut('ses rapor')
+            assert b'ADC 2 mikrofon 5' in rapor, rapor
             assert b'HDA_CIKIS 3 2' in rapor, rapor
             assert [s for s in rapor.splitlines() if s.startswith(b'HDA_ELD')] == [b'HDA_ELD 2 pin 6 KEMGU G6'], rapor
             print('HDMI ELD beş pin, tek geçerli ad', flush=True)

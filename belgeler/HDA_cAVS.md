@@ -90,3 +90,20 @@ değişimleri izlenmeli, ELD ses tanımlayıcılarının izin verdiği bir PCM
 biçimi ve erişilebilir sayısal dönüştürücü seçilmelidir. Kanal haritası
 ve Audio InfoFrame ayarlandıktan sonra ayrı akış açılabilir. Geçerli
 ELD kaybolduğunda akış durdurulmalıdır. Rapor bu ayarları değiştirmez.
+
+## Giriş ve kayıt
+
+`ses kaydet /diskler/usb0p2/kayit.wav 200` 48 kHz, iki kanal ve
+16 bit PCM ile 9600 çerçeve kaydeder. Süre 100–2000 ms arasındadır.
+Sürücü stereo ADC'den analog girişlere ulaşan yolları tarar. Önce
+Config Default aygıt türü 10 olan mikrofonları arar. Ulaşılabilen
+mikrofon yoksa diğer bağlı analog girişleri dener. Mikrofon destekliyorsa
+%80, ikinci tercih olarak %50 VREF kullanılır. Hat girişine besleme
+verilmez. Karıştırıcıda yolun bağlantı indisi, ADC'de akış etiketi 1
+ve kanal 0 seçilir.
+
+İlk giriş akışının birinci BDL girdisi kayıt boyunda, ikincisi 262144
+baytlık taşma payıdır. İlk IOC sonrasında RUN kapatılır. DMA hata
+bitleri, LPIB ve tek tamamlama doğrulanır. Ardından ilk tampondaki
+örnekler WAV dosyasına alınır. `dalga44-kayit` kapısı ALSA dosya
+kaynağını QEMU hda-duplex üzerinden FAT imajındaki WAV ile karşılaştırır.

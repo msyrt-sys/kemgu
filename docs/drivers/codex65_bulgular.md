@@ -9,3 +9,4 @@
 - Okuyucu T1–T5 için mevcut 58 konak deneyi C ve self-host ile geçti. T3 alan kâhini odaklı metni artık mavi kenar dahil tam piksel karşılaştırıyor. T3'teki POST akışı korundu. T6 yeni gönderim deneyi GET ile sınırlı.
 - T6 tek yatay satır ve düşey iç kaydırma uygular. Yeniden yerleşimde kutuların önceki kaydırma konumu saklanmaz. Klavyeyle odak değiştiğinde yeni hedef görünür konuma alınır.
 - QEMU hda-output HDMI sağlamıyor. ELD yanıtları yalnız geçici test kaynağında üretildi. Fiziksel ekran adı ve güç kuyusu sınanmadı. Sayısal çıkışa yönlendirme tasarım notuyla sınırlı.
+- QEMU hda-duplex pin 5'i hat girişi olarak bildiriyor. Kayıtta kaynak ALSA dosyasıdır. Mikrofon önceliği, karıştırıcı indisi ve VREF için geçici çekirdekte sentetik ağacı kullandım. Fiziksel mikrofon ölçümü yapılmadı.

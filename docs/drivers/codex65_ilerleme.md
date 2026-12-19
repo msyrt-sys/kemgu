@@ -57,3 +57,6 @@ Takım sürerken T6 ve ek havuz denemeleri ayrı kaynak kopyasında yapıldı.
   Seçici 3 hedef, rc=0 · 22.09
 
 - **Ek 1** · HDMI ELD. Geçici QEMU çekirdeğinde adres 2 için beş sentetik pin ve adres 0 için gerçek HDA modeli iki derleyicide geçti. Bağlantısız, kısa temel bloklu, geçersiz baytlı ve denetim karakterli adlar atlandı. Geçerlilik biti yok sayılınca rc=1.
+  Seçici 5 hedef, rc=0 · 22.11
+
+- **Ek 2** · Kayıt. C ve self-host, hda-duplex ADC 4 ve pin 5, FAT WAV 9600 çerçeve fark 0. ADC yokken dosya oluşmadı. Geçici karma ağaçta ADC 2, karıştırıcı giriş 1 ve mikrofon 5 seçildi. ADC etiketi 2 yapılınca rc=1.

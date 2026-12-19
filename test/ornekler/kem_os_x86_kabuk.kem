@@ -31,7 +31,7 @@ kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
 kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
-kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_emir, hda_bag_sozcugu, hda_dugum_turu, hda_cikis_yolu, hda_giris_yolu, hda_analog_pin_oncelik, hda_analog_cikis_yolu };
+kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_emir, hda_bag_sozcugu, hda_dugum_turu, hda_giris_yolu, hda_analog_pin_oncelik, hda_analog_cikis_yolu };
 kullan drivers::ses::wav::{ wav_coz, wav_pcm_stereo16 };
 kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi, ac97_ton };
 kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rota_ekle, rota_sil };
@@ -8222,7 +8222,9 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
     değişken adet: tam32=(aralik&255) olarak tam32;
     eğer aralik<0 veya ilk<1 veya adet<1 veya ilk+adet>128 { ver hiç; }
     değişken agac: Dizi<HdaDugum> = [];
-    değişken sirala: mantıksal=değil giris;
+    // İlk aramada yalnız mikrofon pinlerini hedefle. Bağlantı indislerini
+    // korumak için ağacı budama, diğer pinlerin giriş bitini maskele.
+    değişken mikrofon: Dizi<HdaDugum> = [];
     değişken oncelikler: Dizi<tam32> = [];
     değişken pinler: tam32=0;
     değişken daclar: tam32=0;
@@ -8238,7 +8240,13 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
             pinler=pinler+1;
             pin=hda_komut(h,adres,no,3840,12);
             eğer pin<0 { ver hiç; }
-            eğer sirala ve (pin&16)!=0 {
+            eğer giris ve (pin&32)!=0 ve (a&512)==0 {
+                değişken ayar: tam64=hda_komut(h,adres,no,3868,0);
+                eğer ayar<0 { ver hiç; }
+                eğer ((ayar>>30)&3)==1 { pin=pin&(-33); }
+                değilse eğer ((ayar>>20)&15)==10 { puan=1; }
+            }
+            eğer değil giris ve (pin&16)!=0 {
                 değişken ayar: tam64=hda_komut(h,adres,no,3868,0);
                 değişken algi: tam64=0;
                 eğer (pin&4)!=0 ve ((ayar>>20)&15)==2 {
@@ -8248,7 +8256,7 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
                 puan=hda_analog_pin_oncelik(ayar,algi);
             }
         }
-        eğer sirala { dizi_ekle(oncelikler,puan); }
+        eğer değil giris { dizi_ekle(oncelikler,puan); }
         değişken baglar: Dizi<tam32> = [];
         eğer (a&256)!=0 {
             değişken uzunluk: tam64=hda_komut(h,adres,no,3840,14);
@@ -8266,7 +8274,12 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
                 i=i+adim;
             }
         }
-        dizi_ekle(agac,HdaDugum {no:no,yetenek:a,pin:pin,baglar:baglar});
+        değişken d: HdaDugum=HdaDugum {no:no,yetenek:a,pin:pin,baglar:baglar};
+        dizi_ekle(agac,d);
+        eğer giris {
+            eğer puan!=1 { d.pin=d.pin&(-33); }
+            dizi_ekle(mikrofon,d);
+        }
         no=no+1;
     }
     eğer tani {
@@ -8275,9 +8288,12 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
         kgun_ilet(ozet,1);
     }
     değişken yol: seçimlik<HdaYol> = hiç;
-    eğer giris { yol=hda_giris_yolu(agac,ilk); }
-    değilse eğer sirala { yol=hda_analog_cikis_yolu(agac,ilk,oncelikler); }
-    değilse { yol=hda_cikis_yolu(agac,ilk); }
+    eğer giris {
+        eşleş hda_giris_yolu(mikrofon,ilk) {
+            değer(m)=>{ yol=değer(m); }
+            hiç=>{ yol=hda_giris_yolu(agac,ilk); }
+        }
+    } değilse { yol=hda_analog_cikis_yolu(agac,ilk,oncelikler); }
     eşleş yol {
         hiç=>{ver hiç;}
         değer(y)=>{ver değer(HdaCodec {adres:adres,kimlik:kimlik,grup:grup,ilk:ilk,agac:agac,yol:y});}
@@ -8884,17 +8900,26 @@ işlev hda_codec_kayit(h: &değişken HdaHalkalar,c: HdaCodec,yol: HdaYol) -> ma
     için no: yol.dugumler {
         değişken d: HdaDugum=dizi_al(c.agac,no-c.ilk);
         eğer (d.yetenek&1024)!=0 ve hda_komut(h,c.adres,no,1797,0)<0 { ver yanlış; }
-        eğer i<dizi_boyut(yol.secimler) ve dizi_boyut(d.baglar)>1 ve
-             hda_komut(h,c.adres,no,1793,dizi_al(yol.secimler,i))<0 { ver yanlış; }
-        eğer (d.yetenek&2)!=0 {
-            değişken kaynak: tam32=c.grup;
-            eğer (d.yetenek&8)!=0 { kaynak=no; }
-            değişken amp: tam64=hda_komut(h,c.adres,kaynak,3840,13);
-            eğer amp<0 veya hda_komut(h,c.adres,no,880,(amp&127) olarak tam32)<0 { ver yanlış; }
+        değişken secim: tam32=0;
+        eğer i<dizi_boyut(yol.secimler) {
+            secim=dizi_al(yol.secimler,i);
+            eğer hda_dugum_turu(d.yetenek)!=2 ve dizi_boyut(d.baglar)>1 ve
+                hda_komut(h,c.adres,no,1793,secim)<0 { ver yanlış; }
         }
+        eğer (d.yetenek&2)!=0 ve değil hda_amfi_ac(h,c,d,doğru,secim) { ver yanlış; }
+        eğer (d.yetenek&4)!=0 ve değil hda_amfi_ac(h,c,d,yanlış,0) { ver yanlış; }
         i=i+1;
     }
-    ver hda_komut(h,c.adres,yol.pin,1799,32)>=0 ve
+    değişken pin: HdaDugum=dizi_al(c.agac,yol.pin-c.ilk);
+    değişken ayar: tam64=hda_komut(h,c.adres,yol.pin,3868,0);
+    eğer ayar<0 { ver yanlış; }
+    değişken etkin: tam32=32;
+    // Mikrofon beslemesi için desteklenen VREF değerini seç. Hat girişinde kapalı tut.
+    eğer ((ayar>>20)&15)==10 {
+        eğer (pin.pin&4096)!=0 { etkin=36; }
+        değilse eğer (pin.pin&512)!=0 { etkin=33; }
+    }
+    ver hda_komut(h,c.adres,yol.pin,1799,etkin)>=0 ve
         hda_komut(h,c.adres,yol.cevirici,512,HDA_PCM_BICIM)>=0 ve
         hda_komut(h,c.adres,yol.cevirici,1798,16)>=0;
 }
@@ -8946,6 +8971,10 @@ işlev hda_kayit_sur(bdf: tam32,bar: tam64,veri: Dizi<dtam8>,sayfa: tam32,
     pencere: tekkez<tam64>
 ) -> sonuç<mantıksal,metin> {
     değişken dma: tam64=kullan(pencere);
+    eğer değil hda_dma_uygun(dma,sayfa,kem_mmio_oku16(bar)) {
+        uefi_surec_iade(dma,sayfa);
+        ver hata("HDA kayıt BDL 64 bit DMA gerekli");
+    }
     değişken r: sonuç<mantıksal,metin> = hata("HDA kayıt halkası kurulamadı");
     değişken sd: tam64=0;
     eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
@@ -8953,6 +8982,7 @@ işlev hda_kayit_sur(bdf: tam32,bar: tam64,veri: Dizi<dtam8>,sayfa: tam32,
         r=hata("HDA giriş yolu yok");
         eğer ((kem_mmio_oku16(bar)>>8)&15)>0 {
             eşleş hda_codec_ara(&değişken h,doğru,yanlış) { hiç=>{} değer(c)=>{
+                r=hata("HDA giriş kodeği ayarlanamadı");
                 eğer hda_codec_kayit(&değişken h,c,c.yol) {
                     sd=bar+128;
                     eşleş hda_msi_ac(bdf,sd+3) {
