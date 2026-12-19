@@ -1,0 +1,31 @@
+kullan test::kullanici::tarayici::dom::{ buyuk_kur, Belge };
+kullan test::kullanici::tarayici::html::{ buyuk_tara };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::stil::{ hesapla };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::yerlesim::{ yerles_resimli, Plan };
+kullan test::kullanici::tarayici::resim::{ Resim };
+kullan test::kullanici::tarayici::butce::{ BUYUK_DUGUM, GLIF, BOY };
+
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = [];
+    değişken sat: Dizi<dtam8> = baytlar("<br>");
+    değişken i: tam32 = 0;
+    iken i < BUYUK_DUGUM {
+        için v: sat { dizi_ekle(b,v); }
+        i = i+1;
+    }
+    değişken d: Belge = buyuk_kur(buyuk_tara(b));
+    eğer d.tani == 0 veya dizi_boyut(d.agac) != BUYUK_DUGUM { ver 1; }
+    b = []; i = 0; sat = baytlar("<table><tr><td>");
+    iken i < 10 {
+        için v: sat { dizi_ekle(b,v); }
+        i = i+1;
+    }
+    iken dizi_boyut(b) < 65536 { dizi_ekle(b,65 olarak dtam8); }
+    d = buyuk_kur(buyuk_tara(b));
+    değişken res: Dizi<Resim> = [];
+    değişken p: Plan = yerles_resimli(d,hesapla(d,css(baytlar(""))),536,res);
+    eğer p.tani == 0 veya p.boy > BOY veya dizi_boyut(p.harf) != GLIF { ver 2; }
+    ver 0;
+}

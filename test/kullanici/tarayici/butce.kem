@@ -42,3 +42,8 @@ genel sabit KAYIT_AD: tam32 = 128;
 genel sabit KAYIT_BAYT: tam32 = 16384;
 genel sabit YAKIN: tam32 = 3;
 genel sabit OKUMA_EN: tam32 = 400;
+// Yalnız konaktaki büyük belge deneyi. Masaüstü sınırı değişmez.
+genel sabit BUYUK_BAYT: tam32 = 1048576;
+genel sabit BUYUK_DUGUM: tam32 = 20000;
+genel sabit BUYUK_MS: tam32 = 5000;
+genel sabit BUYUK_KIB: tam32 = 524288;

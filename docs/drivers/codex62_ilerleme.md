@@ -35,3 +35,6 @@ Ctrl+K ve Ctrl+Enter. Son harfi atlayan mutasyon çıkış 2. Bölüm 7 QEMU ko�
 
 ## 10 · Okuma kipi
 400 piksel, nav/aside/footer ve geçmiş. footer görünür kalınca test çıkış 1. FAT kâhiniyle bulunan LF hatası da düzeltildi.
+
+## 11 · Büyük belge
+1 MiB ve 20.000 düğüm. İlk çizime kadar ortanca C 472,19 ms ve self 450,81 ms. Tepe 173.500 / 175.584 KiB. 1.072 glif ve 21.440 mavi piksel. T1 tavanına indirince çıkış 1.

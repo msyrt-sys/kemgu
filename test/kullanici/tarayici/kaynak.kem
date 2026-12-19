@@ -1,5 +1,6 @@
 kullan drivers::ortak::utf8::{ utf8_bayt_coz };
 kullan test::kullanici::tarayici::sinir::{ BAYT };
+kullan test::kullanici::tarayici::butce::{ BUYUK_BAYT };
 
 genel işlev baytlar(s: metin) -> Dizi<dtam8> {
     değişken b: Dizi<dtam8> = [];
@@ -12,8 +13,12 @@ genel işlev baytlar(s: metin) -> Dizi<dtam8> {
 }
 
 genel işlev kodlar(b: Dizi<dtam8>) -> Dizi<tam32> {
+    ver kodlar_sinirli(b,BAYT);
+}
+genel işlev kodlar_sinirli(b: Dizi<dtam8>, tavan: tam32) -> Dizi<tam32> {
+    eğer tavan < 0 veya tavan > BUYUK_BAYT { tavan = BAYT; }
     değişken n: tam32 = dizi_boyut(b);
-    eğer n > BAYT { n = BAYT; }
+    eğer n > tavan { n = tavan; }
     değişken k: Dizi<tam32> = utf8_bayt_coz(b,0,n);
     değişken i: tam32 = 0;
     iken i < dizi_boyut(k) {

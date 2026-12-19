@@ -1,8 +1,8 @@
 // Okuyucu belirteçleri. Yorum, DOCTYPE ve RAWTEXT içeriği DOM'a gitmez.
 kullan test::kullanici::tarayici::sinir::{ BAYT, AD, ALAN, NITELIK, BELIRTEC };
-kullan test::kullanici::tarayici::kaynak::{ kodlar, bak, kucult, harf, ara, atla, baslar, kes };
+kullan test::kullanici::tarayici::kaynak::{ kodlar_sinirli, bak, kucult, harf, ara, atla, baslar, kes };
 
-kullan test::kullanici::tarayici::butce::{ PENCERE_CSS };
+kullan test::kullanici::tarayici::butce::{ BUYUK_BAYT, BUYUK_DUGUM, PENCERE_CSS };
 
 genel yapı Oznitelik { genel ad: metin; genel icerik: metin; }
 genel yapı Belirtec {
@@ -72,7 +72,7 @@ işlev basvuru(k: Dizi<tam32>, i: tam32, bit: tam32) -> Basvuru {
 
 // Kısa parçaları birleştir. Uzun düz metinde her karakterde tüm öneki kopyalama.
 işlev cozum(k: Dizi<tam32>, i: tam32, son: tam32) -> metin {
-    değişken s: metin = "";
+    değişken parcalar: Dizi<metin> = [];
     iken i < son {
         değişken parca: metin = "";
         iken i < son ve metin_uzunluk(parca) < 128 {
@@ -84,9 +84,23 @@ işlev cozum(k: Dizi<tam32>, i: tam32, son: tam32) -> metin {
             }
             parca = metin_birlestir(parca,kod_metin(c));
         }
-        s = metin_birlestir(s,parca);
+        dizi_ekle(parcalar,parca);
     }
-    ver s;
+    // Eş uzunluktaki komşuları birleştir. Uzun sözcükte önek kopyası
+    // her yeni parçayla değil, her ikiye katlamada oluşur.
+    değişken n: tam32 = dizi_boyut(parcalar);
+    eğer n == 0 { ver ""; }
+    iken n > 1 {
+        değişken j: tam32 = 0;
+        iken j < n {
+            değişken v: metin = parcalar[j];
+            eğer j+1 < n { v = metin_birlestir(v,parcalar[j+1]); }
+            dizi_yaz(parcalar,j/2,v);
+            j = j+2;
+        }
+        n = (n+1)/2;
+    }
+    ver parcalar[0];
 }
 
 işlev ad_sonu(c: tam32) -> mantıksal { ver c < 0 veya ara(c) veya c == 47 veya c == 62; }
@@ -141,14 +155,20 @@ işlev aci(k: Dizi<tam32>, i: tam32) -> mantıksal {
     ver bak(k,i) == 60 ve (c == 33 veya c == 63 veya harf(c) veya (c == 47 ve harf(bak(k,i+2))));
 }
 genel işlev tara(b: Dizi<dtam8>) -> Akis {
-    değişken k: Dizi<tam32> = kodlar(b);
+    ver tara_sinirli(b,BAYT,BELIRTEC);
+}
+genel işlev buyuk_tara(b: Dizi<dtam8>) -> Akis {
+    ver tara_sinirli(b,BUYUK_BAYT,2*BUYUK_DUGUM);
+}
+işlev tara_sinirli(b: Dizi<dtam8>, bayt: tam32, adet: tam32) -> Akis {
+    değişken k: Dizi<tam32> = kodlar_sinirli(b,bayt);
     değişken l: Dizi<Belirtec> = [];
     değişken a: Akis = Akis { liste:l, parcalar:[], stil:"", tani:0, adim:0 };
-    eğer dizi_boyut(b) > BAYT { a.tani = 1; }
+    eğer dizi_boyut(b) > bayt { a.tani = 1; }
     değişken i: tam32 = 0;
     değişken n: tam32 = dizi_boyut(k);
     değişken ham: metin = "";
-    iken i < n ve dizi_boyut(a.liste) < BELIRTEC ve a.adim < n {
+    iken i < n ve dizi_boyut(a.liste) < adet ve a.adim < n {
         a.adim = a.adim+1;
         değişken bas: tam32 = i;
         eğer metin_uzunluk(ham) > 0 {
@@ -170,7 +190,7 @@ genel işlev tara(b: Dizi<dtam8>) -> Akis {
             }
             ham = "";
         }
-        eğer i < n ve dizi_boyut(a.liste) < BELIRTEC {
+        eğer i < n ve dizi_boyut(a.liste) < adet {
             eğer baslar(k,i,"<!--") {
                 i = i+4;
                 iken i < n ve değil baslar(k,i,"-->") { i = i+1; }
