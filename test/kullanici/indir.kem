@@ -1,3 +1,4 @@
+kullan test::kullanici::tarayici::butce::{ YON_SINIR };
 kullan test::kullanici::tarayici::icerik::{ kodlama };
 kullan test::kullanici::tarayici::sinir::{ BAYT };
 kullan test::kullanici::tarayici::baglanti::{ istek_adresi, yon_adresi };
@@ -45,7 +46,7 @@ işlev indir_sayfa(o: &değişken KhOturum,url: metin) -> tam64 {
     değişken u: HttpUrl=HttpUrl {yetkili:"",ad:"",port:0,yol:"",tls:yanlış};
     eşleş http_url_tls(istek_adresi(url)) { hata(e)=>{ver 2;} tamam(v)=>{u=v;} }
     değişken yon: tam32=0;
-    iken yon<=5 {
+    iken yon<=YON_SINIR {
         değişken r: KagOkuyucu=kag_okuyucu(o.ag,o.tampon);
         değişken h: HttpBaslik=http_yeni();
         değişken sonuc: tam64=kh_iste(o,u,0,&değişken r,&değişken h);
@@ -56,7 +57,7 @@ işlev indir_sayfa(o: &değişken KhOturum,url: metin) -> tam64 {
             ver 1;
         }
         eğer h.kod==301 veya h.kod==302 veya h.kod==303 veya h.kod==307 veya h.kod==308 {
-            eğer yon==5 { ver 5; }
+            eğer yon==YON_SINIR { ver 5; }
             değişken hedef: HttpUrl=u;
             eşleş http_url_tls(yon_adresi(u,h.konum)) { hata(e)=>{ver 2;} tamam(v)=>{hedef=v;} }
             // Aynı kökendeki bir sonraki istek için önce eski yanıtın çerçevesini tüket.

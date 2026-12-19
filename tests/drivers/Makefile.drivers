@@ -3152,3 +3152,10 @@ dalga60-masa:
 _dalga60-masa: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t2_okuma_test.kem
 	@for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga60_ag.py build/$$d masa || exit $$?; done
+
+.PHONY: dalga60-envanter
+test-dalga60: dalga60-envanter
+dalga60-envanter:
+	@python3 -B tools/kapi/guvensiz.py
+	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
+	@python3 -B tests/drivers/tarayici/envanter.py

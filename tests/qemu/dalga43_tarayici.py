@@ -124,9 +124,9 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
     istemci = Path('test/kullanici/indir.kem')
     if os.environ.get('DALGA48_YON_MUTASYON') == '1':
         metin = istemci.read_text(encoding='utf-8')
-        assert metin.count('iken yon<=5') == metin.count('eğer yon==5') == 1
+        assert metin.count('iken yon<=YON_SINIR') == metin.count('eğer yon==YON_SINIR') == 1
         istemci = w / 'indir.kem'
-        istemci.write_text(metin.replace('iken yon<=5', 'iken yon<=6').replace('eğer yon==5', 'eğer yon==6'),
+        istemci.write_text(metin.replace('iken yon<=YON_SINIR', 'iken yon<=YON_SINIR+1').replace('eğer yon==YON_SINIR', 'eğer yon==YON_SINIR+1'),
                            encoding='utf-8')
     derle(derleyici, istemci, indir)
     with ExitStack() as yigin:

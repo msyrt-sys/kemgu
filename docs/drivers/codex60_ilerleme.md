@@ -82,3 +82,7 @@ Okuyucu menüsü, gömülü style, pencere, URL girişi, tıklama, gezinme ve ka
 ## 14 · Pencere etkileşimi · 07.42
 
 İki konukta gömülü stil ve 536×256 piksel, kaydırma, tıklama, geri ve ileri, 4097 bayt, 97 ayraç ve TLS ret ekranı geçti. İlk satırı beklemek yarım kareye yol açıyordu. Tam kare kâhini arka planın tek kanallık farkını (0,0) konumunda yakaladı.
+
+## 15 · Envanter ve ortak sınırlar · 07.44
+
+İki derleyici 16 tarayıcı kaynağında sıfır güvensiz blok gördü. Okuma kaydını 1 yapan mutasyon reddedildi. T2 bütçeleri butce.kem, ortak T1 değerleri sinir.kem. test-dalga60, lint ve yüzey haritası geçti. Görev dosyası 7db0b063 ile karşılaştırıldı.

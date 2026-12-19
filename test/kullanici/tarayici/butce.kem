@@ -9,3 +9,5 @@ genel sabit PENCERE_ETIKET: tam32 = 96;
 genel sabit PENCERE_CSS: tam32 = 512;
 genel sabit TUVAL_EN: tam32 = 536;
 genel sabit TUVAL_BOY: tam32 = 256;
+genel sabit YON_SINIR: tam32 = 5;
+genel sabit WEB_GECMIS: tam32 = 16;
