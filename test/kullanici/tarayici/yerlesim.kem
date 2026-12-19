@@ -27,6 +27,7 @@ genel işlev bos_plan() -> Plan {
 }
 yapı Akim {
     x: tam32; y: tam32; en: tam32; bas: tam32; gen: tam32; yuk: tam32;
+    normal_x: tam32; normal_en: tam32; yan_bit: tam32;
     hiz: metin; ara_en: tam32;
 }
 yapı Is {
@@ -49,6 +50,7 @@ işlev satir_bitir(p: &değişken Plan, f: &değişken Akim) {
     }
     eğer f.y+f.yuk > BOY { p.tani = p.tani+1; }
     f.y = kis(f.y+f.yuk,BOY);
+    eğer f.y >= f.yan_bit { f.x = f.normal_x; f.en = f.normal_en; f.yan_bit = 0; }
     f.gen = 0; f.yuk = 0; f.ara_en = 0;
 }
 
@@ -76,6 +78,7 @@ işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_e
     }
     iken i < dizi_boyut(k) {
         eğer f.y >= BOY veya dizi_boyut(t.p.harf) >= GLIF { t.p.tani = t.p.tani+1; ver; }
+        eğer sabit_en < 0 { son = f.en; }
         değişken c: tam32 = k[i];
         değişken j: tam32 = i+1;
         eğer pre ve c == 9 {
@@ -102,6 +105,7 @@ işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_e
             }
             değişken uzun: tam32 = (j-i)*g;
             eğer kir ve f.gen > 0 ve f.gen+f.ara_en+uzun > son { satir_bitir(&değişken t.p,f); }
+            eğer sabit_en < 0 { son = f.en; }
             eğer uzun > son veya (değil kir ve f.gen+f.ara_en+uzun > son) { t.p.tani = t.p.tani+1; }
             // Aynı bağlantı içindeki boşluk da tıklanabilir ve altı çizilidir.
             değişken son_harf: tam32 = dizi_boyut(t.p.harf)-1;
@@ -116,6 +120,7 @@ işlev yazi(t: &değişken Is, f: &değişken Akim, no: tam32, s: metin, sabit_e
             iken i < j ve g <= son ve (kir veya f.gen+g <= son) {
                 eğer kir ve f.gen > 0 ve f.gen+g > son { satir_bitir(&değişken t.p,f); }
                 eğer f.y >= BOY veya dizi_boyut(t.p.harf) >= GLIF { t.p.tani = t.p.tani+1; ver; }
+                eğer sabit_en < 0 { son = f.en; }
                 eğer h > f.yuk { f.yuk = h; }
                 değişken a: Alan = Alan { x:f.gen, y:0, g:g, h:h };
                 dizi_ekle(t.p.harf,Harf { kod:k[i], alan:a, no:no, bag:bag, kalin:kalin });
@@ -164,6 +169,21 @@ işlev resim_yerlestir(t: &değişken Is, f: &değişken Akim, no: tam32, gen: t
                 eğer f.gen+f.ara_en+g > f.en { satir_bitir(&değişken t.p,f); }
                 değişken bag: tam32 = no;
                 iken bag >= 0 ve değil metin_esit(t.d.agac[bag].et.ad,"a") { bag = t.d.agac[bag].ust; }
+                // Bir satırda bir kayan resim. Yeterli metin alanı
+                // kalmazsa satır içi davranışa dön ve tanı ekle.
+                değişken yon: metin = t.r.liste[no].alan[13];
+                eğer değil metin_esit(yon,"none") {
+                    eğer f.yan_bit == 0 ve f.gen == 0 ve f.en-g >= PUNTO/2 {
+                        değişken sol: tam32 = f.x;
+                        eğer metin_esit(yon,"left") { f.x = f.x+g; }
+                        değilse { sol = f.x+f.en-g; }
+                        değişken kutu: Alan = Alan { x:sol, y:f.y, g:g, h:h };
+                        dizi_ekle(t.p.harf,Harf { kod:-1-i, alan:kutu, no:no, bag:bag, kalin:yanlış });
+                        f.bas = dizi_boyut(t.p.harf); f.en = f.en-g;
+                        f.yan_bit = kis(f.y+h,BOY); ver;
+                    }
+                    t.p.tani = t.p.tani+1;
+                }
                 değişken a: Alan = Alan { x:f.gen+f.ara_en, y:0, g:g, h:h };
                 dizi_ekle(t.p.harf,Harf { kod:-1-i, alan:a, no:no, bag:bag, kalin:yanlış });
                 f.gen = a.x+g; f.ara_en = 0;
@@ -198,7 +218,7 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     }
     değişken z: tam32 = dizi_boyut(t.p.zemin);
     dizi_ekle(t.p.zemin,Zemin { son:z+1, no:k.kaynak, kutu:b });
-    değişken f: Akim = Akim { x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
+    değişken f: Akim = Akim { normal_x:b.ic.x, normal_en:b.ic.g, yan_bit:0, x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
     eğer k.kaynak >= 0 ve metin_esit(t.d.agac[no].et.ad,"img") {
         resim_yerlestir(t,&değişken f,no,-1);
     }
@@ -232,6 +252,9 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
             f.bas = dizi_boyut(t.p.harf);
         } değilse eğer biri(c.tur,"blok anonim list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group") {
             satir_bitir(&değişken t.p,&değişken f);
+            eğer f.y < f.yan_bit {
+                f.y = f.yan_bit; f.yan_bit = 0; f.en = f.normal_en; f.x = f.normal_x;
+            }
             değişken alt: Blok = akis(t,f.x,f.y,f.en,pay);
             f.y = alt.dis.y+alt.dis.h; pay = alt.pay; f.bas = dizi_boyut(t.p.harf);
         } değilse {
@@ -252,6 +275,7 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
         }
     }
     satir_bitir(&değişken t.p,&değişken f);
+    eğer f.y < f.yan_bit { f.y = f.yan_bit; }
     b = bitir(b,f.y+pay);
     t.p.tani = t.p.tani+b.tani;
     dizi_yaz(t.p.zemin,z,Zemin { son:dizi_boyut(t.p.zemin), no:k.kaynak, kutu:b });

@@ -158,3 +158,11 @@ gruplarını iki derleyiciyle çalıştırır. Ardından önceki tarayıcı
 kapılarını tarar. Tek grubu seçmek için örneğin `--kapi dalga62-duzen`
 kullanın. `--denetle` seçeneğine eksiksiz test-dalga62 günlüğü verilirse
 eksik, yinelenen ve atlanan sonuçları denetler.
+
+### Kayan resim
+
+Satır başındaki bir img için float left veya right kullanılabilir.
+Metin sonraki satırlarda resmin yanında akar ve altına gelince tam
+genişliğe döner. Aynı anda ikinci kayan resim veya metne 32 pikselden
+az yer kalması tanılı satır içi yerleşime neden olur. Blok sınırı
+resmin altına iner.

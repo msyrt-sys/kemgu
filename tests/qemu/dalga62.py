@@ -11,6 +11,8 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/yuzer": "<p>Şekil</p><p><img src='/r.png' width=48 height=32 style='float:left'>"
+               "Bir<br>İki<br>Üç</p><p><img src='/r.png' width=48 height=32 style='float:right'>Son</p>",
     "/odak": "<p>Odak</p><a href='hedef'>Git</a> <a href='son'><img alt='Şekil'></a>",
     "/son?q": "Bitti",
     "/meta": "<meta charset=iso-8859-9><p>İçerik</p>".encode("iso8859_9"),
@@ -267,9 +269,22 @@ def odak(c, git, satir, acik, web, yabanci, ornek):
     satir(3, "Son", on=0, arka=0xffffff)
 
 
+def yuzer(c, git, satir, acik, web, yabanci, ornek):
+    from dalga61 import desen
+    git("https://dalga39.test/yuzer")
+    _, ppm = satir(3, "Şekil", on=0, arka=0xffffff, sure=40)
+    im = Image.new("RGB", (536, 96), "white")
+    resim = desen().resize((48, 32), Image.Resampling.NEAREST)
+    im.paste(resim, (0, 16))
+    im.paste(resim, (488, 64))
+    for i, (x, s) in enumerate([(0, "Şekil"), (48, "Bir"), (48, "İki"), (0, "Üç"), (0, "Son")]):
+        yazi(im, x, i*16, s)
+    dogrula(ppm, im, ornek)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"odak": odak, "yon": yon, "kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"yuzer": yuzer, "odak": odak, "yon": yon, "kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):

@@ -56,3 +56,6 @@ Tab, Shift+Tab, alternatif metin, çerçeve ve Enter. Geri dolaşım mutasyonu �
 
 ## 17 · Yük taraması ve teslim
 Dalga 59–61 taraması bölüm 16 kopyasında başladı. T4 ayrı çalışır. Bölüm günlüklerindeki 5 grup doğrulandı. Self yönlendirme satırını silince belge grubu reddedildi. Ek havuz sonrasında birleştirme ve son takım sonuçları aşağıda.
+
+## 18 · Ek 1 · Kayan resim
+Sol, sağ, yetersiz genişlik ve bilinmeyen değer. Sağ konumu sıfırlayınca çıkış 2. T1/T3 stil dökümleri geçti.

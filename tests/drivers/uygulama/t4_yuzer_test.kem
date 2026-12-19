@@ -1,0 +1,23 @@
+kullan test::kullanici::tarayici::resim::{ Resim };
+kullan test::kullanici::tarayici::form::{ bos_form };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku_resimli };
+kullan test::kullanici::tarayici::yerlesim::{ Plan };
+
+işlev deneme(yon: metin, en: tam32) -> Plan {
+    değişken res: Dizi<Resim> = [];
+    dizi_ekle(res,Resim { no:3, en:16, boy:32, renk:[] });
+    değişken dis: Dizi<metin> = [];
+    değişken s: metin = metin_birlestir("<img style='float:",metin_birlestir(yon,"'>Bir<br>İki<br>Üç"));
+    değişken a: Dizi<Okuma> = oku_resimli(baytlar(s),"https://a/",en,dis,bos_form(),res);
+    ver a[0].plan;
+}
+
+işlev main() -> tam32 {
+    değişken p: Plan = deneme("left",80);
+    eğer p.harf[0].alan.x != 0 veya p.harf[1].alan.x != 16 veya p.harf[4].alan.x != 16 veya p.harf[7].alan.x != 0 { ver 1; }
+    p = deneme("right",80);
+    eğer p.harf[0].alan.x != 64 veya p.harf[1].alan.x != 0 veya p.boy != 48 { ver 2; }
+    eğer deneme("right",24).tani == 0 veya deneme("up",80).tani == 0 { ver 3; }
+    ver 0;
+}
