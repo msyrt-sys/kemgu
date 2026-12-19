@@ -83,3 +83,7 @@ pencereyle karşılaştırıldı. Uygulanan AHCI portlarının her biri ABAR
 boyuna karşı denetlendi. dalga63-red ile dar pencere, DET 4 ve sürekli
 DET 1 iki derleyicide doğrulandı. dalga63-pci, dalga63-ahci ve dalga63-wav
 yeniden geçti. Korunan ortak blok kaynağı değişmedi.
+
+## 11 · 17.05
+
+C ve self ile kutu konak ve QMP piksel kâhinleri, dalga59-css ve dalga61-stil geçti. Kesik uzunluğu 3 yerine 4 kat olunca fark (4, 20, 132, 68), rc 1.

@@ -120,8 +120,10 @@
 <span id=a>	#a{color:red}span{color:blue}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
 <span>	span{color:red}span{color:blue}	inline|blue|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
 <span>	span{color:red;color:no}	inline|red|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
-<span>	span{border:solid 2px blue}	inline|black|transparent|16px|normal|normal|start|0|0|2px|auto|normal|disc
-<span>	span{border-width:3px;border:none}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
+<span>	span{border:solid 2px blue}	inline|black|transparent|16px|normal|normal|start|0|0|2px|auto|normal|disc|none|solid|blue
+<span>	span{border-width:3px;border:none}	inline|black|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc|none|none|currentcolor
+<span>	span{border-color:red!important;border:blue dashed 3px}	inline|black|transparent|16px|normal|normal|start|0|0|3px|auto|normal|disc|none|dashed|red
+<span>	span{border:green solid 2px;border-style:dashed}	inline|black|transparent|16px|normal|normal|start|0|0|2px|auto|normal|disc|none|dashed|green
 <p><em>	p{padding:1px;color:red}	inline|red|transparent|16px|normal|italic|start|0|0|0|auto|normal|disc
 <p><em>	p{padding:1px} em{padding:inherit}	inline|black|transparent|16px|normal|italic|start|0|1px|0|auto|normal|disc
 <a href=x>		inline|blue|transparent|16px|normal|normal|start|0|0|0|auto|normal|disc
