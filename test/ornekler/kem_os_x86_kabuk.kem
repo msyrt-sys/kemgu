@@ -8452,13 +8452,24 @@ işlev hda_donem_doldur(p: HdaPcm, adres: tam64, donem: tam32) {
     kem_dma_bariyeri();
 }
 
-işlev hda_akis_reset(sd: tam64) -> mantıksal {
+// Akış ve komut halkaları farklı DMA motorlarıdır. RUN onayı
+// gecikirse SRST geçişini tamamlamadan tamponu serbest bırakma.
+işlev hda_akis_durdur(sd: tam64) -> mantıksal {
     kem_fiz_yaz8(sd,0);
-    değişken son: tam64=kem_tik_oku()+10;
-    iken (kem_fiz_oku8(sd)&2)!=0 {
-        eğer kem_tik_oku()>=son { ver yanlış; }
-        kem_bekle_us(10);
+    kem_dma_bariyeri();
+    değişken tur: tam32=0;
+    iken tur<1000 {
+        eğer (kem_fiz_oku8(sd)&2)==0 { ver doğru; }
+        kem_bekle_us(10); tur=tur+1;
     }
+    bm_yaz("HDA RUN zaman asimi SRST");
+    ver hda_akis_srst(sd);
+}
+işlev hda_akis_reset(sd: tam64) -> mantıksal {
+    ver hda_akis_durdur(sd) ve hda_akis_srst(sd);
+}
+işlev hda_akis_srst(sd: tam64) -> mantıksal {
+    değişken son: tam64=0;
     kem_fiz_yaz8(sd,1);
     son=kem_tik_oku()+10;
     iken (kem_fiz_oku8(sd)&1)==0 {
@@ -8467,7 +8478,7 @@ işlev hda_akis_reset(sd: tam64) -> mantıksal {
     }
     kem_fiz_yaz8(sd,0);
     son=kem_tik_oku()+10;
-    iken (kem_fiz_oku8(sd)&1)!=0 {
+    iken (kem_fiz_oku8(sd)&3)!=0 {
         eğer kem_tik_oku()>=son { ver yanlış; }
         kem_bekle_us(10);
     }
@@ -8546,7 +8557,7 @@ işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
                         değer(m)=>{
                             sonuc=hda_pcm_akis(bar,sd,no,dma,m,p);
                             kem_mmio_yaz32(bar+32,0);
-                            kem_fiz_yaz8(sd,0);
+                            eğer değil hda_akis_durdur(sd) { sonuc=hata("HDA akis SRST zaman asimi"); }
                             hda_msi_kapat(m);
                         }
                     }
@@ -8621,9 +8632,7 @@ işlev hda_kayit_akis(bar: tam64,sd: tam64,dma: tam64,m: HdaMsi,veri: Dizi<dtam8
         eğer kem_tik_oku()>=bitis { ver hata("HDA kayıt kesme zaman aşımı"); }
         kem_bekle_us(50);
     }
-    kem_fiz_yaz8(sd,0);
-    kem_dma_bariyeri();
-    eğer (kem_fiz_oku8(sd)&2)!=0 { ver hata("HDA kayıt akışı durdurulamadı"); }
+    eğer değil hda_akis_durdur(sd) { ver hata("HDA kayıt akışı durdurulamadı"); }
     eğer (kem_fiz_oku8(sd+3)&24)!=0 { ver hata("HDA kayıt DMA hatası"); }
     değişken konum: tam64=kem_mmio_oku32(sd+4);
     eğer konum<(boy olarak tam64) veya kem_mmio_oku64(m.sayac)!=once+1 {
@@ -8656,7 +8665,7 @@ işlev hda_kayit_sur(bdf: tam32,bar: tam64,veri: Dizi<dtam8>,sayfa: tam32,
                         değer(m)=>{
                             r=hda_kayit_akis(bar,sd,dma,m,veri);
                             kem_mmio_yaz32(bar+32,0);
-                            kem_fiz_yaz8(sd,0);
+                            eğer değil hda_akis_durdur(sd) { r=hata("HDA akis SRST zaman asimi"); }
                             hda_msi_kapat(m);
                         }
                     }

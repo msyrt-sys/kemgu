@@ -61,9 +61,36 @@ def pci(w):
     assert any(s.startswith('HDA_CODEC ') for s in satirlar)
 
 
+def akis(w):
+    from ag_arac_kahin import komut
+    from surec_imaj import imajlar
+    usb, nvme, sata = imajlar(w, {})
+    ek = ('-nic', 'none', '-audiodev', 'none,id=s', '-device', 'intel-hda,id=h',
+          '-device', 'hda-duplex,audiodev=s')
+    with boot(w, usb[0], nvme, sata, qemu_ek=ek) as (q, p, ser):
+        c = Console(w, q, p, ser)
+        for _ in range(2):
+            cikti = komut(c, 'ses dene')
+            assert cikti == b'HDA RUN zaman asimi SRST\n'*2 + b'HDA PCM OK\nKABUK_HAZIR\n', cikti
+            c.expected += cikti
+        c.shutdown()
+
+
+def deney(kod):
+    # Yalnız ilk RUN onayını geciktir. Sonraki SRST okumaları gerçek aygıttan.
+    a = 'eğer (kem_fiz_oku8(sd)&2)==0 { ver doğru; }'
+    assert kod.count(a) == 1
+    return kod.replace(a, 'eğer (kem_fiz_oku8(sd)&2)==0 ve tur>=1000 { ver doğru; }')
+
+
 if __name__ == '__main__':
     with calisma_dizini(prefix='g6-') as tmp:
         w = Path(tmp)
-        cekirdek_derle(w, sys.argv[1], CEKIRDEK)
-        pci(w)
-        print('DALGA63 PCI OK', sys.argv[1])
+        kip = sys.argv[2] if len(sys.argv) > 2 else 'pci'
+        kaynak = CEKIRDEK
+        if kip == 'akis':
+            kaynak = w / CEKIRDEK.name
+            kaynak.write_text(deney(CEKIRDEK.read_text(encoding='utf-8')), encoding='utf-8')
+        cekirdek_derle(w, sys.argv[1], kaynak)
+        {'pci': pci, 'akis': akis}[kip](w)
+        print('DALGA63', kip, 'OK', sys.argv[1])

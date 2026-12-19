@@ -18,3 +18,7 @@ Kılavuz ve yardım dizini yenilendi. İki çekirdeğin ESP raporu QMP ile karş
 ## 4 · 16.14
 
 Linux eşlemesi uygulamadan önce yazıldı. Yerel Linux başlıkları kullanıldı, tam kaynak yok. CRST, STATESTS ve durdurulmuş halka işaretçileri iki QEMU turunda doğrulandı. CORB kapalı mutasyonu rc 1.
+
+## 5 · 16.15
+
+RUN onayı yapay olarak geciktirildi. İki derleyicide ikişer ses denemesi geçti. Kurtarmayı kapatınca HDA akis SRST zaman asimi ile rc 1. İlk kâhin kapanışta denenen komutları beklenen günlüğe eklemiyordu, tam satır denetimi eklendi.
