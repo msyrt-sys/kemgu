@@ -54,3 +54,11 @@ Farklı HTML ve CSS ile aynı görünüm, iki QEMU ve Python aynı 21.504 piksel
 ## 10 · İstek URL ve yönlendirme · 06.47
 
 İndir sayfa yolunda mutlak URL ve Location normalleştirmesi. İki araçta 17 URL, iki x86_64 ELF ve 14 kayıt sıfır tavan geçti. HTTPS düşüş denetimi kaldırılınca çıkış 7.
+
+## Ara tam takım 10
+
+0e11424a, 06.47–07.10 TSİ, 22 dk 37 sn, 264 kapı, çıkış 2.
+Köprü 256 test, 18 ATLANDI satırı. Tek hata calistir_kapi_yuzey.
+QEMU dışında boya.kem tüketicisi yoktu ve indir bağımlılıkları
+haritayı değiştirdi. Köprüye görünür glif sayısı ve renk testi eklendi.
+Yüzey sınırı mutasyonu çıkış 4. Harita yenilendi, 2011 dosya geçti.
