@@ -117,7 +117,7 @@ class Sayfalar(BaseHTTPRequestHandler):
         pass
 
 
-def kos(w, derleyici, kaynak, ornek):
+def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, menu=b'tarayici'):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masaustu, indir = w / 'masaustu.elf', w / 'indir.elf'
     derle(derleyici, kaynak, masaustu)
@@ -131,8 +131,8 @@ def kos(w, derleyici, kaynak, ornek):
     derle(derleyici, istemci, indir)
     with ExitStack() as yigin:
         tls, kok = tls_hazirla(w)
-        web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), Sayfalar))
-        acik_web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), Sayfalar))
+        web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), sunucu_sinifi))
+        acik_web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), sunucu_sinifi))
         dns = yigin.enter_context(socketserver.TCPServer(('127.0.0.1', 0), DNS))
         web.ziyaretler = []
         acik_web.ziyaretler = []
@@ -149,7 +149,7 @@ def kos(w, derleyici, kaynak, ornek):
                       ((443, web.server_port), (80, acik_web.server_port), (53, dns.server_address[1])))
         usb, nvme, sata = imajlar(w, {indir.name: indir.read_bytes()},
                                  guven_pem=kok, masaustu=masaustu.read_bytes(),
-                                 masa_menu=b'tarayici\nterminal\nkapat\n')
+                                 masa_menu=menu+b'\nterminal\nkapat\n')
         ag = ('-netdev', f'user,id=n0,restrict=on{fwd}', '-device', 'e1000,netdev=n0')
         with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800),
                   ag_aygitlari=ag, seri_baglanti=True, cpu_modeli='max,+rdrand') as (q, p, dosya):
@@ -171,6 +171,8 @@ def kos(w, derleyici, kaynak, ornek):
                 tus_vur(c, 'f1', 'alt')
                 tus_vur(c, 'ret')
                 satir(2, 'Ctrl+L ile HTTP veya HTTPS adresi girin')
+                if sinama is not None:
+                    return sinama(c, git, satir, acik_web, web, ornek)
                 tus_vur(c, 'b', 'ctrl')
                 satir(2, 'Yer imleri')
                 satir(3, 'Henüz kayıt yok')

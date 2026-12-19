@@ -3948,6 +3948,7 @@ işlev web_bekle(t: &değişken MasaTerminal,is: tam64,n: tam64) -> mantıksal {
     eğer sonuc==6 { t.web.ileti="Sunucu yanıtı zaman aşımına uğradı"; }
     eğer sonuc==7 { t.web.ileti="HTTP yanıtı eksik veya bozuk"; }
     eğer sonuc==8 { t.web.ileti="Sunucu sayfayı vermedi"; }
+    eğer sonuc==9 { t.web.ileti="Desteklenmeyen tür veya karakter kodlaması"; }
     eğer sonuc==0 ve t.web.yanit_tamam ve t.web.yanit_boy>0 {
         t.web.ileti="Sayfa verisi okunamadı";
         güvensiz {

@@ -62,3 +62,11 @@ Köprü 256 test, 18 ATLANDI satırı. Tek hata calistir_kapi_yuzey.
 QEMU dışında boya.kem tüketicisi yoktu ve indir bağımlılıkları
 haritayı değiştirdi. Köprüye görünür glif sayısı ve renk testi eklendi.
 Yüzey sınırı mutasyonu çıkış 4. Harita yenilendi, 2011 dosya geçti.
+
+5bb610a9, düzeltme sonrası 07.10–07.33 TSİ, 22 dk 46 sn,
+264 kapı, çıkış 0. 257 köprü testi, sekiz T2 satırı,
+18 ATLANDI, geçici dizin 0 → 0.
+
+## 11 · HTTP ve içerik türü · 07.35
+
+Mevcut HTTP/1.1 GET, Content-Length, gzip ve chunked yolu kullanıldı. İki QEMU konuğunda 9/9 yerel senaryo ve istek sırası geçti. 5 yönlendirme kabul, 6 ret. 2050 bayt alan, bitmeyen parçalar, desteklenmeyen charset ve ASCII ihlali reddedildi. Çift charset kabulü mutasyonu çıkış 5.

@@ -1,0 +1,17 @@
+kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_alan };
+kullan test::kullanici::tarayici::icerik::{ kodlama };
+
+işlev main() -> tam32 {
+    değişken h: HttpBaslik = http_yeni();
+    eğer değil http_alan(&değişken h,metin_birlestir("Content-Type: TEXT/HTML; Charset = ",metin_birlestir(kod_metin(34),metin_birlestir("US-ASCII",kod_metin(34))))) { ver 1; }
+    yazdir_metin(h.icerik_turu); yazdir_tam(kodlama(h.icerik_turu));
+    eğer kodlama(h.icerik_turu) != 2 { ver 2; }
+    eğer http_alan(&değişken h,"content-type: text/html") { ver 3; }
+    için s: ["text/html","text/html; Charset=UTF-8","text/html; q=x; charset=utf8",""] {
+        eğer kodlama(s) != 1 { ver 4; }
+    }
+    için s: ["text/html;charset=utf-16","text/html;charset=utf8;charset=ascii","image/png","text/html; charset="] {
+        eğer kodlama(s) != 0 { ver 5; }
+    }
+    ver 0;
+}

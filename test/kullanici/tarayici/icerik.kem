@@ -1,0 +1,42 @@
+kullan test::kullanici::tarayici::css::{ kucuk };
+kullan test::kullanici::tarayici::kaynak::{ ara };
+kullan test::kullanici::tarayici::dom::{ biri };
+kullan test::kullanici::tarayici::sinir::{ ALAN };
+
+işlev kesit(s: metin, i: tam32, j: tam32) -> metin {
+    iken i < j ve ara(metin_bayt(s,i) olarak tam32) { i = i+1; }
+    iken j > i ve ara(metin_bayt(s,j-1) olarak tam32) { j = j-1; }
+    ver kucuk(metin_kes(s,i,j-i));
+}
+
+// Başlıksız eski sunucularda varsayılan HTML ve UTF-8. Tanınmayan
+// kodlamada sayfa açılmaz. 1 UTF-8, 2 ASCII, 0 desteklenmeyen içerik.
+genel işlev kodlama(s: metin) -> tam32 {
+    değişken n: tam32 = metin_uzunluk(s);
+    eğer n == 0 { ver 1; }
+    eğer n > ALAN { ver 0; }
+    değişken i: tam32 = 0;
+    iken i < n ve metin_bayt(s,i) != 59 { i = i+1; }
+    eğer değil metin_esit(kesit(s,0,i),"text/html") { ver 0; }
+    değişken kip: tam32 = 0;
+    iken i < n {
+        i = i+1;
+        değişken bas: tam32 = i;
+        iken i < n ve metin_bayt(s,i) != 61 ve metin_bayt(s,i) != 59 { i = i+1; }
+        eğer i == n veya metin_bayt(s,i) != 61 { ver 0; }
+        değişken ad: metin = kesit(s,bas,i);
+        i = i+1; bas = i;
+        iken i < n ve metin_bayt(s,i) != 59 { i = i+1; }
+        eğer metin_esit(ad,"charset") {
+            eğer kip != 0 { ver 0; }
+            değişken v: metin = kesit(s,bas,i);
+            değişken m: tam32 = metin_uzunluk(v);
+            eğer m >= 2 ve metin_bayt(v,0) == 34 ve metin_bayt(v,m-1) == 34 { v = metin_kes(v,1,m-2); }
+            eğer biri(v,"utf-8 utf8") { kip = 1; }
+            değilse eğer biri(v,"us-ascii ascii") { kip = 2; }
+            değilse { ver 0; }
+        }
+    }
+    eğer kip == 0 { ver 1; }
+    ver kip;
+}
