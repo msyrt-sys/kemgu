@@ -172,6 +172,16 @@ küresel değişken pci_bar_sayi: tam64 = 0;
  kem_mmio_yaz64(p+16,tur olarak tam64); kem_mmio_yaz64(p+24,adr); kem_mmio_yaz64(p+32,boy);
  pci_bar_sayi=pci_bar_sayi+1;
 }
+// Üst sözcük adres genişliğini aşarsa ya da maske bitişik değilse
+// sürücüye kırpılmış bir pencere verme. 0 adres henüz atanmamış olabilir.
+işlev pci_bar_cifti(alt: tam64,ust: tam64,boy: tam64) -> sonuç<tam64,metin> {
+ değişken a: tam64=(alt&4294967280)|(ust<<32);
+ eğer ust<0 veya ust>=32768 { ver hata("PCI BAR ust yarisi bozuk"); }
+ eğer boy<16 veya (boy&(boy-1))!=0 veya boy>140737488355328-a veya (a&(boy-1))!=0 {
+  ver hata("PCI BAR boyu veya hizasi bozuk");
+ }
+ ver tamam(a);
+}
 işlev pci_bar_olc(bdf: tam32) {
  değişken baslik: tam32 = ((kem_pci_oku32(bdf,12)>>16)&127) olarak tam32;
  eğer baslik != 0 ve baslik != 1 { ver; }
@@ -184,7 +194,8 @@ işlev pci_bar_olc(bdf: tam32) {
  iken i < adet {
   değişken ofs: tam32 = 16+i*4;
   değişken alt: tam64 = kem_pci_oku32(bdf,ofs);
-  değişken genis: mantıksal = (alt&7) == 4 ve i+1 < adet;
+  değişken genis: mantıksal = (alt&7) == 4;
+  eğer genis ve i+1>=adet { bm_yaz("PCI BAR ust yarisi eksik"); kem_pci_yaz16(bdf,4,komut); ver; }
   değişken ust: tam64 = 0; eğer genis { ust=kem_pci_oku32(bdf,ofs+4); }
   kem_pci_yaz32(bdf,ofs,4294967295); eğer genis { kem_pci_yaz32(bdf,ofs+4,4294967295); }
   değişken m: tam64 = kem_pci_oku32(bdf,ofs); değişken yuk: tam64 = 0;
@@ -194,7 +205,13 @@ işlev pci_bar_olc(bdf: tam32) {
   değişken boy: tam64 = bar_boyu(m);
   eğer (alt&1) != 0 { tur=1; adr=alt&4294967292; }
   değilse { eğer (alt&8) != 0 { tur=4; }
-   eğer genis { tur=tur|2; adr=adr|(ust<<32); boy=bar_boyu64(((yuk<<32)|m) olarak dtam64) olarak tam64; }
+   eğer genis {
+    tur=tur|2; boy=bar_boyu64(((yuk<<32)|m) olarak dtam64) olarak tam64;
+    eşleş pci_bar_cifti(alt,ust,boy) {
+     hata(e)=>{ bm_yaz(metin_birlestir(metin_birlestir(e," BDF "),tam_metin(bdf olarak tam64))); boy=0; }
+     tamam(a)=>{ adr=a; }
+    }
+   }
   }
   eğer boy > 0 { pci_bar_ekle(bdf,i,tur,adr,boy); }
   eğer genis { i=i+1; } i=i+1;

@@ -6,3 +6,7 @@ Spark, 19.12.2026. Bölüm seçicileri git'in geçici dalsız kopyalarında,
 ## 1 · 16.10
 
 QMP ve ESP ile iki x86 derleyicisi geçti. ARM64 iki derleyicide yüksek ve düşük BAR üzerinden 1024 bayt, sıfır yazma ve aygıtsız durum geçti. Üst 32 biti sıfırlayınca BAR geri okuma hatası ve kapı rc 1.
+
+## 2 · 16.11
+
+16 KiB, 8 GiB, G6 adresi, bozuk üst yarı, hizasız adres ve delikli maske iki derleyicide sınandı. Üst yarı sınırını kaldıran mutasyon çıkış 5 verdi. Q35 geçti.
