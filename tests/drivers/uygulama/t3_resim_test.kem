@@ -1,0 +1,23 @@
+kullan test::kullanici::tarayici::resim::{ Resim, olcu, ornek };
+kullan test::kullanici::tarayici::dis::{ ekler, Ekler };
+kullan test::kullanici::tarayici::dom::{ belge };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::butce::{ RESIM_KENAR };
+
+işlev main() -> tam32 {
+    değişken d: Ekler = ekler(belge(baytlar("<img src='http://a/x'><img src='y'><img src='//b/z'><img>")),"https://a/");
+    eğer d.tani != 3 veya dizi_boyut(d.liste) != 1 veya değil d.liste[0].resim { ver 1; }
+    eğer olcu("99999999999",1) != 0 veya olcu("x",1) != 0 veya olcu("",8) != 8 veya olcu("12",1) != 12 { ver 2; }
+    değişken r: Resim = Resim { no:0, en:3, boy:2, renk:[1,2,3,4,5,6] };
+    // python3 -c 'print([1+x*3//5+3*(y*2//3) for y in range(3) for x in range(5)])'
+    değişken bekle: Dizi<tam32> = [1,1,2,2,3,1,1,2,2,3,4,4,5,5,6];
+    değişken i: tam32 = 0;
+    iken i < 15 {
+        eğer ornek(r,i%5,i/5,5,3) != bekle[i] { ver 3; }
+        i = i+1;
+    }
+    // python3 -c 'print(1+2*3//6,1+2*3//7)'
+    eğer ornek(r,2,0,6,2) != 2 { ver 5; }
+    eğer ornek(r,0,0,RESIM_KENAR+1,1) != 0 { ver 4; }
+    ver 0;
+}

@@ -3,7 +3,10 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from io import BytesIO
 from PIL import Image
+from psf_kahin import screendump
+from bekle import bekle
 from dalga43_tarayici import kos, IP
 from dalga60_ag import Okuyucu
 from dalga42_masaustu_kahin import tus_vur
@@ -28,6 +31,19 @@ class Sunucu(Okuyucu):
         self.yanit("<p>POST OK")
 
     def do_GET(self):
+        if self.path == "/resim":
+            return self.yanit("<img src='/r.png' width=60 height=32>"
+                              "<img src='/r.bmp' width=45 height=32>"
+                              "<p><img src='/bozuk.png' alt='Bozuk'></p>"
+                              "<p><img src='/fazla.bmp' alt='Fazla'></p>"
+                              "<p><img src='https://dalga39.test:444/r.png' alt='Yabanci'></p>")
+        if self.path in ("/r.png", "/r.bmp"):
+            tur = self.path[-3:]
+            b = BytesIO()
+            desen().save(b, tur.upper())
+            return self.yanit(b.getvalue(), "image/"+tur)
+        if self.path == "/bozuk.png":
+            return self.yanit(b"PNG", "image/png")
         if self.path == "/gir":
             return self.yanit("<form method=post action='/al'><label for=x>Ad</label>"
                               "<input id=x name=ad><input name=p type=password>"
@@ -132,6 +148,33 @@ def alan(c, git, satir, acik, web, yabanci, ornek):
     assert not acik.ziyaretler and not yabanci.ziyaretler
 
 
+def desen():
+    im = Image.new("RGB", (3, 2))
+    im.putdata([(220, 10, 30), (12, 204, 7), (4, 17, 255),
+                (17, 27, 47), (225, 90, 0), (168, 9, 232)])
+    return im
+
+
+def resim(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/resim")
+    satir(5, "Bozuk", on=0, arka=0xffffff)
+    satir(6, "Fazla", on=0, arka=0xffffff)
+    satir(7, "Yabanci", on=0, arka=0xffffff)
+    im = desen()
+    hedef = Image.new("RGB", (105, 32))
+    for bas, en in ((0, 60), (60, 45)):
+        for y in range(32):
+            for x in range(en):
+                hedef.putpixel((bas+x, y), im.getpixel((x*3//en, y*2//32)))
+    ppm = c.w/"resim.ppm"
+    g, h, veri = screendump(c.q.f, ppm, c.q.response)
+    gercek = Image.frombytes("RGB", (g, h), veri).crop((88, 148, 193, 180))
+    assert gercek.tobytes() == hedef.tobytes()
+    kaydet(ppm, ornek)
+    assert web.ziyaretler == ["/resim", "/r.png", "/r.bmp", "/bozuk.png"]
+    assert not acik.ziyaretler and not yabanci.ziyaretler
+
+
 def kaydet(ppm, ornek):
     if ornek:
         with Image.open(ppm) as ekran:
@@ -140,7 +183,7 @@ def kaydet(ppm, ornek):
 
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok61-") as td:
-        sinama = {"stil": stil, "gonder": gonder, "alan": alan}[kip]
+        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T3 QEMU", derleyici, kip, "OK", flush=True)

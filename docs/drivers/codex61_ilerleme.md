@@ -36,3 +36,7 @@ Kart + 266 test, T3 5/5. Geçici dizin 0 → 0. 18 ATLANDI satırı
 ## 6 · Etkileşim · 10.53 TSİ
 
 QMP ekranında etiket tıklaması, Tab, Shift+Tab, düzenleme, kutu, liste ve Enter iki derleyicide geçti. Parola seri çıktıda yok. İmleç konumunu sola kaydırmak çıkış 2. Köprü 267. Kılavuz ve yardım güncel.
+
+## 7 · Resim indirme ve çizim · 10.55 TSİ
+
+3 istek, toplam 16 KiB ve her resimde 16.384 piksel. QMP 105×32 alanı, üç alternatif metin ve sunucu günlüğü C/self geçti. İlk payda mutasyonu sessizdi, güçlendirilmiş test çıkış 5. Envanter ve köprü 268 geçti.

@@ -1,4 +1,5 @@
 kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur, yuzey_yaz };
+kullan test::kullanici::tarayici::resim::{ Resim, ornek };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::blok::{ Alan, Kenar, kis };
 kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, kaydir };
@@ -94,8 +95,24 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
     için h: p.harf {
         değişken y: tam32 = h.alan.y-kay;
         eğer y < yuk ve y+h.alan.h > 0 {
-            değişken renk: tam32 = rgb(r.liste[h.no].alan[1]);
-            eğer renk >= 0 { glif(c,font,h,y,renk); adet = adet+1; }
+            eğer h.kod < 0 {
+                değişken a: Alan = h.alan;
+                değişken resim: Resim = p.resimler[-1-h.kod];
+                değişken j: tam32 = 0;
+                iken j < a.h ve j+y < yuk {
+                    eğer j+y >= 0 {
+                        değişken i: tam32 = 0;
+                        iken i < a.g {
+                            yuzey_yaz(c,a.x+i,y+j,ornek(resim,i,j,a.g,a.h));
+                            i = i+1;
+                        }
+                    }
+                    j = j+1;
+                }
+            } değilse {
+                değişken renk: tam32 = rgb(r.liste[h.no].alan[1]);
+                eğer renk >= 0 { glif(c,font,h,y,renk); adet = adet+1; }
+            }
         }
     }
     ver adet;

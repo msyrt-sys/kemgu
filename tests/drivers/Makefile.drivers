@@ -3209,3 +3209,10 @@ DALGA61_QEMU += alan
 test-dalga61: dalga61-alan
 dalga61-alan:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_alan_test.kem
+
+DALGA61_QEMU += resim
+
+.PHONY: dalga61-resim
+test-dalga61: dalga61-resim
+dalga61-resim:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_resim_test.kem

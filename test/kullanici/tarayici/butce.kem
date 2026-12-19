@@ -19,3 +19,7 @@ genel sabit FORM_ADET: tam32 = 24;
 genel sabit FORM_YAZI: tam32 = 128;
 genel sabit FORM_SECENEK: tam32 = 16;
 genel sabit FORM_BAYT: tam32 = 1024;
+genel sabit RESIM_ADET: tam32 = 3;
+genel sabit RESIM_BAYT: tam32 = 16384;
+genel sabit RESIM_PIKSEL: tam32 = 16384;
+genel sabit RESIM_KENAR: tam32 = 536;

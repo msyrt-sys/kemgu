@@ -1,13 +1,14 @@
 kullan drivers::ekran::psf::{ PsfFont, psf_coz };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur };
+kullan test::kullanici::tarayici::resim::{ Resim };
 kullan test::kullanici::tarayici::form::{ Formlar, bos_form, goster };
 kullan test::kullanici::tarayici::html::{ Akis, tara };
 kullan test::kullanici::tarayici::dom::{ Belge, Dugum, kur, biri };
 kullan test::kullanici::tarayici::css::{ birlestir_css };
 kullan test::kullanici::tarayici::kaynak::{ baytlar };
 kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
-kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles, kaydir };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles_resimli, kaydir };
 kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
 kullan test::kullanici::tarayici::butce::{ PENCERE_BAYT, PENCERE_ETIKET };
@@ -21,6 +22,11 @@ genel işlev oku(b: Dizi<dtam8>, taban: metin, en: tam32) -> Dizi<Okuma> {
 }
 
 genel işlev oku_ekli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar) -> Dizi<Okuma> {
+    değişken resimler: Dizi<Resim> = [];
+    ver oku_resimli(b,taban,en,dis,f,resimler);
+}
+
+genel işlev oku_resimli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>) -> Dizi<Okuma> {
     değişken a: Dizi<Okuma> = [];
     eğer dizi_boyut(b) > PENCERE_BAYT { ver a; }
     değişken adet: tam32 = 0;
@@ -54,7 +60,7 @@ genel işlev oku_ekli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>,
     eşleş psf_coz(font_tr16()) {
         hata(e) => { ver a; }
         tamam(f) => {
-            dizi_ekle(a,Okuma { plan:yerles(d,r,en), r:r, f:f, liste:baglar(d,taban) });
+            dizi_ekle(a,Okuma { plan:yerles_resimli(d,r,en,resimler), r:r, f:f, liste:baglar(d,taban) });
         }
     }
     ver a;

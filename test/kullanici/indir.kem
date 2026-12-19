@@ -1,5 +1,5 @@
 kullan drivers::ag::http::{ http_crlf };
-kullan test::kullanici::tarayici::butce::{ FORM_BAYT, YON_SINIR, DIS_BAYT, PENCERE_BAYT, PENCERE_ETIKET };
+kullan test::kullanici::tarayici::butce::{ FORM_BAYT, RESIM_BAYT, YON_SINIR, DIS_BAYT, PENCERE_BAYT, PENCERE_ETIKET };
 kullan test::kullanici::tarayici::dis::{ Ekler, ekler };
 kullan test::kullanici::tarayici::dom::{ belge };
 kullan test::kullanici::tarayici::icerik::{ kodlama, tur_kodlama };
@@ -9,7 +9,7 @@ kullan drivers::ag::tls_istemci::{ ktls_sertifika_hatasi };
 
 // Tarayıcı küçük bir belge ister ve göreli bağlantılar için son adresi alır.
 // Alt kaynaklarda yönlendirme izlenmez. Her hata yalnız ilgili eki düşürür.
-işlev indir_ek(o: &değişken KhOturum,adres: metin,p: tam64,kalan: tam64) -> tam64 {
+işlev indir_ek(o: &değişken KhOturum,adres: metin,p: tam64,kalan: tam64,resim: mantıksal) -> tam64 {
     eğer kalan<=0 { ver 0; }
     eşleş http_url_tls(adres) {
         hata(e)=>{ver 0;}
@@ -19,6 +19,10 @@ işlev indir_ek(o: &değişken KhOturum,adres: metin,p: tam64,kalan: tam64) -> t
             eğer kh_iste(o,u,0,&değişken r,&değişken h)<0 veya h.kod!=200 veya h.boy>kalan veya
                  h.icerik_kodu>0 veya metin_uzunluk(h.icerik_turu)==0 { ver 0; }
             değişken kip: tam32=tur_kodlama(h.icerik_turu,"text/css");
+            eğer resim {
+                kip=0;
+                eğer kag_esit(h.icerik_turu,"image/png") veya kag_esit(h.icerik_turu,"image/bmp") { kip=1; }
+            }
             eğer kip==0 { ver 0; }
             değişken n: tam64=kh_govde(o,&değişken r,h,-1,o.tampon+1024,kalan,p);
             eğer n<=0 { ver 0; }
@@ -51,14 +55,19 @@ işlev indir_okuyucu(o: &değişken KhOturum,adres: metin,p: tam64,n: tam64) -> 
     indir_parca(liste.tani,n);
     eğer kag_hepsini_yaz(1,p,n)<0 { ver 1; }
     değişken kalan: tam64=DIS_BAYT olarak tam64;
-    değişken tampon: tam64=kag_ayir(kalan);
+    değişken resim_kalan: tam64=RESIM_BAYT olarak tam64;
+    değişken tampon: tam64=kag_ayir(kalan+resim_kalan);
     eğer tampon==0 { ver 0; }
     için ek: liste.liste {
         kh_kapat(o);
-        değişken boy: tam64=indir_ek(o,ek.adres,tampon,kalan);
-        indir_parca(ek.no,boy);
+        değişken sinir: tam64=kalan;
+        değişken no: tam32=ek.no;
+        // Üst bit resim kaydını işaretler. Düğüm indisi 15 bite sığar.
+        eğer ek.resim { sinir=resim_kalan; no=no+32768; }
+        değişken boy: tam64=indir_ek(o,ek.adres,tampon,sinir,ek.resim);
+        indir_parca(no,boy);
         eğer boy>0 ve kag_hepsini_yaz(1,tampon,boy)<0 { ver 1; }
-        kalan=kalan-boy;
+        eğer ek.resim { resim_kalan=resim_kalan-boy; } değilse { kalan=kalan-boy; }
     }
     ver 0;
 }

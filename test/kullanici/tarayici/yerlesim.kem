@@ -1,10 +1,11 @@
+kullan test::kullanici::tarayici::resim::{ Resim, olcu };
 kullan test::kullanici::tarayici::dom::{ Belge, biri };
 kullan test::kullanici::tarayici::html::{ bul, nitelik };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::kutu::{ Kutu, agac };
 kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar, ara };
 kullan test::kullanici::tarayici::blok::{ Alan, Blok, blok, bitir, kis, piksel };
-kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO };
+kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO, RESIM_KENAR };
 
 genel yapı Harf {
     genel kod: tam32; genel alan: Alan; genel no: tam32;
@@ -12,11 +13,12 @@ genel yapı Harf {
 }
 genel yapı Zemin { genel no: tam32; genel kutu: Blok; }
 genel yapı Plan {
+    genel resimler: Dizi<Resim>;
     genel zemin: Dizi<Zemin>; genel satir: Dizi<Alan>; genel harf: Dizi<Harf>;
     genel boy: tam32; genel tani: tam32; genel adim: tam32;
 }
 genel işlev bos_plan() -> Plan {
-    ver Plan { zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
+    ver Plan { resimler:[], zemin:[], satir:[], harf:[], boy:0, tani:0, adim:0 };
 }
 yapı Akim {
     x: tam32; y: tam32; en: tam32; bas: tam32; gen: tam32; yuk: tam32;
@@ -134,6 +136,30 @@ işlev sutunlar(a: Dizi<Kutu>) -> Dizi<tam32> {
     ver adet;
 }
 
+// Resim satır tabanına oturur. Negatif kod, plandaki resim indisini taşır.
+işlev resim_yerlestir(t: &değişken Is, f: &değişken Akim, no: tam32, gen: tam32) {
+    değişken i: tam32 = 0;
+    için r: t.p.resimler {
+        eğer r.no == no {
+            değişken g: tam32 = olcu(nitelik(t.d.agac[no].et,"width"),r.en);
+            değişken h: tam32 = olcu(nitelik(t.d.agac[no].et,"height"),r.boy);
+            eğer g > 0 ve g <= f.en ve h > 0 ve h <= RESIM_KENAR ve dizi_boyut(t.p.harf) < GLIF {
+                eğer f.gen+f.ara_en+g > f.en { satir_bitir(&değişken t.p,f); }
+                değişken bag: tam32 = no;
+                iken bag >= 0 ve değil metin_esit(t.d.agac[bag].et.ad,"a") { bag = t.d.agac[bag].ust; }
+                değişken a: Alan = Alan { x:f.gen+f.ara_en, y:0, g:g, h:h };
+                dizi_ekle(t.p.harf,Harf { kod:-1-i, alan:a, no:no, bag:bag, kalin:yanlış });
+                f.gen = a.x+g; f.ara_en = 0;
+                eğer f.yuk < h { f.yuk = h; }
+                ver;
+            }
+            t.p.tani = t.p.tani+1;
+        }
+        i = i+1;
+    }
+    yazi(t,f,no,nitelik(t.d.agac[no].et,"alt"),gen);
+}
+
 // Kutular ön sırada. Her çağrı kendi alt ağacını tek geçişte tüketir.
 işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Blok {
     değişken ilk: tam32 = t.i;
@@ -146,7 +172,7 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     dizi_ekle(t.p.zemin,Zemin { no:k.kaynak, kutu:b });
     değişken f: Akim = Akim { x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
     eğer k.kaynak >= 0 ve metin_esit(t.d.agac[no].et.ad,"img") {
-        yazi(t,&değişken f,no,nitelik(t.d.agac[no].et,"alt"),-1);
+        resim_yerlestir(t,&değişken f,no,-1);
     }
     değişken pay: tam32 = 0;
     değişken sutun: tam32 = 0;
@@ -173,8 +199,7 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
                 eğer metin_esit(u.tur,"inline-block") { gen = piksel(u.genislik,f.en); }
                 yazi(t,&değişken f,c.kaynak,t.d.agac[c.kaynak].et.yazi,gen);
             } değilse eğer metin_esit(c.tur,"alt") veya metin_esit(t.d.agac[c.kaynak].et.ad,"img") {
-                // Kaynak URL açılmaz. Alt metin işaretleme olarak yorumlanmaz.
-                yazi(t,&değişken f,c.kaynak,nitelik(t.d.agac[c.kaynak].et,"alt"),piksel(c.genislik,f.en));
+                resim_yerlestir(t,&değişken f,c.kaynak,piksel(c.genislik,f.en));
             } değilse eğer metin_esit(c.tur,"im") {
                 yazi(t,&değişken f,c.kaynak,"• ",-1);
             } değilse eğer metin_esit(t.d.agac[c.kaynak].et.ad,"br") {
@@ -192,7 +217,13 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
 }
 
 genel işlev yerles(d: Belge, r: Stiller, en: tam32) -> Plan {
+    değişken resimler: Dizi<Resim> = [];
+    ver yerles_resimli(d,r,en,resimler);
+}
+
+genel işlev yerles_resimli(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resim>) -> Plan {
     değişken t: Is = Is { d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
+    t.p.resimler = resimler;
     t.sutun = sutunlar(t.a);
     t.p.tani = r.tani;
     eğer en <= 0 veya en > EN { t.p.tani = t.p.tani+1; }

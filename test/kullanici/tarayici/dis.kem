@@ -1,15 +1,16 @@
 // İndir ve masaüstü arasındaki ekler uzunlukla ayrılır, içerikte ayraç aranmaz.
+kullan test::kullanici::tarayici::resim::{ Resim, resim_coz };
 kullan drivers::ag::http::{ http_url_tls };
 kullan test::kullanici::tarayici::baglanti::{ adres_coz, istek_adresi };
 kullan test::kullanici::tarayici::html::{ nitelik, bul };
 kullan test::kullanici::tarayici::dom::{ Belge };
 kullan test::kullanici::tarayici::css::{ kucuk };
 kullan test::kullanici::tarayici::kaynak::{ kodlar, kes, ara };
-kullan test::kullanici::tarayici::butce::{ DIS_ADET, DIS_BAYT, PENCERE_BAYT };
+kullan test::kullanici::tarayici::butce::{ DIS_ADET, DIS_BAYT, RESIM_ADET, RESIM_BAYT, PENCERE_BAYT };
 
-genel yapı Ek { genel no: tam32; genel adres: metin; }
+genel yapı Ek { genel resim: mantıksal; genel no: tam32; genel adres: metin; }
 genel yapı Ekler { genel liste: Dizi<Ek>; genel tani: tam32; }
-genel yapı Paket { genel html: Dizi<dtam8>; genel stiller: Dizi<metin>; genel tani: tam32; }
+genel yapı Paket { genel resimler: Dizi<Resim>; genel html: Dizi<dtam8>; genel stiller: Dizi<metin>; genel tani: tam32; }
 
 genel işlev ayni(a: metin, b: metin) -> mantıksal {
     eşleş http_url_tls(a) {
@@ -45,13 +46,20 @@ genel işlev ekler(d: Belge, sayfa: metin) -> Ekler {
         }
     }
     değişken no: tam32 = 0;
+    değişken stil: tam32 = 0;
+    değişken adet: tam32 = 0;
     için x: d.agac {
-        eğer metin_esit(x.et.ad,"link") ve stil_mi(nitelik(x.et,"rel")) {
+        değişken resim: mantıksal = metin_esit(x.et.ad,"img");
+        eğer resim veya (metin_esit(x.et.ad,"link") ve stil_mi(nitelik(x.et,"rel"))) {
             değişken yol: metin = nitelik(x.et,"href");
+            eğer resim { yol = nitelik(x.et,"src"); }
             değişken a: metin = istek_adresi(adres_coz(taban,yol));
-            eğer metin_uzunluk(yol) == 0 veya dizi_boyut(r.liste) >= DIS_ADET veya değil ayni(sayfa,a) {
+            eğer metin_uzunluk(yol) == 0 veya (resim ve adet >= RESIM_ADET) veya (değil resim ve stil >= DIS_ADET) veya değil ayni(sayfa,a) {
                 r.tani = r.tani+1;
-            } değilse { dizi_ekle(r.liste,Ek { no:no, adres:a }); }
+            } değilse {
+                eğer resim { adet = adet+1; } değilse { stil = stil+1; }
+                dizi_ekle(r.liste,Ek { resim:resim, no:no, adres:a });
+            }
         }
         no = no+1;
     }
@@ -59,9 +67,10 @@ genel işlev ekler(d: Belge, sayfa: metin) -> Ekler {
 }
 
 genel işlev paket_ac(b: Dizi<dtam8>) -> Paket {
-    değişken p: Paket = Paket { html:[], stiller:[], tani:0 };
+    değişken p: Paket = Paket { resimler:[], html:[], stiller:[], tani:0 };
     değişken i: tam32 = 0;
     değişken toplam: tam32 = 0;
+    değişken resim_boy: tam32 = 0;
     iken i+4 <= dizi_boyut(b) {
         değişken no: tam32 = (b[i] olarak tam32)*256+(b[i+1] olarak tam32);
         değişken boy: tam32 = (b[i+2] olarak tam32)*256+(b[i+3] olarak tam32);
@@ -71,6 +80,15 @@ genel işlev paket_ac(b: Dizi<dtam8>) -> Paket {
             eğer boy > PENCERE_BAYT { p.tani = 1; ver p; }
             p.tani = no;
             iken boy > 0 { dizi_ekle(p.html,b[i]); i = i+1; boy = boy-1; }
+        } değilse eğer no >= 32768 {
+            resim_boy = resim_boy+boy;
+            eğer resim_boy > RESIM_BAYT veya dizi_boyut(p.resimler) >= RESIM_ADET { p.tani = p.tani+1; ver p; }
+            değişken veri: Dizi<dtam8> = [];
+            iken boy > 0 { dizi_ekle(veri,b[i]); i = i+1; boy = boy-1; }
+            eşleş resim_coz(veri,no-32768) {
+                hata(e)=>{p.tani = p.tani+1;}
+                tamam(r)=>{dizi_ekle(p.resimler,r);}
+            }
         } değilse {
             toplam = toplam+boy;
             eğer boy == 0 { p.tani = p.tani+1; }
