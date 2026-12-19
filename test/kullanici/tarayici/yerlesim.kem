@@ -1,5 +1,5 @@
 kullan test::kullanici::tarayici::dom::{ Belge, biri };
-kullan test::kullanici::tarayici::html::{ bul };
+kullan test::kullanici::tarayici::html::{ bul, nitelik };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::kutu::{ Kutu, agac };
 kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar, ara };
@@ -138,6 +138,9 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     değişken z: tam32 = dizi_boyut(t.p.zemin);
     dizi_ekle(t.p.zemin,Zemin { no:k.kaynak, kutu:b });
     değişken f: Akim = Akim { x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
+    eğer k.kaynak >= 0 ve metin_esit(t.d.agac[no].et.ad,"img") {
+        yazi(t,&değişken f,no,nitelik(t.d.agac[no].et,"alt"),-1);
+    }
     değişken pay: tam32 = 0;
     değişken sutun: tam32 = 0;
     değişken toplam: tam32 = t.sutun[ilk];
@@ -162,6 +165,9 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
                 değişken gen: tam32 = -1;
                 eğer metin_esit(u.tur,"inline-block") { gen = piksel(u.genislik,f.en); }
                 yazi(t,&değişken f,c.kaynak,t.d.agac[c.kaynak].et.yazi,gen);
+            } değilse eğer metin_esit(c.tur,"alt") veya metin_esit(t.d.agac[c.kaynak].et.ad,"img") {
+                // Kaynak URL açılmaz. Alt metin işaretleme olarak yorumlanmaz.
+                yazi(t,&değişken f,c.kaynak,nitelik(t.d.agac[c.kaynak].et,"alt"),piksel(c.genislik,f.en));
             } değilse eğer metin_esit(c.tur,"im") {
                 yazi(t,&değişken f,c.kaynak,"• ",-1);
             } değilse eğer metin_esit(t.d.agac[c.kaynak].et.ad,"br") {

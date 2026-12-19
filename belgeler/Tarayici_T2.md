@@ -74,6 +74,13 @@ konumda başlar. Artan pikseller sütunlara dağılır. Bir sonraki satır
 en yüksek hücrenin altından başlar. colspan, rowspan ve içeriğe göre
 otomatik genişlik yoktur.
 
+## Alternatif metin ve kod
+
+img için yalnız alt özniteliği yazılır. Eksik veya boş alt metin
+glif üretmez. Bağlantının içindeki alternatif metin tıklanabilir.
+pre ve code aynı eş aralıklı PSF yazı tipini kullanır. pre içindeki
+boşluklar ve satır sonları korunur.
+
 ## Bilinen eksikler
 
 - Tam CSS biçimlendirmesi yoktur. inline-block yalnız doğrudan metin ve

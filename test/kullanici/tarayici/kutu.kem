@@ -74,6 +74,7 @@ genel işlev agac(d: Belge, r: Stiller) -> Dizi<Kutu> {
         değişken s: Dizi<metin> = r.liste[k.kaynak].alan;
         değişken tur: metin = k.tur;
         eğer biri(s[0],"inline-block list-item table table-row table-cell") { tur = s[0]; }
+        eğer metin_esit(d.agac[k.kaynak].et.ad,"img") ve metin_esit(tur,"satır") { tur = "alt"; }
         değişken no: tam32 = dizi_boyut(a);
         dizi_ekle(yeni,no);
         dizi_ekle(a,Kutu { kaynak:k.kaynak, ust:ust, tur:tur, genislik:k.genislik });

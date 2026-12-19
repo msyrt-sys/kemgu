@@ -53,13 +53,21 @@ def dene(derleyici, ornek=None):
                 return im
 
             try:
-                im = bekle('T2 yüzeyi', oku, lambda a: a.width >= 1092 and a.getpixel((904, 102)) == (221, 238, 255),
+                im = bekle('T2 yüzeyi', oku, lambda a: a.width >= 1092 and a.getpixel((280, 250)) == (221, 238, 255),
                            sure=65, aralik=.2, surec=p)
             except AssertionError:
                 print(Path(seri).read_text(encoding='utf-8', errors='replace')[-800:])
                 raise
             fark = ImageChops.difference(im.crop((100,100,292,212)), zemin()).getbbox()
             assert not fark, ('zemin', fark)
+            alt = im.crop((100,230,292,342))
+            renkler = [0xffffff]*192*16 + [0xddeeff]*192*32 + [0xffffff]*192*64
+            font = font_yukle()
+            for j, sat in enumerate(('Çiçek','Mi  W','  ii')):
+                for i, ch in enumerate(sat):
+                    glif_ciz(renkler, 192, 112, font, i*8, j*16, ord(ch),
+                             0 if j else 0x008080, 0xddeeff if j else 0xffffff)
+            assert alt.tobytes() == b''.join(c.to_bytes(3, 'big') for c in renkler), 'alt ve code'
             tablo = im.crop((900,100,1092,212))
             hucre = Image.new('RGB', (192, 112), 'white')
             kalem = ImageDraw.Draw(hucre)
@@ -87,7 +95,7 @@ def dene(derleyici, ornek=None):
             fark = ImageChops.difference(im, yazi()).getbbox()
             assert not fark, ('yazı', fark, im.getpixel(fark[:2]), yazi().getpixel(fark[:2]))
             if ornek:
-                tablo.save(ornek)
+                alt.save(ornek)
             print(derleyici, 'T2 QMP zemin, yazı reftest ve kaydırma OK')
 
 

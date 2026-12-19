@@ -121,3 +121,7 @@ her birinden tek başarı satırı silinince denetim reddetti.
 ## Ek 1 · Tablolar · 08.20
 
 En geniş satırdan sabit sütun sayısı, kalan pikseller, taşan hücre ve gizli hücre iki araçta geçti. İki QEMU ekranında 3+1 hücreli tablo Python ile eşleşti. Böleni bir artırmak çıkış 2.
+
+## Ek 2 · Görsel alternatifi ve kod · 08.20
+
+İki araçta alt içindeki karakter başvurusu, bağlantı, gizli ve eksik alternatif, pre/code genişlikleri. İki QEMU görüntüsü Python ile eşleşti. src metnini gösteren mutasyon çıkış 1.
