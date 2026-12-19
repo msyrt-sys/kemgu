@@ -20,3 +20,6 @@ Her seçici önceki bölümün son commit'ini taban alır.
   Seçici 5 hedef, rc=0 · 21.27
 
 - **6** · Seri soket, VGA kapalı. C ve self-host ile BS, DEL, Ctrl+C, Ctrl+U, CSI geçmiş ve taslak, sol/sağ ve Tab yankısı geçti. 21 yerine 23 ile satır silinmedi, rc=1.
+  Seçici 7 hedef, rc=0 · 21.29
+
+- **7** · 115200 varsayılan UART, 65.529 baytlık satır ve karışık LF/CRLF içeren 65.536 bayt dosya iki derleyicide birebir geçti. CRLF kapatılınca hazır satırı zaman aşımı, rc=1.

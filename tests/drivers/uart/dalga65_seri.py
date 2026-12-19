@@ -10,7 +10,10 @@ from dalga43_surec import CEKIRDEK, cekirdek_derle
 
 
 def seri_dene(w):
-    esp, _ = usb_hazirla(w, {})
+    # 65536 bayt, en uzun satır 65529 bayt. CRLF ikinci kez çevrilmemeli.
+    uzun = bytes(33 + i % 90 for i in range(65529)) + b'\r\nson!\n'
+    assert len(uzun) == 65536
+    esp, _ = usb_hazirla(w, {}, dosyalar={'uzun.txt': uzun})
     soket = w/'sol.sock'
     komut = ['qemu-system-x86_64', *uefi_komutu(w), '-no-reboot', '-nic', 'none',
              '-device', 'qemu-xhci,id=x', '-drive', f'file={esp.disk},if=none,id=boot,format=raw',
@@ -37,6 +40,15 @@ def seri_dene(w):
                 r = gonder(b'ech\t sekme\r', b'\nsekme\n')
                 assert b'\x1b[2K> echo\r' in r, r
                 print('SOL tuşları OK', flush=True)
+                son = b'KABUK_HAZIR\r\n'
+                bag.sendall(b'seri crlf\r')
+                assert b'SERI crlf\r\n' in bekle(bag, log, son)
+                bag.sendall(b'cat /diskler/usb0p2/veri/uzun.txt\r')
+                veri = bekle(bag, log, son)
+                ham = veri.split(b'\r\n', 1)[1][:-len(son)]
+                assert ham == uzun[:-1] + b'\r\n', (len(ham), ham[:40], ham[-40:])
+                gonder(b'seri lf\r', b'SERI lf\n')
+                print('SOL 65536 bayt ve CRLF OK', flush=True)
         finally:
             p.terminate()
             p.wait(timeout=10)

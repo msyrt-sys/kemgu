@@ -12087,6 +12087,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"rota") { ver ag_rota_komut(arg); }
     eğer bm_esit(cmd,"fsck") { ver kd_fsck(d,arg); }
     eğer bm_esit(cmd,"seri") {
+        eğer bm_esit(arg,"crlf") veya bm_esit(arg,"lf") {
+            güvensiz { kem_uart_crlf=bm_esit(arg,"crlf"); }
+            ekran_cift_yaz(metin_birlestir("SERI ",arg)); ver tamam(doğru);
+        }
         değişken bos: tam32=kd_bosluk(arg);
         eğer bm_esit(kd_bas(arg,bos),"dosya") { ver kd_seri_dosya(d,kd_kalan(arg,bos)); }
         ver kd_seri(x,xb,arg);

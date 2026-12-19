@@ -33,6 +33,9 @@ iptal edebilirsiniz. Ctrl+U geçmişi koruyarak satırı temizler.
 Geri silme için BS veya DEL, komut ve yol tamamlama için Tab,
 geçmiş ve taslak arasında geçiş için yukarı ve aşağı okları kullanın.
 Seri konsol UTF-8 Türkçe metni alır ve yazar.
+SOL terminalinde `seri crlf` ile satır sonlarını CRLF yapın.
+`seri lf` otomasyonun kullandığı başlangıç biçimine döner.
+Bu seçim günlük ve ekran kopyasını değiştirmez.
 
 x86 UEFI menüsünde **5** tuşu çekirdek konsolunu sırayla otomatik
 (COM ve PCI), yalnız COM1, yalnız PCI seri veya kapalı yapar. Enter
@@ -3793,7 +3796,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. ps -kaynak CPU süresini, bellek baytını, açık tanıtıcıları ve ağırlığı ekler (x86). |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
-| `seri` | Konsolda Ctrl+U satırı temizler, Ctrl+C iptal eder, Tab tamamlar. seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; USB üzerinden, seri dosya &lt;yol&gt; yerleşik seri konsoldan aktarır. |
+| `seri` | seri crlf ve seri lf konsol satır sonunu seçer. Konsolda Ctrl+U satırı temizler, Ctrl+C iptal eder, Tab tamamlar. seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; USB üzerinden, seri dosya &lt;yol&gt; yerleşik seri konsoldan aktarır. |
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |

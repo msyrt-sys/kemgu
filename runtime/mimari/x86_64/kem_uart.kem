@@ -154,6 +154,9 @@ küresel değişken kem_uart_pci_port: tam64 = 0;
     ver kem_uart_durum == 1;
 }
 küresel değişken kem_tani_canli: mantıksal = yanlış;
+// Seri biçim yalnız telde değişir. Günlük ve ekran LF biçimini korur.
+küresel değişken kem_uart_crlf: mantıksal=yanlış;
+küresel değişken kem_uart_once_cr: mantıksal=yanlış;
 çıplak işlev kem_uart_bayt(b: tam32) {
     kgun_ekle(b);
     eğer kem_tani_canli {
@@ -174,8 +177,9 @@ addq $$128,%rsp"#
                 bozulan("~{memory}") bozulan("~{cc}") }
         }
     }
-    eğer kem_uart_var() { kem_uart_port_yaz(kem_uart_port,b); }
-    kem_uart_pci_yaz(b);
+    eğer kem_uart_crlf ve b==10 ve değil kem_uart_once_cr { kem_uart_ham_yaz(13); }
+    kem_uart_once_cr=b==13;
+    kem_uart_ham_yaz(b);
 }
 çıplak işlev kem_uart_ham_yaz(b: tam32) {
     eğer kem_uart_var() { kem_uart_port_yaz(kem_uart_port,b); }
@@ -190,7 +194,7 @@ addq $$128,%rsp"#
     değişken port: tam64=kem_uart_pci_port;
     eğer port==0 { ver; }
     değişken n: tam32=0;
-    iken n<1000 {
+    iken n<100000 {
         eğer (kem_uart_oku(port+5)&32)!=0 { kem_uart_yaz(port,b); ver; }
         n=n+1;
     }
