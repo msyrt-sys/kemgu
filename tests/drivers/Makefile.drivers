@@ -3305,7 +3305,7 @@ dalga63-konak:
 	@python3 -B tests/drivers/tarayici/belge.py
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t5_*_test.kem
 
-DALGA63_KIP ?= kutu sekme onbellek indir hatalar
+DALGA63_KIP ?= kutu sekme onbellek indir hatalar ses
 dalga63-okuyucu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga63-okuyucu: $(X86_KAHIN_ON)

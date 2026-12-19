@@ -2275,6 +2275,10 @@ Sunucu bir dosya eki gönderirse Okuyucu alınan bayt sayısını gösterir.
 Esc aktarımı veya kaydı iptal eder. Güvenli olmayan adlar indirme.bin olur.
 Var olan bir dosyanın üzerine yazılmaz.
 
+Okuyucu sesi kendiliğinden indirmez ve çalmaz. Ses indir bağlantısını
+seçerseniz aynı indirme ve kayıt kuralları uygulanır. Sunucu bir ek adı
+vermediğinde ses dosyasının adı ses.bin olur.
+
 DNS, TCP, TLS ve HTTP hata sayfalarında F5 aynı adresi yeniden ister.
 İstek GET kullanır. Gönderdiğiniz formun içeriği tekrarlanmaz.
 Adresi değiştirmek için Ctrl+L kullanın.

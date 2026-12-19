@@ -64,6 +64,17 @@ aşan adlar `indirme.bin` ile değiştirilir. Var olan dosya ezilmez.
 
 ![Aktarım sürerken iptal](../docs/drivers/dalga56_ekranlar/49_indir.png)
 
+## Ses bağlantıları
+
+Okuyucu ses çalmaz. `<audio src>` veya kaynak belirtilmediyse doğrudan
+altındaki ilk dolu `<source src>` için **Ses indir** bağlantısı gösterir.
+Adres çözümlenemezse yedek metin kalır. `autoplay` indirme başlatmaz.
+Bağlantıyı seçince sunucunun `audio/*` yanıtı da dosya eki gibi işlenir.
+Sunucu bir ek adı vermezse dosya adı `ses.bin` olur. Aynı 64 KiB sınırı,
+kayıt onayı ve iptal kuralları geçerlidir.
+
+![Ses indir bağlantısı](../docs/drivers/dalga56_ekranlar/51_ses.png)
+
 ## Hatalar
 
 DNS, TCP, TLS ve HTTP hatalarında iç sayfada bir açıklama ve

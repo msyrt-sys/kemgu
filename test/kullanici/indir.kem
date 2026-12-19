@@ -242,6 +242,11 @@ işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: 
             }
             eğer h.kod!=200 { ver 8; }
             eğer yon>0 veya post veya metin_uzunluk(cerez)>0 { ilke.yasak=doğru; }
+            // Ses biçimi yorumlanmaz. Ek adı verilmişse onu koru.
+            eğer okuyucu ve metin_uzunluk(ek[0])==0 ve metin_uzunluk(h.icerik_turu)>6 ve
+                 kag_esit(kucuk(metin_kes(h.icerik_turu,0,6)),"audio/") {
+                dizi_yaz(ek,0,"ses.bin");
+            }
             eğer okuyucu ve metin_uzunluk(ek[0])>0 {
                 eğer h.boy>(BAYT olarak tam64) { ver 14; }
                 eğer h.icerik_kodu>0 { ver 9; }

@@ -35,6 +35,10 @@ class YerelDNS(socketserver.StreamRequestHandler):
 
 class Sunucu(Temel):
     def do_GET(self):
+        if self.path == '/ses':
+            return self.yanit("<p>Örnek</p><audio autoplay src='/ornek.wav'>Yedek</audio>")
+        if self.path == '/ornek.wav':
+            return self.yanit(DOSYA[:512], 'audio/wav')
         if self.path == '/dene':
             if self.path not in self.server.ziyaretler:
                 return self.yanit('<p>Hata gövdesi</p>', kod=503)
@@ -82,6 +86,29 @@ class Sunucu(Temel):
                               "<div style='width:112px;margin:4px;padding:6px;border-width:2px;"
                               "border-color:green;border-style:solid;text-align:right'>Son</div>")
         return super().do_GET()
+
+
+def ses(c, git, satir, acik, web, yabanci, ornek):
+    git('https://dalga39.test/ses')
+    _, ppm = satir(3, 'Örnek', on=0, arka=0xffffff)
+    im = Image.new('RGB', (96, 32), 'white')
+    yazi(im, 0, 0, 'Örnek')
+    yazi(im, 0, 16, 'Ses indir', on=0x0000ff)
+    # Yalnız çizilen harfler alt çizgi taşır, sözcük arası boşluktur.
+    for x, son in ((0, 3), (4, 9)):
+        im.paste('blue', (x*8, 31, son*8, 32))
+    dogrula(ppm, im, ornek)
+    tus_vur(c, 'tab')
+    assert web.ziyaretler == ['/ses'], web.ziyaretler
+    tus_vur(c, 'ret')
+    satir(2, 'Enter kaydet  Esc iptal  /ev/ses.bin', sure=35)
+    tus_vur(c, 'ret')
+    satir(2, 'İndirme /ev altına kaydedildi')
+    assert web.ziyaretler == ['/ses', '/ornek.wav'], web.ziyaretler
+
+
+def ses_denetle(fat):
+    assert fat.get('/ses.bin') == DOSYA[:512]
 
 
 def kutu(c, git, satir, acik, web, yabanci, ornek):
@@ -200,10 +227,12 @@ def hatalar(c, git, satir, acik, web, yabanci, ornek):
 
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir='build', prefix='ok63-') as td:
-        sinama = {'kutu': kutu, 'sekme': sekme, 'onbellek': onbellek, 'indir': indir, 'hatalar': hatalar}[kip]
+        sinama = {'ses': ses, 'kutu': kutu, 'sekme': sekme, 'onbellek': onbellek, 'indir': indir, 'hatalar': hatalar}[kip]
         ayar = {}
         if kip == 'hatalar':
             ayar = dict(dns_sinifi=YerelDNS)
+        if kip == 'ses':
+            ayar = dict(disk_denetle=ses_denetle)
         if kip == 'indir':
             ayar = dict(disk_denetle=dosya_denetle, ek_dizinler={'': {'eski.txt': b'koru'}})
         kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), ornek,

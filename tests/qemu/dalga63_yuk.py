@@ -5,7 +5,7 @@ from pathlib import Path
 from dalga58_yuk import KAPILAR, tam, tara
 
 DERLEYICILER = ('kemgu', 'codegen')
-KIPLER = ('kutu', 'sekme', 'onbellek', 'indir', 'hatalar')
+KIPLER = ('kutu', 'sekme', 'onbellek', 'indir', 'hatalar', 'ses')
 G6 = {
     f'dalga63-{kip}': [(f'DALGA63 {kip} OK build/{d}$', 1) for d in DERLEYICILER]
     for kip in ('pci', 'akis', 'kodek', 'wav', 'ahci', 'red', 'buyuk', 'durum')
@@ -20,7 +20,7 @@ G6['dalga55-cavs'] = [(f'DALGA55 cAVS OK build/{d} {kip}$', 1)
 T5 = {
     'dalga63-konak': [
         *((rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t5_{a}_test[.]kem$', 1)
-          for a in ('kutu', 'onbellek', 'indir')),
+          for a in ('kutu', 'onbellek', 'indir', 'ses')),
         *((f'{d} T5 [0-9]+ deneme sıfır tavan OK$', 1) for d in DERLEYICILER),
         ('T5 sekme ve önbellek OK 100456 67752$', 1),
     ],

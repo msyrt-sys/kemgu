@@ -109,6 +109,19 @@ genel işlev adres_coz(taban: metin, s: metin) -> metin {
     }
 }
 
+// Ortamı kendiliğinden isteme. İlk doğrudan kaynak bir indirme hedefidir.
+işlev ses_kaynagi(d: Belge, i: tam32) -> metin {
+    değişken s: metin = nitelik(d.agac[i].et,"src");
+    değişken j: tam32 = i+1;
+    iken metin_uzunluk(s) == 0 ve j < dizi_boyut(d.agac) ve d.agac[j].kat > d.agac[i].kat {
+        eğer d.agac[j].ust == i ve metin_esit(d.agac[j].et.ad,"source") {
+            s = nitelik(d.agac[j].et,"src");
+        }
+        j = j+1;
+    }
+    ver s;
+}
+
 genel işlev baglar(d: Belge, taban: metin) -> Baglar {
     değişken a: Dizi<Baglanti> = [];
     değişken r: Baglar = Baglar { liste:a, tani:0 };
@@ -123,8 +136,11 @@ genel işlev baglar(d: Belge, taban: metin) -> Baglar {
     }
     değişken i: tam32 = 0;
     için x: d.agac {
-        eğer metin_esit(x.et.ad,"a") ve bul(x.et,"href") >= 0 {
-            değişken adres: metin = adres_coz(taban,nitelik(x.et,"href"));
+        değişken s: metin = "";
+        eğer metin_esit(x.et.ad,"audio") { s = ses_kaynagi(d,i); }
+        eğer metin_uzunluk(s) > 0 veya (metin_esit(x.et.ad,"a") ve bul(x.et,"href") >= 0) {
+            eğer metin_esit(x.et.ad,"a") { s = nitelik(x.et,"href"); }
+            değişken adres: metin = adres_coz(taban,s);
             eğer metin_esit(adres,"") { r.tani = r.tani+1; }
             değilse { dizi_ekle(a,Baglanti { no:i, adres:adres }); }
         }

@@ -143,3 +143,14 @@ Bölüm | Taban | Kapı | rc
 ## 18 · 17.22
 
 C ve self QMP karşılaştırması NVMe, AHCI, HDA ve boş I219 dizisini doğruladı. Araç sıralamayı yok saydı, HDA durum değişimini ve eklenen örnek I219 kaydını buldu, yinelenen BDF için rc 2. Yüksek adres bayrağını ters çevirince QMP rc 1.
+
+### Bölüm seçicileri
+
+Bölüm | Taban | Kapı | rc
+---|---|---|---
+17 | 8e7e935e80 | 5 | 0
+18 | 69bde6edae | 6 | 0
+
+## 19 · 17.28
+
+C ve self, doğrudan ve göreli kaynak, geçersiz adres ve yedek metin geçti. Bağlantı kimliğini kaldıran mutasyon çıkış 1. Piksel beklentisinde boşluk altı düzeltildi. Otomatik istek yok, Tab ve Enter sonrası tek GET, onay sonrası 512 bayt FAT üzerinde bire bir aynı. Lint görev dosyasını d1160843 ile karşılaştırıyor. Ek havuzun ARM64 sınaması 1. bölümde tamamlandı.
