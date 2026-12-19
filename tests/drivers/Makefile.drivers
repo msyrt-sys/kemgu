@@ -3300,7 +3300,7 @@ test-dalga63: dalga63-konak dalga63-okuyucu
 dalga63-konak:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t5_*_test.kem
 
-DALGA63_KIP ?= kutu sekme
+DALGA63_KIP ?= kutu sekme onbellek
 dalga63-okuyucu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga63-okuyucu: $(X86_KAHIN_ON)

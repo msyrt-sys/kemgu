@@ -1,3 +1,4 @@
+kullan test::kullanici::tarayici::onbellek::{ sure_oku };
 kullan test::kullanici::tarayici::icerik::{ ic_baytlar };
 kullan test::kullanici::tarayici::metin_sec::{ sec_sorgu, kayit_turu, sec_metin, sec_ok, konum };
 kullan test::kullanici::tarayici::gezin::{ parca, hedef_y, ara_plan, Eslesme };
@@ -161,6 +162,7 @@ yapı MasaErisim {
 }
 işlev web_mi(tur: tam32) -> mantıksal { ver tur==MENU_TARAYICI veya tur==MENU_OKUYUCU; }
 yapı MasaWeb {
+    aday: tam64; yakin_son: tam64; omur: tam32;
     sekme: tam32; acik: tam32; yeniden_ac: mantıksal;
     acilan: tam32; ham_html: Dizi<dtam8>; kod_tani: mantıksal; sade: tam32; yakin: tam32; bag_odak: tam32; capa: tam32; uc: tam32; kayit_onay: mantıksal;
     sol_kay: tam32; atla: mantıksal; depo: tam64; cerez_adet: tam32; an: tam64; form: Formlar; uyari: mantıksal;
@@ -3558,7 +3560,7 @@ işlev dosya_satir(t: &değişken MasaTerminal, metinler: metin, x: tam32,y: tam
 }
 
 işlev web_bos() -> MasaWeb {
-    ver MasaWeb {sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:[],kod_tani:yanlış,sade:0,yakin:1,bag_odak:-1,kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos_form(),uyari:yanlış,tuval:0,yuk:0,okuma:[],resimler:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
+    ver MasaWeb {aday:0,yakin_son:0,omur:-1,sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:[],kod_tani:yanlış,sade:0,yakin:1,bag_odak:-1,kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos_form(),uyari:yanlış,tuval:0,yuk:0,okuma:[],resimler:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
         bas:0,konum:0,adet:0,kaydir:0,
         girdi:0,ileti:"Ctrl+L ile HTTP veya HTTPS adresi girin",belge:html_belge_bos(),
         aranan:0,eslesme_bas:-1,eslesme_son:-1,
@@ -3880,6 +3882,63 @@ işlev web_sakla(w: &değişken MasaWeb, satirlar: Dizi<metin>) {
     }
 }
 
+// İki yuva. Son kullanılan yuvanın adresi diğerini tahliye için seçmeye yeter.
+// İlk üç sözcük boy, alınma anı ve son geçerlilik anıdır. Ardından ETag,
+// istek adresi ve yalnız tek kaynaktan oluşan yanıt paketi gelir.
+işlev web_onbellek_boy() -> tam64 {
+    ver ((160+web_url_boy()+(BAYT olarak tam64)+7)/8)*8;
+}
+işlev web_onbellek(w: &MasaWeb,no: tam64) -> tam64 {
+    ver web_sekme_yeri(w,8)+no*web_onbellek_boy();
+}
+işlev web_bul_yuva(w: &MasaWeb,adres: metin) -> tam64 {
+    değişken i: tam64=0;
+    iken i<2 {
+        değişken p: tam64=web_onbellek(w,i);
+        eğer sis_alan(p,0)>0 ve kag_esit(sis_dize(p+160),adres) { ver p; }
+        i=i+1;
+    }
+    ver 0;
+}
+işlev web_ustveri(w: &değişken MasaWeb) {
+    değişken s: metin=sis_dize(w.yanit);
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=1;
+    iken i<n ve metin_bayt(s,i)!=32 { i=i+1; }
+    eğer i>=n veya n-i-1>128 { ver; }
+    w.omur=sure_oku(metin_kes(s,1,i-1));
+    masa_metin_yaz(web_onbellek(w,2),metin_kes(s,i+1,n-i-1));
+}
+işlev web_paket_kopyala(hedef: tam64,kaynak: tam64,n: tam64) {
+    değişken i: tam64=0;
+    iken i<n { sis_bayt_koy(hedef+i,sis_bayt_al(kaynak+i)); i=i+1; }
+}
+işlev web_isabet(t: &değişken MasaTerminal,is: tam64,p: tam64) {
+    t.web.yakin_son=p;
+    masa_metin_yaz(t.web.yanit,sis_dize(p+160));
+    t.web.govde_boy=sis_alan(p,0) olarak tam32;
+    web_paket_kopyala(t.web.govde,p+160+web_url_boy(),sis_alan(p,0));
+    web_paket_ac(t,is,yanlış);
+}
+işlev web_onbellege_yaz(w: &değişken MasaWeb,is: tam64) {
+    değişken adres: metin=istek_adresi(web_adres(w));
+    değişken p: tam64=web_bul_yuva(w,adres);
+    eğer p!=0 { kag_koy(p,0,0); }
+    eğer w.omur<0 veya w.bolge==0 veya w.govde_boy<=0 veya değil kag_esit(sis_dize(w.yanit),adres) { ver; }
+    değişken an: tam64=dosya_cop_zaman(is);
+    eğer an<0 { ver; }
+    eğer p==0 {
+        p=web_onbellek(w,0);
+        değişken b: tam64=web_onbellek(w,1);
+        eğer sis_alan(p,0)>0 ve (sis_alan(b,0)==0 veya w.yakin_son==p) { p=b; }
+    }
+    kag_koy(p,0,w.govde_boy olarak tam64); kag_koy(p,1,an); kag_koy(p,2,an+(w.omur olarak tam64));
+    masa_metin_yaz(p+24,sis_dize(web_onbellek(w,2)));
+    masa_metin_yaz(p+160,adres);
+    web_paket_kopyala(p+160+web_url_boy(),w.govde,w.govde_boy olarak tam64);
+    w.yakin_son=p;
+}
+
 işlev web_git(t: &değişken MasaTerminal,url: metin,ekle: mantıksal,is: tam64) {
     web_iste(t,url,ekle,is,yanlış,"");
 }
@@ -3912,6 +3971,25 @@ işlev web_iste(t: &değişken MasaTerminal,url: metin,ekle: mantıksal,is: tam6
     t.web.govde_boy=0; t.web.yanit_boy=0; t.web.yanit_tamam=yanlış; sis_bayt_koy(t.web.yanit,0);
     değişken komut: Dizi<metin> = ["calistir",term_program_yolu("indir",is),"--sayfa",web_adres(&t.web)];
     eğer t.web.tuval!=0 { dizi_yaz(komut,2,"--okuyucu"); }
+    t.web.aday=0; t.web.omur= -1;
+    eğer t.web.tuval!=0 {
+        değişken url_anahtar: metin=istek_adresi(web_adres(&t.web));
+        değişken p: tam64=web_bul_yuva(&t.web,url_anahtar);
+        eğer post veya metin_uzunluk(cerez)>0 {
+            eğer p!=0 { kag_koy(p,0,0); }
+        } değilse eğer p!=0 {
+            değişken an: tam64=dosya_cop_zaman(is);
+            eğer an>=sis_alan(p,1) ve an<sis_alan(p,2) {
+                web_isabet(t,is,p);
+                ver;
+            }
+            eğer sis_bayt_al(p+24)!=0 {
+                t.web.aday=p;
+                dizi_yaz(komut,2,"--okuyucu-etiket");
+                cerez=sis_dize(p+24);
+            }
+        }
+    }
     eğer post { dizi_yaz(komut,2,"--okuyucu-post"); }
     term_baslat(t,komut,is);
     eğer t.pid>0 ve t.web.tuval!=0 {
@@ -4152,7 +4230,13 @@ işlev web_bekle(t: &değişken MasaTerminal,is: tam64,n: tam64) -> mantıksal {
                     sis_bayt_koy(t.web.govde+(t.web.govde_boy olarak tam64),c);
                     t.web.govde_boy=t.web.govde_boy+1;
                 }
-            } değilse eğer c==10 { t.web.yanit_tamam=doğru; }
+            } değilse eğer c==10 {
+                sis_bayt_koy(t.web.yanit+t.web.yanit_boy,0);
+                eğer t.web.tuval!=0 ve sis_bayt_al(t.web.yanit)==43 {
+                    web_ustveri(&değişken t.web);
+                    t.web.yanit_boy=0;
+                } değilse { t.web.yanit_tamam=doğru; }
+            }
             değilse eğer c>=32 ve c<127 ve t.web.yanit_boy<web_url_boy()-1 {
                 sis_bayt_koy(t.web.yanit+t.web.yanit_boy,c); t.web.yanit_boy=t.web.yanit_boy+1;
             }
@@ -4165,6 +4249,11 @@ işlev web_bekle(t: &değişken MasaTerminal,is: tam64,n: tam64) -> mantıksal {
     değişken sonuc: tam64=1;
     eğer sis_bekle(t.pid,is)==0 ve sis_alan(is,0)==0 { sonuc=sis_alan(is,1); }
     t.pid=0; t.cikti=-1; t.girdi=-1;
+    eğer t.web.aday!=0 ve (sonuc==12 veya sonuc==13) {
+        web_isabet(t,is,t.web.aday);
+        web_onbellege_yaz(&değişken t.web,is);
+        web_ciz(t); ver doğru;
+    }
     t.web.ileti="Sayfa açılamadı";
     eğer sonuc==2 { t.web.ileti="Adres veya yönlendirme geçersiz"; }
     eğer sonuc==3 { t.web.ileti="Sertifika doğrulanamadı"; }
@@ -4178,6 +4267,7 @@ işlev web_bekle(t: &değişken MasaTerminal,is: tam64,n: tam64) -> mantıksal {
     eğer sonuc==11 { t.web.ileti="Okuyucu yerleşim sınırı aşıldı"; }
     eğer sonuc==0 ve t.web.yanit_tamam ve t.web.yanit_boy>0 {
         web_paket_ac(t,is,yanlış);
+        eğer t.web.tuval!=0 { web_onbellege_yaz(&değişken t.web,is); }
     }
     web_ciz(t);
     ver doğru;
@@ -6835,7 +6925,7 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
         değişken ek: tam64=0;
         eğer tur==MENU_OKUYUCU { ek=(TUVAL_EN*TUVAL_BOY*4) olarak tam64; }
         değişken sekme_bayt: tam64=0;
-        eğer ek>0 { sekme_bayt=8*web_sekme_boy(); }
+        eğer ek>0 { sekme_bayt=8*web_sekme_boy()+2*web_onbellek_boy()+136; }
         t.web.bellek=kag_ayir(sekme_bayt+web_yuva()*(CEREZ_ADET olarak tam64)+ek+8+web_url_boy()*((WEB_GECMIS olarak tam64)*2+1)+(BAYT olarak tam64)+(ARAMA_BAYT olarak tam64)+1);
         eğer t.web.bellek==0 { pnc_kimlik_kapat(m,no); ver yanlış; }
         t.web.yanit=t.web.bellek+web_url_boy()*(WEB_GECMIS olarak tam64);
@@ -6843,7 +6933,12 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
         t.web.aranan=t.web.govde+(BAYT olarak tam64); sis_bayt_koy(t.web.aranan,0);
         t.web.kayit=t.web.aranan+(ARAMA_BAYT olarak tam64)+1;
         eğer ek>0 { t.web.tuval=((t.web.kayit+web_url_boy()*(WEB_GECMIS olarak tam64)+7)/8)*8; t.web.depo=t.web.tuval+ek; }
-        eğer ek>0 { web_sekme_sec(&değişken t.web,0); sis_bayt_koy(t.web.yanit,0); }
+        eğer ek>0 {
+            web_sekme_sec(&değişken t.web,0);
+            sis_bayt_koy(t.web.yanit,0);
+            kag_koy(web_onbellek(&t.web,0),0,0);
+            kag_koy(web_onbellek(&t.web,1),0,0);
+        }
         web_ciz(&değişken t);
     }
     eğer tur==MENU_GALERI {

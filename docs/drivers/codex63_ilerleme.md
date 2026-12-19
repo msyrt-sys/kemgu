@@ -91,3 +91,7 @@ C ve self ile kutu konak ve QMP piksel kâhinleri, dalga59-css ve dalga61-stil g
 ## 12 · 17.05
 
 İki derleyici, iki sayfa, kaydırma, geri ve ağ isteği yapmadan geçiş. Sekiz yuva doluyken dokuzuncu reddedildi. Kaydırmayı sıfırlayan mutasyonda Konu 1 görünmedi, rc 1. Kılavuz ve yardım yenilendi.
+
+## 13 · 17.10
+
+C ve self, 10 gezinme, 8 istek, tek koşullu 304. En eski B tahliye edildi. no-store kaldırılınca E isteği eksildi, rc 1. Konak testi Age, Vary, taşma ve doğrulayıcı biçimini denetledi.

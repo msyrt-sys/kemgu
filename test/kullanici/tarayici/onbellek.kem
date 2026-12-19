@@ -1,0 +1,89 @@
+// Bir pencerenin paylaşılmayan GET önbelleği. Yaş ve doğrulayıcı ayrı tutulur.
+kullan test::kullanici::tarayici::css::{ kucuk };
+
+genel yapı Politika {
+    genel yas: tam32; genel etiket: metin; genel yasak: mantıksal;
+    yeniden: mantıksal; kullanilan: tam32;
+}
+
+genel işlev ilk_ilke() -> Politika {
+    ver Politika { yas:-1, etiket:"", yasak:yanlış, yeniden:yanlış, kullanilan:0 };
+}
+
+işlev kirp(s: metin, i: tam32, j: tam32) -> metin {
+    iken i<j ve (metin_bayt(s,i)==32 veya metin_bayt(s,i)==9) { i=i+1; }
+    iken i<j ve (metin_bayt(s,j-1)==32 veya metin_bayt(s,j-1)==9) { j=j-1; }
+    ver metin_kes(s,i,j-i);
+}
+
+genel işlev sure_oku(s: metin) -> tam32 {
+    değişken n: tam32=0;
+    değişken i: tam32=0;
+    eğer metin_uzunluk(s)==0 { ver -1; }
+    iken i<metin_uzunluk(s) {
+        değişken c: tam32=(metin_bayt(s,i) olarak tam32)-48;
+        eğer c<0 veya c>9 veya n>9999999 { ver -1; }
+        n=n*10+c;
+        i=i+1;
+    }
+    ver n;
+}
+
+// Yalnız görünür ASCII içeren, tırnakları tam bir ETag geri gönderilir.
+genel işlev gecerli_etiket(s: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    eğer n<2 veya n>128 { ver yanlış; }
+    eğer metin_esit(metin_kes(s,0,2),"W/") { i=2; }
+    eğer i+2>n veya metin_bayt(s,i)!=34 veya metin_bayt(s,n-1)!=34 { ver yanlış; }
+    i=i+1;
+    iken i<n-1 {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer c<33 veya c>126 veya c==34 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+genel işlev ilke_ekle(p: &değişken Politika,s: metin) {
+    değişken n: tam32=metin_uzunluk(s);
+    değişken i: tam32=0;
+    iken i<n ve metin_bayt(s,i)!=58 { i=i+1; }
+    eğer i>=n veya i>32 { ver; }
+    değişken ad: metin=kucuk(kirp(s,0,i));
+    i=i+1;
+    eğer metin_esit(ad,"vary") veya metin_esit(ad,"set-cookie") { p.yasak=doğru; }
+    eğer metin_esit(ad,"etag") {
+        değişken v: metin=kirp(s,i,n);
+        eğer gecerli_etiket(v) ve metin_uzunluk(p.etiket)==0 { p.etiket=v; }
+        değilse { p.yasak=doğru; }
+    }
+    eğer metin_esit(ad,"age") {
+        p.kullanilan=sure_oku(kirp(s,i,n));
+        eğer p.kullanilan<0 { p.yasak=doğru; }
+    }
+    eğer değil metin_esit(ad,"cache-control") { ver; }
+    iken i<n {
+        değişken j: tam32=i;
+        iken j<n ve metin_bayt(s,j)!=44 { j=j+1; }
+        değişken k: tam32=i;
+        iken k<j ve metin_bayt(s,k)!=61 { k=k+1; }
+        eğer k-i>64 { p.yasak=doğru; ver; }
+        değişken a: metin=kucuk(kirp(s,i,k));
+        eğer metin_esit(a,"no-store") { p.yasak=doğru; }
+        eğer metin_esit(a,"no-cache") { p.yeniden=doğru; }
+        eğer metin_esit(a,"max-age") {
+            eğer k==j veya p.yas>=0 { p.yasak=doğru; ver; }
+            p.yas=sure_oku(kirp(s,k+1,j));
+            eğer p.yas<0 { p.yasak=doğru; }
+        }
+        i=j+1;
+    }
+}
+
+genel işlev kalan_sure(p: Politika) -> tam32 {
+    eğer p.yasak { ver -1; }
+    eğer değil p.yeniden ve p.yas>p.kullanilan { ver p.yas-p.kullanilan; }
+    eğer metin_uzunluk(p.etiket)>0 { ver 0; }
+    ver -1;
+}

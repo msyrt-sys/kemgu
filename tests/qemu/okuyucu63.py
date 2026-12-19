@@ -11,6 +11,22 @@ from dalga62 import Sunucu as Temel, yazi, dogrula, kaydet
 
 class Sunucu(Temel):
     def do_GET(self):
+        if self.path.startswith('/bellek/'):
+            ad = self.path.split('/')[-1]
+            etiket = self.headers.get('If-None-Match')
+            self.server.ziyaretler.append((ad, etiket))
+            degismedi = ad == 'D' and etiket == '"V1"'
+            veri = b'' if degismedi else f'<p>Sayfa {ad}</p>'.encode()
+            self.send_response(304 if degismedi else 200)
+            self.send_header('Content-Type', 'text/html')
+            self.send_header('Content-Length', str(len(veri)))
+            ilke = {'D': 'max-age=0', 'E': 'no-store, max-age=3600'}
+            self.send_header('Cache-Control', ilke.get(ad, 'max-age=3600'))
+            if ad in ('D', 'E'):
+                self.send_header('ETag', '"V1"')
+            self.end_headers()
+            self.wfile.write(veri)
+            return
         if self.path == '/uzun':
             return self.yanit(''.join(f'<p>Konu {j}</p>' for j in range(28)))
         if self.path in ('/bir', '/iki'):
@@ -81,9 +97,19 @@ def sekme(c, git, satir, acik, web, yabanci, ornek):
     oku('Diğer')
 
 
+def onbellek(c, git, satir, acik, web, yabanci, ornek):
+    # A ve B dolu iken A okununca C için B çıkar. D eskidir, E saklanmaz.
+    for ad in 'ABACABDEDE':
+        git('https://dalga39.test/bellek/' + ad)
+        _, ppm = satir(3, 'Sayfa ' + ad, on=0, arka=0xffffff, sure=35)
+    assert web.ziyaretler == [(x, None) for x in 'ABCBDE'] + [
+        ('D', '"V1"'), ('E', None)], web.ziyaretler
+    kaydet(ppm, ornek)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir='build', prefix='ok63-') as td:
-        sinama = {'kutu': kutu, 'sekme': sekme}[kip]
+        sinama = {'kutu': kutu, 'sekme': sekme, 'onbellek': onbellek}[kip]
         ayar = {}
         kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b'okuyucu', **ayar)
