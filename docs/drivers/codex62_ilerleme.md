@@ -44,3 +44,6 @@ Ctrl+K ve Ctrl+Enter. Son harfi atlayan mutasyon çıkış 2. Bölüm 7 QEMU ko�
 
 ## 13 · Kodlama
 ISO-8859-9, meta, HTTP önceliği, bozuk UTF-8 ve bilinmeyen kod. Ğ eşlemesini değiştirince çıkış 1.
+
+## 14 · Yönlendirme
+Göreli yol ve sorgu, boş Location, beş ve altı geçiş ile HTTPS düşüşü. Düşürmeyi kabul ettiren değişiklik çıkış 4.

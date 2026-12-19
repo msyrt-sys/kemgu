@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/son?q": "Bitti",
     "/meta": "<meta charset=iso-8859-9><p>İçerik</p>".encode("iso8859_9"),
     "/onar": "<ol><li>İlk<li>Son",
     "/sade": "<nav>Üst</nav><main>Yazı</main><aside>Yan</aside><footer>Alt</footer>",
@@ -31,6 +32,16 @@ SAYFA = {
 
 class Sunucu(Temel):
     def do_GET(self):
+        if self.path.startswith(("/bes/", "/dongu/")) or self.path == "/dusur":
+            self.server.ziyaretler.append(self.path)
+            hedef = "http://dalga39.test/son"
+            if self.path != "/dusur":
+                hedef = "../son?q#atla" if self.path == "/bes/4" else "./"+str(int(self.path[-1])+1)
+            self.send_response(302)
+            self.send_header("Location", hedef)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if self.path == "/latin":
             return self.yanit("Çağrı IĞŞ".encode("iso8859_9"), "text/html; charset=ISO-8859-9")
         if self.path == "/bozukutf":
@@ -216,9 +227,24 @@ def kodlama(c, git, satir, acik, web, yabanci, ornek):
     satir(2, "Bilinmeyen kodlama")
 
 
+def yon(c, git, satir, acik, web, yabanci, ornek):
+    for yol in ("bes", "dongu"):
+        git("https://dalga39.test/"+yol+"/0")
+        if yol == "bes":
+            _, ppm = satir(3, "Bitti", on=0, arka=0xffffff, sure=60)
+            kaydet(ppm, ornek)
+        else:
+            satir(2, "Yönlendirme sınırı aşıldı", sure=60)
+    git("https://dalga39.test/dusur")
+    satir(2, "Adres veya yönlendirme geçersiz")
+    assert web.ziyaretler == ([f"/bes/{i}" for i in range(5)] + ["/son?q"] +
+                              [f"/dongu/{i}" for i in range(6)] + ["/dusur"])
+    assert not acik.ziyaretler and not yabanci.ziyaretler
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"yon": yon, "kodlama": kodlama, "onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):
