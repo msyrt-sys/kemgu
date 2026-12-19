@@ -139,3 +139,8 @@ bir T1 başarı satırı kaldırılınca teslim kontrolü reddetti.
 |---|---|---|---|
 | teslim1 | 02.28–02.51 | 22 dk 42 sn | 0 |
 | teslim2 | 02.51–03.14 | 22 dk 47 sn | 0 |
+
+## Ek1 · Görünür kutu ağacı · 03.15
+
+İki araçta yedi kutu, gizli alt ağaç, yüzde genişlik, blok/satır içi
+ve gizli kök doğrulandı. Gizli ata kontrolünü atlayan mutasyon rc 1.

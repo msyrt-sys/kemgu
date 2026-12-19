@@ -94,3 +94,11 @@ Her satır WHATWG bölümünü, girdiyi ve satır sonları kaldırılmış
 beklenen dökümü içerir. [Stil örnekleri](../tests/drivers/tarayici/stil_ornek.py)
 son düğümün 13 alanını üretir. HTML 59001 ve CSS 59002 tohumlarıyla
 10.000'er bozuk girdi denenir. Süre aşımı için dogrula.sh geçerlidir.
+
+## Kutu ağacı
+
+`kutu.kutular` belgeyi ve aynı sıradaki stilleri alır.
+`kutu_dokumu` her görünür kutu için ebeveyn kutu indisini,
+kaynak DOM indisini, türü ve genişliği yazar. Kök ebeveyni -1.
+display:none tüm alt ağacı gizler. Henüz anonim blok, satır
+kırma, geometri hesabı veya çizim yoktur.

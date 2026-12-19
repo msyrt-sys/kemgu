@@ -1,0 +1,43 @@
+// T2 hazırlığı. Kutunun kaynağı DOM indisi, ebeveyni kutu indisidir.
+// display:none olan alt ağacın hiçbir üyesi kutu üretmez.
+kullan test::kullanici::tarayici::dom::{ Belge, biri };
+kullan test::kullanici::tarayici::stil::{ Stiller };
+
+genel yapı Kutu {
+    genel kaynak: tam32; genel ust: tam32; genel tur: metin; genel genislik: metin;
+}
+
+genel işlev kutular(d: Belge, r: Stiller) -> Dizi<Kutu> {
+    değişken a: Dizi<Kutu> = [];
+    eğer dizi_boyut(r.liste) != dizi_boyut(d.agac) { ver a; }
+    değişken indis: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    için x: d.agac {
+        değişken ust: tam32 = -1;
+        eğer x.ust >= 0 { ust = indis[x.ust]; }
+        değişken s: Dizi<metin> = r.liste[i].alan;
+        değişken tur: metin = s[0];
+        eğer metin_esit(tur,"none") veya (x.ust >= 0 ve ust < 0) {
+            dizi_ekle(indis,-1);
+        } değilse {
+            eğer metin_esit(x.et.ad,"") { tur = "metin"; }
+            değilse eğer biri(tur,"block list-item table table-row table-cell") { tur = "blok"; }
+            değilse { tur = "satır"; }
+            dizi_ekle(indis,dizi_boyut(a));
+            dizi_ekle(a,Kutu { kaynak:i, ust:ust, tur:tur, genislik:s[10] });
+        }
+        i = i+1;
+    }
+    ver a;
+}
+
+genel işlev kutu_dokumu(a: Dizi<Kutu>) -> Dizi<metin> {
+    değişken r: Dizi<metin> = [];
+    için k: a {
+        değişken sat: metin = metin_birlestir(tam_metin(k.ust olarak tam64)," ");
+        sat = metin_birlestir(sat,tam_metin(k.kaynak olarak tam64));
+        sat = metin_birlestir(sat,metin_birlestir(" ",k.tur));
+        dizi_ekle(r,metin_birlestir(sat,metin_birlestir(" ",k.genislik)));
+    }
+    ver r;
+}

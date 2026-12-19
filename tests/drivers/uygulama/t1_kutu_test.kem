@@ -1,0 +1,23 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ belge, Belge };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::stil::{ hesapla, Stiller };
+kullan test::kullanici::tarayici::kutu::{ kutular, kutu_dokumu };
+
+işlev main() -> tam32 {
+    değişken d: Belge = belge(baytlar("<p><b>A</b><i><em>B</em></i><span>C</span>"));
+    değişken r: Stiller = hesapla(d,css(baytlar("p{width:70%} i{display:none} span{display:block}")));
+    değişken sat: Dizi<metin> = kutu_dokumu(kutular(d,r));
+    // İlk sütun görünür ebeveyn, ikinci sütun DOM indisi. 1 ve 6..8 gizli.
+    değişken bekle: Dizi<metin> = ["-1 0 blok auto","0 2 blok auto","1 3 blok 70%","2 4 satır auto","3 5 metin auto","2 9 blok auto","5 10 metin auto"];
+    eğer dizi_boyut(sat) != dizi_boyut(bekle) { ver 1; }
+    değişken i: tam32 = 0;
+    için s: sat {
+        yazdir_metin(s);
+        eğer değil metin_esit(s,bekle[i]) { ver 2; }
+        i = i+1;
+    }
+    r = hesapla(d,css(baytlar("html{display:none}")));
+    eğer dizi_boyut(kutular(d,r)) != 0 { ver 3; }
+    ver 0;
+}
