@@ -25,3 +25,4 @@ Seçici 6 hedef, rc=0 · 00.03
 ARM cortex-a72 kaynaksız ret, virtio-rng, max RNDR. Seri raporlar
 QEMU işlemci seçeneklerine göre sınandı. ARM üzerinde kaynak yokken
 sıfır döndürülünce kaynaksız ret sınaması kırıldı.
+Seçici 11 hedef, rc=0 · 00.12
