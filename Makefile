@@ -5207,10 +5207,12 @@ _test_tumu_hizli:
 	+@python3 tools/kosucu/hizli.py "$(MAKE)" "$(KOSUCU_YEREL_IS)"
 
 # Aynı çalışma ağacında yayımlanan zaman.tsv, disk tabanı ve rapor bir takıma aittir.
+# Hedefler önce "uzun kapı önce" sırasıyla verilir (tools/kosucu/uzun_once.py); küme değişmez, okuma
+# başarısızsa liste boş kalır ve takım Makefile sırasıyla koşar.
 _test_tumu_olcum: | $(BUILD)
 	@python3 test/disk_denetimi.py basla $(BUILD) $(BUILD)/disk_baslangic.json
 	@rm -f $(BUILD)/zaman.tsv; takim=0; rapor=0; \
-	 python3 tools/kosucu/olcum.py $(BUILD)/kosucu/olcum "$(MAKE)" -k test_tumu ZAMAN_KAYDI=$(BUILD)/zaman.tsv || takim=$$?; \
+	 python3 tools/kosucu/olcum.py $(BUILD)/kosucu/olcum "$(MAKE)" -k $$(python3 -B tools/kosucu/uzun_once.py) test_tumu ZAMAN_KAYDI=$(BUILD)/zaman.tsv || takim=$$?; \
 	 python3 tools/kapi/siniflar.py --zaman $(BUILD)/zaman.tsv || exit $$?; \
 	 python3 tools/kosucu/rapor.py $(BUILD)/zaman.tsv $(BUILD) 15 --makine yerel $(BUILD)/kosucu/olcum --yerel-kapilar $(BUILD)/kapilar.tsv --gecmis $(BUILD)/kosucu/sure-gecmisi.json > $(BUILD)/zaman_raporu.txt || rapor=$$?; \
 	 disk=0; python3 test/disk_denetimi.py denetle $(BUILD) $(BUILD)/disk_baslangic.json >> $(BUILD)/zaman_raporu.txt || disk=$$?; \
@@ -5233,6 +5235,7 @@ calistir_kapi_butcesi: | $(BUILD)
 	@python3 test/kapi_butce_test.py
 	@python3 tools/kapi/siniflar.py
 	@python3 tools/kosucu/bellek.py
+	@python3 -B tools/kosucu/uzun_once.py --denetle
 	@python3 test/calisma_dizini_test.py   # [D-888] G30: soket yolu sun_path sinirinin acik tanisi
 
 # [D-794] Açılış süresi kapısının çekişme kararı (QEMU'suz): çekişmesiz aşım hemen kırmızı,
