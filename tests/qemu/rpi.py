@@ -62,6 +62,9 @@ def acilis(w, imaj):
         ram = kok_reg(dt, dt['/memory@0'])[0][1]
         assert f'VC RAM {ram} KART 10494082 UART 3000000 ARM 700000000'.encode() in ham
         ekran(q, w, d, ram, 3000000)
+        ilk = sayac(q, w, 0x200180)
+        tik = bekle('CNTV PPI', lambda: sayac(q, w, 0x200180), lambda v: v >= ilk+4, sure=3, surec=p)
+        print('CNTV ilerledi', ilk, tik, flush=True)
         yanit = komut(p, seri, b'donanim rapor')
         assert b'PLATFORM Pi 3\r\nCPU 4\r\n' in yanit
         for a, n in kok_reg(dt, dt['/memory@0']):

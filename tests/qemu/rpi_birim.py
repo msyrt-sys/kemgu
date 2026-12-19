@@ -9,7 +9,7 @@ def kutuphane(w, derleyici):
     kaynak = w / 'kesif.kem'
     kaynak.write_text('çıplak işlev kdtb_adres() -> tam64 { ver 0; }\n' +
                       '\n'.join(Path(p).read_text(encoding='utf-8') for p in
-                                ['runtime/kem_dtb.kem', 'runtime/mimari/arm64/rpi/kesif.kem']),
+                                ['runtime/kem_dtb.kem', 'runtime/mimari/arm64/rpi/kesif.kem']) + '\n' + gic_sahte(),
                       encoding='utf-8')
     ir = w / 'kesif.ll'
     with ir.open('wb') as f:
@@ -29,6 +29,10 @@ def dene(w, derleyici):
     alan = c.create_string_buffer(256)
     k.rpi_alan(alan)
     platform(k)
+    iz = (c.c_int64 * 10)()
+    assert not k.gic_dene(agac(3), iz) and not any(iz)
+    assert k.gic_dene(agac(4), iz) == 1
+    assert list(iz) == [0xff841000, 1, 0xff842004, 255, 0xff842000, 1, 0xff841100, 1 << 27, 0, 0]
     assert k.rpi_yuva(agac(), b'cpu@2', 2) == 0xe8
     assert not k.rpi_yuva(agac(spin=0x80000), b'cpu@2', 2)
     for kart, taban in [(3, 0x3f000000), (4, 0xfe000000)]:
@@ -65,3 +69,24 @@ def platform(k):
                        (agac(8, uyum='bilinmiyor\0linux,dummy-virt'), 1, b'virt')]:
         assert k.rpi_platform(d, len(d or b'')) == kod
         assert k.rpi_platform_satiri(kod) == b'PLATFORM ' + ad
+
+def gic_sahte():
+    # C ve self-host aynı üretim işlevlerini çağırır. Yalnız veri yolu kayıt tutar.
+    s = Path('runtime/mimari/arm64/kem_gic_hw.kem').read_text(encoding='utf-8')
+    kod = s[:s.index('// KVM')]
+    for ad in ('kgic_ppi_ac', 'kgic_v2_yerel_kur'):
+        bas = s.index('çıplak işlev '+ad+'(')
+        kod += s[bas:s.index('\n}', bas)+2]+'\n'
+    return kod + """
+küresel değişken iz: tam64 = 0;
+çıplak işlev kgic_yaz32(a: tam64, b: tam32) {
+    kdtb_y64(iz,a);
+    kdtb_y64(iz+8,b olarak tam64);
+    iz = iz+16;
+}
+çıplak işlev gic_dene(d: tam64, alan: tam64) -> tam32 {
+    iz = alan;
+    eğer pi_gic_kur(d) { ver 1; }
+    ver 0;
+}
+""" + Path('runtime/mimari/arm64/rpi/gic.kem').read_text(encoding='utf-8')

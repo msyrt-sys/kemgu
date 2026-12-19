@@ -45,6 +45,7 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
     pi_yaz("KEMGU EL"); pi_sayi(ilk); pi_yaz(" -> EL"); pi_sayi(simdi);
     pi_yaz(" DTB "); pi_sayi(kdtb_adres()); pi_satir("");
     değişken cpu: tam32 = pi_smp(d);
+    eğer değil pi_zaman(d,kart) { pi_satir("KESME hata"); }
     pi_rapor(d,kart,cpu);
     pi_kabuk(d,kart,cpu);
 }
