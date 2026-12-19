@@ -5,3 +5,5 @@ Kurulum af85c634 ile kök Makefile kaydı ayrı yapıldı (Makefile seçimi zoru
 Kapı kayıt ve seçici denetimi geçti. Bölüm kapısı `make calistir_rpi`,
 seçici `make test_secili TABAN=<önceki bölüm sonu>`. Saatler İstanbul.
 - **1** · C ve self-host ile Pi 3/4, iki memory düğümünde üç bölge, stdout-path, UART, kesme, SD ve bozuk ağaçlar geçti. ranges iptali UART adresinde kırmızı.
+- **2** · Kök compatible listesi ve PLATFORM satırları iki derleyicide geçti. Eksik DTB için virt döndürülünce rc=2. Seri komut bölüm 6 ile bağlanacak.
+  Seçici a94c591e · 1 hedef, rc=0 · 00.19
