@@ -67,3 +67,4 @@ Seçici 4 hedef, rc=0 · 00.38
 İki nonce, kimlik, yön ve 1024 çerçevelik dönemler Python HKDF
 sonuçlarıyla karşılaştırıldı. 2048 çerçeve mutasyonu rc=6.
 Bu birim kapısı UDP alışverişini ölçmüyor.
+Seçici 5 hedef, rc=0 · 00.41
