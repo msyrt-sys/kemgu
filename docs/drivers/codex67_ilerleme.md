@@ -22,3 +22,5 @@ seçici `make test_secili TABAN=<önceki bölüm sonu>`. Saatler İstanbul.
   Seçici e0ae78ca · 5 hedef, rc=0 · 00.30
 - **9** · SDHCI 4 bit yüksek hız, MBR, FAT32 kök 8.3, 1300 bayt zincir, bozuk BPB ve salt okunur kapısı geçti. C/self 0 ve 1 yazma, 64 MiB bölüm birebir. CMD24 atlanınca geri okuma kırmızı.
   Seçici 3e59ef02 · 3 hedef, rc=0 · 00.34
+- **10** · C/self Pi 4 MMIO modeli, bağlantı süre aşımı, yanlış VID, eksik mailbox yanıtı ve xhci_adim ilk isteği geçti. 0x30059 mutasyonu rc=1. Fiziksel VL805 doğrulanmadı.
+  Seçici 6f2d4983 · 6 hedef, rc=0 · 00.38
