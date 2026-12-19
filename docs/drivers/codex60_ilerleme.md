@@ -27,3 +27,14 @@ Python ile üç kardeşin 5³ görünümünün tümü üretildi. dalga60-kutu ik
 ## 5 · Sınırlar · 06.19
 
 60003 tohumu ile 5.000 sayfa ve dört uç durum, C ve self-host geçti. Font sınırını 20 piksel aşan mutasyon çıkış 7 verdi. test-dalga60 beş program geçti.
+
+## Ara tam takım 5
+
+c9ed0933, 06.19–06.43 TSİ. Spark yerel, 24 dk 13 sn, 265 kapı,
+çıkış 0. Köprüde 254 test, beş T2 satırı. 18 ATLANDI satırı içinde
+12 artımlı derleme, beş düşük RAM ve bir Lean açıklaması var.
+Geçici dizin 0 → 0. ARM ağ ve x86 boru süre uyarıları sürdü.
+
+## 6 · Zemin ve kenarlık · 06.45
+
+192×112 GOP alanı iki x86_64 QEMU konuğunda Python ile piksel eşit. Gizli alt ağaç çizilmedi. Sağ kenarı 1 piksel kaydırma farkı (182,8)–(185,36) bulundu.

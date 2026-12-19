@@ -1,0 +1,60 @@
+kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur };
+kullan test::kullanici::tarayici::stil::{ Stiller };
+kullan test::kullanici::tarayici::blok::{ Alan, Kenar, kis };
+kullan test::kullanici::tarayici::yerlesim::{ Plan };
+
+// Saydam renk dolgu üretmez. T1 yalnız küçük harfli doğrulanmış renk verir.
+genel işlev rgb(s: metin) -> tam32 {
+    eğer metin_esit(s,"transparent") { ver -1; }
+    eğer metin_bayt(s,0) == 35 {
+        değişken v: tam32 = 0;
+        değişken i: tam32 = 1;
+        iken i < metin_uzunluk(s) {
+            değişken c: tam32 = (metin_bayt(s,i) olarak tam32)-48;
+            eğer c > 9 { c = c-39; }
+            v = v*16+c;
+            eğer metin_uzunluk(s) == 4 { v = v*16+c; }
+            i = i+1;
+        }
+        ver v;
+    }
+    eğer metin_esit(s,"white") { ver 0xffffff; }
+    eğer metin_esit(s,"red") { ver 0xff0000; }
+    eğer metin_esit(s,"green") { ver 0x008000; }
+    eğer metin_esit(s,"blue") { ver 0x0000ff; }
+    eğer metin_esit(s,"gray") veya metin_esit(s,"grey") { ver 0x808080; }
+    eğer metin_esit(s,"yellow") { ver 0xffff00; }
+    eğer metin_esit(s,"orange") { ver 0xffa500; }
+    eğer metin_esit(s,"purple") { ver 0x800080; }
+    eğer metin_esit(s,"navy") { ver 0x000080; }
+    eğer metin_esit(s,"teal") { ver 0x008080; }
+    eğer metin_esit(s,"maroon") { ver 0x800000; }
+    eğer metin_esit(s,"aqua") { ver 0x00ffff; }
+    eğer metin_esit(s,"lime") { ver 0x00ff00; }
+    eğer metin_esit(s,"silver") { ver 0xc0c0c0; }
+    eğer metin_esit(s,"olive") { ver 0x808000; }
+    eğer metin_esit(s,"fuchsia") { ver 0xff00ff; }
+    ver 0;
+}
+
+genel işlev zemin_ciz(c: Yuzey, p: Plan, r: Stiller, kay: tam32, yuk: tam32) {
+    için z: p.zemin {
+        değişken a: Alan = z.kutu.dis;
+        değişken y: tam32 = a.y-kay;
+        eğer z.no >= 0 ve y < yuk ve y+a.h > 0 {
+            değişken s: Dizi<metin> = r.liste[z.no].alan;
+            değişken renk: tam32 = rgb(s[2]);
+            eğer renk >= 0 { yuzey_doldur(c,a.x,y,a.g,a.h,renk); }
+            renk = rgb(s[1]);
+            eğer renk >= 0 {
+                değişken b: Kenar = z.kutu.cizgi;
+                değişken alt: tam32 = kis(b.alt,a.h);
+                değişken sag: tam32 = kis(b.sag,a.g);
+                yuzey_doldur(c,a.x,y,a.g,kis(b.ust,a.h),renk);
+                yuzey_doldur(c,a.x,y+a.h-alt,a.g,alt,renk);
+                yuzey_doldur(c,a.x,y,kis(b.sol,a.g),a.h,renk);
+                yuzey_doldur(c,a.x+a.g-sag,y,sag,a.h,renk);
+            }
+        }
+    }
+}
