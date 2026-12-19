@@ -6164,3 +6164,11 @@ test_tumu: calistir_rpi
 kapi_sinifi_arm-qemu: calistir_rpi
 calistir_rpi: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@python3 tests/qemu/rpi.py
+
+# Dalga 68. Uzun sürüm tam takımın dışındadır.
+.PHONY: calistir_bm_x86_dayaniklilik dayaniklilik_uzun
+test_tumu: calistir_bm_x86_dayaniklilik
+kapi_sinifi_x86-qemu: calistir_bm_x86_dayaniklilik
+SURE ?= 3600
+calistir_bm_x86_dayaniklilik dayaniklilik_uzun: $(X86_KAHIN_ON)
+	@PYTHONPATH=tests/qemu:tests/drivers/disk:tools/codex python3 -B tests/qemu/dalga68.py dayaniklilik $(if $(filter dayaniklilik_uzun,$@),--sure $(SURE))
