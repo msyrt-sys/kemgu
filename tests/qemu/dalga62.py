@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/onar": "<ol><li>İlk<li>Son",
     "/sade": "<nav>Üst</nav><main>Yazı</main><aside>Yan</aside><footer>Alt</footer>",
     "/olcek": "<p>Çay</p><p>İzmir</p>",
     "/hedef": "<p>İlk</p><a href='./son'>Git</a>", "/son": "Son",
@@ -191,9 +192,16 @@ def sade(c, git, satir, acik, web, yabanci, ornek):
     satir(3, "Üst", on=0, arka=0xffffff)
 
 
+def onar(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/onar")
+    _, ppm = satir(3, "  1. İlk", on=0, arka=0xffffff)
+    satir(4, "  2. Son", on=0, arka=0xffffff)
+    kaydet(ppm, ornek)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"onar": onar, "sade": sade, "olcek": olcek, "hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):
