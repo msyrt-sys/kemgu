@@ -68,3 +68,6 @@ Ters seçim normalleştirmesi kaldırılınca çıkış 1.
 
 ## 21 · Ek denetim · Dar tablo ve kayıt onayı
 Önceki sütun hesabı çıkış 7, C1 süzgeci devreden çıkınca kayıt testi çıkış 2 verdi. Fareyle iptal QMP akışına eklendi. Üç ek ekran T4 belgesine bağlandı.
+
+## 22 · Yük düzeltmesi · Araç çubuğu
+Okuyucu adının kaldırılması eski QMP kâhinini kırdı. Ad geri kondu. İki düğmenin tıklama alanlarını ve tüm araç satırını denetleyen T4 sınaması eklendi.

@@ -44,3 +44,10 @@ hücreye kenarlıklar dışında bir harf genişliği bırakmadı. Eklenen
 regresyon testi çıkış 7 verdi. Her sütunda en az bir glif için pay
 ayrılıyor. Tablo sığmazsa yazı düz akışta kalıyor. Hücre dışındaki
 metin ve birden çok açıklama da bu yola alındı.
+
+## C62-005 · Okuyucu araç çubuğu
+
+İlk yük taramasında dalga60-masa rc 2 verdi. Bul ve Kaydet eklenirken
+Okuyucu adı kaldırılmıştı. T2 kâhini ilk satırı 15 saniyede bulamadı.
+Adı geri koydum. Düğmelerin piksel konumlarını ve iki tıklamayı T4
+kayıt sınamasına ekledim. T2 beklentisi ve zaman sınırı değişmedi.

@@ -3753,6 +3753,7 @@ işlev web_tuval(w: &MasaWeb) -> Yuzey {
 işlev web_ciz(t: &değişken MasaTerminal) {
     konsol_alan_sil(&değişken t.konsol,0,t.konsol.sutunlar*t.konsol.satirlar);
     değişken arac: metin="Geri   İleri    Ctrl+L Adres   Ctrl+F Bul   Ctrl+S Kaydet";
+    eğer t.web.tuval!=0 { arac="Geri   İleri    Ctrl+L Adres   Okuyucu  Ctrl+F Bul  Ctrl+S Kaydet"; }
     dosya_satir(t,arac,0,0,t.konsol.sutunlar,TERM_ON,0x285482);
     eğer t.web.girdi!=0 { masa_girdi_alani(t,1); }
     değilse { dosya_satir(t,web_adres(&t.web),0,1,t.konsol.sutunlar,TERM_ON,PNC_IC); }
@@ -4285,8 +4286,11 @@ işlev web_fare(t: &değişken MasaTerminal,x: tam32,y: tam32,px: tam32,py: tam3
         değişken adim: tam32=1; eğer x<6 { adim= -1; }
         web_gecmis(t,adim,is);
     } değilse eğer y==1 veya y==0 {
-        eğer y==0 ve x>=43 ve x<56 { web_girdi_ac(t,WEB_KAYDET); }
-        değilse eğer y==0 ve x>=30 ve x<41 { web_girdi_ac(t,WEB_BUL); }
+        değişken bul_x: tam32=31;
+        değişken kayit_x: tam32=44;
+        eğer t.web.tuval!=0 { bul_x=40; kayit_x=52; }
+        eğer y==0 ve x>=kayit_x ve x<kayit_x+13 { web_girdi_ac(t,WEB_KAYDET); }
+        değilse eğer y==0 ve x>=bul_x ve x<bul_x+10 { web_girdi_ac(t,WEB_BUL); }
         değilse eğer t.web.girdi==0 {
             web_girdi_ac(t,WEB_ADRES);
         } değilse eğer y==1 {

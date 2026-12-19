@@ -153,8 +153,18 @@ def kayit(c, git, satir, acik, web, yabanci, ornek):
     git("https://dalga39.test/kayit")
     satir(3, "Bir iki", on=0, arka=0xffffff)
 
+    from dalga43_masaustu import tikla
+    satir(0, "Geri   İleri    Ctrl+L Adres   Okuyucu  Ctrl+F Bul  Ctrl+S Kaydet", arka=0x285482)
+    tikla(c, 88 + 48*8, 106)
+    satir(2, "Bulunacak metin")
+    tus_vur(c, "esc")
+    satir(3, "Bir iki", on=0, arka=0xffffff)
+
     def yaz(ad):
-        tus_vur(c, "s", "ctrl")
+        if ad == "sayfa.html":
+            tikla(c, 88 + 61*8, 106)
+        else:
+            tus_vur(c, "s", "ctrl")
         satir(2, "Dosya adı (/ev)")
         c.input(ad)
 
@@ -162,7 +172,6 @@ def kayit(c, git, satir, acik, web, yabanci, ornek):
     satir(2, "Bir .txt veya .html adı girin")
     yaz("sayfa.html")
     satir(2, "Sayfa /ev altına kaydedildi")
-    from dalga43_masaustu import tikla
     for sec in ("esc", "fare", "ret"):
         yaz("sayfa.txt")
         _, ppm = satir(2, "Üzerine yazılsın mı?")
