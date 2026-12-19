@@ -142,3 +142,26 @@ kutu 2,26, yerleşim 21,34, ağ 2,88, envanter 1,63, ekran 35,78,
 getir 178,96, masa 149,65, eski tarayıcı 145,41, T1 HTML 3,84,
 CSS 10,81, T1 ekler 3,73. Üç TSV yeniden üretildi ve birebir eşleşti.
 Lint, 2017 kaynaklı kapı haritası ve 61 yolun kapsam denetimi geçti.
+
+## Ardışık teslim takımları
+
+Spark, 67ee4c16. Her iki koşu öncesinde geçici dizin ve Python
+önbellekleri temizlendi. Yerel komut
+`make -k -j10 --output-sync=target test_tumu_olcum`.
+
+| Koşu | TSİ | Süre | Kapı | Çıkış | Geçici dizin |
+|---|---|---|---:|---:|---|
+| son1 | 08.33–08.56 | 22 dk 43 sn | 264 | 0 | 0 → 0 |
+| son2 | 08.56–09.19 | 22 dk 41 sn | 264 | 0 | 0 → 0 |
+
+Her günlükte 261 köprü testi ve 12 T2 programının her biri tam
+bir kez görüldü. Tablo testinin başarı satırı kaldırılınca teslim
+denetimi iki günlüğü de reddetti. 18 ATLANDI satırı ara takım 5
+ile aynı dağılımda. ARM ağ, x86 boru, çekirdek önbelleği ve toplu
+APIC ile çok süreç süre bütçesi uyarıları görüldü. Tavan değiştirilmedi.
+
+19 Aralık 06.09–09.19 TSİ, yaklaşık 3 saat 10 dakika. 17 ana bölüm
+ve üç ek tamamlandı. Her birinde en az bir olumsuz denetim var.
+Üç zorunlu ara takım geçti, 10. bölümde ilk hata düzeltilip tekrarlandı.
+İki teslim takımı geçti. Sonrasında yalnız bu sonuç notu eklendi.
+[Bulgu ve sınırlar](codex60_bulgular.md) · [T2 belgesi](../../belgeler/Tarayici_T2.md)
