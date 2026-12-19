@@ -73,3 +73,20 @@ QEMU WAV kaydının başındaki sessizliği ayırır, 24001 çerçevenin her
 baytını ve sondaki sessizliği denetler. Kodek fiilleri ve akış
 yazmaçları ayrıca okunur. Geçici çekirdekte yanıt gelmemesi, yüksek DMA
 adresi ve hareketsiz akış sınanır.
+
+## Intel HDMI ve ELD
+
+`ses rapor` ve donanım raporu, adres 2'de Intel kodeği varsa sayısal
+HDMI veya DP pinlerini tarar. Pin Sense hem bağlantı hem geçerli ELD
+bildirmelidir. GET_HDMI_DIP_SIZE ile tampon boyutu, GET_HDMI_ELDD ile
+her baytın geçerlilik biti kontrol edilir. Sürüm 2 temel blokta 20.
+bayttan başlayan 1–16 yazdırılabilir ASCII karakter varsa
+`HDA_ELD 2 pin 6 KEMGU G6` biçiminde bir satır eklenir. Eksik veya
+geçersiz ad gösterilmez. Alanların kaynağı yerel Linux başlıkları
+`include/sound/hda_verbs.h` ve `include/drm/drm_eld.h` dosyalarıdır.
+
+Akış yönlendirme tasarım aşamasındadır. Önce ekran güç alanı ile jak
+değişimleri izlenmeli, ELD ses tanımlayıcılarının izin verdiği bir PCM
+biçimi ve erişilebilir sayısal dönüştürücü seçilmelidir. Kanal haritası
+ve Audio InfoFrame ayarlandıktan sonra ayrı akış açılabilir. Geçerli
+ELD kaybolduğunda akış durdurulmalıdır. Rapor bu ayarları değiştirmez.

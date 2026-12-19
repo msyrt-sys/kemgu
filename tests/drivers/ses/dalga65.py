@@ -68,6 +68,7 @@ def deney(w, hiz, msi='on'):
             assert (0, 2, 0x70610) in fiiller
             assert (0, 2, 0x20000 | mmio(q, sd+18, 'h')) in fiiller
             rapor = c.komut('ses rapor')
+            assert b'HDA_ELD' not in rapor
             assert b'HDA_PIN 3 EAPD yok' in rapor, rapor
             kip = 'MSI' if msi == 'on' else 'yoklama'
             olay = (n+2047)//2048 + 2
@@ -84,10 +85,47 @@ def deney(w, hiz, msi='on'):
     dogrula(yol, hiz, pcm)
 
 
+def eld_yanitlari():
+    # python3 -c 'print(len(b"KEMGU G6"), (16+len(b"KEMGU G6"))//4)'
+    # QEMU'da HDMI yok. Adres 0 gerçek kalır, adres 2 için okuma yanıtları üret.
+    ad = b'KEMGU G6'
+    eld = bytearray(20) + ad
+    eld[0], eld[2], eld[4] = 2 << 3, (len(eld)-4)//4, len(ad) | 0x60
+    tablo = ','.join(map(str, eld))
+    return """
+    eğer adres==2 {
+        eğer no==0 ve fiil==3840 ve veri==0 { ver 0x8086280b; }
+        eğer no==0 ve fiil==3840 ve veri==4 { ver 0x10001; }
+        eğer no==1 ve fiil==3840 ve veri==5 { ver 1; }
+        eğer no==1 ve fiil==3840 ve veri==4 { ver 0x20005; }
+        eğer no>=2 ve no<=6 {
+            eğer fiil==3840 ve veri==9 { ver 0x400200; }
+            eğer fiil==3840 ve veri==12 { ver 0x90; }
+            eğer fiil==3849 {
+                eğer no==2 { ver 0x80000000; }
+                ver 0xc0000000;
+            }
+            eğer fiil==3886 ve veri==8 { ver 64; }
+            eğer fiil==3887 ve veri>=0 ve veri<28 {
+                değişken eld: Dizi<tam32> = [""" + tablo + """];
+                eğer no==3 ve veri==2 { ver 0x80000004; }
+                eğer no==4 ve veri==23 { ver eld[veri] olarak tam64; }
+                eğer no==5 ve veri==20 { ver 0x8000001b; }
+                ver 0x80000000|(eld[veri] olarak tam64);
+            }
+        }
+        ver -1;
+    }
+"""
+
+
 def hata_deneyi(w, derleyici, kaynak):
     # Yalnız geçici çekirdek. 100, 200 ve 300 ms ayrı arıza noktalarıdır.
     kod = kaynak.read_text(encoding='utf-8')
     for eski, yeni in [
+        ('değişken maske: tam32=kem_mmio_oku16(h.bar+14)&32767;',
+         'değişken maske: tam32=(kem_mmio_oku16(h.bar+14)&32767)|4;'),
+        ('h.corb=(h.corb+1)&255;', eld_yanitlari()+'h.corb=(h.corb+1)&255;'),
         ('kem_mmio_yaz16(h.bar+72,h.corb);',
          'güvensiz { eğer değil deneme_sus { kem_mmio_yaz16(h.bar+72,h.corb); } }'),
         ('işlev hda_pcm_sur(', 'küresel değişken deneme_sus: mantıksal=yanlış;\nişlev hda_pcm_sur('),
@@ -118,6 +156,10 @@ def hata_deneyi(w, derleyici, kaynak):
         with (w/'hata.jsonl').open('w', encoding='utf-8') as log, SeriKosucu(hedef, log) as c:
             q.call('cont')
             c.bekle()
+            rapor = c.komut('ses rapor')
+            assert b'HDA_CIKIS 3 2' in rapor, rapor
+            assert [s for s in rapor.splitlines() if s.startswith(b'HDA_ELD')] == [b'HDA_ELD 2 pin 6 KEMGU G6'], rapor
+            print('HDMI ELD beş pin, tek geçerli ad', flush=True)
             for ms, tani in [(100, 'codec zaman asimi'), (200, 'BDL 64 bit DMA gerekli'), (300, 'LPIB sabit')]:
                 r = c.komut(f'ses ton 500 {ms}', sure=5)
                 assert f'HATA HDA_AKIS {tani}\n'.encode() in r, r[-180:]

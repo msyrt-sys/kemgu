@@ -8352,6 +8352,73 @@ küresel değişken ses_ac97_pci: tam32=0;
 
 // Seçilen çıkıştan sonra diğer adaylar da rapora girer. Bir HDMI
 // zaman aşımı seçilmiş analog yolu geçersiz kılmaz.
+// Intel HDA GET_HDMI_ELDD. Geçersiz yanıtın düşük baytını kullanma.
+işlev hda_eld_bayt(h: &değişken HdaHalkalar,pin: tam32,i: tam32) -> tam32 {
+    değişken b: tam64=hda_komut(h,2,pin,0xf2f,i);
+    eğer b<0 veya (b&0x80000000)==0 { ver -1; }
+    ver (b&255) olarak tam32;
+}
+
+// DRM ELD başlığı 4 bayt. Temel blok uzunluğu 32 bitlik sözcük sayısı.
+// MNL bayt 4'ün alt beş biti, ad bayt 20'den başlar.
+işlev hda_eld_ad(h: &değişken HdaHalkalar,pin: tam32) -> metin {
+    değişken algi: tam64=hda_komut(h,2,pin,0xf09,0);
+    eğer algi<0 veya (algi&0xc0000000)!=0xc0000000 { ver ""; }
+    değişken boy: tam64=hda_komut(h,2,pin,0xf2e,8);
+    eğer boy<0 veya (boy&255)<20 { ver ""; }
+    değişken surum: tam32=hda_eld_bayt(h,pin,0);
+    eğer surum<0 veya (surum>>3)!=2 { ver ""; }
+    değişken temel: tam32=hda_eld_bayt(h,pin,2);
+    değişken alan: tam32=hda_eld_bayt(h,pin,4);
+    değişken n: tam32=alan&31;
+    eğer alan<0 veya n<1 veya n>16 veya 20+n>4+4*temel veya (4+4*temel) olarak tam64>(boy&255) { ver ""; }
+    değişken ad: metin="";
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=hda_eld_bayt(h,pin,20+i);
+        // ELD içinden seri konsola denetim karakteri aktarma.
+        eğer c<32 veya c>126 { ver ""; }
+        ad=metin_birlestir(ad,kod_metin(c));
+        i=i+1;
+    }
+    ver ad;
+}
+
+// Yalnız rapor sırasında adres 2'deki Intel kodeği oku. Yönlendirmeyi değiştirme.
+işlev hda_hdmi_raporu(h: &değişken HdaHalkalar,satirlar: Dizi<metin>) {
+    değişken gruplar: tam64=hda_komut(h,2,0,0xf00,4);
+    değişken g: tam32=((gruplar>>16)&255) olarak tam32;
+    değişken son: tam32=g+((gruplar&255) olarak tam32);
+    eğer gruplar<0 veya g<1 veya son>128 { ver; }
+    iken g<son ve değil surucu_init_asim(h.bitis) {
+        değişken tip: tam64=hda_komut(h,2,g,0xf00,5);
+        eğer tip<0 { ver; }
+        eğer (tip&255)==1 {
+            değişken a: tam64=hda_komut(h,2,g,0xf00,4);
+            değişken i: tam32=((a>>16)&255) olarak tam32;
+            değişken bit: tam32=i+((a&255) olarak tam32);
+            eğer a<0 veya i<1 veya bit>128 { ver; }
+            iken i<bit ve değil surucu_init_asim(h.bitis) {
+                değişken w: tam64=hda_komut(h,2,i,0xf00,9);
+                eğer w<0 { ver; }
+                eğer hda_dugum_turu(w)==4 ve (w&512)!=0 {
+                    değişken pin: tam64=hda_komut(h,2,i,0xf00,12);
+                    eğer pin<0 { ver; }
+                    eğer (pin&0x1000080)!=0 {
+                        değişken ad: metin=hda_eld_ad(h,i);
+                        eğer metin_uzunluk(ad)>0 {
+                            değişken s: metin=kd_tamsayi("HDA_ELD 2 pin",i olarak tam64);
+                            dizi_ekle(satirlar,metin_birlestir(metin_birlestir(s," "),ad));
+                        }
+                    }
+                }
+                i=i+1;
+            }
+        }
+        g=g+1;
+    }
+}
+
 işlev hda_adres_raporu(h: &değişken HdaHalkalar,satirlar: Dizi<metin>) {
     değişken maske: tam32=kem_mmio_oku16(h.bar+14)&32767;
     değişken a: tam32=0;
@@ -8364,6 +8431,7 @@ işlev hda_adres_raporu(h: &değişken HdaHalkalar,satirlar: Dizi<metin>) {
             } değilse {
                 s=metin_birlestir(s," yanıt ");
                 dizi_ekle(satirlar,metin_birlestir(s,kd_hex_n(kim,8)));
+                eğer a==2 ve (kim>>16)==0x8086 { hda_hdmi_raporu(h,satirlar); }
             }
         }
         a=a+1;
