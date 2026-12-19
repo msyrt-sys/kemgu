@@ -235,6 +235,34 @@ def denetleyicisiz(w):
     print('KLAVYE16 OK 8042 yok, USB ile giriş', flush=True)
 
 
+def klavyesiz(w):
+    """Ne USB klavye ne 8042: açılış seri konsol girdisiyle sürmeli (G6 SOL, 2026-12-19)."""
+    import socket
+    programlar = {p.name: p.read_bytes() for p in (w / 'kullanici').glob('*.elf')}
+    usb, nvme, sata = imajlar(w, programlar)
+    with boot(w, usb[0], nvme, sata, klavye=None, i8042=False, seri_baglanti=True) as (q, p, seri):
+        wait_for(p, lambda: b'KABUK_HAZIR\n' in seri.read_bytes(), 60)
+        cikti = seri.read_bytes()
+        assert b'KABUK UYARI klavye yok; seri konsol girdisi' in cikti, cikti[-400:]
+        assert b'USB klavye gerekli' not in cikti and b'KABUK HATA' not in cikti, cikti[-400:]
+        with socket.socket(socket.AF_UNIX) as soket:
+            soket.connect(str(w / 'dalga12-uart.sock'))
+            soket.setblocking(False)
+            veri = bytearray()
+
+            def oku():
+                try:
+                    veri.extend(soket.recv(65536))
+                except BlockingIOError:
+                    pass
+                return bytes(veri)
+            for bayt in b'echo serigirdi':
+                soket.sendall(bytes([bayt]))
+            soket.sendall(b'\r')
+            wait_for(p, lambda: b'serigirdi\n' in oku().split(b'echo serigirdi', 1)[-1], 20)
+    print('KLAVYE16 OK klavyesiz, seri konsol girdisi', flush=True)
+
+
 def kos(w, tur, bolum=None):
     dosyalar = {p.name: p.read_bytes() for p in (w / 'kullanici').glob('*.elf')}
     usb, nvme, sata = imajlar(w, dosyalar)
@@ -263,3 +291,4 @@ if __name__ == '__main__':
         kos(args.dizin.resolve(), aygit, args.senaryo)
     if not args.aygit and not args.senaryo:
         denetleyicisiz(args.dizin.resolve())
+        klavyesiz(args.dizin.resolve())
