@@ -1,0 +1,8 @@
+# Dalga 63 · G6 ve Okuyucu T5
+
+Spark, 19.12.2026. Bölüm seçicileri git'in geçici dalsız kopyalarında,
+önceki bölümün commit'ine göre çalışır. İlk taban d1160843.
+
+## 1 · 16.10
+
+QMP ve ESP ile iki x86 derleyicisi geçti. ARM64 iki derleyicide yüksek ve düşük BAR üzerinden 1024 bayt, sıfır yazma ve aygıtsız durum geçti. Üst 32 biti sıfırlayınca BAR geri okuma hatası ve kapı rc 1.

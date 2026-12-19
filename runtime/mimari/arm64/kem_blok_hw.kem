@@ -141,8 +141,23 @@ işlev arm_gc_yurut(bar: tam64,dma: tam64,r: GcIstek) -> GcYanit {
     ver y;
 }
 
+// virt DTB 64 bit PCI penceresi 512 GiB'de başlar. 39 bit VA ile
+// ilk GiB'yi 256 GiB'deki boş L1 girdisinden Device-nGnRnE olarak görürüz.
+sabit ARM_PCI_PA: tam64 = 549755813888;
+sabit ARM_PCI_VA: tam64 = 274877906944;
+çıplak işlev arm_pci_yuksek_esle() -> mantıksal {
+    değişken tcr: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"mrs $0, tcr_el1"# çıktı("=r",&tcr) } }
+    eğer ((tcr>>32)&7)<2 { ver yanlış; }
+    değişken p: tam64=KMMU_L1+kmmu_l1_idx(ARM_PCI_VA)*8;
+    değişken g: tam64=ARM_PCI_PA+1025;
+    eğer kmmu_o64(p)!=0 { ver kmmu_o64(p)==g; }
+    kmmu_y64(p,g); kat_sayfa_yayin(KMMU_L1,ARM_PCI_VA);
+    ver kmmu_o64(p)==g;
+}
 işlev arm_nvme_pci(taban: tam64,bar: tam64) -> sonuç<tam64,metin> {
-    eğer taban%4096!=0 veya bar<0 veya bar%16384!=0 veya bar>4294950912 { ver hata("nvme PCI penceresi"); }
+    eğer taban%4096!=0 veya bar%16384!=0 veya
+        ((bar<0x10000000 veya bar>0x3eff0000-16384) ve (bar<ARM_PCI_PA veya bar>ARM_PCI_PA+KMMU_1GB-16384)) { ver hata("nvme PCI penceresi"); }
     değişken i: tam64 = 0;
     iken i<256 {
         değişken ecam: tam64 = taban+i*4096;
@@ -158,7 +173,15 @@ işlev arm_nvme_pci(taban: tam64,bar: tam64) -> sonuç<tam64,metin> {
                 arm_gc_yaz32(ecam+16,alt); arm_gc_yaz32(ecam+20,ust); arm_gc_yaz32(ecam+4,komut);
                 ver hata("nvme BAR boyutu");
             }
-            arm_gc_yaz32(ecam+16,bar); arm_gc_yaz32(ecam+20,0);
+            eğer bar>=ARM_PCI_PA ve değil arm_pci_yuksek_esle() {
+                arm_gc_yaz32(ecam+16,alt); arm_gc_yaz32(ecam+20,ust); arm_gc_yaz32(ecam+4,komut);
+                ver hata("nvme yuksek BAR eslenemedi");
+            }
+            arm_gc_yaz32(ecam+16,bar&4294967295); arm_gc_yaz32(ecam+20,bar>>32);
+            eğer ((arm_gc_oku32(ecam+16)&4294967280)|(arm_gc_oku32(ecam+20)<<32))!=bar {
+                arm_gc_yaz32(ecam+16,alt); arm_gc_yaz32(ecam+20,ust); arm_gc_yaz32(ecam+4,komut);
+                ver hata("nvme BAR geri okuma");
+            }
             arm_gc_yaz32(ecam+4,komut|6);
             kem_dma_bariyeri();
             ver tamam(i);
@@ -171,12 +194,14 @@ işlev arm_nvme_pci(taban: tam64,bar: tam64) -> sonuç<tam64,metin> {
 işlev arm_nvme_yurut(s: &değişken NvmeDurum,bar: tam64,dma: tam64) -> sonuç<mantıksal,metin> {
     değişken y: GcYanit = gc_bos();
     değişken i: tam32 = 0;
+    değişken va: tam64=bar;
+    eğer bar>=ARM_PCI_PA { va=ARM_PCI_VA+(bar-ARM_PCI_PA); }
     iken i<10000 {
         değişken r: GcIstek = nvme_adim(s,y);
         eşleş r {
             GcIstek::Bitti => { ver tamam(doğru); }
             GcIstek::Hata(e) => { ver hata(e); }
-            _ => { y=arm_gc_yurut(bar,dma,r); }
+            _ => { y=arm_gc_yurut(va,dma,r); }
         }
         i=i+1;
     }

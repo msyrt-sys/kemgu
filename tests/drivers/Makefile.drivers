@@ -3273,3 +3273,11 @@ dalga62-etkilesim:
 	+$(MAKE) -f tests/drivers/Makefile.drivers dalga62-qemu DALGA62_KIP="secim kayit hedef olcek sade"
 dalga62-belge:
 	+$(MAKE) -f tests/drivers/Makefile.drivers dalga62-qemu DALGA62_KIP="ayrinti gecmis yuzer onar kodlama yon odak"
+
+.PHONY: test-dalga63 dalga63-pci _dalga63-pci
+test-drivers: test-dalga63
+test-dalga63: dalga63-pci calistir_dalga27_arm_nvme
+dalga63-pci:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+_dalga63-pci: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools python3 -B tests/qemu/dalga63.py build/$$d pci || exit $$?; done

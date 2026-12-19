@@ -218,8 +218,21 @@ işlev uefi_pci_esle(d: &değişken CerceveAyirici,b: UefiBilgi) -> sonuç<mant�
   değişken i: tam64 = 0;
   iken i < pci_bar_sayi {
    değişken p: tam64 = pci_bar_tablo+i*40; değişken a: tam64 = kem_mmio_oku64(p+24);
-   eğer (kem_mmio_oku64(p+16)&1) == 0 ve a > 0 {
-    eşleş uefi_mmio_esle(d,a,kem_mmio_oku64(p+32)) { hata(e) => { ver hata(e); } tamam(v) => { } }
+   eğer (kem_mmio_oku64(p+16)&1) == 0 ve a != 0 {
+    değişken boy: tam64=kem_mmio_oku64(p+32);
+    eşleş uefi_mmio_esle(d,a,boy) {
+     hata(e) => { bm_yaz(metin_birlestir("PCI BAR eslenemedi ",tam_metin(a))); ver hata(e); }
+     tamam(v) => { }
+    }
+    // Kimlik eşlemesini ve PAT[3] (PCD|PWT) seçimini her 2 MiB yaprakta doğrula.
+    değişken sayfa: tam64=(a/2097152)*2097152;
+    iken sayfa<a+boy {
+     eğer (uefi_yaprak(sayfa)&(4503599627366400|155))!=(sayfa|155) {
+      bm_yaz(metin_birlestir("PCI BAR UC eslenemedi ",tam_metin(sayfa)));
+      ver hata("PCI BAR yapragi");
+     }
+     sayfa=sayfa+2097152;
+    }
     bm_yaz(metin_birlestir("MMIO ",tam_metin(a)));
    }
    i=i+1;

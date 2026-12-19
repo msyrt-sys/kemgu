@@ -1,0 +1,53 @@
+"""G6 için gerçek Q35 aygıtlarını, BAR yapraklarını ve sürücüleri karşılaştır."""
+from pathlib import Path
+import sys
+
+from calisma_dizini import calisma_dizini
+from dalga12_kahin import Console, boot
+from dalga43_surec import CEKIRDEK, cekirdek_derle
+from dalga54_model import tani_disk
+from dalga12_fat import Fat
+from acilis_kaydi import icerik
+from pci16_kahin import dugumler, yaprak
+
+
+def pci(w):
+    usb, nvme, sata = tani_disk(w)
+    # OVMF köprüdeki non-prefetchable pencereyi 32 bitle sınırlar.
+    # Kök NVMe yüksek, köprüdeki ikinci NVMe düşük, virtio BAR4 yüksek.
+    ek = ('-nic', 'none', '-audiodev', 'none,id=s', '-device', 'intel-hda,id=h',
+          '-device', 'hda-duplex,audiodev=s', '-device', 'pcie-root-port,id=r,chassis=1',
+          '-device', 'nvme,id=n,serial=ikincil,bus=r',
+          '-device', 'pcie-root-port,id=r2,chassis=2',
+          '-device', 'virtio-rng-pci,bus=r2,id=v,disable-legacy=on')
+    with boot(w, usb[0], nvme, sata, qemu_ek=ek) as (q, p, ser):
+        c = Console(w, q, p, ser)
+        agac = list(dugumler(q.call('query-pci')[0]['devices']))
+        yuksek = set()
+        for a in agac:
+            for r in a['regions']:
+                adr = r['address']
+                if adr >= 2**32:
+                    assert r['mem_type_64']
+                    for u in (adr, adr + r['size'] - 1):
+                        g = yaprak(c, u)
+                        assert g & 155 == 155 and g >> 21 == u >> 21, (a, r, g)
+                    yuksek.add((a['class_info']['class'], r['prefetch'], bool(a['bus'])))
+        print('QMP yüksek BAR', yuksek, flush=True)
+        assert (0x108, False, False) in yuksek
+        assert any(pref and kopru for _, pref, kopru in yuksek)
+        c.shutdown()
+    satirlar = icerik(Fat(usb[0].read()), 'efi/kemgu/donanim.txt').decode().splitlines()
+    for a in agac:
+        bdf = a['bus']*256 + a['slot']*8 + a['function']
+        if a.get('qdev_id') == 'h' or (not a['bus'] and a['class_info']['class'] == 0x108):
+            assert f'PCI_BAG {bdf} bağlı' in satirlar, [s for s in satirlar if 'BAG' in s]
+    assert any(s.startswith('HDA_CODEC ') for s in satirlar)
+
+
+if __name__ == '__main__':
+    with calisma_dizini(prefix='g6-') as tmp:
+        w = Path(tmp)
+        cekirdek_derle(w, sys.argv[1], CEKIRDEK)
+        pci(w)
+        print('DALGA63 PCI OK', sys.argv[1])
