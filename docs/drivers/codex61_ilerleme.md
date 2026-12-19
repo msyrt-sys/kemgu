@@ -94,3 +94,7 @@ Kart + 272 test, T3 11/11. Geçici dizin 0 → 0. 18 ATLANDI satırı
 ## 17 · Teslim denetimi · 12.18 TSİ
 
 Ara 15 günlüğü geçti. T3 stil satırı çıkartılınca çıkış 1. Diğer kapıların çalıştırdığı 25 doğrulama köprü sayısına eklenmiyor. Lint ve kapsam denetimi geçti. Ek havuzdan sonra iki teslim koşusu ve draft PR.
+
+## Ek 1 · PSF · 12.20 TSİ
+
+Kalın, eğik ve ikisi birlikte. İki QEMU ekranında 56×50 piksel bağımsız PSF hesabıyla aynı. Eğimi sıfırlamak QMP piksel karşılaştırmasını kırdı. Geri alım sonrası C QEMU tekrar geçti.

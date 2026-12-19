@@ -62,7 +62,7 @@ genel işlev zemin_ciz(c: Yuzey, p: Plan, r: Stiller, kay: tam32, yuk: tam32) {
 }
 
 // Mevcut PSF yazı tipi 8×16. Ölçekleme en yakın komşu ile yapılır.
-işlev glif(c: Yuzey, font: PsfFont, h: Harf, y: tam32, renk: tam32) {
+işlev glif(c: Yuzey, font: PsfFont, h: Harf, y: tam32, renk: tam32, egik: mantıksal) {
     değişken no: tam32 = -1;
     eşleş glif_indeksi(font,h.kod) {
         değer(i) => { no = i; }
@@ -74,11 +74,14 @@ işlev glif(c: Yuzey, font: PsfFont, h: Harf, y: tam32, renk: tam32) {
     değişken j: tam32 = 0;
     iken j < boy {
         değişken b: tam32 = font.veri[font.veri_ofseti+no*font.glif_bayt+j*16/boy] olarak tam32;
+        // Üst satırları sağa eğ. Komşu glifin hücresine taşma.
+        değişken fark: tam32 = 0;
+        eğer egik { fark = (boy-1-j)/6; }
         değişken i: tam32 = 0;
-        iken i < a.g {
+        iken i+fark < a.g {
             eğer (b & (128 >> (i*8/a.g))) != 0 {
-                yuzey_yaz(c,a.x+i,y+j,renk);
-                eğer h.kalin ve i+1 < a.g { yuzey_yaz(c,a.x+i+1,y+j,renk); }
+                yuzey_yaz(c,a.x+i+fark,y+j,renk);
+                eğer h.kalin ve i+fark+1 < a.g { yuzey_yaz(c,a.x+i+fark+1,y+j,renk); }
             }
             i = i+1;
         }
@@ -116,7 +119,7 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
                 eğer no >= p.bas ve no < p.son {
                     yuzey_doldur(c,h.alan.x,y,h.alan.g,h.alan.h,0xffe38a); renk = 0;
                 }
-                eğer renk >= 0 { glif(c,font,h,y,renk); adet = adet+1; }
+                eğer renk >= 0 { glif(c,font,h,y,renk,değil metin_esit(r.liste[h.no].alan[5],"normal")); adet = adet+1; }
             }
         }
     }

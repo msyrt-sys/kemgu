@@ -138,3 +138,12 @@ make -k -j10 --output-sync=target test_tumu_olcum
 ile ayrıca sınayın. Bu denetim köprü sonuçlarını kendi başlıkları
 arasında sayar. Başka kapılardaki tekrarlı doğrulamalar bu sayıya
 eklenmez.
+
+## Yazı
+
+Okuyucu depodaki 8×16 PSF gliflerini kullanır. Kalın yazıda bir
+piksel sağa ikinci iz çizilir. İtalik ve eğik yazıda her altı satırda
+bir piksel daha sağa kaydırma uygulanır. İki etki birlikte çalışır
+ve glifler komşu hücreye taşmaz. Orantılı yazı tipi yoktur.
+
+![Kalın ve italik örnekleri](../docs/drivers/dalga56_ekranlar/25_yazi.png)

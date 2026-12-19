@@ -16,7 +16,7 @@ T3['dalga61-envanter'] = [*OKUYUCU['dalga60-envanter'],
                           ('T3 stil ve PNG yeniden üretimi OK$', 1),
                           ('KILAVUZ INDEKS OK [0-9]+ konu$', 1)]
 T3['dalga61-qemu'] = [(f'T3 QEMU build/{der} {kip} OK$', 1)
-                      for kip in ('stil', 'gonder', 'alan', 'resim', 'cerez', 'gezin')
+                      for kip in ('stil', 'gonder', 'alan', 'resim', 'cerez', 'gezin', 'yazi')
                       for der in ('kemgu', 'codegen')]
 
 

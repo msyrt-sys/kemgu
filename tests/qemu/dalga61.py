@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from io import BytesIO
 from PIL import Image
-from psf_kahin import screendump
+from psf_kahin import screendump, font_yukle, glif_ciz
 from bekle import bekle
 from dalga43_tarayici import kos, IP
 from dalga60_ag import Okuyucu
@@ -31,6 +31,9 @@ class Sunucu(Okuyucu):
         self.yanit("<p>POST OK")
 
     def do_GET(self):
+        if self.path == "/yazi":
+            return self.yanit("<p>Okuyucu</p><p><b>Şemsiye</b></p><p><i>Şemsiye</i></p>"
+                              "<p><b><i>Şemsiye</i></b></p>")
         if self.path == "/gezin":
             return self.yanit("<a href='#orta'>Git</a>"+"<p>Bir</p>"*15+
                               "<p id=orta>Orta</p>"+"<p>Iki</p>"*15+
@@ -221,6 +224,28 @@ def gezin(c, git, satir, acik, web, yabanci, ornek):
     assert web.ziyaretler == ["/gezin"] and not acik.ziyaretler and not yabanci.ziyaretler
 
 
+def yazi(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/yazi")
+    _, ppm = satir(3, "Okuyucu", on=0, arka=0xffffff)
+    im = Image.new("RGB", (56, 50), "white")
+    font = font_yukle()
+    for yuk, kalin, egik in [(0, True, False), (17, False, True), (33, True, True)]:
+        for i, harf in enumerate("Şemsiye"):
+            maske = [0]*128
+            glif_ciz(maske, 8, 16, font, 0, 0, ord(harf), 1, 0)
+            for j in range(16):
+                for k in range(8):
+                    if maske[j*8+k]:
+                        x = k + ((15-j)//6 if egik else 0)
+                        for l in range(1+kalin):
+                            if x+l < 8:
+                                im.putpixel((8*i+x+l, yuk+j), (0, 0, 0))
+    with Image.open(ppm) as ekran:
+        assert ekran.crop((88, 164, 144, 214)).tobytes() == im.tobytes()
+    kaydet(ppm, ornek)
+    assert web.ziyaretler == ["/yazi"]
+
+
 def kaydet(ppm, ornek):
     if ornek:
         with Image.open(ppm) as ekran:
@@ -229,7 +254,7 @@ def kaydet(ppm, ornek):
 
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok61-") as td:
-        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim, "cerez": cerez, "gezin": gezin}[kip]
+        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim, "cerez": cerez, "gezin": gezin, "yazi": yazi}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T3 QEMU", derleyici, kip, "OK", flush=True)

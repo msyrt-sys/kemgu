@@ -3246,3 +3246,5 @@ dalga61-envanter: dalga60-envanter
 test-dalga61: dalga61-butce
 dalga61-butce:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_butce_test.kem
+
+DALGA61_QEMU += yazi
