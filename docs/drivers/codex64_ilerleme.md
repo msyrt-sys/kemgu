@@ -17,3 +17,5 @@ Bölüm test komutu `make -f tests/drivers/Makefile.drivers test-dalga64`. Sayı
 - **5** · 26 boş tarama tarifi. Sekiz hedefin birinde kasıtlı hata ile 8/8 çalıştı, rc=2. Tarama üretimi kapatılınca birim testi rc=1. Takım ölçümü aşağıda · Seçici 4 hedef, rc=0 · 18.57
 
 - **6** · İki program × iki derleyici, kapalı 2,254 sn, boş 2,220 sn, isabet 0,291 sn. Aynı boydaki kaynağı değiştirince iki derleyici yeniden üretti. Birleşik girdi anahtardan çıkarılınca yanlış isabet, rc=1 · Seçici 8 hedef, rc=0 · 19.00
+
+- **7** · QMP bağlantısı ve stream yanıtı aynı 10 sn içinde. 7 tur medyan TCG 118→97 ms, ARM KVM 135→133 ms. Beklenen 60 baytın içeriğini kaydırınca paket denetimi kırmızı · Seçici 4 hedef, rc=0 · 19.03

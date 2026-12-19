@@ -143,8 +143,7 @@ def screendump(f, yol, yanit):
     return int(t.group(1)), int(t.group(2)), b[t.end():]
 
 def karsilastir(px, beklenen, gen):
-    # Sağlam karede her renk kanalını C düzeyinde karşılaştır. Farklı karede
-    # aşağıdaki piksel sayımı aynı koordinatı ve gerçek renkleri raporlar.
+    # Her piksel için üç kanalın farkını tek baytta birleştir.
     if len(px) == 3 * len(beklenen):
         try:
             renkler = array('I', beklenen)
@@ -154,9 +153,19 @@ def karsilastir(px, beklenen, gen):
             if sys.byteorder == 'little':
                 renkler.byteswap()
             ham = renkler.tobytes()
-            if (px[0::3] == ham[1::4] and px[1::3] == ham[2::4]
-                    and px[2::3] == ham[3::4] and not any(ham[0::4])):
+            ust = ham[0::4]
+            if px[0::3] == ham[1::4] and px[1::3] == ham[2::4] and px[2::3] == ham[3::4] and ust.count(0) == len(ust):
                 return 0, None
+            # Büyük tamsayılarda XOR ve OR, baytlar arasında taşıma yapmaz.
+            # Beklenenin yüksek baytı sıfır değilse o piksel de farklıdır.
+            maske = int.from_bytes(ust, "little")
+            for kanal in range(3):
+                maske |= (int.from_bytes(px[kanal::3], "little")
+                          ^ int.from_bytes(ham[kanal+1::4], "little"))
+            farklar = maske.to_bytes(len(ust), "little")
+            i = len(ust) - len(farklar.lstrip(b"\0"))
+            gercek = int.from_bytes(px[3*i:3*i+3], "big")
+            return len(ust) - farklar.count(0), (i % gen, i // gen, hex(gercek), hex(beklenen[i]))
     fark = 0; ilk = None
     for i, e in enumerate(beklenen):
         g = (px[3 * i] << 16) | (px[3 * i + 1] << 8) | px[3 * i + 2]

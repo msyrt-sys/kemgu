@@ -91,5 +91,25 @@ class Elf(unittest.TestCase):
                 self.assertEqual(referans, uret(asil, 1, "isabet"))
 
 
+class Piksel(unittest.TestCase):
+    def test_fark(self):
+        from psf_kahin import karsilastir
+        from random import Random
+        rng = Random(64)
+        for n in (1, 7, 128, 3072):
+            ham = rng.randbytes(n * 3)
+            renk = [int.from_bytes(ham[i:i+3], "big") for i in range(0, len(ham), 3)]
+            for bit in (0, 1, 256, 65536, 0xffffff, 1 << 24, 1 << 32, -1):
+                bek = renk.copy()
+                for i in range(n-1, -1, -7):
+                    bek[i] ^= bit
+                fark = [i for i, (a, b) in enumerate(zip(renk, bek)) if a != b]
+                ilk = None
+                if fark:
+                    i = fark[0]
+                    ilk = i % 64, i // 64, hex(renk[i]), hex(bek[i])
+                self.assertEqual(karsilastir(ham, bek, 64), (len(fark), ilk))
+
+
 if __name__ == "__main__":
     unittest.main()
