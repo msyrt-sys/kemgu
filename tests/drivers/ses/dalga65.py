@@ -6,7 +6,7 @@ import struct
 import sys
 import wave
 
-from dalga44_hda_qemu import mmio, qemu_pty, uefi_komutu, SeriKosucu, usb_hazirla
+from dalga44_hda_qemu import cevaplar, mmio, qemu_pty, uefi_komutu, SeriKosucu, usb_hazirla
 from calisma_dizini import calisma_dizini
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 
@@ -57,7 +57,14 @@ def deney(w, hiz, msi='on'):
             assert mmio(q, sd+8, 'w') == 4*8192 and mmio(q, sd+12, 'h') == 3
             assert mmio(q, sd+18, 'h') == (0x4011 if hiz == 44100 else 0x11)
             assert 0 < mmio(q, sd+4, 'w') < 4*8192
+            # CORB fiilleri, RIRB yanıtları ve WAV ayrı kanıtlardır.
+            fiiller = cevaplar(q, bar, w)
+            assert (0, 1, 0x70500) in fiiller
+            assert (0, 3, 0x70740) in fiiller
+            assert (0, 2, 0x70610) in fiiller
+            assert (0, 2, 0x20000 | mmio(q, sd+18, 'h')) in fiiller
             rapor = c.komut('ses rapor')
+            assert b'HDA_PIN 3 EAPD yok' in rapor, rapor
             kip = 'MSI' if msi == 'on' else 'yoklama'
             olay = (n+2047)//2048 + 2
             assert re.search(fr'HDA_AKIS {kip} LPIB [1-9][0-9]* IOC {olay}\n'.encode(), rapor), rapor

@@ -8,3 +8,6 @@ Her seçici önceki bölümün son commit'ini taban alır.
   Seçici 7 hedef, rc=0 · 21.17
 
 - **2** · MSI ve MSI kapalı BCIS yoklaması iki derleyicide geçti. 14 IOC, LPIB ilerledi. Yoklamada olayı ikişer sayınca HDA_AKIS underrun donem kaybi, rc=1.
+  Seçici 5 hedef, rc=0 · 21.21
+
+- **3** · dalga65-ses ve hda_analog_test geçti. D0, DAC, pin ve biçim CORB üzerinden okundu. Pin çıkışı kapatılınca 0x70740 denetimi rc=1. EAPD ve karıştırıcı için fiziksel doğrulama gerekiyor.

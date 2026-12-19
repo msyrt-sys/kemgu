@@ -8222,7 +8222,7 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
     değişken adet: tam32=(aralik&255) olarak tam32;
     eğer aralik<0 veya ilk<1 veya adet<1 veya ilk+adet>128 { ver hiç; }
     değişken agac: Dizi<HdaDugum> = [];
-    değişken sirala: mantıksal=değil giris ve (kimlik>>16)==0x10ec;
+    değişken sirala: mantıksal=değil giris;
     değişken oncelikler: Dizi<tam32> = [];
     değişken pinler: tam32=0;
     değişken daclar: tam32=0;
@@ -8481,6 +8481,10 @@ işlev hda_rapor(satirlar: Dizi<metin>) {
                     değişken yol: metin="HDA_CIKIS";
                     için no: c.yol.dugumler { yol=kd_tamsayi(yol,no olarak tam64); }
                     dizi_ekle(satirlar,yol);
+                    değişken pin: HdaDugum=dizi_al(c.agac,c.yol.pin-c.ilk);
+                    değişken durum: metin=" EAPD yok";
+                    eğer (pin.pin&65536)!=0 { durum=" EAPD destekli"; }
+                    dizi_ekle(satirlar,metin_birlestir(kd_tamsayi("HDA_PIN",pin.no olarak tam64),durum));
                 }
             }
         }
@@ -8498,6 +8502,24 @@ işlev hda_bicim(hiz: tam32) -> tam32 {
     ver HDA_PCM_BICIM;
 }
 
+// Intel HDA §7.3.3.7. Giriş amfisinde indeks bağlantıya aittir.
+// Ofset sıfır dB'dir. Üst sınırı geçme, sessiz bitini temizle.
+işlev hda_amfi_ac(h: &değişken HdaHalkalar,c: HdaCodec,d: HdaDugum,giris: mantıksal,indeks: tam32) -> mantıksal {
+    değişken kaynak: tam32=c.grup;
+    eğer (d.yetenek&8)!=0 { kaynak=d.no; }
+    değişken param: tam32=18;
+    değişken fiil: tam32=944;
+    eğer giris {
+        eğer indeks<0 veya indeks>15 { ver yanlış; }
+        param=13; fiil=880|indeks;
+    }
+    değişken amp: tam64=hda_komut(h,c.adres,kaynak,3840,param);
+    eğer amp<0 { ver yanlış; }
+    değişken kazanc: tam64=amp&127;
+    eğer kazanc>((amp>>8)&127) { kazanc=(amp>>8)&127; }
+    ver hda_komut(h,c.adres,d.no,fiil,kazanc olarak tam32)>=0;
+}
+
 işlev hda_codec_cal(h: &değişken HdaHalkalar, c: HdaCodec, hiz: tam32) -> mantıksal {
     değişken codec: tam32=c.adres;
     değişken pin: tam32=c.yol.pin;
@@ -8507,21 +8529,28 @@ işlev hda_codec_cal(h: &değişken HdaHalkalar, c: HdaCodec, hiz: tam32) -> man
     için no: c.yol.dugumler {
         değişken d: HdaDugum=dizi_al(c.agac,no-c.ilk);
         eğer (d.yetenek&1024)!=0 ve hda_komut(h,codec,no,1797,0)<0 { ver yanlış; }
-        eğer i<dizi_boyut(c.yol.secimler) ve dizi_boyut(d.baglar)>1 {
-            eğer hda_komut(h,codec,no,1793,dizi_al(c.yol.secimler,i))<0 { ver yanlış; }
+        eğer i<dizi_boyut(c.yol.secimler) {
+            değişken secim: tam32=dizi_al(c.yol.secimler,i);
+            // Karıştırıcının seçim yazmacı yok, ilgili girişin sesini aç.
+            eğer hda_dugum_turu(d.yetenek)!=2 ve dizi_boyut(d.baglar)>1 {
+                eğer hda_komut(h,codec,no,1793,secim)<0 { ver yanlış; }
+            }
+            eğer (d.yetenek&2)!=0 ve değil hda_amfi_ac(h,c,d,doğru,secim) { ver yanlış; }
         }
-        eğer (d.yetenek&4)!=0 {
-            değişken kaynak: tam32=c.grup;
-            eğer (d.yetenek&8)!=0 { kaynak=no; }
-            değişken amp: tam64=hda_komut(h,codec,kaynak,3840,18);
-            eğer amp<0 { ver yanlış; }
-            eğer hda_komut(h,codec,no,944,(amp&127) olarak tam32)<0 { ver yanlış; }
-        }
+        eğer (d.yetenek&4)!=0 ve değil hda_amfi_ac(h,c,d,yanlış,0) { ver yanlış; }
         i=i+1;
     }
     değişken d: HdaDugum=dizi_al(c.agac,pin-c.ilk);
-    eğer (d.pin&65536)!=0 ve hda_komut(h,codec,pin,1804,2)<0 { ver yanlış; }
-    ver hda_komut(h,codec,pin,1799,64)>=0 ve
+    değişken ayar: tam64=hda_komut(h,codec,pin,3868,0);
+    eğer ayar<0 { ver yanlış; }
+    değişken etkin: tam32=64;
+    eğer ((ayar>>20)&15)==2 ve (d.pin&8)!=0 { etkin=192; }
+    eğer (d.pin&65536)!=0 {
+        // EAPD açılırken BTL ve kanal takası korunur.
+        değişken eski: tam64=hda_komut(h,codec,pin,3852,0);
+        eğer eski<0 veya hda_komut(h,codec,pin,1804,((eski&5)|2) olarak tam32)<0 { ver yanlış; }
+    }
+    ver hda_komut(h,codec,pin,1799,etkin)>=0 ve
         hda_komut(h,codec,dac,512,hda_bicim(hiz))>=0 ve
         hda_komut(h,codec,dac,1798,16)>=0;
 }
