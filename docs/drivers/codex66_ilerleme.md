@@ -10,3 +10,10 @@ etiket ve AEAD tel biçimi ortak modüle taşındı. RFC 8439 §2.3–2.8,
 TLS ve SSH şifre testleri iki derleyicide geçti. Sayaç +1 mutasyonu
 ilk vektörü kırdı (çalıştırma rc=1).
 Seçici 139 hedef, rc=0 · 23.59
+
+## 2. HKDF ve eşitlik
+
+RFC 5869 A.1–3 ara ve son değerleri, SHA-256 abc, farklı boy,
+ilk/orta/son bayt, 8161 bayt reddi ve yapı denetimi geçti.
+Fark birikimini silince çalıştırma rc=7, erken dönüş eklenince yapı rc=1.
+Vektör testleri artık ağ köprüsünün otomatik listesinde.
