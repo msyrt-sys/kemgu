@@ -37,3 +37,5 @@ Bu koşumda bütçe uyarıları vardı. Tavanlar değişmedi. İkinci tam
   Seçici bf7fe11d · 3 hedef, rc=0 · 01.21
 - **11** · dnsmasq --test örnek bloğu kabul etti. BOOT_ORDER içinden ağ seçeneği kaldırılınca rc=1. Hizmet açılmadı.
   Seçici 410e2006 · 2 hedef, rc=0 · 01.24
+- **12** · Takımda calistir_rpi. İki derleyicide seri baytlar birebir, SD komut izi ve GPIO doğrulandı. Çoklu PL011, eksik DTB, kapalı UART, yanlış kart denendi. 128 MiB imajın tamamı ve DTB rezervasyon sınırları denetlendi. Boş glif, yanlış PLATFORM, ATAG, baud böleni ve bölüm dışındaki son bayt ayrı ayrı kırmızı. SCB boyu ve VL805 hata yolları denetlendi.
+  Seçici 479c75c8 · 3 hedef, rc=0 · 01.25
