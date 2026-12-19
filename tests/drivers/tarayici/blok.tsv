@@ -1,0 +1,72 @@
+<p>	p{width:auto;margin:8px auto;padding:0px;border:0px solid}	6,31,201,17|6,31,201,17
+<p>	p{width:auto;margin:8px auto;padding:0px;border:2px solid}	6,31,201,21|8,33,197,17
+<p>	p{width:auto;margin:8px auto;padding:7px;border:0px solid}	6,31,201,31|13,38,187,17
+<p>	p{width:auto;margin:8px auto;padding:7px;border:2px solid}	6,31,201,35|15,40,183,17
+<p>	p{width:auto;margin:8px auto;padding:13px;border:0px solid}	6,31,201,43|19,44,175,17
+<p>	p{width:auto;margin:8px auto;padding:13px;border:2px solid}	6,31,201,47|21,46,171,17
+<p>	p{width:auto;margin:8px 3px 2px 4px;padding:0px;border:0px solid}	10,31,194,17|10,31,194,17
+<p>	p{width:auto;margin:8px 3px 2px 4px;padding:0px;border:2px solid}	10,31,194,21|12,33,190,17
+<p>	p{width:auto;margin:8px 3px 2px 4px;padding:7px;border:0px solid}	10,31,194,31|17,38,180,17
+<p>	p{width:auto;margin:8px 3px 2px 4px;padding:7px;border:2px solid}	10,31,194,35|19,40,176,17
+<p>	p{width:auto;margin:8px 3px 2px 4px;padding:13px;border:0px solid}	10,31,194,43|23,44,168,17
+<p>	p{width:auto;margin:8px 3px 2px 4px;padding:13px;border:2px solid}	10,31,194,47|25,46,164,17
+<p>	p{width:auto;margin:8px 5px 2px auto;padding:0px;border:0px solid}	6,31,196,17|6,31,196,17
+<p>	p{width:auto;margin:8px 5px 2px auto;padding:0px;border:2px solid}	6,31,196,21|8,33,192,17
+<p>	p{width:auto;margin:8px 5px 2px auto;padding:7px;border:0px solid}	6,31,196,31|13,38,182,17
+<p>	p{width:auto;margin:8px 5px 2px auto;padding:7px;border:2px solid}	6,31,196,35|15,40,178,17
+<p>	p{width:auto;margin:8px 5px 2px auto;padding:13px;border:0px solid}	6,31,196,43|19,44,170,17
+<p>	p{width:auto;margin:8px 5px 2px auto;padding:13px;border:2px solid}	6,31,196,47|21,46,166,17
+<p>	p{width:50%;margin:8px auto;padding:0px;border:0px solid}	56,31,100,17|56,31,100,17
+<p>	p{width:50%;margin:8px auto;padding:0px;border:2px solid}	54,31,104,21|56,33,100,17
+<p>	p{width:50%;margin:8px auto;padding:7px;border:0px solid}	49,31,114,31|56,38,100,17
+<p>	p{width:50%;margin:8px auto;padding:7px;border:2px solid}	47,31,118,35|56,40,100,17
+<p>	p{width:50%;margin:8px auto;padding:13px;border:0px solid}	43,31,126,43|56,44,100,17
+<p>	p{width:50%;margin:8px auto;padding:13px;border:2px solid}	41,31,130,47|56,46,100,17
+<p>	p{width:50%;margin:8px 3px 2px 4px;padding:0px;border:0px solid}	10,31,100,17|10,31,100,17
+<p>	p{width:50%;margin:8px 3px 2px 4px;padding:0px;border:2px solid}	10,31,104,21|12,33,100,17
+<p>	p{width:50%;margin:8px 3px 2px 4px;padding:7px;border:0px solid}	10,31,114,31|17,38,100,17
+<p>	p{width:50%;margin:8px 3px 2px 4px;padding:7px;border:2px solid}	10,31,118,35|19,40,100,17
+<p>	p{width:50%;margin:8px 3px 2px 4px;padding:13px;border:0px solid}	10,31,126,43|23,44,100,17
+<p>	p{width:50%;margin:8px 3px 2px 4px;padding:13px;border:2px solid}	10,31,130,47|25,46,100,17
+<p>	p{width:50%;margin:8px 5px 2px auto;padding:0px;border:0px solid}	102,31,100,17|102,31,100,17
+<p>	p{width:50%;margin:8px 5px 2px auto;padding:0px;border:2px solid}	98,31,104,21|100,33,100,17
+<p>	p{width:50%;margin:8px 5px 2px auto;padding:7px;border:0px solid}	88,31,114,31|95,38,100,17
+<p>	p{width:50%;margin:8px 5px 2px auto;padding:7px;border:2px solid}	84,31,118,35|93,40,100,17
+<p>	p{width:50%;margin:8px 5px 2px auto;padding:13px;border:0px solid}	76,31,126,43|89,44,100,17
+<p>	p{width:50%;margin:8px 5px 2px auto;padding:13px;border:2px solid}	72,31,130,47|87,46,100,17
+<p>	p{width:62px;margin:8px auto;padding:0px;border:0px solid}	75,31,62,17|75,31,62,17
+<p>	p{width:62px;margin:8px auto;padding:0px;border:2px solid}	73,31,66,21|75,33,62,17
+<p>	p{width:62px;margin:8px auto;padding:7px;border:0px solid}	68,31,76,31|75,38,62,17
+<p>	p{width:62px;margin:8px auto;padding:7px;border:2px solid}	66,31,80,35|75,40,62,17
+<p>	p{width:62px;margin:8px auto;padding:13px;border:0px solid}	62,31,88,43|75,44,62,17
+<p>	p{width:62px;margin:8px auto;padding:13px;border:2px solid}	60,31,92,47|75,46,62,17
+<p>	p{width:62px;margin:8px 3px 2px 4px;padding:0px;border:0px solid}	10,31,62,17|10,31,62,17
+<p>	p{width:62px;margin:8px 3px 2px 4px;padding:0px;border:2px solid}	10,31,66,21|12,33,62,17
+<p>	p{width:62px;margin:8px 3px 2px 4px;padding:7px;border:0px solid}	10,31,76,31|17,38,62,17
+<p>	p{width:62px;margin:8px 3px 2px 4px;padding:7px;border:2px solid}	10,31,80,35|19,40,62,17
+<p>	p{width:62px;margin:8px 3px 2px 4px;padding:13px;border:0px solid}	10,31,88,43|23,44,62,17
+<p>	p{width:62px;margin:8px 3px 2px 4px;padding:13px;border:2px solid}	10,31,92,47|25,46,62,17
+<p>	p{width:62px;margin:8px 5px 2px auto;padding:0px;border:0px solid}	140,31,62,17|140,31,62,17
+<p>	p{width:62px;margin:8px 5px 2px auto;padding:0px;border:2px solid}	136,31,66,21|138,33,62,17
+<p>	p{width:62px;margin:8px 5px 2px auto;padding:7px;border:0px solid}	126,31,76,31|133,38,62,17
+<p>	p{width:62px;margin:8px 5px 2px auto;padding:7px;border:2px solid}	122,31,80,35|131,40,62,17
+<p>	p{width:62px;margin:8px 5px 2px auto;padding:13px;border:0px solid}	114,31,88,43|127,44,62,17
+<p>	p{width:62px;margin:8px 5px 2px auto;padding:13px;border:2px solid}	110,31,92,47|125,46,62,17
+<p>	p{width:400px;margin:8px auto;padding:0px;border:0px solid}	6,31,201,17|6,31,201,17
+<p>	p{width:400px;margin:8px auto;padding:0px;border:2px solid}	6,31,201,21|8,33,197,17
+<p>	p{width:400px;margin:8px auto;padding:7px;border:0px solid}	6,31,201,31|13,38,187,17
+<p>	p{width:400px;margin:8px auto;padding:7px;border:2px solid}	6,31,201,35|15,40,183,17
+<p>	p{width:400px;margin:8px auto;padding:13px;border:0px solid}	6,31,201,43|19,44,175,17
+<p>	p{width:400px;margin:8px auto;padding:13px;border:2px solid}	6,31,201,47|21,46,171,17
+<p>	p{width:400px;margin:8px 3px 2px 4px;padding:0px;border:0px solid}	10,31,194,17|10,31,194,17
+<p>	p{width:400px;margin:8px 3px 2px 4px;padding:0px;border:2px solid}	10,31,194,21|12,33,190,17
+<p>	p{width:400px;margin:8px 3px 2px 4px;padding:7px;border:0px solid}	10,31,194,31|17,38,180,17
+<p>	p{width:400px;margin:8px 3px 2px 4px;padding:7px;border:2px solid}	10,31,194,35|19,40,176,17
+<p>	p{width:400px;margin:8px 3px 2px 4px;padding:13px;border:0px solid}	10,31,194,43|23,44,168,17
+<p>	p{width:400px;margin:8px 3px 2px 4px;padding:13px;border:2px solid}	10,31,194,47|25,46,164,17
+<p>	p{width:400px;margin:8px 5px 2px auto;padding:0px;border:0px solid}	6,31,196,17|6,31,196,17
+<p>	p{width:400px;margin:8px 5px 2px auto;padding:0px;border:2px solid}	6,31,196,21|8,33,192,17
+<p>	p{width:400px;margin:8px 5px 2px auto;padding:7px;border:0px solid}	6,31,196,31|13,38,182,17
+<p>	p{width:400px;margin:8px 5px 2px auto;padding:7px;border:2px solid}	6,31,196,35|15,40,178,17
+<p>	p{width:400px;margin:8px 5px 2px auto;padding:13px;border:0px solid}	6,31,196,43|19,44,170,17
+<p>	p{width:400px;margin:8px 5px 2px auto;padding:13px;border:2px solid}	6,31,196,47|21,46,166,17

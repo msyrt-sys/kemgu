@@ -15,3 +15,7 @@ T1 görünürlük çıktısından anonim bloklar, liste imi ve inline-block. 13 
 ## 2 · Kutu dökümü · 06.15
 
 Python ile üç kardeşin 5³ görünümünün tümü üretildi. dalga60-kutu iki araçta 125/125. İm koşulunu ters çevirmek ilk list-item örneğinde çıkış 3 verdi.
+
+## 3 · Blok ölçüleri · 06.16
+
+İç ve dış x,y,w,h dökümleri iki araçta 72/72. Yüzde, taşma, 2 ve 4 kenar, otomatik pay ve dikey birleşme. Merkezde 2 yerine 3 böleni çıkış 3. Sıfır tavan kaydı eklendi.

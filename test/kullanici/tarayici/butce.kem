@@ -1,0 +1,5 @@
+// Okuyucu T2. Yerleşimde bütün uzaklıklar tam piksel.
+genel sabit EN: tam32 = 4096;
+genel sabit BOY: tam32 = 65536;
+genel sabit PUNTO: tam32 = 64;
+genel sabit GLIF: tam32 = 32768;
