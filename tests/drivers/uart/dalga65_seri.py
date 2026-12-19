@@ -1,0 +1,49 @@
+"""Klavye olmadan seri soketten kabuk düzenleme ve çıktı denetimi."""
+from pathlib import Path
+import subprocess
+import sys
+
+from dalga36_seri_qemu import bekle, qmp_baglan, HAZIR
+from dalga36_pty_qemu import uefi_komutu, usb_hazirla
+from calisma_dizini import calisma_dizini
+from dalga43_surec import CEKIRDEK, cekirdek_derle
+
+
+def seri_dene(w):
+    esp, _ = usb_hazirla(w, {})
+    soket = w/'sol.sock'
+    komut = ['qemu-system-x86_64', *uefi_komutu(w), '-no-reboot', '-nic', 'none',
+             '-device', 'qemu-xhci,id=x', '-drive', f'file={esp.disk},if=none,id=boot,format=raw',
+             '-device', 'usb-storage,bus=x.0,drive=boot,bootindex=1',
+             '-serial', f'unix:{soket},server=on,wait=on']
+    with (w/'sol.log').open('wb') as log, (w/'sol-qemu.log').open('wb') as hata:
+        p = subprocess.Popen(komut, stdout=hata, stderr=hata)
+        try:
+            with qmp_baglan(soket, p) as bag:
+                bekle(bag, log, HAZIR)
+
+                def gonder(veri, beklenen):
+                    bag.sendall(veri)
+                    r = bekle(bag, log, HAZIR, 12)
+                    assert beklenen in r and b'HATA ' not in r, r[-300:]
+                    return r
+
+                gonder(b'echo XY\x08\x7fiki\r', b'\niki\n')
+                gonder(b'echo sil\x15echo kalan\r', b'\nkalan\n')
+                assert b'\nsil\n' not in gonder(b'echo sil\x03', b'^C')
+                gonder(b'\x1b[A\r', b'\nkalan\n')
+                gonder(b'echo yeni\x1b[A\x1b[B\r', b'\nyeni\n')
+                gonder(b'echo ac\x1b[Db\x1b[C!\r', b'\nabc!\n')
+                r = gonder(b'ech\t sekme\r', b'\nsekme\n')
+                assert b'\x1b[2K> echo\r' in r, r
+                print('SOL tuşları OK', flush=True)
+        finally:
+            p.terminate()
+            p.wait(timeout=10)
+
+
+if __name__ == '__main__':
+    with calisma_dizini(prefix='sol65-') as tmp:
+        w = Path(tmp)
+        cekirdek_derle(w, sys.argv[1], CEKIRDEK)
+        seri_dene(w)

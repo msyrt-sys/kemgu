@@ -17,3 +17,6 @@ Her seçici önceki bölümün son commit'ini taban alır.
   Seçici 5 hedef, rc=0 · 21.25
 
 - **5** · İki derleyici ve QEMU ile geçici çekirdekte CORB bildirimini, RUN yazısını ve 64OK koşulunu ayrı sınadım. Üç tanıdan sonra aynı oturumda 19.200 çerçeve çaldı. 32 bit sınırını kaldırınca adres deneyi rc=1.
+  Seçici 5 hedef, rc=0 · 21.27
+
+- **6** · Seri soket, VGA kapalı. C ve self-host ile BS, DEL, Ctrl+C, Ctrl+U, CSI geçmiş ve taslak, sol/sağ ve Tab yankısı geçti. 21 yerine 23 ile satır silinmedi, rc=1.

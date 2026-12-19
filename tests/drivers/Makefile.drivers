@@ -3323,3 +3323,10 @@ dalga65-ses:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga65-ses
 _dalga65-ses: $(X86_KAHIN_ON)
 	@for d in kemgu codegen; do python3 -B tests/drivers/ses/dalga65.py build/$$d || exit $$?; done
+
+.PHONY: dalga65-seri _dalga65-seri
+test-dalga65: dalga65-seri
+dalga65-seri:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga65-seri
+_dalga65-seri: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do python3 -B tests/drivers/uart/dalga65_seri.py build/$$d || exit $$?; done

@@ -29,7 +29,10 @@ kapalı olarak açın. EFI Sistem Bölümü'ndeki `KEMGU/AYAR.TXT` dosyasında
 `seri_port` ondalık port adresini, `seri_hiz` baud hızını seçer. Örneğin
 COM2 adresi 760'tır. `KABUK_HAZIR` satırından sonra kabuk komut alır.
 Yazdığınız satırı ok tuşlarıyla düzenleyebilir, istemde Ctrl+C ile
-temizleyebilirsiniz. Seri konsol UTF-8 Türkçe metni alır ve yazar.
+iptal edebilirsiniz. Ctrl+U geçmişi koruyarak satırı temizler.
+Geri silme için BS veya DEL, komut ve yol tamamlama için Tab,
+geçmiş ve taslak arasında geçiş için yukarı ve aşağı okları kullanın.
+Seri konsol UTF-8 Türkçe metni alır ve yazar.
 
 x86 UEFI menüsünde **5** tuşu çekirdek konsolunu sırayla otomatik
 (COM ve PCI), yalnız COM1, yalnız PCI seri veya kapalı yapar. Enter
@@ -3790,7 +3793,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. ps -kaynak CPU süresini, bellek baytını, açık tanıtıcıları ve ağırlığı ekler (x86). |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
-| `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; USB üzerinden, seri dosya &lt;yol&gt; yerleşik seri konsoldan aktarır. |
+| `seri` | Konsolda Ctrl+U satırı temizler, Ctrl+C iptal eder, Tab tamamlar. seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; USB üzerinden, seri dosya &lt;yol&gt; yerleşik seri konsoldan aktarır. |
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
