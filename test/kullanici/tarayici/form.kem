@@ -30,11 +30,12 @@ işlev icerigi(d: Belge, no: tam32) -> metin {
     ver s;
 }
 
-işlev secenekler(d: Belge, a: &değişken AlanDurumu) {
+işlev secenekler(d: Belge, a: &değişken AlanDurumu) -> mantıksal {
     değişken i: tam32 = a.no+1;
-    iken i < dizi_boyut(d.agac) ve d.agac[i].kat > d.agac[a.no].kat ve dizi_boyut(a.secenek) < FORM_SECENEK {
+    iken i < dizi_boyut(d.agac) ve d.agac[i].kat > d.agac[a.no].kat {
         değişken x: Belirtec = d.agac[i].et;
         eğer metin_esit(x.ad,"option") ve bul(x,"disabled") < 0 {
+            eğer dizi_boyut(a.secenek) >= FORM_SECENEK { ver yanlış; }
             değişken s: metin = icerigi(d,i);
             değişken v: metin = s;
             eğer bul(x,"value") >= 0 { v = nitelik(x,"value"); }
@@ -43,6 +44,7 @@ işlev secenekler(d: Belge, a: &değişken AlanDurumu) {
         }
         i = i+1;
     }
+    ver doğru;
 }
 
 genel işlev formlar(d: Belge) -> Formlar {
@@ -68,7 +70,7 @@ genel işlev formlar(d: Belge) -> Formlar {
                 id:nitelik(x.et,"id"), deger:v, etiket:baslik, isaret:bul(x.et,"checked") >= 0,
                 odaklanir:değil metin_esit(tur,"hidden") ve bul(x.et,"hidden") < 0,
                 kod:[], boy:0, imlec:0, secenek:[], baslik:[], secim:0 };
-            eğer metin_esit(tur,"select") { secenekler(d,&değişken a); }
+            eğer metin_esit(tur,"select") ve değil secenekler(d,&değişken a) { f.tani = f.tani+1; }
             eğer biri(tur,"text password textarea") {
                 değişken k: Dizi<tam32> = kodlar(baytlar(v));
                 iken a.boy < dizi_boyut(k) ve a.boy < FORM_YAZI {

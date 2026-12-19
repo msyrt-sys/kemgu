@@ -48,7 +48,10 @@ genel işlev resim_coz(b: Dizi<dtam8>, no: tam32) -> sonuç<Resim,metin> {
 }
 
 genel işlev olcu(s: metin, varsayilan: tam32) -> tam32 {
-    eğer metin_uzunluk(s) == 0 { ver varsayilan; }
+    eğer metin_uzunluk(s) == 0 {
+        eğer varsayilan > RESIM_KENAR { ver 0; }
+        ver varsayilan;
+    }
     değişken i: tam32 = 0;
     değişken n: tam32 = 0;
     iken i < metin_uzunluk(s) {

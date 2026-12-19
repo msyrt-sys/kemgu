@@ -1,0 +1,25 @@
+kullan test::kullanici::tarayici::form::{ Formlar, formlar };
+kullan test::kullanici::tarayici::gonder::{ gonder };
+kullan test::kullanici::tarayici::dom::{ belge, Belge };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::butce::{ FORM_ADET, FORM_SECENEK, RESIM_KENAR };
+kullan test::kullanici::tarayici::resim::{ olcu };
+
+işlev main() -> tam32 {
+    değişken s: metin = "<form><select name=x>";
+    değişken i: tam32 = 0;
+    iken i < FORM_SECENEK { s = metin_birlestir(s,"<option>a</option>"); i = i+1; }
+    değişken f: Formlar = formlar(belge(baytlar(s)));
+    eğer f.tani != 0 veya dizi_boyut(f.alan[0].secenek) != FORM_SECENEK { ver 1; }
+    değişken d: Belge = belge(baytlar(metin_birlestir(s,"<option selected>b</option>")));
+    f = formlar(d);
+    eğer f.tani == 0 { ver 2; }
+    f.odak = 0;
+    eşleş gonder(d,f,"https://a/",yanlış) { hata(e)=>{} tamam(v)=>{ver 3;} }
+    i = 0; s = "<form>";
+    iken i <= FORM_ADET { s = metin_birlestir(s,"<input>"); i = i+1; }
+    f = formlar(belge(baytlar(s)));
+    eğer f.tani == 0 veya dizi_boyut(f.alan) != FORM_ADET { ver 4; }
+    eğer olcu("",RESIM_KENAR) != RESIM_KENAR veya olcu("",RESIM_KENAR+1) != 0 { ver 5; }
+    ver 0;
+}

@@ -63,3 +63,7 @@ Kart + 271 test, T3 10/10. Geçici dizin 0 → 0. 18 ATLANDI satırı
 ## 11 · Sıfır tavan · 11.27 TSİ
 
 İki lexer 22 tarayıcı dosyasında 0 blok buldu. Envanteri çift yönlü karşılaştırdım. Çerez tavanını 1 yapma mutasyonu reddedildi. T1–T3 belge tabloları ve kılavuz geçti.
+
+## 12 · Bütçe ve sınır ilişkileri · 11.29 TSİ
+
+Tablolar, 22.844 bayt azami paket, arama belleği, resim ve seçim sınırları denetlendi. Bir fazla seçenek kabul edilince çıkış 2. Köprü 272 geçti.

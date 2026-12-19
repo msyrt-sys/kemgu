@@ -3240,3 +3240,8 @@ DALGA61_QEMU += gezin
 test-dalga61: dalga61-envanter
 dalga61-envanter: dalga60-envanter
 	@python3 -B tools/codex/dalga32_kilavuz_indeks.py
+
+.PHONY: dalga61-butce
+test-dalga61: dalga61-butce
+dalga61-butce:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_butce_test.kem
