@@ -1,5 +1,7 @@
 // Her düğümün başında kökten uzaklığı var. Ayrı head ve body
 // geçişleri, önceden ayrılan iki düğümü belge sırasına koyar.
+kullan test::kullanici::tarayici::css::{ kucuk };
+kullan test::kullanici::tarayici::html::{ nitelik };
 kullan test::kullanici::tarayici::dom::{ Belge, Dugum };
 
 genel işlev satir(x: Dugum) -> metin {
@@ -10,7 +12,9 @@ genel işlev satir(x: Dugum) -> metin {
     s = metin_birlestir(s,metin_birlestir("<",x.et.ad));
     için a: x.et.alanlar {
         s = metin_birlestir(s,metin_birlestir(" ",a.ad));
-        s = metin_birlestir(s,metin_birlestir("=",a.icerik));
+        değişken v: metin = a.icerik;
+        eğer metin_esit(x.et.ad,"input") ve metin_esit(a.ad,"value") ve metin_esit(kucuk(nitelik(x.et,"type")),"password") { v = "***"; }
+        s = metin_birlestir(s,metin_birlestir("=",v));
     }
     ver metin_birlestir(s,">");
 }

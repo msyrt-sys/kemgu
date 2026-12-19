@@ -17,3 +17,7 @@ ardışık teslim takımı çalıştırılacak.
 ## 3 · Stil dayanıklılığı · 10.21 TSİ
 
 61003 tohumu, 5.000 belge, büyük gövde ve binlerce kural. İç içe at kuralları sayılıyor. Sayacı sıfırlamak çıkış 3. İki derleyici ve köprü 264 geçti.
+
+## 4 · Form alanları · 10.23 TSİ
+
+10 alan, odak, etiket, imleç, silme, seçim ve sınır testleri. Yıldız yerine A yazdırma çıkış 6. Parola DOM dökümünde maskeli. İki derleyici, envanter ve köprü 265 geçti. Seri çıktı ve ekran bölüm 6 kapsamında.

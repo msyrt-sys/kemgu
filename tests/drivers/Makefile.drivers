@@ -3190,3 +3190,8 @@ _dalga61-qemu: $(X86_KAHIN_ON)
 test-dalga61: dalga61-bulanik
 dalga61-bulanik:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_bulanik_test.kem
+
+.PHONY: dalga61-form
+test-dalga61: dalga61-form
+dalga61-form:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_form_test.kem

@@ -1,0 +1,184 @@
+// Düzenleme sırasında yalnız önceden ayrılmış kod noktaları değişir.
+// Tuş olayının geçici bölgesinden sayfaya metin taşınmaz.
+kullan test::kullanici::tarayici::dom::{ Belge, biri };
+kullan test::kullanici::tarayici::html::{ Belirtec, nitelik, bul };
+kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar };
+kullan test::kullanici::tarayici::css::{ kucuk };
+kullan test::kullanici::tarayici::butce::{ FORM_ADET, FORM_YAZI, FORM_SECENEK };
+
+genel yapı AlanDurumu {
+    genel no: tam32; genel form: tam32; genel tur: metin; genel ad: metin;
+    genel id: metin; genel deger: metin; genel etiket: metin;
+    genel isaret: mantıksal; genel odaklanir: mantıksal;
+    genel kod: Dizi<tam32>; genel boy: tam32; genel imlec: tam32;
+    genel secenek: Dizi<metin>; genel baslik: Dizi<metin>; genel secim: tam32;
+}
+genel yapı Formlar { genel alan: Dizi<AlanDurumu>; genel odak: tam32; genel tani: tam32; }
+
+genel işlev bos_form() -> Formlar {
+    ver Formlar { alan:[], odak:-1, tani:0 };
+}
+
+işlev icerigi(d: Belge, no: tam32) -> metin {
+    değişken s: metin = "";
+    değişken j: tam32 = no+1;
+    iken j < dizi_boyut(d.agac) ve d.agac[j].kat > d.agac[no].kat {
+        eğer metin_esit(d.agac[j].et.ad,"option") { ver s; }
+        eğer metin_esit(d.agac[j].et.ad,"") { s = metin_birlestir(s,d.agac[j].et.yazi); }
+        j = j+1;
+    }
+    ver s;
+}
+
+işlev secenekler(d: Belge, a: &değişken AlanDurumu) {
+    değişken i: tam32 = a.no+1;
+    iken i < dizi_boyut(d.agac) ve d.agac[i].kat > d.agac[a.no].kat ve dizi_boyut(a.secenek) < FORM_SECENEK {
+        değişken x: Belirtec = d.agac[i].et;
+        eğer metin_esit(x.ad,"option") ve bul(x,"disabled") < 0 {
+            değişken s: metin = icerigi(d,i);
+            değişken v: metin = s;
+            eğer bul(x,"value") >= 0 { v = nitelik(x,"value"); }
+            eğer bul(x,"selected") >= 0 { a.secim = dizi_boyut(a.secenek); }
+            dizi_ekle(a.secenek,v); dizi_ekle(a.baslik,s);
+        }
+        i = i+1;
+    }
+}
+
+genel işlev formlar(d: Belge) -> Formlar {
+    değişken f: Formlar = bos_form();
+    değişken i: tam32 = 0;
+    için x: d.agac {
+        eğer biri(x.et.ad,"input textarea select button") ve bul(x.et,"disabled") < 0 {
+            eğer dizi_boyut(f.alan) >= FORM_ADET { f.tani = f.tani+1; ver f; }
+            değişken tur: metin = x.et.ad;
+            değişken v: metin = nitelik(x.et,"value");
+            değişken baslik: metin = v;
+            eğer metin_esit(tur,"input") {
+                tur = kucuk(nitelik(x.et,"type"));
+                eğer değil biri(tur,"password checkbox radio submit hidden") { tur = "text"; }
+                eğer biri(tur,"checkbox radio") ve bul(x.et,"value") < 0 { v = "on"; }
+            }
+            eğer metin_esit(tur,"textarea") { v = icerigi(d,i); }
+            eğer metin_esit(tur,"button") { tur = "submit"; baslik = icerigi(d,i); }
+            eğer metin_esit(tur,"submit") ve metin_uzunluk(baslik) == 0 { baslik = "Gönder"; }
+            değişken ust: tam32 = x.ust;
+            iken ust >= 0 ve değil metin_esit(d.agac[ust].et.ad,"form") { ust = d.agac[ust].ust; }
+            değişken a: AlanDurumu = AlanDurumu { no:i, form:ust, tur:tur, ad:nitelik(x.et,"name"),
+                id:nitelik(x.et,"id"), deger:v, etiket:baslik, isaret:bul(x.et,"checked") >= 0,
+                odaklanir:değil metin_esit(tur,"hidden") ve bul(x.et,"hidden") < 0,
+                kod:[], boy:0, imlec:0, secenek:[], baslik:[], secim:0 };
+            eğer metin_esit(tur,"select") { secenekler(d,&değişken a); }
+            eğer biri(tur,"text password textarea") {
+                değişken k: Dizi<tam32> = kodlar(baytlar(v));
+                iken a.boy < dizi_boyut(k) ve a.boy < FORM_YAZI {
+                    dizi_ekle(a.kod,k[a.boy]); a.boy = a.boy+1;
+                }
+                eğer a.boy < dizi_boyut(k) { f.tani = f.tani+1; }
+                iken dizi_boyut(a.kod) < FORM_YAZI { dizi_ekle(a.kod,0); }
+                a.imlec = a.boy; a.deger = ""; a.etiket = "";
+            }
+            dizi_ekle(f.alan,a);
+        }
+        i = i+1;
+    }
+    ver f;
+}
+
+genel işlev ilerle(f: &değişken Formlar, geri: mantıksal) {
+    değişken n: tam32 = dizi_boyut(f.alan);
+    değişken i: tam32 = 0;
+    iken i < n {
+        eğer geri {
+            eğer f.odak <= 0 { f.odak = n; }
+            f.odak = f.odak-1;
+        } değilse { f.odak = (f.odak+1)%n; }
+        eğer f.alan[f.odak].odaklanir { ver; }
+        i = i+1;
+    }
+    f.odak = -1;
+}
+
+genel işlev odak_bul(d: Belge, f: Formlar, no: tam32) -> tam32 {
+    iken no >= 0 ve no < dizi_boyut(d.agac) {
+        değişken hedef: metin = "";
+        eğer metin_esit(d.agac[no].et.ad,"label") { hedef = nitelik(d.agac[no].et,"for"); }
+        değişken i: tam32 = 0;
+        için a: f.alan {
+            eğer a.odaklanir ve (a.no == no veya (metin_uzunluk(hedef) > 0 ve metin_esit(hedef,a.id))) { ver i; }
+            i = i+1;
+        }
+        no = d.agac[no].ust;
+    }
+    ver -1;
+}
+
+genel işlev etkinlestir(f: &değişken Formlar, geri: mantıksal) {
+    eğer f.odak < 0 { ver; }
+    değişken a: AlanDurumu = f.alan[f.odak];
+    eğer metin_esit(a.tur,"checkbox") { a.isaret = değil a.isaret; }
+    eğer metin_esit(a.tur,"radio") {
+        değişken i: tam32 = 0;
+        için b: f.alan {
+            eğer b.form == a.form ve metin_esit(b.tur,"radio") ve metin_esit(a.ad,b.ad) {
+                değişken c: AlanDurumu = b; c.isaret = yanlış; dizi_yaz(f.alan,i,c);
+            }
+            i = i+1;
+        }
+        a.isaret = doğru;
+    }
+    değişken n: tam32 = dizi_boyut(a.secenek);
+    eğer n > 0 {
+        eğer geri { a.secim = (a.secim+n-1)%n; }
+        değilse { a.secim = (a.secim+1)%n; }
+    }
+    dizi_yaz(f.alan,f.odak,a);
+}
+
+genel işlev duzenle(f: &değişken Formlar, tus: tam32, c: tam32) {
+    eğer f.odak < 0 { ver; }
+    değişken a: AlanDurumu = f.alan[f.odak];
+    eğer değil biri(a.tur,"text password textarea") { ver; }
+    eğer tus == 327 { a.imlec = 0; }
+    değilse eğer tus == 335 { a.imlec = a.boy; }
+    değilse eğer tus == 331 ve a.imlec > 0 { a.imlec = a.imlec-1; }
+    değilse eğer tus == 333 ve a.imlec < a.boy { a.imlec = a.imlec+1; }
+    değilse eğer (tus == 14 ve a.imlec > 0) veya (tus == 339 ve a.imlec < a.boy) {
+        eğer tus == 14 { a.imlec = a.imlec-1; }
+        değişken i: tam32 = a.imlec;
+        a.boy = a.boy-1;
+        iken i < a.boy { dizi_yaz(a.kod,i,a.kod[i+1]); i = i+1; }
+        dizi_yaz(a.kod,a.boy,0);
+    } değilse eğer a.boy < FORM_YAZI ve ((c >= 32 ve c <= 1114111 ve (c < 55296 veya c > 57343)) veya
+               (c == 10 ve metin_esit(a.tur,"textarea"))) {
+        değişken i: tam32 = a.boy;
+        iken i > a.imlec { dizi_yaz(a.kod,i,a.kod[i-1]); i = i-1; }
+        dizi_yaz(a.kod,a.imlec,c); a.imlec = a.imlec+1; a.boy = a.boy+1;
+    }
+    dizi_yaz(f.alan,f.odak,a);
+}
+
+genel işlev goster(a: AlanDurumu, odak: mantıksal) -> metin {
+    eğer değil a.odaklanir { ver ""; }
+    değişken s: metin = a.etiket;
+    eğer biri(a.tur,"text password textarea") {
+        s = "";
+        değişken i: tam32 = 0;
+        iken i <= a.boy {
+            eğer odak ve i == a.imlec { s = metin_birlestir(s,"|"); }
+            eğer i < a.boy {
+                değişken c: tam32 = a.kod[i];
+                eğer metin_esit(a.tur,"password") { c = 42; }
+                s = metin_birlestir(s,kod_metin(c));
+            }
+            i = i+1;
+        }
+    }
+    eğer biri(a.tur,"checkbox radio") {
+        s = "_";
+        eğer a.isaret { s = "x"; }
+    }
+    eğer metin_esit(a.tur,"select") ve dizi_boyut(a.baslik) > 0 { s = a.baslik[a.secim]; }
+    eğer odak { ver metin_birlestir("{",metin_birlestir(s,"}")); }
+    ver metin_birlestir("[",metin_birlestir(s,"]"));
+}
