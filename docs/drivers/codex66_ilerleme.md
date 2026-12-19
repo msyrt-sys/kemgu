@@ -47,3 +47,4 @@ Seçici 5 hedef, rc=0 · 00.20
 Python os.urandom ve x86 donanım kaynağından 1 MiB çift üretildi.
 Konak FAT okuyucusu iki rolü, CRC, boy, yönler ve rastgele bölgenin
 eşitliğini ölçtü. İki rolü de A yapınca biçim denetimi rc=1.
+Seçici 9 hedef, rc=0 · 00.30
