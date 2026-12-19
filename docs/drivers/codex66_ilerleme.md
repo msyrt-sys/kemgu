@@ -143,3 +143,4 @@ JDK 25 JSSE ile TLS 1.3, yalnız X25519MLKEM768, iki taraflı
 sertifika ve oturumdan türetilen 48 bayt. Başka eş sertifikasıyla
 iki süreç de reddetti ve dosya oluşmadı. İstemci sertifikası zorunluluğu
 kaldırılınca sınama rc=1. FIPS 203 resmî vektörleri bulunmadı.
+Seçici 6 hedef, rc=0 · 02.06
