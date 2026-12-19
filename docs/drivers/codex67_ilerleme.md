@@ -33,3 +33,5 @@ rc=2. Pi geçti. Tek kırmızı `calistir_check_kapisi` oldu (T002).
 Kapının tanı için bıraktığı bir geçici dizin disk denetimine de yansıdı.
 Bu koşumda bütçe uyarıları vardı. Tavanlar değişmedi. İkinci tam
 ölçüm birleştirme sonrası teslimde yapılacak.
+- **10b** · Kabuk mimari parçaların yanına taşındı. Birleşik ARM64 tip kontrolü eklendi. Tek başına calistir_check_kapisi 415 geçti, 25 muaf, 0 ret. test-dalga67 geçti.
+  Seçici bf7fe11d · 3 hedef, rc=0 · 01.21
