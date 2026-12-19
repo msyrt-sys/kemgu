@@ -158,3 +158,4 @@ Seçici 8 hedef, rc=0 · 02.18
 Üstbilgi, gövde, parça başına 32 bayt, etiket ve akış yanıtları
 ayrı sayıldı. Sınırların iki yanında ve 1 MiB için belge tablosu
 denetlendi. 32 yerine 31 bayt hesaplayan mutasyon rc=1.
+Seçici 6 hedef, rc=0 · 02.21
