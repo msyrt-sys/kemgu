@@ -47,6 +47,19 @@ işlev secenekler(d: Belge, a: &değişken AlanDurumu) -> mantıksal {
     ver doğru;
 }
 
+// İsimsiz radyo düğmeleri birbirini kapatmaz. Adlar form içinde yereldir.
+işlev radyo_sec(f: Formlar,a: AlanDurumu) {
+    eğer metin_uzunluk(a.ad)==0 { ver; }
+    değişken i: tam32=0;
+    için b: f.alan {
+        eğer b.form==a.form ve b.isaret ve metin_esit(b.tur,"radio") ve metin_esit(a.ad,b.ad) {
+            değişken c: AlanDurumu=b; c.isaret=yanlış;
+            dizi_yaz(f.alan,i,c);
+        }
+        i=i+1;
+    }
+}
+
 genel işlev formlar(d: Belge) -> Formlar {
     değişken f: Formlar = bos_form();
     değişken i: tam32 = 0;
@@ -58,11 +71,14 @@ genel işlev formlar(d: Belge) -> Formlar {
             değişken baslik: metin = v;
             eğer metin_esit(tur,"input") {
                 tur = kucuk(nitelik(x.et,"type"));
-                eğer değil biri(tur,"password checkbox radio submit hidden") { tur = "text"; }
+                eğer değil biri(tur,"password checkbox radio submit hidden button") { tur = "text"; }
                 eğer biri(tur,"checkbox radio") ve bul(x.et,"value") < 0 { v = "on"; }
             }
             eğer metin_esit(tur,"textarea") { v = icerigi(d,i); }
-            eğer metin_esit(tur,"button") { tur = "submit"; baslik = icerigi(d,i); }
+            eğer metin_esit(x.et.ad,"button") {
+                tur = "submit"; baslik = icerigi(d,i);
+                eğer biri(kucuk(nitelik(x.et,"type")),"button reset") { tur = "button"; }
+            }
             eğer metin_esit(tur,"submit") ve metin_uzunluk(baslik) == 0 { baslik = "Gönder"; }
             değişken ust: tam32 = x.ust;
             iken ust >= 0 ve değil metin_esit(d.agac[ust].et.ad,"form") { ust = d.agac[ust].ust; }
@@ -80,6 +96,7 @@ genel işlev formlar(d: Belge) -> Formlar {
                 iken dizi_boyut(a.kod) < FORM_YAZI { dizi_ekle(a.kod,0); }
                 a.imlec = a.boy; a.deger = ""; a.etiket = "";
             }
+            eğer metin_esit(tur,"radio") ve a.isaret { radyo_sec(f,a); }
             dizi_ekle(f.alan,a);
         }
         i = i+1;
@@ -120,13 +137,7 @@ genel işlev etkinlestir(f: &değişken Formlar, geri: mantıksal) {
     değişken a: AlanDurumu = f.alan[f.odak];
     eğer metin_esit(a.tur,"checkbox") { a.isaret = değil a.isaret; }
     eğer metin_esit(a.tur,"radio") {
-        değişken i: tam32 = 0;
-        için b: f.alan {
-            eğer b.form == a.form ve metin_esit(b.tur,"radio") ve metin_esit(a.ad,b.ad) {
-                değişken c: AlanDurumu = b; c.isaret = yanlış; dizi_yaz(f.alan,i,c);
-            }
-            i = i+1;
-        }
+        radyo_sec(*f,a);
         a.isaret = doğru;
     }
     değişken n: tam32 = dizi_boyut(a.secenek);

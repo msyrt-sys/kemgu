@@ -9,7 +9,8 @@ genel yapı Stil { genel alan: Dizi<metin>; }
 genel yapı Stiller { genel liste: Dizi<Stil>; genel tani: tam32; genel is: tam32; }
 
 işlev ilk() -> Dizi<metin> {
-    ver ["inline","black","transparent","16px","normal","normal","start","0","0","0","auto","normal","disc","none","solid","currentcolor"];
+    ver ["inline","black","transparent","16px","normal","normal","start","0","0","0","auto","normal","disc","none","solid","currentcolor",
+         "static","0","0","auto","visible"];
 }
 
 işlev miras(i: tam32) -> mantıksal {
@@ -71,7 +72,7 @@ işlev kenar(s: metin, no: tam32) -> mantıksal {
 
 işlev uygun(i: tam32, s: metin) -> mantıksal {
     eşleş i {
-        0 => { ver biri(s,"none block inline inline-block list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group table-column table-column-group"); }
+        0 => { ver biri(s,"none block flex inline inline-block list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group table-column table-column-group"); }
         1 => { ver renk(s); }
         2 => { ver renk(s); }
         3 => { ver birim(s,yanlış,doğru); }
@@ -84,6 +85,11 @@ işlev uygun(i: tam32, s: metin) -> mantıksal {
         14 => { ver biri(s,"none solid dashed"); }
         15 => { ver renk(s) veya metin_esit(s,"currentcolor"); }
         12 => { ver biri(s,"none disc circle square decimal lower-alpha upper-alpha lower-roman upper-roman"); }
+        16 => { ver biri(s,"static relative absolute"); }
+        17 => { ver birim(s,doğru,yanlış); }
+        18 => { ver birim(s,doğru,yanlış); }
+        19 => { ver metin_esit(s,"auto") veya birim(s,yanlış,yanlış); }
+        20 => { ver biri(s,"visible hidden auto"); }
         _ => { ver kenar(s,i); }
     }
 }
@@ -200,8 +206,11 @@ genel işlev stil_dokumu(s: Stil) -> metin {
     // Eski dökümün varsayılan alan sırasını koru. Yeni özellik
     // yalnız etkin olduğunda sona eklenir.
     değişken i: tam32 = 0;
+    değişken ek: mantıksal = değil metin_esit(s.alan[16],"static") veya değil metin_esit(s.alan[17],"0")
+        veya değil metin_esit(s.alan[18],"0") veya değil metin_esit(s.alan[19],"auto") veya değil metin_esit(s.alan[20],"visible");
     için v: s.alan {
-        eğer i >= 13 ve metin_esit(s.alan[14],"solid") ve metin_esit(s.alan[15],"currentcolor") {
+        eğer değil ek ve i == 16 { ver sat; }
+        eğer değil ek ve i >= 13 ve metin_esit(s.alan[14],"solid") ve metin_esit(s.alan[15],"currentcolor") {
             eğer i==14 veya metin_esit(v,"none") { ver sat; }
         }
         i = i+1;

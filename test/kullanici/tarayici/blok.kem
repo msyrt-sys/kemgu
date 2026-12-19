@@ -50,6 +50,11 @@ işlev kenarlar(s: metin, en: tam32) -> Kenar {
 }
 
 genel işlev blok(s: Dizi<metin>, x: tam32, y: tam32, en: tam32, once: tam32, anonim: mantıksal) -> Blok {
+    ver blok_olcu(s,x,y,en,once,anonim,yanlış);
+}
+
+// Flex öğesinin eni satırın paylaştırılmasında zaten hesaplandı.
+genel işlev blok_olcu(s: Dizi<metin>, x: tam32, y: tam32, en: tam32, once: tam32, anonim: mantıksal, paylasildi: mantıksal) -> Blok {
     değişken z: Kenar = Kenar { ust:0, sag:0, alt:0, sol:0 };
     değişken m: Kenar = z;
     değişken p: Kenar = z;
@@ -60,7 +65,7 @@ genel işlev blok(s: Dizi<metin>, x: tam32, y: tam32, en: tam32, once: tam32, an
         m = kenarlar(s[7],en);
         p = kenarlar(s[8],en);
         b = kenarlar(s[9],en);
-        g = piksel(s[10],en);
+        eğer değil paylasildi { g = piksel(s[10],en); }
         eğer m.ust < -1 veya m.alt < -1 veya m.sol < -1 veya m.sag < -1 { tani = 1; }
     }
     // Taşan kutu sağdan kırpılır. Komşu dikey payların büyüğü kullanılır.

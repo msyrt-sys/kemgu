@@ -1,0 +1,25 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ belge };
+kullan test::kullanici::tarayici::form::{ Formlar, formlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku_ekli, Odak, odak_sonraki, bag_hedef };
+kullan test::kullanici::tarayici::yerlesim::{ odak_yeri, gorulur };
+
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = baytlar("<input tabindex=-1><input disabled><input tabindex=2><button tabindex=1>İlk</button><button tabindex=1>İki</button><div style='height:16px;overflow:hidden'><p>Üst</p><a href='/yok'>Yok</a></div><div style='height:16px;overflow:auto'><p>Üst</p><a href='/son'>Son</a></div>");
+    değişken f: Formlar=formlar(belge(b));
+    değişken dis: Dizi<metin> = [];
+    değişken o: Okuma=oku_ekli(b,"https://a/",320,dis,f)[0];
+    değişken a: Odak=odak_sonraki(o,f,-1,yanlış);
+    eğer a.alan!=2 { ver 1; }
+    f.odak=a.alan; a=odak_sonraki(o,f,-1,yanlış);
+    eğer a.alan!=3 { ver 2; }
+    f.odak=a.alan; a=odak_sonraki(o,f,-1,yanlış);
+    eğer a.alan!=1 { ver 3; }
+    f.odak=a.alan; a=odak_sonraki(o,f,-1,yanlış);
+    eğer a.bag<0 veya değil metin_esit(bag_hedef(o,a.bag),"https://a/son") { ver 4; }
+    eğer gorulur(o.plan,o.plan.harf[a.harf]).h!=0 { ver 5; }
+    eğer odak_yeri(o.plan,o.plan.harf[a.harf],doğru).h!=16 veya gorulur(o.plan,o.plan.harf[a.harf]).h!=16 { ver 6; }
+    f.odak= -1;
+    eğer odak_sonraki(o,f,a.bag,doğru).alan!=1 veya odak_sonraki(o,f,a.bag,yanlış).alan!=2 { ver 7; }
+    ver 0;
+}

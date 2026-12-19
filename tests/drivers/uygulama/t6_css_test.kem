@@ -1,0 +1,24 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku, tikla };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, ic_kaydir, gorulur };
+
+işlev main() -> tam32 {
+    // python3 -c 'print((160-40)//2, 3*16, 2*16)'
+    değişken a: Dizi<Okuma> = oku(baytlar("<div style='display:flex'> <span style='width:25%'>A</span>  <div>B</div><span>C</span></div><p>D</p>"),"https://a/",160);
+    değişken p: Plan=a[0].plan;
+    eğer p.tani!=0 veya dizi_boyut(p.harf)!=4 veya p.zemin[dizi_boyut(p.zemin)-4].kutu.ic.g!=40 veya p.harf[1].alan.x!=40 veya p.harf[2].alan.x!=100 veya p.harf[3].alan.y!=16 { ver 1; }
+    a=oku(baytlar("<div style='position:relative;top:4px;left:8px'>A<div style='position:absolute;top:2px;left:12px'>B</div></div><p>C</p>"),"https://a/",160);
+    p=a[0].plan;
+    eğer p.harf[1].alan.x!=20 veya p.harf[1].alan.y!=6 veya p.harf[2].alan.y!=16 { ver 2; }
+    a=oku(baytlar("<div style='height:16px;overflow:auto'><p>A</p><p><a href='/hedef'>B</a></p><p>C</p></div><p>D</p>"),"https://a/",160);
+    p=a[0].plan;
+    eğer p.boy!=32 veya gorulur(p,p.harf[1]).h!=0 veya metin_uzunluk(tikla(a[0],1,17))!=0 { ver 3; }
+    eğer değil ic_kaydir(p,0,32,16) veya değil metin_esit(tikla(a[0],1,1),"https://a/hedef") { ver 4; }
+    eğer değil ic_kaydir(p,0,32,100) veya ic_kaydir(p,0,32,1) veya değil ic_kaydir(p,0,32,-32) { ver 5; }
+    a=oku(baytlar("<div style='overflow:hidden;height:8px'>X</div>"),"https://a/",160);
+    p=a[0].plan;
+    eğer gorulur(p,p.harf[0]).h!=8 veya ic_kaydir(p,0,32,1) { ver 6; }
+    a=oku(baytlar("<div style='overflow:bad;position:bogus;height:-2px'>X</div>"),"https://a/",160);
+    eğer a[0].plan.tani<3 { ver 7; }
+    ver 0;
+}

@@ -31,7 +31,7 @@ kullan drivers::ag::udp::{ udp_yaz, udp_oku, udp_yuva, udp_bagla };
 kullan drivers::fs::yol::{ yol_bol, yol_birlestir };
 kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_yeni, dosya_kilit_al, dosya_kilit_birak };
 kullan drivers::ses::ayar::{ ses_ayar_coz, ses_ayar_etkin };
-kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_emir, hda_bag_sozcugu, hda_dugum_turu, hda_cikis_yolu, hda_giris_yolu, hda_analog_pin_oncelik, hda_analog_cikis_yolu };
+kullan drivers::ses::hda::{ HdaDugum, HdaYol, hda_emir, hda_bag_sozcugu, hda_dugum_turu, hda_giris_yolu, hda_analog_pin_oncelik, hda_analog_cikis_yolu };
 kullan drivers::ses::wav::{ wav_coz, wav_pcm_stereo16 };
 kullan drivers::ses::ac97::{ AC97_PARCA_ORNEK, ac97_son_tanimlayici, ac97_tanimlayici, ac97_ses_duzeyi, ac97_ton };
 kullan drivers::ag::rota::{ AgRota, ROTA_ETH, ROTA_LO, rota_maske, rota_bul, rota_ekle, rota_sil };
@@ -73,7 +73,7 @@ kullan drivers::fs::ext2_bicim::{ Ext2Super, Ext2Inode, Ext2Girdi, Ext2Kimlik, E
 kullan drivers::fs::ext2_kontrol::{ ext2_kontrol };
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusOlayi, TusHamOlay, OZEL_TAB, klavye_yeni, klavye_duzen_ayarla, klavye_led, klavye_ham_bayt };
 kullan drivers::usb::hid_klavye::{ HidKlavye, hid_klavye_yeni, hid_ham_tampon, hid_klavye_ham_doldur };
-kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_iptal, satir_olay, satir_ariyor, satir_arama_ekrani, satir_icerir, satir_metni, satir_yapistir, SATIR_BAS, SATIR_SON, SATIR_KES, SATIR_ARA };
 kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku, ext2_baglanti };
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin, ext2_yol_sec };
 kullan drivers::fs::ext_alan::{ ext_bos_blok, ext_du };
@@ -8222,7 +8222,9 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
     değişken adet: tam32=(aralik&255) olarak tam32;
     eğer aralik<0 veya ilk<1 veya adet<1 veya ilk+adet>128 { ver hiç; }
     değişken agac: Dizi<HdaDugum> = [];
-    değişken sirala: mantıksal=değil giris ve (kimlik>>16)==0x10ec;
+    // İlk aramada yalnız mikrofon pinlerini hedefle. Bağlantı indislerini
+    // korumak için ağacı budama, diğer pinlerin giriş bitini maskele.
+    değişken mikrofon: Dizi<HdaDugum> = [];
     değişken oncelikler: Dizi<tam32> = [];
     değişken pinler: tam32=0;
     değişken daclar: tam32=0;
@@ -8238,7 +8240,13 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
             pinler=pinler+1;
             pin=hda_komut(h,adres,no,3840,12);
             eğer pin<0 { ver hiç; }
-            eğer sirala ve (pin&16)!=0 {
+            eğer giris ve (pin&32)!=0 ve (a&512)==0 {
+                değişken ayar: tam64=hda_komut(h,adres,no,3868,0);
+                eğer ayar<0 { ver hiç; }
+                eğer ((ayar>>30)&3)==1 { pin=pin&(-33); }
+                değilse eğer ((ayar>>20)&15)==10 { puan=1; }
+            }
+            eğer değil giris ve (pin&16)!=0 {
                 değişken ayar: tam64=hda_komut(h,adres,no,3868,0);
                 değişken algi: tam64=0;
                 eğer (pin&4)!=0 ve ((ayar>>20)&15)==2 {
@@ -8248,7 +8256,7 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
                 puan=hda_analog_pin_oncelik(ayar,algi);
             }
         }
-        eğer sirala { dizi_ekle(oncelikler,puan); }
+        eğer değil giris { dizi_ekle(oncelikler,puan); }
         değişken baglar: Dizi<tam32> = [];
         eğer (a&256)!=0 {
             değişken uzunluk: tam64=hda_komut(h,adres,no,3840,14);
@@ -8266,7 +8274,12 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
                 i=i+adim;
             }
         }
-        dizi_ekle(agac,HdaDugum {no:no,yetenek:a,pin:pin,baglar:baglar});
+        değişken d: HdaDugum=HdaDugum {no:no,yetenek:a,pin:pin,baglar:baglar};
+        dizi_ekle(agac,d);
+        eğer giris {
+            eğer puan!=1 { d.pin=d.pin&(-33); }
+            dizi_ekle(mikrofon,d);
+        }
         no=no+1;
     }
     eğer tani {
@@ -8275,9 +8288,12 @@ işlev hda_agac_oku(h: &değişken HdaHalkalar, adres: tam32, grup: tam32, kimli
         kgun_ilet(ozet,1);
     }
     değişken yol: seçimlik<HdaYol> = hiç;
-    eğer giris { yol=hda_giris_yolu(agac,ilk); }
-    değilse eğer sirala { yol=hda_analog_cikis_yolu(agac,ilk,oncelikler); }
-    değilse { yol=hda_cikis_yolu(agac,ilk); }
+    eğer giris {
+        eşleş hda_giris_yolu(mikrofon,ilk) {
+            değer(m)=>{ yol=değer(m); }
+            hiç=>{ yol=hda_giris_yolu(agac,ilk); }
+        }
+    } değilse { yol=hda_analog_cikis_yolu(agac,ilk,oncelikler); }
     eşleş yol {
         hiç=>{ver hiç;}
         değer(y)=>{ver değer(HdaCodec {adres:adres,kimlik:kimlik,grup:grup,ilk:ilk,agac:agac,yol:y});}
@@ -8352,6 +8368,73 @@ küresel değişken ses_ac97_pci: tam32=0;
 
 // Seçilen çıkıştan sonra diğer adaylar da rapora girer. Bir HDMI
 // zaman aşımı seçilmiş analog yolu geçersiz kılmaz.
+// Intel HDA GET_HDMI_ELDD. Geçersiz yanıtın düşük baytını kullanma.
+işlev hda_eld_bayt(h: &değişken HdaHalkalar,pin: tam32,i: tam32) -> tam32 {
+    değişken b: tam64=hda_komut(h,2,pin,0xf2f,i);
+    eğer b<0 veya (b&0x80000000)==0 { ver -1; }
+    ver (b&255) olarak tam32;
+}
+
+// DRM ELD başlığı 4 bayt. Temel blok uzunluğu 32 bitlik sözcük sayısı.
+// MNL bayt 4'ün alt beş biti, ad bayt 20'den başlar.
+işlev hda_eld_ad(h: &değişken HdaHalkalar,pin: tam32) -> metin {
+    değişken algi: tam64=hda_komut(h,2,pin,0xf09,0);
+    eğer algi<0 veya (algi&0xc0000000)!=0xc0000000 { ver ""; }
+    değişken boy: tam64=hda_komut(h,2,pin,0xf2e,8);
+    eğer boy<0 veya (boy&255)<20 { ver ""; }
+    değişken surum: tam32=hda_eld_bayt(h,pin,0);
+    eğer surum<0 veya (surum>>3)!=2 { ver ""; }
+    değişken temel: tam32=hda_eld_bayt(h,pin,2);
+    değişken alan: tam32=hda_eld_bayt(h,pin,4);
+    değişken n: tam32=alan&31;
+    eğer alan<0 veya n<1 veya n>16 veya 20+n>4+4*temel veya (4+4*temel) olarak tam64>(boy&255) { ver ""; }
+    değişken ad: metin="";
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=hda_eld_bayt(h,pin,20+i);
+        // ELD içinden seri konsola denetim karakteri aktarma.
+        eğer c<32 veya c>126 { ver ""; }
+        ad=metin_birlestir(ad,kod_metin(c));
+        i=i+1;
+    }
+    ver ad;
+}
+
+// Yalnız rapor sırasında adres 2'deki Intel kodeği oku. Yönlendirmeyi değiştirme.
+işlev hda_hdmi_raporu(h: &değişken HdaHalkalar,satirlar: Dizi<metin>) {
+    değişken gruplar: tam64=hda_komut(h,2,0,0xf00,4);
+    değişken g: tam32=((gruplar>>16)&255) olarak tam32;
+    değişken son: tam32=g+((gruplar&255) olarak tam32);
+    eğer gruplar<0 veya g<1 veya son>128 { ver; }
+    iken g<son ve değil surucu_init_asim(h.bitis) {
+        değişken tip: tam64=hda_komut(h,2,g,0xf00,5);
+        eğer tip<0 { ver; }
+        eğer (tip&255)==1 {
+            değişken a: tam64=hda_komut(h,2,g,0xf00,4);
+            değişken i: tam32=((a>>16)&255) olarak tam32;
+            değişken bit: tam32=i+((a&255) olarak tam32);
+            eğer a<0 veya i<1 veya bit>128 { ver; }
+            iken i<bit ve değil surucu_init_asim(h.bitis) {
+                değişken w: tam64=hda_komut(h,2,i,0xf00,9);
+                eğer w<0 { ver; }
+                eğer hda_dugum_turu(w)==4 ve (w&512)!=0 {
+                    değişken pin: tam64=hda_komut(h,2,i,0xf00,12);
+                    eğer pin<0 { ver; }
+                    eğer (pin&0x1000080)!=0 {
+                        değişken ad: metin=hda_eld_ad(h,i);
+                        eğer metin_uzunluk(ad)>0 {
+                            değişken s: metin=kd_tamsayi("HDA_ELD 2 pin",i olarak tam64);
+                            dizi_ekle(satirlar,metin_birlestir(metin_birlestir(s," "),ad));
+                        }
+                    }
+                }
+                i=i+1;
+            }
+        }
+        g=g+1;
+    }
+}
+
 işlev hda_adres_raporu(h: &değişken HdaHalkalar,satirlar: Dizi<metin>) {
     değişken maske: tam32=kem_mmio_oku16(h.bar+14)&32767;
     değişken a: tam32=0;
@@ -8364,6 +8447,7 @@ işlev hda_adres_raporu(h: &değişken HdaHalkalar,satirlar: Dizi<metin>) {
             } değilse {
                 s=metin_birlestir(s," yanıt ");
                 dizi_ekle(satirlar,metin_birlestir(s,kd_hex_n(kim,8)));
+                eğer a==2 ve (kim>>16)==0x8086 { hda_hdmi_raporu(h,satirlar); }
             }
         }
         a=a+1;
@@ -8481,6 +8565,12 @@ işlev hda_rapor(satirlar: Dizi<metin>) {
                     değişken yol: metin="HDA_CIKIS";
                     için no: c.yol.dugumler { yol=kd_tamsayi(yol,no olarak tam64); }
                     dizi_ekle(satirlar,yol);
+                    değişken pin: HdaDugum=dizi_al(c.agac,c.yol.pin-c.ilk);
+                    değişken durum: metin=" EAPD yok";
+                    eğer (pin.pin&65536)!=0 { durum=" EAPD destekli"; }
+                    dizi_ekle(satirlar,metin_birlestir(kd_tamsayi("HDA_PIN",pin.no olarak tam64),durum));
+                    dizi_ekle(satirlar,hda_akis_raporu());
+                    güvensiz { dizi_ekle(satirlar,kd_tamsayi("HDA_SEVIYE",hda_seviye olarak tam64)); }
                 }
             }
         }
@@ -8492,7 +8582,31 @@ sabit HDA_PCM_DONEM: tam32=2048;
 sabit HDA_PCM_YUVA: tam32=4;
 sabit HDA_PCM_SAYFA: tam32=9; // Halkalar/BDL için bir, her PCM yuvası için iki sayfa.
 
-işlev hda_codec_cal(h: &değişken HdaHalkalar, c: HdaCodec) -> mantıksal {
+işlev hda_bicim(hiz: tam32) -> tam32 {
+    // SDnFMT bit 14 ve DAC biçimi aynı örnek saatini seçer.
+    eğer hiz==44100 { ver HDA_PCM_BICIM|16384; }
+    ver HDA_PCM_BICIM;
+}
+
+// Intel HDA §7.3.3.7. Giriş amfisinde indeks bağlantıya aittir.
+// Ofset sıfır dB'dir. Üst sınırı geçme, sessiz bitini temizle.
+işlev hda_amfi_ac(h: &değişken HdaHalkalar,c: HdaCodec,d: HdaDugum,giris: mantıksal,indeks: tam32) -> mantıksal {
+    değişken kaynak: tam32=c.grup;
+    eğer (d.yetenek&8)!=0 { kaynak=d.no; }
+    değişken param: tam32=18;
+    değişken fiil: tam32=944;
+    eğer giris {
+        eğer indeks<0 veya indeks>15 { ver yanlış; }
+        param=13; fiil=880|indeks;
+    }
+    değişken amp: tam64=hda_komut(h,c.adres,kaynak,3840,param);
+    eğer amp<0 { ver yanlış; }
+    değişken kazanc: tam64=amp&127;
+    eğer kazanc>((amp>>8)&127) { kazanc=(amp>>8)&127; }
+    ver hda_komut(h,c.adres,d.no,fiil,kazanc olarak tam32)>=0;
+}
+
+işlev hda_codec_cal(h: &değişken HdaHalkalar, c: HdaCodec, hiz: tam32) -> mantıksal {
     değişken codec: tam32=c.adres;
     değişken pin: tam32=c.yol.pin;
     değişken dac: tam32=c.yol.cevirici;
@@ -8501,22 +8615,29 @@ işlev hda_codec_cal(h: &değişken HdaHalkalar, c: HdaCodec) -> mantıksal {
     için no: c.yol.dugumler {
         değişken d: HdaDugum=dizi_al(c.agac,no-c.ilk);
         eğer (d.yetenek&1024)!=0 ve hda_komut(h,codec,no,1797,0)<0 { ver yanlış; }
-        eğer i<dizi_boyut(c.yol.secimler) ve dizi_boyut(d.baglar)>1 {
-            eğer hda_komut(h,codec,no,1793,dizi_al(c.yol.secimler,i))<0 { ver yanlış; }
+        eğer i<dizi_boyut(c.yol.secimler) {
+            değişken secim: tam32=dizi_al(c.yol.secimler,i);
+            // Karıştırıcının seçim yazmacı yok, ilgili girişin sesini aç.
+            eğer hda_dugum_turu(d.yetenek)!=2 ve dizi_boyut(d.baglar)>1 {
+                eğer hda_komut(h,codec,no,1793,secim)<0 { ver yanlış; }
+            }
+            eğer (d.yetenek&2)!=0 ve değil hda_amfi_ac(h,c,d,doğru,secim) { ver yanlış; }
         }
-        eğer (d.yetenek&4)!=0 {
-            değişken kaynak: tam32=c.grup;
-            eğer (d.yetenek&8)!=0 { kaynak=no; }
-            değişken amp: tam64=hda_komut(h,codec,kaynak,3840,18);
-            eğer amp<0 { ver yanlış; }
-            eğer hda_komut(h,codec,no,944,(amp&127) olarak tam32)<0 { ver yanlış; }
-        }
+        eğer (d.yetenek&4)!=0 ve değil hda_amfi_ac(h,c,d,yanlış,0) { ver yanlış; }
         i=i+1;
     }
     değişken d: HdaDugum=dizi_al(c.agac,pin-c.ilk);
-    eğer (d.pin&65536)!=0 ve hda_komut(h,codec,pin,1804,2)<0 { ver yanlış; }
-    ver hda_komut(h,codec,pin,1799,64)>=0 ve
-        hda_komut(h,codec,dac,512,HDA_PCM_BICIM)>=0 ve
+    değişken ayar: tam64=hda_komut(h,codec,pin,3868,0);
+    eğer ayar<0 { ver yanlış; }
+    değişken etkin: tam32=64;
+    eğer ((ayar>>20)&15)==2 ve (d.pin&8)!=0 { etkin=192; }
+    eğer (d.pin&65536)!=0 {
+        // EAPD açılırken BTL ve kanal takası korunur.
+        değişken eski: tam64=hda_komut(h,codec,pin,3852,0);
+        eğer eski<0 veya hda_komut(h,codec,pin,1804,((eski&5)|2) olarak tam32)<0 { ver yanlış; }
+    }
+    ver hda_komut(h,codec,pin,1799,etkin)>=0 ve
+        hda_komut(h,codec,dac,512,hda_bicim(hiz))>=0 ve
         hda_komut(h,codec,dac,1798,16)>=0;
 }
 
@@ -8552,7 +8673,7 @@ işlev hda_msi_kapat(m: HdaMsi) {
     kesme_birak(m.vektor);
 }
 
-yapı HdaPcm { veri: Dizi<dtam8>; bas: tam32; cerceve: tam32; kanallar: tam32; bit: tam32; duzey: tam32; }
+yapı HdaPcm { konsol: mantıksal; hiz: tam32; veri: Dizi<dtam8>; bas: tam32; cerceve: tam32; kanallar: tam32; bit: tam32; duzey: tam32; }
 işlev hda_pcm_ornek(p: HdaPcm, ofset: tam32) -> tam32 {
     değişken s: tam32=0;
     eğer p.bit==8 { s=(oku_u8(p.veri,ofset)-128)*256; }
@@ -8614,7 +8735,7 @@ işlev hda_akis_srst(sd: tam64) -> mantıksal {
     ver doğru;
 }
 
-işlev hda_akis_bdl_kur(sd: tam64,dma: tam64) -> tam64 {
+işlev hda_akis_bdl_kur(sd: tam64,dma: tam64,hiz: tam32) -> tam64 {
     // İlk sayfanın son 1 KiB'ı BDL, sonraki sayfalar dört PCM dönemidir.
     değişken bdl: tam64=dma+3072;
     değişken pcm: tam64=dma+4096;
@@ -8628,41 +8749,98 @@ işlev hda_akis_bdl_kur(sd: tam64,dma: tam64) -> tam64 {
     kem_mmio_yaz32(sd+24,bdl&4294967295); kem_mmio_yaz32(sd+28,bdl>>32);
     kem_mmio_yaz32(sd+8,(HDA_PCM_YUVA*8192) olarak tam64);
     kem_mmio_yaz16(sd+12,HDA_PCM_YUVA-1);
-    kem_mmio_yaz16(sd+18,HDA_PCM_BICIM);
+    kem_mmio_yaz16(sd+18,hda_bicim(hiz));
     kem_fiz_yaz8(sd+3,28);
     kem_fiz_yaz8(sd+2,16);
     ver pcm;
 }
 
-işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, m: HdaMsi, p: HdaPcm) -> sonuç<mantıksal,metin> {
+// Son PCM işleminin kanıtı. Rapor sırasında denetleyici yeniden sıfırlanır.
+küresel değişken hda_son_lpib: tam64=0;
+küresel değişken hda_son_ioc: tam64=0;
+küresel değişken hda_son_msi: mantıksal=yanlış;
+
+işlev hda_akis_raporu() -> metin {
+    değişken s: metin="HDA_AKIS yoklama LPIB";
+    güvensiz {
+        eğer hda_son_msi { s="HDA_AKIS MSI LPIB"; }
+        ver kd_tamsayi(metin_birlestir(kd_tamsayi(s,hda_son_lpib)," IOC"),hda_son_ioc);
+    }
+}
+
+işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, msi: seçimlik<HdaMsi>, p: HdaPcm) -> sonuç<mantıksal,metin> {
     eğer değil hda_akis_reset(sd) { ver hata("HDA akis sifirlama zaman asimi"); }
-    değişken pcm: tam64=hda_akis_bdl_kur(sd,dma);
+    değişken pcm: tam64=hda_akis_bdl_kur(sd,dma,p.hiz);
     değişken i: tam32=0;
     iken i<HDA_PCM_YUVA {
         hda_donem_doldur(p,pcm+(i olarak tam64)*8192,i);
         i=i+1;
     }
-    kem_mmio_yaz32(bar+32,2147483648|((1 olarak tam64)<<no));
-    değişken once: tam64=kem_mmio_oku64(m.sayac);
+    değişken sayac: tam64=0;
+    değişken once: tam64=0;
+    eşleş msi {
+        hiç=>{ kem_mmio_yaz32(bar+32,0); }
+        değer(m)=>{
+            sayac=m.sayac; once=kem_mmio_oku64(sayac);
+            kem_mmio_yaz32(bar+32,2147483648|((1 olarak tam64)<<no));
+        }
+    }
+    güvensiz { hda_son_msi=sayac!=0; hda_son_lpib=0; hda_son_ioc=0; }
     kem_dma_bariyeri();
     kem_fiz_yaz8(sd,6);
     değişken tamamlanan: tam32=0;
     değişken son: tam32=(p.cerceve+HDA_PCM_DONEM-1)/HDA_PCM_DONEM+2;
-    değişken bitis: tam64=kem_tik_oku()+((p.cerceve olarak tam64)/480)+150;
+    değişken bitis: tam64=kem_tik_oku()+((p.cerceve olarak tam64)*100/(p.hiz olarak tam64))+150;
+    değişken komut: tam32=0;
+    değişken konum: tam64=0;
+    değişken ilerleme: tam64=kem_tik_oku()+25;
+    eğer p.konsol { bm_yaz(kd_tamsayi("HDA_AKIS basladi Hz",p.hiz olarak tam64)); }
     iken tamamlanan<son {
-        değişken olay: tam64=kem_mmio_oku64(m.sayac)-once;
-        eğer olay>(tamamlanan+1) olarak tam64 { ver hata("HDA PCM donem kaybi"); }
-        eğer (kem_fiz_oku8(sd+3)&24)!=0 { ver hata("HDA PCM DMA hatasi"); }
+        // Çalma eşzamanlıdır. SOL'dan tam bir durdurma satırı veya Ctrl-C bekle.
+        eğer p.konsol ve kis_rx_hazir()==1 {
+            değişken b: tam32=kis_rx_oku();
+            eğer b==3 veya (komut==7 ve (b==13 veya b==10)) { ver tamam(yanlış); }
+            eğer b==13 veya b==10 { komut=0; }
+            değilse eğer komut<7 ve b==(metin_bayt("ses dur",komut) olarak tam32) { komut=komut+1; }
+            değilse { komut=8; }
+        }
+        değişken lpib: tam64=kem_mmio_oku32(sd+4);
+        eğer lpib!=konum { konum=lpib; ilerleme=kem_tik_oku()+25; }
+        değilse eğer kem_tik_oku()>=ilerleme { ver hata("HDA_AKIS LPIB sabit"); }
+        değişken durum: tam32=kem_fiz_oku8(sd+3);
+        eğer (durum&8)!=0 { ver hata("HDA_AKIS underrun FIFO"); }
+        eğer (durum&16)!=0 { ver hata("HDA_AKIS BDL hatasi"); }
+        değişken olay: tam64=tamamlanan olarak tam64;
+        // BCIS yalnız bir yerden temizlenir. MSI varsa sahip kdl_disk_irq.
+        eğer sayac!=0 { olay=kem_mmio_oku64(sayac)-once; }
+        değilse eğer (durum&4)!=0 {
+            kem_fiz_yaz8(sd+3,4); olay=olay+1;
+        }
+        eğer olay>(tamamlanan+1) olarak tam64 { ver hata("HDA_AKIS underrun donem kaybi"); }
         eğer olay==(tamamlanan+1) olarak tam64 {
+            // Kesme ilk okumadan sonra gelebilir. Yuva kararını taze konumla ver.
+            lpib=kem_mmio_oku32(sd+4);
+            güvensiz { hda_son_lpib=lpib; hda_son_ioc=olay; }
+            eğer lpib/8192==(tamamlanan%HDA_PCM_YUVA) olarak tam64 {
+                ver hata("HDA_AKIS underrun etkin yuva");
+            }
             değişken adres: tam64=pcm+((tamamlanan%HDA_PCM_YUVA) olarak tam64)*8192;
             hda_donem_doldur(p,adres,tamamlanan+HDA_PCM_YUVA);
             tamamlanan=tamamlanan+1;
         } değilse {
-            eğer kem_tik_oku()>=bitis { ver hata("HDA PCM kesme zaman asimi"); }
+            eğer kem_tik_oku()>=bitis { ver hata("HDA_AKIS IOC zaman asimi"); }
             kem_bekle_us(50);
         }
     }
     ver tamam(doğru);
+}
+
+// GCAP.64OK kapalıysa BDL dahil pencerenin son baytı da 32 bite sığmalı.
+işlev hda_dma_uygun(adres: tam64,sayfa: tam32,gcap: tam32) -> mantıksal {
+    eğer adres<=0 veya sayfa<=0 veya (adres&127)!=0 { ver yanlış; }
+    değişken son: tam64=9223372036854775807;
+    eğer (gcap&1)==0 { son=4294967295; }
+    ver adres<=son-((sayfa olarak tam64)*4096-1);
 }
 
 işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
@@ -8670,28 +8848,32 @@ işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
     pencere: tekkez<tam64>
 ) -> sonuç<mantıksal,metin> {
     değişken dma: tam64=kullan(pencere);
+    eğer değil hda_dma_uygun(dma,HDA_PCM_SAYFA,kem_mmio_oku16(bar)) {
+        uefi_surec_iade(dma,HDA_PCM_SAYFA);
+        ver hata("HDA_AKIS BDL 64 bit DMA gerekli");
+    }
     değişken sonuc: sonuç<mantıksal,metin> = hata("HDA halka baslatilamadi");
     değişken sd: tam64=0;
     eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
-        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:0};
+        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:surucu_init_son(1000)};
         değişken gcap: tam32=kem_mmio_oku16(bar);
         değişken no: tam32=(gcap>>8)&15;
         sonuc=hata("HDA PCM cikisi yok");
         eğer ((gcap>>12)&15)>0 {
             eşleş hda_codec_ara(&değişken h,yanlış,yanlış) { hiç=>{} değer(c)=>{
-                eğer hda_codec_cal(&değişken h,c) {
+                sonuc=hata("HDA_AKIS codec ayari basarisiz");
+                eğer hda_codec_cal(&değişken h,c,p.hiz) {
                     sd=bar+128+32*(no olarak tam64);
-                    eşleş hda_msi_ac(bdf,sd+3) {
-                        hiç=>{sonuc=hata("HDA MSI bulunamadi");}
-                        değer(m)=>{
-                            sonuc=hda_pcm_akis(bar,sd,no,dma,m,p);
-                            kem_mmio_yaz32(bar+32,0);
-                            eğer değil hda_akis_durdur(sd) { sonuc=hata("HDA akis SRST zaman asimi"); }
-                            hda_msi_kapat(m);
-                        }
-                    }
+                    değişken msi: seçimlik<HdaMsi> = hda_msi_ac(bdf,sd+3);
+                    sonuc=hda_pcm_akis(bar,sd,no,dma,msi,p);
+                    kem_mmio_yaz32(bar+32,0);
+                    eğer değil hda_akis_durdur(sd) { sonuc=hata("HDA akis SRST zaman asimi"); }
+                    eşleş msi { hiç=>{} değer(m)=>{hda_msi_kapat(m);} }
                 }
             } }
+            eğer sd==0 ve (h.corb!=h.rirb veya surucu_init_asim(h.bitis)) {
+                sonuc=hata("HDA_AKIS codec zaman asimi");
+            }
         }
     }
     eğer değil hda_halkalari_durdur(bar) veya (sd!=0 ve (kem_fiz_oku8(sd)&2)!=0) {
@@ -8718,17 +8900,26 @@ işlev hda_codec_kayit(h: &değişken HdaHalkalar,c: HdaCodec,yol: HdaYol) -> ma
     için no: yol.dugumler {
         değişken d: HdaDugum=dizi_al(c.agac,no-c.ilk);
         eğer (d.yetenek&1024)!=0 ve hda_komut(h,c.adres,no,1797,0)<0 { ver yanlış; }
-        eğer i<dizi_boyut(yol.secimler) ve dizi_boyut(d.baglar)>1 ve
-             hda_komut(h,c.adres,no,1793,dizi_al(yol.secimler,i))<0 { ver yanlış; }
-        eğer (d.yetenek&2)!=0 {
-            değişken kaynak: tam32=c.grup;
-            eğer (d.yetenek&8)!=0 { kaynak=no; }
-            değişken amp: tam64=hda_komut(h,c.adres,kaynak,3840,13);
-            eğer amp<0 veya hda_komut(h,c.adres,no,880,(amp&127) olarak tam32)<0 { ver yanlış; }
+        değişken secim: tam32=0;
+        eğer i<dizi_boyut(yol.secimler) {
+            secim=dizi_al(yol.secimler,i);
+            eğer hda_dugum_turu(d.yetenek)!=2 ve dizi_boyut(d.baglar)>1 ve
+                hda_komut(h,c.adres,no,1793,secim)<0 { ver yanlış; }
         }
+        eğer (d.yetenek&2)!=0 ve değil hda_amfi_ac(h,c,d,doğru,secim) { ver yanlış; }
+        eğer (d.yetenek&4)!=0 ve değil hda_amfi_ac(h,c,d,yanlış,0) { ver yanlış; }
         i=i+1;
     }
-    ver hda_komut(h,c.adres,yol.pin,1799,32)>=0 ve
+    değişken pin: HdaDugum=dizi_al(c.agac,yol.pin-c.ilk);
+    değişken ayar: tam64=hda_komut(h,c.adres,yol.pin,3868,0);
+    eğer ayar<0 { ver yanlış; }
+    değişken etkin: tam32=32;
+    // Mikrofon beslemesi için desteklenen VREF değerini seç. Hat girişinde kapalı tut.
+    eğer ((ayar>>20)&15)==10 {
+        eğer (pin.pin&4096)!=0 { etkin=36; }
+        değilse eğer (pin.pin&512)!=0 { etkin=33; }
+    }
+    ver hda_komut(h,c.adres,yol.pin,1799,etkin)>=0 ve
         hda_komut(h,c.adres,yol.cevirici,512,HDA_PCM_BICIM)>=0 ve
         hda_komut(h,c.adres,yol.cevirici,1798,16)>=0;
 }
@@ -8780,6 +8971,10 @@ işlev hda_kayit_sur(bdf: tam32,bar: tam64,veri: Dizi<dtam8>,sayfa: tam32,
     pencere: tekkez<tam64>
 ) -> sonuç<mantıksal,metin> {
     değişken dma: tam64=kullan(pencere);
+    eğer değil hda_dma_uygun(dma,sayfa,kem_mmio_oku16(bar)) {
+        uefi_surec_iade(dma,sayfa);
+        ver hata("HDA kayıt BDL 64 bit DMA gerekli");
+    }
     değişken r: sonuç<mantıksal,metin> = hata("HDA kayıt halkası kurulamadı");
     değişken sd: tam64=0;
     eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
@@ -8787,6 +8982,7 @@ işlev hda_kayit_sur(bdf: tam32,bar: tam64,veri: Dizi<dtam8>,sayfa: tam32,
         r=hata("HDA giriş yolu yok");
         eğer ((kem_mmio_oku16(bar)>>8)&15)>0 {
             eşleş hda_codec_ara(&değişken h,doğru,yanlış) { hiç=>{} değer(c)=>{
+                r=hata("HDA giriş kodeği ayarlanamadı");
                 eğer hda_codec_kayit(&değişken h,c,c.yol) {
                     sd=bar+128;
                     eşleş hda_msi_ac(bdf,sd+3) {
@@ -8969,9 +9165,9 @@ işlev ses_pcm_cal(b: Dizi<dtam8>,bas: tam32,cerceve: tam32,kanallar: tam32,bit:
         (bit!=8 ve bit!=16) veya hiz<8000 veya hiz>48000 veya duzey<0 veya duzey>100 { ver hata("PCM bicimi veya siniri"); }
     değişken adim: tam32=kanallar*(bit/8);
     eğer bas<0 veya bas>dizi_boyut(b) veya cerceve>(dizi_boyut(b)-bas)/adim { ver hata("PCM verisi"); }
-    eğer hiz==48000 {
+    eğer hiz==48000 veya hiz==44100 {
         eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(bdf)=>{
-            değişken p: HdaPcm=HdaPcm {veri:b,bas:bas,cerceve:cerceve,kanallar:kanallar,bit:bit,duzey:duzey};
+            değişken p: HdaPcm=HdaPcm {konsol:yanlış,hiz:hiz,veri:b,bas:bas,cerceve:cerceve,kanallar:kanallar,bit:bit,duzey:duzey};
             eşleş hda_pcm_cal(bdf,p) {
                 tamam(ok)=>{ver tamam(ok);}
                 hata(e)=>{
@@ -9001,6 +9197,40 @@ işlev kd_ton(arg: metin) -> sonuç<mantıksal,metin> {
     değişken taban: metin=metin_birlestir(kd_tamsayi("TON",hz)," Hz");
     değişken mesaj: metin=metin_birlestir(kd_tamsayi(taban,ms)," ms");
     ver ses_ton_cal(hz olarak tam32,ms olarak tam32,mesaj);
+}
+
+küresel değişken hda_seviye: tam32=60;
+
+işlev kd_hda_pcm(b: Dizi<dtam8>,bas: tam32,n: tam32,kanal_adedi: tam32,hiz: tam32) -> sonuç<mantıksal,metin> {
+    eğer n<=0 veya n>524288 { ver hata("PCM cerceve siniri"); }
+    değişken ses: tam32=0;
+    güvensiz {
+        eğer ks_muzik_pid!=0 { ver hata("Müzik oynatıcısı ses aygıtını kullanıyor"); }
+        ses=hda_seviye;
+    }
+    eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{ver hata("HDA aygit bulunamadi");} tamam(bdf)=>{
+        değişken p: HdaPcm=HdaPcm {konsol:doğru,hiz:hiz,veri:b,bas:bas,cerceve:n,kanallar:kanal_adedi,bit:16,duzey:ses};
+        eşleş hda_pcm_cal(bdf,p) { hata(e)=>{ver hata(e);} tamam(bitti)=>{
+            ekran_cift_yaz(hda_akis_raporu());
+            eğer bitti { ekran_cift_yaz(kd_tamsayi("CAL PCM cerceve",n olarak tam64)); }
+            değilse { ekran_cift_yaz("HDA_AKIS durduruldu"); }
+            ver tamam(doğru);
+        } }
+    } }
+}
+
+işlev kd_hda_cal(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(ad)==0 { ver hata("ses cal <dosya.wav>"); }
+    eşleş kd_mutlak(d.cwd,ad) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{
+            eşleş kv_tum(d,y,2097152) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                eşleş wav_coz(b) { hata(e)=>{ver hata(e);} tamam(w)=>{
+                    eğer w.bit!=16 veya (w.hiz!=48000 ve w.hiz!=44100) { ver hata("WAV PCM 16 bit 44100/48000 Hz gerekli"); }
+                    ver kd_hda_pcm(b,w.bas,w.boy/(2*w.kanallar),w.kanallar,w.hiz);
+                } }
+            } }
+        } }
+    } }
 }
 
 işlev kd_ses_duzeyi(d: &değişken KabukDisk) -> tam64 {
@@ -9119,7 +9349,7 @@ işlev muzik_hda_baslat(bdf: tam32,p: HdaPcm,hiz: tam32,ses: tam32) -> seçimlik
                 hiç=>{}
                 değer(c)=>{
                     sd=bar+128+32*(no olarak tam64);
-                    eğer hda_codec_cal(&değişken h,c) ve hda_akis_reset(sd) {
+                    eğer hda_codec_cal(&değişken h,c,48000) ve hda_akis_reset(sd) {
                         eşleş hda_msi_ac(bdf,sd+3) {
                             hiç=>{}
                             değer(m)=>{
@@ -9309,7 +9539,7 @@ işlev ks_muzik_yukle(ham: tam64) {
                             tamam(w)=>{
                                 değişken n: tam32=w.boy/(w.kanallar*(w.bit/8));
                                 eğer n>0 ve n<=524288 ve w.hiz>=8000 ve w.hiz<=48000 {
-                                    değişken p: HdaPcm=HdaPcm {veri:b,bas:w.bas,cerceve:n,kanallar:w.kanallar,bit:w.bit,duzey:100};
+                                    değişken p: HdaPcm=HdaPcm {konsol:yanlış,hiz:w.hiz,veri:b,bas:w.bas,cerceve:n,kanallar:w.kanallar,bit:w.bit,duzey:100};
                                     eşleş pci_uygun_aygit(PCI_HDA) {
                                         hata(e)=>{}
                                         tamam(bdf)=>{ks_muzik_yaz(muzik_hda_baslat(bdf,p,w.hiz,(*y).ses));}
@@ -11843,14 +12073,33 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"ton") { ver kd_ton(arg); }
     eğer bm_esit(cmd,"ses") {
         değişken ayir: tam32=kd_bosluk(arg);
-        eğer bm_esit(kd_bas(arg,ayir),"kaydet") { ver kd_ses_kaydet(d,kd_kalan(arg,ayir)); }
+        değişken alt: metin=kd_bas(arg,ayir);
+        değişken kalan: metin=kd_kalan(arg,ayir);
+        eğer bm_esit(alt,"cal") { ver kd_hda_cal(d,kalan); }
+        eğer bm_esit(alt,"ton") {
+            değişken ara: tam32=kd_bosluk(kalan);
+            değişken hz: tam64=kd_sayi_arg(kd_bas(kalan,ara));
+            değişken ms: tam64=kd_sayi_arg(kd_kalan(kalan,ara));
+            eğer hz<20 veya hz>10000 veya ms<10 veya ms>5000 { ver hata("ses ton 20..10000 Hz 10..5000 ms"); }
+            eşleş ac97_ton(hz olarak tam32,ms olarak tam32) { hata(e)=>{ver hata(e);} tamam(t)=>{
+                ver kd_hda_pcm(t.veri,0,t.cerceve,1,48000);
+            } }
+        }
+        eğer bm_esit(alt,"seviye") {
+            değişken yuzde: tam64=kd_sayi_arg(kalan);
+            eğer metin_uzunluk(kalan)==0 veya yuzde<0 veya yuzde>100 { ver hata("ses seviye 0..100"); }
+            güvensiz { hda_seviye=yuzde olarak tam32; }
+            ekran_cift_yaz(kd_tamsayi("HDA_SEVIYE",yuzde)); ver tamam(doğru);
+        }
+        eğer bm_esit(arg,"dur") { ekran_cift_yaz("HDA_AKIS zaten durdu"); ver tamam(doğru); }
+        eğer bm_esit(alt,"kaydet") { ver kd_ses_kaydet(d,kalan); }
         eğer bm_esit(arg,"rapor") {
             değişken satirlar: Dizi<metin> = [];
             hda_rapor(satirlar);
             için s: satirlar { ekran_cift_yaz(s); }
             ver tamam(doğru);
         }
-        eğer değil bm_esit(arg,"dene") { ver hata("ses rapor | ses dene | ses kaydet <yol.wav> <100..2000 ms>"); }
+        eğer değil bm_esit(arg,"dene") { ver hata("ses rapor | ses dene | ses cal <wav> | ses ton <hz> <ms> | ses dur | ses seviye 0..100 | ses kaydet <yol.wav> <100..2000 ms>"); }
         eşleş pci_uygun_aygit(PCI_HDA) {
             hata(e)=>{ver ses_ton_cal(1000,250,"AC97 PCM OK");}
             tamam(bdf)=>{ver ses_ton_cal(1000,250,"HDA PCM OK");}
@@ -11936,6 +12185,10 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"rota") { ver ag_rota_komut(arg); }
     eğer bm_esit(cmd,"fsck") { ver kd_fsck(d,arg); }
     eğer bm_esit(cmd,"seri") {
+        eğer bm_esit(arg,"crlf") veya bm_esit(arg,"lf") {
+            güvensiz { kem_uart_crlf=bm_esit(arg,"crlf"); }
+            ekran_cift_yaz(metin_birlestir("SERI ",arg)); ver tamam(doğru);
+        }
         değişken bos: tam32=kd_bosluk(arg);
         eğer bm_esit(kd_bas(arg,bos),"dosya") { ver kd_seri_dosya(d,kd_kalan(arg,bos)); }
         ver kd_seri(x,xb,arg);
@@ -12497,6 +12750,18 @@ işlev kabuk_usb_fare(ke: &değişken KabukEkran,satir: SatirDuzenleyici,im: &de
         }
     }
 }
+işlev kd_seri_istem(istem: metin,satir: SatirDuzenleyici) {
+    kem_uart_bayt(13); kem_uart_bayt(27); kis_metin("[2K");
+    kis_metin(istem);
+    // Her tuşta biriken metin öneklerini ayırmadan satırı seri porta aktar.
+    için kod: satir.kodlar {
+        eğer kod<128 { kis_bayt(kod); }
+        değilse { kis_metin(kod_metin(kod)); }
+    }
+    değişken geri: tam32=dizi_boyut(satir.kodlar)-satir.imlec;
+    eğer geri>0 { kem_uart_bayt(27); kis_metin("["); kis_metin(tam_metin(geri olarak tam64)); kis_metin("D"); }
+}
+
 işlev kt_kisayol(o: TusHamOlay) -> tam32 {
     eğer (o.degistirici&14)!=2 { ver 0; }
     eğer o.kod==30 { ver SATIR_BAS; }
@@ -13264,7 +13529,13 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         değişken hi: tam32=0;
         değişken seri_olay: tam32=-1;
         eğer kis_rx_hazir()==1 {
-            eşleş seri_tus_bayt(&değişken seri,kis_rx_oku()) { hiç=>{} değer(o)=>{
+            değişken bayt: tam32=kis_rx_oku();
+            değişken tus: seçimlik<TusHamOlay> = hiç;
+            eğer bayt==21 {
+                seri=seri_tus_yeni();
+                tus=değer(TusHamOlay {kod:22,unicode:0,bas:1,degistirici:2});
+            } değilse { tus=seri_tus_bayt(&değişken seri,bayt); }
+            eşleş tus { hiç=>{} değer(o)=>{
                 seri_olay=olay_sayisi; dizi_yaz(kabuk_olaylari,olay_sayisi,o); olay_sayisi=olay_sayisi+1;
             } }
         }
@@ -13286,10 +13557,15 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     eğer ke.geriye>0 { ke_kaydir(ke,satir,0-ke.geriye); }
                     değilse { ke_ciz(ke); ke_girdi(ke,satir); }
                 }
+            } değilse eğer ham.bas==1 ve ham.kod==22 ve (ham.degistirici&15)==2 {
+                satir_iptal(&değişken satir);
+                eğer d.uid<0 { ke_giris_panel(ke,satir,yanlış); }
+                değilse {
+                    ke_girdi(ke,satir);
+                    eğer hi-1==seri_olay { kd_seri_istem(ke.istem,satir); }
+                }
             } değilse eğer ham.bas==1 ve ham.kod==46 ve (ham.degistirici&2)!=0 ve (hi-1==seri_olay veya metin_uzunluk(p.tuzak_int)>0) {
-                değişken temiz: SatirDuzenleyici=satir_yeni();
-                temiz.gecmis=satir.gecmis; temiz.sinir=satir.sinir; temiz.kod_siniri=satir.kod_siniri;
-                temiz.konum=dizi_boyut(temiz.gecmis); satir=temiz;
+                satir_iptal(&değişken satir);
                 p.son_kod=130;
                 eğer hi-1==seri_olay { kis_metin("^C"); kis_satir(); }
                 kb_tuzak_cagir(d,&değişken p,p.tuzak_int,x,xb,indeks,&değişken h,&değişken tr);
@@ -13299,6 +13575,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             eğer d.uid>=0 ve kd_tab_mi(o) ve değil satir_ariyor(satir) {
                 eşleş kd_tab(d,&p,&değişken satir) { hata(e) => { ekran_cift_yaz(e); } tamam(v) => { } }
                 ke_ciz(ke); ke_girdi(ke,satir);
+                eğer hi-1==seri_olay { kd_seri_istem(ke.istem,satir); }
             } değilse {
                 değişken onceki_gecmis: Dizi<metin> = satir.gecmis;
                 eşleş satir_olay(&değişken satir,o) { hiç => {
@@ -13306,15 +13583,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     değilse { ke_girdi(ke,satir); }
                     eğer ayar_paneli { ke_ayar_girdi(ke,satir,dizi_boyut(ayar_satirlari)); }
                     eğer hi-1==seri_olay ve d.uid>=0 {
-                        kem_uart_bayt(13); kem_uart_bayt(27); kis_metin("[2K");
-                        kis_metin(ke.istem);
-                        // Her tuşta biriken metin öneklerini ayırmadan satırı seri porta aktar.
-                        için kod: satir.kodlar {
-                            eğer kod<128 { kis_bayt(kod); }
-                            değilse { kis_metin(kod_metin(kod)); }
-                        }
-                        değişken geri: tam32=dizi_boyut(satir.kodlar)-satir.imlec;
-                        eğer geri>0 { kem_uart_bayt(27); kis_metin("["); kis_metin(tam_metin(geri olarak tam64)); kis_metin("D"); }
+                        kd_seri_istem(ke.istem,satir);
                     }
                 } değer(s) => {
             eğer hi-1==seri_olay { kis_satir(); }

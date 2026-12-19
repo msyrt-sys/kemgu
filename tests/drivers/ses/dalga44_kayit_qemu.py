@@ -13,7 +13,7 @@ import wave
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "uart"))
 from dalga36_pty_qemu import qemu_pty, uefi_komutu
 from dalga12_fat import Fat
-from dalga44_hda_qemu import hda_bar, mmio
+from dalga44_hda_qemu import hda_bar, mmio, cevaplar
 from seri_kosucu import SeriKosucu
 from surec_imaj import usb_hazirla
 
@@ -73,6 +73,16 @@ def deney(kok, negatif):
                 assert mmio(q, bar + 128 + 12, "h") == 1
                 assert mmio(q, bar + 128 + 8, "w") > 9600 * 4
                 assert not mmio(q, bar + 128, "b") & 2
+                # QEMU hda-duplex için ADC ve pin numaralarını fiillerden çıkar.
+                fiil = cevaplar(q, bar, kok)
+                adc, = [n for c, n, v in fiil if c == 0 and v == 0x70610]
+                pin, = [n for c, n, v in fiil if c == 0 and v == 0x70720]
+                assert fiil[0, adc, 0xf0009] >> 20 & 15 == 1
+                assert fiil[0, pin, 0xf0009] >> 20 & 15 == 4
+                assert fiil[0, pin, 0xf000c] & 32
+                assert fiil[0, adc, 0xf0200] & 127 == pin
+                assert (0, adc, 0x20011) in fiil and (0, pin, 0xf1c00) in fiil
+                print(f"HDA giriş ADC {adc} pin {pin}, yapılandırma {fiil[0, pin, 0xf1c00] >> 20 & 15}")
         q.call("quit")
         assert p.wait(timeout=5) == 0
     fat = Fat(veri.read())

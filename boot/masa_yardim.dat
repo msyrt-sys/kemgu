@@ -246,13 +246,16 @@ Sağ yatay kaydırır. Form alanındaysanız önce Esc ile
 odaktan çıkın. Sertifika doğrulanamazsa sayfa açılmaz.
 Okuyucu küçük HTML belgelerini gösterir. Sınırlar 4 KiB,
 96 açılı ayraç (<) ve 512 bayt gömülü CSS. JavaScript
-çalışmaz.
+çalışmaz. Yukarı ve aşağı okları veya fare tekerleği
+önce görünür bir kaydırma kutusunu, sınırda sayfayı
+kaydırır.
 
 Formda bir alanı veya etiketini tıklayın. Tab ileri,
 Shift+Tab geri gider. Metinde oklar, Home, End,
 Backspace ve Delete çalışır. Boşluk işaretler, listede
-oklar seçer. Esc alanı bırakır. Göndermek için düğmeyi
-tıklayın veya Enter kullanın. Çok satırlı alanda Enter
+oklar seçer. Esc alanı bırakır. Göndermek için gönder
+düğmesini tıklayın veya Enter kullanın. Gönder düğmesi
+odaktayken Boşluk da çalışır. Çok satırlı alanda Enter
 yeni satır açar. HTTPS sayfasından HTTP adresine geçişte
 uyarıyı Enter ile onaylayın veya Esc ile iptal edin.
 Parola yalnız HTTPS üzerinden POST ile gönderilebilir.
@@ -286,8 +289,11 @@ alt bilgi öğeleri gizlenir. Geçmişte her sayfa kendi
 kipini korur.
 
 Tab ve Shift+Tab görünür bağlantılar ile alanlar
-arasında dolaşır. Çerçeveli bağlantıyı Enter ile açın.
-Resim bağlantısının alternatif metni durum satırında
+arasında dolaşır. Önce pozitif tabindex değerleri
+küçükten büyüğe, ardından sıfır ve sıra belirtilmemiş
+öğeler gelir. Negatif değerler atlanır. Mavi çerçeve
+odağı gösterir. Bağlantıyı Enter ile açın. Resim
+bağlantısının alternatif metni durum satırında
 gösterilir. Esc odağı bırakır.
 
 Ctrl+H son ziyaret edilen adresleri en yeniden

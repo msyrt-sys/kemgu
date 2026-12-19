@@ -29,7 +29,13 @@ kapalı olarak açın. EFI Sistem Bölümü'ndeki `KEMGU/AYAR.TXT` dosyasında
 `seri_port` ondalık port adresini, `seri_hiz` baud hızını seçer. Örneğin
 COM2 adresi 760'tır. `KABUK_HAZIR` satırından sonra kabuk komut alır.
 Yazdığınız satırı ok tuşlarıyla düzenleyebilir, istemde Ctrl+C ile
-temizleyebilirsiniz. Seri konsol UTF-8 Türkçe metni alır ve yazar.
+iptal edebilirsiniz. Ctrl+U geçmişi koruyarak satırı temizler.
+Geri silme için BS veya DEL, komut ve yol tamamlama için Tab,
+geçmiş ve taslak arasında geçiş için yukarı ve aşağı okları kullanın.
+Seri konsol UTF-8 Türkçe metni alır ve yazar.
+SOL terminalinde `seri crlf` ile satır sonlarını CRLF yapın.
+`seri lf` otomasyonun kullandığı başlangıç biçimine döner.
+Bu seçim günlük ve ekran kopyasını değiştirmez.
 
 x86 UEFI menüsünde **5** tuşu çekirdek konsolunu sırayla otomatik
 (COM ve PCI), yalnız COM1, yalnız PCI seri veya kapalı yapar. Enter
@@ -1945,8 +1951,17 @@ fark -r sol sag > /diskler/usb0p2/agac.txt
 
 AC97 veya Intel HDA bağlı x86 QEMU konuğunda `ses dene` bir sınama tonu çalar.
 `cal`, FAT32 veya ext2'den en fazla 2 MiB, 8 veya 16 bit mono veya
-stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir. HDA şu anda 48 kHz
+stereo PCM WAV alır. Son sayı isteğe bağlı ses düzeyidir. HDA 44,1 ve 48 kHz
 dosyaları çalar. AC97 değişken örnekleme hızlarını da destekler.
+
+Intel HDA için `ses seviye 60` ile oturumun çalma düzeyini seçin.
+Başlangıç değeri 60, sessiz düzey 0, tam düzey 100'dür.
+`ses ton 1000 500` yarım saniye sürer. Aralık 20–10000 Hz ve 10–5000 ms.
+`ses cal /diskler/usb0p2/veri/ses.wav` 16 bit mono veya stereo PCM,
+44,1 veya 48 kHz, en fazla 2 MiB ve 524288 çerçeve kabul eder.
+Çalma sırasında seri konsol yalnız `ses dur` satırını ve Ctrl-C'yi işler.
+Başka bir komut girmeden önce KABUK_HAZIR satırını bekleyin.
+`ses rapor` son akışın LPIB konumunu, IOC sayısını, pin ve EAPD bilgisini gösterir.
 
 Masaüstünde Dosyalar'da bir WAV seçip Enter'a basın veya çift tıklayın.
 Görev çubuğundaki güç simgesinin hemen sağındaki ses çubuklarını tıklayarak
@@ -2289,12 +2304,15 @@ Geniş sayfada Sol ve Sağ yatay kaydırır. Form alanındaysanız
 Sertifika doğrulanamazsa sayfa açılmaz. Okuyucu küçük HTML
 belgelerini gösterir. Sınırlar 4 KiB, 96 açılı ayraç (`<`)
 ve 512 bayt gömülü CSS. JavaScript çalışmaz.
+Yukarı ve aşağı okları veya fare tekerleği önce görünür bir
+kaydırma kutusunu, sınırda sayfayı kaydırır.
 
 Formda bir alanı veya etiketini tıklayın. Tab ileri, Shift+Tab
 geri gider. Metinde oklar, Home, End, Backspace ve Delete çalışır.
 Boşluk işaretler, listede oklar seçer. Esc alanı bırakır.
-Göndermek için düğmeyi tıklayın veya Enter kullanın. Çok satırlı
-alanda Enter yeni satır açar. HTTPS sayfasından HTTP
+Göndermek için gönder düğmesini tıklayın veya Enter kullanın.
+Gönder düğmesi odaktayken Boşluk da çalışır. Çok satırlı alanda
+Enter yeni satır açar. HTTPS sayfasından HTTP
 adresine geçişte uyarıyı Enter ile onaylayın veya Esc ile iptal edin.
 Parola yalnız HTTPS üzerinden POST ile gönderilebilir.
 
@@ -2322,7 +2340,9 @@ Ctrl+R okuma kipini açar veya kapatır. Gezinme, kenar ve alt bilgi
 öğeleri gizlenir. Geçmişte her sayfa kendi kipini korur.
 
 Tab ve Shift+Tab görünür bağlantılar ile alanlar arasında dolaşır.
-Çerçeveli bağlantıyı Enter ile açın. Resim bağlantısının alternatif
+Önce pozitif tabindex değerleri küçükten büyüğe, ardından sıfır
+ve sıra belirtilmemiş öğeler gelir. Negatif değerler atlanır.
+Mavi çerçeve odağı gösterir. Bağlantıyı Enter ile açın. Resim bağlantısının alternatif
 metni durum satırında gösterilir. Esc odağı bırakır.
 
 Ctrl+H son ziyaret edilen adresleri en yeniden başlayarak listeler.
@@ -3781,7 +3801,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `onplan` | onplan %N işi ön plana alır ve çıkış kodunu toplar. |
 | `ps` | ps süreç durumlarını listeler. ps -kaynak CPU süresini, bellek baytını, açık tanıtıcıları ve ağırlığı ekler (x86). |
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
-| `seri` | seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; USB üzerinden, seri dosya &lt;yol&gt; yerleşik seri konsoldan aktarır. |
+| `seri` | seri crlf ve seri lf konsol satır sonunu seçer. Konsolda Ctrl+U satırı temizler, Ctrl+C iptal eder, Tab tamamlar. seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; USB üzerinden, seri dosya &lt;yol&gt; yerleşik seri konsoldan aktarır. |
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
@@ -3841,7 +3861,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
-| `ses` | ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
+| `ses` | ses cal &lt;wav&gt; ve ses ton &lt;hz&gt; &lt;ms&gt; HDA çıkışına çalar. ses dur seri konsoldan durdurur. ses seviye 0..100 düzeyi seçer. ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
 | `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97/HDA veya ARM virtio-sound çıkışında çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |

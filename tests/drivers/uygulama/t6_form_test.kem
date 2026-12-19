@@ -1,0 +1,23 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ Belge, belge };
+kullan test::kullanici::tarayici::form::{ Formlar, formlar, etkinlestir };
+kullan test::kullanici::tarayici::gonder::{ gonder };
+
+işlev main() -> tam32 {
+    değişken d: Belge=belge(baytlar("<form action='/son?eski'><input name=q value='Ş +'><input type=radio name=r value=a checked><input type=radio name=r value=b checked><input type=checkbox name=x><select name=s><option disabled>X</option><option value='&amp;'>B</option></select><button type=button name=f>Dur</button><button name=g value=1>Git</button></form><form><input type=radio name=r checked></form>"));
+    değişken f: Formlar=formlar(d);
+    eğer dizi_boyut(f.alan)!=8 veya f.alan[1].isaret veya değil f.alan[2].isaret { ver 1; }
+    f.odak=1; etkinlestir(&değişken f,yanlış);
+    eğer f.alan[2].isaret veya değil f.alan[7].isaret { ver 2; }
+    f.odak=5;
+    eşleş gonder(d,f,"https://a/",yanlış) { tamam(v)=>{ver 3;} hata(e)=>{} }
+    f.odak=6;
+    // python3 -c 'from urllib.parse import urlencode;print(urlencode(dict(q="Ş +",r="a",s="&",g="1")))'
+    eşleş gonder(d,f,"https://a/",yanlış) {
+        hata(e)=>{ver 4;}
+        tamam(v)=>{
+            eğer v.post veya metin_uzunluk(v.govde)!=0 veya değil metin_esit(v.adres,"https://a/son?q=%C5%9E+%2B&r=a&s=%26&g=1") { ver 5; }
+        }
+    }
+    ver 0;
+}
