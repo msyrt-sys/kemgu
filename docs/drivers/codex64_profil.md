@@ -31,3 +31,17 @@ Süreler saniye. İlk sütunlardan sonra her çift toplam süreç duvarı / CPU 
 | bm_x86_disk | 175.1 | 0.1/0.0 | 1.8/1.3 | 348.5/37.1 | 583.2/493.8 | 0.0/0.0 | 0.0/0.0 | 1223.7/0.1 | 0 |
 | kem_os_pc_matris_gpt | 263.0 | 16.0/10.2 | 173.6/162.8 | 522.1/44.7 | 289.7/206.6 | 0.0/0.0 | 0.0/0.0 | 1574.0/0.3 | 0 |
 | kem_os_pc_matris_mbr | 258.3 | 15.4/9.7 | 166.1/156.0 | 512.9/43.7 | 288.7/203.8 | 0.0/0.0 | 0.0/0.0 | 1546.3/0.3 | 0 |
+
+## 2. Tekrarlanan işler
+
+- `bm_x86_surec_harness.sh` tam dizin isteyen her turda 74 kaynağı işler. İlk 21 tamamlanmış çalışma dizininin dosya adı → SHA-256 tablolarında iki farklı küme vardı. `merhaba.elf` ile derleyiciyi ayırdım. 11 C ve 10 self-host turunda 1.554 ELF, derleyici başına birer küme ayrılınca 1.406 tekrar var. Bir özet değiştiğinde eşitlik bozuldu. Derleyicilerin ürettiği ELF'ler birbirinden farklı, her birinin kendi önbelleği gerekiyor.
+- İlk 25 içindeki 12 tek C derleyicili `_bolum_c_` kapısının LLVM süresi 1.130,1 süreç-saniye, CPU 1.064,4 saniye. Bu sınıf bağlamayı ve sembol denetimini de içerir. Salt tekrar maliyeti veya duvar kazancı olarak okunamaz. İki program × iki derleyiciyle doğrudan `surec_elf.py` ölçümü aşağıda.
+- İlk ölçümün 18.42’deki kesitinde aynı iki çekirdek anahtarı için 3 derleme, 26 isabet görüldü. Çekirdek zaten önbellekli. Ortak imaj üretimini tek merhaba.elf ile ayrı ölçtüm. Dört `imajlar` çağrısı 0,386 + 0,374 + 0,386 + 0,376 = 1,522 sn. Her seferinde dört imajın SHA-256 değerleri aynıydı. Konuk yazabildiği için imajlar paylaşılmıyor.
+- GNU Make 4.3’te `test_tumu: export KEMGU_TAM_TAKIM := 1` yalnız bu hedeften erişilen işe geçiyor. `make a test_tumu` örneğinde doğrudan hedef a boş, test_tumu üzerinden b 1 gördü. Sıralayıcı hedefleri öne aldığı için ELF önbelleği kendiliğinden açılmayabilir. Profil koşusunda kullanıcı ELF isabeti sıfırdı.
+
+| Derleyici | Program | Kapalı (sn) | Boş depo | İsabet |
+|---|---|---:|---:|---:|
+| C | merhaba | 0,430 | 0,369 | 0,107 |
+| C | duzenle | 0,861 | 0,955 | 0,096 |
+| self-host | merhaba | 0,384 | 0,421 | 0,104 |
+| self-host | duzenle | 1,446 | 0,964 | 0,102 |

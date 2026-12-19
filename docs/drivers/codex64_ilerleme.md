@@ -5,3 +5,5 @@ Seçici her adımda önceki bölümün son commit’ine göre çalışır. Seçi
 Bölüm test komutu `make -f tests/drivers/Makefile.drivers test-dalga64`. Sayılar seçicinin doğrudan hedef sayılarıdır.
 
 1. **Profil.** Dalga 63 ham kaydından 25 hedef, gerçek Spark koşusu, süreç türüne göre süreler [profilde](codex64_profil.md). İki birim testi. QEMU sınıfını diğer yaptığımda sınıflandırma testi rc=1. İlk başlatmada Python döngü değişkeni ayrılmış kelimeydi, düzelttim ve ölçümü baştan aldım.
+
+- **1** · 25 hedef ve önkoşulları rc=0 · Seçici 5 hedef, rc=0 · 18.49
