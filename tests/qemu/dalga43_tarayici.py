@@ -118,7 +118,7 @@ class Sayfalar(BaseHTTPRequestHandler):
 
 
 def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, menu=b'tarayici',
-        ek_dizinler=None, disk_denetle=None):
+        ek_dizinler=None, disk_denetle=None, dns_sinifi=DNS):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masaustu, indir = w / 'masaustu.elf', w / 'indir.elf'
     derle(derleyici, kaynak, masaustu)
@@ -134,7 +134,7 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
         tls, kok = tls_hazirla(w)
         web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), sunucu_sinifi))
         acik_web = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), sunucu_sinifi))
-        dns = yigin.enter_context(socketserver.TCPServer(('127.0.0.1', 0), DNS))
+        dns = yigin.enter_context(socketserver.TCPServer(('127.0.0.1', 0), dns_sinifi))
         web.ziyaretler = []
         acik_web.ziyaretler = []
         acik_web.yon_portlari = {}

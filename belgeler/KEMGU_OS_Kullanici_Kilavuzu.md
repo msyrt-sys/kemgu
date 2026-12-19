@@ -2266,6 +2266,10 @@ Sunucu bir dosya eki gönderirse Okuyucu alınan bayt sayısını gösterir.
 64 KiB sınırına kadar sıkıştırılmamış ekleri Enter ile /ev altına kaydedin.
 Esc aktarımı veya kaydı iptal eder. Güvenli olmayan adlar indirme.bin olur.
 Var olan bir dosyanın üzerine yazılmaz.
+
+DNS, TCP, TLS ve HTTP hata sayfalarında F5 aynı adresi yeniden ister.
+İstek GET kullanır. Gönderdiğiniz formun içeriği tekrarlanmaz.
+Adresi değiştirmek için Ctrl+L kullanın.
 Bağlantıyı tıklayın, Alt+Sol ile geri ve Alt+Sağ ile ileri gidin.
 Yukarı ve Aşağı tuşları veya fare tekerleği sayfayı kaydırır.
 Geniş sayfada Sol ve Sağ yatay kaydırır. Form alanındaysanız

@@ -99,3 +99,7 @@ C ve self, 10 gezinme, 8 istek, tek koşullu 304. En eski B tahliye edildi. no-s
 ## 14 · 17.10
 
 İlk denemede ilerleme sayacı yalnız işlem çıkışında çiziliyordu. Etkin aktarımda çizim yenilendi. İki derleyiciyle 512 bayt sonrası iptal, kayıt reddi, 65536 bayt tam eşleşme, 65537 ret, ad ve mevcut dosya koruması geçti. Gizli ad yasağı kalkınca konak testi çıkış 4.
+
+## 15 · 17.14
+
+Yerel NXDOMAIN, bağlanılamayan port, güvenilmeyen TLS ve HTTP 503 için hata sayfalarının hücreleri C ve self ile doğrulandı. F5 yeniden GET gönderdi. F6 mutasyonunda Yeniden açıldı görünmedi, rc 1.

@@ -1,19 +1,44 @@
 """Okuyucu T5 QMP piksel, yerel sunucu ve FAT sınamaları."""
 from pathlib import Path
+import socketserver
+import struct
 import sys
 from tempfile import TemporaryDirectory
 
 from PIL import Image
 from dalga42_masaustu_kahin import tus_vur
 from dalga43_tarayici import kos
+from dalga39_https_qemu import dns_a_yanit
 from dalga62 import Sunucu as Temel, yazi, dogrula, kaydet
 
 
 DOSYA = bytes(range(256)) * 256
 
 
+class YerelDNS(socketserver.StreamRequestHandler):
+    def handle(self):
+        self.request.settimeout(5)
+        bas = self.rfile.read(2)
+        if len(bas) != 2:
+            return
+        n, = struct.unpack('!H', bas)
+        assert 12 < n <= 272
+        q = self.rfile.read(n)
+        if q[12:-4] == b'\x03yok\x04test\0':
+            # NXDOMAIN, bir soru ve sıfır yanıt.
+            y = q[:2] + struct.pack('!HHHHH', 0x8183, 1, 0, 0, 0) + q[12:]
+        else:
+            assert q[12:-4] == b'\x07dalga39\x04test\0'
+            y = dns_a_yanit(q, bytes((10, 0, 2, 100)), 60)
+        self.wfile.write(struct.pack('!H', len(y)) + y)
+
+
 class Sunucu(Temel):
     def do_GET(self):
+        if self.path == '/dene':
+            if self.path not in self.server.ziyaretler:
+                return self.yanit('<p>Hata gövdesi</p>', kod=503)
+            return self.yanit('<p>Yeniden açıldı</p>')
         if self.path.startswith('/ek/'):
             ad = self.path[4:]
             self.server.ziyaretler.append(ad)
@@ -154,10 +179,31 @@ def dosya_denetle(fat):
     assert not {'iptal.bin', 'ret.bin', 'buyuk', 'sahte.txt'} & set(fat.directory(fat.root))
 
 
+def hatalar(c, git, satir, acik, web, yabanci, ornek):
+    for adres, tur, ileti in (
+        ('http://yok.test/', 'DNS hatası', 'Alan adını ve DNS ayarlarını denetleyin.'),
+        ('http://127.0.0.1:81/', 'TCP bağlantı hatası', 'Ağ bağlantısını ve sunucu portunu denetleyin.'),
+        ('https://dalga39.test:444/', 'TLS hatası', 'Adresi, sistem saatini ve güven deposunu denetleyin.'),
+        ('https://dalga39.test/dene', 'HTTP yanıt hatası', 'Sayfa adresini denetleyin veya daha sonra deneyin.'),
+    ):
+        git(adres)
+        satir(4, tur, on=0xf8c673, sure=45)
+        satir(6, ileti)
+        _, ppm = satir(8, 'F5 Yeniden dene    Ctrl+L Adresi düzenle')
+        if tur == 'TLS hatası':
+            kaydet(ppm, ornek)
+    tus_vur(c, 'f5')
+    satir(3, 'Yeniden açıldı', on=0, arka=0xffffff, sure=30)
+    assert web.ziyaretler == ['/dene', '/dene']
+    assert not yabanci.ziyaretler
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir='build', prefix='ok63-') as td:
-        sinama = {'kutu': kutu, 'sekme': sekme, 'onbellek': onbellek, 'indir': indir}[kip]
+        sinama = {'kutu': kutu, 'sekme': sekme, 'onbellek': onbellek, 'indir': indir, 'hatalar': hatalar}[kip]
         ayar = {}
+        if kip == 'hatalar':
+            ayar = dict(dns_sinifi=YerelDNS)
         if kip == 'indir':
             ayar = dict(disk_denetle=dosya_denetle, ek_dizinler={'': {'eski.txt': b'koru'}})
         kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), ornek,

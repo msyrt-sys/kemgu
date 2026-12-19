@@ -206,9 +206,12 @@ işlev indir_sayfa(o: &değişken KhOturum,okuyucu: mantıksal,url: metin,post: 
         }
         değilse { sonuc=kh_iste(o,u,0,&değişken r,&değişken h); }
         eğer sonuc<0 {
+            eğer okuyucu ve sonuc== -2 { ver 16; }
             eğer sonuc== -110 { ver 6; }
             eğer u.tls ve (ktls_sertifika_hatasi(&o.tls) veya değil o.yuklendi ve metin_uzunluk(o.son_hata)>0) { ver 3; }
+            eğer okuyucu ve u.tls ve metin_uzunluk(o.son_hata)>0 { ver 17; }
             eğer sonuc== -74 veya sonuc== -90 { ver 7; }
+            eğer okuyucu { ver 18; }
             ver 1;
         }
         eğer h.kod==301 veya h.kod==302 veya h.kod==303 veya h.kod==307 veya h.kod==308 {
