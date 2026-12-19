@@ -29,3 +29,6 @@ for ad, hedef in [('Ag_Acilis', 'G6_Mini_Ilk_Acilis.md'), ('Mini_Ilk_Acilis', 'G
     for isaret in ('10.57.0.1', '10.57.0.2', 'enP7s7', '**sudo gerekir', 'KEMGU ACILIS',
                    'KEMGU DONANIM SON', 'KABUK_HAZIR', '](' + hedef):
         assert isaret in metin, (ad, isaret)
+    for isaret in ('ME Setup (F6)', 'ABD klavye', 'amtterm 1.4', 'UseSOL', 'SetBootConfigRole'):
+        assert isaret in metin, (ad, isaret)
+    assert '--parola' not in metin and 'AMT_PASSWORD' not in metin

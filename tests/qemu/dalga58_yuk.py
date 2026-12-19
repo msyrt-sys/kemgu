@@ -1,4 +1,4 @@
-"""Kök tarama listesi dışındaki Dalga 58 sürücü kapılarını aynı yükle ölç."""
+"""Kök tarama listesi dışındaki Dalga 58 ve 59 sürücü kapılarını aynı yükle ölç."""
 import argparse
 from contextlib import ExitStack
 import csv
@@ -11,6 +11,14 @@ from dalga48_yuk import ATLAMA, KOK, cpu_mesgul, kapi_kos, yuk_konuklari
 
 # Her ifade bir kez görülmeli. Başarı metni ortaksa iki derleyiciden birer kez.
 KAPILAR = {
+    'dalga59-g6': [('G6 şablon .* OK$', 1), ('OK$', 3)],
+    'dalga59-ek': [(rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t1_{ad}_test[.]kem$', 1)
+                   for ad in ('kutu', 'baglanti', 'olcum')],
+    'dalga59-html': [(rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t1_{ad}_test[.]kem$', 1)
+                     for ad in ('html', 'dom', 'dokum', 'bulanik')],
+    'dalga59-css': [(rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t1_{ad}_test[.]kem$', 1)
+                    for ad in ('css', 'sec', 'stil', 'hesap', 'css_bulanik')],
+    'dalga59-envanter': [(d+' T1 [0-9]+ kaynak sıfır tavan OK$', 1) for d in ('kemgu', 'codegen')],
     'dalga58-pxe': [(rf'{d} {kip} [0-9.]+ sn OK$', 1)
                     for d in ('kemgu', 'codegen')
                     for kip in ('saglam', 'imza', 'imzasiz', 'govde', 'usb', 'ilk', 'isabet', 'onar', 'eski', 'koru')],

@@ -1,0 +1,61 @@
+kullan drivers::ortak::utf8::{ utf8_bayt_coz };
+kullan test::kullanici::tarayici::sinir::{ BAYT };
+
+genel işlev baytlar(s: metin) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = [];
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) ve i <= BAYT {
+        dizi_ekle(b, metin_bayt(s,i) olarak dtam8);
+        i = i+1;
+    }
+    ver b;
+}
+
+genel işlev kodlar(b: Dizi<dtam8>) -> Dizi<tam32> {
+    değişken n: tam32 = dizi_boyut(b);
+    eğer n > BAYT { n = BAYT; }
+    değişken k: Dizi<tam32> = utf8_bayt_coz(b,0,n);
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(k) {
+        eğer k[i] == 0 { dizi_yaz(k,i,65533); }
+        i = i+1;
+    }
+    ver k;
+}
+
+genel işlev bak(k: Dizi<tam32>, i: tam32) -> tam32 {
+    eğer i < 0 veya i >= dizi_boyut(k) { ver -1; }
+    ver k[i];
+}
+genel işlev ara(c: tam32) -> mantıksal {
+    ver c == 32 veya c == 9 veya c == 10 veya c == 12 veya c == 13;
+}
+genel işlev kucult(c: tam32) -> tam32 {
+    eğer c >= 65 ve c <= 90 { ver c+32; }
+    ver c;
+}
+genel işlev harf(c: tam32) -> mantıksal {
+    ver kucult(c) >= 97 ve kucult(c) <= 122;
+}
+genel işlev atla(k: Dizi<tam32>, i: tam32) -> tam32 {
+    iken ara(bak(k,i)) { i = i+1; }
+    ver i;
+}
+genel işlev baslar(k: Dizi<tam32>, i: tam32, s: metin) -> mantıksal {
+    değişken j: tam32 = 0;
+    iken j < metin_uzunluk(s) {
+        eğer kucult(bak(k,i+j)) != (metin_bayt(s,j) olarak tam32) { ver yanlış; }
+        j = j+1;
+    }
+    ver doğru;
+}
+genel işlev kes(k: Dizi<tam32>, i: tam32, son: tam32, katla: mantıksal) -> metin {
+    değişken s: metin = "";
+    iken i < son {
+        değişken c: tam32 = k[i];
+        eğer katla { c = kucult(c); }
+        s = metin_birlestir(s,kod_metin(c));
+        i = i+1;
+    }
+    ver s;
+}

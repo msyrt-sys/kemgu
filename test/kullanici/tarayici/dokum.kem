@@ -1,0 +1,34 @@
+// Her düğümün başında kökten uzaklığı var. Ayrı head ve body
+// geçişleri, önceden ayrılan iki düğümü belge sırasına koyar.
+kullan test::kullanici::tarayici::dom::{ Belge, Dugum };
+
+genel işlev satir(x: Dugum) -> metin {
+    değişken s: metin = tam_metin(x.kat olarak tam64);
+    eğer metin_esit(x.et.ad,"") {
+        ver metin_birlestir(s,metin_birlestir("[",metin_birlestir(x.et.yazi,"]")));
+    }
+    s = metin_birlestir(s,metin_birlestir("<",x.et.ad));
+    için a: x.et.alanlar {
+        s = metin_birlestir(s,metin_birlestir(" ",a.ad));
+        s = metin_birlestir(s,metin_birlestir("=",a.icerik));
+    }
+    ver metin_birlestir(s,">");
+}
+
+genel işlev dokum(d: Belge) -> Dizi<metin> {
+    değişken r: Dizi<metin> = [];
+    dizi_ekle(r,satir(d.agac[0]));
+    değişken kol: tam32 = 1;
+    iken kol <= 2 {
+        dizi_ekle(r,satir(d.agac[kol]));
+        değişken i: tam32 = 3;
+        iken i < dizi_boyut(d.agac) {
+            değişken j: tam32 = i;
+            iken j > 2 { j = d.agac[j].ust; }
+            eğer j == kol { dizi_ekle(r,satir(d.agac[i])); }
+            i = i+1;
+        }
+        kol = kol+1;
+    }
+    ver r;
+}

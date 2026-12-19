@@ -1,0 +1,39 @@
+// Python len("<p class=x>Okuyucu için uzun bir örnek paragraf ve birkaç söz.</p>".encode())*896
+// 62720 bayt, 3 + 2*896 = 1795 düğüm. CSS 64 kural, sonuncusu eşleşir.
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ belge, Belge };
+kullan test::kullanici::tarayici::css::{ css, Sayfa };
+kullan test::kullanici::tarayici::stil::{ hesapla, Stiller };
+
+işlev tekrarla(s: metin, n: tam32) -> Dizi<dtam8> {
+    değişken v: Dizi<dtam8> = baytlar(s);
+    değişken b: Dizi<dtam8> = [];
+    iken n > 0 {
+        için c: v { dizi_ekle(b,c); }
+        n = n-1;
+    }
+    ver b;
+}
+
+işlev main() -> tam32 {
+    değişken kip: metin = "stil";
+    eğer arg_sayi() > 1 { kip = arg_al(1); }
+    değişken h: Dizi<dtam8> = tekrarla("<p class=x>Okuyucu için uzun bir örnek paragraf ve birkaç söz.</p>",896);
+    değişken b: Dizi<dtam8> = tekrarla("article p.orta{margin:1px;padding:2px;background-color:white;color:green}",63);
+    değişken son: Dizi<dtam8> = baytlar("p.x{color:blue}");
+    için c: son { dizi_ekle(b,c); }
+    yazdir_tam(dizi_boyut(h)); yazdir_tam(dizi_boyut(b));
+    eğer metin_esit(kip,"girdi") { ver 0; }
+    değişken d: Belge = belge(h);
+    eğer d.tani != 0 veya dizi_boyut(d.agac) != 1795 { ver 1; }
+    yazdir_tam(dizi_boyut(d.agac));
+    eğer metin_esit(kip,"html") { ver 0; }
+    değişken p: Sayfa = css(b);
+    eğer p.tani != 0 veya dizi_boyut(p.kurallar) != 64 { ver 2; }
+    yazdir_tam(dizi_boyut(p.kurallar));
+    eğer metin_esit(kip,"css") { ver 0; }
+    değişken r: Stiller = hesapla(d,p);
+    eğer r.tani != 0 veya değil metin_esit(r.liste[1794].alan[1],"blue") { ver 3; }
+    yazdir_tam(r.is);
+    ver 0;
+}

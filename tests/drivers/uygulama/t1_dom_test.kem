@@ -1,0 +1,33 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ belge, Belge };
+kullan test::kullanici::tarayici::sinir::{ DERINLIK, DUGUM, NITELIK, ALAN };
+kullan test::kullanici::tarayici::html::{ nitelik };
+
+işlev main() -> tam32 {
+    // WHATWG Tree construction. Ebeveynler html/head/body sırasından sayılır.
+    değişken d: Belge = belge(baytlar("<title>T</title><p>a<p>b<ul><li>c<li>d"));
+    değişken ust: Dizi<tam32> = [-1,0,0,1,3,2,5,2,7,2,9,10,9,12];
+    eğer dizi_boyut(d.agac) != dizi_boyut(ust) { ver 1; }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(ust) {
+        eğer d.agac[i].ust != ust[i] { ver 2; }
+        i = i+1;
+    }
+    d = belge(baytlar("<table><td>a<td>b<tr><th>c"));
+    eğer değil metin_esit(d.agac[4].et.ad,"tbody") veya d.agac[8].ust != 5 veya d.agac[10].ust != 4 { ver 3; }
+    d = belge(baytlar("<b><i>x</b>y</i>"));
+    eğer d.agac[6].ust != 2 veya değil metin_esit(d.agac[6].et.ad,"i") { ver 4; }
+    değişken s: metin = "<div>";
+    i = 0;
+    iken i < 12 { s = metin_birlestir(s,s); i = i+1; }
+    d = belge(baytlar(s));
+    eğer d.tani == 0 veya dizi_boyut(d.agac) != DERINLIK+2 { ver 5; }
+    d = belge(baytlar(metin_birlestir("<p x='",metin_birlestir(s,"' a b c d e f g h i j k l m n o p q>"))));
+    eğer d.tani < 2 veya dizi_boyut(d.agac[3].et.alanlar) != NITELIK veya metin_uzunluk(nitelik(d.agac[3].et,"x")) != ALAN { ver 6; }
+    s = "<br>";
+    i = 0;
+    iken i < 12 { s = metin_birlestir(s,s); i = i+1; }
+    d = belge(baytlar(s));
+    eğer d.tani == 0 veya dizi_boyut(d.agac) != DUGUM { ver 7; }
+    ver 0;
+}

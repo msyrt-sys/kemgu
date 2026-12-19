@@ -1,0 +1,187 @@
+// Okuyucu belirteçleri. Yorum, DOCTYPE ve RAWTEXT içeriği DOM'a gitmez.
+kullan test::kullanici::tarayici::sinir::{ BAYT, AD, ALAN, NITELIK, BELIRTEC };
+kullan test::kullanici::tarayici::kaynak::{ kodlar, bak, kucult, harf, ara, atla, baslar, kes };
+
+genel yapı Oznitelik { genel ad: metin; genel icerik: metin; }
+genel yapı Belirtec {
+    genel ad: metin; genel kapat: mantıksal;
+    genel yazi: metin; genel alanlar: Dizi<Oznitelik>;
+}
+genel yapı Akis { genel liste: Dizi<Belirtec>; genel tani: tam32; genel adim: tam32; }
+
+genel işlev belirtec(ad: metin) -> Belirtec {
+    değişken a: Dizi<Oznitelik> = [];
+    ver Belirtec { ad:ad, kapat:yanlış, yazi:"", alanlar:a };
+}
+genel işlev bul(t: Belirtec, ad: metin) -> tam32 {
+    ver alan_bul(t.alanlar,ad);
+}
+işlev alan_bul(alanlar: Dizi<Oznitelik>, ad: metin) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(alanlar) {
+        eğer metin_esit(alanlar[i].ad,ad) { ver i; }
+        i = i+1;
+    }
+    ver -1;
+}
+genel işlev nitelik(t: Belirtec, ad: metin) -> metin {
+    değişken i: tam32 = bul(t,ad);
+    eğer i < 0 { ver ""; }
+    ver t.alanlar[i].icerik;
+}
+
+işlev rakam(c: tam32) -> tam32 {
+    eğer c >= 48 ve c <= 57 { ver c-48; }
+    eğer kucult(c) >= 97 ve kucult(c) <= 102 { ver kucult(c)-87; }
+    ver 16;
+}
+
+yapı Basvuru { kod: tam32; son: tam32; }
+işlev basvuru(k: Dizi<tam32>, i: tam32, bit: tam32) -> Basvuru {
+    değişken yok: Basvuru = Basvuru { kod:38, son:i };
+    eğer bak(k,i) == 35 {
+        i = i+1;
+        değişken taban: tam32 = 10;
+        eğer kucult(bak(k,i)) == 120 { taban = 16; i = i+1; }
+        değişken bas: tam32 = i;
+        değişken sayi: tam32 = 0;
+        iken i < bit ve rakam(k[i]) < taban {
+            eğer sayi <= 1114111 { sayi = sayi*taban+rakam(k[i]); }
+            i = i+1;
+        }
+        eğer i == bas { ver yok; }
+        eğer i < bit ve k[i] == 59 { i = i+1; }
+        eğer sayi == 0 veya sayi > 1114111 veya (sayi >= 55296 ve sayi <= 57343) { sayi = 65533; }
+        ver Basvuru { kod:sayi, son:i };
+    }
+    değişken j: tam32 = i;
+    iken j < bit ve j-i < 10 ve harf(k[j]) { j = j+1; }
+    eğer j >= bit veya k[j] != 59 { ver yok; }
+    değişken ad: metin = kes(k,i,j,yanlış);
+    değişken adlar: Dizi<metin> = ["amp","lt","gt","quot","apos","nbsp","copy","reg","hellip","mdash","ndash","laquo","raquo","euro","trade","bull","times","AMP","LT","GT","QUOT"];
+    değişken sayilar: Dizi<tam32> = [38,60,62,34,39,160,169,174,8230,8212,8211,171,187,8364,8482,8226,215,38,60,62,34];
+    değişken a: tam32 = 0;
+    iken a < dizi_boyut(adlar) {
+        eğer metin_esit(adlar[a],ad) { ver Basvuru { kod:sayilar[a], son:j+1 }; }
+        a = a+1;
+    }
+    ver yok;
+}
+
+// Kısa parçaları birleştir. Uzun düz metinde her karakterde tüm öneki kopyalama.
+işlev cozum(k: Dizi<tam32>, i: tam32, son: tam32) -> metin {
+    değişken s: metin = "";
+    iken i < son {
+        değişken parca: metin = "";
+        iken i < son ve metin_uzunluk(parca) < 128 {
+            değişken c: tam32 = k[i];
+            i = i+1;
+            eğer c == 38 {
+                değişken b: Basvuru = basvuru(k,i,son);
+                c = b.kod; i = b.son;
+            }
+            parca = metin_birlestir(parca,kod_metin(c));
+        }
+        s = metin_birlestir(s,parca);
+    }
+    ver s;
+}
+
+işlev ad_sonu(c: tam32) -> mantıksal { ver c < 0 veya ara(c) veya c == 47 veya c == 62; }
+
+işlev alan_oku(k: Dizi<tam32>, i: tam32, t: &değişken Belirtec, a: &değişken Akis) -> tam32 {
+    değişken bas: tam32 = i;
+    i = i+1;
+    iken değil ad_sonu(bak(k,i)) ve k[i] != 61 { i = i+1; }
+    değişken son: tam32 = i;
+    eğer son-bas > AD { son = bas+AD; a.tani = a.tani+1; }
+    değişken ad: metin = kes(k,bas,son,doğru);
+    i = atla(k,i);
+    değişken v: metin = "";
+    eğer bak(k,i) == 61 {
+        i = atla(k,i+1);
+        değişken tirnak: tam32 = bak(k,i);
+        değişken alinti: mantıksal = tirnak == 34 veya tirnak == 39;
+        eğer alinti { i = i+1; }
+        bas = i;
+        iken i < dizi_boyut(k) ve ((alinti ve k[i] != tirnak) veya
+              (değil alinti ve değil ara(k[i]) ve k[i] != 62)) { i = i+1; }
+        son = i;
+        eğer son-bas > ALAN { son = bas+ALAN; a.tani = a.tani+1; }
+        v = cozum(k,bas,son);
+        eğer alinti ve i < dizi_boyut(k) { i = i+1; }
+    }
+    eğer dizi_boyut(t.alanlar) >= NITELIK { a.tani = a.tani+1; }
+    değilse eğer alan_bul(t.alanlar,ad) < 0 { dizi_ekle(t.alanlar,Oznitelik { ad:ad, icerik:v }); }
+    ver i;
+}
+
+işlev etiket(k: Dizi<tam32>, i: tam32, a: &değişken Akis) -> tam32 {
+    değişken kapat: mantıksal = k[i] == 47;
+    eğer kapat { i = i+1; }
+    değişken bas: tam32 = i;
+    iken değil ad_sonu(bak(k,i)) { i = i+1; }
+    değişken son: tam32 = i;
+    eğer son-bas > AD { son = bas+AD; a.tani = a.tani+1; }
+    değişken t: Belirtec = belirtec(kes(k,bas,son,doğru));
+    t.kapat = kapat;
+    iken i < dizi_boyut(k) ve k[i] != 62 {
+        eğer ara(k[i]) veya k[i] == 47 { i = i+1; }
+        değilse { i = alan_oku(k,i,&değişken t,a); }
+    }
+    eğer i == dizi_boyut(k) { a.tani = a.tani+1; ver i; }
+    dizi_ekle(a.liste,t);
+    ver i+1;
+}
+
+işlev aci(k: Dizi<tam32>, i: tam32) -> mantıksal {
+    değişken c: tam32 = bak(k,i+1);
+    ver bak(k,i) == 60 ve (c == 33 veya c == 63 veya harf(c) veya (c == 47 ve harf(bak(k,i+2))));
+}
+genel işlev tara(b: Dizi<dtam8>) -> Akis {
+    değişken k: Dizi<tam32> = kodlar(b);
+    değişken l: Dizi<Belirtec> = [];
+    değişken a: Akis = Akis { liste:l, tani:0, adim:0 };
+    eğer dizi_boyut(b) > BAYT { a.tani = 1; }
+    değişken i: tam32 = 0;
+    değişken n: tam32 = dizi_boyut(k);
+    değişken ham: metin = "";
+    iken i < n ve dizi_boyut(a.liste) < BELIRTEC ve a.adim < n {
+        a.adim = a.adim+1;
+        değişken bas: tam32 = i;
+        eğer metin_uzunluk(ham) > 0 {
+            iken i < n ve değil (k[i] == 60 ve bak(k,i+1) == 47 ve baslar(k,i+2,ham)
+                    ve ad_sonu(bak(k,i+2+metin_uzunluk(ham)))) { i = i+1; }
+            eğer bas < i ve (metin_esit(ham,"title") veya metin_esit(ham,"textarea")) {
+                değişken y: Belirtec = belirtec("");
+                y.yazi = cozum(k,bas,i); dizi_ekle(a.liste,y);
+            }
+            ham = "";
+        }
+        eğer i < n ve dizi_boyut(a.liste) < BELIRTEC {
+            eğer baslar(k,i,"<!--") {
+                i = i+4;
+                iken i < n ve değil baslar(k,i,"-->") { i = i+1; }
+                eğer i < n { i = i+3; }
+            } değilse eğer baslar(k,i,"<!") veya baslar(k,i,"<?") {
+                iken i < n ve k[i] != 62 { i = i+1; }
+                eğer i < n { i = i+1; }
+            } değilse eğer aci(k,i) {
+                değişken once: tam32 = dizi_boyut(a.liste);
+                i = etiket(k,i+1,&değişken a);
+                eğer once < dizi_boyut(a.liste) {
+                    değişken t: Belirtec = a.liste[once];
+                    eğer değil t.kapat ve (metin_esit(t.ad,"title") veya metin_esit(t.ad,"textarea")
+                         veya metin_esit(t.ad,"script") veya metin_esit(t.ad,"style")) { ham = t.ad; }
+                }
+            } değilse {
+                bas = i;
+                iken i < n ve değil aci(k,i) { i = i+1; }
+                değişken y: Belirtec = belirtec("");
+                y.yazi = cozum(k,bas,i); dizi_ekle(a.liste,y);
+            }
+        }
+    }
+    eğer i < n { a.tani = a.tani+1; }
+    ver a;
+}

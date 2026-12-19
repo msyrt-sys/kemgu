@@ -27,3 +27,8 @@ Makefile text eol=lf
 # [D-768] Metin hex fikstürleri (ör. tests/drivers/acpi/qemu_q35_dsdt.hex) bayt bayt
 # ayrıştırılır; Windows CRLF dönüşümü sona yabancı `\r` ekliyordu (s5_test exit 1).
 *.hex text eol=lf
+
+# [Dalga 59 entegrasyonu] Tarayici kahin tablolari: TSV satirlari LF ile bolunur.
+# Windows CI checkout'u CRLF yapinca beklenen dokumun sonunda `\r` kaldi ve
+# t1_dokum_test ilk ornekte exit=3 verdi. Korpus/kahin verisi her platformda LF.
+*.tsv text eol=lf

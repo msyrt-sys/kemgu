@@ -1,0 +1,17 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ belge, Belge };
+kullan test::kullanici::tarayici::css::{ css, Sayfa };
+kullan test::kullanici::tarayici::stil::{ hesapla, Stiller };
+
+işlev main() -> tam32 {
+    değişken d: Belge = belge(baytlar("<p class=y id=x><em>X</em><b>Y"));
+    değişken p: Sayfa = css(baytlar("#x{color:blue} .y{color:red;font-size:20px} p{border:1px solid red;padding:3px;color:green;width:3px;width:9px;width:-1px} em{font-size:150%}"));
+    değişken r: Stiller = hesapla(d,p);
+    değişken x: Dizi<metin> = r.liste[3].alan;
+    eğer değil metin_esit(x[0],"block") veya değil metin_esit(x[1],"blue") { ver 1; }
+    eğer değil metin_esit(x[9],"1px") veya değil metin_esit(x[10],"9px") veya r.tani == 0 { ver 2; }
+    // Python 20*150//100 = 30
+    eğer değil metin_esit(r.liste[5].alan[3],"30px") veya değil metin_esit(r.liste[5].alan[5],"italic") { ver 3; }
+    eğer değil metin_esit(r.liste[6].alan[4],"bold") veya değil metin_esit(r.liste[6].alan[8],"0") { ver 4; }
+    ver 0;
+}

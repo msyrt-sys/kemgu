@@ -1,0 +1,17 @@
+// T1 bütçeleri. Bayt sınırı kod noktalarına dönüşümden önce uygulanır.
+genel sabit BAYT: tam32 = 65536;
+genel sabit AD: tam32 = 64;
+genel sabit ALAN: tam32 = 512;
+genel sabit NITELIK: tam32 = 16;
+genel sabit BELIRTEC: tam32 = 4096;
+genel sabit DUGUM: tam32 = 2048;
+genel sabit DERINLIK: tam32 = 48;
+genel sabit BICIM: tam32 = 8;
+genel sabit CSS_SOZ: tam32 = 8192;
+genel sabit KURAL: tam32 = 128;
+genel sabit BILDIRIM: tam32 = 32;
+genel sabit SECICI: tam32 = 32;
+genel sabit ESLEME: tam32 = 256;
+genel sabit OLCU: tam32 = 16384;
+genel sabit STIL_IS: tam32 = 65536;
+genel sabit URL_BOY: tam32 = 2048;

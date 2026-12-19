@@ -52,7 +52,7 @@ class Guc(Yerel):
         self.addCleanup(sunucu.tearDown)
         s = sunucu.server
         for komut, kod in [('ac', '2'), ('kapat', '8'), ('yeniden-baslat', '10')]:
-            guc.uygula(komut, self.dosya, '127.0.0.1', s.server_port)
+            guc.uygula(komut, guc.parola_oku(self.dosya), '127.0.0.1', s.server_port)
             yol, kimlik, govde = s.istekler[-1]
             self.assertEqual(yol, '/wsman')
             self.assertIn('username="admin"', kimlik)
@@ -61,7 +61,7 @@ class Guc(Yerel):
             self.assertEqual(xml.fromstring(govde).findtext('.//{*}PowerState'), kod)
         s.kod = 2
         with self.assertRaises(ValueError):
-            guc.uygula('ac', self.dosya, '127.0.0.1', s.server_port)
+            guc.uygula('ac', guc.parola_oku(self.dosya), '127.0.0.1', s.server_port)
         self.assertEqual(s.sorgular, 4)
 
 
@@ -121,13 +121,11 @@ class Sol(Yerel):
                 sol.kaydet(fd.fileno(), self.w/'kapali', 1)
 
     def test_istemci(self):
-        with patch('sol.subprocess.Popen') as basla:
-            with sol.oturum(self.dosya):
-                komut = basla.call_args.args[0]
-                self.assertEqual(komut[0], 'amtterm')
-                self.assertNotIn('ornek-satir', str(komut))
-                self.assertEqual(basla.call_args.kwargs['env']['AMT_PASSWORD'], 'ornek-satir')
-
+        with patch('sol.socket.create_connection') as bag:
+            with self.assertRaises(ValueError):
+                with sol.oturum(self.dosya, '192.0.2.1'):
+                    self.fail()
+            bag.assert_not_called()
 
 
 class Dongu(Yerel):
@@ -147,7 +145,11 @@ class Dongu(Yerel):
             with self.okuma:
                 yield self.okuma.fileno()
 
+        sira = []
         def guc_iste(komut, parola):
+            sira.append(komut)
+            if komut == 'sol':
+                return
             self.assertEqual(komut, 'yeniden-baslat')
             self.assertEqual(sorted(p.name for p in yayin.iterdir()), ['KEMGU.EFI', 'KEMGU.KGU'])
             guc.uygula(komut, parola, '127.0.0.1', s.server_port)
@@ -156,11 +158,12 @@ class Dongu(Yerel):
         self.okuma, self.yaz = socket.socketpair()
         self.addCleanup(self.yaz.close)
         with patch('dongu.oturum', sahte), patch('dongu.uygula', guc_iste):
-            dongu.dongu(yayin, self.dosya, anahtar, 2, cikti)
+            dongu.dongu(yayin, guc.parola_oku(self.dosya), anahtar, 2, cikti)
             self.assertIn('acilis_rapor', json.loads((cikti/'sure.json').read_text())['seri_ms'])
             self.assertEqual((cikti/'DONANIM.TXT').read_bytes(), b'CPU ornek\n')
             with self.assertRaises(FileExistsError):
-                dongu.dongu(yayin, self.dosya, anahtar, 2, cikti)
+                dongu.dongu(yayin, guc.parola_oku(self.dosya), anahtar, 2, cikti)
+            self.assertEqual(sira, ['sol', 'yeniden-baslat'])
             self.assertEqual(len(s.istekler), 1)
 
     def test_yarim(self):
