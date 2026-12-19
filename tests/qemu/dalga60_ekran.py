@@ -53,19 +53,22 @@ def dene(derleyici, ornek=None):
                 return im
 
             try:
-                im = bekle('T2 yüzeyi', oku, lambda a: a.width >= 492 and a.getpixel((300, 100)) == (221, 238, 255),
+                im = bekle('T2 yüzeyi', oku, lambda a: a.width >= 692 and a.getpixel((500, 100)) == (221, 238, 255),
                            sure=65, aralik=.2, surec=p)
             except AssertionError:
                 print(Path(seri).read_text(encoding='utf-8', errors='replace')[-800:])
                 raise
             fark = ImageChops.difference(im.crop((100,100,292,212)), zemin()).getbbox()
             assert not fark, ('zemin', fark)
+            ref = im.crop((500,100,692,212))
             im = im.crop((300,100,492,212))
+            fark = ImageChops.difference(im, ref).getbbox()
+            assert not fark, ('reftest', fark)
             fark = ImageChops.difference(im, yazi()).getbbox()
             assert not fark, ('yazı', fark, im.getpixel(fark[:2]), yazi().getpixel(fark[:2]))
             if ornek:
                 im.save(ornek)
-            print(derleyici, 'T2 QMP zemin ve yazı OK')
+            print(derleyici, 'T2 QMP zemin, yazı ve reftest OK')
 
 
 if __name__ == '__main__':

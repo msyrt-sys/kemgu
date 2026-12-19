@@ -42,3 +42,7 @@ Geçici dizin 0 → 0. ARM ağ ve x86 boru süre uyarıları sürdü.
 ## 7 · Metin · 06.46
 
 PSF 8×16, Türkçe, iki kat kalın başlık, madde imi ve mavi bağlantı. Her iki QMP görüntüsü Python ile aynı. Alt çizgiyi yukarı taşıma farkı (36,18)–(60,20).
+
+## 8 · Eşdeğer belge karşılaştırması · 06.46
+
+Farklı HTML ve CSS ile aynı görünüm, iki QEMU ve Python aynı 21.504 pikseli üretti. Yüzde boyu 200 → 150 yapmak (0,41)–(192,73) farkı verdi.
