@@ -8,3 +8,6 @@ Seçimden önce test_tumu denetimi yapılır. Sonuç tablosu aşağıdadır.
 İçerik ölçümü, açıklama, kalın başlık ve yayılım. 5.000 girdi iki
 derleyicide geçti. Çakışma denetiminde eşitliği kaldırınca çıkış 3.
 QMP örneği [tablo](dalga56_ekranlar/28_tablo.png).
+
+## 2 · İç içe tablolar
+Üç kat ve görünüm dışındaki alt ağacı atlama. Dördüncü katı kabul eden mutasyon çıkış 2 verdi.

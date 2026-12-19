@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/kat": "<p>İç</p><table><tr><td><table><tr><td>Ş</table></table>",
     "/tablo": "<table><caption>Ad</caption><tr><th rowspan=2>ABC<td>X"
               "<tr><td>Y<tr><td colspan=2>Z</table>",
     "/tasma": "<table><tr><td>A<td rowspan=2>B<tr><td colspan=2>C</table>",
@@ -62,9 +63,20 @@ def tablo(c, git, satir, acik, web, yabanci, ornek):
     satir(3, "Tablo: düz akış", on=0, arka=0xffffff)
 
 
+def kat(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/kat")
+    _, ppm = satir(3, "İç", on=0, arka=0xffffff, sure=40)
+    im = Image.new("RGB", (536, 36), "white")
+    yazi(im, 0, 0, "İç")
+    for i in range(2):
+        ImageDraw.Draw(im).rectangle((i, 16+i, 535-i, 35-i), outline="black")
+    yazi(im, 2, 18, "Ş")
+    dogrula(ppm, im, ornek)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"tablo": tablo}[kip]
+        sinama = {"tablo": tablo, "kat": kat}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T4 QEMU", derleyici, kip, "OK", flush=True)

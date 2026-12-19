@@ -6,13 +6,13 @@ kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::kutu::{ Kutu, agac };
 kullan test::kullanici::tarayici::kaynak::{ kodlar, baytlar, ara };
 kullan test::kullanici::tarayici::blok::{ Alan, Blok, Kenar, blok, bitir, kis, piksel };
-kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO, RESIM_KENAR, BANT };
+kullan test::kullanici::tarayici::butce::{ EN, BOY, GLIF, PUNTO, RESIM_KENAR, BANT, TABLO_KAT };
 
 genel yapı Harf {
     genel kod: tam32; genel alan: Alan; genel no: tam32;
     genel bag: tam32; genel kalin: mantıksal;
 }
-genel yapı Zemin { genel no: tam32; genel kutu: Blok; }
+genel yapı Zemin { genel son: tam32; genel no: tam32; genel kutu: Blok; }
 genel yapı Aralik { genel ilk: tam32; genel bit: tam32; }
 genel yapı Plan {
     genel en: tam32; genel sol: tam32; genel bant: Dizi<Aralik>;
@@ -29,7 +29,7 @@ yapı Akim {
     hiz: metin; ara_en: tam32;
 }
 yapı Is {
-    d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan; okuyucu: mantıksal; sutun: Dizi<tam32>;
+    d: Belge; r: Stiller; a: Dizi<Kutu>; i: tam32; p: Plan; kat: tam32; okuyucu: mantıksal; sutun: Dizi<tam32>;
 }
 
 işlev satir_bitir(p: &değişken Plan, f: &değişken Akim) {
@@ -180,7 +180,7 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
         }
     }
     değişken z: tam32 = dizi_boyut(t.p.zemin);
-    dizi_ekle(t.p.zemin,Zemin { no:k.kaynak, kutu:b });
+    dizi_ekle(t.p.zemin,Zemin { son:z+1, no:k.kaynak, kutu:b });
     değişken f: Akim = Akim { x:b.ic.x, y:b.ic.y, en:b.ic.g, bas:dizi_boyut(t.p.harf), gen:0, yuk:0, hiz:s[6], ara_en:0 };
     eğer k.kaynak >= 0 ve metin_esit(t.d.agac[no].et.ad,"img") {
         resim_yerlestir(t,&değişken f,no,-1);
@@ -192,8 +192,10 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     t.i = t.i+1;
     eğer t.okuyucu ve metin_esit(k.tur,"table") {
         değişken izg: Izgara = izgara(t.d,t.r,t.a,ilk,f.en);
-        eğer izg.uygun {
+        eğer izg.uygun ve t.kat < TABLO_KAT {
+            t.kat = t.kat+1;
             f.y = tablo_ciz(t,izg,f.x,f.y,f.en);
+            t.kat = t.kat-1;
             f.bas = dizi_boyut(t.p.harf);
         } değilse {
             t.p.tani = t.p.tani+1;
@@ -235,7 +237,7 @@ işlev akis(t: &değişken Is, x: tam32, y: tam32, en: tam32, once: tam32) -> Bl
     satir_bitir(&değişken t.p,&değişken f);
     b = bitir(b,f.y+pay);
     t.p.tani = t.p.tani+b.tani;
-    dizi_yaz(t.p.zemin,z,Zemin { no:k.kaynak, kutu:b });
+    dizi_yaz(t.p.zemin,z,Zemin { son:dizi_boyut(t.p.zemin), no:k.kaynak, kutu:b });
     ver b;
 }
 
@@ -286,7 +288,7 @@ genel işlev yerles_resimli(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resi
 }
 
 işlev planla(d: Belge, r: Stiller, en: tam32, resimler: Dizi<Resim>, okuyucu: mantıksal) -> Plan {
-    değişken t: Is = Is { okuyucu:okuyucu, d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
+    değişken t: Is = Is { kat:0, okuyucu:okuyucu, d:d, r:r, a:agac(d,r), i:0, p:bos_plan(), sutun:[] };
     t.p.resimler = resimler;
     eğer değil okuyucu { t.sutun = sutunlar(t.a); }
     t.p.tani = r.tani;

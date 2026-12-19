@@ -33,3 +33,4 @@ genel sabit BANT: tam32 = 64;
 genel sabit SUTUN: tam32 = 16;
 genel sabit SATIR: tam32 = 128;
 genel sabit YAYILIM: tam32 = 8;
+genel sabit TABLO_KAT: tam32 = 3;

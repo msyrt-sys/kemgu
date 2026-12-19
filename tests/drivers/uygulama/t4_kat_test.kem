@@ -1,0 +1,25 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, gorunen, Aralik };
+
+işlev main() -> tam32 {
+    değişken s: metin = "Ş";
+    değişken i: tam32 = 0;
+    iken i < 4 {
+        s = metin_birlestir("<table><tr><td>",metin_birlestir(s,"</td></tr></table>"));
+        değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",320);
+        değişken p: Plan = a[0].plan;
+        // python3 -c 'print([16+2*n for n in range(1,4)])'
+        eğer i < 3 ve (p.tani != 0 veya p.boy != 18+2*i veya p.harf[0].alan.x != i+1) { ver 1; }
+        eğer i == 3 ve (p.tani == 0 veya p.harf[0].kod != 84) { ver 2; }
+        i = i+1;
+    }
+    i = 0; s = "<table>";
+    iken i < 20 { s = metin_birlestir(s,"<tr><td>A"); i = i+1; }
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",320);
+    değişken p: Plan = a[0].plan;
+    değişken v: Aralik = gorunen(p,128,64);
+    eğer v.ilk < 6 veya v.bit > 12 veya v.bit <= v.ilk { ver 3; }
+    eğer p.zemin[2].son != dizi_boyut(p.zemin) { ver 4; }
+    ver 0;
+}
