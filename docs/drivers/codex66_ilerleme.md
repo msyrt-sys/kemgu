@@ -60,3 +60,4 @@ Seçici 5 hedef, rc=0 · 00.34
 
 Kip ve kimlik değişikliği, geçerli başka bir içerik türü ile başlığı
 değiştirme ve sıra sayacının korunması geçti. Kip denetimi kaldırılınca rc=10.
+Seçici 4 hedef, rc=0 · 00.38
