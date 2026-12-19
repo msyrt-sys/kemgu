@@ -30,3 +30,7 @@ ses rapor komutu ve yardım eklendi. Gerçek hda-duplex 0, kimlik 1af40022, yol 
 ## 7 · 16.19
 
 G6 seri hattı ve diğer HDA aygıtları için çekirdek günlüğü ayrıldı. QEMU seri tanı deneyinde 7 adım ve 1001,95 Hz, genlik 7000 iki derleyicide geçti. Yanlış adım numarası rc 1.
+
+### 6 ve 7 için yardım düzeltmesi
+
+Kılavuz dizini güncellendiğinde ayrı kabuk yardım verisi eski kaldı. Bölüm 6 seçicisi belge15 ile rc 2 verdi. dalga27_yardim.py --yaz ile ürettim. 5. bölüm tabanından iki bölümü yeniden ölçüyorum.
