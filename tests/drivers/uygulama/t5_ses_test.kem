@@ -1,0 +1,13 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku, bag_hedef };
+
+işlev main() -> tam32 {
+    değişken a: Dizi<Okuma> = oku(baytlar("<audio><source src='a.wav'>Yedek</audio>"),"https://a/s/",320);
+    eğer dizi_boyut(a[0].plan.harf)==0 veya değil metin_esit(bag_hedef(a[0],a[0].plan.harf[0].bag),"https://a/s/a.wav") { ver 1; }
+    a=oku(baytlar("<audio src='/b'><source src='a.wav'></audio>"),"https://a/s/",320);
+    eğer değil metin_esit(bag_hedef(a[0],a[0].plan.harf[0].bag),"https://a/b") { ver 2; }
+    a=oku(baytlar("<audio src='javascript:x'>Yedek</audio><audio>Ses</audio>"),"https://a/",320);
+    eğer dizi_boyut(a[0].plan.harf)==0 { ver 3; }
+    için h: a[0].plan.harf { eğer h.bag>=0 { ver 4; } }
+    ver 0;
+}

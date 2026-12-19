@@ -8,10 +8,12 @@ ilk = ['inline', 'black', 'transparent', '16px', 'normal', 'normal', 'start',
 satirlar = []
 
 
-def ornek(html, css, **bekle):
+def ornek(html, css, cizgi='solid', renk='currentcolor', **bekle):
     stil = ilk.copy()
     for ad, v in bekle.items():
         stil[alan.index(ad.replace('_', '-'))] = v
+    if (cizgi, renk) != ('solid', 'currentcolor'):
+        stil.extend(['none', cizgi, renk])
     satirlar.append('\t'.join((html, css, '|'.join(stil))))
 
 
@@ -53,8 +55,12 @@ for sec in ['#A', '.X', '.xy', '[href]', 'body>span', 'p span', 'div + span', 's
 ornek('<span id=a>', '#a{color:red}span{color:blue}', color='red')
 ornek('<span>', 'span{color:red}span{color:blue}', color='blue')
 ornek('<span>', 'span{color:red;color:no}', color='red')
-ornek('<span>', 'span{border:solid 2px blue}', border_width='2px')
-ornek('<span>', 'span{border-width:3px;border:none}')
+ornek('<span>', 'span{border:solid 2px blue}', border_width='2px', renk='blue')
+ornek('<span>', 'span{border-width:3px;border:none}', cizgi='none')
+ornek('<span>', 'span{border-color:red!important;border:blue dashed 3px}', border_width='3px',
+      cizgi='dashed', renk='red')
+ornek('<span>', 'span{border:green solid 2px;border-style:dashed}', border_width='2px',
+      cizgi='dashed', renk='green')
 ornek('<p><em>', 'p{padding:1px;color:red}', color='red', font_style='italic')
 ornek('<p><em>', 'p{padding:1px} em{padding:inherit}', padding='1px', font_style='italic')
 ornek('<a href=x>', '', color='blue')

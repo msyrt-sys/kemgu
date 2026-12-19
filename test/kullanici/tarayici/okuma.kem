@@ -108,6 +108,23 @@ genel işlev oku_ayrinti(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<meti
     değişken d: Belge = kur(akis);
     değişken r: Stiller = basamak(d,birlestir_css(dis),birlestir_css(akis.parcalar));
     değişken iz: Dizi<tam32> = ozetler(d,r,fark);
+    değişken yollar: Baglar = baglar(d,taban);
+    // Yalnız çözümlenen ses bağlantılarını metne dönüştür. Hedefi olmayanlar
+    // kendi yedek metnini korur. Özet maskeleri pozitiftir.
+    için bag: yollar.liste {
+        değişken no: tam32 = bag.no;
+        değişken y: Dugum = d.agac[no];
+        eğer metin_esit(y.et.ad,"audio") {
+            y.et.ad = ""; y.et.yazi = "Ses indir";
+            dizi_yaz(d.agac,no,y);
+            dizi_yaz(iz,no,-1);
+            dizi_yaz(r.liste[no].alan,1,"blue");
+            değişken j: tam32 = no+1;
+            iken j < dizi_boyut(d.agac) ve d.agac[j].kat > y.kat {
+                dizi_yaz(r.liste[j].alan,0,"none"); j = j+1;
+            }
+        }
+    }
     // Değerleri yalnız yerleşim kopyasında düz metin yap. Asıl DOM
     // gönderim için korunur. Seçenek ve düğme çocukları iki kez çizilmez.
     değişken i: tam32 = 0;
@@ -140,13 +157,16 @@ genel işlev oku_ayrinti(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<meti
             // -1 boş odak, daha küçük değerler özet, sıfır ve üstü bağlantı.
             i = 0;
             için h: p.harf {
-                eğer h.no >= 0 ve iz[h.no] > 0 ve h.bag == -1 {
+                eğer h.no >= 0 ve iz[h.no] == -1 {
+                    değişken y: Harf = h;
+                    y.bag = h.no; dizi_yaz(p.harf,i,y);
+                } değilse eğer h.no >= 0 ve iz[h.no] > 0 ve h.bag == -1 {
                     değişken y: Harf = h;
                     y.bag = -1-iz[h.no]; dizi_yaz(p.harf,i,y);
                 }
                 i = i+1;
             }
-            dizi_ekle(a,Okuma { d:d, plan:p, r:r, f:f, liste:baglar(d,taban) });
+            dizi_ekle(a,Okuma { d:d, plan:p, r:r, f:f, liste:yollar });
         }
     }
     ver a;

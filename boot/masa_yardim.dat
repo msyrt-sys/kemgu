@@ -217,7 +217,29 @@ metinlerdeki başlıkları, listeleri ve kalın vurguları
 terminalde biçimlendirir.
 
 Okuyucu'da Ctrl+L ile HTTP veya HTTPS adresi yazıp
-Enter'a basın. Bağlantıyı tıklayın, Alt+Sol ile geri ve
+Enter'a basın. Ctrl+T yeni sekme açar, Ctrl+Tab sıradaki
+açık sekmeye geçer. Ctrl+W sekmeyi kapatır. Sonuncuyu
+kapatırsanız boş bir sekme kalır. En çok sekiz sekme
+açabilirsiniz. Her sekmenin gezinme geçmişi,
+yakınlaştırması ve kaydırma konumu ayrıdır. Sekme
+değiştirmeden önce yüklemenin tamamlanmasını bekleyin.
+Form alanları geçişte sıfırlanır.
+
+Sunucu bir dosya eki gönderirse Okuyucu alınan bayt
+sayısını gösterir. 64 KiB sınırına kadar sıkıştırılmamış
+ekleri Enter ile /ev altına kaydedin. Esc aktarımı veya
+kaydı iptal eder. Güvenli olmayan adlar indirme.bin
+olur. Var olan bir dosyanın üzerine yazılmaz.
+
+Okuyucu sesi kendiliğinden indirmez ve çalmaz. Ses indir
+bağlantısını seçerseniz aynı indirme ve kayıt kuralları
+uygulanır. Sunucu bir ek adı vermediğinde ses dosyasının
+adı ses.bin olur.
+
+DNS, TCP, TLS ve HTTP hata sayfalarında F5 aynı adresi
+yeniden ister. İstek GET kullanır. Gönderdiğiniz formun
+içeriği tekrarlanmaz. Adresi değiştirmek için Ctrl+L
+kullanın. Bağlantıyı tıklayın, Alt+Sol ile geri ve
 Alt+Sağ ile ileri gidin. Yukarı ve Aşağı tuşları veya
 fare tekerleği sayfayı kaydırır. Geniş sayfada Sol ve
 Sağ yatay kaydırır. Form alanındaysanız önce Esc ile

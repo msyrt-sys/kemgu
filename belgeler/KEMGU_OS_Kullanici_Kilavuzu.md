@@ -185,6 +185,10 @@ bakın.
 x86 kabuğunda `donanim rapor` PCI aygıtlarını, BAR ve MSI bilgilerini,
 USB aygıtlarını, ACPI tablolarını, işlemci özelliklerini, GOP ekran
 kiplerini, bellek bölgelerini ve varsa SMBIOS bilgilerini gösterir.
+Her `PCI_BAR` satırı aygıt numarası, BAR sırası, onaltılık adres, bayt
+sayısı ve türü gösterir. “yüksek” en az 4 GiB adresi, “eşlendi UC”
+önbelleksiz belleği belirtir. “G/Ç” portu ve “atanmadı” adresi olmayan
+pencereyi gösterir. Sürücünün bağlandığını `PCI_BAG` satırından denetleyin.
 Yazılabilir kullanıcı alanı varsa raporu `/ev/donanim.txt` yoluna kaydeder.
 Masaüstünde güç menüsünden **Sistem Bilgisi** ile raporu bir pencerede
 açabilirsiniz. Pencere, çekirdek girişinden kabuğun hazır işaretine
@@ -196,6 +200,14 @@ konsoldan donanım bilgileri okunabilir.
 donanim rapor
 cat /ev/donanim.txt
 ```
+
+`donanim rapor --json` komutu NVMe, AHCI, HDA ve I219 bilgilerini
+tek JSON belgesi olarak ekrana ve seri hatta verir. Dosya oluşturmaz.
+Her dizide BDF, kimlik, BAR numarası, bayt adresi, yüksek adres ve
+UC eşleme durumu ile sürücü sonucu yer alır. Olmayan aygıtların
+dizisi boştur. İki JSON kaydını geliştirme makinesinde
+`python3 tools/g6/rapor_karsilastir.py once.json sonra.json`
+komutuyla karşılaştırın.
 
 Yazılabilir USB veri bölümü bağlıysa `donanim rapor usb` aynı raporu
 bölümün kökündeki `donanim.txt` dosyasına da yazar.
@@ -456,6 +468,14 @@ guncelle --denetle https://dalga39.test/kararli
 ```
 
 ## Diskler ve dosyalar
+
+`UYARI kirli FAT32` diskin düzgün kapatılmamış olabileceğini bildirir.
+KEMGU, açılış sektörünün durum baytında bit 0 kuruluysa veya etkin
+FAT tablosunun ikinci girdisinde temiz kapanış biti (27) silinmişse
+uyarır. Salt okunur bağlama bu işaretleri değiştirmez ve onarım yapmaz.
+`diskler` altında “tanınmadı” görünen NVMe bölümü bağlı değildir.
+`TAHSIS PANIK` panik günlüğü için ayrılan RAM adresini ve bayt sayısını
+gösterir. Başarılı açılışlarda da görünür.
 
 `pwd` çalışma dizinini, `ls` dizin girdilerini, `diskler`
 bağlanan bölümleri gösterir. `cd` ile dizin değiştirin ve
@@ -2244,6 +2264,24 @@ Notlar'da `notlar listele --markdown` kayıtlı metinlerdeki başlıkları,
 listeleri ve kalın vurguları terminalde biçimlendirir.
 
 Okuyucu'da Ctrl+L ile HTTP veya HTTPS adresi yazıp Enter'a basın.
+Ctrl+T yeni sekme açar, Ctrl+Tab sıradaki açık sekmeye geçer.
+Ctrl+W sekmeyi kapatır. Sonuncuyu kapatırsanız boş bir sekme kalır.
+En çok sekiz sekme açabilirsiniz. Her sekmenin gezinme geçmişi,
+yakınlaştırması ve kaydırma konumu ayrıdır. Sekme değiştirmeden önce
+yüklemenin tamamlanmasını bekleyin. Form alanları geçişte sıfırlanır.
+
+Sunucu bir dosya eki gönderirse Okuyucu alınan bayt sayısını gösterir.
+64 KiB sınırına kadar sıkıştırılmamış ekleri Enter ile /ev altına kaydedin.
+Esc aktarımı veya kaydı iptal eder. Güvenli olmayan adlar indirme.bin olur.
+Var olan bir dosyanın üzerine yazılmaz.
+
+Okuyucu sesi kendiliğinden indirmez ve çalmaz. Ses indir bağlantısını
+seçerseniz aynı indirme ve kayıt kuralları uygulanır. Sunucu bir ek adı
+vermediğinde ses dosyasının adı ses.bin olur.
+
+DNS, TCP, TLS ve HTTP hata sayfalarında F5 aynı adresi yeniden ister.
+İstek GET kullanır. Gönderdiğiniz formun içeriği tekrarlanmaz.
+Adresi değiştirmek için Ctrl+L kullanın.
 Bağlantıyı tıklayın, Alt+Sol ile geri ve Alt+Sağ ile ileri gidin.
 Yukarı ve Aşağı tuşları veya fare tekerleği sayfayı kaydırır.
 Geniş sayfada Sol ve Sağ yatay kaydırır. Form alanındaysanız
@@ -3756,7 +3794,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yeniden_baslat` | yeniden_baslat açık dosyaları kapatır, diskleri eşitler ve x86 sistemi yeniden başlatır. |
 | `yenidenbaslat` | yenidenbaslat ve yeniden, yeniden_baslat komutunun önceki yazımlarıdır. |
 | `islemci` | islemci: no, APIC, tik, ayrı süreç sayısı, boşta yüzde. |
-| `donanim` | donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler, /ev/donanim.txt dosyasına yazar. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
+| `donanim` | donanim rapor --json NVMe, AHCI, HDA ve I219 durumunu gösterir. donanim rapor ayrıntılı aygıt ve firmware bilgilerini listeler, /ev/donanim.txt dosyasına yazar. donanim rapor usb USB veri bölümüne donanim.txt yazar. donanim kaydet &lt;yol&gt; raporu yazar. donanim gonder &lt;ip&gt; &lt;port&gt; kaydı yollar. |
 | `gunluk` | gunluk [bilgi&#124;uyari&#124;hata] x86 çekirdek iletilerini belirtilen düzeyden itibaren gösterir. UDP gönderimi için EFI ayarında ag_log_duzey aynı alt sınırı uygular. |
 | `log` | log [sayfa] günlük halkasını gösterir. log kaydet &lt;yol&gt; dosyaya yazar. log gonder &lt;ip&gt; &lt;port&gt; bir anlık görüntü yollar. |
 | `hassasiyet` | hassasiyet &lt;1..4&gt; fare hızını ayarlar. |
@@ -3803,7 +3841,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
-| `ses` | ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
+| `ses` | ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
 | `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97/HDA veya ARM virtio-sound çıkışında çalar. |
 | `wc` | wc [-lwc] satır, kelime veya bayt sayar. |

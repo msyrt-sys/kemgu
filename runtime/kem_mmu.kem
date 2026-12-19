@@ -335,6 +335,10 @@ sabit KMMU_L2_EK_AZAMI: tam64 = 7;          // ilk L2 + 7 = 8 yuva = 8 GiB
     değişken tcr: tam64 = 4303369497;                              // 0x100803519
     değişken sbit: tam64 = 4101;                                   // 0x1005 (SCTLR M|C|I)
     güvensiz {
+        // virt yüksek PCI penceresi için 40 bit PA. Daha dar çekirdekte eski IPS korunur.
+        değişken parange: tam64=0;
+        satıriçi_asm { mimari:arm64 şablon:r#"mrs $0, id_aa64mmfr0_el1"# çıktı("=r",&parange) }
+        eğer (parange&15)>=2 { tcr=8598336793; }
         satıriçi_asm {
             mimari: arm64
             şablon: r#"msr mair_el1, $0

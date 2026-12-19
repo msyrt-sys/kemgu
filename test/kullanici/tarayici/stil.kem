@@ -9,7 +9,7 @@ genel yapı Stil { genel alan: Dizi<metin>; }
 genel yapı Stiller { genel liste: Dizi<Stil>; genel tani: tam32; genel is: tam32; }
 
 işlev ilk() -> Dizi<metin> {
-    ver ["inline","black","transparent","16px","normal","normal","start","0","0","0","auto","normal","disc","none"];
+    ver ["inline","black","transparent","16px","normal","normal","start","0","0","0","auto","normal","disc","none","solid","currentcolor"];
 }
 
 işlev miras(i: tam32) -> mantıksal {
@@ -81,25 +81,36 @@ işlev uygun(i: tam32, s: metin) -> mantıksal {
         10 => { ver metin_esit(s,"auto") veya birim(s,yanlış,doğru); }
         11 => { ver biri(s,"normal pre nowrap pre-wrap pre-line"); }
         13 => { ver biri(s,"none left right"); }
+        14 => { ver biri(s,"none solid dashed"); }
+        15 => { ver renk(s) veya metin_esit(s,"currentcolor"); }
         12 => { ver biri(s,"none disc circle square decimal lower-alpha upper-alpha lower-roman upper-roman"); }
         _ => { ver kenar(s,i); }
     }
 }
 
-işlev cerceve(s: metin) -> metin {
+// Kısaltmanın üç parçası bağımsız özgüllük ve !important taşır.
+işlev cerceve(s: metin, alan: Dizi<metin>, puan: Dizi<tam32>, agirlik: tam32) -> metin {
+    değişken cizgi: metin="solid";
+    değişken boya: metin="currentcolor";
     değişken i: tam32 = 0;
     değişken bas: tam32 = 0;
     değişken en: metin = "";
     iken i <= metin_uzunluk(s) {
         eğer i == metin_uzunluk(s) veya metin_bayt(s,i) == 32 {
             değişken v: metin = metin_kes(s,bas,i-bas);
-            eğer biri(v,"none hidden") { ver "0"; }
-            eğer birim(v,yanlış,yanlış) veya biri(v,"thin medium thick") { en = v; }
-            değilse eğer değil biri(v,"solid dotted dashed double") ve değil renk(v) { ver ""; }
+            eğer biri(v,"none hidden") { cizgi="none"; }
+            değilse eğer biri(v,"solid dashed") { cizgi=v; }
+            değilse eğer biri(v,"dotted double") { cizgi="solid"; }
+            değilse eğer renk(v) { boya=v; }
+            değilse eğer birim(v,yanlış,yanlış) veya biri(v,"thin medium thick") { en = v; }
+            değilse { ver ""; }
             bas = i+1;
         }
         i = i+1;
     }
+    eğer metin_uzunluk(en)==0 { en="medium"; }
+    eğer agirlik>=puan[14] { dizi_yaz(alan,14,cizgi); dizi_yaz(puan,14,agirlik); }
+    eğer agirlik>=puan[15] { dizi_yaz(alan,15,boya); dizi_yaz(puan,15,agirlik); }
     ver en;
 }
 
@@ -123,7 +134,7 @@ işlev katman(d: Belge, no: tam32, p: Sayfa, s: Dizi<metin>, ust: Dizi<metin>, r
                 eğer a.onemli { agirlik = agirlik+4000000; }
                 değişken v: metin = a.icerik;
                 i = numara(a.ad);
-                eğer metin_esit(a.ad,"border") { i = 9; v = cerceve(v); }
+                eğer metin_esit(a.ad,"border") { i = 9; v = cerceve(v,s,puan,agirlik); }
                 eğer i >= 0 ve agirlik >= puan[i] {
                     eğer metin_esit(v,"inherit") { v = ust[i]; }
                     eğer metin_esit(v,"initial") { değişken taban: Dizi<metin> = ilk(); v = taban[i]; }
@@ -176,6 +187,7 @@ genel işlev basamak(d: Belge, dis: Sayfa, p: Sayfa) -> Stiller {
         eğer değil metin_esit(s[13],"none") ve değil metin_esit(x.et.ad,"img") {
             r.tani = r.tani+1; dizi_yaz(s,13,"none");
         }
+        eğer metin_esit(s[14],"none") { dizi_yaz(s,9,"0"); }
         dizi_ekle(liste,Stil { alan:s });
         no = no+1;
     }
@@ -189,7 +201,9 @@ genel işlev stil_dokumu(s: Stil) -> metin {
     // yalnız etkin olduğunda sona eklenir.
     değişken i: tam32 = 0;
     için v: s.alan {
-        eğer i == 13 ve metin_esit(v,"none") { ver sat; }
+        eğer i >= 13 ve metin_esit(s.alan[14],"solid") ve metin_esit(s.alan[15],"currentcolor") {
+            eğer i==14 veya metin_esit(v,"none") { ver sat; }
+        }
         i = i+1;
         eğer metin_uzunluk(sat) > 0 { sat = metin_birlestir(sat,"|"); }
         sat = metin_birlestir(sat,v);

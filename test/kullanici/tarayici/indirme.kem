@@ -1,0 +1,45 @@
+// T4'teki yaprak denetimini indirilen eklerde de kullan. Yalnız görünen
+// basit adlara izin ver. Dosya türü yürütme veya açma kararı değildir.
+kullan test::kullanici::tarayici::metin_sec::{ yaprak_ad };
+kullan test::kullanici::tarayici::css::{ kucuk };
+
+genel işlev ek_adi(s: metin) -> metin {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer değil yaprak_ad(s) veya metin_bayt(s,0)==46 veya metin_bayt(s,n-1)==46 { ver "indirme.bin"; }
+    değişken i: tam32=0;
+    iken i<n {
+        değişken c: tam32=metin_bayt(s,i) olarak tam32;
+        eğer değil ((c>=48 ve c<=57) veya (c>=65 ve c<=90) veya (c>=97 ve c<=122)
+              veya c==45 veya c==95 veya c==46) { ver "indirme.bin"; }
+        i=i+1;
+    }
+    ver s;
+}
+işlev bos_gec(s: metin,i: tam32) -> tam32 {
+    iken i<metin_uzunluk(s) ve (metin_bayt(s,i)==32 veya metin_bayt(s,i)==9) { i=i+1; }
+    ver i;
+}
+genel işlev ek_basligi(s: metin) -> metin {
+    değişken n: tam32=metin_uzunluk(s);
+    eğer n<30 veya değil metin_esit(kucuk(metin_kes(s,0,20)),"content-disposition:") { ver ""; }
+    değişken i: tam32=bos_gec(s,20);
+    eğer n-i<10 veya değil metin_esit(kucuk(metin_kes(s,i,10)),"attachment") { ver ""; }
+    i=bos_gec(s,i+10);
+    eğer i<n ve metin_bayt(s,i)!=59 { ver ""; }
+    iken i<n {
+        i=bos_gec(s,i+1);
+        değişken j: tam32=i;
+        iken j<n ve metin_bayt(s,j)!=59 { j=j+1; }
+        eğer j-i>=9 ve metin_esit(kucuk(metin_kes(s,i,8)),"filename") {
+            değişken k: tam32=bos_gec(s,i+8);
+            eğer k<j ve metin_bayt(s,k)==61 {
+                k=bos_gec(s,k+1);
+                iken j>k ve (metin_bayt(s,j-1)==32 veya metin_bayt(s,j-1)==9) { j=j-1; }
+                eğer j-k>=2 ve metin_bayt(s,k)==34 ve metin_bayt(s,j-1)==34 { k=k+1; j=j-1; }
+                ver ek_adi(metin_kes(s,k,j-k));
+            }
+        }
+        i=j;
+    }
+    ver "indirme.bin";
+}

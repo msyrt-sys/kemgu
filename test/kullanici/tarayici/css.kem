@@ -61,7 +61,7 @@ işlev ayir(b: Dizi<dtam8>, p: &değişken Sayfa) -> Dizi<metin> {
 
 genel işlev alan_adlari() -> Dizi<metin> {
     ver ["display","color","background-color","font-size","font-weight","font-style","text-align",
-         "margin","padding","border-width","width","white-space","list-style-type","float"];
+         "margin","padding","border-width","width","white-space","list-style-type","float","border-style","border-color"];
 }
 
 genel işlev numara(ad: metin) -> tam32 {

@@ -1,0 +1,23 @@
+kullan test::kullanici::tarayici::onbellek::{ Politika, ilk_ilke, ilke_ekle, kalan_sure, gecerli_etiket };
+
+işlev main() -> tam32 {
+    değişken p: Politika=ilk_ilke();
+    ilke_ekle(&değişken p,"Cache-Control: private, MAX-age = 90");
+    ilke_ekle(&değişken p,"Age: 5");
+    eğer kalan_sure(p)!=85 { ver 1; }
+    ilke_ekle(&değişken p,"Cache-Control: no-cache");
+    eğer kalan_sure(p)!= -1 { ver 2; }
+    değişken e: metin=metin_birlestir("W/",metin_birlestir(kod_metin(34),metin_birlestir("KorU",kod_metin(34))));
+    ilke_ekle(&değişken p,metin_birlestir("ETag: ",e));
+    eğer kalan_sure(p)!=0 veya değil metin_esit(p.etiket,e) { ver 3; }
+    ilke_ekle(&değişken p,"cache-control: No-Store");
+    eğer kalan_sure(p)!= -1 { ver 4; }
+    p=ilk_ilke();
+    ilke_ekle(&değişken p,"cache-control: max-age=99999999999999");
+    eğer kalan_sure(p)!= -1 veya gecerli_etiket(metin_birlestir(e,e)) { ver 5; }
+    p=ilk_ilke();
+    ilke_ekle(&değişken p,"cache-control: max-age=600");
+    ilke_ekle(&değişken p,"Vary: Accept");
+    eğer kalan_sure(p)!= -1 { ver 6; }
+    ver 0;
+}

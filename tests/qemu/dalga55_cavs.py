@@ -5,7 +5,7 @@ import sys
 from donanim.rapor_oku import ozet
 from ag_iki_konuk import hazir
 from calisma_dizini import calisma_dizini
-from dalga12_kahin import boot, Console
+from dalga12_kahin import boot, Console, wait_for
 from dalga43_surec import cekirdek_derle, CEKIRDEK
 from dalga54_model import G6, tani_disk, denetle
 
@@ -35,9 +35,17 @@ işlev d55_pci(bdf: tam32,ofs: tam32) -> tam64 {
               '-audiodev', 'none,id=s', '-device', f'ich9-intel-hda,id=ses,addr={slot:x}',
               '-device', 'hda-output,audiodev=s')
         with boot(w, usb[0], nvme, sata, ag_aygitlari=ek, nvme_takili=False) as (q, p, ser):
-            c = Console(w, q, p, ser)
+            # Uyum kipinin seri tanısını aygıtın gerçek BDF ve BAR değerleriyle karşılaştır.
+            wait_for(p, lambda: ser.exists() and b'KABUK_HAZIR' in ser.read_bytes(), seconds=50)
             aygit, = (a for bus in q.call('query-pci') for a in bus['devices'] if a.get('qdev_id') == 'ses')
             assert aygit['slot'] == slot and aygit['id']['device'] == 0x293e
+            beklenen = b''
+            if slot == 13:
+                bar, = (r['address'] for r in aygit['regions'] if r['bar'] == 0)
+                beklenen = (f'HDA_ADIM 1 BDF {slot*8}\nHDA_ADIM 2 BAR {bar}\n'
+                            'HDA_ADIM 3 CRST STATESTS 1\nHDA_ADIM 4 CORB RIRB\n'
+                            'HDA_ADIM 5 codec 0\nHDA_ADIM 6 DMA durdu\nHDA_ADIM 7 bagli\n').encode()
+            c = Console(w, q, p, ser, acilis_cikti=beklenen)
             bagli = int.from_bytes(c.mem(c.symbols['ses_hda_pci'], 4), 'little')
             assert bagli == (0 if slot == 12 else slot * 8 + 1), (kip, bagli)
             c.shutdown()

@@ -11,7 +11,7 @@ from dalga12_kahin import Qmp
 from qemu_arm import komut, qemu_ac
 
 
-def dene(w, imaj, aygit):
+def dene(w, imaj, aygit, yuksek=False):
     w.mkdir()
     disk = w/'nvme.img'
     seri = w/'seri'
@@ -27,7 +27,7 @@ def dene(w, imaj, aygit):
             '-kernel',str(imaj),'-serial',f'file:{seri}','-qmp',f'unix:{soket},server=on,wait=off']
     if aygit:
         args += ['-drive',f'file={disk},id=d0,if=none,format=raw',
-                 '-device','nvme,id=n0,serial=KEMGU,drive=d0']
+                 '-device',f'nvme,id=n0,serial=KEMGU,drive=d0,addr={2 if yuksek else 1}']
     argv = komut(args)
     argv[argv.index('-M')+1] += ',highmem-ecam=off'
     with qemu_ac(argv) as p, qmp_baglan(soket,p) as s, s.makefile('rwb',buffering=0) as f:
@@ -37,13 +37,13 @@ def dene(w, imaj, aygit):
         if aygit:
             assert re.search(rb'ARM NVME OK (\d+)',ham)[1] == str(fnv(veri)).encode(),ham
             pci = next(d for b in q.call('query-pci') for d in b['devices'] if d.get('qdev_id')=='n0')
-            assert [(r['address'],r['size']) for r in pci['regions'] if r['bar']==0] == [(0x10000000,16384)],pci
+            assert [(r['address'],r['size']) for r in pci['regions'] if r['bar']==0] == [(0x8000004000 if yuksek else 0x10000000,16384)],pci
             blok = next(b['stats'] for b in q.call('query-blockstats') if b.get('device')=='d0')
             assert blok['rd_bytes'] == 1024 and blok['wr_bytes']==0,blok
         else:
             assert b'ARM NVME HATA nvme PCI aygiti yok' in ham,ham
     assert sha256(disk.read_bytes()).digest()==ozet
-    print('ARM NVMe PCI BAR ve 1024 bayt OK' if aygit else 'ARM NVMe aygıtsız şekil OK')
+    print(f'ARM NVMe PCI BAR yüksek={yuksek} ve 1024 bayt OK' if aygit else 'ARM NVMe aygıtsız şekil OK')
 
 
 if __name__=='__main__':
@@ -54,4 +54,5 @@ if __name__=='__main__':
             kok.mkdir()
             imaj = deney_derle(kok,'arm_nvme_konuk.kem',derleyici=Path('build')/ad)
             dene(kok/'nvme',imaj,True)
+            dene(kok/'yuksek',imaj,True,True)
             dene(kok/'olmayan',imaj,False)
