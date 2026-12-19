@@ -77,9 +77,9 @@ def kos(w,derleyici,kaynak):
     with boot(w,usb,nvme,sata,**SIFRE_SECENEKLERI) as (q,p,ser):
         c=acilis_konsolu(w,q,p,ser)
         ilk=ozet(nvme.disk)
-        cikti=parola_komut(c,'kur --sifreli nvme0',[PAROLA,'tekrarhata'])
+        cikti=parola_komut(c,'kur --sifreli nvme0 --evet',[PAROLA,'tekrarhata'])
         assert b'kur: parolalar farkli' in cikti and ozet(nvme.disk)==ilk,cikti
-        parola_komut(c,'kur --sifreli nvme0',[PAROLA,PAROLA],b'KUR ASAMA VERI\n')
+        parola_komut(c,'kur --sifreli nvme0 --evet',[PAROLA,PAROLA],b'KUR ASAMA VERI\n')
         try:
             q.call('quit')
         except QmpKapandi:
@@ -92,11 +92,11 @@ def kos(w,derleyici,kaynak):
     with boot(w,usb,nvme,sata,**SIFRE_SECENEKLERI) as (q,p,ser):
         c=acilis_konsolu(w,q,p,ser)
         ilk=ozet(nvme.disk)
-        cikti=komut(c,'kur nvme0')
+        cikti=komut(c,'kur nvme0 --evet')
         assert b'yarim kurulum sifreli' in cikti and ozet(nvme.disk)==ilk,cikti
-        cikti=parola_komut(c,'kur --sifreli nvme0',['yanlisparola','yanlisparola'])
+        cikti=parola_komut(c,'kur --sifreli nvme0 --evet',['yanlisparola','yanlisparola'])
         assert b'sifreli veri parola veya baslik gecersiz' in cikti and ozet(nvme.disk)==ilk,cikti
-        cikti=parola_komut(c,'kur --sifreli nvme0',[PAROLA,PAROLA])
+        cikti=parola_komut(c,'kur --sifreli nvme0 --evet',[PAROLA,PAROLA])
         assert b'KUR TAMAM' in cikti,cikti[-3000:]
         assert PAROLA.encode() not in ser.read_bytes()
     _,_,_,veri=bolumler(nvme.disk, veri_turu=SIFRE_TURU)

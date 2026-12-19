@@ -35,7 +35,7 @@ def deney(w, elf, sayac):
         c = acilis_konsolu(w, q, p, ser)
         with socket.socket(socket.AF_UNIX) as moni:
             moni.connect(str(w / "dalga12-uart.sock"))
-            seri_komut(c, moni, "kur nvme0", b"KUR TAMAM\n", sure=120)
+            seri_komut(c, moni, "kur nvme0 --evet", b"KUR TAMAM\n", sure=120)
     *_, veri = bolumler(nvme.disk)
     veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n", "ses": bytes([1, 0, 2])}})
     ses = ("-audiodev", "none,id=ses", "-device", "AC97,audiodev=ses")

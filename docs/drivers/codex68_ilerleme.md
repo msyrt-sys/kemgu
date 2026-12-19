@@ -1,0 +1,13 @@
+# Dalga 68 · Kararlılık ve kalıcılık
+
+20 Aralık, 02.29 İstanbul. Görev 16719a77, devralınan Dalga 67 afcde1d2.
+Makefile tam takımı seçtiğinden hedef kaydı ayrı 314028c0. Seçici tabanı
+önceki bölümün son commit'i. Tüm imajlar build/ altında. Yerel x86_64
+QEMU TCG + OVMF, aarch64 konak. Her bölümün seçimi ve sonucu aşağıda.
+Dalga 41 kurulum tabanı C ve self-host geçti.
+
+- **1** · Boş diskte açık onay, bağlı disk ve açılış diski reddi, geçici
+  EFI adı, flush, ad değişimi, GPT yayını. İki derleyicide QEMU kesintisi,
+  yeniden kurulum, imza dosyası, AYAR.TXT, koruyucu MBR, GPT CRC ve iki
+  FAT için fsck geçti. Eski sınamalar açık onayı kullanıyor.
+  Onay denetimi kaldırılınca nvme0 için KUR TAMAM görüldü, rc=1.

@@ -10091,8 +10091,23 @@ işlev kd_kur_bos_disk(a: &değişken BlokDonanim,kapasite: tam64,tampon: tam64)
     ver tamam(doğru);
 }
 
+// Kurulum medyasının kısa EFI adı ilk dizin sektöründedir.
+// Kaynak değişmez. Hedefte dosyayı yalnız veriler kalıcı olduktan sonra yayımla.
+işlev kd_kur_dizin(d: &değişken KabukDisk,kok: KabukBag) -> sonuç<tam64,metin> {
+    değişken yol: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU"};
+    eşleş kd_yol_bilgisi(d,yol) { hata(e)=>{ver hata(e);} tamam(g)=>{
+        eğer değil g.dizin_mi veya g.ilk_kume<2 veya g.ilk_kume>=kok.bpb.kume_sayisi+2 { ver hata("kur: EFI dizini"); }
+        ver tamam(kume_sektoru(kok.bpb,g.ilk_kume));
+    } }
+}
+
 işlev kd_kur_esp(kaynak: &değişken BlokDonanim,ay: &değişken BlokDonanim,kok: KabukBag,
-        plan: KurulumPlani,tampon: tam64) -> sonuç<mantıksal,metin> {
+        plan: KurulumPlani,tampon: tam64,dizin: tam64) -> sonuç<mantıksal,metin> {
+    değişken kayit: Dizi<dtam8> = [];
+    eşleş bd_ham_oku(kaynak,kok.bolum.bas+dizin,1) { hata(e)=>{ver hata(e);} tamam(b)=>{kayit=b;} }
+    değişken konum: tam32=0;
+    iken konum<512 ve değil imza_esit(kayit,konum,"KEMGU   EFI") { konum=konum+32; }
+    eğer konum>=512 { ver hata("kur: KEMGU.EFI bulunamadi"); }
     değişken lba: tam64=0;
     iken lba<plan.esp.adet {
         değişken n: tam64=plan.esp.adet-lba;
@@ -10110,10 +10125,18 @@ işlev kd_kur_esp(kaynak: &değişken BlokDonanim,ay: &değişken BlokDonanim,ko
             kem_mmio_yaz64(tampon+3,0x2054534e494d454b);
             kem_mmio_yaz64(tampon+yedek*512+3,0x2054534e494d454b);
         }
+        eğer dizin>=lba ve dizin<lba+n {
+            değişken ad: tam64=tampon+(dizin-lba)*512+(konum olarak tam64)+8;
+            // python3 -c 'print(hex(int.from_bytes(b"TMP","little")))'
+            kem_mmio_yaz32(ad,(kem_mmio_oku32(ad)&0xff000000)|0x504d54);
+        }
         eşleş kd_kur_dma_yaz(ay,plan.esp.bas+lba,n olarak tam32,tampon) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         lba=lba+n;
     }
-    ver tamam(doğru);
+    eşleş bd_flush(ay) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    bm_yaz("KUR ASAMA GECICI");
+    eşleş kd_kur_ham_yaz(ay,plan.esp.bas+dizin,kayit) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver bd_flush(ay);
 }
 
 işlev kd_kur_sistem(kaynak: &değişken BlokDonanim,ay: &değişken BlokDonanim,kok: KabukBag,
@@ -10238,6 +10261,8 @@ işlev kd_kur_sifre(d: &değişken KabukDisk,i: tam32,veri: GptYeniBolum,parola:
 işlev kd_kur_aktar(d: &değişken KabukDisk,kok: KabukBag,i: tam32,plan: KurulumPlani,tohum: Dizi<dtam8>,
         tampon: tam64,parola: seçimlik<metin>) -> sonuç<mantıksal,metin> {
     değişken sifre: seçimlik<SifreVeriHazir> = hiç;
+    değişken dizin: tam64=0;
+    eşleş kd_kur_dizin(d,kok) { hata(e)=>{ver hata(e);} tamam(v)=>{dizin=v;} }
     eşleş kd_kur_sifre(d,i,plan.veri,parola) { hata(e)=>{ver hata(e);} tamam(v)=>{sifre=v;} }
     değişken sifre_basligi: Dizi<dtam8> = [];
     eşleş sifre { hiç=>{} değer(s)=>{sifre_basligi=s.baslik;} }
@@ -10262,7 +10287,7 @@ işlev kd_kur_aktar(d: &değişken KabukDisk,kok: KabukBag,i: tam32,plan: Kurulu
             r=kd_kur_sistem(&değişken kaynak,&değişken ay,kok,g,plan);
             eşleş r { hata(e)=>{} tamam(v)=>{
                 bm_yaz("KUR ASAMA ESP");
-                r=kd_kur_esp(&değişken kaynak,&değişken ay,kok,plan,tampon);
+                r=kd_kur_esp(&değişken kaynak,&değişken ay,kok,plan,tampon,dizin);
             } }
             dizi_yaz(d.aygitlar,kok.indeks,kaynak);
             eşleş r { hata(e)=>{} tamam(v)=>{
@@ -10336,7 +10361,12 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
         değilse eğer bm_esit(sec,"--sifreli") ve değil sifreli { sifreli=doğru; ad=kd_kalan(ad,bos); }
         değilse { secenek=yanlış; }
     }
-    eğer metin_uzunluk(ad)==0 veya (onay ve sil) { ver hata("kur [--onayla | --sil] [--sifreli] <nvmeN|sataN>"); }
+    değişken ayrac: tam32=kd_bosluk(ad);
+    eğer bm_esit(kd_kalan(ad,ayrac),"--evet") ve değil sil ve değil onay {
+        ad=kd_bas(ad,ayrac);
+        onay=doğru;
+    }
+    eğer metin_uzunluk(ad)==0 veya (onay ve sil) { ver hata("kur [--onayla | --sil] [--sifreli] <nvmeN|sataN> --evet"); }
     eğer d.kok<0 { ver hata("kur: acilis bolumu bilinmiyor"); }
     değişken kok: KabukBag=dizi_al(d.baglar,d.kok);
     // Boş hedefler bağlama tablosunda görünmez. Kurulumla aynı sırayı kullan.
@@ -10364,6 +10394,10 @@ işlev kd_kur(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: metin,
             değil bm_esit(kaynak.ad,"ag-kurulum")) { ver hata("kur: USB veya ag kurulum acilisi gerekli"); }
         değişken kapasite: tam64=blok_kapasite(ay.aygit);
         eşleş kur_plan_kip(kapasite,kok.bpb.toplam_sektor,bayt_sifir(16),sifreli) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        için bag: d.baglar {
+            eğer bag.indeks==i { ver hata("kur: hedefte bagli bolum var"); }
+        }
+        eğer değil onay ve değil sil { ver hata(metin_birlestir(metin_birlestir("kur: onay gerekli: kur ",ad)," --evet")); }
         eğer sil ve değil kd_kur_silme_onayi(p,ad,kapasite,x,xb,indeks,h,tr) { ver hata("kur: silme iptal"); }
         değişken parola: seçimlik<metin> = hiç;
         eğer sifreli {

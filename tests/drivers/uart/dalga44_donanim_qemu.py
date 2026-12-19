@@ -41,7 +41,7 @@ def deney(w, elf, negatif):
     no_nic = ("-nic", "none")
     with boot(w, usb, nvme, sata, klavye="ps2", ag_aygitlari=no_nic) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
-        assert b"KUR TAMAM\n" in komut(c, "kur nvme0")
+        assert b"KUR TAMAM\n" in komut(c, "kur nvme0 --evet")
     *_, veri = bolumler(nvme.disk)
     veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n"},
                          "": {"masaustu.elf": elf.read_bytes()}})

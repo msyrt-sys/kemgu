@@ -27,7 +27,7 @@ def deney(w, elf, negatif):
             c = acilis_konsolu(w, q, p, ser)
             with socket.socket(socket.AF_UNIX) as seri:
                 seri.connect(str(w / "dalga12-uart.sock"))
-                seri_komut(c, seri, "kur nvme0", b"KUR TAMAM\n", sure=120)
+                seri_komut(c, seri, "kur nvme0 --evet", b"KUR TAMAM\n", sure=120)
         *_, veri = bolumler(nvme.disk)
         veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n"}, "ikinci": {}})
         kaynak, nvme = nvme, usb

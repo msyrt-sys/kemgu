@@ -108,7 +108,7 @@ sayısıdır. Liste diskin boş olduğunu garanti etmez.
 
 İki NVMe tanındığında adlar `nvme0` ve `nvme1` olur. Sıra fiziksel
 yuva numarasından farklı olabilir. Hedefi ayırt edemiyorsanız durun.
-Yalnız boş olduğu doğrulanan ikinci aygıt için `kur nvme1` kullanın.
+Yalnız boş olduğu doğrulanan ikinci aygıt için `kur nvme1 --evet` kullanın.
 Kurulumdan sonra USB'yi çıkarın ve F9 menüsünde kurulu sistemi seçin.
 [Kurulum ve kesinti sonrası devam](KEMGU_OS_Kullanici_Kilavuzu.md#diske-kurulum)
 adımlarında da her açılışta hedef adını yeniden kontrol edin.
