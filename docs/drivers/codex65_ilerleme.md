@@ -14,3 +14,6 @@ Her seçici önceki bölümün son commit'ini taban alır.
   Seçici 5 hedef, rc=0 · 21.22
 
 - **4** · ses cal, ton, dur, seviye ve rapor iki derleyicide geçti. 32 kHz reddi, sıfır düzeyinde sessizlik, seri komutla erken durma ve RUN denetlendi. Üst sınır 101 yapılınca rc=1.
+  Seçici 5 hedef, rc=0 · 21.25
+
+- **5** · İki derleyici ve QEMU ile geçici çekirdekte CORB bildirimini, RUN yazısını ve 64OK koşulunu ayrı sınadım. Üç tanıdan sonra aynı oturumda 19.200 çerçeve çaldı. 32 bit sınırını kaldırınca adres deneyi rc=1.

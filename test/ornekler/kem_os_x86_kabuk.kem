@@ -8706,6 +8706,8 @@ işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, msi: seçimlik
     değişken son: tam32=(p.cerceve+HDA_PCM_DONEM-1)/HDA_PCM_DONEM+2;
     değişken bitis: tam64=kem_tik_oku()+((p.cerceve olarak tam64)*100/(p.hiz olarak tam64))+150;
     değişken komut: tam32=0;
+    değişken konum: tam64=0;
+    değişken ilerleme: tam64=kem_tik_oku()+25;
     eğer p.konsol { bm_yaz(kd_tamsayi("HDA_AKIS basladi Hz",p.hiz olarak tam64)); }
     iken tamamlanan<son {
         // Çalma eşzamanlıdır. SOL'dan tam bir durdurma satırı veya Ctrl-C bekle.
@@ -8716,6 +8718,9 @@ işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, msi: seçimlik
             değilse eğer komut<7 ve b==(metin_bayt("ses dur",komut) olarak tam32) { komut=komut+1; }
             değilse { komut=8; }
         }
+        değişken lpib: tam64=kem_mmio_oku32(sd+4);
+        eğer lpib!=konum { konum=lpib; ilerleme=kem_tik_oku()+25; }
+        değilse eğer kem_tik_oku()>=ilerleme { ver hata("HDA_AKIS LPIB sabit"); }
         değişken durum: tam32=kem_fiz_oku8(sd+3);
         eğer (durum&8)!=0 { ver hata("HDA_AKIS underrun FIFO"); }
         eğer (durum&16)!=0 { ver hata("HDA_AKIS BDL hatasi"); }
@@ -8727,7 +8732,8 @@ işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, msi: seçimlik
         }
         eğer olay>(tamamlanan+1) olarak tam64 { ver hata("HDA_AKIS underrun donem kaybi"); }
         eğer olay==(tamamlanan+1) olarak tam64 {
-            değişken lpib: tam64=kem_mmio_oku32(sd+4);
+            // Kesme ilk okumadan sonra gelebilir. Yuva kararını taze konumla ver.
+            lpib=kem_mmio_oku32(sd+4);
             güvensiz { hda_son_lpib=lpib; hda_son_ioc=olay; }
             eğer lpib/8192==(tamamlanan%HDA_PCM_YUVA) olarak tam64 {
                 ver hata("HDA_AKIS underrun etkin yuva");
@@ -8743,20 +8749,33 @@ işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, msi: seçimlik
     ver tamam(doğru);
 }
 
+// GCAP.64OK kapalıysa BDL dahil pencerenin son baytı da 32 bite sığmalı.
+işlev hda_dma_uygun(adres: tam64,sayfa: tam32,gcap: tam32) -> mantıksal {
+    eğer adres<=0 veya sayfa<=0 veya (adres&127)!=0 { ver yanlış; }
+    değişken son: tam64=9223372036854775807;
+    eğer (gcap&1)==0 { son=4294967295; }
+    ver adres<=son-((sayfa olarak tam64)*4096-1);
+}
+
 işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
     // DMA girdileri ve dört PCM yuvası akış durdurulana kadar tek sahiplidir.
     pencere: tekkez<tam64>
 ) -> sonuç<mantıksal,metin> {
     değişken dma: tam64=kullan(pencere);
+    eğer değil hda_dma_uygun(dma,HDA_PCM_SAYFA,kem_mmio_oku16(bar)) {
+        uefi_surec_iade(dma,HDA_PCM_SAYFA);
+        ver hata("HDA_AKIS BDL 64 bit DMA gerekli");
+    }
     değişken sonuc: sonuç<mantıksal,metin> = hata("HDA halka baslatilamadi");
     değişken sd: tam64=0;
     eğer hda_reset(bar) ve hda_halkalari_kur(bar,dma) {
-        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:0};
+        değişken h: HdaHalkalar=HdaHalkalar {bar:bar,dma:dma,corb:0,rirb:0,bitis:surucu_init_son(1000)};
         değişken gcap: tam32=kem_mmio_oku16(bar);
         değişken no: tam32=(gcap>>8)&15;
         sonuc=hata("HDA PCM cikisi yok");
         eğer ((gcap>>12)&15)>0 {
             eşleş hda_codec_ara(&değişken h,yanlış,yanlış) { hiç=>{} değer(c)=>{
+                sonuc=hata("HDA_AKIS codec ayari basarisiz");
                 eğer hda_codec_cal(&değişken h,c,p.hiz) {
                     sd=bar+128+32*(no olarak tam64);
                     değişken msi: seçimlik<HdaMsi> = hda_msi_ac(bdf,sd+3);
@@ -8766,6 +8785,9 @@ işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
                     eşleş msi { hiç=>{} değer(m)=>{hda_msi_kapat(m);} }
                 }
             } }
+            eğer sd==0 ve (h.corb!=h.rirb veya surucu_init_asim(h.bitis)) {
+                sonuc=hata("HDA_AKIS codec zaman asimi");
+            }
         }
     }
     eğer değil hda_halkalari_durdur(bar) veya (sd!=0 ve (kem_fiz_oku8(sd)&2)!=0) {

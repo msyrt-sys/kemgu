@@ -84,6 +84,47 @@ def deney(w, hiz, msi='on'):
     dogrula(yol, hiz, pcm)
 
 
+def hata_deneyi(w, derleyici, kaynak):
+    # Yalnız geçici çekirdek. 100, 200 ve 300 ms ayrı arıza noktalarıdır.
+    kod = kaynak.read_text(encoding='utf-8')
+    for eski, yeni in [
+        ('kem_mmio_yaz16(h.bar+72,h.corb);',
+         'güvensiz { eğer değil deneme_sus { kem_mmio_yaz16(h.bar+72,h.corb); } }'),
+        ('işlev hda_pcm_sur(', 'küresel değişken deneme_sus: mantıksal=yanlış;\nişlev hda_pcm_sur('),
+        ('eğer değil hda_dma_uygun(dma,HDA_PCM_SAYFA,kem_mmio_oku16(bar)) {',
+         """güvensiz { deneme_sus=p.cerceve==4800; }
+    değişken uygun: mantıksal=hda_dma_uygun(dma,HDA_PCM_SAYFA,kem_mmio_oku16(bar));
+    eğer p.cerceve==9600 {
+        eğer değil hda_dma_uygun(4294967296,9,1) veya değil hda_dma_uygun(4294930432,9,0)
+            veya hda_dma_uygun(4294934528,9,0) { ver hata("DMA sinir deneyi"); }
+        uygun=hda_dma_uygun(4294967296,9,0);
+    }
+    eğer değil uygun {"""),
+        ('kem_fiz_yaz8(sd,6);\n    değişken tamamlanan',
+         'eğer p.cerceve!=14400 { kem_fiz_yaz8(sd,6); }\n    değişken tamamlanan'),
+    ]:
+        assert kod.count(eski) == 1, eski
+        kod = kod.replace(eski, yeni)
+    hedef = w / kaynak.name
+    hedef.write_text(kod, encoding='utf-8')
+    cekirdek_derle(w, derleyici, hedef)
+    esp, _ = usb_hazirla(w, {})
+    komut = uefi_komutu(w) + [
+        '-no-reboot', '-nic', 'none', '-device', 'qemu-xhci,id=x',
+        '-drive', f'file={esp.disk},if=none,id=boot,format=raw',
+        '-device', 'usb-storage,bus=x.0,drive=boot,bootindex=1',
+        '-audiodev', 'none,id=s', '-device', 'intel-hda,id=h', '-device', 'hda-output,audiodev=s']
+    with qemu_pty(w, komut) as (p, q, hedef):
+        with (w/'hata.jsonl').open('w', encoding='utf-8') as log, SeriKosucu(hedef, log) as c:
+            q.call('cont')
+            c.bekle()
+            for ms, tani in [(100, 'codec zaman asimi'), (200, 'BDL 64 bit DMA gerekli'), (300, 'LPIB sabit')]:
+                r = c.komut(f'ses ton 500 {ms}', sure=5)
+                assert f'HATA HDA_AKIS {tani}\n'.encode() in r, r[-180:]
+                print(tani, flush=True)
+            assert b'CAL PCM cerceve 19200' in c.komut('ses ton 500 400', sure=5)
+
+
 if __name__ == '__main__':
     with calisma_dizini(prefix='ses65-') as tmp:
         w = Path(tmp)
@@ -91,3 +132,4 @@ if __name__ == '__main__':
         deney(w, 44100)
         deney(w, 48000)
         deney(w, 48000, "off")
+        hata_deneyi(w, sys.argv[1], CEKIRDEK)
