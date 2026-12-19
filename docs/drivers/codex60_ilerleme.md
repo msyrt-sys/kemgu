@@ -97,3 +97,23 @@ SMP, MSI, aktarım geçmiş medyanı uyarıları var. Tavanlar korunuyor.
 ## 16 · Mimari ve bütçe tablosu · 08.09
 
 T2 akışı, kullanım, bellek sahipliği, ağ ve çizim sınırları yazıldı. 16 ortak ve 11 T2 sabiti denetlendi. Yönlendirme sınırını belgede 6 gösterme mutasyonu reddedildi.
+
+## 17 · Yük taraması · 08.19
+
+`python3 -B tests/qemu/dalga60_yuk.py`, iki TCG konuğu, CPU 0 ve 1,
+%100 doluluk. 11/11 çıkış 0 ve başarı işaretleri tam. Sekiz kapının
+her birinden tek başarı satırı silinince denetim reddetti.
+
+| Kapı | Saniye |
+|---|---:|
+| dalga60-kutu | 2,25 |
+| dalga60-yerlesim | 18,86 |
+| dalga60-ag | 2,88 |
+| dalga60-envanter | 1,61 |
+| dalga60-ekran | 26,90 |
+| dalga60-getir | 173,20 |
+| dalga60-masa | 130,66 |
+| dalga43-tarayici | 144,59 |
+| dalga59-html | 3,84 |
+| dalga59-css | 10,77 |
+| dalga59-ek | 3,72 |
