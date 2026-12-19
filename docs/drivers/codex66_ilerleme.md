@@ -99,3 +99,12 @@ Tek hata `calistir_kapi_yuzey` oldu. Üretilen belgede
 sonrası `make calistir_kapi_yuzey` tek başına rc=0, 2076 .kem dosyası.
 Bu dizinin seçimine yüzey denetimi de eklendi. İkinci tam takım
 birleşme sonrasına ayrıldı.
+
+## 11. İki QEMU
+
+x86_64 e1000 ile ARM64 virtio-net birbirine yerel soket çiftiyle bağlı.
+C ve self için her iki kipte farklı iletiler ve 1 MiB dosyalar FAT'ta
+birebir karşılaştırıldı. Her koşuda 2054 veri çerçevesi ve akış yanıtı
+konakta yeniden üretildi. PSK dönem sınırı geçildi. İki imleç 1.081.457,
+kullanılan alan sıfır, kalanı özgün. Konukta alınan gövde sıfırlanınca
+'GIZLI alindi' çıktısına rağmen FAT testi rc=1 oldu.
