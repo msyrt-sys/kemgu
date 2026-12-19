@@ -20,3 +20,6 @@ Sekme, satır sonu, normal kip ve yatay genişlik geçti. Sabit sekiz boşluk mu
 
 ## 5 · CSS display
 Başlık, satır, hücre, gizleme, bilinmeyen değer, liste ve satır içi blok. table-caption kaldırılınca çıkış 1.
+
+## 6 · Seçim ve pano
+Fare, Shift+ok, Ctrl+C ve pano boyu sınaması. Tam sığan harfi dışlayınca çıkış 5. Yardım dizini yeniden üretildi.

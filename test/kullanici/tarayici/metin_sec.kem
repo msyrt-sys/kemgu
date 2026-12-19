@@ -1,0 +1,62 @@
+// Konumlar glifler arasındadır. Sağ sınır seçime dahil değildir.
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf };
+kullan test::kullanici::tarayici::blok::{ kis };
+
+genel işlev konum(p: Plan, x: tam32, y: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken en_iyi: tam32 = 0;
+    değişken uzak: tam64 = 9999999999;
+    için h: p.harf {
+        değişken dy: tam32 = 0;
+        eğer y < h.alan.y { dy = h.alan.y-y; }
+        eğer y >= h.alan.y+h.alan.h { dy = y-h.alan.y-h.alan.h+1; }
+        değişken dx: tam32 = x-h.alan.x;
+        değişken j: tam32 = i;
+        eğer dx*2 >= h.alan.g { j = j+1; dx = dx-h.alan.g; }
+        eğer dx < 0 { dx = -dx; }
+        değişken u: tam64 = (dy olarak tam64)*8192+(dx olarak tam64);
+        eğer u < uzak { uzak = u; en_iyi = j; }
+        i = i+1;
+    }
+    ver en_iyi;
+}
+
+genel işlev sec_ok(p: Plan, i: tam32, kod: tam32) -> tam32 {
+    değişken n: tam32 = dizi_boyut(p.harf);
+    eğer kod == 331 { ver kis(i-1,n); }
+    eğer kod == 333 { ver kis(i+1,n); }
+    eğer n == 0 { ver 0; }
+    değişken h: Harf = p.harf[kis(i,n-1)];
+    değişken y: tam32 = h.alan.y+h.alan.h;
+    eğer kod == 328 { y = h.alan.y-1; }
+    ver konum(p,h.alan.x,y);
+}
+
+// UTF-8 dizisinin tamamı sığmazsa o kod noktasından önce dur.
+// Kısa parçalar birleştirilerek uzun sayfalarda geçici kopyalar sınırlanır.
+genel işlev sec_metin(p: Plan, bas: tam32, son: tam32, tavan: tam32) -> metin {
+    değişken s: metin = "";
+    değişken sat: metin = "";
+    değişken n: tam32 = 0;
+    değişken i: tam32 = kis(bas,dizi_boyut(p.harf));
+    iken i < son ve i < dizi_boyut(p.harf) {
+        değişken h: Harf = p.harf[i];
+        eğer h.kod >= 0 {
+            değişken parca: metin = kod_metin(h.kod);
+            eğer i > bas ve i > 0 {
+                değişken once: Harf = p.harf[i-1];
+                eğer h.alan.y >= once.alan.y+once.alan.h {
+                    parca = metin_birlestir("\n",parca);
+                } değilse eğer h.alan.x > once.alan.x+once.alan.g {
+                    parca = metin_birlestir(" ",parca);
+                }
+            }
+            n = n+metin_uzunluk(parca);
+            eğer n > tavan { ver metin_birlestir(s,sat); }
+            sat = metin_birlestir(sat,parca);
+            eğer metin_uzunluk(sat) >= 64 { s = metin_birlestir(s,sat); sat = ""; }
+        }
+        i = i+1;
+    }
+    ver metin_birlestir(s,sat);
+}

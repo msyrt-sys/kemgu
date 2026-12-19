@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/secim": "<p>İzmir Şehir</p>",
     "/gorunum": "<span style='display:block'>Satır</span><u style='display:none'>Yok</u>"
                 "<span style='display:inline-block;width:48px'>A</span>B",
     "/kod": "<pre>A&#9;B"+"Z"*65+"</pre><code>  ç  Ş</code>",
@@ -104,9 +105,25 @@ def gorunum(c, git, satir, acik, web, yabanci, ornek):
     kaydet(ppm, ornek)
 
 
+def secim(c, git, satir, acik, web, yabanci, ornek):
+    from dalga43_masaustu import surukle
+    git("https://dalga39.test/secim")
+    satir(3, "İzmir", on=0, arka=0xffffff)
+    tus_vur(c, "right", "shift")
+    satir(3, "İ", on=0, arka=0xffe38a)
+    surukle(c, 89, 154, 128, 154)
+    _, ppm = satir(3, "İzmir", on=0, arka=0xffe38a)
+    kaydet(ppm, ornek)
+    tus_vur(c, "c", "ctrl")
+    satir(2, "Seçim panoya kopyalandı")
+    tus_vur(c, "l", "ctrl")
+    tus_vur(c, "v", "ctrl")
+    satir(1, "İzmir", arka=0x285482)
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
         print("T4 QEMU", derleyici, kip, "OK", flush=True)

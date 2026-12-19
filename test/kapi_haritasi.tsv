@@ -4,6 +4,10 @@ src/*	test_tumu
 selfhost/*	test_tumu
 runtime/*.c	test_tumu
 Makefile	test_tumu
+# Üretilen yardım verileri. Önyükleyici kodu hâlâ tam takım gerektirir.
+boot/kilavuz.dat	calistir_bm_x86_belge15 calistir_belge_kapisi
+boot/masa_yardim.dat	calistir_bm_x86_belge15 calistir_belge_kapisi
+test/ornekler/kem_os_kilavuz_indeks.kem	calistir_bm_x86_belge15 calistir_belge_kapisi
 boot/*	test_tumu
 linker/*	test_tumu
 belgeler/KEMGU_OS_Syscall_ABI.md	calistir_belge_kapisi calistir_bm_x86_belge15 calistir_bm_x86_surec_abi calistir_bm_x86_boru calistir_bm_x86_arac16 calistir_bm_x86_soket

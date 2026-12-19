@@ -2265,6 +2265,10 @@ gider. İ ve i aynı kabul edilir, I ve ı ayrı bir çifttir. Bir
 bağlantıdaki #id ilgili öğeye gider. Geri ve ileri sayfayı yeniden
 yükler, doldurduğunuz alanları saklamaz.
 
+Metni fareyle sürükleyerek veya Shift ve ok tuşlarıyla seçin.
+Ctrl+C seçimi masaüstü panosuna kopyalar. İlk 1023 bayt içinde
+kalan tam karakterler alınır.
+
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
 Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
 16 adres tutar. Bozuk liste üzerine yazılmaz.
