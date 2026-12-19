@@ -1,0 +1,121 @@
+// Yalnız açılış işlemcisi kullanır. virt'in sabit çalışma alanı Pi RAM'i dışındadır.
+çıplak işlev rpi_alan(a: tam64) {
+    KDTB_UZ_SLOT = a;
+    KDTB_YIGIN = a + 8;
+}
+
+çıplak işlev rpi_sonlu(p: tam64, son: tam64) -> tam64 {
+    değişken i: tam64 = p;
+    iken i < son {
+        eğer kdtb_o8(i) == 0 { ver i + 1; }
+        i = i + 1;
+    }
+    ver 0;
+}
+
+// Gezginin kullandığı bütün adları ve jeton sınırlarını önce tek geçişte doğrula.
+çıplak işlev rpi_gecerli(d: tam64, sinir: tam64) -> tam32 {
+    eğer d == 0 veya sinir < 40 veya kdtb_be32(d) != KDTB_MAGIC { ver 0; }
+    değişken n: tam64 = kdtb_toplam_boyut(d);
+    eğer n > sinir veya n < 56 veya kdtb_be32(d+20) < 17 veya kdtb_be32(d+24) > 17 { ver 0; }
+    değişken p: tam64 = kdtb_struct_bas(d);
+    değişken son: tam64 = p + kdtb_struct_boy(d);
+    değişken ad: tam64 = kdtb_str_bas(d);
+    değişken bit: tam64 = ad + kdtb_be32(d+32);
+    eğer p < d+40 veya (p & 3) != 0 veya son > ad veya bit > d+n { ver 0; }
+    değişken der: tam64 = 0;
+    değişken kok: tam32 = 0;
+    iken p+4 <= son {
+        değişken t: tam64 = kdtb_be32(p);
+        p = p+4;
+        eğer t == 1 {
+            eğer der == 0 {
+                eğer kok != 0 veya p >= son veya kdtb_o8(p) != 0 { ver 0; }
+                kok = 1;
+            }
+            der = der+1;
+            eğer der > KDTB_DERINLIK_AZAMI { ver 0; }
+            p = rpi_sonlu(p,son);
+            eğer p == 0 { ver 0; }
+            p = kdtb_hiz4(p);
+        } değilse eğer t == 2 {
+            eğer der == 0 { ver 0; }
+            der = der-1;
+        } değilse eğer t == 3 {
+            eğer der == 0 veya p+8 > son { ver 0; }
+            değişken uz: tam64 = kdtb_be32(p);
+            değişken a: tam64 = ad + kdtb_be32(p+4);
+            p = p+8;
+            eğer p+uz > son veya rpi_sonlu(a,bit) == 0 { ver 0; }
+            eğer kdtb_ad_esit(a,"compatible")==1 veya kdtb_ad_esit(a,"status")==1 veya
+                 kdtb_ad_esit(a,"stdout-path")==1 veya kdtb_ad_esit(a,"device_type")==1 veya
+                 kdtb_ad_esit(a,"enable-method")==1 {
+                eğer uz == 0 veya kdtb_o8(p+uz-1) != 0 { ver 0; }
+            }
+            eğer kdtb_ad_esit(a,"#address-cells")==1 veya kdtb_ad_esit(a,"#size-cells")==1 {
+                eğer uz != 4 { ver 0; }
+            }
+            p = p+kdtb_hiz4(uz);
+        } değilse eğer t == 9 {
+            eğer der == 0 ve kok == 1 { ver 1; }
+            ver 0;
+        } değilse eğer t != 4 { ver 0; }
+    }
+    ver 0;
+}
+
+çıplak işlev rpi_stdout(d: tam64) -> tam64 {
+    değişken n: tam64 = kdtb_dugum_ara(d,"chosen");
+    eğer n == 0 veya kdtb_ebeveyn(d,n) != kdtb_kok(d) veya kdtb_ad_esit(n+4,"chosen") != 1 { ver 0; }
+    ver kdtb_prop_ara(d,n,"stdout-path");
+}
+
+// Tüm doğrudan memory düğümlerindeki reg çiftleri, sıfır tabanı dahil.
+// çıktı art arda (adres, boy) çiftleridir. Eksik çift ve kapasite aşımı hatadır.
+çıplak işlev rpi_bellek(d: tam64, alan: tam64, kapasite: tam64) -> tam64 {
+    değişken p: tam64 = kdtb_struct_bas(d);
+    değişken son: tam64 = p+kdtb_struct_boy(d);
+    değişken der: tam64 = 0;
+    değişken adet: tam64 = 0;
+    değişken ac: tam64 = kdtb_ac(d);
+    değişken sc: tam64 = kdtb_sc(d);
+    değişken boy: tam64 = 4*(ac+sc);
+    iken p+4 <= son {
+        değişken t: tam64 = kdtb_be32(p);
+        eğer t == 1 {
+            eğer der == 1 ve (kdtb_ad_esit(p+4,"memory")==1 veya kdtb_ad_onek(p+4,"memory@")==1) {
+                değişken a: tam64 = kdtb_prop_ara(d,p,"reg");
+                değişken bit: tam64 = a+kdtb_o64s(KDTB_UZ_SLOT);
+                eğer a == 0 veya a == bit { ver -1; }
+                iken a < bit {
+                    eğer a+boy > bit veya adet >= kapasite { ver -1; }
+                    değişken bas: tam64 = kdtb_hucre_oku(a,ac);
+                    değişken uz: tam64 = kdtb_hucre_oku(a+4*ac,sc);
+                    eğer bas < 0 veya uz <= 0 veya bas > 9223372036854775807-uz { ver -1; }
+                    kdtb_y64(alan+16*adet,bas);
+                    kdtb_y64(alan+16*adet+8,uz);
+                    adet = adet+1;
+                    a = a+boy;
+                }
+            }
+            der = der+1;
+            p = p+4+kdtb_hiz4(kdtb_strlen(p+4)+1);
+        } değilse eğer t == 3 { p = p+12+kdtb_hiz4(kdtb_be32(p+4)); }
+        değilse {
+            eğer t == 2 { der = der-1; }
+            eğer t == 9 { ver adet; }
+            p = p+4;
+        }
+    }
+    ver -1;
+}
+
+çıplak işlev rpi_aygit(d: tam64, tur: metin) -> tam64 {
+    ver kdtb_reg_cift(d,kdtb_uyumlu_ara(d,tur),0);
+}
+
+çıplak işlev rpi_sd(d: tam64) -> tam64 {
+    değişken a: tam64 = rpi_aygit(d,"brcm,bcm2711-emmc2");
+    eğer a != 0 { ver a; }
+    ver rpi_aygit(d,"brcm,bcm2835-sdhci");
+}

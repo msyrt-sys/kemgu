@@ -1,0 +1,7 @@
+# Dalga 67 · Raspberry Pi
+
+20 Aralık 00.08, Spark aarch64, QEMU 8.2.2 TCG. Görev dfba7f13.
+Kurulum af85c634 ile kök Makefile kaydı ayrı yapıldı (Makefile seçimi zorunlu tam takım).
+Kapı kayıt ve seçici denetimi geçti. Bölüm kapısı `make calistir_rpi`,
+seçici `make test_secili TABAN=<önceki bölüm sonu>`. Saatler İstanbul.
+- **1** · C ve self-host ile Pi 3/4, iki memory düğümünde üç bölge, stdout-path, UART, kesme, SD ve bozuk ağaçlar geçti. ranges iptali UART adresinde kırmızı.
