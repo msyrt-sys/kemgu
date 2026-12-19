@@ -51,3 +51,6 @@ Takım sürerken T6 ve ek havuz denemeleri ayrı kaynak kopyasında yapıldı.
   Seçici 5 hedef, rc=0 · 22.04
 
 - **13** · İki derleyicide Tab, Shift+Tab, iç kutuda bağlantı, form halkası ve yalnız klavyeyle GET piksel kapısı geçti. Eşit ve negatif sıralar ile kırpılan öğe konakta sınandı. Öncelik karşılaştırmasını ters çevirince rc=1. Dalga 61 alan kâhini yeni çerçeve dahil iki derleyicide geçti.
+  Seçici 5 hedef, rc=0 · 22.07
+
+- **14** · HDA ve Okuyucu belgeleri. CBL, ton çerçeveleri, IOC, GET kodlaması ve ekran bağlantıları doğrulandı. CBL 32767 olunca rc=1. T1–T5'in 58 konak testi geçti. Birleştirme ve teslim ölçümü ek havuzdan sonra.

@@ -22,3 +22,54 @@ ağacı yok. Aşağıdaki süreler KEMGU'nun kendi sınırlarıdır.
 
 QEMU intel-hda klasik yazmaçları sınar. cAVS DSP, HDMI güç kuyusu,
 ALC897 jak algısı ve fiziksel hoparlör için ayrıca G6 ölçümü gerekir.
+
+## Analog kodek yolu ve çıkış akışı
+
+`ses rapor` içinde HDA_ADRES satırları yanıt veren kodekleri gösterir.
+G6 için daha önce raporlanan 20 → 12 → 2 sırası pin, karıştırıcı ve DAC
+düğüm numaralarıdır. Keşif her açılışta bağlantı listelerini izler.
+Config Default ve varsa Pin Sense ile önce takılı kulaklık, sonra
+hoparlör, sonra hat çıkışı veya kulaklık denenir. Bağlantısız ve sayısal
+pinler analog seçimden çıkarılır.
+
+Çalmada AFG ve güç denetimli yol düğümleri D0'a geçer. Seçiciye bağlantı
+indisi yazılır. Karıştırıcıda ilgili giriş amfisi açılır. İki kanalın
+kazancı amfinin sıfır dB ofsetine, en çok bildirilen son basamağa
+ayarlanır. Pin çıkış biti ve destekleyen kulaklıkta sürücü biti açılır.
+EAPD destekleniyorsa mevcut BTL ve kanal takası korunarak bit 1 kurulur.
+HDA_PIN desteği bildirir. Realtek'e özgü katsayı yazılmaz. Başlangıç
+düzeyi %60 olup `ses seviye 0` ile PCM örnekleri sıfırlanır.
+
+| Yazmaç veya alan | Değer ve birim |
+|---|---|
+| SDn | Giriş akışlarının hemen ardındaki ilk çıkış |
+| BDL | DMA başlangıcı + 3072 bayt, her biri 16 bayt olan dört tanımlayıcı |
+| PCM | DMA başlangıcı + 4096 bayt, dönem başına 8192 bayt ve bir IOC |
+| LVI ve CBL | 3 ve 32768 bayt |
+| SDnFMT ve DAC | 48 kHz için 0x0011, 44,1 kHz için 0x4011 |
+| SDnCTL | Akış etiketi 1, kanal 0, IOCE ve RUN |
+| LPIB | Halka içindeki bayt konumu |
+
+GCAP.64OK kapalıyken dokuz sayfanın tamamı 4 GiB sınırının altında
+kalmalıdır. Kurulum önce RUN'ın temizlendiğini ve SRST'nin iki geçişini
+doğrular. Dört dönem doldurulup DMA bariyerinden sonra akış başlar.
+MSI kesmesi BCIS'i temizler ve sayacı artırır. MSI ayrılamazsa aynı işi
+yoklama yapar. Her olayda LPIB tekrar okunur. Yalnız boşalan yuvaya
+yazılır. FIFO hatası, birden fazla dönem kaybı veya etkin yuvaya dönüş
+`HDA_AKIS underrun` ile durdurur. 25 tik ilerlemeyen LPIB ve toplam IOC
+süre sınırı ayrı tanılardır. Son kısmi dönem sıfırla tamamlanır ve iki
+sessiz dönem beklenir. RUN durdurulup kesme ve halka DMA'sı kapatılır.
+
+`ses cal` en çok 2 MiB RIFF/WAVE okur. Sınır 524288 çerçevedir.
+16 bit PCM tek kanal iki kanala kopyalanır. İki kanal sırası korunur.
+`ses ton 1000 500` için 24000 stereo çerçeve ve 14 IOC beklenir.
+`ses dur` veya Ctrl+C seri hattan eşzamanlı çalmayı keser. Kalan
+seri komutları göndermeden önce istemi bekleyin. Rapordaki LPIB ve IOC
+son çalmadan saklanır. Akustik doğrulama için
+[G6 SOL adımlarını](../docs/drivers/g6_dalga65_sinama.md) izleyin.
+
+`make -f tests/drivers/Makefile.drivers dalga65-ses` iki derleyicide
+QEMU WAV kaydının başındaki sessizliği ayırır, 24001 çerçevenin her
+baytını ve sondaki sessizliği denetler. Kodek fiilleri ve akış
+yazmaçları ayrıca okunur. Geçici çekirdekte yanıt gelmemesi, yüksek DMA
+adresi ve hareketsiz akış sınanır.
