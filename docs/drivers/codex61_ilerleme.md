@@ -75,3 +75,7 @@ T3 kullanım, mimari, sınırlar, güvenlik ve eksikler yazıldı. Dört görsel
 ## 14 · Birleşik kâhin · 11.32 TSİ
 
 test-dalga61, 11 çift derleyici testi, envanter ve 6×2 QEMU koşusu geçti. Self-host gezinme satırı çıkartılmış log reddedildi. 2034 kaynaklı kapı haritası geçti.
+
+## 15 · Yük taraması · 11.54 TSİ
+
+CPU 0 ve 1, iki ek TCG konuğu, %100 doluluk. 24/24 geçti. QEMU 412,50 sn. Yinelenen stil başarı satırıyla denetim reddetti. Kapı süreleri bulgu dosyasında.

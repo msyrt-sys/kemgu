@@ -21,3 +21,36 @@ istek gelmesini denetliyor.
 3 → 5 genişliğinde x*3/5 ve x*3/6 tam bölmeleri aynı diziyi verir.
 İlk mutasyon sessiz kaldı. 3 → 6 genişliğinde x=2 için doğru indis 1,
 payda bir artınca 0. Bu ikinci örnek aynı bozmayı çıkış 5 ile yakaladı.
+
+## Yük taraması
+
+Spark, 1ebe0e07, CPU 0 ve 1, iki TCG yük konuğu, 11.32–11.49 TSİ.
+`python3 -B tests/qemu/dalga61_yuk.py`. Her satırda make 0, ölçülen
+doluluk %100 ve tüm başarı satırları tam.
+
+| Kapı | Saniye |
+|---|---:|
+| dalga61-stil | 1,13 |
+| dalga61-dis | 2,51 |
+| dalga61-bulanik | 10,69 |
+| dalga61-form | 0,94 |
+| dalga61-gonder | 1,85 |
+| dalga61-alan | 3,79 |
+| dalga61-resim | 2,52 |
+| dalga61-resim-bulanik | 1,1 |
+| dalga61-cerez | 1,53 |
+| dalga61-gezin | 4,03 |
+| dalga61-butce | 2,62 |
+| dalga61-envanter | 2,02 |
+| dalga61-qemu | 412,5 |
+| dalga60-kutu | 2,32 |
+| dalga60-yerlesim | 27,03 |
+| dalga60-ag | 2,95 |
+| dalga60-envanter | 1,69 |
+| dalga60-ekran | 39,14 |
+| dalga60-getir | 178,89 |
+| dalga60-masa | 151,5 |
+| dalga43-tarayici | 146,78 |
+| dalga59-html | 3,99 |
+| dalga59-css | 11,1 |
+| dalga59-ek | 3,86 |
