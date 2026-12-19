@@ -3113,3 +3113,9 @@ dalga59-ek:
 
 dalga59-olcum: dalga59-ek
 	@python3 -B tests/drivers/tarayici/olcum.py
+
+.PHONY: test-dalga60 dalga60-kutu
+test-drivers: test-dalga60
+test-dalga60: dalga60-kutu
+dalga60-kutu:
+	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t2_,$(addsuffix _test.kem,agac kutu))

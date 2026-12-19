@@ -11,3 +11,7 @@ Tüm ara takımlar Spark üzerinde sırayla, koşucusuz
 ## 1 · Kutu ağacı · 06.15
 
 T1 görünürlük çıktısından anonim bloklar, liste imi ve inline-block. 13 kutu ve gizli gövde iki derleyicide geçti. Anonim blok koşulu kaldırılınca test çıkışı 1.
+
+## 2 · Kutu dökümü · 06.15
+
+Python ile üç kardeşin 5³ görünümünün tümü üretildi. dalga60-kutu iki araçta 125/125. İm koşulunu ters çevirmek ilk list-item örneğinde çıkış 3 verdi.
