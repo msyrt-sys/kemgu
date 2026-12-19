@@ -1,0 +1,19 @@
+kullan drivers::ag::http::{ http_url_tls };
+kullan test::kullanici::tarayici::baglanti::{ yon_adresi };
+kullan test::kullanici::tarayici::butce::{ YON_SINIR };
+
+işlev main() -> tam32 {
+    // python3 -c 'from urllib.parse import urljoin; print(urljoin("https://a/b/c","../son?q"))'
+    eşleş http_url_tls("https://a/b/c") {
+        hata(e)=>{ ver 1; }
+        tamam(u)=>{
+            eğer değil metin_esit(yon_adresi(u," ../son?q#x "),"https://a/son?q") { ver 2; }
+            eğer değil metin_esit(yon_adresi(u,"/"),"https://a/") { ver 3; }
+            için s: ["   "," http://a/","hTtp://a/","//","boş luk"] {
+                eğer metin_uzunluk(yon_adresi(u,s)) > 0 { ver 4; }
+            }
+        }
+    }
+    eğer YON_SINIR != 5 { ver 5; }
+    ver 0;
+}

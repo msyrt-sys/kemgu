@@ -10,7 +10,7 @@ kullan test::kullanici::tarayici::butce::{ CEREZ_ADET, CEREZ_BAYT, DIS_ADET, DIS
 
 genel yapı Ek { genel resim: mantıksal; genel no: tam32; genel adres: metin; }
 genel yapı Ekler { genel liste: Dizi<Ek>; genel tani: tam32; }
-genel yapı Paket { genel cerez: Dizi<metin>; genel resimler: Dizi<Resim>; genel html: Dizi<dtam8>; genel stiller: Dizi<metin>; genel tani: tam32; }
+genel yapı Paket { genel kip: tam32; genel cerez: Dizi<metin>; genel resimler: Dizi<Resim>; genel html: Dizi<dtam8>; genel stiller: Dizi<metin>; genel tani: tam32; }
 
 genel işlev ayni(a: metin, b: metin) -> mantıksal {
     eşleş http_url_tls(a) {
@@ -67,7 +67,7 @@ genel işlev ekler(d: Belge, sayfa: metin) -> Ekler {
 }
 
 genel işlev paket_ac(b: Dizi<dtam8>) -> Paket {
-    değişken p: Paket = Paket { cerez:[], resimler:[], html:[], stiller:[], tani:0 };
+    değişken p: Paket = Paket { kip:1, cerez:[], resimler:[], html:[], stiller:[], tani:0 };
     değişken i: tam32 = 0;
     değişken toplam: tam32 = 0;
     değişken resim_boy: tam32 = 0;
@@ -78,7 +78,9 @@ genel işlev paket_ac(b: Dizi<dtam8>) -> Paket {
         eğer i+boy > dizi_boyut(b) { p.tani = p.tani+1; ver p; }
         eğer i == 4 {
             eğer boy > PENCERE_BAYT { p.tani = 1; ver p; }
-            p.tani = no;
+            p.tani = no%16384;
+            eğer no/16384 == 1 { p.kip = 3; }
+            eğer no/16384 >= 2 { p.kip = 4; }
             iken boy > 0 { dizi_ekle(p.html,b[i]); i = i+1; boy = boy-1; }
         } değilse eğer no == 65535 {
             eğer boy > CEREZ_BAYT veya dizi_boyut(p.cerez) >= CEREZ_ADET { p.tani = p.tani+1; ver p; }

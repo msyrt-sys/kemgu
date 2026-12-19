@@ -1,0 +1,20 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ bag_sec, Okuma, oku };
+kullan test::kullanici::tarayici::yerlesim::{ Plan };
+
+işlev ornek_plan(s: metin) -> Plan {
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",320);
+    ver a[0].plan;
+}
+işlev harfler(p: Plan) -> metin {
+    değişken s: metin = "";
+    için h: p.harf { s = metin_birlestir(s,kod_metin(h.kod)); }
+    ver s;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<Okuma> = oku(baytlar("<a href='/ilk'>A</a><a href='../son'>B</a>Y"),"https://a/alt/x",320);
+    eğer değil metin_esit(bag_sec(a[0],-1,0,0),"https://a/ilk") { ver 1; }
+    eğer değil metin_esit(bag_sec(a[0],-1,1,2),"https://a/son") { ver 2; }
+    eğer metin_uzunluk(bag_sec(a[0],-1,2,3)) != 0 veya metin_uzunluk(bag_sec(a[0],999,0,0)) != 0 { ver 3; }
+    ver 0;
+}

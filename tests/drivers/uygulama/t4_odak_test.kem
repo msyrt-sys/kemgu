@@ -1,0 +1,24 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Odak, odak_sonraki, Okuma, oku };
+kullan test::kullanici::tarayici::yerlesim::{ Plan };
+kullan test::kullanici::tarayici::form::{ bos_form };
+
+işlev ornek_plan(s: metin) -> Plan {
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",320);
+    ver a[0].plan;
+}
+işlev harfler(p: Plan) -> metin {
+    değişken s: metin = "";
+    için h: p.harf { s = metin_birlestir(s,kod_metin(h.kod)); }
+    ver s;
+}
+işlev main() -> tam32 {
+    değişken a: Dizi<Okuma> = oku(baytlar("<a href=x hidden>Y</a><a href=a>İlk</a><a href=b><img alt=Şekil></a>"),"https://a/",320);
+    değişken x: Odak = odak_sonraki(a[0],bos_form(),-1,yanlış);
+    eğer x.harf != 0 veya x.bag < 0 { ver 1; }
+    değişken y: Odak = odak_sonraki(a[0],bos_form(),x.bag,doğru);
+    eğer y.harf != 3 veya değil metin_esit(y.alt,"Şekil") { ver 2; }
+    a = oku(baytlar("<a href='data:x'>X</a>"),"https://a/",320);
+    eğer odak_sonraki(a[0],bos_form(),-1,yanlış).bag >= 0 { ver 3; }
+    ver 0;
+}

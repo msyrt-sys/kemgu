@@ -1,12 +1,13 @@
 // Düğümler ebeveynlerinden sonra gelir. İlk üç konum html, head, body.
 kullan test::kullanici::tarayici::html::{ Belirtec, Akis, belirtec, tara };
 kullan test::kullanici::tarayici::sinir::{ DUGUM, DERINLIK, BICIM };
+kullan test::kullanici::tarayici::butce::{ BUYUK_DUGUM };
 kullan test::kullanici::tarayici::kaynak::{ ara };
 
 genel yapı Dugum { genel ust: tam32; genel kat: tam32; genel et: Belirtec; }
 genel yapı Belge {
     genel agac: Dizi<Dugum>; genel tani: tam32; genel adim: tam32;
-    son: tam32; govde: mantıksal;
+    tavan: tam32; son: tam32; govde: mantıksal;
 }
 
 genel işlev biri(ad: metin, liste: metin) -> mantıksal {
@@ -36,7 +37,7 @@ işlev beyaz(s: metin) -> mantıksal {
 işlev ekle(d: &değişken Belge, t: Belirtec, ac: mantıksal) {
     değişken kat: tam32 = d.agac[d.son].kat+1;
     değişken no: tam32 = dizi_boyut(d.agac);
-    eğer kat > DERINLIK veya no >= DUGUM {
+    eğer kat > DERINLIK veya no >= d.tavan {
         d.tani = d.tani+1;
         ver;
     }
@@ -79,6 +80,16 @@ işlev tablo(d: &değişken Belge, ad: metin) {
     }
     eğer metin_esit(ad,"tr") { kapa(d,ad,"","table",yanlış); }
     eğer biri(ad,"td th") { kapa(d,ad,"td th","tr table",yanlış); }
+    // Hücreyi araya yanlışlıkla giren öğeden çıkar. Başka bir
+    // tablonun satırına taşımamak için en yakın tablo sınırında dur.
+    eğer biri(ad,"td th") ve değil biri(d.agac[d.son].et.ad,"tr tbody thead tfoot table") {
+        değişken u: tam32 = d.son;
+        iken u > 2 ve değil biri(d.agac[u].et.ad,"tr tbody thead tfoot table") {
+            u = d.agac[u].ust;
+        }
+        eğer u > 2 { d.son = u; }
+        d.tani = d.tani+1;
+    }
     eğer biri(ad,"tr td th") ve metin_esit(d.agac[d.son].et.ad,"table") {
         ekle(d,belirtec("tbody"),doğru);
     }
@@ -122,15 +133,24 @@ işlev isle(d: &değişken Belge, t: Belirtec) {
     ekle(d,t,değil biri(ad,"area base br col embed hr img input link meta param source track wbr"));
 }
 
-genel işlev kur(a: Akis) -> Belge {
+genel işlev kur(a: Akis) -> Belge { ver kur_sinirli(a,DUGUM); }
+genel işlev buyuk_kur(a: Akis) -> Belge { ver kur_sinirli(a,BUYUK_DUGUM); }
+işlev kur_sinirli(a: Akis, tavan: tam32) -> Belge {
     değişken agac: Dizi<Dugum> = [];
     dizi_ekle(agac,Dugum { ust:-1, kat:0, et:belirtec("html") });
     dizi_ekle(agac,Dugum { ust:0, kat:1, et:belirtec("head") });
     dizi_ekle(agac,Dugum { ust:0, kat:1, et:belirtec("body") });
-    değişken d: Belge = Belge { agac:agac, tani:a.tani, adim:a.adim, son:1, govde:yanlış };
+    değişken d: Belge = Belge { tavan:tavan, agac:agac, tani:a.tani, adim:a.adim, son:1, govde:yanlış };
     için t: a.liste {
         isle(&değişken d,t);
         d.adim = d.adim+1;
+    }
+    // li ve td için örtük kapanış geçerli. Kapsayıcıların eksik
+    // kapanışlarını ise birer kez bildir, ağaçtaki metni koru.
+    değişken u: tam32 = d.son;
+    iken u > 2 {
+        eğer biri(d.agac[u].et.ad,"table ul ol dl") { d.tani = d.tani+1; }
+        u = d.agac[u].ust;
     }
     ver d;
 }

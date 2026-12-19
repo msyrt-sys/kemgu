@@ -3,18 +3,18 @@ kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur };
 kullan test::kullanici::tarayici::resim::{ Resim };
 kullan test::kullanici::tarayici::form::{ Formlar, bos_form, goster };
-kullan test::kullanici::tarayici::html::{ Akis, tara };
+kullan test::kullanici::tarayici::html::{ Akis, tara, nitelik, bul };
 kullan test::kullanici::tarayici::dom::{ Belge, Dugum, kur, biri };
 kullan test::kullanici::tarayici::css::{ birlestir_css };
 kullan test::kullanici::tarayici::kaynak::{ baytlar, kodlar };
 kullan test::kullanici::tarayici::blok::{ piksel, kis };
 kullan test::kullanici::tarayici::stil::{ Stiller, basamak };
-kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles_resimli, kaydir };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, yerles_resimli, kaydir };
 kullan test::kullanici::tarayici::baglanti::{ Baglar, baglar };
 kullan test::kullanici::tarayici::boya::{ ciz };
-kullan test::kullanici::tarayici::butce::{ EN, PUNTO, PENCERE_BAYT, PENCERE_ETIKET };
+kullan test::kullanici::tarayici::butce::{ AYRINTI, EN, PUNTO, OKUMA_EN, YAKIN, SEKME, PENCERE_BAYT, PENCERE_ETIKET };
 
-genel yapı Okuma { genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
+genel yapı Okuma { d: Belge; genel plan: Plan; r: Stiller; f: PsfFont; liste: Baglar; }
 
 // Dizi, sayfa bölgesinde tutulan tek planı taşır. Boşsa sınır aşıldı.
 genel işlev oku(b: Dizi<dtam8>, taban: metin, en: tam32) -> Dizi<Okuma> {
@@ -28,8 +28,77 @@ genel işlev oku_ekli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>,
 }
 
 genel işlev oku_resimli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>) -> Dizi<Okuma> {
+    ver oku_kip(b,taban,en,dis,f,resimler,1);
+}
+
+genel işlev yakinlastir(olcek: tam32, kod: tam32) -> tam32 {
+    eğer kod == 11 { ver 1; }
+    eğer kod == 13 ve olcek < YAKIN { ver olcek+1; }
+    eğer kod == 12 ve olcek > 1 { ver olcek-1; }
+    ver olcek;
+}
+
+// Ekrana giren ilk metin düğümü satır kırıldığında da aynı kimliktedir.
+genel işlev dayanak(p: Plan, y: tam32) -> tam32 {
+    için h: p.harf { eğer h.alan.y+h.alan.h > y { ver h.no; } }
+    ver -1;
+}
+genel işlev dayanak_y(p: Plan, no: tam32) -> tam32 {
+    için h: p.harf { eğer h.no == no { ver h.alan.y; } }
+    ver 0;
+}
+
+genel işlev oku_kip(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>, olcek: tam32) -> Dizi<Okuma> {
+    eğer dizi_boyut(b) > PENCERE_BAYT { değişken bos: Dizi<Okuma> = []; ver bos; }
+    ver oku_sutun(b,taban,en,dis,f,resimler,olcek,yanlış);
+}
+
+genel işlev oku_sutun(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>, olcek: tam32, sade: mantıksal) -> Dizi<Okuma> {
+    ver oku_ayrinti(b,taban,en,dis,f,resimler,olcek,sade,0);
+}
+
+// İlk doğrudan özete bir bit ata. Özeti olmayan veya sınır dışındaki
+// ayrıntılar açık kalır. İç içe özetler ayrı bitler kullanır.
+işlev ozetler(d: Belge, r: Stiller, fark: tam32) -> Dizi<tam32> {
+    değişken iz: Dizi<tam32> = [];
+    değişken hedef: Dizi<tam32> = [];
+    için x: d.agac { dizi_ekle(hedef,0); }
+    değişken adet: tam32 = 0;
+    değişken i: tam32 = 0;
+    için x: d.agac {
+        değişken bit: tam32 = 0;
+        eğer x.ust >= 0 { bit = iz[x.ust]; }
+        eğer adet < AYRINTI ve metin_esit(x.et.ad,"details") {
+            değişken j: tam32 = i+1;
+            iken j < dizi_boyut(d.agac) ve d.agac[j].kat > x.kat {
+                eğer d.agac[j].ust == i ve metin_esit(d.agac[j].et.ad,"summary") {
+                    değişken maske: tam32 = 1 << adet;
+                    adet = adet+1;
+                    değişken k: tam32 = i+1;
+                    eğer (bul(x.et,"open") >= 0) == ((fark & maske) != 0) {
+                        iken k < dizi_boyut(d.agac) ve d.agac[k].kat > x.kat {
+                            eğer d.agac[k].ust == i ve k != j { dizi_yaz(r.liste[k].alan,0,"none"); }
+                            k = k+1;
+                        }
+                    }
+                    dizi_yaz(hedef,j,maske);
+                    j = dizi_boyut(d.agac);
+                }
+                j = j+1;
+            }
+        }
+        eğer hedef[i] > 0 { bit = hedef[i]; }
+        dizi_ekle(iz,bit);
+        i = i+1;
+    }
+    ver iz;
+}
+
+genel işlev oku_ayrinti(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<metin>, f: Formlar, resimler: Dizi<Resim>, olcek: tam32, sade: mantıksal, fark: tam32) -> Dizi<Okuma> {
     değişken a: Dizi<Okuma> = [];
-    eğer dizi_boyut(b) > PENCERE_BAYT { ver a; }
+    eğer sade { en = kis(en,OKUMA_EN); }
+    eğer olcek < 1 veya olcek > YAKIN { ver a; }
+    eğer dizi_boyut(b) > 3*PENCERE_BAYT { ver a; }
     değişken adet: tam32 = 0;
     için v: b {
         eğer v == 60 { adet = adet+1; }
@@ -38,10 +107,16 @@ genel işlev oku_resimli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<meti
     değişken akis: Akis = tara(b);
     değişken d: Belge = kur(akis);
     değişken r: Stiller = basamak(d,birlestir_css(dis),birlestir_css(akis.parcalar));
+    değişken iz: Dizi<tam32> = ozetler(d,r,fark);
     // Değerleri yalnız yerleşim kopyasında düz metin yap. Asıl DOM
     // gönderim için korunur. Seçenek ve düğme çocukları iki kez çizilmez.
     değişken i: tam32 = 0;
     için x: d.agac {
+        eğer sade ve biri(x.et.ad,"nav aside footer") { dizi_yaz(r.liste[i].alan,0,"none"); }
+        eğer olcek > 1 {
+            değişken yuk: tam32 = kis(piksel(r.liste[i].alan[3],en)*olcek,PUNTO);
+            dizi_yaz(r.liste[i].alan,3,metin_birlestir(tam_metin(yuk olarak tam64),"px"));
+        }
         eğer biri(x.et.ad,"input textarea select button") {
             değişken y: Dugum = x;
             y.et.ad = ""; y.et.yazi = "";
@@ -61,7 +136,17 @@ genel işlev oku_resimli(b: Dizi<dtam8>, taban: metin, en: tam32, dis: Dizi<meti
     eşleş psf_coz(font_tr16()) {
         hata(e) => { ver a; }
         tamam(f) => {
-            dizi_ekle(a,Okuma { plan:yerles_resimli(d,r,sayfa_eni(d,r,en),resimler), r:r, f:f, liste:baglar(d,taban) });
+            değişken p: Plan = yerles_resimli(d,r,sayfa_eni(d,r,en),resimler);
+            // -1 boş odak, daha küçük değerler özet, sıfır ve üstü bağlantı.
+            i = 0;
+            için h: p.harf {
+                eğer h.no >= 0 ve iz[h.no] > 0 ve h.bag == -1 {
+                    değişken y: Harf = h;
+                    y.bag = -1-iz[h.no]; dizi_yaz(p.harf,i,y);
+                }
+                i = i+1;
+            }
+            dizi_ekle(a,Okuma { d:d, plan:p, r:r, f:f, liste:baglar(d,taban) });
         }
     }
     ver a;
@@ -104,6 +189,7 @@ işlev sayfa_eni(d: Belge, r: Stiller, en: tam32) -> tam32 {
                 değişken sat: tam32 = 0;
                 için c: kodlar(baytlar(x.et.yazi)) {
                     eğer (c == 10 veya c == 13) ve metin_esit(s[11],"pre") { sat = 0; }
+                    değilse eğer c == 9 ve bir > 0 ve metin_esit(s[11],"pre") { sat = sat+bir*(SEKME-(sat/bir)%SEKME); }
                     değilse { sat = sat+bir; }
                     eğer sat > gen { gen = sat; }
                 }
@@ -117,4 +203,68 @@ işlev sayfa_eni(d: Belge, r: Stiller, en: tam32) -> tam32 {
 genel işlev yatay(p: Plan, en: tam32, sol: tam32) -> tam32 {
     eğer p.en <= en { ver 0; }
     ver kis(sol,p.en-en);
+}
+
+// Klavye odağı veya seçili ilk harfle ilişkili bağlantı.
+genel işlev bag_hedef(o: Okuma, no: tam32) -> metin {
+    için b: o.liste.liste {
+        eğer b.no == no { ver b.adres; }
+    }
+    ver "";
+}
+
+genel işlev bag_sec(o: Okuma, odak: tam32, ilk: tam32, son: tam32) -> metin {
+    eğer odak != -1 { ver bag_hedef(o,odak); }
+    eğer ilk == son { ilk = 0; son = dizi_boyut(o.plan.harf); }
+    iken ilk >= 0 ve ilk < son ve ilk < dizi_boyut(o.plan.harf) {
+        değişken no: tam32 = o.plan.harf[ilk].bag;
+        eğer no >= 0 {
+            değişken s: metin = bag_hedef(o,no);
+            eğer metin_uzunluk(s) > 0 { ver s; }
+        }
+        ilk = ilk+1;
+    }
+    ver "";
+}
+
+// Form ve bağlantılar aynı görünür glif sırasını paylaşır.
+genel yapı Odak { genel bag: tam32; genel alan: tam32; genel harf: tam32; genel alt: metin; }
+genel işlev odak_sonraki(o: Okuma, f: Formlar, bag: tam32, geri: mantıksal) -> Odak {
+    değişken yok: Odak = Odak { bag:-1, alan:-1, harf:-1, alt:"" };
+    değişken aday: Dizi<Odak> = [];
+    değişken sira: tam32 = -1;
+    değişken once: tam32 = -1;
+    değişken i: tam32 = 0;
+    için h: o.plan.harf {
+        değişken no: tam32 = h.no;
+        eğer h.bag != -1 { no = h.bag; }
+        eğer no != once {
+            değişken a: Odak = yok;
+            a.harf = i;
+            eğer h.bag < -1 { a.bag = no; a.alt = "Ayrıntı için Enter veya Boşluk"; }
+            değilse eğer h.bag >= 0 ve metin_uzunluk(bag_hedef(o,no)) > 0 {
+                a.bag = no;
+                a.alt = nitelik(o.d.agac[h.no].et,"alt");
+            } değilse {
+                değişken j: tam32 = 0;
+                için x: f.alan {
+                    eğer x.no == no ve x.odaklanir { a.alan = j; }
+                    j = j+1;
+                }
+            }
+            eğer a.bag != -1 veya a.alan >= 0 {
+                eğer (a.bag != -1 ve a.bag == bag) veya (a.alan >= 0 ve a.alan == f.odak) { sira = dizi_boyut(aday); }
+                dizi_ekle(aday,a);
+            }
+            once = no;
+        }
+        i = i+1;
+    }
+    değişken n: tam32 = dizi_boyut(aday);
+    eğer n == 0 { ver yok; }
+    eğer geri {
+        eğer sira < 0 { sira = 0; }
+        ver aday[(sira+n-1)%n];
+    }
+    ver aday[(sira+1)%n];
 }

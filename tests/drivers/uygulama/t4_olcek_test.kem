@@ -1,0 +1,33 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ oku_kip, dayanak, dayanak_y, yakinlastir, Okuma, oku };
+kullan test::kullanici::tarayici::yerlesim::{ Plan };
+kullan test::kullanici::tarayici::resim::{ Resim };
+kullan test::kullanici::tarayici::form::{ bos_form };
+
+işlev ornek_plan(s: metin) -> Plan {
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",320);
+    ver a[0].plan;
+}
+işlev harfler(p: Plan) -> metin {
+    değişken s: metin = "";
+    için h: p.harf { s = metin_birlestir(s,kod_metin(h.kod)); }
+    ver s;
+}
+işlev main() -> tam32 {
+    değişken s: metin = "<p>123456</p><p>Ş</p>";
+    değişken p: Plan = ornek_plan(s);
+    değişken no: tam32 = dayanak(p,16);
+    değişken res: Dizi<Resim> = [];
+    değişken dis: Dizi<metin> = [];
+    değişken i: tam32 = 1;
+    iken i <= 3 {
+        değişken a: Dizi<Okuma> = oku_kip(baytlar(s),"https://a/",48,dis,bos_form(),res,i);
+        p = a[0].plan;
+        // python3 -c 'print([16*i*i for i in (1,2,3)])'
+        eğer p.harf[0].alan.g != 8*i veya dayanak_y(p,no) != 16*i*i { ver 1; }
+        i = i+1;
+    }
+    eğer yakinlastir(3,13) != 3 veya yakinlastir(1,12) != 1 veya yakinlastir(3,11) != 1 { ver 2; }
+    eğer dizi_boyut(oku_kip(baytlar(s),"https://a/",48,dis,bos_form(),res,4)) != 0 { ver 3; }
+    ver 0;
+}

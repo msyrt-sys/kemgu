@@ -1,0 +1,20 @@
+kullan test::kullanici::tarayici::icerik::{ okuyucu_kodlama, sayfa_kodu, ic_baytlar };
+kullan test::kullanici::tarayici::kaynak::{ baytlar, kodlar, kes };
+
+işlev main() -> tam32 {
+    // python3 -c 'print(list("ĞİŞğış".encode("iso8859_9")))'
+    değişken b: Dizi<dtam8> = [];
+    için i: [208,221,222,240,253,254] { dizi_ekle(b,i olarak dtam8); }
+    değişken kip: tam32 = okuyucu_kodlama("text/html; charset=ISO-8859-9");
+    değişken k: Dizi<tam32> = kodlar(ic_baytlar(b,kip));
+    eğer değil metin_esit(kes(k,0,dizi_boyut(k),yanlış),"ĞİŞğış") { ver 1; }
+    b = baytlar("<!--<meta charset=x>--><meta charset=iso-8859-9>");
+    eğer sayfa_kodu(b,okuyucu_kodlama("text/html")) != 3 veya sayfa_kodu(b,okuyucu_kodlama("text/html;charset=UTF-8")) != 1 { ver 2; }
+    eğer sayfa_kodu(baytlar("<meta charset=x>"),5) != 4 veya okuyucu_kodlama("image/png") != 0 { ver 3; }
+    b = []; dizi_ekle(b,255 olarak dtam8);
+    k = kodlar(ic_baytlar(b,4));
+    eğer k[0] != 65533 { ver 4; }
+    k = kodlar(ic_baytlar(b,1));
+    eğer k[0] != 65533 { ver 5; }
+    ver 0;
+}

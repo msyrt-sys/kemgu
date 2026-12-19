@@ -3,7 +3,7 @@ kullan test::kullanici::tarayici::css::{ kucuk };
 kullan test::kullanici::tarayici::butce::{ CEREZ_ADET, CEREZ_BAYT, FORM_BAYT, RESIM_BAYT, YON_SINIR, DIS_BAYT, PENCERE_BAYT, PENCERE_ETIKET };
 kullan test::kullanici::tarayici::dis::{ Ekler, ekler };
 kullan test::kullanici::tarayici::dom::{ belge };
-kullan test::kullanici::tarayici::icerik::{ kodlama, tur_kodlama };
+kullan test::kullanici::tarayici::icerik::{ okuyucu_kodlama, sayfa_kodu, ic_baytlar, kodlama, tur_kodlama };
 kullan test::kullanici::tarayici::sinir::{ BAYT };
 kullan test::kullanici::tarayici::baglanti::{ istek_adresi, yon_adresi };
 kullan drivers::ag::tls_istemci::{ ktls_sertifika_hatasi };
@@ -41,7 +41,7 @@ işlev indir_parca(no: tam32,n: tam64) {
     sis_bayt_yaz(1,(n/256) olarak tam32); sis_bayt_yaz(1,(n%256) olarak tam32);
 }
 
-işlev indir_okuyucu(o: &değişken KhOturum,adres: metin,p: tam64,n: tam64) -> tam64 {
+işlev indir_okuyucu(o: &değişken KhOturum,adres: metin,p: tam64,n: tam64,kip: tam32) -> tam64 {
     eğer n>(PENCERE_BAYT olarak tam64) { ver 10; }
     değişken b: Dizi<dtam8> = [];
     değişken i: tam64=0;
@@ -52,8 +52,13 @@ işlev indir_okuyucu(o: &değişken KhOturum,adres: metin,p: tam64,n: tam64) -> 
         dizi_ekle(b,c olarak dtam8); i=i+1;
     }
     eğer etiket>PENCERE_ETIKET { ver 11; }
-    değişken liste: Ekler=ekler(belge(b),adres);
-    indir_parca(liste.tani,n);
+    kip=sayfa_kodu(b,kip);
+    değişken liste: Ekler=ekler(belge(ic_baytlar(b,kip)),adres);
+    // İlk kayıt tanısının üst iki biti dönüşümü bildirir. Kaynak aynen taşınır.
+    değişken bayrak: tam32=0;
+    eğer kip==3 { bayrak=16384; }
+    eğer kip==4 { bayrak=32768; }
+    indir_parca(liste.tani+bayrak,n);
     eğer kag_hepsini_yaz(1,p,n)<0 { ver 1; }
     değişken kalan: tam64=DIS_BAYT olarak tam64;
     değişken resim_kalan: tam64=RESIM_BAYT olarak tam64;
@@ -82,12 +87,13 @@ işlev indir_sayfa_yaz(o: &değişken KhOturum,okuyucu: mantıksal,u: HttpUrl,p:
     eğer u.tls { sema="https://"; }
     değişken adres: metin=metin_birlestir(metin_birlestir(sema,u.yetkili),u.yol);
     kag_satir(adres);
-    eğer okuyucu { ver indir_okuyucu(o,adres,p,n); }
+    eğer okuyucu { ver indir_okuyucu(o,adres,p,n,kip); }
     eğer kag_hepsini_yaz(1,p,n)<0 { ver 1; }
     ver 0;
 }
 işlev indir_sayfa_govde(o: &değişken KhOturum,okuyucu: mantıksal,u: HttpUrl,r: &değişken KagOkuyucu,h: HttpBaslik) -> tam64 {
     değişken kip: tam32=kodlama(h.icerik_turu);
+    eğer okuyucu { kip=okuyucu_kodlama(h.icerik_turu); }
     eğer kip==0 { ver 9; }
     değişken sinir: tam64=BAYT olarak tam64;
     eğer h.boy>sinir { ver 4; }

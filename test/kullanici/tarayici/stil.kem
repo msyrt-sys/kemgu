@@ -9,7 +9,7 @@ genel yapı Stil { genel alan: Dizi<metin>; }
 genel yapı Stiller { genel liste: Dizi<Stil>; genel tani: tam32; genel is: tam32; }
 
 işlev ilk() -> Dizi<metin> {
-    ver ["inline","black","transparent","16px","normal","normal","start","0","0","0","auto","normal","disc"];
+    ver ["inline","black","transparent","16px","normal","normal","start","0","0","0","auto","normal","disc","none"];
 }
 
 işlev miras(i: tam32) -> mantıksal {
@@ -71,7 +71,7 @@ işlev kenar(s: metin, no: tam32) -> mantıksal {
 
 işlev uygun(i: tam32, s: metin) -> mantıksal {
     eşleş i {
-        0 => { ver biri(s,"none block inline inline-block list-item table table-row table-cell"); }
+        0 => { ver biri(s,"none block inline inline-block list-item table table-row table-cell table-caption table-row-group table-header-group table-footer-group table-column table-column-group"); }
         1 => { ver renk(s); }
         2 => { ver renk(s); }
         3 => { ver birim(s,yanlış,doğru); }
@@ -80,6 +80,7 @@ işlev uygun(i: tam32, s: metin) -> mantıksal {
         6 => { ver biri(s,"start end left right center justify"); }
         10 => { ver metin_esit(s,"auto") veya birim(s,yanlış,doğru); }
         11 => { ver biri(s,"normal pre nowrap pre-wrap pre-line"); }
+        13 => { ver biri(s,"none left right"); }
         12 => { ver biri(s,"none disc circle square decimal lower-alpha upper-alpha lower-roman upper-roman"); }
         _ => { ver kenar(s,i); }
     }
@@ -103,7 +104,7 @@ işlev cerceve(s: metin) -> metin {
 }
 
 işlev kullanici_ajani() -> Sayfa {
-    ver css(baytlar("html,body,article,aside,section,div,header,footer,main,nav,p,pre,ol,ul,dl,dt,dd,blockquote,form,hr,h1,h2,h3,h4,h5,h6{display:block} head,script,style,meta,link,title,[hidden]{display:none} li{display:list-item} ol{list-style-type:decimal} pre{white-space:pre} b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:bold} h1{font-size:32px} h2{font-size:24px} h3{font-size:19px} i,em{font-style:italic} a[href]{color:blue} table{display:table} tr{display:table-row} td,th{display:table-cell}"));
+    ver css(baytlar("html,body,article,aside,section,div,header,footer,main,details,summary,nav,caption,p,pre,ol,ul,dl,dt,dd,blockquote,form,hr,h1,h2,h3,h4,h5,h6{display:block} head,script,style,meta,link,title,[hidden]{display:none} li{display:list-item} ol{list-style-type:decimal} pre,code{white-space:pre} b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:bold} h1{font-size:32px} h2{font-size:24px} h3{font-size:19px} i,em{font-style:italic} a[href]{color:blue} table{display:table} tr{display:table-row} td,th{display:table-cell}"));
 }
 
 işlev katman(d: Belge, no: tam32, p: Sayfa, s: Dizi<metin>, ust: Dizi<metin>, r: &değişken Stiller, kat: tam32, puan: Dizi<tam32>) {
@@ -172,6 +173,9 @@ genel işlev basamak(d: Belge, dis: Sayfa, p: Sayfa) -> Stiller {
                 katman(d,no,ic,s,ust,&değişken r,3,puan);
             }
         }
+        eğer değil metin_esit(s[13],"none") ve değil metin_esit(x.et.ad,"img") {
+            r.tani = r.tani+1; dizi_yaz(s,13,"none");
+        }
         dizi_ekle(liste,Stil { alan:s });
         no = no+1;
     }
@@ -181,7 +185,12 @@ genel işlev basamak(d: Belge, dis: Sayfa, p: Sayfa) -> Stiller {
 // Alan sırası css.alan_adlari ile aynı. Her düğüm için tek satır.
 genel işlev stil_dokumu(s: Stil) -> metin {
     değişken sat: metin = "";
+    // Eski dökümün varsayılan alan sırasını koru. Yeni özellik
+    // yalnız etkin olduğunda sona eklenir.
+    değişken i: tam32 = 0;
     için v: s.alan {
+        eğer i == 13 ve metin_esit(v,"none") { ver sat; }
+        i = i+1;
         eğer metin_uzunluk(sat) > 0 { sat = metin_birlestir(sat,"|"); }
         sat = metin_birlestir(sat,v);
     }

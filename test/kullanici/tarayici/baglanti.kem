@@ -83,7 +83,7 @@ işlev cozum(u: HttpUrl, s: metin) -> metin {
     değişken temel: metin = kok(u);
     değişken c: tam32 = metin_bayt(s,0) olarak tam32;
     eğer c == 47 {
-        eğer metin_bayt(s,1) == 47 {
+        eğer metin_uzunluk(s) > 1 ve metin_bayt(s,1) == 47 {
             eğer u.tls { ver mutlak(metin_birlestir("https:",s)); }
             ver mutlak(metin_birlestir("http:",s));
         }
@@ -145,7 +145,14 @@ genel işlev istek_adresi(s: metin) -> metin {
 }
 
 genel işlev yon_adresi(u: HttpUrl, konum: metin) -> metin {
-    eğer metin_uzunluk(konum) == 0 { ver ""; }
+    // Location başlık değerinin iki yanındaki yatay boşluğu ayır.
+    değişken son: tam32 = metin_uzunluk(konum);
+    eğer son > URL_BOY { ver ""; }
+    değişken ilk: tam32 = 0;
+    iken ilk < son ve (metin_bayt(konum,ilk) == 32 veya metin_bayt(konum,ilk) == 9) { ilk = ilk+1; }
+    iken son > ilk ve (metin_bayt(konum,son-1) == 32 veya metin_bayt(konum,son-1) == 9) { son = son-1; }
+    eğer ilk == son { ver ""; }
+    konum = metin_kes(konum,ilk,son-ilk);
     değişken s: metin = istek_adresi(adres_coz(metin_birlestir(kok(u),u.yol),konum));
     eğer u.tls ve (metin_uzunluk(s) < 8 veya değil metin_esit(metin_kes(s,0,8),"https://")) { ver ""; }
     ver s;

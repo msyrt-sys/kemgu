@@ -2265,6 +2265,35 @@ gider. İ ve i aynı kabul edilir, I ve ı ayrı bir çifttir. Bir
 bağlantıdaki #id ilgili öğeye gider. Geri ve ileri sayfayı yeniden
 yükler, doldurduğunuz alanları saklamaz.
 
+Metni fareyle sürükleyerek veya Shift ve ok tuşlarıyla seçin.
+Ctrl+C seçimi masaüstü panosuna kopyalar. İlk 1023 bayt içinde
+kalan tam karakterler alınır.
+
+Ctrl+S ile /ev altında kaydetmek için bir dosya adı yazın.
+.txt görünür metni, .html sayfa kaynağını saklar. Var olan dosyanın
+üzerine yazmak için Enter tuşuna basın. Esc veya tıklama iptal eder.
+
+Ctrl+K odaktaki bağlantının adresini kopyalar. Ctrl+Enter bağlantıyı
+geçmişe ekleyerek açar. Odak yoksa seçimdeki ilk bağlantı kullanılır.
+Seçim de yoksa sayfadaki ilk bağlantı kullanılır.
+
+Ctrl+= ile üç kata kadar büyütün, Ctrl+- ile küçültün. Ctrl+0
+özgün boyuta döner. İlk görünen metin düğümü ekranda tutulur.
+
+Ctrl+R okuma kipini açar veya kapatır. Gezinme, kenar ve alt bilgi
+öğeleri gizlenir. Geçmişte her sayfa kendi kipini korur.
+
+Tab ve Shift+Tab görünür bağlantılar ile alanlar arasında dolaşır.
+Çerçeveli bağlantıyı Enter ile açın. Resim bağlantısının alternatif
+metni durum satırında gösterilir. Esc odağı bırakır.
+
+Ctrl+H son ziyaret edilen adresleri en yeniden başlayarak listeler.
+F3 son arama eşleşmesini seçer. Ctrl+F seçili metni arama alanına
+getirir. 256 baytı aşan bir seçimde arama alanı boş kalır.
+
+Ayrıntı özetine tıklayın veya Tab ile özete gelip Enter ya da Boşluk
+tuşuna basın. Aynı işlemi tekrarlayarak ayrıntıyı kapatabilirsiniz.
+
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
 Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
 16 adres tutar. Bozuk liste üzerine yazılmaz.

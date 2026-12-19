@@ -28,3 +28,23 @@ genel sabit CEREZ_KONAK: tam32 = 4;
 genel sabit CEREZ_BAYT: tam32 = 192;
 genel sabit ARAMA_BAYT: tam32 = 256;
 genel sabit BANT: tam32 = 64;
+
+// T4. Izgara boyutları ve yayılım sınırı.
+genel sabit SUTUN: tam32 = 16;
+genel sabit SATIR: tam32 = 128;
+genel sabit YAYILIM: tam32 = 8;
+genel sabit TABLO_KAT: tam32 = 3;
+genel sabit LISTE_SAYI: tam32 = 999999;
+genel sabit ROMA: tam32 = 3999;
+genel sabit SEKME: tam32 = 8;
+genel sabit PANO_BAYT: tam32 = 1023;
+genel sabit KAYIT_AD: tam32 = 128;
+genel sabit KAYIT_BAYT: tam32 = 16384;
+genel sabit YAKIN: tam32 = 3;
+genel sabit OKUMA_EN: tam32 = 400;
+// Yalnız konaktaki büyük belge deneyi. Masaüstü sınırı değişmez.
+genel sabit BUYUK_BAYT: tam32 = 1048576;
+genel sabit BUYUK_DUGUM: tam32 = 20000;
+genel sabit BUYUK_MS: tam32 = 5000;
+genel sabit BUYUK_KIB: tam32 = 524288;
+genel sabit AYRINTI: tam32 = 16;

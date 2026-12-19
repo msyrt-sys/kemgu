@@ -2,7 +2,7 @@ kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur, yuzey_yaz };
 kullan test::kullanici::tarayici::resim::{ Resim, ornek };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::blok::{ Alan, Kenar, kis };
-kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, kaydir, Aralik, gorunen };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, Zemin, kaydir, Aralik, gorunen };
 kullan drivers::ekran::psf::{ PsfFont, glif_indeksi };
 
 // Saydam renk dolgu üretmez. T1 yalnız küçük harfli doğrulanmış renk verir.
@@ -40,11 +40,16 @@ genel işlev rgb(s: metin) -> tam32 {
 }
 
 genel işlev zemin_ciz(c: Yuzey, p: Plan, r: Stiller, kay: tam32, yuk: tam32) {
-    için z: p.zemin {
+    // Ön sıradaki hücrenin tamamı dışarıdaysa içteki tabloyu da atla.
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.zemin) {
+        değişken z: Zemin = p.zemin[i];
+        i = i+1;
         değişken a: Alan = z.kutu.dis;
         a.x = a.x-p.sol;
         değişken y: tam32 = a.y-kay;
-        eğer z.no >= 0 ve y < yuk ve y+a.h > 0 {
+        eğer y >= yuk veya y+a.h <= 0 { i = z.son; }
+        değilse eğer z.no >= 0 {
             değişken s: Dizi<metin> = r.liste[z.no].alan;
             değişken renk: tam32 = rgb(s[2]);
             eğer renk >= 0 { yuzey_doldur(c,a.x,y,a.g,a.h,renk); }
@@ -123,6 +128,19 @@ genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: 
                     yuzey_doldur(c,h.alan.x,y,h.alan.g,h.alan.h,0xffe38a); renk = 0;
                 }
                 eğer renk >= 0 { glif(c,font,h,y,renk,değil metin_esit(r.liste[h.no].alan[5],"normal")); adet = adet+1; }
+            }
+            eğer p.odak != -1 ve h.bag == p.odak {
+                değişken x: tam32 = h.alan.x;
+                değişken g: tam32 = h.alan.g;
+                değişken boy: tam32 = h.alan.h;
+                yuzey_doldur(c,x,y,g,1,0x285482);
+                yuzey_doldur(c,x,y+boy-1,g,1,0x285482);
+                eğer no == 0 veya p.harf[no-1].bag != h.bag veya p.harf[no-1].alan.y != h.alan.y {
+                    yuzey_doldur(c,x,y,1,boy,0x285482);
+                }
+                eğer no+1 == dizi_boyut(p.harf) veya p.harf[no+1].bag != h.bag veya p.harf[no+1].alan.y != h.alan.y {
+                    yuzey_doldur(c,x+g-1,y,1,boy,0x285482);
+                }
             }
         }
         no = no+1;

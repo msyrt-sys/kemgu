@@ -1,0 +1,41 @@
+// T2 saatini kullan. Her span bir metin ve bir öğe düğümü getirir.
+kullan drivers::ekran::yuzey::{ Yuzey, yuzey_bagla };
+kullan drivers::ekran::font_tr16::{ font_tr16 };
+kullan drivers::ekran::psf::{ psf_coz };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ Belge, buyuk_kur };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::stil::{ Stiller, hesapla };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles_resimli };
+kullan test::kullanici::tarayici::boya::{ ciz };
+kullan test::kullanici::tarayici::butce::{ TUVAL_EN, TUVAL_BOY, BUYUK_BAYT, BUYUK_DUGUM };
+kullan test::kullanici::tarayici::html::{ buyuk_tara };
+kullan test::kullanici::tarayici::resim::{ Resim };
+
+genel işlev t2_olc(adres: tam64, kip: tam32) -> tam32 {
+    değişken sat: Dizi<dtam8> = baytlar("<span title='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'>K</span>");
+    değişken b: Dizi<dtam8> = dizi_olustur(BUYUK_BAYT);
+    değişken i: tam32 = 0;
+    iken i < (BUYUK_DUGUM-4)/2 {
+        için v: sat { dizi_ekle(b,v); }
+        i = i+1;
+    }
+    için v: baytlar("<br><!--") { dizi_ekle(b,v); }
+    iken dizi_boyut(b) < BUYUK_BAYT-3 { dizi_ekle(b,65 olarak dtam8); }
+    için v: baytlar("-->") { dizi_ekle(b,v); }
+    eğer dizi_boyut(b) != BUYUK_BAYT { ver -1; }
+    değişken d: Belge = buyuk_kur(buyuk_tara(b));
+    eğer d.tani != 0 veya dizi_boyut(d.agac) != BUYUK_DUGUM { ver -2; }
+    eğer kip == 0 { ver dizi_boyut(d.agac); }
+    değişken r: Stiller = hesapla(d,css(baytlar("body{color:blue}")));
+    değişken res: Dizi<Resim> = [];
+    değişken p: Plan = yerles_resimli(d,r,TUVAL_EN,res);
+    eğer p.tani != 0 { ver -3; }
+    eğer kip == 1 { ver dizi_boyut(p.harf); }
+
+    değişken c: Yuzey = yuzey_bagla(adres,(TUVAL_EN*TUVAL_BOY) olarak tam64,TUVAL_EN,TUVAL_BOY,TUVAL_EN);
+    eşleş psf_coz(font_tr16()) {
+        hata(e) => { ver -3; }
+        tamam(f) => { ver ciz(c,p,r,f,0,TUVAL_BOY); }
+    }
+}
