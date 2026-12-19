@@ -607,7 +607,22 @@ işlev kd_fat32_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,tur: me
                     değişken ad: metin=hedef;
                     eğer metin_uzunluk(ad)==0 { ad=bag_ad(bol); }
                     değişken k: BagKaydi = BagKaydi { ad:ad,bolum:bol,kok:yanlış };
-                    eğer (oku_u8(b,65)&1) != 0 { bm_yaz(metin_birlestir("UYARI kirli FAT32 ",k.ad)); }
+                    // BPB'nin durum biti ve FAT[1] temiz kapanış biti bağımsızdır.
+                    // FAT yansıtması kapalı olduğunda yalnız etkin kopyayı oku.
+                    değişken kirli: mantıksal=(oku_u8(b,65)&1)!=0;
+                    değişken sec: tam32=0;
+                    eğer (oku_le16(b,40)&128)!=0 { sec=oku_le16(b,40)&15; }
+                    eğer değil kirli ve sec<bp.fat_sayisi {
+                        değişken lba: tam64=p.bas+(bp.ayrilmis olarak tam64)+(sec olarak tam64)*bp.fat_sektor;
+                        eşleş kd_oku(d,indeks,lba,1) {
+                            hata(e)=>{ ver hata(e); }
+                            tamam(f)=>{
+                                değişken bir: tam64=oku_le32(f,4);
+                                kirli=(bir&67108863)==67108863 ve (bir&134217728)==0;
+                            }
+                        }
+                    }
+                    eğer kirli { bm_yaz(metin_birlestir("UYARI kirli FAT32 ",k.ad)); }
                     değişken yeni: KabukBag = KabukBag { indeks:indeks,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:hiç,fatk:hiç,yazilabilir:yanlış,kirli:yanlış,kesik:yanlış,gunluk:yanlış };
                     dizi_ekle(d.baglar,yeni); kd_bag_degisti();
                     ver tamam(doğru);

@@ -461,6 +461,14 @@ guncelle --denetle https://dalga39.test/kararli
 
 ## Diskler ve dosyalar
 
+`UYARI kirli FAT32` diskin düzgün kapatılmamış olabileceğini bildirir.
+KEMGU, açılış sektörünün durum baytında bit 0 kuruluysa veya etkin
+FAT tablosunun ikinci girdisinde temiz kapanış biti (27) silinmişse
+uyarır. Salt okunur bağlama bu işaretleri değiştirmez ve onarım yapmaz.
+`diskler` altında “tanınmadı” görünen NVMe bölümü bağlı değildir.
+`TAHSIS PANIK` panik günlüğü için ayrılan RAM adresini ve bayt sayısını
+gösterir. Başarılı açılışlarda da görünür.
+
 `pwd` çalışma dizinini, `ls` dizin girdilerini, `diskler`
 bağlanan bölümleri gösterir. `cd` ile dizin değiştirin ve
 `cat` ile dosya okuyun. `/diskler` altında aygıt ve bölüm adı

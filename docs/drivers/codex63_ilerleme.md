@@ -42,3 +42,7 @@ DET 0/4 boş, DET 1 en çok 100 yoklama, DET 3 bağlı. Ortak blok kaynağı de�
 ## 9 · 16.23
 
 Seyrek 1 GiB ESP ve 237 GiB ext4 ile iki çekirdek açıldı. PANIK satırı normal tahsis. QMP sıfır yazma, imaj bölgeleri aynı. tanınmadı etiketi silinince rc 1.
+
+## 10 · 16.24
+
+BPB bit 0 ile FAT[1] bit 27 ayrı denetlendi. Temiz ve yalnız FAT kirli imajlar C ve self üzerinde geçti. Temiz kapanış bitini ters yorumlayınca temiz imaj rc 1.

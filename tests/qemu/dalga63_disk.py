@@ -32,7 +32,18 @@ def hazirla(disk, kirli):
         f.seek(esp)
         b = f.read(512)
         assert b[82:90] == b'FAT32   ' and not b[65] & 1
-        if kirli:
+        if kirli == 'fat':
+            # Python: FAT[1] bayt 4, temiz kapanış 1<<27. İki kopya aynı.
+            ayr, = struct.unpack_from('<H', b, 14)
+            boy, = struct.unpack_from('<I', b, 36)
+            for i in range(b[16]):
+                a = esp + 512*(ayr+i*boy) + 4
+                f.seek(a)
+                eski, = struct.unpack('<I', f.read(4))
+                assert eski & (1 << 27)
+                f.seek(a)
+                f.write(struct.pack('<I', eski & ~(1 << 27)))
+        elif kirli:
             f.seek(esp+65)
             f.write(bytes([b[65] | 1]))
     assert disk.stat().st_blocks*512 < gib
@@ -64,10 +75,16 @@ def buyuk(w, kirli=True):
         print(cikti.decode(), flush=True)
         assert b'/diskler/nvme0p1 ESP salt okunur\n' in cikti
         assert '/diskler/nvme0p2 tanınmadı\n'.encode() in cikti
-        assert s.count(b'UYARI kirli FAT32 /diskler/nvme0p1') == int(kirli)
+        assert s.count(b'UYARI kirli FAT32 /diskler/nvme0p1') == int(bool(kirli))
         assert s.count(b'TAHSIS PANIK 1114112 32768') == 1
         ist, = [b['stats'] for b in q.call('query-blockstats') if b.get('device') == 'dnvme']
         assert ist['rd_bytes'] > 0 and ist['wr_bytes'] == 0
         c.expected += cikti
         c.shutdown()
     assert once == oku()
+
+
+def durum(w):
+    from ag_iki_konuk import hazir
+    buyuk(hazir(w, 'temiz'), False)
+    buyuk(hazir(w, 'fat'), 'fat')

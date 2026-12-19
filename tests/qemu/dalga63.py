@@ -8,7 +8,7 @@ from dalga43_surec import CEKIRDEK, cekirdek_derle
 from dalga54_model import tani_disk
 from dalga12_fat import Fat
 from acilis_kaydi import icerik
-from dalga63_disk import buyuk
+from dalga63_disk import buyuk, durum
 from pci16_kahin import dugumler, yaprak
 
 
@@ -170,5 +170,5 @@ if __name__ == '__main__':
             kaynak = w / CEKIRDEK.name
             kaynak.write_text((deney if kip == 'akis' else hdmi)(CEKIRDEK.read_text(encoding='utf-8')), encoding='utf-8')
         cekirdek_derle(w, sys.argv[1], kaynak)
-        {'pci': pci, 'akis': akis, 'kodek': kodek, 'wav': wav, 'ahci': ahci, 'buyuk': buyuk}[kip](w)
+        {'pci': pci, 'akis': akis, 'kodek': kodek, 'wav': wav, 'ahci': ahci, 'buyuk': buyuk, 'durum': durum}[kip](w)
         print('DALGA63', kip, 'OK', sys.argv[1])
