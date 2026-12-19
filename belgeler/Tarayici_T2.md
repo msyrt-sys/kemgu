@@ -106,3 +106,24 @@ karşılaştırır. PNG belgeleri bu karşılaştırmada okunmaz. `dalga60-getir
 ve `dalga60-masa` geçici imaj ve yalnız 127.0.0.1 sunucuları kullanır.
 Her iki TLS zinciri geçicidir. Yalnız biri konuğa güvenilir kök olarak
 yüklenir. `dalga60-envanter` iki lexer ile sıfır tavanı denetler.
+
+## Sentetik sayfa ölçümü
+
+Spark konağında `taskset -c 10 make -f tests/drivers/Makefile.drivers dalga60-olcum`.
+Bu ölçümde 50.000 HTML baytı, 1.000 paragraf, 30.000 harf ve
+20.000 piksel sayfa yüksekliği var. Masaüstü sınırı bu konak deneyine
+uygulanmaz. Her aşama ayrı süreçte beş kez ölçüldü. Süre,
+CLOCK_MONOTONIC ile girdi üretiminden belirtilen aşamanın sonuna
+kadar geçen sürenin ortancasıdır. Bellek, GNU time ile ölçülen en yüksek
+süreç RSS değeridir. Derleme süreye dahil değildir.
+
+| Son aşama | C (ms) | Self-host (ms) | C (KiB) | Self-host (KiB) |
+|---|---:|---:|---:|---:|
+| Hesaplanmış stil | 55,89 | 56,40 | 14.112 | 14.116 |
+| Yerleşim | 68,90 | 69,77 | 16.864 | 16.996 |
+| İlk görünümün çizimi | 71,34 | 72,80 | 17.632 | 17.636 |
+
+Çizim 536×256 piksellik gerçek bir bellek yüzeyine yapılır.
+Görünür 390 harf ve 9.282 mavi piksel her tekrarda denetlenir.
+Çizim süresine PSF çözümü dahil. Aşamalar birikimlidir, farkları
+tek başına aşama süresi olarak yorumlanmamalıdır.

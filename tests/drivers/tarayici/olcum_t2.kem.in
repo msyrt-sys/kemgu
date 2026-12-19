@@ -1,0 +1,33 @@
+// 1000 aynı paragraf. Beklenen sayılar Python üretecinde denetlenir.
+kullan drivers::ekran::yuzey::{ Yuzey, yuzey_bagla };
+kullan drivers::ekran::font_tr16::{ font_tr16 };
+kullan drivers::ekran::psf::{ psf_coz };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ Belge, belge };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::stil::{ Stiller, hesapla };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, yerles };
+kullan test::kullanici::tarayici::boya::{ ciz };
+kullan test::kullanici::tarayici::butce::{ TUVAL_EN, TUVAL_BOY };
+
+genel işlev t2_olc(adres: tam64, kip: tam32) -> tam32 {
+    değişken sat: Dizi<dtam8> = baytlar("<p class=x>KEMGU KEMGU KEMGU KEMGU KEMGU KEMGU</p>");
+    değişken b: Dizi<dtam8> = [];
+    değişken i: tam32 = 0;
+    iken i < 1000 {
+        için v: sat { dizi_ekle(b,v); }
+        i = i+1;
+    }
+    değişken d: Belge = belge(b);
+    değişken r: Stiller = hesapla(d,css(baytlar("p.x{padding:2px;background-color:white;color:blue}")));
+    eğer r.tani != 0 { ver -1; }
+    eğer kip == 0 { ver dizi_boyut(b); }
+    değişken p: Plan = yerles(d,r,TUVAL_EN);
+    eğer p.tani != 0 veya p.boy != 20000 veya dizi_boyut(p.satir) != 1000 { ver -2; }
+    eğer kip == 1 { ver dizi_boyut(p.harf); }
+    değişken c: Yuzey = yuzey_bagla(adres,(TUVAL_EN*TUVAL_BOY) olarak tam64,TUVAL_EN,TUVAL_BOY,TUVAL_EN);
+    eşleş psf_coz(font_tr16()) {
+        hata(e) => { ver -3; }
+        tamam(f) => { ver ciz(c,p,r,f,0,TUVAL_BOY); }
+    }
+}

@@ -125,3 +125,7 @@ En geniş satırdan sabit sütun sayısı, kalan pikseller, taşan hücre ve giz
 ## Ek 2 · Görsel alternatifi ve kod · 08.20
 
 İki araçta alt içindeki karakter başvurusu, bağlantı, gizli ve eksik alternatif, pre/code genişlikleri. İki QEMU görüntüsü Python ile eşleşti. src metnini gösteren mutasyon çıkış 1.
+
+## Ek 3 · Büyük belge · 08.22
+
+CPU 10, beş tekrar, 50.000 bayt, 30.000 glif. Çizim dahil C/self 71,34/72,80 ms, en yüksek RSS 17.632/17.636 KiB. 390 görünür glif, mavi → yeşil mutasyonu 9282 yerine 0 mavi piksel verdi.

@@ -3160,3 +3160,7 @@ dalga60-envanter:
 	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py
+
+.PHONY: dalga60-olcum
+dalga60-olcum:
+	@python3 -B tests/drivers/tarayici/olcum_t2.py
