@@ -26,3 +26,6 @@ Fare, Shift+ok, Ctrl+C ve pano boyu sınaması. Tam sığan harfi dışlayınca 
 
 ## 7 · Kaydetme
 Ad, uzantı ve görünür metin testi. Çift noktayı kabul eden mutasyon çıkış 2. QEMU sonrası FAT okuması eklendi.
+
+## 8 · Bağlantı hedefi
+Ctrl+K ve Ctrl+Enter. Son harfi atlayan mutasyon çıkış 2. Bölüm 7 QEMU koşusunda Esc masaüstünü kapattı. Bekleyen kayıt onayını genel Esc denetimine ekledim.

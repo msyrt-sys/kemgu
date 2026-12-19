@@ -119,3 +119,25 @@ genel işlev yatay(p: Plan, en: tam32, sol: tam32) -> tam32 {
     eğer p.en <= en { ver 0; }
     ver kis(sol,p.en-en);
 }
+
+// Klavye odağı veya seçili ilk harfle ilişkili bağlantı.
+genel işlev bag_hedef(o: Okuma, no: tam32) -> metin {
+    için b: o.liste.liste {
+        eğer b.no == no { ver b.adres; }
+    }
+    ver "";
+}
+
+genel işlev bag_sec(o: Okuma, odak: tam32, ilk: tam32, son: tam32) -> metin {
+    eğer odak >= 0 { ver bag_hedef(o,odak); }
+    eğer ilk == son { ilk = 0; son = dizi_boyut(o.plan.harf); }
+    iken ilk >= 0 ve ilk < son ve ilk < dizi_boyut(o.plan.harf) {
+        değişken no: tam32 = o.plan.harf[ilk].bag;
+        eğer no >= 0 {
+            değişken s: metin = bag_hedef(o,no);
+            eğer metin_uzunluk(s) > 0 { ver s; }
+        }
+        ilk = ilk+1;
+    }
+    ver "";
+}

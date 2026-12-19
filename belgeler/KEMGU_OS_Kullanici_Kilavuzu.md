@@ -2273,6 +2273,9 @@ Ctrl+S ile /ev altında kaydetmek için bir dosya adı yazın.
 .txt görünür metni, .html sayfa kaynağını saklar. Var olan dosyanın
 üzerine yazmak için Enter, iptal etmek için Esc kullanın.
 
+Ctrl+K seçili bağlantının adresini kopyalar. Ctrl+Enter sekme yerine
+geçmişe ekleyerek açar. Seçim yoksa sayfadaki ilk bağlantı kullanılır.
+
 Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
 Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
 16 adres tutar. Bozuk liste üzerine yazılmaz.

@@ -11,6 +11,7 @@ from psf_kahin import font_yukle, glif_ciz
 
 
 SAYFA = {
+    "/hedef": "<p>İlk</p><a href='./son'>Git</a>", "/son": "Son",
     "/kayit": "<p>Bir iki</p><p hidden>Yok</p><p>Şule</p>",
     "/secim": "<p>İzmir Şehir</p>",
     "/gorunum": "<span style='display:block'>Satır</span><u style='display:none'>Yok</u>"
@@ -143,9 +144,26 @@ def kayit(c, git, satir, acik, web, yabanci, ornek):
         satir(2, "Kayıt iptal edildi" if sec == "esc" else "Sayfa /ev altına kaydedildi")
 
 
+def hedef(c, git, satir, acik, web, yabanci, ornek):
+    git("https://dalga39.test/hedef")
+    satir(3, "İlk", on=0, arka=0xffffff)
+    tus_vur(c, "k", "ctrl")
+    satir(2, "Bağlantı panoya kopyalandı")
+    tus_vur(c, "l", "ctrl")
+    tus_vur(c, "v", "ctrl")
+    _, ppm = satir(1, "https://dalga39.test/son", arka=0x285482)
+    kaydet(ppm, ornek)
+    tus_vur(c, "esc")
+    tus_vur(c, "ret", "ctrl")
+    satir(3, "Son", on=0, arka=0xffffff)
+    tus_vur(c, "left", "alt")
+    satir(3, "İlk", on=0, arka=0xffffff)
+    assert web.ziyaretler == ["/hedef", "/son", "/hedef"]
+
+
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok62-") as td:
-        sinama = {"kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
+        sinama = {"hedef": hedef, "kayit": kayit, "secim": secim, "gorunum": gorunum, "kod": kod, "liste": liste, "tablo": tablo, "kat": kat}[kip]
         ek = {}
         if kip == "kayit":
             def denetle(fat):
