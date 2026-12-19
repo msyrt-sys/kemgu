@@ -70,3 +70,7 @@ Yüzey sınırı mutasyonu çıkış 4. Harita yenilendi, 2011 dosya geçti.
 ## 11 · HTTP ve içerik türü · 07.35
 
 Mevcut HTTP/1.1 GET, Content-Length, gzip ve chunked yolu kullanıldı. İki QEMU konuğunda 9/9 yerel senaryo ve istek sırası geçti. 5 yönlendirme kabul, 6 ret. 2050 bayt alan, bitmeyen parçalar, desteklenmeyen charset ve ASCII ihlali reddedildi. Çift charset kabulü mutasyonu çıkış 5.
+
+## 12 · Sertifika zinciri · 07.37
+
+Yerel test CA ve iki TLS 1.3 sunucusu. İki derleyicide 4/4. Yanlış ad ve yabancı kök, GET gönderilmeden hata ekranı verdi. Yabancı sunucuya geçerli test zinciri verildiğinde olumsuz ekran beklentisi kırıldı.

@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
+from PIL import Image
 from dalga43_tarayici import IP, Sayfalar, kos
 
 
@@ -37,7 +38,7 @@ class Okuyucu(Sayfalar):
         self.wfile.write(veri)
 
 
-def http(c, git, satir, acik, web, ornek):
+def http(c, git, satir, acik, web, yabanci, ornek):
     uyar = 'Desteklenmeyen tür veya karakter kodlaması'
     bozuk = 'HTTP yanıtı eksik veya bozuk'
     durumlar = [('utf', 3, 'Türkçe'), ('tur', 2, uyar), ('ascii', 3, 'ASCII'),
@@ -53,10 +54,35 @@ def http(c, git, satir, acik, web, ornek):
     print('T2 HTTP 9/9 OK', flush=True)
 
 
-def dene(derleyici):
+def https(c, git, satir, acik, web, yabanci, ornek):
+    git('https://dalga39.test/utf')
+    satir(3, 'Türkçe')
+    git('https://yanlis.test/ascii')
+    satir(2, 'Sertifika doğrulanamadı', on=0xf8c673)
+    git('https://dalga39.test/ascii')
+    satir(3, 'ASCII')
+    git('https://dalga39.test:444/utf')
+    _, ppm = satir(2, 'Sertifika doğrulanamadı', on=0xf8c673)
+    satir(3, ' '*10)
+    if ornek:
+        with Image.open(ppm) as ekran:
+            ekran.crop((80, 72, 640, 416)).save(ornek)
+    assert not yabanci.ziyaretler and not acik.ziyaretler
+    assert web.ziyaretler == ['/utf', '/ascii'], web.ziyaretler
+    print('T2 TLS 4/4 OK', flush=True)
+
+
+def dene(derleyici, kip='hepsi', ornek=None):
     with TemporaryDirectory(dir='build', prefix='ag60-') as td:
-        kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), None,
-            sunucu_sinifi=Okuyucu, sinama=http)
+        def sinama(*args):
+            if kip in ('http', 'hepsi'):
+                http(*args)
+                args[3].ziyaretler.clear()
+            if kip in ('tls', 'hepsi'):
+                https(*args)
+        assert kip in ('http', 'tls', 'hepsi')
+        kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), ornek,
+            sunucu_sinifi=Okuyucu, sinama=sinama)
 
 
 if __name__ == '__main__':

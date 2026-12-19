@@ -139,7 +139,16 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
         acik_web.yon_portlari = {}
         acik_web.dur = threading.Event()
         web.socket = tls.wrap_socket(web.socket, server_side=True)
-        for sunucu in (web, acik_web, dns):
+        sunucular = [web, acik_web, dns]
+        if sinama:
+            # İkinci zincirin kökü konuğun güven deposunda yok.
+            (w/'ikinci').mkdir()
+            yabanci_tls, _ = tls_hazirla(w/'ikinci')
+            yabanci = yigin.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), sunucu_sinifi))
+            yabanci.socket = yabanci_tls.wrap_socket(yabanci.socket, server_side=True)
+            yabanci.ziyaretler = []
+            sunucular.append(yabanci)
+        for sunucu in sunucular:
             isci = threading.Thread(target=sunucu.serve_forever)
             isci.start()
             yigin.callback(isci.join)
@@ -147,6 +156,8 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
         yigin.callback(acik_web.dur.set)
         fwd = ''.join(f',guestfwd=tcp:{IP}:{p}-cmd:nc -N 127.0.0.1 {q}' for p, q in
                       ((443, web.server_port), (80, acik_web.server_port), (53, dns.server_address[1])))
+        if sinama:
+            fwd += f',guestfwd=tcp:{IP}:444-cmd:nc -N 127.0.0.1 {yabanci.server_port}'
         usb, nvme, sata = imajlar(w, {indir.name: indir.read_bytes()},
                                  guven_pem=kok, masaustu=masaustu.read_bytes(),
                                  masa_menu=menu+b'\nterminal\nkapat\n')
@@ -172,7 +183,7 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
                 tus_vur(c, 'ret')
                 satir(2, 'Ctrl+L ile HTTP veya HTTPS adresi girin')
                 if sinama is not None:
-                    return sinama(c, git, satir, acik_web, web, ornek)
+                    return sinama(c, git, satir, acik_web, web, yabanci, ornek)
                 tus_vur(c, 'b', 'ctrl')
                 satir(2, 'Yer imleri')
                 satir(3, 'Henüz kayıt yok')
