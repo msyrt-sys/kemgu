@@ -12,8 +12,10 @@ def derle(w, derleyici):
         'runtime/mimari/arm64/rpi/kesif.kem', 'runtime/mimari/arm64/rpi/smp.kem',
         'runtime/mimari/arm64/kem_gic_hw.kem', 'runtime/mimari/arm64/rpi/gic.kem',
         'runtime/mimari/arm64/rpi/kesme.kem', 'runtime/mimari/arm64/rpi/video.kem', 'runtime/mimari/arm64/rpi/sd.kem', 'runtime/mimari/arm64/rpi/fat.kem',
-        'test/ornekler/kem_os_rpi.kem'
+        'runtime/mimari/arm64/rpi/kabuk.kem'
     ]), encoding='utf-8')
+    # Pi kabuğu çıplak donanım işlevleriyle tek bir ARM64 birimidir.
+    subprocess.run(['build/kemgu', '--check', '--mimari', 'arm64', kaynak], check=True)
     ham, ir = w/'ham.ll', w/'pi.ll'
     with ham.open('wb') as f:
         subprocess.run([derleyici, '--llvm', '--mimari', 'arm64', kaynak], stdout=f, check=True)

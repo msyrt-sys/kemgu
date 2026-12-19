@@ -16,11 +16,20 @@ seçici `make test_secili TABAN=<önceki bölüm sonu>`. Saatler İstanbul.
   Seçici 3d3cbf4d · 1 hedef, rc=0 · 00.22
 - **6** · GPIO14/15 ALT0, 48 MHz, 115200, yardım ve donanim rapor. İki derleyicide DTB bellek boyu QMP ile aynı, eksik komut ve uzun satır reddedildi. 128 sınırı kırmızı.
   Seçici 1e3f6daa · 3 hedef, rc=0 · 00.26
-- **8** · 10 ms CNTV dilimi ve gerçekzamanlı ISR. Yerel yönlendirme sıfırlanınca QMP sayacı 0 kaldı. GICD etkinleştirmesi silinince Pi 4 MMIO sırası kırmızı. İki derleyicide geçti.
-  Seçici 736b8ff6 · 1 hedef, rc=0 · 00.27
 - **7** · Mailbox ARM RAM, sürüm ve iki saat okundu. C/self QMP 640×480 eşit. Beyazı bir bit değiştirme 2359 piksel farkı verdi. QEMU UART 3 MHz bildiriyor, config.txt kartta 48 MHz ister.
   Seçici e0ae78ca · 5 hedef, rc=0 · 00.30
+- **8** · 10 ms CNTV dilimi ve gerçekzamanlı ISR. Yerel yönlendirme sıfırlanınca QMP sayacı 0 kaldı. GICD etkinleştirmesi silinince Pi 4 MMIO sırası kırmızı. İki derleyicide geçti.
+  Seçici 736b8ff6 · 1 hedef, rc=0 · 00.27
 - **9** · SDHCI 4 bit yüksek hız, MBR, FAT32 kök 8.3, 1300 bayt zincir, bozuk BPB ve salt okunur kapısı geçti. C/self 0 ve 1 yazma, 64 MiB bölüm birebir. CMD24 atlanınca geri okuma kırmızı.
   Seçici 3e59ef02 · 3 hedef, rc=0 · 00.34
 - **10** · C/self Pi 4 MMIO modeli, bağlantı süre aşımı, yanlış VID, eksik mailbox yanıtı ve xhci_adim ilk isteği geçti. 0x30059 mutasyonu rc=1. Fiziksel VL805 doğrulanmadı.
   Seçici 6f2d4983 · 6 hedef, rc=0 · 00.38
+
+## Ara tam takım 10
+
+`bf7fe11d` üzerinde `make -j10 --output-sync=target test_tumu_olcum`
+00.38.14'te istendi, kilit 00.52.05'te alındı. 24 dk 51 sn, 266 kapı,
+rc=2. Pi geçti. Tek kırmızı `calistir_check_kapisi` oldu (T002).
+Kapının tanı için bıraktığı bir geçici dizin disk denetimine de yansıdı.
+Bu koşumda bütçe uyarıları vardı. Tavanlar değişmedi. İkinci tam
+ölçüm birleştirme sonrası teslimde yapılacak.
