@@ -11,7 +11,34 @@ print('T1 sınır tablosu OK', len(kod))
 
 s = Path('test/kullanici/tarayici/butce.kem').read_text(encoding='utf-8')
 b = Path('belgeler/Tarayici_T2.md').read_text(encoding='utf-8')
+s, t3 = s.split('// T3.', 1)
 kod = re.findall(r'genel sabit (\w+): tam32 = (\d+);', s)
 belge = re.findall(r'^\| (\w+) \| (\d+) \|', b, re.M)
 assert kod and kod == belge, (kod, belge)
 print('T2 sınır tablosu OK', len(kod))
+
+b = Path('belgeler/Tarayici_T3.md').read_text(encoding='utf-8')
+kod = re.findall(r'genel sabit (\w+): tam32 = (\d+);', t3)
+belge = re.findall(r'^\| (\w+) \| (\d+) \|', b, re.M)
+assert kod and kod == belge, (kod, belge)
+print('T3 sınır tablosu OK', len(kod))
+
+# Boru üstbilgisinde iki bayt uzunluk, düğüm alanında bir tür biti var.
+sinir = {ad: int(n) for ad, n in re.findall(
+    r'genel sabit (\w+): tam32 = (\d+);',
+    (Path('test/kullanici/tarayici/sinir.kem').read_text(encoding='utf-8') + s + t3))}
+assert sinir['DUGUM'] < 2**15 - 1
+adet = sinir['DIS_ADET'] + sinir['RESIM_ADET'] + sinir['CEREZ_ADET']
+paket = (sinir['PENCERE_BAYT'] + sinir['DIS_BAYT'] + sinir['RESIM_BAYT']
+         + sinir['CEREZ_ADET'] * sinir['CEREZ_BAYT'] + 4 * (1 + adet))
+assert paket <= sinir['BAYT'] < 2**16 + 1
+assert sinir['CEREZ_KONAK'] * (sinir['CEREZ_BAYT'] + 2) <= sinir['FORM_BAYT']
+assert sinir['RESIM_KENAR'] * sinir['RESIM_PIKSEL'] < 2**31
+print('T3 boru üst sınırı', paket)
+
+# Belgeyle dağıtılan ekranlar denetim girdisi değildir.
+resimler = re.findall(r'!\[[^]]*\]\(([^)]+)\)', b)
+assert resimler
+for yol in resimler:
+    assert (Path('belgeler') / yol).is_file(), yol
+print('T3 ekran bağlantıları OK', len(resimler))

@@ -1,0 +1,138 @@
+// Yalnız birinci taraf, konak adına bağlı oturum çerezleri.
+// Betik erişimi ve kalıcı depolama yoktur.
+kullan drivers::ag::http::{ http_url_tls, http_tarih_oku };
+kullan test::kullanici::tarayici::css::{ kucuk };
+kullan test::kullanici::tarayici::butce::{ CEREZ_ADET, CEREZ_KONAK, CEREZ_BAYT };
+
+genel yapı Cerez {
+    genel konak: metin; genel yol: metin; genel ad: metin; genel cift: metin;
+    genel bitis: tam64; genel guvenli: mantıksal; genel http: mantıksal;
+}
+
+işlev ayir(s: metin, i: tam32, c: tam32) -> tam32 {
+    iken i < metin_uzunluk(s) ve (metin_bayt(s,i) olarak tam32) != c { i = i+1; }
+    ver i;
+}
+işlev kirp(s: metin, i: tam32, j: tam32) -> metin {
+    iken i < j ve metin_bayt(s,i) == 32 { i = i+1; }
+    iken i < j ve metin_bayt(s,j-1) == 32 { j = j-1; }
+    ver metin_kes(s,i,j-i);
+}
+işlev bitis(s: metin, an: tam64) -> tam64 {
+    değişken n: tam64 = 0;
+    değişken i: tam32 = 0;
+    eğer metin_uzunluk(s) == 0 { ver -1; }
+    değişken eksi: mantıksal = metin_bayt(s,0) == 45;
+    eğer eksi { i = 1; }
+    eğer i == metin_uzunluk(s) { ver -1; }
+    iken i < metin_uzunluk(s) {
+        değişken c: tam64 = (metin_bayt(s,i) olarak tam64)-48;
+        eğer c < 0 veya c > 9 { ver -1; }
+        eğer n < 2147483647 { n = n*10+c; }
+        i = i+1;
+    }
+    eğer eksi { ver 0; }
+    ver an+n;
+}
+işlev yol_uygun(istek: metin, yol: metin) -> mantıksal {
+    değişken n: tam32 = metin_uzunluk(yol);
+    ver n > 0 ve metin_uzunluk(istek) >= n ve metin_esit(metin_kes(istek,0,n),yol)
+        ve (metin_uzunluk(istek) == n veya metin_bayt(yol,n-1) == 47 veya metin_bayt(istek,n) == 47);
+}
+
+işlev ekle(a: Dizi<Cerez>, c: Cerez, an: tam64, tls: mantıksal) -> mantıksal {
+    değişken i: tam32 = 0;
+    değişken bos: tam32 = -1;
+    değişken adet: tam32 = 0;
+    için x: a {
+        eğer x.bitis >= 0 ve x.bitis <= an { bos = i; }
+        değilse eğer metin_esit(c.konak,x.konak) {
+            adet = adet+1;
+            eğer metin_esit(c.ad,x.ad) ve metin_esit(c.yol,x.yol) {
+                eğer x.guvenli ve değil tls { ver yanlış; }
+                dizi_yaz(a,i,c); ver doğru;
+            }
+        }
+        i = i+1;
+    }
+    eğer adet >= CEREZ_KONAK veya (c.bitis >= 0 ve c.bitis <= an) { ver yanlış; }
+    eğer bos >= 0 { dizi_yaz(a,bos,c); ver doğru; }
+    eğer dizi_boyut(a) >= CEREZ_ADET { ver yanlış; }
+    dizi_ekle(a,c); ver doğru;
+}
+
+genel işlev sakla(a: Dizi<Cerez>, adres: metin, s: metin, an: tam64) -> mantıksal {
+    değişken n: tam32 = metin_uzunluk(s);
+    eğer an < 0 veya n == 0 veya n > CEREZ_BAYT { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken c: tam32 = (metin_bayt(s,i) olarak tam32)&255;
+        eğer c < 32 veya c > 126 { ver yanlış; }
+        i = i+1;
+    }
+    eşleş http_url_tls(adres) {
+        hata(e)=>{ver yanlış;}
+        tamam(u)=>{
+            değişken konak: metin = kucuk(u.ad);
+            değişken j: tam32 = ayir(u.yol,0,63);
+            iken j > 1 ve metin_bayt(u.yol,j-1) != 47 { j = j-1; }
+            eğer j > 1 { j = j-1; }
+            değişken yol: metin = metin_kes(u.yol,0,j);
+            değişken son: tam32 = ayir(s,0,59);
+            değişken cift: metin = kirp(s,0,son);
+            değişken e: tam32 = ayir(cift,0,61);
+            eğer e == 0 veya e == metin_uzunluk(cift) { ver yanlış; }
+            değişken ad: metin = metin_kes(cift,0,e);
+            i = 0;
+            iken i < e {
+                değişken k: tam32 = metin_bayt(ad,i) olarak tam32;
+                eğer değil ((k >= 48 ve k <= 57) veya (k >= 65 ve k <= 90) veya (k >= 97 ve k <= 122)
+                    veya k == 45 veya k == 95 veya k == 46) { ver yanlış; }
+                i = i+1;
+            }
+            değişken guvenli: mantıksal = yanlış;
+            değişken http: mantıksal = yanlış;
+            değişken yas: tam64 = -1;
+            değişken tarih: tam64 = -1;
+            iken son < n {
+                i = son+1;
+                son = ayir(s,i,59);
+                değişken parca: metin = kirp(s,i,son);
+                e = ayir(parca,0,61);
+                değişken alan: metin = kucuk(kirp(parca,0,e));
+                değişken v: metin = "";
+                eğer e < metin_uzunluk(parca) { v = kirp(parca,e+1,metin_uzunluk(parca)); }
+                eğer metin_esit(alan,"secure") { guvenli = doğru; }
+                eğer metin_esit(alan,"httponly") { http = doğru; }
+                eğer metin_esit(alan,"domain") { ver yanlış; }
+                eğer metin_esit(alan,"path") ve metin_uzunluk(v) > 0 ve metin_bayt(v,0) == 47 { yol = v; }
+                eğer metin_esit(alan,"max-age") { yas = bitis(v,an); }
+                eğer metin_esit(alan,"expires") { tarih = http_tarih_oku(v); }
+                eğer metin_esit(alan,"samesite") ve değil metin_esit(kucuk(v),"lax") { ver yanlış; }
+            }
+            eğer yas >= 0 { tarih = yas; }
+            eğer (guvenli ve değil u.tls) veya metin_uzunluk(yol) > CEREZ_BAYT veya metin_uzunluk(konak) > CEREZ_BAYT { ver yanlış; }
+            ver ekle(a,Cerez { konak:konak, yol:yol, ad:ad, cift:cift, bitis:tarih, guvenli:guvenli, http:http },an,u.tls);
+        }
+    }
+}
+
+// Lax, üst düzey GET ve aynı konaktaki POST ile sınırlı.
+genel işlev cerez_basligi(a: Dizi<Cerez>, adres: metin, an: tam64) -> metin {
+    değişken s: metin = "";
+    eğer an < 0 { ver s; }
+    eşleş http_url_tls(adres) {
+        hata(e)=>{}
+        tamam(u)=>{
+            değişken yol: metin = metin_kes(u.yol,0,ayir(u.yol,0,63));
+            için x: a {
+                eğer (x.bitis < 0 veya x.bitis > an) ve (değil x.guvenli veya u.tls)
+                    ve metin_esit(x.konak,kucuk(u.ad)) ve yol_uygun(yol,x.yol) {
+                    eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s,"; "); }
+                    s = metin_birlestir(s,x.cift);
+                }
+            }
+        }
+    }
+    ver s;
+}

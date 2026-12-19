@@ -1,0 +1,70 @@
+kullan drivers::ekran::png::{ png_imza, png_hazir, png_siyah_piksel };
+kullan drivers::ekran::bmp::{ bmp_coz, bmp_renk };
+kullan test::ornekler::kem_os_resim::{ resim_png_coz };
+kullan test::kullanici::tarayici::butce::{ RESIM_BAYT, RESIM_PIKSEL, RESIM_KENAR };
+
+genel yapı Resim {
+    genel no: tam32; genel en: tam32; genel boy: tam32; genel renk: Dizi<tam32>;
+}
+
+işlev sigar(en: tam32, boy: tam32) -> mantıksal {
+    ver en > 0 ve boy > 0 ve en <= RESIM_PIKSEL/boy;
+}
+
+genel işlev resim_coz(b: Dizi<dtam8>, no: tam32) -> sonuç<Resim,metin> {
+    eğer dizi_boyut(b) > RESIM_BAYT { ver hata("Resim bayt sınırı"); }
+    değişken r: Resim = Resim { no:no, en:0, boy:0, renk:[] };
+    eğer png_imza(b) {
+        // Sıkıştırma açılmadan önce boyutları mevcut başlık çözücüsü ile doğrula.
+        eşleş png_hazir(b) {
+            hata(e)=>{ver hata(e);}
+            tamam(z)=>{ eğer değil sigar(z.gen,z.yuk) { ver hata("Piksel sınırı"); } }
+        }
+        eşleş resim_png_coz(b) {
+            hata(e)=>{ver hata(e);}
+            tamam(p)=>{
+                r.en = p.gen; r.boy = p.yuk;
+                değişken i: tam32 = 0;
+                iken i < r.en*r.boy {
+                    dizi_ekle(r.renk,(png_siyah_piksel(p,i%r.en,i/r.en) olarak tam32)&0xffffff);
+                    i = i+1;
+                }
+            }
+        }
+    } değilse {
+        eşleş bmp_coz(b) {
+            hata(e)=>{ver hata(e);}
+            tamam(p)=>{
+                eğer değil sigar(p.genislik,p.yukseklik) { ver hata("Piksel sınırı"); }
+                r.en = p.genislik; r.boy = p.yukseklik;
+                değişken i: tam32 = 0;
+                iken i < r.en*r.boy {
+                    dizi_ekle(r.renk,bmp_renk(p,i%r.en,i/r.en)); i = i+1;
+                }
+            }
+        }
+    }
+    ver tamam(r);
+}
+
+genel işlev olcu(s: metin, varsayilan: tam32) -> tam32 {
+    eğer metin_uzunluk(s) == 0 {
+        eğer varsayilan > RESIM_KENAR { ver 0; }
+        ver varsayilan;
+    }
+    değişken i: tam32 = 0;
+    değişken n: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken c: tam32 = (metin_bayt(s,i) olarak tam32)-48;
+        eğer c < 0 veya c > 9 { ver 0; }
+        n = n*10+c;
+        eğer n > RESIM_KENAR { ver 0; }
+        i = i+1;
+    }
+    ver n;
+}
+
+genel işlev ornek(r: Resim, x: tam32, y: tam32, g: tam32, h: tam32) -> tam32 {
+    eğer x < 0 veya y < 0 veya x >= g veya y >= h veya g > RESIM_KENAR veya h > RESIM_KENAR { ver 0; }
+    ver r.renk[(y*r.boy/h)*r.en+x*r.en/g];
+}

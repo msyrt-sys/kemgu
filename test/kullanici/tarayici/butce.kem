@@ -11,3 +11,20 @@ genel sabit TUVAL_EN: tam32 = 536;
 genel sabit TUVAL_BOY: tam32 = 256;
 genel sabit YON_SINIR: tam32 = 5;
 genel sabit WEB_GECMIS: tam32 = 16;
+
+// T3. Ekler HTML bütçesinden bağımsızdır.
+genel sabit DIS_ADET: tam32 = 3;
+genel sabit DIS_BAYT: tam32 = 768;
+genel sabit FORM_ADET: tam32 = 24;
+genel sabit FORM_YAZI: tam32 = 128;
+genel sabit FORM_SECENEK: tam32 = 16;
+genel sabit FORM_BAYT: tam32 = 1024;
+genel sabit RESIM_ADET: tam32 = 3;
+genel sabit RESIM_BAYT: tam32 = 16384;
+genel sabit RESIM_PIKSEL: tam32 = 16384;
+genel sabit RESIM_KENAR: tam32 = 536;
+genel sabit CEREZ_ADET: tam32 = 8;
+genel sabit CEREZ_KONAK: tam32 = 4;
+genel sabit CEREZ_BAYT: tam32 = 192;
+genel sabit ARAMA_BAYT: tam32 = 256;
+genel sabit BANT: tam32 = 64;

@@ -1,0 +1,82 @@
+kullan test::kullanici::tarayici::dom::{ Belge, biri };
+kullan test::kullanici::tarayici::html::{ nitelik };
+kullan test::kullanici::tarayici::form::{ Formlar, AlanDurumu };
+kullan test::kullanici::tarayici::css::{ kucuk };
+kullan test::kullanici::tarayici::kaynak::{ kes };
+kullan test::kullanici::tarayici::baglanti::{ adres_coz, istek_adresi };
+kullan test::kullanici::tarayici::butce::{ FORM_BAYT };
+kullan test::kullanici::tarayici::sinir::{ URL_BOY };
+
+genel yapı Gonderi { genel adres: metin; genel post: mantıksal; genel govde: metin; genel uyari: mantıksal; }
+
+işlev alti(c: tam32) -> metin {
+    ver metin_kes("0123456789ABCDEF",c,1);
+}
+
+// HTML form kodlamasında boşluk +, artı %2B, yıldız yalın kalır.
+genel işlev kodla(s: metin) -> metin {
+    değişken i: tam32 = 0;
+    değişken r: metin = "";
+    iken i < metin_uzunluk(s) ve metin_uzunluk(r) <= FORM_BAYT {
+        değişken c: tam32 = (metin_bayt(s,i) olarak tam32)&255;
+        eğer c == 32 { r = metin_birlestir(r,"+"); }
+        değilse eğer c == 13 veya c == 10 {
+            eğer c == 13 ve i+1 < metin_uzunluk(s) ve metin_bayt(s,i+1) == 10 { i = i+1; }
+            r = metin_birlestir(r,"%0D%0A");
+        } değilse eğer (c >= 48 ve c <= 57) veya (c >= 65 ve c <= 90) veya (c >= 97 ve c <= 122)
+                veya c == 42 veya c == 45 veya c == 46 veya c == 95 {
+            r = metin_birlestir(r,kod_metin(c));
+        } değilse { r = metin_birlestir(r,metin_birlestir("%",metin_birlestir(alti(c/16),alti(c%16)))); }
+        i = i+1;
+    }
+    ver r;
+}
+
+işlev deger_al(a: AlanDurumu) -> metin {
+    eğer biri(a.tur,"text password textarea") { ver kes(a.kod,0,a.boy,yanlış); }
+    eğer metin_esit(a.tur,"select") { ver a.secenek[a.secim]; }
+    ver a.deger;
+}
+
+işlev tls_mi(u: metin) -> mantıksal {
+    ver metin_uzunluk(u) >= 8 ve metin_esit(metin_kes(u,0,8),"https://");
+}
+
+genel işlev gonder(d: Belge, f: Formlar, sayfa: metin, onay: mantıksal) -> sonuç<Gonderi,metin> {
+    eğer f.odak < 0 veya f.odak >= dizi_boyut(f.alan) { ver hata("Alan seçin"); }
+    değişken etkin: AlanDurumu = f.alan[f.odak];
+    değişken no: tam32 = etkin.form;
+    eğer no < 0 veya no >= dizi_boyut(d.agac) { ver hata("Form yok"); }
+    eğer f.tani > 0 { ver hata("Form sınırı aşıldı"); }
+    değişken post: mantıksal = metin_esit(kucuk(nitelik(d.agac[no].et,"method")),"post");
+    değişken adres: metin = istek_adresi(adres_coz(sayfa,nitelik(d.agac[no].et,"action")));
+    eğer metin_uzunluk(adres) == 0 { ver hata("Form adresi geçersiz"); }
+    için a: f.alan {
+        eğer a.form == no ve metin_esit(a.tur,"password") {
+            eğer değil tls_mi(adres) { ver hata("Parola HTTP ile gönderilemez"); }
+            eğer değil post { ver hata("Parola için POST gerekli"); }
+        }
+    }
+    eğer tls_mi(sayfa) ve değil tls_mi(adres) ve değil onay {
+        ver tamam(Gonderi { adres:adres, post:post, govde:"", uyari:doğru });
+    }
+    değişken s: metin = "";
+    için a: f.alan {
+        eğer a.form == no ve metin_uzunluk(a.ad) > 0 ve (değil biri(a.tur,"checkbox radio") veya a.isaret)
+            ve (değil metin_esit(a.tur,"submit") veya a.no == etkin.no)
+            ve (değil metin_esit(a.tur,"select") veya dizi_boyut(a.secenek) > 0) {
+            eğer metin_uzunluk(s) > 0 { s = metin_birlestir(s,"&"); }
+            s = metin_birlestir(s,metin_birlestir(kodla(a.ad),"="));
+            s = metin_birlestir(s,kodla(deger_al(a)));
+            eğer metin_uzunluk(s) > FORM_BAYT { ver hata("Form sınırı aşıldı"); }
+        }
+    }
+    eğer değil post {
+        değişken i: tam32 = 0;
+        iken i < metin_uzunluk(adres) ve metin_bayt(adres,i) != 63 { i = i+1; }
+        adres = metin_birlestir(metin_kes(adres,0,i),metin_birlestir("?",s));
+        eğer metin_uzunluk(adres) > URL_BOY { ver hata("Adres çok uzun"); }
+        s = "";
+    }
+    ver tamam(Gonderi { adres:adres, post:post, govde:s, uyari:yanlış });
+}

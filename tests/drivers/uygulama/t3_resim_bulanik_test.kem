@@ -1,0 +1,49 @@
+// python3 tests/drivers/tarayici/resim_ornek.py
+işlev iyi() -> Dizi<dtam8> { ver [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1,8,2,0,0,0,144,119,83,222,0,0,0,12,73,68,65,84,120,156,99,16,211,76,6,0,0,251,0,163,6,201,108,24,0,0,0,0,73,69,78,68,174,66,96,130]; }
+işlev dev() -> Dizi<dtam8> { ver [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,129,0,0,0,128,8,2,0,0,0,163,158,157,162,0,0,0,71,73,68,65,84,120,156,237,193,49,1,0,0,0,194,160,245,79,109,12,31,160,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,190,6,194,0,0,1,145,72,136,154,0,0,0,0,73,69,78,68,174,66,96,130]; }
+işlev bozuk() -> Dizi<dtam8> { ver [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1,8,2,0,0,0,144,119,83,222,0,0,0,8,73,68,65,84,98,111,122,117,107,108,117,107,191,49,240,112,0,0,0,0,73,69,78,68,174,66,96,130]; }
+işlev uzun() -> Dizi<dtam8> { ver [137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1,8,2,0,0,0,144,119,83,222,255,255,255,255,73,68,65,84,73,68,65,84]; }
+kullan test::kullanici::tarayici::resim::{ resim_coz };
+kullan test::kullanici::tarayici::butce::{ RESIM_BAYT, RESIM_PIKSEL };
+
+işlev reddet(b: Dizi<dtam8>) -> mantıksal {
+    eşleş resim_coz(b,0) { hata(e)=>{ver doğru;} tamam(r)=>{ver yanlış;} }
+}
+
+işlev main() -> tam32 {
+    // python3 -c 'print(hex(int.from_bytes(bytes([22,41,99]),"big")))'
+    eşleş resim_coz(iyi(),0) {
+        hata(e)=>{ver 1;}
+        tamam(r)=>{eğer r.renk[0] != 0x162963 { ver 2; }}
+    }
+    eğer değil reddet(dev()) veya değil reddet(bozuk()) veya değil reddet(uzun()) { ver 3; }
+    değişken b: Dizi<dtam8> = [];
+    için c: iyi() {
+        eğer değil reddet(b) { ver 4; }
+        dizi_ekle(b,c);
+    }
+    iken dizi_boyut(b) <= RESIM_BAYT { dizi_ekle(b,0); }
+    eğer değil reddet(b) { ver 5; }
+    değişken tohum: tam64 = 61008;
+    değişken i: tam32 = 0;
+    iken i < 2000 {
+        b = iyi();
+        eğer i%3 == 0 { b = [66,77]; }
+        eğer i%3 == 1 { b = bozuk(); }
+        değişken j: tam32 = 0;
+        iken j <= i%128 {
+            tohum = (tohum*48271)%2147483647;
+            eğer i%3 == 2 { dizi_yaz(b,(tohum%(dizi_boyut(b) olarak tam64)) olarak tam32,((tohum%256) olarak tam32) olarak dtam8); }
+            değilse { dizi_ekle(b,((tohum%256) olarak tam32) olarak dtam8); }
+            j = j+1;
+        }
+        eşleş resim_coz(b,0) {
+            hata(e)=>{}
+            tamam(r)=>{
+                eğer r.en <= 0 veya r.boy <= 0 veya r.en > RESIM_PIKSEL/r.boy veya dizi_boyut(r.renk) != r.en*r.boy { ver 6; }
+            }
+        }
+        i = i+1;
+    }
+    yazdir_tam(i); ver 0;
+}

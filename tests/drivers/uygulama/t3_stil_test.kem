@@ -1,0 +1,36 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ kur };
+kullan test::kullanici::tarayici::html::{ tara, Akis };
+kullan test::kullanici::tarayici::css::{ css, birlestir_css };
+kullan test::kullanici::tarayici::stil::{ basamak, Stiller, stil_dokumu };
+
+// python3 tests/drivers/tarayici/basamak.py
+işlev main() -> tam32 {
+    değişken s: metin = dosya_oku("tests/drivers/tarayici/basamak.tsv");
+    değişken i: tam32 = 0;
+    değişken n: tam32 = metin_uzunluk(s);
+    değişken say: tam32 = 0;
+    iken i < n {
+        değişken bas: tam32 = i;
+        iken i < n ve metin_bayt(s,i) != 9 { i = i+1; }
+        eğer i >= n { ver 1; }
+        değişken h: metin = metin_kes(s,bas,i-bas);
+        i = i+1; bas = i;
+        iken i < n ve metin_bayt(s,i) != 9 { i = i+1; }
+        eğer i >= n { ver 2; }
+        değişken k: metin = metin_kes(s,bas,i-bas);
+        i = i+1; bas = i;
+        iken i < n ve metin_bayt(s,i) != 10 { i = i+1; }
+        değişken bekle: metin = metin_kes(s,bas,i-bas);
+        değişken a: Akis = tara(baytlar(h));
+        değişken r: Stiller = basamak(kur(a),css(baytlar(k)),birlestir_css(a.parcalar));
+        değişken al: metin = stil_dokumu(r.liste[dizi_boyut(r.liste)-1]);
+        eğer değil metin_esit(al,bekle) {
+            yazdir_metin(h); yazdir_metin(k); yazdir_metin(al); yazdir_metin(bekle); ver 3;
+        }
+        yazdir_metin(al);
+        say = say+1; i = i+1;
+    }
+    eğer say != 81 { ver 4; }
+    ver 0;
+}

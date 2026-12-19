@@ -117,7 +117,8 @@ class Sayfalar(BaseHTTPRequestHandler):
         pass
 
 
-def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, menu=b'tarayici'):
+def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, menu=b'tarayici',
+        ek_dizinler=None, disk_denetle=None):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masaustu, indir = w / 'masaustu.elf', w / 'indir.elf'
     derle(derleyici, kaynak, masaustu)
@@ -159,8 +160,11 @@ def kos(w, derleyici, kaynak, ornek, *, sunucu_sinifi=Sayfalar, sinama=None, men
         if sinama:
             fwd += f',guestfwd=tcp:{IP}:444-cmd:nc -N 127.0.0.1 {yabanci.server_port}'
         usb, nvme, sata = imajlar(w, {indir.name: indir.read_bytes()},
-                                 guven_pem=kok, masaustu=masaustu.read_bytes(),
+                                 guven_pem=kok, masaustu=masaustu.read_bytes(), ek_dizinler=ek_dizinler,
                                  masa_menu=menu+b'\nterminal\nkapat\n')
+        if disk_denetle:
+            # Konuk kapandıktan sonra imajın iki FAT kopyasını da doğrula.
+            yigin.callback(lambda: disk_denetle(Fat(usb[1].read())))
         ag = ('-netdev', f'user,id=n0,restrict=on{fwd}', '-device', 'e1000,netdev=n0')
         with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800),
                   ag_aygitlari=ag, seri_baglanti=True, cpu_modeli='max,+rdrand') as (q, p, dosya):

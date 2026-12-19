@@ -12,12 +12,16 @@ işlev kesit(s: metin, i: tam32, j: tam32) -> metin {
 // Başlıksız eski sunucularda varsayılan HTML ve UTF-8. Tanınmayan
 // kodlamada sayfa açılmaz. 1 UTF-8, 2 ASCII, 0 desteklenmeyen içerik.
 genel işlev kodlama(s: metin) -> tam32 {
+    ver tur_kodlama(s,"text/html");
+}
+
+genel işlev tur_kodlama(s: metin, tur: metin) -> tam32 {
     değişken n: tam32 = metin_uzunluk(s);
     eğer n == 0 { ver 1; }
     eğer n > ALAN { ver 0; }
     değişken i: tam32 = 0;
     iken i < n ve metin_bayt(s,i) != 59 { i = i+1; }
-    eğer değil metin_esit(kesit(s,0,i),"text/html") { ver 0; }
+    eğer değil metin_esit(kesit(s,0,i),tur) { ver 0; }
     değişken kip: tam32 = 0;
     iken i < n {
         i = i+1;

@@ -1,0 +1,21 @@
+kullan test::kullanici::tarayici::form::{ Formlar, formlar };
+kullan test::kullanici::tarayici::gonder::{ gonder, kodla };
+kullan test::kullanici::tarayici::dom::{ Belge, belge };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+
+işlev main() -> tam32 {
+    // python3 -c 'from urllib.parse import quote_plus; print(quote_plus("İ ı+%&="))'
+    eğer değil metin_esit(kodla("İ ı+%&="),"%C4%B0+%C4%B1%2B%25%26%3D") { ver 1; }
+    değişken d: Belge = belge(baytlar("<form action='http://a/x?eski'><input name=x value=1><input name=y type=checkbox><input name=a type=hidden value=b></form>"));
+    değişken f: Formlar = formlar(d); f.odak = 0;
+    eşleş gonder(d,f,"https://a/",yanlış) {
+        hata(e)=>{ver 2;} tamam(g)=>{eğer değil g.uyari veya metin_uzunluk(g.govde) != 0 { ver 3; }}
+    }
+    eşleş gonder(d,f,"https://a/",doğru) {
+        hata(e)=>{ver 4;} tamam(g)=>{eğer g.uyari veya değil metin_esit(g.adres,"http://a/x?x=1&a=b") { ver 5; }}
+    }
+    d = belge(baytlar("<form action='http://a/' method=post><input type=password></form>"));
+    f = formlar(d); f.odak = 0;
+    eşleş gonder(d,f,"https://a/",doğru) { hata(e)=>{} tamam(g)=>{ver 6;} }
+    ver 0;
+}

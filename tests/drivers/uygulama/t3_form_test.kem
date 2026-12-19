@@ -1,0 +1,35 @@
+kullan test::kullanici::tarayici::form::{ Formlar, formlar, ilerle, duzenle, goster, etkinlestir, odak_bul };
+kullan test::kullanici::tarayici::dom::{ Belge, belge };
+kullan test::kullanici::tarayici::dokum::{ dokum };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::butce::{ FORM_YAZI };
+
+işlev main() -> tam32 {
+    değişken d: Belge = belge(baytlar("<form><label for=x>Ad</label><input id=x value=Şi><input type=hidden><input type=PASSWORD value=ornek><input type=checkbox><input type=radio name=r checked><input type=radio name=r><textarea>Ş</textarea><select><option>Bir</option><option selected>İki</option></select><button>Git</button><input type=submit><input disabled></form>"));
+    değişken f: Formlar = formlar(d);
+    eğer dizi_boyut(f.alan) != 10 veya odak_bul(d,f,5) != 0 { ver 1; }
+    değişken satir: Dizi<metin> = dokum(d);
+    eğer değil metin_esit(satir[8],"3<input type=PASSWORD value=***>") { ver 2; }
+    ilerle(&değişken f,doğru);
+    eğer f.odak != 9 { ver 3; }
+    ilerle(&değişken f,yanlış);
+    // python3 -c 'print(ord("ı"))'
+    duzenle(&değişken f,327,0); duzenle(&değişken f,333,0);
+    duzenle(&değişken f,0,305); duzenle(&değişken f,339,0);
+    eğer değil metin_esit(goster(f.alan[0],doğru),"{Şı|}") { ver 4; }
+    duzenle(&değişken f,331,0); duzenle(&değişken f,14,0); duzenle(&değişken f,335,0);
+    eğer değil metin_esit(goster(f.alan[0],doğru),"{ı|}") { ver 5; }
+    ilerle(&değişken f,yanlış);
+    eğer f.odak != 2 veya değil metin_esit(goster(f.alan[2],yanlış),"[*****]") { ver 6; }
+    f.odak = 3; etkinlestir(&değişken f,yanlış);
+    f.odak = 5; etkinlestir(&değişken f,yanlış);
+    eğer değil f.alan[3].isaret veya f.alan[4].isaret veya değil f.alan[5].isaret { ver 7; }
+    eğer değil metin_esit(goster(f.alan[6],yanlış),"[Ş]") veya değil metin_esit(goster(f.alan[7],yanlış),"[İki]") { ver 8; }
+    f.odak = 7; etkinlestir(&değişken f,yanlış);
+    eğer f.alan[7].secim != 0 veya değil metin_esit(goster(f.alan[8],yanlış),"[Git]") { ver 9; }
+    f.odak = 0;
+    değişken i: tam32 = 0;
+    iken i <= FORM_YAZI { duzenle(&değişken f,0,65); i = i+1; }
+    eğer f.alan[0].boy != FORM_YAZI { ver 10; }
+    ver 0;
+}

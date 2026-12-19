@@ -1,0 +1,17 @@
+kullan test::kullanici::tarayici::dis::{ Ekler, ekler, ayni, paket_ac, Paket };
+kullan test::kullanici::tarayici::dom::{ belge };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+
+işlev main() -> tam32 {
+    değişken u: metin = "https://a/x";
+    eğer değil ayni(u,"https://A:443/y") veya ayni(u,"http://a/x") veya ayni(u,"https://a:444/") veya ayni(u,"https://b/") { ver 1; }
+    değişken d: Ekler = ekler(belge(baytlar("<base href='/y/'><link rel=stylesheet href=z><link rel=stylesheet href='//b/x'>")),u);
+    eğer d.tani != 1 veya dizi_boyut(d.liste) != 1 veya değil metin_esit(d.liste[0].adres,"https://a/y/z") { ver 2; }
+    değişken b: Dizi<dtam8> = [0,0,0,1,65,0,3,0,2,66];
+    değişken p: Paket = paket_ac(b);
+    eğer p.tani != 1 veya dizi_boyut(p.stiller) != 0 { ver 3; }
+    dizi_ekle(b,67);
+    p = paket_ac(b);
+    eğer p.tani != 0 veya değil metin_esit(p.stiller[0],"BC") { ver 4; }
+    ver 0;
+}

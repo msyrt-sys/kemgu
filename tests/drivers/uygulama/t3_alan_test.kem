@@ -1,0 +1,19 @@
+kullan test::kullanici::tarayici::form::{ Formlar, formlar, ilerle, duzenle };
+kullan test::kullanici::tarayici::dom::{ belge };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku_ekli };
+
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = baytlar("<form><input type=password><input type=hidden value=a><button>Git</button></form>");
+    değişken f: Formlar = formlar(belge(b));
+    ilerle(&değişken f,yanlış);
+    // python3 -c 'print(ord("ş"))'
+    duzenle(&değişken f,0,351);
+    değişken dis: Dizi<metin> = [];
+    değişken a: Dizi<Okuma> = oku_ekli(b,"https://a/",320,dis,f);
+    eğer dizi_boyut(a) != 1 { ver 1; }
+    değişken s: metin = "";
+    için h: a[0].plan.harf { s = metin_birlestir(s,kod_metin(h.kod)); }
+    eğer değil metin_esit(s,"{*|}[Git]") { ver 2; }
+    ver 0;
+}

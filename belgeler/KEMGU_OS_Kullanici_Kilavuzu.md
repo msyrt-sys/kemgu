@@ -2246,9 +2246,28 @@ listeleri ve kalın vurguları terminalde biçimlendirir.
 Okuyucu'da Ctrl+L ile HTTP veya HTTPS adresi yazıp Enter'a basın.
 Bağlantıyı tıklayın, Alt+Sol ile geri ve Alt+Sağ ile ileri gidin.
 Yukarı ve Aşağı tuşları veya fare tekerleği sayfayı kaydırır.
+Geniş sayfada Sol ve Sağ yatay kaydırır. Form alanındaysanız
+önce Esc ile odaktan çıkın.
 Sertifika doğrulanamazsa sayfa açılmaz. Okuyucu küçük HTML
 belgelerini gösterir. Sınırlar 4 KiB, 96 açılı ayraç (`<`)
 ve 512 bayt gömülü CSS. JavaScript çalışmaz.
+
+Formda bir alanı veya etiketini tıklayın. Tab ileri, Shift+Tab
+geri gider. Metinde oklar, Home, End, Backspace ve Delete çalışır.
+Boşluk işaretler, listede oklar seçer. Esc alanı bırakır.
+Göndermek için düğmeyi tıklayın veya Enter kullanın. Çok satırlı
+alanda Enter yeni satır açar. HTTPS sayfasından HTTP
+adresine geçişte uyarıyı Enter ile onaylayın veya Esc ile iptal edin.
+Parola yalnız HTTPS üzerinden POST ile gönderilebilir.
+
+Ctrl+F ile metni arayın. Aynı metni tekrarlamak sonraki eşleşmeye
+gider. İ ve i aynı kabul edilir, I ve ı ayrı bir çifttir. Bir
+bağlantıdaki #id ilgili öğeye gider. Geri ve ileri sayfayı yeniden
+yükler, doldurduğunuz alanları saklamaz.
+
+Okuyucu'da Ctrl+D geçerli adresi kaydeder. Ctrl+B yer imlerini,
+Ctrl+H geçmişi açar. Oklarla seçip Enter ile gidin. Her liste
+16 adres tutar. Bozuk liste üzerine yazılmaz.
 
 Metin tarayıcıda Ctrl+L adresi seçer. Alt+Sol ve Alt+Sağ
 sayfalar arasında gezinir. Ctrl+F sayfada metin arar. Ctrl+S

@@ -9,7 +9,7 @@ genel yapı Belirtec {
     genel ad: metin; genel kapat: mantıksal;
     genel yazi: metin; genel alanlar: Dizi<Oznitelik>;
 }
-genel yapı Akis { genel liste: Dizi<Belirtec>; genel stil: metin; genel tani: tam32; genel adim: tam32; }
+genel yapı Akis { genel liste: Dizi<Belirtec>; genel stil: metin; genel parcalar: Dizi<metin>; genel tani: tam32; genel adim: tam32; }
 
 genel işlev belirtec(ad: metin) -> Belirtec {
     değişken a: Dizi<Oznitelik> = [];
@@ -143,7 +143,7 @@ işlev aci(k: Dizi<tam32>, i: tam32) -> mantıksal {
 genel işlev tara(b: Dizi<dtam8>) -> Akis {
     değişken k: Dizi<tam32> = kodlar(b);
     değişken l: Dizi<Belirtec> = [];
-    değişken a: Akis = Akis { liste:l, stil:"", tani:0, adim:0 };
+    değişken a: Akis = Akis { liste:l, parcalar:[], stil:"", tani:0, adim:0 };
     eğer dizi_boyut(b) > BAYT { a.tani = 1; }
     değişken i: tam32 = 0;
     değişken n: tam32 = dizi_boyut(k);
@@ -163,6 +163,7 @@ genel işlev tara(b: Dizi<dtam8>) -> Akis {
                 eğer metin_uzunluk(a.stil)+i-bas <= PENCERE_CSS {
                     değişken parca: metin = kes(k,bas,i,yanlış);
                     eğer metin_uzunluk(a.stil)+metin_uzunluk(parca) <= PENCERE_CSS {
+                        dizi_ekle(a.parcalar,parca);
                         a.stil = metin_birlestir(a.stil,parca);
                     } değilse { a.tani = a.tani+1; }
                 } değilse { a.tani = a.tani+1; }

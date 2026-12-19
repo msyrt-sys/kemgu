@@ -1,0 +1,18 @@
+kullan test::kullanici::tarayici::okuma::{ Okuma, oku, yatay };
+kullan test::kullanici::tarayici::yerlesim::{ Aralik, gorunen, Plan };
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+
+işlev main() -> tam32 {
+    değişken s: metin = "<pre>abcdefghijklmnop</pre>";
+    değişken i: tam32 = 0;
+    iken i < 40 { s = metin_birlestir(s,"<p>abc</p>"); i = i+1; }
+    değişken a: Dizi<Okuma> = oku(baytlar(s),"https://a/",64);
+    değişken p: Plan = a[0].plan;
+    // python3 -c 'print(16*8,16+15*3,16+19*3)'
+    eğer p.en != 128 veya yatay(p,64,200) != 64 veya yatay(p,64,-1) != 0 { ver 1; }
+    değişken v: Aralik = gorunen(p,256,64);
+    eğer v.ilk != 61 veya v.bit != 73 { ver 2; }
+    v = gorunen(p,65535,16);
+    eğer v.ilk != 0 veya v.bit != 0 { ver 3; }
+    ver 0;
+}

@@ -1,6 +1,7 @@
 kullan test::kullanici::tarayici::dom::{ Belge, biri };
-kullan test::kullanici::tarayici::css::{ Sayfa, numara, css };
+kullan test::kullanici::tarayici::css::{ Sayfa, numara, css, satir_css };
 kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::html::{ nitelik };
 kullan test::kullanici::tarayici::sec::{ ozgulluk };
 kullan test::kullanici::tarayici::sinir::{ OLCU, STIL_IS };
 
@@ -105,12 +106,10 @@ işlev kullanici_ajani() -> Sayfa {
     ver css(baytlar("html,body,article,aside,section,div,header,footer,main,nav,p,pre,ol,ul,dl,dt,dd,blockquote,form,hr,h1,h2,h3,h4,h5,h6{display:block} head,script,style,meta,link,title,[hidden]{display:none} li{display:list-item} ol{list-style-type:decimal} pre{white-space:pre} b,strong,h1,h2,h3,h4,h5,h6,th{font-weight:bold} h1{font-size:32px} h2{font-size:24px} h3{font-size:19px} i,em{font-style:italic} a[href]{color:blue} table{display:table} tr{display:table-row} td,th{display:table-cell}"));
 }
 
-işlev katman(d: Belge, no: tam32, p: Sayfa, s: Dizi<metin>, ust: Dizi<metin>, r: &değişken Stiller, yazar: mantıksal) {
-    değişken puan: Dizi<tam32> = [];
+işlev katman(d: Belge, no: tam32, p: Sayfa, s: Dizi<metin>, ust: Dizi<metin>, r: &değişken Stiller, kat: tam32, puan: Dizi<tam32>) {
     değişken i: tam32 = 0;
-    iken i < dizi_boyut(s) { dizi_ekle(puan,-1); i = i+1; }
     için k: p.kurallar {
-        eğer yazar {
+        eğer kat > 0 {
             eğer r.is >= STIL_IS { r.tani = r.tani+1; ver; }
             r.is = r.is+1;
         }
@@ -118,10 +117,13 @@ işlev katman(d: Belge, no: tam32, p: Sayfa, s: Dizi<metin>, ust: Dizi<metin>, r
         eğer q == -2 { r.tani = r.tani+1; }
         eğer q >= 0 {
             için a: k.alan {
+                // SECICI en çok 32 parça, özgüllük bir milyonun altında.
+                değişken agirlik: tam32 = kat*1000000+q;
+                eğer a.onemli { agirlik = agirlik+4000000; }
                 değişken v: metin = a.icerik;
                 i = numara(a.ad);
                 eğer metin_esit(a.ad,"border") { i = 9; v = cerceve(v); }
-                eğer i >= 0 ve q >= puan[i] {
+                eğer i >= 0 ve agirlik >= puan[i] {
                     eğer metin_esit(v,"inherit") { v = ust[i]; }
                     eğer metin_esit(v,"initial") { değişken taban: Dizi<metin> = ilk(); v = taban[i]; }
                     eğer uygun(i,v) {
@@ -131,7 +133,7 @@ işlev katman(d: Belge, no: tam32, p: Sayfa, s: Dizi<metin>, ust: Dizi<metin>, r
                             v = metin_birlestir(tam_metin(boy olarak tam64),"px");
                         }
                         dizi_yaz(s,i,v);
-                        dizi_yaz(puan,i,q);
+                        dizi_yaz(puan,i,agirlik);
                     } değilse { r.tani = r.tani+1; }
                 }
             }
@@ -140,9 +142,13 @@ işlev katman(d: Belge, no: tam32, p: Sayfa, s: Dizi<metin>, ust: Dizi<metin>, r
 }
 
 genel işlev hesapla(d: Belge, p: Sayfa) -> Stiller {
+    ver basamak(d,css(baytlar("")),p);
+}
+
+genel işlev basamak(d: Belge, dis: Sayfa, p: Sayfa) -> Stiller {
     değişken ua: Sayfa = kullanici_ajani();
     değişken liste: Dizi<Stil> = [];
-    değişken r: Stiller = Stiller { liste:liste, tani:p.tani+d.tani, is:0 };
+    değişken r: Stiller = Stiller { liste:liste, tani:dis.tani+p.tani+d.tani, is:0 };
     değişken no: tam32 = 0;
     için x: d.agac {
         değişken s: Dizi<metin> = ilk();
@@ -154,8 +160,17 @@ genel işlev hesapla(d: Belge, p: Sayfa) -> Stiller {
             i = i+1;
         }
         eğer değil metin_esit(x.et.ad,"") {
-            katman(d,no,ua,s,ust,&değişken r,yanlış);
-            katman(d,no,p,s,ust,&değişken r,doğru);
+            değişken puan: Dizi<tam32> = [];
+            iken dizi_boyut(puan) < dizi_boyut(s) { dizi_ekle(puan,-1); }
+            katman(d,no,ua,s,ust,&değişken r,0,puan);
+            katman(d,no,dis,s,ust,&değişken r,1,puan);
+            katman(d,no,p,s,ust,&değişken r,2,puan);
+            değişken satir: metin = nitelik(x.et,"style");
+            eğer metin_uzunluk(satir) > 0 {
+                değişken ic: Sayfa = satir_css(satir);
+                r.tani = r.tani+ic.tani;
+                katman(d,no,ic,s,ust,&değişken r,3,puan);
+            }
         }
         dizi_ekle(liste,Stil { alan:s });
         no = no+1;
