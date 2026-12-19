@@ -55,3 +55,8 @@ Her iki kipte 40 bayt başlık, 16 bayt etiket, 1024 bayt yük sınırı,
 ileri pencere ve tekrar reddi iki derleyicide geçti. Bir eski sıraya
 izin verince tekrar sayacı testi rc=8.
 Seçici 5 hedef, rc=0 · 00.34
+
+## 8. Kip ve kimlik
+
+Kip ve kimlik değişikliği, geçerli başka bir içerik türü ile başlığı
+değiştirme ve sıra sayacının korunması geçti. Kip denetimi kaldırılınca rc=10.
