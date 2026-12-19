@@ -9,3 +9,4 @@ Kütüphane çekirdeği zaten ortaktı. Sözcük dönüşümü, akış, tek kull
 etiket ve AEAD tel biçimi ortak modüle taşındı. RFC 8439 §2.3–2.8,
 TLS ve SSH şifre testleri iki derleyicide geçti. Sayaç +1 mutasyonu
 ilk vektörü kırdı (çalıştırma rc=1).
+Seçici 139 hedef, rc=0 · 23.59
