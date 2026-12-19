@@ -153,3 +153,11 @@ genel işlev yerles(d: Belge, r: Stiller, en: tam32) -> Plan {
     t.p.adim = t.i;
     ver t.p;
 }
+
+// Büyük tekerlek adımları toplama işleminden önce sınırlanır.
+genel işlev kaydir(p: Plan, yuk: tam32, konum: tam32, adim: tam32) -> tam32 {
+    değişken son: tam32 = kis(p.boy-kis(yuk,BOY),BOY);
+    eğer adim > son { ver son; }
+    eğer adim < 0-son { ver 0; }
+    ver kis(kis(konum,son)+adim,son);
+}

@@ -53,13 +53,20 @@ def dene(derleyici, ornek=None):
                 return im
 
             try:
-                im = bekle('T2 yüzeyi', oku, lambda a: a.width >= 692 and a.getpixel((500, 100)) == (221, 238, 255),
+                im = bekle('T2 yüzeyi', oku, lambda a: a.width >= 892 and a.getpixel((890, 210)) == (255, 255, 238),
                            sure=65, aralik=.2, surec=p)
             except AssertionError:
                 print(Path(seri).read_text(encoding='utf-8', errors='replace')[-800:])
                 raise
             fark = ImageChops.difference(im.crop((100,100,292,212)), zemin()).getbbox()
             assert not fark, ('zemin', fark)
+            kaymis = im.crop((700,100,892,212))
+            satirlar = [0xffffee]*(192*112)
+            font = font_yukle()
+            for i, ch in enumerate('DEFGHIJ'):
+                glif_ciz(satirlar, 192, 112, font, 0, 16*i, ord(ch), 0, 0xffffee)
+            beklenen = b''.join(c.to_bytes(3, 'big') for c in satirlar)
+            assert kaymis.tobytes() == beklenen, 'kaydırma'
             ref = im.crop((500,100,692,212))
             im = im.crop((300,100,492,212))
             fark = ImageChops.difference(im, ref).getbbox()
@@ -67,8 +74,8 @@ def dene(derleyici, ornek=None):
             fark = ImageChops.difference(im, yazi()).getbbox()
             assert not fark, ('yazı', fark, im.getpixel(fark[:2]), yazi().getpixel(fark[:2]))
             if ornek:
-                im.save(ornek)
-            print(derleyici, 'T2 QMP zemin, yazı ve reftest OK')
+                kaymis.save(ornek)
+            print(derleyici, 'T2 QMP zemin, yazı reftest ve kaydırma OK')
 
 
 if __name__ == '__main__':

@@ -46,3 +46,7 @@ PSF 8×16, Türkçe, iki kat kalın başlık, madde imi ve mavi bağlantı. Her 
 ## 8 · Eşdeğer belge karşılaştırması · 06.46
 
 Farklı HTML ve CSS ile aynı görünüm, iki QEMU ve Python aynı 21.504 pikseli üretti. Yüzde boyu 200 → 150 yapmak (0,41)–(192,73) farkı verdi.
+
+## 9 · Kaydırma · 06.47
+
+İki QEMU konuğunda son yedi satır ve yalnız yedi çizilen harf doğrulandı. Beş uç durum iki derleyicide geçti. Büyük adımı sıfıra indirme çıkış 2.

@@ -1,7 +1,7 @@
 kullan drivers::ekran::yuzey::{ Yuzey, yuzey_doldur, yuzey_yaz };
 kullan test::kullanici::tarayici::stil::{ Stiller };
 kullan test::kullanici::tarayici::blok::{ Alan, Kenar, kis };
-kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf };
+kullan test::kullanici::tarayici::yerlesim::{ Plan, Harf, kaydir };
 kullan drivers::ekran::psf::{ PsfFont, glif_indeksi };
 
 // Saydam renk dolgu üretmez. T1 yalnız küçük harfli doğrulanmış renk verir.
@@ -87,6 +87,7 @@ işlev glif(c: Yuzey, font: PsfFont, h: Harf, y: tam32, renk: tam32) {
 }
 
 genel işlev ciz(c: Yuzey, p: Plan, r: Stiller, font: PsfFont, kay: tam32, yuk: tam32) -> tam32 {
+    kay = kaydir(p,yuk,kay,0);
     zemin_ciz(c,p,r,kay,yuk);
     eğer font.genislik != 8 veya font.yukseklik != 16 { ver 0; }
     değişken adet: tam32 = 0;
