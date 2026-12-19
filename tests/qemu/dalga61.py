@@ -6,10 +6,10 @@ from tempfile import TemporaryDirectory
 from io import BytesIO
 from PIL import Image
 from psf_kahin import screendump, font_yukle, glif_ciz
-from bekle import bekle
 from dalga43_tarayici import kos, IP
 from dalga60_ag import Okuyucu
-from dalga42_masaustu_kahin import tus_vur
+from acilis_kaydi import icerik
+from dalga42_masaustu_kahin import tus_vur, uygulama_hucre
 from dalga43_masaustu import tikla
 
 
@@ -259,6 +259,41 @@ def genis(c, git, satir, acik, web, yabanci, ornek):
     assert web.ziyaretler == ["/genis"]
 
 
+YER = "https://dalga39.test/ascii"
+BOZUK = YER.encode() + b"\0fazla\n"
+
+
+def yer(c, git, satir, acik, web, yabanci, ornek):
+    git(YER)
+    satir(3, "ASCII", on=0, arka=0xffffff)
+    tus_vur(c, "d", "ctrl")
+    satir(2, "Yer imi eklendi")
+    tus_vur(c, "d", "ctrl")
+    satir(2, "Yer imi zaten var")
+    tus_vur(c, "f4", "alt")
+    uygulama_hucre(c, 72, 92, "> ")
+    tus_vur(c, "f1", "alt")
+    tus_vur(c, "ret")
+    satir(2, "Ctrl+L ile HTTP veya HTTPS adresi girin")
+    tus_vur(c, "b", "ctrl")
+    satir(2, "Yer imleri")
+    _, ppm = satir(3, YER, arka=0x285482)
+    kaydet(ppm, ornek)
+    tus_vur(c, "ret")
+    satir(3, "ASCII", on=0, arka=0xffffff)
+    assert web.ziyaretler == ["/ascii", "/ascii"]
+
+
+def bozuk(c, git, satir, acik, web, yabanci, ornek):
+    tus_vur(c, "b", "ctrl")
+    satir(2, "Web kayıtları okunamadı")
+    git(YER)
+    satir(3, "ASCII", on=0, arka=0xffffff)
+    tus_vur(c, "d", "ctrl")
+    satir(2, "Yer imi kaydedilemedi")
+    assert web.ziyaretler == ["/ascii"]
+
+
 def kaydet(ppm, ornek):
     if ornek:
         with Image.open(ppm) as ekran:
@@ -267,9 +302,21 @@ def kaydet(ppm, ornek):
 
 def dene(derleyici, kip, ornek=None):
     with TemporaryDirectory(dir="build", prefix="ok61-") as td:
-        sinama = {"stil": stil, "gonder": gonder, "alan": alan, "resim": resim, "cerez": cerez, "gezin": gezin, "yazi": yazi, "genis": genis}[kip]
+        sinama = {
+            "stil": stil, "gonder": gonder, "alan": alan, "resim": resim,
+            "cerez": cerez, "gezin": gezin, "yazi": yazi, "genis": genis,
+            "yer": yer, "bozuk": bozuk,
+        }[kip]
+        ek = {}
+        if kip in ("yer", "bozuk"):
+            def denetle(fat):
+                beklenen = BOZUK if kip == "bozuk" else (YER+"\n").encode()
+                assert icerik(fat, ".web/yer-imleri.txt") == beklenen
+            ek["disk_denetle"] = denetle
+            if kip == "bozuk":
+                ek["ek_dizinler"] = {".web": {"yer-imleri.txt": BOZUK}}
         kos(Path(td).resolve(), derleyici, Path("test/kullanici/masaustu.kem"), ornek,
-            sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu")
+            sunucu_sinifi=Sunucu, sinama=sinama, menu=b"okuyucu", **ek)
         print("T3 QEMU", derleyici, kip, "OK", flush=True)
 
 

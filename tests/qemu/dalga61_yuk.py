@@ -15,9 +15,10 @@ T3['dalga61-envanter'] = [*OKUYUCU['dalga60-envanter'],
                           ('T3 sınır tablosu OK [0-9]+$', 1),
                           ('T3 stil ve PNG yeniden üretimi OK$', 1),
                           ('KILAVUZ INDEKS OK [0-9]+ konu$', 1)]
-T3['dalga61-qemu'] = [(f'T3 QEMU build/{der} {kip} OK$', 1)
-                      for kip in ('stil', 'gonder', 'alan', 'resim', 'cerez', 'gezin', 'yazi', 'genis')
-                      for der in ('kemgu', 'codegen')]
+for ad, kipler in (('dalga61-qemu', ('stil', 'gonder', 'alan', 'resim', 'cerez', 'gezin')),
+                   ('dalga61-ek', ('yazi', 'genis', 'yer', 'bozuk'))):
+    T3[ad] = [(f'T3 QEMU build/{der} {kip} OK$', 1)
+              for kip in kipler for der in ('kemgu', 'codegen')]
 
 
 def denetle(yol):

@@ -163,3 +163,14 @@ düşen görünmez glifler ayrıca elenir. Zemin listesi hâlâ baştan
 sona taranır.
 
 ![Yatay kaydırma](../docs/drivers/dalga56_ekranlar/26_genis.png)
+
+## Yer imleri
+
+Ctrl+D geçerli adresi ekler. Ctrl+B listeyi açar. Yukarı ve Aşağı
+ile seçip Enter ile adresi açın. Okuyucu ve metin tarayıcısı aynı
+`/ev/.web/yer-imleri.txt` dosyasını kullanır. Listede en çok 16 adres
+tutulur. Aynı adres yeniden eklenmez. Denetim karakteri, geçersiz
+adres veya kapasiteyi aşan kayıt varsa okuma hata verir ve ekleme
+dosyayı değiştirmez.
+
+![Yer imi listesi](../docs/drivers/dalga56_ekranlar/27_yer.png)

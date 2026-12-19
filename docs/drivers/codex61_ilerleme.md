@@ -102,3 +102,7 @@ Kalın, eğik ve ikisi birlikte. İki QEMU ekranında 56×50 piksel bağımsız 
 ## Ek 2 · Geniş sayfa · 12.23 TSİ
 
 Sağ ve Sol QMP pikselleri iki derleyicide geçti. Örnekte 136 glifin 12 tanesine gidildi. İlk bandı sıfırlama çıkış 2. Köprü 273, lint ve envanter geçti. Zemin listesi hâlâ tümüyle dolaşılır.
+
+## Ek 3 · Yer imleri · 12.28 TSİ
+
+Ortak yer imi dosyasını kullandım. İki QEMU konuğunda Ctrl+D, yineleme, yeniden açma ve Ctrl+B geçti. FAT okuması kayıt içeriğini ve bozuk dosyaya yazılmadığını doğruladı. NUL denetimini kaldıran mutasyonda beklenen hata mesajı görülmedi. Geri alımda 12 örnek, 20 QEMU ve envanter, toplam 15 kapı geçti. QEMU eklerini ayrı hedefe böldüm.

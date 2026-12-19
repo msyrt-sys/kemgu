@@ -3178,12 +3178,13 @@ test-dalga61: dalga61-dis
 dalga61-dis:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_dis_test.kem
 
-DALGA61_QEMU := stil
-.PHONY: dalga61-qemu _dalga61-qemu
-test-dalga61: dalga61-qemu
-dalga61-qemu:
+.PHONY: dalga61-qemu _dalga61-qemu dalga61-ek _dalga61-ek
+test-dalga61: dalga61-qemu dalga61-ek
+dalga61-qemu dalga61-ek:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
-_dalga61-qemu: $(X86_KAHIN_ON)
+_dalga61-qemu: DALGA61_QEMU := stil gonder alan resim cerez gezin
+_dalga61-ek: DALGA61_QEMU := yazi genis yer bozuk
+_dalga61-qemu _dalga61-ek: $(X86_KAHIN_ON)
 	@for kip in $(DALGA61_QEMU); do for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga61.py build/$$d $$kip || exit $$?; done; done
 
 .PHONY: dalga61-bulanik
@@ -3201,16 +3202,10 @@ test-dalga61: dalga61-gonder
 dalga61-gonder:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_gonder_test.kem
 
-DALGA61_QEMU += gonder
-
-DALGA61_QEMU += alan
-
 .PHONY: dalga61-alan
 test-dalga61: dalga61-alan
 dalga61-alan:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_alan_test.kem
-
-DALGA61_QEMU += resim
 
 .PHONY: dalga61-resim
 test-dalga61: dalga61-resim
@@ -3227,14 +3222,10 @@ test-dalga61: dalga61-cerez
 dalga61-cerez:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_cerez_test.kem
 
-DALGA61_QEMU += cerez
-
 .PHONY: dalga61-gezin
 test-dalga61: dalga61-gezin
 dalga61-gezin:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_gezin_test.kem
-
-DALGA61_QEMU += gezin
 
 .PHONY: dalga61-envanter
 test-dalga61: dalga61-envanter
@@ -3246,10 +3237,6 @@ dalga61-envanter: dalga60-envanter
 test-dalga61: dalga61-butce
 dalga61-butce:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_butce_test.kem
-
-DALGA61_QEMU += yazi
-
-DALGA61_QEMU += genis
 
 .PHONY: dalga61-genis
 test-dalga61: dalga61-genis

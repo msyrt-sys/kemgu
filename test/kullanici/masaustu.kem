@@ -3601,6 +3601,13 @@ işlev web_kayit_oku(w: &değişken MasaWeb,yol: metin,is: tam64) -> mantıksal 
         değişken n: tam64=kag_satir_oku(&değişken okuyucu,p,web_url_boy());
         eğer n==0 { ver sis_kapat(fd)==0; }
         eğer n<=1 veya sis_bayt_al(p+n-1)!=10 { sis_kapat(fd); w.kayit_adet=0; ver yanlış; }
+        // NUL ile kesilmiş veya denetim baytlı kaydı geçerli URL sayma.
+        değişken j: tam64=0;
+        iken j<n-1 {
+            değişken c: tam32=sis_bayt_al(p+j);
+            eğer c<=32 veya c>=127 veya c==92 { sis_kapat(fd); w.kayit_adet=0; ver yanlış; }
+            j=j+1;
+        }
         sis_bayt_koy(p+n-1,0);
         eşleş http_url_tls(sis_dize(p)) {
             hata(e)=>{sis_kapat(fd); w.kayit_adet=0; ver yanlış;}
@@ -3608,6 +3615,9 @@ işlev web_kayit_oku(w: &değişken MasaWeb,yol: metin,is: tam64) -> mantıksal 
         }
         w.kayit_adet=w.kayit_adet+1;
     }
+    // On altıncı kaydın ardından veri varsa dosyayı sessizce kısaltma.
+    değişken fazla: tam64=kag_satir_oku(&değişken okuyucu,is+1024,1);
+    eğer fazla!=0 { sis_kapat(fd); w.kayit_adet=0; ver yanlış; }
     ver sis_kapat(fd)==0;
 }
 işlev web_kayit_yaz(w: &MasaWeb,yol: metin,is: tam64) -> mantıksal {
