@@ -40,3 +40,7 @@ QMP ekranında etiket tıklaması, Tab, Shift+Tab, düzenleme, kutu, liste ve En
 ## 7 · Resim indirme ve çizim · 10.55 TSİ
 
 3 istek, toplam 16 KiB ve her resimde 16.384 piksel. QMP 105×32 alanı, üç alternatif metin ve sunucu günlüğü C/self geçti. İlk payda mutasyonu sessizdi, güçlendirilmiş test çıkış 5. Envanter ve köprü 268 geçti.
+
+## 8 · Bozuk resimler · 10.57 TSİ
+
+61008 tohumu ile 2.000 dosya, kesik PNG önekleri, geçerli CRC ile bozuk sıkıştırma, dev IHDR ve bitmeyen parça. İki ikili 64 MiB sınırla 2000 yazdı. Tepe RSS 2108/2116 KiB. Piksel çarpımını yok sayma çıkış 3. Köprü 269 geçti.

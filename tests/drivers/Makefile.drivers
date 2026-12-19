@@ -3216,3 +3216,8 @@ DALGA61_QEMU += resim
 test-dalga61: dalga61-resim
 dalga61-resim:
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_resim_test.kem
+
+.PHONY: dalga61-resim-bulanik
+test-dalga61: dalga61-resim-bulanik
+dalga61-resim-bulanik:
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t3_resim_bulanik_test.kem
