@@ -1,0 +1,20 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ belge };
+kullan test::kullanici::tarayici::baglanti::{ baglar, Baglar, adres_coz };
+
+işlev main() -> tam32 {
+    // WHATWG URL path state. Python urllib.parse.urljoin ile ortak alt küme.
+    değişken taban: metin = "https://ornek.test/a/b?q#once";
+    değişken ek: Dizi<metin> = ["x","./x","../x","../../x","/y","?s","#f","//cdn.test/z","..",".","%2e%2E/y","x?y#z","","HTTP://X:80","file:/a","javascript:x","//u@x/","//x:99999","a b"];
+    değişken bekle: Dizi<metin> = ["https://ornek.test/a/x","https://ornek.test/a/x","https://ornek.test/x","https://ornek.test/x","https://ornek.test/y","https://ornek.test/a/b?s","https://ornek.test/a/b?q#f","https://cdn.test/z","https://ornek.test/","https://ornek.test/a/","https://ornek.test/y","https://ornek.test/a/x?y#z","https://ornek.test/a/b?q","http://x/","","","","",""];
+    değişken i: tam32 = 0;
+    için x: ek {
+        değişken al: metin = adres_coz(taban,x);
+        eğer değil metin_esit(al,bekle[i]) { yazdir_tam(i); yazdir_metin(al); ver 1; }
+        yazdir_metin(al); i = i+1;
+    }
+    değişken r: Baglar = baglar(belge(baytlar("<base href='/d/'><base href='/e/'><a>x</a><a href='x?a&amp;b'>y</a><a href='data:z'></a><a href='#e'>")),taban);
+    eğer dizi_boyut(r.liste) != 2 veya r.tani != 1 { ver 2; }
+    eğer değil metin_esit(r.liste[0].adres,"https://ornek.test/d/x?a&b") veya değil metin_esit(r.liste[1].adres,"https://ornek.test/d/#e") { ver 3; }
+    ver 0;
+}

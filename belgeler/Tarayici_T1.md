@@ -63,6 +63,7 @@ sayılır. Çağıran kısmi belgeyi gösterip göstermemeye karar verir.
 | ESLEME | 256 | Bir zincirde düğüm denemesi |
 | OLCU | 16384 | Sayısal büyüklük |
 | STIL_IS | 65536 | Yazar kuralı ve düğüm çifti |
+| URL_BOY | 2048 | URL baytı |
 
 ## Bilinen eksikler
 
@@ -102,3 +103,13 @@ son düğümün 13 alanını üretir. HTML 59001 ve CSS 59002 tohumlarıyla
 kaynak DOM indisini, türü ve genişliği yazar. Kök ebeveyni -1.
 display:none tüm alt ağacı gizler. Henüz anonim blok, satır
 kırma, geometri hesabı veya çizim yoktur.
+
+## Bağlantı listesi
+
+`baglanti.baglar` belgeyi ve HTTP(S) tabanını alır. İlk base[href]
+ve her a[href] için `adres_coz` kullanılır. Sonuç DOM indisi ve
+mutlak adres içerir. Kabul edilmeyen adresler tanıya eklenir.
+Yol, sorgu, parça, //sunucu, nokta ve kodlanmış nokta parçaları
+desteklenir. Girdi boşluksuz ASCII olmalı. Kullanıcı bilgisi,
+ters bölü, IDNA ve HTTP(S) dışı şemalar desteklenmez. URL çözümü
+bir bağlantı açmaz veya bağlantı izni vermez.

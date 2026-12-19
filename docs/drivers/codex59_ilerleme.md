@@ -144,3 +144,8 @@ bir T1 başarı satırı kaldırılınca teslim kontrolü reddetti.
 
 İki araçta yedi kutu, gizli alt ağaç, yüzde genişlik, blok/satır içi
 ve gizli kök doğrulandı. Gizli ata kontrolünü atlayan mutasyon rc 1.
+
+## Ek2 · Bağlantı listesi ve göreli URL · 03.16
+
+İki araçla 19 URL ve base/bağlantı listesi geçti. 11 ortak örneği
+urljoin ile çapraz denetledim. Üst dizine çıkışı kaldırmak rc 1.

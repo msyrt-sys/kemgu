@@ -1,0 +1,134 @@
+// WHATWG URL, özel http(s) adresleri. Çözümleme G/Ç yapmaz.
+kullan drivers::ag::http::{ HttpUrl, http_url_tls };
+kullan test::kullanici::tarayici::sinir::{ URL_BOY };
+kullan test::kullanici::tarayici::css::{ kucuk };
+kullan test::kullanici::tarayici::dom::{ Belge, biri };
+kullan test::kullanici::tarayici::html::{ bul, nitelik };
+
+genel yapı Baglanti { genel no: tam32; genel adres: metin; }
+genel yapı Baglar { genel liste: Dizi<Baglanti>; genel tani: tam32; }
+
+işlev bulgu(s: metin, c: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) ve (metin_bayt(s,i) olarak tam32) != c { i = i+1; }
+    ver i;
+}
+işlev kalan(s: metin, i: tam32) -> metin {
+    ver metin_kes(s,i,metin_uzunluk(s)-i);
+}
+işlev kok(u: HttpUrl) -> metin {
+    değişken sema: metin = "http://";
+    eğer u.tls { sema = "https://"; }
+    değişken ad: metin = kucuk(u.ad);
+    eğer metin_bayt(u.yetkili,0) == 91 { ad = metin_birlestir("[",metin_birlestir(ad,"]")); }
+    eğer (u.tls ve u.port != 443) veya (değil u.tls ve u.port != 80) {
+        ad = metin_birlestir(ad,metin_birlestir(":",tam_metin(u.port)));
+    }
+    ver metin_birlestir(sema,ad);
+}
+
+işlev sadelestir(yol: metin) -> metin {
+    değişken n: tam32 = bulgu(yol,63);
+    değişken s: metin = "";
+    değişken i: tam32 = 1;
+    iken i <= n {
+        değişken bas: tam32 = i;
+        iken i < n ve metin_bayt(yol,i) != 47 { i = i+1; }
+        değişken parca: metin = metin_kes(yol,bas,i-bas);
+        değişken nokta: metin = "";
+        eğer i-bas <= 6 { nokta = kucuk(parca); }
+        değişken geri: mantıksal = biri(nokta,".. .%2e %2e. %2e%2e");
+        eğer geri veya biri(nokta,". %2e") {
+            eğer geri ve metin_uzunluk(s) > 0 {
+                değişken j: tam32 = metin_uzunluk(s)-1;
+                iken j > 0 ve metin_bayt(s,j) != 47 { j = j-1; }
+                s = metin_kes(s,0,j);
+            }
+            eğer i == n { s = metin_birlestir(s,"/"); }
+        } değilse { s = metin_birlestir(s,metin_birlestir("/",parca)); }
+        i = i+1;
+    }
+    ver metin_birlestir(s,kalan(yol,n));
+}
+
+işlev mutlak(s: metin) -> metin {
+    eşleş http_url_tls(s) {
+        hata(e) => { ver ""; }
+        tamam(u) => {
+            değişken adres: metin = metin_birlestir(kok(u),sadelestir(u.yol));
+            ver metin_birlestir(adres,kalan(s,bulgu(s,35)));
+        }
+    }
+}
+işlev uygun_url(s: metin) -> mantıksal {
+    eğer metin_uzunluk(s) > URL_BOY { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken c: tam32 = (metin_bayt(s,i) olarak tam32)&255;
+        eğer c <= 32 veya c >= 127 veya c == 92 { ver yanlış; }
+        i = i+1;
+    }
+    ver doğru;
+}
+
+işlev cozum(u: HttpUrl, s: metin) -> metin {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) ve metin_bayt(s,i) != 47 ve metin_bayt(s,i) != 35 ve metin_bayt(s,i) != 63 {
+        eğer metin_bayt(s,i) == 58 {
+            eğer i > 5 { ver ""; }
+            ver mutlak(metin_birlestir(kucuk(metin_kes(s,0,i)),kalan(s,i)));
+        }
+        i = i+1;
+    }
+    değişken temel: metin = kok(u);
+    değişken c: tam32 = metin_bayt(s,0) olarak tam32;
+    eğer c == 47 {
+        eğer metin_bayt(s,1) == 47 {
+            eğer u.tls { ver mutlak(metin_birlestir("https:",s)); }
+            ver mutlak(metin_birlestir("http:",s));
+        }
+        ver mutlak(metin_birlestir(temel,s));
+    }
+    değişken son: tam32 = bulgu(u.yol,63);
+    eğer c == 35 veya c == 0 { son = metin_uzunluk(u.yol); }
+    değilse eğer c != 63 {
+        iken son > 0 ve metin_bayt(u.yol,son-1) != 47 { son = son-1; }
+    }
+    ver mutlak(metin_birlestir(temel,metin_birlestir(metin_kes(u.yol,0,son),s)));
+}
+
+genel işlev adres_coz(taban: metin, s: metin) -> metin {
+    eğer değil uygun_url(taban) veya değil uygun_url(s) { ver ""; }
+    eşleş http_url_tls(taban) {
+        hata(e) => { ver ""; }
+        tamam(u) => {
+            değişken al: metin = cozum(u,s);
+            eğer metin_uzunluk(al) > URL_BOY { ver ""; }
+            ver al;
+        }
+    }
+}
+
+genel işlev baglar(d: Belge, taban: metin) -> Baglar {
+    değişken a: Dizi<Baglanti> = [];
+    değişken r: Baglar = Baglar { liste:a, tani:0 };
+    değişken secildi: mantıksal = yanlış;
+    için x: d.agac {
+        eğer değil secildi ve metin_esit(x.et.ad,"base") ve bul(x.et,"href") >= 0 {
+            secildi = doğru;
+            değişken adres: metin = adres_coz(taban,nitelik(x.et,"href"));
+            eğer metin_esit(adres,"") { r.tani = r.tani+1; }
+            değilse { taban = adres; }
+        }
+    }
+    değişken i: tam32 = 0;
+    için x: d.agac {
+        eğer metin_esit(x.et.ad,"a") ve bul(x.et,"href") >= 0 {
+            değişken adres: metin = adres_coz(taban,nitelik(x.et,"href"));
+            eğer metin_esit(adres,"") { r.tani = r.tani+1; }
+            değilse { dizi_ekle(a,Baglanti { no:i, adres:adres }); }
+        }
+        i = i+1;
+    }
+    ver r;
+}

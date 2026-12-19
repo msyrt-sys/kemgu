@@ -14,3 +14,4 @@ genel sabit SECICI: tam32 = 32;
 genel sabit ESLEME: tam32 = 256;
 genel sabit OLCU: tam32 = 16384;
 genel sabit STIL_IS: tam32 = 65536;
+genel sabit URL_BOY: tam32 = 2048;
