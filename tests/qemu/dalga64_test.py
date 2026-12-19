@@ -148,5 +148,24 @@ class Acilis(unittest.TestCase):
                         dene(*[(651, 651, 2)]*3)
 
 
+class Sayfa(unittest.TestCase):
+    def test_harita(self):
+        import struct
+        from smp_sayfa import kullanilabilir, esle
+        def kayit(tur, ilk, n, bayrak=0):
+            return struct.pack("<IIQQQQ8x", tur, 0, ilk*4096, 0, n, bayrak)
+        ham = kayit(7, 255, 8) + kayit(4, 263, 2) + kayit(3, 265, 1, 1 << 63) + kayit(5, 261, 1)
+        uygun = kullanilabilir(ham, 48, [(257*4096+1, 258*4096)])
+        self.assertEqual(uygun, {256, 258, 259, 260, 262, 263, 264})
+        esle(uygun, bytes([3]), {256, 258}, 5)
+        esle(uygun | {266}, bytes([3]), {256, 258}, 6)
+        with self.assertRaises(AssertionError):
+            esle(uygun, bytes([7]), {256, 258}, 4)
+        with self.assertRaises(AssertionError):
+            esle(uygun, bytes([5]), {256, 258}, 5)
+        with self.assertRaises(AssertionError):
+            kullanilabilir(ham[:-1], 48, [])
+
+
 if __name__ == "__main__":
     unittest.main()

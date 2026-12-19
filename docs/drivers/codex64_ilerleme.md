@@ -23,3 +23,11 @@ Bölüm test komutu `make -f tests/drivers/Makefile.drivers test-dalga64`. Sayı
 - **8** · 640×480 karşılaştırma, 15 tur medyan. Tek fark 42,88→4,45 ms, tam fark 45,34→4,89 ms, eşit kare 4,45→3,51 ms. Mavi kanalı çıkarınca fark testi rc=1. ARM önkoşulunda 5 üst bellek bildirimi 7. bölümün 1 GiB yapılandırmasına ait · Seçici 7 hedef, rc=0 · 19.06
 
 - **9** · 219 kök, en uzun bağımlılık zinciri. 14 koşucu testi. Zincir hesaptan silindiğinde seri ve paralel sırası yanlış, rc=1 · Seçici 5 hedef, rc=0 · 19.08
+
+- **10** · Çekişmede bir yeniden ölçüm sınırı. İkinci tekrara izin verilince test rc=1. C ve self-host 0/1, eşik 650 ms · Seçici 6 hedef, rc=0 · 19.37
+
+## Ara tam takım 10
+
+`make -k -j10 --output-sync=target test_tumu_olcum` · 299ef93e · rc=0. 265 ölçülen kapı, 24 dk 27 sn, toplam 3 sa 29 dk 46 sn, yeni geçici dizin 0. Önceki 264 kapı, 24 dk 09 sn, 3 sa 40 dk 39 sn. Ek süre satırı soğuk ağaçta UART derlemesi. 18 büyük harfli ATLANDI izi, 45 büyük/küçük harf duyarsız eşleşme (iç testler, mimari, RAM, MMIO ve açıklama satırları dahil). Önceki ölçümdeki bütün kapılar var. C ve self-host yeniden ölçüm 0/1. 8.708 kullanıcı ELF isabeti, 16 derleme.
+
+Disk 1.274,31→221,0 sn, bootstrap checker 1.274,29→241,2 sn başlangıç. Kapı toplamı 653 sn düştü. Duvar 18 sn uzadı. Yerel geçmişi olmayan ilk koşuda ARM ağ tahmini 22,52 sn kaldığından 419,81 sn süren iş 1.047,67’de başladı. Bu ölçüm tek başına takım hızlanması göstermiyor.
