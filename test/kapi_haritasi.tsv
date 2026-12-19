@@ -72,6 +72,7 @@ tests/qemu/acilis_suresi.py	calistir_acilis_karar calistir_bm_x86_acilis_suresi
 tools/kosucu/rapor.py	calistir_kapi_butcesi calistir_kapi_secici
 tests/qemu/smp_sayfa.py	calistir_bm_x86_smp_bellek calistir_bm_x86_kabuk_tahliye
 tests/qemu/surec_kahin.py	calistir_bm_x86_smp_bellek calistir_bm_x86_kabuk_tahliye calistir_bm_x86_surec
+tools/kosucu/bellek.tsv	calistir_kapi_butcesi
 tools/kosucu/sureler.tsv	calistir_kapi_butcesi calistir_kapi_secici
 tests/qemu/fat_yazici.py	calistir_bm_x86_uefi calistir_bm_x86_dosyalar_bolum_c_gezgin calistir_bm_x86_dosyalar_bolum_self_gezgin
 tests/qemu/surec_imaj.py	calistir_bm_x86_surec calistir_bm_x86_belge15
