@@ -1,0 +1,50 @@
+kullan test::kullanici::tarayici::kaynak::{ baytlar };
+kullan test::kullanici::tarayici::dom::{ belge, Belge };
+kullan test::kullanici::tarayici::css::{ css };
+kullan test::kullanici::tarayici::stil::{ hesapla };
+kullan test::kullanici::tarayici::yerlesim::{ yerles, Plan };
+kullan test::kullanici::tarayici::butce::{ PUNTO, GLIF, BOY };
+kullan test::kullanici::tarayici::sinir::{ DUGUM };
+
+işlev dene(h: metin, s: metin, en: tam32, tani: mantıksal) -> tam32 {
+    değişken d: Belge = belge(baytlar(h));
+    değişken p: Plan = yerles(d,hesapla(d,css(baytlar(s))),en);
+    eğer p.adim > 3*DUGUM veya p.boy > BOY veya dizi_boyut(p.harf) > GLIF { ver 1; }
+    eğer tani ve p.tani == 0 { ver 2; }
+    için a: p.satir {
+        eğer a.x < 0 veya a.x+a.g > en veya a.y < 0 veya a.y+a.h > p.boy { ver 3; }
+    }
+    için g: p.harf {
+        eğer g.alan.h > PUNTO+1 veya g.alan.x < 0 veya g.alan.x+g.alan.g > en { ver 4; }
+    }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken uzun: metin = "a";
+    değişken derin: metin = "<div>";
+    iken metin_uzunluk(uzun) < 32768 { uzun = metin_birlestir(uzun,uzun); }
+    iken metin_uzunluk(derin) < 500 { derin = metin_birlestir(derin,derin); }
+    eğer dene(uzun,"",8,doğru) != 0 { ver 5; }
+    eğer dene(derin,"",23,doğru) != 0 { ver 6; }
+    eğer dene("abc","body{font-size:16384px}",200,doğru) != 0 { ver 7; }
+    eğer dene("abc","body{margin:-1px}",200,doğru) != 0 { ver 8; }
+    değişken tohum: tam64 = 60003;
+    değişken parca: Dizi<metin> = ["<div>","</div>","<p>","<li>","<a href='/'>","longword","&#10;"," ","<i>","<br>","</i>","<b hidden>","<pre>","ø","<ul>","</p>"];
+    değişken stil: Dizi<metin> = ["","p{margin:16384%}","div{padding:300%}","li{font-size:16384px}","i{display:inline-block;width:23px}","a{display:block}","body{white-space:nowrap}","b{border:thick}"];
+    değişken i: tam32 = 0;
+    iken i < 5000 {
+        değişken h: metin = "";
+        değişken j: tam32 = 0;
+        iken j <= i%19 {
+            tohum = (tohum*48271)%2147483647;
+            h = metin_birlestir(h,parca[(tohum%16) olarak tam32]);
+            j = j+1;
+        }
+        değişken rc: tam32 = dene(h,stil[i%8],i%257,yanlış);
+        eğer rc != 0 { yazdir_tam(i); yazdir_metin(h); ver rc; }
+        i = i+1;
+    }
+    yazdir_tam(i);
+    ver 0;
+}

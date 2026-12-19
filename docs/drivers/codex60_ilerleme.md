@@ -23,3 +23,7 @@ Python ile üç kardeşin 5³ görünümünün tümü üretildi. dalga60-kutu ik
 ## 4 · Satır yerleşimi · 06.18
 
 54 satır dökümü iki derleyicide geçti. normal, pre, nowrap, üç hizalama, üç punto ve iki ağırlık. Kalın satıra fazladan piksel mutasyonu çıkış 3. İlk karşılaştırmada nowrap taşmasında yarım boşluk ölçüldü, düzeltildi.
+
+## 5 · Sınırlar · 06.19
+
+60003 tohumu ile 5.000 sayfa ve dört uç durum, C ve self-host geçti. Font sınırını 20 piksel aşan mutasyon çıkış 7 verdi. test-dalga60 beş program geçti.

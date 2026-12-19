@@ -3119,3 +3119,8 @@ test-drivers: test-dalga60
 test-dalga60: dalga60-kutu
 dalga60-kutu:
 	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t2_,$(addsuffix _test.kem,agac kutu))
+
+.PHONY: dalga60-yerlesim
+test-dalga60: dalga60-yerlesim
+dalga60-yerlesim:
+	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t2_,$(addsuffix _test.kem,blok satir sinir))
