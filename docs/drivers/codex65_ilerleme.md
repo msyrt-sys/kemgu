@@ -1,0 +1,7 @@
+# Dalga 65 ilerleme günlüğü
+
+19 Aralık, 21.11, Spark aarch64. Başlangıç b3fc0206. Hedef x86_64 QEMU TCG.
+Bölüm komutları için `make -f tests/drivers/Makefile.drivers` kullanıldı.
+Her seçici önceki bölümün son commit'ini taban alır.
+
+- **1** · dalga65-ses rc=0. C ve self-host, 44.100 ve 48.000 Hz, her birinde 24.001 stereo çerçeve birebir. Kısa RIFF reddedildi. Bit 14 temizlenince SDnFMT denetimi rc=1.

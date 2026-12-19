@@ -3316,3 +3316,10 @@ test-drivers: test-dalga64
 test-dalga64:
 	+@$(MAKE) -f Makefile $(KEMGU) build/codegen$(EXE)
 	@python3 -B tests/qemu/dalga64_test.py -v
+
+.PHONY: test-dalga65 dalga65-ses _dalga65-ses
+test-dalga65: dalga65-ses
+dalga65-ses:
+	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga65-ses
+_dalga65-ses: $(X86_KAHIN_ON)
+	@for d in kemgu codegen; do python3 -B tests/drivers/ses/dalga65.py build/$$d || exit $$?; done

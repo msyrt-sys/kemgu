@@ -8492,7 +8492,13 @@ sabit HDA_PCM_DONEM: tam32=2048;
 sabit HDA_PCM_YUVA: tam32=4;
 sabit HDA_PCM_SAYFA: tam32=9; // Halkalar/BDL için bir, her PCM yuvası için iki sayfa.
 
-işlev hda_codec_cal(h: &değişken HdaHalkalar, c: HdaCodec) -> mantıksal {
+işlev hda_bicim(hiz: tam32) -> tam32 {
+    // SDnFMT bit 14 ve DAC biçimi aynı örnek saatini seçer.
+    eğer hiz==44100 { ver HDA_PCM_BICIM|16384; }
+    ver HDA_PCM_BICIM;
+}
+
+işlev hda_codec_cal(h: &değişken HdaHalkalar, c: HdaCodec, hiz: tam32) -> mantıksal {
     değişken codec: tam32=c.adres;
     değişken pin: tam32=c.yol.pin;
     değişken dac: tam32=c.yol.cevirici;
@@ -8516,7 +8522,7 @@ işlev hda_codec_cal(h: &değişken HdaHalkalar, c: HdaCodec) -> mantıksal {
     değişken d: HdaDugum=dizi_al(c.agac,pin-c.ilk);
     eğer (d.pin&65536)!=0 ve hda_komut(h,codec,pin,1804,2)<0 { ver yanlış; }
     ver hda_komut(h,codec,pin,1799,64)>=0 ve
-        hda_komut(h,codec,dac,512,HDA_PCM_BICIM)>=0 ve
+        hda_komut(h,codec,dac,512,hda_bicim(hiz))>=0 ve
         hda_komut(h,codec,dac,1798,16)>=0;
 }
 
@@ -8552,7 +8558,7 @@ işlev hda_msi_kapat(m: HdaMsi) {
     kesme_birak(m.vektor);
 }
 
-yapı HdaPcm { veri: Dizi<dtam8>; bas: tam32; cerceve: tam32; kanallar: tam32; bit: tam32; duzey: tam32; }
+yapı HdaPcm { hiz: tam32; veri: Dizi<dtam8>; bas: tam32; cerceve: tam32; kanallar: tam32; bit: tam32; duzey: tam32; }
 işlev hda_pcm_ornek(p: HdaPcm, ofset: tam32) -> tam32 {
     değişken s: tam32=0;
     eğer p.bit==8 { s=(oku_u8(p.veri,ofset)-128)*256; }
@@ -8614,7 +8620,7 @@ işlev hda_akis_srst(sd: tam64) -> mantıksal {
     ver doğru;
 }
 
-işlev hda_akis_bdl_kur(sd: tam64,dma: tam64) -> tam64 {
+işlev hda_akis_bdl_kur(sd: tam64,dma: tam64,hiz: tam32) -> tam64 {
     // İlk sayfanın son 1 KiB'ı BDL, sonraki sayfalar dört PCM dönemidir.
     değişken bdl: tam64=dma+3072;
     değişken pcm: tam64=dma+4096;
@@ -8628,7 +8634,7 @@ işlev hda_akis_bdl_kur(sd: tam64,dma: tam64) -> tam64 {
     kem_mmio_yaz32(sd+24,bdl&4294967295); kem_mmio_yaz32(sd+28,bdl>>32);
     kem_mmio_yaz32(sd+8,(HDA_PCM_YUVA*8192) olarak tam64);
     kem_mmio_yaz16(sd+12,HDA_PCM_YUVA-1);
-    kem_mmio_yaz16(sd+18,HDA_PCM_BICIM);
+    kem_mmio_yaz16(sd+18,hda_bicim(hiz));
     kem_fiz_yaz8(sd+3,28);
     kem_fiz_yaz8(sd+2,16);
     ver pcm;
@@ -8636,7 +8642,7 @@ işlev hda_akis_bdl_kur(sd: tam64,dma: tam64) -> tam64 {
 
 işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, m: HdaMsi, p: HdaPcm) -> sonuç<mantıksal,metin> {
     eğer değil hda_akis_reset(sd) { ver hata("HDA akis sifirlama zaman asimi"); }
-    değişken pcm: tam64=hda_akis_bdl_kur(sd,dma);
+    değişken pcm: tam64=hda_akis_bdl_kur(sd,dma,p.hiz);
     değişken i: tam32=0;
     iken i<HDA_PCM_YUVA {
         hda_donem_doldur(p,pcm+(i olarak tam64)*8192,i);
@@ -8648,7 +8654,7 @@ işlev hda_pcm_akis(bar: tam64, sd: tam64, no: tam32, dma: tam64, m: HdaMsi, p: 
     kem_fiz_yaz8(sd,6);
     değişken tamamlanan: tam32=0;
     değişken son: tam32=(p.cerceve+HDA_PCM_DONEM-1)/HDA_PCM_DONEM+2;
-    değişken bitis: tam64=kem_tik_oku()+((p.cerceve olarak tam64)/480)+150;
+    değişken bitis: tam64=kem_tik_oku()+((p.cerceve olarak tam64)*100/(p.hiz olarak tam64))+150;
     iken tamamlanan<son {
         değişken olay: tam64=kem_mmio_oku64(m.sayac)-once;
         eğer olay>(tamamlanan+1) olarak tam64 { ver hata("HDA PCM donem kaybi"); }
@@ -8679,7 +8685,7 @@ işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
         sonuc=hata("HDA PCM cikisi yok");
         eğer ((gcap>>12)&15)>0 {
             eşleş hda_codec_ara(&değişken h,yanlış,yanlış) { hiç=>{} değer(c)=>{
-                eğer hda_codec_cal(&değişken h,c) {
+                eğer hda_codec_cal(&değişken h,c,p.hiz) {
                     sd=bar+128+32*(no olarak tam64);
                     eşleş hda_msi_ac(bdf,sd+3) {
                         hiç=>{sonuc=hata("HDA MSI bulunamadi");}
@@ -8969,9 +8975,9 @@ işlev ses_pcm_cal(b: Dizi<dtam8>,bas: tam32,cerceve: tam32,kanallar: tam32,bit:
         (bit!=8 ve bit!=16) veya hiz<8000 veya hiz>48000 veya duzey<0 veya duzey>100 { ver hata("PCM bicimi veya siniri"); }
     değişken adim: tam32=kanallar*(bit/8);
     eğer bas<0 veya bas>dizi_boyut(b) veya cerceve>(dizi_boyut(b)-bas)/adim { ver hata("PCM verisi"); }
-    eğer hiz==48000 {
+    eğer hiz==48000 veya hiz==44100 {
         eşleş pci_uygun_aygit(PCI_HDA) { hata(e)=>{} tamam(bdf)=>{
-            değişken p: HdaPcm=HdaPcm {veri:b,bas:bas,cerceve:cerceve,kanallar:kanallar,bit:bit,duzey:duzey};
+            değişken p: HdaPcm=HdaPcm {hiz:hiz,veri:b,bas:bas,cerceve:cerceve,kanallar:kanallar,bit:bit,duzey:duzey};
             eşleş hda_pcm_cal(bdf,p) {
                 tamam(ok)=>{ver tamam(ok);}
                 hata(e)=>{
@@ -9119,7 +9125,7 @@ işlev muzik_hda_baslat(bdf: tam32,p: HdaPcm,hiz: tam32,ses: tam32) -> seçimlik
                 hiç=>{}
                 değer(c)=>{
                     sd=bar+128+32*(no olarak tam64);
-                    eğer hda_codec_cal(&değişken h,c) ve hda_akis_reset(sd) {
+                    eğer hda_codec_cal(&değişken h,c,48000) ve hda_akis_reset(sd) {
                         eşleş hda_msi_ac(bdf,sd+3) {
                             hiç=>{}
                             değer(m)=>{
@@ -9309,7 +9315,7 @@ işlev ks_muzik_yukle(ham: tam64) {
                             tamam(w)=>{
                                 değişken n: tam32=w.boy/(w.kanallar*(w.bit/8));
                                 eğer n>0 ve n<=524288 ve w.hiz>=8000 ve w.hiz<=48000 {
-                                    değişken p: HdaPcm=HdaPcm {veri:b,bas:w.bas,cerceve:n,kanallar:w.kanallar,bit:w.bit,duzey:100};
+                                    değişken p: HdaPcm=HdaPcm {hiz:w.hiz,veri:b,bas:w.bas,cerceve:n,kanallar:w.kanallar,bit:w.bit,duzey:100};
                                     eşleş pci_uygun_aygit(PCI_HDA) {
                                         hata(e)=>{}
                                         tamam(bdf)=>{ks_muzik_yaz(muzik_hda_baslat(bdf,p,w.hiz,(*y).ses));}

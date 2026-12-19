@@ -1,0 +1,69 @@
+"""Gerçek QEMU HDA üzerinde bağımsız örnek ve yazmaç denetimi."""
+from io import BytesIO
+from pathlib import Path
+import struct
+import sys
+import wave
+
+from dalga44_hda_qemu import mmio, qemu_pty, uefi_komutu, SeriKosucu, usb_hazirla
+from calisma_dizini import calisma_dizini
+from dalga43_surec import CEKIRDEK, cekirdek_derle
+
+
+def dalga(hiz, pcm):
+    b = BytesIO()
+    with wave.open(b, 'wb') as w:
+        w.setparams((2, 2, hiz, 0, 'NONE', ''))
+        w.writeframes(pcm)
+    return b.getvalue()
+
+
+def dogrula(yol, hiz, pcm):
+    with wave.open(str(yol)) as w:
+        assert w.getparams()[:3] == (2, 2, hiz)
+        ham = w.readframes(w.getnframes())
+    ilk = ham.find(pcm[:128])
+    assert ilk >= 0 and ilk % 4 == 0 and not any(ham[:ilk]), (ilk, len(ham))
+    assert ham[ilk:ilk+len(pcm)] == pcm, 'PCM örnek farkı'
+    assert not any(ham[ilk+len(pcm):]), 'sonda yinelenen dönem'
+    print(hiz, len(pcm)//4, 'stereo çerçeve, fark 0, gecikme', ilk//4, flush=True)
+
+
+def deney(w, hiz, msi='on'):
+    # İki ayrı doğrusal dizi. Tam halkadan uzun ve son dönemi kısmi.
+    n = 24001
+    pcm = b''.join(struct.pack('<hh', (i*71+1)%30001-15000, (i*53)%32003-16000) for i in range(n))
+    esp, _ = usb_hazirla(w, {}, dosyalar={'ses.wav': dalga(hiz, pcm), 'kisa.wav': b'RIFF'})
+    yol = w / f'{hiz}-{msi}.wav'
+    komut = uefi_komutu(w) + [
+        '-no-reboot', '-nic', 'none', '-device', 'qemu-xhci,id=x',
+        '-drive', f'file={esp.disk},if=none,id=boot,format=raw',
+        '-device', 'usb-storage,bus=x.0,drive=boot,bootindex=1',
+        '-audiodev', f'wav,id=s,path={yol},out.frequency={hiz},out.channels=2,out.format=s16',
+        '-device', f'intel-hda,id=h,msi={msi}', '-device', 'hda-output,audiodev=s']
+    with qemu_pty(w, komut) as (p, q, hedef):
+        with yol.with_suffix('.jsonl').open('w', encoding='utf-8') as log, SeriKosucu(hedef, log) as c:
+            q.call('cont')
+            c.bekle()
+            kok = '/diskler/usb0p2/veri/'
+            assert b'HATA WAV' in c.komut('cal '+kok+'kisa.wav')
+            sonuc = c.komut('cal '+kok+'ses.wav', sure=18)
+            assert f'CAL PCM cerceve {n}\n'.encode() in sonuc, sonuc[-600:]
+            h, = [d for b in q.call('query-pci') for d in b['devices'] if d.get('qdev_id') == 'h']
+            bar = next(r['address'] for r in h['regions'] if r['bar'] == 0)
+            sd = bar + 128 + (mmio(q, bar, 'h') >> 8 & 15)*32
+            assert mmio(q, sd, 'b') & 3 == 0 and not mmio(q, bar+32, 'w')
+            assert mmio(q, sd+8, 'w') == 4*8192 and mmio(q, sd+12, 'h') == 3
+            assert mmio(q, sd+18, 'h') == (0x4011 if hiz == 44100 else 0x11)
+            assert 0 < mmio(q, sd+4, 'w') < 4*8192
+        q.call('quit')
+        assert p.wait(timeout=10) == 0
+    dogrula(yol, hiz, pcm)
+
+
+if __name__ == '__main__':
+    with calisma_dizini(prefix='ses65-') as tmp:
+        w = Path(tmp)
+        cekirdek_derle(w, sys.argv[1], CEKIRDEK)
+        deney(w, 44100)
+        deney(w, 48000)
