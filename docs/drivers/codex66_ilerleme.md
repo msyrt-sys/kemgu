@@ -1,7 +1,11 @@
 # Dalga 66 ilerleme günlüğü
 
-Başlangıç 54121cff, aarch64. Her bölümde önceki bölümün son commit'i
-üzerinden `make test_secili TABAN=…` ve `make -f tests/drivers/Makefile.drivers test-dalga66`.
+Başlangıç 54121cff, aarch64, 19 Aralık 23.19. Her bölümde
+önceki bölümün son commit'i üzerinden `make test_secili TABAN=…`.
+Sürücü hedeflerinde `make -f tests/drivers/Makefile.drivers` kullanıldı.
+1–3, 6, 10–12 ve durum sorgusunda `test-dalga66`, 4–5 ve 7–9'da
+`dalga66-ilkel` çalıştı. Belge ve hibrit deneylerin kapıları ayrıca
+belirtilmiştir. Saatler İstanbul yerel saatidir.
 
 ## 1. Ortak ChaCha20-Poly1305
 
@@ -80,3 +84,18 @@ Yeniden üretim aynı USB dizininde reddedildi. Üretici her 16 baytlık
 donanım örneğinden sonra geçici alanı bırakır. Akış yanıtındaki etiket
 de tam taramalı karşılaştırmadan geçer.
 Seçici 14 hedef, rc=0 · 00.52
+
+## Ara tam takım 10
+
+`5ff3bf79` üzerinde `make -k -j10 --output-sync=target test_tumu_olcum`
+20 Aralık 00.52.07–01.35.32 arasında çalıştı. 43 dk 25 sn duvar,
+3 sa 34 dk 05 sn kapı toplamı. 264 kapı, 263 başarılı, rc=2.
+Yeni geçici dizin 0. Günlükte 18 büyük harfli ATLANDI, harf
+duyarsız 46 satır. ARM ağ, x86 boru ve çekirdek önbelleği süre
+bütçelerini aştı.
+
+Tek hata `calistir_kapi_yuzey` oldu. Üretilen belgede
+`tests/drivers/gizli` satırı eksikti. `python3 tools/kapi/yuzey_haritasi.py --yaz`
+sonrası `make calistir_kapi_yuzey` tek başına rc=0, 2076 .kem dosyası.
+Bu dizinin seçimine yüzey denetimi de eklendi. İkinci tam takım
+birleşme sonrasına ayrıldı.
