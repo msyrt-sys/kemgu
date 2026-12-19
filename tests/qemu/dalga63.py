@@ -36,6 +36,15 @@ def pci(w):
         print('QMP yüksek BAR', yuksek, flush=True)
         assert (0x108, False, False) in yuksek
         assert any(pref and kopru for _, pref, kopru in yuksek)
+        ses, = [a for a in agac if a.get('qdev_id') == 'h']
+        bar = ses['regions'][0]['address']
+        def oku(ofs, boy):
+            # Fiziksel yazmaçları QMP üzerinden konuktan bağımsız oku.
+            s = q.call('human-monitor-command', {'command-line': f'xp /1{boy}x {bar+ofs:#x}'})
+            return int(s.rsplit(':', 1)[1], 16)
+        assert oku(8, 'w') & 1 and oku(14, 'h') & 1
+        assert not (oku(76, 'b') | oku(92, 'b')) & 2
+        assert 0 < oku(72, 'h') == oku(88, 'h') & 255
         c.shutdown()
     satirlar = icerik(Fat(usb[0].read()), 'efi/kemgu/donanim.txt').decode().splitlines()
     for a in agac:

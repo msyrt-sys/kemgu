@@ -14,3 +14,7 @@ QMP ve ESP ile iki x86 derleyicisi geçti. ARM64 iki derleyicide yüksek ve dü�
 ## 3 · 16.13
 
 Kılavuz ve yardım dizini yenilendi. İki çekirdeğin ESP raporu QMP ile karşılaştırıldı. Yüksek yerine düşük yazınca 0xc040004000 için rc 1.
+
+## 4 · 16.14
+
+Linux eşlemesi uygulamadan önce yazıldı. Yerel Linux başlıkları kullanıldı, tam kaynak yok. CRST, STATESTS ve durdurulmuş halka işaretçileri iki QEMU turunda doğrulandı. CORB kapalı mutasyonu rc 1.

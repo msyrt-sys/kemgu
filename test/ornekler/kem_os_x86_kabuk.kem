@@ -8058,24 +8058,34 @@ işlev kd_gzip_komut(d: &değişken KabukDisk,arg: metin,sikistir: mantıksal) -
 yapı HdaHalkalar { bar: tam64; dma: tam64; corb: tam32; rirb: tam32; bitis: tam64; }
 yapı HdaCodec { adres: tam32; kimlik: tam64; grup: tam32; ilk: tam32; agac: Dizi<HdaDugum>; yol: HdaYol; }
 
+// CORB ve RIRB kapandıktan sonra DMA sayfası yeniden kullanılabilir.
+işlev hda_halkalari_durdur(bar: tam64) -> mantıksal {
+    kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
+    kem_dma_bariyeri();
+    değişken i: tam32=0;
+    iken i<1000 {
+        eğer ((kem_fiz_oku8(bar+76)|kem_fiz_oku8(bar+92))&2)==0 { ver doğru; }
+        kem_bekle_us(10); i=i+1;
+    }
+    ver yanlış;
+}
 işlev hda_reset(bar: tam64) -> mantıksal {
     ver hda_reset_sinirli(bar,0);
 }
 işlev hda_reset_sinirli(bar: tam64,bitis: tam64) -> mantıksal {
+    kem_mmio_yaz32(bar+32,0);
+    eğer değil hda_halkalari_durdur(bar) { ver yanlış; }
     değişken durum: tam64=0;
     iken durum<=1 {
-        kem_mmio_yaz32(bar+8,durum);
+        kem_mmio_yaz32(bar+8,(kem_mmio_oku32(bar+8)&4294967294)|durum);
         değişken son: tam64=kem_tik_oku()+10;
         iken (kem_mmio_oku32(bar+8)&1)!=durum {
             eğer kem_tik_oku()>=son veya surucu_init_asim(bitis) { ver yanlış; }
             kem_bekle_us(10);
         }
         // Intel HDA §4.1: reset sonrasında codec bağlantı bildirimi için giriş zamanı.
-        değişken bekle: tam64=kem_tik_oku()+2;
-        iken kem_tik_oku()<bekle {
-            eğer surucu_init_asim(bitis) { ver yanlış; }
-            kem_bekle_us(100);
-        }
+        eğer durum==0 { kem_bekle_us(500); } değilse { kem_bekle_us(1000); }
+        eğer surucu_init_asim(bitis) { ver yanlış; }
         durum=durum+1;
     }
     ver doğru;
@@ -8272,9 +8282,7 @@ işlev hda_codec_oku(bar: tam64,
             }
         }
     }
-    kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
-    kem_dma_bariyeri();
-    eğer ((kem_fiz_oku8(bar+76)|kem_fiz_oku8(bar+92))&2)!=0 { ver hata("HDA DMA durdurulamadi"); }
+    eğer değil hda_halkalari_durdur(bar) { ver hata("HDA DMA durdurulamadi"); }
     uefi_surec_iade(dma,1);
     eğer surucu_init_asim(bitis) { ver hata("HDA init zaman asimi"); }
     ver sonuc;
@@ -8284,6 +8292,11 @@ işlev hda_kesfet(bdf: tam32,tani: mantıksal) -> sonuç<HdaCodec,metin> {
     değişken bar: tam64=ag_pci_pencere(bdf,0,0,4096);
     eğer bar==0 { ver hata("HDA MMIO BAR eslenmedi"); }
     kem_pci_yaz16(bdf,4,kem_pci_oku16(bdf,4)|6);
+    // Comet Lake klasik HDA. TCSEL dışında PCI ve DSP ayarlarını koru.
+    eğer kem_pci_oku32(bdf,0)==0x06c88086 {
+        değişken tc: tam32=kem_pci_oku16(bdf,68);
+        eğer (tc&7)!=0 { kem_pci_yaz16(bdf,68,tc&65528); }
+    }
     değişken dma: tam64=uefi_surec_sifir_ayir(1);
     eğer dma==0 { ver hata("HDA DMA sayfasi yok"); }
     // Codec keşfinde CORB ve RIRB sayfası tek sahip üzerinden geri verilir.
@@ -8541,9 +8554,7 @@ işlev hda_pcm_sur(bdf: tam32, bar: tam64, p: HdaPcm,
             } }
         }
     }
-    kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
-    kem_dma_bariyeri();
-    eğer ((kem_fiz_oku8(bar+76)|kem_fiz_oku8(bar+92))&2)!=0 veya (sd!=0 ve (kem_fiz_oku8(sd)&2)!=0) {
+    eğer değil hda_halkalari_durdur(bar) veya (sd!=0 ve (kem_fiz_oku8(sd)&2)!=0) {
         ver hata("HDA DMA durdurulamadi");
     }
     uefi_surec_iade(dma,HDA_PCM_SAYFA);
@@ -8653,9 +8664,7 @@ işlev hda_kayit_sur(bdf: tam32,bar: tam64,veri: Dizi<dtam8>,sayfa: tam32,
             } }
         }
     }
-    kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
-    kem_dma_bariyeri();
-    eğer ((kem_fiz_oku8(bar+76)|kem_fiz_oku8(bar+92))&2)!=0 veya (sd!=0 ve (kem_fiz_oku8(sd)&2)!=0) {
+    eğer değil hda_halkalari_durdur(bar) veya (sd!=0 ve (kem_fiz_oku8(sd)&2)!=0) {
         ver hata("HDA kayıt DMA durdurulamadı");
     }
     uefi_surec_iade(dma,sayfa);
@@ -8997,9 +9006,7 @@ işlev muzik_hda_baslat(bdf: tam32,p: HdaPcm,hiz: tam32,ses: tam32) -> seçimlik
             }
         }
     }
-    kem_fiz_yaz8(bar+76,0); kem_fiz_yaz8(bar+92,0);
-    kem_dma_bariyeri();
-    eğer ((kem_fiz_oku8(bar+76)|kem_fiz_oku8(bar+92))&2)==0 { uefi_surec_iade(dma,sayfa); }
+    eğer hda_halkalari_durdur(bar) { uefi_surec_iade(dma,sayfa); }
     ver hiç;
 }
 
