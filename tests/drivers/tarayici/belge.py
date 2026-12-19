@@ -51,3 +51,24 @@ assert kod and kod == belge, (kod, belge)
 for yol in re.findall(r'!\[[^]]*\]\(([^)]+)\)', b):
     assert (Path('belgeler') / yol).is_file(), yol
 print('T4 sınır tablosu OK', len(kod))
+
+b = Path('belgeler/Tarayici_T5.md').read_text(encoding='utf-8')
+u = Path('test/kullanici/masaustu.kem').read_text(encoding='utf-8')
+def sinir_al(yol, ad):
+    s = Path('test/kullanici/tarayici', yol).read_text(encoding='utf-8')
+    return int(re.search(rf'genel sabit {ad}: tam32 = (\d+);', s)[1])
+
+
+adres = 1 + sinir_al('sinir.kem', 'URL_BOY')
+bayt = sinir_al('sinir.kem', 'BAYT')
+gecmis = sinir_al('butce.kem', 'WEB_GECMIS')
+sekme = (80 + (gecmis + 1) * adres + bayt + 7) // 8 * 8
+yuva = (160 + adres + bayt + 7) // 8 * 8
+assert '8*web_sekme_boy()+2*web_onbellek_boy()+136' in u
+for sayi in (adres, bayt, sekme, 8*sekme, yuva):
+    assert str(sayi) in b, sayi
+resimler = re.findall(r'!\[[^]]*\]\(([^)]+)\)', b)
+assert len(set(resimler)) >= 5
+for yol in resimler:
+    assert (Path('belgeler') / yol).is_file(), yol
+print('T5 sekme ve önbellek OK', sekme, yuva)

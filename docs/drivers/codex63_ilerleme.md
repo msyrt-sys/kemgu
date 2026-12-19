@@ -103,3 +103,7 @@ C ve self, 10 gezinme, 8 istek, tek koşullu 304. En eski B tahliye edildi. no-s
 ## 15 · 17.14
 
 Yerel NXDOMAIN, bağlanılamayan port, güvenilmeyen TLS ve HTTP 503 için hata sayfalarının hücreleri C ve self ile doğrulandı. F5 yeniden GET gönderdi. F6 mutasyonunda Yeniden açıldı görünmedi, rc 1.
+
+## 16 · 17.14
+
+dalga63-konak iki derleyicide 27 tarayıcı kaynağı ve 3 T5 testinde sıfır güvensiz blok gösterdi. Genel envanter 110 kaynak ve 133 blok. Belgedeki sekme boyu 100457 olunca denetim rc 1. SOL gözlem adımları ve ayrıcalıklı erişimler belgelendi.

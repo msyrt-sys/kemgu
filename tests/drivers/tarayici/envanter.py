@@ -1,4 +1,4 @@
-"""T1–T4 için genel envantere ek olarak sıfır tavan zorunlu."""
+"""T1–T5 için genel envantere ek olarak sıfır tavan zorunlu."""
 from pathlib import Path
 import sys
 
@@ -22,3 +22,10 @@ for der in ('kemgu', 'codegen'):
         if say(KOK / "build" / der, yol):
             sys.exit(f"{der} {yol} sıfır tavan ihlali")
     print(f"{der} T4 {len(ornekler)} deneme sıfır tavan OK")
+    yeni = sorted((KOK / "tests/drivers/uygulama").glob("t5_*_test.kem"))
+    if not yeni:
+        sys.exit("T5 örnekleri yok")
+    for yol in yeni:
+        if say(KOK / "build" / der, yol):
+            sys.exit(f"{der} {yol} sıfır tavan ihlali")
+    print(f"{der} T5 {len(yeni)} deneme sıfır tavan OK")
