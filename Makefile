@@ -6162,5 +6162,5 @@ rpi_imaj: $(BUILD)/kemgu$(EXE)
 
 test_tumu: calistir_rpi
 kapi_sinifi_arm-qemu: calistir_rpi
-calistir_rpi: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
+calistir_rpi: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@python3 tests/qemu/rpi.py
