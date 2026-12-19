@@ -60,3 +60,16 @@ ses çıktığı sonucu çıkarılamaz.
 `HDA_AKIS LPIB sabit` veya `HDA_AKIS underrun` görürseniz son tam
 raporu ve hatanın öncesini saklayın. Kabuğun komut kabul ettiğini
 `echo kontrol` ile sınayın. Kayıt yoksa başarı varsaymayın.
+
+## FIFO ile tek komut
+
+SOL oturumunu yöneten süreç FIFO okuyor ve ham satırları günlüğe ekliyorsa
+aşağıdaki komut tek satır gönderir. İki yol da açıkça verilir. Araç bir
+bağlantı açmaz. Komutu hazır istemde başlatın.
+
+```sh
+python3 tools/g6/sol_komut.py "$HOME/.sol_fifo" "$GUNLUK" 'ses ton 1000 500' 'CAL PCM cerceve 24000' --sure 10
+```
+
+Yalnız gönderimden itibaren eklenen tam bir satır eşleşir. Günlüğün
+değiştirilmesi veya kesilmesi desteklenmez. Süre aşımında çıkış kodu 1'dir.

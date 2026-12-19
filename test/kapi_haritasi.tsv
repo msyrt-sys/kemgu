@@ -34,6 +34,8 @@ tests/drivers/uygulama/t4_*	calistir_chatgpt_kopru
 tests/drivers/ses/dalga65*.py	calistir_bm_x86_pci16 calistir_bm_x86_uefi_pc
 tests/drivers/uart/dalga65*.py	calistir_bm_x86_uefi_pc calistir_bm_x86_log
 runtime/mimari/x86_64/kem_uart.kem	calistir_bm_x86_uefi_pc calistir_bm_x86_log calistir_bm_x86_kabuk calistir_bm_x86_pci16 calistir_baremetal_diff
+tools/g6/sol_komut.py	calistir_belge_kapisi calistir_kapi_secici
+tests/qemu/dalga65_sol_test.py	calistir_kapi_secici
 tests/drivers/Makefile.drivers	calistir_chatgpt_kopru calistir_kapi_secici
 tests/drivers/tarayici/*	calistir_chatgpt_kopru calistir_belge_kapisi
 tests/qemu/dalga43_tarayici.py	calistir_kullanici_metin calistir_chatgpt_kopru

@@ -29,3 +29,6 @@ Her seçici önceki bölümün son commit'ini taban alır.
   Seçici 5 hedef, rc=0 · 21.34
 
 - **9** · G6 için kılavuzdaki Python örneği 22.050 stereo çerçeve üretti. WAV başlığı ve iki IOC hesabı doğrulandı. Ton için 14 yerine 13 yazınca rc=1.
+  Seçici 2 hedef, rc=0 · 21.36
+
+- **10** · dalga65-sol rc=0. Sahte FIFO ve günlükte 6 test. Günlüğün başına dönünce eski hazır satırı kabul edildi, test_bayat_satir rc=1.
