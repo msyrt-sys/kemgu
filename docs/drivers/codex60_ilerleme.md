@@ -86,3 +86,14 @@ Okuyucu menüsü, gömülü style, pencere, URL girişi, tıklama, gezinme ve ka
 ## 15 · Envanter ve ortak sınırlar · 07.44
 
 İki derleyici 16 tarayıcı kaynağında sıfır güvensiz blok gördü. Okuma kaydını 1 yapan mutasyon reddedildi. T2 bütçeleri butce.kem, ortak T1 değerleri sinir.kem. test-dalga60, lint ve yüzey haritası geçti. Görev dosyası 7db0b063 ile karşılaştırıldı.
+
+## Ara tam takım 15
+
+637920d3, 07.44–08.07 TSİ, Spark yerel. 23 dk 06 sn, 264 kapı,
+çıkış 0. Köprü 259 test ve 10 T2 programı. 18 ATLANDI satırı,
+geçici dizin 0 → 0. ARM ağ, x86 boru süre bütçesi uyarıları ve
+SMP, MSI, aktarım geçmiş medyanı uyarıları var. Tavanlar korunuyor.
+
+## 16 · Mimari ve bütçe tablosu · 08.09
+
+T2 akışı, kullanım, bellek sahipliği, ağ ve çizim sınırları yazıldı. 16 ortak ve 11 T2 sabiti denetlendi. Yönlendirme sınırını belgede 6 gösterme mutasyonu reddedildi.
