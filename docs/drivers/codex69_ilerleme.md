@@ -9,3 +9,4 @@ Başlangıç cbebb5da, 20 Aralık 03.23 (İstanbul), aarch64. Bölüm kapısı
 İki derleyicide 24 bit kimlik, uyum bayrağı, kırpma, CRC, eksik imza
 alanı uzunluğu, bozuk ve yarım akıştan dönüş sınandı. CRC_EXTRA adımı
 silinince çalıştırma rc=2. Görev dosyası özgün commit ile envantere eklendi.
+Seçici 113 hedef, rc=0 · 04.02
