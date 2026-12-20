@@ -172,14 +172,32 @@ def cokme(w, args):
     import re
     from dalga47_rapor import imaj_hazirla
     e, esp, nvme, sata = imaj_hazirla(w, "tani", tani=True, panik=True)
-    with boot(e, esp, nvme, sata, **KAPALI) as (q, p, s):
-        c = acilis_konsolu(e, q, p, s)
-        assert b'kayit yok' in komut(c, 'cokme rapor')
+    def tetikle(c):
         # Panik klavye kesmelerini durdurur. Enter'ın bırakılmasını bekleme.
         from uefi_kabuk_kahin import keys
         for harf in 'kesme sina':
             c.vurus(keys(harf)[0])
         c.tus_gonder('ret', True)
+    # Yalnız ayrılmış dosyanın ilk sektörüne yazmayı reddet.
+    fat = Fat(esp.read())
+    ilk, boy, _ = fat.get('/EFI/KEMGU')['PANIK.TXT']
+    assert boy == 4096
+    lba = esp.start + fat.first + (ilk-2)*fat.spc
+    kural = e/'panik.blkdebug'
+    kural.write_text('[inject-error]\nevent = "none"\niotype = "write"\n'
+                     f'sector = "{lba}"\nerrno = "5"\n', encoding='ascii')
+    with boot(e, esp, nvme, sata, disk_hatasi=('usb', kural), **KAPALI) as (q, p, s):
+        c = acilis_konsolu(e, q, p, s)
+        assert b'kayit yok' in komut(c, 'cokme rapor')
+        tetikle(c)
+        wait_for(p, lambda: b'PANIK ONCEKI GUNLUK' in s.read_bytes() and
+                 'HLT=1' in q.call('human-monitor-command', {'command-line': 'info registers'}), seconds=25)
+        assert s.read_bytes().count(b'PANIK ONCEKI GUNLUK') == 1
+        assert b'PANIK.TXT yazildi' not in s.read_bytes()
+    assert Fat(esp.read()).get('/EFI/KEMGU/PANIK.TXT') == bytes(4096)
+    with boot(e, esp, nvme, sata, **KAPALI) as (q, p, s):
+        c = acilis_konsolu(e, q, p, s)
+        tetikle(c)
         wait_for(p, lambda: b'PANIK.TXT yazildi' in s.read_bytes(), seconds=20)
     dosya = '/EFI/KEMGU/PANIK.TXT'
     b = Fat(esp.read()).get(dosya)
@@ -192,6 +210,7 @@ def cokme(w, args):
         with boot(e, esp, nvme, sata, **KAPALI) as (q, p, s):
             c = acilis_konsolu(e, q, p, s)
             assert s.read_bytes().count(uyari) == int(ilk)
+            assert b'SON COKME SMP DURUS DENEYI' in komut(c, 'sistem durum')
             cevap = komut(c, 'cokme rapor')
             assert b[:4094].rstrip() in cevap, cevap[:120]
         assert Fat(esp.read()).get(dosya) == b[:4094] + b' \n'

@@ -38,7 +38,7 @@ with boot(w,usb,nvme,sata,klavye='ps2',pci_topolojisi='kok',ag_aygitlari=('-nic'
     c.input('kur --sil nvme0')
     wait_for(p,lambda:b'Onay icin yazin: SIL nvme0' in s.read_bytes()[ilk:])
     c.input('SIL nvme0')
-    wait_for(p,lambda:b'KUR TAMAM' in s.read_bytes()[ilk:],seconds=90)
+    wait_for(p,lambda:s.read_bytes()[ilk:].endswith(b'KUR TAMAM\nKABUK_HAZIR\n'),seconds=90)
     c.expected=c.output()
     c.shutdown()
 esp,_,_,veri=bolumler(nvme.disk)
