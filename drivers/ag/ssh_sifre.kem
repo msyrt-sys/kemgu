@@ -4,7 +4,9 @@ kullan drivers::ag::ssh_kdf::{ ssh_gizle, ssh_ifsa_bayt, ssh_gizli_sifirla };
 kullan drivers::blok::aes_xts::{ aes_ctr_anahtar, aes_ctr_blok };
 kullan drivers::ortak::bayt::{ oku_u8 };
 kullan stdlib::kripto::karma::{ hmac_sha256 };
-kullan stdlib::kripto::sifre::{ chacha20_blok, chacha20_akis, poly1305_etiket, poly1305_esit, sifre_le32 };
+kullan stdlib::kripto::sifre::{ poly1305_esit, sifre_le32 };
+
+kullan drivers::kripto::chacha20_poly1305::{ kripto_le, kripto_blok, kripto_poly, kripto_akis, kripto_sifir, kripto_sil32 };
 
 genel yapı SshSifre {
     genel kip: tam32;
@@ -15,25 +17,12 @@ genel yapı SshSifre {
     aes: Dizi<sabitsüre<dtam32>>;
 }
 
-işlev ssh_sifre_bayt(n: tam32) -> Dizi<sabitsüre<dtam8>> {
-    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
-    değişken i: tam32=0;
-    iken i<n { dizi_ekle(b,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
-    ver b;
-}
 işlev ssh_sifre_sozcuk(n: tam32) -> Dizi<sabitsüre<dtam32>> {
     değişken b: Dizi<sabitsüre<dtam32>> =dizi_olustur(n);
     değişken i: tam32=0;
     iken i<n { dizi_ekle(b,sabitsüre_olustur(0 olarak dtam32)); i=i+1; }
     ver b;
 }
-işlev ssh_sifre_le(b: Dizi<sabitsüre<dtam8>>, bas: tam32, adet: tam32) -> Dizi<sabitsüre<dtam32>> {
-    değişken d: Dizi<sabitsüre<dtam32>> =dizi_olustur(adet);
-    değişken i: tam32=0;
-    iken i<adet { dizi_ekle(d,sifre_le32(b,bas+4*i)); i=i+1; }
-    ver d;
-}
-
 genel işlev ssh_sifre_bos() -> SshSifre {
     değişken w: Dizi<sabitsüre<dtam32>> =[];
     değişken b: Dizi<sabitsüre<dtam8>> =[];
@@ -45,15 +34,15 @@ genel işlev ssh_sifre_kur(kip: tam32, anahtar: Dizi<sabitsüre<dtam8>>,
     değişken durum: SshSifre=ssh_sifre_bos();
     eğer kip==1 ve dizi_boyut(anahtar)==64 {
         durum.kip=1;
-        durum.ana=ssh_sifre_le(anahtar,0,8);
-        durum.bas=ssh_sifre_le(anahtar,32,8);
+        durum.ana=kripto_le(anahtar,0,8);
+        durum.bas=kripto_le(anahtar,32,8);
     } değilse eğer kip==2 ve dizi_boyut(anahtar)==16 ve dizi_boyut(iv)==16 ve dizi_boyut(hmac)==32 {
         durum.kip=2;
-        değişken gecici: Dizi<sabitsüre<dtam32>> =ssh_sifre_le(anahtar,0,4);
+        değişken gecici: Dizi<sabitsüre<dtam32>> =kripto_le(anahtar,0,4);
         durum.aes=aes_ctr_anahtar(gecici);
-        ssh_sifre_sozcuk_sifirla(gecici);
-        durum.iv=ssh_sifre_bayt(16);
-        durum.hmac=ssh_sifre_bayt(32);
+        kripto_sil32(gecici);
+        durum.iv=kripto_sifir(16);
+        durum.hmac=kripto_sifir(32);
         değişken i: tam32=0;
         iken i<16 { durum.iv[i]=iv[i]; i=i+1; }
         i=0;
@@ -62,16 +51,12 @@ genel işlev ssh_sifre_kur(kip: tam32, anahtar: Dizi<sabitsüre<dtam8>>,
     ver durum;
 }
 
-işlev ssh_sifre_sozcuk_sifirla(b: Dizi<sabitsüre<dtam32>>) {
-    değişken i: tam32=0;
-    iken i<dizi_boyut(b) { b[i]=sabitsüre_olustur(0 olarak dtam32); i=i+1; }
-}
 genel işlev ssh_sifre_sil(s: &değişken SshSifre) {
-    ssh_sifre_sozcuk_sifirla(s.ana);
-    ssh_sifre_sozcuk_sifirla(s.bas);
+    kripto_sil32(s.ana);
+    kripto_sil32(s.bas);
     ssh_gizli_sifirla(s.iv);
     ssh_gizli_sifirla(s.hmac);
-    ssh_sifre_sozcuk_sifirla(s.aes);
+    kripto_sil32(s.aes);
     s.kip=0;
 }
 
@@ -82,16 +67,14 @@ işlev ssh_nonce(sira: tam64) -> Dizi<sabitsüre<dtam32>> {
 }
 
 işlev ssh_chacha_parca(k: Dizi<sabitsüre<dtam32>>, sira: tam64, sayac: dtam32, b: Dizi<dtam8>) -> Dizi<dtam8> {
-    değişken d: Dizi<sabitsüre<dtam8>> =ssh_sifre_bayt(dizi_boyut(b));
-    chacha20_akis(k,ssh_nonce(sira),sayac,ssh_gizle(b),d);
+    değişken d: Dizi<sabitsüre<dtam8>> =kripto_akis(k,ssh_nonce(sira),sayac,ssh_gizle(b));
     ver ssh_ifsa_bayt(d);
 }
 
 işlev ssh_chacha_etiket(s: SshSifre, sira: tam64, b: Dizi<dtam8>) -> Dizi<sabitsüre<dtam32>> {
-    değişken tek: Dizi<sabitsüre<dtam32>> =ssh_sifre_sozcuk(16);
-    chacha20_blok(s.ana,0,ssh_nonce(sira),tek);
-    değişken etiket: Dizi<sabitsüre<dtam32>> =poly1305_etiket(tek,ssh_gizle(b));
-    ssh_sifre_sozcuk_sifirla(tek);
+    değişken tek: Dizi<sabitsüre<dtam32>> =kripto_blok(s.ana,ssh_nonce(sira),0);
+    değişken etiket: Dizi<sabitsüre<dtam32>> =kripto_poly(tek,ssh_gizle(b));
+    kripto_sil32(tek);
     ver etiket;
 }
 
@@ -122,7 +105,7 @@ işlev ssh_aes_akis(s: SshSifre, b: Dizi<dtam8>) -> Dizi<dtam8> {
         }
         i=i+16;
     }
-    ssh_sifre_sozcuk_sifirla(w);
+    kripto_sil32(w);
     ver d;
 }
 
@@ -190,7 +173,7 @@ genel işlev ssh_sifre_yuk(s: SshSifre, sira: tam64, bas: Dizi<dtam8>, bas_acik:
         değişken tel: Dizi<dtam8> =ssh_aralik(bas,0,4);
         değişken parca: Dizi<dtam8> =ssh_aralik(govde,0,n);
         için x: parca { dizi_ekle(tel,x); }
-        değişken etiket: Dizi<sabitsüre<dtam32>> =ssh_sifre_le(ssh_gizle(ssh_aralik(govde,n,16)),0,4);
+        değişken etiket: Dizi<sabitsüre<dtam32>> =kripto_le(ssh_gizle(ssh_aralik(govde,n,16)),0,4);
         eğer değil ifşa(poly1305_esit(ssh_chacha_etiket(s,sira,tel),etiket)) { ver hata("SSH paket etiketi geçersiz"); }
         için x: ssh_chacha_parca(s.ana,sira,1,parca) { dizi_ekle(acik,x); }
         ver ssh_paket_yuku_hizali(acik,8,4);
