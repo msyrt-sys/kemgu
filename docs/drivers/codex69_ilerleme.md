@@ -138,3 +138,51 @@ Bölüm 11 için `make test_secili TABAN=44b8aa2d` 3 hedef seçti,
 rc=0 · 06.33. Birleşim sonrası `make -f tests/drivers/Makefile.drivers test-dalga69`
 ve aynı dosyadaki `lint` geçti. İki derleyicide de hatasız hatta 55/55,
 kayıplı hatta 56/60 doğrulandı. `git diff --check origin/main` temiz.
+
+## Son tam takım
+
+20 Aralık, 480bb1a7, `make -k -j10 --output-sync=target test_tumu_olcum`
+06.35.11–07.18.28, kilit sonrası 06.56.02'de başladı. rc=0, 265 kapı,
+22 dk 25 sn duvar, 3 sa 39 dk 48 sn kapı toplamı, yeni geçici dizin 0.
+18 ATLANDI satırı (harf duyarsız 46). Büyük harfliler 12 artımlı derleme
+sayacı, 5 küçük RAM konuk koşulu ve 1 Lean açıklaması. Sekiz MAVLink
+testinin tamamı bu koşumda da iki derleyiciyle geçti.
+
+| Süre bütçesi aşan kapı | Ölçüm (sn) | Bütçe (sn) |
+|---|---:|---:|
+| calistir_kem_os_arm_ag | 430,365 | 60 |
+| calistir_bm_x86_boru | 402,481 | 179 |
+| calistir_arm_smp | 212,026 | 60 |
+| calistir_cekirdek_onbellek | 179,833 | 138 |
+
+Rapor geçmiş medyana göre ARM SMP için 11,78 kat, x86 ağ sağlamlığı
+C zaman ölçümü için 2,55 kat süre uyarısı verdi. Eşikler değiştirilmedi.
+
+### Son koşum sırasında gelen Dalga 68
+
+06.58'de ana dala 7da72351 girdi. 480bb1a7 üzerindeki tam takımın
+ardından yedi ortak dosyadaki çakışma 7674e710 birleşiminde çözüldü.
+Her iki dalın kapıları korundu. Yardım ve kılavuz ikilileri, konu dizini,
+sürücü kapıları ve yüzey haritası birleşik kaynaklardan yeniden üretildi.
+`calistir_kapi_secici` ve `calistir_kapi_yuzey` geçti (2107 dosya).
+
+Birleşimden sonra `make -f tests/drivers/Makefile.drivers test-dalga69`
+ve `lint` tekrar geçti. İki derleyicide de sağlam hatta 55/55, kayıp ve
+bozulmada 56/60, iletilen doğrulanmamış komut 0. `make test_secili TABAN=7da72351`
+07.24.18–08.09.18, 141 hedef, rc=0. İki tam takım sınırı korundu.
+Teslim birleşiminde ek mutasyon yapılmadı. Son tam takımın sınadığı
+commit 480bb1a7, güncel ana dalla seçici kontrolünün sınadığı 7674e710.
+
+## Teslim özeti
+
+11 bölüm ve 2 ek tamamlandı. Atlanan bölüm yok. 8 yeni KEMGU test
+dosyası, iki derleyici, x86_64 ve ARM64 QEMU, 13 hata mutasyonu.
+Tüm mutasyonlar beklenen denetimi kırdı. C69-001 açık türle aşıldı.
+İşlem süresi kilit bekleyişleriyle yaklaşık 4 saat 46 dakika.
+Dalga 66 tabanından devralınanlarla birlikte 69 yol görev kapsamı içinde.
+Görev dosyası cbebb5da ile aynı. Fiziksel kart ve uçuş sınaması yapılmadı.
+
+VARSAYIM — Bağlantı kesilme eşiği 3 saniye, telemetri tamponu son bir
+çerçeve, oturumdaki hedef sınırı 16 çift, izleme penceresi 10 saniye.
+Her yer komutu yeni bir köprü oturumu açılmasını gerektirir. OTP
+imleçleri ayrışırsa yeni defter çifti kullanılır.
