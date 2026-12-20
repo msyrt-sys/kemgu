@@ -12074,6 +12074,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"ping6") { ver ag_ping6_komut(arg); }
     eğer bm_esit(cmd,"cal") { ver kd_cal(d,arg); }
     eğer bm_esit(cmd,"ton") { ver kd_ton(arg); }
+    eğer bm_esit(cmd,"mavlink") { ver mav_komut(d,arg); }
     eğer bm_esit(cmd,"gizli") ve bm_esit(arg,"rastgele rapor") {
         eşleş rastgele_x86_donanim_baytlari(16) {
             hata(e)=>{ver hata("GIZLI kaynak yok, anahtar uretilmedi");}
@@ -14230,3 +14231,16 @@ işlev gizli_udp(a: &değişken GizliAg,b: Dizi<dtam8>) -> mantıksal {
         ver boy>0 ve ag_ip_cik(tx,boy,hop,3000)>=0;
     }
 }
+
+// COM1 kabukta kalır. İkinci 16550A'nın yokluğunda taşıma kapalıdır.
+işlev mav_uart_ac(hat: tam32) -> mantıksal {
+    ver hat==2 ve mav_reg_oku(hat,5)!=255;
+}
+işlev mav_reg_oku(hat: tam32, r: tam32) -> tam32 {
+    eğer hat!=2 { ver 255; }
+    ver kem_port_oku8((760+r) olarak dtam16) olarak tam32;
+}
+işlev mav_reg_yaz(hat: tam32, r: tam32, v: tam32) {
+    eğer hat==2 { kem_port_yaz8((760+r) olarak dtam16,v olarak dtam8); }
+}
+işlev mav_utc() -> tam64 { ver kv_ext2_zaman(); }

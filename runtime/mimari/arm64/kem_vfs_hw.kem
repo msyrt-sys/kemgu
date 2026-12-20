@@ -1836,6 +1836,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
         ver av_ping6(p,arg);
     }
+    eğer bm_esit(cmd,"mavlink") { ver mav_komut(d,arg); }
     eğer bm_esit(cmd,"gizli") ve bm_esit(arg,"rastgele rapor") {
         eşleş gizli_arm_tohum() {
             hata(e)=>{ver hata("GIZLI kaynak yok, anahtar uretilmedi");}
@@ -4650,4 +4651,26 @@ işlev gizli_udp(a: &değişken GizliAg,b: Dizi<dtam8>) -> mantıksal {
         *p=ag;
         ver ok;
     }
+}
+
+// QEMU virt, highmem=off. ECAM 00:03.0 ve GPEX G/Ç penceresi.
+// Yalnız deney kartındaki iki bağlantılı seri aygıtı etkinleştir.
+işlev mav_uart_ac(hat: tam32) -> mantıksal {
+    eğer hat<1 veya hat>2 { ver yanlış; }
+    değişken ecam: tam64=1057062912;
+    eğer kdl_mmio_oku32(ecam)!=203574 { ver yanlış; }
+    kdl_mmio_yaz32(ecam+16,4097);
+    kdl_mmio_yaz32(ecam+4,1);
+    ver kdl_mmio_oku32(ecam+16)==4097 ve (kdl_mmio_oku32(ecam+4)&1)==1;
+}
+
+işlev mav_reg_oku(hat: tam32, r: tam32) -> tam32 {
+    ver kis_buf_oku8(1056903168,(hat-1)*8+r);
+}
+işlev mav_reg_yaz(hat: tam32, r: tam32, v: tam32) {
+    kis_buf_yaz8(1056903168,(hat-1)*8+r,v);
+}
+işlev mav_utc() -> tam64 {
+    // QEMU virt PL031 gerçek zaman saati.
+    ver kdl_mmio_oku32(151060480) olarak tam64;
 }

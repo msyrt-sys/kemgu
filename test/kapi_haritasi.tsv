@@ -42,6 +42,7 @@ tests/drivers/ses/dalga44_kayit_qemu.py	calistir_bm_x86_pci16 calistir_bm_x86_ue
 # Ortak protokolün davranış testleri ağ köprüsünün *_test.kem kümesindedir.
 # MAVLink tel biçiminin bağımsız vektörlerini köprü, kabuk bağlantısını iki mimari ölçer.
 drivers/mavlink/*.kem	calistir_chatgpt_kopru calistir_u045_tavan calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/mavlink/*	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
 tests/drivers/ag/mavlink_*	calistir_chatgpt_kopru
 tests/drivers/ag/gizli_*	calistir_kripto_kosum calistir_chatgpt_kopru
 drivers/kripto/gizli_*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
