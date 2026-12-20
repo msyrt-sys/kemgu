@@ -32,3 +32,6 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
    olumsuz önek, tip ve sayı denetimleri geçti. işlev silinince rc=1.
    13 Python testi geçti. Sublime aktarım tarifi eklendi. Kullanıcının
    son talimatı uyarınca ara takım 10. bölüm sonuna alındı.
+6. **Linguist.** Dört küçük örnek C ve self --check ile geçti. Yanlış tm_scope
+   rc=1. Üretilen yüzey, T045 ve 15 editör testi geçti. Renk ve uzantı
+   çakışması ile başvuru eşiği çevrimdışı teyit edilemedi. Başvuru yok.
