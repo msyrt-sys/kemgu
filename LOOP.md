@@ -5591,3 +5591,7 @@
   (si_* tum modullerin `kullan`larini tasiyor, ilk eslesen aliniyordu) → SESSIZ YANLIS CEVAP (C=15, self=227);
   `si_mo` + sarmal kisa ad → tam IR adi KONUMLA eslenir. Korpus: cg_c70_param_ic_ad, ana_c70_ikiz (+4 fikstur).
   Sabotajlar: her iki derleyici tarafi ayri ayri + kapsam kosulu → kirmizi. Tam takimda yan bulgu C70-003 (LOOP Sirada).
+- 2026-12-20 D-980: GECICI — `calistir_derleme_olcum` kabuk birimi self tavanlari `--llvm` 250.000 → 265.000 KiB,
+  `--check` 140.000 → 150.000 KiB. Codex dalga 70 PR #499 (hibrit ML-KEM/ML-DSA) dalga 69 (MAVLink) ile birlesince Linux CI x86
+  250.160 / 141.868 KiB olcup kirmizi verdi (dalga 69 tek basina 243.952 / 137.220). Gerileme DEGIL, girdi buyumesi (iki dalganin
+  cekirdek kodu ayni birlesik kabuga girdi); D-977 ile ayni sinif. G52 (self bellek) acik kalir; tavan bir sonraki G52 adiminda geri cekilir.
