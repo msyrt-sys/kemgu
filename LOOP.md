@@ -5595,3 +5595,7 @@
   `--check` 140.000 → 150.000 KiB. Codex dalga 70 PR #499 (hibrit ML-KEM/ML-DSA) dalga 69 (MAVLink) ile birlesince Linux CI x86
   250.160 / 141.868 KiB olcup kirmizi verdi (dalga 69 tek basina 243.952 / 137.220). Gerileme DEGIL, girdi buyumesi (iki dalganin
   cekirdek kodu ayni birlesik kabuga girdi); D-977 ile ayni sinif. G52 (self bellek) acik kalir; tavan bir sonraki G52 adiminda geri cekilir.
+- 2026-12-20 D-981: `kemgu --lsp` Windows'ta stdin/stdout METIN kipindeydi → `Content-Length: N\r\n\r\n` basligi
+  `\r\r\n` olarak cikiyor, istemci baslik sonunu bulamiyordu (Codex dalga 72 `calistir_editor_gramer`, `tests/editor/uzanti_test.py`,
+  yalniz Windows CI kirmizi). `ana.c` MOD_LSP: `#ifdef _WIN32` `_setmode(..., _O_BINARY)` iki akis icin. Linux nesnesi hata ayiklama
+  bilgisi disinda BAYT BAYT ayni (objcopy --strip-debug + cmp) → Linux davranisi degismez; kanit Windows CI.
