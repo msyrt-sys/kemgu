@@ -836,6 +836,10 @@ Durum efi_main(void *handle,Sistem *system){
  *(U64*)((U8*)b+328)=1;
 #ifdef KEMGU_PXE_IMZALI
  *(U64*)((U8*)b+1704)=826628176;
+#ifdef KEMGU_PXE_RAM
+ *(U64*)((U8*)b+1712)=rd_adres;
+ *(U64*)((U8*)b+1720)=rd_boy;
+#endif
 #endif
  if(guncel){
   U64 *saglik=(U64*)((U8*)b+1600);saglik[0]=3554549879135880523ULL;saglik[1]=guncel;

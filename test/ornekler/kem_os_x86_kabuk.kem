@@ -845,7 +845,44 @@ işlev kd_ramdisk_dosya(d: &değişken KabukDisk,k: KabukBag,g: DizinGirdisi) ->
     bm_yaz(kd_tamsayi(kd_tamsayi("RAMDISK fiziksel bayt",adres),g.boyut));
     ver tamam(doğru);
 }
+// EFI PXE1 uzantısı. Yalnız imza denetiminden geçen LoaderData sayfaları yayımlanır.
+işlev kd_ag_ram(d: &değişken KabukDisk,adres: tam64,boy: tam64) -> sonuç<mantıksal,metin> {
+    eğer adres<4096 veya adres%4096!=0 veya boy<1024 veya boy>134217728 veya
+        boy%512!=0 veya adres>4294967296-boy { ver hata("aralik"); }
+    eşleş ram_blok_yeni(adres,boy) { hata(e)=>{ver hata(e);} tamam(ram)=>{
+        değişken blok: BlokAygiti=BlokAygiti {durum:BlokCesidi::Ram(ram)};
+        eşleş bd_yeni("ram0",0,blok) { hata(e)=>{ver hata(e);} tamam(ay)=>{
+            // Geçici tabloda doğrula. Ret halinde asıl tabloya aygıt bile eklenmez.
+            eşleş kd_yeni() { hata(e)=>{ver hata(e);} tamam(v)=>{
+                değişken aday: KabukDisk=v;
+                dizi_ekle(aday.aygitlar,ay);
+                değişken p: DiskBolumu=DiskBolumu {no:1,bas:0,adet:boy/512,tur:[],mbr_tur:12,kimlik:[]};
+                eşleş kd_fat32_kur(&değişken aday,0,p,"ram",0,"/mnt/agram") {
+                    hata(e)=>{ver hata(e);}
+                    tamam(ok)=>{eğer değil ok { ver hata("FAT32"); }}
+                }
+                değişken k: KabukBag=aday.baglar[0];
+                k.indeks=dizi_boyut(d.aygitlar);
+                k.yazilabilir=doğru;
+                dizi_ekle(d.aygitlar,aday.aygitlar[0]);
+                dizi_ekle(d.baglar,k);
+                ver tamam(doğru);
+            } }
+        } }
+    } }
+}
 işlev kd_ramdisk_kur(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    değişken bilgi: tam64=kem_pvh_bilgi();
+    eğer bilgi>=4096 ve bilgi<=4294965568 ve kem_mmio_oku64(bilgi+1704)==826628176 {
+        değişken boy: tam64=kem_mmio_oku64(bilgi+1720);
+        eğer boy!=0 {
+            eşleş kd_ag_ram(d,kem_mmio_oku64(bilgi+1712),boy) {
+                hata(e)=>{bm_yaz(metin_birlestir("RAMDISK RED ",e)); ver tamam(yanlış);}
+                tamam(ok)=>{ver tamam(ok);}
+            }
+        }
+        bm_yaz("ramdisk yok"); ver tamam(yanlış);
+    }
     eğer d.kok >= 0 {
         değişken kok: KabukBag = dizi_al(d.baglar,d.kok); değişken i: tam32 = 0;
         iken i < dizi_boyut(d.baglar) {

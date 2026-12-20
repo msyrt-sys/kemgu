@@ -1,0 +1,8 @@
+# PXE EFI köprüsünün ayrıca test-dalga73 ile sınanan girdileri.
+boot/efi/ag.h	calistir_bm_x86_uefi_pc calistir_x86_acilis_kaydi
+boot/efi/ag.kem	calistir_bm_x86_uefi_pc calistir_x86_acilis_kaydi
+boot/efi/stub.c	calistir_bm_x86_uefi_pc calistir_bm_x86_uefi calistir_bm_x86_ramdisk calistir_x86_acilis_kaydi
+tools/g6/ramdisk.py	calistir_bm_x86_ramdisk calistir_x86_acilis_kaydi
+tools/g6/gizli_ramdisk.py	calistir_bm_x86_ramdisk calistir_kem_os_arm_ag
+tests/drivers/uart/dalga73*.py	calistir_bm_x86_ramdisk calistir_x86_acilis_kaydi
+tests/drivers/gizli/ram73.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc

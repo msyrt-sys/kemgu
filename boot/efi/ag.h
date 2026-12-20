@@ -83,6 +83,37 @@ static void onbellek_yaz(Dosya *f,U8 *paket,U64 n){
 }
 #endif
 
+#ifdef KEMGU_PXE_RAM
+extern int ag_ram_dogrula(void*,Baytlar*,Baytlar*,Baytlar*);
+static U64 rd_adres,rd_boy;
+
+/* Çekirdek doğrulandıktan sonra aynı PXE oturumunu kullan. Paket
+ * tamponu ve geçici doğrulama yığını konuk belleğine devredilmez. */
+static void ram_indir(Servis *bs,Pxe *p,U64 surum){
+ U64 n=128+16773120,blok=1400;
+ U8 *rd=0;
+ if(bs->havuz(2,n,(void**)&rd)){seri_yaz(L"RAMDISK RED bellek\r\n");return;}
+ U16 *red=L"RAMDISK RED tftp\r\n";
+ if(p->tftp(p,2,rd,0,&n,&blok,sunucu,(U8*)"KEMGU.RD",0,0))goto son;
+ red=L"RAMDISK RED boy\r\n";
+ if(n<136+512||n>128+16773120)goto son;
+ Baytlar b={rd,128,128,1},k={yayinci,32,32,1},i={rd+128,n-128,n-128,1};
+ int rc=ag_ram_dogrula(kdl_global_bolge_al(),&b,&k,&i);
+ if(rc){red=rc==3?L"RAMDISK RED karma\r\n":L"RAMDISK RED imza\r\n";goto son;}
+ if(surum!=KEMGU_PXE_RAM||le(rd+16,8)!=surum){red=L"RAMDISK RED surum\r\n";goto son;}
+ U64 boy=le(rd+128,8),adres=0xffffffff;
+ if(boy<1024||boy>134217728||boy%512||n-136>boy)goto son;
+ /* AllocateMaxAddress, EfiLoaderData: ayırıcı bu sayfaları geri almaz. */
+ if(bs->sayfa(1,2,(boy+4095)/4096,&adres)){red=L"RAMDISK RED bellek\r\n";goto son;}
+ kopya((void*)adres,rd+136,n-136);
+ sifir((void*)(adres+n-136),boy-(n-136));
+ rd_adres=adres;rd_boy=boy;red=0;
+son:
+ if(red)seri_yaz(red);
+ bs->birak(rd);
+}
+#endif
+
 static Durum ag_indir(Servis *bs,void *aygit,U8 *paket,U64 *n){
  Pxe *p=0;
  Durum rc=bs->protokol(aygit,&pxe_guid,(void**)&p);
@@ -95,10 +126,16 @@ static Durum ag_indir(Servis *bs,void *aygit,U8 *paket,U64 *n){
  U64 blok=1400;
  seri_yaz(L"KEMGU EFI TFTP BASLA\r\n");
  rc=p->tftp(p,2,paket,0,n,&blok,sunucu,(U8*)"KEMGU.KGU",0,0);
- if(baslatti)p->durdur(p);
- if(rc||*n<128+56+64||*n>128+16773120)return hata(L"AG TFTP veya boy",rc);
+ if(rc||*n<128+56+64||*n>128+16773120){
+  if(baslatti)p->durdur(p);
+  return hata(L"AG TFTP veya boy",rc);
+ }
  seri_yaz(L"KEMGU EFI TFTP BITTI\r\n");
  int red=paket_dogrula(paket,*n);
+#ifdef KEMGU_PXE_RAM
+ if(!red)ram_indir(bs,p,le(paket+16,8));
+#endif
+ if(baslatti)p->durdur(p);
  if(red)return hata(red==1?L"AG IMZA":L"AG PAKET",HATA|26);
 #ifdef KEMGU_PXE_ONBELLEK
  for(U32 i=0;i<128;i++)if(paket[i]!=beklenen[i])return hata(L"AG SURUM",HATA|26);

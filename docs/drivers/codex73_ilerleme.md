@@ -20,3 +20,19 @@ Dalga 58 kapısı iki derleyicide toplam 20 QEMU koşumu, rc=0.
 Sağlam indirme 1170/1027 ms, ELF 3211624/3457376 bayt.
 İmza ve gövde bozma beklenen reddi verdi. İlk doğrudan çağrıda x86
 nesneleri eksikti, Make önkoşullarıyla giderildi.
+
+Seçici 1 · 89c9ba54 · 2 kapı · rc=0.
+
+## 2. İmzalı disk
+
+KEMRAM1 ayrı TFTP dosyası. 64 bayt başlık, Ed25519 imzası ve SHA-256
+ile bağlı gövde. Sürüm hem EFI hem doğrulanmış KGU ile aynı olmalı.
+Gövde 8 bayt açılmış uzunluk ve ham FAT32'nin son sıfırları atılmış
+halidir. Aktarım sınırı 16 MiB − 4096, açık sınır 128 MiB. Dizin
+üreticisi 64 MiB, 8.3 adları. EFI bilgi sayfasında +1712 ve +1720
+adres ve boy. /mnt/agram ayrı tutulur, geçici /ram davranışı korunur.
+Disk önbelleği bu seçenekle kullanılamaz.
+
+fsck.fat -n ve dalga73_imaj.py geçti. SHA-256 alanını sıfırlayan
+üretici mutasyonu AssertionError verdi. Her iki QEMU çekirdeğinde
+test.txt okundu, yaz ile yeni son.txt oluşturulup yeniden okundu.
