@@ -34,12 +34,16 @@ def envanter(liste=LISTE):
     return gruplar
 
 
-def yerel_uret(dizin, komut, hedefler):
+def yerel_uret(dizin, komut, hedefler, oncekiler):
     # Eski üreticiler sabit göreli yollara yazar. Denetim sırasında izlenen
     # dosyalara hiç yazmamak için kaynakları ayrı bir köke kopyala.
     for yol in {Path(komut[0])}.union(*hedefler.values()):
         (dizin / yol).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(KOK / yol, dizin / yol)
+        # Bir türev başka bir üreticinin girdisiyse bayat kopyayı kullanma.
+        if yol in oncekiler:
+            (dizin / yol).write_bytes(oncekiler[yol])
+        else:
+            shutil.copyfile(KOK / yol, dizin / yol)
     for yol in hedefler:
         (dizin / yol).parent.mkdir(parents=True, exist_ok=True)
     (dizin / "build/codex8").mkdir(parents=True, exist_ok=True)
@@ -68,7 +72,7 @@ def uret(derleyici):
                 grup = {guvensiz.TABAN.relative_to(KOK): taban.read_bytes()}
         else:
             with tempfile.TemporaryDirectory(dir=KOK / "build") as td:
-                grup = yerel_uret(Path(td), komut, hedefler)
+                grup = yerel_uret(Path(td), komut, hedefler, beklenen)
         if grup.keys() != hedefler.keys():
             raise ValueError(f"{arac} hedefleri envanterle farklı")
         beklenen.update(grup)
