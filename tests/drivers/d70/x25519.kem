@@ -1,0 +1,29 @@
+kullan drivers::kripto::x25519::{ x25519 };
+kullan tests::drivers::d70::ortak::{ d70_esit, d70_oku };
+
+işlev main() -> tam32 {
+    değişken s: metin = dosya_oku("vektor");
+    değişken i: tam32 = 0;
+    iken i<34 {
+        değişken j: tam32 = 96*i;
+        değişken r: Dizi<dtam8> = x25519(d70_oku(s,j,32),d70_oku(s,j+32,32));
+        eğer değil d70_esit(r,d70_oku(s,j+64,32)) { ver 1; }
+        i=i+1;
+    }
+    değişken k: Dizi<dtam8> = dizi_olustur(32);
+    iken dizi_boyut(k)<32 { dizi_ekle(k,0 olarak dtam8); }
+    değişken az: Dizi<dtam8> = [];
+    eğer dizi_boyut(x25519(k,k))!=0 veya dizi_boyut(x25519(k,az))!=0 { ver 2; }
+    k[0]=9 olarak dtam8;
+    değişken u: Dizi<dtam8> = k;
+    i=0;
+    iken i<1000 {
+        değişken t: Dizi<dtam8> = x25519(k,u);
+        u=k;
+        k=t;
+        i=i+1;
+        eğer i==1 ve değil d70_esit(k,d70_oku(s,3264,32)) { ver 3; }
+    }
+    eğer değil d70_esit(k,d70_oku(s,3296,32)) { ver 4; }
+    ver 0;
+}

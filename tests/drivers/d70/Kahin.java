@@ -28,6 +28,22 @@ class Kahin {
                 var sha = MessageDigest.getInstance("SHA3-256");
                 for (int i=0; i<200; i++) yaz(sha.digest(gir.readNBytes(gir.readUnsignedShort())));
             }
+            case "x25519" -> {
+                var f = KeyFactory.getInstance("X25519");
+                var p = NamedParameterSpec.X25519;
+                for (int i=0; i<34; i++) {
+                    var k = f.generatePrivate(new XECPrivateKeySpec(p,gir.readNBytes(32)));
+                    var u = gir.readNBytes(32);
+                    u[31] &= 127;
+                    for (int j=0; j<16; j++) {
+                        byte t=u[j]; u[j]=u[31-j]; u[31-j]=t;
+                    }
+                    var ka = KeyAgreement.getInstance("X25519");
+                    ka.init(k);
+                    ka.doPhase(f.generatePublic(new XECPublicKeySpec(p,new java.math.BigInteger(1,u))),true);
+                    yaz(ka.generateSecret());
+                }
+            }
             default -> throw new IllegalArgumentException(a[0]);
         }
         if (gir.read() != -1) throw new AssertionError("Artık veri");

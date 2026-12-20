@@ -30,6 +30,25 @@ def keccak():
                + hashlib.shake_256(g).digest(256))
 
 
+def x25519():
+    # RFC 7748 §5.2. Son iki sonuç tek ve bin yinelemeye aittir.
+    r = random.Random(7748)
+    g = [bytes.fromhex(x) for x in (
+        "a546e36bf0527c9d3b16154b82465edd62144c0ac1fc5a18506a2244ba449ac4"
+        "e6db6867583030db3594c1a424b15f7c726624ec26b3353b10a903a6d0ab1c4c",
+        "4b66e9d4d1b4673c5ad22691957d6af5c11b6421e0ea01d42ca4169e7918ba0d"
+        "e5210f12786811d3f4b7959d0538ae2c31dbe7106fc03c3efc4cd549c715a493")]
+    g += [r.randbytes(64) for _ in range(32)]
+    j = java("x25519", b"".join(g))
+    assert j[:64].hex() == (
+        "c3da55379de9c6908e94ea4df28d084f32eccf03491c71f754b4075577a28552"
+        "95cbde9476e8907d7aade45cb4b873f88b595a68799fa152e6f8f7647aac7957")
+    for i, x in enumerate(g):
+        yield x + j[i*32:i*32+32]
+    yield bytes.fromhex("422c8e7a6227d7bca1350b3e2bb7279f7897b87bb6854b783c60e80311ae3079")
+    yield bytes.fromhex("684cf59ba83309552800ef566f2f4d3c1c3887c49360e3875f2eb94d99532c51")
+
+
 def dene(ad, uret):
     with tempfile.TemporaryDirectory(prefix="d70-", dir=KOK/"build") as td:
         p = Path(td)
@@ -52,6 +71,6 @@ def dene(ad, uret):
 
 
 if __name__ == "__main__":
-    deney = {"keccak": keccak}
+    deney = {"keccak": keccak, "x25519": x25519}
     for ad in sys.argv[1:] or deney:
         dene(ad, deney[ad])

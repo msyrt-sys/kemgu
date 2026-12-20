@@ -11,3 +11,9 @@ Sonuçlar izleyen kayıtta tamamlanır. Ara takım güncel talimata göre 10'dan
 dört işlevde hashlib, ayrıca SHA3-256 için 200 JDK 25 karşılaştırması.
 C ve self aynı. Alan ayırıcı 6 → 7 değişince çalıştırma rc 1.
 Köprüde ayrı abc testi var. JDK tek dosya kipinde, javac yok.
+
+## 2. X25519
+
+`x25519` geçti. RFC 7748 §5.2 iki örnek, 1 ve 1000 yineleme,
+32 ek JDK girdisi, kısa ve sıfır girdi reddi. 121665 → 121666 rc 1.
+Merdiven maske ile değiştiriyor. Bu ölçüm işlemci düzeyinde sabit süre kanıtı vermez.
