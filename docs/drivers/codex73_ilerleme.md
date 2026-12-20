@@ -36,3 +36,12 @@ Disk önbelleği bu seçenekle kullanılamaz.
 fsck.fat -n ve dalga73_imaj.py geçti. SHA-256 alanını sıfırlayan
 üretici mutasyonu AssertionError verdi. Her iki QEMU çekirdeğinde
 test.txt okundu, yaz ile yeni son.txt oluşturulup yeniden okundu.
+
+Seçici 2 · e0652ed6 · 11 kapı · rc=0.
+
+## 3. Açılış ve durum
+
+RAMDISK ag 67108864 imzali, yazılabilir bağlama satırı ve donanım
+raporunda BOLUM /mnt/agram 0 131072 görüldü. sistem durum aynı boyu
+bildiriyor. Yalnız build altında sektör sayısını bayt diye döndüren
+çekirdek derlendi. QEMU kâhini 131072 değerini reddetti, aslı geçti.

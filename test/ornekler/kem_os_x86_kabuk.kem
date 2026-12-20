@@ -845,6 +845,9 @@ işlev kd_ramdisk_dosya(d: &değişken KabukDisk,k: KabukBag,g: DizinGirdisi) ->
     bm_yaz(kd_tamsayi(kd_tamsayi("RAMDISK fiziksel bayt",adres),g.boyut));
     ver tamam(doğru);
 }
+işlev kd_ag_ram_satir(boy: tam64) -> metin {
+    ver metin_birlestir(kd_tamsayi("RAMDISK ag",boy)," imzali");
+}
 // EFI PXE1 uzantısı. Yalnız imza denetiminden geçen LoaderData sayfaları yayımlanır.
 işlev kd_ag_ram(d: &değişken KabukDisk,adres: tam64,boy: tam64) -> sonuç<mantıksal,metin> {
     eğer adres<4096 veya adres%4096!=0 veya boy<1024 veya boy>134217728 veya
@@ -866,6 +869,8 @@ işlev kd_ag_ram(d: &değişken KabukDisk,adres: tam64,boy: tam64) -> sonuç<man
                 k.yazilabilir=doğru;
                 dizi_ekle(d.aygitlar,aday.aygitlar[0]);
                 dizi_ekle(d.baglar,k);
+                bm_yaz(kd_ag_ram_satir(boy));
+                bm_yaz("RAMDISK bagli /mnt/agram yazilabilir");
                 ver tamam(doğru);
             } }
         } }
@@ -2987,6 +2992,9 @@ işlev kd_saat_kaymasi() -> sonuç<mantıksal,metin> {
 
 işlev kd_sistem_durum(d: &değişken KabukDisk,p: &değişken KsKabukSureci) -> sonuç<mantıksal,metin> {
     eğer değil uefi_mi() { ver hata("sistem: UEFI gerekli"); }
+    için k: d.baglar {
+        eğer bm_esit(k.kayit.ad,"/mnt/agram") { ekran_cift_yaz(kd_ag_ram_satir(k.bolum.adet*512)); }
+    }
     değişken sure: tam64=kem_tik_oku()*10;
     değişken rx: tam64=0; değişken tx: tam64=0; değişken dusen: tam64=0;
     değişken bos: tam64=uefi_bos_say() olarak tam64;
