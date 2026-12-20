@@ -55,6 +55,18 @@ tests/qemu/dalga65_sol_test.py	calistir_kapi_secici
 tests/qemu/okuyucu65*.py	calistir_chatgpt_kopru calistir_kullanici_metin
 tests/drivers/uygulama/t6_*	calistir_chatgpt_kopru
 tests/drivers/ses/dalga44_kayit_qemu.py	calistir_bm_x86_pci16 calistir_bm_x86_uefi_pc
+# Ortak protokolün davranış testleri ağ köprüsünün *_test.kem kümesindedir.
+tests/drivers/ag/gizli_*	calistir_kripto_kosum calistir_chatgpt_kopru
+drivers/kripto/gizli_*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
+test/ornekler/kem_os_vfs_ortak.kem	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc calistir_bm_x86_log calistir_arm_fat_kabuk calistir_derleme_olcum calistir_baremetal_diff
+runtime/kem_ag_arm.kem	calistir_kem_os_arm_ag calistir_arm_ag_yalitim calistir_arm_fat_kabuk
+runtime/mimari/arm64/kem_vfs_hw.kem	calistir_kem_os_arm_ag calistir_arm_fat_kabuk calistir_arm_fd
+tests/drivers/gizli/qemu66.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tools/gizli/*	calistir_kripto_kosum calistir_chatgpt_kopru
+tests/drivers/gizli/iki.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/gizli/tel.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/gizli/ret.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/gizli/*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_kapi_yuzey
 tests/drivers/disk/dalga4[12]*_qemu.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
 tests/drivers/disk/dalga42_ekran_kahin.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
 tests/drivers/ses/dalga44_masa_ses_qemu.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
@@ -69,17 +81,6 @@ tests/qemu/dalga68*.py	calistir_bm_x86_uefi_pc calistir_bm_x86_log
 drivers/mavlink/*.kem	calistir_chatgpt_kopru calistir_u045_tavan calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
 tests/drivers/mavlink/*	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
 tests/drivers/ag/mavlink_*	calistir_chatgpt_kopru
-tests/drivers/ag/gizli_*	calistir_kripto_kosum calistir_chatgpt_kopru
-drivers/kripto/gizli_*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
-test/ornekler/kem_os_vfs_ortak.kem	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc calistir_bm_x86_log calistir_arm_fat_kabuk calistir_derleme_olcum calistir_baremetal_diff
-runtime/kem_ag_arm.kem	calistir_kem_os_arm_ag calistir_arm_ag_yalitim calistir_arm_fat_kabuk
-runtime/mimari/arm64/kem_vfs_hw.kem	calistir_kem_os_arm_ag calistir_arm_fat_kabuk calistir_arm_fd
-tests/drivers/gizli/qemu66.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
-tools/gizli/*	calistir_kripto_kosum calistir_chatgpt_kopru
-tests/drivers/gizli/iki.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
-tests/drivers/gizli/tel.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
-tests/drivers/gizli/ret.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
-tests/drivers/gizli/*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_kapi_yuzey
 tests/drivers/Makefile.drivers	calistir_chatgpt_kopru calistir_kapi_secici
 tests/drivers/tarayici/*	calistir_chatgpt_kopru calistir_belge_kapisi
 tests/qemu/dalga43_tarayici.py	calistir_kullanici_metin calistir_chatgpt_kopru
