@@ -61,3 +61,6 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
 9. **Ek 1.** Tree-sitter JS kaynak taslağı ve 34 adlandırılmış düğüm.
    GJS ile kuralların çağrılabildiği denendi. Alan adı mutasyonu rc=1.
    18 test geçti. Tree-sitter üretimi ve ayrıştırma sınanmadı.
+10. **Ek 2.** LSP mevcut tam yanıtı, beş tür ve UTF-16 başlangıçları
+    gerçek sunucuda ölçüldü. Bir sütun kaydırma mutasyonu reddedildi.
+    C ve self, 2.112 dosyada eşit. 19 test geçti. Öneri belgeyle sınırlı.
