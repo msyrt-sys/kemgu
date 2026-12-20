@@ -72,3 +72,4 @@ ve sıfırları doğruladı. Normal OTP istek ve yanıtı iki diskte ölçüldü
 İlk ölçümde FAT okuyucusuna kısa ad GIZLI küçük harfle verildi, düzeltildi.
 İmza doğrulaması atlanınca QEMU uçuş hattındaki karşılaştırma, imza
 sonucu göz ardı edilince birim deneyi kırıldı.
+Seçici 4 hedef, rc=0 · 05.16
