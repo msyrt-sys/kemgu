@@ -79,3 +79,4 @@ Seçici 4 hedef, rc=0 · 05.16
 Mimari, tehdit sınırları, Pi kartlarının UART seçenekleri, defter
 yükleme ve SHGM notu. Komutlar kullanıcı kılavuzuyla karşılaştırıldı.
 Üst sınırı 341'den 340'a indirince bağımsız COBS hesabı kırıldı.
+Seçici 6 hedef, rc=0 · 05.27
