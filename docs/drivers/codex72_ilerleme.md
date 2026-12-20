@@ -39,3 +39,20 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
    %51,17'si KEMGU. JSON ve tablonun ilk üç satırı eşit. .kem → C
    mutasyonunda iki test reddetti (rc=1). Editör kapısında 17 test geçti.
    README ve .gitattributes değişmedi.
+8. **Teslim hazırlığı.** İlk lint Makefile ve CODEX_GOREV_72.md için
+   eski kayıt listesinden döndü. Görev dosyası 5464233d ile sabitlendi,
+   Dalga 69 tabanı ve 72'nin dokunmayacağı alanlar ayrıldı. 12 sentetik
+   yasak değişiklik reddedildi, Makefile kabul edildi. Alt Makefile ile
+   lint geçti. Birleşim ve PR, iki ek bölüm ve ara takımdan sonra.
+
+## Bölüm kapıları
+
+| Bölüm | TABAN | Seçilen kapı | rc |
+|---|---|---:|---:|
+| 1 | e2cd522d | 2 | 0 |
+| 2 | 740af67a | 2 | 0 |
+| 3 | 94a98b2e | 3 | 0 |
+| 4 | 88e05f86 | 2 | 0 |
+| 5 | edf2b0bf | 2 | 0 |
+| 6 | 2a5aa76e | 3 | 0 |
+| 7 | a44eba0c | 3 | 0 |
