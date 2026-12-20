@@ -16,26 +16,31 @@ Tek ara takım kullanıcı talimatıyla bölüm 10 sonrasında. Ölçümlü tak�
 
 | Kapı | Yok | sn | Paralel | sn |
 |---|---:|---:|---:|---:|
-| arm_zaman_orani | 10/10 | 56,24 | 16/16 | 61,95 |
-| bm_x86_paket | 7/10 | 66,56 | 7/16 | 66,65 |
-| bm_x86_tcp_kayip | 10/10 | 136,16 | 16/16 | 129,80 |
-| x86_usb_cikar_tak | 10/10 | 149,93 | 16/16 | 43,16 |
-| arm_smp_paralel | 10/10 | 53,88 | 16/16 | 79,70 |
+| arm_zaman_orani | 10/10 | 56,24 | 18/20 | 63,33 |
+| bm_x86_paket | 7/10 | 66,56 | 7/20 | 66,65 |
+| bm_x86_tcp_kayip | 10/10 | 136,16 | 20/20 | 130,13 |
+| x86_usb_cikar_tak | 10/10 | 149,93 | 17/20 | 43,97 |
+| arm_smp_paralel | 10/10 | 53,88 | 20/20 | 84,14 |
 
 - Make dönüşü yanında seri/QMP işaretlerini saydım. ARM zaman turunda 3 oran ve EL2 duman, SMP turunda 16 TCG ve 20 KVM hücresi, x86 kapılarında C ve self sonuçları. Kapı atlaması yok. Tarama kipi (`KEMGU_YUK_TARAMASI=1`) çekişme tekrarını kapatır, SMP hızlanmasını raporlar. Yapay yüksüz 1/10 SMP turu hız eşiğinin altında, tüm parçalar doğru.
 - İlk araç sürümü konuğun düşük RAM alt denemesini kapı atlaması saydı. Ham günlüklerde kapı ile alt testi ayırıp yeniden saydım. Altıncı birim testi iki biçimi de kapsıyor. Paket turları 2, 3 ve 10 kapanış karşılaştırmasında düştü. TCP'de 20 derleyici koşumunun 4'ünde rc 0 olmasına rağmen konuk ve eski pcap sayıları farklıydı.
 - Tek hedefli yeniden ölçüm (12.13–12.29, yapay yük yok, normal kâhin kipi, ELF önbelleği açık) her kapıda 3/3 rc 0. TCP tekil koşumların ikisinde C/self aktarımlarından biri uyuşmadı (144/142, 143/142). SMP hızlanmaları 2,769 / 3,680 / 3,490. Paket üç turda da geçti.
 - Mutasyon, atlama deseninin satır başı koşulunu kaldırdı. Konuk alt testi yanlışlıkla atlama sayıldı, make rc 2. Geri alınınca 6/6.
 
-- Paralel gruplar dört tur/kapı, ortak flock, 12 CPU işçisi + 128 MiB bellek + 4 MiB döngüsel G/Ç, aynı anda en çok on hedef, ELF önbelleği açık. ARM birleşik kaynağı için dört ayrı dizin. İlk 16 turun ardından 74 dk kilit beklemesi nedeniyle son grup değişmemiş taban kopyasında sırada. Süreler önbellek ve paylaşım nedeniyle doğrudan yük çarpanı olarak kullanılamaz.
+- Paralel gruplar dört tur/kapı, ortak flock, 12 CPU işçisi + 128 MiB bellek + 4 MiB döngüsel G/Ç, aynı anda en çok on hedef, ELF önbelleği açık. ARM birleşik kaynağı için dört ayrı dizin. İlk 16 turun ardından 74 dk kilit beklemesi nedeniyle son grup değişmemiş taban kopyasında tamamlandı (15.10). 8 soğuk derleme çakışması QEMU öncesinde kaldı. Günlüklerini koruyup kurulumu tekilleştirdim, yalnız bu 8 ölçümü yeniden yaptım. USB üç kez 240 sn dış sınıra ulaştı. TCP 16/40 sayaç farkı, SMP hız 9/20 düşük, parça hatası yok. Süreler önbellek ve paylaşım nedeniyle doğrudan yük çarpanı olarak kullanılamaz.
 - Seçici tabanı `b459f501`, 3 kapı rc 0.
 
 ## 3. ARM zaman oranı
 
 Seri ve QMP'den eşlenen CNTVCT/CNTFRQ farkı tek oran ölçütü. 75–125 Hz ve 100 Hz yükleme değeri korunuyor. QMP 50 yeni kesmeyi ayrıca gözlüyor, konak oranı tanı amaçlı. TCG'de ikinci pencereye 210 ms QMP stop/cont ekleyince eski kâhin 99,47 / 69,98 Hz ile kırmızı, yenisi 96,05 / 67,09 Hz ile yeşil. Doğal 71 Hz vakasıyla birebir aynı sebep olduğu kanıtlanmadı.
-- Birleşik kaynağın build kopyasında `kem_timer_aralik = f / 50` mutasyonu, iki derleyicide gerçek IRQ, yapay yüksüz C 45,40 ve self 48,46 Hz ile rc 1. Normal imajlar ikisinde de rc 0. Yüklü sınama sırada.
+- Birleşik kaynağın build kopyasında `kem_timer_aralik = f / 50` mutasyonu, iki derleyicide gerçek IRQ, yapay yüksüz C 45,40 ve self 48,46 Hz ile rc 1. Normal imajlar ikisinde de rc 0. Yüklü sonuç aşağıda.
 - Seçici tabanı `30a2ed15`, 3 kapı rc 0. Beşinci taban grubu iki doğal kırmızı verdi. Konuk/konak değerleri 76,70/74,24 ve 96,45/72,81 Hz. 15.04 yüklü mutasyon C 37,12 / self 42,43 Hz ile rc 1. Aynı deneyde 100 Hz imajları iki derleyicide de yeşil.
 
 ## 4. Paketten sonra kapanış
 
 Kaldırılan hesapla komutunun hata satırı, hemen ardından gelen hazır isteminden ayrı yazılıyor. Eski anlık görüntü yalnız hata satırına kadar uzanabiliyordu. Yeni denetim 5 saniyelik aynı sınırda iki satırın tamamını birebir bekliyor. Sonraki S5 çıkış karşılaştırması ve FAT32/HTTP kontrolleri korundu. Depo kopyasından hesapla.elf kaldırılınca C ve self HTTP 404, paket hata -2, make rc 2. Geri alındı.
+- Seçici tabanı `7db8fdb8`, 3 kapı rc 0. Gerçek eksik paket mutasyonu geri alınınca hem yerel hem ağ kurulumları iki derleyicide geçti.
+
+## 5. TCP G50
+
+Konuk iki bağlantının veri, SYN ve FIN tekrarlarını topluyor. Yeni pcap denetimi bağlantı ve yön başına sıra tabanı ile bayt kapsamı tutuyor. Isınma ve ölçüm akışlarında iki yönün tam içeriği ve sonu denetleniyor. Sayaç eşitliği zorunlu. 22 tam pcap'te eşitlik geçti. Aynı kayıtta sayımı bir azaltınca (139,138), bir artırınca (139,140) rc 1, geri alınınca 22/22. İki yeni birim testi dahil 8/8.

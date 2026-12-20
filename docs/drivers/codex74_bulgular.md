@@ -8,3 +8,7 @@
 
 - ARM'de CNTVCT örneği seri ve QMP'de aynıydı. İkinci örnek penceresinin duvar süresi VM duraklamasını da kapsıyordu. İki gerçek sınır aşımı ve ayrıca kontrollü 210 ms duraklama bunu ayırdı. Zamanlayıcı kesmesinin kendisi gecikirse konuk da bant dışına çıkabilir. Bu durum hâlâ kırmızı.
 - Paket hatasında beklenen çıktı `HATA bilinmeyen komut` satırında bitiyordu. Gerçek seri dosyasında devamı `KABUK_HAZIR` ve `Sistem kapatılıyor.` idi. QEMU S5 kodu sıfırdı. Okuma yarışını kapanıştan önce tam komut yanıtını bekleyerek giderdim.
+
+## G50 için LOOP önerisi
+
+Kâhin sayımı hatalıydı. Pcap zaten QEMU kapanışından sonra okunuyordu. Bir örnekte 1.658.835 ofsetli 1.460 bayt önceki iki paketin parçalarını yeniden gönderdi. Başlangıç sıra numarası yeni olduğu için eski kâhin 136 yerine 135 saydı. Başka bir kayıtta ısınma FIN'i iki kez gönderildi (135/134). En yüksek sıra numarası da yeterli değil. 2.084.906 ofsetli ilk gönderim, 2.083.446 ofsetli ilk gönderimden önce kaydedildi. Konukta ag_tcp_tekrar yalnız başarılı gönderimde, TcpBag.yeniden farkı kadar artıyor. İki akışın ayrı byte kapsamı, tekrar SYN/FIN ve tam eşitlik bu üç durumu ayırıyor. Kayıp enjeksiyonu yakalamadan sonra, sıfır pencere yoklaması bu eşte yok.
