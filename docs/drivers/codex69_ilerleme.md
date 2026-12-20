@@ -61,3 +61,4 @@ x86 COM2 ↔ ARM seri kartı ↔ Python. Her derleyicide beş HEARTBEAT,
 50 ATTITUDE, ayrı deneyde bir imzalı COMMAND_LONG ve bir COMMAND_ACK.
 Benzetici her 11 adımda bir kalp atışı çıkarınca zaman dizisi denetimi
 AssertionError ile kırıldı.
+Seçici 6 hedef, rc=0 · 05.06
