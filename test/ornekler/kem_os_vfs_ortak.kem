@@ -3241,6 +3241,16 @@ işlev h70_acilis(a: &değişken GizliAg,f: &değişken GizliDosya,al: mantıksa
                     } }
                 } }
             } }
+        } }
+    } }
+}
+
+işlev h70_baslat(a: &değişken GizliAg,f: &değişken GizliDosya,s: &GizliYon,al: mantıksal,kip: tam32)
+        -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer kip!=3 { ver gizli_el(a,f,s,al); }
+    ver h70_acilis(a,f,al);
+}
+
 
 // MAVLink seri aktarımı. 115200/2, 8N1. Veri ve kabuk ayrı hatlardadır.
 işlev mav_kur(hat: tam32) -> mantıksal {
@@ -3479,11 +3489,6 @@ işlev mav_baslat(d: &değişken KabukDisk,ucus: tam32,telsiz: tam32,kip: tam32,
         } }
     } }
 }
-
-işlev h70_baslat(a: &değişken GizliAg,f: &değişken GizliDosya,s: &GizliYon,al: mantıksal,kip: tam32)
-        -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
-    eğer kip!=3 { ver gizli_el(a,f,s,al); }
-    ver h70_acilis(a,f,al);
 
 işlev mav_komut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
     değişken kip: tam32=2;
