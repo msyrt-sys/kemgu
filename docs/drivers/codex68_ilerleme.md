@@ -64,3 +64,25 @@ gelmedi. İki tanı dizini kaldı.
 - **12** · Kurulum ve kararlılık kılavuzları, G6 için yalnız gelecek planı, bulgular. İlk lint eski görev listesinden ötürü reddetti. Dalga 68 için 16719a77 değişmezlik denetimi eklendi, beş sentetik yasak yol reddedildi, lint geçti. Dalga 41 kurulum ve sağlamlık, Dalga 54 M.2 geçti. Dalga 46 onay yarışı düzeltildi ve 3× geçti. Panik yazımı blkdebug ile reddedilince iki derleyicide de tek panik ve değişmeyen dosya görüldü. Birleştirme ve teslim ölçümü eklerden sonra.
 - **ek1** · USB olmadan üç açılış, oturum yokken parola komutunun reddi, yeni hesap ve değişiklik sonrası oturum, veri FAT denetimi C ve self geçti. Parola değişikliği öncesindeki imaj geri konunca kayıt karşılaştırması rc=1.
 - **ek2** · Beş açılışta dört kayıt, öncekilerin içeriği ve sıra numaraları iki derleyicide ölçüldü. Ekleme yerine güncelleme mutasyonu yakalandı. 129022/129022 küme dolu iken tek uyarı, çalışan kabuk, bayt bayt değişmeyen ESP ve temiz fsck. Panik enjeksiyonu toplu koşumda yalnız çökme bölümüne ayrıldı.
+
+| Bölüm | TABAN | Hedef | rc |
+|---|---|---:|---:|
+| 10b | 74975237 | 5 | 0 |
+| 11 | c6c9a236 | 4 | 0 |
+| 12 | 85111dd2 | 5 | 0 |
+| Ek 1 | 065ec67c | 4 | 0 |
+| Ek 2 | 5a42a0ab | 5 | 0 |
+
+## Birleştirme ve teslim denetimleri
+
+`git fetch origin main` ardından `git merge origin/main` çalıştı.
+2307d043 ana dalı 14915e5a ile çakışmasız birleşti. Rebase yok.
+`git diff --name-only origin/main` 39 yol, bunlardan biri değişmeyen
+Claude görev dosyası. Kaynakta yasak bölgelere ekleme yok. Kapsam,
+`git diff --check origin/main`, alt Makefile ile lint ve kapı kaydı,
+bütçe, seçici, yüzey denetimleri geçti.
+
+Birleşmiş dalda `make -f tests/drivers/Makefile.drivers test-dalga68`
+13 bölüm × 2 derleyici, 26/26 geçti. Dayanıklılık süreleri 56,98 ve
+56,34 sn. Ayrı `dalga46-kur-onay` tekrar rc=0. Görevde dışlanan
+hedefler yüzünden toplu `test-drivers` çağrılmadı.
