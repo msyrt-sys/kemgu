@@ -70,6 +70,7 @@ calistir_bm_x86_ekran_fare_bolum_self_ps2	512	1
 calistir_bm_x86_ekran_fare_bolum_self_usb	512	1
 calistir_bm_x86_girdi15	512	2
 calistir_bm_x86_guc	512	2
+calistir_bm_x86_hda_acilis	256	1
 calistir_bm_x86_heap_uzat	512	2
 calistir_bm_x86_http	512	2
 calistir_bm_x86_istisna	512	2
