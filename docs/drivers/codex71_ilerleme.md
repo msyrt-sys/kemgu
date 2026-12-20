@@ -117,3 +117,35 @@ Ara koşumdan sonra `git merge origin/main` ile 43c2d0c7 (Dalga 66) alındı.
 eşitliği doğrulandı. Dalga 66 için özgün tarif bloğu ve altı ek desen ayrı
 dosyalara taşındı. Özel vektör kuralı genel desenden önce kalıyor.
 Birleşme betiği 59 çıktıda sıfır fark bildirdi. Seçici ve kayıt geçti.
+
+## Son tam takım
+
+20.12.2026, 5c8bd270, `make -j10 --output-sync=target test_tumu_olcum`,
+rc=0. Saat 09.19.10'da sıraya girdi, 10.13.03'te kilidi aldı (3.233 sn).
+Ölçülen süre 2.520,53 sn (42 dk 01 sn), paralellik verimi %70,2.
+268 kapı (133 x86 QEMU, 25 ARM QEMU, 67 derleyici, 43 diğer), sıfır hata,
+sıfır yeni geçici dizin. 18 ATLANDI satırı ara koşumdaki dağılımla aynı.
+İki kayıt kümesinin tek farkı, `build/kernel.elf` yapımının çağırdığı
+`calistir_uart_merhaba_bare_metal` hedefi. Ayrıca tek başına koşuldu, rc=0.
+
+`yuk_raporu.py --taban` ile ara koşuma göre süre farkları aşağıda.
+
+| Kapı | Ara (sn) | Son (sn) | Fark (sn) |
+|---|---:|---:|---:|
+| calistir_arm_smp | 18,08 | 1.198,43 | +1.180,34 |
+| calistir_bm_x86_acilis_suresi | 40,11 | 1.196,50 | +1.156,39 |
+| calistir_arm_smp_paralel | 28,72 | 645,43 | +616,71 |
+| calistir_bm_x86_boru | 334,97 | 406,29 | +71,32 |
+| calistir_codegen_bootstrap_bolum_lexer | 115,93 | 156,32 | +40,40 |
+
+Açılış kapısı en çok 15 başka QEMU gördü. Yeniden ölçüm öncesinde 1.116 sn
+bekledi. Sessiz ölçüm geçti. ARM canlılık denetimlerinde de çekişme kaydedildi.
+Süreler örtüşüyor. Yedi bütçe uyarısı ve on geçmiş medyan uyarısı var.
+Bütçeler ve bellek tavanları değişmedi. Yeni HDA kapısı 25,54 sn sürdü.
+Son birleşmenin ardından lint, yüzey ve 55 dosyalık tarif taraması geçti.
+
+Takım sıraya alındıktan sonra main'e derleyici değişikliği ve Dalga 69 girdi.
+Ölçülen ağaç 43c2d0c7 birleşmesini içeriyor. 5c54a821 ile PR ortak atası
+43c2d0c7, 146 yol kapsam içinde. Dalga 69'un ortak dosyalarındaki tek
+seferlik çakışma görev gereği entegrasyonda çözülecek. Bu dalda üçüncü
+tam takım çalıştırılmadı.
