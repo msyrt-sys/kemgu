@@ -90,7 +90,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `tests/drivers/blok` | 4 | bm_x86_disk, bm_x86_ramdisk, chatgpt_kopru, u045_tavan |
 | `tests/drivers/bulanik` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/bulanik/veri` | 2 | chatgpt_kopru, u045_tavan |
-| `tests/drivers/disk` | 2 | chatgpt_kopru, u045_tavan |
+| `tests/drivers/disk` | 3 | bm_x86_dayaniklilik, chatgpt_kopru, u045_tavan |
 | `tests/drivers/ekran` | 3 | bm_x86_program15, chatgpt_kopru, u045_tavan |
 | `tests/drivers/ekran/veri` | 3 | bm_x86_program15, chatgpt_kopru, u045_tavan |
 | `tests/drivers/elf` | 2 | chatgpt_kopru, u045_tavan |
