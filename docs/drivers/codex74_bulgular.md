@@ -43,3 +43,7 @@ Son takımda TCG GICv2 dört CPU'lu hücrenin ilk gözleminde konak 83,4–88,4 
 Aynı imajı iki GIC sürümü ve 4/8 CPU ile yeniden ölçtüm. Normal TCG'de 4 hücreden 3'ü bant dışı. Komut başına 256 ns ile 99,5–100,3 Hz, 32 ns ile 99,7–100,0 Hz. Konak duvar saatine göre oranlar sırasıyla yaklaşık 259–292 ve 38–47 Hz. Bu iki saatin aynı hızda aktığı varsayılamaz.
 
 Önerilen G37 kaydı — İlk tur normal TCG'de zorunlu. Yalnız ölçüm bandı dışına çıkan ve CPU çekişmesi ölçülen çok CPU'lu TCG hücresi için tek karar tekrarında `-icount shift=8,sleep=off` kullanılıyor. Bu tekrarda vCPU'lar aynı anda konak iş parçacıklarında koşmadığından ilk turdaki topoloji, kayıtlar ve her CPU için 50 yeni kesme denetimi özellikle korunuyor. İkinci turda aynı denetimlere ek olarak her çekirdeğin seri/QMP sayısı ve konuk sayacına göre hızı geçmeli. Eksik CPU, GIC, sayaç ya da zaman aşımı hatası tekrar almıyor. Tek CPU, KVM ve yük taraması kararı değişmedi.
+
+## Seçicide derleme ölçümü
+
+Dalga 73 birleşimi sonrası 19 kapılık ilk seçicide `codegen` 20.000/5.000 duvar süresi oranı 11,99 oldu (2,1206 / 0,1769 sn). Üst sınır 10,0. `/usr/bin/time` çıktısında işlemci payları büyük örnekte %40, küçük örnekte %75. Tepe bellekleri sırasıyla 50.572 ve 14.704 KiB. Tek başına üç ölçümde oran 4,37 / 4,31 / 3,89. Aynı seçicide yeniden 3,75. Süre aşımı çekişmeyle uyumlu. Derleyici kusuru kanıtlanmadı. Süre ve bellek tavanları aynı.
