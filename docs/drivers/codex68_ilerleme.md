@@ -25,3 +25,38 @@ Dalga 41 kurulum tabanı C ve self-host geçti.
 - **8** · `sistem saat` iki derleyicide ilk örnek, süre farkı ve HPET yokluğu denetimlerini geçti. RTC düzeltmesine 1000 ms ekleyince hesap tutmadı. NTP ve saat yazımı yok.
 - **9** · e1000 ve VirtIO, C ve self-host ile T1 tekil, T2 yayın, sürenin dolması, yaklaşık 1 ve 2 sn keşif aralığı ve yeni ACK görüldü. Süre bitiminde adres silinmeyince 192.0.2.2 kaldı, kâhin reddetti.
 - **10** · İki sürücü ve iki derleyicide kablo kesilince TCP hata sayısı arttı, IP ve DNS önbelleği boşaldı. Bağlantı dönünce yeni kira ve DNS yanıtı geldi. TTL deneyi de geçti. VirtIO izlemden çıkarılınca 5 sn zaman aşımı oluştu.
+
+### Seçici kayıtları
+
+| Bölüm | TABAN | Hedef | rc |
+|---|---|---:|---:|
+| 1 | 314028c0 | 9 | 2 → 0 |
+| 2 | e5164a66 | 4 → 8 | 2 → 0 |
+| 3 | 53279488 | 7 | 0 |
+| 4 | 321da243 | 5 | 0 |
+| 5 | 4f008d6c | 5 | 0 |
+| 6 | d9bc500d | 6 | 0 |
+| 7 | 1bc88d34 | 5 | 0 |
+| 8 | 5531bc89 | 5 | 0 |
+| 9 | 90393c6c | 5 | 0 |
+| 10 | 15dca5fc | 5 | 0 |
+
+1. bölümün haritalarından sonra 2. bölüm yeni bağımlılıklar ekledi.
+Haritalar bir kez daha üretildi. 2. bölümün ilk ölçümünde kılavuz
+kaynağını değiştirdiğim için çalışan BELGE15 ile gömülü veri farklıydı.
+314028c0 tabanından 1–6 tekrarında dokuz hedefin tamamı, bu dört
+hedef dahil, geçti. 3–10 seçimlerinde de BELGE15 iki derleyicide geçti.
+
+Ayrıca e5164a66 tabanından 10. bölüm sonrasında seçilen sekiz hedef
+rc=0. Bu kez hem gömülü hem kaynak kılavuz sabit tutuldu.
+
+## Ara tam takım 10
+
+`74975237` üzerinde `make -j10 --output-sync=target test_tumu_olcum`
+03.09.14'te istendi. Kilit 04.01.38'de alındı, 04.26.21'de bitti.
+267 kapı, 24 dk 43 sn, rc=2. Dayanıklılık 1 dk 54 sn sürdü. İki
+kırmızı kapı `calistir_bm_x86_ag_saglamlik_c_aktarim` ve
+`calistir_bm_x86_ag_saglamlik_self_aktarim`. İkisinde de statik
+e1000'de 450 ms bağlantı kesintisinden sonra beklenen yeniden iletim
+gelmedi. İki tanı dizini kaldı.
+- **10b** · Statik e1000 için iki saniyelik tolerans, DHCP kaybında hemen kapanış. Kalıcı kesintiyi canlılık yoklamasından bağımsız ölçmek için normal dinleyici kullanıldı. Süreyi 20 saniyeye çıkaran mutasyon yakalandı. İki AG18 kapısı ayrı ayrı rc=0, 100+100 MiB, aynı özet, değişmeyen heap ve sayfalar. Kalıcı kopma iki sürücüde C ve self ile geçti.

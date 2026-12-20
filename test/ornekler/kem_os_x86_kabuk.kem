@@ -3482,6 +3482,7 @@ küresel değişken ag_ecm_stat_gecit: tam64=0;
 küresel değişken ag_otomatik_adres: mantıksal = doğru;
 küresel değişken ag_son_link: tam32 = 0;
 küresel değişken ag_link_zamani: tam64 = 0;
+küresel değişken ag_sabit_kesinti_sonu: tam64=0;
 işlev ag_pci_link() {
     güvensiz {
         eğer ((ag_model<1 veya ag_model>4) ve ag_model!=8) veya ag_bar==0 veya ag_l5==0 { ver; }
@@ -3493,8 +3494,15 @@ işlev ag_pci_link() {
             eğer ag_otomatik_adres { ag_ecm_adres(link!=0); }
             değilse eğer link==0 {
                 ag_adres_kuyrugunu_bosalt();
-                ag_dis_tcp_kapat();
+                // AG18: sabit IP'li e1000 kısa kesintide aynı veriyi yeniden iletir.
+                eğer ag_model==1 { ag_sabit_kesinti_sonu=simdi+2000000; }
+                değilse { ag_dis_tcp_kapat(); }
             }
+        }
+        eğer link!=0 veya ag_otomatik_adres veya ag_model!=1 { ag_sabit_kesinti_sonu=0; }
+        eğer ag_sabit_kesinti_sonu!=0 ve simdi>=ag_sabit_kesinti_sonu {
+            ag_sabit_kesinti_sonu=0;
+            ag_dis_tcp_kapat();
         }
         ag_son_link=link+1;
     }

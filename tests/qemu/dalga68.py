@@ -453,7 +453,7 @@ def kesinti(c, kira, olay, dns, es, mac, tcp):
     wait_for(p, lambda: monotonic() > dns[0]+3.1, seconds=6)
     cozum()
     assert len(dns) == 2
-    assert b'TCP sessiz' in komut(c, 'ag tcp sessiz')
+    assert b'TCP dinle' in komut(c, 'ag tcp dinle')
     bag = TcpEs(es, bytes.fromhex(mac.replace(':', '')))
     bag.yolla(22000, 9001, 914, 0, 2)
     syn = wait_for(p, lambda: tcp[0] if tcp else None)
@@ -471,6 +471,18 @@ def kesinti(c, kira, olay, dns, es, mac, tcp):
     assert b'AG DURUM bagli' in komut(c, 'ag durum')
     cozum()
     assert len(dns) == 3
+
+    # AG18 kısa kesintide yeniden iletimi ölçer. Burada kablo takılmaz.
+    assert b'AG AYAR OK' in komut(c, 'ag ayarla 192.0.2.2/24 192.0.2.1')
+    tcp.clear()
+    bag.yolla(22001, 9001, 1014, 0, 2)
+    syn = wait_for(p, lambda: tcp[0] if tcp else None)
+    assert (syn.bayrak, syn.onay) == (18, 1015)
+    bag.yolla(22001, 9001, 1015, (syn.sira+1) % 2**32, 16)
+    once = c.sayi('ag_tcp_rst')
+    q.call('set_link', {'name': 'nic', 'up': False})
+    wait_for(p, lambda: c.sayi('ag_tcp_rst') == once+1, seconds=5)
+    assert b'AG DURUM baglantisiz' in komut(c, 'ag durum')
 
 
 ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat, 'kira': kira, 'baglanti': baglanti}
