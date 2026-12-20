@@ -37,3 +37,17 @@ birleşme betiğinde rc=1 verdi. İki tanıda da dosya ve satırların ikisi var
 Taban 5ead93e1, 4 kapı rc=0. f6f78871..5ead93e1 aralığında sabit haritada 46, Makefile'da 13,
 üretilen sürücü kayıtlarında 7 değişiklik var. İki bütçe dosyasında, kapi_disarida ve kapsam tabanında
 sıfır değişiklik var. Bu tablolar bölünmedi.
+
+## 6. Taşınabilir tarifler
+52 çok yollu PYTHONPATH ataması kaldırıldı. Konak başlatıcısı yolları depo kökünden kuruyor.
+53 dosyalık taramada ayrı ayrı eklenen iki dizinli PYTHONPATH, /dev/fd ve /tmp rc=2.
+ARM RAMFB kapısı her iki derleyicide geçti. Dalga 68 --help içe aktarmaları geçti.
+Taban ba0b800c, kök Makefile seçimi 2. bölümdeki yöntemle ertelendi, 6 ara kapı rc=0.
+
+## 7. Yük raporu
+Taban 3bb207a1, 3 kapı rc=0. 54 koşucu testi, bir atlama. Hatalı ölçümü medyana katan
+mutasyon rc=1. Gece yarısında yıl geçişi, boşluklu dizin, ters süre ve 4/5 sütun sınandı.
+İlk -j10 örneği 8 hedef ve ARM önkoşulu, 116,49 sn. Kilit alınmayan ara ölçümde bekleme bilinmiyor.
+Kapatma kapısı 116,45 sn (yerel referans 12,54), ARM OS 24,91 sn (16,48), PAT 14,70 sn (9,40).
+Kapatma kapısı ara koşuda kullanıcı ELF önbelleği kapalıyken iki derleyicide belleğe alınmadan derleniyor.
+Bu örnek tek başına QEMU çekişme maliyetini vermez.
