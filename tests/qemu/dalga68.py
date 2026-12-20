@@ -533,7 +533,50 @@ def yari_acik(c, kira, olay, dns, es, mac, tcp):
     assert b'AG DURUM bagli' in komut(c, 'ag durum')
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat, 'kira': kira, 'baglanti': baglanti, 'canlilik': canlilik}
+def hesap(w, args):
+    from dalga31_kullanici_kahin import parola_komut
+    nvme, sata, _, _ = kurulu(w)
+    veri = bolumler(nvme.disk)[3]
+    ayar = dict(acilis='nvme', xhci=False, **KAPALI)
+
+    def kayit():
+        fat = Fat(veri.read())
+        assert isinstance(fat.get('/ada'), dict)
+        satir = fat.get('/sistem/kullanicilar')
+        assert satir.count(b'\n') == 1 and satir.startswith(b'ada:1000:100:/ev/ada:')
+        assert b'yerelbir' not in satir and b'yereliki' not in satir
+        return satir.rstrip().split(b':')[-2:]
+
+    with boot(w, nvme, nvme, sata, **ayar) as (q, p, s):
+        c = acilis_konsolu(w, q, p, s)
+        assert b'oturum gerekli' in komut(c, 'parola')
+        c.expected = c.output()
+        parola_komut(c, 'kullanici ekle ada 1000 100', 'yerelbir')
+        assert b'HATA' not in komut(c, 'sync')
+    once = kayit()
+    with boot(w, nvme, nvme, sata, **ayar) as (q, p, s):
+        c = acilis_konsolu(w, q, p, s)
+        parola_komut(c, 'giris ada', 'yerelbir', b'GIRIS ada\n')
+        c.input('parola')
+        for istem, deger in ((b'PAROLA', 'yerelbir'), (b'YENI PAROLA', 'yereliki'),
+                             (b'YENI PAROLA TEKRAR', 'yereliki')):
+            c.expected += istem + b'\nOKU HAZIR\n'
+            wait_for(p, lambda: c.output() == c.expected)
+            c.input(deger)
+        wait_for(p, lambda: c.output() == c.expected + b'PAROLA DEGISTI\nKABUK_HAZIR\n')
+        assert b'yerelbir' not in c.output() and b'yereliki' not in c.output()
+        assert b'HATA' not in komut(c, 'sync')
+    sonra = kayit()
+    assert all(a != b for a, b in zip(once, sonra))
+    with boot(w, nvme, nvme, sata, **ayar) as (q, p, s):
+        c = acilis_konsolu(w, q, p, s)
+        parola_komut(c, 'giris ada', 'yereliki', b'GIRIS ada\n')
+        assert b'ada 1000 100' in komut(c, 'kimlik')
+        assert b'/ev/ada\n' in komut(c, 'pwd')
+    fsck(w, veri, 'hesap')
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat, 'kira': kira, 'baglanti': baglanti, 'canlilik': canlilik, 'hesap': hesap}
 
 
 def main():
