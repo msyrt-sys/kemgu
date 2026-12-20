@@ -155,3 +155,7 @@ Bütçe uyarıları ARM ağ 424,610 sn, x86 boru 325,257 sn ve çekirdek
 kapısı 48,920 sn, geçmiş ortanca 27,343 sn, 1,79 kat. Tavanlar
 değiştirilmedi. İki tam takım tamamlandı. Sonraki onay entegrasyon
 betiğine ait.
+
+12. bölümün teslim notu için `make test_secili TABAN=d4d95d6a`
+2 kapı seçti, rc 0. Belge kapısı 9/9, x86 BELGE15 6 kaynak ve
+173 komut. Son sürücü lint denetimi uyarısız geçti.
