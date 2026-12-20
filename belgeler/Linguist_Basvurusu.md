@@ -45,3 +45,28 @@ kullanılmadığı çevrimdışı doğrulanamadı.
   upstream aracıyla üretin. Taslakta sabit bir sayısal kimlik ayrılmadı.
 - [ ] Örnekleri, gramer yüklemesini, sınıflandırmayı ve Linguist'in kendi
   testlerini birlikte doğrulayın. Bu adımlar bitmeden paket yayımlanmasın.
+
+## README için öneri
+
+> Git `a44eba0c8552` kaynak ağacında yerel ölçümle kodun %51,17'si
+> KEMGU. İlk üç dil aşağıdadır.
+>
+> | Dil | Dosya | Bayt | Pay |
+> |---|---:|---:|---:|
+> | KEMGU | 2.097 | 9.239.797 | %51,17 |
+> | C | 204 | 3.793.567 | %21,01 |
+> | Python | 751 | 3.442.132 | %19,06 |
+
+Depo kökünde `python3 tools/editor/dil_istatistik.py --ref a44eba0c8552`
+ile tabloyu yeniden üretin. Güncel HEAD için `--ref` seçeneğini kaldırın.
+Otomasyon için `--json` kullanın. Yüzdelerin paydası tanınan tüm kaynak
+dillerinin toplam Git nesne boyutudur. Çalışma ağacındaki geçici değişiklikler
+ve yerel satır sonu dönüşümleri sonucu değiştirmez.
+
+Bu yaklaşık ölçüm uzantılara ve Makefile adına bakar. C başlıklarını ve
+.inc dosyalarını C sayar. Test kodu dâhildir. Belge ve satıcı dizinleri,
+üretilen tablolar, bilinen veri fikstürleri, gramer çıktıları ve Linguist
+örnek kopyaları kapsam dışıdır. Dizinler ve özel istisnalar betikte
+`HARIC` ve `URETILEN` olarak listelenir. Yeni bir üreteç eklenince listeyi
+gözden geçirin. GitHub Linguist kendi sınıflandırma kurallarını kullanır.
+README ve .gitattributes bu öneriyle değişmez.

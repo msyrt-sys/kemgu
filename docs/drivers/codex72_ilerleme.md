@@ -35,3 +35,7 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
 6. **Linguist.** Dört küçük örnek C ve self --check ile geçti. Yanlış tm_scope
    rc=1. Üretilen yüzey, T045 ve 15 editör testi geçti. Renk ve uzantı
    çakışması ile başvuru eşiği çevrimdışı teyit edilemedi. Başvuru yok.
+7. **Yerel istatistik.** a44eba0c8552 için 18.057.088 kaynak baytının
+   %51,17'si KEMGU. JSON ve tablonun ilk üç satırı eşit. .kem → C
+   mutasyonunda iki test reddetti (rc=1). Editör kapısında 17 test geçti.
+   README ve .gitattributes değişmedi.
