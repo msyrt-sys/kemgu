@@ -91,3 +91,15 @@ geçici PSK üretir ve başlık CRC'lerini yeniler. Test A/B ayrımını,
 FAT okumasını, imleçleri, izinleri ve üzerine yazma reddini ölçtü.
 İşaret yerine sıfırlar üreten mutasyon kırmızı. Ham imaj ve RD
 çıktısı 0600. İmza anahtarını içeren dizinin paketlenmesi yasak.
+
+Seçici 7 · 4704a1c5 · 6 kapı · rc=0.
+
+## 8. Gerçek iki konuk
+
+test-dalga73 iki derleyicide geçti. PXE için yalıtılmış kullanıcı
+ağı, veri için ikinci kart ve socketpair kullanıldı. x86 RAM A ile
+ARM FAT B arasında Merhaba, Selam ve her kipte farklı 1 MiB dosya.
+B FAT içerikleri, iki tarafta sayaçlar, telde 2054 çerçeve, PSK
+durum sorgusu ve B'de harcanmış 1081457 bayt kontrol edildi.
+Taze QEMU ile aynı EFI değişkenleri ve aynı imaj yeniden açıldı.
+Bölüm 6'daki liste eşleşmesi mutasyonu bu ikinci seçimde kırmızı.
