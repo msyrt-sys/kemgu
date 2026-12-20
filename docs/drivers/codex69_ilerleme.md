@@ -73,3 +73,9 @@ ve sıfırları doğruladı. Normal OTP istek ve yanıtı iki diskte ölçüldü
 İmza doğrulaması atlanınca QEMU uçuş hattındaki karşılaştırma, imza
 sonucu göz ardı edilince birim deneyi kırıldı.
 Seçici 4 hedef, rc=0 · 05.16
+
+## 10. Bağlantı kılavuzu
+
+Mimari, tehdit sınırları, Pi kartlarının UART seçenekleri, defter
+yükleme ve SHGM notu. Komutlar kullanıcı kılavuzuyla karşılaştırıldı.
+Üst sınırı 341'den 340'a indirince bağımsız COBS hesabı kırıldı.
