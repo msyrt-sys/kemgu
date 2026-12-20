@@ -105,3 +105,30 @@ Seçici 10 hedef, rc=0 · 06.15
 ve silme denetimi geçti. Aynı kimlikli defterde tüketim sıfır, çıktı yok.
 Günlük sihirli dizisini değiştirince disk karşılaştırması kırıldı.
 Seçici 8 hedef, rc=0 · 06.28
+
+## 11. Teslim
+
+`git merge origin/main` ile 2307d043 alındı. 44b8aa2d birleşiminde
+sürücü alt Makefile'ındaki Dalga 66, 67 ve 69 hedefleri korundu.
+Seçicide yinelenen sürücü haritası satırı düzeltildi. 47e16038'den
+seçim önizlemesi main'den gelen kök Makefile nedeniyle tam takım
+istedi. Ayrı bir tam takım çalıştırılmadı. Birleşimden sonraki
+değişiklikler için seçici tabanı 44b8aa2d. Tüm birleşim son tam
+takımla denetlenir.
+
+### Seçici tabanları
+
+| Bölüm | TABAN | Kod commit'i |
+|---|---|---|
+| 1 | cbebb5da | 802917f6 |
+| 2 | 7043efbf | 94165319 |
+| 3 | 41976fd4 | 812c15ef |
+| 4 | 56809d48 | c4101ba0 |
+| 5 | 17315461 | b9e88c02 |
+| 6 | 5ae42b1b | bfe7225b |
+| 7 | 1b116222 | 6c44ae2d |
+| 8 | 7dc10e0f | 5d1ff3a7 |
+| 9 | ca6eeb28 | a76a942f |
+| 10 | 6ed64075 | 8d1a208c |
+| Ek 1 | b36e1db7 | 86bfafa5 |
+| Ek 2 | aba6b609 | d9423d62 |
