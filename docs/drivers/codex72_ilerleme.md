@@ -96,3 +96,34 @@ Yardım, kılavuz, dizin, yüzey, seçici, kayıt, alt Makefile ile lint ve
 `git diff --check origin/main` geçti. Derleyiciler yeniden kuruldu.
 `EDITOR_SELF=1 make calistir_editor_gramer` 19/19, 2.118 kaynak,
 2.063.727 geçerli kayıt, 0 fark. Claude görev dosyası değişmedi.
+
+## Son tam takım
+
+Son koşum 10.11.58'de sıraya girdi. Beklerken Dalga 69 ana dala girdi.
+10.37.35'te 5c54a821 de `git merge origin/main` ile alındı (d22ca40e).
+Kaynak farkı kapı tablosundaki eski satır sırası ve sürücü Makefile'ının
+sonundaki boş satırdı. İkisinde de ana dal düzeni korundu. Kök Makefile
+ve test/kapi_haritasi.tsv birer yedi satırlık ek içeriyor. Sürücü
+Makefile'ında ana dala göre fark yok. Lint ve seçici tekrar geçti.
+
+`make -j10 --output-sync=target test_tumu_olcum` **d22ca40e** üzerinde
+10.55.04'te kilidi aldı ve 11.19.52'de çıktı. **267 kapı, 24 dk 46 sn,
+rc=0.** 560 calistir_ ölçüm satırının tümü rc=0. Geçici dizin 0 → 0.
+Editör 8,47 sn, 19/19, atlama yok. 2.118 kaynak, 2.063.727 kayıt, 0 fark.
+Ara takımdan farklı tek hedef calistir_uart_merhaba_bare_metal oldu.
+Makefile bunu kernel.elf yeniden bağlanırken çağırıyor. `make -q build/kernel.elf`
+rc=0, ayrıca `make calistir_uart_merhaba_bare_metal` rc=0.
+Atlama metni içeren 47 satır vardı. Süre bütçesi uyarıları x86 boru
+551,06 sn, ARM ağ 519,16 sn ve çekirdek önbelleği 209,74 sn. Geçmişe
+göre 25 süre uyarısı vardı. Editör kapısı bu uyarılara girmedi.
+Hiçbir tavan yükseltilmedi.
+
+## Teslim özeti
+
+Sekiz ana ve iki ek bölüm tamamlandı. On seçici ve iki tam takım yeşil.
+19 editör testi, 11 olumsuz mutasyon/denetim grubu (3. bölümde iki ayrı
+gramer mutasyonu). Ayrı eski lexer deneyi C72-001 açık. İndirme,
+Linguist başvurusu, lisans seçimi, uzantı yayını ve rebase yapılmadı.
+`git diff --name-only origin/main` 45 yol, biri değişmemiş görev dosyası.
+Başlangıç 08.12, son doğrulama 11.20 TRT, kilit süreleri dahil yaklaşık
+3 saat 8 dakika. İkinci onay koşumu entegrasyon betiğine ait.
