@@ -1,0 +1,6 @@
+// [C70-002] Aynı adlı geçişli ithalat: ana yalnız iki modülün kendi işlevlerini alır; c70_tls'in `ikiz`
+// çağrısı c70_egri::ikiz'e (iki parametre), c70_hibrit'in çağrısı kendi `ikiz`ine bağlanmalı.
+// Self öncesi: TLS çağrısı yanlış `ikiz`e bağlanıyordu (IR tip uyuşmazlığı). Beklenen 304 + 11 - 300 = 15.
+kullan c70_hibrit::{ hibrit_hesap };
+kullan c70_tls::{ tls_hesap };
+işlev main() -> tam32 { ver (tls_hesap() + hibrit_hesap() - 300) olarak tam32; }
