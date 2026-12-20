@@ -80,3 +80,12 @@ Mimari, tehdit sınırları, Pi kartlarının UART seçenekleri, defter
 yükleme ve SHGM notu. Komutlar kullanıcı kılavuzuyla karşılaştırıldı.
 Üst sınırı 341'den 340'a indirince bağımsız COBS hesabı kırıldı.
 Seçici 6 hedef, rc=0 · 05.27
+
+## Ara tam takım 10
+
+20 Aralık, 2e1faa95, `make -k -j10 --output-sync=target test_tumu_olcum`
+05.27.50–06.03.29, kilit sonrası 05.39.58'de başladı. rc=0, 264 kapı,
+23 dk 30 sn duvar, 3 sa 53 dk 16 sn kapı toplamı, yeni geçici dizin 0.
+18 ATLANDI satırı (harf duyarsız 46). Büyük harfliler 12 artımlı derleme
+sayacı, 5 küçük RAM konuk koşulu ve 1 Lean açıklaması. ARM ağ, x86 boru
+ve çekirdek önbelleği süre bütçesini aştı. Eşikler değiştirilmedi.
