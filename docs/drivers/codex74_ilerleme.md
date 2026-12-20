@@ -34,3 +34,8 @@ Tek ara takım kullanıcı talimatıyla bölüm 10 sonrasında. Ölçümlü tak�
 
 Seri ve QMP'den eşlenen CNTVCT/CNTFRQ farkı tek oran ölçütü. 75–125 Hz ve 100 Hz yükleme değeri korunuyor. QMP 50 yeni kesmeyi ayrıca gözlüyor, konak oranı tanı amaçlı. TCG'de ikinci pencereye 210 ms QMP stop/cont ekleyince eski kâhin 99,47 / 69,98 Hz ile kırmızı, yenisi 96,05 / 67,09 Hz ile yeşil. Doğal 71 Hz vakasıyla birebir aynı sebep olduğu kanıtlanmadı.
 - Birleşik kaynağın build kopyasında `kem_timer_aralik = f / 50` mutasyonu, iki derleyicide gerçek IRQ, yapay yüksüz C 45,40 ve self 48,46 Hz ile rc 1. Normal imajlar ikisinde de rc 0. Yüklü sınama sırada.
+- Seçici tabanı `30a2ed15`, 3 kapı rc 0. Beşinci taban grubu iki doğal kırmızı verdi. Konuk/konak değerleri 76,70/74,24 ve 96,45/72,81 Hz. 15.04 yüklü mutasyon C 37,12 / self 42,43 Hz ile rc 1. Aynı deneyde 100 Hz imajları iki derleyicide de yeşil.
+
+## 4. Paketten sonra kapanış
+
+Kaldırılan hesapla komutunun hata satırı, hemen ardından gelen hazır isteminden ayrı yazılıyor. Eski anlık görüntü yalnız hata satırına kadar uzanabiliyordu. Yeni denetim 5 saniyelik aynı sınırda iki satırın tamamını birebir bekliyor. Sonraki S5 çıkış karşılaştırması ve FAT32/HTTP kontrolleri korundu. Depo kopyasından hesapla.elf kaldırılınca C ve self HTTP 404, paket hata -2, make rc 2. Geri alındı.
