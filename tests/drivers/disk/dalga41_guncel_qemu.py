@@ -150,7 +150,7 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal,bildirim=False):
             ilk=len(c.output())
             c.vurus('esc')
             wait_for(p,lambda:b'cikis=0]\nKABUK_HAZIR\n' in c.output()[ilk:])
-        assert b'KUR TAMAM' in komut(c,'kur nvme0')
+        assert b'KUR TAMAM' in komut(c,'kur nvme0 --evet')
     esp,a,b,veri=bolumler(nvme.disk)
     assert not any(b.read())
     ilk_a=a.read()

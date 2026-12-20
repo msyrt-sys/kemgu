@@ -39,12 +39,12 @@ def agdan_kur(w, ag_imaj, hedef, kip, kaynakli):
                 protokol = b'Start PXE over IPv4' if kip == 'tftp' else b'Start HTTP Boot over IPv4'
                 assert protokol in acilis and b'KEMGU EFI AG IMI' in acilis, acilis[-2400:]
                 if kaynakli:
-                    cikti = seri.komut('kur nvme0', sure=180)
+                    cikti = seri.komut('kur nvme0 --evet', sure=180)
                     assert b'KUR TAMAM' in cikti, cikti
                     assert b'KUR AG KAYNAGI HAZIR' in acilis, acilis[-2400:]
                 else:
                     ilk = ozet(hedef.disk)
-                    cikti = seri.komut('kur nvme0')
+                    cikti = seri.komut('kur nvme0 --evet')
                     assert b'kur: acilis bolumu bilinmiyor' in cikti, cikti
                     assert ozet(hedef.disk) == ilk
 

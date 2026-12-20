@@ -14,9 +14,12 @@ YOL = '/ev/bin/omur.elf'
 ISTEM = b'KABUK_HAZIR\n'
 
 
-def sayaclar(c):
+def sayaclar(c, *, bosta=False):
     c.q.call('stop')
     try:
+        # Bir kesme sırasında geçici tahsisleri canlı kaynak olarak sayma.
+        if bosta and 'HLT=1' not in c.q.call('human-monitor-command', {'command-line': 'info registers'}):
+            return None
         taban = c.symbols['__heap_start']
         uzunluk = c.heap()
         heap = c.mem(taban, uzunluk)

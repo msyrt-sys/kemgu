@@ -60,6 +60,15 @@ tests/drivers/gizli/iki.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
 tests/drivers/gizli/tel.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
 tests/drivers/gizli/ret.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
 tests/drivers/gizli/*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_kapi_yuzey
+tests/drivers/disk/dalga4[12]*_qemu.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
+tests/drivers/disk/dalga42_ekran_kahin.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
+tests/drivers/ses/dalga44_masa_ses_qemu.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
+tests/drivers/uart/dalga44_*_qemu.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
+tests/qemu/dalga43_masaustu.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
+tests/qemu/dalga46_kur_onay.py	calistir_bm_x86_uefi_pc
+tests/qemu/dalga46_m900_kurulu.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
+tests/qemu/omur_kahin.py	calistir_bm_x86_dayaniklilik
+tests/qemu/dalga68*.py	calistir_bm_x86_uefi_pc calistir_bm_x86_log
 tests/drivers/Makefile.drivers	calistir_chatgpt_kopru calistir_kapi_secici
 tests/drivers/tarayici/*	calistir_chatgpt_kopru calistir_belge_kapisi
 tests/qemu/dalga43_tarayici.py	calistir_kullanici_metin calistir_chatgpt_kopru

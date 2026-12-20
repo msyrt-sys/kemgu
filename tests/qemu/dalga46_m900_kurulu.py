@@ -37,7 +37,7 @@ with boot(w,usb,nvme,sata,nvme_ns=False,klavye='usb',ag_aygitlari=('-nic','none'
     ilk=len(c.output())
     c.vurus('esc')
     wait_for(p,lambda:b'cikis=0]\nKABUK_HAZIR\n' in c.output()[ilk:])
-    assert b'KUR TAMAM\n' in komut(c,'kur sata0')
+    assert b'KUR TAMAM\n' in komut(c,'kur sata0 --evet')
     c.expected=c.output()
     c.shutdown()
 
