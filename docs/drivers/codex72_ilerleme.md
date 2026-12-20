@@ -16,3 +16,9 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
 2. **TextMate.** Üretilen gramer bildirim ve çağrı adlarını, yolları, iç içe
    yorumları ve değişken sayıda # içeren ham dizgileri ayırıyor. Geçersiz
    kapsam adı mutasyonu rc=2, geri yükleme sonrası 5 test geçti.
+3. **Belirteçleyici.** 2.108 izlenen dosyada 2.062.301 geçerli belirteç ve
+   yorum, 0 fark, muafiyet yok. C'nin HATALI baytları ayrı, geçerli
+   belirteçlere katılmıyor. Güncel C/self dökümleri birebir eşit.
+   `eğer` silinince test_soz, özyineleme kaldırılınca test_sekiller rc=1.
+   Geri yükleme sonrası 9 test, yüzey ve T045 geçti. Eski aracın bağımsız
+   deneyi C72-001'de.
