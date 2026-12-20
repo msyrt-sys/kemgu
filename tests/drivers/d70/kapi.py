@@ -217,9 +217,10 @@ def dene(ad, uret):
 
 
 if __name__ == "__main__":
+    from slh import slh
     from yapi import denetle
     denetle()
-    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem, "dsa": dsa, "jdk": jdk}
+    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem, "dsa": dsa, "jdk": jdk, "slh": slh}
     secim = sys.argv[1:] or deney
     if secim == ["--takim"]:
         # JDK 25 bulunmayan CI koşucuları. Açık dalga hedefi her kâhini ister.
@@ -229,6 +230,6 @@ if __name__ == "__main__":
             secim = deney
         else:
             print("ATLANDI Dalga 70 JDK kâhinleri, Java 25 gerekli")
-            secim = ["polinom"]
+            secim = ["polinom", "slh"]
     for ad in secim:
         dene(ad, deney[ad])

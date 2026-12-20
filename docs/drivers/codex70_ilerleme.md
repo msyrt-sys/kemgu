@@ -111,3 +111,11 @@ kaynak kapısında rc 1. ExpandS sabit taramaya geçti. İmza ipuçları
 yalnız kabulden sonra paketleniyor. JDK ayrıca KEMGU'nun gerçekten
 gönderdiği kapsülleri açıp imzaları doğruluyor. Fiziksel deney
 yapılmadı, plan g6_dalga70_sinama.md dosyasında.
+
+## Ek 1. SLH-DSA-SHAKE-128s
+
+JDK 25 Signature listesinde SLH sağlayıcısı yok. FIPS 205 doğrulayıcısı
+ve test için Python'da ayrı ağaç kuran imzalayıcı eklendi.
+`BOLUM=slh` C/self geçti. Bir imza, beş konumda bozma, kısa imza ve
+ileti değişikliği. WOTS sağlama toplamı mutasyonu rc 1.
+Bu yerel öz-tutarlılık sınamasıdır. Resmî vektör kullanılmadı.
