@@ -61,15 +61,53 @@ kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_
 
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk {
-    taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin;
+    // KEMRAM73 için sektör -> yuva tablosu ve açılış ömürlü değişiklikler.
+    ram_ilk: tam64; ram_yuva: Dizi<tam32>; ram_veri: Dizi<dtam8>;
+    taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; gizli_ram: mantıksal; cwd: metin;
     oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; kilitler: Dizi<DosyaKilidi>;
 }
 yapı KabukYol { indeks: tam32; yol: metin; }
 
+// Kalıcı tanık olmadan aynı RAM defteri yeniden seçilemez.
+işlev gizli_muhur_al(d: &değişken KabukDisk,b: Dizi<dtam8>) -> mantıksal { ver yanlış; }
 işlev kd_sistem_bolumu(d: &değişken KabukDisk) -> tam32 { ver d.kok; }
 
 işlev bm_esit(a: metin,b: metin) -> mantıksal { ver metin_esit(a,b); }
+// Yuva 0 boş. Tablo[0] kullanılan yuva sayısı, [1..n] bölüm sektörleri.
+işlev av_ram_yaz(d: &değişken KabukDisk,lba: tam64,b: Dizi<dtam8>,bas: tam32) -> sonuç<mantıksal,metin> {
+    değişken of: tam64=lba-d.ram_ilk;
+    eğer of<0 veya of+1>=(dizi_boyut(d.ram_yuva) olarak tam64) veya bas<0 veya bas>dizi_boyut(b)-512 {
+        ver hata("RAM sektor siniri");
+    }
+    değişken s: tam32=(of olarak tam32)+1;
+    değişken k: tam32=d.ram_yuva[s];
+    eğer k==0 {
+        k=d.ram_yuva[0]+1;
+        eğer k>dizi_boyut(d.ram_veri)/512 { ver hata("RAM degisiklik alani dolu"); }
+        d.ram_yuva[0]=k;
+        d.ram_yuva[s]=k;
+    }
+    değişken i: tam32=0;
+    iken i<512 { d.ram_veri[(k-1)*512+i]=b[bas+i]; i=i+1; }
+    ver tamam(doğru);
+}
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer indeks==1 {
+        değişken of: tam64=lba-d.ram_ilk;
+        eğer of<0 veya n<1 veya of>=(dizi_boyut(d.ram_yuva) olarak tam64)-(n olarak tam64) { ver hata("RAM okuma siniri"); }
+        eşleş ab_oku(d.taban,lba,n) { hata(e)=>{ver hata(e);} tamam(b)=>{
+            değişken i: tam32=0;
+            iken i<n {
+                değişken k: tam32=d.ram_yuva[(of olarak tam32)+i+1];
+                eğer k>0 {
+                    değişken j: tam32=0;
+                    iken j<512 { b[i*512+j]=d.ram_veri[(k-1)*512+j]; j=j+1; }
+                }
+                i=i+1;
+            }
+            ver tamam(b);
+        } }
+    }
     eğer indeks != 0 { ver hata("blok aygiti"); }
     ver ab_oku(d.taban,lba,n);
 }
@@ -85,7 +123,7 @@ işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) 
     }
 }
 işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
-    değişken d: KabukDisk = KabukDisk {taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,cwd:"/",
+    değişken d: KabukDisk = KabukDisk {ram_ilk:0,ram_yuva:[],ram_veri:[],taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,cwd:"/",
         oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],kilitler:dosya_kilit_yeni(8*13)};
     eşleş ab_bolumler(base) { hata(e) => { ver hata(e); } tamam(ps) => {
         için p: ps {
@@ -93,10 +131,23 @@ işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
                 eşleş bpb_coz(b) { hata(e) => { } tamam(bp) => {
                     eğer bp.sektor_bayt != 512 veya bp.toplam_sektor>p.adet { ver hata("FAT32 bolum siniri"); }
                     eşleş bag_bolum("virtio",0,p.no,p.bas,b,p.tur,p.mbr_tur) { hata(e) => { ver hata(e); } tamam(bs) => {
-                        değişken kok: mantıksal = d.kok < 0 ve değil bs.esp;
-                        eğer kok { d.kok=dizi_boyut(d.baglar); }
-                        değişken k: BagKaydi=BagKaydi {ad:bag_ad(bs),bolum:bs,kok:kok};
-                        dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:hiç,fatk:hiç,yazilabilir:kok,kesik:yanlış});
+                        // Etiketli ek FAT bölümünün tüm değişiklikleri RAM'e gider.
+                        eğer değil bs.esp ve av_bayt::imza_esit(b,3,"KEMRAM73") {
+                            eğer d.ram_ilk!=0 veya p.adet>262144 veya p.bas<=0 { ver hata("RAM kaynak bolumu"); }
+                            d.ram_ilk=p.bas;
+                            d.ram_yuva=dizi_olustur((p.adet olarak tam32)+1);
+                            iken dizi_boyut(d.ram_yuva)<=(p.adet olarak tam32) { dizi_ekle(d.ram_yuva,0); }
+                            d.ram_veri=av_bayt::bayt_sifir(2097152);
+                            değişken rb: BagBolum=bs;
+                            rb.aygit="ram";
+                            değişken kayit: BagKaydi=BagKaydi {ad:"/mnt/agram",bolum:rb,kok:yanlış};
+                            dizi_ekle(d.baglar,KabukBag {indeks:1,bolum:p,kayit:kayit,bpb:bp,ext2:hiç,iso:hiç,fatk:hiç,yazilabilir:doğru,kesik:yanlış});
+                        } değilse {
+                            değişken kok: mantıksal = d.kok < 0 ve değil bs.esp;
+                            eğer kok { d.kok=dizi_boyut(d.baglar); }
+                            değişken k: BagKaydi=BagKaydi {ad:bag_ad(bs),bolum:bs,kok:kok};
+                            dizi_ekle(d.baglar,KabukBag {indeks:0,bolum:p,kayit:k,bpb:bp,ext2:hiç,iso:hiç,fatk:hiç,yazilabilir:kok,kesik:yanlış});
+                        }
                     } }
                 } }
             } }
@@ -232,6 +283,28 @@ işlev av_fat_sektor_yaz(base: tam64,lba: tam64,b: Dizi<dtam8>) -> sonuç<mantı
 }
 
 işlev av_fat_islem(d: &değişken KabukDisk,k: KabukBag,p: Dizi<FatDegisiklik>) -> sonuç<mantıksal,metin> {
+    eğer k.indeks==1 {
+        // Yuva sınırını ilk değişiklikten önce denetle. Tekrarlanan yeni
+        // sektörler için üst sınır kullanmak erken retle sonuçlanabilir.
+        değişken gereken: tam32=0;
+        için y: p {
+            eğer y.lba<1 veya y.lba>=k.bpb.toplam_sektor veya dizi_boyut(y.veri)!=512 veya y.asama<0 veya y.asama>3 {
+                ver hata("RAM yazma plani");
+            }
+            eğer d.ram_yuva[(y.lba olarak tam32)+1]==0 { gereken=gereken+1; }
+        }
+        eğer gereken>dizi_boyut(d.ram_veri)/512-d.ram_yuva[0] { ver hata("RAM degisiklik alani dolu"); }
+        değişken adim: tam32=0;
+        iken adim<4 {
+            için y: p {
+                eğer y.asama==adim {
+                    eşleş av_ram_yaz(d,k.bolum.bas+y.lba,y.veri,0) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                }
+            }
+            adim=adim+1;
+        }
+        ver tamam(doğru);
+    }
     eşleş av_fat_bpb(d,k) {
         hata(e)=>{ver hata(e);}
         tamam(bs)=>{
@@ -292,9 +365,16 @@ işlev kv_ext2_yazici(alan: tam64,ofs: tam64,b: Dizi<dtam8>) -> sonuç<mantıksa
         }
         değişken i: tam32=0;
         iken i<n {
-            değişken j: tam32=0;
-            iken j<512 { vblk_data_yaz(j,dizi_al(b,i+j)); j=j+1; }
-            eğer vblk_yaz((*a).disk.taban,(*a).bas+ofs/512+((i/512) olarak tam64))!=0 { ver hata("ext2 VirtIO yazma"); }
+            eğer (*a).indeks==1 {
+                değişken kopya: KabukDisk=(*a).disk;
+                eşleş av_ram_yaz(&değişken kopya,(*a).bas+ofs/512+((i/512) olarak tam64),b,i) {
+                    hata(e)=>{ver hata(e);} tamam(ok)=>{}
+                }
+            } değilse {
+                değişken j: tam32=0;
+                iken j<512 { vblk_data_yaz(j,dizi_al(b,i+j)); j=j+1; }
+                eğer vblk_yaz((*a).disk.taban,(*a).bas+ofs/512+((i/512) olarak tam64))!=0 { ver hata("ext2 VirtIO yazma"); }
+            }
             i=i+512;
         }
         ver tamam(doğru);
@@ -303,6 +383,7 @@ işlev kv_ext2_yazici(alan: tam64,ofs: tam64,b: Dizi<dtam8>) -> sonuç<mantıksa
 işlev kv_ext2_esitle(alan: tam64) -> sonuç<mantıksal,metin> {
     güvensiz {
         değişken a: *KvExt2Aygit=alan olarak *KvExt2Aygit;
+        eğer (*a).indeks==1 { ver tamam(doğru); }
         eğer vblk_flush((*a).disk.taban)!=0 { ver hata("ext2 VirtIO flush"); }
         ver tamam(doğru);
     }
@@ -328,7 +409,7 @@ işlev kd_mutasyon(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> s
     eğer kv_sistem_korumali(d,y) { ver hata("EACCES"); }
     değişken k: KabukBag = dizi_al(d.baglar,y.indeks);
     eşleş k.ext2 { değer(v) => { ver kd_ext2_islem(d,y,k,v,islem); } hiç => { } }
-    eğer vblk_salt_okunur() { ver hata("bolum salt okunur"); }
+    eğer k.indeks!=1 ve vblk_salt_okunur() { ver hata("bolum salt okunur"); }
     eğer k.kesik { ver hata("FAT32 kesik yazma; kirli bayrak korundu"); }
     eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver hata(e); } tamam(v) => {} }
     ver av_fat_mutasyon(d,y,k,islem);
@@ -374,7 +455,10 @@ işlev ekran_cift_bayt(b: tam32) {
     }
 }
 işlev kd_diskler(d: &değişken KabukDisk) {
-    için k: d.baglar { uart_satir(metin_kes(k.kayit.ad,9,metin_uzunluk(k.kayit.ad)-9)); }
+    için k: d.baglar {
+        eğer k.indeks==1 { uart_satir("RAM /ram yazilabilir"); }
+        değilse { uart_satir(metin_kes(k.kayit.ad,9,metin_uzunluk(k.kayit.ad)-9)); }
+    }
 }
 işlev kd_icerik(d: &değişken KabukDisk,y: KabukYol) -> sonuç<Dizi<dtam8>,metin> { ver kv_tum(d,y,65536); }
 işlev kd_bos_bayt(d: &değişken KabukDisk,k: KabukBag) -> sonuç<tam64,metin> {
@@ -389,6 +473,7 @@ işlev kd_bos_bayt(d: &değişken KabukDisk,k: KabukBag) -> sonuç<tam64,metin> 
             }
         }
     }
+    eğer k.indeks==1 { ver hata("RAM bos alan sayaci bilinmiyor"); }
     // FSInfo sayacı bilinmiyorsa virtio'nun tek sektörlük DMA alanını yeniden kullan.
     değişken son: tam64=k.bpb.kume_sayisi+2;
     eğer k.bpb.sektor_bayt!=512 veya son>k.bpb.fat_sektor*128 { ver hata("FAT32 sayim geometrisi"); }
@@ -4192,7 +4277,7 @@ işlev arf_bayt(b: tam32) {
 işlev av_kok_sec(d: &değişken KabukDisk,no: tam32) -> mantıksal {
     eğer no<0 veya no>=dizi_boyut(d.baglar) { ver yanlış; }
     değişken yeni: KabukBag=dizi_al(d.baglar,no);
-    eğer yeni.kayit.bolum.esp veya yeni.kesik { ver yanlış; }
+    eğer yeni.indeks==1 veya yeni.kayit.bolum.esp veya yeni.kesik { ver yanlış; }
     eğer d.kok==no { ver doğru; }
     eğer d.kok>=0 {
         değişken eski: KabukBag=dizi_al(d.baglar,d.kok);

@@ -342,8 +342,8 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
 yapı KdOncekiGunluk { indeks: tam32; veri: Dizi<dtam8>; }
-yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; onceki_gunluk: seçimlik<KdOncekiGunluk>; }
-işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""},onceki_gunluk:hiç }); }
+yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; gizli_ram: mantıksal; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; onceki_gunluk: seçimlik<KdOncekiGunluk>; }
+işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""},onceki_gunluk:hiç }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken a: BlokDonanim = dizi_al(d.aygitlar,indeks);
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
@@ -845,7 +845,62 @@ işlev kd_ramdisk_dosya(d: &değişken KabukDisk,k: KabukBag,g: DizinGirdisi) ->
     bm_yaz(kd_tamsayi(kd_tamsayi("RAMDISK fiziksel bayt",adres),g.boyut));
     ver tamam(doğru);
 }
+// EFI kalıcı listeye eklediği tek defterin kimliğini verir.
+işlev gizli_muhur_al(d: &değişken KabukDisk,b: Dizi<dtam8>) -> mantıksal {
+    değişken p: tam64=kem_pvh_bilgi();
+    eğer değil uefi_mi() veya p>4294965544 veya kem_mmio_oku64(p+1704)!=826628176 veya
+        kem_mmio_oku64(p+1744)!=1 veya b[10]!=0 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<16 {
+        eğer oku_u8(b,12+i)!=kem_fiz_oku8(p+1728+(i olarak tam64)) { ver yanlış; }
+        i=i+1;
+    }
+    kem_mmio_yaz64(p+1744,0);
+    ver doğru;
+}
+işlev kd_ag_ram_satir(boy: tam64) -> metin {
+    ver metin_birlestir(kd_tamsayi("RAMDISK ag",boy)," imzali");
+}
+// EFI PXE1 uzantısı. Yalnız imza denetiminden geçen LoaderData sayfaları yayımlanır.
+işlev kd_ag_ram(d: &değişken KabukDisk,adres: tam64,boy: tam64) -> sonuç<mantıksal,metin> {
+    eğer adres<4096 veya adres%4096!=0 veya boy<1024 veya boy>134217728 veya
+        boy%512!=0 veya adres>4294967296-boy { ver hata("aralik"); }
+    eşleş ram_blok_yeni(adres,boy) { hata(e)=>{ver hata(e);} tamam(ram)=>{
+        değişken blok: BlokAygiti=BlokAygiti {durum:BlokCesidi::Ram(ram)};
+        eşleş bd_yeni("ram0",0,blok) { hata(e)=>{ver hata(e);} tamam(ay)=>{
+            // Geçici tabloda doğrula. Ret halinde asıl tabloya aygıt bile eklenmez.
+            eşleş kd_yeni() { hata(e)=>{ver hata(e);} tamam(v)=>{
+                değişken aday: KabukDisk=v;
+                dizi_ekle(aday.aygitlar,ay);
+                değişken p: DiskBolumu=DiskBolumu {no:1,bas:0,adet:boy/512,tur:[],mbr_tur:12,kimlik:[]};
+                eşleş kd_fat32_kur(&değişken aday,0,p,"ram",0,"/mnt/agram") {
+                    hata(e)=>{ver hata(e);}
+                    tamam(ok)=>{eğer değil ok { ver hata("FAT32"); }}
+                }
+                değişken k: KabukBag=aday.baglar[0];
+                k.indeks=dizi_boyut(d.aygitlar);
+                k.yazilabilir=doğru;
+                dizi_ekle(d.aygitlar,aday.aygitlar[0]);
+                dizi_ekle(d.baglar,k);
+                bm_yaz(kd_ag_ram_satir(boy));
+                bm_yaz("RAMDISK bagli /mnt/agram yazilabilir");
+                ver tamam(doğru);
+            } }
+        } }
+    } }
+}
 işlev kd_ramdisk_kur(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    değişken bilgi: tam64=kem_pvh_bilgi();
+    eğer bilgi>=4096 ve bilgi<=4294965568 ve kem_mmio_oku64(bilgi+1704)==826628176 {
+        değişken boy: tam64=kem_mmio_oku64(bilgi+1720);
+        eğer boy!=0 {
+            eşleş kd_ag_ram(d,kem_mmio_oku64(bilgi+1712),boy) {
+                hata(e)=>{bm_yaz(metin_birlestir("RAMDISK RED ",e)); ver tamam(yanlış);}
+                tamam(ok)=>{ver tamam(ok);}
+            }
+        }
+        bm_yaz("ramdisk yok"); ver tamam(yanlış);
+    }
     eğer d.kok >= 0 {
         değişken kok: KabukBag = dizi_al(d.baglar,d.kok); değişken i: tam32 = 0;
         iken i < dizi_boyut(d.baglar) {
@@ -2950,6 +3005,9 @@ işlev kd_saat_kaymasi() -> sonuç<mantıksal,metin> {
 
 işlev kd_sistem_durum(d: &değişken KabukDisk,p: &değişken KsKabukSureci) -> sonuç<mantıksal,metin> {
     eğer değil uefi_mi() { ver hata("sistem: UEFI gerekli"); }
+    için k: d.baglar {
+        eğer bm_esit(k.kayit.ad,"/mnt/agram") { ekran_cift_yaz(kd_ag_ram_satir(k.bolum.adet*512)); }
+    }
     değişken sure: tam64=kem_tik_oku()*10;
     değişken rx: tam64=0; değişken tx: tam64=0; değişken dusen: tam64=0;
     değişken bos: tam64=uefi_bos_say() olarak tam64;
@@ -14431,14 +14489,15 @@ işlev gizli_cift_yaz(d: &değişken KabukDisk, indeks: tam32, adres: tam64, n: 
 
 işlev gizli_uret(d: &değişken KabukDisk, mib: tam64) -> sonuç<mantıksal,metin> {
     eğer mib<1 veya mib>63 { ver hata("defter boyu 1..63 MiB"); }
-    eğer d.veri<0 veya d.veri>=dizi_boyut(d.baglar) { ver hata("USB veri bolumu gerekli"); }
-    değişken k: KabukBag=dizi_al(d.baglar,d.veri);
-    eğer metin_uzunluk(k.kayit.ad)<12 veya değil bm_esit(metin_kes(k.kayit.ad,0,12),"/diskler/usb") {
+    değişken sira: tam32=gizli_indeks(d);
+    eğer sira<0 veya sira>=dizi_boyut(d.baglar) { ver hata("USB veri bolumu gerekli"); }
+    değişken k: KabukBag=dizi_al(d.baglar,sira);
+    eğer değil d.gizli_ram ve değil bm_esit(k.kayit.bolum.aygit,"usb") {
         ver hata("USB veri bolumu gerekli");
     }
     eğer rastgele_x86_kaynak()==0 { ver hata("GIZLI kaynak yok, anahtar uretilmedi"); }
     // Kullanımdaki veya yarım kalmış çifti sıfırlamadan önce dur.
-    değişken dizin: KabukYol=KabukYol {indeks:d.veri,yol:"/gizli"};
+    değişken dizin: KabukYol=KabukYol {indeks:sira,yol:"/gizli"};
     eşleş kd_yol_bilgisi(d,dizin) {
         tamam(g)=>{ver hata("GIZLI dizin zaten var");}
         hata(e)=>{eğer ksv_hata(e)!= -2 { ver hata(e); }}
@@ -14449,7 +14508,7 @@ işlev gizli_uret(d: &değişken KabukDisk, mib: tam64) -> sonuç<mantıksal,met
     eğer adres==0 { ver hata("cerceve yok"); }
     // İki kopyanın ortak aktarım alanı silindikten sonra bir kez iade edilir.
     değişken alan: tekkez<tam64> =tekkez_olustur(adres);
-    değişken r: sonuç<mantıksal,metin> =gizli_cift_yaz(d,d.veri,adres,n);
+    değişken r: sonuç<mantıksal,metin> =gizli_cift_yaz(d,sira,adres,n);
     değişken i: tam32=0;
     iken i<n+512 { kis_buf_yaz8(adres,i,0); i=i+1; }
     uefi_surec_iade(kullan(alan),sayfa);

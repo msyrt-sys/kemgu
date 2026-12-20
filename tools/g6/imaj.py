@@ -14,7 +14,7 @@ sys.path.insert(0, str(KOK / 'tools/guncelleme'))
 from paketle import paketle
 
 
-def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu', onbellek=False):
+def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu', onbellek=False, ramdisk=None):
     with anahtar.open('rb') as f:
         acik = Ed25519PrivateKey.from_private_bytes(f.read(33)).public_key().public_bytes(
             serialization.Encoding.Raw, serialization.PublicFormat.Raw)
@@ -30,6 +30,15 @@ def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu', onbe
 
         paketle(anahtar, 'x86_64', surum, elf, [], w/'KEMGU.KGU')
         ek = ''
+        if ramdisk is not None:
+            if onbellek:
+                raise ValueError('RAM diski fiziksel önbellekle kullanılamaz')
+            from ramdisk import paket
+            if ramdisk.is_dir() and anahtar.resolve().is_relative_to(ramdisk.resolve()):
+                raise ValueError('İmza anahtarı imaj dizininde olamaz')
+            (w/'KEMGU.RD').write_bytes(paket(ramdisk, anahtar, surum))
+            (w/'KEMGU.RD').chmod(0o600)
+            ek = f'#define KEMGU_PXE_RAM {surum}ULL\n'
         if onbellek:
             with (w/'KEMGU.KGU').open('rb') as f:
                 baslik = f.read(128)
@@ -46,7 +55,7 @@ def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu', onbe
         with (w/'ag.ll').open('wb') as f:
             calistir('awk', '-f', 'test/strip_defined_declares.awk', w/'ham.ll', stdout=f)
         calistir('opt', '-passes=internalize,globaldce,default<O2>',
-                 '-internalize-public-api-list=ag_dogrula,kem_heap_kur,kdl_global_bolge_al',
+                 '-internalize-public-api-list=ag_dogrula,ag_ram_dogrula,kem_heap_kur,kdl_global_bolge_al',
                  w/'ag.ll', '-o', w/'ag.bc')
         clang = ['clang', '--target=x86_64-unknown-windows', '-mno-red-zone', '-O2', '-c']
         calistir(*clang, '-Wno-override-module', w/'ag.bc', '-o', w/'ag.obj')
@@ -55,6 +64,8 @@ def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu', onbe
                  'boot/efi/stub.c', '-o', w/'stub.obj')
         calistir('lld-link', '-subsystem:efi_application', '-entry:efi_main', '-nodefaultlib',
                  f'-out:{w}/KEMGU.EFI', w/'stub.obj', w/'ag.obj')
+        if ramdisk is not None:
+            (w/'KEMGU.RD').replace(cikti/'KEMGU.RD')
         for ad in ('KEMGU.KGU', 'KEMGU.EFI'):
             (w/ad).replace(cikti/ad)
 
@@ -67,6 +78,7 @@ if __name__ == '__main__':
     p.add_argument('--surum', type=int, required=True)
     p.add_argument('--sunucu', default='10.57.0.1')
     p.add_argument('--derleyici', choices=['kemgu', 'codegen'], default='kemgu')
+    p.add_argument('--ramdisk', type=Path, help='8.3 adlarıyla dizin veya ham FAT32 imajı')
     p.add_argument('--onbellek', action='store_true',
                    help='QEMU deneyinde ayrılmış K58CACHE.BIN dosyasını kullan')
     uret(**vars(p.parse_args()))

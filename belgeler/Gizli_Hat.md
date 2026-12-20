@@ -269,3 +269,43 @@ verilir. İpucu indisleri yalnız kabul edilen imzada paketlenir.
 İmza üretimindeki ret sayısı değişkendir ve 512 denemeyle sınırlıdır.
 SampleInBall için sınama karmasından türetilen indisler kullanılır.
 Kaynak kontrolü bütün imzalayıcı için sabit süre garantisi sağlamaz.
+
+## PXE ve geçici kök
+
+Ağdan imzalı FAT32 bağlandığında `gizli kok /ram/gizli` ile açıkça
+seçin. İki ad da aynı bölüme gider (`/ram`, `/mnt/agram`). Varsayılan
+x86 veri bölümüne `gizli kok usb` ile dönülür. Seçim değişikliği kipi
+kapatır. Hibrit güven kaydı kalıcı kök gerektirir. PSK için taze
+rastgele katkı şartı değişmez. TFTP şifreli değildir. Dinleyen biri
+defteri de PSK'yı da görebilir. Yalnız yalıtılmış deneyde geçici veri
+kullanın. EFI girişinin kendisi güvenilir kaynaktan gelmelidir.
+
+İmajı aynen yüklemek imleci ve RAM'e yazılmış her mührü geri alır.
+Bu yüzden x86 EFI, imzası doğrulanmış imajda sektör başında bulunan
+tek işaretli A defterinin kimliğini **ilk açılışta** harcar. KGDEFTER1
+bayt 48–55 `KGRAM73!`, 56 seçim biti, 12–27 çift kimliğidir. EFI,
+kimliği kalıcı `KemguRamOtp1` UEFI değişkenine kaydettikten sonra
+tek seçime izin verir. Değişken 64 kimlikle sınırlıdır. Yazma hatası,
+dolu kayıt, eksik işaret veya tekrar durumunda OTP reddedilir. PSK
+etkilenmez. Bu işlem NVMe veya USB'ye yazmaz ancak firmware'in
+kalıcı değişken deposunu değiştirir. Deneme yarıda kalsa dahi çifti
+yenileyin. İşaretsiz defteri RAM'e kopyalamayın.
+
+Kabuk ilk seçimde uyarır, kimliği ve sıfır imleçleri denetler, seçim
+bitini ve CRC'yi kaydeder. Her aktarımda imleç malzeme okunmadan
+önce yazılır. Aynı OVMF değişken dosyasıyla ikinci açılış eski imajı
+tanır. Farklı bir makine, silinmiş veya geri alınmış UEFI deposu,
+yeniden kimliklendirilmiş kopya ve tüm sanal makinenin eski anlık
+görüntüsü bu korumanın dışındadır. İki uçtaki tüm kopyaları kaldırın.
+
+### ARM64 deney kökü
+
+VirtIO blok diskinizde kökün yanında ayrı bir test bölümü hazırlayın.
+`python3 tools/g6/ramdisk.py build/deney73/cift/es build/deney73/arm.fat --arm`
+64 MiB FAT32 üretir. `KEMRAM73` OEM alanlı bu ek bölümün kaynağı
+yalnız okunur. Değişen en fazla 4096 sektör (2 MiB) RAM'de saklanır.
+Ana FAT32 kökü ayrıca gereklidir. Kaynak bölümünü çalışma sırasında
+değiştirmeyin. `gizli kok /ram/gizli` ve `gizli sec psk b` ile seçin.
+`gizli kok usb` ARM'da varsayılan FAT köküne döner. Kalıcı EFI tanığı
+olmayan bu yolda OTP kapalıdır. Sınama QEMU virt üzerinde yapılır.
+Pi'de bu yol aynı VirtIO blok desteği varsa kullanılabilir.
