@@ -1,0 +1,31 @@
+// İstemci ve sunucu her açılışta yeni 32 bayt gönderir. Kimlik ve iki
+// katkı doğrulanmadan uygulama verisi teslim edilmez.
+kullan drivers::kripto::gizli_kdf::{ kripto_hkdf, kripto_sil };
+kullan drivers::kripto::gizli_hat::{ gh_gizle };
+kullan drivers::ag::tls_bayt::{ tls_ekle, tls_metin, tls_yaz };
+
+genel işlev gh_oturum(psk: Dizi<sabitsüre<dtam8>>, kimlik: Dizi<dtam8>,
+        ilk: Dizi<dtam8>, yanit: Dizi<dtam8>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(psk)!=32 veya dizi_boyut(kimlik)!=16 veya dizi_boyut(ilk)!=32 veya dizi_boyut(yanit)!=32 {
+        ver hata("oturum boyu");
+    }
+    değişken tuz: Dizi<dtam8> =dizi_olustur(64);
+    tls_ekle(tuz,ilk);
+    tls_ekle(tuz,yanit);
+    değişken bilgi: Dizi<dtam8> =tls_metin("KG1-PSK");
+    tls_ekle(bilgi,kimlik);
+    ver kripto_hkdf(gh_gizle(tuz,0,64),psk,gh_gizle(bilgi,0,dizi_boyut(bilgi)),32);
+}
+
+// 1024 çerçevede bir, en geç 1 MiB'de yenile. Sıra numarası sıfırlanmaz.
+genel işlev gh_anahtar(kok: Dizi<sabitsüre<dtam8>>, yon: tam32, sira: tam64)
+        -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(kok)!=32 veya yon<0 veya yon>1 veya sira<0 veya sira>=4294967295 {
+        ver hata("anahtar donemi");
+    }
+    değişken bilgi: Dizi<dtam8> =tls_metin("KG1-DATA");
+    tls_yaz(bilgi,yon,1);
+    tls_yaz(bilgi,(sira/1024) olarak tam32,4);
+    değişken tuz: Dizi<sabitsüre<dtam8>> =[];
+    ver kripto_hkdf(tuz,kok,gh_gizle(bilgi,0,dizi_boyut(bilgi)),32);
+}

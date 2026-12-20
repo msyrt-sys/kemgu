@@ -1,0 +1,154 @@
+// KGH1. Yalnız sabit boylu, ayrı sürüm ve rol etiketli uçlar.
+// İlk katkı ML-KEM ek || X25519, yanıt ML-KEM c || X25519.
+kullan drivers::kripto::keccak::{ shake256 };
+kullan drivers::kripto::ozet::{ kripto_sha256 };
+kullan drivers::kripto::gizli_hat::{ gh_gizle };
+kullan drivers::kripto::gizli_kdf::{ kripto_hkdf, kripto_sil, kripto_esit_sabit };
+kullan drivers::kripto::ml_polinom::{ ml_birles, ml_parca, ml_fark, ml_ekle };
+kullan drivers::kripto::ml_kem::{ ml_kem_uret, ml_kem_kapsulle, ml_kem_ac };
+kullan drivers::kripto::ml_dsa::{ ml_dsa_uret, ml_dsa_dogrula, ml_dsa_imzala };
+kullan drivers::kripto::x25519::{ x25519 };
+kullan drivers::ag::tls_bayt::{ tls_metin, tls_acik };
+
+genel yapı H70Katki {
+    genel tel: Dizi<dtam8>;
+    genel x: Dizi<dtam8>;
+    genel sir: Dizi<dtam8>;
+}
+genel yapı H70Aday {
+    genel karma: Dizi<dtam8>;
+    genel kok: Dizi<sabitsüre<dtam8>>;
+    genel kanit: Dizi<dtam8>;
+    genel es: Dizi<dtam8>;
+    genel yon: tam32;
+}
+
+genel işlev h70_ozet(a: Dizi<dtam8>) -> Dizi<dtam8> {
+    ver tls_acik(kripto_sha256(gh_gizle(a,0,dizi_boyut(a))));
+}
+
+işlev h70_on(yon: tam32,pk: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = tls_metin("KGH1");
+    dizi_ekle(b,yon olarak dtam8);
+    ml_ekle(b,h70_ozet(pk));
+    ver b;
+}
+
+işlev h70_x(x: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken u: Dizi<dtam8> = dizi_olustur(32);
+    dizi_ekle(u,9 olarak dtam8);
+    iken dizi_boyut(u)<32 { dizi_ekle(u,0 olarak dtam8); }
+    ver x25519(x,u);
+}
+
+// Tohum her aktarımda yeniden alınır. Ayrı alanlar d, z, m, skaler ve rnd.
+genel işlev h70_katki(tohum: Dizi<dtam8>,pk: Dizi<dtam8>,es: Dizi<dtam8>,ilk: Dizi<dtam8>,yon: tam32,al: mantıksal) -> sonuç<H70Katki,metin> {
+    eğer dizi_boyut(tohum)!=32 veya dizi_boyut(pk)!=1952 veya dizi_boyut(es)!=1952 veya yon<0 veya yon>1 veya ml_fark(pk,es)==0 {
+        ver hata("Hibrit kimlik");
+    }
+    değişken r: Dizi<dtam8> = shake256(ml_birles(tls_metin("KGH1-ver"),tohum),128);
+    değişken x: Dizi<dtam8> = ml_parca(r,64,32);
+    değişken tel: Dizi<dtam8> = h70_on(yon,pk);
+    eğer al {
+        eğer dizi_boyut(ilk)!=1253 veya ml_fark(ml_parca(ilk,0,37),h70_on(1-yon,es))!=0 {
+            ver hata("Hibrit selam");
+        }
+        eşleş ml_kem_kapsulle(ml_parca(ilk,37,1184),ml_parca(r,0,32),3) {
+            hata(e) => { ver hata(e); }
+            tamam(v) => {
+                ml_ekle(tel,v.c);
+                ml_ekle(tel,h70_x(x));
+                ver tamam(H70Katki {tel:tel,x:x,sir:v.sir});
+            }
+        }
+    }
+    eğer dizi_boyut(ilk)!=0 { ver hata("Hibrit beklenmeyen selam"); }
+    eşleş ml_kem_uret(ml_parca(r,0,32),ml_parca(r,32,32),3) {
+        hata(e) => { ver hata(e); }
+        tamam(a) => {
+            ml_ekle(tel,a.ek);
+            ml_ekle(tel,h70_x(x));
+            ver tamam(H70Katki {tel:tel,x:x,sir:a.dk});
+        }
+    }
+}
+
+işlev h70_imza_girdi(karma: Dizi<dtam8>,yon: tam32) -> Dizi<dtam8> {
+    değişken g: Dizi<dtam8> = tls_metin("KGH1-SIG");
+    dizi_ekle(g,yon olarak dtam8);
+    ver ml_birles(g,karma);
+}
+
+işlev h70_turet(k: Dizi<dtam8>,x: Dizi<dtam8>,karma: Dizi<dtam8>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken g: Dizi<sabitsüre<dtam8>> = gh_gizle(ml_birles(k,x),0,64);
+    değişken bilgi: Dizi<dtam8> = ml_birles(tls_metin("KGH1-X25519MLKEM768"),karma);
+    değişken a: sonuç<Dizi<sabitsüre<dtam8>>,metin> = kripto_hkdf(
+        gh_gizle(karma,0,32),g,gh_gizle(bilgi,0,dizi_boyut(bilgi)),96);
+    kripto_sil(g);
+    ver a;
+}
+
+genel işlev h70_aday(k: H70Katki,gelen: Dizi<dtam8>,sk: Dizi<dtam8>,es: Dizi<dtam8>,tohum: Dizi<dtam8>,al: mantıksal) -> sonuç<H70Aday,metin> {
+    değişken n: tam32 = 1157;
+    eğer al { n=1253; }
+    eğer dizi_boyut(k.tel)!=2410-n veya dizi_boyut(gelen)!=n veya dizi_boyut(sk)!=4032 veya dizi_boyut(es)!=1952 veya dizi_boyut(tohum)!=32 {
+        ver hata("Hibrit boyut");
+    }
+    değişken yon: tam32 = k.tel[4] olarak tam32;
+    eğer yon>1 veya ml_fark(ml_parca(gelen,0,37),h70_on(1-yon,es))!=0 { ver hata("Hibrit eş"); }
+    değişken x: Dizi<dtam8> = x25519(k.x,ml_parca(gelen,n-32,32));
+    eğer dizi_boyut(x)!=32 { ver hata("Hibrit X25519"); }
+    değişken sir: Dizi<dtam8> = k.sir;
+    değişken tum: Dizi<dtam8> = ml_birles(gelen,k.tel);
+    eğer değil al {
+        tum=ml_birles(k.tel,gelen);
+        eşleş ml_kem_ac(k.sir,ml_parca(gelen,37,1088),3) {
+            hata(e) => { ver hata(e); }
+            tamam(v) => { sir=v; }
+        }
+    }
+    eğer dizi_boyut(sir)!=32 { ver hata("Hibrit kapsül"); }
+    değişken karma: Dizi<dtam8> = h70_ozet(tum);
+    değişken rnd: Dizi<dtam8> = ml_parca(shake256(ml_birles(tls_metin("KGH1-ver"),tohum),128),96,32);
+    eşleş ml_dsa_imzala(sk,h70_imza_girdi(karma,yon),rnd,6) {
+        hata(e) => { ver hata(e); }
+        tamam(imza) => {
+            eşleş h70_turet(sir,x,karma) {
+                hata(e) => { ver hata(e); }
+                tamam(ana) => {
+                    // İlk 32 bayt trafik köküdür. İki yönün onayları farklıdır.
+                    değişken kanit: Dizi<dtam8> = ml_parca(imza,0,3309);
+                    değişken i: tam32 = 0;
+                    iken i<32 { dizi_ekle(kanit,ifşa(ana[32+32*yon+i])); i=i+1; }
+                    ver tamam(H70Aday {karma:karma,kok:ana,kanit:kanit,es:es,yon:yon});
+                }
+            }
+        }
+    }
+}
+
+// Tek kullanımlık aday. Onay denemesi başarılı da olsa anahtarlar tüketilir.
+genel işlev h70_bitir(a: H70Aday,kanit: Dizi<dtam8>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(a.kok)!=96 veya a.yon<0 veya a.yon>1 { ver hata("Hibrit aday"); }
+    değişken fark: sabitsüre<dtam8> = sabitsüre_olustur(0 olarak dtam8);
+    değişken dolu: sabitsüre<dtam8> = fark;
+    değişken i: tam32 = 0;
+    eğer dizi_boyut(kanit)==3341 {
+        iken i<32 {
+            değişken x: sabitsüre<dtam8> = a.kok[64-32*a.yon+i];
+            fark=fark|(x^sabitsüre_olustur(kanit[3309+i]));
+            dolu=dolu|x;
+            i=i+1;
+        }
+    }
+    eğer ifşa(dolu)==0 veya ifşa(fark)!=0 veya değil ml_dsa_dogrula(a.es,
+            h70_imza_girdi(a.karma,1-a.yon),ml_parca(kanit,0,3309),6) {
+        kripto_sil(a.kok);
+        ver hata("Hibrit doğrulama");
+    }
+    değişken kok: Dizi<sabitsüre<dtam8>> = dizi_olustur(32);
+    i=0;
+    iken i<32 { dizi_ekle(kok,a.kok[i]); i=i+1; }
+    kripto_sil(a.kok);
+    ver tamam(kok);
+}

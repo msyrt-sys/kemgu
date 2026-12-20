@@ -56,3 +56,17 @@ Son karma kontrolü kaldırıldığında rc 6. Bölüm 3 seçimi 4 kapı rc 0.
 geçen 150 imza ile tam eşitlik, KEMGU doğrulaması ve 450 ret. JDK tohumundan
 genişletilmiş sk bağımsız Python dönüşümüyle karşılaştırıldı.
 İmza içinde ileti yerine rnd kullanıldığında rc 5. Bölüm 4 seçimi 4 kapı rc 0.
+
+## 8. Hibrit Gizli Hat
+
+Dalga 66 #496 açık ve main ile çakıştığından gereken kripto, UDP,
+kabuk, yardım ve test bağımlılıkları yerel 2789842d kaydından alındı.
+SSH, TLS kayıt sürücüsü ve UART değişmedi. KGH1, iki ML-DSA imzası,
+iki yönlü HKDF onayı, tek eş güven dosyası ve parmak izi eklendi.
+Mevcut AEAD çerçevesi ve dönem yenilemesi kullanılır.
+Beş Dalga 66 testi ve pq_hibrit_test iki derleyicide geçti.
+Onay anahtarını tüketme kaldırıldığında rc 8. ARM çekirdek kapısı geçti.
+
+Bölüm 5 ve 7 seçimleri 4 kapı rc 0. Bölüm 6 seçimi 4 kapı rc 2.
+Koşum sırasında bölüm 8'in kılavuzu eklendiği için eski dizinle uyuşmadı.
+Değişiklikler ayrılıp 8abc7bd5 tabanından yinelenince 4 kapı rc 0.

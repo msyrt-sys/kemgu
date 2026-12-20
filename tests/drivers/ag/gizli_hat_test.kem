@@ -1,0 +1,48 @@
+kullan drivers::kripto::gizli_hat::{ GizliYon, gh_yon, gh_yaz, gh_ac, gh_gizle };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le64 };
+
+işlev dene(kip: tam32) -> tam32 {
+    değişken g: GizliYon=gh_yon(kip,0,bayt_sifir(16),0);
+    değişken a: GizliYon=gh_yon(kip,0,bayt_sifir(16),0);
+    değişken b: Dizi<dtam8> =[65 olarak dtam8,66 olarak dtam8];
+    değişken n: tam32=32;
+    eğer kip==1 { n=34; }
+    değişken k: Dizi<dtam8> =bayt_sifir(n);
+    değişken i: tam32=0;
+    iken i<n { k[i]=(i+1) olarak dtam8; i=i+1; }
+    eşleş gh_yaz(&değişken g,1,b,gh_gizle(k,0,n)) {
+        hata(e)=>{ver 1;}
+        tamam(t)=>{
+            eğer dizi_boyut(t)!=58 veya g.sira!=1 { ver 2; }
+            t[3]=(3-kip) olarak dtam8;
+            eşleş gh_ac(&değişken a,t,gh_gizle(k,0,n)) { tamam(x)=>{ver 9;} hata(e)=>{} }
+            eğer a.ret[2]!=1 { ver 10; }
+            t[3]=kip olarak dtam8;
+            t[8]=1;
+            eşleş gh_ac(&değişken a,t,gh_gizle(k,0,n)) { tamam(x)=>{ver 11;} hata(e)=>{} }
+            eğer a.ret[3]!=1 { ver 12; }
+            t[8]=0;
+            // Geçerli başka bir içerik türü de doğrulamaya dahil olmalı.
+            t[5]=2;
+            eşleş gh_ac(&değişken a,t,gh_gizle(k,0,n)) { tamam(x)=>{ver 13;} hata(e)=>{} }
+            eğer a.ret[8]!=1 veya a.konum!=0 { ver 14; }
+            t[5]=1;
+            yaz_le64(t,24,64);
+            eşleş gh_ac(&değişken a,t,gh_gizle(k,0,n)) { tamam(x)=>{ver 3;} hata(e)=>{} }
+            eğer a.ret[5]!=1 veya a.sira!=0 { ver 4; }
+            yaz_le64(t,24,0);
+            eşleş gh_ac(&değişken a,t,gh_gizle(k,0,n)) {
+                hata(e)=>{ver 5;}
+                tamam(x)=>{eğer dizi_boyut(x)!=2 veya x[0]!=65 veya x[1]!=66 { ver 6; }}
+            }
+            eşleş gh_ac(&değişken a,t,gh_gizle(k,0,n)) { tamam(x)=>{ver 7;} hata(e)=>{} }
+            eğer a.ret[4]!=1 veya a.sira!=1 veya g.konum!=a.konum { ver 8; }
+        }
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken r: tam32=dene(1);
+    eğer r!=0 { ver r; }
+    ver dene(2);
+}

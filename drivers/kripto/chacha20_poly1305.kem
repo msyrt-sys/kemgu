@@ -1,0 +1,84 @@
+// RFC 8439. Sözcükler küçük uçlu, telde doğrulama etiketi gövdenin sonunda.
+kullan stdlib::kripto::cekirdek::sifre_cekirdek::{ sifre_le32, sifre_sifir32,
+    chacha20_blok, chacha20_akis, poly1305_etiket,
+    aead_chacha20_poly1305_bayt_sifrele, aead_chacha20_poly1305_bayt_ac };
+
+genel işlev kripto_sifir(n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(b,sabitsüre_olustur(0 olarak dtam8)); i=i+1; }
+    ver b;
+}
+
+genel işlev kripto_sil32(b: Dizi<sabitsüre<dtam32>>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { b[i]=sabitsüre_olustur(0 olarak dtam32); i=i+1; }
+}
+
+genel işlev kripto_le(b: Dizi<sabitsüre<dtam8>>, bas: tam32, adet: tam32) -> Dizi<sabitsüre<dtam32>> {
+    eğer bas<0 veya adet<0 veya bas>dizi_boyut(b) veya adet>(dizi_boyut(b)-bas)/4 { ver []; }
+    değişken d: Dizi<sabitsüre<dtam32>> =dizi_olustur(adet);
+    değişken i: tam32=0;
+    iken i<adet { dizi_ekle(d,sifre_le32(b,bas+4*i)); i=i+1; }
+    ver d;
+}
+
+
+genel işlev kripto_blok(k: Dizi<sabitsüre<dtam32>>, iv: Dizi<sabitsüre<dtam32>>, sayac: dtam32)
+        -> Dizi<sabitsüre<dtam32>> {
+    değişken b: Dizi<sabitsüre<dtam32>> = sifre_sifir32(16);
+    eğer dizi_boyut(k)!=8 veya dizi_boyut(iv)!=3 veya chacha20_blok(k,sayac,iv,b)!=0 { ver []; }
+    ver b;
+}
+
+genel işlev kripto_akis(k: Dizi<sabitsüre<dtam32>>, iv: Dizi<sabitsüre<dtam32>>, sayac: dtam32,
+        b: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken d: Dizi<sabitsüre<dtam8>> = kripto_sifir(dizi_boyut(b));
+    eğer dizi_boyut(k)!=8 veya dizi_boyut(iv)!=3 veya chacha20_akis(k,iv,sayac,b,d)!=0 { ver []; }
+    ver d;
+}
+
+// Anahtarın yalnız ilk sekiz sözcüğü kullanılır (SSH için tam blok).
+genel işlev kripto_poly(k: Dizi<sabitsüre<dtam32>>, b: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam32>> {
+    eğer dizi_boyut(k)!=8 ve dizi_boyut(k)!=16 { ver []; }
+    ver poly1305_etiket(k,b);
+}
+
+genel işlev kripto_aead_yaz(k: Dizi<sabitsüre<dtam32>>,nonce: Dizi<sabitsüre<dtam8>>,
+                       aad: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>)
+                       -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(k)!=8 veya dizi_boyut(nonce)!=12 { ver hata("Anahtar veya nonce boyu"); }
+    değişken n: tam32=dizi_boyut(b);
+    değişken c: Dizi<sabitsüre<dtam8>> = dizi_olustur(n+16);
+    için x: b { dizi_ekle(c,sabitsüre_olustur(0 olarak dtam8)); }
+    değişken t: Dizi<sabitsüre<dtam32>> = [sabitsüre_olustur(0 olarak dtam32),sabitsüre_olustur(0 olarak dtam32),
+        sabitsüre_olustur(0 olarak dtam32),sabitsüre_olustur(0 olarak dtam32)];
+    eğer aead_chacha20_poly1305_bayt_sifrele(k,kripto_le(nonce,0,3),aad,b,c,t)!=0 {
+        ver hata("ChaCha20-Poly1305 şifreleme");
+    }
+    değişken i: tam32=0;
+    iken i<16 {
+        dizi_ekle(c,(t[i/4]>>((i%4)*8)) olarak sabitsüre<dtam8>);
+        i=i+1;
+    }
+    ver tamam(c);
+}
+
+genel işlev kripto_aead_ac(k: Dizi<sabitsüre<dtam32>>,nonce: Dizi<sabitsüre<dtam8>>,
+                      aad: Dizi<sabitsüre<dtam8>>,v: Dizi<sabitsüre<dtam8>>)
+                      -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer dizi_boyut(k)!=8 veya dizi_boyut(nonce)!=12 { ver hata("Anahtar veya nonce boyu"); }
+    değişken n: tam32=dizi_boyut(v)-16;
+    eğer n<0 { ver hata("Eksik etiket"); }
+    değişken c: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(c,v[i]); i=i+1; }
+    değişken t: Dizi<sabitsüre<dtam32>> = dizi_olustur(4);
+    i=0;
+    iken i<4 { dizi_ekle(t,sifre_le32(v,n+4*i)); i=i+1; }
+    değişken p: Dizi<sabitsüre<dtam8>> = kripto_sifir(n);
+    eğer aead_chacha20_poly1305_bayt_ac(k,kripto_le(nonce,0,3),aad,c,t,p)!=0 {
+        ver hata("Kayıt etiketi doğrulanamadı");
+    }
+    ver tamam(p);
+}

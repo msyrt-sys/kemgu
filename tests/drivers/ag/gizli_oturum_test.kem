@@ -1,0 +1,35 @@
+// Python cryptography HKDF(SHA256,32,ilk+yanit,b"KG1-PSK"+kimlik).
+kullan drivers::kripto::gizli_oturum::{ gh_oturum, gh_anahtar };
+kullan drivers::kripto::gizli_hat::{ gh_gizle };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan tests::drivers::gizli::vektor::{ vektor, ayni };
+
+işlev main() -> tam32 {
+    değişken a: Dizi<dtam8> =bayt_sifir(32);
+    değişken b: Dizi<dtam8> =bayt_sifir(32);
+    değişken i: tam32=0;
+    iken i<32 { a[i]=i olarak dtam8; b[i]=(32+i) olarak dtam8; i=i+1; }
+    değişken p: Dizi<sabitsüre<dtam8>> =gh_gizle(a,0,32);
+    eşleş gh_oturum(p,bayt_sifir(16),a,b) { hata(e)=>{ver 1;} tamam(k)=>{
+        eğer değil ayni(k,vektor("9292a03caa8944ecb9963d1c7d5acd0c7f3025c15d569173769a90572656927f")) { ver 2; }
+        eşleş gh_anahtar(k,0,0) {
+            hata(e)=>{ver 8;}
+            tamam(x)=>{eğer değil ayni(x,vektor("124144a4de2f37c2a897dcda63b691380f41121ef30e01a7eb5bd68430899706")) { ver 3; }}
+        }
+        eşleş gh_anahtar(k,1,0) {
+            hata(e)=>{ver 8;}
+            tamam(x)=>{eğer değil ayni(x,vektor("ad98386b92629b331a89d9ae9f422ed92e390eff76ff34ae12510b4002cadfac")) { ver 4; }}
+        }
+        eşleş gh_anahtar(k,0,1023) {
+            hata(e)=>{ver 8;}
+            tamam(x)=>{eğer değil ayni(x,vektor("124144a4de2f37c2a897dcda63b691380f41121ef30e01a7eb5bd68430899706")) { ver 5; }}
+        }
+        eşleş gh_anahtar(k,0,1024) {
+            hata(e)=>{ver 8;}
+            tamam(x)=>{eğer değil ayni(x,vektor("ebfb18292228d6f112e07fe4a24110e75fded5e52bcd2dace2de9c4b37280407")) { ver 6; }}
+        }
+        eşleş gh_anahtar(k,0,4294967295) { tamam(x)=>{ver 9;} hata(e)=>{} }
+    } }
+    eşleş gh_oturum(p,bayt_sifir(16),a,bayt_sifir(31)) { tamam(x)=>{ver 10;} hata(e)=>{} }
+    ver 0;
+}

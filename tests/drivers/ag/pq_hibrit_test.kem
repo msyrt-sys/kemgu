@@ -1,0 +1,46 @@
+kullan drivers::kripto::gizli_hibrit::{ H70Aday, H70Katki, h70_katki, h70_aday, h70_bitir };
+kullan drivers::kripto::ml_dsa::{ MdAnahtar, ml_dsa_uret };
+kullan drivers::kripto::keccak::{ shake256 };
+kullan drivers::kripto::gizli_kdf::{ kripto_esit_sabit };
+
+işlev bitir(a: H70Aday,b: H70Aday) -> tam32 {
+    eşleş h70_bitir(a,b.kanit) {
+        hata(e) => { ver 5; }
+        tamam(x) => {
+            eşleş h70_bitir(b,a.kanit) {
+                hata(e) => { ver 6; }
+                tamam(y) => {
+                    eğer değil kripto_esit_sabit(x,y) { ver 7; }
+                }
+            }
+        }
+    }
+    eşleş h70_bitir(a,b.kanit) {
+        hata(e) => { ver 0; }
+        tamam(x) => { ver 8; }
+    }
+}
+
+işlev oturum(a: MdAnahtar,b: MdAnahtar,r: Dizi<dtam8>,t: Dizi<dtam8>) -> tam32 {
+    değişken yok: Dizi<dtam8> = [];
+    eşleş h70_katki(r,a.pk,b.pk,yok,0,yanlış) { hata(e)=>{ver 1;} tamam(u)=>{
+        eşleş h70_katki(t,b.pk,a.pk,u.tel,1,doğru) { hata(e)=>{ver 2;} tamam(v)=>{
+            eşleş h70_aday(u,v.tel,a.sk,b.pk,r,yanlış) { hata(e)=>{ver 3;} tamam(x)=>{
+                eşleş h70_aday(v,u.tel,b.sk,a.pk,t,doğru) { hata(e)=>{ver 4;} tamam(y)=>{
+                    ver bitir(x,y);
+                } }
+            } }
+        } }
+    } }
+}
+
+işlev main() -> tam32 {
+    değişken g: Dizi<dtam8> = [];
+    değişken r: Dizi<dtam8> = shake256(g,32);
+    değişken t: Dizi<dtam8> = shake256(r,32);
+    eşleş ml_dsa_uret(r,6) { hata(e)=>{ver 9;} tamam(a)=>{
+        eşleş ml_dsa_uret(t,6) { hata(e)=>{ver 10;} tamam(b)=>{
+            ver oturum(a,b,shake256(t,32),shake256(a.pk,32));
+        } }
+    } }
+}
