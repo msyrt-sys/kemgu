@@ -7,6 +7,7 @@ dalga73-pxe:
 
 _dalga73-pxe: $(X86_KAHIN_ON)
 	@python3 -B tests/drivers/uart/dalga73_imaj.py
+	@python3 -B tests/drivers/uart/dalga73_yenile.py
 	@python3 -B tests/drivers/uart/dalga73_pxe.py
 
 .PHONY: dalga73-hat _dalga73-hat

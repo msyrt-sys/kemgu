@@ -128,3 +128,19 @@ Lint ve yüzey haritası geçti. 2133 KEMGU kaynağı kapsandı.
 
 Birleşimden sonra test-dalga73 kapısı iki derleyicide geçti.
 Disk koruması, yeniden açılış ve iki konuklu aktarım yeniden sınandı.
+
+Seçici 10 · ff3f35e4 · 3 kapı · rc=0.
+
+## Ara tam takım 10
+
+6fbfb1bc üzerinde `make -j10 --output-sync=target test_tumu_olcum`
+yerel koşumu 269 kapı, 24 dk 20 sn, rc=0. Kilit beklemesi dahil
+12.37–13.04. Geçici dizin önce 0, sonra 0. Rapor ARM ağ ve x86 boru
+dahil bazı süre bütçelerinde uyarı verdi. Bir alt test skipped=1
+bildirdi. Tavan ve bütçelerde değişiklik yok.
+
+## Ek 1. Yenileme
+
+Yalnız tasarım ve Python kâhini. Hatalı imza, bozuk gövde, kısa veri,
+eski/eş sürüm, meşguliyet ve gizli dizininde önceki nesne korundu.
+Eş sürüme izin veren mutasyon reddedildi. Canlı komut eklenmedi.
