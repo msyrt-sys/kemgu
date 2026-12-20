@@ -22,6 +22,32 @@ class Kahin {
     static void yaz(byte[]... list) throws IOException {
         for (byte[] b : list) System.out.write(b);
     }
+    static byte[] son(byte[] a, int n) {
+        return Arrays.copyOfRange(a, a.length-n, a.length);
+    }
+
+    static void kem(String ad, int k, int boy) throws Exception {
+        var kg = KeyPairGenerator.getInstance(ad);
+        var kem = KEM.getInstance(ad);
+        for (int i=0; i<100; i++) {
+            var u = new Akis(gir.readNBytes(64));
+            kg.initialize(new NamedParameterSpec(ad), u);
+            var a = kg.generateKeyPair();
+            u.bitti();
+            var m = new Akis(gir.readNBytes(32));
+            var b = kem.newEncapsulator(a.getPublic(), m).encapsulate();
+            m.bitti();
+            var ac = kem.newDecapsulator(a.getPrivate());
+            byte[] c = b.encapsulation();
+            if (c.length != boy || !Arrays.equals(ac.decapsulate(c).getEncoded(), b.key().getEncoded()))
+                throw new AssertionError("Kapsül");
+            yaz(son(a.getPublic().getEncoded(),384*k+32),son(a.getPrivate().getEncoded(),64),
+                c,b.key().getEncoded());
+            c[i] ^= 1;
+            yaz(ac.decapsulate(c).getEncoded());
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         switch (a[0]) {
             case "keccak" -> {
@@ -44,6 +70,7 @@ class Kahin {
                     yaz(ka.generateSecret());
                 }
             }
+            case "kem" -> kem("ML-KEM-768", 3, 1088);
             default -> throw new IllegalArgumentException(a[0]);
         }
         if (gir.read() != -1) throw new AssertionError("Artık veri");

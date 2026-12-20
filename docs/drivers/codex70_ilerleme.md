@@ -31,3 +31,13 @@ K-PKE ve iç algoritmalar, modül ve karma denetimi, örtük ret.
 `dogrula.sh tests/drivers/ag/pq_kem_test.kem` iki derleyicide geçti.
 Maske sıfırlanınca bozuk kapsül deneyi rc 4. C70-001 kayıtlı.
 Bölüm 1 seçimi 5 kapı rc 0.
+
+## 5. JDK ML-KEM kâhini
+
+`kem` iki derleyicide 100/100. JDK kapsülü KEMGU'da açıldı.
+KEMGU kapsülü JDK'nın açtığı diziyle bayt bayt aynı. Aynı bozuk
+kapsül için iki taraf da aynı örtük ret değerini verdi. PKCS#8 içindeki
+d ve z, ek, c, K doğrudan karşılaştırıldı. Genişletilmiş dk hesabı
+Python'da köklerde doğrudan değerlendirme ile yapıldı.
+Tek kök z[12] ve CBD bozulunca ayrı ayrı rc 2, ret maskesi rc 7.
+Bölüm 2 seçimi 4 kapı rc 0.

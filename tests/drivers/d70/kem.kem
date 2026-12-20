@@ -1,0 +1,54 @@
+kullan drivers::kripto::ml_kem::{ ml_kem_uret, ml_kem_kapsulle, ml_kem_ac, MlAnahtar, MlKapsul };
+kullan drivers::kripto::ml_polinom::{ ml_fark, ml_parca };
+kullan tests::drivers::d70::ortak::{ d70_oku };
+
+işlev ornek(s: metin,j: tam32,i: tam32,k: tam32,boy: tam32) -> tam32 {
+    değişken d: Dizi<dtam8> = d70_oku(s,j,32);
+    değişken red: Dizi<dtam8> = d70_oku(s,j+32,32);
+    değişken m: Dizi<dtam8> = d70_oku(s,j+64,32);
+    değişken ek: Dizi<dtam8> = d70_oku(s,j+96,384*k+32);
+    değişken dk: Dizi<dtam8> = d70_oku(s,j+128+384*k,768*k+96);
+    değişken p: tam32 = j+224+1152*k;
+    değişken c: Dizi<dtam8> = d70_oku(s,p,boy);
+    değişken sir: Dizi<dtam8> = d70_oku(s,p+boy,32);
+    değişken ret: Dizi<dtam8> = d70_oku(s,p+boy+32,32);
+    eşleş ml_kem_uret(d,red,k) {
+        hata(e) => { ver 1; }
+        tamam(a) => {
+            eğer ml_fark(a.ek,ek)!=0 { ver 2; }
+            eğer ml_fark(a.dk,dk)!=0 { ver 3; }
+            eşleş ml_kem_ac(a.dk,c,k) {
+                hata(e) => { ver 4; }
+                tamam(v) => { eğer ml_fark(v,sir)!=0 { ver 5; } }
+            }
+            c[i]=c[i]^(1 olarak dtam8);
+            eşleş ml_kem_ac(a.dk,c,k) {
+                hata(e) => { ver 6; }
+                tamam(v) => { eğer ml_fark(v,ret)!=0 { ver 7; } }
+            }
+            c[i]=c[i]^(1 olarak dtam8);
+        }
+    }
+    eşleş ml_kem_kapsulle(ek,m,k) {
+        hata(e) => { ver 8; }
+        tamam(v) => {
+            eğer ml_fark(v.c,c)!=0 { ver 9; }
+            eğer ml_fark(v.sir,sir)!=0 { ver 10; }
+        }
+    }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken s: metin = dosya_oku("vektor");
+    değişken i: tam32 = 0;
+    değişken k: tam32 = 3;
+    değişken boy: tam32 = 1088;
+    değişken uzun: tam32 = 2*(288+1152*k+boy);
+    iken i<100 {
+        değişken rc: tam32 = ornek(metin_kes(s,i*uzun,uzun),0,i,k,boy);
+        eğer rc!=0 { ver rc; }
+        i=i+1;
+    }
+    ver 0;
+}

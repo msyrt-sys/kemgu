@@ -67,6 +67,37 @@ def polinom():
     yield g + kod(a) + kod(e) + kod(c)
 
 
+def paket(a, d):
+    return sum(x << (d*i) for i, x in enumerate(a)).to_bytes(32*d, "little")
+
+
+def kem(k=3, boy=1088, ad="kem"):
+    # JDK PKCS#8 tohumu saklar. Açma anahtarını JDK'nın d,z ve ek değerlerinden
+    # bağımsız polinom değerlendirmesi ile genişlet (FIPS 203, Denklem 4.14).
+    r = random.Random(203)
+    tohumlar = [r.randbytes(96) for _ in range(100)]
+    j = java(ad, b"".join(tohumlar))
+    n = 384*k + 32
+    satir = n+128+boy
+    assert len(j) == 100*satir
+    kokler = [pow(17, 2*int(f"{i:07b}"[::-1], 2)+1, 3329) for i in range(128)]
+    usler = [[pow(w, i, 3329) for i in range(128)] for w in kokler]
+    for i, t in enumerate(tohumlar):
+        a = j[i*satir:(i+1)*satir]
+        ek, dz = a[:n], a[n:n+64]
+        assert dz == t[:64]
+        sigma = hashlib.sha3_512(dz[:32]+bytes([k])).digest()[32:]
+        dk = bytearray()
+        for l in range(k):
+            b = hashlib.shake_256(sigma+bytes([l])).digest(128)
+            s = [((x>>p)&3).bit_count()-((x>>(p+2))&3).bit_count()
+                 for x in b for p in (0, 4)]
+            dk += paket([sum(map(int.__mul__, u, s[h::2])) % 3329
+                         for u in usler for h in (0, 1)], 12)
+        dk += ek + hashlib.sha3_256(ek).digest() + dz[32:]
+        yield t + ek + dk + a[n+64:]
+
+
 def dene(ad, uret):
     with tempfile.TemporaryDirectory(prefix="d70-", dir=KOK/"build") as td:
         p = Path(td)
@@ -89,6 +120,6 @@ def dene(ad, uret):
 
 
 if __name__ == "__main__":
-    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom}
+    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem}
     for ad in sys.argv[1:] or deney:
         dene(ad, deney[ad])
