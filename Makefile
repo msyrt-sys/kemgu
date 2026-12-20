@@ -5980,8 +5980,14 @@ calistir_u045_tavan: $(BUILD)/kemgu$(EXE)
 
 .PHONY: calistir_kapi_yuzey
 test_tumu: calistir_kapi_yuzey
-calistir_kapi_yuzey:
-	@python3 tools/kapi/yuzey_haritasi.py
+# Ortak önkoşul bir make koşusunda yalnız bir kez yürür.
+.PHONY: uretilenler_yenile calistir_uretilenler
+kapi_sinifi_diger: calistir_uretilenler
+test_tumu: calistir_uretilenler
+uretilenler_yenile calistir_uretilenler: $(BUILD)/kemgu$(EXE)
+	@python3 -B tools/kapi/uretilenler.py --derleyici "$<" $(if $(filter uretilenler_yenile,$@),--yaz)
+
+calistir_kapi_yuzey calistir_kapi_secici calistir_bm_x86_belge15 calistir_u045_tavan: calistir_uretilenler
 
 .PHONY: test_secili calistir_kapi_secici
 TABAN ?= origin/main

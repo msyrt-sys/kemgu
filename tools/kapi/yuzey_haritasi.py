@@ -77,6 +77,14 @@ def metin_uret(tuketici):
     return "\n".join(satirlar) + "\n"
 
 
+def kapsami_denetle(tuketici):
+    # Toplu uyarı sayımı, dosyaya özgü bir korpus kapısının eksikliğini örtmesin.
+    olcusuz = [f for f in kem_dosyalari()
+               if not (tuketici.get(f, set()) - {"calistir_u045_tavan"})]
+    if olcusuz:
+        raise ValueError("HİÇBİR KAPI OKUMUYOR: " + ", ".join(olcusuz))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--yaz", action="store_true")
@@ -88,11 +96,10 @@ def main():
         print(f"yazıldı: {BELGE.relative_to(KOK)}")
         return 0
     hata = 0
-    # Toplu uyarı sayımı, dosyaya özgü bir korpus kapısının eksikliğini örtmesin.
-    olcusuz = [f for f in kem_dosyalari()
-               if not (tuketici.get(f, set()) - {"calistir_u045_tavan"})]
-    for f in olcusuz:
-        print(f"  🔴 {f} — HİÇBİR KAPI OKUMUYOR (korpusa konmuş ama ölçülmüyor; bir harness'a bağla)")
+    try:
+        kapsami_denetle(tuketici)
+    except ValueError as hata_metni:
+        print(hata_metni)
         hata = 1
     mevcut = BELGE.read_text(encoding="utf-8") if BELGE.is_file() else ""
     if mevcut != metin:

@@ -9,9 +9,6 @@ from kapi_haritasi import (
     BELGE_KAPILARI,
     KOK,
     harita_oku,
-    harita_metni,
-    kaynak_grafi,
-    surucu_kapilari,
 )
 from kapi_secici import TAM, degisenler, git, kurallari_oku, sec
 from make_tarifleri import onkosul_agaci, tarifleri_oku
@@ -103,10 +100,6 @@ def main():
         {*BELGE_KAPILARI, "calistir_chatgpt_kopru", "calistir_u045_tavan"},
     )
     dene(["drivers/bilinmeyen/yeni.kem"], TAM)
-    dogrula(
-        metin == harita_metni(surucu_kapilari(KOK, kaynak_grafi(KOK)), metin),
-        "Kapı haritası kaynaklarla farklı, python3 tools/kapi/kapi_haritasi.py --yaz ile yenileyin.",
-    )
     print(
         "Kapı seçici geçti: belgeler, dört korunan dizin, runtime C, Makefile, beş sürücü, karma ve eşlenmeyen yollar."
     )

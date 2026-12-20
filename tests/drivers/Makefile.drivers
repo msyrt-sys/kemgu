@@ -228,16 +228,22 @@ _calistir_dalga36_arm: _calistir_dalga36_egri_arm
 	  python3 tests/drivers/kripto/dalga36_rastgele_kahin.py build/dalga36/arm-rng-$$d build/$$d --arm64 || exit $$?; \
 	done
 
+# Bağımsız çağrıda kök kapıyı bir kez çalıştır.
+ifeq ($(filter Makefile,$(MAKEFILE_LIST)),)
+.PHONY: calistir_uretilenler
+calistir_uretilenler:
+	+$(MAKE) -f Makefile calistir_uretilenler
+endif
+lint calistir_dalga28_kilavuz _test_dalga31 _dalga45-masa-yardim _dalga58-yuzey \
+dalga59-envanter dalga60-envanter dalga61-envanter dalga62-konak dalga63-konak: calistir_uretilenler
+
 lint:
 	@git diff --check
 	@git diff --cached --check
-	@python3 tools/codex/dalga27_yardim.py
 	@python3 tools/codex/dalga27_kilavuz.py
-	@python3 tools/codex/dalga32_kilavuz_indeks.py
 	@python3 -B tools/codex/dalga42_envanter.py
 	@python3 -B tools/codex/dalga43_envanter.py
 	@python3 -B tools/codex/dalga44_envanter.py
-	@python3 tools/codex/dalga34_iz_adlari.py
 	@python3 tools/codex/dalga31_envanter.py 33
 	@python3 tools/codex/dalga31_envanter.py 34
 	@python3 tools/codex/dalga31_envanter.py 35
@@ -548,7 +554,6 @@ _calistir_dalga28_tablo: $(X86_KAHIN_ON)
 .PHONY: calistir_dalga28_kilavuz
 calistir_dalga28_kilavuz:
 	@python3 tools/codex/dalga27_kilavuz.py
-	@python3 tools/codex/dalga27_yardim.py
 
 .PHONY: calistir_dalga28_gzip_yaz _calistir_dalga28_gzip_yaz
 calistir_dalga28_gzip_yaz:
@@ -827,7 +832,6 @@ test_dalga31:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _test_dalga31
 
 _test_dalga31: _test_dalga31_x86 _test_dalga31_arm _test_dalga31_birim calistir_bm_x86_belge15
-	@python3 tools/codex/dalga27_yardim.py
 	@python3 tools/codex/dalga27_kilavuz.py
 	@python3 tools/codex/dalga31_envanter.py
 
@@ -2135,7 +2139,6 @@ test-drivers: dalga45-pano-gecmis
 dalga45-masa-yardim:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-masa-yardim
 _dalga45-masa-yardim: $(X86_KAHIN_ON)
-	@python3 -B tools/codex/dalga32_kilavuz_indeks.py
 	@bash tests/drivers/ekran/dalga43_masaustu.sh masa-yardim
 
 test-drivers: dalga45-masa-yardim
@@ -3071,7 +3074,6 @@ dalga58-yuzey:
 _dalga58-yuzey: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/yuzey_test.kem
 	@python3 -B tests/drivers/ekran/guvensiz_test.py
-	@python3 -B tools/kapi/guvensiz.py
 	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
 
 test-dalga58: dalga58-pxe dalga58-g6 dalga58-yuzey calistir_dalga29_bmp \
@@ -3102,7 +3104,6 @@ dalga59-css:
 .PHONY: dalga59-envanter
 test-dalga59: dalga59-envanter
 dalga59-envanter:
-	@python3 -B tools/kapi/guvensiz.py
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py
 
@@ -3156,7 +3157,6 @@ _dalga60-masa: $(X86_KAHIN_ON)
 .PHONY: dalga60-envanter
 test-dalga60: dalga60-envanter
 dalga60-envanter:
-	@python3 -B tools/kapi/guvensiz.py
 	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py
@@ -3231,7 +3231,6 @@ dalga61-gezin:
 test-dalga61: dalga61-envanter
 dalga61-envanter: dalga60-envanter
 	@python3 -B tests/drivers/tarayici/yeniden.py
-	@python3 -B tools/codex/dalga32_kilavuz_indeks.py
 
 .PHONY: dalga61-butce
 test-dalga61: dalga61-butce
@@ -3247,8 +3246,6 @@ dalga61-genis:
 test-drivers: test-dalga62
 test-dalga62: dalga62-konak dalga62-qemu
 dalga62-konak:
-	@python3 -B tools/codex/dalga32_kilavuz_indeks.py
-	@python3 -B tools/kapi/guvensiz.py
 	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t4_*_test.kem
 	@python3 -B tests/drivers/tarayici/envanter.py
@@ -3298,8 +3295,6 @@ _dalga63-red _dalga63-durum _dalga63-buyuk _dalga63-ahci _dalga63-wav _dalga63-p
 .PHONY: dalga63-konak dalga63-okuyucu _dalga63-okuyucu
 test-dalga63: dalga63-konak dalga63-okuyucu
 dalga63-konak:
-	@python3 -B tools/codex/dalga32_kilavuz_indeks.py
-	@python3 -B tools/kapi/guvensiz.py
 	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py
