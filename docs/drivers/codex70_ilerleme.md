@@ -127,3 +127,31 @@ ve 50 × 3 ML-DSA-87 için aynı JDK gidiş dönüşü, genişletilmiş
 özel anahtarların ayrı hesabı ve olumsuz testler kullanıldı.
 du 11 → 10 değişimi rc 4, tau 60 → 59 değişimi rc 5.
 Gizli Hat kipinin parametreleri 768 ve 65 olarak kaldı.
+
+## 12. Teslim
+
+11. bölüm cbf30a2c tabanından 6, ek 1 22684828 tabanından 6,
+ek 2 6e28377b tabanından 5 kapı seçti. Üçü de rc 0.
+`make -f tests/drivers/Makefile.drivers test-dalga70` dokuz sınamayı
+iki derleyiciyle geçti. Aynı dosyadan `qemu-dalga70` ve `lint` rc 0.
+İki QEMU çifti de 7 ve 1048576 baytı alıcı diskinde doğruladı.
+`git fetch origin main` sonrası `git merge origin/main` zaten güncel
+(2307d043). Görev dosyası 62248610 ile aynı. O kayda göre 59,
+origin/main'e göre Dalga 68 dahil 88 yol, kapsam dışı 0.
+`git diff --check origin/main...HEAD` temiz.
+
+## Son tam takım
+
+d4d95d6a üzerinde `make -j10 --output-sync=target test_tumu_olcum`
+06.34.56–06.56.02 TRT, raporda 21 dk 05 sn, 266 kapı, rc 0.
+Başlangıç ve bitişte geçici dizin 0. Ara takıma göre yalnız
+`calistir_uart_merhaba_bare_metal` eksik. Ara takımın oluşturduğu
+build/kernel.elf günceldi (06.03.30). Bu hedef ayrıca çalıştı, rc 0.
+Dalga 70 kâhinlerinin tamamı geçti. Ara takımla aynı 18 ATLANDI
+satırı görüldü. Beş düşük RAM denemesinde üst bellek sınanmadı.
+
+Bütçe uyarıları ARM ağ 424,610 sn, x86 boru 325,257 sn ve çekirdek
+önbelleği 173,800 sn. Ek parametre kümelerini de çalıştıran kripto
+kapısı 48,920 sn, geçmiş ortanca 27,343 sn, 1,79 kat. Tavanlar
+değiştirilmedi. İki tam takım tamamlandı. Sonraki onay entegrasyon
+betiğine ait.
