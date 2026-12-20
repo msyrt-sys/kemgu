@@ -1,0 +1,23 @@
+kullan drivers::kripto::keccak::{ sha3_256, sha3_512, shake128, shake256 };
+kullan tests::drivers::d70::ortak::{ d70_esit, d70_oku };
+
+işlev main() -> tam32 {
+    değişken s: metin = dosya_oku("vektor");
+    değişken i: tam32 = 0;
+    değişken j: tam32 = 0;
+    iken i<203 {
+        değişken n: Dizi<dtam8> = d70_oku(s,j,2);
+        değişken m: tam32 = (n[0] olarak tam32)+256*(n[1] olarak tam32);
+        değişken g: Dizi<dtam8> = d70_oku(s,j+2,m);
+        j=j+2+m;
+        eğer değil d70_esit(sha3_256(g),d70_oku(s,j,32)) { ver 1; }
+        eğer değil d70_esit(sha3_512(g),d70_oku(s,j+32,64)) { ver 2; }
+        eğer değil d70_esit(shake128(g,256),d70_oku(s,j+96,256)) { ver 3; }
+        eğer değil d70_esit(shake256(g,256),d70_oku(s,j+352,256)) { ver 4; }
+        j=j+608;
+        i=i+1;
+    }
+    değişken b: Dizi<dtam8> = dizi_olustur(0);
+    eğer dizi_boyut(shake128(b,0))!=0 veya dizi_boyut(shake256(b,-1))!=0 { ver 5; }
+    ver 0;
+}

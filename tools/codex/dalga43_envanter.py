@@ -16,8 +16,10 @@ SATIR = re.compile(r'^\| (?:\d+|Ek [1-4]) \|')
 GOREV_67 = 'otomasyon/chatgpt/CODEX_GOREV_67.md'
 GOREV_68 = 'otomasyon/chatgpt/CODEX_GOREV_68.md'
 GOREV_72 = 'otomasyon/chatgpt/CODEX_GOREV_72.md'
+GOREV_70 = 'otomasyon/chatgpt/CODEX_GOREV_70.md'
 GOREVLER = {
     GOREV_72: '5464233d',
+    GOREV_70: '62248610',
     GOREV_68: '16719a77',
     GOREV_67: 'dfba7f13',
     'otomasyon/chatgpt/CODEX_GOREV_43.md': 'ca320748',
@@ -60,7 +62,16 @@ def kapsam():
     # Pi ve dayanıklılık kapıları için 67 ve 68. dalgalarda Makefile kapsamda.
     # Görev dosyası da aşağıda ilk commit ile karşılaştırılır.
     kayit = GOREV_67 in fark or GOREV_68 in fark
-    if kayit:
+    if GOREV_70 in fark:
+        # 70, henüz birleştirilmemiş 68 tabanını taşıyabilir.
+        kayit = True
+        yasak70 = re.compile(r'^(?:drivers/(?:usb/|mavlink/|ag/i219\.kem$)|'
+                             r'tests/(?:drivers/(?:mavlink/|ag/i219)|qemu/[^/]*mavlink)|'
+                             r'belgeler/KEMGU_Drone_Baglantisi\.md$|'
+                             r'runtime/mimari/x86_64/kem_acpi_uefi\.kem$|'
+                             r'test/ornekler/kem_os_x86_blok_ortak\.kem$)')
+        korunan.update(yol for yol in fark if yasak70.match(yol))
+    elif kayit:
         yasak = re.compile(r'^(?:drivers/(?:usb/|kripto/|ag/(?:tls_|ssh_|gizli|i219\.kem$))|'
                            r'tests/(?:.*/)?gizli|tools/gizli/|tests/drivers/ag/i219|'
                            r'runtime/mimari/x86_6[78]/kem_acpi_uefi\.kem$|'

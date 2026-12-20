@@ -1,0 +1,47 @@
+kullan drivers::kripto::ml_kem::{ ml_kem_uret, ml_kem_kapsulle, ml_kem_ac, MlAnahtar, MlKapsul };
+kullan drivers::kripto::ml_polinom::{ ml_birles, ml_fark };
+kullan drivers::kripto::keccak::{ shake256 };
+
+işlev dene(a: MlAnahtar,v: MlKapsul,red: Dizi<dtam8>) -> tam32 {
+    eşleş ml_kem_ac(a.dk,v.c,3) {
+        hata(e) => { ver 1; }
+        tamam(x) => { eğer ml_fark(x,v.sir)!=0 { ver 2; } }
+    }
+    v.c[10]=v.c[10]^(1 olarak dtam8);
+    eşleş ml_kem_ac(a.dk,v.c,3) {
+        hata(e) => { ver 3; }
+        tamam(x) => {
+            eğer ml_fark(x,v.sir)==0 veya ml_fark(x,shake256(ml_birles(red,v.c),32))!=0 { ver 4; }
+        }
+    }
+    a.dk[384*3]=a.dk[384*3]^(1 olarak dtam8);
+    eşleş ml_kem_ac(a.dk,v.c,3) {
+        hata(e) => {}
+        tamam(x) => { ver 5; }
+    }
+    a.ek[0]=255 olarak dtam8;
+    a.ek[1]=255 olarak dtam8;
+    eşleş ml_kem_kapsulle(a.ek,red,3) {
+        hata(e) => {}
+        tamam(x) => { ver 6; }
+    }
+    eşleş ml_kem_ac(a.dk,red,3) {
+        hata(e) => { ver 0; }
+        tamam(x) => { ver 7; }
+    }
+}
+
+işlev main() -> tam32 {
+    değişken d: Dizi<dtam8> = dizi_olustur(32);
+    iken dizi_boyut(d)<32 { dizi_ekle(d,dizi_boyut(d) olarak dtam8); }
+    değişken red: Dizi<dtam8> = shake256(d,32);
+    eşleş ml_kem_uret(d,red,3) {
+        hata(e) => { ver 8; }
+        tamam(a) => {
+            eşleş ml_kem_kapsulle(a.ek,d,3) {
+                hata(e) => { ver 9; }
+                tamam(v) => { ver dene(a,v,red); }
+            }
+        }
+    }
+}

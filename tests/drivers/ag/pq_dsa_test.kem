@@ -1,0 +1,35 @@
+kullan drivers::kripto::ml_dsa::{ ml_dsa_uret, ml_dsa_imzala, ml_dsa_dogrula, MdAnahtar };
+kullan drivers::kripto::ml_polinom::{ ml_fark, ml_parca };
+
+işlev kontrol(a: MdAnahtar,m: Dizi<dtam8>,s: Dizi<dtam8>) -> tam32 {
+    eğer dizi_boyut(s)!=3309 veya değil ml_dsa_dogrula(a.pk,m,s,6) { ver 3; }
+    değişken kisa: Dizi<dtam8> = ml_parca(s,0,3308);
+    eğer ml_dsa_dogrula(a.pk,m,kisa,6) { ver 4; }
+    değişken son: dtam8 = s[3308];
+    s[3308]=56 olarak dtam8;
+    eğer ml_dsa_dogrula(a.pk,m,s,6) { ver 5; }
+    s[3308]=son;
+    m[0]=1 olarak dtam8;
+    eğer ml_dsa_dogrula(a.pk,m,s,6) { ver 6; }
+    m[0]=0 olarak dtam8;
+    a.pk[32]=a.pk[32]^(1 olarak dtam8);
+    eğer ml_dsa_dogrula(a.pk,m,s,6) { ver 7; }
+    a.pk[32]=a.pk[32]^(1 olarak dtam8);
+    s[0]=s[0]^(1 olarak dtam8);
+    eğer ml_dsa_dogrula(a.pk,m,s,6) { ver 8; }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken t: Dizi<dtam8> = dizi_olustur(32);
+    iken dizi_boyut(t)<32 { dizi_ekle(t,0 olarak dtam8); }
+    eşleş ml_dsa_uret(t,6) {
+        hata(e) => { ver 1; }
+        tamam(a) => {
+            eşleş ml_dsa_imzala(a.sk,t,t,6) {
+                hata(e) => { yazdir_metin(e); ver 2; }
+                tamam(s) => { ver kontrol(a,t,s); }
+            }
+        }
+    }
+}

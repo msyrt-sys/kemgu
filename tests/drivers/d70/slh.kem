@@ -1,0 +1,21 @@
+kullan drivers::kripto::slh_dsa::{ slh_dsa_dogrula };
+kullan drivers::kripto::ml_polinom::{ ml_parca };
+kullan tests::drivers::d70::ortak::{ d70_oku };
+
+işlev main() -> tam32 {
+    değişken s: metin = dosya_oku("vektor");
+    değişken pk: Dizi<dtam8> = d70_oku(s,0,32);
+    değişken m: Dizi<dtam8> = d70_oku(s,32,5);
+    değişken b: Dizi<dtam8> = d70_oku(s,37,7856);
+    eğer değil slh_dsa_dogrula(pk,m,b) { ver 1; }
+    eğer slh_dsa_dogrula(pk,m,ml_parca(b,0,7855)) { ver 2; }
+    değişken konum: Dizi<tam32> = [0,16,2927,2928,7855];
+    için i: konum {
+        b[i]=b[i]^(1 olarak dtam8);
+        eğer slh_dsa_dogrula(pk,m,b) { ver 3; }
+        b[i]=b[i]^(1 olarak dtam8);
+    }
+    m[1]=0 olarak dtam8;
+    eğer slh_dsa_dogrula(pk,m,b) { ver 4; }
+    ver 0;
+}

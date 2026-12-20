@@ -1,0 +1,40 @@
+kullan drivers::kripto::ml_polinom::{ ml_azalt, ml_indir, ml_mont, ml_kokler, ml_ntt,
+    ml_birik, ml_kodla, ml_coz, ml_sikistir, ml_ac, ml_cbd, ml_ornek, ml_sifir };
+kullan tests::drivers::d70::ortak::{ d70_esit, d70_oku };
+
+işlev main() -> tam32 {
+    değişken s: metin = dosya_oku("vektor");
+    değişken b: Dizi<dtam8> = d70_oku(s,0,32);
+    değişken q: tam64 = 3329;
+    değişken a: Dizi<tam64> = ml_ornek(b,6,q);
+    değişken e: Dizi<tam64> = ml_cbd(b,7);
+    eğer değil d70_esit(ml_kodla(a,12),d70_oku(s,32,384)) { ver 1; }
+    eğer değil d70_esit(ml_kodla(e,12),d70_oku(s,416,384)) { ver 2; }
+    değişken z: Dizi<tam64> = ml_kokler(q);
+    değişken c: Dizi<tam64> = ml_sifir();
+    ml_ntt(a,z,q,yanlış);
+    ml_ntt(e,z,q,yanlış);
+    ml_birik(c,a,e,z,q);
+    ml_ntt(c,z,q,doğru);
+    eğer değil d70_esit(ml_kodla(c,12),d70_oku(s,800,384)) { ver 3; }
+    ml_ntt(a,z,q,doğru);
+    eğer değil d70_esit(ml_kodla(a,12),d70_oku(s,32,384)) { ver 4; }
+    değişken d: tam32 = 1;
+    iken d<=12 {
+        değişken p: Dizi<dtam8> = ml_kodla(a,d);
+        eğer değil d70_esit(p,ml_kodla(ml_coz(p,0,d),d)) veya dizi_boyut(ml_coz(p,1,d))!=0 { ver 5; }
+        değişken x: tam64 = 0;
+        iken x<q {
+            eğer d<12 {
+                değişken y: tam64 = ml_sikistir(x,d);
+                eğer y!=(((x<<d)+1664)/q)%((1 olarak tam64)<<d) { ver 6; }
+                eğer ml_ac(y,d)!=(y*q+((1 olarak tam64)<<(d-1)))>>d { ver 7; }
+            }
+            değişken t: tam64 = x*(x+d olarak tam64);
+            eğer ml_mont(t)!=(t*169)%q veya ml_indir(t,q)!=t%q { ver 8; }
+            x=x+1;
+        }
+        d=d+1;
+    }
+    ver 0;
+}
