@@ -662,7 +662,10 @@ işlev kd_yol(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
         değişken takma: tam32 = -1;
         eğer dizi_boyut(xs)>=1 {
             değişken ad: metin=dizi_al(xs,0);
-            eğer bm_esit(ad,"ram") { takma=d.ram_bag; }
+            eğer bm_esit(ad,"ram") {
+                takma=kv_ag_ram(d);
+                eğer takma<0 { takma=d.ram_bag; }
+            }
             eğer bm_esit(ad,"sistem") {
                 değişken sistem: tam32=kd_sistem_bolumu(d);
                 eğer sistem>=0 { ver tamam(KabukYol {indeks:sistem,yol:yol_birlestir(xs)}); }
@@ -2618,7 +2621,7 @@ kullan drivers::kripto::gizli_hat::{ GizliYon, gh_yon, gh_yaz, gh_ac, gh_denetle
 kullan drivers::kripto::gizli_oturum::{ gh_oturum, gh_anahtar };
 kullan drivers::kripto::gizli_kdf::{ kripto_sil, kripto_esit_sabit, kripto_hkdf };
 kullan drivers::ag::tls_bayt::{ tls_metin, tls_ekle, tls_es, tls_acik };
-kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, oku_le64, yaz_le64, bayt_sifir } olarak gb;
+kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, oku_le64, yaz_le64, bayt_sifir, imza_esit } olarak gb;
 kullan drivers::disk::crc32::{ crc32 } olarak gs;
 
 yapı GizliAg {
@@ -2655,18 +2658,46 @@ işlev gizli_temizle(b: Dizi<dtam8>) {
     iken i<dizi_boyut(b) { b[i]=0; i=i+1; }
 }
 
-işlev gizli_dosya(d: &değişken KabukDisk,kip: tam32,rol: tam32) -> sonuç<GizliDosya,metin> {
+// Yalnız RAM blok aygıtındaki FAT32 bu takma adı alabilir.
+işlev kv_ag_ram(d: &değişken KabukDisk) -> tam32 {
+    değişken i: tam32=0;
+    için k: d.baglar {
+        eğer bm_esit(k.kayit.ad,"/mnt/agram") ve bm_esit(k.kayit.bolum.aygit,"ram") { ver i; }
+        i=i+1;
+    }
+    ver -1;
+}
+
+işlev gizli_indeks(d: &değişken KabukDisk) -> tam32 {
+    eğer d.gizli_ram { ver kv_ag_ram(d); }
+    ver kd_sistem_bolumu(d);
+}
+
+işlev gizli_kok_yaz(d: &değişken KabukDisk) {
+    eğer d.gizli_ram { ekran_cift_yaz("GIZLI kok /ram/gizli gecici"); ver; }
     değişken i: tam32=kd_sistem_bolumu(d);
+    eğer i<0 veya i>=dizi_boyut(d.baglar) { ekran_cift_yaz("GIZLI kok usb yok"); ver; }
+    ekran_cift_yaz(metin_birlestir(metin_birlestir("GIZLI kok ",d.baglar[i].kayit.ad),"/gizli kalici"));
+}
+
+işlev gizli_dosya(d: &değişken KabukDisk,kip: tam32,rol: tam32) -> sonuç<GizliDosya,metin> {
+    değişken i: tam32=gizli_indeks(d);
     eğer i<0 veya i>=dizi_boyut(d.baglar) { ver hata("GIZLI veri bolumu"); }
-    eğer kip==3 { ver h70_dosya(d,rol); }
+    eğer kip==3 {
+        eğer d.gizli_ram { ver hata("GIZLI hibrit kalici kok gerekli"); }
+        ver h70_dosya(d,rol);
+    }
     değişken ad: metin="/gizli/A.kgd";
     eğer rol==1 { ad="/gizli/B.kgd"; }
     eğer kip==2 { ad="/gizli/hat.psk"; }
-    ver gizli_dosya_ad(d,kip,rol,ad);
+    ver gizli_dosya_bolum(d,kip,rol,ad,i);
 }
 
 işlev gizli_dosya_ad(d: &değişken KabukDisk,kip: tam32,rol: tam32,ad: metin) -> sonuç<GizliDosya,metin> {
-    değişken i: tam32=kd_sistem_bolumu(d);
+    ver gizli_dosya_bolum(d,kip,rol,ad,kd_sistem_bolumu(d));
+}
+
+işlev gizli_dosya_bolum(d: &değişken KabukDisk,kip: tam32,rol: tam32,ad: metin,i: tam32) -> sonuç<GizliDosya,metin> {
     eğer i<0 veya i>=dizi_boyut(d.baglar) { ver hata("GIZLI veri bolumu"); }
     değişken y: KabukYol=KabukYol {indeks:i,yol:ad};
     eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
@@ -2939,7 +2970,25 @@ işlev gizli_komut(d: &değişken KabukDisk,alan: tam64,arg: metin) -> sonuç<ma
     değişken kes: tam32=kd_bosluk(arg);
     değişken ad: metin=kd_bas(arg,kes);
     değişken x: metin=kd_kalan(arg,kes);
-    eğer bm_esit(ad,"guven") { ver h70_guven(d,x); }
+    eğer bm_esit(ad,"kok") {
+        değişken ram: mantıksal=bm_esit(x,"/ram/gizli");
+        eğer değil ram ve değil bm_esit(x,"usb") { ver hata("gizli kok /ram/gizli | usb"); }
+        eğer ram {
+            değişken i: tam32=kv_ag_ram(d);
+            eğer i<0 { ver hata("GIZLI RAM diski yok"); }
+            değişken y: KabukYol=KabukYol {indeks:i,yol:"/gizli"};
+            eşleş kd_yazma_izni(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        }
+        d.gizli_ram=ram;
+        güvensiz { gizli_kip=0; }
+        gizli_kok_yaz(d);
+        ver tamam(doğru);
+    }
+    eğer bm_esit(ad,"durum") { gizli_kok_yaz(d); }
+    eğer bm_esit(ad,"guven") {
+        eğer d.gizli_ram { ver hata("GIZLI hibrit kalici kok gerekli"); }
+        ver h70_guven(d,x);
+    }
     eğer bm_esit(ad,"sec") veya bm_esit(ad,"--kip") {
         değişken kip: tam32=0;
         değişken rol: tam32=0;
@@ -2950,7 +2999,19 @@ işlev gizli_komut(d: &değişken KabukDisk,alan: tam64,arg: metin) -> sonuç<ma
         eğer bm_esit(x,"hibrit b") { rol=1; }
         güvensiz { gizli_kip=0; }
         eğer kip==0 { ver hata("gizli sec otp/psk a/b"); }
+        eğer d.gizli_ram ve kip==1 {
+            ekran_cift_yaz("GIZLI UYARI RAM kok: imlec kalici degil; defteri bu oturumdan sonra SIL");
+        }
         eşleş gizli_dosya(d,kip,rol) { hata(e)=>{ver hata(e);} tamam(f)=>{
+            eğer d.gizli_ram ve kip==1 {
+                eğer değil gb::imza_esit(f.bas,48,"KGRAM73!") veya f.bas[56]!=0 veya
+                    gb::oku_le64(f.bas,40)!=0 veya değil gizli_muhur_al(d,f.bas) {
+                    ver hata("RED defter yeniden kullanimi");
+                }
+                f.bas[56]=1;
+                gb::yaz_le32(f.bas,508,gs::crc32(f.bas,0,508));
+                eşleş gizli_sektor(d,f.yol,0,512,f.bas,yanlış) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
+            }
             gizli_temizle(f.bas);
             güvensiz { gizli_kip=kip; gizli_rol=rol; }
             ekran_cift_yaz(metin_birlestir("GIZLI secildi ",x));
@@ -3464,7 +3525,10 @@ işlev mav_baslat(d: &değişken KabukDisk,ucus: tam32,telsiz: tam32,kip: tam32,
     eğer d.uid!=0 veya kd_sistem_bolumu(d)<0 { ver hata("MAV sistem bolumu veya yetki"); }
     eğer ucus==telsiz veya değil mav_kur(telsiz) veya (ucus!=0 ve değil mav_kur(ucus)) { ver hata("MAV UART yok"); }
     değişken yol: KabukYol=KabukYol {indeks:kd_sistem_bolumu(d),yol:"/gizli/mav.key"};
-    eşleş gizli_dosya(d,kip,rol) { hata(e)=>{ver hata(e);} tamam(f)=>{
+    // MAVLink daima kalıcı kökten okur. Kabukta seçilmiş RAM defterini devralmaz.
+    değişken kalici: KabukDisk=*d;
+    kalici.gizli_ram=yanlış;
+    eşleş gizli_dosya(&değişken kalici,kip,rol) { hata(e)=>{ver hata(e);} tamam(f)=>{
         eşleş kd_icerik(d,yol) { hata(e)=>{gizli_temizle(f.bas); ver hata(e);} tamam(k)=>{
             eğer dizi_boyut(k)!=32 { gizli_temizle(k); gizli_temizle(f.bas); ver hata("MAV imza anahtari"); }
             değişken g: tam32=0;

@@ -21,3 +21,28 @@ genel işlev ag_dogrula(b: Dizi<dtam8>, k: Dizi<dtam8>, imaj: Dizi<dtam8>) -> ta
 çıplak işlev kdl_mimari_dizi_oob(i: tam32, boyut: tam32) { kem_panik("EFI dizi"); }
 çıplak işlev kem_uart_bayt(b: tam32) { }
 işlev main() -> tam32 { ver 0; }
+
+// KEMRAM1 ayrı imza alanı kullanır. Güncelleme paketleri disk yerine geçemez.
+kullan drivers::disk::guncelleme::{GuncelBildirim, guncel_imaj_dogrula};
+kullan drivers::ortak::bayt::{imza_esit, oku_le16, oku_le32, oku_le64};
+kullan stdlib::kripto::egri25519::{ed25519_dogrula};
+kullan stdlib::kripto::sha512::{sha512_ozet};
+
+işlev ag_sabit(b: Dizi<dtam8>, bas: tam32, n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken s: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(s,sabitsüre_olustur(b[bas+i])); i=i+1; }
+    ver s;
+}
+
+genel işlev ag_ram_dogrula(b: Dizi<dtam8>, k: Dizi<dtam8>, veri: Dizi<dtam8>) -> tam32 {
+    eğer dizi_boyut(b)!=128 veya dizi_boyut(k)!=32 veya değil imza_esit(b,0,"KEMRAM1") veya
+        b[7]!=0 veya oku_le16(b,8)!=1 veya oku_le16(b,10)!=62 veya oku_le32(b,12)!=0 veya
+        oku_le64(b,24)!=(dizi_boyut(veri) olarak tam64) { ver 1; }
+    eğer değil ed25519_dogrula(sha512_ozet,ag_sabit(k,0,32),ag_sabit(b,0,64),ag_sabit(b,64,64)) { ver 2; }
+    değişken o: Dizi<dtam8> = [];
+    değişken i: tam32=32;
+    iken i<64 { dizi_ekle(o,b[i]); i=i+1; }
+    değişken v: GuncelBildirim=GuncelBildirim {surum:oku_le64(b,16),mimari:62,boy:dizi_boyut(veri),ozet:o};
+    eşleş guncel_imaj_dogrula(v,veri) { hata(e)=>{ver 3;} tamam(ok)=>{ver 0;} }
+}
