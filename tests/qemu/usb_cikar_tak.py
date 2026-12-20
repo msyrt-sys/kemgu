@@ -2,11 +2,13 @@
 from pathlib import Path
 import os
 import re
+import struct
 import subprocess
 import sys
+from time import monotonic
 
 from ag_iki_konuk import hazir
-from bekle import BeklemeAsimi
+from bekle import BeklemeAsimi, bekle
 from dalga12_kahin import boot, wait_for
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
@@ -31,6 +33,55 @@ def veri_tak(c, disk):
     c.q.call('blockdev-add', {'node-name':'geri','driver':'raw','file':{'driver':'file','filename':str(disk)}})
     c.q.call('device_add', {'driver':'usb-storage','id':'depo2','drive':'geri','bus':'x.0','port':'1.2'})
     yuva_bekle(c)
+
+
+def klavye_gecisi(c, tak, agac):
+    """QEMU portunu, konuk seçimini ve ilk komutu ayrı ayrı gözle."""
+    q = c.q
+    bas = monotonic()
+    if tak:
+        q.call('device_add', {'driver':'usb-kbd', 'id':'kl2', 'bus':'x.0', 'port':'1.1'})
+    else:
+        q.call('device_del', {'id':'ikinci'})
+    komut_sonu = monotonic()
+
+    def port():
+        if not tak and not any(e['event'] == 'DEVICE_DELETED' and
+                               e['data'].get('device') == 'ikinci' for e in q.olaylar):
+            if 'ikinci' in q.call('human-monitor-command', {'command-line':'info qtree'}):
+                return 'sökülüyor'
+        return hmp_agaci(q).get((1, 1))
+
+    bekle('USB klavye portu 1.1', port, lambda tip: tip == (3 if tak else None),
+          surec=c.p)
+    port_sonu = monotonic()
+
+    def durum():
+        hid, = struct.unpack('<i', c.mem(c.symbols['kl_hid_indeksi'], 4))
+        halka = c.sayi('ps2_irq_klavye')
+        r, w = struct.unpack('<QQ', c.mem(halka, 16)) if halka else (None, None)
+        return hid, r, w, c.tik()
+
+    def hazir(d):
+        hid, r, w, _ = d
+        return hid >= 0 if tak else hid < 0 and r is not None and r == w
+
+    # Seçim değiştikten sonra da ilerleme gör. PS/2'de önceki olaylar
+    # tüketilmeden ilk 'd' tuşunun halka tabanını alma.
+    ilk = bekle('Konuk klavye seçimi', durum, hazir, surec=c.p)
+    once = bekle('Klavye geçişinden sonra tık', durum,
+                 lambda d: hazir(d) and d[3] > ilk[3], surec=c.p)
+    konuk_sonu = monotonic()
+    print(f'G56 tak={int(tak)} qmp={komut_sonu-bas:.4f} port={port_sonu-komut_sonu:.4f} '
+          f'konuk={konuk_sonu-port_sonu:.4f} önce={once}', flush=True)
+    try:
+        rapor = agac()
+    except BeklemeAsimi as hata:
+        if c.p.poll() is None:
+            print(f'G56 adım={hata.ad} önce={once} sonra={durum()}', flush=True)
+        raise
+    assert rapor.get((1, 1)) == (3 if tak else None), rapor
+    print(f'G56 tak={int(tak)} donanim={monotonic()-konuk_sonu:.4f} sonra={durum()}', flush=True)
 
 
 def acik_dosya(kok, dosyalar):
@@ -91,19 +142,10 @@ def kos(kok):
         komut(c,'cat /diskler/usb1p1/iz.txt',b'iz\n')
         print('USB_CIK 2 aynı depo yeniden bulundu',flush=True)
         c.key('shift',True)
-        kaldir(c,'ikinci')
-
-        def ps2_hazir():
-            hid = int.from_bytes(c.mem(c.symbols['kl_hid_indeksi'], 4), 'little', signed=True)
-            return hid < 0 and c.sayi('ps2_irq_klavye') != 0
-
-        wait_for(p, ps2_hazir)
-        assert (1,1) not in agac()
+        klavye_gecisi(c, False, agac)
         c.key('shift',False)
         print('USB_CIK 3 USB klavye çıkarıldı, PS/2 kullanılabilir',flush=True)
-        q.call('device_add',{'driver':'usb-kbd','id':'kl2','bus':'x.0','port':'1.1'})
-        yuva_bekle(c)
-        assert agac()[(1,1)]==3
+        klavye_gecisi(c, True, agac)
         assert int.from_bytes(c.mem(c.symbols['kl_hid_indeksi'],4),'little',signed=True)>=0
         sayac=c.sayi('kl_rapor_sayisi')
         komut(c,'pwd',b'/ev\n')

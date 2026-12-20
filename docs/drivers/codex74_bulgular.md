@@ -12,3 +12,7 @@
 ## G50 için LOOP önerisi
 
 Kâhin sayımı hatalıydı. Pcap zaten QEMU kapanışından sonra okunuyordu. Bir örnekte 1.658.835 ofsetli 1.460 bayt önceki iki paketin parçalarını yeniden gönderdi. Başlangıç sıra numarası yeni olduğu için eski kâhin 136 yerine 135 saydı. Başka bir kayıtta ısınma FIN'i iki kez gönderildi (135/134). En yüksek sıra numarası da yeterli değil. 2.084.906 ofsetli ilk gönderim, 2.083.446 ofsetli ilk gönderimden önce kaydedildi. Konukta ag_tcp_tekrar yalnız başarılı gönderimde, TcpBag.yeniden farkı kadar artıyor. İki akışın ayrı byte kapsamı, tekrar SYN/FIN ve tam eşitlik bu üç durumu ayırıyor. Kayıp enjeksiyonu yakalamadan sonra, sıfır pencere yoklaması bu eşte yok.
+
+## G56 için LOOP önerisi
+
+Özgün “Tüketilen tuş d” bu tabanda yeniden görülmedi. `59bd4f55` zaten HID seçiminin kapanmasını ve PS/2 halka adresini bekliyor. Üç dış zaman aşımında (240 sn, rc 124) ayrı derleyici günlüklerinin altısında da USB_CIK başlangıç adımı yok. Beşinde kullanıcı ELF hazırlığı, birinde UEFI imajı son kayıttı. Bu durum G56 kanıtı sayılmaz. Soğuk kopyada aynı derleyici çıktısına eşzamanlı bağlamadan kaynaklanan 8 hazırlık hatası da ölçüm dışında ayrıca saklandı. Önce ortak araçları kurup QEMU kapılarını sonra başlatmak gerekiyor. G56 açık izlenmeli, yeni tanılarda QMP, konuk seçimi, halka ve donanim ayrı izlenebilir. Konuk USB sürücüsü ve kabuk döngüsü değişmedi.

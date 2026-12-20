@@ -44,3 +44,8 @@ Kaldırılan hesapla komutunun hata satırı, hemen ardından gelen hazır istem
 ## 5. TCP G50
 
 Konuk iki bağlantının veri, SYN ve FIN tekrarlarını topluyor. Yeni pcap denetimi bağlantı ve yön başına sıra tabanı ile bayt kapsamı tutuyor. Isınma ve ölçüm akışlarında iki yönün tam içeriği ve sonu denetleniyor. Sayaç eşitliği zorunlu. 22 tam pcap'te eşitlik geçti. Aynı kayıtta sayımı bir azaltınca (139,138), bir artırınca (139,140) rc 1, geri alınınca 22/22. İki yeni birim testi dahil 8/8.
+- Seçici tabanı `0fc63cd4`, 4 kapı rc 0. QEMU 4 MiB çift yönlü veri C 139/139 ve self 131/131.
+
+## 6. USB klavye geçişi G56
+
+Seksen konuk tıkı yerine QMP portu ve gerçek konuk seçimi bekleniyor. PS/2 halka boşluğu ve bir yeni tık doğrulandıktan sonra ilk donanim komutu gönderiliyor. QMP, port, konuk ve komut ayrı ölçülüyor. Tüketim hatasında tık ve halka indisleri basılıyor. `device_del` yerine salt durum sorgusu mutasyonu iki derleyicide port 1.1 beklemesini düşürdü (15 sn, rc 2). Normal C/self gözleminde sökme sonrası konuk seçimi 18/42 ms, donanim komutu 332/309 ms.
