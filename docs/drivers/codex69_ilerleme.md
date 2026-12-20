@@ -23,3 +23,4 @@ Seçici 7 hedef, rc=0 · 04.09
 SHA-256'nın ilk altı baytı Python hashlib ile eşleşti. İmzasız paket,
 altı ayrı imza bozulması, yanlış hat, zaman penceresi, anahtar boyu
 ve tekrar sınandı. Eşit damgayı kabul etme mutasyonu rc=10 verdi.
+Seçici 6 hedef, rc=0 · 04.17
