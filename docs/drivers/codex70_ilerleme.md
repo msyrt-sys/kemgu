@@ -119,3 +119,11 @@ ve test için Python'da ayrı ağaç kuran imzalayıcı eklendi.
 `BOLUM=slh` C/self geçti. Bir imza, beş konumda bozma, kısa imza ve
 ileti değişikliği. WOTS sağlama toplamı mutasyonu rc 1.
 Bu yerel öz-tutarlılık sınamasıdır. Resmî vektör kullanılmadı.
+
+## Ek 2. Diğer parametreler
+
+`BOLUM="kem1024 dsa87"` iki derleyicide geçti. 100 ML-KEM-1024
+ve 50 × 3 ML-DSA-87 için aynı JDK gidiş dönüşü, genişletilmiş
+özel anahtarların ayrı hesabı ve olumsuz testler kullanıldı.
+du 11 → 10 değişimi rc 4, tau 60 → 59 değişimi rc 5.
+Gizli Hat kipinin parametreleri 768 ve 65 olarak kaldı.

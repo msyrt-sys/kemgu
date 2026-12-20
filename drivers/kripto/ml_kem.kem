@@ -51,7 +51,7 @@ işlev mk_topla(a: Dizi<tam64>,b: Dizi<tam64>) {
 }
 
 genel işlev ml_kem_uret(d: Dizi<dtam8>,red: Dizi<dtam8>,k: tam32) -> sonuç<MlAnahtar,metin> {
-    eğer k!=3 veya dizi_boyut(d)!=32 veya dizi_boyut(red)!=32 { ver hata("ML-KEM tohum veya boyut"); }
+    eğer (k!=3 ve k!=4) veya dizi_boyut(d)!=32 veya dizi_boyut(red)!=32 { ver hata("ML-KEM tohum veya boyut"); }
     değişken z: Dizi<tam64> = ml_kokler(3329);
     değişken g: Dizi<dtam8> = ml_parca(d,0,32);
     dizi_ekle(g,k olarak dtam8);
@@ -91,24 +91,34 @@ işlev mk_ac(b: Dizi<dtam8>,bas: tam32,d: tam32) -> Dizi<tam64> {
     ver a;
 }
 
+// FIPS 203 tablo 2. Her iki kümede eta1=eta2=2, du-dv=6.
+işlev mk_du(k: tam32) -> tam32 {
+    eğer k==4 { ver 11; }
+    ver 10;
+}
+
+işlev mk_boy(k: tam32) -> tam32 {
+    ver 32*((k+1)*mk_du(k)-6);
+}
+
 işlev mk_sifrele(ek: Dizi<dtam8>,m: Dizi<dtam8>,r: Dizi<dtam8>,k: tam32,z: Dizi<tam64>) -> Dizi<dtam8> {
     değişken matris_tohumu: Dizi<dtam8> = ml_parca(ek,384*k,32);
     değişken y: Dizi<Dizi<tam64>> = mk_gurultu(r,k,z);
-    değişken c: Dizi<dtam8> = dizi_olustur(32*(k*10+4));
+    değişken c: Dizi<dtam8> = dizi_olustur(mk_boy(k));
     değişken v: Dizi<tam64> = ml_sifir();
     değişken i: tam32 = 0;
     iken i<k {
         değişken u: Dizi<tam64> = mk_satir(matris_tohumu,y,i,doğru,z);
         ml_ntt(u,z,3329,doğru);
         mk_topla(u,ml_cbd(r,k+i));
-        ml_ekle(c,mk_paket(u,10));
+        ml_ekle(c,mk_paket(u,mk_du(k)));
         ml_birik(v,ml_coz(ek,384*i,12),y[i],z,3329);
         i=i+1;
     }
     ml_ntt(v,z,3329,doğru);
     mk_topla(v,ml_cbd(r,2*k));
     mk_topla(v,mk_ac(m,0,1));
-    ml_ekle(c,mk_paket(v,4));
+    ml_ekle(c,mk_paket(v,mk_du(k)-6));
     ver c;
 }
 
@@ -116,27 +126,27 @@ işlev mk_coz(dk: Dizi<dtam8>,c: Dizi<dtam8>,k: tam32,z: Dizi<tam64>) -> Dizi<dt
     değişken t: Dizi<tam64> = ml_sifir();
     değişken i: tam32 = 0;
     iken i<k {
-        değişken u: Dizi<tam64> = mk_ac(c,i*320,10);
+        değişken u: Dizi<tam64> = mk_ac(c,i*32*mk_du(k),mk_du(k));
         ml_ntt(u,z,3329,yanlış);
         ml_birik(t,ml_coz(dk,384*i,12),u,z,3329);
         i=i+1;
     }
     ml_ntt(t,z,3329,doğru);
-    değişken v: Dizi<tam64> = mk_ac(c,k*320,4);
+    değişken v: Dizi<tam64> = mk_ac(c,k*32*mk_du(k),mk_du(k)-6);
     i=0;
     iken i<256 { v[i]=ml_azalt(v[i]+3329-t[i],3329); i=i+1; }
     ver mk_paket(v,1);
 }
 
 genel işlev ml_kem_kapsulle(ek: Dizi<dtam8>,m: Dizi<dtam8>,k: tam32) -> sonuç<MlKapsul,metin> {
-    eğer k!=3 veya dizi_boyut(m)!=32 veya değil mk_gecerli(ek,k) { ver hata("ML-KEM açık anahtar veya ileti"); }
+    eğer (k!=3 ve k!=4) veya dizi_boyut(m)!=32 veya değil mk_gecerli(ek,k) { ver hata("ML-KEM açık anahtar veya ileti"); }
     değişken g: Dizi<dtam8> = sha3_512(ml_birles(m,sha3_256(ek)));
     değişken c: Dizi<dtam8> = mk_sifrele(ek,m,ml_parca(g,32,32),k,ml_kokler(3329));
     ver tamam(MlKapsul { sir: ml_parca(g,0,32), c: c });
 }
 
 genel işlev ml_kem_ac(dk: Dizi<dtam8>,c: Dizi<dtam8>,k: tam32) -> sonuç<Dizi<dtam8>,metin> {
-    eğer k!=3 veya dizi_boyut(dk)!=768*k+96 veya dizi_boyut(c)!=32*(10*k+4) { ver hata("ML-KEM boyut"); }
+    eğer (k!=3 ve k!=4) veya dizi_boyut(dk)!=768*k+96 veya dizi_boyut(c)!=mk_boy(k) { ver hata("ML-KEM boyut"); }
     değişken ek: Dizi<dtam8> = ml_parca(dk,384*k,384*k+32);
     değişken h: Dizi<dtam8> = ml_parca(dk,dizi_boyut(dk)-64,32);
     eğer ml_fark(sha3_256(ek),h)!=0 { ver hata("ML-KEM anahtar karması"); }

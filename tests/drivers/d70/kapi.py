@@ -195,7 +195,7 @@ def dene(ad, uret):
         p = Path(td)
         veri = list(uret())
         (p/"vektor").write_text(b"".join(veri).hex(), encoding="ascii")
-        kaynak = KAYNAKLAR[ad]
+        kaynak = KAYNAKLAR[{"kem1024": "kem", "dsa87": "dsa"}.get(ad, ad)]
         cikti = []
         for der in ["kemgu", "codegen"]:
             yol = KOK/"build"/(der+EK)
@@ -220,7 +220,12 @@ if __name__ == "__main__":
     from slh import slh
     from yapi import denetle
     denetle()
-    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem, "dsa": dsa, "jdk": jdk, "slh": slh}
+    deney = {
+        "keccak": keccak, "x25519": x25519, "polinom": polinom,
+        "kem": kem, "dsa": dsa, "jdk": jdk, "slh": slh,
+        "kem1024": lambda: kem(4, 1568, "kem1024"),
+        "dsa87": lambda: dsa(8, 4627, "dsa87"),
+    }
     secim = sys.argv[1:] or deney
     if secim == ["--takim"]:
         # JDK 25 bulunmayan CI koşucuları. Açık dalga hedefi her kâhini ister.

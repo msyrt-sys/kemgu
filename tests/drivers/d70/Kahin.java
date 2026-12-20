@@ -103,6 +103,8 @@ class Kahin {
             }
             case "kem" -> kem("ML-KEM-768", 3, 1088);
             case "dsa" -> dsa("ML-DSA-65", 6);
+            case "dsa87" -> dsa("ML-DSA-87", 8);
+            case "kem1024" -> kem("ML-KEM-1024", 4, 1568);
             default -> throw new IllegalArgumentException(a[0]);
         }
         if (gir.read() != -1) throw new AssertionError("Artık veri");

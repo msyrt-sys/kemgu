@@ -45,6 +45,7 @@ işlev main() -> tam32 {
     değişken i: tam32 = 0;
     değişken k: tam32 = 3;
     değişken boy: tam32 = 1088;
+    eğer metin_uzunluk(s)==200*(288+1152*4+1568) { k=4; boy=1568; }
     değişken uzun: tam32 = 2*(288+1152*k+boy);
     iken i<100 {
         değişken rc: tam32 = ornek(metin_kes(s,i*uzun,uzun),0,i,k,boy);

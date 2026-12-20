@@ -9,6 +9,7 @@ yapı MdBoy {
     k: tam32; l: tam32; eta: tam32; bit: tam32; tau: tam32; beta: tam64; omega: tam32; c: tam32;
 }
 işlev md_boy(k: tam32) -> MdBoy {
+    eğer k==8 { ver MdBoy { k:8,l:7,eta:2,bit:3,tau:60,beta:120,omega:75,c:64 }; }
     ver MdBoy { k:6,l:5,eta:4,bit:4,tau:49,beta:196,omega:55,c:48 };
 }
 
@@ -66,6 +67,11 @@ işlev md_kucuk(t: Dizi<dtam8>,i: tam32,p: MdBoy) -> Dizi<tam64> {
     iken j<1088 {
         değişken x: tam64 = ((b[j/2] olarak tam64)>>(4*(j%2)))&15;
         değişken al: tam64 = (x-9)>>63;
+        eğer p.eta==2 {
+            // Açık parametre. 0..14 aralığında beşle bölüm kalanı.
+            al=(x-15)>>63;
+            x=x-((x*205)>>10)*5;
+        }
         değişken h: tam32 = 0;
         iken h<256 {
             değişken fark: tam64 = n-(h olarak tam64);
@@ -91,7 +97,7 @@ işlev md_farkli(a: Dizi<tam64>,ust: tam64) -> Dizi<tam64> {
 }
 
 genel işlev ml_dsa_uret(xi: Dizi<dtam8>,k: tam32) -> sonuç<MdAnahtar,metin> {
-    eğer k!=6 veya dizi_boyut(xi)!=32 { ver hata("ML-DSA tohum veya boyut"); }
+    eğer (k!=6 ve k!=8) veya dizi_boyut(xi)!=32 { ver hata("ML-DSA tohum veya boyut"); }
     değişken p: MdBoy = md_boy(k);
     değişken g: Dizi<dtam8> = shake256(ml_sayac(xi,p.k+256*p.l),128);
     değişken tohum: Dizi<dtam8> = ml_parca(g,0,32);
@@ -262,7 +268,7 @@ işlev md_dene(d: MdImza,sayac: tam32) -> Dizi<dtam8> {
 genel işlev ml_dsa_imzala(sk: Dizi<dtam8>,m: Dizi<dtam8>,rnd: Dizi<dtam8>,k: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken p: MdBoy = md_boy(k);
     değişken bas: tam32 = 128+32*p.bit*(p.k+p.l);
-    eğer k!=6 veya dizi_boyut(sk)!=bas+416*p.k veya dizi_boyut(rnd)!=32 { ver hata("ML-DSA imza girdisi"); }
+    eğer (k!=6 ve k!=8) veya dizi_boyut(sk)!=bas+416*p.k veya dizi_boyut(rnd)!=32 { ver hata("ML-DSA imza girdisi"); }
     değişken z: Dizi<tam64> = ml_kokler(8380417);
     değişken mu: Dizi<dtam8> = md_mu(ml_parca(sk,64,64),m);
     değişken d: MdImza = MdImza {
@@ -283,7 +289,7 @@ genel işlev ml_dsa_imzala(sk: Dizi<dtam8>,m: Dizi<dtam8>,rnd: Dizi<dtam8>,k: ta
 genel işlev ml_dsa_dogrula(pk: Dizi<dtam8>,m: Dizi<dtam8>,imza: Dizi<dtam8>,k: tam32) -> mantıksal {
     değişken p: MdBoy = md_boy(k);
     değişken bas: tam32 = p.c+640*p.l;
-    eğer k!=6 veya dizi_boyut(pk)!=32+320*k veya dizi_boyut(imza)!=bas+p.omega+k { ver yanlış; }
+    eğer (k!=6 ve k!=8) veya dizi_boyut(pk)!=32+320*k veya dizi_boyut(imza)!=bas+p.omega+k { ver yanlış; }
     değişken z: Dizi<tam64> = ml_kokler(8380417);
     değişken v: Dizi<Dizi<tam64>> = dizi_olustur(p.l);
     değişken i: tam32 = 0;

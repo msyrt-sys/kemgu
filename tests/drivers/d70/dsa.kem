@@ -48,8 +48,12 @@ işlev main() -> tam32 {
     değişken s: metin = dosya_oku("vektor");
     değişken uzun: tam32 = (metin_uzunluk(s) olarak tam32)/50;
     değişken i: tam32 = 0;
+    değişken k: tam32 = 6;
+    değişken ozel: tam32 = 4032;
+    değişken boy: tam32 = 3309;
+    eğer uzun==2*(64+320*8+4896+384+3*4627) { k=8; ozel=4896; boy=4627; }
     iken i<50 {
-        değişken rc: tam32 = ornek(metin_kes(s,i*uzun,uzun),6,4032,3309);
+        değişken rc: tam32 = ornek(metin_kes(s,i*uzun,uzun),k,ozel,boy);
         eğer rc!=0 { ver rc; }
         i=i+1;
     }

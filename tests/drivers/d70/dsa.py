@@ -38,9 +38,10 @@ def genislet(xi, pk, k, paket):
     for i in range(k+l):
         b = hashlib.shake_256(g[32:96]+i.to_bytes(2, "little")).digest(1024)
         u = [(x>>j)&15 for x in b for j in (0, 4)]
-        v = [x for x in u if x<9][:256]
-        sk += paket(v, 4)
-        s.append([4-x for x in v])
+        eta = 4 if k==6 else 2
+        v = ([x for x in u if x<9] if eta==4 else [x%5 for x in u if x<15])[:256]
+        sk += paket(v, 4 if eta==4 else 3)
+        s.append([eta-x for x in v])
     f = [ileri(a) for a in s[:l]]
     for i in range(k):
         a = [matris(g[:32], i, j) for j in range(l)]
