@@ -184,3 +184,26 @@ iki koşum sınırına uyuldu. Ayrı tekrarlar bu sonucu değiştirmez.
 Kısmi seri akışta eski koşul 21. baytta erken kabul etti. Hazır
 satırıyla birlikte sonu arayan koşul bütün yarım önekleri reddetti.
 `make calistir_bm_x86_paket` üç bağımsız koşumda rc=0 verdi.
+
+### Zamanlama kapılarının bağımsız tekrarları
+
+Her kapı tek hedefli make komutuyla üç kez çalıştırıldı. Diğer
+oturumların yükü kontrol edilmedi. Eşikler ve derleme tavanları aynı.
+
+| Kapı | rc 1 / 2 / 3 | Son ölçümler |
+|---|---|---|
+| calistir_bm_x86_acilis_suresi | 2 / 2 / 2 | C ve self için ms cinsinden 884,1 ve 1184,4 · 833,6 ve 849,2 · 628,8 ve 693,4 |
+| calistir_arm_smp_paralel | 2 / 0 / 0 | 0,964 · 1,603 · 1,871 kat |
+| calistir_arm_smp | 2 / 2 / 2 | TCG GICv2 bant dışı en düşük konuk hızları 62,9 · 68,8 · 49,9 Hz |
+
+### Dalga 72 ve son seçici
+
+İkinci takım sırasında Dalga 72 ana dala girdi. c99c72fc ile
+ae3ae82d üzerinde birleşildi. Dalga 72'nin editör kodu aynen
+korundu, ortak envanterde iki görev de kayıtlı. 19 editör testi,
+yüzey haritası, lint, UART merhaba ve kapsam denetimi geçti.
+Görev metni 89c9ba54 ile aynı. PR farkında 31 dosya bulunuyor.
+
+`make test_secili TABAN=c99c72fc` bütün PR farkı için 18 kapı seçti,
+rc=0. Bu seçim düzeltilen paket kapısını da kapsıyor. Son takımda
+eşik dışı kalan üç zamanlama kapısı bu 18 kapı içinde yer almıyor.

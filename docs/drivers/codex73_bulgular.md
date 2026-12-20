@@ -47,3 +47,10 @@ Diğer üç kapı yük altında zaman ölçümü sınırlarını geçti. Aynı t
 açılış kâhini 1203 saniye sonra sessizliğin sağlanamadığını raporladı.
 Ölçümlerden tek başına nedensellik çıkarılamaz. Eşikler, CPU ayarları
 ve kâhinlerin yeniden ölçüm politikası değiştirilmedi.
+
+Bağımsız üçer koşumda paket 3/3 ve ARM paralellik 2/3 geçti.
+Açılış ve ARM zamanlayıcı kapıları 0/3 kaldı. Açılış beklemesinin
+ardından kâhin sırasıyla en çok 22, 9 ve 1 başka QEMU bildirdi.
+TCG GICv2 konuk ölçümleri 75 Hz altına düştü. Bunlar çözülmemiş
+ölçüm sonuçlarıdır. Entegrasyonda işlemci yükü düşükken aynı
+eşiklerle tekrar karşılaştırılmalı. İkinci tam takım yeşil değildir.
