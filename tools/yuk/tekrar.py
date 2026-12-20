@@ -12,6 +12,13 @@ import time
 from uret import KOK, PROFILLER, deney, sinyal_kur
 
 
+# Konuk kendi alt testinde atlamayı raporlayabilir (ör. düşük RAM).
+# Dalga 48 gibi yalnız kapının atlanmasını başarısız say.
+ATLAMA = re.compile(
+    r"^[ \t]*(?:\([ \t]*)?(?:atland[ıi]\b|skipped\b|(?:qemu|ovmf|kvm)\b[^\n]*"
+    r"\b(?:yok|bulunamad[ıi])\b[^\n]*\batland[ıi]\b)", re.I | re.M)
+
+
 def kos(komut, log, son, cwd=None):
     with log.open("wb") as f:
         p = subprocess.Popen(komut, cwd=cwd, stdout=f, stderr=subprocess.STDOUT,
@@ -25,11 +32,16 @@ def kos(komut, log, son, cwd=None):
         finally:
             if p.poll() is None:
                 os.killpg(p.pid, signal.SIGTERM)
+                # Make erken çıksa da aynı grupta kalan QEMU'yu topla.
                 try:
                     p.wait(2)
                 except subprocess.TimeoutExpired:
+                    pass
+                try:
                     os.killpg(p.pid, signal.SIGKILL)
-                    p.wait()
+                except ProcessLookupError:
+                    pass
+                p.wait()
 
 
 def tekrar(hedef, n, profil, tohum=74, sure=1180, *, cwd=None, kok=KOK):
@@ -49,7 +61,7 @@ def tekrar(hedef, n, profil, tohum=74, sure=1180, *, cwd=None, kok=KOK):
             rc = kos(["make", hedef], log, son, cwd)
             saniye = round(time.monotonic() - bas, 3)
         metin = log.read_text(encoding="utf-8", errors="replace")
-        atlama = bool(re.search(r"\b(atlandı|skipped)\b", metin, re.I))
+        atlama = bool(ATLAMA.search(metin))
         if rc or atlama:
             if len(tanilar) < 3:
                 tani = dizin / f"tani-{i+1}"

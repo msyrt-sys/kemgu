@@ -8,3 +8,23 @@ Tek ara takım kullanıcı talimatıyla bölüm 10 sonrasında. Ölçümlü tak�
 - Bağımsız tohumlu işlemci işçileri, bellek ve döngüsel G/Ç. Kilit, en çok 1180 sn hedef süresi, PID ve çıkış kaydı. İlk üç kırmızının günlükleri, tanı yolları, tüm turların rc ve süreleri JSON'da. Atlamalar başarı sayılmaz.
 - Kart doğrulaması ve 5 birim testi geçti. Sahte hedeflerin dizin adlarıyla çakışmasını .PHONY ile giderdim. Tam sayı bölmesi mutasyonu %50 yerine 0 verdi, test_yari kırmızı (make rc 2), geri alma yeşil.
 - Makefile doğrudan test_tumu seçtiği için kayıt ayrı hazırlık commit'i. Harita bloğu üretilen satırlardan önceki son sabit blokta. Kayıt (287), kapsam, yüzey (2118) ve seçici denetimleri rc 0.
+- Seçici tabanı `780b05dc`, 3 kapı, rc 0. İki derleyicide BELGE15 OK.
+
+## 2. Beş kapıda taban
+
+20.12 11.27–11.54, Spark aarch64, QEMU TCG ve ARM KVM. “Yok” yapay yük yok anlamında. Makine paylaşımlı, kapılar birbirinden bağımsız dizinlerde eşzamanlı çalıştı. Bu sütun sessiz makine süresi değildir. Başarılı turların medyanı saniye cinsinden.
+
+| Kapı | Yok | sn | Paralel | sn |
+|---|---:|---:|---:|---:|
+| arm_zaman_orani | 10/10 | 56,24 | 16/16 | 61,95 |
+| bm_x86_paket | 7/10 | 66,56 | 7/16 | 66,65 |
+| bm_x86_tcp_kayip | 10/10 | 136,16 | 16/16 | 129,80 |
+| x86_usb_cikar_tak | 10/10 | 149,93 | 16/16 | 43,16 |
+| arm_smp_paralel | 10/10 | 53,88 | 16/16 | 79,70 |
+
+- Make dönüşü yanında seri/QMP işaretlerini saydım. ARM zaman turunda 3 oran ve EL2 duman, SMP turunda 16 TCG ve 20 KVM hücresi, x86 kapılarında C ve self sonuçları. Kapı atlaması yok. Tarama kipi (`KEMGU_YUK_TARAMASI=1`) çekişme tekrarını kapatır, SMP hızlanmasını raporlar. Yapay yüksüz 1/10 SMP turu hız eşiğinin altında, tüm parçalar doğru.
+- İlk araç sürümü konuğun düşük RAM alt denemesini kapı atlaması saydı. Ham günlüklerde kapı ile alt testi ayırıp yeniden saydım. Altıncı birim testi iki biçimi de kapsıyor. Paket turları 2, 3 ve 10 kapanış karşılaştırmasında düştü. TCP'de 20 derleyici koşumunun 4'ünde rc 0 olmasına rağmen konuk ve eski pcap sayıları farklıydı.
+- Tek hedefli yeniden ölçüm (12.13–12.29, yapay yük yok, normal kâhin kipi, ELF önbelleği açık) her kapıda 3/3 rc 0. TCP tekil koşumların ikisinde C/self aktarımlarından biri uyuşmadı (144/142, 143/142). SMP hızlanmaları 2,769 / 3,680 / 3,490. Paket üç turda da geçti.
+- Mutasyon, atlama deseninin satır başı koşulunu kaldırdı. Konuk alt testi yanlışlıkla atlama sayıldı, make rc 2. Geri alınınca 6/6.
+
+- Paralel gruplar dört tur/kapı, ortak flock, 12 CPU işçisi + 128 MiB bellek + 4 MiB döngüsel G/Ç, aynı anda en çok on hedef, ELF önbelleği açık. ARM birleşik kaynağı için dört ayrı dizin. İlk 16 turun ardından 74 dk kilit beklemesi nedeniyle son grup değişmemiş taban kopyasında sırada. Süreler önbellek ve paylaşım nedeniyle doğrudan yük çarpanı olarak kullanılamaz.

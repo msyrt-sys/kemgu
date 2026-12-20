@@ -44,6 +44,10 @@ class Arac(unittest.TestCase):
     def test_atlama(self):
         self.assertEqual(self.olc("atla", 1)["oran"], 0)
 
+    def test_konuk_alt_testi(self):
+        self.assertIsNone(tekrar.ATLAMA.search("[24] UST BELLEK ATLANDI (RAM <= 1 GiB)"))
+        self.assertTrue(tekrar.ATLAMA.search("QEMU yok — ARM paralel asal matrisi atlandı."))
+
     def test_sinir(self):
         for hedef in ("-f", "../a", "test_tumu", "a=b"):
             with self.assertRaises(ValueError):
