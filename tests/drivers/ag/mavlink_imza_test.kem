@@ -1,0 +1,38 @@
+kullan drivers::mavlink::mesaj::{ mv_mesaj };
+kullan drivers::mavlink::imza::{ MvPencere, mv_imzala, mv_dogrula };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
+kullan drivers::kripto::gizli_hat::{ gh_gizle };
+
+işlev main() -> tam32 {
+    değişken k: Dizi<dtam8> =bayt_sifir(32);
+    değişken i: tam32=0;
+    iken i<32 { k[i]=i olarak dtam8; i=i+1; }
+    değişken a: Dizi<sabitsüre<dtam8>> =gh_gizle(k,0,32);
+    değişken w: MvPencere=MvPencere {sistem:1,birim:1,hat:7,son:0};
+    değişken y: Dizi<dtam8> =[1 olarak dtam8,1 olarak dtam8];
+    değişken b: Dizi<dtam8> =[];
+    değişken an: tam64=1234567890123;
+    eşleş mv_mesaj(21,42,1,1,yanlış,y) {
+        hata(e)=>{ver 1;} tamam(t)=>{eğer mv_dogrula(&değişken w,t,a,an) veya mv_imzala(t,a,7,an) { ver 2; }}
+    }
+    eşleş mv_mesaj(21,42,1,1,doğru,y) { hata(e)=>{ver 3;} tamam(t)=>{b=t;} }
+    eğer değil mv_imzala(b,a,7,an) { ver 4; }
+    // python3 hashlib.sha256(bytes(range(32))+cerceve+bytes([7])+an.to_bytes(6,'little')).digest()[:6]
+    değişken bekle: Dizi<tam32> =[89,167,247,218,52,51];
+    i=0;
+    iken i<6 {
+        eğer oku_u8(b,21+i)!=bekle[i] { ver 5; }
+        b[21+i]=0;
+        eğer mv_dogrula(&değişken w,b,a,an) veya w.son!=0 { ver 6; }
+        b[21+i]=bekle[i] olarak dtam8;
+        i=i+1;
+    }
+    eğer mv_dogrula(&değişken w,b,a,an+6000001) veya mv_dogrula(&değişken w,b,a,an-6000001) { ver 7; }
+    w.hat=8;
+    eğer mv_dogrula(&değişken w,b,a,an) { ver 8; }
+    w.hat=7;
+    eğer değil mv_dogrula(&değişken w,b,a,an) veya w.son!=an { ver 9; }
+    eğer mv_dogrula(&değişken w,b,a,an) { ver 10; }
+    eğer mv_imzala(b,a,7,281474976710656) veya mv_imzala(b,gh_gizle(k,0,31),7,an) { ver 11; }
+    ver 0;
+}

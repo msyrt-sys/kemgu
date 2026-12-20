@@ -17,3 +17,9 @@ Seçici 113 hedef, rc=0 · 04.02
 yük, bilinmeyen tür ve boy reddi. BATTERY_STATUS ekini 155 yapınca
 çalıştırma rc=6. Sürücü seçimine köprü, T045 ve iki mimari eklendi.
 Seçici 7 hedef, rc=0 · 04.09
+
+## 3. MAVLink imzası
+
+SHA-256'nın ilk altı baytı Python hashlib ile eşleşti. İmzasız paket,
+altı ayrı imza bozulması, yanlış hat, zaman penceresi, anahtar boyu
+ve tekrar sınandı. Eşit damgayı kabul etme mutasyonu rc=10 verdi.
