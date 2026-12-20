@@ -13,8 +13,15 @@ usb,_=usb_hazirla(w,{})
 eski=w/'eski.fat'
 dosyali_fat(eski,{'eski':{'koru.txt':b'korunacak veri'}})
 disk=w/'hedef-dolu.img'
-nvme,_,_=gpt(disk,[(eski,0,DATA)]*3)
+bolumler_eski=gpt(disk,[(eski,0,DATA)]*3)
+nvme=bolumler_eski[0]
 assert Fat(nvme.read()).get('/ESKI/koru.txt')==b'korunacak veri'
+# Otomatik bağlanan bölümde silme yasak. Her bölümün
+# BPB'sini kaldırarak bağlanmayan eski bir GPT hedefi oluştur.
+with disk.open('r+b') as f:
+    for bolum in bolumler_eski:
+        f.seek(bolum.start*512)
+        f.write(bytes(512))
 sata=imaj(w,'sata-bos.img',32*2048)
 bas=ozet(nvme.disk)
 with boot(w,usb,nvme,sata,klavye='ps2',pci_topolojisi='kok',ag_aygitlari=('-nic','none')) as (q,p,s):
@@ -31,7 +38,7 @@ with boot(w,usb,nvme,sata,klavye='ps2',pci_topolojisi='kok',ag_aygitlari=('-nic'
     c.input('kur --sil nvme0')
     wait_for(p,lambda:b'Onay icin yazin: SIL nvme0' in s.read_bytes()[ilk:])
     c.input('SIL nvme0')
-    wait_for(p,lambda:b'KUR TAMAM' in s.read_bytes()[ilk:],seconds=90)
+    wait_for(p,lambda:s.read_bytes()[ilk:].endswith(b'KUR TAMAM\nKABUK_HAZIR\n'),seconds=90)
     c.expected=c.output()
     c.shutdown()
 esp,_,_,veri=bolumler(nvme.disk)

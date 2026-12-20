@@ -107,7 +107,7 @@ def kesinti(w, usb, sata):
         hedef = imaj(w, asama.decode() + '.img', HEDEF_SEKTOR)
         with boot(w, usb, hedef, sata, klavye='ps2', ag_aygitlari=('-nic','none')) as (q,p,ser):
             c = acilis_konsolu(w,q,p,ser)
-            c.input('kur nvme0')
+            c.input('kur nvme0 --evet')
             wait_for(p, lambda: b'KUR ASAMA '+asama+b'\n' in ser.read_bytes(), seconds=120)
             try:
                 q.call('quit')
@@ -123,7 +123,7 @@ def kesinti(w, usb, sata):
             girdi = ser.read_bytes() if ser.exists() else b''
             assert b'KUR TAMAM' not in girdi
             c = acilis_konsolu(w,q,p,ser)
-            sonuc = komut(c,'kur nvme0')
+            sonuc = komut(c,'kur nvme0 --evet')
             assert b'KUR TAMAM\n' in sonuc, sonuc
         esp,sistem,yedek,veri = bolumler(hedef.disk)
         assert Fat(esp.read()).get('/KEMGU/CEKIRDEK.ELF') == (w/'k.elf').read_bytes()
@@ -140,7 +140,7 @@ def hedef_hatalari(w,usb,sata):
     ilk = ozet(hedef.disk)
     with boot(w, usb, hedef, sata, klavye='ps2', ag_aygitlari=('-nic','none')) as (q,p,ser):
         c = acilis_konsolu(w,q,p,ser)
-        assert b'kur: hedefte veri var' in komut(c,'kur nvme0')
+        assert b'kur: dolu hedefte guvenli bos alan bulunamadi' in komut(c,'kur nvme0 --evet')
         assert b'kur: dolu hedefte guvenli bos alan bulunamadi' in komut(c,'kur --onayla nvme0')
     assert ozet(hedef.disk) == ilk
 
@@ -161,7 +161,7 @@ def hedef_hatalari(w,usb,sata):
     ilk = ozet(hedef.disk)
     with boot(w, usb, hedef, sata, klavye='ps2', disk_hatasi=('nvme',ayar), ag_aygitlari=('-nic','none')) as (q,p,ser):
         c = acilis_konsolu(w,q,p,ser)
-        sonuc = komut(c,'kur nvme0')
+        sonuc = komut(c,'kur nvme0 --evet')
         assert b'kur: hedefe yazilamadi (salt okunur veya G/C hatasi)' in sonuc, sonuc
     assert ozet(hedef.disk) == ilk
     print('DALGA41 HEDEF HATALARI OK', flush=True)
@@ -583,10 +583,10 @@ def main():
             kesinti(w,usb,sata)
             hedef_hatalari(w,usb,sata)
             return
-        kur_komutu, kucuk_komutu, hedef = 'kur nvme0', 'kur sata0', nvme
+        kur_komutu, kucuk_komutu, hedef = 'kur nvme0 --evet', 'kur sata0 --evet', nvme
         if a.kalici == 'sata':
             nvme,sata = sata,nvme
-            kur_komutu, kucuk_komutu, hedef = 'kur sata0', 'kur nvme0', sata
+            kur_komutu, kucuk_komutu, hedef = 'kur sata0 --evet', 'kur nvme0 --evet', sata
         with boot(w, usb, nvme, sata, klavye='ps2', ag_aygitlari=('-nic','none')) as (q,p,ser):
             c = acilis_konsolu(w,q,p,ser)
             assert b'kur: acilis diskine kurulum reddedildi' in komut(c,'kur --onayla usb0')

@@ -40,7 +40,7 @@ def sinama(w, elf, ornek=None):
     ag = ('-nic', 'none')
     with boot(w, usb, nvme, sata, klavye='ps2', ag_aygitlari=ag) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
-        assert b'KUR TAMAM\n' in komut(c, 'kur nvme0')
+        assert b'KUR TAMAM\n' in komut(c, 'kur nvme0 --evet')
     veri = bolumler(nvme.disk)[-1]
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b''},
                          '': {'masaustu.elf': elf.read_bytes()},

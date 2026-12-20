@@ -40,7 +40,7 @@ def fat_oku(parti,yol):
 def kur(w,usb,nvme,sata):
     with boot(w,usb,nvme,sata,**KAPALI_AG) as (q,p,ser):
         c=acilis_konsolu(w,q,p,ser)
-        sonuc=komut(c,'kur nvme0')
+        sonuc=komut(c,'kur nvme0 --evet')
         assert b'KUR TAMAM' in sonuc,sonuc
     return bolumler(nvme.disk)[3]
 

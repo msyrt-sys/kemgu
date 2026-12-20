@@ -27,9 +27,9 @@ def dene(w):
             f'nvme0 {ilk.count}'.encode(), f'nvme1 {ikinci.count}'.encode()], liste
         assert b'kur --liste' in komut(c, 'yardim kur')
         assert b'disk aygiti bulunamadi' in komut(c, 'kur nvme2')
-        assert b'kur: hedefte veri var' in komut(c, 'kur nvme0')
+        assert b'kur: dolu hedefte guvenli bos alan bulunamadi' in komut(c, 'kur nvme0 --evet')
         assert once == (ozet(ilk.disk), ozet(ikinci.disk))
-        sonuc = komut(c, 'kur nvme1')
+        sonuc = komut(c, 'kur nvme1 --evet')
         assert b'KUR TAMAM\n' in sonuc, sonuc[-200:]
     assert ozet(ilk.disk) == once[0] and ozet(ikinci.disk) != once[1]
     esp, sistem, _, veri = bolumler(ikinci.disk)
@@ -44,7 +44,7 @@ def dene(w):
         c = acilis_konsolu(w, q, p, ser)
         assert b'DISK NVMe\n' in c.output()
         assert b'nvme0' not in komut(c, 'kur --liste')
-        assert b'kur: acilis diskine kurulum reddedildi' in komut(c, 'kur nvme0')
+        assert b'kur: acilis diskine kurulum reddedildi' in komut(c, 'kur nvme0 --evet')
     print('DALGA54 M.2 ilk disk korundu, ikinci GPT ve FAT doğrulandı', flush=True)
 
 
