@@ -1,0 +1,224 @@
+// FIPS 203 ve 204 için ortak küçük uçlu kodlama ve negasiklik dönüşüm.
+// İç yardımcılar 256 katsayılı polinom ve önceden doğrulanmış aralık bekler.
+kullan drivers::kripto::keccak::{ shake128, shake256 };
+
+genel işlev ml_parca(b: Dizi<dtam8>,bas: tam32,n: tam32) -> Dizi<dtam8> {
+    eğer bas<0 veya n<0 veya bas>dizi_boyut(b) veya n>dizi_boyut(b)-bas { ver []; }
+    değişken a: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    iken i<n { dizi_ekle(a,b[bas+i]); i=i+1; }
+    ver a;
+}
+
+genel işlev ml_ekle(a: Dizi<dtam8>,b: Dizi<dtam8>) {
+    değişken i: tam32 = 0;
+    değişken n: tam32 = dizi_boyut(b);
+    iken i<n { dizi_ekle(a,b[i]); i=i+1; }
+}
+
+genel işlev ml_birles(a: Dizi<dtam8>,b: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken c: Dizi<dtam8> = dizi_olustur(dizi_boyut(a)+dizi_boyut(b));
+    ml_ekle(c,a);
+    ml_ekle(c,b);
+    ver c;
+}
+
+genel işlev ml_sayac(a: Dizi<dtam8>,i: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = ml_parca(a,0,dizi_boyut(a));
+    dizi_ekle(b,i olarak dtam8);
+    dizi_ekle(b,(i>>8) olarak dtam8);
+    ver b;
+}
+
+genel işlev ml_fark(a: Dizi<dtam8>,b: Dizi<dtam8>) -> tam64 {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver 1; }
+    değişken x: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(a) { x=x|((a[i]^b[i]) olarak tam64); i=i+1; }
+    ver x;
+}
+
+genel işlev ml_sifir() -> Dizi<tam64> {
+    değişken a: Dizi<tam64> = dizi_olustur(256);
+    iken dizi_boyut(a)<256 { dizi_ekle(a,0 olarak tam64); }
+    ver a;
+}
+
+// 0 <= x < 2q. İşaretli sağa kaydırma seçim maskesini verir.
+genel işlev ml_azalt(x: tam64,q: tam64) -> tam64 {
+    değişken t: tam64 = x-q;
+    ver t+((t>>63)&q);
+}
+
+// Barrett. 0 <= x < q². Yaklaşım en fazla iki bölüm birimi eksik.
+genel işlev ml_indir(x: tam64,q: tam64) -> tam64 {
+    eğer q==3329 { ver ml_azalt(x-((x*1290167)>>32)*q,q); }
+    değişken t: tam64 = ((x>>22)*8396807)>>24;
+    ver ml_azalt(ml_azalt(x-t*q,q),q);
+}
+
+// 0 <= x < 3329*65536. -3329^-1 mod 2^16 = 3327.
+genel işlev ml_mont(x: tam64) -> tam64 {
+    ver ml_azalt((x+((x*3327)&65535)*3329)>>16,3329);
+}
+
+// dizi_boyutönüşüm köklerini açık bit-tersi sırada kur.
+genel işlev ml_kokler(q: tam64) -> Dizi<tam64> {
+    değişken z: Dizi<tam64> = ml_sifir();
+    değişken a: tam64 = 17;
+    değişken n: tam32 = 128;
+    eğer q!=3329 { a=1753; n=256; }
+    değişken i: tam32 = 0;
+    değişken j: tam32 = 0;
+    değişken v: tam64 = 1;
+    iken i<n {
+        z[j]=v;
+        v=ml_indir(v*a,q);
+        değişken m: tam32 = n/2;
+        iken m>0 ve (j&m)!=0 { j=j^m; m=m>>1; }
+        j=j^m;
+        i=i+1;
+    }
+    ver z;
+}
+
+genel işlev ml_ntt(a: Dizi<tam64>,z: Dizi<tam64>,q: tam64,ters: mantıksal) {
+    değişken alt: tam32 = 2;
+    değişken olcek: tam64 = 3303;
+    eğer q!=3329 { alt=1; olcek=8347681; }
+    değişken adim: tam32 = 128;
+    değişken k: tam32 = 1;
+    eğer ters { adim=alt; k=256/alt-1; }
+    iken adim>=alt ve adim<=128 {
+        değişken bas: tam32 = 0;
+        iken bas<256 {
+            değişken w: tam64 = z[k];
+            eğer ters { k=k-1; } değilse { k=k+1; }
+            değişken j: tam32 = bas;
+            iken j<bas+adim {
+                değişken x: tam64 = a[j];
+                değişken y: tam64 = a[j+adim];
+                eğer ters {
+                    a[j]=ml_azalt(x+y,q);
+                    a[j+adim]=ml_indir(w*ml_azalt(y+q-x,q),q);
+                } değilse {
+                    değişken t: tam64 = ml_indir(w*y,q);
+                    a[j]=ml_azalt(x+t,q);
+                    a[j+adim]=ml_azalt(x+q-t,q);
+                }
+                j=j+1;
+            }
+            bas=bas+2*adim;
+        }
+        eğer ters { adim=adim*2; } değilse { adim=adim/2; }
+    }
+    eğer ters {
+        değişken i: tam32 = 0;
+        iken i<256 { a[i]=ml_indir(a[i]*olcek,q); i=i+1; }
+    }
+}
+
+// Çarpımı akümülatöre ekle. ML-KEM'de x² = ±ζ, ML-DSA'da skaler çarpım.
+genel işlev ml_birik(c: Dizi<tam64>,a: Dizi<tam64>,b: Dizi<tam64>,z: Dizi<tam64>,q: tam64) {
+    değişken i: tam32 = 0;
+    iken i<256 {
+        değişken x: tam64 = ml_indir(a[i]*b[i],q);
+        eğer q==3329 {
+            değişken w: tam64 = z[64+i/4];
+            eğer (i&2)!=0 { w=q-w; }
+            x=ml_azalt(x+ml_indir(w*ml_indir(a[i+1]*b[i+1],q),q),q);
+            değişken y: tam64 = ml_azalt(ml_indir(a[i]*b[i+1],q)+ml_indir(a[i+1]*b[i],q),q);
+            c[i+1]=ml_azalt(c[i+1]+y,q);
+            c[i]=ml_azalt(c[i]+x,q);
+            i=i+2;
+        } değilse {
+            c[i]=ml_azalt(c[i]+x,q);
+            i=i+1;
+        }
+    }
+}
+
+genel işlev ml_kodla(a: Dizi<tam64>,d: tam32) -> Dizi<dtam8> {
+    eğer dizi_boyut(a)!=256 veya d<1 veya d>23 { ver []; }
+    değişken b: Dizi<dtam8> = dizi_olustur(32*d);
+    değişken v: tam64 = 0;
+    değişken n: tam32 = 0;
+    değişken maske: tam64 = ((1 olarak tam64)<<d)-1;
+    için x: a {
+        v=v|((x&maske)<<n);
+        n=n+d;
+        iken n>=8 {
+            dizi_ekle(b,(v olarak tam32) olarak dtam8);
+            n=n-8;
+            v=v>>8;
+        }
+    }
+    ver b;
+}
+
+genel işlev ml_coz(b: Dizi<dtam8>,bas: tam32,d: tam32) -> Dizi<tam64> {
+    eğer d<1 veya d>23 veya bas<0 veya bas>dizi_boyut(b)-32*d { ver []; }
+    değişken a: Dizi<tam64> = dizi_olustur(256);
+    değişken v: tam64 = 0;
+    değişken n: tam32 = 0;
+    değişken j: tam32 = bas;
+    değişken maske: tam64 = ((1 olarak tam64)<<d)-1;
+    iken dizi_boyut(a)<256 {
+        iken n<d {
+            v=v|((b[j] olarak tam64)<<n);
+            n=n+8;
+            j=j+1;
+        }
+        dizi_ekle(a,v&maske);
+        v=v>>d;
+        n=n-d;
+    }
+    ver a;
+}
+
+genel işlev ml_sikistir(x: tam64,d: tam32) -> tam64 {
+    // 1..11 bit. 2^40/3329 alt yaklaşımının son kalanı düzelt.
+    değişken y: tam64 = (x<<d)+1664;
+    değişken t: tam64 = (y*330282856)>>40;
+    ver (t+1+((y-(t+1)*3329)>>63))&(((1 olarak tam64)<<d)-1);
+}
+
+genel işlev ml_ac(x: tam64,d: tam32) -> tam64 { ver (3329*x+((1 olarak tam64)<<(d-1)))>>d; }
+
+// ML-KEM-768 ve 1024 için iki ikişer bitin Hamming ağırlığı farkı.
+genel işlev ml_cbd(tohum: Dizi<dtam8>,sira: tam32) -> Dizi<tam64> {
+    değişken g: Dizi<dtam8> = ml_parca(tohum,0,dizi_boyut(tohum));
+    dizi_ekle(g,sira olarak dtam8);
+    değişken b: Dizi<dtam8> = shake256(g,128);
+    değişken a: Dizi<tam64> = ml_sifir();
+    değişken i: tam32 = 0;
+    iken i<256 {
+        değişken v: tam64 = (b[i/2] olarak tam64)>>(4*(i%2));
+        değişken x: tam64 = (v&1)+((v>>1)&1)-((v>>2)&1)-((v>>3)&1);
+        a[i]=ml_azalt(3329+x,3329);
+        i=i+1;
+    }
+    ver a;
+}
+
+// olarakçık matris. Yetersiz örnekte SHAKE öneki uzatılır, sayaç sıfırlanmaz.
+genel işlev ml_ornek(tohum: Dizi<dtam8>,sira: tam32,q: tam64) -> Dizi<tam64> {
+    değişken g: Dizi<dtam8> = ml_sayac(tohum,sira);
+    değişken n: tam32 = 504;
+    eğer q!=3329 { n=840; }
+    değişken b: Dizi<dtam8> = shake128(g,n);
+    değişken a: Dizi<tam64> = dizi_olustur(256);
+    değişken j: tam32 = 0;
+    iken dizi_boyut(a)<256 {
+        eğer j==n { n=n+168; b=shake128(g,n); }
+        değişken x: tam64 = (b[j] olarak tam64)|((b[j+1] olarak tam64)<<8)|((b[j+2] olarak tam64)<<16);
+        eğer q==3329 {
+            eğer (x&4095)<q { dizi_ekle(a,x&4095); }
+            eğer dizi_boyut(a)<256 ve (x>>12)<q { dizi_ekle(a,x>>12); }
+        } değilse {
+            eğer (x&8388607)<q { dizi_ekle(a,x&8388607); }
+        }
+        j=j+3;
+    }
+    ver a;
+}

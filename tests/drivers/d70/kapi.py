@@ -49,6 +49,24 @@ def x25519():
     yield bytes.fromhex("684cf59ba83309552800ef566f2f4d3c1c3887c49360e3875f2eb94d99532c51")
 
 
+def polinom():
+    # Doğrudan x^256 + 1 ile bölüm, dönüşümden bağımsız çarpma kâhini.
+    def kod(a):
+        return sum(x << (12*i) for i, x in enumerate(a)).to_bytes(384, "little")
+
+    g = bytes(32)
+    b = int.from_bytes(hashlib.shake_128(g + bytes([6, 0])).digest(672), "little")
+    tum = [(b >> (12*i)) & 4095 for i in range(448)]
+    assert sum(x < 3329 for x in tum[:336]) < 256
+    a = [x for x in tum if x < 3329][:256]
+    ham = hashlib.shake_256(g + bytes([7])).digest(128)
+    e = [(((x>>j)&3).bit_count() - ((x>>(j+2))&3).bit_count()) % 3329
+         for x in ham for j in (0, 4)]
+    c = [sum(a[i]*e[k-i]*(1 if i <= k else -1) for i in range(256)) % 3329
+         for k in range(256)]
+    yield g + kod(a) + kod(e) + kod(c)
+
+
 def dene(ad, uret):
     with tempfile.TemporaryDirectory(prefix="d70-", dir=KOK/"build") as td:
         p = Path(td)
@@ -71,6 +89,6 @@ def dene(ad, uret):
 
 
 if __name__ == "__main__":
-    deney = {"keccak": keccak, "x25519": x25519}
+    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom}
     for ad in sys.argv[1:] or deney:
         dene(ad, deney[ad])

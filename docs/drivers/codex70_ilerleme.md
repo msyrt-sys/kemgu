@@ -17,3 +17,10 @@ Köprüde ayrı abc testi var. JDK tek dosya kipinde, javac yok.
 `x25519` geçti. RFC 7748 §5.2 iki örnek, 1 ve 1000 yineleme,
 32 ek JDK girdisi, kısa ve sıfır girdi reddi. 121665 → 121666 rc 1.
 Merdiven maske ile değiştiriyor. Bu ölçüm işlemci düzeyinde sabit süre kanıtı vermez.
+
+## 3. Polinom işlemleri
+
+`polinom` geçti. 12 kodlama genişliği, 1–11 bit sıkıştırma için tüm
+katsayılar, Barrett ve Montgomery, ters dönüşüm ve doğrudan negasiklik
+çarpım karşılaştırıldı. SHAKE öneğini uzatan sayaç 6. CBD bit kayması
+rc 2, kök 17 → 18 rc 3. İki derleyici aynı sonucu üretti.
