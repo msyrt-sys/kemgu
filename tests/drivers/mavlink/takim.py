@@ -18,3 +18,4 @@ with calisma_dizini('mav69-') as td:
         zincir(w, imaj, izle, bozuk=True)
     tuket(w, imaj)
     cift(w, imaj)
+    zincir(w, imaj, False, cok=True)

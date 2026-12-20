@@ -89,3 +89,10 @@ Seçici 6 hedef, rc=0 · 05.27
 18 ATLANDI satırı (harf duyarsız 46). Büyük harfliler 12 artımlı derleme
 sayacı, 5 küçük RAM konuk koşulu ve 1 Lean açıklaması. ARM ağ, x86 boru
 ve çekirdek önbelleği süre bütçesini aştı. Eşikler değiştirilmedi.
+
+## Ek 1. Araç ve bileşen yönlendirme
+
+16 çiftlik üst sınır, 1/1 varsayılan hedef ve yerel telemetriden
+öğrenilen çiftler. İki QEMU ile 1/1, 2/1 ve 2/42 kalp atışları,
+yalnız 2/42 için bir imzalı istek ve yanıt. Bileşen karşılaştırması
+çıkarılınca rc=1.

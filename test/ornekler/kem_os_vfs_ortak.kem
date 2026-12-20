@@ -3148,7 +3148,10 @@ kullan drivers::mavlink::mesaj::{ mv_yuk, mv_mesaj };
 
 kullan drivers::mavlink::baglanti::{ MvBag, mv_bag, mv_koptu, mv_sakla, mv_esitle };
 
+kullan drivers::mavlink::mav_rota::{ mv_rotalar, mv_rota, mv_hedef };
+
 yapı MavHat {
+    rotalar: Dizi<dtam8>; hedef: tam32;
     bag: MvBag;
     ucus: tam32; telsiz: tam32; dosya: GizliDosya;
     yaz: GizliYon; oku: GizliYon;
@@ -3267,7 +3270,9 @@ işlev mav_telsiz_al(d: &değişken KabukDisk,h: &değişken MavHat,t: Dizi<dtam
         ver;
     }
     mav_sure(h);
-    eğer değil h.bag.etkin veya t[5]!=3 veya değil mv_ilet(&değişken h.pencere,b,h.imza,mav_an(),1,1) {
+    değişken hedef: tam32=mv_hedef(h.rotalar,b);
+    eğer değil h.bag.etkin veya t[5]!=3 veya hedef==0 veya
+        değil mv_ilet(&değişken h.pencere,b,h.imza,mav_an(),hedef/256,hedef%256) {
         h.ret=h.ret+1;
         ver;
     }
@@ -3277,7 +3282,7 @@ işlev mav_telsiz_al(d: &değişken KabukDisk,h: &değişken MavHat,t: Dizi<dtam
 }
 
 işlev mav_ucus_al(d: &değişken KabukDisk,h: &değişken MavHat,b: Dizi<dtam8>) {
-    eğer değil mv_telemetri(mc::mv_no(b)) veya b[5]!=1 veya b[6]!=1 { h.ret=h.ret+1; ver; }
+    eğer değil mv_telemetri(mc::mv_no(b)) veya değil mv_rota(h.rotalar,oku_u8(b,5),oku_u8(b,6),doğru) { h.ret=h.ret+1; ver; }
     mav_sure(h);
     eğer değil h.bag.etkin { mv_sakla(&değişken h.bag,b); ver; }
     mav_yolla(d,h,2,b);
@@ -3312,7 +3317,7 @@ işlev mav_kopru(d: &değişken KabukDisk,h: &değişken MavHat) -> sonuç<mant�
     ver tamam(doğru);
 }
 
-işlev mav_baslat(d: &değişken KabukDisk,ucus: tam32,telsiz: tam32,kip: tam32,arg: metin) -> sonuç<mantıksal,metin> {
+işlev mav_baslat(d: &değişken KabukDisk,ucus: tam32,telsiz: tam32,kip: tam32,arg: metin,hedef: tam32) -> sonuç<mantıksal,metin> {
     değişken rol: tam32=1;
     eğer ucus==0 { rol=0; }
     eğer d.uid!=0 veya kd_sistem_bolumu(d)<0 { ver hata("MAV sistem bolumu veya yetki"); }
@@ -3324,7 +3329,7 @@ işlev mav_baslat(d: &değişken KabukDisk,ucus: tam32,telsiz: tam32,kip: tam32,
             değişken g: tam32=0;
             değişken a: tam32=0;
             eğer kip==1 { g=gb::oku_le32(f.bas,40+rol*4) olarak tam32; a=gb::oku_le32(f.bas,44-rol*4) olarak tam32; }
-            değişken h: MavHat=MavHat {bag:mv_bag(gizli_ms()),ucus:ucus,telsiz:telsiz,dosya:f,
+            değişken h: MavHat=MavHat {rotalar:mv_rotalar(),hedef:hedef,bag:mv_bag(gizli_ms()),ucus:ucus,telsiz:telsiz,dosya:f,
                 yaz:gh_yon(kip,rol,f.id,g),oku:gh_yon(kip,1-rol,f.id,a),imza:gh_gizle(k,0,32),kok:[],
                 pencere:MvPencere {sistem:255,birim:190,hat:1,son:0},seri:mv_seri(),akis:mc::mv_akis(),
                 ret:0,iletim:0,dur:yanlış};
@@ -3354,13 +3359,38 @@ işlev mav_komut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin
         değilse eğer değil bm_esit(sec,"psk") { ver hata("MAV kip"); }
         ad=metin_kes(arg,0,n-10);
     }
-    eğer bm_esit(ad,"kopru 1 2") ve n>9 { ver mav_baslat(d,1,2,kip,ad); }
-    eğer bm_esit(ad,"kopru 2 1") ve n>9 { ver mav_baslat(d,2,1,kip,ad); }
-    eğer mav_istek(ad)!= -1 { ver mav_baslat(d,0,2,kip,ad); }
+    eğer bm_esit(ad,"kopru 1 2") ve n>9 { ver mav_baslat(d,1,2,kip,ad,257); }
+    eğer bm_esit(ad,"kopru 2 1") ve n>9 { ver mav_baslat(d,2,1,kip,ad,257); }
+    değişken hedef: tam32=257;
+    eşleş kb_betik_sozcukler(ad) {
+        hata(e)=>{ver hata(e);}
+        tamam(xs)=>{
+            değişken m: tam32=dizi_boyut(xs);
+            eğer m>=5 ve bm_esit(xs[m-3],"--hedef") {
+                değişken sistem: tam32=mav_kimlik(xs[m-2]);
+                değişken birim: tam32=mav_kimlik(xs[m-1]);
+                eğer sistem<1 veya sistem>=255 veya birim<1 { ver hata("MAV hedef"); }
+                hedef=sistem*256+birim;
+                değişken i: tam32=1;
+                ad=xs[0];
+                iken i<m-3 { ad=metin_birlestir(metin_birlestir(ad," "),xs[i]); i=i+1; }
+                eğer mav_istek(ad)< -2 { ver hata("MAV hedef yalniz komut"); }
+            }
+        }
+    }
+    eğer mav_istek(ad)!= -1 { ver mav_baslat(d,0,2,kip,ad,hedef); }
     ver hata("mavlink kopru <ucus> <telsiz> --kip otp/psk veya izle/komut");
 }
 
 kullan drivers::mavlink::istasyon::{ mv_iste, mv_ozetle };
+
+işlev mav_kimlik(s: metin) -> tam32 {
+    eşleş kb_kosul_sayi(s) {
+        hata(e)=>{ver 0;}
+        tamam(x)=>{eğer x>0 ve x<=255 { ver x olarak tam32; }}
+    }
+    ver 0;
+}
 
 işlev mav_istek(arg: metin) -> tam32 {
     eğer bm_esit(arg,"izle") veya bm_esit(arg,"izle --ham") { ver -3; }
@@ -3407,16 +3437,16 @@ işlev mav_izle(d: &değişken KabukDisk,h: &değişken MavHat,arg: metin) -> so
                     eğer değil h.bag.etkin { ekran_cift_yaz("GIZLI_HAT BAGLI"); }
                     mv_esitle(&değişken h.bag,gizli_ms());
                     eğer no!= -3 ve değil gitti {
-                        değişken istek: Dizi<dtam8> =mv_iste(no,1,1,0,h.imza,mav_an());
+                        değişken istek: Dizi<dtam8> =mv_iste(no,h.hedef/256,h.hedef%256,0,h.imza,mav_an());
                         gitti=mav_yolla(d,h,3,istek);
                         eğer değil gitti { h.dur=doğru; }
                     }
                 } değilse eğer t[5]==2 ve h.bag.etkin ve dizi_boyut(mv_yuk(b))>0 ve
-                    mv_telemetri(mc::mv_no(b)) ve b[5]==1 ve b[6]==1 {
+                    mv_telemetri(mc::mv_no(b)) ve b[5]!=255 {
                     mav_goster(b,ham);
                     h.iletim=h.iletim+1;
                     h.bag.son=gizli_ms();
-                    eğer gitti {
+                    eğer gitti ve oku_u8(b,5)*256+oku_u8(b,6)==h.hedef {
                         değişken y: Dizi<dtam8> =mv_yuk(b);
                         yanit=(no== -2 ve mc::mv_no(b)==22) veya (no>=0 ve mc::mv_no(b)==77 ve y[0]==0 ve y[1]==2);
                     }

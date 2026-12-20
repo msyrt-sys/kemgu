@@ -43,6 +43,16 @@ COM1 kabuk                PL011 kabuk
    OTP için köprüde `--kip otp` seçin ve yer komutuna da aynı seçeneği
    ekleyin. Kayıp isteği otomatik yeniden gönderme yoktur.
 
+### Birden çok araç ve bileşen
+
+Yer istasyonunda `mavlink komut 512 30 --hedef 2 42` araç 2,
+bileşen 42 için tutum ister. `--hedef` parametre okuma için de
+geçerlidir. `--kip` en sonda olmalıdır. Varsayılan hedef 1/1'dir.
+Köprü aynı uçuş hattından geçerli telemetri gönderen en çok 15
+ek araç/bileşen çiftini oturum süresince öğrenir. Hedefin önce
+telemetri göndermesi gerekir. Araç 255 yer istasyonuna ayrılmıştır.
+Yayın adresi kullanılmaz. Başka bir bileşenin yanıtı isteği bitirmez.
+
 ## Deney öncesi hazırlık ve defter yükleme
 
 - Her iki test imajının veri bölümünde `/gizli/mav.key` aynı **32

@@ -13,14 +13,15 @@ from qemu66 import cekirdek_derle, CEKIRDEK
 
 
 class Ucus:
-    def __init__(self, k):
+    def __init__(self, k, hedef=(1, 1)):
+        self.hedef = hedef
         self.k = k
         self.giden = []
         self.gelen = []
         self.adim = 0
 
     def yolla(self, f, no, veri):
-        b = paket(no, veri, len(self.giden))
+        b = paket(no, veri, len(self.giden), *self.hedef)
         self.giden.append(b)
         f.sendall(b)
 
@@ -37,19 +38,22 @@ class Ucus:
         b = bas + al(f, bas[1]+15)
         an = int.from_bytes(b[-12:-6], 'little')
         assert abs(time.time()-1420070400-an/100000) < 60
-        y = struct.pack('<7fHBBB', 30, 0, 0, 0, 0, 0, 0, 512, 1, 1, 0)
+        y = struct.pack('<7fHBBB', 30, 0, 0, 0, 0, 0, 0, 512, *self.hedef, 0)
         assert b == paket(76, y, 0, 255, 190, self.k, an), 'Beklenmeyen uçuş girişi'
         self.gelen.append(b)
         assert len(self.gelen) == 1, 'Yinelenen istek'
         self.yolla(f, 77, struct.pack('<HB', 512, 0))
 
 
-def zincir(w, imaj, izle, bozuk=False):
+def zincir(w, imaj, izle, bozuk=False, cok=False):
     psk, k = os.urandom(48), os.urandom(32)
     dosya = {'hat.psk': psk, 'mav.key': k}
-    ucus = Ucus(k)
+    ucus = Ucus(k, (2, 42) if cok else (1, 1))
     with istasyon(w, dosya) as (x, sol, xl, _), yardimci(w, imaj, dosya) as (f, sag, a, log, _):
-        x.sendall(b'mavlink izle --ham\r' if izle else b'mavlink komut 512 30\r')
+        komut = b'mavlink komut 512 30'
+        if cok:
+            komut += b' --hedef 2 42'
+        x.sendall(b'mavlink izle --ham\r' if izle else komut+b'\r')
         bekle(x, xl, b'MAV UART HAZIR', 15)
         ilk = oku(sol)
         sag.sendall(sar(ilk))
@@ -95,6 +99,19 @@ def zincir(w, imaj, izle, bozuk=False):
                         assert t == kg(psk, kok, 1, 1, no, b'MVCAN')
                         if basla is None:
                             basla = time.monotonic()
+                            if cok:
+                                # Uçuş hattından gelen iki farklı aracın adreslerini öğren.
+                                for hedef in [(1, 1), (2, 1), (2, 42)]:
+                                    b = paket(0, struct.pack('<IBBBBB', 0, 2, 3, 0, 3, 3), 1, *hedef)
+                                    f.sendall(b)
+                                    ucus.giden.append(b)
+                                    kayit_t = oku(sag)
+                                    assert kayit_t == kg(psk, kok, 1, 2, len(ucus.giden), b)
+                                    tel.append(kayit_t)
+                                sol.sendall(sar(t))
+                                for kayit_t in tel:
+                                    sol.sendall(sar(kayit_t))
+                                continue
                     else:
                         assert t == kg(psk, kok, 1, 2, no, ucus.giden[len(tel)])
                         tel.append(t)
@@ -119,7 +136,10 @@ def zincir(w, imaj, izle, bozuk=False):
                 assert kayit.count(b'ATTITUDE mrad 500 -1000 250 1 1') == 50
             assert not ucus.gelen and b'MAV iletim ret 0 0' in rapor
         else:
-            assert len(ucus.gelen) == 1 and b'COMMAND_ACK 512 0 1 1' in kayit
+            if cok:
+                for ad in (b'HEARTBEAT 1 1', b'HEARTBEAT 2 1', b'HEARTBEAT 2 42'):
+                    assert ad in kayit
+            assert len(ucus.gelen) == 1 and (b'COMMAND_ACK 512 0 2 42' if cok else b'COMMAND_ACK 512 0 1 1') in kayit
             assert (b'MAV iletim ret 1 2' if bozuk else b'MAV iletim ret 1 0') in rapor
             assert not select.select([f], [], [], .15)[0], 'Uçuş hattında fazladan bayt'
         print('ZİNCİR OK', len(tel), 'telemetri,', len(ucus.gelen), 'istek', flush=True)
