@@ -64,6 +64,12 @@ def dene(hiz, gic, el, kernel, elf=None):
         soket = Path(os.path.relpath(w / "qmp"))
         cmd = komut(['-S', '-display','none','-serial',f'file:{seri}', '-kernel', str(kernel),
                    '-qmp',f'unix:{soket},server=on,wait=off'], hiz=hiz, gic=gic)
+        if elf and hiz == 'tcg':
+            # Göreli TVAL her IRQ'da yeniden kurulur. Konak vCPU'yu
+            # çalıştıramadığında TCG'nin duvar saatine bağlı sayacı ilerler.
+            # Sadece oran deneyinde sanal saat komut başına 256 ns ilerlesin.
+            # KVM ve aynı başlangıcı sınayan duman imajları değişmez.
+            cmd.extend(['-icount', 'shift=8,sleep=off'])
         if el == 2:
             cmd[cmd.index('-M')+1] += ',virtualization=on'
         with (w/'qemu.log').open('wb') as log, qemu_ac(cmd, stdout=log, stderr=log) as p:

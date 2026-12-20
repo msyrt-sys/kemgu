@@ -54,3 +54,17 @@ Seksen konuk tıkı yerine QMP portu ve gerçek konuk seçimi bekleniyor. PS/2 h
 ## 7. ARM SMP G26
 
 16.26–16.27 kilitli paralel yükte `python3 -B tests/qemu/arm_paralel_tara.py 50 8 4` KVM 50 tur 0 hata, rc 0. D-850 öncesi hep büyük parça imzası görülmedi. Beklenen ilk parçadan bir çıkarma mutasyonunda gerçek parça 564163, fark +1, 1 tur 1 hata rc 1. Geri alındı. Normal kapı 36 hücre + 6 hız örneği rc 0. İlk 1,218 hızlanma çekişmede yeniden ölçüldü, sessizlik sağlanamadı, 2,318 geçti.
+- Seçici tabanı `bd98f4f7`, 2 kapı rc 0.
+
+## 8. Yüklü son ölçüm
+
+| Kapı | Taban rc 0 | Son doğrulanmış | Son medyan sn |
+|---|---:|---:|---:|
+| arm_zaman_orani | 18/20 | 20/20 | 131,36 |
+| bm_x86_paket | 7/20 | 20/20 | 97,40 |
+| bm_x86_tcp_kayip | 20/20 (eşitlik 4/20) | 20/20 | 141,78 |
+| x86_usb_cikar_tak | 17/20 | 20/20 | 63,19 |
+| arm_smp_paralel | 20/20 | 20/20 | 160,30 |
+
+- TCG konuk oranı ilk 12 turda üç kez 75 Hz altındaydı (67,02 / 70,78 / 74,30). Göreli TVAL her kesmede yeniden kuruluyor. Yalnız TCG oran deneyini sanal komut saatine aldım. shift=3 ile ikinci 50 kesme 5 saniyeye sığmadı. shift=8 ile 8 grup turu + 12 ek tur geçti. KVM ve duman değişmedi. 100 Hz imajları TCG'de 99,87–99,88 Hz, 50 Hz mutasyonu iki derleyicide yükte de yüksüz de 49,97 Hz ve rc 1.
+- TCP 40/40 eşit. USB 20/20 sıcak ELF önbelleğiyle geçti, soğuk hazırlık süresi için garanti yok. SMP 20/20 doğru, tarama kipinde 15/20 hız eşiği dışı. Arka plan dahil son grup bitiş yükleri 36,9–40,9, taban 19,7–42,1. Bunlar hız karşılaştırması değil. Deneyler en uzun 449 sn, 15 günlükte tüm PID'ler toplandı. Sayaç kontrolünü silme mutasyonu `test_sessiz_kirmizi` ile rc 2, geri alma 9/9.

@@ -55,3 +55,11 @@ class Arac(unittest.TestCase):
         for deger in ((0, 0, 1, 1201), (1, 2**40, 0, 10), (-1, 0, 0, 1)):
             with self.assertRaises(ValueError):
                 uret.sinir(*deger)
+
+    def test_sessiz_kirmizi(self):
+        from rapor import eksikler
+        ad = "calistir_bm_x86_tcp_kayip"
+        tek = "TCP KAYIP OK 4194304x2 konuk_tekrar=132 pcap_tekrar=132\n"
+        self.assertFalse(eksikler(ad, tek*2))
+        self.assertTrue(eksikler(ad, tek))
+        self.assertTrue(eksikler(ad, tek + tek.replace("pcap_tekrar=132", "pcap_tekrar=131")))
