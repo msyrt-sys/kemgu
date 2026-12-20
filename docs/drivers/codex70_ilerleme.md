@@ -24,3 +24,10 @@ Merdiven maske ile değiştiriyor. Bu ölçüm işlemci düzeyinde sabit süre k
 katsayılar, Barrett ve Montgomery, ters dönüşüm ve doğrudan negasiklik
 çarpım karşılaştırıldı. SHAKE öneğini uzatan sayaç 6. CBD bit kayması
 rc 2, kök 17 → 18 rc 3. İki derleyici aynı sonucu üretti.
+
+## 4. ML-KEM-768
+
+K-PKE ve iç algoritmalar, modül ve karma denetimi, örtük ret.
+`dogrula.sh tests/drivers/ag/pq_kem_test.kem` iki derleyicide geçti.
+Maske sıfırlanınca bozuk kapsül deneyi rc 4. C70-001 kayıtlı.
+Bölüm 1 seçimi 5 kapı rc 0.

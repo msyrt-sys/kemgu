@@ -1,0 +1,159 @@
+// FIPS 203. İç algoritmalar sabit boylu rastgele girdileri çağırandan alır.
+// Kapsülleme anahtarı, açma anahtarı ve kapsül telde ham bayt dizileridir.
+kullan drivers::kripto::keccak::{ sha3_256, sha3_512, shake256 };
+kullan drivers::kripto::ml_polinom::{ ml_parca, ml_ekle, ml_birles, ml_fark,
+    ml_sifir, ml_kokler, ml_azalt, ml_birik, ml_ntt, ml_kodla, ml_coz,
+    ml_sikistir, ml_ac, ml_ornek, ml_cbd };
+
+genel yapı MlAnahtar { genel ek: Dizi<dtam8>; genel dk: Dizi<dtam8>; }
+genel yapı MlKapsul { genel sir: Dizi<dtam8>; genel c: Dizi<dtam8>; }
+
+işlev mk_gecerli(ek: Dizi<dtam8>,k: tam32) -> mantıksal {
+    eğer dizi_boyut(ek)!=384*k+32 { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<k {
+        için x: ml_coz(ek,i*384,12) {
+            eğer x>=3329 { ver yanlış; }
+        }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev mk_gurultu(s: Dizi<dtam8>,k: tam32,z: Dizi<tam64>) -> Dizi<Dizi<tam64>> {
+    değişken v: Dizi<Dizi<tam64>> = dizi_olustur(k);
+    değişken i: tam32 = 0;
+    iken i<k {
+        değişken a: Dizi<tam64> = ml_cbd(s,i);
+        ml_ntt(a,z,3329,yanlış);
+        dizi_ekle(v,a);
+        i=i+1;
+    }
+    ver v;
+}
+
+// C70-001 nedeniyle parametre adı matris_tohumu. Matris açık tohumdan satır satır üretilir. Devriği için indisler değişir.
+işlev mk_satir(matris_tohumu: Dizi<dtam8>,v: Dizi<Dizi<tam64>>,i: tam32,ters: mantıksal,z: Dizi<tam64>) -> Dizi<tam64> {
+    değişken a: Dizi<tam64> = ml_sifir();
+    değişken j: tam32 = 0;
+    iken j<dizi_boyut(v) {
+        değişken s: tam32 = j+256*i;
+        eğer ters { s=i+256*j; }
+        ml_birik(a,ml_ornek(matris_tohumu,s,3329),v[j],z,3329);
+        j=j+1;
+    }
+    ver a;
+}
+
+işlev mk_topla(a: Dizi<tam64>,b: Dizi<tam64>) {
+    değişken j: tam32 = 0;
+    iken j<256 { a[j]=ml_azalt(a[j]+b[j],3329); j=j+1; }
+}
+
+genel işlev ml_kem_uret(d: Dizi<dtam8>,red: Dizi<dtam8>,k: tam32) -> sonuç<MlAnahtar,metin> {
+    eğer k!=3 veya dizi_boyut(d)!=32 veya dizi_boyut(red)!=32 { ver hata("ML-KEM tohum veya boyut"); }
+    değişken z: Dizi<tam64> = ml_kokler(3329);
+    değişken g: Dizi<dtam8> = ml_parca(d,0,32);
+    dizi_ekle(g,k olarak dtam8);
+    değişken h: Dizi<dtam8> = sha3_512(g);
+    değişken matris_tohumu: Dizi<dtam8> = ml_parca(h,0,32);
+    değişken sigma: Dizi<dtam8> = ml_parca(h,32,32);
+    değişken s: Dizi<Dizi<tam64>> = mk_gurultu(sigma,k,z);
+    değişken ek: Dizi<dtam8> = dizi_olustur(k*384+32);
+    değişken dk: Dizi<dtam8> = dizi_olustur(k*768+96);
+    değişken i: tam32 = 0;
+    iken i<k {
+        değişken t: Dizi<tam64> = mk_satir(matris_tohumu,s,i,yanlış,z);
+        değişken e: Dizi<tam64> = ml_cbd(sigma,k+i);
+        ml_ntt(e,z,3329,yanlış);
+        mk_topla(t,e);
+        ml_ekle(ek,ml_kodla(t,12));
+        ml_ekle(dk,ml_kodla(s[i],12));
+        i=i+1;
+    }
+    ml_ekle(ek,matris_tohumu);
+    ml_ekle(dk,ek);
+    ml_ekle(dk,sha3_256(ek));
+    ml_ekle(dk,red);
+    ver tamam(MlAnahtar { ek: ek, dk: dk });
+}
+
+işlev mk_paket(a: Dizi<tam64>,d: tam32) -> Dizi<dtam8> {
+    değişken i: tam32 = 0;
+    iken i<256 { a[i]=ml_sikistir(a[i],d); i=i+1; }
+    ver ml_kodla(a,d);
+}
+
+işlev mk_ac(b: Dizi<dtam8>,bas: tam32,d: tam32) -> Dizi<tam64> {
+    değişken a: Dizi<tam64> = ml_coz(b,bas,d);
+    değişken i: tam32 = 0;
+    iken i<256 { a[i]=ml_ac(a[i],d); i=i+1; }
+    ver a;
+}
+
+işlev mk_sifrele(ek: Dizi<dtam8>,m: Dizi<dtam8>,r: Dizi<dtam8>,k: tam32,z: Dizi<tam64>) -> Dizi<dtam8> {
+    değişken matris_tohumu: Dizi<dtam8> = ml_parca(ek,384*k,32);
+    değişken y: Dizi<Dizi<tam64>> = mk_gurultu(r,k,z);
+    değişken c: Dizi<dtam8> = dizi_olustur(32*(k*10+4));
+    değişken v: Dizi<tam64> = ml_sifir();
+    değişken i: tam32 = 0;
+    iken i<k {
+        değişken u: Dizi<tam64> = mk_satir(matris_tohumu,y,i,doğru,z);
+        ml_ntt(u,z,3329,doğru);
+        mk_topla(u,ml_cbd(r,k+i));
+        ml_ekle(c,mk_paket(u,10));
+        ml_birik(v,ml_coz(ek,384*i,12),y[i],z,3329);
+        i=i+1;
+    }
+    ml_ntt(v,z,3329,doğru);
+    mk_topla(v,ml_cbd(r,2*k));
+    mk_topla(v,mk_ac(m,0,1));
+    ml_ekle(c,mk_paket(v,4));
+    ver c;
+}
+
+işlev mk_coz(dk: Dizi<dtam8>,c: Dizi<dtam8>,k: tam32,z: Dizi<tam64>) -> Dizi<dtam8> {
+    değişken t: Dizi<tam64> = ml_sifir();
+    değişken i: tam32 = 0;
+    iken i<k {
+        değişken u: Dizi<tam64> = mk_ac(c,i*320,10);
+        ml_ntt(u,z,3329,yanlış);
+        ml_birik(t,ml_coz(dk,384*i,12),u,z,3329);
+        i=i+1;
+    }
+    ml_ntt(t,z,3329,doğru);
+    değişken v: Dizi<tam64> = mk_ac(c,k*320,4);
+    i=0;
+    iken i<256 { v[i]=ml_azalt(v[i]+3329-t[i],3329); i=i+1; }
+    ver mk_paket(v,1);
+}
+
+genel işlev ml_kem_kapsulle(ek: Dizi<dtam8>,m: Dizi<dtam8>,k: tam32) -> sonuç<MlKapsul,metin> {
+    eğer k!=3 veya dizi_boyut(m)!=32 veya değil mk_gecerli(ek,k) { ver hata("ML-KEM açık anahtar veya ileti"); }
+    değişken g: Dizi<dtam8> = sha3_512(ml_birles(m,sha3_256(ek)));
+    değişken c: Dizi<dtam8> = mk_sifrele(ek,m,ml_parca(g,32,32),k,ml_kokler(3329));
+    ver tamam(MlKapsul { sir: ml_parca(g,0,32), c: c });
+}
+
+genel işlev ml_kem_ac(dk: Dizi<dtam8>,c: Dizi<dtam8>,k: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    eğer k!=3 veya dizi_boyut(dk)!=768*k+96 veya dizi_boyut(c)!=32*(10*k+4) { ver hata("ML-KEM boyut"); }
+    değişken ek: Dizi<dtam8> = ml_parca(dk,384*k,384*k+32);
+    değişken h: Dizi<dtam8> = ml_parca(dk,dizi_boyut(dk)-64,32);
+    eğer ml_fark(sha3_256(ek),h)!=0 { ver hata("ML-KEM anahtar karması"); }
+    değişken z: Dizi<tam64> = ml_kokler(3329);
+    değişken m: Dizi<dtam8> = mk_coz(dk,c,k,z);
+    değişken g: Dizi<dtam8> = sha3_512(ml_birles(m,h));
+    değişken yedek: Dizi<dtam8> = shake256(ml_birles(ml_parca(dk,dizi_boyut(dk)-32,32),c),32);
+    değişken yeni: Dizi<dtam8> = mk_sifrele(ek,m,ml_parca(g,32,32),k,z);
+    // Örtük ret. Sabit boylu iki aday da hesaplanır ve yalnız maskeyle seçilir.
+    değişken fark: sabitsüre<tam64> = sabitsüre_olustur(ml_fark(c,yeni));
+    değişken maske: sabitsüre<tam64> = (sabitsüre_olustur(0 olarak tam64)-fark)>>63;
+    değişken i: tam32 = 0;
+    iken i<32 {
+        değişken a: sabitsüre<tam64> = sabitsüre_olustur(g[i] olarak tam64);
+        değişken b: sabitsüre<tam64> = sabitsüre_olustur(yedek[i] olarak tam64);
+        yedek[i]=(ifşa(a^((a^b)&maske)) olarak tam32) olarak dtam8;
+        i=i+1;
+    }
+    ver tamam(yedek);
+}

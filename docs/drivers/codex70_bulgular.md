@@ -7,3 +7,18 @@
   ML-KEM-768 için toplam 86, ML-DSA-65 için 54 bayt ölçüldü.
 - Eski test-drivers toplu hedefi görevin yasakladığı e1000e, igb,
   RTL8139 ve eski yük deneylerini içeriyor. Dalga kapısı ayrı çalışıyor.
+
+## C70-001 — rho parametresi
+
+```kemgu
+işlev ilk(rho: Dizi<dtam8>) -> tam32 { ver dizi_boyut(rho); }
+işlev main() -> tam32 {
+    değişken b: Dizi<dtam8> = [];
+    ver ilk(b);
+}
+```
+
+`build/{kemgu,codegen} --check build/c70.kem` ikisi de başarılı.
+`--llvm` çıktısı `clang -x ir -c` ile derlenince C rc 1
+(`redefinition of argument '%rho'`), self rc 0. Parametreye
+`matris_tohumu` adı verildi. Derleyiciler değiştirilmedi.
