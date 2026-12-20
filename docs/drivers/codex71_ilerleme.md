@@ -6,3 +6,34 @@ Seçici tabanı her bölümün öncesindeki son commit. Ara takım kullanıcın�
 ## 1. Envanter
 17 izlenen çıktı ve üretici/girdi yolları doğrulandı. Sekiz fikstür boş çalışma dizininde birebir üretildi.
 Çift hedef eklenince envanter kontrolü rc=1, geri alınınca rc=0.
+Seçici 22941a25, 4 kapı. İlk günlüğün kabuk sarmalayıcısı değiştiği için rc kayboldu.
+Aynı commit kısa yollu build/t1 kopyasında yeniden koştu, rc=0 (iki BELGE15 OK).
+
+## 2. Ortak üretim ve tazelik
+17 ayrı bayatlatma, 17 kırmızı (rc=2). Geçici depo kopyasında iki yenilemede fark yok.
+Kayıt, kapsam, yüzey ve T045 geçti. Kök Makefile tam takım seçtiği için yerel MAKE sarmalayıcısı
+yalnız bu tam takım isteğini erteledi. Diğer dosyaların gerçek seçimine kayıt, kapsam, seçici ve yüzey
+kapılarını ekledi. Varsayılan seçici politikası değişmedi. Taban eaf978dc, 8 ara kapı rc=0.
+İki BELGE15 OK, kart + 308 köprü testi.
+
+## 3. Birleşme
+Geçici depoda sol ve sağ dal aynı iki çıktıyı bozdu. Önerilen nitelikler ve yerel sürücüyle
+gerçek birleşme tamamlandı, iki çıktı da tabanla birebir aynı. Eski tablonun sonuna eklenen çift
+desen ilk denemede gözden kaçtı, düzeltmeden sonra reddedildi. Git örneği soket açmadığından
+uzun yol denetimi o örnek için kaldırıldı. Taban 7e9500c3, 3 kapı rc=0.
+
+## 4. Sürücü tarifleri
+Tek taşıma commit’i 5ead93e1. 51 parçanın sıralı birleşimi eski dosya ile bayt bayt eşit.
+GNU make -pnrR ile boş hedefte adlar, önkoşul sırası, hedef değişkenleri ve tarifler karşılaştırıldı.
+Tek başına 858 hedef ve 831 tarif, kökle 1551 hedef ve 1323 tarif. test_tumu 231 önkoşul.
+OS=Windows_NT ile 859 ve 1552 hedef, tarif sayıları aynı. Her dört fark kümesi boş.
+Dalga 28 tarifine -B eklendiğinde karşılaştırma yalnız calistir_dalga28_kilavuz için kırmızı.
+Gerçek mingw32-make kurulu değil. Taban 3045f774, 2 kapı rc=0, kart + 308 test.
+
+## 5. Kapı haritası
+18 eski parça ve Dalga 71 kaydı, ardından güncel sürücü türevi. Eski sabit önek byte düzeyinde korundu.
+Son parçayı atlayan okuyucu rc=2. Makefile desenini ikinci bir dosyaya eklemek kayıt kapısında rc=2,
+birleşme betiğinde rc=1 verdi. İki tanıda da dosya ve satırların ikisi var.
+Taban 5ead93e1, 4 kapı rc=0. f6f78871..5ead93e1 aralığında sabit haritada 46, Makefile'da 13,
+üretilen sürücü kayıtlarında 7 değişiklik var. İki bütçe dosyasında, kapi_disarida ve kapsam tabanında
+sıfır değişiklik var. Bu tablolar bölünmedi.
