@@ -8,9 +8,17 @@ KOK = Path(__file__).resolve().parents[2]
 SATIR = re.compile(r"^\| (?:[0-9]+|Ek [1-4]) \| .*? \|$")
 
 
+def surucu_tarifleri(makefile):
+    metin = makefile.read_text(encoding="utf-8")
+    if "include $(sort $(wildcard tests/drivers/mk/*.mk))" in metin:
+        parcalar = sorted((makefile.parent / "mk").glob("*.mk"), key=lambda p: p.name)
+        metin += "\n".join(p.read_text(encoding="utf-8") for p in parcalar)
+    return metin
+
+
 def denetle(envanter, ekranlar, makefile):
     tablodaki = []
-    hedefler = makefile.read_text(encoding='utf-8')
+    hedefler = surucu_tarifleri(makefile)
     for satir in envanter.read_text(encoding='utf-8').splitlines():
         if not SATIR.fullmatch(satir):
             continue

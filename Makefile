@@ -5980,8 +5980,20 @@ calistir_u045_tavan: $(BUILD)/kemgu$(EXE)
 
 .PHONY: calistir_kapi_yuzey
 test_tumu: calistir_kapi_yuzey
-calistir_kapi_yuzey:
-	@python3 tools/kapi/yuzey_haritasi.py
+# Ortak önkoşul bir make koşusunda yalnız bir kez yürür.
+.PHONY: calistir_tarif_tasinabilir
+kapi_sinifi_diger: calistir_tarif_tasinabilir
+test_tumu: calistir_tarif_tasinabilir
+calistir_tarif_tasinabilir:
+	@python3 -B tools/kapi/tarif_tasinabilir.py
+
+.PHONY: uretilenler_yenile calistir_uretilenler
+kapi_sinifi_diger: calistir_uretilenler
+test_tumu: calistir_uretilenler
+uretilenler_yenile calistir_uretilenler: $(BUILD)/kemgu$(EXE)
+	@python3 -B tools/kapi/uretilenler.py --derleyici "$<" $(if $(filter uretilenler_yenile,$@),--yaz)
+
+calistir_kapi_yuzey calistir_kapi_secici calistir_bm_x86_belge15 calistir_u045_tavan: calistir_uretilenler
 
 .PHONY: test_secili calistir_kapi_secici
 TABAN ?= origin/main
@@ -5995,6 +6007,16 @@ calistir_kapi_secici:
 
 # QEMU/OVMF bulunmayan konakta SMP kapıları hazırlık derlemesinden önce atlar.
 X86_SMP_ON := $(if $(PAKET_DEPOSU_ON),$(X86_KAHIN_ON))
+.PHONY: calistir_bm_x86_hda_acilis
+kapi_sinifi_x86-qemu: calistir_bm_x86_hda_acilis
+test_tumu: calistir_bm_x86_hda_acilis
+calistir_bm_x86_hda_acilis: $(X86_SMP_ON)
+	@if [ -z "$(PAKET_DEPOSU_ON)" ]; then echo "ATLANDI (QEMU veya OVMF yok): HDA açılışı"; else \
+	  for d in kemgu codegen; do \
+	    python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tools -- tests/qemu/dalga71_hda.py build/$$d$(EXE) || exit $$?; \
+	  done; \
+	fi
+
 .PHONY: calistir_bm_x86_smp_kesif
 test_tumu: calistir_bm_x86_smp_kesif
 calistir_bm_x86_smp_kesif: $(X86_SMP_ON)

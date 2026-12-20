@@ -7,11 +7,10 @@ from pathlib import Path
 
 from kapi_haritasi import (
     BELGE_KAPILARI,
+    DIZIN_HARITA,
     KOK,
+    SURUCU_TABLOSU,
     harita_oku,
-    harita_metni,
-    kaynak_grafi,
-    surucu_kapilari,
 )
 from kapi_secici import TAM, degisenler, git, kurallari_oku, sec
 from make_tarifleri import onkosul_agaci, tarifleri_oku
@@ -26,7 +25,7 @@ def dogrula(kosul, hata):
 
 
 def git_ornegi():
-    with calisma_dizini("secici-git-") as dizin:
+    with calisma_dizini("secici-git-", soket=False) as dizin:
         kok = Path(dizin)
         git(kok, "init", "-q")
         for ad in ("eski.md", "sil.kem", "dokunma.md"):
@@ -55,6 +54,22 @@ def main():
     git_ornegi()
     metin = harita_oku()
     kurallar = kurallari_oku(metin)
+    # Bağımsız dizin taraması, tek bir parçanın sessizce atlanmasını da yakalar.
+    dosyalar = sorted((p for p in DIZIN_HARITA.iterdir() if p.suffix == ".tsv"),
+                      key=lambda p: p.name)
+    beklenen = [s.split("\t", 1)[0] for p in [*dosyalar, SURUCU_TABLOSU]
+                for s in p.read_text(encoding="utf-8").splitlines() if s and not s.startswith("#")]
+    dogrula(list(kurallar) == beklenen, "Harita parçası eksik veya sıra bozuk")
+    with calisma_dizini("secici-cift-", soket=False) as td:
+        d = Path(td)
+        for ad in ("a.tsv", "b.tsv"):
+            (d / ad).write_text("# örnek\nx/*\ttest_tumu\n", encoding="utf-8")
+        try:
+            harita_oku(d)
+        except ValueError as hata:
+            dogrula(all(f"{ad}.tsv:2" in str(hata) for ad in "ab"), str(hata))
+        else:
+            raise ValueError("İki dosyada aynı desen kabul edildi")
 
     takim = onkosul_agaci(tarifleri_oku(KOK), "test_tumu")
     gecersiz = set().union(*kurallar.values()) - takim
@@ -103,10 +118,6 @@ def main():
         {*BELGE_KAPILARI, "calistir_chatgpt_kopru", "calistir_u045_tavan"},
     )
     dene(["drivers/bilinmeyen/yeni.kem"], TAM)
-    dogrula(
-        metin == harita_metni(surucu_kapilari(KOK, kaynak_grafi(KOK)), metin),
-        "Kapı haritası kaynaklarla farklı, python3 tools/kapi/kapi_haritasi.py --yaz ile yenileyin.",
-    )
     print(
         "Kapı seçici geçti: belgeler, dört korunan dizin, runtime C, Makefile, beş sürücü, karma ve eşlenmeyen yollar."
     )
