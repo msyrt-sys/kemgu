@@ -1,0 +1,15 @@
+# Dalga 72 · KEMGU editör desteği
+
+Başlangıç 20 Aralık 2026 08.12 TRT, `5464233d` (Dalga 69 üstü).
+Hazırlıkta mevcut lexer farkı 22/22. Kök Makefile değişikliği seçicide
+zorunlu tam takıma gittiğinden kayıt ayrı hazırlık commit'inde (`e2cd522d`).
+Tam takım seçimi çalıştırılmadı. Editör, seçici, kapsam yüzeyi, kayıt,
+paylaşım ve bütçe denetimleri geçti. Aşağıdaki her bölüm kendi kapısından
+sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
+
+1. **Sözcükler.** C'nin bitişik UTF-8 dizgileri, parser ve tip tablosu ile
+   `--token` ölçümleri 46 anahtar, 25 tip adı (örtüşenler var), 38 simge
+   verdi. `CLAUDE.md` listesindeki 34 + 7'ye ek beş ad genel, küresel,
+   çeşit, çıplak ve satıriçi_asm. `@` ve tek `#` hatalı. Ters eğik çizgi,
+   sözcük sınırı taranırken sonraki baytı tüketiyor. Bunun çalışma anında
+   bir kaçış dönüşümü yaptığı varsayılmadı. Bayat anahtar mutasyonu reddedildi.
