@@ -97,3 +97,10 @@ ve çekirdek önbelleği süre bütçesini aştı. Eşikler değiştirilmedi.
 yalnız 2/42 için bir imzalı istek ve yanıt. Bileşen karşılaştırması
 çıkarılınca rc=1.
 Seçici 10 hedef, rc=0 · 06.15
+
+## Ek 2. OTP uçuş günlüğü
+
+55 çerçeve ve MLOG başlığı iki KG1 kaydına dönüştü. Her iki derleyicide
+1581 bayt tüketim, FAT'tan okunan şifreli dosyanın birebir karşılaştırması
+ve silme denetimi geçti. Aynı kimlikli defterde tüketim sıfır, çıktı yok.
+Günlük sihirli dizisini değiştirince disk karşılaştırması kırıldı.

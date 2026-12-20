@@ -19,3 +19,5 @@ with calisma_dizini('mav69-') as td:
     tuket(w, imaj)
     cift(w, imaj)
     zincir(w, imaj, False, cok=True)
+    for defter in ('ayri', 'ayni'):
+        zincir(w, imaj, True, gunluk=defter)

@@ -2656,11 +2656,15 @@ işlev gizli_temizle(b: Dizi<dtam8>) {
 }
 
 işlev gizli_dosya(d: &değişken KabukDisk,kip: tam32,rol: tam32) -> sonuç<GizliDosya,metin> {
-    değişken i: tam32=kd_sistem_bolumu(d);
-    eğer i<0 veya i>=dizi_boyut(d.baglar) { ver hata("GIZLI veri bolumu"); }
     değişken ad: metin="/gizli/A.kgd";
     eğer rol==1 { ad="/gizli/B.kgd"; }
     eğer kip==2 { ad="/gizli/hat.psk"; }
+    ver gizli_dosya_ad(d,kip,rol,ad);
+}
+
+işlev gizli_dosya_ad(d: &değişken KabukDisk,kip: tam32,rol: tam32,ad: metin) -> sonuç<GizliDosya,metin> {
+    değişken i: tam32=kd_sistem_bolumu(d);
+    eğer i<0 veya i>=dizi_boyut(d.baglar) { ver hata("GIZLI veri bolumu"); }
     değişken y: KabukYol=KabukYol {indeks:i,yol:ad};
     eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
         değişken f: FatSektor=fat;
@@ -3393,7 +3397,7 @@ işlev mav_kimlik(s: metin) -> tam32 {
 }
 
 işlev mav_istek(arg: metin) -> tam32 {
-    eğer bm_esit(arg,"izle") veya bm_esit(arg,"izle --ham") { ver -3; }
+    eğer bm_esit(arg,"izle") veya bm_esit(arg,"izle --ham") veya bm_esit(arg,"izle --kaydet") { ver -3; }
     eğer bm_esit(arg,"komut param") { ver -2; }
     eğer bm_esit(arg,"komut 512 0") { ver 0; }
     eğer bm_esit(arg,"komut 512 1") { ver 1; }
@@ -3416,6 +3420,15 @@ işlev mav_goster(b: Dizi<dtam8>,ham: mantıksal) {
 }
 
 işlev mav_izle(d: &değişken KabukDisk,h: &değişken MavHat,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken veri: Dizi<dtam8> =[];
+    eğer bm_esit(arg,"izle --kaydet") { veri=gb::bayt_sifir(61440); }
+    değişken r: sonuç<mantıksal,metin> =mav_dinle(d,h,arg,veri);
+    gizli_temizle(veri);
+    ver r;
+}
+
+işlev mav_dinle(d: &değişken KabukDisk,h: &değişken MavHat,arg: metin,veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=12;
     değişken no: tam32=mav_istek(arg);
     değişken ham: mantıksal=bm_esit(arg,"izle --ham");
     değişken son: tam64=gizli_ms()+10000;
@@ -3443,6 +3456,14 @@ işlev mav_izle(d: &değişken KabukDisk,h: &değişken MavHat,arg: metin) -> so
                     }
                 } değilse eğer t[5]==2 ve h.bag.etkin ve dizi_boyut(mv_yuk(b))>0 ve
                     mv_telemetri(mc::mv_no(b)) ve b[5]!=255 {
+                    eğer dizi_boyut(veri)>0 {
+                        eğer dizi_boyut(b)>dizi_boyut(veri)-n {
+                            gizli_birak(iz);
+                            mav_yolla(d,h,1,tls_metin("MVSON"));
+                            ver hata("MAV gunluk dolu");
+                        }
+                        için x: b { veri[n]=x; n=n+1; }
+                    }
                     mav_goster(b,ham);
                     h.iletim=h.iletim+1;
                     h.bag.son=gizli_ms();
@@ -3459,5 +3480,55 @@ işlev mav_izle(d: &değişken KabukDisk,h: &değişken MavHat,arg: metin) -> so
     eğer değil mav_yolla(d,h,1,tls_metin("MVSON")) { ver hata("MAV hat durdu"); }
     eğer no!= -3 ve değil yanit { ver hata("MAV yanit yok"); }
     eğer h.iletim==0 { ver hata("MAV telemetri yok"); }
+    eğer dizi_boyut(veri)>0 {
+        veri[0]=77; veri[1]=76; veri[2]=79; veri[3]=71;
+        gb::yaz_le32(veri,4,n olarak tam64);
+        gb::yaz_le32(veri,8,h.iletim);
+        ver mav_kaydet(d,h,veri,n);
+    }
     ver tamam(doğru);
+}
+
+// Kayıt defteri telsizden bağımsızdır. Açık veri yalnız sınırlı RAM
+// tamponundadır. Çıktıya ilk bayt yazılmadan önce imleç kalıcı olur.
+işlev mav_kaydet(d: &değişken KabukDisk, h: &MavHat, ham: Dizi<dtam8>, n: tam32) -> sonuç<mantıksal,metin> {
+    değişken yol: KabukYol=KabukYol {indeks:kd_sistem_bolumu(d),yol:"/gizli/ucus.kgl"};
+    eşleş kd_kayit_var(d,yol) {
+        hata(e)=>{ver hata(e);}
+        tamam(varmi)=>{eğer varmi { ver hata("MAV gunluk zaten var"); }}
+    }
+    eşleş gizli_dosya_ad(d,1,0,"/gizli/log.kgd") {
+        hata(e)=>{ver hata(e);}
+        tamam(defter)=>{
+            değişken f: GizliDosya=defter;
+            eğer tls_es(f.id,h.yaz.kimlik) veya gb::oku_le32(f.bas,40)!=0 veya gb::oku_le32(f.bas,44)!=0 {
+                ver hata("MAV ayri yeni kayit defteri gerekir");
+            }
+            değişken g: GizliYon=gh_yon(1,0,f.id,0);
+            eşleş gizli_rezerve(d,&değişken f,&g,n) {
+                hata(e)=>{gizli_temizle(f.pad); ver hata(e);} tamam(ok)=>{}
+            }
+            değişken cikti: Dizi<dtam8> =dizi_olustur(n+56*((n+1023)/1024));
+            değişken i: tam32=0;
+            iken i<n {
+                değişken boy: tam32=n-i;
+                eğer boy>1024 { boy=1024; }
+                değişken k: Dizi<sabitsüre<dtam8>> =gh_gizle(f.pad,g.konum,boy+32);
+                değişken b: Dizi<dtam8> =gizli_kes(ham,i,boy);
+                değişken r: sonuç<Dizi<dtam8>,metin> =gh_yaz(&değişken g,2,b,k);
+                gizli_temizle(b);
+                kripto_sil(k);
+                eşleş r {
+                    hata(e)=>{gizli_temizle(f.pad); ver hata(e);}
+                    tamam(t)=>{tls_ekle(cikti,t);}
+                }
+                i=i+boy;
+            }
+            gizli_temizle(f.pad);
+            eşleş kd_mutasyon(d,yol,FatYazIslem::Yaz(cikti)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş kd_sync(d) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            ekran_cift_yaz(kd_tamsayi("MAV /gizli/ucus.kgl",dizi_boyut(cikti) olarak tam64));
+            ver tamam(doğru);
+        }
+    }
 }

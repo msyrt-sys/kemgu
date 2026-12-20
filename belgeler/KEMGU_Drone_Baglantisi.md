@@ -53,6 +53,24 @@ ek araç/bileşen çiftini oturum süresince öğrenir. Hedefin önce
 telemetri göndermesi gerekir. Araç 255 yer istasyonuna ayrılmıştır.
 Yayın adresi kullanılmaz. Başka bir bileşenin yanıtı isteği bitirmez.
 
+### Şifreli telemetri kaydı
+
+`mavlink izle --kaydet` için telsizden bağımsız, yeni bir defter çifti
+hazırlayın. A kopyasını x86 veri bölümünde `/gizli/log.kgd` adıyla
+saklayın. B kopyasını kayıt okuyacak kişiye güvenli yoldan verin.
+Kayıt için her seferinde ayrı defter gerekir. Telsiz kipini seçmek
+için gerekirse sona `--kip otp` ekleyin. Özet konsolda görülebilir.
+
+En çok 60 KiB açık veri bellekte birikir. Dinleme sonunda
+`/gizli/ucus.kgl` dosyasına yalnız şifreli KG1 kayıtları yazılır.
+Önceki dosya değiştirilmez. Kopma veya kesinti halinde tam günlük
+garantisi yoktur. Kayıtların 40 baytlık başlığı ve etiketi doğrulanmalı,
+sıraları sıfırdan başlayıp eksiksiz ilerlemelidir. Açılan parçaların
+birleşimi MLOG, küçük uçlu iki 32 bit sayı (12 bayt başlık dahil toplam
+boy, paket sayısı) ve özgün MAVLink çerçeveleridir. Boy ve adet
+uyuşmadan kayıt tam sayılmaz. Kimlik, sıra, şifreli içerik ve defter
+tüketimi konakta bağımsız olarak yeniden hesaplanır.
+
 ## Deney öncesi hazırlık ve defter yükleme
 
 - Her iki test imajının veri bölümünde `/gizli/mav.key` aynı **32

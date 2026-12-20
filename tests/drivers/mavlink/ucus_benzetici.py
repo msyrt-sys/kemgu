@@ -9,7 +9,8 @@ import sys
 
 from kahin import paket, bekle, calisma_dizini, derle, yardimci, al, oku, sar, kg, oturum
 from yer import istasyon, HAZIR
-from qemu66 import cekirdek_derle, CEKIRDEK
+from qemu66 import cekirdek_derle, CEKIRDEK, Fat
+from otp import baslik, kayit as otp_kayit, kontrol
 
 
 class Ucus:
@@ -45,15 +46,22 @@ class Ucus:
         self.yolla(f, 77, struct.pack('<HB', 512, 0))
 
 
-def zincir(w, imaj, izle, bozuk=False, cok=False):
+def zincir(w, imaj, izle, bozuk=False, cok=False, gunluk=None):
     psk, k = os.urandom(48), os.urandom(32)
     dosya = {'hat.psk': psk, 'mav.key': k}
     ucus = Ucus(k, (2, 42) if cok else (1, 1))
-    with istasyon(w, dosya) as (x, sol, xl, _), yardimci(w, imaj, dosya) as (f, sag, a, log, _):
+    yer = dosya.copy()
+    if gunluk:
+        kimlik = os.urandom(16) if gunluk == 'ayri' else psk[:16]
+        defter = baslik(kimlik, 0, 8192) + os.urandom(8192)
+        yer['log.kgd'] = defter
+    with istasyon(w, yer) as (x, sol, xl, disk), yardimci(w, imaj, dosya) as (f, sag, a, log, _):
         komut = b'mavlink komut 512 30'
         if cok:
             komut += b' --hedef 2 42'
-        x.sendall(b'mavlink izle --ham\r' if izle else komut+b'\r')
+        if izle:
+            komut = b'mavlink izle --kaydet' if gunluk else b'mavlink izle --ham'
+        x.sendall(komut+b'\r')
         bekle(x, xl, b'MAV UART HAZIR', 15)
         ilk = oku(sol)
         sag.sendall(sar(ilk))
@@ -123,7 +131,28 @@ def zincir(w, imaj, izle, bozuk=False, cok=False):
                     sol.sendall(sar(t))
         rapor = bekle(a, log, b'kemgu> ', 15)
         assert len(tel) == len(ucus.giden)
-        if izle:
+        if gunluk:
+            fat = Fat(disk.read())
+            loglar = {ad.lower(): ad for ad in fat.get('/GIZLI')}
+            if gunluk == 'ayri':
+                veri = b''.join(ucus.giden)
+                veri = struct.pack('<4sII', b'MLOG', len(veri)+12, len(tel)) + veri
+                konum = 0
+                sonuc = bytearray()
+                for no, ilk in enumerate(range(0, len(veri), 1024)):
+                    b = veri[ilk:ilk+1024]
+                    sonuc.extend(otp_kayit(defter, 0, 2, no, konum, b))
+                    konum += len(b)+32
+                assert len(tel) == 55 and len(veri) > 1024
+                assert b'MAV /gizli/ucus.kgl' in kayit, kayit[-200:]
+                assert fat.get('/GIZLI/'+loglar['ucus.kgl']) == sonuc
+            else:
+                konum = 0
+                assert b'MAV ayri yeni kayit defteri gerekir' in kayit
+                assert 'ucus.kgl' not in loglar
+            kontrol(defter, fat.get('/GIZLI/'+loglar['log.kgd']), konum, 0)
+            print('Kayıt defteri', gunluk, 'tüketim', konum, flush=True)
+        elif izle:
             ham = [bytes(map(int, satir.split())) for satir in re.findall(rb'MAV HAM ([0-9 ]+)', kayit)]
             if bozuk:
                 assert len(tel) == 60 and len(ham) == 56
