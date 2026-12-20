@@ -45,3 +45,4 @@ Seçici 13 hedef, rc=0 · 04.37
 Üç saniye sonunda KOPUK, geçerli imzalı komutun dahi iletilmemesi,
 canlılık sonrası yalnız son telemetri. İki derleyicide 1000 paketlik
 birim deneyi ve QEMU. Eşitlik sınırı kaldırılınca rc=2.
+Seçici 10 hedef, rc=0 · 04.47
