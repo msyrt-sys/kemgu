@@ -92,3 +92,8 @@ Seksen konuk tıkı yerine QMP portu ve gerçek konuk seçimi bekleniyor. PS/2 h
 - Eşzamanlı iki dizinde eski → yeni saniye, ağ kesintisi 48,395 → 47,866, hub 76,226 → 70,074, çıkar/tak 60,638 → 57,355. Ortak eşin ikinci tüketicisi USB ağ 98,375 → 98,445 (+0,07). Tek çift ölçüm, gürültü sınırı bilinmiyor. Dört kapı da C ve self ile geçti. Son denetimde QEMU portunda takılan aygıtın sınıfını da açıkça istedim.
 - Yüklü `arm_smp_asiri` 9/20. turda konuğun 12 saniyelik sınırında kaldı. 14.460 yazım, kayıp 0. Yüksüz tek başına 3/3 geçti, 60/60 tur 16.384 yazım ve kayıp 0. Ayrıntılar bulgularda.
 - Tablet için sınıf 3 yerine 8 beklenince QMP 1.4 portunda iki derleyicide de rc 2. Geri alınca iki derinlikte dört USB_HUB OK. Süre bütçesi ve seçici testleri rc 0.
+- Seçici tabanı `2b6772bb`, 8 kapı rc 0.
+
+## 10. Yük altında kararlılık kılavuzu
+
+`belgeler/Yuk_Altinda_Kararlilik.md` yöntem, deney sınırları, araç komutları, geçişler, iki sonuç tablosu ve veri bağlantılarını içeriyor. 100 günlük, beş oran ve on süre satırı ham ölçümle eşleşti. MCS çarpanını 3,974 yerine 1,000 yazma mutasyonu doğrulamada rc 1, geri alma rc 0.
