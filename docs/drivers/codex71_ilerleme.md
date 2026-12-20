@@ -60,3 +60,23 @@ Dalga 42–44'ün eski tek dosya okuması lint'te kırmızıydı. Okuyucular dü
 6ee325d4 için geçmiş seçici eksik belge kapısı bildirdi. Eşleme düzeltildi, aynı denetimde
 0 eksik kapı kaldı. Düzeltme tabanı 6ee325d4, 3 kapı rc=0. İki dal deneyi yeni TSV dizini ve
 59 çıktıyla da geçti, çift desen 00-cekirdek.tsv:6 ve 99-deneme.tsv:1 konumlarıyla reddedildi.
+
+## 8. QEMU yuva deneyi
+
+Taban e21b0d21, 2 kapı rc=0. Altı koşumun her birinde aynı dokuz kapı geçti.
+Üç yuva medyanı 134,46 sn, doğal paralellik medyanı 129,32 sn. Sınırı kaldırma
+deneyi 5,14 sn daha kısa sürdü. Kalıcı değişiklik yapılmadı. Koşum sırası ve
+sınırlar [bulgularda](codex71_bulgular.md) kayıtlı.
+
+## 9. HDA açılışı
+
+Q35 üzerinde PCI seri çıkışı, intel-hda ve hda-duplex ile eski çekirdekte
+aynı BDF için erken halka hatası ve üç keşif görüldü. Açılışta tek bağlamanın
+ardından SOL ve ESP aynı satırları kullanıyor. QMP'den aygıt adresi okundu.
+Konakta ESP ve ikinci FAT raporları bayt bayt karşılaştırıldı. İki derleyicide
+kodek varken tek bağlı satırı, yokken gerçek hata görüldü. İkinci keşif
+eklenince kâhin rc=1 verdi. İlk test-dalga71 koşumu eksik QEMU bellek satırını
+yakaladı. Tek 256 MiB konuk kaydı eklenince test-dalga71 rc=0. Lint ve
+paylaşım denetimi geçti, 1.792 kayıtta çakışma yok.
+Dalga 63 WAV ve Dalga 55 cAVS iki derleyicide de geçti. Taban 3174b876,
+Makefile'ın tam takım isteği 2. bölümdeki yöntemle ertelendi, 12 ara kapı rc=0.
