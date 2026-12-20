@@ -77,3 +77,14 @@ Değişiklikler ayrılıp 8abc7bd5 tabanından yinelenince 4 kapı rc 0.
 anahtar, KGN1, değişmiş kapsül, X25519 katkısı, değiştirilmiş yerel
 sırlar, transkript, imza, onay ve tüketilmiş aday reddedildi.
 Yalıtılmış kopyada onay karşılaştırması kaldırıldığında rc 25.
+
+## 10. İki QEMU ve JDK
+
+`python3 -Bu tests/drivers/d70/iki.py build/kemgu` ve aynı komut
+`build/codegen` ile geçti. x86_64 → ARM64, QEMU TCG, socketpair.
+İki diskten güven kaydı, alıcıdan 7 bayt ve 1048576 bayt okundu.
+1025 çerçeve sonunda iki uçta ret yok. `jdk` kapısı aynı JDK eşine
+iki derleyiciden eşit selam ve imza verdi, karşılıklı onaylar ve kök
+karmaları eşit. Java HKDF etiketi değiştiğinde KEMGU rc 4.
+Bölüm 8 seçimi 15 kapı rc 2, C70-002 yüzünden ARM ağ kapısı.
+Bölüm 9 seçimi 4 kapı rc 0.

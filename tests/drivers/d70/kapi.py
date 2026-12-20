@@ -1,5 +1,7 @@
 """Dalga 70. Her örnek kendi geçici dizininde iki derleyici ile çalışır."""
 import hashlib
+import os
+import threading
 from pathlib import Path
 import random
 import subprocess
@@ -126,6 +128,41 @@ def dsa(k=6, boy=3309, ad="dsa"):
                                      for h, m in enumerate(iletiler))
 
 
+def jdk():
+    yield os.urandom(64)
+
+
+def el_sikisma(p, veri):
+    # Aynı JDK oturumunda iki derleyicinin bütün giden baytlarını karşılaştır.
+    def gonder(g, n):
+        (p/"vektor").write_text(g.hex(), encoding="ascii")
+        a, b = [bytes(map(int, kos(p/d, cwd=p).splitlines())) for d in ("kemgu", "codegen")]
+        assert a == b and len(a) == n
+        return a
+
+    with subprocess.Popen(["java", KOK/"tools/gizli/Hibrit.java", "--kip", "hibrit"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as j:
+        saat = threading.Timer(60, j.kill)
+        saat.start()
+        try:
+            g = veri + j.stdout.read(1952)
+            assert len(g) == 2016
+            j.stdin.write(gonder(g, 1952+1253))
+            j.stdin.flush()
+            g += j.stdout.read(1157+3341)
+            assert len(g) == 6514
+            kanit = gonder(g, 3341+32)
+            j.stdin.write(kanit[:-32])
+            j.stdin.flush()
+            assert j.stdout.read(32) == kanit[-32:]
+            assert j.wait(timeout=10) == 0
+        finally:
+            saat.cancel()
+            if j.poll() is None:
+                j.kill()
+    print("KGH1 C/self ↔ JDK iki imza, onaylar ve kök eşit")
+
+
 def dene(ad, uret):
     with tempfile.TemporaryDirectory(prefix="d70-", dir=KOK/"build") as td:
         p = Path(td)
@@ -142,12 +179,15 @@ def dene(ad, uret):
             kos("clang", "-O2", "-Wno-override-module", "-x", "ir", "-", "-x", "none",
                 KOK/"build/kdl_runtime.o", KOK/"build/kdl_runtime_mmio.o",
                 "-o", p/der, input=ir)
-            cikti.append(kos(p/der, cwd=p))
+            if ad != "jdk":
+                cikti.append(kos(p/der, cwd=p))
+        if ad == "jdk":
+            return el_sikisma(p, veri[0])
         assert cikti[0] == cikti[1]
         print(f"{ad} {len(veri)} örnek C/self geçti", flush=True)
 
 
 if __name__ == "__main__":
-    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem, "dsa": dsa}
+    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem, "dsa": dsa, "jdk": jdk}
     for ad in sys.argv[1:] or deney:
         dene(ad, deney[ad])

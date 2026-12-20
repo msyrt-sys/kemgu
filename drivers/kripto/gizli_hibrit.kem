@@ -7,7 +7,7 @@ kullan drivers::kripto::gizli_kdf::{ kripto_hkdf, kripto_sil, kripto_esit_sabit 
 kullan drivers::kripto::ml_polinom::{ ml_birles, ml_parca, ml_fark, ml_ekle };
 kullan drivers::kripto::ml_kem::{ ml_kem_uret, ml_kem_kapsulle, ml_kem_ac };
 kullan drivers::kripto::ml_dsa::{ ml_dsa_uret, ml_dsa_dogrula, ml_dsa_imzala };
-kullan drivers::kripto::x25519::{ x25519 };
+kullan drivers::kripto::x25519::{ h70_x25519 };
 kullan drivers::ag::tls_bayt::{ tls_metin, tls_acik };
 
 genel yapı H70Katki {
@@ -38,7 +38,7 @@ işlev h70_x(x: Dizi<dtam8>) -> Dizi<dtam8> {
     değişken u: Dizi<dtam8> = dizi_olustur(32);
     dizi_ekle(u,9 olarak dtam8);
     iken dizi_boyut(u)<32 { dizi_ekle(u,0 olarak dtam8); }
-    ver x25519(x,u);
+    ver h70_x25519(x,u);
 }
 
 // Tohum her aktarımda yeniden alınır. Ayrı alanlar d, z, m, skaler ve rnd.
@@ -96,7 +96,7 @@ genel işlev h70_aday(k: H70Katki,gelen: Dizi<dtam8>,sk: Dizi<dtam8>,es: Dizi<dt
     }
     değişken yon: tam32 = k.tel[4] olarak tam32;
     eğer yon>1 veya ml_fark(ml_parca(gelen,0,37),h70_on(1-yon,es))!=0 { ver hata("Hibrit eş"); }
-    değişken x: Dizi<dtam8> = x25519(k.x,ml_parca(gelen,n-32,32));
+    değişken x: Dizi<dtam8> = h70_x25519(k.x,ml_parca(gelen,n-32,32));
     eğer dizi_boyut(x)!=32 { ver hata("Hibrit X25519"); }
     değişken sir: Dizi<dtam8> = k.sir;
     değişken tum: Dizi<dtam8> = ml_birles(gelen,k.tel);

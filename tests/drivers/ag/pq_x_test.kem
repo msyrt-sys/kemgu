@@ -1,13 +1,13 @@
-kullan drivers::kripto::x25519::{ x25519 };
+kullan drivers::kripto::x25519::{ h70_x25519 };
 kullan tests::drivers::d70::ortak::{ d70_esit, d70_oku };
 
 // RFC 7748 §5.2, tek yineleme. JDK karşılaştırması d70/kapi.py içinde.
 işlev main() -> tam32 {
     değişken k: Dizi<dtam8> = dizi_olustur(32);
     iken dizi_boyut(k)<32 { dizi_ekle(k,0 olarak dtam8); }
-    eğer dizi_boyut(x25519(k,k))!=0 { ver 1; }
+    eğer dizi_boyut(h70_x25519(k,k))!=0 { ver 1; }
     k[0]=9 olarak dtam8;
     değişken bek: Dizi<dtam8> = d70_oku("422c8e7a6227d7bca1350b3e2bb7279f7897b87bb6854b783c60e80311ae3079",0,32);
-    eğer değil d70_esit(x25519(k,k),bek) { ver 2; }
+    eğer değil d70_esit(h70_x25519(k,k),bek) { ver 2; }
     ver 0;
 }
