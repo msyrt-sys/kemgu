@@ -86,3 +86,18 @@ Birleşmiş dalda `make -f tests/drivers/Makefile.drivers test-dalga68`
 13 bölüm × 2 derleyici, 26/26 geçti. Dayanıklılık süreleri 56,98 ve
 56,34 sn. Ayrı `dalga46-kur-onay` tekrar rc=0. Görevde dışlanan
 hedefler yüzünden toplu `test-drivers` çağrılmadı.
+
+## Son tam takım
+
+`ed99dce1` üzerinde `make -j10 --output-sync=target test_tumu_olcum`
+04.55.12'de kilidi aldı ve 05.16.36'da tamamlandı. **266 kapı, 21 dk
+24 sn, rc=0**. Geçici dizin sayısı önce ve sonra 0. İki AG18 aktarımı da
+yeniden iletimle geçti. Dayanıklılık toplam 1 dk 54 sn, her derleyicide
+2000 komut. İlk ve son canlı heap, boş sayfa, süreç, FD ve soket
+ölçümleri eşit. C için (1951504, 45019, 0, 0, 0), self için
+(2017120, 44960, 0, 0, 0).
+
+Üç süre bütçesi uyarısı görüldü. `calistir_kem_os_arm_ag` 425 sn,
+`calistir_bm_x86_boru` 335 sn ve `calistir_cekirdek_onbellek` 169 sn.
+Tavanlar değiştirilmedi. Takımın kendi mevcut atlamaları sürüyor.
+Dalga 68'in 26 koşumunda atlama yok. Tam takım toplam iki kez koşuldu.
