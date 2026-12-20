@@ -28,3 +28,9 @@ Tek ara takım kullanıcı talimatıyla bölüm 10 sonrasında. Ölçümlü tak�
 - Mutasyon, atlama deseninin satır başı koşulunu kaldırdı. Konuk alt testi yanlışlıkla atlama sayıldı, make rc 2. Geri alınınca 6/6.
 
 - Paralel gruplar dört tur/kapı, ortak flock, 12 CPU işçisi + 128 MiB bellek + 4 MiB döngüsel G/Ç, aynı anda en çok on hedef, ELF önbelleği açık. ARM birleşik kaynağı için dört ayrı dizin. İlk 16 turun ardından 74 dk kilit beklemesi nedeniyle son grup değişmemiş taban kopyasında sırada. Süreler önbellek ve paylaşım nedeniyle doğrudan yük çarpanı olarak kullanılamaz.
+- Seçici tabanı `b459f501`, 3 kapı rc 0.
+
+## 3. ARM zaman oranı
+
+Seri ve QMP'den eşlenen CNTVCT/CNTFRQ farkı tek oran ölçütü. 75–125 Hz ve 100 Hz yükleme değeri korunuyor. QMP 50 yeni kesmeyi ayrıca gözlüyor, konak oranı tanı amaçlı. TCG'de ikinci pencereye 210 ms QMP stop/cont ekleyince eski kâhin 99,47 / 69,98 Hz ile kırmızı, yenisi 96,05 / 67,09 Hz ile yeşil. Doğal 71 Hz vakasıyla birebir aynı sebep olduğu kanıtlanmadı.
+- Birleşik kaynağın build kopyasında `kem_timer_aralik = f / 50` mutasyonu, iki derleyicide gerçek IRQ, yapay yüksüz C 45,40 ve self 48,46 Hz ile rc 1. Normal imajlar ikisinde de rc 0. Yüklü sınama sırada.
