@@ -49,3 +49,8 @@ Konuk iki bağlantının veri, SYN ve FIN tekrarlarını topluyor. Yeni pcap den
 ## 6. USB klavye geçişi G56
 
 Seksen konuk tıkı yerine QMP portu ve gerçek konuk seçimi bekleniyor. PS/2 halka boşluğu ve bir yeni tık doğrulandıktan sonra ilk donanim komutu gönderiliyor. QMP, port, konuk ve komut ayrı ölçülüyor. Tüketim hatasında tık ve halka indisleri basılıyor. `device_del` yerine salt durum sorgusu mutasyonu iki derleyicide port 1.1 beklemesini düşürdü (15 sn, rc 2). Normal C/self gözleminde sökme sonrası konuk seçimi 18/42 ms, donanim komutu 332/309 ms.
+- Seçici tabanı `4ac2277f`, 3 kapı rc 0. 16.25 kilitli yükte rc 0. Sökmede QMP 2,5 / 0,2 ms, port 1,8 / 4,1 ms, konuk 37,1 / 6,7 ms, PS/2 donanim 243 / 203 ms. Yeniden takmada konuk 92,3 / 50,5 ms.
+
+## 7. ARM SMP G26
+
+16.26–16.27 kilitli paralel yükte `python3 -B tests/qemu/arm_paralel_tara.py 50 8 4` KVM 50 tur 0 hata, rc 0. D-850 öncesi hep büyük parça imzası görülmedi. Beklenen ilk parçadan bir çıkarma mutasyonunda gerçek parça 564163, fark +1, 1 tur 1 hata rc 1. Geri alındı. Normal kapı 36 hücre + 6 hız örneği rc 0. İlk 1,218 hızlanma çekişmede yeniden ölçüldü, sessizlik sağlanamadı, 2,318 geçti.
