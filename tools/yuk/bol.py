@@ -73,6 +73,11 @@ def ikiye_bol(iyi, kotu, olc, *, imza=None, depo=Path("."), kok=Path("build/yuk"
         cikti = git(d, "bisect", "start", "--no-checkout", kotu, iyi, "--")
         while True:
             ilk = re.search(r"^([0-9a-f]+) is the first bad commit$", cikti, re.M)
+            if not ilk:
+                # Git 2.56 (CI) bitişi bu satırla stdout'a basmıyor; 2.43'te basıyordu. `bisect log`daki
+                # "# first bad commit: [sha]" satırı sürümler arasında kararlı.
+                ilk = re.search(r"^# first bad commit: \[([0-9a-f]+)\]",
+                                git(d, "bisect", "log"), re.M)
             if ilk:
                 (iz / "ilk.txt").write_text(ilk[1]+"\n", encoding="utf-8")
                 return ilk[1]
