@@ -1,0 +1,7 @@
+KEMGU:
+  type: programming
+  color: "#137C86"
+  extensions:
+    - ".kem"
+  tm_scope: source.kemgu
+  ace_mode: text

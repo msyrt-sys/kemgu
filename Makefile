@@ -6196,3 +6196,10 @@ kapi_sinifi_x86-qemu: calistir_bm_x86_dayaniklilik
 SURE ?= 3600
 calistir_bm_x86_dayaniklilik dayaniklilik_uzun: $(X86_KAHIN_ON)
 	@python3 -B tests/qemu/dalga68.py dayaniklilik $(if $(filter dayaniklilik_uzun,$@),--sure $(SURE))
+
+# Dalga 72 — editör korpusu ve dağıtılacak Linguist örnekleri de yüzey haritasına girer.
+.PHONY: calistir_editor_gramer
+test_tumu: calistir_editor_gramer
+kapi_sinifi_diger: calistir_editor_gramer
+calistir_editor_gramer: $(BUILD)/kemgu$(EXE) $(wildcard tests/editor/ornekler/*.kem tools/linguist/samples/KEMGU/*.kem)
+	@python3 -B -X utf8 -m unittest discover -s tests/editor -p '*_test.py'

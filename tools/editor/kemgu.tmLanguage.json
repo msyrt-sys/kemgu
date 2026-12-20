@@ -1,0 +1,143 @@
+{
+  "name": "KEMGU",
+  "scopeName": "source.kemgu",
+  "fileTypes": [
+    "kem"
+  ],
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.kemgu",
+      "match": "//[^\\n]*"
+    },
+    {
+      "include": "#blok"
+    },
+    {
+      "name": "string.quoted.other.raw.kemgu",
+      "begin": "r(#*)\"",
+      "end": "\"\\1"
+    },
+    {
+      "name": "string.quoted.double.kemgu",
+      "match": "\"(?:[^\"\\\\\\n]|\\\\.)*\""
+    },
+    {
+      "name": "string.quoted.single.kemgu",
+      "match": "'(?:[^'\\\\\\n]|\\\\.)'"
+    },
+    {
+      "name": "invalid.illegal.string.kemgu",
+      "match": "\"[^\\n]*|\\'[^\\'\\n]*\\'?"
+    },
+    {
+      "name": "constant.numeric.kemgu",
+      "match": "0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*|[0-9][0-9_]*(?:\\.(?!\\.)[0-9_]*)?(?:[eE][+-]?[0-9_]*)?"
+    },
+    {
+      "match": "(işlev)[ \\t]+((?!(?:eğer|değilse|eşleş|için|iken|ver|değil|ve|veya|olarak|bölge|delege|geri_al|güvensiz|imha|kullan|çıplak|gerçekzamanlı|satıriçi_asm|görev|kanal|sabitsüre|tekkez|yetki|boş|seçimlik|sonuç|vektör|çeşit|değişken|dışa|genel|işlev|küresel|modül|özellik|sabit|uygula|yapı|doğru|yanlış|hiç|değer|hata|tamam|kendin|Dizi|bos|dtam16|dtam32|dtam64|dtam8|karakter|kesirli32|kesirli64|mantıksal|metin|tam16|tam32|tam64|tam8)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9]))[A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z_ÇĞİÖŞÜçğıöşü0-9]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.declaration.kemgu"
+        },
+        "2": {
+          "name": "entity.name.function.kemgu"
+        }
+      }
+    },
+    {
+      "match": "(yapı|çeşit|özellik)[ \\t]+((?!(?:eğer|değilse|eşleş|için|iken|ver|değil|ve|veya|olarak|bölge|delege|geri_al|güvensiz|imha|kullan|çıplak|gerçekzamanlı|satıriçi_asm|görev|kanal|sabitsüre|tekkez|yetki|boş|seçimlik|sonuç|vektör|çeşit|değişken|dışa|genel|işlev|küresel|modül|özellik|sabit|uygula|yapı|doğru|yanlış|hiç|değer|hata|tamam|kendin|Dizi|bos|dtam16|dtam32|dtam64|dtam8|karakter|kesirli32|kesirli64|mantıksal|metin|tam16|tam32|tam64|tam8)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9]))[A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z_ÇĞİÖŞÜçğıöşü0-9]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.declaration.kemgu"
+        },
+        "2": {
+          "name": "entity.name.type.kemgu"
+        }
+      }
+    },
+    {
+      "name": "keyword.control.kemgu",
+      "match": "(?:değilse|eğer|eşleş|iken|için|ver)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "keyword.operator.logical.kemgu",
+      "match": "(?:değil|ve|veya)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "keyword.operator.cast.kemgu",
+      "match": "(?:olarak)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "keyword.other.memory.kemgu",
+      "match": "(?:bölge|delege|geri_al|güvensiz|imha|kullan)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "storage.modifier.kemgu",
+      "match": "(?:gerçekzamanlı|satıriçi_asm|çıplak)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "storage.type.concurrent.kemgu",
+      "match": "(?:görev|kanal)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "storage.type.memory.kemgu",
+      "match": "(?:sabitsüre|tekkez|yetki)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "storage.type.kemgu",
+      "match": "(?:Dizi|bos|boş|dtam16|dtam32|dtam64|dtam8|karakter|kesirli32|kesirli64|mantıksal|metin|seçimlik|sonuç|tam16|tam32|tam64|tam8|vektör)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "storage.type.declaration.kemgu",
+      "match": "(?:değişken|dışa|genel|işlev|küresel|modül|sabit|uygula|yapı|çeşit|özellik)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "constant.language.kemgu",
+      "match": "(?:doğru|hiç|yanlış)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "support.function.constructor.kemgu",
+      "match": "(?:değer|hata|tamam)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "variable.language.kemgu",
+      "match": "(?:kendin)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+    },
+    {
+      "name": "support.function.kemgu",
+      "match": "[A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z_ÇĞİÖŞÜçğıöşü0-9]*(?=[ \\t]*(?:\\(|::<))"
+    },
+    {
+      "name": "entity.name.namespace.kemgu",
+      "match": "[A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z_ÇĞİÖŞÜçğıöşü0-9]*(?=::)"
+    },
+    {
+      "name": "variable.other.kemgu",
+      "match": "[A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z_ÇĞİÖŞÜçğıöşü0-9]*"
+    },
+    {
+      "name": "punctuation.accessor.generic.kemgu",
+      "match": "::(?=<)"
+    },
+    {
+      "name": "punctuation.accessor.kemgu",
+      "match": "::"
+    },
+    {
+      "name": "keyword.operator.kemgu",
+      "match": "\\.\\.\\.|!=|%=|\\*=|\\+=|\\-=|\\->|\\.\\.|/=|<<|<=|==|=>|>=|>>|%|\\&|\\(|\\)|\\*|\\+|,|\\-|\\.|/|:|;|<|=|>|\\[|\\]|\\^|\\{|\\||\\}|\\~"
+    }
+  ],
+  "repository": {
+    "blok": {
+      "name": "comment.block.kemgu",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "patterns": [
+        {
+          "include": "#blok"
+        }
+      ]
+    }
+  }
+}

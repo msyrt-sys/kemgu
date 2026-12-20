@@ -1,0 +1,60 @@
+{
+  "kaynak": [],
+  "modul": [
+    "ad"
+  ],
+  "kullan": [],
+  "sabit": [],
+  "islev": [
+    "ad",
+    "donus",
+    "govde"
+  ],
+  "parametre": [
+    "ad",
+    "tur"
+  ],
+  "yapi": [
+    "ad"
+  ],
+  "alan": [],
+  "cesit": [
+    "ad"
+  ],
+  "varyant": [],
+  "tip_listesi": [],
+  "tip": [],
+  "blok": [],
+  "degisken": [
+    "ad",
+    "deger"
+  ],
+  "atama": [],
+  "ver": [],
+  "eger": [],
+  "dongu": [],
+  "esles": [],
+  "kol": [
+    "desen"
+  ],
+  "yol": [],
+  "cagri": [
+    "hedef"
+  ],
+  "erisim": [],
+  "donusum": [],
+  "onek": [],
+  "ikili": [
+    "sol",
+    "islec",
+    "sag"
+  ],
+  "tanimlayici": [],
+  "sabit_deger": [],
+  "sayi": [],
+  "metin": [],
+  "ham_metin": [],
+  "karakter": [],
+  "satir_yorumu": [],
+  "blok_yorumu": []
+}
