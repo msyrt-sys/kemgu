@@ -7,7 +7,9 @@ from pathlib import Path
 
 from kapi_haritasi import (
     BELGE_KAPILARI,
+    DIZIN_HARITA,
     KOK,
+    SURUCU_TABLOSU,
     harita_oku,
 )
 from kapi_secici import TAM, degisenler, git, kurallari_oku, sec
@@ -52,6 +54,22 @@ def main():
     git_ornegi()
     metin = harita_oku()
     kurallar = kurallari_oku(metin)
+    # Bağımsız dizin taraması, tek bir parçanın sessizce atlanmasını da yakalar.
+    dosyalar = sorted((p for p in DIZIN_HARITA.iterdir() if p.suffix == ".tsv"),
+                      key=lambda p: p.name)
+    beklenen = [s.split("\t", 1)[0] for p in [*dosyalar, SURUCU_TABLOSU]
+                for s in p.read_text(encoding="utf-8").splitlines() if s and not s.startswith("#")]
+    dogrula(list(kurallar) == beklenen, "Harita parçası eksik veya sıra bozuk")
+    with calisma_dizini("secici-cift-", soket=False) as td:
+        d = Path(td)
+        for ad in ("a.tsv", "b.tsv"):
+            (d / ad).write_text("# örnek\nx/*\ttest_tumu\n", encoding="utf-8")
+        try:
+            harita_oku(d)
+        except ValueError as hata:
+            dogrula(all(f"{ad}.tsv:2" in str(hata) for ad in "ab"), str(hata))
+        else:
+            raise ValueError("İki dosyada aynı desen kabul edildi")
 
     takim = onkosul_agaci(tarifleri_oku(KOK), "test_tumu")
     gecersiz = set().union(*kurallar.values()) - takim

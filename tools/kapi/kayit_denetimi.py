@@ -55,9 +55,15 @@ def disarida_oku():
 
 
 def main():
+    from kapi_haritasi import harita_oku
+    from kapi_secici import kurallari_oku
+    kurallar = kurallari_oku(harita_oku())
     tarifler = tarifleri_oku(KOK)
     phony = phony_hedefleri()
     tumu = {k for k in onkosul_agaci(tarifler, "test_tumu") if k.startswith("calistir_")}
+    eksik = set().union(*kurallar.values()) - tumu - {"test_tumu"}
+    if eksik:
+        raise SystemExit(f"Haritada takım dışı kapılar: {sorted(eksik)}")
     desenler = disarida_oku()
     hata = 0
     for k in sorted(tumu - phony):

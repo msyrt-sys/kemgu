@@ -1,0 +1,7 @@
+tests/drivers/mk/*.mk	calistir_chatgpt_kopru calistir_kapi_secici
+tests/drivers/Makefile.drivers	calistir_chatgpt_kopru calistir_kapi_secici
+tests/drivers/tarayici/*	calistir_chatgpt_kopru calistir_belge_kapisi
+tests/qemu/dalga43_tarayici.py	calistir_kullanici_metin calistir_chatgpt_kopru
+tests/qemu/okuyucu63*.py	calistir_chatgpt_kopru calistir_kullanici_metin
+tests/qemu/dalga62*.py	calistir_chatgpt_kopru calistir_kullanici_metin
+docs/drivers/dalga56_ekranlar/*.png	calistir_belge_kapisi

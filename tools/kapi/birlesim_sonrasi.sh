@@ -26,7 +26,6 @@ import sys
 sys.path.insert(0, str(Path("tools/kapi").resolve()))
 from kapi_haritasi import harita_oku
 from kapi_secici import kurallari_oku
-kurallari_oku(Path("test/kapi_haritasi.tsv").read_text(encoding="utf-8"))
 kurallari_oku(harita_oku())
 PY
 "${MAKE:-make}" uretilenler_yenile

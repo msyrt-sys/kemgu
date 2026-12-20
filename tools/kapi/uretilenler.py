@@ -9,7 +9,7 @@ import tempfile
 
 import guvensiz
 import yuzey_haritasi as yuzey
-from kapi_haritasi import KOK, SURUCU_BASLIGI, SURUCU_TABLOSU, harita_metni, kaynak_grafi, surucu_kapilari
+from kapi_haritasi import KOK, SURUCU_BASLIGI, SURUCU_TABLOSU, harita_oku, harita_metni, kaynak_grafi, surucu_kapilari
 
 LISTE = Path(__file__).with_suffix(".tsv")
 
@@ -98,6 +98,8 @@ def main():
     a = p.parse_args()
     (KOK / "build").mkdir(exist_ok=True)
     try:
+        if not a.yaz:
+            harita_oku()
         beklenen = uret(KOK / a.derleyici)
         fark = uygula(KOK, beklenen, a.yaz)
         if fark and not a.yaz:

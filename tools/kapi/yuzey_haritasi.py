@@ -22,7 +22,7 @@ from pathlib import Path, PurePosixPath
 # Harita her zaman TAM KAPSAM varsayımıyla üretilir.
 os.environ["KEMGU_TARIF_EK"] = "PAKET_DEPOSU_ON=kem_os_paket_deposu"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kapi_haritasi import KOK, kaynak_grafi  # noqa: E402
+from kapi_haritasi import KOK, harita_oku, kaynak_grafi  # noqa: E402
 
 BELGE = KOK / "belgeler/KAPI_YUZEY_HARITASI.md"
 GOSTER = 6
@@ -89,6 +89,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--yaz", action="store_true")
     a = ap.parse_args()
+    harita_oku()
     tuketici = kaynak_grafi(KOK)
     metin = metin_uret(tuketici)
     if a.yaz:

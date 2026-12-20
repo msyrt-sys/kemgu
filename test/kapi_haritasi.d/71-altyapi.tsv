@@ -1,0 +1,4 @@
+test/kapi_haritasi.d/*.tsv	calistir_kapi_secici calistir_kapi_kayit
+tools/kapi/kapi_haritasi.py	calistir_kapi_secici calistir_kapi_kayit calistir_kapi_yuzey
+tools/kapi/kayit_denetimi.py	calistir_kapi_kayit
+tools/kapi/secici_gecmisi.py	calistir_kapi_secici

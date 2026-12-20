@@ -1,0 +1,2 @@
+tests/qemu/dalga63_yuk.py	calistir_kapi_secici calistir_chatgpt_kopru
+tests/qemu/dalga63*.py	calistir_bm_x86_pci16
