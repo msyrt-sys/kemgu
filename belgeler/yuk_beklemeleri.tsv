@@ -103,7 +103,7 @@ tests/qemu/arm_smp_kahin.py:108	tik_oranlari	bekle	5	'her CPU üzerinde 50 PPI'
 tests/qemu/arm_zaman_kahin.py:45	olc	bekle	5	'QMP 50 zamanlayıcı kesmesi'
 tests/qemu/bekle.py:33	bekle	sleep	min(aralik, kalan)	Koşulun sonraki yoklaması
 tests/qemu/bekle.py:79	tik_bekle	bekle	5	f'konuk tik sayacı {ilk}+{adet}'
-tests/qemu/belge15_kahin.py:54	kos	al	3	Gelen paket es.al
+tests/qemu/belge15_kahin.py:53	kos	al	3	Gelen paket es.al
 tests/qemu/bm_kabuk.py:115	boot	wait	5	Olay veya süreç sonu p.wait
 tests/qemu/bm_uefi.py:140	boot	wait	5	Olay veya süreç sonu p.wait
 tests/qemu/dalga12_kahin.py:360	shutdown	wait	5	Olay veya süreç sonu self.p.wait

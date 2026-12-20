@@ -120,3 +120,8 @@ Seksen konuk tıkı yerine QMP portu ve gerçek konuk seçimi bekleniyor. PS/2 h
 
 - `--ikiye-bol IYI KOTU` geçici bir Git deposunda, her aday için ayrı kaynak diziniyle çalışıyor. Yedi commit'lik yapay geçmişte iki turdan biri kırmızı olan ilk commit yüksüz bulundu. İndeks, yerel değişiklik ve HEAD korundu. Yanlış imza, eksik hedef, atlama ve hatasız kötü uç aday üretmedi. Kırmızıyı yok sayma mutasyonu make rc 2, geri alma 18/18.
 - Yük duyarlılığı tablosu bölüm 9'da üretildi. Araç artık sınıf ekli takım zamanlarını da okuyor. Ara takım kaydını kendisiyle karşılaştırınca 264 kapı tam 1,000, dört başarısız kapı ayrı raporlandı. Ara takımın beş ana kapısında seri/QMP, veri ve sayaç işaretleri tam. Ek PPI satırının eksik CNTV örneğini gizlemediği sınandı. 100 günlük, 5 oran ve 10 süre satırı yeniden doğrulandı.
+- Seçici tabanı `cc0d86eb`, 3 kapı rc 0. BELGE15 iki derleyicide 6 kaynak ve 174 komut.
+
+## 11. Birleştirme ve teslim
+
+20.12 22.29, `origin/main` (`c99c72fc`) ile birleşim `59f36e28`. Tek çakışma Dalga 71'in kaldırdığı ortak haritadaydı. Dalga 74 kurallarını `test/kapi_haritasi.d/74-yuk.tsv` içine taşıdım. Kapı kaydı başlangıç tabanındaki kök Makefile'da. Seçici, kayıt (290 kapı), kapsam, yüzey ve yük araçları rc 0. Üretilen 59 dosya güncel. Bekleme envanterinde yalnız bir satır numarası değişti.
