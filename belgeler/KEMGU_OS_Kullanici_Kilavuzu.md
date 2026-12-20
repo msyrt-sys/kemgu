@@ -3779,6 +3779,19 @@ deneye ayrılmış `/gizli/hat.psk` veya `/gizli/B.kgd` gerekir.
 Uçuşa yönelik durum değişikliği desteklenmez. Komut yalnız kök
 kullanıcı içindir.
 
+x86 yer istasyonunda COM2 telsizdir. Önce usb0p2 veri bölümünü
+yazılabilir bağlayın. İmza anahtarı aynı, OTP rolü A'dır. Yardımcı
+bilgisayarda her deney için köprüyü yeniden açın. `mavlink izle`
+on saniye telemetri gösterir. Tutum miliradyan, konum derecenin
+on milyonda biri, yükseklik milimetredir. Son iki sütun sistem ve
+bileşen kimliğidir. `mavlink izle --ham` açık baytları da konsola
+yazar. Gizli veriyle kullanmayın. `mavlink komut 512 30` tutum
+ister. 30 yerine 0, 1, 24, 33 veya 147 de seçilebilir.
+`mavlink komut param` parametre listesi ister ve ilk PARAM_VALUE
+geldiğinde döner. Seçenek verilmezse PSK kullanılır. OTP için sona
+`--kip otp` ekleyin. Üç saniye doğrulanmış kayıt gelmezse köprü
+komutları durdurur. Yeniden bağlanınca son telemetri iletilir.
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -3901,7 +3914,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
-| `mavlink` | mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. |
+| `mavlink` | mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. x86 üzerinde mavlink izle, mavlink komut 512 30 veya mavlink komut param kullanın. |
 | `gizli` | gizli rastgele rapor ile güçlü kaynağı denetler. x86 üzerinde RDSEED veya RDRAND, ARM üzerinde RNDR veya virtio-rng kullanılır. Kaynak yoksa anahtar üretilmez. x86 üzerinde gizli defter uret &lt;MiB&gt; yeni USB veri dizininde /gizli/A.kgd ve B.kgd oluşturur. 1..63 MiB iki yön toplamıdır. Eksik çifti kullanmayın. gizli sec otp a veya gizli sec psk b ile kip ve taraf seçin. gizli dinle &lt;port&gt;, gizli gonder &lt;ip&gt; &lt;port&gt; &lt;metin&gt;, gizli dosya &lt;ip&gt; &lt;port&gt; &lt;yol&gt; ve gizli durum desteklenir. PSK ile tek sorgu için gizli kabuk dinle &lt;port&gt; durum ve gizli kabuk &lt;ip&gt; &lt;port&gt; durum kullanılır. |
 | `ses` | ses cal &lt;wav&gt; ve ses ton &lt;hz&gt; &lt;ms&gt; HDA çıkışına çalar. ses dur seri konsoldan durdurur. ses seviye 0..100 düzeyi seçer. ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |

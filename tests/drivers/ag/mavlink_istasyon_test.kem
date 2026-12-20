@@ -1,0 +1,32 @@
+kullan drivers::mavlink::istasyon::{ mv_iste, mv_ozetle };
+kullan drivers::mavlink::mesaj::{ mv_mesaj };
+kullan drivers::mavlink::kopru::{ mv_izin };
+kullan drivers::kripto::gizli_hat::{ gh_gizle };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32 };
+
+işlev ozet(no: tam32, y: Dizi<dtam8>, s: metin) -> mantıksal {
+    eşleş mv_mesaj(no,0,1,1,yanlış,y) {
+        hata(e)=>{ver yanlış;} tamam(b)=>{ver metin_esit(mv_ozetle(b),s);}
+    }
+}
+
+işlev main() -> tam32 {
+    değişken k: Dizi<sabitsüre<dtam8>> =gh_gizle(bayt_sifir(32),0,32);
+    değişken istekler: Dizi<tam32> =[0,1,24,30,33,147,-2];
+    için no: istekler {
+        eğer değil mv_izin(mv_iste(no,1,1,0,k,1),1,1) { ver 1; }
+    }
+    eğer dizi_boyut(mv_iste(76,1,1,0,k,1))!=0 veya dizi_boyut(mv_iste(0,0,1,0,k,1))!=0 { ver 2; }
+    değişken y: Dizi<dtam8> =bayt_sifir(28);
+    // struct.unpack('<III',struct.pack('<fff',0.5,-1,0.25))
+    yaz_le32(y,4,1056964608); yaz_le32(y,8,3212836864); yaz_le32(y,12,1048576000);
+    eğer değil ozet(30,y,"ATTITUDE mrad 500 -1000 250") { ver 3; }
+    yaz_le32(y,4,40); yaz_le32(y,8,4294967295); yaz_le32(y,12,12000);
+    eğer değil ozet(33,y,"GLOBAL_POSITION_INT E7 E7 mm 40 -1 12000") { ver 4; }
+    değişken v: Dizi<dtam8> =bayt_sifir(36);
+    v[35]=88;
+    eğer değil ozet(147,v,"BATARYA % 88") { ver 5; }
+    değişken t: Dizi<dtam8> =[1 olarak dtam8,65 olarak dtam8,27 olarak dtam8,10 olarak dtam8];
+    eğer değil ozet(253,t,"STATUSTEXT A??") { ver 6; }
+    ver 0;
+}

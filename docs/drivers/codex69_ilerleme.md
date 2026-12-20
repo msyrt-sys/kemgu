@@ -46,3 +46,10 @@ Seçici 13 hedef, rc=0 · 04.37
 canlılık sonrası yalnız son telemetri. İki derleyicide 1000 paketlik
 birim deneyi ve QEMU. Eşitlik sınırı kaldırılınca rc=2.
 Seçici 10 hedef, rc=0 · 04.47
+
+## 7. Yer istasyonu
+
+COM2 üzerinden istek ve COMMAND_ACK, ham izleme ve tutum, konum,
+batarya ve kaçış karakterlerinden arındırılmış durum özeti. Denetim
+karakteri alt sınırını indirince rc=6. Kullanıcı talimatı gereği ara
+tam takım bölüm 10 sonrasında.
