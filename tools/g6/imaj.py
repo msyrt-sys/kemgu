@@ -34,7 +34,10 @@ def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu', onbe
             if onbellek:
                 raise ValueError('RAM diski fiziksel önbellekle kullanılamaz')
             from ramdisk import paket
+            if ramdisk.is_dir() and anahtar.resolve().is_relative_to(ramdisk.resolve()):
+                raise ValueError('İmza anahtarı imaj dizininde olamaz')
             (w/'KEMGU.RD').write_bytes(paket(ramdisk, anahtar, surum))
+            (w/'KEMGU.RD').chmod(0o600)
             ek = f'#define KEMGU_PXE_RAM {surum}ULL\n'
         if onbellek:
             with (w/'KEMGU.KGU').open('rb') as f:

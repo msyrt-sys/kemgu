@@ -1,5 +1,6 @@
 """G6 için ham FAT32 imajı ve ayrı imzalı, son sıfırları atılmış KEMRAM1."""
 import argparse
+import os
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -123,5 +124,5 @@ if __name__ == '__main__':
     p.add_argument('imaj', type=Path)
     a = p.parse_args()
     veri = oku(a.dizin)
-    with a.imaj.open('xb') as f:
+    with os.fdopen(os.open(a.imaj, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'wb') as f:
         f.write(veri)

@@ -81,3 +81,13 @@ liste ve KGDEFTER1 başlığında oturum mührü birlikte kullanılıyor.
 ilk seçim, aynı oturum ve aynı OVMF değişkenleriyle yeniden açılışta
 ret geçti. EFI kopyasında listedeki eşleşmeyi etkisizleştirmek ikinci
 açılışı yanlış kabul ettirdi. Kayıt geri alınırsa koruma kaybolur.
+
+Seçici 6 · 2169a649 · 14 kapı · rc=0.
+
+## 7. Deney çifti
+
+gizli_ramdisk.py yalnız yeni dizinde iki rolü ayırır, 48 baytlık
+geçici PSK üretir ve başlık CRC'lerini yeniler. Test A/B ayrımını,
+FAT okumasını, imleçleri, izinleri ve üzerine yazma reddini ölçtü.
+İşaret yerine sıfırlar üreten mutasyon kırmızı. Ham imaj ve RD
+çıktısı 0600. İmza anahtarını içeren dizinin paketlenmesi yasak.
