@@ -91,7 +91,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `tests/drivers/bulanik` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/bulanik/veri` | 2 | chatgpt_kopru, u045_tavan |
 | `tests/drivers/d70` | 113 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+107) |
-| `tests/drivers/disk` | 2 | chatgpt_kopru, u045_tavan |
+| `tests/drivers/disk` | 3 | bm_x86_dayaniklilik, chatgpt_kopru, u045_tavan |
 | `tests/drivers/ekran` | 3 | bm_x86_program15, chatgpt_kopru, u045_tavan |
 | `tests/drivers/ekran/veri` | 3 | bm_x86_program15, chatgpt_kopru, u045_tavan |
 | `tests/drivers/elf` | 2 | chatgpt_kopru, u045_tavan |
