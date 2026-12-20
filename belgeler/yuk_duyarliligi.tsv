@@ -1,0 +1,17 @@
+kapi	butce_sn	yuksuz_sn	yuklu_sn	uzama_sn	yuk_duyarliligi
+calistir_arm_mcs_ilerleme	120	75.908	301.650	225.741	3.974
+calistir_bm_x86_guc	220	45.857	109.925	64.069	2.397
+calistir_bm_x86_uefi	65	34.905	96.032	61.127	2.751
+calistir_arm_smp_tlb	60	16.789	72.828	56.039	4.338
+calistir_kem_os_arm	60	23.181	72.354	49.174	3.121
+calistir_arm_smp_ipi	60	18.693	65.101	46.408	3.483
+calistir_arm_smp_kilit	60	18.839	64.815	45.976	3.440
+calistir_arm_smp_bellek	60	16.971	51.022	34.051	3.006
+calistir_bm_x86_usb_hub	122	46.013	79.666	33.654	1.731
+calistir_arm_smp_surec	60	18.182	50.273	32.091	2.765
+calistir_bm_x86_ag_udp	144	86.968	118.306	31.338	1.360
+calistir_x86_ag_dayaniklilik	300	27.168	54.125	26.956	1.992
+calistir_bm_x86_kapat	60	13.586	36.962	23.375	2.720
+calistir_bm_x86_ntp	60	19.614	36.656	17.042	1.869
+calistir_bm_x86_tcp_temel	137	31.330	40.781	9.451	1.302
+calistir_smp_mcs_test_arm	60	0.227	0.704	0.478	3.108

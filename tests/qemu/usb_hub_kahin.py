@@ -5,6 +5,7 @@ import re
 import struct
 from pathlib import Path
 
+from bekle import bekle
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, wait_for
 from duzenle_kahin import ge_ekran, ge_girdiler, tamam
@@ -81,6 +82,22 @@ def envanter(c):
     return yollar
 
 
+def port_bekle(c, yol, sinif, *, bildirim=False):
+    """Önce QEMU portunu, ardından kabuğun gördüğü tüm ağacı doğrula."""
+    beklenen = bekle(f'QEMU USB portu {yol} sınıf={sinif}', lambda: hmp_agaci(c.q),
+                     lambda agac: agac.get(yol) == sinif, surec=c.p)
+
+    def oku():
+        if bildirim:
+            ek = c.output()[len(c.expected):]
+            if ek:
+                assert ek == b'KABUK HATA USB hub port degisimi onaylanmadi\n', ek
+                c.expected += ek
+        return envanter(c)
+
+    return bekle(f'Konuk USB ağacı {beklenen}', oku, lambda agac: agac == beklenen, surec=c.p)
+
+
 def kos(w, derinlik, hizli):
     dosyalar = {} if hizli else {'dosyalar.elf':(w/'kullanici/dosyalar.elf').read_bytes()}
     usb,nvme,sata = imajlar(w,dosyalar)
@@ -111,39 +128,24 @@ def kos(w, derinlik, hizli):
             wait_for(p,lambda:c.tik()>=ilk+65)
             c.key('q',False)
         alt = '.'.join(['1']*derinlik+['4'])
-        farklar=[]
-        for ad,aygit in [('bir','usb-tablet'),('iki','usb-hub')]:
+        for ad,aygit,sinif in [('bir','usb-tablet',3),('iki','usb-hub',9)]:
             args={'driver':aygit,'id':ad,'bus':'x.0','port':alt}
             if aygit=='usb-hub': args['ports']=2
             q.call('device_add',args)
             for takili in (True,False):
                 if not takili: q.call('device_del',{'id':ad})
-                beklenen=wait_for(p,lambda: (agac if (tuple(map(int,alt.split('.'))) in (agac:=hmp_agaci(q)))==takili else None))
-                # Hub interrupt IN aralığı ve güç/sıfırlama süresi konuk saatinde geçer.
-                ilk=c.sayi('kap_lapic_tik')
-                wait_for(p,lambda:c.sayi('kap_lapic_tik')>=ilk+70)
-                # Aygıtın bildirdiği kalıcı hata da ölçüm günlüğüne girer.
-                ek=c.output()[len(c.expected):]
-                if ek:
-                    assert ek==b'KABUK HATA USB hub port degisimi onaylanmadi\n',ek
-                    c.expected+=ek
-                alinan=envanter(c)
-                if alinan!=beklenen: farklar.append((ad,takili,beklenen,alinan))
+                alinan = port_bekle(c, tuple(map(int,alt.split('.'))),
+                                    sinif if takili else None, bildirim=True)
                 print('HUB_TAK' if takili else 'HUB_CIK',ad,alinan,flush=True)
-        assert not farklar,('USB hub takma/çıkarma envanteri',farklar)
         if not hizli and derinlik==2:
             # Aynı veri diski çıkarılıp yeniden takılınca eski FAT önbelleği okunamaz.
             q.call('device_del',{'id':'bellek'})
-            ilk=c.sayi('kap_lapic_tik')
-            wait_for(p,lambda:c.sayi('kap_lapic_tik')>=ilk+70)
-            assert envanter(c)==hmp_agaci(q)
+            port_bekle(c, (1,1,2), None)
             c.run('cat '+yol+'/hub.txt',b'KABUK HATA usb bellek cikarildi\n')
             # -drive, son ön uçla birlikte silinebilir. Dosya yeni bir düğüm olarak açılır.
             q.call('blockdev-add',{'node-name':'yenidepo','driver':'raw','file':{'driver':'file','filename':str(nvme.disk)}})
             q.call('device_add',{'driver':'usb-storage','id':'depo2','bus':'x.0','port':'1.1.2','drive':'yenidepo'})
-            ilk=c.sayi('kap_lapic_tik')
-            wait_for(p,lambda:c.sayi('kap_lapic_tik')>=ilk+70)
-            assert envanter(c)==hmp_agaci(q)
+            port_bekle(c, (1,1,2), 8)
             c.run('cat /diskler/usb1p1/hub.txt',b'hub verisi\n')
             # Aynı port bu kez farklı baytlar içeren bağımsız bir ortam alır.
             kaldir(c,'depo2')
@@ -156,8 +158,7 @@ def kos(w, derinlik, hizli):
             q.call('blockdev-add',{'node-name':'ikincidepo','driver':'raw',
                     'file':{'driver':'file','filename':str(ortam)}})
             q.call('device_add',{'driver':'usb-storage','id':'depo3','bus':'x.0','port':'1.1.2','drive':'ikincidepo'})
-            yuva_bekle(c)
-            assert envanter(c)==hmp_agaci(q) and hmp_agaci(q)[(1,1,2)]==8
+            port_bekle(c, (1,1,2), 8)
             c.run('cat /diskler/usb2p1/yeni.txt',b'ikinci ortam\n')
             c.run('cat /diskler/usb2p1/hub.txt',b'HATA bulunamadi\n')
             c.run('echo klavye ayni',b'klavye ayni\n')

@@ -153,7 +153,8 @@ def kos(kok):
         print('USB_CIK 4 yeniden takılan klavyeden komut',flush=True)
 
         q.call('device_add', {'driver':'usb-mouse','id':'fare2','bus':'x.0','port':'1.3'})
-        yuva_bekle(c)
+        wait_for(p, lambda: hmp_agaci(q).get((1,3)) == 3 and
+                 struct.unpack('<i', c.mem(c.symbols['bh_fare_indeks'], 4))[0] >= 0)
         assert agac()[(1,3)]==3
         ofs = ser.stat().st_size
         c.input('calistir /ev/bin/usbfd.elf')

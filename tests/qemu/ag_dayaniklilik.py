@@ -3,7 +3,6 @@ from pathlib import Path
 import os
 import struct
 import sys
-import time
 
 from ag_arac_kahin import komut
 from ag_es import ES_IP, KONUK_IP
@@ -56,13 +55,15 @@ def kos(w,model):
             c.input('indir http://192.0.2.1:8016/veri.bin /ev/bag.txt')
             wait_for(p,lambda:'/veri.bin' in istek)
             q.call('set_link',{'name':'nic','up':False})
+            hat.yeniden.clear()
             if not usbmu:
                 wait_for(p,lambda:kira()==0,seconds=5)
-            time.sleep(.5)
-            q.call('set_link',{'name':'nic','up':True})
             def bitti():
                 data=ser.read_bytes()[bas:]
                 return data if data.endswith(b'KABUK_HAZIR\n') else None
+            # Taşıyıcı kaybı işlemi bitirir veya yerel eş yanıtsız veriyi tekrar yollar.
+            wait_for(p,lambda:hat.yeniden.is_set() or bitti(),seconds=5)
+            q.call('set_link',{'name':'nic','up':True})
             cik=wait_for(p,bitti,seconds=45)
             assert b'indir tamam' in cik or b'indir hata' in cik or b'indir:' in cik,cik
             if usbmu:

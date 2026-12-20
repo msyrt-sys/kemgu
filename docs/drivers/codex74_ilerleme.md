@@ -68,3 +68,27 @@ Seksen konuk tıkı yerine QMP portu ve gerçek konuk seçimi bekleniyor. PS/2 h
 
 - TCG konuk oranı ilk 12 turda üç kez 75 Hz altındaydı (67,02 / 70,78 / 74,30). Göreli TVAL her kesmede yeniden kuruluyor. Yalnız TCG oran deneyini sanal komut saatine aldım. shift=3 ile ikinci 50 kesme 5 saniyeye sığmadı. shift=8 ile 8 grup turu + 12 ek tur geçti. KVM ve duman değişmedi. 100 Hz imajları TCG'de 99,87–99,88 Hz, 50 Hz mutasyonu iki derleyicide yükte de yüksüz de 49,97 Hz ve rc 1.
 - TCP 40/40 eşit. USB 20/20 sıcak ELF önbelleğiyle geçti, soğuk hazırlık süresi için garanti yok. SMP 20/20 doğru, tarama kipinde 15/20 hız eşiği dışı. Arka plan dahil son grup bitiş yükleri 36,9–40,9, taban 19,7–42,1. Bunlar hız karşılaştırması değil. Deneyler en uzun 449 sn, 15 günlükte tüm PID'ler toplandı. Sayaç kontrolünü silme mutasyonu `test_sessiz_kirmizi` ile rc 2, geri alma 9/9.
+- Seçici tabanı `a0385062`, 4 kapı rc 0.
+
+## 9. Süreler ve beklemeler
+
+- `test/olcum/` yalnız üç örnek bütçe ve dört örnek kapı içeriyor. Sabit kaydı birim testinde kullandım. Gerçek ölçüm için aynı 15 hedefi ve iki bağımlılığı `make -k -j4 --output-sync=target ZAMAN_KAYDI=...` ile iki kez çalıştırdım. Yapay yüksüz 17/17, kilitli paralel 16/17. 17.34–17.41, 434,78 sn, 20 işçi toplandı. Süre bütçeleri değişmedi. İlk on aşağıda, tam eşleşme ve çarpanlar `belgeler/yuk_duyarliligi.tsv` içinde. Bu sıralama yalnız örneklem için geçerli.
+
+| Kapı | Yüksüz sn | Yüklü sn | Fark sn |
+|---|---:|---:|---:|
+| arm_mcs_ilerleme | 75,908 | 301,650 | 225,741 |
+| bm_x86_guc | 45,857 | 109,925 | 64,069 |
+| bm_x86_uefi | 34,905 | 96,032 | 61,127 |
+| arm_smp_tlb | 16,789 | 72,828 | 56,039 |
+| kem_os_arm | 23,181 | 72,354 | 49,174 |
+| arm_smp_ipi | 18,693 | 65,101 | 46,408 |
+| arm_smp_kilit | 18,839 | 64,815 | 45,976 |
+| arm_smp_bellek | 16,971 | 51,022 | 34,051 |
+| bm_x86_usb_hub | 46,013 | 79,666 | 33,654 |
+| arm_smp_surec | 18,182 | 50,273 | 32,091 |
+
+- Sabit uyku veya kısa sınır taşıyan 218 çağrının 15'i uyku. Kesinti deneyinde yarım saniye yerine eşin yeniden iletimi veya seri istem bekleniyor. Hub, bellek ve farede beş sabit tık beklemesi QMP ve konuk koşullarına bağlandı. Yeni dökümde 14 uyku ve 204 kısa sınır var. Gecikme girdileri ve yoklama aralıkları korunuyor.
+- Yük çarpanını ters çevirme mutasyonu rc 2, geri alma 10/10. Kayıtlar birleştirilirken iki taraftan herhangi birinde başarısız kapı sıralamaya girmiyor.
+- Eşzamanlı iki dizinde eski → yeni saniye, ağ kesintisi 48,395 → 47,866, hub 76,226 → 70,074, çıkar/tak 60,638 → 57,355. Ortak eşin ikinci tüketicisi USB ağ 98,375 → 98,445 (+0,07). Tek çift ölçüm, gürültü sınırı bilinmiyor. Dört kapı da C ve self ile geçti. Son denetimde QEMU portunda takılan aygıtın sınıfını da açıkça istedim.
+- Yüklü `arm_smp_asiri` 9/20. turda konuğun 12 saniyelik sınırında kaldı. 14.460 yazım, kayıp 0. Yüksüz tek başına 3/3 geçti, 60/60 tur 16.384 yazım ve kayıp 0. Ayrıntılar bulgularda.
+- Tablet için sınıf 3 yerine 8 beklenince QMP 1.4 portunda iki derleyicide de rc 2. Geri alınca iki derinlikte dört USB_HUB OK. Süre bütçesi ve seçici testleri rc 0.

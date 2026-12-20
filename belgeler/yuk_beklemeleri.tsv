@@ -1,0 +1,219 @@
+dosya:satır	işlev	çağrı	saniye	beklenen
+tests/drivers/ag/dalga37_openssh_qemu.py:115	sshd	sleep	0.02	Yerel sunucunun hazır olma yoklaması
+tests/drivers/ag/dalga37_sil_qemu.py:70	denetle	wait_for	5	bekleyen_kok
+tests/drivers/ag/dalga37_tani_qemu.py:93	kos	result	5	İş sonucu es.result
+tests/drivers/ag/dalga37_tani_qemu.py:107	kos	result	5	İş sonucu es.result
+tests/drivers/ag/dalga37_yon_qemu.py:136	kos	create_connection	2	Yerel soket işlemi socket.create_connection
+tests/drivers/ag/dalga37_yon_qemu.py:137	kos	settimeout	2	Yerel soket işlemi dis.settimeout
+tests/drivers/ag/dalga39_https_olcum.py:121	sunucu	sleep	0.02	Yerel sunucu açılış yoklaması
+tests/drivers/ag/dalga39_https_qemu.py:40	handle	settimeout	5	Yerel soket işlemi self.request.settimeout
+tests/drivers/ag/dalga39_tls_keyupdate_qemu.py:51	kos	wait_for	5	lambda: sunucu.olculen or sunucu.hatalar
+tests/drivers/ag/dalga39_tls_negatif_qemu.py:91	main	wait_for	5	lambda: kip in s.olculen or s.hatalar
+tests/drivers/ag/dalga39_tls_qemu.py:132	main	sleep	0.02	Yerel sunucu açılış yoklaması
+tests/drivers/ag/dalga44_bag_qemu.py:57	deney	settimeout	5	Yerel soket işlemi bag.settimeout
+tests/drivers/ag/dhcp_kira.py:27	es_kos	al	0.1	Gelen paket es.al
+tests/drivers/ag/rota_qmp.py:40	es_cevap	al	5	Gelen paket es.al
+tests/drivers/dalga23_yuk.py:97	olc	wait	0.2	Olay veya süreç sonu dur.wait
+tests/drivers/disk/dalga41_bosta_qemu.py:74	izle	sleep	min(5, max(0, hedef - time.monotonic()))	Boşta ölçüm örnek aralığı
+tests/drivers/disk/dalga52_zamanli_yedek.py:90	kos	wait	5	Olay veya süreç sonu p.wait
+tests/drivers/ekran/dalga36_vt_kahin.py:43	kemgu	check_output	5	Alt süreç [str(ikili)]
+tests/drivers/ekran/dalga36_vt_kahin.py:62	tmux	sleep	0.02	tmux ekranı yoklaması
+tests/drivers/fs/dalga49_fsck_acilis.py:70	bildirim_dene	wait	5	Olay veya süreç sonu p.wait
+tests/drivers/fs/guckes_kahin.py:132	kes	wait	5	Olay veya süreç sonu p.wait
+tests/drivers/ses/dalga44_kayit_qemu.py:87	deney	wait	5	Olay veya süreç sonu p.wait
+tests/drivers/ses/dalga65.py:80	deney	komut	3	c.komut('ses dur', sure=3)
+tests/drivers/ses/dalga65.py:208	hata_deneyi	komut	5	c.komut(f'ses ton 500 {ms}', sure=5)
+tests/drivers/ses/dalga65.py:211	hata_deneyi	komut	5	c.komut('ses ton 500 400', sure=5)
+tests/drivers/uart/dalga36_ag_acilis_qemu.py:53	tftp_kahin	settimeout	3	Yerel soket işlemi bag.settimeout
+tests/drivers/uart/dalga36_ag_acilis_qemu.py:74	http_kahin	HTTPConnection	5	Yerel soket işlemi HTTPConnection
+tests/drivers/uart/dalga36_donanim_paket.py:71	kos	wait	5	Olay veya süreç sonu sun.wait
+tests/drivers/uart/dalga36_guc_qemu.py:29	deney	bekle	5	'Sistem kapatılıyor.\n'.encode()
+tests/drivers/uart/dalga36_seri_qemu.py:121	denetle	wait	5	Olay veya süreç sonu surec.wait
+tests/drivers/uart/dalga44_donanim_qemu.py:85	deney	wait	5	Olay veya süreç sonu p.wait
+tests/drivers/uart/dalga44_psci_qemu.py:30	deney	wait	5	Olay veya süreç sonu c.surec.wait
+tests/drivers/uart/dalga44_usb_qemu.py:80	deney	wait	5	Olay veya süreç sonu p.wait
+tests/drivers/uart/dalga58_pxe.py:127	deney	bekle	5	red[3:]
+tests/drivers/uart/dalga59_sol.py:17	sun	settimeout	4	Yerel soket işlemi s.settimeout
+tests/drivers/uart/dalga59_sol.py:67	sun	settimeout	3.4	Yerel soket işlemi s.settimeout
+tests/drivers/uart/dalga59_sol.py:119	test_ret	create_connection	5	Yerel soket işlemi socket.create_connection
+tests/drivers/uart/dalga59_sol.py:129	test_nabizsiz	create_connection	5	Yerel soket işlemi socket.create_connection
+tests/qemu/ag_arac_es.py:29	tel	al	0.1	Gelen paket hat.al
+tests/qemu/ag_arac_es.py:72	kos	get	3	Kuyruk verisi udp_yanit.get
+tests/qemu/ag_arac_es.py:79	kos	get	3	Kuyruk verisi tcp_gelen.get
+tests/qemu/ag_arac_es.py:87	kos	get	4	Kuyruk verisi tcp_gelen.get
+tests/qemu/ag_arac_es.py:93	kos	wait_for	4	lambda: b'KABUK_HAZIR\n' in seri.read_bytes()[ilk:]
+tests/qemu/ag_arac_es.py:98	kos	join	3	İşçi sonu t.join
+tests/qemu/ag_arac_kahin.py:44	dinleyici_bekle	wait_for	5	dinliyor
+tests/qemu/ag_arac_kahin.py:57	tcp_es	settimeout	3	Yerel soket işlemi conn.settimeout
+tests/qemu/ag_arac_kahin.py:109	kos	result	5	İş sonucu sunucu.result
+tests/qemu/ag_arac_kahin.py:112	kos	result	3	İş sonucu yank.result
+tests/qemu/ag_arac_kahin.py:135	kos	wait_for	5	lambda: b'yerelveri\n' in seri.read_bytes()[ilk:]
+tests/qemu/ag_arac_kahin.py:141	kos	wait_for	5	dinleyici_bitti
+tests/qemu/ag_dayaniklilik.py:60	kos	wait_for	5	lambda: kira() == 0
+tests/qemu/ag_dayaniklilik.py:65	kos	wait_for	5	lambda: hat.yeniden.is_set() or bitti()
+tests/qemu/ag_dns_kahin.py:46	kos	settimeout	2	Yerel soket işlemi soket.settimeout
+tests/qemu/ag_dns_kahin.py:66	tel	al	0.1	Gelen paket es.al
+tests/qemu/ag_es_test.py:101	firmware	al	0.5	Gelen paket es.al
+tests/qemu/ag_es_test.py:118	firmware	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/ag_es_test.py:127	firmware	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/ag_gercek_sinir.py:87	al	wait_for	3	lambda: c.sayi('ag_rx_sayi') >= alinan
+tests/qemu/ag_http_ham_es.py:24	tam_paketi_sina	wait	3	Olay veya süreç sonu self.tam_yanit.wait
+tests/qemu/ag_http_ham_es.py:110	calis	al	0.04	Gelen paket hat.al
+tests/qemu/ag_http_kahin.py:181	python_http	wait	5	Olay veya süreç sonu surec.wait
+tests/qemu/ag_http_kahin.py:184	python_http	wait	5	Olay veya süreç sonu surec.wait
+tests/qemu/ag_http_kahin.py:578	send	wait_for	5	lambda: satir in pcap.read_bytes()
+tests/qemu/ag_l3_kahin.py:113	yansit	al	0.1	Gelen paket es.al
+tests/qemu/ag_ntp_kahin.py:35	dinle	al	0.08	Gelen paket hat.al
+tests/qemu/ag_ntp_kahin.py:45	dinle	sleep	0.15	NTP yanıt gecikmesi girdisi
+tests/qemu/ag_ntp_kahin.py:92	kos	join	3	İşçi sonu t.join
+tests/qemu/ag_paket_kahin.py:155	kos	wait_for	5	lambda: seri.read_bytes()[ilk:] == beklenen
+tests/qemu/ag_parca_kahin.py:57	yolla	wait_for	3	lambda: c.sayi('ag_rx_sayi') >= once
+tests/qemu/ag_parca_kahin.py:88	kos	wait_for	3	lambda: c.sayi('ag_rx_sayi') >= once + 1
+tests/qemu/ag_saglamlik_tel.py:105	baglanti	al	0.45	Gelen paket es.al
+tests/qemu/ag_saglamlik_tel.py:124	baglanti	sleep	0.45	Yeniden iletim için geciktirilen ACK
+tests/qemu/ag_saglamlik_tel.py:209	kos	al	3	Gelen paket es.al
+tests/qemu/ag_tcp_kahin.py:131	kos	al	3	Gelen paket hat.al
+tests/qemu/ag_tcp_kayip.py:178	kos	al	4	Gelen paket hat.al
+tests/qemu/ag_tcp_secenek.py:74	secenek	al	1.5	Gelen paket es.al
+tests/qemu/ag_tcp_secenek.py:87	secenek	al	1.5	Gelen paket es.al
+tests/qemu/ag_tcp_secenek.py:93	secenek	al	1.5	Gelen paket es.al
+tests/qemu/ag_tcp_secenek.py:97	secenek	al	1.5	Gelen paket es.al
+tests/qemu/ag_tcp_secenek.py:101	secenek	al	2.5	Gelen paket es.al
+tests/qemu/ag_tcp_secenek.py:103	secenek	wait_for	3	lambda: c.sayi('ag_tcp_rst') == 1 and c.sayi('ag_tcp_yoklama') == 3
+tests/qemu/ag_tcp_secenek.py:226	toplu_onay	al	3	Gelen paket hat.al
+tests/qemu/ag_tcp_secenek.py:282	kos	al	3	Gelen paket hat.al
+tests/qemu/ag_tftp_kahin.py:118	tel	al	0.1	Gelen paket hat.al
+tests/qemu/ag_tftp_kahin.py:152	tftp	join	3	İşçi sonu isci.join
+tests/qemu/ag_tftp_kahin.py:193	teshis	communicate	5	Süreç çıktısı alici.communicate
+tests/qemu/ag_tftp_kahin.py:209	teshis	wait_for	5	lambda: b'HATA teshis ag yok\nKABUK_HAZIR\n' in seri.read_bytes()[ilk:]
+tests/qemu/ag_udp_kahin.py:41	tel	al	0.1	Gelen paket es.al
+tests/qemu/ag_udp_kahin.py:126	kos	wait_for	3	lambda: icmp or hata
+tests/qemu/ag_udp_kahin.py:132	kos	wait_for	3	lambda: gelen or hata
+tests/qemu/ag_udp_kahin.py:154	kos	wait_for	5	lambda: any((k == 'nak' for k, _ in olay))
+tests/qemu/arm_fat_kahin.py:59	qemu	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/arm_ipi_kahin.py:34	dene	bekle	2	'her CPU kendi duruş kesmesini işledi'
+tests/qemu/arm_ipi_kahin.py:43	dene	bekle	2	'duruş sonrası on PPI dönemi'
+tests/qemu/arm_mcs_kahin.py:77	dene	sleep	0.012	Seri başarı ve sayaç yoklaması
+tests/qemu/arm_omur_kahin.py:31	handle	settimeout	3	Yerel soket işlemi self.request.settimeout
+tests/qemu/arm_omur_kahin.py:74	kos	bekle	3	'yerel TCP eşinde FIN'
+tests/qemu/arm_saglamlik_kahin.py:31	dene	bekle	1.5	'Bütün çekirdekler panikte durdu'
+tests/qemu/arm_saglamlik_kahin.py:34	dene	bekle	0.5	'Duran ve ilerleyen CPU ayrımı'
+tests/qemu/arm_saglamlik_kahin.py:42	dene	bekle	2	'On timer periyodu'
+tests/qemu/arm_smp_kahin.py:108	tik_oranlari	bekle	5	'her CPU üzerinde 50 PPI'
+tests/qemu/arm_zaman_kahin.py:45	olc	bekle	5	'QMP 50 zamanlayıcı kesmesi'
+tests/qemu/bekle.py:33	bekle	sleep	min(aralik, kalan)	Koşulun sonraki yoklaması
+tests/qemu/bekle.py:79	tik_bekle	bekle	5	f'konuk tik sayacı {ilk}+{adet}'
+tests/qemu/belge15_kahin.py:54	kos	al	3	Gelen paket es.al
+tests/qemu/bm_kabuk.py:115	boot	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/bm_uefi.py:140	boot	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga12_kahin.py:360	shutdown	wait	5	Olay veya süreç sonu self.p.wait
+tests/qemu/dalga12_kahin.py:433	run	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga12_kahin.py:518	write_matrix	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga12_kahin.py:545	interrupted	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga12_kahin.py:554	interrupted	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga12_kahin.py:614	prove	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga27_arm_ag_kahin.py:116	tel	al	0.05	Gelen paket es.al
+tests/qemu/dalga27_tcp32_kahin.py:44	konuk	wait_for	5	lambda: aktif() == i + 1
+tests/qemu/dalga27_tcp32_kahin.py:58	konuk	create_connection	5	Yerel soket işlemi socket.create_connection
+tests/qemu/dalga28_arm_izleme_kahin.py:35	tel	al	0.05	Gelen paket es.al
+tests/qemu/dalga29_arm_ag_kahin.py:34	paket	get	2	Kuyruk verisi kuyruk.get
+tests/qemu/dalga29_arm_ag_kahin.py:55	tel	al	0.05	Gelen paket es.al
+tests/qemu/dalga29_arm_ag_kahin.py:99	baglantilar	bekle	2	'ARM TCP RST sonrası dinleyiciler'
+tests/qemu/dalga29_ipv6_kahin.py:92	slaac	wait_for	5	lambda: onek_durumu(aday)
+tests/qemu/dalga29_ipv6_kahin.py:96	slaac	wait_for	5	lambda: onek_durumu(bytes(16))
+tests/qemu/dalga29_ipv6_kahin.py:104	slaac	wait_for	5	lambda: onek_durumu(adres)
+tests/qemu/dalga29_ipv6_kahin.py:105	slaac	wait_for	5	lambda: int.from_bytes(c.mem(c.symbols['ag_ip6_aday_son'], 8), 'little') == 0
+tests/qemu/dalga30_arm6_kahin.py:70	tel	al	0.05	Gelen paket hat.al
+tests/qemu/dalga30_arm6_kahin.py:117	kos	wait	1.1	Olay veya süreç sonu dur.wait
+tests/qemu/dalga30_arm6_kahin.py:126	kos	bekle	4	'ARM SLAAC DAD'
+tests/qemu/dalga30_dhcp_kahin.py:84	yanit	al	5	Gelen paket es.al
+tests/qemu/dalga30_dhcp_kahin.py:130	dnsmasq_es	wait_for	5	lambda: '192.0.2.40' in lease.read_text(encoding='ascii')
+tests/qemu/dalga30_dns_kahin.py:32	sorgu	al	5	Gelen paket es.al
+tests/qemu/dalga30_pano_kahin.py:24	komut_bitis	wait_for	5	lambda: x if (x := c.output()[len(c.expected):]).endswith(istem) else None
+tests/qemu/dalga31_izin_olcum_kahin.py:69	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga31_parola_kahin.py:50	kos	sleep	max(0, 31 - (monotonic() - kilit))	Kilit süresinin dolması
+tests/qemu/dalga32_arm_tcp_kahin.py:54	birak	wait_for	3	lambda: c.komut('ag tcp liste') == b'TCP baglanti yok\n'
+tests/qemu/dalga32_arm_tcp_kahin.py:61	reno	wait_for	0.7	oku
+tests/qemu/dalga32_arm_tcp_kahin.py:216	buyuk	wait_for	3	lambda: c.komut('ag tcp liste') == b'TCP baglanti yok\n'
+tests/qemu/dalga32_tcp_kucuk_kahin.py:37	birak	wait_for	3	lambda: self.c.sayi('ag_tcp_etkin') == 0
+tests/qemu/dalga32_tcp_kucuk_kahin.py:68	gecikmeli	al	0.009	Gelen paket t.al
+tests/qemu/dalga32_tcp_kucuk_kahin.py:88	kos	al	3	Gelen paket hat.al
+tests/qemu/dalga33_arm_masaustu_kahin.py:34	gozle	bekle	5	ad
+tests/qemu/dalga33_pencere_kahin.py:136	git	bekle	4	f'Fare {a}: {mevcut + fark}'
+tests/qemu/dalga33_pencere_kahin.py:225	acpi_guc_dugmesi	wait	5	Olay veya süreç sonu c.p.wait
+tests/qemu/dalga34_arm_medya_kahin.py:66	grafik	al	4	Gelen paket es.al
+tests/qemu/dalga34_arm_medya_kahin.py:78	grafik	bekle	3	'ARM tablet imleci'
+tests/qemu/dalga35_arm_omur_kahin.py:82	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga35_dns_kahin.py:41	handle	settimeout	4	Yerel soket işlemi self.request.settimeout
+tests/qemu/dalga35_gezgin_kahin.py:139	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga35_resim_kahin.py:86	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga42_masaustu_kahin.py:111	ps2_bekle	bekle	4	sembol
+tests/qemu/dalga42_masaustu_kahin.py:157	pencere_islemleri	bekle	5	'Çift tıklama aralığı doldu'
+tests/qemu/dalga42_masaustu_kahin.py:275	komut	bekle	3	'Seri tuş yankısı'
+tests/qemu/dalga42_masaustu_kahin.py:522	duvar_kos	bekle	5	'Simge çift tıklama aralığı doldu'
+tests/qemu/dalga42_masaustu_kahin.py:827	surukle_kos	bekle	5	'Dosya çift tıklama aralığı doldu'
+tests/qemu/dalga42_masaustu_kahin.py:862	seri_komut	bekle	3	'Seri tuş yankısı'
+tests/qemu/dalga42_saglam_kahin.py:85	masa_bellek	sleep	0.05	Masaüstü giriş beklemesi veya olay aralığı
+tests/qemu/dalga42_saglam_kahin.py:153	dene	sleep	0.25	Masaüstü giriş beklemesi veya olay aralığı
+tests/qemu/dalga43_masaustu.py:1049	duzenle_kapanis_kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga43_masaustu.py:1567	muzik_kos	uygulama_hucre	2	uygulama_hucre(c, 72, 92, 'calm', satirlar=5, sure=2)
+tests/qemu/dalga43_masaustu.py:1607	goruntu_alma_kos	bekle	3	'Ekran görüntüsü için RTC saniye sınırı'
+tests/qemu/dalga43_masaustu.py:1805	sayfalarda_ara	uygulama_hucre	0.5	uygulama_hucre(c, 88, 100, metin, satirlar=20, sure=0.5)
+tests/qemu/dalga43_masaustu.py:1897	olcekli_profil_kos	bekle	3	'Sürükleme başlamadan sunumun durulması'
+tests/qemu/dalga43_profil.py:66	kare	bekle	3	'QMP kare profili'
+tests/qemu/dalga43_yuk.py:212	yuk	sleep	max(0, sinir - monotonic())	Deney zaman çizelgesi
+tests/qemu/dalga46_acilis_menu.py:40	ana	wait_for	5	lambda: b'KEMGU EFI KIP' in ser.read_bytes()
+tests/qemu/dalga46_gunluk_uygulama.py:53	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga46_log_duzey.py:29	ana	settimeout	0.7	Yerel soket işlemi alici.settimeout
+tests/qemu/dalga46_m900.py:33	dene	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga46_sol.py:53	dene	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga46_udp_gunluk.py:40	ana	settimeout	0.6	Yerel soket işlemi alici.settimeout
+tests/qemu/dalga47_dayanik.py:120	yurut	sleep	min(durak, max(0, sure - (monotonic() - bas)))	Dayanıklılık örnek aralığı
+tests/qemu/dalga47_guc.py:39	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga47_guc.py:46	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga47_guc.py:68	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga47_karart.py:49	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga47_saat.py:27	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga48_duzenle.py:55	kare	bekle	3	'Düzenleyici karesi'
+tests/qemu/dalga50_oturum.py:73	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga50_oturum.py:114	tercih_kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga50_oturum.py:125	tercih_kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga51_acpi.py:82	dene	bekle	3	'MWAIT bekleme artışı'
+tests/qemu/dalga51_acpi.py:94	dene	bekle	3	'Üç AP aynı anda HLT'
+tests/qemu/dalga51_guc_ayari.py:83	dene	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga51_guc_ayari.py:101	dene	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga52_arama.py:64	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga52_arm_token.py:100	kos	bekle	3	ad + ' çıkış kodu'
+tests/qemu/dalga52_baslangic.py:64	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga52_son_dosyalar.py:72	kos	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga53_arm_llvm.py:101	kos	bekle	3	ad + ' çıkış kodu'
+tests/qemu/dalga54_menu.py:62	dene	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga54_solmenu.py:48	dene	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/dalga55_korpus.py:28	konak	run	5	Alt süreç [exe]
+tests/qemu/dalga56_sinir.py:55	konak_panik	run	5	Alt süreç [exe]
+tests/qemu/dalga68.py:382	hizmet	al	0.1	Gelen paket es.al
+tests/qemu/dalga68.py:490	kesinti	wait_for	5	lambda: kira() == 0 and c.sayi('ag_tcp_rst') == once + 1
+tests/qemu/dalga68.py:509	kesinti	wait_for	5	lambda: c.sayi('ag_tcp_rst') == once + 1
+tests/qemu/dalga68.py:530	yari_acik	wait_for	4	lambda: tcp[i] if len(tcp) > i else None
+tests/qemu/dalga68.py:536	yari_acik	wait_for	4	lambda: c.sayi('ag_tcp_rst') == hata + 1
+tests/qemu/e1000_kahin.py:103	kos	wait_for	3	lambda: c.sayi('ag_rx_sayi') == once + i + 1
+tests/qemu/e1000_kahin.py:108	kos	wait_for	3	lambda: int.from_bytes(c.mem(irq, 8), 'little') > rx_once
+tests/qemu/gop_konsol_kahin.py:124	ramfb	settimeout	5	Yerel soket işlemi sock.settimeout
+tests/qemu/guc_kahin.py:58	denetle	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/kabuk21_kahin.py:110	kos	wait_for	5	lambda: c.mem(kayit + 56, 8) == bytes(8)
+tests/qemu/kaynak14_kahin.py:48	cocuk	wait_for	5	basladi
+tests/qemu/m900_usb_imaj.py:79	acilisi_dogrula	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/okuyucu63.py:20	handle	settimeout	5	Yerel soket işlemi self.request.settimeout
+tests/qemu/pc21_matris.py:71	hucre	wait	5	Olay veya süreç sonu p.wait
+tests/qemu/ps2_irq_kahin.py:40	ekran	kosul_bekle	5	'PS/2 ekranı'
+tests/qemu/ps2_irq_kahin.py:63	burst	kosul_bekle	3	'IRQ1 hızlı tuş tüketimi'
+tests/qemu/ps2_irq_kahin.py:73	denetle	kosul_bekle	3	'PS/2 halka boş'
+tests/qemu/rpi.py:88	acilis	bekle	3	'CNTV PPI'
+tests/qemu/rpi.py:130	acilis	bekle	4	'Pi DTB tanısı'
+tests/qemu/smp_kahin.py:382	ipi	bekle	3	'IPI seri özeti'
+tests/qemu/smp_kahin.py:401	ipi	bekle	3	'durdur IPI ardından CLI/HLT'
+tests/qemu/smp_kahin.py:488	bellek_stresi	bekle	3	'bellek son işareti'
+tests/qemu/smp_saglamlik_kahin.py:57	panik	bekle	5	"""tüm vCPU'lar CLI ve HLT"""
+tests/qemu/uefi_kabuk_kahin.py:46	ekran	bekle	5	f'UEFI ekranı {girdi!r}'
+tests/qemu/usb_harness.py:99	qemu_kos	wait	2	Olay veya süreç sonu p.wait
+tests/qemu/v1_kahin.py:41	kos	wait	5	Olay veya süreç sonu c.p.wait
