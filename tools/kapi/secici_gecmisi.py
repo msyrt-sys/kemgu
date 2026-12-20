@@ -7,7 +7,7 @@ import sys
 import tarfile
 from pathlib import Path
 
-from kapi_haritasi import KOK, TABLO, kaynak_grafi
+from kapi_haritasi import KOK, harita_oku, kaynak_grafi
 from kapi_secici import TAM, git, kurallari_oku, sec, yollar
 from make_tarifleri import onkosul_agaci, tarifleri_oku
 
@@ -42,7 +42,7 @@ def main():
         .decode()
         .strip()
     )
-    kurallar = kurallari_oku(TABLO.read_text(encoding="utf-8"))
+    kurallar = kurallari_oku(harita_oku())
     surumler = git(KOK, "rev-list", f"--max-count={a.adet}", bas).decode().splitlines()
     print("| Commit | Dosya | Seçim | Değişikliğe bağlı QEMU kapısı | Eksik |")
     print("|---|---:|---|---:|---:|")

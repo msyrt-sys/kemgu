@@ -1,0 +1,5 @@
+# Dalga 69: MAVLink. Ortak protokolün davranış testleri ağ köprüsünün *_test.kem kümesindedir.
+# MAVLink tel biçiminin bağımsız vektörlerini köprü, kabuk bağlantısını iki mimari ölçer.
+drivers/mavlink/*.kem	calistir_chatgpt_kopru calistir_u045_tavan calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/mavlink/*	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/ag/mavlink_*	calistir_chatgpt_kopru

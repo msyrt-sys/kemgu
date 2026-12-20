@@ -1,0 +1,3 @@
+test/arayuz/*.kem	calistir_arayuz calistir_u045_tavan
+test/arayuz/*	calistir_arayuz
+test/arayuz_harness.sh	calistir_arayuz

@@ -1,0 +1,15 @@
+# Dalga 54–61. IR kâhinlerini boru ve ARM ağ, uygulama testlerini köprü çalıştırır.
+docs/drivers/dalga5[458]_ekranlar/*.png	calistir_belge_kapisi
+test/kullanici/parcalar/ir_*.kem	calistir_bm_x86_boru calistir_kem_os_arm_ag
+test/kullanici/ir_kesir.c	calistir_bm_x86_boru calistir_kem_os_arm_ag
+runtime/mimari/arm64/kullanici/ir_calisma.kem	calistir_kem_os_arm_ag
+runtime/mimari/x86_64/kullanici/ir_calisma.kem	calistir_bm_x86_boru
+tests/qemu/ir_calisma.py	calistir_bm_x86_boru calistir_kem_os_arm_ag
+tests/qemu/dalga54_arm.py	calistir_kem_os_arm_ag
+tests/qemu/dalga54_elf.py	calistir_bm_x86_boru
+tests/qemu/dalga54_model.py	calistir_bm_x86_pci16 calistir_chatgpt_kopru
+tests/qemu/dalga54_*.py	calistir_bm_x86_pci16 calistir_x86_acilis_kaydi
+tests/drivers/dalga54.sh	calistir_bm_x86_pci16 calistir_kem_os_arm_ag calistir_bm_x86_boru
+tests/qemu/dalga55_usb.py	calistir_x86_usb_matris calistir_bm_x86_usb
+tests/qemu/dalga5[567]_*.py	calistir_bm_x86_boru calistir_kem_os_arm_ag
+tools/codex/dalga5[56]_*.py	calistir_bm_x86_boru calistir_kem_os_arm_ag

@@ -15,7 +15,7 @@ KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "test"))
 from cekirdek_modulleri import dogrudan_moduller
 
-TABLO = KOK / "test/kapi_haritasi.tsv"
+DIZIN_HARITA = KOK / "test/kapi_haritasi.d"
 SURUCU_TABLOSU = Path(__file__).with_name("surucu_kapilari.tsv")
 # Kabuğun ve Python'un yer tutucuları dosya deseni olarak genişletilir. Böylece
 # örneğin {MODE}_qtest.kem bütün olası kipleri kapsar.
@@ -149,11 +149,27 @@ def surucu_kapilari(kok, tuketici):
     return sonuc
 
 
-def harita_oku():
-    sabit, ayir, _ = TABLO.read_text(encoding="utf-8").partition(SURUCU_BASLIGI + "\n")
-    if not ayir:
-        raise ValueError("Tabloda sürücü bölümü bulunamadı")
-    return sabit + ayir + SURUCU_TABLOSU.read_text(encoding="utf-8")
+def harita_oku(dizin=DIZIN_HARITA, surucu=SURUCU_TABLOSU):
+    # İlk eşleşme kazanır. Dosya adı sırası, ardından dosya içi sıra korunur.
+    parcalar = sorted(dizin.glob("*.tsv"), key=lambda p: p.name)
+    if not parcalar:
+        raise ValueError(f"Kapı haritası boş: {dizin}")
+    konumlar = {}
+    satirlar = []
+    for yol in [*parcalar, surucu]:
+        if yol == surucu:
+            satirlar.append(SURUCU_BASLIGI)
+        for no, satir in enumerate(yol.read_text(encoding="utf-8").splitlines(), 1):
+            if satir == SURUCU_BASLIGI:
+                raise ValueError(f"{yol}:{no} ayrılmış sürücü başlığı")
+            if satir and not satir.startswith("#"):
+                desen = satir.partition("\t")[0]
+                konum = f"{yol}:{no}"
+                if desen in konumlar:
+                    raise ValueError(f"Çift desen {desen}: {konumlar[desen]} ve {konum}")
+                konumlar[desen] = konum
+            satirlar.append(satir)
+    return "\n".join(satirlar) + "\n"
 
 
 def harita_metni(alanlar, metin):
@@ -173,7 +189,7 @@ if __name__ == "__main__":
     p.add_argument("--yaz", action="store_true")
     a = p.parse_args()
     metin = harita_metni(
-        surucu_kapilari(KOK, kaynak_grafi(KOK)), TABLO.read_text(encoding="utf-8")
+        surucu_kapilari(KOK, kaynak_grafi(KOK)), harita_oku()
     )
     if a.yaz:
         _, _, suruculer = metin.partition(SURUCU_BASLIGI + "\n")

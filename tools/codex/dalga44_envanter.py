@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import re
 import struct
+from dalga42_envanter import surucu_tarifleri
 
 from dalga43_envanter import KOK, kapsam
 
@@ -15,7 +16,7 @@ SATIR = re.compile(r"^\| (\d+|Ek \d+) \|")
 
 
 def denetle(envanter, yerel):
-    hedefler = set(re.findall(r"^([\w.-]+):", KAPI.read_text(), re.M))
+    hedefler = set(re.findall(r"^([\w.-]+):", surucu_tarifleri(KAPI), re.M))
     sira = []
     for satir in envanter.read_text().splitlines():
         if not SATIR.match(satir):

@@ -13,7 +13,6 @@ from dalga32_kilavuz_indeks import denetle, konular
 
 
 def kilavuz_kos(c):
-    denetle()
     kayitlar=konular()
 
     def liste(eslesen):
@@ -101,6 +100,7 @@ def kos(w, ornek=None):
         if ornek:
             masa_kilavuzu(c, ornek)
         else:
+            denetle()
             kilavuz_kos(c)
         c.shutdown()
 

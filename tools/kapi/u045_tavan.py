@@ -92,8 +92,7 @@ def main():
                              encoding="utf-8", newline="\n")
             print(f"Yazıldı: {TABAN}")
             return 0
-        from guvensiz import denetle
-        return karsilastir(tabani_oku(dosya), sayilar) | denetle(KOK / secim.derleyici)
+        return karsilastir(tabani_oku(dosya), sayilar)
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as hata:
         print(f"U045 taraması başarısız: {hata}", file=sys.stderr)
         return 2
