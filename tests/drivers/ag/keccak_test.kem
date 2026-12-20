@@ -1,0 +1,12 @@
+kullan drivers::kripto::keccak::{ sha3_256, shake128 };
+kullan tests::drivers::d70::ortak::{ d70_esit, d70_oku };
+
+// python3 -c 'import hashlib; print(hashlib.sha3_256(b"abc").hexdigest())'
+işlev main() -> tam32 {
+    değişken g: Dizi<dtam8> = [97 olarak dtam8,98 olarak dtam8,99 olarak dtam8];
+    değişken h: Dizi<dtam8> = d70_oku("3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532",0,32);
+    eğer değil d70_esit(sha3_256(g),h) { ver 1; }
+    g[0]=0 olarak dtam8;
+    eğer d70_esit(sha3_256(g),h) veya dizi_boyut(shake128(g,-1))!=0 { ver 2; }
+    ver 0;
+}

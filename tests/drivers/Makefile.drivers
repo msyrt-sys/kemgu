@@ -3357,3 +3357,8 @@ test-dalga68:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga68
 _dalga68: $(X86_KAHIN_ON)
 	@PYTHONPATH=tests/qemu:tests/drivers/disk:tools/codex python3 -B tests/qemu/dalga68.py $(BOLUM)
+
+.PHONY: test-dalga70
+test-dalga70:
+	+$(MAKE) -f Makefile build/kemgu$(EXE) build/codegen$(EXE) $(RT)
+	@python3 -B tests/drivers/d70/kapi.py $(BOLUM)
