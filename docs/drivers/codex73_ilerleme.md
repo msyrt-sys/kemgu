@@ -45,3 +45,15 @@ RAMDISK ag 67108864 imzali, yazılabilir bağlama satırı ve donanım
 raporunda BOLUM /mnt/agram 0 131072 görüldü. sistem durum aynı boyu
 bildiriyor. Yalnız build altında sektör sayısını bayt diye döndüren
 çekirdek derlendi. QEMU kâhini 131072 değerini reddetti, aslı geçti.
+
+Seçici 3 · 59346147 · 6 kapı · rc=0.
+
+## 4. PXE kâhini
+
+Dalga 58 OVMF girişinden her derleyicide sağlam, imzasız, yanlış
+anahtar, bozuk gövde, eski sürüm ve kısa dosya olmak üzere toplam 12
+koşum geçti. Tümünde kabuk hazır ve yazılabilir model USB/NVMe GPT
+imajlarının açılış öncesi/sonrası SHA-256 değerleri eşit. Yalnız
+sağlamda dosya okuma, oluşturma ve geri okuma başarılı. Geçici
+ag.kem kopyasında Ed25519 denetimini atlamak imzasız olguda RED
+beklentisini kırdı. Ana dalga kuralına göre ara takım 10'dan sonra.
