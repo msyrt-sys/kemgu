@@ -8,6 +8,12 @@ import tempfile
 from hashlib import sha256
 import struct
 
+import sys
+# Windows CI: Makefile'daki PYTHONPATH ':' ayracıyla yazılı, Windows Python ';' bekler. Yolları burada ekle.
+_KOK = Path(__file__).resolve().parents[2]
+for _d in ("tests/qemu", "tests/drivers/disk", "tools/codex"):
+    if str(_KOK / _d) not in sys.path:
+        sys.path.insert(0, str(_KOK / _d))
 from dalga12_fat import Fat
 from dalga12_imaj import DATA, ESP, gpt
 from dalga12_kahin import boot, fsck, wait_for, QmpKapandi
