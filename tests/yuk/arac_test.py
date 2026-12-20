@@ -63,3 +63,11 @@ class Arac(unittest.TestCase):
         self.assertFalse(eksikler(ad, tek*2))
         self.assertTrue(eksikler(ad, tek))
         self.assertTrue(eksikler(ad, tek + tek.replace("pcap_tekrar=132", "pcap_tekrar=131")))
+
+    def test_cntv_ayrimi(self):
+        from rapor import eksikler
+        ad = "calistir_arm_zaman_orani"
+        satir = "CNTV frekans=1000000 aralık=10000 seri/QMP=99.9 Hz\n"
+        diger = "PPI seri/QMP=100 Hz\nEL2 giriş, EL1 çalışma doğrulandı\n"
+        self.assertFalse(eksikler(ad, satir*2 + diger))
+        self.assertTrue(eksikler(ad, satir + "CNTV frekans=1000000\n" + diger))

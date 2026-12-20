@@ -114,3 +114,9 @@ Seksen konuk tıkı yerine QMP portu ve gerçek konuk seçimi bekleniyor. PS/2 h
 - Açılışta ölçümler sıraya alındı. İlk iki tekrar kararı hâlâ kırmızıydı. İzinli yüksek kapasiteli CPU'larda yinelenen kapı 3/3, altı ölçümde yeniden koşum yok. C 491,2 / 477,1 / 477,8 ms ve self 543,9 / 539,1 / 538,3 ms. Ters CPU seçimi mutasyonu rc 2, geri alınca araç 14/14, açılış kararı ve Dalga 64 tekrar sınırı geçti.
 - Yalnız sıralama yapılan sürümde üçüncü self kararı da 673,8 ms ile kırmızı kaldı. Kapasite seçiminin dayandığı üç ayrı yerleşim deneyi bulgularda. Her yeni açılış ölçümünde seri devir ve hazır istemi arasındaki sürenin tamamı korundu.
 - Ortak kilitte son ARM kilit ölçümü 75 / 92 / 90 sn ile 3/3, yeniden koşum gerektirmedi. Altı sekiz-vCPU hücresinin tamamında 16.384 yazım, kayıp 0. Ölçüm bir makine sessizliği garantisi taşımıyor.
+- Seçici tabanı `687233a5`, 10 kapı rc 0. Seçici sırasında ilk açılış ölçümünde C ve self sınırı aştı. 1203 sn içinde sessizlik sağlanmadı. Mevcut tek tekrar hakkıyla C 484,3 / 399,7 ms, self 545,9 / 429,9 ms ölçüldü (konak / konuk). Sınır 650 ms.
+
+## Ek havuz
+
+- `--ikiye-bol IYI KOTU` geçici bir Git deposunda, her aday için ayrı kaynak diziniyle çalışıyor. Yedi commit'lik yapay geçmişte iki turdan biri kırmızı olan ilk commit yüksüz bulundu. İndeks, yerel değişiklik ve HEAD korundu. Yanlış imza, eksik hedef, atlama ve hatasız kötü uç aday üretmedi. Kırmızıyı yok sayma mutasyonu make rc 2, geri alma 18/18.
+- Yük duyarlılığı tablosu bölüm 9'da üretildi. Araç artık sınıf ekli takım zamanlarını da okuyor. Ara takım kaydını kendisiyle karşılaştırınca 264 kapı tam 1,000, dört başarısız kapı ayrı raporlandı. Ara takımın beş ana kapısında seri/QMP, veri ve sayaç işaretleri tam. Ek PPI satırının eksik CNTV örneğini gizlemediği sınandı. 100 günlük, 5 oran ve 10 süre satırı yeniden doğrulandı.

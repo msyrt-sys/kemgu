@@ -23,7 +23,7 @@ def kos(komut, log, son, cwd=None):
     with log.open("wb") as f:
         p = subprocess.Popen(komut, cwd=cwd, stdout=f, stderr=subprocess.STDOUT,
                              env={**os.environ, "KEMGU_YUK_TARAMASI": "1",
-                                  "PYTHONDONTWRITEBYTECODE": "1"},
+                                  "PYTHONDONTWRITEBYTECODE": "1", "LANGUAGE": "C"},
                              start_new_session=True)
         try:
             return p.wait(timeout=max(0, son - time.monotonic()))
@@ -87,9 +87,26 @@ def main():
     a.add_argument("--n", type=int, required=True)
     a.add_argument("--tohum", type=int, default=74)
     a.add_argument("--sure", type=int, default=1180)
+    a.add_argument("--ikiye-bol", nargs=2, metavar=("IYI", "KOTU"),
+                   help="Git geçmişinde ilk kırmızı adayı ayrı kopyalarda ara")
+    a.add_argument("--imza", help="İkiye bölmede her kırmızı günlükte aranacak hata metni")
     v = a.parse_args()
+    if v.imza and not v.ikiye_bol:
+        a.error("--imza yalnız --ikiye-bol ile kullanılır")
     sinyal_kur()
-    r = tekrar(v.hedef, v.n, v.yuk, v.tohum, v.sure)
+
+    def olc(dizin):
+        return tekrar(v.hedef, v.n, v.yuk, v.tohum, v.sure, cwd=dizin)
+
+    if v.ikiye_bol:
+        from bol import ikiye_bol
+        try:
+            aday = ikiye_bol(*v.ikiye_bol, olc, imza=v.imza)
+        except (ValueError, subprocess.CalledProcessError) as hata:
+            a.error(str(hata))
+        print("İlk kırmızı adayı", aday)
+        return 0
+    r = olc(None)
     return int(r["gecen"] != v.n)
 
 

@@ -27,6 +27,10 @@ def sinir(cpu, bellek, gc, sure):
     if not (0 < sure <= 1190 and 0 <= cpu <= 2 * (os.cpu_count() or 1)
             and 0 <= gc <= 256 and bellek >= 0):
         raise ValueError("CPU, G/Ç veya süre sınır dışında")
+    if not bellek:
+        return
+    if not hasattr(os, "sysconf"):
+        raise ValueError("Fiziksel bellek sınırı ölçülemiyor")
     toplam = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
     if bellek * MIB > toplam // 4:
         raise ValueError("Bellek yükü %25'i aşamaz")

@@ -8,7 +8,7 @@ from statistics import median
 from tekrar import ATLAMA
 
 ISARETLER = {
-    "calistir_arm_zaman_orani": ("seri/QMP=", "EL2 giriş, EL1 çalışma doğrulandı"),
+    "calistir_arm_zaman_orani": ("CNTV frekans=", "EL2 giriş, EL1 çalışma doğrulandı"),
     "calistir_arm_smp_paralel": ("ARM ASAL tcg vCPU=",),
     "calistir_bm_x86_paket": ("Paket HTTP + FAT32", "Paket yerel FAT32", "Büyük paket 524349"),
     "calistir_bm_x86_tcp_kayip": ("TCP KAYIP OK 4194304x2",),
@@ -26,6 +26,9 @@ def eksikler(hedef, metin):
     else:
         adetler = (2,) * len(ISARETLER[hedef])
     eksik = [ad for ad, n in zip(ISARETLER[hedef], adetler) if metin.count(ad) != n]
+    if hedef == "calistir_arm_zaman_orani":
+        if len(re.findall(r"^CNTV frekans=\d+ aralık=\d+ seri/QMP=", metin, re.M)) != adetler[0]:
+            eksik.append("CNTV seri ve QMP karşılaştırması")
     if hedef == "calistir_arm_smp_paralel" and "ARM ASAL kvm" in metin:
         # Normal kipte çekişme tekrarı altı ek hız örneği alabilir.
         if metin.count("ARM ASAL kvm vCPU=") not in (20, 26):

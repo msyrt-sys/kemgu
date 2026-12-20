@@ -4,15 +4,27 @@ import csv
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "test"))
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "test"))
 from zaman_raporu import butceleri_oku, kayitlari_oku
 
 
+def oku(yol):
+    # Bağımsız hedef dört, ölçümlü takım sınıf eklenmiş beş sütun yazar.
+    with yol.open(encoding="utf-8") as f:
+        ilk = next((s for s in f if s.strip()), "")
+    if ilk.count("\t") == 4:
+        sys.path.extend((str(KOK / "tools"), str(KOK / "tools/kosucu")))
+        from kosucu.rapor import oku as takim_oku
+        return takim_oku(yol)[0]
+    return kayitlari_oku(yol)
+
+
 def karsilastir(taban, yuk, butceler):
-    a, b = kayitlari_oku(taban), kayitlari_oku(yuk)
+    a, b = oku(taban), oku(yuk)
     ortak = a.sureler.keys() & b.sureler.keys()
     satirlar = []
-    for ad in (a.sureler.keys() | b.sureler.keys()):
+    for ad in sorted(a.sureler.keys() | b.sureler.keys()):
         if not ad.startswith("calistir_"):
             continue
         if ad not in ortak or ad in a.hatalar or ad in b.hatalar or not a.sureler[ad]:

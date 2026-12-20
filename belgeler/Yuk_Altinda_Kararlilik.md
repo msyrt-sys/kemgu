@@ -89,3 +89,20 @@ python3 -B tools/yuk/duyarlilik.py build/olcum74/taban/zaman.tsv build/olcum74/y
 | arm_smp_bellek | 16,971 | 51,022 | 3,006 |
 | bm_x86_usb_hub | 46,013 | 79,666 | 1,731 |
 | arm_smp_surec | 18,182 | 50,273 | 2,765 |
+
+## İlk kırmızı commit'i arama
+
+Bilinen bir iyi ve onun soyundan gelen kötü bir commit seç. Hedefin her iki uçta da bulunması gerekir. Güvendiğin yerel geçmişte aşağıdaki değişkenlere bu iki commit'i ver.
+
+```sh
+python3 -B tools/yuk/tekrar.py calistir_bm_x86_paket --n 5 --yuk paralel \
+    --ikiye-bol "$IYI" "$KOTU" --imza AssertionError
+```
+
+Her commit aynı tohum dizisiyle beş kez sınanır. Bir veya daha fazla hata kırmızı sayılır. İsteğe bağlı `--imza` ile aradığın hataya özgü metni belirt. Farklı bir hata, eksik hedef, kapı atlaması veya dış süre sınırı aramayı kararsız bırakır. İyi uçta hata çıkarsa ya da kötü uç tamamen geçerse aday verilmez. Aralıklı hata beş turda görülmeyebilir. Aday ve ebeveyninde daha fazla turla teyit et.
+
+`git bisect --no-checkout` ayrı bir geçici depoda çalışır. Yerel nesneler paylaşılır, kullanıcının dalı ve indeksi korunur. Adayların geçici kaynak ve derleme dizinleri kaldırılır. `build/yuk/bol-*/adimlar.jsonl` kararları ve günlük yollarını, `ilk.txt` ilk kırmızı adayını tutar. Aday bulunduğunda araç 0, karar veremediğinde 2 döndürür.
+
+### Süre tablolarını yeniden üretme
+
+`duyarlilik.py` tekil hedeflerin dört sütunlu kaydını ve ölçümlü takımın sınıf eklenmiş beş sütunlu kaydını okur. Başarısız veya eşlenmemiş kapıları ve sıfır tabanı ayrıca bildirir. `kapi` alanı üzerinden gerçek bütçe tablosuyla eşleştir. Eksik bütçeler `-` ile gösterilir. Süre çarpanını hesaplamadan önce atlama ve kısmi ilerleme satırlarını günlükte ayrıca denetle. Ölçümlü takımların ikisi de yapay yüksüzse bunların oranı yük çarpanı olarak kullanılamaz.
