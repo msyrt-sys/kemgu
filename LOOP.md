@@ -12,6 +12,13 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
+- [ ] C70-003 [M] PARITE/VERIMLILIK (guvenlik DEGIL; 20.12 OLCULDU): lambda iceren islevde self TUM dizi tahsislerini
+      cagiran bolgesine yollar (`bolge_yerel_yonlendir`/`cagri_rho_sec`: `ky_lambda == 1` → `rho_ref`, "closure-capture
+      sound backstop"); C toptan koruma kullanmaz, `escape_kesin_yerel` kapanisin yakaladigi degiskeni tek tek reddeder.
+      En kucuk sekil: `main`de `[1,2,3]` + yakalamasiz `|q| q+1` → C ρ_yerel, self ρ_global (bellek cikisa kadar tutulur).
+      `calistir_bolge_operand` bu sekli GORMUYORDU (korpusta yoktu); `cg_c70_param_ic_ad.kem` ilk surumunde yakaladi,
+      dizi lambdasiz isleve tasindi. Yapilacak: self'te yakalama-bazli kanit (C aynasi) + korpusa yakalanan/yakalanmayan
+      ikiz + UAF sabotaji (yakalanan dizi yerel bolgeye giderse ASan kirmizi olmali).
 - [x] G26 [M] ✓ D-850 (KOK: cekirdegin kullanici blogu GLOBAL kalmisti; kap_kos nG yapar) ⚠ DOGRULUK, ARALIKLI (D-845 tam takiminda OLCULDU, bir kez): `calistir_arm_smp_paralel` (KVM, vCPU=8,
       N=4) EL0 elek surecleri YANLIS parca toplami verdi: [562738, 523257, 497790, 488028] (dogrusu [564163,
       513708, 497790, 488028]; toplam da yanlis — 2063689 yerine 2071813). Ayni kapi tek basina 8/8 gecti, ayni
