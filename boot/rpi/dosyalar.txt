@@ -1,0 +1,13 @@
+Ortak
+  config.txt
+  kernel8.img
+  overlays/disable-bt.dtbo
+Pi 3 ailesi
+  bootcode.bin
+  start.elf
+  fixup.dat
+  bcm2710-rpi-3-b.dtb veya bcm2710-rpi-3-b-plus.dtb veya bcm2710-rpi-zero-2-w.dtb
+Pi 4
+  start4.elf
+  fixup4.dat
+  bcm2711-rpi-4-b.dtb

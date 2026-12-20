@@ -1,0 +1,143 @@
+// İlk MBR bölümü, 512 bayt sektör, FAT32 kök dizininde 8.3 kısa adlar.
+// Açılış kartında tahsis ve dizin değişikliği yok. Yazma yalnız sınama DTB'sinde,
+// tek sektör içindeki mevcut dosyayı boyunu değiştirmeden günceller.
+küresel değişken pf_fat: tam64 = 0;
+küresel değişken pf_veri: tam64 = 0;
+küresel değişken pf_kok: tam64 = 0;
+küresel değişken pf_kume: tam64 = 0;
+küresel değişken pf_son: tam64 = 0;
+küresel değişken pf_yaz: tam32 = 0;
+sabit PF_AD: tam64 = 0x202200;
+
+çıplak işlev pf_le(i: tam64) -> tam64 {
+    ver kdtb_o8(SD_VERI+i)+256*kdtb_o8(SD_VERI+i+1);
+}
+çıplak işlev pf_le32(i: tam64) -> tam64 {
+    ver pf_le(i)+65536*pf_le(i+2);
+}
+
+çıplak işlev pf_bagla(d: tam64) -> mantıksal {
+    pf_kok = 0;
+    pf_yaz = 0;
+    eğer değil sd_sektor(0,yanlış) veya pf_le(510) != 0xaa55 { ver yanlış; }
+    değişken tur: tam64 = kdtb_o8(SD_VERI+450);
+    değişken bas: tam64 = pf_le32(454);
+    değişken boy: tam64 = pf_le32(458);
+    eğer (tur != 11 ve tur != 12) veya bas < 1 veya bas+boy > 4294967296 { ver yanlış; }
+    eğer değil sd_sektor(bas,yanlış) veya pf_le(510) != 0xaa55 veya pf_le(11) != 512 { ver yanlış; }
+    pf_kume = kdtb_o8(SD_VERI+13);
+    değişken ayr: tam64 = pf_le(14);
+    değişken adet: tam64 = kdtb_o8(SD_VERI+16);
+    değişken fs: tam64 = pf_le32(36);
+    değişken toplam: tam64 = pf_le32(32);
+    eğer pf_kume < 1 veya pf_kume > 128 veya (pf_kume & (pf_kume-1)) != 0 veya
+        ayr < 1 veya adet < 1 veya adet > 2 veya fs < 1 veya pf_le(17) != 0 veya
+        pf_le(22) != 0 veya toplam > boy veya toplam <= ayr+adet*fs { ver yanlış; }
+    pf_fat = bas+ayr;
+    pf_veri = pf_fat+adet*fs;
+    pf_son = 2+(bas+toplam-pf_veri)/pf_kume;
+    değişken kok: tam64 = pf_le32(44);
+    eğer pf_son < 65527 veya pf_son > fs*128 veya pf_son > 0xffffff0 veya kok < 2 veya kok >= pf_son { ver yanlış; }
+    pf_kok = kok;
+    değişken izin: tam64 = kdtb_prop_ara(d,kdtb_kok(d),"kemgu,qemu-sd-test");
+    eğer izin != 0 ve kdtb_o64s(kdtb_uz_adres) == 4 ve kdtb_be32(izin) == 1 { pf_yaz = 1; }
+    ver doğru;
+}
+
+çıplak işlev pf_ileri(c: tam64) -> tam64 {
+    eğer c < 2 veya c >= pf_son veya değil sd_sektor(pf_fat+c/128,yanlış) { ver 0; }
+    ver pf_le32((c%128)*4) & 0xfffffff;
+}
+
+// Tek bileşen, ASCII harf/rakam ve alt çizgi. Sonuç komutun kalanına işaret eder.
+çıplak işlev pf_ad(a: tam64) -> tam64 {
+    değişken i: tam64 = 0;
+    iken i < 11 { pi_bayt(PF_AD+i,32); i = i+1; }
+    i = 0;
+    değişken p: tam64 = a;
+    değişken uzanti: mantıksal = yanlış;
+    iken p < a+13 {
+        değişken b: tam64 = kdtb_o8(p);
+        eğer b == 0 veya b == 32 {
+            eğer i == 0 veya (uzanti ve i == 8) { ver 0; }
+            ver p;
+        }
+        eğer b == 46 {
+            eğer uzanti veya i == 0 { ver 0; }
+            uzanti = doğru;
+            i = 8;
+        } değilse {
+            eğer i >= 11 veya (i == 8 ve değil uzanti) { ver 0; }
+            eğer b >= 97 ve b <= 122 { b = b-32; }
+            eğer (b < 65 veya b > 90) ve (b < 48 veya b > 57) ve b != 95 { ver 0; }
+            pi_bayt(PF_AD+i,b olarak tam32);
+            i = i+1;
+        }
+        p = p+1;
+    }
+    ver 0;
+}
+
+çıplak işlev pf_dosya(c: tam64, boy: tam64, girdi: tam64) -> mantıksal {
+    eğer boy < 1 veya boy > 65536 { ver yanlış; }
+    eğer girdi != 0 {
+        eğer pf_yaz != 1 veya boy > 512 veya kdtb_strlen(girdi) != boy veya pf_ileri(c) < 0xffffff8 { ver yanlış; }
+    }
+    değişken k: tam64 = c;
+    değişken kalan: tam64 = boy;
+    iken kalan > 0 {
+        eğer k < 2 veya k >= pf_son veya k == pf_kok { ver yanlış; }
+        değişken s: tam64 = 0;
+        iken s < pf_kume ve kalan > 0 {
+            değişken lba: tam64 = pf_veri+(k-2)*pf_kume+s;
+            eğer değil sd_sektor(lba,yanlış) { ver yanlış; }
+            değişken i: tam64 = 0;
+            iken i < 512 ve kalan > 0 {
+                eğer girdi == 0 { kem_uart_bayt(kdtb_o8(SD_VERI+i) olarak tam32); }
+                değilse { pi_bayt(SD_VERI+i,kdtb_o8(girdi+i) olarak tam32); }
+                i = i+1;
+                kalan = kalan-1;
+            }
+            eğer girdi != 0 { ver sd_sektor(lba,doğru); }
+            s = s+1;
+        }
+        k = pf_ileri(k);
+    }
+    ver k >= 0xffffff8;
+}
+
+çıplak işlev pf_komut(sat: tam64, yazma: mantıksal) -> mantıksal {
+    değişken son: tam64 = pf_ad(sat+19);
+    eğer son == 0 veya pf_kok == 0 { ver yanlış; }
+    değişken girdi: tam64 = 0;
+    eğer yazma {
+        eğer kdtb_o8(son) != 32 { ver yanlış; }
+        girdi = son+1;
+    } değilse eğer kdtb_o8(son) != 0 { ver yanlış; }
+    değişken k: tam64 = pf_kok;
+    değişken adim: tam64 = 0;
+    iken k >= 2 ve k < pf_son ve adim < 64 {
+        değişken s: tam64 = 0;
+        iken s < pf_kume {
+            eğer değil sd_sektor(pf_veri+(k-2)*pf_kume+s,yanlış) { ver yanlış; }
+            değişken i: tam64 = 0;
+            iken i < 512 {
+                eğer kdtb_o8(SD_VERI+i) == 0 { ver yanlış; }
+                değişken oz: tam64 = kdtb_o8(SD_VERI+i+11);
+                eğer (oz & 24) == 0 {
+                    değişken j: tam64 = 0;
+                    iken j < 11 ve kdtb_o8(SD_VERI+i+j) == kdtb_o8(PF_AD+j) { j = j+1; }
+                    eğer j == 11 {
+                        eğer yazma ve (oz & 1) != 0 { ver yanlış; }
+                        ver pf_dosya(pf_le(i+20)*65536+pf_le(i+26),pf_le32(i+28),girdi);
+                    }
+                }
+                i = i+32;
+            }
+            s = s+1;
+        }
+        k = pf_ileri(k);
+        adim = adim+1;
+    }
+    ver yanlış;
+}

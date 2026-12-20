@@ -1,0 +1,73 @@
+// Seçilen iki pinin dışındaki işlevler korunur. GPIO 0..53, FSEL başına 10 pin.
+çıplak işlev pi_gpio_islev(g: tam64, pin: tam32, tur: tam32) -> mantıksal {
+    eğer pin < 0 veya pin > 53 veya tur < 0 veya tur > 7 { ver yanlış; }
+    değişken a: tam64 = g+4*((pin/10) olarak tam64);
+    değişken kay: tam32 = (pin%10)*3;
+    değişken eski: tam32 = kdl_mmio_oku32(a);
+    kdl_mmio_yaz32(a,(eski & (-1-(7 << kay))) | (tur << kay));
+    ver doğru;
+}
+
+// UART1 için çekirdek saati, diğerleri için PL011 saati gerekir. UART0
+// daima seri konsoldur. UART1 yalnız GPIO32/33 dışarı yönlendirilmişse seçilir.
+çıplak işlev pi_hat_kur(kart: tam32, no: tam32, hiz: tam64, saat: tam64) -> tam64 {
+    eğer hiz < 1200 veya hiz > 1000000 veya saat < hiz*16 veya saat > 1000000000 { ver 0; }
+    eğer kart != 3 ve kart != 4 { ver 0; }
+    değişken g: tam64 = 0x3f200000;
+    eğer kart == 4 { g = 0xfe200000; }
+    eğer no == 1 {
+        değişken bol: tam64 = (saat+4*hiz)/(8*hiz)-1;
+        eğer bol < 1 veya bol > 65535 { ver 0; }
+        değişken a: tam64 = g+0x15040;
+        kdl_mmio_yaz32(a-60,kdl_mmio_oku32(a-60) | 1);
+        kdl_mmio_yaz32(a+32,0);
+        kdl_mmio_yaz32(a+4,0);
+        kdl_mmio_yaz32(a+8,0xc6);
+        kdl_mmio_yaz32(a+12,3);
+        kdl_mmio_yaz32(a+16,0);
+        kdl_mmio_yaz32(a+40,bol olarak tam32);
+        eğer değil pi_gpio_islev(g,32,2) veya değil pi_gpio_islev(g,33,2) { ver 0; }
+        kdl_mmio_yaz32(a+32,3);
+        ver a;
+    }
+    eğer kart != 4 veya no < 2 veya no > 5 { ver 0; }
+    değişken bol64: tam64 = (4*saat+hiz/2)/hiz;
+    eğer bol64 < 64 veya bol64 >= 4194304 { ver 0; }
+    değişken pin: tam32 = (no-2)*4;
+    değişken u: tam64 = g+0x1400+((no-2) olarak tam64)*512;
+    kdl_mmio_yaz32(u+48,0);
+    eğer değil pi_gpio_islev(g,pin,3) veya değil pi_gpio_islev(g,pin+1,3) { ver 0; }
+    kdl_mmio_yaz32(u+68,0x7ff);
+    kdl_mmio_yaz32(u+36,(bol64/64) olarak tam32);
+    kdl_mmio_yaz32(u+40,(bol64%64) olarak tam32);
+    kdl_mmio_yaz32(u+44,0x70);
+    kdl_mmio_yaz32(u+56,0);
+    kdl_mmio_yaz32(u+48,0x301);
+    ver u;
+}
+
+çıplak işlev pi_hat_oku(u: tam64) -> tam32 {
+    eğer u == 0 { ver -1; }
+    eğer u == 0x3f215040 veya u == 0xfe215040 {
+        eğer (kdl_mmio_oku32(u+20) & 1) == 0 { ver -1; }
+    } değilse eğer (kdl_mmio_oku32(u+24) & 16) != 0 { ver -1; }
+    ver kdl_mmio_oku32(u) & 255;
+}
+
+çıplak işlev pi_hat_yaz(u: tam64, b: tam32) -> mantıksal {
+    eğer u == 0 veya b < 0 veya b > 255 { ver yanlış; }
+    eğer u == 0x3f215040 veya u == 0xfe215040 {
+        eğer (kdl_mmio_oku32(u+20) & 32) == 0 { ver yanlış; }
+    } değilse eğer (kdl_mmio_oku32(u+24) & 32) != 0 { ver yanlış; }
+    kdl_mmio_yaz32(u,b);
+    ver doğru;
+}
+
+// /chosen/kemgu,ek-uart = <port baud saat_hz>. Varsayılan kapalı.
+çıplak işlev pi_hat_sec(d: tam64, kart: tam32) -> tam64 {
+    değişken c: tam64 = kdtb_dugum_ara(d,"chosen");
+    eğer c == 0 veya kdtb_ebeveyn(d,c) != kdtb_kok(d) veya kdtb_ad_esit(c+4,"chosen") != 1 { ver 0; }
+    değişken v: tam64 = kdtb_prop_ara(d,c,"kemgu,ek-uart");
+    eğer v == 0 veya kdtb_o64s(kdtb_uz_adres) != 12 { ver 0; }
+    ver pi_hat_kur(kart,kdtb_be32(v) olarak tam32,kdtb_be32(v+4),kdtb_be32(v+8));
+}

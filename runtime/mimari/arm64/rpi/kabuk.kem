@@ -1,0 +1,139 @@
+// Yalnız tanı için erken PL011. Normal konsol DTB adresi doğrulandıktan sonra kurulur.
+küresel değişken pi_ek_hat: tam64 = 0;
+küresel değişken pi_uart: tam64 = 0x3f201000;
+
+çıplak işlev kem_uart_bayt(b: tam32) {
+    iken (kdl_mmio_oku32(pi_uart+24) & 32) != 0 { }
+    kdl_mmio_yaz32(pi_uart,b);
+    pi_glif(b);
+}
+
+çıplak işlev kdl_mimari_dizi_oob(i: tam32, boyut: tam32) {
+    kem_panik("Pi dizi siniri");
+}
+
+çıplak işlev pi_yaz(m: metin) {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(m) {
+        kem_uart_bayt(metin_bayt(m,i) olarak tam32);
+        i = i+1;
+    }
+}
+
+çıplak işlev pi_sayi(n: tam64) {
+    eğer n >= 10 { pi_sayi(n/10); }
+    kem_uart_bayt(48+((n%10) olarak tam32));
+}
+
+çıplak işlev pi_satir(m: metin) {
+    pi_yaz(m);
+    kem_uart_bayt(13);
+    kem_uart_bayt(10);
+}
+
+çıplak işlev rpi_baslat(d: tam64, ilk: tam64, simdi: tam64) {
+    // DTB geçersizse bile A72 kartında tanı Pi 4 UART'ına gitmeli.
+    değişken kim: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, midr_el1"# çıktı("=r",&kim) } }
+    eğer ((kim >> 4) & 4095) == 0xd08 { pi_uart = 0xfe201000; }
+    rpi_alan(0x200000);
+    değişken kart: tam32 = rpi_platform(d,0x200000);
+    eğer kart != 3 ve kart != 4 { pi_satir(rpi_platform_satiri(kart)); ver; }
+    değişken a: tam64 = rpi_konsol(d);
+    eğer (kart == 3 ve a != 0x3f201000) veya (kart == 4 ve a != 0xfe201000) {
+        pi_satir("PLATFORM UART adresi gecersiz");
+        ver;
+    }
+    pi_uart = a;
+    pi_seri_kur();
+    pi_ek_hat = pi_hat_sec(d,kart);
+    pi_hdmi();
+    pi_yaz("KEMGU EL"); pi_sayi(ilk); pi_yaz(" -> EL"); pi_sayi(simdi);
+    pi_yaz(" DTB "); pi_sayi(kdtb_adres()); pi_satir("");
+    değişken cpu: tam32 = pi_smp(d);
+    eğer değil pi_zaman(d,kart) { pi_satir("KESME hata"); }
+    pi_rapor(d,kart,cpu);
+    eğer sd_baslat(d) ve pf_bagla(d) {
+        pi_yaz("FAT32 /diskler/sd0p1 4bit HS="); pi_sayi(sd_hizli olarak tam64);
+        eğer pf_yaz == 1 { pi_satir(" RW"); } değilse { pi_satir(" RO"); }
+    } değilse {
+        pi_yaz("SD HATA "); pi_sayi(sd_son olarak tam64);
+        eğer sd_taban == 0x3f300000 { pi_yaz(" DURUM "); pi_sayi((sd_oku(48) olarak tam64) & 0xffffffff); }
+        pi_satir("");
+    }
+    eğer kart == 3 {
+        değişken du: tam32 = du_baslat(d);
+        eğer du == 0 { pi_satir("DWC2 OK"); }
+        değilse eğer du == 28 { pi_satir("DWC2 portlar bos"); }
+        değilse { pi_yaz("DWC2 hata "); pi_sayi(du olarak tam64); pi_satir(""); }
+    }
+    pi_kabuk(d,kart,cpu);
+}
+çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
+
+// 48 MHz / (16 × 115200) = 26 + 3/64 (en yakın kesir).
+çıplak işlev pi_seri_kur() {
+    değişken g: tam64 = pi_uart-0x1000;
+    değişken v: tam32 = kdl_mmio_oku32(g+4);
+    kdl_mmio_yaz32(g+4,(v & -258049) | 0x24000);
+    kdl_mmio_yaz32(pi_uart+0x30,0);
+    kdl_mmio_yaz32(pi_uart+0x44,0x7ff);
+    kdl_mmio_yaz32(pi_uart+0x24,26);
+    kdl_mmio_yaz32(pi_uart+0x28,3);
+    kdl_mmio_yaz32(pi_uart+0x2c,0x70);
+    kdl_mmio_yaz32(pi_uart+0x38,0);
+    kdl_mmio_yaz32(pi_uart+0x30,0x301);
+}
+
+çıplak işlev pi_rapor(d: tam64, kart: tam32, cpu: tam32) {
+    pi_satir(rpi_platform_satiri(kart));
+    pi_yaz("CPU "); pi_sayi(cpu olarak tam64); pi_satir("");
+    eğer pi_ek_hat != 0 { pi_yaz("EK UART "); pi_sayi(pi_ek_hat); pi_satir(""); }
+    pi_vc_rapor();
+    değişken n: tam64 = rpi_bellek(d,0x200400,32);
+    eğer n <= 0 { pi_satir("BELLEK DTB hata"); ver; }
+    değişken i: tam64 = 0;
+    iken i < n {
+        pi_yaz("BELLEK "); pi_sayi(kdtb_o64s(0x200400+i*16));
+        pi_yaz(" "); pi_sayi(kdtb_o64s(0x200408+i*16)); pi_satir("");
+        i = i+1;
+    }
+}
+
+çıplak işlev pi_bayt(a: tam64, b: tam32) {
+    değişken p: *dtam8 = a olarak *dtam8;
+    *p = b olarak dtam8;
+}
+
+çıplak işlev pi_kabuk(d: tam64, kart: tam32, cpu: tam32) {
+    değişken sat: tam64 = 0x200200;
+    değişken n: tam64 = 0;
+    değişken uzun: mantıksal = yanlış;
+    pi_yaz("pi> ");
+    iken doğru {
+        iken (kdl_mmio_oku32(pi_uart+24) & 16) != 0 { }
+        değişken b: tam32 = kdl_mmio_oku32(pi_uart) & 255;
+        eğer b == 13 veya b == 10 {
+            eğer n != 0 veya uzun {
+                pi_satir("");
+                pi_bayt(sat+n,0);
+                eğer uzun { pi_satir("Satir uzun"); }
+                değilse eğer kdtb_ad_esit(sat,"donanim rapor")==1 { pi_rapor(d,kart,cpu); }
+                değilse eğer kdtb_ad_esit(sat,"yardim")==1 { pi_satir("yardim | donanim rapor | oku /diskler/sd0p1/AD | yaz /diskler/sd0p1/AD VERI"); }
+                değilse eğer kdtb_ad_onek(sat,"oku /diskler/sd0p1/")==1 veya kdtb_ad_onek(sat,"yaz /diskler/sd0p1/")==1 {
+                    eğer pf_komut(sat,kdtb_o8(sat)==121) { pi_satir(" SD OK"); }
+                    değilse { pi_satir("SD hata"); }
+                }
+                değilse { pi_satir("Bilinmeyen komut"); }
+                n = 0;
+                uzun = yanlış;
+                pi_yaz("pi> ");
+            }
+        } değilse eğer b == 8 veya b == 127 {
+            eğer n > 0 { n = n-1; kem_uart_bayt(8); kem_uart_bayt(32); kem_uart_bayt(8); }
+        } değilse eğer b >= 32 ve b < 127 {
+            eğer n < 127 { pi_bayt(sat+n,b); n = n+1; kem_uart_bayt(b); }
+            değilse { uzun = doğru; }
+        }
+    }
+}

@@ -183,7 +183,7 @@ küresel değişken bs_kayit: tam64=0;
             değişken kod: tam64 = (v>>24)&255;
             değişken boy: tam64 = kem_mmio_oku64(r+24);
             eğer (kod == 1 veya kod == 13) ve kalan <= boy { kem_mmio_yaz64(r+40,boy-kalan); kem_mmio_yaz64(r,2); }
-            değilse { kem_mmio_yaz64(r,-1); }
+            değilse { kem_mmio_yaz64(r+56,kod); kem_mmio_yaz64(r,-1); }
             eğer i >= 2 { bh_hub_bekliyor=1; }
             bh_ilerlet(taban,bas,dongu);
             ver doğru;
@@ -768,6 +768,23 @@ işlev bh_kontrol_ayrildi(x: &değişken XhciDurum,bar: tam64) -> mantıksal {
 işlev bd_xsur(bar: tam64,x: &değişken XhciDurum) -> sonuç<mantıksal,metin> {
     ver bd_xsur_ortak(bar,x,hiç);
 }
+// G6 (2026-12-18/19): xHCI olay halkası değişimi için durdurulunca SOF kesilir, USB 2.0 aygıtları askıya (U3)
+// geçer; ilk aktarım "Transaction Error" (kod 4) alır. xHCI 4.15.2.2 USB2 uyandırması: PLS=Resume, 20 ms, PLS=U0.
+işlev bd_portlari_uyandir(xb: tam64,cl: tam64,adet: tam32) {
+    değişken tut: tam64 = 1308639209; değişken pls: tam64 = 4294966815; değişken lws: tam64 = 65536;
+    değişken u3: tam64 = 3; değişken on5: tam64 = 15; değişken res: tam64 = 480;
+    değişken p: tam32 = 0; değişken uyanan: Dizi<tam64> = [];
+    iken p < adet {
+        değişken a: tam64 = xb+cl+1024+(p olarak tam64)*16; değişken v: tam64 = kem_mmio_oku32(a);
+        eğer ((v>>5)&on5) == u3 { kem_mmio_yaz32(a,(v&tut&pls)|res|lws); dizi_ekle(uyanan,a); }
+        p=p+1;
+    }
+    eğer dizi_boyut(uyanan) == 0 { ver; }
+    eğer bm_gc_bekle(20000) { }
+    için a: uyanan { kem_mmio_yaz32(a,(kem_mmio_oku32(a)&tut&pls)|lws); }
+    eğer bm_gc_bekle(10000) { }
+    bm_yaz(metin_birlestir("USB_UYANDIR port ",tam_metin(dizi_boyut(uyanan) olarak tam64)));
+}
 işlev bd_xsur_ortak(bar: tam64,x: &değişken XhciDurum,diskler: seçimlik<Dizi<BlokDonanim>>) -> sonuç<mantıksal,metin> {
     değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0; değişken bekledi: mantıksal = yanlış;
     değişken hazir: Dizi<mantıksal> = [];
@@ -1002,10 +1019,27 @@ işlev bd_usb_diskleri(x: &değişken XhciDurum,xb: tam64,ds: Dizi<BlokDonanim>)
    eşleş hazir { hata(e) => { ver hata(e); } tamam(v) => { } }
    eşleş bd_xsur(xb,x) { hata(e) => { ver hata(e); } tamam(v) => { } }
    bd_usb_konum_koy(x.olay.taban,x.olay.bas,x.olay.dongu);
+   // G6 (2026-12-18): devirde denetleyici durdurulur; gerçek donanımda ilk CBW "Transaction Error"
+   // aldı. Port askıdaysa (PLS=U3) xHCI 4.15.2.2'deki USB2 uyandırması: Resume, 20 ms, U0.
+   // 2026-12-19 ölçümü: bu uyandırmadan sonra USB bellek okundu ama klavye (başka port) yine kod 4 aldı —
+   // durdurma BÜTÜN kök portlardaki USB 2.0 aygıtlarını askıya alır, bu yüzden hepsi uyandırılır.
+   bd_portlari_uyandir(xb,x.c.caplength olarak tam64,x.c.port_sayisi);
+   değişken psa: tam64 = xb+(x.c.caplength olarak tam64)+1024+((a.port-1) olarak tam64)*16;
    eşleş usb_depo_yeni(a.dma,x.c.dboff+(a.yuva olarak tam64)*4,x.c.rtsoff+56,a.yuva,out,gir,ar_no) { hata(e) => { ver hata(e); } tamam(u) => {
     değişken usb: UsbDepo = u; usb.olay_adet=x.olay.adet;
     değişken ay: BlokAygiti = BlokAygiti { durum:BlokCesidi::Usb(usb) };
-     eşleş bd_yeni(metin_birlestir("usb",tam_metin(ui olarak tam64)),xb,ay) { hata(e) => { ver hata(e); } tamam(d) => {
+     eşleş bd_yeni(metin_birlestir("usb",tam_metin(ui olarak tam64)),xb,ay) { hata(e) => {
+      // Tanı: port durumu, yuva bağlamı (dw3 = durum/adres) ve OUT ucu bağlamı (dw0 = durum, dw1 = tür/paket).
+      değişken dc: tam64 = kem_mmio_oku64(x.dma+(a.yuva olarak tam64)*8); değişken cs: tam64 = x.c.baglam_boy olarak tam64;
+      kap_dok("USB_TANI_PORT",kem_mmio_oku32(psa),dc,a.yuva olarak tam64);
+      eğer dc > 0 {
+          kap_dok("USB_TANI_YUVA",kem_mmio_oku32(dc),kem_mmio_oku32(dc+12),cs);
+          değişken ue: tam64 = dc+((out olarak tam64)*2)*cs;
+          kap_dok("USB_TANI_OUT",kem_mmio_oku32(ue),kem_mmio_oku32(ue+4),kem_mmio_oku64(ue+8));
+          kap_dok("USB_TANI_OUT2",kem_mmio_oku32(ue+16),a.dma,out olarak tam64);
+      }
+      ver hata(e);
+     } tamam(d) => {
       değişken depo: BlokDonanim = d;
       depo.usb_portsc=xb+(x.c.caplength olarak tam64)+1024+((a.port-1) olarak tam64)*16;
       depo.nesil_adres=a.dma+8192; depo.nesil=kem_mmio_oku64(depo.nesil_adres);

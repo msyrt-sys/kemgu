@@ -6154,3 +6154,14 @@ kem_os_usb_tani.img: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86
 test_tumu: calistir_x86_tani_imaji
 calistir_x86_tani_imaji: kem_os_usb_tani.img $(X86_KAHIN_ON)
 	@SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) SUREC_KAHIN=tani_urun bash test/bm_x86_surec_harness.sh
+
+# Pi ürün yazılımı ve QEMU fikstürü birbirinden ayrı tutulur.
+.PHONY: rpi_imaj calistir_rpi
+rpi_imaj: $(BUILD)/kemgu$(EXE)
+	@python3 tests/qemu/rpi.py --imaj
+
+test_tumu: calistir_rpi
+kapi_sinifi_arm-qemu: calistir_rpi
+calistir_rpi: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
+	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/rpi/pcie_test.kem tests/drivers/rpi/genet_test.kem
+	@python3 tests/qemu/rpi.py

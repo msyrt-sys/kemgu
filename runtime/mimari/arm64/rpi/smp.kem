@@ -1,0 +1,37 @@
+çıplak işlev pi_uyandir(a: tam64) {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp x9, _start
+add x9, x9, :lo12:_start
+str x9, [$0]
+dsb sy
+sev"# girdi("r",a) bozulan("~{x9}") bozulan("~{memory}") } }
+}
+
+çıplak işlev pi_sayac() -> tam64 {
+    değişken t: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"isb
+mrs $0, cntvct_el0"# çıktı("=r",&t) bozulan("~{memory}") } }
+    ver t;
+}
+
+çıplak işlev pi_frekans() -> tam64 {
+    değişken t: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, cntfrq_el0"# çıktı("=r",&t) } }
+    ver t;
+}
+
+çıplak işlev pi_smp(d: tam64) -> tam32 {
+    değişken ilk: tam64 = rpi_yuva(d,"cpu@1",1);
+    değişken iki: tam64 = rpi_yuva(d,"cpu@2",2);
+    değişken son: tam64 = rpi_yuva(d,"cpu@3",3);
+    eğer ilk == 0 veya iki == 0 veya son == 0 { ver 0; }
+    pi_uyandir(ilk);
+    pi_uyandir(iki);
+    pi_uyandir(son);
+    değişken bas: tam64 = pi_sayac();
+    değişken n: tam32 = 1;
+    iken n < 4 {
+        eğer kdl_mmio_oku32(0x200100+8*(n olarak tam64)) == n { n = n+1; }
+        eğer pi_sayac()-bas > 2*pi_frekans() { ver n; }
+    }
+    ver n;
+}

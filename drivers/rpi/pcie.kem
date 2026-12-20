@@ -1,0 +1,108 @@
+// BCM2711 düşük çevre kipi. PCIe ve mailbox adresleri fiziksel, xHCI
+// devrinden sonraki GcIstek adresleri mevcut sürücüdeki gibi BAR'a görelidir.
+kullan drivers::ortak::gc::{ GcIstek, GcYanit };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le32, yaz_le32 };
+kullan drivers::usb::xhci_cekirdek::{ XhciDurum, xhci_yeni };
+
+genel yapı PiKok {
+    genel taban: tam64;
+    genel evre: tam32;
+    deneme: tam32;
+    sifirla: tam64;
+}
+
+genel işlev pi_kok(taban: tam64) -> PiKok {
+    ver PiKok { taban:taban, evre:0, deneme:0, sifirla:0 };
+}
+
+işlev pi_red(s: &değişken PiKok, neden: metin) -> GcIstek {
+    s.evre = -1;
+    ver GcIstek::Hata(neden);
+}
+
+genel işlev pi_pcie(s: &değişken PiKok, y: GcYanit) -> GcIstek {
+    değişken p: tam64 = s.taban;
+    eğer p != 0xfd500000 veya değil y.basarili veya s.evre < 0 { ver pi_red(s,"PCIe tasiyici"); }
+    değişken e: tam32 = s.evre;
+    s.evre = e+1;
+    eğer e == 0 { ver GcIstek::Oku32(p+0x9210); }
+    eğer e == 1 {
+        s.sifirla = y.deger & 4294967292;
+        ver GcIstek::Yaz32(p+0x9210,s.sifirla | 3);
+    }
+    eğer e == 2 { ver GcIstek::Bekle(100); }
+    eğer e == 3 { ver GcIstek::Yaz32(p+0x9210,s.sifirla | 1); }
+    eğer e == 4 { ver GcIstek::Oku32(p+0x4204); }
+    eğer e == 5 { ver GcIstek::Yaz32(p+0x4204,y.deger & 4294967291); }
+    eğer e == 6 { ver GcIstek::Bekle(100); }
+    // SCB erişimi, 1 GiB DMA penceresi (30-15=15), diğer iki gelen BAR kapalı.
+    eğer e == 7 { ver GcIstek::Yaz32(p+0x4008,0x78003000); }
+    eğer e == 8 { ver GcIstek::Yaz32(p+0x402c,0); }
+    eğer e == 9 { ver GcIstek::Yaz32(p+0x4034,15); }
+    eğer e == 10 { ver GcIstek::Yaz32(p+0x4038,0); }
+    eğer e == 11 { ver GcIstek::Yaz32(p+0x403c,0); }
+    eğer e == 12 { ver GcIstek::Yaz32(p+0x9210,s.sifirla); }
+    eğer e == 13 { ver GcIstek::Bekle(100000); }
+    eğer e == 14 { ver GcIstek::Oku32(p+0x4068); }
+    eğer e == 15 {
+        eğer (y.deger & 0xb0) != 0xb0 {
+            s.deneme = s.deneme+1;
+            eğer s.deneme >= 10 { ver pi_red(s,"PCIe baglanti"); }
+            s.evre = 14;
+            ver GcIstek::Bekle(10000);
+        }
+        // Giden 1 MiB pencere CPU 0x600000000 → PCI 0xc0000000.
+        ver GcIstek::Yaz32(p+0x400c,0xc0000000);
+    }
+    eğer e == 16 { ver GcIstek::Yaz32(p+0x4010,0); }
+    eğer e == 17 { ver GcIstek::Yaz32(p+0x4070,0); }
+    eğer e == 18 { ver GcIstek::Yaz32(p+0x4080,6); }
+    eğer e == 19 { ver GcIstek::Yaz32(p+0x4084,6); }
+    eğer e == 20 { ver GcIstek::Yaz32(p+0x18,0x10100); }
+    eğer e == 21 { ver GcIstek::Yaz32(p+0x20,0xc000c000); }
+    eğer e == 22 { ver GcIstek::Yaz32(p+4,6); }
+    eğer e == 23 { ver GcIstek::Yaz32(p+0x9000,0x100000); }
+    eğer e == 24 { ver GcIstek::Oku32(p+0x8000); }
+    eğer e == 25 {
+        eğer y.deger != 0x34831106 { ver pi_red(s,"VL805 kimligi"); }
+        değişken b: Dizi<dtam8> = bayt_sifir(28);
+        yaz_le32(b,0,28);
+        yaz_le32(b,8,0x30058);
+        yaz_le32(b,12,4);
+        yaz_le32(b,16,4);
+        yaz_le32(b,20,0x100000);
+        s.deneme = 0;
+        ver GcIstek::BellekYaz(0x201000,b);
+    }
+    eğer e == 26 { ver GcIstek::Oku32(0xfe00b8b8); }
+    eğer e == 27 veya e == 29 {
+        s.deneme = s.deneme+1;
+        eğer s.deneme >= 1000 { ver pi_red(s,"mailbox zaman asimi"); }
+        eğer e == 27 ve (y.deger & 2147483648) == 0 { ver GcIstek::Yaz32(0xfe00b8a0,0x201008); }
+        eğer e == 29 ve (y.deger & 1073741824) == 0 { ver GcIstek::Oku32(0xfe00b880); }
+        s.evre = e-1;
+        ver GcIstek::Bekle(100);
+    }
+    eğer e == 28 { ver GcIstek::Oku32(0xfe00b898); }
+    eğer e == 30 {
+        eğer y.deger != 0x201008 { ver pi_red(s,"mailbox kanali"); }
+        ver GcIstek::BellekOku(0x201000,28);
+    }
+    eğer e == 31 {
+        değişken b: Dizi<dtam8> = y.baytlar;
+        eğer dizi_boyut(b) != 28 veya oku_le32(b,4) != 2147483648 veya
+            oku_le32(b,8) != 0x30058 veya oku_le32(b,16) != 2147483652 {
+            ver pi_red(s,"VL805 sifirlama");
+        }
+        ver GcIstek::Yaz32(p+0x8010,0xc0000000);
+    }
+    eğer e == 32 { ver GcIstek::Yaz32(p+0x8014,0); }
+    eğer e == 33 { ver GcIstek::Yaz32(p+0x8004,6); }
+    s.evre = 35;
+    ver GcIstek::Bitti;
+}
+
+genel işlev pi_xhci(s: PiKok, dma: tam64) -> sonuç<XhciDurum,metin> {
+    eğer s.evre != 35 veya dma < 0x400000 veya dma > 0x3f800000 { ver hata("VL805 devir"); }
+    ver xhci_yeni(dma,65536);
+}
