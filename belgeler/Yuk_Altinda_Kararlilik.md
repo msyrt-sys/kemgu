@@ -101,7 +101,7 @@ python3 -B tools/yuk/tekrar.py calistir_bm_x86_paket --n 5 --yuk paralel \
 
 Her commit aynı tohum dizisiyle beş kez sınanır. Bir veya daha fazla hata kırmızı sayılır. İsteğe bağlı `--imza` ile aradığın hataya özgü metni belirt. Farklı bir hata, eksik hedef, kapı atlaması veya dış süre sınırı aramayı kararsız bırakır. İyi uçta hata çıkarsa ya da kötü uç tamamen geçerse aday verilmez. Aralıklı hata beş turda görülmeyebilir. Aday ve ebeveyninde daha fazla turla teyit et.
 
-`git bisect --no-checkout` ayrı bir geçici depoda çalışır. Yerel nesneler paylaşılır, kullanıcının dalı ve indeksi korunur. Adayların geçici kaynak ve derleme dizinleri kaldırılır. `build/yuk/bol-*/adimlar.jsonl` kararları ve günlük yollarını, `ilk.txt` ilk kırmızı adayını tutar. Aday bulunduğunda araç 0, karar veremediğinde 2 döndürür.
+İkiye bölme `iyi..kotu` ilk-ebeveyn soy yolu üzerinde araçta yapılır (`git bisect` durum dosyalarına bağlı değildir; CI git 2.56.1 ile yerel 2.43 farklı davranıyordu). Her aday ayrı bir geçici depoda derlenir. Yerel nesneler paylaşılır, kullanıcının dalı ve indeksi korunur. Adayların geçici kaynak ve derleme dizinleri kaldırılır. `build/yuk/bol-*/adimlar.jsonl` kararları ve günlük yollarını, `ilk.txt` ilk kırmızı adayını tutar. Aday bulunduğunda araç 0, karar veremediğinde 2 döndürür.
 
 ### Süre tablolarını yeniden üretme
 

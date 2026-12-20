@@ -2,7 +2,6 @@
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 
@@ -45,7 +44,7 @@ def ikiye_bol(iyi, kotu, olc, *, imza=None, depo=Path("."), kok=Path("build/yuk"
 
     def gecici_depo(dizin, kimlik):
         git(dizin, "init", "--quiet", "--template=")
-        # Yalnız yerel nesneleri paylaş. HEAD, dizin ve bisect kayıtları ayrı kalır.
+        # Yalnız yerel nesneleri paylaş. HEAD ve dizin ayrı kalır.
         (dizin / ".git/objects/info/alternates").write_text(nesneler+"\n", encoding="utf-8")
         git(dizin, "update-ref", "--no-deref", "HEAD", kimlik)
 
@@ -66,23 +65,21 @@ def ikiye_bol(iyi, kotu, olc, *, imza=None, depo=Path("."), kok=Path("build/yuk"
         raise ValueError("İyi uçta da kırmızı var")
     if not dene(kotu):
         raise ValueError("Kötü uçta kırmızı üretilemedi")
-    gorulen = {iyi, kotu}
-    with tempfile.TemporaryDirectory(dir=iz) as td:
-        d = Path(td)
-        gecici_depo(d, kotu)
-        cikti = git(d, "bisect", "start", "--no-checkout", kotu, iyi, "--")
-        while True:
-            ilk = re.search(r"^([0-9a-f]+) is the first bad commit$", cikti, re.M)
-            if not ilk:
-                # Git 2.56 (CI) bitişi bu satırla stdout'a basmıyor; 2.43'te basıyordu. `bisect log`daki
-                # "# first bad commit: [sha]" satırı sürümler arasında kararlı.
-                ilk = re.search(r"^# first bad commit: \[([0-9a-f]+)\]",
-                                git(d, "bisect", "log"), re.M)
-            if ilk:
-                (iz / "ilk.txt").write_text(ilk[1]+"\n", encoding="utf-8")
-                return ilk[1]
-            aday = git(d, "rev-parse", "--verify", "BISECT_HEAD")
-            if aday in gorulen:
-                raise ValueError("Git aynı adayı yeniden seçti")
-            gorulen.add(aday)
-            cikti = git(d, "bisect", "bad" if dene(aday) else "good")
+    # İkiye bölme `iyi..kotu` İLK-EBEVEYN soy yolu üzerinde burada yapılır. Önceden `git bisect
+    # --no-checkout` + BISECT_HEAD kullanılıyordu: yerel git 2.43'te geçti, CI'nın git 2.56.1'inde aday
+    # ilerlemedi ("Git aynı adayı yeniden seçti", PR #506; bitiş satırını `bisect log`dan okumak da
+    # yetmedi). Sonuç artık git'in bisect durum dosyalarına bağlı değil; yol doğrusal olduğundan ilk
+    # kırmızı commit tektir. `yol[-1] == kotu` ve `iyi` yolun hemen öncesindedir.
+    yol = git(depo, "rev-list", "--reverse", "--first-parent", "--ancestry-path",
+              "--end-of-options", f"{iyi}..{kotu}").split()
+    if not yol or yol[-1] != kotu:
+        raise ValueError("Kötü uç iyi ucun ilk-ebeveyn soyunda değil")
+    alt, ust = -1, len(yol) - 1   # yol[alt] (alt == -1 ise iyi) yeşil, yol[ust] kırmızı
+    while ust - alt > 1:
+        orta = (alt + ust) // 2
+        if dene(yol[orta]):
+            ust = orta
+        else:
+            alt = orta
+    (iz / "ilk.txt").write_text(yol[ust]+"\n", encoding="utf-8")
+    return yol[ust]
