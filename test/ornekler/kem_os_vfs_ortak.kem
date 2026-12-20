@@ -2610,3 +2610,503 @@ işlev kd_fsck_plan(d: &değişken KabukDisk,k: KabukBag,tablo: Dizi<dtam8>,r: F
         ver tamam(p);
     } }
 }
+
+// Gizli Hat. Kabuk komutu boyunca tek bir ön plan aktarımı vardır.
+// Disk üzerinde yalnız mevcut FAT dosyasının planındaki sektörler değişir.
+kullan drivers::kripto::gizli_defter::{ gd_bas_gecerli };
+kullan drivers::kripto::gizli_hat::{ GizliYon, gh_yon, gh_yaz, gh_ac, gh_denetle, gh_gizle };
+kullan drivers::kripto::gizli_oturum::{ gh_oturum, gh_anahtar };
+kullan drivers::kripto::gizli_kdf::{ kripto_sil, kripto_esit_sabit, kripto_hkdf };
+kullan drivers::ag::tls_bayt::{ tls_metin, tls_ekle, tls_es, tls_acik };
+kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, oku_le64, yaz_le64, bayt_sifir } olarak gb;
+kullan drivers::disk::crc32::{ crc32 } olarak gs;
+
+yapı GizliAg {
+    alan: tam64; ip: tam64; port: tam32; yerel: tam32;
+    gelen: Dizi<dtam8>; boy: tam32;
+}
+yapı GizliDosya {
+    yol: KabukYol; boy: tam32; bas: Dizi<dtam8>;
+    rol: tam32; id: Dizi<dtam8>; pad: Dizi<dtam8>; ilk: tam32;
+}
+küresel değişken gizli_kip: tam32=0;
+küresel değişken gizli_rol: tam32=0;
+küresel değişken gizli_son_sira: tam64=0;
+küresel değişken gizli_son_ret: tam64=0;
+küresel değişken gizli_son_neden: tam32=0;
+küresel değişken gizli_kisa: tam64=0;
+küresel değişken gizli_dusurme: tam64=0;
+küresel değişken gizli_kimlik: tam64=0;
+küresel değişken gizli_tekrar: tam64=0;
+küresel değişken gizli_sira: tam64=0;
+küresel değişken gizli_konum: tam64=0;
+küresel değişken gizli_tukendi: tam64=0;
+küresel değişken gizli_etiket: tam64=0;
+
+işlev gizli_kes(b: Dizi<dtam8>, bas: tam32, n: tam32) -> Dizi<dtam8> {
+    eğer bas<0 veya n<0 veya bas>dizi_boyut(b)-n { ver []; }
+    değişken x: Dizi<dtam8> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(x,b[bas+i]); i=i+1; }
+    ver x;
+}
+işlev gizli_temizle(b: Dizi<dtam8>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { b[i]=0; i=i+1; }
+}
+
+işlev gizli_dosya(d: &değişken KabukDisk,kip: tam32,rol: tam32) -> sonuç<GizliDosya,metin> {
+    değişken i: tam32=kd_sistem_bolumu(d);
+    eğer i<0 veya i>=dizi_boyut(d.baglar) { ver hata("GIZLI veri bolumu"); }
+    değişken ad: metin="/gizli/A.kgd";
+    eğer rol==1 { ad="/gizli/B.kgd"; }
+    eğer kip==2 { ad="/gizli/hat.psk"; }
+    değişken y: KabukYol=KabukYol {indeks:i,yol:ad};
+    eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
+        değişken f: FatSektor=fat;
+        eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            değişken n: tam32=512;
+            eğer kip==2 { n=48; }
+            eğer g.dizin_mi veya g.boyut<(n olarak tam64) veya g.boyut>67109376 veya
+                (kip==2 ve g.boyut!=48) { ver hata("GIZLI anahtar boyu"); }
+            eşleş kv_aralik(d,y,&değişken f,g,0,n) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                değişken j: tam32=0;
+                eğer kip==1 {
+                    eğer değil gd_bas_gecerli(b,g.boyut olarak tam32) veya oku_u8(b,10)!=rol {
+                        ver hata("GIZLI defter basligi");
+                    }
+                    j=12;
+                }
+                ver tamam(GizliDosya {yol:y,boy:g.boyut olarak tam32,bas:b,rol:rol,
+                    id:gizli_kes(b,j,16),pad:[],ilk:0});
+            } }
+        } }
+    } }
+}
+
+// Sektör sınırları dışında kalan baytlar korunur. Önce imleç tek başına
+// eşitlenir. İkinci aşama tüketilen baytları okur, kopyalar ve sıfırlar.
+işlev gizli_sektor(d: &değişken KabukDisk,y: KabukYol,bas: tam32,n: tam32,b: Dizi<dtam8>,sil: mantıksal)
+        -> sonuç<mantıksal,metin> {
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 { hiç=>{} değer(ext)=>{ver hata("GIZLI FAT32 gerekli");} }
+    eğer k.kesik veya k.bpb.sektor_bayt!=512 veya n<=0 veya bas<0 veya dizi_boyut(b)!=n { ver hata("GIZLI FAT32 siniri"); }
+    eşleş kd_yazma_izni(d,y) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
+        değişken f: FatSektor=fat;
+        eşleş kv_bilgi(d,y,&değişken f) { hata(e)=>{ver hata(e);} tamam(g)=>{
+            eğer g.dizin_mi veya g.boyut<((bas+n) olarak tam64) { ver hata("GIZLI hedef boyu"); }
+            değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+            değişken alan: tam64=kv_ext2_baglami(&değişken a);
+            değişken i: tam32=0;
+            iken i<n {
+                değişken adet: tam32=n-i;
+                eğer adet>32768 { adet=32768; }
+                eşleş kv_parcalar(d,k,&değişken f,g,(bas+i) olarak tam64,adet) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(ps)=>{
+                        değişken once: tam32=i;
+                        için p: ps {
+                            eğer p.lba<0 veya p.sektor<=0 veya p.lba+(p.sektor olarak tam64)>k.bpb.toplam_sektor
+                                veya p.bas<0 veya p.bayt<=0 veya p.bayt>n-i veya p.bas+p.bayt>p.sektor*512 {
+                                ver hata("GIZLI plan");
+                            }
+                            eşleş kd_oku(d,k.indeks,k.bolum.bas+p.lba,p.sektor) {
+                                hata(e)=>{ver hata(e);}
+                                tamam(t)=>{
+                                    eğer dizi_boyut(t)!=p.sektor*512 { ver hata("GIZLI kisa okuma"); }
+                                    değişken j: tam32=0;
+                                    iken j<p.bayt {
+                                        eğer sil { b[i+j]=t[p.bas+j]; t[p.bas+j]=0; }
+                                        değilse { t[p.bas+j]=b[i+j]; }
+                                        j=j+1;
+                                    }
+                                    eşleş kv_ext2_yazici(alan,p.lba*512,t) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                                    i=i+p.bayt;
+                                }
+                            }
+                        }
+                        eğer i-once!=adet { ver hata("GIZLI kisa plan"); }
+                    }
+                }
+            }
+            kd_bag_degisti();
+            ver kv_ext2_esitle(alan);
+        } }
+    } }
+}
+
+işlev gizli_rezerve(d: &değişken KabukDisk,f: &değişken GizliDosya,s: &GizliYon,boy: tam32) -> sonuç<mantıksal,metin> {
+    eğer s.kip==2 { ver tamam(doğru); }
+    değişken n: tam32=boy+32*((boy+1023)/1024);
+    değişken yer: tam32=40+4*s.yon;
+    değişken konum: tam32=gb::oku_le32(f.bas,yer) olarak tam32;
+    değişken kalan: tam32=(f.boy-512)/2-konum;
+    eğer konum!=s.konum veya n>kalan { ver hata("GIZLI defter tukendi"); }
+    değişken bas: tam32=(gb::oku_le32(f.bas,32+4*s.yon) olarak tam32)+konum;
+    gb::yaz_le32(f.bas,yer,(konum+n) olarak tam64);
+    gb::yaz_le32(f.bas,508,gs::crc32(f.bas,0,508));
+    eşleş gizli_sektor(d,f.yol,0,512,f.bas,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    f.ilk=konum;
+    f.pad=gb::bayt_sifir(n);
+    eğer kalan-n<=(f.boy-512)/20 { ekran_cift_yaz("GIZLI defter az"); }
+    ver gizli_sektor(d,f.yol,bas,n,f.pad,doğru);
+}
+
+işlev gizli_hazirla(f: &GizliDosya, s: &GizliYon, n: tam32, kok: Dizi<sabitsüre<dtam8>>) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer s.kip==1 { ver tamam(gh_gizle(f.pad,s.konum-f.ilk,n+32)); }
+    ver gh_anahtar(kok,s.yon,s.sira);
+}
+
+işlev gizli_bekle(a: &değişken GizliAg, sure: tam64) -> Dizi<dtam8> {
+    değişken son: tam64=gizli_ms()+sure;
+    iken a.boy==0 ve gizli_ms()<son { gizli_yokla(a); }
+    değişken boy: tam32=a.boy;
+    a.boy=0;
+    ver gizli_kes(a.gelen,0,boy);
+}
+
+işlev gizli_el(a: &değişken GizliAg,f: &GizliDosya,s: &GizliYon,al: mantıksal) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer s.kip==1 { değişken bos: Dizi<sabitsüre<dtam8>> =[]; ver tamam(bos); }
+    eşleş gizli_tohum() { hata(e)=>{ver hata(e);} tamam(r)=>{
+        değişken h: Dizi<dtam8> =tls_metin("KGN1");
+        dizi_ekle(h,f.rol olarak dtam8);
+        tls_ekle(h,f.id);
+        tls_ekle(h,r);
+        eğer değil al ve değil gizli_udp(a,h) { ver hata("GIZLI nonce gonderimi"); }
+        değişken t: Dizi<dtam8> =gizli_bekle(a,30000);
+        değişken beklenen: tam32=85;
+        eğer al { beklenen=53; }
+        eğer dizi_boyut(t)!=beklenen veya değil tls_es(gizli_kes(t,0,4),tls_metin("KGN1")) veya
+            oku_u8(t,4)!=1-f.rol veya değil tls_es(gizli_kes(t,5,16),f.id) { ver hata("GIZLI nonce bekleniyor"); }
+        değişken k: Dizi<sabitsüre<dtam8>> =gh_gizle(f.bas,16,32);
+        değişken es: Dizi<dtam8> =gizli_kes(t,21,32);
+        değişken ilk: Dizi<dtam8> =r;
+        değişken son: Dizi<dtam8> =es;
+        eğer al {
+            ilk=es; son=r;
+        }
+        değişken kok: sonuç<Dizi<sabitsüre<dtam8>>,metin> =gh_oturum(k,f.id,ilk,son);
+        kripto_sil(k);
+        eşleş kok { hata(e)=>{ver hata(e);} tamam(ana)=>{
+            // İki katkıya ve kimliğe bağlı kökten ayrı bir doğrulama
+            // değeri türetilir. Dinleyici uygulama verisiyle karıştırmaz.
+            değişken bos: Dizi<sabitsüre<dtam8>> =[];
+            değişken ad: Dizi<dtam8> =tls_metin("KG1-CONFIRM");
+            eşleş kripto_hkdf(bos,ana,gh_gizle(ad,0,dizi_boyut(ad)),32) {
+                hata(e)=>{kripto_sil(ana); ver hata(e);}
+                tamam(kanit)=>{
+                    değişken ok: mantıksal=yanlış;
+                    eğer al { tls_ekle(h,tls_acik(kanit)); ok=gizli_udp(a,h); }
+                    değilse {
+                        ok=kripto_esit_sabit(kanit,gh_gizle(t,53,32));
+                    }
+                    kripto_sil(kanit);
+                    eğer değil ok { kripto_sil(ana); ver hata("GIZLI PSK dogrulanamadi"); }
+                    ver tamam(ana);
+                }
+            }
+        } }
+    } }
+}
+
+// Etiket yankısı yalnız akış denetimidir. Teslim kanıtı olarak kullanılmaz.
+işlev gizli_gonder(a: &değişken GizliAg,f: &GizliDosya,s: &değişken GizliYon,kok: Dizi<sabitsüre<dtam8>>,
+        b: Dizi<dtam8>,tur: tam32) -> sonuç<mantıksal,metin> {
+    eşleş gizli_hazirla(f,s,dizi_boyut(b),kok) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        değişken r: sonuç<Dizi<dtam8>,metin> =gh_yaz(s,tur,b,k);
+        kripto_sil(k);
+        eşleş r { hata(e)=>{ver hata(e);} tamam(t)=>{
+            eğer değil gizli_udp(a,t) { ver hata("GIZLI UDP gonderimi"); }
+            değişken yankı: Dizi<dtam8> =gizli_bekle(a,15000);
+            eğer değil kripto_esit_sabit(gh_gizle(yankı,0,dizi_boyut(yankı)),
+                    gh_gizle(t,dizi_boyut(t)-16,16)) { ver hata("GIZLI yanit yok"); }
+            ver tamam(doğru);
+        } }
+    } }
+}
+
+işlev gizli_reddet(kod: tam32) {
+    güvensiz {
+        gizli_son_ret=gizli_son_ret+1;
+        gizli_son_neden=kod;
+        eşleş kod {
+            1=>{gizli_kisa=gizli_kisa+1;}
+            2=>{gizli_dusurme=gizli_dusurme+1;}
+            3=>{gizli_kimlik=gizli_kimlik+1;}
+            4=>{gizli_tekrar=gizli_tekrar+1;}
+            5=>{gizli_sira=gizli_sira+1;}
+            6=>{gizli_konum=gizli_konum+1;}
+            7=>{gizli_tukendi=gizli_tukendi+1;}
+            _=>{gizli_etiket=gizli_etiket+1;}
+        }
+    }
+}
+
+işlev gizli_al(d: &değişken KabukDisk,a: &değişken GizliAg,f: &değişken GizliDosya,s: &değişken GizliYon,
+        kok: Dizi<sabitsüre<dtam8>>,ilk: mantıksal,boy: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken t: Dizi<dtam8> =gizli_bekle(a,30000);
+    değişken kod: tam32=gh_denetle(s,t);
+    eğer kod!=0 { gizli_reddet(kod); ver hata("GIZLI baslik reddi"); }
+    değişken n: tam32=dizi_boyut(t)-56;
+    eğer (ilk ve (t[5]!=1 veya n!=5)) veya (değil ilk ve (t[5]!=2 veya n!=boy)) {
+        gizli_reddet(1); ver hata("GIZLI parca boyu");
+    }
+    eğer gb::oku_le32(t,24)!=s.sira { gizli_reddet(5); ver hata("GIZLI sira disi"); }
+    eğer ilk {
+        eşleş gizli_rezerve(d,f,s,n) { hata(e)=>{gizli_reddet(7); ver hata(e);} tamam(v)=>{} }
+    }
+    eşleş gizli_hazirla(f,s,n,kok) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        değişken r: sonuç<Dizi<dtam8>,metin> =gh_ac(s,t,k);
+        kripto_sil(k);
+        eşleş r {
+            hata(e)=>{gizli_reddet(8); ver hata(e);}
+            tamam(b)=>{
+                eğer değil gizli_udp(a,gizli_kes(t,dizi_boyut(t)-16,16)) { ver hata("GIZLI akis yaniti"); }
+                ver tamam(b);
+            }
+        }
+    } }
+}
+
+işlev gizli_aktar(d: &değişken KabukDisk,a: &değişken GizliAg,f: &değişken GizliDosya,s: &değişken GizliYon,
+        kok: Dizi<sabitsüre<dtam8>>,al: mantıksal,dosya: mantıksal,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=dizi_boyut(b);
+    değişken veri: Dizi<dtam8> =b;
+    eğer al {
+        eşleş gizli_al(d,a,f,s,kok,doğru,5) { hata(e)=>{ver hata(e);} tamam(bas)=>{
+            n=gb::oku_le32(bas,1) olarak tam32;
+            dosya=bas[0]==1;
+            eğer n<1 veya n>1048576 veya bas[0]>1 veya (değil dosya ve n>1024) { ver hata("GIZLI boy"); }
+            veri=gb::bayt_sifir(n);
+        } }
+    } değilse {
+        eğer n<1 veya n>1048576 veya (değil dosya ve n>1024) { ver hata("GIZLI boy"); }
+        değişken bas: Dizi<dtam8> =gb::bayt_sifir(5);
+        eğer dosya { bas[0]=1; }
+        gb::yaz_le32(bas,1,n olarak tam64);
+        eğer s.kip==1 ve (f.boy-512)/2-s.konum<37+n+32*((n+1023)/1024) {
+            gizli_reddet(7);
+            ver hata("GIZLI defter tukendi");
+        }
+        eşleş gizli_rezerve(d,f,s,5) { hata(e)=>{gizli_reddet(7); ver hata(e);} tamam(v)=>{} }
+        eşleş gizli_gonder(a,f,s,kok,bas,1) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    }
+    gizli_temizle(f.pad);
+    eşleş gizli_rezerve(d,f,s,n) { hata(e)=>{gizli_reddet(7); ver hata(e);} tamam(v)=>{} }
+    değişken i: tam32=0;
+    iken i<n {
+        // Tüm kalıcı tamponlar önceden ayrılmıştır. Tek parçanın
+        // geçici verisi sonraki UDP alışverişine taşınmaz.
+        değişken tur_noktasi: GizliNokta=gizli_isaret();
+        değişken m: tam32=n-i;
+        eğer m>1024 { m=1024; }
+        eğer al {
+            eşleş gizli_al(d,a,f,s,kok,yanlış,m) { hata(e)=>{ver hata(e);} tamam(x)=>{
+                değişken j: tam32=0;
+                iken j<m { veri[i+j]=x[j]; j=j+1; }
+            } }
+        } değilse {
+            eşleş gizli_gonder(a,f,s,kok,gizli_kes(veri,i,m),2) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        }
+        gizli_birak(tur_noktasi);
+        i=i+m;
+    }
+    eğer al {
+        değişken y: KabukYol=KabukYol {indeks:f.yol.indeks,yol:"/gizli/alindi.bin"};
+        eğer değil dosya { y.yol="/gizli/mesaj.txt"; }
+        eğer n<=65536 {
+            eşleş kd_kayit_yaz(d,y,veri) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        } değilse {
+            eşleş kd_yol_bilgisi(d,y) { hata(e)=>{ver hata(e);} tamam(g)=>{
+                eğer g.boyut!=(n olarak tam64) { ver hata("GIZLI hedef boyu"); }
+            } }
+            eşleş gizli_sektor(d,y,0,n,veri,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        }
+        ekran_cift_yaz(kd_tamsayi("GIZLI alindi",n olarak tam64));
+    } değilse { ekran_cift_yaz(kd_tamsayi("GIZLI gonderildi",n olarak tam64)); }
+    ver tamam(doğru);
+}
+
+işlev gizli_komut(d: &değişken KabukDisk,alan: tam64,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken kes: tam32=kd_bosluk(arg);
+    değişken ad: metin=kd_bas(arg,kes);
+    değişken x: metin=kd_kalan(arg,kes);
+    eğer bm_esit(ad,"sec") {
+        değişken kip: tam32=0;
+        değişken rol: tam32=0;
+        eğer bm_esit(x,"otp a") veya bm_esit(x,"otp b") { kip=1; }
+        eğer bm_esit(x,"psk a") veya bm_esit(x,"psk b") { kip=2; }
+        eğer bm_esit(x,"otp b") veya bm_esit(x,"psk b") { rol=1; }
+        güvensiz { gizli_kip=0; }
+        eğer kip==0 { ver hata("gizli sec otp/psk a/b"); }
+        eşleş gizli_dosya(d,kip,rol) { hata(e)=>{ver hata(e);} tamam(f)=>{
+            gizli_temizle(f.bas);
+            güvensiz { gizli_kip=kip; gizli_rol=rol; }
+            ekran_cift_yaz(metin_birlestir("GIZLI secildi ",x));
+            ver tamam(doğru);
+        } }
+    }
+    değişken kip: tam32=0;
+    değişken rol: tam32=0;
+    güvensiz { kip=gizli_kip; rol=gizli_rol; }
+    eğer kip==0 { ver hata("gizli sec otp/psk a/b"); }
+    değişken al: mantıksal=bm_esit(ad,"dinle");
+    değişken dosya: mantıksal=bm_esit(ad,"dosya");
+    eğer bm_esit(ad,"durum") {
+        güvensiz {
+            ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("GIZLI sira ret neden",gizli_son_sira),
+                gizli_son_ret),gizli_son_neden olarak tam64));
+            ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi(kd_tamsayi("GIZLI bicim kip kimlik tekrar",
+                gizli_kisa),gizli_dusurme),gizli_kimlik),gizli_tekrar));
+            ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi(kd_tamsayi("GIZLI sira konum defter etiket",
+                gizli_sira),gizli_konum),gizli_tukendi),gizli_etiket));
+        }
+        eğer kip==1 {
+            eşleş gizli_dosya(d,kip,rol) { hata(e)=>{ver hata(e);} tamam(f)=>{
+                değişken boy: tam64=((f.boy-512)/2) olarak tam64;
+                ekran_cift_yaz(kd_tamsayi(kd_tamsayi("GIZLI kalan AB BA",boy-gb::oku_le32(f.bas,40)),boy-gb::oku_le32(f.bas,44)));
+            } }
+        }
+        ver tamam(doğru);
+    }
+    değişken sorgu: mantıksal=bm_esit(ad,"kabuk");
+    eğer sorgu {
+        eğer kip!=2 { ver hata("GIZLI sorgu PSK gerektirir"); }
+        kes=kd_bosluk(x);
+        al=bm_esit(kd_bas(x,kes),"dinle");
+        eğer al { x=kd_kalan(x,kes); }
+    }
+    eğer değil sorgu ve değil al ve değil dosya ve değil bm_esit(ad,"gonder") { ver hata("GIZLI komut"); }
+    değişken ip: tam64=0;
+    değişken veri: Dizi<dtam8> =[];
+    değişken yon: tam32=rol;
+    eğer al { yon=1-rol; }
+    değilse {
+        kes=kd_bosluk(x);
+        ip=ag_ip_oku(kd_bas(x,kes));
+        eğer ip<=0 veya ip>=3758096384 { ver hata("GIZLI adres"); }
+        x=kd_kalan(x,kes);
+    }
+    kes=kd_bosluk(x);
+    değişken port: tam32=0;
+    değişken i: tam32=0;
+    iken i<kes {
+        değişken r: tam32=(metin_bayt(x,i) olarak tam32)-48;
+        eğer r<0 veya r>9 veya i>=5 { ver hata("GIZLI port"); }
+        port=port*10+r;
+        i=i+1;
+    }
+    eğer port<1 veya port>65535 veya (al ve değil sorgu ve kes!=metin_uzunluk(x)) { ver hata("GIZLI port"); }
+    x=kd_kalan(x,kes);
+    eğer sorgu ve değil bm_esit(x,"durum") { ver hata("GIZLI izin yok"); }
+    eğer dosya {
+        eşleş kd_yol(d,x) { hata(e)=>{ver hata(e);} tamam(y)=>{
+            eşleş kv_tum(d,y,1048576) { hata(e)=>{ver hata(e);} tamam(b)=>{veri=b;} }
+        } }
+    } değilse eğer değil al { veri=tls_metin(x); }
+    değişken a: GizliAg=GizliAg {alan:alan,ip:ip,port:port,yerel:port,gelen:gb::bayt_sifir(1472),boy:0};
+    eğer al { a.port=0; }
+    eşleş gizli_dosya(d,kip,rol) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        değişken f: GizliDosya=v;
+        değişken konum: tam32=0;
+        eğer kip==1 { konum=gb::oku_le32(f.bas,40+4*yon) olarak tam32; }
+        değişken s: GizliYon=gh_yon(kip,yon,f.id,konum);
+        eğer al { ekran_cift_yaz(kd_tamsayi("GIZLI dinliyor",port olarak tam64)); }
+        değişken el: sonuç<Dizi<sabitsüre<dtam8>>,metin> =gizli_el(&değişken a,&f,&s,al);
+        eğer kip==2 { gizli_temizle(f.bas); }
+        eşleş el { hata(e)=>{gizli_reddet(2); ver hata(e);} tamam(kok)=>{
+            değişken sonuc: sonuç<mantıksal,metin> =gizli_islem(d,&değişken a,&değişken f,&değişken s,kok,al,dosya,veri,sorgu);
+            gizli_temizle(f.pad);
+            kripto_sil(kok);
+            eğer değil sorgu { güvensiz { gizli_son_sira=s.sira; } }
+            ver sonuc;
+        } }
+    } }
+}
+// KdlBolge paket sınırı, TLS kaydıyla aynı yerleşimi kullanır.
+yapı GizliNokta { alan: tam64; blok: tam64; boy: tam64; adet: tam32; }
+işlev gizli_isaret() -> GizliNokta {
+    güvensiz {
+        değişken r: tam64=bölge_bu() olarak tam64;
+        değişken p: *tam64=r olarak *tam64;
+        değişken boy: *tam64=(*p+16) olarak *tam64;
+        değişken adet: *tam32=(r+8) olarak *tam32;
+        ver GizliNokta {alan:r,blok:*p,boy:*boy,adet:*adet};
+    }
+}
+işlev gizli_birak(n: GizliNokta) {
+    güvensiz {
+        değişken p: *tam64=n.alan olarak *tam64;
+        iken *p!=n.blok {
+            değişken bas: tam64=*p;
+            değişken sonraki: *tam64=bas olarak *tam64;
+            *p=*sonraki;
+            free(bas olarak *tam8);
+        }
+        değişken boy: *tam64=(n.blok+16) olarak *tam64;
+        değişken adet: *tam32=(n.alan+8) olarak *tam32;
+        *boy=n.boy;
+        *adet=n.adet;
+    }
+}
+
+// Yalnız bir durum sorgusu. Komut yorumlayıcısına giriş verilmez.
+// Her iki uç da yerel kabuktan o sorguyu açıkça seçmiş olmalıdır.
+işlev gizli_durum_yaz(a: &değişken GizliAg,s: &değişken GizliYon,kok: Dizi<sabitsüre<dtam8>>,b: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    eşleş gh_anahtar(kok,s.yon,0) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        değişken r: sonuç<Dizi<dtam8>,metin> =gh_yaz(s,3,b,k);
+        kripto_sil(k);
+        eşleş r { hata(e)=>{ver hata(e);} tamam(t)=>{
+            eğer değil gizli_udp(a,t) { ver hata("GIZLI durum iletilemedi"); }
+            ver tamam(doğru);
+        } }
+    } }
+}
+
+işlev gizli_sorgu(a: &değişken GizliAg,s: &değişken GizliYon,kok: Dizi<sabitsüre<dtam8>>,al: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken cevap: GizliYon=gh_yon(2,1-s.yon,s.kimlik,0);
+    değişken istek: Dizi<dtam8> =tls_metin("durum");
+    eğer değil al {
+        eşleş gizli_durum_yaz(a,s,kok,istek) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    }
+    değişken gelen: GizliYon=cevap;
+    eğer al { gelen=gh_yon(2,s.yon,s.kimlik,0); }
+    değişken t: Dizi<dtam8> =gizli_bekle(a,30000);
+    değişken kod: tam32=gh_denetle(&gelen,t);
+    eğer kod!=0 { gizli_reddet(kod); ver hata("GIZLI baslik reddi"); }
+    eğer t[5]!=3 veya gb::oku_le64(t,24)!=0 { gizli_reddet(1); ver hata("GIZLI sorgu bicimi"); }
+    eşleş gh_anahtar(kok,gelen.yon,0) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        değişken r: sonuç<Dizi<dtam8>,metin> =gh_ac(&değişken gelen,t,k);
+        kripto_sil(k);
+        eşleş r {
+            hata(e)=>{gizli_reddet(8); ver hata(e);}
+            tamam(b)=>{
+                eğer al {
+                    eğer değil kripto_esit_sabit(gh_gizle(b,0,dizi_boyut(b)),gh_gizle(istek,0,5)) {
+                        gizli_reddet(1); ver hata("GIZLI izin yok");
+                    }
+                    değişken v: Dizi<dtam8> =gb::bayt_sifir(24);
+                    güvensiz {
+                        gb::yaz_le64(v,0,gizli_son_sira);
+                        gb::yaz_le64(v,8,gizli_son_ret);
+                        gb::yaz_le64(v,16,gizli_son_neden olarak tam64);
+                    }
+                    eşleş gizli_durum_yaz(a,&değişken cevap,kok,v) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
+                    ekran_cift_yaz("GIZLI durum paylasildi");
+                } değilse {
+                    eğer dizi_boyut(b)!=24 { gizli_reddet(1); ver hata("GIZLI yanit boyu"); }
+                    ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("GIZLI es sira ret neden",
+                        gb::oku_le64(b,0)),gb::oku_le64(b,8)),gb::oku_le64(b,16)));
+                }
+                ver tamam(doğru);
+            }
+        }
+    } }
+}
+
+işlev gizli_islem(d: &değişken KabukDisk,a: &değişken GizliAg,f: &değişken GizliDosya,s: &değişken GizliYon,
+        kok: Dizi<sabitsüre<dtam8>>,al: mantıksal,dosya: mantıksal,b: Dizi<dtam8>,sorgu: mantıksal) -> sonuç<mantıksal,metin> {
+    eğer sorgu { ver gizli_sorgu(a,s,kok,al); }
+    ver gizli_aktar(d,a,f,s,kok,al,dosya,b);
+}

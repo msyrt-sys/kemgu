@@ -1836,6 +1836,32 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
         ver av_ping6(p,arg);
     }
+    eğer bm_esit(cmd,"gizli") ve bm_esit(arg,"rastgele rapor") {
+        eşleş gizli_arm_tohum() {
+            hata(e)=>{ver hata("GIZLI kaynak yok, anahtar uretilmedi");}
+            tamam(b)=>{
+                değişken i: tam32=0;
+                iken i<dizi_boyut(b) { b[i]=0; i=i+1; }
+                eğer gizli_rndr_var() { ekran_cift_yaz("GIZLI RNDR"); }
+                değilse { ekran_cift_yaz("GIZLI virtio-rng"); }
+                ver tamam(doğru);
+            }
+        }
+    }
+    eğer bm_esit(cmd,"gizli") {
+        eğer p.arka { ver hata("GIZLI on plan"); }
+        eşleş p.ag {
+            hiç=>{ver hata("GIZLI ag yok");}
+            değer(ag)=>{
+                değişken a: ArmAg=ag;
+                değişken alan: tam64=0;
+                güvensiz { alan=(&a) olarak *ArmAg olarak tam64; }
+                değişken r: sonuç<mantıksal,metin> =gizli_komut(d,alan,arg);
+                p.ag=değer(a);
+                ver r;
+            }
+        }
+    }
     eğer bm_esit(cmd,"ag") ve bm_esit(arg,"adres") { ver av_ag6_adres(p); }
     eğer bm_esit(cmd,"cozumle") {
         eğer p.arka { ver hata("ag komutu on plan gerektirir"); }
@@ -4579,4 +4605,49 @@ add $0, $0, :lo12:av_tani_panik_yaz"# çıktı("=r",&konum) }
             } }
         } }
     } }
+}
+
+işlev gizli_ms() -> tam64 { ver arm_ag_sayac()/(kz_cntfrq()/1000); }
+işlev gizli_tohum() -> sonuç<Dizi<dtam8>,metin> { ver gizli_arm_tohum(); }
+
+işlev gizli_yokla(a: &değişken GizliAg) {
+    güvensiz {
+        değişken p: *ArmAg=a.alan olarak *ArmAg;
+        değişken ag: ArmAg=*p;
+        değişken n: tam32=arm_ag_oku(&değişken ag);
+        *p=ag;
+        eğer n<=0 { ver; }
+        değişken b: Dizi<dtam8> =ag.rx;
+        eğer n>=42 ve eth_tur(b,n,ag.ar.mac)==2048 ve ag_b8(b,23)==17 {
+            değişken h: tam32=ip4_baslik(b,n);
+            eğer h<0 veya (ag_be16(b,20)&16383)!=0 veya ag_be32(b,30)!=ag.l3.ip { ver; }
+            değişken ip: tam64=ag_be32(b,26);
+            değişken u: tam32=udp_oku(b,h,ag_be16(b,16)+14-h,ip,ag.l3.ip);
+            eğer u<=0 veya u>1472 veya ag_be16(b,h+2)!=a.yerel { ver; }
+            değişken sp: tam32=ag_be16(b,h);
+            eğer sp==0 veya (a.ip!=0 ve (a.ip!=ip veya a.port!=sp)) { ver; }
+            a.ip=ip; a.port=sp; a.boy=u;
+            değişken i: tam32=0;
+            iken i<u { a.gelen[i]=b[h+8+i]; i=i+1; }
+        } değilse { arm_ag_l3(&değişken ag,n); *p=ag; }
+    }
+}
+işlev gizli_udp(a: &değişken GizliAg,b: Dizi<dtam8>) -> mantıksal {
+    güvensiz {
+        değişken p: *ArmAg=a.alan olarak *ArmAg;
+        değişken ag: ArmAg=*p;
+        değişken l: AgL3=ag.l3;
+        değişken mac: tam64=arm_ag_komsu(&değişken ag,ip4_sonraki(l.ip,l.onek,l.gecit,a.ip));
+        eğer mac<=0 { ver yanlış; }
+        değişken tx: Dizi<dtam8> =ag.tx;
+        değişken i: tam32=0;
+        için x: b { tx[42+i]=x; i=i+1; }
+        değişken u: tam32=udp_yaz(tx,34,i,l.ip,a.ip,a.yerel,a.port);
+        eğer u<=0 { ver yanlış; }
+        eth_yaz(tx,mac,ag.ar.mac,2048);
+        ip4_yaz(tx,l.ip,a.ip,17,u,1);
+        değişken ok: mantıksal=arm_ag_gonder(&değişken ag,34+u);
+        *p=ag;
+        ver ok;
+    }
 }

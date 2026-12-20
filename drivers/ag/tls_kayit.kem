@@ -1,10 +1,9 @@
 // RFC 8446 §5: kayda özgü AAD, sıra numarasından IV ve doğrulanmış iç tür.
 kullan drivers::ag::tls_bayt::{ tls_yaz, tls_ekle, tls_acik, tls_sil };
-kullan drivers::ag::tls_el::{ TLS_AES_128_GCM, TLS_CHACHA20, tls_etiketle, tls_sifir };
+kullan drivers::ag::tls_el::{ TLS_AES_128_GCM, TLS_CHACHA20, tls_etiketle };
 kullan drivers::kripto::x509_zincir::{ x509_gizli };
 kullan drivers::kripto::aes_gcm::{ aes_gcm_sifrele, aes_gcm_coz };
-kullan stdlib::kripto::cekirdek::sifre_cekirdek::{ sifre_le32, aead_chacha20_poly1305_bayt_sifrele,
-    aead_chacha20_poly1305_bayt_ac };
+kullan drivers::kripto::chacha20_poly1305::{ kripto_le, kripto_aead_yaz, kripto_aead_ac };
 
 genel sabit TLS_KAYIT_AZAMI: tam32 = 16640;
 genel sabit TLS_DUZ_AZAMI: tam32 = 16384;
@@ -26,13 +25,6 @@ genel işlev tls_yon_bos() -> TlsYon {
     ver TlsYon {takim:0,sira:0,sir:[],anahtar:[],iv:[],chacha:[]};
 }
 
-işlev tls_chacha_sozcuk(b: Dizi<sabitsüre<dtam8>>, n: tam32) -> Dizi<sabitsüre<dtam32>> {
-    değişken r: Dizi<sabitsüre<dtam32>> = dizi_olustur(n);
-    değişken i: tam32 = 0;
-    iken i<n { dizi_ekle(r,sifre_le32(b,i*4)); i=i+1; }
-    ver r;
-}
-
 genel işlev tls_yon_yeni(takim: tam32, sir: Dizi<sabitsüre<dtam8>>) -> TlsYon {
     değişken n: tam32=16;
     eğer takim==TLS_CHACHA20 { n=32; }
@@ -41,7 +33,7 @@ genel işlev tls_yon_yeni(takim: tam32, sir: Dizi<sabitsüre<dtam8>>) -> TlsYon 
     değişken iv: Dizi<sabitsüre<dtam8>> = tls_etiketle(sir,"iv",bos,12);
     değişken c: Dizi<sabitsüre<dtam32>> = [];
     eğer takim==TLS_CHACHA20 ve dizi_boyut(k)==32 {
-        c=tls_chacha_sozcuk(k,8);
+        c=kripto_le(k,0,8);
         tls_sil(k);
     }
     ver TlsYon {takim:takim,sira:0,sir:sir,anahtar:k,iv:iv,chacha:c};
@@ -92,42 +84,6 @@ genel işlev tls_kayit_baslik(tur: tam32,n: tam32) -> Dizi<dtam8> {
 
 işlev tls_icerik_turu(t: tam32) -> mantıksal { ver t==21 veya t==22 veya t==23; }
 
-işlev tls_chacha_yaz(s: &TlsYon,nonce: Dizi<sabitsüre<dtam8>>,
-                       aad: Dizi<sabitsüre<dtam8>>,b: Dizi<sabitsüre<dtam8>>)
-                       -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
-    değişken n: tam32=dizi_boyut(b);
-    değişken c: Dizi<sabitsüre<dtam8>> = dizi_olustur(n+16);
-    için x: b { dizi_ekle(c,sabitsüre_olustur(0 olarak dtam8)); }
-    değişken t: Dizi<sabitsüre<dtam32>> = [sabitsüre_olustur(0 olarak dtam32),sabitsüre_olustur(0 olarak dtam32),
-        sabitsüre_olustur(0 olarak dtam32),sabitsüre_olustur(0 olarak dtam32)];
-    eğer aead_chacha20_poly1305_bayt_sifrele(s.chacha,tls_chacha_sozcuk(nonce,3),aad,b,c,t)!=0 {
-        ver hata("TLS ChaCha20-Poly1305 şifreleme");
-    }
-    değişken i: tam32=0;
-    iken i<16 {
-        dizi_ekle(c,(t[i/4]>>((i%4)*8)) olarak sabitsüre<dtam8>);
-        i=i+1;
-    }
-    ver tamam(c);
-}
-
-işlev tls_chacha_ac(s: &TlsYon,nonce: Dizi<sabitsüre<dtam8>>,
-                      aad: Dizi<sabitsüre<dtam8>>,v: Dizi<sabitsüre<dtam8>>)
-                      -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
-    değişken n: tam32=dizi_boyut(v)-16;
-    değişken c: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
-    değişken i: tam32=0;
-    iken i<n { dizi_ekle(c,v[i]); i=i+1; }
-    değişken t: Dizi<sabitsüre<dtam32>> = dizi_olustur(4);
-    i=0;
-    iken i<4 { dizi_ekle(t,sifre_le32(v,n+4*i)); i=i+1; }
-    değişken p: Dizi<sabitsüre<dtam8>> = tls_sifir(n);
-    eğer aead_chacha20_poly1305_bayt_ac(s.chacha,tls_chacha_sozcuk(nonce,3),aad,c,t,p)!=0 {
-        ver hata("TLS kayıt etiketi doğrulanamadı");
-    }
-    ver tamam(p);
-}
-
 genel işlev tls_kayit_yaz(s: &değişken TlsYon,tur: tam32,b: Dizi<dtam8>)
                           -> sonuç<Dizi<dtam8>,metin> {
     değişken n: tam32 = dizi_boyut(b);
@@ -142,7 +98,7 @@ genel işlev tls_kayit_yaz(s: &değişken TlsYon,tur: tam32,b: Dizi<dtam8>)
     değişken iv: Dizi<sabitsüre<dtam8>> = tls_nonce(s);
     değişken c: sonuç<Dizi<sabitsüre<dtam8>>,metin> = hata("TLS şifre takımı");
     eğer s.takim==TLS_AES_128_GCM { c=aes_gcm_sifrele(s.anahtar,iv,aad,p); }
-    değilse { c=tls_chacha_yaz(s,iv,aad,p); }
+    değilse { c=kripto_aead_yaz(s.chacha,iv,aad,p); }
     tls_sil(p); tls_sil(iv);
     eşleş c {
         hata(e) => { ver hata(e); }
@@ -166,7 +122,7 @@ genel işlev tls_kayit_ac(s: &değişken TlsYon,h: Dizi<dtam8>,b: Dizi<dtam8>)
     değişken sifreli: Dizi<sabitsüre<dtam8>> = x509_gizli(b,0,n);
     değişken c: sonuç<Dizi<sabitsüre<dtam8>>,metin> = hata("TLS şifre takımı");
     eğer s.takim==TLS_AES_128_GCM { c=aes_gcm_coz(s.anahtar,iv,aad,sifreli); }
-    değilse { c=tls_chacha_ac(s,iv,aad,sifreli); }
+    değilse { c=kripto_aead_ac(s.chacha,iv,aad,sifreli); }
     tls_sil(iv);
     eşleş c {
         hata(e) => { ver hata(e); }

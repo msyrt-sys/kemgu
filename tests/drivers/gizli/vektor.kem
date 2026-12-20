@@ -1,0 +1,25 @@
+// Yalnız yayımlanmış test vektörlerinin küçük harfli gösterimi.
+işlev rakam(x: tam32) -> tam32 {
+    eğer x>=97 { ver x-87; }
+    ver x-48;
+}
+genel işlev vektor(s: metin) -> Dizi<sabitsüre<dtam8>> {
+    değişken n: tam32=metin_uzunluk(s) olarak tam32;
+    değişken b: Dizi<sabitsüre<dtam8>> =dizi_olustur(n/2);
+    değişken i: tam32=0;
+    iken i<n {
+        değişken x: tam32=rakam(metin_bayt(s,i) olarak tam32)*16+rakam(metin_bayt(s,i+1) olarak tam32);
+        dizi_ekle(b,sabitsüre_olustur(x olarak dtam8));
+        i=i+2;
+    }
+    ver b;
+}
+genel işlev ayni(a: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(a) {
+        eğer ifşa(a[i])!=ifşa(b[i]) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}

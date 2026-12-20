@@ -1,0 +1,170 @@
+# Gizli Hat
+
+Gizli Hat, iki KEMGU kabuğu arasında tek bir ileti veya dosya taşıyan
+deneysel bir UDP protokolüdür. Gerçek sırlar için bağımsız inceleme ve
+üretim ortamına uygun anahtar yönetimi gerekir. Deneyde yalnız geçici
+anahtarlar ve boş disk imajları kullanın.
+
+## Hangi kipi seçmeliyim?
+
+| Özellik | OTP | PSK |
+|---|---|---|
+| Başlangıç | Aynı defterin farklı rollü iki kopyası | Aynı 16 bayt kimlik ve 32 bayt rastgele anahtar |
+| Gizlilik | Bağımsız, eş olasılıklı, gizli ve tek kullanımlık baytlar varsayılır | ChaCha20-Poly1305 ve HKDF-SHA256'nın hesaplama güvenliğine dayanır |
+| Sınır | Her yönün bütçesi ayrı, bitince aktarım durur | Her aktarımda iki yeni rastgele katkı şarttır |
+| Anahtar sonradan çalınırsa | Sağlam biçimde silinmiş ve kopyası kalmamış geçmiş malzeme defterde bulunmaz | Kayıtlı geçmiş oturumların gizliliği de kaybedilebilir |
+
+İdeal tek kullanımlık dizinin bilgi kuramsal gizliliği, donanımın veya
+işletim sisteminin ürettiği her dizinin bu koşulları sağladığını göstermez.
+Kaynak raporu yalnız erişilebilirliği sınar. Etiket sonlu uzunluktadır.
+PSK kipinde açık anahtarlı anahtar değişimi gerekmez. Bu gözlemler bütün
+uygulamanın kuantuma dayanıklılığına ilişkin bir kanıt sağlamaz.
+
+## İki uçla deneme
+
+1. İki ayrı FAT32 test bölümünü hazırlayın. x86 kabuğunda veri bölümü
+   olarak yazılabilir usb0p2, ARM'da kök FAT32 kullanılır. İki uçta
+   da `gizli rastgele rapor` çalıştırın.
+2. OTP için yeni bir dizinde `python3 tools/gizli/defter_uret.py build/deney66 4`
+   çalıştırın veya x86'da boş USB veri bölümünde `gizli defter uret 4`
+   kullanın. 4 MiB iki yönün toplamıdır. A'ya yalnız `/gizli/A.kgd`,
+   B'ye yalnız `/gizli/B.kgd` yerleştirin. Artık kopya tutmayın.
+   PSK kullanıyorsanız her iki diskte `/gizli/hat.psk` tam 48 ham bayttır.
+   İlk 16 bayt kimlik, son 32 bayt anahtardır. Parola kullanmayın.
+3. A ve B için sırasıyla `192.0.2.1` ve `192.0.2.2` yapılandırılmış
+   kapalı deney ağında B'de `gizli sec otp b`, sonra `gizli dinle 6600`
+   çalıştırın. A'da `gizli sec otp a`, sonra
+   `gizli gonder 192.0.2.2 6600 Merhaba` çalıştırın. PSK için iki uçta
+   da `otp` yerine `psk` seçin. Her aktarımda yeniden dinleyin.
+4. Dosya için `gizli dosya 192.0.2.2 6600 /diskler/usb0p2/veri/ornek.bin`
+   kullanın. Alıcıda `/gizli/mesaj.txt` veya `/gizli/alindi.bin` değişir.
+   İleti en çok 1024 bayt, dosya en çok 1 MiB olabilir. Boş veri reddedilir.
+   64 KiB üzerindeki dosya için alıcıda aynı boyda yer önceden ayrılmalıdır.
+   Hedef dosya adları sabittir. Önceki çıktı üzerine yazılır.
+5. Her iki uçta `gizli durum` okuyun. Sonraki sıra numarası, toplam ret,
+   son ret kodu, nedene göre sayılar ve OTP'de kalan A→B ve B→A gösterilir.
+
+| Kod | Neden | Kod | Neden |
+|---|---|---|---|
+| 1 | Biçim veya boy | 5 | Sıra dışı |
+| 2 | Kip veya oturum açılışı | 6 | Defter konumu |
+| 3 | Kimlik veya yön | 7 | Defter ayırma veya tükenme |
+| 4 | Tekrar | 8 | Etiket doğrulaması |
+
+Sayaçlar kabuk ömrü boyunca birikir. Zaman aşımı bir kısa okuma olarak
+görünebilir. Son ret kodu, araya başarılı aktarım girse de saklanır.
+
+## Disk ve aktarım sırası
+
+KGDEFTER1'in ilk 512 baytında sihirli dizi, sürüm, rol, ayrılmış bayt,
+16 bayt kimlik, toplam malzeme boyu, A→B ve B→A başlangıçları ve iki
+kullanım imleci vardır. Boy ve başlangıçlar 28, 32, 36 konumlarında,
+imleçler 40 ve 44 konumlarında küçük uçlu 32 bit alanlardır. İlk 508
+baytın CRC32 değeri son dört bayttadır. CRC kazara bozulmayı yakalar.
+Kötü niyetli değişikliğe ve eski imaj yüklemeye karşı koruma sağlamaz.
+
+Tek yazıcı, önce yeni imleci içeren sektörü yazıp eşitler. Ardından
+ayrılmış malzemeyi okur, dosyadaki aralığı sıfırlar ve tekrar eşitler.
+Bu sıra üstbilgi ve gövde için ayrı uygulanır. Kayıt sonrası kesintide
+harcanmamış malzeme de kaybedilebilir. Eşitlemeyi gerçekten uygulayan
+bir sürücü ve geriye alınmayan disk varsayılır. Flash denetleyicisi,
+anlık görüntüler ve yedekler yüzünden fiziksel silme garanti edilemez.
+**İmleci geri almayın.** Uçlar ayrışırsa, yazma yarıda kalırsa veya
+kopyalardan biri kaybolursa yeni çift hazırlayın. Yüzde on uyarısı ve
+tükenme yalnız seçilen yöne aittir. Otomatik kip değişimi yoktur.
+
+## Tel biçimi
+
+40 bayt açık başlığın ilk sekiz baytı KG, sürüm, kip, yön, tür ve iki
+sıfır baytıdır. Sonrasında 16 bayt kimlik, 64 bit sıra, 32 bit defter
+konumu ve 32 bit yük boyu gelir. Sayılar küçük uçludur. Şifreli yükü
+16 bayt etiket izler. Başlık doğrulama kapsamındadır. İlk şifreli
+çerçeve bir bayt dosya işareti ve dört bayt toplam boy taşır. Gövde
+en çok 1024 baytlık parçalara bölünür. Kabuk ardışık teslim bekler.
+Alt katman PSK'da en çok 63 eksik sıra üzerinden ileri atlayabilir.
+Geç gelen çerçeve kabul edilmez.
+
+- OTP her çerçeve için önce 32 bayt Poly1305 anahtarı, ardından yük
+  kadar gizli malzeme ayırır. Şifreli yük ve başlık birlikte doğrulanır.
+  Geçersiz bir etiket de ayrılmış aralığın kaybına neden olabilir.
+- PSK'da iki uç 32'şer bayt yeni katkı gönderir. KGN1 selamı rol ve
+  kimliği taşır. HKDF-SHA256 tuzu gönderici ve alıcı katkılarının
+  birleşimidir. KG1-PSK ve kimlik kök türetimine, KG1-CONFIRM yanıt
+  doğrulamasına ayrılmıştır. Dinleyicinin kanıtı doğrulanmadan veri
+  gönderilmez. Dinleyici ilk doğrulanmış üstbilgiyi bekler. KG1-DATA,
+  yön ve büyük uçlu dört bayt dönem numarası ile her 1024 çerçevede
+  trafik anahtarı yenilenir. RFC 8439 nonce alanı yön, üç sıfır bayt
+  ve sekiz bayt küçük uçlu sıra numarasıdır. Dönem değişiminde sıra
+  sıfırlanmaz.
+
+## Tehdit modeli
+
+Yoldaki gözlemci adres, zaman, boy, kip ve kimliği görebilir. Trafik
+analizi ve hizmet engelleme kapsam dışındadır. Etiket yankısı yalnız
+akış denetimidir. Gönderici çıktısı kalıcı teslimi kanıtlamaz. Kaybolan
+datagramlar yeniden gönderilmez. Çok sektörlü çıktı yazımı atomik
+değildir. Sonucu alıcıdan doğrulayın.
+
+Uç cihazı denetleyen kişi açık metne, komut geçmişine, belleğe ve
+gelecek anahtarlara erişebilir. Çalınan defterin kalan iki yönü de
+tehlikededir. Paylaşım kanalı tarafların kimliğini doğrulamalıdır.
+XOR tabanlı üç geçişli “iki kilitli sandık” bu protokolde kullanılmaz.
+Bağımsız bir güvenlik kanıtı ve taraf doğrulaması olmayan bu benzetmeye
+güvenerek anahtar paylaşmayın.
+
+## Tekrarlanabilir denetim
+
+`make -f tests/drivers/Makefile.drivers test-dalga66` iki derleyiciyle
+vektörleri, donanım kaynaklarını, USB imajını, iki QEMU arasındaki
+aktarımları ve geçici ARM çekirdeğinde ret ve kesinti örneklerini sınar.
+Konak kayıtlı UDP yüklerini test girdilerinden yeniden üretir ve
+alıcıdaki baytları FAT üzerinden okur. Girdi olarak ekran görüntüsü
+veya önceki koşunun şifreli çıktısı kullanılmaz.
+
+## Yerel hibrit PSK deneyi
+
+`make -f tests/drivers/Makefile.drivers dalga66-hibrit` için JDK 25
+ve keytool gerekir. İki süreç yalnız 127.0.0.1 üzerinde TLS 1.3 ve
+X25519MLKEM768 ile anlaşır. Geçici PKCS12 kimlikleri ve önceden
+doğrulanmış karşılıklı sertifikalar kullanılır. TLS oturumundan
+`EXPORTER-KEMGU-Gizli-Hat-v1` etiketiyle 48 bayt alınır. İki çıktı da
+`hat.psk` biçimindedir. Dosyalar karşılaştırıldıktan sonra deneme
+dizini silinir. Bu deney yüz yüze PSK taşımayı gerektirmez. Sertifikaları
+doğru uçlarla ilişkilendirme gereği devam eder.
+
+Bu bir konak uygulamasıdır. KEMGU konuğunda hibrit TLS yoktur.
+Örnek sertifikalar klasik EC imzalıdır. Kuantuma dayanıklı kimlik
+doğrulaması veya FIPS 203 uygunluğu gösterilmemiştir.
+
+## İzinli durum sorgusu
+
+B'de `gizli kabuk dinle 6600 durum`, A'da
+`gizli kabuk 192.0.2.2 6600 durum` kullanın. Yalnız PSK kipinde,
+yeni oturum başına tek bir `durum` isteği kabul edilir. İki yönde
+tür 3 çerçeveleri, ayrı trafik anahtarları ve sıfırıncı sıra kullanılır.
+Yanıtta yalnız son aktarımın sıra bilgisi, ret toplamı ve son neden
+yer alır. Örneğin `GIZLI es sira ret neden 1025 0 0`. İzin listesinde
+başka bir komut yoktur. Gelen metin yerel komut yorumlayıcısına verilmez.
+
+## Aktarım başına OTP maliyeti
+
+n baytlık gövde için üstbilgi dahil çerçeve sayısı
+`c = 1 + tavan(n / 1024)`. Bir yönde tüketilen defter
+`n + 5 + 32 × c` bayttır. Her çerçevede yeni 32 bayt Poly1305
+anahtarı kullanılır. 16 baytlık etiket defterden tüketilmez.
+İki yöndeki UDP yüklerinin toplamı, 40 bayt başlık, 16 bayt etiket
+ve 16 bayt akış yanıtıyla `n + 5 + 72 × c` olur. Ethernet, IP ve UDP
+başlıkları sayılmadı. PSK'da bu veri trafiğine ayrıca 53 ve 85 bayt
+oturum açılışı eklenir. PSK defter tüketmez.
+
+| Gövde (B) | Çerçeve | Defter (B) | İleri etiketler (B) | Toplam UDP yükü (B) |
+|---:|---:|---:|---:|---:|
+| 1 | 2 | 70 | 32 | 150 |
+| 7 | 2 | 76 | 32 | 156 |
+| 1024 | 2 | 1093 | 32 | 1173 |
+| 1025 | 3 | 1126 | 48 | 1246 |
+| 65536 | 65 | 67621 | 1040 | 70221 |
+| 1048576 | 1025 | 1081381 | 16400 | 1122381 |
+
+İki QEMU testinde 7 bayt ve 1 MiB satırları için gerçek imleç farkı
+ve her UDP yükü ölçülür. Diğer satırlar aynı tel biçiminden hesaplanır.

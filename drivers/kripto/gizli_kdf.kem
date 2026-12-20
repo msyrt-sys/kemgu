@@ -1,0 +1,29 @@
+// RFC 5869. HMAC sağlayıcısı ve özet boyu protokol boyunca sabit.
+kullan stdlib::kripto::karma::{ hmac_sha256 };
+kullan stdlib::kripto::hkdf_sha256::{ hkdf_sha256_cikar, hkdf_sha256_genislet };
+
+genel işlev kripto_sil(b: Dizi<sabitsüre<dtam8>>) {
+    değişken i: tam32=0;
+    iken i<dizi_boyut(b) { b[i]=sabitsüre_olustur(0 olarak dtam8); i=i+1; }
+}
+
+genel işlev kripto_hkdf(tuz: Dizi<sabitsüre<dtam8>>, girdi: Dizi<sabitsüre<dtam8>>,
+        bilgi: Dizi<sabitsüre<dtam8>>, n: tam32) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken prk: Dizi<sabitsüre<dtam8>> =hkdf_sha256_cikar(hmac_sha256,tuz,girdi);
+    değişken r: sonuç<Dizi<sabitsüre<dtam8>>,metin> =hkdf_sha256_genislet(hmac_sha256,prk,bilgi,n);
+    kripto_sil(prk);
+    ver r;
+}
+
+// Uzunluklar açıktır. Yalnız tüm baytların birleşik farkı açıklanır.
+genel işlev kripto_esit_sabit(a: Dizi<sabitsüre<dtam8>>, b: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    değişken n: tam32=dizi_boyut(a);
+    değişken m: tam32=dizi_boyut(b);
+    değişken fark: sabitsüre<dtam8> =sabitsüre_olustur(0 olarak dtam8);
+    değişken i: tam32=0;
+    iken i<n ve i<m {
+        fark=fark|(a[i]^b[i]);
+        i=i+1;
+    }
+    ver n==m ve ifşa(fark)==0;
+}
