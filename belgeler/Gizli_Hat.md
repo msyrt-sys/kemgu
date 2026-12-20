@@ -269,3 +269,31 @@ verilir. İpucu indisleri yalnız kabul edilen imzada paketlenir.
 İmza üretimindeki ret sayısı değişkendir ve 512 denemeyle sınırlıdır.
 SampleInBall için sınama karmasından türetilen indisler kullanılır.
 Kaynak kontrolü bütün imzalayıcı için sabit süre garantisi sağlamaz.
+
+## PXE ve geçici kök
+
+Ağdan imzalı FAT32 bağlandığında `gizli kok /ram/gizli` ile açıkça
+seçin. İki ad da aynı bölüme gider (`/ram`, `/mnt/agram`). Varsayılan
+x86 veri bölümüne `gizli kok usb` ile dönülür. Seçim değişikliği kipi
+kapatır. Hibrit güven kaydı kalıcı kök gerektirir. PSK için taze
+rastgele katkı şartı değişmez. TFTP şifreli değildir. Dinleyen biri
+defteri de PSK'yı da görebilir. Yalnız yalıtılmış deneyde geçici veri
+kullanın. EFI girişinin kendisi güvenilir kaynaktan gelmelidir.
+
+İmajı aynen yüklemek imleci ve RAM'e yazılmış her mührü geri alır.
+Bu yüzden x86 EFI, imzası doğrulanmış imajda sektör başında bulunan
+tek işaretli A defterinin kimliğini **ilk açılışta** harcar. KGDEFTER1
+bayt 48–55 `KGRAM73!`, 56 seçim biti, 12–27 çift kimliğidir. EFI,
+kimliği kalıcı `KemguRamOtp1` UEFI değişkenine kaydettikten sonra
+tek seçime izin verir. Değişken 64 kimlikle sınırlıdır. Yazma hatası,
+dolu kayıt, eksik işaret veya tekrar durumunda OTP reddedilir. PSK
+etkilenmez. Bu işlem NVMe veya USB'ye yazmaz ancak firmware'in
+kalıcı değişken deposunu değiştirir. Deneme yarıda kalsa dahi çifti
+yenileyin. İşaretsiz defteri RAM'e kopyalamayın.
+
+Kabuk ilk seçimde uyarır, kimliği ve sıfır imleçleri denetler, seçim
+bitini ve CRC'yi kaydeder. Her aktarımda imleç malzeme okunmadan
+önce yazılır. Aynı OVMF değişken dosyasıyla ikinci açılış eski imajı
+tanır. Farklı bir makine, silinmiş veya geri alınmış UEFI deposu,
+yeniden kimliklendirilmiş kopya ve tüm sanal makinenin eski anlık
+görüntüsü bu korumanın dışındadır. İki uçtaki tüm kopyaları kaldırın.

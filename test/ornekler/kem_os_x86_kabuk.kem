@@ -845,6 +845,19 @@ işlev kd_ramdisk_dosya(d: &değişken KabukDisk,k: KabukBag,g: DizinGirdisi) ->
     bm_yaz(kd_tamsayi(kd_tamsayi("RAMDISK fiziksel bayt",adres),g.boyut));
     ver tamam(doğru);
 }
+// EFI kalıcı listeye eklediği tek defterin kimliğini verir.
+işlev gizli_muhur_al(d: &değişken KabukDisk,b: Dizi<dtam8>) -> mantıksal {
+    değişken p: tam64=kem_pvh_bilgi();
+    eğer değil uefi_mi() veya p>4294965544 veya kem_mmio_oku64(p+1704)!=826628176 veya
+        kem_mmio_oku64(p+1744)!=1 veya b[10]!=0 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<16 {
+        eğer oku_u8(b,12+i)!=kem_fiz_oku8(p+1728+(i olarak tam64)) { ver yanlış; }
+        i=i+1;
+    }
+    kem_mmio_yaz64(p+1744,0);
+    ver doğru;
+}
 işlev kd_ag_ram_satir(boy: tam64) -> metin {
     ver metin_birlestir(kd_tamsayi("RAMDISK ag",boy)," imzali");
 }

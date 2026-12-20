@@ -2621,7 +2621,7 @@ kullan drivers::kripto::gizli_hat::{ GizliYon, gh_yon, gh_yaz, gh_ac, gh_denetle
 kullan drivers::kripto::gizli_oturum::{ gh_oturum, gh_anahtar };
 kullan drivers::kripto::gizli_kdf::{ kripto_sil, kripto_esit_sabit, kripto_hkdf };
 kullan drivers::ag::tls_bayt::{ tls_metin, tls_ekle, tls_es, tls_acik };
-kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, oku_le64, yaz_le64, bayt_sifir } olarak gb;
+kullan drivers::ortak::bayt::{ oku_le32, yaz_le32, oku_le64, yaz_le64, bayt_sifir, imza_esit } olarak gb;
 kullan drivers::disk::crc32::{ crc32 } olarak gs;
 
 yapı GizliAg {
@@ -2990,7 +2990,19 @@ işlev gizli_komut(d: &değişken KabukDisk,alan: tam64,arg: metin) -> sonuç<ma
         eğer bm_esit(x,"hibrit b") { rol=1; }
         güvensiz { gizli_kip=0; }
         eğer kip==0 { ver hata("gizli sec otp/psk a/b"); }
+        eğer d.gizli_ram ve kip==1 {
+            ekran_cift_yaz("GIZLI UYARI RAM kok: imlec kalici degil; defteri bu oturumdan sonra SIL");
+        }
         eşleş gizli_dosya(d,kip,rol) { hata(e)=>{ver hata(e);} tamam(f)=>{
+            eğer d.gizli_ram ve kip==1 {
+                eğer değil gb::imza_esit(f.bas,48,"KGRAM73!") veya f.bas[56]!=0 veya
+                    gb::oku_le64(f.bas,40)!=0 veya değil gizli_muhur_al(d,f.bas) {
+                    ver hata("RED defter yeniden kullanimi");
+                }
+                f.bas[56]=1;
+                gb::yaz_le32(f.bas,508,gs::crc32(f.bas,0,508));
+                eşleş gizli_sektor(d,f.yol,0,512,f.bas,yanlış) { hata(e)=>{ver hata(e);} tamam(ok)=>{} }
+            }
             gizli_temizle(f.bas);
             güvensiz { gizli_kip=kip; gizli_rol=rol; }
             ekran_cift_yaz(metin_birlestir("GIZLI secildi ",x));

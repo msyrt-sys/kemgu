@@ -66,6 +66,8 @@ yapı KabukDisk {
 }
 yapı KabukYol { indeks: tam32; yol: metin; }
 
+// Kalıcı tanık olmadan aynı RAM defteri yeniden seçilemez.
+işlev gizli_muhur_al(d: &değişken KabukDisk,b: Dizi<dtam8>) -> mantıksal { ver yanlış; }
 işlev kd_sistem_bolumu(d: &değişken KabukDisk) -> tam32 { ver d.kok; }
 
 işlev bm_esit(a: metin,b: metin) -> mantıksal { ver metin_esit(a,b); }

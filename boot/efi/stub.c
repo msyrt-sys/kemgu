@@ -839,6 +839,8 @@ Durum efi_main(void *handle,Sistem *system){
 #ifdef KEMGU_PXE_RAM
  *(U64*)((U8*)b+1712)=rd_adres;
  *(U64*)((U8*)b+1720)=rd_boy;
+ kopya((U8*)b+1728,rd_kimlik,16);
+ *(U64*)((U8*)b+1744)=rd_yeni;
 #endif
 #endif
  if(guncel){

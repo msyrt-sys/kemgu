@@ -69,3 +69,15 @@ güven kaydı kalıcı kökle sınırlıdır. İki derleyicide PXE altında
 varsayılan USB yokluğu, hatalı kök, RAM PSK, dizin çakışması ve USB'ye
 dönüş sınandı. RAM koşulunu tersleyen geçici derleme varsayılan kök
 denetimini kırdı. QEMU işlemcisi rastgele kaynak için max seçildi.
+
+Seçici 5 · 40295b6e · 11 kapı · rc=0.
+
+## 6. OTP tanığı
+
+İmajın içindeki seçim biti tek başına geri yüklemeyi göremez.
+KEMRAM1 doğrulaması sonrası UEFI'de 64 kimlikli sınırlı, kalıcı
+liste ve KGDEFTER1 başlığında oturum mührü birlikte kullanılıyor.
+İmleç kaydı hâlâ malzeme okumasından önce. İki derleyicide uyarı,
+ilk seçim, aynı oturum ve aynı OVMF değişkenleriyle yeniden açılışta
+ret geçti. EFI kopyasında listedeki eşleşmeyi etkisizleştirmek ikinci
+açılışı yanlış kabul ettirdi. Kayıt geri alınırsa koruma kaybolur.
