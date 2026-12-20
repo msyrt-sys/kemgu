@@ -106,3 +106,7 @@ Her commit aynı tohum dizisiyle beş kez sınanır. Bir veya daha fazla hata k�
 ### Süre tablolarını yeniden üretme
 
 `duyarlilik.py` tekil hedeflerin dört sütunlu kaydını ve ölçümlü takımın sınıf eklenmiş beş sütunlu kaydını okur. Başarısız veya eşlenmemiş kapıları ve sıfır tabanı ayrıca bildirir. `kapi` alanı üzerinden gerçek bütçe tablosuyla eşleştir. Eksik bütçeler `-` ile gösterilir. Süre çarpanını hesaplamadan önce atlama ve kısmi ilerleme satırlarını günlükte ayrıca denetle. Ölçümlü takımların ikisi de yapay yüksüzse bunların oranı yük çarpanı olarak kullanılamaz.
+
+### ARM SMP kesme ölçümü
+
+`calistir_arm_smp` her işlemcide 50 yeni kesmeyi, CPU listesini ve kayıtları normal QEMU koşusunda doğrular. Çok CPU'lu TCG hücresinde ilk hız ölçümü bant dışıysa ve CPU çekişmesi ölçülürse aynı imaj bir kez de komut saatiyle çalışır. Günlükte `icount=8` görülen satırlarda 75–125 Hz bandı her işlemcinin konuk sayacına uygulanır. Bu saatte konak süresi yalnız tanı verir. İlk koşudaki ve tekrardaki doğruluk hataları koşumu durdurur. Yük taramasında tekrar yoktur. `YUK_ILERLEME bant-disi` satırlarını ayrıca say.

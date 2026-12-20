@@ -125,3 +125,10 @@ Seksen konuk tıkı yerine QMP portu ve gerçek konuk seçimi bekleniyor. PS/2 h
 ## 11. Birleştirme ve teslim
 
 20.12 22.29, `origin/main` (`c99c72fc`) ile birleşim `59f36e28`. Tek çakışma Dalga 71'in kaldırdığı ortak haritadaydı. Dalga 74 kurallarını `test/kapi_haritasi.d/74-yuk.tsv` içine taşıdım. Kapı kaydı başlangıç tabanındaki kök Makefile'da. Seçici, kayıt (290 kapı), kapsam, yüzey ve yük araçları rc 0. Üretilen 59 dosya güncel. Bekleme envanterinde yalnız bir satır numarası değişti.
+
+## Son tam takım
+
+20.12 22.30 sıraya giriş, 22.57.56–21.12 00.00.42 çalışma. `e3d1a457` üzerinde `make -j10 --output-sync=target test_tumu_olcum`, 1 sa 02 dk 46 sn, rc 2. Zaman kaydı olan 270 kapının 269'u geçti, yeni geçici dizin ve açık atlama yok. İlk takımın dört kırmızısı geçti. Açılışın tekrar medyanları C 479,9 / 400,7 ms, self 521,2 / 417,1 ms. Beş ana kapının tüm işaretleri tam. TCP C 141/141 ve self 140/140. ARM oranları 99,87 / 99,88 / 94,36 Hz.
+
+Tek kırmızı `calistir_arm_smp`. G26 paralel asal kapısı geçti. G37 TCG GICv2 dört CPU'da 74,8 Hz, 1800 sn sessizlik beklemesi sonrası 66,2 / 59,1 / 63,8 / 68,5 Hz. Aynı imajın üç ayrı taramasında 12 hücrenin sırasıyla 4, 2 ve 4'ü bant dışı. Tümü çok CPU'lu TCG. Onarımda ilk MTTCG koşumu aynen kaldı. Yalnız bant dışı ve ölçülen çekişmede tek tekrar, konuk saatine göre aynı 75–125 Hz sınırında. Eşiği 50 Hz'e gevşeten mutasyon make rc 2, geri alma 20/20.
+- Onarım sonrası normal `make calistir_arm_smp` tek başına 3/3, 69 / 69 / 67 sn. Her turda 12 hücre, her hücrede DTB/QMP/seri ve tüm CPU'larda en az 50 yeni kesme. Üç turda sırasıyla 3, 3, 2 TCG hücresi tek tekrarla geçti. KVM tekrarı gerekmedi.

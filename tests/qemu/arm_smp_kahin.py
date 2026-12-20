@@ -1,6 +1,6 @@
 """ARM OS çekirdek kayıtlarını gerçek QEMU topolojisi ve konuk DTB'siyle karşılaştırır."""
 import argparse
-from cpu_cekisme import OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular, yuk_taramasi
+from cpu_cekisme import ESIK, OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular, yuk_taramasi
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -20,7 +20,8 @@ from qemu_arm import komut, qemu_ac, hizlandirici
 
 
 @contextmanager
-def makine(w, imaj, kullanici, n, hiz, gic, deney_parametresi=b'', *, disk=None, netdev='user,id=n0', pcap=None):
+def makine(w, imaj, kullanici, n, hiz, gic, deney_parametresi=b'', *, disk=None, netdev='user,id=n0', pcap=None,
+           sanal_saat=False):
     if disk is None:
         disk = w / 'disk.img'
         with disk.open('wb') as f:
@@ -38,6 +39,9 @@ def makine(w, imaj, kullanici, n, hiz, gic, deney_parametresi=b'', *, disk=None,
            '-qmp', f'unix:{soket},server=on,wait=off', '-no-reboot', '-kernel', str(imaj),
            '-global', 'virtio-mmio.force-legacy=false', '-drive', f'file={disk},format=raw,if=none,id=d0',
            '-device', 'virtio-blk-device,drive=d0']
+    if sanal_saat:
+        assert hiz == 'tcg' and n > 1
+        sec.extend(['-icount', 'shift=8,sleep=off'])
     if netdev:
         sec += ['-netdev', netdev, '-device', 'virtio-net-device,netdev=n0']
     else:
@@ -135,7 +139,16 @@ def yerel_tik(q, w, seri, kayit, gic, hiz):
     return hizlar
 
 
-def dene(elf, imaj, kullanici, n, hiz, gic):
+def bantta(host, konuk, n, sanal_saat):
+    # Tek CPU'da kas_tik_ornekle çağrılmıyor. Bu hücre sanal tekrara giremez.
+    assert len(host) == n and len(konuk) == (n if n > 1 else 0)
+    assert not sanal_saat or n > 1
+    # Komut saatinde konak süresi ile sanal süre aynı hızda ilerlemez.
+    oranlar = konuk if sanal_saat else host + konuk
+    return all(75 <= v <= 125 for v in oranlar)
+
+
+def dene(elf, imaj, kullanici, n, hiz, gic, *, sanal_saat=False):
     # [D-899] Bant dışı ölçüm `OlcumDisi`si çalışma dizini bağlamı KAPANDIKTAN SONRA fırlatılır: içeride fırlatılınca
     # dizin "Tanı dizini" olarak kalıyor, yeniden ölçüm geçse bile disk denetimi artığı yeni dizin sayıp takımı
     # kırmızıya çeviriyordu (D-898 takımında ölçüldü: 2 `arm-smp-*` artığı). Ölçüm değerleri zaten basılıyor.
@@ -143,7 +156,7 @@ def dene(elf, imaj, kullanici, n, hiz, gic):
     with calisma_dizini(prefix='arm-smp-') as td:
         w = Path(td)
         sim = semboller(elf)
-        with makine(w, imaj, kullanici, n, hiz, gic) as (q, p, seri):
+        with makine(w, imaj, kullanici, n, hiz, gic, sanal_saat=sanal_saat) as (q, p, seri):
             kayit = bekle('ARM SMP açılış sonucu', seri.read_bytes,
                           lambda b: b'KEMGU KEM-OS OK' in b.splitlines() or b'ARM SMP BASLATMA HATA' in b or b'ARM SMP TIK HATA' in b,
                           sure=20, surec=p)
@@ -153,10 +166,8 @@ def dene(elf, imaj, kullanici, n, hiz, gic):
             sonuc = dogrula(q, w, sim, kayit, n)
             konuk = yerel_tik(q, w, kayit, sonuc, gic, hiz)
             print(f'ARM PPI {hiz} v{gic} n={n} seri/QMP={[round(v, 1) for v in konuk]} '
-                  f'host/QMP={[round(v, 1) for v in host]} Hz', flush=True)
-            # [D-895] G37: saat oranı bandı bir ÖLÇÜMDÜR — yük altında konuk tarafı düşer (ölçüldü: tcg n=8 seri/QMP
-            # 56-72 Hz, tek başına bantta). Çekişmede sessizlikte yeniden ölçülür (cpu_cekisme.canlilik_karar).
-            if not all(75 <= v <= 125 for v in host + konuk):
+                  f'host/QMP={[round(v, 1) for v in host]} Hz' + (' icount=8' if sanal_saat else ''), flush=True)
+            if not bantta(host, konuk, n, sanal_saat):
                 bant_disi = (host, konuk)
             print(f'ARM SMP {hiz} v{gic} n={n} DTB/QMP/seri eşleşti, '
                   f'AP yığınları={[hex(r[10]) for r in sonuc[1:]]} '
@@ -165,6 +176,31 @@ def dene(elf, imaj, kullanici, n, hiz, gic):
         print('YUK_ILERLEME', 'bant-disi' if bant_disi is not None else 'tamam', flush=True)
     elif bant_disi is not None:
         raise OlcumDisi(bant_disi)
+
+
+def ppi_turu(elf, imaj, kullanici, n, hiz, gic):
+    def mesgul():
+        return cpu_mesgul(tum_cpular())
+
+    def ilk():
+        dene(elf, imaj, kullanici, n, hiz, gic)
+
+    # [D-895] İlk tur çok iş parçacıklı TCG'de kalır. Yalnız ölçüm
+    # hatasında, çekişme varsa aynı imajın PPI hızını komut saatiyle
+    # bir kez daha ölç. Seri, QMP ve her CPU'da 50 yeni PPI yine zorunlu.
+    if hiz == 'tcg' and n > 1:
+        try:
+            ilk()
+        except OlcumDisi:
+            if yuk_taramasi() or mesgul() < ESIK:
+                raise
+            print('ARM PPI çekişme altında, konuk saatinde tek tekrar', flush=True)
+            dene(elf, imaj, kullanici, n, hiz, gic, sanal_saat=True)
+        return
+
+    sure = 1800.0 if hiz == 'tcg' else 600.0
+    canlilik_karar(ilk, mesgul, lambda: sessizi_bekle(mesgul, sure=sure),
+                   yeniden_mi=olcum_disi_mi)
 
 
 if __name__ == '__main__':
@@ -178,10 +214,4 @@ if __name__ == '__main__':
         if v.hiz and v.hiz != hiz:
             continue
         for n in v.smp:
-            mesgul = lambda: cpu_mesgul(tum_cpular())
-            # Tam takımın başka QEMU işleri 20–28 dakika CPU kullanabiliyor.
-            # TCG tekrarını, doğrulanan 75–125 Hz bandını ölçebileceği pencereye taşı.
-            sessizlik_suresi = 1800.0 if hiz == 'tcg' else 600.0
-            canlilik_karar(lambda: dene(v.elf, v.imaj, v.kullanici, n, hiz, gic), mesgul,
-                           lambda: sessizi_bekle(mesgul, sure=sessizlik_suresi),
-                           yeniden_mi=olcum_disi_mi)
+            ppi_turu(v.elf, v.imaj, v.kullanici, n, hiz, gic)

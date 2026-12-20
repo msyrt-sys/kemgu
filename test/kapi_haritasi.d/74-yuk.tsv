@@ -10,3 +10,4 @@ tests/qemu/arm_kilit_kahin.py	calistir_arm_smp_asiri calistir_arm_smp_kilit
 tests/qemu/usb_hub_kahin.py	calistir_bm_x86_usb_hub calistir_x86_usb_cikar_tak
 tests/qemu/ag_dayaniklilik.py	calistir_x86_ag_dayaniklilik
 tests/qemu/ag_http_ham_es.py	calistir_x86_ag_dayaniklilik calistir_bm_x86_usb_ag
+tests/qemu/arm_smp_kahin.py	calistir_arm_smp

@@ -35,3 +35,11 @@ Ardından yapay yüksüz tek kapıda 86 / 69 / 69 saniyede üç kez rc 0. KVM'de
 Sıraya almak tek başına yeterli olmadı. Self imajının ilk iki karar medyanı 675,6 ve 657,2 ms kaldı. `build/` içindeki ek TSC damgalı imajda kabuk damgasından disk bildirimine kadar 134–145 ms ölçüldü. Süre, açılış günlüğünün dizin kurulumu, veri yazımı, sektör günlüğü ve temizleme arasında dağılıyor. Herhangi bir disk işlemi kaldırılmadı. Bu süre host ölçümüne dahil olmalı.
 
 Aynı özgün self ELF ve aynı beşli protokolle varsayılan yerleşimde 680,8 ms, yüksek kapasiteli CPU'larda 542,5 ms, kalanlarda 658,3 ms ölçüldü. Spark'ta Linux `cpu_capacity` değerleri 718–731 ile 997–1024 arasında iki gruba ayrılıyor. Yeni kâhin izinli CPU'lar arasında en yüksek kapasitenin en az %90'ına sahip grubu iki derleyiciye de uyguluyor. Veri yoksa izin kümesine dokunmuyor. Ölçüm bitince önceki izinler geri geliyor. Bu bir konak yerleşim kararı. Eski ve yeni süreler farklı yerleşimle alındığı için bunlar kernel hızlanması sayılmamalı.
+
+## G37 PPI ölçümü
+
+Son takımda TCG GICv2 dört CPU'lu hücrenin ilk gözleminde konak 83,4–88,4 Hz, konuk 74,8–83,8 Hz. Yeniden ölçümde konak 77,1–92,5 Hz, konuk 59,1–68,5 Hz. İki pencerede de tüm çekirdekler çevrimiçi ve ilerliyor. SMP imajında her kesme göreli TVAL ile sonraki 10 ms aralığını yeniden kuruyor. Konuk CNTVCT zamanını kullanmak tek başına konağın vCPU çalıştırma gecikmesini ayırmıyor.
+
+Aynı imajı iki GIC sürümü ve 4/8 CPU ile yeniden ölçtüm. Normal TCG'de 4 hücreden 3'ü bant dışı. Komut başına 256 ns ile 99,5–100,3 Hz, 32 ns ile 99,7–100,0 Hz. Konak duvar saatine göre oranlar sırasıyla yaklaşık 259–292 ve 38–47 Hz. Bu iki saatin aynı hızda aktığı varsayılamaz.
+
+Önerilen G37 kaydı — İlk tur normal TCG'de zorunlu. Yalnız ölçüm bandı dışına çıkan ve CPU çekişmesi ölçülen çok CPU'lu TCG hücresi için tek karar tekrarında `-icount shift=8,sleep=off` kullanılıyor. Bu tekrarda vCPU'lar aynı anda konak iş parçacıklarında koşmadığından ilk turdaki topoloji, kayıtlar ve her CPU için 50 yeni kesme denetimi özellikle korunuyor. İkinci turda aynı denetimlere ek olarak her çekirdeğin seri/QMP sayısı ve konuk sayacına göre hızı geçmeli. Eksik CPU, GIC, sayaç ya da zaman aşımı hatası tekrar almıyor. Tek CPU, KVM ve yük taraması kararı değişmedi.

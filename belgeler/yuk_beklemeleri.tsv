@@ -99,7 +99,7 @@ tests/qemu/arm_omur_kahin.py:74	kos	bekle	3	'yerel TCP eşinde FIN'
 tests/qemu/arm_saglamlik_kahin.py:31	dene	bekle	1.5	'Bütün çekirdekler panikte durdu'
 tests/qemu/arm_saglamlik_kahin.py:34	dene	bekle	0.5	'Duran ve ilerleyen CPU ayrımı'
 tests/qemu/arm_saglamlik_kahin.py:42	dene	bekle	2	'On timer periyodu'
-tests/qemu/arm_smp_kahin.py:108	tik_oranlari	bekle	5	'her CPU üzerinde 50 PPI'
+tests/qemu/arm_smp_kahin.py:112	tik_oranlari	bekle	5	'her CPU üzerinde 50 PPI'
 tests/qemu/arm_zaman_kahin.py:45	olc	bekle	5	'QMP 50 zamanlayıcı kesmesi'
 tests/qemu/bekle.py:33	bekle	sleep	min(aralik, kalan)	Koşulun sonraki yoklaması
 tests/qemu/bekle.py:79	tik_bekle	bekle	5	f'konuk tik sayacı {ilk}+{adet}'
