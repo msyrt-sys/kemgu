@@ -11764,12 +11764,16 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
     yaz_str(lret); yaz_str(" @"); yaz_str(mad); yaz_str("(ptr %rho");
     eğer has_env == 1 { yaz_str(", ptr %env"); }
     // Parametreler: LAMBDA çocukları = PARAMETRE* + gövde (SON çocuk).
+    // [C70-001] Lambda parametreleri IR'da konumsal `%aN` (islev_uret aynası): kullanıcı adı `env`/`rho`
+    // üreticinin kendi `%env`/`%rho` parametreleriyle çakışıyordu (geçersiz IR); Türkçe ad da tırnaksızdı.
     değişken pi: tam32 = 0;
+    değişken lpk: tam32 = 0;
     iken pi < lcs - 1 {
         değişken pn: tam32 = dizi_al(p.cocuk, lcb + pi);
         eğer metin_esit(dizi_al(p.a_ad, pn), "PARAMETRE") {
             yaz_str(", "); yaz_str(ll_tip(p, son_cocuk(p, pn)));
-            yaz_str(" %"); yaz_str(dizi_al(p.a_deg, pn));
+            yaz_str(" %a"); yaz_str(tam64_str(lpk olarak tam64));
+            lpk = lpk + 1;
         }
         pi = pi + 1;
     }
@@ -11777,6 +11781,7 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
     yaz_str("entry:"); yb(10);
     // Parametreleri alloca'ya indir (gövde isimle erişir; islev_uret aynası).
     pi = 0;
+    lpk = 0;
     iken pi < lcs - 1 {
         değişken pn2: tam32 = dizi_al(p.cocuk, lcb + pi);
         eğer metin_esit(dizi_al(p.a_ad, pn2), "PARAMETRE") {
@@ -11784,7 +11789,8 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
             değişken pad: metin = dizi_al(p.a_deg, pn2);
             değişken pa: tam32 = yeni_reg(p);
             yaz_str("  "); yaz_str(reg_str(pa)); yaz_str(" = alloca "); yaz_str(pir); yb(10);
-            yaz_str("  store "); yaz_str(pir); yaz_str(" %"); yaz_str(pad);
+            yaz_str("  store "); yaz_str(pir); yaz_str(" %a"); yaz_str(tam64_str(lpk olarak tam64));
+            lpk = lpk + 1;
             yaz_str(", ptr "); yaz_str(reg_str(pa)); yb(10);
             cg_var_ekle(p, pad, reg_str(pa), pir, "", "");
         }
