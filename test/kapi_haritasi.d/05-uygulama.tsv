@@ -4,7 +4,7 @@ test/kapi_haritasi.tsv	calistir_kapi_secici
 test/kullanici/tarayici/*	calistir_chatgpt_kopru
 test/kullanici/masaustu.kem	calistir_chatgpt_kopru calistir_kullanici_metin
 test/kullanici/indir.kem	calistir_chatgpt_kopru calistir_kullanici_metin
-tools/codex/dalga43_envanter.py	calistir_belge_kapisi calistir_kapi_secici
+tools/codex/dalga4[234]_envanter.py	calistir_belge_kapisi calistir_kapi_secici
 tools/kapi/guvensiz.tsv	calistir_chatgpt_kopru
 tests/drivers/uygulama/t5_*	calistir_chatgpt_kopru
 tests/drivers/uygulama/t4_*	calistir_chatgpt_kopru
