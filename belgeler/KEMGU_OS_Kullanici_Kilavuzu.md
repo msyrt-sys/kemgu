@@ -233,30 +233,35 @@ Kurulum tamamlanınca USB'yi çıkarıp iç diskten açın.
 
 <!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
 ```text
-kur nvme0
+kur nvme0 --evet
 ```
+
+İmzalı ortamdan kurduktan sonra iç diskten açıp `kur dogrula` çalıştırın.
+Komut EFI yükleyicisinin iki kopyasını, EFI ayarını ve ilk çekirdeği
+kurulum ortamından gelen yayıncı anahtarıyla denetler. Bu kontrolün
+güvenilirliği ortamın ve açık anahtarın korunmasına bağlıdır.
 
 İkinci M.2 diski için önce `kur --liste` çalıştırın. Çıktıdaki adın
 yanında 512 baytlık sektör sayısı vardır. Boş diskler de görünür.
 `nvme1` o açılışta tanınan ikinci NVMe aygıtıdır. Fiziksel yuva
 numarası ve algılama sırası farklı olabilir. Hedefin kimliğini
 doğrulayamıyorsanız kurulum yapmayın. İkinci aygıtın boş ve doğru
-hedef olduğunu doğruladıysanız `kur nvme1` kullanın.
+hedef olduğunu doğruladıysanız `kur nvme1 --evet` kullanın.
 
 AHCI diskine kurulumda aygıt adını `sata0` olarak seçin.
 
 <!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
 ```text
-kur sata0
+kur sata0 --evet
 ```
 
-Kurucu açılış diskini reddeder. Hedefte veri bulursa onay ister.
+Kurucu açılış diskini ve bağlı bölümü olan hedefi reddeder. Boş diskte bile açık onay gerekir.
 `--onayla` verildiğinde mevcut bölümler ve tanınmayan veriler korunur.
 Kurulum için tamamı boş bir disk gerekir. Güç kesintisinden sonra aynı
 kurulum ortamıyla açın ve aynı hedefe kurulum komutunu yeniden verin.
 Kurucu hedefteki yarım kurulum kaydını doğrulayıp aktarımı tamamlar.
 
-TFTP veya HTTP ile açılan kurulum ortamında da aynı `kur nvme0` komutu
+TFTP veya HTTP ile açılan kurulum ortamında da aynı `kur nvme0 --evet` komutu
 kullanılır. Ağ EFI dosyası, `tools/donanim/ag_acilis_imaj.py` aracının
 `--kurulum-imaji` seçeneğiyle hazırlanır. Kaynak ham disk imajı tek bir
 GPT ESP içermelidir. Bu ESP, EFI dosyasını ve `/KEMGU/CEKIRDEK.ELF`
@@ -270,7 +275,7 @@ oluşturur. Kurucu klavyeden parolayı iki kez ister. Açılıştan sonra
 
 <!-- dalga41-kapi: tests/drivers/disk/dalga41_sifreli_kur_qemu.py -->
 ```text
-kur --sifreli nvme0
+kur --sifreli nvme0 --evet
 sifreli ac nvme0p4
 ```
 
@@ -3986,7 +3991,9 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
-| `kur` | kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. kur [--onayla veya --sil] [--sifreli] &lt;nvmeN veya sataN&gt; USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
+| `sistem` | sistem durum çalışma süresini, boş ve kullanılan 4 KiB sayfaları, komut sınırlarında görülen tepeyi, süreç, dosya tanıtıcısı, soket, ağ ve son çökme bilgilerini gösterir. sistem saat ilk örnekten beri TSC, HPET ve RTC sürelerini ve RTC’ye göre önerilen düzeltmeyi ms olarak verir. Saati değiştirmez. |
+| `cokme` | cokme rapor tanı ESP’sinde saklanan son panik nedenini, yazmaçları ve günlük sonunu yöneticiye gösterir. |
+| `kur` | kur dogrula kurulu EFI, ayar ve çekirdek imzalarını denetler. kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. kur [--sifreli] &lt;nvmeN veya sataN&gt; --evet USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
 | `yedekle` | yedekle [--deflate] [--artimli USB-taban.zip] USB-yeni.zip [/ev/dizin ...] ile yedekler. --deflate sıkıştırma oranını ve süreyi bildirir. |
 | `yedek_liste` | yedek_liste USB-yedek.zip arşivin CRC'sini denetler ve üyeleri gösterir. |
 | `yedek_zamanla` | yedek_zamanla gunluk veya haftalik USB-dizini YYYY-AA-GG SS:DD:SN ya da iptal. |

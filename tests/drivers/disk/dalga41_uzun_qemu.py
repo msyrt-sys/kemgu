@@ -120,7 +120,7 @@ def kurulum_yap(w,kok=None):
     with boot(w,usb,nvme,sata,klavye='ps2',ag_aygitlari=('-nic','none'),seri_baglanti=True) as (q,p,ser):
         with qmp_baglan(w/'dalga12-uart.sock',p,okuma_suresi=70) as bag:
             kabuk=SeriKabuk(bag)
-            assert b'KUR TAMAM' in kabuk.komut('kur nvme0',180)
+            assert b'KUR TAMAM' in kabuk.komut('kur nvme0 --evet',180)
     _,_,_,veri=bolumler(nvme.disk)
     return nvme,sata,veri
 
