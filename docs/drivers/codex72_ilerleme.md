@@ -56,3 +56,8 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
 | 5 | edf2b0bf | 2 | 0 |
 | 6 | 2a5aa76e | 3 | 0 |
 | 7 | a44eba0c | 3 | 0 |
+| 8 | 5607ed6b | 2 | 0 |
+
+9. **Ek 1.** Tree-sitter JS kaynak taslağı ve 34 adlandırılmış düğüm.
+   GJS ile kuralların çağrılabildiği denendi. Alan adı mutasyonu rc=1.
+   18 test geçti. Tree-sitter üretimi ve ayrıştırma sınanmadı.
