@@ -43,7 +43,7 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
    eski kayıt listesinden döndü. Görev dosyası 5464233d ile sabitlendi,
    Dalga 69 tabanı ve 72'nin dokunmayacağı alanlar ayrıldı. 12 sentetik
    yasak değişiklik reddedildi, Makefile kabul edildi. Alt Makefile ile
-   lint geçti. Birleşim ve PR, iki ek bölüm ve ara takımdan sonra.
+   lint geçti. Birleşim ve teslim adımları aşağıda.
 
 ## Bölüm kapıları
 
@@ -57,6 +57,12 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
 | 6 | 2a5aa76e | 3 | 0 |
 | 7 | a44eba0c | 3 | 0 |
 | 8 | 5607ed6b | 2 | 0 |
+| 9 | 16f947ea | 2 | 0 |
+| 10 | 2c5a8535 | 2 | 0 |
+
+3, 6 ve 7'de QEMU belge kapısı iki derleyiciyle 174 komut ve 115 konu
+denetledi. 8'de belge ve seçici, diğerlerinde belge ve editör kapıları
+koştu. 3, 6 ve 7'de de belge ve editör kapıları geçti.
 
 9. **Ek 1.** Tree-sitter JS kaynak taslağı ve 34 adlandırılmış düğüm.
    GJS ile kuralların çağrılabildiği denendi. Alan adı mutasyonu rc=1.
@@ -64,3 +70,29 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
 10. **Ek 2.** LSP mevcut tam yanıtı, beş tür ve UTF-16 başlangıçları
     gerçek sunucuda ölçüldü. Bir sütun kaydırma mutasyonu reddedildi.
     C ve self, 2.112 dosyada eşit. 19 test geçti. Öneri belgeyle sınırlı.
+
+## Ara tam takım 10
+
+`e51b42dd` üzerinde `make -j10 --output-sync=target test_tumu_olcum`
+08.39.25'te sıraya girdi. 09.39.59'da kilidi aldı, 10.09.55'te çıktı.
+**268 kapı, 29 dk 55 sn, rc=0.** Geçici dizin 0 → 0. Editör kapısı
+8,60 sn, 19/19, atlama yok. 2.112 kaynak, 2.062.800 geçerli kayıt,
+0 fark. Beş süre bütçesi uyarısı vardı. ARM ağ 603,18 sn, x86 boru
+515,70 sn, disk 257,89 sn, çekirdek önbelleği 245,10 sn ve belge15
+149,65 sn. Tavan değişmedi. Günlükte `grep -ciE 'atland[ıi]|skipped'`
+47 satır döndürdü. Buna önbellek isabetleri, sıfır atlama bildirimleri,
+sahte koşucu testi ve eski mimari/host muafiyetleri de dahildir.
+Bu sayı atlanmış kapı adedi değildir.
+
+## Ana dalla birleşim
+
+`git fetch origin main` ve `git merge origin/main` ile c8f5d05f alındı
+(210be1fa). Beş çakışmada bu dalın içeriği korundu. boot/kabuk_yardim.dat,
+boot/kilavuz.dat, test/ornekler/kem_os_kilavuz_indeks.kem ve
+tests/drivers/Makefile.drivers 5464233d ile birebir aynı kaldı.
+test/kapi_haritasi.tsv içinde 72'nin tek bloğu dışında tabanla fark yok.
+Ana dalın derleyici, derleyici fikstürü ve LOOP değişiklikleri aynen alındı.
+Yardım, kılavuz, dizin, yüzey, seçici, kayıt, alt Makefile ile lint ve
+`git diff --check origin/main` geçti. Derleyiciler yeniden kuruldu.
+`EDITOR_SELF=1 make calistir_editor_gramer` 19/19, 2.118 kaynak,
+2.063.727 geçerli kayıt, 0 fark. Claude görev dosyası değişmedi.
