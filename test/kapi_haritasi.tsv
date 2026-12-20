@@ -69,6 +69,16 @@ tests/qemu/dalga46_kur_onay.py	calistir_bm_x86_uefi_pc
 tests/qemu/dalga46_m900_kurulu.py	calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
 tests/qemu/omur_kahin.py	calistir_bm_x86_dayaniklilik
 tests/qemu/dalga68*.py	calistir_bm_x86_uefi_pc calistir_bm_x86_log
+tests/drivers/gizli/vektor.kem	calistir_kripto_kosum calistir_chatgpt_kopru
+drivers/kripto/chacha20_poly1305.kem	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
+drivers/kripto/slh_dsa.kem	calistir_kripto_kosum calistir_u045_tavan
+drivers/kripto/keccak.kem	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
+drivers/kripto/x25519.kem	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
+drivers/kripto/ml_*.kem	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
+tests/drivers/d70/iki.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/d70/*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
+tests/drivers/ag/keccak_test.kem	calistir_chatgpt_kopru calistir_u045_tavan
+tests/drivers/ag/pq*_test.kem	calistir_chatgpt_kopru calistir_u045_tavan
 # Ortak protokolün davranış testleri ağ köprüsünün *_test.kem kümesindedir.
 # MAVLink tel biçiminin bağımsız vektörlerini köprü, kabuk bağlantısını iki mimari ölçer.
 drivers/mavlink/*.kem	calistir_chatgpt_kopru calistir_u045_tavan calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc

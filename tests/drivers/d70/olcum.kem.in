@@ -1,0 +1,37 @@
+// Yalnız ölçüm konuğuna bağlanır. Zamanlamadan sonra sonuçları da denetle.
+kullan drivers::kripto::ml_kem::{ ml_kem_uret, ml_kem_kapsulle, ml_kem_ac };
+kullan drivers::kripto::ml_dsa::{ ml_dsa_imzala, ml_dsa_dogrula };
+kullan drivers::kripto::keccak::{ shake256 };
+
+işlev d70_us() -> tam64 { @SAYAC@ }
+
+işlev d70_olc() -> sonuç<mantıksal,metin> {
+    değişken g: Dizi<dtam8> = [];
+    değişken d: Dizi<dtam8> = shake256(g,32);
+    değişken z: Dizi<dtam8> = shake256(d,32);
+    değişken m: Dizi<dtam8> = shake256(z,32);
+    değişken a: tam64 = d70_us();
+    eşleş ml_kem_uret(d,z,3) { hata(e)=>{ver hata(e);} tamam(k)=>{
+        değişken b: tam64 = d70_us();
+        eşleş ml_kem_kapsulle(k.ek,m,3) { hata(e)=>{ver hata(e);} tamam(v)=>{
+            değişken c: tam64 = d70_us();
+            eşleş ml_kem_ac(k.dk,v.c,3) { hata(e)=>{ver hata(e);} tamam(x)=>{
+                değişken e1: tam64 = d70_us();
+                eğer ml_fark(v.sir,x)!=0 { ver hata("ML-KEM ortak sir"); }
+                değişken e2: tam64 = d70_us();
+                eşleş ml_dsa_uret(z,6) { hata(e)=>{ver hata(e);} tamam(s)=>{
+                    değişken f: tam64 = d70_us();
+                    eşleş ml_dsa_imzala(s.sk,m,d,6) { hata(e)=>{ver hata(e);} tamam(im)=>{
+                        değişken h: tam64 = d70_us();
+                        değişken ok: mantıksal = ml_dsa_dogrula(s.pk,m,im,6);
+                        değişken j: tam64 = d70_us();
+                        eğer değil ok { ver hata("ML-DSA dogrulama"); }
+                        ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("KEM70",b-a),c-b),e1-c));
+                        ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("DSA70",f-e2),h-f),j-h));
+                        ver tamam(doğru);
+                    } }
+                } }
+            } }
+        } }
+    } }
+}

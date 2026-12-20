@@ -1004,9 +1004,10 @@ calistir_kripto_check: $(BUILD)/kemgu$(EXE) | $(BUILD)
 # [D-714] IKI derleyici: self-host yalniz C kapisiyla olculdugu icin
 # `sabitsure<dtam64>` parametre kirpmasi (ll_tip) ve dar-eleman INDEKS
 # genisletmesi aylarca SESSIZ kaldi (self-host 7/255 veriyordu).
-calistir_kripto_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+calistir_kripto_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@bash test/kripto_kosum_harness.sh
 	@KEMGU=$(BUILD)/codegen$(EXE) ETIKET=self-host bash test/kripto_kosum_harness.sh
+	@python3 -B tests/drivers/d70/kapi.py --takim
 
 # ARM64 (aarch64) cross-compile dogrulama — DGX Spark / Android NDK altyapisi
 # Mevcut KEMGU --llvm IR ciktisini clang -target ile ARM64 ELF object'e cevirir.

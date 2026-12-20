@@ -1,0 +1,61 @@
+kullan drivers::kripto::ml_dsa::{ ml_dsa_uret, ml_dsa_imzala, ml_dsa_dogrula, MdAnahtar };
+kullan drivers::kripto::ml_polinom::{ ml_fark };
+kullan tests::drivers::d70::ortak::{ d70_oku };
+
+işlev ornek(s: metin,k: tam32,ozel: tam32,boy: tam32) -> tam32 {
+    değişken xi: Dizi<dtam8> = d70_oku(s,0,32);
+    değişken pk: Dizi<dtam8> = d70_oku(s,32,32+k*320);
+    değişken sk: Dizi<dtam8> = d70_oku(s,64+k*320,ozel);
+    eşleş ml_dsa_uret(xi,k) {
+        hata(e) => { ver 1; }
+        tamam(a) => {
+            eğer ml_fark(a.pk,pk)!=0 { ver 2; }
+            eğer ml_fark(a.sk,sk)!=0 { ver 3; }
+        }
+    }
+    değişken j: tam32 = 64+k*320+ozel;
+    değişken i: tam32 = 0;
+    iken i<3 {
+        değişken n: tam32 = 0;
+        eğer i==1 { n=31; }
+        eğer i==2 { n=257; }
+        değişken m: Dizi<dtam8> = d70_oku(s,j,n);
+        değişken rnd: Dizi<dtam8> = d70_oku(s,j+n,32);
+        değişken imza: Dizi<dtam8> = d70_oku(s,j+n+32,boy);
+        j=j+n+32+boy;
+        eşleş ml_dsa_imzala(sk,m,rnd,k) {
+            hata(e) => { ver 4; }
+            tamam(v) => {
+                için x: v { yazdir_tam(x olarak tam32); }
+                eğer ml_fark(v,imza)!=0 { ver 5; }
+            }
+        }
+        eğer değil ml_dsa_dogrula(pk,m,imza,k) { ver 6; }
+        imza[i]=imza[i]^(1 olarak dtam8);
+        eğer ml_dsa_dogrula(pk,m,imza,k) { ver 7; }
+        imza[i]=imza[i]^(1 olarak dtam8);
+        pk[i]=pk[i]^(1 olarak dtam8);
+        eğer ml_dsa_dogrula(pk,m,imza,k) { ver 8; }
+        pk[i]=pk[i]^(1 olarak dtam8);
+        dizi_ekle(m,1 olarak dtam8);
+        eğer ml_dsa_dogrula(pk,m,imza,k) { ver 9; }
+        i=i+1;
+    }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken s: metin = dosya_oku("vektor");
+    değişken uzun: tam32 = (metin_uzunluk(s) olarak tam32)/50;
+    değişken i: tam32 = 0;
+    değişken k: tam32 = 6;
+    değişken ozel: tam32 = 4032;
+    değişken boy: tam32 = 3309;
+    eğer uzun==2*(64+320*8+4896+384+3*4627) { k=8; ozel=4896; boy=4627; }
+    iken i<50 {
+        değişken rc: tam32 = ornek(metin_kes(s,i*uzun,uzun),k,ozel,boy);
+        eğer rc!=0 { ver rc; }
+        i=i+1;
+    }
+    ver 0;
+}

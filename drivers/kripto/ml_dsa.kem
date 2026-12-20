@@ -1,0 +1,348 @@
+// FIPS 204. Saf ML-DSA, boş bağlam. dtam8üm polinomlar standart kalıntı
+// biçimindedir. Yalnız yuvarlama ve norm hesabında merkezlenir.
+kullan drivers::kripto::keccak::{ shake256 };
+kullan drivers::kripto::ml_polinom::{ ml_fark, ml_parca, ml_ekle, ml_birles, ml_sayac,
+    ml_sifir, ml_kokler, ml_azalt, ml_birik, ml_ntt, ml_kodla, ml_coz, ml_ornek };
+
+genel yapı MdAnahtar { genel pk: Dizi<dtam8>; genel sk: Dizi<dtam8>; }
+yapı MdBoy {
+    k: tam32; l: tam32; eta: tam32; bit: tam32; tau: tam32; beta: tam64; omega: tam32; c: tam32;
+}
+işlev md_boy(k: tam32) -> MdBoy {
+    eğer k==8 { ver MdBoy { k:8,l:7,eta:2,bit:3,tau:60,beta:120,omega:75,c:64 }; }
+    ver MdBoy { k:6,l:5,eta:4,bit:4,tau:49,beta:196,omega:55,c:48 };
+}
+
+işlev md_merkez(x: tam64) -> tam64 { ver ml_azalt(x+4190208,8380417)-4190208; }
+işlev md_mutlak(x: tam64) -> tam64 { ver (x^(x>>63))-(x>>63); }
+
+// Decompose için 2*gamma2 = 523776. Son dilim sıfıra sarar.
+işlev md_ust(x: tam64) -> tam64 { ver ((((x+127)>>7)*1025+2097152)>>22)&15; }
+işlev md_alt(x: tam64) -> tam64 {
+    değişken y: tam64 = x-md_ust(x)*523776;
+    ver y-(((4190208-y)>>63)&8380417);
+}
+
+işlev md_matris(tohum: Dizi<dtam8>,p: MdBoy) -> Dizi<Dizi<Dizi<tam64>>> {
+    değişken a: Dizi<Dizi<Dizi<tam64>>> = dizi_olustur(p.k);
+    değişken i: tam32 = 0;
+    iken i<p.k {
+        değişken satir: Dizi<Dizi<tam64>> = dizi_olustur(p.l);
+        değişken j: tam32 = 0;
+        iken j<p.l {
+            dizi_ekle(satir,ml_ornek(tohum,256*i+j,8380417));
+            j=j+1;
+        }
+        dizi_ekle(a,satir);
+        i=i+1;
+    }
+    ver a;
+}
+
+işlev md_satir(a: Dizi<Dizi<tam64>>,v: Dizi<Dizi<tam64>>,z: Dizi<tam64>) -> Dizi<tam64> {
+    değişken t: Dizi<tam64> = ml_sifir();
+    değişken j: tam32 = 0;
+    iken j<dizi_boyut(a) {
+        ml_birik(t,a[j],v[j],z,8380417);
+        j=j+1;
+    }
+    ml_ntt(t,z,8380417,doğru);
+    ver t;
+}
+
+işlev md_carp(a: Dizi<tam64>,b: Dizi<tam64>,z: Dizi<tam64>) -> Dizi<tam64> {
+    değişken t: Dizi<tam64> = ml_sifir();
+    ml_birik(t,a,b,z,8380417);
+    ml_ntt(t,z,8380417,doğru);
+    ver t;
+}
+
+// ExpandS. Her aday için bütün çıkış indislerini aynı sırada dolaş.
+// Sabit önek tükenirse eksik bir anahtar döndürme.
+işlev md_kucuk(t: Dizi<dtam8>,i: tam32,p: MdBoy) -> Dizi<tam64> {
+    değişken b: Dizi<dtam8> = shake256(ml_sayac(t,i),544);
+    değişken a: Dizi<tam64> = ml_sifir();
+    değişken j: tam32 = 0;
+    değişken n: tam64 = 0;
+    iken j<1088 {
+        değişken x: tam64 = ((b[j/2] olarak tam64)>>(4*(j%2)))&15;
+        değişken al: tam64 = (x-9)>>63;
+        eğer p.eta==2 {
+            // Açık parametre. 0..14 aralığında beşle bölüm kalanı.
+            al=(x-15)>>63;
+            x=x-((x*205)>>10)*5;
+        }
+        değişken h: tam32 = 0;
+        iken h<256 {
+            değişken fark: tam64 = n-(h olarak tam64);
+            değişken maske: tam64 = ((md_mutlak(fark)-1)>>63)&al;
+            a[h]=a[h]|(x&maske);
+            h=h+1;
+        }
+        n=n+(al&1);
+        j=j+1;
+    }
+    eğer n<256 { ver []; }
+    ver a;
+}
+
+işlev md_farkli(a: Dizi<tam64>,ust: tam64) -> Dizi<tam64> {
+    değişken b: Dizi<tam64> = ml_sifir();
+    değişken i: tam32 = 0;
+    iken i<256 {
+        b[i]=ml_azalt(8380417+ust-a[i],8380417);
+        i=i+1;
+    }
+    ver b;
+}
+
+genel işlev ml_dsa_uret(xi: Dizi<dtam8>,k: tam32) -> sonuç<MdAnahtar,metin> {
+    eğer (k!=6 ve k!=8) veya dizi_boyut(xi)!=32 { ver hata("ML-DSA tohum veya boyut"); }
+    değişken p: MdBoy = md_boy(k);
+    değişken g: Dizi<dtam8> = shake256(ml_sayac(xi,p.k+256*p.l),128);
+    değişken tohum: Dizi<dtam8> = ml_parca(g,0,32);
+    değişken s: Dizi<dtam8> = ml_parca(g,32,64);
+    değişken z: Dizi<tam64> = ml_kokler(8380417);
+    değişken mat: Dizi<Dizi<Dizi<tam64>>> = md_matris(tohum,p);
+    değişken pk: Dizi<dtam8> = ml_parca(g,0,32);
+    değişken sk: Dizi<dtam8> = ml_birles(tohum,ml_parca(g,96,32));
+    değişken kucuk: Dizi<dtam8> = dizi_olustur((p.k+p.l)*32*p.bit);
+    değişken alt: Dizi<dtam8> = dizi_olustur(p.k*416);
+    değişken v: Dizi<Dizi<tam64>> = dizi_olustur(p.l);
+    değişken i: tam32 = 0;
+    iken i<p.l+p.k {
+        değişken b: Dizi<tam64> = md_kucuk(s,i,p);
+        eğer dizi_boyut(b)!=256 { ver hata("ML-DSA örnek sınırı"); }
+        ml_ekle(kucuk,ml_kodla(b,p.bit));
+        değişken a: Dizi<tam64> = md_farkli(b,p.eta olarak tam64);
+        eğer i<p.l {
+            ml_ntt(a,z,8380417,yanlış);
+            dizi_ekle(v,a);
+        } değilse {
+            değişken t: Dizi<tam64> = md_satir(mat[i-p.l],v,z);
+            değişken j: tam32 = 0;
+            iken j<256 {
+                değişken x: tam64 = ml_azalt(t[j]+a[j],8380417);
+                // Power2Round, -4096 < t0 <= 4096.
+                t[j]=(x+4095)>>13;
+                a[j]=4096-x+(t[j]<<13);
+                j=j+1;
+            }
+            ml_ekle(pk,ml_kodla(t,10));
+            ml_ekle(alt,ml_kodla(a,13));
+        }
+        i=i+1;
+    }
+    ml_ekle(sk,shake256(pk,64));
+    ml_ekle(sk,kucuk);
+    ml_ekle(sk,alt);
+    ver tamam(MdAnahtar {pk:pk,sk:sk});
+}
+
+// SampleInBall. İşaret bitleri ilk sekiz baytta küçük uçlu.
+işlev md_top(t: Dizi<dtam8>,p: MdBoy,z: Dizi<tam64>) -> Dizi<tam64> {
+    değişken n: tam32 = 136;
+    değişken b: Dizi<dtam8> = shake256(t,n);
+    değişken a: Dizi<tam64> = ml_sifir();
+    değişken j: tam32 = 8;
+    değişken i: tam32 = 0;
+    iken i<p.tau {
+        değişken son: tam32 = 256-p.tau+i;
+        değişken x: tam32 = 256;
+        iken x>son {
+            eğer j==n { n=n+136; b=shake256(t,n); }
+            x=b[j] olarak tam32;
+            j=j+1;
+        }
+        a[son]=a[x];
+        a[x]=1+(((b[i/8] olarak tam64)>>(i%8))&1)*8380415;
+        i=i+1;
+    }
+    ml_ntt(a,z,8380417,yanlış);
+    ver a;
+}
+
+işlev md_mu(tr: Dizi<dtam8>,m: Dizi<dtam8>) -> Dizi<dtam8> {
+    ver shake256(ml_birles(ml_sayac(tr,0),m),64);
+}
+
+işlev md_vektor(sk: Dizi<dtam8>,bas: tam32,n: tam32,d: tam32,ust: tam64,z: Dizi<tam64>) -> Dizi<Dizi<tam64>> {
+    değişken v: Dizi<Dizi<tam64>> = dizi_olustur(n);
+    değişken i: tam32 = 0;
+    iken i<n {
+        değişken a: Dizi<tam64> = md_farkli(ml_coz(sk,bas+i*d*32,d),ust);
+        ml_ntt(a,z,8380417,yanlış);
+        dizi_ekle(v,a);
+        i=i+1;
+    }
+    ver v;
+}
+
+yapı MdImza {
+    p: MdBoy; z: Dizi<tam64>; mat: Dizi<Dizi<Dizi<tam64>>>; s: Dizi<Dizi<tam64>>; t: Dizi<Dizi<tam64>>; mu: Dizi<dtam8>; maske: Dizi<dtam8>;
+}
+
+işlev md_dene(d: MdImza,sayac: tam32) -> Dizi<dtam8> {
+    değişken p: MdBoy = d.p;
+    değişken y: Dizi<Dizi<tam64>> = dizi_olustur(p.l);
+    değişken v: Dizi<Dizi<tam64>> = dizi_olustur(p.l);
+    değişken i: tam32 = 0;
+    iken i<p.l {
+        değişken b: Dizi<dtam8> = shake256(ml_sayac(d.maske,sayac+i),640);
+        değişken r: Dizi<tam64> = ml_coz(b,0,20);
+        dizi_ekle(y,r);
+        değişken a: Dizi<tam64> = md_farkli(r,524288);
+        ml_ntt(a,d.z,8380417,yanlış);
+        dizi_ekle(v,a);
+        i=i+1;
+    }
+    değişken w: Dizi<Dizi<tam64>> = dizi_olustur(p.k);
+    değişken ust: Dizi<dtam8> = dizi_olustur(128*p.k);
+    i=0;
+    iken i<p.k {
+        değişken a: Dizi<tam64> = md_satir(d.mat[i],v,d.z);
+        dizi_ekle(w,a);
+        değişken h: Dizi<tam64> = ml_sifir();
+        değişken j: tam32 = 0;
+        iken j<256 { h[j]=md_ust(a[j]); j=j+1; }
+        ml_ekle(ust,ml_kodla(h,4));
+        i=i+1;
+    }
+    değişken imza: Dizi<dtam8> = shake256(ml_birles(d.mu,ust),p.c);
+    değişken c: Dizi<tam64> = md_top(imza,p,d.z);
+    değişken ret: tam64 = 0;
+    i=0;
+    iken i<p.l {
+        değişken a: Dizi<tam64> = md_carp(c,d.s[i],d.z);
+        değişken r: Dizi<tam64> = y[i];
+        değişken j: tam32 = 0;
+        iken j<256 {
+            değişken x: tam64 = 524288-r[j]+md_merkez(a[j]);
+            ret=ret|((524287-p.beta-md_mutlak(x))>>63);
+            a[j]=524288-x;
+            j=j+1;
+        }
+        ml_ekle(imza,ml_kodla(a,20));
+        i=i+1;
+    }
+    değişken adet: tam64 = 0;
+    i=0;
+    iken i<p.k {
+        değişken a: Dizi<tam64> = md_carp(c,d.s[p.l+i],d.z);
+        değişken t: Dizi<tam64> = md_carp(c,d.t[i],d.z);
+        değişken r: Dizi<tam64> = w[i];
+        değişken j: tam32 = 0;
+        iken j<256 {
+            değişken x: tam64 = ml_azalt(r[j]+8380417-a[j],8380417);
+            ret=ret|((261887-p.beta-md_mutlak(md_alt(x)))>>63);
+            ret=ret|((261887-md_mutlak(md_merkez(t[j])))>>63);
+            // MakeHint(-ct0, w-cs2+ct0). Önce bütün bitleri sırayla yaz.
+            değişken fark: tam64 = md_ust(x)^md_ust(ml_azalt(x+t[j],8380417));
+            r[j]=(fark+15)>>4;
+            adet=adet+r[j];
+            j=j+1;
+        }
+        i=i+1;
+    }
+    ret=ret|(((p.omega olarak tam64)-adet)>>63);
+    eğer ret!=0 { ver []; }
+    // Yalnız kabul edilmiş imzadaki açık ipuçları sıkıştırılır.
+    değişken ipucu: Dizi<dtam8> = dizi_olustur(p.omega+p.k);
+    iken dizi_boyut(ipucu)<p.omega+p.k { dizi_ekle(ipucu,0 olarak dtam8); }
+    değişken sira: tam32 = 0;
+    i=0;
+    iken i<p.k {
+        değişken r: Dizi<tam64> = w[i];
+        değişken j: tam32 = 0;
+        iken j<256 {
+            eğer r[j]!=0 { ipucu[sira]=j olarak dtam8; sira=sira+1; }
+            j=j+1;
+        }
+        ipucu[p.omega+i]=sira olarak dtam8;
+        i=i+1;
+    }
+    ml_ekle(imza,ipucu);
+    ver imza;
+}
+
+genel işlev ml_dsa_imzala(sk: Dizi<dtam8>,m: Dizi<dtam8>,rnd: Dizi<dtam8>,k: tam32) -> sonuç<Dizi<dtam8>,metin> {
+    değişken p: MdBoy = md_boy(k);
+    değişken bas: tam32 = 128+32*p.bit*(p.k+p.l);
+    eğer (k!=6 ve k!=8) veya dizi_boyut(sk)!=bas+416*p.k veya dizi_boyut(rnd)!=32 { ver hata("ML-DSA imza girdisi"); }
+    değişken z: Dizi<tam64> = ml_kokler(8380417);
+    değişken mu: Dizi<dtam8> = md_mu(ml_parca(sk,64,64),m);
+    değişken d: MdImza = MdImza {
+        p:p,z:z,mat:md_matris(ml_parca(sk,0,32),p),
+        s:md_vektor(sk,128,p.l+p.k,p.bit,p.eta olarak tam64,z),
+        t:md_vektor(sk,bas,p.k,13,4096,z),mu:mu,
+        maske:shake256(ml_birles(ml_birles(ml_parca(sk,32,32),rnd),mu),64)
+    };
+    değişken i: tam32 = 0;
+    iken i<512 {
+        değişken imza: Dizi<dtam8> = md_dene(d,i*p.l);
+        eğer dizi_boyut(imza)>0 { ver tamam(imza); }
+        i=i+1;
+    }
+    ver hata("ML-DSA imza ret sınırı 512");
+}
+
+genel işlev ml_dsa_dogrula(pk: Dizi<dtam8>,m: Dizi<dtam8>,imza: Dizi<dtam8>,k: tam32) -> mantıksal {
+    değişken p: MdBoy = md_boy(k);
+    değişken bas: tam32 = p.c+640*p.l;
+    eğer (k!=6 ve k!=8) veya dizi_boyut(pk)!=32+320*k veya dizi_boyut(imza)!=bas+p.omega+k { ver yanlış; }
+    değişken z: Dizi<tam64> = ml_kokler(8380417);
+    değişken v: Dizi<Dizi<tam64>> = dizi_olustur(p.l);
+    değişken i: tam32 = 0;
+    iken i<p.l {
+        değişken a: Dizi<tam64> = md_farkli(ml_coz(imza,p.c+i*640,20),524288);
+        için x: a {
+            eğer md_mutlak(md_merkez(x))>=524288-p.beta { ver yanlış; }
+        }
+        ml_ntt(a,z,8380417,yanlış);
+        dizi_ekle(v,a);
+        i=i+1;
+    }
+    değişken t: Dizi<dtam8> = ml_parca(imza,0,p.c);
+    değişken c: Dizi<tam64> = md_top(t,p,z);
+    değişken mat: Dizi<Dizi<Dizi<tam64>>> = md_matris(ml_parca(pk,0,32),p);
+    değişken mu: Dizi<dtam8> = md_mu(shake256(pk,64),m);
+    değişken ilk: tam32 = 0;
+    i=0;
+    iken i<k {
+        değişken son: tam32 = imza[bas+p.omega+i] olarak tam32;
+        eğer son<ilk veya son>p.omega { ver yanlış; }
+        değişken h: Dizi<tam64> = ml_sifir();
+        değişken once: tam32 = -1;
+        iken ilk<son {
+            değişken x: tam32 = imza[bas+ilk] olarak tam32;
+            eğer x<=once { ver yanlış; }
+            h[x]=1 olarak tam64;
+            once=x;
+            ilk=ilk+1;
+        }
+        değişken a: Dizi<tam64> = md_satir(mat[i],v,z);
+        değişken b: Dizi<tam64> = ml_coz(pk,32+i*320,10);
+        değişken j: tam32 = 0;
+        iken j<256 { b[j]=b[j]<<13; j=j+1; }
+        ml_ntt(b,z,8380417,yanlış);
+        değişken u: Dizi<tam64> = md_carp(c,b,z);
+        j=0;
+        iken j<256 {
+            değişken x: tam64 = ml_azalt(a[j]+8380417-u[j],8380417);
+            değişken r: tam64 = md_ust(x);
+            // UseHint, açık imza ipuçları.
+            eğer h[j]!=0 {
+                eğer md_alt(x)>0 { r=(r+1)&15; } değilse { r=(r+15)&15; }
+            }
+            a[j]=r;
+            j=j+1;
+        }
+        ml_ekle(mu,ml_kodla(a,4));
+        i=i+1;
+    }
+    iken ilk<p.omega {
+        eğer imza[bas+ilk]!=0 { ver yanlış; }
+        ilk=ilk+1;
+    }
+    ver ml_fark(t,shake256(mu,p.c))==0;
+}

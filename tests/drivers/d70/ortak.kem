@@ -1,0 +1,26 @@
+// Kâhin dosyaları yalnız test verisi içerir. Her bayt iki küçük onaltılık basamak.
+genel işlev d70_basamak(s: metin,i: tam32) -> tam32 {
+    değişken x: tam32 = metin_bayt(s,i) olarak tam32;
+    eğer x<58 { ver x-48; }
+    ver x-87;
+}
+
+genel işlev d70_oku(s: metin,of: tam32,n: tam32) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = dizi_olustur(n);
+    değişken i: tam32 = 2*of;
+    iken i<2*(of+n) {
+        dizi_ekle(b,((d70_basamak(s,i)<<4)|d70_basamak(s,i+1)) olarak dtam8);
+        i=i+2;
+    }
+    ver b;
+}
+
+genel işlev d70_esit(a: Dizi<dtam8>,b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a)!=dizi_boyut(b) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(a) {
+        eğer a[i]!=b[i] { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
