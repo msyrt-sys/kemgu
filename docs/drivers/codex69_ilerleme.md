@@ -96,3 +96,4 @@ ve çekirdek önbelleği süre bütçesini aştı. Eşikler değiştirilmedi.
 öğrenilen çiftler. İki QEMU ile 1/1, 2/1 ve 2/42 kalp atışları,
 yalnız 2/42 için bir imzalı istek ve yanıt. Bileşen karşılaştırması
 çıkarılınca rc=1.
+Seçici 10 hedef, rc=0 · 06.15
