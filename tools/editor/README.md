@@ -37,3 +37,18 @@ renk sınıfı karşılaştırmasının dışındadır. Kaynak konumları UTF-8 
 LSP konumları UTF-16 kod birimidir. Windows'ta yerel Python ve
 `build/kemgu.exe` kullanılır. VS Code ve Oniguruma ile görsel deneme
 ayrı bir doğrulamadır.
+
+## Vim ve Sublime Text
+
+Vim için `tools/editor/vim/` içindeki `syntax` ve `ftdetect`
+dizinlerini kendi Vim çalışma dizininize (ör. `~/.vim/`) kopyalayın.
+`filetype on` ve `syntax on` etkin olmalı. Sözcükler değiştiğinde
+`python3 -B tools/editor/vim_uret.py` ile yenileyin. Depoda doğrudan
+`vim -Nu NONE -i NONE -n -es -S tests/editor/vim_dene.vim` ile sınayın.
+
+Sublime Text'te TextMate içe aktarımı için grameri plist'e çevirip
+Packages/User dizinine kopyalayabilirsiniz. Sublime üzerinde denenmedi.
+
+```sh
+python3 -c 'import json,plistlib,pathlib; p=pathlib.Path("tools/editor/kemgu.tmLanguage.json"); pathlib.Path("build/KEMGU.tmLanguage").write_bytes(plistlib.dumps(json.loads(p.read_text(encoding="utf-8"))))'
+```

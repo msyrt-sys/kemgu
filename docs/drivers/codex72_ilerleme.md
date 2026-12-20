@@ -28,3 +28,7 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
    sahte VS Code API'siyle tek baytlık parçalardan Türkçe tanı ve yedi
    giden ileti doğrulandı. Gerçek VS Code, Node, Oniguruma çalıştırılmadı.
    Lisans kararı açık.
+5. **Vim.** Gerçek Vim 9.1 dosya türü, iç içe yorum, ham dizgi, sözcük,
+   olumsuz önek, tip ve sayı denetimleri geçti. işlev silinince rc=1.
+   13 Python testi geçti. Sublime aktarım tarifi eklendi. Kullanıcının
+   son talimatı uyarınca ara takım 10. bölüm sonuna alındı.
