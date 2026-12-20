@@ -45,7 +45,8 @@ def ikiye_bol(iyi, kotu, olc, *, imza=None, depo=Path("."), kok=Path("build/yuk"
     def gecici_depo(dizin, kimlik):
         git(dizin, "init", "--quiet", "--template=")
         # Yalnız yerel nesneleri paylaş. HEAD ve dizin ayrı kalır.
-        (dizin / ".git/objects/info/alternates").write_text(nesneler+"\n", encoding="utf-8")
+        # Windows: metin kipi "\r\n" yazar, git yolun sonundaki "\r"yi okur → nesne yok (update-ref rc=128, CI).
+        (dizin / ".git/objects/info/alternates").write_text(nesneler+"\n", encoding="utf-8", newline="\n")
         git(dizin, "update-ref", "--no-deref", "HEAD", kimlik)
 
     def dene(kimlik):
