@@ -3,7 +3,7 @@ from contextlib import contextmanager
 import hashlib
 import os
 from pathlib import Path
-import socket
+import select
 import struct
 import subprocess
 import sys
@@ -144,8 +144,16 @@ def sinama(w, imaj):
         assert al(f, len(iyi)) == iyi
         gonder(3, 3, iyi)
         gonder(3, 4, iyi)
-        gonder(1, 5, b'MVSON')
-        assert b'MAV iletim ret 1 4' in bekle(c, log, b'kemgu> ', 12)
+        bekle(c, log, b'GIZLI_HAT KOPUK', 15)
+        gonder(3, 5, paket(21, b'\1\1', 2, 255, 190, k))
+        son = paket(0, struct.pack('<IBBBBB', 1, 2, 3, 0, 3, 3), 1)
+        f.sendall(hb + son)
+        assert not select.select([f, r], [], [], .4)[0], 'Kopuk hatta iletim'
+        gonder(1, 6, b'MVCAN')
+        beklenen(1, 2, b'MVCAN')
+        beklenen(2, 3, son)
+        gonder(1, 7, b'MVSON')
+        assert b'MAV iletim ret 1 5' in bekle(c, log, b'kemgu> ', 12)
         f.setblocking(False)
         try:
             assert not f.recv(1), 'Beklenmeyen komut'

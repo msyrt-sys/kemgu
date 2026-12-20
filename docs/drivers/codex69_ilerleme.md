@@ -39,3 +39,9 @@ Her iki derleyicide Python'ın ürettiği KG1 kaydı ile telemetri ve uçuş
 hattındaki istek birebir aynı. İki imza ve iki tekrar reddi. İzinli
 komut kimliği karşılaştırmasını genişletince çalıştırma rc=13 verdi.
 Seçici 13 hedef, rc=0 · 04.37
+
+## 6. Kopuk bağlantı
+
+Üç saniye sonunda KOPUK, geçerli imzalı komutun dahi iletilmemesi,
+canlılık sonrası yalnız son telemetri. İki derleyicide 1000 paketlik
+birim deneyi ve QEMU. Eşitlik sınırı kaldırılınca rc=2.

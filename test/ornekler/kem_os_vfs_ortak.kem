@@ -3146,7 +3146,10 @@ kullan drivers::mavlink::imza::{ MvPencere, mv_imzala };
 kullan drivers::mavlink::kopru::{ mv_ilet, mv_telemetri, mv_istek_kodu };
 kullan drivers::mavlink::mesaj::{ mv_yuk, mv_mesaj };
 
+kullan drivers::mavlink::baglanti::{ MvBag, mv_bag, mv_koptu, mv_sakla, mv_esitle };
+
 yapı MavHat {
+    bag: MvBag;
     ucus: tam32; telsiz: tam32; dosya: GizliDosya;
     yaz: GizliYon; oku: GizliYon;
     imza: Dizi<sabitsüre<dtam8>>; kok: Dizi<sabitsüre<dtam8>>;
@@ -3257,26 +3260,38 @@ işlev mav_telsiz_al(d: &değişken KabukDisk,h: &değişken MavHat,t: Dizi<dtam
     eğer dizi_boyut(b)==0 { ver; }
     eğer t[5]==1 ve tls_es(b,tls_metin("MVSON")) { h.dur=doğru; ver; }
     eğer t[5]==1 ve tls_es(b,tls_metin("MVCAN")) {
-        mav_yolla(d,h,1,b);
+        eğer değil mav_yolla(d,h,1,b) { ver; }
+        eğer değil h.bag.etkin { ekran_cift_yaz("GIZLI_HAT BAGLI"); }
+        değişken son: Dizi<dtam8> =mv_esitle(&değişken h.bag,gizli_ms());
+        eğer dizi_boyut(son)>0 { mav_yolla(d,h,2,son); }
         ver;
     }
-    eğer t[5]!=3 veya değil mv_ilet(&değişken h.pencere,b,h.imza,mav_an(),1,1) {
+    mav_sure(h);
+    eğer değil h.bag.etkin veya t[5]!=3 veya değil mv_ilet(&değişken h.pencere,b,h.imza,mav_an(),1,1) {
         h.ret=h.ret+1;
         ver;
     }
+    h.bag.son=gizli_ms();
     eğer değil mav_yaz(h.ucus,b) { h.dur=doğru; ver; }
     h.iletim=h.iletim+1;
 }
 
 işlev mav_ucus_al(d: &değişken KabukDisk,h: &değişken MavHat,b: Dizi<dtam8>) {
     eğer değil mv_telemetri(mc::mv_no(b)) veya b[5]!=1 veya b[6]!=1 { h.ret=h.ret+1; ver; }
+    mav_sure(h);
+    eğer değil h.bag.etkin { mv_sakla(&değişken h.bag,b); ver; }
     mav_yolla(d,h,2,b);
 }
 
+işlev mav_sure(h: &değişken MavHat) {
+    eğer mv_koptu(&değişken h.bag,gizli_ms()) { ekran_cift_yaz("GIZLI_HAT KOPUK"); }
+}
+
 işlev mav_kopru(d: &değişken KabukDisk,h: &değişken MavHat) -> sonuç<mantıksal,metin> {
-    değişken son: tam64=gizli_ms()+60000;
+    h.bag.son=gizli_ms();
     değişken veri_an: tam64=0;
-    iken değil h.dur ve gizli_ms()<son {
+    iken değil h.dur ve gizli_ms()-h.bag.son<60000 {
+        mav_sure(h);
         değişken x: tam32=mav_oku(h.telsiz);
         değişken y: tam32=mav_oku(h.ucus);
         eğer x== -2 veya y== -2 { ver hata("MAV UART hatasi"); }
@@ -3309,7 +3324,7 @@ işlev mav_baslat(d: &değişken KabukDisk,ucus: tam32,telsiz: tam32,kip: tam32,
             değişken g: tam32=0;
             değişken a: tam32=0;
             eğer kip==1 { g=gb::oku_le32(f.bas,40+rol*4) olarak tam32; a=gb::oku_le32(f.bas,44-rol*4) olarak tam32; }
-            değişken h: MavHat=MavHat {ucus:ucus,telsiz:telsiz,dosya:f,
+            değişken h: MavHat=MavHat {bag:mv_bag(gizli_ms()),ucus:ucus,telsiz:telsiz,dosya:f,
                 yaz:gh_yon(kip,rol,f.id,g),oku:gh_yon(kip,1-rol,f.id,a),imza:gh_gizle(k,0,32),kok:[],
                 pencere:MvPencere {sistem:255,birim:190,hat:1,son:0},seri:mv_seri(),akis:mc::mv_akis(),
                 ret:0,iletim:0,dur:yanlış};
