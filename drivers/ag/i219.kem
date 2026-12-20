@@ -8,10 +8,21 @@ genel sabit I219_FW_GECERLI: tam64=0x8000;
 genel sabit I219_ULP_TAMAM: tam64=0x0400;
 genel sabit I219_PHY_RESET_IZIN: tam64=0x0040;
 
-genel işlev i219_mdic_emir(yaz: mantıksal, yaprak: tam64, veri: tam64) -> tam64 {
+// PCH PHY'si iki MDIO adresinde yanıt verir: sayfa 0..767 yazmaçları adres 2, sayfa >= 768 (ULP, 779) adres 1
+// (Linux e1000e e1000_get_phy_addr_for_hv_page). G6 ölçümü (2026-12-19): kimlik adres 2'den 0x0154/0x00a6,
+// adres 1'den 0 okundu ve sürücü "PHY kimligi yok" ile düşüyordu.
+genel işlev i219_phy_adres(sayfa: tam64) -> tam64 {
+    eğer sayfa >= 768 { ver 1; }
+    ver 2;
+}
+genel işlev i219_mdic_emir_adr(yaz: mantıksal, adres: tam64, yaprak: tam64, veri: tam64) -> tam64 {
     değişken islem: tam64=0x08000000;
     eğer yaz { islem=0x04000000; }
-    ver islem|0x00200000|((yaprak&31)<<16)|(veri&65535);
+    ver islem|((adres&31)<<21)|((yaprak&31)<<16)|(veri&65535);
+}
+// Adres 1 (ULP sayfası 779) için kısa yol.
+genel işlev i219_mdic_emir(yaz: mantıksal, yaprak: tam64, veri: tam64) -> tam64 {
+    ver i219_mdic_emir_adr(yaz,1,yaprak,veri);
 }
 
 // Hazır olmadan geri okunan veri önceki komuta ait olabilir.

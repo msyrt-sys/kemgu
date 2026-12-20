@@ -1,0 +1,130 @@
+// Arasan SDHCI, kesmesiz PIO. Bütün donanım beklemeleri CNTVCT ile sınırlı.
+küresel değişken sd_taban: tam64 = 0;
+küresel değişken sd_blok: tam64 = 512;
+küresel değişken sd_son: tam32 = 0;
+küresel değişken sd_hizli: tam32 = 0;
+sabit SD_VERI: tam64 = 0x202000;
+
+çıplak işlev sd_oku(i: tam64) -> tam32 { ver kdl_mmio_oku32(sd_taban+i); }
+çıplak işlev sd_yaz(i: tam64, v: tam32) { kdl_mmio_yaz32(sd_taban+i,v); }
+
+çıplak işlev sd_bekle(i: tam64, maske: tam32, bek: tam32) -> mantıksal {
+    değişken bas: tam64 = pi_sayac();
+    iken pi_sayac()-bas < pi_frekans()/2 {
+        değişken v: tam32 = sd_oku(i);
+        eğer i == 48 ve (v & 0x8000) != 0 { ver yanlış; }
+        eğer (v & maske) == bek { ver doğru; }
+    }
+    ver yanlış;
+}
+
+// SDHCI v3 bölücüsü 10 bittir. V2 yalnız ikinin kuvvetlerini kabul eder.
+// Denetleyici taban saati sıfırsa varsayım yapmadan firmware'e sor.
+çıplak işlev sd_saat(hedef: tam64) -> mantıksal {
+    değişken taban: tam64 = ((sd_oku(64) >> 8) & 255) olarak tam64;
+    taban = taban*1000000;
+    eğer taban == 0 {
+        değişken no: tam32 = 1;
+        eğer sd_taban == 0xfe340000 { no = 12; }
+        pi_etiket(8,0x30002,8,no,0);
+        eğer değil pi_posta(28) { ver yanlış; }
+        taban = kdl_mmio_oku32(PI_ILETI+24) olarak tam64;
+    }
+    eğer taban <= 0 veya hedef <= 0 { ver yanlış; }
+    değişken bolen: tam64 = (taban+2*hedef-1)/(2*hedef);
+    eğer ((sd_oku(252) >> 16) & 255) < 2 {
+        değişken iki: tam64 = 1;
+        iken iki < bolen { iki = iki*2; }
+        eğer iki > 128 { ver yanlış; }
+        bolen = iki;
+    }
+    eğer bolen > 1023 { ver yanlış; }
+    eğer değil sd_bekle(36,3,0) { ver yanlış; }
+    sd_yaz(44,0);
+    değişken ayar: tam32 = 0xe0001 | (((bolen & 255) << 8) olarak tam32) | ((bolen >> 8) olarak tam32)*64;
+    sd_yaz(44,ayar);
+    eğer değil sd_bekle(44,2,2) { ver yanlış; }
+    sd_yaz(44,ayar | 4);
+    ver doğru;
+}
+
+// Komut ve aktarım kipi aynı 32 bit yazıyla başlatılır. Uzunluk sıfırsa veri yok.
+çıplak işlev sd_komut(no: tam32, arg: tam32, bayrak: tam32, uz: tam32) -> mantıksal {
+    sd_son = no;
+    eğer değil sd_bekle(36,3,0) { ver yanlış; }
+    sd_yaz(48,-1);
+    değişken kip: tam32 = 0;
+    eğer uz != 0 {
+        sd_yaz(4,65536 | uz);
+        eğer no != 24 { kip = 16; }
+    }
+    sd_yaz(8,arg);
+    sd_yaz(12,(no << 24) | (bayrak << 16) | kip);
+    eğer değil sd_bekle(48,1,1) { ver yanlış; }
+    sd_yaz(48,1);
+    eğer uz != 0 {
+        değişken hazir: tam32 = 32;
+        eğer no == 24 { hazir = 16; }
+        eğer değil sd_bekle(48,hazir,hazir) { ver yanlış; }
+        sd_yaz(48,hazir);
+        değişken i: tam64 = 0;
+        iken i < (uz olarak tam64) {
+            eğer no == 24 { sd_yaz(32,kdl_mmio_oku32(SD_VERI+i)); }
+            değilse { kdl_mmio_yaz32(SD_VERI+i,sd_oku(32)); }
+            i = i+4;
+        }
+        eğer değil sd_bekle(48,2,2) { ver yanlış; }
+        sd_yaz(48,2);
+    }
+    ver doğru;
+}
+
+çıplak işlev sd_baslat(d: tam64) -> mantıksal {
+    sd_taban = rpi_sd(d);
+    eğer sd_taban != 0x3f300000 ve sd_taban != 0xfe340000 { ver yanlış; }
+    // Pi 3 ailesinde SD1 için GPIO48..53 ALT3. Komşu pinleri koru.
+    eğer sd_taban == 0x3f300000 {
+        değişken g: tam64 = 0x3f200000;
+        kdl_mmio_yaz32(g+16,kdl_mmio_oku32(g+16) | 0x3f000000);
+        kdl_mmio_yaz32(g+20,kdl_mmio_oku32(g+20) | 0xfff);
+    }
+    sd_yaz(44,0x1000000);
+    eğer değil sd_bekle(44,0x1000000,0) { ver yanlış; }
+    sd_yaz(40,0xf00);
+    sd_yaz(52,-1);
+    sd_yaz(56,0);
+    eğer değil sd_saat(400000) { ver yanlış; }
+    eğer değil sd_komut(0,0,0,0) { ver yanlış; }
+    eğer değil sd_komut(8,0x1aa,0x1a,0) veya (sd_oku(16) & 0xfff) != 0x1aa { ver yanlış; }
+    değişken bas: tam64 = pi_sayac();
+    değişken ocr: tam32 = 0;
+    iken ocr >= 0 {
+        eğer pi_sayac()-bas > pi_frekans()*2 { ver yanlış; }
+        eğer değil sd_komut(55,0,0x1a,0) { ver yanlış; }
+        eğer değil sd_komut(41,0x40ff8000,2,0) { ver yanlış; }
+        ocr = sd_oku(16);
+    }
+    eğer (ocr & 0x40000000) != 0 { sd_blok = 1; }
+    eğer değil sd_komut(2,0,9,0) { ver yanlış; }
+    eğer değil sd_komut(3,0,0x1a,0) { ver yanlış; }
+    değişken rca: tam32 = sd_oku(16) & -65536;
+    eğer rca == 0 veya değil sd_komut(7,rca,0x1b,0) { ver yanlış; }
+    eğer sd_blok == 512 ve değil sd_komut(16,512,0x1a,0) { ver yanlış; }
+    eğer değil sd_komut(55,rca,0x1a,0) veya değil sd_komut(6,2,0x1a,0) { ver yanlış; }
+    sd_yaz(40,sd_oku(40) | 2);
+    // SWITCH_FUNC grup 1. Yüksek hız kabul edilmezse varsayılan hızda kal.
+    eğer değil sd_komut(6,-2130706447,0x3a,64) { ver yanlış; }
+    eğer (kdtb_o8(SD_VERI+16) & 15) == 1 {
+        sd_yaz(40,sd_oku(40) | 4);
+        sd_hizli = 1;
+        ver sd_saat(50000000);
+    }
+    ver sd_saat(25000000);
+}
+
+çıplak işlev sd_sektor(lba: tam64, yazma: mantıksal) -> mantıksal {
+    eğer lba < 0 veya lba*sd_blok > 4294967295 { ver yanlış; }
+    değişken no: tam32 = 17;
+    eğer yazma { no = 24; }
+    ver sd_komut(no,(lba*sd_blok) olarak tam32,0x3a,512);
+}

@@ -114,9 +114,25 @@ işlev aktar_adim(s: &değişken UsbDepo, y: GcYanit) -> GcIstek {
         eğer ((oku_le32(y.baytlar,12)&1) != 0) != s.olay_dongu {
             ver usb_olay_bekle(s);
         }
-        eşleş xhci_olay_coz(y.baytlar) { hata(e) => { ver usb_hata(s,e); } tamam(o) => { eğer o.tur != 32 veya o.kod != 1 veya o.artik != 0 veya o.adres != s.trb_adres veya o.yuva != s.yuva veya o.uc != s.hedef { ver usb_hata(s,"usb aktarim olayi"); } } }
+        değişken aktarim_disi: mantıksal = yanlış;
+        eşleş xhci_olay_coz(y.baytlar) { hata(e) => { ver usb_hata(s,e); } tamam(o) => {
+            // G6 (2026-12-18): gerçek denetleyici olay halkasına aktarım olayından önce başka olaylar
+            // (ör. tür 34 port durum değişimi) koyabilir. Aktarım dışı olay tüketilir ve atlanır.
+            eğer o.tur != 32 { aktarim_disi=doğru; }
+            değilse eğer o.kod != 1 veya o.artik != 0 veya o.adres != s.trb_adres veya o.yuva != s.yuva veya o.uc != s.hedef {
+                değişken m: metin = metin_birlestir("usb aktarim olayi kod ",tam_metin(o.kod olarak tam64));
+                m=metin_birlestir(metin_birlestir(m," artik "),tam_metin(o.artik olarak tam64));
+                m=metin_birlestir(metin_birlestir(m," trb "),tam_metin(o.adres-s.trb_adres));
+                m=metin_birlestir(metin_birlestir(m," yuva "),tam_metin(o.yuva olarak tam64));
+                m=metin_birlestir(metin_birlestir(m,"/"),tam_metin(s.yuva olarak tam64));
+                m=metin_birlestir(metin_birlestir(m," uc "),tam_metin(o.uc olarak tam64));
+                m=metin_birlestir(metin_birlestir(m,"/"),tam_metin(s.hedef olarak tam64));
+                ver usb_hata(s,m);
+            }
+        } }
         s.olay_bas=s.olay_bas+1; eğer s.olay_bas == s.olay_adet { s.olay_bas=0; s.olay_dongu=değil s.olay_dongu; }
-        s.t=7; ver GcIstek::Yaz64(s.erdp,(s.olay_taban+(s.olay_bas olarak tam64)*16)|8);
+        s.t=7; eğer aktarim_disi { s.t=6; }
+        ver GcIstek::Yaz64(s.erdp,(s.olay_taban+(s.olay_bas olarak tam64)*16)|8);
     }
     eğer s.t == 7 {
         eğer s.giris ve değil s.kontrol ve (s.evre != 2 veya s.is != 10 veya s.cerceve_hedefi == 0) { s.t=8; ver GcIstek::BellekOku(s.dma+65536,s.boy); }

@@ -1,0 +1,119 @@
+// BCM2837 DWC2, kanal 0, yalnız EP0. Denetim aktarımının üç evresi ayrı DMA.
+// 0x203000..0x2031ff veri, 0x203200..0x203207 SETUP. Önbellekler kapalı.
+sabit DU_VERI: tam64 = 0x203000;
+sabit DU_ISTEK: tam64 = 0x203200;
+küresel değişken du_taban: tam64 = 0;
+küresel değişken du_adres: tam64 = 0;
+küresel değişken du_paket: tam64 = 8;
+küresel değişken du_sinif: tam64 = 0;
+
+çıplak işlev du_oku(i: tam64) -> tam32 { ver kdl_mmio_oku32(du_taban+i); }
+çıplak işlev du_yaz(i: tam64, v: tam64) { kdl_mmio_yaz32(du_taban+i,v olarak tam32); }
+çıplak işlev du_bekle(ms: tam64) {
+    değişken son: tam64 = pi_sayac() + ms*pi_frekans()/1000;
+    iken pi_sayac() < son { }
+}
+
+çıplak işlev du_aktar(veri: tam64, n: tam64, pid: tam64, yon: tam64) -> mantıksal {
+    değişken adet: tam64 = 1;
+    eğer n > 0 { adet = (n+du_paket-1)/du_paket; }
+    du_yaz(0x508,0x7ff);
+    du_yaz(0x50c,0x7ff);
+    du_yaz(0x510,(pid << 29) | (adet << 19) | n);
+    du_yaz(0x514,veri | 0xc0000000);
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb sy"# bozulan("~{memory}") } }
+    du_yaz(0x500,2147483648 | (du_adres << 22) | (yon << 15) | du_paket);
+    değişken bas: tam64 = pi_sayac();
+    iken pi_sayac()-bas < pi_frekans()/4 {
+        değişken kes: tam32 = du_oku(0x508);
+        eğer (kes & 2) != 0 {
+
+            güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"dsb sy"# bozulan("~{memory}") } }
+            ver (kes & 1) != 0 ve (du_oku(0x510) & 0x7ffff) == 0;
+        }
+    }
+
+    ver yanlış;
+}
+
+çıplak işlev du_kontrol(tur: tam64, kod: tam64, v: tam64, indeks: tam64, n: tam64) -> mantıksal {
+    eğer n < 0 veya n > 512 { ver yanlış; }
+    kdtb_y64(DU_ISTEK,tur | (kod << 8) | (v << 16) | (indeks << 32) | (n << 48));
+    eğer değil du_aktar(DU_ISTEK,8,3,0) { ver yanlış; }
+    eğer n == 0 { ver du_aktar(DU_VERI,0,2,1); }
+    eğer değil du_aktar(DU_VERI,n,2,1) { ver yanlış; }
+    ver du_aktar(DU_VERI,0,2,0);
+}
+
+çıplak işlev du_le(i: tam64) -> tam64 {
+    ver kdtb_o8(DU_VERI+i)+256*kdtb_o8(DU_VERI+i+1);
+}
+
+çıplak işlev du_tani(adres: tam64) -> tam32 {
+    du_adres = 0;
+    du_paket = 8;
+    eğer değil du_kontrol(128,6,256,0,8) { ver 1; }
+    du_paket = kdtb_o8(DU_VERI+7);
+    eğer du_paket != 8 ve du_paket != 16 ve du_paket != 32 ve du_paket != 64 { ver 2; }
+    eğer değil du_kontrol(0,5,adres,0,0) { ver 3; }
+    du_adres = adres;
+    du_bekle(3);
+    eğer değil du_kontrol(128,6,256,0,18) veya du_le(0) != 274 { ver 4; }
+    pi_yaz("USB "); pi_sayi(adres); pi_yaz(" VID "); pi_sayi(du_le(8)); pi_yaz(" PID "); pi_sayi(du_le(10)); pi_satir("");
+    eğer değil du_kontrol(128,6,512,0,9) veya du_le(0) != 521 { ver 5; }
+    değişken boy: tam64 = du_le(2);
+    eğer boy < 18 veya değil du_kontrol(128,6,512,0,boy) { ver 6; }
+    eğer du_le(2) != boy veya kdtb_o8(DU_VERI+9) < 9 { ver 7; }
+    du_sinif = kdtb_o8(DU_VERI+14);
+    değişken alt: tam64 = kdtb_o8(DU_VERI+15);
+    değişken protokol: tam64 = kdtb_o8(DU_VERI+16);
+    eğer kdtb_o8(DU_VERI+10) != 4 { ver 7; }
+    değişken ayar: tam64 = kdtb_o8(DU_VERI+5);
+    eğer değil du_kontrol(0,9,ayar,0,0) { ver 8; }
+    pi_yaz("USB SINIF "); pi_sayi(du_sinif); pi_satir("");
+    eğer du_sinif == 3 ve alt == 1 ve protokol == 1 { pi_satir("HID KLAVYE"); }
+    ver 0;
+}
+
+çıplak işlev du_baslat(d: tam64) -> tam32 {
+    du_taban = rpi_aygit(d,"brcm,bcm2835-usb");
+    eğer du_taban != 0x3f980000 { ver 11; }
+    eğer (du_oku(0x40) >> 16) != 0x4f54 { ver 12; }
+    eğer du_oku(0x10) >= 0 { ver 13; }
+    du_yaz(0x10,1);
+    değişken bas: tam64 = pi_sayac();
+    iken (du_oku(0x10) & 1) != 0 {
+        eğer pi_sayac()-bas > pi_frekans()/4 { ver 13; }
+    }
+    du_yaz(8,32);
+    du_yaz(0x440,0x1100);
+    du_bekle(60);
+    du_yaz(0x440,0x1000);
+    du_bekle(20);
+    eğer (du_oku(0x440) & 1) == 0 { ver 28; }
+    eğer (du_oku(0x440) & 5) != 5 { ver 14; }
+    değişken r: tam32 = du_tani(1);
+    eğer r != 0 veya du_sinif != 9 { ver r; }
+    eğer değil du_kontrol(160,6,0x2900,0,7) { ver 21; }
+    değişken adet: tam64 = kdtb_o8(DU_VERI+2);
+    eğer adet < 1 veya adet > 16 { ver 22; }
+    değişken i: tam64 = 1;
+    iken i <= adet {
+        eğer değil du_kontrol(35,3,8,i,0) { ver 23; }
+        i = i+1;
+    }
+    du_bekle(100);
+    i = 1;
+    iken i <= adet {
+        eğer değil du_kontrol(163,0,0,i,4) { ver 24; }
+        eğer (du_le(0) & 1) != 0 {
+            eğer değil du_kontrol(35,3,4,i,0) { ver 25; }
+            du_bekle(60);
+            eğer değil du_kontrol(163,0,0,i,4) veya (du_le(0) & 3) != 3 { ver 26; }
+            eğer değil du_kontrol(35,1,20,i,0) { ver 27; }
+            ver du_tani(2);
+        }
+        i = i+1;
+    }
+    ver 28;
+}

@@ -1,0 +1,153 @@
+// BCM2711 GENET v5. Taşıyıcı, GcIstek adreslerini fiziksel olarak yorumlar.
+// Tek varsayılan kuyruk (16), 16 adet 2048 bayt tampon, tanımlayıcı başına
+// üç 32 bit sözcük. PHY'nin 1 Gbit tam çift yönlü kurulduğu varsayılır.
+kullan drivers::ortak::gc::{ GcIstek, GcYanit };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+genel yapı Genet {
+    genel evre: tam32;
+    genel tx: tam64;
+    genel rx: tam64;
+    genel alinan: Dizi<dtam8>;
+    taban: tam64;
+    dma: tam64;
+    mac: tam64;
+    sira: tam32;
+    uzunluk: tam32;
+    giden: Dizi<dtam8>;
+    bekle: tam32;
+}
+
+genel işlev genet_yeni(taban: tam64, dma: tam64, mac: tam64) -> sonuç<Genet,metin> {
+    eğer taban != 0xfd580000 veya dma < 0x400000 veya dma > 0x3fff0000 veya dma%4096 != 0 {
+        ver hata("GENET DMA araligi");
+    }
+    eğer mac <= 0 veya mac >= 281474976710656 veya ((mac >> 40) & 1) != 0 { ver hata("GENET MAC"); }
+    ver tamam(Genet { evre:0, tx:0, rx:0, alinan:[], taban:taban, dma:dma,
+        mac:mac, sira:0, uzunluk:0, giden:[], bekle:0 });
+}
+
+işlev genet_red(s: &değişken Genet, neden: metin) -> GcIstek {
+    s.evre = -1;
+    ver GcIstek::Hata(neden);
+}
+
+genel işlev genet_gonder(s: &değişken Genet, b: Dizi<dtam8>) -> mantıksal {
+    değişken n: tam32 = dizi_boyut(b);
+    eğer s.evre != 100 veya n < 14 veya n > 1514 { ver yanlış; }
+    eğer n < 60 { n = 60; }
+    s.giden = bayt_sifir(n);
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(b) {
+        dizi_yaz(s.giden,i,dizi_al(b,i));
+        i = i+1;
+    }
+    s.bekle = 0;
+    s.evre = 110;
+    ver doğru;
+}
+
+genel işlev genet_al(s: &değişken Genet) -> mantıksal {
+    eğer s.evre != 100 { ver yanlış; }
+    s.alinan = [];
+    s.evre = 120;
+    ver doğru;
+}
+
+işlev genet_halka(s: &değişken Genet, a: tam64) -> GcIstek {
+    değişken i: tam32 = s.sira;
+    s.sira = i+1;
+    eğer i == 0 { ver GcIstek::Yaz32(a+0x40,65536); }
+    eğer i == 1 { ver GcIstek::Yaz32(a+0x10,0x100800); }
+    eğer i == 2 { ver GcIstek::Yaz32(a+0x14,0); }
+    eğer i == 3 { ver GcIstek::Yaz32(a+0x18,0); }
+    eğer i == 4 { ver GcIstek::Yaz32(a+0x1c,47); }
+    eğer i == 5 { ver GcIstek::Yaz32(a+0x20,0); }
+    eğer i == 6 { ver GcIstek::Yaz32(a+0x0c,0); }
+    eğer i == 7 { ver GcIstek::Yaz32(a+0x00,0); }
+    eğer i == 8 { ver GcIstek::Yaz32(a+0x2c,0); }
+    eğer i == 9 { ver GcIstek::Yaz32(a+0x24,1); }
+    s.evre = s.evre+1;
+    s.sira = 0;
+    eğer a == s.taban+0x3000 { ver GcIstek::Yaz32(a+0x28,0x000c0004); }
+    ver GcIstek::Yaz32(a+0x28,0);
+}
+
+genel işlev genet_adim(s: &değişken Genet, y: GcYanit) -> GcIstek {
+    eğer değil y.basarili veya s.evre < 0 { ver genet_red(s,"GENET tasiyici"); }
+    değişken e: tam32 = s.evre;
+    değişken p: tam64 = s.taban;
+    eğer e == 100 { ver GcIstek::Bitti; }
+    eğer e == 12 { ver genet_halka(s,p+0x3000); }
+    eğer e == 13 { ver genet_halka(s,p+0x5000); }
+    s.evre = e+1;
+    eşleş e {
+        0 => { ver GcIstek::Oku32(p); }
+        1 => {
+            eğer ((y.deger >> 24) & 15) != 6 { ver genet_red(s,"GENET v5 bekleniyor"); }
+            ver GcIstek::Yaz32(p+0x3044,0);
+        }
+        2 => { ver GcIstek::Yaz32(p+0x5044,0); }
+        3 => { ver GcIstek::Yaz32(p+0x808,0x2000); }
+        4 => { ver GcIstek::Bekle(10); }
+        5 => { ver GcIstek::Yaz32(p+0x808,0); }
+        6 => { ver GcIstek::Yaz32(p+0x80c,s.mac >> 16); }
+        7 => { ver GcIstek::Yaz32(p+0x810,s.mac & 65535); }
+        8 => { ver GcIstek::Yaz32(p+0x814,1536); }
+        9 => { ver GcIstek::Oku32(p+0x300); }
+        10 => { ver GcIstek::Yaz32(p+0x300,y.deger & 4294967292); }
+        11 => {
+            // Önce RX, ardından TX tanımlayıcı adresleri. DMA henüz kapalıdır.
+            değişken i: tam64 = s.sira olarak tam64;
+            değişken a: tam64 = p+0x2000;
+            eğer i >= 48 { a = p+0x4000; }
+            değişken deger: tam64 = 0;
+            eğer i%3 == 1 { deger = s.dma+(i/3)*2048; }
+            s.sira = s.sira+1;
+            eğer s.sira < 96 { s.evre = 11; } değilse { s.sira = 0; }
+            ver GcIstek::Yaz32(a+4*(i%48),deger);
+        }
+        14 => { ver GcIstek::Yaz32(p+0x3044,0x20001); }
+        15 => { ver GcIstek::Yaz32(p+0x5044,0x20001); }
+        16 => { s.evre = 17; ver GcIstek::Yaz32(p+0x808,11); }
+        17 => { s.evre = 100; ver GcIstek::Bitti; }
+        110 => { ver GcIstek::BellekYaz(s.dma+32768+(s.tx%16)*2048,s.giden); }
+        111 => {
+            değişken n: tam64 = dizi_boyut(s.giden) olarak tam64;
+            ver GcIstek::Yaz32(p+0x4000+12*(s.tx%16),(n << 16) | 0x3fc0);
+        }
+        112 => { s.tx = (s.tx+1) & 65535; ver GcIstek::Yaz32(p+0x500c,s.tx); }
+        113 => { ver GcIstek::Oku32(p+0x5008); }
+        114 => {
+            eğer (y.deger & 65535) == s.tx { s.evre = 100; s.giden = []; ver GcIstek::Bitti; }
+            s.bekle = s.bekle+1;
+            eğer s.bekle >= 100 { ver genet_red(s,"GENET TX zaman asimi"); }
+            s.evre = 113;
+            ver GcIstek::Bekle(100);
+        }
+        120 => { ver GcIstek::Oku32(p+0x3008); }
+        121 => {
+            değişken fark: tam64 = (y.deger+65536-s.rx) & 65535;
+            eğer fark == 0 { s.evre = 100; ver GcIstek::Bitti; }
+            eğer fark > 16 { ver genet_red(s,"GENET RX tasmasi"); }
+            ver GcIstek::Oku32(p+0x2000+12*(s.rx%16));
+        }
+        122 => {
+            değişken n: tam64 = (y.deger >> 16) & 4095;
+            eğer (y.deger & 0x301f) != 0x3000 veya n < 18 veya n > 1518 {
+                ver genet_red(s,"GENET RX tanimlayici");
+            }
+            // UMAC CRC_FORWARD kapalıyken RDMA FCS dahil boy bildirir.
+            s.uzunluk = (n-4) olarak tam32;
+            ver GcIstek::BellekOku(s.dma+(s.rx%16)*2048,s.uzunluk);
+        }
+        123 => {
+            eğer dizi_boyut(y.baytlar) != s.uzunluk { ver genet_red(s,"GENET kisa DMA"); }
+            s.alinan = y.baytlar;
+            s.rx = (s.rx+1) & 65535;
+            ver GcIstek::Yaz32(p+0x300c,s.rx);
+        }
+        124 => { s.evre = 100; ver GcIstek::Bitti; }
+        _ => { ver genet_red(s,"GENET evre"); }
+    }
+}

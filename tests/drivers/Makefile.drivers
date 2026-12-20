@@ -3378,6 +3378,10 @@ test-dalga66: dalga66-belge
 dalga66-belge:
 	@python3 -B tests/drivers/gizli/belge.py --g6
 
+.PHONY: test-dalga67
+test-dalga67:
+	+$(MAKE) -f Makefile calistir_rpi
+
 .PHONY: test-dalga69 dalga69-birim
 test-dalga69: dalga69-birim
 dalga69-birim:
