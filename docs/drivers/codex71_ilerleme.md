@@ -91,3 +91,7 @@ değişiklik yok. Belge ve komut örnekleri için [birleşme adımları](dalga71
 
 Entegrasyon betiğine eklenecek çağrı, durma koşulları, çakışma sonrası denetim
 ve isteğe bağlı nitelikler belgelendi. Entegrasyon betiği değiştirilmedi.
+
+Taban 4b99c27e, 2 belge kapısı rc=0. Birleşme betiği 59 güncel çıktı ve
+0 değişiklik bildirdi. Kapı kaydı 288 üye ve gerekçeli 32 istisna doğruladı.
+Görev tabanına göre 103, Dalga 70 dahil origin/main farkında 157 dosya var.
