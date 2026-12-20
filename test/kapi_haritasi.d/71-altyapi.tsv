@@ -4,3 +4,4 @@ tools/kapi/kayit_denetimi.py	calistir_kapi_kayit
 tools/kapi/secici_gecmisi.py	calistir_kapi_secici
 tools/kapi/konak.py	calistir_tarif_tasinabilir calistir_kapi_secici
 tools/kapi/tarif_tasinabilir.py	calistir_tarif_tasinabilir calistir_kapi_secici
+tools/kapi/yuk_raporu.py	calistir_kapi_butcesi calistir_kapi_secici
