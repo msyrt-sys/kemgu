@@ -60,3 +60,4 @@ kırmızı kapı `calistir_bm_x86_ag_saglamlik_c_aktarim` ve
 e1000'de 450 ms bağlantı kesintisinden sonra beklenen yeniden iletim
 gelmedi. İki tanı dizini kaldı.
 - **10b** · Statik e1000 için iki saniyelik tolerans, DHCP kaybında hemen kapanış. Kalıcı kesintiyi canlılık yoklamasından bağımsız ölçmek için normal dinleyici kullanıldı. Süreyi 20 saniyeye çıkaran mutasyon yakalandı. İki AG18 kapısı ayrı ayrı rc=0, 100+100 MiB, aynı özet, değişmeyen heap ve sayfalar. Kalıcı kopma iki sürücüde C ve self ile geçti.
+- **11** · Mevcut TCP yoklama motorunda ikinci yoklama yanıtlandıktan sonra üç yanıtsız yoklama gerekti. Sıra numarası, ACK, boş yük, tek hata, boş yuva ve bağlı arayüz iki sürücüde C ve self ile doğrulandı. Yoklama süresi sıfırlanınca ilk paket gelmedi, rc=1.

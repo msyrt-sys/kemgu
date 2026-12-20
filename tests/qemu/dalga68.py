@@ -332,7 +332,7 @@ def saat(w, args):
         assert b'HPET veya TSC yok' in komut(c, 'sistem saat')
 
 
-def ag_sina(w, args, model, baglanti=False):
+def ag_sina(w, args, model, denetim=None):
     from time import monotonic
     from threading import Event, Thread
     from ag_es import EthernetEs, ES_IP, ES_MAC, KONUK_IP, dhcp_secenekleri, dhcp_yanit
@@ -405,8 +405,8 @@ def ag_sina(w, args, model, baglanti=False):
 
                 wait_for(p, lambda: kira() == 3, seconds=15)
                 assert b'AG DURUM bagli' in komut(c, 'ag durum')
-                if baglanti:
-                    return kesinti(c, kira, olay, dns, es, mac, tcp)
+                if denetim:
+                    return denetim(c, kira, olay, dns, es, mac, tcp)
                 wait_for(p, lambda: 't1' in olay and kira() == 3, seconds=10)
                 kapali.set()
                 wait_for(p, lambda: len(kesif) >= 3, seconds=20)
@@ -435,7 +435,7 @@ def kira(w, args):
 
 def baglanti(w, args):
     for model in ('e1000', 'virtio-net-pci'):
-        ag_sina(w, args, model, baglanti=True)
+        ag_sina(w, args, model, kesinti)
 
 
 def kesinti(c, kira, olay, dns, es, mac, tcp):
@@ -485,7 +485,36 @@ def kesinti(c, kira, olay, dns, es, mac, tcp):
     assert b'AG DURUM baglantisiz' in komut(c, 'ag durum')
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat, 'kira': kira, 'baglanti': baglanti}
+def canlilik(w, args):
+    for model in ('e1000', 'virtio-net-pci'):
+        ag_sina(w, args, model, yari_acik)
+
+
+def yari_acik(c, kira, olay, dns, es, mac, tcp):
+    from ag_es import TcpEs
+    assert b'TCP sessiz' in komut(c, 'ag tcp sessiz')
+    bag = TcpEs(es, bytes.fromhex(mac.replace(':', '')))
+    hata, yoklama = c.sayi('ag_tcp_rst'), c.sayi('ag_tcp_yoklama')
+    bag.yolla(22000, 9001, 914, 0, 2)
+    syn = wait_for(c.p, lambda: tcp[0] if tcp else None)
+    assert (syn.bayrak, syn.onay) == (18, 915)
+    ack = (syn.sira+1) % 2**32
+    bag.yolla(22000, 9001, 915, ack, 16)
+    # İkinci yoklamayı yanıtla. Sayaç sıfırlanmalı, kalan üçüne yanıt verme.
+    for i in range(1, 6):
+        v = wait_for(c.p, lambda: tcp[i] if len(tcp) > i else None, seconds=4)
+        assert (v.kaynak_port, v.hedef_port, v.bayrak, v.sira, v.onay) == (9001, 22000, 16, syn.sira, 915)
+        assert len(v.yuk) == (v.yuk[12] >> 4)*4
+        if i == 2:
+            bag.yolla(22000, 9001, 915, ack, 16)
+        assert c.sayi('ag_tcp_rst') == hata
+    wait_for(c.p, lambda: c.sayi('ag_tcp_rst') == hata+1, seconds=4)
+    assert c.sayi('ag_tcp_yoklama') == yoklama+5 and len(tcp) == 6
+    assert c.mem(c.symbols['ag_tcp_etkin'], 4) == bytes(4)
+    assert b'AG DURUM bagli' in komut(c, 'ag durum')
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat, 'kira': kira, 'baglanti': baglanti, 'canlilik': canlilik}
 
 
 def main():
