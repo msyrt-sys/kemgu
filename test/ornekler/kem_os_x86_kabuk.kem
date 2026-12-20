@@ -55,7 +55,7 @@ kullan drivers::ortak::bayt::{ imza_esit } olarak kur_bayt;
 kullan drivers::ag::dhcp_sunucu::{ DhcpSunucu, DHCP_HAVUZ, dhcp_s_cevap };
 kullan drivers::fs::bagla::{ BagBolum, BagKaydi, bag_bolum, bag_ad, acilis_verisi, yazma_izni };
 kullan drivers::ag::e1000::{ E1kKurulum, E1K_ADET, e1k_yeni, e1k_adim, e1k_rx_boyu, e1k_tx_sozcugu, igb_rx_boyu, igb_tx_sozcugu, e1k_link_mbps, e1k_phy_bmsr_istek };
-kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_phy_ulp_ayar, i219_guc_cevrimi, i219_sifirlama_hazirligi, i219_sifirlama, i219_ulp_tur, i219_phy_us, i219_nvm_maske, I219Yazac };
+kullan drivers::ag::i219::{ I219_MDIC, I219_EXTCNF_CTRL, I219_H2ME, I219_FWSM, I219_SWFLAG, I219_FW_GECERLI, I219_ULP_TAMAM, i219_mdic_emir_adr, i219_phy_adres, i219_mdic_yanit, i219_me_ulp_iste, i219_me_ulp_bitir, i219_phy_ulp_ayar, i219_guc_cevrimi, i219_sifirlama_hazirligi, i219_sifirlama, i219_ulp_tur, i219_phy_us, i219_nvm_maske, I219Yazac };
 kullan drivers::ag::l3::{ AgL3, l3_yeni, l3_al, l3_ping };
 kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, fat_damga_metin };
 kullan drivers::fs::fat32_kayit::{ FatZaman, fat_zaman_varsayilan };
@@ -106,6 +106,7 @@ işlev bm_esit(a: metin, b: metin) -> mantıksal {
 sabit KE_ON: tam32 = 16777215;       // 0xFFFFFF
 sabit KE_ARKA: tam64 = 1056832;      // 0x102040
 yapı KabukEkran { var: mantıksal; e: Ekran; f: PsfFont; k: Konsol; geriye: tam32; istem: metin; istem_kod: Dizi<tam32>; }
+küresel değişken kb_usb_bozuk: mantıksal = yanlış;
 küresel değişken ks_masa_pid: tam64 = 0;
 küresel değişken ks_acilis_ms: tam64 = 0;
 küresel değişken ks_masa_kapat: mantıksal = yanlış;
@@ -3809,8 +3810,11 @@ işlev ag_i219_birak(bar: tam64) {
     ag_i219_kayit("EXTCNF_CTRL bırak",kem_mmio_oku32(adres));
 }
 işlev ag_i219_mdic(bar: tam64,yaz: mantıksal,no: tam64,veri: tam64) -> tam32 {
+    ver ag_i219_mdic_adr(bar,yaz,1,no,veri);
+}
+işlev ag_i219_mdic_adr(bar: tam64,yaz: mantıksal,phy: tam64,no: tam64,veri: tam64) -> tam32 {
     değişken adres: tam64=bar+I219_MDIC;
-    kem_mmio_yaz32(adres,i219_mdic_emir(yaz,no,veri));
+    kem_mmio_yaz32(adres,i219_mdic_emir_adr(yaz,phy,no,veri));
     değişken v: tam64=ag_i219_bekle(adres,0x10000000,0x10000000,192,50);
     ag_i219_kayit("MDIC",v);
     ver i219_mdic_yanit(v,no);
@@ -3871,7 +3875,7 @@ işlev ag_i219_hazirla(bar: tam64,kusak: tam32) -> sonuç<mantıksal,metin> {
     değişken nvm: tam64=i219_nvm_maske(kusak);
     eğer nvm!=0 ve (ag_i219_bekle(bar+16,nvm,nvm,100,1000)&nvm)==0 { ver hata("I219 NVM yuklenmedi"); }
     eğer değil ag_i219_kilitle(bar) { ver hata("I219 sifirlama sonrasi SWFLAG alinamadi"); }
-    değişken phy: tam32=ag_i219_mdic(bar,yanlış,2,0);
+    değişken phy: tam32=ag_i219_mdic_adr(bar,yanlış,i219_phy_adres(0),2,0);
     ag_i219_birak(bar);
     eğer phy<=0 veya phy==65535 { ver hata("I219 PHY kimligi yok"); }
     ver tamam(doğru);
@@ -3929,6 +3933,22 @@ işlev ag_pci_kur() -> sonuç<mantıksal,metin> {
                     değişken istek: GcIstek = e1k_adim(&değişken s,y);
                     eşleş istek {
                         GcIstek::Bitti => {
+                            eğer pch {
+                                // G6 (2026-12-19): I219 sıfırlamasından sonra TXDCTL=0 kalıyordu. e1000e init_hw_ich8lan gibi:
+                                // tanımlayıcı geri yazımı + önceden getirme, bit 22 (zorunlu 1), kuyruk etkin (bit 25).
+                                kem_mmio_yaz32(bar+0x3828,0x0341001f);
+                                // e1000e initialize_hw_bits_ich8lan: TXDCTL1 = TXDCTL0 (yazılım düzeltmesi), TARC0 bit
+                                // 23/24/26/27, TARC1 bit 24/26/28/30.
+                                kem_mmio_yaz32(bar+0x3928,0x0141001f);
+                                kem_mmio_yaz32(bar+0x3840,kem_mmio_oku32(bar+0x3840)|0x0d800000);
+                                kem_mmio_yaz32(bar+0x3940,kem_mmio_oku32(bar+0x3940)|0x55000000);
+                                // G6 Linux ölçümü (e1000e, gönderim ÇALIŞIYOR): TCTL=0x3103f0fa. Ortak e1000 yolu 0x000400fa
+                                // yazıyor ve ayrılmış-1 MULR bitlerini (28/29) sıfırlıyordu; RTLC (24) ve COLD=0x3F de farklı.
+                                değişken tctl: tam64 = 0x3103f0f8;
+                                kem_mmio_yaz32(bar+0x400,tctl); kem_bekle_us(100);
+                                kem_mmio_yaz32(bar+0x400,tctl|2);
+                                ag_i219_kayit("TCTL",kem_mmio_oku32(bar+0x400));
+                            }
                             ag_model=model; ag_dma=dma; ag_bar=bar; ag_mac=s.mac; ag_vektor=-1;
                             eğer model>1 { ag_vektor=ag_msix(bdf); }
                             eğer ag_vektor<0 { ag_vektor=ag_intx(bdf); }
@@ -13460,14 +13480,21 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 }
             }
         } değilse {
-            eğer indeks < 0 ve değil guc_ps2_izin() {
-                // Klavye de 8042 de yok: yalnız seri girdi beklenir (PS/2 portu okunmaz).
+            değişken kb_bozuk: mantıksal = yanlış; güvensiz { kb_bozuk = kb_usb_bozuk; }
+            eğer indeks >= 0 ve değil kb_bozuk ve bh_gonder(x,xb,indeks,0) < 0 {
+                // G6 (2026-12-18): gerçek donanımda ilk HID aktarımı hata verdi ve kabuk tümüyle durdu. Klavye
+                // hatası artık ölümcül değil: kod kaydedilir, USB klavye bırakılır, seri konsol (SOL) girdisi sürer.
+                değişken kod: tam64 = 0; güvensiz { eğer bh_kayitlar != 0 { kod = kem_mmio_oku64(bh_kayitlar+56); } kb_usb_bozuk = doğru; }
+                bm_yaz(metin_birlestir("KABUK UYARI USB klavye aktarimi kod ",tam_metin(kod)));
+                kb_bozuk = doğru;
+            }
+            // Bozuk USB klavye ya da hiç klavye/8042 yok: yalnız seri girdi beklenir (PS/2 portu okunmaz).
+            eğer (indeks >= 0 ve kb_bozuk) veya (indeks < 0 ve değil guc_ps2_izin()) {
                 iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
                     güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } }
                     ag_al(); bh_olaylar();
                 }
             } değilse eğer indeks >= 0 {
-                eğer bh_gonder(x,xb,indeks,0) < 0 { ver hata("USB klavye aktarimi"); }
                 bh_olaylar();
                 iken bh_durum(0) == 1 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
                     kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {

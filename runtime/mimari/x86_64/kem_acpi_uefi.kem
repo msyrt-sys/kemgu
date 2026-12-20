@@ -26,7 +26,8 @@ işlev uefi_acpi_kapsam(b: UefiBilgi,adr: tam64,boy: tam64,ayrilmis: mantıksal)
  ver doğru;
 }
 işlev uefi_acpi_izin(b: UefiBilgi, adr: tam64, boy: tam64) -> mantıksal {
- ver boy<=65536 ve uefi_acpi_kapsam(b,adr,boy,yanlış);
+ // G6 (2026-12-18): 75 KB'lık bir SSDT 64 KiB sınırına takıldı; sınır 1 MiB (yine harita içi şartıyla).
+ ver boy<=1048576 ve uefi_acpi_kapsam(b,adr,boy,yanlış);
 }
 işlev uefi_acpi_oku(b: UefiBilgi, adr: tam64, boy: tam64) -> sonuç<Dizi<dtam8>,metin> {
  eğer değil uefi_acpi_izin(b,adr,boy) { ver hata("ACPI korunan harita disinda"); }
@@ -57,7 +58,7 @@ işlev uefi_tablo_bul(b: UefiBilgi,imza: metin) -> sonuç<Dizi<dtam8>,metin> {
   eşleş uefi_sdt(b,a) { hata(e) => { ver hata(e); } tamam(kok) => {
   eşleş acpi_kok_coz(kok,x) { hata(e) => { ver hata(e); } tamam(xs) => {
    için adr: xs {
-    eşleş uefi_acpi_oku(b,adr,36) { hata(e) => { ver hata(e); } tamam(h) => {
+    eşleş uefi_acpi_oku(b,adr,36) { hata(e) => { } tamam(h) => {
      eğer imza_esit(h,0,imza) { ver uefi_sdt(b,adr); }
     } }
    }
@@ -74,7 +75,19 @@ işlev uefi_tablo_raporu(b: UefiBilgi,satirlar: Dizi<metin>,seri: mantıksal,ayr
    eşleş acpi_kok_coz(kok,x) { hata(e) => { ver hata(e); } tamam(adresler) => {
     eğer seri { bm_yaz(metin_birlestir(metin_birlestir(metin_birlestir("ACPI_KOK ",ad)," "),tam_metin(a))); }
     için adr: adresler {
-     eşleş uefi_sdt(b,adr) { hata(e) => { ver hata(e); } tamam(t) => {
+     eşleş uefi_sdt(b,adr) { hata(e) => {
+      // G6 (2026-12-18): XSDT'deki bir tablo UEFI haritasında ACPI türü olmayan bölgedeydi ve açılış
+      // burada duruyordu. Haritanın dışı OKUNMAZ (koruma aynen kalır); tablo atlanır ve kayda geçer.
+      değişken m: metin = metin_birlestir("ACPI_TABLO_ATLANDI ",tam_metin(adr));
+      m=metin_birlestir(metin_birlestir(m," "),e);
+      // Başlık okunabiliyorsa imza ve boy da yazılır (boy sınırı mı, harita mı — ayırt etmek için).
+      eşleş uefi_acpi_oku(b,adr,36) { hata(e2) => { } tamam(h) => {
+       // İmza küçük-sonlu 32 bit sayı olarak (çözüm konakta).
+       m=metin_birlestir(metin_birlestir(metin_birlestir(m," BASLIK "),tam_metin(oku_le32(h,0)))," ");
+       m=metin_birlestir(m,tam_metin(oku_le32(h,4)));
+      } }
+      eğer seri { bm_yaz(m); } değilse { dizi_ekle(satirlar,m); }
+     } tamam(t) => {
       eşleş sdt_coz(t) { hata(e) => { ver hata("ACPI SDT gecersiz"); } tamam(h) => {
        eğer seri ve imza_esit(t,0,"SSDT") { uefi_islemci_guc_kaydet(t); }
        değişken m: metin = metin_birlestir(metin_birlestir("ACPI_TABLO ",h.imza)," ");

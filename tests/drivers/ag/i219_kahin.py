@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 def kaynak():
     cikti = [
         'kullan drivers::ag::i219::{ I219Yazac, i219_guc_cevrimi, i219_sifirlama_hazirligi,'
-        ' i219_sifirla_sozcugu, i219_me_ulp_iste, i219_me_ulp_bitir, i219_mdic_emir, i219_sifirlama, i219_phy_us, i219_ulp_tur, i219_nvm_maske };',
+        ' i219_sifirla_sozcugu, i219_me_ulp_iste, i219_me_ulp_bitir, i219_mdic_emir, i219_mdic_emir_adr, i219_phy_adres, i219_sifirlama, i219_phy_us, i219_ulp_tur, i219_nvm_maske };',
         'kullan drivers::pci::surucu::{ pci_i219_deneysel, pci_i219_kusak, pci_surucu };',
         'kullan drivers::pci::donanim::{ pci_donanim_adi };',
         'işlev main() -> tam32 {',
@@ -63,6 +63,11 @@ def kaynak():
         op = 1 if yaz else 2
         sozcuk = int.from_bytes(bytes([op * 4, 32 + kayit]) + deger.to_bytes(2, 'big'), 'big')
         denetle(f'i219_mdic_emir({"doğru" if yaz else "yanlış"},{kayit},{deger})=={sozcuk}', 42)
+        for adr in (1, 2, 31):
+            sozcuk = (op << 26) | (adr << 21) | (kayit << 16) | deger
+            denetle(f'i219_mdic_emir_adr({"doğru" if yaz else "yanlış"},{adr},{kayit},{deger})=={sozcuk}', 43)
+    for sayfa in (0, 1, 767, 768, 779, 1023):
+        denetle(f'i219_phy_adres({sayfa})=={1 if sayfa >= 768 else 2}', 44)
     cikti += ['    ver 0;', '}']
     return '\n'.join(cikti) + '\n'
 

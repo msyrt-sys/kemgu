@@ -234,7 +234,9 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
         yaz_le32(s.cap,s.cap_no*4,y.deger); s.cap_no=s.cap_no+1;
         eğer s.cap_no < 8 { ver GcIstek::Oku32((s.cap_no*4) olarak tam64); }
         eşleş xhci_yetenek_coz(s.cap,s.bar_boy) { hata(e) => { ver hata_ver(s,e); } tamam(v) => { s.c=v; } }
-        eğer s.c.scratchpad > 32 { ver hata_ver(s,"xhci scratchpad siniri"); }
+        // G6 (2026-12-18): Comet Lake PCH xHCI 32'den fazla scratchpad istedi ve USB hiç kalkmadı. Tamponlar
+        // dma+4 MiB..8 MiB arasındadır (1024 sayfa); xHCI tanımının üst sınırı 1023 olduğundan hepsi sığar.
+        eğer s.c.scratchpad > 1023 { ver hata_ver(s,"xhci scratchpad siniri"); }
         eğer değil s.c.adres64 ve s.dma+8388608 > 4294967296 { ver hata_ver(s,"xhci 32bit dma siniri"); }
         ekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); s.evre=2; ver GcIstek::Yaz32(s.c.caplength olarak tam64,0);
     }
@@ -367,7 +369,11 @@ genel işlev xhci_adim(s: &değişken XhciDurum, y: GcYanit) -> GcIstek {
         ekle(s,GcIstek::BellekYaz(s.dma+12288,erst)); ekle(s,GcIstek::Yaz32(s.c.rtsoff+40,1)); ekle(s,GcIstek::Yaz64(s.c.rtsoff+48,s.dma+12288)); ekle(s,GcIstek::Yaz64(s.c.rtsoff+56,oh.taban));
         ekle(s,GcIstek::Yaz32(s.c.caplength olarak tam64,1)); ekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); s.evre=84; ver GcIstek::Bekle(0);
     }
-    eğer s.evre == 84 { eğer (y.deger&4096) != 0 { ver hata_ver(s,"xhci depo olay halkasi"); } eğer (y.deger&1) != 0 { ver bekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); } s.evre=100; ver GcIstek::Bitti; }
+    // G6 (2026-12-18): denetleyici olay halkası değişimi için durdurulunca SOF kesilir ve USB 2.0 aygıtı
+    // 3 ms sonra askıya geçer; yeniden başlayan SOF aygıtı uyandırır ama toparlanma 10 ms'dir. Beklemeden
+    // gönderilen ilk CBW gerçek donanımda "Transaction Error" (kod 4) aldı. QEMU askıyı modellemez.
+    eğer s.evre == 84 { eğer (y.deger&4096) != 0 { ver hata_ver(s,"xhci depo olay halkasi"); } eğer (y.deger&1) != 0 { ver bekle(s,GcIstek::Oku32((s.c.caplength olarak tam64)+4)); } s.evre=88; ver GcIstek::Bekle(30000); }
+    eğer s.evre == 88 { s.evre=100; ver GcIstek::Bitti; }
     // İlk BOT'tan sonra ERST değişmez. Yeni slot yalnız kendi EP0 kuyruğunu taşır.
     eğer s.evre == 86 {
         ekle(s,GcIstek::BellekYaz(s.ddma+128,bayt_sifir(64)));
