@@ -6007,6 +6007,16 @@ calistir_kapi_secici:
 
 # QEMU/OVMF bulunmayan konakta SMP kapıları hazırlık derlemesinden önce atlar.
 X86_SMP_ON := $(if $(PAKET_DEPOSU_ON),$(X86_KAHIN_ON))
+.PHONY: calistir_bm_x86_hda_acilis
+kapi_sinifi_x86-qemu: calistir_bm_x86_hda_acilis
+test_tumu: calistir_bm_x86_hda_acilis
+calistir_bm_x86_hda_acilis: $(X86_SMP_ON)
+	@if [ -z "$(PAKET_DEPOSU_ON)" ]; then echo "ATLANDI (QEMU veya OVMF yok): HDA açılışı"; else \
+	  for d in kemgu codegen; do \
+	    python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tools -- tests/qemu/dalga71_hda.py build/$$d$(EXE) || exit $$?; \
+	  done; \
+	fi
+
 .PHONY: calistir_bm_x86_smp_kesif
 test_tumu: calistir_bm_x86_smp_kesif
 calistir_bm_x86_smp_kesif: $(X86_SMP_ON)

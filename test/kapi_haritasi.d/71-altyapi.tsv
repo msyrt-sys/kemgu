@@ -5,3 +5,5 @@ tools/kapi/secici_gecmisi.py	calistir_kapi_secici
 tools/kapi/konak.py	calistir_tarif_tasinabilir calistir_kapi_secici
 tools/kapi/tarif_tasinabilir.py	calistir_tarif_tasinabilir calistir_kapi_secici
 tools/kapi/yuk_raporu.py	calistir_kapi_butcesi calistir_kapi_secici
+tests/qemu/dalga71_hda.py	calistir_bm_x86_hda_acilis
+tests/drivers/fs/dalga47_x86.sh	calistir_bm_x86_hda_acilis calistir_bm_x86_pci16
