@@ -95,3 +95,25 @@ ve isteğe bağlı nitelikler belgelendi. Entegrasyon betiği değiştirilmedi.
 Taban 4b99c27e, 2 belge kapısı rc=0. Birleşme betiği 59 güncel çıktı ve
 0 değişiklik bildirdi. Kapı kaydı 288 üye ve gerekçeli 32 istisna doğruladı.
 Görev tabanına göre 103, Dalga 70 dahil origin/main farkında 157 dosya var.
+
+## Ara tam takım 10
+
+20.12.2026, 3d1f2582, `make -j10 --output-sync=target test_tumu_olcum`,
+rc=0. Saat 07.48.17'de sıraya girdi, 08.54.25'te kilidi aldı (3.968 sn).
+Ölçülen süre 1.377,44 sn (22 dk 57 sn), paralellik verimi %92,4. Ölçümde
+269 kapı (133 x86 QEMU, 25 ARM QEMU, 68 derleyici, 43 diğer), sıfır hata
+ve sıfır yeni geçici dizin. 18 ATLANDI satırının 12'si artımlı derleme
+sayaçları, beşi konuk üst bellek koşulu, biri Lean açıklaması.
+
+Yerel medyanlara göre en büyük uzamalar x86 boru +206,18 sn, çekirdek
+önbelleği +49,43 sn ve ARM ağ +18,99 sn. Bu üç kapı süre bütçesi uyarısı
+verdi. Tavanlar değiştirilmedi. Kilit günlüğü tek başına diğer dallardaki
+ara iş yükünü göstermiyor.
+
+## Teslim birleşmesi
+
+Ara koşumdan sonra `git merge origin/main` ile 43c2d0c7 (Dalga 66) alındı.
+Çakışan kaynaklarda Dalga 70'in aynı birleşmesindeki 406d09db ile içerik
+eşitliği doğrulandı. Dalga 66 için özgün tarif bloğu ve altı ek desen ayrı
+dosyalara taşındı. Özel vektör kuralı genel desenden önce kalıyor.
+Birleşme betiği 59 çıktıda sıfır fark bildirdi. Seçici ve kayıt geçti.
