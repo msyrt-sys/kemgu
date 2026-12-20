@@ -1,3 +1,4 @@
+kullan drivers::kripto::ml_polinom::{ ml_parca };
 kullan drivers::kripto::gizli_hibrit::{ H70Aday, H70Katki, h70_katki, h70_aday, h70_bitir };
 kullan drivers::kripto::ml_dsa::{ MdAnahtar, ml_dsa_uret };
 kullan drivers::kripto::keccak::{ shake256 };
@@ -34,12 +35,68 @@ işlev oturum(a: MdAnahtar,b: MdAnahtar,r: Dizi<dtam8>,t: Dizi<dtam8>) -> tam32 
     } }
 }
 
+// Savunma durumları. eğerş, kip, iki katkı, imza ve tek kullanımlık onay.
+işlev ret(a: MdAnahtar,b: MdAnahtar,r: Dizi<dtam8>,t: Dizi<dtam8>,kip: tam32) -> tam32 {
+    değişken yok: Dizi<dtam8> = [];
+    eşleş h70_katki(r,a.pk,b.pk,yok,0,yanlış) { hata(e)=>{ver 11;} tamam(u)=>{
+        eğer kip==1 {
+            // İmzacı geçerli bir anahtar taşısa da alıcı başka bir eşe güveniyor.
+            eşleş ml_dsa_uret(r,6) {
+                hata(e)=>{ver 16;}
+                tamam(yabanci)=>{
+                    eşleş h70_katki(t,b.pk,yabanci.pk,u.tel,1,doğru) {
+                        hata(e)=>{ver 0;}
+                        tamam(v)=>{ver 17;}
+                    }
+                }
+            }
+        }
+        eğer kip==2 {
+            değişken psk: Dizi<dtam8> = ml_parca(u.tel,0,53);
+            psk[2]=78 olarak dtam8;
+            eşleş h70_katki(t,b.pk,a.pk,psk,1,doğru) {
+                hata(e)=>{}
+                tamam(v)=>{ver 18;}
+            }
+            u.tel[2]=78 olarak dtam8;
+        }
+        eşleş h70_katki(t,b.pk,a.pk,u.tel,1,doğru) {
+            hata(e)=>{ eğer kip<=2 { ver 0; } ver 12; }
+            tamam(v)=>{
+                eğer kip<=2 { ver 13; }
+                değişken cevap: Dizi<dtam8> = ml_parca(v.tel,0,dizi_boyut(v.tel));
+                eğer kip==3 { cevap[37]=cevap[37]^(1 olarak dtam8); }
+                eğer kip==4 { cevap[1125]=cevap[1125]^(1 olarak dtam8); }
+                eğer kip==5 { v.sir[0]=v.sir[0]^(1 olarak dtam8); }
+                eğer kip==6 { v.x[3]=v.x[3]^(1 olarak dtam8); }
+                eşleş h70_aday(u,cevap,a.sk,b.pk,r,yanlış) { hata(e)=>{ver 14;} tamam(x)=>{
+                    eşleş h70_aday(v,u.tel,b.sk,a.pk,t,doğru) { hata(e)=>{ver 15;} tamam(y)=>{
+                        eğer kip==7 { y.kanit[0]=y.kanit[0]^(1 olarak dtam8); }
+                        eğer kip==8 { x.karma[0]=x.karma[0]^(1 olarak dtam8); }
+                        eğer kip==9 { y.kanit[3340]=y.kanit[3340]^(1 olarak dtam8); }
+                        eşleş h70_bitir(x,y.kanit) {
+                            hata(e)=>{ ver 0; }
+                            tamam(k)=>{ ver 20+kip; }
+                        }
+                    } }
+                } }
+            }
+        }
+    } }
+}
+
 işlev main() -> tam32 {
     değişken g: Dizi<dtam8> = [];
     değişken r: Dizi<dtam8> = shake256(g,32);
     değişken t: Dizi<dtam8> = shake256(r,32);
     eşleş ml_dsa_uret(r,6) { hata(e)=>{ver 9;} tamam(a)=>{
         eşleş ml_dsa_uret(t,6) { hata(e)=>{ver 10;} tamam(b)=>{
+            değişken i: tam32 = 1;
+            iken i<=9 {
+                değişken kod: tam32 = ret(a,b,shake256(t,32),shake256(a.pk,32),i);
+                eğer kod!=0 { ver kod; }
+                i=i+1;
+            }
             ver oturum(a,b,shake256(t,32),shake256(a.pk,32));
         } }
     } }

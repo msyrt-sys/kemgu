@@ -70,3 +70,10 @@ Onay anahtarını tüketme kaldırıldığında rc 8. ARM çekirdek kapısı ge�
 Bölüm 5 ve 7 seçimleri 4 kapı rc 0. Bölüm 6 seçimi 4 kapı rc 2.
 Koşum sırasında bölüm 8'in kılavuzu eklendiği için eski dizinle uyuşmadı.
 Değişiklikler ayrılıp 8abc7bd5 tabanından yinelenince 4 kapı rc 0.
+
+## 9. Ret koşulları
+
+`pq_hibrit_test.kem` iki derleyicide geçti. Başka bir geçerli açık
+anahtar, KGN1, değişmiş kapsül, X25519 katkısı, değiştirilmiş yerel
+sırlar, transkript, imza, onay ve tüketilmiş aday reddedildi.
+Yalıtılmış kopyada onay karşılaştırması kaldırıldığında rc 25.
