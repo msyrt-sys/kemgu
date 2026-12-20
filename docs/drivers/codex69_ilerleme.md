@@ -104,3 +104,4 @@ Seçici 10 hedef, rc=0 · 06.15
 1581 bayt tüketim, FAT'tan okunan şifreli dosyanın birebir karşılaştırması
 ve silme denetimi geçti. Aynı kimlikli defterde tüketim sıfır, çıktı yok.
 Günlük sihirli dizisini değiştirince disk karşılaştırması kırıldı.
+Seçici 8 hedef, rc=0 · 06.28
