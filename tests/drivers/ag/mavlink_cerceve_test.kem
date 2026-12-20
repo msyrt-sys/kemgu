@@ -1,0 +1,25 @@
+kullan drivers::mavlink::cerceve::{ MvAkis, mv_akis, mv_al, mv_gecerli, mv_no, mv_yaz, mv_kes };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16 };
+
+işlev main() -> tam32 {
+    değişken y: Dizi<dtam8> =[253 olarak dtam8,42 olarak dtam8,0 olarak dtam8];
+    değişken b: Dizi<dtam8> =[];
+    // python3 ile her bayta c^=x, sekiz kez c=(c>>1)^(0x8408 if c&1 else 0), c=65535.
+    eşleş mv_yaz(1193046,7,255,1,2,128,yanlış,y) { hata(e)=>{ver 1;} tamam(t)=>{b=t;} }
+    eğer dizi_boyut(b)!=14 veya mv_no(b)!=1193046 veya oku_le16(b,12)!=46947 veya değil mv_gecerli(b,7) { ver 2; }
+    eğer mv_gecerli(b,6) veya mv_gecerli(mv_kes(b,0,13),7) { ver 3; }
+    değişken a: MvAkis=mv_akis();
+    için x: [0,253,255,0,42] { mv_al(&değişken a,x,7); }
+    için x: b { eğer dizi_boyut(mv_al(&değişken a,x olarak tam32,7))!=0 { ver 4; } }
+    eğer mv_no(mv_al(&değişken a,-1,7))!=1193046 veya a.ret!=1 { ver 5; }
+    b[2]=2;
+    eğer mv_gecerli(b,7) { ver 6; }
+    b[2]=0; b[11]=43;
+    eğer mv_gecerli(b,7) { ver 7; }
+    eşleş mv_yaz(0,50,0,1,1,0,doğru,bayt_sifir(9)) {
+        hata(e)=>{ver 8;} tamam(t)=>{eğer dizi_boyut(t)!=26 veya değil mv_gecerli(t,50) { ver 9; }}
+    }
+    eşleş mv_yaz(16777216,0,0,1,1,0,yanlış,y) { hata(e)=>{} tamam(t)=>{ver 10;} }
+    eşleş mv_yaz(0,0,0,1,1,0,yanlış,bayt_sifir(256)) { hata(e)=>{} tamam(t)=>{ver 11;} }
+    ver 0;
+}

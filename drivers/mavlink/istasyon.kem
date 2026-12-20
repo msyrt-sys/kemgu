@@ -1,0 +1,83 @@
+kullan drivers::mavlink::cerceve::{ mv_no };
+kullan drivers::mavlink::kopru::{ mv_istek_kodu, mv_telemetri };
+kullan drivers::mavlink::mesaj::{ mv_yuk, mv_mesaj };
+kullan drivers::mavlink::imza::{ mv_imzala };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, oku_le32, yaz_le16, yaz_le32 };
+
+// -2 yalnız PARAM_REQUEST_LIST anlamındadır. Komut numarası telden veya
+// kullanıcıdan kopyalanmaz. MAV_CMD_REQUEST_MESSAGE sabit yazılır.
+genel işlev mv_iste(no: tam32, sistem: tam32, birim: tam32, sira: tam32,
+                  k: Dizi<sabitsüre<dtam8>>, an: tam64) -> Dizi<dtam8> {
+    eğer sistem<1 veya sistem>255 veya birim<1 veya birim>255 { ver []; }
+    değişken kod: tam64=mv_istek_kodu(no);
+    değişken tur: tam32=76;
+    değişken y: Dizi<dtam8> =bayt_sifir(33);
+    değişken p: tam32=30;
+    eğer no== -2 {
+        tur=21; p=0; y=bayt_sifir(2);
+    } değilse {
+        eğer kod<0 { ver []; }
+        yaz_le32(y,0,kod);
+        yaz_le16(y,28,512);
+    }
+    y[p]=sistem olarak dtam8;
+    y[p+1]=birim olarak dtam8;
+    eşleş mv_mesaj(tur,sira,255,190,doğru,y) {
+        hata(e)=>{ver [];}
+        tamam(b)=>{eğer mv_imzala(b,k,1,an) { ver b; }}
+    }
+    ver [];
+}
+
+işlev mv_tam(y: Dizi<dtam8>, p: tam32) -> metin {
+    değişken x: tam64=oku_le32(y,p);
+    eğer x>=2147483648 { x=x-4294967296; }
+    ver tam_metin(x);
+}
+
+// IEEE 754 ikili32 açıları kayan nokta komutu kullanmadan miliradyana çevir.
+işlev mv_aci(y: Dizi<dtam8>, p: tam32) -> metin {
+    değişken x: tam64=oku_le32(y,p);
+    değişken us: tam32=((x>>23) olarak tam32)&255;
+    eğer us>129 { ver "?"; }
+    eğer us<117 { ver "0"; }
+    değişken a: tam64=(((x&8388607)+8388608)*1000)>>(150-us);
+    eğer x>=2147483648 { a=0-a; }
+    ver tam_metin(a);
+}
+
+işlev mv_uc(ad: metin, x: metin, y: metin, z: metin) -> metin {
+    ver metin_birlestir(metin_birlestir(ad,x),metin_birlestir(metin_birlestir(" ",y),metin_birlestir(" ",z)));
+}
+
+genel işlev mv_ozetle(b: Dizi<dtam8>) -> metin {
+    değişken y: Dizi<dtam8> =mv_yuk(b);
+    değişken no: tam32=mv_no(b);
+    eğer dizi_boyut(y)==0 veya değil mv_telemetri(no) { ver ""; }
+    eğer no==0 { ver "HEARTBEAT"; }
+    eğer no==30 { ver mv_uc("ATTITUDE mrad ",mv_aci(y,4),mv_aci(y,8),mv_aci(y,12)); }
+    eğer no==33 { ver mv_uc("GLOBAL_POSITION_INT E7 E7 mm ",mv_tam(y,4),mv_tam(y,8),mv_tam(y,12)); }
+    eğer no==24 { ver mv_uc("GPS_RAW_INT E7 E7 mm ",mv_tam(y,8),mv_tam(y,12),mv_tam(y,16)); }
+    eğer no==147 veya no==1 {
+        değişken kalan: tam32=oku_u8(y,30);
+        eğer no==147 { kalan=oku_u8(y,35); }
+        eğer kalan>100 { ver "BATARYA % ?"; }
+        ver metin_birlestir("BATARYA % ",tam_metin(kalan olarak tam64));
+    }
+    eğer no==253 {
+        değişken s: metin="STATUSTEXT ";
+        değişken i: tam32=1;
+        iken i<=50 ve y[i]!=0 {
+            değişken x: tam32=oku_u8(y,i);
+            eğer x<32 veya x>126 { x=63; }
+            s=metin_birlestir(s,kod_metin(x));
+            i=i+1;
+        }
+        ver s;
+    }
+    eğer no==77 {
+        ver metin_birlestir(metin_birlestir("COMMAND_ACK ",tam_metin(oku_le16(y,0) olarak tam64)),
+            metin_birlestir(" ",tam_metin(oku_u8(y,2) olarak tam64)));
+    }
+    ver "PARAM_VALUE";
+}

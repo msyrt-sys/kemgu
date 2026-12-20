@@ -1,0 +1,2 @@
+// [C70-002] fikstür: ikinci `ikiz` (tek parametre, farklı dönüş). c70_hibrit bunu içe aktarır.
+genel işlev ikiz(a: tam64) -> tam32 { ver (a + 1) olarak tam32; }

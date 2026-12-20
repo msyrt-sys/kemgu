@@ -79,6 +79,11 @@ tests/drivers/d70/iki.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
 tests/drivers/d70/*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
 tests/drivers/ag/keccak_test.kem	calistir_chatgpt_kopru calistir_u045_tavan
 tests/drivers/ag/pq*_test.kem	calistir_chatgpt_kopru calistir_u045_tavan
+# Ortak protokolün davranış testleri ağ köprüsünün *_test.kem kümesindedir.
+# MAVLink tel biçiminin bağımsız vektörlerini köprü, kabuk bağlantısını iki mimari ölçer.
+drivers/mavlink/*.kem	calistir_chatgpt_kopru calistir_u045_tavan calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/mavlink/*	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/ag/mavlink_*	calistir_chatgpt_kopru
 tests/drivers/Makefile.drivers	calistir_chatgpt_kopru calistir_kapi_secici
 tests/drivers/tarayici/*	calistir_chatgpt_kopru calistir_belge_kapisi
 tests/qemu/dalga43_tarayici.py	calistir_kullanici_metin calistir_chatgpt_kopru

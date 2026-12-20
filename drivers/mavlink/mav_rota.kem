@@ -1,0 +1,38 @@
+// Aynı uçuş UART'ı üzerindeki en çok 16 (araç, bileşen) çifti.
+// Doğrudan bağlı varsayılan araç 1/1, diğerleri yerel telemetriden öğrenilir.
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
+kullan drivers::mavlink::cerceve::{ mv_no };
+kullan drivers::mavlink::mesaj::{ mv_yuk };
+
+genel işlev mv_rotalar() -> Dizi<dtam8> {
+    değişken r: Dizi<dtam8> =bayt_sifir(32);
+    r[0]=1; r[1]=1;
+    ver r;
+}
+
+genel işlev mv_rota(r: Dizi<dtam8>, s: tam32, c: tam32, ogren: mantıksal) -> mantıksal {
+    eğer s<1 veya s>=255 veya c<1 veya c>255 veya dizi_boyut(r)!=32 { ver yanlış; }
+    değişken i: tam32=0;
+    iken i<32 {
+        eğer r[i]==0 {
+            eğer değil ogren { ver yanlış; }
+            r[i]=s olarak dtam8; r[i+1]=c olarak dtam8;
+            ver doğru;
+        }
+        eğer oku_u8(r,i)==s ve oku_u8(r,i+1)==c { ver doğru; }
+        i=i+2;
+    }
+    ver yanlış;
+}
+
+genel işlev mv_hedef(r: Dizi<dtam8>, b: Dizi<dtam8>) -> tam32 {
+    değişken y: Dizi<dtam8> =mv_yuk(b);
+    değişken p: tam32=0;
+    eğer mv_no(b)==76 { p=30; }
+    değilse eğer mv_no(b)!=21 { ver 0; }
+    eğer dizi_boyut(y)<p+2 { ver 0; }
+    değişken s: tam32=oku_u8(y,p);
+    değişken c: tam32=oku_u8(y,p+1);
+    eğer değil mv_rota(r,s,c,yanlış) { ver 0; }
+    ver s*256+c;
+}
