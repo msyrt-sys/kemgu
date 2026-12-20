@@ -1,0 +1,3 @@
+// [C70-002] fikstür: `ikiz`i c70_egri'den alır; çağrısı oraya bağlanmalı.
+kullan c70_egri::{ ikiz };
+genel işlev tls_hesap() -> tam64 { ver ikiz(3, 4); }

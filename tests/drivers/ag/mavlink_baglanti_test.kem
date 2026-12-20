@@ -1,0 +1,23 @@
+kullan drivers::mavlink::baglanti::{ MvBag, mv_bag, mv_koptu, mv_sakla, mv_esitle };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+işlev main() -> tam32 {
+    değişken s: MvBag=mv_bag(100);
+    eğer s.etkin veya dizi_boyut(mv_esitle(&değişken s,200))!=0 { ver 1; }
+    eğer mv_koptu(&değişken s,3199) veya değil mv_koptu(&değişken s,3200) veya s.etkin { ver 2; }
+    eğer mv_koptu(&değişken s,3300) { ver 3; }
+    değişken b: Dizi<dtam8> =bayt_sifir(280);
+    değişken i: tam32=0;
+    iken i<1000 {
+        b[279]=(i%256) olarak dtam8;
+        mv_sakla(&değişken s,b);
+        i=i+1;
+    }
+    b[279]=0;
+    mv_sakla(&değişken s,bayt_sifir(281));
+    eğer dizi_boyut(s.tampon)!=280 veya s.dusen!=999 veya s.etkin { ver 4; }
+    değişken t: Dizi<dtam8> =mv_esitle(&değişken s,5000);
+    eğer dizi_boyut(t)!=280 veya t[279]!=231 veya s.adet!=0 veya değil s.etkin { ver 5; }
+    eğer değil mv_koptu(&değişken s,4999) { ver 6; }
+    ver 0;
+}

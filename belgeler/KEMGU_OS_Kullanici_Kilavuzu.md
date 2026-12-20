@@ -3780,6 +3780,60 @@ harf, rakam veya kısa çizgiden oluşur. Dinleyicide `gizli --kip hibrit b`,
 göndericide `gizli --kip hibrit a` çalıştırıp aynı dinle, gonder ve dosya
 komutlarını kullanın. Kimlik denetimi başarısızsa aktarım durur.
 
+## MAVLink yardımcı bilgisayarı
+
+Kapalı QEMU deneyinde ARM64 kabuğunda `mavlink kopru 1 2 --kip psk`
+veya `mavlink kopru 1 2 --kip otp` kullanın. İlk numara uçuş
+benzeticisi, ikincisi telsizdir. Hatlar 1 ve 2 yer değiştirebilir.
+Konsol PL011 üzerinde kalır. Virt makinesinde highmem kapalı ve
+00:03.0 konumunda iki çıkışlı pci-serial-2x gerekir. Sistem FAT
+bölümünde ayrı 32 rastgele baytlık `/gizli/mav.key` ve yalnız bu
+deneye ayrılmış `/gizli/hat.psk` veya `/gizli/B.kgd` gerekir.
+İki uçta saatler UTC olmalıdır. MAV UART HAZIR satırı aygıtı bildirir.
+Uçuşa yönelik durum değişikliği desteklenmez. Komut yalnız kök
+kullanıcı içindir.
+
+x86 yer istasyonunda COM2 telsizdir. Önce usb0p2 veri bölümünü
+yazılabilir bağlayın. İmza anahtarı aynı, OTP rolü A'dır. Yardımcı
+bilgisayarda her deney için köprüyü yeniden açın. `mavlink izle`
+on saniye telemetri gösterir. Tutum miliradyan, konum derecenin
+on milyonda biri, yükseklik milimetredir. Son iki sütun sistem ve
+bileşen kimliğidir. `mavlink izle --ham` açık baytları da konsola
+yazar. Gizli veriyle kullanmayın. `mavlink komut 512 30` tutum
+ister. 30 yerine 0, 1, 24, 33 veya 147 de seçilebilir.
+`mavlink komut param` parametre listesi ister ve ilk PARAM_VALUE
+geldiğinde döner. Seçenek verilmezse PSK kullanılır. OTP için sona
+`--kip otp` ekleyin. Üç saniye doğrulanmış kayıt gelmezse köprü
+komutları durdurur. Yeniden bağlanınca son telemetri iletilir.
+
+### Birden çok araç ve bileşen
+
+Yer istasyonunda `mavlink komut 512 30 --hedef 2 42` araç 2,
+bileşen 42 için tutum ister. `--hedef` parametre okuma için de
+geçerlidir. `--kip` en sonda olmalıdır. Varsayılan hedef 1/1'dir.
+Köprü aynı uçuş hattından geçerli telemetri gönderen en çok 15
+ek araç/bileşen çiftini oturum süresince öğrenir. Hedefin önce
+telemetri göndermesi gerekir. Araç 255 yer istasyonuna ayrılmıştır.
+Yayın adresi kullanılmaz. Başka bir bileşenin yanıtı isteği bitirmez.
+
+### Şifreli telemetri kaydı
+
+`mavlink izle --kaydet` için telsizden bağımsız, yeni bir defter çifti
+hazırlayın. A kopyasını x86 veri bölümünde `/gizli/log.kgd` adıyla
+saklayın. B kopyasını kayıt okuyacak kişiye güvenli yoldan verin.
+Kayıt için her seferinde ayrı defter gerekir. Telsiz kipini seçmek
+için gerekirse sona `--kip otp` ekleyin. Özet konsolda görülebilir.
+
+En çok 60 KiB açık veri bellekte birikir. Dinleme sonunda
+`/gizli/ucus.kgl` dosyasına yalnız şifreli KG1 kayıtları yazılır.
+Önceki dosya değiştirilmez. Kopma veya kesinti halinde tam günlük
+garantisi yoktur. Kayıtların 40 baytlık başlığı ve etiketi doğrulanmalı,
+sıraları sıfırdan başlayıp eksiksiz ilerlemelidir. Açılan parçaların
+birleşimi MLOG, küçük uçlu iki 32 bit sayı (12 bayt başlık dahil toplam
+boy, paket sayısı) ve özgün MAVLink çerçeveleridir. Boy ve adet
+uyuşmadan kayıt tam sayılmaz. Kimlik, sıra, şifreli içerik ve defter
+tüketimi konakta bağımsız olarak yeniden hesaplanır.
+
 ## Kabuk komut başvurusu
 
 `yardim` komut adlarını listeler. `yardim <komut>` aşağıdaki tablodan
@@ -3902,6 +3956,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
+| `mavlink` | mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. x86 üzerinde mavlink izle, mavlink komut 512 30 veya mavlink komut param kullanın. Hedef için --hedef 2 42 eklenebilir. mavlink izle --kaydet ayrı OTP defteriyle ucus.kgl yazar. |
 | `gizli` | gizli rastgele rapor ile güçlü kaynağı denetler. x86 üzerinde RDSEED veya RDRAND, ARM üzerinde RNDR veya virtio-rng kullanılır. Kaynak yoksa anahtar üretilmez. x86 üzerinde gizli defter uret &lt;MiB&gt; yeni USB veri dizininde /gizli/A.kgd ve B.kgd oluşturur. 1..63 MiB iki yön toplamıdır. Eksik çifti kullanmayın. gizli guven ekle &lt;ad&gt; &lt;pk-dosya&gt; tek eş kaydını değiştirir ve SHA-256 izini gösterir. gizli --kip hibrit a, gizli sec otp a veya gizli sec psk b ile kip ve taraf seçin. gizli dinle &lt;port&gt;, gizli gonder &lt;ip&gt; &lt;port&gt; &lt;metin&gt;, gizli dosya &lt;ip&gt; &lt;port&gt; &lt;yol&gt; ve gizli durum desteklenir. PSK ile tek sorgu için gizli kabuk dinle &lt;port&gt; durum ve gizli kabuk &lt;ip&gt; &lt;port&gt; durum kullanılır. |
 | `ses` | ses cal &lt;wav&gt; ve ses ton &lt;hz&gt; &lt;ms&gt; HDA çıkışına çalar. ses dur seri konsoldan durdurur. ses seviye 0..100 düzeyi seçer. ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |

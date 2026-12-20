@@ -1,0 +1,108 @@
+// MAVLink 2. İmza bayrağı yalnız uzunluğu belirler. Güven kararı imza katmanındadır.
+kullan drivers::mavlink::ortak::{ mv_ek, mv_boy };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le16, yaz_le16 };
+
+genel işlev mv_kes(b: Dizi<dtam8>, ilk: tam32, n: tam32) -> Dizi<dtam8> {
+    eğer ilk<0 veya n<0 veya n>dizi_boyut(b)-ilk { ver []; }
+    değişken d: Dizi<dtam8> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(d,b[ilk+i]); i=i+1; }
+    ver d;
+}
+
+işlev mv_kat(crc: tam32, x: tam32) -> tam32 {
+    değişken t: tam32=(crc^x)&255;
+    t=(t^(t<<4))&255;
+    ver (crc>>8)^(t<<8)^(t<<3)^(t>>4);
+}
+
+işlev mv_crc(b: Dizi<dtam8>, son: tam32, ek: tam32) -> tam32 {
+    değişken crc: tam32=65535;
+    değişken i: tam32=1;
+    iken i<son { crc=mv_kat(crc,oku_u8(b,i)); i=i+1; }
+    ver mv_kat(crc,ek);
+}
+
+genel işlev mv_no(b: Dizi<dtam8>) -> tam32 {
+    eğer dizi_boyut(b)<10 { ver -1; }
+    ver oku_le16(b,7)|(oku_u8(b,9)<<16);
+}
+
+genel işlev mv_yaz(no: tam32, ek: tam32, sira: tam32, sistem: tam32, birim: tam32,
+                  uyum: tam32, imzali: mantıksal, yuk: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    değişken n: tam32=dizi_boyut(yuk);
+    eğer no<0 veya no>16777215 veya ek<0 veya ek>255 veya sira<0 veya sira>255 veya
+         sistem<1 veya sistem>255 veya birim<1 veya birim>255 veya uyum<0 veya uyum>255 veya
+         n<1 veya n>255 { ver hata("MAVLink alan siniri"); }
+    iken n>1 ve yuk[n-1]==0 { n=n-1; }
+    değişken boy: tam32=12+n;
+    eğer imzali { boy=boy+13; }
+    değişken b: Dizi<dtam8> =bayt_sifir(boy);
+    b[0]=253; b[1]=n olarak dtam8;
+    eğer imzali { b[2]=1; }
+    b[3]=uyum olarak dtam8; b[4]=sira olarak dtam8;
+    b[5]=sistem olarak dtam8; b[6]=birim olarak dtam8;
+    yaz_le16(b,7,no olarak tam64); b[9]=(no>>16) olarak dtam8;
+    değişken i: tam32=0;
+    iken i<n { b[10+i]=yuk[i]; i=i+1; }
+    yaz_le16(b,10+n,mv_crc(b,10+n,ek) olarak tam64);
+    ver tamam(b);
+}
+
+genel işlev mv_gecerli(b: Dizi<dtam8>, ek: tam32) -> mantıksal {
+    eğer dizi_boyut(b)<13 veya ek<0 veya ek>255 veya b[0]!=253 veya b[1]==0 veya
+        b[2]>1 veya b[5]==0 veya b[6]==0 { ver yanlış; }
+    değişken son: tam32=10+oku_u8(b,1);
+    ver dizi_boyut(b)==son+2+13*oku_u8(b,2) ve oku_le16(b,son)==mv_crc(b,son,ek);
+}
+
+genel yapı MvAkis {
+    genel veri: Dizi<dtam8>;
+    genel adet: tam32;
+    genel ret: tam32;
+}
+
+genel işlev mv_akis() -> MvAkis {
+    ver MvAkis {veri:bayt_sifir(280),adet:0,ret:0};
+}
+
+// Yükte STX bulunabilir. Yalnız ret veya hat zaman aşımında sonraki adayı ara.
+işlev mv_atla(a: &değişken MvAkis) {
+    değişken i: tam32=1;
+    iken i<a.adet ve a.veri[i]!=253 { i=i+1; }
+    değişken j: tam32=0;
+    iken i<a.adet { a.veri[j]=a.veri[i]; i=i+1; j=j+1; }
+    a.adet=j;
+    a.ret=a.ret+1;
+}
+
+// -1 eksik çerçeve zaman aşımı. ek=-1 için ortak mesaj tablosu kullanılır.
+genel işlev mv_al(a: &değişken MvAkis, x: tam32, ek: tam32) -> Dizi<dtam8> {
+    eğer x>=0 ve x<=255 {
+        eğer a.adet==0 ve x!=253 { ver []; }
+        a.veri[a.adet]=x olarak dtam8;
+        a.adet=a.adet+1;
+    }
+    iken a.adet>0 {
+        eğer a.adet>=3 {
+            değişken n: tam32=12+oku_u8(a.veri,1)+13*oku_u8(a.veri,2);
+            eğer a.veri[2]<=1 ve a.veri[1]!=0 {
+                eğer a.adet>=n {
+                    değişken b: Dizi<dtam8> =mv_kes(a.veri,0,n);
+                    değişken k: tam32=ek;
+                    eğer k==-1 ve oku_u8(b,1)<=mv_boy(mv_no(b)) { k=mv_ek(mv_no(b)); }
+                    eğer mv_gecerli(b,k) {
+                        değişken i: tam32=n;
+                        iken i<a.adet ve a.veri[i]!=253 { i=i+1; }
+                        a.adet=a.adet-i;
+                        değişken j: tam32=0;
+                        iken j<a.adet { a.veri[j]=a.veri[i+j]; j=j+1; }
+                        ver b;
+                    }
+                } değilse eğer x>=0 { ver []; }
+            }
+        } değilse eğer x>=0 { ver []; }
+        mv_atla(a);
+    }
+    ver [];
+}

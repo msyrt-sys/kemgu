@@ -1,0 +1,19 @@
+kullan drivers::mavlink::ortak::{ mv_ek, mv_boy };
+kullan drivers::mavlink::cerceve::{ mv_no, mv_yaz, mv_gecerli };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8 };
+
+genel işlev mv_mesaj(no: tam32, sira: tam32, sistem: tam32, birim: tam32,
+                    imzali: mantıksal, yuk: Dizi<dtam8>) -> sonuç<Dizi<dtam8>,metin> {
+    eğer dizi_boyut(yuk)>mv_boy(no) { ver hata("MAVLink mesaj boyu"); }
+    ver mv_yaz(no,mv_ek(no),sira,sistem,birim,0,imzali,yuk);
+}
+
+// Kırpılmış alanlar sıfırla tamamlanır. CRC ve imza baytları yüke karışmaz.
+genel işlev mv_yuk(b: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken no: tam32=mv_no(b);
+    eğer değil mv_gecerli(b,mv_ek(no)) veya oku_u8(b,1)>mv_boy(no) { ver []; }
+    değişken y: Dizi<dtam8> =bayt_sifir(mv_boy(no));
+    değişken i: tam32=0;
+    iken i<oku_u8(b,1) { y[i]=b[10+i]; i=i+1; }
+    ver y;
+}

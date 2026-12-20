@@ -1,0 +1,35 @@
+kullan drivers::mavlink::mesaj::{ mv_mesaj };
+kullan drivers::mavlink::imza::{ MvPencere, mv_imzala };
+kullan drivers::mavlink::kopru::{ mv_ilet, mv_izin, mv_telemetri };
+kullan drivers::kripto::gizli_hat::{ gh_gizle };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le16, yaz_le32 };
+
+işlev main() -> tam32 {
+    değişken w: MvPencere=MvPencere {sistem:255,birim:190,hat:1,son:0};
+    değişken k: Dizi<sabitsüre<dtam8>> =gh_gizle(bayt_sifir(32),0,32);
+    değişken y: Dizi<dtam8> =bayt_sifir(33);
+    // Python 3: int.from_bytes(struct.pack('<f',30),'little') = 1106247680.
+    yaz_le32(y,0,1106247680);
+    yaz_le16(y,28,512);
+    y[30]=1; y[31]=1;
+    değişken i: tam32=0;
+    iken i<7 {
+        eğer i==1 { y[30]=0; }
+        eğer i==2 { y[30]=1; y[9]=1; }
+        eğer i==3 { y[9]=0; yaz_le16(y,28,0); }
+        eğer i==4 { yaz_le16(y,28,512); yaz_le32(y,0,1); }
+        eğer i==5 { yaz_le32(y,0,0); }
+        eşleş mv_mesaj(76,1,255,190,i!=5,y) {
+            hata(e)=>{ver 1;}
+            tamam(b)=>{
+                eğer i!=5 ve değil mv_imzala(b,k,1,100+(i olarak tam64)) { ver 2; }
+                eğer i==6 { b[dizi_boyut(b)-1]=b[dizi_boyut(b)-1]^1; }
+                eğer mv_ilet(&değişken w,b,k,100,1,1)!=(i==0) { ver 10+i; }
+                eğer mv_ilet(&değişken w,b,k,100,1,1) { ver 3; }
+            }
+        }
+        i=i+1;
+    }
+    eğer w.son!=100 veya mv_telemetri(76) veya mv_telemetri(21) veya değil mv_telemetri(77) { ver 4; }
+    ver 0;
+}

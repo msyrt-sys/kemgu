@@ -1,0 +1,63 @@
+// MAVLink 2 imza alanı: bağlantı, 10 µs biriminde altı küçük uçlu bayt ve özetin ilk altı baytı.
+kullan drivers::mavlink::ortak::{ mv_ek };
+kullan drivers::mavlink::cerceve::{ mv_no, mv_gecerli };
+kullan drivers::ortak::bayt::{ oku_u8 };
+kullan drivers::kripto::ozet::{ kripto_sha256 };
+kullan drivers::kripto::gizli_kdf::{ kripto_sil, kripto_esit_sabit };
+kullan drivers::kripto::gizli_hat::{ gh_gizle };
+
+genel yapı MvPencere {
+    genel sistem: tam32;
+    genel birim: tam32;
+    genel hat: tam32;
+    genel son: tam64;
+}
+
+işlev mv_ozet(b: Dizi<dtam8>, k: Dizi<sabitsüre<dtam8>>) -> Dizi<sabitsüre<dtam8>> {
+    değişken n: tam32=dizi_boyut(b)-6;
+    değişken g: Dizi<sabitsüre<dtam8>> =dizi_olustur(32+n);
+    için x: k { dizi_ekle(g,x); }
+    değişken i: tam32=0;
+    iken i<n { dizi_ekle(g,sabitsüre_olustur(b[i])); i=i+1; }
+    değişken o: Dizi<sabitsüre<dtam8>> =kripto_sha256(g);
+    kripto_sil(g);
+    değişken r: Dizi<sabitsüre<dtam8>> =dizi_olustur(6);
+    i=0;
+    iken i<6 { dizi_ekle(r,o[i]); i=i+1; }
+    kripto_sil(o);
+    ver r;
+}
+
+işlev mv_imza_alani(b: Dizi<dtam8>, k: Dizi<sabitsüre<dtam8>>) -> mantıksal {
+    ver dizi_boyut(k)==32 ve mv_gecerli(b,mv_ek(mv_no(b))) ve b[2]==1;
+}
+
+genel işlev mv_imzala(b: Dizi<dtam8>, k: Dizi<sabitsüre<dtam8>>, hat: tam32, an: tam64) -> mantıksal {
+    eğer değil mv_imza_alani(b,k) veya hat<0 veya hat>255 veya an<1 veya an>=281474976710656 { ver yanlış; }
+    değişken p: tam32=dizi_boyut(b)-13;
+    b[p]=hat olarak dtam8;
+    değişken i: tam32=0;
+    iken i<6 { b[p+1+i]=((an>>(8*i)) olarak tam32) olarak dtam8; i=i+1; }
+    değişken t: Dizi<sabitsüre<dtam8>> =mv_ozet(b,k);
+    i=0;
+    iken i<6 { b[p+7+i]=ifşa(t[i]); i=i+1; }
+    kripto_sil(t);
+    ver doğru;
+}
+
+// Her (sistem, bileşen, hat) için ayrı pencere. Yalnız başarılı denetim imleci ilerletir.
+genel işlev mv_dogrula(w: &değişken MvPencere, b: Dizi<dtam8>, k: Dizi<sabitsüre<dtam8>>, simdi: tam64) -> mantıksal {
+    eğer değil mv_imza_alani(b,k) veya simdi<1 veya simdi>=281474976710656 { ver yanlış; }
+    değişken p: tam32=dizi_boyut(b)-13;
+    eğer oku_u8(b,5)!=w.sistem veya oku_u8(b,6)!=w.birim veya oku_u8(b,p)!=w.hat { ver yanlış; }
+    değişken i: tam32=6;
+    değişken an: tam64=0;
+    iken i>0 { an=(an<<8)|(oku_u8(b,p+i) olarak tam64); i=i-1; }
+    eğer an<=w.son veya an<simdi-6000000 veya an>simdi+6000000 { ver yanlış; }
+    değişken t: Dizi<sabitsüre<dtam8>> =mv_ozet(b,k);
+    değişken uygun: mantıksal=kripto_esit_sabit(t,gh_gizle(b,p+7,6));
+    kripto_sil(t);
+    eğer değil uygun { ver yanlış; }
+    w.son=an;
+    ver doğru;
+}

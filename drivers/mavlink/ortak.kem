@@ -1,0 +1,28 @@
+// common.xml tel sırası. Uzantılar CRC_EXTRA'ya girmez. Boy uzantılar dahil üst sınırdır.
+genel işlev mv_ek(no: tam32) -> tam32 {
+    eğer no==0 { ver 50; }       // HEARTBEAT
+    eğer no==1 { ver 124; }      // SYS_STATUS
+    eğer no==21 { ver 159; }     // PARAM_REQUEST_LIST
+    eğer no==22 { ver 220; }     // PARAM_VALUE
+    eğer no==24 { ver 24; }      // GPS_RAW_INT
+    eğer no==30 { ver 39; }      // ATTITUDE
+    eğer no==33 { ver 104; }     // GLOBAL_POSITION_INT
+    eğer no==76 { ver 152; }     // COMMAND_LONG
+    eğer no==77 { ver 143; }     // COMMAND_ACK
+    eğer no==147 { ver 154; }    // BATTERY_STATUS
+    eğer no==253 { ver 83; }     // STATUSTEXT
+    ver -1;
+}
+
+genel işlev mv_boy(no: tam32) -> tam32 {
+    eğer no==0 { ver 9; }
+    eğer no==1 { ver 43; }
+    eğer no==21 { ver 2; }
+    eğer no==22 { ver 25; }
+    eğer no==24 { ver 52; }
+    eğer no==30 veya no==33 { ver 28; }
+    eğer no==76 { ver 33; }
+    eğer no==77 { ver 10; }
+    eğer no==147 veya no==253 { ver 54; }
+    ver 0;
+}
