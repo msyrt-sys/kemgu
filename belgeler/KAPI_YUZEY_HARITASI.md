@@ -112,6 +112,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `tests/drivers/usb` | 5 | bm_x86_usb_ag, bm_x86_usb_hub, chatgpt_kopru, u045_tavan, x86_usb_cikar_tak |
 | `tests/drivers/uygulama` | 3 | bm_x86_program15, chatgpt_kopru, u045_tavan |
 | `tests/drivers/virtio` | 3 | surucu_diff, surucu_kosum, u045_tavan |
+| `tests/editor/ornekler` | 2 | editor_gramer, u045_tavan |
 | `tests/qemu` | 124 | arm_ag_yalitim, arm_bag_nesli, arm_fat32, arm_fat_kabuk, arm_fd, arm_fd_yalitim (+118) |
 | `tests/qemu/uygulama` | 112 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+106) |
 | `tools/codex` | 3 | bm_x86_arac16, bm_x86_duzenle, u045_tavan |
+| `tools/linguist/samples/KEMGU` | 2 | editor_gramer, u045_tavan |

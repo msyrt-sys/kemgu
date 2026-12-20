@@ -1,0 +1,22 @@
+{
+  "İşlev": {
+    "prefix": "işlev",
+    "body": ["işlev ${1:hesapla}(${2:x}: ${3:tam32}) -> ${4:tam32} {", "\tver ${5:0};", "}$0"]
+  },
+  "Yapı": {
+    "prefix": "yapı",
+    "body": ["yapı ${1:Nokta} {", "\t${2:x}: ${3:tam32};", "}$0"]
+  },
+  "Eşleş": {
+    "prefix": "eşleş",
+    "body": ["eşleş ${1:x} {", "\t${2:0} => { ${3:ver 0;} }", "\t_ => { ${4:ver 1;} }", "}$0"]
+  },
+  "Sonuç aç": {
+    "prefix": "sonuç",
+    "body": ["eşleş ${1:r} {", "\ttamam(${2:v}) => { ${3:ver v;} }", "\thata(${4:e}) => { ${5:ver 0;} }", "}$0"]
+  },
+  "Seçimlik aç": {
+    "prefix": "seçimlik",
+    "body": ["eşleş ${1:o} {", "\tdeğer(${2:v}) => { ${3:ver v;} }", "\thiç => { ${4:ver 0;} }", "}$0"]
+  }
+}

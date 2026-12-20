@@ -1,0 +1,10 @@
+/* dış /* iç */ hâlâ yorum // " */ işlev Çağrı_1() -> tam64 {
+    // Türkçe ve alt çizgi
+    değişken ırmak = "/* // */"
+    değişken alıntı = r#"a"b//"#
+    değişken satır = r##"ilk "#
+ikinci"##
+    değişken harf = 'ş'
+    değişken koşul = değil doğru ve yanlış veya doğru
+    ver a::<tam64>(1_000) + 0b11 + 0XFF + 0o7
+}
