@@ -22,3 +22,9 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
    `eğer` silinince test_soz, özyineleme kaldırılınca test_sekiller rc=1.
    Geri yükleme sonrası 9 test, yüzey ve T045 geçti. Eski aracın bağımsız
    deneyi C72-001'de.
+4. **VS Code.** Paket ve yapılandırma alanları, beş parçacığın varsayılan
+   kodu, gerçek stdio LSP aç/değiştir/kapat akışı geçti. Paket uzantısı
+   .xyz yapılınca rc=1. Editör 12 test, mevcut LSP 26/26. GJS üzerinde
+   sahte VS Code API'siyle tek baytlık parçalardan Türkçe tanı ve yedi
+   giden ileti doğrulandı. Gerçek VS Code, Node, Oniguruma çalıştırılmadı.
+   Lisans kararı açık.

@@ -80,4 +80,5 @@ def gramer():
 
 
 if __name__ == "__main__":
-    json_yaz(GRAMER, gramer())
+    for yol in (GRAMER, DIZIN / "vscode-kemgu" / GRAMER.name):
+        json_yaz(yol, gramer())

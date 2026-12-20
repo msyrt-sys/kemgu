@@ -1,0 +1,32 @@
+{
+  "name": "vscode-kemgu",
+  "displayName": "KEMGU",
+  "description": "KEMGU sözdizimi, kod parçacıkları ve yerel derleyici tanıları",
+  "version": "0.1.0",
+  "publisher": "kemgu-local",
+  "private": true,
+  "engines": { "vscode": "^1.74.0" },
+  "categories": ["Programming Languages"],
+  "activationEvents": ["onLanguage:kemgu"],
+  "main": "./extension.js",
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "contributes": {
+    "languages": [{
+      "id": "kemgu", "aliases": ["KEMGU", "kemgu"],
+      "extensions": [".kem"], "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "kemgu", "scopeName": "source.kemgu", "path": "./kemgu.tmLanguage.json"
+    }],
+    "snippets": [{ "language": "kemgu", "path": "./snippets.json" }],
+    "configuration": {
+      "title": "KEMGU",
+      "properties": {
+        "kemgu.serverPath": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "Güvenilen kemgu ikilisinin mutlak yolu. Boşsa LSP kapalıdır. Değişince pencereyi yeniden yükleyin."
+        }
+      }
+    }
+  }
+}
