@@ -342,8 +342,8 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
 çıplak işlev ks_etkin_mi() -> mantıksal { ver kxs_havuz_dolu != 0; }
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kirli: mantıksal; kesik: mantıksal; gunluk: mantıksal; }
 yapı KdOncekiGunluk { indeks: tam32; veri: Dizi<dtam8>; }
-yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; onceki_gunluk: seçimlik<KdOncekiGunluk>; }
-işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""},onceki_gunluk:hiç }); }
+yapı KabukDisk { ram: RamDosyalar; ram_bag: tam32; gizli_ram: mantıksal; aygitlar: Dizi<BlokDonanim>; baglar: Dizi<KabukBag>; kok: tam32; veri: tam32; cwd: metin; uyari: metin; oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; ayna: XaAyna; onceki_gunluk: seçimlik<KdOncekiGunluk>; }
+işlev kd_yeni() -> sonuç<KabukDisk,metin> { ver tamam(KabukDisk { ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,aygitlar:[],baglar:[],kok:-1,veri:-1,cwd:"/",uyari:"",oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],ayna:XaAyna {dma:0,uyeler:[],ayna:Raid1 {sektor:0,etkin:0},arka_hedef:-1,arka_lba:0,arka_tik:0,arka_hata:""},onceki_gunluk:hiç }); }
 işlev kd_oku(d: &değişken KabukDisk,indeks: tam32,lba: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     değişken a: BlokDonanim = dizi_al(d.aygitlar,indeks);
     değişken r: sonuç<Dizi<dtam8>,metin> = bd_ham_oku(&değişken a,lba,n);
@@ -14475,14 +14475,15 @@ işlev gizli_cift_yaz(d: &değişken KabukDisk, indeks: tam32, adres: tam64, n: 
 
 işlev gizli_uret(d: &değişken KabukDisk, mib: tam64) -> sonuç<mantıksal,metin> {
     eğer mib<1 veya mib>63 { ver hata("defter boyu 1..63 MiB"); }
-    eğer d.veri<0 veya d.veri>=dizi_boyut(d.baglar) { ver hata("USB veri bolumu gerekli"); }
-    değişken k: KabukBag=dizi_al(d.baglar,d.veri);
-    eğer metin_uzunluk(k.kayit.ad)<12 veya değil bm_esit(metin_kes(k.kayit.ad,0,12),"/diskler/usb") {
+    değişken sira: tam32=gizli_indeks(d);
+    eğer sira<0 veya sira>=dizi_boyut(d.baglar) { ver hata("USB veri bolumu gerekli"); }
+    değişken k: KabukBag=dizi_al(d.baglar,sira);
+    eğer değil d.gizli_ram ve değil bm_esit(k.kayit.bolum.aygit,"usb") {
         ver hata("USB veri bolumu gerekli");
     }
     eğer rastgele_x86_kaynak()==0 { ver hata("GIZLI kaynak yok, anahtar uretilmedi"); }
     // Kullanımdaki veya yarım kalmış çifti sıfırlamadan önce dur.
-    değişken dizin: KabukYol=KabukYol {indeks:d.veri,yol:"/gizli"};
+    değişken dizin: KabukYol=KabukYol {indeks:sira,yol:"/gizli"};
     eşleş kd_yol_bilgisi(d,dizin) {
         tamam(g)=>{ver hata("GIZLI dizin zaten var");}
         hata(e)=>{eğer ksv_hata(e)!= -2 { ver hata(e); }}
@@ -14493,7 +14494,7 @@ işlev gizli_uret(d: &değişken KabukDisk, mib: tam64) -> sonuç<mantıksal,met
     eğer adres==0 { ver hata("cerceve yok"); }
     // İki kopyanın ortak aktarım alanı silindikten sonra bir kez iade edilir.
     değişken alan: tekkez<tam64> =tekkez_olustur(adres);
-    değişken r: sonuç<mantıksal,metin> =gizli_cift_yaz(d,d.veri,adres,n);
+    değişken r: sonuç<mantıksal,metin> =gizli_cift_yaz(d,sira,adres,n);
     değişken i: tam32=0;
     iken i<n+512 { kis_buf_yaz8(adres,i,0); i=i+1; }
     uefi_surec_iade(kullan(alan),sayfa);

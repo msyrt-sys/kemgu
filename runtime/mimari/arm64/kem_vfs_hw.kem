@@ -61,7 +61,7 @@ kullan drivers::fs::dosya_kilit::{ DosyaKilidi, DosyaKilitAnahtari, dosya_kilit_
 
 yapı KabukBag { indeks: tam32; bolum: DiskBolumu; kayit: BagKaydi; bpb: Fat32Bpb; ext2: seçimlik<Ext2Super>; iso: seçimlik<IsoBirim>; fatk: seçimlik<FatKucuk>; yazilabilir: mantıksal; kesik: mantıksal; }
 yapı KabukDisk {
-    taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; cwd: metin;
+    taban: tam64; baglar: Dizi<KabukBag>; kok: tam32; ram: RamDosyalar; ram_bag: tam32; gizli_ram: mantıksal; cwd: metin;
     oturum: mantıksal; hesap: metin; uid: tam32; gid: tam32; ev: metin; giris_denemeleri: Dizi<KdGirisDeneme>; kilitler: Dizi<DosyaKilidi>;
 }
 yapı KabukYol { indeks: tam32; yol: metin; }
@@ -85,7 +85,7 @@ işlev kd_doldur(d: &değişken KabukDisk,k: KabukBag,f: &değişken FatSektor) 
     }
 }
 işlev av_bagla(base: tam64) -> sonuç<KabukDisk,metin> {
-    değişken d: KabukDisk = KabukDisk {taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,cwd:"/",
+    değişken d: KabukDisk = KabukDisk {taban:base,baglar:[],kok:-1,ram:ramfs_yeni(0,0),ram_bag:-1,gizli_ram:yanlış,cwd:"/",
         oturum:yanlış,hesap:"kok",uid:0,gid:0,ev:"/",giris_denemeleri:[],kilitler:dosya_kilit_yeni(8*13)};
     eşleş ab_bolumler(base) { hata(e) => { ver hata(e); } tamam(ps) => {
         için p: ps {

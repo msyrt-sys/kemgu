@@ -57,3 +57,15 @@ imajlarının açılış öncesi/sonrası SHA-256 değerleri eşit. Yalnız
 sağlamda dosya okuma, oluşturma ve geri okuma başarılı. Geçici
 ag.kem kopyasında Ed25519 denetimini atlamak imzasız olguda RED
 beklentisini kırdı. Ana dalga kuralına göre ara takım 10'dan sonra.
+
+Seçici 4 · 8533577c · 6 kapı · rc=0.
+
+## 5. Kök seçimi
+
+Ağ diski varken /ram aynı FAT32'ye gider. Gizli Hat yalnız açık
+seçimle RAM kullanır. Kök değişince kip sıfırlanır. PSK, defter
+üretim hedefi, sektör yazıcısı ve alıcı aynı bölümde kalır. Hibrit
+güven kaydı kalıcı kökle sınırlıdır. İki derleyicide PXE altında
+varsayılan USB yokluğu, hatalı kök, RAM PSK, dizin çakışması ve USB'ye
+dönüş sınandı. RAM koşulunu tersleyen geçici derleme varsayılan kök
+denetimini kırdı. QEMU işlemcisi rastgele kaynak için max seçildi.
