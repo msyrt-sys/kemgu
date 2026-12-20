@@ -111,3 +111,20 @@ Seçici 8 · f46c8d2d · 8 kapı · rc=0.
 g6_dalga73_sinama.md hazır. Betik blokları bash -n, Dalga 66 belge
 kâhini ve beklenen satır denetimi geçti. Boş dinleme adresli örnek
 reddedildi. G6, canlı PXE, fiziksel disk ve SOL üzerinde işlem yok.
+
+Seçici 9 · e87e3722 · 2 kapı · rc=0.
+
+## 10. Birleşim ve kapsam
+
+origin/main 3195dd3f ile birleşim ff3f35e4. Bölüm 9 sonu 544833ca
+ile seçici önizlemesi, ana daldan gelen test/cg_korpus, test/moduller
+ve test/olcum girdileri için test_tumu seçti. Bu yollar kapsam dışı.
+Araya takım sokmamak için bölüm 10 seçicisinin tabanı birleşim
+commit'i. Ana dal değişiklikleri hemen sonraki ara takıma dahil.
+
+Dalga 43 envanteri görev metnini ilk commit 89c9ba54 ile denetliyor.
+Önceki commit'e göre denetleyen mutasyon görev dosyasını reddetti.
+Lint ve yüzey haritası geçti. 2133 KEMGU kaynağı kapsandı.
+
+Birleşimden sonra test-dalga73 kapısı iki derleyicide geçti.
+Disk koruması, yeniden açılış ve iki konuklu aktarım yeniden sınandı.
