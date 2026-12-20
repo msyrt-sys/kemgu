@@ -2656,6 +2656,9 @@ işlev gizli_temizle(b: Dizi<dtam8>) {
 }
 
 işlev gizli_dosya(d: &değişken KabukDisk,kip: tam32,rol: tam32) -> sonuç<GizliDosya,metin> {
+    değişken i: tam32=kd_sistem_bolumu(d);
+    eğer i<0 veya i>=dizi_boyut(d.baglar) { ver hata("GIZLI veri bolumu"); }
+    eğer kip==3 { ver h70_dosya(d,rol); }
     değişken ad: metin="/gizli/A.kgd";
     eğer rol==1 { ad="/gizli/B.kgd"; }
     eğer kip==2 { ad="/gizli/hat.psk"; }
@@ -2936,12 +2939,15 @@ işlev gizli_komut(d: &değişken KabukDisk,alan: tam64,arg: metin) -> sonuç<ma
     değişken kes: tam32=kd_bosluk(arg);
     değişken ad: metin=kd_bas(arg,kes);
     değişken x: metin=kd_kalan(arg,kes);
-    eğer bm_esit(ad,"sec") {
+    eğer bm_esit(ad,"guven") { ver h70_guven(d,x); }
+    eğer bm_esit(ad,"sec") veya bm_esit(ad,"--kip") {
         değişken kip: tam32=0;
         değişken rol: tam32=0;
         eğer bm_esit(x,"otp a") veya bm_esit(x,"otp b") { kip=1; }
         eğer bm_esit(x,"psk a") veya bm_esit(x,"psk b") { kip=2; }
         eğer bm_esit(x,"otp b") veya bm_esit(x,"psk b") { rol=1; }
+        eğer bm_esit(x,"hibrit a") veya bm_esit(x,"hibrit b") { kip=3; }
+        eğer bm_esit(x,"hibrit b") { rol=1; }
         güvensiz { gizli_kip=0; }
         eğer kip==0 { ver hata("gizli sec otp/psk a/b"); }
         eşleş gizli_dosya(d,kip,rol) { hata(e)=>{ver hata(e);} tamam(f)=>{
@@ -3015,10 +3021,13 @@ işlev gizli_komut(d: &değişken KabukDisk,alan: tam64,arg: metin) -> sonuç<ma
         değişken f: GizliDosya=v;
         değişken konum: tam32=0;
         eğer kip==1 { konum=gb::oku_le32(f.bas,40+4*yon) olarak tam32; }
-        değişken s: GizliYon=gh_yon(kip,yon,f.id,konum);
+        // Hibrit el sıkışmasından sonra mevcut AEAD veri çerçevesi kullanılır.
+        değişken cerceve: tam32=kip;
+        eğer kip==3 { cerceve=2; }
+        değişken s: GizliYon=gh_yon(cerceve,yon,f.id,konum);
         eğer al { ekran_cift_yaz(kd_tamsayi("GIZLI dinliyor",port olarak tam64)); }
-        değişken el: sonuç<Dizi<sabitsüre<dtam8>>,metin> =gizli_el(&değişken a,&f,&s,al);
-        eğer kip==2 { gizli_temizle(f.bas); }
+        değişken el: sonuç<Dizi<sabitsüre<dtam8>>,metin> =h70_baslat(&değişken a,&değişken f,&s,al,kip);
+        eğer kip!=1 { gizli_temizle(f.bas); }
         eşleş el { hata(e)=>{gizli_reddet(2); ver hata(e);} tamam(kok)=>{
             değişken sonuc: sonuç<mantıksal,metin> =gizli_islem(d,&değişken a,&değişken f,&değişken s,kok,al,dosya,veri,sorgu);
             gizli_temizle(f.pad);
@@ -3114,6 +3123,134 @@ işlev gizli_islem(d: &değişken KabukDisk,a: &değişken GizliAg,f: &değişke
     eğer sorgu { ver gizli_sorgu(a,s,kok,al); }
     ver gizli_aktar(d,a,f,s,kok,al,dosya,b);
 }
+
+kullan drivers::kripto::gizli_hibrit::{ h70_ozet, h70_katki, h70_aday, h70_bitir };
+kullan drivers::kripto::ml_dsa::{ ml_dsa_uret };
+kullan drivers::kripto::ml_polinom::{ ml_birles, ml_parca, ml_fark };
+
+// Bir test diski tek güvenilen eş tutar. Ad ve anahtar birlikte kaydedilir.
+işlev h70_iz(ad: metin,pk: Dizi<dtam8>) {
+    değişken h: Dizi<dtam8> = h70_ozet(pk);
+    değişken s: metin = metin_birlestir("GIZLI SHA256 ",ad);
+    s=metin_birlestir(s," ");
+    için x: h {
+        s=metin_birlestir(s,metin_kes("0123456789abcdef",(x olarak tam32)>>4,1));
+        s=metin_birlestir(s,metin_kes("0123456789abcdef",(x olarak tam32)&15,1));
+    }
+    ekran_cift_yaz(s);
+}
+
+işlev h70_guven(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken j: tam32 = kd_bosluk(arg);
+    eğer değil bm_esit(kd_bas(arg,j),"ekle") { ver hata("gizli guven ekle ad dosya"); }
+    değişken kalan: metin = kd_kalan(arg,j);
+    j=kd_bosluk(kalan);
+    değişken ad: metin = kd_bas(kalan,j);
+    değişken n: tam32 = metin_uzunluk(ad) olarak tam32;
+    eğer n<1 veya n>32 veya kd_sistem_bolumu(d)<0 { ver hata("GIZLI guven adi veya disk"); }
+    değişken i: tam32 = 0;
+    iken i<n {
+        değişken x: tam32 = metin_bayt(ad,i) olarak tam32;
+        eğer değil ((x>=48 ve x<=57) veya (x>=65 ve x<=90) veya (x>=97 ve x<=122) veya x==45) {
+            ver hata("GIZLI guven adi");
+        }
+        i=i+1;
+    }
+    eşleş kd_yol(d,kd_kalan(kalan,j)) { hata(e)=>{ver hata(e);} tamam(y)=>{
+        eşleş kv_tum(d,y,1952) { hata(e)=>{ver hata(e);} tamam(pk)=>{
+            eğer dizi_boyut(pk)!=1952 { ver hata("GIZLI ML-DSA-65 acik anahtar"); }
+            değişken hedef: KabukYol = KabukYol {indeks:kd_sistem_bolumu(d),yol:"/gizli/guven.bin"};
+            değişken b: Dizi<dtam8> = ml_birles(pk,tls_metin(ad));
+            eşleş kd_kayit_yaz(d,hedef,b) { hata(e)=>{ver hata(e);} tamam(ok)=>{
+                h70_iz(ad,pk);
+                ver tamam(ok);
+            } }
+        } }
+    } }
+}
+
+işlev h70_dosya(d: &değişken KabukDisk,rol: tam32) -> sonuç<GizliDosya,metin> {
+    değişken i: tam32 = kd_sistem_bolumu(d);
+    eğer i<0 { ver hata("GIZLI disk"); }
+    değişken y: KabukYol = KabukYol {indeks:i,yol:"/gizli/guven.bin"};
+    değişken t: KabukYol = KabukYol {indeks:i,yol:"/gizli/kimlik.bin"};
+    eşleş kv_tum(d,y,1984) { hata(e)=>{ver hata(e);} tamam(b)=>{
+        eğer dizi_boyut(b)<1953 veya dizi_boyut(b)>1984 { ver hata("GIZLI guven dosyasi"); }
+        değişken pk: Dizi<dtam8> = ml_parca(b,0,1952);
+        eşleş kv_tum(d,t,32) { hata(e)=>{ver hata(e);} tamam(xi)=>{
+            eğer dizi_boyut(xi)!=32 { ver hata("GIZLI kimlik tohumu"); }
+            değişken bas: Dizi<dtam8> = ml_birles(xi,pk);
+            gizli_temizle(xi);
+            ver tamam(GizliDosya {yol:y,boy:dizi_boyut(b),bas:bas,rol:rol,id:gb::bayt_sifir(16),pad:[],ilk:0});
+        } }
+    } }
+}
+
+// İmza ve anahtar onayı UDP sınırı için üç parçadır. Yankı yalnız akış içindir.
+işlev h70_gonder(a: &değişken GizliAg,b: Dizi<dtam8>) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i<3 {
+        değişken n: tam32 = 1200;
+        eğer i==2 { n=941; }
+        değişken h: Dizi<dtam8> = tls_metin("KGP1");
+        dizi_ekle(h,i olarak dtam8);
+        eğer değil gizli_udp(a,ml_birles(h,ml_parca(b,1200*i,n))) { ver yanlış; }
+        eğer ml_fark(gizli_bekle(a,60000),h)!=0 { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev h70_al(a: &değişken GizliAg) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> = dizi_olustur(3341);
+    değişken i: tam32 = 0;
+    iken i<3 {
+        değişken n: tam32 = 1200;
+        eğer i==2 { n=941; }
+        değişken h: Dizi<dtam8> = tls_metin("KGP1");
+        dizi_ekle(h,i olarak dtam8);
+        değişken v: Dizi<dtam8> = gizli_bekle(a,60000);
+        eğer dizi_boyut(v)!=n+5 veya ml_fark(ml_parca(v,0,5),h)!=0 { ver []; }
+        tls_ekle(b,ml_parca(v,5,n));
+        eğer değil gizli_udp(a,h) { ver []; }
+        i=i+1;
+    }
+    ver b;
+}
+
+işlev h70_acilis(a: &değişken GizliAg,f: &değişken GizliDosya,al: mantıksal) -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    değişken gelen: Dizi<dtam8> = [];
+    eğer al { gelen=gizli_bekle(a,60000); }
+    değişken es: Dizi<dtam8> = ml_parca(f.bas,32,1952);
+    eşleş gizli_tohum() { hata(e)=>{ver hata(e);} tamam(r)=>{
+        eşleş ml_dsa_uret(ml_parca(f.bas,0,32),6) { hata(e)=>{ver hata(e);} tamam(ben)=>{
+            eşleş h70_katki(r,ben.pk,es,gelen,f.rol,al) { hata(e)=>{ver hata(e);} tamam(k)=>{
+                eğer değil gizli_udp(a,k.tel) { ver hata("GIZLI hibrit selam"); }
+                eğer değil al { gelen=gizli_bekle(a,60000); }
+                eşleş h70_aday(k,gelen,ben.sk,es,r,al) { hata(e)=>{ver hata(e);} tamam(o)=>{
+                    gizli_temizle(k.x);
+                    gizli_temizle(k.sir);
+                    gizli_temizle(ben.sk);
+                    gizli_temizle(r);
+                    değişken j: tam32 = 0;
+                    iken j<16 { f.id[j]=o.karma[j]; j=j+1; }
+                    eğer al ve değil h70_gonder(a,o.kanit) { kripto_sil(o.kok); ver hata("GIZLI hibrit imza"); }
+                    eşleş h70_bitir(o,h70_al(a)) { hata(e)=>{ver hata(e);} tamam(kok)=>{
+                        eğer değil al ve değil h70_gonder(a,o.kanit) { kripto_sil(kok); ver hata("GIZLI hibrit onay"); }
+                        ver tamam(kok);
+                    } }
+                } }
+            } }
+        } }
+    } }
+}
+
+işlev h70_baslat(a: &değişken GizliAg,f: &değişken GizliDosya,s: &GizliYon,al: mantıksal,kip: tam32)
+        -> sonuç<Dizi<sabitsüre<dtam8>>,metin> {
+    eğer kip!=3 { ver gizli_el(a,f,s,al); }
+    ver h70_acilis(a,f,al);
+}
+
 
 // MAVLink seri aktarımı. 115200/2, 8N1. Veri ve kabuk ayrı hatlardadır.
 işlev mav_kur(hat: tam32) -> mantıksal {

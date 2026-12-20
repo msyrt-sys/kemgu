@@ -5591,3 +5591,11 @@
   (si_* tum modullerin `kullan`larini tasiyor, ilk eslesen aliniyordu) → SESSIZ YANLIS CEVAP (C=15, self=227);
   `si_mo` + sarmal kisa ad → tam IR adi KONUMLA eslenir. Korpus: cg_c70_param_ic_ad, ana_c70_ikiz (+4 fikstur).
   Sabotajlar: her iki derleyici tarafi ayri ayri + kapsam kosulu → kirmizi. Tam takimda yan bulgu C70-003 (LOOP Sirada).
+- 2026-12-20 D-980: GECICI — `calistir_derleme_olcum` kabuk birimi self tavanlari `--llvm` 250.000 → 265.000 KiB,
+  `--check` 140.000 → 150.000 KiB. Codex dalga 70 PR #499 (hibrit ML-KEM/ML-DSA) dalga 69 (MAVLink) ile birlesince Linux CI x86
+  250.160 / 141.868 KiB olcup kirmizi verdi (dalga 69 tek basina 243.952 / 137.220). Gerileme DEGIL, girdi buyumesi (iki dalganin
+  cekirdek kodu ayni birlesik kabuga girdi); D-977 ile ayni sinif. G52 (self bellek) acik kalir; tavan bir sonraki G52 adiminda geri cekilir.
+- 2026-12-20 D-981: `kemgu --lsp` Windows'ta stdin/stdout METIN kipindeydi → `Content-Length: N\r\n\r\n` basligi
+  `\r\r\n` olarak cikiyor, istemci baslik sonunu bulamiyordu (Codex dalga 72 `calistir_editor_gramer`, `tests/editor/uzanti_test.py`,
+  yalniz Windows CI kirmizi). `ana.c` MOD_LSP: `#ifdef _WIN32` `_setmode(..., _O_BINARY)` iki akis icin. Linux nesnesi hata ayiklama
+  bilgisi disinda BAYT BAYT ayni (objcopy --strip-debug + cmp) → Linux davranisi degismez; kanit Windows CI.

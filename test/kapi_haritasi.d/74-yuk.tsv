@@ -1,0 +1,12 @@
+# Dalga 74 — yük altında kararlılık
+tools/yuk/*	calistir_yuk_arac
+tests/yuk/*	calistir_yuk_arac
+tests/qemu/arm_zaman*	calistir_arm_zaman_orani
+tests/qemu/ag_paket*	calistir_bm_x86_paket
+tests/qemu/ag_tcp_kayip*	calistir_bm_x86_tcp_kayip
+tests/qemu/usb_cikar_tak*	calistir_x86_usb_cikar_tak
+tests/qemu/arm_paralel*	calistir_arm_smp_paralel
+tests/qemu/arm_kilit_kahin.py	calistir_arm_smp_asiri calistir_arm_smp_kilit
+tests/qemu/usb_hub_kahin.py	calistir_bm_x86_usb_hub calistir_x86_usb_cikar_tak
+tests/qemu/ag_dayaniklilik.py	calistir_x86_ag_dayaniklilik
+tests/qemu/ag_http_ham_es.py	calistir_x86_ag_dayaniklilik calistir_bm_x86_usb_ag

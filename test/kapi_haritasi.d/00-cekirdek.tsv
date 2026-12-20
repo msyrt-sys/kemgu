@@ -1,0 +1,6 @@
+# yol_deseni	kapilar
+# Sürücü satırlarını yenilemek için: python3 tools/kapi/kapi_haritasi.py --yaz
+src/*	test_tumu
+selfhost/*	test_tumu
+runtime/*.c	test_tumu
+Makefile	test_tumu

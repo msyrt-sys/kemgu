@@ -1,0 +1,108 @@
+// FIPS 202. Durum x+5*y sırasında, şerit içindeki baytlar küçük uçlu.
+// dizi_boyutöngü ve indisler yalnız hız, tur ve açık uzunluklara bağlıdır.
+işlev kc_tur(a: Dizi<dtam64>, b: Dizi<dtam64>, c: Dizi<dtam64>, kay: Dizi<tam32>, rc: Dizi<dtam64>) {
+    değişken t: tam32 = 0;
+    iken t<24 {
+        değişken x: tam32 = 0;
+        iken x<5 {
+            c[x]=a[x]^a[x+5]^a[x+10]^a[x+15]^a[x+20];
+            x=x+1;
+        }
+        x=0;
+        iken x<5 {
+            değişken u: dtam64 = c[(x+1)%5];
+            değişken d: dtam64 = c[(x+4)%5]^((u<<1)|(u>>63));
+            değişken y: tam32 = 0;
+            iken y<5 {
+                değişken i: tam32 = x+5*y;
+                değişken n: tam32 = kay[i];
+                değişken z: dtam64 = a[i]^d;
+                b[y+5*((2*x+3*y)%5)]=(z<<n)|(z>>((64-n)&63));
+                y=y+1;
+            }
+            x=x+1;
+        }
+        değişken j: tam32 = 0;
+        iken j<25 {
+            x=0;
+            iken x<5 {
+                a[j+x]=b[j+x]^((b[j+(x+1)%5]^(0xffffffffffffffff olarak dtam64))&b[j+(x+2)%5]);
+                x=x+1;
+            }
+            j=j+5;
+        }
+        a[0]=a[0]^rc[t];
+        t=t+1;
+    }
+}
+
+işlev kc_ozet(g: Dizi<dtam8>, hiz: tam32, son: tam32, n: tam32) -> Dizi<dtam8> {
+    değişken a: Dizi<dtam64> = dizi_olustur(25);
+    değişken b: Dizi<dtam64> = dizi_olustur(25);
+    değişken c: Dizi<dtam64> = dizi_olustur(5);
+    değişken kay: Dizi<tam32> = [0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14];
+    değişken rc: Dizi<dtam64> = [0x0000000000000001 olarak dtam64,
+        0x0000000000008082 olarak dtam64,
+        0x800000000000808a olarak dtam64,
+        0x8000000080008000 olarak dtam64,
+        0x000000000000808b olarak dtam64,
+        0x0000000080000001 olarak dtam64,
+        0x8000000080008081 olarak dtam64,
+        0x8000000000008009 olarak dtam64,
+        0x000000000000008a olarak dtam64,
+        0x0000000000000088 olarak dtam64,
+        0x0000000080008009 olarak dtam64,
+        0x000000008000000a olarak dtam64,
+        0x000000008000808b olarak dtam64,
+        0x800000000000008b olarak dtam64,
+        0x8000000000008089 olarak dtam64,
+        0x8000000000008003 olarak dtam64,
+        0x8000000000008002 olarak dtam64,
+        0x8000000000000080 olarak dtam64,
+        0x000000000000800a olarak dtam64,
+        0x800000008000000a olarak dtam64,
+        0x8000000080008081 olarak dtam64,
+        0x8000000000008080 olarak dtam64,
+        0x0000000080000001 olarak dtam64,
+        0x8000000080008008 olarak dtam64];
+    değişken i: tam32 = 0;
+    iken i<25 {
+        dizi_ekle(a,0 olarak dtam64);
+        dizi_ekle(b,0 olarak dtam64);
+        eğer i<5 { dizi_ekle(c,0 olarak dtam64); }
+        i=i+1;
+    }
+    i=0;
+    değişken j: tam32 = 0;
+    iken i<dizi_boyut(g) {
+        a[j/8]=a[j/8]^((g[i] olarak dtam64)<<((j%8)*8));
+        i=i+1;
+        j=j+1;
+        eğer j==hiz {
+            kc_tur(a,b,c,kay,rc);
+            j=0;
+        }
+    }
+    a[j/8]=a[j/8]^((son olarak dtam64)<<((j%8)*8));
+    a[hiz/8-1]=a[hiz/8-1]^((128 olarak dtam64)<<56);
+    değişken o: Dizi<dtam8> = dizi_olustur(n);
+    i=0;
+    iken i<n {
+        j=i%hiz;
+        eğer j==0 { kc_tur(a,b,c,kay,rc); }
+        dizi_ekle(o,((a[j/8]>>((j%8)*8)) olarak tam32) olarak dtam8);
+        i=i+1;
+    }
+    ver o;
+}
+
+genel işlev sha3_256(g: Dizi<dtam8>) -> Dizi<dtam8> { ver kc_ozet(g,136,6,32); }
+genel işlev sha3_512(g: Dizi<dtam8>) -> Dizi<dtam8> { ver kc_ozet(g,72,6,64); }
+genel işlev shake128(g: Dizi<dtam8>,n: tam32) -> Dizi<dtam8> {
+    eğer n<0 { ver dizi_olustur(0); }
+    ver kc_ozet(g,168,31,n);
+}
+genel işlev shake256(g: Dizi<dtam8>,n: tam32) -> Dizi<dtam8> {
+    eğer n<0 { ver dizi_olustur(0); }
+    ver kc_ozet(g,136,31,n);
+}

@@ -1,0 +1,8 @@
+tools/kapi/birlesim_sonrasi.sh	calistir_kapi_secici calistir_kapi_kayit calistir_uretilenler
+tools/kapi/uretilenler.*	calistir_bm_x86_belge15 calistir_uretilenler calistir_kapi_secici
+tools/kapi/yuzey_haritasi.py	calistir_kapi_yuzey
+tools/kapi/secici_ornekleri.py	calistir_kapi_secici
+tests/qemu/belge15_kahin.py	calistir_bm_x86_belge15
+tests/qemu/dalga32_kilavuz_kahin.py	calistir_bm_x86_belge15
+tools/kapi/u045_tavan.py	calistir_u045_tavan
+test/olcum/u045_taban.tsv	calistir_u045_tavan

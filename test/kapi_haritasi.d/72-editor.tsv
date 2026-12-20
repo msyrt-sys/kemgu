@@ -1,0 +1,7 @@
+# Dalga 72 — editör ve Linguist
+tools/editor/*	calistir_editor_gramer
+tests/editor/*	calistir_editor_gramer
+tools/linguist/*	calistir_editor_gramer
+belgeler/Linguist_Basvurusu.md	calistir_editor_gramer calistir_belge_kapisi calistir_bm_x86_belge15
+docs/drivers/codex72_*.md	calistir_belge_kapisi
+otomasyon/chatgpt/codex72_*.md	calistir_belge_kapisi

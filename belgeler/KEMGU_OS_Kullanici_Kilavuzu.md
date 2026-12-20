@@ -3771,6 +3771,15 @@ görmek için B'de `gizli kabuk dinle 6600 durum`, A'da
 izin verir. Başka komut, ek bağımsız değişken ve OTP reddedilir.
 Sorgu dosyaları değiştirmez.
 
+Hibrit deneyde her diske ayrı bir 32 baytlık ML-DSA-65 kimlik tohumu
+`/gizli/kimlik.bin` olarak yerleştirin. Karşı ucun 1952 baytlık ham
+açık anahtarını güvenilir bir kanaldan alın. `gizli guven ekle es /ev/es.pub`
+tek eş kaydını değiştirir. Ekrandaki SHA-256 parmak izini karşı uçla
+karşılaştırın. Her diskte yalnız bir güvenilen eş vardır. Ad 1–32 ASCII
+harf, rakam veya kısa çizgiden oluşur. Dinleyicide `gizli --kip hibrit b`,
+göndericide `gizli --kip hibrit a` çalıştırıp aynı dinle, gonder ve dosya
+komutlarını kullanın. Kimlik denetimi başarısızsa aktarım durur.
+
 ## MAVLink yardımcı bilgisayarı
 
 Kapalı QEMU deneyinde ARM64 kabuğunda `mavlink kopru 1 2 --kip psk`
@@ -3948,7 +3957,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
 | `mavlink` | mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. x86 üzerinde mavlink izle, mavlink komut 512 30 veya mavlink komut param kullanın. Hedef için --hedef 2 42 eklenebilir. mavlink izle --kaydet ayrı OTP defteriyle ucus.kgl yazar. |
-| `gizli` | gizli rastgele rapor ile güçlü kaynağı denetler. x86 üzerinde RDSEED veya RDRAND, ARM üzerinde RNDR veya virtio-rng kullanılır. Kaynak yoksa anahtar üretilmez. x86 üzerinde gizli defter uret &lt;MiB&gt; yeni USB veri dizininde /gizli/A.kgd ve B.kgd oluşturur. 1..63 MiB iki yön toplamıdır. Eksik çifti kullanmayın. gizli sec otp a veya gizli sec psk b ile kip ve taraf seçin. gizli dinle &lt;port&gt;, gizli gonder &lt;ip&gt; &lt;port&gt; &lt;metin&gt;, gizli dosya &lt;ip&gt; &lt;port&gt; &lt;yol&gt; ve gizli durum desteklenir. PSK ile tek sorgu için gizli kabuk dinle &lt;port&gt; durum ve gizli kabuk &lt;ip&gt; &lt;port&gt; durum kullanılır. |
+| `gizli` | gizli rastgele rapor ile güçlü kaynağı denetler. x86 üzerinde RDSEED veya RDRAND, ARM üzerinde RNDR veya virtio-rng kullanılır. Kaynak yoksa anahtar üretilmez. x86 üzerinde gizli defter uret &lt;MiB&gt; yeni USB veri dizininde /gizli/A.kgd ve B.kgd oluşturur. 1..63 MiB iki yön toplamıdır. Eksik çifti kullanmayın. gizli guven ekle &lt;ad&gt; &lt;pk-dosya&gt; tek eş kaydını değiştirir ve SHA-256 izini gösterir. gizli --kip hibrit a, gizli sec otp a veya gizli sec psk b ile kip ve taraf seçin. gizli dinle &lt;port&gt;, gizli gonder &lt;ip&gt; &lt;port&gt; &lt;metin&gt;, gizli dosya &lt;ip&gt; &lt;port&gt; &lt;yol&gt; ve gizli durum desteklenir. PSK ile tek sorgu için gizli kabuk dinle &lt;port&gt; durum ve gizli kabuk &lt;ip&gt; &lt;port&gt; durum kullanılır. |
 | `ses` | ses cal &lt;wav&gt; ve ses ton &lt;hz&gt; &lt;ms&gt; HDA çıkışına çalar. ses dur seri konsoldan durdurur. ses seviye 0..100 düzeyi seçer. ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
 | `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97/HDA veya ARM virtio-sound çıkışında çalar. |

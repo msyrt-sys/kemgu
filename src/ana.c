@@ -20,6 +20,8 @@
 #ifdef _WIN32
 #include <windows.h>   /* MultiByteToWideChar — UTF-8 dosya yolu (kütüphane/) */
 #include <wchar.h>
+#include <fcntl.h>     /* _O_BINARY — LSP stdio çerçevesi */
+#include <io.h>        /* _setmode, _fileno */
 #endif
 
 /*
@@ -928,6 +930,13 @@ int main(int argc, char *argv[]) {
 
     /* LSP modu dosya/kaynak okumaz — stdio loop'una gecer */
     if (mod == MOD_LSP) {
+#ifdef _WIN32
+        /* LSP çerçevesi bayt sayar (Content-Length). Windows'ta metin kipindeki stdio
+         * "\r\n" başlığını "\r\r\n"ye çevirir ve istemci başlık sonunu bulamaz
+         * (dalga 72 Windows CI: tests/editor/uzanti_test.py). İkili kip zorunlu. */
+        _setmode(_fileno(stdin), _O_BINARY);
+        _setmode(_fileno(stdout), _O_BINARY);
+#endif
         return lsp_server_calistir(stdin, stdout);
     }
 

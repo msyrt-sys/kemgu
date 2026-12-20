@@ -1,0 +1,63 @@
+# hedef	üretici komut	kaynaklar (üreticinin kendisi de girdidir)
+boot/kabuk_yardim.dat	python3 tools/codex/dalga27_yardim.py --yaz	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md test/ornekler/kem_os_x86_kabuk.kem
+boot/kilavuz.dat	python3 tools/codex/dalga32_kilavuz_indeks.py --yaz	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md
+boot/masa_yardim.dat	python3 tools/codex/dalga32_kilavuz_indeks.py --yaz	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md
+test/ornekler/kem_os_kilavuz_indeks.kem	python3 tools/codex/dalga32_kilavuz_indeks.py --yaz	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md
+boot/iz_adlari.dat	python3 tools/codex/dalga34_iz_adlari.py --yaz	belgeler/KEMGU_OS_Syscall_ABI.md
+test/ornekler/kem_os_iz_adlari.kem	python3 tools/codex/dalga34_iz_adlari.py --yaz	belgeler/KEMGU_OS_Syscall_ABI.md
+# Yerel, sabit girdili fikstürler geçici dizinde üretilir.
+tests/drivers/ahci/fis_fikstur.kem	python3 tools/codex/dalga4_ahci_komut.py	tools/codex/dalga4_ahci_komut.py
+tests/drivers/ortak/depolama_fikstur.kem	python3 tools/codex/dalga4_depolama.py	tools/codex/dalga4_depolama.py
+tests/drivers/acilis/mb2_fikstur.kem	python3 tools/codex/dalga4_mb2.py	tools/codex/dalga4_mb2.py
+tests/drivers/acilis/multiboot2_test.kem	python3 tools/codex/dalga4_mb2.py	tools/codex/dalga4_mb2.py
+tests/drivers/sim/matris_fikstur.kem	python3 tools/codex/dalga4_matris.py	tools/codex/dalga4_matris.py
+tests/drivers/sinir/dalga4_test.kem	python3 tools/codex/dalga4_sinir.py	tools/codex/dalga4_sinir.py
+tests/drivers/bulanik/dalga4_test.kem	python3 tools/codex/dalga4_bulanik.py	tools/codex/dalga4_bulanik.py
+tests/drivers/fs/sektor_fikstur.kem	python3 tools/codex/dalga8_fikstur.py	tests/qemu/fat_yazici.py
+# Eski üreticilerden yalnız hâlâ türev olan çıktılar. Yardımcı betik ve şablonlar yalıtılır.
+tests/drivers/ps2/klavye_tr_test.kem	python3 tools/codex/a1.py	tools/codex/yardim.py otomasyon/chatgpt/isler/ps2_klavye.md
+tests/drivers/ps2/fare_test.kem	python3 tools/codex/a2.py	tools/codex/yardim.py
+tests/drivers/disk/bolum_test.kem	python3 tools/codex/a3.py	tools/codex/yardim.py
+tests/drivers/fs/fat32_bpb_test.kem	python3 tools/codex/a4.py	tools/codex/yardim.py
+tests/drivers/fs/fat32_dizin_test.kem	python3 tools/codex/a5.py	tools/codex/yardim.py
+tests/drivers/acpi/tablo_test.kem	python3 tools/codex/a6.py	tools/codex/yardim.py
+tests/drivers/ortak/utf8_test.kem	python3 tools/codex/b1.py	tools/codex/yardim.py
+tests/drivers/fs/unicode_ad_test.kem	python3 tools/codex/b2.py	tools/codex/yardim.py tools/codex/a3.py
+tests/drivers/fs/yol_test.kem	python3 tools/codex/b3.py	tools/codex/yardim.py
+tests/drivers/fs/fat32_kisa_ad_test.kem	python3 tools/codex/b4.py	tools/codex/yardim.py
+tests/drivers/fs/fat32_bicimle_test.kem	python3 tools/codex/b5.py	tools/codex/yardim.py
+tests/drivers/disk/guid_test.kem	python3 tools/codex/b9.py	tools/codex/yardim.py
+tests/drivers/acpi/madt_test.kem	python3 tools/codex/c1.py	tools/codex/yardim.py
+tests/drivers/acpi/fadt_test.kem	python3 tools/codex/c2.py	tools/codex/yardim.py
+tests/drivers/pci/yapilandirma_test.kem	python3 tools/codex/c3.py	tools/codex/yardim.py Makefile
+tests/drivers/bellek/harita_test.kem	python3 tools/codex/c4.py	tools/codex/yardim.py Makefile
+tests/drivers/bellek/cerceve_test.kem	python3 tools/codex/c5.py	tools/codex/yardim.py
+tests/drivers/fs/ustar_test.kem	python3 tools/codex/c7.py	tools/codex/yardim.py
+tests/drivers/fs/veri/ustar_veri.kem	python3 tools/codex/c7.py	tools/codex/yardim.py
+tests/drivers/ekran/cerceve_test.kem	python3 tools/codex/d1.py	tools/codex/yardim.py Makefile
+tests/drivers/ekran/yazi_test.kem	python3 tools/codex/d3.py	tools/codex/yardim.py
+tests/drivers/girdi/imlec_test.kem	python3 tools/codex/d7.py	tools/codex/yardim.py
+tests/drivers/girdi/halka_test.kem	python3 tools/codex/d8.py	tools/codex/yardim.py
+tests/drivers/ekran/bmp_test.kem	python3 tools/codex/d9.py	tools/codex/yardim.py
+tests/drivers/ekran/veri/bmp_fikstur.kem	python3 tools/codex/d9.py	tools/codex/yardim.py
+tests/drivers/fs/fat32_coklu_test.kem	python3 tools/codex/f1.py hazirla	tools/codex/yardim.py tests/drivers/fs/fat32_kahin_test.kem
+tests/drivers/fs/fat32_onar_kahin_test.kem	python3 tools/codex/f2.py	tools/codex/yardim.py tests/drivers/fs/fat32_kahin_test.kem
+drivers/girdi/klavye_us.kem	python3 tools/codex/f3.py	tools/codex/yardim.py otomasyon/chatgpt/isler/ps2_klavye.md
+tests/drivers/girdi/klavye_us_test.kem	python3 tools/codex/f3.py	tools/codex/yardim.py otomasyon/chatgpt/isler/ps2_klavye.md
+tests/drivers/bulanik/acpi_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/bmp_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/bolum_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/bpb_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/dizin_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/elf_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/fadt_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/harita_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/madt_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/pci_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/psf_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/ustar_test.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+tests/drivers/bulanik/veri/fikstur.kem	python3 tools/codex/e2.py	tools/codex/yardim.py Makefile tests/drivers/acpi/fadt_test.kem tests/drivers/acpi/madt_test.kem tests/drivers/acpi/tablo_test.kem tests/drivers/bellek/harita_test.kem tests/drivers/disk/bolum_test.kem tests/drivers/elf/elf64_test.kem tests/drivers/fs/fat32_bpb_test.kem tests/drivers/fs/fat32_dizin_test.kem tests/drivers/pci/yapilandirma_test.kem
+# Tavan artışı otomatik kabul edilmez.
+tools/kapi/guvensiz.tsv	python3 tools/kapi/guvensiz.py --yaz	test/kullanici/**/*.kem test/kullanici/**/*.kem.in
+tools/kapi/surucu_kapilari.tsv	python3 tools/kapi/kapi_haritasi.py --yaz	Makefile test/kapi_haritasi.d/*.tsv tools/kapi/make_tarifleri.py test/cekirdek_modulleri.py **/*.kem tests/**/*.py test/*.sh
+belgeler/KAPI_YUZEY_HARITASI.md	python3 tools/kapi/yuzey_haritasi.py --yaz	Makefile tools/kapi/kapi_haritasi.py tools/kapi/make_tarifleri.py test/cekirdek_modulleri.py **/*.kem tests/**/*.py test/*.sh

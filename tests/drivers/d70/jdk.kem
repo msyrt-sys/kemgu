@@ -1,0 +1,34 @@
+// Yerel JDK eşine gönderilen tüm baytlar yalnız bu deney için üretilir.
+kullan drivers::kripto::ml_dsa::{ ml_dsa_uret };
+kullan drivers::kripto::gizli_hibrit::{ h70_katki, h70_aday, h70_bitir, h70_ozet };
+kullan drivers::ag::tls_bayt::{ tls_acik };
+kullan tests::drivers::d70::ortak::{ d70_oku };
+
+işlev gonder(b: Dizi<dtam8>) {
+    için x: b { yazdir_tam(x olarak tam32); }
+}
+
+işlev main() -> tam32 {
+    değişken s: metin = dosya_oku("vektor");
+    değişken tohum: Dizi<dtam8> = d70_oku(s,0,32);
+    değişken r: Dizi<dtam8> = d70_oku(s,32,32);
+    değişken es: Dizi<dtam8> = d70_oku(s,64,1952);
+    değişken bos: Dizi<dtam8> = [];
+    eşleş ml_dsa_uret(tohum,6) { hata(e)=>{ver 1;} tamam(a)=>{
+        eşleş h70_katki(r,a.pk,es,bos,0,yanlış) { hata(e)=>{ver 2;} tamam(k)=>{
+            eğer metin_uzunluk(s)==4032 {
+                gonder(a.pk);
+                gonder(k.tel);
+                ver 0;
+            }
+            değişken yanit: Dizi<dtam8> = d70_oku(s,2016,1157);
+            eşleş h70_aday(k,yanit,a.sk,es,r,yanlış) { hata(e)=>{ver 3;} tamam(o)=>{
+                eşleş h70_bitir(o,d70_oku(s,3173,3341)) { hata(e)=>{ver 4;} tamam(kok)=>{
+                    gonder(o.kanit);
+                    gonder(h70_ozet(tls_acik(kok)));
+                    ver 0;
+                } }
+            } }
+        } }
+    } }
+}

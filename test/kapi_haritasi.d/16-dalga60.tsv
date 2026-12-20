@@ -1,0 +1,4 @@
+tests/qemu/dalga60_ag.py	calistir_chatgpt_kopru calistir_kullanici_metin calistir_bm_x86_http
+tests/qemu/dalga60_ekran.py	calistir_chatgpt_kopru calistir_kullanici_metin calistir_bm_x86_ekran
+tests/qemu/dalga60_yuk.py	calistir_chatgpt_kopru calistir_kullanici_metin calistir_kapi_secici
+tests/qemu/dalga61*.py	calistir_chatgpt_kopru calistir_kullanici_metin

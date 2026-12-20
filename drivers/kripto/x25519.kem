@@ -1,0 +1,13 @@
+// RFC 7748. C70-002 için sürücü adı stdlib işlevinden ayrıdır.
+// Skalerin kırpılması, maskeli değişim ve sıfır reddi ortak merdivendedir.
+kullan stdlib::kripto::egri25519::{ x25519 };
+kullan drivers::kripto::gizli_hat::{ gh_gizle };
+kullan drivers::ag::tls_bayt::{ tls_acik };
+
+genel işlev h70_x25519(k: Dizi<dtam8>,u: Dizi<dtam8>) -> Dizi<dtam8> {
+    eğer dizi_boyut(k)!=32 veya dizi_boyut(u)!=32 { ver []; }
+    eşleş x25519(gh_gizle(k,0,32),gh_gizle(u,0,32)) {
+        hata(e)=>{ ver []; }
+        tamam(x)=>{ ver tls_acik(x); }
+    }
+}

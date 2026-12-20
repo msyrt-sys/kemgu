@@ -25,7 +25,7 @@ import sys
 kaynak, hedef = map(Path, sys.argv[1:3])
 metin = kaynak.read_text(encoding="utf-8")
 if sys.argv[3] == "asili":
-    yer = '    ks_ses_kesfet();'
+    yer = '    ks_ses_kesfet(ses_raporu,sol_rapor veya hda_biti!=0);'
     yeni = '    iken doğru { kem_bekle_us(1000); }\n' + yer
 else:
     yer = 'iken (kem_mmio_oku32(bar+8)&1)!=durum {'
