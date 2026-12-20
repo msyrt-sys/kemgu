@@ -51,3 +51,12 @@ mutasyon rc=1. Gece yarısında yıl geçişi, boşluklu dizin, ters süre ve 4/
 Kapatma kapısı 116,45 sn (yerel referans 12,54), ARM OS 24,91 sn (16,48), PAT 14,70 sn (9,40).
 Kapatma kapısı ara koşuda kullanıcı ELF önbelleği kapalıyken iki derleyicide belleğe alınmadan derleniyor.
 Bu örnek tek başına QEMU çekişme maliyetini vermez.
+
+## Ek envanter doğrulaması
+İlk 17 dosyaya temiz dizinde üretimi birebir doğrulanan 42 hedef eklendi. 59 hedefin her biri
+ayrı ayrı bozuldu, make calistir_uretilenler 59/59 rc=2. İki yenilemede fark yok. Birbirine
+bağlı iki hedef birlikte bozulunca tek yenileme ikisini de düzeltti. Taban 84416d04, 3 kapı rc=0.
+Dalga 42–44'ün eski tek dosya okuması lint'te kırmızıydı. Okuyucular düzeltildi, lint rc=0.
+6ee325d4 için geçmiş seçici eksik belge kapısı bildirdi. Eşleme düzeltildi, aynı denetimde
+0 eksik kapı kaldı. Düzeltme tabanı 6ee325d4, 3 kapı rc=0. İki dal deneyi yeni TSV dizini ve
+59 çıktıyla da geçti, çift desen 00-cekirdek.tsv:6 ve 99-deneme.tsv:1 konumlarıyla reddedildi.
