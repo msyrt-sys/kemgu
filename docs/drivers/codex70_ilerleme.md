@@ -159,3 +159,18 @@ betiğine ait.
 12. bölümün teslim notu için `make test_secili TABAN=d4d95d6a`
 2 kapı seçti, rc 0. Belge kapısı 9/9, x86 BELGE15 6 kaynak ve
 173 komut. Son sürücü lint denetimi uyarısız geçti.
+
+### Teslim sırasında main güncellemesi
+
+06.58.07 TRT'de #498 main'e birleşti. 7da72351, son tam takımdan
+sonra c619a4e4 ile alındı. Tek çakışma üretilen kapı haritasındaydı.
+`python3 -B tools/kapi/yuzey_haritasi.py --yaz` ile yeniden üretildi.
+Son fark 60 dosya (değişmemiş görev kaydı dahil), kapsam dışı 0.
+Makefile değişikliği nedeniyle 98a03913 tabanından seçici tam takım
+önerdi. İki takım kuralı gereği üçüncü takım çalıştırılmadı.
+
+Doğrudan sekiz kapı rc 0. `calistir_bm_x86_dayaniklilik` iki
+derleyicide 2000 komut ve fsck, ayrıca `calistir_kapi_secici`,
+`calistir_kapi_yuzey`, `calistir_bm_x86_uefi_pc`, `calistir_bm_x86_log`,
+`calistir_belge_kapisi`, `calistir_bm_x86_belge15` ve
+`calistir_kripto_kosum`. Kripto kaynakları son takım ile aynı.
