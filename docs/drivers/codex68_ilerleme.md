@@ -23,3 +23,4 @@ Dalga 41 kurulum tabanı C ve self-host geçti.
 - **6** · `make calistir_bm_x86_dayaniklilik` C 62,46 sn, self 57,69 sn. 2000 komut + süreç, dosya, 127.0.0.1 TCP döngüsü. Canlı heap 1951504 / 2017120 bayt, boş sayfa 45022 / 44962, FD, süreç ve soket sıfır, baş ve son eşit. İlk ölçümde ara tahsisler sayılıyordu, QMP durduğunda HLT denetlendi. Soket referansı düşürülmeyince ikinci turda TCP başarısız, rc=1.
 - **7** · `sistem durum` her iki derleyicide QMP ve konuk sayaçlarıyla eşleşti. Tepe değer komut sınırlarında örneklenir. Boş sayfayı bir artıran mutasyon yakalandı.
 - **8** · `sistem saat` iki derleyicide ilk örnek, süre farkı ve HPET yokluğu denetimlerini geçti. RTC düzeltmesine 1000 ms ekleyince hesap tutmadı. NTP ve saat yazımı yok.
+- **9** · e1000 ve VirtIO, C ve self-host ile T1 tekil, T2 yayın, sürenin dolması, yaklaşık 1 ve 2 sn keşif aralığı ve yeni ACK görüldü. Süre bitiminde adres silinmeyince 192.0.2.2 kaldı, kâhin reddetti.

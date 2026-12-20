@@ -332,7 +332,97 @@ def saat(w, args):
         assert b'HPET veya TSC yok' in komut(c, 'sistem saat')
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat}
+def ag_sina(w, args, model, baglanti=False):
+    from time import monotonic
+    from threading import Event, Thread
+    from ag_es import EthernetEs, ES_IP, ES_MAC, KONUK_IP, dhcp_secenekleri, dhcp_yanit
+    from pcap_oku import cerceve_oku
+    from surec_imaj import imajlar
+    e = w/model
+    e.mkdir()
+    for ad in ('esp', 'k.elf'):
+        (e/ad).symlink_to(w/ad)
+    usb, nvme, sata = imajlar(e, {})
+    mac = '52:54:00:68:00:01'
+    dur = Event()
+    kapali = Event()
+    hata, olay, kesif = [], [], []
+    with EthernetEs() as es:
+        def hizmet():
+            try:
+                while not dur.is_set():
+                    try:
+                        ham = es.al(.1)
+                    except TimeoutError:
+                        continue
+                    v = cerceve_oku(ham)
+                    yanit = None
+                    if (v.kaynak_port, v.hedef_port) == (68, 67):
+                        b = v.yuk[8:]
+                        sec = dhcp_secenekleri(b)
+                        if sec[53] == bytes([1]):
+                            assert b[12:16] == bytes(4)
+                            if kapali.is_set():
+                                kesif.append(monotonic())
+                        elif 50 in sec:
+                            assert sec[50] == KONUK_IP and sec[54] == ES_IP
+                            olay.append('ack')
+                        else:
+                            assert b[12:16] == KONUK_IP and 54 not in sec
+                            if v.ip_hedef == ES_IP:
+                                assert v.hedef == ES_MAC
+                                olay.append('t1')
+                            else:
+                                assert v.ip_hedef == bytes([255])*4
+                                olay.append('t2')
+                        if not kapali.is_set():
+                            yanit = dhcp_yanit(v, ES_IP, ES_MAC, KONUK_IP, 8, (ES_IP,))
+                    else:
+                        yanit = es.yanit(ham)
+                    if yanit:
+                        es.gonder(yanit)
+            except Exception as exc:
+                hata.append(exc)
+
+        t = Thread(target=hizmet)
+        t.start()
+        try:
+            aygit = ('-netdev', es.qemu_netdev(), '-device', f'{model},id=nic,netdev=n0,mac={mac}')
+            with boot(e, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=aygit) as (q, p, s):
+                c = acilis_konsolu(e, q, p, s)
+
+                def kira():
+                    return int.from_bytes(c.mem(c.sayi('ag_l5'), 4), 'little')
+
+                wait_for(p, lambda: kira() == 3, seconds=15)
+                assert b'AG DURUM bagli' in komut(c, 'ag durum')
+                wait_for(p, lambda: 't1' in olay and kira() == 3, seconds=10)
+                kapali.set()
+                wait_for(p, lambda: len(kesif) >= 3, seconds=20)
+                assert olay.count('t1') >= 2 and olay[-1] == 't2', olay
+                assert kira() == 1
+                cevap = komut(c, 'ag durum')
+                assert b'ip 0.0.0.0 dns 0.0.0.0' in cevap and b'AG DURUM ip-yok' in cevap, cevap
+                aralar = [b-a for a, b in zip(kesif, kesif[1:])]
+                assert .6 < aralar[0] < 1.6 and 1.6 < aralar[1] < 3, aralar
+                kapali.clear()
+                wait_for(p, lambda: kira() == 3, seconds=12)
+                assert olay.count('ack') >= 2
+                assert b'ip 192.0.2.2' in komut(c, 'ag durum')
+                print(model, olay, aralar, flush=True)
+        finally:
+            dur.set()
+            t.join()
+            if hata:
+                raise hata[0]
+
+
+def kira(w, args):
+    for model in ('e1000', 'virtio-net-pci'):
+        ag_sina(w, args, model)
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat, 'kira': kira}
 
 
 def main():

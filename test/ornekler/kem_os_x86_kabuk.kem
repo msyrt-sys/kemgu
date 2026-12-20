@@ -4483,7 +4483,9 @@ işlev ag_dhcp_adim() {
         eğer s.durum<3 ve ms<s.tekrar { ver; }
         değişken once: tam32 = s.durum;
         değişken tur: tam32 = dhcp_tick(&değişken s,ms); *p=s;
-        eğer once>=3 ve s.durum==1 { ag_ip_sil(); }
+        eğer once>=3 ve s.durum==1 {
+            ag_ip_sil(); ag_dis_tcp_kapat();
+        }
         eğer tur==0 veya ag_link()==0 { ver; }
         değişken b: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
         değişken n: tam32 = dhcp_istek(&s,b,42,ag_mac,tur);
@@ -4531,7 +4533,7 @@ işlev ag_dhcp_girdi(b: Dizi<dtam8>,ofs: tam32,boy: tam32,smac: tam64) {
             eğer (*lp).ip!=s.adres veya (*lp).onek!=dhcp_onek(s.maske) veya (*lp).gecit!=s.gecit { ag_ip_ayarla(s.adres,dhcp_onek(s.maske),s.gecit); }
             arp_kaydet((*lp).arp,s.sunucu,smac,ms,30000);
         }
-        eğer olay==6 { ag_ip_sil(); }
+        eğer olay==6 { ag_ip_sil(); ag_dis_tcp_kapat(); }
     }
 }
 işlev ag_dhcp_s_girdi(rx: Dizi<dtam8>, tx: Dizi<dtam8>, o: tam32, u: tam32, mac: tam64) {
