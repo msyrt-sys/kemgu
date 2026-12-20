@@ -2911,6 +2911,40 @@ işlev kd_sayfa_ornekle() {
     değişken n: tam64=(c.toplam olarak tam64)-(uefi_bos_say() olarak tam64);
     güvensiz { eğer n>kd_tepe_sayfa { kd_tepe_sayfa=n; } }
 }
+// Duvar saatini ayarlama. TSC ve HPET süreleri ilk ortak örneğe göredir.
+küresel değişken kd_saat_tsc: tam64=0;
+küresel değişken kd_saat_rtc: tam64=0;
+küresel değişken kd_saat_hpet: tam64=0;
+
+işlev kd_saat_kaymasi() -> sonuç<mantıksal,metin> {
+    değişken rtc: tam64=0;
+    eşleş rtc_oku() { hata(e)=>{ver hata(e);} tamam(a)=>{rtc=ntp_unix(a);} }
+    güvensiz {
+        eğer kap_tsc_ms<=0 veya kap_hpet==0 veya kap_hpet_fs<=0 { ver hata("saat: HPET veya TSC yok"); }
+        değişken genis: mantıksal=(kem_mmio_oku64(kap_hpet)&8192)!=0;
+        değişken tsc: tam64=bm_tsc_oku();
+        değişken hp: tam64=kem_mmio_oku64(kap_hpet+240);
+        eğer kd_saat_tsc==0 {
+            kd_saat_tsc=tsc; kd_saat_rtc=rtc; kd_saat_hpet=hp;
+        }
+        değişken t: tam64=(tsc-kd_saat_tsc)/kap_tsc_ms;
+        değişken fark: tam64=hp-kd_saat_hpet;
+        eğer değil genis {
+            // Birden fazla sarmayı tek sayaçtan çıkarmak mümkün değil.
+            eğer t>=(4294967296*kap_hpet_fs)/1000000000000 { ver hata("saat: HPET ornek araligi asildi"); }
+            fark=fark&4294967295;
+        }
+        eğer fark<0 veya t<0 { ver hata("saat: sayac geriledi"); }
+        // Önce tam dilimleri ayır. Günlerce açık kaldığında fark*fs taşabilir.
+        değişken h: tam64=(fark/1000000)*kap_hpet_fs/1000000;
+        h=h+(((fark/1000000)*kap_hpet_fs%1000000)*1000000+(fark%1000000)*kap_hpet_fs)/1000000000000;
+        değişken r: tam64=(rtc-kd_saat_rtc)*1000;
+        ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("SAAT ms TSC HPET RTC",t),h),r));
+        ekran_cift_yaz(kd_tamsayi("RTC duzeltme ms",r-t));
+    }
+    ver tamam(doğru);
+}
+
 işlev kd_sistem_durum(d: &değişken KabukDisk,p: &değişken KsKabukSureci) -> sonuç<mantıksal,metin> {
     eğer değil uefi_mi() { ver hata("sistem: UEFI gerekli"); }
     değişken sure: tam64=kem_tik_oku()*10;
@@ -12131,7 +12165,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"bolumle") { ver kd_bolumle(d,arg); }
     eğer bm_esit(cmd,"sistem") {
         eğer bm_esit(arg,"durum") { ver kd_sistem_durum(d,p); }
-        ver hata("sistem durum");
+        eğer bm_esit(arg,"saat") { ver kd_saat_kaymasi(); }
+        ver hata("sistem durum veya sistem saat");
     }
     eğer bm_esit(cmd,"cokme") {
         eğer değil bm_esit(arg,"rapor") { ver hata("cokme rapor"); }

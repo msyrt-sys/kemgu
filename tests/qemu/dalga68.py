@@ -310,7 +310,29 @@ def durum(w, args):
             assert b'AG rx tx dusen 0 0 0' in veri and b'SON COKME yok' in veri
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum}
+def saat(w, args):
+    import re
+    from surec_imaj import imajlar
+    usb, nvme, sata = imajlar(w, {})
+    with boot(w, usb[0], nvme, sata, **KAPALI) as (q, p, s):
+        c = acilis_konsolu(w, q, p, s)
+        cevap = komut(c, 'sistem saat')
+        assert b'TSC HPET RTC 0 0 0' in cevap, cevap
+        ilk = c.tik()
+        wait_for(p, lambda: c.tik() >= ilk + 250, seconds=20)
+        cevap = komut(c, 'sistem saat')
+        veri = re.search(rb'TSC HPET RTC (\d+) (\d+) (\d+)\nRTC duzeltme ms (-?\d+)', cevap)
+        assert veri, cevap
+        tsc, hp, rtc, fark = map(int, veri.groups())
+        assert hp >= 2000 and abs(tsc-hp) <= hp//10 and rtc % 1000 == 0, cevap
+        assert fark == rtc-tsc and abs(rtc-hp) <= 1100, cevap
+        print(cevap.decode(), flush=True)
+    with boot(w, usb[0], nvme, sata, qemu_ek=('-no-hpet',), **KAPALI) as (q, p, s):
+        c = acilis_konsolu(w, q, p, s)
+        assert b'HPET veya TSC yok' in komut(c, 'sistem saat')
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat}
 
 
 def main():
