@@ -159,3 +159,60 @@ Seçici 8 hedef, rc=0 · 02.18
 ayrı sayıldı. Sınırların iki yanında ve 1 MiB için belge tablosu
 denetlendi. 32 yerine 31 bayt hesaplayan mutasyon rc=1.
 Seçici 6 hedef, rc=0 · 02.21
+
+## Son tam takım
+
+`git merge origin/main` ile `568e5250` alındı, birleşim `ae8b8cf7`.
+Bu commit'te `make -f tests/drivers/Makefile.drivers lint`,
+`make calistir_kapi_yuzey calistir_kapi_secici` ve
+`make -j4 -f tests/drivers/Makefile.drivers test-dalga66 dalga66-hibrit`
+geçti. İki tam takımdan önce geçici dizin ve Python önbellek temizliği
+çalıştı.
+
+`make -k -j10 --output-sync=target test_tumu_olcum`, 20 Aralık
+02.24.53–03.11.19, rc=0. 264 kapı, 46 dk 26 sn duvar, 3 sa 51 dk
+15 sn kapı toplamı. Yeni geçici dizin 0. Günlükte 18 büyük harfli
+ATLANDI, harf duyarsız 46 satır. Sürücü köprüsünde kart ve 303 test
+geçti. Kabuk self-host `--check` belleği 133.380 KiB, tavan 140.000 KiB.
+Süre bütçesi aşan altı kapı ARM ağ, paralel ARM SMP, x86 boru, ARM SMP,
+çekirdek önbelleği ve ASan oldu. Rapor 13 süre gerilemesi bildirdi.
+Sınırlar değiştirilmedi. Özel olarak dışlanan eski SSH kimliği üreten
+hedefleri çağırdığı için toplu `test-drivers` çalıştırılmadı.
+
+### Koşum sırasında main güncellemesi
+
+02.45'te main'e giren klavyesiz açılış değişikliği `c2129005`,
+son tam takımdan sonra `382bc7d8` ile alındı. Eşlenmeyen
+`tests/qemu/klavye16_kahin.py` kendi klavye kapısına bağlandı.
+`make test_secili TABAN=ae8b8cf7` ile klavye, günlük, PCI, UEFI
+ve seçici olmak üzere beş hedef rc=0. Sürücü ve hibrit kapıları
+yeniden geçti. İki tam takım sınırı korundu. Birleşimden sonraki
+onay takımını entegrasyon betiği çalıştıracak.
+
+`git diff --name-only origin/main` 40 izinli yol içeriyor.
+Görev dosyası `54121cff` ile, korunan sekiz işlev güncel main ile
+birebir aynı. `git diff --check origin/main` ve lint geçti.
+
+## Bölüm tabanları ve seçici sonuçları
+
+Her satırda `make test_secili TABAN=<taban>` bölüm commit’inin ardından çalıştırıldı. Hedef sayısı seçicinin doğrudan seçtiği kümedir.
+
+| Bölüm | Taban | Bölüm commit’i | Hedef | rc |
+|---|---|---|---:|---:|
+| 1 | `54121cff` | `8e90797a` | 139 | 0 |
+| 2 | `eb8675f1` | `92566d2e` | 6 | 0 |
+| 3 | `a495c76b` | `463e962e` | 11 | 0 |
+| 4 | `9cb8077e` | `f54032a0` | 6 | 0 |
+| 5 | `7e26ae9f` | `82a45406` | 5 | 0 |
+| 6 | `79187f66` | `40dcb73d` | 9 | 0 |
+| 7 | `926a789e` | `56022ff3` | 5 | 0 |
+| 8 | `bd507e59` | `d7a48746` | 4 | 0 |
+| 9 | `cab9ac20` | `19c29bcd` | 5 | 0 |
+| 10 | `0b11031c` | `8f598316` | 14 | 0 |
+| 11 | `2abf4da6` | `fbb7111c` | 6 | 0 |
+| 12 | `a97e8ecd` | `3f80bc52` | 6 | 0 |
+| 13 | `d977a0f9` | `b7c799d4` | 5 | 0 |
+| 14 | `9d73ecfa` | `030fd46c` | 2 | 0 |
+| Ek 1 | `673994ea` | `b4d1e950` | 6 | 0 |
+| Ek 2 | `347b7ca5` | `40c30376` | 8 | 0 |
+| Ek 3 | `0ccad774` | `2c9034f8` | 6 | 0 |
