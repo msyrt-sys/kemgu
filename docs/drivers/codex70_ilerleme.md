@@ -41,3 +41,10 @@ d ve z, ek, c, K doğrudan karşılaştırıldı. Genişletilmiş dk hesabı
 Python'da köklerde doğrudan değerlendirme ile yapıldı.
 Tek kök z[12] ve CBD bozulunca ayrı ayrı rc 2, ret maskesi rc 7.
 Bölüm 2 seçimi 4 kapı rc 0.
+
+## 6. ML-DSA-65
+
+Anahtar, boş bağlamlı imza ve doğrulama. 512 denemelik sınır ve tanı.
+`dogrula.sh tests/drivers/ag/pq_dsa_test.kem` iki derleyicide geçti.
+Kısa imza, ipucu taşması, değişik ileti, açık anahtar ve imza reddedildi.
+Son karma kontrolü kaldırıldığında rc 6. Bölüm 3 seçimi 4 kapı rc 0.
