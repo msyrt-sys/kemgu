@@ -1,0 +1,2 @@
+// [C70-002] fikstür: asıl `ikiz` (iki parametre). c70_tls bunu içe aktarır.
+genel işlev ikiz(a: tam64, b: tam64) -> tam64 { ver a * 100 + b; }

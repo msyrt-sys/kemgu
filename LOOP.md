@@ -12,6 +12,13 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
+- [ ] C70-003 [M] PARITE/VERIMLILIK (guvenlik DEGIL; 20.12 OLCULDU): lambda iceren islevde self TUM dizi tahsislerini
+      cagiran bolgesine yollar (`bolge_yerel_yonlendir`/`cagri_rho_sec`: `ky_lambda == 1` → `rho_ref`, "closure-capture
+      sound backstop"); C toptan koruma kullanmaz, `escape_kesin_yerel` kapanisin yakaladigi degiskeni tek tek reddeder.
+      En kucuk sekil: `main`de `[1,2,3]` + yakalamasiz `|q| q+1` → C ρ_yerel, self ρ_global (bellek cikisa kadar tutulur).
+      `calistir_bolge_operand` bu sekli GORMUYORDU (korpusta yoktu); `cg_c70_param_ic_ad.kem` ilk surumunde yakaladi,
+      dizi lambdasiz isleve tasindi. Yapilacak: self'te yakalama-bazli kanit (C aynasi) + korpusa yakalanan/yakalanmayan
+      ikiz + UAF sabotaji (yakalanan dizi yerel bolgeye giderse ASan kirmizi olmali).
 - [x] G26 [M] ✓ D-850 (KOK: cekirdegin kullanici blogu GLOBAL kalmisti; kap_kos nG yapar) ⚠ DOGRULUK, ARALIKLI (D-845 tam takiminda OLCULDU, bir kez): `calistir_arm_smp_paralel` (KVM, vCPU=8,
       N=4) EL0 elek surecleri YANLIS parca toplami verdi: [562738, 523257, 497790, 488028] (dogrusu [564163,
       513708, 497790, 488028]; toplam da yanlis — 2063689 yerine 2071813). Ayni kapi tek basina 8/8 gecti, ayni
@@ -5578,3 +5585,9 @@
 - 2026-12-10 D-933: GECICI — `calistir_derleme_olcum` kabuk birimi self-host RSS tavani 360.816 → 375.000 KiB (+%3,9). Codex dalga 32 PR #411 CI x86'da 361.440 KiB olcup kirmizi verdi (ARM 359.012). Asim kaynak BUYUMESINDEN (kabuk birimi her dalga buyuyor, 20.411 satir), derleyici gerilemesinden DEGIL; diger tavanlar DEGISMEDI. Kok ve kalici cozum G52'de (olcum: tip kapisi + modul basina gecici Ayr'ler serbest kalmiyor).
 - 2026-12-18 D-977: GECICI — `calistir_derleme_olcum` kabuk birimi self `--llvm` RSS tavani 280.000 → 300.000 KiB. Codex dalga 54 PR #478 Linux CI x86 280.088 KiB olcup kirmizi verdi (Spark ARM 279.244; dalga 52-54 boyunca 278-280 bandinda tavana dayanmisti). Gerileme DEGIL, girdi buyumesi: kabuk cekirdegi 24.918 (D-965) → 27.789 satir, IR 407.555 satir / 11,9 MB. Asama olcumu (Spark, ayni comb.kem): self `--check` 129.220 KiB, `--llvm` 278.624, C `--llvm` 97.820 → kod uretimi denetimin ustune ~150 MB = IR ciktisinin ~12 kati. D-933 emsali (gecici tavan + G52 kalani). Tavan dusurulmeden G52 kapanmaz.
 - 2026-12-18 D-978: G52 — `llvm_on_coz`/`modul_src_bir` karesel metin birlestirmesi kaldirildi (parca dizisi + `metin_agac_birlestir`, log2(n) tur). Kabuk self `--llvm` tepe RSS 278.628 → 231.244 KiB (-47 MB), IR birebir; `calistir_derleme_olcum` tavani 300.000 → 250.000. D-977'nin "kod uretimi IR ciktisinin ~12 kati" teshisi OLCUMLE DUZELTILDI: `--check` tepesi ile `--llvm` tepesi arasindaki fark kod uretiminde degil, `--llvm` yolunun on asamalarinda (modul birlestirme + birlesik lex/parse); kod uretimi +29 MB.
+- 2026-12-20 D-979: C70-001 + C70-002 (Codex dalga 70 bulgulari). (1) Parametre adi `rho`/`env` C'de uretecin kendi
+  `%rho`/`%env` parametresiyle cakisiyordu (gecersiz IR) → `param_ad_yaz` `.k` eki; self lambdalari kullanici adini
+  yaziyordu (ayni cakisma + Turkce ad tirnaksiz) → konumsal `%aN`. (2) Self secili ice aktarma modul basina kapsamsizdi
+  (si_* tum modullerin `kullan`larini tasiyor, ilk eslesen aliniyordu) → SESSIZ YANLIS CEVAP (C=15, self=227);
+  `si_mo` + sarmal kisa ad → tam IR adi KONUMLA eslenir. Korpus: cg_c70_param_ic_ad, ana_c70_ikiz (+4 fikstur).
+  Sabotajlar: her iki derleyici tarafi ayri ayri + kapsam kosulu → kirmizi. Tam takimda yan bulgu C70-003 (LOOP Sirada).

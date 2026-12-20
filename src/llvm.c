@@ -802,6 +802,19 @@ static void yerel_ad_yaz(FILE *out, const char *ad, int ad_uz) {
     }
 }
 
+/* [C70-001] Parametre IR adı. Üreticinin kendi adlı parametreleri (`%rho` bölge, `%env` kapanış
+ * ortamı) ile kullanıcı parametresi aynı adı taşırsa `define @f(ptr %rho, ptr %rho)` GEÇERSİZ IR
+ * olurdu (LLVM: "redefinition of argument"). Bu adlar `.k` ekiyle yazılır; KEMGU tanımlayıcısında
+ * '.' olamadığı için ek başka bir kullanıcı adıyla çakışamaz. Tanım ve tüm kullanımlar buradan. */
+static void param_ad_yaz(FILE *out, const char *ad, int ad_uz) {
+    if ((ad_uz == 3 && memcmp(ad, "rho", 3) == 0) || (ad_uz == 3 && memcmp(ad, "env", 3) == 0)) {
+        fwrite(ad, 1, (size_t)ad_uz, out);
+        fputs(".k", out);
+        return;
+    }
+    yerel_ad_yaz(out, ad, ad_uz);
+}
+
 /* Türkçe kimlik: yapı/çeşit IR tip adı "%Ad" — non-ASCII (Türkçe) ad LLVM'de
  * quote'lanmalı (`%"Düğüm"`). yerel_ad_yaz ile aynı ASCII-güvenli kuralı;
  * arena'da null-terminated döner (tanım + tüm kullanımlar TUTARLI). */
@@ -9586,7 +9599,7 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
         param_tipler[i] = tip;
         if (i > 0 || rho_var) fputs(", ", g->out);   /* ρ'dan sonra virgül */
         fprintf(g->out, "%s %%", tip);
-        yerel_ad_yaz(g->out, p->veri.parametre.ad,
+        param_ad_yaz(g->out, p->veri.parametre.ad,
                      p->veri.parametre.ad_uzunluk);
     }
     fprintf(g->out, ")%s {\nentry:\n", fn_oznitelik_eki());   /* [D-704] */
@@ -9663,13 +9676,13 @@ static void islev_uret(LlvmGen *g, const Dugum *islev) {
         if (dizi_ref) {
             int deref = yeni_reg(g);
             fprintf(g->out, "  %%%d = load ptr, ptr %%", deref);
-            yerel_ad_yaz(g->out, p->veri.parametre.ad,
+            param_ad_yaz(g->out, p->veri.parametre.ad,
                          p->veri.parametre.ad_uzunluk);
             fputs("\n", g->out);
             fprintf(g->out, "  store ptr %%%d, ptr %%%d\n", deref, alloca_reg);
         } else {
             fprintf(g->out, "  store %s %%", tip);
-            yerel_ad_yaz(g->out, p->veri.parametre.ad,
+            param_ad_yaz(g->out, p->veri.parametre.ad,
                          p->veri.parametre.ad_uzunluk);
             fprintf(g->out, ", ptr %%%d\n", alloca_reg);
         }
@@ -9875,7 +9888,7 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
             const Dugum *p = d->veri.lambda.parametreler[i];
             fputs(", ", g->out);
             fprintf(g->out, "%s %%", ptip[i]);
-            yerel_ad_yaz(g->out, p->veri.parametre.ad,
+            param_ad_yaz(g->out, p->veri.parametre.ad,
                          p->veri.parametre.ad_uzunluk);
         }
         fprintf(g->out, ")%s {\nentry:\n", fn_oznitelik_eki());   /* [D-704] */
@@ -9892,7 +9905,7 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
         int ar = yeni_reg(g);
         fprintf(g->out, "  %%%d = alloca %s\n", ar, t);
         fprintf(g->out, "  store %s %%", t);
-        yerel_ad_yaz(g->out, p->veri.parametre.ad, p->veri.parametre.ad_uzunluk);
+        param_ad_yaz(g->out, p->veri.parametre.ad, p->veri.parametre.ad_uzunluk);
         fprintf(g->out, ", ptr %%%d\n", ar);
         isim_ekle(g, p->veri.parametre.ad, p->veri.parametre.ad_uzunluk, 0, ar, t);
         g->isimler->isaretsiz = ast_tip_isaretsiz_mi(p->veri.parametre.tip);
@@ -9985,7 +9998,7 @@ static void lambda_emit(LlvmGen *g, BekleyenLambda *bl) {
             const Dugum *p = d->veri.lambda.parametreler[i];
             fputs(", ", g->out);
             fprintf(g->out, "%s %%", ptip[i]);
-            yerel_ad_yaz(g->out, p->veri.parametre.ad,
+            param_ad_yaz(g->out, p->veri.parametre.ad,
                          p->veri.parametre.ad_uzunluk);
         }
         fprintf(g->out, ")%s {\nentry:\n", fn_oznitelik_eki());   /* [D-704] */
