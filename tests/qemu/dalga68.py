@@ -336,6 +336,7 @@ def ag_sina(w, args, model, baglanti=False):
     from time import monotonic
     from threading import Event, Thread
     from ag_es import EthernetEs, ES_IP, ES_MAC, KONUK_IP, dhcp_secenekleri, dhcp_yanit
+    from ag_es import dns_a_yanit, ethernet, ipv4, udp
     from pcap_oku import cerceve_oku
     from surec_imaj import imajlar
     e = w/model
@@ -346,6 +347,7 @@ def ag_sina(w, args, model, baglanti=False):
     mac = '52:54:00:68:00:01'
     dur = Event()
     kapali = Event()
+    dns, tcp = [], []
     hata, olay, kesif = [], [], []
     with EthernetEs() as es:
         def hizmet():
@@ -377,6 +379,13 @@ def ag_sina(w, args, model, baglanti=False):
                                 olay.append('t2')
                         if not kapali.is_set():
                             yanit = dhcp_yanit(v, ES_IP, ES_MAC, KONUK_IP, 8, (ES_IP,))
+                    elif v.hedef_port == 53:
+                        dns.append(monotonic())
+                        veri = dns_a_yanit(v.yuk[8:], bytes([198, 51, 100, 17]), 3)
+                        cevap = udp(ES_IP, KONUK_IP, 53, v.kaynak_port, veri)
+                        yanit = ethernet(v.kaynak, ES_MAC, 2048, ipv4(ES_IP, KONUK_IP, 17, cevap))
+                    elif v.protokol == 6:
+                        tcp.append(v)
                     else:
                         yanit = es.yanit(ham)
                     if yanit:
@@ -396,6 +405,8 @@ def ag_sina(w, args, model, baglanti=False):
 
                 wait_for(p, lambda: kira() == 3, seconds=15)
                 assert b'AG DURUM bagli' in komut(c, 'ag durum')
+                if baglanti:
+                    return kesinti(c, kira, olay, dns, es, mac, tcp)
                 wait_for(p, lambda: 't1' in olay and kira() == 3, seconds=10)
                 kapali.set()
                 wait_for(p, lambda: len(kesif) >= 3, seconds=20)
@@ -422,7 +433,47 @@ def kira(w, args):
         ag_sina(w, args, model)
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat, 'kira': kira}
+def baglanti(w, args):
+    for model in ('e1000', 'virtio-net-pci'):
+        ag_sina(w, args, model, baglanti=True)
+
+
+def kesinti(c, kira, olay, dns, es, mac, tcp):
+    from ag_es import TcpEs
+    from time import monotonic
+    q, p = c.q, c.p
+
+    def cozum():
+        yanit = komut(c, 'cozumle ornek.test')
+        assert b'198.51.100.17' in yanit, yanit
+
+    cozum()
+    cozum()
+    assert len(dns) == 1, dns
+    wait_for(p, lambda: monotonic() > dns[0]+3.1, seconds=6)
+    cozum()
+    assert len(dns) == 2
+    assert b'TCP sessiz' in komut(c, 'ag tcp sessiz')
+    bag = TcpEs(es, bytes.fromhex(mac.replace(':', '')))
+    bag.yolla(22000, 9001, 914, 0, 2)
+    syn = wait_for(p, lambda: tcp[0] if tcp else None)
+    assert syn.bayrak == 18
+    bag.yolla(22000, 9001, 915, (syn.sira+1) % 2**32, 16)
+    once = c.sayi('ag_tcp_rst')
+    sayi = olay.count('ack')
+    q.call('set_link', {'name': 'nic', 'up': False})
+    wait_for(p, lambda: kira() == 0 and c.sayi('ag_tcp_rst') == once+1, seconds=5)
+    sonuc = komut(c, 'ag durum')
+    assert b'AG DURUM baglantisiz' in sonuc and b'ip 0.0.0.0' in sonuc, sonuc
+    assert c.sayi('ag_dns_on_son') == 0
+    q.call('set_link', {'name': 'nic', 'up': True})
+    wait_for(p, lambda: kira() == 3 and olay.count('ack') > sayi, seconds=12)
+    assert b'AG DURUM bagli' in komut(c, 'ag durum')
+    cozum()
+    assert len(dns) == 3
+
+
+ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat, 'kira': kira, 'baglanti': baglanti}
 
 
 def main():

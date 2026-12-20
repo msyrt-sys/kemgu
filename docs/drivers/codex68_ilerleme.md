@@ -24,3 +24,4 @@ Dalga 41 kurulum tabanı C ve self-host geçti.
 - **7** · `sistem durum` her iki derleyicide QMP ve konuk sayaçlarıyla eşleşti. Tepe değer komut sınırlarında örneklenir. Boş sayfayı bir artıran mutasyon yakalandı.
 - **8** · `sistem saat` iki derleyicide ilk örnek, süre farkı ve HPET yokluğu denetimlerini geçti. RTC düzeltmesine 1000 ms ekleyince hesap tutmadı. NTP ve saat yazımı yok.
 - **9** · e1000 ve VirtIO, C ve self-host ile T1 tekil, T2 yayın, sürenin dolması, yaklaşık 1 ve 2 sn keşif aralığı ve yeni ACK görüldü. Süre bitiminde adres silinmeyince 192.0.2.2 kaldı, kâhin reddetti.
+- **10** · İki sürücü ve iki derleyicide kablo kesilince TCP hata sayısı arttı, IP ve DNS önbelleği boşaldı. Bağlantı dönünce yeni kira ve DNS yanıtı geldi. TTL deneyi de geçti. VirtIO izlemden çıkarılınca 5 sn zaman aşımı oluştu.

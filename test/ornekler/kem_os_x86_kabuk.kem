@@ -3484,14 +3484,17 @@ küresel değişken ag_son_link: tam32 = 0;
 küresel değişken ag_link_zamani: tam64 = 0;
 işlev ag_pci_link() {
     güvensiz {
-        eğer ((ag_model<1 veya ag_model>3) ve ag_model!=8) veya ag_bar==0 veya ag_l5==0 { ver; }
+        eğer ((ag_model<1 veya ag_model>4) ve ag_model!=8) veya ag_bar==0 veya ag_l5==0 { ver; }
         değişken simdi: tam64=ag_us();
         eğer simdi<ag_link_zamani { ver; }
         ag_link_zamani=simdi+100000;
         değişken link: tam32=ag_link() olarak tam32;
         eğer ag_son_link!=0 ve ag_son_link!=link+1 {
             eğer ag_otomatik_adres { ag_ecm_adres(link!=0); }
-            değilse eğer ag_model>=2 ve link==0 { ag_dis_tcp_kapat(); }
+            değilse eğer link==0 {
+                ag_adres_kuyrugunu_bosalt();
+                ag_dis_tcp_kapat();
+            }
         }
         ag_son_link=link+1;
     }
