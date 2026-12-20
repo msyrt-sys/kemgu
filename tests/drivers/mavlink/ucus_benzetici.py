@@ -1,0 +1,119 @@
+"""Yalnız yerel seri soket. Okuma istekleri dışında komut kabul etmez."""
+import re
+import select
+import struct
+import time
+from pathlib import Path
+import os
+import sys
+
+from kahin import paket, bekle, calisma_dizini, derle, yardimci, al, oku, sar, kg, oturum
+from yer import istasyon, HAZIR
+from qemu66 import cekirdek_derle, CEKIRDEK
+
+
+class Ucus:
+    def __init__(self, k):
+        self.k = k
+        self.giden = []
+        self.gelen = []
+        self.adim = 0
+
+    def yolla(self, f, no, veri):
+        b = paket(no, veri, len(self.giden))
+        self.giden.append(b)
+        f.sendall(b)
+
+    def tik(self, f):
+        # Zaman tabanı 100 ms. Her onuncu örnekle bir kalp atışı.
+        if self.adim % 10 == 0:
+            self.yolla(f, 0, struct.pack('<IBBBBB', 0, 2, 3, 0, 3, 3))
+        self.yolla(f, 30, struct.pack('<I6f', self.adim*100, .5, -1, .25, 0, 0, 0))
+        self.adim += 1
+
+    def yanit(self, f):
+        bas = al(f, 10)
+        assert bas[:1] == b'\xfd' and bas[2] == 1, 'İmzasız veya bozuk komut'
+        b = bas + al(f, bas[1]+15)
+        an = int.from_bytes(b[-12:-6], 'little')
+        assert abs(time.time()-1420070400-an/100000) < 60
+        y = struct.pack('<7fHBBB', 30, 0, 0, 0, 0, 0, 0, 512, 1, 1, 0)
+        assert b == paket(76, y, 0, 255, 190, self.k, an), 'Beklenmeyen uçuş girişi'
+        self.gelen.append(b)
+        assert len(self.gelen) == 1, 'Yinelenen istek'
+        self.yolla(f, 77, struct.pack('<HB', 512, 0))
+
+
+def zincir(w, imaj, izle):
+    psk, k = os.urandom(48), os.urandom(32)
+    dosya = {'hat.psk': psk, 'mav.key': k}
+    ucus = Ucus(k)
+    with istasyon(w, dosya) as (x, sol, xl, _), yardimci(w, imaj, dosya) as (f, sag, a, log, _):
+        x.sendall(b'mavlink izle --ham\r' if izle else b'mavlink komut 512 30\r')
+        bekle(x, xl, b'MAV UART HAZIR', 15)
+        ilk = oku(sol)
+        sag.sendall(sar(ilk))
+        son = oku(sag)
+        sol.sendall(sar(son))
+        kok = oturum(psk, ilk[20:], son[20:])
+        basla = None
+        bitis = time.monotonic()+35
+        sonlandi = False
+        kayit = bytearray()
+        tel = []
+        while HAZIR not in kayit or not sonlandi:
+            simdi = time.monotonic()
+            assert simdi < bitis, ('Zincir zaman aşımı', len(tel), kayit[-120:])
+            sure = bitis-simdi
+            if izle and basla is not None and ucus.adim < 50:
+                siradaki = basla + ucus.adim/10
+                if simdi >= siradaki:
+                    ucus.tik(f)
+                    continue
+                sure = min(sure, siradaki-simdi)
+            for s in select.select([sol, sag, f, x], [], [], sure)[0]:
+                if s == f:
+                    ucus.yanit(f)
+                elif s == x:
+                    b = x.recv(8192)
+                    assert b
+                    xl.write(b)
+                    kayit.extend(b)
+                elif s == sol:
+                    t = oku(sol)
+                    sag.sendall(sar(t))
+                    no = int.from_bytes(t[24:32], 'little')
+                    if t == kg(psk, kok, 0, 1, no, b'MVSON'):
+                        sonlandi = True
+                else:
+                    t = oku(sag)
+                    no = int.from_bytes(t[24:32], 'little')
+                    if t[5] == 1:
+                        assert t == kg(psk, kok, 1, 1, no, b'MVCAN')
+                        if basla is None:
+                            basla = time.monotonic()
+                    else:
+                        assert t == kg(psk, kok, 1, 2, no, ucus.giden[len(tel)])
+                        tel.append(t)
+                    sol.sendall(sar(t))
+        rapor = bekle(a, log, b'kemgu> ', 15)
+        assert len(tel) == len(ucus.giden)
+        if izle:
+            ham = [bytes(map(int, satir.split())) for satir in re.findall(rb'MAV HAM ([0-9 ]+)', kayit)]
+            assert ham == ucus.giden and len(ham) == 55, (len(ham), len(tel))
+            assert kayit.count(b'HEARTBEAT 1 1') == 5
+            assert kayit.count(b'ATTITUDE mrad 500 -1000 250 1 1') == 50
+            assert not ucus.gelen and b'MAV iletim ret 0 0' in rapor
+        else:
+            assert len(ucus.gelen) == 1 and b'COMMAND_ACK 512 0 1 1' in kayit
+            assert b'MAV iletim ret 1 0' in rapor
+        print('ZİNCİR OK', len(tel), 'telemetri,', len(ucus.gelen), 'istek', flush=True)
+
+
+if __name__ == '__main__':
+    with calisma_dizini('z69-') as td:
+        w = Path(td)
+        cekirdek_derle(w, sys.argv[1], CEKIRDEK)
+        imaj = derle(w/'arm', Path(sys.argv[1]), Path('build/kem_os_comb.kem'))
+        for izle in (False, True):
+            zincir(w, imaj, izle)

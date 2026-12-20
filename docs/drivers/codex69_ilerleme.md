@@ -54,3 +54,10 @@ batarya ve kaçış karakterlerinden arındırılmış durum özeti. Denetim
 karakteri alt sınırını indirince rc=6. Kullanıcı talimatı gereği ara
 tam takım bölüm 10 sonrasında.
 Seçici 11 hedef, rc=0 · 04.56
+
+## 8. İki konuk ve benzetici
+
+x86 COM2 ↔ ARM seri kartı ↔ Python. Her derleyicide beş HEARTBEAT,
+50 ATTITUDE, ayrı deneyde bir imzalı COMMAND_LONG ve bir COMMAND_ACK.
+Benzetici her 11 adımda bir kalp atışı çıkarınca zaman dizisi denetimi
+AssertionError ile kırıldı.
