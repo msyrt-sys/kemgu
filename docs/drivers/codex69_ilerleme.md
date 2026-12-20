@@ -53,3 +53,4 @@ COM2 üzerinden istek ve COMMAND_ACK, ham izleme ve tutum, konum,
 batarya ve kaçış karakterlerinden arındırılmış durum özeti. Denetim
 karakteri alt sınırını indirince rc=6. Kullanıcı talimatı gereği ara
 tam takım bölüm 10 sonrasında.
+Seçici 11 hedef, rc=0 · 04.56
