@@ -65,10 +65,11 @@ runtime/kem_ag_arm.kem	calistir_kem_os_arm_ag calistir_arm_ag_yalitim calistir_a
 runtime/mimari/arm64/kem_vfs_hw.kem	calistir_kem_os_arm_ag calistir_arm_fat_kabuk calistir_arm_fd
 tools/gizli/*	calistir_kripto_kosum calistir_chatgpt_kopru
 drivers/kripto/chacha20_poly1305.kem	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
-drivers/kripto/keccak.kem	calistir_chatgpt_kopru calistir_u045_tavan
-drivers/kripto/x25519.kem	calistir_chatgpt_kopru calistir_u045_tavan
-drivers/kripto/ml_*.kem	calistir_chatgpt_kopru calistir_u045_tavan
-tests/drivers/d70/*	calistir_chatgpt_kopru calistir_u045_tavan
+drivers/kripto/keccak.kem	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
+drivers/kripto/x25519.kem	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
+drivers/kripto/ml_*.kem	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
+tests/drivers/d70/iki.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
+tests/drivers/d70/*	calistir_kripto_kosum calistir_chatgpt_kopru calistir_u045_tavan
 tests/drivers/ag/keccak_test.kem	calistir_chatgpt_kopru calistir_u045_tavan
 tests/drivers/ag/pq*_test.kem	calistir_chatgpt_kopru calistir_u045_tavan
 tests/drivers/Makefile.drivers	calistir_chatgpt_kopru calistir_kapi_secici

@@ -2,6 +2,8 @@
 import hashlib
 import os
 import threading
+import re
+import shutil
 from pathlib import Path
 import random
 import subprocess
@@ -10,6 +12,8 @@ import tempfile
 
 KOK = Path(__file__).resolve().parents[3]
 D = Path(__file__).resolve().parent
+KAYNAKLAR = {p.stem: p.resolve() for p in Path("tests/drivers/d70").glob("*.kem")}
+EK = ".exe" if os.name == "nt" else ""
 
 
 def kos(*args, **kw):
@@ -136,7 +140,7 @@ def el_sikisma(p, veri):
     # Aynı JDK oturumunda iki derleyicinin bütün giden baytlarını karşılaştır.
     def gonder(g, n):
         (p/"vektor").write_text(g.hex(), encoding="ascii")
-        a, b = [bytes(map(int, kos(p/d, cwd=p).splitlines())) for d in ("kemgu", "codegen")]
+        a, b = [bytes(map(int, kos(p/(d+EK), cwd=p).splitlines())) for d in ("kemgu", "codegen")]
         assert a == b and len(a) == n
         return a
 
@@ -168,19 +172,19 @@ def dene(ad, uret):
         p = Path(td)
         veri = list(uret())
         (p/"vektor").write_text(b"".join(veri).hex(), encoding="ascii")
-        kaynak = D / (ad+".kem")
+        kaynak = KAYNAKLAR[ad]
         cikti = []
         for der in ["kemgu", "codegen"]:
-            yol = KOK/"build"/der
+            yol = KOK/"build"/(der+EK)
             kontrol = kos(yol, "--check", kaynak)
             if der == "codegen" and kontrol.strip() != b"OK":
                 raise ValueError(kontrol)
             ir = kos(yol, "--llvm", kaynak)
             kos("clang", "-O2", "-Wno-override-module", "-x", "ir", "-", "-x", "none",
                 KOK/"build/kdl_runtime.o", KOK/"build/kdl_runtime_mmio.o",
-                "-o", p/der, input=ir)
+                "-o", p/(der+EK), input=ir)
             if ad != "jdk":
-                cikti.append(kos(p/der, cwd=p))
+                cikti.append(kos(p/(der+EK), cwd=p))
         if ad == "jdk":
             return el_sikisma(p, veri[0])
         assert cikti[0] == cikti[1]
@@ -189,5 +193,15 @@ def dene(ad, uret):
 
 if __name__ == "__main__":
     deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem, "dsa": dsa, "jdk": jdk}
-    for ad in sys.argv[1:] or deney:
+    secim = sys.argv[1:] or deney
+    if secim == ["--takim"]:
+        # JDK 25 bulunmayan CI koşucuları. Açık dalga hedefi her kâhini ister.
+        surum = kos("java", "-version", stderr=subprocess.STDOUT) if shutil.which("java") else b""
+        es = re.search(rb'version "(\d+)', surum)
+        if es and int(es[1]) >= 25:
+            secim = deney
+        else:
+            print("ATLANDI Dalga 70 JDK kâhinleri, Java 25 gerekli")
+            secim = ["polinom"]
+    for ad in secim:
         dene(ad, deney[ad])
