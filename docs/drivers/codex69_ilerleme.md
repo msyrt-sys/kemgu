@@ -30,3 +30,4 @@ Seçici 6 hedef, rc=0 · 04.17
 COBS, uzunluk, taşma, sıfırlı yük, kayıp, bozulma, geç gönderim ve
 kopya testleri. Kısa bildirilen boyu kabul etmek rc=3 verdi. C69-001
 ve 57600 bit/sn maliyet hesabı kaydedildi.
+Seçici 6 hedef, rc=0 · 04.26
