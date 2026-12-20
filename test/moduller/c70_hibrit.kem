@@ -1,0 +1,3 @@
+// [C70-002] fikstür: AYNI ADLI ama farklı imzalı `ikiz`i BAŞKA modülden (c70_egri2) içe aktarır.
+kullan c70_egri2::{ ikiz };
+genel işlev hibrit_hesap() -> tam64 { ver ikiz(10) olarak tam64; }

@@ -1,0 +1,42 @@
+// Komut yönünde yalnız iki salt okunur istek biçimi kabul edilir.
+// Başka bir MAV_CMD, yayın hedefi veya ek parametre taşınmaz.
+kullan drivers::mavlink::cerceve::{ mv_no };
+kullan drivers::mavlink::mesaj::{ mv_yuk };
+kullan drivers::mavlink::imza::{ MvPencere, mv_dogrula };
+kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32 };
+
+genel işlev mv_telemetri(no: tam32) -> mantıksal {
+    ver no==0 veya no==1 veya no==22 veya no==24 veya no==30 veya no==33 veya
+        no==77 veya no==147 veya no==253;
+}
+
+// MAV_CMD_REQUEST_MESSAGE param1, IEEE 754 tek duyarlık.
+genel işlev mv_istek_kodu(no: tam32) -> tam64 {
+    eğer no==0 { ver 0; }
+    eğer no==1 { ver 1065353216; }
+    eğer no==24 { ver 1103101952; }
+    eğer no==30 { ver 1106247680; }
+    eğer no==33 { ver 1107558400; }
+    eğer no==147 { ver 1125318656; }
+    ver -1;
+}
+
+genel işlev mv_izin(b: Dizi<dtam8>, sistem: tam32, birim: tam32) -> mantıksal {
+    değişken y: Dizi<dtam8> =mv_yuk(b);
+    eğer sistem<1 veya birim<1 veya dizi_boyut(y)==0 { ver yanlış; }
+    eğer mv_no(b)==21 { ver oku_u8(y,0)==sistem ve oku_u8(y,1)==birim; }
+    eğer mv_no(b)!=76 veya oku_le16(y,28)!=512 veya oku_u8(y,30)!=sistem veya
+        oku_u8(y,31)!=birim veya y[32]!=0 { ver yanlış; }
+    değişken i: tam32=4;
+    iken i<28 { eğer y[i]!=0 { ver yanlış; } i=i+1; }
+    değişken kod: tam64=oku_le32(y,0);
+    değişken liste: Dizi<tam32> =[0,1,24,30,33,147];
+    için no: liste { eğer kod==mv_istek_kodu(no) { ver doğru; } }
+    ver yanlış;
+}
+
+// Dış KG doğrulaması çağıranda tamamlanır. İmza ve izin denetimleri bağımsızdır.
+genel işlev mv_ilet(w: &değişken MvPencere, b: Dizi<dtam8>, k: Dizi<sabitsüre<dtam8>>,
+                   an: tam64, sistem: tam32, birim: tam32) -> mantıksal {
+    ver mv_izin(b,sistem,birim) ve mv_dogrula(w,b,k,an);
+}

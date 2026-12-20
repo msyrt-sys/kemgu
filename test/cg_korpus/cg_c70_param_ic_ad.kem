@@ -1,0 +1,17 @@
+// [C70-001] Kullanıcı parametresi üreticinin kendi adlı IR parametreleriyle (`%rho` bölge, `%env` kapanış ortamı)
+// aynı adı taşıyınca C derleyici `define @f(ptr %rho, ptr %rho)` üretiyordu (geçersiz IR; self doğruydu).
+// Ayırt edici şekiller: dizi parametresi `rho` (bölge parametresi olan işlev), kapanışta `env` ve `rho`
+// parametreleri, yakalanan değişken (ortam yüklemesi `%env` üzerinden), Türkçe adlı kapanış parametresi (self
+// tırnaksız `%böl` yazıyordu). Beklenen çıkış: 3 + 40 + 7 + 2 = 52.
+işlev ilk(rho: Dizi<dtam8>) -> tam32 { ver dizi_boyut(rho) olarak tam32; }
+işlev env_al(env: tam32, rho: tam32) -> tam32 { ver env * 10 + rho; }
+// Dizi lambdasız bir işlevde: self lambda içeren işlevde tüm dizileri toptan çağıran bölgesine yollar (C kanıta bakar;
+// bölge operandı paritesi bu şekli ayrıca ölçer — bkz. LOOP C70-003). Bu dosya yalnız parametre adlarını sınar.
+işlev dizi_olc() -> tam32 { değişken b: Dizi<dtam8> = [1, 2, 3]; ver ilk(b); }
+işlev main() -> tam32 {
+    değişken ek: tam32 = 4;
+    değişken f: işlev(tam32, tam32) -> tam32 = |env: tam32, rho: tam32| env * 10 + rho + ek - ek;
+    değişken g: işlev(tam32) -> tam32 = |env: tam32| env + ek;
+    değişken h: işlev(tam32) -> tam32 = |böl: tam32| böl / 2;
+    ver dizi_olc() + f(env_al(0, 4), 0) + g(3) + h(4);
+}
