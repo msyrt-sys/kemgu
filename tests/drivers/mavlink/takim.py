@@ -4,6 +4,7 @@ from pathlib import Path
 from kahin import calisma_dizini, derle, sinama
 from qemu66 import cekirdek_derle, CEKIRDEK
 from yer import komut
+from otp import tuket, cift
 from ucus_benzetici import zincir
 
 with calisma_dizini('mav69-') as td:
@@ -14,3 +15,6 @@ with calisma_dizini('mav69-') as td:
     komut(w)
     for izle in (False, True):
         zincir(w, imaj, izle)
+        zincir(w, imaj, izle, bozuk=True)
+    tuket(w, imaj)
+    cift(w, imaj)

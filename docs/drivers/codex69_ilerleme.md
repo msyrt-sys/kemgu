@@ -62,3 +62,13 @@ x86 COM2 ↔ ARM seri kartı ↔ Python. Her derleyicide beş HEARTBEAT,
 Benzetici her 11 adımda bir kalp atışı çıkarınca zaman dizisi denetimi
 AssertionError ile kırıldı.
 Seçici 6 hedef, rc=0 · 05.06
+
+## 9. Kayıp ve tükenme
+
+Her derleyicide 60 telemetri paketinin 3'ü kayıp, 1'inde bit hatası.
+Doğrulanmış teslim 56/60 (%93,33), fazladan komut 0. İki yönün kalan
+37'şer baytı tüketildiğinde iletim durdu. Konak FAT okuması imleçleri
+ve sıfırları doğruladı. Normal OTP istek ve yanıtı iki diskte ölçüldü.
+İlk ölçümde FAT okuyucusuna kısa ad GIZLI küçük harfle verildi, düzeltildi.
+İmza doğrulaması atlanınca QEMU uçuş hattındaki karşılaştırma, imza
+sonucu göz ardı edilince birim deneyi kırıldı.

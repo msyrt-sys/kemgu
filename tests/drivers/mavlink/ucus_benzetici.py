@@ -44,7 +44,7 @@ class Ucus:
         self.yolla(f, 77, struct.pack('<HB', 512, 0))
 
 
-def zincir(w, imaj, izle):
+def zincir(w, imaj, izle, bozuk=False):
     psk, k = os.urandom(48), os.urandom(32)
     dosya = {'hat.psk': psk, 'mav.key': k}
     ucus = Ucus(k)
@@ -65,7 +65,7 @@ def zincir(w, imaj, izle):
             simdi = time.monotonic()
             assert simdi < bitis, ('Zincir zaman aşımı', len(tel), kayit[-120:])
             sure = bitis-simdi
-            if izle and basla is not None and ucus.adim < 50:
+            if izle and basla is not None and ucus.adim < (54 if bozuk else 50):
                 siradaki = basla + ucus.adim/10
                 if simdi >= siradaki:
                     ucus.tik(f)
@@ -81,6 +81,9 @@ def zincir(w, imaj, izle):
                     kayit.extend(b)
                 elif s == sol:
                     t = oku(sol)
+                    if bozuk and t[5] == 3:
+                        # Bozuk etiket ve geçerli kaydın kopyası arasında yalnız bir teslim.
+                        sag.sendall(sar(t[:-1]+bytes([t[-1]^1])) + sar(t))
                     sag.sendall(sar(t))
                     no = int.from_bytes(t[24:32], 'little')
                     if t == kg(psk, kok, 0, 1, no, b'MVSON'):
@@ -95,18 +98,30 @@ def zincir(w, imaj, izle):
                     else:
                         assert t == kg(psk, kok, 1, 2, no, ucus.giden[len(tel)])
                         tel.append(t)
+                        if bozuk and izle:
+                            if len(tel) in (10, 30, 50):
+                                continue
+                            if len(tel) == 21:
+                                t = t[:-1]+bytes([t[-1]^1])
                     sol.sendall(sar(t))
         rapor = bekle(a, log, b'kemgu> ', 15)
         assert len(tel) == len(ucus.giden)
         if izle:
             ham = [bytes(map(int, satir.split())) for satir in re.findall(rb'MAV HAM ([0-9 ]+)', kayit)]
-            assert ham == ucus.giden and len(ham) == 55, (len(ham), len(tel))
-            assert kayit.count(b'HEARTBEAT 1 1') == 5
-            assert kayit.count(b'ATTITUDE mrad 500 -1000 250 1 1') == 50
+            if bozuk:
+                assert len(tel) == 60 and len(ham) == 56
+                assert ham == [b for i, b in enumerate(ucus.giden, 1) if i not in (10, 21, 30, 50)]
+                assert b'MAV iletim ret 56 1' in kayit
+                print('60 kayıtta 3 kayıp ve 1 bit hatası, doğrulanmış teslim 56/60 = %93,33')
+            else:
+                assert ham == ucus.giden and len(ham) == 55, (len(ham), len(tel))
+                assert kayit.count(b'HEARTBEAT 1 1') == 5
+                assert kayit.count(b'ATTITUDE mrad 500 -1000 250 1 1') == 50
             assert not ucus.gelen and b'MAV iletim ret 0 0' in rapor
         else:
             assert len(ucus.gelen) == 1 and b'COMMAND_ACK 512 0 1 1' in kayit
-            assert b'MAV iletim ret 1 0' in rapor
+            assert (b'MAV iletim ret 1 2' if bozuk else b'MAV iletim ret 1 0') in rapor
+            assert not select.select([f], [], [], .15)[0], 'Uçuş hattında fazladan bayt'
         print('ZİNCİR OK', len(tel), 'telemetri,', len(ucus.gelen), 'istek', flush=True)
 
 
