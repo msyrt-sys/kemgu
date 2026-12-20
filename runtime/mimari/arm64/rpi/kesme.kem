@@ -1,0 +1,57 @@
+küresel değişken pi_gicc: tam64 = 0;
+küresel değişken pi_dilim: tam64 = 0;
+
+// Pi 3'te yerel CNTV, Pi 4'te PPI 27. Kesmede tahsis, bekleme ve seri çıktı yok.
+gerçekzamanlı çıplak işlev pi_kesme() {
+    güvensiz { satıriçi_asm { mimari: arm64 çevrim:2048 şablon: r#"cbz $0, 2f
+ldr w9, [$0, #12]
+and w10, w9, #1023
+cmp w10, #27
+b.eq 3f
+cmp w10, #1020
+b.lo 4f
+b 5f
+2:
+mov x10, #0x40000000
+ldr w10, [x10, #0x60]
+tbz w10, #3, 5f
+3:
+msr cntv_tval_el0, $1
+isb
+mov x10, #0x200000
+ldr x11, [x10, #0x180]
+add x11, x11, #1
+str x11, [x10, #0x180]
+cbz $0, 5f
+4:
+str w9, [$0, #16]
+5:"# girdi("r",pi_gicc) girdi("r",pi_dilim) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{memory}") } }
+}
+
+çıplak işlev pi_zaman(d: tam64, kart: tam32) -> mantıksal {
+    eğer kdtb_uyumlu_ara(d,"arm,armv8-timer") == 0 { ver yanlış; }
+    eğer kart == 4 {
+        eğer değil pi_gic_kur(d) { ver yanlış; }
+        pi_gicc = kgic_cpu;
+    } değilse {
+        değişken yerel: tam64 = rpi_aygit(d,"brcm,bcm2836-l1-intc");
+        değişken arm: tam64 = rpi_aygit(d,"brcm,bcm2835-armctrl-ic");
+        eğer yerel != 0x40000000 veya arm != 0x3f00b200 { ver yanlış; }
+        // VideoCore çevre kesmelerini maskele. Yalnız BSP sanal sayacı etkin.
+        kdl_mmio_yaz32(arm+28,-1);
+        kdl_mmio_yaz32(arm+32,-1);
+        kdl_mmio_yaz32(arm+36,255);
+        kdl_mmio_yaz32(yerel+64,8);
+    }
+    kdtb_y64(0x200180,0);
+    pi_dilim = pi_frekans()/100;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp x9, pi_vektor
+add x9, x9, :lo12:pi_vektor
+msr vbar_el1, x9
+msr cntv_tval_el0, $0
+mov x9, #1
+msr cntv_ctl_el0, x9
+isb
+msr daifclr, #2"# girdi("r",pi_dilim) bozulan("~{x9}") bozulan("~{memory}") } }
+    ver doğru;
+}

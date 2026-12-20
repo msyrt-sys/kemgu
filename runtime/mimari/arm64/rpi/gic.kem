@@ -1,0 +1,9 @@
+// MMU kapalı başlatmada adresler fiziksel. virt'in sayfa tablosu denetimi
+// bu aşamada kullanılamaz. GICv2 PPI ve CPU ayarlarını ortak sürücü yapar.
+çıplak işlev pi_gic_kur(d: tam64) -> mantıksal {
+    kgic_dist = kdtb_gic_dist(d);
+    kgic_cpu = kdtb_gic_cpu(d);
+    eğer kgic_dist != 0xff841000 veya kgic_cpu != 0xff842000 { ver yanlış; }
+    kgic_yaz32(kgic_dist,1);
+    ver kgic_v2_yerel_kur();
+}
