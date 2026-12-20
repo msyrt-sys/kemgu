@@ -28,7 +28,7 @@ python3 tools/kapi/kapi_secici.py --dosya drivers/nvme/komut.kem
 
 İlk komut seçilen kapıları on işçiyle çalıştırır. Python komutları her dosya için eşleşen kuralı ve seçimi yazdırır. Çalışma ağacındaki ve indeksteki değişiklikler ile izlenmeyen dosyalar dahildir. Yeniden adlandırmanın hem eski hem yeni yolu değerlendirilir. Temiz ağaçta kapı çalışmaz. Bilinmeyen bir yol, derleyici, runtime C kodu, Makefile, boot veya linker değişikliği tam takımı seçer.
 
-Sabit bildirimler `test/kapi_haritasi.tsv` içindedir. Üretilen sürücü satırları `tools/kapi/surucu_kapilari.tsv` dosyasından okunur ve `python3 tools/kapi/kapi_haritasi.py --yaz` ile yenilenir. Genel belgeler iki belge kapısını çalıştırır. ABI, gramer ve dil kartı için ilgili tüketici kapıları da seçilir. Sürücü alanları Make tarifleri, harness girdileri ve geçişli KEMGU içe aktarmalarından üretilir. Örneğin tek başına sim sürücüsü köprü kapısını, x86 kabuğuna giren bir ağ modülü ise kabuğu kullanan çok sayıda QEMU kapısını seçer. Sürücü tablosu güncel kaynaklarla uyuşmazsa seçici tam takıma döner.
+Sabit bildirimler `test/kapi_haritasi.d/*.tsv` dosyalarındadır. Dosya adı ve satır sırasına göre ilk eşleşme kazanır. Yinelenen desen iki konumuyla birlikte hata verir. Üretilen sürücü satırları `tools/kapi/surucu_kapilari.tsv` dosyasından okunur ve `python3 tools/kapi/kapi_haritasi.py --yaz` ile yenilenir. Genel belgeler iki belge kapısını çalıştırır. ABI, gramer ve dil kartı için ilgili tüketici kapıları da seçilir. Sürücü alanları Make tarifleri, harness girdileri ve geçişli KEMGU içe aktarmalarından üretilir. Örneğin tek başına sim sürücüsü köprü kapısını, x86 kabuğuna giren bir ağ modülü ise kabuğu kullanan çok sayıda QEMU kapısını seçer. Sürücü tablosu güncel kaynaklarla uyuşmazsa seçici tam takıma döner.
 
 ```sh
 python3 tools/kapi/kapi_haritasi.py --yaz
@@ -37,6 +37,26 @@ python3 tools/kapi/secici_gecmisi.py --adet 30
 ```
 
 Son komut belirtilen commit'lerin kendi kaynaklarını ve Make hedeflerini kullanır. Birleştirme commit'lerinde fark ilk ebeveyne göredir. Ortak harness içindeki koşullu kaynaklar fazladan kapı seçebilir.
+
+## Üretilen dosyaları yenileme
+
+`tools/kapi/uretilenler.tsv` her çıktının üreticisini ve girdilerini listeler. Kaynak değişikliğinden sonra depo kökünde çalıştırın.
+
+```sh
+make uretilenler_yenile
+make calistir_uretilenler calistir_tarif_tasinabilir
+```
+
+İlk komut değişen türevleri yazar. İkinci komut güncelliği ve tariflerdeki sabit POSIX yollarını denetler. Yeni tarifler `tests/drivers/mk/` altından yüklenir. [Birleşme adımları](../docs/drivers/dalga71_birlesim.md) Git sürücüsü önerisini ve çift desenlerin nasıl çözüleceğini açıklar.
+
+## Yük altında süre karşılaştırması
+
+```sh
+python3 tools/kapi/yuk_raporu.py build/zaman.tsv
+python3 tools/kapi/yuk_raporu.py --taban build/onceki.tsv build/zaman.tsv
+```
+
+İlk komut yerel medyanları kullanır. İkincisi önceden saklanmış bir ölçümü taban alır. Araç `test/olcum/zaman.tsv` biçimini ve beş sütunlu sınıflı kayıtları okur. Başarısız ölçümler medyana katılmaz. Kilit günlüğü varsa koşumun başlangıcını aynı dizindeki son beş dakikada alınan kilitle eşleştirir. Kuyrukta geçen süreyi ayrı verir. Bir dalın kuyrukta olması o sırada QEMU çalıştırdığını göstermez.
 
 ## Çekirdek önbelleği
 

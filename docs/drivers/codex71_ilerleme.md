@@ -80,3 +80,14 @@ yakaladı. Tek 256 MiB konuk kaydı eklenince test-dalga71 rc=0. Lint ve
 paylaşım denetimi geçti, 1.792 kayıtta çakışma yok.
 Dalga 63 WAV ve Dalga 55 cAVS iki derleyicide de geçti. Taban 3174b876,
 Makefile'ın tam takım isteği 2. bölümdeki yöntemle ertelendi, 12 ara kapı rc=0.
+
+## 10. Teslim hazırlığı
+
+İlk birleşme denetiminde origin/main 7da72351. Görev dosyası 22941a25 korundu.
+Kapsam denetiminde hem görev tabanı hem PR farkı incelendi. Yasak alanlarda
+değişiklik yok. Belge ve komut örnekleri için [birleşme adımları](dalga71_birlesim.md).
+
+## Ek havuz
+
+Entegrasyon betiğine eklenecek çağrı, durma koşulları, çakışma sonrası denetim
+ve isteğe bağlı nitelikler belgelendi. Entegrasyon betiği değiştirilmedi.
