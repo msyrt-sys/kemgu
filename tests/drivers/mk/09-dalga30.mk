@@ -12,14 +12,14 @@ calistir_dalga30_arm6:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga30_arm6
 
 _calistir_dalga30_arm6: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/dalga30_arm6_kahin.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga30_arm6_kahin.py
 
 .PHONY: calistir_dalga30_armmedya _calistir_dalga30_armmedya
 calistir_dalga30_armmedya:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga30_armmedya
 
 _calistir_dalga30_armmedya: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/dalga30_armmedya_kahin.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga30_armmedya_kahin.py
 
 .PHONY: test_dalga30 _test_dalga30 _test_dalga30_x86 _test_dalga30_birim
 test_dalga30:

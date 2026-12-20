@@ -34,7 +34,7 @@ _calistir_dalga27_arm_fat32: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 calistir_dalga27_arm_nvme:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_arm_nvme
 _calistir_dalga27_arm_nvme: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/arm_nvme_kahin.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/arm_nvme_kahin.py
 
 .PHONY: calistir_dalga27_acilis _calistir_dalga27_acilis
 calistir_dalga27_acilis:
@@ -52,4 +52,4 @@ _calistir_dalga27_acilis_ekran: $(X86_KAHIN_ON)
 calistir_dalga27_arm_ag:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_arm_ag
 _calistir_dalga27_arm_ag: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/dalga27_arm_ag_kahin.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga27_arm_ag_kahin.py

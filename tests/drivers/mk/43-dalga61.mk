@@ -19,7 +19,7 @@ dalga61-qemu dalga61-ek:
 _dalga61-qemu: DALGA61_QEMU := stil gonder alan resim cerez gezin
 _dalga61-ek: DALGA61_QEMU := yazi genis yer bozuk
 _dalga61-qemu _dalga61-ek: $(X86_KAHIN_ON)
-	@for kip in $(DALGA61_QEMU); do for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga61.py build/$$d $$kip || exit $$?; done; done
+	@for kip in $(DALGA61_QEMU); do for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/dalga61.py build/$$d $$kip || exit $$?; done; done
 
 .PHONY: dalga61-bulanik
 test-dalga61: dalga61-bulanik

@@ -42,7 +42,7 @@ test-drivers: dalga54-arm
 dalga54-arm:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-arm
 _dalga54-arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools python3 -B tests/qemu/dalga54_arm.py
+	@python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga54_arm.py
 
 .PHONY: dalga54-olcum _dalga54-olcum
 dalga54-olcum:

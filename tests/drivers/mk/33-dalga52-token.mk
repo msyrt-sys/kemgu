@@ -13,5 +13,5 @@ dalga52-denetle:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga52-denetle
 
 _dalga52-denetle: $(X86_KAHIN_ON)
-	@PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/kemgu
-	@PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/codegen
+	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk -- tests/qemu/dalga52_duzenle.py build/kemgu
+	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk -- tests/qemu/dalga52_duzenle.py build/codegen

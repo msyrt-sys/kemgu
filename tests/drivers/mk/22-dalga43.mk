@@ -139,10 +139,10 @@ dalga43-etki-olcum:
 
 _dalga43-etki-olcum: $(X86_KAHIN_ON)
 	@mkdir -p build/dalga43
-	@export PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1; \
+	@export PYTHONDONTWRITEBYTECODE=1; \
 	  for d in kemgu$(EXE) codegen$(EXE); do \
 	    w=$$(mktemp -d "build/dalga43/etki-olcum-$$d.XXXXXX") || exit $$?; \
-	    python3 -B tests/qemu/dalga43_etki_olcum.py "$$w" "build/$$d" || exit $$?; \
+	    python3 -B tools/kapi/konak.py x86_64 tests/qemu tools -- tests/qemu/dalga43_etki_olcum.py "$$w" "build/$$d" || exit $$?; \
 	  done
 
 .PHONY: dalga43-kisayol _dalga43-kisayol

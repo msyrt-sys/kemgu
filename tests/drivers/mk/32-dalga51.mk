@@ -90,7 +90,7 @@ dalga51-arm:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga51-arm
 
 _dalga51-arm: calistir_kem_os_arm $(BUILD)/codegen
-	@KEMGU_ARM_HIZ=tcg PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/fs:tools python3 -B tests/qemu/dalga51_arm.py build/dalga51
+	@KEMGU_ARM_HIZ=tcg python3 -B tools/kapi/konak.py aarch64 tests/qemu tests/drivers/disk tests/drivers/fs tools -- tests/qemu/dalga51_arm.py build/dalga51
 
 .PHONY: dalga51-sure _dalga51-sure
 dalga51-sure:

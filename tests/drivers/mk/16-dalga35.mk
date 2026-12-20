@@ -122,14 +122,14 @@ calistir_dalga35_arm_omur:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_arm_omur
 
 _calistir_dalga35_arm_omur: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/dalga35_arm_omur_kahin.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga35_arm_omur_kahin.py
 
 .PHONY: calistir_dalga35_arm_parite _calistir_dalga35_arm_parite
 calistir_dalga35_arm_parite:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga35_arm_parite
 
 _calistir_dalga35_arm_parite: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tests/drivers/fs:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/dalga35_arm_parite_kahin.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tests/drivers/fs tools -- tests/qemu/dalga35_arm_parite_kahin.py
 
 DALGA35_X86_KAPILARI := omur tcp boru dns http bag lfn izle is tab bul gezgin resim zip duzenle
 .PHONY: test_dalga35 _test_dalga35 _test_dalga35_pencere

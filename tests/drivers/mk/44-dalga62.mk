@@ -12,7 +12,7 @@ DALGA62_KIP ?= ayrinti gecmis yuzer odak yon kodlama onar sade olcek hedef kayit
 dalga62-qemu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga62-qemu: $(X86_KAHIN_ON)
-	@for kip in $(DALGA62_KIP); do for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga62.py build/$$d $$kip $(DALGA62_ORNEK) || exit $$?; done; done
+	@for kip in $(DALGA62_KIP); do for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/dalga62.py build/$$d $$kip $(DALGA62_ORNEK) || exit $$?; done; done
 
 .PHONY: dalga62-olcum
 test-dalga62: dalga62-olcum

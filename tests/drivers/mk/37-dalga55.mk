@@ -18,14 +18,14 @@ test-drivers: dalga55-f5
 dalga55-f5:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-f5
 _dalga55-f5: $(X86_KAHIN_ON)
-	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/$$d --f5 || exit $$?; done
+	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk -- tests/qemu/dalga52_duzenle.py build/$$d --f5 || exit $$?; done
 
 .PHONY: dalga55-ornek _dalga55-ornek
 test-drivers: dalga55-ornek
 dalga55-ornek:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-ornek
 _dalga55-ornek: $(X86_KAHIN_ON)
-	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 PYTHONPATH=tests/qemu:tests/drivers/disk python3 -B tests/qemu/dalga52_duzenle.py build/$$d --ornekler || exit $$?; done
+	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk -- tests/qemu/dalga52_duzenle.py build/$$d --ornekler || exit $$?; done
 
 .PHONY: dalga55-cavs _dalga55-cavs
 test-drivers: dalga55-cavs
@@ -33,7 +33,7 @@ dalga55-cavs:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-cavs
 _dalga55-cavs: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/pci/donanim_test.kem
-	@for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tools python3 -B tests/qemu/dalga55_cavs.py build/$$d || exit $$?; done
+	@for d in kemgu codegen; do python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tools -- tests/qemu/dalga55_cavs.py build/$$d || exit $$?; done
 
 .PHONY: dalga55-usb _dalga55-usb
 test-drivers: dalga55-usb

@@ -15,7 +15,7 @@ test-dalga60: dalga60-ekran
 dalga60-ekran:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga60-ekran: $(X86_KAHIN_ON)
-	@for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga60_ekran.py build/$$d || exit $$?; done
+	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/dalga60_ekran.py build/$$d || exit $$?; done
 
 .PHONY: dalga60-ag
 test-dalga60: dalga60-ag
@@ -28,7 +28,7 @@ test-dalga60: dalga60-getir
 dalga60-getir:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga60-getir: $(X86_KAHIN_ON)
-	@for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga60_ag.py build/$$d || exit $$?; done
+	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/dalga60_ag.py build/$$d || exit $$?; done
 
 .PHONY: dalga60-masa _dalga60-masa
 test-dalga60: dalga60-masa
@@ -36,7 +36,7 @@ dalga60-masa:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga60-masa: $(X86_KAHIN_ON)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t2_okuma_test.kem
-	@for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/dalga60_ag.py build/$$d masa || exit $$?; done
+	@for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/dalga60_ag.py build/$$d masa || exit $$?; done
 
 .PHONY: dalga60-envanter
 test-dalga60: dalga60-envanter

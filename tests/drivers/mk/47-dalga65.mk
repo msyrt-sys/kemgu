@@ -26,6 +26,6 @@ DALGA65_KIP ?= duzen alan odak
 dalga65-okuyucu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga65-okuyucu: $(X86_KAHIN_ON)
-	@for kip in $(DALGA65_KIP); do for d in kemgu codegen; do PYTHONPATH=tests/qemu:tests/drivers/disk:tests/drivers/ag:tools KEMGU_ELF_ONBELLEK=1 python3 -B tests/qemu/okuyucu65.py build/$$d $$kip $(DALGA65_ORNEK) || exit $$?; done; done
+	@for kip in $(DALGA65_KIP); do for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/okuyucu65.py build/$$d $$kip $(DALGA65_ORNEK) || exit $$?; done; done
 
 test-dalga65: dalga44-kayit

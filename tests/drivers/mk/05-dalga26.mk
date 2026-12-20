@@ -22,21 +22,21 @@ calistir_dalga26_arm_ramfb:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga26_arm_ramfb
 
 _dalga26_arm_ramfb: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/arm_ramfb_kahin.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/arm_ramfb_kahin.py
 
 .PHONY: calistir_dalga26_arm_acilis _dalga26_arm_acilis
 calistir_dalga26_arm_acilis:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga26_arm_acilis
 
 _dalga26_arm_acilis: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/arm_acilis_suresi.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/arm_acilis_suresi.py
 
 .PHONY: calistir_dalga26_arm_usb _dalga26_arm_usb
 calistir_dalga26_arm_usb:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga26_arm_usb
 
 _dalga26_arm_usb: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/arm_usb_kahin.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/arm_usb_kahin.py
 
 DALGA26_ARM_OMUR ?= surec
 .PHONY: calistir_dalga26_arm_omur _dalga26_arm_omur
@@ -44,7 +44,7 @@ calistir_dalga26_arm_omur:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga26_arm_omur
 
 _dalga26_arm_omur: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/arm_omur_kahin.py --is-yuku "$(DALGA26_ARM_OMUR)"
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/arm_omur_kahin.py --is-yuku "$(DALGA26_ARM_OMUR)"
 
 DALGA26_UYGULAMA ?= dosyalar
 .PHONY: calistir_dalga26_uygulama _dalga26_uygulama

@@ -5981,6 +5981,12 @@ calistir_u045_tavan: $(BUILD)/kemgu$(EXE)
 .PHONY: calistir_kapi_yuzey
 test_tumu: calistir_kapi_yuzey
 # Ortak önkoşul bir make koşusunda yalnız bir kez yürür.
+.PHONY: calistir_tarif_tasinabilir
+kapi_sinifi_diger: calistir_tarif_tasinabilir
+test_tumu: calistir_tarif_tasinabilir
+calistir_tarif_tasinabilir:
+	@python3 -B tools/kapi/tarif_tasinabilir.py
+
 .PHONY: uretilenler_yenile calistir_uretilenler
 kapi_sinifi_diger: calistir_uretilenler
 test_tumu: calistir_uretilenler

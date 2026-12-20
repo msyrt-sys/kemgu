@@ -13,7 +13,7 @@ calistir_dalga31_arm:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga31_arm
 
 _calistir_dalga31_arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/dalga31_arm_$(DALGA31_ARM)_kahin.py
+	@PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga31_arm_$(DALGA31_ARM)_kahin.py
 
 DALGA31_X86_KAPILARI := kullanici giris izin yonetici bolumle bicimle ayna png resim betik zaman takmagecmis duzelt yilan ton parola rekor buyut
 DALGA31_ARM_KAPILARI := parite kullanici
@@ -31,7 +31,7 @@ _test_dalga31_x86: $(X86_KAHIN_ON)
 
 _test_dalga31_arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 	@rc=0; for kapi in $(DALGA31_ARM_KAPILARI); do \
-		PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1 python3 "tests/qemu/dalga31_arm_$${kapi}_kahin.py" || rc=1; \
+		PYTHONDONTWRITEBYTECODE=1 python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- "tests/qemu/dalga31_arm_$${kapi}_kahin.py" || rc=1; \
 	done; exit $$rc
 
 _test_dalga31_birim: $(BUILD)/codegen$(EXE) $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o

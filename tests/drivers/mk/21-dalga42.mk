@@ -56,10 +56,10 @@ dalga42-arm:
 
 _dalga42-arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 	@mkdir -p build/dalga42
-	@export PYTHONPATH=tests/qemu:tools PYTHONDONTWRITEBYTECODE=1; \
+	@export PYTHONDONTWRITEBYTECODE=1; \
 	  for d in kemgu$(EXE) codegen$(EXE); do \
 	    w=$$(mktemp -d "build/dalga42/arm-$$d.XXXXXX") || exit $$?; \
-	    python3 tests/qemu/dalga42_arm_kahin.py "$$w" "build/$$d" \
+	    python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga42_arm_kahin.py "$$w" "build/$$d" \
 	      --ornek "build/dalga42/arm-$$d.ppm" || exit $$?; \
 	  done
 
