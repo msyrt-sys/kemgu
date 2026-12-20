@@ -1,0 +1,49 @@
+kullan drivers::mavlink::cerceve::{ mv_no, mv_yaz, MvAkis, mv_akis, mv_al };
+kullan drivers::mavlink::mesaj::{ mv_mesaj, mv_yuk };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16 };
+
+// Python 3 ile başlık [n,0,0,42,1,1,no,0,0] + bytes(range(1,n+1)) + bytes([ek])
+// üzerinde c=65535, c^=x, her baytta sekiz kez c=(c>>1)^(0x8408 if c&1 else 0).
+işlev ornek(no: tam32,n: tam32,crc: tam32) -> mantıksal {
+    değişken y: Dizi<dtam8> =bayt_sifir(n);
+    değişken i: tam32=0;
+    iken i<n { y[i]=(i+1) olarak dtam8; i=i+1; }
+    değişken a: MvAkis=mv_akis();
+    değişken t: Dizi<dtam8> =[];
+    eşleş mv_mesaj(no,42,1,1,yanlış,y) {
+        hata(e)=>{ver yanlış;}
+        tamam(b)=>{
+            eğer dizi_boyut(b)!=n+12 veya oku_le16(b,n+10)!=crc { ver yanlış; }
+            için x: b { t=mv_al(&değişken a,x olarak tam32,-1); }
+        }
+    }
+    değişken z: Dizi<dtam8> =mv_yuk(t);
+    eğer mv_no(t)!=no veya dizi_boyut(z)!=n { ver yanlış; }
+    i=0;
+    iken i<n { eğer z[i]!=y[i] { ver yanlış; } i=i+1; }
+    t[10]=0;
+    ver dizi_boyut(mv_yuk(t))==0;
+}
+
+işlev main() -> tam32 {
+    eğer değil ornek(0,9,49074) { ver 1; }
+    eğer değil ornek(1,43,52187) { ver 2; }
+    eğer değil ornek(30,28,7979) { ver 3; }
+    eğer değil ornek(33,28,38973) { ver 4; }
+    eğer değil ornek(24,52,54354) { ver 5; }
+    eğer değil ornek(147,54,38465) { ver 6; }
+    eğer değil ornek(253,54,39415) { ver 7; }
+    eğer değil ornek(76,33,45852) { ver 8; }
+    eğer değil ornek(77,10,55823) { ver 9; }
+    eğer değil ornek(21,2,50140) { ver 10; }
+    eğer değil ornek(22,25,54533) { ver 11; }
+    eşleş mv_mesaj(31,0,1,1,yanlış,bayt_sifir(1)) { hata(e)=>{} tamam(b)=>{ver 12;} }
+    eşleş mv_yaz(0,50,0,1,1,0,yanlış,bayt_sifir(1)) {
+        hata(e)=>{ver 13;} tamam(b)=>{
+            değişken y: Dizi<dtam8> =mv_yuk(b);
+            eğer dizi_boyut(y)!=9 veya y[1]!=0 veya y[8]!=0 { ver 14; }
+        }
+    }
+    eşleş mv_mesaj(0,1,1,1,yanlış,bayt_sifir(10)) { hata(e)=>{} tamam(b)=>{ver 15;} }
+    ver 0;
+}

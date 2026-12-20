@@ -1,0 +1,41 @@
+// Kopukluk yalnız doğrulanmış bir canlılık kaydıyla sonlanır.
+// Kuyruk kapasitesi tek paket. İstekler hiçbir zaman saklanmaz.
+kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan drivers::mavlink::cerceve::{ mv_kes };
+
+genel yapı MvBag {
+    genel son: tam64;
+    genel etkin: mantıksal;
+    genel tampon: Dizi<dtam8>;
+    genel adet: tam32;
+    genel dusen: tam64;
+}
+
+genel işlev mv_bag(an: tam64) -> MvBag {
+    ver MvBag {son:an,etkin:yanlış,tampon:bayt_sifir(280),adet:0,dusen:0};
+}
+
+genel işlev mv_koptu(s: &değişken MvBag, an: tam64) -> mantıksal {
+    eğer s.etkin ve (an<s.son veya an-s.son>=3000) {
+        s.etkin=yanlış;
+        ver doğru;
+    }
+    ver yanlış;
+}
+
+genel işlev mv_sakla(s: &değişken MvBag, b: Dizi<dtam8>) {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n<1 veya n>280 { ver; }
+    eğer s.adet!=0 { s.dusen=s.dusen+1; }
+    değişken i: tam32=0;
+    iken i<n { s.tampon[i]=b[i]; i=i+1; }
+    s.adet=n;
+}
+
+genel işlev mv_esitle(s: &değişken MvBag, an: tam64) -> Dizi<dtam8> {
+    s.son=an;
+    s.etkin=doğru;
+    değişken n: tam32=s.adet;
+    s.adet=0;
+    ver mv_kes(s.tampon,0,n);
+}

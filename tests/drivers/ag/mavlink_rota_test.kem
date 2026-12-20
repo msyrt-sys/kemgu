@@ -1,0 +1,18 @@
+kullan drivers::mavlink::mav_rota::{ mv_rotalar, mv_rota, mv_hedef };
+kullan drivers::mavlink::istasyon::{ mv_iste };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+kullan drivers::kripto::gizli_hat::{ gh_gizle };
+
+işlev main() -> tam32 {
+    değişken k: Dizi<sabitsüre<dtam8>> =gh_gizle(bayt_sifir(32),0,32);
+    değişken r: Dizi<dtam8> =mv_rotalar();
+    değişken t: Dizi<dtam8> =mv_iste(30,2,42,0,k,1);
+    eğer mv_hedef(r,t)!=0 veya değil mv_rota(r,2,1,doğru) veya mv_hedef(r,t)!=0 { ver 1; }
+    eğer değil mv_rota(r,2,42,doğru) veya mv_hedef(r,t)!=554 { ver 2; }
+    eğer mv_hedef(r,mv_iste(-2,1,42,0,k,2))!=0 veya mv_hedef(r,mv_iste(-2,1,1,0,k,2))!=257 { ver 3; }
+    eğer mv_rota(r,255,1,doğru) veya mv_rota(r,1,0,doğru) { ver 4; }
+    değişken i: tam32=3;
+    iken i<16 { eğer değil mv_rota(r,i,42,doğru) { ver 5; } i=i+1; }
+    eğer mv_rota(r,16,42,doğru) veya mv_hedef(r,t)!=554 { ver 6; }
+    ver 0;
+}

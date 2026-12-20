@@ -2656,11 +2656,15 @@ işlev gizli_temizle(b: Dizi<dtam8>) {
 }
 
 işlev gizli_dosya(d: &değişken KabukDisk,kip: tam32,rol: tam32) -> sonuç<GizliDosya,metin> {
-    değişken i: tam32=kd_sistem_bolumu(d);
-    eğer i<0 veya i>=dizi_boyut(d.baglar) { ver hata("GIZLI veri bolumu"); }
     değişken ad: metin="/gizli/A.kgd";
     eğer rol==1 { ad="/gizli/B.kgd"; }
     eğer kip==2 { ad="/gizli/hat.psk"; }
+    ver gizli_dosya_ad(d,kip,rol,ad);
+}
+
+işlev gizli_dosya_ad(d: &değişken KabukDisk,kip: tam32,rol: tam32,ad: metin) -> sonuç<GizliDosya,metin> {
+    değişken i: tam32=kd_sistem_bolumu(d);
+    eğer i<0 veya i>=dizi_boyut(d.baglar) { ver hata("GIZLI veri bolumu"); }
     değişken y: KabukYol=KabukYol {indeks:i,yol:ad};
     eşleş kd_fat(d,y) { hata(e)=>{ver hata(e);} tamam(fat)=>{
         değişken f: FatSektor=fat;
@@ -3109,4 +3113,422 @@ işlev gizli_islem(d: &değişken KabukDisk,a: &değişken GizliAg,f: &değişke
         kok: Dizi<sabitsüre<dtam8>>,al: mantıksal,dosya: mantıksal,b: Dizi<dtam8>,sorgu: mantıksal) -> sonuç<mantıksal,metin> {
     eğer sorgu { ver gizli_sorgu(a,s,kok,al); }
     ver gizli_aktar(d,a,f,s,kok,al,dosya,b);
+}
+
+// MAVLink seri aktarımı. 115200/2, 8N1. Veri ve kabuk ayrı hatlardadır.
+işlev mav_kur(hat: tam32) -> mantıksal {
+    eğer değil mav_uart_ac(hat) { ver yanlış; }
+    mav_reg_yaz(hat,3,128);
+    mav_reg_yaz(hat,0,2);
+    mav_reg_yaz(hat,1,0);
+    mav_reg_yaz(hat,3,3);
+    mav_reg_yaz(hat,1,0);
+    mav_reg_yaz(hat,2,7);
+    mav_reg_yaz(hat,4,3);
+    ver mav_reg_oku(hat,3)==3;
+}
+
+işlev mav_oku(hat: tam32) -> tam32 {
+    değişken l: tam32=mav_reg_oku(hat,5);
+    eğer l==255 veya (l&30)!=0 { ver -2; }
+    eğer (l&1)==0 { ver -1; }
+    ver mav_reg_oku(hat,0);
+}
+
+işlev mav_yaz(hat: tam32,b: Dizi<dtam8>) -> mantıksal {
+    değişken son: tam64=gizli_ms()+500;
+    için x: b {
+        iken (mav_reg_oku(hat,5)&32)==0 { eğer gizli_ms()>=son { ver yanlış; } }
+        mav_reg_yaz(hat,0,x olarak tam32);
+    }
+    ver dizi_boyut(b)>0;
+}
+
+kullan drivers::mavlink::cerceve::{ MvAkis, mv_akis, mv_no, mv_al } olarak mc;
+kullan drivers::mavlink::telsiz::{ MvSeri, mv_seri, mv_sar, mv_bayt };
+kullan drivers::mavlink::imza::{ MvPencere, mv_imzala };
+kullan drivers::mavlink::kopru::{ mv_ilet, mv_telemetri, mv_istek_kodu };
+kullan drivers::mavlink::mesaj::{ mv_yuk, mv_mesaj };
+
+kullan drivers::mavlink::baglanti::{ MvBag, mv_bag, mv_koptu, mv_sakla, mv_esitle };
+
+kullan drivers::mavlink::mav_rota::{ mv_rotalar, mv_rota, mv_hedef };
+
+yapı MavHat {
+    rotalar: Dizi<dtam8>; hedef: tam32;
+    bag: MvBag;
+    ucus: tam32; telsiz: tam32; dosya: GizliDosya;
+    yaz: GizliYon; oku: GizliYon;
+    imza: Dizi<sabitsüre<dtam8>>; kok: Dizi<sabitsüre<dtam8>>;
+    pencere: MvPencere; seri: MvSeri; akis: MvAkis;
+    ret: tam64; iletim: tam64; dur: mantıksal;
+}
+
+işlev mav_an() -> tam64 {
+    değişken t: tam64=mav_utc()-1420070400;
+    eğer t<=0 veya t>2814749766 { ver 0; }
+    ver t*100000+gizli_ms()%1000*100;
+}
+
+işlev mav_bekle(h: &değişken MavHat, son: tam64) -> Dizi<dtam8> {
+    iken gizli_ms()<son {
+        değişken x: tam32=mav_oku(h.telsiz);
+        eğer x== -2 { h.dur=doğru; ver []; }
+        eğer x>=0 {
+            değişken t: Dizi<dtam8> =mv_bayt(&değişken h.seri,x olarak dtam8);
+            eğer dizi_boyut(t)>0 { ver t; }
+        }
+    }
+    ver [];
+}
+
+// İki taze katkı ve ayrı HKDF bağlamı. Her yönün ilk şifreli canlılık
+// kaydı karşı ucun anahtarı bildiğini kanıtlar. Selam tek başına yetmez.
+işlev mav_acilis(h: &değişken MavHat) -> sonuç<mantıksal,metin> {
+    eğer h.yaz.kip==1 { ver tamam(doğru); }
+    eşleş gizli_tohum() { hata(e)=>{ver hata(e);} tamam(r)=>{
+        değişken rol: tam32=h.yaz.yon;
+        değişken b: Dizi<dtam8> =tls_metin("MV1");
+        dizi_ekle(b,rol olarak dtam8);
+        tls_ekle(b,h.yaz.kimlik);
+        tls_ekle(b,r);
+        eğer rol==0 ve değil mav_yaz(h.telsiz,mv_sar(b)) { ver hata("MAV selam"); }
+        değişken t: Dizi<dtam8> =mav_bekle(h,gizli_ms()+60000);
+        eğer dizi_boyut(t)!=52 veya değil tls_es(gizli_kes(t,0,3),tls_metin("MV1")) veya
+            oku_u8(t,3)!=1-rol veya değil tls_es(gizli_kes(t,4,16),h.yaz.kimlik) { ver hata("MAV selam bekleniyor"); }
+        değişken ilk: Dizi<dtam8> =r;
+        değişken son: Dizi<dtam8> =gizli_kes(t,20,32);
+        eğer rol==1 {
+            ilk=son; son=r;
+            eğer değil mav_yaz(h.telsiz,mv_sar(b)) { ver hata("MAV selam yaniti"); }
+        }
+        değişken psk: Dizi<sabitsüre<dtam8>> =gh_gizle(h.dosya.bas,16,32);
+        gizli_temizle(h.dosya.bas);
+        değişken ot: sonuç<Dizi<sabitsüre<dtam8>>,metin> =gh_oturum(psk,h.yaz.kimlik,ilk,son);
+        kripto_sil(psk);
+        eşleş ot { hata(e)=>{ver hata(e);} tamam(k)=>{
+            değişken bos: Dizi<sabitsüre<dtam8>> =[];
+            değişken sonuc: sonuç<Dizi<sabitsüre<dtam8>>,metin> =kripto_hkdf(bos,k,gh_gizle(tls_metin("MV1-UART"),0,8),32);
+            kripto_sil(k);
+            eşleş sonuc { hata(e)=>{ver hata(e);} tamam(kok)=>{h.kok=kok;} }
+        } }
+        ver tamam(doğru);
+    } }
+}
+
+işlev mav_anahtar(d: &değişken KabukDisk,h: &değişken MavHat,s: GizliYon,n: tam32,no: tam64) -> Dizi<sabitsüre<dtam8>> {
+    eğer s.kip==2 {
+        eşleş gh_anahtar(h.kok,s.yon,no) { hata(e)=>{h.dur=doğru; ver [];} tamam(k)=>{ver k;} }
+    }
+    h.dosya.pad=[];
+    eşleş gizli_rezerve(d,&değişken h.dosya,&s,n) {
+        hata(e)=>{h.dur=doğru; ekran_cift_yaz(e); gizli_temizle(h.dosya.pad); ver [];}
+        tamam(v)=>{
+            değişken k: Dizi<sabitsüre<dtam8>> =gh_gizle(h.dosya.pad,0,n+32);
+            gizli_temizle(h.dosya.pad);
+            ver k;
+        }
+    }
+}
+
+işlev mav_yolla(d: &değişken KabukDisk,h: &değişken MavHat,tur: tam32,b: Dizi<dtam8>) -> mantıksal {
+    eğer h.dur veya dizi_boyut(b)<1 veya dizi_boyut(b)>280 { ver yanlış; }
+    değişken k: Dizi<sabitsüre<dtam8>> =mav_anahtar(d,h,h.yaz,dizi_boyut(b),h.yaz.sira);
+    eğer h.dur { ver yanlış; }
+    değişken r: sonuç<Dizi<dtam8>,metin> =gh_yaz(&değişken h.yaz,tur,b,k);
+    kripto_sil(k);
+    eşleş r {
+        hata(e)=>{h.dur=doğru;}
+        tamam(t)=>{eğer mav_yaz(h.telsiz,mv_sar(t)) { ver doğru; } h.dur=doğru;}
+    }
+    ver yanlış;
+}
+
+işlev mav_ac(d: &değişken KabukDisk,h: &değişken MavHat,t: Dizi<dtam8>) -> Dizi<dtam8> {
+    eğer h.dur veya gh_denetle(&h.oku,t)!=0 { h.ret=h.ret+1; ver []; }
+    değişken n: tam32=dizi_boyut(t)-56;
+    değişken k: Dizi<sabitsüre<dtam8>> =mav_anahtar(d,h,h.oku,n,gb::oku_le64(t,24));
+    eğer h.dur { ver []; }
+    değişken r: sonuç<Dizi<dtam8>,metin> =gh_ac(&değişken h.oku,t,k);
+    kripto_sil(k);
+    eşleş r {
+        hata(e)=>{
+            h.ret=h.ret+1;
+            // Ayrılmış OTP baytlarını geçersiz etiketten sonra ikinci kez kullanma.
+            eğer h.oku.kip==1 { h.dur=doğru; }
+        }
+        tamam(b)=>{ver b;}
+    }
+    ver [];
+}
+
+işlev mav_telsiz_al(d: &değişken KabukDisk,h: &değişken MavHat,t: Dizi<dtam8>) {
+    değişken b: Dizi<dtam8> =mav_ac(d,h,t);
+    eğer dizi_boyut(b)==0 { ver; }
+    eğer t[5]==1 ve tls_es(b,tls_metin("MVSON")) { h.dur=doğru; ver; }
+    eğer t[5]==1 ve tls_es(b,tls_metin("MVCAN")) {
+        eğer değil mav_yolla(d,h,1,b) { ver; }
+        eğer değil h.bag.etkin { ekran_cift_yaz("GIZLI_HAT BAGLI"); }
+        değişken son: Dizi<dtam8> =mv_esitle(&değişken h.bag,gizli_ms());
+        eğer dizi_boyut(son)>0 { mav_yolla(d,h,2,son); }
+        ver;
+    }
+    mav_sure(h);
+    değişken hedef: tam32=mv_hedef(h.rotalar,b);
+    eğer değil h.bag.etkin veya t[5]!=3 veya hedef==0 veya
+        değil mv_ilet(&değişken h.pencere,b,h.imza,mav_an(),hedef/256,hedef%256) {
+        h.ret=h.ret+1;
+        ver;
+    }
+    h.bag.son=gizli_ms();
+    eğer değil mav_yaz(h.ucus,b) { h.dur=doğru; ver; }
+    h.iletim=h.iletim+1;
+}
+
+işlev mav_ucus_al(d: &değişken KabukDisk,h: &değişken MavHat,b: Dizi<dtam8>) {
+    eğer değil mv_telemetri(mc::mv_no(b)) veya değil mv_rota(h.rotalar,oku_u8(b,5),oku_u8(b,6),doğru) { h.ret=h.ret+1; ver; }
+    mav_sure(h);
+    eğer değil h.bag.etkin { mv_sakla(&değişken h.bag,b); ver; }
+    mav_yolla(d,h,2,b);
+}
+
+işlev mav_sure(h: &değişken MavHat) {
+    eğer mv_koptu(&değişken h.bag,gizli_ms()) { ekran_cift_yaz("GIZLI_HAT KOPUK"); }
+}
+
+işlev mav_kopru(d: &değişken KabukDisk,h: &değişken MavHat) -> sonuç<mantıksal,metin> {
+    h.bag.son=gizli_ms();
+    değişken veri_an: tam64=0;
+    iken değil h.dur ve gizli_ms()-h.bag.son<60000 {
+        mav_sure(h);
+        değişken x: tam32=mav_oku(h.telsiz);
+        değişken y: tam32=mav_oku(h.ucus);
+        eğer x== -2 veya y== -2 { ver hata("MAV UART hatasi"); }
+        eğer x>=0 veya y>=0 veya (h.akis.adet>0 ve gizli_ms()-veri_an>250) {
+            değişken iz: GizliNokta=gizli_isaret();
+            eğer x>=0 {
+                değişken t: Dizi<dtam8> =mv_bayt(&değişken h.seri,x olarak dtam8);
+                eğer dizi_boyut(t)>0 { mav_telsiz_al(d,h,t); }
+            }
+            eğer y>=0 veya (h.akis.adet>0 ve gizli_ms()-veri_an>250) {
+                veri_an=gizli_ms();
+                değişken b: Dizi<dtam8> =mc::mv_al(&değişken h.akis,y,-1);
+                eğer dizi_boyut(b)>0 { mav_ucus_al(d,h,b); }
+            }
+            gizli_birak(iz);
+        }
+    }
+    ver tamam(doğru);
+}
+
+işlev mav_baslat(d: &değişken KabukDisk,ucus: tam32,telsiz: tam32,kip: tam32,arg: metin,hedef: tam32) -> sonuç<mantıksal,metin> {
+    değişken rol: tam32=1;
+    eğer ucus==0 { rol=0; }
+    eğer d.uid!=0 veya kd_sistem_bolumu(d)<0 { ver hata("MAV sistem bolumu veya yetki"); }
+    eğer ucus==telsiz veya değil mav_kur(telsiz) veya (ucus!=0 ve değil mav_kur(ucus)) { ver hata("MAV UART yok"); }
+    değişken yol: KabukYol=KabukYol {indeks:kd_sistem_bolumu(d),yol:"/gizli/mav.key"};
+    eşleş gizli_dosya(d,kip,rol) { hata(e)=>{ver hata(e);} tamam(f)=>{
+        eşleş kd_icerik(d,yol) { hata(e)=>{gizli_temizle(f.bas); ver hata(e);} tamam(k)=>{
+            eğer dizi_boyut(k)!=32 { gizli_temizle(k); gizli_temizle(f.bas); ver hata("MAV imza anahtari"); }
+            değişken g: tam32=0;
+            değişken a: tam32=0;
+            eğer kip==1 { g=gb::oku_le32(f.bas,40+rol*4) olarak tam32; a=gb::oku_le32(f.bas,44-rol*4) olarak tam32; }
+            değişken h: MavHat=MavHat {rotalar:mv_rotalar(),hedef:hedef,bag:mv_bag(gizli_ms()),ucus:ucus,telsiz:telsiz,dosya:f,
+                yaz:gh_yon(kip,rol,f.id,g),oku:gh_yon(kip,1-rol,f.id,a),imza:gh_gizle(k,0,32),kok:[],
+                pencere:MvPencere {sistem:255,birim:190,hat:1,son:0},seri:mv_seri(),akis:mc::mv_akis(),
+                ret:0,iletim:0,dur:yanlış};
+            gizli_temizle(k);
+            ekran_cift_yaz("MAV UART HAZIR");
+            değişken r: sonuç<mantıksal,metin> =mav_acilis(&değişken h);
+            eşleş r { hata(e)=>{} tamam(v)=>{
+                eğer rol==1 { r=mav_kopru(d,&değişken h); }
+                değilse { r=mav_izle(d,&değişken h,arg); }
+            } }
+            kripto_sil(h.imza);
+            kripto_sil(h.kok);
+            gizli_temizle(h.dosya.bas);
+            ekran_cift_yaz(kd_tamsayi(kd_tamsayi("MAV iletim ret",h.iletim),h.ret+(h.seri.ret olarak tam64)+(h.akis.ret olarak tam64)));
+            ver r;
+        } }
+    } }
+}
+
+işlev mav_komut(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken kip: tam32=2;
+    değişken n: tam32=metin_uzunluk(arg);
+    değişken ad: metin=arg;
+    eğer n>=10 ve bm_esit(metin_kes(arg,n-10,7)," --kip ") {
+        değişken sec: metin=metin_kes(arg,n-3,3);
+        eğer bm_esit(sec,"otp") { kip=1; }
+        değilse eğer değil bm_esit(sec,"psk") { ver hata("MAV kip"); }
+        ad=metin_kes(arg,0,n-10);
+    }
+    eğer bm_esit(ad,"kopru 1 2") ve n>9 { ver mav_baslat(d,1,2,kip,ad,257); }
+    eğer bm_esit(ad,"kopru 2 1") ve n>9 { ver mav_baslat(d,2,1,kip,ad,257); }
+    değişken hedef: tam32=257;
+    eşleş kb_betik_sozcukler(ad) {
+        hata(e)=>{ver hata(e);}
+        tamam(xs)=>{
+            değişken m: tam32=dizi_boyut(xs);
+            eğer m>=5 ve bm_esit(xs[m-3],"--hedef") {
+                değişken sistem: tam32=mav_kimlik(xs[m-2]);
+                değişken birim: tam32=mav_kimlik(xs[m-1]);
+                eğer sistem<1 veya sistem>=255 veya birim<1 { ver hata("MAV hedef"); }
+                hedef=sistem*256+birim;
+                değişken i: tam32=1;
+                ad=xs[0];
+                iken i<m-3 { ad=metin_birlestir(metin_birlestir(ad," "),xs[i]); i=i+1; }
+                eğer mav_istek(ad)< -2 { ver hata("MAV hedef yalniz komut"); }
+            }
+        }
+    }
+    eğer mav_istek(ad)!= -1 { ver mav_baslat(d,0,2,kip,ad,hedef); }
+    ver hata("mavlink kopru <ucus> <telsiz> --kip otp/psk veya izle/komut");
+}
+
+kullan drivers::mavlink::istasyon::{ mv_iste, mv_ozetle };
+
+işlev mav_kimlik(s: metin) -> tam32 {
+    eşleş kb_kosul_sayi(s) {
+        hata(e)=>{ver 0;}
+        tamam(x)=>{eğer x>0 ve x<=255 { ver x olarak tam32; }}
+    }
+    ver 0;
+}
+
+işlev mav_istek(arg: metin) -> tam32 {
+    eğer bm_esit(arg,"izle") veya bm_esit(arg,"izle --ham") veya bm_esit(arg,"izle --kaydet") { ver -3; }
+    eğer bm_esit(arg,"komut param") { ver -2; }
+    eğer bm_esit(arg,"komut 512 0") { ver 0; }
+    eğer bm_esit(arg,"komut 512 1") { ver 1; }
+    eğer bm_esit(arg,"komut 512 24") { ver 24; }
+    eğer bm_esit(arg,"komut 512 30") { ver 30; }
+    eğer bm_esit(arg,"komut 512 33") { ver 33; }
+    eğer bm_esit(arg,"komut 512 147") { ver 147; }
+    ver -1;
+}
+
+işlev mav_goster(b: Dizi<dtam8>,ham: mantıksal) {
+    değişken s: metin=mv_ozetle(b);
+    eğer metin_uzunluk(s)==0 { ver; }
+    ekran_cift_yaz(kd_tamsayi(kd_tamsayi(s,oku_u8(b,5) olarak tam64),oku_u8(b,6) olarak tam64));
+    eğer ham {
+        değişken satir: metin="MAV HAM";
+        için x: b { satir=kd_tamsayi(satir,x olarak tam64); }
+        ekran_cift_yaz(satir);
+    }
+}
+
+işlev mav_izle(d: &değişken KabukDisk,h: &değişken MavHat,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken veri: Dizi<dtam8> =[];
+    eğer bm_esit(arg,"izle --kaydet") { veri=gb::bayt_sifir(61440); }
+    değişken r: sonuç<mantıksal,metin> =mav_dinle(d,h,arg,veri);
+    gizli_temizle(veri);
+    ver r;
+}
+
+işlev mav_dinle(d: &değişken KabukDisk,h: &değişken MavHat,arg: metin,veri: Dizi<dtam8>) -> sonuç<mantıksal,metin> {
+    değişken n: tam32=12;
+    değişken no: tam32=mav_istek(arg);
+    değişken ham: mantıksal=bm_esit(arg,"izle --ham");
+    değişken son: tam64=gizli_ms()+10000;
+    değişken can: tam64=0;
+    değişken gitti: mantıksal=yanlış;
+    değişken yanit: mantıksal=yanlış;
+    h.bag.son=gizli_ms();
+    iken değil h.dur ve gizli_ms()<son ve değil yanit {
+        değişken iz: GizliNokta=gizli_isaret();
+        eğer gizli_ms()>=can {
+            mav_yolla(d,h,1,tls_metin("MVCAN"));
+            can=gizli_ms()+750;
+        }
+        değişken t: Dizi<dtam8> =mav_bekle(h,can);
+        eğer dizi_boyut(t)>0 {
+            değişken b: Dizi<dtam8> =mav_ac(d,h,t);
+            eğer dizi_boyut(b)>0 {
+                eğer t[5]==1 ve tls_es(b,tls_metin("MVCAN")) {
+                    eğer değil h.bag.etkin { ekran_cift_yaz("GIZLI_HAT BAGLI"); }
+                    mv_esitle(&değişken h.bag,gizli_ms());
+                    eğer no!= -3 ve değil gitti {
+                        değişken istek: Dizi<dtam8> =mv_iste(no,h.hedef/256,h.hedef%256,0,h.imza,mav_an());
+                        gitti=mav_yolla(d,h,3,istek);
+                        eğer değil gitti { h.dur=doğru; }
+                    }
+                } değilse eğer t[5]==2 ve h.bag.etkin ve dizi_boyut(mv_yuk(b))>0 ve
+                    mv_telemetri(mc::mv_no(b)) ve b[5]!=255 {
+                    eğer dizi_boyut(veri)>0 {
+                        eğer dizi_boyut(b)>dizi_boyut(veri)-n {
+                            gizli_birak(iz);
+                            mav_yolla(d,h,1,tls_metin("MVSON"));
+                            ver hata("MAV gunluk dolu");
+                        }
+                        için x: b { veri[n]=x; n=n+1; }
+                    }
+                    mav_goster(b,ham);
+                    h.iletim=h.iletim+1;
+                    h.bag.son=gizli_ms();
+                    eğer gitti ve oku_u8(b,5)*256+oku_u8(b,6)==h.hedef {
+                        değişken y: Dizi<dtam8> =mv_yuk(b);
+                        yanit=(no== -2 ve mc::mv_no(b)==22) veya (no>=0 ve mc::mv_no(b)==77 ve y[0]==0 ve y[1]==2);
+                    }
+                } değilse { h.ret=h.ret+1; }
+            }
+        }
+        mav_sure(h);
+        gizli_birak(iz);
+    }
+    eğer değil mav_yolla(d,h,1,tls_metin("MVSON")) { ver hata("MAV hat durdu"); }
+    eğer no!= -3 ve değil yanit { ver hata("MAV yanit yok"); }
+    eğer h.iletim==0 { ver hata("MAV telemetri yok"); }
+    eğer dizi_boyut(veri)>0 {
+        veri[0]=77; veri[1]=76; veri[2]=79; veri[3]=71;
+        gb::yaz_le32(veri,4,n olarak tam64);
+        gb::yaz_le32(veri,8,h.iletim);
+        ver mav_kaydet(d,h,veri,n);
+    }
+    ver tamam(doğru);
+}
+
+// Kayıt defteri telsizden bağımsızdır. Açık veri yalnız sınırlı RAM
+// tamponundadır. Çıktıya ilk bayt yazılmadan önce imleç kalıcı olur.
+işlev mav_kaydet(d: &değişken KabukDisk, h: &MavHat, ham: Dizi<dtam8>, n: tam32) -> sonuç<mantıksal,metin> {
+    değişken yol: KabukYol=KabukYol {indeks:kd_sistem_bolumu(d),yol:"/gizli/ucus.kgl"};
+    eşleş kd_kayit_var(d,yol) {
+        hata(e)=>{ver hata(e);}
+        tamam(varmi)=>{eğer varmi { ver hata("MAV gunluk zaten var"); }}
+    }
+    eşleş gizli_dosya_ad(d,1,0,"/gizli/log.kgd") {
+        hata(e)=>{ver hata(e);}
+        tamam(defter)=>{
+            değişken f: GizliDosya=defter;
+            eğer tls_es(f.id,h.yaz.kimlik) veya gb::oku_le32(f.bas,40)!=0 veya gb::oku_le32(f.bas,44)!=0 {
+                ver hata("MAV ayri yeni kayit defteri gerekir");
+            }
+            değişken g: GizliYon=gh_yon(1,0,f.id,0);
+            eşleş gizli_rezerve(d,&değişken f,&g,n) {
+                hata(e)=>{gizli_temizle(f.pad); ver hata(e);} tamam(ok)=>{}
+            }
+            değişken cikti: Dizi<dtam8> =dizi_olustur(n+56*((n+1023)/1024));
+            değişken i: tam32=0;
+            iken i<n {
+                değişken boy: tam32=n-i;
+                eğer boy>1024 { boy=1024; }
+                değişken k: Dizi<sabitsüre<dtam8>> =gh_gizle(f.pad,g.konum,boy+32);
+                değişken b: Dizi<dtam8> =gizli_kes(ham,i,boy);
+                değişken r: sonuç<Dizi<dtam8>,metin> =gh_yaz(&değişken g,2,b,k);
+                gizli_temizle(b);
+                kripto_sil(k);
+                eşleş r {
+                    hata(e)=>{gizli_temizle(f.pad); ver hata(e);}
+                    tamam(t)=>{tls_ekle(cikti,t);}
+                }
+                i=i+boy;
+            }
+            gizli_temizle(f.pad);
+            eşleş kd_mutasyon(d,yol,FatYazIslem::Yaz(cikti)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş kd_sync(d) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            ekran_cift_yaz(kd_tamsayi("MAV /gizli/ucus.kgl",dizi_boyut(cikti) olarak tam64));
+            ver tamam(doğru);
+        }
+    }
 }
