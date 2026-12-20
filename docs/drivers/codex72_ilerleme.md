@@ -13,3 +13,6 @@ sonra commit edildi ve `make test_secili TABAN=…` ile sınandı.
    çeşit, çıplak ve satıriçi_asm. `@` ve tek `#` hatalı. Ters eğik çizgi,
    sözcük sınırı taranırken sonraki baytı tüketiyor. Bunun çalışma anında
    bir kaçış dönüşümü yaptığı varsayılmadı. Bayat anahtar mutasyonu reddedildi.
+2. **TextMate.** Üretilen gramer bildirim ve çağrı adlarını, yolları, iç içe
+   yorumları ve değişken sayıda # içeren ham dizgileri ayırıyor. Geçersiz
+   kapsam adı mutasyonu rc=2, geri yükleme sonrası 5 test geçti.
