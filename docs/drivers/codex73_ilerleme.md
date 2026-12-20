@@ -155,3 +155,32 @@ PSK, yeni dosya, tekrar okuma,
 ikinci açılışta kaybolma ve ham kaynak SHA-256 eşitliği iki derleyicide
 geçti. Yuva kaydını silen mutasyon geri okumayı bozdu. QEMU virt ölçüldü.
 Pi ölçülmedi. Kalıcı tanık sağlanmadığında RAM OTP seçimi reddedilir.
+
+Seçici ek 2 · f4537baa · 10 kapı · rc=0.
+
+## Son tam takım
+
+Dalga 71 ana dala girdikten sonra origin/main 54eb01d5 ile birleşim
+8bf6d524. Kılavuz ve türevleri yeniden üretildi, aynı içerik çıktı.
+Kapsam 30 yol, lint ve git diff --check geçti. Dalga 73 sürücü kapısı
+iki derleyicide eklerle birlikte geçti.
+
+`make -j10 --output-sync=target test_tumu_olcum` yerel, 268 kapı,
+1 sa 21 dk 43 sn, rc=2. Başlangıçta 0 geçici dizin, sonda başarısız
+kapılardan 5 tanı dizini. İki takımda da koşucu testlerinden shellcheck
+gerektiren bir test atlandı. Derleme ölçümü iki takımda da geçti.
+İkinci takımda dört kırmızı kapı görüldü. Yeni takım kuralındaki
+iki koşum sınırına uyuldu. Ayrı tekrarlar bu sonucu değiştirmez.
+
+| Kapı | Ara takım | Son takım |
+|---|---|---|
+| calistir_bm_x86_paket | geçti | Son hata satırı geldiğinde kapanış beklenen çıktısı erken kaydedildi |
+| calistir_bm_x86_acilis_suresi | 470,6 ve 506,3 ms | İkinci derleyici 654,4 ms, sınır 650 ms |
+| calistir_arm_smp_paralel | 2,613 kat | 1,437 kat, alt sınır 1,50 kat |
+| calistir_arm_smp | TCG GICv2 dört CPU 100,4 Hz | Tekrar ölçümünde bir CPU 71,7 Hz, bant 75–125 Hz |
+
+### Kapanış düzeltmesi
+
+Kısmi seri akışta eski koşul 21. baytta erken kabul etti. Hazır
+satırıyla birlikte sonu arayan koşul bütün yarım önekleri reddetti.
+`make calistir_bm_x86_paket` üç bağımsız koşumda rc=0 verdi.

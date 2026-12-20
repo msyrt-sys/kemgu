@@ -32,3 +32,18 @@ aynı iki ebeveyni birleştirmiş Dalga 71 sonucu 48d12028 ile çözüldü.
 Bu sonuca göre tools/kapi altında Dalga 73 farkı yok.
 
 Derleyici kusuru gözlenmedi. Derleme belleği tavanları değiştirilmedi.
+
+## Son takımın ölçümleri
+
+Paket kapısında kaldırılmış programın hatası algılanınca beklenen
+çıktı kaydediliyor, ancak kabuğun sonraki hazır satırı bu kayıttan
+sonra gelebiliyordu. Günlükte son fark tam olarak `KABUK_HAZIR`
+satırıydı. Bekleme şimdi yalnız son komutun seri aralığındaki hata
+ve yeni istem tamamlanınca biter. Önceki koşul kısmi akışı kabul
+etti. Yeni koşul tüm eksik önekleri ve hatasız istemi reddetti.
+Kapanışın tam eşitlik denetimi korunuyor.
+
+Diğer üç kapı yük altında zaman ölçümü sınırlarını geçti. Aynı takımda
+açılış kâhini 1203 saniye sonra sessizliğin sağlanamadığını raporladı.
+Ölçümlerden tek başına nedensellik çıkarılamaz. Eşikler, CPU ayarları
+ve kâhinlerin yeniden ölçüm politikası değiştirilmedi.

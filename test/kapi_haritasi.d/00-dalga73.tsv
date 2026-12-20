@@ -7,3 +7,4 @@ tools/g6/gizli_ramdisk.py	calistir_bm_x86_ramdisk calistir_kem_os_arm_ag
 tests/drivers/uart/dalga73*.py	calistir_bm_x86_ramdisk calistir_x86_acilis_kaydi
 tests/drivers/gizli/ram73.py	calistir_kem_os_arm_ag calistir_bm_x86_uefi_pc
 tests/drivers/gizli/arm73.py	calistir_kem_os_arm_ag calistir_arm_fat_kabuk
+tests/qemu/ag_paket_kahin.py	calistir_bm_x86_paket
