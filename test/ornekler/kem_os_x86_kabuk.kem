@@ -6678,6 +6678,7 @@ işlev kd_tani_esp(d: &değişken KabukDisk, acilis: mantıksal) -> tam32 {
     }
     ver -1;
 }
+küresel değişken kd_esp_dolu_uyarildi: mantıksal=yanlış;
 küresel değişken kd_esp_gunluk_var: mantıksal=yanlış;
 küresel değişken kd_esp_gunluk_tarih: tam64=0;
 küresel değişken kd_esp_asama_maskesi: tam32=0;
@@ -6782,6 +6783,22 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk, acilis: mantıksal) -> sonuç<man
     eşleş yeni {
         hata(e)=>{ver hata(e);}
         tamam(veri)=>{
+            // FAT yeni zinciri eski zinciri bırakmadan ayırır. Her açılış
+            // aşamasında dolu bir ESP'nin tüm FAT'ını önbelleğe yükleme.
+            eşleş kd_bos_bayt(d,dizi_al(d.baglar,no)) {
+                hata(e)=>{ver hata(e);}
+                tamam(bos)=>{
+                    eğer bos<(dizi_boyut(veri) olarak tam64) {
+                        güvensiz {
+                            eğer değil kd_esp_dolu_uyarildi {
+                                kd_esp_dolu_uyarildi=doğru;
+                                bm_yaz("ESP GUNLUK disk dolu");
+                            }
+                        }
+                        ver hata("disk dolu");
+                    }
+                }
+            }
             eşleş kd_esp_yaz(d,y,veri,var) {
                 hata(e)=>{ver hata(e);}
                 tamam(v)=>{güvensiz { kd_esp_gunluk_var=doğru; kd_esp_gunluk_tarih=tarih; } ver tamam(v);}

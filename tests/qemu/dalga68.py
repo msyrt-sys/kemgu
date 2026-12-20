@@ -576,7 +576,42 @@ def hesap(w, args):
     fsck(w, veri, 'hesap')
 
 
-ISLER = {'kur': kur, 'yuva': yuva, 'dogrula': dogrula, 'cokme': cokme, 'gozet': gozet, 'dayaniklilik': dayaniklilik, 'durum': durum, 'saat': saat, 'kira': kira, 'baglanti': baglanti, 'canlilik': canlilik, 'hesap': hesap}
+def gunluk(w, args):
+    from acilis_kaydi import icerik
+    from dalga47_rapor import imaj_hazirla
+    e, esp, nvme, sata = imaj_hazirla(w, 'donus', tani=True)
+    once = []
+    for no in range(1, 6):
+        with boot(e, esp, nvme, sata, **KAPALI) as (q, p, s):
+            acilis_konsolu(e, q, p, s)
+            assert b'ESP GUNLUK disk dolu' not in s.read_bytes()
+        b = icerik(Fat(esp.read()), 'efi/kemgu/gunluk.txt')
+        kayitlar = []
+        while b:
+            baslik, kalan = b.split(b'\n', 1)
+            im, sayac, tarih, boy = baslik.split()
+            assert im == b'KEMGU' and int(tarih) > 0 and 0 < int(boy) <= min(len(kalan), 9216)
+            kayitlar.append((int(sayac), kalan[:int(boy)]))
+            b = kalan[int(boy):]
+        assert [i for i, _ in kayitlar] == list(range(max(1, no-3), no+1))
+        assert kayitlar[:-1] == once[-3:]
+        once = kayitlar
+    fsck(e, esp, 'donus')
+    e, esp, nvme, sata = imaj_hazirla(w, 'dolu', tani=True, esp_doldur=True)
+    once = esp.read()
+    with boot(e, esp, nvme, sata, **KAPALI) as (q, p, s):
+        c = acilis_konsolu(e, q, p, s)
+        assert s.read_bytes().count(b'ESP GUNLUK disk dolu') == 1
+        assert b'RAM yetmedi' not in s.read_bytes()
+        assert komut(c, 'echo hazir') == b'hazir\nKABUK_HAZIR\n'
+    assert esp.read() == once
+    fsck(e, esp, 'dolu')
+
+
+ISLER = {f.__name__: f for f in (
+    kur, yuva, dogrula, cokme, gozet, dayaniklilik, durum, saat,
+    kira, baglanti, canlilik, hesap, gunluk,
+)}
 
 
 def main():
@@ -592,17 +627,22 @@ def main():
     for derleyici in ('build/kemgu', 'build/codegen'):
         with tempfile.TemporaryDirectory(dir='build', prefix='d68-') as dizin:
             kok = Path(dizin).resolve()
-            subprocess.run(['bash', 'test/bm_x86_uefi_harness.sh'], check=True, env={
-                **os.environ,
-                'UEFI_SMP_DENEY': 'saglamlik' if 'cokme' in (args.isler or ISLER) else '',
-                'UEFI_YALNIZ_DERLE': '1', 'UEFI_DERLEYICI': derleyici,
-                'UEFI_CALISMA_DIZINI': str(kok), 'UEFI_KAYNAK': 'test/ornekler/kem_os_x86_kabuk.kem'})
             args.derleyici = derleyici
-            for ad in args.isler or ISLER:
+            for ad in dict.fromkeys(args.isler or ISLER):
+                # Panik enjekte edilen çekirdeği yalnız çökme sınamasında kullan.
+                kip = 'saglamlik' if ad == 'cokme' else ''
+                kaynak = kok/(kip or 'normal')
+                if not kaynak.exists():
+                    kaynak.mkdir()
+                    subprocess.run(['bash', 'test/bm_x86_uefi_harness.sh'], check=True, env={
+                        **os.environ, 'UEFI_SMP_DENEY': kip,
+                        'UEFI_YALNIZ_DERLE': '1', 'UEFI_DERLEYICI': derleyici,
+                        'UEFI_CALISMA_DIZINI': str(kaynak),
+                        'UEFI_KAYNAK': 'test/ornekler/kem_os_x86_kabuk.kem'})
                 w = kok/ad
                 w.mkdir()
                 for dosya in ('esp', 'k.elf'):
-                    (w/dosya).symlink_to(kok/dosya)
+                    (w/dosya).symlink_to(kaynak/dosya)
                 ISLER[ad](w, args)
                 print('DALGA68', ad, derleyici, 'OK', flush=True)
 
