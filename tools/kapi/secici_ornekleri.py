@@ -23,7 +23,7 @@ def dogrula(kosul, hata):
 
 
 def git_ornegi():
-    with calisma_dizini("secici-git-") as dizin:
+    with calisma_dizini("secici-git-", soket=False) as dizin:
         kok = Path(dizin)
         git(kok, "init", "-q")
         for ad in ("eski.md", "sil.kem", "dokunma.md"):
