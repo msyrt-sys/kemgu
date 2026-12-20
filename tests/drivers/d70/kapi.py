@@ -167,6 +167,29 @@ def el_sikisma(p, veri):
     print("KGH1 C/self ↔ JDK iki imza, onaylar ve kök eşit")
 
 
+def capraz(ad, veri, cikti):
+    # C ve self aynı çıktıyı verdi. Kapsül ve imzaları gerçek JDK API'sine gönder.
+    ham = bytes(map(int, cikti.splitlines()))
+    b = bytearray()
+    if ad.startswith("kem"):
+        boy = 1088 if ad == "kem" else 1568
+        assert len(ham) == 100*boy
+        for i, v in enumerate(veri):
+            b += v[:96]+ham[i*boy:(i+1)*boy]
+    else:
+        boy = 3309 if ad == "dsa" else 4627
+        assert len(ham) == 150*boy
+        i = 0
+        for v in veri:
+            b += v[:32]
+            j = len(v)-384-3*boy
+            for n in (0, 31, 257):
+                b += n.to_bytes(2, "big")+v[j:j+n+32]+ham[i:i+boy]
+                i += boy
+                j += n+32+boy
+    java(ad+"-ters", b)
+
+
 def dene(ad, uret):
     with tempfile.TemporaryDirectory(prefix="d70-", dir=KOK/"build") as td:
         p = Path(td)
@@ -188,10 +211,14 @@ def dene(ad, uret):
         if ad == "jdk":
             return el_sikisma(p, veri[0])
         assert cikti[0] == cikti[1]
+        if ad.startswith(("kem", "dsa")):
+            capraz(ad, veri, cikti[0])
         print(f"{ad} {len(veri)} örnek C/self geçti", flush=True)
 
 
 if __name__ == "__main__":
+    from yapi import denetle
+    denetle()
     deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem, "dsa": dsa, "jdk": jdk}
     secim = sys.argv[1:] or deney
     if secim == ["--takim"]:

@@ -25,7 +25,10 @@ işlev ornek(s: metin,k: tam32,ozel: tam32,boy: tam32) -> tam32 {
         j=j+n+32+boy;
         eşleş ml_dsa_imzala(sk,m,rnd,k) {
             hata(e) => { ver 4; }
-            tamam(v) => { eğer ml_fark(v,imza)!=0 { ver 5; } }
+            tamam(v) => {
+                için x: v { yazdir_tam(x olarak tam32); }
+                eğer ml_fark(v,imza)!=0 { ver 5; }
+            }
         }
         eğer değil ml_dsa_dogrula(pk,m,imza,k) { ver 6; }
         imza[i]=imza[i]^(1 olarak dtam8);

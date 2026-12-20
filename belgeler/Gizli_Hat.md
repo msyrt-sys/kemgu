@@ -168,3 +168,104 @@ oturum açılışı eklenir. PSK defter tüketmez.
 
 İki QEMU testinde 7 bayt ve 1 MiB satırları için gerçek imleç farkı
 ve her UDP yükü ölçülür. Diğer satırlar aynı tel biçiminden hesaplanır.
+
+## Hibrit kip (KGH1)
+
+KGH1 bir laboratuvar protokolüdür. TLS ile tel uyumluluğu yoktur.
+Önceden ortak bir sır dağıtılmaz. Her uç kendi ML-DSA-65 tohumunu ve
+karşı ucun doğrulanmış açık anahtarını saklar. Anahtarları güvenilir
+bir kanaldan dağıtın. Bu sürüm tek eş saklar. Dosya sistemi,
+önyükleme zinciri ve anahtar kaynağı güvenilir kabul edilir. Dosyaları
+okuyan veya değiştiren bir yerel kullanıcı bu varsayımı bozar.
+
+1. İki ayrı test diskinde `/gizli/kimlik.bin` dosyasına farklı 32 baytlık
+   kimlik tohumları koyun. Eşin 1952 baytlık ham açık anahtarını
+   `/gizli/es.pub` olarak yerleştirin. Özel tohumu eşe göndermeyin.
+2. x86'da yazılabilir veri bölümünü bağlayın. `gizli guven ekle es
+   /diskler/usb0p2/gizli/es.pub` çalıştırın. ARM'da kaynak yolu
+   `/gizli/es.pub` olur. Komut mevcut `/gizli/guven.bin` dosyasını
+   değiştirir. Dosyada açık anahtarı 1–32 baytlık eş adı izler.
+   Ekrandaki SHA-256 izini güvenilir kanaldan doğrulamadan devam etmeyin.
+3. Alıcıda `gizli --kip hibrit b` ve `gizli dinle 6600`, göndericide
+   `gizli --kip hibrit a` ve `gizli gonder 192.0.2.2 6600 Merhaba`
+   kullanın. Her aktarımda yeni katkılar alınır. Dosya ve durum komutları
+   yukarıdaki gibidir. PSK durum sorgusu hibrit kipte kullanılamaz.
+
+### Tel ve oturum
+
+İlk selam 1253, yanıt 1157 bayttır. Başta KGH1, bir bayt rol (A=0,
+B=1) ve imza açık anahtarının SHA-256 karması yer alır. İlk selamın
+geri kalanı ML-KEM-768 ek ve X25519 açık anahtarıdır. Yanıtta kapsül
+ve X25519 açık anahtarı gelir. Hatalı boy, eş, rol, kip veya sıfır
+X25519 sonucu reddedilir. Güven kaydı ağdan güncellenmez.
+
+T, ilk selam ile yanıtın sırayla birleştirilmiş halinin SHA-256
+karmasıdır. HKDF-SHA256 girdisi ML-KEM ortak sırrı ve ardından X25519
+ortak sırrıdır. Tuz T, bilgi alanı ASCII `KGH1-X25519MLKEM768` ve T'dir.
+Çıktının 32'şer baytlık üç parçası trafik kökü, A onayı ve B onayıdır.
+Her uç `KGH1-SIG`, kendi rol baytı ve T birleşimini boş bağlamlı
+ML-DSA-65 ile imzalar. İmzayı kendi onay değeri izler. Önce dinleyici
+gönderir. 3341 bayt üç UDP parçasına ayrılır (1200, 1200, 941).
+Her parçanın başında KGP1 ve bir baytlık 0–2 parça sırası vardır.
+Bu beş baytlık başlığın yankısı yalnız akış kontrolüne yarar.
+
+Her uç eşin imzası ve onayı doğrulanınca kendi trafik kökünü kullanır.
+Tekrar denemesinde yeni el sıkışması gerekir. PSK'ya geri dönüş yoktur.
+Veri yolunda Dalga 66'nın kip 2 çerçeveleri, T'nin ilk 16 baytı, yön
+ve sıra numarası kullanılır. Anahtar 1024 çerçevede yenilenir. Son veri
+yankısı karşı uçta kalıcı yazma kanıtı vermez.
+
+### Sınama ve sınırlar
+
+`make -f tests/drivers/Makefile.drivers test-dalga70` yerel JDK 25
+ve iki derleyiciyi kullanır. `qemu-dalga70` geçici disklerle iki gerçek
+konuğu kapalı bir soket çifti üzerinden bağlar. `tools/gizli/Hibrit.java`
+içindeki `--kip hibrit` standart giriş ve çıkışı kullanan test eşidir.
+`ornek-kimlik` geçici test diski hazırlayan betiğe özel tohum da verir.
+Bu çıktıyı günlüğe veya kalıcı bir kimlik deposuna yönlendirmeyin.
+
+Bu uygulama bağımsız güvenlik incelemesinden geçmedi. Derleyicinin tüm
+hedeflerde zamanlama özelliklerini koruduğu, bellek kopyalarının silindiği
+veya donanım rastgeleliğinin yeterli olduğu garanti edilmez. Deneysel
+disklere gerçek sır koymayın. Testlerdeki sabit tohumları kullanmayın.
+
+### Ölçümler
+
+`make -f tests/drivers/Makefile.drivers olcum-dalga70` geçici çekirdekte
+sabit test girdisiyle altı işlemi ayrı zamanlar. Aşağıdaki süreler
+mikrosaniye cinsinden tek örnektir. Konuk saatini, derleyici çıktısını
+ve QEMU hızlandırıcısını yansıtır. Gerçek donanım tahmini veya en kötü
+durum sınırı vermez.
+
+| Konuk | Derleyici | KEM üret | Kapsülle | Aç | DSA üret | İmzala | Doğrula |
+|---|---|---:|---:|---:|---:|---:|---:|
+| x86 TCG | C | 10349 | 10749 | 13512 | 107646 | 269016 | 31434 |
+| x86 TCG | self | 10770 | 10998 | 14004 | 108581 | 282807 | 31788 |
+| ARM TCG | C | 25470 | 24640 | 23641 | 51913 | 589068 | 44166 |
+| ARM TCG | self | 23431 | 21900 | 22871 | 49794 | 573626 | 41719 |
+| ARM KVM | C | 2523 | 3296 | 4519 | 9512 | 84718 | 5446 |
+| ARM KVM | self | 2539 | 3320 | 4536 | 9813 | 86694 | 5469 |
+
+Aynı sırayla Clang `-O2 -fstack-usage` çerçevelerinin doğrudan kripto
+çağrı yollarındaki en yüksek toplamları bayt cinsinden aşağıdadır.
+
+| Hedef | Derleyici | KEM üret | Kapsülle | Aç | DSA üret | İmzala | Doğrula |
+|---|---|---:|---:|---:|---:|---:|---:|
+| x86_64 | C | 584 | 656 | 656 | 568 | 616 | 600 |
+| x86_64 | self | 632 | 720 | 720 | 632 | 664 | 648 |
+| ARM64 | C | 576 | 672 | 688 | 624 | 784 | 656 |
+| ARM64 | self | 640 | 720 | 720 | 656 | 784 | 704 |
+
+Dinamik alan, dolaylı çağrılar, kesmeler ve çalışma zamanı dahil
+değildir. Özellikle self çıktısında doğrulama dışındaki beş giriş
+dinamik işaretlendi. Bu nedenle toplam yığın için üst sınır verilmez.
+
+`tests/drivers/d70/yapi.py` seçili kaynak kalıplarını denetler.
+Örtük ret iki adayı da hesaplar. X25519 skaler biti yalnız maske
+seçimine girer. ExpandS her polinom için 544 bayt okur ve her adayda
+256 konumu tarar. Önek yetmezse anahtar üretimi hata verir. İmza
+ret kararı bütün normlar ve ipucu sayısı birleştirildikten sonra
+verilir. İpucu indisleri yalnız kabul edilen imzada paketlenir.
+İmza üretimindeki ret sayısı değişkendir ve 512 denemeyle sınırlıdır.
+SampleInBall için sınama karmasından türetilen indisler kullanılır.
+Kaynak kontrolü bütün imzalayıcı için sabit süre garantisi sağlamaz.

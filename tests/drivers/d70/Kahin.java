@@ -18,6 +18,7 @@ class Kahin {
             if (i != veri.length) throw new AssertionError(i);
         }
     }
+    static boolean ters;
     static final DataInputStream gir = new DataInputStream(System.in);
     static void yaz(byte[]... list) throws IOException {
         for (byte[] b : list) System.out.write(b);
@@ -38,8 +39,8 @@ class Kahin {
             var b = kem.newEncapsulator(a.getPublic(), m).encapsulate();
             m.bitti();
             var ac = kem.newDecapsulator(a.getPrivate());
-            byte[] c = b.encapsulation();
-            if (c.length != boy || !Arrays.equals(ac.decapsulate(c).getEncoded(), b.key().getEncoded()))
+            byte[] c = ters ? gir.readNBytes(boy) : b.encapsulation();
+            if (c.length != boy || !Arrays.equals(c, b.encapsulation()) || !Arrays.equals(ac.decapsulate(c).getEncoded(), b.key().getEncoded()))
                 throw new AssertionError("Kapsül");
             yaz(son(a.getPublic().getEncoded(),384*k+32),son(a.getPrivate().getEncoded(),64),
                 c,b.key().getEncoded());
@@ -63,6 +64,11 @@ class Kahin {
                 s.initSign(a.getPrivate(),rnd);
                 s.update(m);
                 byte[] imza = s.sign();
+                if (ters) {
+                    var kemgu = gir.readNBytes(imza.length);
+                    if (!Arrays.equals(imza, kemgu)) throw new AssertionError("İmza farklı");
+                    imza = kemgu;
+                }
                 rnd.bitti();
                 s.initVerify(a.getPublic());
                 s.update(m);
@@ -73,7 +79,8 @@ class Kahin {
     }
 
     public static void main(String[] a) throws Exception {
-        switch (a[0]) {
+        ters = a[0].endsWith("-ters");
+        switch (a[0].replace("-ters", "")) {
             case "keccak" -> {
                 var sha = MessageDigest.getInstance("SHA3-256");
                 for (int i=0; i<200; i++) yaz(sha.digest(gir.readNBytes(gir.readUnsignedShort())));

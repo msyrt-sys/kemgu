@@ -88,3 +88,26 @@ iki derleyiciden eşit selam ve imza verdi, karşılıklı onaylar ve kök
 karmaları eşit. Java HKDF etiketi değiştiğinde KEMGU rc 4.
 Bölüm 8 seçimi 15 kapı rc 2, C70-002 yüzünden ARM ağ kapısı.
 Bölüm 9 seçimi 4 kapı rc 0.
+
+## Ara tam takım 10
+
+8. bölüm tekrarı (f0be687c tabanı) 15 kapı rc 0. 10. bölüm
+20a02b63 tabanından 6 kapı rc 0. Kökteki kripto kapısına Dalga 70
+kâhini eklendikten sonra cbf30a2c üzerinde
+`make -j10 --output-sync=target test_tumu_olcum` çalıştı.
+05.53.21 sıraya giriş, 06.03.30 ilk zaman kaydı, 06.28.29 bitiş.
+267 kapı, 24 dk 59 sn, rc 0. Yeni geçici dizin 0.
+Bütçe uyarıları ARM ağ 460,678 sn, x86 boru 360,805 sn, çekirdek
+önbelleği 187,121 sn. Tavanlar aynı. 18 ATLANDI satırının 12'si
+artımlı derleyici sayacı, biri açıklama, beşi düşük RAM'de üst
+bellek deneyi. Yeni kâhinlerde atlama yok.
+
+## 11. Ölçüm ve kaynak denetimi
+
+İki derleyiciyle x86 TCG, ARM TCG ve ARM KVM üzerinde 36 süre ölçüldü.
+`olcum.py`, `yigin.py` ve `yapi.py` geçti. Tablolar ve dinamik yığın
+sınırı belgeler/Gizli_Hat.md içinde. Örtük ret seçimine koşul ekleme
+kaynak kapısında rc 1. ExpandS sabit taramaya geçti. İmza ipuçları
+yalnız kabulden sonra paketleniyor. JDK ayrıca KEMGU'nun gerçekten
+gönderdiği kapsülleri açıp imzaları doğruluyor. Fiziksel deney
+yapılmadı, plan g6_dalga70_sinama.md dosyasında.

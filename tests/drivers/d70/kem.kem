@@ -32,6 +32,7 @@ işlev ornek(s: metin,j: tam32,i: tam32,k: tam32,boy: tam32) -> tam32 {
     eşleş ml_kem_kapsulle(ek,m,k) {
         hata(e) => { ver 8; }
         tamam(v) => {
+            için x: v.c { yazdir_tam(x olarak tam32); }
             eğer ml_fark(v.c,c)!=0 { ver 9; }
             eğer ml_fark(v.sir,sir)!=0 { ver 10; }
         }

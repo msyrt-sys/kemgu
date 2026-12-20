@@ -56,19 +56,27 @@ işlev md_carp(a: Dizi<tam64>,b: Dizi<tam64>,z: Dizi<tam64>) -> Dizi<tam64> {
     ver t;
 }
 
-// ExpandS. Doğrudan paketlenecek eta-s değerlerini döndürür.
+// ExpandS. Her aday için bütün çıkış indislerini aynı sırada dolaş.
+// Sabit önek tükenirse eksik bir anahtar döndürme.
 işlev md_kucuk(t: Dizi<dtam8>,i: tam32,p: MdBoy) -> Dizi<tam64> {
-    değişken g: Dizi<dtam8> = ml_sayac(t,i);
-    değişken n: tam32 = 272;
-    değişken b: Dizi<dtam8> = shake256(g,n);
-    değişken a: Dizi<tam64> = dizi_olustur(256);
+    değişken b: Dizi<dtam8> = shake256(ml_sayac(t,i),544);
+    değişken a: Dizi<tam64> = ml_sifir();
     değişken j: tam32 = 0;
-    iken dizi_boyut(a)<256 {
-        eğer j==2*n { n=n+136; b=shake256(g,n); }
+    değişken n: tam64 = 0;
+    iken j<1088 {
         değişken x: tam64 = ((b[j/2] olarak tam64)>>(4*(j%2)))&15;
-        eğer x<9 { dizi_ekle(a,x); }
+        değişken al: tam64 = (x-9)>>63;
+        değişken h: tam32 = 0;
+        iken h<256 {
+            değişken fark: tam64 = n-(h olarak tam64);
+            değişken maske: tam64 = ((md_mutlak(fark)-1)>>63)&al;
+            a[h]=a[h]|(x&maske);
+            h=h+1;
+        }
+        n=n+(al&1);
         j=j+1;
     }
+    eğer n<256 { ver []; }
     ver a;
 }
 
@@ -98,6 +106,7 @@ genel işlev ml_dsa_uret(xi: Dizi<dtam8>,k: tam32) -> sonuç<MdAnahtar,metin> {
     değişken i: tam32 = 0;
     iken i<p.l+p.k {
         değişken b: Dizi<tam64> = md_kucuk(s,i,p);
+        eğer dizi_boyut(b)!=256 { ver hata("ML-DSA örnek sınırı"); }
         ml_ekle(kucuk,ml_kodla(b,p.bit));
         değişken a: Dizi<tam64> = md_farkli(b,p.eta olarak tam64);
         eğer i<p.l {
@@ -210,10 +219,7 @@ işlev md_dene(d: MdImza,sayac: tam32) -> Dizi<dtam8> {
         ml_ekle(imza,ml_kodla(a,20));
         i=i+1;
     }
-    eğer ret!=0 { ver []; }
-    değişken ipucu: Dizi<dtam8> = dizi_olustur(p.omega+p.k);
-    iken dizi_boyut(ipucu)<p.omega+p.k { dizi_ekle(ipucu,0 olarak dtam8); }
-    değişken adet: tam32 = 0;
+    değişken adet: tam64 = 0;
     i=0;
     iken i<p.k {
         değişken a: Dizi<tam64> = md_carp(c,d.s[p.l+i],d.z);
@@ -224,18 +230,31 @@ işlev md_dene(d: MdImza,sayac: tam32) -> Dizi<dtam8> {
             değişken x: tam64 = ml_azalt(r[j]+8380417-a[j],8380417);
             ret=ret|((261887-p.beta-md_mutlak(md_alt(x)))>>63);
             ret=ret|((261887-md_mutlak(md_merkez(t[j])))>>63);
-            // MakeHint(-ct0, w-cs2+ct0).
-            eğer md_ust(x)!=md_ust(ml_azalt(x+t[j],8380417)) {
-                eğer adet>=p.omega { ver []; }
-                ipucu[adet]=j olarak dtam8;
-                adet=adet+1;
-            }
+            // MakeHint(-ct0, w-cs2+ct0). Önce bütün bitleri sırayla yaz.
+            değişken fark: tam64 = md_ust(x)^md_ust(ml_azalt(x+t[j],8380417));
+            r[j]=(fark+15)>>4;
+            adet=adet+r[j];
             j=j+1;
         }
-        ipucu[p.omega+i]=adet olarak dtam8;
         i=i+1;
     }
+    ret=ret|(((p.omega olarak tam64)-adet)>>63);
     eğer ret!=0 { ver []; }
+    // Yalnız kabul edilmiş imzadaki açık ipuçları sıkıştırılır.
+    değişken ipucu: Dizi<dtam8> = dizi_olustur(p.omega+p.k);
+    iken dizi_boyut(ipucu)<p.omega+p.k { dizi_ekle(ipucu,0 olarak dtam8); }
+    değişken sira: tam32 = 0;
+    i=0;
+    iken i<p.k {
+        değişken r: Dizi<tam64> = w[i];
+        değişken j: tam32 = 0;
+        iken j<256 {
+            eğer r[j]!=0 { ipucu[sira]=j olarak dtam8; sira=sira+1; }
+            j=j+1;
+        }
+        ipucu[p.omega+i]=sira olarak dtam8;
+        i=i+1;
+    }
     ml_ekle(imza,ipucu);
     ver imza;
 }
