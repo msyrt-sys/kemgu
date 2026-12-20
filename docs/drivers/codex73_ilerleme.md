@@ -103,3 +103,11 @@ B FAT içerikleri, iki tarafta sayaçlar, telde 2054 çerçeve, PSK
 durum sorgusu ve B'de harcanmış 1081457 bayt kontrol edildi.
 Taze QEMU ile aynı EFI değişkenleri ve aynı imaj yeniden açıldı.
 Bölüm 6'daki liste eşleşmesi mutasyonu bu ikinci seçimde kırmızı.
+
+Seçici 8 · f46c8d2d · 8 kapı · rc=0.
+
+## 9. Donanım planı
+
+g6_dalga73_sinama.md hazır. Betik blokları bash -n, Dalga 66 belge
+kâhini ve beklenen satır denetimi geçti. Boş dinleme adresli örnek
+reddedildi. G6, canlı PXE, fiziksel disk ve SOL üzerinde işlem yok.
