@@ -132,3 +132,9 @@ takımla denetlenir.
 | 10 | 6ed64075 | 8d1a208c |
 | Ek 1 | b36e1db7 | 86bfafa5 |
 | Ek 2 | aba6b609 | d9423d62 |
+| 11 | 44b8aa2d | 15901ff9 |
+
+Bölüm 11 için `make test_secili TABAN=44b8aa2d` 3 hedef seçti,
+rc=0 · 06.33. Birleşim sonrası `make -f tests/drivers/Makefile.drivers test-dalga69`
+ve aynı dosyadaki `lint` geçti. İki derleyicide de hatasız hatta 55/55,
+kayıplı hatta 56/60 doğrulandı. `git diff --check origin/main` temiz.
