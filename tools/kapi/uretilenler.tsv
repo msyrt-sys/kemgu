@@ -1,0 +1,20 @@
+# hedef	üretici komut	kaynaklar (üreticinin kendisi de girdidir)
+boot/kabuk_yardim.dat	python3 tools/codex/dalga27_yardim.py --yaz	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md test/ornekler/kem_os_x86_kabuk.kem
+boot/kilavuz.dat	python3 tools/codex/dalga32_kilavuz_indeks.py --yaz	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md
+boot/masa_yardim.dat	python3 tools/codex/dalga32_kilavuz_indeks.py --yaz	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md
+test/ornekler/kem_os_kilavuz_indeks.kem	python3 tools/codex/dalga32_kilavuz_indeks.py --yaz	belgeler/KEMGU_OS_Kullanici_Kilavuzu.md
+boot/iz_adlari.dat	python3 tools/codex/dalga34_iz_adlari.py --yaz	belgeler/KEMGU_OS_Syscall_ABI.md
+test/ornekler/kem_os_iz_adlari.kem	python3 tools/codex/dalga34_iz_adlari.py --yaz	belgeler/KEMGU_OS_Syscall_ABI.md
+# Yerel, sabit girdili fikstürler geçici dizinde üretilir.
+tests/drivers/ahci/fis_fikstur.kem	python3 tools/codex/dalga4_ahci_komut.py	tools/codex/dalga4_ahci_komut.py
+tests/drivers/ortak/depolama_fikstur.kem	python3 tools/codex/dalga4_depolama.py	tools/codex/dalga4_depolama.py
+tests/drivers/acilis/mb2_fikstur.kem	python3 tools/codex/dalga4_mb2.py	tools/codex/dalga4_mb2.py
+tests/drivers/acilis/multiboot2_test.kem	python3 tools/codex/dalga4_mb2.py	tools/codex/dalga4_mb2.py
+tests/drivers/sim/matris_fikstur.kem	python3 tools/codex/dalga4_matris.py	tools/codex/dalga4_matris.py
+tests/drivers/sinir/dalga4_test.kem	python3 tools/codex/dalga4_sinir.py	tools/codex/dalga4_sinir.py
+tests/drivers/bulanik/dalga4_test.kem	python3 tools/codex/dalga4_bulanik.py	tools/codex/dalga4_bulanik.py
+tests/drivers/fs/sektor_fikstur.kem	python3 tools/codex/dalga8_fikstur.py	tests/qemu/fat_yazici.py
+# Tavan artışı otomatik kabul edilmez.
+tools/kapi/guvensiz.tsv	python3 tools/kapi/guvensiz.py --yaz	test/kullanici/**/*.kem test/kullanici/**/*.kem.in
+tools/kapi/surucu_kapilari.tsv	python3 tools/kapi/kapi_haritasi.py --yaz	Makefile test/kapi_haritasi.tsv tools/kapi/make_tarifleri.py test/cekirdek_modulleri.py **/*.kem tests/**/*.py test/*.sh
+belgeler/KAPI_YUZEY_HARITASI.md	python3 tools/kapi/yuzey_haritasi.py --yaz	Makefile tools/kapi/kapi_haritasi.py tools/kapi/make_tarifleri.py test/cekirdek_modulleri.py **/*.kem tests/**/*.py test/*.sh
