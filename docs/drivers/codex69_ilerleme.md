@@ -16,3 +16,4 @@ Seçici 113 hedef, rc=0 · 04.02
 11 ortak mesaj için bağımsız CRC vektörleri, yük geri okuma, bozuk
 yük, bilinmeyen tür ve boy reddi. BATTERY_STATUS ekini 155 yapınca
 çalıştırma rc=6. Sürücü seçimine köprü, T045 ve iki mimari eklendi.
+Seçici 7 hedef, rc=0 · 04.09
