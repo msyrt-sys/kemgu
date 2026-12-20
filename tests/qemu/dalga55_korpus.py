@@ -49,8 +49,9 @@ def kos(w, d, korpus=KORPUS, red=RED):
         ret_ir[ad] = llvm(kaynak)
     # Kısa gruplar klavye maliyetini düşürür. Her satır ayrı süreçtir.
     gruplar = []
-    # Dalga 56'da dört büyük örnek iki CPU'luk yükte komut süresini aşıyor.
-    adet = 4 if korpus is KORPUS else 2
+    # D56'da aynı betiğin ilk süreci çıkmışken ikincisi hâlâ çalışabiliyor.
+    # Her D56 sürecinin kendi hazır istemini aynı 15 sn içinde iste.
+    adet = {'55': 4, '56': 1, '57': 2}[etiket]
     for i in range(0, len(yollar), adet):
         grup = list(yollar)[i:i+adet]
         betik = f'olc{i}.ks'

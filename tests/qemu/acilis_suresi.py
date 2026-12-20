@@ -1,4 +1,5 @@
 """OVMF seri devir işaretini gerçek kabuk istemi ve konuk TSC ölçümüyle eşler."""
+from contextlib import contextmanager
 from acilis_karar import cekisme_olc, karar
 from bekle import bekle, seri_oku
 from cpu_cekisme import yuk_taramasi
@@ -6,12 +7,17 @@ from hizlandirici import esik
 import argparse
 import os
 import re
+import sys
 import time
 from statistics import median
 from pathlib import Path
 
 from dalga12_kahin import Console, boot
 from surec_imaj import imajlar
+
+KOK = Path(__file__).resolve().parents[2]
+sys.path.append(str(KOK / "tools/kapi"))
+from kilitli import kilit_al
 
 ASAMALAR = ['devir','bellek','acpi','pci','usb','diskler','kabuk']
 
@@ -45,8 +51,43 @@ def olc(w):
     return host,guest,max(cekisme,cekisme_olc())
 
 
+def olcum_cpulari(izin, kok=Path('/sys/devices/system/cpu')):
+    """Heterojen konakta iki derleyiciyi aynı kapasite sınıfında ölç."""
+    try:
+        kapasiteler = {i: int((kok / f'cpu{i}/cpu_capacity').read_text(encoding='ascii'))
+                       for i in izin}
+    except (OSError, ValueError):
+        return izin
+    if not kapasiteler or min(kapasiteler.values()) <= 0:
+        return izin
+    # Aynı sınıftaki çekirdeklerde de küçük kalibrasyon farkları olabilir.
+    en_yuksek = max(kapasiteler.values())
+    return {i for i, k in kapasiteler.items() if 10*k >= 9*en_yuksek}
+
+
+@contextmanager
+def olcum_yerlesimi():
+    if not all(hasattr(os, ad) for ad in ('sched_getaffinity', 'sched_setaffinity')):
+        yield
+        return
+    izin = os.sched_getaffinity(0)
+    secim = olcum_cpulari(izin)
+    if secim == izin:
+        yield
+        return
+    print('ACILIS_CPU', sorted(secim), flush=True)
+    os.sched_setaffinity(0, secim)
+    try:
+        yield
+    finally:
+        os.sched_setaffinity(0, izin)
+
+
 def tur(w,tekrar,esik):
-    host,konuk,cekisme=zip(*(olc(w) for _ in range(tekrar)))
+    # C ve self ayrı imajlar üretse de aynı konağın duvar saatini ölçüyor.
+    # Yalnız örnekleri sırala. Sessizlik beklerken diğer turu engelleme.
+    with kilit_al(KOK / 'build/kilitler/acilis.lock'), olcum_yerlesimi():
+        host,konuk,cekisme=zip(*(olc(w) for _ in range(tekrar)))
     print(f'ACILIS_MEDYAN host={median(host):.1f} konuk={median(konuk):.1f} esik={esik:.1f} '
           f'cekisme={max(cekisme)}',flush=True)
     return median(host),median(konuk),max(cekisme)

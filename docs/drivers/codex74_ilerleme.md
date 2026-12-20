@@ -97,3 +97,20 @@ Seksen konuk tıkı yerine QMP portu ve gerçek konuk seçimi bekleniyor. PS/2 h
 ## 10. Yük altında kararlılık kılavuzu
 
 `belgeler/Yuk_Altinda_Kararlilik.md` yöntem, deney sınırları, araç komutları, geçişler, iki sonuç tablosu ve veri bağlantılarını içeriyor. 100 günlük, beş oran ve on süre satırı ham ölçümle eşleşti. MCS çarpanını 3,974 yerine 1,000 yazma mutasyonu doğrulamada rc 1, geri alma rc 0.
+- Belge ve araç kapıları geçti. Seçici tabanı `deec91f4`, 2 kapı rc 0. `687233a5` gönderildi.
+
+## Ara tam takım 10
+
+20.12 17.54 sıraya giriş, 18.06.55–19.01.20 çalışma. `make -j10 --output-sync=target test_tumu_olcum`, 54 dk 25 sn, rc 2. 268 zaman kaydı olan kapının 264'ü sıfırla çıktı. Beş ana kapı geçti. Dört kırmızı ve bunlara ait sekiz tanı dizini var. Yeniden tam takım öncesinde her birini ayrı koştum.
+
+- `arm_smp_asiri` KVM 19. turda 14.307, `arm_smp_kilit` TCG sekiz vCPU 14.378 yazımda konuk zaman sınırına geldi. İkisinde de kayıp 0.
+- `bm_x86_boru` Dalga 56 grubunda self 39. süreci bitirdi. Aynı 15 saniye içinde ikinci süreç ve istem gelmedi.
+- `bm_x86_acilis_suresi` ilk ölçümde iki derleyici de 650 ms üstündeydi. Tekrarında sessizlik sağlanmadı. C 619,3 / 499,9 ms, self 698,5 / 507,0 ms (konak / konuk).
+
+### Ara takımın kırmızı kapıları
+
+- Aşırı abonelik 3/3 ve 60 tam KVM turu geçti. Boru 3/3, her birinde C ve self 41 program ve bir ret doğruladı. D56 süreçleri tek tek hazır istemine kadar bekleniyor.
+- Normal ARM kilit ilk 3 çağrıda 1/3. Konuk zaman aşımında ilerleme ve bilet denetimi ekledim. Karar koşumu da tamamlanmazsa kırmızı. Tüm hataları tekrar kapsamına alma mutasyonu rc 2. Dalga 49'un kısmi bilet ve ilerleme testleri 7/7 geçti.
+- Açılışta ölçümler sıraya alındı. İlk iki tekrar kararı hâlâ kırmızıydı. İzinli yüksek kapasiteli CPU'larda yinelenen kapı 3/3, altı ölçümde yeniden koşum yok. C 491,2 / 477,1 / 477,8 ms ve self 543,9 / 539,1 / 538,3 ms. Ters CPU seçimi mutasyonu rc 2, geri alınca araç 14/14, açılış kararı ve Dalga 64 tekrar sınırı geçti.
+- Yalnız sıralama yapılan sürümde üçüncü self kararı da 673,8 ms ile kırmızı kaldı. Kapasite seçiminin dayandığı üç ayrı yerleşim deneyi bulgularda. Her yeni açılış ölçümünde seri devir ve hazır istemi arasındaki sürenin tamamı korundu.
+- Ortak kilitte son ARM kilit ölçümü 75 / 92 / 90 sn ile 3/3, yeniden koşum gerektirmedi. Altı sekiz-vCPU hücresinin tamamında 16.384 yazım, kayıp 0. Ölçüm bir makine sessizliği garantisi taşımıyor.
