@@ -144,3 +144,14 @@ bildirdi. Tavan ve bütçelerde değişiklik yok.
 Yalnız tasarım ve Python kâhini. Hatalı imza, bozuk gövde, kısa veri,
 eski/eş sürüm, meşguliyet ve gizli dizininde önceki nesne korundu.
 Eş sürüme izin veren mutasyon reddedildi. Canlı komut eklenmedi.
+
+Seçici ek 1 · 6fbfb1bc · 6 kapı · rc=0.
+
+## Ek 2. ARM64
+
+İşaretli ek FAT32 bölümünü salt okunur VirtIO kaynağından okuyan ve
+2 MiB değişikliği RAM'de tutan kök. İşaretli A defterinin reddi,
+PSK, yeni dosya, tekrar okuma,
+ikinci açılışta kaybolma ve ham kaynak SHA-256 eşitliği iki derleyicide
+geçti. Yuva kaydını silen mutasyon geri okumayı bozdu. QEMU virt ölçüldü.
+Pi ölçülmedi. Kalıcı tanık sağlanmadığında RAM OTP seçimi reddedilir.

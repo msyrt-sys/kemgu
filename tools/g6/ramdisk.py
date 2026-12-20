@@ -21,7 +21,7 @@ def kisa(ad):
     return (kok.ljust(8) + ek.ljust(3)).encode('ascii')
 
 
-def olustur(dizin):
+def olustur(dizin, arm=False):
     # mkfs yalnız bu süreçte oluşturulan boş dosyayı görür. Küme = 1 sektör.
     with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[2]/'build') as tmp:
         hedef = Path(tmp)/'ram.img'
@@ -85,6 +85,11 @@ def olustur(dizin):
         return bas
 
     ekle(dizin, 0)
+    if arm:
+        # OEM alanı bu ek FAT32 bölümünün yalnız RAM üzerinde değişeceğini belirtir.
+        for sektor in (0, 6):
+            bas = sektor*512+3
+            b[bas:bas+8] = b'KEMRAM73'
     for sektor in (1, 7):
         struct.pack_into('<II', b, sektor*512+488, son-bos, bos)
     return bytes(b)
@@ -122,7 +127,10 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('dizin', type=Path)
     p.add_argument('imaj', type=Path)
+    p.add_argument('--arm', action='store_true', help='ARM64 ek bölümü için KEMRAM73 işareti')
     a = p.parse_args()
-    veri = oku(a.dizin)
+    if not a.dizin.is_dir() or a.dizin.is_symlink():
+        p.error('Normal dizin gerekli')
+    veri = olustur(a.dizin, a.arm)
     with os.fdopen(os.open(a.imaj, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'wb') as f:
         f.write(veri)

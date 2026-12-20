@@ -297,3 +297,15 @@ bitini ve CRC'yi kaydeder. Her aktarımda imleç malzeme okunmadan
 tanır. Farklı bir makine, silinmiş veya geri alınmış UEFI deposu,
 yeniden kimliklendirilmiş kopya ve tüm sanal makinenin eski anlık
 görüntüsü bu korumanın dışındadır. İki uçtaki tüm kopyaları kaldırın.
+
+### ARM64 deney kökü
+
+VirtIO blok diskinizde kökün yanında ayrı bir test bölümü hazırlayın.
+`python3 tools/g6/ramdisk.py build/deney73/cift/es build/deney73/arm.fat --arm`
+64 MiB FAT32 üretir. `KEMRAM73` OEM alanlı bu ek bölümün kaynağı
+yalnız okunur. Değişen en fazla 4096 sektör (2 MiB) RAM'de saklanır.
+Ana FAT32 kökü ayrıca gereklidir. Kaynak bölümünü çalışma sırasında
+değiştirmeyin. `gizli kok /ram/gizli` ve `gizli sec psk b` ile seçin.
+`gizli kok usb` ARM'da varsayılan FAT köküne döner. Kalıcı EFI tanığı
+olmayan bu yolda OTP kapalıdır. Sınama QEMU virt üzerinde yapılır.
+Pi'de bu yol aynı VirtIO blok desteği varsa kullanılabilir.
