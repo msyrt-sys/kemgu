@@ -1,0 +1,11 @@
+# Dalga 69 ilerleme günlüğü
+
+Başlangıç cbebb5da, 20 Aralık 03.23 (İstanbul), aarch64. Bölüm kapısı
+`make -f tests/drivers/Makefile.drivers test-dalga69`. Seçici her bölümde
+önceki bölümün son commit'i ile `make test_secili TABAN=…` kullanır.
+
+## 1. Çerçeve
+
+İki derleyicide 24 bit kimlik, uyum bayrağı, kırpma, CRC, eksik imza
+alanı uzunluğu, bozuk ve yarım akıştan dönüş sınandı. CRC_EXTRA adımı
+silinince çalıştırma rc=2. Görev dosyası özgün commit ile envantere eklendi.
