@@ -330,6 +330,7 @@ işlev kl_led_degisti(x: &değişken XhciDurum,bar: tam64,indeks: tam32,tr: &de�
     değişken yeni: tam32 = klavye_led(tr,indeks >= 0);
     eğer yeni == eski { ver; }
     eğer indeks < 0 {
+        eğer değil guc_ps2_izin() { ver; }
         eğer değil ps2_led_yaz(yeni) { ekran_cift_yaz("KABUK HATA PS2 LED ACK"); ver; }
         kap_dok("PS2_LED",237,yeni olarak tam64,250);
     } değilse {
@@ -13477,7 +13478,13 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 }
             }
         } değilse {
-            eğer indeks >= 0 {
+            eğer indeks < 0 ve değil guc_ps2_izin() {
+                // Klavye de 8042 de yok: yalnız seri girdi beklenir (PS/2 portu okunmaz).
+                iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
+                    güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } }
+                    ag_al(); bh_olaylar();
+                }
+            } değilse eğer indeks >= 0 {
                 eğer bh_gonder(x,xb,indeks,0) < 0 { ver hata("USB klavye aktarimi"); }
                 bh_olaylar();
                 iken bh_durum(0) == 1 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
@@ -13886,8 +13893,13 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
     eşleş kl_hidleri_sec(x,xb) { hata(e) => { ver hata(e); } tamam(v) => { } }
     değişken indeks: tam32 = kl_indeks(); değişken fare_indeksi: tam32 = bh_fare();
     eğer indeks < 0 {
-        eğer değil guc_ps2_izin() { ver hata("8042 yok; USB klavye gerekli"); }
-        eğer değil ps2_kesme_etkin() { eğer ps2_kur() < 0 { ver hata("PS2 baslatilamadi"); } }
+        eğer değil guc_ps2_izin() {
+            // G6 (2026-12-19): klavyesiz test makinesi seri konsoldan (AMT SOL, PCI UART) yönetilir. Klavye de
+            // 8042 de yoksa seri girdi varken açılış sürer; seri de yoksa kabuğa girdi yolu kalmaz → hata.
+            değişken pci_seri: tam64 = 0; güvensiz { pci_seri = kem_uart_pci_port; }
+            eğer değil kem_uart_var() ve pci_seri == 0 { ver hata("8042 yok; USB klavye gerekli"); }
+            bm_yaz("KABUK UYARI klavye yok; seri konsol girdisi");
+        } değilse eğer değil ps2_kesme_etkin() { eğer ps2_kur() < 0 { ver hata("PS2 baslatilamadi"); } }
     }
     acilis_goster(3,0);
     kap_damga("usb");
