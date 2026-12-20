@@ -24,3 +24,9 @@ SHA-256'nın ilk altı baytı Python hashlib ile eşleşti. İmzasız paket,
 altı ayrı imza bozulması, yanlış hat, zaman penceresi, anahtar boyu
 ve tekrar sınandı. Eşit damgayı kabul etme mutasyonu rc=10 verdi.
 Seçici 6 hedef, rc=0 · 04.17
+
+## 4. Telsiz
+
+COBS, uzunluk, taşma, sıfırlı yük, kayıp, bozulma, geç gönderim ve
+kopya testleri. Kısa bildirilen boyu kabul etmek rc=3 verdi. C69-001
+ve 57600 bit/sn maliyet hesabı kaydedildi.

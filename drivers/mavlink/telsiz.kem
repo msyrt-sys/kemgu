@@ -1,0 +1,67 @@
+// Hat: COBS(uzunluk:u16le || KG) || 0. En büyük MAVLink paketi 280,
+// KG başlığı ve etiketi 56, uzunluk 2, en çok iki COBS kodu.
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_le16, oku_u8, yaz_le16 };
+kullan drivers::mavlink::cerceve::{ mv_kes };
+
+genel yapı MvSeri {
+    genel ham: Dizi<dtam8>;
+    genel adet: tam32;
+    genel ret: tam32;
+}
+
+genel işlev mv_seri() -> MvSeri {
+    ver MvSeri {ham:bayt_sifir(340),adet:0,ret:0};
+}
+
+genel işlev mv_sar(kg: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken n: tam32=dizi_boyut(kg);
+    eğer n<1 veya n>336 { ver []; }
+    değişken b: Dizi<dtam8> =bayt_sifir(2);
+    yaz_le16(b,0,n olarak tam64);
+    için x: kg { dizi_ekle(b,x); }
+    değişken r: Dizi<dtam8> =dizi_olustur(n+5);
+    dizi_ekle(r,0 olarak dtam8);
+    değişken p: tam32=0;
+    için x: b {
+        eğer x!=0 { dizi_ekle(r,x); }
+        eğer x==0 veya dizi_boyut(r)-p==255 {
+            r[p]=(dizi_boyut(r)-p) olarak dtam8;
+            p=dizi_boyut(r);
+            dizi_ekle(r,0 olarak dtam8);
+        }
+    }
+    r[p]=(dizi_boyut(r)-p) olarak dtam8;
+    dizi_ekle(r,0 olarak dtam8);
+    ver r;
+}
+
+işlev mv_coz(b: Dizi<dtam8>, n: tam32) -> Dizi<dtam8> {
+    eğer n<4 veya n>340 { ver []; }
+    değişken r: Dizi<dtam8> =dizi_olustur(n);
+    değişken i: tam32=0;
+    iken i<n {
+        değişken kod: tam32=oku_u8(b,i);
+        eğer kod==0 veya kod>n-i { ver []; }
+        değişken son: tam32=i+kod;
+        i=i+1;
+        iken i<son { dizi_ekle(r,b[i]); i=i+1; }
+        eğer i<n ve kod<255 { dizi_ekle(r,0 olarak dtam8); }
+    }
+    değişken boy: tam32=dizi_boyut(r)-2;
+    eğer boy<1 veya boy>336 veya oku_le16(r,0)!=boy { ver []; }
+    ver mv_kes(r,2,boy);
+}
+
+// Taşma halinde aynı kaydın sonundan yeni paket üretme. Ayırıcıya kadar yut.
+genel işlev mv_bayt(s: &değişken MvSeri, x: dtam8) -> Dizi<dtam8> {
+    eğer x!=0 {
+        eğer s.adet<340 { s.ham[s.adet]=x; }
+        eğer s.adet<=340 { s.adet=s.adet+1; }
+        ver [];
+    }
+    eğer s.adet==0 { ver []; }
+    değişken r: Dizi<dtam8> =mv_coz(s.ham,s.adet);
+    s.adet=0;
+    eğer dizi_boyut(r)==0 { s.ret=s.ret+1; }
+    ver r;
+}

@@ -1,0 +1,52 @@
+kullan drivers::mavlink::telsiz::{ MvSeri, mv_seri, mv_bayt, mv_sar };
+kullan drivers::kripto::gizli_hat::{ GizliYon, gh_yon, gh_gizle, gh_ac, gh_yaz };
+kullan drivers::ortak::bayt::{ bayt_sifir };
+
+işlev coz(s: &değişken MvSeri, t: Dizi<dtam8>) -> Dizi<dtam8> {
+    değişken b: Dizi<dtam8> =[];
+    için x: t { b=mv_bayt(s,x); }
+    ver b;
+}
+
+işlev main() -> tam32 {
+    değişken s: MvSeri=mv_seri();
+    değişken b: Dizi<dtam8> =bayt_sifir(336);
+    değişken i: tam32=0;
+    iken i<336 { b[i]=42; i=i+1; }
+    değişken t: Dizi<dtam8> =mv_sar(b);
+    // Python 3: 336+2+(338//254+1)+1 = 341, ilk blok 254 sıfırsız bayt.
+    eğer dizi_boyut(t)!=341 veya t[0]!=255 veya t[255]!=85 veya t[340]!=0 { ver 1; }
+    eğer dizi_boyut(coz(&değişken s,t))!=336 { ver 2; }
+    t[1]=77;
+    eğer dizi_boyut(coz(&değişken s,t))!=0 veya s.ret!=1 { ver 3; }
+    i=0;
+    iken i<500 { mv_bayt(&değişken s,1 olarak dtam8); i=i+1; }
+    mv_bayt(&değişken s,0 olarak dtam8);
+    eğer s.ret!=2 veya dizi_boyut(mv_sar(bayt_sifir(337)))!=0 { ver 4; }
+    değişken g: GizliYon=gh_yon(2,1,bayt_sifir(16),0);
+    değişken a: GizliYon=gh_yon(2,1,bayt_sifir(16),0);
+    değişken k: Dizi<sabitsüre<dtam8>> =gh_gizle(bayt_sifir(32),0,32);
+    değişken paket: Dizi<Dizi<dtam8>> =[];
+    i=0;
+    iken i<5 {
+        değişken y: Dizi<dtam8> =bayt_sifir(3);
+        y[1]=i olarak dtam8;
+        eşleş gh_yaz(&değişken g,2,y,k) { hata(e)=>{ver 5;} tamam(h)=>{dizi_ekle(paket,mv_sar(h));} }
+        i=i+1;
+    }
+    // 0 kayıp, 1 bit hatalı, 3 önce geliyor, 2 geç, 3 kopya, 4 sağlam.
+    // C69-001: dizin genişliği iki derleyicide de tam32 olmalı.
+    değişken sira: Dizi<tam32> =[1,3,2,3,4];
+    için j: sira {
+        değişken h: Dizi<dtam8> =coz(&değişken s,paket[j]);
+        eğer dizi_boyut(h)!=59 { ver 6; }
+        eğer j==1 { h[41]=((h[41] olarak tam32)^1) olarak dtam8; }
+        değişken kabul: mantıksal=(j==3 ve a.sira==0) veya j==4;
+        eşleş gh_ac(&değişken a,h,k) {
+            hata(e)=>{eğer kabul { ver 7; }}
+            tamam(y)=>{eğer değil kabul veya (y[1] olarak tam32)!=j veya y[2]!=0 { ver 8; }}
+        }
+    }
+    eğer a.ret[8]!=1 veya a.ret[4]!=2 veya a.sira!=5 { ver 9; }
+    ver 0;
+}
