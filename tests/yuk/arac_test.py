@@ -1,0 +1,53 @@
+"""Ölçüm aracını gerçek make, sahte hedef ve sıfır yükle denetle."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/yuk"))
+import tekrar
+import uret
+
+
+class Arac(unittest.TestCase):
+    def setUp(self):
+        self.gecici = tempfile.TemporaryDirectory(dir="build")
+        self.addCleanup(self.gecici.cleanup)
+        self.yol = Path(self.gecici.name)
+        (self.yol / "Makefile").write_text(
+            ".PHONY: yesil kirmizi yari atla\nyesil:\n\t@echo OK\nkirmizi:\n\t@echo HATA\n\t@exit 1\n"
+            "yari:\n\t@if test -f iz; then rm iz; exit 1; else touch iz; fi\n"
+            "atla:\n\t@echo ATLANDI\n", encoding="utf-8")
+
+    def olc(self, ad, n):
+        r = tekrar.tekrar(ad, n, "yok", cwd=self.yol, kok=self.yol)
+        yol = next((self.yol / ad).glob("*/sonuc.json"))
+        self.assertEqual(r, json.loads(yol.read_text(encoding="utf-8")))
+        self.assertEqual(n, len(r["turlar"]))
+        self.assertFalse((yol.parent / "yuk.jsonl").exists())
+        return r
+
+    def test_yesil(self):
+        self.assertEqual(self.olc("yesil", 2)["oran"], 1)
+
+    def test_kirmizi(self):
+        r = self.olc("kirmizi", 4)
+        self.assertEqual(r["oran"], 0)
+        self.assertEqual(len(r["tanilar"]), 3)
+        self.assertTrue(all("HATA" in Path(t["log"]).read_text(encoding="utf-8")
+                            for t in r["turlar"]))
+
+    def test_yari(self):
+        self.assertEqual(self.olc("yari", 6)["oran"], .5)
+
+    def test_atlama(self):
+        self.assertEqual(self.olc("atla", 1)["oran"], 0)
+
+    def test_sinir(self):
+        for hedef in ("-f", "../a", "test_tumu", "a=b"):
+            with self.assertRaises(ValueError):
+                tekrar.tekrar(hedef, 1, "yok")
+        for deger in ((0, 0, 1, 1201), (1, 2**40, 0, 10), (-1, 0, 0, 1)):
+            with self.assertRaises(ValueError):
+                uret.sinir(*deger)
