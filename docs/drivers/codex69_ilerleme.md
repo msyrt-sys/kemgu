@@ -10,3 +10,9 @@ Başlangıç cbebb5da, 20 Aralık 03.23 (İstanbul), aarch64. Bölüm kapısı
 alanı uzunluğu, bozuk ve yarım akıştan dönüş sınandı. CRC_EXTRA adımı
 silinince çalıştırma rc=2. Görev dosyası özgün commit ile envantere eklendi.
 Seçici 113 hedef, rc=0 · 04.02
+
+## 2. Ortak mesajlar
+
+11 ortak mesaj için bağımsız CRC vektörleri, yük geri okuma, bozuk
+yük, bilinmeyen tür ve boy reddi. BATTERY_STATUS ekini 155 yapınca
+çalıştırma rc=6. Sürücü seçimine köprü, T045 ve iki mimari eklendi.
