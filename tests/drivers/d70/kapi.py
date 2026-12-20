@@ -98,6 +98,34 @@ def kem(k=3, boy=1088, ad="kem"):
         yield t + ek + dk + a[n+64:]
 
 
+def dsa(k=6, boy=3309, ad="dsa"):
+    from dsa import genislet
+    r = random.Random(204)
+    girdiler = []
+    veri = bytearray()
+    for i in range(50):
+        t = r.randbytes(32)
+        veri += t
+        iletiler = []
+        for n in (0, 31, 257):
+            m = r.randbytes(n)
+            rnd = r.randbytes(32) if n else bytes(32)
+            veri += n.to_bytes(2, "big")+m+rnd
+            iletiler.append(m+rnd)
+        girdiler.append((t, iletiler))
+    j = java(ad, veri)
+    n = 32+320*k
+    satir = n+32+3*boy
+    assert len(j) == satir*50
+    for i, (t, iletiler) in enumerate(girdiler):
+        a = j[i*satir:(i+1)*satir]
+        pk = a[:n]
+        assert a[n:n+32] == t
+        sk = genislet(t, pk, k, paket)
+        yield t + pk + sk + b"".join(m+a[n+32+h*boy:n+32+(h+1)*boy]
+                                     for h, m in enumerate(iletiler))
+
+
 def dene(ad, uret):
     with tempfile.TemporaryDirectory(prefix="d70-", dir=KOK/"build") as td:
         p = Path(td)
@@ -120,6 +148,6 @@ def dene(ad, uret):
 
 
 if __name__ == "__main__":
-    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem}
+    deney = {"keccak": keccak, "x25519": x25519, "polinom": polinom, "kem": kem, "dsa": dsa}
     for ad in sys.argv[1:] or deney:
         dene(ad, deney[ad])

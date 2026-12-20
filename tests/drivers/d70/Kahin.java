@@ -48,6 +48,30 @@ class Kahin {
         }
     }
 
+    static void dsa(String ad, int k) throws Exception {
+        var kg = KeyPairGenerator.getInstance(ad);
+        for (int i=0; i<50; i++) {
+            var u = new Akis(gir.readNBytes(32));
+            kg.initialize(new NamedParameterSpec(ad), u);
+            var a = kg.generateKeyPair();
+            u.bitti();
+            yaz(son(a.getPublic().getEncoded(),32+k*320),son(a.getPrivate().getEncoded(),32));
+            for (int j=0; j<3; j++) {
+                byte[] m = gir.readNBytes(gir.readUnsignedShort());
+                var rnd = new Akis(gir.readNBytes(32));
+                var s = Signature.getInstance(ad);
+                s.initSign(a.getPrivate(),rnd);
+                s.update(m);
+                byte[] imza = s.sign();
+                rnd.bitti();
+                s.initVerify(a.getPublic());
+                s.update(m);
+                if (!s.verify(imza)) throw new AssertionError("İmza");
+                yaz(imza);
+            }
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         switch (a[0]) {
             case "keccak" -> {
@@ -71,6 +95,7 @@ class Kahin {
                 }
             }
             case "kem" -> kem("ML-KEM-768", 3, 1088);
+            case "dsa" -> dsa("ML-DSA-65", 6);
             default -> throw new IllegalArgumentException(a[0]);
         }
         if (gir.read() != -1) throw new AssertionError("Artık veri");
