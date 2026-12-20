@@ -38,3 +38,4 @@ QEMU virt üzerinde uçuş ve telsiz için iki bağımsız UART, konsol PL011.
 Her iki derleyicide Python'ın ürettiği KG1 kaydı ile telemetri ve uçuş
 hattındaki istek birebir aynı. İki imza ve iki tekrar reddi. İzinli
 komut kimliği karşılaştırmasını genişletince çalıştırma rc=13 verdi.
+Seçici 13 hedef, rc=0 · 04.37
