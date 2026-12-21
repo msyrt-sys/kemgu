@@ -107,6 +107,63 @@ def aktar(es,adet,sure_siniri):
     return hashlib.sha256(alinan).hexdigest(),time.monotonic()-yuk_bas,yeniden,sayilar
 
 
+def tel_sayaci(paketler, aktarimlar):
+    """Kapanmış pcap'te konuk sayacı gibi ısınma ve ölçümü birlikte say."""
+    portlar = {}
+    yonler = {}
+    bitenler = set()
+    tekrar = 0
+    for p in paketler:
+        if p.protokol != 6:
+            continue
+        assert p.kaynak in (MAC, ES_MAC)
+        giden = p.kaynak == MAC
+        port = p.kaynak_port if giden else p.hedef_port
+        assert (p.hedef_port if giden else p.kaynak_port) == 9001
+        anahtar = port, p.kaynak
+        if p.bayrak & 2:
+            if giden and port not in portlar:
+                assert len(portlar) < len(aktarimlar)
+                portlar[port] = aktarimlar[len(portlar)]
+            boy, _ = portlar[port]
+            if anahtar in yonler:
+                assert yonler[anahtar][0] == (p.sira+1) & MASKE
+                tekrar += int(giden)
+            else:
+                yonler[anahtar] = ((p.sira+1) & MASKE, bytearray(boy), bytearray(boy))
+            continue
+        taban, veri, gorulen = yonler[anahtar]
+        ofs = (p.sira-taban) & MASKE
+        yuk = p.yuk[4*(p.yuk[12] >> 4):]
+        bit = ofs + len(yuk)
+        if yuk:
+            assert bit <= len(veri)
+            # Sıra dışı ilk gönderim yeni veri taşır. Kayıptan sonraki parça
+            # eski bir paketin ortasından başlayabilir. Eş yalnız gönderim
+            # sonrasında kayıp uygular, pcap tüm ilk gönderimleri içerir.
+            if giden and any(gorulen[ofs:bit]):
+                assert all(gorulen[ofs:bit]) and veri[ofs:bit] == yuk
+                tekrar += 1
+            veri[ofs:bit] = yuk
+            gorulen[ofs:bit] = bytes([1])*len(yuk)
+        if p.bayrak & 1:
+            assert bit == len(veri)
+            tekrar += int(giden and anahtar in bitenler)
+            bitenler.add(anahtar)
+
+    assert len(portlar) == len(aktarimlar)
+    for port, (boy, ozet) in portlar.items():
+        for mac in (MAC, ES_MAC):
+            _, veri, gorulen = yonler[port, mac]
+            assert (port, mac) in bitenler and 0 not in gorulen, (port, boy)
+            assert hashlib.sha256(veri).hexdigest() == ozet
+    return tekrar
+
+
+def sayac_dogrula(konuk, tel):
+    assert tel > 0 and konuk == tel, (konuk, tel)
+
+
 def kos(w,kisa=False):
     adet=65536 if kisa else 4*1024*1024
     disk,nvme,sata=imajlar(w,{})
@@ -121,9 +178,9 @@ def kos(w,kisa=False):
                 g=cerceve_oku(hat.al(4))
                 if g.tur==2054 and g.yuk[24:28]==KONUK_IP: break
             # [D-853] E4e-2b: TCP yolunun ilk kullanımı ölçüm DIŞINDA — `ag tcp 4m`den önce varsayılan ayarla 64 KB
-            # kayıplı aktarım (ölçüldü: doyma burada, ölçülen 4 MB +0). pcap çözümlemesi ikinci SYN'da tabanı yeniler.
+            # kayıplı aktarım. Yığın ölçümü ayrı, TCP sayacı iki bağlantının toplamı.
             c.run('ag tcp bagla 192.0.2.1',b'TCP baglanti basladi\n')
-            aktar(TcpEs(hat,MAC),65536,600)
+            isinma, *_ = aktar(TcpEs(hat,MAC),65536,600)
             wait_for(p,lambda:c.sayi('ag_tcp_bitti')==1,seconds=9)
             if not kisa: c.run('ag tcp 4m',b'TCP 4194304\n')
             heap,bos=c.heap(),c.bos_cerceve()
@@ -136,27 +193,9 @@ def kos(w,kisa=False):
             assert (c.heap(),c.bos_cerceve())==(heap,bos)
             c.run('ag tcp sayac',f'TCP tekrar red hata {tekrar} 0 0\n'.encode())
             c.shutdown()
-        taban={}
-        veriler={mac:bytearray(adet) for mac in (MAC,ES_MAC)}
-        mevcut={mac:bytearray(adet) for mac in veriler}
-        ilk=set();tekrar_tel=0
         with pcap.open('rb') as f:
-            for paket in pcap_kayitlari(f):
-                if paket.protokol!=6: continue
-                mac=paket.kaynak
-                if paket.bayrak&2: taban[mac]=(paket.sira+1)&MASKE
-                yuk=paket.yuk[4*(paket.yuk[12]>>4):]
-                if not yuk: continue
-                ofs=(paket.sira-taban[mac])&MASKE
-                assert ofs+len(yuk)<=adet
-                veriler[mac][ofs:ofs+len(yuk)]=yuk
-                mevcut[mac][ofs:ofs+len(yuk)]=bytes([1])*len(yuk)
-                if mac==MAC:
-                    if paket.sira in ilk: tekrar_tel+=1
-                    ilk.add(paket.sira)
-        assert tekrar_tel>0
-        for mac,veri in veriler.items():
-            assert 0 not in mevcut[mac] and hashlib.sha256(veri).hexdigest()==h
+            tekrar_tel = tel_sayaci(pcap_kayitlari(f), [(65536, isinma), (adet, h)])
+        sayac_dogrula(tekrar, tekrar_tel)
         if not kisa: assert all(min(s)>0 for s in sayilar),sayilar
         print(f'TCP KAYIP OK {adet}x2 SHA256={h} süre={sure:.3f}s konuk_tekrar={tekrar} pcap_tekrar={tekrar_tel} eş_tekrar={es_tekrar} kayıp/sıra/çift={sayilar} heap={heap} boş={bos}',flush=True)
 

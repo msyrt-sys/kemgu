@@ -15,6 +15,7 @@ class HamHat(EthernetEs):
         super().__init__(dizin=dizin)
         self.konuk_mac = mac
         self.tam_yanit = threading.Event()
+        self.yeniden = threading.Event()
 
     def tam_paketi_sina(self):
         # 14 Ethernet + 20 IPv4 + 8 ICMP + 22 veri = tam 64 bayt.
@@ -89,6 +90,8 @@ class HttpOturum:
         if self.yanit is not None and not self.bitti and self.son>self.onay and time.monotonic()-self.zaman>.20:
             self.son=self.onay
             self.pencere()
+            return True
+        return False
 
 
 @contextmanager
@@ -107,7 +110,8 @@ def ham_depo(depo,mac):
                         ham=hat.al(.04)
                     except TimeoutError:
                         for o in oturumlar.values():
-                            o.tekrar()
+                            if o.tekrar():
+                                hat.yeniden.set()
                         continue
                     p=cerceve_oku(ham)
                     if p.kaynak!=mac:

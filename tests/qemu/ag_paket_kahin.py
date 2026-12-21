@@ -147,11 +147,12 @@ def kos(w):
             assert 'bozuk.elf' not in fat_oku(fat,'bin')
             assert 'yuk.tmp' not in fat_oku(fat,'paket'), 'bozuk paketin gecici dosyasi kaldi'
             assert b'paket kaldirildi hesapla' in komut(c,'paket kaldir hesapla')
-            ilk=seri.stat().st_size
+            # Hata satırı ve sonraki istem ayrı UART yazılarıdır. Kapanışın
+            # beklenen çıktısını ikisi de tamamlanmadan örnekleme.
+            ilk = seri.stat().st_size
             c.input('hesapla 44-2')
-            # Kapanış karşılaştırmasından önce hata ve yeni istem birlikte gelmeli.
-            wait_for(p, lambda: seri.read_bytes()[ilk:].endswith(
-                b'HATA bilinmeyen komut\nKABUK_HAZIR\n'), seconds=5)
+            beklenen = b'HATA bilinmeyen komut\nKABUK_HAZIR\n'
+            wait_for(p, lambda: seri.read_bytes()[ilk:] == beklenen, seconds=5)
             kapat(c,once)
     fat = Fat(usb[1].read())
     assert fat_oku(fat,'paket/kurulu.txt') == b''

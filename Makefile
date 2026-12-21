@@ -6203,3 +6203,10 @@ test_tumu: calistir_editor_gramer
 kapi_sinifi_diger: calistir_editor_gramer
 calistir_editor_gramer: $(BUILD)/kemgu$(EXE) $(wildcard tests/editor/ornekler/*.kem tools/linguist/samples/KEMGU/*.kem)
 	@python3 -B -X utf8 -m unittest discover -s tests/editor -p '*_test.py'
+
+# Dalga 74 — sahte hedefle ölçüm aracını sına, yapay yük üretme.
+.PHONY: calistir_yuk_arac
+test_tumu: calistir_yuk_arac
+kapi_sinifi_diger: calistir_yuk_arac
+calistir_yuk_arac: | $(BUILD)
+	@python3 -B -X utf8 -m unittest discover -s tests/yuk -p '*_test.py'

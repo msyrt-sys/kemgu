@@ -20,7 +20,9 @@ GOREV_72 = 'otomasyon/chatgpt/CODEX_GOREV_72.md'
 GOREV_70 = 'otomasyon/chatgpt/CODEX_GOREV_70.md'
 GOREV_71 = 'otomasyon/chatgpt/CODEX_GOREV_71.md'
 GOREV_73 = 'otomasyon/chatgpt/CODEX_GOREV_73.md'
+GOREV_74 = 'otomasyon/chatgpt/CODEX_GOREV_74.md'
 GOREVLER = {
+    GOREV_74: 'b1afc0ca',
     GOREV_73: '89c9ba54',
     GOREV_72: '5464233d',
     GOREV_71: '22941a25',
@@ -82,6 +84,14 @@ def kapsam():
                            r'runtime/mimari/x86_6[78]/kem_acpi_uefi\.kem$|'
                            r'test/ornekler/kem_os_x86_blok_ortak\.kem$)')
         korunan.update(yol for yol in fark if yasak.match(yol))
+    if GOREV_74 in fark:
+        # Yük kapısı kök Makefile'da, eşlemeleri yalnız kendi harita parçasında.
+        kayit = True
+        korunan.update(yol for yol in fark if yol.startswith((
+            'drivers/usb/', 'drivers/ag/i219.kem', 'tests/drivers/ag/i219',
+            'runtime/mimari/x86_64/kem_acpi_uefi.kem', 'test/ornekler/kem_os_x86_blok_ortak.kem',
+            'boot/efi/', 'tools/g6/', 'tools/kapi/', 'tests/drivers/uart/dalga58_pxe.py',
+            'tests/drivers/Makefile.drivers', 'tests/drivers/mk/')))
     if GOREV_73 in fark:
         korunan.update(yol for yol in fark if yol.startswith((
             'tools/editor/', 'tools/linguist/', 'tests/editor/', 'belgeler/Linguist_Basvurusu.md')))
@@ -100,6 +110,7 @@ def kapsam():
     # Dalga 71 bölüm 5 eski tekil tabloyu bu dizine taşıdı; dalga 72 satırları da orada.
     disarida = [yol for yol in fark if yol not in GOREVLER and
                 not ((GOREV_71 in fark or GOREV_73 in fark or editor) and re.fullmatch(r'test/kapi_haritasi\.d/[^/]+\.tsv', yol)) and
+                not (GOREV_74 in fark and yol == 'test/kapi_haritasi.d/74-yuk.tsv') and
                 not ((kayit or editor) and yol == 'Makefile') and
                 (yol in korunan or not izin.match(yol))]
     if disarida:

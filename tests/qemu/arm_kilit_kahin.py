@@ -10,7 +10,7 @@ from time import monotonic
 from arm_deney_derle import deney_derle
 from arm_smp_kahin import cpu_aff, makine
 from bekle import BeklemeAsimi, bekle
-from cpu_cekisme import canlilik_karar, cpu_mesgul, sessizi_bekle, yuk_taramasi
+from cpu_cekisme import canlilik_karar, cpu_mesgul, sessizi_bekle, tum_cpular, yuk_taramasi
 from calisma_dizini import calisma_dizini
 from smp_kahin import bellek, sayac, semboller
 from qemu_arm import hizlandirici
@@ -37,7 +37,19 @@ def kismi_dogrula(satirlar, toplam, biletler, verilen, sunulan, ornekler):
     bilet_dogrula(biletler)
 
 
+class KilitSuresi(BeklemeAsimi):
+    '''Yalnız kısmi bilet ve ilerleme doğrulandıktan sonra yükselir.'''
+
+
 def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
+    # Doğrulanmış kısmi turda da geçici QEMU dizini kapansın. Tamamlanmayan
+    # tur tek başına başarı vermez. Çekişme kararını çağıran kapı verir.
+    asim = olc(imaj, hiz, gic, n, sabit, tani)
+    if asim is not None:
+        raise asim
+
+
+def olc(imaj, hiz, gic, n, sabit, tani):
     sim = semboller(imaj.with_suffix('.elf'))
     tarama = yuk_taramasi()
     with calisma_dizini(prefix='arm-kilit-') as td:
@@ -69,11 +81,11 @@ def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
 
             sure_siniri = False
             try:
-                bekle('ARM bilet kilidinin son sayacı', gunluk if tani or tarama else seri.read_bytes,
+                bekle('ARM bilet kilidinin son sayacı', gunluk,
                       lambda s: re.search(rb'^ARM KILIT (?:SAYAC [0-9a-f]+|.* HATA)\r?\n', s, re.M),
                       sure=20, surec=p)
             except BeklemeAsimi as hata:
-                if not tarama or hata.kod is not None:
+                if hata.kod is not None:
                     raise
                 sure_siniri = True
             finally:
@@ -99,13 +111,16 @@ def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
             if not es:
                 hata = re.search(rb'^ARM KILIT .* HATA\r?$', seri_verisi, re.M)
                 zaman_hatasi = hata[0].rstrip() == b'ARM KILIT ZAMAN HATA' if hata else sure_siniri
-                if tarama and zaman_hatasi:
+                if zaman_hatasi:
                     # Tüm işler bittiyse sonraki FIFO evresi de doğrulanmalı.
                     assert 0 < toplam < n * 2048 and sayac(q, w, k+96) == 1
                     biletler = struct.iter_unpack('<Q', bellek(q, w, k+256, toplam*8))
                     kismi_dogrula(satir, toplam, biletler, sayac(q, w, k), sayac(q, w, k+8), ornekler)
-                    print('YUK_ILERLEME sure-siniri', flush=True)
-                    return
+                    if tarama:
+                        print('YUK_ILERLEME sure-siniri', flush=True)
+                        return
+                    ad, sure = ('ARM bilet kilidi', 20) if sure_siniri else ('ARM KILIT ZAMAN HATA', 12)
+                    return KilitSuresi(ad, sure, p.poll(), (list(ornekler), toplam, biten))
                 raise AssertionError(hata[0].decode('ascii', errors='replace') if hata else 'ARM KILIT sayacı yok')
             assert int(es[1],16) == toplam == yazim == n * 2048
             beklemeler = list(struct.unpack(f'<{n}Q', bellek(q, w, k+256+toplam*8, n*8)))
@@ -121,6 +136,22 @@ def dene(imaj, hiz, gic, n, sabit=None, *, tani=False):
             bilet_dogrula(biletler)
             if tarama:
                 print('YUK_ILERLEME tamam', flush=True)
+
+
+def tam_tur(imaj, hiz, gic, n, sabit=None):
+    # D-892 yalnız süre aşımı, ilerleme ve ölçülmüş çekişme bir aradaysa
+    # bir yeni tam tur verir. FIFO ve sayaç hataları doğrudan yükselir.
+    cpular = sabit or tum_cpular()
+
+    def mesgul():
+        return cpu_mesgul(cpular)
+
+    # ARM SMP TCG ile aynı sessizlik penceresi. Bu süre QEMU kapalıyken
+    # geçer. Konuğun 12 sn ve kâhinin 20 sn sınırları her turda aynıdır.
+    sessizlik_suresi = 1800.0 if hiz == 'tcg' else 600.0
+    canlilik_karar(lambda: dene(imaj, hiz, gic, n, sabit), mesgul,
+                   lambda: sessizi_bekle(mesgul, sure=sessizlik_suresi),
+                   yeniden_mi=lambda h: isinstance(h, KilitSuresi))
 
 
 if __name__ == '__main__':
@@ -142,16 +173,13 @@ if __name__ == '__main__':
                 try:
                     for i in range(v.tur):
                         print(f'KVM aşırı abonelik {i+1}/{v.tur}, host CPU {sorted(secim)}', flush=True)
-                        # [D-892] G34: çekişme altındaki zaman aşımı karar sayılmaz (cpu_cekisme.py).
-                        mesgul = lambda: cpu_mesgul(secim)
-                        canlilik_karar(lambda: dene(imaj, 'kvm', 3, 8, secim), mesgul,
-                                       lambda: sessizi_bekle(mesgul))
+                        tam_tur(imaj, 'kvm', 3, 8, secim)
                 finally:
                     os.sched_setaffinity(0, mevcut)
             else:
                 print('TCG sayısal FIFO kapısı koşuyor. Fiziksel CPU bekleme ölçümü KVM gerektirir.')
-                dene(imaj, 'tcg', 2, 8)
+                tam_tur(imaj, 'tcg', 2, 8)
         else:
             for hiz in ['tcg'] + (['kvm'] if hizlandirici() == 'kvm' else []):
                 for n in (2,4,8):
-                    dene(imaj, hiz, 3 if hiz == 'kvm' else 2, n)
+                    tam_tur(imaj, hiz, 3 if hiz == 'kvm' else 2, n)
