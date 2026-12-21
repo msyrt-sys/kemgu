@@ -22718,13 +22718,28 @@ işlev token_dump(p: &değişken Ayr) -> tam32 {
 // [D-936] G52: `--llvm` tip kapısı AYRI işlevde. İmzası bölge-kapalı (yalnız metin parametre, skaler
 // dönüş): denetim durumu `pk` (tüm AST + checker tabloları) bu işlevin yerel bölgesinde yaşar ve dönüşte
 // serbest kalır. Sürücü gövdesindeyken kod üretimi boyunca canlı kalıyordu (ölçüldü). Tanılar burada basılır.
-işlev llvm_tip_kapisi(kaynak: metin, mim: metin, trp: metin, ay_dizin: metin, yol: metin) -> tam32 {
+işlev llvm_tip_kapisi(kaynak: metin, mim: metin, trp: metin, ay_dizin: metin, yol: metin, tip_atla: tam32) -> tam32 {
     değişken pk: Ayr = ayr_olustur(kaynak);
     pk.hedef_mim = mim;
     pk.hedef_triple = trp;   // [D-469] tip kapısı da aynı hedefi görmeli
     pk.ay_dizin = ay_dizin;  // [D-824] tip kapısı da arayüzü okur
     lex_et(&değişken pk);
     değişken kokk: tam32 = parse_program(&değişken pk);
+    // [D-983] H0: PARSE KAPISI burada (eski `llvm_on_gecis` ana dosyayı AYRICA sözcüklere ayırıp ayrıştırıyordu;
+    // kabuk biriminde toplam sürenin ~%6'sı). Parse hatası → yalnız parser tanıları, tip denetimi KOŞULMAZ (D-643).
+    eğer dizi_boyut(pk.ph_kod) > 0 {
+        değişken pj: tam32 = 0;
+        iken pj < dizi_boyut(pk.ph_kod) {
+            değişken psat: metin = metin_birlestir(dizi_al(pk.ph_kod, pj), " ");
+            psat = metin_birlestir(psat, tam64_str(dizi_al(pk.ph_sat, pj) olarak tam64));
+            psat = metin_birlestir(psat, " ");
+            psat = metin_birlestir(psat, tam64_str(dizi_al(pk.ph_sut, pj) olarak tam64));
+            yazdir_hata(psat);
+            pj = pj + 1;
+        }
+        ver 1;
+    }
+    eğer tip_atla != 0 { ver 0; }   // D-424 `--tip-atla`: yalnız parse kapısı
     pk.giris_dizin = dizin_al(yol);
     kontrol_program(&değişken pk, kokk);
     değişken hi: tam32 = 0;
@@ -22738,7 +22753,7 @@ işlev llvm_tip_kapisi(kaynak: metin, mim: metin, trp: metin, ay_dizin: metin, y
     }
     ver dizi_boyut(pk.th_kod);
 }
-// [D-971] G52: `--llvm` ana yolu (`main`den ayrıldı; davranış aynı). İlk ayrıştırma `llvm_on_gecis`te.
+// [D-971] G52: `--llvm` ana yolu (`main`den ayrıldı; davranış aynı). İlk ayrıştırma tip kapısında (`llvm_tip_kapisi`, D-983).
 işlev llvm_ana(kaynak: metin, yol: metin, mim: metin, trp: metin, ay_dizin: metin, tip_atla: tam32, birim: tam32,
                birim_modul: metin, tahliye: tam32, tahliye_bolge: tam32) -> tam32 {
     // ---- D-424: --llvm TİP KAPISI (C `ana.c` mode_llvm / D-337 aynası) ----
@@ -22772,10 +22787,8 @@ işlev llvm_ana(kaynak: metin, yol: metin, mim: metin, trp: metin, ay_dizin: met
     // baglayan SESSIZ YANLIS IR. Boru hattinda (`--llvm | clang`) bu, bozuk IR'in
     // sessizce derlenmeye gitmesi demekti.
     // [D-971] İlk geçiş (parse kapısı + modül kaynakları) bölge-kapalı yardımcıda.
-    eğer llvm_on_gecis(kaynak, mim, trp, ay_dizin) > 0 { ver 1; }
-    eğer tip_atla == 0 {
-        eğer llvm_tip_kapisi(kaynak, mim, trp, ay_dizin, yol) > 0 { ver 1; }
-    }
+    // [D-983] H0: parse kapısı + tip kapısı TEK geçiş (tek sözcük/ayrıştırma). `--tip-atla` yalnız tip denetimini atlar.
+    eğer llvm_tip_kapisi(kaynak, mim, trp, ay_dizin, yol, tip_atla) > 0 { ver 1; }
     // --llvm (varsayılan)
     // D-399: çapraz-dosya modüller. Giriş `kullan` içeriyorsa modül kaynakları
     // `modül <ad> { }` sarmalıyla ÖNE eklenir ve program YENİDEN parse edilir.
@@ -22909,31 +22922,6 @@ işlev llvm_ana(kaynak: metin, yol: metin, mim: metin, trp: metin, ay_dizin: met
     eğer p.cg_olumcul > 0 { ver 1; }   // [D-900]
     ver 0;
 }
-// [D-971] G52: ilk geçiş — yalnız PARSE KAPISI. BÖLGE-KAPALI (yalnız `metin` parametre, skaler dönüş; D-943
-// deseni) → ayrıştırılan `Ayr` dönüşte toplu serbest. Önce `main`in ilk `p`si birleşik kaynak yeniden
-// ayrıştırıldıktan SONRA da canlıydı. 1 = parse hatası (tanılar stderr'e basıldı), 0 = temiz.
-// ⚠ Ölçüldü: `p`den türeyen bir `metin` döndürmek ya da `p`yi özyineli `modul_src_bir` zincirine vermek bölge
-// kanıtını düşürür (`ayr_olustur(%rho)`); bu yüzden `kullan` yolları burada değil, `llvm_on_coz`da sözcük
-// taramasıyla (D-965 `kullan_yollari_tara`) bulunur.
-işlev llvm_on_gecis(kaynak: metin, mim: metin, trp: metin, ay_dizin: metin) -> tam32 {
-    değişken p: Ayr = ayr_olustur(kaynak);
-    p.hedef_mim = mim;
-    p.hedef_triple = trp;
-    p.ay_dizin = ay_dizin;
-    lex_et(&değişken p);
-    parse_program(&değişken p);
-    eğer dizi_boyut(p.ph_kod) == 0 { ver 0; }
-    değişken pj: tam32 = 0;
-    iken pj < dizi_boyut(p.ph_kod) {
-        değişken psat: metin = metin_birlestir(dizi_al(p.ph_kod, pj), " ");
-        psat = metin_birlestir(psat, tam64_str(dizi_al(p.ph_sat, pj) olarak tam64));
-        psat = metin_birlestir(psat, " ");
-        psat = metin_birlestir(psat, tam64_str(dizi_al(p.ph_sut, pj) olarak tam64));
-        yazdir_hata(psat);
-        pj = pj + 1;
-    }
-    ver 1;
-}
 // [D-971] Giriş dosyasının üst-düzey `kullan` yollarını (sözcük taraması; `modul_src_topla`nın KULLAN düğümü
 // sırası ve biçimiyle aynı — D-965) sırayla yükleyip modül kaynağını kurar.
 işlev llvm_on_coz(kaynak: metin, yol: metin, ay_dizin: metin, sarmallar: Dizi<metin>) -> metin {
@@ -23042,7 +23030,7 @@ işlev main() -> tam32 {
     }
     değişken kaynak: metin = dosya_oku(yol);
     // [D-971] G52: `--llvm` yolu ilk ayrıştırmayı (yalnız parse kapısı + `kullan` listesi için) BÖLGE-KAPALI
-    // `llvm_on_gecis`te yapar → o `Ayr` dönüşte toplu serbest. Önce `main`in `p`si birleşik kaynak yeniden
+    // `llvm_tip_kapisi`nda yapar (D-983; önce `llvm_on_gecis`) → o `Ayr` dönüşte toplu serbest. Önce `main`in `p`si birleşik kaynak yeniden
     // ayrıştırıldıktan SONRA da canlıydı (kabuk çekirdeği: tepe RSS'in ~%10'u).
     eğer (metin_esit(mod, "--token") == yanlış) ve (metin_esit(mod, "--parse") == yanlış)
       ve (metin_esit(mod, "--arayuz") == yanlış) ve (metin_esit(mod, "--check") == yanlış) {
