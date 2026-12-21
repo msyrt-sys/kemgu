@@ -316,8 +316,11 @@ int32_t kdl_metin_uzunluk(const char *s) {
  * güvenli sentinel (sınır taşması imkansız, KEMGU güvenlik hedefi). */
 int8_t kdl_metin_bayt(const char *s, int32_t i) {
     if (!s || i < 0) return 0;
-    int32_t n = (int32_t)strlen(s);
-    if (i >= n) return 0;
+    /* [H0] strlen(s) yerine yalniz [0, i] araliginda NUL aranir: ayni sonuc (NUL i'de ya da
+     * oncesindeyse i >= uzunluk -> 0), maliyet O(uzunluk) yerine O(i). C11 7.24.5.1: memchr
+     * eslesmede durur gibi davranir -> dizgi sonunu asmaz. Bayt bayt okuyan dongu (sozcuk
+     * cozumleyici, ozet) toplam maliyeti yariya iner. */
+    if (memchr(s, 0, (size_t)i + 1) != NULL) return 0;
     return (int8_t)(unsigned char)s[i];
 }
 

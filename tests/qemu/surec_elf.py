@@ -52,6 +52,7 @@ KULLANICI_SEMBOLLERI = {
     "kdl_dizi_olustur", "kdl_dizi_ekle_tam", "kdl_dizi_al_tam", "kdl_dizi_yaz_tam",
     "kdl_dizi_boyut", "kdl_dizi_kapasite_ayarla", "kdl_metin_uzunluk", "kdl_metin_bayt",
     "kdl_metin_kes", "kdl_metin_kes_r",
+    "kdl_metin_baytlari", "kdl_metin_baytlardan",   # [H0]
     "kdl_metin_esit", "kdl_arg_sayi", "kdl_arg_al", "kdl_dosya_oku",
     "kdl_yaz_karakter", "kdl_yaz_tam",
     "kdl_yaz_bayt", "kdl_yazdir_hata", "kdl_dosya_var_mi", "kdl_ondalik_bicimle",

@@ -2118,6 +2118,7 @@ static int int_donustur(LlvmGen *g, int src_reg, const char *src_tip,
 static int builtin_metin_donus_mu(const char *ad, int uz) {
     static const char *liste[] = {
         "metin_birlestir", "metin_kes", "metin_kirp", "metin_yer_degistir",
+        "metin_baytlardan",   /* [H0] */
         "metin_kucuk", "metin_buyuk",
         "metin_kucuk_tr", "metin_buyuk_tr",
         "metin_kucuk_ascii", "metin_buyuk_ascii",
@@ -2484,6 +2485,21 @@ static const Dugum *heap_dizi_eleman_ast(LlvmGen *g, const Dugum *nesne) {
                 const Dugum *rt = ik->ast->veri.islev.donus_tipi;
                 if (rt && rt->tip == DUGUM_TIP_DIZI)
                     return rt->veri.tip_dizi.eleman_tip;
+            }
+            /* [H0] `metin_baytlari` YERLEŞİĞİ Dizi<tam8> döner; AST'si yok. Bu dal olmadan
+             * annotasyonsuz `degisken a = metin_baytlari(s)` heap-lik ve eleman tipini KAYBEDER
+             * (D-442 sınıfı: `a[i]` başlığı veri sanıp SINIR DENETİMSİZ okur, `dizi_al` i8'i
+             * işaretsiz verir — ölçüldü: -61 yerine 195). Kullanıcı işlevi gölgelerse (C009)
+             * yukarıdaki dal onu zaten çözdü. */
+            if (!ik && nesne->veri.cagri.hedef->veri.tanimlayici.uzunluk == 14 &&
+                memcmp(nesne->veri.cagri.hedef->veri.tanimlayici.metin, "metin_baytlari", 14) == 0) {
+                static Dugum tam8_dugum;
+                if (tam8_dugum.tip != DUGUM_TIP_BASIT) {
+                    tam8_dugum.tip = DUGUM_TIP_BASIT;
+                    tam8_dugum.veri.tip_basit.ad = "tam8";
+                    tam8_dugum.veri.tip_basit.ad_uzunluk = 4;
+                }
+                return &tam8_dugum;
             }
         }
         return NULL;
@@ -10689,6 +10705,8 @@ int llvm_ir_uret(const Dugum *program, FILE *out) {
     fputs("declare i1 @kdl_metin_esit(ptr, ptr)\n", out);
     fputs("declare ptr @kdl_metin_birlestir(ptr, ptr)\n", out);
     fputs("declare ptr @kdl_metin_kes(ptr, i32, i32)\n", out);
+    fputs("declare ptr @kdl_metin_baytlari(ptr)\n", out);              /* [H0] */
+    fputs("declare ptr @kdl_metin_baytlardan(ptr, i32, i32)\n", out);  /* [H0] */
     fputs("declare ptr @kdl_metin_kucuk(ptr)\n", out);
     fputs("declare ptr @kdl_metin_buyuk(ptr)\n", out);
     fputs("declare i1 @kdl_metin_icerir(ptr, ptr)\n", out);

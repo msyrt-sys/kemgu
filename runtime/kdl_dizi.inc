@@ -259,3 +259,38 @@ void kdl_dizi_kapasite_ayarla(KdlBolge *rho, KdlDizi *d, int32_t yeni_kapasite) 
 void kdl_dizi_serbest(KdlDizi *d) {
     (void)d;
 }
+
+/* [H0] metin <-> bayt dizisi (yerleşikler `metin_baytlari`, `metin_baytlardan`).
+ * `metin` uzunluk taşımaz (NUL sonlu): `metin_bayt(s, i)` her çağrıda [0, i] aralığında NUL arar, yani
+ * bir metni bayt bayt gezmek O(n^2)'dir. Bu çift, metni TEK geçişte `Dizi<tam8>`e çevirir (O(1) bayt
+ * erişimi) ve bayt dizisinin bir aralığından yeni metin keser. Tahsis küresel bölgeye (metin_kes gibi;
+ * `--tahliye` `_r` varyantı yok — küresel bölge hiç serbest kalmaz, güvenli). */
+KdlDizi *kdl_metin_baytlari(const char *s) {
+    KdlBolge *b = kdl_global_bolge_al();
+    KdlDizi *d = kdl_dizi_olustur(b, 1);
+    if (!d || !s) return d;
+    int32_t n = 0;
+    while (s[n] != '\0' && n < INT32_MAX - 1) n++;
+    if (n == 0) return d;
+    kdl_dizi_kapasite_ayarla(b, d, n);
+    if (d->kapasite < n) return d;   /* tahsis başarısız: boş dizi */
+    memcpy(d->veri, s, (size_t)n);
+    d->boyut = n;
+    return d;
+}
+/* Aralık `metin_kes` ile AYNI kırpılır: bas < 0 -> 0, bas > boyut -> boyut; uz < 0 ya da kalandan büyük
+ * -> kalan. Dizide 0 baytı varsa metin orada biter (metin NUL sonludur). Eleman genişliği 1 değilse
+ * (tip denetimi yalnız Dizi<tam8> kabul eder) boş metin. */
+const char *kdl_metin_baytlardan(KdlDizi *d, int32_t bas, int32_t uz) {
+    KdlBolge *b = kdl_global_bolge_al();
+    int32_t n = (d && d->eleman_byte == 1) ? d->boyut : 0;
+    if (bas < 0) bas = 0;
+    if (bas > n) bas = n;
+    int32_t kalan = n - bas;
+    if (uz < 0 || uz > kalan) uz = kalan;
+    char *r = (char *)kdl_bolge_ayir(b, (size_t)uz + 1);
+    if (!r) return "";
+    if (uz > 0) memcpy(r, (const char *)d->veri + bas, (size_t)uz);
+    r[uz] = '\0';
+    return r;
+}

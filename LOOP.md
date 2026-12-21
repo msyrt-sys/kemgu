@@ -5599,3 +5599,17 @@
   `\r\r\n` olarak cikiyor, istemci baslik sonunu bulamiyordu (Codex dalga 72 `calistir_editor_gramer`, `tests/editor/uzanti_test.py`,
   yalniz Windows CI kirmizi). `ana.c` MOD_LSP: `#ifdef _WIN32` `_setmode(..., _O_BINARY)` iki akis icin. Linux nesnesi hata ayiklama
   bilgisi disinda BAYT BAYT ayni (objcopy --strip-debug + cmp) → Linux davranisi degismez; kanit Windows CI.
+- 2026-12-21 D-982: H0 (başarım) — self-host derleyici kabuk birimini (1,45 MB) C -O2 hızında derliyor.
+  Kök neden ÖLÇÜLDÜ: `metin` NUL-sonlu, uzunluksuz; `metin_bayt(s,i)` O(i), `metin_kes` tüm dizgide strlen → bayt bayt
+  sözcük çözümleme İKİNCİ DERECEDEN. Adımlar: (1) codegen -O2 + karma dizinler, (2) 64'lük bayt parçaları, (3) runtime IR'ı
+  hedef niteliği silinip LTO ile içe gömme (`tools/derleme/ir_hedef_niteligi_sil.py`), AST tür kodları (`a_tk`), ek karma
+  önbellekler, (4) yeni yerleşikler `metin_baytlari(metin) -> Dizi<tam8>` / `metin_baytlardan(Dizi<tam8>, bas, uz) -> metin`
+  (metin_kes kırpması; küresel bölge, `_r` yok) — sözcük çözümleyici bayt dizisinden okur. (4b) KEMGU-OS kullanıcı ELF
+  runtime'ı (`kem_metin_elf.kem`) aynı iki işlevi taşır (yoksa OS içi `denetim` ld.lld undefined → ~70 kapı kırmızıydı).
+  Ölçüm (yüklü makine, en iyi 5): `--llvm` 1,09 s/249 MB → 0,84 s/223 MB (C -O2: 0,84 s/103 MB); `--check` 0,57 s/145 MB →
+  0,47 s/131 MB (C: 0,44 s/90 MB). Hız C ile eşit; BELLEK hâlâ 2,2× / 1,5× (açık: H0 sonraki adım = geçişleri birleştirmek,
+  ana dosya 3–4 kez sözcüklere ayrılıyor; geçişler arası sözcük önbelleği DENENDİ, 0 isabet — D-971 bölge-kapalı geçişler).
+  Bulunan D-442 sınıfı kusur (İKİ derleyicide): annotasyonsuz `değişken a = metin_baytlari(s)` eleman tipini kaybediyordu
+  (C `a[i]` denetimsiz başlık okuyordu, 195 yerine -61); düzeltildi, `cg_metin_baytlari` satır 16–18 ayırt eder (sabotaj →
+  exit 16). Kanıt: 758 dosyada sözcük çıktısı eski/yeni aynı; kabuk IR'ı yalnız 2 declare farklı; tam takım rc=0 270 kapı,
+  atlama izleri main ile aynı (33).

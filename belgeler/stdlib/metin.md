@@ -129,6 +129,26 @@ Alt metin (substring) döndürür: `[baslangic, baslangic+uzunluk)` byte aralı�
 kes("merhaba", 0, 3)   // "mer"
 ```
 
+### metin_baytlari / metin_baytlardan (yerleşik, H0)
+```kemgu
+metin_baytlari(s: metin) -> Dizi<tam8>
+metin_baytlardan(d: Dizi<tam8>, bas: tam32, uz: tam32) -> metin
+```
+`metin` uzunluk taşımaz (NUL sonlu); `metin_bayt(s, i)` her çağrıda `[0, i]` aralığında NUL arar, yani bir
+metni bayt bayt gezmek O(n²)'dir. `metin_baytlari` metni TEK geçişte bayt dizisine çevirir (sonra `dizi_al`
+O(1)); `metin_baytlardan` bayt dizisinin `[bas, bas+uz)` aralığından yeni metin keser.
+
+**Kenar durum:** Baytlar `metin_bayt` ile aynıdır (işaretli `tam8`; `ç` = -61, -89). `metin_baytlardan`
+kırpması `metin_kes` ile aynıdır (`bas < 0` → 0, `bas` > boyut → boyut; `uz < 0` ya da kalandan büyük →
+kalan). Aralıkta 0 baytı varsa metin orada biter. Tahsis küresel bölgeye yapılır (`--tahliye` `_r`
+varyantı yok). Barındırılan runtime + `kdl_bare_heap`; çekirdek `kem_heap.kem` runtime'ında YOK.
+
+**Örnek:**
+```kemgu
+değişken d: Dizi<tam8> = metin_baytlari("KEMGU");
+metin_baytlardan(d, 1, 3)   // "EMG"
+```
+
 ### bol (STUB)
 ```kemgu
 işlev bol(s: metin, ayirac: karakter) -> Dizi<metin>

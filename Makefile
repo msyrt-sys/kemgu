@@ -706,8 +706,22 @@ $(BUILD)/codegen.ll: selfhost/codegen.kem selfhost/konak.kem $(BUILD)/kemgu$(EXE
 	@$(BUILD)/kemgu$(EXE) --llvm selfhost/codegen.kem > $@ || { echo "🔴 self-host codegen IR uretilemedi (konak: $(ARCH) / $(HOST_TRIPLE))"; rm -f $@; exit 1; }
 	@test -s $@ || { echo "🔴 $@ BOS uretildi"; rm -f $@; exit 1; }
 
-$(BUILD)/codegen$(EXE): $(BUILD)/codegen.ll $(BUILD)/kdl_runtime.o
-	@clang -x ir $(BUILD)/codegen.ll -x none $(BUILD)/kdl_runtime.o -o $@ || { echo "🔴 self-host codegen link edilemedi"; exit 1; }
+# [H0] Self-host derleyici OPTİMİZE edilir: IR -O2 + çalışma zamanı LTO ile içe gömülür
+# (her dizi erişimi/dizgi karşılaştırması bir kdl_* çağrısıydı). Ölçüldü: kabuk --llvm 9,6 → 5,0 sn,
+# çıktı IR bayt bayt aynı. Ayrı nesne: testlerin kdl_runtime.o'su (gcc -O0 -g) DEĞİŞMEZ.
+# Çalışma zamanı önce IR'a çevrilir ve hedef nitelikleri silinir: KEMGU IR işlevleri nitelik
+# taşımadığı için LLVM özellik kümesi uyuşmayan C işlevlerini İÇE GÖMMÜYORDU (2095 çağrı kaldı;
+# ayrıntı tools/derleme/ir_hedef_niteligi_sil.py). Ölçüldü: 1,57 → 1,02 sn, IR aynı.
+$(BUILD)/kdl_runtime_lto.ll: runtime/kdl_runtime.c tools/derleme/ir_hedef_niteligi_sil.py | $(BUILD)
+	clang -std=c11 -O2 -S -emit-llvm -o $@.ham $<
+	python3 tools/derleme/ir_hedef_niteligi_sil.py $@.ham $@
+	rm -f $@.ham
+
+$(BUILD)/kdl_runtime_lto.o: $(BUILD)/kdl_runtime_lto.ll
+	clang -O2 -flto -c -x ir -o $@ $<
+
+$(BUILD)/codegen$(EXE): $(BUILD)/codegen.ll $(BUILD)/kdl_runtime_lto.o
+	@clang -O2 -flto -x ir $(BUILD)/codegen.ll -x none $(BUILD)/kdl_runtime_lto.o -o $@ || { echo "🔴 self-host codegen link edilemedi"; exit 1; }
 
 calistir_codegen_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
 	@CODEGEN=$(BUILD)/codegen$(EXE) KONAK_MIM=$(ARCH) bash test/codegen_diff_harness.sh
