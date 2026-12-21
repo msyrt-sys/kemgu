@@ -1,0 +1,57 @@
+// [H0] `metin_baytlari(s) -> Dizi<tam8>` ve `metin_baytlardan(d, bas, uz) -> metin`.
+// Ölçülenler: (1) baytlar `metin_bayt` ile BİREBİR (Türkçe UTF-8 çok baytlı dahil, işaretli tam8),
+// (2) kırpma `metin_kes` ile AYNI (negatif başlangıç, taşan uzunluk, negatif uzunluk, sona eşit başlangıç),
+// (3) sonuç METİN olarak karşılaştırılır (`==` içerik eşitliği — metin döndüren listesi),
+// (4) annotasyonsuz bağlama ve doğrudan çağrı sonucu üzerinde `dizi_al` (eleman tipi i8),
+// (5) yerel `[]` literal dizi (C'de yığın dizisi yolu) argüman olarak, (6) boş metin.
+// POZİTİF + NEGATİF: her denetim ayrı çıkış kodu; doğru sonuç 42.
+
+işlev esit_mi(s: metin) -> mantıksal {
+    değişken d: Dizi<tam8> = metin_baytlari(s);
+    eğer dizi_boyut(d) != metin_uzunluk(s) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d) {
+        eğer dizi_al(d, i) != metin_bayt(s, i) { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+işlev kes_ayni(s: metin, b: tam32, u: tam32) -> mantıksal {
+    değişken d: Dizi<tam8> = metin_baytlari(s);
+    ver metin_baytlardan(d, b, u) == metin_kes(s, b, u);
+}
+
+işlev main() -> tam32 {
+    değişken s: metin = "değişken çığ: ÖĞÜŞİ 123";
+    eğer esit_mi(s) == yanlış { ver 1; }
+    eğer esit_mi("") == yanlış { ver 2; }
+    eğer dizi_boyut(metin_baytlari("")) != 0 { ver 3; }
+    eğer kes_ayni(s, 0, 4) == yanlış { ver 4; }
+    eğer kes_ayni(s, 0 - 5, 6) == yanlış { ver 5; }
+    eğer kes_ayni(s, 3, 1000) == yanlış { ver 6; }
+    eğer kes_ayni(s, 3, 0 - 1) == yanlış { ver 7; }
+    eğer kes_ayni(s, metin_uzunluk(s), 3) == yanlış { ver 8; }
+    eğer kes_ayni(s, 1000, 3) == yanlış { ver 9; }
+    // annotasyonsuz bağlama + çağrı sonucu üzerinde doğrudan dizi_al (ç = c3 a7 → işaretli -61)
+    değişken a = metin_baytlari("aç");
+    eğer dizi_al(a, 1) != (0 - 61) olarak tam8 { ver 10; }
+    eğer dizi_al(metin_baytlari("xyz"), 2) != 122 olarak tam8 { ver 11; }
+    // işaret genişletmesi tam32'ye (tam8 bağlamı kırptığı için yukarıdaki denetim bunu GÖRMEZ — ölçüldü:
+    // annotasyonsuz bağlamada eleman tipi kaybolunca 195 çıkıyordu)
+    eğer (dizi_al(a, 1) olarak tam32) != 0 - 61 { ver 16; }
+    eğer (dizi_al(metin_baytlari("aç"), 1) olarak tam32) != 0 - 61 { ver 17; }
+    eğer (a[1] olarak tam32) != 0 - 61 { ver 18; }
+    // yerel literal dizi argüman olarak (65 66 67 = "ABC")
+    değişken l: Dizi<tam8> = [65 olarak tam8, 66 olarak tam8, 67 olarak tam8];
+    eğer metin_baytlardan(l, 1, 2) != "BC" { ver 12; }
+    // eklenerek büyütülen dizi
+    değişken e: Dizi<tam8> = [];
+    dizi_ekle(e, 75 olarak tam8); dizi_ekle(e, 69 olarak tam8); dizi_ekle(e, 77 olarak tam8);
+    eğer metin_baytlardan(e, 0, 3) != "KEM" { ver 13; }
+    // NEGATİF: farklı içerik eşit sayılmamalı (içerik karşılaştırması gerçekten yapılıyor)
+    eğer metin_baytlardan(e, 0, 2) == "KEM" { ver 14; }
+    // gidiş-dönüş
+    eğer metin_baytlardan(metin_baytlari(s), 0, 1000) != s { ver 15; }
+    ver 42;
+}

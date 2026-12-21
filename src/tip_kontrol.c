@@ -140,6 +140,22 @@ void tip_kontrol_baslat(TipKontrol *tk, Arena *a, Scope *global,
         p[2] = tip_olustur_basit(a, TIP_TAM32);
         EKLE_BUILTIN("metin_kes", 9, p, 3, tip_olustur_basit(a, TIP_METIN));
     }
+    /* [H0] metin_baytlari(metin) -> Dizi<tam8>: metni tek geçişte bayt dizisine çevirir (O(1) bayt erişimi;
+     * `metin_bayt` her çağrıda NUL arar). selfhost/codegen.kem `yerlesik_ekle` aynası. */
+    {
+        TipBilgisi **p = (TipBilgisi **)arena_ayir(a, sizeof(TipBilgisi *));
+        p[0] = tip_olustur_basit(a, TIP_METIN);
+        EKLE_BUILTIN("metin_baytlari", 14, p, 1, tip_olustur_dizi(a, tip_olustur_basit(a, TIP_TAM8)));
+    }
+    /* [H0] metin_baytlardan(Dizi<tam8>, tam32, tam32) -> metin: bayt dizisinin [bas, bas+uz) aralığından
+     * metin (kırpma `metin_kes` ile aynı). */
+    {
+        TipBilgisi **p = (TipBilgisi **)arena_ayir(a, sizeof(TipBilgisi *) * 3);
+        p[0] = tip_olustur_dizi(a, tip_olustur_basit(a, TIP_TAM8));
+        p[1] = tip_olustur_basit(a, TIP_TAM32);
+        p[2] = tip_olustur_basit(a, TIP_TAM32);
+        EKLE_BUILTIN("metin_baytlardan", 16, p, 3, tip_olustur_basit(a, TIP_METIN));
+    }
     /* metin_kucuk(metin) -> metin */
     {
         TipBilgisi **p = (TipBilgisi **)arena_ayir(a, sizeof(TipBilgisi *));

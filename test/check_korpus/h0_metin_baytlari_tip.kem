@@ -1,0 +1,13 @@
+// [H0] metin_baytlari / metin_baytlardan tip denetimi (C <-> self parite). Hatalı ve doğru kullanım bir arada.
+işlev main() -> tam32 {
+    değişken d: Dizi<tam8> = metin_baytlari("abc");
+    değişken m: metin = metin_baytlardan(d, 0, 2);
+    değişken y1: Dizi<tam32> = metin_baytlari("abc");
+    değişken y2: metin = metin_baytlari("abc");
+    değişken y3: metin = metin_baytlardan("abc", 0, 1);
+    değişken y4: tam32 = metin_baytlardan(d, 0, 1);
+    değişken k: Dizi<tam32> = [1, 2];
+    değişken y5: metin = metin_baytlardan(k, 0, 1);
+    değişken y6: Dizi<tam8> = metin_baytlari(5);
+    ver 42;
+}

@@ -30,3 +30,48 @@
         i=i+1;
     } ver yanlış;
 }
+// [H0] `metin_baytlari` / `metin_baytlardan` yerleşikleri (host runtime/kdl_dizi.inc aynası). Kullanıcı ELF'i
+// çekirdek runtime'ından alamaz; self-host derleyici (`denetim`) sözcük çözümleyicisinde bunları çağırır.
+// KdlDizi düzeni kem_heap.kem ile aynı: { veri@0, boyut@8, kapasite@12, eleman_byte@16, bolge@24 }.
+çıplak işlev kdl_metin_baytlari(s: *tam8) -> *tam8 {
+    değişken b: *tam8 = kdl_global_bolge_al();
+    değişken d: *tam8 = kdl_dizi_olustur(b, 1);
+    eğer (d olarak tam64)==0 veya (s olarak tam64)==0 { ver d; }
+    değişken n: tam32 = kem_strlen(s) olarak tam32;
+    eğer n==0 { ver d; }
+    kdl_dizi_kapasite_ayarla(b,d,n);
+    değişken da: tam64 = d olarak tam64;
+    değişken kp: *tam32 = (da+12) olarak *tam32;
+    değişken kap: tam32 = *kp;
+    eğer kap<n { ver d; }   // tahsis başarısız: boş dizi
+    değişken vp: *tam64 = da olarak *tam64;
+    değişken veri: tam64 = *vp;
+    memcpy(veri olarak *tam8,s,n olarak tam64);
+    değişken bp: *tam32 = (da+8) olarak *tam32;
+    *bp = n;
+    ver d;
+}
+// Kırpma metin_kes ile aynı; eleman genişliği 1 değilse boş metin.
+çıplak işlev kdl_metin_baytlardan(d: *tam8,bas: tam32,uz: tam32) -> *tam8 {
+    değişken n: tam32 = 0;
+    değişken veri: tam64 = 0;
+    eğer (d olarak tam64)!=0 {
+        değişken da: tam64 = d olarak tam64;
+        değişken ep: *tam32 = (da+16) olarak *tam32;
+        değişken eb: tam32 = *ep;
+        eğer eb==1 {
+            değişken bp: *tam32 = (da+8) olarak *tam32;
+            n = *bp;
+            değişken vp: *tam64 = da olarak *tam64;
+            veri = *vp;
+        }
+    }
+    eğer bas<0 { bas=0; }
+    eğer bas>n { bas=n; }
+    eğer uz<0 veya uz>n-bas { uz=n-bas; }
+    değişken cikis: *tam8=kdl_bolge_ayir(kdl_global_bolge_al(),(uz olarak tam64)+1);
+    eğer (cikis olarak tam64)==0 { ver cikis; }
+    eğer uz>0 { memcpy(cikis,(veri+(bas olarak tam64)) olarak *tam8,uz olarak tam64); }
+    kem_bayt_yaz((cikis olarak tam64)+(uz olarak tam64),0);
+    ver cikis;
+}
