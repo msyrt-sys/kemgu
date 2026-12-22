@@ -14870,9 +14870,15 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
         eğer (fg_bul(p, fad) >= 0) ve (tfg < 0) ve (odunc_kaciyor == yanlış) ve (dizi_boyut(p.th_kod) == th_arg) {
             değişken gpn: tam32 = fn_ptn_bul(p, fad, a - 1);
             eğer gpn >= 0 {
-                eğer tn_generic_icerir(p, gpn) ve ((dizi_al(p.a_tk, gpn) == TK_TIP_BASIT) == yanlış) {
+                eğer tn_generic_icerir(p, gpn) {
                     değişken gph: metin = tam_cagri_tipi(p, idx, fad, a - 1);
-                    eğer (metin_baslar(gph, "?") == yanlış) ve tam_tip_uyumsuz(p, gph, "?", arg) { sekil_hata(p, arg, "T001"); }
+                    // [D-1003] çıplak `x: T`: T'yi başka argüman bağlamış olabilir (`iki("a", 5)` SIGSEGV veriyordu).
+                    değişken gat: metin = ifade_tip(p, arg, gph);
+                    eğer bilinen_tip_mi(gph) ve bilinen_tip_mi(gat) {
+                        eğer tip_atanabilir_s(gat, gph) == yanlış { sekil_hata(p, arg, "T001"); }
+                    } değilse eğer bilinen_skaler_mi(gph) ve sabitsure_ifade_mi(p, arg) {
+                        sekil_hata(p, arg, "CT003");
+                    } değilse eğer (metin_baslar(gph, "?") == yanlış) ve tam_tip_uyumsuz(p, gph, "?", arg) { sekil_hata(p, arg, "T001"); }
                 }
             }
         }
@@ -15352,6 +15358,21 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
                 dizi_ekle(p.th_kod, "T001");
                 dizi_ekle(p.th_sat, dizi_al(p.a_sat, arg));
                 dizi_ekle(p.th_sut, dizi_al(p.a_sut, arg));
+            }
+        }
+        değişken moz: tam32 = fn_ptn_bul(p, key, a - 1 + ofs);   // [D-1003] `m<U>(a: U, b: U)`: U'yu önceki argüman bağlar
+        eğer (moz >= 0) ve (dizi_boyut(p.th_kod) == th_arg) {
+            eğer dizi_al(p.a_tk, moz) == TK_TIP_BASIT {
+                eğer metot_oz_param_mi(p, metot_dugum_hep(p, key), dizi_al(p.a_deg, moz)) {
+                    değişken mb: metin = tam_metot_oz(p, idx, key, dizi_al(p.a_deg, moz), a);
+                    eğer metin_baslar(mb, "?") == yanlış {
+                        değişken mg: metin = ifade_tip(p, arg, mb);
+                        eğer bilinen_tip_mi(mb) ve bilinen_tip_mi(mg) {
+                            eğer tip_atanabilir_s(mg, mb) == yanlış { sekil_hata(p, arg, "T001"); }
+                        } değilse eğer bilinen_skaler_mi(mb) ve sabitsure_ifade_mi(p, arg) { sekil_hata(p, arg, "T001"); }
+                        değilse eğer tam_tip_uyumsuz(p, mb, "?", arg) { sekil_hata(p, arg, "T001"); }
+                    }
+                }
             }
         }
         // [D-791] İŞLEV TİPİ (D-790 ortak kuralı) — `s.m(|| "a")` exit 76, C T001.
@@ -17192,13 +17213,57 @@ işlev tam_birlestir(p: &değişken Ayr, tn: tam32, t: metin, fi: tam32) -> tam3
         eğer metin_baslar(t, "*") { tam_birlestir(p, dizi_al(p.cocuk, cb), metin_kes(t, 1, metin_uzunluk(t) - 1), fi); }
         ver 0;
     }
-    eğer ((k == TK_TIP_DIZI) veya (k == TK_TIP_SECIMLIK) veya (k == TK_TIP_SONUC) veya (k == TK_TIP_ISLEV)) == yanlış { ver 0; }
-    eğer metin_baslar(t, metin_birlestir(tam_ad(tam_tip(p, tn)), "<")) == yanlış { ver 0; }
+    değişken tt: metin = tam_tip(p, tn);   // [D-1003] kullanıcı generic'i ve sarmalayıcılar da (C aynası)
+    eğer metin_baslar(tt, "?") { ver 0; }
+    eğer metin_baslar(t, metin_birlestir(tam_ad(tt), "<")) == yanlış { ver 0; }
     değişken a: Dizi<metin> = tam_argler(t);
-    eğer dizi_boyut(a) != dizi_al(p.a_cs, tn) { ver 0; }
+    değişken kay: tam32 = 0;
+    eğer k == TK_TIP_KULLANICI { kay = 1; }   // ilk çocuk ad
+    eğer dizi_boyut(a) + kay != dizi_al(p.a_cs, tn) { ver 0; }
     değişken i: tam32 = 0;
-    iken i < dizi_boyut(a) { tam_birlestir(p, dizi_al(p.cocuk, cb + i), dizi_al(a, i), fi); i = i + 1; }
+    iken i < dizi_boyut(a) { tam_birlestir(p, dizi_al(p.cocuk, cb + kay + i), dizi_al(a, i), fi); i = i + 1; }
     ver 0;
+}
+// Bağlamsız argüman tipi (C çıkarsama geçişi): yapıcı yükündeki literal kendi varsayılan tipini alır.
+işlev tam_dogal(p: &değişken Ayr, v: tam32) -> metin {
+    eğer (dizi_al(p.a_tk, v) == TK_CAGRI) ve (dizi_al(p.a_cs, v) == 2) {
+        değişken y: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v) + 1);
+        eğer cagri_adi_mi(p, v, "değer") ve (fn_kullanici_idx(p, "değer") < 0) { ver metin_birlestir("seçimlik<", metin_birlestir(tam_dogal(p, y), ">")); }
+        eğer cagri_adi_mi(p, v, "tamam") ve (fn_kullanici_idx(p, "tamam") < 0) { ver metin_birlestir("sonuç<", metin_birlestir(tam_dogal(p, y), ", ?>")); }
+        eğer cagri_adi_mi(p, v, "hata") ve (fn_kullanici_idx(p, "hata") < 0) { ver metin_birlestir("sonuç<?, ", metin_birlestir(tam_dogal(p, y), ">")); }
+    }
+    ver tam_gizli(p, v);
+}
+// [D-1003] Metodun KENDİ generic parametresi `ad`ı bağlayan ilk çıplak argümanın tipi (`m<U>(a: U, b: U)`); yoksa "?".
+işlev tam_metot_oz(p: &değişken Ayr, c: tam32, key: metin, ad: metin, son: tam32) -> metin {
+    değişken ofs: tam32 = 0;
+    eğer metot_kendinli_mi(p, key) { ofs = 1; }
+    değişken i: tam32 = 1;
+    iken (i < dizi_al(p.a_cs, c)) ve (i < son) ve (i - 1 + ofs < fn_psay_bul(p, key)) {
+        değişken pn: tam32 = fn_ptn_bul(p, key, i - 1 + ofs);
+        eğer pn >= 0 {
+            eğer (dizi_al(p.a_tk, pn) == TK_TIP_BASIT) ve metin_esit(dizi_al(p.a_deg, pn), ad) {
+                ver tam_dogal(p, dizi_al(p.cocuk, dizi_al(p.a_cb, c) + i));
+            }
+        }
+        i = i + 1;
+    }
+    ver "?";
+}
+işlev metot_oz_param_mi(p: &değişken Ayr, m: tam32, ad: metin) -> mantıksal {
+    eğer m < 0 { ver yanlış; }
+    değişken fi: tam32 = 0;
+    iken fi < dizi_boyut(p.fg_nd) {
+        eğer dizi_al(p.fg_nd, fi) == m {
+            değişken g: tam32 = 0;
+            iken g < dizi_al(p.fg_gs, fi) {
+                eğer metin_esit(dizi_al(p.gp_ad, dizi_al(p.fg_gb, fi) + g), ad) { ver doğru; }
+                g = g + 1;
+            }
+        }
+        fi = fi + 1;
+    }
+    ver yanlış;
 }
 // Generic çağrıda parametrelerin/dönüşün ikame edilmiş tam tipi. `j` parametre sırası; -1 = dönüş. Turbofish'te "?".
 işlev tam_cagri_tipi(p: &değişken Ayr, c: tam32, ad: metin, j: tam32) -> metin {
@@ -17211,7 +17276,7 @@ işlev tam_cagri_tipi(p: &değişken Ayr, c: tam32, ad: metin, j: tam32) -> meti
     eğer tf_bul(p, c) >= 0 { ver "?"; }
     değişken ag: Dizi<metin> = [];
     değişken i: tam32 = 1;
-    iken i < dizi_al(p.a_cs, c) { dizi_ekle(ag, tam_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, c) + i))); i = i + 1; }
+    iken i < dizi_al(p.a_cs, c) { dizi_ekle(ag, tam_dogal(p, dizi_al(p.cocuk, dizi_al(p.a_cb, c) + i))); i = i + 1; }
     değişken ea: Dizi<metin> = p.ik_ad;
     değişken et: Dizi<metin> = p.ik_tip;
     değişken ya: Dizi<metin> = [];
@@ -17286,7 +17351,7 @@ işlev tam_varyant_yuk(p: &değişken Ayr, cad: metin, ptn: tam32, skr: tam32) -
     p.ik_tip = et;
     ver r;
 }
-işlev tam_metot_donus(p: &değişken Ayr, er: tam32) -> metin {
+işlev tam_metot_donus(p: &değişken Ayr, er: tam32, c: tam32) -> metin {
     değişken nes: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, er));
     değişken mk: metin = metot_anahtari(p, nes, dizi_al(p.a_deg, er));
     eğer metin_uzunluk(mk) == 0 { ver "?"; }
@@ -17314,6 +17379,9 @@ işlev tam_metot_donus(p: &değişken Ayr, er: tam32) -> metin {
                 i = i + 1;
             }
         }
+    }
+    eğer dizi_al(p.a_tk, rn) == TK_TIP_BASIT {   // `-> U`
+        eğer metot_oz_param_mi(p, m, dizi_al(p.a_deg, rn)) { ver tam_metot_oz(p, c, mk, dizi_al(p.a_deg, rn), dizi_al(p.a_cs, c)); }
     }
     p.ik_ad = ya;
     p.ik_tip = yt;
@@ -17435,7 +17503,7 @@ işlev tam_ifade_oz(p: &değişken Ayr, v: tam32) -> metin {
         }
     }
     eğer (k == TK_CAGRI) ve (dizi_al(p.a_tk, yol) == TK_ERISIM) ve (dizi_al(p.a_cs, yol) > 0) {   // [D-1002] metot dönüşü
-        değişken mr: metin = tam_metot_donus(p, yol);
+        değişken mr: metin = tam_metot_donus(p, yol, v);
         eğer metin_baslar(mr, "?") == yanlış { ver mr; }
     }
     // İşlev DEĞERİ çağrısı (`k.fn(..)`, `xs[0](..)`, yerel kapanış): imzanın dönüşü.
