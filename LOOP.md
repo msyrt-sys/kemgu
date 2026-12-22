@@ -1005,8 +1005,9 @@
 - [x] G60 [M] (KAPANDI D-952) C37-006 (Codex dalga 37): yalniz TAM x86 SSH derleme biriminde `değişken sayac: *tam32=(bolge+8) olarak *tam32; adet=*sayac;` self `load volatile %SshTerminal` uretti (C `i32`) → LLVM-RED. Kucuk probe'da iki derleyici de i32. Supheli: `cg_var_pointee_bul` ad aramasi buyuk birimde baska bir `sayac` kaydini buluyor (kapsam sinirlari). Tekrar: Codex notundaki gibi ilk bicimi SSH ELF birimine geri koyup tests/qemu/surec_elf.py.
 - [ ] G67 [M] (D-994, H2) `vektor_esit`/`vektor_kucuk`/`vektor_sec`/`vektor_*_azalt` tip denetiminden geciyor ama iki derleyicide de
       kod uretilmiyor (LINK-RED). Uret ya da 1.0 disina yaz.
-- [ ] G68 [S] (D-994, H1) test/gomulu_korpus/acik.tsv: 32 tani farki, 4'u self SESSIZ (generic arg T001 x2, T011 x2). C emekli
-      olmadan sessizler sifirlanmali. Ayrica self L005/L009/L010/L011 sozcuk tanilarini basmiyor (P001 basiyor, ret ayni).
+- [ ] G68 [S] (D-994, H1) test/gomulu_korpus/acik.tsv: 26 tani farki (ret/kabul karari ayni; 1'i self FAZLA: linear_9f8de32eb3
+      kismi tasima). Self L005/L009/L010/L011 sozcuk tanilarini basmiyor (P001 basiyor, ret ayni). Iki tarafin da reddettigi
+      bozuk programlarin ~%6'sinda ikincil tani listesi farkli (`bozma_taramasi.py --fark`), cogu self'te fazladan T001.
 - [ ] G69 [M] (D-1003, H2) annotasyonsuz GENERIC yapi literali (`degisken k = Kutu { deger: x };`) tip denetiminden geciyor, iki
   derleyici de gecersiz IR uretiyor ("Cannot allocate unsized type"). C'de tamsayi/kesirli literalli alan T001 (tesadufi), digerleri OK.
   Cozum: tip argumanlarini alan degerlerinden cikar (`Kutu<tam32>`); o zamana dek SESLI (clang) hata, sessiz yanlis cevap degil.
@@ -5733,3 +5734,22 @@
   `tekkez_olustur(x)` tipi. Depo taramasında ve kabukta yeni sahte ret 0.
   KALAN (tohum 1): SESSİZ 120 (T001 46, T020 18, T043 6, sabitsüre 8 …), self FAZLA 23 (annotasyonsuz `yetki_olustur`: CP004).
   C emekli olmadan bu sayı birkaç tohumda SIFIR olmalı; sonra kapıya bağlanır.
+- 2026-12-22 D-999…D-1007: H1/H3 — SELF CHECKER'IN SESSİZ KABULLERİ (bozma taraması 6000 program, tohum 1: 322 → 9; görülmemiş
+  tohum 7 ve 8'de binde 1,9 ve 2,1; başlangıç binde ~54). Kök: tip dizgisi kullanıcı tipini, iç içe bileşiği ve gizliliği "?"e
+  düşürüyordu; "?" gören her kural susuyordu.
+  D-1000/D-1001 TAM TİP DİZGİSİ (`tam_tip`, `tam_ifade`): kullanıcı tipleri, başvuru, iç içe bileşik, işlev tipi, generic ikame
+  (alan, çağrı dönüşü, metot, çeşit yükü); bilinmeyen alt terim joker. Dizgi çıkarsaması "?" derse buradan tamamlanır.
+  D-1002 GİZLİLİK YAYILIMI: `sabitsüre<T>` dizi elemanı, `dizi_al`, alan, desen yükü, `için` değişkeni, kapanış dönüşü, metot,
+  generic işlev, kanal, görev, `*p` üzerinden izlenir. ÖNCESİNDE hepsi CT001/CT002/CT003'süz geçiyordu (`a[0] = a[1] ^ gizli[1]`).
+  İki derleyicide de eksik olan: `dizi_al(d, gizli)` / `dizi_yaz(d, gizli, x)` artık CT002 (`d[gizli]` zaten CT002 idi).
+  D-1003 [YÜKSEK] iki derleyici: aynı tip parametresini bağlayan argümanlar çelişemez. `iki<T>(a: T, b: T)`, `iki("a", 5)` kabul
+  edilip 5 metin işaretçisi diye okunuyordu (güvenli kodda SIGSEGV; ölçüldü). `Kutu<T>`, kanal, görev de T'yi bağlar. Depoda
+  hiçbir geçerli program etkilenmedi (1500 + 1090 dosya).
+  D-1005 özellik VARSAYILAN gövdeleri hiç denetlenmiyordu. D-1006 [YÜKSEK] iki derleyici: desenin türü eşleşen değere uymalı
+  (`eşleş n { değer(y) => .. }`, n: tam32; başka çeşidin yolu; `"a"` deseni sayıda) → T001; C geçersiz IR üretiyordu. Tip
+  parametresi yalnız kendi bildiriminde görünür. D-1007 yapıcı/çeşit yükü, ad çözümü, uygula hedefi; hız (aşağıda).
+  C'nin sessiz kabulü de kapandı: tip adı değer olarak (`ver N.x`), `dizi_al(5, 0)`.
+  KAPI `calistir_bozma_taramasi` (4000 program, 6 sn; sessiz kabul ≤ binde 4, fazla ret ≤ binde 3; Windows 600). Bugün 1,25 /
+  0,5. Sabotaj: D-999 öncesi ikili binde 23 → kırmızı. Fikstürler tc99_04…tc99_08 (gizlilik + temiz ikizi, generic çelişki, desen türü, ad değer değil).
+  HIZ: yeni denetimler `--check`i 0,37 → 0,60 sn yapmıştı; ad/tip önbellekleri (düğüm + tip ortamı çağı + tanı sayısı anahtarlı)
+  ve karma dizinlerle talimat sayısı H0 düzeyine döndü (4,37 G; H0 4,35 G). Kapı: süre `--check` 0,91×C.
