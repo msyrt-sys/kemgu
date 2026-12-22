@@ -90,12 +90,20 @@ kos() {   # kos <cikti-dosyasi> <komut...> -> rc
 # [D-994] test/gomulu_korpus: C birim testlerinin (test/*.c) içindeki KEMGU kaynakları. `--include=*.kem` taramaları
 # onları görmüyordu (D-517); 46'sında C reddederken self OK diyordu. Açık kalanlar acik.tsv'de, liste yalnız küçülür.
 ACIK=test/gomulu_korpus/acik.tsv
+# [D-995] `--check` İNSAN çıktısı: kod + dosya:satır:sütun + kaynak satırı + `^` ve ÇIKIŞ KODU iki derleyicide aynı
+# (ileti metni karşılaştırılmaz: self'te kod başına tek cümle). U045 uyarıları (`uyari[`) yalnız C'dedir.
+insan() {   # insan <derleyici> <dosya> <çıktı>
+    ( ulimit -v "$KAP_KB" 2>/dev/null; $TO "$1" --check "$2" 2>&1 >/dev/null; echo "rc=$?" ) | tr -d '\r' \
+      | awk '/^(hata|uyari)\[/ {al = /^hata/; n=0; if (al) {sub(/\]:.*/, "]"); print}; next}
+             /^rc=/ {print; next} al {n++; if (n==1 || n==3 || n==4) print}' > "$3"
+}
+insan_say=0; insan_hata=0
 pass=0; fail=0; muaf=0; acik=0
 for f in test/check_korpus/*.kem test/moduller/*.kem test/gomulu_korpus/*.kem; do
     [ -f "$f" ] || continue
     if muaf_mi "$(basename "$f")"; then muaf=$((muaf+1)); continue; fi
     kos "$TMP/oracle.txt" "$KEMGU" --checkdump "$f"; orc=$?
-    kos "$TMP/aday.txt" "$CODEGEN" --check "$f";      adr=$?
+    kos "$TMP/aday.txt" "$CODEGEN" --checkdump "$f";      adr=$?
     # 124 = timeout . 137 = SIGKILL (OOM) . 139 = SIGSEGV
     if [ "$orc" -eq 124 ] || [ "$adr" -eq 124 ] \
        || [ "$orc" -eq 137 ] || [ "$adr" -eq 137 ]; then
@@ -114,6 +122,13 @@ for f in test/check_korpus/*.kem test/moduller/*.kem test/gomulu_korpus/*.kem; d
         fail=$((fail+1)); continue
     fi
     b=$(basename "$f")
+    if [ "${f#test/check_korpus/}" = "$f" ] && ! command grep -q "^$b"$'\t' "$ACIK"; then
+        insan "$KEMGU" "$f" "$TMP/i.c"; insan "$CODEGEN" "$f" "$TMP/i.s"
+        insan_say=$((insan_say+1)); command grep -q "^hata" "$TMP/i.c" && insan_hata=$((insan_hata+1))
+        if ! cmp -s "$TMP/i.c" "$TMP/i.s"; then
+            echo "  🔴 $b — --check insan çıktısı farkı:"; diff "$TMP/i.c" "$TMP/i.s" | head -8; fail=$((fail+1)); continue
+        fi
+    fi
     if [ "${f#test/gomulu_korpus/}" != "$f" ]; then
         ayni=0; cmp -s "$TMP/oracle.txt" "$TMP/aday.txt" && ayni=1
         if command grep -q "^$b"$'\t' "$ACIK"; then
@@ -132,5 +147,11 @@ for f in test/check_korpus/*.kem test/moduller/*.kem test/gomulu_korpus/*.kem; d
 done
 echo "=== checker --checkdump sıfır-diff: $pass/$((pass+fail)) korpus ($muaf muaf, $acik açık) ==="
 sessiz=$(command grep -c $'\tself SESSİZ\t' "$ACIK")
+[ "$insan_hata" -gt 0 ] || { echo "🔴 --check insan çıktısı hiçbir hatalı dosyada ölçülmedi"; fail=$((fail+1)); }
+# Kaynakta geçen her tanı kodunun iletisi olmalı (`tani_metni`).
+iletisiz=$(comm -23 <(command grep -oE '"[A-Z]{1,4}[0-9]{3}"' selfhost/codegen.kem | sort -u) \
+    <(command grep -oE '^    eğer metin_esit\(k, "[A-Z]{1,4}[0-9]{3}"\)' selfhost/codegen.kem | command grep -oE '"[A-Z0-9]+"' | sort -u))
+[ -z "$iletisiz" ] || { echo "🔴 iletisi olmayan tanı kodu: "$iletisiz; fail=$((fail+1)); }
+echo "    --check insan çıktısı ve çıkış kodu C = self: $insan_say dosya ($insan_hata hatalı)"
 echo "    açık listede self'in SESSİZ kaldığı: $sessiz"
 [ "$fail" -eq 0 ]

@@ -74,7 +74,7 @@ for f in *.kem; do
             echo "  🔴 $b: kaynak yolu REDDEDİYOR, arayüz yolu KABUL ediyor (loud→silent)"; hata=1
         fi
         # [D-824] self: `--check` tanı basınca da çıkış 0 olabilir → "OK" satırına bak.
-        if [ "$("$KOK/$CODEGEN" --check --arayuz-dizini "$AY" "$f" 2>/dev/null | head -1 | tr -d '\r')" = OK ]; then
+        if [ "$("$KOK/$CODEGEN" --checkdump --arayuz-dizini "$AY" "$f" 2>/dev/null | head -1 | tr -d '\r')" = OK ]; then
             echo "  🔴 $b: self — kaynak yolu REDDEDİYOR, arayüz yolu KABUL ediyor (loud→silent)"; hata=1
         fi
         continue

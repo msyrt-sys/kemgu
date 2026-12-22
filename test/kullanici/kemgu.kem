@@ -257,6 +257,7 @@ işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
     }
     güvensiz {
         kem_arac_yol=sis_metin_adres(sis_argv(argv,2));
+        eğer kip == "--check" { kip="--checkdump"; }   // [D-995] düz döküm (düzenleyici ayrıştırır)
         kem_arac_kip=sis_metin_adres(kip);
         kem_arac_cikti=malloc(KEM_ARAC_CIKTI_KAP) olarak tam64;
         eğer kem_arac_cikti == 0 { kem_arac_yaz_hata("kemgu: bellek yetersiz"); ver 1; }

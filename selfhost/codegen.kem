@@ -362,6 +362,8 @@ yapı Ayr {
     kref_dg: Dizi<tam32>;   // [D-883] `&değişken kendin` PARAMETRE düğümleri (kref'in altkümesi)
     kref_dfn: Dizi<metin>;  // [D-883] checker: ilk parametresi `&değişken kendin` olan metot anahtarları
     kref_fn: Dizi<metin>;
+    td_bas: Dizi<tam32>; td_son: Dizi<tam32>; td_yol: Dizi<metin>;   // [D-995] th_* aralığı → modül dosyası
+    mg_yol: Dizi<metin>;   // [D-995] mg_ic ile koşut: modül dosyası
     vek_var: tam32;   // [D-993] kaynakta ya da içe aktarılan imzada vektör geçiyor (geçmiyorsa SIMD kuralları hiç sorulmaz)
     ci_kok: tam32; ci_ad: Dizi<metin>; ci_k: Dizi<tam32>;   // [D-987] capraz_imza_tasi: kökün üst düzey işlev adları (-2 kurulmadı)
     fi_ad: metin; fi_i: tam32; fi_n: tam32;   // [D-987] fn_idx son sorgu (ad, sonuç, tablo boyu)
@@ -13981,6 +13983,294 @@ işlev tani_listesi_yaz(kod: Dizi<metin>, sat: Dizi<tam32>, sut: Dizi<tam32>) ->
     }
     ver 0;
 }
+// [D-995] H1: tanı KODU → tek cümlelik ileti (`--check` ve LSP). Kural başına ayrı ileti C'de kalır; sözleşme koddur.
+// `test/tani_metin_harness.sh`: kaynakta geçen her kodun iletisi olmalı.
+işlev tani_metni(k: metin) -> metin {
+    eğer metin_esit(k, "AS001") { ver "satirici_asm mimari etiketi hedef mimariyle uyusmuyor (--mimari ile hedef sec)"; }
+    eğer metin_esit(k, "AS002") { ver "asm operandi kopyalanabilir ilkel tip olmali"; }
+    eğer metin_esit(k, "BL001") { ver "bolge_al beklenen *T baglami ister (degisken v: *T = bolge_al(bol, n))"; }
+    eğer metin_esit(k, "BL002") { ver "bolge_al arguman tipi gecersiz"; }
+    eğer metin_esit(k, "CP004") { ver "yetki<R> gecersiz (kaynak tipi ya da arguman)"; }
+    eğer metin_esit(k, "CP005") { ver "yetki<R> iki kez tuketildi ya da iptal sonrasi kullanildi"; }
+    eğer metin_esit(k, "CP006") { ver "odunc yetki kacabilecek veya tuketebilecek yere verilemez"; }
+    eğer metin_esit(k, "CT001") { ver "kontrol akisi sabitsure degere bagli olamaz (zamanlama sizintisi)"; }
+    eğer metin_esit(k, "CT002") { ver "sabitsure tipinde dizi indeksi yasak (cache-timing yan kanali — ifsa(idx) kullanin)"; }
+    eğer metin_esit(k, "CT003") { ver "sabitsure tipi normal tipe implicit donusturulemez (ifsa(...) zorunlu)"; }
+    eğer metin_esit(k, "CT004") { ver "sabitsure tipi uzerinde / veya % yasak (variable-time div)"; }
+    eğer metin_esit(k, "CT005") { ver "sabitsure_olustur tam olarak bir arguman gerektirir"; }
+    eğer metin_esit(k, "CT006") { ver "sabitsure<...> icindeki tip sabit sureye uygun degil"; }
+    eğer metin_esit(k, "CT007") { ver "ifsa tam bir sabitsure arguman ister"; }
+    eğer metin_esit(k, "CT008") { ver "kaydirma miktari sabitsure olamaz (variable-shift variable-time)"; }
+    eğer metin_esit(k, "DRF001") { ver "gorev_baslat parametresiz, kesirli dondurmeyen bir islev ister"; }
+    eğer metin_esit(k, "DRF002") { ver "gorev_birlestir bir gorev<T> ister"; }
+    eğer metin_esit(k, "DRF003") { ver "kanal_gonder bir kanal<T> ve T degeri ister"; }
+    eğer metin_esit(k, "DRF004") { ver "kanal_al bir kanal<T> ister"; }
+    eğer metin_esit(k, "DRF005") { ver "dondur bir &degisken T ister"; }
+    eğer metin_esit(k, "DRF006") { ver "kanal_olustur tamsayi kapasite ve baglamdan eleman tipi ister"; }
+    eğer metin_esit(k, "DRF007") { ver "kanal ucunun yonu uymuyor"; }
+    eğer metin_esit(k, "DRF008") { ver "gorev kapanisi referans yakalayamaz (degeri tasi ya da kanal kullan)"; }
+    eğer metin_esit(k, "E001") { ver "olarak ile tekkez<T> hedeflenemez (Linear Types kuralı)"; }
+    eğer metin_esit(k, "E002") { ver "olarak: kaynak ve hedef sayisal/karakter olmali"; }
+    eğer metin_esit(k, "E003") { ver "olarak ile tekkez<T> kaynaktan extract edilemez (kullan(...) gerekir)"; }
+    eğer metin_esit(k, "E004") { ver "olarak: hassasiyet kaybi"; }
+    eğer metin_esit(k, "E010") { ver "kuresel degiskene erisim yalniz guvensiz blokta"; }
+    eğer metin_esit(k, "E011") { ver "kuresel degisken tipi yalniz skaler/ham-pointer olabilir (Dizi/yapi/metin yasak — allocator'a baglanamaz)"; }
+    eğer metin_esit(k, "E012") { ver "kuresel degisken baslangic degeri sabit-literal olmali (sayi/mantik/karakter/bos)"; }
+    eğer metin_esit(k, "E013") { ver "çıplak işlev yalnız çıplak/extern çağırabilir (ρ-suz C-ABI)"; }
+    eğer metin_esit(k, "G001") { ver "ham bellek islemi yalniz guvensiz blok icinde"; }
+    eğer metin_esit(k, "G002") { ver "satirici_asm yalniz guvensiz blok icinde kullanilabilir"; }
+    eğer metin_esit(k, "G003") { ver "stack dizi degiskeni Dizi<T> parametresine gecirilemez (annotasyonlu heap Dizi kullanin: degisken xs: Dizi<T> = [..])"; }
+    eğer metin_esit(k, "G004") { ver "islev/lambda degiskeni yeniden atanamaz (V1: KARMA closure temsili deger-bagimli; yeni bir 'degisken' ile baglayin)"; }
+    eğer metin_esit(k, "G005") { ver "isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi bolgeyi asabilir): skaler yakalayin, degeri parametre olarak gecirin ya da V2'yi bekleyin"; }
+    eğer metin_esit(k, "G006") { ver "yerelin adresi kapsamindan kacamaz (degeri kopyala)"; }
+    eğer metin_esit(k, "L001") { ver "lineer deger tuketilmedi (kapsam sonunda sizar) ya da kapatilmamis metin"; }
+    eğer metin_esit(k, "L002") { ver "lineer deger iki kez tuketildi (tasima sonrasi erisim)"; }
+    eğer metin_esit(k, "L004") { ver "lineer degerin referansi alinamaz"; }
+    eğer metin_esit(k, "L005") { ver "lineer tuketim dallar arasinda tutarsiz"; }
+    eğer metin_esit(k, "L007") { ver "operand lineer tipte olmali"; }
+    eğer metin_esit(k, "L008") { ver "tekkez_olustur tam olarak bir arguman gerektirir"; }
+    eğer metin_esit(k, "L009") { ver "bos karakter literali"; }
+    eğer metin_esit(k, "L010") { ver "karakter literalinde birden fazla karakter"; }
+    eğer metin_esit(k, "L011") { ver "gecersiz raw metin baslangici"; }
+    eğer metin_esit(k, "LR002") { ver "lineer deger burada saklanamaz (dizi elemani, siradan yapi alani ya da gecici deger)"; }
+    eğer metin_esit(k, "M001") { ver "esles butun varyantlari kapsamiyor"; }
+    eğer metin_esit(k, "M002") { ver "cesit varyanti bulunamadi"; }
+    eğer metin_esit(k, "M003") { ver "cesit varyant yuk sayisi uyumsuz"; }
+    eğer metin_esit(k, "M004") { ver "cesit varyant payload tipi uyumsuz"; }
+    eğer metin_esit(k, "MM001") { ver "aygit/soket cagrisi arguman sayisi uyumsuz"; }
+    eğer metin_esit(k, "MM002") { ver "islem uygun yetki<R> ister"; }
+    eğer metin_esit(k, "MM003") { ver "aygit/soket cagrisi arguman tipi uyumsuz"; }
+    eğer metin_esit(k, "P000") { ver "sozdizimi hatasi"; }
+    eğer metin_esit(k, "P001") { ver "ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)"; }
+    eğer metin_esit(k, "P010") { ver "ifade bekleniyor"; }
+    eğer metin_esit(k, "P011") { ver "tip bekleniyor"; }
+    eğer metin_esit(k, "P012") { ver "parametre adi bekleniyor"; }
+    eğer metin_esit(k, "P013") { ver "parametre tipi icin ':' bekleniyor"; }
+    eğer metin_esit(k, "P014") { ver "islev adi bekleniyor"; }
+    eğer metin_esit(k, "P015") { ver "'(' bekleniyor"; }
+    eğer metin_esit(k, "P016") { ver "')' bekleniyor"; }
+    eğer metin_esit(k, "P017") { ver "islev govdesi icin '{' bekleniyor"; }
+    eğer metin_esit(k, "P018") { ver "alan adi bekleniyor"; }
+    eğer metin_esit(k, "P019") { ver "alan tipi icin ':' bekleniyor"; }
+    eğer metin_esit(k, "P020") { ver "alan sonunda ';' bekleniyor"; }
+    eğer metin_esit(k, "P021") { ver "yapi adi bekleniyor"; }
+    eğer metin_esit(k, "P022") { ver "'{' bekleniyor"; }
+    eğer metin_esit(k, "P023") { ver "'}' bekleniyor"; }
+    eğer metin_esit(k, "P024") { ver "tip parametre adi bekleniyor"; }
+    eğer metin_esit(k, "P025") { ver "tip parametre listesinde '>' bekleniyor"; }
+    eğer metin_esit(k, "P030") { ver "sabit adi bekleniyor"; }
+    eğer metin_esit(k, "P031") { ver "':' bekleniyor (sabit tipi)"; }
+    eğer metin_esit(k, "P032") { ver "'=' bekleniyor (sabit degeri)"; }
+    eğer metin_esit(k, "P033") { ver "';' bekleniyor"; }
+    eğer metin_esit(k, "P034") { ver "'degisken' bekleniyor (kuresel sonrasi)"; }
+    eğer metin_esit(k, "P035") { ver "kuresel degisken adi bekleniyor"; }
+    eğer metin_esit(k, "P036") { ver "':' bekleniyor (kuresel tipi)"; }
+    eğer metin_esit(k, "P037") { ver "'=' bekleniyor (kuresel baslangic degeri)"; }
+    eğer metin_esit(k, "P038") { ver "';' bekleniyor"; }
+    eğer metin_esit(k, "P039") { ver "'çıplak' modifier iki kez yazılmış"; }
+    eğer metin_esit(k, "P040") { ver "yol bekleniyor"; }
+    eğer metin_esit(k, "P041") { ver "yol devami bekleniyor"; }
+    eğer metin_esit(k, "P042") { ver "';' bekleniyor"; }
+    eğer metin_esit(k, "P043") { ver "secili import adi bekleniyor"; }
+    eğer metin_esit(k, "P044") { ver "secili import listesi icin '}' bekleniyor"; }
+    eğer metin_esit(k, "P045") { ver "alias adi bekleniyor"; }
+    eğer metin_esit(k, "P050") { ver "'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)"; }
+    eğer metin_esit(k, "P051") { ver "'genel' sonrasi tanim bekleniyor"; }
+    eğer metin_esit(k, "P060") { ver "modul adi bekleniyor"; }
+    eğer metin_esit(k, "P061") { ver "'{' bekleniyor"; }
+    eğer metin_esit(k, "P062") { ver "'}' bekleniyor"; }
+    eğer metin_esit(k, "P070") { ver "'{' bekleniyor"; }
+    eğer metin_esit(k, "P071") { ver "'}' bekleniyor"; }
+    eğer metin_esit(k, "P080") { ver "degisken adi bekleniyor"; }
+    eğer metin_esit(k, "P081") { ver "'=' bekleniyor (degisken degeri)"; }
+    eğer metin_esit(k, "P082") { ver "';' bekleniyor"; }
+    eğer metin_esit(k, "P090") { ver "';' bekleniyor"; }
+    eğer metin_esit(k, "P100") { ver "';' bekleniyor"; }
+    eğer metin_esit(k, "P101") { ver "';' bekleniyor"; }
+    eğer metin_esit(k, "P110") { ver "')' bekleniyor"; }
+    eğer metin_esit(k, "P120") { ver "alan adi bekleniyor"; }
+    eğer metin_esit(k, "P121") { ver "']' bekleniyor"; }
+    eğer metin_esit(k, "P122") { ver "cagri argumanlari icin ')' bekleniyor"; }
+    eğer metin_esit(k, "P123") { ver "yol devami bekleniyor"; }
+    eğer metin_esit(k, "P124") { ver "nitelikli tip adi bekleniyor (modul::Tip)"; }
+    eğer metin_esit(k, "P125") { ver "turbofish '::<..>' sonrasi '(' bekleniyor (yalniz islev cagrisi)"; }
+    eğer metin_esit(k, "P130") { ver "sozdizimi: alan adi bekleniyor / kullan(...) icin '(' bekleniyor"; }
+    eğer metin_esit(k, "P131") { ver "sozdizimi: alan icin ':' bekleniyor / kullan(...) icin ')' bekleniyor"; }
+    eğer metin_esit(k, "P132") { ver "sozdizimi: yapi olusturmasinda '}' bekleniyor / imha(...) icin '(' bekleniyor"; }
+    eğer metin_esit(k, "P133") { ver "imha(...) icin ')' bekleniyor"; }
+    eğer metin_esit(k, "P140") { ver "lambda kapanis '|' bekleniyor"; }
+    eğer metin_esit(k, "P150") { ver "sozdizimi: dizide ']' bekleniyor / delege/geri_al icin '(' bekleniyor"; }
+    eğer metin_esit(k, "P151") { ver "delege/geri_al icin ')' bekleniyor"; }
+    eğer metin_esit(k, "P200") { ver "sozdizimi: ozellik adi bekleniyor / degisken adi bekleniyor (icin dongusu)"; }
+    eğer metin_esit(k, "P201") { ver "sozdizimi: ozellik govdesi icin '{' bekleniyor / ':' bekleniyor (icin dongusu)"; }
+    eğer metin_esit(k, "P202") { ver "ozellik govdesinde 'islev' bekleniyor"; }
+    eğer metin_esit(k, "P203") { ver "ozellik govde sonu '}' bekleniyor"; }
+    eğer metin_esit(k, "P210") { ver "sozdizimi: uygula govdesi icin '{' bekleniyor / yapici deseninde ')' bekleniyor"; }
+    eğer metin_esit(k, "P211") { ver "sozdizimi: uygula govdesinde 'islev' bekleniyor / desen bekleniyor"; }
+    eğer metin_esit(k, "P212") { ver "sozdizimi: uygula govde sonu '}' bekleniyor / Cesit::Varyant deseninde varyant adi bekleniyor"; }
+    eğer metin_esit(k, "P213") { ver "Cesit::V payload deseninde ')' bekleniyor"; }
+    eğer metin_esit(k, "P214") { ver "yapi deseninde alan adi bekleniyor"; }
+    eğer metin_esit(k, "P215") { ver "yapi deseninde '}' bekleniyor"; }
+    eğer metin_esit(k, "P220") { ver "esles kolunda '=>' bekleniyor"; }
+    eğer metin_esit(k, "P221") { ver "esles kolu sonunda ';' bekleniyor"; }
+    eğer metin_esit(k, "P230") { ver "esles govdesi icin '{' bekleniyor"; }
+    eğer metin_esit(k, "P231") { ver "esles sonunda '}' bekleniyor"; }
+    eğer metin_esit(k, "P240") { ver "aciklama adi bekleniyor"; }
+    eğer metin_esit(k, "P241") { ver "':' bekleniyor"; }
+    eğer metin_esit(k, "P242") { ver "metin literali bekleniyor"; }
+    eğer metin_esit(k, "P243") { ver "guvensiz aciklamasinda ']' bekleniyor"; }
+    eğer metin_esit(k, "P260") { ver "sozdizimi: satirici_asm govdesi icin '{' bekleniyor / satirici_asm sonunda '}' bekleniyor"; }
+    eğer metin_esit(k, "P261") { ver "sozdizimi: mimari adi bekleniyor (x86_64/arm64) / bilinmeyen satirici_asm clause'u (mimari/sablon/cikti/girdi/bozulan/cevrim)"; }
+    eğer metin_esit(k, "P262") { ver "':' bekleniyor"; }
+    eğer metin_esit(k, "P263") { ver "sozdizimi: metin literali bekleniyor"; }
+    eğer metin_esit(k, "P264") { ver "sozdizimi: '(' bekleniyor / ')' bekleniyor"; }
+    eğer metin_esit(k, "P266") { ver "satirici_asm 'mimari:' clause'u zorunlu (arch-tag)"; }
+    eğer metin_esit(k, "P267") { ver "satirici_asm 'sablon:' clause'u zorunlu"; }
+    eğer metin_esit(k, "P268") { ver "cevrim icin negatif olmayan tam sayi literali bekleniyor"; }
+    eğer metin_esit(k, "P269") { ver "sozdizimi: cikti hedefi '&degisken_adi' bekleniyor / cikti hedefinde alan adi bekleniyor"; }
+    eğer metin_esit(k, "P310") { ver "secimlik<...> icin '<' bekleniyor"; }
+    eğer metin_esit(k, "P311") { ver "secimlik<...> icin '>' bekleniyor"; }
+    eğer metin_esit(k, "P312") { ver "sonuc<...> icin '<' bekleniyor"; }
+    eğer metin_esit(k, "P313") { ver "',' bekleniyor (sonuc<T,H>)"; }
+    eğer metin_esit(k, "P314") { ver "sonuc<...> icin '>' bekleniyor"; }
+    eğer metin_esit(k, "P315") { ver "islev tipinde '(' bekleniyor"; }
+    eğer metin_esit(k, "P316") { ver "islev tipinde ')' bekleniyor"; }
+    eğer metin_esit(k, "P317") { ver "islev tipinde '->' bekleniyor"; }
+    eğer metin_esit(k, "P318") { ver "P319"; }
+    eğer metin_esit(k, "P319") { ver "generic tip argumanlari '>' ile kapanmali"; }
+    eğer metin_esit(k, "P330") { ver "tekkez<...> icin '<' bekleniyor"; }
+    eğer metin_esit(k, "P331") { ver "tekkez<...> icin '>' bekleniyor"; }
+    eğer metin_esit(k, "P340") { ver "sabitsure<...> icin '<' bekleniyor"; }
+    eğer metin_esit(k, "P341") { ver "sabitsure<...> icin '>' bekleniyor"; }
+    eğer metin_esit(k, "P350") { ver "sozdizimi: yetki<...> icin '<' bekleniyor / cesit adi bekleniyor"; }
+    eğer metin_esit(k, "P351") { ver "sozdizimi: yetki<...> icin '>' bekleniyor / cesit govdesi icin '{' bekleniyor"; }
+    eğer metin_esit(k, "P352") { ver "sozdizimi: vektor<T, N> icin '<' bekleniyor / cesit varyant adi bekleniyor"; }
+    eğer metin_esit(k, "P353") { ver "',' bekleniyor (vektor<T, N>)"; }
+    eğer metin_esit(k, "P354") { ver "sozdizimi: vektor<T, N> ikinci argumani compile-time tamsayi literal olmali / cesit varyant payload'unda ')' bekleniyor"; }
+    eğer metin_esit(k, "P355") { ver "sozdizimi: vektor<...> icin '>' bekleniyor / cesit sonunda '}' bekleniyor"; }
+    eğer metin_esit(k, "P360") { ver "gorev<...> icin '<' bekleniyor"; }
+    eğer metin_esit(k, "P361") { ver "gorev<...> icin '>' bekleniyor"; }
+    eğer metin_esit(k, "P362") { ver "kanal<...> icin '<' bekleniyor"; }
+    eğer metin_esit(k, "P363") { ver "kanal<...> icin '>' bekleniyor"; }
+    eğer metin_esit(k, "RT001") { ver "gercekzamanli islevde bellek tahsisi"; }
+    eğer metin_esit(k, "RT002") { ver "gercekzamanli islevde sinirsiz dongu"; }
+    eğer metin_esit(k, "RT003") { ver "gercekzamanli islevde ozyineleme"; }
+    eğer metin_esit(k, "RT004") { ver "gercekzamanli islev govdesinde non-realtime cagri"; }
+    eğer metin_esit(k, "RT005") { ver "gercekzamanli cagrinin suresi hesaplanamiyor"; }
+    eğer metin_esit(k, "RT006") { ver "'gerçekzamanlı' modifier iki kez yazılmış"; }
+    eğer metin_esit(k, "RT007") { ver "gercekzamanli govdede satirici_asm acik 'cevrim:' anotasyonu ister (opak maliyet 0 sayilamaz)"; }
+    eğer metin_esit(k, "T001") { ver "tip uyumsuz"; }
+    eğer metin_esit(k, "T002") { ver "tanimsiz ad"; }
+    eğer metin_esit(k, "T003") { ver "sayisal tip gerekir"; }
+    eğer metin_esit(k, "T004") { ver "mantiksal tip gerekir"; }
+    eğer metin_esit(k, "T005") { ver "indeks tamsayi olmali"; }
+    eğer metin_esit(k, "T006") { ver "cagri icin islev tipi gerek"; }
+    eğer metin_esit(k, "T007") { ver "alan erisimi yapi tipi gerek"; }
+    eğer metin_esit(k, "T008") { ver "indeksleme dizi tipi gerek"; }
+    eğer metin_esit(k, "T009") { ver "alan bulunamadi"; }
+    eğer metin_esit(k, "T010") { ver "cagri arguman sayisi uyumsuz"; }
+    eğer metin_esit(k, "T011") { ver "bilinmeyen tip"; }
+    eğer metin_esit(k, "T012") { ver "yapi alanlarinin hepsi verilmeli"; }
+    eğer metin_esit(k, "T013") { ver "dizi elemanlari farkli tipte"; }
+    eğer metin_esit(k, "T014") { ver "bos dizi tipi cikarsanamaz (context lazim)"; }
+    eğer metin_esit(k, "T015") { ver "lambda parametre tip annotasyonu gerek"; }
+    eğer metin_esit(k, "T016") { ver "modul bulunamadi"; }
+    eğer metin_esit(k, "T017") { ver "yapida bilinmeyen alan"; }
+    eğer metin_esit(k, "T020") { ver "ver degeri islevin donus tipiyle uyumsuz"; }
+    eğer metin_esit(k, "T021") { ver "kosul mantiksal olmali"; }
+    eğer metin_esit(k, "T022") { ver "gecersiz atama hedefi (yazilabilir bir ad, alan ya da eleman gerekir)"; }
+    eğer metin_esit(k, "T023") { ver "ver islev govdesi disinda"; }
+    eğer metin_esit(k, "T024") { ver "ad cakismasi"; }
+    eğer metin_esit(k, "T026") { ver "tip tanimi cakismasi"; }
+    eğer metin_esit(k, "T027") { ver "icin koleksiyonu Dizi<T> olmali"; }
+    eğer metin_esit(k, "T028") { ver "bit ve kaydirma islecleri tamsayi ister"; }
+    eğer metin_esit(k, "T030") { ver "tip argumani bound'u karsilamiyor (uygula bildirimi yok)"; }
+    eğer metin_esit(k, "T031") { ver "bilinmeyen ozellik (bound olarak)"; }
+    eğer metin_esit(k, "T040") { ver "kullan: modul yuklenemedi"; }
+    eğer metin_esit(k, "T041") { ver "modul uyesi 'genel' degil"; }
+    eğer metin_esit(k, "T042") { ver "belirsiz ad: birden cok secili import ayni adi getirdi (nitelikli erisim kullanin: modul::ad)"; }
+    eğer metin_esit(k, "T043") { ver "sayi literali hedef tipe sigmiyor"; }
+    eğer metin_esit(k, "T044") { ver "turbofish tip argumani sayisi islevin generic parametre sayisiyla uyumsuz"; }
+    eğer metin_esit(k, "T045") { ver "alan disariya kapali (genel degil)"; }
+    eğer metin_esit(k, "T046") { ver "kullan: ayni modul yolu iki ayri dosyaya cozuluyor"; }
+    eğer metin_esit(k, "V001") { ver "vektor elemani sayisal ya da mantiksal olmali"; }
+    eğer metin_esit(k, "V002") { ver "vektor<T, N> tipinde N {2,4,8,16,32,64} setinde olmali"; }
+    eğer metin_esit(k, "V003") { ver "vektor operandlarinin tipi ve lane sayisi esit olmali"; }
+    eğer metin_esit(k, "V004") { ver "vektor ile skaler karma operasyon V1'de yasak — vektor_doldur(s) ile explicit broadcast kullan"; }
+    eğer metin_esit(k, "V005") { ver "kesirli vektor uzerinde % yasak (FP modulo undefined)"; }
+    eğer metin_esit(k, "V006") { ver "kesirli vektor uzerinde bit operatoru yasak"; }
+    eğer metin_esit(k, "V009") { ver "vektor indirgeme cagrisi gecersiz"; }
+    eğer metin_esit(k, "V010") { ver "vektor_sec maske ve iki esit vektor ister"; }
+    eğer metin_esit(k, "V020") { ver "vektor cagrisi argumanlari gecersiz"; }
+    ver "";
+}
+// `n`. satırın (1'den) metni; yoksa "".
+işlev kaynak_satiri(b: Dizi<tam8>, n: tam32) -> metin {
+    değişken i: tam32 = 0;
+    değişken s: tam32 = 1;
+    değişken uz: tam32 = dizi_boyut(b);
+    iken (s < n) ve (i < uz) { eğer kb(b, i) == 10 { s = s + 1; } i = i + 1; }
+    değişken j: tam32 = i;
+    iken (j < uz) ve (kb(b, j) != 10) ve (kb(b, j) != 13) { j = j + 1; }
+    ver metin_baytlardan(b, i, j - i);
+}
+işlev bosluk_metni(n: tam32) -> metin {
+    değişken r: metin = "";
+    değişken i: tam32 = 0;
+    iken i < n { r = metin_birlestir(r, " "); i = i + 1; }
+    ver r;
+}
+// C `raporla_ic` biçimi (stderr): `hata[KOD]: ileti` · `--> dosya:satır:sütun` · kaynak satırı · `^`.
+işlev tani_insan(kod: metin, yol: metin, b: Dizi<tam8>, sat: tam32, sut: tam32) -> tam32 {
+    değişken no: metin = tam64_str(sat olarak tam64);
+    değişken gir: metin = bosluk_metni(metin_uzunluk(no) + 1);
+    yazdir_hata(metin_birlestir(metin_birlestir("hata[", kod), metin_birlestir("]: ", tani_metni(kod))));
+    yazdir_hata(metin_birlestir(metin_birlestir(gir, "--> "), metin_birlestir(metin_birlestir(yol, ":"),
+        metin_birlestir(metin_birlestir(no, ":"), tam64_str(sut olarak tam64)))));
+    yazdir_hata(metin_birlestir(gir, "|"));
+    yazdir_hata(metin_birlestir(metin_birlestir(no, " | "), kaynak_satiri(b, sat)));
+    yazdir_hata(metin_birlestir(metin_birlestir(gir, "|"), metin_birlestir(bosluk_metni(sut), "^")));
+    yazdir_hata("");
+    ver 0;
+}
+// Tanı listesini insan için bas; basılan sayı döner. `td_*`: hangi aralık hangi modül dosyasından (gerisi giriş dosyası).
+işlev tani_insan_listesi(p: &değişken Ayr, yol: metin, kod: Dizi<metin>, sat: Dizi<tam32>, sut: Dizi<tam32>) -> tam32 {
+    değişken say: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken gb: Dizi<tam8> = metin_baytlari(p.kaynak);
+    değişken acik: tam32 = 0 - 1;            // baytları elde tutulan modül aralığı
+    değişken mb: Dizi<tam8> = [];
+    iken i < dizi_boyut(kod) {
+        değişken tekrar: mantıksal = yanlış;
+        değişken j: tam32 = 0;
+        iken j < i {
+            eğer dizi_al(sat, j) == dizi_al(sat, i) ve dizi_al(sut, j) == dizi_al(sut, i)
+                 ve metin_esit(dizi_al(kod, j), dizi_al(kod, i)) { tekrar = doğru; }
+            j = j + 1;
+        }
+        eğer değil tekrar {
+            değişken m: tam32 = 0 - 1;
+            değişken q: tam32 = 0;
+            iken q < dizi_boyut(p.td_bas) {
+                eğer (i >= dizi_al(p.td_bas, q)) ve (i < dizi_al(p.td_son, q)) { m = q; }   // en içteki (son) aralık
+                q = q + 1;
+            }
+            eğer m < 0 { tani_insan(dizi_al(kod, i), yol, gb, dizi_al(sat, i), dizi_al(sut, i)); }
+            değilse {
+                eğer m != acik { mb = metin_baytlari(dosya_oku(dizi_al(p.td_yol, m))); acik = m; }
+                tani_insan(dizi_al(kod, i), dizi_al(p.td_yol, m), mb, dizi_al(sat, i), dizi_al(sut, i));
+            }
+            say = say + 1;
+        }
+        i = i + 1;
+    }
+    ver say;
+}
+işlev tani_araligi(p: &değişken Ayr, bas: tam32, yol: metin) -> tam32 {
+    eğer dizi_boyut(p.th_kod) <= bas { ver 0; }
+    dizi_ekle(p.td_bas, bas); dizi_ekle(p.td_son, dizi_boyut(p.th_kod)); dizi_ekle(p.td_yol, yol);
+    ver 0;
+}
 // D-359: dump'ta düğüm adı. `küresel` C'de ayrı düğüm TİPİ değil — DUGUM_DEGISKEN
 // üzerinde bir BAYRAK (kuresel_mi) ve `--ast` onu "DEGISKEN" olarak basıyor.
 // Self-host ayrı bir "KURESEL" düğümü tutuyor (D-253; checker/codegen ona göre
@@ -22328,12 +22618,14 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
     eğer dizi_boyut(mp.ph_kod) > 0 {
         eğer p.alt_modul == 1 { ver 0 - 2; }   // [D-898] ana koşu bu tanıları zaten taşıdı
         değişken hi: tam32 = 0;
+        değişken hbas: tam32 = dizi_boyut(p.th_kod);
         iken hi < dizi_boyut(mp.ph_kod) {
             dizi_ekle(p.th_kod, dizi_al(mp.ph_kod, hi));
             dizi_ekle(p.th_sat, dizi_al(mp.ph_sat, hi));
             dizi_ekle(p.th_sut, dizi_al(mp.ph_sut, hi));
             hi = hi + 1;
         }
+        tani_araligi(p, hbas, mdos);   // [D-995]
         ver 0 - 2;
     }
     eğer (p.alt_modul == 0) ve (mimza == 0) { dizi_ekle(p.tmz, temiz_anahtar(mdos)); }   // [D-987]
@@ -22351,7 +22643,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
     }
     // [D-898] G41: gövde denetimi için kaydet (yükleme sırası = C'nin ekleme sırası; arayüzden gelen gövdesiz
     // modül hariç). Geçişli içe aktarmalar bundan SONRA yüklendiği için sıra ma, mc, mb olur (C aynası).
-    eğer (p.alt_modul == 0) ve (mimza == 0) { dizi_ekle(p.mg_ic, ic); dizi_ekle(p.mg_diz, mdiz); }
+    eğer (p.alt_modul == 0) ve (mimza == 0) { dizi_ekle(p.mg_ic, ic); dizi_ekle(p.mg_diz, mdiz); dizi_ekle(p.mg_yol, mdos); }
     // D-429: modülün İMZA + YAPI tablolarını KENDİ Ayr'inde kur, sonra taşı.
     genel_topla(&değişken mp, mkok);
     // [D-718] Dosya modülünün işlevleri NİTELİKLİ anahtarla da (`mat.topla`):
@@ -22417,6 +22709,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
                 dizi_ekle(p.th_kod, "T046");
                 dizi_ekle(p.th_sat, dizi_al(mp.a_sat, c));
                 dizi_ekle(p.th_sut, dizi_al(mp.a_sut, c));
+                tani_araligi(p, dizi_boyut(p.th_kod) - 1, mdos);   // [D-995]
             }
         }
         ci = ci + 1;
@@ -22706,12 +22999,14 @@ işlev modul_govde_tanilari_tasi(p: &değişken Ayr, i: tam32) -> tam32 {
     eğer dizi_boyut(mp.ph_kod) == 0 {
         kontrol_program(&değişken mp, mk);
         değişken j: tam32 = 0;
+        değişken tbas: tam32 = dizi_boyut(p.th_kod);
         iken j < dizi_boyut(mp.th_kod) {
             dizi_ekle(p.th_kod, dizi_al(mp.th_kod, j));
             dizi_ekle(p.th_sat, dizi_al(mp.th_sat, j));
             dizi_ekle(p.th_sut, dizi_al(mp.th_sut, j));
             j = j + 1;
         }
+        tani_araligi(p, tbas, dizi_al(p.mg_yol, i));   // [D-995]
     }
     ver 0;
 }
@@ -23349,7 +23644,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         str_deg: [],
         tp_yad: [], tp_ad: [], tp_pending: [], mono_sp: [], mono_si: [], mono_mangled: [], mono_yad: [], mono_fields: [], fs_node: [], fs_ad: [], fs_sp: [], fs_si: [], fs_sm: [], fs_emit: [], fs_onek: [], bek_pointee: "", fn_ad_zorla: "", hedef_mim: "x86_64", hedef_triple: "",
         yapi_ad: [], yapi_abase: [], yapi_acount: [], alan_ad: [], alan_tip: [], alan_tn: [], t14_muaf: [], m4_node: [], m4_tn: [], alan_elem: [], alan_tnode: [],
-        g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_dn: [], etkin_bag: [], cg_guv: 0, yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], si_mo: [], ps_mod: "", mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_dfn: [], kref_fn: [], vek_var: 0, ci_kok: 0 - 2, ci_ad: [], ci_k: [], fi_ad: "", fi_i: 0 - 1, fi_n: 0 - 1, govde_atla: 0, temiz_yol: "", tmz: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], uyg_hep: [], ugp_uyg: [], ugp_ad: [], ugm_ozgen: [], fs_uh: [], ugo_node: [], ugo_onek: [], g42_spec: "", yo_lit: [], yo_yol: [], ugh_tn: 0 - 1, cg_olumcul: 0, yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
+        g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_dn: [], etkin_bag: [], cg_guv: 0, yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], si_mo: [], ps_mod: "", mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_dfn: [], kref_fn: [], td_bas: [], td_son: [], td_yol: [], mg_yol: [], vek_var: 0, ci_kok: 0 - 2, ci_ad: [], ci_k: [], fi_ad: "", fi_i: 0 - 1, fi_n: 0 - 1, govde_atla: 0, temiz_yol: "", tmz: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], uyg_hep: [], ugp_uyg: [], ugp_ad: [], ugm_ozgen: [], fs_uh: [], ugo_node: [], ugo_onek: [], g42_spec: "", yo_lit: [], yo_yol: [], ugh_tn: 0 - 1, cg_olumcul: 0, yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
         fn_donus: [], fn_psay: [], fn_pbase: [], fn_ptip: [], fn_ptn: [], fn_plin: [], fn_pdizi: [],
         giris_dizin: "", kullan_gorulen: [], kullan_dosya: [],
         uye_mod: [], uye_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tahliye_R: "", tahliye_ust: "", tahliye_gyerel: "", tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tahliye_onr: "", tahliye_onu: "", birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], gtas_ad: [], e4p_ad: [], e4p_sev: [], e4p_n: 0, e4p_taban: 0, e4p_atama: [], e4p_ref: [], kt_ad: [], snap_tuk: [], snap_maske: [], snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
@@ -23680,7 +23975,7 @@ işlev bagimlilik_yaz(p: &değişken Ayr, giris: metin) -> tam32 {
 }
 işlev main() -> tam32 {
     eğer arg_sayi() < 2 {
-        yaz_str("kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem>"); yb(10);
+        yaz_str("kullanim: kemgu [--token|--parse|--check|--checkdump|--llvm|--arayuz|--bagimliliklar] <kaynak.kem>"); yb(10);
         ver 1;
     }
     // D-418: `--mimari <M>` bayrağı. Öncesinde SIRALI ayrıştırma vardı
@@ -23765,15 +24060,15 @@ işlev main() -> tam32 {
         }
     }
     eğer metin_esit(yol, "") {
-        yaz_str("kullanim: kemgu [--token|--parse|--check|--llvm] [--mimari M] <kaynak.kem>"); yb(10);
+        yaz_str("kullanim: kemgu [--token|--parse|--check|--checkdump|--llvm|--arayuz|--bagimliliklar] [--mimari M] <kaynak.kem>"); yb(10);
         ver 1;
     }
     değişken kaynak: metin = dosya_oku(yol);
     // [D-971] G52: `--llvm` yolu ilk ayrıştırmayı (yalnız parse kapısı + `kullan` listesi için) BÖLGE-KAPALI
     // `llvm_tip_kapisi`nda yapar (D-983; önce `llvm_on_gecis`) → o `Ayr` dönüşte toplu serbest. Önce `main`in `p`si birleşik kaynak yeniden
     // ayrıştırıldıktan SONRA da canlıydı (kabuk çekirdeği: tepe RSS'in ~%10'u).
-    eğer (metin_esit(mod, "--token") == yanlış) ve (metin_esit(mod, "--parse") == yanlış)
-      ve (metin_esit(mod, "--arayuz") == yanlış) ve (metin_esit(mod, "--check") == yanlış)
+    eğer (metin_esit(mod, "--token") == yanlış) ve (metin_esit(mod, "--parse") == yanlış) ve (metin_esit(mod, "--ast") == yanlış)
+      ve (metin_esit(mod, "--arayuz") == yanlış) ve (metin_esit(mod, "--check") == yanlış) ve (metin_esit(mod, "--checkdump") == yanlış)
       ve (metin_esit(mod, "--bagimliliklar") == yanlış) {
         ver llvm_ana(kaynak, yol, mim, trp, ay_dizin, tip_atla, birim, birim_modul, tahliye, tahliye_bolge);
     }
@@ -23784,7 +24079,7 @@ işlev main() -> tam32 {
     lex_et(&değişken p);
     eğer metin_esit(mod, "--token") { token_dump(&değişken p); ver 0; }
     değişken kok: tam32 = parse_program(&değişken p);
-    eğer metin_esit(mod, "--parse") { duz_yaz(&değişken p, kok, 0); ver 0; }
+    eğer metin_esit(mod, "--parse") veya metin_esit(mod, "--ast") { duz_yaz(&değişken p, kok, 0); ver 0; }
     eğer metin_esit(mod, "--bagimliliklar") {   // [D-991]
         eğer (p.hata_say > 0) veya (dizi_boyut(p.ph_kod) > 0) { ver 1; }
         ver bagimlilik_yaz(&değişken p, yol);
@@ -23795,7 +24090,22 @@ işlev main() -> tam32 {
         arayuz_yaz(&değişken p, kok);
         ver 0;
     }
+    // [D-995] H1: `--check` İNSAN içindir (stderr'de C biçimi, hata varsa çıkış 1); `--checkdump` düz döküm (çıkış 0).
+    // Öncesinde self `--check` dökümü basıyor ve hata olsa da 0 dönüyordu.
     eğer metin_esit(mod, "--check") {
+        p.giris_dizin = dizin_al(yol);
+        değişken hsay: tam32 = 0;
+        eğer dizi_boyut(p.ph_kod) > 0 { hsay = tani_insan_listesi(&değişken p, yol, p.ph_kod, p.ph_sat, p.ph_sut); }
+        değilse eğer p.hata_say > 0 { yazdir_hata("hata[P000]: sozdizimi hatasi"); hsay = 1; }
+        değilse {
+            kontrol_program(&değişken p, kok);
+            hsay = tani_insan_listesi(&değişken p, yol, p.th_kod, p.th_sat, p.th_sut);
+        }
+        eğer hsay == 0 { yaz_str("OK: "); yaz_str(yol); yaz_str(" — tip kontrolu basarili."); yb(10); ver 0; }
+        yaz_str("HATA: "); yaz_str(yol); yaz_str(" — toplam "); yaz_tam(hsay); yaz_str(" hata."); yb(10);
+        ver 1;
+    }
+    eğer metin_esit(mod, "--checkdump") {
         p.giris_dizin = dizin_al(yol);   // import arama yolu (cross-file)
     // [D-643] PARSE HATASI VARSA TIP KONTROLU KOSULMAZ, YALNIZ PARSER TANILARI
     // BASILIR — C aynasi. Olculdu: eksik `;` + tip-hatali baglama iceren dosyada

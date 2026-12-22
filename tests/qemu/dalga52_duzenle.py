@@ -80,7 +80,7 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
     hatali = w / "hata.kem"
     hatali.write_bytes(hatali_metin.encode())
     kod, satir, sutun = subprocess.check_output(
-        ["build/codegen", "--check", "--mimari", "x86_64-none", hatali],
+        ["build/codegen", "--checkdump", "--mimari", "x86_64-none", hatali],
         text=True, encoding="utf-8",
     ).strip().split("\t")
     assert kod.startswith("T") and int(satir) == 2

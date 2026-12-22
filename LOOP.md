@@ -5708,3 +5708,8 @@
   KAPI: `calistir_checker_diff` korpusu 577 → 1494 dosya (+`test/gomulu_korpus`), açık liste yalnız küçülür (32 satır, 4 sessiz).
   KANIT: 5658 depo çalıştırmasında (--check / --llvm / --tip-atla) eski/yeni karar farkı 0; kabuk IR'ı birebir; `--check`
   süresi 0,85 → 0,86×C. Gömülü kaynaklarda çalışan 286 programın çıkış kodu ve çıktısı iki derleyicide aynı.
+- 2026-12-22 D-995: H1 — self `--check` C ile aynı sözleşme: stderr'de `hata[KOD]: ileti` + dosya:satır:sütun + kaynak satırı +
+  `^`, hata varsa çıkış 1 (önce düz döküm basıp hep 0 dönüyordu). Modülden gelen tanı KENDİ dosyasıyla basılır (`td_*`
+  aralıkları). Eski düz döküm `--checkdump` oldu (kapılar, `dogrula.sh`, KEMGU-OS `kemgu.kem` sarmalayıcısı geçti); `--ast` =
+  `--parse`. `tani_metni`: 216 kod, kod başına TEK cümle (C'de kural başına ayrı ileti ve ipucu var; sözleşme kod + konum).
+  KAPI: `calistir_checker_diff` 1085 dosyada (377 hatalı) kod/konum/satır/çıkış kodunu karşılaştırır; iletisiz kod kırmızı.

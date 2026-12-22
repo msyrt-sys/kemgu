@@ -41,7 +41,7 @@ for f in "${dosyalar[@]}"; do
   clang -x ir "$b.c.ll" -x none $RT -o "$b.c" 2> "$b.c.cerr" || { echo "HATA[C link] $f"; head -20 "$b.c.cerr"; exit 1; }
   timeout "$ZA" "$b.c" > "$b.c.out" 2>&1; rc=$?
   [ $rc -eq 0 ] || { echo "HATA[C çalıştır] $f exit=$rc"; head -40 "$b.c.out"; exit 1; }
-  "$SELF" --check "$f" > "$b.schk" 2>&1
+  "$SELF" --checkdump "$f" > "$b.schk" 2>&1
   [ "$(cat "$b.schk")" = "OK" ] || { echo "HATA[self --check] $f"; cat "$b.schk"; exit 1; }
   "$SELF" --llvm "$f" > "$b.s.ll" 2> "$b.s.err" || { echo "HATA[self --llvm] $f"; cat "$b.s.err"; exit 1; }
   clang -x ir "$b.s.ll" -x none $RT -o "$b.s" 2> "$b.s.cerr" || { echo "HATA[self link] $f"; head -20 "$b.s.cerr"; exit 1; }

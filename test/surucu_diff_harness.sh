@@ -109,7 +109,7 @@ for f in drivers/virtio/*.kem tests/drivers/virtio/*.kem; do
     b=$(basename "$f" .kem)
 
     "$KEMGU" --checkdump "$f" > "$TMP/c.chk" 2>/dev/null
-    ir_uret "$TMP/s.chk" "$CODEGEN" --check "$f"; sir=$?
+    ir_uret "$TMP/s.chk" "$CODEGEN" --checkdump "$f"; sir=$?
     if [ "$sir" -eq 124 ] || [ "$sir" -eq 137 ]; then
         echo "  🔴 $(basename "$f") — KEMGU --check ASILDI/OLDURULDU (rc=$sir, sinir ${KAP_SN}s/${KAP_KB}KB)"
         fail=$((fail+1)); continue

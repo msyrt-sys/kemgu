@@ -124,7 +124,7 @@ for f in test/snapshots/*.kem test/ornekler/eski/*.kem test/stdlib/*.kem \
     b=$(basename "$f" .kem)
 
     "$KEMGU" --checkdump "$f" > "$TMP/c.chk" 2>/dev/null
-    "$CODEGEN" --check "$f" > "$TMP/s.chk" 2>/dev/null
+    "$CODEGEN" --checkdump "$f" > "$TMP/s.chk" 2>/dev/null
 
     if diff -q "$TMP/c.chk" "$TMP/s.chk" >/dev/null 2>&1; then
         # Muaf dosya ARTIK EŞLEŞİYORSA listeden çıkarılmalıdır.

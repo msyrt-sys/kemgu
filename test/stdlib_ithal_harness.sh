@@ -27,7 +27,7 @@ for f in stdlib/*.kem stdlib/temel/*.kem; do
   [ -n "$adlar" ] || { echo "  🔴 $f: hiç genel ad yok"; kirmizi=$((kirmizi+1)); continue; }
   { echo "kullan $yol::{ $adlar };"; cat "$t"; } > "$W/$m.kem"
   "$KEMGU" --checkdump "$W/$m.kem" > "$W/$m.c" 2>&1; rc=$?
-  "$CODEGEN" --check "$W/$m.kem" > "$W/$m.s" 2>&1
+  "$CODEGEN" --checkdump "$W/$m.kem" > "$W/$m.s" 2>&1
   em=0; for x in $MUAF; do [ "$x" = "$m" ] && em=1; done
   if [ $em -eq 1 ]; then
     if [ $rc -eq 0 ] && grep -qx "OK" "$W/$m.c" && grep -qx "OK" "$W/$m.s"; then echo "  ⚠ $m MUAF ama artık geçiyor — MUAF satırını sil"; fi
