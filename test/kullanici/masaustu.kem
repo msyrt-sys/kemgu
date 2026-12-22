@@ -7442,6 +7442,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken saat: tam64=masa_saat(is,olcum.saat_dakika);
     değişken durum: tam64=masa_durum_oku();
     eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+    // Gövde ve görev çubuğu GOP belleğine aktarıldı.
+    eğer oturum { sis_masa_ayar_yaz(12,0,0); }
     değişken sonraki: tam64=sis_tik()+50;
     değişken bildirimler: tam32=0;
     term_sayi_koy(is,9,0);

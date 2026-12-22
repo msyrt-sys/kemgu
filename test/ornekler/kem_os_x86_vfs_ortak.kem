@@ -1655,7 +1655,23 @@ işlev ksv_masa_kisisel(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -
     ver 0;
 }
 
+// Masaüstü bildirimleri yalnız etkin grafik sürecinden kabul edilir.
+küresel değişken ksv_hazir_pid: tam64=0;
+işlev ksv_masa_hazir() -> tam64 {
+    güvensiz {
+        eğer kxs_pid!=ks_masa_pid veya ks_masa_pid==0 veya ksv_ekran_adr==0 { ver -13; }
+        eğer ksv_hazir_pid!=kxs_pid {
+            değişken ptr: *KabukEkran=ksv_ekran_adr olarak *KabukEkran;
+            değişken ke: KabukEkran=*ptr;
+            ksv_hazir_pid=kxs_pid;
+            bm_yaz(metin_birlestir(metin_birlestir(kd_tamsayi("MASAUSTU HAZIR",ke.e.gen olarak tam64),"x"),tam_metin(ke.e.yuk olarak tam64)));
+        }
+        ver 0;
+    }
+}
+
 işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer tur==12 { ver ksv_masa_hazir(); }
     eğer tur==6 veya tur==7 { ver ksv_masa_kisisel(b,tur,p,n); }
     güvensiz {
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }

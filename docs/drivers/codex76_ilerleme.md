@@ -39,3 +39,11 @@ FAT zincir sınırına geldi. Değiştirme için 13200 bayt merhaba.elf
 silinip aynı adla başka içerik yazıldı ve cat ile okundu. İkincisinde
 komut kabulü ve kapanış için ayrı KABUK_HAZIR olayları gerekti.
 Düzeltmeden sonra tekil PXE kapısı rc=0. Son seçim rc=0.
+
+## 3 · İlk kare
+
+İlk tam çizimden sonra grafik sahibinin bildirimiyle tek hazır satırı.
+Kâhin ilk satırda VM’yi durdurup gövdeyi ve çubuğun ilk 192 sütununu
+karşılaştırır. Çizimden önce bildiren ELF (grep 1) “hazır anında
+eksik masaüstü” ile reddedildi.
+taban=9bf7783b rc=0

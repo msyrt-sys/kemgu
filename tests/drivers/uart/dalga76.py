@@ -6,11 +6,11 @@ from time import monotonic
 import os
 
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
-from bekle import bekle
+from dalga42_masaustu_kahin import cubuk_goruntu
 from dalga33_pencere_kahin import kare
 from PIL import Image
 from ovmf_gop_kipi import gop_kipi
-from ramdisk import TEL, oku
+from ramdisk import TEL, oku, paket as ram_paketi
 from dalga12_imaj import gpt, DATA, ESP
 from surec_elf import derle as elf
 
@@ -30,6 +30,11 @@ def hazirla(w, c):
         elf('build/'+c, Path('test/kullanici/masaustu.kem'), w/'masa.elf')
         cekirdek.result()
     (w/'test.key').write_bytes(os.urandom(32))
+    # Aynı çekirdek ve yayımlayıcı için tek EFI üret. Her deneye ayrı
+    # imzalanmış RAM diski ve ayrı OVMF değişken deposu ver.
+    bos = w/'bos-rd'
+    bos.mkdir()
+    uret(w/'k.elf', w, w/'test.key', 3, '10.0.2.2', c, ramdisk=bos)
 
 
 def paketle(w, c, kip):
@@ -37,7 +42,7 @@ def paketle(w, c, kip):
     k = d/'rd/KEMGU'
     k.mkdir(parents=True)
     (k/'ILK.TXT').write_bytes(b'ok')
-    if kip != 'bos':
+    if kip not in ('bos', 'degisti'):
         (k/'MASAUSTU.ELF').write_bytes((w/'masa.elf').read_bytes())
     if kip == 'degisti':
         # Kabuk tek işlemde uzun FAT zincirini silemez. Küçük, geçerli bir
@@ -45,7 +50,9 @@ def paketle(w, c, kip):
         elf('build/'+c, Path('test/kullanici/merhaba.kem'), k/'MASAUSTU.ELF')
     if kip in ('oto', 'imza'):
         (k/'MASA.CFG').write_bytes(b'ac\n')
-    uret(w/'k.elf', d, w/'test.key', 3, '10.0.2.2', c, ramdisk=k.parent)
+    for ad in ('KEMGU.EFI', 'KEMGU.KGU'):
+        (d/ad).write_bytes((w/ad).read_bytes())
+    (d/'KEMGU.RD').write_bytes(ram_paketi(k.parent, w/'test.key', 3))
     if kip != 'bos':
         print(c, kip, 'ELF ve KEMRAM1', *boyut(d), flush=True)
     return d
@@ -108,14 +115,21 @@ def olc(w, c, kip):
             ac = s.komut('masaustu ac')
             assert b'HATA' not in ac, ac[-300:]
         govde = kare([(1, 64, 64)], 1, (0, 0), {1: ['> ']}, gen=1024, yuk=744, denetimler=True, duvar=True)
-        def fark():
+        hazir = b'MASAUSTU HAZIR 1024x768\n'
+        s.bekle(hazir, sure=45)
+        # Hazır anındaki ilk örnek. Yeniden deneyerek erken bildirimi gizleme.
+        q.call('stop')
+        try:
             veri = ekran(q, d)
-            if veri.startswith(govde):
-                return None
-            i = next(i for i, (a, b) in enumerate(zip(veri, govde)) if a != b)
-            return i//3%1024, i//3072, veri[i:i+6].hex(), govde[i:i+6].hex()
-        bekle('ilk kare', fark, lambda f: f is None, sure=25, aralik=.2)
-        print(c, kip, 'ilk kare OK', flush=True)
+        finally:
+            q.call('cont')
+        assert veri.startswith(govde), 'hazır anında eksik masaüstü'
+        cubuk = cubuk_goruntu(1024, 1, 1, (), 0, False, '00:00:00', duvar=True)
+        for y in range(24):
+            i = y*1024*3
+            assert veri[len(govde)+i:len(govde)+i+576] == cubuk[i:i+576], ('çubuk', y)
+        print(c, kip, 'ilk kare ve hazır OK', flush=True)
+        assert b'MASAUSTU HAZIR' not in s.komut('echo tek')
         # Komut kabulü ve sürecin kapanarak konsolu geri vermesi ayrı olaylar.
         assert b'HATA' not in s.komut('masaustu kapat')
         s.bekle(sure=30)
