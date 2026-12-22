@@ -33,6 +33,20 @@ OLCEK_TAVAN = 10.0
 OLCEK_BIRIM = ('5000', '20000')
 
 
+# [D-986] 1.0 H0 ölçütü (belgeler/KEMGU_1.0_Hedefi.md): kabukta self tepe belleği ≤ 1,25 × C. AYNI koşuda ölçülen C'ye
+# göre, bu yüzden mimariye/koşucuya bağlı sabit sayı değildir.
+C_BELLEK_KATI = 1.25
+
+
+def c_bellek_hatalari(satirlar, kat=C_BELLEK_KATI, birim='kabuk'):
+    r={s['derleyici']: s['rss_kib'] for s in satirlar if s['birim']==birim}
+    if set(r)!={'kemgu','codegen'}:
+        return [f'{birim}: iki derleyicinin bellek ölçümü yok ({sorted(r)})']
+    if r['codegen']>r['kemgu']*kat:
+        return [f"{birim} codegen/kemgu bellek {r['codegen']/r['kemgu']:.2f} > {kat}"]
+    return []
+
+
 def olcek_hatalari(satirlar, tavan=OLCEK_TAVAN):
     """Derleyici başına süre(20000)/süre(5000) oranı tavanı aşıyorsa hata satırları."""
     hatalar=[]
@@ -149,6 +163,7 @@ def main():
                 elif r[olcut]>tavan:
                     hatalar.append(f'{ad} {derleyici} {olcut} {r[olcut]} > {tavan}')
     hatalar+=olcek_hatalari(satirlar)
+    hatalar+=c_bellek_hatalari(satirlar)
     # [D-943] G52: self-host `--check` tepe RSS'i (kabuk çekirdeği). Modül gövdesi denetimi modül başına
     # bölge-kapalı işlevde → her modülün Ayr'ı dönüşte serbest (ölçüldü: 190 → 101 MB). Bu ölçüm o
     # serbestliği ayırt eder: modül başına bölge kapanırsa RSS tavanı aşar.

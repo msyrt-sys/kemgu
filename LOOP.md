@@ -5641,3 +5641,13 @@
   DEĞİLDİ (ps/top kâhini hiç tam takımda koşmuyordu); şemsiye `calistir_x86_ps_yigin` ile kök takıma alındı. Aynı
   satırdaki komşular (`tcp_coklu`, `dhcp_kira`, `http_kalici`, `usb_yuk`, `disk_dolu`, `seri_qmp`, `fsck_qmp`, `rota_qmp`)
   aynı durumda olabilir — ayrı iş, ölçülmedi.
+- 2026-12-22 D-986: H0 BELLEK — self kabuk `--llvm` tepe 222,3 → 126,1 MB (C 106,6; 1,18×, sınır 1,25), `--check` 135,2 →
+  75,7 MB (C 93,5). Süre 0,79 → 0,78 / 0,47 → 0,45 s. IR BİREBİR. (1) Sözcük ve AST koşut dizilerine yer baştan
+  (`dizi_kapasite_ayarla`, uz/4 ve sözcük×2/3): dönüşümlü büyüyen dizilerde `kdl_bolge_uzat` hiç tutmuyor, her katlama eski
+  tamponu bölge kapanana dek çöp bırakıyordu (222 → 160 MB). (2) Derleyici `--tahliye` ile kurulur (Makefile): metin
+  yerleşikleri küresel bölge yerine çağıranın bölgesine (D-833); `metin_baytlari`/`metin_baytlardan` `_r` varyantları eklendi
+  (host, C+self listesi, kullanıcı ELF'i) → tip kapısının ~36 MB canlı artığı dönüşte geri (126 MB). KANIT: ASan'lı self 2722
+  koşu + 4 büyük girdi temiz (pozitif kontrol: bilerek erken bırakma → UAF), eski/yeni 2148 koşuda 0 fark. Tavanlar 265.000 →
+  140.000, check 150.000 → 85.000 (D-977/D-980 geçici yükseltmeleri KAPANDI) + yeni sert kural self ≤ 1,25 × C (aynı koşu).
+  YAN BULGU: `kdl_runtime.o`/`kdl_runtime_lto` yalnız `kdl_runtime.c`'ye bağlıydı; içe aldığı `.inc/.c/.h` değişince BAYAT
+  kalıyordu → `KDL_RUNTIME_ICE` önkoşulu.

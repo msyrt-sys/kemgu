@@ -333,6 +333,7 @@ static const char *const TAHLIYE_METIN_R[][2] = {
     { "kdl_metin_buyuk_tr", "ptr" }, { "kdl_metin_kucuk_ascii", "ptr" },
     { "kdl_metin_buyuk_ascii", "ptr" }, { "kdl_metin_kopya", "ptr" }, { "kdl_tam_metin", "i64" },
     { "kdl_kod_metin", "i32" }, { "kdl_kesirli_metin", "double" }, { "kdl_soket_al", "ptr, i32" },
+    { "kdl_metin_baytlari", "ptr" }, { "kdl_metin_baytlardan", "ptr, i32, i32" },   /* [D-986] */
 };
 static int tahliye_metin_uretir(const char *ad, int uz) {
     for (size_t i = 0; i < sizeof(TAHLIYE_METIN_R) / sizeof(TAHLIYE_METIN_R[0]); i++)

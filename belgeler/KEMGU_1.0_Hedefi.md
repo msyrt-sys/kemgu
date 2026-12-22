@@ -184,7 +184,7 @@ D8e dinamik çağrı.
 
 | Ölçüt | Hat | Durum | Kapı | D |
 |---|---|---|---|---|
-| H0 Başarım (≤ C) | Claude | yarıda: kabuk `--llvm` süresi C'ye eşit, bellek 2,2×C | derleme_olcum (genişleyecek) | D-982, D-983 |
+| H0 Başarım (≤ C) | Claude | yarıda: kabuk süresi C'ye eşit; bellek 1,18×C (sınır 1,25, kapıda sert). Kalan: süre ≤ C sert kuralı, ölçek ≤ 4,5 | derleme_olcum | D-982, D-983, D-986 |
 | H1 Tek derleyici | Claude | açık | — | — |
 | H2 Dil 1.0 | Claude | açık | — | — |
 | H3 Garantiler | Claude | büyük ölçüde | kısmi | — |

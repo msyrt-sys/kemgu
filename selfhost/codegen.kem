@@ -918,6 +918,15 @@ işlev ham_emit(p: &değişken Ayr, kaynak: Dizi<tam8>, pos: tam32, uz: tam32, s
 işlev lex_et(p: &değişken Ayr) -> tam32 {
     değişken uz: tam32 = metin_uzunluk(p.kaynak);
     p.kbayt = metin_baytlari(p.kaynak);   // [H0]
+    // [H0] Sözcük tablosuna yer BAŞTAN ayrılır. Beş koşut dizi aynı bölgede dönüşümlü büyüdüğü için
+    // `kdl_bolge_uzat` hiç yerinde uzatamaz; her ikiye katlama eski tamponu bölge kapanana dek çöp bırakıyordu.
+    // Ölçülen yoğunluk ~4,5 bayt/sözcük; tahmin aşılırsa dizi yine kendisi büyür (yalnız başarım, davranış değil).
+    değişken tk: tam32 = uz / 4 + 16;
+    dizi_kapasite_ayarla(p.t_ad, tk);
+    dizi_kapasite_ayarla(p.t_sat, tk);
+    dizi_kapasite_ayarla(p.t_sut, tk);
+    dizi_kapasite_ayarla(p.t_off, tk);
+    dizi_kapasite_ayarla(p.t_uz, tk);
     değişken kaynak: Dizi<tam8> = p.kbayt;
     değişken pos: tam32 = 0;
     değişken satir: tam32 = 1;
@@ -3277,6 +3286,16 @@ işlev parse_ust_oge(p: &değişken Ayr) -> tam32 {
     ver dugum0(p, "HATA", "", s, u);
 }
 işlev parse_program(p: &değişken Ayr) -> tam32 {
+    // [H0] AST koşut dizilerine de yer baştan (gerekçe: lex_et). Ölçülen düğüm/sözcük oranı 0,61 (çocuk da aynı).
+    değişken dk: tam32 = (dizi_boyut(p.t_ad) / 3) * 2 + 16;
+    dizi_kapasite_ayarla(p.a_ad, dk);
+    dizi_kapasite_ayarla(p.a_tk, dk);
+    dizi_kapasite_ayarla(p.a_deg, dk);
+    dizi_kapasite_ayarla(p.a_sat, dk);
+    dizi_kapasite_ayarla(p.a_sut, dk);
+    dizi_kapasite_ayarla(p.a_cb, dk);
+    dizi_kapasite_ayarla(p.a_cs, dk);
+    dizi_kapasite_ayarla(p.cocuk, dk);
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);  // ilk token konumu
     değişken kids: Dizi<tam32> = [];
     değişken devam: mantıksal = doğru;
@@ -5539,6 +5558,8 @@ işlev tahliye_metin_imza(ad: metin) -> metin {
     eğer metin_esit(ad, "kdl_kod_metin") { ver "i32"; }
     eğer metin_esit(ad, "kdl_kesirli_metin") { ver "double"; }
     eğer metin_esit(ad, "kdl_soket_al") { ver "ptr, i32"; }
+    eğer metin_esit(ad, "kdl_metin_baytlari") { ver "ptr"; }                 // [D-986]
+    eğer metin_esit(ad, "kdl_metin_baytlardan") { ver "ptr, i32, i32"; }
     ver "";
 }
 işlev tahliye_metin_uretir(ad: metin) -> mantıksal { ver metin_esit(tahliye_metin_imza(ad), "") == yanlış; }
@@ -5546,7 +5567,7 @@ işlev tahliye_metin_r_bildir() -> tam32 {
     değişken adlar: Dizi<metin> = ["kdl_metin_birlestir", "kdl_metin_kes", "kdl_metin_kucuk", "kdl_metin_buyuk",
         "kdl_metin_kirp", "kdl_metin_yer_degistir", "kdl_metin_kucuk_tr", "kdl_metin_buyuk_tr",
         "kdl_metin_kucuk_ascii", "kdl_metin_buyuk_ascii", "kdl_metin_kopya", "kdl_tam_metin",
-        "kdl_kod_metin", "kdl_kesirli_metin", "kdl_soket_al"];
+        "kdl_kod_metin", "kdl_kesirli_metin", "kdl_soket_al", "kdl_metin_baytlari", "kdl_metin_baytlardan"];
     değişken i: tam32 = 0;
     iken i < dizi_boyut(adlar) {
         yaz_str("declare ptr @"); yaz_str(dizi_al(adlar, i)); yaz_str("_r(ptr, ");
