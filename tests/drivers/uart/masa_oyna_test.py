@@ -1,7 +1,12 @@
 """Sahte akışta tam tur, bozuk özet, eksik olay onayı ve kapanış."""
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+if os.name == 'nt':   # seri koşucu `termios` ister; Windows'ta bildirerek atla
+    print('ATLANDI (Windows, termios yok): masa_oyna_test')
+    raise SystemExit(0)
 
 from masaustu_oyna import adimlar, oyna
 
