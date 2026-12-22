@@ -52,3 +52,14 @@ BELGE15 iki derleyicide 177 komut ve 115 konu doğruladı. Köprü
 kart ve 316 testle geçti. Bütçe testinde bir atlama, küçük RAM
 konuklarında üst bellek atlama iletileri var. Yeni kapılar atlanmadı.
 `calistir_tarif_tasinabilir` ve `yuzey_haritasi.py` de geçti.
+
+## D — Sürüm ve teslim
+
+Sürüm notları taslağı, H2 uyumluluk sözü ve C77-001 kaydedildi.
+Yerel bağlantı denetiminde hedef belgesinin yolunu bozmak (grep 1)
+ve kapsam denetiminde listeye sahte bir src yolu eklemek (grep 1)
+ayrı ayrı kırmızı verdi. İki denetim de geri alınca geçti.
+
+`06a7e928` tabanında iki hedef rc=0 (8 dk 35 sn). Kaçış
+kolları 9/9 ve iki BELGE15 koşumu geçti. Kitap, kurulum ve
+sürüm taslağında 30 yerel bağlantı doğrulandı.
