@@ -87,9 +87,11 @@ for f in *.kem; do
         echo "  🔴 $b: --bagimliliklar başarısız"; hata=1; continue
     fi
     # [D-991] H1: self `--bagimliliklar` aynı listeyi AYNI sırada ve aynı yollarla basar.
+    # Karşılaştırma DOSYADAN: Windows'ta `cmp <(..)` /dev/fd açamaz (D-562 sınıfı; CI'da 53/53 sahte fark).
+    tr -d '\r' < "$W/$b.dep" > "$W/$b.depC"
     if ! "$KOK/$CODEGEN" --bagimliliklar "$f" 2>/dev/null | tr -d '\r' > "$W/$b.depS" \
-       || ! cmp -s <(tr -d '\r' < "$W/$b.dep") "$W/$b.depS"; then
-        echo "  🔴 $b: --bagimliliklar C ↔ self AYRIŞIYOR"; diff "$W/$b.dep" "$W/$b.depS" | head -4; hata=1
+       || ! cmp -s "$W/$b.depC" "$W/$b.depS"; then
+        echo "  🔴 $b: --bagimliliklar C ↔ self AYRIŞIYOR"; diff "$W/$b.depC" "$W/$b.depS" | head -4; hata=1
     fi
     [ -s "$W/$b.depS" ] && bag_es=$((bag_es+1))
     dh=0; i=0
@@ -153,7 +155,8 @@ for f in *.kem; do
             "$KOK/$KEMGU" --arayuz "$dosya" > "$AY/$yf.kemi" 2>/dev/null || rm -f "$AY/$yf.kemi"
         done < "$W/$b.dep"
         "$KOK/$KEMGU" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' > "$W/$b.aydep"
-        if ! cmp -s "$W/$b.aydep" <("$KOK/$CODEGEN" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r'); then
+        "$KOK/$CODEGEN" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' > "$W/$b.aydepS"
+        if ! cmp -s "$W/$b.aydep" "$W/$b.aydepS"; then
             echo "  🔴 $b: --bagimliliklar --arayuz-dizini C ↔ self AYRIŞIYOR"; dh=1   # [D-991]
         fi
         k=$(command grep -c $'\tarayuz$' "$W/$b.aydep")

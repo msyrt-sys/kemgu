@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import resource
+import statistics
 import subprocess
 
 from birim_uret import uret
@@ -57,6 +58,10 @@ def c_bellek_hatalari(satirlar, kat=C_BELLEK_KATI, birim='kabuk'):
 # (kullanıcı + çekirdek; duvar saati paylaşılan makinede sıra bekleme süresini sayar). Gürültü yalnız EKLER → her ölçünün
 # en küçüğü alınır; sınır aşılırsa en çok SURE_TUR tur daha ölçülüp en küçükler birleştirilir. Gerçek bir yavaşlama tur
 # sayısıyla kaybolmaz, tek seferlik gürültü kaybolur.
+# En küçüklerin oranı tek başına YETMEDİ (CI #512: aynı ikililer bir koşuda 0,80, ötekinde 1,08): paylaşılan koşucunun
+# hızı ölçüm sırasında kayınca C'nin en küçüğü hızlı, KEMGU'nunki yavaş döneme düşüyor. İkinci kestirim art arda iki
+# koşunun oranlarının ORTANCASIDIR (iki taraf aynı dönemi görür). İki kestirimin küçüğü alınır; gerçek yavaşlama ikisinde
+# de görünür.
 C_SURE_KATI = 1.0        # kabuk: KEMGU ≤ C (C de -O2: build/kemgu_o2)
 SELF_OLCEK_TAVAN = 4.5   # sentetik 20000/5000 satır (doğrusal = 4)
 SURE_TUR, SURE_TEKRAR = 5, 5
@@ -74,15 +79,16 @@ def cpu_olc(komut):
 
 
 def oran_olc(pay, payda, tavan, olcer=cpu_olc, tur=SURE_TUR, tekrar=SURE_TEKRAR):
-    """en_kucuk(pay)/en_kucuk(payda); tavanın altına inince ya da tur bitince durur."""
-    a=b=float('inf')
+    """min(en küçüklerin oranı, çift oranlarının ortancası); tavanın altına inince ya da tur bitince durur."""
+    x=[]
     for _ in range(tur):
         for _ in range(tekrar):
-            a=min(a,olcer(pay))
-            b=min(b,olcer(payda))
-        if a<=b*tavan:
+            x.append((olcer(pay),olcer(payda)))
+        a,b=min(c[0] for c in x),min(c[1] for c in x)
+        oran=min(a/b,statistics.median(c[0]/c[1] for c in x))
+        if oran<=tavan:
             break
-    return a/b,a,b
+    return oran,a,b
 
 
 def _oran_oz_sinama():
@@ -90,6 +96,12 @@ def _oran_oz_sinama():
     dizi=iter([1.3,1.0,1.2,1.1]+[1.0]*96)
     assert oran_olc('a','b',1.0,lambda k: next(dizi),5,2)[0]<=1.0
     assert oran_olc('a','b',1.0,lambda k: 1.1 if k=='a' else 1.0)[0]>1.0
+    # Koşucu hızı kayıyor: payda bir kez hızlı dönem görür (0,7), çiftler dengeli → geçer; %10 yavaş olan yine geçmez.
+    kayan=[1.0,0.7]+[1.6,1.7]*24
+    dizi=iter(kayan)
+    assert oran_olc('a','b',1.0,lambda k: next(dizi),5,5)[0]<=1.0
+    dizi=iter([v*(1.1 if i%2==0 else 1.0)*(1.7/1.6 if i%2==0 and i>1 else 1.0) for i,v in enumerate(kayan)])
+    assert oran_olc('a','b',1.0,lambda k: next(dizi),5,5)[0]>1.0
 
 
 def sure_hatalari(kabuk, kucuk, buyuk):
