@@ -1,0 +1,4 @@
+// [D-988] Olumlu ikiz: iki dizindeki dosyanın içeriği eşit → hata yok. Beklenen çıkış 50.
+kullan d988_es;
+kullan d988::kirk;
+işlev main() -> tam32 { ver d988_es::on() + kirk::kirk(); }

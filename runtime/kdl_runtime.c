@@ -320,6 +320,10 @@ int8_t kdl_metin_bayt(const char *s, int32_t i) {
      * oncesindeyse i >= uzunluk -> 0), maliyet O(uzunluk) yerine O(i). C11 7.24.5.1: memchr
      * eslesmede durur gibi davranir -> dizgi sonunu asmaz. Bayt bayt okuyan dongu (sozcuk
      * cozumleyici, ozet) toplam maliyeti yariya iner. */
+    if (i < 8) {   /* [D-987] kısa önekte çağrısız */
+        for (int k = 0; k <= i; k++) if (s[k] == '\0') return 0;
+        return (int8_t)(unsigned char)s[i];
+    }
     if (memchr(s, 0, (size_t)i + 1) != NULL) return 0;
     return (int8_t)(unsigned char)s[i];
 }
@@ -328,6 +332,7 @@ int8_t kdl_metin_bayt(const char *s, int32_t i) {
 _Bool kdl_metin_esit(const char *a, const char *b) {
     if (a == b) return 1;
     if (!a || !b) return 0;
+    if (*a != *b) return 0;   /* [D-987] çoğu karşılaştırma ilk baytta ayrışır; LTO bunu içe gömer */
     return strcmp(a, b) == 0;
 }
 

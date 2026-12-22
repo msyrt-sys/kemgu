@@ -1,0 +1,3 @@
+// [D-988] Alt dizindeki modül kendi dizinindeki ikizi bağlar. Beklenen çıkış 21.
+kullan d988::uc;
+işlev main() -> tam32 { ver uc::uc(); }

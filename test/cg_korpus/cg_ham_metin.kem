@@ -1,0 +1,27 @@
+// [D-989] G64: ham dizge `r"..."` / `r#"..."#` metin değeridir (iki derleyicide P010 veriyordu).
+// Tırnak, ters bölü, satır sonu ve iç ham dizge içerikte aynen kalır. Beklenen çıkış 0.
+sabit HS: metin = r#"sabit "s""#;
+işlev tur(m: metin) -> tam32 {
+    değişken r: tam32 = 0;
+    eşleş m { r"a\b" => { r = 1; } r#""q""# => { r = 2; } _ => { r = 3; } }
+    ver r;
+}
+işlev main() -> tam32 {
+    eğer metin_uzunluk(r"a\b") != 3 { ver 1; }
+    eğer r"a\b" != "a\b" { ver 2; }
+    değişken t: metin = r#"tırnak "var" "#;
+    yazdir_metin(t);
+    eğer metin_bayt(r#"""#, 0) != 34 { ver 3; }
+    eğer metin_uzunluk(r##"r#"iç"#"##) != 8 { ver 4; }
+    değişken cok: metin = r"bir
+iki";
+    eğer metin_bayt(cok, 3) != 10 { ver 5; }
+    eğer metin_uzunluk(r"") != 0 { ver 6; }
+    eğer metin_uzunluk(HS) != 9 { ver 7; }
+    değişken d: Dizi<metin> = [r"x", r#"y"z"#];
+    eğer metin_uzunluk(dizi_al(d, 1)) != 3 { ver 8; }
+    eğer tur("a\b") != 1 { ver 9; }
+    eğer tur(r#""q""#) != 2 { ver 10; }
+    eğer tur("q") != 3 { ver 11; }
+    ver 0;
+}

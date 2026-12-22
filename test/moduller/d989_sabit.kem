@@ -1,0 +1,7 @@
+// [D-989] Arayüzden okununca bozulan sabitler: ters bölü, tırnak + `#`, sekme, satır sonu.
+genel sabit YOL: metin = "a\tb\q";
+genel sabit TIRNAK: metin = r##"x"#y"##;
+genel sabit SEKME: metin = "s	t";
+genel sabit COK: metin = r"bir
+iki";
+genel işlev boy(m: metin) -> tam32 { ver metin_uzunluk(m); }
