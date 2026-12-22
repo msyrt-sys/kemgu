@@ -1,0 +1,2 @@
+kullan yardim;
+işlev main() -> tam32 { ver yardim::deger(); }

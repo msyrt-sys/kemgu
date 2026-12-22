@@ -13,3 +13,9 @@ Başlangıç 18.54 TSİ, aarch64 Linux, taban cc6233b2, görev 9ee65cf8. Kök Ma
 - make test_secili TABAN=6b2c83f7 geçti (349 sn, yedi hedef, BELGE15 iki tur, atlama yok). Kayıt 296 kapı. RT ve kayıt birlikte 0,46 sn.
 - 56 dosya × arm64 ve x86_64. C --checkdump ve KEMGU --check ile 118/118 satır, C ölçüm kopyasında 304/304 çevrim satırı geçti.
 - build içindeki kopyalarda bölme maliyeti 30 → 29 ve 31 (grep -c ayrı ayrı 1). bol.kem 33 yerine 32 ve 34, her ikisi de kırmızı. Geçici kopyalar silindi. Özgün kaynakta 30 bir kez var.
+
+## C · Komut satırı · 19.21
+
+- make test_secili TABAN=c5da80fd geçti (344,6 sn, yedi hedef, atlama yok). Kayıt 297 kapı. Kayıt ve CLI 0,57 sn.
+- 48 senaryo, 44 gerekçeli fark, beklenmedik fark yok. 1 MiB boşluklu tek satır, BOM, CRLF, boş girdi, Türkçe yol ve arayüzden yükleme dahil.
+- Ara betik token stdout sonuna bir bayt ekledi, sonra check için C yanıtını verdi. Her değişiklik grep -c 1, sırasıyla yeni ve bayat fark yüzünden rc 1.

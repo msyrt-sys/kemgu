@@ -1,0 +1,1 @@
+genel işlev ad(s: metin) -> metin { ver metin_birlestir(s, "gün"); }

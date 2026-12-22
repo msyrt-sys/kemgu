@@ -1,0 +1,45 @@
+senaryo	alanlar	aday_sha256	gerekçe
+parse	stdout	db7f2c35eb726cf0c8883fdd47d0cd4d26d3940b14c6067a37844277c1266c98	KEMGU düz AST, C insan için girintili ağaç verir.
+ast	stdout	0d94f1bfff547d0266e552e93995d7b934ebaf54461245a074f71cf3e45fe9a2	KEMGU burada LLVM üretir. C düz AST verir.
+check	stdout	08c606e99c15d94cb53d694afba83891b1a1f8dee6c164982c571b0539bef01e	KEMGU yalnız OK verir. C dosya adını içeren tip kontrol özeti verir.
+checkdump	stdout	0d94f1bfff547d0266e552e93995d7b934ebaf54461245a074f71cf3e45fe9a2	KEMGU burada LLVM üretir. C düz tanı verir.
+llvm	stdout	0d94f1bfff547d0266e552e93995d7b934ebaf54461245a074f71cf3e45fe9a2	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+tip-atla	stdout	0d94f1bfff547d0266e552e93995d7b934ebaf54461245a074f71cf3e45fe9a2	KEMGU burada LLVM üretir. C tip kontrol özeti verir.
+no-verify	stdout	0d94f1bfff547d0266e552e93995d7b934ebaf54461245a074f71cf3e45fe9a2	KEMGU burada LLVM üretir. C tip kontrol özeti verir.
+bilinmeyen	rc,stdout,stderr	0d94f1bfff547d0266e552e93995d7b934ebaf54461245a074f71cf3e45fe9a2	KEMGU bilinmeyen modu LLVM olarak işler. C reddeder.
+check_hata	rc,stdout,stderr	6433a511295991117e106a2d486883a6bd4e227ade845ff99e62204bee268d58	KEMGU düz tanı ve başarı kodu, C açıklamalı tanı ve hata kodu verir.
+checkdump_hata	rc,stdout,stderr	6c62e605bbee2832ef10b282df3df2f89b71fd67314d90b0282fefc8e868bcf2	KEMGU LLVM tip kapısında kısa hata verir. C düz tanı yazar.
+llvm_hata	stderr	6c62e605bbee2832ef10b282df3df2f89b71fd67314d90b0282fefc8e868bcf2	KEMGU LLVM tip kapısında kısa hata verir. C kaynak konumlu açıklama yazar.
+parse_hata	stdout	da16fcd2f1e0d16405dc5e89cfdc2ebcce2cbcde14c9f1f2e6942c07b7aac355	KEMGU düz AST, C insan için girintili ağaç verir.
+ast_hata	rc,stdout,stderr	6c62e605bbee2832ef10b282df3df2f89b71fd67314d90b0282fefc8e868bcf2	KEMGU LLVM tip kapısında kısa hata verir. C ağacı yazar.
+tip-atla_hata	rc,stdout,stderr	f12e262ad0f01d02b8037a71c1f5cd744b820d15d4f27f51bb5e9cb5db0ee02e	C tanımsız adı üretimde reddeder. KEMGU IR üretir.
+tek_help	rc,stdout,stderr	c397ed7ea457a8a7b7fe853ca82c9cf352985472af0db37dd8eea82875c1ee1e	KEMGU dosyasız kullanım iletisiyle çıkar. C yardımı stderr üzerine basar.
+tek_h	rc,stdout,stderr	c397ed7ea457a8a7b7fe853ca82c9cf352985472af0db37dd8eea82875c1ee1e	KEMGU dosyasız kullanım iletisiyle çıkar. C yardımı stderr üzerine basar.
+tek_mimari	stdout,stderr	33908561d10c280a61a7faef027667d9e26c5d732559afd9fca456230f1cd182	KEMGU argüman hatasını stdout, C stderr üzerine yazar.
+tek_arayuz-dizini	stdout,stderr	f74973cea794f7d831b0b078b979746555f61350d55293b4de0e65d371d11c41	KEMGU argüman hatasını stdout, C stderr üzerine yazar.
+tek_birim-modul	stdout,stderr	a914e39acbef06f5ba74b9aed67beba1f481c98e29e83bfed831e8fb4663d615	KEMGU argüman hatasını stdout, C stderr üzerine yazar.
+tek_yok	rc,stdout,stderr	c397ed7ea457a8a7b7fe853ca82c9cf352985472af0db37dd8eea82875c1ee1e	KEMGU dosyasız kullanım iletisiyle çıkar. C bilinmeyen bayrak hatası verir.
+tek_lsp	rc,stdout	c397ed7ea457a8a7b7fe853ca82c9cf352985472af0db37dd8eea82875c1ee1e	KEMGU dosyasız kullanım iletisiyle çıkar. C sunucuyu açar.
+hedef_x86_64	stdout	b67e98d6a67a72d907aa9166054939e3f36274d01d2f2bf93af3c746abd72df6	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+hedef_x86_64-none	stdout	1577f930d2279a8b8077530a71efa8f0c535b558366e77c68ed1da0baed34cd4	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+hedef_aarch64	stdout	0d94f1bfff547d0266e552e93995d7b934ebaf54461245a074f71cf3e45fe9a2	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+hedef_yok	stdout,stderr	f642f329974666b00e04d784d75a4dbe7c22c47919586a79ea5706aa5f9f7964	KEMGU argüman hatasını stdout, C stderr üzerine yazar.
+ir_no-verify	stdout	2da565aee2573ecfcd1fb0c8b3fd431708814de983dccb46233ae1ce133bc993	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+ir_tip-atla	stdout	2da565aee2573ecfcd1fb0c8b3fd431708814de983dccb46233ae1ce133bc993	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+ir_tahliye	stdout	2083294f3497ecf646b7d9b0f434054a02aa7c9dd0dc3715af62b30f7f29a676	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+ir_tahliye-uret	stdout	3b208df606f2cedb2153820a3c19f6da97aeab046d3f5bdae20a03f79f8e1bc9	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+birim	stdout	080e928ba043c0096f3b9884463a53f0dcf072b700edda6cd5c3402f6e5c67a2	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+birim_kemi	stdout	080e928ba043c0096f3b9884463a53f0dcf072b700edda6cd5c3402f6e5c67a2	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+birim_modul	stdout	e8a5f7602ca74cb9fd59595ed0478f1f9c91f37b05e3a989f3ceb3bb1454dcd3	C açıklama başlığı ve farklı bildirim sırası kullanır. KEMGU üçlüyle başlar.
+varsayilan	stdout	d59a03ed0768cb7dfae186eb0f9c914526c2e7999a6000d93cd03f6fd41be617	KEMGU burada LLVM üretir. C tip kontrol özeti verir.
+stdin	rc,stdout	6c45b3813260da0ca8fa9c976b2145f39ebc5e3e12176900de032116b92310fa	KEMGU dosya bekler. C standart girdiyi okur.
+stdin_token	rc,stdout	c397ed7ea457a8a7b7fe853ca82c9cf352985472af0db37dd8eea82875c1ee1e	KEMGU dosya bekler. C standart girdiyi okur.
+stdin_hata	stdout,stderr	c397ed7ea457a8a7b7fe853ca82c9cf352985472af0db37dd8eea82875c1ee1e	KEMGU dosya bekler. C standart girdiyi okur.
+argumansiz	rc,stdout	6c45b3813260da0ca8fa9c976b2145f39ebc5e3e12176900de032116b92310fa	KEMGU dosya bekler. C standart girdiyi okur.
+dizin	rc,stdout,stderr	08c606e99c15d94cb53d694afba83891b1a1f8dee6c164982c571b0539bef01e	KEMGU okunamayan girdiyi boş sayıp OK verir. C okuma hatası verir.
+yol	stdout	08c606e99c15d94cb53d694afba83891b1a1f8dee6c164982c571b0539bef01e	KEMGU yalnız OK verir. C dosya adını içeren tip kontrol özeti verir.
+olmayan	rc,stdout,stderr	08c606e99c15d94cb53d694afba83891b1a1f8dee6c164982c571b0539bef01e	KEMGU okunamayan girdiyi boş sayıp OK verir. C okuma hatası verir.
+bos	stdout	08c606e99c15d94cb53d694afba83891b1a1f8dee6c164982c571b0539bef01e	KEMGU yalnız OK verir. C dosya adını içeren tip kontrol özeti verir.
+bom	rc,stdout,stderr	1dacf9d292c9853331bc7c4e4ce2c35dd9b2861019fb03f3f7e195b2fc922fbe	KEMGU düz tanı ve başarı kodu, C açıklamalı tanı ve hata kodu verir.
+crlf	stdout	08c606e99c15d94cb53d694afba83891b1a1f8dee6c164982c571b0539bef01e	KEMGU yalnız OK verir. C dosya adını içeren tip kontrol özeti verir.
+buyuk	stdout	08c606e99c15d94cb53d694afba83891b1a1f8dee6c164982c571b0539bef01e	KEMGU yalnız OK verir. C dosya adını içeren tip kontrol özeti verir.
