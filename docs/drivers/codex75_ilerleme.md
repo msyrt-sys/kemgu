@@ -101,3 +101,13 @@ Mutasyon denetiminde geçici KL_TR_DUZ hücresi ğ yerine g verdi.
 C ve self için ayrı derlenen imajlarda PS/2 ve USB dördü de güşıöç
 çıktısını reddetti. Normal imajda iki yol da ğüşıöç ĞÜŞİÖÇ iİıI
 ve on AltGr işaretini doğru verdi.
+
+Seçici 11 · 5a1486e8 · 3 kapı · rc=0.
+
+## E12 · Kapsam ve teslim hazırlığı
+
+Kök Makefile için H5 include kaydı ve iki harita parçası ile uzun
+kapı istisnası ilk lint denemesinde kapsam dışında sayıldı. Dalga 43
+envanterine 3c985914 ile sabitlenmiş görev kaydını ve A'nın beş
+korunan yolunu ekledim. İlk görev commit'ine dönüş ve sekiz korunan
+yol örneği mutasyon denetiminde reddedildi.
