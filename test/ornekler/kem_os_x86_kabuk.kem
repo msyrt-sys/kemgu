@@ -882,6 +882,7 @@ işlev kd_ag_ram(d: &değişken KabukDisk,adres: tam64,boy: tam64) -> sonuç<man
                 k.yazilabilir=doğru;
                 dizi_ekle(d.aygitlar,aday.aygitlar[0]);
                 dizi_ekle(d.baglar,k);
+                ks_masa_muhurle(d);
                 bm_yaz(kd_ag_ram_satir(boy));
                 bm_yaz("RAMDISK bagli /mnt/agram yazilabilir");
                 ver tamam(doğru);
@@ -892,6 +893,7 @@ işlev kd_ag_ram(d: &değişken KabukDisk,adres: tam64,boy: tam64) -> sonuç<man
 işlev kd_ramdisk_kur(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     değişken bilgi: tam64=kem_pvh_bilgi();
     eğer bilgi>=4096 ve bilgi<=4294965568 ve kem_mmio_oku64(bilgi+1704)==826628176 {
+        güvensiz { ks_masa_pxe=doğru; }
         değişken boy: tam64=kem_mmio_oku64(bilgi+1720);
         eğer boy!=0 {
             eşleş kd_ag_ram(d,kem_mmio_oku64(bilgi+1712),boy) {
@@ -13610,7 +13612,58 @@ işlev ke_ayar_girdi(ke: &KabukEkran,satir: SatirDuzenleyici,adet: tam32) {
     }
 }
 
-işlev ks_masa_baslat(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ke: &KabukEkran,
+// Yazılabilir RAM diskinde sonradan oluşturulan bir ELF imzalı sayılmaz.
+// Yalnız EFI'nin doğruladığı disk ilk kez bağlanırken özeti ve ayarı sakla.
+küresel değişken ks_masa_muhur: tam64=0;
+küresel değişken ks_masa_oto: mantıksal=yanlış;
+küresel değişken ks_masa_pxe: mantıksal=yanlış;
+işlev ks_masa_ag_ozet(d: &değişken KabukDisk) -> metin {
+    değişken i: tam32=kv_ag_ram(d);
+    eğer i<0 { ver ""; }
+    değişken y: KabukYol=KabukYol {indeks:i,yol:"/KEMGU/MASAUSTU.ELF"};
+    eşleş kv_tum(d,y,4194304) {
+        hata(e)=>{ver "";}
+        tamam(b)=>{ver ozet_sha256(b);}
+    }
+}
+işlev ks_masa_muhurle(d: &değişken KabukDisk) {
+    değişken h: metin=ks_masa_ag_ozet(d);
+    eğer metin_uzunluk(h)!=64 { ver; }
+    güvensiz {
+        ks_masa_muhur=malloc(65) olarak tam64;
+        eğer ks_masa_muhur==0 { ver; }
+        değişken j: tam32=0;
+        iken j<64 { kxr_y8(ks_masa_muhur+(j olarak tam64),metin_bayt(h,j) olarak dtam8); j=j+1; }
+        kxr_y8(ks_masa_muhur+64,0 olarak dtam8);
+        değişken y: KabukYol=KabukYol {indeks:kv_ag_ram(d),yol:"/KEMGU/MASA.CFG"};
+        eşleş kv_tum(d,y,3) {
+            hata(e)=>{}
+            tamam(b)=>{ks_masa_oto=dizi_boyut(b)==3 ve oku_u8(b,0)==97 ve oku_u8(b,1)==99 ve oku_u8(b,2)==10;}
+        }
+    }
+}
+
+işlev ks_masa_kaynak(d: &değişken KabukDisk,elle: mantıksal) -> sonuç<metin,metin> {
+    güvensiz {
+        eğer ks_masa_pxe {
+            eğer d.kok>=0 veya ks_masa_muhur==0 { ver hata("imzali masaustu yok"); }
+            eğer değil elle ve değil ks_masa_oto { ver hata("otomatik acilis kapali"); }
+            eğer değil bm_esit(ks_masa_ag_ozet(d),ksv_metin(ks_masa_muhur)) { ver hata("masaustu degisti"); }
+            ver tamam("/mnt/agram/KEMGU/MASAUSTU.ELF");
+        }
+    }
+    eğer d.kok>=0 {
+        eşleş kd_adaylar(d,"/KEMGU") {
+            hata(e)=>{}
+            tamam(gs)=>{ için g: gs {
+                eğer değil g.dizin_mi ve yol_bilesen_esit(g.ad,"MASAUSTU.ELF") { ver tamam("/KEMGU/MASAUSTU.ELF"); }
+            } }
+        }
+    }
+    ver tamam("");
+}
+
+işlev ks_masa_baslat(elle: mantıksal,d: &değişken KabukDisk,p: &değişken KsKabukSureci,ke: &KabukEkran,
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<tam64,metin> {
     // C42-001: C derleyicisi tamam(-1) içindeki eksi sabitini tam32 sayar.
     değişken yok: tam64=-1;
@@ -13628,27 +13681,22 @@ işlev ks_masa_baslat(d: &değişken KabukDisk,p: &değişken KsKabukSureci,ke: 
         }
         i=i+1;
     }
-    // Açılış uygulaması yalnız önyükleme bölümündeki sistem yolundan başlatılır.
-    eşleş kd_adaylar(d,"/KEMGU") {
-        hata(e)=>{ ver tamam(yok); }
-        tamam(girdiler)=>{
-            için g: girdiler {
-                eğer değil g.dizin_mi ve yol_bilesen_esit(g.ad,"MASAUSTU.ELF") {
-                    değişken arg: Dizi<metin> = ["/KEMGU/MASAUSTU.ELF","oturum"];
-                    eşleş ks_argv_komut(d,p,arg,x,xb,indeks,h,tr,yanlış,yanlış,100) {
-                        hata(e)=>{ ver hata(e); }
-                        tamam(v)=>{
-                            değişken yuva: tam64=p.beklenen;
-                            p.beklenen=-1;
-                            güvensiz { ks_masa_pid=ks_pid(yuva); ks_masa_kapat=yanlış; }
-                            ver tamam(yuva);
-                        }
-                    }
+    eşleş ks_masa_kaynak(d,elle) {
+        hata(e)=>{ bm_yaz(metin_birlestir("MASAUSTU ATLANDI ",e)); ver tamam(yok); }
+        tamam(yol)=>{
+            eğer metin_uzunluk(yol)==0 { ver tamam(yok); }
+            değişken arg: Dizi<metin> = [yol,"oturum"];
+            eşleş ks_argv_komut(d,p,arg,x,xb,indeks,h,tr,yanlış,yanlış,100) {
+                hata(e)=>{ ver hata(e); }
+                tamam(v)=>{
+                    değişken yuva: tam64=p.beklenen;
+                    p.beklenen=-1;
+                    güvensiz { ks_masa_pid=ks_pid(yuva); ks_masa_kapat=yanlış; }
+                    ver tamam(yuva);
                 }
             }
         }
     }
-    ver tamam(yok);
 }
 
 küresel değişken kabuk_canli: tam64=0;
@@ -13788,7 +13836,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     değişken masa_yuva: tam64=-1;
     değişken masa_degisim: mantıksal=yanlış;
     güvensiz { eğer uefi_esp_otomatik() { ks_guncel_url=malloc(256) olarak tam64; } }
-    eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
+    eşleş ks_masa_baslat(yanlış,d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
     }
     iken doğru {
@@ -14033,7 +14081,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                                 hata(e)=>{kabuk_hata(e);} tamam(v)=>{}
                             }
                             d.cwd=cwd;
-                            eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
+                            eşleş ks_masa_baslat(yanlış,d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
                                 hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
                             }
                             eğer masa_degisim ve masa_yuva<0 {
@@ -14109,7 +14157,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             } değilse eğer bm_esit(emir,"masaustu ac") {
                 eğer masa_yuva>=0 { kabuk_hata("masaustu zaten acik"); }
                 değilse {
-                    eşleş ks_masa_baslat(d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
+                    eşleş ks_masa_baslat(doğru,d,&değişken p,ke,x,xb,indeks,&değişken h,&değişken tr) {
                         hata(e)=>{ kabuk_hata(e); }
                         tamam(y)=>{
                             masa_yuva=y;

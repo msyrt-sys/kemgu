@@ -1,4 +1,10 @@
 # Kök ve sürücü takımlarında aynı tarifleri kullan.
 ifndef DALGA76_DAHIL
 DALGA76_DAHIL := 1
+
+.PHONY: calistir_x86_masaustu_pxe
+test_tumu: calistir_x86_masaustu_pxe
+kapi_sinifi_x86-qemu: calistir_x86_masaustu_pxe
+calistir_x86_masaustu_pxe: $(X86_KAHIN_ON)
+	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/dalga76.py
 endif

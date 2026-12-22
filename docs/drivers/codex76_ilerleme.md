@@ -25,3 +25,17 @@ sınırını onda bire indiren mutasyon bir kez eşleşti ve kırmızı verdi.
 
 1024×768 tekrarı iki derleyicide de boş ve dolu imajla geçti.
 Seçici 9664cbb0, dört kapı, rc=0. Süre yaklaşık 8 dk.
+
+## 2 · İmzalı başlatma
+
+KEMRAM1 bağlanırken ELF özeti ve yalnız "ac" + LF içeren MASA.CFG
+okunur. PXE’de sonradan yazılan ELF başlatılmaz. ELFsiz, değiştirilmiş,
+imzası bozuk (USB ve NVMe üzerinde ELF var), elle ve otomatik açılış
+iki derleyicide sınandı. Otomatik ayar kontrolünü kaldıran çekirdek
+(grep 1) kapalı olma denetiminde reddedildi. Kayıt 293 kapı.
+Seçici 8feb20c9, 12 kapı. İlk iki seçimde rc=2 yalnız yeni kapıda.
+İlkinde yaz var olan dosyayı değiştirmedi. Büyük ELF silme deneyi
+FAT zincir sınırına geldi. Değiştirme için 13200 bayt merhaba.elf
+silinip aynı adla başka içerik yazıldı ve cat ile okundu. İkincisinde
+komut kabulü ve kapanış için ayrı KABUK_HAZIR olayları gerekti.
+Düzeltmeden sonra tekil PXE kapısı rc=0. Son seçim rc=0.

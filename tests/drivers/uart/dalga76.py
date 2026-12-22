@@ -6,8 +6,12 @@ from time import monotonic
 import os
 
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
+from bekle import bekle
+from dalga33_pencere_kahin import kare
+from PIL import Image
 from ovmf_gop_kipi import gop_kipi
-from ramdisk import TEL
+from ramdisk import TEL, oku
+from dalga12_imaj import gpt, DATA, ESP
 from surec_elf import derle as elf
 
 
@@ -35,15 +39,43 @@ def paketle(w, c, kip):
     (k/'ILK.TXT').write_bytes(b'ok')
     if kip != 'bos':
         (k/'MASAUSTU.ELF').write_bytes((w/'masa.elf').read_bytes())
+    if kip == 'degisti':
+        # Kabuk tek işlemde uzun FAT zincirini silemez. Küçük, geçerli bir
+        # ELF ile imzalı dosyanın sonradan yer değiştirmesini ölç.
+        elf('build/'+c, Path('test/kullanici/merhaba.kem'), k/'MASAUSTU.ELF')
+    if kip in ('oto', 'imza'):
+        (k/'MASA.CFG').write_bytes(b'ac\n')
     uret(w/'k.elf', d, w/'test.key', 3, '10.0.2.2', c, ramdisk=k.parent)
     if kip != 'bos':
         print(c, kip, 'ELF ve KEMRAM1', *boyut(d), flush=True)
     return d
 
 
+def ekran(q, d):
+    yol = d/'ekran.ppm'
+    q.call('screendump', {'filename': str(yol)})
+    with Image.open(yol) as resim:
+        assert resim.size == (1024, 768), resim.size
+        return resim.tobytes()
+
+
 def olc(w, c, kip):
     d = paketle(w, c, kip)
     cmd = pxe(d, d)+['-no-reboot']
+    if kip in ('imza', 'oto'):
+        # Takılı FAT bölümlerinde de aynı ELF var. Yalnız imzalı RAM geçerli.
+        (d/'veri.fat').write_bytes(oku(d/'rd'))
+        gpt(d/'nvme.img', [(d/'veri.fat', 0, DATA)])
+        cmd += ['-drive', f'if=none,file={d}/nvme.img,format=raw,id=n',
+                '-device', 'nvme,drive=n,serial=K76']
+    if kip == 'imza':
+        gpt(d/'usb.img', [(d/'veri.fat', 0, ESP)])
+        cmd += ['-drive', f'if=none,file={d}/usb.img,format=raw,id=u',
+                '-device', 'usb-storage,bus=x.0,drive=u,bootindex=2']
+        rd = d/'KEMGU.RD'
+        veri = bytearray(rd.read_bytes())
+        veri[64] ^= 1
+        rd.write_bytes(veri)
     cmd[cmd.index('-vga')+1] = 'std'
     gop_kipi(d/'vars.fd', (1024, 768))
     with qemu_pty(d, cmd) as (_, q, hedef), (d/'seri.jsonl').open('w') as log, SeriKosucu(hedef, log) as s:
@@ -51,19 +83,51 @@ def olc(w, c, kip):
         q.call('cont')
         v = s.bekle(sure=150)
         assert v.count(b'KEMGU EFI GIRIS') == 1 and b'KEMGU EFI AG IMZA OK' in v
+        if kip == 'imza':
+            assert b'RAMDISK RED imza' in v and b'DISK usb0' in v and b'DISK nvme0' in v
+            assert b'imzali masaustu yok' in s.komut('masaustu ac')
+            assert b'\ntamam\n' in s.komut('echo tamam')
+            return
         assert b'RAMDISK ag 67108864 imzali' in v
         print(c, kip, 'kabuk saniye', round(monotonic()-t, 2), flush=True)
-        liste = s.komut('ls /mnt/agram/KEMGU')
-        assert (b'\nMASAUSTU.ELF\n' in liste) == (kip != 'bos'), liste[-160:]
-        assert b'HATA masaustu sistem dosyasi veya ekran yok' in s.komut('masaustu ac')
+        assert b'GOP 1024 768 4096 1' in v, v[-300:]
+        if kip != 'oto':
+            liste = s.komut('ls /mnt/agram/KEMGU')
+            assert (b'\nMASAUSTU.ELF\n' in liste) == (kip != 'bos'), liste[-160:]
+            if kip == 'bos':
+                assert b'imzali masaustu yok' in s.komut('masaustu ac')
+                return
+            assert b'otomatik acilis kapali' in liste, liste[:120]
+            if kip == 'degisti':
+                for komut in ('sil /mnt/agram/KEMGU/MASAUSTU.ELF', 'yaz /mnt/agram/KEMGU/MASAUSTU.ELF deneme'):
+                    sonuc = s.komut(komut)
+                    assert b'HATA' not in sonuc, sonuc[-150:]
+                assert b'\ndeneme\n' in s.komut('cat /mnt/agram/KEMGU/MASAUSTU.ELF')
+                assert b'masaustu degisti' in s.komut('masaustu ac')
+                return
+            ac = s.komut('masaustu ac')
+            assert b'HATA' not in ac, ac[-300:]
+        govde = kare([(1, 64, 64)], 1, (0, 0), {1: ['> ']}, gen=1024, yuk=744, denetimler=True, duvar=True)
+        def fark():
+            veri = ekran(q, d)
+            if veri.startswith(govde):
+                return None
+            i = next(i for i, (a, b) in enumerate(zip(veri, govde)) if a != b)
+            return i//3%1024, i//3072, veri[i:i+6].hex(), govde[i:i+6].hex()
+        bekle('ilk kare', fark, lambda f: f is None, sure=25, aralik=.2)
+        print(c, kip, 'ilk kare OK', flush=True)
+        # Komut kabulü ve sürecin kapanarak konsolu geri vermesi ayrı olaylar.
+        assert b'HATA' not in s.komut('masaustu kapat')
+        s.bekle(sure=30)
+        assert b'\ntamam\n' in s.komut('echo tamam')
 
 
 def kos(c):
     with TemporaryDirectory(dir='build', prefix='masa76-') as tmp:
         w = Path(tmp)/c
         hazirla(w, c)
-        for kip in ('bos', 'dolu'):
-            olc(w, c, kip)
+        with ThreadPoolExecutor(3) as havuz:
+            list(havuz.map(lambda kip: olc(w, c, kip), ('oto', 'dolu', 'degisti', 'imza', 'bos')))
 
 
 if __name__ == '__main__':
