@@ -6,33 +6,31 @@ G3: kapı listesi iki yerde (`.PHONY` + `test_tumu`) ayrı ayrı tutuluyor (D-40
 Bu araç make veritabanından (tarifler + `.PHONY`) iki değişmezi denetler:
   (1) test_tumu'dan ulaşılan her `calistir_*` kapısı `.PHONY`dir (aynı adlı dosya kapıyı sessizce atlatmasın);
   (2) `.PHONY` + tarifi olan her `calistir_*` kapısı ya test_tumu'dadır ya da `test/olcum/kapi_disarida.tsv`de
-      GEREKÇESİYLE yazılıdır; listedeki bayat desen de (artık eşleşmiyor) kırmızıdır (D-534).
+      GEREKÇESİYLE yazılıdır; listedeki bayat desen de (artık eşleşmiyor) kırmızıdır (D-534);
+  (3) yalnız sürücü mk'lerinde (`tests/drivers/Makefile.drivers`) tarifi olan her `calistir_*` kapısı test_tumu'dan
+      bir alt make çağrısıyla koşar ya da aynı listede gerekçelidir. (1) ve (2) yalnız kök Makefile'ı okuduğu için
+      bu kapılar görünmüyordu (`calistir_ps_qmp` ve sekiz komşusu tam takımda hiç koşmamıştı).
 """
 import fnmatch
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_tarifleri import make_programi, onkosul_agaci, tarifleri_oku  # noqa: E402
+from make_tarifleri import onkosul_agaci, tarifleri_ayir, veritabani_oku  # noqa: E402
 
 KOK = Path(__file__).resolve().parents[2]
 LISTE = KOK / "test/olcum/kapi_disarida.tsv"
+SURUCU_MK = "tests/drivers/Makefile.drivers"
+ALT_MAKE = re.compile(r"""["']?\$\(MAKE\)["']?\s+([^;&|\n]*)""")
 # Ortamdan bağımsız okuma (yuzey_haritasi ile aynı; QEMU/OVMF'ye bağlı önkoşul sabitlenir).
 os.environ.setdefault("KEMGU_TARIF_EK", "PAKET_DEPOSU_ON=kem_os_paket_deposu")
 
 
-def phony_hedefleri():
-    env = {**os.environ, "LC_ALL": "C", "MAKEFLAGS": "", "MFLAGS": ""}
-    cikti = subprocess.run(
-        [make_programi(), "-prRq", "--no-print-directory", "-f", "Makefile",
-         "--eval=__kemgu_tarif_oku: ;", "__kemgu_tarif_oku", *os.environ["KEMGU_TARIF_EK"].split()],
-        cwd=KOK, env=env, capture_output=True, encoding="utf-8", errors="replace", check=False,
-    ).stdout
+def phony_hedefleri(veritabani):
     sonuc = set()
-    for blok in cikti.partition("# Files\n")[2].split("\n\n"):
+    for blok in veritabani.partition("# Files\n")[2].split("\n\n"):
         if re.search(r"^#\s+Phony target", blok, re.M):
             m = re.search(r"^([^#\s:]+):(?![=:])", blok, re.M)
             if m:
@@ -40,6 +38,34 @@ def phony_hedefleri():
     if not sonuc:
         raise SystemExit("🔴 make veritabanında hiç .PHONY hedefi okunamadı (ayrıştırıcı bozuk?)")
     return sonuc
+
+
+def alt_make_ulasimi(kok_tarifler, surucu_tarifler, hedef="test_tumu"):
+    """Hedeften önkoşul ve alt make çağrılarıyla gerçekten koşan adlar.
+
+    İki veritabanı ayrı gezilir: köke dahil edilmeyen bir sürücü mk'sindeki `test_tumu: X` satırı birleşik
+    okumada X'i takımda gösterir, oysa `make test_tumu` onu koşmaz.
+    """
+    bekleyen = [(hedef, False)]
+    gorulen = set()
+    while bekleyen:
+        ad, surucu = dugum = bekleyen.pop()
+        tarifler = surucu_tarifler if surucu else kok_tarifler
+        if dugum in gorulen or ad not in tarifler:
+            continue
+        gorulen.add(dugum)
+        bekleyen.extend((on, surucu) for on in tarifler[ad].onkosullar)
+        for cagri in ALT_MAKE.findall(tarifler[ad].komut.replace("\\\n", " ")):
+            sozcukler = cagri.replace("$@", ad).split()
+            bekleyen.extend((s, SURUCU_MK in sozcukler) for s in sozcukler)
+    return {ad for ad, _ in gorulen}
+
+
+def surucu_disarida(kok_tarifler, surucu_tarifler):
+    """Yalnız sürücü mk'lerinde tarifi olup test_tumu'dan koşmayan kapılar."""
+    kosan = alt_make_ulasimi(kok_tarifler, surucu_tarifler)
+    return sorted(k for k, t in surucu_tarifler.items()
+                  if k.startswith("calistir_") and t.komut and k not in kok_tarifler and k not in kosan)
 
 
 def disarida_oku():
@@ -58,8 +84,12 @@ def main():
     from kapi_haritasi import harita_oku
     from kapi_secici import kurallari_oku
     kurallar = kurallari_oku(harita_oku())
-    tarifler = tarifleri_oku(KOK)
-    phony = phony_hedefleri()
+    veritabani = veritabani_oku(KOK, "Makefile")
+    tarifler = tarifleri_ayir(veritabani)
+    phony = phony_hedefleri(veritabani)
+    surucu = tarifleri_ayir(veritabani_oku(KOK, "Makefile", SURUCU_MK))
+    if len(surucu) <= len(tarifler):
+        raise SystemExit(f"🔴 {SURUCU_MK} hedefleri okunamadı")
     tumu = {k for k in onkosul_agaci(tarifler, "test_tumu") if k.startswith("calistir_")}
     eksik = set().union(*kurallar.values()) - tumu - {"test_tumu"}
     if eksik:
@@ -79,12 +109,21 @@ def main():
                   f"{LISTE.relative_to(KOK)}'ye gerekçesiyle yaz (G2: yama yanlış satıra gitmiş olabilir)")
             hata = 1
         kullanilan.update(eslesen)
+    surucu_disi = surucu_disarida(tarifler, surucu)
+    for k in surucu_disi:
+        eslesen = [d for d in desenler if fnmatch.fnmatchcase(k, d)]
+        if not eslesen:
+            print(f"  🔴 {k} — tarifi yalnız sürücü mk'lerinde ve test_tumu'dan KOŞMUYOR; kök Makefile'da bir "
+                  f"şemsiyeyle bağla ya da {LISTE.relative_to(KOK)}'ye gerekçesiyle yaz")
+            hata = 1
+        kullanilan.update(eslesen)
     for d in sorted(set(desenler) - kullanilan):
         print(f"  🔴 {LISTE.relative_to(KOK)}: '{d}' BAYAT — dışarıdaki hiçbir kapıyla eşleşmiyor (takıma girdi ya da silindi)")
         hata = 1
     if not hata:
         print(f"Kapı kayıt denetimi geçti: test_tumu {len(tumu)} kapı (hepsi .PHONY); "
-              f"dışarıda {len(disarida)} kapı, hepsi gerekçeli ({len(desenler)} desen).")
+              f"dışarıda {len(disarida)} kök + {len(surucu_disi)} sürücü kapısı, hepsi gerekçeli "
+              f"({len(desenler)} desen).")
     return hata
 
 
