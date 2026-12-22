@@ -5624,3 +5624,7 @@
   SIRADAKİ: modül gövde denetiminde içe aktarma tekrarı (arayüz özeti ya da paylaşılan ayrıştırma önbelleği — tanı
   paritesi riski, karar bekliyor). YAN BULGU (önceden var): `codegen --llvm --tip-atla test/check_korpus/tc18_01_drf.kem`
   `ifade_uret` sonsuz özyineleme → exit 139 (C rc=0); `p3_bildirimler.kem --tip-atla` dizi sınırı paniği (C rc=1).
+- 2026-12-22 D-984: `belgeler/KEMGU_1.0_Hedefi.md` SAHİBİ TARAFINDAN ONAYLANDI. Dalga ve derleyici işi seçiminin tek
+  ölçütü H0–H8'dir; her yeni dalga görev dosyasının başında `1.0 ölçütü: H<n>` taşır, bağlanamayan iş "1.0 sonrası"na
+  gider. Belgenin sonundaki açık sorular (C kaynağının akıbeti, tohum biçimi, uygulama seti, ARM64 kartı, Lean H9, H5 için
+  KEMGU'ya ayrılacak disk) onaydan ayrı karara bağlanır.
