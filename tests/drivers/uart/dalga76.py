@@ -4,6 +4,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
 import os
+import shutil
+
+# CI koşucusunda QEMU/OVMF (ve PIL) yok: içe aktarmalardan ÖNCE bildirerek atla (dalga75.py ile aynı kural).
+if __name__ == '__main__' and not (shutil.which('qemu-system-x86_64') and Path('/usr/share/OVMF/OVMF_CODE_4M.fd').exists()):
+    print('ATLANDI (QEMU veya OVMF yok)')
+    raise SystemExit(0)
 
 from dalga73_pxe import derle, pxe, uret
 from masa_soket import oturum
