@@ -1,6 +1,6 @@
-# CODEX GÖREVİ 75 — H5: G6 günlük kullanım yolu (yığın koruma sayfası, dayanıklılık, G6 denetim seti, Türkçe USB klavye)
+# CODEX GÖREVİ 75 — H5: G6 günlük kullanım yolu (dayanıklılık, G6 denetim seti, Türkçe USB klavye)
 
-**1.0 ölçütü: H5** (A bölümü ayrıca H3). Ölçütler: `belgeler/KEMGU_1.0_Hedefi.md` (sahibi 22.12.2026'da onayladı, D-984).
+**1.0 ölçütü: H5** . Ölçütler: `belgeler/KEMGU_1.0_Hedefi.md` (sahibi 22.12.2026'da onayladı, D-984).
 Bu dalgadan itibaren her iş bir 1.0 ölçütüne bağlanır; bağlanamayan fikir `codex75_bulgular.md`'de "1.0 sonrası" başlığına
 yazılır, UYGULANMAZ.
 
@@ -51,23 +51,10 @@ döküm) çıktısını oturuma yapıştırma; gerekiyorsa `build/` altına dosy
 - En sonda draft PR: `gh pr create --draft --base main --head codex/dalga75`. Dal adını değiştirme, yeni dal açma, yeniden
   kurma (rebase) yapma. Auto-merge açma, ready yapma.
 
-## A. Kullanıcı yığını koruma sayfası (ZORUNLU — dalga 24'ün yarım kalan işi, kullanıcı onaylı 20.12)
-Kaynak malzeme: `otomasyon/chatgpt/dalga24_yarim/` (`yigin_koruma.patch`, `arm_yigin_kahin.py`, `KAYNAK.txt`). Yama 8.12
-tabanına (`73ddd426`) göre yazıldı: **UYGULAMA, güncel koda YENİDEN YAZ.** Yamadaki fikirler doğru kabul edilmez; her biri
-ölçülür. ⚠ Eski stash'te `kem_os_x86_blok_ortak.kem` içinde bir `+1`→`+0` değişikliği vardı: SABOTAJ ARTIĞIDIR, yamaya
-alınmadı, sen de uygulama.
-1. **x86_64:** her kullanıcı yerleşiminde yığının hemen altındaki sayfa EŞLENMEMİŞ kalır (`kxs_segmentler`: heap sonu ≤ yığın
-   tabanı − 4096, aksi hâlde yükleme reddi). Kâhin (QMP): süreç tablosundan CR3'ü oku, koruma sayfasının PTE'si **0**, ilk yığın
-   sayfasının PTE'si U/W/P. Davranış: `surecden yigin-sinir` (tabanın tam üstüne yazar) → çıkış 0;
-   `surecden yigin-asim` (tabanın 8 bayt altına yazar) → `#PF` ile süreç SONLANDIRILIR, iletide adres = taban − 8, kabuk ayakta
-   (ardından bir komut çalışır), diğer süreçler etkilenmez.
-2. **ARM64:** özel alanın ilk sayfasının altı eşlenmemiş kalır (`kod_son > KAP_OZEL - 4096` reddi). Kâhin: konuk deneyi
-   (`arm_yigin_konuk.kem` fikri) + QMP ile ESR (veri iptali, EL0) + FAR = taban − 16 + L3 girdileri (koruma 0, ilk yığın geçerli);
-   diğer süreç çıkış 0. **İki derleyici** (`arm_deney_derle(..., derleyici=)`), `ag_arm_derle` takımına bağlı.
-3. **Sabotajlar (her biri KIRMIZI olmalı, `grep -c` ile uygulandığı doğrulanarak):** koruma sayfası eşlenirse (PTE≠0);
-   x86 heap/yığın sınırı kaldırılırsa; ARM `-4096` sınırı kaldırılırsa; `yigin-asim` kabuğu düşürürse. Pozitif şekil:
-   `yigin-sinir` yeşil kalmalı (her şeyi reddeden sabotaj geçemez).
-4. Belgele: `belgeler/` altındaki süreç/bellek belgesinde kullanıcı yerleşim haritası (heap, koruma sayfası, yığın) güncellenir.
+## A. (Claude üstlendi — bu dalgada YOK)
+1–4. maddeler (kullanıcı süreci bellek yerleşimi) Claude tarafından ayrı bir dalda yapılıyor. **DOKUNMA:**
+`runtime/mimari/x86_64/kem_surec_hw.kem`, `runtime/mimari/arm64/kem_surec_hw.kem`, `test/kullanici/surecden.kem`,
+`tests/drivers/uygulama/ps_qmp.py`, `tests/qemu/arm_deney_derle.py`. Bu dalgada A için kapı kaydetme. İşe 5. maddeden başla.
 
 ## B. Dayanıklılık (H5 "24 saat" ölçütünün QEMU eşi + G6 çözümleyicisi)
 5. **Konuk sayaçları:** kabukta periyodik, makinece okunur bir satır: `DAYANIM t=<ms> cekirdek_heap=<bayt> kullanici_heap=<bayt>
@@ -90,8 +77,7 @@ alınmadı, sen de uygulama.
    (sütunlar: desen, tür=beklenen|yasak, kapsam=her_yer|yalniz_g6, açıklama) + `tools/g6/kapi_denetle.py <günlük>` (rc, eksik
    ve yasak satırların özeti). Bugünkü set: `KABUK_HAZIR`, `klavye yok; seri konsol`, `port 0 bos`, `NVME YOL`,
    `HDA_ADIM 7 bagli`, `PCI_BAR 251 0 .*yüksek eşlendi UC`, `PCI_BAG 251 bağlı` (beklenen); `HATA|PANIK:|ISTISNA|İSTİSNA|EFI HATA`
-   (yasak). H5 eklemeleri: PXE açılışında RAM diskinin bağlandığını bildiren satır (dalga 73'ün ürettiği gerçek satırı kullan),
-   yığın koruma sayfasının etkin olduğunu bildiren tek satırlık açılış beyanı (A bölümüne ekle).
+   (yasak). H5 eklemesi: PXE açılışında RAM diskinin bağlandığını bildiren satır (dalga 73'ün ürettiği gerçek satırı kullan).
 10. Aynı denetleyiciyi x86 QEMU PXE kâhininin seri çıktısına uygulayan kapı: `her_yer` satırları QEMU'da da sağlanmalı;
     `yalniz_g6` satırları atlanır ve SAYISI yazdırılır (sessiz atlama yok). Sabotaj: beklenen satır kaldırılırsa / yasak
     satır üretilirse KIRMIZI.
@@ -109,7 +95,5 @@ alınmadı, sen de uygulama.
     bulguları + "1.0 sonrası" fikirler + önerilen LOOP güncellemesi metni — LOOP'a sen yazma); draft PR.
 
 ## Ek havuz (yalnız 1–12 bittiyse; her madde H3/H5'e bağlı)
-1. Çekirdek IST yığınları: dalga 11 kanarya seçmişti (taşmayı erişim anında engellemez). Koruma sayfasına geçiş: QMP ile PTE=0,
-   kasıtlı IST taşması `#DF`/`#PF` ile yakalanır, sabotaj kırmızı. (H3)
-2. Dayanım kâhinine USB klavye çıkar-tak turu ekle (G56 sınıfı; H5).
-3. `tools/g6/kapi_denetle.py` çıktısına önceki G6 günlüğüyle fark (yeni/kaybolan satırlar) kipi.
+1. Dayanım kâhinine USB klavye çıkar-tak turu ekle (G56 sınıfı; H5).
+2. `tools/g6/kapi_denetle.py` çıktısına önceki G6 günlüğüyle fark (yeni/kaybolan satırlar) kipi.
