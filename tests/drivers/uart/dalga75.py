@@ -11,6 +11,9 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
+from dalga12_imaj import DATA, gpt
+from ramdisk import oku
+from kapi_denetle import denetle as kapi_denetle
 from bekle import bekle
 from dayanim_ag import istemci
 from dayanim_olcut import KISA, cozumle, denetle
@@ -172,6 +175,18 @@ def kos(w, c, sure=KISA):
     deney(w, c, sure)
 
 
+def acilis_kapisi(acilis):
+    satirlar = acilis.splitlines(keepends=True)
+    rapor = kapi_denetle(satirlar, qemu=True)
+    print('PXE', rapor.ozet(), flush=True)
+    assert not rapor.eksik and not rapor.yasak, rapor.ozet()
+    # Canlı kaydın iki kopyasında farklı ret nedenlerini ayrı doğrula.
+    eksik = kapi_denetle((s for s in satirlar if not s.startswith(b'RAMDISK bagli ')), qemu=True)
+    assert len(eksik.eksik) == 1 and 'RAMDISK' in eksik.eksik[0] and not eksik.yasak
+    yasak = kapi_denetle([*satirlar, b'PANIK: deneme\n'], qemu=True)
+    assert len(yasak.yasak) == 1 and not yasak.eksik
+
+
 def deney(w, c, sure):
     rd = w/'rd'
     rd.mkdir()
@@ -179,13 +194,21 @@ def deney(w, c, sure):
     elf('build/'+c, Path('test/kullanici/hesap.kem'), rd/'hesap.elf')
     (w/'test.key').write_bytes(os.urandom(32))
     uret(w/'k.elf', w/'tftp', w/'test.key', 3, '10.0.2.2', c, ramdisk=rd)
-    a = pxe(w, w/'tftp')+['-no-reboot']
+    # Disksiz açılış kabuğun disk hatası üretmesine yol açar. G6 gibi
+    # NVMe tak, iş yükünü yine yalnız /mnt/agram üzerinde çalıştır.
+    (w/'bos').mkdir()
+    (w/'bos.fat').write_bytes(oku(w/'bos'))
+    gpt(w/'nvme.img', [(w/'bos.fat', 0, DATA)])
+    a = pxe(w, w/'tftp') + ['-no-reboot',
+        '-drive', f'if=none,file={w}/nvme.img,format=raw,id=n',
+        '-device', 'nvme,drive=n,serial=K75']
     a[a.index('-netdev')+1] += ',hostfwd=tcp:127.0.0.1:0-:9001'
     with qemu_pty(w, a) as (_, q, h), Kayit(h) as s:
         q.call('cont')
         acilis = s.bekle(sure=150)
         assert acilis.count(b'KEMGU EFI GIRIS') == 1
         assert b'RAMDISK bagli /mnt/agram yazilabilir' in acilis
+        acilis_kapisi(acilis)
         m = Bellek(w, q)
         sayac(s, m)
         yuk(s, m, sure)

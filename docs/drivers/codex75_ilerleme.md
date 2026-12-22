@@ -75,3 +75,14 @@ Sekiz beklenen desen ve bir yasak desen. QEMU'da NVMe ve AHCI port
 SOL ile dört yeni test geçti. Her zorunlu satır tek tek çıkarıldı,
 beş yasak ifade ayrı ayrı sınandı. Mutasyon denetiminde yasak satır
 kaydını kapatınca test_yasak kırmızı oldu.
+
+Seçici 9 · 18cd07ea · 6 kapı · rc=0.
+
+## C10 · PXE kapısı
+
+Disksiz PXE konuğu KABUK HATA disk bulunamadi üretiyordu. Yasak
+deseni değiştirmeden build altında boş GPT/FAT32 NVMe imajı taktım.
+İş yükü /mnt/agram üzerinde. Her iki derleyicide dört ortak işaret,
+sıfır yasak satır, dört açık atlama. Mutasyon denetiminde RAMDISK
+satırını silen ve PANIK: ekleyen kopyalar ayrı ayrı reddedildi.
+İki konukta da 32 tur, 33 örnek, 128 kapanış, düzeltilmiş eğim 0.
