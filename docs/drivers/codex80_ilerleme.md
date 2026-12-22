@@ -81,3 +81,18 @@
   kullanılmıyor. make calistir_x86_usb_cikar_tak SUREC_SENARYO=fd-yalitim
   ile aynı kâhin, iki derleyici ve 16 USB_CIK satırı, rc=0, 40,40 sn.
   Kök tarifte yalnız bu kapının ön derlemesi E'de daraltılacak.
+
+## E — Teslim
+
+- git merge origin/main (98898afc) zaten güncel. Kök Makefile değişikliği
+  doğrudan test_tumu seçtiği için önce yeni alt makefile ve bulgularla
+  make test_secili TABAN=9637557a çalıştı. Dört hedef, 8 dk 45,71 sn,
+  kart + 319, BELGE15 iki kez 178 komut, rc=0.
+- Üç yeni kapı kök takıma ve x86 sınıfına eklendi. USB çıkarma
+  kâhininin hazırlığı iki genel ELF'e indirildi, usbfd.elf ve 240 sn
+  sınırı aynı. Kayıt mutasyonu grep -c 1, üçü de takım dışı bulundu.
+  Geri yükleyince 303 kök kapı, gerekçeli 35 dış kapı, 59 güncel
+  üretilen dosya, 188 QEMU bellek satırı. Koşucu testleri 56, bir atlama.
+- Son çekirdekle üç yeni kapı ve USB çıkarma birlikte 101,36 sn.
+  USB 29,86 sn, kesinti 100,50 sn, ortak disk 4 olumlu ve 24 bozuk
+  imaj. İki derleyicide de atlama yok.

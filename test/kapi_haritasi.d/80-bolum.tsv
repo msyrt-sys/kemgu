@@ -1,15 +1,15 @@
-drivers/blok/yazma.kem	calistir_bm_x86_blok calistir_chatgpt_kopru
+drivers/blok/yazma.kem	calistir_bm_x86_blok calistir_chatgpt_kopru calistir_x86_ortak_disk
 tests/drivers/blok/yazma_test.kem	calistir_chatgpt_kopru
 test/ornekler/kem_os_x86_blok.kem	calistir_bm_x86_blok
 docs/drivers/codex80_*.md	calistir_belge_kapisi
 otomasyon/chatgpt/CODEX_GOREV_80.md	calistir_belge_kapisi
-drivers/disk/kemgu_kimlik.kem	calistir_chatgpt_kopru calistir_bm_x86_uefi_pc
+drivers/disk/kemgu_kimlik.kem	calistir_chatgpt_kopru calistir_x86_ortak_disk calistir_x86_bolum_kesinti
 tests/drivers/disk/kemgu_kimlik_test.kem	calistir_chatgpt_kopru
-tools/disk/kemgu_bolum.py	calistir_bm_x86_uefi_pc
-tests/drivers/uart/ortak80.py	calistir_bm_x86_uefi_pc
-tests/drivers/uart/nbd80.py	calistir_bm_x86_uefi_pc
-tests/drivers/uart/kesinti80.py	calistir_bm_x86_uefi_pc
+tools/disk/kemgu_bolum.py	calistir_x86_ortak_disk calistir_x86_bolum_kesinti
+tests/drivers/uart/ortak80.py	calistir_x86_ortak_disk calistir_x86_bolum_kesinti
+tests/drivers/uart/nbd80.py	calistir_x86_bolum_kesinti
+tests/drivers/uart/kesinti80.py	calistir_x86_bolum_kesinti
 drivers/usb/hid_tanim.kem	calistir_chatgpt_kopru
 drivers/usb/hid_kimlikli_fare.kem	calistir_chatgpt_kopru
 tests/drivers/usb/bilesik80_test.kem	calistir_chatgpt_kopru
-tests/drivers/uart/usb80.py	calistir_x86_usb_cikar_tak calistir_x86_usb_cok_uc
+tests/drivers/uart/usb80.py	calistir_x86_usb_girdi calistir_x86_usb_cikar_tak calistir_x86_usb_cok_uc
