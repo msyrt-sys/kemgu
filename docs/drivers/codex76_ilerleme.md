@@ -166,3 +166,25 @@ Oturum bölgesini bırakmayan ELF (grep 1) 20 turda kullanıcı tepesini
 örnek=32 tcp=32 cekirdek_heap tepe=15063968 eğim=-651.72 taban=0.00 kullanici_heap tepe=1802512 eğim=0.00 taban=0.00
 
 taban=74b44de7 rc=0
+
+## 11 · Seri oynatıcı
+
+Başlangıç ve dokuz adımın komutları ile SHA-256 değerleri Python
+piksel modelinden üretiliyor. Sahte akışta eksik bağlantı yolu,
+eksik onay, hatalı özet ve hata sonrası izin kapatma sınandı.
+Özet karşılaştırmasını kapatan mutasyon (grep 1) bozuk örneği
+geçirdiği için test kırmızı oldu. İki gerçek QEMU Unix seri soketinde
+aynı oynatıcı kullanıldı. G6 bağlantısı yapılmadı.
+
+İlk seçimde C konuğu geri açma adımında beklenenden farklı özet
+verdi. İlk hata iletisi alan adını saklamıyordu. Gelen ve beklenen
+gruplar hata iletisine eklendi. Aynı C konuğunda 25 ardışık tur ve
+iki derleyicide tekil PXE kapısı geçti. İlk farkın kaynağı
+kesinleşmedi. İkinci seçimin tanısında self konuğunun çubuk
+özetinde 64 yerine 59 karakter geldi. Aynı konaktaki Unix
+soket çiftinde tüketici durduğunda tek baytlık 278 yazım sığdı.
+Dört özet 390 bayt civarında. Bağlı soketin gönderim tamponunu
+QEMU'ya devretmeden önce büyütünce 555 yazım sığdı. Eşitlik
+denetimi değişmedi. Kısmi veri için yeniden deneme yapılmıyor.
+
+taban=7e7584a5 rc=0

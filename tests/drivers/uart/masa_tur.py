@@ -3,7 +3,7 @@ from bekle import bekle
 from dalga75 import Bellek
 from dalga33_pencere_kahin import git, dugme
 from masa_piksel import ILK, model, karsilastir, ozetler
-from masa_olay import yanit, fare, tus
+from masaustu_oyna import oyna, TABLO
 
 TUS = {'alt': 56, 'f1': 59, 'ret': 28, 'tab': 15, 'meta_l': 347, 'right': 333, 'up': 328, 'f4': 62}
 IKI = (2, 80, 72)
@@ -57,35 +57,63 @@ class Usb(Bellek):
             self.sol = bool(bas)
 
 
-def oynat(s, olay):
+
+def komutlar(olay):
     if not isinstance(olay, str):
-        fare(s, *olay)
+        yield 'fare %d %d %d' % olay
         return
-    if ' ' in olay:
-        tus(s, TUS[olay.split()[0]], bas=1)
-    tus(s, TUS[olay.split()[-1]], 4 if olay.startswith('alt ') else 0)
-    if ' ' in olay:
-        tus(s, TUS[olay.split()[0]], bas=0)
+    adlar = olay.split()
+    if len(adlar) == 2:
+        yield f'tus {TUS[adlar[0]]} 0 1 0'
+    mod = 4 if adlar[0] == 'alt' else 0
+    yield f'tus {TUS[adlar[-1]]} 0 2 {mod}'
+    if len(adlar) == 2:
+        yield f'tus {TUS[adlar[0]]} 0 0 0'
 
 
-def tur(s, oku, usb=None):
-    if not usb:
-        yanit(s, 'masa kayit ac', b'MASA KAYIT ACIK')
+def model_tur():
     imlec = (0, 0)
-    sonuc = []
-    for ad, olaylar, pencereler in TUR:
+    for ad, olaylar, pencereler in (('ilk', (), (ILK,)), *TUR):
         for olay in olaylar:
             if not isinstance(olay, str):
                 imlec = olay[:2]
-            if usb:
-                usb.gonder(olay)
-            else:
-                oynat(s, olay)
         p = pencereler[-1]
-        if usb:
-            usb.alan_bekle(p)
-        beklenen = model(1024, 768, pencereler, p[0], imlec)
-        veri = bekle(ad, oku, lambda v: v.startswith(beklenen[:744*3072]), sure=15, aralik=.1)
-        karsilastir(s.komut('ekran ozet'), veri, beklenen, 1024, 768, p)
+        yield ad, olaylar, p, model(1024, 768, pencereler, p[0], imlec)
+
+
+def tablo():
+    for ad, olaylar, p, veri in model_tur():
+        komut = ','.join(k for o in olaylar for k in komutlar(o))
+        alanlar = [o.decode() for o in ozetler(veri, 1024, 768, p)]
+        yield '\t'.join((ad, komut, *alanlar))+'\n'
+
+
+def tur(s, oku, usb=None):
+    sonuc = []
+    adimlar = model_tur()
+
+    def gozle(ad, satirlar):
+        beklenen_ad, _, p, beklenen = next(adimlar)
+        assert ad == beklenen_ad
+        veri = oku()
+        assert veri.startswith(beklenen[:744*3072]), ad
+        karsilastir(satirlar, veri, beklenen, 1024, 768, p)
         sonuc.append(ozetler(veri, 1024, 768, p))
+
+    if usb:
+        for ad, olaylar, p, beklenen in model_tur():
+            for olay in olaylar:
+                usb.gonder(olay)
+            usb.alan_bekle(p)
+            govde = beklenen[:744*3072]
+            bekle(ad, oku, lambda v: v.startswith(govde), sure=15, aralik=.1)
+            gozle(ad, s.komut('ekran ozet'))
+    else:
+        assert TABLO.read_text(encoding='utf-8') == ''.join(tablo())
+        oyna(s, gozle)
+    assert len(sonuc) == len(TUR)+1
     return sonuc
+
+
+if __name__ == '__main__':
+    print(''.join(tablo()), end='')

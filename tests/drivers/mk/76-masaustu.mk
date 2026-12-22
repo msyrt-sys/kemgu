@@ -7,6 +7,7 @@ test_tumu: calistir_x86_masaustu_pxe
 kapi_sinifi_x86-qemu: calistir_x86_masaustu_pxe
 calistir_x86_masaustu_pxe: $(X86_KAHIN_ON)
 	@python3 -B -X utf8 tests/drivers/uart/masa_gunluk_test.py
+	@python3 -B tools/kapi/konak.py konak tools/g6 -- tests/drivers/uart/masa_oyna_test.py
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/dalga76.py
 
 .PHONY: calistir_x86_masaustu_temel

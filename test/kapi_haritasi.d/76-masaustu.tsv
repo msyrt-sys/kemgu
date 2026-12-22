@@ -12,3 +12,7 @@ tests/drivers/uart/masa_kuyruk.py	calistir_x86_masaustu_pxe
 tests/drivers/uart/masa_tur.py	calistir_x86_masaustu_pxe
 tests/drivers/uart/masa_temel.py	calistir_x86_masaustu_temel
 tests/drivers/uart/masa_dayanim.py	calistir_x86_masaustu_dayanim_kisa
+tools/g6/masaustu_oyna.py	calistir_x86_masaustu_pxe
+tools/g6/masaustu_tur.tsv	calistir_x86_masaustu_pxe
+tests/drivers/uart/masa_oyna_test.py	calistir_x86_masaustu_pxe
+tests/drivers/uart/masa_soket.py	calistir_x86_masaustu_pxe

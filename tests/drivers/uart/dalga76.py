@@ -5,7 +5,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 import os
 
-from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
+from dalga73_pxe import derle, pxe, uret
+from masa_soket import oturum
 from masa_olay import kayit
 from masa_tur import Usb, tur
 from masa_dayanim import dongu, Bellek
@@ -99,7 +100,7 @@ def olc(w, c, kip):
     cmd[cmd.index('-vga')+1] = 'std'
     gen, yuk = {'kucuk': (640, 480), 'orta': (800, 600)}.get(kip, (1024, 768))
     gop_kipi(d/'vars.fd', (gen, yuk))
-    with qemu_pty(d, cmd) as (_, q, hedef), (d/'seri.jsonl').open('w') as log, SeriKosucu(hedef, log) as s:
+    with oturum(d, cmd, kip == 'dolu') as (q, s):
         t = monotonic()
         q.call('cont')
         v = s.bekle(sure=150)
