@@ -5336,6 +5336,75 @@ işlev ag_tcp_adim() {
     // İlerleme olmayan tur tekrar kesme bekleyişine döner.
     eğer ag_tcp_yeniden_yokla { kem_bekle_us(500); } değilse { ks_hlt(); }
 }
+// H5: ölçümün kendisi heap kullanmasın. Ayırıcı başlıkları da maliyete dahil.
+çıplak işlev kd_canli_heap() -> tam64 {
+    değişken f: tam64=smp_bellek_kilit_al(64);
+    değişken boy: tam64=kem_heap_kullanimi();
+    değişken blok: tam64=kem_bos;
+    iken blok!=0 {
+        boy=boy-kxm_o64(blok);
+        blok=kxm_o64(blok+8);
+    }
+    smp_bellek_kilit_birak(64,f);
+    ver boy;
+}
+
+küresel değişken kd_dayanim_aralik: tam64=0;
+küresel değişken kd_dayanim_sonraki: tam64=0;
+
+işlev kd_dayanim(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken sn: tam64=kd_sayi_arg(arg);
+    eğer bm_esit(arg,"dur") { sn=0; }
+    değilse eğer sn<1 veya sn>86400 { ver hata("dayanim <1-86400> veya dayanim dur"); }
+    güvensiz {
+        kd_dayanim_aralik=sn*100;
+        kd_dayanim_sonraki=kem_tik_oku()+kd_dayanim_aralik;
+    }
+    eğer sn==0 { ekran_cift_yaz("dayanim durdu"); }
+    değilse { ekran_cift_yaz(kd_tamsayi("dayanim saniye",sn)); }
+    ver tamam(doğru);
+}
+
+çıplak işlev kd_dayanim_alan(ad: metin,n: tam64) {
+    kis_metin(ad);
+    değişken basamak: tam64=1;
+    iken basamak<=n/10 { basamak=basamak*10; }
+    iken basamak>0 {
+        kis_bayt(48+((n/basamak)%10) olarak tam32);
+        basamak=basamak/10;
+    }
+}
+
+çıplak işlev kd_dayanim_yokla() {
+    eğer kd_dayanim_aralik==0 { ver; }
+    değişken tik: tam64=kem_tik_oku();
+    eğer tik<kd_dayanim_sonraki { ver; }
+    // Uzun ön plan komutundan sonra kaçırılan örnekleri topluca yazma.
+    kd_dayanim_sonraki=tik+kd_dayanim_aralik;
+    değişken adet: tam64=0;
+    değişken ayrilan: tam64=0;
+    değişken y: tam64=0;
+    iken y<KXS_YUVA_ADEDI {
+        değişken durum: tam64=ks_durum(y);
+        eğer durum!=KXS_BOS ve değil ks_bitti(durum) {
+            değişken yer: KxsYer=kxs_yer(kxm_o64(kxs_baglam(y)+256));
+            ayrilan=ayrilan+(yer.heap_son-yer.heap);
+            adet=adet+1;
+        }
+        y=y+1;
+    }
+    // Seri komut düzenleyicisinin açık satırını ölçümden ayır.
+    kis_satir();
+    kd_dayanim_alan("DAYANIM t=",tik*10);
+    kd_dayanim_alan(" cekirdek_heap=",kd_canli_heap());
+    kd_dayanim_alan(" kullanici_heap=",ayrilan);
+    kd_dayanim_alan(" surec=",adet);
+    kd_dayanim_alan(" tcp_acik=",ag_tcp_etkin olarak tam64);
+    kd_dayanim_alan(" tcp_biten=",ag_tcp_bitti);
+    kd_dayanim_alan(" hata=",ag_tcp_rst+ag_tcp_red+ag_tcp_veri_hatasi);
+    kis_satir();
+}
+
 işlev ag_tcp_sayac_satir() -> metin {
     güvensiz { ver kd_tamsayi(kd_tamsayi(kd_tamsayi("TCP tekrar red hata",ag_tcp_tekrar),ag_tcp_red),ag_tcp_rst); }
 }
@@ -12164,6 +12233,8 @@ işlev kb_zaman_hazir(p: &değişken KsKabukSureci) -> tam32 {
 }
 
 işlev kb_zaman_bekliyor(p: &değişken KsKabukSureci) -> mantıksal {
+    // Boşta kalan seri, PS/2 ve USB bekleme döngüleri de örnek üretmeli.
+    kd_dayanim_yokla();
     ver kb_zaman_hazir(p)<0 ve değil kd_yedek_takvim_hazir();
 }
 
@@ -12524,6 +12595,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer bm_esit(kd_bas(arg,bos),"dosya") { ver kd_seri_dosya(d,kd_kalan(arg,bos)); }
         ver kd_seri(x,xb,arg);
     }
+    eğer bm_esit(cmd,"dayanim") { ver kd_dayanim(arg); }
     eğer bm_esit(cmd,"top") {
         eğer metin_uzunluk(arg)>0 { ver hata("top arguman almaz"); }
         kd_top(p,x,h,tr); ver tamam(doğru);
@@ -13720,6 +13792,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         hata(e)=>{ kabuk_hata(e); } tamam(y)=>{ masa_yuva=y; }
     }
     iken doğru {
+        kd_dayanim_yokla();
         // Konak gözetçisi ana döngü ilerlemesini LAPIC tıkından ayrı okur.
         güvensiz { kabuk_canli=kabuk_canli+1; }
         güvensiz { kabuk_tur_bolge=bölge_bu() olarak tam64; }

@@ -15,3 +15,4 @@ calistir_uart_echo_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe
 calistir_uart_merhaba_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
 calistir_uart_pl011_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
 calistir_yazdir_bare_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
+calistir_x86_dayanim_uzun	H5 uzun süreli yük (SURE saniye), kısa eşdeğeri calistir_x86_dayanim_kisa takımda

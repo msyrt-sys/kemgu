@@ -21,7 +21,9 @@ GOREV_70 = 'otomasyon/chatgpt/CODEX_GOREV_70.md'
 GOREV_71 = 'otomasyon/chatgpt/CODEX_GOREV_71.md'
 GOREV_73 = 'otomasyon/chatgpt/CODEX_GOREV_73.md'
 GOREV_74 = 'otomasyon/chatgpt/CODEX_GOREV_74.md'
+GOREV_75 = 'otomasyon/chatgpt/CODEX_GOREV_75.md'
 GOREVLER = {
+    GOREV_75: '3c985914',
     GOREV_74: 'b1afc0ca',
     GOREV_73: '89c9ba54',
     GOREV_72: '5464233d',
@@ -84,6 +86,14 @@ def kapsam():
                            r'runtime/mimari/x86_6[78]/kem_acpi_uefi\.kem$|'
                            r'test/ornekler/kem_os_x86_blok_ortak\.kem$)')
         korunan.update(yol for yol in fark if yasak.match(yol))
+    if GOREV_75 in fark:
+        # H5 görev kaydının ikinci commit'i A bölümünü ayırdı.
+        kayit = True
+        korunan.update({
+            'runtime/mimari/x86_64/kem_surec_hw.kem', 'runtime/mimari/arm64/kem_surec_hw.kem',
+            'test/kullanici/surecden.kem', 'tests/drivers/uygulama/ps_qmp.py',
+            'tests/qemu/arm_deney_derle.py',
+        })
     if GOREV_74 in fark:
         # Yük kapısı kök Makefile'da, eşlemeleri yalnız kendi harita parçasında.
         kayit = True
@@ -110,6 +120,9 @@ def kapsam():
     # Dalga 71 bölüm 5 eski tekil tabloyu bu dizine taşıdı; dalga 72 satırları da orada.
     disarida = [yol for yol in fark if yol not in GOREVLER and
                 not ((GOREV_71 in fark or GOREV_73 in fark or editor) and re.fullmatch(r'test/kapi_haritasi\.d/[^/]+\.tsv', yol)) and
+                not (GOREV_75 in fark and yol in ('test/kapi_haritasi.d/11-donanim.tsv',
+                                                   'test/kapi_haritasi.d/75-dayanim.tsv',
+                                                   'test/olcum/kapi_disarida.tsv')) and
                 not (GOREV_74 in fark and yol == 'test/kapi_haritasi.d/74-yuk.tsv') and
                 not ((kayit or editor) and yol == 'Makefile') and
                 (yol in korunan or not izin.match(yol))]

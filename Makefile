@@ -6247,3 +6247,6 @@ test_tumu: calistir_yuk_arac
 kapi_sinifi_diger: calistir_yuk_arac
 calistir_yuk_arac: | $(BUILD)
 	@python3 -B -X utf8 -m unittest discover -s tests/yuk -p '*_test.py'
+
+# H5 kapıları hem sürücü alt takımında hem kök takımda görünür.
+include tests/drivers/mk/75-dalga75.mk
