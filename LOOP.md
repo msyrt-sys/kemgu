@@ -5713,3 +5713,15 @@
   aralıkları). Eski düz döküm `--checkdump` oldu (kapılar, `dogrula.sh`, KEMGU-OS `kemgu.kem` sarmalayıcısı geçti); `--ast` =
   `--parse`. `tani_metni`: 216 kod, kod başına TEK cümle (C'de kural başına ayrı ileti ve ipucu var; sözleşme kod + konum).
   KAPI: `calistir_checker_diff` 1085 dosyada (377 hatalı) kod/konum/satır/çıkış kodunu karşılaştırır; iletisiz kod kırmızı.
+- 2026-12-22 D-996…D-998: H1/H3 — SELF CHECKER BLOK KAPSAMINI BİLMİYORDU + BOZMA TARAMASI.
+  D-996: kapsam dışı, bildirimden önce ve kardeş bloktaki kullanım (T002), aynı kapsamda ikinci bildirim ve aynı adlı ikinci
+  parametre (T024) self'te sessizdi (düz yerel listesi, D-759/D-421). Ad araması artık GÖRÜNEN bağlamadan (`etkin_bag`, D-966);
+  tersi de düzeldi: kardeş bloktaki `g` yereli `g()` çağrısına sahte T006 veriyordu. Fikstür tc99_02 / olumlu ikiz tc99_03.
+  D-998 ARAÇ `tools/derleme/bozma_taramasi.py`: geçerli programı tek küçük değişiklikle bozar, C ↔ self kararını karşılaştırır
+  (6000 program 12 sn, tohumlu). İLK ÖLÇÜM (tohum 1): C'nin reddettiği programların 322'sinde self OK. Üç partiden sonra 120.
+  Kapananlar: `dizi_*` arite ve dönüş tipi, yapı alan adı çakışması, `X<..>` baş adı (T011), üst düzey `sabit` tipi, yerel
+  kapanış çağrısının arite/argüman denetimi ve dönüş tipi (gövde kapsamında kaydedilir), argümansız yapıcı, değer konumunda
+  yerleşik adı, metot dışında `kendin`, `ver tamam/hata/değer(..)` yük tipi, `&k` yapı referansı, `kullan(t)` ve
+  `tekkez_olustur(x)` tipi. Depo taramasında ve kabukta yeni sahte ret 0.
+  KALAN (tohum 1): SESSİZ 120 (T001 46, T020 18, T043 6, sabitsüre 8 …), self FAZLA 23 (annotasyonsuz `yetki_olustur`: CP004).
+  C emekli olmadan bu sayı birkaç tohumda SIFIR olmalı; sonra kapıya bağlanır.
