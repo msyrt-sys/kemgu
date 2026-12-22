@@ -998,6 +998,7 @@ işlev kd_bagla_bas(d: &değişken KabukDisk,ilk: tam32) -> sonuç<mantıksal,me
         eğer değil uefi_mi() ve dizi_boyut(d.baglar) == 1 ve eslesme == 0 {
             d.kok=0;
             d.uyari="UYARI acilis bolumu bilinmiyor; tek FAT32 salt okunur kok";
+            eğer dizi_al(d.baglar,0).yazilabilir { d.uyari="UYARI acilis belirsiz; yalniz KEMGU yazilabilir"; }
             // Eski PVH kabuğunun seri giriş protokolü sabittir. diskler ve yazma
             // reddi nedeni açıkça gösterir; tek bölüm asla yazılabilir varsayılmaz.
         } değilse {
@@ -1109,6 +1110,8 @@ işlev kd_durum(d: &değişken KabukDisk,k: &değişken KabukBag,kirli: mantıks
 işlev kd_kok_durum(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     eğer d.kok < 0 { ver tamam(doğru); }
     değişken k: KabukBag = dizi_al(d.baglar,d.kok);
+    // Tek FAT32 ile PVH açılışında dahi ilk mutasyona kadar temiz bırak.
+    eğer kemgu_turu(k.bolum.tur) { ver tamam(doğru); }
     eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver tamam(doğru); } tamam(v) => { } }
     eşleş kd_durum(d,&değişken k,doğru) { hata(e) => { ver hata(e); } tamam(v) => { } }
     dizi_yaz(d.baglar,d.kok,k);
@@ -12728,6 +12731,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         } }
     }
     eğer bm_esit(cmd,"pwd") { ekran_cift_yaz(d.cwd); ver tamam(doğru); }
+    eğer bm_esit(cmd,"bolum") ve bm_esit(arg,"durum") { ver kd_bolum_durum(d); }
     eğer bm_esit(cmd,"sync") { ver kd_sync(d); }
     eğer bm_esit(cmd,"find") veya (bm_esit(cmd,"bul") ve kd_bul_dosya_mi(arg)) { ver kd_find(d,arg); }
     eğer bm_esit(cmd,"df") { ver kd_df(d,arg); }

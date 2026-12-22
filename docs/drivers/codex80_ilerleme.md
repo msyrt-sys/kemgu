@@ -36,3 +36,24 @@
   Disk GUID mutasyonu tekil ifadeyle tekrarlandı, grep 1, exit 5.
 - make test_secili TABAN=98324caf, 12 hedef, 8 dk 48,34 sn, rc=0.
   Kart + 318 test, BELGE15 177 komut, atlama yok.
+
+## C — Kalıcılık
+
+- Yerel Unix soketinde NBD, blkdebug, cache=writeback ve NVMe izinde
+  ikinci dosya ile sync için 11 sıralı grup ve 22 FLUSH. İlk FLUSH
+  yanıtı tutulurken sonraki yazma gelmedi. Kalıcı kopyaya yalnız
+  tamamlanmış FLUSH grupları geçti. QMP flush_operations tek başına
+  NVMe komutunu göstermediği için ölçümde kullanılmadı.
+- QEMU SIGKILL ve aynı imajdan tekrar açılış, konukta okuma,
+  konakta FAT içeriği, fsck.fat ve korunan SHA-256. Kısa kapıda
+  C 10/10, self 10/10, toplam 106,96 sn. Uzun koşumda tohumlar
+  81 ve 80, C 100/100 (32 farklı konum), self 100/100 (34 farklı
+  konum), toplam 377,23 sn. İkisinde de 55 yayın öncesi, 45 sonrası.
+  İlk dosya sync sonrasında her seferinde aynıydı.
+- Geçici çekirdek kopyasında bd_flush çağrısını çıkarma, grep -c 1.
+  Self QEMU 19 yazma kabul etti, son boşaltma 0 kaldı, kâhin kırmızı.
+- bolum durum ve kabul tablosu. Donanımsız kabul testleri 4/4.
+  İlk seçici eksik komut yardımı buldu. Kılavuz, yardım ve indeks yenilendi.
+- make test_secili TABAN=e9b1335f tekrarında 14 hedef, 7 dk 58,90 sn,
+  rc=0. BELGE15 her iki derleyicide 178 komut. 1 GiB ve altındaki
+  ARM sanal makinelerinde üst bellek alt deneyi beş kez atlandı.

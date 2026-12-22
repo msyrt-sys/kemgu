@@ -27,3 +27,20 @@ disk sonunda yedek tablo ister. Açılacak dosya normal, tek bağlantılı
 ve build altında olmalıdır. Başlık ve FAT32, yedek tablo, birincil tablo
 sırasıyla kalıcılaştırılır. Kesinti iki tabloyu farklı bırakabilir.
 Bu durumda imaj yedekten geri getirilmelidir.
+
+## Kalıcılık ve sayaçlar
+
+`bolum durum` bağlı her bölümün yolunu, bölüm GUID'ini ve FSInfo boş/dolu
+küme sayısını gösterir. Alt satır bütün iç disklerin açılıştan beri kabul ve
+ret toplamını verir. Son boşaltma başarılı FLUSH sırasındaki kabul sayısıdır.
+Başlangıç değeri 0, başarısızlık değeri -1. `sync` süreç eşitlemesiyle aynı
+kd_sync işlevini çağırır. Donanım kabulünde bölüm yoksa her iki sayaç 0
+olmalıdır. Yazma ölçümü yoksa sonuç ÖLÇÜLMEDİ kalır.
+
+Kısa FAT32 işlemlerinde günlük 8. göreli sektörde, yeniden yürütme verisi
+9–31 arasındadır. Testteki ikinci dosyanın işlem sırası veri, günlük
+görüntüleri, etkin başlık, iki FAT, dizin, FSInfo ve açık başlık şeklindedir.
+Her grup kalıcılaştırılır. Etkin başlık kalıcıysa açılış yarım kalan meta
+veriyi yeniden yürütür. Bu noktadan önce kesilen yeni dosya görünmez.
+Deney bir sektörün fiziksel olarak parçalanmasını veya 23 kayıtlık günlüğü
+aşan işlemleri kapsamaz.

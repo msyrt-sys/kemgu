@@ -570,6 +570,7 @@ işlev bd_ham_oku(d: &değişken BlokDonanim,lba: tam64,n: tam32) -> sonuç<Dizi
  eğer dizi_boyut(d.sifreler)==0 { ver r; }
  eşleş r { hata(e)=>{ver hata(e);} tamam(b)=>{ver sifre_veri(d.sifreler,lba,b,doğru);} }
 }
+küresel değişken bd_ic_son: tam64=0;
 küresel değişken bd_ic_ret: tam64=0;
 işlev bd_port(d: &BlokDonanim) -> tam32 {
  eşleş d.aygit.durum {
@@ -683,6 +684,9 @@ işlev bd_flush(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
  değişken r: sonuç<mantıksal,metin> = blok_bosalt(&değişken d.aygit);
  eşleş r { hata(e) => {} tamam(v) => { r=bd_sur(d); } }
  blok_okuma_tamponlari(&değişken d.aygit,once);
+ eğer bd_port(d)>=0 {
+  güvensiz { eşleş r { hata(e)=>{bd_ic_son=-1;} tamam(v)=>{bd_ic_son=bd_ic_yazma;} } }
+ }
  ver r;
 }
 işlev bd_bosalt(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {

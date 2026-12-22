@@ -2585,3 +2585,33 @@ işlev kd_kemgu_bagla(d: &değişken KabukDisk,i: tam32,p: DiskBolumu,tur: metin
         ver r;
     } }
 }
+
+// Boş ve dolu değerleri veri kümeleri cinsindendir. Sayaçlar açılıştan
+// beri bütün iç diskleri kapsar, son başarılı FLUSH o andaki kabul sayısıdır.
+işlev kd_bolum_durum(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    değişken bulunan: tam32=0;
+    için k: d.baglar {
+        eğer kemgu_turu(k.bolum.tur) ve k.yazilabilir {
+            eşleş guid_bicimle(k.bolum.kimlik) { hata(e)=>{ver hata(e);} tamam(g)=>{
+                eşleş kd_oku(d,k.indeks,k.bolum.bas+(k.bpb.fsinfo olarak tam64),1) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(b)=>{
+                        değişken bos: tam64=oku_le32(b,488);
+                        eğer değil fat32_fsinfo_imzali(b) veya bos>k.bpb.kume_sayisi { ver hata("KEMGU FSInfo"); }
+                        değişken bilgi: metin=metin_birlestir("BOLUM ",metin_birlestir(k.kayit.ad,metin_birlestir(" ",g)));
+                        bilgi=kd_tamsayi(metin_birlestir(bilgi," bos"),bos);
+                        ekran_cift_yaz(kd_tamsayi(metin_birlestir(bilgi," dolu"),k.bpb.kume_sayisi-bos));
+                        bulunan=bulunan+1;
+                    }
+                }
+            } }
+        }
+    }
+    eğer bulunan==0 { ekran_cift_yaz("BOLUM YOK"); }
+    güvensiz {
+        değişken say: metin=kd_tamsayi("BOLUM kabul",bd_ic_yazma);
+        say=kd_tamsayi(metin_birlestir(say," ret"),bd_ic_ret);
+        ekran_cift_yaz(kd_tamsayi(metin_birlestir(say," son_bosaltma"),bd_ic_son));
+    }
+    ver tamam(doğru);
+}
