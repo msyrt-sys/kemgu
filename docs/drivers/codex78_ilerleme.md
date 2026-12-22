@@ -89,3 +89,23 @@ bu commit. Tam takım teslim öncesine ayrıldı.
 | codegen | 0, 0, 110432, 1337664, 0 | 118,98 |
 
 Sekiz seçili hedef 4 dk 56,90 sn, rc=0. İkinci 50 tur 119,95 ve 120,50 sn.
+
+## D — Teslim denetimi
+
+- `git merge origin/main` (2e36cbe2). İki üretilmiş haritanın
+  çakışması `make uretilenler_yenile` ile giderildi. Birleşmeden önce
+  kapsam ve dokunma listesi 67 yolu kabul etti. Deneme listesinde
+  `src/bad.c` eklenince (grep 1) rc=1. Dosya oluşturulmadı.
+  Claude'un b6149f85 görev dosyası değişmedi.
+- Son taramada kök takım dışında kalan Dalga 27 TSC deneyi de
+  çekişmede 1200 sn bekliyordu. 420 ms eşiğini koruyup bu
+  tüketiciyi de aynı ölçüm kaydına aldım.
+- Açılış başarısızsa kabuğa komut göndermeden tabloyu sonlandır.
+  Sürdürmede de aynı kural geçerli. Masaüstü hazır işaretinin
+  yokluğu ayrıca kendi satırını kırmızıya çeviriyor.
+- Bu korumayı kapatma mutasyonu (grep 1) test_gecersiz_acilis
+  içinde fazladan `yaz` komutuyla kırmızı. Pozitif denetim ve
+  dört kabul birim testi geçti. Önceki dört mutasyon yine kırmızı.
+- Sürücü alt takımında `calistir_dalga27_acilis` konuk 663,8 ms,
+  çekişme 16, OLCULEMEDI. `make test_secili TABAN=139a7084`
+  7 hedef 3 dk 17,61 sn, rc=0. İki imzalı prova 81,33 ve 83,62 sn.

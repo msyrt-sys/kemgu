@@ -27,6 +27,8 @@ class Seri:
 
     def bekle(self, *a, **kw):
         if a:
+            if self.hata == 'Masaüstü':
+                raise TimeoutError('hazır satırı yok')
             return b'MASAUSTU HAZIR 1024x768\n'
         v = (b'KEMGU EFI GIRIS\nKEMGU EFI AG IMZA OK\nGOP 1024 768 4096 1\nport 0 bos\nNVME YOL\n'
              b'RAMDISK bagli /mnt/agram yazilabilir\nKABUK_HAZIR\n')
@@ -73,13 +75,20 @@ class Kabul(unittest.TestCase):
         return json.loads(self.a.durum.read_text(encoding='utf-8'))['sonuc']
 
     def test_satirlar(self):
-        for ad in ('', 'RAM diski', 'TCP', 'Açılış', 'İç disk'):
+        for ad in ('', 'RAM diski', 'TCP', 'Açılış', 'Masaüstü', 'İç disk'):
             with self.subTest(ad=ad):
                 self.a.durum.unlink(missing_ok=True)
                 self.sunucu.boz = int(ad == 'TCP')
                 self.assertEqual(kabul.kos(Seri(ad), self.a), 1 if ad else 2)
                 self.assertEqual([k for k, (d, _) in self.oku().items() if d == kabul.KALDI],
                                  [ad] if ad else [])
+
+    def test_gecersiz_acilis(self):
+        s = Seri('Açılış')
+        self.assertEqual(kabul.kos(s, self.a), 1)
+        self.a.surdur = True
+        self.assertEqual(kabul.kos(s, self.a), 1)
+        self.assertEqual(s.emirler, [])
 
     def test_uzun(self):
         # İki saatlik planı sanal saatle iki örnek grubuna sıkıştır.

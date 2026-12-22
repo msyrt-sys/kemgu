@@ -10,6 +10,7 @@ verilen süreler ile KEMGU içindeki sınırlar bu statik listede yok.
 |---|---|---|---|
 | calistir_arm_smp_paralel | KVM 1/4 vCPU, N=4, üçer medyan oranı >1,50 | çevredeki CPU ölçümlerinde ≥%25 meşgul ise ölçülemedi | 16 hücre, PID, elek parçaları ve toplam |
 | calistir_bm_x86_acilis_suresi | EFI devri → istem, beşli host ve TSC medyanları <650 ms (TCG) | komşu QEMU veya CPU yükü varsa iki medyan raporlanır | yedi artan damga, tek istem, S5 |
+| calistir_dalga27_acilis (sürücü alt takımı) | konuk TSC medyanı <420 ms | çekişmede aynı ayrı kayıt | EFI ve kabuk damgaları, S5 |
 | calistir_arm_smp | 75–125 Hz | TCG çok çekirdekte bant dışı ise yükte sanal saatle tek tekrar, öteki hücrelerde çekişmeli ihlal ayrı kaydedilir | DTB, seri, QMP, 50 yeni PPI |
 | calistir_arm_zaman_orani | 75–125 Hz | konuk CNTV ve komut saati | sayaç farkı, frekans ve kesme sayısı |
 | calistir_arm_smp_kilit, calistir_arm_smp_asiri | konukta 12 sn, QMP'de 20 sn ilerlemesizlik | bilet sayacı artınca yenilenir, toplam 80 sn | her CPU 2048, FIFO, seri ve yerel yazım eşitliği |

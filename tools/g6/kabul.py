@@ -213,6 +213,8 @@ def kos(s, a):
         gerekli(isinstance(sonuc, dict) and set(sonuc).issubset(SATIR) and
                 all(isinstance(v, list) and len(v) == 2 and v[0] in (GECTI, KALDI, YOK)
                     and isinstance(v[1], str) for v in sonuc.values()), 'bozuk durum')
+        if sonuc.get('Açılış', [None])[0] == KALDI:
+            return tablo(sonuc)
         if 'Açılış' in sonuc and len(sonuc) < len(SATIR):
             oturum = once['oturum']
             gerekli(re.fullmatch('[0-9a-f]{16}', oturum), 'oturum damgası bozuk')
@@ -260,6 +262,9 @@ def kos(s, a):
         except ValueError as hata:
             sonuc[ad] = KALDI, str(hata)
         sakla()
+        # İmzalı açılışı doğrulamadan hiçbir kabuk komutu gönderme.
+        if ad == 'Açılış' and sonuc[ad][0] == KALDI:
+            break
     return tablo(sonuc)
 
 
