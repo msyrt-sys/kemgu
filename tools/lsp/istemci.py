@@ -38,6 +38,8 @@ def genislet(x, n):
         return [genislet(v, n) for v in x]
     if x == "$surum":
         return n + 2
+    if isinstance(x, str) and "$dizin" in x:   # senaryoya ait modüllerin dizini
+        x = x.replace("$dizin", Path("test/lsp_korpus/kemgu").resolve().as_uri())
     return x.replace("$sayi", str(n)) if isinstance(x, str) else x
 
 

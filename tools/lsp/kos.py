@@ -1,4 +1,7 @@
-"""C'nin dondurulmuş LSP oturumlarını seçilen derleyiciyle karşılaştır."""
+"""Dondurulmuş LSP oturumlarını seçilen derleyiciyle karşılaştır.
+
+`test/lsp_korpus/kemgu/`: yalnız KEMGU sunucusunun yaptığı işler (`--self`). C sunucusu `kullan` modüllerini
+yüklemez (her ithal adı T040/T002 verir) ve gerçek zaman kurallarını koşmaz; C emekli olacağı için oraya taşınmadı."""
 import argparse
 import json
 from pathlib import Path
@@ -40,10 +43,13 @@ def dene(derleyici, dosya):
 def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("--derleyici", required=True)
+    a.add_argument("--self", action="store_true", help="KEMGU sunucusuna özgü oturumlar da koşsun")
     sec = a.parse_args()
     dosyalar = sorted(Path("test/lsp_korpus").glob("*.json"))
     if len(dosyalar) < 40:
         raise SystemExit("LSP korpusu eksik")
+    if sec.self:
+        dosyalar += sorted(Path("test/lsp_korpus/kemgu").glob("*.json"))
     kalan = 0
     for dosya in dosyalar:
         try:

@@ -45,6 +45,8 @@ def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("--derleyici", required=True)
     a.add_argument("--aday", required=True)
+    a.add_argument("--yenile", action="store_true",
+                   help="kayıtlı satırların alan ve karmasını tazele, kapananları sil (yeni fark EKLEMEZ)")
     sec = a.parse_args()
     sabit = json.loads((KORPUS / "beklenen.json").read_text(encoding="utf-8"))
     izin = {}
@@ -58,6 +60,7 @@ def main():
     if not c or c.keys() != sabit.keys() or aday.keys() != c.keys() or izin.keys() - c.keys():
         raise SystemExit("Eksik, fazla veya bayat CLI satırı")
     hatalar = 0
+    olculen = {}
     for ad, sonuc in c.items():
         if os.name == "nt" and ad in {"dizin", "yol"}:
             print(f"ATLANDI: {ad} için Windows C fopen davranışı dondurulmadı")
@@ -77,6 +80,8 @@ def main():
             kayit[1] = kayit[1].replace(f'target triple = "{konak}"',
                                         'target triple = "aarch64-unknown-linux-gnu"', 1)
         ozet = hashlib.sha256(json.dumps(kayit, ensure_ascii=False).encode()).hexdigest()
+        if fark:
+            olculen[ad] = fark, ozet
         if not fark and ad not in izin:
             continue
         # "-": içerik IR'dir; her üretici değişikliğinde karma tazelemek ölçüm değil. Alanlar yine izlenir,
@@ -86,6 +91,17 @@ def main():
         if izin.get(ad) != (fark, ozet):
             print(ad, "yeni/değişen fark" if fark else "bayat fark", izin.get(ad), "→", fark)
             hatalar += 1
+    if sec.yenile:
+        yol = KORPUS / "fark.tsv"
+        bas, *satirlar = yol.read_text(encoding="utf-8").splitlines()
+        yeni = [bas]
+        for satir in satirlar:
+            ad, _, karma, neden = satir.split("\t")
+            if ad in olculen:
+                yeni.append("\t".join((ad, olculen[ad][0], "-" if karma == "-" else olculen[ad][1], neden)))
+        yol.write_text("\n".join(yeni) + "\n", encoding="utf-8")
+        print(f"fark.tsv: {len(satirlar)} → {len(yeni) - 1} satır")
+        return 0
     print(f"CLI {len(c)} senaryo, {len(izin)} kayıtlı fark, {hatalar} hata")
     return int(bool(hatalar))
 

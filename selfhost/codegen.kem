@@ -5714,6 +5714,7 @@ işlev tahliye_metin_imza(ad: metin) -> metin {
     eğer metin_esit(ad, "kdl_soket_al") { ver "ptr, i32"; }
     eğer metin_esit(ad, "kdl_metin_baytlari") { ver "ptr"; }                 // [D-986]
     eğer metin_esit(ad, "kdl_metin_baytlardan") { ver "ptr, i32, i32"; }
+    eğer metin_esit(ad, "kdl_dosya_oku") { ver "ptr"; }                      // [D-1010]
     ver "";
 }
 işlev tahliye_metin_uretir(ad: metin) -> mantıksal { ver metin_esit(tahliye_metin_imza(ad), "") == yanlış; }
@@ -5721,7 +5722,7 @@ işlev tahliye_metin_r_bildir() -> tam32 {
     değişken adlar: Dizi<metin> = ["kdl_metin_birlestir", "kdl_metin_kes", "kdl_metin_kucuk", "kdl_metin_buyuk",
         "kdl_metin_kirp", "kdl_metin_yer_degistir", "kdl_metin_kucuk_tr", "kdl_metin_buyuk_tr",
         "kdl_metin_kucuk_ascii", "kdl_metin_buyuk_ascii", "kdl_metin_kopya", "kdl_tam_metin",
-        "kdl_kod_metin", "kdl_kesirli_metin", "kdl_soket_al", "kdl_metin_baytlari", "kdl_metin_baytlardan"];
+        "kdl_kod_metin", "kdl_kesirli_metin", "kdl_soket_al", "kdl_metin_baytlari", "kdl_metin_baytlardan", "kdl_dosya_oku"];
     değişken i: tam32 = 0;
     iken i < dizi_boyut(adlar) {
         yaz_str("declare ptr @"); yaz_str(dizi_al(adlar, i)); yaz_str("_r(ptr, ");
@@ -25637,8 +25638,8 @@ işlev bagimlilik_yaz(p: &değişken Ayr, giris: metin) -> tam32 {
 }
 // ============================================================================
 // [D-1010] H1 — DİL SUNUCUSU (`--lsp`). C `src/lsp.c` aynası; sözleşme `test/lsp_korpus` (Content-Length çerçeveli JSON-RPC).
-// Belleğin büyümemesi: her ileti `ls_isle` çağrısında işlenir, o çağrının bölgesi dönüşte toplu kapanır. İletiler
-// arasında yaşayan YALNIZ açık belgelerin adı ve metnidir; onlar bölgede değil ham bellektedir (`ls_sakla`).
+// Belleğin büyümemesi: `lsp_calistir` bir `iken doğru` döngüsüdür ve derleyici `--tahliye` ile kurulur (E4k-A): eşik
+// aşılınca canlı durum (açık belgelerin adı ve metni) yeni bölgeye taşınır, iletilerin bütün geçici belleği bırakılır.
 // Belge ağacı saklanmaz: her istek belgeyi yeniden ayrıştırır (5 000 satır ~ birkaç ms).
 // Yazı şablonlarında `'` çift tırnak yerine geçer (dizgi literalinde kaçış yok).
 // ============================================================================
@@ -26420,18 +26421,9 @@ işlev ls_degistir(j: &değişken LsJ, prm: tam32, eski: metin) -> metin {
 }
 
 // ---- Döngü ----
-// Metnin ham bellekteki kopyası: iletiler arasında yaşar, `bellek_serbest` ile bırakılır.
-işlev ls_sakla(s: metin) -> metin {
-    değişken n: tam64 = (metin_uzunluk(s) + 1) olarak tam64;
-    güvensiz {
-        değişken k: metin = bellek_al(n);
-        bellek_kopyala(k, s, n);
-        ver k;
-    }
-}
-işlev ls_birak(s: metin) -> tam32 { güvensiz { bellek_serbest(s); } ver 0; }
-// Bir ileti gövdesi (ham bellekte, başında "+"); akış bittiyse "-".
-işlev ls_oku(h: metin) -> metin {
+// Bir ileti gövdesi (başında "+"); akış bittiyse "-".
+işlev ls_oku() -> metin {
+    değişken h: metin = dosya_ac("-", "okuma");
     değişken uz: tam32 = 0 - 1;
     değişken baslik: mantıksal = doğru;
     iken baslik {
@@ -26449,16 +26441,16 @@ işlev ls_oku(h: metin) -> metin {
             iken (i < n) ve rakam_mi(kb(b, i)) ve (uz < 200000000) { uz = uz * 10 + kb(b, i) - 48; i = i + 1; }
         }
     }
-    eğer uz <= 0 { ver ls_sakla("-"); }
+    eğer uz <= 0 { ver "-"; }
     değişken g: Dizi<tam8> = [43];
     değişken c: tam32 = 0;
     iken (c >= 0) ve (dizi_boyut(g) <= uz) {
         c = dosya_bayt_oku(h);
         eğer c >= 0 { dizi_ekle(g, c olarak tam8); }
     }
-    ver ls_sakla(metin_baytlardan(g, 0, dizi_boyut(g)));
+    ver metin_baytlardan(g, 0, dizi_boyut(g));
 }
-// Tek ileti. Dönüş: 0 sürer · 1 `shutdown` · 2 `exit`. `du` yuva dolu mu, `ur`/`ic` belge adı ve metni (ham bellek).
+// Tek ileti. Dönüş: 0 sürer · 1 `shutdown` · 2 `exit`. `du` yuva dolu mu, `ur`/`ic` belge adı ve metni.
 işlev ls_isle(govde: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) -> tam32 {
     değişken j: LsJ = LsJ { b: metin_baytlari(govde), i: 1, hm: "", tur: [], ad: [], s: [], n: [], ilk: [], son: [] };
     değişken kok: tam32 = lj_deger(&değişken j);
@@ -26512,20 +26504,18 @@ işlev ls_isle(govde: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) 
             eğer bosu < 0 { bosu = dizi_boyut(du); dizi_ekle(du, 0); dizi_ekle(ur, ""); dizi_ekle(ic, ""); }
             yuva = bosu;
             dizi_yaz(du, yuva, 1);
-            dizi_yaz(ur, yuva, ls_sakla(uri));
-            dizi_yaz(ic, yuva, ls_sakla(""));
+            dizi_yaz(ur, yuva, uri);
+            dizi_yaz(ic, yuva, "");
         }
     }
     eğer yuva < 0 { ver 0; }
     eğer metin_esit(istek, "didChange") { yeni = ls_degistir(&değişken j, prm, dizi_al(ic, yuva)); }
     eğer metin_baslar(yeni, "+") {
         değişken icerik: metin = metin_kes(yeni, 1, metin_uzunluk(yeni) - 1);
-        ls_birak(dizi_al(ic, yuva));
-        dizi_yaz(ic, yuva, ls_sakla(icerik));
+        dizi_yaz(ic, yuva, icerik);
         ver ls_tanilar(uri, icerik);
     }
     eğer metin_esit(istek, "didClose") {
-        ls_birak(dizi_al(ur, yuva)); ls_birak(dizi_al(ic, yuva));
         dizi_yaz(ur, yuva, ""); dizi_yaz(ic, yuva, ""); dizi_yaz(du, yuva, 0);
         ls_yaz(&değişken y, "{'jsonrpc':'2.0','method':'textDocument/publishDiagnostics','params':{'uri':");
         ls_dize(&değişken y, uri);
@@ -26563,22 +26553,18 @@ işlev ls_isle(govde: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) 
     değilse { ver 0; }   // bilinmeyen yöntem: yanıt yok
     ver ls_gonder(&değişken y);
 }
-işlev ls_adim(h: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) -> tam32 {
-    değişken g: metin = ls_oku(h);
-    değişken r: tam32 = 3;
-    eğer metin_baslar(g, "+") { r = ls_isle(g, du, ur, ic); }
-    ls_birak(g);
-    ver r;
-}
 işlev lsp_calistir() -> tam32 {
-    değişken h: metin = dosya_ac("-", "okuma");
     dosya_ac("-", "yazma");   // standart çıktı ikili kipte
     değişken du: Dizi<tam32> = [];
     değişken ur: Dizi<metin> = [];
     değişken ic: Dizi<metin> = [];
-    değişken r: tam32 = 0;
-    iken r == 0 { r = ls_adim(h, du, ur, ic); }
-    eğer r == 2 { ver 1; }   // `shutdown`suz `exit`
+    iken doğru {   // tahliye döngüsü: turlar arasında yalnız du/ur/ic yaşar
+        değişken g: metin = ls_oku();
+        eğer metin_baslar(g, "+") == yanlış { ver 0; }
+        değişken r: tam32 = ls_isle(g, du, ur, ic);
+        eğer r == 1 { ver 0; }
+        eğer r == 2 { ver 1; }   // `shutdown`suz `exit`
+    }
     ver 0;
 }
 // [D-1008] Kullanım metni stderr'e (C aynası): `--llvm | clang` boru hattı onu IR sanmasın.
@@ -26700,8 +26686,9 @@ işlev main() -> tam32 {
     değişken kaynak: metin = "";
     eğer metin_esit(yol, "") veya metin_esit(yol, "-") { kaynak = dosya_oku("-"); yol = "<stdin>"; }
     değilse {
-        eğer dosya_var_mi(yol) == yanlış {
-            yazdir_hata(metin_birlestir("Dosya acilamadi: ", yol));
+        değişken dizin: mantıksal = dosya_dizin_var_mi(yol);
+        eğer dizin veya (dosya_var_mi(yol) == yanlış) {
+            eğer dizin == yanlış { yazdir_hata(metin_birlestir("Dosya acilamadi: ", yol)); }
             yazdir_hata("Kaynak okunamadi");
             ver 1;
         }

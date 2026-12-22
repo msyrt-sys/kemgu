@@ -1997,6 +1997,32 @@ const char *kdl_dosya_oku(const char *yol) {
     return kdl_dosya_tumu_oku(yol);
 }
 
+/* [D-1010] `--tahliye`: icerik cagiranin bolgesine (oncesi: malloc, hic birakilmiyordu -> dil sunucusu her denetimde
+ * ithal edilen modullerin butun metnini biriktiriyordu). */
+const char *kdl_dosya_oku_r(KdlBolge *rho, const char *yol) {
+    KdlBolge *b = rho ? rho : kdl_global_bolge_al();
+    if (yol && strcmp(yol, "-") == 0) {   /* boyu onceden bilinmez */
+        char *t = (char *)kdl_dosya_tumu_oku(yol);
+        if (!t) return NULL;
+        size_t n = strlen(t) + 1;
+        char *k = (char *)kdl_bolge_ayir(b, n);
+        memcpy(k, t, n);
+        free(t);
+        return k;
+    }
+    FILE *f = kdl_fopen_utf8(yol, "rb");
+    if (!f) return NULL;
+    fseek(f, 0, SEEK_END);
+    long n = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    /* metin uzunlugu tam32; Linux'ta dizinin "boyu" LONG_MAX cikar */
+    if (n < 0 || (int64_t)n >= INT32_MAX) { fclose(f); return NULL; }
+    char *k = (char *)kdl_bolge_ayir(b, (size_t)n + 1);
+    k[fread(k, 1, (size_t)n, f)] = '\0';
+    fclose(f);
+    return k;
+}
+
 /* dosya_var_mi — fopen kontrolu (stat yerine portable) */
 /* [D-449] Opak dosya handle'i GECERLI mi (NULL degil mi)?
  * `handle != ""` idiomu ARTIK CALISMAZ: D-449 ile `metin` uzerindeki

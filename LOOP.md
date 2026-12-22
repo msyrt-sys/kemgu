@@ -5771,6 +5771,23 @@
   stdout'u boşaltır), `dosya_oku("-")` stdin'i sonuna kadar okur. LSP'nin de önkoşulu.
 - 2026-12-22 DALGA 79 (H1 kara kutu kâhinleri) birleştirildi: LSP 55 senaryo, gerçek zaman 118 tanı satırı, komut satırı 48
   senaryo, altın dosya aracı, tohum aracı + C bağımlılık envanteri (1054 kayıt). GERÇEK ZAMAN TAMAM: self 118/118 (kapı artık iki
-  derleyiciyi de koşar). Komut satırı farkı 44 → 29 (`fark.tsv`; IR içeren satırlarda karma izlenmez). LSP self 0/55 (sıradaki iş).
+  derleyiciyi de koşar). Komut satırı farkı 44 → 29 (`fark.tsv`; IR içeren satırlarda karma izlenmez). LSP self 0/55 (D-1010 kapattı).
   Bulgular: C79-006 (LSP yeniden adlandırma anahtar sözcüğü değiştiriyor: tanımın kendi adında konum [0,3)), C79-010
   (`--tip-atla` ile tanımsız ad: C ret, self IR), C79-007 (RT005 32 çağrı sınırı iki derleyicide de görünmüyor).
+- 2026-12-22 D-1010: H1 — KEMGU DİL SUNUCUSU (`--lsp`, `selfhost/codegen.kem` "D-1010" bölümü; JSON okuyucu/yazıcı dâhil). C'nin
+  dondurulmuş 55 oturumu 55/55; ayrıca iki sunucu 1 076 kaynak dosyada istek istek karşılaştırıldı (sembol, belirteç, tamamlama,
+  rastgele konumlarda hover/tanım/kullanım/yeniden adlandırma): kalan farklar yalnız tanılarda ve self lehine — C sunucusu `kullan`
+  modüllerini yüklemiyor (her ithal ad T040/T002) ve gerçek zaman kurallarını koşmuyor. Kapı `calistir_lsp_kahin` iki sunucuyu da
+  koşar; KEMGU'ya özgü oturumlar `test/lsp_korpus/kemgu/` (`--self`).
+  BELLEK: sunucu döngüsü `iken doğru`; derleyici `--tahliye` ile kurulduğu için canlı durum taşınıp gerisi bırakılıyor (E4k-A'nın
+  konakta ilk gerçek kullanımı). İlk ölçümde 14 700 satırlık dosyada değişiklik başına 2,2 MB sızıyordu: `dosya_oku` sonucu malloc
+  olup hiç bırakılmıyordu → `kdl_dosya_oku_r` (C + self listesi + çalışma zamanı + KEMGU-OS araç çalışma zamanları). Sonra ~0;
+  derleyici tepe belleği de 74 → 71 MB. Aynı dosyada değişiklik → tanı ~0,5–1 sn (makine doluyken).
+  `metin` türündeki dosya tutamacı tahliye kökü OLMAMALI (içerik sanılıp kopyalanır): tutamaç döngü dışında saklanmaz.
+- 2026-12-22 D-1011: DİL SUNUCUSU DÜZELTMELERİ (iki sunucuda). C79-006: tanımın konumu `işlev` sözcüğüydü → yeniden adlandırma
+  anahtar sözcüğün başını değiştiriyordu; artık ADIN aralığı (çeşit varyantları dâhil). `x olarak T`, özelliğin varsayılan gövdesi
+  ve `satıriçi_asm` operandlarındaki kullanımlar atlanıyordu → yeniden adlandırma onları eski adla bırakıyordu. C79-002: metin
+  istek kimliği null dönüyordu. Birim testleri hatalı konumu bekliyordu, düzeltildi.
+  Self CLI: dizin verilince C gibi çıkış 1 (`dosya_oku` 2 GiB ve üstünü/dizini reddeder). Komut satırı farkı 29 → 27.
+- G72 (Claude hattı, H3): rastgele geçerli program üreticisi + iki derleyicinin sonuç karşılaştırması ve garanti envanteri. konu Codex'in
+  içerik süzgecine iki kez takıldı; görev metni `git show 772cb332:otomasyon/chatgpt/CODEX_GOREV_81.md`.

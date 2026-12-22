@@ -186,7 +186,7 @@ D8e dinamik çağrı.
 | Ölçüt | Hat | Durum | Kapı | D |
 |---|---|---|---|---|
 | H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,62×C, `--check` 0,79×C; bellek 1,08×C / 0,81×C; ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987, D-1009 |
-| H1 Tek derleyici | Claude | başladı: ayrı derleme modları, insan-okur tanı çıktısı ve tanı metinleri tamam; denetleyici sessiz kabulü binde ~2 (bozma taraması); gerçek zaman tanıları ve `--no-verify` tamam; altın dosya ve tohum araçları hazır; kalan LSP, dondurma, geçiş | birim, checker_diff, bozma_taramasi, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1007 |
+| H1 Tek derleyici | Claude | başladı: ayrı derleme modları, insan-okur tanı çıktısı ve tanı metinleri tamam; denetleyici sessiz kabulü binde ~2 (bozma taraması); gerçek zaman tanıları ve `--no-verify` tamam; dil sunucusu tamam; altın dosya ve tohum araçları hazır; kalan dondurma, geçiş | birim, checker_diff, bozma_taramasi, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1011 |
 | H2 Dil 1.0 | Claude | açık | — | — |
 | H3 Garantiler | Claude | büyük ölçüde | kısmi | — |
 | H4 Bellek ilkesi | Claude | yarıda | kısmi | — |
