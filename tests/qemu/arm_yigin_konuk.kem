@@ -1,0 +1,32 @@
+// Kullanıcı yığını koruma sayfası deneyi: PID 1 yığınını özel alanın 16 bayt altına, PID 2 tam sınıra yazar.
+çıplak işlev kul_yigin_yokla(pid: tam64, n: tam64) {
+    değişken taban: tam64 = KAP_OZEL;
+    eğer pid == 2 { taban=taban+16; }
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x9, sp
+mov sp, $0
+str xzr, [sp, #-16]!
+mov sp, x9"# girdi("r",taban) bozulan("~{x9}") bozulan("~{memory}") } }
+    kul_kap_svc(13,0,0);
+}
+
+çıplak işlev kap_yigin_adr() -> tam64 {
+    değişken a: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_yigin_yokla
+add $0, $0, :lo12:kul_yigin_yokla"# çıktı("=r",&a) } }
+    ver a;
+}
+
+çıplak işlev yigin_bit(b: mantıksal) -> dtam64 { eğer b { ver 1; } ver 0; }
+
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat(); kas_baslat();
+    // Sınır işlevi: kod KAP_OZEL-4096'da bitebilir, bir bayt bile fazlası reddedilir.
+    uart_metin("ARM YIGIN SINIR ");
+    uart_onaltilik(yigin_bit(kap_yerlesim_uygun(KG_USER_MIN,KAP_OZEL-4096)));
+    uart_metin(" "); uart_onaltilik(yigin_bit(kap_yerlesim_uygun(KG_USER_MIN,KAP_OZEL-4095)));
+    uart_metin(" "); uart_onaltilik(yigin_bit(kap_yerlesim_uygun(KG_USER_MIN,KAP_OZEL)));
+    uart_satir("");
+    eğer kap_kos(kap_yigin_adr(),2,1) == 0 { uart_satir("ARM YIGIN KURULUM HATA"); ver 1; }
+    uart_satir("ARM YIGIN SON");
+    ver 0;
+}

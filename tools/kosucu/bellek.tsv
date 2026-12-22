@@ -19,6 +19,7 @@ calistir_arm_smp_paralel	512	2
 calistir_arm_smp_saglamlik	512	2
 calistir_arm_smp_surec	512	2
 calistir_arm_smp_tlb	512	2
+calistir_arm_yigin	512	2
 calistir_arm_zaman_orani	512	2
 calistir_bm_x86_acilis_suresi	512	2
 calistir_bm_x86_ag_arac	512	2
@@ -171,6 +172,7 @@ calistir_x86_kabuk_gecmisi	512	2
 calistir_x86_kalici_ev	512	2
 calistir_x86_kok_guvenligi	512	2
 calistir_x86_pc_genis	6144	2
+calistir_x86_ps_yigin	512	2
 calistir_x86_rtc_fat	512	2
 calistir_x86_tani_imaji	512	2
 calistir_x86_usb_cikar_tak	512	2
