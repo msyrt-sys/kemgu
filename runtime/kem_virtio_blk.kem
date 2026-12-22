@@ -44,6 +44,15 @@ sabit VBLK_F_RO: tam32 = 1 << 5;
 sabit VBLK_F_FLUSH: tam32 = 1 << 9;
 küresel değişken vblk_reset_asimi: tam32 = 0;
 küresel değişken vblk_ozellikler: tam32 = 0;
+// H5 girişinde kilit kurulumdan önce kapanır. Ham MiniFS tanı çekirdeği ayrı kalır.
+küresel değişken vblk_h5: tam32 = 0;
+küresel değişken vblk_h5_taban: tam64 = 0;
+küresel değişken vblk_h5_ilk: tam64 = 0;
+küresel değişken vblk_h5_son: tam64 = 0;
+küresel değişken vblk_h5_ret: tam64 = 0;
+çıplak işlev vblk_h5_kapat() {
+    vblk_h5=1; vblk_h5_taban=0; vblk_h5_ilk=0; vblk_h5_son=0;
+}
 
 // DMA taban (arm64 değeri): SABİT identity-map RAM (0x43000000 = 1124073472). EL0
 // (0x42000000) üstü, heap (~0x41xxxxxx) üstü, 128MB+ RAM'de backed, kdl_mmu Normal-WB.
@@ -108,7 +117,9 @@ sabit DO_STATUS: tam64 = 784;
     vblk_y32(base + VM_STATUS, 3);          // ACK|DRIVER
     // VERSION_1 ve aygıtın sunduğu salt okunur / flush özellikleri.
     vblk_y32(base + VM_DEV_FEAT_SEL, 0);
-    vblk_ozellikler=vblk_o32(base + VM_DEV_FEAT)&(VBLK_F_RO|VBLK_F_FLUSH);
+    değişken destek: tam32=VBLK_F_RO|VBLK_F_FLUSH;
+    eğer vblk_h5!=0 { vblk_h5_kapat(); destek=destek|64; }
+    vblk_ozellikler=vblk_o32(base+VM_DEV_FEAT)&destek;
     vblk_y32(base + VM_DRV_FEAT_SEL, 1);
     vblk_y32(base + VM_DRV_FEAT, 1);
     vblk_y32(base + VM_DRV_FEAT_SEL, 0);
@@ -189,6 +200,10 @@ sabit DO_STATUS: tam64 = 784;
 // vq_data'daki (caller vblk_data_yaz ile doldurur) 512 baytı `sektor`e YAZ (kalıcı). 0=ok.
 çıplak işlev vblk_yaz(base: tam64, sektor: tam64) -> tam32 {
     eğer vblk_salt_okunur() { ver -6; }
+    eğer vblk_h5!=0 ve (base!=vblk_h5_taban veya base==0 veya sektor<vblk_h5_ilk veya sektor>vblk_h5_son) {
+        vblk_h5_ret=vblk_h5_ret+1;
+        ver -7;
+    }
     vblk_zincir(sektor, 1, 0);              // type=OUT, veri cihaz-OKUR
     ver vblk_gonder(base);
 }

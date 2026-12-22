@@ -134,3 +134,17 @@
   SIGKILL, NVMe/AHCI/USB 64 MiB özeti ve fsck. Kapı kaydı, seçici ve
   59 üretilen dosya tekrar doğrulandı. Bu sonuçlar ikinci tam takım
   sonucu değildir.
+
+## Ek 1 — ARM64 virt
+
+- `make calistir_arm_h5_bolum` kök kapıya ve ARM sınıfına bağlandı.
+  H5 girişinde VirtIO MMIO, 512 bayt sektör ve aynı iki GPT kopyası ile
+  bölüm başlığı zorunlu. Eski ham disk tanı girişleri kapsam dışında.
+- TCG, C ve self, iki olumlu ve 24 bozuk imaj. PL011 eşiklerinde dış
+  SHA-256 aynı. Her derleyicide altı sınır ve aygıt reddi, QMP sıfır
+  yazma, ardından yaz, sil, doldur, fsck ve üç dosyada tam içerik.
+  Bozuk imajların tümünde yazma ve bayt sayıları sıfır.
+- Son sektörü bir artıran mutasyon birleşik konuk kopyasında grep -Fc 1,
+  `H5 SINIR` beklerken `H5 RED H5 izin` verdi. İki derleyicili kapı
+  75,85 sn. Kayıt denetiminde 304 kök kapı var.
+- `make test_secili TABAN=282be53f` 11 hedef, 9 dk 19,58 sn, rc=0.

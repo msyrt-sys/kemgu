@@ -26,3 +26,10 @@ bd_dogrudan_yaz içinde, blok_cerceve_aktar yalnız bd_dma içinde çağrılır.
 İkisi de bd_yazabilir kullanır. Kirli önbellek ve parçalanacak DMA da önceden
 denetlenir. Bu nedenle boş bir iç diskte kur, bölümleme ve ESP'nin tanı
 yazıları da reddedilir. USB kuralları değişmez.
+
+ARM64 virt H5 girişinde `vblk_h5_kapat` ilk kurulumdan önce ve yeniden
+kurulumda yazmayı kilitler. `ab_h5_bolum` iki GPT kopyasını ve bölüm
+başlığını doğrular. `vblk_yaz` yalnız o MMIO tabanından tek sektörlük
+FAT32 yazımına izin verir, sınır dışı isteği kuyruğa koymadan sayıp -7
+döndürür. Bu giriş QEMU H5 profiline özgüdür. Eski ham sektör ve MiniFS
+tanı çekirdekleri kendi deneylerini sürdürür.

@@ -1,6 +1,8 @@
 // ARM virtio-mmio, 512 baytlık mantıksal sektörler. Ayrıştırıcı x86 yolu ile ortaktır.
+kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64 } olarak ab_bayt;
 kullan drivers::disk::bolum::{ gpt_mi };
-kullan drivers::disk::bolum_kimlik::{ DiskBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli };
+kullan drivers::disk::bolum_kimlik::{ DiskBolumu, mbr_kimlikli, gpt_konum, gpt_kimlikli, gpt_yedek_konum, gpt_girdiler_esit };
+kullan drivers::disk::kemgu_kimlik::{ kemgu_kimlik, kemgu_turu };
 
 işlev ab_kapasite(base: tam64) -> tam64 {
     değişken i: tam32 = 0;
@@ -30,7 +32,53 @@ işlev ab_oku(base: tam64, bas: tam64, adet: tam32) -> sonuç<Dizi<dtam8>,metin>
     }
     ver tamam(veri);
 }
+// H5 profili hiçbir hata yolunda MBR veya ham disk yazımına dönmez.
+işlev ab_h5_bolum(base: tam64) -> sonuç<Dizi<DiskBolumu>,metin> {
+    güvensiz {
+        vblk_h5_kapat();
+        eğer (vblk_ozellikler&64)!=0 ve vblk_o32(base+276)!=512 { ver hata("H5 sektor boyu"); }
+    }
+    değişken kap: tam64=ab_kapasite(base);
+    eşleş ab_oku(base,0,1) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eğer değil gpt_mi(m) veya ab_bayt::oku_le32(m,454)!=1 { ver hata("H5 MBR"); }
+        değişken i: tam32=462;
+        iken i<510 { eğer ab_bayt::oku_u8(m,i)!=0 {ver hata("H5 hibrit MBR");} i=i+1; }
+    } }
+    eşleş ab_oku(base,1,1) { hata(e)=>{ver hata(e);} tamam(ana)=>{
+        eşleş gpt_konum(ana,kap) { hata(e)=>{ver hata(e);} tamam(k)=>{
+            eğer ab_bayt::oku_le64(ana,32)!=kap-1 veya ab_bayt::oku_le32(ana,8)!=65536 veya ab_bayt::oku_le32(ana,12)!=92 { ver hata("H5 GPT konumu"); }
+            eşleş ab_oku(base,kap-1,1) { hata(e)=>{ver hata(e);} tamam(son)=>{
+                eşleş gpt_yedek_konum(ana,son,k) { hata(e)=>{ver hata(e);} tamam(y)=>{
+                    eşleş ab_oku(base,y.lba,y.sektor) { hata(e)=>{ver hata(e);} tamam(yt)=>{
+                        eşleş ab_oku(base,k.lba,k.sektor) { hata(e)=>{ver hata(e);} tamam(t)=>{
+                            eğer değil gpt_girdiler_esit(k,t,yt) { ver hata("H5 GPT kopyalari"); }
+                            eşleş gpt_kimlikli(k,t) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+                                için p: xs {
+                                    eğer kemgu_turu(p.tur) {
+                                        eşleş ab_oku(base,p.bas,1) { hata(e)=>{ver hata(e);} tamam(h)=>{
+                                            eşleş kemgu_kimlik(ana,xs,h,p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                                                değişken liste: Dizi<DiskBolumu> = [];
+                                                dizi_ekle(liste,v);
+                                                güvensiz {
+                                                    vblk_h5_ilk=v.bas; vblk_h5_son=v.bas+v.adet-1;
+                                                    vblk_h5_taban=base;
+                                                }
+                                                ver tamam(liste);
+                                            } }
+                                        } }
+                                    }
+                                }
+                                ver hata("H5 tur yok");
+                            } }
+                        } }
+                    } }
+                } }
+            } }
+        } }
+    } }
+}
 işlev ab_bolumler(base: tam64) -> sonuç<Dizi<DiskBolumu>,metin> {
+    güvensiz { eğer vblk_h5!=0 { ver ab_h5_bolum(base); } }
     değişken kap: tam64 = ab_kapasite(base);
     eşleş ab_oku(base,0,1) { hata(e) => { ver hata(e); } tamam(s) => {
         eğer değil gpt_mi(s) { ver mbr_kimlikli(s,kap); }

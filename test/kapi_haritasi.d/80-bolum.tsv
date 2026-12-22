@@ -19,3 +19,6 @@ tests/qemu/ag_pc_matris.py	calistir_bm_x86_ag_pc
 tests/qemu/ag_usb_kahin.py	calistir_bm_x86_usb_ag
 tests/qemu/pc_matris.py	calistir_kem_os_pc_matris_gpt calistir_kem_os_pc_matris_mbr
 tests/qemu/ramdisk_kahin.py	calistir_bm_x86_ramdisk
+runtime/kem_virtio_blk.kem	calistir_arm_h5_bolum calistir_arm_blok_bolum calistir_arm_fat32 calistir_kem_os_arm
+tests/qemu/arm_h580_konuk.kem	calistir_arm_h5_bolum
+tests/drivers/uart/arm80.py	calistir_arm_h5_bolum
