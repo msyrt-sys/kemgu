@@ -2531,3 +2531,57 @@ işlev ksa_islem(b: &değişken KsvBaglam,fd: tam64,islem: tam64,sinir: tam64) -
     }
     f.konum=0; f.akis=t; dizi_yaz(b.fds,fd olarak tam32,f); ver 0;
 }
+
+// Doğrulama boyunca diske yazılmaz. GPT'nin iki tablosu da aynı olmalı.
+işlev kd_kemgu_dogrula(d: &değişken KabukDisk,i: tam32,p: DiskBolumu) -> sonuç<DiskBolumu,metin> {
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+    değişken kap: tam64=blok_kapasite(a.aygit);
+    eğer bd_port(&a)<0 veya blok_sektor(a.aygit)!=512 { ver hata("KEMGU ic disk veya sektor"); }
+    eşleş kd_oku(d,i,0,1) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eğer değil gpt_mi(m) veya oku_le32(m,454)!=1 { ver hata("KEMGU MBR"); }
+        değişken j: tam32=462;
+        iken j<510 { eğer oku_u8(m,j)!=0 {ver hata("KEMGU hibrit MBR");} j=j+1; }
+    } }
+    eşleş kd_oku(d,i,1,1) { hata(e)=>{ver hata(e);} tamam(ana)=>{
+        eşleş gpt_konum(ana,kap) { hata(e)=>{ver hata(e);} tamam(k)=>{
+            eğer oku_le64(ana,32)!=kap-1 veya oku_le32(ana,8)!=65536 veya oku_le32(ana,12)!=92 { ver hata("KEMGU GPT konumu"); }
+            eşleş kd_oku(d,i,kap-1,1) { hata(e)=>{ver hata(e);} tamam(son)=>{
+                eşleş gpt_yedek_konum(ana,son,k) { hata(e)=>{ver hata(e);} tamam(y)=>{
+                    eşleş kd_oku(d,i,y.lba,y.sektor) { hata(e)=>{ver hata(e);} tamam(yt)=>{
+                        eşleş kd_oku(d,i,k.lba,k.sektor) { hata(e)=>{ver hata(e);} tamam(t)=>{
+                            eğer değil gpt_girdiler_esit(k,t,yt) { ver hata("KEMGU GPT kopyalari"); }
+                            eşleş gpt_kimlikli(k,t) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+                                eşleş kd_oku(d,i,p.bas,1) { hata(e)=>{ver hata(e);} tamam(h)=>{
+                                    ver kemgu_kimlik(ana,xs,h,p);
+                                } }
+                            } }
+                        } }
+                    } }
+                } }
+            } }
+        } }
+    } }
+}
+
+işlev kd_kemgu_bagla(d: &değişken KabukDisk,i: tam32,p: DiskBolumu,tur: metin,no: tam32) -> sonuç<mantıksal,metin> {
+    eşleş kd_kemgu_dogrula(d,i,p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        eşleş kd_fat32_kur(d,i,v,tur,no,"") { hata(e)=>{ver hata(e);} tamam(ok)=>{
+            eğer değil ok { ver hata("KEMGU FAT32 gecersiz"); }
+        } }
+        değişken j: tam32=dizi_boyut(d.baglar)-1;
+        değişken k: KabukBag=dizi_al(d.baglar,j);
+        değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+        a.izin=YazmaAlani {bar:a.bar,no:bd_port(&a),ilk:v.bas,son:v.bas+v.adet-1};
+        değişken r: sonuç<mantıksal,metin> = kd_gunluk_ac(&değişken a,&değişken k);
+        eşleş r {
+            hata(e)=>{a.izin=yazma_kapali(); k.kesik=doğru;}
+            tamam(x)=>{
+                eğer k.gunluk { k.yazilabilir=doğru; bm_yaz(metin_birlestir("KEMGU BAGLI ",k.kayit.ad)); }
+                değilse { a.izin=yazma_kapali(); r=hata("KEMGU gunluk yok"); }
+            }
+        }
+        dizi_yaz(d.aygitlar,i,a);
+        dizi_yaz(d.baglar,j,k);
+        ver r;
+    } }
+}

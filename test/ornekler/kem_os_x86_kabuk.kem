@@ -1,3 +1,4 @@
+kullan drivers::disk::kemgu_kimlik::{ kemgu_turu, kemgu_kimlik };
 kullan drivers::kripto::gizli_defter::{ gd_baslik };
 // Önce mevcut ve küçük modülleri, ardından daha geniş bağımlılıkları al.
 kullan drivers::fs::yedek_takvim::{ YedekTakvim, yedek_takvim_coz, yedek_takvim_bayt };
@@ -510,7 +511,7 @@ işlev kd_fk_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,met
                 için p: ps {
                     değişken k: BagBolum=BagBolum {aygit:tur,aygit_no:no,bolum_no:p.no,lba:p.bas,seri:0,esp:yanlış};
                     değişken ad: metin=bag_ad(k);
-                    eğer bm_esit(ad,src) veya bm_esit(ad,metin_birlestir("/diskler/",src)) { ver kd_fk_kur(d,i,p,k,hedef); }
+                    eğer bm_esit(ad,src) veya bm_esit(ad,metin_birlestir("/diskler/",src)) { eğer kemgu_turu(p.tur) { ver hata("KEMGU yalniz dogrulanmis bag"); } ver kd_fk_kur(d,i,p,k,hedef); }
                 }
             } }
         }
@@ -518,9 +519,10 @@ işlev kd_fk_bagla(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,met
     }
     ver hata("FAT12/16 aygiti bulunamadi");
 }
-çıplak işlev kd_bolum_veri(d: &değişken KabukDisk,i: tam32,bolum: DiskBolumu) -> sonuç<DiskBolumu,metin> {
+işlev kd_bolum_veri(d: &değişken KabukDisk,i: tam32,bolum: DiskBolumu) -> sonuç<DiskBolumu,metin> {
     değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
     değişken p: DiskBolumu=bolum;
+    eğer kemgu_turu(p.tur) { ver hata("KEMGU yalniz dogrulanmis bag"); }
     eğer sifre_ortak(a.sifreler,p.bas,p.adet) { p.adet=p.adet-1; }
     değilse eğer sifre_turu(p.tur) veya sifre_veri_turu(p.tur) { ver hata("sifreli bolum kilitli"); }
     ver tamam(p);
@@ -597,6 +599,7 @@ işlev kd_bolumler(d: &değişken KabukDisk,indeks: tam32) -> sonuç<Dizi<DiskBo
     } }
 }
 işlev kd_bolum_ekle(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,tur: metin,no: tam32) -> sonuç<mantıksal,metin> {
+    eğer kemgu_turu(p.tur) { ver kd_kemgu_bagla(d,indeks,p,tur,no); }
     eğer sifre_turu(p.tur) veya sifre_veri_turu(p.tur) { ver tamam(yanlış); }
     ver kd_fat32_kur(d,indeks,p,tur,no,"");
 }
@@ -999,6 +1002,9 @@ işlev kd_bagla_bas(d: &değişken KabukDisk,ilk: tam32) -> sonuç<mantıksal,me
             // reddi nedeni açıkça gösterir; tek bölüm asla yazılabilir varsayılmaz.
         } değilse {
             d.uyari="UYARI acilis bolumu belirsiz; tum bolumler salt okunur";
+            için b: d.baglar {
+                eğer b.yazilabilir ve kemgu_turu(b.bolum.tur) { d.uyari="UYARI acilis belirsiz; yalniz KEMGU yazilabilir"; }
+            }
             bm_yaz(d.uyari);
         }
     }
