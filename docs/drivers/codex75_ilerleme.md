@@ -86,3 +86,18 @@ deseni değiştirmeden build altında boş GPT/FAT32 NVMe imajı taktım.
 sıfır yasak satır, dört açık atlama. Mutasyon denetiminde RAMDISK
 satırını silen ve PANIK: ekleyen kopyalar ayrı ayrı reddedildi.
 İki konukta da 32 tur, 33 örnek, 128 kapanış, düzeltilmiş eğim 0.
+
+Seçici 10 · 490b2d18 · 5 kapı · rc=0.
+
+## D11 · Türkçe Q
+
+USB boot raporu hid_set1 ile tarama koduna çevriliyor, karakteri iki
+yolda da drivers/ps2/klavye_tr.kem seçiyor. Yeni tablo gerekmedi.
+Klavye16 içinde her tuşun basma ve bırakma olayı QMP input-send-event
+ile gönderiliyor. Dikey çizginin komut borusu olarak yorumlanmasını
+önlemek için oku x ve echo $x kullanıldı. Aygıt seçimi konuk belleğinden,
+tam UTF-8 yankı seriden ve tüm ekran Python PSF modeliyle ölçüldü.
+Mutasyon denetiminde geçici KL_TR_DUZ hücresi ğ yerine g verdi.
+C ve self için ayrı derlenen imajlarda PS/2 ve USB dördü de güşıöç
+çıktısını reddetti. Normal imajda iki yol da ğüşıöç ĞÜŞİÖÇ iİıI
+ve on AltGr işaretini doğru verdi.

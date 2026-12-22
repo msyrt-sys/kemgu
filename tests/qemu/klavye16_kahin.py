@@ -31,6 +31,50 @@ def pcap_led(dosya):
     return ledler
 
 
+def turkce_q(c, tur):
+    # Dikey çizgiyi boru olarak yorumlamadan ham satırı oku.
+    usb = int.from_bytes(c.mem(c.symbols['kl_hid_indeksi'], 4), 'little', signed=True) >= 0
+    assert usb == (tur == 'usb')
+    once = c.sayi('kl_rapor_sayisi')
+
+    def yaz_tuslari(adlar, degistirici=None):
+        if degistirici:
+            c.key(degistirici, True)
+        for ad in adlar.split():
+            c.key(ad, True)
+            c.key(ad, False)
+        if degistirici:
+            c.key(degistirici, False)
+
+    yaz_tuslari('o k u spc x ret')
+    satir(c, 'OKU HAZIR')
+    yaz_tuslari('bracket_left bracket_right semicolon i comma dot spc')
+    yaz_tuslari('bracket_left bracket_right semicolon apostrophe comma dot', 'shift')
+    yaz_tuslari('spc apostrophe')
+    yaz_tuslari('apostrophe', 'shift')
+    yaz_tuslari('i')
+    yaz_tuslari('i', 'shift')
+    yaz_tuslari('spc')
+    yaz_tuslari('q e 7 0 8 9 minus equal bracket_right 3', 'alt_r')
+    yaz_tuslari('ret')
+    ilk = b'OKU HAZIR\nKABUK_HAZIR\n'
+    wait_for(c.p, lambda: c.output() == c.expected+ilk)
+    c.expected += ilk
+    c.akis += '> oku x\n'+ilk.decode()
+    yaz_tuslari('e c h o spc')
+    yaz_tuslari('4', 'alt_r')
+    yaz_tuslari('x ret')
+    metin = r'ğüşıöç ĞÜŞİÖÇ iİıI @€{}[]\|~#'
+    son = (metin+'\nKABUK_HAZIR\n').encode()
+    wait_for(c.p, lambda: c.output()[len(c.expected):].endswith(b'KABUK_HAZIR\n'))
+    assert c.output() == c.expected+son, (tur, c.output()[-180:].decode(errors='replace'))
+    assert (c.sayi('kl_rapor_sayisi') > once) == usb
+    c.expected += son
+    c.akis += "> echo $x\n"+son.decode()
+    c.screen()
+    print('H5 Türkçe Q', tur, 'seri ve piksel OK', metin, flush=True)
+
+
 def duzen(c):
     c.run('duzen us')
     yaz(c, 'echo ')
@@ -268,6 +312,10 @@ def kos(w, tur, bolum=None):
     usb, nvme, sata = imajlar(w, dosyalar)
     with boot(w, usb[0], nvme, sata, klavye=tur, klavye_izi=True) as (q, p, seri):
         c = SurecConsole(w, q, p, seri)
+        if bolum in (None, 'tr-q'):
+            turkce_q(c, tur)
+            if bolum:
+                return
         c.input('donanim')
         satir(c, '8042 oztest port1 port2 85 0 0')
         # Donanım raporunun uzunluğu makinedeki PCI listesine bağlı.
@@ -285,7 +333,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('dizin', type=Path)
     parser.add_argument('--aygit', choices=('ps2', 'usb'))
-    parser.add_argument('--senaryo', choices=('duzen', 'duzen-f', 'kilit', 'ozel', 'kes', 'tasma'))
+    parser.add_argument('--senaryo', choices=('tr-q', 'duzen', 'duzen-f', 'kilit', 'ozel', 'kes', 'tasma'))
     args = parser.parse_args()
     for aygit in ([args.aygit] if args.aygit else ['ps2', 'usb']):
         kos(args.dizin.resolve(), aygit, args.senaryo)
