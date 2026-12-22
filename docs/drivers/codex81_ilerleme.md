@@ -82,3 +82,40 @@ iki BELGE15 turu, atlama yok. MOD-003 → MOD-013 ve T041 satırı 4 → 3
 değişiklikleri ayrı ayrı reddedildi. Geri yüklemede kök dil ve kayıt
 kapıları geçti. Altı hatalı hedefin -j2 ile ayrı tekrarı 23.43.38'de
 başladı. Taslak PR kullanıcı talimatıyla ek havuzun ardından açılır.
+
+## Ek havuz · Terimler ve editör
+
+23.55–00.04. Sözlük, tüm kuralların dizini ve sekiz ders için bağlantı
+önerileri dil dizininde. Kitap dosyaları ve Tree-sitter grameri değişmedi.
+Kaynak düzeyindeki karşılaştırma 22 farkı listeliyor. İkili işleç
+kümeleri ve sırası aynı. Tree-sitter ayrıştırıcısı üretilmedi.
+
+- make test_secili TABAN=68f36357 rc 0, 435 sn, iki BELGE15 turu.
+  İlk editör denetimiyle seçici aynı günlük adını kullandığından editör
+  denetimi ayrıca ayrı günlüğe alındı. make calistir_editor_gramer
+  19 test, rc 0. Bu testlerin sözcük karşılaştırması 3174 kaynakta
+  2187957 öğe, fark yok.
+- EBNF çarpmada yüzde yerine artı, dizinde BEL-003 yerine BEL-103,
+  editör raporunda eksik yerine var, SOZ-002 yerine SOZ-202 ve
+  P082 satır 2 yerine 3 değişikliklerinin her biri rc 1 verdi.
+  Dizinin ilk değiştirme denemesi iki eşleşme saptayıp yazmadan durdu.
+  Satır başı ile tek eşleşme sağlandı. Değişiklikler geri alındı.
+- Son kök dil, kayıt, yüzey ve üretim denetimleri geçti. Raporla make
+  veritabanının karşılaştırmasında 310 kök hedefin hiçbiri eksik değil.
+  Fazladan kaydedilen hedef calistir_uart_merhaba_bare_metal.
+
+## Teslim kontrolü · 23 Aralık 00.07 TSİ
+
+23.43.38–00.07.25 arasında yalnız hatalı altı hedef make -j2
+--output-sync=target -k ile yeniden çalıştı. Beşi geçti. ARM ağı,
+iki PS/2 ve iki süreç hedefi yeşil. Disk C turunda bu defa
+guckes_kahin.py:118 beklemesi 15 sn içinde tamamlanmadı. KEMGU turu
+rc 0. Komut rc 2, düşük RAM nedeniyle 5 üst bellek atlaması.
+İlk koşumun tuş beklemesi ile bu zaman aşımının kök nedeni doğrulanmadı.
+Tam takım ikinci kez çalıştırılmadı.
+
+Son fetch sonrasında origin/main hâlâ 98898afc. 1b4e48dd görev
+commit'inden itibaren 19 yolun tamamı KAPSAM içinde, git diff --check
+temiz. Görev dosyasına dokunulmadı. origin/main ile doğrudan fark
+1204 yol. Bunların 1187'si görev geldiğinde zaten farklıydı.
+Makefile ve üretilen yüzey haritası iki kümede de var.

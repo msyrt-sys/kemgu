@@ -16,6 +16,8 @@ Boş çıktı bloğu sessiz sonlanma demektir.
 [Eşzamanlılık](#dt-es-001) · [Çalışma zamanı](#dt-cal-001) ·
 [Yerleşikler](#dt-yer-001) · [Açık kararlar](#kararlar)
 
+[Terimler, kural dizini ve kitap bağlantıları](dizin.md) · [Uyumluluk taslağı](#uyumluluk)
+
 ## Önceki belgelerin durumu
 
 | Belge | 1.0 için işlevi |

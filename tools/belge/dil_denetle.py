@@ -7,6 +7,7 @@ import tempfile
 from urllib.parse import unquote
 
 import dil_uret
+from dil_editor import RAPOR, karsilastir
 from ornek_denetle import KOD, Ornek, calistir, dene
 
 DIZIN = dil_uret.DIZIN
@@ -156,7 +157,14 @@ def denetle():
     anahtarlar = dict(dil_uret.anahtarlar())
     ebnf = dil_uret.oku(DIZIN / "gramer.md")
     gramer(ebnf, anahtarlar)
-    sozcukler(anahtarlar, oncelikler(ebnf))
+    katlar = oncelikler(ebnf)
+    sozcukler(anahtarlar, katlar)
+    if karsilastir(ebnf, katlar) != dil_uret.oku(RAPOR):
+        raise ValueError("Editör karşılaştırması bayat. dil_editor.py --yaz ile yenileyin.")
+    dizin = dil_uret.oku(DIZIN / "dizin.md")
+    liste = re.findall(rf"^\| \[({KIMLIK})\]", dizin, re.M)
+    if list(kurallar) != liste:
+        raise ValueError("Kural dizini eksik veya sırası yanlış")
     hatalar = []
     sayi = 0
     for kimlik, ornekler in kurallar.items():

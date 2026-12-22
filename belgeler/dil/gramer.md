@@ -7,6 +7,8 @@ küme ayracı sıfır ya da daha çok yinelemeyi gösterir. Soru işaretleri
 arasındaki açıklama tarayıcıya veya bağlama başvurur. Önce sözcükler
 ayrılır. Tip kapanışında `>>` iki kez `>` olabilir.
 
+[Tree-sitter taslağındaki farklar](editor.md)
+
 ## Dosya ve bildirim
 
 ```ebnf
