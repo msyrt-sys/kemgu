@@ -5355,10 +5355,28 @@ küresel değişken kd_dayanim_aralik: tam64=0;
 küresel değişken kd_dayanim_sonraki: tam64=0;
 
 işlev kd_dayanim(arg: metin) -> sonuç<mantıksal,metin> {
+    eğer bm_esit(arg,"klavye") {
+        // Fiziksel klavyenin durumunu değiştirmeden set 1 tablosunu kullan.
+        değişken tr: KlavyeDurumu=klavye_yeni();
+        değişken kodlar: Dizi<tam32> = [23,26,27,39,51,52];
+        değişken satir: metin="TR-Q";
+        için k: kodlar {
+            eşleş klavye_ham_bayt(&değişken tr,k) {
+                hiç=>{ver hata("klavye tablosu");}
+                değer(o)=>{satir=kd_tamsayi(satir,o.unicode olarak tam64);}
+            }
+            klavye_ham_bayt(&değişken tr,k+128);
+        }
+        ekran_cift_yaz(satir); ver tamam(doğru);
+    }
     değişken sn: tam64=kd_sayi_arg(arg);
     eğer bm_esit(arg,"dur") { sn=0; }
-    değilse eğer sn<1 veya sn>86400 { ver hata("dayanim <1-86400> veya dayanim dur"); }
+    değilse eğer değil bm_esit(arg,"disk") ve (sn<1 veya sn>86400) { ver hata("dayanim <1-86400> veya dayanim dur"); }
     güvensiz {
+        eğer bm_esit(arg,"disk") {
+            ekran_cift_yaz(kd_tamsayi(kd_tamsayi("YAZMA ic usb",bd_ic_yazma),bd_usb_yazma));
+            ver tamam(doğru);
+        }
         kd_dayanim_aralik=sn*100;
         kd_dayanim_sonraki=kem_tik_oku()+kd_dayanim_aralik;
     }
@@ -10372,7 +10390,7 @@ işlev kd_ag_kur_kaynak(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
 
 işlev kd_kur_dma_yaz(a: &değişken BlokDonanim,lba: tam64,adet: tam32,adres: tam64) -> sonuç<mantıksal,metin> {
     eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet,adres,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eşleş bd_sur(a) {
+    eşleş bd_sur_sinirli(a,0,doğru) {
         hata(e)=>{ver hata(metin_birlestir("kur: hedefe yazilamadi (salt okunur veya G/C hatasi): ",e));}
         tamam(v)=>{ver tamam(v);}
     }

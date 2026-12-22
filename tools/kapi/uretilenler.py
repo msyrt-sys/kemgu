@@ -37,7 +37,16 @@ def envanter(liste=LISTE):
 def yerel_uret(dizin, komut, hedefler, oncekiler):
     # Eski üreticiler sabit göreli yollara yazar. Denetim sırasında izlenen
     # dosyalara hiç yazmamak için kaynakları ayrı bir köke kopyala.
-    for yol in {Path(komut[0])}.union(*hedefler.values()):
+    girdiler = {Path(komut[0])}
+    for yol in set().union(*hedefler.values()):
+        if "*" in yol.name:
+            eslesen = {p.relative_to(KOK) for p in KOK.glob(yol.as_posix()) if p.is_file()}
+            if not eslesen:
+                raise ValueError(f"Üretim girdisi bulunamadı {yol}")
+            girdiler.update(eslesen)
+        else:
+            girdiler.add(yol)
+    for yol in girdiler:
         (dizin / yol).parent.mkdir(parents=True, exist_ok=True)
         # Bir türev başka bir üreticinin girdisiyse bayat kopyayı kullanma.
         if yol in oncekiler:

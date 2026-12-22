@@ -5769,3 +5769,8 @@
   clang/opt doğrular; C'nin satır taraması terminator'suz bloğu arıyordu, clang aynı hatayı veriyor).
   ÇALIŞMA ZAMANI: `dosya_ac("-", ..)` standart akıştır (okumada stdin, yazmada stdout; ikili kip; kapatma akışı kapatmaz,
   stdout'u boşaltır), `dosya_oku("-")` stdin'i sonuna kadar okur. LSP'nin de önkoşulu.
+- 2026-12-22 DALGA 79 (H1 kara kutu kâhinleri) birleştirildi: LSP 55 senaryo, gerçek zaman 118 tanı satırı, komut satırı 48
+  senaryo, altın dosya aracı, tohum aracı + C bağımlılık envanteri (1054 kayıt). GERÇEK ZAMAN TAMAM: self 118/118 (kapı artık iki
+  derleyiciyi de koşar). Komut satırı farkı 44 → 29 (`fark.tsv`; IR içeren satırlarda karma izlenmez). LSP self 0/55 (sıradaki iş).
+  Bulgular: C79-006 (LSP yeniden adlandırma anahtar sözcüğü değiştiriyor: tanımın kendi adında konum [0,3)), C79-010
+  (`--tip-atla` ile tanımsız ad: C ret, self IR), C79-007 (RT005 32 çağrı sınırı iki derleyicide de görünmüyor).

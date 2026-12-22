@@ -1,0 +1,153 @@
+--- a/README.md
++++ b/README.md
+@@ -342,38 +342,32 @@
+
+ ---
+
+-## Kurulum (Windows + MSYS2)
+-
+-KEMGU şu anda Windows üzerinde geliştiriliyor. Linux/macOS portu yol haritada
+-(Makefile zaten platform tespiti yapıyor).
+-
+-### Gerekli paketler
++## Kurulum
++
++Linux ARM64, Linux x86_64 ve Windows paketleri ile QEMU adımlarını
++[kurulum kılavuzunda](belgeler/KURULUM.md) bulabilirsin.
++[İlk programı](belgeler/kitap/01-baslangic.md) iki derleyiciyle sınamak
++için depo kökünde şu komutları çalıştır.
++
++### Linux
+
+ ```bash
+-# MSYS2 kurulumundan sonra (https://www.msys2.org/):
+-
+-# UCRT64 — prod GCC derleyici + GNU Make
+-pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make
+-
+-# Clang64 — ASan/UBSan testleri için
+-pacman -S mingw-w64-clang-x86_64-clang
+-
+-# Cross-compile (ARM64 doğrulama) ve LLVM araçları
+-pacman -S mingw-w64-clang-x86_64-llvm
+-```
+-
+-### PATH
+-
+-Her shell oturumunda iki MSYS2 dağıtımı PATH'te olmalı:
++make
++make build/codegen build/kdl_runtime.o
++make calistir_kitap
++```
++
++### Windows · MSYS2 UCRT64
+
+ ```bash
+-# Git Bash / MSYS shell
+-export PATH=/c/msys64/clang64/bin:/c/msys64/ucrt64/bin:$PATH
+-```
+-
+-> Neden iki tane? UCRT64 GCC ASan runtime'ı içermez. Clang64 testler için,
+-> UCRT64 prod ikilisi için kullanılır. Ayrıntı: [`CLAUDE.md`](CLAUDE.md) —
+-> "Win11 26200 — ASan / Dr. Memory Notu".
++pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make \
++  mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-compiler-rt file
++export PATH=/clang64/bin:/ucrt64/bin:$PATH
++export PYTHONUTF8=1
++mingw32-make
++mingw32-make build/codegen.exe build/kdl_runtime.o
++mingw32-make calistir_kitap
++```
+
+ ### Windows PowerShell / CMD
+
+@@ -419,29 +413,16 @@
+ ExecutionPolicy değiştirmek istemiyorsanız `build.bat` her zaman çalışır
+ (CMD wrapper, policy gerektirmez).
+
+-### Linux / macOS (deneysel)
+-
+-Makefile platform tespiti var; standart `gcc` + `clang` + `make` ile derlenir.
+-ASan testleri Linux'ta GCC ile de çalışır; macOS'ta Xcode Clang gerekli.
+-
+----
+-
+-## İlk Derleyişin
++## İlk derleme
++
++[Dil kitabındaki programı](belgeler/kitap/01-baslangic.md)
++`build/merhaba.kem` olarak kaydet. Windows'ta `build/kemgu.exe` kullan.
+
+ ```bash
+-# 1. Derleyiciyi derle.
+-mingw32-make                         # build/kemgu.exe oluşur
+-
+-# 2. Bir kaynak dosya yaz.
+-echo 'işlev main() -> tam32 { ver 42; }' > merhaba.kem
+-
+-# 3. Tip kontrolünden geçir (en hızlı geri bildirim — varsayılan mod).
+-./build/kemgu.exe --check merhaba.kem
+-# → OK: merhaba.kem — tip kontrolu basarili.
+-
+-# 4. LLVM IR üret + native ikiliye dönüştür.
+-./build/kemgu.exe --llvm merhaba.kem | clang -x ir - -o merhaba.exe
+-./merhaba.exe; echo $?               # → 42
++build/kemgu --check build/merhaba.kem
++build/kemgu --llvm build/merhaba.kem > build/merhaba.ll
++clang build/merhaba.ll build/kdl_runtime.o -o build/merhaba.exe
++build/merhaba.exe
+ ```
+
+ Çalıştırma modları:
+@@ -462,31 +443,17 @@
+
+ ---
+
+-## Test Paketini Çalıştırma
++## Test paketini çalıştırma
++
++Linux'ta ölçümlü tam takım için `make -j10 --output-sync=target test_tumu_olcum`,
++Windows'ta `mingw32-make -k -j4 --output-sync=target test_tumu` kullan.
++Tek başına bir kapıyı çalıştırmak için Linux örnekleri aşağıda.
+
+ ```bash
+-mingw32-make test_tumu
+-```
+-
+-Bu komut bütün modülleri ve örnek programları (snapshot + fuzz dahil) çalıştırır.
+-Tek bir modülü çalıştırmak istersen (gözlenen sayılar):
+-
+-```bash
+-mingw32-make calistir_lexer_test           # 103/103
+-mingw32-make calistir_parser_test          # 107/107
+-mingw32-make calistir_tip_kontrol_test     # 174/174
+-mingw32-make calistir_linear_test          # 57/57
+-mingw32-make calistir_capability_test      # 40/40
+-mingw32-make calistir_llvm_test            # 205/205  (derle + çalıştır + exit kodu)
+-mingw32-make calistir_stdlib_check         # saf-KEMGU stdlib --check
+-mingw32-make calistir_arm64_test           # bare-metal ELF cross-compile
+-mingw32-make calistir_fuzz_test            # 10.000 iter
+-mingw32-make calistir_fuzz_advanced        # 4 mod × 5.000 iter
+-mingw32-make calistir_drf_lean_proof       # Lean 4 ispatı (lake build)
+-```
+-
+-Bellek alan modüller AddressSanitizer + UBSan ile derlenir; herhangi bir test
+-sızıntıyla biterse `ERROR: AddressSanitizer: ...` çıkar ve adım onaylanmaz.
++make calistir_kitap
++make calistir_kurulum
++make calistir_kurulum_qemu
++```
+
+ ---
+
+@@ -600,6 +567,10 @@
+
+ | Belge | İçerik |
+ |-------|--------|
++| [Kurulum](belgeler/KURULUM.md) | Paketler, derleme, kabuk ve masaüstü |
++| [Dil kitabı](belgeler/kitap/01-baslangic.md) | Örnekler ve çözümlü alıştırmalar |
++| [Tanı dizini](belgeler/kitap/tani-dizini.md) | Derleyici iletileri ve ilgili dersler |
++| [1.0 sürüm notları](belgeler/SURUM_NOTLARI_1.0.md) | Taslak ve uyumluluk sözü |
+ | [`belgeler/KILAVUZ.md`](belgeler/KILAVUZ.md) | Dil rehberi — tipler, kontrol akışı, bölge, lineer, generic, modül |
+ | [`belgeler/MIMARI.md`](belgeler/MIMARI.md) | Derleyici iç yapısı — Lexer → LLVM IR |
+ | [`belgeler/BASLAMAK.md`](belgeler/BASLAMAK.md) | Yeni geliştirici onboarding'i |

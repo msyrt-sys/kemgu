@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from statistics import median
 
-from acilis_karar import sessizi_bekle
+from sure_takimi import kaydet
 from acilis_suresi import olc
 
 
@@ -22,7 +22,6 @@ if __name__ == '__main__':
     p.add_argument('--esik', type=float, default=420)
     a = p.parse_args()
     konuk, cekisme = olcum(a.dizin.resolve(), a.tekrar)
-    if konuk >= a.esik and cekisme:
-        sessizi_bekle(1200)
-        konuk, _ = olcum(a.dizin.resolve(), a.tekrar)
-    assert konuk < a.esik, f'konuk medyanı {konuk:.1f} ms, hedef < {a.esik:.1f} ms'
+    if not cekisme:
+        assert konuk < a.esik, f'konuk medyanı {konuk:.1f} ms, hedef < {a.esik:.1f} ms'
+    kaydet('calistir_dalga27_acilis', f'çekişme={cekisme}' if cekisme else '', f'{konuk:.1f} ms')

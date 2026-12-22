@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f(x: Dizi<tam32>) -> tam32 {
+    için y: x { ver y; } ver 0;
+}

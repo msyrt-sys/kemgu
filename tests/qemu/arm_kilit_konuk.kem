@@ -92,12 +92,15 @@ işlev main() -> tam32 {
     }
     kas_yayin(k + 88, 1);
     kak_isci(alan, k);
-    // Her evrenin kendi bekleme süresi var. Bütün açılışın üst sınırını host ölçer.
+    // Başka bir çekirdek bilet tüketmeye devam ettikçe durma saatini yenile.
+    değişken ilerleme: tam64 = kas_edin(k + 64);
     bas = kgic_sayac();
     i = 1;
     iken i < n {
         iken kas_edin(alan + i * KAS_KAYIT + 264) != 0 {
             kak_deney_bsp_bekle();
+            değişken yeni: tam64 = kas_edin(k + 64);
+            eğer yeni > ilerleme { ilerleme = yeni; bas = kgic_sayac(); }
             eğer kgic_sayac() - bas > 12 * kz_cntfrq() { uart_satir("ARM KILIT ZAMAN HATA"); ver 1; }
         }
         i = i + 1;
