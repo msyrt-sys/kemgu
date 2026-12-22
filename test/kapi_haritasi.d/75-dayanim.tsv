@@ -7,3 +7,6 @@ tools/g6/dayanim.py	calistir_g6_gunluk
 tools/g6/dayanim_istemci.py	calistir_g6_gunluk
 tools/g6/seri_satir.py	calistir_g6_gunluk
 tests/drivers/uart/dayanim_test.py	calistir_g6_gunluk
+tools/g6/kapi_beklenen.tsv	calistir_g6_gunluk
+tools/g6/kapi_denetle.py	calistir_g6_gunluk
+tests/drivers/uart/kapi75_test.py	calistir_g6_gunluk

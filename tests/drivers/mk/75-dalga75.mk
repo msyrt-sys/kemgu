@@ -12,4 +12,5 @@ test_tumu: calistir_g6_gunluk
 kapi_sinifi_diger: calistir_g6_gunluk
 calistir_g6_gunluk: | $(BUILD)
 	@python3 -B -X utf8 tests/drivers/uart/dayanim_test.py
+	@python3 -B -X utf8 tests/drivers/uart/kapi75_test.py
 endif

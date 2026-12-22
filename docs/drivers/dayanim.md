@@ -72,3 +72,13 @@ ayrı bir test istemcisidir. Üç parametre de zorunludur. Sunucuda
 son kapanış sayacından başlangıç değeri çıkarılarak bulunan farkla
 karşılaştırın. Seri kayıt tek başına yankının içeriğini kanıtlamaz.
 Fiziksel cihaz için 24 saatlik kabul kanıtı ayrıca toplanmalıdır.
+
+## PXE açılışı
+
+`python3 tools/g6/kapi_denetle.py günlük` tek açılışın ham seri veya SOL
+JSONL kaydını okur. `--qemu` seçeneği G6'ya özgü dört kuralı sayarak
+atlar. AHCI portu 0, NVMe kesme yolu, yazılabilir RAM diski ve kabuk
+her iki ortamda da aranır. Yasak desenler bütün kayıtta aranır.
+Açılış kaydını kasıtlı hatalı kabuk komutlarından önce sonlandırın.
+Çıkış kodları başarı için 0, eksik veya yasak satır için 1, biçim
+veya okuma sorunu için 2'dir.

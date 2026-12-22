@@ -65,3 +65,13 @@ Kesintiden kalan sekiz birim testi ve araçları inceledim. SOL parçaları,
 ham seri, her iki yığında artış, tepe, ısınma, saat ve TCP gerilemesi,
 eksik satır, zorunlu argümanlar ve doğru/eksik yerel yankı sınandı.
 Mutasyon denetimi son satırın LF koşulunu kaldırınca test_yarim kırmızı.
+
+Seçici 8 · 19312e7a · 6 kapı · rc=0.
+
+## C9 · G6 açılış kaydı
+
+Sekiz beklenen desen ve bir yasak desen. QEMU'da NVMe ve AHCI port
+0 da gözlendi, dört donanım kuralı G6'ya özgü. Ham seri ve parçalı
+SOL ile dört yeni test geçti. Her zorunlu satır tek tek çıkarıldı,
+beş yasak ifade ayrı ayrı sınandı. Mutasyon denetiminde yasak satır
+kaydını kapatınca test_yasak kırmızı oldu.
