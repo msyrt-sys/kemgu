@@ -151,3 +151,21 @@ derleyici de 135 kapanış ve 32 tur doğruladı. İki USB geçişi geçti.
 22.12 10.28, güncel origin/main c7003b90 ile git merge origin/main
 çalıştırıldı. Dal zaten günceldi. İkinci ve son takım için
 `make -j10 --output-sync=target test_tumu_olcum` kullanılıyor.
+
+22.12 11.24.44–12.19.34, bdc19fd4, 54 dk 49 sn, rc=0. Zaman
+raporunda 273 kapı, kapılar tablosunda 274 sıfır kod ve 19 şemsiye.
+Eksik ya da hatalı kapı yok. Ara takımın 20 eksik kapısı ve
+calistir_kem_os_arm geçti. Yeni geçici dizin 0. Koşucu birim
+testlerinde skipped=1, H5 kapılarında atlama yok.
+
+- Kısa kapı 65,29 sn. C 135 ve self 138 kapanış, 32 tur, 33 örnek,
+  hata 0. Çekirdek tepeleri 1633056 ve 1698672 bayt. Düzeltilmiş
+  eğimler 0. İki USB geçişi ve dört Türkçe Q seri ve piksel deneyi geçti.
+- Kilit beklerken ana dala #510 girdi. Takım bitince b7a52a0a ile
+  ikinci birleşim 5ee1bc02. İki üretilmiş harita yeniden üretildi.
+  A dosyaları ana dalla aynı. Kök Makefile seçimi tam takıma
+  götürdüğü için üçüncü tam takım çalıştırılmadı.
+- Birleşim sonrası kayıt, yüzey, kapsam, bütçe, seçici, x86 ve
+  ARM yığın kapıları, H5 kısa ve G6 günlük kapıları rc=0. C 132
+  ve self 166 kapanış, iki USB geçişi, dört ortak açılış işareti,
+  G6'ya özgü dört kuralın sayılı atlaması, 13 günlük testi geçti.
