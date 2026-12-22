@@ -15,6 +15,7 @@ from dalga12_imaj import DATA, gpt
 from ramdisk import oku
 from kapi_denetle import denetle as kapi_denetle
 from bekle import bekle
+from usb_hub_kahin import hmp_agaci
 from dayanim_ag import istemci
 from dayanim_olcut import KISA, cozumle, denetle
 from surec_elf import derle as elf
@@ -135,6 +136,35 @@ class Kayit(SeriKosucu):
         self.bekle(b'\n', 5)
 
 
+def klavye_turu(s, m):
+    # Önce QEMU ağacındaki portu, ardından konuğun seçimini doğrula.
+    q = m.q
+
+    def secim(tak):
+        bekle('Hub 1.1 klavye', lambda: hmp_agaci(q).get((1, 1)),
+              lambda sinif: sinif == (3 if tak else None))
+        bekle('Konuk HID seçimi', lambda: m.sayi('kl_hid_indeksi', 4),
+              lambda indeks: (indeks < 0x80000000) == tak)
+
+    secim(True)
+    q.call('device_del', {'id': 'ilk'})
+    secim(False)
+    cevap(s, 'echo ayrildi', b'\nayrildi\n')
+    q.call('device_add', {'driver': 'usb-kbd', 'id': 'ikinci', 'bus': 'x.0', 'port': '1.1'})
+    secim(True)
+    # Yeni aygıttan gelen basma ve bırakma raporları tüketilmeden
+    # sonraki tuşu gönderme. Seri komut yolunu burada kullanma.
+    for ad in ('e', 'c', 'h', 'o', 'spc', 'u', 's', 'b', 'ret'):
+        for bas in (True, False):
+            once = m.sayi('kl_rapor_sayisi')
+            q.call('input-send-event', {'events': [dict(type='key', data=dict(
+                down=bas, key=dict(type='qcode', data=ad)))]})
+            bekle('USB raporu '+ad, lambda: m.sayi('kl_rapor_sayisi') > once, aralik=.002)
+    veri = s.bekle(sure=15)
+    assert b'usb' in veri.splitlines() and b'HATA' not in veri, veri[-240:]
+    print('H5 USB çıkar-tak ve ilk yankı OK', flush=True)
+
+
 def yuk(s, m, sure):
     q = m.q
     ag = q.call('human-monitor-command', {'command-line': 'info usernet'})
@@ -152,6 +182,8 @@ def yuk(s, m, sure):
                 if islem.done():
                     islem.result()
                     raise ValueError('istemci erken durdu')
+                if i == 1:
+                    klavye_turu(s, m)
                 tur(s, i)
                 s.sonraki()
                 i += 1
@@ -201,7 +233,9 @@ def deney(w, c, sure):
     gpt(w/'nvme.img', [(w/'bos.fat', 0, DATA)])
     a = pxe(w, w/'tftp') + ['-no-reboot',
         '-drive', f'if=none,file={w}/nvme.img,format=raw,id=n',
-        '-device', 'nvme,drive=n,serial=K75']
+        '-device', 'nvme,drive=n,serial=K75',
+        '-device', 'usb-hub,id=hub,bus=x.0,port=1,ports=4,port-power=on',
+        '-device', 'usb-kbd,id=ilk,bus=x.0,port=1.1']
     a[a.index('-netdev')+1] += ',hostfwd=tcp:127.0.0.1:0-:9001'
     with qemu_pty(w, a) as (_, q, h), Kayit(h) as s:
         q.call('cont')

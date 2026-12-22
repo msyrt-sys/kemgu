@@ -82,3 +82,10 @@ her iki ortamda da aranır. Yasak desenler bütün kayıtta aranır.
 Açılış kaydını kasıtlı hatalı kabuk komutlarından önce sonlandırın.
 Çıkış kodları başarı için 0, eksik veya yasak satır için 1, biçim
 veya okuma sorunu için 2'dir.
+
+## USB klavye geçişi
+
+İkinci turda QEMU'nun 1.1 portundaki klavye çıkarılıp yeniden takılır.
+Kâhin, konukta HID seçiminin önce kalkmasını ve sonra geri gelmesini
+bekler. Arada seri komut, sonrasında yalnız USB tuşlarıyla `echo usb`
+çalışır. TCP istemcisi bu sırada bağlantı doğrulamayı sürdürür.

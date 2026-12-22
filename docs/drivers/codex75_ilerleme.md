@@ -111,3 +111,16 @@ kapı istisnası ilk lint denemesinde kapsam dışında sayıldı. Dalga 43
 envanterine 3c985914 ile sabitlenmiş görev kaydını ve A'nın beş
 korunan yolunu ekledim. İlk görev commit'ine dönüş ve sekiz korunan
 yol örneği mutasyon denetiminde reddedildi.
+
+Seçici 12 · 5ba41363 · 3 kapı · rc=0.
+
+## Ek 1 · G56 çıkar-tak
+
+İkinci turda TCP sürerken 1.1 portundaki klavye çıkarılıyor. QEMU
+ağacı ve konuk HID seçimi eşleşince seri komut sınanıyor. Yeniden
+takılan klavyenin ilk komutunda her basma ve bırakma raporunun
+tüketildiği ve yankı doğrulandı. İlk ölçümde yankı doğrudan satır
+başındaydı. Önünde fazladan satır sonu istemeden tam satırı arıyorum.
+C 161 ve self 135 bağlantı, ikisi de 32 tur, taban eğimi 0.
+Mutasyon denetiminde aynı porta USB disk takıldığında beklenen
+klavye yerine sınıf 8 görüldü ve kapı reddetti.
