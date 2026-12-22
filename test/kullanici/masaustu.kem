@@ -7361,6 +7361,16 @@ işlev masa_gecis_ciz(sira: PencereGecis, secili: tam32) -> mantıksal {
     ver doğru;
 }
 
+// Odak dikdörtgeni yalnız ölçüm için, kullanıcı adresi taşınmaz.
+işlev masa_olcum_alani(m: &PencereMasa) -> tam64 {
+    için p: m.pencereler {
+        eğer p.kimlik==m.odak ve p.acik ve değil p.kucuk ve p.masa_no==m.masa_no {
+            ver (p.x olarak tam64)|((p.y olarak tam64)<<16)|((p.gen olarak tam64)<<32)|((p.yuk olarak tam64)<<48);
+        }
+    }
+    ver 0;
+}
+
 işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, adet: tam32, denetimler: mantıksal, tam_ekran: mantıksal, oturum: mantıksal) -> tam64 {
     eğer MASA_PROFIL {
         değişken profil: tam64=kag_ayir(48);
@@ -7442,6 +7452,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken saat: tam64=masa_saat(is,olcum.saat_dakika);
     değişken durum: tam64=masa_durum_oku();
     eğer değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
+    // Gövde ve görev çubuğu GOP belleğine aktarıldı.
+    değişken olcum_alani: tam64=masa_olcum_alani(&m);
+    eğer oturum { sis_masa_ayar_yaz(12,olcum_alani,0); }
     değişken sonraki: tam64=sis_tik()+50;
     değişken bildirimler: tam32=0;
     term_sayi_koy(is,9,0);
@@ -7752,6 +7765,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
         }
         değişken r: tam64=0;
+        eğer oturum {
+            değişken alan: tam64=masa_olcum_alani(&m);
+            eğer alan!=olcum_alani { olcum_alani=alan; sis_masa_ayar_yaz(13,alan,0); }
+        }
         eğer baglam==0 { r=sis_olay_bekle(olay,3,ms); }
         değilse { r=sis_terminal_olay(olay,ms); }
         eğer r<0 { ver 3; }

@@ -1,3 +1,4 @@
+kullan drivers::uygulama::ozet::{ ozet_sha256 };
 kullan drivers::acilis::acilis_gunluk::{ acilis_gunluk_ekle };
 kullan drivers::acilis::cekirdek_yuvasi::{ cekirdek_yuvasi_oku, cekirdek_yuvasi_yaz };
 kullan drivers::ekran::gif::{ gif_imza, gif_coz };
@@ -3802,6 +3803,50 @@ işlev arf_ilk_yurut(d: &değişken KabukDisk,y: KabukYol,ilk: mantıksal,fb: ta
     ver adim==8;
 }
 
+// RAMFB, piksel başına dört baytlık XRGB sözcükleri taşır.
+// Özet satır dolgusunu ve üstteki kullanılmayan baytı içermez.
+işlev arf_masa_ozet(fb: tam64,gen: tam32,ad: metin,x: tam32,y: tam32,g: tam32,h: tam32) {
+    değişken baytlar: Dizi<dtam8> = dizi_olustur(g*h*3);
+    değişken r: tam32=0;
+    iken r<h {
+        değişken adres: tam64=fb+(((y+r)*gen+x) olarak tam64)*4;
+        değişken i: tam32=0;
+        iken i<g {
+            değişken renk: tam32=kdl_mmio_oku32(adres);
+            dizi_ekle(baytlar,((renk>>16)&255) olarak dtam8);
+            dizi_ekle(baytlar,((renk>>8)&255) olarak dtam8);
+            dizi_ekle(baytlar,(renk&255) olarak dtam8);
+            i=i+1; adres=adres+4;
+        }
+        r=r+1;
+    }
+    değişken s: metin=kd_tamsayi(kd_tamsayi(metin_birlestir("EKRAN OZET ",ad),x olarak tam64),y olarak tam64);
+    s=kd_tamsayi(kd_tamsayi(s,g olarak tam64),h olarak tam64);
+    uart_satir(metin_birlestir(metin_birlestir(s," "),ozet_sha256(baytlar)));
+}
+
+// UART normalde metni RAMFB konsoluna da yansıtır. Bildirimlerin
+// yeni çizilmiş masaüstünün üstüne yazılmasını engelle.
+küresel değişken arf_masa_bildiriyor: mantıksal=yanlış;
+
+işlev arf_masa_hazir(fb: tam64,m: &PencereMasa) {
+    değişken yuk: tam32=m.yuk;
+    eğer m.denetimler { yuk=yuk+24; }
+    değişken s: metin=kd_tamsayi("MASAUSTU HAZIR",m.gen olarak tam64);
+    uart_satir(metin_birlestir(metin_birlestir(s,"x"),tam_metin(yuk olarak tam64)));
+    arf_masa_ozet(fb,m.gen,"duvar",m.gen-96,16,80,48);
+    eğer m.denetimler { arf_masa_ozet(fb,m.gen,"cubuk",0,m.yuk,80,24); }
+    için p: m.pencereler {
+        eğer p.kimlik==m.odak ve p.acik ve değil p.kucuk ve p.masa_no==m.masa_no {
+            değişken g: tam32=p.gen; değişken h: tam32=p.yuk-24;
+            eğer g>160 { g=160; } eğer h>32 { h=32; }
+            arf_masa_ozet(fb,m.gen,"baslik",p.x,p.y,g,24);
+            arf_masa_ozet(fb,m.gen,"icerik",p.x,p.y+24,g,h);
+        }
+    }
+    uart_satir("MASAUSTU OZET SON");
+}
+
 işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değişken AvTablet,fb: tam64,denetimler: mantıksal,
     ayarlar: mantıksal) -> sonuç<mantıksal,metin> {
     değişken yuk: tam32=ARF_YUKSEKLIK olarak tam32;
@@ -3836,10 +3881,12 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
             }
         }
     }
-    uart_satir("MASAUSTU HAZIR");
     değişken g: tam64=0;
     eğer a.etkin { g=baglam; }
     arf_masa_ciz(a.fb,&m,g);
+    güvensiz { arf_masa_bildiriyor=doğru; }
+    arf_masa_hazir(a.fb,&m);
+    güvensiz { arf_masa_bildiriyor=yanlış; }
     av_efi_yuva_saglik(d);
     değişken kapat: mantıksal=yanlış;
     değişken sonuc: sonuç<mantıksal,metin> = tamam(doğru);
@@ -4252,7 +4299,7 @@ işlev arf_karakter(kod: tam32) { güvensiz {
 } }
 işlev arf_bayt(b: tam32) {
     güvensiz {
-        eğer arf_adres==0 { ver; }
+        eğer arf_adres==0 veya arf_masa_bildiriyor { ver; }
         eğer arf_kalan>0 {
             eğer b>=128 ve b<192 {
                 arf_kod=(arf_kod<<6)|(b&63); arf_kalan=arf_kalan-1;

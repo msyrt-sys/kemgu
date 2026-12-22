@@ -83,6 +83,7 @@ yapı KsvBaglam {
     sinyal: KsvSinyal;
     x: XhciDurum; xb: tam64; klavye_indeksi: tam32; h: HidKlavye; tr: KlavyeDurumu;
     hid_tampon: Dizi<TusHamOlay>; olaylar: Dizi<TusHamOlay>; olay_konum: tam32; olay_adet: tam32;
+    fare_dolu: mantıksal; fare_mutlak: mantıksal; fare_sira: FareOlayi;
     ilk_tus: mantıksal; dilim_calisti: mantıksal; fare_durum: FareDurumu; olay_maskesi: tam64; son_tik: tam64; bekleme_kurulu: mantıksal; masa_askida: mantıksal;
 }
 küresel değişken ksv_baglam_adresi: tam64 = 0;
@@ -844,6 +845,17 @@ küresel değişken ksv_parlaklik: tam64 = 100;
         i=i+1;
     }
 }
+// Hedef adımı bayt, kaynak adımı piksel cinsindendir.
+işlev ksv_gop_dikdortgen(e: Ekran,x: tam64,y: tam64,gen: tam64,yuk: tam64,kaynak_taban: tam64,adim: tam64) {
+    değişken satir: tam64=0;
+    iken satir<yuk {
+        değişken hedef: tam64=e.fb+(y+satir)*e.adim+x*4;
+        değişken kaynak: tam64=kaynak_taban+satir*adim*4;
+        ksv_gop_satir(hedef,kaynak,gen,e.bicim);
+        satir=satir+1;
+    }
+}
+
 işlev ksv_gop_parlaklik(n: tam64) -> tam64 {
     eğer n<25 veya n>100 { ver -22; }
     güvensiz {
@@ -897,13 +909,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
             eğer x<0 veya y<0 veya gen<1 veya yuk<1 veya d<gen veya d>(ke.e.gen olarak tam64) veya
                 x>(ke.e.gen olarak tam64)-gen veya y>(ke.e.yuk olarak tam64)-yuk { ver -22; }
             eğer değil kxs_aralik(c,((yuk-1)*d+gen)*4,yanlış) { ver -14; }
-            değişken satir: tam64=0;
-            iken satir<yuk {
-                değişken hedef: tam64=ke.e.fb+(y+satir)*ke.e.adim+x*4;
-                değişken kaynak: tam64=c+satir*d*4;
-                ksv_gop_satir(hedef,kaynak,gen,ke.e.bicim);
-                satir=satir+1;
-            }
+            ksv_gop_dikdortgen(ke.e,x,y,gen,yuk,c,d);
             ksv_sunulan_piksel=ksv_sunulan_piksel+gen*yuk;
             ksv_ekran_sahibi=kxs_pid; ver 0;
         }
@@ -957,13 +963,103 @@ küresel değişken ksv_hassasiyet: tam32 = 1;
 }
 küresel değişken ksv_fare_x: tam64 = 0;
 küresel değişken ksv_fare_y: tam64 = 0;
-işlev ksv_fare_koy(p: tam64,o: FareOlayi) -> tam64 {
+// Oynatma izni yalnız etkin grafik oturumunun ömrü boyunca geçerlidir.
+küresel değişken ksv_kayit_pid: tam64=0;
+küresel değişken ksv_kayit_bekliyor: mantıksal=yanlış;
+
+işlev ksv_kayit_kapat() {
+    güvensiz { ksv_kayit_pid=0; ksv_kayit_bekliyor=yanlış; }
+}
+
+işlev ksv_kayit_sayilar(s: metin,n: tam32) -> sonuç<Dizi<tam32>,metin> {
+    değişken xs: Dizi<tam32> = [];
+    değişken i: tam32=0;
+    değişken bas: tam32=0;
+    iken i<=metin_uzunluk(s) {
+        eğer i==metin_uzunluk(s) veya metin_bayt(s,i)==32 {
+            eğer i==bas veya dizi_boyut(xs)>=n { ver hata("masa olay alani"); }
+            değişken v: tam64=kd_sayi_arg(metin_kes(s,bas,i-bas));
+            eğer v<0 veya v>2147483647 { ver hata("masa olay sayisi"); }
+            dizi_ekle(xs,v olarak tam32);
+            bas=i+1;
+        }
+        i=i+1;
+    }
+    eğer dizi_boyut(xs)!=n { ver hata("masa olay alani"); }
+    ver tamam(xs);
+}
+
+işlev ksv_kayit_komut(s: metin,b: &değişken KsvBaglam,e: Ekran) -> sonuç<mantıksal,metin> {
+    güvensiz {
+        eğer ks_masa_pid==0 veya ksv_hazir_pid!=ks_masa_pid { ver hata("masaustu hazir degil"); }
+        eğer bm_esit(s,"kayit ac") {
+            ksv_kayit_pid=ks_masa_pid;
+            bm_yaz("MASA KAYIT ACIK"); ver tamam(doğru);
+        }
+        eğer bm_esit(s,"kayit kapat") {
+            ksv_kayit_kapat(); bm_yaz("MASA KAYIT KAPALI"); ver tamam(doğru);
+        }
+        eğer ksv_kayit_pid!=ks_masa_pid { ver hata("masa kayit kapali"); }
+        eğer ksv_kayit_bekliyor { ver hata("masa kuyruk dolu"); }
+    }
+    değişken ayr: tam32=kd_bosluk(s);
+    değişken cmd: metin=kd_bas(s,ayr);
+    değişken n: tam32=4;
+    eğer bm_esit(cmd,"fare") { n=3; }
+    değilse eğer değil bm_esit(cmd,"tus") { ver hata("masa kayit|tus|fare"); }
+    eşleş ksv_kayit_sayilar(kd_kalan(s,ayr),n) {
+        hata(e1)=>{ver hata(e1);}
+        tamam(xs)=>{
+            değişken a: tam32=xs[0]; değişken u: tam32=xs[1]; değişken v: tam32=xs[2];
+            eğer n==3 {
+                eğer v>7 { ver hata("masa fare dugmesi"); }
+                eğer a>=e.gen { a=e.gen-1; }
+                eğer u>=e.yuk { u=e.yuk-1; }
+                değişken f: FareOlayi=FareOlayi {dx:a,dy:u,dz:0,sol:(v&1)!=0,sag:(v&2)!=0,orta:(v&4)!=0};
+                eğer değil ksv_fare_kuyruk(b,f,doğru) { ver hata("masa kuyruk dolu"); }
+            } değilse {
+                eğer a<1 veya a>383 veya u>1114111 veya (u>=55296 ve u<=57343) veya v>2 veya xs[3]>15 {
+                    ver hata("masa tus alani");
+                }
+                değişken adet: tam32=1;
+                eğer v==2 { adet=2; v=1; }
+                eğer b.olay_adet>KSV_TUS_KAPASITE-adet { ver hata("masa kuyruk dolu"); }
+                değişken o: TusHamOlay=TusHamOlay {kod:a,unicode:u,bas:v,degistirici:xs[3]};
+                değişken once: tam32=b.olay_adet;
+                eğer ksv_tus_kuyruk(b,o)!=0 veya b.olay_adet==once { ver hata("masa tus reddedildi"); }
+                eğer adet==2 {
+                    o.bas=0; o.unicode=0;
+                    eğer ksv_tus_kuyruk(b,o)!=0 { ver hata("masa kuyruk dolu"); }
+                }
+            }
+            güvensiz { ksv_kayit_bekliyor=doğru; }
+            bm_yaz("MASA KUYRUK");
+            ver tamam(doğru);
+        }
+    }
+}
+
+// Tek rapor yuvasını USB, PS/2 ve seri olaylar ortak kullanır.
+// Mutlak koordinatlarda hassasiyet çarpanı ikinci kez uygulanmaz.
+işlev ksv_fare_kuyruk(b: &değişken KsvBaglam,o: FareOlayi,mutlak: mantıksal) -> mantıksal {
+    eğer b.fare_dolu { ver yanlış; }
+    b.fare_dolu=doğru; b.fare_mutlak=mutlak; b.fare_sira=o;
+    ver doğru;
+}
+
+işlev ksv_fare_cikar(b: &değişken KsvBaglam,p: tam64) -> tam64 {
+    b.fare_dolu=yanlış;
+    ver ksv_fare_koy(p,b.fare_sira,b.fare_mutlak);
+}
+
+işlev ksv_fare_koy(p: tam64,o: FareOlayi,mutlak: mantıksal) -> tam64 {
     güvensiz {
         değişken gp: *KabukEkran = ksv_ekran_adr olarak *KabukEkran;
         değişken ke: KabukEkran = *gp;
         eğer değil ke.var { ver -19; }
         değişken dx: tam64 = ksv_hareket(o.dx) olarak tam64;
         değişken dy: tam64 = 0-(ksv_hareket(o.dy) olarak tam64);
+        eğer mutlak { dx=(o.dx olarak tam64)-ksv_fare_x; dy=(o.dy olarak tam64)-ksv_fare_y; }
         ksv_fare_x=ksv_fare_x+dx; ksv_fare_y=ksv_fare_y+dy;
         eğer ksv_fare_x < 0 { ksv_fare_x=0; } eğer ksv_fare_y < 0 { ksv_fare_y=0; }
         eğer ksv_fare_x >= (ke.e.gen olarak tam64) { ksv_fare_x=(ke.e.gen olarak tam64)-1; }
@@ -976,19 +1072,20 @@ işlev ksv_fare_koy(p: tam64,o: FareOlayi) -> tam64 {
     }
 }
 işlev ksv_fare_al(b: &değişken KsvBaglam,p: tam64) -> tam64 {
+    eğer b.fare_dolu { ver ksv_fare_cikar(b,p); }
     eğer bh_fare() >= 0 {
         eğer bh_gonder(&değişken b.x,b.xb,bh_fare(),1) < 0 { ver -5; }
         bh_olaylar();
         eğer bh_durum(1) == 2 {
             eşleş hid_fare_rapor(bh_rapor(1)) { hata(e) => { ver -5; } tamam(o) => {
                 // HID tekerleğinde yukarı pozitif, ABI tekerleğinde aşağı pozitiftir.
-                değişken olay: FareOlayi = o; olay.dz=0-o.dz; ver ksv_fare_koy(p,olay);
+                değişken olay: FareOlayi = o; olay.dz=0-o.dz; ksv_fare_kuyruk(b,olay,yanlış); ver ksv_fare_cikar(b,p);
             } }
         }
     }
     değişken ham: tam32 = ps2_kesme_fare_oku();
     iken ham >= 0 {
-        eşleş fare_bayt(&değişken b.fare_durum,ham) { hiç => { } değer(o) => { ver ksv_fare_koy(p,o); } }
+        eşleş fare_bayt(&değişken b.fare_durum,ham) { hiç => { } değer(o) => { ksv_fare_kuyruk(b,o,yanlış); ver ksv_fare_cikar(b,p); } }
         ham=ps2_kesme_fare_oku();
     }
     ver 1;
@@ -1002,6 +1099,13 @@ işlev ksv_olay(b: &değişken KsvBaglam,p: tam64,maske: tam64,ms: tam64,num: ta
     eğer num == 55 { boy=32; veri=p; } eğer num == 65 { boy=48; veri=p; }
     eğer değil kxs_aralik(p,boy,doğru) { ver -14; }
     eğer değil b.bekleme_kurulu {
+        // İşlenen rapordan sonra masaüstü çizimini bitirip yeniden olay bekliyor.
+        güvensiz {
+            eğer ksv_kayit_bekliyor ve ksv_kayit_pid==kxs_pid ve b.olay_adet==0 ve değil b.fare_dolu {
+                ksv_kayit_bekliyor=yanlış;
+                bm_yaz("MASA ISLENDI");
+            }
+        }
         b.olay_maskesi=maske; b.son_tik=-1;
         eğer ms >= 0 { b.son_tik=kem_tik_oku()+(ms+9)/10; }
         b.bekleme_kurulu=doğru;
@@ -1655,7 +1759,79 @@ işlev ksv_masa_kisisel(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -
     ver 0;
 }
 
+// Masaüstü bildirimleri yalnız etkin grafik sürecinden kabul edilir.
+küresel değişken ksv_hazir_pid: tam64=0;
+// Seri çıktının kaynağı GOP belleğidir. Satır sonu dolgusu özete girmez.
+işlev ksv_bolge_ozet(e: Ekran,ad: metin,x: tam32,y: tam32,g: tam32,h: tam32) {
+    eğer g<=0 veya h<=0 veya x<0 veya y<0 veya x>e.gen-g veya y>e.yuk-h { ver; }
+    değişken b: Dizi<dtam8> = dizi_olustur(g*h*3);
+    değişken r: tam32=0;
+    iken r<h {
+        değişken p: tam64=e.fb+((y+r) olarak tam64)*e.adim+(x olarak tam64)*4;
+        değişken i: tam32=0;
+        iken i<g {
+            değişken renk: tam64=gop_renk(e.bicim,kem_mmio_oku32(p)&16777215);
+            dizi_ekle(b,(((renk>>16)&255) olarak tam32) olarak dtam8);
+            dizi_ekle(b,(((renk>>8)&255) olarak tam32) olarak dtam8);
+            dizi_ekle(b,((renk&255) olarak tam32) olarak dtam8);
+            p=p+4; i=i+1;
+        }
+        r=r+1;
+    }
+    değişken s: metin=kd_tamsayi(kd_tamsayi(metin_birlestir("EKRAN OZET ",ad),x olarak tam64),y olarak tam64);
+    s=kd_tamsayi(kd_tamsayi(s,g olarak tam64),h olarak tam64);
+    bm_yaz(metin_birlestir(metin_birlestir(s," "),ozet_sha256(b)));
+}
+
+küresel değişken ksv_masa_alan: tam64=0;
+işlev ksv_masa_ozet() -> tam64 {
+    güvensiz {
+        eğer ks_masa_pid==0 veya ksv_hazir_pid!=ks_masa_pid veya ksv_ekran_adr==0 { ver -19; }
+        değişken ptr: *KabukEkran=ksv_ekran_adr olarak *KabukEkran;
+        değişken ke: KabukEkran=*ptr;
+        değişken e: Ekran=ke.e;
+        ksv_bolge_ozet(e,"duvar",e.gen-96,16,80,48);
+        ksv_bolge_ozet(e,"cubuk",0,e.yuk-24,80,24);
+        değişken a: tam64=ksv_masa_alan;
+        eğer a!=0 {
+            değişken x: tam32=(a&65535) olarak tam32;
+            değişken y: tam32=((a>>16)&65535) olarak tam32;
+            değişken g: tam32=((a>>32)&65535) olarak tam32;
+            değişken h: tam32=((a>>48)&65535) olarak tam32;
+            eğer g>160 { g=160; }
+            ksv_bolge_ozet(e,"baslik",x,y,g,24);
+            eğer h>56 { h=56; }
+            ksv_bolge_ozet(e,"icerik",x,y+24,g,h-24);
+        }
+        ver 0;
+    }
+}
+
+işlev ksv_masa_hazir() -> tam64 {
+    güvensiz {
+        eğer kxs_pid!=ks_masa_pid veya ks_masa_pid==0 veya ksv_ekran_adr==0 { ver -13; }
+        eğer ksv_hazir_pid!=kxs_pid {
+            değişken ptr: *KabukEkran=ksv_ekran_adr olarak *KabukEkran;
+            değişken ke: KabukEkran=*ptr;
+            ksv_hazir_pid=kxs_pid;
+            bm_yaz(metin_birlestir(metin_birlestir(kd_tamsayi("MASAUSTU HAZIR",ke.e.gen olarak tam64),"x"),tam_metin(ke.e.yuk olarak tam64)));
+        }
+        ver 0;
+    }
+}
+
 işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer tur==12 veya tur==13 {
+        güvensiz {
+            eğer kxs_pid!=ks_masa_pid veya ks_masa_pid==0 { ver -13; }
+            ksv_masa_alan=p;
+        }
+        eğer tur==12 {
+            ksv_masa_hazir();
+            ver ksv_masa_ozet();
+        }
+        ver 0;
+    }
     eğer tur==6 veya tur==7 { ver ksv_masa_kisisel(b,tur,p,n); }
     güvensiz {
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
