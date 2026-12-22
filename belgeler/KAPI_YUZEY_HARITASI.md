@@ -68,6 +68,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/kullanici/tarayici` | 120 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+114) |
 | `test/lex_korpus` | 4 | dizi_sinir_test, lexer_diff, self_driver, u045_tavan |
 | `test/moduller` | 4 | alan_uyari, birim, checker_diff, modul_codegen |
+| `test/moduller/d988` | 4 | alan_uyari, birim, checker_diff, modul_codegen |
 | `test/moduller/f005/sag` | 127 | alan_uyari, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+121) |
 | `test/moduller/f005/sol` | 127 | alan_uyari, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+121) |
 | `test/moduller/ic` | 4 | alan_uyari, birim, checker_diff, modul_codegen |

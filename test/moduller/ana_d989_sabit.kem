@@ -1,0 +1,7 @@
+// [D-989] G65: `metin` sabiti arayüzden (`.kemi`) okununca `\` ve `"` önüne fazladan `\` sızıyordu (7 bayt → 9).
+// `calistir_birim` aynı programı kaynaktan ve arayüzden kurup çıktıyı karşılaştırır. Beklenen çıkış 20.
+kullan d989_sabit::{YOL, TIRNAK, SEKME, COK, boy};
+işlev main() -> tam32 {
+    yazdir_metin(YOL); yazdir_metin(TIRNAK); yazdir_metin(SEKME); yazdir_metin(COK);
+    ver boy(YOL) + boy(TIRNAK) + boy(SEKME) + boy(COK);
+}

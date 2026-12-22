@@ -1003,6 +1003,10 @@
 - [x] G58 [S] ✓ D-976 KAPATILDI (UCUNCU OLCUM, 2026-12-15: `için` ve `iken` dongu bicimleri + negatif girdi, iki derleyici exit 16, IR'da `ashr i8` YOK; sekil cg_korpus/cg_sabitsure_kaydirma_dtam8 ile codegen_diff'e baglandi — geri gelirse kapi kirmizi). C37-002 (Codex dalga 37) YENIDEN URETILEMEDI: `ssh_mpint_kodla`da `dizi_ekle(sonuc, sabitsüre_olustur(((g>>k)&255) olarak dtam8))` (g: tam32, k: [24,16,8,0]) self'te `ashr i8` + kaydirma paniği (134) bildirildi. D-951 agacinda tek dosya ve iki dosyali modul (`genel işlev`) sekilleri iki derleyicide de dogru (43). Codex'in kendi commit mesaji da kucuk denemenin dogru calistigini yaziyor; ozgun bicim kodda duzeltildigi icin kayip. Ulasilabilirligi olculmeden kapatilmamali.
 - [x] G59 [S] (KAPANDI D-951, ölçüldü: yalnız alan dalı geri alınınca kusur döner) C37-003 (Codex dalga 37): self derleyicinin AES-CTR sayac artisinda bayttan 32 bite genisletilen deger `255` ile maskelenmeden Paramiko `Mismatched MAC` verdi. Kucuk ornek yok. D-951 (genis/dar eleman isaretsizligi) ile ayni sinif olabilir — once kc37 dalindaki maskesiz bicimi geri koyup olc.
 - [x] G60 [M] (KAPANDI D-952) C37-006 (Codex dalga 37): yalniz TAM x86 SSH derleme biriminde `değişken sayac: *tam32=(bolge+8) olarak *tam32; adet=*sayac;` self `load volatile %SshTerminal` uretti (C `i32`) → LLVM-RED. Kucuk probe'da iki derleyici de i32. Supheli: `cg_var_pointee_bul` ad aramasi buyuk birimde baska bir `sayac` kaydini buluyor (kapsam sinirlari). Tekrar: Codex notundaki gibi ilk bicimi SSH ELF birimine geri koyup tests/qemu/surec_elf.py.
+- [x] G64 [S] ✓ D-989 (D-987, H2) ham dizge `r"..."` / `r#"..."#` ifadede P010 (iki derleyici); sozcuk olarak var, yalniz asm kabul eder.
+      Ya ifadeye al ya belgeden cikar.
+- [x] G63 [M] ✓ D-988 (T046) (D-987, H3 SESSIZ YANLIS, iki derleyici) ayni modul yolu iki ayri dosyaya cozulunce ilk yuklenen sessizce kazanir:
+      `alt/uc.kem`in `kullan ikiz`i kokte `kullan ikiz` varsa kok dosyayi baglar (`uc::uc()` 21 yerine 3). Oneri: HATA.
 - [~] G62 [M] C46-001 (Codex dalga 46): farkli modullerde AYNI ADLI yapi. ✓ D-970 ayni yerlesim: self tipi iki kez yayiyordu (`redefinition of type`, LINK-RED; C tek tanim) → `yapi_ayni_onceki_var` ile atlanir (fikstur test/moduller/ana_c46_ayni_yapi + c46_a/c46_b; taban → 2 tanim). KALAN (dil karari): FARKLI yerlesimli ayni ad — C `alan bulunamadi` (codegen hatasi), self `redefinition of type`; ikisi de gurultulu ama gecerli bir program reddediliyor. Kok: yapi IR adi modul onekli degil (`%K`), alan aramasi ilk kayda gider. Cozum modul kapsamli tip adi (`%a.K`/`%b.K` + checker'da modul baglami) — iki derleyicide, ABI/mangle karari ister.
 - [ ] G61 [M] C41-005 (Codex dalga 41) OLCUM (2026-12-13): kabuk ceregindeki heap ust siniri buyumesi DERLEYICIYE OZGU DEGIL (30 SSH oturumunda iki derleyici de ~2 MB; dalga 41'deki 13,5/4,7 MB farki kosuma gore degisen tepe, bu kosumda tersi 3,87/4,97). Bos liste ~bos → parcalanma DEGIL. Bloklar 64 KB bolge bloklari; icerik komut satiri onekleri ("baslat /e", "baslat /ev"…) = `kabuk` tahliye dongusu R'sindeki satir duzenleyici artiklari. ELENEN: tahliye yukseltmesi (D-840) — oturum basina ~700 yukseltme var ama hepsi TCP yuva yazimi (`*p=b`, TcpBag halkalari bolge DISINDA) ve kuresel bolgeye 0 bayt kopyaliyor (hedef basina bayt olculdu). Kalan aday: R'nin esigi (`esik_sonra`=2×canli) — canli kume buyudukce R ve R' tepesi buyur; tahliye sonrasi R kullanimi ~460 KB ve oturumlarla artiyor. Sonraki adim: tahliye sonrasi canli kumenin hangi kokten geldigini olcmek. Arac: scratchpad sar.py (dalga41_uzun_qemu sarmalayicisi; QMP heap dokumu + kem_tahliye_* sayaclari).
 - [x] G54 [M] KAPANDI D-944 (Codex dalga 35 #426, secenek a). C26-011b UZUN SUREC ICI BUYUME (D-938 olcumu): x86 kabukta TEK bir sureç (ör. `calistir omur.elf dosya N`) tur basina ~250 KB buyur (30 FAT32 turu: 5,2 → 12,6 MB, iki derleyici). Bellek komut bitince bir sonraki kabuk turunda geri alinir (komutlar arasi sizinti D-938 ile KAPANDI); ama 1000 turluk tek sureç 256 MB konukta tukenir. Kok: sistem cagrisi tahsisleri `ks_adim` caginaninin bolgesine gider ve on plan sureç dongusu (`iken değil ks_bitti(..) { ks_adim(..) }`) E4k tahliye noktasi DEGIL (sonlu dongu; tasinan durum &değişken param). Secenekler: (a) ARM'daki gibi sistem cagrisi basina gecici bolge + kalici baglami (KsvBaglam) ham alana tasimak (sürücü isi, ARM `afd_vekil` deseni); (b) E4k'ya `&değişken` parametreden ulasilan durumu tasiyan dongu tahliyesi (derleyici, tasarim).
@@ -5641,3 +5645,50 @@
   DEĞİLDİ (ps/top kâhini hiç tam takımda koşmuyordu); şemsiye `calistir_x86_ps_yigin` ile kök takıma alındı. Aynı
   satırdaki komşular (`tcp_coklu`, `dhcp_kira`, `http_kalici`, `usb_yuk`, `disk_dolu`, `seri_qmp`, `fsck_qmp`, `rota_qmp`)
   aynı durumda olabilir — ayrı iş, ölçülmedi.
+- 2026-12-22 D-986: H0 BELLEK — self kabuk `--llvm` tepe 222,3 → 126,1 MB (C 106,6; 1,18×, sınır 1,25), `--check` 135,2 →
+  75,7 MB (C 93,5). Süre 0,79 → 0,78 / 0,47 → 0,45 s. IR BİREBİR. (1) Sözcük ve AST koşut dizilerine yer baştan
+  (`dizi_kapasite_ayarla`, uz/4 ve sözcük×2/3): dönüşümlü büyüyen dizilerde `kdl_bolge_uzat` hiç tutmuyor, her katlama eski
+  tamponu bölge kapanana dek çöp bırakıyordu (222 → 160 MB). (2) Derleyici `--tahliye` ile kurulur (Makefile): metin
+  yerleşikleri küresel bölge yerine çağıranın bölgesine (D-833); `metin_baytlari`/`metin_baytlardan` `_r` varyantları eklendi
+  (host, C+self listesi, kullanıcı ELF'i) → tip kapısının ~36 MB canlı artığı dönüşte geri (126 MB). KANIT: ASan'lı self 2722
+  koşu + 4 büyük girdi temiz (pozitif kontrol: bilerek erken bırakma → UAF), eski/yeni 2148 koşuda 0 fark. Tavanlar 265.000 →
+  140.000, check 150.000 → 85.000 (D-977/D-980 geçici yükseltmeleri KAPANDI) + yeni sert kural self ≤ 1,25 × C (aynı koşu).
+  YAN BULGU: `kdl_runtime.o`/`kdl_runtime_lto` yalnız `kdl_runtime.c`'ye bağlıydı; içe aldığı `.inc/.c/.h` değişince BAYAT
+  kalıyordu → `KDL_RUNTIME_ICE` önkoşulu.
+- 2026-12-22 D-987: H0 SÜRE — self kabuk `--check` 1,27× → 0,78× C, `--llvm` 0,95× → 0,70× C (C de -O2: `build/kemgu_o2`;
+  dönüşümlü CPU süresi, en küçük). `--llvm` tepe 126 → 115 MB (1,08×). IR ve `--check` çıktısı kabukta BİREBİR.
+  (1) MODÜL GÖVDE DENETİMİNDE İTHALAT TEKRARI (D-983'ün "sıradaki"si; 175 modül, 1237 yükleme): alt koşu içe aktarılan
+  modülden yalnız ad/imza/tip okur → `govde_atla`: `lex_et` işlev gövdelerini `{ }` bırakır (`govde_sonu`). Yalnız ana
+  koşuda HATASIZ ayrıştırılmış dosyada (`temiz_yol`): başka dizinden çözülen aynı adlı dosya tam okunur, ayrıştırma hatası
+  kaybolmaz. `kullan` yolu tarayan iki yer de gövdeleri atlar. (2) `fn_idx` son-sorgu, tek indirgemeli `fh_ozet`,
+  `kdl_metin_esit` ilk bayt, `kdl_metin_bayt` kısa önek; `dup_isle` ve `fn_kullanici_idx` karma; `capraz_imza_tasi` kök adları
+  bir kez. KAPI: `derleme.py` SERT kuralları kabuk süre ≤ 1,0 × C (iki kip), self ölçek 20000/5000 ≤ 4,5 (ölçüldü 3,75/3,79),
+  `--check` bellek ≤ 1,25 × C; D-986 ikilisi kapıyı kırmızı yapar (1,20). `ana_d987_govde` atlayıcının altı kuralını ayırt
+  eder (6/6 mutant kırmızı: dizge, karakter, satır yorumu, iç içe yorum, işlev tipi, gövdesiz imza).
+  Modülsüz sentetik dosyada `--check` hâlâ C'nin ~1,5 katı (ölçüt kabuk üzerinedir).
+  BULGU G63 (SESSİZ YANLIŞ, H3, İKİ derleyicide, önceden var): modül kimliği yalnız `kullan` YOLUDUR, dosya değil.
+  `kullan ikiz; kullan alt::uc;` ve `alt/uc.kem` içinde `kullan ikiz;` (→ `alt/ikiz.kem`): `uc` kök dizindeki `ikiz`i çağırır;
+  ilk `kullan` olmadan kendi `alt/ikiz`ini (ölçüldü: aynı `uc::uc()` 3 ve 21). Ayrıca self `--check` gövde denetiminde
+  `alt/ikiz.kem`i okur, kod üretimi okumaz. Öneri: aynı ad iki ayrı dosyaya çözülürse HATA.
+  BULGU G64 (H2, iki derleyicide): `r"..."`/`r#"..."#` sözcük olarak tanınır ama ifadede P010 verir (yalnız satır içi asm
+  kabul eder); CLAUDE.md ve Lexer spec dilin parçası sayar.
+- 2026-12-22 D-988: G63 KAPANDI (H3, sessiz yanlış → derleme hatası). Aynı `kullan` yolu iki ayrı dosyaya çözülüyorsa T046
+  (iki derleyici; konum: çakışan `kullan`). Yol yazımı farklı ama İÇERİK eşitse aynı modül sayılır. Arayüzden okunan modül
+  karşılaştırılmaz. Fikstürler: `ana_d988_iki_dosya_hata` (T046) · `ana_d988_es` (içerik eşit, 50) · `ana_d988_alt` (21).
+  Yükleme sırası C'de enine, self'te derinliğine: ikiden çok ithalatta T046 KONUMU ayrışabilir, ret ayrışmaz.
+- 2026-12-22 D-989: G64 + G65 (H2/H3). G64: ham dizge `r"..."` / `r#"..."#` ifadede, `sabit`te ve `eşleş` deseninde metin
+  değeridir (iki derleyicide P010 veriyordu). G65 (SESSİZ YANLIŞ, iki derleyici): `genel sabit S: metin` arayüzden (`.kemi`)
+  okununca `\` ve `"` önüne fazladan `\` sızıyor, sekme/satır sonu harf olarak geliyordu (7 bayt → 9); okuyucu kaçışı çözüp
+  ham dizge yazar. Fikstür `cg_ham_metin`, `ana_d989_sabit` (`calistir_birim` kaynak ↔ arayüz çıktısını karşılaştırır).
+- 2026-12-22 D-990: G66 (H3, SESSİZ YANLIŞ). `eşleş m { "ab" => .. _ => .. }` (m: metin): self BÜTÜN `eşleş`i atlıyordu, `_`
+  kolu da koşmuyordu; C derlenmiyordu. `x => ..` (tümünü bağlayan kol) iki derleyicide de adı kaydetmiyordu. Şimdi metin
+  deseni içerik karşılaştırır, `x` skrutininin kendisine bağlanır (işaretsizlik, metin, eleman tipi korunur). İki derleyicide
+  desteklenmeyen `eşleş` şekli artık sessiz atlama değil codegen hatasıdır. Fikstür `cg_esles_deger` (17 denetim).
+  YAN: `--tip-atla`da çeşide alan erişimi C'yi rastgele çökertiyordu (`yapi_alan_indeksi` birlik karışması) → düzeltildi.
+- 2026-12-22 D-991: H1 ilk mod — self `--bagimliliklar` (`yol<TAB>dosya<TAB>kaynak|arayuz`): C yükleyicisinin enine sırası,
+  yol yazımı, T040/T046 ve ayrıştırma hatasında çıkış 1. 791 dosyada ve `test/moduller`de (dizinsiz + arayüzlü) çıktı ve
+  çıkış kodu C ile aynı; `calistir_birim` her programda karşılaştırır. H1 ENVANTERİ (ölçüldü): self'te `--arayuz`,
+  `--arayuz-dizini`, `--birim`, `--birim-modul`, `--tahliye`, `--tahliye-uret` ZATEN VAR (1.0 belgesindeki "yalnız C'de"
+  satırı bayattı). Kalan: `--check` insan-okur çıktı + çıkış kodu (self `--check` = C `--checkdump`; hata olsa da 0 döner),
+  tanı metinleri (self yalnız kod taşır), `--ast`/`--checkdump`/`--help`/stdin, `--no-verify` (llvm_dogrula), `--lsp`,
+  WCET hesabı; sonra altın dosyalar, tohum, Makefile geçişi.

@@ -1513,7 +1513,7 @@ static Dugum *parse_desen(Parser *p) {
 
     /* Literal desenler — parse_ifade safe (operator yok arasinda, => durdurur) */
     if (t.tip == TOK_TAMSAYI || t.tip == TOK_ONDALIK ||
-        t.tip == TOK_METIN   || t.tip == TOK_KARAKTER ||
+        t.tip == TOK_METIN   || t.tip == TOK_HAM_METIN || t.tip == TOK_KARAKTER ||
         t.tip == TOK_DOGRU   || t.tip == TOK_YANLIS || t.tip == TOK_BOS) {
         Dugum *lit = parse_ifade(p);
         Dugum *d = dugum_olustur(p->arena, DUGUM_DESEN_LITERAL,
@@ -1639,7 +1639,7 @@ static Dugum *parse_guvensiz_blogu(Parser *p) {
 
 /* Token icerigini metin literalinden cikar: "..." veya r#"..."#.
  * 1 = basarili (bas/uz doldurulur), 0 = metin degil. */
-static int metin_token_icerik(Token t, const char **bas, int *uz) {
+int metin_token_icerik(Token t, const char **bas, int *uz) {
     if (t.tip == TOK_METIN) {
         *bas = t.baslangic + 1;
         *uz = t.uzunluk - 2;

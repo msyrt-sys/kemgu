@@ -1,0 +1,3 @@
+// [D-988] `d988_ikiz` buradan d988/d988_ikiz.kem dosyasına çözülür.
+kullan d988_ikiz;
+genel işlev uc() -> tam32 { ver d988_ikiz::iki() + 1; }

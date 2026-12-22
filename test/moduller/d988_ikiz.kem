@@ -1,0 +1,2 @@
+// [D-988] Kökteki ikiz; d988/ içindekinin İÇERİĞİ farklı.
+genel işlev iki() -> tam32 { ver 2; }
