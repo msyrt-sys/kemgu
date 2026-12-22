@@ -5613,3 +5613,14 @@
   (C `a[i]` denetimsiz başlık okuyordu, 195 yerine -61); düzeltildi, `cg_metin_baytlari` satır 16–18 ayırt eder (sabotaj →
   exit 16). Kanıt: 758 dosyada sözcük çıktısı eski/yeni aynı; kabuk IR'ı yalnız 2 declare farklı; tam takım rc=0 270 kapı,
   atlama izleri main ile aynı (33).
+- 2026-12-21 D-983: H0 geçiş birleştirme 1 — `--llvm` parse kapısı tip kapısına katıldı (`llvm_on_gecis` silindi;
+  `llvm_tip_kapisi(..., tip_atla)` bölge-kapalı kalır, IR'da `kdl_bolge_olustur/serbest` ölçüldü). Ana dosya artık 4 değil
+  3 kez sözcüklere, 3 değil 2 kez ayrıştırılıyor. Kabuk birimi (yüklü makine, en iyi 7, iki tur): kullanıcı süresi 1,22 →
+  1,14 s (%7), tepe RSS 228,8 → 222,6 MB; IR BİREBİR. 2148 çalıştırmada (6 korpus × bayraksız/`--tip-atla`) eski/yeni
+  stdout+stderr+rc FARKSIZ. GEÇİŞ ÖLÇÜMÜ (çerçeve işaretçili derleme + perf, varyant ikililer): ana dosyanın her
+  sözcük+ayrıştırması ~%6; tip kapısı ~%53 = ana dosya denetimi ~%15 + ilk modül yüklemeleri ~%9 + MODÜL GÖVDE
+  DENETİMİ ~%26 (bunun ~%12'si her modülün içe aktarmalarını geçişli olarak YENİDEN yüklemesi: 175 modül 1237 yükleme);
+  kod üretimi ~%19. Önceki "ana dosya 3–4 kez sözcüklere ayrılıyor, asıl kayıp bu" teşhisi ABARTILIYDI (lex artık ucuz).
+  SIRADAKİ: modül gövde denetiminde içe aktarma tekrarı (arayüz özeti ya da paylaşılan ayrıştırma önbelleği — tanı
+  paritesi riski, karar bekliyor). YAN BULGU (önceden var): `codegen --llvm --tip-atla test/check_korpus/tc18_01_drf.kem`
+  `ifade_uret` sonsuz özyineleme → exit 139 (C rc=0); `p3_bildirimler.kem --tip-atla` dizi sınırı paniği (C rc=1).
