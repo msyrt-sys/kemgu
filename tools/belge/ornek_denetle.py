@@ -79,16 +79,11 @@ def dene(o, ad, dizin):
     kontrol = calistir([derleyici, "--check", kaynak], stderr=subprocess.STDOUT)
     metin = kontrol.stdout
     if o.tur == "ret":
-        # Self tanıyı satır ve sütunla yazar, ret durumunda da sıfır döner.
-        if ad == "kemgu":
-            uygun = kontrol.returncode == 1 and re.search(rf"^hata\[{o.beklenen}\]:", metin, re.M)
-        else:
-            uygun = kontrol.returncode == 0 and re.search(
-                rf"^{o.beklenen}\s+\d+\s+\d+$", metin, re.M)
-        if not uygun:
+        # [D-995] İki derleyici de aynı insan-okur çıktıyı ve çıkış kodunu verir.
+        if kontrol.returncode != 1 or not re.search(rf"^hata\[{o.beklenen}\]:", metin, re.M):
             raise ValueError(f"{o.beklenen} bekleniyordu, rc={kontrol.returncode} {metin}")
         return
-    if kontrol.returncode or (ad == "codegen" and metin.strip() != "OK"):
+    if kontrol.returncode:
         raise ValueError(f"kontrol rc={kontrol.returncode} {metin}")
     ir = dizin / f"{ad}.ll"
     ikili = dizin / f"{ad}.exe"

@@ -19,7 +19,6 @@ parser_8573c36a8a.kem	tanı farkı (iki taraf da reddeder)	C=L005:1:1;P001:1:1;L
 parser_ad33daf75d.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:19;T002:1:24;T002:1:31; S=T002:1:19;T002:1:24;T002:1:31;T001:1:1;
 parser_b6a52c598b.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:26;T002:1:34; S=T002:1:26;T002:1:34;T001:1:1;
 parser_c443bbb9ca.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:26; S=T002:1:26;T001:1:1;
-parser_c5252e45fe.kem	self SESSİZ	C=T011:1:18; S=OK;
 parser_d1d058b655.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:33; S=T002:1:33;T001:1:1;
 parser_d7820d0e84.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:26; S=T002:1:26;T001:1:1;
 sabitsure_c6af9ccfd7.kem	tanı farkı (iki taraf da reddeder)	C=CT008:4:30; S=CT008:4:30;CT003:4:5;
