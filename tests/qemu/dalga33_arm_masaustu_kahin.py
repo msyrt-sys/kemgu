@@ -5,6 +5,7 @@ from traceback import print_exc
 
 from ag_arm_derle import derle
 from arm_kabuk_parite import ISTEM
+from masa_ozet import arm_hazir, ozetler
 from arm_ramfb_kahin import kabuk_ac
 from bekle import bekle
 from calisma_dizini import calisma_dizini
@@ -47,7 +48,11 @@ def dugme(q, bas, ad='left'):
 
 def ac(c):
     c.yaz(b'baslat masaustu\n')
-    assert c.bekle(b'MASAUSTU HAZIR\n') == b'baslat masaustu\nMASAUSTU HAZIR\n'
+    hazir, alanlar = arm_hazir(c, cubuk=False)
+    assert hazir == b'MASAUSTU HAZIR 640x400'
+    b = (2, 192, 128)
+    hedef = kare(((1, 64, 64), b), 2, (0, 0), gen=GEN, yuk=YUK)
+    assert alanlar == [s for s in ozetler(hedef, GEN, YUK, b) if not s.startswith(b'EKRAN OZET cubuk ')]
 
 
 def kos(w, imaj):

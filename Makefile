@@ -6250,4 +6250,7 @@ calistir_yuk_arac: | $(BUILD)
 
 # H5 kapıları hem sürücü alt takımında hem kök takımda görünür.
 include tests/drivers/mk/75-dalga75.mk
+
+# H6 masaüstü kapıları
+include tests/drivers/mk/76-masaustu.mk
 include tests/drivers/mk/79-h1.mk

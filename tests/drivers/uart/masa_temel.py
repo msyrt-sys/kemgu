@@ -1,0 +1,80 @@
+"""Tek oturumda altı uygulamanın başlığı ve içeriği."""
+from dalga33_pencere_kahin import yazi, IC, ODAK, CUBUK_ARKA
+from dalga42_masaustu_kahin import duvar_ornekleri
+from masa_olay import tus, fare, yanit
+from masa_piksel import model
+
+
+def alan(veri, x, y, gen, yuk):
+    return b''.join(veri[i:i+gen*3] for i in (3*(1024*r+x) for r in range(y, y+yuk)))
+
+
+def yazi_denetle(veri, x, y, ad, renk=IC):
+    gen = len(ad)*8
+    beklenen = bytearray(renk*gen*16)
+
+    def satir(x, y, n, rgb):
+        i = 3*(y*gen+x)
+        beklenen[i:i+3*n] = rgb*n
+    yazi(satir, 0, 0, ad)
+    assert alan(veri, x, y, gen, 16) == beklenen, (x, y, ad)
+
+
+def temel(s, oku):
+    yanit(s, 'masa kayit ac', b'MASA KAYIT ACIK')
+    ilk = model(1024, 768)[:744*3072]
+    assert oku().startswith(ilk)
+    print('Terminal 1 OK')
+
+    def ac(n, ad):
+        tus(s, 59, 4)
+        for _ in range(n):
+            tus(s, 336)
+        tus(s, 28)
+        v = oku()
+        yazi_denetle(v, 88, 76, ad, ODAK)
+        return v
+
+    def kapat():
+        tus(s, 62, 4)
+        assert oku().startswith(ilk)
+
+    v = ac(1, 'Dosyalar')
+    yazi_denetle(v, 88, 100, 'Diskler', CUBUK_ARKA)
+    yazi_denetle(v, 168, 100, '/ram', CUBUK_ARKA)
+    print('Dosyalar OK')
+    yazi_denetle(v, 168, 132, 'resim.png')
+    fare(s, 180, 140)
+    for _ in range(2):
+        fare(s, 180, 140, 1)
+        fare(s, 180, 140, 0)
+    fare(s, 0, 0)
+    v = oku()
+    yazi_denetle(v, 104, 84, 'Görüntüleyici', ODAK)
+    _, _, rgb = duvar_ornekleri()[0]
+    for y in range(120):
+        beklenen = b''.join(rgb[y*3//120][x*4//256] for x in range(256))
+        assert alan(v, 104, 108+y, 256, 1) == beklenen, y
+    print('Görüntüleyici PNG OK')
+    tus(s, 62, 4)
+    kapat()
+    ac(1, 'Düzenle')
+    tus(s, 30, harf=97)
+    tus(s, 48, harf=98)
+    yazi_denetle(oku(), 88, 100, 'ab')
+    tus(s, 14)
+    tus(s, 14)
+    print('Düzenle OK')
+    tus(s, 62, 4)
+    yazi_denetle(oku(), 88, 212, 'Kaydetmeden kapat? E/H', CUBUK_ARKA)
+    tus(s, 18, harf=101)
+    assert oku().startswith(ilk)
+    v = ac(2, 'Ayarlar')
+    yazi_denetle(v, 88, 100, 'Yazı 1x  F2')
+    print('Ayarlar OK')
+    kapat()
+    v = ac(2, 'Görev yöneticisi')
+    yazi_denetle(v, 88, 132, 'PID   Durum Dilim  Surec')
+    yazi_denetle(v, 240, 148, 'MASAUSTU.ELF')
+    print('Görev yöneticisi OK')
+    kapat()
