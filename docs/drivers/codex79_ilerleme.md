@@ -1,0 +1,9 @@
+# Dalga 79 · H1
+
+Başlangıç 18.54 TSİ, aarch64 Linux, taban cc6233b2, görev 9ee65cf8. Kök Makefile için seçici doğrudan test_tumu seçtiğinden yalnız include hazırlığı 47eb3090 ile ayrıldı. Tam takım teslimde bir kez çalıştırılır.
+
+## A · LSP · 19.09
+
+- make test_secili TABAN=47eb3090 geçti (369,5 sn, altı hedef, QEMU BELGE15 iki tur, köprü 316, atlama yok). İlk denemede henüz boş olan LSP korpusunu kapı reddetti.
+- make calistir_kapi_kayit calistir_lsp_kahin geçti (295 kapı, C 55/55). build/codegen 0/55, rc 1. 200 değişimde son 180 RSS örneği 1844–1844 KiB.
+- Ara betikte UTF-16 başı 51 → 52 bir kez değişti (grep -c 1), yalnız tani_utf16 kırmızı, 54/55. Envanter codex79_lsp.md, C79-001…006 bulgularda.

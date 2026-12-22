@@ -1,0 +1,5 @@
+{
+  "adimlar": [
+    {"gonder": [{"$ham": "content-length: 107\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"processId\":null,\"rootUri\":null,\"capabilities\":{}},\"id\":1}"}], "bekle": [{"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {"textDocumentSync": 2, "hoverProvider": true, "definitionProvider": true, "completionProvider": {"triggerCharacters": ["."]}, "documentSymbolProvider": true, "referencesProvider": true, "renameProvider": true, "workspaceSymbolProvider": true, "semanticTokensProvider": {"legend": {"tokenTypes": ["keyword", "string", "number", "operator", "variable"], "tokenModifiers": []}, "full": true}, "diagnosticProvider": {"interFileDependencies": false, "workspaceDiagnostics": false}}, "serverInfo": {"name": "kemgu-lsp", "version": "0.2"}}}], "son": true}
+  ],
+  "rc": 0, "hata": ""}

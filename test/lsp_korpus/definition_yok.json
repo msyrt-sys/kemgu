@@ -1,0 +1,9 @@
+{
+  "adimlar": [
+    {"gonder": [{"jsonrpc": "2.0", "method": "initialize", "params": {"processId": null, "rootUri": null, "capabilities": {}}, "id": 1}], "bekle": [{"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {"textDocumentSync": 2, "hoverProvider": true, "definitionProvider": true, "completionProvider": {"triggerCharacters": ["."]}, "documentSymbolProvider": true, "referencesProvider": true, "renameProvider": true, "workspaceSymbolProvider": true, "semanticTokensProvider": {"legend": {"tokenTypes": ["keyword", "string", "number", "operator", "variable"], "tokenModifiers": []}, "full": true}, "diagnosticProvider": {"interFileDependencies": false, "workspaceDiagnostics": false}}, "serverInfo": {"name": "kemgu-lsp", "version": "0.2"}}}]},
+    {"gonder": [{"jsonrpc": "2.0", "method": "initialized", "params": {}}], "bekle": []},
+    {"gonder": [{"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": "file:///a.kem", "text": "işlev ölç() -> tam32 { ver 7; }\nişlev main() -> tam32 { ver ölç() + ölç(); }", "languageId": "kemgu", "version": 1}}}], "bekle": [{"jsonrpc": "2.0", "method": "textDocument/publishDiagnostics", "params": {"uri": "file:///a.kem", "diagnostics": []}}]},
+    {"gonder": [{"jsonrpc": "2.0", "method": "textDocument/definition", "params": {"textDocument": {"uri": "file:///a.kem"}, "position": {"line": 0, "character": 0}}, "id": 2}], "bekle": [{"jsonrpc": "2.0", "id": 2, "result": null}]},
+    {"gonder": [{"jsonrpc": "2.0", "method": "shutdown", "params": {}, "id": 99}, {"jsonrpc": "2.0", "method": "exit", "params": {}}], "bekle": [{"jsonrpc": "2.0", "id": 99, "result": null}]}
+  ],
+  "rc": 0, "hata": ""}

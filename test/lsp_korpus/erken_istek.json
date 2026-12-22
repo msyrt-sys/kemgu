@@ -1,0 +1,6 @@
+{
+  "adimlar": [
+    {"gonder": [{"jsonrpc": "2.0", "method": "workspace/symbol", "params": {"query": ""}, "id": 4}], "bekle": [{"jsonrpc": "2.0", "id": 4, "result": []}]},
+    {"gonder": [{"jsonrpc": "2.0", "method": "shutdown", "params": {}, "id": 99}], "bekle": [{"jsonrpc": "2.0", "id": 99, "result": null}]}
+  ],
+  "rc": 0, "hata": ""}

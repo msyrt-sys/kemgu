@@ -1,0 +1,5 @@
+{
+  "adimlar": [
+    {"gonder": [{"$ham": "Content-Length: 1\r\n\r\n{}"}], "bekle": [], "son": true}
+  ],
+  "rc": 0, "hata": "LSP: json parse hatasi: string '\"' bekleniyor\n"}
