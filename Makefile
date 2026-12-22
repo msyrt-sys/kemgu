@@ -6254,5 +6254,5 @@ include tests/drivers/mk/75-dalga75.mk
 
 # H6 masaüstü kapıları
 include tests/drivers/mk/76-masaustu.mk
-
+include tests/drivers/mk/77-belge.mk
 include tests/drivers/mk/78-kabul.mk

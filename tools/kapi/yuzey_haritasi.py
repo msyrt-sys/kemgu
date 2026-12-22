@@ -20,7 +20,7 @@ from pathlib import Path, PurePosixPath
 # [D-864] Belge ORTAMDAN BAĞIMSIZ: Makefile QEMU/OVMF varsa paket deposu önkoşulunu ekliyor (PAKET_DEPOSU_ON);
 # yoksa birçok kapının girdi kümesi küçülüyordu (ölçüldü: `selfhost` 124 → 111 kapı) ve CI "bayat" diyordu.
 # Harita her zaman TAM KAPSAM varsayımıyla üretilir.
-os.environ["KEMGU_TARIF_EK"] = "PAKET_DEPOSU_ON=kem_os_paket_deposu"
+os.environ["KEMGU_TARIF_EK"] = "PAKET_DEPOSU_ON=kem_os_paket_deposu KURULUM_QEMU=1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kapi_haritasi import KOK, harita_oku, kaynak_grafi  # noqa: E402
 
