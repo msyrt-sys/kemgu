@@ -73,4 +73,58 @@ işlev main() -> tam32 {
 25
 ```
 
+## Alıştırma 1
+
+Boş dizinin son öğesini güvenle sorgula. Yokluğu `hiç` ile bildir.
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev son(d: &Dizi<tam32>) -> seçimlik<tam32> {
+    değişken n: tam32 = dizi_boyut(d);
+    eğer n == 0 { ver hiç; }
+    ver değer(dizi_al(d, n - 1));
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = dizi_olustur(0);
+    eşleş son(&d) {
+        değer(x) => { yazdir_tam(x); }
+        hiç => { yazdir_metin("boş"); }
+    }
+    ver 0;
+}
+```
+```cikti
+boş
+```
+
+</details>
+
+## Alıştırma 2
+
+Bir işlev içinde dizinin ilk öğesini sıfırla. Değişikliği çağıranda oku.
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev sifirla(xs: &değişken Dizi<tam32>) {
+    eğer dizi_boyut(xs) > 0 { dizi_yaz(xs, 0, 0); }
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [4, 5];
+    sifirla(&değişken d);
+    yazdir_tam(dizi_al(d, 0));
+    ver 0;
+}
+```
+```cikti
+0
+```
+
+</details>
+
 [Sonraki bölüm · Tek kullanımlık değerler](05-tekkez.md)

@@ -37,3 +37,10 @@ eklendi. `calistir_kitap` iki derleyiciyle örnekleri ve tanı dizinini,
 `calistir_kurulum` paketleri, `calistir_kurulum_qemu` ARM64 kabuğunu,
 x86 USB ve PXE masaüstünü sınar. BELGE15 yardım listesi farklarını
 iki yönde bildirir. Fiziksel kurulumun kabulü ayrı değerlendirilir.
+
+## Kapsam notu
+
+Ek havuzdaki kök `README.md`, dalganın KAPSAM listesinde yok.
+Mevcut Windows odaklı bölümde Linux desteği gelecek iş olarak
+görünüyor. Yeni paket, komut ve belge bağlantıları için ayrı bir
+[yama](KEMGU-README.patch) hazırlandı. İzlenen README değiştirilmedi.

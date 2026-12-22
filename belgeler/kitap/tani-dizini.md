@@ -212,6 +212,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T043 | <code>sayi literali hedef tipe sigmiyor</code> | — |
 | T044 | <code>turbofish tip argumani sayisi islevin generic parametre sayisiyla uyumsuz</code> | — |
 | T045 | <code>yapi alani 'genel' degil: %.*s.%.*s (%s)</code> | — |
+| T046 | <code>kullan: aynı modül yolu iki ayrı dosyaya çözülüyor</code> | — |
 | V001 | <code>vektor&lt;T, N&gt; tipinde T vektor-yetenekli skaler olmali (tam/dtam/kesirli/mantiksal)</code><br><code>vektor_doldur argumani vektor-yetenekli skaler olmali</code> | — |
 | V002 | <code>vektor&lt;T, N&gt; tipinde N {2,4,8,16,32,64} setinde olmali</code> | — |
 | V003 | <code>vektor operandlarinin element tipleri (T) esit olmali</code><br><code>vektor operandlarinin lane sayilari (N) esit olmali</code><br><code>vektor_esit her iki argumani vektor olmali</code><br><code>vektor_esit operandlari ayni T, N olmali</code><br><code>vektor_kucuk/buyuk operandlari ayni T, N vektor olmali</code> | — |

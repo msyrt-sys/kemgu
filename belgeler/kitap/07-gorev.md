@@ -60,4 +60,52 @@ işlev main() -> tam32 {
 }
 ```
 
+## Alıştırma 1
+
+Bir göreve sayı yakalat. Görevin karesini hesapladığı sayının sonucunu ana görevde yaz.
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: tam32 = 7;
+    eşleş görev_başlat(|| n * n) {
+        tamam(g) => { yazdir_tam(görev_birleştir(g)); ver 0; }
+        hata(m) => { yazdir_metin(m); ver 1; }
+    }
+}
+```
+```cikti
+49
+```
+
+</details>
+
+## Alıştırma 2
+
+İki iletilik kanala iki sayı gönder. Sayıları gönderim sırasıyla alıp farkını yaz.
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(2);
+    kanal_gönder(k, 12);
+    kanal_gönder(k, 5);
+    değişken ilk: tam32 = kanal_al(k);
+    değişken son: tam32 = kanal_al(k);
+    yazdir_tam(ilk - son);
+    ver 0;
+}
+```
+```cikti
+7
+```
+
+</details>
+
 [Sonraki bölüm · Sabit süre ve yetki](08-yetki.md)

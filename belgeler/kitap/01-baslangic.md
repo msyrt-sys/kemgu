@@ -66,4 +66,48 @@ işlev main() -> tam32 {
 }
 ```
 
+## Alıştırma 1
+
+Bir kutuda 12 kalem var. Üç kutudan beş kalem çıkarınca kaç kalem kalır?
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken kalan: tam32 = 12 * 3;
+    kalan = kalan - 5;
+    yazdir_tam(kalan);
+    ver 0;
+}
+```
+```cikti
+31
+```
+
+</details>
+
+## Alıştırma 2
+
+İki 200 değerini işaretsiz baytta tut. Toplamı kayıpsız yazdır.
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken a: dtam8 = 200;
+    değişken b: dtam8 = 200;
+    yazdir_tam((a olarak tam32) + (b olarak tam32));
+    ver 0;
+}
+```
+```cikti
+400
+```
+
+</details>
+
 [Sonraki bölüm · Denetim akışı](02-akis.md)

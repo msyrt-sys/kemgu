@@ -64,4 +64,60 @@ işlev kod(d: Durum) -> tam32 {
 işlev main() -> tam32 { ver 0; }
 ```
 
+## Alıştırma 1
+
+Bir dizideki çift sayıların adedini döndüren bir işlev yaz.
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev say(xs: Dizi<tam32>) -> tam32 {
+    değişken adet: tam32 = 0;
+    için x: xs {
+        eğer x % 2 == 0 { adet = adet + 1; }
+    }
+    ver adet;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [3, 6, 8, 11];
+    yazdir_tam(say(d));
+    ver 0;
+}
+```
+```cikti
+2
+```
+
+</details>
+
+## Alıştırma 2
+
+İki katını alan bir kapanışı 3 sayısına art arda üç kez uygula.
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken kat: tam32 = 2;
+    değişken carp = |n: tam32| n * kat;
+    değişken x: tam32 = 3;
+    değişken i: tam32 = 0;
+    iken i < 3 {
+        x = carp(x);
+        i = i + 1;
+    }
+    yazdir_tam(x);
+    ver 0;
+}
+```
+```cikti
+24
+```
+
+</details>
+
 [Sonraki bölüm · Veri](03-veri.md)

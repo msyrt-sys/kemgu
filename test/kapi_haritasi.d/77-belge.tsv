@@ -2,3 +2,4 @@ tools/belge/paketler.py	calistir_kurulum
 tests/qemu/kurulum77.py	calistir_kurulum_qemu
 tools/codex/dalga27_yardim.py	calistir_uretilenler calistir_bm_x86_belge15
 tools/belge/*	calistir_kitap
+docs/drivers/KEMGU-README.patch	calistir_kitap calistir_kurulum

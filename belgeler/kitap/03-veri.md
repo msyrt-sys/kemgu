@@ -84,4 +84,54 @@ işlev main() -> tam32 {
 18
 ```
 
+## Alıştırma 1
+
+`ağ` sözcüğünün UTF-8 uzunluğunu ve sonuna `!` eklenmiş biçimini yaz.
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken ad: metin = "ağ";
+    yazdir_tam(metin_uzunluk(ad));
+    yazdir_metin(metin_birlestir(ad, "!"));
+    ver 0;
+}
+```
+```cikti
+3
+ağ!
+```
+
+</details>
+
+## Alıştırma 2
+
+Sıfıra bölmeyi denemeden hata döndür. Çağıran işlevde hatayı yazdır.
+
+<details>
+<summary>Çözümü göster</summary>
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev bol(a: tam32, b: tam32) -> sonuç<tam32, metin> {
+    eğer b == 0 { ver hata("bölen sıfır"); }
+    ver tamam(a / b);
+}
+işlev main() -> tam32 {
+    eşleş bol(12, 0) {
+        tamam(n) => { yazdir_tam(n); }
+        hata(m) => { yazdir_metin(m); }
+    }
+    ver 0;
+}
+```
+```cikti
+bölen sıfır
+```
+
+</details>
+
 [Sonraki bölüm · Bellek](04-bellek.md)
