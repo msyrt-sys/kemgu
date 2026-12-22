@@ -1,0 +1,1 @@
+işlev kimlik<T>(x: T) -> T { ver x; } işlev main() -> tam32 { değişken a: tam8 = kimlik(20); değişken b: tam32 = 0; b = b + 22; ver b + 20; }

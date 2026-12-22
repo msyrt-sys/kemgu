@@ -1,0 +1,4 @@
+işlev test() {
+    değişken t = tekkez_olustur(5);
+    eşleş 1 { 1 => { kullan(t); } _ => { } }
+}

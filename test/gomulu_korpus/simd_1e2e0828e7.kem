@@ -1,0 +1,6 @@
+işlev test() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(3);
+    değişken mn: tam32 = vektor_min(v);
+    değişken mx: tam32 = vektor_max(v);
+    ver mn + mx;
+}

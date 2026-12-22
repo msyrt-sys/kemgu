@@ -1,0 +1,4 @@
+gerçekzamanlı işlev f(x: tam32) -> tam32 {
+  eğer x < 0 { ver 0 - x; }
+  ver x * x * x;
+}

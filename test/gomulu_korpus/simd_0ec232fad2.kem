@@ -1,0 +1,4 @@
+işlev test() -> tam32 {
+    değişken v: vektör<metin, 4> = vektor_doldur("a");
+    ver 0;
+}

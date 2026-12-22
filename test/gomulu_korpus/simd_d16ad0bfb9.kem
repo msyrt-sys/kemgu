@@ -1,0 +1,5 @@
+işlev test() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(1);
+    değişken e: tam32 = vektor_eleman(v);
+    ver e;
+}

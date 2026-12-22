@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken r: tam32 = dosya_sil("build/test_G_yok.tmp"); eğer r != 0 { ver 42; } ver 0; }

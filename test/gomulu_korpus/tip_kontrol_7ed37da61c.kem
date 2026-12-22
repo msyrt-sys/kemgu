@@ -1,0 +1,1 @@
+özellik A {} özellik B {} yapı X { v: tam32; } uygula A için X {} uygula B için X {} yapı K<T: A + B> { ic: T; } işlev f() -> K<X> { ver K { ic: X { v: 0 } }; }

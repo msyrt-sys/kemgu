@@ -1,0 +1,6 @@
+// CSRF benzeri network handler
+işlev handler(req: yetki<Soket>, resp: yetki<Soket>) {
+    // Request capability ele gecse bile response okuma yok
+    geri_al(req);
+    geri_al(resp);
+}

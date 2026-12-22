@@ -1,0 +1,3 @@
+işlev sifrele(y: yetki<OTP_Anahtar>) {
+    geri_al(y);
+}

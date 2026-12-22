@@ -1,0 +1,14 @@
+işlev sifrele(k: tekkez<tam32>) -> tam32 {
+    imha(k);
+    ver 0;
+}
+işlev coz(k: tekkez<tam32>) -> tam32 {
+    imha(k);
+    ver 0;
+}
+işlev test() -> tam32 {
+    değişken k = tekkez_olustur(42);
+    sifrele(k);
+    coz(k);
+    ver 0;
+}

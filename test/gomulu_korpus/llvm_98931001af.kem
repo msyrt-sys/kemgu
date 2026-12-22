@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken xs = [10, 20, 12]; ver xs[0] + xs[1] + xs[2]; }

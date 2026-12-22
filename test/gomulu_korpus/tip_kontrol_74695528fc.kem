@@ -1,0 +1,1 @@
+yapı Cift<A, B> { ilk: A; ikinci: B; } işlev f() -> Cift<tam32, metin> { ver Cift { ilk: 1, ikinci: "x" }; }

@@ -1,0 +1,1 @@
+özellik Say {} yapı Tam { x: tam32; } yapı Vektor<T: Say> { ic: T; } işlev f() -> Vektor<Tam> { ver Vektor { ic: Tam { x: 0 } }; }

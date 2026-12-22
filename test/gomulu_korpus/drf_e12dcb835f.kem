@@ -1,0 +1,5 @@
+işlev test(k: kanal<tam32>) -> tam32 {
+    değişken v1 = kanal_al(k);
+    değişken v2 = kanal_al(k);
+    ver v1 + v2;
+}

@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken s: metin = "abc"; değişken bs: metin = metin_buyuk(s); ver metin_uzunluk(bs); }

@@ -1,0 +1,4 @@
+işlev kanal_kullan(k: kanal<tam32>) -> tam32 {
+    kanal_gönder(k, 42);
+    ver kanal_al(k);
+}

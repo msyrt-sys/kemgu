@@ -1,0 +1,1 @@
+işlev al(p: tam64) -> tam64 { ver p; } işlev f() -> tam32 { değişken r: tam64 = al(1000 + 7 * 2); ver 0; }

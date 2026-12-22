@@ -1,0 +1,1 @@
+işlev basari_mi(r: sonuç<tam32, metin>) -> mantıksal { eşleş r {   tamam(_) => { ver doğru; }   hata(_) => { ver yanlış; } } ver yanlış; }

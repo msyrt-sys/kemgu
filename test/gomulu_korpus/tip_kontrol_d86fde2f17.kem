@@ -1,0 +1,1 @@
+işlev g(x: tam32) -> tam64 { ver x + 1; }

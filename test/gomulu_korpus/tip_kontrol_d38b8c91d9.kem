@@ -1,0 +1,1 @@
+yapı K { x: tam32; } uygula K { işlev f(kendin, p: *tam32) -> tam32 { ver *p; } }

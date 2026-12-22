@@ -1,0 +1,3 @@
+işlev test(k: kanal<kesirli64>) -> kesirli64 {
+    ver kanal_al(k);
+}

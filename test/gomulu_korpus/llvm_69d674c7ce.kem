@@ -1,0 +1,6 @@
+çeşit Secim<T> { Var(T), Yok }
+işlev main() -> tam32 {
+    değişken s: Secim<tam32> = Secim::Var(42);
+    eşleş s { Secim::Var(x) => { ver x; } Secim::Yok => { ver 0; } }
+    ver 0;
+}

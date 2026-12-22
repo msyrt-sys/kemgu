@@ -1,0 +1,1 @@
+yapı Nokta { x: tam32; } işlev f() -> tam32 { değişken s: Dizi<tam32> = []; değişken y: Dizi<Nokta> = []; ver 0; }

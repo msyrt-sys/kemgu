@@ -1,0 +1,1 @@
+işlev _f() { eşleş x { 1 => doğru; _ => yanlış; } }

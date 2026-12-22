@@ -1,0 +1,3 @@
+işlev test(g: görev<tam32>) -> tam32 {
+    ver görev_birleştir(g);
+}

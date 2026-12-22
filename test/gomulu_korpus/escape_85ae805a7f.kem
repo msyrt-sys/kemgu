@@ -1,0 +1,1 @@
+yapı Kutu { x: tam32; } işlev f() -> Kutu { ver Kutu { x: 5 }; }

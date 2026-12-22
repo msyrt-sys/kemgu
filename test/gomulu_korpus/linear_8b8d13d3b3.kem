@@ -1,0 +1,6 @@
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev test() -> tam32 {
+    değişken m: tekkez<metin> = tekkez_olustur("ab");
+    değişken s: metin = kimlik(kullan(m));
+    ver metin_uzunluk(s);
+}

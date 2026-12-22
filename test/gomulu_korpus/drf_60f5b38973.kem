@@ -1,0 +1,3 @@
+işlev test(g: görev<kesirli64>) -> kesirli64 {
+    ver görev_birleştir(g);
+}

@@ -1,0 +1,1 @@
+işlev varsayilan<T>(o: seçimlik<T>, d: T) -> T { eşleş o {   değer(v) => { ver v; }   hiç => { ver d; } } ver d; } işlev main() -> tam32 { değişken o: seçimlik<tam32> = değer(42); ver varsayilan(o, 0); }

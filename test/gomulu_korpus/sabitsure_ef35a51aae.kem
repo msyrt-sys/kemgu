@@ -1,0 +1,4 @@
+işlev test() {
+    değişken k: sabitsüre<tam32> = sabitsüre_olustur(42);
+    eğer k == 42 { }
+}

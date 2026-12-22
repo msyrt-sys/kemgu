@@ -1,0 +1,2 @@
+işlev alan(en: tam32, boy: tam32) -> tam32 { ver en * boy; }
+işlev main() -> tam32 { ver alan(6, 7); }

@@ -1,0 +1,5 @@
+yapı Sıradan { x: tekkez<tam32>; }
+işlev test() {
+    değişken k = tekkez_olustur(5);
+    imha(k);
+}

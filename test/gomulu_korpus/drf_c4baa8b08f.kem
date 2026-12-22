@@ -1,0 +1,8 @@
+işlev test() {
+    değişken k: kanal<tam32> = kanal_oluştur(2);
+    değişken g: gönderen<tam32> = gönderen(k);
+    değişken a: alan<tam32> = alan(k);
+    kanal_gönder(g, 42);
+    değişken v: tam32 = kanal_al(a);
+
+}

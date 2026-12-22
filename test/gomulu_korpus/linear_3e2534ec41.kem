@@ -1,0 +1,5 @@
+işlev test() {
+    değişken ic: tekkez<tam32> = tekkez_olustur(1);
+    değişken diş: tekkez<tekkez<tam32>> = tekkez_olustur(ic);
+    imha(diş);
+}

@@ -1,0 +1,1 @@
+yapı Ic { x: tam32; } yapı Orta { ic: Ic; } yapı Dis { orta: Orta; y: tam32; } işlev main() -> tam32 { değişken d: Dis = Dis { orta: Orta { ic: Ic { x: 0 } }, y: 2 }; d.orta.ic.x = 40; ver d.orta.ic.x + d.y; }

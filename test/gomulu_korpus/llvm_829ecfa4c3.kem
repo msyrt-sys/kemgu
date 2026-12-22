@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken h: metin = dosya_ac("build/test_G_boyut.tmp", "yazma"); dosya_yaz(h, "hi"); dosya_kapat(h); değişken b: tam64 = dosya_boyut("build/test_G_boyut.tmp"); dosya_sil("build/test_G_boyut.tmp"); eğer b == 2 { ver 2; } ver 0; }

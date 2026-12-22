@@ -1,0 +1,1 @@
+işlev f(k: tam32) -> metin { değişken x = "x"; değişken y = "y"; eğer k == 1 { x = y; } eğer k == 2 { y = x; } eğer k == 3 { ver x; } eğer k == 4 { ver y; } değişken z = "z"; ver z; }

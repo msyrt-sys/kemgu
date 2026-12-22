@@ -1,0 +1,1 @@
+işlev al(s: seçimlik<tam32>) -> tam32 { eşleş s {   değer(v) => { ver v; }   hiç => { ver 0; } } ver 0; }

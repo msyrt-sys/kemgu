@@ -1,0 +1,1 @@
+gerçekzamanlı işlev pid(p: tam32, i: tam32) -> tam32 { ver p * 7 + i * 3; }

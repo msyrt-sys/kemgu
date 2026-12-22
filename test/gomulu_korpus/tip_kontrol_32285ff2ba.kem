@@ -1,0 +1,1 @@
+işlev cift<A, B>(a: A, b: B) -> A { ver a; } işlev main() -> tam32 { değişken r: tam32 = cift(42, "hi"); ver r; }

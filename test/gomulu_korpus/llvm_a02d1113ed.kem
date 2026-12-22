@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken a: dtam8 = 200; ver ((a >> 2) olarak tam32); }

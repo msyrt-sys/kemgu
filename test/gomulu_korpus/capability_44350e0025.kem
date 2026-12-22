@@ -1,0 +1,1 @@
+işlev f(y: &yetki<MMIO>) -> &yetki<MMIO> { değişken z = y; ver z; }

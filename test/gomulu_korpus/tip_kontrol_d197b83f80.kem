@@ -1,0 +1,1 @@
+yapı X { x: tam32; } işlev f<T: BilinmeyenOzellik>(t: T) -> tam32 { ver 0; } işlev main() -> tam32 { değişken x: X = X { x: 1 }; ver f(x); }

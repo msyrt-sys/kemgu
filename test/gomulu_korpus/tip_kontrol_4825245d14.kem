@@ -1,0 +1,1 @@
+özellik Karsilastirilabilir {} yapı N { x: tam32; } uygula Karsilastirilabilir için N {} işlev en_buyuk<T: Karsilastirilabilir>(d: Dizi<T>) -> tam32 { ver 0; } işlev main() -> tam32 { değişken n: Dizi<N> = [N { x: 1 }]; ver en_buyuk(n); }

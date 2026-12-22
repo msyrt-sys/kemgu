@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken a: dtam8 = 200; eğer (a / 2) olarak tam32 == 100 ve (a >> 1) olarak tam32 == 100 { ver 42; } ver 1; }

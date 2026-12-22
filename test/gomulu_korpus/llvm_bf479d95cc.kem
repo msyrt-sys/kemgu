@@ -1,0 +1,1 @@
+işlev test(n: tam32) -> tam32 { n = n * 2; ver n; } işlev main() -> tam32 { ver test(21); }

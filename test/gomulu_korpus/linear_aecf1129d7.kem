@@ -1,0 +1,5 @@
+işlev test() -> tam32 {
+    değişken k = tekkez_olustur(42);
+    imha(k);
+    ver 0;
+}

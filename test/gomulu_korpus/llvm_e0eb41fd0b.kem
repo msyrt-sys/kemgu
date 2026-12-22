@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken t: tekkez<tam32> = tekkez_olustur(5); imha(t); ver 42; }

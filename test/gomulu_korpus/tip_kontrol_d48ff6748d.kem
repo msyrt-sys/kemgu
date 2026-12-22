@@ -1,0 +1,1 @@
+özellik Karsilastirilabilir {} yapı Cizgi { x: tam32; } işlev en_buyuk<T: Karsilastirilabilir>(e: T) -> tam32 { ver 0; } işlev main() -> tam32 { değişken c: Cizgi = Cizgi { x: 1 }; ver en_buyuk(c); }

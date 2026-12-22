@@ -1,0 +1,1 @@
+işlev test(b: mantıksal) -> tam32 { eğer b { ver 42; } ver 0; } işlev main() -> tam32 { ver test(doğru); }

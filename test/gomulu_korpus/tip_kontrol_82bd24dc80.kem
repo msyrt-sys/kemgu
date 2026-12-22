@@ -1,0 +1,5 @@
+işlev main() -> tam32 {
+  değişken n: tam64 = 7;
+  yaz_tam64(n);
+  ver 0;
+}

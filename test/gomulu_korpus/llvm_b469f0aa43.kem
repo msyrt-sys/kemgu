@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken x: tam32 = 40; eşleş görev_başlat(|| x + 2) { tamam(g) => { ver görev_birleştir(g);  } hata(gb_e) => { ver 1; } } ver 99; }

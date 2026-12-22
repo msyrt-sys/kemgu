@@ -1,0 +1,1 @@
+yapı Cift<A, B> { ilk: A; ikinci: B; } işlev getMetin(c: Cift<tam32, metin>) -> metin { ver c.ikinci; }

@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken f = |a: tam64| a + 42; değişken r: tam64 = f(8589934592); eğer r == 8589934634 { ver 42; } ver 1; }

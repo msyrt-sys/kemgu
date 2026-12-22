@@ -1,0 +1,3 @@
+işlev oku_dosya(y: yetki<Dosya>) {
+    geri_al(y);
+}

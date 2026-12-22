@@ -1,0 +1,1 @@
+yapı X { v: tam32; } yapı K<T: BilinmeyenOzellik> { ic: T; } işlev f() -> K<X> { ver K { ic: X { v: 0 } }; }

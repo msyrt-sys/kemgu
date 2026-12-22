@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken k: kanal<tam32> = kanal_oluştur(4); eşleş görev_başlat(|| kanal_gönder(k, 42)) { tamam(g) => { değişken v: tam32 = kanal_al(k); görev_birleştir(g); ver v;  } hata(gb_e) => { ver 1; } } ver 99; }

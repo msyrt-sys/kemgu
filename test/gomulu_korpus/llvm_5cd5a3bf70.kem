@@ -1,0 +1,1 @@
+küresel değişken g: tam32 = 0; işlev yaz() -> tam32 { güvensiz { g = 42; ver 0; } ver 0; } işlev oku() -> tam32 { güvensiz { ver g; } ver 0; } işlev main() -> tam32 { güvensiz { yaz(); ver oku(); } ver 0; }

@@ -1,0 +1,1 @@
+işlev oku(k: kanal<tam8>) -> tam8 { ver kanal_al(k); } işlev main() -> tam32 { değişken k: kanal<tam8> = kanal_oluştur(2); kanal_gönder(k, -128); değişken v: tam8 = oku(k); eğer v == -128 { ver 42; } ver 1; }

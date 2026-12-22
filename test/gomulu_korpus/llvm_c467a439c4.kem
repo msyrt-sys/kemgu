@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken x = 10; değişken y = 32; ver x + y; }

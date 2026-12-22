@@ -1,0 +1,5 @@
+işlev test() {
+    değişken c = |x: tam32| x + 1;
+    değişken n = c(5);
+
+}

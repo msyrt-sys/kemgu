@@ -1,0 +1,4 @@
+işlev yazdir(x: tam32) { }
+gerçekzamanlı işlev rt() {
+  yazdir(42);
+}

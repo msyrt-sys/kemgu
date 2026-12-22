@@ -1,0 +1,1 @@
+yapı V { a: tam32; b: tam32; c: tam32; } işlev main() -> tam32 { değişken v = V { a: 10, b: 20, c: 12 }; ver v.a + v.b + v.c; }

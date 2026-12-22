@@ -1,0 +1,1 @@
+işlev g(s: metin) -> işlev() -> metin { değişken f = || s; ver f; }

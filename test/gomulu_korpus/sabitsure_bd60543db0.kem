@@ -1,0 +1,3 @@
+işlev test() {
+    değişken k: sabitsüre<mantıksal> = sabitsüre_olustur(doğru);
+}

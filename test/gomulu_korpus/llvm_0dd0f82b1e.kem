@@ -1,0 +1,1 @@
+işlev topla(a: tam32, b: tam32) -> tam32 { ver a + b; } işlev indirgeme<T, U>(xs: Dizi<T>, b: U, op: işlev(U, T) -> U) -> U { değişken s: U = b; için x: xs { s = op(s, x); } ver s; } işlev main() -> tam32 { değişken xs: Dizi<tam32> = [10, 12, 20]; ver indirgeme(xs, 0, topla); }

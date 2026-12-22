@@ -1,0 +1,2 @@
+işlev normal() -> tam32 { ver 7; }
+gerçekzamanlı işlev rt() -> tam32 { ver 9; }

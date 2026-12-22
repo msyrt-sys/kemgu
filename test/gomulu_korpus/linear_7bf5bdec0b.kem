@@ -1,0 +1,5 @@
+işlev test() {
+    değişken d = [tekkez_olustur(1), tekkez_olustur(2)];
+    imha(d);
+
+}

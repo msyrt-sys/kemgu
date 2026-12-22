@@ -1,0 +1,1 @@
+yapı Cift { a: tam32; b: tam32; } işlev topla(c: Cift) -> tam32 { ver c.a + c.b; } işlev main() -> tam32 { değişken c = Cift { a: 20, b: 22 }; ver topla(c); }

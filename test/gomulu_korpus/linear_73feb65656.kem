@@ -1,0 +1,5 @@
+işlev test() {
+    değişken t = tekkez_olustur(5);
+    eğer doğru { kullan(t); } değilse { imha(t); }
+    kullan(t);
+}

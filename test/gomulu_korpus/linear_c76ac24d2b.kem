@@ -1,0 +1,5 @@
+işlev test() {
+    değişken xs: Dizi<tam32> = [1, 2];
+    değişken r = &xs;
+
+}

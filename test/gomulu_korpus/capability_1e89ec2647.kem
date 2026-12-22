@@ -1,0 +1,2 @@
+küresel değişken sakli: &yetki<MMIO> = boş;
+işlev f(y: &yetki<MMIO>) { güvensiz { sakli = y; } }

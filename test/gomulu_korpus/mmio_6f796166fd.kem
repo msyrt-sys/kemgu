@@ -1,0 +1,5 @@
+işlev erisim(y: yetki<MMIO>) -> tam32 {
+    değişken v: tam32 = mmio_oku32(y, 4096);
+    geri_al(y);
+    ver v;
+}

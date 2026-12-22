@@ -1,0 +1,5 @@
+gerçekzamanlı işlev f(n: tam32) -> tam32 {
+  değişken s: tam32 = 0;
+  iken s < n { s = s + 1; }
+  ver s;
+}

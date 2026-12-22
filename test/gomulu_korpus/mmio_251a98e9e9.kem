@@ -1,0 +1,5 @@
+işlev test() {
+    değişken y: yetki<Donanim> = yetki_olustur(4, 7);
+    değişken v: tam32 = mmio_oku32(y, 4096);
+    geri_al(y);
+}

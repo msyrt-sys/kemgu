@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken h: metin = dosya_ac("build/test_G_io.tmp", "yazma"); dosya_yaz(h, "merhaba"); dosya_kapat(h); değişken icerik: metin = dosya_oku("build/test_G_io.tmp"); değişken n: tam32 = metin_uzunluk(icerik); dosya_sil("build/test_G_io.tmp"); ver n; }

@@ -1,0 +1,1 @@
+çıplak işlev f(p: *tam32) -> tam32 { ver *p; }

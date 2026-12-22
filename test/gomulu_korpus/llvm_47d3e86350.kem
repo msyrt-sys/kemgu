@@ -1,0 +1,1 @@
+yapı Ic { v: tam32; } yapı Dis { ic: Ic; } işlev oku(p: *tam32) -> tam32 { güvensiz { ver *p; } ver 0; } işlev main() -> tam32 { değişken d: Dis = Dis { ic: Ic { v: 42 } }; güvensiz { ver oku((&d.ic.v) olarak *tam32); } ver 1; }

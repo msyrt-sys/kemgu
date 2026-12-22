@@ -1,0 +1,1 @@
+işlev f() -> tam32 { değişken x: tam32 = 42; değişken p: *tam32 = (&x) olarak *tam32; ver 0; }

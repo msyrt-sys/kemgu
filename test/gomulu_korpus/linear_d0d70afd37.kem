@@ -1,0 +1,4 @@
+işlev test() -> tam32 {
+    değişken m: tekkez<metin> = tekkez_olustur("merhaba");
+    ver metin_uzunluk(kullan(m));
+}

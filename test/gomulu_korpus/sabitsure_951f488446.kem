@@ -1,0 +1,3 @@
+işlev test() {
+    değişken k: sabitsüre<metin> = sabitsüre_olustur("gizli");
+}

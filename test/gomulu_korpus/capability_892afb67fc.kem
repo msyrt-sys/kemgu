@@ -1,0 +1,7 @@
+işlev oku(y: yetki<Dosya>) {
+    geri_al(y);
+}
+işlev ana() {
+    değişken s: yetki<Soket> = yetki_olustur(2, 1);
+    oku(s);
+}

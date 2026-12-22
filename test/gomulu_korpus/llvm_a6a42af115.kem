@@ -1,0 +1,1 @@
+işlev fac(n: tam32) -> tam32 { değişken s = 1; değişken i = 1; iken i <= n { s = s * i; i = i + 1; } ver s; } işlev main() -> tam32 { ver fac(5); }

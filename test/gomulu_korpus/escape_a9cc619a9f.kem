@@ -1,0 +1,1 @@
+yapı N { alan: Dizi<tam32>; } işlev f() -> tam32 { değişken acc = [0]; değişken o = N { alan: [0] }; için i : [1, 2] { değişken yerel = [5, 5]; acc = [7]; o.alan = [8]; } ver 0; }

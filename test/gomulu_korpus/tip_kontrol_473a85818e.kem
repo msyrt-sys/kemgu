@@ -1,0 +1,1 @@
+işlev duzlestir<T>(xs: Dizi<Dizi<T>>) -> tam32 { ver 0; } işlev main() -> tam32 { ver 0; }

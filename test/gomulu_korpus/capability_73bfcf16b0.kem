@@ -1,0 +1,6 @@
+// seL4 capability handoff modeli
+işlev uret_alt_yetki(y: yetki<Dosya>) -> yetki<Dosya> {
+    değişken alt: yetki<Dosya> = delege(y, 1);
+    geri_al(y);
+    ver alt;
+}

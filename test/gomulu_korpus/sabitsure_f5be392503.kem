@@ -1,0 +1,5 @@
+işlev test() {
+    değişken arr: Dizi<tam32> = [10, 20, 30];
+    değişken i: sabitsüre<tam32> = sabitsüre_olustur(1);
+    değişken v: tam32 = arr[i + 1];
+}

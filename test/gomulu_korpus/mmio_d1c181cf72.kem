@@ -1,0 +1,5 @@
+işlev test() {
+    değişken y: yetki<Dosya> = yetki_olustur(1, 1);
+    değişken v: tam64 = mmio_oku64(y, 4096);
+    geri_al(y);
+}

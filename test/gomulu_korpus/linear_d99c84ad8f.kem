@@ -1,0 +1,5 @@
+işlev test() {
+    değişken x: tam32 = 5;
+    imha(x);
+
+}

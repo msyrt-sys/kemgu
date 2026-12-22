@@ -1,0 +1,1 @@
+kullan std; yapı X { y: tam32; } işlev f() { değişken z = 1; ver z; }

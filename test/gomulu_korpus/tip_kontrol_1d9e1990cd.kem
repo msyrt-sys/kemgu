@@ -1,0 +1,1 @@
+yapı Kutu<T> { eleman: T; } işlev al(k: Kutu<Kutu<tam32>>) -> Kutu<tam32> { ver k.eleman; }

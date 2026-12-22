@@ -1,0 +1,1 @@
+işlev mutlak<T>(x: T) -> T { eğer x < 0 { ver 0 - x; } ver x; } işlev main() -> tam32 { ver mutlak(0 - 42); }

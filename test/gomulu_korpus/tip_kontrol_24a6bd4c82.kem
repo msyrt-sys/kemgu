@@ -1,0 +1,1 @@
+yapı Hasta { yas: tam32; } işlev al(h: Hasta) -> tam32 { ver h.yas; }

@@ -1,0 +1,1 @@
+özellik Karsilastirilabilir {} işlev en_buyuk<T: Karsilastirilabilir>(t: T) -> tam32 { ver 0; } işlev main() -> tam32 { ver en_buyuk("hi"); }

@@ -1,0 +1,1 @@
+işlev oku(p: *tam32) -> tam32 { güvensiz { ver *p; } ver 0; } işlev main() -> tam32 { değişken d = [10, 42, 30]; güvensiz { ver oku((&d[1]) olarak *tam32); } ver 1; }

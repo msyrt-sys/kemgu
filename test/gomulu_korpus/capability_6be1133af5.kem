@@ -1,0 +1,2 @@
+yapı Kutu { y: &yetki<MMIO>; }
+işlev f(y: &yetki<MMIO>) { değişken k: Kutu = Kutu { y: y }; }

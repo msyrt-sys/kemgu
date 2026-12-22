@@ -1,0 +1,3 @@
+işlev test(k: kanal<tam32>) {
+    kanal_gönder(k, "yanliş");
+}

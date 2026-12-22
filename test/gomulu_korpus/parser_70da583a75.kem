@@ -1,0 +1,1 @@
+özellik Foo<T> { işlev m() -> T; }

@@ -1,0 +1,1 @@
+işlev cift_mi(n: tam32) -> mantıksal { eğer n == 0 { ver doğru; } ver tek_mi(n - 1); } işlev tek_mi(n: tam32) -> mantıksal { eğer n == 0 { ver yanlış; } ver cift_mi(n - 1); } işlev main() -> tam32 { eğer cift_mi(10) ve değil tek_mi(10) { ver 42; } ver 1; }

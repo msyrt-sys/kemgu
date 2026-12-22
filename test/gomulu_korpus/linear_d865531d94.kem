@@ -1,0 +1,3 @@
+işlev test() {
+    değişken k = tekkez_olustur(7);
+}

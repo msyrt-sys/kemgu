@@ -1,0 +1,1 @@
+yapı Nokta { x: tam32; y: tam32; } işlev main() -> tam32 { değişken ps: Dizi<Nokta> = [Nokta { x: 4, y: 6 }, Nokta { x: 12, y: 20 }]; değişken t: tam32 = 0; için p: ps { t = t + p.x + p.y; } ver t; }

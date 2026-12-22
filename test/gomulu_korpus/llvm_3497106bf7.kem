@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken k: tam32 = 5; değişken xs: Dizi<işlev(tam32) -> tam32> = [|v: tam32| v + 1, |v: tam32| v + k]; ver xs[0](6) + xs[1](30); }

@@ -1,0 +1,10 @@
+işlev hesapla(k: kanal<tam32>) -> tam32 {
+    ver kanal_al(k) + 1;
+}
+işlev test() -> tam32 {
+    eşleş görev_başlat(|| 0) {
+        tamam(g) => { ver görev_birleştir(g); }
+        hata(e) => { ver 0; }
+    }
+    ver 0;
+}

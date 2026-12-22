@@ -1,0 +1,1 @@
+yapı Kutu { fn: işlev(tam32) -> tam32; n: tam32; } işlev main() -> tam32 { değişken k: tam32 = 10; değişken b = Kutu { fn: |v: tam32| v + k, n: 2 }; ver b.fn(30) + b.n; }

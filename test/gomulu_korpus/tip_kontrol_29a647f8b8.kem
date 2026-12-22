@@ -1,0 +1,1 @@
+işlev h() -> tekkez<işlev() -> metin> { değişken anahtar: tekkez<metin> = tekkez_olustur("gizli"); değişken c = || kullan(anahtar); ver c; }

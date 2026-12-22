@@ -1,0 +1,1 @@
+işlev oku() -> tam32 { değişken x: tam32 = 0; güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, CNTPCT_EL0"# çıktı("=r", &x) } } ver x; }

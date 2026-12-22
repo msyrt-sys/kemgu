@@ -1,0 +1,6 @@
+yapı tekkez Kilit { id: tam32; }
+işlev test() {
+    değişken k: Kilit = Kilit { id: 7 };
+    değişken n: tam32 = k.id;
+    imha(k);
+}

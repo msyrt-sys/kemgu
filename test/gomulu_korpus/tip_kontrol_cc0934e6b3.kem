@@ -1,0 +1,1 @@
+özellik Say { işlev cevir() -> tam32; } yapı K { v: tam32; } uygula Say için K { işlev cevir() -> tam32 { ver 42; } } işlev main() -> tam32 { değişken k = K { v: 0 }; ver k.cevir(); }

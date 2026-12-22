@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken f: kesirli64 = 3.14; ver f olarak tam32; }

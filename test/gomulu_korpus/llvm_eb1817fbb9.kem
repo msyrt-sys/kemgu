@@ -1,0 +1,1 @@
+işlev g(x: tam32) -> tam32 { eşleş x { 5 => { ver 50; } _ => { ver 77; } } ver 0; } işlev main() -> tam32 { eğer g(5) != 50 { ver 1; } eğer g(99) != 77 { ver 2; } ver 42; }

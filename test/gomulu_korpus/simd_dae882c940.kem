@@ -1,0 +1,6 @@
+işlev test() -> tam32 {
+    değişken blok: vektör<dtam8, 16> = vektor_doldur(0);
+    değişken anahtar: vektör<dtam8, 16> = vektor_doldur(0);
+    değişken xor_sonuc: vektör<dtam8, 16> = blok ^ anahtar;
+    ver 0;
+}

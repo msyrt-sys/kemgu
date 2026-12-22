@@ -1,0 +1,1 @@
+yapı K<T> { x: T; } uygula<T> K<T> { işlev yeni() -> tam32 { ver 0; } }

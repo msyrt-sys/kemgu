@@ -1,0 +1,1 @@
+yapı K { v: tam32; } uygula K { işlev topla(kendin, x: tam32) -> tam32 { ver kendin.v + x; } } işlev main() -> tam32 { değişken k = K { v: 20 }; ver k.topla(22); }

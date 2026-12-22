@@ -1,0 +1,3 @@
+işlev test() {
+    değişken k: sabitsüre<sabitsüre<tam32>> = sabitsüre_olustur(5);
+}

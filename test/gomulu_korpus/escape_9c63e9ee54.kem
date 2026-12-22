@@ -1,0 +1,1 @@
+işlev f() -> metin { değişken x = "merhaba"; değişken y = x; ver y; }

@@ -1,0 +1,5 @@
+işlev test() {
+    değişken t = tekkez_olustur(5);
+    değişken i: tam32 = 0;
+    iken i < 3 { kullan(t); i = i + 1; }
+}

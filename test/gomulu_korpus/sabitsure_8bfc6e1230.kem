@@ -1,0 +1,5 @@
+işlev al(x: tam32) -> tam32 { ver x; }
+işlev test() {
+    değişken k: sabitsüre<tam32> = sabitsüre_olustur(7);
+    değişken n: tam32 = al(k);
+}

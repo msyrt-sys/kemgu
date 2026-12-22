@@ -1,0 +1,5 @@
+işlev test() {
+    değişken t = tekkez_olustur(5);
+    değişken xs: Dizi<tam32> = [1, 2];
+    için x: xs { kullan(t); }
+}

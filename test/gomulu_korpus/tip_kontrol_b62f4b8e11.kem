@@ -1,0 +1,1 @@
+yapı K { v: tam32; } uygula K { işlev say() -> tam32 { ver 42; } } işlev main() -> tam32 { değişken k = K { v: 0 }; ver k.say(); }

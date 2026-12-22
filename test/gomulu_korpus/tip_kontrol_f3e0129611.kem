@@ -1,0 +1,1 @@
+yapı K { v: tam32; } uygula K { işlev al(x: tam32) -> tam32 { ver x; } } işlev main() -> tam32 { değişken k = K { v: 0 }; ver k.al(); }

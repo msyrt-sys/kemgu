@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken a: dtam8 = 200; değişken b: dtam8 = 100; eğer a > b { ver 42; } ver 1; }

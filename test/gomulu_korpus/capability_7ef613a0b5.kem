@@ -1,0 +1,4 @@
+işlev test() {
+    değişken x: tam32 = 5;
+    geri_al(x);
+}

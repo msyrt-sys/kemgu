@@ -1,0 +1,6 @@
+çeşit Secim<T> { Var(T), Yok }
+işlev ac(s: Secim<metin>) -> tam32 {
+    eşleş s { Secim::Var(x) => { ver metin_uzunluk(x); } Secim::Yok => { ver 0; } } ver 0; }
+işlev main() -> tam32 {
+    değişken s: Secim<metin> = Secim::Var("selam");
+    ver ac(s); }

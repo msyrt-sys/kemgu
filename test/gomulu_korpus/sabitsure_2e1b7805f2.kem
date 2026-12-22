@@ -1,0 +1,5 @@
+işlev test() {
+    değişken a: sabitsüre<tam8> = sabitsüre_olustur(1);
+    değişken b: sabitsüre<dtam16> = sabitsüre_olustur(2);
+    değişken c: sabitsüre<tam64> = sabitsüre_olustur(3);
+}

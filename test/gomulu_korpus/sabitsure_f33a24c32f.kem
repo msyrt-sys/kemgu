@@ -1,0 +1,3 @@
+işlev test() {
+    değişken k: sabitsüre<kesirli32> = sabitsüre_olustur(3.14);
+}

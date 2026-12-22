@@ -1,0 +1,8 @@
+işlev test() {
+    /* Bernstein 2005: AES T-table[ p ^ k ] cache leak */
+    değişken sbox: Dizi<dtam8> = [0, 1, 2, 3];
+    değişken plaintext: dtam8 = 65;
+    değişken key: sabitsüre<dtam8> = sabitsüre_olustur(42);
+    değişken idx: sabitsüre<dtam8> = key ^ plaintext;
+    değişken s: dtam8 = sbox[idx];
+}

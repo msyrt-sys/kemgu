@@ -1,0 +1,8 @@
+yapı tekkez K { a: tekkez<metin>; }
+işlev f(y: tekkez<metin>) -> tam32 { imha(y); ver 2; }
+işlev test() -> tam32 {
+    değişken k: K = K { a: tekkez_olustur("x") };
+    değişken r: tam32 = f(k.a);
+    imha(k);
+    ver r;
+}

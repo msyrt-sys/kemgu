@@ -1,0 +1,1 @@
+işlev main() -> tam32 { eşleş görev_başlat(|| 3.5) { tamam(g) => { değişken v: kesirli64 = görev_birleştir(g); eğer v > 3.0 { ver 42; } ver 1;  } hata(gb_e) => { ver 1; } } ver 99; }

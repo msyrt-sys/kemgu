@@ -1,0 +1,5 @@
+işlev test(v: &değişken tam32) -> &tam32 {
+    değişken d1: &tam32 = dondur(v);
+    değişken d2: &tam32 = dondur(d1);
+    ver d2;
+}

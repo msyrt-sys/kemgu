@@ -1,0 +1,1 @@
+özellik X<T: A> { işlev f() -> T; }

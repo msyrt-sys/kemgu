@@ -1,0 +1,5 @@
+yapı Kutu<T> { deger: T; }
+işlev main() -> tam32 {
+    değişken a: Kutu<tam32> = Kutu { deger: 20 };
+    değişken b: Kutu<metin> = Kutu { deger: "selam" };
+    ver a.deger + metin_uzunluk(b.deger) + 17; }

@@ -1,0 +1,1 @@
+işlev f() -> metin { ver "escape"; } işlev g() -> tam32 { değişken y = "yerel"; ver 0; }

@@ -1,0 +1,1 @@
+işlev g(n: tam8) -> tam32 { ver 0; } işlev f(n: tam32) {} işlev h() { f(g(5)); }

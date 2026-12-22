@@ -1,0 +1,5 @@
+// TOCTOU symlink saldirisi modeli
+işlev kontrol_oku(y: yetki<Dosya>) {
+    // y handle-tabanli, path tabanli degil
+    geri_al(y);
+}

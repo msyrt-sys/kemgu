@@ -1,0 +1,7 @@
+işlev tuket(t: tekkez<tam32>) {
+    imha(t);
+}
+işlev test() {
+    değişken k = tekkez_olustur(5);
+    tuket(k);
+}

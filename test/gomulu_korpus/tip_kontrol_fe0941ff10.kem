@@ -1,0 +1,1 @@
+yapı Nokta { x: tam32; } yapı Kutu { s: tam32; } işlev al(d: Dizi<Kutu>) -> tam32 { ver 0; } işlev f() -> tam32 { değişken y: Dizi<Nokta> = []; ver al(y); }

@@ -1,0 +1,7 @@
+işlev test() {
+    /* ECDSA k scalar bit branching — Brumley/Tuveri 2011 */
+    değişken k: sabitsüre<dtam64> = sabitsüre_olustur(0);
+    değişken bit: sabitsüre<dtam64> = k & 1;
+    değişken zero: sabitsüre<dtam64> = sabitsüre_olustur(0);
+    iken bit != zero { }
+}
