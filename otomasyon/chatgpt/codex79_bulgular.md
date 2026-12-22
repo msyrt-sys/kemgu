@@ -29,3 +29,23 @@ Her satır için en küçük konuşma ilgili JSON içindedir. Tekrar için `pyth
 - Linux aarch64 üzerinde lex, parse, check, cg, rt ve cli korpusları ile test/moduller birlikte 967 .kem dosyası. LSP girdileri JSON, bu ağaçta test/gomulu_korpus yok. Üç kipte 2.901 satır, 1.180.273 bayt. Seri üretim 7,238 sn, denetim 7,201 sn. Tam çıktı tablosu yalnız build altında kaldı.
 - Sabit arm64 seçimi aarch64-unknown-none-elf verir. Dosya yolları depo köküne göredir. Kaynak özeti ham baytları kapsar. stdout ve stderr ayrı, yalnız CRLF satır sonu LF'ye çevrilir. Her satırda ilk 160 baytın önizlemesi bulunur. --referans ile tam farkın ilk 24 satırı tekrar ölçülerek gösterilir.
 - KEMGU ile ilk ayrışma cg1_aritmetik.kem --checkdump. C tek satır OK, KEMGU 164 satır LLVM. C79-009 ile aynı davranış.
+
+## Tohum ve geçiş
+
+Üç hedefin üretimi 7,26 sn. Konakta ayrı doğrulama 4,35 sn. clang ve opt 18.1.3. Geçici kök yalnız Git indeksinden alınan codegen.kem, konak.kem.in ve dört çalışma zamanı dosyasından kuruldu. Üretilen konak.kem o kökte kaldı. Yabancı hedeflerde önce ilgili hedef varsayılanını taşıyan yerli ikili üretildi. Üçlü doğrudan bu ikiliden çıktı. IR elle değiştirilmedi.
+
+|Hedef|Ham bayt|gzip bayt|Ölçüm|
+|---|---:|---:|---|
+|aarch64-unknown-linux-gnu|4.434.482|645.912|Aşama 1 ve 2 aynı, SHA-256 d5bbfacb252d9c80a96a69bd699fd7166e2e3b5cd944402aaaf18f84b95a003c|
+|x86_64-pc-linux-gnu|4.434.472|645.955|Üçlü ve opt -passes=verify|
+|x86_64-pc-windows-gnu|4.434.389|645.934|Üçlü ve opt -passes=verify|
+
+Yabancı ikililer çalıştırılmadı. Doğrulama girdisindeki karma güvenilen bir kaynaktan gelmeli. Prova kendi ürettiği tohumu kullanır.
+
+### C bağımlılık envanterinin kapsamı
+
+Doğrudan kullanım, birim sınaması veya ilgili betiğe başvuru sayıldı. Kök ve sürücü makefile'ları birlikte okunur. Bağımlılıkların bütün üst hedefleri tekrar sayılmaz. Kayıtlar hedef ya da betik başına bir satırdır. Tür ve geçiş önerisi statik sınıflandırmadır. Çalışma zamanında oluşturulan yolları bütünüyle belirleyemez.
+
+- Metin taraması 762 hedef, make -pn 800 hedef, kesişim 752, birleşim 810. Betik ve C test kaynağı 239, toplam 1.049 kayıt. Yeniden üretim bayt bayt aynı.
+- Yalnız make tarafındaki 48 hedef açılmış bölüm ve tur adları. Yalnız metin tarafındaki 10 kayıt üç desen, all, test, build/kemgu, build/test_lexer, _dalga61-ek, _dalga61-qemu ve dalga44-intel-onkosul. Bunlar tarife göre filtrelenmeyen önkoşul satırlarını ve nesne listelerini de içerir.
+- 64 birim testi, 772 fark kâhini, 208 üretim aracı, 5 yalnız ad. C ile self birlikte anıldığında fark kâhini sınıfı iki bağımsız koşuyu da kapsar.

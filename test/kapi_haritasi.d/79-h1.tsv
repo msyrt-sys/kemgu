@@ -6,3 +6,5 @@ test/cli_korpus/*	calistir_cli_kahin calistir_kapi_yuzey
 tests/derleyici/cli_kahin.py	calistir_cli_kahin
 test/altin/*	calistir_altin_denetim
 tools/altin/*	calistir_altin_denetim
+tools/tohum/*	calistir_tohum_prova
+docs/drivers/codex79_c_bagimlilik.tsv	calistir_kapi_kayit

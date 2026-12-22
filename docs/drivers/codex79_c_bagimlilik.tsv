@@ -1,0 +1,1050 @@
+hedef	kullanım yeri	tür	önerilen geçiş
+_ag_acilis_imaj	tests/drivers/mk/01-dalga36.mk:38,tests/drivers/mk/01-dalga36.mk:39	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga25	tests/drivers/mk/04-dalga25.mk:11,tests/drivers/mk/04-dalga25.mk:12	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga27_acilis	tests/drivers/mk/06-dalga27.mk:42	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga27_acilis_ekran	tests/drivers/mk/06-dalga27.mk:48,tests/drivers/mk/06-dalga27.mk:49	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga27_arm_ag	tests/drivers/mk/06-dalga27.mk:55	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga27_arm_fat32	tests/drivers/mk/06-dalga27.mk:31	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga27_arm_nvme	tests/drivers/mk/06-dalga27.mk:37	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga27_istatistik	tests/drivers/mk/06-dalga27.mk:24,tests/drivers/mk/06-dalga27.mk:25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga27_kabuk	tests/drivers/mk/06-dalga27.mk:6,tests/drivers/mk/06-dalga27.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga27_sohbet	tests/drivers/mk/06-dalga27.mk:18,tests/drivers/mk/06-dalga27.mk:19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga27_tcp32	tests/drivers/mk/06-dalga27.mk:12,tests/drivers/mk/06-dalga27.mk:13	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_arm_acilis	tests/drivers/mk/07-dalga28.mk:60	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_arm_ext2	tests/drivers/mk/07-dalga28.mk:54	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_arm_izleme	tests/drivers/mk/07-dalga28.mk:94	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_arsiv	tests/drivers/mk/07-dalga28.mk:35,tests/drivers/mk/07-dalga28.mk:36	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_betik	tests/drivers/mk/07-dalga28.mk:23,tests/drivers/mk/07-dalga28.mk:24	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_daha	tests/drivers/mk/07-dalga28.mk:65,tests/drivers/mk/07-dalga28.mk:66	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_ext2	tests/drivers/mk/07-dalga28.mk:5,tests/drivers/mk/07-dalga28.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_ext2_dizin	tests/drivers/mk/07-dalga28.mk:11,tests/drivers/mk/07-dalga28.mk:12	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_ext2_dolu	tests/drivers/mk/07-dalga28.mk:17,tests/drivers/mk/07-dalga28.mk:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_ext2_fsck	tests/drivers/mk/07-dalga28.mk:87,tests/drivers/mk/07-dalga28.mk:88	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_gzip	tests/drivers/mk/07-dalga28.mk:41,tests/drivers/mk/07-dalga28.mk:42	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_gzip_yaz	tests/drivers/mk/07-dalga28.mk:81,tests/drivers/mk/07-dalga28.mk:82	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_ortam	tests/drivers/mk/07-dalga28.mk:29,tests/drivers/mk/07-dalga28.mk:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_tablo	tests/drivers/mk/07-dalga28.mk:71,tests/drivers/mk/07-dalga28.mk:72	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga28_targz	tests/drivers/mk/07-dalga28.mk:47,tests/drivers/mk/07-dalga28.mk:48	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_alan	tests/drivers/mk/08-dalga29.mk:75,tests/drivers/mk/08-dalga29.mk:76	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_arac	tests/drivers/mk/08-dalga29.mk:14,tests/drivers/mk/08-dalga29.mk:15	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_arm_ag	tests/drivers/mk/08-dalga29.mk:106	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_arm_dosya	tests/drivers/mk/08-dalga29.mk:99	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_bmp	tests/drivers/mk/08-dalga29.mk:59,tests/drivers/mk/08-dalga29.mk:60,tests/drivers/mk/08-dalga29.mk:61	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_ciz	tests/drivers/mk/08-dalga29.mk:51,tests/drivers/mk/08-dalga29.mk:52,tests/drivers/mk/08-dalga29.mk:53	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_dns6	tests/drivers/mk/08-dalga29.mk:125,tests/drivers/mk/08-dalga29.mk:126,tests/drivers/mk/08-dalga29.mk:127	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_durum	tests/drivers/mk/08-dalga29.mk:90,tests/drivers/mk/08-dalga29.mk:91,tests/drivers/mk/08-dalga29.mk:92	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_ext4	tests/drivers/mk/08-dalga29.mk:67,tests/drivers/mk/08-dalga29.mk:68,tests/drivers/mk/08-dalga29.mk:69	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_fare	tests/drivers/mk/08-dalga29.mk:135,tests/drivers/mk/08-dalga29.mk:136	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_fark_ara	tests/drivers/mk/08-dalga29.mk:28,tests/drivers/mk/08-dalga29.mk:29	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_fark_r	tests/drivers/mk/08-dalga29.mk:153,tests/drivers/mk/08-dalga29.mk:154	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_grup	tests/drivers/mk/08-dalga29.mk:82,tests/drivers/mk/08-dalga29.mk:83,tests/drivers/mk/08-dalga29.mk:84	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_htree	tests/drivers/mk/08-dalga29.mk:144,tests/drivers/mk/08-dalga29.mk:145	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_ipv6	tests/drivers/mk/08-dalga29.mk:6,tests/drivers/mk/08-dalga29.mk:7,tests/drivers/mk/08-dalga29.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_kes_cevir	tests/drivers/mk/08-dalga29.mk:21,tests/drivers/mk/08-dalga29.mk:22	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_ses	tests/drivers/mk/08-dalga29.mk:35,tests/drivers/mk/08-dalga29.mk:36,tests/drivers/mk/08-dalga29.mk:37	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga29_wav_cal	tests/drivers/mk/08-dalga29.mk:43,tests/drivers/mk/08-dalga29.mk:44,tests/drivers/mk/08-dalga29.mk:45	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga30_arm6	tests/drivers/mk/09-dalga30.mk:15	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga30_armmedya	tests/drivers/mk/09-dalga30.mk:22	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga30_x86	tests/drivers/mk/09-dalga30.mk:7,tests/drivers/mk/09-dalga30.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga31_arm	tests/drivers/mk/13-dalga31.mk:16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga31_x86	tests/drivers/mk/13-dalga31.mk:7,tests/drivers/mk/13-dalga31.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga32_arm	tests/drivers/mk/10-dalga32.mk:16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga32_x86	tests/drivers/mk/10-dalga32.mk:7,tests/drivers/mk/10-dalga32.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga33_arm	tests/drivers/mk/14-dalga33-arm.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga33_x86	tests/drivers/mk/11-dalga33-x86.mk:11,tests/drivers/mk/11-dalga33-x86.mk:12	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga34_arm	tests/drivers/mk/15-dalga34-arm.mk:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga34_x86	tests/drivers/mk/12-dalga34-x86.mk:7,tests/drivers/mk/12-dalga34-x86.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_arm_omur	tests/drivers/mk/16-dalga35.mk:125	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_arm_parite	tests/drivers/mk/16-dalga35.mk:132	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_bag	tests/drivers/mk/16-dalga35.mk:49,tests/drivers/mk/16-dalga35.mk:50	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_boru	tests/drivers/mk/16-dalga35.mk:16,tests/drivers/mk/16-dalga35.mk:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_bul	tests/drivers/mk/16-dalga35.mk:89,tests/drivers/mk/16-dalga35.mk:90	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_dns	tests/drivers/mk/16-dalga35.mk:27,tests/drivers/mk/16-dalga35.mk:28	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_duzenle	tests/drivers/mk/16-dalga35.mk:117,tests/drivers/mk/16-dalga35.mk:118	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_gezgin	tests/drivers/mk/16-dalga35.mk:96,tests/drivers/mk/16-dalga35.mk:97	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_http	tests/drivers/mk/16-dalga35.mk:38,tests/drivers/mk/16-dalga35.mk:39	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_is	tests/drivers/mk/16-dalga35.mk:75,tests/drivers/mk/16-dalga35.mk:76	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_izle	tests/drivers/mk/16-dalga35.mk:68,tests/drivers/mk/16-dalga35.mk:69	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_lfn	tests/drivers/mk/16-dalga35.mk:60,tests/drivers/mk/16-dalga35.mk:61,tests/drivers/mk/16-dalga35.mk:62	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_omur	tests/drivers/mk/16-dalga35.mk:6,tests/drivers/mk/16-dalga35.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_resim	tests/drivers/mk/16-dalga35.mk:103,tests/drivers/mk/16-dalga35.mk:104	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_tab	tests/drivers/mk/16-dalga35.mk:82,tests/drivers/mk/16-dalga35.mk:83	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_tcp	tests/drivers/mk/16-dalga35.mk:13,tests/drivers/mk/16-dalga35.mk:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga35_zip	tests/drivers/mk/16-dalga35.mk:110,tests/drivers/mk/16-dalga35.mk:111	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_ag_acilis	tests/drivers/mk/01-dalga36.mk:43,tests/drivers/mk/01-dalga36.mk:44	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_dhcp	tests/drivers/mk/01-dalga36.mk:91,tests/drivers/mk/01-dalga36.mk:92,tests/drivers/mk/01-dalga36.mk:93	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_donanim	tests/drivers/mk/01-dalga36.mk:50,tests/drivers/mk/01-dalga36.mk:51	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_donanim_paket	tests/drivers/mk/01-dalga36.mk:57	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_egri	tests/drivers/mk/01-dalga36.mk:170	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_fare	tests/drivers/mk/01-dalga36.mk:120,tests/drivers/mk/01-dalga36.mk:121,tests/drivers/mk/01-dalga36.mk:122	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_guc	tests/drivers/mk/01-dalga36.mk:77,tests/drivers/mk/01-dalga36.mk:78	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_intel	tests/drivers/mk/01-dalga36.mk:84,tests/drivers/mk/01-dalga36.mk:85	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_kripto	tests/drivers/mk/01-dalga36.mk:158	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_masaustu_donanim	tests/drivers/mk/01-dalga36.mk:67	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_pty	tests/drivers/mk/01-dalga36.mk:19,tests/drivers/mk/01-dalga36.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_rastgele	tests/drivers/mk/01-dalga36.mk:182	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_rndis	tests/drivers/mk/01-dalga36.mk:128,tests/drivers/mk/01-dalga36.mk:129	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_seri	tests/drivers/mk/01-dalga36.mk:12,tests/drivers/mk/01-dalga36.mk:13	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_seri_dosya	tests/drivers/mk/01-dalga36.mk:26	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_sha512	tests/drivers/mk/01-dalga36.mk:164	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_ssh	tests/drivers/mk/01-dalga36.mk:146,tests/drivers/mk/01-dalga36.mk:147	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_terminal	tests/drivers/mk/01-dalga36.mk:105,tests/drivers/mk/01-dalga36.mk:106,tests/drivers/mk/01-dalga36.mk:107	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga36_tus	tests/drivers/mk/01-dalga36.mk:113,tests/drivers/mk/01-dalga36.mk:114	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_canli	tests/drivers/mk/17-dalga37.mk:80,tests/drivers/mk/17-dalga37.mk:81	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_kanal	tests/drivers/mk/17-dalga37.mk:70,tests/drivers/mk/17-dalga37.mk:71	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_kex	tests/drivers/mk/17-dalga37.mk:23,tests/drivers/mk/17-dalga37.mk:24	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_kimlik	tests/drivers/mk/17-dalga37.mk:60,tests/drivers/mk/17-dalga37.mk:61	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_konak	tests/drivers/mk/17-dalga37.mk:44,tests/drivers/mk/17-dalga37.mk:45	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_kripto	tests/drivers/mk/17-dalga37.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_masaustu	tests/drivers/mk/17-dalga37.mk:99	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_p256	tests/drivers/mk/17-dalga37.mk:192	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_sftp	tests/drivers/mk/17-dalga37.mk:108,tests/drivers/mk/17-dalga37.mk:109	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_sftp_olcum	tests/drivers/mk/17-dalga37.mk:156	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_sifre	tests/drivers/mk/17-dalga37.mk:33,tests/drivers/mk/17-dalga37.mk:34	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_sil	tests/drivers/mk/17-dalga37.mk:118,tests/drivers/mk/17-dalga37.mk:119	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_spark	tests/drivers/mk/17-dalga37.mk:137	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_tani	tests/drivers/mk/17-dalga37.mk:128	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_terminal	tests/drivers/mk/17-dalga37.mk:90	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_yeniden	tests/drivers/mk/17-dalga37.mk:166	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dalga37_yon	tests/drivers/mk/17-dalga37.mk:175	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_dhcp_kira	tests/drivers/mk/03-surucu.mk:54,tests/drivers/mk/03-surucu.mk:55	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_disk_dolu	tests/drivers/mk/03-surucu.mk:76,tests/drivers/mk/03-surucu.mk:77	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_ext2_vfs	tests/drivers/mk/05-dalga26.mk:85,tests/drivers/mk/05-dalga26.mk:86	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_fsck_qmp	tests/drivers/mk/03-surucu.mk:63,tests/drivers/mk/03-surucu.mk:64	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_http_kalici	tests/drivers/mk/03-surucu.mk:57,tests/drivers/mk/03-surucu.mk:58	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_ps_qmp	tests/drivers/mk/03-surucu.mk:70,tests/drivers/mk/03-surucu.mk:71	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_rota_qmp	tests/drivers/mk/03-surucu.mk:60,tests/drivers/mk/03-surucu.mk:61	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_seri_qmp	tests/drivers/mk/03-surucu.mk:66,tests/drivers/mk/03-surucu.mk:67,tests/drivers/mk/03-surucu.mk:68	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_tcp_coklu	tests/drivers/mk/03-surucu.mk:51,tests/drivers/mk/03-surucu.mk:52	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_tcp_kayip_pcap	tests/drivers/mk/03-surucu.mk:29,tests/drivers/mk/03-surucu.mk:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_tcp_sack	tests/drivers/mk/03-surucu.mk:40,tests/drivers/mk/03-surucu.mk:41,tests/drivers/mk/03-surucu.mk:42	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_calistir_usb_yuk	tests/drivers/mk/03-surucu.mk:73,tests/drivers/mk/03-surucu.mk:74	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga26_arm_acilis	tests/drivers/mk/05-dalga26.mk:32	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga26_arm_omur	tests/drivers/mk/05-dalga26.mk:47	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga26_arm_ramfb	tests/drivers/mk/05-dalga26.mk:25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga26_arm_usb	tests/drivers/mk/05-dalga26.mk:39	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga26_karisik	tests/drivers/mk/05-dalga26.mk:62,tests/drivers/mk/05-dalga26.mk:63	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga26_pc	tests/drivers/mk/05-dalga26.mk:17,tests/drivers/mk/05-dalga26.mk:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga26_profil_arm	tests/drivers/mk/05-dalga26.mk:11	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga26_profil_x86	tests/drivers/mk/05-dalga26.mk:7,tests/drivers/mk/05-dalga26.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga26_uygulama	tests/drivers/mk/05-dalga26.mk:54,tests/drivers/mk/05-dalga26.mk:55	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-arm-https-qemu	tests/drivers/mk/20-dalga39.mk:98	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-guven-qemu	tests/drivers/mk/20-dalga39.mk:44,tests/drivers/mk/20-dalga39.mk:45	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-https-olcum	tests/drivers/mk/20-dalga39.mk:89	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-https-qemu	tests/drivers/mk/20-dalga39.mk:80,tests/drivers/mk/20-dalga39.mk:81	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-keyupdate-qemu	tests/drivers/mk/20-dalga39.mk:62	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-kripto-qemu	tests/drivers/mk/20-dalga39.mk:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-ocsp-qemu	tests/drivers/mk/20-dalga39.mk:132,tests/drivers/mk/20-dalga39.mk:133	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-psk-qemu	tests/drivers/mk/20-dalga39.mk:107,tests/drivers/mk/20-dalga39.mk:108	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-tls-negatif-qemu	tests/drivers/mk/20-dalga39.mk:71,tests/drivers/mk/20-dalga39.mk:72	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-tls-p256-qemu	tests/drivers/mk/20-dalga39.mk:117,tests/drivers/mk/20-dalga39.mk:118	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga39-tls-qemu	tests/drivers/mk/20-dalga39.mk:53,tests/drivers/mk/20-dalga39.mk:54	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-ab	tests/drivers/mk/19-dalga41.mk:104	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-ag-kur	tests/drivers/mk/19-dalga41.mk:15	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-ayar-duzenle	tests/drivers/mk/19-dalga41.mk:51,tests/drivers/mk/19-dalga41.mk:52	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-ayarlar	tests/drivers/mk/19-dalga41.mk:41,tests/drivers/mk/19-dalga41.mk:42	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-bosta-c	tests/drivers/mk/19-dalga41.mk:185,tests/drivers/mk/19-dalga41.mk:186	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-bosta-self	tests/drivers/mk/19-dalga41.mk:188	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-durum	tests/drivers/mk/19-dalga41.mk:152	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-guc-kes	tests/drivers/mk/19-dalga41.mk:73	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-guncelle	tests/drivers/mk/19-dalga41.mk:95	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-kalici	tests/drivers/mk/19-dalga41.mk:61	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-kanal	tests/drivers/mk/19-dalga41.mk:113	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-kapanis	tests/drivers/mk/19-dalga41.mk:161	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-kur	tests/drivers/mk/19-dalga41.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-kur-saglamlik	tests/drivers/mk/19-dalga41.mk:32	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-oturum	tests/drivers/mk/19-dalga41.mk:139,tests/drivers/mk/19-dalga41.mk:140	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-sifreli-kur	tests/drivers/mk/19-dalga41.mk:24	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-uzun-c	tests/drivers/mk/19-dalga41.mk:172,tests/drivers/mk/19-dalga41.mk:173	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-uzun-self	tests/drivers/mk/19-dalga41.mk:175	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-yayinci-esp	tests/drivers/mk/19-dalga41.mk:86	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga41-yedek	tests/drivers/mk/19-dalga41.mk:122	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-acilis	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-belgeler	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-bildirim	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-cizim	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-cubuk	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-dose	tests/drivers/mk/21-dalga42.mk:77,tests/drivers/mk/21-dalga42.mk:78	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-dosyalar	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-duvar	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-ekran-goruntusu	tests/drivers/mk/21-dalga42.mk:98,tests/drivers/mk/21-dalga42.mk:99	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-erisim	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-guncel-bildirim	tests/drivers/mk/21-dalga42.mk:23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-imaj	tests/drivers/mk/21-dalga42.mk:41,tests/drivers/mk/21-dalga42.mk:43,tests/drivers/mk/21-dalga42.mk:45	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-islemler	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-kilavuz	tests/drivers/mk/21-dalga42.mk:70,tests/drivers/mk/21-dalga42.mk:71	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-menu	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-odak	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-pano	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-saglamlik	tests/drivers/mk/21-dalga42.mk:32,tests/drivers/mk/21-dalga42.mk:33	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-ssh	tests/drivers/mk/21-dalga42.mk:13	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-surukle	tests/drivers/mk/21-dalga42.mk:6,tests/drivers/mk/21-dalga42.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-takvim	tests/drivers/mk/21-dalga42.mk:84,tests/drivers/mk/21-dalga42.mk:85	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga42-uygulamalar	tests/drivers/mk/21-dalga42.mk:91,tests/drivers/mk/21-dalga42.mk:92	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-arama	tests/drivers/mk/22-dalga43.mk:90,tests/drivers/mk/22-dalga43.mk:91	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-arm	tests/drivers/mk/22-dalga43.mk:118	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-ayarlar	tests/drivers/mk/22-dalga43.mk:40,tests/drivers/mk/22-dalga43.mk:41	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-baski	tests/drivers/mk/22-dalga43.mk:25,tests/drivers/mk/22-dalga43.mk:26	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-bildirim	tests/drivers/mk/22-dalga43.mk:159,tests/drivers/mk/22-dalga43.mk:160	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-cokme	tests/drivers/mk/22-dalga43.mk:33,tests/drivers/mk/22-dalga43.mk:34	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-cop	tests/drivers/mk/22-dalga43.mk:54,tests/drivers/mk/22-dalga43.mk:55	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-etki-olcum	tests/drivers/mk/22-dalga43.mk:140	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-etkiler	tests/drivers/mk/22-dalga43.mk:133,tests/drivers/mk/22-dalga43.mk:134	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-galeri	tests/drivers/mk/22-dalga43.mk:76,tests/drivers/mk/22-dalga43.mk:77	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-gop	tests/drivers/mk/22-dalga43.mk:62,tests/drivers/mk/22-dalga43.mk:63	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-gorev	tests/drivers/mk/22-dalga43.mk:83,tests/drivers/mk/22-dalga43.mk:84	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-kilit	tests/drivers/mk/22-dalga43.mk:166,tests/drivers/mk/22-dalga43.mk:167	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-kisayol	tests/drivers/mk/22-dalga43.mk:152,tests/drivers/mk/22-dalga43.mk:153	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-oturum	tests/drivers/mk/22-dalga43.mk:47,tests/drivers/mk/22-dalga43.mk:48	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-profil	tests/drivers/mk/22-dalga43.mk:6,tests/drivers/mk/22-dalga43.mk:7,tests/drivers/mk/22-dalga43.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-tarayici	tests/drivers/mk/22-dalga43.mk:69,tests/drivers/mk/22-dalga43.mk:70	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga43-yuk	tests/drivers/mk/22-dalga43.mk:17,tests/drivers/mk/22-dalga43.mk:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-ag-bag	tests/drivers/mk/23-dalga44.mk:52	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-cift-disk	tests/drivers/mk/23-dalga44.mk:124	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-donanim	tests/drivers/mk/23-dalga44.mk:97	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-ekran	tests/drivers/mk/23-dalga44.mk:170	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-guc	tests/drivers/mk/23-dalga44.mk:61	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-hda	tests/drivers/mk/23-dalga44.mk:8,tests/drivers/mk/23-dalga44.mk:9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-kayit	tests/drivers/mk/23-dalga44.mk:161,tests/drivers/mk/23-dalga44.mk:162	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-masa-ses	tests/drivers/mk/23-dalga44.mk:26,tests/drivers/mk/23-dalga44.mk:27	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-pci	tests/drivers/mk/23-dalga44.mk:106	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-pcm	tests/drivers/mk/23-dalga44.mk:17,tests/drivers/mk/23-dalga44.mk:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-pil	tests/drivers/mk/23-dalga44.mk:188	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-psci	tests/drivers/mk/23-dalga44.mk:140	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-rtl8139	tests/drivers/mk/23-dalga44.mk:179	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-usb	tests/drivers/mk/23-dalga44.mk:115	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-uyku	tests/drivers/mk/23-dalga44.mk:79	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-yeniden	tests/drivers/mk/23-dalga44.mk:70	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga44-zaman	tests/drivers/mk/23-dalga44.mk:88	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-arayuz	tests/drivers/mk/24-dalga45.mk:29,tests/drivers/mk/24-dalga45.mk:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-arm	tests/drivers/mk/24-dalga45.mk:120	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-bilimsel-hesap	tests/drivers/mk/24-dalga45.mk:135,tests/drivers/mk/24-dalga45.mk:136,tests/drivers/mk/24-dalga45.mk:137	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-doseme	tests/drivers/mk/24-dalga45.mk:54,tests/drivers/mk/24-dalga45.mk:55	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-goruntu-alma	tests/drivers/mk/24-dalga45.mk:95,tests/drivers/mk/24-dalga45.mk:96	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-gri-yazi	tests/drivers/mk/24-dalga45.mk:23,tests/drivers/mk/24-dalga45.mk:24	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-klavye	tests/drivers/mk/24-dalga45.mk:5,tests/drivers/mk/24-dalga45.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-masa-yardim	tests/drivers/mk/24-dalga45.mk:111,tests/drivers/mk/24-dalga45.mk:112	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-muzik	tests/drivers/mk/24-dalga45.mk:87,tests/drivers/mk/24-dalga45.mk:88	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-notlar-markdown	tests/drivers/mk/24-dalga45.mk:144,tests/drivers/mk/24-dalga45.mk:145	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-otomatik-tema	tests/drivers/mk/24-dalga45.mk:160,tests/drivers/mk/24-dalga45.mk:161,tests/drivers/mk/24-dalga45.mk:162	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-pano-gecmis	tests/drivers/mk/24-dalga45.mk:103,tests/drivers/mk/24-dalga45.mk:104	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-pencere-gecisi	tests/drivers/mk/24-dalga45.mk:62,tests/drivers/mk/24-dalga45.mk:63	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-profil	tests/drivers/mk/24-dalga45.mk:127,tests/drivers/mk/24-dalga45.mk:128	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-saat-alarm	tests/drivers/mk/24-dalga45.mk:78,tests/drivers/mk/24-dalga45.mk:79,tests/drivers/mk/24-dalga45.mk:80	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-sanal-masa	tests/drivers/mk/24-dalga45.mk:46,tests/drivers/mk/24-dalga45.mk:47	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-secim	tests/drivers/mk/24-dalga45.mk:17,tests/drivers/mk/24-dalga45.mk:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-simge-dose	tests/drivers/mk/24-dalga45.mk:152,tests/drivers/mk/24-dalga45.mk:153	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-takvim-not	tests/drivers/mk/24-dalga45.mk:70,tests/drivers/mk/24-dalga45.mk:71	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga45-tekrar	tests/drivers/mk/24-dalga45.mk:11,tests/drivers/mk/24-dalga45.mk:12	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-acilis-menu	tests/drivers/mk/25-dalga46.mk:87,tests/drivers/mk/25-dalga46.mk:88	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-acilis-olcum	tests/drivers/mk/25-dalga46.mk:127,tests/drivers/mk/25-dalga46.mk:128	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-arm-tani	tests/drivers/mk/25-dalga46.mk:119,tests/drivers/mk/25-dalga46.mk:120	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-esp-gunluk	tests/drivers/mk/25-dalga46.mk:62,tests/drivers/mk/25-dalga46.mk:63,tests/drivers/mk/25-dalga46.mk:64	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-gunluk-uygulama	tests/drivers/mk/25-dalga46.mk:133,tests/drivers/mk/25-dalga46.mk:134	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-hda	tests/drivers/mk/25-dalga46.mk:31,tests/drivers/mk/25-dalga46.mk:32	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-i219	tests/drivers/mk/25-dalga46.mk:14,tests/drivers/mk/25-dalga46.mk:15	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-kara-liste	tests/drivers/mk/25-dalga46.mk:95,tests/drivers/mk/25-dalga46.mk:96	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-kur-onay	tests/drivers/mk/25-dalga46.mk:111,tests/drivers/mk/25-dalga46.mk:112	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-log-duzey	tests/drivers/mk/25-dalga46.mk:141,tests/drivers/mk/25-dalga46.mk:142	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-m900	tests/drivers/mk/25-dalga46.mk:5,tests/drivers/mk/25-dalga46.mk:6,tests/drivers/mk/25-dalga46.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-m900-kurulu	tests/drivers/mk/25-dalga46.mk:103,tests/drivers/mk/25-dalga46.mk:104	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-panik	tests/drivers/mk/25-dalga46.mk:71,tests/drivers/mk/25-dalga46.mk:72	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-sol	tests/drivers/mk/25-dalga46.mk:23,tests/drivers/mk/25-dalga46.mk:24	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga46-udp-gunluk	tests/drivers/mk/25-dalga46.mk:79,tests/drivers/mk/25-dalga46.mk:80	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga47-dayanik	tests/drivers/mk/26-dalga47.mk:72,tests/drivers/mk/26-dalga47.mk:73	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga47-dayanik-kisa	tests/drivers/mk/26-dalga47.mk:75,tests/drivers/mk/26-dalga47.mk:76	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga47-esp-kopya	tests/drivers/mk/26-dalga47.mk:63,tests/drivers/mk/26-dalga47.mk:64	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga47-guc	tests/drivers/mk/26-dalga47.mk:45,tests/drivers/mk/26-dalga47.mk:46	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga47-karart	tests/drivers/mk/26-dalga47.mk:54,tests/drivers/mk/26-dalga47.mk:55	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga47-nvme	tests/drivers/mk/26-dalga47.mk:17,tests/drivers/mk/26-dalga47.mk:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga47-rapor	tests/drivers/mk/26-dalga47.mk:8,tests/drivers/mk/26-dalga47.mk:9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga47-saat	tests/drivers/mk/26-dalga47.mk:35,tests/drivers/mk/26-dalga47.mk:36,tests/drivers/mk/26-dalga47.mk:37	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga47-saglik	tests/drivers/mk/26-dalga47.mk:26,tests/drivers/mk/26-dalga47.mk:27	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-bekci	tests/drivers/mk/27-dalga48.mk:38,tests/drivers/mk/27-dalga48.mk:39	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-bildirim-paneli	tests/drivers/mk/27-dalga48.mk:94,tests/drivers/mk/27-dalga48.mk:95	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-dayanik	tests/drivers/mk/27-dalga48.mk:17,tests/drivers/mk/27-dalga48.mk:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-dayanik-kisa	tests/drivers/mk/27-dalga48.mk:20,tests/drivers/mk/27-dalga48.mk:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-duzenle	tests/drivers/mk/27-dalga48.mk:56,tests/drivers/mk/27-dalga48.mk:57,tests/drivers/mk/27-dalga48.mk:58	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-duzenle-buyuk	tests/drivers/mk/27-dalga48.mk:66,tests/drivers/mk/27-dalga48.mk:67,tests/drivers/mk/27-dalga48.mk:68	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-duzenle-kapanis	tests/drivers/mk/27-dalga48.mk:76,tests/drivers/mk/27-dalga48.mk:77	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-duzenle-renk	tests/drivers/mk/27-dalga48.mk:85,tests/drivers/mk/27-dalga48.mk:86	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-erken	tests/drivers/mk/27-dalga48.mk:29,tests/drivers/mk/27-dalga48.mk:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-guvenli	tests/drivers/mk/27-dalga48.mk:47,tests/drivers/mk/27-dalga48.mk:48	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga48-http-ps2	tests/drivers/mk/27-dalga48.mk:8,tests/drivers/mk/27-dalga48.mk:9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga49-arama	tests/drivers/mk/28-dalga49-arsiv.mk:13,tests/drivers/mk/28-dalga49-arsiv.mk:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga49-arm-fs	tests/drivers/mk/30-dalga49.mk:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga49-arsiv	tests/drivers/mk/28-dalga49-arsiv.mk:6,tests/drivers/mk/28-dalga49-arsiv.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga49-ayarlar	tests/drivers/mk/28-dalga49-arsiv.mk:21,tests/drivers/mk/28-dalga49-arsiv.mk:22	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga49-cop-yas	tests/drivers/mk/30-dalga49.mk:24,tests/drivers/mk/30-dalga49.mk:25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga49-giris	tests/drivers/mk/30-dalga49.mk:7,tests/drivers/mk/30-dalga49.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga49-zip-yaz	tests/drivers/mk/30-dalga49.mk:32,tests/drivers/mk/30-dalga49.mk:33	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga50-ag-ayar	tests/drivers/mk/29-dalga50-ag.mk:7,tests/drivers/mk/29-dalga50-ag.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga50-ag-durum	tests/drivers/mk/29-dalga50-ag.mk:15,tests/drivers/mk/29-dalga50-ag.mk:16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga50-izin	tests/drivers/mk/31-dalga50.mk:23,tests/drivers/mk/31-dalga50.mk:24,tests/drivers/mk/31-dalga50.mk:25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga50-oturum	tests/drivers/mk/31-dalga50.mk:7,tests/drivers/mk/31-dalga50.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga50-oturum-tercih	tests/drivers/mk/31-dalga50.mk:15,tests/drivers/mk/31-dalga50.mk:16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-acpi	tests/drivers/mk/32-dalga51.mk:52,tests/drivers/mk/32-dalga51.mk:53	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-arm	tests/drivers/mk/32-dalga51.mk:93	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-bos	tests/drivers/mk/32-dalga51.mk:36,tests/drivers/mk/32-dalga51.mk:37	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-cpu	tests/drivers/mk/32-dalga51.mk:60,tests/drivers/mk/32-dalga51.mk:61	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-cubuk	tests/drivers/mk/32-dalga51.mk:68,tests/drivers/mk/32-dalga51.mk:69	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-grafik	tests/drivers/mk/32-dalga51.mk:29,tests/drivers/mk/32-dalga51.mk:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-guc-ayari	tests/drivers/mk/32-dalga51.mk:76,tests/drivers/mk/32-dalga51.mk:77	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-guncel	tests/drivers/mk/32-dalga51.mk:26,tests/drivers/mk/32-dalga51.mk:27	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-kare	tests/drivers/mk/32-dalga51.mk:84,tests/drivers/mk/32-dalga51.mk:85	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-paket	tests/drivers/mk/32-dalga51.mk:15,tests/drivers/mk/32-dalga51.mk:16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-sure	tests/drivers/mk/32-dalga51.mk:99,tests/drivers/mk/32-dalga51.mk:100	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-tik	tests/drivers/mk/32-dalga51.mk:44,tests/drivers/mk/32-dalga51.mk:45	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga51-yuva	tests/drivers/mk/32-dalga51.mk:7,tests/drivers/mk/32-dalga51.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-arama	tests/drivers/mk/35-dalga52.mk:56	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-baslangic	tests/drivers/mk/35-dalga52.mk:26	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-betik-iz	tests/drivers/mk/35-dalga52.mk:36	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-betik-tab	tests/drivers/mk/35-dalga52.mk:46	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-denetle	tests/drivers/mk/33-dalga52-token.mk:15,tests/drivers/mk/33-dalga52-token.mk:16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-png-pano	tests/drivers/mk/35-dalga52.mk:76	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-son-dosyalar	tests/drivers/mk/35-dalga52.mk:66	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-token	tests/drivers/mk/33-dalga52-token.mk:6,tests/drivers/mk/33-dalga52-token.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-yedek	tests/drivers/mk/35-dalga52.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga52-zamanli-yedek	tests/drivers/mk/35-dalga52.mk:15	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga53-acilis-olcum	tests/drivers/mk/34-dalga53.mk:57	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga53-duzenle-ir	tests/drivers/mk/34-dalga53.mk:33	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga53-ilk-acilis	tests/drivers/mk/34-dalga53.mk:43	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga53-llvm	tests/drivers/mk/34-dalga53.mk:7,tests/drivers/mk/34-dalga53.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga53-m900	tests/drivers/mk/34-dalga53.mk:48	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga54-arm	tests/drivers/mk/36-dalga54.mk:45	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga54-elf	tests/drivers/mk/36-dalga54.mk:37,tests/drivers/mk/36-dalga54.mk:38	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga54-g6	tests/drivers/mk/36-dalga54.mk:15,tests/drivers/mk/36-dalga54.mk:16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga54-m2	tests/drivers/mk/36-dalga54.mk:64,tests/drivers/mk/36-dalga54.mk:65	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga54-menu	tests/drivers/mk/36-dalga54.mk:30,tests/drivers/mk/36-dalga54.mk:31	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga54-model	tests/drivers/mk/36-dalga54.mk:6,tests/drivers/mk/36-dalga54.mk:7,tests/drivers/mk/36-dalga54.mk:9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga54-olcum	tests/drivers/mk/36-dalga54.mk:50	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga54-sol	tests/drivers/mk/36-dalga54.mk:22,tests/drivers/mk/36-dalga54.mk:23,tests/drivers/mk/36-dalga54.mk:24	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga54-solmenu	tests/drivers/mk/36-dalga54.mk:57,tests/drivers/mk/36-dalga54.mk:58	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga55-cavs	tests/drivers/mk/37-dalga55.mk:34,tests/drivers/mk/37-dalga55.mk:35	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga55-f5	tests/drivers/mk/37-dalga55.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga55-ir	tests/drivers/mk/37-dalga55.mk:6,tests/drivers/mk/37-dalga55.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga55-korpus	tests/drivers/mk/37-dalga55.mk:13,tests/drivers/mk/37-dalga55.mk:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga55-ornek	tests/drivers/mk/37-dalga55.mk:27	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga55-usb	tests/drivers/mk/37-dalga55.mk:42,tests/drivers/mk/37-dalga55.mk:43,tests/drivers/mk/37-dalga55.mk:44	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga56-bolge	tests/drivers/mk/38-dalga56.mk:20,tests/drivers/mk/38-dalga56.mk:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga56-korpus	tests/drivers/mk/38-dalga56.mk:6,tests/drivers/mk/38-dalga56.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga56-oz	tests/drivers/mk/38-dalga56.mk:43,tests/drivers/mk/38-dalga56.mk:44,tests/drivers/mk/38-dalga56.mk:45	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga56-sinir	tests/drivers/mk/38-dalga56.mk:13,tests/drivers/mk/38-dalga56.mk:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga56-yazmac	tests/drivers/mk/38-dalga56.mk:36,tests/drivers/mk/38-dalga56.mk:37	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga57-ayikla	tests/drivers/mk/39-dalga57.mk:27,tests/drivers/mk/39-dalga57.mk:28	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga57-derle	tests/drivers/mk/39-dalga57.mk:20,tests/drivers/mk/39-dalga57.mk:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga57-korpus	tests/drivers/mk/39-dalga57.mk:6,tests/drivers/mk/39-dalga57.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga58-g6	tests/drivers/mk/40-dalga58.mk:13	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga58-pxe	tests/drivers/mk/40-dalga58.mk:6,tests/drivers/mk/40-dalga58.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga58-yuzey	tests/drivers/mk/40-dalga58.mk:22,tests/drivers/mk/40-dalga58.mk:23,tests/drivers/mk/40-dalga58.mk:24,tests/drivers/mk/40-dalga58.mk:25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga60-ekran	tests/drivers/mk/42-dalga60.mk:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga60-getir	tests/drivers/mk/42-dalga60.mk:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga60-masa	tests/drivers/mk/42-dalga60.mk:37,tests/drivers/mk/42-dalga60.mk:38	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga61-ek	tests/drivers/mk/43-dalga61.mk:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga61-qemu	tests/drivers/mk/43-dalga61.mk:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga62-qemu	tests/drivers/mk/44-dalga62.mk:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga63-ahci	tests/drivers/mk/45-dalga63.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga63-akis	tests/drivers/mk/45-dalga63.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga63-buyuk	tests/drivers/mk/45-dalga63.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga63-durum	tests/drivers/mk/45-dalga63.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga63-kodek	tests/drivers/mk/45-dalga63.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga63-okuyucu	tests/drivers/mk/45-dalga63.mk:34	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga63-pci	tests/drivers/mk/45-dalga63.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga63-red	tests/drivers/mk/45-dalga63.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga63-wav	tests/drivers/mk/45-dalga63.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga65-okuyucu	tests/drivers/mk/47-dalga65.mk:28	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga65-seri	tests/drivers/mk/47-dalga65.mk:13	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga65-ses	tests/drivers/mk/47-dalga65.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga66-qemu	tests/drivers/mk/47a-dalga66.mk:13	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga68	tests/drivers/mk/49-dalga68.mk:5,tests/drivers/mk/49-dalga68.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga69-qemu	tests/drivers/mk/51-dalga69.mk:12	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga73-hat	tests/drivers/mk/73-dalga73.mk:18,tests/drivers/mk/73-dalga73.mk:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_dalga73-pxe	tests/drivers/mk/73-dalga73.mk:8,tests/drivers/mk/73-dalga73.mk:11	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_kem_os_x86_kos	Makefile:2123	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+_olcum-dalga70	tests/drivers/mk/50-dalga70.mk:16,tests/drivers/mk/50-dalga70.mk:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_qemu-dalga70	tests/drivers/mk/50-dalga70.mk:10	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_test_dalga30_birim	tests/drivers/mk/09-dalga30.mk:36,tests/drivers/mk/09-dalga30.mk:37	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_test_dalga30_x86	tests/drivers/mk/09-dalga30.mk:31,tests/drivers/mk/09-dalga30.mk:32	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_test_dalga31_birim	tests/drivers/mk/13-dalga31.mk:37,tests/drivers/mk/13-dalga31.mk:38	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_test_dalga31_x86	tests/drivers/mk/13-dalga31.mk:29,tests/drivers/mk/13-dalga31.mk:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_test_dalga34_birim	tests/drivers/mk/15-dalga34-arm.mk:29,tests/drivers/mk/15-dalga34-arm.mk:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_test_dalga34_x86	tests/drivers/mk/15-dalga34-arm.mk:21,tests/drivers/mk/15-dalga34-arm.mk:22	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+_test_dalga35_pencere	tests/drivers/mk/16-dalga35.mk:142,tests/drivers/mk/16-dalga35.mk:143	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+all	Makefile:152	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+bench	Makefile:392,Makefile:393	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build.ps1	build.ps1:6	yalnız ad	Yol veya örnek adını geçişte güncelle
+build/%.o	Makefile:464	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+build/bm_a64_gic.o	Makefile:1267,Makefile:1269	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+build/cgboot-stage0	Makefile:873,Makefile:874	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+build/codegen.ll	Makefile:713,Makefile:715	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+build/kem_user.elf	Makefile:1382,Makefile:1383	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+build/kemgu	Makefile:154	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+build/kemgu_o2	Makefile:159,Makefile:160	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+build/kullanici/%.elf	Makefile:5578,Makefile:5579	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+build/kullanici/self/%.elf	Makefile:5581,Makefile:5582	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+build/test_arena	Makefile:173	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_ast	Makefile:178	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_bench	Makefile:381	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_bolge	Makefile:217	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_bolge_atama	Makefile:223	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_capability	Makefile:313	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_dizi_perf	Makefile:458	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_drf	Makefile:337	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_escape	Makefile:234	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_fuzz	Makefile:371	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_fuzz_advanced	Makefile:399	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_json	Makefile:244	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_lexer	Makefile:164	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_linear	Makefile:277	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_llvm	Makefile:264	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_llvm_dogrula	Makefile:271	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_lsp	Makefile:250	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_mmio	Makefile:325	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_otp_cli	Makefile:454	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_parser	Makefile:184	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_sabitsure	Makefile:289	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_sembol	Makefile:199	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_simd	Makefile:349	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_simd_llvm	Makefile:361	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_snapshot	Makefile:366	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_tip	Makefile:193	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_tip_kontrol	Makefile:205	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+build/test_wcet	Makefile:301	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_ag_kosum	Makefile:831,Makefile:832	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_alan_uyari	Makefile:5466,Makefile:5467	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_altin_denetim	tests/drivers/mk/79-h1.mk:25	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_anahtar_kelime_kapisi	Makefile:5449	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_arayuz	Makefile:5405,Makefile:5406	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_arena_test	Makefile:485,Makefile:486	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_arm64_test	Makefile:1038,Makefile:1040	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_arm_fat32	Makefile:2830	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_arm_smp_surec	Makefile:2866	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_arm_yigin	Makefile:2811	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_arm_zaman_orani	Makefile:2742	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_arp_scan_test_arm	Makefile:3560	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_artimli	Makefile:5428,Makefile:5429	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_asan_denetim	Makefile:607,Makefile:608	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_asan_matris	Makefile:612,Makefile:613	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_ast_test	Makefile:488,Makefile:489	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_baremetal_diff	Makefile:748,Makefile:749	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_birim	Makefile:5420,Makefile:5421	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_blk_oku_test	tests/drivers/mk/03-surucu.mk:7	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_acilis_suresi	Makefile:5769,Makefile:5770	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ag_arac	Makefile:5906,Makefile:5907	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ag_iki	Makefile:5985,Makefile:5986	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ag_l3	Makefile:5853,Makefile:5854	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ag_parca	Makefile:5863,Makefile:5864	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ag_pc	Makefile:5987,Makefile:5988	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ag_saglamlik_c_aktarim	Makefile:5965	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_ag_saglamlik_c_cerceve	Makefile:5968	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_ag_saglamlik_c_zaman	Makefile:5971	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_ag_saglamlik_self_aktarim	Makefile:5974	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ag_saglamlik_self_cerceve	Makefile:5977	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ag_saglamlik_self_zaman	Makefile:5980	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ag_udp	Makefile:5858,Makefile:5859	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ahci	Makefile:5097,Makefile:5099	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_apic_bolum_c	Makefile:5517,Makefile:5518	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_apic_bolum_self	Makefile:5519,Makefile:5520	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_arac16	Makefile:5831,Makefile:5832,Makefile:5834	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_belge15	Makefile:5774,Makefile:5775	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_blok	Makefile:5553,Makefile:5554	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_boru	Makefile:5763,Makefile:5765	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_buyuk_elf	Makefile:5643,Makefile:5644	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_cok_surec_arka	Makefile:5656,Makefile:5657	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_cok_surec_cocuk_bolum_c_1	Makefile:5686	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_cok_surec_cocuk_bolum_c_6	Makefile:5686	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_cok_surec_cocuk_bolum_self_1	Makefile:5686	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_cok_surec_cocuk_bolum_self_6	Makefile:5686	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_cok_surec_hesap	Makefile:5653,Makefile:5654	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_dayaniklilik	Makefile:6234,Makefile:6235	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_disk	Makefile:5557,Makefile:5558	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_disk_hata	Makefile:5790,Makefile:5791,Makefile:5792	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_donanim	Makefile:5707,Makefile:5708	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_dosyalar_bolum_c_gezgin	Makefile:5674	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_dosyalar_bolum_c_gezgin_salt	Makefile:5675	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_dosyalar_bolum_self_gezgin	Makefile:5674	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_dosyalar_bolum_self_gezgin_salt	Makefile:5675	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_duzenle	Makefile:5634,Makefile:5635,Makefile:5636	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_e1000	Makefile:5843,Makefile:5844	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ekran	Makefile:5111,Makefile:5113	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_ekran_fare_bolum_c_ps2	Makefile:5676	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_ekran_fare_bolum_c_usb	Makefile:5677	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_ekran_fare_bolum_self_ps2	Makefile:5676	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ekran_fare_bolum_self_usb	Makefile:5677	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_girdi15	Makefile:5736,Makefile:5737	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_guc	Makefile:5549,Makefile:5550	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_hda_acilis	Makefile:6050	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_heap_uzat	Makefile:5566,Makefile:5567	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_http	Makefile:5911,Makefile:5912	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_istisna	Makefile:5126,Makefile:5128	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_kabuk	Makefile:5116,Makefile:5118	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_kabuk14_1	Makefile:5624	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_kabuk14_6	Makefile:5627	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_kabuk_tahliye	Makefile:6092,Makefile:6093	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_kapat	Makefile:5810,Makefile:5811,Makefile:5812	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_kaynak_cocuk_bolum_c_1	Makefile:5684	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_kaynak_cocuk_bolum_c_6	Makefile:5684	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_kaynak_cocuk_bolum_self_1	Makefile:5684	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_kaynak_cocuk_bolum_self_6	Makefile:5684	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_kaynak_editor_bolum_c_1	Makefile:5685	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_kaynak_editor_bolum_c_6	Makefile:5685	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_kaynak_editor_bolum_self_1	Makefile:5685	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_kaynak_editor_bolum_self_6	Makefile:5685	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_klavye16	Makefile:5741,Makefile:5742	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_log	Makefile:5712,Makefile:5713	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_msi	Makefile:5785,Makefile:5786	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_nic_matris	Makefile:5848,Makefile:5849	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ntp	Makefile:5916,Makefile:5917	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_nvme	Makefile:5092,Makefile:5094	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_paket	Makefile:5938,Makefile:5939	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_panik	Makefile:5121,Makefile:5123	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_pat	Makefile:5816,Makefile:5817	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_pci16	Makefile:5779,Makefile:5780,Makefile:5781	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_program15	Makefile:5746,Makefile:5747,Makefile:5748	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ps2	Makefile:5132,Makefile:5134	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_ps2_irq_c	Makefile:5530	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_ps2_irq_self	Makefile:5533	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ps2_karma_c	Makefile:5543	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_ps2_karma_self	Makefile:5546	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_ramdisk	Makefile:5804,Makefile:5805,Makefile:5806	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_1	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_10	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_2	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_3	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_4	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_5	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_6	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_7	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_8	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_c_9	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_1	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_10	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_2	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_3	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_4	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_5	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_6	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_7	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_8	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_rtc_self_9	Makefile:5759	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_saglamlik	Makefile:5702,Makefile:5703	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_ap	Makefile:6064,Makefile:6065,Makefile:6066	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_bellek	Makefile:6095,Makefile:6096,Makefile:6097	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_ipi	Makefile:6082,Makefile:6083	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_kesif	Makefile:6059,Makefile:6060	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_kilit	Makefile:6076,Makefile:6077,Makefile:6078	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_paralel	Makefile:6123,Makefile:6124	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_saglamlik	Makefile:6128,Makefile:6129	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_surec_boru	Makefile:6115	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_surec_dosyalar	Makefile:6119	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_smp_surec_hesap	Makefile:6112,Makefile:6113	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_surec_kabuk14	Makefile:6117	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_smp_tik	Makefile:6070,Makefile:6071,Makefile:6072	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_smp_tlb	Makefile:6101,Makefile:6102,Makefile:6103	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_soket	Makefile:5901,Makefile:5902	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_surec	Makefile:5592,Makefile:5593	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_surec_abi	Makefile:5571,Makefile:5573	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_tahliye	Makefile:5562,Makefile:5563	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_tcp_kayip	Makefile:5873,Makefile:5874	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_tcp_secenek	Makefile:5878,Makefile:5879	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_tcp_temel	Makefile:5868,Makefile:5869	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_tcp_verim_c_olcekli	Makefile:5888	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_tcp_verim_c_olceksiz	Makefile:5891	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_tcp_verim_self_olcekli	Makefile:5894	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_tcp_verim_self_olceksiz	Makefile:5897	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_tftp_teshis	Makefile:5921,Makefile:5922	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_uefi	Makefile:5501,Makefile:5502	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_uefi_kabuk	Makefile:5505,Makefile:5506	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_uefi_pc	Makefile:5511,Makefile:5512	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_usb	Makefile:5102,Makefile:5104	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_usb_ag	Makefile:5943,Makefile:5944,Makefile:5945	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_usb_hub	Makefile:5796,Makefile:5797,Makefile:5798	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_v1_kesinti	Makefile:5608,Makefile:5609	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_v1_tam_bolum_c_1	Makefile:5687	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_v1_tam_bolum_c_6	Makefile:5687	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bm_x86_v1_tam_bolum_self_1	Makefile:5687	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bm_x86_v1_tam_bolum_self_6	Makefile:5687	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bolge_atama_test	Makefile:509,Makefile:510	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_bolge_operand	Makefile:5488,Makefile:5489	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bolge_sayac_yarisi	Makefile:588	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_bolge_tembel	Makefile:5485,Makefile:5486	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_bolge_test	Makefile:506,Makefile:507	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_bolge_yonlendirme	Makefile:5491,Makefile:5492	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_capability_test	Makefile:536,Makefile:537	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_capstone_arm	Makefile:1981	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_capstone_x86	Makefile:2447	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_cekirdek_onbellek	Makefile:5589,Makefile:5590	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_chatgpt_kopru	Makefile:5071,Makefile:5073,Makefile:5074	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_check_genis	Makefile:834,Makefile:835	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_check_kapisi	Makefile:5494,Makefile:5495	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_checker_diff	Makefile:637,Makefile:638	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_ciplak_region_free	Makefile:886,Makefile:887	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_cli_kahin	tests/drivers/mk/79-h1.mk:19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_codegen_bootstrap_bolum_checker	Makefile:868	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_codegen_bootstrap_bolum_fixpoint	Makefile:868	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_codegen_bootstrap_bolum_lexer	Makefile:868	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_codegen_bootstrap_bolum_parser	Makefile:868	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_codegen_diff	Makefile:735,Makefile:736	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_codegen_genis	Makefile:742,Makefile:743	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_crashfs_test_arm	Makefile:3419	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_ct_bariyer	Makefile:755,Makefile:756	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_dalga36_seri_birim	tests/drivers/mk/01-dalga36.mk:6,tests/drivers/mk/01-dalga36.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_dalga36_vt	tests/drivers/mk/01-dalga36.mk:97,tests/drivers/mk/01-dalga36.mk:98,tests/drivers/mk/01-dalga36.mk:99	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_dalga37_p256_vektor	tests/drivers/mk/17-dalga37.mk:184	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_dalga37_tasima	tests/drivers/mk/17-dalga37.mk:16,tests/drivers/mk/17-dalga37.mk:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_derleme_olcum	Makefile:5826	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_dhcp_lease_test_arm	Makefile:3532	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_dhcp_test_arm	Makefile:3503	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_diag_heap_yaz_arm	Makefile:1952,Makefile:1954	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_dizi_perf_test	Makefile:597,Makefile:598	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_dizi_sinir_test	Makefile:641,Makefile:642	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_dns_ptr_test_arm	Makefile:4346	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_dns_resolver_test_arm	Makefile:3815	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_dns_test_arm	Makefile:3474	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_dosya_test_arm	Makefile:3146	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_drf_gorunurluk	Makefile:5469,Makefile:5470	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_drf_test	Makefile:549,Makefile:550	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_e4k_bellek	Makefile:5692,Makefile:5693	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_editor_gramer	Makefile:6241	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_escape_test	Makefile:512,Makefile:513	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_eszamanli_kosum	Makefile:5478,Makefile:5479	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_ext2_buyuk	tests/drivers/mk/05-dalga26.mk:79	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_ext2_meta	tests/drivers/mk/05-dalga26.mk:73,tests/drivers/mk/05-dalga26.mk:74	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_fs_journal_test_arm	Makefile:3327	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_fuzz_advanced	Makefile:410,Makefile:411	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_fuzz_test	Makefile:561,Makefile:562	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_geri_al_test_arm	Makefile:3243	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_gorev_msan	Makefile:592	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_gorev_rho	Makefile:5398,Makefile:5399	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_guvenlik_bombardiman_test_arm	Makefile:4466	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_guvenlik_kalici_test_arm	Makefile:4441	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_guvenlik_oku_test_arm	Makefile:4394	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_guvenlik_spawn_test_arm	Makefile:4416	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_guvenlik_test_arm	Makefile:4372	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_http_get_test_arm	Makefile:3688	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_istisna_test_x86	Makefile:2382	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_json_test	Makefile:515,Makefile:516	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_kalici_test_arm	Makefile:3292	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kanal_ipc_test_arm	Makefile:3267	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kanal_omru	Makefile:5393,Makefile:5394	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_kanal_test_arm	Makefile:2565	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kapi_kapsam	Makefile:5999	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kapi_secici	Makefile:6043	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kem_malloc_kompozisyon	Makefile:893,Makefile:894	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kem_os_arm	Makefile:1521,Makefile:1529,Makefile:1541	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_kem_os_arm_ag	Makefile:5950	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_kem_os_ayristirici	Makefile:5730,Makefile:5731,Makefile:5732	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_kem_os_pc_matris_gpt	Makefile:5723	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kem_os_pc_matris_mbr	Makefile:5726	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kem_os_x86	Makefile:2113	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kemgu_os_arm	Makefile:4015	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kernel_dizi_bare_metal	Makefile:1336,Makefile:1338	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kernel_dizi_x86_bare_metal	Makefile:2350,Makefile:2352	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kripto_check	Makefile:998,Makefile:1000	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_kripto_kosum	Makefile:1030,Makefile:1031,Makefile:1032,Makefile:1033	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_kullanici_metin	Makefile:5415,Makefile:5416	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_lambda_test	Makefile:645,Makefile:646	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_lexer_bootstrap	Makefile:622,Makefile:623	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_lexer_diff	Makefile:617,Makefile:618	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_linear_test	Makefile:527,Makefile:528	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_llvm_dogrula_test	Makefile:524,Makefile:525	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_llvm_test	Makefile:521,Makefile:522	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_ls_test_arm	Makefile:3195	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_lsp_kahin	tests/drivers/mk/79-h1.mk:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_lsp_test	Makefile:518,Makefile:519	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_metin_test_arm	Makefile:3171	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_minifs_crud_test_arm	Makefile:3386	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_minifs_test_arm	Makefile:3356	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_mmio_mock_test	tests/drivers/mk/03-surucu.mk:14	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_mmio_test	Makefile:539,Makefile:540	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_mmio_volatile	Makefile:5821,Makefile:5822	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_modul_codegen	Makefile:859,Makefile:860	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_ntp_test_arm	Makefile:3846	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_olu_bolge	Makefile:5434,Makefile:5435	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_otp_cli_test	Makefile:594,Makefile:595	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_parser_bootstrap	Makefile:632,Makefile:633	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_parser_diff	Makefile:627,Makefile:628	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_parser_test	Makefile:491,Makefile:492	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_pci_enum_test_x86	Makefile:4202	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_perf_bellek	Makefile:5442,Makefile:5443	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_ping_sweep_test_arm	Makefile:3757	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_port_scan_test_arm	Makefile:3657	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_preempt_test_x86	Makefile:4231	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_priority_test_arm	Makefile:2539	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_qtest	Makefile:5082,Makefile:5083,Makefile:5084,Makefile:5085,Makefile:5086,Makefile:5087,Makefile:5088	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_recon_shell2_test_arm	Makefile:3982	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_recon_shell_test_arm	Makefile:3946	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_ring3_page_test_x86	Makefile:4175	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_ring3_proc_test_x86	Makefile:4322	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_ring3_test_x86	Makefile:4147	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_rpi	Makefile:6225,Makefile:6226,Makefile:6227	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_rt_kahin	tests/drivers/mk/79-h1.mk:13,tests/drivers/mk/79-h1.mk:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_rtc_test_arm	Makefile:3879	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_rtc_test_x86	Makefile:4062	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_sabitsure_test	Makefile:530,Makefile:531	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_sched_test_arm	Makefile:2469	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_sched_test_x86	Makefile:2492	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_sched_x86_test	Makefile:4263	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_self_driver	Makefile:924,Makefile:925	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_sembol_test	Makefile:497,Makefile:498	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_shell_script_test_arm	Makefile:3912	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_sifir_bolme	Makefile:5382,Makefile:5383	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_sifir_uyari	Makefile:5446	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_sil_test_arm	Makefile:3219	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_simd_llvm_test	Makefile:555,Makefile:556	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_simd_test	Makefile:552,Makefile:553	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_sleep_test_arm	Makefile:2514	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp4_test_arm	Makefile:3095	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp4_test_x86	Makefile:4119	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_atomic_test_arm	Makefile:2917	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_barrier_test_arm	Makefile:2892	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_compute_test_arm	Makefile:2676	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_mcs_test_arm	Makefile:2984	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_prodcons_test_arm	Makefile:3010	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_queue_test_arm	Makefile:2705	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_rwlock_test_arm	Makefile:3053	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_seqlock_test_arm	Makefile:3074	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_sort_test_arm	Makefile:3122	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_test_arm	Makefile:2649	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_test_x86	Makefile:4089	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_smp_ticket_test_arm	Makefile:2948	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_snapshot_test	Makefile:558,Makefile:559	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_stdlib_check	Makefile:927,Makefile:929,Makefile:971	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_stdlib_ithal	Makefile:5107,Makefile:5108	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_surucu_diff	Makefile:840,Makefile:841	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_surucu_kosum	Makefile:845,Makefile:846	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_syscall_abi_test_x86	Makefile:4292	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_syscall_test_x86	Makefile:2426	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_tahliye_dongu	Makefile:6142,Makefile:6143	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_tahliye_uret	Makefile:6135,Makefile:6136	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_tasma	Makefile:5437,Makefile:5438	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_tcp_close_test_arm	Makefile:3723	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_tcp_connect_test_arm	Makefile:3621	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_tcp_test_arm	Makefile:3587	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_timer_test_x86	Makefile:2405	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_tip_kontrol_test	Makefile:500,Makefile:501	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_tip_test	Makefile:494,Makefile:495	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_traceroute_test_arm	Makefile:3784	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_u045_tavan	Makefile:6015,Makefile:6016	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_uart_echo_bare_metal	Makefile:1121,Makefile:1123	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_uart_merhaba_bare_metal	Makefile:1306,Makefile:1308	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_uart_merhaba_x86_bare_metal	Makefile:2045,Makefile:2047	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_udp_test_arm	Makefile:3447	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_uretilenler	Makefile:6030,Makefile:6031	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_dhcp_test_arm	Makefile:4722	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_dns_test_arm	Makefile:4644	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_fiber_test_arm	Makefile:4523	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_http_test_arm	Makefile:4833	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_jmp_test_arm	Makefile:4554	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_malloc_test_arm	Makefile:4614	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_net_test_arm	Makefile:4492	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_ping_test_arm	Makefile:4795	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_post_test_arm	Makefile:4874	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_sched_test_arm	Makefile:4585	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_shm_test_arm	Makefile:2623	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_tcp_test_arm	Makefile:4683	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_test_arm	Makefile:2598	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_userspace_tftp_test_arm	Makefile:4759	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+calistir_wcet_test	Makefile:533,Makefile:534	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+calistir_x86_acilis_kaydi	Makefile:6175,Makefile:6176	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_ag_dayaniklilik	Makefile:6191,Makefile:6192	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_dayanim_kisa	tests/drivers/mk/75-dalga75.mk:7,tests/drivers/mk/75-dalga75.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_dayanim_uzun	tests/drivers/mk/75-dalga75.mk:7,tests/drivers/mk/75-dalga75.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_dsdt	Makefile:6162,Makefile:6163,Makefile:6164	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_erken_gop	Makefile:6168,Makefile:6171	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_kabuk_gecmisi	Makefile:6206,Makefile:6207	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_kalici_ev	Makefile:6180,Makefile:6181	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_kok_guvenligi	Makefile:6196,Makefile:6197	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_pc_genis	Makefile:6185,Makefile:6186	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_ps_yigin	Makefile:2818	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_rtc_fat	Makefile:6201,Makefile:6202	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_tani_imaji	Makefile:6215,Makefile:6216	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_usb_cikar_tak	Makefile:6157,Makefile:6158	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_usb_cok_uc	Makefile:6147,Makefile:6148	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_usb_matris	Makefile:6152,Makefile:6153	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_yapi_diff	Makefile:853,Makefile:854	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dalga39-derleyiciler	tests/drivers/mk/18-dalga39-gcm.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dalga41-paket	tests/drivers/mk/19-dalga41.mk:80	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dalga44-intel-onkosul	tests/drivers/mk/23-dalga44.mk:34	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dalga59-css	tests/drivers/mk/41-dalga59.mk:17	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga59-ek	tests/drivers/mk/41-dalga59.mk:28	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga59-envanter	tests/drivers/mk/41-dalga59.mk:22	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga59-html	tests/drivers/mk/41-dalga59.mk:12	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga59-olcum	tests/drivers/mk/41-dalga59.mk:31	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga60-ag	tests/drivers/mk/42-dalga60.mk:23,tests/drivers/mk/42-dalga60.mk:24	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga60-envanter	tests/drivers/mk/42-dalga60.mk:44,tests/drivers/mk/42-dalga60.mk:45	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dalga60-kutu	tests/drivers/mk/42-dalga60.mk:6	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga60-olcum	tests/drivers/mk/42-dalga60.mk:50	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga60-yerlesim	tests/drivers/mk/42-dalga60.mk:11	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-alan	tests/drivers/mk/43-dalga61.mk:42	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-bulanik	tests/drivers/mk/43-dalga61.mk:27	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-butce	tests/drivers/mk/43-dalga61.mk:72	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-cerez	tests/drivers/mk/43-dalga61.mk:57	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-dis	tests/drivers/mk/43-dalga61.mk:13	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-form	tests/drivers/mk/43-dalga61.mk:32	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-genis	tests/drivers/mk/43-dalga61.mk:77	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-gezin	tests/drivers/mk/43-dalga61.mk:62	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-gonder	tests/drivers/mk/43-dalga61.mk:37	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-resim	tests/drivers/mk/43-dalga61.mk:47	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-resim-bulanik	tests/drivers/mk/43-dalga61.mk:52	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga61-stil	tests/drivers/mk/43-dalga61.mk:8	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga62-konak	tests/drivers/mk/44-dalga62.mk:6,tests/drivers/mk/44-dalga62.mk:7,tests/drivers/mk/44-dalga62.mk:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dalga62-olcum	tests/drivers/mk/44-dalga62.mk:20	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga63-bar	tests/drivers/mk/45-dalga63.mk:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dalga63-konak	tests/drivers/mk/45-dalga63.mk:26,tests/drivers/mk/45-dalga63.mk:27,tests/drivers/mk/45-dalga63.mk:29	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dalga65-konak	tests/drivers/mk/47-dalga65.mk:24	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+dalga66-ilkel	tests/drivers/mk/47a-dalga66.mk:5,tests/drivers/mk/47a-dalga66.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dalga69-birim	tests/drivers/mk/51-dalga69.mk:5,tests/drivers/mk/51-dalga69.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+dayaniklilik_uzun	Makefile:6234,Makefile:6235	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+kem_os_pc_img	Makefile:5509,Makefile:5510	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+kem_os_usb.img	Makefile:5612,Makefile:5613	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+kem_os_usb_tani.img	Makefile:6210,Makefile:6211	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+kemgu_self	Makefile:915,Makefile:916	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+onkosul	tests/drivers/mk/03-surucu.mk:3	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+otomasyon/chatgpt/dogrula.sh	otomasyon/chatgpt/dogrula.sh:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+otomasyon/evren/executor.py	otomasyon/evren/executor.py:46	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+otomasyon/evren/kalibrasyon2.py	otomasyon/evren/kalibrasyon2.py:30,53,56	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+rpi_imaj	Makefile:6220,Makefile:6221	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+selfhost/konak.kem	Makefile:694,Makefile:699	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+ssh_elfler	tests/drivers/mk/17-dalga37.mk:53	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+ssh_kex_elf	tests/drivers/mk/01-dalga36.mk:141	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+test	Makefile:480,Makefile:481	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+test-dalga64	tests/drivers/mk/46-dalga64.mk:5,tests/drivers/mk/46-dalga64.mk:6	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test-dalga70	tests/drivers/mk/50-dalga70.mk:4,tests/drivers/mk/50-dalga70.mk:5	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/ag_kosum_harness.sh	test/ag_kosum_harness.sh:19,20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/alan_uyari_harness.sh	test/alan_uyari_harness.sh:8,9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/anahtar_kelime_kapisi.sh	test/anahtar_kelime_kapisi.sh:5,26	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/arayuz_harness.sh	test/arayuz_harness.sh:15,16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/artimli_harness.sh	test/artimli_harness.sh:16,17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/asan_e2e_denetim.sh	test/asan_e2e_denetim.sh:12,27,28	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/asan_matris_calistir.sh	test/asan_matris_calistir.sh:29,30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/baremetal_diff_harness.sh	test/baremetal_diff_harness.sh:25,26	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/birim_harness.sh	test/birim_harness.sh:31,32	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_ahci_harness.sh	test/bm_x86_ahci_harness.sh:25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_blok_harness.sh	test/bm_x86_blok_harness.sh:10	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_disk_harness.sh	test/bm_x86_disk_harness.sh:32	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_ekran_harness.sh	test/bm_x86_ekran_harness.sh:19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_guc_harness.sh	test/bm_x86_guc_harness.sh:15	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_heap_uzat_harness.sh	test/bm_x86_heap_uzat_harness.sh:19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_istisna_harness.sh	test/bm_x86_istisna_harness.sh:15	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_kabuk_harness.sh	test/bm_x86_kabuk_harness.sh:20	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+test/bm_x86_mmio_volatile_harness.sh	test/bm_x86_mmio_volatile_harness.sh:5	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_msi_harness.sh	test/bm_x86_msi_harness.sh:9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_nic_harness.sh	test/bm_x86_nic_harness.sh:132	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_nvme_harness.sh	test/bm_x86_nvme_harness.sh:29	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_panik_harness.sh	test/bm_x86_panik_harness.sh:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_pat_harness.sh	test/bm_x86_pat_harness.sh:9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_ps2_harness.sh	test/bm_x86_ps2_harness.sh:17	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+test/bm_x86_smp_harness.sh	test/bm_x86_smp_harness.sh:13	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_surec_abi_harness.sh	test/bm_x86_surec_abi_harness.sh:20,21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_surec_harness.sh	test/bm_x86_surec_harness.sh:58	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_tahliye_harness.sh	test/bm_x86_tahliye_harness.sh:40	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bm_x86_uefi_harness.sh	test/bm_x86_uefi_harness.sh:89	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+test/bm_x86_usb_harness.sh	test/bm_x86_usb_harness.sh:18	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+test/bolge_operand_harness.sh	test/bolge_operand_harness.sh:18,19,20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bolge_sayac_harness.sh	test/bolge_sayac_harness.sh:21	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+test/bolge_tembel_harness.sh	test/bolge_tembel_harness.sh:16,17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/bolge_yonlendirme_harness.sh	test/bolge_yonlendirme_harness.sh:29,30,31	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/cekirdek_onbellek_harness.sh	test/cekirdek_onbellek_harness.sh:7	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+test/check_genis_harness.sh	test/check_genis_harness.sh:24,25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/check_kapisi.sh	test/check_kapisi.sh:17,18,19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/checker_diff_harness.sh	test/checker_diff_harness.sh:17,18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/ciplak_region_free_harness.sh	test/ciplak_region_free_harness.sh:8,16,19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/codegen_bootstrap_harness.sh	test/codegen_bootstrap_harness.sh:21,22	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/codegen_diff_harness.sh	test/codegen_diff_harness.sh:6,17,18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/codegen_genis_harness.sh	test/codegen_genis_harness.sh:24,25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/ct_bariyer_harness.sh	test/ct_bariyer_harness.sh:21,22	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/dizi_sinir_harness.sh	test/dizi_sinir_harness.sh:18,19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/drf_gorunurluk_harness.sh	test/drf_gorunurluk_harness.sh:28,29,30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/e4k_harness.sh	test/e4k_harness.sh:11,30,54,69	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/eszamanli_kosum_harness.sh	test/eszamanli_kosum_harness.sh:21,22,23	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+test/gorev_msan_harness.sh	test/gorev_msan_harness.sh:8	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+test/gorev_rho_harness.sh	test/gorev_rho_harness.sh:27,28	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/kanal_omru_harness.sh	test/kanal_omru_harness.sh:24,25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/kanal_omru_olcum.py	test/kanal_omru_olcum.py:28	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+test/kem_malloc_kompozisyon_harness.sh	test/kem_malloc_kompozisyon_harness.sh:13,16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/kripto_kosum_harness.sh	test/kripto_kosum_harness.sh:26,27	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/kullanici_metin_harness.sh	test/kullanici_metin_harness.sh:11	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/lambda_v2_harness.sh	test/lambda_v2_harness.sh:9,10	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/lexer_bootstrap_harness.sh	test/lexer_bootstrap_harness.sh:18,19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/lexer_diff_harness.sh	test/lexer_diff_harness.sh:19,20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/modul_codegen_harness.sh	test/modul_codegen_harness.sh:20,21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/olcum/derleme.py	test/olcum/derleme.py:50,65,112,125,139,140,226,245	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/olu_bolge_harness.sh	test/olu_bolge_harness.sh:6,7	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+test/parser_bootstrap_harness.sh	test/parser_bootstrap_harness.sh:18,19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/parser_diff_harness.sh	test/parser_diff_harness.sh:19,20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/perf_bellek_harness.sh	test/perf_bellek_harness.sh:25,26,27	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/qtest_harness.sh	test/qtest_harness.sh:13,46	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/selfhost_driver_harness.sh	test/selfhost_driver_harness.sh:25,26	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/sifir_bolme_harness.sh	test/sifir_bolme_harness.sh:23,24,25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/sifir_uyari_harness.sh	test/sifir_uyari_harness.sh:46	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/stdlib_ithal_harness.sh	test/stdlib_ithal_harness.sh:11	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/surucu_diff_harness.sh	test/surucu_diff_harness.sh:27,28	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/surucu_kosum_harness.sh	test/surucu_kosum_harness.sh:24,25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/tahliye_dongu_harness.sh	test/tahliye_dongu_harness.sh:15,22,27	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+test/tahliye_uret_harness.sh	test/tahliye_uret_harness.sh:12,13	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+test/tasma_harness.sh	test/tasma_harness.sh:30,31,32	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/test_bench.c	test/test_bench.c:28	yalnız ad	Yol veya örnek adını geçişte güncelle
+test/test_dizi_perf.c	test/test_dizi_perf.c:47	yalnız ad	Yol veya örnek adını geçişte güncelle
+test/test_llvm.c	test/test_llvm.c:11,20,21,51	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+test/test_llvm.sh	test/test_llvm.sh:28,29	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+test/test_otp_cli.c	test/test_otp_cli.c:5,90	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+test/test_simd_llvm.c	test/test_simd_llvm.c:11,43	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+test/test_snapshot.c	test/test_snapshot.c:29	yalnız ad	Yol veya örnek adını geçişte güncelle
+test/test_tip_kontrol.c	test/test_tip_kontrol.c:2482	birim testi	Sözleşmeyi kara kutu örneğine taşı, C testini arşivle
+test/yapi_diff_harness.sh	test/yapi_diff_harness.sh:31,32	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/derleyici/rt_kahin.py	tests/derleyici/rt_kahin.py:30	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ag/dalga36_intel_harness.sh	tests/drivers/ag/dalga36_intel_harness.sh:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ag/dalga39_guven_qemu.py	tests/drivers/ag/dalga39_guven_qemu.py:25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ag/dalga39_https_qemu.py	tests/drivers/ag/dalga39_https_qemu.py:116	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ag/dalga39_tls_negatif_qemu.py	tests/drivers/ag/dalga39_tls_negatif_qemu.py:39	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ag/dalga39_tls_qemu.py	tests/drivers/ag/dalga39_tls_qemu.py:60	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ag/tcp_kayip_pcap_harness.sh	tests/drivers/ag/tcp_kayip_pcap_harness.sh:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ag/tcp_sack_harness.sh	tests/drivers/ag/tcp_sack_harness.sh:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/d70/kapi.py	tests/drivers/d70/kapi.py:143,200	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/d70/yigin.py	tests/drivers/d70/yigin.py:49	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga23_yuk.py	tests/drivers/dalga23_yuk.py:170	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga24_kabuk_harness.sh	tests/drivers/dalga24_kabuk_harness.sh:47	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga25_kapi.sh	tests/drivers/dalga25_kapi.sh:50	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga26_omur.sh	tests/drivers/dalga26_omur.sh:20	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga26_profil.sh	tests/drivers/dalga26_profil.sh:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga26_uygulama.sh	tests/drivers/dalga26_uygulama.sh:34	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga27_x86.sh	tests/drivers/dalga27_x86.sh:54	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga28_ext2.sh	tests/drivers/dalga28_ext2.sh:23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga28_kabuk.sh	tests/drivers/dalga28_kabuk.sh:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga29_arac.sh	tests/drivers/dalga29_arac.sh:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga29_ipv6.sh	tests/drivers/dalga29_ipv6.sh:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga29_x86.sh	tests/drivers/dalga29_x86.sh:23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga30_x86.sh	tests/drivers/dalga30_x86.sh:24	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga31_x86.sh	tests/drivers/dalga31_x86.sh:20,23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga32_x86.sh	tests/drivers/dalga32_x86.sh:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga33_x86.sh	tests/drivers/dalga33_x86.sh:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga34_x86.sh	tests/drivers/dalga34_x86.sh:48	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga35_x86.sh	tests/drivers/dalga35_x86.sh:40	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/dalga54.sh	tests/drivers/dalga54.sh:21,24	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ekran/dalga36_terminal_harness.sh	tests/drivers/ekran/dalga36_terminal_harness.sh:16	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ekran/dalga36_vt_kahin.py	tests/drivers/ekran/dalga36_vt_kahin.py:75	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ekran/dalga42_masaustu_harness.sh	tests/drivers/ekran/dalga42_masaustu_harness.sh:47,54	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ekran/dalga43_arm.sh	tests/drivers/ekran/dalga43_arm.sh:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ekran/dalga43_masaustu.sh	tests/drivers/ekran/dalga43_masaustu.sh:32	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ekran/dalga43_surec.sh	tests/drivers/ekran/dalga43_surec.sh:25	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ekran/dalga43_yuk.sh	tests/drivers/ekran/dalga43_yuk.sh:33	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ekran/dalga47_dayanik.sh	tests/drivers/ekran/dalga47_dayanik.sh:23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ekran/guvensiz_test.py	tests/drivers/ekran/guvensiz_test.py:10	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga24_depolama_harness.sh	tests/drivers/fs/dalga24_depolama_harness.sh:27	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga46_acilis_olcum.sh	tests/drivers/fs/dalga46_acilis_olcum.sh:23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga46_arm_tani.sh	tests/drivers/fs/dalga46_arm_tani.sh:9	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+tests/drivers/fs/dalga46_esp.sh	tests/drivers/fs/dalga46_esp.sh:22	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga46_panik.sh	tests/drivers/fs/dalga46_panik.sh:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga47_acilis_olcum.sh	tests/drivers/fs/dalga47_acilis_olcum.sh:38	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga47_x86.sh	tests/drivers/fs/dalga47_x86.sh:49	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga48_acilis.sh	tests/drivers/fs/dalga48_acilis.sh:34	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga48_bekci.sh	tests/drivers/fs/dalga48_bekci.sh:37	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga48_guvenli.sh	tests/drivers/fs/dalga48_guvenli.sh:23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga49_acilis_olcum.py	tests/drivers/fs/dalga49_acilis_olcum.py:89	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga49_arm_fs.py	tests/drivers/fs/dalga49_arm_fs.py:264,272	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga49_fsck_acilis.sh	tests/drivers/fs/dalga49_fsck_acilis.sh:10	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga49_kesinti.sh	tests/drivers/fs/dalga49_kesinti.sh:9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/dalga51_yuva.sh	tests/drivers/fs/dalga51_yuva.sh:60	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/fs/ext2_meta_kahin.py	tests/drivers/fs/ext2_meta_kahin.py:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ses/dalga44_hda.sh	tests/drivers/ses/dalga44_hda.sh:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/ses/dalga44_masa_ses.sh	tests/drivers/ses/dalga44_masa_ses.sh:9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/tarayici/envanter.py	tests/drivers/tarayici/envanter.py:10	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/tarayici/olcum.py	tests/drivers/tarayici/olcum.py:34	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/tarayici/olcum_t2.py	tests/drivers/tarayici/olcum_t2.py:47	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/tarayici/olcum_t4.py	tests/drivers/tarayici/olcum_t4.py:47	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga36_ag_acilis_harness.sh	tests/drivers/uart/dalga36_ag_acilis_harness.sh:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga36_donanim_harness.sh	tests/drivers/uart/dalga36_donanim_harness.sh:9	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga36_guc_harness.sh	tests/drivers/uart/dalga36_guc_harness.sh:19	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga36_pty_harness.sh	tests/drivers/uart/dalga36_pty_harness.sh:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga36_seri_harness.sh	tests/drivers/uart/dalga36_seri_harness.sh:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga44_psci.sh	tests/drivers/uart/dalga44_psci.sh:18	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga58_pxe.py	tests/drivers/uart/dalga58_pxe.py:148	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga73_muhur.py	tests/drivers/uart/dalga73_muhur.py:48	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga73_pxe.py	tests/drivers/uart/dalga73_pxe.py:98	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga75.py	tests/drivers/uart/dalga75.py:263	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga75_sabotaj.py	tests/drivers/uart/dalga75_sabotaj.py:31	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/editor/lexer_test.py	tests/editor/lexer_test.py:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/kosucu/takim_test.py	tests/kosucu/takim_test.py:146	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/ag_arm_derle.py	tests/qemu/ag_arm_derle.py:63	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/ag_http_kahin.py	tests/qemu/ag_http_kahin.py:286	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/arm_acilis_suresi.py	tests/qemu/arm_acilis_suresi.py:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/arm_deney_derle.py	tests/qemu/arm_deney_derle.py:6	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+tests/qemu/arm_fat_kahin.py	tests/qemu/arm_fat_kahin.py:102	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/arm_nvme_kahin.py	tests/qemu/arm_nvme_kahin.py:52	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/arm_omur_kahin.py	tests/qemu/arm_omur_kahin.py:92,102	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/arm_ramfb_kahin.py	tests/qemu/arm_ramfb_kahin.py:84,86	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/arm_surec_kahin.py	tests/qemu/arm_surec_kahin.py:53	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/arm_usb_kahin.py	tests/qemu/arm_usb_kahin.py:71,75	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/arm_yigin_kahin.py	tests/qemu/arm_yigin_kahin.py:44	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga27_arm_ag_kahin.py	tests/qemu/dalga27_arm_ag_kahin.py:157	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga28_arm_acilis_kahin.py	tests/qemu/dalga28_arm_acilis_kahin.py:72,79	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga28_arm_ext2_kahin.py	tests/qemu/dalga28_arm_ext2_kahin.py:59,63	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga28_arm_izleme_kahin.py	tests/qemu/dalga28_arm_izleme_kahin.py:87,92	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga29_arm_ag_kahin.py	tests/qemu/dalga29_arm_ag_kahin.py:116	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga29_arm_dosya_kahin.py	tests/qemu/dalga29_arm_dosya_kahin.py:89	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga30_arm6_kahin.py	tests/qemu/dalga30_arm6_kahin.py:149	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga30_armmedya_kahin.py	tests/qemu/dalga30_armmedya_kahin.py:54	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga31_arm_kullanici_kahin.py	tests/qemu/dalga31_arm_kullanici_kahin.py:149	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga31_arm_parite_kahin.py	tests/qemu/dalga31_arm_parite_kahin.py:193	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga32_arm_medya_kahin.py	tests/qemu/dalga32_arm_medya_kahin.py:114	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga32_arm_tcp_kahin.py	tests/qemu/dalga32_arm_tcp_kahin.py:266	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga32_arm_ton_kahin.py	tests/qemu/dalga32_arm_ton_kahin.py:45	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga32_ext3_kahin.py	tests/qemu/dalga32_ext3_kahin.py:41	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga33_arm_fs_kahin.py	tests/qemu/dalga33_arm_fs_kahin.py:91	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga33_arm_io_kahin.py	tests/qemu/dalga33_arm_io_kahin.py:105	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga33_arm_masaustu_kahin.py	tests/qemu/dalga33_arm_masaustu_kahin.py:112	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga33_bicim_kahin.py	tests/qemu/dalga33_bicim_kahin.py:75	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga33_sifreli_fat_kahin.py	tests/qemu/dalga33_sifreli_fat_kahin.py:53	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga34_arm_http_kahin.py	tests/qemu/dalga34_arm_http_kahin.py:77	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga34_arm_medya_kahin.py	tests/qemu/dalga34_arm_medya_kahin.py:88	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga35_arm_omur_kahin.py	tests/qemu/dalga35_arm_omur_kahin.py:92,96	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga35_arm_parite_kahin.py	tests/qemu/dalga35_arm_parite_kahin.py:167,172	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga46_arm_tani.py	tests/qemu/dalga46_arm_tani.py:182	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga48_arm_kilit.py	tests/qemu/dalga48_arm_kilit.py:14	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga48_http_ps2.py	tests/qemu/dalga48_http_ps2.py:87	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga48_yuk.py	tests/qemu/dalga48_yuk.py:85	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga49_yuk_test.py	tests/qemu/dalga49_yuk_test.py:93	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga51_arm.py	tests/qemu/dalga51_arm.py:159	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga52_kemgu_kahin.py	tests/qemu/dalga52_kemgu_kahin.py:135	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga53_llvm.py	tests/qemu/dalga53_llvm.py:129	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga54_arm.py	tests/qemu/dalga54_arm.py:38	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga56_oz_konuk.py	tests/qemu/dalga56_oz_konuk.py:59	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga58_yuk.py	tests/qemu/dalga58_yuk.py:21,23,35,36	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga60_yuk.py	tests/qemu/dalga60_yuk.py:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga61_yuk.py	tests/qemu/dalga61_yuk.py:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga62_yuk.py	tests/qemu/dalga62_yuk.py:21,24,28	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga63_yuk.py	tests/qemu/dalga63_yuk.py:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga64_test.py	tests/qemu/dalga64_test.py:84,137	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga68.py	tests/qemu/dalga68.py:633	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/rpi.py	tests/qemu/rpi.py:148,171	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/rpi_derle.py	tests/qemu/rpi_derle.py:19	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+tests/qemu/surec_elf.py	tests/qemu/surec_elf.py:148,281,310	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/usb_cikar_tak.py	tests/qemu/usb_cikar_tak.py:123	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/usb_harness.py	tests/qemu/usb_harness.py:107	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/c11_001.py	tools/codex/c11_001.py:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/dalga11_sabotaj.py	tools/codex/dalga11_sabotaj.py:17	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+tools/codex/dalga12_blok_sabotaj.py	tools/codex/dalga12_blok_sabotaj.py:14	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+tools/codex/dalga12_disk_sabotaj.py	tools/codex/dalga12_disk_sabotaj.py:42	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+tools/codex/dalga14_sabotaj.py	tools/codex/dalga14_sabotaj.py:54	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/dalga55_olcum.py	tools/codex/dalga55_olcum.py:20,23,60	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/dalga56_kapsam.py	tools/codex/dalga56_kapsam.py:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/dalga56_olcum.py	tools/codex/dalga56_olcum.py:10	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/dalga56_oz.py	tools/codex/dalga56_oz.py:59	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/fat32_coklu_kahin.sh	tools/codex/fat32_coklu_kahin.sh:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/fat32_kahin.sh	tools/codex/fat32_kahin.sh:7	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/fat32_onar_kahin.sh	tools/codex/fat32_onar_kahin.sh:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/codex/surec_sabotaj.py	tools/codex/surec_sabotaj.py:44,65	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/editor/gramer_uret.py	tools/editor/gramer_uret.py:9	yalnız ad	Yol veya örnek adını geçişte güncelle
+tools/editor/sozcuk_uret.py	tools/editor/sozcuk_uret.py:42	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+tools/g6/dongu.py	tools/g6/dongu.py:51	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/g6/imaj.py	tools/g6/imaj.py:80	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/kapi/guvensiz.py	tools/kapi/guvensiz.py:59	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+tools/kapi/kapsam_listesi.py	tools/kapi/kapsam_listesi.py:30,66	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/kapi/secici_ornekleri.py	tools/kapi/secici_ornekleri.py:93	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/kapi/u045_tavan.py	tools/kapi/u045_tavan.py:79	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/kapi/uretilenler.py	tools/kapi/uretilenler.py:101	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/kosucu/profil.py	tools/kosucu/profil.py:23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tools/snapshot_update.py	tools/snapshot_update.py:5,27	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+uretilenler_yenile	Makefile:6030,Makefile:6031	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
+yuk-taramasi	tests/drivers/mk/27-dalga48.mk:99,tests/drivers/mk/27-dalga48.mk:100	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir

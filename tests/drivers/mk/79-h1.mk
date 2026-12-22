@@ -24,4 +24,10 @@ test_tumu: calistir_altin_denetim
 kapi_sinifi_derleyici: calistir_altin_denetim
 calistir_altin_denetim: $(BUILD)/kemgu$(EXE)
 	@python3 -B -X utf8 tools/altin/sina.py --derleyici "$<"
+
+.PHONY: calistir_tohum_prova
+test_tumu: calistir_tohum_prova
+kapi_sinifi_derleyici: calistir_tohum_prova
+calistir_tohum_prova: $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/tohum/tohum.py prova
 endif

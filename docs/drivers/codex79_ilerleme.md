@@ -24,3 +24,10 @@ Başlangıç 18.54 TSİ, aarch64 Linux, taban cc6233b2, görev 9ee65cf8. Kök Ma
 
 - make test_secili TABAN=a602cb48 geçti (363,8 sn, altı hedef, atlama yok). Kayıt 298 kapı. Kayıt ve altın kapısı 0,41 sn. Yedi örnek, 21 satır, tam korpus ölçümleri bulgularda.
 - Tek bayt OK → OX, fazla dosya, eksik dosya, bayat kaynak ve boş tablo reddedildi. İlk çalıştırmada rapor test tamponunda kaldı. Düzeltmeden sonra grep -c YAKALANDI 5. İki Makefile birlikte yüklenirken yinelenen tarifler için koruma eklendi ve kayıt denetimi tekrar geçti.
+
+## E · Tohum · 19.33
+
+- make test_secili TABAN=960f083f geçti (307,1 sn, altı hedef, atlama yok). Kayıt 299 kapı. Kayıt ve prova 5,92 sn. Ek olarak kapı kapsamı, paylaşım ve taşınabilir tarif denetimleri geçti.
+- AArch64 Linux tohumu ile temiz ağaçta 4.434.482 bayt sabit nokta. Windows GNU ve Linux x86_64 için üçlü ve opt doğrulandı. Üç IR de yalnız build altında.
+- Geçici kopyada tek karakter puts → putx (grep -c 1). Özgün karmayla karma hatası, değiştirilmiş karmayla aşama farkı ayrı ayrı yakalandı (grep -c 1 ve 1).
+- C bağımlılıkları 810 hedef ve 239 betik veya test kaynağı. Ayrıntılar ve ölçüler codex79_bulgular.md içinde.
