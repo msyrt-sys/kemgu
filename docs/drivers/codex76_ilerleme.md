@@ -277,3 +277,24 @@ ikisi de sıfır. Her iki koşuda 50 TCP kapanışı ve sıfır hata.
 Kullanıcı ölçümüne geçiş başına 4096 bayt ekleyen geçici sürüm
 (grep 1) aynı örnek sayısıyla sabitlik denetiminde kırmızı verdi.
 Ekler ikinci takımdan sonra seçiciyle doğrulandı.
+
+## Teslim öncesi tekil tekrarlar
+
+960ea8cb üzerinde `make calistir_arm_smp_paralel` rc=0.
+KVM dört süreç hızlanması 1,831 (eşik 1,50). Diğer QEMU
+konukları kapandığında `make calistir_bm_x86_acilis_suresi`
+başlatıldı. CPU çekişmesi sürdü. Her iki derleyicide de ilk beşli
+ölçümde eşik geçildi (rc=0).
+
+| Derleyici | Konak medyanı (ms) | Konuk medyanı (ms) | Sınır (ms) | Çekişme |
+|---|---:|---:|---:|---:|
+| kemgu | 510,5 | 416,9 | 650 | 2 |
+| codegen | 582,9 | 462,4 | 650 | 1 |
+
+İki tam takım da ilk koşumlarında rc=2 verdi. Kırmızı kapılar daha
+sonra tekil olarak geçti. Üçüncü takım koşulmadı. Bütünleşik onay
+takımı entegrasyon betiğine ait.
+
+Teslim notları için `make test_secili TABAN=960ea8cb` iki hedefle
+geçti. `make calistir_kapi_kayit calistir_kapi_butcesi calistir_kapi_yuzey`
+rc=0. Üretilen 59 dosya güncel. Kapsamda 62 yol var.

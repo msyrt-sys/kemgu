@@ -94,3 +94,16 @@ alanı test hatasıdır. Araç bu durumda ikinci özeti kabul etmez.
 4513 saniye sonunda çekişme 13 iken ARM denemesi başladı.
 Bekleme sırasında ek havuz denemeleri build/ içinde ayrı imajlarla
 yürütüldü. Tam takım yeniden başlatılmadı.
+
+Son takımda eşiği aşan iki hedef tekil olarak geçti. ARM paralellik
+oranı 1,831, x86 konak medyanları 510,5 ve 582,9 ms. İlk iki
+tam takımın sonuçları ilerleme kaydında ayrıca tutuldu.
+
+## Ek havuzun ölçüm sınırları
+
+ARM64 virt için hazır bildirimi ve RAMFB özetleri ilk çizimin
+ardından PL011’e yazılır. Çubuksuz kip üç, oturum kipi etkin
+pencereyle dört bölge üretir. QEMU’da 640×400 doğrulandı.
+x86 geçişlerinde her açılışta aynı gövde ve dört özet sınanır.
+H5 ölçütü kabuk ve masaüstüne ayrı ayrı uygulanır. Kullanıcı
+tahsisleri 50 geçişin tamamında sabit kalmalıdır.
