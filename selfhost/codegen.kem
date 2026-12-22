@@ -18547,6 +18547,7 @@ işlev ifade_tn(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken nt: tam32 = ifade_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
         eğer nt < 0 {   // [D-1000] annotasyonsuz yapı literali kökü (`d = Dis { .. }; d.ic.xs = []`)
             değişken ey: metin = erisim_yapi_adi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
+            eğer metin_uzunluk(ey) == 0 { ey = tam_ad(tam_soy(tam_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))))); }   // [D-1007]
             eğer (metin_uzunluk(ey) > 0) ve yapi_var_mi(p, ey) { ver tn_soy(p, alan_tn_bul(p, ey, dizi_al(p.a_deg, idx))); }
         }
         ver tn_soy(p, alan_tn_bul(p, tn_yapi_adi(p, nt), dizi_al(p.a_deg, idx)));
@@ -22166,7 +22167,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             // D-321 (LC-3): hedef, lineer bir `tekkez<işlev(...)>` bağlaması ise
             // ÇAĞRI onu TÜKETİR. Bu dal olmadan bilinen-arite yoluna girmeyen çağrı
             // hedefi hiç tüketilmiyordu → sahte L001 (C kabul ediyor, self reddediyordu).
-            eğer fn_psay_bul(p, fad) < 0 {
+            eğer (fn_psay_bul(p, fad) < 0) veya yerel_var_mi(p, fad) {   // [D-1007] yerel ad işlevi gölgeler
                 değişken lfi: tam32 = lin_idx(p, fad);
                 eğer lfi >= 0 {
                     eğer dizi_al(p.lin_fnk, lfi) == 1 { lin_tuket_dugum(p, hedef); }

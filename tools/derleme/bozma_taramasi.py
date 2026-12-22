@@ -129,6 +129,7 @@ def main():
     p.add_argument('--korpus', nargs='*', default=['test/check_korpus', 'test/cg_korpus', 'test/gomulu_korpus', 'test/ornekler'])
     p.add_argument('--azami-bayt', type=int, default=6000)
     p.add_argument('--is', dest='isler', type=int, default=8)
+    p.add_argument('--azami-sessiz', type=float, default=0, help="self'in sessizce kabul edebileceği en yüksek pay (binde); C reddediyor")
     p.add_argument('--fark', action='store_true', help='iki taraf da reddediyor ama tanı listesi farklı olanları da sakla/özetle')
     p.add_argument('--c', default='build/kemgu')
     p.add_argument('--self', dest='oz', default='build/codegen')
@@ -177,7 +178,9 @@ def main():
             grup[sinif, c, s].append(f'{yol}({tur}<{ad})')
     for (sinif, c, s), l in sorted(grup.items(), key=lambda x: (x[0][0], -len(x[1]))):
         print(f'{sinif:7} {len(l):4}  C={c[:40]} S={s[:40]}  {l[0]}')
-    raise SystemExit(1 if say['SESSIZ'] or say['COKME'] else 0)
+    oran = 1000*say['SESSIZ']/len(sonuc)
+    print(f"sessiz kabul: binde {oran:.2f} (sınır {a.azami_sessiz}) · fazla ret: {say['FAZLA']} · çökme: {say['COKME']}")
+    raise SystemExit(1 if oran > a.azami_sessiz or say['COKME'] else 0)
 
 
 if __name__ == '__main__':
