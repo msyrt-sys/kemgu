@@ -44,6 +44,12 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
     değişken y: tam64 = kg_oku64(r+120);
     eğer y != 0 { free(y olarak *tam8); }
 }
+// Kullanıcı yığını KAP_OZEL'in üstündeki özel sayfalarda aşağı büyür. KAP_OZEL'in hemen altındaki sayfa
+// EŞLENMEDEN kalır (kod en geç KAP_OZEL-4096'da biter): yığını aşan süreç çeviri hatasıyla durdurulur,
+// paylaşılan kod sayfalarına erişemez. Kâhin: tests/qemu/arm_yigin_kahin.py (sınır + L3 girdisi + FAR).
+çıplak işlev kap_yerlesim_uygun(giris: tam64, kod_son: tam64) -> mantıksal {
+    ver giris >= KG_USER_MIN ve giris < kod_son ve kod_son <= KAP_OZEL-4096;
+}
 çıplak işlev kap_hazirla(d: tam64, pid: tam64, giris: tam64) -> mantıksal {
     değişken r: tam64 = d+KAP_KAYIT+(pid-1)*KAP_BOY;
     değişken j: tam64 = 96;
@@ -62,7 +68,7 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
     kg_yaz64(l1+8,l2+3); kg_yaz64(l2+16*8,l3+3);
     kg_yaz64(r+8,tt); kg_yaz64(r+64,pid); kg_yaz64(r+144,d); eğer değil afd_kur(r) { ver yanlış; }
     değişken kod_son: tam64 = kap_kod_sonu();
-    eğer giris < KG_USER_MIN veya giris >= kod_son veya kod_son > KAP_OZEL { ver yanlış; }
+    eğer değil kap_yerlesim_uygun(giris,kod_son) { ver yanlış; }
     i=KG_USER_MIN;
     iken i < kod_son {
         kg_yaz64(l3+((i-KG_USER_MIN)/4096)*8,i+KMMU_S_KOD+2048); i=i+4096;

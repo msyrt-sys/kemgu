@@ -46,6 +46,16 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                 ver fd_ebeveyn(sis_argv(argv,0),p);
             }
             eğer kag_esit(kip,"uzun-uyku") { ver sis_uyu(60000); }
+            // 1425014784 = 0x54F00000: yeni ELF yerleşiminde yığının en alt baytı (kxs_yer). Altındaki sayfa eşlenmez.
+            eğer kag_esit(kip,"yigin-sinir") {
+                sis_bayt_koy(1425014784,75);
+                eğer sis_bayt_al(1425014784) != 75 { ver 69; }
+                ver 0;
+            }
+            eğer kag_esit(kip,"yigin-asim") {
+                sis_bayt_koy(1425014784-8,75);
+                ver 70;
+            }
             surec_nobet=benim;
             değişken sure: tam64 = 40;
             eğer benim <= 9 { sure=1200; }
