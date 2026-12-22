@@ -57,12 +57,12 @@ def denetle(ad, sonuc):
 def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("--derleyici", required=True)
-    a.add_argument("--self", action="store_true", help="KEMGU --check düz tanı kipi")
+    a.add_argument("--self", action="store_true", help="aday KEMGU derleyicisi (çevrim sondası koşmaz)")
     a.add_argument("--cc", default="gcc")
     a.add_argument("--sapma", type=int, choices=(-1, 1), default=0)
     a.add_argument("--nesneler", nargs="+")
     sec = a.parse_args()
-    tanilar, _ = olc(sec.derleyici, "--check" if sec.self else "--checkdump")
+    tanilar, _ = olc(sec.derleyici, "--checkdump")
     tamam = denetle("beklenen.tsv", tanilar)
     if sec.nesneler:
         with tempfile.TemporaryDirectory(dir="build") as td:

@@ -79,6 +79,10 @@ def main():
         ozet = hashlib.sha256(json.dumps(kayit, ensure_ascii=False).encode()).hexdigest()
         if not fark and ad not in izin:
             continue
+        # "-": içerik IR'dir; her üretici değişikliğinde karma tazelemek ölçüm değil. Alanlar yine izlenir,
+        # IR'ın kendisini codegen_diff/yapi_diff denetler.
+        if izin.get(ad, ("", ""))[1] == "-":
+            ozet = "-"
         if izin.get(ad) != (fark, ozet):
             print(ad, "yeni/değişen fark" if fark else "bayat fark", izin.get(ad), "→", fark)
             hatalar += 1
