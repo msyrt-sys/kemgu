@@ -188,3 +188,16 @@ QEMU'ya devretmeden önce büyütünce 555 yazım sığdı. Eşitlik
 denetimi değişmedi. Kısmi veri için yeniden deneme yapılmıyor.
 
 taban=7e7584a5 rc=0
+
+Bağlı seri soketle 25 ardışık C turu geçti. İki derleyicide
+başlangıç ve dokuz adımın tümünde özetler eşleşti.
+
+## 12 · Teslim
+
+`git merge origin/main` ile b7a52a0a alındı. Üretilen iki kapı
+haritasının çakışmaları birleşik tariflerden yeniden üretilerek
+çözüldü. Birleşim 121763ae. Claude’un dosyaları origin/main ile
+aynı. Kapsam kontrolü görevin KAPSAM listesine göre yapıldı.
+Dalga 75’in 5829caf6 tabanı farkta görünebilir. Kendi commit’lerimde
+DOKUNMA listesindeki dosyalar değişmedi.
+taban=121763ae rc=0
