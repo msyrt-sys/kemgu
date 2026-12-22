@@ -8,6 +8,7 @@ import os
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
 from masa_olay import kayit
 from masa_tur import Usb, tur
+from masa_temel import temel, duvar_ornekleri
 from masaustu_denetle import incele
 from masa_piksel import karsilastir, model
 from PIL import Image
@@ -46,6 +47,8 @@ def paketle(w, c, kip):
     (k/'ILK.TXT').write_bytes(b'ok')
     if kip not in ('bos', 'degisti'):
         (k/'MASAUSTU.ELF').write_bytes((w/'masa.elf').read_bytes())
+    if kip == 'temel':
+        (k/'RESIM.PNG').write_bytes(duvar_ornekleri()[0][1])
     if kip == 'degisti':
         # Kabuk tek işlemde uzun FAT zincirini silemez. Küçük, geçerli bir
         # ELF ile imzalı dosyanın sonradan yer değiştirmesini ölç.
@@ -117,6 +120,10 @@ def olc(w, c, kip):
                 assert b'\ndeneme\n' in s.komut('cat /mnt/agram/KEMGU/MASAUSTU.ELF')
                 assert b'masaustu degisti' in s.komut('masaustu ac')
                 return
+            if kip == 'temel':
+                for komut in ('kopyala /mnt/agram/KEMGU/RESIM.PNG /ram/resim.png', 'cd /ram'):
+                    assert b'HATA' not in s.komut(komut)
+                assert b'\nresim.png\n' in s.komut('ls')
             ac = s.komut('masaustu ac')
             assert b'HATA' not in ac, ac[-300:]
         beklenen = model(gen, yuk)
@@ -145,6 +152,8 @@ def olc(w, c, kip):
             assert not rapor.eksik and not rapor.yasak, rapor.ozet()
             print(c, 'H6 PXE', rapor.ozet(), flush=True)
         print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
+        if kip == 'temel':
+            temel(s, lambda: ekran(q, d, gen, yuk))
         ozet = None
         if kip in ('dolu', 'oto'):
             def oku_kare():
@@ -159,10 +168,12 @@ def olc(w, c, kip):
         return ozet
 
 
-def kos(c):
+def kos(c, kip=None):
     with TemporaryDirectory(dir='build', prefix='masa76-') as tmp:
         w = Path(tmp)/c
         hazirla(w, c)
+        if kip:
+            return olc(w, c, kip)
         with ThreadPoolExecutor(3) as havuz:
             kipler = ('oto', 'dolu', 'degisti', 'imza', 'bos', 'kucuk', 'orta')
             usb, kayitli, *_ = havuz.map(lambda kip: olc(w, c, kip), kipler)
@@ -172,10 +183,15 @@ def kos(c):
 
 
 if __name__ == '__main__':
-    from masa_adim import dene
-    from masa_kuyruk import dene as kuyruk
-    dene()
-    kuyruk()
+    import argparse
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--kip', choices=['temel'])
+    a = p.parse_args()
+    if not a.kip:
+        from masa_adim import dene
+        from masa_kuyruk import dene as kuyruk
+        dene()
+        kuyruk()
     with ThreadPoolExecutor(2) as havuz:
-        c, oz = havuz.map(kos, ('kemgu', 'codegen'))
+        c, oz = havuz.map(lambda ad: kos(ad, a.kip), ('kemgu', 'codegen'))
         assert c == oz

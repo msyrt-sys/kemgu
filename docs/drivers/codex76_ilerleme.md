@@ -125,3 +125,27 @@ gelmemişti. Kâhin özet istemeden önce QMP ile beklenen alanı bekliyor.
 Piksel ve özet denetimleri korunuyor.
 
 taban=45382f40 rc=0
+
+## 9 · Uygulama envanteri ve tek açılış
+
+Kök ve alt make veritabanları ile kuru çalıştırma izleri incelendi.
+Kök test_tumu, calistir_bm_x86_ekran_fare üzerinden iki ayrı
+ekran-ps2 bölümünü çalıştırır. test/bm_x86_surec_harness.sh ve
+tests/qemu/surec_kahin.py içinde ilk tur ve ek açılışlar izlendi.
+
+| Uygulama | Var olan piksel kâhini | 9 öncesinde kök takım |
+|---|---|---|
+| Terminal | terminal_kos, acilis_kos | Evet |
+| Dosyalar | dosyalar_kos | Evet |
+| Düzenle | belgeler_kos | Evet |
+| Görüntüleyici | belgeler_kos, PNG | Evet |
+| Ayarlar | dalga43-ayarlar, ayar_kos | Hayır |
+| Görev yöneticisi | dalga42-uygulamalar, programlar_kos | Hayır |
+
+Tekrar için `make -qp`, `make -n --trace calistir_bm_x86_ekran_fare`
+ve `make -n --trace -f Makefile -f tests/drivers/Makefile.drivers dalga42-uygulamalar dalga43-ayarlar`.
+Alt takımın iki eski tarifi ayrı kaldı. Yeni kapıda tek oturumda
+PSF glifleri ve 256×120 PNG alanı ölçülüyor. PNG örneklemesinde
+256 yerine 257 (grep 1) ilk satırda kırmızı verdi.
+
+taban=e2b4bace rc=0

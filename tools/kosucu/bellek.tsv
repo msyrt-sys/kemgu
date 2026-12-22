@@ -180,3 +180,4 @@ calistir_rpi	1024	1
 calistir_bm_x86_dayaniklilik	1536	2
 calistir_x86_dayanim_kisa	512	2
 calistir_x86_masaustu_pxe	512	6
+calistir_x86_masaustu_temel	512	2
