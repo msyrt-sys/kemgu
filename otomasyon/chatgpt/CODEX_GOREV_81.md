@@ -1,6 +1,6 @@
-# CODEX GÖREVİ 81 — H3/H1: rastgele geçerli program üreticisi + garanti envanteri (iki derleyici karşı karşıya, C emekli olmadan)
+# CODEX GÖREVİ 81 — H1/H3: rastgele geçerli program üreticisi (iki derleyicinin sonuçlarını karşılaştırma, C emekli olmadan)
 
-**1.0 ölçütü: H3 ve H1(e)** (`belgeler/KEMGU_1.0_Hedefi.md`, D-984). Ölçüte bağlanamayan fikir `codex81_bulgular.md`'de "1.0
+**1.0 ölçütü: H1(e) ve H3** (`belgeler/KEMGU_1.0_Hedefi.md`, D-984). Ölçüte bağlanamayan fikir `codex81_bulgular.md`'de "1.0
 sonrası" başlığına yazılır, UYGULANMAZ.
 
 Dalga 1 kuralları (`otomasyon/chatgpt/CODEX_GOREV.md` §2, §3, §5). `CLAUDE.md` kalıcı dersler: "rc=0 bir İDDİADIR", "Beklenmedik
@@ -27,8 +27,8 @@ mevcutları, `tools/disk/**`, `tools/g6/**`, `tests/qemu/**`), `belgeler/kitap/*
 `DECISIONS_LOG.md`, `CLAUDE.md`, `runtime/kem_heap.kem`, `runtime/kem_tahliye.kem`. Derleyici kusurunu DÜZELTME: **C81-xxx**
 (en küçük tekrar üretimi + iki derleyicinin çıktısı + hangisi yanlış ve neden).
 
-**KAPSAM:** `tools/uretici/**`, `test/uretilen_korpus/**`, `test/garanti/**`, `tests/uretici/**`, `tests/drivers/mk/81-*`,
-`belgeler/KEMGU_Garanti_Envanteri.md`, `docs/**`, `otomasyon/chatgpt/**`, `Makefile` (yalnız `include` satırı),
+**KAPSAM:** `tools/uretici/**`, `test/uretilen_korpus/**`, `tests/uretici/**`, `tests/drivers/mk/81-*`,
+`docs/**`, `otomasyon/chatgpt/**`, `Makefile` (yalnız `include` satırı),
 `test/kapi_haritasi.d/81-*`, `test/olcum/kapi_disarida.tsv`, üretilen haritalar.
 **Bu KAPSAM satırı `AGENTS.md` "İzin verilen alanlar" listesinin YERİNE GEÇER (kullanıcı onaylı; Dalga 31-80 aynı düzenle yürüdü).
 PR kapsam denetimini bu satıra göre yap ve draft PR'ı aç.** Kapsam DIŞI: fiziksel makine, G6/AMT/PXE sunucusu/`10.57.0.0/24`,
@@ -73,20 +73,19 @@ root/sudo, dış ağ, gerçek aygıtlar, kullanıcının `~/.ssh`'i, indirme.
 7. Kapı `calistir_uretici`: sabit tohumla ~150 program + bilinen listesi YALNIZ küçülür. Mutasyon: IR'da bir `add`i `sub` yapan, bir alan
    ötelemesini kaydıran, bir işaretli karşılaştırmayı işaretsiz yapan ara adım yakalanır.
 
-## C. Garanti envanteri
-8. **`belgeler/KEMGU_Garanti_Envanteri.md`:** dilin ilan ettiği her güvenlik garantisi (bellek güvenliği: sınır, kullanım-sonrası, çift
-   serbest; null yok; istisna yok; lineer tipler; veri yarışı; sabit süre; bölge kaçışı; yetki/MMIO; aritmetik davranış; generic tip
-   uyumu). Her satır: kaynağı (belge bölümü), onu uygulayan kural kodları, derleme zamanı mı çalışma zamanı mı, onu sınayan korpus
-   dosyaları (yolla), eksik sınama. Kural kodu listesi kaynaktan ÜRETİLİR (elle sayı yazma), belge kapısı bayatlığı yakalar.
-9. **`test/garanti/`:** her garanti için en az 5 düşmanca program (kuralı dolaylı yoldan aşmaya çalışan: generic, kapanış, iç içe desen,
-   modül sınırı, referans zinciri üzerinden) ve 2 geçerli ikiz. Beklenti dosyada yazılı: derleme reddi (kod) ya da çalışma zamanı
-   panik iletisi ya da değer. Kapı `calistir_garanti` iki derleyiciyle koşar. **Kuralın kaçtığı yer bulgudur** (C81-xxx) ve
-   `bilinen.tsv`'ye gerekçeli girer; liste YALNIZ küçülür.
+## C. Çok dosyalı ve eşzamanlı programlar
+8. **Çok dosyalı üretim:** 2–4 modül, geçişli ithalat, modüller arası yapı/çeşit/generic kullanımı. Aynı programın tek birim
+   (`--llvm`) ve ayrı derleme (`--birim` + bağlama) sonucu iki derleyicide de aynı olmalı.
+9. **Eşzamanlı şekiller:** görev + kanal; sonuç çalışma sırasından BAĞIMSIZ olacak biçimde (değerler toplanıp karıştırılır, her görev
+   birleştirilir). Her program 20 kez koşar, sonuç hep aynı olmalı.
+10. **Büyük programlar:** 2 000–5 000 satırlık tek program üretimi; iki derleyicinin derleme süresi ve tepe belleği tabloya (süre
+    `OLCULEMEDI` olabilir, talimat sayısı yeterli). Doğrusaldan hızlı büyüyen şekil bulgudur.
 
 ## D. Teslim
-10. `git merge origin/main` → `## Son tam takım`; `codex81_ilerleme.md`, `codex81_bulgular.md` (C81-xxx önem sırasıyla: önce sessiz yanlış
-    ve bellek hatası; "1.0 sonrası"; önerilen LOOP metni); draft PR.
+11. `git merge origin/main` → `## Son tam takım`; `codex81_ilerleme.md`, `codex81_bulgular.md` (C81-xxx önem sırasıyla: önce yanlış
+    sonuç ve çökme; "1.0 sonrası"; önerilen LOOP metni); draft PR.
 
-## Ek havuz (yalnız 1–10 bittiyse)
-1. Çok dosyalı program üretimi (2–4 modül, geçişli ithalat) ve ayrı derleme (`--birim`) ile tek birim sonucunun karşılaştırılması.
-2. Eşzamanlılık şekilleri (görev + kanal; sonucu sıradan bağımsız programlar).
+## Ek havuz (yalnız 1–11 bittiyse)
+1. Küçültücünün hızlandırılması (paralel aday denemesi) ve üretilen korpustan dil kapsamını en çok artıran 60 programın
+   `test/uretilen_korpus/` altına, beklenen çıktısıyla, sabit örnek olarak eklenmesi.
+2. Kesirli sayı yazdırma ve dönüşümlerinin iki derleyicide ve iki optimizasyon düzeyinde karşılaştırılması.
