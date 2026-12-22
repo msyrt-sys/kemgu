@@ -3821,6 +3821,12 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                         tip_hata(tk, d->veri.cagri.argumanlar[1], "T028",
                             "dizi_al indeks tamsayi olmali");
                     }
+                    if (tip_sabitsure_mi(idx)) {   /* [D-1002] `d[k]` ile ayni kural */
+                        tip_hata(tk, d->veri.cagri.argumanlar[1], "CT002",
+                            "sabitsure tipinde dizi indeksi yasak "
+                            "(cache-timing yan kanali — ifsa(idx) kullanin)");
+                        return t_hata(tk);
+                    }
                     TipBilgisi *dz = dizi_arg_coz(dt);   /* &Dizi auto-deref */
                     if (dz) return dz->veri.dizi.eleman;
                     return t_hata(tk);
@@ -3849,6 +3855,12 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                     if (!tip_tamsayi_mi(idx) && idx->kategori != TIP_HATA) {
                         tip_hata(tk, d->veri.cagri.argumanlar[1], "T028",
                             "dizi_yaz indeks tamsayi olmali");
+                    }
+                    if (tip_sabitsure_mi(idx)) {   /* [D-1002] `d[k]` ile ayni kural */
+                        tip_hata(tk, d->veri.cagri.argumanlar[1], "CT002",
+                            "sabitsure tipinde dizi indeksi yasak "
+                            "(cache-timing yan kanali — ifsa(idx) kullanin)");
+                        return t_hata(tk);
                     }
                     TipBilgisi *bek = dz ? dz->veri.dizi.eleman : NULL;
                     TipBilgisi *et = tip_belirle_beklenen(tk,
