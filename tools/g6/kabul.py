@@ -12,7 +12,7 @@ import secrets
 import socket
 import sys
 from threading import Event
-from time import monotonic
+from time import monotonic, sleep
 
 from dayanim_ag import istemci
 from dayanim_olcut import KISA, cozumle, denetle
@@ -164,15 +164,60 @@ def disk(s, no):
     return 'konuk yazma isteği 0'
 
 
-def tablo(satirlar):
+def tablo(satirlar, adlar=SATIR):
     print('Ölçüt | Sonuç | Kanıt')
-    for ad in SATIR:
+    for ad in adlar:
         durum, kanit = satirlar.get(ad, (YOK, 'tamamlanmadı'))
         print(ad, durum, kanit, sep=' | ')
-    durumlar = [satirlar.get(ad, (YOK,))[0] for ad in SATIR]
+    durumlar = [satirlar.get(ad, (YOK,))[0] for ad in adlar]
     sonuc = KALDI if KALDI in durumlar else YOK if YOK in durumlar else GECTI
     print(f'Genel | {sonuc} | {durumlar.count(YOK)} ölçülmedi')
     return {GECTI: 0, KALDI: 1, YOK: 2}[sonuc]
+
+
+def arm_prova(s, acilis_verisi, port, dns, ad, yanit):
+    """Virt kabuğunun ortak satırları. GOP ve G6 aygıtları burada ölçülmez."""
+    def baslat():
+        satirlar = acilis_verisi.splitlines()
+        for im in (b'[1] BOOT OK', b'ARM FAT BAGLI 2', b'ACILIS_ASAMA KABUK'):
+            gerekli(satirlar.count(im) == 1, im)
+        gerekli(b'HATA' not in acilis_verisi and acilis_verisi.endswith(b'kemgu> '), 'ARM istemi')
+        return 'BOOT OK, iki FAT bölümü, kemgu>'
+
+    def dhcp():
+        komut(s, 'ag dhcp istemci', b'DHCP IP 10.0.2.15')
+        kayit = komut(s, 'ag durum')
+        gerekli(re.fullmatch(rb'DHCP 3 ip 10\.0\.2\.15 dns [0-9.]+', kayit.strip()), kayit)
+        return kayit.decode().strip()
+
+    def tcp():
+        komut(s, 'ag tcp dinle', b'TCP dinle 9001')
+        return aktar('127.0.0.1', port)
+
+    def dns_saati():
+        # ARM'da ag saat yok. Süreyi ağ saatinden düşen TTL ile ölç.
+        komut(s, 'ag dns temizle', b'DNS ONBELLEK BOS')
+        komut(s, 'ag dns tcp '+dns, f'DNS TCP {dns}'.encode())
+        komut(s, 'cozumle '+ad, f'DNS {yanit}'.encode())
+        ilk = komut(s, 'ag dns').strip()
+        gerekli(ilk in [f'DNS ONBELLEK {yanit} {n}'.encode() for n in (1, 2, 3)], ilk)
+        son = monotonic()+10
+        while monotonic() < son:
+            sleep(.1)
+            if komut(s, 'ag dns').strip() == b'DNS ONBELLEK BOS':
+                return f'{ad} → {yanit}, {ilk.decode()} → BOS'
+        raise ValueError('DNS kaydının süresi dolmadı')
+
+    deneyler = {'Açılış': baslat, 'RAM diski': lambda: ram(s), 'DHCP': dhcp,
+                'TCP': tcp, 'Ad çözümleme ve saat': dns_saati}
+    sonuc = {}
+    for isim, dene in deneyler.items():
+        try:
+            sonuc[isim] = GECTI, dene()
+        except (ValueError, OSError, EOFError) as hata:
+            sonuc[isim] = KALDI, str(hata)
+            break
+    return tablo(sonuc, deneyler)
 
 
 def acilis(s, a, sonuc):

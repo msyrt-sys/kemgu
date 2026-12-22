@@ -131,3 +131,18 @@ ve zamanlanmış tarif sayısı farklı. Yeni geçici dizin kalmadı.
   var. Tavanları yükseltmedim.
 - Ek havuzun değişiklikleri bu koşudan sonra, kendi kapıları ve
   seçiciyle doğrulanır. İkinci tam takım entegrasyon betiğine ait.
+
+## Ek 1 — ARM64 virt kabulü
+
+- Aynı `kabul.py` içindeki ARM provası, iki derleyicide açılış,
+  RAM yazma/okuma/silme, DHCP, 1024 bayt TCP ve DNS/saat
+  satırlarını geçti. ARM kabuğunda `ag saat` yok. Süreyi ağ saatine
+  bağlı üç saniyelik DNS kaydının görünmesi ve düşmesiyle sınadım.
+  G6 donanımı, GOP ve DAYANIM bu beş satıra dahil değil.
+- İki VirtIO FAT bölümü. KEMRAM73 kaynak imajının özeti aynı
+  kaldı. QMP sıfır yazma işlemi ve bayt gösterdi. Beklenen DNS
+  adresini .18 yapınca (grep 1) .17 yanıtı yalnız ilgili satırda
+  kırmızı. Pozitif iki tablo 5/5. Tekil kapı 45,33 sn.
+- `make test_secili TABAN=54fd65ce` 9 hedef, 4 dk 04,62 sn,
+  rc=0. 300 kök hedef ve 35 gerekçeli dış hedef. Bu koşuda
+  x86 kabulü de iki derleyicide doğrulandı.

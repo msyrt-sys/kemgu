@@ -21,6 +21,12 @@ calistir_g6_kabul_prova: $(X86_KAHIN_ON)
 calistir_x86_e1000e_kopma: $(X86_KAHIN_ON)
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/bag78.py
 
+.PHONY: calistir_arm_kabul_prova
+test_tumu: calistir_arm_kabul_prova
+kapi_sinifi_arm-qemu: calistir_arm_kabul_prova
+calistir_arm_kabul_prova: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
+	@python3 -B tools/kapi/konak.py aarch64 tests/qemu tools/codex tools -- tests/drivers/uart/kabul78_arm.py
+
 calistir_g6_kabul_uzun:
 	@python3 -B tools/g6/kabul.py --uzun 24 $(KABUL_ARG)
 endif
