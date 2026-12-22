@@ -1,6 +1,6 @@
 """Aynı kabul betiğini PXE ve yalıtılmış QEMU kullanıcı ağıyla çalıştır."""
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager, redirect_stdout
+from contextlib import contextmanager
 from io import StringIO
 from unittest.mock import patch
 import json
@@ -67,8 +67,11 @@ def deney(w, c):
                     raise EOFError('prova')
                 return komut(metin, **kw)
 
-            with patch.object(s, 'komut', kes), redirect_stdout(StringIO()):
-                assert kos(s, a) == 3
+            # İş parçacıkları aynı stdout'u paylaşır. Yalnız kendi ara tablomuzu tut.
+            ara = StringIO()
+            with patch.object(s, 'komut', kes):
+                assert kos(s, a, cikti=ara) == 3
+            assert ara.getvalue().splitlines()[-1] == 'Genel | ÖLÇÜLMEDİ | 12 ölçülmedi'
             once = json.loads(a.durum.read_text(encoding='utf-8'))['sonuc']
             assert once['RAM diski'][0] == GECTI and 'DHCP' not in once, once
             a.surdur = True

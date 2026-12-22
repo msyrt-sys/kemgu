@@ -101,3 +101,19 @@ ile provadan geçti. Dört donanım satırı ve fiziksel 24 saatlik
 ölçüm Claude'a devredildi. E1000e yolunda 50 kesintide kaynak
 kaybı görülmedi. Süre kapıları yük altındaki ölçümleri ayrıca
 bildiriyor ve art arda beş eksik takımı reddediyor.
+
+## Ek seçicide gözlenen ölçüm hataları
+
+- **C78-004** • `make calistir_x86_e1000e_kopma` içinde seri istem
+  geldiği anda tek QMP örneği almak, komutun henüz serbest bırakmadığı
+  bölgeyi sızıntı sayabiliyor. codegen konuğunda 9. ve 14. turda
+  1403280 bayt ilk örnekten sonra kabuk turu bir arttı ve ölçüm
+  1337664 bayta döndü. Aynı kabuk turunda ayrı konuk tiklerinden
+  iki eşit örnek alınıyor. İlk ve son değerlerin tam eşitliği
+  korunuyor. Kalıcı 65616 bayt ekleme hâlâ kırmızı.
+- **C78-005** • `make calistir_g6_kabul_prova` iki iş parçacığında
+  seri kesintiyi aynı anda canlandırınca süreç genelinde stdout
+  değiştirmek biten tabloların görünmesini engelleyebiliyordu.
+  JSON ve satır denetimleri geçmişti, günlükte yalnız ara tablo
+  vardı. Her prova ara tabloyu kendi belleğine yazıyor. İki son
+  tablo da standart çıktıda ayrı ayrı doğrulandı.

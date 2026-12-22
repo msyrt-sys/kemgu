@@ -186,3 +186,28 @@ Paralel alt süreçler nedeniyle duvar süresinden yüksek olabilirler.
   Yalnız kopya süresini ölçtüm. Tüm kapılarda aynı kazancı
   varsaymadım. Önbellek kapısındaki farklı kaynaklarla zorunlu
   derlemeler ve donanım olay süreleri korundu.
+
+### Ek seçicide yeniden doğrulama
+
+İlk `make test_secili TABAN=a987d408` on hedefte 11 dk 10,82 sn,
+rc=2. codegen onuncu kopmada geçici 65616 bayt fazlalık gösterdi.
+Ayrı 15 tur × 6 örnekte iki kez yeniden ürettim. C78-004 ve
+C78-005 ayrıntıları [bulgularda](codex78_bulgular.md).
+
+- İki ayrı konuk tikinde aynı kabuk turu ve aynı ölçüm gerekli.
+  Kalıcı 65616 bayt artış (grep 1) iki tur sonra 1337664 ≠ 1403280
+  ile kırmızı. Tekil kopma deneyi 120,03 ve 124,42 sn, iki kez 50/50.
+- Ara tabloyu yanlış akışa gönderme (grep 1) test_kopma içinde
+  kırmızı. Pozitif kabul 4/4. Tekil PXE 81,79 ve 84,84 sn,
+  iki ayrı tabloda dört donanım ölçümü eksik.
+- İkinci seçicide iki x86 kabulü 76,80 ve 78,02 sn. Her iki ARM
+  tablosu 5/5. Bağlantı 119,75 ve 120,53 sn, ilk ve son kaynak
+  ölçümleri bire bir aynı. Kayıt 300 kök ve 35 gerekçeli dış kapı.
+  QEMU bellek tablosu 185 kapı, üretilen 59 dosya güncel.
+- `make test_secili TABAN=a987d408` tekrarı 10 hedef, 9 dk 06,03 sn,
+  rc=0. MBR matrisi 36 örnek, iki derleyicide 177 belge komutu,
+  ARM token, LLVM ve Dalga 56 denetimleri geçti. Son iki ARM iş
+  dizisi 412,24 ve 384,62 sn, birlikte 412,25 sn sürdü.
+- Son kapsam kontrolü cc6233b2'ye göre Dalga 76 mirası dahil 71 yol.
+  Görev dosyasında b6149f85'e göre fark yok. İkinci tam takım
+  çalıştırılmadı.

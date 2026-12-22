@@ -100,7 +100,9 @@ class Kabul(unittest.TestCase):
             self.assertEqual((islem.call_count, masa.call_count, egim.call_count), (2, 2, 2))
 
     def test_kopma(self):
-        self.assertEqual(kabul.kos(Seri('kop'), self.a), 3)
+        ara = StringIO()
+        self.assertEqual(kabul.kos(Seri('kop'), self.a, cikti=ara), 3)
+        self.assertIn('Genel | ÖLÇÜLMEDİ | 12 ölçülmedi', ara.getvalue().splitlines())
         self.assertNotIn('DHCP', self.oku())
         self.assertEqual(self.oku()['RAM diski'][0], kabul.GECTI)
         self.a.surdur = True

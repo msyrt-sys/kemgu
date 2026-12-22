@@ -35,12 +35,33 @@ def dolu_yuva(m):
     return sum(say(m, k+576, 4) != 0 for k in yuvalar)
 
 
-def olcum(m):
+def anlik(m):
     o = olc(m)
     _, bos = fiziksel_cerceve_haritasi(m.oku, m.sayi('uefi_surec_ayirici'))
     dolu = dolu_yuva(m)
     assert o.tcp_acik == dolu == m.sayi('ag_bekleyen', 4) == tampon(m) == 0
     return dolu, tampon(m), bos, o.cekirdek_heap, o.kullanici_heap
+
+
+def olcum(m):
+    # İstem, komutun geçici bölgesi bırakılmadan önce seri hatta çıkabiliyor.
+    # Farklı konuk tıklarında iki aynı boşta örnek iste. Başlangıç değeri
+    # burada bilinmez. Kalıcı bir artış dışarıdaki eşitlikte yine kırmızıdır.
+    once = None
+
+    def ornek():
+        nonlocal once
+        tik = m.sayi('kem_tik')
+        if once and tik < once[0]+2:
+            return None
+        tur = m.sayi('kabuk_canli')
+        durum = (tur, anlik(m))
+        if once and durum == once[1]:
+            return durum[1]
+        once = (tik, durum)
+        return None
+
+    return bekle('kabuk boşta iki aynı örnek', ornek, sure=5)
 
 
 def kopar(s, m, port, i):

@@ -164,14 +164,15 @@ def disk(s, no):
     return 'konuk yazma isteği 0'
 
 
-def tablo(satirlar, adlar=SATIR):
-    print('Ölçüt | Sonuç | Kanıt')
+def tablo(satirlar, adlar=SATIR, *, cikti=None):
+    metin = ['Ölçüt | Sonuç | Kanıt']
     for ad in adlar:
         durum, kanit = satirlar.get(ad, (YOK, 'tamamlanmadı'))
-        print(ad, durum, kanit, sep=' | ')
+        metin.append(' | '.join((ad, durum, kanit)))
     durumlar = [satirlar.get(ad, (YOK,))[0] for ad in adlar]
     sonuc = KALDI if KALDI in durumlar else YOK if YOK in durumlar else GECTI
-    print(f'Genel | {sonuc} | {durumlar.count(YOK)} ölçülmedi')
+    metin.append(f'Genel | {sonuc} | {durumlar.count(YOK)} ölçülmedi')
+    print('\n'.join(metin), file=cikti, flush=True)
     return {GECTI: 0, KALDI: 1, YOK: 2}[sonuc]
 
 
@@ -244,7 +245,7 @@ def acilis(s, a, sonuc):
     return 'KABUK_HAZIR, NVME YOL, AHCI port 0, GOP'
 
 
-def kos(s, a):
+def kos(s, a, *, cikti=None):
     kimlik = [str(a.adres), a.port, str(a.dns), a.dns_port, a.ad,
               str(a.yanit), a.qemu, a.uzun]
     sonuc = {}
@@ -259,7 +260,7 @@ def kos(s, a):
                 all(isinstance(v, list) and len(v) == 2 and v[0] in (GECTI, KALDI, YOK)
                     and isinstance(v[1], str) for v in sonuc.values()), 'bozuk durum')
         if sonuc.get('Açılış', [None])[0] == KALDI:
-            return tablo(sonuc)
+            return tablo(sonuc, cikti=cikti)
         if 'Açılış' in sonuc and len(sonuc) < len(SATIR):
             oturum = once['oturum']
             gerekli(re.fullmatch('[0-9a-f]{16}', oturum), 'oturum damgası bozuk')
@@ -302,7 +303,7 @@ def kos(s, a):
         except (EOFError, OSError) as hata:
             print(f'{ad} bağlantı kesildi, --surdur ile sürdürün. {hata}', file=sys.stderr)
             sakla()
-            tablo(sonuc)
+            tablo(sonuc, cikti=cikti)
             return 3
         except ValueError as hata:
             sonuc[ad] = KALDI, str(hata)
@@ -310,7 +311,7 @@ def kos(s, a):
         # İmzalı açılışı doğrulamadan hiçbir kabuk komutu gönderme.
         if ad == 'Açılış' and sonuc[ad][0] == KALDI:
             break
-    return tablo(sonuc)
+    return tablo(sonuc, cikti=cikti)
 
 
 def parametre(argv=None):
