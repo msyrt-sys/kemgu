@@ -58,9 +58,10 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/bolme` | 2 | sifir_bolme, u045_tavan |
 | `test/cg_korpus` | 125 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+119) |
 | `test/check_korpus` | 2 | checker_diff, self_driver |
-| `test/crossfile` | 2 | check_genis, u045_tavan |
+| `test/crossfile` | 3 | check_genis, checker_diff, u045_tavan |
 | `test/e4k` | 2 | e4k_bellek, u045_tavan |
 | `test/eszamanli` | 2 | eszamanli_kosum, u045_tavan |
+| `test/gomulu_korpus` | 2 | checker_diff, u045_tavan |
 | `test/gorev_rho` | 2 | gorev_rho, u045_tavan |
 | `test/kaydirma` | 2 | sifir_bolme, u045_tavan |
 | `test/kullanici` | 115 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+109) |

@@ -1,0 +1,35 @@
+# [D-994] C ↔ self tanı farkı AÇIK olan gömülü kaynaklar (test/checker_diff_harness.sh). Liste yalnız KÜÇÜLÜR: fark
+# kapanınca kapı satırın silinmesini ister. "self SESSİZ" satırları C derleyicisi emekli olmadan (1.0 H1) sıfırlanmalı.
+# dosya<TAB>sınıf<TAB>ölçülen
+capability_ab11dbaf43.kem	tanı farkı (iki taraf da reddeder)	C=CP004:2:19; S=T011:2:25;
+linear_7bf5bdec0b.kem	tanı farkı (iki taraf da reddeder)	C=LR002:2:20;L007:3:5; S=LR002:2:20;
+linear_9f8de32eb3.kem	self FAZLA	C=OK; S=L002:5:30;
+linear_e8782eeb13.kem	tanı farkı (iki taraf da reddeder)	C=L002:5:39; S=L002:5:30;L002:5:39;
+llvm_202c62fb4a.kem	tanı farkı (iki taraf da reddeder)	C=T040:2:1;T016:5:10; S=T040:2:1;
+llvm_20b70f3efc.kem	tanı farkı (iki taraf da reddeder)	C=T040:7:1;T016:9:20;T016:14:19;T016:14:39; S=T040:7:1;T016:14:39;
+llvm_66f3e34a75.kem	tanı farkı (iki taraf da reddeder)	C=DRF001:1:49;T002:1:117; S=DRF001:1:49;
+llvm_6c14d95021.kem	tanı farkı (iki taraf da reddeder)	C=T040:8:1;T040:9:1;T002:25:12;T002:26:11;T016:27:14;T016:28:13;T016:35:14;T016:36:13; S=T040:8:1;T002:25:12;T002:26:11;
+llvm_73aa6cdc6d.kem	tanı farkı (iki taraf da reddeder)	C=T040:3:1;T016:6:20;T016:6:43;T016:7:20;T016:7:43;T016:8:23;T016:8:46;T016:9:20;T016:9:43;T S=T040:3:1;T016:11:12;
+parser_05f3404b23.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:19; S=T002:1:19;T001:1:1;
+parser_18dea2e30b.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:19;T002:1:24; S=T002:1:19;T002:1:24;T001:1:1;
+parser_4417ebf2c6.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:23;T002:1:40; S=T002:1:23;
+parser_4c47bda9d9.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:26; S=T002:1:26;T001:1:1;
+parser_515416336f.kem	tanı farkı (iki taraf da reddeder)	C=T001:1:1; S=T002:1:30;
+parser_5c60cd6146.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:23;T002:1:39; S=T002:1:23;
+parser_635c6910cf.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:23;T002:1:39; S=T002:1:23;
+parser_7709374888.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:26; S=T002:1:26;T001:1:1;
+parser_8573c36a8a.kem	tanı farkı (iki taraf da reddeder)	C=L005:1:1;P001:1:1;L005:1:3;L005:1:5;L005:1:7;L005:1:9;L005:1:11;L005:1:13;L005:1:15;L005:1 S=P001:1:1;
+parser_ad33daf75d.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:19;T002:1:24;T002:1:31; S=T002:1:19;T002:1:24;T002:1:31;T001:1:1;
+parser_ade1fa7ab4.kem	self SESSİZ	C=T011:1:14; S=OK;
+parser_b6a52c598b.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:26;T002:1:34; S=T002:1:26;T002:1:34;T001:1:1;
+parser_c443bbb9ca.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:26; S=T002:1:26;T001:1:1;
+parser_c5252e45fe.kem	self SESSİZ	C=T011:1:18; S=OK;
+parser_d1d058b655.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:33; S=T002:1:33;T001:1:1;
+parser_d7820d0e84.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:26; S=T002:1:26;T001:1:1;
+sabitsure_c6af9ccfd7.kem	tanı farkı (iki taraf da reddeder)	C=CT008:4:30; S=CT008:4:30;CT003:4:5;
+tip_kontrol_8f574fba70.kem	self SESSİZ	C=T001:1:312; S=OK;
+tip_kontrol_9d71558d66.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:19; S=T002:1:19;T001:1:1;
+tip_kontrol_a7d10aca2f.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:47; S=T020:1:43;
+tip_kontrol_dd4a0522a7.kem	tanı farkı (iki taraf da reddeder)	C=T002:1:19; S=T002:1:19;T001:1:1;
+tip_kontrol_fe0941ff10.kem	self SESSİZ	C=T001:1:158; S=OK;
+wcet_9cf0cae6ca.kem	tanı farkı (iki taraf da reddeder)	C=RT003:3:10;RT003:3:23; S=RT003:3:10;

@@ -87,8 +87,11 @@ kos() {   # kos <cikti-dosyasi> <komut...> -> rc
     ( ulimit -v "$KAP_KB" 2>/dev/null; $TO "$@" > "$out" 2>/dev/null )
 }
 
-pass=0; fail=0; muaf=0
-for f in test/check_korpus/*.kem test/moduller/*.kem; do
+# [D-994] test/gomulu_korpus: C birim testlerinin (test/*.c) içindeki KEMGU kaynakları. `--include=*.kem` taramaları
+# onları görmüyordu (D-517); 46'sında C reddederken self OK diyordu. Açık kalanlar acik.tsv'de, liste yalnız küçülür.
+ACIK=test/gomulu_korpus/acik.tsv
+pass=0; fail=0; muaf=0; acik=0
+for f in test/check_korpus/*.kem test/moduller/*.kem test/gomulu_korpus/*.kem; do
     [ -f "$f" ] || continue
     if muaf_mi "$(basename "$f")"; then muaf=$((muaf+1)); continue; fi
     kos "$TMP/oracle.txt" "$KEMGU" --checkdump "$f"; orc=$?
@@ -110,6 +113,15 @@ for f in test/check_korpus/*.kem test/moduller/*.kem; do
         echo "  🔴 $(basename "$f") — ORACLE CIKTI URETMEDI (rc=$orc) — kapi OLCMEDI"
         fail=$((fail+1)); continue
     fi
+    b=$(basename "$f")
+    if [ "${f#test/gomulu_korpus/}" != "$f" ]; then
+        ayni=0; cmp -s "$TMP/oracle.txt" "$TMP/aday.txt" && ayni=1
+        if command grep -q "^$b"$'\t' "$ACIK"; then
+            if [ $ayni -eq 1 ]; then echo "  🔴 $b — fark KAPANDI, $ACIK satırını sil"; fail=$((fail+1)); else acik=$((acik+1)); fi
+            continue
+        fi
+        if [ $ayni -eq 1 ]; then pass=$((pass+1)); continue; fi
+    fi
     if diff -q "$TMP/oracle.txt" "$TMP/aday.txt" >/dev/null 2>&1; then
         echo "  ✅ $(basename "$f")"; pass=$((pass+1))
     else
@@ -118,5 +130,7 @@ for f in test/check_korpus/*.kem test/moduller/*.kem; do
         fail=$((fail+1))
     fi
 done
-echo "=== checker --checkdump sıfır-diff: $pass/$((pass+fail)) korpus ($muaf muaf) ==="
+echo "=== checker --checkdump sıfır-diff: $pass/$((pass+fail)) korpus ($muaf muaf, $acik açık) ==="
+sessiz=$(command grep -c $'\tself SESSİZ\t' "$ACIK")
+echo "    açık listede self'in SESSİZ kaldığı: $sessiz"
 [ "$fail" -eq 0 ]

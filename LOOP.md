@@ -1003,6 +1003,10 @@
 - [x] G58 [S] ✓ D-976 KAPATILDI (UCUNCU OLCUM, 2026-12-15: `için` ve `iken` dongu bicimleri + negatif girdi, iki derleyici exit 16, IR'da `ashr i8` YOK; sekil cg_korpus/cg_sabitsure_kaydirma_dtam8 ile codegen_diff'e baglandi — geri gelirse kapi kirmizi). C37-002 (Codex dalga 37) YENIDEN URETILEMEDI: `ssh_mpint_kodla`da `dizi_ekle(sonuc, sabitsüre_olustur(((g>>k)&255) olarak dtam8))` (g: tam32, k: [24,16,8,0]) self'te `ashr i8` + kaydirma paniği (134) bildirildi. D-951 agacinda tek dosya ve iki dosyali modul (`genel işlev`) sekilleri iki derleyicide de dogru (43). Codex'in kendi commit mesaji da kucuk denemenin dogru calistigini yaziyor; ozgun bicim kodda duzeltildigi icin kayip. Ulasilabilirligi olculmeden kapatilmamali.
 - [x] G59 [S] (KAPANDI D-951, ölçüldü: yalnız alan dalı geri alınınca kusur döner) C37-003 (Codex dalga 37): self derleyicinin AES-CTR sayac artisinda bayttan 32 bite genisletilen deger `255` ile maskelenmeden Paramiko `Mismatched MAC` verdi. Kucuk ornek yok. D-951 (genis/dar eleman isaretsizligi) ile ayni sinif olabilir — once kc37 dalindaki maskesiz bicimi geri koyup olc.
 - [x] G60 [M] (KAPANDI D-952) C37-006 (Codex dalga 37): yalniz TAM x86 SSH derleme biriminde `değişken sayac: *tam32=(bolge+8) olarak *tam32; adet=*sayac;` self `load volatile %SshTerminal` uretti (C `i32`) → LLVM-RED. Kucuk probe'da iki derleyici de i32. Supheli: `cg_var_pointee_bul` ad aramasi buyuk birimde baska bir `sayac` kaydini buluyor (kapsam sinirlari). Tekrar: Codex notundaki gibi ilk bicimi SSH ELF birimine geri koyup tests/qemu/surec_elf.py.
+- [ ] G67 [M] (D-994, H2) `vektor_esit`/`vektor_kucuk`/`vektor_sec`/`vektor_*_azalt` tip denetiminden geciyor ama iki derleyicide de
+      kod uretilmiyor (LINK-RED). Uret ya da 1.0 disina yaz.
+- [ ] G68 [S] (D-994, H1) test/gomulu_korpus/acik.tsv: 32 tani farki, 4'u self SESSIZ (generic arg T001 x2, T011 x2). C emekli
+      olmadan sessizler sifirlanmali. Ayrica self L005/L009/L010/L011 sozcuk tanilarini basmiyor (P001 basiyor, ret ayni).
 - [x] G64 [S] ✓ D-989 (D-987, H2) ham dizge `r"..."` / `r#"..."#` ifadede P010 (iki derleyici); sozcuk olarak var, yalniz asm kabul eder.
       Ya ifadeye al ya belgeden cikar.
 - [x] G63 [M] ✓ D-988 (T046) (D-987, H3 SESSIZ YANLIS, iki derleyici) ayni modul yolu iki ayri dosyaya cozulunce ilk yuklenen sessizce kazanir:
@@ -5692,3 +5696,15 @@
   satırı bayattı). Kalan: `--check` insan-okur çıktı + çıkış kodu (self `--check` = C `--checkdump`; hata olsa da 0 döner),
   tanı metinleri (self yalnız kod taşır), `--ast`/`--checkdump`/`--help`/stdin, `--no-verify` (llvm_dogrula), `--lsp`,
   WCET hesabı; sonra altın dosyalar, tohum, Makefile geçişi.
+- 2026-12-22 D-992…D-994: H1/H3 — SELF CHECKER'IN SESSİZ KALDIĞI 46 ŞEKİL. Ölçüm: C birim testlerinin (test/*.c) içine gömülü
+  949 KEMGU kaynağı ilk kez iki derleyiciye verildi (`--include=*.kem` taramaları görmüyordu, D-517): C'nin reddettiği 46
+  programa self OK diyordu. C emekli olunca hepsi sessiz kabul olurdu. Kapananlar:
+  D-992 lineer: annotasyonsuz `k2 = k`, `c = || kullan(k)` (LC-2), `k = al()`, `g = görev_başlat(..)` artık lineer bağlama;
+  kanala gönderilen lineer yük tüketilir; DRF001–007 argüman tipi ve arite kuralları.
+  D-993 SIMD: V001–V006, V009, V010, V020 (self'te HİÇ yoktu); vektör geçmeyen kaynakta sorulmaz (`vek_var`).
+  D-994: annotasyonsuz bağlamanın tipi değerinden (`b = a + 1; b = "x"` sessizdi); işlev generic bound'u T030/T031;
+  çıkarsanan `-> T` dönüşü; `k = K{..}; k.al()` metot arite/argüman denetimi (hiç yapılmıyordu); LR002 dizi/geçici; iç içe
+  sabitsüre CT006; `*T olarak &U` E002; `&değişken ` önekinin 12 bayt olduğu iki yerde 10/11 ile kesilmesi.
+  KAPI: `calistir_checker_diff` korpusu 577 → 1494 dosya (+`test/gomulu_korpus`), açık liste yalnız küçülür (32 satır, 4 sessiz).
+  KANIT: 5658 depo çalıştırmasında (--check / --llvm / --tip-atla) eski/yeni karar farkı 0; kabuk IR'ı birebir; `--check`
+  süresi 0,85 → 0,86×C. Gömülü kaynaklarda çalışan 286 programın çıkış kodu ve çıktısı iki derleyicide aynı.
