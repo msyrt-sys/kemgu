@@ -8,7 +8,22 @@ import sys
 from bekle import bekle
 from dalga12_kahin import boot
 from surec_imaj import imajlar
-from surec_kahin import SurecConsole
+from surec_kahin import ADRES, YIGIN, SurecConsole
+
+
+def yigin_sayfalari(c, tablo, pid):
+    # Sürecin CR3'ünden gerçek PML4 → PDPT → PD → PT zincirini izle.
+    kayitlar = struct.iter_unpack('<34Q', c.mem(tablo, 8*272))
+    cr3, = [r[24] for r in kayitlar if r[21] == pid]
+    pt = cr3 & ADRES
+    assert pt
+    for kayma in (39, 30, 21):
+        girdi, = struct.unpack('<Q', c.mem(pt + ((YIGIN >> kayma) & 511)*8, 8))
+        assert girdi & 0x87 == 7, (kayma, girdi)
+        pt = girdi & ADRES
+    koruma, ilk = struct.unpack('<QQ', c.mem(pt + (((YIGIN >> 12) & 511)-1)*8, 16))
+    assert koruma == 0 and ilk & 7 == 7, ('yığın PTE', koruma, ilk)
+    return cr3, ilk & ADRES
 
 
 def kos(w):
@@ -66,6 +81,15 @@ def kos(w):
             print(f'TOP/QMP pencere={pencere} hesap={satirlar[1]} uyuyan={satirlar[2]}')
 
         c.run('top', top_sonuc)
+        uyuyan = yigin_sayfalari(c, tablo, 2)
+        # Ön planda: arka plan bitiş bildirimi 'bekle'den önce gelebilir (zamanlamaya bağlı).
+        c.run('baslat surecden yigin-sinir', b'[surecden.elf pid=3 cikis=0]\n')
+        c.run('baslat surecden yigin-asim',
+              f'[surecden.elf pid=4 SONLANDIRILDI: #PF adr={YIGIN-8:#x} (kullanici)]\n'.encode())
+        c.run('echo yigin sonrasi', b'yigin sonrasi\n')
+        assert kayit(2)[0] == 5 and yigin_sayfalari(c, tablo, 2) == uyuyan
+        assert c.bos_cerceve() == uyuyan_bos
+        print(f'YIGIN PTE=0 ilk=U/W/P #PF={YIGIN-8:#x} PID 2 uyuyor')
         c.run('sonlandir 2')
         assert c.bos_cerceve() == hesap_bos
         c.run('bekle 2', b'[surecden.elf pid=2 SONLANDIRILDI: sonlandir (kullanici)]\n')

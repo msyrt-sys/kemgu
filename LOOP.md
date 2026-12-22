@@ -5628,3 +5628,16 @@
   ölçütü H0–H8'dir; her yeni dalga görev dosyasının başında `1.0 ölçütü: H<n>` taşır, bağlanamayan iş "1.0 sonrası"na
   gider. Belgenin sonundaki açık sorular (C kaynağının akıbeti, tohum biçimi, uygulama seti, ARM64 kartı, Lean H9, H5 için
   KEMGU'ya ayrılacak disk) onaydan ayrı karara bağlanır.
+- 2026-12-22 D-985: KULLANICI YIĞINI KORUMA SAYFASI (1.0 H3/H5; dalga 24'ün yarım işi, dalga 75'ten Claude'a geçti —
+  Codex oturumu bu konuda OpenAI siber filtresine takıldı). x86: iki düzende de yığın altı sayfa zaten eşlenmiyordu
+  (`surec_kahin` PTE taraması), EKSİK olan davranıştı → `surecden yigin-sinir/yigin-asim` + `ps_qmp`: CR3'ten sayfa
+  yürüyüşüyle koruma PTE=0, ilk yığın U/W/P; 8 bayt aşan süreç `#PF adr=0x54effff8` ile sonlanır, uyuyan süreç ve kabuk
+  sürer. ARM64: sınır `kap_yerlesim_uygun` işlevine çıkarıldı ve `kod_son <= KAP_OZEL-4096`e sıkılaştırıldı (önce
+  `<= KAP_OZEL`: kod yığına bitişik olabilirdi); yeni kapı `calistir_arm_yigin` (sınır 1/0/0 + L3 koruma=0 + EL0 veri
+  iptali ESR=0x92000047 FAR=KAP_OZEL-16 + komşu süreç çıkış 0). İki derleyici. Sabotaj 4/4 KIRMIZI (x86 koruma eşlendi,
+  ARM sınır kaldırıldı, ARM koruma eşlendi, ARM hepsini reddet). x86 yükleyiciye önerilen statik `heap_son<=yigin-4096`
+  denetimi EKLENMEDİ: düzenler sabit, sabotajı hiçbir ölçümde görünmez (D-430); koruma doğrudan PTE'den ölçülüyor.
+  YAN BULGU (D-446 sınıfı): `calistir_ps_qmp` yalnız `tests/drivers/mk/03-surucu.mk`te tanımlıydı, test_tumu'ya BAĞLI
+  DEĞİLDİ (ps/top kâhini hiç tam takımda koşmuyordu); şemsiye `calistir_x86_ps_yigin` ile kök takıma alındı. Aynı
+  satırdaki komşular (`tcp_coklu`, `dhcp_kira`, `http_kalici`, `usb_yuk`, `disk_dolu`, `seri_qmp`, `fsck_qmp`, `rota_qmp`)
+  aynı durumda olabilir — ayrı iş, ölçülmedi.
