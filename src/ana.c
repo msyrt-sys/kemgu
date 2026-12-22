@@ -231,6 +231,8 @@ typedef struct KullanIsi {
 typedef struct YukluAd {
     const char *ad;
     int uz;
+    const char *yol;      /* [D-988] G63: hangi dosyadan */
+    const char *icerik;
     struct YukluAd *sonraki;
 } YukluAd;
 
@@ -269,6 +271,39 @@ static const char *g_arayuz_dizini = NULL;
 /* [D-820] `--bagimliliklar`: yükleyici her yüklediği modülü `yol\tdosya` basar. */
 static FILE *g_bagimlilik_out = NULL;
 
+/* Modul kaynagini arama yolunda bul: aday'a yol yazar, icerigi doner (NULL = yok). */
+static char *modul_kaynak_bul(Arena *a, const char *dizin, const char *yol_fiz,
+                              const char *giris_yolu, char *aday, size_t n) {
+    for (int deneme = 0; deneme < 3; deneme++) {
+        if (deneme == 0) {
+            snprintf(aday, n, "%s/%s.kem", dizin, yol_fiz);
+        } else if (deneme == 1) {
+            snprintf(aday, n, "%s.kem", yol_fiz);
+        } else {
+            snprintf(aday, n, "k\xc3\xbct\xc3\xbcphane/%s.kem", yol_fiz);
+        }
+        /* Giris dosyasinin kendisi modul olarak yuklenemez */
+        if (strcmp(aday, giris_yolu) == 0) continue;
+        char *icerik = dosya_icerik_oku(a, aday);
+        if (icerik) return icerik;
+    }
+    return NULL;
+}
+
+/* [D-580] `::` -> `/` : modul ADI mantiksaldir (`a::b::c`), DOSYA yolu fizikseldir (`a/b/c.kem`). */
+static void modul_yol_fiziksel(const char *mad, int muz, char *cikti, int n) {
+    int fi = 0;
+    for (int mi = 0; mi < muz && fi < n - 1; mi++) {
+        if (mad[mi] == ':' && mi + 1 < muz && mad[mi + 1] == ':') {
+            cikti[fi++] = '/';
+            mi++;
+        } else {
+            cikti[fi++] = mad[mi];
+        }
+    }
+    cikti[fi] = 0;
+}
+
 static int modulleri_yukle(Arena *a, Dugum *prog,
                            const char *giris_yolu, const char *giris_kaynak) {
     if (!prog || prog->tip != DUGUM_PROGRAM) return 0;
@@ -292,33 +327,37 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
         if (!mad || muz <= 0) continue;
 
         /* Ad bazli dedup (dongusel/elmas import sonlanir) */
-        int zaten = 0;
-        for (YukluAd *y = yuklu; y; y = y->sonraki) {
+        const YukluAd *zaten = NULL;
+        for (const YukluAd *y = yuklu; y; y = y->sonraki) {
             if (y->uz == muz && memcmp(y->ad, mad, (size_t)muz) == 0) {
-                zaten = 1;
+                zaten = y;
                 break;
             }
         }
-        if (zaten) continue;
+        if (zaten) {
+            /* [D-988] G63: modulun kimligi YOLUDUR; ayni yol bu dosyadan BASKA bir dosyaya
+             * cozuluyorsa ilk yuklenen sessizce kazaniyordu (olculdu: ayni `uc::uc()` 21 yerine 3).
+             * Icerik esitse (ayni dosyanin iki yazimi) sorun yok. */
+            char yf[512], dz[512], ad2[2048];
+            modul_yol_fiziksel(mad, muz, yf, (int)sizeof(yf));
+            dizin_al(isler[wi].ithalatci_yol, dz, sizeof(dz));
+            char *ic2 = zaten->icerik
+                ? modul_kaynak_bul(a, dz, yf, giris_yolu, ad2, sizeof(ad2)) : NULL;
+            if (ic2 && strcmp(ad2, zaten->yol) != 0 && strcmp(ic2, zaten->icerik) != 0) {
+                char ip[4600];
+                snprintf(ip, sizeof(ip), "y\xc3\xbcklenen: %s \xc2\xb7 buradan: %s", zaten->yol, ad2);
+                hata_raporla(isler[wi].ithalatci_yol, isler[wi].ithalatci_kaynak,
+                             k->satir, k->sutun, "T046",
+                             "kullan: ayn\xc4\xb1 mod\xc3\xbcl yolu iki ayr\xc4\xb1 dosyaya "
+                             "\xc3\xa7\xc3\xb6z\xc3\xbcl\xc3\xbcyor", ip);
+                hata++;
+            }
+            continue;
+        }
 
         /* Arama yolu: ithalatci dizini -> proje koku -> kütüphane/ */
-        /* [D-580] `::` -> `/` : modul ADI mantiksaldir (`a::b::c`), DOSYA
-         * yolu fizikseldir (`a/b/c.kem`). Ceviri olmadan ic ice bir modul
-         * yeni-bicim yukleyiciyle BULUNAMAZ (T040) ve tek erisim yolu
-         * legacy duzlestirme olarak kalirdi. */
         char yol_fiz[512];
-        {
-            int fi = 0;
-            for (int mi = 0; mi < muz && fi < (int)sizeof(yol_fiz) - 1; mi++) {
-                if (mad[mi] == ':' && mi + 1 < muz && mad[mi + 1] == ':') {
-                    yol_fiz[fi++] = '/';
-                    mi++;
-                } else {
-                    yol_fiz[fi++] = mad[mi];
-                }
-            }
-            yol_fiz[fi] = 0;
-        }
+        modul_yol_fiziksel(mad, muz, yol_fiz, (int)sizeof(yol_fiz));
         char aday[2048];   /* [D-580] dizin+yol_fiz+".kem" sigmali */
         char dizin[512];
         dizin_al(isler[wi].ithalatci_yol, dizin, sizeof(dizin));
@@ -358,19 +397,7 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
                 if (bul) memcpy(aday, kaynak_aday, sizeof(aday));
             }
         }
-        for (int deneme = 0; deneme < 3 && !icerik; deneme++) {
-            if (deneme == 0) {
-                snprintf(aday, sizeof(aday), "%s/%s.kem", dizin, yol_fiz);
-            } else if (deneme == 1) {
-                snprintf(aday, sizeof(aday), "%s.kem", yol_fiz);
-            } else {
-                snprintf(aday, sizeof(aday),
-                         "k\xc3\xbct\xc3\xbcphane/%s.kem", yol_fiz);
-            }
-            /* Giris dosyasinin kendisi modul olarak yuklenemez */
-            if (strcmp(aday, giris_yolu) == 0) continue;
-            icerik = dosya_icerik_oku(a, aday);
-        }
+        if (!icerik) icerik = modul_kaynak_bul(a, dizin, yol_fiz, giris_yolu, aday, sizeof(aday));
         if (!icerik) {
             hata_raporla(isler[wi].ithalatci_yol, isler[wi].ithalatci_kaynak,
                          k->satir, k->sutun, "T040",
@@ -432,6 +459,8 @@ static int modulleri_yukle(Arena *a, Dugum *prog,
         if (ya) {
             ya->ad = mad;
             ya->uz = muz;
+            ya->yol = yol_kalici;
+            ya->icerik = imza_kipi ? NULL : icerik;   /* arayuzden okunan: karsilastirma yok */
             ya->sonraki = yuklu;
             yuklu = ya;
         }

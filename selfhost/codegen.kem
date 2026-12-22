@@ -420,6 +420,7 @@ yapı Ayr {
     fn_pdizi: Dizi<tam32>;   // D-358: fn_ptip ile paralel: param Dizi<T> mü (G003)
     giris_dizin: metin;      // giriş dosyasının dizini (import arama yolu)
     kullan_gorulen: Dizi<metin>;  // yüklenen modül adları (döngü/elmas dedup)
+    kullan_dosya: Dizi<metin>;    // [D-988] kullan_gorulen ile koşut: okunan dosya ("" = arayüz/bulunamadı)
     ly_ad: Dizi<metin>;      // D-314: `yapı tekkez K` — lineer yapı adları
     uye_mod: Dizi<metin>;    // [D-824] yüklenen dosya-modülünün TÜM üye adları — modül (son segment)
     uye_ad: Dizi<metin>;     // [D-824] uye_mod ile paralel — üye adı (görünürlükten bağımsız)
@@ -21783,9 +21784,23 @@ işlev glob_yerlestir(p: &değişken Ayr, yol: metin, adlar: Dizi<metin>) -> tam
 işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, kok: tam32) -> tam32 {
     değişken gn: tam32 = dizi_boyut(p.kullan_gorulen);
     değişken gi: tam32 = 0;
-    iken gi < gn { eğer metin_esit(dizi_al(p.kullan_gorulen, gi), modul_yol) { ver 0; } gi = gi + 1; }
-    dizi_ekle(p.kullan_gorulen, modul_yol);
     değişken rel: metin = modul_path(modul_yol);
+    iken gi < gn {
+        eğer metin_esit(dizi_al(p.kullan_gorulen, gi), modul_yol) {
+            // [D-988] G63: aynı yol bu dizinden BAŞKA dosyaya çözülüyorsa -3 → çağıran T046 basar (C aynası).
+            // Alt koşuda sorulmaz (ana koşu bütün geçişli ithalatı zaten gördü).
+            eğer p.alt_modul == 1 { ver 0; }
+            değişken od: metin = dizi_al(p.kullan_dosya, gi);
+            eğer metin_esit(od, "") { ver 0; }
+            değişken bd: metin = modul_dosya(importer_dizin, rel);
+            eğer metin_esit(bd, "") veya metin_esit(bd, od) { ver 0; }
+            eğer metin_esit(dosya_oku(bd), dosya_oku(od)) { ver 0; }
+            ver 0 - 3;
+        }
+        gi = gi + 1;
+    }
+    dizi_ekle(p.kullan_gorulen, modul_yol);
+    dizi_ekle(p.kullan_dosya, "");   // [D-988] dosya bulununca doldurulur; arayüzden okunan boş kalır
     değişken mdos: metin = modul_dosya(importer_dizin, rel);
     değişken ic: metin = "";
     eğer metin_esit(mdos, "") == yanlış { ic = dosya_oku(mdos); }
@@ -21794,7 +21809,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
     değişken aic: metin = arayuz_icerik(p, modul_yol, 0);
     değişken mimza: tam32 = 0;
     eğer metin_esit(aic, "@") == yanlış { ic = aic; mimza = 1; }
-    değilse { eğer metin_esit(ic, "") { ver 0 - 1; } }   // D-362: bulunamadı → çağıran T040 verir
+    değilse { dizi_yaz(p.kullan_dosya, gn, mdos); eğer metin_esit(ic, "") { ver 0 - 1; } }   // D-362: bulunamadı → çağıran T040 verir
     değişken mp: Ayr = ayr_olustur(ic);
     mp.ust_imza = mimza;
     mp.ay_dizin = p.ay_dizin;
@@ -21895,7 +21910,11 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
             // `kullan` satırında TEK T040 verir (ölçüldü); öncesinde dönüş kodu yok sayılıyordu (self OK).
             // [D-898] Geçişli yükleme başarısızsa T040'ı artık ara modülün GÖVDE denetimi kendi `kullan`ında
             // basar (C sırası: yükleme tanıları → modül gövdeleri); burada basmak çift tanı olurdu.
-            modul_yukle(p, dizi_al(mp.a_deg, c), mdiz, kok);
+            eğer modul_yukle(p, dizi_al(mp.a_deg, c), mdiz, kok) == 0 - 3 {   // [D-988]
+                dizi_ekle(p.th_kod, "T046");
+                dizi_ekle(p.th_sat, dizi_al(mp.a_sat, c));
+                dizi_ekle(p.th_sut, dizi_al(mp.a_sut, c));
+            }
         }
         ci = ci + 1;
     }
@@ -22206,6 +22225,7 @@ işlev kullan_yukle_hepsi(p: &değişken Ayr, kok: tam32) -> tam32 {
             // UTF-8 yol desteği (D-362 kdl_fopen_utf8) — yoksa `kütüphane/`
             // modülleri açılamaz ve GEÇERLİ dosyalar sahte T040 alır.
             değişken myr: tam32 = modul_yukle(p, dizi_al(p.a_deg, c), p.giris_dizin, kok);
+            eğer myr == 0 - 3 { sekil_hata(p, c, "T046"); myr = 0; }   // [D-988] modül yüklü; ad kullanılabilir
             eğer myr == 0 - 2 {
                 // [D-890] ayrıştırma hatalı modül: C TEK T040 basar ve onu YÜKLEME geçişinden SONRA (tip
                 // kontrolünde, `kullan` sırasıyla) basar — "dosya bulunamadı" T040'ları önce gelir (ölçüldü).
@@ -22827,7 +22847,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         yapi_ad: [], yapi_abase: [], yapi_acount: [], alan_ad: [], alan_tip: [], alan_tn: [], t14_muaf: [], m4_node: [], m4_tn: [], alan_elem: [], alan_tnode: [],
         g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_dn: [], etkin_bag: [], cg_guv: 0, yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], si_mo: [], ps_mod: "", mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_dfn: [], kref_fn: [], ci_kok: 0 - 2, ci_ad: [], ci_k: [], fi_ad: "", fi_i: 0 - 1, fi_n: 0 - 1, govde_atla: 0, temiz_yol: "", tmz: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], uyg_hep: [], ugp_uyg: [], ugp_ad: [], ugm_ozgen: [], fs_uh: [], ugo_node: [], ugo_onek: [], g42_spec: "", yo_lit: [], yo_yol: [], ugh_tn: 0 - 1, cg_olumcul: 0, yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
         fn_donus: [], fn_psay: [], fn_pbase: [], fn_ptip: [], fn_ptn: [], fn_plin: [], fn_pdizi: [],
-        giris_dizin: "", kullan_gorulen: [],
+        giris_dizin: "", kullan_gorulen: [], kullan_dosya: [],
         uye_mod: [], uye_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tahliye_R: "", tahliye_ust: "", tahliye_gyerel: "", tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tahliye_onr: "", tahliye_onu: "", birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], gtas_ad: [], e4p_ad: [], e4p_sev: [], e4p_n: 0, e4p_taban: 0, e4p_atama: [], e4p_ref: [], kt_ad: [], snap_tuk: [], snap_maske: [], snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
         th_kod: [], th_sat: [], th_sut: [], t043_node: [], tasma_node: [], neg_lit: 0,
         tf_cagri: [], tf_bas: [], tf_say: [], tf_tip: [],

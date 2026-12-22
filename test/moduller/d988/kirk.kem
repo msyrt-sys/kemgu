@@ -1,0 +1,3 @@
+// [D-988] İçerik eşit: iki dosya aynı modül sayılır.
+kullan d988_es;
+genel işlev kirk() -> tam32 { ver d988_es::on() * 4; }
