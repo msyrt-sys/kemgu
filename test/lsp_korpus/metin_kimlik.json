@@ -1,0 +1,6 @@
+{
+  "adimlar": [
+    {"gonder": [{"jsonrpc": "2.0", "method": "initialize", "params": {}, "id": "ş"}], "bekle": [{"jsonrpc": "2.0", "id": "ş", "result": {"capabilities": {"textDocumentSync": 2, "hoverProvider": true, "definitionProvider": true, "completionProvider": {"triggerCharacters": ["."]}, "documentSymbolProvider": true, "referencesProvider": true, "renameProvider": true, "workspaceSymbolProvider": true, "semanticTokensProvider": {"legend": {"tokenTypes": ["keyword", "string", "number", "operator", "variable"], "tokenModifiers": []}, "full": true}, "diagnosticProvider": {"interFileDependencies": false, "workspaceDiagnostics": false}}, "serverInfo": {"name": "kemgu-lsp", "version": "0.2"}}}]},
+    {"gonder": [{"jsonrpc": "2.0", "method": "shutdown", "params": {}, "id": "k"}], "bekle": [{"jsonrpc": "2.0", "id": "k", "result": null}]}
+  ],
+  "rc": 0, "hata": ""}

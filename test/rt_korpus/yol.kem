@@ -1,0 +1,4 @@
+çeşit R { A, B }
+gerçekzamanlı işlev f(x: tam32) -> R {
+    ver R::B;
+}

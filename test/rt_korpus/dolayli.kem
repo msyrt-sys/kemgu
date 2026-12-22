@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f(g: işlev(tam32) -> tam32) -> tam32 {
+    ver g(1);
+}

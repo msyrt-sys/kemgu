@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f(x: tam32) -> tam32 {
+    değişken a: Dizi<tam32> = [1, 2]; ver a[0];
+}
