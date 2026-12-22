@@ -1,0 +1,43 @@
+# H5 dayanım deneyi
+
+`make calistir_x86_dayanim_kisa` iki derleyiciyle ayrı 512 MiB TCG
+konukları açar. Dalga 73'ün imzalı PXE yolu ve geçici FAT32 RAM diski
+kullanılır. QEMU kullanıcı ağı kısıtlıdır. Dinleme portunu işletim
+sistemi yalnız 127.0.0.1 üzerinde ayırır. Kâhin gerçek portu QMP'den
+okur. Uzun örnek için `make calistir_x86_dayanim_uzun SURE=86400`
+kullanın. Betiğin `--sure` parametresi birer saniyelik konuk örneği
+sayısıdır. Konak yükü altında duvar saati daha uzun sürebilir.
+
+1. Yardım, geçersiz aralık, boşta yayın, tek canlı süreç ve durdurma
+   sınanır. QMP üzerinden tık, ayırıcı serbest listesi, canlı süreçler
+   ve TCP sayıları okunur. Kullanıcı heap'i bir sürecin eşlenen heap
+   penceresidir. İç parçalanmayı ve süreç içi sızıntıyı ölçmez.
+2. `ag tcp dinle` çalışırken her bağlantıya ayrı sayaç gönderilir.
+   İstemci tüm yankıyı ve ardından EOF'u ister. Bağlantılar arasında
+   200 ms bekler. Kabuk aynı anda RAM diskinden bir ELF başlatır,
+   tur etiketini ve çıkışını bekler, aynı etiketi dosyaya yazıp okur.
+   Silmenin ardından okuma özellikle “bulunamadi” vermelidir.
+3. En son bağlantı kapandıktan sonra konuktaki kapanış sayısı ile
+   istemcinin doğruladığı toplam eşit, açık yuva ve canlı süreç sıfır
+   olmalıdır. Son `echo yasiyor` yanıtı da zorunludur.
+
+## Kabul sınırları
+
+İlk %20 (aşağı yuvarlanır) yalnız bellek hesabından çıkarılır.
+Zaman artmalı, düzgün kapanma sayısı gerilememeli ve ısınmadan sonra
+artmalıdır. Tek bir TCP hatası bile tüm kaydı geçersiz kılar.
+
+- Çekirdek tepe sınırı 32 MiB. İlk PXE ölçümünde 1,51 MB altında
+  kalan canlı veri için geniş pay ve 512 MiB konuğun en çok 1/16'sı.
+  Kullanıcı sınırı tek v3 sürecin heap penceresi olan 8 MiB.
+- Gerçek milisaniyeler üzerinde en küçük kareler eğimi her iki
+  heap için en çok 12 KiB/s. İlk 22 turda tahliye 7–8 tur arayla
+  yaklaşık 448 KiB geri verdi. Bu dalgalanma kısa kaydın başı ve
+  sonunda farklı fazda olabilir. Ham eğim ve tepe her bloğu sayar.
+- Küçük sızıntılar için ikinci eğim sınırı 16 B/s. Çekirdek farkından
+  en yakın tam bölge bloğu çıkarılır. 65.536 bayt kapasiteye 24 ve
+  16 baytlık başlıklar eklenip 16'ya hizalanınca 65.584 bayt eder.
+  Ardışık düzeltilmiş farklar toplanır. Kullanıcı verisi doğrudan
+  ölçülür. 16 B/s bir hizalama birimidir. Saniyede bir 64 baytlık
+  kayıp, başlıkla 80 B/s artış yapar. Bu denetim tam blok kaybını
+  tek başına ayıramaz, bu yüzden ham eğim ve tepe de zorunludur.

@@ -1,6 +1,8 @@
 """H5. İmzalı PXE, seri kabuk ve QMP ile bağımsız sayaç ölçümü."""
 from concurrent.futures import ThreadPoolExecutor
+import argparse
 import os
+from threading import Event
 from pathlib import Path
 import re
 import shutil
@@ -10,6 +12,8 @@ from tempfile import TemporaryDirectory
 
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
 from bekle import bekle
+from dayanim_ag import istemci
+from dayanim_olcut import KISA, cozumle, denetle
 from surec_elf import derle as elf
 
 
@@ -33,18 +37,21 @@ class Bellek:
         # Kabuk boşta, liste ile üst sınırı aynı anda dondur.
         self.q.call('stop')
         try:
-            alt = self.adres['__heap_start']
-            ust = self.sayi('kem_bump')
-            blok = self.sayi('kem_bos')
-            kullanilan = ust-alt
-            gorulen = set()
-            while blok:
-                assert alt <= blok <= ust-16 and blok not in gorulen
-                gorulen.add(blok)
-                boy, blok = struct.unpack('<QQ', self.oku(blok, 16))
-                assert 0 < boy <= kullanilan
-                kullanilan -= boy
-            assert ornek[1] == kullanilan > 0, (ornek, kullanilan)
+            # Çalışan süreç bir sonraki dilimde tahsis yapabilir. Çekirdek
+            # karşılaştırması için ayrı iki boşta an ve yük sonunu kullan.
+            if not ornek.surec:
+                alt = self.adres['__heap_start']
+                ust = self.sayi('kem_bump')
+                blok = self.sayi('kem_bos')
+                kullanilan = ust-alt
+                gorulen = set()
+                while blok:
+                    assert alt <= blok <= ust-16 and blok not in gorulen
+                    gorulen.add(blok)
+                    boy, blok = struct.unpack('<QQ', self.oku(blok, 16))
+                    assert 0 < boy <= kullanilan
+                    kullanilan -= boy
+                assert ornek[1] == kullanilan > 0, (ornek, kullanilan)
             # Sekiz süreç kaydı, durum +160 ve ELF girişi +256.
             tablo = self.oku(self.adres['kdl_dilim_tablo'], 8*272)
             girisler = [struct.unpack_from('<Q', tablo, i+256)[0] for i in range(0, len(tablo), 272)
@@ -64,16 +71,20 @@ def sayac(s, m):
     assert b'dayanim saniye 1\n' in s.komut('dayanim 1')
     once = 0
     for _ in range(2):
-        s.bekle(b'DAYANIM ', 10)
-        satir = s.bekle(b'\n', 3)
-        es = re.fullmatch(rb't=(\d+) cekirdek_heap=(\d+) kullanici_heap=(\d+) surec=(\d+) '
-                          rb'tcp_acik=(\d+) tcp_biten=(\d+) hata=(\d+)\r?\n', satir)
-        assert es, satir
-        ornek = tuple(map(int, es.groups()))
+        s.sonraki()
+        ornek = s.ornekler[-1]
         assert not once or 1000 <= ornek[0]-once <= 1200, (once, ornek)
         once = ornek[0]
         assert 0 <= m.sayi('kem_tik')*10-once < 500, ornek
         m.dogrula(ornek)
+    # Canlı bir ELF ile sıfırdan farklı eşlemeyi de QMP'den doğrula.
+    cevap(s, 'baslat /mnt/agram/hesap.elf uzun &', b'pid=1\n')
+    s.sonraki()
+    o = s.ornekler[-1]
+    assert o.surec == 1 and o.kullanici_heap == 8 << 20, o
+    m.dogrula(o)
+    cevap(s, 'sonlandir 1')
+    cevap(s, 'bekle 1', b'pid=1 SONLANDIRILDI:')
     assert b'dayanim durdu\n' in s.komut('dayanim dur')
     son = m.sayi('kem_tik') + 120
     bekle('durdurma sonrası bir dönem', lambda: m.sayi('kem_tik') >= son, aralik=.05)
@@ -81,29 +92,117 @@ def sayac(s, m):
     print('Boşta sayaçlar, süre, dur ve QMP OK', ornek, flush=True)
 
 
-def kos(w, c):
+def cevap(s, komut, beklenen=b'', silindi=False):
+    veri = s.komut(komut, sure=15)
+    if beklenen not in veri or (not silindi and b'HATA ' in veri):
+        raise AssertionError((komut, beklenen, veri[-180:]))
+    return veri
+
+
+def tur(s, i):
+    # Her seferinde yeni veri. Ön planda dönüş ve çıkış kodu beklenir.
+    damga = f'tur{i:08d}'
+    cikti = cevap(s, 'calistir /mnt/agram/is.elf '+damga, f'\n/mnt/agram/is.elf\n{damga}\n'.encode())
+    assert re.search(rb'\[is.elf pid=[1-9][0-9]* cikis=2\]\n', cikti), cikti[-150:]
+    cevap(s, 'yaz /mnt/agram/t.txt '+damga)
+    cevap(s, 'cat /mnt/agram/t.txt', f'\n{damga}\n'.encode())
+    cevap(s, 'sil /mnt/agram/t.txt')
+    cevap(s, 'cat /mnt/agram/t.txt', b'\nHATA bulunamadi\n', silindi=True)
+
+
+class Kayit(SeriKosucu):
+    """24 saatte komut düzenleyicisinin tüm ANSI ekosunu diske yazma."""
+    def __init__(self, hedef):
+        super().__init__(hedef, None)
+        self.kalan = b''
+        self.ornekler = []
+
+    def kaydet(self, yon, veri):
+        if yon != 'al':
+            return
+        *satirlar, self.kalan = (self.kalan+veri).split(b'\n')
+        for satir in satirlar:
+            if satir.startswith(b'DAYANIM'):
+                self.ornekler.append(cozumle(satir+b'\n'))
+            if b'PANIK:' in satir or b'KEMGU EFI GIRIS' in satir and self.ornekler:
+                raise ValueError('panik veya yeniden açılış')
+
+    def sonraki(self):
+        self.bekle(b'DAYANIM ', 15)
+        self.bekle(b'\n', 5)
+
+
+def yuk(s, m, sure):
+    q = m.q
+    ag = q.call('human-monitor-command', {'command-line': 'info usernet'})
+    port, = re.findall(r'TCP\[HOST_FORWARD\]\s+\d+\s+127\.0\.0\.1\s+(\d+)\s+10\.0\.2\.15\s+9001\b', ag)
+    cevap(s, 'ag ayarla 10.0.2.15/24 10.0.2.2', b'AG AYAR OK\n')
+    cevap(s, 'ag tcp dinle', b'TCP dinle 9001\n')
+    s.ornekler.clear()
+    cevap(s, 'dayanim 1', b'dayanim saniye 1\n')
+    dur = Event()
+    i = 0
+    with ThreadPoolExecutor(1) as havuz:
+        islem = havuz.submit(istemci, '127.0.0.1', int(port), dur)
+        try:
+            while len(s.ornekler) < sure:
+                if islem.done():
+                    islem.result()
+                    raise ValueError('istemci erken durdu')
+                tur(s, i)
+                s.sonraki()
+                i += 1
+        finally:
+            dur.set()
+        adet = islem.result()
+    # EOF dönüşünden sonra son FIN onayı da konağa ulaşsın.
+    bekle('TCP kapanışları', lambda: m.sayi('ag_tcp_bitti') == adet and m.sayi('ag_tcp_etkin', 4) == 0)
+    s.sonraki()
+    son = s.ornekler[-1]
+    assert son.tcp_biten == adet >= i and not son.tcp_acik, (son, adet, i)
+    assert not son.surec and not son.kullanici_heap, son
+    m.dogrula(son)
+    cevap(s, 'dayanim dur', b'dayanim durdu\n')
+    cevap(s, 'echo yasiyor', b'\nyasiyor\n')
+    print(f'tur={i}', denetle(s.ornekler), flush=True)
+
+
+def kos(w, c, sure=KISA):
     derle(w, c)
+    deney(w, c, sure)
+
+
+def deney(w, c, sure):
     rd = w/'rd'
     rd.mkdir()
     elf('build/'+c, Path('test/kullanici/merhaba.kem'), rd/'is.elf')
+    elf('build/'+c, Path('test/kullanici/hesap.kem'), rd/'hesap.elf')
     (w/'test.key').write_bytes(os.urandom(32))
     uret(w/'k.elf', w/'tftp', w/'test.key', 3, '10.0.2.2', c, ramdisk=rd)
     a = pxe(w, w/'tftp')+['-no-reboot']
-    with qemu_pty(w, a) as (_, q, h), (w/'seri.jsonl').open('w') as log, SeriKosucu(h, log) as s:
+    a[a.index('-netdev')+1] += ',hostfwd=tcp:127.0.0.1:0-:9001'
+    with qemu_pty(w, a) as (_, q, h), Kayit(h) as s:
         q.call('cont')
         acilis = s.bekle(sure=150)
         assert acilis.count(b'KEMGU EFI GIRIS') == 1
         assert b'RAMDISK bagli /mnt/agram yazilabilir' in acilis
-        sayac(s, Bellek(w, q))
+        m = Bellek(w, q)
+        sayac(s, m)
+        yuk(s, m, sure)
     print('H5', c, 'OK', flush=True)
 
 
 if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--sure', type=int, default=KISA, help='en az 32 konuk saniyesi')
+    args = ap.parse_args()
+    if args.sure < KISA:
+        ap.error('süre kısa kapıdan az olamaz')
     if not shutil.which('qemu-system-x86_64') or not Path('/usr/share/OVMF/OVMF_CODE_4M.fd').exists():
         print('ATLANDI (QEMU veya OVMF yok)')
     else:
         with TemporaryDirectory(dir='build', prefix='dayanim-') as tmp:
             with ThreadPoolExecutor(max_workers=2) as havuz:
-                isler = [havuz.submit(kos, Path(tmp).resolve()/c, c) for c in ('kemgu', 'codegen')]
+                isler = [havuz.submit(kos, Path(tmp).resolve()/c, c, args.sure) for c in ('kemgu', 'codegen')]
                 for islem in isler:
                     islem.result()
