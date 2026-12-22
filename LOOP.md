@@ -1007,6 +1007,14 @@
       kod uretilmiyor (LINK-RED). Uret ya da 1.0 disina yaz.
 - [ ] G68 [S] (D-994, H1) test/gomulu_korpus/acik.tsv: 32 tani farki, 4'u self SESSIZ (generic arg T001 x2, T011 x2). C emekli
       olmadan sessizler sifirlanmali. Ayrica self L005/L009/L010/L011 sozcuk tanilarini basmiyor (P001 basiyor, ret ayni).
+- [ ] G69 [M] (D-1003, H2) annotasyonsuz GENERIC yapi literali (`degisken k = Kutu { deger: x };`) tip denetiminden geciyor, iki
+  derleyici de gecersiz IR uretiyor ("Cannot allocate unsized type"). C'de tamsayi/kesirli literalli alan T001 (tesadufi), digerleri OK.
+  Cozum: tip argumanlarini alan degerlerinden cikar (`Kutu<tam32>`); o zamana dek SESLI (clang) hata, sessiz yanlis cevap degil.
+- [ ] G70 [M] (D-1003, H2, GUVENLIK) generic govdede T ile somut tip karisabiliyor: `h<Z>(p: Z, q: metin) -> Z { ver q; }` ve
+  `h<Z>(p: Z) -> metin { ver p; }` iki derleyicide de OK. Cagri Z'yi isaretci temsilli baska tipe baglarsa (Dizi) LLVM tipleri ayni
+  kalir ve deger yanlis tiple okunur. Kural onerisi: T govdede OPAK (somut<->T atama yok; sayisal islec ve literal karsilastirmasi
+  kalir, `0 - x` sonucu T). OLCULDU (C'de yalniz hedef=T yonu): repo'da 11 dosya; 2'si `0 - x`, 3'u ic ice generic alan ikamesi
+  (`Dis<metin> = Dis { ic: Ic { v: .. } }` alan tipi Ic<T> kaliyor), 3'u G69. C emekli olduktan SONRA yalniz self'te yapilacak.
 - [x] G64 [S] ✓ D-989 (D-987, H2) ham dizge `r"..."` / `r#"..."#` ifadede P010 (iki derleyici); sozcuk olarak var, yalniz asm kabul eder.
       Ya ifadeye al ya belgeden cikar.
 - [x] G63 [M] ✓ D-988 (T046) (D-987, H3 SESSIZ YANLIS, iki derleyici) ayni modul yolu iki ayri dosyaya cozulunce ilk yuklenen sessizce kazanir:
