@@ -9,3 +9,4 @@ tests/drivers/uart/masa_gunluk_test.py	calistir_x86_masaustu_pxe
 tests/qemu/dalga42_masaustu_kahin.py	calistir_bm_x86_ekran_fare_bolum_c_ps2 calistir_bm_x86_ekran_fare_bolum_self_ps2
 tests/drivers/uart/masa_olay.py	calistir_x86_masaustu_pxe
 tests/drivers/uart/masa_kuyruk.py	calistir_x86_masaustu_pxe
+tests/drivers/uart/masa_tur.py	calistir_x86_masaustu_pxe

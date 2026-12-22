@@ -112,3 +112,16 @@ sınandı. PID karşılaştırması kaldırılan QEMU çekirdeği (grep 1) kapal
 durumda MASA KUYRUK döndürdü ve test reddetti.
 
 taban=1a5782fb rc=0
+
+## 8 · Pencere turu
+
+İki derleyicide USB HID ve kayıtlı girdi ile aynı dokuz adım.
+Her adımda 1024×744 gövde ve dört bölge karşılaştırılıyor. Alt+Tab
+sonrasında geçiş panelinin kapanması için Alt bırakma olayı da
+gerekiyor. Beklenen taşıma konumunu bir piksel oynatınca (grep 1)
+QEMU taşıma kontrolü zaman aşımına düştü. İlk seçici rc=2 verdi.
+USB yarım döşemede piksel güncellenmişti ama alan bildirimi henüz
+gelmemişti. Kâhin özet istemeden önce QMP ile beklenen alanı bekliyor.
+Piksel ve özet denetimleri korunuyor.
+
+taban=45382f40 rc=0

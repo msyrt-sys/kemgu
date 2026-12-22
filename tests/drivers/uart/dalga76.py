@@ -7,6 +7,7 @@ import os
 
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
 from masa_olay import kayit
+from masa_tur import Usb, tur
 from masaustu_denetle import incele
 from masa_piksel import karsilastir, model
 from PIL import Image
@@ -76,6 +77,8 @@ def olc(w, c, kip):
         gpt(d/'nvme.img', [(d/'veri.fat', 0, DATA)])
         cmd += ['-drive', f'if=none,file={d}/nvme.img,format=raw,id=n',
                 '-device', 'nvme,drive=n,serial=K76']
+    if kip == 'oto':
+        cmd += ['-device', 'usb-kbd,bus=x.0', '-device', 'usb-mouse,bus=x.0']
     if kip == 'imza':
         gpt(d/'usb.img', [(d/'veri.fat', 0, ESP)])
         cmd += ['-drive', f'if=none,file={d}/usb.img,format=raw,id=u',
@@ -142,12 +145,18 @@ def olc(w, c, kip):
             assert not rapor.eksik and not rapor.yasak, rapor.ozet()
             print(c, 'H6 PXE', rapor.ozet(), flush=True)
         print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
-        if kip == 'dolu':
-            kayit(s, lambda: ekran(q, d, gen, yuk))
+        ozet = None
+        if kip in ('dolu', 'oto'):
+            def oku_kare():
+                return ekran(q, d, gen, yuk)
+            if kip == 'dolu':
+                kayit(s, oku_kare)
+            ozet = tur(s, oku_kare, Usb(w, q) if kip == 'oto' else None)
         # Komut kabulü ve sürecin kapanarak konsolu geri vermesi ayrı olaylar.
         assert b'HATA' not in s.komut('masaustu kapat')
         s.bekle(sure=30)
         assert b'\ntamam\n' in s.komut('echo tamam')
+        return ozet
 
 
 def kos(c):
@@ -155,7 +164,11 @@ def kos(c):
         w = Path(tmp)/c
         hazirla(w, c)
         with ThreadPoolExecutor(3) as havuz:
-            list(havuz.map(lambda kip: olc(w, c, kip), ('oto', 'dolu', 'degisti', 'imza', 'bos', 'kucuk', 'orta')))
+            kipler = ('oto', 'dolu', 'degisti', 'imza', 'bos', 'kucuk', 'orta')
+            usb, kayitli, *_ = havuz.map(lambda kip: olc(w, c, kip), kipler)
+            assert usb and usb == kayitli, (usb, kayitli)
+            print(c, len(usb), 'adımda USB ve seri özetler aynı', flush=True)
+            return usb
 
 
 if __name__ == '__main__':
@@ -164,4 +177,5 @@ if __name__ == '__main__':
     dene()
     kuyruk()
     with ThreadPoolExecutor(2) as havuz:
-        list(havuz.map(kos, ('kemgu', 'codegen')))
+        c, oz = havuz.map(kos, ('kemgu', 'codegen'))
+        assert c == oz
