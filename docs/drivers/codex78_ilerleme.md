@@ -109,3 +109,25 @@ Sekiz seçili hedef 4 dk 56,90 sn, rc=0. İkinci 50 tur 119,95 ve 120,50 sn.
 - Sürücü alt takımında `calistir_dalga27_acilis` konuk 663,8 ms,
   çekişme 16, OLCULEMEDI. `make test_secili TABAN=139a7084`
   7 hedef 3 dk 17,61 sn, rc=0. İki imzalı prova 81,33 ve 83,62 sn.
+
+## Son tam takım
+
+`dd8697d7` üzerinde yalnız bir kez
+`make -j10 --output-sync=target test_tumu_olcum` koştum. Öncesinde
+7 geçici dizin silindi. Python önbelleği yoktu. Ortak sıra
+17.15.18–17.40.17 (24 dk 59 sn), takım 17.40.17–18.19.34.
+Rapor 39 dk 16 sn, 281 zamanlanmış kapı, %95,5 paralellik, rc=0.
+Kayıt denetimindeki kök hedef sayısıyla süre raporundaki bölünmüş
+ve zamanlanmış tarif sayısı farklı. Yeni geçici dizin kalmadı.
+
+- İki ölçüm eksik. `calistir_bm_x86_acilis_suresi` 625,2/517,2
+  ve 788,9/589,8 ms, çekişme 9 ve 12. İki tekrar sayısı da 0.
+  `calistir_arm_smp_paralel` 1,080, CPU 1,00. İki kapı da art arda
+  ilk takımda eksik. PPI, bilet kilidi ve boru işlevsel denetimleri
+  geçti. Performans eşiklerini değiştirmedim.
+- Kabul kapısı 82,05 sn. Her iki tabloda 10 geçti ve dört donanım
+  satırı ölçülmedi. Kopma 120,42 sn, her iki derleyici 50/50.
+  İki yeni kapı toplam 202,47 sn. Süre raporunda 17 bütçe uyarısı
+  var. Tavanları yükseltmedim.
+- Ek havuzun değişiklikleri bu koşudan sonra, kendi kapıları ve
+  seçiciyle doğrulanır. İkinci tam takım entegrasyon betiğine ait.
