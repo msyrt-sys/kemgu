@@ -47,3 +47,13 @@ Kâhin ilk satırda VM’yi durdurup gövdeyi ve çubuğun ilk 192 sütununu
 karşılaştırır. Çizimden önce bildiren ELF (grep 1) “hazır anında
 eksik masaüstü” ile reddedildi.
 taban=9bf7783b rc=0
+
+## 4 · Kipler ve satır adımı
+
+OVMF 1024×768, 800×600 ve 640×480 BGR kiplerinde gövde piksel piksel,
+çubuk ilk 192 sütunda ölçüldü. QEMU satır sonuna dolgu eklemedi.
+Bu yüzden gerçek dikdörtgen döngüsü iki derleyiciyle konakta da koştu.
+28 bayt hedef adımı, 20 bayt kaynak adımı ve üç piksellik kopyanın
+her satır adresi doğrulandı. Hedef adımını 12 yapan mutasyon (grep 1)
+C çalıştırmasında rc=1 verdi.
+taban=7457b94d rc=0

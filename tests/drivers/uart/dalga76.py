@@ -48,7 +48,7 @@ def paketle(w, c, kip):
         # Kabuk tek işlemde uzun FAT zincirini silemez. Küçük, geçerli bir
         # ELF ile imzalı dosyanın sonradan yer değiştirmesini ölç.
         elf('build/'+c, Path('test/kullanici/merhaba.kem'), k/'MASAUSTU.ELF')
-    if kip in ('oto', 'imza'):
+    if kip in ('oto', 'imza', 'kucuk', 'orta'):
         (k/'MASA.CFG').write_bytes(b'ac\n')
     for ad in ('KEMGU.EFI', 'KEMGU.KGU'):
         (d/ad).write_bytes((w/ad).read_bytes())
@@ -58,11 +58,28 @@ def paketle(w, c, kip):
     return d
 
 
-def ekran(q, d):
+def ilk_cubuk(gen, yuk):
+    veri = bytearray(cubuk_goruntu(gen, 1, 1, (), 0, False, '00:00:00', duvar=True))
+    # Metin hücreleri ekranın başından itibaren 16 satıra hizalıdır.
+    # 600 yükseklikte yazı çubuğun ilk satırından, 480 ve 768'de +8'den başlar.
+    bas = ((yuk-16)//16)*16-(yuk-24)
+    if bas != 8:
+        for x, n in ((8, len(' KEMGU')*8), (80, len('Terminal 1')*8)):
+            for r in range(24):
+                i = (r*gen+x)*3
+                j = ((8+r-bas)*gen+x)*3
+                if bas <= r < bas+16:
+                    veri[i:i+3*n] = veri[j:j+3*n]
+                else:
+                    veri[i:i+3*n] = veri[(r*gen+x+n)*3:(r*gen+x+n+1)*3]*n
+    return bytes(veri)
+
+
+def ekran(q, d, gen, yuk):
     yol = d/'ekran.ppm'
     q.call('screendump', {'filename': str(yol)})
     with Image.open(yol) as resim:
-        assert resim.size == (1024, 768), resim.size
+        assert resim.size == (gen, yuk), resim.size
         return resim.tobytes()
 
 
@@ -84,7 +101,8 @@ def olc(w, c, kip):
         veri[64] ^= 1
         rd.write_bytes(veri)
     cmd[cmd.index('-vga')+1] = 'std'
-    gop_kipi(d/'vars.fd', (1024, 768))
+    gen, yuk = {'kucuk': (640, 480), 'orta': (800, 600)}.get(kip, (1024, 768))
+    gop_kipi(d/'vars.fd', (gen, yuk))
     with qemu_pty(d, cmd) as (_, q, hedef), (d/'seri.jsonl').open('w') as log, SeriKosucu(hedef, log) as s:
         t = monotonic()
         q.call('cont')
@@ -97,8 +115,8 @@ def olc(w, c, kip):
             return
         assert b'RAMDISK ag 67108864 imzali' in v
         print(c, kip, 'kabuk saniye', round(monotonic()-t, 2), flush=True)
-        assert b'GOP 1024 768 4096 1' in v, v[-300:]
-        if kip != 'oto':
+        assert f'GOP {gen} {yuk} {gen*4} 1'.encode() in v, v[-300:]
+        if kip not in ('oto', 'kucuk', 'orta'):
             liste = s.komut('ls /mnt/agram/KEMGU')
             assert (b'\nMASAUSTU.ELF\n' in liste) == (kip != 'bos'), liste[-160:]
             if kip == 'bos':
@@ -114,19 +132,19 @@ def olc(w, c, kip):
                 return
             ac = s.komut('masaustu ac')
             assert b'HATA' not in ac, ac[-300:]
-        govde = kare([(1, 64, 64)], 1, (0, 0), {1: ['> ']}, gen=1024, yuk=744, denetimler=True, duvar=True)
-        hazir = b'MASAUSTU HAZIR 1024x768\n'
+        govde = kare([(1, 64, 64)], 1, (0, 0), {1: ['> ']}, gen=gen, yuk=yuk-24, denetimler=True, duvar=True)
+        hazir = f'MASAUSTU HAZIR {gen}x{yuk}\n'.encode()
         s.bekle(hazir, sure=45)
         # Hazır anındaki ilk örnek. Yeniden deneyerek erken bildirimi gizleme.
         q.call('stop')
         try:
-            veri = ekran(q, d)
+            veri = ekran(q, d, gen, yuk)
         finally:
             q.call('cont')
         assert veri.startswith(govde), 'hazır anında eksik masaüstü'
-        cubuk = cubuk_goruntu(1024, 1, 1, (), 0, False, '00:00:00', duvar=True)
+        cubuk = ilk_cubuk(gen, yuk)
         for y in range(24):
-            i = y*1024*3
+            i = y*gen*3
             assert veri[len(govde)+i:len(govde)+i+576] == cubuk[i:i+576], ('çubuk', y)
         print(c, kip, 'ilk kare ve hazır OK', flush=True)
         assert b'MASAUSTU HAZIR' not in s.komut('echo tek')
@@ -141,9 +159,11 @@ def kos(c):
         w = Path(tmp)/c
         hazirla(w, c)
         with ThreadPoolExecutor(3) as havuz:
-            list(havuz.map(lambda kip: olc(w, c, kip), ('oto', 'dolu', 'degisti', 'imza', 'bos')))
+            list(havuz.map(lambda kip: olc(w, c, kip), ('oto', 'dolu', 'degisti', 'imza', 'bos', 'kucuk', 'orta')))
 
 
 if __name__ == '__main__':
+    from masa_adim import dene
+    dene()
     with ThreadPoolExecutor(2) as havuz:
         list(havuz.map(kos, ('kemgu', 'codegen')))

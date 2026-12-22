@@ -844,6 +844,17 @@ küresel değişken ksv_parlaklik: tam64 = 100;
         i=i+1;
     }
 }
+// Hedef adımı bayt, kaynak adımı piksel cinsindendir.
+işlev ksv_gop_dikdortgen(e: Ekran,x: tam64,y: tam64,gen: tam64,yuk: tam64,kaynak_taban: tam64,adim: tam64) {
+    değişken satir: tam64=0;
+    iken satir<yuk {
+        değişken hedef: tam64=e.fb+(y+satir)*e.adim+x*4;
+        değişken kaynak: tam64=kaynak_taban+satir*adim*4;
+        ksv_gop_satir(hedef,kaynak,gen,e.bicim);
+        satir=satir+1;
+    }
+}
+
 işlev ksv_gop_parlaklik(n: tam64) -> tam64 {
     eğer n<25 veya n>100 { ver -22; }
     güvensiz {
@@ -897,13 +908,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
             eğer x<0 veya y<0 veya gen<1 veya yuk<1 veya d<gen veya d>(ke.e.gen olarak tam64) veya
                 x>(ke.e.gen olarak tam64)-gen veya y>(ke.e.yuk olarak tam64)-yuk { ver -22; }
             eğer değil kxs_aralik(c,((yuk-1)*d+gen)*4,yanlış) { ver -14; }
-            değişken satir: tam64=0;
-            iken satir<yuk {
-                değişken hedef: tam64=ke.e.fb+(y+satir)*ke.e.adim+x*4;
-                değişken kaynak: tam64=c+satir*d*4;
-                ksv_gop_satir(hedef,kaynak,gen,ke.e.bicim);
-                satir=satir+1;
-            }
+            ksv_gop_dikdortgen(ke.e,x,y,gen,yuk,c,d);
             ksv_sunulan_piksel=ksv_sunulan_piksel+gen*yuk;
             ksv_ekran_sahibi=kxs_pid; ver 0;
         }
