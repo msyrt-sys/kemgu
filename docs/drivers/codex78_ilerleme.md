@@ -146,3 +146,43 @@ ve zamanlanmış tarif sayısı farklı. Yeni geçici dizin kalmadı.
 - `make test_secili TABAN=54fd65ce` 9 hedef, 4 dk 04,62 sn,
   rc=0. 300 kök hedef ve 35 gerekçeli dış hedef. Bu koşuda
   x86 kabulü de iki derleyicide doğrulandı.
+
+## Ek 2 — On en uzun kapı
+
+Tek tam takımın `build/zaman.tsv` ve `build/kosucu/olcum/profil.json`
+kayıtları. Süreler saniyedir. CPU sütunları örneklem toplamıdır.
+Paralel alt süreçler nedeniyle duvar süresinden yüksek olabilirler.
+
+| Kapı | Duvar | QEMU CPU | LLVM CPU | Python CPU | Yazılan MiB |
+|---|---:|---:|---:|---:|---:|
+| calistir_kem_os_arm_ag | 830,90 | 138,58 | 232,79 | 11,56 | 990,48 |
+| calistir_bm_x86_boru | 581,90 | 589,85 | 5,97 | 40,06 | 2991,99 |
+| calistir_cekirdek_onbellek | 443,94 | 0,00 | 252,01 | 0,99 | 888,31 |
+| calistir_bm_x86_klavye16 | 348,64 | 353,18 | 1,47 | 20,86 | 674,91 |
+| calistir_bm_x86_ekran_fare_bolum_self_ps2 | 341,54 | 123,28 | 0,42 | 19,18 | 5221,57 |
+| calistir_bm_x86_ekran_fare_bolum_c_ps2 | 333,81 | 117,88 | 0,48 | 19,34 | 4626,35 |
+| calistir_bm_x86_uefi_kabuk | 312,19 | 116,23 | 0,77 | 28,28 | 1927,46 |
+| calistir_bm_x86_disk | 292,93 | 512,82 | 2,51 | 32,92 | 6196,22 |
+| calistir_bm_x86_duzenle | 283,85 | 149,00 | 0,88 | 46,28 | 3942,53 |
+| calistir_kem_os_pc_matris_mbr | 278,48 | 218,98 | 1,41 | 39,96 | 5537,11 |
+
+- Tam takım sırasında ilerleyen `origin/main` (cc6233b2) ayrıca
+  a987d408 ile birleşti. Tek çakışma üretilen kapı yüzeyindeydi.
+  59 çıktıdan yalnız bu dosya yenilendi. Dalga 78'in elle
+  değiştirdiği dosyaları ve main'e göre PR farkını ayrı denetledim.
+- İlk sıradaki ARM ağ kapısının son iki derleyici dizisi artık
+  birbirinden bağımsız geçici dizinlerde aynı anda çalışıyor.
+  Bellek tablosundaki iki konuk sınırı korunuyor. Bir dizide token
+  ardından LLVM ve IR sırası değişmedi. İki işin dönüşü de
+  denetleniyor. Ölçülen 505,75 ve 444,30 saniyenin 444,30 saniyesi
+  örtüştü. Bu, seri koşuya karşı bire bir kazanç ölçümü değildir.
+- Boru, klavye, düzenleyici ve PC matrisi gibi imaj tüketicilerinde
+  ortak GPT/MBR kopyası, dosya sisteminin boş bildirdiği tam blokları
+  atlıyor. Destek yoksa aynı bayt denetimiyle ilerliyor. 64 MiB FAT,
+  üç kez 21 kopya. Önceki medyanlar 21,45 / 21,04 / 22,88 ms,
+  yeni medyanlar 0,399 / 0,399 / 0,408 ms. Her grupta kaynak ve
+  hedef baytları eşit. Artık konumuna bir bayt ekleme mutasyonu
+  (grep 1) iki testi de kırmızıya çevirdi. Pozitif yük takımı 27/27.
+  Yalnız kopya süresini ölçtüm. Tüm kapılarda aynı kazancı
+  varsaymadım. Önbellek kapısındaki farklı kaynaklarla zorunlu
+  derlemeler ve donanım olay süreleri korundu.

@@ -12,3 +12,4 @@ tools/g6/kabul.py	calistir_g6_kabul_prova calistir_arm_kabul_prova
 tests/drivers/uart/bag78.py	calistir_x86_e1000e_kopma
 tests/qemu/dalga27_acilis.py	calistir_acilis_karar calistir_yuk_arac
 tests/drivers/uart/kabul78_arm.py	calistir_arm_kabul_prova
+tests/qemu/dalga12_imaj.py	calistir_yuk_arac calistir_arm_kabul_prova calistir_g6_kabul_prova calistir_x86_e1000e_kopma calistir_kem_os_pc_matris_mbr

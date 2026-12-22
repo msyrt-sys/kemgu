@@ -1,6 +1,8 @@
 """QEMU için üç bağımsız disk ve her FAT32 bölümünün doğrulanabilir sınırları."""
 from dataclasses import dataclass
 from pathlib import Path
+import errno
+import os
 import shutil
 import struct
 import uuid
@@ -37,15 +39,36 @@ def guid(name):
 
 
 def kopyala(dst, src, bas=0, *, sektor=FAT_LEN):
-    with src.open('rb') as f:
+    with src.open('rb', buffering=0) as f:
         f.seek(bas*SECTOR)
         kalan=sektor*SECTOR
+        son=f.tell()+kalan
+        assert son <= os.fstat(f.fileno()).st_size, 'Bölüm kaynak imajı aşıyor'
+        seyrek=hasattr(os, 'SEEK_DATA')
         while kalan:
             al=min(kalan,BLOK_BOYU)
             chunk=f.read(al)
             assert len(chunk)==al
             if chunk==BOS_BLOK[:al]:
                 dst.seek(al,1)
+                # Yalnız dosya sisteminin boş bildirdiği tam blokları atla.
+                # Son parçayı ve veri içeren blokları yine bayt bayt karşılaştır.
+                if seyrek and kalan-al >= BLOK_BOYU:
+                    konum=f.tell()
+                    try:
+                        veri=os.lseek(f.fileno(),konum,os.SEEK_DATA)
+                    except OSError as hata:
+                        if hata.errno == errno.ENXIO:
+                            veri=son
+                        elif hata.errno in (errno.EINVAL, errno.ENOTSUP, errno.ENOSYS):
+                            seyrek=False
+                            veri=konum
+                        else:
+                            raise
+                    bos=(min(son,veri)-konum)//BLOK_BOYU*BLOK_BOYU
+                    f.seek(konum+bos)
+                    dst.seek(bos,1)
+                    kalan-=bos
             else:
                 dst.write(chunk)
             kalan-=al
