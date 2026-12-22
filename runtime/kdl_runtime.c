@@ -1262,12 +1262,14 @@ static void kdl_gorev_govde(KdlGorev *g) {
 #ifdef KDL_THREAD_WIN
 static DWORD WINAPI kdl_gorev_thread_main(LPVOID param) {
     kdl_gorev_govde((KdlGorev *)param);
+    kdl_bolge_ip_bitti();   /* [D-1009] */
     return 0;
 }
 #endif
 #ifdef KDL_THREAD_POSIX
 static void *kdl_gorev_thread_posix(void *param) {
     kdl_gorev_govde((KdlGorev *)param);
+    kdl_bolge_ip_bitti();   /* [D-1009] */
     return NULL;
 }
 #endif

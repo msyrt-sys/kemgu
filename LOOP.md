@@ -5753,3 +5753,13 @@
   0,5. Sabotaj: D-999 öncesi ikili binde 23 → kırmızı. Fikstürler tc99_04…tc99_08 (gizlilik + temiz ikizi, generic çelişki, desen türü, ad değer değil).
   HIZ: yeni denetimler `--check`i 0,37 → 0,60 sn yapmıştı; ad/tip önbellekleri (düğüm + tip ortamı çağı + tanı sayısı anahtarlı)
   ve karma dizinlerle talimat sayısı H0 düzeyine döndü (4,37 G; H0 4,35 G). Kapı: süre `--check` 0,91×C.
+- 2026-12-22 D-1009: H0 — BÖLGE SAYAÇLARI İŞ PARÇACIĞI BAŞINA. Her bölge açma/kapama iki ortak atomik artırma ödüyordu (sızıntı
+  tanığı sayaçları); self derleyici kabuk `--check`inde 12 milyon bölge açıyor. Sayaçlar kaldırılarak ölçüldü: işlemci döngüsü
+  −%15…−%23. Çözüm: iş parçacığı başına blok (tek yazar), okurken toplanır; görev bitince blok sonrakine kalır. Sayaçların
+  kesinliği korunur (`bolge_sayac_yarisi` TSan'lı, `gorev_rt`, `kdl_bolge_test` yeşil). Kapı: `--check` 0,91 → 0,79×C,
+  `--llvm` 0,70 → 0,62×C. CI'da (x86 Windows/Linux) `--check` 1,01–1,03 ile sınırdaydı.
+  TUZAK: sıcak yol büyüyünce LLVM bölge açma/kapamayı gömmüyor ve yaprak işlevlerin kullanılmayan başlık malloc/free'sini
+  silemiyor (talimat +%45). Soğuk yol işlev işaretçisiyle dışarıda; `ir_hedef_niteligi_sil.py` iki işlevi `alwaysinline` yapar.
+  DENENDİ, ALINMADI: (a) boş bölge/başlık önbelleği (talimat +%2, kazanç yok: malloc zaten siliniyor); (b) modül iskeleti
+  önbelleği (−%6 talimat ama tepe bellek 74 → 144 MB: `&değişken` parametreyle bağlanan `Ayr` çağıranın bölgesine düşüyor);
+  (c) modülü bir kez tam ayrıştıran ön geçiş (−%3, +10 MB).
