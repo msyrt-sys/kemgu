@@ -57,3 +57,27 @@
 - make test_secili TABAN=e9b1335f tekrarında 14 hedef, 7 dk 58,90 sn,
   rc=0. BELGE15 her iki derleyicide 178 komut. 1 GiB ve altındaki
   ARM sanal makinelerinde üst bellek alt deneyi beş kez atlandı.
+
+## D — USB girdi
+
+- C ve self, iki QEMU aygıtında 100'er tur ve ilk tahliyeye dek ısınma.
+  İki portta her tur U3 ve U0, geri sil tuşu basılıyken çıkarma, eşzamanlı
+  fare DMA verisi ve yeniden kurulmuş TRB. Tekrar kodu 14 → 0, indisler
+  -1, iki kayıt sıfır, aynı iki yuva ve halka yeniden kullanıldı.
+  Üç ardışık durgun örnekte canlı bellek C 1065840 → 1065840,
+  self 1000224 → 1000224 bayt, 10 tahliye. 23,57 sn.
+- Bileşik yapılandırma, kimlikli fare ve Türkçe Q kayıtları iki
+  derleyicide geçti. Kayıtların son 56 baytını temizlememe QEMU'da
+  zaman aşımı ve eski TRB adresleriyle, kimlik karşılaştırmasını
+  kaldırma C exit 2 ile yakalandı. İki mutasyonda grep -Fc 1.
+- make test_secili TABAN=dc768566 ilk denemede USB kapanışını yakaladı.
+  Yabancı /ev geçmiş yazmaya çalışınca kapanış kesik FAT yazısı gördü.
+  Otomatik /ev günlüğü ve ESP tanısı artık aynı aralık iznini soruyor.
+  Yabancı /ev okunabiliyor. USB testinde kapanışa kadar BOLUM RET yasak.
+- Düzeltme sonrası aynı seçicide 14 hedeften 13'ü geçti. Kart + 319
+  test ve BELGE15 178 komut. USB çıkarma kapısı 240 sn sınırına takıldı
+  (rc=124). Yalnız başına da bir derleyici hâlâ kullanıcı programlarını
+  hazırlıyordu. Kâhin kendi usbfd.elf dosyasını derliyor. Diğer programlar
+  kullanılmıyor. make calistir_x86_usb_cikar_tak SUREC_SENARYO=fd-yalitim
+  ile aynı kâhin, iki derleyici ve 16 USB_CIK satırı, rc=0, 40,40 sn.
+  Kök tarifte yalnız bu kapının ön derlemesi E'de daraltılacak.

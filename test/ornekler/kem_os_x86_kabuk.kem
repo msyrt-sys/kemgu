@@ -6852,6 +6852,8 @@ işlev kd_tani_esp(d: &değişken KabukDisk, acilis: mantıksal) -> tam32 {
     eğer değil uefi_mi() veya d.kok<0 { ver -1; }
     değişken k: KabukBag=dizi_al(d.baglar,d.kok);
     eğer değil k.kayit.kok veya değil k.kayit.bolum.esp veya k.kesik veya değil kd_hub_bagli(d,k.indeks) { ver -1; }
+    değişken ay: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+    eğer değil bd_aralik_acik(&ay,k.bolum.bas,k.bolum.adet) { ver -1; }
     güvensiz { eğer acilis ve kd_esp_acilis_kok==d.kok+1 { ver d.kok; } }
     değişken isaret: KabukYol=KabukYol {indeks:d.kok,yol:"/EFI/KEMGU/TANI.AC"};
     eşleş kd_icerik(d,isaret) {
@@ -7304,6 +7306,8 @@ işlev kd_ev_bagla(d: &değişken KabukDisk,acilis: mantıksal) -> sonuç<mantı
     güvensiz { kv_ev_sira=d.veri+1; }
     d.cwd="/ev";
     değişken ay: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+    // Yabancı /ev okunabilir. Günlük ve kapanış kayıtları yalnız izinli alanda.
+    eğer değil bd_aralik_acik(&ay,k.bolum.bas,k.bolum.adet) { ver tamam(yanlış); }
     değişken denetim: sonuç<mantıksal,metin> = kd_gunluk_ac(&değişken ay,&değişken k);
     dizi_yaz(d.aygitlar,k.indeks,ay);
     değişken kirli: mantıksal=yanlış;

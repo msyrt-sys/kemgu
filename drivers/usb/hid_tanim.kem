@@ -59,3 +59,9 @@ genel işlev hid_tanim_coz(b: Dizi<dtam8>) -> sonuç<HidRaporBoylari,metin> {
     eğer derinlik != 0 veya ust != 0 veya değil alan { ver hata("HID eksik rapor"); }
     ver tamam(HidRaporBoylari { bitler:bitler,koleksiyonlar:toplam });
 }
+
+// Her kimlik için giriş, çıkış ve özellik alanları bu sırada tutulur.
+genel işlev hid_giris_bit(t: HidRaporBoylari,id: tam32) -> tam32 {
+    eğer id<0 veya id>255 veya dizi_boyut(t.bitler)!=768 { ver 0; }
+    ver dizi_al(t.bitler,id*3);
+}

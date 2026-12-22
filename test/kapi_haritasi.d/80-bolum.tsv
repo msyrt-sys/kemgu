@@ -9,3 +9,7 @@ tools/disk/kemgu_bolum.py	calistir_bm_x86_uefi_pc
 tests/drivers/uart/ortak80.py	calistir_bm_x86_uefi_pc
 tests/drivers/uart/nbd80.py	calistir_bm_x86_uefi_pc
 tests/drivers/uart/kesinti80.py	calistir_bm_x86_uefi_pc
+drivers/usb/hid_tanim.kem	calistir_chatgpt_kopru
+drivers/usb/hid_kimlikli_fare.kem	calistir_chatgpt_kopru
+tests/drivers/usb/bilesik80_test.kem	calistir_chatgpt_kopru
+tests/drivers/uart/usb80.py	calistir_x86_usb_cikar_tak calistir_x86_usb_cok_uc

@@ -581,13 +581,16 @@ işlev bd_port(d: &BlokDonanim) -> tam32 {
 }
 // USB kendi nesil denetimini kullanır. İç diskte izin hem önbellekten
 // önce hem son fiziksel adreste (şifreli yuva ve DMA dahil) zorunludur.
-işlev bd_yazabilir(d: &BlokDonanim,lba: tam64,n: tam64) -> mantıksal {
+işlev bd_aralik_acik(d: &BlokDonanim,lba: tam64,n: tam64) -> mantıksal {
  eşleş d.aygit.durum {
   BlokCesidi::Ram(r)=>{ver doğru;}
   BlokCesidi::Usb(u)=>{ver doğru;}
   _=>{}
  }
- eğer yazma_uygun(d.izin,d.bar,bd_port(d),blok_kapasite(d.aygit),lba,n) { ver doğru; }
+ ver yazma_uygun(d.izin,d.bar,bd_port(d),blok_kapasite(d.aygit),lba,n);
+}
+işlev bd_yazabilir(d: &BlokDonanim,lba: tam64,n: tam64) -> mantıksal {
+ eğer bd_aralik_acik(d,lba,n) { ver doğru; }
  güvensiz { bd_ic_ret=bd_ic_ret+1; }
  bm_yaz(bd_hata_alan(bd_hata_alan(metin_birlestir("BOLUM RET ",d.ad)," lba=",lba)," adet=",n));
  ver yanlış;
