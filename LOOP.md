@@ -1055,6 +1055,15 @@
 - [x] G45 [S] ✓ D-923 (yapi_sembol_capraz_bul satir ici + ic ice modul kapsamlarina da bakar; tc98_01; check_genis 21_modul_kullan muafiyeti kalkti) ⚠ C SAHTE T002: SATIR ICI MODUL YAPISINA NITELIKLI ANNOTASYONLA BAGLANAN DEGERIN ALANI (D-917 yol ustu, ONCEDEN VAR — eski C ikilisinde de). `modül ic { genel yapı Kutu { genel v: tam32; } genel işlev yap() -> Kutu {..} }` + `değişken k: ic::Kutu = ic::yap(); ver k.v;` → C `T002 7 10` (alan erisiminde), self OK. Dosya modulunde (kullan m;) ayni sekil calisiyor. Muhtemel kok: nitelikli TIP_KULLANICI'nin satir ici modulde cozdugu yapi tipinin alan tablosuna erisim yolu (yol_tip_sembol_coz vs erisim). Fikstur G40'ta bilerek dosya modulu kullanir.
 - [x] G40 [S] ✓ D-917 (Mehmet karari 2026-12-04: destekle; iki ayristirici + C tip denetimi annotasyonla ORTAK `yol_tip_sembol_coz` + self modul uyeligi) NITELIKLI YAPI LITERALI (`m::K { x: 1 }`) IKI PARSER'DA P082 (D-889 yol ustu, onceden var). `kullan m;` ile nitelikli tip annotasyonu ve nitelikli cagri calisiyor ama yapi literali yalniz ciplak adla (`K { .. }`, secili import) kurulabiliyor. Dil yuzeyi: nitelikli literal desteklenmeli mi (Mehmet)? Destek gerekirse parser (C + self) + tip kontrol + codegen.
 - [x] G41 [M] ✓ D-898 (modul govdeleri taze Ayr'de `alt_modul` kipinde denetlenir; sira C: yukleme → modul govdeleri (yukleme sirasi) → giris; fikstur govde_ma/mc/mb + ana_modul_govde) SELF ICE AKTARILAN MODULUN GOVDESINI TIP DENETLEMIYOR (D-890 yol ustu, onceden var). Modul `ara2.kem` `genel işlev h() -> tam32 { değişken x: tam32 = "a"; ver x; }` + `kullan ara2::{h}` → C `T001 1 29` (modul dosyasindaki konum), self OK. Ayni sinif: gecisli bozuk modulu ithal eden ara modulun GOVDESINDEKI kullanim (C T002, self yok). Self `modul_yukle` modulu ayristirip yalniz imza/yapi tablolarini tasiyor; govde `kontrol_program`dan gecmiyor. Onarim: modulun KENDI Ayr'inde (mp) checker gecisi + tanilari (modul dosyasi konumlariyla, C'nin sirasiyla) iceri aktar; once C'nin modul govdesi tanilarini hangi sirada bastigini OLC (giris dosyasi tanilarindan once mi, sonra mi; gecisli zincirde sira).
+- [ ] G67 [M] SURUCU MK KAPILARI TAKIM DISINDA (2026-12-23 olculdu): yalniz `tests/drivers/mk/`te tarifi olan 132 `calistir_*`
+      kapisi test_tumu'dan kosmuyor (dalga 25-37 + tcp_kayip_pcap, tcp_sack, ext2_*, blk_oku_test, mmio_mock_test,
+      duzenle_pano). `kapi_disarida.tsv`de dalga basina gerekceli, ama yesil olup olmadiklari ve kok takimda karsiliklari
+      OLCULMEDI. Ayrica `calistir_` ile baslamayan `dalgaNN-*` hedefleri kayit denetiminin DISINDA. Yapilacak: dalga dalga
+      kostur, yesili semsiyeye al ve gerekce satirini sil, kirmiziyi bulgu yaz, karsiligi olani gerekcesiyle birak.
+- [ ] G68 [S] KONUK GERCEK-ZAMAN SINIRLARI ASIRI KONAK YUKUNDE (yuk 50-60, 20 cekirdek; 2026-12-22 olculdu): `calistir_usb_yuk`
+      "surec dosya esitleme hatasi" ve `calistir_tcp_coklu` "ACPI S5 kapanmadi" → QEMU cikis 1. Yuk ~29'da 4/4 + 4/4 yesil.
+      SUPHELI (kanitlanmadi): USB aktarim siniri 999 ms (`drivers/usb/depo.kem`), S5 beklemesi 250 ms (`kem_guc_hw.kem`).
+
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
 - 2026-08-31 D-524: aritmetik tasma sabitlendi — yeni kapi `calistir_tasma` (12 olcum, C+SELF): -O0/-O2 ayni VE IR'da nsw/nuw yok. Sabotaj S99 (nsw enjekte) -> 3 dosya kirmizi, rc=2. Dil degisikligi YOK.
@@ -5692,3 +5701,21 @@
   satırı bayattı). Kalan: `--check` insan-okur çıktı + çıkış kodu (self `--check` = C `--checkdump`; hata olsa da 0 döner),
   tanı metinleri (self yalnız kod taşır), `--ast`/`--checkdump`/`--help`/stdin, `--no-verify` (llvm_dogrula), `--lsp`,
   WCET hesabı; sonra altın dosyalar, tohum, Makefile geçişi.
+- 2026-12-23 D-NNN (numara merge'de): SÜRÜCÜ MK'LERİNDEKİ KAPILAR (D-985'in yan bulgusu; D-446 sınıfı). ÖLÇÜM: `03-surucu.mk`teki
+  dokuz kapıdan yalnız `ps_qmp` test_tumu'dan koşuyordu; `tcp_coklu`, `dhcp_kira`, `http_kalici`, `usb_yuk`, `disk_dolu`,
+  `seri_qmp`, `fsck_qmp`, `rota_qmp` HİÇ koşmuyordu (make veritabanı + `make -n test_tumu`, ikisi aynı sonuç). Kör nokta daha
+  geniş: yalnız sürücü mk'lerinde tarifi olan 141 `calistir_*` hedefinin 140'ı kök takımdan ulaşılamıyordu.
+  TEK TEK KOŞUM (değiştirilmemiş main): sekizi de yeşil verdi, ama yol düz değildi. (1) Uzun worktree yolunda dördü
+  `AF_UNIX path too long` (108 bayt tuzağı) → kısa yolda tekrar. (2) `seri_qmp` temiz ağaçta `kdl_runtime.o yok` ile düşer:
+  tarifin önkoşulu eksikti → eklendi. (3) Konak yükü 50–60 iken `usb_yuk` ve `tcp_coklu` birer kez kırmızı; yük ~29'da 4/4 ve
+  4/4 yeşil → bağlandı, yük duyarlılığı G68.
+  BAĞLAMA: `calistir_x86_surucu_ag` / `_depolama` / `_seri` (kapi_sinifi_x86-qemu, bellek.tsv, kapı haritası). Ortak
+  nesneler kökte önkoşuldur: eşzamanlı alt make'ler aynı `.o`yu yazmasın (`calistir_x86_ps_yigin`e de eklendi).
+  KAYIT DENETİMİ: `kayit_denetimi.py` sürücü mk'lerini de okur; test_tumu'dan alt make zinciriyle koşmayan her `calistir_*`
+  hedefi `kapi_disarida.tsv`de gerekçe ister. İki make veritabanı AYRI gezilir: köke dahil edilmeyen mk'deki `test_tumu: X`
+  birleşik okumada X'i takımda gösterir, oysa koşmaz. Kalan 132 kapı dalga başına desenle yazıldı (tek `calistir_dalga*` deseni
+  yeni dalgayı sessizce yutardı) → G67. Sabotaj 12/12 KIRMIZI; kalıcı örnekler `tools/kapi/kayit_ornekleri.py`.
+  TAM TAKIM (`test_tumu_olcum`, 300 kapı): rc=2. Şemsiyeler ve `ps_yigin` yeşil (40/27/12/14 sn); ilgisiz yedi kapı kırmızı:
+  `ekran_fare_bolum_{c,self}_ps2`, `kem_os_arm_ag`, `v1_tam_bolum_c_1`, `bm_x86_disk`, `v1_kesinti`, `pc_matris_mbr`. Hepsi
+  şemsiyeler başlamadan (1946. sn) bitmişti (en geç 1055. sn). Aynı commit'te kilit altında `-j3` yeniden: 7/7 yeşil
+  (rc=0, başlangıç yükü 20). Yani tek koşumda tamamı yeşil bir takım GÖRÜLMEDİ; yeşil iki koşumun birleşimidir.
