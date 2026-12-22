@@ -369,6 +369,7 @@ yapı Ayr {
     lamd_n: Dizi<tam32>; lamd_t: Dizi<metin>;   // [D-998] LAMBDA düğümü → dönüş tipi
     kendin_tip: metin;   // [D-999]
     ik_ad: Dizi<metin>; ik_tip: Dizi<metin>;   // [D-1001] generic ikame (tam tip dizgileri)
+    tpg: Dizi<metin>; tpg_acik: tam32;         // [D-1006] görünen tip parametreleri (1 = liste geçerli)
     tb_dn: Dizi<tam32>; tb_tip: Dizi<metin>;   // [D-1002] bağlama bildirimi → tam tip (desen, `için`, annotasyonsuz)
     lamd_tam: Dizi<metin>;                     // [D-1002] LAMBDA → dönüşün tam tipi (lamd_n ile paralel)
     sb_ad: Dizi<metin>; sb_tip: Dizi<metin>;   // [D-998] üst düzey sabitlerin tipi
@@ -18546,7 +18547,11 @@ işlev tip_adi_bilinir_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     eğer yetki_kaynak_tipi_mi(ad) { ver doğru; }   // D-370
     eğer yapi_var_mi(p, ad) { ver doğru; }
     eğer cesit_var_mi(p, ad) { ver doğru; }
-    eğer generic_param_adi_mi(p, ad) { ver doğru; }
+    // [D-1006] tip parametresi yalnız KENDİ bildiriminde görünür (başka işlevin `T`si self'te kabul ediliyordu).
+    eğer p.tpg_acik == 1 {
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(p.tpg) { eğer metin_esit(dizi_al(p.tpg, i), ad) { ver doğru; } i = i + 1; }
+    } değilse eğer generic_param_adi_mi(p, ad) { ver doğru; }
     // Küresel ad tablosu: çapraz-dosya `dışa` yapı/çeşit adları burada.
     eğer (fn_idx(p, ad) >= 0) veya (metin_esit(sabit_tipi(p, ad), "?") == yanlış) { ver yanlış; }   // [D-999]
     // (İşlev/sabit adlarını da içerir → aynı adlı bir tip için tanı KAÇAR;
@@ -20235,11 +20240,61 @@ işlev yerel_tip_ata(p: &değişken Ayr, ad: metin, t: metin) -> tam32 {
     ver 0;
 }
 // Kolun deseni `değer(v)`/`tamam(v)`/`hata(e)` ise bağlamanın tipini ata.
+// [D-1006] Desenin TÜRÜ eşleşen değere uymalı (C desen_tur_denetle aynası). `t` skrutininin tam tipi; bilinmiyorsa susulur.
+işlev desen_tur_denetle(p: &değişken Ayr, des: tam32, t0: metin) -> tam32 {
+    değişken t: metin = tam_soy(t0);
+    eğer metin_baslar(t, "sabitsüre<") { t = tam_ic(t, "sabitsüre"); }
+    eğer metin_baslar(t, "?") { ver 0; }
+    değişken k: tam32 = dizi_al(p.a_tk, des);
+    değişken uygun: mantıksal = doğru;
+    eğer (k == TK_DESEN_LITERAL) ve (dizi_al(p.a_cs, des) > 0) {
+        değişken l: tam32 = dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, des)));
+        eğer l == TK_TAM { uygun = tamsayi_mi(t); }
+        eğer l == TK_KESIRLI { uygun = kesirli_mi(t); }
+        eğer l == TK_METIN { uygun = metin_esit(t, "metin"); }
+        eğer l == TK_KARAKTER { uygun = metin_esit(t, "karakter"); }
+        eğer l == TK_MANTIKSAL { uygun = metin_esit(t, "mantıksal"); }
+    }
+    eğer k == TK_DESEN_YAPICI {
+        değişken ad: metin = dizi_al(p.a_deg, des);
+        değişken a: Dizi<metin> = tam_argler(t);
+        değişken ic: metin = "";
+        eğer metin_esit(ad, "değer") ve metin_baslar(t, "seçimlik<") { ic = dizi_al(a, 0); }
+        eğer metin_esit(ad, "tamam") ve metin_baslar(t, "sonuç<") { ic = dizi_al(a, 0); }
+        eğer metin_esit(ad, "hata") ve metin_baslar(t, "sonuç<") { ic = dizi_al(a, 1); }
+        eğer metin_uzunluk(ic) == 0 { uygun = yanlış; }
+        değilse eğer dizi_al(p.a_cs, des) > 0 { ver desen_tur_denetle(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des)), ic); }
+    }
+    eğer k == TK_DESEN_YOL {
+        değişken ta: metin = tam_ad(t);
+        uygun = cesit_var_mi(p, ta) ve metin_baslar(dizi_al(p.a_deg, des), metin_birlestir(ta, "::"));
+    }
+    eğer k == TK_DESEN_YAPI {   // yapı deseni: ad eşleşmeli; bağlanan alanlar kendi tipleriyle
+        değişken yad: metin = "";
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(p.dy_node) { eğer dizi_al(p.dy_node, i) == des { yad = dizi_al(p.dy_yapi, i); } i = i + 1; }
+        uygun = metin_esit(yad, tam_ad(t));
+        i = p.yerel_basla;
+        iken uygun ve (i < dizi_boyut(p.yerel_dn)) {
+            eğer dizi_al(p.yerel_dn, i) == des {
+                değişken at: metin = tam_alan(p, t, dizi_al(p.yerel, i));
+                eğer metin_baslar(at, "sabitsüre<") { dizi_yaz(p.yerel_sab, i, 1); }
+                değilse eğer (metin_baslar(at, "?") == yanlış) ve (bilinen_tip_mi(at) veya yapi_var_mi(p, at)) {
+                    dizi_yaz(p.yerel_tip, i, at); dizi_yaz(p.yerel_ham, i, at);
+                }
+            }
+            i = i + 1;
+        }
+    }
+    eğer uygun == yanlış { sekil_hata(p, des, "T001"); }
+    ver 0;
+}
 işlev desen_bagla_tip(p: &değişken Ayr, des: tam32, st: metin, skr: tam32) -> tam32 {
     eğer des < 0 { ver 0; }
     eğer (dizi_al(p.a_tk, des) == TK_DESEN_TANIMLAYICI) ve metin_esit(dizi_al(p.a_deg, des), "hiç") { ver 0; }
     eğer skr >= 0 {   // [D-1002] tam tip
         değişken kst: metin = tam_soy(tam_ifade(p, skr));
+        desen_tur_denetle(p, des, kst);   // [D-1006]
         eğer dizi_al(p.a_tk, des) == TK_DESEN_TANIMLAYICI { tam_bag_yaz(p, des, dizi_al(p.a_deg, des), kst); }
         eğer (dizi_al(p.a_tk, des) == TK_DESEN_YAPICI) ve (dizi_al(p.a_cs, des) > 0) {
             değişken kbn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, des));
@@ -22604,7 +22659,34 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
 // TÜM gövde tanılarından ÖNCE çıkar (ölçüldü: T030@8 imza, T011@5 gövde → 8 önce).
 // D-369 bunu kontrol_govde içine koymuştu; küme doğruydu ama SIRA yanlıştı —
 // korpusta imza-hatası ile gövde-hatası aynı dosyada olmadığı için gizli kalmıştı.
+// [D-1006] `fn`in (ve içindeyse generic `uygula`nın) tip parametrelerini görünür yap.
+işlev tpg_islev(p: &değişken Ayr, fn: tam32) -> tam32 {
+    değişken l: Dizi<metin> = [];
+    değişken fi: tam32 = 0;
+    iken fi < dizi_boyut(p.fg_nd) {
+        eğer dizi_al(p.fg_nd, fi) == fn {
+            değişken g: tam32 = 0;
+            iken g < dizi_al(p.fg_gs, fi) { dizi_ekle(l, dizi_al(p.gp_ad, dizi_al(p.fg_gb, fi) + g)); g = g + 1; }
+        }
+        fi = fi + 1;
+    }
+    değişken u: tam32 = metot_uyg_bul(p, fn);
+    değişken i: tam32 = 0;
+    iken (u >= 0) ve (i < dizi_boyut(p.ugp_uyg)) {
+        eğer dizi_al(p.ugp_uyg, i) == u { dizi_ekle(l, dizi_al(p.ugp_ad, i)); }
+        i = i + 1;
+    }
+    p.tpg = l;
+    p.tpg_acik = 1;
+    ver 0;
+}
 işlev kontrol_imza(p: &değişken Ayr, fn: tam32) -> tam32 {
+    tpg_islev(p, fn);
+    kontrol_imza_ic(p, fn);
+    p.tpg_acik = 0;
+    ver 0;
+}
+işlev kontrol_imza_ic(p: &değişken Ayr, fn: tam32) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, fn);
     değişken cs: tam32 = dizi_al(p.a_cs, fn);
     değişken i: tam32 = 0;
@@ -22623,6 +22705,16 @@ işlev kontrol_imza(p: &değişken Ayr, fn: tam32) -> tam32 {
 }
 // D-370: `yapı`/`çeşit` ALAN ve PAYLOAD tipleri (aynı ön-geçişte).
 işlev kontrol_yapi_alanlari(p: &değişken Ayr, c: tam32) -> tam32 {
+    değişken l: Dizi<metin> = [];
+    değişken i: tam32 = 0;
+    iken i < tip_param_say(p, dizi_al(p.a_deg, c)) { dizi_ekle(l, tip_param_ad(p, dizi_al(p.a_deg, c), i)); i = i + 1; }
+    p.tpg = l;
+    p.tpg_acik = 1;
+    kontrol_yapi_alanlari_ic(p, c);
+    p.tpg_acik = 0;
+    ver 0;
+}
+işlev kontrol_yapi_alanlari_ic(p: &değişken Ayr, c: tam32) -> tam32 {
     değişken yb: tam32 = dizi_al(p.a_cb, c);
     değişken yc: tam32 = dizi_al(p.a_cs, c);
     // [D-998] aynı adlı ikinci alan → T024 (C, alan tipi tanılarından önce).
@@ -22787,6 +22879,12 @@ işlev e4p_rapor(p: &değişken Ayr, atama: tam32) -> tam32 {
     ver 0;
 }
 işlev kontrol_govde(p: &değişken Ayr, fn: tam32) -> tam32 {
+    tpg_islev(p, fn);   // [D-1006]
+    kontrol_govde_ic(p, fn);
+    p.tpg_acik = 0;
+    ver 0;
+}
+işlev kontrol_govde_ic(p: &değişken Ayr, fn: tam32) -> tam32 {
     e4p_on_gecis(p, fn);   // [D-754]
     p.aktif_donus = yerel_tip_filtrele(p, donus_str(p, fn));   // T020 bağlamı (generic dönüş "T" → "?")
     p.aktif_donus_tn = donus_tn(p, fn);   // [D-792] dizgi "?" olduğunda T020 düğümle denetlenir
@@ -24878,7 +24976,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         str_deg: [],
         tp_yad: [], tp_ad: [], tp_pending: [], mono_sp: [], mono_si: [], mono_mangled: [], mono_yad: [], mono_fields: [], fs_node: [], fs_ad: [], fs_sp: [], fs_si: [], fs_sm: [], fs_emit: [], fs_onek: [], bek_pointee: "", fn_ad_zorla: "", hedef_mim: "x86_64", hedef_triple: "",
         yapi_ad: [], yapi_abase: [], yapi_acount: [], alan_ad: [], alan_tip: [], alan_tn: [], t14_muaf: [], m4_node: [], m4_tn: [], alan_elem: [], alan_tnode: [],
-        g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_dn: [], etkin_bag: [], cg_guv: 0, yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], si_mo: [], ps_mod: "", mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_dfn: [], kref_fn: [], blok_bas: 0, td_bas: [], td_son: [], td_yol: [], mg_yol: [], vek_var: 0, kendin_tip: "", ik_ad: [], ik_tip: [], tb_dn: [], tb_tip: [], lamd_tam: [], lamd_n: [], lamd_t: [], sb_ad: [], sb_tip: [], ci_kok: 0 - 2, ci_ad: [], ci_k: [], fi_ad: "", fi_i: 0 - 1, fi_n: 0 - 1, govde_atla: 0, temiz_yol: "", tmz: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], uyg_hep: [], ugp_uyg: [], ugp_ad: [], ugm_ozgen: [], fs_uh: [], ugo_node: [], ugo_onek: [], g42_spec: "", yo_lit: [], yo_yol: [], ugh_tn: 0 - 1, cg_olumcul: 0, yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
+        g_isim: [], g_kuresel_ad: [], g_kuresel_tip: [], pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_dn: [], etkin_bag: [], cg_guv: 0, yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], si_mo: [], ps_mod: "", mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_dfn: [], kref_fn: [], blok_bas: 0, td_bas: [], td_son: [], td_yol: [], mg_yol: [], vek_var: 0, kendin_tip: "", ik_ad: [], ik_tip: [], tpg: [], tpg_acik: 0, tb_dn: [], tb_tip: [], lamd_tam: [], lamd_n: [], lamd_t: [], sb_ad: [], sb_tip: [], ci_kok: 0 - 2, ci_ad: [], ci_k: [], fi_ad: "", fi_i: 0 - 1, fi_n: 0 - 1, govde_atla: 0, temiz_yol: "", tmz: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], uyg_hep: [], ugp_uyg: [], ugp_ad: [], ugm_ozgen: [], fs_uh: [], ugo_node: [], ugo_onek: [], g42_spec: "", yo_lit: [], yo_yol: [], ugh_tn: 0 - 1, cg_olumcul: 0, yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
         fn_donus: [], fn_psay: [], fn_pbase: [], fn_ptip: [], fn_ptn: [], fn_plin: [], fn_pdizi: [],
         giris_dizin: "", kullan_gorulen: [], kullan_dosya: [],
         uye_mod: [], uye_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tahliye_R: "", tahliye_ust: "", tahliye_gyerel: "", tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tahliye_onr: "", tahliye_onu: "", birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], gtas_ad: [], e4p_ad: [], e4p_sev: [], e4p_n: 0, e4p_taban: 0, e4p_atama: [], e4p_ref: [], kt_ad: [], snap_tuk: [], snap_maske: [], snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,

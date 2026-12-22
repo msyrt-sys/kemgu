@@ -129,6 +129,7 @@ def main():
     p.add_argument('--korpus', nargs='*', default=['test/check_korpus', 'test/cg_korpus', 'test/gomulu_korpus', 'test/ornekler'])
     p.add_argument('--azami-bayt', type=int, default=6000)
     p.add_argument('--is', dest='isler', type=int, default=8)
+    p.add_argument('--fark', action='store_true', help='iki taraf da reddediyor ama tanı listesi farklı olanları da sakla/özetle')
     p.add_argument('--c', default='build/kemgu')
     p.add_argument('--self', dest='oz', default='build/codegen')
     a = p.parse_args()
@@ -159,8 +160,11 @@ def main():
             sinif = 'FAZLA'
         else:
             sinif = 'FARK'
-        if sinif in ('AYNI', 'FARK'):
+        if sinif == 'AYNI' or (sinif == 'FARK' and not a.fark):
             yol.unlink()
+        if sinif == 'FARK':   # yalnız ayrışan satırlar
+            cs, ss = collections.Counter(c.splitlines()), collections.Counter(s.splitlines())
+            c, s = '\n'.join((cs - ss).elements()), '\n'.join((ss - cs).elements())
         return sinif, tur, kodlar(c), kodlar(s), yol.name, ad
 
     with ThreadPoolExecutor(a.isler) as h:
@@ -169,7 +173,7 @@ def main():
     print(f'bozma taraması: {len(sonuc)} program, tohum {a.tohum}:', dict(say))
     grup = collections.defaultdict(list)
     for sinif, tur, c, s, yol, ad in sonuc:
-        if sinif not in ('AYNI', 'FARK'):
+        if sinif != 'AYNI' and (sinif != 'FARK' or a.fark):
             grup[sinif, c, s].append(f'{yol}({tur}<{ad})')
     for (sinif, c, s), l in sorted(grup.items(), key=lambda x: (x[0][0], -len(x[1]))):
         print(f'{sinif:7} {len(l):4}  C={c[:40]} S={s[:40]}  {l[0]}')

@@ -6759,6 +6759,60 @@ static void kullan_baglari_kur(TipKontrol *tk, const Dugum *program) {
     }
 }
 
+/* [D-1006] Desenin TURU eslesen degere uymali. `esles x { deger(y) => .. }`
+ * (x: tam32), `esles s { "a" => .. }` (s: secimlik) ve baska cesidin yolu
+ * iki derleyicide de sessizce geciyor, C codegen'i gecersiz IR uretiyordu. */
+static void desen_tur_denetle(TipKontrol *tk, const Dugum *desen,
+                              const TipBilgisi *t) {
+    if (!desen || !t) return;
+    if (t->kategori == TIP_REFERANS) t = t->veri.referans.hedef;
+    if (t && t->kategori == TIP_SABITSURE) t = t->veri.sabitsure.ic;
+    if (!t || t->kategori == TIP_HATA || t->kategori == TIP_BILINMIYOR ||
+        t->kategori == TIP_GENERIC_PARAM) return;
+    if (desen->tip == DUGUM_DESEN_LITERAL) {
+        const Dugum *l = desen->veri.desen_literal.deger;
+        if (!l) return;
+        int uygun = 1;
+        switch (l->tip) {
+            case DUGUM_TAM:       uygun = tip_tamsayi_mi(t); break;
+            case DUGUM_KESIRLI:   uygun = tip_kesirli_mi(t); break;
+            case DUGUM_METIN:     uygun = t->kategori == TIP_METIN; break;
+            case DUGUM_KARAKTER:  uygun = t->kategori == TIP_KARAKTER; break;
+            case DUGUM_MANTIKSAL: uygun = t->kategori == TIP_MANTIKSAL; break;
+            default: break;
+        }
+        if (!uygun)
+            tip_hata(tk, desen, "T001", "desen eslesen degerin tipiyle uyusmuyor");
+    } else if (desen->tip == DUGUM_DESEN_YAPICI) {
+        const char *ad = desen->veri.desen_yapici.ad;
+        int uz = desen->veri.desen_yapici.ad_uzunluk;
+        const TipBilgisi *ic = NULL;
+        if (uz == 6 && memcmp(ad, "de\xc4\x9f" "er", 6) == 0) {
+            if (t->kategori == TIP_SECIMLIK) ic = t->veri.secimlik.ic;
+        } else if (uz == 5 && memcmp(ad, "tamam", 5) == 0) {
+            if (t->kategori == TIP_SONUC) ic = t->veri.sonuc.deger;
+        } else if (uz == 4 && memcmp(ad, "hata", 4) == 0) {
+            if (t->kategori == TIP_SONUC) ic = t->veri.sonuc.hata;
+        }
+        if (!ic) {
+            tip_hata(tk, desen, "T001", "desen eslesen degerin tipiyle uyusmuyor");
+            return;
+        }
+        if (desen->veri.desen_yapici.sayi > 0)
+            desen_tur_denetle(tk, desen->veri.desen_yapici.alt_desenler[0], ic);
+    } else if (desen->tip == DUGUM_DESEN_YOL) {
+        const Dugum *cd = t->kategori == TIP_YAPI
+            ? cesit_ara(tk, t->veri.yapi.ad, t->veri.yapi.ad_uzunluk) : NULL;
+        const char *ca = desen->veri.desen_yol.cesit_ad;
+        int cu = desen->veri.desen_yol.cesit_uz;
+        if (!cd || !ca ||
+            ((cu != t->veri.yapi.ad_uzunluk ||
+              memcmp(ca, t->veri.yapi.ad, (size_t)cu) != 0) &&
+             cesit_ara(tk, ca, cu) != cd))
+            tip_hata(tk, desen, "T001", "desen eslesen degerin tipiyle uyusmuyor");
+    }
+}
+
 /* C2.7: eşleş kapsayıcılık (Maranget usefulness, flat + sonuç<_,çeşit> bir
  * seviye nesting). Kapalı tip (çeşit / seçimlik / sonuç) üzerinde eksik varyant
  * → M001. Top-level wildcard '_' veya binding catch-all → exhaustive. Açık
@@ -7299,6 +7353,7 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
 
                 /* Desen tanimlayici/yapici icindeki adlari scope'a ekle */
                 const Dugum *desen = kol->veri.esles_kolu.desen;
+                desen_tur_denetle(tk, desen, dt);   /* [D-1006] */
                 if (desen) {
                     if (desen->tip == DUGUM_DESEN_YAPI) {
                         /* D-318: `YapiAdi { alan1, alan2 }` destructuring.
