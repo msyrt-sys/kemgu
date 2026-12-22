@@ -1997,7 +1997,7 @@ işlev ks_baslat(p: &değişken KsKabukSureci,b: &değişken KsvBaglam,argv: Diz
                 kxs_oncelik_kur(yuva,agirlik);
                 değişken yeni: KsvBaglam = dizi_al(p.baglamlar,i);
                 yeni.disk=b.disk; yeni.ortam=ortam; yeni.x=b.x; yeni.h=b.h; yeni.tr=b.tr;
-                yeni.olay_konum=0; yeni.olay_adet=0; yeni.ilk_tus=doğru; yeni.dilim_calisti=yanlış; yeni.bekleme_kurulu=yanlış; yeni.fare_durum=fare_yeni(ps2_teker_var());
+                yeni.fare_dolu=yanlış; yeni.olay_konum=0; yeni.olay_adet=0; yeni.ilk_tus=doğru; yeni.dilim_calisti=yanlış; yeni.bekleme_kurulu=yanlış; yeni.fare_durum=fare_yeni(ps2_teker_var());
                 yeni.degisti=yanlış; yeni.masa_askida=yanlış;
                 yeni.sinyal.bekleyen=0; yeni.sinyal.etkin=yanlış; yeni.sinyal.donuyor=yanlış;
                 dizi_yaz(yeni.sinyal.isleyiciler,KSV_KULLANICI1 olarak tam32,0 olarak tam64);
@@ -2044,7 +2044,7 @@ işlev ks_durum_adi(durum: tam64) -> metin {
             hazir=hazir veya kt_hazir() veya b.olay_adet>0;
         }
         eğer (b.olay_maskesi&2) != 0 {
-            hazir=hazir veya ps2_kesme_fare_var() veya (bh_fare() >= 0 ve bh_durum(1) != 1);
+            hazir=hazir veya b.fare_dolu veya ps2_kesme_fare_var() veya (bh_fare() >= 0 ve bh_durum(1) != 1);
         }
         hazir=hazir veya (b.son_tik >= 0 ve kem_tik_oku() >= b.son_tik);
     }
@@ -13753,7 +13753,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eğer ksv_fd_deposu(eski.fds) == depo { ver hata("surec fd tablosu ortak"); }
             }
             dizi_ekle(p.baglamlar,KsvBaglam {disk:*d,fds:fdt,ortam:[],kabuk_cwd:d.cwd,degisti:yanlış,kilitler:dosya_kilitleri,
-                sinyal:ksv_sinyal_yeni(),x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:dizi_olustur(KSV_TUS_KAPASITE),olay_konum:0,olay_adet:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış,masa_askida:yanlış});
+                sinyal:ksv_sinyal_yeni(),x:*x,xb:xb,klavye_indeksi:indeks,h:h,tr:tr,hid_tampon:hid_tampon,olaylar:dizi_olustur(KSV_TUS_KAPASITE),olay_konum:0,olay_adet:0,ilk_tus:doğru,dilim_calisti:yanlış,fare_durum:fare_yeni(ps2_teker_var()),
+                fare_dolu:yanlış,fare_mutlak:yanlış,fare_sira:FareOlayi {dx:0,dy:0,dz:0,sol:yanlış,sag:yanlış,orta:yanlış},olay_maskesi:0,son_tik:-1,bekleme_kurulu:yanlış,masa_askida:yanlış});
         }
         dizi_ekle(p.adlar,""); dizi_ekle(p.isler,0); dizi_ekle(p.duraklar,0); y=y+1;
     }
@@ -13859,7 +13860,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         }
         eğer masa_yuva>=0 ve dizi_al(p.baglamlar,masa_yuva olarak tam32).masa_askida {
             masa_yuva=-1; masa_degisim=doğru;
-            güvensiz { ks_masa_pid=0; kxs_on_pid=0; ks_guc_onay=yanlış; }
+            ksv_kayit_kapat(); güvensiz { ks_masa_pid=0; kxs_on_pid=0; ks_guc_onay=yanlış; }
             kd_kilitle(d); ks_oturum_temizle(&değişken p,ke,sanal,&değişken satir); pano="";
             ayar_paneli=yanlış; ayar_satirlari=[];
             değişken sistem: KabukDisk=*d; sistem.uid=0; sistem.gid=0;
@@ -13909,7 +13910,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             eğer ks_bitti(ks_durum(masa_yuva)) {
                 ks_bekle(&değişken p,masa_yuva,x,&değişken h,&değişken tr);
                 masa_yuva=-1;
-                güvensiz { ks_masa_pid=0; ks_masa_kapat=yanlış; ks_guc_onay=yanlış; kxs_on_pid=0; }
+                ksv_kayit_kapat(); güvensiz { ks_masa_pid=0; ks_masa_kapat=yanlış; ks_guc_onay=yanlış; kxs_on_pid=0; }
                 ksv_kabugu_ciz();
                 ke_kabuk_hazir(ke,d,&değişken p,satir);
             } değilse {
@@ -14150,6 +14151,15 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 eşleş ks_guc_tamamla(d,&değişken p,sanal,ayar_paneli,ke,yeniden,yanlış) {
                     hata(e)=>{kabuk_hata(e);}
                     tamam(v)=>{}
+                }
+            } değilse eğer bm_esit(oturum_cmd,"masa") {
+                eğer d.uid!=0 veya hi-1!=seri_olay veya masa_yuva<0 { kabuk_hata("masa yerel seri yonetici ve masaustu gerektirir"); }
+                değilse {
+                    değişken b: KsvBaglam=dizi_al(p.baglamlar,masa_yuva olarak tam32);
+                    eşleş ksv_kayit_komut(kd_kalan(emir,oturum_ayrac),&değişken b,ke.e) {
+                        hata(e)=>{kabuk_hata(e);}
+                        tamam(ok)=>{dizi_yaz(p.baglamlar,masa_yuva olarak tam32,b);}
+                    }
                 }
             } değilse eğer bm_esit(emir,"ekran ozet") {
                 eğer d.uid!=0 veya ksv_masa_ozet()!=0 { kabuk_hata("ekran ozet icin yonetici ve etkin masaustu gerekli"); }

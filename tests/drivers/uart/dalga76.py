@@ -6,6 +6,7 @@ from time import monotonic
 import os
 
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
+from masa_olay import kayit
 from masaustu_denetle import incele
 from masa_piksel import karsilastir, model
 from PIL import Image
@@ -141,6 +142,8 @@ def olc(w, c, kip):
             assert not rapor.eksik and not rapor.yasak, rapor.ozet()
             print(c, 'H6 PXE', rapor.ozet(), flush=True)
         print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
+        if kip == 'dolu':
+            kayit(s, lambda: ekran(q, d, gen, yuk))
         # Komut kabulü ve sürecin kapanarak konsolu geri vermesi ayrı olaylar.
         assert b'HATA' not in s.komut('masaustu kapat')
         s.bekle(sure=30)
@@ -157,6 +160,8 @@ def kos(c):
 
 if __name__ == '__main__':
     from masa_adim import dene
+    from masa_kuyruk import dene as kuyruk
     dene()
+    kuyruk()
     with ThreadPoolExecutor(2) as havuz:
         list(havuz.map(kos, ('kemgu', 'codegen')))

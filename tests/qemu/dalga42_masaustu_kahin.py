@@ -275,6 +275,15 @@ def acilis_kos(c, ornek=None):
                 bekle('Seri tuş yankısı', lambda: oku(veri),
                       lambda cikti: cikti.endswith(metin[:i]), sure=3, surec=c.p)
             seri.sendall(b'\r')
+            if satir == 'masaustu ac':
+                # KABUK_HAZIR komut kabulüdür. Dört özeti soketten de
+                # tüketmeden PS/2'ye geçersek UART yazıcısı bloke olabilir.
+                yeniden = bekle('Yeniden açılışın son bölgesi', lambda: oku(veri),
+                                lambda v: b'\nEKRAN OZET icerik ' in v and v.endswith(b'\n'),
+                                sure=15, surec=c.p)
+                assert beklenen in yeniden and yeniden.count(b'MASAUSTU HAZIR 1280x800\n') == 1
+                assert yeniden.count(b'\nEKRAN OZET ') == 4
+                return yeniden
             return bekle(f'Seri kabuk {satir}', lambda: oku(veri),
                          lambda cikti: beklenen in cikti and cikti.endswith(b'KABUK_HAZIR\n'),
                          sure=15, surec=c.p)

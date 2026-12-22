@@ -77,3 +77,38 @@ için olan dört satırı QEMU’da atlar. Kesik satır denetimi çıkarılınca
 ile reddetti. Bellek tablosuna aynı anda en çok altı 512 MiB konuk
 kaydedildi.
 taban=808b20e7 rc=0
+
+## Ara tam takım
+
+1a5782fb üzerinde 10.10.11’de kuyruğa girildi. Kilit 10.31.46’da
+alındı. 11.24.44’te `make -j10 --output-sync=target test_tumu_olcum`
+rc=2 ile bitti. PXE kapısı 88,54 s sürdü, iki H6 raporunda dörder
+donanım kuralı atlandı. Eksik veya yasak satır yok.
+
+İki kırmızı hedef calistir_bm_x86_ekran_fare_bolum_c_ps2 ve
+calistir_bm_x86_ekran_fare_bolum_self_ps2 idi. İkisinde de
+yeniden açılışta eski kâhin KABUK_HAZIR sonrası soketi okumayı
+bırakıyordu. Seri çıktı üçüncü özetin ortasında durdu. Dört
+özetin sonuna kadar soket tüketilip tek hazır satırı aranıyor.
+İki PS/2 bölümü 7. bölüm seçiminde yeniden sınandı. Ek tam takım
+başlatılmadı. Başarısız denemelerin iki surec dizini temizlendi.
+
+Duvar süresi 52 dk 56 sn, 274 ölçülen hedef. Açılış süresi
+çekişme nedeniyle iki derleyicide de bir kez yeniden ölçüldü.
+İkinci medyanlar 507,2 ve 522,6 ms ile 650 ms altında kaldı.
+Süre raporundaki eski kapıların bütçe uyarıları için tavan değişmedi.
+
+## 7 · Kayıtlı girdi
+
+Yalnız seri yönetici kabuğunda, hazır masaüstünün PID’si için izin
+açılıyor. Oynatma, HID ile aynı tuş halkasını ve aynı fare raporu
+yuvasını kullanıyor. Bir önceki rapor işlenene kadar yeni olay
+reddediliyor. Kuyruk testi tüketici çalışmadan dolu fare yuvasını
+ve tek boş yeri kalan halkaya iki olay yazma girişimini sınar.
+
+PXE konuğunda kapalı, bozuk, taşan sayı, geçersiz Unicode, gerçek a
+glifi, geri silme, sağ kenar kırpması ve yeniden açınca kapalı olma
+sınandı. PID karşılaştırması kaldırılan QEMU çekirdeği (grep 1) kapalı
+durumda MASA KUYRUK döndürdü ve test reddetti.
+
+taban=1a5782fb rc=0

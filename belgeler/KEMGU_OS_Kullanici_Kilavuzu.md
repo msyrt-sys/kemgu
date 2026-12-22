@@ -2442,6 +2442,17 @@ yüksekliği ve satır sırasındaki RGB baytlarının SHA-256 özetini verir.
 Saati dışarıda bırakmak için çubuğun ilk 80 sütunu kullanılır. Etkin
 pencere varsa başlığın ve içeriğin sol üst bölümleri de ölçülür.
 
+Kayıtlı girdi varsayılan olarak kapalıdır. Yalnız yerel seri kabukta
+yönetici olarak, çalışan masaüstünde `masa kayit ac` yazın.
+`masa tus <kod> <unicode> <durum> <degistirici>` ile bir tuş gönderin.
+Durum 1 basar, 0 bırakır, 2 basıp bırakır. Örneğin `masa tus 30 97 2 0`
+küçük a yazar. Değiştirici bitlerinde Shift 1, Ctrl 2, Alt 4 değerindedir.
+`masa fare <x> <y> <dugme>` ekranla sınırlanan mutlak konuma gider.
+Sol 1, sağ 2, orta 4, bırakma 0 değerindedir. Her komuttan sonra
+`MASA KUYRUK` ve `MASA ISLENDI` satırlarını bekleyin. Dolu kuyruk
+`HATA masa kuyruk dolu` döndürür. `masa kayit kapat` izni kaldırır.
+Masaüstünü kapatmak veya kilitlemek de izni sıfırlar.
+
 x86 ekranda `masaustu.elf` iki pencere açar. Bir pencereye tıklayarak
 öne getirin. Başlık çubuğunu sürükleyerek pencereyi taşıyın ve sağ üstteki
 kırmızı düğmeyle kapatın. Sağ alt köşedeki iki çizgiyi sürükleyerek
@@ -3911,6 +3922,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `dışa` | dışa AD=değer değişkeni alt süreçlerin ortamına ekler. |
 | `disa` | dışa komutunun ASCII yazımı. |
 | `ortam` | ortam kabuk değişkenlerini AD=deger biçiminde listeler. |
+| `masa` | masa kayit ac veya kapat ile seri yönetici oturumunda oynatmayı yönetin. masa tus kod unicode durum degistirici ve masa fare x y dugme ile olay gönderin. |
 | `ekran` | ekran ozet komutuyla çalışan masaüstünün GOP bölgelerini seri hatta ölçün. Yönetici gerekir. |
 | `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü, tek başına Super masaüstü aramasını açar. Dosyalar ve Düzenle içinde Ctrl+Shift+O son dosyaları listeler. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Son PNG panoya alınır ve Dosyalar içinde Ctrl+V ile yapıştırılır. Hesap makinesi ve Görev yöneticisi menüden açılır. Tanı açıkken Günlükler, ESP açılış kayıtlarını ve UDP durumunu gösterir. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
 | `kemgu` | kemgu derle [--ayikla] x.kem aynı dizine x.elf yazar. --ayikla işlev adlarını ekler. Var olan x.elf ve x.ll korunur. kemgu --ornekler dizin örnek kaynakları kurar. |
