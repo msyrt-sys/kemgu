@@ -1,6 +1,6 @@
 """ARM OS çekirdek kayıtlarını gerçek QEMU topolojisi ve konuk DTB'siyle karşılaştırır."""
 import argparse
-from cpu_cekisme import ESIK, OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular, yuk_taramasi
+from cpu_cekisme import ESIK, OlcumDisi, cpu_mesgul, tum_cpular, yuk_taramasi
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -111,7 +111,7 @@ def tik_oranlari(q, p, w, sim, n):
     ilk, bas = ornek()
     son, bit = bekle('her CPU üzerinde 50 PPI', ornek,
                      lambda v: all(b-a >= 50 for a,b in zip(ilk,v[0])),
-                     aralik=.02, sure=5, surec=p)
+                     aralik=.02, sure=5, surec=p, ilerleme=lambda v: min(v[0]))
     return [(b-a)/(bit-bas) for a,b in zip(ilk,son)]
 
 
@@ -198,9 +198,17 @@ def ppi_turu(elf, imaj, kullanici, n, hiz, gic):
             dene(elf, imaj, kullanici, n, hiz, gic, sanal_saat=True)
         return
 
-    sure = 1800.0 if hiz == 'tcg' else 600.0
-    canlilik_karar(ilk, mesgul, lambda: sessizi_bekle(mesgul, sure=sure),
-                   yeniden_mi=olcum_disi_mi)
+    from sure_takimi import kaydet
+    try:
+        ilk()
+    except OlcumDisi as hata:
+        oran = mesgul()
+        if oran < ESIK:
+            raise
+        kaydet('calistir_arm_smp', f'CPU={oran:.2f}', f'{hiz}/{n} Hz={hata}')
+    else:
+        if not yuk_taramasi():
+            kaydet('calistir_arm_smp', '', f'{hiz}/{n} PPI')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,7 @@
 """Dalga 18'in aynı eleğini EL0 bölümüne bağla, host eleğiyle her PID'yi denetle."""
-from cpu_cekisme import OlcumDisi, canlilik_karar, cpu_mesgul, olcum_disi_mi, sessizi_bekle, tum_cpular, yuk_taramasi
+from cpu_cekisme import ESIK, OlcumDisi, cpu_mesgul, tum_cpular, yuk_taramasi
 from pathlib import Path
+from sure_takimi import kaydet
 from statistics import median
 import struct
 
@@ -49,15 +50,16 @@ def hucre(img,sim,hiz,cpular,n,sekiz):
             return sure
 
 
-def hizlanma(tek, dort):
+def hizlanma(tek, dort, mesgul):
     oran = tek/dort
     print(f'ARM ASAL 4 süreç KVM hızlanma={oran:.3f} eşik=1.50', flush=True)
-    # [D-895] G37: hızlanma bir ÖLÇÜMDÜR — makine doluyken paralellik kazancı ölçülemez (ölçüldü: yük ~15'te 0.94,
-    # tek başına 3.65). Çekişmede sessizlikte yeniden ölçülür (takim → canlilik_karar).
     if yuk_taramasi():
         print('YUK_ILERLEME', 'tamam' if oran > 1.50 else 'esik-disi', flush=True)
-    elif not oran > 1.50:
-        raise OlcumDisi(oran)
+    else:
+        if mesgul < ESIK and not oran > 1.50:
+            raise OlcumDisi(oran)
+        neden = f'CPU={mesgul:.2f}' if mesgul >= ESIK else ''
+        kaydet('calistir_arm_smp_paralel', neden, f'{oran:.3f}')
 
 
 def takim(img):
@@ -65,20 +67,17 @@ def takim(img):
     sekiz = sekizde_birler()
     for hiz in ['tcg'] + (['kvm'] if hizlandirici()=='kvm' else []):
         olcum = {}
+        yuk = []
         for c in ADETLER:
             for n in ADETLER:
                 tekrar = 3 if hiz=='kvm' and c in (1,4) and n==4 else 1
+                if tekrar > 1:
+                    yuk.append(cpu_mesgul(tum_cpular(), 1.0))
                 olcum[c,n] = median(hucre(img,sim,hiz,c,n,sekiz) for _ in range(tekrar))
+                if tekrar > 1:
+                    yuk.append(cpu_mesgul(tum_cpular(), 1.0))
         if hiz=='kvm':
-            ilk = [True]
-            def dene():
-                if not ilk[0]:   # yeniden ölçüm: iki hücre aynı medyan kuralıyla tazelenir
-                    for c in (1, 4):
-                        olcum[c,4] = median(hucre(img,sim,hiz,c,4,sekiz) for _ in range(3))
-                ilk[0] = False
-                hizlanma(olcum[1,4],olcum[4,4])
-            mesgul = lambda: cpu_mesgul(tum_cpular())
-            canlilik_karar(dene, mesgul, lambda: sessizi_bekle(mesgul), yeniden_mi=olcum_disi_mi)
+            hizlanma(olcum[1,4], olcum[4,4], max(yuk))
 
 
 if __name__ == '__main__':

@@ -2,3 +2,6 @@ tests/qemu/sure_takimi.py	calistir_yuk_arac calistir_acilis_karar
 tests/qemu/arm_kilit_konuk.kem	calistir_arm_smp_kilit calistir_arm_smp_asiri
 tests/qemu/bekle.py	calistir_bm_x86_boru calistir_arm_smp_kilit calistir_yuk_arac
 tests/qemu/dalga12_kahin.py	calistir_bm_x86_boru calistir_bm_x86_acilis_suresi
+tests/qemu/boru_kahin.py	calistir_bm_x86_boru
+tests/qemu/yuklu_kahin.py	calistir_yuk_arac calistir_bm_x86_boru
+tools/kapi/sure_envanteri.py	calistir_yuk_arac calistir_kapi_secici

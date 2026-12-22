@@ -7,3 +7,6 @@ export KEMGU_SURE_DIZINI := build/sure78/$(shell python3 -c "import uuid; print(
 endif
 endif
 endif
+
+# Dalga 55 kâhini clang karşılaştırması için yerel çalışma zamanını bağlar.
+calistir_bm_x86_boru: $(BUILD)/kdl_runtime.o
