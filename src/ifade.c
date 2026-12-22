@@ -297,11 +297,12 @@ static Dugum *parse_birincil(Parser *p) {
             return d;
         }
 
-        case TOK_METIN: {
-            int ic_uz = t.uzunluk - 2;
-            if (ic_uz < 0) ic_uz = 0;
-            d = dugum_metin(p->arena, t.baslangic + 1, ic_uz,
-                            t.satir, t.sutun);
+        case TOK_METIN:
+        case TOK_HAM_METIN: {   /* [D-989] G64: r"..." / r#"..."# de metin degeridir */
+            const char *ic = NULL;
+            int ic_uz = 0;
+            metin_token_icerik(t, &ic, &ic_uz);
+            d = dugum_metin(p->arena, ic, ic_uz, t.satir, t.sutun);
             parser_ilerle(p);
             return d;
         }

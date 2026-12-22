@@ -1,0 +1,7 @@
+kullan d987_tuzak::{Kutu, Cubuk, t_dizge, t_karakter, t_uygula, t_son};
+işlev iki_kat(x: tam32) -> tam32 { ver x * 2; }
+genel işlev orta_topla() -> tam32 {
+    değişken k: Kutu = Kutu { n: 10, f: iki_kat };
+    değişken c: Cubuk = Cubuk { boy: 7 };
+    ver t_dizge() + t_karakter() + t_uygula(iki_kat, 6) + t_son(&k) + c.boy;
+}

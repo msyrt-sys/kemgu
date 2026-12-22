@@ -77,6 +77,8 @@ void parser_panik_sync(Parser *p);
 
 /* === Ifade ve tip parser (ifade.c'de implement) === */
 
+/* Dizge/ham dizge sozcugunun icerigi (ayraclar haric). 1 = metin sozcugu. */
+int metin_token_icerik(Token t, const char **bas, int *uz);
 Dugum *parse_ifade(Parser *p);    /* Pratt parser - ADIM 9'da tam */
 Dugum *parse_tip(Parser *p);      /* tip context — ADIM 10'da karmasik tipler */
 

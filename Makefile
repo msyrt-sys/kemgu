@@ -154,6 +154,11 @@ all: $(BUILD)/kemgu$(EXE)
 $(BUILD)/kemgu$(EXE): $(OBJS) $(BUILD)/ana.o
 	$(CC) $(CFLAGS) -o $@ $^
 
+# [D-987] 1.0 H0: başarım karşılaştırmasının C tarafı. Üretim ikilisi -O0'dır; KEMGU ikilisi -O2 kurulduğu için
+# süre oranı ancak aynı düzeyde anlamlıdır. Yalnız calistir_derleme_olcum kullanır.
+$(BUILD)/kemgu_o2$(EXE): $(SRCS) $(SRCDIR)/ana.c $(wildcard $(SRCDIR)/*.h) | $(BUILD)
+	$(CC) -w -std=c11 -O2 -o $@ $(SRCS) $(SRCDIR)/ana.c
+
 # === Lexer testi (UCRT64 GCC, ASan'siz — lexer malloc kullanmiyor) ===
 
 $(BUILD)/test_lexer$(EXE): $(OBJS) $(BUILD)/test_lexer.o
@@ -411,7 +416,9 @@ calistir_fuzz_advanced: $(BUILD)/test_fuzz_advanced$(EXE)
 # ile linkletilir. Mevcut LLVM pipeline icin:
 #   clang prog.ll $(BUILD)/kdl_runtime.o -o prog.exe
 
-$(BUILD)/kdl_runtime.o: runtime/kdl_runtime.c | $(BUILD)
+# [D-986] kdl_runtime.c'nin #include ettigi dosyalar onkosuldur; oncesinde .inc/.c/.h degisince nesneler BAYAT kaliyordu.
+KDL_RUNTIME_ICE := $(wildcard runtime/kdl_*.inc runtime/kdl_*.h) runtime/kdl_bolge.c
+$(BUILD)/kdl_runtime.o: runtime/kdl_runtime.c $(KDL_RUNTIME_ICE) | $(BUILD)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 # MMIO Foundation runtime (host/mock modu — global tampon, segfault-siz).
@@ -701,9 +708,11 @@ FORCE:
 # (test_tumu sirasinda codegen_diff'ten once onu okuyan kapi YOK), yani
 # uretim kurali sessizce dusse ilk belirti tam burada cikar -> ayrica
 # ve GURULTULU denetlenir. Kismi `.ll` SILINIR (bayat artefakt tuzagi).
+# [D-986] H0 bellek: `--tahliye` ile derlenir → metin yerlesikleri kuresel (hic bosalmayan) bolge yerine
+# cagiranin bolgesine tahsis eder; tip kapisinin ~36 MB'lik artigi bolge-kapali islev donusunde geri doner.
 $(BUILD)/codegen.ll: selfhost/codegen.kem selfhost/konak.kem $(BUILD)/kemgu$(EXE) | $(BUILD)
 	@test -s selfhost/konak.kem || { echo "🔴 selfhost/konak.kem YOK ya da BOS (ARCH=$(ARCH) TRIPLE=$(HOST_TRIPLE)) — uretim kurali dustu"; exit 1; }
-	@$(BUILD)/kemgu$(EXE) --llvm selfhost/codegen.kem > $@ || { echo "🔴 self-host codegen IR uretilemedi (konak: $(ARCH) / $(HOST_TRIPLE))"; rm -f $@; exit 1; }
+	@$(BUILD)/kemgu$(EXE) --llvm --tahliye selfhost/codegen.kem > $@ || { echo "🔴 self-host codegen IR uretilemedi (konak: $(ARCH) / $(HOST_TRIPLE))"; rm -f $@; exit 1; }
 	@test -s $@ || { echo "🔴 $@ BOS uretildi"; rm -f $@; exit 1; }
 
 # [H0] Self-host derleyici OPTİMİZE edilir: IR -O2 + çalışma zamanı LTO ile içe gömülür
@@ -712,7 +721,7 @@ $(BUILD)/codegen.ll: selfhost/codegen.kem selfhost/konak.kem $(BUILD)/kemgu$(EXE
 # Çalışma zamanı önce IR'a çevrilir ve hedef nitelikleri silinir: KEMGU IR işlevleri nitelik
 # taşımadığı için LLVM özellik kümesi uyuşmayan C işlevlerini İÇE GÖMMÜYORDU (2095 çağrı kaldı;
 # ayrıntı tools/derleme/ir_hedef_niteligi_sil.py). Ölçüldü: 1,57 → 1,02 sn, IR aynı.
-$(BUILD)/kdl_runtime_lto.ll: runtime/kdl_runtime.c tools/derleme/ir_hedef_niteligi_sil.py | $(BUILD)
+$(BUILD)/kdl_runtime_lto.ll: runtime/kdl_runtime.c $(KDL_RUNTIME_ICE) tools/derleme/ir_hedef_niteligi_sil.py | $(BUILD)
 	clang -std=c11 -O2 -S -emit-llvm -o $@.ham $<
 	python3 tools/derleme/ir_hedef_niteligi_sil.py $@.ham $@
 	rm -f $@.ham
@@ -5814,7 +5823,7 @@ calistir_mmio_volatile: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_
 
 .PHONY: calistir_derleme_olcum
 test_tumu: calistir_derleme_olcum
-calistir_derleme_olcum: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_derleme_olcum: $(BUILD)/kemgu$(EXE) $(BUILD)/kemgu_o2$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@bash test/olcum/derleme_harness.sh
 
 .PHONY: calistir_bm_x86_arac16

@@ -1,0 +1,2 @@
+// [D-988] Alt dizindeki ikiz.
+genel işlev iki() -> tam32 { ver 20; }

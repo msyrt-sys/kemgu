@@ -1,0 +1,2 @@
+// [D-988] İki dizinde BİREBİR aynı içerik.
+genel işlev on() -> tam32 { ver 10; }

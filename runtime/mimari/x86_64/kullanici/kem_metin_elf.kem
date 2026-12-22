@@ -33,8 +33,9 @@
 // [H0] `metin_baytlari` / `metin_baytlardan` yerleşikleri (host runtime/kdl_dizi.inc aynası). Kullanıcı ELF'i
 // çekirdek runtime'ından alamaz; self-host derleyici (`denetim`) sözcük çözümleyicisinde bunları çağırır.
 // KdlDizi düzeni kem_heap.kem ile aynı: { veri@0, boyut@8, kapasite@12, eleman_byte@16, bolge@24 }.
-çıplak işlev kdl_metin_baytlari(s: *tam8) -> *tam8 {
-    değişken b: *tam8 = kdl_global_bolge_al();
+çıplak işlev kdl_metin_baytlari_r(rho: *tam8,s: *tam8) -> *tam8 {
+    değişken b: *tam8 = rho;
+    eğer (b olarak tam64)==0 { b=kdl_global_bolge_al(); }
     değişken d: *tam8 = kdl_dizi_olustur(b, 1);
     eğer (d olarak tam64)==0 veya (s olarak tam64)==0 { ver d; }
     değişken n: tam32 = kem_strlen(s) olarak tam32;
@@ -51,8 +52,10 @@
     *bp = n;
     ver d;
 }
+çıplak işlev kdl_metin_baytlari(s: *tam8) -> *tam8 { ver kdl_metin_baytlari_r(kdl_global_bolge_al(),s); }
 // Kırpma metin_kes ile aynı; eleman genişliği 1 değilse boş metin.
-çıplak işlev kdl_metin_baytlardan(d: *tam8,bas: tam32,uz: tam32) -> *tam8 {
+çıplak işlev kdl_metin_baytlardan_r(rho: *tam8,d: *tam8,bas: tam32,uz: tam32) -> *tam8 {
+    eğer (rho olarak tam64)==0 { rho=kdl_global_bolge_al(); }
     değişken n: tam32 = 0;
     değişken veri: tam64 = 0;
     eğer (d olarak tam64)!=0 {
@@ -69,9 +72,12 @@
     eğer bas<0 { bas=0; }
     eğer bas>n { bas=n; }
     eğer uz<0 veya uz>n-bas { uz=n-bas; }
-    değişken cikis: *tam8=kdl_bolge_ayir(kdl_global_bolge_al(),(uz olarak tam64)+1);
+    değişken cikis: *tam8=kdl_bolge_ayir(rho,(uz olarak tam64)+1);
     eğer (cikis olarak tam64)==0 { ver cikis; }
     eğer uz>0 { memcpy(cikis,(veri+(bas olarak tam64)) olarak *tam8,uz olarak tam64); }
     kem_bayt_yaz((cikis olarak tam64)+(uz olarak tam64),0);
     ver cikis;
+}
+çıplak işlev kdl_metin_baytlardan(d: *tam8,bas: tam32,uz: tam32) -> *tam8 {
+    ver kdl_metin_baytlardan_r(kdl_global_bolge_al(),d,bas,uz);
 }

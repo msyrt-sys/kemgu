@@ -1,0 +1,29 @@
+// [D-987] Gövde atlama tuzakları: dizge, karakter ve iç içe yorumdaki süslüler; işlev tipli
+// parametre ve alan; özellik imzası (gövdesiz) ve metot gövdesi. Atlayıcı bir gövdenin sonunu yanlış
+// bulursa sonraki `genel` tanımlar kaybolur → `d987_orta`nın gövde denetimi T002/T045 verir.
+genel işlev t_dizge() -> tam32 {
+    değişken a: metin = "}} { // değil /* ";
+    ver metin_uzunluk(a) - metin_uzunluk(a) + 1;
+}
+genel işlev t_karakter() -> tam32 {
+    değişken c: karakter = '}';
+    değişken d: karakter = '{';
+    değişken e: karakter = '"';
+    /* /* iç */ } } } */ // } }
+    eğer c == d { ver 0; }
+    eğer c == e { ver 0; }
+    ver 2;
+}
+genel işlev t_uygula(f: işlev(tam32) -> tam32, n: tam32) -> tam32 {
+    eğer n > 0 { ver f(n); } değilse { ver 0; }
+}
+// İşlev tipinden sonra `;` yok: atlayıcı `işlev(`i adlı işlev sanırsa sonraki yapının alanlarını yutar.
+genel çeşit Secim { Bos, Is(işlev(tam32) -> tam32) }
+genel yapı Kutu { genel n: tam32; genel f: işlev(tam32) -> tam32; }
+// Gövdesiz imza `;` ile biter: atlayıcı imzada kalırsa sonraki yapının alanlarını yutar.
+özellik Olcer { işlev olc(kendin) -> tam32; }
+genel yapı Cubuk { genel boy: tam32; }
+uygula Olcer için Cubuk {
+    işlev olc(kendin) -> tam32 { eğer kendin.boy > 0 { ver kendin.boy; } ver 0; }
+}
+genel işlev t_son(k: &Kutu) -> tam32 { değişken g: işlev(tam32) -> tam32 = k.f; ver g(k.n); }

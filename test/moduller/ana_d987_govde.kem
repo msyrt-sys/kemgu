@@ -1,0 +1,3 @@
+// [D-987] Beklenen çıkış 42 = 1 + 2 + 12 + 20 + 7.
+kullan d987_orta;
+işlev main() -> tam32 { ver d987_orta::orta_topla(); }

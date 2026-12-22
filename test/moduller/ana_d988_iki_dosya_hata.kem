@@ -1,0 +1,5 @@
+// [D-988] G63: aynı modül yolu iki ayrı dosyaya çözülür → T046. Öncesinde ilk yüklenen sessizce kazanıyordu
+// (`uc::uc()` 21 yerine 3).
+kullan d988_ikiz;
+kullan d988::uc;
+işlev main() -> tam32 { ver uc::uc(); }
