@@ -755,6 +755,10 @@ calistir_x86_erken_gop	Makefile:6168,Makefile:6171	fark kâhini	C çıktısını
 calistir_x86_kabuk_gecmisi	Makefile:6206,Makefile:6207	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 calistir_x86_kalici_ev	Makefile:6180,Makefile:6181	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 calistir_x86_kok_guvenligi	Makefile:6196,Makefile:6197	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_masaustu_dayanim_kisa	tests/drivers/mk/76-masaustu.mk:22,tests/drivers/mk/76-masaustu.mk:23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_masaustu_dayanim_uzun	tests/drivers/mk/76-masaustu.mk:22,tests/drivers/mk/76-masaustu.mk:23	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_masaustu_pxe	tests/drivers/mk/76-masaustu.mk:8,tests/drivers/mk/76-masaustu.mk:11	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+calistir_x86_masaustu_temel	tests/drivers/mk/76-masaustu.mk:16,tests/drivers/mk/76-masaustu.mk:17	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 calistir_x86_pc_genis	Makefile:6185,Makefile:6186	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 calistir_x86_ps_yigin	Makefile:2818	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 calistir_x86_rtc_fat	Makefile:6201,Makefile:6202	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
@@ -964,9 +968,10 @@ tests/drivers/uart/dalga73_muhur.py	tests/drivers/uart/dalga73_muhur.py:48	fark 
 tests/drivers/uart/dalga73_pxe.py	tests/drivers/uart/dalga73_pxe.py:98	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/drivers/uart/dalga75.py	tests/drivers/uart/dalga75.py:263	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/drivers/uart/dalga75_sabotaj.py	tests/drivers/uart/dalga75_sabotaj.py:31	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/drivers/uart/dalga76.py	tests/drivers/uart/dalga76.py:216	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/editor/lexer_test.py	tests/editor/lexer_test.py:8	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/kosucu/takim_test.py	tests/kosucu/takim_test.py:146	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
-tests/qemu/ag_arm_derle.py	tests/qemu/ag_arm_derle.py:63	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/ag_arm_derle.py	tests/qemu/ag_arm_derle.py:72	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/ag_http_kahin.py	tests/qemu/ag_http_kahin.py:286	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/arm_acilis_suresi.py	tests/qemu/arm_acilis_suresi.py:21	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/arm_deney_derle.py	tests/qemu/arm_deney_derle.py:6	üretim aracı	Doğrulanmış tohumdan üretilen sürücüye geçir
@@ -993,7 +998,7 @@ tests/qemu/dalga32_arm_ton_kahin.py	tests/qemu/dalga32_arm_ton_kahin.py:45	fark 
 tests/qemu/dalga32_ext3_kahin.py	tests/qemu/dalga32_ext3_kahin.py:41	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga33_arm_fs_kahin.py	tests/qemu/dalga33_arm_fs_kahin.py:91	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga33_arm_io_kahin.py	tests/qemu/dalga33_arm_io_kahin.py:105	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
-tests/qemu/dalga33_arm_masaustu_kahin.py	tests/qemu/dalga33_arm_masaustu_kahin.py:112	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga33_arm_masaustu_kahin.py	tests/qemu/dalga33_arm_masaustu_kahin.py:117	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga33_bicim_kahin.py	tests/qemu/dalga33_bicim_kahin.py:75	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga33_sifreli_fat_kahin.py	tests/qemu/dalga33_sifreli_fat_kahin.py:53	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga34_arm_http_kahin.py	tests/qemu/dalga34_arm_http_kahin.py:77	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
@@ -1005,7 +1010,7 @@ tests/qemu/dalga48_arm_kilit.py	tests/qemu/dalga48_arm_kilit.py:14	fark kâhini	
 tests/qemu/dalga48_http_ps2.py	tests/qemu/dalga48_http_ps2.py:87	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga48_yuk.py	tests/qemu/dalga48_yuk.py:85	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga49_yuk_test.py	tests/qemu/dalga49_yuk_test.py:93	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
-tests/qemu/dalga51_arm.py	tests/qemu/dalga51_arm.py:159	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
+tests/qemu/dalga51_arm.py	tests/qemu/dalga51_arm.py:160	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga52_kemgu_kahin.py	tests/qemu/dalga52_kemgu_kahin.py:135	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga53_llvm.py	tests/qemu/dalga53_llvm.py:129	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır
 tests/qemu/dalga54_arm.py	tests/qemu/dalga54_arm.py:38	fark kâhini	C çıktısını sabitle, adayı altın tabloyla karşılaştır

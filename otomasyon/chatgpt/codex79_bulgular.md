@@ -46,6 +46,35 @@ Yabancı ikililer çalıştırılmadı. Doğrulama girdisindeki karma güvenilen
 
 Doğrudan kullanım, birim sınaması veya ilgili betiğe başvuru sayıldı. Kök ve sürücü makefile'ları birlikte okunur. Bağımlılıkların bütün üst hedefleri tekrar sayılmaz. Kayıtlar hedef ya da betik başına bir satırdır. Tür ve geçiş önerisi statik sınıflandırmadır. Çalışma zamanında oluşturulan yolları bütünüyle belirleyemez.
 
-- Metin taraması 762 hedef, make -pn 800 hedef, kesişim 752, birleşim 810. Betik ve C test kaynağı 239, toplam 1.049 kayıt. Yeniden üretim bayt bayt aynı.
+- Metin taraması 766 hedef, make -pn 804 hedef, kesişim 756, birleşim 814. Betik ve C test kaynağı 240, toplam 1.054 kayıt. Yeniden üretim bayt bayt aynı.
 - Yalnız make tarafındaki 48 hedef açılmış bölüm ve tur adları. Yalnız metin tarafındaki 10 kayıt üç desen, all, test, build/kemgu, build/test_lexer, _dalga61-ek, _dalga61-qemu ve dalga44-intel-onkosul. Bunlar tarife göre filtrelenmeyen önkoşul satırlarını ve nesne listelerini de içerir.
-- 64 birim testi, 772 fark kâhini, 208 üretim aracı, 5 yalnız ad. C ile self birlikte anıldığında fark kâhini sınıfı iki bağımsız koşuyu da kapsar.
+- 64 birim testi, 777 fark kâhini, 208 üretim aracı, 5 yalnız ad. C ile self birlikte anıldığında fark kâhini sınıfı iki bağımsız koşuyu da kapsar.
+
+## Claude için tekrar
+
+Komutları depo kökünde çalıştırın. KEMGU'nun eksik modlarında karşılaştırma komutlarının kırmızı olması beklenir.
+
+```sh
+make -j8 build/kemgu build/codegen
+make calistir_lsp_kahin calistir_rt_kahin calistir_cli_kahin calistir_altin_denetim calistir_tohum_prova
+python3 -B tools/lsp/kos.py --derleyici build/codegen
+python3 -B tools/lsp/istemci.py --derleyici build/kemgu test/lsp_korpus/tani_utf16.json
+python3 -B tests/derleyici/rt_kahin.py --derleyici build/codegen --self
+python3 -B tests/derleyici/cli_kahin.py --derleyici build/kemgu --aday build/codegen
+set -- test/lex_korpus test/parse_korpus test/check_korpus test/cg_korpus test/rt_korpus test/cli_korpus test/moduller
+python3 -B tools/altin/uret.py --derleyici build/kemgu --tablo build/altin.tsv "$@"
+python3 -B tools/altin/denetle.py --derleyici build/codegen --referans build/kemgu --tablo build/altin.tsv "$@"
+tools/tohum/uret.sh
+tools/tohum/dogrula.sh build/tohum/codegen.aarch64-unknown-linux-gnu.ll d5bbfacb252d9c80a96a69bd699fd7166e2e3b5cd944402aaaf18f84b95a003c
+python3 -B tools/tohum/envanter.py --cikti build/c_bagimlilik.tsv
+```
+
+Örnekteki karma bu ölçümün AArch64 Linux tohumu içindir. Tam korpusun son C sürümüyle dondurulması ve tohumun yayımlanması Claude'a bırakıldı.
+
+## Önerilen LOOP metni
+
+H1 a/b/c/e için beş kapı eklendi. C'nin LSP davranışı ve RT tanıları donduruldu. Komut satırının bilinen farkları alan ve içerik bazında izleniyor. Altın tablo üretimi ve src olmadan tohum sabit noktası doğrulandı. Açık işler C79 bulguları, KEMGU modlarının tamamlanması, son C arşivi ve nihai dondurma.
+
+## 1.0 sonrası
+
+Ek kapsam önerisi yok.
