@@ -42,6 +42,21 @@ class Kapi(unittest.TestCase):
             self.assertIn(s, ozet)
             self.assertIn('yasak=1', self.dene(seri(ORTAK+(s,)), 1, '--qemu'))
 
+    def test_fark(self):
+        with TemporaryDirectory(dir=KOK/'build') as tmp:
+            eski, yeni = KOK/tmp/'eski', KOK/tmp/'yeni'
+            eski.write_bytes(sol(seri(G6+ORTAK+('önce', 'önce'))))
+            yeni.write_bytes(seri(ORTAK+G6+('sonra', 'sonra')))
+            r = kos('kapi_denetle.py', yeni, '--onceki', eski)
+            self.assertEqual(r.returncode, 0, r)
+            self.assertEqual(r.stdout.splitlines()[:4],
+                             ['yeni=1', "yeni 'sonra'", 'kaybolan=1', "kaybolan 'önce'"])
+            yeni.write_bytes(seri(ORTAK+G6+('PANIK: deneme',)))
+            r = kos('kapi_denetle.py', yeni, '--onceki', yeni)
+            self.assertEqual(r.returncode, 1, r)
+            self.assertIn('yeni=0\nkaybolan=0\n', r.stdout)
+            self.assertIn('yasak=1', r.stdout)
+
     def test_bozuk(self):
         self.assertIn('eksik=8', self.dene(b'', 1))
         self.dene(b'{"yon":"al"}\n', 2)

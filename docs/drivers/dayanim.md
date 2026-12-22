@@ -89,3 +89,11 @@ veya okuma sorunu için 2'dir.
 Kâhin, konukta HID seçiminin önce kalkmasını ve sonra geri gelmesini
 bekler. Arada seri komut, sonrasında yalnız USB tuşlarıyla `echo usb`
 çalışır. TCP istemcisi bu sırada bağlantı doğrulamayı sürdürür.
+
+## Günlükler arasındaki fark
+
+`python3 tools/g6/kapi_denetle.py yeni --onceki eski` ile aynı tür
+açılışları karşılaştırın. Yeni ve kaybolan satırlar ayrı listelenir.
+Satır sırası, tekrar sayısı, boş satırlar ve SOL kayıt zamanları
+karşılaştırmayı etkilemez. Konuğun kendi zaman damgaları satırın
+parçasıdır. Çıkış kodunu güncel kaydın kapı sonucu belirler.

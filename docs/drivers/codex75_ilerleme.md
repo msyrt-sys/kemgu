@@ -124,3 +124,12 @@ başındaydı. Önünde fazladan satır sonu istemeden tam satırı arıyorum.
 C 161 ve self 135 bağlantı, ikisi de 32 tur, taban eğimi 0.
 Mutasyon denetiminde aynı porta USB disk takıldığında beklenen
 klavye yerine sınıf 8 görüldü ve kapı reddetti.
+
+Seçici ek1 · 31d9495a · 3 kapı · rc=0.
+
+## Ek 2 · Önceki G6 günlüğüyle karşılaştırma
+
+Ham ve SOL kayıtlarının boş olmayan alınan satırları karşılaştırılıyor.
+Yinelenen satır ve sıralama fark sayılmıyor. Önceki kayıtta da olan
+panik yine reddediliyor. Beş kapı testi geçti. Mutasyon denetiminde
+yeni satırlar için farkın yönü ters çevrilince test_fark kırmızı.

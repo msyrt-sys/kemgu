@@ -52,13 +52,29 @@ def denetle(veri, qemu=False):
     return Rapor(list(eksik), yasak, len(tumu)-len(etkin))
 
 
+def fark_yaz(onceki, guncel):
+    # Zaman damgaları ve gönderilen komutlar SOL taşıyıcısına aittir.
+    # Satır sırasının değişmesi ya da aynı satırın tekrarı fark sayılmaz.
+    def satir_kumesi(yol):
+        return {s.rstrip(b'\r\n') for s in satirlar(yol) if s.strip()}
+
+    eski, yeni = satir_kumesi(onceki), satir_kumesi(guncel)
+    for ad, fark in (('yeni', yeni-eski), ('kaybolan', eski-yeni)):
+        print(f'{ad}={len(fark)}')
+        for satir in sorted(fark):
+            print(ad, repr(satir.decode('utf-8', errors='backslashreplace')))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('gunluk', type=Path)
+    p.add_argument('--onceki', type=Path, help='önceki kayda göre yeni ve kaybolan satırları yaz')
     p.add_argument('--qemu', action='store_true', help='yalnız ortak kuralları uygula')
     a = p.parse_args()
     try:
         rapor = denetle(satirlar(a.gunluk), a.qemu)
+        if a.onceki:
+            fark_yaz(a.onceki, a.gunluk)
     except (OSError, ValueError, re.error) as hata:
         p.exit(2, f'Günlük veya kural okunamadı: {hata}\n')
     print(rapor.ozet())
