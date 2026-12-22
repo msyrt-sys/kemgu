@@ -1,0 +1,156 @@
+diff --git a/runtime/mimari/arm64/kem_surec_hw.kem b/runtime/mimari/arm64/kem_surec_hw.kem
+index 78e04183..6fe7942a 100644
+--- a/runtime/mimari/arm64/kem_surec_hw.kem
++++ b/runtime/mimari/arm64/kem_surec_hw.kem
+@@ -62,7 +62,8 @@ add $0, $0, :lo12:__user_end"# çıktı("=r",&v) } }
+     kg_yaz64(l1+8,l2+3); kg_yaz64(l2+16*8,l3+3);
+     kg_yaz64(r+8,tt); kg_yaz64(r+64,pid); kg_yaz64(r+144,d); eğer değil afd_kur(r) { ver yanlış; }
+     değişken kod_son: tam64 = kap_kod_sonu();
+-    eğer giris < KG_USER_MIN veya giris >= kod_son veya kod_son > KAP_OZEL { ver yanlış; }
++    // Özel alanın ilk sayfasının altı yığın taşması için eşlenmeden kalır.
++    eğer giris < KG_USER_MIN veya giris >= kod_son veya kod_son > KAP_OZEL-4096 { ver yanlış; }
+     i=KG_USER_MIN;
+     iken i < kod_son {
+         kg_yaz64(l3+((i-KG_USER_MIN)/4096)*8,i+KMMU_S_KOD+2048); i=i+4096;
+diff --git a/runtime/mimari/x86_64/kem_surec_hw.kem b/runtime/mimari/x86_64/kem_surec_hw.kem
+index 9641f4c0..b6c6f1b0 100644
+--- a/runtime/mimari/x86_64/kem_surec_hw.kem
++++ b/runtime/mimari/x86_64/kem_surec_hw.kem
+@@ -309,6 +309,8 @@ movq %r11, %cr0"# çıktı("=r", &cr0) bozulan("~{r11}") bozulan("~{cc}") bozula
+ 
+ işlev kxs_segmentler(e: Elf64,yer: KxsYer) -> mantıksal {
+     eğer e.tur != 2 veya e.makine != 62 { ver yanlış; }
++    // Yığının hemen altındaki bir sayfa her kullanıcı yerleşiminde boş kalır.
++    eğer yer.heap_son > yer.yigin - 4096 { ver yanlış; }
+     değişken giris: mantıksal = yanlış;
+     için s: e.yuklemeler {
+         eğer s.bellek_boyu > 0 {
+diff --git a/test/kullanici/surecden.kem b/test/kullanici/surecden.kem
+index f9a2dc3a..473a4193 100644
+--- a/test/kullanici/surecden.kem
++++ b/test/kullanici/surecden.kem
+@@ -34,6 +34,12 @@ işlev fd_ebeveyn(yol: metin,p: tam64) -> tam64 { güvensiz {
+     eğer sis_yaz(1,p,(n olarak tam64)+1)!=(n olarak tam64)+1 { ver 68; }
+     ver 0;
+ } }
++çıplak işlev surec_yigin_yokla(taban: tam64) {
++    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"movq %rsp, %r11
++movq $0, %rsp
++pushq $$1
++movq %r11, %rsp"# girdi("r",taban) bozulan("~{r11}") bozulan("~{memory}") } }
++}
+ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+     güvensiz {
+         değişken benim: tam64 = sis_pid();
+@@ -46,6 +52,8 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+                 ver fd_ebeveyn(sis_argv(argv,0),p);
+             }
+             eğer kag_esit(kip,"uzun-uyku") { ver sis_uyu(60000); }
++            eğer kag_esit(kip,"yigin-sinir") { surec_yigin_yokla(1425014800); ver 0; }
++            eğer kag_esit(kip,"yigin-asim") { surec_yigin_yokla(1425014784); ver 1; }
+             surec_nobet=benim;
+             değişken sure: tam64 = 40;
+             eğer benim <= 9 { sure=1200; }
+diff --git a/tests/drivers/uygulama/ps_qmp.py b/tests/drivers/uygulama/ps_qmp.py
+index a195b44a..c977f79e 100644
+--- a/tests/drivers/uygulama/ps_qmp.py
++++ b/tests/drivers/uygulama/ps_qmp.py
+@@ -10,6 +10,8 @@ from dalga12_kahin import boot
+ from surec_imaj import imajlar
+ from surec_kahin import SurecConsole
+ 
++YIGIN_TABANI = 0x54f00000
++
+ 
+ def kos(w):
+     usb, nvme, sata = imajlar(w, {ad: (w / ad).read_bytes() for ad in ('hesap.elf','surecden.elf')})
+@@ -48,6 +50,12 @@ def kos(w):
+         c.run('baslat surecden uzun-uyku &', b'pid=2\n')
+         uyuyan_bos = c.bos_cerceve()
+         bekle('uyuyan süreç', lambda: kayit(2), lambda r: r[0] == 5, sure=10, surec=p)
++        kayitlar = c.mem(tablo, 8*272)
++        yuva = next(i*272 for i in range(8) if struct.unpack_from('<Q', kayitlar, i*272+168)[0] == 2)
++        cr3 = struct.unpack_from('<Q', kayitlar, yuva+192)[0]
++        pte = cr3+3*4096+((YIGIN_TABANI-0x54200000)//4096-1)*8
++        koruma, ilk_yigin = struct.unpack('<2Q', c.mem(pte,16))
++        assert koruma == 0 and ilk_yigin & 7 == 7, ('x86 yığın koruma PTE', koruma, ilk_yigin)
+         ilk = cevrimler()
+ 
+         def top_sonuc(s):
+@@ -83,6 +91,12 @@ def kos(w):
+         assert kayit() == (0, 0, 0, 0), kayit()
+         c.run('ps')
+         c.run('top', bos_top)
++        c.run('baslat surecden yigin-sinir &', b'pid=3\n')
++        c.run('bekle 3', b'[surecden.elf pid=3 cikis=0]\n')
++        c.run('baslat surecden yigin-asim &', b'pid=4\n')
++        c.run('bekle 4',
++              f'[surecden.elf pid=4 SONLANDIRILDI: #PF adr={YIGIN_TABANI-8:#x} (kullanici)]\n'.encode())
++        c.run('echo yigin sonrasi', b'yigin sonrasi\n')
+         assert c.bos_cerceve() == bos
+         c.shutdown()
+     print(f'PS/QMP PID={pid} durum={durum} dilim={dilim}, bekle sonrasında kayıt boş')
+diff --git a/tests/qemu/ag_arm_derle.py b/tests/qemu/ag_arm_derle.py
+index d5a19510..b4061008 100644
+--- a/tests/qemu/ag_arm_derle.py
++++ b/tests/qemu/ag_arm_derle.py
+@@ -52,6 +52,9 @@ def takim(w):
+     from arm_kabuk_parite import kos as kabuk_kos
+     kabuk_kos(w/'kabuk-c',Path('build/kem_os.img').resolve())
+     kabuk_kos(w/'kabuk-self',imaj)
++    from arm_yigin_kahin import kos as yigin_kos
++    yigin_kos(w/'yigin-c', Path('build/kemgu'))
++    yigin_kos(w/'yigin-self', Path('build/codegen'))
+ 
+ 
+ if __name__=='__main__':
+diff --git a/tests/qemu/arm_deney_derle.py b/tests/qemu/arm_deney_derle.py
+index 6fb6dbb6..f9879a75 100644
+--- a/tests/qemu/arm_deney_derle.py
++++ b/tests/qemu/arm_deney_derle.py
+@@ -3,12 +3,13 @@ from pathlib import Path
+ from ag_arm_derle import derle
+ 
+ 
+-def deney_derle(dizin, ad, kullanici_kodu=""):
++def deney_derle(dizin, ad, kullanici_kodu="", *, derleyici=Path('build/kemgu')):
+     ana = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
+     giris = 'işlev main() -> tam32 {'
+     if ana.count(giris) != 1:
+         raise ValueError('Birleşik ARM çekirdeğinde tek main bekleniyor')
+     deney = Path(__file__).with_name(ad).read_text(encoding='utf-8')
++    dizin.mkdir(parents=True, exist_ok=True)
+     kaynak = dizin / 'deney.kem'
+     kaynak.write_text(ana.replace(giris, 'işlev kas_os_giris() -> tam32 {') + '\n' + kullanici_kodu + '\n' + deney, encoding='utf-8')
+-    return derle(dizin, Path('build/kemgu'), kaynak)
++    return derle(dizin, derleyici, kaynak)
+diff --git a/tests/qemu/arm_yigin_konuk.kem b/tests/qemu/arm_yigin_konuk.kem
+new file mode 100644
+index 00000000..c750b82b
+--- /dev/null
++++ b/tests/qemu/arm_yigin_konuk.kem
+@@ -0,0 +1,24 @@
++çıplak işlev kul_yigin_yokla(pid: tam64, n: tam64) {
++    değişken taban: tam64 = KAP_OZEL;
++    eğer pid == 2 { taban=taban+16; }
++    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x9, sp
++mov sp, $0
++str xzr, [sp, #-16]!
++mov sp, x9"# girdi("r",taban) bozulan("~{x9}") bozulan("~{memory}") } }
++    kul_kap_svc(13,0,0);
++}
++
++çıplak işlev kap_yigin_adr() -> tam64 {
++    değişken a: tam64 = 0;
++    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, kul_yigin_yokla
++add $0, $0, :lo12:kul_yigin_yokla"# çıktı("=r",&a) } }
++    ver a;
++}
++
++işlev main() -> tam32 {
++    kdl_kesme_kur(); kdl_timer_baslat();
++    eğer kas_baslat() != 2 { ver 1; }
++    eğer kap_kos(kap_yigin_adr(),2,1) == 0 { ver 1; }
++    uart_satir("ARM YIGIN SON");
++    ver 0;
++}
