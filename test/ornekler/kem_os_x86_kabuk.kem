@@ -14151,6 +14151,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     hata(e)=>{kabuk_hata(e);}
                     tamam(v)=>{}
                 }
+            } değilse eğer bm_esit(emir,"ekran ozet") {
+                eğer d.uid!=0 veya ksv_masa_ozet()!=0 { kabuk_hata("ekran ozet icin yonetici ve etkin masaustu gerekli"); }
             } değilse eğer bm_esit(emir,"masaustu kapat") {
                 eğer masa_yuva>=0 { güvensiz { ks_masa_kapat=doğru; } }
                 değilse { kabuk_hata("masaustu acik degil"); }

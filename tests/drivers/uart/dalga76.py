@@ -6,8 +6,7 @@ from time import monotonic
 import os
 
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
-from dalga42_masaustu_kahin import cubuk_goruntu
-from dalga33_pencere_kahin import kare
+from masa_piksel import karsilastir, model
 from PIL import Image
 from ovmf_gop_kipi import gop_kipi
 from ramdisk import TEL, oku, paket as ram_paketi
@@ -56,23 +55,6 @@ def paketle(w, c, kip):
     if kip != 'bos':
         print(c, kip, 'ELF ve KEMRAM1', *boyut(d), flush=True)
     return d
-
-
-def ilk_cubuk(gen, yuk):
-    veri = bytearray(cubuk_goruntu(gen, 1, 1, (), 0, False, '00:00:00', duvar=True))
-    # Metin hücreleri ekranın başından itibaren 16 satıra hizalıdır.
-    # 600 yükseklikte yazı çubuğun ilk satırından, 480 ve 768'de +8'den başlar.
-    bas = ((yuk-16)//16)*16-(yuk-24)
-    if bas != 8:
-        for x, n in ((8, len(' KEMGU')*8), (80, len('Terminal 1')*8)):
-            for r in range(24):
-                i = (r*gen+x)*3
-                j = ((8+r-bas)*gen+x)*3
-                if bas <= r < bas+16:
-                    veri[i:i+3*n] = veri[j:j+3*n]
-                else:
-                    veri[i:i+3*n] = veri[(r*gen+x+n)*3:(r*gen+x+n+1)*3]*n
-    return bytes(veri)
 
 
 def ekran(q, d, gen, yuk):
@@ -132,7 +114,8 @@ def olc(w, c, kip):
                 return
             ac = s.komut('masaustu ac')
             assert b'HATA' not in ac, ac[-300:]
-        govde = kare([(1, 64, 64)], 1, (0, 0), {1: ['> ']}, gen=gen, yuk=yuk-24, denetimler=True, duvar=True)
+        beklenen = model(gen, yuk)
+        govde = beklenen[:gen*(yuk-24)*3]
         hazir = f'MASAUSTU HAZIR {gen}x{yuk}\n'.encode()
         s.bekle(hazir, sure=45)
         # Hazır anındaki ilk örnek. Yeniden deneyerek erken bildirimi gizleme.
@@ -142,12 +125,17 @@ def olc(w, c, kip):
         finally:
             q.call('cont')
         assert veri.startswith(govde), 'hazır anında eksik masaüstü'
-        cubuk = ilk_cubuk(gen, yuk)
+        cubuk = beklenen[len(govde):]
         for y in range(24):
             i = y*gen*3
             assert veri[len(govde)+i:len(govde)+i+576] == cubuk[i:i+576], ('çubuk', y)
         print(c, kip, 'ilk kare ve hazır OK', flush=True)
-        assert b'MASAUSTU HAZIR' not in s.komut('echo tek')
+        ilk = s.komut('echo tek')
+        assert b'MASAUSTU HAZIR' not in ilk
+        karsilastir(ilk, veri, beklenen, gen, yuk)
+        ikinci = s.komut('ekran ozet')
+        karsilastir(ikinci, ekran(q, d, gen, yuk), beklenen, gen, yuk)
+        print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
         # Komut kabulü ve sürecin kapanarak konsolu geri vermesi ayrı olaylar.
         assert b'HATA' not in s.komut('masaustu kapat')
         s.bekle(sure=30)

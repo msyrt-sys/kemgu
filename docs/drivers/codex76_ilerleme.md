@@ -57,3 +57,13 @@ Bu yüzden gerçek dikdörtgen döngüsü iki derleyiciyle konakta da koştu.
 her satır adresi doğrulandı. Hedef adımını 12 yapan mutasyon (grep 1)
 C çalıştırmasında rc=1 verdi.
 taban=7457b94d rc=0
+
+## 5 · GOP özeti
+
+GOP’dan satır adımı ve biçimiyle RGB geri okunuyor. Masaüstü istekleri
+ve yönetici kabuğundan ekran ozet için duvar, saat dışındaki çubuk,
+etkin başlık ve içerik örnekleri QMP ve PSF modeliyle eşit.
+Ayrı çekirdeklerde bir piksel sağa kayma çubukta, kullanıcı sürecinin
+gerçek çizim tamponunu kullanma duvarda kırmızı verdi. İlkinde bir
+eşleşme, ikincisinde adres aktarımı ve okuma için birer eşleşme.
+taban=6d386e8d rc=0

@@ -1,3 +1,4 @@
 tests/drivers/uart/dalga76.py	calistir_x86_masaustu_pxe
 test/ornekler/kem_os_x86_vfs_ortak.kem	calistir_x86_masaustu_pxe calistir_bm_x86_surec_abi
 tests/drivers/uart/masa_adim.py	calistir_x86_masaustu_pxe
+tests/drivers/uart/masa_piksel.py	calistir_x86_masaustu_pxe

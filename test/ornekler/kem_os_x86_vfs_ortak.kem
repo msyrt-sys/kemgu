@@ -1662,6 +1662,52 @@ işlev ksv_masa_kisisel(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -
 
 // Masaüstü bildirimleri yalnız etkin grafik sürecinden kabul edilir.
 küresel değişken ksv_hazir_pid: tam64=0;
+// Seri çıktının kaynağı GOP belleğidir. Satır sonu dolgusu özete girmez.
+işlev ksv_bolge_ozet(e: Ekran,ad: metin,x: tam32,y: tam32,g: tam32,h: tam32) {
+    eğer g<=0 veya h<=0 veya x<0 veya y<0 veya x>e.gen-g veya y>e.yuk-h { ver; }
+    değişken b: Dizi<dtam8> = dizi_olustur(g*h*3);
+    değişken r: tam32=0;
+    iken r<h {
+        değişken p: tam64=e.fb+((y+r) olarak tam64)*e.adim+(x olarak tam64)*4;
+        değişken i: tam32=0;
+        iken i<g {
+            değişken renk: tam64=gop_renk(e.bicim,kem_mmio_oku32(p)&16777215);
+            dizi_ekle(b,(((renk>>16)&255) olarak tam32) olarak dtam8);
+            dizi_ekle(b,(((renk>>8)&255) olarak tam32) olarak dtam8);
+            dizi_ekle(b,((renk&255) olarak tam32) olarak dtam8);
+            p=p+4; i=i+1;
+        }
+        r=r+1;
+    }
+    değişken s: metin=kd_tamsayi(kd_tamsayi(metin_birlestir("EKRAN OZET ",ad),x olarak tam64),y olarak tam64);
+    s=kd_tamsayi(kd_tamsayi(s,g olarak tam64),h olarak tam64);
+    bm_yaz(metin_birlestir(metin_birlestir(s," "),ozet_sha256(b)));
+}
+
+küresel değişken ksv_masa_alan: tam64=0;
+işlev ksv_masa_ozet() -> tam64 {
+    güvensiz {
+        eğer ks_masa_pid==0 veya ksv_hazir_pid!=ks_masa_pid veya ksv_ekran_adr==0 { ver -19; }
+        değişken ptr: *KabukEkran=ksv_ekran_adr olarak *KabukEkran;
+        değişken ke: KabukEkran=*ptr;
+        değişken e: Ekran=ke.e;
+        ksv_bolge_ozet(e,"duvar",e.gen-96,16,80,48);
+        ksv_bolge_ozet(e,"cubuk",0,e.yuk-24,80,24);
+        değişken a: tam64=ksv_masa_alan;
+        eğer a!=0 {
+            değişken x: tam32=(a&65535) olarak tam32;
+            değişken y: tam32=((a>>16)&65535) olarak tam32;
+            değişken g: tam32=((a>>32)&65535) olarak tam32;
+            değişken h: tam32=((a>>48)&65535) olarak tam32;
+            eğer g>160 { g=160; }
+            ksv_bolge_ozet(e,"baslik",x,y,g,24);
+            eğer h>56 { h=56; }
+            ksv_bolge_ozet(e,"icerik",x,y+24,g,h-24);
+        }
+        ver 0;
+    }
+}
+
 işlev ksv_masa_hazir() -> tam64 {
     güvensiz {
         eğer kxs_pid!=ks_masa_pid veya ks_masa_pid==0 veya ksv_ekran_adr==0 { ver -13; }
@@ -1676,7 +1722,17 @@ işlev ksv_masa_hazir() -> tam64 {
 }
 
 işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -> tam64 {
-    eğer tur==12 { ver ksv_masa_hazir(); }
+    eğer tur==12 veya tur==13 {
+        güvensiz {
+            eğer kxs_pid!=ks_masa_pid veya ks_masa_pid==0 { ver -13; }
+            ksv_masa_alan=p;
+        }
+        eğer tur==12 {
+            ksv_masa_hazir();
+            ver ksv_masa_ozet();
+        }
+        ver 0;
+    }
     eğer tur==6 veya tur==7 { ver ksv_masa_kisisel(b,tur,p,n); }
     güvensiz {
         eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
