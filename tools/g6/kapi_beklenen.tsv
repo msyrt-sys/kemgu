@@ -1,0 +1,10 @@
+desen	tür	kapsam	açıklama
+^KABUK_HAZIR$	beklenen	her_yer	Kabuk hazır
+klavye yok; seri konsol	beklenen	yalniz_g6	Klavyesiz G6 seri girişi
+port 0 bos\b	beklenen	her_yer	Boş AHCI bağlantısı
+NVME YOL\b	beklenen	her_yer	NVMe kesme yolu
+HDA_ADIM 7 bagli\b	beklenen	yalniz_g6	Ses bağlantısı
+PCI_BAR 251 0 .*yüksek eşlendi UC	beklenen	yalniz_g6	Yüksek PCI bölgesi
+PCI_BAG 251 bağlı	beklenen	yalniz_g6	PCI sürücüsü
+^RAMDISK bagli /mnt/agram yazilabilir$	beklenen	her_yer	PXE RAM diski yazılabilir
+HATA|PANIK:|ISTISNA|İSTİSNA|EFI HATA	yasak	her_yer	Açılış hatası

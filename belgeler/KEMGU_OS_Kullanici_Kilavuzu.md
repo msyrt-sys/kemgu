@@ -805,6 +805,14 @@ alır ve çıkış kodunu toplar. Örnekteki `%3` kapının
 üçüncü işidir. Kendi oturumunuzda `isler` çıktısındaki
 numarayı kullanın.
 
+x86 kabuğunda `dayanim 5` seri hatta beş saniyede bir `DAYANIM` satırı
+yazar. `dayanim dur` yayını keser. Uzun ön plan komutları örneği geciktirebilir.
+`t` açılıştan beri geçen milisaniye, `cekirdek_heap` serbest bloklar çıkarıldıktan
+sonra başlıklar dahil kullanılan bayt, `kullanici_heap` canlı süreçlere eşlenmiş
+toplam heap baytıdır. Bu alan uygulama içindeki boş blokları da içerir.
+`surec` canlı süreçleri, `tcp_acik` etkin yuvaları, `tcp_biten` düzgün kapanan
+bağlantıları sayar. `hata` TCP hata, ret ve veri uyuşmazlığı sayaçlarının toplamıdır.
+
 `ps` süreçleri ve zamanlayıcı dilimlerini listeler. x86
 `top` tek örnek alır ve süreç başına CPU yüzdesini,
 ayrılmış bellek baytlarını ve durumu gösterir. Belleğe
@@ -3904,6 +3912,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `rota` | rota bağlı arayüzleri ve IPv4 yollarını gösterir. rota bak &lt;hedef&gt; en uzun öneki seçer. |
 | `seri` | seri crlf ve seri lf konsol satır sonunu seçer. Konsolda Ctrl+U satırı temizler, Ctrl+C iptal eder, Tab tamamlar. seri USB aygıtını gösterir. seri oku veya seri yaz &lt;metin&gt; USB üzerinden, seri dosya &lt;yol&gt; yerleşik seri konsoldan aktarır. |
 | `fsck` | fsck [--onar] &lt;bağlama noktası&gt; FAT32 zincirlerini denetler ve istenirse sahipsiz kümeleri boşaltır. ext2 boş blok ve inode sayaçlarını salt okunur denetler. |
+| `dayanim` | x86 seri sayacını dayanim <sn> ile başlatın (1–86400 saniye), dayanim dur ile durdurun. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
 | `oldur` | oldur -&lt;sinyal&gt; &lt;pid&gt; kabuk çocuğuna SONLANDIR, DURDUR, SURDUR veya KULLANICI1 gönderir (x86). |
