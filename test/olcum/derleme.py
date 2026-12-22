@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import resource
 import subprocess
 import time
 
@@ -38,6 +39,12 @@ OLCEK_BIRIM = ('5000', '20000')
 C_BELLEK_KATI = 1.25
 
 
+def tepe_rss(komut, dosya):
+    subprocess.run(['/usr/bin/time','-v','-o',str(dosya),*komut],stdout=subprocess.DEVNULL,
+                   env=dict(os.environ,LC_ALL='C'),check=True)
+    return int(re.search(r'Maximum resident set size \(kbytes\): (\d+)',dosya.read_text(encoding='utf-8'))[1])
+
+
 def c_bellek_hatalari(satirlar, kat=C_BELLEK_KATI, birim='kabuk'):
     r={s['derleyici']: s['rss_kib'] for s in satirlar if s['birim']==birim}
     if set(r)!={'kemgu','codegen'}:
@@ -45,6 +52,56 @@ def c_bellek_hatalari(satirlar, kat=C_BELLEK_KATI, birim='kabuk'):
     if r['codegen']>r['kemgu']*kat:
         return [f"{birim} codegen/kemgu bellek {r['codegen']/r['kemgu']:.2f} > {kat}"]
     return []
+
+
+# [D-987] 1.0 H0 süre ölçütleri. Mutlak saniye değil ORAN: aynı koşuda iki süreç DÖNÜŞÜMLÜ ölçülür. Ölçü CPU süresidir
+# (kullanıcı + çekirdek; duvar saati paylaşılan makinede sıra bekleme süresini sayar). Gürültü yalnız EKLER → her ölçünün
+# en küçüğü alınır; sınır aşılırsa en çok SURE_TUR tur daha ölçülüp en küçükler birleştirilir. Gerçek bir yavaşlama tur
+# sayısıyla kaybolmaz, tek seferlik gürültü kaybolur.
+C_SURE_KATI = 1.0        # kabuk: KEMGU ≤ C (C de -O2: build/kemgu_o2)
+SELF_OLCEK_TAVAN = 4.5   # sentetik 20000/5000 satır (doğrusal = 4)
+SURE_TUR, SURE_TEKRAR = 5, 5
+
+
+def cpu_olc(komut):
+    once=resource.getrusage(resource.RUSAGE_CHILDREN)
+    subprocess.run(komut,stdout=subprocess.DEVNULL,check=True)
+    sonra=resource.getrusage(resource.RUSAGE_CHILDREN)
+    return sonra.ru_utime+sonra.ru_stime-once.ru_utime-once.ru_stime
+
+
+def oran_olc(pay, payda, tavan, olcer=cpu_olc, tur=SURE_TUR, tekrar=SURE_TEKRAR):
+    """en_kucuk(pay)/en_kucuk(payda); tavanın altına inince ya da tur bitince durur."""
+    a=b=float('inf')
+    for _ in range(tur):
+        for _ in range(tekrar):
+            a=min(a,olcer(pay))
+            b=min(b,olcer(payda))
+        if a<=b*tavan:
+            break
+    return a/b,a,b
+
+
+def _oran_oz_sinama():
+    # Gürültülü ama eşit iki süreç geçer; gerçekten %10 yavaş olan hiçbir turda geçmez.
+    dizi=iter([1.3,1.0,1.2,1.1]+[1.0]*96)
+    assert oran_olc('a','b',1.0,lambda k: next(dizi),5,2)[0]<=1.0
+    assert oran_olc('a','b',1.0,lambda k: 1.1 if k=='a' else 1.0)[0]>1.0
+
+
+def sure_hatalari(kabuk, kucuk, buyuk):
+    hatalar=[]
+    ek=['--mimari','x86_64-none']
+    for kip in ('--llvm','--check'):
+        self_=['build/codegen',kip,*ek]
+        c=['build/kemgu_o2',kip,*ek]
+        for ad,pay,payda,tavan in ((f'kabuk {kip} süre KEMGU/C',self_+[kabuk],c+[kabuk],C_SURE_KATI),
+                                   (f'ölçek {kip} KEMGU 20000/5000',self_+[buyuk],self_+[kucuk],SELF_OLCEK_TAVAN)):
+            oran,a,b=oran_olc(pay,payda,tavan)
+            print(f'{ad}: {oran:.2f} (tavan {tavan}; {a:.3f}/{b:.3f} sn CPU)',flush=True)
+            if oran>tavan:
+                hatalar.append(f'{ad} {oran:.2f} > {tavan}')
+    return hatalar
 
 
 def olcek_hatalari(satirlar, tavan=OLCEK_TAVAN):
@@ -145,6 +202,7 @@ def main():
     kaynaklar['kabuk']=a.cekirdek
     esikler=json.loads(a.esikler.read_text(encoding='utf-8'))
     _olcek_oz_sinama()
+    _oran_oz_sinama()
     satirlar=[]
     hatalar=[]
     uyarilar=[]
@@ -168,13 +226,14 @@ def main():
     # bölge-kapalı işlevde → her modülün Ayr'ı dönüşte serbest (ölçüldü: 190 → 101 MB). Bu ölçüm o
     # serbestliği ayırt eder: modül başına bölge kapanırsa RSS tavanı aşar.
     kc=esikler['kabuk_check']['codegen']['rss_kib']
-    sure=a.dizin/'codegen-kabuk-check.time'
-    subprocess.run(['/usr/bin/time','-v','-o',str(sure),'build/codegen','--check','--mimari','x86_64-none',
-                    str(a.cekirdek)],stdout=subprocess.DEVNULL,env=dict(os.environ,LC_ALL='C'),check=True)
-    krss=int(re.search(r'Maximum resident set size \(kbytes\): (\d+)',sure.read_text(encoding='utf-8'))[1])
+    krss,crss=(tepe_rss([d,'--check','--mimari','x86_64-none',str(a.cekirdek)],a.dizin/f'{Path(d).name}-kabuk-check.time')
+               for d in ('build/codegen','build/kemgu'))
     print(f'kabuk --check codegen rss_kib {krss} (tavan {kc})',flush=True)
     if krss>kc:
         hatalar.append(f'kabuk_check codegen rss_kib {krss} > {kc}')
+    if krss>crss*C_BELLEK_KATI:   # [D-987] H0: `--check` de aynı bellek sınırına tabi
+        hatalar.append(f'kabuk --check codegen/kemgu bellek {krss/crss:.2f} > {C_BELLEK_KATI}')
+    hatalar+=sure_hatalari(str(a.cekirdek),str(kaynaklar['5000']),str(kaynaklar['20000']))
     (a.dizin/'olcum.json').write_text(json.dumps(satirlar,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     metin=tablo(satirlar)
     print(metin,flush=True)

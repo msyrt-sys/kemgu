@@ -154,6 +154,11 @@ all: $(BUILD)/kemgu$(EXE)
 $(BUILD)/kemgu$(EXE): $(OBJS) $(BUILD)/ana.o
 	$(CC) $(CFLAGS) -o $@ $^
 
+# [D-987] 1.0 H0: başarım karşılaştırmasının C tarafı. Üretim ikilisi -O0'dır; KEMGU ikilisi -O2 kurulduğu için
+# süre oranı ancak aynı düzeyde anlamlıdır. Yalnız calistir_derleme_olcum kullanır.
+$(BUILD)/kemgu_o2$(EXE): $(SRCS) $(SRCDIR)/ana.c $(wildcard $(SRCDIR)/*.h) | $(BUILD)
+	$(CC) -w -std=c11 -O2 -o $@ $(SRCS) $(SRCDIR)/ana.c
+
 # === Lexer testi (UCRT64 GCC, ASan'siz — lexer malloc kullanmiyor) ===
 
 $(BUILD)/test_lexer$(EXE): $(OBJS) $(BUILD)/test_lexer.o
@@ -5818,7 +5823,7 @@ calistir_mmio_volatile: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_
 
 .PHONY: calistir_derleme_olcum
 test_tumu: calistir_derleme_olcum
-calistir_derleme_olcum: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_derleme_olcum: $(BUILD)/kemgu$(EXE) $(BUILD)/kemgu_o2$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@bash test/olcum/derleme_harness.sh
 
 .PHONY: calistir_bm_x86_arac16
