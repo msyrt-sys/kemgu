@@ -1,0 +1,40 @@
+// [D-990] G66: `eşleş` metin literal deseni ve tümünü bağlayan kol (`x => ..`).
+// Öncesinde metin skrutinisinde self BÜTÜN `eşleş`i sessizce atlıyordu (`_` kolu dâhil); C derlenmiyordu.
+// `x => ..` bağlaması iki derleyicide de kayıtsızdı. Çıkış 0; aksi hâlde ilk tutmayan sıranın numarası.
+yapı Nokta { x: tam32; y: tam32; }
+çeşit Renk { Kirmizi, Yesil(tam32) }
+işlev uzun(m: metin) -> tam32 { değişken r: tam32 = 0; eşleş m { "a" => { r = 1; } diger => { r = metin_uzunluk(diger); eğer diger == "abc" { r = r + 10; } } } ver r; }
+işlev isaretsiz(n: dtam32) -> tam32 { değişken r: tam32 = 0; eşleş n { 0 => { r = 1; } k => { eğer k > 5 { r = 2; } değilse { r = 3; } } } ver r; }
+işlev top(d: Dizi<metin>) -> tam32 { değişken r: tam32 = 0; eşleş d { e => { r = dizi_boyut(e) + metin_uzunluk(dizi_al(e, 0)); } } ver r; }
+işlev nok(n: Nokta) -> tam32 { değişken r: tam32 = 0; eşleş n { q => { r = q.x * 10 + q.y; } } ver r; }
+işlev ren(c: Renk) -> tam32 { değişken r: tam32 = 0; eşleş c { Renk::Kirmizi => { r = 1; } b => { eşleş b { Renk::Yesil(v) => { r = v; } _ => { r = 99; } } } } ver r; }
+işlev renr(c: &Renk) -> tam32 { değişken r: tam32 = 0; eşleş c { Renk::Kirmizi => { r = 1; } b => { r = 7; } } ver r; }
+işlev kes(x: kesirli64) -> tam32 { değişken r: tam32 = 0; eşleş x { 1.5 => { r = 1; } y => { eğer y > 2.0 { r = 2; } } } ver r; }
+işlev uret() -> metin { ver metin_birlestir("x", "y"); }
+işlev main() -> tam32 {
+    eğer uzun("a") != 1 { ver 1; }
+    eğer uzun(metin_birlestir("ab", "c")) != 13 { ver 2; }
+    eğer uzun("pqrst") != 5 { ver 3; }
+    eğer isaretsiz(0) != 1 { ver 4; }
+    eğer isaretsiz(4000000000) != 2 { ver 5; }
+    eğer isaretsiz(2) != 3 { ver 6; }
+    eğer top(["dört", "b"]) != 7 { ver 7; }
+    değişken nk: Nokta = Nokta { x: 4, y: 2 };
+    eğer nok(nk) != 42 { ver 8; }
+    eğer ren(Renk::Yesil(33)) != 33 { ver 9; }
+    eğer ren(Renk::Kirmizi) != 1 { ver 10; }
+    değişken c: Renk = Renk::Yesil(1);
+    eğer renr(&c) != 7 { ver 11; }
+    eğer kes(1.5) != 1 { ver 12; }
+    eğer kes(3.0) != 2 { ver 13; }
+    değişken r: tam32 = 0;
+    eşleş uret() { "xy" => { r = 5; } _ => { r = 6; } }
+    eğer r != 5 { ver 14; }
+    eşleş uret() { "xz" => { r = 5; } z => { r = metin_uzunluk(z) + 20; } }
+    eğer r != 22 { ver 15; }
+    değişken x: tam32 = 3;
+    eşleş x + 1 { 1 => { r = 0; } x => { r = x; } }
+    eğer r != 4 { ver 16; }
+    eğer x != 3 { ver 17; }
+    ver 0;
+}
