@@ -1676,6 +1676,7 @@ static YapiKayit *yapi_bul(LlvmGen *g, const char *ad, int ad_uz) {
 static int yapi_alan_indeksi(const YapiKayit *y, const char *ad, int ad_uz,
                              const Dugum **out_tip) {
     if (!y || !y->ast) return -1;
+    if (y->ast->tip == DUGUM_CESIT) return -1;   /* cesidin alani yok (`--tip-atla`da cokuyordu) */
     for (int i = 0; i < y->ast->veri.yapi.alan_sayi; i++) {
         const Dugum *a = y->ast->veri.yapi.alanlar[i];
         if (a->veri.alan.ad_uzunluk == ad_uz &&
@@ -2186,6 +2187,7 @@ static int ast_tip_isaretsiz_mi(const Dugum *tip_d) {
 static int dugum_metin_eslesir(const Dugum *a, const Dugum *b) {
     if (a == b) return 1;
     if (a->veri.metin_lit.uzunluk != b->veri.metin_lit.uzunluk) return 0;
+    if (a->veri.metin_lit.uzunluk == 0) return 1;   /* bos dizge: isaretci NULL olabilir */
     return memcmp(a->veri.metin_lit.metin, b->veri.metin_lit.metin,
                   (size_t)a->veri.metin_lit.uzunluk) == 0;
 }
@@ -2302,6 +2304,9 @@ static void ast_taransa_metinleri(LlvmGen *g, const Dugum *d) {
             for (int i = 0; i < d->veri.esles.kol_sayi; i++) {
                 Dugum *kol = d->veri.esles.kollar[i];
                 if (kol && kol->tip == DUGUM_ESLES_KOLU) {
+                    const Dugum *ds = kol->veri.esles_kolu.desen;   /* [D-990] `"a" => ..` */
+                    if (ds && ds->tip == DUGUM_DESEN_LITERAL)
+                        ast_taransa_metinleri(g, ds->veri.desen_literal.deger);
                     ast_taransa_metinleri(g, kol->veri.esles_kolu.govde);
                 }
             }
@@ -8686,6 +8691,7 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
             const Dugum *deger_ast = esles_deger_tip_ast(g, d->veri.esles.deger);
             IfadeSonuc s = ifade_uret(g, d->veri.esles.deger, NULL);
             const char *sty = s.tip ? s.tip : "i32";
+            const IfadeSonuc s_ham = s;   /* [D-990] `x => ..` skrutininin KENDISINE baglanir (deref'siz) */
             /* C3: &Cesit referansı (ptr) üzerinde eşleş — struct'ı yükle
              * (recursive AST: ağaç referansla gezilir). Desenlerden payload
              * çeşit'i çöz; scrutinee ptr ise load %Cesit. */
@@ -8846,17 +8852,29 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                     } else if (desen && desen->tip == DUGUM_DESEN_LITERAL) {
                         IfadeSonuc lit = ifade_uret(g,
                             desen->veri.desen_literal.deger, sty);
-                        int litr = int_donustur(g, lit.reg, lit.tip, sty);
-                        int cr = yeni_reg(g);
-                        fprintf(g->out, "  %%%d = %s %s %%%d, %%%d\n",
-                                cr, cmpop, sty, s.reg, litr);
+                        int cr;
+                        if (lit.metin_mi && strcmp(sty, "ptr") == 0) {
+                            /* [D-990] metin deseni ICERIK karsilastirir (D-449 `==` ile ayni). */
+                            cr = yeni_reg(g);
+                            fprintf(g->out, "  %%%d = call i1 @kdl_metin_esit(ptr %%%d, ptr %%%d)\n",
+                                    cr, s.reg, lit.reg);
+                        } else if (strcmp(sty, "ptr") == 0 || sty[0] == '{' || sty[0] == '%') {
+                            hata(g, "esles: bu tipte literal desen");
+                            cr = yeni_reg(g);
+                            fprintf(g->out, "  %%%d = icmp eq i32 0, 1\n", cr);
+                        } else {
+                            int litr = int_donustur(g, lit.reg, lit.tip, sty);
+                            cr = yeni_reg(g);
+                            fprintf(g->out, "  %%%d = %s %s %%%d, %%%d\n",
+                                    cr, cmpop, sty, s.reg, litr);
+                        }
                         fprintf(g->out,
                                 "  br i1 %%%d, label %%bb%d, label %%bb%d\n",
                                 cr, L_body, L_next);
                     } else {
-                        /* Desteklenmeyen desen (custom ADT vb.): asla eşleşme,
-                         * sonraki teste geç. Govde BB yine de geçerli
-                         * (terminator'lu) IR olarak üretilir; erişilmez. */
+                        /* Desteklenmeyen desen: [D-990] sessizce "asla eşleşmez" sayılmaz → codegen hatası.
+                         * Govde BB yine de geçerli (terminator'lu) IR olarak üretilir. */
+                        hata(g, "esles: desen sekli");
                         fprintf(g->out, "  br label %%bb%d\n", L_next);
                     }
                 }
@@ -8888,6 +8906,42 @@ static int deyim_uret_terminated(LlvmGen *g, const Dugum *d,
                         fprintf(g->out, "  store %s %%%d, ptr %%%d\n",
                                 fir, er, ar);
                         isim_ekle(g, fad, fuz, 0, ar, fir);
+                    }
+                }
+                /* [D-990] `x => ..`: skrutini degeri x'e baglanir. Oncesinde ad KAYITSIZDI ("tanimsiz
+                 * tanimlayici"). Skrutini bir degiskense butun yan kanallari (eleman tipi, isaret,
+                 * metin, kapanis imzasi ..) onun kaydindan kopyalanir. */
+                if (catchall && desen && desen->tip == DUGUM_DESEN_TANIMLAYICI) {
+                    const Dugum *da = d->veri.esles.deger;
+                    const LlvmIsim *kay = da && da->tip == DUGUM_TANIMLAYICI
+                        ? isim_bul(g, da->veri.tanimlayici.metin, da->veri.tanimlayici.uzunluk) : NULL;
+                    const char *bt = s_ham.tip ? s_ham.tip : "i32";
+                    int ar = yeni_reg(g);
+                    fprintf(g->out, "  %%%d = alloca %s\n", ar, bt);
+                    fprintf(g->out, "  store %s %%%d, ptr %%%d\n", bt, s_ham.reg, ar);
+                    size_t bl = strlen(bt);
+                    char *btk = (char *)arena_ayir(g->arena, bl + 1);
+                    if (btk) {
+                        memcpy(btk, bt, bl + 1);
+                        isim_ekle(g, desen->veri.desen_tanimlayici.ad,
+                                  desen->veri.desen_tanimlayici.ad_uzunluk, 1, ar, btk);
+                        LlvmIsim *y = g->isimler;
+                        if (kay) {
+                            LlvmIsim yeni = *kay;
+                            yeni.ad = y->ad; yeni.ad_uz = y->ad_uz;
+                            yeni.kategori = 1; yeni.reg_no = ar; yeni.llvm_tip = btk;
+                            yeni.sonraki = y->sonraki;
+                            *y = yeni;
+                        } else {
+                            y->isaretsiz = s_ham.isaretsiz;
+                            y->metin_mi = s_ham.metin_mi;
+                            y->tip_ast = deger_ast;
+                            if (deger_ast && deger_ast->tip == DUGUM_TIP_DIZI) {
+                                y->eleman_tip_ast = deger_ast->veri.tip_dizi.eleman_tip;
+                                y->eleman_llvm_tip = ast_tip_to_ir(g, y->eleman_tip_ast);
+                                y->dinamik_dizi_mi = 1;
+                            }
+                        }
                     }
                 }
                 /* C2.5: ctor payload'ını çıkar + bağlı değişkene ata

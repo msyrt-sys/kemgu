@@ -331,6 +331,36 @@ static void t_ekle(Tampon *t, const char *s, size_t n) {
 }
 static void t_yaz(Tampon *t, const char *s) { t_ekle(t, s, strlen(s)); }
 
+/* [D-989] G65: arayuzdeki metin degeri satir/sekme bicimi icin KACISLIDIR (metin_yaz), KEMGU dizgesinde ise
+ * kacis YOKTUR. Alani oldugu gibi kaynaga yazmak her `\` ve `"` onune bir `\` sizdiriyordu (olculdu: 7 baytlik
+ * sabit arayuzden 9 bayt okundu). Kacislari coz, ham dizge olarak yaz (tirnak ve satir sonu tasiyabilir). */
+static void t_metin_alani(Tampon *t, const char *s) {
+    size_t n = strlen(s);
+    if (n < 2 || s[0] != '"' || s[n - 1] != '"') { t_yaz(t, s); return; }
+    int diyez = 1;   /* icerikte `"` ardindaki en uzun `#` dizisinden bir fazla */
+    for (size_t i = 1; i + 1 < n; i++) {
+        if (s[i] != '"') continue;
+        int k = 0;
+        while (s[i + 1 + (size_t)k] == '#') k++;
+        if (k + 1 > diyez) diyez = k + 1;
+    }
+    t_yaz(t, "r");
+    for (int i = 0; i < diyez; i++) t_yaz(t, "#");
+    t_yaz(t, "\"");
+    for (size_t i = 1; i + 1 < n; i++) {
+        char c = s[i];
+        if (c == '\\' && i + 2 < n) {
+            c = s[++i];
+            if (c == 't') c = '\t';
+            else if (c == 'n') c = '\n';
+            else if (c == 'r') c = '\r';
+        }
+        t_ekle(t, &c, 1);
+    }
+    t_yaz(t, "\"");
+    for (int i = 0; i < diyez; i++) t_yaz(t, "#");
+}
+
 #define AYRAYUZ_ALAN_AZAMI 64
 
 /* Satırı sekmeden böl (yerinde); alan sayısı döner. */
@@ -422,7 +452,7 @@ char *arayuz_kaynaga(const char *arayuz) {
             } else if (strcmp(tur, "SABIT") == 0 && n == 4) {
                 if (strcmp(alan[3], "?") == 0) { ok = 0; break; }
                 t_yaz(&t, "genel sabit "); t_yaz(&t, alan[1]); t_yaz(&t, ": ");
-                t_yaz(&t, alan[2]); t_yaz(&t, " = "); t_yaz(&t, alan[3]); t_yaz(&t, ";\n");
+                t_yaz(&t, alan[2]); t_yaz(&t, " = "); t_metin_alani(&t, alan[3]); t_yaz(&t, ";\n");
             } else if (strcmp(tur, "YAPI") == 0 && n == 4 && strlen(alan[1]) < sizeof(y.ad)) {
                 memcpy(y.ad, alan[1], strlen(alan[1]) + 1);
                 y.tekkez = strcmp(alan[2], "1") == 0;

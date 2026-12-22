@@ -1003,7 +1003,7 @@
 - [x] G58 [S] ✓ D-976 KAPATILDI (UCUNCU OLCUM, 2026-12-15: `için` ve `iken` dongu bicimleri + negatif girdi, iki derleyici exit 16, IR'da `ashr i8` YOK; sekil cg_korpus/cg_sabitsure_kaydirma_dtam8 ile codegen_diff'e baglandi — geri gelirse kapi kirmizi). C37-002 (Codex dalga 37) YENIDEN URETILEMEDI: `ssh_mpint_kodla`da `dizi_ekle(sonuc, sabitsüre_olustur(((g>>k)&255) olarak dtam8))` (g: tam32, k: [24,16,8,0]) self'te `ashr i8` + kaydirma paniği (134) bildirildi. D-951 agacinda tek dosya ve iki dosyali modul (`genel işlev`) sekilleri iki derleyicide de dogru (43). Codex'in kendi commit mesaji da kucuk denemenin dogru calistigini yaziyor; ozgun bicim kodda duzeltildigi icin kayip. Ulasilabilirligi olculmeden kapatilmamali.
 - [x] G59 [S] (KAPANDI D-951, ölçüldü: yalnız alan dalı geri alınınca kusur döner) C37-003 (Codex dalga 37): self derleyicinin AES-CTR sayac artisinda bayttan 32 bite genisletilen deger `255` ile maskelenmeden Paramiko `Mismatched MAC` verdi. Kucuk ornek yok. D-951 (genis/dar eleman isaretsizligi) ile ayni sinif olabilir — once kc37 dalindaki maskesiz bicimi geri koyup olc.
 - [x] G60 [M] (KAPANDI D-952) C37-006 (Codex dalga 37): yalniz TAM x86 SSH derleme biriminde `değişken sayac: *tam32=(bolge+8) olarak *tam32; adet=*sayac;` self `load volatile %SshTerminal` uretti (C `i32`) → LLVM-RED. Kucuk probe'da iki derleyici de i32. Supheli: `cg_var_pointee_bul` ad aramasi buyuk birimde baska bir `sayac` kaydini buluyor (kapsam sinirlari). Tekrar: Codex notundaki gibi ilk bicimi SSH ELF birimine geri koyup tests/qemu/surec_elf.py.
-- [ ] G64 [S] (D-987, H2) ham dizge `r"..."` / `r#"..."#` ifadede P010 (iki derleyici); sozcuk olarak var, yalniz asm kabul eder.
+- [x] G64 [S] ✓ D-989 (D-987, H2) ham dizge `r"..."` / `r#"..."#` ifadede P010 (iki derleyici); sozcuk olarak var, yalniz asm kabul eder.
       Ya ifadeye al ya belgeden cikar.
 - [x] G63 [M] ✓ D-988 (T046) (D-987, H3 SESSIZ YANLIS, iki derleyici) ayni modul yolu iki ayri dosyaya cozulunce ilk yuklenen sessizce kazanir:
       `alt/uc.kem`in `kullan ikiz`i kokte `kullan ikiz` varsa kok dosyayi baglar (`uc::uc()` 21 yerine 3). Oneri: HATA.
@@ -5676,3 +5676,12 @@
   (iki derleyici; konum: çakışan `kullan`). Yol yazımı farklı ama İÇERİK eşitse aynı modül sayılır. Arayüzden okunan modül
   karşılaştırılmaz. Fikstürler: `ana_d988_iki_dosya_hata` (T046) · `ana_d988_es` (içerik eşit, 50) · `ana_d988_alt` (21).
   Yükleme sırası C'de enine, self'te derinliğine: ikiden çok ithalatta T046 KONUMU ayrışabilir, ret ayrışmaz.
+- 2026-12-22 D-989: G64 + G65 (H2/H3). G64: ham dizge `r"..."` / `r#"..."#` ifadede, `sabit`te ve `eşleş` deseninde metin
+  değeridir (iki derleyicide P010 veriyordu). G65 (SESSİZ YANLIŞ, iki derleyici): `genel sabit S: metin` arayüzden (`.kemi`)
+  okununca `\` ve `"` önüne fazladan `\` sızıyor, sekme/satır sonu harf olarak geliyordu (7 bayt → 9); okuyucu kaçışı çözüp
+  ham dizge yazar. Fikstür `cg_ham_metin`, `ana_d989_sabit` (`calistir_birim` kaynak ↔ arayüz çıktısını karşılaştırır).
+- 2026-12-22 D-990: G66 (H3, SESSİZ YANLIŞ). `eşleş m { "ab" => .. _ => .. }` (m: metin): self BÜTÜN `eşleş`i atlıyordu, `_`
+  kolu da koşmuyordu; C derlenmiyordu. `x => ..` (tümünü bağlayan kol) iki derleyicide de adı kaydetmiyordu. Şimdi metin
+  deseni içerik karşılaştırır, `x` skrutininin kendisine bağlanır (işaretsizlik, metin, eleman tipi korunur). İki derleyicide
+  desteklenmeyen `eşleş` şekli artık sessiz atlama değil codegen hatasıdır. Fikstür `cg_esles_deger` (17 denetim).
+  YAN: `--tip-atla`da çeşide alan erişimi C'yi rastgele çökertiyordu (`yapi_alan_indeksi` birlik karışması) → düzeltildi.
