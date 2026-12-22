@@ -46,3 +46,39 @@ calistir_kapi_yuzey, calistir_kapi_secici ve calistir_dil_tanimi geçti.
 Sekiz kapı testi ve 148 derleyici doğrulaması. İki --token çıktısı,
 EBNF ikili işleç zinciri, öncelik tablosu ve iki derleyicinin sayısal
 öncelikleri eşleşti. İstisna yok. Uyumluluk sözü taslaktır.
+
+## Son tam takım
+
+D · 22.59–23.43 TSİ. d2029dbc üzerinde git fetch origin main ve
+git merge origin/main başarılı. 98898afc zaten ata. Temizlikte eşleşen
+geçici dizin ve __pycache__ sayısı 0. Görev commit'i 1b4e48dd'den
+sonraki 16 yol kapsamda. Makefile yalnız bir include ekliyor.
+Görev dosyası değişmedi.
+
+- 23.00.08–23.43.19, tek koşum ~/kemgu-bin/make -j10 --output-sync=target
+  test_tumu_olcum. Kilit hemen alındı. rc 2, duvar 43 dk 09 sn.
+  build/kapilar.tsv 311 kayıt, 286 başarılı, 6 hata, 19 şemsiye.
+- calistir_dil_tanimi 14,743 sn, rc 0. Sekiz kapı testi, 37 kural,
+  iki derleyicide 148 doğrulama. İstisna ve atlama yok.
+- Günlükte büyük harfle ATLANDI 18 satır. 5 düşük RAM testi, 12 artımlı
+  derleme sayacı, 1 Lean açıklaması. Ayrıca bir unittest skipped=1.
+  Küçük harfli eşleşmeler dahil atlama ifadesi 46 satırda geçti.
+  Disk denetimi sekiz yeni geçici dizin bildirdi. Hata günlükleri
+  build altında korundu.
+
+| Hedef | İlk koşumda görülen hata |
+|---|---|
+| calistir_bm_x86_disk | C turu tuş k tüketimi için 8 sn doldu. KEMGU turu rc 0. |
+| calistir_bm_x86_ps2_irq_c | UEFI cat /kaydir.txt görüntüsü 5 sn. |
+| calistir_bm_x86_ps2_irq_self | UEFI cat /merhaba.txt görüntüsü 5 sn. |
+| calistir_kem_os_arm_ag | ARM IR panik28 süreci 5 sn. |
+| calistir_bm_x86_cok_surec_cocuk_bolum_self_1 | S5 kapanışında 5 sn doldu. |
+| calistir_bm_x86_surec | USB konuk zaman aşımı. |
+
+Bunlar ilk koşumun sonucudur. Kaynak, test veya eşik değiştirilmedi.
+
+D seçici doğrulaması make test_secili TABAN=d2029dbc rc 0, 427 sn,
+iki BELGE15 turu, atlama yok. MOD-003 → MOD-013 ve T041 satırı 4 → 3
+değişiklikleri ayrı ayrı reddedildi. Geri yüklemede kök dil ve kayıt
+kapıları geçti. Altı hatalı hedefin -j2 ile ayrı tekrarı 23.43.38'de
+başladı. Taslak PR kullanıcı talimatıyla ek havuzun ardından açılır.
