@@ -25635,11 +25635,28 @@ işlev bagimlilik_yaz(p: &değişken Ayr, giris: metin) -> tam32 {
     }
     ver rc;
 }
+// [D-1008] Kullanım metni stderr'e (C aynası): `--llvm | clang` boru hattı onu IR sanmasın.
+işlev kip_mi(a: metin) -> mantıksal {
+    ver metin_esit(a, "--llvm") veya metin_esit(a, "--check") veya metin_esit(a, "--checkdump") veya metin_esit(a, "--token")
+      veya metin_esit(a, "--parse") veya metin_esit(a, "--ast") veya metin_esit(a, "--arayuz") veya metin_esit(a, "--bagimliliklar");
+}
+işlev kullanim_yaz() -> tam32 {
+    yazdir_hata("Kullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)");
+    yazdir_hata("  --check       tip denetimi, okunur tanilar, hata varsa cikis 1");
+    yazdir_hata("  --llvm        LLVM IR (varsayilan kip)");
+    yazdir_hata("  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0");
+    yazdir_hata("  --token --parse --ast   ara gosterimler");
+    yazdir_hata("  --arayuz      modul arayuzu (genel ogelerin imzalari)");
+    yazdir_hata("  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)");
+    yazdir_hata("  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme");
+    yazdir_hata("  --tahliye  --tahliye-uret   bolge tahliyesi yuruyuculeri");
+    yazdir_hata("  --mimari arm64|x86_64|x86_64-none");
+    yazdir_hata("  --tip-atla    tip hatalarina ragmen IR uret");
+    yazdir_hata("  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)");
+    yazdir_hata("  --help, -h    bu yardim");
+    ver 0;
+}
 işlev main() -> tam32 {
-    eğer arg_sayi() < 2 {
-        yaz_str("kullanim: kemgu [--token|--parse|--check|--checkdump|--llvm|--arayuz|--bagimliliklar] <kaynak.kem>"); yb(10);
-        ver 1;
-    }
     // D-418: `--mimari <M>` bayrağı. Öncesinde SIRALI ayrıştırma vardı
     // (`arg_al(1)`=mod, `arg_al(2)`=yol) ve `--llvm --mimari aarch64 dosya.kem`
     // çağrısında `aarch64` DOSYA YOLU sanılıyordu → boş girdi, yalnız başlık
@@ -25678,7 +25695,7 @@ işlev main() -> tam32 {
         değişken a: metin = arg_al(ai);
         eğer metin_esit(a, "--mimari") {
             eğer ai + 1 >= arg_sayi() {
-                yaz_str("--mimari: mimari argumani gerekli (arm64|x86_64|x86_64-none)"); yb(10);
+                yazdir_hata("--mimari: mimari argumani gerekli (arm64|x86_64|x86_64-none)");
                 ver 2;
             }
             değişken mv: metin = arg_al(ai + 1);
@@ -25695,7 +25712,7 @@ işlev main() -> tam32 {
                         mim = "x86_64"; trp = "x86_64-unknown-none-elf";
                     }
                     değilse {
-                        yaz_str("--mimari: bilinmeyen mimari (arm64|x86_64|x86_64-none)"); yb(10);
+                        yazdir_hata(metin_birlestir(metin_birlestir("--mimari: bilinmeyen mimari '", mv), "' (arm64|x86_64|x86_64-none)"));
                         ver 2;
                     }
                 }
@@ -25708,24 +25725,40 @@ işlev main() -> tam32 {
             değilse eğer metin_esit(a, "--tahliye-uret") { tahliye = 1; ai = ai + 1; }   // [D-832]
             değilse eğer metin_esit(a, "--tahliye") { tahliye = 1; tahliye_bolge = 1; ai = ai + 1; }   // [D-833]
             değilse eğer metin_esit(a, "--arayuz-dizini") {   // [D-824]
-                eğer ai + 1 >= arg_sayi() { yaz_str("--arayuz-dizini: dizin gerekli"); yb(10); ver 2; }
+                eğer ai + 1 >= arg_sayi() { yazdir_hata("--arayuz-dizini: dizin gerekli"); ver 2; }
                 ay_dizin = arg_al(ai + 1); ai = ai + 2;
             }
             değilse eğer metin_esit(a, "--birim-modul") {   // [D-821] C `--birim-modul` aynası
-                eğer ai + 1 >= arg_sayi() { yaz_str("--birim-modul: modul adi gerekli"); yb(10); ver 2; }
+                eğer ai + 1 >= arg_sayi() { yazdir_hata("--birim-modul: modul adi gerekli"); ver 2; }
                 birim = 1; birim_modul = arg_al(ai + 1); ai = ai + 2;
             }
             değilse {
-                eğer bayt(a, 0) == 45 { mod = a; ai = ai + 1; }   // '-' → mod
+                eğer metin_esit(a, "--no-verify") { ai = ai + 1; }   // [D-1008] IR doğrulaması clang/opt'ta
+                değilse eğer metin_esit(a, "--help") veya metin_esit(a, "-h") { kullanim_yaz(); ver 0; }
+                değilse eğer (bayt(a, 0) == 45) ve (metin_uzunluk(a) > 1) {   // '-' → kip
+                    eğer kip_mi(a) == yanlış {   // önce sessizce `--llvm` sayılıyordu
+                        yazdir_hata(metin_birlestir("Bilinmeyen bayrak: ", a));
+                        kullanim_yaz();
+                        ver 2;
+                    }
+                    mod = a; ai = ai + 1;
+                }
                 değilse { yol = a; ai = ai + 1; }
             }
         }
     }
-    eğer metin_esit(yol, "") {
-        yaz_str("kullanim: kemgu [--token|--parse|--check|--checkdump|--llvm|--arayuz|--bagimliliklar] [--mimari M] <kaynak.kem>"); yb(10);
-        ver 1;
+    // [D-1008] Dosya verilmediyse (ya da "-") standart girdi. Açılamayan dosya HATADIR: önce boş kaynak sayılıp
+    // `--check` OK, `--llvm` boş modül veriyordu (çıkış 0).
+    değişken kaynak: metin = "";
+    eğer metin_esit(yol, "") veya metin_esit(yol, "-") { kaynak = dosya_oku("-"); yol = "<stdin>"; }
+    değilse {
+        eğer dosya_var_mi(yol) == yanlış {
+            yazdir_hata(metin_birlestir("Dosya acilamadi: ", yol));
+            yazdir_hata("Kaynak okunamadi");
+            ver 1;
+        }
+        kaynak = dosya_oku(yol);
     }
-    değişken kaynak: metin = dosya_oku(yol);
     // [D-971] G52: `--llvm` yolu ilk ayrıştırmayı (yalnız parse kapısı + `kullan` listesi için) BÖLGE-KAPALI
     // `llvm_tip_kapisi`nda yapar (D-983; önce `llvm_on_gecis`) → o `Ayr` dönüşte toplu serbest. Önce `main`in `p`si birleşik kaynak yeniden
     // ayrıştırıldıktan SONRA da canlıydı (kabuk çekirdeği: tepe RSS'in ~%10'u).

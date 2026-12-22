@@ -50,6 +50,10 @@
 #include <string.h>
 #include <stdlib.h>
 #include <locale.h>      /* [D-457] localeconv() — ondalik ayiracini olcmek icin */
+#ifdef _WIN32
+#include <fcntl.h>       /* [D-1008] _O_BINARY — standart akis ikili kipte */
+#include <io.h>          /* _setmode */
+#endif
 #include "kdl_bolge.h"   /* V2-F4.1: bölge (region) arena allokatörü (F4.0/D-099) */
 
 /* === V2-F4.1 (D-100): sızan tahsisleri global bölgeye yönlendir ===
@@ -1889,9 +1893,21 @@ static FILE *kdl_fopen_utf8(const char *yol, const char *kip) {
 #endif
 }
 
+/* [D-1008] "-" adi standart akistir: okumada stdin, yazma/eklemede stdout; ikisi de IKILI kipte. Kapatma akisi
+ * KAPATMAZ (stdout bosaltilir), ayni akis yeniden acilabilir. "-" adli gercek dosya icin "./-". */
+static int kdl_standart_akis_mi(const void *f) { return f == (const void *)stdin || f == (const void *)stdout; }
+static FILE *kdl_standart_akis(int yazma) {
+    FILE *f = yazma ? stdout : stdin;
+#ifdef _WIN32
+    _setmode(_fileno(f), _O_BINARY);
+#endif
+    return f;
+}
+
 /* Dosya ac: mod stringi "okuma"/"yazma"/"ekleme" (UTF-8 KEMGU) -> "rb"/"wb"/"ab" */
 void *kdl_dosya_ac(const char *yol, const char *mod) {
     if (!yol || !mod) return NULL;
+    if (strcmp(yol, "-") == 0) return (void *)kdl_standart_akis(strcmp(mod, "okuma") != 0);
     const char *c_mod = "rb";
     /* "okuma" 5 byte, "yazma" 5 byte, "ekleme" 6 byte */
     if (strcmp(mod, "yazma") == 0) c_mod = "wb";
@@ -1930,6 +1946,10 @@ int32_t kdl_dosya_yazdir(void *f, const char *s) {
 }
 
 void kdl_dosya_kapat(void *f) {
+    if (kdl_standart_akis_mi(f)) {
+        if (f == (void *)stdout) fflush(stdout);
+        return;
+    }
     if (f) fclose((FILE *)f);
 }
 
@@ -1939,6 +1959,23 @@ int32_t kdl_dosya_bitti_mi(void *f) {
 
 /* Tum dosyayi oku (heap) */
 const char *kdl_dosya_tumu_oku(const char *yol) {
+    if (yol && strcmp(yol, "-") == 0) {   /* [D-1008] stdin sonuna kadar (boyu onceden bilinmez) */
+        FILE *g = kdl_standart_akis(0);
+        size_t kap = 65536, say = 0;
+        char *t = (char *)malloc(kap + 1);
+        while (t) {
+            size_t k = fread(t + say, 1, kap - say, g);
+            say += k;
+            if (k == 0) break;
+            if (say == kap) {
+                char *y = (char *)realloc(t, kap * 2 + 1);
+                if (!y) { free(t); return NULL; }
+                t = y; kap *= 2;
+            }
+        }
+        if (t) t[say] = '\0';
+        return t;
+    }
     FILE *f = kdl_fopen_utf8(yol, "rb");
     if (!f) return NULL;
     fseek(f, 0, SEEK_END);
