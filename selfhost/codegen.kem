@@ -23205,6 +23205,80 @@ işlev llvm_on_coz(kaynak: metin, yol: metin, ay_dizin: metin, sarmallar: Dizi<m
     }
     ver metin_agac_birlestir(parcalar);
 }
+// [D-991] H1: `--bagimliliklar` — geçişli modül listesi `yol<TAB>dosya<TAB>kaynak|arayuz`, C yükleyicisiyle aynı
+// ENİNE sıra ve aynı yol yazımı (dizinsiz giriş dosyasında `./x.kem`). Gövdeler okunmaz; ayrıştırma hatası yine
+// aranır (C yükleyicisi modülü ayrıştırır, hata çıkış 1).
+işlev bag_dosya(dizin: metin, rel: metin, giris: metin) -> metin {
+    değişken dz: metin = dizin;
+    eğer metin_uzunluk(dz) == 0 { dz = "."; }
+    değişken a: metin = metin_birlestir(metin_birlestir(dz, "/"), rel);
+    eğer (metin_esit(a, giris) == yanlış) ve dosya_var_mi(a) { ver a; }
+    eğer (metin_esit(rel, giris) == yanlış) ve dosya_var_mi(rel) { ver rel; }
+    a = metin_birlestir("kütüphane/", rel);
+    eğer (metin_esit(a, giris) == yanlış) ve dosya_var_mi(a) { ver a; }
+    ver "";
+}
+işlev bag_tani(kod: metin, yol: metin) -> tam32 {
+    yazdir_hata(metin_birlestir(metin_birlestir(kod, " "), yol));
+    ver 1;
+}
+işlev bagimlilik_yaz(p: &değişken Ayr, giris: metin) -> tam32 {
+    değişken rc: tam32 = 0;
+    değişken is_yol: Dizi<metin> = kullan_yollari_tara(p);
+    değişken is_diz: Dizi<metin> = [];
+    değişken k: tam32 = 0;
+    iken k < dizi_boyut(is_yol) { dizi_ekle(is_diz, dizin_al(giris)); k = k + 1; }
+    değişken yuk: Dizi<metin> = [];
+    değişken yuk_dosya: Dizi<metin> = [];   // "" = arayüzden (T046 karşılaştırması yok)
+    değişken wi: tam32 = 0;
+    iken wi < dizi_boyut(is_yol) {
+        değişken yol: metin = dizi_al(is_yol, wi);
+        değişken rel: metin = modul_path(yol);
+        değişken dosya: metin = bag_dosya(dizi_al(is_diz, wi), rel, giris);
+        wi = wi + 1;
+        değişken z: tam32 = 0;
+        iken (z < dizi_boyut(yuk)) ve (metin_esit(dizi_al(yuk, z), yol) == yanlış) { z = z + 1; }
+        eğer z < dizi_boyut(yuk) {
+            değişken od: metin = dizi_al(yuk_dosya, z);
+            eğer (metin_uzunluk(od) > 0) ve (metin_uzunluk(dosya) > 0) ve (metin_esit(od, dosya) == yanlış) {
+                eğer metin_esit(dosya_oku(od), dosya_oku(dosya)) == yanlış { rc = bag_tani("T046", yol); }
+            }
+        } değilse {
+            değişken ic: metin = arayuz_icerik(p, yol, 0);
+            değişken imza: tam32 = 1;
+            eğer metin_esit(ic, "@") {
+                imza = 0;
+                ic = "";
+                eğer metin_uzunluk(dosya) > 0 { ic = dosya_oku(dosya); }
+            } değilse eğer metin_uzunluk(dosya) == 0 {
+                dosya = metin_birlestir(metin_birlestir(metin_birlestir(p.ay_dizin, "/"), metin_yer_degistir(yol, "::", "/")), ".kemi");
+            }
+            eğer metin_uzunluk(dosya) == 0 { rc = bag_tani("T040", yol); }
+            değilse {
+                değişken mp: Ayr = ayr_olustur(ic);
+                mp.ust_imza = imza;
+                lex_et(&değişken mp);
+                parse_program(&değişken mp);
+                eğer dizi_boyut(mp.ph_kod) > 0 { rc = bag_tani(dizi_al(mp.ph_kod, 0), dosya); }
+                değilse {
+                    yaz_str(yol); yb(9); yaz_str(dosya); yb(9);
+                    eğer imza == 1 { yaz_str("arayuz"); } değilse { yaz_str("kaynak"); }
+                    yb(10);
+                    dizi_ekle(yuk, yol);
+                    eğer imza == 1 { dizi_ekle(yuk_dosya, ""); } değilse { dizi_ekle(yuk_dosya, dosya); }
+                    değişken alt: Dizi<metin> = kullan_yollari_tara(&değişken mp);
+                    k = 0;
+                    iken k < dizi_boyut(alt) {
+                        dizi_ekle(is_yol, dizi_al(alt, k));
+                        dizi_ekle(is_diz, dizin_al(dosya));
+                        k = k + 1;
+                    }
+                }
+            }
+        }
+    }
+    ver rc;
+}
 işlev main() -> tam32 {
     eğer arg_sayi() < 2 {
         yaz_str("kullanim: kemgu [--token|--parse|--check|--llvm] <kaynak.kem>"); yb(10);
@@ -23300,7 +23374,8 @@ işlev main() -> tam32 {
     // `llvm_tip_kapisi`nda yapar (D-983; önce `llvm_on_gecis`) → o `Ayr` dönüşte toplu serbest. Önce `main`in `p`si birleşik kaynak yeniden
     // ayrıştırıldıktan SONRA da canlıydı (kabuk çekirdeği: tepe RSS'in ~%10'u).
     eğer (metin_esit(mod, "--token") == yanlış) ve (metin_esit(mod, "--parse") == yanlış)
-      ve (metin_esit(mod, "--arayuz") == yanlış) ve (metin_esit(mod, "--check") == yanlış) {
+      ve (metin_esit(mod, "--arayuz") == yanlış) ve (metin_esit(mod, "--check") == yanlış)
+      ve (metin_esit(mod, "--bagimliliklar") == yanlış) {
         ver llvm_ana(kaynak, yol, mim, trp, ay_dizin, tip_atla, birim, birim_modul, tahliye, tahliye_bolge);
     }
     değişken p: Ayr = ayr_olustur(kaynak);
@@ -23311,6 +23386,10 @@ işlev main() -> tam32 {
     eğer metin_esit(mod, "--token") { token_dump(&değişken p); ver 0; }
     değişken kok: tam32 = parse_program(&değişken p);
     eğer metin_esit(mod, "--parse") { duz_yaz(&değişken p, kok, 0); ver 0; }
+    eğer metin_esit(mod, "--bagimliliklar") {   // [D-991]
+        eğer (p.hata_say > 0) veya (dizi_boyut(p.ph_kod) > 0) { ver 1; }
+        ver bagimlilik_yaz(&değişken p, yol);
+    }
     // [D-813] D7a: arayüz — yalnız ayrıştırma; ayrıştırma hatasında çıktı yok, çıkış 1 (C aynası).
     eğer metin_esit(mod, "--arayuz") {
         eğer p.hata_say > 0 { ver 1; }

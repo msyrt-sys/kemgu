@@ -97,9 +97,10 @@ KEMGU kendi derleyicisiyle derlenir. C derleyicisi (`src/`) üretim yolundan ç�
 bare-metal çekirdekleri iki derleyici aynı yapıyla üretiyor. Ama:
 - üretim zinciri C'ye bağlı: `build/codegen.ll` = `build/kemgu --llvm selfhost/codegen.kem`
   (Makefile:704); Makefile ve `tests/drivers/mk/` içinde `build/kemgu`'ya ~300 başvuru;
-- self'in CLI'sı yalnız `--token/--parse/--check/--llvm/--mimari`; LSP, ayrı derleme
-  (`--arayuz`/`--birim`), `--tahliye` ve WCET yalnız C'de;
-- başarım: kabuk (29 932 satır) C 1,47 sn / 106 MB, self 4,72 sn / 250 MB (3,2× / 2,3×);
+- self'in CLI'sında (ölçüldü 22.12) `--arayuz`, `--arayuz-dizini`, `--birim`, `--birim-modul`, `--tahliye`,
+  `--tahliye-uret`, `--bagimliliklar` var; eksik: `--check`in insan-okur çıktısı ve çıkış kodu, tanı
+  metinleri, `--no-verify`, `--lsp`, WCET hesabı;
+- başarım: H0 karşılandı (bkz. H0 satırı);
 - açık bulgular: C70-003 (lambda + dizi bölge paritesi), G52 (self bellek), G49c, G61, G62.
 
 **Boyut:** en büyük ölçüt. Kaba sıra: G52 bellek → eksik modlar (LSP, ayrı derleme,
@@ -185,7 +186,7 @@ D8e dinamik çağrı.
 | Ölçüt | Hat | Durum | Kapı | D |
 |---|---|---|---|---|
 | H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,70×C, `--check` 0,78×C; bellek 1,08×C / 0,81×C; ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987 |
-| H1 Tek derleyici | Claude | açık | — | — |
+| H1 Tek derleyici | Claude | başladı: ayrı derleme modları tamam; kalan tanı metinleri, LSP, WCET, tohum, geçiş | birim | D-991 |
 | H2 Dil 1.0 | Claude | açık | — | — |
 | H3 Garantiler | Claude | büyük ölçüde | kısmi | — |
 | H4 Bellek ilkesi | Claude | yarıda | kısmi | — |

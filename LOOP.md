@@ -5685,3 +5685,10 @@
   deseni içerik karşılaştırır, `x` skrutininin kendisine bağlanır (işaretsizlik, metin, eleman tipi korunur). İki derleyicide
   desteklenmeyen `eşleş` şekli artık sessiz atlama değil codegen hatasıdır. Fikstür `cg_esles_deger` (17 denetim).
   YAN: `--tip-atla`da çeşide alan erişimi C'yi rastgele çökertiyordu (`yapi_alan_indeksi` birlik karışması) → düzeltildi.
+- 2026-12-22 D-991: H1 ilk mod — self `--bagimliliklar` (`yol<TAB>dosya<TAB>kaynak|arayuz`): C yükleyicisinin enine sırası,
+  yol yazımı, T040/T046 ve ayrıştırma hatasında çıkış 1. 791 dosyada ve `test/moduller`de (dizinsiz + arayüzlü) çıktı ve
+  çıkış kodu C ile aynı; `calistir_birim` her programda karşılaştırır. H1 ENVANTERİ (ölçüldü): self'te `--arayuz`,
+  `--arayuz-dizini`, `--birim`, `--birim-modul`, `--tahliye`, `--tahliye-uret` ZATEN VAR (1.0 belgesindeki "yalnız C'de"
+  satırı bayattı). Kalan: `--check` insan-okur çıktı + çıkış kodu (self `--check` = C `--checkdump`; hata olsa da 0 döner),
+  tanı metinleri (self yalnız kod taşır), `--ast`/`--checkdump`/`--help`/stdin, `--no-verify` (llvm_dogrula), `--lsp`,
+  WCET hesabı; sonra altın dosyalar, tohum, Makefile geçişi.

@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 import resource
 import subprocess
-import time
 
 from birim_uret import uret
 
@@ -63,11 +62,15 @@ SELF_OLCEK_TAVAN = 4.5   # sentetik 20000/5000 satır (doğrusal = 4)
 SURE_TUR, SURE_TEKRAR = 5, 5
 
 
+def cpu_simdi():
+    r=resource.getrusage(resource.RUSAGE_CHILDREN)
+    return r.ru_utime+r.ru_stime
+
+
 def cpu_olc(komut):
-    once=resource.getrusage(resource.RUSAGE_CHILDREN)
+    once=cpu_simdi()
     subprocess.run(komut,stdout=subprocess.DEVNULL,check=True)
-    sonra=resource.getrusage(resource.RUSAGE_CHILDREN)
-    return sonra.ru_utime+sonra.ru_stime-once.ru_utime-once.ru_stime
+    return cpu_simdi()-once
 
 
 def oran_olc(pay, payda, tavan, olcer=cpu_olc, tur=SURE_TUR, tekrar=SURE_TEKRAR):
@@ -135,11 +138,11 @@ def olc(derleyici, kaynak, dizin):
     rss=0
     for _ in range(TEKRAR[derleyici]):
         with ir.open('wb') as f:
-            bas=time.perf_counter()
+            bas=cpu_simdi()   # [D-991] duvar saati değil: dolu makinede sıra beklemesi 6x sahte aşım verdi
             subprocess.run(['/usr/bin/time','-v','-o',str(sure),f'build/{derleyici}',
                             '--llvm','--mimari','x86_64-none',str(kaynak)],
                            stdout=f,env=dict(os.environ,LC_ALL='C'),check=True)
-            g=time.perf_counter()-bas
+            g=cpu_simdi()-bas
         gecen=g if gecen is None else min(gecen,g)
         rss=max(rss,int(re.search(r'Maximum resident set size \(kbytes\): (\d+)',sure.read_text(encoding='utf-8'))[1]))
     boy=en_buyuk=0
@@ -162,7 +165,7 @@ def olc(derleyici, kaynak, dizin):
 
 def tablo(satirlar):
     txt=['## Derleme büyüme ölçümü','',
-         '| Birim | Kaynak satırı | Derleyici | Süre (s) | Tepe RSS (KiB) | IR satırı | En büyük işlev (IR satırı) |',
+         '| Birim | Kaynak satırı | Derleyici | CPU süresi (s) | Tepe RSS (KiB) | IR satırı | En büyük işlev (IR satırı) |',
          '|---|---:|---|---:|---:|---:|---|']
     for r in satirlar:
         txt.append('| {birim} | {kaynak_satiri} | {derleyici} | {saniye:.4f} | {rss_kib} | {ir_satir} | {en_buyuk_islev} ({en_buyuk_ir}) |'.format(**r))
