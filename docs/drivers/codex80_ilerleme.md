@@ -47,7 +47,7 @@
 - QEMU SIGKILL ve aynı imajdan tekrar açılış, konukta okuma,
   konakta FAT içeriği, fsck.fat ve korunan SHA-256. Kısa kapıda
   C 10/10, self 10/10, toplam 106,96 sn. Uzun koşumda tohumlar
-  81 ve 80, C 100/100 (32 farklı konum), self 100/100 (34 farklı
+  80 ve 81, C 100/100 (34 farklı konum), self 100/100 (32 farklı
   konum), toplam 377,23 sn. İkisinde de 55 yayın öncesi, 45 sonrası.
   İlk dosya sync sonrasında her seferinde aynıydı.
 - Geçici çekirdek kopyasında bd_flush çağrısını çıkarma, grep -c 1.
@@ -64,8 +64,8 @@
   İki portta her tur U3 ve U0, geri sil tuşu basılıyken çıkarma, eşzamanlı
   fare DMA verisi ve yeniden kurulmuş TRB. Tekrar kodu 14 → 0, indisler
   -1, iki kayıt sıfır, aynı iki yuva ve halka yeniden kullanıldı.
-  Üç ardışık durgun örnekte canlı bellek C 1065840 → 1065840,
-  self 1000224 → 1000224 bayt, 10 tahliye. 23,57 sn.
+  Üç ardışık durgun örnekte canlı bellek C 1000224 → 1000224,
+  self 1065840 → 1065840 bayt, 10 tahliye. 23,57 sn.
 - Bileşik yapılandırma, kimlikli fare ve Türkçe Q kayıtları iki
   derleyicide geçti. Kayıtların son 56 baytını temizlememe QEMU'da
   zaman aşımı ve eski TRB adresleriyle, kimlik karşılaştırmasını
@@ -148,3 +148,26 @@
   `H5 SINIR` beklerken `H5 RED H5 izin` verdi. İki derleyicili kapı
   75,85 sn. Kayıt denetiminde 304 kök kapı var.
 - `make test_secili TABAN=282be53f` 11 hedef, 9 dk 19,58 sn, rc=0.
+
+## Ek 2 — Dosyalar penceresi
+
+- Sistem ölçümü isteğe bağlı bölüm kayıtları taşıyor. Pencere etiketi
+  bağlama yolunu değiştirmiyor. Eski çekirdekler ilk 216 baytı kullanıyor.
+- Önce değişiklik olmadan QEMU'da USB ve SATA etiketleri görüldü,
+  `KEMGU %2` hücresi bulunamadı. Yeni imajda konak FAT girişlerini
+  bağımsız saydı. C ve self ekranındaki glifler birebir doğru, tıklama
+  `/diskler/nvme0p1` açtı. Geçici kaynakta yüzdeyi bir artırma grep -Fc 1,
+  C ile aynı hücre denetiminde kırmızı.
+- `make calistir_x86_ortak_disk` 127,16 sn, rc=0. Son çekirdekte
+  kesinti 20/20, 70,85 sn ve USB 100'er tur, 23,59 sn. ARM H5 dahil
+  dört ayrı kapının ölçümlerinin toplamı 297,45 sn (sınır 480 sn).
+  Günlüklerin derleyici adlarıyla karşılaştırmasında C ve self için
+  yukarıdaki farklı kesinti konumları ve canlı bellek sayıları düzeltildi.
+- `make test_secili TABAN=dc792a06` 6 hedef, 3 dk 22,12 sn, rc=0.
+  Süreç ABI, kullanıcı metni, köprüde 319 test, masaüstü, kesinti ve
+  ortak disk geçti. Ana dala göre 75 yol, görevden sonraki fark 49 yol.
+  Görev dosyası ve diğer dalganın korunan yolları değişmedi.
+- Ek belge denetimi iki bayat kapı haritası buldu. Haritalar yenilendi,
+  59 üretilen dosya güncel, 304 kök kapı kayıtlı. Belgeler ve haritalar
+  dahil `make test_secili TABAN=dc792a06` son tekrarında 10 hedef,
+  3 dk 39,98 sn, rc=0. Tam takım tekrarlanmadı.

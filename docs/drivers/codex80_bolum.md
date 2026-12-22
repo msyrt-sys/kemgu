@@ -44,3 +44,17 @@ Her grup kalıcılaştırılır. Etkin başlık kalıcıysa açılış yarım ka
 veriyi yeniden yürütür. Bu noktadan önce kesilen yeni dosya görünmez.
 Deney bir sektörün fiziksel olarak parçalanmasını veya 23 kayıtlık günlüğü
 aşan işlemleri kapsamaz.
+
+## Dosyalar penceresi
+
+Diskler sütununda doğrulanmış ve yazılabilir bölümler `KEMGU %2` gibi
+görünür. Tıklanınca başlıkta gerçek bağlama yolu görünür. Dizin açıldığında
+ve USB listesi yenilendiğinde yüzde de yenilenir. `%?` işareti FAT32
+FSInfo sayacının okunamadığını veya geçersiz olduğunu belirtir.
+
+Sistem ölçümü çağrısının 472 baytlık biçiminde ilk 216 bayt korunur.
+Devamında en çok sekiz kayıt bulunur. Her kayıt 24 baytlık sıfırla
+sonlandırılan bağlama yolu ve 64 bit işaretli doluluk yüzdesi içerir.
+Boş yol listenin sonudur. Yüzde, kullanılan veri kümelerinin toplam veri
+kümelerine oranının aşağı yuvarlanmasıyla elde edilir. Bilinmeyen değer
+-1'dir. Sığmayan yollar ve ek kayıtlar eski adlarıyla görünür.

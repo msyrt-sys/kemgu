@@ -1573,6 +1573,7 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     eğer n>=88 { boy=88; }
     eğer n>=96 { boy=96; }
     eğer n>=216 { boy=216; }
+    eğer n>=472 { boy=472; }
     eğer değil kxs_aralik(p,boy,doğru) { ver -14; }
     güvensiz {
         eğer uefi_surec_ayirici==0 { ver -38; }
@@ -1645,6 +1646,27 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
             eğer kb_bildiri_uid==d.uid ve kb_bildiri_boy>0 {
                 kxm_y64(p+96,kb_bildiri_sira); kxm_y64(p+104,kb_bildiri_boy);
                 memcpy((p+112) olarak *tam8,kb_bildiri_adres olarak *tam8,kb_bildiri_boy);
+            }
+        }
+    }
+    // İsteğe bağlı sekiz kayıt. Bağlama yolu 24 bayt, doluluk yüzdesi 8 bayt.
+    eğer boy>=472 {
+        güvensiz { memset((p+216) olarak *tam8,0,256); }
+        değişken yer: tam64=p+216;
+        için k: d.baglar {
+            eğer yer<p+472 ve k.yazilabilir ve değil k.kesik ve kemgu_turu(k.bolum.tur) ve metin_uzunluk(k.kayit.ad)<24 {
+                değişken j: tam32=0;
+                iken j<metin_uzunluk(k.kayit.ad) {
+                    kis_buf_yaz8(yer,j,metin_bayt(k.kayit.ad,j) olarak tam32);
+                    j=j+1;
+                }
+                değişken oran: tam64=0-1;
+                eşleş kd_bolum_bos(d,k) {
+                    hata(e)=>{}
+                    tamam(bos)=>{oran=(k.bpb.kume_sayisi-bos)*100/k.bpb.kume_sayisi;}
+                }
+                kxm_y64(yer+24,oran);
+                yer=yer+32;
             }
         }
     }
@@ -2586,6 +2608,19 @@ işlev kd_kemgu_bagla(d: &değişken KabukDisk,i: tam32,p: DiskBolumu,tur: metin
     } }
 }
 
+işlev kd_bolum_bos(d: &değişken KabukDisk,k: KabukBag) -> sonuç<tam64,metin> {
+    eğer k.bpb.kume_sayisi<=0 veya k.bpb.fsinfo<=0 veya k.bpb.fsinfo>=k.bpb.ayrilmis { ver hata("KEMGU FSInfo"); }
+    eşleş kd_oku(d,k.indeks,k.bolum.bas+(k.bpb.fsinfo olarak tam64),1) {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{
+            eğer değil fat32_fsinfo_imzali(b) { ver hata("KEMGU FSInfo"); }
+            değişken bos: tam64=oku_le32(b,488);
+            eğer bos>k.bpb.kume_sayisi { ver hata("KEMGU FSInfo"); }
+            ver tamam(bos);
+        }
+    }
+}
+
 // Boş ve dolu değerleri veri kümeleri cinsindendir. Sayaçlar açılıştan
 // beri bütün iç diskleri kapsar, son başarılı FLUSH o andaki kabul sayısıdır.
 işlev kd_bolum_durum(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
@@ -2593,11 +2628,9 @@ işlev kd_bolum_durum(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
     için k: d.baglar {
         eğer kemgu_turu(k.bolum.tur) ve k.yazilabilir {
             eşleş guid_bicimle(k.bolum.kimlik) { hata(e)=>{ver hata(e);} tamam(g)=>{
-                eşleş kd_oku(d,k.indeks,k.bolum.bas+(k.bpb.fsinfo olarak tam64),1) {
+                eşleş kd_bolum_bos(d,k) {
                     hata(e)=>{ver hata(e);}
-                    tamam(b)=>{
-                        değişken bos: tam64=oku_le32(b,488);
-                        eğer değil fat32_fsinfo_imzali(b) veya bos>k.bpb.kume_sayisi { ver hata("KEMGU FSInfo"); }
+                    tamam(bos)=>{
                         değişken bilgi: metin=metin_birlestir("BOLUM ",metin_birlestir(k.kayit.ad,metin_birlestir(" ",g)));
                         bilgi=kd_tamsayi(metin_birlestir(bilgi," bos"),bos);
                         ekran_cift_yaz(kd_tamsayi(metin_birlestir(bilgi," dolu"),k.bpb.kume_sayisi-bos));

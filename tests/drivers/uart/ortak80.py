@@ -212,6 +212,44 @@ def olumsuz(w, p, l, r):
     print('BOZUK OK', w.name, len(nedenler), flush=True)
 
 
+def masa(w, c):
+    from ag_arac_kahin import komut
+    from dalga12_kahin import boot
+    from dalga42_masaustu_kahin import tus_vur, uygulama_hucre, git, dugme_bekle
+    from surec_elf import derle as elf_derle
+    from surec_imaj import imajlar
+    from surec_kahin import SurecConsole
+
+    elf = w/'masaustu.elf'
+    elf_derle('build/'+c, Path('test/kullanici/masaustu.kem'), elf)
+    usb, nvme, sata = imajlar(w, {'masaustu.elf': elf.read_bytes()}, yazilacak=('nvme',))
+    with boot(w, usb[0], nvme, sata, klavye='ps2', gop_coz=(1280, 800),
+              ag_aygitlari=('-nic', 'none')) as (q, p, ser):
+        konsol = SurecConsole(w, q, p, ser)
+        komut(konsol, 'cd /ram')
+        # Küme doluluğunu konuk FSInfo sayacından bağımsız, FAT üzerinden say.
+        fat = Fat(nvme.read())
+        dolu = sum(bool(struct.unpack_from('<I', fat.fat, k*4)[0] & 0xfffffff)
+                   for k in range(2, fat.count+2))
+        ad = 'KEMGU %'+str(dolu*100//fat.count)
+        konsol.input('baslat masaustu oturum')
+        uygulama_hucre(konsol, 72, 92, '> ')
+        tus_vur(konsol, 'f1', 'alt')
+        tus_vur(konsol, 'down')
+        tus_vur(konsol, 'ret')
+        uygulama_hucre(konsol, 88, 76, 'Dosyalar', arka=0x326fb2)
+        for metin in ('sata0p1', 'usb0p2', ad):
+            y, _ = uygulama_hucre(konsol, 88, 132, metin, arka=0x223249, satirlar=5)
+        git(konsol, 100, y+8)
+        dugme_bekle(konsol, True)
+        dugme_bekle(konsol, False)
+        git(konsol, 600, 400)
+        uygulama_hucre(konsol, 168, 100, '/diskler/nvme0p1', arka=0x223249)
+        q.call('quit')
+        p.wait(5)
+    print('MASA OK', c, ad, flush=True)
+
+
 def calis(w, c):
     w.mkdir()
     konak_red(w)
@@ -246,6 +284,7 @@ def calis(w, c):
         print('ORTAK OK', c, ad, flush=True)
 
     olumsuz(w, p, l, r)
+    masa(w, c)
 
 
 if __name__ == '__main__':
