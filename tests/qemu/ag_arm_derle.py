@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 from ag_arm_kahin import kos
 
@@ -59,6 +60,14 @@ def takim(w):
     from arm_kabuk_parite import kos as kabuk_kos
     kabuk_kos(w/'kabuk-c',Path('build/kem_os.img').resolve())
     kabuk_kos(w/'kabuk-self',imaj)
+
+    # H6 için aynı çekirdekleri ve her açılışta ayrı FAT imajını kullan.
+    from dalga33_arm_masaustu_kahin import kos as sade
+    from dalga42_arm_kahin import kos as oturum
+    for cekirdek in (Path('build/kem_os.img').resolve(), imaj):
+        with TemporaryDirectory(dir=w) as ilk, TemporaryDirectory(dir=w) as ikinci:
+            sade(Path(ilk), cekirdek)
+            oturum(Path(ikinci), cekirdek, None)
 
     for derleyici in ("build/kemgu", "build/codegen"):
         subprocess.run([sys.executable, "tests/qemu/dalga52_arm_token.py", derleyici], check=True)

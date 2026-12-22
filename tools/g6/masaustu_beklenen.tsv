@@ -1,0 +1,8 @@
+desen	tür	kapsam	açıklama
+^GOP 1024 768 4096 1$	beklenen	her_yer	GOP düzeni
+^MASAUSTU HAZIR 1024x768$	beklenen	her_yer	İlk kare
+^EKRAN OZET duvar 928 16 80 48 38fd50c1c09a24723e164c1ae1f0eb7c2722848e61cfaaa0ef6f43067632927b$	beklenen	her_yer	Duvar
+^EKRAN OZET cubuk 0 744 80 24 6655187871b61865fd61a3484e0a47148fa504e3196aa6bb0fce308018993b8e$	beklenen	her_yer	Çubuk
+^EKRAN OZET baslik 64 64 160 24 26e5d4b17fd8375af07c29a380a8f32950b68df1c7b81803d4832753011bc782$	beklenen	her_yer	Başlık
+^EKRAN OZET icerik 64 88 160 32 e7998055e8a26c7d77815242af09fb94902132c32ba40da870fa35760861af67$	beklenen	her_yer	İçerik
+^RAMDISK RED|^MASAUSTU ATLANDI	yasak	her_yer	Başlatma reddi
