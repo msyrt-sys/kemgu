@@ -1198,3 +1198,35 @@ Karar yetkisi dil sahibindedir. Öneriler ortak davranışın parçası değildi
 | D8e | Dinamik çağrıyı dondurmak veya sonraya bırakmak | H2 hedefi uyarınca 1.0 dışında tutmak |
 
 [Ölçümler ve en küçük örnekler](../../docs/drivers/codex81_bulgular.md)
+
+<a id="uyumluluk"></a>
+
+## 1.x uyumluluk sözü taslağı
+
+1.0 kurallarına uygun kaynak aynı hedefte ve aynı belgelenmiş bağımlılıklarla
+1.x derleyicisinde de derlenir. Mevcut geçerli programlarda tanımlı
+sonuçlar ve yan etkiler korunur. Buna ad çözümü, tamsayı genişlikleri,
+dizi sınırları, taşıma kuralları ve belgelenmiş yerleşik çağrılar dahildir.
+Yeni uyarı başarıyı hataya çevirmemelidir.
+
+Söz kaynak uyumluluğunu kapsar. İkili yerleşim, nesne dosyası, LLVM
+metni, adresler, zamanlama, görevlerin sıra seçimi, tanı cümleleri,
+optimizasyon ve hedefe bağlı assembly taşınabilirliği kapsam dışındadır.
+Güvensiz işlemin geçersiz adresle sonucu, kaynak tükenmesi ve
+[açık kararlardaki](#kararlar) ayrışmalar için garanti verilmez.
+Bu taslak dil sahibinin onayını bekler.
+
+## Örnekleri yeniden çalıştırma
+
+Depo kökünde `make calistir_dil_tanimi` çalıştırılır. Her örnek ayrı
+bir geçici dizinde denenir. Olumlu örnekler tip denetiminden geçer,
+LLVM çıktısı Clang ile bağlanır ve program çalıştırılır. Çıktı ile
+çıkış kodu birlikte karşılaştırılır. Olumsuz örneklerde insanın
+okuyacağı tanı başlığı, ret kodu ve dökümdeki kod ile satır denetlenir.
+
+Bir kural eklerken küçük harfli çapayı ve aynı kimlikteki başlığı
+birlikte yazın. Çalışan bloktan önce `<!-- kos cikis=0 -->`, reddedilen
+bloktan önce örneğin `<!-- ret T001 satir=2 -->` bulunur. Çalışan
+bloğun hemen arkasında `cikti` bloğu gelir. Her iki örnek de zorunludur.
+İstisna listesi yoktur. Kaynak tabloları değiştiğinde
+`python3 -B -X utf8 tools/belge/dil_uret.py --yaz` ile ekleri yenileyin.
