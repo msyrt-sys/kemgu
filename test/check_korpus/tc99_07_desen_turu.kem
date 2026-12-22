@@ -1,0 +1,21 @@
+// [D-1006] Desenin türü eşleşen değere uymalı (iki derleyici de sessizce geçiyordu; C geçersiz IR üretiyordu).
+çeşit D { Y(tam32), Z }
+çeşit E { Y(tam32), Z }
+yapı A { x: tam32; }
+yapı B { x: tam32; }
+işlev f1(x: tam32) -> tam32 { eşleş x { değer(y) => { ver 1; } _ => { ver 0; } } }
+işlev f2(x: seçimlik<tam32>) -> tam32 { eşleş x { tamam(y) => { ver 1; } _ => { ver 0; } } }
+işlev f3(x: seçimlik<tam32>) -> tam32 { eşleş x { "a" => { ver 1; } _ => { ver 0; } } }
+işlev f4(x: tam32) -> tam32 { eşleş x { "a" => { ver 1; } _ => { ver 0; } } }
+işlev f5(x: metin) -> tam32 { eşleş x { 5 => { ver 1; } _ => { ver 0; } } }
+işlev f6(x: D) -> tam32 { eşleş x { E::Y(v) => { ver 1; } _ => { ver 0; } } }
+işlev f7(x: tam32) -> tam32 { eşleş x { D::Y(v) => { ver 1; } _ => { ver 0; } } }
+işlev f8(a: A) -> tam32 { eşleş a { B { x } => { ver 1; } } }
+işlev f9(x: sonuç<seçimlik<tam32>, metin>) -> tam32 { eşleş x { tamam(tamam(v)) => { ver 1; } _ => { ver 0; } } }
+işlev t1(x: sonuç<seçimlik<tam32>, D>) -> tam32 { eşleş x { tamam(değer(v)) => { ver v; } hata(D::Y(n)) => { ver n; } _ => { ver 0; } } }
+işlev t2(x: &D, y: dtam8, m: metin, a: A) -> tam32 {
+    eşleş y { 5 => { ver 1; } _ => { } }
+    eşleş m { "a" => { ver 2; } _ => { } }
+    eşleş a { A { x } => { eğer x == 3 { ver 3; } } }
+    eşleş x { D::Y(v) => { ver v; } D::Z => { ver 0; } }
+}

@@ -17316,6 +17316,15 @@ işlev tam_gizli(p: &değişken Ayr, v: tam32) -> metin {
 }
 // İşlev değeri (kapanış, işlev adı, işlev tipli yerel) → `işlev<p.., dönüş>`; değilse "?".
 işlev tam_islev(p: &değişken Ayr, v: tam32) -> metin {
+    değişken t: metin = tam_islev_ic(p, v);
+    değişken lm: tam32 = v;
+    eğer dizi_al(p.a_tk, v) == TK_TANIMLAYICI { lm = bag_lam(p, dizi_al(p.a_deg, v)); }
+    eğer (metin_baslar(t, "?") == yanlış) ve (lm >= 0) {   // lineer yakalayan kapanış: tekkez<işlev..> (C LC-2)
+        eğer dizi_al(p.a_tk, lm) == TK_LAMBDA { eğer lam_lineer_yakalar(p, lm) { ver "?"; } }
+    }
+    ver t;
+}
+işlev tam_islev_ic(p: &değişken Ayr, v: tam32) -> metin {
     değişken im: Dizi<metin> = islev_imza_deger(p, v);
     eğer dizi_boyut(im) == 0 { ver "?"; }
     değişken s: metin = "işlev<";
@@ -20184,7 +20193,8 @@ işlev etkin_desen_it(p: &değişken Ayr, des: tam32) -> tam32 {
         değişken k: tam32 = 0;
         iken k < dizi_al(p.a_cs, des) {
             değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, des) + k);
-            etkin_desen_it(p, c);   // [D-996] iç içe desen de (`tamam(değer(v))`)
+            // [D-1006] iç içe desendeki ad BAĞLANMAZ (`tamam(değer(v))`): C T002; codegen yükü açmıyor, bütün `seçimlik`i veriyordu.
+            eğer dizi_al(p.a_tk, c) == TK_DESEN_TANIMLAYICI { etkin_bag_it(p, c); }
             k = k + 1;
         }
     }

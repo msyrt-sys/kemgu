@@ -1,0 +1,25 @@
+// [D-1003] Aynı tip parametresini bağlayan argümanlar çelişemez. `iki("a", 5)` iki derleyicide de geçiyor, 5 metin
+// işaretçisi diye okunuyordu (güvenli kodda SIGSEGV).
+yapı K<T> { v: T; }
+yapı S { x: tam32; }
+uygula S { işlev m<U>(kendin, a: U, b: U) -> U { ver b; } }
+işlev iki<T>(a: T, b: T) -> T { ver b; }
+işlev kutulu<T>(a: K<T>, b: T) -> T { ver b; }
+işlev al<T>(a: K<T>) -> T { ver a.v; }
+işlev ekle<T>(d: Dizi<T>, b: T) { dizi_ekle(d, b); }
+işlev yolla<T>(k: kanal<T>, x: T) { kanal_gönder(k, x); }
+işlev sec<T>(x: seçimlik<T>, y: T) -> T { ver y; }
+işlev uyg<T, U>(x: T, f: işlev(T) -> U) -> U { ver f(x); }
+işlev f1() -> tam32 { ver metin_uzunluk(iki("a", 5)); }
+işlev f2() -> tam32 { ver iki(1, "abc"); }
+işlev f3(k: K<metin>) -> tam32 { ver metin_uzunluk(kutulu(k, 5)); }
+işlev f4(k: K<metin>) -> tam32 { ver al(k); }
+işlev f5(d: Dizi<metin>) { ekle(d, 5); }
+işlev f6(k: kanal<metin>) { yolla(k, 5); }
+işlev f7(k: sabitsüre<tam32>) -> tam32 { ver iki(1, k); }
+işlev f8(s: S) -> tam32 { ver metin_uzunluk(s.m("a", 1)); }
+işlev f9() -> tam32 { ver uyg("a", |v: tam32| v); }
+işlev g1() -> tam32 { ver sec(değer("a"), 5); }
+// Geçerli: literal bağlanan genişliğe uyar, ayrı parametreler serbest, `hiç` bağlamaz.
+işlev t1(x: tam64, k: K<tam64>) -> tam64 { ver iki(x, 5) + kutulu(k, 5) + al(k); }
+işlev t2(d: Dizi<tam64>, s: S) -> tam32 { ekle(d, 5); ver s.m(1, 2) + sec(hiç, 5) + uyg(3, |v: tam32| v); }

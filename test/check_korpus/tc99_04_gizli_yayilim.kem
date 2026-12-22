@@ -1,0 +1,39 @@
+// [D-1002] Gizlilik (sabitsüre) dizi elemanı, alan, desen yükü, döngü, kapanış, metot, generic ve başvuru üzerinden de
+// izlenir. Öncesinde self bu şekillerin HEPSİNİ sessizce kabul ediyordu (CT001/CT002/CT003 kaçıyordu).
+yapı S { k: sabitsüre<dtam8>; }
+yapı G<T> { v: T; }
+çeşit C { K(sabitsüre<dtam8>), Y }
+çeşit Q<T> { K(T), Y }
+uygula S { işlev al(kendin) -> sabitsüre<dtam8> { ver kendin.k; } işlev sizdir(kendin) -> dtam8 { ver kendin.k; } }
+uygula<T> G<T> { işlev al(kendin) -> T { ver kendin.v; } }
+işlev acik(x: dtam8) { }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev f1(em: Dizi<sabitsüre<dtam8>>, a: Dizi<dtam8>) { a[0] = a[1] ^ em[1]; acik(em[0]); acik(dizi_al(em, 1)); }
+işlev f2(em: Dizi<sabitsüre<dtam8>>) -> tam32 { eğer em[1] == 3 { ver 1; } eğer dizi_al(em, 1) > 3 { ver 2; } ver 0; }
+işlev f3(em: Dizi<sabitsüre<tam32>>, y: Dizi<tam32>) -> tam32 { ver y[em[0]]; }
+işlev f4(em: S) -> dtam8 { eğer em.k == 3 { ver 1; } ver em.k; }
+işlev f5(em: seçimlik<sabitsüre<dtam8>>) -> dtam8 { eşleş em { değer(k) => { ver k; } hiç => { ver 0; } } }
+işlev f6(em: sonuç<tam32, sabitsüre<dtam8>>) -> dtam8 { eşleş em { tamam(k) => { ver 0; } hata(e) => { ver e; } } }
+işlev f7(em: Dizi<sabitsüre<dtam8>>) -> dtam8 { değişken t: dtam8 = 0; için x: em { t = t + x; } ver t; }
+işlev f8(c: C) -> dtam8 { eşleş c { C::K(x) => { ver x; } C::Y => { ver 0; } } }
+işlev f9(c: Q<sabitsüre<dtam8>>) -> dtam8 { eşleş c { Q::K(x) => { ver x; } Q::Y => { ver 0; } } }
+işlev g1(em: &sabitsüre<dtam8>) -> dtam8 { ver *em; }
+işlev g2(k: sabitsüre<dtam8>) -> dtam8 { ver kimlik(k); }
+işlev g3(k: sabitsüre<dtam8>) -> dtam8 { değişken g = || k; ver g(); }
+işlev g4(k: sabitsüre<dtam8>) -> dtam8 { değişken g = || { ver k + 1; }; ver g(); }
+işlev g5(s: S) -> dtam8 { ver s.al(); }
+işlev g6(s: G<sabitsüre<dtam8>>) -> dtam8 { ver s.al(); }
+işlev g7(s: G<sabitsüre<dtam8>>) -> dtam8 { ver s.v; }
+işlev g8(a: alan<sabitsüre<dtam8>>) -> dtam8 { ver kanal_al(a); }
+işlev g9(s: S) -> dtam8 { eşleş s { S { k } => { ver k; } } }
+işlev h1(k: sabitsüre<tam32>) -> seçimlik<tam32> { ver değer(k); }
+işlev h2(k: sabitsüre<tam32>) -> sonuç<tam32, metin> { ver tamam(k); }
+işlev h3(k: sabitsüre<tam32>) -> Dizi<tam32> { ver [k]; }
+işlev h4(k: sabitsüre<tam32>, d: Dizi<tam32>) { dizi_ekle(d, k); dizi_yaz(d, 0, k); d[k] = 1; }
+işlev h5(k: sabitsüre<tam32>, d: Dizi<tam32>) -> tam32 { ver dizi_al(d, k); }
+işlev h6(k: sabitsüre<tam32>, d: Dizi<tam32>) { dizi_yaz(d, k, 1); }
+işlev h7(k: sabitsüre<tam32>, g: gönderen<tam32>) { kanal_gönder(g, k); }
+işlev h8(k: sabitsüre<tam32>) { eşleş görev_başlat(|| k) { tamam(g) => { değişken x: tam32 = görev_birleştir(g); } hata(e) => { } } }
+işlev h9(k: sabitsüre<tam32>) { değişken a = k; değişken b = a; değişken c: tam32 = b; }
+işlev i1(p: *sabitsüre<dtam8>) -> dtam8 { güvensiz { eğer doğru { ver p[0]; } ver *p; } }
+işlev i2() -> tam32 { değişken k = sabitsüre_olustur(5); eğer k == 5 { ver 1; } ver k; }

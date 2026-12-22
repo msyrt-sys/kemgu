@@ -1,0 +1,11 @@
+// [D-1002] tc99_04'ün geçerli yüzü: gizli değer gizli hedefe akar, `ifşa` ile açılır.
+yapı S { k: sabitsüre<dtam8>; }
+yapı G<T> { v: T; }
+uygula S { işlev al(kendin) -> sabitsüre<dtam8> { ver kendin.k; } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev f1(em: Dizi<sabitsüre<dtam8>>, a: Dizi<dtam8>) { em[0] = a[1] ^ em[1]; a[0] = ifşa(em[1]); dizi_yaz(a, 1, ifşa(dizi_al(em, 0))); }
+işlev f2(em: seçimlik<sabitsüre<dtam8>>) -> sabitsüre<dtam8> { eşleş em { değer(k) => { ver k; } hiç => { ver 0; } } }
+işlev f3(em: Dizi<sabitsüre<dtam8>>) -> dtam8 { değişken t: sabitsüre<dtam8> = 0; için x: em { t = t + x; } ver ifşa(t); }
+işlev f4(k: sabitsüre<dtam8>, s: S, g: G<sabitsüre<dtam8>>) -> sabitsüre<dtam8> { ver kimlik(k) ^ s.al() ^ g.v ^ s.k; }
+işlev f5(k: sabitsüre<dtam8>) -> dtam8 { değişken g = || k; ver ifşa(g()); }
+işlev f6(k: sabitsüre<tam32>, d: Dizi<tam32>) -> tam32 { ver dizi_al(d, ifşa(k)); }

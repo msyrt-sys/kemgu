@@ -1827,6 +1827,7 @@ typedef struct GenBaglamalar {
 static void gen_bagla(GenBaglamalar *gb, const char *ad, int ad_uz,
                        const TipBilgisi *concrete) {
     if (!gb || !ad || gb->sayi >= 16) return;
+    if (concrete && concrete->kategori == TIP_BILINMIYOR) return;   /* [D-1003] `sec(hic, 5)`: hic T'yi baglamaz */
     /* Var olan binding mi? — ilk gorulen kazanir */
     for (int i = 0; i < gb->sayi; i++) {
         if (gb->girisler[i].ad_uz == ad_uz &&
