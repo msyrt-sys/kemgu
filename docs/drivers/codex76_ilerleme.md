@@ -250,3 +250,30 @@ iki çekirdeği kullanarak iki oturumu da sınar.
 
 `make test_secili TABAN=4fea92d7` ile seçilen 10 hedef geçti (rc=0).
 İki çekirdekte çubuksuz yeniden açılış ve dört RAMFB bölgesi doğrulandı.
+
+## Ek 2 · 50 kabuk ve masaüstü geçişi
+
+Aynı imzalı açılışta her kapanışta başarılı çıkış, işleyen kabuk
+ve sıfır süreç, her dönüşte bir süreç, ilk 1024×744 gövde ve dört
+özet ölçülüyor. Pencere turundan hemen sonra başlamak ilk kabuk
+örneğini farklı bir iş yüküyle karşılaştırıyordu. Geçişler bu
+nedenle turdan önce. USB kolunun QMP örnek dosyası ayrıdır.
+
+C ile ilk ayrı denemede kullanıcı belleği kabukta 0, açıkken
+1549936 bayt. Çekirdek 14774736–14905968 aralığında iki geçici
+bölge oynadı. Bu gözlemi eşik sayan ilk seçici denemesi öz
+derleyicide kırmızı verdi. Dört bölgeye kadar gidip geri dönen
+değerler görüldü (8085504–8347968). Her iki derleyicide aynı H5
+ölçütüne geçildi. Kabuk ve masaüstü ayrı ayrı örnekleniyor. Tur
+başına 127.0.0.1 üzerinden gerçek TCP yankısı ve kapanışı var.
+Kullanıcı tahsisleri ısınma dahil 50 örnekte de eşit olmalı.
+
+`make test_secili TABAN=22f1e88a` ile seçilen yedi hedef birlikte
+200,9 sn sürdü (rc=0). Geçişler 144,75 ve 149,48 sn. Her iki
+derleyicide de 50 kapanışta kullanıcı belleği sıfır ve 50 açılışın
+tümünde kendi ilk değeriyle aynı (1549936 ve 1484320 bayt). Masa
+için düzeltilmiş çekirdek eğimleri 0,02 ve 0,25 B/s, kabukta
+ikisi de sıfır. Her iki koşuda 50 TCP kapanışı ve sıfır hata.
+Kullanıcı ölçümüne geçiş başına 4096 bayt ekleyen geçici sürüm
+(grep 1) aynı örnek sayısıyla sabitlik denetiminde kırmızı verdi.
+Ekler ikinci takımdan sonra seçiciyle doğrulandı.

@@ -7,6 +7,7 @@ import os
 
 from dalga73_pxe import derle, pxe, uret
 from masa_soket import oturum
+from masa_gecis import gecis
 from masa_olay import kayit
 from masa_tur import Usb, tur
 from masa_dayanim import dongu, Bellek
@@ -79,7 +80,7 @@ def ekran(q, d, gen, yuk):
 def olc(w, c, kip):
     d = paketle(w, c, kip)
     cmd = pxe(d, d)+['-no-reboot']
-    if kip in DAYANIM:
+    if kip == 'dolu' or kip in DAYANIM:
         cmd[cmd.index('-netdev')+1] += ',hostfwd=tcp:127.0.0.1:0-:9001'
     if kip in ('imza', 'oto'):
         # Takılı FAT bölümlerinde de aynı ELF var. Yalnız imzalı RAM geçerli.
@@ -168,6 +169,10 @@ def olc(w, c, kip):
             def oku_kare():
                 return ekran(q, d, gen, yuk)
             if kip == 'dolu':
+                # USB kolu aynı anda çalışır. QMP ölçüm dosyasını paylaşma.
+                bellek = Bellek(w, q)
+                bellek.yol = d/'ornek.bin'
+                gecis(s, oku_kare, bellek, w/'masa.elf')
                 kayit(s, oku_kare)
             ozet = tur(s, oku_kare, Usb(w, q) if kip == 'oto' else None)
         # Komut kabulü ve sürecin kapanarak konsolu geri vermesi ayrı olaylar.

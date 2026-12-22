@@ -60,11 +60,21 @@ def olc(m, uygulama=None):
         m.q.call('cont')
 
 
-def dongu(s, oku, m, elf, sure=0):
+def dinle(s, m):
     ag = m.q.call('human-monitor-command', {'command-line': 'info usernet'})
     port, = re.findall(r'TCP\[HOST_FORWARD\]\s+\d+\s+127\.0\.0\.1\s+(\d+)\s+10\.0\.2\.15\s+9001\b', ag)
     yanit(s, 'ag ayarla 10.0.2.15/24 10.0.2.2', b'AG AYAR OK')
     yanit(s, 'ag tcp dinle', b'TCP dinle 9001')
+    return int(port)
+
+
+def yanki(m, port, no):
+    baglan('127.0.0.1', port, no)
+    bekle('TCP kapanışı', lambda: m.sayi('ag_tcp_bitti') == no and m.sayi('ag_tcp_etkin', 4) == 0)
+
+
+def dongu(s, oku, m, elf, sure=0):
+    port = dinle(s, m)
     yanit(s, 'masa kayit ac', b'MASA KAYIT ACIK')
     uygulama = simgeler(elf)
     ilk = model(1024, 768)
@@ -92,8 +102,7 @@ def dongu(s, oku, m, elf, sure=0):
         assert veri.startswith(ilk[:744*3072]), 'kapanıştan sonra ekran değişti'
         karsilastir(s.komut('ekran ozet'), veri, ilk, 1024, 768)
         no = len(ornekler)+1
-        baglan('127.0.0.1', int(port), no)
-        bekle('TCP kapanışı', lambda: m.sayi('ag_tcp_bitti') == no and m.sayi('ag_tcp_etkin', 4) == 0)
+        yanki(m, port, no)
         o = olc(m, uygulama)
         if o.hata or o.surec != 1:
             raise ValueError(f'{no}. tur {o}')

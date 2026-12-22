@@ -11,7 +11,7 @@ tests/drivers/uart/masa_olay.py	calistir_x86_masaustu_pxe calistir_x86_masaustu_
 tests/drivers/uart/masa_kuyruk.py	calistir_x86_masaustu_pxe
 tests/drivers/uart/masa_tur.py	calistir_x86_masaustu_pxe
 tests/drivers/uart/masa_temel.py	calistir_x86_masaustu_temel
-tests/drivers/uart/masa_dayanim.py	calistir_x86_masaustu_dayanim_kisa
+tests/drivers/uart/masa_dayanim.py	calistir_x86_masaustu_dayanim_kisa calistir_x86_masaustu_pxe
 tools/g6/masaustu_oyna.py	calistir_x86_masaustu_pxe
 tools/g6/masaustu_tur.tsv	calistir_x86_masaustu_pxe
 tests/drivers/uart/masa_oyna_test.py	calistir_x86_masaustu_pxe
@@ -22,3 +22,4 @@ tests/qemu/dalga42_arm_kahin.py	calistir_kem_os_arm_ag
 tests/qemu/dalga43_arm.py	calistir_kem_os_arm_ag
 tests/qemu/dalga51_arm.py	calistir_kem_os_arm_ag
 tests/qemu/masa_ozet.py	calistir_kem_os_arm_ag calistir_x86_masaustu_pxe
+tests/drivers/uart/masa_gecis.py	calistir_x86_masaustu_pxe
