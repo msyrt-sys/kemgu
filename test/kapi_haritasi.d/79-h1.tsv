@@ -1,2 +1,4 @@
 test/lsp_korpus/*	calistir_lsp_kahin
 tools/lsp/*	calistir_lsp_kahin
+test/rt_korpus/*	calistir_rt_kahin calistir_kapi_yuzey
+tests/derleyici/rt_kahin.py	calistir_rt_kahin

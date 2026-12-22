@@ -1,0 +1,4 @@
+çeşit R { A, B }
+gerçekzamanlı işlev f(x: R) -> tam32 {
+    eşleş x { R::A => { ver 1; } R::B => { ver 8 / 2; } } ver 0;
+}

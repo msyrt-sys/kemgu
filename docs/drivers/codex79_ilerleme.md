@@ -7,3 +7,9 @@ Başlangıç 18.54 TSİ, aarch64 Linux, taban cc6233b2, görev 9ee65cf8. Kök Ma
 - make test_secili TABAN=47eb3090 geçti (369,5 sn, altı hedef, QEMU BELGE15 iki tur, köprü 316, atlama yok). İlk denemede henüz boş olan LSP korpusunu kapı reddetti.
 - make calistir_kapi_kayit calistir_lsp_kahin geçti (295 kapı, C 55/55). build/codegen 0/55, rc 1. 200 değişimde son 180 RSS örneği 1844–1844 KiB.
 - Ara betikte UTF-16 başı 51 → 52 bir kez değişti (grep -c 1), yalnız tani_utf16 kırmızı, 54/55. Envanter codex79_lsp.md, C79-001…006 bulgularda.
+
+## B · Gerçek zaman · 19.15
+
+- make test_secili TABAN=6b2c83f7 geçti (349 sn, yedi hedef, BELGE15 iki tur, atlama yok). Kayıt 296 kapı. RT ve kayıt birlikte 0,46 sn.
+- 56 dosya × arm64 ve x86_64. C --checkdump ve KEMGU --check ile 118/118 satır, C ölçüm kopyasında 304/304 çevrim satırı geçti.
+- build içindeki kopyalarda bölme maliyeti 30 → 29 ve 31 (grep -c ayrı ayrı 1). bol.kem 33 yerine 32 ve 34, her ikisi de kırmızı. Geçici kopyalar silindi. Özgün kaynakta 30 bir kez var.

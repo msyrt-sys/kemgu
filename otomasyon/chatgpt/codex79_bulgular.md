@@ -10,3 +10,8 @@ Her satır için en küçük konuşma ilgili JSON içindedir. Tekrar için `pyth
 - C79-004 · erken_istek, ikinci_baslat. Başlatmadan önce workspace/symbol için -32002 yerine boş sonuç, yeniden initialize için tekrar başarı.
 - C79-005 · kapanis_sonrasi. shutdown yanıtından hemen sonra süreç biter, exit beklenmez. Sonraki istek için -32600 gelmez.
 - C79-006 · ad_basarili ve definition_var. İlk satırda işlev ölç tanımındaki ad [6,9) iken C [0,3) döndürür. Yeniden adlandırma anahtar kelimeyi değiştirir. Bu ayrıca bir düzenleme doğruluğu sorunudur.
+
+## Gerçek zaman
+
+- C79-007 · test/rt_korpus/derinlik_33.kem. En küçük zincir a0 → … → a33, her gövde bir sonrakini çağırır. `build/kemgu --checkdump --mimari arm64 test/rt_korpus/derinlik_33.kem` ve aynı dosyada `build/codegen --check --mimari arm64` ikisi de OK. wcet.h içindeki 32 çağrı sınırının üstünde RT005 görünmüyor. İç tarama sessiz. 31 ve 32 de OK.
+- Sürücüler çevrim yazmaz. C tarafında WCET_MAX tanımlı olsa da bütçe denetimi yok. Belgede RT007 gelecek bütçe hatası, uygulamada satıriçi asm için eksik çevrim. Tanı kâhini değiştirilmemiş ikiliyi çalıştırır. Ek sonda wcet_islev_hesapla dönüşünü yalnız build altındaki bir kopyada yazar ve özgün tanıları da tekrar doğrular. cevrim.tsv içindeki -1 hesaplanamayan gövdedir. asm için 23, 24, 25 ve bir girdi ile dönüş dahil toplamlar 26, 27, 28. Çağrıda V1 sabit 50 artı 4 ve argümanlar kullanılır. KEMGU sürücüsünde yalnız tanı paritesi ölçülebilir.

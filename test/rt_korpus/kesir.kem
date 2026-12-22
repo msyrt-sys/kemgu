@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f(x: tam32) -> kesirli64 {
+    ver 1.5;
+}

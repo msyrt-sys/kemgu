@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f(x: tam32) -> tam32 {
+    iken x > 0 { ver x; } ver 0;
+}
