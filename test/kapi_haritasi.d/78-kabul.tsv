@@ -9,3 +9,4 @@ test/ornekler/kem_os_x86_blok_ortak.kem	calistir_g6_kabul_prova calistir_bm_x86_
 tests/drivers/uart/kabul78_test.py	calistir_g6_kabul_prova
 tests/drivers/uart/dalga78.py	calistir_g6_kabul_prova
 tools/g6/kabul.py	calistir_g6_kabul_prova
+tests/drivers/uart/bag78.py	calistir_x86_e1000e_kopma

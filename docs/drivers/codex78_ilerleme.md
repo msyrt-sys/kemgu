@@ -35,6 +35,14 @@ bu commit. Tam takım teslim öncesine ayrıldı.
   OLCULEMEDI. İlk koşunun açılış medyanları kemgu 801,4/630,9,
   codegen 779,4/606,4 ms. İki derleyicide tekrar 0/1.
 
+- A tekrarı 14 dk 59,49 sn, rc=0, iki kez altı BORU OK.
+  Yük altında PPI, hızlanma ve açılış ölçülemedi.
+- Aynı yük medyanlarını karar işlevlerine verdim. Eski yöntem
+  12 sn'ye kısaltılmış pencerede 13,296 sn, yeni yöntem 0,000055 sn
+  sürdü. Bu sadece karar süresidir. Sessiz girdiyle gerçek 700 ms
+  gecikme (grep 1) 700,1 ms ölçüldü ve reddedildi. Fiziksel konak
+  bu sırada sessiz değildi, çekişme girdisini testte sıfır verdim.
+
 ## B — Kabul
 
 - `make calistir_g6_kabul_prova` ilk iki imajla 124,04 ve 124,79 sn.
@@ -53,3 +61,31 @@ bu commit. Tam takım teslim öncesine ayrıldı.
 - DHCP öncesinde seri okuma katmanına EOF ekleyerek ikinci deneme
   yaptım. İki canlı QEMU oturumunda da önceki RAM kanıtı aynen
   korundu. Sürdürme dahil 80,37 ve 83,26 sn, rc=0.
+- Seçici 5 dk 51,54 sn, rc=0, köprü 316/316.
+
+## C — Taşıyıcı kaybı
+
+- Belgelerden `KEMGU_OS_Ag.md` Intel DHCP yolunda etkin TCP'nin
+  hatayla kapanmasını ve yeniden kira alınmasını öngörüyor.
+  e1000e model 2'de I219 ile ortak yolu denedim. Statik adres
+  toleransını ve fiziksel I219'u bu deney kapsamıyor.
+- Yalıtılmış ağda yerel yankının baytlarını okuduktan sonra
+  yanıtsız ARP'nin kuyruğa aldığı gönderimi QMP'de gördüm.
+  Bağlantı kesilince adres ve kira durumu sıfıra indi. Tek TCP
+  hatası oluştu. Etkin yuva ve ARP tampon sayıları 1 → 0.
+  Taşıyıcı dönünce DHCP aynı IP'yi farklı işlem kimliğiyle aldı.
+- Mutasyonda bağlantıyı açık bırakınca kira silinmedi ve 5 sn'de
+  kırmızı. `grep -Fc` ile kapatma sayısı 1 → 0, açma sayısı 1 → 2.
+  Pozitif iki tur geçti. Kök kayıt 299, bellek tablosu 184.
+- Seçici tabanı e2c51ca0. Ayrı bir sürücü düzeltmesi gerektiren
+  bir sapma gözlemedim.
+- Tekil kapı 119,61 sn. Isınma sonrasından 50. kopmaya kadar her
+  10 turda sonuç aynı. Sıra TCP yuvası, bekleyen tampon, boş
+  fiziksel çerçeve, çekirdek ve kullanıcı yığını (bayt).
+
+| Derleyici | İlk ve son ölçüm | 50 tur (sn) |
+|---|---|---:|
+| kemgu | 0, 0, 110491, 1206464, 0 | 118,67 |
+| codegen | 0, 0, 110432, 1337664, 0 | 118,98 |
+
+Sekiz seçili hedef 4 dk 56,90 sn, rc=0. İkinci 50 tur 119,95 ve 120,50 sn.

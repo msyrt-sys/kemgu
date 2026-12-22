@@ -11,11 +11,15 @@ endif
 calistir_bm_x86_boru: $(BUILD)/kdl_runtime.o
 
 .PHONY: calistir_g6_kabul_prova calistir_g6_kabul_uzun
-test_tumu: calistir_g6_kabul_prova
-kapi_sinifi_x86-qemu: calistir_g6_kabul_prova
+test_tumu: calistir_g6_kabul_prova calistir_x86_e1000e_kopma
+kapi_sinifi_x86-qemu: calistir_g6_kabul_prova calistir_x86_e1000e_kopma
 calistir_g6_kabul_prova: $(X86_KAHIN_ON)
 	@python3 -B tools/kapi/konak.py konak tools/g6 -- tests/drivers/uart/kabul78_test.py
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/dalga78.py
+
+.PHONY: calistir_x86_e1000e_kopma
+calistir_x86_e1000e_kopma: $(X86_KAHIN_ON)
+	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/bag78.py
 
 calistir_g6_kabul_uzun:
 	@python3 -B tools/g6/kabul.py --uzun 24 $(KABUL_ARG)
