@@ -1,0 +1,14 @@
+// [D-996] Blok kapsamı: kapsam dışı / bildirimden önce kullanım T002, aynı kapsamda ikinci bildirim T024. Öncesinde
+// self işlevin BÜTÜN yerellerini tek düz listede arıyordu → hepsi sessizce geçiyordu.
+yapı K { a: tam32; b: tam32; }
+işlev f1() -> tam32 { { değişken x: tam32 = 5; } ver x; }
+işlev f2() -> tam32 { eğer doğru { değişken x: tam32 = 5; } ver x; }
+işlev f3() -> tam32 { değişken i: tam32 = 0; iken i < 3 { değişken x: tam32 = 5; i = i + x; } x = 3; ver i; }
+işlev f4(s: seçimlik<tam32>) -> tam32 { eşleş s { değer(v) => { ver v; } hiç => { ver v; } } }
+işlev f5() -> tam32 { ver x; değişken x: tam32 = 5; }
+işlev f6() -> tam32 { değişken x: tam32 = x + 1; ver x; }
+işlev f7() -> tam32 { için k: [1, 2] { } ver k; }
+işlev f8() -> tam32 { değişken g = |a: tam32| a + 1; ver a; }
+işlev f9() -> tam32 { değişken x: tam32 = 1; değişken x: tam32 = 2; ver x; }
+işlev f10(k: K) -> tam32 { eşleş k { K { a, b } => { ver a + b; } } ver a; }
+işlev f11(x: tam32, x: tam32) -> tam32 { ver x; }

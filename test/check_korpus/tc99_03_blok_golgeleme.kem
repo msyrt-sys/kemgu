@@ -1,0 +1,14 @@
+// [D-996] Olumlu ikiz: gölgeleme ve kardeş kapsam serbest (hepsi OK).
+yapı K { a: tam32; b: tam32; }
+işlev g() -> tam32 { ver 1; }
+işlev h1(x: tam32) -> tam32 { değişken x: tam32 = 2; ver x; }
+işlev h2() -> tam32 { eğer doğru { değişken x: metin = "a"; yazdir_metin(x); } değişken x: tam32 = 3; ver x; }
+işlev h3() -> tam32 { eğer doğru { değişken g: tam32 = 5; ver g; } ver g(); }
+işlev h4() -> tam32 { değişken a: tam32 = 1; değişken t = |a: tam32| { değişken a: tam32 = 3; ver a; }; ver t(a); }
+işlev h5(s: seçimlik<tam32>, r: seçimlik<metin>) -> tam32 {
+    eşleş s { değer(v) => { eğer v > 0 { ver v; } } hiç => { } }
+    eşleş r { değer(v) => { ver metin_uzunluk(v); } hiç => { ver 0; } }
+}
+işlev h6(k: K) -> tam32 { eşleş k { K { a, b } => { değişken c: tam32 = a; ver c + b; } } }
+işlev h7() -> tam32 { için i: [1, 2] { değişken k: tam32 = i; eğer k > 1 { ver k; } } için i: [3] { ver i; } ver 0; }
+işlev main() -> tam32 { ver h1(1) + h2() + h3() + h4() + h7(); }
