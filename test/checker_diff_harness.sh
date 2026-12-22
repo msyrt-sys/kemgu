@@ -149,8 +149,9 @@ echo "=== checker --checkdump sıfır-diff: $pass/$((pass+fail)) korpus ($muaf m
 sessiz=$(command grep -c $'\tself SESSİZ\t' "$ACIK")
 [ "$insan_hata" -gt 0 ] || { echo "🔴 --check insan çıktısı hiçbir hatalı dosyada ölçülmedi"; fail=$((fail+1)); }
 # Kaynakta geçen her tanı kodunun iletisi olmalı (`tani_metni`).
-iletisiz=$(comm -23 <(command grep -oE '"[A-Z]{1,4}[0-9]{3}"' selfhost/codegen.kem | sort -u) \
-    <(command grep -oE '^    eğer metin_esit\(k, "[A-Z]{1,4}[0-9]{3}"\)' selfhost/codegen.kem | command grep -oE '"[A-Z0-9]+"' | sort -u))
+command grep -oE '"[A-Z]{1,4}[0-9]{3}"' selfhost/codegen.kem | sort -u > "$TMP/kod.gecen"   # dosyadan: Windows'ta /dev/fd yok
+command grep -oE '^    eğer metin_esit\(k, "[A-Z]{1,4}[0-9]{3}"\)' selfhost/codegen.kem | command grep -oE '"[A-Z0-9]+"' | sort -u > "$TMP/kod.iletili"
+iletisiz=$(comm -23 "$TMP/kod.gecen" "$TMP/kod.iletili")
 [ -z "$iletisiz" ] || { echo "🔴 iletisi olmayan tanı kodu: "$iletisiz; fail=$((fail+1)); }
 echo "    --check insan çıktısı ve çıkış kodu C = self: $insan_say dosya ($insan_hata hatalı)"
 echo "    açık listede self'in SESSİZ kaldığı: $sessiz"
