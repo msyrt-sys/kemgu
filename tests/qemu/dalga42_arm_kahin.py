@@ -4,6 +4,7 @@ from pathlib import Path
 
 from ag_arm_derle import derle
 from arm_kabuk_parite import ISTEM
+from masa_ozet import arm_hazir, ozetler
 from arm_ramfb_kahin import kabuk_ac
 from bekle import bekle
 from dalga33_arm_masaustu_kahin import dugme, git, TABLET
@@ -37,8 +38,15 @@ def kos(w,imaj,ornek):
     with kabuk_ac(w/'masa',imaj,True,ek=TABLET) as (c,q,_):
         yol=w/'arm-masaustu.ppm'
         c.yaz(b'baslat masaustu oturum\n')
-        c.bekle(b'MASAUSTU HAZIR\n')
+        hazir, alanlar = arm_hazir(c)
+        assert hazir == b'MASAUSTU HAZIR 640x400', hazir
         a,b=(1,64,64),(2,192,128)
+        # İlk görüntüyü yeniden denemeden, aynı RGB kuralıyla karşılaştır.
+        gen, yuk, piksel = screendump(q.f, yol, q.response)
+        assert (gen, yuk) == (640, 400)
+        hedef = kare_beklenen((a,b), 2, (0,0), (1,2))
+        assert alanlar == ozetler(piksel, gen, yuk, b) == ozetler(hedef, gen, yuk, b)
+        print('H6 ARM dört RAMFB bölgesi OK', flush=True)
 
         def olc(ps,odak,fare,dugmeler,ad):
             hedef=kare_beklenen(ps,odak,fare,dugmeler)

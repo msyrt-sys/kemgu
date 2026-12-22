@@ -13,6 +13,7 @@ from ag_arm_derle import derle, efi_elf
 from dalga12_imaj import DATA, ESP, gpt
 from dalga51_yuva import kayit
 from arm_kabuk_parite import ISTEM
+from masa_ozet import arm_hazir
 from arm_ramfb_kahin import kabuk_ac
 from bekle import bekle, gozle
 from dalga43_arm import EK, piksel_kahini, tus
@@ -40,7 +41,7 @@ def dene(w, imaj, sure, bekle_wfi):
     sim = semboller(elf)
     with kabuk_ac(w, imaj, True, ek=EK, dosyalar=AYARLAR) as (c, q, _):
         c.yaz(b"baslat masaustu ayarlar\n")
-        c.bekle(b"MASAUSTU HAZIR\n")
+        arm_hazir(c)
         _, hucre = piksel_kahini(w, c, q)
         hucre(104, 92, "Yazı 1", arka=0x285482)
         uyku, ornekler = 0, 0

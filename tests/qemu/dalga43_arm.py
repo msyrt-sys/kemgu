@@ -8,6 +8,7 @@ import zlib
 
 from ag_arm_derle import derle
 from arm_kabuk_parite import ISTEM
+from masa_ozet import arm_hazir
 from arm_ramfb_kahin import kabuk_ac
 from bekle import bekle
 from dalga12_fat import Fat
@@ -115,7 +116,7 @@ def kos(w, imaj, ornek, profil):
     with kabuk_ac(w/'ilk', imaj, True, dosyalar=dosyalar, ek=EK, ag=AG) as (c, q, _):
         goruntu, hucre = piksel_kahini(w, c, q)
         c.yaz(b'baslat masaustu ayarlar\n')
-        c.bekle(b'MASAUSTU HAZIR\n')
+        arm_hazir(c)
         hucre(104, 92, 'Yazı 1', arka=0x285482)
         pencere_x, pencere_y = 96, 64
         for kod, gen, yuk in (('1280x800', 1280, 800), ('1920x1080', 1920, 1080),
@@ -226,7 +227,7 @@ def kos(w, imaj, ornek, profil):
     with kabuk_ac(w/'yeniden', imaj, True, disk=disk, ek=EK, ag=AG) as (c, q, _):
         goruntu, hucre = piksel_kahini(w, c, q)
         c.yaz(b'baslat masaustu oturum\n')
-        c.bekle(b'MASAUSTU HAZIR\n')
+        arm_hazir(c)
         bekle('RAMFB kayıtlı çözünürlük', goruntu, lambda p: p[:2] == (1024, 768), surec=c.surec)
         tikla(q, 72+128*yer, 758, 1024, 768)
         hucre(112, 112, '/ev/belgeler', on=0x101820, arka=0xf2f5f8)
@@ -239,7 +240,7 @@ def kos(w, imaj, ornek, profil):
     with kabuk_ac(w/'bozuk', imaj, True, dosyalar={'ayarlar': bozuk_ayarlar}, ek=EK, ag=AG) as (c, q, _):
         _, hucre = piksel_kahini(w, c, q)
         c.yaz(b'baslat masaustu oturum\n')
-        c.bekle(b'MASAUSTU HAZIR\n')
+        arm_hazir(c)
         hucre(72, 92, '/', on=0x101820, arka=0xf2f5f8)
         c.yaz(b'q')
         c.bekle(ISTEM)
@@ -263,7 +264,7 @@ def turkce_kos(w, imaj, ornek):
     with kabuk_ac(w/'ilk', imaj, True, dosyalar=dosyalar, ek=EK) as (c, q, _):
         _, hucre = piksel_kahini(w, c, q)
         c.yaz(b'baslat masaustu ayarlar\n')
-        c.bekle(b'MASAUSTU HAZIR\n')
+        arm_hazir(c)
         hucre(104, 92, 'Yazı 2', arka=0x285482, olcek=2)
         hucre(104, 188, 'Klavye Türkçe Q', olcek=2)
         terminal(q)
@@ -305,7 +306,7 @@ def turkce_kos(w, imaj, ornek):
     with kabuk_ac(w/'yeniden', imaj, True, disk=disk, ek=EK) as (c, q, _):
         _, hucre = piksel_kahini(w, c, q)
         c.yaz(b'baslat masaustu ayarlar\n')
-        c.bekle(b'MASAUSTU HAZIR\n')
+        arm_hazir(c)
         hucre(104, 188, 'Klavye Türkçe F', olcek=2, gri=True)
         terminal(q)
         f_yaz(q)

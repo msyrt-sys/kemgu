@@ -81,3 +81,16 @@ ilk kare bildirimi ve GOP bölge özetleri eklendi. İki derleyicide
 QMP ile USB ve seri pencere turu, altı uygulama ve kısa dayanım
 ölçülüyor. Donanım kabulü için Claude G6 açılış günlüğünü ve
 seri oynatmayı doğrulamalı. Uzun oturum sonucunu ayrıca kaydedin.
+
+## Ölçüm sırası
+
+Son tam takımın kilit bekleyişi 81 dk 18 sn oldu. Paylaşılan
+makinedeki kilit korunarak sıra beklendi. Oynatıcıda Unix seri
+bağlantısı QEMU’nun tek baytlık yazımlarına yetecek gönderim
+tamponuyla kuruldu. Seri günlükte eksik görülen bir SHA-256
+alanı test hatasıdır. Araç bu durumda ikinci özeti kabul etmez.
+
+İlk tekil kapı öncesinde 75 dakika içinde boş bir aralık olmadı.
+4513 saniye sonunda çekişme 13 iken ARM denemesi başladı.
+Bekleme sırasında ek havuz denemeleri build/ içinde ayrı imajlarla
+yürütüldü. Tam takım yeniden başlatılmadı.

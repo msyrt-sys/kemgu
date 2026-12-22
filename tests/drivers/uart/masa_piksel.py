@@ -1,31 +1,7 @@
 """KEMGU çizicisinden bağımsız PSF, pencere ve RGB bölge hesabı."""
-from hashlib import sha256
-
+from masa_ozet import ozetler
 from dalga33_pencere_kahin import kare
 from dalga42_masaustu_kahin import cubuk_goruntu
-
-
-def bolgeler(gen, yuk, pencere):
-    yield 'duvar', gen-96, 16, 80, 48
-    yield 'cubuk', 0, yuk-24, 80, 24
-    if pencere:
-        _, x, y, *boyut = pencere
-        g, h = boyut or (272, 160)
-        yield 'baslik', x, y, min(160, g), 24
-        yield 'icerik', x, y+24, min(160, g), min(32, h-24)
-
-
-def ozetler(veri, gen, yuk, pencere):
-    assert len(veri) == gen*yuk*3
-    sonuc = []
-    for ad, x, y, g, h in bolgeler(gen, yuk, pencere):
-        assert 0 <= x <= gen-g and 0 <= y <= yuk-h
-        ozet = sha256()
-        for r in range(y, y+h):
-            i = 3*(gen*r+x)
-            ozet.update(veri[i:i+g*3])
-        sonuc.append(f'EKRAN OZET {ad} {x} {y} {g} {h} {ozet.hexdigest()}'.encode())
-    return sonuc
 
 
 ILK = (1, 64, 64)

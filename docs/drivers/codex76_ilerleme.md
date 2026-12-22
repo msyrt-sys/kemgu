@@ -201,3 +201,52 @@ aynı. Kapsam kontrolü görevin KAPSAM listesine göre yapıldı.
 Dalga 75’in 5829caf6 tabanı farkta görünebilir. Kendi commit’lerimde
 DOKUNMA listesindeki dosyalar değişmedi.
 taban=121763ae rc=0
+
+## Son tam takım
+
+4fea92d7, `make -j10 --output-sync=target test_tumu_olcum`. 12.08.59’da
+sıraya girdi, 13.30.17’de kilidi aldı ve 14.20.13’te bitti. Kuyruk
+81 dk 18 sn. Süre raporu 49 dk 54 sn. Kayıt 297 kapı, raporda
+278 ölçülen hedef. İki PS/2 bölümü yeşil. Kapsam denetiminin
+olumsuz örneğinde yalnız dosya listesinin bir kopyasına eklenen
+tek src yolu (grep 1) rc=1 verdi.
+
+| Yeni kök kapı | Toplam tarif süresi | Sonuç |
+|---|---:|---|
+| calistir_x86_masaustu_pxe | 106,82 s | geçti |
+| calistir_x86_masaustu_temel | 35,83 s | geçti |
+| calistir_x86_masaustu_dayanim_kisa | 69,48 s | geçti |
+| Toplam | 212,13 s | 480 s altında |
+
+H6 iki derleyicide ilk kare dahil on durumda USB ve seri özetleri
+eşit buldu. Her iki kısa oturumda 32 TCP kapanışı, bir süreç, sıfır
+hata, kullanıcı eğimi 0 ve düzeltilmiş çekirdek eğimi 0.
+
+Genel rc=2. İki performans ölçümü kırmızı. Açılışta ikinci konak
+medyanları 832,1 ve 995,9 ms, sınır 650 ms. Her iki yeniden ölçümde
+çekişme 11. ARM paralellik oranı 1,249 ve eşik 1,50. Dört tanı
+dizini temizlendi. Tavanlar ve karar kodu değiştirilmedi. İki tam
+takım sınırı nedeniyle yalnız bu iki kapı tekil olarak tekrarlanıyor.
+
+Tekil ARM denemesi 75 dk boş aralık bekledi. Başlangıç çekişmesi
+13, ilk oran 1,083. Kapının kendi sessizlik bekleyişi de süreyi
+doldurdu ve ikinci oran 1,478 oldu (rc=2). x86 tekil ölçümü için
+bekleme sürerken ek havuzun seçici kontrolüne geçildi.
+
+## Ek 1 · ARM64 virt RAMFB
+
+İlk çizim ve bellek bariyerinin ardından çözünürlük, duvar ve etkin
+pencere alanları, oturum kipinde ayrıca saatsiz çubuk bildiriliyor.
+Seri çıkış normalde RAMFB konsoluna da yazıyor. İlk denemede
+konuk ve Python aynı özeti üretse de QMP’de 16. satırdan başlayarak
+161280 renk baytı değişmişti. Yalnız bildirimler sırasında metin
+yansımasını durdurduk. İlk QMP örneği yeniden alınmıyor.
+
+640×400 KVM’de C ve öz derleyiciyle normal oturumda dört bölge,
+çubuksuz oturumda üç bölge ve yeniden açılış geçti. Duvarın x
+koordinatını bir piksel oynatan geçici ARM imajı (grep 1) üçlü
+eşitlikte kaldı. Kök takımın calistir_kem_os_arm_ag hedefi aynı
+iki çekirdeği kullanarak iki oturumu da sınar.
+
+`make test_secili TABAN=4fea92d7` ile seçilen 10 hedef geçti (rc=0).
+İki çekirdekte çubuksuz yeniden açılış ve dört RAMFB bölgesi doğrulandı.
