@@ -56,9 +56,9 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/artimli` | 2 | artimli, u045_tavan |
 | `test/asan_matris` | 3 | asan_matris, check_genis, u045_tavan |
 | `test/bolme` | 2 | sifir_bolme, u045_tavan |
-| `test/cg_korpus` | 125 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+119) |
-| `test/check_korpus` | 2 | checker_diff, self_driver |
-| `test/cli_korpus` | 2 | cli_kahin, u045_tavan |
+| `test/cg_korpus` | 126 | altin_denetim, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+120) |
+| `test/check_korpus` | 3 | altin_denetim, checker_diff, self_driver |
+| `test/cli_korpus` | 3 | altin_denetim, cli_kahin, u045_tavan |
 | `test/crossfile` | 2 | check_genis, u045_tavan |
 | `test/e4k` | 2 | e4k_bellek, u045_tavan |
 | `test/eszamanli` | 2 | eszamanli_kosum, u045_tavan |
@@ -67,8 +67,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/kullanici` | 115 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+109) |
 | `test/kullanici/parcalar` | 114 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+108) |
 | `test/kullanici/tarayici` | 115 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+109) |
-| `test/lex_korpus` | 4 | dizi_sinir_test, lexer_diff, self_driver, u045_tavan |
-| `test/moduller` | 4 | alan_uyari, birim, checker_diff, modul_codegen |
+| `test/lex_korpus` | 5 | altin_denetim, dizi_sinir_test, lexer_diff, self_driver, u045_tavan |
+| `test/moduller` | 5 | alan_uyari, altin_denetim, birim, checker_diff, modul_codegen |
 | `test/moduller/d988` | 4 | alan_uyari, birim, checker_diff, modul_codegen |
 | `test/moduller/f005/sag` | 122 | alan_uyari, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+116) |
 | `test/moduller/f005/sol` | 122 | alan_uyari, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+116) |
@@ -78,9 +78,9 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/olu_bolge` | 2 | olu_bolge, u045_tavan |
 | `test/ornekler` | 150 | arm64_test, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+144) |
 | `test/ornekler/eski` | 2 | check_genis, u045_tavan |
-| `test/parse_korpus` | 3 | parser_diff, self_driver, u045_tavan |
+| `test/parse_korpus` | 4 | altin_denetim, parser_diff, self_driver, u045_tavan |
 | `test/perf` | 4 | bolge_operand, bolge_tembel, perf_bellek, u045_tavan |
-| `test/rt_korpus` | 2 | rt_kahin, u045_tavan |
+| `test/rt_korpus` | 3 | altin_denetim, rt_kahin, u045_tavan |
 | `test/snapshots` | 4 | asan_denetim, check_genis, lambda_test, u045_tavan |
 | `test/stdlib` | 7 | belge_kapisi, check_genis, kripto_check, kripto_kosum, stdlib_check, stdlib_ithal (+1) |
 | `test/tahliye` | 3 | tahliye_dongu, tahliye_uret, u045_tavan |

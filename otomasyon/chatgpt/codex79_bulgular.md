@@ -23,3 +23,9 @@ Her satır için en küçük konuşma ilgili JSON içindedir. Tekrar için `pyth
 - C79-008 · `--check yok.kem` ve `--check .` ile build/kemgu rc 1 ve “Kaynak okunamadi”, build/codegen rc 0 ve OK. Olmayan girdi boş dosyadan ayırt edilemiyor.
 - C79-009 · `--bilinmeyen --mimari arm64 test/cli_korpus/ornek.kem` ile C rc 2 ve “Bilinmeyen bayrak”, KEMGU rc 0 ve LLVM. --ast ve --checkdump da KEMGU'da LLVM yoluna düşüyor. Bugünkü tanı karşılığı --check, düz AST karşılığı --parse.
 - C79-010 · `--llvm --tip-atla --mimari arm64 test/cli_korpus/hata.kem` ile C rc 1 ve “tanimsiz tanimlayici”, KEMGU rc 0 ve IR. Girdi tek satır, olmayan adlı değişkeni döndürüyor.
+
+## Altın dosyalar
+
+- Linux aarch64 üzerinde lex, parse, check, cg, rt ve cli korpusları ile test/moduller birlikte 967 .kem dosyası. LSP girdileri JSON, bu ağaçta test/gomulu_korpus yok. Üç kipte 2.901 satır, 1.180.273 bayt. Seri üretim 7,238 sn, denetim 7,201 sn. Tam çıktı tablosu yalnız build altında kaldı.
+- Sabit arm64 seçimi aarch64-unknown-none-elf verir. Dosya yolları depo köküne göredir. Kaynak özeti ham baytları kapsar. stdout ve stderr ayrı, yalnız CRLF satır sonu LF'ye çevrilir. Her satırda ilk 160 baytın önizlemesi bulunur. --referans ile tam farkın ilk 24 satırı tekrar ölçülerek gösterilir.
+- KEMGU ile ilk ayrışma cg1_aritmetik.kem --checkdump. C tek satır OK, KEMGU 164 satır LLVM. C79-009 ile aynı davranış.

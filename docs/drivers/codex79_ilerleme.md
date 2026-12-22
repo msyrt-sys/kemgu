@@ -19,3 +19,8 @@ Başlangıç 18.54 TSİ, aarch64 Linux, taban cc6233b2, görev 9ee65cf8. Kök Ma
 - make test_secili TABAN=c5da80fd geçti (344,6 sn, yedi hedef, atlama yok). Kayıt 297 kapı. Kayıt ve CLI 0,57 sn.
 - 48 senaryo, 44 gerekçeli fark, beklenmedik fark yok. 1 MiB boşluklu tek satır, BOM, CRLF, boş girdi, Türkçe yol ve arayüzden yükleme dahil.
 - Ara betik token stdout sonuna bir bayt ekledi, sonra check için C yanıtını verdi. Her değişiklik grep -c 1, sırasıyla yeni ve bayat fark yüzünden rc 1.
+
+## D · Altın dosya · 19.27
+
+- make test_secili TABAN=a602cb48 geçti (363,8 sn, altı hedef, atlama yok). Kayıt 298 kapı. Kayıt ve altın kapısı 0,41 sn. Yedi örnek, 21 satır, tam korpus ölçümleri bulgularda.
+- Tek bayt OK → OX, fazla dosya, eksik dosya, bayat kaynak ve boş tablo reddedildi. İlk çalıştırmada rapor test tamponunda kaldı. Düzeltmeden sonra grep -c YAKALANDI 5. İki Makefile birlikte yüklenirken yinelenen tarifler için koruma eklendi ve kayıt denetimi tekrar geçti.
