@@ -1,0 +1,1 @@
+işlev f(y: &yetki<MMIO>) { geri_al(y); }

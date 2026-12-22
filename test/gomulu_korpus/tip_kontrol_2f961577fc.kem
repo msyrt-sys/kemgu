@@ -1,0 +1,1 @@
+işlev f(x: tam64) -> tam64 { ver x + (16 * 8); } işlev k(x: tam64) -> mantıksal { ver x == (0 - 1); }

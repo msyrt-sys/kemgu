@@ -1,0 +1,5 @@
+gerçekzamanlı işlev f(xs: Dizi<tam32>) -> tam32 {
+  değişken t: tam32 = 0;
+  için x: xs { t = t + x; }
+  ver t;
+}

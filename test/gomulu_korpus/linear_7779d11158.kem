@@ -1,0 +1,5 @@
+yapı tekkez Iki { a: tekkez<tam32>; b: tam32; }
+işlev test() {
+    değişken s: Iki = Iki { a: tekkez_olustur(1), b: 2 };
+    eşleş s { Iki { a } => { imha(a); } }
+}

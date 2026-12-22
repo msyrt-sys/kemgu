@@ -1,0 +1,9 @@
+işlev yaz(y: yetki<MMIO>, d: tam32) -> yetki<MMIO> {
+    mmio_yaz32(y, 4096, d);
+    ver y;
+}
+işlev ana() {
+    değişken y: yetki<MMIO> = yetki_olustur(6, 2);
+    değişken y1: yetki<MMIO> = yaz(y, 1);
+    geri_al(y1);
+}

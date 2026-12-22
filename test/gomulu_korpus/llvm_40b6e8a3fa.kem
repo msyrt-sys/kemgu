@@ -1,0 +1,1 @@
+çeşit Renk { Kirmizi, Yesil, Mavi } işlev kod(r: Renk) -> tam32 { eşleş r { Renk::Kirmizi => { ver 10; } Renk::Yesil => { ver 20; } Renk::Mavi => { ver 12; } } ver 0; } işlev main() -> tam32 { ver kod(Renk::Kirmizi) + kod(Renk::Mavi) + kod(Renk::Yesil); }

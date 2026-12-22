@@ -1,0 +1,1 @@
+uygula<T: A + B> K<T> { işlev m() -> tam32 { ver 0; } }

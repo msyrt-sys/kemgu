@@ -145,7 +145,7 @@ Sayı ayracı:        1_000_000
 Raw string:         r#"..."#
 ```
 
-### 41 Anahtar Kelime (D-492: "35" idi, ÖLÇÜLDÜ 41)
+### Anahtar kelimeler (46; tek kaynak `src/anahtar_kelime.c`)
 ```
 eğer, değilse, için, iken, eşleş, ver, işlev, yapı, özellik, modül,
 değişken, sabit, doğru, yanlış, boş, ve, veya, değil, kullan, dışa,
@@ -157,8 +157,8 @@ linear consume olarak ikinci anlama sahip — `kullan(t)`. `görev`, `kanal`
 — Concurrency / DRF V1 tip kurucuları; `görev_başlat`, `görev_birleştir`,
 `kanal_gönder`, `kanal_al`, `dondur` built-in çağrılar.)
 
-Diğer spec'lerle birlikte tam keyword tablosu: 35 yukarıda + `olarak`,
-`sabitsüre`, `gerçekzamanlı`, `yetki`, `delege`, `geri_al`, `vektör`.
+Diğer spec'lerle birlikte: `olarak`, `sabitsüre`, `gerçekzamanlı`, `yetki`, `delege`, `geri_al`, `vektör`, `genel`,
+`küresel`, `satıriçi_asm`, `çeşit`, `çıplak`.
 
 **Yerleşik adlar (D-787):** sembol tablosu yerleşikleri (`metin_uzunluk`, `kilit_al`,
 `dosya_oku`…) kullanıcı işleviyle **gölgelenebilir**; çağrı kullanıcıya gider (C009).
@@ -187,8 +187,13 @@ tipten ikame edilir (E5c, D-861; iç içe generic bağlamda dar). Annotasyonsuz 
 hâlâ tipsiz → orada self `--check` OK'u kanıt DEĞİLDİR.
 C tarafında: değer tipi HATA içeriyorsa (iç içe dâhil) uyumsuzluk tanısı basılmaz
 (`tip_hata_icerir`; bildirim · argüman · metot argümanı · `ver` · `sabit` · atama · yapı alanı ·
-dizi elemanı; bağlamsız dizide referans ilk eleman da). `dizi_ekle`/`dizi_yaz` eleman tipi ve
-eşitlik operand uyumu self'te İŞLEV-DIŞI tiplerde de yok (E4z).
+dizi elemanı; bağlamsız dizide referans ilk eleman da).
+
+**Tam tip dizgisi (D-1000/D-1002):** self'te `tip_str`/`ifade_tip` kullanıcı tipini ve gizliliği "?"e düşürür; kural yazarken
+"?" görünce susmak yerine `tam_ifade(p, düğüm)` (`Kutu<tam32>`, `&Dis<metin>`, `sabitsüre<dtam8>`, bilinmeyen alt terim `?`) ve
+`tam_farkli`/`tam_tip_uyumsuz`/`yuk_uyumsuz` kullan. Gizlilik ayrı kanaldır: `sabitsure_ifade_mi` + `gizli_ic_tip`. Düğüm tipleri
+`tcag` (tip ortamı çağı) ile önbelleklenir: bağlama tipini/kapsamını değiştiren yeni kod `p.tcag`ı ARTIRMALIDIR.
+Yeni kural sonrası `make calistir_bozma_taramasi` (sessiz kabul payı) ve `python3 tools/derleme/bozma_taramasi.py --tohum N`.
 
 ### Tip Sistemi
 ```

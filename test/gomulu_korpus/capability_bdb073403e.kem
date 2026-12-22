@@ -1,0 +1,1 @@
+işlev f(y: &yetki<MMIO>) { değişken k: kanal<&yetki<MMIO>> = kanal_oluştur(1); kanal_gönder(k, y); }

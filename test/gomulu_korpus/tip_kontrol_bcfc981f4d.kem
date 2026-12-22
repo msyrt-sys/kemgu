@@ -1,0 +1,1 @@
+yapı Hasta { yas: tam8; } işlev f() -> Hasta { ver Hasta { yas: 5 }; }

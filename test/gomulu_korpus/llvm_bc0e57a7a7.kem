@@ -1,0 +1,1 @@
+işlev hesap(a: tam8, b: tam8) -> tam8 { ver a + b; } işlev main() -> tam32 { değişken r: tam8 = hesap(20, 22); değişken son: tam32 = 0; son = son + 42; ver son; }

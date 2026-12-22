@@ -1,0 +1,8 @@
+işlev test() {
+    değişken xs: Dizi<tam32> = [1, 2, 3];
+    eşleş görev_başlat(|| xs[0]) {
+        tamam(g) => { değişken r = görev_birleştir(g); }
+        hata(e) => {}
+    }
+
+}

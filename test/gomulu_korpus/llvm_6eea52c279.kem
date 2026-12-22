@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken toplam: tam32 = 0; değişken i: tam32 = 0; iken i < 500000 { değişken a: tam32 = i; değişken b: tam32 = a + 1; toplam = toplam + (b - a); i = i + 1; } ver toplam - 499958; }

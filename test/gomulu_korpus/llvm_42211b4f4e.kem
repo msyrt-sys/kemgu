@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken xs = [1, 2, 3, 4, 5]; değişken s: tam32 = 0; değişken i: tam32 = 0; iken i < 5 { s = s + xs[i]; i = i + 1; } ver s + 27; }

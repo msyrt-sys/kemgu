@@ -1,0 +1,1 @@
+işlev cozumle(r: sonuç<tam32, metin>) -> tam32 { eşleş r {   tamam(v) => { ver v; }   hata(m) => { ver 0; } } ver 0; }

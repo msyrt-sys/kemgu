@@ -1,0 +1,8 @@
+yapı PIDDurum { onceki: kesirli32; integral: kesirli32; }
+gerçekzamanlı işlev pid_hesapla(
+  d: &değişken PIDDurum, hedef: kesirli32, olcum: kesirli32) -> kesirli32 {
+  değişken hata_: kesirli32 = hedef - olcum;
+  d.integral = d.integral + hata_;
+  d.onceki = hata_;
+  ver hata_;
+}

@@ -1,0 +1,1 @@
+işlev sayac_yap(b: tam32) -> işlev() -> tam32 { ver || b; }

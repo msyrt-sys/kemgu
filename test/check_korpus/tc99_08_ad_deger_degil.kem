@@ -1,0 +1,20 @@
+// [D-1000]/[D-1005] Tip adı ve işlev adı değer değildir; özellik varsayılan gövdesi ve tip parametresi kapsamı denetlenir.
+yapı N { x: tam32; }
+yapı K<T> { v: T; }
+çeşit R { A, B(tam32) }
+özellik O { işlev m() -> tam32 { ver 1.5; } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev f1(x: T) { }
+işlev f2() { değişken x: Dizi<T> = []; }
+işlev f3() -> tam32 { ver N.x; }
+işlev f4() -> tam32 { ver N(1); }
+işlev f5() -> tam32 { ver dizi_al(5, 0); }
+işlev f6() { f1 = 5; }
+işlev f7() -> tam32 { ver f1.x; }
+işlev f8() -> tam32 { ver f1[0]; }
+işlev f9() -> tam32 { eğer f1 == 1 { ver 1; } ver 0; }
+işlev g1(d: &R) -> tam32 { eşleş d { R::A => { ver 1; } } }
+işlev g2(k: K<tam32>) -> tam32 { ver g3(&k); }
+işlev g3(k: K<tam32>) -> tam32 { ver k.v; }
+işlev g4(k: K<metin>) -> tam32 { ver k.v; }
+işlev g5() -> tam32 { değişken xs = [1, 2]; ver xs[doğru]; }

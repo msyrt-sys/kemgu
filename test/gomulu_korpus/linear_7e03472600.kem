@@ -1,0 +1,4 @@
+işlev test() {
+    değişken k: tekkez<mantıksal> = tekkez_olustur(doğru);
+    imha(k);
+}

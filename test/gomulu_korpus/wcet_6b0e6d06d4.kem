@@ -1,0 +1,4 @@
+gerçekzamanlı işlev sayisi(n: tam32) -> tam32 {
+  eğer n == 0 { ver 0; }
+  ver sayisi(n - 1);
+}

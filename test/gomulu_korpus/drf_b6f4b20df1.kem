@@ -1,0 +1,9 @@
+işlev test() {
+    değişken k = tekkez_olustur(42);
+    değişken n = kullan(k);
+    eşleş görev_başlat(|| n) {
+        tamam(g) => { değişken r = görev_birleştir(g); }
+        hata(e) => {}
+    }
+
+}

@@ -1,0 +1,1 @@
+küresel değişken g_s: tam64 = 0; çıplak işlev tahsis() -> tam64 { değişken p: tam64 = g_s; g_s = g_s + 8; ver p; } işlev main() -> tam32 { güvensiz { değişken a: tam64 = tahsis(); değişken b: tam64 = tahsis(); eğer b - a == 8 { ver 42; } ver 1; } ver 0; }

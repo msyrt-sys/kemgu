@@ -1,0 +1,7 @@
+işlev kullan_y(y: yetki<Dosya>) {
+    geri_al(y);
+}
+işlev ana() {
+    değişken y: yetki<Dosya> = yetki_olustur(1, 1);
+    kullan_y(y);
+}

@@ -1,0 +1,1 @@
+çıplak işlev alt() -> tam32 { ver 5; } çıplak işlev ust() -> tam32 { ver alt(); }

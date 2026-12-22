@@ -1,0 +1,5 @@
+işlev test() {
+    değişken k: sabitsüre<dtam8> = sabitsüre_olustur(0);
+    değişken r1: sabitsüre<dtam8> = k & 15;
+    değişken r2: sabitsüre<dtam8> = k | 16;
+}

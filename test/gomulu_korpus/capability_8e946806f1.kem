@@ -1,0 +1,4 @@
+işlev test() {
+    değişken y: yetki<Dosya> = 42;
+    geri_al(y);
+}

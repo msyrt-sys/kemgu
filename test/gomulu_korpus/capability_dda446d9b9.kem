@@ -1,0 +1,6 @@
+işlev test() {
+    değişken s: yetki<Soket> = yetki_olustur(2, 3);
+    değişken s2: yetki<Soket> = delege(s, 2);
+    geri_al(s);
+    geri_al(s2);
+}

@@ -1,0 +1,1 @@
+işlev kare(n: tam32) -> tam32 { ver n * n; } işlev kup(n: tam32) -> tam32 { ver n * kare(n); } işlev main() -> tam32 { ver kup(3) + kare(3); }

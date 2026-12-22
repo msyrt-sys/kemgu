@@ -1,0 +1,1 @@
+işlev iki_kat(x: tam32) -> tam32 { ver x * 2; } işlev harita<T, U>(xs: Dizi<T>, f: işlev(T) -> U) -> Dizi<U> { değişken s: Dizi<U> = dizi_olustur(8); için x: xs { dizi_ekle(s, f(x)); } ver s; } işlev main() -> tam32 { değişken xs: Dizi<metin> = dizi_olustur(4); değişken ys: Dizi<tam32> = harita(xs, iki_kat); ver 0; }

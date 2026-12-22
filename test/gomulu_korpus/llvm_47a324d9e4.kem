@@ -1,0 +1,1 @@
+işlev f(a: tam32, b: tam32) -> tam32 { eşleş a { 0 => { eşleş b { 1 => { ver 11; } 2 => { ver 12; } } } 1 => { eşleş b { 1 => { ver 21; } 2 => { ver 22; } } } } ver 0; } işlev main() -> tam32 { eğer f(0,1) != 11 { ver 1; } eğer f(1,2) != 22 { ver 2; } eğer f(0,9) != 0 { ver 3; } ver 42; }

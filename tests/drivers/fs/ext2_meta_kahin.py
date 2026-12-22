@@ -14,7 +14,7 @@ def derle(w, kaynak):
     for ad in ('kemgu', 'codegen'):
         derleyici = Path('build') / (ad + ('.exe' if os.name == 'nt' else ''))
         kontrol = kos(derleyici, '--check', kaynak)
-        if ad == 'codegen' and kontrol.stdout.strip() != b'OK':
+        if ad == 'codegen' and not kontrol.stdout.startswith(b'OK'):
             raise AssertionError(kontrol.stdout)
         ir = w / (ad + '.ll')
         ir.write_bytes(kos(derleyici, '--llvm', kaynak).stdout)

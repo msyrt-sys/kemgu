@@ -1,0 +1,1 @@
+işlev hesap(x: kesirli64) -> kesirli64 { ver x * 2.0; } işlev main() -> tam32 { değişken r: kesirli64 = hesap(21.0); değişken son: tam32 = 0; son = son + 42; ver son; }

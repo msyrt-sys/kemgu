@@ -1,0 +1,6 @@
+işlev test() {
+    değişken b: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken d: yetki<Donanim> = yetki_olustur(4, 7);
+    geri_al(b);
+    geri_al(d);
+}

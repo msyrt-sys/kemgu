@@ -1,0 +1,8 @@
+gerçekzamanlı işlev a(n: tam32) -> tam32 {
+  eğer n > 0 { ver b(n - 1); }
+  ver 0;
+}
+gerçekzamanlı işlev b(n: tam32) -> tam32 {
+  eğer n > 0 { ver a(n - 1); }
+  ver 1;
+}

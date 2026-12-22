@@ -1,0 +1,1 @@
+işlev ucur<T, U>(x: T, f: işlev(T) -> U) -> U { ver f(x); } işlev uzunluk_al(s: metin) -> tam32 { ver metin_uzunluk(s); } işlev main() -> tam32 { değişken n: tam32 = ucur("merhaba", uzunluk_al); ver n; }

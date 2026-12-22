@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken y: tam64 = 42; değişken x: tam8 = y olarak tam8; ver 0; }

@@ -1,0 +1,1 @@
+işlev main() -> tam32 { eşleş görev_başlat(|| 20) { tamam(a) => { eşleş görev_başlat(|| 22) { tamam(b) => { ver görev_birleştir(a) + görev_birleştir(b);  } hata(gb_e2) => { ver görev_birleştir(a); } }  } hata(gb_e) => { ver 1; } } ver 99; }

@@ -1,0 +1,1 @@
+işlev tek<T, U>(x: T, f: işlev(T) -> U) -> U { ver f(x); } işlev ikiyle(x: tam32) -> tam64 { ver 42; } işlev main() -> tam32 { değişken r: tam64 = tek(5, ikiyle); ver 0; }

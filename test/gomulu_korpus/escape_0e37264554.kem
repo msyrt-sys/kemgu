@@ -1,0 +1,1 @@
+işlev f() -> tam32 { değişken x = "merhaba"; ver 0; }

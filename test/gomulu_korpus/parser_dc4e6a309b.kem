@@ -1,0 +1,1 @@
+yapı W<T: A, U, V: B + C> { x: T; y: U; z: V; }

@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken h: metin = dosya_ac("build/test_G_ren.tmp", "yazma"); dosya_yaz(h, "ok"); dosya_kapat(h); dosya_yeniden_adlandir("build/test_G_ren.tmp", "build/test_G_renamed.tmp"); değişken v: mantıksal = dosya_var_mi("build/test_G_renamed.tmp"); dosya_sil("build/test_G_renamed.tmp"); eğer v { ver 1; } ver 0; }

@@ -1,0 +1,11 @@
+sabit TABAN: tam64 = 268435456;
+sabit OFS_A: tam64 = 0;
+sabit OFS_B: tam64 = 4;
+işlev main() -> tam32 {
+  değişken y: yetki<MMIO> = yetki_olustur(6, 3);
+  mmio_yaz32(y, TABAN + OFS_A, 30);
+  mmio_yaz32(y, TABAN + OFS_B, 12);
+  değişken s: tam32 = mmio_oku32(y, TABAN + OFS_A) + mmio_oku32(y, TABAN + OFS_B);
+  geri_al(y);
+  ver s;
+}

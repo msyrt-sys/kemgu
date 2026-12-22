@@ -1,0 +1,6 @@
+// Hardy 1988 IBM System/38 confused deputy
+işlev derleyici(kaynak: yetki<Dosya>, log: yetki<Dosya>) {
+    // Iki yetki AYRI — confused deputy yok
+    geri_al(kaynak);
+    geri_al(log);
+}

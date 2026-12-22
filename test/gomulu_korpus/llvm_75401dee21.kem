@@ -1,0 +1,7 @@
+işlev main() -> tam32 {
+  değişken y: yetki<MMIO> = yetki_olustur(6, 3);
+  mmio_yaz16(y, 4096, 42);
+  değişken v: tam16 = mmio_oku16(y, 4096);
+  geri_al(y);
+  ver v olarak tam32;
+}

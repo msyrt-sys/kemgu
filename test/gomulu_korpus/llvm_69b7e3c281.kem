@@ -1,0 +1,1 @@
+işlev tuket(t: tekkez<tam32>) -> tam32 { ver kullan(t); } işlev main() -> tam32 { değişken t: tekkez<tam32> = tekkez_olustur(42); ver tuket(t); }

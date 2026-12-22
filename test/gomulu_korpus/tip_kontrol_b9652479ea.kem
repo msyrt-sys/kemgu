@@ -1,0 +1,1 @@
+yapı N { x: tam32; } işlev f() -> tam32 { değişken n: N = N { x: 1 }; güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"nop"# girdi("r", n) } } ver 0; }

@@ -1,0 +1,1 @@
+işlev harita<T, U>(xs: Dizi<T>, f: işlev(T) -> U) -> Dizi<U> { değişken s: Dizi<U> = dizi_olustur(8); için x: xs { dizi_ekle(s, f(x)); } ver s; }

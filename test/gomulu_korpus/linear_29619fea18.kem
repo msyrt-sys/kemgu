@@ -1,0 +1,6 @@
+işlev test() {
+    değişken k = tekkez_olustur(5);
+    değişken c = || kullan(k);
+    değişken n = c();
+
+}

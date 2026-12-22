@@ -1,0 +1,1 @@
+işlev g(b: tam32) -> işlev() -> tam32 { değişken f = || b; ver f; }
