@@ -2795,6 +2795,20 @@ test_tumu: calistir_arm_fd_yalitim
 calistir_arm_fd_yalitim: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_fd_yalitim.py; else echo "QEMU ARM yok: çok süreçli fd kapısı atlandı"; fi
 
+# Kullanıcı yığını koruma sayfası (1.0 H3/H5): sınır işlevi + L3 girdisi + EL0 çeviri hatası, iki derleyici.
+.PHONY: calistir_arm_yigin
+test_tumu: calistir_arm_yigin
+calistir_arm_yigin: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 -B tests/qemu/arm_yigin_kahin.py; else echo "QEMU ARM yok: yığın koruma kapısı ATLANDI"; fi
+
+# x86 ps/top + yığın koruması (D-985). calistir_ps_qmp yalnız sürücü mk'sinde tanımlıydı ve test_tumu'ya
+# BAĞLI DEĞİLDİ (D-446 sınıfı); bu şemsiye onu kök takıma alır.
+.PHONY: calistir_x86_ps_yigin
+test_tumu: calistir_x86_ps_yigin
+kapi_sinifi_x86-qemu: calistir_x86_ps_yigin
+calistir_x86_ps_yigin: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
+	+@$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers calistir_ps_qmp
+
 .PHONY: calistir_arm_fd
 test_tumu: calistir_arm_fd
 calistir_arm_fd: calistir_kem_os_arm
@@ -5151,7 +5165,7 @@ kapi_sinifi_x86-qemu: \
 
 kapi_sinifi_arm-qemu: \
 	calistir_arm_ag_yalitim calistir_arm_bag_nesli calistir_arm_blok_bolum calistir_arm_fat32 \
-	calistir_arm_fat_kabuk calistir_arm_fd calistir_arm_fd_yalitim calistir_arm_mcs_ilerleme calistir_arm_smp \
+	calistir_arm_fat_kabuk calistir_arm_fd calistir_arm_fd_yalitim calistir_arm_mcs_ilerleme calistir_arm_smp calistir_arm_yigin \
 	calistir_arm_smp_asiri calistir_arm_smp_bellek calistir_arm_smp_ipi calistir_arm_smp_kilit \
 	calistir_arm_smp_paralel calistir_arm_smp_saglamlik calistir_arm_smp_surec calistir_arm_smp_tlb \
 	calistir_arm_zaman_orani calistir_kem_os_arm calistir_kem_os_arm_ag calistir_qemu_smoke \

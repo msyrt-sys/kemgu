@@ -1,0 +1,5 @@
+# Kullanıcı yığını koruma sayfası (1.0 H3/H5)
+tests/qemu/arm_yigin*	calistir_arm_yigin
+runtime/mimari/arm64/kem_surec_hw.kem	calistir_arm_yigin
+test/kullanici/surecden.kem	calistir_x86_ps_yigin
+tests/drivers/uygulama/ps_qmp.py	calistir_x86_ps_yigin
