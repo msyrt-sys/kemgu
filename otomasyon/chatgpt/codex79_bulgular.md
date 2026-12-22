@@ -78,3 +78,11 @@ H1 a/b/c/e için beş kapı eklendi. C'nin LSP davranışı ve RT tanıları don
 ## 1.0 sonrası
 
 Ek kapsam önerisi yok.
+
+## Paralel denetim
+
+Üretim ve denetim komutları varsayılan olarak dört dosyayı aynı anda işler. --is 1 ile seri çalışır. Son ölçümde 1/4/8 işçide 2.901 satırlık tablolar ve adayın ilk fark raporları birebir eşitti. Denetim 8,005/2,400/1,798 sn sürdü. Bu ölçümdeki yük ilk seri ölçümden farklıdır.
+
+## Açık doğrulama
+
+Açılış süresi kapısı tam takımda ve iki bağımsız tekrarda eşiği aştı. Konak medyanları ve çekişme sayıları ilerleme notunda. Ölçüm sırasında sessiz ortam sağlanamadığından neden belirlenemedi. H1 kapılarında süre aşımı yok.

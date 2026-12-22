@@ -1,5 +1,6 @@
 """KEMGU korpusundan konuma göre sıralı, sabit hedefli çıktı tablosu üretir."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import hashlib
 import json
@@ -16,6 +17,7 @@ UCLU = b'target triple = "aarch64-unknown-none-elf"'
 def secenekler(aciklama):
     p = argparse.ArgumentParser(description=aciklama)
     p.add_argument("--derleyici", required=True)
+    p.add_argument("--is", dest="is_sayisi", type=int, default=4, help="eşzamanlı dosya sayısı (seri için 1)")
     p.add_argument("--tablo", required=True, type=Path)
     p.add_argument("korpus", nargs="+", type=Path)
     return p
@@ -61,9 +63,25 @@ def olc(ikili, yol):
     return [satir(yol, kaynak, kip, calistir(ikili, yol, kip)) for kip in KIPLER]
 
 
-def uret(ikili, korpus, tablo):
+def dosyalari_olc(ikili, yollar, is_sayisi):
+    # map yalnız girdi sırasıyla teslim eder. Aynı dosyanın üç kipi sırayla
+    # çalışır. Erken farkta henüz başlamamış çağrıları iptal et.
+    if is_sayisi < 1:
+        raise ValueError("iş sayısı pozitif olmalı")
+    if is_sayisi == 1:
+        for yol in yollar:
+            yield olc(ikili, yol)
+        return
+    havuz = ThreadPoolExecutor(max_workers=is_sayisi)
+    try:
+        yield from havuz.map(lambda yol: olc(ikili, yol), yollar)
+    finally:
+        havuz.shutdown(wait=True, cancel_futures=True)
+
+
+def uret(ikili, korpus, tablo, is_sayisi=4):
     yollar = kaynaklar(korpus)
-    satirlar = [s for yol in yollar for s in olc(ikili, yol)]
+    satirlar = [s for grup in dosyalari_olc(ikili, yollar, is_sayisi) for s in grup]
     with tablo.open("w", encoding="utf-8", newline="") as f:
         yazar = csv.writer(f, delimiter="\t", lineterminator="\n")
         yazar.writerow(BASLIK)
@@ -74,6 +92,6 @@ def uret(ikili, korpus, tablo):
 if __name__ == "__main__":
     a = secenekler(__doc__).parse_args()
     try:
-        uret(a.derleyici, a.korpus, a.tablo)
+        uret(a.derleyici, a.korpus, a.tablo, a.is_sayisi)
     except (ValueError, OSError, subprocess.TimeoutExpired) as hata:
         raise SystemExit(str(hata))

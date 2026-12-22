@@ -46,3 +46,15 @@ Başlangıç 18.54 TSİ, aarch64 Linux, taban cc6233b2, görev 9ee65cf8. Kök Ma
 Tam takım sırasında origin/main'e Dalga 76 girdi. 98898afc ile ikinci birleşim 1d8b900c. Kök dosyada iki include korundu, yüzey haritası yeniden üretildi. Kayıt denetimi 302 kapı, 59 türev güncel. C envanteri 814 hedef ve 240 kaynak olarak yenilendi. Tam takım tekrar edilmedi.
 
 - make test_secili TABAN=1d8b900c geçti (778,4 sn, üç hedef, iki belge turu, 177 komut, atlama yok). Beş yeni kapı birleşim sonrasında birlikte 17,62 sn içinde geçti. Tekil açılış süresi hatası açık.
+
+## Ek havuz
+
+- Altın üretim ve denetimde dosyalar paralel, sonuç sırası sabit. make test_secili TABAN=e5d1b93b ve calistir_altin_denetim geçti. Beş mutasyon tekrar yakalandı (grep -c 5). İlk denemedeki Python anahtar kelime hatası düzeltildi.
+- 967 dosyanın tablosu ve KEMGU ilk fark raporu 1, 4 ve 8 işçide cmp ile birebir aynı. Denetim sırasıyla 8,005, 2,400 ve 1,798 sn. Üretim 9,007, 2,331 ve 1,651 sn. Varsayılan dört işçi.
+- Çökme veya asılma arayan rastgele LSP taraması uygulanmadı.
+
+## Son durum · 21.43 TSİ
+
+Birleşimden sonra yalnız make calistir_bm_x86_acilis_suresi tekrarlandı (26 dk 21 sn, rc 2). Bu kez C 600,5/512,0 ms geçti. KEMGU 792,6/585,3 ms, 1202 sn bekleme sonrası 947,8/657,9 ms ve çekişme 13. İki tekil koşumda da iki derleyici birlikte eşiğin altında kalmadı. Yükün etkisi ayrıştırılamadı. Tam takım yalnız bir kez çalıştı.
+
+Yaklaşık 2 sa 49 dk. Beş H1 kapısı ve tüm bölüm seçicileri geçti. LSP 55, RT 112 dosya-mimari çifti, CLI 48, altın 21 örnek satırı ve konak tohum provası ölçüldü. On iki olumsuz kontrol (LSP 1, RT 2, CLI 2, altın 5, tohum 2) beklenen farkı yakaladı. Kapsam denetimi 143 dosya, kök Makefile yalnız bir include, görev dosyası ilk haliyle korundu.

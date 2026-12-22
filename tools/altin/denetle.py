@@ -4,7 +4,7 @@ import difflib
 from pathlib import Path
 import subprocess
 
-from uret import BASLIK, HEDEF, KIPLER, calistir, kaynaklar, olc, ozet, satir, secenekler
+from uret import BASLIK, HEDEF, KIPLER, calistir, kaynaklar, dosyalari_olc, ozet, satir, secenekler
 
 
 def oku(tablo):
@@ -44,7 +44,7 @@ def fark_yaz(b, g, referans, aday):
                 print(sat[:240].rstrip("\n"))
 
 
-def denetle(ikili, korpus, tablo, referans=None):
+def denetle(ikili, korpus, tablo, referans=None, is_sayisi=4):
     veri = oku(tablo)
     yollar = kaynaklar(korpus)
     beklenen = {yol for yol, _ in veri}
@@ -58,8 +58,9 @@ def denetle(ikili, korpus, tablo, referans=None):
                 raise ValueError(f"eksik kip: {yol} {kip}")
             if veri[yol, kip][1] != kaynak:
                 raise ValueError(f"bayat kaynak: {yol}")
-    for yol in yollar:
-        for g in olc(ikili, yol):
+    for grup in dosyalari_olc(ikili, yollar, is_sayisi):
+        for g in grup:
+            yol = g[0]
             b = veri[yol, g[2]]
             if b != g:
                 fark_yaz(b, g, referans, ikili)
@@ -72,6 +73,6 @@ if __name__ == "__main__":
     p.add_argument("--referans", help="İlk ayrışmada doğrulanmış satır farkını da göster")
     a = p.parse_args()
     try:
-        denetle(a.derleyici, a.korpus, a.tablo, a.referans)
+        denetle(a.derleyici, a.korpus, a.tablo, a.referans, a.is_sayisi)
     except (ValueError, OSError, csv.Error, subprocess.TimeoutExpired) as hata:
         raise SystemExit(str(hata))

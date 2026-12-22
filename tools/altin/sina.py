@@ -36,6 +36,11 @@ def sina(ikili):
     denetle(ikili, ORNEK, Path("test/altin/ornek.tsv"))
     with tempfile.TemporaryDirectory(dir="build") as td:
         dizin = Path(td)
+        seri, paralel = dizin / "seri.tsv", dizin / "paralel.tsv"
+        uret.uret(ikili, ORNEK, seri, is_sayisi=1)
+        uret.uret(ikili, ORNEK, paralel, is_sayisi=4)
+        if seri.read_bytes() != paralel.read_bytes():
+            raise ValueError("seri ve paralel tablo sırası ayrıştı")
         kaynak = dizin / "iki kelime.kem"
         temiz = ORNEK[-1].read_bytes()
         kaynak.write_bytes(temiz)
