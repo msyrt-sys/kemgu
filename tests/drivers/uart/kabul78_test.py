@@ -9,6 +9,10 @@ from threading import Thread
 import unittest
 from unittest.mock import patch
 
+import os
+if os.name == 'nt':   # seri koşucu `termios` ister
+    print('ATLANDI (Windows, termios yok): kabul78_test')
+    raise SystemExit(0)
 import kabul
 from kabul import dayanim as uzun_plan
 

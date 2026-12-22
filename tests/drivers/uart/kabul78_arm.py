@@ -4,6 +4,11 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+import shutil
+if __name__ == '__main__' and not (shutil.which('qemu-system-aarch64')):   # CI koşucusunda yok; öbür QEMU kâhinleriyle aynı bildirim
+    print('ATLANDI (qemu-system-aarch64 yok): kabul78_arm')
+    raise SystemExit(0)
+
 from ag_arm_derle import derle
 from dalga73_pxe import karma
 from arm_kabuk_parite import ArmKabuk, ISTEM

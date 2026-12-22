@@ -7,6 +7,11 @@ import struct
 from tempfile import TemporaryDirectory
 from time import monotonic
 
+import shutil
+if __name__ == '__main__' and not (shutil.which('qemu-system-x86_64') and Path('/usr/share/OVMF/OVMF_CODE_4M.fd').exists()):   # CI koşucusunda yok; öbür QEMU kâhinleriyle aynı bildirim
+    print('ATLANDI (QEMU veya OVMF yok): bag78')
+    raise SystemExit(0)
+
 from dalga75 import Bellek, derle
 from dalga36_pty_qemu import uefi_komutu, usb_hazirla
 from masa_soket import oturum

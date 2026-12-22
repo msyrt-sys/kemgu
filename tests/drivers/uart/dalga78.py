@@ -11,6 +11,11 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from time import monotonic
 
+import shutil
+if __name__ == '__main__' and not (shutil.which('qemu-system-x86_64') and Path('/usr/share/OVMF/OVMF_CODE_4M.fd').exists()):   # CI koşucusunda yok; öbür QEMU kâhinleriyle aynı bildirim
+    print('ATLANDI (QEMU veya OVMF yok): dalga78')
+    raise SystemExit(0)
+
 from dalga76 import hazirla, paketle, pxe, gop_kipi, gpt, DATA, oku
 from dalga73_pxe import karma
 from masa_soket import oturum
