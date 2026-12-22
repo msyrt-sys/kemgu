@@ -56,3 +56,18 @@ H5 ortak disk için x86 QEMU'da KEMGU GPT kimliği, başlık ve aralık
 denetimi var. C ve self ile NVMe ve AHCI ortak imajı, NVMe üzerinde
 200 kesinti, xHCI'de 100'er tur sınandı. Fiziksel disk kararı sahibinde.
 Gerçek makineye geçmeden önce yedek ve geri dönüş provası gerekiyor.
+
+## Eski deneylerin uyarlanması
+
+**C80-005** · USB çıkarma deneyinde yabancı NVMe /ev bölümüne otomatik
+geçmiş kaydı reddedilince kabuk temiz kapanamadı. /ev okunabilir kalıyor.
+Otomatik günlük ve ESP tanısı yazılabilir alanı önceden soruyor. Eski USB
+testinde iki derleyicide de S5 ve sıfır beklenmedik ret doğrulandı.
+
+**C80-006** · Bazı ağ ve dosya sınamaları geçmişte normal FAT bölümüne
+kullanıcı onayıyla yazıyordu. Yeniden üretmek için sıradan DATA türünde
+bir GPT imajında `bagla --yazilabilir nvme0p1` verilir. 2048 başlangıcında
+C ve self seri çıktısı `BOLUM RET nvme0 lba=2054 adet=1` ardından
+`HATA ic disk salt okunur`. Yazma gereken testler artık açıkça KEMGU
+fikstürü istiyor. MBR iç diskinde reddi, tüm imaj özetini ve RAM'e
+yazıp geri okumayı denetliyoruz. USB MBR yazımı sürüyor.

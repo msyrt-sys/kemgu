@@ -13,3 +13,9 @@ drivers/usb/hid_tanim.kem	calistir_chatgpt_kopru
 drivers/usb/hid_kimlikli_fare.kem	calistir_chatgpt_kopru
 tests/drivers/usb/bilesik80_test.kem	calistir_chatgpt_kopru
 tests/drivers/uart/usb80.py	calistir_x86_usb_girdi calistir_x86_usb_cikar_tak calistir_x86_usb_cok_uc
+tests/drivers/fs/buyuk_disk_kahin.py	calistir_bm_x86_disk
+tests/qemu/ag_http_kahin.py	calistir_bm_x86_http
+tests/qemu/ag_pc_matris.py	calistir_bm_x86_ag_pc
+tests/qemu/ag_usb_kahin.py	calistir_bm_x86_usb_ag
+tests/qemu/pc_matris.py	calistir_kem_os_pc_matris_gpt calistir_kem_os_pc_matris_mbr
+tests/qemu/ramdisk_kahin.py	calistir_bm_x86_ramdisk

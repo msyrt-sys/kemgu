@@ -11,7 +11,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
 
 from dalga12_fat import Fat
-from dalga12_imaj import Parti
+from dalga12_imaj import Parti, gpt, KEMGU
 from dalga12_kahin import boot, fsck, wait_for
 from fat_yazici import hazirla
 from kabuk_gecikme import olc
@@ -24,7 +24,14 @@ DOSYA = 'BUYUK.BIN'
 AYGITLAR = (('sata0p1', 'dsata', 1), ('nvme0p1', 'dnvme', 2), ('usb1p1', 'u2', 1))
 
 
-def buyuk_bolum(yol):
+def buyuk_bolum(yol, yazilabilir=False):
+    if yazilabilir:
+        n = 96 * 1024**2 // 512
+        kaynak = yol.with_suffix('.fat')
+        hazirla(kaynak, toplam=n)
+        bolum, = gpt(yol, [(kaynak, 0, KEMGU)], bolum_sektor=n)
+        kaynak.unlink()
+        return bolum
     hazirla(yol, gpt=True, toplam=96 * 1024**2 // 512)
     with yol.open('rb') as disk:
         disk.seek(2 * 512 + 16)
@@ -122,7 +129,8 @@ def profil_bitis(c, dosya):
 def kabuk_kopyala(c, w, beklenen_hata=None):
     kopya = 'cp /diskler/usb1p1/BUYUK.BIN /diskler/sata0p1/KOPYA.BIN'
     _, kaynak, _ = kopya.split()
-    c.run(kopya, b'HATA bolum salt okunur\n')
+    # Bu kipte NVMe yabancı, SATA ise ayrılmış KEMGU bölümüdür.
+    c.run(kopya.replace('sata0p1', 'nvme0p1'), b'HATA bolum salt okunur\n')
     c.run('bagla --yazilabilir sata0p1')
     c.run(f'cp {kaynak} {kaynak}', b'HATA kaynak ve hedef ayni\n')
     bos = c.bos_cerceve()
@@ -136,7 +144,9 @@ def kabuk_kopyala(c, w, beklenen_hata=None):
 
 def kos(w, yalniz_usb=False, zincir_kapisi=False, profil=False, cp=False, cp_hata=False):
     usb = usb_hazirla(w, {'buyuk.elf': (w/'buyuk.elf').read_bytes()})
-    sata, nvme, usb2 = (buyuk_bolum(w/f'B16-{ad}.img') for ad in ('sata', 'nvme', 'usb'))
+    sata = buyuk_bolum(w/'B16-sata.img', not yalniz_usb or cp or cp_hata)
+    nvme = buyuk_bolum(w/'B16-nvme.img', not yalniz_usb)
+    usb2 = buyuk_bolum(w/'B16-usb.img')
     aygitlar = AYGITLAR[2:] if yalniz_usb else AYGITLAR
     esp_ozet = hashlib.sha256(usb[0].read()).digest()
     for kip in ('yaz', 'oku'):

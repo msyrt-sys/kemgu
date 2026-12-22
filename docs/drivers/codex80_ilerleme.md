@@ -96,3 +96,41 @@
 - Son çekirdekle üç yeni kapı ve USB çıkarma birlikte 101,36 sn.
   USB 29,86 sn, kesinti 100,50 sn, ortak disk 4 olumlu ve 24 bozuk
   imaj. İki derleyicide de atlama yok.
+
+## Son tam takım
+
+- 22 Aralık 2026, ef0d6fea, git merge origin/main sonrasında yalnız bir
+  kez `make -k -j10 --output-sync=target test_tumu_olcum`. Başlangıçta
+  geçici dizin 0. Ortak kilit 20.49.03–21.22.00, ölçülen süre 47 dk 42 sn,
+  bitiş 22.09.43. 303 kayıtlı kök hedef, 284 zaman kaydı olan kapı.
+  rc=2, 6 kırmızı. İkinci tam takım çalıştırılmadı.
+- Yeni kapıların üçü de geçti. Ortak disk 73,40 sn, kesinti 44,01 sn,
+  USB 31,01 sn. Ham zamanların toplamı 148,43 sn, sınır 480 sn.
+- Süre bütçesi uyarısı 35. Çekişme nedeniyle x86 açılışı iki, ARM SMP
+  iki ve ARM paralel bir OLCULEMEDI. Atlamalar arasında üst bellek
+  deneyi 5 kez (RAM ≤ 1 GiB), C denetiminin reddettiği 5 VirtIO örneği,
+  host bağlanamayan 8 MMIO örneği ve iki LLVM koşusunda dörder yabancı
+  mimari örneği var. Yeni kapılar atlanmadı. Hata tanısı için 16 geçici
+  dizin kaldı. Bütçeler değiştirilmedi.
+- Kırmızı hedefler calistir_bm_x86_ramdisk, calistir_bm_x86_ag_pc,
+  calistir_kem_os_pc_matris_gpt, calistir_kem_os_pc_matris_mbr,
+  calistir_bm_x86_http ve calistir_bm_x86_usb_ag. Eski testler kimliksiz
+  iç bölüme yazma izni istemişti. Bağımlı calistir_bm_x86_disk tarifi
+  bu nedenle o koşuda başlayamadı.
+
+### Tekil tekrarlar
+
+- Çekirdek ve izin kuralı değişmedi. KEMGU yazma fikstürlerini yalnız
+  isteyen senaryolar seçiyor. MBR iç diskinde ret ve aynı SHA-256, GPT
+  üzerinde kimlikli bölüme yazma, RAM ve USB pozitifleri ayrı.
+- İki PC matrisinde 72/72 hücre, ağ PC'de 16/16, USB ağda 8/8.
+  HTTP NVMe ve AHCI 73793 bayt iki derleyicide birebir. Beş kapı yeşil.
+- RAM diskinde ilk tekrarda yabancı bölümün rm -r işlemi de beklendiği
+  gibi salt okunur yanıtı verdi. Eski özyinelemeli silme engeli izinli
+  SATA üzerinde ayrıca sınandı. `make calistir_bm_x86_ramdisk` 9 dk
+  32,48 sn, rc=0. Böylece ilk altı kırmızının tamamı ayrı geçti.
+- Bağımlı disk tarifinin kendisi `bash test/bm_x86_disk_harness.sh`
+  ile 6 dk 42,33 sn, rc=0. İki derleyicide GPT, MBR, iki BOT, 21'er
+  SIGKILL, NVMe/AHCI/USB 64 MiB özeti ve fsck. Kapı kaydı, seçici ve
+  59 üretilen dosya tekrar doğrulandı. Bu sonuçlar ikinci tam takım
+  sonucu değildir.
