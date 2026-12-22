@@ -5,3 +5,7 @@ tests/qemu/dalga12_kahin.py	calistir_bm_x86_boru calistir_bm_x86_acilis_suresi
 tests/qemu/boru_kahin.py	calistir_bm_x86_boru
 tests/qemu/yuklu_kahin.py	calistir_yuk_arac calistir_bm_x86_boru
 tools/kapi/sure_envanteri.py	calistir_yuk_arac calistir_kapi_secici
+test/ornekler/kem_os_x86_blok_ortak.kem	calistir_g6_kabul_prova calistir_bm_x86_blok
+tests/drivers/uart/kabul78_test.py	calistir_g6_kabul_prova
+tests/drivers/uart/dalga78.py	calistir_g6_kabul_prova
+tools/g6/kabul.py	calistir_g6_kabul_prova

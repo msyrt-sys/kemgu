@@ -17,3 +17,4 @@ calistir_uart_pl011_bare_metal	bare-metal çapraz derleme doğrulaması; gerekç
 calistir_yazdir_bare_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
 calistir_x86_dayanim_uzun	H5 uzun süreli yük (SURE saniye), kısa eşdeğeri calistir_x86_dayanim_kisa takımda
 calistir_x86_masaustu_dayanim_uzun	H6 sekiz saatlik iki masaüstü oturumu. Aynı döngünün kısa kipi kök takımda.
+calistir_g6_kabul_uzun	H5 24 saatlik fiziksel donanım kabulü. Kısa prova kök takımda.

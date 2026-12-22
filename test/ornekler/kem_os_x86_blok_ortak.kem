@@ -454,13 +454,26 @@ işlev bd_disk_hata(d: &değişken BlokDonanim,e: metin) -> metin {
     } ver e;
 }
 küresel değişken bd_usb_panik_mesgul: tam32=0;
+// H5, aygıtın kabul ettiği yazma isteklerini sürücü başlamadan sayar.
+// Başarısız veya yarım aktarım da kanıtı geçersiz kılar.
+küresel değişken bd_ic_yazma: tam64=0;
+küresel değişken bd_usb_yazma: tam64=0;
 işlev bd_sur(d: &değişken BlokDonanim) -> sonuç<mantıksal,metin> {
- ver bd_sur_sinirli(d,0);
+ ver bd_sur_sinirli(d,0,yanlış);
 }
-işlev bd_sur_sinirli(d: &değişken BlokDonanim,son: tam64) -> sonuç<mantıksal,metin> {
+işlev bd_sur_sinirli(d: &değişken BlokDonanim,son: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
  değişken usb: mantıksal=yanlış;
  eşleş d.aygit.durum { BlokCesidi::Usb(u)=>{usb=doğru;} _=>{} }
- güvensiz { eğer usb { bd_usb_panik_mesgul=bd_usb_panik_mesgul+1; } }
+ güvensiz {
+  eğer usb { bd_usb_panik_mesgul=bd_usb_panik_mesgul+1; }
+  eğer yaz {
+   eşleş d.aygit.durum {
+    BlokCesidi::Ram(r)=>{}
+    BlokCesidi::Usb(u)=>{bd_usb_yazma=bd_usb_yazma+1;}
+    _=>{bd_ic_yazma=bd_ic_yazma+1;}
+   }
+  }
+ }
  bd_usb_tuketici(d);
  değişken y: GcYanit = gc_bos();değişken i: tam32 = 0;
  iken i < 2000000 ve değil surucu_init_asim(son) {
@@ -489,7 +502,7 @@ işlev bd_yeni_boy(ad: metin, bar: tam64, a: BlokAygiti,boy: tam32) -> sonuç<Bl
 işlev bd_yeni_sinirli(ad: metin,bar: tam64,a: BlokAygiti,boy: tam32,son: tam64) -> sonuç<BlokDonanim,metin> {
  eşleş onbellek_yeni(boy,64) { hata(e) => { ver hata(e); } tamam(c) => {
   değişken d: BlokDonanim = BlokDonanim { msi:0,ad:ad,bar:bar,usb_portsc:0,nesil_adres:0,nesil:0,aygit:a,onbellek:c,sifreler:[],sifreli_veri:hiç };
-  eşleş bd_sur_sinirli(&değişken d,son) { hata(e) => { ver hata(e); } tamam(v) => { } }
+  eşleş bd_sur_sinirli(&değişken d,son,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
   eğer blok_sektor(d.aygit) != boy { ver hata("blok sektor boyu desteklenmiyor"); }
   ver tamam(d);
  } }
@@ -560,7 +573,7 @@ işlev bd_dogrudan_yaz(d: &değişken BlokDonanim,lba: tam64,b: Dizi<dtam8>) -> 
  eğer değil bd_bagli(d) { ver hata("usb bellek cikarildi"); }
  değişken once: BlokAygiti = d.aygit;
  değişken r: sonuç<mantıksal,metin> = blok_yaz(&değişken d.aygit,lba,b);
- eşleş r { hata(e) => {} tamam(v) => { r=bd_sur(d); } }
+ eşleş r { hata(e) => {} tamam(v) => { r=bd_sur_sinirli(d,0,doğru); } }
  blok_okuma_tamponlari(&değişken d.aygit,once);
  ver r;
 }

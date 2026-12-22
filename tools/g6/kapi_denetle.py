@@ -20,7 +20,7 @@ class Rapor:
                 f'yasak={len(self.yasak)} [{", ".join(self.yasak)}]')
 
 
-def kurallar(yol=TABLO):
+def aciklamali_kurallar(yol=TABLO):
     satir = yol.read_text(encoding='utf-8').splitlines()
     if not satir or satir[0].split('\t') != ['desen', 'tür', 'kapsam', 'açıklama']:
         raise ValueError('kural başlığı geçersiz')
@@ -30,10 +30,14 @@ def kurallar(yol=TABLO):
         if (not desen or desen in sonuc or not aciklama or tur not in ('beklenen', 'yasak')
                 or kapsam not in ('her_yer', 'yalniz_g6')):
             raise ValueError(f'geçersiz kural {no}')
-        sonuc[desen] = (re.compile(desen), tur, kapsam)
-    if {t for _, t, k in sonuc.values() if k == 'her_yer'} != {'beklenen', 'yasak'}:
+        sonuc[desen] = (re.compile(desen), tur, kapsam, aciklama)
+    if {t for _, t, k, _ in sonuc.values() if k == 'her_yer'} != {'beklenen', 'yasak'}:
         raise ValueError('ortak beklenen veya yasak kural yok')
     return list(sonuc.values())
+
+
+def kurallar(yol=TABLO):
+    return [(d, t, k) for d, t, k, _ in aciklamali_kurallar(yol)]
 
 
 def denetle(veri, qemu=False):

@@ -2322,7 +2322,7 @@ işlev ksa_disk(a: &değişken BlokDonanim,lba: tam64,n: tam64,adres: tam64,yaz:
             eşleş ksa_sifreli_disk(a,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         } değilse {
             eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-            eşleş bd_sur(a) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş bd_sur_sinirli(a,0,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         }
         n=n-adet; lba=lba+adet; adres=adres+adet*512;
     } ver tamam(doğru);

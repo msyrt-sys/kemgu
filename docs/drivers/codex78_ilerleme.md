@@ -34,3 +34,22 @@ bu commit. Tam takım teslim öncesine ayrıldı.
   36 asal ölçümü, hızlanma 2,816, CPU meşguliyeti 1,00 ile
   OLCULEMEDI. İlk koşunun açılış medyanları kemgu 801,4/630,9,
   codegen 779,4/606,4 ms. İki derleyicide tekrar 0/1.
+
+## B — Kabul
+
+- `make calistir_g6_kabul_prova` ilk iki imajla 124,04 ve 124,79 sn.
+  Her birinde 10 GEÇTİ, 4 ÖLÇÜLMEDİ. 32'şer DAYANIM örneği,
+  144 ve 169 TCP kapanışı, iki eğim de sıfır. QEMU iki blok
+  aygıtında sıfır yazma işlemi, sıfır yazılmış bayt ve değişmeyen
+  imaj özetleri gösterdi. Saat denetimi konuğun monoton ağ saatidir.
+- RAM yazmayı atlama, bayt eşitliği yerine sadece boy kontrolü,
+  hazır işaretini yok sayma ve bir iç disk yazısına izin verme
+  mutasyonları (grep 1'er) yalnız kendi satırında kırmızı.
+  Üç birim testi var. Kesinti, farklı açılışın reddi ve sanal
+  saatle iki saatlik planın dönüşümü de sınandı.
+- Kök kayıt 298, gerekçeli dış kapı 35. Üretilen 59 dosyadan
+  yalnız sürücü tablosu ile kapı yüzeyi değişti. Seçici tabanı
+  c2701633, 17 hedef. Uzun kipi fiziksel makinede çalıştırmadım.
+- DHCP öncesinde seri okuma katmanına EOF ekleyerek ikinci deneme
+  yaptım. İki canlı QEMU oturumunda da önceki RAM kanıtı aynen
+  korundu. Sürdürme dahil 80,37 ve 83,26 sn, rc=0.
