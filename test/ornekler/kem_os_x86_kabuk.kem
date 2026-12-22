@@ -10389,8 +10389,7 @@ işlev kd_ag_kur_kaynak(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
 }
 
 işlev kd_kur_dma_yaz(a: &değişken BlokDonanim,lba: tam64,adet: tam32,adres: tam64) -> sonuç<mantıksal,metin> {
-    eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet,adres,doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-    eşleş bd_sur_sinirli(a,0,doğru) {
+    eşleş bd_dma(a,lba,adet,adres,doğru) {
         hata(e)=>{ver hata(metin_birlestir("kur: hedefe yazilamadi (salt okunur veya G/C hatasi): ",e));}
         tamam(v)=>{ver tamam(v);}
     }

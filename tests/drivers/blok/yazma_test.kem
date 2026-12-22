@@ -1,0 +1,19 @@
+// python3 -c 'print(2**32, 2**63-1)'
+kullan drivers::blok::yazma::{ YazmaAlani, yazma_uygun, yazma_kapali };
+işlev main() -> tam32 {
+    değişken ust: tam64=9223372036854775807;
+    değişken a: YazmaAlani=YazmaAlani {bar:4096,no:2,ilk:4294967295,son:4294967297};
+    eğer yazma_uygun(yazma_kapali(),4096,2,ust,1,1) { ver 1; }
+    eğer değil yazma_uygun(a,4096,2,ust,a.ilk,3) { ver 2; }
+    eğer yazma_uygun(a,4096,2,ust,a.son,2) { ver 3; }
+    eğer yazma_uygun(a,4096,1,ust,a.ilk,1) { ver 4; }
+    eğer yazma_uygun(a,8192,2,ust,a.ilk,1) { ver 5; }
+    eğer yazma_uygun(a,4096,2,ust,a.ilk-1,2) { ver 6; }
+    eğer yazma_uygun(a,4096,2,ust,a.ilk,0) { ver 7; }
+    eğer yazma_uygun(a,4096,2,a.son,a.son,1) { ver 8; }
+    a.son=ust-1;
+    eğer değil yazma_uygun(a,4096,2,ust,ust-1,1) { ver 9; }
+    eğer yazma_uygun(a,4096,2,ust,ust-1,ust) { ver 10; }
+    eğer yazma_uygun(a,4096,2,ust,-1,1) { ver 11; }
+    ver 0;
+}
