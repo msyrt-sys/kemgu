@@ -1,5 +1,9 @@
 tests/drivers/uart/dalga75.py	calistir_x86_dayanim_kisa
 test/olcum/kapi_disarida.tsv	calistir_kapi_kayit
-tools/g6/dayanim_ag.py	calistir_x86_dayanim_kisa
-tools/g6/dayanim_olcut.py	calistir_x86_dayanim_kisa
+tools/g6/dayanim_ag.py	calistir_x86_dayanim_kisa calistir_g6_gunluk
+tools/g6/dayanim_olcut.py	calistir_x86_dayanim_kisa calistir_g6_gunluk
 tests/drivers/uart/dalga75_sabotaj.py	calistir_x86_dayanim_kisa
+tools/g6/dayanim.py	calistir_g6_gunluk
+tools/g6/dayanim_istemci.py	calistir_g6_gunluk
+tools/g6/seri_satir.py	calistir_g6_gunluk
+tests/drivers/uart/dayanim_test.py	calistir_g6_gunluk

@@ -57,3 +57,18 @@ Her derlemede yalnız geçici kaynak değişir. Sızıntı her yazmada 64
 bayt ayırır. İkinci mutasyon beşinci bağlantıyı yankı vermeden
 kapatır. Üçüncüsü silme yapmadan başarı döndürür. Normal koşumda
 üç tekrarın hepsi atlamasız geçmelidir.
+
+## Kayıtlı SOL ve seri günlükleri
+
+`python3 tools/g6/dayanim.py günlük` ham seri veya SOL JSONL alır.
+JSONL'de yalnız alınan baytlar birleştirilir. Tek deney kaydı kullanın.
+En az 20 tamamlanmış örnek, artan zaman, TCP ilerlemesi ve sıfır hata
+gereklidir. Yarım satır, panik veya yeniden açılış reddedilir. Tek satır
+özette eğimler B/s, tepeler bayt cinsindendir. Başarı kodu 0, ret 1.
+
+`python3 tools/g6/dayanim_istemci.py --hedef ADRES --port PORT --sure SN`
+ayrı bir test istemcisidir. Üç parametre de zorunludur. Sunucuda
+`ag tcp dinle` ve `dayanim 1` başlatılır. İstemcinin doğruladığı sayıyı
+son kapanış sayacından başlangıç değeri çıkarılarak bulunan farkla
+karşılaştırın. Seri kayıt tek başına yankının içeriğini kanıtlamaz.
+Fiziksel cihaz için 24 saatlik kabul kanıtı ayrıca toplanmalıdır.

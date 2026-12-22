@@ -50,3 +50,18 @@ sizinti codegen beklenen kırmızı eğilim: cekirdek_heap tepe=1504800 eğim=17
 - calistir_x86_dayanim_kisa yok 1/1 rc=0 atlama=False 71.73s
 - calistir_x86_dayanim_kisa yok 2/2 rc=0 atlama=False 69.28s
 - calistir_x86_dayanim_kisa yok 3/3 rc=0 atlama=False 84.012s
+
+Seçici 7 · 71b22efa · 5 kapı · rc=0.
+
+## Ara tam takım
+
+İlk bekleyiş 08.42'de başladı, kilit alınmadan kesildi. 08.58'de
+19312e7a sürümünün bağımsız çalışma dizini aynı sıraya girdi.
+Dal değişmedi. B8 ve sonraki değişiklikler bu ölçümü etkilemez.
+
+## B8 · Kayıt ve istemci
+
+Kesintiden kalan sekiz birim testi ve araçları inceledim. SOL parçaları,
+ham seri, her iki yığında artış, tepe, ısınma, saat ve TCP gerilemesi,
+eksik satır, zorunlu argümanlar ve doğru/eksik yerel yankı sınandı.
+Mutasyon denetimi son satırın LF koşulunu kaldırınca test_yarim kırmızı.
