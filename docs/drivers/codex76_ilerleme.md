@@ -67,3 +67,13 @@ Ayrı çekirdeklerde bir piksel sağa kayma çubukta, kullanıcı sürecinin
 gerçek çizim tamponunu kullanma duvarda kırmızı verdi. İlkinde bir
 eşleşme, ikincisinde adres aktarımı ve okuma için birer eşleşme.
 taban=6d386e8d rc=0
+
+## 6 · Seri kayıt
+
+H5 genel denetleyicisi ile ayrı H6 tablosu birlikte kullanılıyor.
+Kayıtlı QEMU kesiti ve iki canlı otomatik açılış geçti. H5 yalnız G6
+için olan dört satırı QEMU’da atlar. Kesik satır denetimi çıkarılınca
+(grep 1) son LF’si eksik kayıt rc=0 verdi. Sağlam denetleyici rc=2
+ile reddetti. Bellek tablosuna aynı anda en çok altı 512 MiB konuk
+kaydedildi.
+taban=808b20e7 rc=0

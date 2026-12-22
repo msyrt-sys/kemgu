@@ -6,6 +6,7 @@ from time import monotonic
 import os
 
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
+from masaustu_denetle import incele
 from masa_piksel import karsilastir, model
 from PIL import Image
 from ovmf_gop_kipi import gop_kipi
@@ -135,6 +136,10 @@ def olc(w, c, kip):
         karsilastir(ilk, veri, beklenen, gen, yuk)
         ikinci = s.komut('ekran ozet')
         karsilastir(ikinci, ekran(q, d, gen, yuk), beklenen, gen, yuk)
+        if kip == 'oto':
+            rapor = incele(d/'seri.jsonl', qemu=True)
+            assert not rapor.eksik and not rapor.yasak, rapor.ozet()
+            print(c, 'H6 PXE', rapor.ozet(), flush=True)
         print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
         # Komut kabulü ve sürecin kapanarak konsolu geri vermesi ayrı olaylar.
         assert b'HATA' not in s.komut('masaustu kapat')
