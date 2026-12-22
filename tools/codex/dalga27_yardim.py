@@ -20,9 +20,26 @@ def tablo():
     kabuk = (KOK/'test/ornekler/kem_os_x86_kabuk.kem').read_text(encoding='utf-8')
     dagitim = kabuk.split('işlev kb_tek_komut(',1)[1].split('işlev kb_komut_tek(',1)[0]
     komutlar = set(re.findall(r'bm_esit\(cmd,"([^"]+)"\)', dagitim))
-    eksik = komutlar-adlar
+    # Yardım tablosu da kabuğa gömülür. Yalnız seri çıktıyla karşılaştırmak
+    # yanlış yazılmış bir komut adını her iki tarafta da doğru sayardı.
+    ortak = (KOK/'test/ornekler/kem_os_vfs_ortak.kem').read_text(encoding='utf-8')
+    komutlar.update(re.findall(r'bm_esit\(ad,"([^"]+)"\) \{ ver ks_program_adi', kabuk))
+    once = kabuk.split('işlev kb_komut_tek(', 1)[1].split('çıplak işlev ks_sanal_no', 1)[0]
+    komutlar.update(re.findall(r'bm_esit\(ad,"([^"]+)"\)', once))
+    oturum = re.findall(r'bm_esit\((?:oturum_cmd|emir),"([^"]+)"\)', kabuk)
+    # Bu kısa yazımların ayrı yardım maddesi yoktur.
+    komutlar.update({ad.split()[0] for ad in oturum} - {'gecmis', 'yeniden'})
+    komutlar.update(re.findall(r'islevli ve \(bm_esit\(ad,"([^"]+)"\)', ortak))
+    programlar = {p.stem for p in (KOK/'test/kullanici').glob('*.kem')}
+    eksik = komutlar - adlar
+    fazla = adlar - komutlar - programlar
+    hatalar = []
     if eksik:
-        raise ValueError(f'Yardım metni eksik: {", ".join(sorted(eksik))}')
+        hatalar.append(f'Yardım metni eksik: {", ".join(sorted(eksik))}')
+    if fazla:
+        hatalar.append(f'Var olmayan komut: {", ".join(sorted(fazla))}')
+    if hatalar:
+        raise ValueError('\n'.join(hatalar))
     return kayitlar
 
 

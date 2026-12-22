@@ -29,3 +29,26 @@ bozunca (grep 1) `calistir_uretilenler` bayat çıktı verdi. UTF-8
 `2ef114df` tabanında altı hedef rc=0 (6 dk 56 sn). Üretilen 60
 dosya güncel. `calistir_kapi_kayit` geçti. Örneklerde beklenen sayılar
 Python ile ayrıca kontrol edildi (dar toplam için `ctypes.c_int8`).
+
+## C — Kurulum ve kabuk yardım listesi
+
+İlk bağımsız ARM çağrısında imaj henüz yoktu. `calistir_kem_os_arm`
+geçince deneme tekrarlandı. Make önkoşulu bu sıralamayı zorlar.
+ARM64 ve x86 USB kabukları `echo merhaba` yanıtını verdi.
+Kılavuzdaki iki etkileşimli komut da `build/` imajlarıyla denendi.
+QEMU'nun yalıtılmış TFTP kökünden PXE ile masaüstü açıldı.
+
+Linux CI satırında ovmf yerine bozuk77 (grep 1) iki fark verdi.
+Yardım üreticisinde komut kümesine yeni77, ayrı denemede belgeye
+yok77 ekleyen ikişer satırlık değişiklikler (grep 2 ve 2) sırayla
+“Yardım metni eksik” ve “Var olmayan komut” ile reddedildi.
+Geri alma sonrası grep 0. Mevcut BELGE15 genişletildi.
+`calistir_kapi_kayit` 300 kapı, bellek tablosu 183 kapı.
+Yeni tüketici için yüzey ve sürücü tabloları yenilendi.
+
+`f5373ace` tabanında 11 hedef rc=0 (9 dk 40 sn). ARM64 istemi,
+x86 USB ve PXE hazır satırları, 1024×768 masaüstü görüldü.
+BELGE15 iki derleyicide 177 komut ve 115 konu doğruladı. Köprü
+kart ve 316 testle geçti. Bütçe testinde bir atlama, küçük RAM
+konuklarında üst bellek atlama iletileri var. Yeni kapılar atlanmadı.
+`calistir_tarif_tasinabilir` ve `yuzey_haritasi.py` de geçti.

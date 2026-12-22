@@ -4,7 +4,7 @@ otomasyon/chatgpt/KEMGU_dil_karti.md	calistir_belge_kapisi calistir_bm_x86_belge
 belgeler/KEMGU_Raspberry_Pi.md	calistir_belge_kapisi calistir_bm_x86_belge15 calistir_rpi
 docs/drivers/rpi4_sinama.md	calistir_belge_kapisi calistir_bm_x86_belge15 calistir_rpi
 belgeler/kitap/*	calistir_kitap calistir_belge_kapisi calistir_bm_x86_belge15
-belgeler/KURULUM.md	calistir_kitap calistir_belge_kapisi calistir_bm_x86_belge15
+belgeler/KURULUM.md	calistir_kurulum calistir_kurulum_qemu calistir_kitap calistir_belge_kapisi calistir_bm_x86_belge15
 belgeler/*	calistir_belge_kapisi calistir_bm_x86_belge15
 docs/drivers/rpi4_tftp.md	calistir_belge_kapisi calistir_bm_x86_belge15 calistir_rpi
 *.md	calistir_belge_kapisi calistir_bm_x86_belge15
