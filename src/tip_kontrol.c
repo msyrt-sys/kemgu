@@ -3119,6 +3119,13 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                 tip_hata(tk, d, "T002", "tanimsiz sembol (modul adi deger degil)");
                 return t_hata(tk);
             }
+            /* [D-1000] Tip adi (yapi/cesit) da deger degildir: `ver N.x;`,
+             * `f(N)` denetimden geciyor, codegen "tanimsiz tanimlayici" ile
+             * dusuyordu. */
+            if (s->kategori == SEMBOL_YAPI) {
+                tip_hata(tk, d, "T002", "tanimsiz sembol (tip adi deger degil)");
+                return t_hata(tk);
+            }
             /* D-252: küresel değişken erişimi (okuma+yazma) YALNIZ güvensiz blokta
              * (Kırılmazlık: paylaşılan-mutable-durum = confinement'ın kaçındığı
              * aliasing → güvensize hapis). Safe .kem'de → E010. */
@@ -3803,6 +3810,10 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                     }
                     TipBilgisi *dt = tip_belirle(tk, d->veri.cagri.argumanlar[0]);
                     g003_yigin_dizi_kontrol(tk, d->veri.cagri.argumanlar[0]);   /* [D-750] */
+                    if (!dizi_arg_coz(dt) && dt->kategori != TIP_HATA) {   /* [D-1000] */
+                        tip_hata(tk, d->veri.cagri.argumanlar[0], "T001",
+                            "dizi_al ilk argumani Dizi<T> olmali");
+                    }
                     TipBilgisi *idx = tip_belirle_beklenen(tk,
                         d->veri.cagri.argumanlar[1],
                         tip_olustur_basit(tk->arena, TIP_TAM32));
