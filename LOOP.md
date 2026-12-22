@@ -5763,3 +5763,9 @@
   DENENDİ, ALINMADI: (a) boş bölge/başlık önbelleği (talimat +%2, kazanç yok: malloc zaten siliniyor); (b) modül iskeleti
   önbelleği (−%6 talimat ama tepe bellek 74 → 144 MB: `&değişken` parametreyle bağlanan `Ayr` çağıranın bölgesine düşüyor);
   (c) modülü bir kez tam ayrıştıran ön geçiş (−%3, +10 MB).
+- 2026-12-22 D-1008: H1 — SELF KOMUT SATIRI. Açılamayan dosya boş kaynak sayılıyordu: `--check olmayan.kem` → OK, `--llvm` → boş
+  modül, çıkış 0; `--bilinmeyen` sessizce `--llvm` oluyordu. Şimdi C gibi: dosya yok → 1, bilinmeyen bayrak → 2, dosya
+  verilmezse ya da "-" → standart girdi, `--help`, hata/yardım metni stderr'e. `--no-verify` kabul edilir, etkisizdir (IR'i
+  clang/opt doğrular; C'nin satır taraması terminator'suz bloğu arıyordu, clang aynı hatayı veriyor).
+  ÇALIŞMA ZAMANI: `dosya_ac("-", ..)` standart akıştır (okumada stdin, yazmada stdout; ikili kip; kapatma akışı kapatmaz,
+  stdout'u boşaltır), `dosya_oku("-")` stdin'i sonuna kadar okur. LSP'nin de önkoşulu.
