@@ -144,6 +144,7 @@ def main():
             # Sıralı kökler test_tumu hedefinden önce ve doğrudan çağrılır.
             # Hedefe özel export bu çağrılara miras kalmaz.
             env["KEMGU_TAM_TAKIM"] = "1"
+            env["KEMGU_SURE_DIZINI"] = str(Path(td).resolve())
             from uzun_once import taramalari_bol
             komut = taramalari_bol(komut, is_sayisi, Path(td))
         profil_dizini = Path(td) / "profil"
@@ -153,6 +154,13 @@ def main():
             komut = profil.etkinlestir(komut, env, profil_dizini)
         # Alt make, üst make'in iş sunucusuna bağlanabilmeli.
         kod = subprocess.run(komut, env=env, close_fds=False, check=False).returncode
+        # -k ile kırmızı takımda test_tumu tarifi çalışmaz.
+        if "KEMGU_SURE_DIZINI" in env and "test_tumu" in a.komut:
+            if not (Path(td) / "ozet.json").exists():
+                rc = subprocess.run([sys.executable, "-B", "tests/qemu/sure_takimi.py"], env=env).returncode
+                kod = kod or rc
+            kayit = Path(td) / "olcum.tsv"
+            (a.cikti / "olcum.tsv").write_bytes(kayit.read_bytes() if kayit.exists() else b"")
         ozet = profil.birlestir(profil_dizini) if profil_dizini.exists() else {}
         (a.cikti / "profil.json").write_text(json.dumps(ozet, sort_keys=True), encoding="utf-8")
         tekrarlar = {p.stem: int(p.read_text(encoding="ascii")) for p in acilis.glob("*.txt")}
