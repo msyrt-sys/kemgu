@@ -33,3 +33,20 @@ tahsisi değişebildiğinden çekirdek sayılarını boşta iki kez ve yük
 sonunda karşılaştırıyoruz. 34 saniyelik uzun kipte C 169, self 143
 bağlantı kapattı. İkisinde de 34 süreç ve dosya turu, 35 örnek,
 düzeltilmiş eğim 0, hata 0. Tepeler 1436032 ve 1501648 bayt.
+
+Seçici 6 · 0f711e10 · 6 kapı · rc=0. Kısa kipte iki konukta da
+32 tur, 134 bağlantı ve sıfır hata. Kart ve 316 köprü testi geçti.
+
+## B7 · Ayırt edici deneyler
+
+Geçici kaynaklar, kapatılmış çekirdek önbelleği ve yeni PXE imajları
+kullanıldı. İki derleyicide de beşinci bağlantıda eksik yankı ve
+silinmeyen dosyanın yeniden okunması beklenen kırmızıyı verdi.
+sizinti kemgu beklenen kırmızı eğilim: cekirdek_heap tepe=1439264 eğim=3482.20 taban=118.92
+sizinti codegen beklenen kırmızı eğilim: cekirdek_heap tepe=1504800 eğim=1789.82 taban=111.72
+
+Üç tekrar, 300 saniye sınırı (tools/yuk/tekrar.py)
+
+- calistir_x86_dayanim_kisa yok 1/1 rc=0 atlama=False 71.73s
+- calistir_x86_dayanim_kisa yok 2/2 rc=0 atlama=False 69.28s
+- calistir_x86_dayanim_kisa yok 3/3 rc=0 atlama=False 84.012s

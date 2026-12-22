@@ -41,3 +41,19 @@ artmalıdır. Tek bir TCP hatası bile tüm kaydı geçersiz kılar.
   ölçülür. 16 B/s bir hizalama birimidir. Saniyede bir 64 baytlık
   kayıp, başlıkla 80 B/s artış yapar. Bu denetim tam blok kaybını
   tek başına ayıramaz, bu yüzden ham eğim ve tepe de zorunludur.
+
+## Mutasyonları yeniden üretme
+
+Depo kökünde aşağıdaki iki komutu çalıştırın. İlk komut altı ayrı
+çekirdek derler, bu yüzden kısa takımın dışındadır. Derleme hatası
+veya ilgisiz bir çalışma hatası mutasyonun saptandığı anlamına gelmez.
+
+```sh
+python3 -B tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/dalga75_sabotaj.py
+python3 -B tools/yuk/tekrar.py calistir_x86_dayanim_kisa --n 3 --sure 300
+```
+
+Her derlemede yalnız geçici kaynak değişir. Sızıntı her yazmada 64
+bayt ayırır. İkinci mutasyon beşinci bağlantıyı yankı vermeden
+kapatır. Üçüncüsü silme yapmadan başarı döndürür. Normal koşumda
+üç tekrarın hepsi atlamasız geçmelidir.
