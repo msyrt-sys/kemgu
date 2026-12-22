@@ -149,3 +149,20 @@ PSF glifleri ve 256×120 PNG alanı ölçülüyor. PNG örneklemesinde
 256 yerine 257 (grep 1) ilk satırda kırmızı verdi.
 
 taban=e2b4bace rc=0
+
+## 10 · Dayanım
+
+Her turda aç, taşı, döşe, kapat, başlangıç görüntüsünü ve dört
+özeti doğrula. QMP ile duraklatıp iki ayırıcının da boş listelerini
+çıkar. H5’in sabit kullanıcı eşlemesi içindeki gerçek tahsisler bu
+şekilde ölçüldü. Süreç sayısı her turda bir. H5’in aynı TCP ve
+bellek koşulları için her turda 127.0.0.1 üzerinde bir yankı ve
+temiz kapanış var. Sekiz saatlik kip takım dışında.
+
+Kapanmayı önleyen ELF (grep 1) ilk turda gövde eşitliğini bozdu.
+Oturum bölgesini bırakmayan ELF (grep 1) 20 turda kullanıcı tepesini
+3114832 bayta, eğimi 62832,71 B/s değerine çıkardı ve H5 reddetti.
+örnek=32 tcp=32 cekirdek_heap tepe=15233824 eğim=-5198.31 taban=0.00 kullanici_heap tepe=1868128 eğim=0.00 taban=0.00
+örnek=32 tcp=32 cekirdek_heap tepe=15063968 eğim=-651.72 taban=0.00 kullanici_heap tepe=1802512 eğim=0.00 taban=0.00
+
+taban=74b44de7 rc=0

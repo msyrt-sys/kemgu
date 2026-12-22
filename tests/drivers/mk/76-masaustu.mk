@@ -14,4 +14,10 @@ test_tumu: calistir_x86_masaustu_temel
 kapi_sinifi_x86-qemu: calistir_x86_masaustu_temel
 calistir_x86_masaustu_temel: $(X86_KAHIN_ON)
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/dalga76.py --kip temel
+
+.PHONY: calistir_x86_masaustu_dayanim_kisa calistir_x86_masaustu_dayanim_uzun
+test_tumu: calistir_x86_masaustu_dayanim_kisa
+kapi_sinifi_x86-qemu: calistir_x86_masaustu_dayanim_kisa
+calistir_x86_masaustu_dayanim_kisa calistir_x86_masaustu_dayanim_uzun: $(X86_KAHIN_ON)
+	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/dalga76.py --kip $(if $(filter calistir_x86_masaustu_dayanim_uzun,$@),uzun,kisa)
 endif

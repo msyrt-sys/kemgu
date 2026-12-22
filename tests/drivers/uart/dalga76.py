@@ -8,6 +8,7 @@ import os
 from dalga73_pxe import derle, pxe, qemu_pty, SeriKosucu, uret
 from masa_olay import kayit
 from masa_tur import Usb, tur
+from masa_dayanim import dongu, Bellek
 from masa_temel import temel, duvar_ornekleri
 from masaustu_denetle import incele
 from masa_piksel import karsilastir, model
@@ -16,6 +17,9 @@ from ovmf_gop_kipi import gop_kipi
 from ramdisk import TEL, oku, paket as ram_paketi
 from dalga12_imaj import gpt, DATA, ESP
 from surec_elf import derle as elf
+
+
+DAYANIM = ('kisa', 'uzun')
 
 
 def boyut(d):
@@ -53,7 +57,7 @@ def paketle(w, c, kip):
         # Kabuk tek işlemde uzun FAT zincirini silemez. Küçük, geçerli bir
         # ELF ile imzalı dosyanın sonradan yer değiştirmesini ölç.
         elf('build/'+c, Path('test/kullanici/merhaba.kem'), k/'MASAUSTU.ELF')
-    if kip in ('oto', 'imza', 'kucuk', 'orta'):
+    if kip in ('oto', 'imza', 'kucuk', 'orta', *DAYANIM):
         (k/'MASA.CFG').write_bytes(b'ac\n')
     for ad in ('KEMGU.EFI', 'KEMGU.KGU'):
         (d/ad).write_bytes((w/ad).read_bytes())
@@ -74,6 +78,8 @@ def ekran(q, d, gen, yuk):
 def olc(w, c, kip):
     d = paketle(w, c, kip)
     cmd = pxe(d, d)+['-no-reboot']
+    if kip in DAYANIM:
+        cmd[cmd.index('-netdev')+1] += ',hostfwd=tcp:127.0.0.1:0-:9001'
     if kip in ('imza', 'oto'):
         # Takılı FAT bölümlerinde de aynı ELF var. Yalnız imzalı RAM geçerli.
         (d/'veri.fat').write_bytes(oku(d/'rd'))
@@ -106,7 +112,7 @@ def olc(w, c, kip):
         assert b'RAMDISK ag 67108864 imzali' in v
         print(c, kip, 'kabuk saniye', round(monotonic()-t, 2), flush=True)
         assert f'GOP {gen} {yuk} {gen*4} 1'.encode() in v, v[-300:]
-        if kip not in ('oto', 'kucuk', 'orta'):
+        if kip not in ('oto', 'kucuk', 'orta', *DAYANIM):
             liste = s.komut('ls /mnt/agram/KEMGU')
             assert (b'\nMASAUSTU.ELF\n' in liste) == (kip != 'bos'), liste[-160:]
             if kip == 'bos':
@@ -154,6 +160,8 @@ def olc(w, c, kip):
         print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
         if kip == 'temel':
             temel(s, lambda: ekran(q, d, gen, yuk))
+        if kip in DAYANIM:
+            dongu(s, lambda: ekran(q, d, gen, yuk), Bellek(w, q), w/'masa.elf', 8*3600 if kip == 'uzun' else 0)
         ozet = None
         if kip in ('dolu', 'oto'):
             def oku_kare():
@@ -185,7 +193,7 @@ def kos(c, kip=None):
 if __name__ == '__main__':
     import argparse
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--kip', choices=['temel'])
+    p.add_argument('--kip', choices=['temel', *DAYANIM])
     a = p.parse_args()
     if not a.kip:
         from masa_adim import dene
