@@ -50,7 +50,7 @@ ref_derle() {  # $1=kaynak $2=exe-out
 }
 # KEMGU-codegen (codegen.exe) ile bir self-host aracı derle.
 cg_derle() {   # $1=kaynak $2=exe-out
-    "$stage0" "$1" > "$TMP/cg.ll" 2>/dev/null && link "$TMP/cg.ll" "$2"
+    "$stage0" --llvm "$1" > "$TMP/cg.ll" 2>/dev/null && link "$TMP/cg.ll" "$2"
 }
 # İki aracın aynı korpusta çıktısını diff'le.
 ciktilari_diff() {  # $1=ref-exe $2=cg-exe $3=etiket
@@ -87,9 +87,9 @@ karsilastir() {
 
 # İkinci nesil derleyici birinci neslin IR çıktısını bayt bayt üretmeli.
 fixpoint() {
-    "$stage0" selfhost/codegen.kem > "$TMP/stage1.ll" 2>/dev/null
+    "$stage0" --llvm selfhost/codegen.kem > "$TMP/stage1.ll" 2>/dev/null
     if ! link "$TMP/stage1.ll" "$TMP/codegen2.exe"; then echo "🔴 codegen2 link"; exit 1; fi
-    "$TMP/codegen2.exe" selfhost/codegen.kem > "$TMP/stage2.ll" 2>/dev/null
+    "$TMP/codegen2.exe" --llvm selfhost/codegen.kem > "$TMP/stage2.ll" 2>/dev/null
     if diff -q "$TMP/stage1.ll" "$TMP/stage2.ll" >/dev/null 2>&1; then
         echo "  CODEGEN FIXPOINT: stage1 IR == stage2 IR ($(wc -l < "$TMP/stage1.ll") satır) — BİREBİR ✓"
     else

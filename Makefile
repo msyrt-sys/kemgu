@@ -167,6 +167,12 @@ else
 KURUCU := $(BUILD)/kemgu$(EXE)
 C_DERLEYICI := $(BUILD)/kemgu$(EXE)
 endif
+# C ↔ KEMGU karşılaştırma kapıları: referans HER ZAMAN C'dir (yoksa kapı KEMGU'yu kendisiyle karşılaştırıp boş yeşil verir).
+KAHIN_KAPILARI := $(addprefix calistir_,checker_diff codegen_diff codegen_genis yapi_diff baremetal_diff lexer_diff parser_diff \
+	lexer_bootstrap parser_bootstrap check_genis surucu_diff ct_bariyer modul_codegen arayuz bolge_operand ciplak_region_free \
+	birim artimli snapshot_test tahliye_dongu self_driver) $(addprefix calistir_codegen_bootstrap_bolum_,lexer parser checker fixpoint)
+$(KAHIN_KAPILARI): export KEMGU = $(C_DERLEYICI)
+$(KAHIN_KAPILARI): $(C_DERLEYICI)
 $(C_DERLEYICI): $(OBJS) $(BUILD)/ana.o
 	$(CC) $(CFLAGS) -o $@ $^
 
@@ -658,8 +664,8 @@ calistir_checker_diff: $(BUILD)/kemgu$(EXE) selfhost/konak.kem $(BUILD)/kdl_runt
 # Ayrışan örnekler build/bozma altında kalır (sabit ad, üstüne yazılır).
 BOZMA_SAYI := $(if $(EXE),600,4000)
 .PHONY: calistir_bozma_taramasi
-calistir_bozma_taramasi: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
-	@python3 -B tools/derleme/bozma_taramasi.py --sayi $(BOZMA_SAYI) --azami-sessiz 4 --azami-fazla 3 --c $(BUILD)/kemgu$(EXE) --self $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
+calistir_bozma_taramasi: $(C_DERLEYICI) $(BUILD)/codegen$(EXE)
+	@python3 -B tools/derleme/bozma_taramasi.py --sayi $(BOZMA_SAYI) --azami-sessiz 4 --azami-fazla 3 --c $(C_DERLEYICI) --self $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
 
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o

@@ -30,6 +30,12 @@ static int basarisiz = 0;
 #define DEV_NULL "/dev/null"
 #endif
 
+/* [D-1012] Altin agac dokumu C bicimindedir; tek derleyici kipinde make KEMGU ile C ikilisini verir. */
+static const char *kemgu_ikilisi(void) {
+    const char *k = getenv("KEMGU");
+    return k && *k ? k : KEMGU_BIN;
+}
+
 static int dosya_oku(const char *yol, char *buf, int max) {
     FILE *f = fopen(yol, "rb");
     if (!f) return -1;
@@ -57,7 +63,7 @@ static void test_snapshot(const char *isim) {
     snprintf(tmp_yol, sizeof(tmp_yol), "build/tmp_snapshot_%s.ast", isim);
 
     snprintf(cmd, sizeof(cmd),
-        "%s --parse %s > %s 2>&1", KEMGU_BIN, kem_yol, tmp_yol);
+        "%s --parse %s > %s 2>&1", kemgu_ikilisi(), kem_yol, tmp_yol);
     int rc = system(cmd);
 
     toplam_test++;
