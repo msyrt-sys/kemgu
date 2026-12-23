@@ -96,6 +96,11 @@ def program(yol, ir, yabanci):
             raise ValueError(f"{yol} bağlama: {p.stderr[:350]!r}")
         p = kos(exe.resolve(), cwd=dizin, basari=False)
         rc = p.returncode
+        # POSIX çıkışın alt baytını verir, Windows 32 bitin tamamını (316; dar main'de üst bitler tanımsız). Çökme
+        # kodları (NTSTATUS 0x8000xxxx, 0xC000xxxx) geniş main'de çökme olarak kalır.
+        dar = re.search(r"^define i(1|8|16) @main\(", ir, re.M)
+        if os.name == "nt" and rc != 127 and (dar or rc >> 16 not in (0x8000, 0xC000)):
+            rc &= 0xFF
         # codegen_genis: iki bare-metal örnek konakta eşlenmemiş MMIO okur.
         if yol.stem in ("kem_mmio_ham", "kem_pointer") and rc == (
                 0xC0000005 if os.name == "nt" else -signal.SIGSEGV):
@@ -195,8 +200,18 @@ def sonuclar(a):
             return None
         return [yol.as_posix(), ozet(yol.read_bytes()), *satir]
 
+    def dene(yol):
+        try:
+            return bir(yol), None
+        except (ValueError, OSError, subprocess.TimeoutExpired) as hata:
+            return None, str(hata)
+
     with ThreadPoolExecutor(a.isci) as h:
-        return list(filter(None, h.map(bir, kaynaklar())))
+        hepsi = list(h.map(dene, kaynaklar()))
+    hatalar = [h for _, h in hepsi if h]   # ilkinde durma: uzak koşucuda her tur pahalı
+    if hatalar:
+        raise ValueError(f"{len(hatalar)} program ölçülemedi:\n" + "\n".join(hatalar))
+    return [s for s, _ in hepsi if s]
 
 
 def metin(veri):
