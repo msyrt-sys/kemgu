@@ -121,3 +121,20 @@ miras beklentisi var. 189 iç sınama emekli olacak. İki derleyicinin
 ortak 2.556 sonucu KEMGU ile denetleniyor. C82-001 alan yerleşimini,
 24 açık tanıyı ve geçiş listesindeki bağımsız referansları kapatmadan
 C kâhinlerini kaldırmayın.
+
+## C82-002 · Konukta kalan işlemi (yüksek, D-1013 ile düzeltildi)
+
+2a445563 üzerinde en küçük örnek aşağıdaki işlevdir.
+
+```kem
+işlev kalan(a: tam32, b: tam32) -> tam32 { ver a % b; }
+```
+
+`build/kemgu_c --llvm build/82kalan.kem` rc 0, `%6 = select i1 %5, i32 1, i32 %3`
+ve `%7 = srem i32 %2, %6`. Aynı komut `build/codegen` ile rc 0,
+`%7 = select i1 %6, i32 1, i32 %4` ve `%8 = srem i32 %3, %7`.
+İkisi de geçerli LLVM üretir, fakat ikisinin de seçtiği komut konuğun
+IR alt kümesinin dışındadır. Konak Altın kapısı bu nedenle yeşil kalır.
+ARM konuğu cg5_gcd için select satırını reddetti. x86 boru kâhininde
+de d3 aynı girdidir. İki konuk kapısını koruyun. Düzeltme ana daldan
+556ffa19 ile geldi. Dalga 82 derleyiciye ayrı bir değişiklik yapmadı.

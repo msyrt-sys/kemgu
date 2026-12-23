@@ -1,7 +1,7 @@
 # C derleyicisinden çıkış · H1(e)
 
-Linux ARM64, KEMGU_TEK=1, 06553468. Make veritabanındaki test_tumu
-önkoşul ağacından 316 kapı. Bu bir geçiş planıdır. Bu dalgada eski
+Linux ARM64, KEMGU_TEK=1, f8042473. Make veritabanındaki test_tumu
+önkoşul ağacından 319 kapı. Bu bir geçiş planıdır. Bu dalgada eski
 tarifler çalışmayı sürdürür. Önce build/tohum.ll üretimindeki C
 bağımlılığını ve ortak başlangıç aşamasını kaldırmak gerekir.
 
@@ -13,7 +13,7 @@ bağımlılığını ve ortak başlangıç aşamasını kaldırmak gerekir.
   ve ek denetimlerin tutulacağını açıklar.
 - Uyarla (27) kapıyı tutar, C çağrısını veya kaynak
   bağımlılığını kaldırır. Referansı eksik olanlarda önce sonuçları sabitleyin.
-- Kalır (259) amacı korur. Ortak KEMGU ikilisi ve tohum
+- Kalır (262) amacı korur. Ortak KEMGU ikilisi ve tohum
   değişimi her satırda tekrarlanmıyor. QEMU alt hedeflerindeki c etiketi
   tek kipte farklı bir derleyiciyi kanıtlamaz. Süre ölçümüne kadar
   bu hedefler de listede.
@@ -340,6 +340,9 @@ kaybolur. Bu yüzden yeni ve değişmiş girdiler otomatik kabul edilmez.
 | `calistir_x86_pc_genis` | Kalır | — |
 | `calistir_x86_ps_yigin` | Kalır | — |
 | `calistir_x86_rtc_fat` | Kalır | — |
+| `calistir_x86_surucu_ag` | Kalır | TCP, DHCP, HTTP ve rota alt hedefleri. |
+| `calistir_x86_surucu_depolama` | Kalır | USB, disk doluluğu ve fsck alt hedefleri. |
+| `calistir_x86_surucu_seri` | Kalır | Seri QMP alt hedefi. |
 | `calistir_x86_tani_imaji` | Kalır | — |
 | `calistir_x86_usb_cikar_tak` | Kalır | — |
 | `calistir_x86_usb_cok_uc` | Kalır | — |
