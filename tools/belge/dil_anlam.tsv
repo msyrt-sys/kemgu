@@ -1,0 +1,131 @@
+yazdir	Metni yazıp çağrının sayısal sonucunu verir.
+bellek_al	İstenen bayt sayısı kadar ham alan ayırır.
+bölge_bu	Etkin bölgenin adresini verir.
+bellek_serbest	Ayrılmış ham alanı bırakır.
+bellek_kopyala	Kaynaktan hedefe belirtilen bayt sayısını kopyalar.
+metin_uzunluk	Son NUL öncesindeki bayt sayısını verir.
+metin_bayt	Sıfır tabanlı konumdaki işaretli baytı okur.
+metin_esit	İçerikleri karşılaştırır.
+metin_birlestir	İkinci metni birincinin sonuna ekleyerek yeni metin üretir.
+metin_kes	Başlangıç ve uzunlukla bir bayt dilimi seçer.
+metin_baytlari	Metni bayt dizisine kopyalar.
+metin_baytlardan	Dizinin başlangıç ve uzunlukla verilen diliminden metin kurar.
+metin_kucuk	Türkçe harfleri de gözeterek küçük harfe çevirir.
+metin_buyuk	Türkçe harfleri de gözeterek büyük harfe çevirir.
+metin_kucuk_tr	Türkçe küçük harf dönüşümünü açıkça seçer.
+metin_buyuk_tr	Türkçe büyük harf dönüşümünü açıkça seçer.
+metin_kucuk_ascii	Yalnız ASCII büyük harflerini küçültür.
+metin_buyuk_ascii	Yalnız ASCII küçük harflerini büyütür.
+metin_icerir	Alt metin varlığını sınar.
+metin_baslar	Öneki sınar.
+metin_biter	Soneki sınar.
+metin_kirp	Baştaki ve sondaki boşlukları kırpar.
+metin_yer_degistir	Aranan alt metnin yerine verilen metni koyar.
+yazdir_tam	İşaretli sayıyı satır sonuyla yazar.
+yazdir_tam64	Geniş işaretli sayıyı satır sonuyla yazar.
+yazdir_satir	Satır sonu yazar.
+yaz_tam	İşaretli sayıyı satır sonu eklemeden yazar.
+yaz_tam64	Geniş işaretli sayıyı satır sonu eklemeden yazar.
+yaz_bayt	Bir bayt yazar.
+ondalik_bicimle	Ondalık yazımı biçimlendirir.
+yazdir_metin	Metni satır sonuyla yazar.
+yazdir_hata	Standart hata akışına yazar.
+yazdir_isaretsiz_tam	İşaretsiz sayıyı satır sonuyla yazar.
+yazdir_isaretsiz_tam64	Geniş işaretsiz sayıyı satır sonuyla yazar.
+yazdir_onaltilik	On altı tabanında satır sonuyla yazar.
+yaz_onaltilik	On altı tabanında satır sonu eklemeden yazar.
+yazdir_karakter	Karakteri satır sonuyla yazar.
+yaz_karakter	Karakteri satır sonu eklemeden yazar.
+oku_karakter	Girdiden bir karakter okur.
+dosya_ac	Yol ve kipten dosya tutamacı alır.
+dosya_oku	Tutamaçtan metin okur.
+dosya_yaz	Tutamaca metin yazıp sonucu bildirir.
+dosya_kapat	Dosya tutamacını kapatır.
+dosya_gecersiz	Geçersiz dosya tutamacı üretir.
+os_rastgele	Konak rastgelelik kaynağından bir sözcük alır.
+kilit_olustur	Yeni kilit tutamacı verir.
+kilit_al	Kilidi edinene dek bekler.
+kilit_birak	Tutulan kilidi bırakır.
+kilit_yok	Kilit kaynağını kaldırır.
+tam_metin	Tamsayıyı ondalık metne çevirir.
+metin_tam	Metni tamsayı olarak ayrıştırır.
+metin_tam_gecerli	Tamsayıya çevrilebilirliği sınar.
+metin_kesirli	Metni kesirli sayı olarak ayrıştırır.
+metin_kesirli_gecerli	Kesirli sayıya çevrilebilirliği sınar.
+kod_metin	Kod noktasını UTF-8 metne çevirir.
+kod_gecerli	Kod noktasının metinde gösterilebilirliğini sınar.
+kesirli_metin	Kesirli değeri metne çevirir.
+soket_gecerli	Soket tutamacının geçerliliğini sınar.
+soket_zaman_asimi	Tutamaç için bekleme süresini ayarlar.
+soket_zaman_asti	Son işlemin zaman aşımını sınar.
+soket_gonder	Tutamaç üzerinden metin gönderir.
+soket_al	Verilen sınır içinde veri okur.
+soket_kapat	Bağlantıyı kapatır ve sonucu verir.
+semafor_olustur	Başlangıç sayacıyla semafor kurar.
+semafor_al	Bir izin bekler ve alır.
+semafor_birak	Bir izin ekler.
+semafor_yok	Semafor kaynağını kaldırır.
+bariyer_olustur	Katılımcı sayısıyla bariyer kurar.
+bariyer_bekle	Katılımcıların buluşmasını bekler.
+bariyer_yok	Bariyer kaynağını kaldırır.
+dosya_gecerli	Dosya tutamacının geçerliliğini sınar.
+dosya_var_mi	Yoldaki dosyanın varlığını sınar.
+dosya_sil	Dosyayı silme sonucunu verir.
+dosya_yeniden_adlandir	Eski yolu yeni ada taşır.
+dosya_boyut	Dosya boyutunu bayt olarak bildirir.
+dosya_bayt_oku	Tutamaçtan bir bayt okur.
+dosya_bayt_yaz	Tutamaca bir bayt yazar.
+dosya_dizin_olustur	Dizin oluşturma sonucunu verir.
+dosya_dizin_sil	Dizin silme sonucunu verir.
+dosya_dizin_var_mi	Dizin varlığını sınar.
+dosya_dizin_listele	Dizin girdilerini metinde listeler.
+arg_sayi	Komut satırı argüman sayısını verir.
+arg_al	İndisle komut satırı argümanını okur.
+otp_anahtar_uret	Anahtar dosyası üretme işleminin durumunu verir.
+otp_xor_uygula	Dosya dönüşümünün durumunu verir.
+bir	() -> T	Beklenen sayısal tipin bir değerini verir.
+sıfır	() -> T	Beklenen sayısal tipin sıfır değerini verir.
+bölge_al	(yetki<Bellek>, tam64) -> *T	Bölgede belirtilen sayıda öğe için yer ayırır.
+dizi_al	(Dizi<T>, tam32) -> T	İndisteki öğeyi okur.
+dizi_boyut	(Dizi<T>) -> tam32	Öğe sayısını verir.
+dizi_ekle	(Dizi<T>, T) -> boş	Sona bir öğe ekler.
+dizi_kapasite	(Dizi<T>) -> tam32	Ayrılmış öğe kapasitesini verir.
+dizi_kapasite_ayarla	(Dizi<T>, tam32) -> boş	Kapasite ayırır.
+dizi_olustur	(tam32) -> Dizi<T>	Başlangıç kapasitesiyle boş dizi oluşturur.
+dizi_yaz	(Dizi<T>, tam32, T) -> boş	İndisteki öğeyi değiştirir.
+dondur	(&değişken T) -> &T	Okuma başvurusu verir.
+görev_başlat	(işlev() -> T) -> sonuç<görev<T>, metin>	İşi başlatır veya hata verir.
+görev_birleştir	(görev<T>) -> T	Sonucu bekler.
+ifşa	(sabitsüre<T>) -> T	Etiketi açıkça kaldırır.
+kanal_al	(kanal<T>) -> T	Kuyruğun başından alır. Alıcı ucu da kabul edilir.
+kanal_gönder	(kanal<T>, T) -> boş	Kuyruğa koyar. Gönderici ucu da kabul edilir.
+kanal_oluştur	(tam32) -> kanal<T>	Kapasite ile kanal kurar.
+mmio_oku16	(yetki<MMIO>, tam64) -> tam16	Adresten 16 bit okur.
+mmio_oku32	(yetki<MMIO>, tam64) -> tam32	Adresten 32 bit okur.
+mmio_oku64	(yetki<MMIO>, tam64) -> tam64	Adresten 64 bit okur.
+mmio_yaz16	(yetki<MMIO>, tam64, tam16) -> boş	Adrese 16 bit yazar.
+mmio_yaz32	(yetki<MMIO>, tam64, tam32) -> boş	Adrese 32 bit yazar.
+mmio_yaz64	(yetki<MMIO>, tam64, tam64) -> boş	Adrese 64 bit yazar.
+sabitsüre_olustur	(T) -> sabitsüre<T>	Sabit süre etiketini ekler.
+soket_baglan	(yetki<Soket>, metin, tam32) -> metin	Bağlantı tutamacı verir.
+tekkez_olustur	(T) -> tekkez<T>	Değeri lineer sarıcıya alır.
+vektor_buyuk	(V, V) -> M	Şeritlerde büyüklüğü sınar.
+vektor_doldur	(T) -> V	Her şeride aynı değeri yazar.
+vektor_eleman	(V, tam32) -> T	Seçilen şeridi verir.
+vektor_esit	(V, V) -> M	Şeritlerde eşitliği sınar.
+vektor_kucuk	(V, V) -> M	Şeritlerde küçüklüğü sınar.
+vektor_max	(V) -> T	En büyük şeridi verir.
+vektor_min	(V) -> T	En küçük şeridi verir.
+vektor_sec	(M, V, V) -> V	Maskeye göre her şerit için iki seçenekten birini alır.
+vektor_topla	(V) -> T	Şeritleri toplar.
+vektor_ve_azalt	(M) -> mantıksal	Tüm şeritler doğruysa doğru verir.
+vektor_veya_azalt	(M) -> mantıksal	En az bir şerit doğruysa doğru verir.
+yetki_olustur	(tam16, tam16) -> yetki<R>	Kaynak türü ve izin bitleriyle yetki oluşturur.
+alan	(kanal<T>) -> alan<T>	Kanalın alıcı ucunu seçer.
+gönderen	(kanal<T>) -> gönderen<T>	Kanalın gönderici ucunu seçer.
+delege	(yetki<R>, tam16) -> yetki<R>	Üst izinlerle sınırlı bir alt yetki verir.
+geri_al	(yetki<R>) -> boş	Yetkiyi iptal edip tüketir.
+değer	(T) -> seçimlik<T>	Dolu seçimlik kurar.
+hiç	 : seçimlik<T>	Boş seçimlik değeridir.
+tamam	(T) -> sonuç<T,H>	Başarılı sonuç kurar.
+hata	(H) -> sonuç<T,H>	Başarısız sonuç kurar.

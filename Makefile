@@ -6267,3 +6267,4 @@ include tests/drivers/mk/77-belge.mk
 include tests/drivers/mk/78-kabul.mk
 include tests/drivers/mk/79-h1.mk
 include tests/drivers/mk/80-bolum.mk
+include tests/drivers/mk/81-dil.mk
