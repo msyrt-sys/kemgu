@@ -1,13 +1,16 @@
-"""Bozma taraması: geçerli KEMGU programlarını tek küçük değişiklikle bozar, C ve self derleyicinin kararını karşılaştırır.
+"""Bozma taraması: geçerli KEMGU programlarının tek küçük değişiklikle bozulmuş hâllerinde derleyicinin kararı.
 
-Amaç self'in SESSİZ kaldığı kural bulmak (1.0 H1): C reddediyor, self OK diyor. Elle yazılmış korpus yalnız akla gelen
-şekilleri içerir; bu araç aynı programların komşularını dener. Tohum sabit → çıktı yinelenebilir.
+Beklenti DONMUŞTUR: `test/altin/bozma.jsonl.xz`, C derleyicisi depodan çıkmadan önce (etiket `c-kahin-son`) 17.982
+programa verdiği tanıları taşır. Amaç derleyicinin SESSİZ kaldığı kural bulmak: C reddediyordu, KEMGU OK diyor.
 
-    python3 tools/derleme/bozma_taramasi.py --sayi 4000 --tohum 1 --cikti build/bozma
+    python3 tools/derleme/bozma_taramasi.py                       # donmuş beklentiyle karşılaştır
+    python3 tools/derleme/bozma_taramasi.py --uret 4000 --tohum 9 # yeni programlar: yalnız çökme ve zaman aşımı
 """
 import argparse
 import collections
 from concurrent.futures import ThreadPoolExecutor
+import json
+import lzma
 from pathlib import Path
 import random
 import re
@@ -19,6 +22,8 @@ LIT = ['1', '3000000000', '1.5', '"m"', 'doğru', "'k'"]
 ANAHTAR = set('''eğer değilse için iken eşleş ver işlev yapı özellik modül değişken sabit ve veya değil kullan dışa bölge uygula
 olarak genel çeşit güvensiz'''.split())
 ISLEC = ['+', '-', '*', '/', '%', '==', '!=', '<', '>', '<=', '>=', 've', 'veya', '&', '|', '<<']
+
+KORPUS = ('test/check_korpus', 'test/cg_korpus', 'test/gomulu_korpus', 'test/ornekler')
 
 
 def boz(sozcukler, r):
@@ -109,7 +114,7 @@ def boz(sozcukler, r):
 
 def kos(ikili, yol):
     try:
-        c = subprocess.run([ikili, '--checkdump', str(yol)], capture_output=True, timeout=20)
+        c = subprocess.run([ikili, '--checkdump', '--mimari', 'arm64', str(yol)], capture_output=True, timeout=20)
     except subprocess.TimeoutExpired:
         return 'ZAMAN'
     if c.returncode < 0 or c.returncode > 2:
@@ -121,67 +126,70 @@ def kodlar(c):
     return ','.join(sorted({x.split('\t')[0] for x in c.split('\n') if x}))
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--sayi', type=int, default=4000)
-    p.add_argument('--tohum', type=int, default=1)
-    p.add_argument('--cikti', type=Path, default=Path('build/bozma'))
-    p.add_argument('--korpus', nargs='*', default=['test/check_korpus', 'test/cg_korpus', 'test/gomulu_korpus', 'test/ornekler'])
-    p.add_argument('--azami-bayt', type=int, default=6000)
-    p.add_argument('--is', dest='isler', type=int, default=8)
-    p.add_argument('--azami-sessiz', type=float, default=0, help="self'in sessizce kabul edebileceği en yüksek pay (binde); C reddediyor")
-    p.add_argument('--azami-fazla', type=float, default=1000, help="self'in C'nin kabul ettiğini reddedebileceği en yüksek pay (binde)")
-    p.add_argument('--fark', action='store_true', help='iki taraf da reddediyor ama tanı listesi farklı olanları da sakla/özetle')
-    p.add_argument('--c', default='build/kemgu')
-    p.add_argument('--self', dest='oz', default='build/codegen')
-    a = p.parse_args()
-    a.cikti.mkdir(parents=True, exist_ok=True)
-    kaynak = [f for d in a.korpus for f in sorted(Path(d).glob('*.kem')) if f.stat().st_size <= a.azami_bayt]
+def uret(a):
+    kaynak = [f for d in KORPUS for f in sorted(Path(d).glob('*.kem')) if f.stat().st_size <= 6000]
     kaynak = [f for f in kaynak if not re.search(r'^\s*kullan\s+[^(]', f.read_text(encoding='utf-8'), re.M)]
-    assert kaynak, 'kaynak yok'
     r = random.Random(a.tohum)
     isler = []
-    while len(isler) < a.sayi:
+    while len(isler) < a.uret:
         f = r.choice(kaynak)
         b = boz(SOZCUK.findall(f.read_text(encoding='utf-8')), r)
         if b:
-            isler.append((f.name, b[0], ''.join(b[1])))
+            isler.append({'ad': f.name, 'tur': b[0], 'kaynak': ''.join(b[1]), 'c': None})
+    return isler
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--derleyici', default='build/codegen')
+    p.add_argument('--donmus', type=Path, default=Path('test/altin/bozma.jsonl.xz'))
+    p.add_argument('--adim', type=int, default=1, help='donmuş programların her adım-ıncısını koş (Windows: süreç açmak pahalı)')
+    p.add_argument('--uret', type=int, default=0)
+    p.add_argument('--tohum', type=int, default=1)
+    p.add_argument('--cikti', type=Path, default=Path('build/bozma'))
+    p.add_argument('--is', dest='isler', type=int, default=8)
+    p.add_argument('--azami-sessiz', type=float, default=0, help="KEMGU'nun sessizce kabul edebileceği en yüksek pay (binde)")
+    p.add_argument('--azami-fazla', type=float, default=1000, help="C'nin kabul ettiğini reddedebileceği en yüksek pay (binde)")
+    a = p.parse_args()
+    a.cikti.mkdir(parents=True, exist_ok=True)
+    if a.uret:
+        isler = uret(a)
+    else:
+        isler = [json.loads(s) for s in lzma.decompress(a.donmus.read_bytes()).decode('utf-8').split('\n')][::a.adim]
+    if not isler:
+        raise SystemExit('program yok')
 
     def tek(iv):
-        i, (ad, tur, metin) = iv
-        yol = a.cikti / f't{a.tohum}_{i:05d}.kem'
-        yol.write_text(metin, encoding='utf-8')
-        c, s = kos(a.c, yol), kos(a.oz, yol)
-        if c == s:
-            sinif = 'AYNI'
-        elif 'COKME' in c+s or 'ZAMAN' in (c, s):
+        i, x = iv
+        yol = a.cikti / f'b_{i:05d}.kem'
+        yol.write_bytes(x['kaynak'].encode('utf-8'))
+        s = kos(a.derleyici, yol)
+        if 'COKME' in s or s == 'ZAMAN':
             sinif = 'COKME'
-        elif s.strip() == 'OK':
-            sinif = 'SESSIZ'
-        elif c.strip() == 'OK':
-            sinif = 'FAZLA'
+        elif not s.strip():
+            sinif = 'COKME'   # boş çıktı: karar yok
+        elif x['c'] is None:
+            sinif = 'AYNI'
         else:
-            sinif = 'FARK'
-        if sinif == 'AYNI' or (sinif == 'FARK' and not a.fark):
+            c, k = x['c'], [y.replace('\t', ' ') for y in s.splitlines()]
+            sinif = 'AYNI' if c == k else 'SESSIZ' if k == ['OK'] else 'FAZLA' if c == ['OK'] else 'FARK'
+        if sinif in ('AYNI', 'FARK'):
             yol.unlink()
-        if sinif == 'FARK':   # yalnız ayrışan satırlar
-            cs, ss = collections.Counter(c.splitlines()), collections.Counter(s.splitlines())
-            c, s = '\n'.join((cs - ss).elements()), '\n'.join((ss - cs).elements())
-        return sinif, tur, kodlar(c), kodlar(s), yol.name, ad
+        kod = ','.join(sorted({y.split(' ')[0] for y in x['c'] or []}))
+        return sinif, x['tur'], kod, kodlar(s), yol.name, x['ad']
 
     with ThreadPoolExecutor(a.isler) as h:
         sonuc = list(h.map(tek, enumerate(isler)))
     say = collections.Counter(x[0] for x in sonuc)
-    print(f'bozma taraması: {len(sonuc)} program, tohum {a.tohum}:', dict(say))
+    print(f'bozma taraması: {len(sonuc)} program:', dict(say))
     grup = collections.defaultdict(list)
     for sinif, tur, c, s, yol, ad in sonuc:
-        if sinif != 'AYNI' and (sinif != 'FARK' or a.fark):
+        if sinif not in ('AYNI', 'FARK'):
             grup[sinif, c, s].append(f'{yol}({tur}<{ad})')
     for (sinif, c, s), l in sorted(grup.items(), key=lambda x: (x[0][0], -len(x[1]))):
-        print(f'{sinif:7} {len(l):4}  C={c[:40]} S={s[:40]}  {l[0]}')
-    oran = 1000*say['SESSIZ']/len(sonuc)
-    print(f"sessiz kabul: binde {oran:.2f} (sınır {a.azami_sessiz}) · fazla ret: {say['FAZLA']} · çökme: {say['COKME']}")
-    fazla = 1000*say['FAZLA']/len(sonuc)
+        print(f'{sinif:7} {len(l):4}  C={c[:40]} KEMGU={s[:40]}  {l[0]}')
+    oran, fazla = (1000*say[x]/len(sonuc) for x in ('SESSIZ', 'FAZLA'))
+    print(f"sessiz kabul: binde {oran:.2f} (sınır {a.azami_sessiz}) · fazla ret: binde {fazla:.2f} · çökme: {say['COKME']}")
     raise SystemExit(1 if oran > a.azami_sessiz or fazla > a.azami_fazla or say['COKME'] else 0)
 
 
