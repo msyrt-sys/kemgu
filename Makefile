@@ -159,13 +159,24 @@ KURUCU := $(BUILD)/tohum$(EXE)
 C_DERLEYICI := $(BUILD)/kemgu_c$(EXE)
 $(BUILD)/kemgu$(EXE): $(BUILD)/codegen$(EXE)
 	@cp $< $@.tmp && mv -f $@.tmp $@
+# Tohum: depoda konak üçlüsü için `tohum/codegen.<üçlü>.ll.gz` varsa ODUR (C gerekmez, `src/` olmasa da kurulur);
+# yoksa C derleyicisi üretir. Karma `tohum/SHA256`de sabittir; uyuşmazsa kurulum durur.
+TOHUM_DOSYASI ?= $(wildcard tohum/codegen.$(HOST_TRIPLE).ll.gz)
+ifneq ($(TOHUM_DOSYASI),)
+KONAK_DENETCI := $(KURUCU)
+$(BUILD)/tohum.ll: $(TOHUM_DOSYASI) tohum/SHA256 tools/tohum/ac.py | $(BUILD)
+	@python3 -B -X utf8 tools/tohum/ac.py $(TOHUM_DOSYASI) tohum/SHA256 $@
+else
+KONAK_DENETCI := $(C_DERLEYICI)
 $(BUILD)/tohum.ll: $(C_DERLEYICI) selfhost/codegen.kem selfhost/konak.kem | $(BUILD)
 	@$(C_DERLEYICI) --llvm --tahliye selfhost/codegen.kem > $@ || { rm -f $@; exit 1; }
+endif
 $(BUILD)/tohum$(EXE): $(BUILD)/tohum.ll $(BUILD)/kdl_runtime_lto.o
 	@clang -O2 -flto -x ir $(BUILD)/tohum.ll -x none $(BUILD)/kdl_runtime_lto.o -o $@
 else
 KURUCU := $(BUILD)/kemgu$(EXE)
 C_DERLEYICI := $(BUILD)/kemgu$(EXE)
+KONAK_DENETCI := $(C_DERLEYICI)
 endif
 # C ↔ KEMGU karşılaştırma kapıları: referans HER ZAMAN C'dir (yoksa kapı KEMGU'yu kendisiyle karşılaştırıp boş yeşil verir).
 KAHIN_KAPILARI := $(addprefix calistir_,checker_diff codegen_diff codegen_genis yapi_diff baremetal_diff lexer_diff parser_diff \
@@ -721,12 +732,12 @@ calistir_lambda_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 # bozulmayi KAYNAGINDA ve ADIYLA yakalar.
 # ⚠ `kemgu` ON KOSUL: son satirdaki `--check` denetimi onu kullanir ve
 # KOSULSUZ olmali (D-486: sessiz atlama). Dongu YOK — kemgu yalniz src/*.c'ye bagli.
-selfhost/konak.kem: selfhost/konak.kem.in $(C_DERLEYICI) FORCE
+selfhost/konak.kem: selfhost/konak.kem.in $(KONAK_DENETCI) FORCE
 	@# [D-772] Geçici ad süreç başına (paralel/özyineli make aynı .tmp'yi yarışarak yazıyordu; Codex dalga 16).
 	@g=$@.tmp.$$$$; sed -e 's|@ARCH@|$(ARCH)|g' -e 's|@TRIPLE@|$(HOST_TRIPLE)|g' selfhost/konak.kem.in > $$g; \
 	 if grep -q '@ARCH@\|@TRIPLE@' $$g; then echo "🔴 konak.kem: yer tutucu IKAME EDILMEDI (ARCH=$(ARCH))"; rm -f $$g; exit 1; fi; \
 	 if cmp -s $$g $@ 2>/dev/null; then rm -f $$g; else mv -f $$g $@; fi
-	@$(C_DERLEYICI) --check $@ >/dev/null 2>&1 || { echo "🔴 konak.kem GECERSIZ KEMGU uretildi (kodlama bozulmasi?) — tani:"; $(C_DERLEYICI) --check $@ 2>&1 | head -4; exit 1; }
+	@$(KONAK_DENETCI) --check $@ >/dev/null 2>&1 || { echo "🔴 konak.kem GECERSIZ KEMGU uretildi (kodlama bozulmasi?) — tani:"; $(KONAK_DENETCI) --check $@ 2>&1 | head -4; exit 1; }
 
 
 FORCE:
