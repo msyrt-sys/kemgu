@@ -106,7 +106,12 @@ def main():
     p.add_argument('--makefile', default='Makefile')
     p.add_argument('--liste', action='store_true')
     p.add_argument('--dalga40', action='store_true')
+    p.add_argument('--envanter', action='store_true')
     a = p.parse_args()
+    if a.envanter:
+        from tekrar import envanter
+        envanter(a.makefile)
+        return 0
     if a.dalga40:
         kapilar, tabanlar = DALGA40_KAPILAR, (DALGA40_TABAN,)
     elif a.liste:
