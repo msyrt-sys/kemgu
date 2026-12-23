@@ -5797,3 +5797,9 @@
   dolan soket QEMU'yu, o da istem yankısını yazan çekirdeği durduruyordu (KVM'de her koşuda). Düzeltildi.
 - G73: `calistir_x86_bolum_kesinti` KVM'de 83 sn, TCG'de 13 sn. Sebep ölçülmedi.
 - G74: `calistir_bm_x86_msi` KVM'de `kvm-ioapic` adını tanımıyor (G6 koşusunda düşer; TCG'de geçer).
+- 2026-12-23 D-1012: DALGA 81 BULGULARI (C81-004/005/007/008/009) kapandı, iki derleyicide. (004) Self, ASCII dışı KÜRESEL değişken
+  adını ve DEĞER olarak kullanılan işlev adını tırnaklamıyordu → clang reddediyordu (`ir_kur_ad`). (007) `k: alan<T>` parametresi yön
+  taşımıyordu → self DRF007'yi kaçırıyordu. (008) `sabit`e atama iki derleyicide de kabul edilip etkisiz kalıyordu → T022 (ad, eleman,
+  alan, `&değişken`). (009) Kapanmayan `/*` dosyanın gerisini sessizce yutuyordu → L012; baştaki BOM atılır. (005) P318b iletisi.
+  Ek: self artık sözcük tanılarını (L001/L002/L005/L009–L012) C ile aynı yerde ve sırada basar (önce yalnız P001/P010).
+  Korpus: tc120_01…05, cg_turkce_kuresel_ad. Açık (sahip kararı): C81-003 çok baytlı `karakter` ilk baytı verir.

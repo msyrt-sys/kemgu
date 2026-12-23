@@ -3667,6 +3667,12 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                                 "degistir, dizi_yaz ile geri yaz");
                             return t_hata(tk);
                         }
+                        /* [D-1012] sabite `&degisken` alinamaz: yazma sabite ulasirdi. */
+                        const Sembol *ks = sembol_bul(tk->scope, kok->veri.tanimlayici.metin, kok->veri.tanimlayici.uzunluk);
+                        if (ks && ks->kategori == SEMBOL_SABIT) {
+                            tip_hata(tk, d, "T022", "sabite &degisken referans alinamaz");
+                            return t_hata(tk);
+                        }
                     }
                     if (tip_lineer_mi(op)) {
                         const char *kod = (op->kategori == TIP_YETKI)
@@ -7089,6 +7095,11 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
                     const Sembol *ks = sembol_bul(tk->scope, kk->veri.tanimlayici.metin, kk->veri.tanimlayici.uzunluk);
                     if (ks && ks->tip && ks->tip->kategori == TIP_REFERANS && !ks->tip->veri.referans.degisken_mi)
                         tip_hata(tk, d, "T022", "salt okunur referans (&T) uzerinden yazma: &degisken T gerekir");
+                }
+                /* [D-1012] C81-008: `sabit` yazilamaz (ad, alan ya da eleman). Atama sessizce ETKISIZDI. */
+                if (kk && kk->tip == DUGUM_TANIMLAYICI) {
+                    const Sembol *ks = sembol_bul(tk->scope, kk->veri.tanimlayici.metin, kk->veri.tanimlayici.uzunluk);
+                    if (ks && ks->kategori == SEMBOL_SABIT) tip_hata(tk, d, "T022", "sabite atama yapilamaz");
                 }
             }
             TipBilgisi *ht = tip_belirle(tk, hedef);

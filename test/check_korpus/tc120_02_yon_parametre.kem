@@ -1,0 +1,5 @@
+// D-1012 C81-007: parametredeki yön ucu da yön taşır (DRF007); doğru yön serbest.
+işlev g(k: alan<tam32>) { kanal_gönder(k, 5); }
+işlev h(k: gönderen<tam32>) -> tam32 { ver kanal_al(k); }
+işlev i(k: gönderen<tam32>) { kanal_gönder(k, 5); }
+işlev main() -> tam32 { ver 0; }

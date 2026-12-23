@@ -1,0 +1,12 @@
+// D-1012 C81-008: `sabit` yazılamaz (ad, eleman, modül içi, `&değişken`); yerel gölge serbest.
+sabit B: tam32 = 4;
+sabit D: Dizi<tam32> = [1, 2];
+modül m { sabit C: tam32 = 4; genel işlev f() -> tam32 { C = 2; ver C; } }
+işlev al(r: &değişken tam32) -> tam32 { ver 0; }
+işlev main() -> tam32 {
+    B = 3;
+    D[0] = 3;
+    al(&değişken B);
+    ver B;
+}
+işlev golge() -> tam32 { değişken B: tam32 = 1; B = 3; al(&değişken B); ver B; }

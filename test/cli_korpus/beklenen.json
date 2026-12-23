@@ -225,9 +225,9 @@
     ""
   ],
   "bom": [
-    1,
-    "HATA: bom.kem — parser 1, yukleme 0, tip kontrol 0, realtime 0 (toplam 1 hata).\n",
-    "hata[L005]: beklenmeyen karakter\n  --> bom.kem:1:1\n  |\n1 | ﻿işlev main() -> tam32 { ver 42; }\n  | ^\n\nhata[P001]: ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)\n  --> bom.kem:1:1\n  |\n1 | ﻿işlev main() -> tam32 { ver 42; }\n  | ^\n\nhata[L005]: beklenmeyen karakter\n  --> bom.kem:1:2\n  |\n1 | ﻿işlev main() -> tam32 { ver 42; }\n  |  ^\n\nhata[L005]: beklenmeyen karakter\n  --> bom.kem:1:3\n  |\n1 | ﻿işlev main() -> tam32 { ver 42; }\n  |   ^\n\n"
+    0,
+    "OK: bom.kem — tip kontrolu basarili.\n",
+    ""
   ],
   "crlf": [
     0,

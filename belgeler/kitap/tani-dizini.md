@@ -52,6 +52,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | L009 | <code>bos karakter literali</code> | — |
 | L010 | <code>karakter literalinde birden fazla karakter</code> | — |
 | L011 | <code>gecersiz raw metin baslangici</code> | — |
+| L012 | <code>kapatilmamis blok yorum</code> | — |
 | LR002 | <code>dizi elemani lineer tipte olamaz (lineer deger dizi uzerinden iki kez tuketilebilirdi)</code><br><code>dizi elemani tekkez tipinde olamaz (V1: dizi lineer eleman iceremez)</code><br><code>lineer alan yalniz bir BAGLAMA uzerinden tasinabilir (gecici deger veya 32+ alanli yapi desteklenmiyor)</code><br><code>yapi alani lineer tipte olamaz (lineer alan icin &#96;yapi tekkez&#96; kullanin)</code> | — |
 | M001 | <code>esles exhaustive degil — eksik varyant(lar): [%s]</code><br><code>esles exhaustive degil — eksik: […]</code> | [02-akis](02-akis.md) |
 | M002 | <code>cesit varyanti bulunamadi</code> | — |
@@ -198,7 +199,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T017 | <code>yapida bilinmeyen alan</code> | — |
 | T020 | <code>ver tipi islev donus tipi ile uyumsuz</code><br><code>ver; gerek (donus tipi BOS olmali ya da deger ver)</code> | — |
 | T021 | <code>eger kosulu mantiksal olmali</code><br><code>iken kosulu mantiksal olmali</code> | — |
-| T022 | <code>asm cikti hedefi degisken olmali (lvalue)</code><br><code>atama hedefi lvalue olmali (tanimlayici/erisim/indeks; *p yalniz guvensiz)</code><br><code>gecersiz &amp;degisken yolu: elemani yerele al, degistir, dizi_yaz ile geri yaz</code><br><code>salt okunur referans (&amp;T) uzerinden yazma: &amp;degisken T gerekir</code> | — |
+| T022 | <code>asm cikti hedefi degisken olmali (lvalue)</code><br><code>atama hedefi lvalue olmali (tanimlayici/erisim/indeks; *p yalniz guvensiz)</code><br><code>gecersiz &amp;degisken yolu: elemani yerele al, degistir, dizi_yaz ile geri yaz</code><br><code>sabite &amp;degisken referans alinamaz</code><br><code>sabite atama yapilamaz</code><br><code>salt okunur referans (&amp;T) uzerinden yazma: &amp;degisken T gerekir</code> | — |
 | T023 | <code>ver islev govdesi disinda</code> | — |
 | T024 | <code>ayrilmis yerlesik adi yerel baglamayla golgelenemez</code><br><code>degisken zaten tanimli</code><br><code>islev adi ayrilmis bir dil yerlesigiyle cakisiyor</code><br><code>islev tanimi cakismasi</code><br><code>kullan: ad cakismasi (modul bagi)</code><br><code>kuresel tanimi cakismasi</code><br><code>modul tanimi cakismasi</code><br><code>ozellik tanimi cakismasi</code><br><code>parametre adi cakismasi</code><br><code>sabit tanimi cakismasi</code><br><code>secili import: yerel tanimla ad cakismasi</code><br><code>yapi alan adi cakismasi</code> | — |
 | T026 | <code>tip tanimi cakismasi (cesit)</code><br><code>yapi tanimi cakismasi</code> | — |
