@@ -126,3 +126,20 @@ raporla karşılaştırma rc 1, temiz tabloda rc 0.
 `make test_secili TABAN=f8042473` (KEMGU_TEK=1) üç hedef, rc 2.
 Kayıt ve belge ölçümü geçti. BELGE15 iki turda da aynı eski fsck
 komutunda durdu. [Bulgu ve bellek deneyi](codex82_bulgular.md).
+
+## Ek 2 · Altın tablo
+
+Birleşen tabanda iki derleyiciyle `--yenile` 64,03 sn. Onaysız rc 1,
+iki dosyanın karması da değişmedi. Farkın tamamını eski tablonun yalnız
+biçimini değiştiren dönüşümle karşılaştırdım. Beklenen 738 satır.
+Aynı geçici tabloya `--yenile --onay` 60,69 sn. Ayrı açma denetiminde
+06553468 içindeki ilk dosyayla 2.556 satır ve bütün baytlar eşit.
+Açık kaynaklar değişmedi. 383.926 → 321.274 bayt, 62.652 bayt (%16,32)
+tasarruf. 624 tekrar ve 389 boş stdout. Her kipin kendi satırı korundu.
+
+`make KEMGU_TEK=1 test_secili TABAN=5f260cc9` iki hedef rc 0.
+calistir_altin_denetim ve calistir_altin_sonuc (19,72 sn).
+`python3 -B tests/altin/sonuc_test.py --derleyici build/codegen`
+5 üyelik/kaynak ve 8 sonuç değişimini yakaladı. Yeni iki örnek ilk
+karmayı eşittir işaretiyle değiştirme ve boş çıktıyı ölçülmemiş gösterme.
+Her biri ayrı bir satıra bir kez uygulandı.

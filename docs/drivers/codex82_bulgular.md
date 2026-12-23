@@ -148,3 +148,12 @@ ve tools/codex/dalga27_kilavuz.py ana dalla birebir aynı. Sonuncu
 betik tek başına da aynı savla durdu. Bellekte yalnız o komut silinince
 200 örnek, 519 satır, 161 kâhin geçti. Kılavuzda ilk bölümün kimliğini
 açıklayıp geçersiz komutu kaldırın. Üç dosya da kapsam dışında.
+
+## Altın tablonun okunması
+
+`sonuc.tsv` her yolun ilk satırında kaynak SHA-256 değerini tam verir.
+Kaynak sütununda `=` yalnız hemen üstteki aynı dosyanın karmasını
+tekrarlar. Yeni dosyada tam karma zorunludur. stdout sütununda `boş`
+sıfır baytın SHA-256 değerini, `-` bu kipte çıktı ölçülmediğini belirtir.
+İlk satırlar ve tanı listeleri değişmedi. Karşılaştırma boş çıktıyı da
+kapsar. Yenileme ve onay komutları aynıdır.
