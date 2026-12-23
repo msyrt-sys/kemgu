@@ -26574,8 +26574,8 @@ işlev kip_mi(a: metin) -> mantıksal {
 }
 işlev kullanim_yaz() -> tam32 {
     yazdir_hata("Kullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)");
-    yazdir_hata("  --check       tip denetimi, okunur tanilar, hata varsa cikis 1");
-    yazdir_hata("  --llvm        LLVM IR (varsayilan kip)");
+    yazdir_hata("  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1");
+    yazdir_hata("  --llvm        LLVM IR");
     yazdir_hata("  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0");
     yazdir_hata("  --token --parse --ast   ara gosterimler");
     yazdir_hata("  --arayuz      modul arayuzu (genel ogelerin imzalari)");
@@ -26595,7 +26595,7 @@ işlev main() -> tam32 {
     // çağrısında `aarch64` DOSYA YOLU sanılıyordu → boş girdi, yalnız başlık
     // basılıyor, HATA VERİLMİYOR. Sessiz yanlış ayrıştırma; self-host
     // bare-metal/ARM64 kodunu bu yüzden HİÇ derleyemiyordu.
-    değişken mod: metin = "--llvm";      // varsayılan (no-flag geri uyum)
+    değişken mod: metin = "--check";     // [D-1012] varsayılan kip C ile aynı
     değişken yol: metin = "";
     // [D-469 ONARIMI] VARSAYILAN HEDEF ARTIK KONAKTAN GELİR — SABİT DEĞİL.
     //

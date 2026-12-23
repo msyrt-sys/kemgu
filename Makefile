@@ -151,7 +151,23 @@ OBJS = $(patsubst $(SRCDIR)/%.c,$(BUILD)/%.o,$(SRCS))
 
 all: $(BUILD)/kemgu$(EXE)
 
-$(BUILD)/kemgu$(EXE): $(OBJS) $(BUILD)/ana.o
+# [D-1012] H1 — TEK DERLEYİCİ PROVASI: `make KEMGU_TEK=1 …`. build/kemgu KEMGU derleyicisidir: tohumla kurulur, C'ye
+# hiç başvurmaz. C derleyicisi (fark kâhini) build/kemgu_c'dir. Varsayılan (0) bugünkü düzendir.
+KEMGU_TEK ?= 0
+ifeq ($(KEMGU_TEK),1)
+KURUCU := $(BUILD)/tohum$(EXE)
+C_DERLEYICI := $(BUILD)/kemgu_c$(EXE)
+$(BUILD)/kemgu$(EXE): $(BUILD)/codegen$(EXE)
+	@cp $< $@.tmp && mv -f $@.tmp $@
+$(BUILD)/tohum.ll: $(C_DERLEYICI) selfhost/codegen.kem selfhost/konak.kem | $(BUILD)
+	@$(C_DERLEYICI) --llvm --tahliye selfhost/codegen.kem > $@ || { rm -f $@; exit 1; }
+$(BUILD)/tohum$(EXE): $(BUILD)/tohum.ll $(BUILD)/kdl_runtime_lto.o
+	@clang -O2 -flto -x ir $(BUILD)/tohum.ll -x none $(BUILD)/kdl_runtime_lto.o -o $@
+else
+KURUCU := $(BUILD)/kemgu$(EXE)
+C_DERLEYICI := $(BUILD)/kemgu$(EXE)
+endif
+$(C_DERLEYICI): $(OBJS) $(BUILD)/ana.o
 	$(CC) $(CFLAGS) -o $@ $^
 
 # [D-987] 1.0 H0: başarım karşılaştırmasının C tarafı. Üretim ikilisi -O0'dır; KEMGU ikilisi -O2 kurulduğu için
@@ -699,12 +715,12 @@ calistir_lambda_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 # bozulmayi KAYNAGINDA ve ADIYLA yakalar.
 # ⚠ `kemgu` ON KOSUL: son satirdaki `--check` denetimi onu kullanir ve
 # KOSULSUZ olmali (D-486: sessiz atlama). Dongu YOK — kemgu yalniz src/*.c'ye bagli.
-selfhost/konak.kem: selfhost/konak.kem.in $(BUILD)/kemgu$(EXE) FORCE
+selfhost/konak.kem: selfhost/konak.kem.in $(C_DERLEYICI) FORCE
 	@# [D-772] Geçici ad süreç başına (paralel/özyineli make aynı .tmp'yi yarışarak yazıyordu; Codex dalga 16).
 	@g=$@.tmp.$$$$; sed -e 's|@ARCH@|$(ARCH)|g' -e 's|@TRIPLE@|$(HOST_TRIPLE)|g' selfhost/konak.kem.in > $$g; \
 	 if grep -q '@ARCH@\|@TRIPLE@' $$g; then echo "🔴 konak.kem: yer tutucu IKAME EDILMEDI (ARCH=$(ARCH))"; rm -f $$g; exit 1; fi; \
 	 if cmp -s $$g $@ 2>/dev/null; then rm -f $$g; else mv -f $$g $@; fi
-	@$(BUILD)/kemgu$(EXE) --check $@ >/dev/null 2>&1 || { echo "🔴 konak.kem GECERSIZ KEMGU uretildi (kodlama bozulmasi?) — tani:"; $(BUILD)/kemgu$(EXE) --check $@ 2>&1 | head -4; exit 1; }
+	@$(C_DERLEYICI) --check $@ >/dev/null 2>&1 || { echo "🔴 konak.kem GECERSIZ KEMGU uretildi (kodlama bozulmasi?) — tani:"; $(C_DERLEYICI) --check $@ 2>&1 | head -4; exit 1; }
 
 
 FORCE:
@@ -718,9 +734,9 @@ FORCE:
 # ve GURULTULU denetlenir. Kismi `.ll` SILINIR (bayat artefakt tuzagi).
 # [D-986] H0 bellek: `--tahliye` ile derlenir → metin yerlesikleri kuresel (hic bosalmayan) bolge yerine
 # cagiranin bolgesine tahsis eder; tip kapisinin ~36 MB'lik artigi bolge-kapali islev donusunde geri doner.
-$(BUILD)/codegen.ll: selfhost/codegen.kem selfhost/konak.kem $(BUILD)/kemgu$(EXE) | $(BUILD)
+$(BUILD)/codegen.ll: selfhost/codegen.kem selfhost/konak.kem $(KURUCU) | $(BUILD)
 	@test -s selfhost/konak.kem || { echo "🔴 selfhost/konak.kem YOK ya da BOS (ARCH=$(ARCH) TRIPLE=$(HOST_TRIPLE)) — uretim kurali dustu"; exit 1; }
-	@$(BUILD)/kemgu$(EXE) --llvm --tahliye selfhost/codegen.kem > $@ || { echo "🔴 self-host codegen IR uretilemedi (konak: $(ARCH) / $(HOST_TRIPLE))"; rm -f $@; exit 1; }
+	@$(KURUCU) --llvm --tahliye selfhost/codegen.kem > $@ || { echo "🔴 self-host codegen IR uretilemedi (konak: $(ARCH) / $(HOST_TRIPLE))"; rm -f $@; exit 1; }
 	@test -s $@ || { echo "🔴 $@ BOS uretildi"; rm -f $@; exit 1; }
 
 # [H0] Self-host derleyici OPTİMİZE edilir: IR -O2 + çalışma zamanı LTO ile içe gömülür
