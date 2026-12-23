@@ -70,3 +70,15 @@ değiştirildi. Farkta tam yedi satır bulundu. Daha sonra modül
 stdlib/temel tüketicisi eksik olduğu için harita kırmızıydı. Yeniden
 üretildi. Son `make -j3 calistir_altin_sonuc calistir_c_mirasi calistir_kapi_yuzey calistir_kapi_kayit`
 rc 0, altın 35,53 sn, miras iki kez 292, 316 kayıt ve 60 güncel türev.
+
+## D · Geçiş
+
+Kök ağaçta 316 kapı ve dışında 121 komutlu tarif sayıldı. İki liste
+make veritabanı ile birebir karşılaştırıldı. build kopyasından yalnız
+calistir_altin_sonuc çıkarıldığında rc 1 ve aynı ad, temiz belgede rc 0.
+
+İlk seçici koşum saat 17.43'te kesilmişti. 20.22.59–20.27.54 TSİ
+`make KEMGU_TEK=1 test_secili TABAN=06553468` rc 0. İki hedef,
+BELGE15 iki turda da 6 kaynak ve 178 komut, ATLANDI yok.
+`calistir_kapi_kayit` 316 kapı, 35 gerekçeli dış kayıt. Listeyi ve
+tek satırlık eksiltmeyi yeniden denedim, sırasıyla rc 0 ve 1.

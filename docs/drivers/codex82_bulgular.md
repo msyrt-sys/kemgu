@@ -106,3 +106,18 @@ ulaşmayan satırlar için yeni ortak sonuç yazmayın.
 karmaları sonuc_acik_kaynak.tsv içindedir. Eski listede
 `tip_kontrol_a7d10aca2f.kem` aday notu yalnız T020:1:43.
 Gerçekte önce T002:1:47 de geliyor. Miras tablosu iki satırı da ister.
+
+## 1.0 sonrası
+
+Çapraz üretimden bağımsız güncellenebilen bir konak ABI başvuru kümesi
+ve iç ölçüm eğilimleri için süre serisi değerlendirilebilir. Bugünkü
+C82-001 açık kalır. C arşivinden önce çözülecek karşılaştırmalar ve
+silmenin maliyeti [geçiş listesinde](codex82_gecis.md).
+
+## Önerilen LOOP metni
+
+H1(e) · C testlerinin 973 satırı sayıldı. 492 ölçülmüş karşılık ve 292
+miras beklentisi var. 189 iç sınama emekli olacak. İki derleyicinin
+ortak 2.556 sonucu KEMGU ile denetleniyor. C82-001 alan yerleşimini,
+24 açık tanıyı ve geçiş listesindeki bağımsız referansları kapatmadan
+C kâhinlerini kaldırmayın.
