@@ -5808,4 +5808,10 @@
   bölende yayılmaz). `select` KULLANMA: KEMGU-OS'un iç arka ucu (`ir_elf`) tanımıyor, tam takım yakaladı. `calistir_tasma` bölmeyi kapsamıyordu. Yan bulgu: tamsayı VEKTÖR bölmesi iki derleyicide de geçersiz IR
   üretiyordu (`icmp <4 x i32> .., 0`), hiçbir korpus dosyası bölmüyordu; şerit başına sıfır denetimi eklendi.
   Korpus: cg_en_kucuk_bolu_eksi_bir, cg_vektor_bolme.
-- G75: vektör kaydırmasında miktar denetimi yok (skalerde D-513 panik); aralık dışı miktar poison olabilir. Ölçülmedi.
+- G77: vektör kaydırmasında miktar denetimi yok (skalerde D-513 panik); aralık dışı miktar poison olabilir. Ölçülmedi.
+- 2026-12-23 H1: TEK DERLEYİCİ KİPİ `make KEMGU_TEK=1 …`. `build/kemgu` KEMGU derleyicisidir (= `build/codegen`); C yalnız karşılaştırma
+  kapılarında referanstır (`build/kemgu_c`, `KAHIN_KAPILARI`). İLK TAM TAKIM: bütün çekirdek, sürücü ve QEMU kapıları yeşil; 10 kırmızının
+  hepsi karşılaştırma/düzenek (kipsiz çağrı, `./` öneki, C'ye özgü IR notu, "fark kapandı"). Self'in varsayılan kipi artık C gibi `--check`.
+  TOHUM: `tohum/codegen.<üçlü>.ll.gz` + `tohum/SHA256` varsa kurulum ondan başlar. Ölçüldü: `src/` SİLİNMİŞ temiz kopyada kurulan
+  derleyici bugünküyle bayt bayt aynı; karması uymayan tohum reddedilir. Tohum dosyaları henüz depoda DEĞİL (sahip kararı).
+  Tohumla kurulan ikili C ile kurulandan ~%9 fazla talimat koşar (IR %7 büyük), döngü sayısı aynı.
