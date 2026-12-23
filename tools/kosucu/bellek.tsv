@@ -173,6 +173,9 @@ calistir_x86_kalici_ev	512	2
 calistir_x86_kok_guvenligi	512	2
 calistir_x86_pc_genis	6144	2
 calistir_x86_ps_yigin	512	2
+calistir_x86_surucu_ag	512	8
+calistir_x86_surucu_depolama	512	6
+calistir_x86_surucu_seri	512	2
 calistir_x86_rtc_fat	512	2
 calistir_x86_tani_imaji	512	2
 calistir_x86_usb_cikar_tak	512	2
