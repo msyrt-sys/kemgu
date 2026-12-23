@@ -96,6 +96,10 @@ def program(yol, ir, yabanci):
             raise ValueError(f"{yol} bağlama: {p.stderr[:350]!r}")
         p = kos(exe.resolve(), cwd=dizin, basari=False)
         rc = p.returncode
+        # Dar tipli main (`-> mantıksal`) dönüş yazmacının üst bitlerini tanımsız bırakır; POSIX alt baytı verir,
+        # Windows 32 bitin tamamını. Yalnız bu imzada kırp: geniş main'de büyük kod gerçek çökmedir.
+        if os.name == "nt" and re.search(r"^define i(1|8|16) @main\(", ir, re.M):
+            rc &= 0xFF
         # codegen_genis: iki bare-metal örnek konakta eşlenmemiş MMIO okur.
         if yol.stem in ("kem_mmio_ham", "kem_pointer") and rc == (
                 0xC0000005 if os.name == "nt" else -signal.SIGSEGV):
