@@ -5828,3 +5828,7 @@
   yalnız KEMGU kimlikli bölüme açtı (C80-006) ve takımdaki kâhinleri uyarladı; bu ikisi takımda olmadığı için main'de sessizce
   kırıldı. Kural doğru, fikstürler eskiydi → yazılan bölüm KEMGU türüne geçti. Takım dışında aynı kalıbı (`bagla --yazilabilir
   nvme/sata`) kullanan `dalga31_bicimle`, `dalga36_seri_dosya`, `dalga36_masaustu_donanim`, `dalga47_dayanik` ÖLÇÜLMEDİ (G75).
+  DERLEME ÖLÇÜMÜ CI TAVANI (sahip kararı): `calistir_derleme_olcum` CI'da ilgisiz PR'ları düşürüyordu. Son 34 Linux koşumunda
+  kabuk `--check` KEMGU/C oranı 0,79–1,19, 11 aşım (2'si main'de); C süresi ≥ 0,72 sn olan yavaş koşucularda 13'te 8, hızlıda
+  21'de 3. Nedeni ölçülmedi. GitHub'ın paylaşılan koşucusunda yalnız bu tavan 1,25; Spark'ta 1,0, `--llvm` her yerde 1,0.
+  Spark'ta iki kip yeşil (0,89 / 0,76). Sabotaj (KEMGU süresi katlandı): 1,4× yerelde KIRMIZI, 2,6× paylaşılan kipte KIRMIZI.
