@@ -5869,6 +5869,20 @@
   atlama artık hata; (3) `selfhost/checker.kem` (D-734'te donmuş kopya) silindi. ⚠ Artık ikinci derleyici yok: altın satır yenilenirken fark OKUNUR.
 - G78 (C82-001): `mantıksal` yapı alanı 4 bayt (`i32`), C derleyicisi 1 bayt (`i1`) kullanıyordu. Tek derleyicide tutarlı; bellek düzenine dayanan
   yer (MMIO, `dışa` ABI) için yerleşim dil tanımında yazılı değil.
-- G79: bozma taramasında C'nin reddedip KEMGU'nun kabul ettiği 42 program (T001 ×12, DRF002 ×3, L001 ×3, T002, T020, T016, MM003, T006, T011 …)
-  ve 5 fazla red. Liste: `python3 tools/derleme/bozma_taramasi.py` çıktısı.
 - G80: birçok QEMU/donanım kapısı `kemgu` ve `codegen` için iki tur koşuyor; ikisi artık aynı ikili. Tek tura indirmek takımı ciddi kısaltır.
+- 2026-12-23 D-1019 (G79 KAPANDI): bozma taramasında SESSİZ KABUL 42 → 3, sahte ret 0. Kalan 41 ayrılık (3 kabul + 38 ret) tek tek okundu;
+  `test/altin/bozma_sapma.tsv` program sırası + KEMGU kodu + gerekçe tutar. Kapı artık oran değil LİSTE sınar: listede olmayan sapma ve bayat satır kırmızı.
+  (1) SESSİZ YANLIŞ CEVAP / ÇÖKME, tarama DIŞINDA, olumlu örnek yazarken bulundu: iç modülden saran modülün üyesine çağrı (`m::ic` içinden `kare()`,
+  `ic::g()`, `ic::N`) kod üretiminde yalnız en içteki modülde aranıp ÜST DÜZEYDEKİ aynı ada ya da yerleşiğe bağlanıyordu (100 ≠ 9; `metin_uzunluk`
+  gölgesinde exit 139). Kural: saran modüller içten dışa (`saran_modul`; `fn_coz`, `goreli_islev`, nitelikli sabit, `kuresel_ad_coz`).
+  (2) SAHTE RET: modül üyesi işlevler çıplak adla da kaydediliyordu → üst düzeyde aynı adlı işlev varsa geçerli program T010/T020/T003. Modül kapsamı
+  katmanı (`kps_*`, `kontrol_modul`). (3) Yeni/genişleyen denetimler: `dizi_olustur`/`dizi_kapasite_ayarla` miktarı T028; işlev adı/`hiç`/bileşik değerin
+  skaler yerine kullanımı T001/T002/T006/T007/T008/T027/MM003/CP004; karışık genişlikte `& | ^` T001; gizli tip genişliği T001; var olmayan modül yolu
+  T016; atılan `tekkez_olustur`/`yetki_olustur`/`delege` L001; `yapı tekkez` deseninde lineer alan L001/L002; somut skalerin `T` dönüşüne verilmesi T020;
+  annotasyonsuz generic yapı literali T001 (hiç derlenmiyordu: clang "unsized type"); iç içe generic literalde beklenen tip (`Dis<metin>` içinde `Ic { v: 1 }`).
+  Korpus: `tc125_01`, `tc125_02`, `cg_modul_kapsami`. Kural başına sabotaj koşuldu.
+- G81: `eşleş hata(..)` içinde hiç koşmayacak `tamam(g)` kolunun yük tipi yok; denetim susuyor, kod üretimi duruyor (b_09309).
+- G82: `işlev main() -> mantıksal/dtam8/…` `define i1/i8 @main` yayılır, dönüş yazmacının üst bitleri tanımsız: POSIX 8 bite kırptığı için görünmez,
+  Windows'ta çöp çıkış kodu (CI'da `cg2_bool_lit` 0xa763ca01). `main` her zaman `i32` dönmeli (genişletilmiş).
+- G83: dönüş tipi `boş` olmayan işlevde `ver` yoksa (`işlev f() -> tam32 { }`) tanı yok, sessizce 0 döner. İki derleyicide de böyleydi; dil kararı/tanı gerek.
+- G84: modüldeki `yapı N` ile üst düzeydeki `yapı N` tek tabloda çakışıyor (geçerli program T017/T012/T009 ile reddediliyor; C kabul edip derleyemiyordu).

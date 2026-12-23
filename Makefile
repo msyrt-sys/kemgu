@@ -328,7 +328,7 @@ calistir_parser_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 BOZMA_ADIM := $(if $(EXE),30,1)
 .PHONY: calistir_bozma_taramasi
 calistir_bozma_taramasi: $(BUILD)/codegen$(EXE)
-	@python3 -B tools/derleme/bozma_taramasi.py --adim $(BOZMA_ADIM) --azami-sessiz 2.5 --azami-fazla 0.5 --derleyici $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
+	@python3 -B tools/derleme/bozma_taramasi.py --adim $(BOZMA_ADIM) --derleyici $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
 
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o

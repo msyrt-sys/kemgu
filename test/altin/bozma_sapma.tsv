@@ -1,0 +1,42 @@
+# Donmuş taramada (bozma.jsonl.xz) KEMGU'nun C'den BİLEREK ayrıldığı programlar: sıra, KEMGU kodları, gerekçe (D-1019)
+148	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+1662	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+2421	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+2435	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+3860	T001	iç içe generic yük beklenen tiple karşılaştırılır (`Sec<tam64>` içinde metin); C yanlış okuyordu
+3863	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
+3877	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
+3924	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
+5788	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+6042	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+7055	T020	dönüş tipi `T`, değer somut tam32; C çağrıdaki T ile karıştırıyordu
+7454	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+7455	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+7456	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+7842	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+7967	T043	kapasite tam32 aralığını aşıyor; C sessizce kırpıyordu
+8092	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
+8517	T020	dönüş tipi `T`, değer somut tam32; C çağrıdaki T ile karıştırıyordu
+8571	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+8583	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+8617	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+8901	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+9307	L002	desen bağlaması dil içi yerleşiğin adını taşıyor; ad ayrılmıştır (D-787)
+9309	OK	`eşleş hata(..)` skrutininin `tamam` yükünün tipi yok; kol hiç koşmaz, kod üretimi durur (LOOP G81)
+9407	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+9408	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+10462	CP005	bağlama dil içi yerleşiğin adını taşıyor; ad ayrılmıştır (D-787)
+16247	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+16248	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+16656	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+16754	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+16755	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+16756	T043	kapasite tam32 aralığını aşıyor; C sessizce kırpıyordu
+17179	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+17180	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+17190	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
+17288	T031	başvuru argümanında da bilinmeyen özellik sınırı bildirilir
+17289	T031	başvuru argümanında da bilinmeyen özellik sınırı bildirilir
+17451	OK	`~42` değişmez ağacıdır ve bağlam tipine uyar; değer her genişlikte doğru (ölçüldü). C uyarlamıyordu
+17456	OK	`~42` değişmez ağacıdır ve bağlam tipine uyar; değer her genişlikte doğru (ölçüldü). C uyarlamıyordu
+17489	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
