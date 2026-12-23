@@ -50,6 +50,9 @@ class Seri:
             return self.veri+b'\n'
         if komut == 'ag dhcp' and self.hata == 'kop':
             raise EOFError('kesildi')
+        if komut == 'bolum durum':
+            ret = int(self.hata == 'KEMGU bölümü')
+            return f'BOLUM YOK\nBOLUM kabul 0 ret {ret} son_bosaltma 0\n'.encode()
         if komut == 'dayanim disk':
             return b'YAZMA ic usb 1 0\n' if self.hata == 'İç disk' else b'YAZMA ic usb 0 0\n'
         if komut in ('echo H6', 'ekran ozet'):
@@ -79,7 +82,7 @@ class Kabul(unittest.TestCase):
         return json.loads(self.a.durum.read_text(encoding='utf-8'))['sonuc']
 
     def test_satirlar(self):
-        for ad in ('', 'RAM diski', 'TCP', 'Açılış', 'Masaüstü', 'İç disk'):
+        for ad in ('', 'RAM diski', 'TCP', 'Açılış', 'Masaüstü', 'İç disk', 'KEMGU bölümü'):
             with self.subTest(ad=ad):
                 self.a.durum.unlink(missing_ok=True)
                 self.sunucu.boz = int(ad == 'TCP')
@@ -106,7 +109,7 @@ class Kabul(unittest.TestCase):
     def test_kopma(self):
         ara = StringIO()
         self.assertEqual(kabul.kos(Seri('kop'), self.a, cikti=ara), 3)
-        self.assertIn('Genel | ÖLÇÜLMEDİ | 12 ölçülmedi', ara.getvalue().splitlines())
+        self.assertIn('Genel | ÖLÇÜLMEDİ | 13 ölçülmedi', ara.getvalue().splitlines())
         self.assertNotIn('DHCP', self.oku())
         self.assertEqual(self.oku()['RAM diski'][0], kabul.GECTI)
         self.a.surdur = True

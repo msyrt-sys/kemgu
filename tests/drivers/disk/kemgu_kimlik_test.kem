@@ -1,0 +1,29 @@
+// python3 -c 'import uuid; print(uuid.uuid5(uuid.NAMESPACE_DNS,"kemgu.os.h5.partition"))'
+kullan drivers::disk::kemgu_kimlik::{ kemgu_kimlik };
+kullan drivers::disk::bolum_kimlik::{ DiskBolumu };
+kullan drivers::disk::guid::{ guid_coz };
+kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32, yaz_le64, yaz_ascii };
+işlev main() -> tam32 {
+    eşleş guid_coz("9A601CA3-37DD-5890-B72D-64972F96F29D") { hata(e)=>{ver 1;} tamam(t)=>{
+        değişken a: Dizi<dtam8> = bayt_sifir(512);
+        değişken h: Dizi<dtam8> = bayt_sifir(512);
+        değişken id: Dizi<dtam8> = bayt_sifir(16);
+        yaz_le32(id,0,77); yaz_le32(a,56,88);
+        değişken p: DiskBolumu=DiskBolumu {tur:t,no:4,bas:2048,adet:100,mbr_tur:0,kimlik:id};
+        yaz_ascii(h,0,"KEMGU801");
+        yaz_le32(h,8,88); yaz_le32(h,24,77);
+        yaz_le64(h,40,2048); yaz_le64(h,48,2147);
+        yaz_le32(h,508,crc32(h,0,508));
+        eşleş kemgu_kimlik(a,[p],h,p) { hata(e)=>{ver 2;} tamam(v)=>{eğer v.bas!=2049 veya v.adet!=99 {ver 3;}} }
+        eşleş kemgu_kimlik(a,[p,p],h,p) { hata(e)=>{} tamam(v)=>{ver 4;} }
+        yaz_le32(a,56,89);
+        eşleş kemgu_kimlik(a,[p],h,p) { hata(e)=>{} tamam(v)=>{ver 5;} }
+        yaz_le32(a,56,88); yaz_le64(h,48,2148); yaz_le32(h,508,crc32(h,0,508));
+        eşleş kemgu_kimlik(a,[p],h,p) { hata(e)=>{} tamam(v)=>{ver 6;} }
+        yaz_le64(h,48,2147);
+        eşleş kemgu_kimlik(a,[p],h,p) { hata(e)=>{} tamam(v)=>{ver 7;} }
+        eşleş kemgu_kimlik(a,[p],id,p) { hata(e)=>{} tamam(v)=>{ver 8;} }
+        ver 0;
+    } }
+}

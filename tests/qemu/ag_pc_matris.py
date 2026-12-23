@@ -24,7 +24,7 @@ def olc(kok,no):
     model,aygit,ram=DURUMLAR[no]
     w=hazir(kok,f'matris{no}')
     tumu={f'{ad}.elf':(kok/f'{ad}.elf').read_bytes() for ad in ('ping','indir','paket')}
-    usb,nvme,sata=imajlar(w,tumu)
+    usb,nvme,sata=imajlar(w,tumu,ic_acilis=aygit!='usb')
     depo=Path('build/paket_deposu')
     bek=(depo/'paketler.txt').read_bytes()
     mac=f'52:54:00:17:19:{no+10:02x}'

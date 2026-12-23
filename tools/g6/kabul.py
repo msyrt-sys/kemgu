@@ -23,7 +23,7 @@ from seri_kosucu import dosya_atomik_yaz
 GECTI, KALDI, YOK = 'GEÇTİ', 'KALDI', 'ÖLÇÜLMEDİ'
 OZEL = [(d, ad) for d, _, kapsam, ad in kurallar() if kapsam == 'yalniz_g6']
 SATIR = ['Açılış', *(ad for _, ad in OZEL), 'RAM diski', 'DHCP', 'TCP',
-         'Ad çözümleme ve saat', 'Türkçe klavye', 'Masaüstü', 'Dayanım', 'İç disk', 'USB bellek']
+         'Ad çözümleme ve saat', 'Türkçe klavye', 'Masaüstü', 'Dayanım', 'İç disk', 'USB bellek', 'KEMGU bölümü']
 
 
 def gerekli(kosul, bilgi):
@@ -164,6 +164,19 @@ def disk(s, no):
     return 'konuk yazma isteği 0'
 
 
+def bolum(s):
+    v = komut(s, 'bolum durum')
+    say = re.findall(rb'^BOLUM kabul (\d+) ret (\d+) son_bosaltma (-?\d+)$', v, re.M)
+    gerekli(len(say) == 1, 'bölüm sayacı eksik')
+    kabul, ret, son = map(int, say[0])
+    if b'BOLUM YOK' in v.splitlines():
+        gerekli(ret == kabul == 0, f'bölüm yok, kabul {kabul} ret {ret}')
+        return None
+    gerekli(re.search(rb'^BOLUM /diskler/\S+ [A-F0-9-]{36} bos \d+ dolu \d+$', v, re.M)
+            and ret == 0 and son == kabul, 'bölüm kimliği veya boşaltma')
+    return f'kabul {kabul} ret {ret} son {son}' if kabul else None
+
+
 def tablo(satirlar, adlar=SATIR, *, cikti=None):
     metin = ['Ölçüt | Sonuç | Kanıt']
     for ad in adlar:
@@ -294,12 +307,14 @@ def kos(s, a, *, cikti=None):
         ('Dayanım', lambda: dayanim(s, a)),
         ('İç disk', lambda: disk(s, 0)),
         ('USB bellek', lambda: disk(s, 1)),
+        ('KEMGU bölümü', lambda: bolum(s)),
     ]
     for ad, dene in adimlar78:
         if ad in sonuc:
             continue
         try:
-            sonuc[ad] = GECTI, dene()
+            kanit = dene()
+            sonuc[ad] = (YOK, 'yazma ölçülmedi') if kanit is None and ad == 'KEMGU bölümü' else (GECTI, kanit)
         except (EOFError, OSError) as hata:
             print(f'{ad} bağlantı kesildi, --surdur ile sürdürün. {hata}', file=sys.stderr)
             sakla()

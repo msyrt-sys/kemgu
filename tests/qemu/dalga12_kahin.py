@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-from dalga12_imaj import images, gpt, DATA
+from dalga12_imaj import images, gpt, DATA, KEMGU
 from fat_yazici import MERHABA
 from hizlandirici import ayarla
 from psf_kahin import screendump, kabuk_goruntu, karsilastir
@@ -514,6 +514,16 @@ def write_matrix(w,mode):
         assert disk_hash=={part.disk:sha(part.disk) for part in (nvme,sata)},'salt okunur disk değişti'
         if esp_hash:
             assert sha256(usb[0].read()).digest()==esp_hash,'ESP değişti'
+        c.screen()
+        c.run('bagla --yazilabilir nvme0p1',
+              b'BOLUM RET nvme0 lba=2054 adet=1\nHATA ic disk salt okunur\n')
+        q.call('quit')
+        assert p.wait(timeout=5)==0
+    assert sha(nvme.disk)==disk_hash[nvme.disk]
+    # Olumlu iç disk yazımını aynı veriyle, ayrı ve izinli bir GPT'de sına.
+    nvme, = gpt(w/'dalga12-kemgu.img', [(w/'dalga12-fs.fat',0,KEMGU)])
+    with boot(w,usb[0],nvme,sata) as (q,p,ser):
+        c=Console(w,q,p,ser)
         c.run('bagla --yazilabilir nvme0p1')
         c.run('yaz /diskler/nvme0p1/iç.txt Merhaba')
         c.run('sync')

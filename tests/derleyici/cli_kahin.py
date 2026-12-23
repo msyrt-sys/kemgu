@@ -28,8 +28,9 @@ def calistir(ikili, dizin, senaryo):
     p = subprocess.run([yol, *senaryo["argv"]], cwd=dizin, capture_output=True,
                        input=girdi, timeout=20)
     def metin(veri):
+        # Windows argümanı ANSI sayfasında verir: yol içeren ileti UTF-8 olmayabilir (o senaryolar aşağıda atlanır).
         # Program adı yardım çıktısında argv[0] olarak bulunur.
-        return veri.replace(os.fsencode(yol), b"$EXE").replace(b"\r\n", b"\n").decode("utf-8")
+        return veri.replace(os.fsencode(yol), b"$EXE").replace(b"\r\n", b"\n").decode("utf-8", "backslashreplace")
     return [p.returncode, metin(p.stdout), metin(p.stderr)]
 
 

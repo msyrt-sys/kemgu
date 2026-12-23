@@ -92,7 +92,7 @@ def gecici(w,kisa):
 
 
 def dosya_araclari(w):
-    usb,nvme,sata=imajlar(w,{'ilk.txt': b'kucuk', 'siginmaz.txt': b'a'*33001})
+    usb,nvme,sata=imajlar(w,{'ilk.txt': b'kucuk', 'siginmaz.txt': b'a'*33001}, yazilacak=('sata',))
     esp_ilk=hashlib.sha256(usb[0].read()).digest()
     diskler={p:sha(p) for p in (nvme.disk,sata.disk)}
 
@@ -156,8 +156,10 @@ def dosya_araclari(w):
         c.run('rm -r /',b'HATA kok silinemez\n')
         c.run('rm -r /ev/..',b'HATA kok silinemez\n')
         c.run('rm -r /diskler/usb0p1/EFI',b'HATA ESP salt okunur\n')
-        c.run('bagla --yazilabilir nvme0p1')
-        c.run('rm -r /diskler/nvme0p1/notlar',b'HATA rm -r yalniz acilis verisi ve /ram\n')
+        c.run('bagla --yazilabilir nvme0p1',
+              b'BOLUM RET nvme0 lba=2054 adet=1\nHATA ic disk salt okunur\n')
+        c.run('rm -r /diskler/nvme0p1/notlar',b'HATA bolum salt okunur\n')
+        c.run('rm -r /diskler/sata0p1/notlar',b'HATA rm -r yalniz acilis verisi ve /ram\n')
         c.run('cd /ev/agac/alt')
         c.run('rm -r /ev/agac',b'HATA gecerli dizin\n')
         c.run('cd /ev')

@@ -20,3 +20,17 @@ Bildirimlerin beklenmeyen tamamlanma kodları hata üretir. Tür 32 ve 33’ün 
 Aynı USB yuvasında birden fazla IN ucu bulunabilir. DCBAA üzerinden okunan Slot Context ve her DCI için Endpoint Context, aktarım halkasının fiziksel adresini verir. `calistir_x86_usb_cok_uc` QMP ile bu adresleri ölçer. Klavyeyi ve depoyu aynı hub arkasında kullanırken CCID'nin bulk-IN ve interrupt-IN uçlarının ayrı halka kullandığını sınar.
 
 `calistir_x86_usb_matris` iki xHCI modeli, USB sınıfları ve hub derinlikleriyle on topoloji çalıştırır. `calistir_x86_usb_cikar_tak` çalışan konuktan USB aygıtlarını çıkarır. Çıkarılan disk nesli eski bağın başka bir diske yazmasını engeller. Sabotajların somut sonuçları [envanterde](KEMGU_OS_Sabotaj_Envanteri.md) yer alır.
+
+## H5 klavye ve fare
+
+| Kaynak | Ölçüm | Beklenti |
+|---|---|---|
+| QEMU usb-kbd + usb-mouse | 100 takma ve çıkarma, her turda iki bağlı PORTSC üzerinde qtest ile U3 ve U0 geri okuması | İki ayrı yuva ve TRB. Aynı QMP olayında geri sil tuşu ve X hareketi. Fare DMA verisi ve yeniden kurulmuş TRB döngü biti. |
+| QEMU aygıt kaldırma | Bırakma olayı göndermeden klavye ve fareyi çıkar | Tuş tekrarı 14'ten 0'a, iki indis -1'e döner. İki 64 baytlık kayıt temizlenir. Sonraki tur aynı yuvaları ve halkaları kullanır. İlk tahliyeden sonra ve 100 tur sonra boşta canlı baytlar eşittir. |
+| Kayıtlı USB yapılandırması | Tek yapılandırma, iki HID arayüzü, IN 0x81 ve 0x82 | Aynı yuva tabanında DCI 3 ve 5 için iki ayrı halka. |
+| Kayıtlı fare tanımı | Report ID 7, üç düğme, dolgu, göreli X ve Y | 07 05 FD 06 sol ve orta, X −3, Y −6. Yanlış kimlik, boş veya uzun rapor reddedilir. |
+| Boot klavye raporları | Türkçe Q, ğüşıöçi ve ĞÜŞIÖÇİ, Shift + AltGr ile üç ölü tuş | Basma ve bırakma çiftlerinden â, ä ve á üretilir. |
+
+Port askısı yalnız QEMU bağlantı durumunu sınar. Tüm sistemin uyku
+geçişi ölçülmez. Kimlikli fare çözümleyicisi bilinen alan sırası için
+çağrılır. Boot yolunda dört baytlık teker raporuna kimlik yakıştırılmaz.
