@@ -17,7 +17,7 @@ işlev cagir(k: sabitsüre<tam32>, xs: Dizi<tam32>) { k(1); xs(1); }
 işlev gez(k: K) { için i: k { } için j: yaz { } }
 işlev gizli(a: sabitsüre<tam32>, b: sabitsüre<tam32>, d: Dizi<sabitsüre<dtam32>>) { değişken c: sabitsüre<mantıksal> = a ve b; dizi_ekle(d, a); }
 işlev adres(y: yetki<MMIO>, z: yetki<Soket>) { mmio_yaz32(y, 4096, yaz); mmio_oku64(TABAN, 4096); soket_baglan(z, 1, 9); }
-işlev adres2(y: yetki<MMIO>, z: yetki<Soket>) { mmio_yaz32(y, yaz, 1); soket_baglan(z, "a", yaz); yetki_olustur(yaz, 3); }
+işlev adres2(y: yetki<MMIO>, z: yetki<Soket>) { mmio_yaz32(y, yaz, 1); soket_baglan(z, "a", yaz); yetki_olustur(1, yaz); }
 işlev gorev() { değişken g = görev_birleştir(|| 1); eşleş tamam(|| "a") { tamam(h) => { görev_birleştir(h); } hata(e) => { } } }
 işlev don(k: K) -> K { ver dondur(k); }
 işlev tip_adi(xs: Dizi<tam32>) { değişken e: xs = 1; güvensiz { değişken r: *K = (&xs) olarak *yaz; } }
