@@ -22,3 +22,19 @@
 - [Altı uygulama ve pencere yönetimi](codex83_masaustu.md) için önceden piksel kâhini vardı. Yeni uygulama ve kapı eklenmedi. Kök takımın temel kapısında 15 SHA-256 ve doğrudan RGB karşılaştırması, fiziksel çerçeve haritası ve canlı kullanıcı belleği denetlendi. 28,52 sn, rc 0.
 - Dalga 42 dosyalar, belgeler, erişim ve Dalga 43 görev kapıları rc 0. Sonlandırma sonrası 43.680 → 40.086 → 43.680 boş çerçeve. B'deki PXE günlüğünde QEMU kapsamı dışında kalan dört fiziksel donanım kuralı var, eksik veya yasak satır yok.
 - `make test_secili TABAN=b25b8400` beş hedef rc 0, ATLANDI yok. Belge, BELGE15, temel, 32 örnek kısa dayanım ve PXE geçti. 50 geçiş 114,4 sn, 10 adımda USB ve seri aynı.
+
+## Son tam takım
+
+23 Aralık 2026. 9ec4d33e üzerinde fetch ve `git merge origin/main` yapıldığında
+42258e98 zaten ataydı. Dokuz geçici dizin ve dört Python önbelleği temizlendi.
+`make -k -j10 --output-sync=target test_tumu_olcum` bir kez çalıştı.
+Kilit ve başlangıç 23.00.20, bitiş 23.46.40 TSİ. Zaman raporu 46 dk 17 sn,
+rc 2. Dalga 82'nin 41 dk 37 sn sonucundan 4 dk 40 sn uzun. CPU ve ilk on
+kapı [süre raporunda](codex83_sure.md). İzole karşılaştırma OLCULEMEDI.
+
+- 259 sınıflı hedefin 15'i tarifi olmayan şemsiye. 244 tarifli hedefin tamamı ve dokuz alt make kapısı ölçüldü. 253 farklı kapıda 252 sıfır, bir hata. 35 süre bütçesi uyarısı. Kapsam ve bütçe denetleyicisinin kendi testleri geçti.
+- SMP bellek 150 sn zaman aşımı. Disk başlangıcı 0, sonu 1 tanı dizini (build/smp.4pj7og). Süre özeti ayrıca üç kapıda ölçülemeyen değerler bildirdi, ikisinin 12 takımlık geçmişi kırmızı. [Bulgular](codex83_bulgular.md).
+- 12 ATLANDI satırı içinde beş düşük RAM iletisi, altı artımlı derleme sayacı ve bir Lean açıklaması var. Bir unittest atlandı (ShellCheck). H6 temel 41,24 sn, çerçeve ve kullanıcı belleği başlangıca döndü.
+- Takım sürerken #524 birleşti. İkinci fetch ve merge (9bc874b6) sırasında tek çakışma fsck_qmp.py oldu. Tam takımda doğrulanan FAT ve veri denetimi korundu. Ana daldan gelen tools/altin/sonuc.py olduğu gibi alındı. Görev commit'i değişmedi. İkinci tam takım çalıştırılmadı.
+- Ayrı `make calistir_bm_x86_smp_bellek` rc 0, 362,27 sn (derleme ve ikinci süreç deneyi dahil). Dört kez 10.000 ver/iade, 47.697 boş çerçeve ve bit haritası değişmedi. İkinci sınama 50 tekrar, süreç heap +0. Tam takımın rc 2 kaydı korundu. Tanı dizini build/d83 altına alındı.
+- Birleşme sonrası `_calistir_fsck_qmp` rc 0 ve `make test_secili TABAN=9ec4d33e` dört hedef rc 0. İki altın sonuç kapısı, belge ve BELGE15 geçti. Ana dal ile karşılaştırmada kapsam dışı yol yok.
