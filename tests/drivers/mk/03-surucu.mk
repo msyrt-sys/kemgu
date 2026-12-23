@@ -63,7 +63,7 @@ _calistir_rota_qmp: $(X86_KAHIN_ON)
 _calistir_fsck_qmp: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga24_kabuk_harness.sh fsck_qmp
 
-_calistir_seri_qmp: $(X86_KAHIN_ON)
+_calistir_seri_qmp: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/seri_test.kem
 	@bash tests/drivers/dalga24_kabuk_harness.sh seri_qmp
 

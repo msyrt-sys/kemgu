@@ -3529,7 +3529,7 @@ işlev ll_ikili(op: metin, isz: tam32) -> metin {
     eğer isz == 1 { ver "urem"; }
     ver "srem";   // %
 }
-// [D-1013] `<4 x i32>` → 4; tamsayı ya da vektör tipinde sabit; `icmp` sonucunun tipi (C aynası).
+// [D-1013] `<4 x i32>` → 4; tamsayı ya da vektör tipinde sabit (C aynası).
 işlev vektor_serit(t: metin) -> tam32 {
     değişken i: tam32 = 1;
     değişken v: tam32 = 0;
@@ -3550,9 +3550,12 @@ işlev tip_sabiti(t: metin, v: metin) -> metin {
     }
     ver metin_birlestir(r, ">");
 }
-işlev kosul_tipi(t: metin) -> metin {
-    eğer bayt(t, 0) != 60 { ver "i1"; }
-    ver metin_birlestir(metin_birlestir("<", tam64_str(vektor_serit(t) olarak tam64)), " x i1>");
+// `%r = <komut> <tip> <a>, <b>` yaz, %r döndür.
+işlev iki_islem(p: &değişken Ayr, komut: metin, tip: metin, a: metin, b: metin) -> metin {
+    değişken r: metin = reg_str(yeni_reg(p));
+    yaz_str("  "); yaz_str(r); yaz_str(" = "); yaz_str(komut); yaz_str(" "); yaz_str(tip); yaz_str(" ");
+    yaz_str(a); yaz_str(", "); yaz_str(b); yb(10);
+    ver r;
 }
 işlev karsilastirma_mi(op: metin) -> mantıksal {
     ver metin_esit(op, "==") veya metin_esit(op, "!=") veya metin_esit(op, "<")
@@ -8974,31 +8977,27 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                 etiket_yaz(p, Lko);
             }
         }
-        // [D-1013] EN KÜÇÜK SAYI / -1 (C aynası): LLVM'de UB; taşma sarar → x / -1 = 0 - x, x % -1 = 0.
-        değişken eb: metin = "";
+        // [D-1013] EN KÜÇÜK SAYI / -1 (C aynası): LLVM'de UB; taşma sarar → x / -1 = 0 - x, x % -1 = 0. z = (bölen == -1);
+        // bölen + 2z ile bölünür, bölümde sonuç (q ^ -z) + z. `select` yok: KEMGU-OS iç arka ucu (ir_elf) tanımaz.
+        değişken z: metin = "";
         eğer (metin_esit(op, "/") veya metin_esit(op, "%")) ve (bisz != 1) ve (kesirli_ll_mi(optip) == yanlış)
           ve (dizi_al(p.a_tk, dizi_al(p.cocuk, cb + 1)) != TK_TAM) {
-            eb = reg_str(yeni_reg(p));
-            yaz_str("  "); yaz_str(eb); yaz_str(" = icmp eq "); yaz_str(optip); yaz_str(" "); yaz_str(sag); yaz_str(", "); yaz_str(tip_sabiti(optip, "-1")); yb(10);
-            değişken b2: metin = reg_str(yeni_reg(p));
-            yaz_str("  "); yaz_str(b2); yaz_str(" = select "); yaz_str(kosul_tipi(optip)); yaz_str(" "); yaz_str(eb); yaz_str(", "); yaz_str(optip); yaz_str(" "); yaz_str(tip_sabiti(optip, "1")); yaz_str(", ");
-            yaz_str(optip); yaz_str(" "); yaz_str(sag); yb(10);
-            sag = b2;
-            eğer metin_esit(op, "%") { eb = ""; }
+            değişken m: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(m); yaz_str(" = icmp eq "); yaz_str(optip); yaz_str(" "); yaz_str(sag); yaz_str(", ");
+            yaz_str(tip_sabiti(optip, "-1")); yb(10);
+            z = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(z); yaz_str(" = zext ");
+            eğer bayt(optip, 0) == 60 { yaz_str("<"); yaz_tam(vektor_serit(optip)); yaz_str(" x i1>"); } değilse { yaz_str("i1"); }
+            yaz_str(" "); yaz_str(m); yaz_str(" to "); yaz_str(optip); yb(10);
+            sag = iki_islem(p, "add", optip, sag, iki_islem(p, "add", optip, z, z));
+            eğer metin_esit(op, "%") { z = ""; }
         }
-        değişken r: tam32 = yeni_reg(p);
-        değişken rs: metin = reg_str(r);
         değişken mnem: metin = ll_ikili(op, bisz);
         eğer kesirli_ll_mi(optip) { mnem = ll_ikili_f(op); }
-        yaz_str("  "); yaz_str(rs); yaz_str(" = "); yaz_str(mnem);
-        yaz_str(" "); yaz_str(optip); yaz_str(" "); yaz_str(sol); yaz_str(", "); yaz_str(sag); yb(10);
-        eğer metin_uzunluk(eb) > 0 {
-            değişken nr: metin = reg_str(yeni_reg(p));
-            yaz_str("  "); yaz_str(nr); yaz_str(" = sub "); yaz_str(optip); yaz_str(" "); yaz_str(tip_sabiti(optip, "0")); yaz_str(", "); yaz_str(sol); yb(10);
-            değişken sr: metin = reg_str(yeni_reg(p));
-            yaz_str("  "); yaz_str(sr); yaz_str(" = select "); yaz_str(kosul_tipi(optip)); yaz_str(" "); yaz_str(eb); yaz_str(", "); yaz_str(optip); yaz_str(" ");
-            yaz_str(nr); yaz_str(", "); yaz_str(optip); yaz_str(" "); yaz_str(rs); yb(10);
-            rs = sr;
+        değişken rs: metin = iki_islem(p, mnem, optip, sol, sag);
+        eğer metin_uzunluk(z) > 0 {
+            değişken e: metin = iki_islem(p, "sub", optip, tip_sabiti(optip, "0"), z);
+            rs = iki_islem(p, "add", optip, iki_islem(p, "xor", optip, rs, e), z);
         }
         p.son_tip = optip;
         ver rs;

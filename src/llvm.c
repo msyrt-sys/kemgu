@@ -1869,11 +1869,6 @@ static void tip_sabiti_yaz(LlvmGen *g, const char *tip, int v) {
         fprintf(g->out, "%s%.*s %d", i ? ", " : "", el_uz, el ? el + 3 : "", v);
     fputs(">", g->out);
 }
-/* `icmp` sonucunun tipi: `i1` · `<N x i1>`. */
-static void kosul_tipi_yaz(LlvmGen *g, const char *tip) {
-    if (tip[0] == '<') fprintf(g->out, "<%d x i1>", atoi(tip + 1));
-    else fputs("i1", g->out);
-}
 static const char *dizi_kesirli_tasiyici(const char *et) {
     if (!et) return NULL;
     if (strcmp(et, "double") == 0) return "i64";
@@ -5161,36 +5156,39 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                 }
             }
             /* [D-1013] EN KUCUK SAYI / -1: LLVM'de sdiv/srem icin UB'dir. Olculdu: -O2'de COP deger (kosudan kosuya
-             * farkli), x86 -O0'da SIGFPE. Dilde tasma SARAR (D-591): x / -1 = 0 - x, x % -1 = 0. Bolen -1 ise 1'e
-             * cevrilir, bolumde sonuc 0 - x secilir (dalsiz). Sabit bolende yayilmaz. */
-            int eksi_bir = 0;
+             * farkli), x86 -O0'da SIGFPE. Dilde tasma SARAR (D-591): x / -1 = 0 - x, x % -1 = 0. z = (bolen == -1);
+             * bolen + 2z ile bolunur (-1 -> 1), bolumde sonuc z kadar olumsuzlanir: (q ^ -z) + z. Dalsiz; `select` YOK,
+             * cunku KEMGU-OS'un ic arka ucu (ir_elf) onu tanimaz. Sabit bolende yayilmaz. */
+            int z = 0;
             if (!kesirli && !isz && (d->veri.ikili.op == OP_BOLU || d->veri.ikili.op == OP_MOD)
                 && !(d->veri.ikili.sag && d->veri.ikili.sag->tip == DUGUM_TAM)) {
-                eksi_bir = yeni_reg(g);
-                fprintf(g->out, "  %%%d = icmp eq %s %%%d, ", eksi_bir, sol.tip, sag_r);
+                int m = yeni_reg(g);
+                fprintf(g->out, "  %%%d = icmp eq %s %%%d, ", m, sol.tip, sag_r);
                 tip_sabiti_yaz(g, sol.tip, -1);
+                z = yeni_reg(g);
+                fprintf(g->out, "\n  %%%d = zext ", z);
+                if (sol.tip[0] == '<') fprintf(g->out, "<%d x i1>", atoi(sol.tip + 1));
+                else fputs("i1", g->out);
+                fprintf(g->out, " %%%d to %s\n", m, sol.tip);
+                int iki = yeni_reg(g);
+                fprintf(g->out, "  %%%d = add %s %%%d, %%%d\n", iki, sol.tip, z, z);
                 int b2 = yeni_reg(g);
-                fprintf(g->out, "\n  %%%d = select ", b2);
-                kosul_tipi_yaz(g, sol.tip);
-                fprintf(g->out, " %%%d, %s ", eksi_bir, sol.tip);
-                tip_sabiti_yaz(g, sol.tip, 1);
-                fprintf(g->out, ", %s %%%d\n", sol.tip, sag_r);
+                fprintf(g->out, "  %%%d = add %s %%%d, %%%d\n", b2, sol.tip, sag_r, iki);
                 sag_r = b2;
-                if (d->veri.ikili.op == OP_MOD) eksi_bir = 0;
+                if (d->veri.ikili.op == OP_MOD) z = 0;
             }
             int r = yeni_reg(g);
             fprintf(g->out, "  %%%d = %s %s %%%d, %%%d\n",
                     r, op, sol.tip, sol.reg, sag_r);
-            if (eksi_bir) {
-                int n = yeni_reg(g);
-                fprintf(g->out, "  %%%d = sub %s ", n, sol.tip);
+            if (z) {
+                int e = yeni_reg(g);
+                fprintf(g->out, "  %%%d = sub %s ", e, sol.tip);
                 tip_sabiti_yaz(g, sol.tip, 0);
-                fprintf(g->out, ", %%%d\n", sol.reg);
-                int q = r;
+                fprintf(g->out, ", %%%d\n", z);
+                int x = yeni_reg(g);
+                fprintf(g->out, "  %%%d = xor %s %%%d, %%%d\n", x, sol.tip, r, e);
                 r = yeni_reg(g);
-                fprintf(g->out, "  %%%d = select ", r);
-                kosul_tipi_yaz(g, sol.tip);
-                fprintf(g->out, " %%%d, %s %%%d, %s %%%d\n", eksi_bir, sol.tip, n, sol.tip, q);
+                fprintf(g->out, "  %%%d = add %s %%%d, %%%d\n", r, sol.tip, x, z);
             }
             IfadeSonuc s = { r, sol.tip, isz, 0};
             return s;
