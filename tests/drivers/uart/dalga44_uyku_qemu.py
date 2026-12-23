@@ -2,14 +2,14 @@
 
 import argparse
 from pathlib import Path
-import socket
 
 from bekle import bekle
 from dalga12_kahin import boot
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, veri_yukle
-from dalga42_masaustu_kahin import seri_komut, uygulama_hucre, tus_vur
+from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
+from dalga42_masaustu_kahin import uygulama_hucre, tus_vur
 from dalga43_masaustu import surukle, tikla
-from surec_imaj import imajlar, usb_hazirla
+from dalga53_ilk_acilis import sihirbazi_gec
+from surec_imaj import imajlar, kurulu_imaj, usb_hazirla
 
 
 def deney(w, elf, negatif):
@@ -20,20 +20,16 @@ def deney(w, elf, negatif):
         usb, nvme, sata = imajlar(w, {}, masaustu=elf.read_bytes())
         kaynak = usb[0]
     else:
-        usb, _ = usb_hazirla(w, {}, masaustu=elf.read_bytes())
-        nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+        nvme, veri = kurulu_imaj(w, masaustu=elf.read_bytes())
         sata = imaj(w, "kucuk.img", 32 * 2048)
-        with boot(w, usb, nvme, sata, **opts, seri_baglanti=True) as (q, p, ser):
-            c = acilis_konsolu(w, q, p, ser)
-            with socket.socket(socket.AF_UNIX) as seri:
-                seri.connect(str(w / "dalga12-uart.sock"))
-                seri_komut(c, seri, "kur nvme0 --evet", b"KUR TAMAM\n", sure=120)
-        *_, veri = bolumler(nvme.disk)
+        usb, _ = usb_hazirla(w, {}, masaustu=elf.read_bytes())
         veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n"}, "ikinci": {}})
         kaynak, nvme = nvme, usb
         opts["acilis"] = "nvme"
     with boot(w, kaynak, nvme, sata, **opts, yeniden_ac=True, kapaninca_dur=True) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
+        if not negatif:
+            sihirbazi_gec(c)
         uygulama_hucre(c, 72, 92, "> ")
         if negatif:
             assert b"ACPI_S3 " not in ser.read_bytes()
@@ -74,6 +70,7 @@ def deney(w, elf, negatif):
               lambda n: n == 2 and ser.read_bytes().endswith(b"KABUK_HAZIR\n"), sure=50, surec=p)
         olaylar = [o["event"] for o in q.olaylar[ilk:] if o["event"] in ("SUSPEND", "WAKEUP")]
         assert olaylar == ["SUSPEND", "WAKEUP"], q.olaylar[ilk:]
+        sihirbazi_gec(c)
         uygulama_hucre(c, 346, 254, "Dosyalar", arka=0x326fb2)
         bekle("Uyanıştan sonra DHCP", lambda: c.mem(c.sayi("ag_l5"), 4),
               lambda v: int.from_bytes(v, "little") == 3, sure=20, surec=p)

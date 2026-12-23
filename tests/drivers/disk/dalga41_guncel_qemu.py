@@ -16,12 +16,13 @@ import threading
 import zlib
 
 sys.path.insert(0,'tests/drivers/ag')
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, ozet
+from dalga41_kur_qemu import SISTEM, YEDEK, acilis_konsolu, bolumler, imaj, komut, ozet
+from dalga12_imaj import DATA, ESP, gpt
 from dalga12_kahin import boot, wait_for
 from dalga39_https_qemu import DNS, IP
 from dalga39_tls_qemu import sert
 from surec_elf import derle
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_esp, usb_hazirla
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519, rsa
@@ -138,20 +139,21 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal,bildirim=False):
     icerikler=paketler(w,geri_donus)
     if efi:
         (w/'esp/EFI/BOOT/BOOTX64.EFI').write_bytes(efi.read_bytes())
-    usb,_=usb_hazirla(w,{},guven_pem=kok,yayinci_anahtari=(w/'test.pub').read_bytes(),
+    usb,ev=usb_hazirla(w,{},guven_pem=kok,yayinci_anahtari=(w/'test.pub').read_bytes(),
                       guncel_indir=indir.read_bytes(),masaustu=masa.read_bytes() if masa else None)
-    nvme=imaj(w,'nvme.img',HEDEF_SEKTOR)
+    # A/B güncellemesi yazılabilir iki ham sistem bölümü gerektirir.
+    # Korumalı iç diske kurmak yerine kurulu USB imajını çevrimdışı hazırla.
+    nvme=imaj(w,'nvme.img',32*2048)
     sata=imaj(w,'sata.img',32*2048)
-    with boot(w,usb,nvme,sata,klavye='ps2',ag_aygitlari=('-nic','none'),
-              gop_coz=(1280,800) if bildirim else None) as (q,p,ser):
-        c=acilis_konsolu(w,q,p,ser)
-        if bildirim:
-            uygulama_hucre(c,72,92,'> ')
-            ilk=len(c.output())
-            c.vurus('esc')
-            wait_for(p,lambda:b'cikis=0]\nKABUK_HAZIR\n' in c.output()[ilk:])
-        assert b'KUR TAMAM' in komut(c,'kur nvme0 --evet')
-    esp,a,b,veri=bolumler(nvme.disk)
+    sistem=imaj(w,'sistem.img',32768)
+    with sistem.disk.open('r+b') as f:
+        f.write((w/'k.elf').read_bytes())
+    disk=w/'kurulu-usb.img'
+    gpt(disk, [(usb.disk,usb.start,ESP),(sistem.disk,0,SISTEM),
+               (sata.disk,0,YEDEK),(ev.disk,ev.start,DATA)],
+        kurulu_gpt=True, bolum_boylari={SISTEM:32768,YEDEK:32768})
+    esp,a,b,veri=bolumler(disk)
+    kurulu_esp(esp)
     assert not any(b.read())
     ilk_a=a.read()
     with ThreadingHTTPServer(('127.0.0.1',0),PaketSunucu) as web,socketserver.TCPServer(('127.0.0.1',0),DNS) as dns:
@@ -164,7 +166,7 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal,bildirim=False):
             fwd=','.join(f'guestfwd=tcp:{IP}:{p}-cmd:nc -N 127.0.0.1 {s}' for p,s in
                          ((443,web.server_port),(53,dns.server_address[1])))
             ag=('-netdev',f'user,id=n0,restrict=on,{fwd}','-device','e1000,netdev=n0')
-            with boot(w,nvme,nvme,sata,acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=ag,
+            with boot(w,esp,nvme,sata,acilis='usb',klavye='ps2',ag_aygitlari=ag,
                       cpu_modeli='max,+rdrand',seri_baglanti=bildirim,
                       gop_coz=(1280,800) if bildirim else None) as (q,p,ser), ExitStack() as yigin:
                 c=acilis_konsolu(w,q,p,ser)
@@ -184,16 +186,16 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal,bildirim=False):
                 assert b'AG AYAR OK' in emir('ag ayarla 10.0.2.15/24 10.0.2.2',b'AG AYAR OK')
                 assert b'DNS TCP' in emir(f'ag dns tcp {IP}',b'DNS TCP')
                 if kanal:
-                    kanal_sinama(c,web,nvme.disk)
+                    kanal_sinama(c,web,disk)
                     print(f'DALGA41 KANAL OK {derleyici}',flush=True)
                     return
-                ilk=ozet(nvme.disk)
+                ilk=ozet(disk)
                 for yol,hata in (('guncelle https://dalga39.test/imza',b'Ed25519 imzasi gecersiz'),
                                  ('guncelle https://dalga39.test/ozet',b'SHA-256 ozeti gecersiz'),
                                  ('guncelle https://dalga39.test/eski',b'eski veya gecersiz surum')):
                     cikti=emir(yol,hata)
                     assert hata in cikti,cikti
-                    assert ozet(nvme.disk)==ilk,yol
+                    assert ozet(disk)==ilk,yol
                 if bildirim:
                     uygulama_hucre(c,1032,744,' ' * 30,arka=0x103d4f)
                 cikti=emir('guncelle https://dalga39.test/iyi',b'GUNCELLE B HAZIR 2')
@@ -210,15 +212,15 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal,bildirim=False):
     boy=len(icerikler['/iyi'])-128
     yuva(imaj_b,boy,3,1)
     assert imaj_b[4096:4096+boy]==icerikler['/iyi'][128:]
-    opts=dict(acilis='nvme',xhci=False,klavye='ps2',ag_aygitlari=('-nic','none'))
+    opts=dict(acilis='usb',klavye='ps2',ag_aygitlari=('-nic','none'))
     if geri_donus:
         for kalan in (2,1,0):
-            with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+            with boot(w,esp,nvme,sata,**opts) as (q,p,ser):
                 wait_for(p,lambda: ser.exists() and b'KEMGU EFI SONRASI' in ser.read_bytes(),seconds=70)
                 cikti=ser.read_bytes()
                 assert b'KEMGU EFI B IMI' in cikti and b'KABUK_HAZIR' not in cikti,cikti
                 yuva(b.read(),boy,kalan,1)
-        with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+        with boot(w,esp,nvme,sata,**opts) as (q,p,ser):
             acilis_konsolu(w,q,p,ser)
             cikti=ser.read_bytes()
             assert b'KEMGU EFI A GERI DONUS' in cikti and b'KEMGU EFI A IMI' in cikti,cikti
@@ -227,7 +229,7 @@ def kos(w,derleyici,kaynak,geri_donus,efi,kanal,bildirim=False):
         print(f'DALGA41 A/B OK {derleyici} deneme=2,1,0 yuva=A',flush=True)
     else:
         for i in range(2):
-            with boot(w,nvme,nvme,sata,**opts) as (q,p,ser):
+            with boot(w,esp,nvme,sata,**opts) as (q,p,ser):
                 acilis_konsolu(w,q,p,ser)
                 cikti=ser.read_bytes()
                 assert b'KEMGU EFI B IMI' in cikti,cikti

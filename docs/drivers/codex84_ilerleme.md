@@ -58,3 +58,24 @@ pencerenin kendi bölgesine alınca 28,3, 59,6 ve 89,9 saniyedeki ölçümlerin
   `dalga48-dayanik-kisa` 118,40 sn geçti. İki ısınma turundan sonra
   kalıcı bölge farkı sıfır olmak zorunda. Önceki 32 baytlık artış da
   bu denetimden geçemiyor.
+
+### İç disk korumasıyla uyumlu imajlar
+
+- `dalga41-guc-kes` 100 tohumla 571,92 sn geçti. Önceki 90 IOPS
+  düzeninde 410611 numaralı denemede hedef 80 iken 87. yazıya
+  yetişilmişti. Son yazıları yavaşlatıp daha sık örnekledim.
+- `dalga41-kanal`, `dalga41-guncelle`, `dalga41-ab` ve
+  `dalga42-guncel-bildirim` sırasıyla 20,27, 62,54, 73,35 ve 79,29 sn
+  geçti. QEMU USB imajının dört bölümü çevrimdışı hazırlandı. Bağımsız
+  GPT okuyucusu, B içeriği, A bütünlüğü, deneme sayacı (2, 1, 0),
+  geri dönüş ve sağlıklı açılış denetimleri çalıştı.
+- `dalga47-nvme`, `dalga46-panik`, `dalga46-m900-kurulu` geçti.
+  İç ESP baytları sabit kaldı. M900'de iki çözünürlükte SATA ve USB
+  ile ses, indirme, FAT, USB'de ayrıca günlük ve donanım raporu sınandı.
+- `dalga44-usb`, `dalga44-uyku`, `dalga44-yeniden` geçti. İlk açılış
+  sihirbazı uyanışta da kapatılıyor. RESET sonrası doğrulama QMP olayına
+  ve ikinci kabuğa dayanıyor. `dalga53-ilk-acilis` ve `dalga53-m900`
+  iç diskte iptali, USB'de kalıcı ayar ile yeniden girişi doğruladı.
+- `calistir_tcp_sack` yerel UDP uçlarıyla tek kasıtlı kayıpta 65 yeniden
+  iletim gördü. Aynı 64 MiB örüntü ve aynı pcap kâhiniyle yerel Unix
+  soketinde SACK kapalı 1 × 1.448, açık 1 × 300 bayt ölçüldü. 63,75 sn.

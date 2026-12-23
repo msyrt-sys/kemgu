@@ -7,12 +7,12 @@ from pathlib import Path
 from calisma_dizini import calisma_dizini
 from dalga12_fat import Fat
 from dalga12_kahin import boot, wait_for
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
+from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
 from dalga41_yedek_qemu import fat_oku
 from dalga42_masaustu_kahin import uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from surec_elf import derle
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_imaj, kurulu_esp, imajlar
 from uefi_kabuk_kahin import keys
 
 PAROLA = 'konuk5319'
@@ -54,10 +54,9 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masa = w / 'masaustu.elf'
     derle(derleyici, kaynak, masa)
-    usb, _ = usb_hazirla(w, {}, masaustu=masa.read_bytes())
-    hedef = imaj(w, 'kurulu.img', HEDEF_SEKTOR)
+    esp, veri = kurulu_imaj(w, masaustu=masa.read_bytes())
     bos = imaj(w, 'bos.img', 32 * 2048)
-    nvme, sata = (bos, hedef) if m900 else (hedef, bos)
+    nvme = bos if m900 else esp
     aygit = 'sata' if m900 else 'nvme'
     gop = (1024, 768) if m900 else (1280, 800)
     secenek = dict(klavye='usb' if m900 else 'ps2', gop_coz=gop, ag_aygitlari=('-nic', 'none'),
@@ -66,18 +65,10 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
     cubuk_y = gop[1] - 16
     profil = '' if m900 else PROFIL
     adres = '' if m900 else KAYNAK
-    with boot(w, usb, nvme, sata, **secenek) as (q, p, ser):
-        c = acilis_konsolu(w, q, p, ser)
-        uygulama_hucre(c, 8, cubuk_y, ' KEMGU', arka=0x384c65)
-        konum = len(c.output())
-        c.vurus('esc', 'ctrl', 'shift')
-        wait_for(p, lambda: c.output()[konum:].endswith(b'KABUK_HAZIR\n'))
-        assert b'KUR TAMAM' in komut(c, f'kur {aygit}0')
-    esp, _, _, veri = bolumler(hedef.disk)
     if bos_hesap:
         veri_yukle(w, veri, {'sistem': {'kullanicilar': b''}})
     once = ayar(esp)
-    with boot(w, hedef, nvme, bos, **acilis) as (q, p, ser):
+    with boot(w, esp, nvme, bos, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         assert f'ACILIS_BOLUMU /diskler/{aygit}0p1\n'.encode() in ser.read_bytes()
         metin(c, 2, 'İlk açılış', arka=0x326fb2)
@@ -117,7 +108,14 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
         olmayan_kayit(veri, ('sistem', 'kullanicilar'))
     if iptal_sonra:
         return
-    with boot(w, hedef, nvme, bos, **acilis) as (q, p, ser):
+    # İç ESP salt okunur. Kalıcı ayar işlemi için aynı masaüstünü yazılabilir
+    # kurulu USB ile başlat. İç diskteki iptal ve aygıt denetimleri yukarıda.
+    (esp, veri), nvme, bos = imajlar(w, {}, masaustu=masa.read_bytes())
+    kurulu_esp(esp)
+    acilis = dict(acilis='usb', **secenek)
+    if bos_hesap:
+        veri_yukle(w, veri, {'sistem': {'kullanicilar': b''}})
+    with boot(w, esp, nvme, bos, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         metin(c, 4, 'Dil')
         c.vurus('ret')
@@ -160,7 +158,7 @@ def kos(w, derleyici, kaynak, ekran, iptal_sonra=False, m900=False, bos_hesap=Fa
     assert (ad, uid, gid, ev) == ('ada', '0', '0', '/ev/ada'), db
     assert len(tuz) == 32 and ozet == sha256((tuz + PAROLA).encode()).hexdigest()
     assert PAROLA.encode() not in esp_ayar + sistem + db
-    with boot(w, hedef, nvme, bos, **acilis) as (q, p, ser):
+    with boot(w, esp, nvme, bos, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
         for yazi in ('ada', PAROLA):

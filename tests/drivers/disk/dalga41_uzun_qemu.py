@@ -11,7 +11,6 @@ import socket
 import socketserver
 import struct
 import subprocess
-import sys
 import tempfile
 import threading
 import time
@@ -19,11 +18,11 @@ import time
 import paramiko
 
 from dalga41_guncel_qemu import DNS, IP, PaketSunucu, tls_hazirla
-from dalga41_kur_qemu import acilis_konsolu, bolumler, imaj, veri_yukle
+from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
 from dalga12_kahin import boot
 from bekle import qmp_baglan
 from surec_elf import derle
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_imaj
 
 
 HAZIR=b'KABUK_HAZIR\n'
@@ -114,14 +113,8 @@ def cekirdek_derle(w,derleyici):
 
 
 def kurulum_yap(w,kok=None):
-    usb,_=usb_hazirla(w,{},guven_pem=kok)
-    nvme=imaj(w,'nvme.img',HEDEF)
+    nvme,veri=kurulu_imaj(w,guven_pem=kok,veri_sektor=HEDEF)
     sata=imaj(w,'sata.img',32*2048)
-    with boot(w,usb,nvme,sata,klavye='ps2',ag_aygitlari=('-nic','none'),seri_baglanti=True) as (q,p,ser):
-        with qmp_baglan(w/'dalga12-uart.sock',p,okuma_suresi=70) as bag:
-            kabuk=SeriKabuk(bag)
-            assert b'KUR TAMAM' in kabuk.komut('kur nvme0 --evet',180)
-    _,_,_,veri=bolumler(nvme.disk)
     return nvme,sata,veri
 
 

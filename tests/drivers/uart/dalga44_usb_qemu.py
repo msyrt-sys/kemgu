@@ -8,10 +8,11 @@ import struct
 from dalga12_fat import Fat
 from dalga12_imaj import DATA, gpt
 from dalga12_kahin import boot
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, veri_yukle
+from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
 from dalga42_masaustu_kahin import bildirim_goster, seri_komut, uygulama_hucre, tus_vur
 from dalga43_masaustu import piksel_kontrol, surukle, tikla
-from surec_imaj import dosyali_fat, usb_hazirla
+from dalga53_ilk_acilis import sihirbazi_gec
+from surec_imaj import dosyali_fat, kurulu_imaj, usb_hazirla
 from usb_hub_kahin import kaldir
 
 
@@ -26,17 +27,10 @@ def temiz(parti):
 
 
 def deney(w, elf, sayac):
-    usb, _ = usb_hazirla(w, {}, masaustu=elf.read_bytes())
-    nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+    nvme, veri = kurulu_imaj(w, masaustu=elf.read_bytes())
     sata = imaj(w, "kucuk.img", 32 * 2048)
     yok = ("-nic", "none")
-    with boot(w, usb, nvme, sata, klavye="ps2", ag_aygitlari=yok,
-              seri_baglanti=True) as (q, p, ser):
-        c = acilis_konsolu(w, q, p, ser)
-        with socket.socket(socket.AF_UNIX) as moni:
-            moni.connect(str(w / "dalga12-uart.sock"))
-            seri_komut(c, moni, "kur nvme0 --evet", b"KUR TAMAM\n", sure=120)
-    *_, veri = bolumler(nvme.disk)
+    usb, _ = usb_hazirla(w, {}, masaustu=elf.read_bytes())
     veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n", "ses": bytes([1, 0, 2])}})
     ses = ("-audiodev", "none,id=ses", "-device", "AC97,audiodev=ses")
     fat = w / "cikar.fat"
@@ -45,6 +39,7 @@ def deney(w, elf, sayac):
     with boot(w, nvme, usb, sata, acilis="nvme", klavye="ps2", ag_aygitlari=yok,
               seri_baglanti=True, gop_coz=(1280, 800), qemu_ek=ses) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
+        sihirbazi_gec(c)
         uygulama_hucre(c, 72, 92, "> ")
         ses_pikselleri = [(1190 + i * 2, 791, 0x61748c) for i in range(5)]
         piksel_kontrol(c, ses_pikselleri)

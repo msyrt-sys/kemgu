@@ -5,7 +5,7 @@ import sys
 
 from acilis_kaydi import icerik
 from dalga12_fat import Fat
-from dalga12_imaj import DATA, ESP, gpt
+from dalga12_imaj import ESP, KEMGU, gpt
 from dalga12_kahin import boot, fsck
 from dalga41_kur_qemu import acilis_konsolu, komut
 from surec_imaj import dosyali_fat, imajlar
@@ -18,9 +18,10 @@ def kos(w):
     hazirla_uefi(ilk, w / "esp/EFI/BOOT/BOOTX64.EFI", w / "k.elf", tani=True)
     dosya = w / "m900-veri.img"
     dosyali_fat(dosya, {"veri": {"girdi.txt": b"M900 NVMe girdi\n"}})
-    esp, veri = gpt(w / "m900-nvme.img", [(ilk, 2048, ESP), (dosya, 0, DATA)])
+    esp, veri = gpt(w / "m900-nvme.img", [(ilk, 2048, ESP), (dosya, 0, KEMGU)])
     sec = dict(klavye="ps2", fare="none", pci_topolojisi="kok", ag_aygitlari=("-nic", "none"))
     yol = "/diskler/nvme0p2/veri/"
+    ilk_esp = esp.read()
     for sira in (1, 2):
         with boot(w, esp, esp, sata, acilis="nvme", xhci=False, **sec) as (q, p, seri):
             c = acilis_konsolu(w, q, p, seri)
@@ -33,7 +34,8 @@ def kos(w):
             c.expected = c.output()
             c.shutdown()
         assert icerik(Fat(veri.read()), "veri/cikti.txt").rstrip(b"\n") == b"M900 NVMe kalici"
-        assert f"KEMGU {sira} ".encode() in icerik(Fat(esp.read()), "efi/kemgu/gunluk.txt")
+        # İç ESP imzalı veri alanının dışında, tanı işareti yazma izni vermez.
+        assert esp.read() == ilk_esp
         fsck(w, esp, f"nvme-esp-{sira}")
         fsck(w, veri, f"nvme-veri-{sira}")
 

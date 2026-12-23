@@ -17,7 +17,7 @@ sys.path.insert(0, 'tests/drivers/fs')
 from dalga12_imaj import DATA, ESP, Parti, SECTOR
 from dalga12_kahin import QmpKapandi, boot, fsck, screendump, wait_for
 from dalga12_fat import Fat
-from surec_imaj import dosyali_fat, usb_hazirla
+from surec_imaj import dosyali_fat, kurulu_imaj, usb_hazirla
 from surec_elf import derle
 from surec_kahin import SurecConsole
 from guckes_kahin import durum, kurulu_kesintiler
@@ -576,35 +576,41 @@ def main():
         if a.yayinci_esp:
             subprocess.run([sys.executable,'tools/codex/dalga41_paket.py','anahtar',str(w/'test.key'),str(w/'test.pub')],check=True)
             anahtar = (w/'test.pub').read_bytes()
-        usb, _ = usb_hazirla(w, {}, yayinci_anahtari=anahtar)
-        nvme = imaj(w, 'hedef.img', HEDEF_SEKTOR)
-        sata = imaj(w, 'kucuk.img', 32*2048)
-        if a.saglamlik:
-            kesinti(w,usb,sata)
-            hedef_hatalari(w,usb,sata)
-            return
-        kur_komutu, kucuk_komutu, hedef = 'kur nvme0 --evet', 'kur sata0 --evet', nvme
-        if a.kalici == 'sata':
-            nvme,sata = sata,nvme
-            kur_komutu, kucuk_komutu, hedef = 'kur sata0 --evet', 'kur nvme0 --evet', sata
-        with boot(w, usb, nvme, sata, klavye='ps2', ag_aygitlari=('-nic','none')) as (q,p,ser):
-            c = acilis_konsolu(w,q,p,ser)
-            assert b'kur: acilis diskine kurulum reddedildi' in komut(c,'kur --onayla usb0')
-            assert b'kur: hedef disk cok kucuk' in komut(c,kucuk_komutu)
-            sonuc = komut(c,kur_komutu)
-            assert b'KUR TAMAM\n' in sonuc, sonuc
-        esp,sistem,yedek,veri = bolumler(hedef.disk)
-        fat = Fat(esp.read())
-        assert fat.get('/EFI/BOOT/BOOTX64.EFI') == (w/'esp/EFI/BOOT/BOOTX64.EFI').read_bytes()
-        assert fat.get('/EFI/KEMGU/KEMGU.EFI') == fat.get('/EFI/BOOT/BOOTX64.EFI')
-        elf = (w/'k.elf').read_bytes()
-        assert fat.get('/KEMGU/CEKIRDEK.ELF') == elf
-        if a.yayinci_esp:
-            assert fat.get('/KEMGU/YAYINCI.PUB') == anahtar
-            assert 'TEST.KEY' not in fat.get('/KEMGU')
-            print('DALGA41 YAYINCI ANAHTARI ESP OK',flush=True)
-        assert sistem.read()[:len(elf)] == elf
-        Fat(veri.read())
+        # Kurucunun kendisini sınayan kipler boş diski ve ret denetimlerini korur.
+        # Veri ve oturum deneyleri önceden hazırlanmış KEMGU bölümünü kullanır.
+        if (a.ayarlar or a.ayar_duzenle or a.oturum or a.masa_oturum or a.durum or
+                a.kapanis or a.kalici or a.guc_kes):
+            esp, veri = kurulu_imaj(w)
+            hedef = esp
+            kucuk = imaj(w, 'kucuk.img', 32*2048)
+            nvme, sata = (kucuk, hedef) if a.kalici == 'sata' else (hedef, kucuk)
+        else:
+            usb, _ = usb_hazirla(w, {}, yayinci_anahtari=anahtar)
+            nvme = imaj(w, 'hedef.img', HEDEF_SEKTOR)
+            sata = imaj(w, 'kucuk.img', 32*2048)
+            if a.saglamlik:
+                kesinti(w,usb,sata)
+                hedef_hatalari(w,usb,sata)
+                return
+            kur_komutu, kucuk_komutu, hedef = 'kur nvme0 --evet', 'kur sata0 --evet', nvme
+            with boot(w, usb, nvme, sata, klavye='ps2', ag_aygitlari=('-nic','none')) as (q,p,ser):
+                c = acilis_konsolu(w,q,p,ser)
+                assert b'kur: acilis diskine kurulum reddedildi' in komut(c,'kur --onayla usb0')
+                assert b'kur: hedef disk cok kucuk' in komut(c,kucuk_komutu)
+                sonuc = komut(c,kur_komutu)
+                assert b'KUR TAMAM\n' in sonuc, sonuc
+            esp,sistem,yedek,veri = bolumler(hedef.disk)
+            fat = Fat(esp.read())
+            assert fat.get('/EFI/BOOT/BOOTX64.EFI') == (w/'esp/EFI/BOOT/BOOTX64.EFI').read_bytes()
+            assert fat.get('/EFI/KEMGU/KEMGU.EFI') == fat.get('/EFI/BOOT/BOOTX64.EFI')
+            elf = (w/'k.elf').read_bytes()
+            assert fat.get('/KEMGU/CEKIRDEK.ELF') == elf
+            if a.yayinci_esp:
+                assert fat.get('/KEMGU/YAYINCI.PUB') == anahtar
+                assert 'TEST.KEY' not in fat.get('/KEMGU')
+                print('DALGA41 YAYINCI ANAHTARI ESP OK',flush=True)
+            assert sistem.read()[:len(elf)] == elf
+            Fat(veri.read())
         if a.ayarlar:
             ayar_sinama(w,nvme,sata,veri)
         elif a.ayar_duzenle:
@@ -627,7 +633,7 @@ def main():
                 kurulu_kesintiler(w,hedef,esp,veri,uygulama,a.guc_kes,tohum)
         else:
             firmware_sirasi(w,usb,nvme,sata,esp)
-        print(f'DALGA41 KURULUM OK {derleyici}')
+            print(f'DALGA41 KURULUM OK {derleyici}')
 
 
 if __name__ == '__main__':
