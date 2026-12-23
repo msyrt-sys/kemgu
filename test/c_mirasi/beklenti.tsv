@@ -126,8 +126,8 @@ lexer:234	test/c_mirasi/lexer_234_satir_takibi.kem	a7f11f7b6fe31c1e2189fa0c9fc0e
 lexer:236	test/c_mirasi/lexer_236_satir_takibi.kem	a7f11f7b6fe31c1e2189fa0c9fc0efaae38ba4ab8b1f40fe8563df34a15a5451	sözcük	[["TANIMLAYICI","1","1","0","1"],["TANIMLAYICI","2","1","2","1"],["TANIMLAYICI","3","3","6","1"],["DOSYA_SONU","4","1","8","0"]]	-
 lexer:238	test/c_mirasi/lexer_238_satir_takibi.kem	a7f11f7b6fe31c1e2189fa0c9fc0efaae38ba4ab8b1f40fe8563df34a15a5451	sözcük	[["TANIMLAYICI","1","1","0","1"],["TANIMLAYICI","2","1","2","1"],["TANIMLAYICI","3","3","6","1"],["DOSYA_SONU","4","1","8","0"]]	-
 linear:505	test/gomulu_korpus/linear_7bf5bdec0b.kem	7bf5bdec0b9f6d20368718197bba8f04578bc15597f0aaad581b6ad40b93082f	tanı	["LR002:2:20","L007:3:5"]	["LR002:2:20"]
-linear:1009	test/gomulu_korpus/linear_9f8de32eb3.kem	9f8de32eb309d30760dbfa9cd3979115ecdc8f7c4345cff792aa4c8fef13dbbd	tanı	["OK"]	["L002:5:30"]
-linear:1033	test/gomulu_korpus/linear_e8782eeb13.kem	e8782eeb1376e76c6574104cd0d30593f0bb0cb14ce1f6c34d9751cbca3dfa9b	tanı	["L002:5:39"]	["L002:5:30","L002:5:39"]
+linear:1009	test/gomulu_korpus/linear_9f8de32eb3.kem	9f8de32eb309d30760dbfa9cd3979115ecdc8f7c4345cff792aa4c8fef13dbbd	tanı	["OK"]	-
+linear:1033	test/gomulu_korpus/linear_e8782eeb13.kem	e8782eeb1376e76c6574104cd0d30593f0bb0cb14ce1f6c34d9751cbca3dfa9b	tanı	["L002:5:39"]	-
 lsp:626	test/c_mirasi/lsp_626_test_rename_islev.json	4bf1bcf0290fd3cd2b81e690ebcdd900ff2fedb8f653230c4e2b7ae7ed810b47	lsp	"oturum"	-
 lsp:680	test/c_mirasi/lsp_680_test_rename_red.json	8227dc9b0ff376449ed203cb5d0c88e8f0061faab5020e7fcc94f40c60a45cf1	lsp	"oturum"	-
 lsp:774	test/c_mirasi/lsp_774_test_incremental_aralik_degisimi.json	892f83f9c68eb7adf68dd449ceb7b3f5b203162ef0a76118563a2619ebd5049c	lsp	"oturum"	-

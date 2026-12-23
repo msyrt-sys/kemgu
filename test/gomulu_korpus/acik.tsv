@@ -3,8 +3,6 @@
 # dosya<TAB>sınıf<TAB>ölçülen
 capability_ab11dbaf43.kem	tanı farkı (iki taraf da reddeder)	C=CP004:2:19; S=T011:2:25;
 linear_7bf5bdec0b.kem	tanı farkı (iki taraf da reddeder)	C=LR002:2:20;L007:3:5; S=LR002:2:20;
-linear_9f8de32eb3.kem	self FAZLA	C=OK; S=L002:5:30;
-linear_e8782eeb13.kem	tanı farkı (iki taraf da reddeder)	C=L002:5:39; S=L002:5:30;L002:5:39;
 llvm_202c62fb4a.kem	tanı farkı (iki taraf da reddeder)	C=T040:2:1;T016:5:10; S=T040:2:1;
 llvm_20b70f3efc.kem	tanı farkı (iki taraf da reddeder)	C=T040:7:1;T016:9:20;T016:14:19;T016:14:39; S=T040:7:1;T016:14:39;
 llvm_66f3e34a75.kem	tanı farkı (iki taraf da reddeder)	C=DRF001:1:49;T002:1:117; S=DRF001:1:49;

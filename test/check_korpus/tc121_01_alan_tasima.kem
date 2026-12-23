@@ -1,0 +1,16 @@
+// D-1016: lineer yapının alanı argüman olarak taşınır; kabuk sonra imha edilir. Argüman ön geçişi çift tüketim SAYMAZ.
+yapı tekkez K { a: tekkez<metin>; b: tekkez<metin>; }
+işlev f(y: tekkez<metin>) -> tam32 { imha(y); ver 2; }
+işlev g(k: K) -> tam32 { imha(k); ver 1; }
+işlev yap() -> K { ver K { a: tekkez_olustur("x"), b: tekkez_olustur("y") }; }
+işlev t1() -> tam32 { değişken k: K = yap(); f(k.a); imha(k); ver 0; }
+işlev t2() -> tam32 { değişken k: K = yap(); f(k.a); g(k); ver 0; }
+işlev t3() -> tam32 { değişken k: K = yap(); f(k.a); f(k.b); ver 0; }
+işlev t4() -> tam32 { değişken k: K = yap(); f(k.a); f(k.b); imha(k); ver 0; }
+işlev t5() -> tam32 { değişken k: K = yap(); f(k.a); f(k.a); imha(k); ver 0; }
+işlev t6() -> tam32 { değişken k: K = yap(); imha(k); f(k.a); ver 0; }
+işlev t7() -> tam32 { değişken k: K = yap(); f(k.a); değişken m: K = k; imha(m); ver 0; }
+işlev t8() -> tam32 { değişken k: K = yap(); f(k.a); ver 0; }
+işlev t9() -> tam32 { değişken k: K = yap(); imha(k); imha(k); ver 0; }
+işlev t10() -> tam32 { değişken k: K = yap(); f(k.a); imha(k); imha(k); ver 0; }
+işlev t11() -> tam32 { değişken k: K = yap(); imha(k.a); imha(k); ver 0; }

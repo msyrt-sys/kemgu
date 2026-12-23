@@ -22168,7 +22168,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                     dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
                 } değilse {
                     değişken ebit: tam32 = bit_kaydir_sol(1, eord);
-                    eğer (dizi_al(p.lin_maske, eli) & ebit) != 0 {
+                    eğer ((dizi_al(p.lin_maske, eli) & ebit) != 0) veya (dizi_al(p.lin_tuk, eli) >= 1) {   // alan ya da yapının kendisi gitti
                         dizi_ekle(p.th_kod, "L002");
                         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
                         dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
