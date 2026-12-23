@@ -100,3 +100,17 @@ pencerenin kendi bölgesine alınca 28,3, 59,6 ve 89,9 saniyedeki ölçümlerin
   100,06 vCPU sn gözlendi. Ölçülen kaynak boyları 58.471 ve 106.624
   bayt. Yalnız bu iki komutta bütçe 1,5 vCPU sn/KiB. Bekleme sırasında
   ilerleme seri çıktı büyümesinden okunuyor. Konuk kapısı 227,37 sn geçti.
+- `dalga45-arm` Türkçe Q/F, AltGr, gri ve normal glifler, FAT kaydı
+  ve yeniden başlatmayı 45,69 sn'de geçti. Önceki koşuda RAMFB'de
+  eksik glif vardı. Artık her tuştan sonra beklenen ön ek çizilmeden
+  sonraki tuşa geçilmiyor.
+
+### Geçmiş satırında çift tıklama
+
+`dalga42-saglamlik` ilk 1.800 saniyede 305.208 → 305.848 bayt ölçtü.
+Artışlar 160 baytlık dört basamaktı. Dökümde 32 karakterli satırın
+kopyası vardı. Sözcük sınırlarını hücrelerden doğrudan okudum. Altı
+sabit tıklama eski sürümde 305.208 → 305.528 ile kırmızı verdi.
+Yeni sürümde `dalga45-secim` 30,12 sn geçti. `dalga42-saglamlik`
+6.232 rastgele girişle 1.800,2 sn geçti. Başta ve sonda kalıcı bölge
+305.208 bayt, çekirdek heap 3.148.720 bayt, boş çerçeve 43.680.

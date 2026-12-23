@@ -49,7 +49,7 @@ kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ekran::yazi_gri::{ yazi_gri_kapsam, yazi_gri_renk };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_iptal, satir_olay, satir_kopya, satir_yapistir, satir_sec_tik, satir_sec_ok, satir_secili, satir_sec_metni, satir_metni, SATIR_BAS, SATIR_SON };
-kullan drivers::girdi::secim::{ TikSecimi, MetinSecimi, secim_sozcuk, secim_tik_yeni, secim_tik };
+kullan drivers::girdi::secim::{ TikSecimi, MetinSecimi, secim_sozcuk_mu, secim_tik_yeni, secim_tik };
 kullan drivers::girdi::terminal_tus::{ terminal_tus_baytlari };
 kullan drivers::ps2::klavye_tr::{ TusHamOlay, TusOlayi, OZEL_ENTER, OZEL_GERI, OZEL_YUKARI, OZEL_ASAGI, OZEL_SOL, OZEL_SAG, OZEL_SIL };
 kullan drivers::ortak::utf8::{ utf8_kodla, utf8_coz };
@@ -8489,13 +8489,14 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                                 } değilse eğer tik_adet==3 {
                                     t.sec_bas=sy*gen; t.sec_son=t.sec_bas+gen-1;
                                 } değilse {
-                                    değişken xs: Dizi<tam32> = [];
-                                    değişken i: tam32=0;
-                                    iken i<gen {
-                                        dizi_ekle(xs,term_hucre(&t,adet,sy,i).kod); i=i+1;
+                                    // Satırı kalıcı bir diziye kopyalamadan sözcüğün iki ucunu bul.
+                                    değişken bas: tam32=sx;
+                                    değişken son: tam32=sx;
+                                    eğer secim_sozcuk_mu(term_hucre(&t,adet,sy,sx).kod) {
+                                        iken bas>0 ve secim_sozcuk_mu(term_hucre(&t,adet,sy,bas-1).kod) { bas=bas-1; }
+                                        iken son+1<gen ve secim_sozcuk_mu(term_hucre(&t,adet,sy,son+1).kod) { son=son+1; }
                                     }
-                                    değişken a: MetinSecimi=secim_sozcuk(xs,sx);
-                                    t.sec_bas=sy*gen+a.bas; t.sec_son=sy*gen+a.son-1;
+                                    t.sec_bas=sy*gen+bas; t.sec_son=sy*gen+son;
                                 }
                                 masa_hasar_pencere(&değişken h,&m,p);
                                 degisti=doğru;
