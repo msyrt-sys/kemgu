@@ -46,8 +46,17 @@ def sina(ikili, dizin):
     bozuk[i] = satirlar[i].replace("\t", "\t0", 1)
     kaydet(bozuk)
     reddet(a, "değişti")
+    # Başka bir dosyanın karmasıyla başlayan zincir kabul edilmemeli.
+    alan = satirlar[i].split("\t")
+    if len(alan[1]) != 64:
+        raise AssertionError("ilk karma yok")
+    alan[1] = "="
+    bozuk[i] = "\t".join(alan)
+    kaydet(bozuk)
+    reddet(a, "ilk kaynak karması eksik")
     bozuk = satirlar.copy()
     for ad, kip, eski, yeni in [
+        ("cg1_bolme.kem", "çalışma", "\tboş\t", "\t-\t"),
         ("cg1_aritmetik.kem", "çalışma", "\t42\t", "\t41\t"),
         ("hello.kem", "çalışma", "Merhaba", "MerhabX"),
         ("tc120_05_bom.kem", "tanı", "T002:2:30", "T002:2:31"),
@@ -63,9 +72,9 @@ def sina(ikili, dizin):
     kaydet(bozuk)
     fark = reddet(a, "tazele")
     degisen = {"-" + b for b, s in zip(bozuk, satirlar) if s != b}
-    if len(degisen) != 6 or degisen != {s for s in fark if s.startswith("-") and not s.startswith("---")}:
+    if len(degisen) != 7 or degisen != {s for s in fark if s.startswith("-") and not s.startswith("---")}:
         raise AssertionError(fark[:8])
-    print("4 üyelik/kaynak ve 6 ayrı sonuç bozulması yakalandı")
+    print("5 üyelik/kaynak ve 7 ayrı sonuç bozulması yakalandı")
 
 
 if __name__ == "__main__":

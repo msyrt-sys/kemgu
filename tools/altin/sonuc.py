@@ -200,7 +200,17 @@ def sonuclar(a):
 
 
 def metin(veri):
-    return BASLIK + "\n" + "".join("\t".join(s) + "\n" for s in sorted(veri))
+    # Her dosyanın ilk satırında tam karma kalır. Aynı dosyanın diğer
+    # kiplerinde = yalnız aynı karmayı, boş yalnız sıfır baytlık stdout'u gösterir.
+    satirlar = [BASLIK]
+    onceki = None
+    bos = ozet(b"")
+    for yol, kod, kip, rc, stdout, ilk, yapi in sorted(veri):
+        kaynak = "=" if (yol, kod) == onceki else kod
+        onceki = (yol, kod)
+        cikti = "boş" if stdout == bos else stdout
+        satirlar.append("\t".join((yol, kaynak, kip, rc, cikti, ilk, yapi)))
+    return "\n".join(satirlar) + "\n"
 
 
 def karsilastir(eski, yeni, tablo):
@@ -224,10 +234,15 @@ def onden_denetle(eski, a):
     gorulen = set()
     if not eski.startswith(BASLIK + "\n"):
         raise ValueError("tablo eksik, tazele")
+    onceki_yol = None
     for s in eski.splitlines()[1:]:
         yol, kod, kip, rc, stdout, ilk, yapi = s.split("\t")
-        if not Path(yol).is_file() or ozet(Path(yol).read_bytes()) != kod:
+        if kod == "=":
+            if yol != onceki_yol:
+                raise ValueError(f"{yol} ilk kaynak karması eksik, tazele")
+        elif not Path(yol).is_file() or ozet(Path(yol).read_bytes()) != kod:
             raise ValueError(f"{yol} silindi veya değişti, tazele")
+        onceki_yol = yol
         anahtar = (yol, kip if kip in ("yapı", "bölge", "bariyer") else "ana")
         if anahtar in gorulen:
             raise ValueError(f"çift kayıt {anahtar}")
