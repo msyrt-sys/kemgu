@@ -1,11 +1,21 @@
 // python3 -c 'import uuid; print(uuid.uuid5(uuid.NAMESPACE_DNS,"kemgu.os.h5.partition"))'
-kullan drivers::disk::kemgu_kimlik::{ kemgu_kimlik };
+kullan drivers::disk::kemgu_kimlik::{ kemgu_kimlik, kemgu_turu };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu };
 kullan drivers::disk::guid::{ guid_coz };
 kullan drivers::disk::crc32::{ crc32 };
-kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32, yaz_le64, yaz_ascii };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8, yaz_le32, yaz_le64, yaz_ascii };
 işlev main() -> tam32 {
     eşleş guid_coz("9A601CA3-37DD-5890-B72D-64972F96F29D") { hata(e)=>{ver 1;} tamam(t)=>{
+        eğer kemgu_turu(bayt_sifir(15)) veya kemgu_turu(bayt_sifir(17)) { ver 9; }
+        değişken i: tam32=0;
+        iken i<16 {
+            değişken ilk: tam64=oku_u8(t,i) olarak tam64;
+            yaz_u8(t,i,ilk^1);
+            eğer kemgu_turu(t) { ver 10; }
+            yaz_u8(t,i,ilk);
+            i=i+1;
+        }
+        eğer değil kemgu_turu(t) { ver 11; }
         değişken a: Dizi<dtam8> = bayt_sifir(512);
         değişken h: Dizi<dtam8> = bayt_sifir(512);
         değişken id: Dizi<dtam8> = bayt_sifir(16);

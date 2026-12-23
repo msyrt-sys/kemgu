@@ -1,14 +1,14 @@
 // Python uuid.uuid5(uuid.NAMESPACE_DNS, 'kemgu.os.h5.partition')
-kullan drivers::disk::guid::{ guid_bicimle };
 kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::disk::bolum_kimlik::{ DiskBolumu };
 kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64, imza_esit };
 
 genel işlev kemgu_turu(t: Dizi<dtam8>) -> mantıksal {
-    eşleş guid_bicimle(t) {
-        hata(e)=>{ver yanlış;}
-        tamam(g)=>{ver metin_esit(g,"9A601CA3-37DD-5890-B72D-64972F96F29D");}
-    }
+    // Her durum sorgusunda kabuk bölgesine GUID metni ayırma.
+    // Python struct.unpack("<4I", uuid.uuid5(uuid.NAMESPACE_DNS,"kemgu.os.h5.partition").bytes_le)
+    eğer dizi_boyut(t)!=16 { ver yanlış; }
+    ver oku_le32(t,0)==2589990051 ve oku_le32(t,4)==1485846493 ve
+        oku_le32(t,8)==2539924919 ve oku_le32(t,12)==2649921071;
 }
 
 işlev ayni(a: Dizi<dtam8>,i: tam32,b: Dizi<dtam8>,j: tam32) -> mantıksal {
