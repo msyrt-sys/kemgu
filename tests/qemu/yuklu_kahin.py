@@ -21,7 +21,8 @@ def yeniden_olc(dene, yeniden, tekrar_mi, *, hiz, olc=cpu_mesgul, sessiz=sessizi
         if oran < ESIK:
             raise
         yaz(f"Kâhin canlılık ölçümü: {hiz}, CPU={oran:.2f}; sessiz pencere bekleniyor.", flush=True)
-        if not sessiz(mesgul, sure=pencere, yerles=2):
+        from sure_takimi import ayir
+        if not sessiz(mesgul, sure=ayir(pencere), yerles=2):
             raise
         yaz(f"Kâhin canlılık ölçümü: {hiz}, aynı eşiklerle temiz konukta bir tekrar.", flush=True)
         return yeniden()

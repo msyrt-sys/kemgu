@@ -1,4 +1,6 @@
 """QEMU ve host koşulları için sınırlı bekleme; hata anındaki son gözlemi saklar."""
+import os
+from pathlib import Path
 import socket
 import subprocess
 import time
@@ -17,13 +19,42 @@ class BeklemeAsimi(AssertionError):
         return type(self), (self.ad, self.sure, self.kod, self.son_durum)
 
 
-def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None):
-    son = time.monotonic() + sure
+def vcpu_saati(q):
+    """Tek vCPU'nun Linux zamanlayıcısında gerçekten çalıştığı saniyeler."""
+    cpular = q.call('query-cpus-fast')
+    if len(cpular) != 1 or not Path('/proc/self/stat').exists():
+        return time.monotonic
+    dosya = Path(f"/proc/{cpular[0]['thread-id']}/stat")
+    hz = os.sysconf('SC_CLK_TCK')
+
+    def oku():
+        try:
+            # comm boşluk ve parantez içerebilir. utime/stime alanları 14 ve 15.
+            v = dosya.read_bytes().rsplit(b')', 1)[1].split()
+            return (int(v[11]) + int(v[12])) / hz
+        except FileNotFoundError:
+            return time.monotonic()
+    return oku
+
+
+def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
+          ilerleme=None, saat=time.monotonic):
+    # Sabit üst sınır, sahte ilerleme ve durmuş vCPU için de geçerli.
+    son = time.monotonic() + sure * (4 if ilerleme else 1)
+    durma = saat() + sure if ilerleme else None
+    en_ileri = None
     while True:
         durum = oku()
         if uygun(durum):
             return durum
         kalan = son - time.monotonic()
+        if ilerleme:
+            simdi = saat()
+            konum = ilerleme(durum)
+            if en_ileri is None or konum > en_ileri:
+                en_ileri = konum
+                durma = simdi + sure
+            kalan = min(kalan, durma - simdi)
         rc = surec.poll() if surec is not None else None
         if rc is not None or kalan <= 0:
             ozet = repr(durum)
