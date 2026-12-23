@@ -1,4 +1,5 @@
 """Konak dosya sistemi denetçileri, biçimleme sınırı ve konukta yeniden kullanım."""
+from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
@@ -30,26 +31,32 @@ def kos(w):
     bos = w / 'bos.img'
     with bos.open('wb') as f:
         f.truncate(64 * 1024**2)
-    disk = w / 'bicim-nvme.img'
+    nvme, ikinci = gpt(w / 'bicim-nvme.img', [(bos, 0, DATA), (bos, 0, DATA)])
+    once = sha256(nvme.disk.read_bytes()).digest()
+    # İç diskte ham biçimleme yasak. İki veri bölümü ikinci QEMU USB imajında.
+    disk = w / 'bicim-usb.img'
     a, b = gpt(disk, [(bos, 0, DATA), (bos, 0, DATA)])
     sinir = b'BOLUM SINIRI\0'
     with disk.open('r+b') as f:
         f.seek((a.start - 1) * 512)
         f.write(sinir)
-    with boot(w, u[0], a, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
+    with boot(w, u[0], nvme, s, usb2=a, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
+        c.run('bicimle fat32 nvme0p1', b'BOLUM RET nvme0 lba=2048 adet=8\nHATA ic disk salt okunur\n')
+        c.run('bicimle ext2 nvme0p2', f'BOLUM RET nvme0 lba={ikinci.start} adet=8\nHATA ic disk salt okunur\n'.encode())
+        assert sha256(nvme.disk.read_bytes()).digest() == once
         c.run('bicimle ext2 usb0p1', b'HATA ESP veya gecersiz bolum\n')
-        c.run('bicimle fat32 nvme0p9', b'HATA bicimlenecek bolum bulunamadi\n')
-        c.run('bicimle ext2x nvme0p1', b'HATA bicimle fat32|ext2 <bolum>\n')
-        c.run('bicimle fat32 nvme0p1')
-        c.run('bicimle ext2 nvme0p2')
+        c.run('bicimle fat32 usb1p9', b'HATA bicimlenecek bolum bulunamadi\n')
+        c.run('bicimle ext2x usb1p1', b'HATA bicimle fat32|ext2 <bolum>\n')
+        c.run('bicimle fat32 usb1p1')
+        c.run('bicimle ext2 usb1p2')
         denetle(w, a, b)
-        c.run('bicimle ext2 nvme0p1', b'HATA bicimlenecek bolum bagli\n')
-        c.run('bagla --yazilabilir nvme0p1')
-        c.run('bagla ext2-rw nvme0p2 /mnt/a')
-        c.run('yaz /diskler/nvme0p1/t.txt fat')
+        c.run('bicimle ext2 usb1p1', b'HATA bicimlenecek bolum bagli\n')
+        c.run('bagla --yazilabilir usb1p1')
+        c.run('bagla ext2-rw usb1p2 /mnt/a')
+        c.run('yaz /diskler/usb1p1/t.txt fat')
         c.run('yaz /mnt/a/t.txt ext2')
-        c.run('cat /diskler/nvme0p1/t.txt', b'fat\n')
+        c.run('cat /diskler/usb1p1/t.txt', b'fat\n')
         c.run('cat /mnt/a/t.txt', b'ext2\n')
         c.run('sync')
     fat, ext2 = denetle(w, a, b)

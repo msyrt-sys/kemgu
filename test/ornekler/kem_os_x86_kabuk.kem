@@ -388,6 +388,12 @@ işlev kd_ext2_kur(d: &değişken KabukDisk,indeks: tam32,p: DiskBolumu,kimlik: 
             }
             eşleş ext2_inode_oku(kv_ext2_baglami(&değişken a),kv_ext2_okuyucu,birim,2) { hata(e) => { ver hata(e); } tamam(kok) => {
                 eğer kok.kip!=0x4000 { ver hata("ext2 kok dizin degil"); }
+                // İlk yazı ve geri alma aynı izne takılırsa sağlam bölüm kesik görünür.
+                // Bağlamadan önce tüm ext2 aralığını doğrula. Yazıdaki denetim de sürer.
+                eğer tur==2 ve yazilabilir {
+                    değişken aygit: BlokDonanim=dizi_al(d.aygitlar,indeks);
+                    eğer değil bd_yazabilir(&aygit,p.bas,p.adet) { ver hata("ic disk salt okunur"); }
+                }
                 değişken k: BagKaydi = BagKaydi {ad:hedef,bolum:kimlik,kok:yanlış};
                 // Ortak VFS'deki sektör istemi ext2 için FAT verisine ulaşmaz.
                 değişken bpb: Fat32Bpb = Fat32Bpb {sektor_bayt:512,kume_sektor:0,ayrilmis:0,fat_sayisi:0,
