@@ -37,4 +37,4 @@ tur() (
     python3 "tests/qemu/dalga35_${senaryo}_kahin.py" "$w" "$@"
 )
 
-calisma_iki_tur "dalga35-$senaryo" "build/d35-$senaryo-gunluk" tur build/kemgu build/codegen "$@"
+tur build/codegen "$@"

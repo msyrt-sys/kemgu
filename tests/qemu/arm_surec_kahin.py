@@ -50,7 +50,6 @@ def dene(img, hiz, gic):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--derleyici', choices=('kemgu', 'codegen'), default='kemgu')
     parser.add_argument('--yalniz-kvm', action='store_true')
     secim = parser.parse_args()
     kvm = hizlandirici() == 'kvm'
@@ -60,6 +59,6 @@ if __name__ == '__main__':
     if kvm:
         kipler.append(('kvm', 3))
     with calisma_dizini(prefix='arm-surec-derle-') as td:
-        img=deney_derle(Path(td),'arm_surec_konuk.kem',derleyici=Path('build') / secim.derleyici)
+        img=deney_derle(Path(td),'arm_surec_konuk.kem',derleyici=Path('build/codegen'))
         for hiz,gic in kipler:
             dene(img,hiz,gic)

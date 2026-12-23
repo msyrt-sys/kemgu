@@ -10,8 +10,7 @@
 # bağımsız bir uygulamadır. Yazılan veri ayrıca QEMU kapandıktan SONRA disk
 # imajından Python ile doğrulanır (KEMGU'nun kendi okumasından bağımsız kâhin).
 #
-# İki derleyici: C (build/kemgu) ve self-host (build/codegen) ikilileri AYRI
-# QEMU örneklerine karşı koşar; ikisi de geçmeli.
+# Her aygıt kendi QEMU örneğinde koşar.
 set -u
 cd "$(dirname "$0")/.."
 EXE=""; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) EXE=".exe";; esac
@@ -43,9 +42,9 @@ case "$AYGIT" in
 esac
 
 hata=0
-for d in kemgu codegen; do
-  "build/$d$EXE" --llvm "$PROG" > "$W/$d.ll" 2> "$W/$d.err" || { echo "  🔴 $d --llvm"; head "$W/$d.err"; hata=1; continue; }
-  clang -x ir "$W/$d.ll" -x none build/kdl_runtime.o -o "$W/$d" 2> "$W/$d.cerr" || { echo "  🔴 $d link"; head "$W/$d.cerr"; hata=1; continue; }
+d=codegen
+  "build/$d$EXE" --llvm "$PROG" > "$W/$d.ll" 2> "$W/$d.err" || { echo "  🔴 $d --llvm"; head "$W/$d.err"; hata=1; exit 1; }
+  clang -x ir "$W/$d.ll" -x none build/kdl_runtime.o -o "$W/$d" 2> "$W/$d.cerr" || { echo "  🔴 $d link"; head "$W/$d.cerr"; hata=1; exit 1; }
 
   # Taze disk: sektör s, bayt j = (s*7 + j*13 + 5) & 255  (nvme_qtest.kem ile AYNI formül)
   python3 - "$W/disk.img" <<'PY'
@@ -72,7 +71,7 @@ PY
   kill "$QPID" 2>/dev/null; wait "$QPID" 2>/dev/null; QPID=""
   cat "$W/$d.out"
   if [ $rc -ne 0 ] || ! grep -qE "QTEST_[A-Z]+ OK" "$W/$d.out"; then
-    echo "  🔴 $d: rc=$rc"; cat "$W/qemu.log" | head -5; hata=1; continue
+    echo "  🔴 $d: rc=$rc"; cat "$W/qemu.log" | head -5; hata=1; exit 1
   fi
   # Bağımsız kâhin: QEMU kapandıktan sonra imajı ana makinede oku.
   if python3 - "$W/disk.img" <<'PY'
@@ -87,5 +86,5 @@ for s in list(range(0, 200)) + list(range(209, 260)):   # dokunulmayan alan
             print(f"  imaj: sektor {s} BOZULDU"); sys.exit(1)
 PY
   then echo "  ✓ $d: QEMU $AYGIT gidiş-dönüş + imaj kâhini"; else echo "  🔴 $d: imaj kâhini"; hata=1; fi
-done
-[ $hata -eq 0 ] && echo "=== qtest $AYGIT: C + self-host GEÇTİ (gerçek QEMU aygıtı) ===" || { echo "=== qtest $AYGIT: BAŞARISIZ ==="; exit 2; }
+
+[ $hata -eq 0 ] && echo "=== qtest $AYGIT: codegen GEÇTİ (gerçek QEMU aygıtı) ===" || { echo "=== qtest $AYGIT: BAŞARISIZ ==="; exit 2; }

@@ -18,4 +18,4 @@ tur() (
     python3 tests/drivers/profil_kahin.py "$mimari" "$w" "$derleyici"
 )
 
-calisma_iki_tur "profil-$mimari" "build/profil-$mimari-gunluk" tur build/kemgu build/codegen
+tur build/codegen

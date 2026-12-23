@@ -24,9 +24,7 @@ calistir_dalga36_seri_dosya:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga36_seri_dosya
 
 _calistir_dalga36_seri_dosya: $(X86_KAHIN_ON)
-	@for d in kemgu codegen; do \
-	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/uart/dalga36_seri_dosya_qemu.py build/dalga36/seri-dosya-$$d build/$$d || exit $$?; \
-	done
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/uart/dalga36_seri_dosya_qemu.py build/dalga36/seri-dosya-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: ag_acilis_imaj _ag_acilis_imaj calistir_dalga36_ag_acilis _calistir_dalga36_ag_acilis
 AG_ACILIS_CIKTI ?= build/ag_acilis
@@ -56,9 +54,7 @@ calistir_dalga36_donanim_paket:
 
 _calistir_dalga36_donanim_paket: $(X86_KAHIN_ON)
 	@mkdir -p build/dalga36
-	@for d in kemgu codegen; do \
-	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/uart/dalga36_donanim_paket.py build/dalga36/paket-$$d build/$$d || exit $$?; \
-	done
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/uart/dalga36_donanim_paket.py build/dalga36/paket-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: calistir_dalga36_masaustu_donanim _calistir_dalga36_masaustu_donanim
 calistir_dalga36_masaustu_donanim:
@@ -66,9 +62,7 @@ calistir_dalga36_masaustu_donanim:
 
 _calistir_dalga36_masaustu_donanim: $(X86_KAHIN_ON)
 	@mkdir -p build/dalga36
-	@for d in kemgu codegen; do \
-	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/uart/dalga36_masaustu_donanim.py build/dalga36/pc-$$d build/$$d || exit $$?; \
-	done
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/uart/dalga36_masaustu_donanim.py build/dalga36/pc-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: calistir_dalga36_guc _calistir_dalga36_guc
 calistir_dalga36_guc:
@@ -127,9 +121,7 @@ calistir_dalga36_rndis:
 
 _calistir_dalga36_rndis: $(X86_KAHIN_ON) $(RT)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/cdc_ncm_test.kem tests/drivers/usb/cdc_ecm_test.kem
-	@for d in kemgu codegen; do \
-	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/usb/dalga36_rndis_qemu.py build/dalga36/rndis-$$d build/$$d || exit $$?; \
-	done
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/usb/dalga36_rndis_qemu.py build/dalga36/rndis-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: ssh_kex_elf calistir_dalga36_ssh _calistir_dalga36_ssh
 SSH_KEX_CIKTI ?= build/ssh-kex
@@ -145,9 +137,7 @@ calistir_dalga36_ssh:
 
 _calistir_dalga36_ssh: $(X86_KAHIN_ON) $(RT)
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_kex_test.kem
-	@for d in kemgu codegen; do \
-	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/ag/dalga36_ssh_qemu.py build/dalga36/ssh-$$d build/$$d || exit $$?; \
-	done
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/ag/dalga36_ssh_qemu.py build/dalga36/ssh-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: calistir_dalga36_kripto _calistir_dalga36_kripto calistir_dalga36_sha512 _calistir_dalga36_sha512 \
 	calistir_dalga36_egri _calistir_dalga36_egri calistir_dalga36_egri_arm _calistir_dalga36_egri_arm \
@@ -157,39 +147,27 @@ calistir_dalga36_kripto calistir_dalga36_sha512 calistir_dalga36_egri calistir_d
 
 _calistir_dalga36_kripto: $(X86_KAHIN_ON)
 	@mkdir -p build/dalga36
-	@for d in kemgu codegen; do \
-	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/kripto-$$d build/$$d || exit $$?; \
-	done
+	@python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/kripto-codegen build/codegen$(EXE) || exit $$?
 
 _calistir_dalga36_sha512: $(X86_KAHIN_ON) calistir_stdlib_check
 	@mkdir -p build/dalga36
-	@for d in kemgu codegen; do \
-	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/sha512-$$d build/$$d --sha512-hkdf || exit $$?; \
-	done
+	@python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/sha512-codegen build/codegen$(EXE) --sha512-hkdf || exit $$?
 
 _calistir_dalga36_egri: $(X86_KAHIN_ON) calistir_stdlib_check
 	@mkdir -p build/dalga36
-	@for d in kemgu codegen; do \
-	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/egri-$$d build/$$d --egri25519 $(if $(filter 1,$(DALGA36_EGRI_UZUN)),--uzun) || exit $$?; \
-	done
+	@python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/egri-codegen build/codegen$(EXE) --egri25519 $(if $(filter 1,$(DALGA36_EGRI_UZUN)),--uzun) || exit $$?
 
 _calistir_dalga36_egri_arm: build/codegen$(EXE) calistir_kem_os_arm
 	@mkdir -p build/dalga36
-	@for d in kemgu codegen; do \
-	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/egri-arm-$$d build/$$d --egri25519 --uzun --mimari arm64 || exit $$?; \
-	done
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/egri-arm-codegen build/codegen$(EXE) --egri25519 --uzun --mimari arm64 || exit $$?
 
 _calistir_dalga36_rastgele: $(X86_KAHIN_ON) calistir_stdlib_check
 	@mkdir -p build/dalga36
-	@for d in kemgu codegen; do \
-	  PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/kripto/dalga36_rastgele_kahin.py build/dalga36/rastgele-$$d build/$$d || exit $$?; \
-	done
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/kripto/dalga36_rastgele_kahin.py build/dalga36/rastgele-codegen build/codegen$(EXE) || exit $$?
 
 _calistir_dalga36_arm: _calistir_dalga36_egri_arm
 	@mkdir -p build/dalga36
-	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
-	  python3 tests/drivers/ekran/dalga36_vt_arm_kahin.py build/dalga36/arm-vt-$$d build/$$d && \
-	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/arm-vektor-$$d build/$$d --mimari arm64 && \
-	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/arm-sha512-$$d build/$$d --mimari arm64 --sha512-hkdf && \
-	  python3 tests/drivers/kripto/dalga36_rastgele_kahin.py build/dalga36/arm-rng-$$d build/$$d --arm64 || exit $$?; \
-	done
+	@export PYTHONDONTWRITEBYTECODE=1; python3 tests/drivers/ekran/dalga36_vt_arm_kahin.py build/dalga36/arm-vt-codegen build/codegen$(EXE) && \
+	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/arm-vektor-codegen build/codegen$(EXE) --mimari arm64 && \
+	  python3 tests/drivers/kripto/dalga36_kripto_kahin.py build/dalga36/arm-sha512-codegen build/codegen$(EXE) --mimari arm64 --sha512-hkdf && \
+	  python3 tests/drivers/kripto/dalga36_rastgele_kahin.py build/dalga36/arm-rng-codegen build/codegen$(EXE) --arm64 || exit $$?

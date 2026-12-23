@@ -17,4 +17,4 @@ tur() (
     python3 tests/qemu/omur_kahin.py "$w" "$@"
 )
 
-calisma_iki_tur omur build/d26-omur-gunluk tur build/kemgu build/codegen "$@"
+tur build/codegen "$@"

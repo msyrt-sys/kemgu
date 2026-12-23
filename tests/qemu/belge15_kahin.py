@@ -1,8 +1,8 @@
 """Kitaptaki KEMGU kodunu çıkarır, çalıştırır; yardım tablosunu konukla karşılaştırır."""
+from surec_elf import CODEGEN
 from concurrent.futures import ThreadPoolExecutor
 import argparse
 import html
-import os
 import re
 import subprocess
 from pathlib import Path
@@ -31,7 +31,7 @@ def kos(w):
             p.write_text(kaynak+'\n',encoding='utf-8')
         elf=w/(ad+'.elf')
         subprocess.run(['python3','tests/qemu/surec_elf.py',elf,'--kaynak',p,'--derleyici',
-                        os.environ['SUREC_KAHIN_DERLEYICI']],check=True)
+                        CODEGEN],check=True)
         programlar[elf.name]=elf.read_bytes()
     usb,nvme,sata=imajlar(w,programlar,dosyalar=RENK_DOSYALARI)
     es=EthernetEs()

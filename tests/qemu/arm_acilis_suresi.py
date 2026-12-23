@@ -18,18 +18,18 @@ def main():
         p.error('tekrar ve süre sınırı pozitif olmalı')
     with calisma_dizini(prefix='arm-acilis-') as dizin:
         w = Path(dizin)
-        for d in ('kemgu', 'codegen'):
-            imaj = derle(w/d, Path('build')/d, Path('build/kem_os_comb.kem'))
-            sureler = []
-            for i in range(a.tekrar):
-                with kabuk_ac(w/f'{d}-{i}', imaj) as (c, q, sure):
-                    assert c.seri.read_bytes().count(ISTEM) == 1
-                    assert q.call('query-status')['running']
-                    sureler.append(sure)
-            sonuc = median(sureler)
-            print(f'ARM ACILIS {d} ms {[round(s,1) for s in sureler]} medyan={sonuc:.1f}', flush=True)
-            if a.azami_ms is not None:
-                assert sonuc <= a.azami_ms, (d, sonuc, a.azami_ms)
+        d = 'codegen'
+        imaj = derle(w/d, Path('build')/d, Path('build/kem_os_comb.kem'))
+        sureler = []
+        for i in range(a.tekrar):
+            with kabuk_ac(w/f'{d}-{i}', imaj) as (c, q, sure):
+                assert c.seri.read_bytes().count(ISTEM) == 1
+                assert q.call('query-status')['running']
+                sureler.append(sure)
+        sonuc = median(sureler)
+        print(f'ARM ACILIS {d} ms {[round(s,1) for s in sureler]} medyan={sonuc:.1f}', flush=True)
+        if a.azami_ms is not None:
+            assert sonuc <= a.azami_ms, (d, sonuc, a.azami_ms)
 
 
 if __name__ == '__main__':

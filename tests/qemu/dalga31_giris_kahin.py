@@ -1,6 +1,6 @@
 """QEMU klavyesinden giriş ve süreç ortamından kalıtılan kimlik."""
+from surec_elf import CODEGEN
 from hashlib import sha256
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -15,7 +15,7 @@ def kos(w):
     elf = w / 'ortamden.elf'
     subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', str(elf),
                     '--kaynak', 'test/kullanici/ortamden.kem',
-                    '--derleyici', os.environ['SUREC_KAHIN_DERLEYICI']], check=True)
+                    '--derleyici', CODEGEN], check=True)
     tuz = b'0123456789abcdef0123456789abcdef'
     dogru = b'yerelparola'
     kayit = b'ada:1000:42:/ev:' + tuz + b':' + sha256(tuz + dogru).hexdigest().encode() + b'\n'

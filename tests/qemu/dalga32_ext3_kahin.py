@@ -10,7 +10,7 @@ import sys
 from boru_kahin import BoruConsole
 from dalga12_imaj import DATA, FAT_LEN, gpt
 from dalga12_kahin import boot
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -38,7 +38,7 @@ def fikstur(w):
         (w/ad).write_bytes(eski)
         debug(kirli,'-w','-R',f'write {w/ad} /{ad}')
     elf=w/'izin.elf'
-    derle(Path(os.environ.get('SUREC_KAHIN_DERLEYICI','build/kemgu')),Path('test/kullanici/izin.kem'),elf)
+    derle(Path(CODEGEN),Path('test/kullanici/izin.kem'),elf)
     debug(kirli,'-w','-R',f'write {elf} /izin.elf')
     program=elf.read_bytes()
     assert program.count(b'IZIN ELF\0')==1

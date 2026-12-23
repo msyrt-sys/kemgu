@@ -1,5 +1,6 @@
 """Masaüstü terminalini renk, seçim, pano ve kaydırma için gerçek GOP ile ölç."""
 
+from surec_elf import CODEGEN
 import os
 from pathlib import Path
 import shutil
@@ -27,7 +28,7 @@ def satiri_bul(c, metin, renk=bytes.fromhex('e6eef5'), sonra=0, *, pencere=(192,
 
 
 def kos(w):
-    derleyici = os.environ['SUREC_KAHIN_DERLEYICI']
+    derleyici = CODEGEN
     masa = w / 'masaustu.elf'
     tarih = w / 'tarih.elf'
     kaynak = w / 'tarih.kem'

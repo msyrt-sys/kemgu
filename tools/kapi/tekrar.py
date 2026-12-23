@@ -1,4 +1,5 @@
 """Derleyici dışında kalan make çağrılarını, çokluklarıyla birlikte kaydet."""
+import ast
 import re
 from collections import Counter
 from pathlib import Path
@@ -8,17 +9,14 @@ from make_tarifleri import tarifleri_ayir, veritabani_oku
 KOK = Path(__file__).resolve().parents[2]
 TABLO = KOK / 'docs/drivers/codex83_tekrar.tsv'
 BETIK = re.compile(r'\b(?:tests?|otomasyon)/[\w./-]+\.(?:sh|py)\b')
-CIFT = re.compile(r"""['"](?:build/)?(kemgu|codegen)['"],\s*['"](?:build/)?(codegen|kemgu)['"]|kemgu\S* (?:build/)?codegen""")
+# İkinci derleyici döngüsünün geri gelmesi sayımı sessizce değiştirmesin.
+CIFT = re.compile(r"""for \w+ in [^;\n]*kemgu[^;\n]*codegen|calisma_iki_tur\b|\w+_DERLEYICILER\b""")
 IKIZ = re.compile(r'(?<=_bolum)_(?:c|self)\b|(?<=_bolum)_(?:c|self)(?=_)|'
                   r'(?<=_verim)_(?:c|self)(?=_)|(?<=_saglamlik)_(?:c|self)(?=_)|'
                   r'(?<=_rtc)_(?:c|self)(?=_)|(?<=_irq)_(?:c|self)$|(?<=_karma)_(?:c|self)$|'
                   r'(?<=41-uzun)-(?:c|self)$|(?<=41-bosta)-(?:c|self)$')
-ORTAM = re.compile(r'(?:SUREC_DERLEYICILER|NIC_DERLEYICILER|UEFI_DERLEYICI)=\S+ ')
+ORTAM = re.compile(r'UEFI_DERLEYICI=build/codegen ')
 DONGU = re.compile(r'for (\w+) in ([^;]+); do ')
-
-
-def hedef(ad):
-    return IKIZ.sub('', ad).replace('apic_bolum', 'apic')
 
 
 def ac(satir):
@@ -26,34 +24,48 @@ def ac(satir):
     m = DONGU.search(satir)
     if m:
         for deger in m[2].split():
-            if deger != 'kemgu':
-                yield from ac((satir[:m.start()] + satir[m.end():]).replace('$$'+m[1], deger))
+            kalan = satir[:m.start()] + satir[m.end():]
+            kalan = kalan.replace('$$'+'{'+m[1]+'}', deger)
+            yield from ac(kalan.replace('$$'+m[1], deger))
         return
     for es in BETIK.finditer(satir):
         yol = es[0]
         if yol == 'otomasyon/chatgpt/dogrula.sh':
             continue
         on, son = satir[:es.start()], satir[es.end():]
-        ortam = ' '.join(x for x in on.split() if '=' in x and x[0].isupper() and not x.startswith('KEMGU=build/kemgu'))
+        ortam = ' '.join(x for x in on.split() if '=' in x and x[0].isupper())
         arg = re.split(r'\s*(?:[;|]|&&)', son)[0]
-        arg = re.sub(r'\bbuild/(?:kemgu|codegen)(?:\.exe)?\b', '', arg).replace('-self.jsonl', '.jsonl').replace('-c.jsonl', '.jsonl').replace('--iki-derleyici', '')
+        arg = re.sub(r'\bbuild/codegen\b', '', arg)
         yield yol, ' '.join((ortam + ' ' + arg.replace('"', '')).split()) or 'varsayılan'
 
 
-def cift_mi(yol):
-    p = KOK / yol
-    if not p.is_file():
-        return False
-    s = p.read_text(encoding='utf-8')
-    return (CIFT.search(s) or ('$KEMGU' in s and '$CODEGEN' in s and 'check_kapisi' not in yol)
-            or yol.endswith('kabul78_arm.py'))
+def boyutlar(ad, yol, arg):
+    # Bu üç çiftte eski ikili adı, başka bir girdiyi de seçiyordu.
+    if ad not in ('calistir_x86_bolum_kesinti', '_dalga41-guc-kes', 'calistir_arm_kabul_prova'):
+        yield arg
+        return
+    agac = ast.parse((KOK / yol).read_text(encoding='utf-8'))
+    for dongu in ast.walk(agac):
+        if not isinstance(dongu, ast.For):
+            continue
+        if ad == 'calistir_arm_kabul_prova':
+            if isinstance(dongu.target, ast.Tuple) and ast.unparse(dongu.target) == '(ad, imaj)':
+                for cift in dongu.iter.elts:
+                    yield arg + ' imaj=' + ast.literal_eval(cift.elts[0])
+        elif isinstance(dongu.target, ast.Name) and dongu.target.id == 'tohum':
+            for tohum in ast.literal_eval(dongu.iter):
+                yield f'{arg} tohum={tohum}'
 
 
-def oku(makefile, eski=False):
+def oku(makefile):
     veri = veritabani_oku(KOK, makefile, 'tests/drivers/Makefile.drivers')
     tarifler = tarifleri_ayir(veri)
     yerel = re.findall(r'^([\w-]+): (\w+) := (.*)$', veri, re.M)
-    bilinen = {} if eski else {(ad, yol): yer for ad, yol, yer, _, _ in satirlar()}
+    bilinen = {(ad, yol): yer for ad, yol, yer, _, _ in satirlar()}
+    for yol in sorted({y for _, y in bilinen}):
+        metin = (KOK / yol).read_text(encoding='utf-8')
+        if CIFT.search(metin):
+            raise ValueError(f'{yol}: yinelenen derleyici turu')
     sonuc = Counter()
     for ad, tarif in tarifler.items():
         if not tarif.komut:
@@ -64,28 +76,15 @@ def oku(makefile, eski=False):
                 komut = komut.replace('$('+degisken+')', deger)
         for satir in komut.splitlines():
             satir = ' '.join(satir.strip().lstrip('@').split())
-            if 'SUREC_DERLEYICILER=' in satir and not IKIZ.search(ad):
-                continue
-            if ad in ('calistir_arm_smp_surec', 'calistir_arm_fat32', 'test-dalga64', 'yuk-taramasi'):
-                continue
+            if IKIZ.search(ad) or CIFT.search(satir):
+                raise ValueError(f'{ad}: ikiz hedef veya derleyici döngüsü')
             satir = satir.replace('$(subst _dalga42-,,$@)', ad.removeprefix('_dalga42-'))
             satir = satir.replace('$(if $(filter calistir_x86_masaustu_dayanim_uzun,$@),uzun,kisa)', ad.split('_')[-1])
             for yol, arg in ac(ORTAM.sub('', satir)):
-                if eski:
-                    if IKIZ.search(ad):
-                        yer = 'ikiz hedef'
-                    elif 'kemgu codegen' in satir or 'dalga52_duzenle.py' in satir:
-                        yer = 'make döngüsü'
-                    elif cift_mi(yol):
-                        yer = 'ortam' if 'DERLEYICILER' in (KOK/yol).read_text(encoding='utf-8') else 'betik döngüsü'
-                    else:
-                        continue
-                else:
-                    yer = bilinen.get((ad, yol))
-                    if not yer:
-                        continue
-                sonuc[hedef(ad), yol, yer, arg] += (
-                    2 if eski and yer != 'ikiz hedef' and not ('dalga52_duzenle.py' in satir and 'kemgu codegen' not in satir) else 1)
+                yer = bilinen.get((ad, yol))
+                if yer:
+                    for girdi in boyutlar(ad, yol, arg):
+                        sonuc[ad, yol, yer, girdi] += 1
     return sonuc
 
 
@@ -96,5 +95,21 @@ def satirlar():
 
 def envanter(makefile):
     print('hedef\tbetik\tderleyici boyutu\töteki boyutlar (make girdisi)\tçağrı')
-    for satir, n in sorted(oku(makefile, True).items()):
+    for satir, n in sorted(oku(makefile).items()):
         print(*satir, n, sep='\t')
+
+
+def denetle(makefile):
+    # Tohum ve imaj yolları ayrı girdilerdi. Yalnız özdeş çiftleri böl.
+    once = Counter()
+    for ad, yol, yer, arg, sayi in satirlar():
+        bolen = 1 if yer.endswith(' + ayrı girdi') else 2
+        if int(sayi) % bolen:
+            raise ValueError(f'{ad}: derleyici çifti eksik')
+        once[ad, yol, yer, arg] += int(sayi) // bolen
+    sonra = oku(makefile)
+    for ad, fark in (('Eksik', once - sonra), ('Fazla', sonra - once)):
+        for kayit, n in sorted(fark.items()):
+            print(f'{ad} ({n}): {kayit}')
+    print(f'{len(sonra)} çağrı kalıbı, {sum(sonra.values())} giriş')
+    return once == sonra

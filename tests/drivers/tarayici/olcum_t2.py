@@ -44,5 +44,5 @@ def olc(w, der):
 if __name__ == '__main__':
     print('Beklenen sayılar', BEKLE)
     with TemporaryDirectory(dir='build') as dizin:
-        for derleyici in ('kemgu', 'codegen'):
-            olc(Path(dizin), derleyici)
+        derleyici = 'codegen'
+        olc(Path(dizin), derleyici)

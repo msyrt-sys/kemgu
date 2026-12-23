@@ -1,5 +1,4 @@
 """İkinci ARM çekirdeğini aynı CAT kaynağından ve EL0 bölüm sözleşmesiyle üretir."""
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import shutil
 import subprocess
@@ -71,20 +70,10 @@ def takim(w):
             sade(Path(ilk), cekirdek)
             oturum(Path(ikinci), cekirdek, None)
 
-    # İki derleyicinin dosyaları ve QEMU süreçleri bağımsızdır.
-    # Bellek tablosundaki iki konuk sınırını aşmadan iki diziyi örtüştür.
-    def konuk(derleyici):
-        bas = monotonic()
-        subprocess.run([sys.executable, "tests/qemu/dalga52_arm_token.py", derleyici], check=True)
-        subprocess.run([sys.executable, "tests/qemu/dalga53_arm_llvm.py", derleyici, "--ir"], check=True)
-
-        return monotonic()-bas
-
     bas = monotonic()
-    with ThreadPoolExecutor(max_workers=2) as havuz:
-        isler = [havuz.submit(konuk, d) for d in ("build/kemgu", "build/codegen")]
-        sureler = [round(islem.result(), 2) for islem in isler]
-    print(f'ARM token ve LLVM kemgu/codegen {sureler} sn, birlikte {monotonic()-bas:.2f} sn')
+    for betik, ek in (('dalga52_arm_token', []), ('dalga53_arm_llvm', ['--ir'])):
+        subprocess.run([sys.executable, f'tests/qemu/{betik}.py', 'build/codegen', *ek], check=True)
+    print(f'ARM token ve LLVM codegen {monotonic()-bas:.2f} sn')
 
 
 if __name__=='__main__':

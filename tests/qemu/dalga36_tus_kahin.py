@@ -1,5 +1,6 @@
 """Fiziksel QEMU tuşlarını terminal çocuğunun bayt ızgarasıyla eşleştir."""
 
+from surec_elf import CODEGEN
 import os
 from pathlib import Path
 import shutil
@@ -54,7 +55,7 @@ def kos(w, klavye, uygulamalar):
 if __name__ == '__main__':
     w = Path(sys.argv[1]).resolve()
     assert sum(len(baytlar) for _, baytlar in GRUPLAR) == 112
-    derleyici = os.environ['SUREC_KAHIN_DERLEYICI']
+    derleyici = CODEGEN
     konuk = w / 'tusden.kem'
     shutil.copyfile('tests/drivers/ekran/dalga36_tus_konuk.kem.in', konuk)
     elfler = {'masaustu.elf': os.environ.get('DALGA36_TERMINAL_KAYNAK', 'test/kullanici/masaustu.kem'),

@@ -1,5 +1,4 @@
 """Aynı kabul betiğini PXE ve yalıtılmış QEMU kullanıcı ağıyla çalıştır."""
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from io import StringIO
 from unittest.mock import patch
@@ -95,7 +94,6 @@ def deney(w, c):
 
 
 if __name__ == '__main__':
-    with TemporaryDirectory(dir='build', prefix='kabul78-') as td, ThreadPoolExecutor(2) as havuz:
-        isler = [havuz.submit(deney, Path(td).resolve()/c, c) for c in ('kemgu','codegen')]
-        for islem in isler:
-            islem.result()
+    with TemporaryDirectory(dir='build', prefix='kabul78-') as td:
+        c = 'codegen'
+        deney(Path(td).resolve()/c, c)

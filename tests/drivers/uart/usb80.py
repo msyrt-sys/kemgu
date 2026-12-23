@@ -1,5 +1,4 @@
 """İki gerçek QEMU HID aygıtı. PORTSC yalnız yerel qtest soketinden sürülür."""
-from concurrent.futures import ThreadPoolExecutor
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -139,8 +138,7 @@ def dene(w, c, n):
 
 if __name__ == '__main__':
     t = monotonic()
-    with TemporaryDirectory(dir='build', prefix='hid80-') as d, ThreadPoolExecutor(2) as havuz:
-        isler = [havuz.submit(dene, Path(d).resolve()/c, c, 100) for c in ('codegen', 'kemgu')]
-        for islem in isler:
-            islem.result()
+    with TemporaryDirectory(dir='build', prefix='hid80-') as d:
+        c = 'codegen'
+        dene(Path(d).resolve()/c, c, 100)
     print('USB SURE', round(monotonic()-t, 2))

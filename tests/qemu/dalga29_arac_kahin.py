@@ -8,7 +8,7 @@ from ag_arac_kahin import komut
 from boru_kahin import BoruConsole
 from dalga12_fat import Fat
 from dalga12_kahin import boot, wait_for
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -80,7 +80,7 @@ def kos(w, senaryo):
         olumsuz = ('ara -z alpha ara.txt', b'HATA ara')
     for ad in adlar:
         elf = w / (ad + '.elf')
-        derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici') / (ad + '.kem'), elf)
+        derle(CODEGEN, Path('test/kullanici') / (ad + '.kem'), elf)
         programlar[elf.name] = elf.read_bytes()
 
     for ad, veri in girdiler.items():

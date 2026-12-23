@@ -27,8 +27,4 @@ tur() (
 )
 
 mkdir -p build/dalga43
-if (( $# == 1 )); then
-    tur "$1"
-else
-    calisma_iki_tur dalga43-yuk build/dalga43/gunluk tur build/kemgu build/codegen
-fi
+tur build/codegen

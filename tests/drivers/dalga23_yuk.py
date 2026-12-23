@@ -21,7 +21,7 @@ from make_tarifleri import onkosul_agaci, tarifleri_oku
 ACILIS = "calistir_bm_x86_acilis_suresi"
 GRUPLAR = (
     (
-        "calistir_bm_x86_ag_l3", "calistir_bm_x86_tcp_verim_self_olcekli",
+        "calistir_bm_x86_ag_l3", "calistir_bm_x86_tcp_verim_olcekli",
         "calistir_bm_x86_tcp_kayip", "calistir_bm_x86_ag_parca",
         "calistir_bm_x86_tcp_temel", "calistir_bm_x86_nic_matris",
     ),
@@ -73,8 +73,6 @@ def olc(cikti, kapi, tur, sinir, isciler, dur, derleyici=""):
     son_ek = f".{derleyici}" if derleyici else ""
     gunluk = cikti / f"{kapi}.{tur}{son_ek}.log"
     ortam = dict(os.environ)
-    if derleyici:
-        ortam["SUREC_DERLEYICILER"] = f"build/{derleyici}"
     eszaman = "none" if derleyici else "target"
     komut = ["timeout", "-k", f"{SURE_DOLUNCA}s", f"{sinir}s", "make", "-j2",
              f"--output-sync={eszaman}", kapi]
@@ -143,7 +141,7 @@ def main(kapi_gruplari=GRUPLAR):
     butceler = butce_oku(k for grup in gruplar for k in grup)
     acilis = args.kapi in (None, ACILIS)
     grup_sureleri = [len(TUR) * sum(butceler[k] + SURE_DOLUNCA for k in grup) for grup in gruplar]
-    acilis_suresi = len(TUR) * 2 * (ACILIS_SINIR + SURE_DOLUNCA) if acilis else 0
+    acilis_suresi = len(TUR) * (ACILIS_SINIR + SURE_DOLUNCA) if acilis else 0
     ust_sinir = max(grup_sureleri, default=0) + acilis_suresi
     if ust_sinir > TOPLAM_SINIR:
         ayrac.error(f"tarama bütçesi {ust_sinir} sn > {TOPLAM_SINIR} sn")
@@ -167,9 +165,9 @@ def main(kapi_gruplari=GRUPLAR):
     if acilis:
         dur.clear()
         for tur in TUR:
-            for derleyici in ("kemgu", "codegen"):
-                with yuk() as isciler:
-                    kodlar.append(olc(args.cikti, ACILIS, tur, ACILIS_SINIR, isciler, dur, derleyici))
+            derleyici = "codegen"
+            with yuk() as isciler:
+                kodlar.append(olc(args.cikti, ACILIS, tur, ACILIS_SINIR, isciler, dur, derleyici))
     return int(any(kodlar))
 
 

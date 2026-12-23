@@ -89,7 +89,6 @@ def kos(w, img, dosya, turlar, port, tamamlanan):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--derleyici', choices=('kemgu', 'codegen'))
     p.add_argument('--is-yuku', choices=('surec', 'dosya', 'tcp'), default='surec')
     p.add_argument('--turlar', type=int, default=1000)
     a = p.parse_args()
@@ -99,12 +98,12 @@ if __name__ == '__main__':
     secim = 'doğru' if dosya else 'yanlış'
     with calisma_dizini(prefix='arm-omur-') as tmp:
         w = Path(tmp)
-        for ad in (a.derleyici,) if a.derleyici else ('kemgu', 'codegen'):
-            kok = w/ad
-            kok.mkdir()
-            with es_ac(a.is_yuku == 'tcp') as (port, tamamlanan):
-                yapilandirma = (f'sabit AO_DOSYA: mantıksal = {secim};\n'
-                                 f'sabit AO_TUR: tam64 = {a.turlar};\n'
-                                 f'sabit AO_TCP_PORT: tam32 = {port};')
-                img = deney_derle(kok, 'arm_omur_konuk.kem', yapilandirma, derleyici=Path('build')/ad)
-                kos(kok/'qemu-run', img, dosya, a.turlar, port, tamamlanan)
+        ad = 'codegen'
+        kok = w/ad
+        kok.mkdir()
+        with es_ac(a.is_yuku == 'tcp') as (port, tamamlanan):
+            yapilandirma = (f'sabit AO_DOSYA: mantıksal = {secim};\n'
+                             f'sabit AO_TUR: tam64 = {a.turlar};\n'
+                             f'sabit AO_TCP_PORT: tam32 = {port};')
+            img = deney_derle(kok, 'arm_omur_konuk.kem', yapilandirma, derleyici=Path('build')/ad)
+            kos(kok/'qemu-run', img, dosya, a.turlar, port, tamamlanan)

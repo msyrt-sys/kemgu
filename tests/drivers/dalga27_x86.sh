@@ -51,4 +51,4 @@ KEM
     esac
 )
 
-calisma_iki_tur "dalga27-$senaryo" "build/dalga27-$senaryo-gunluk" tur build/kemgu build/codegen
+tur build/codegen

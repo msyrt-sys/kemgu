@@ -20,4 +20,4 @@ tur() (
     python3 -B tests/qemu/dalga47_dayanik.py "$w" "$derleyici" "$@" > "$w/sonuc.log" 2>&1
 )
 
-calisma_iki_tur dalga47-dayanik "$olcum_koku/tur-gunluk" tur build/kemgu build/codegen "$@"
+tur build/codegen "$@"

@@ -22,10 +22,7 @@
 #   calismadan da dusuk RSS verir (D-506'da rc=127 ile 0.00 sn olculmustu).
 # ============================================================================
 set -u
-: "${EXE=$(test -x build/kemgu.exe && echo .exe)}"
-KEMGU="${KEMGU:-build/kemgu${EXE}}"
-[ -x "$KEMGU" ] || KEMGU="build/kemgu"
-[ -x "$KEMGU" ] || { echo "🔴 HATA: kemgu ikilisi YOK ($KEMGU) — kapı KOŞMADI"; exit 1; }
+: "${EXE=$(test -x build/codegen.exe && echo .exe)}"
 CODEGEN="${CODEGEN:-build/codegen${EXE}}"
 [ -x "$CODEGEN" ] || CODEGEN="build/codegen"
 [ -x "$CODEGEN" ] || { echo "🔴 HATA: codegen ikilisi YOK ($CODEGEN) — kapı KOŞMADI"; exit 1; }
@@ -64,37 +61,37 @@ TMP=$(calisma_ac build/perfbellek) || exit 1
 calisma_izle "$TMP"
 hata=0; olculen=0
 
-for c in "$KEMGU:C" "$CODEGEN:SELF"; do
-    bin="${c%%:*}"; et="${c##*:}"
-    for b in bench1 bench2; do
-        f="test/perf/$b.kem"
-        [ -f "$f" ] || { echo "  🔴 $f YOK — kapı boşa koşamaz"; hata=1; continue; }
-        if ! "$bin" --llvm "$f" > "$TMP/p.ll" 2>/dev/null; then
-            echo "  🔴 $et $b: IR üretilemedi"; hata=1; continue
-        fi
-        if ! clang -O2 -x ir "$TMP/p.ll" -x none "$RT" -o "$TMP/p_$b" 2>/dev/null; then
-            echo "  🔴 $et $b: LINK-RED"; hata=1; continue
-        fi
-        # %M = zirve RSS (KB). Program exit 42 dondurdugu icin `time` stderr'e
-        # bir uyari satiri da basar -> SON satiri al.
-        cikti=$(/usr/bin/time -f "%M" "$TMP/p_$b" 2>&1 >/dev/null)
-        rc=$?
-        kb=$(printf '%s\n' "$cikti" | tail -1)
-        olculen=$((olculen+1))
-        if [ "$rc" -ne 42 ]; then
-            echo "  🔴 $et $b: exit=$rc (beklenen 42 — program çalışmadıysa RSS anlamsızdır)"
-            hata=1; continue
-        fi
-        case "$kb" in ''|*[!0-9]*) echo "  🔴 $et $b: RSS okunamadı ('$kb')"; hata=1; continue;; esac
-        if [ "$kb" -gt "$ESIK_KB" ]; then
-            echo "  🔴 $et $b: zirve RSS ${kb} KB > eşik ${ESIK_KB} KB"
-            echo "     → D-506'nın ρ_yerel yönlendirmesi düşmüş olabilir (ρ_caller'da"
-            echo "       bench2 19968 KB ölçülmüştü). 'bolge_operand' kapısını da koştur:"
-            echo "       o IR'daki ρ SINIFINI ölçer, bu kapı GERÇEK belleği."
-            hata=1
-        fi
-    done
+et=codegen
+bin="$CODEGEN"
+for b in bench1 bench2; do
+    f="test/perf/$b.kem"
+    [ -f "$f" ] || { echo "  🔴 $f YOK — kapı boşa koşamaz"; hata=1; continue; }
+    if ! "$bin" --llvm "$f" > "$TMP/p.ll" 2>/dev/null; then
+        echo "  🔴 $et $b: IR üretilemedi"; hata=1; continue
+    fi
+    if ! clang -O2 -x ir "$TMP/p.ll" -x none "$RT" -o "$TMP/p_$b" 2>/dev/null; then
+        echo "  🔴 $et $b: LINK-RED"; hata=1; continue
+    fi
+    # %M = zirve RSS (KB). Program exit 42 dondurdugu icin `time` stderr'e
+    # bir uyari satiri da basar -> SON satiri al.
+    cikti=$(/usr/bin/time -f "%M" "$TMP/p_$b" 2>&1 >/dev/null)
+    rc=$?
+    kb=$(printf '%s\n' "$cikti" | tail -1)
+    olculen=$((olculen+1))
+    if [ "$rc" -ne 42 ]; then
+        echo "  🔴 $et $b: exit=$rc (beklenen 42 — program çalışmadıysa RSS anlamsızdır)"
+        hata=1; continue
+    fi
+    case "$kb" in ''|*[!0-9]*) echo "  🔴 $et $b: RSS okunamadı ('$kb')"; hata=1; continue;; esac
+    if [ "$kb" -gt "$ESIK_KB" ]; then
+        echo "  🔴 $et $b: zirve RSS ${kb} KB > eşik ${ESIK_KB} KB"
+        echo "     → D-506'nın ρ_yerel yönlendirmesi düşmüş olabilir (ρ_caller'da"
+        echo "       bench2 19968 KB ölçülmüştü). 'bolge_operand' kapısını da koştur:"
+        echo "       o IR'daki ρ SINIFINI ölçer, bu kapı GERÇEK belleği."
+        hata=1
+    fi
 done
+
 
 if [ "$olculen" -eq 0 ]; then
     echo "🔴 HATA: hiç ölçüm yapılmadı — kapı boşa koştu"; exit 1
@@ -102,4 +99,4 @@ fi
 if [ "$hata" -ne 0 ]; then
     echo "=== perf bellek kapısı: BAŞARISIZ ($olculen ölçüm) ==="; exit 1
 fi
-echo "=== perf zirve bellek (eşik ${ESIK_KB} KB): $olculen ölçüm (C + SELF) ==="
+echo "=== perf zirve bellek (eşik ${ESIK_KB} KB): $olculen ölçüm ==="

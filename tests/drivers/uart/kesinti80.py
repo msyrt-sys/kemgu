@@ -148,13 +148,19 @@ def kos(w, c, adet):
     prova = w/'sira.img'
     shutil.copyfile(p, prova)
     n = sira(w, prova, l, r)
-    rng = Random(80 if c == 'kemgu' else 81)
+    # İki eski örneklem de aynı FLUSH sırasına uygulanır.
+    for tohum in (80, 81):
+        ornekle(w, p, l, r, n, adet, tohum)
+
+
+def ornekle(w, p, l, r, n, adet, tohum):
+    rng = Random(tohum)
     noktalar = [rng.randint(1, n) for _ in range(adet)]
     with ThreadPoolExecutor(2) as havuz:
         isler = [havuz.submit(kes, w, p, l, r, i, f'kes{j:03d}') for j, i in enumerate(noktalar)]
         say = sum(islem.result() for islem in isler)
     assert 0 < say < adet, noktalar
-    print('KESINTI OK', c, adet, 'yayın öncesi', adet-say, 'sonrası', say, 'farklı konum', len(set(noktalar)), flush=True)
+    print('KESINTI OK', tohum, adet, 'yayın öncesi', adet-say, 'sonrası', say, 'farklı konum', len(set(noktalar)), flush=True)
 
 
 if __name__ == '__main__':
@@ -162,9 +168,6 @@ if __name__ == '__main__':
     p.add_argument('--uzun', action='store_true')
     a = p.parse_args()
     bas = monotonic()
-    with TemporaryDirectory(dir='build', prefix='kes80-') as td, ThreadPoolExecutor(2) as havuz:
-        isler = [havuz.submit(kos, Path(td).resolve()/c, c, 100 if a.uzun else 10)
-                 for c in ('kemgu', 'codegen')]
-        for islem in isler:
-            islem.result()
+    with TemporaryDirectory(dir='build', prefix='kes80-') as td:
+        kos(Path(td).resolve()/'codegen', 'codegen', 100 if a.uzun else 10)
     print('KESINTI SURE', round(monotonic()-bas, 2))

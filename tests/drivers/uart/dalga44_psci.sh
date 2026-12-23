@@ -15,8 +15,7 @@ eski = "kas_psci_yontem(kdtb_adres())"
 assert kod.count(eski) == 1
 Path(sys.argv[1]).write_text(kod.replace(eski, "kas_psci_yontem(0)"), encoding="utf-8")
 PY
-for d in kemgu codegen; do
-    python3 -B tests/drivers/uart/dalga44_psci_qemu.py "$kok/$d" "build/$d"
-    python3 -B tests/drivers/uart/dalga44_psci_qemu.py "$kok/$d-yok" "build/$d" \
-        --kaynak "$kok/psci-yok.kem" --psci-yok
-done
+d=codegen
+python3 -B tests/drivers/uart/dalga44_psci_qemu.py "$kok/$d" "build/$d"
+python3 -B tests/drivers/uart/dalga44_psci_qemu.py "$kok/$d-yok" "build/$d" \
+    --kaynak "$kok/psci-yok.kem" --psci-yok

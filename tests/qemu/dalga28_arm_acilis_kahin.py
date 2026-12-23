@@ -69,24 +69,23 @@ def main():
     p.add_argument('--tekrar',type=int,default=5)
     p.add_argument('--kaynak',type=Path,default=Path('build/kem_os_comb.kem'))
     p.add_argument('--once',type=Path)
-    p.add_argument('--sadece', choices=('kemgu', 'codegen'))
     p.add_argument('--azami-konuk-ms',type=float)
     a = p.parse_args()
     if a.tekrar<1 or (a.azami_konuk_ms is not None and a.azami_konuk_ms<=0):
         p.error('tekrar ve süre sınırı pozitif olmalı')
     with calisma_dizini(prefix='d28-arm-acilis-') as td:
         w = Path(td)
-        for ad in ((a.sadece,) if a.sadece else ('kemgu', 'codegen')):
-            d = Path('build')/ad
-            e = w/ad
-            e.mkdir()
-            if a.once:
-                once = tur(e/'once',a.once,d,a.tekrar)
-            sonuc = tur(e/'son',a.kaynak,d,a.tekrar)
-            if a.once:
-                assert sonuc+10<once,(once,sonuc)
-            if a.azami_konuk_ms is not None:
-                assert sonuc<=a.azami_konuk_ms,(ad,sonuc,a.azami_konuk_ms)
+        ad = 'codegen'
+        d = Path('build')/ad
+        e = w/ad
+        e.mkdir()
+        if a.once:
+            once = tur(e/'once',a.once,d,a.tekrar)
+        sonuc = tur(e/'son',a.kaynak,d,a.tekrar)
+        if a.once:
+            assert sonuc+10<once,(once,sonuc)
+        if a.azami_konuk_ms is not None:
+            assert sonuc<=a.azami_konuk_ms,(ad,sonuc,a.azami_konuk_ms)
 
 
 if __name__=='__main__':

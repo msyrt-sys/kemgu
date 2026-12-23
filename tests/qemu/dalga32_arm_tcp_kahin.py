@@ -263,14 +263,14 @@ def kos(w, imaj):
 if __name__=='__main__':
     with calisma_dizini(prefix='d32-arm-tcp-') as td:
         hatalar=[]
-        for ad in ('kemgu','codegen'):
-            w=Path(td)/ad
-            try:
-                imaj=derle(w/'derle',Path('build')/ad,Path('build/kem_os_comb.kem'))
-                kos(w,imaj)
-                print(f'ARM TCP {ad} rc=0',flush=True)
-            except Exception as e:
-                hatalar.append((ad,repr(e)))
-                print(f'ARM TCP {ad} rc=1: {e!r}',flush=True)
-                print_exc()
+        ad = 'codegen'
+        w=Path(td)/ad
+        try:
+            imaj=derle(w/'derle',Path('build')/ad,Path('build/kem_os_comb.kem'))
+            kos(w,imaj)
+            print(f'ARM TCP {ad} rc=0',flush=True)
+        except Exception as e:
+            hatalar.append((ad,repr(e)))
+            print(f'ARM TCP {ad} rc=1: {e!r}',flush=True)
+            print_exc()
         assert not hatalar,hatalar

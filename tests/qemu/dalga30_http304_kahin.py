@@ -3,19 +3,18 @@ from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from http.client import HTTPConnection
 from pathlib import Path
-import os
 import re
 import sys
 
 from ag_http_kahin import HttpKonsol
 from dalga12_kahin import boot, wait_for
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
 def kos(w):
     elf = w / 'sunucu.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], 'test/kullanici/sunucu.kem', elf)
+    derle(CODEGEN, 'test/kullanici/sunucu.kem', elf)
     veri = b'yeni statik veri\n'
     u, n, s = imajlar(w, {'sunucu.elf': elf.read_bytes()}, dosyalar={'saat.txt': veri})
     net = ('-netdev', 'user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:0-10.0.2.15:8080',

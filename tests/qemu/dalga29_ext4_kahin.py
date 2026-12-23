@@ -1,6 +1,5 @@
 """QEMU konuğundaki ext4 okumasını mke2fs ve debugfs ile ölçer."""
 from hashlib import sha256
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,7 +9,7 @@ from boru_kahin import BoruConsole
 from dalga12_fat import Fat
 from dalga12_imaj import gpt, DATA
 from dalga12_kahin import boot, wait_for
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -37,7 +36,7 @@ def dosya_yap(w):
 def kos(w):
     imaj, veri, extent = dosya_yap(w)
     elf = w / 'kedi.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici/kedi.kem'), elf)
+    derle(CODEGEN, Path('test/kullanici/kedi.kem'), elf)
     usb, _, sata = imajlar(w, {elf.name: elf.read_bytes()})
     nvme, = gpt(w/'ext4-nvme.img', [(imaj, 0, DATA)])
     once = sha256(nvme.read()).hexdigest()

@@ -144,25 +144,21 @@ def sinama():
     if os.name != 'posix':
         print('ATLANDI Pi ELF paylaşımlı kitaplık ve QEMU (POSIX gerekli)')
         return
-    ciktilar = []
-    for derleyici in ('build/kemgu', 'build/codegen'):
-        with calisma_dizini(prefix='pi-') as td:
-            w = Path(td)
-            dene(w, derleyici)
-            imaj = derle(w, derleyici)
-            paket = w/'rpi'
-            imaj = paketle(imaj, paket)
-            assert {p.name for p in paket.iterdir()} == {'kernel8.img', 'config.txt', 'dosyalar.txt'}
-            ayar = (paket/'config.txt').read_text(encoding='ascii').splitlines()
-            assert {'arm_64bit=1', 'enable_uart=1', 'kernel=kernel8.img', 'uart_2ndstage=1',
-                    'init_uart_clock=48000000', 'dtoverlay=disable-bt'} <= set(ayar)
-            if shutil.which('qemu-system-aarch64'):
-                ciktilar.append(acilis(w, imaj))
-            else:
-                print('ATLANDI raspi3b (qemu-system-aarch64 yok)')
-    if ciktilar:
-        assert len(ciktilar) == 2 and ciktilar[0] == ciktilar[1]
-        print('Pi C/self seri çıktıları birebir')
+    derleyici = 'build/codegen'
+    with calisma_dizini(prefix='pi-') as td:
+        w = Path(td)
+        dene(w, derleyici)
+        imaj = derle(w, derleyici)
+        paket = w/'rpi'
+        imaj = paketle(imaj, paket)
+        assert {p.name for p in paket.iterdir()} == {'kernel8.img', 'config.txt', 'dosyalar.txt'}
+        ayar = (paket/'config.txt').read_text(encoding='ascii').splitlines()
+        assert {'arm_64bit=1', 'enable_uart=1', 'kernel=kernel8.img', 'uart_2ndstage=1',
+                'init_uart_clock=48000000', 'dtoverlay=disable-bt'} <= set(ayar)
+        if shutil.which('qemu-system-aarch64'):
+            acilis(w, imaj)
+        else:
+            print('ATLANDI raspi3b (qemu-system-aarch64 yok)')
 
 
 if __name__ == '__main__':

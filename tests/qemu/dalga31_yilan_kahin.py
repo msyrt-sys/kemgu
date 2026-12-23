@@ -1,5 +1,5 @@
 """Yılanın GOP karesini ve QMP klavyesiyle durum geçişlerini denetler."""
-import os
+from surec_elf import CODEGEN
 from pathlib import Path
 import subprocess
 import sys
@@ -45,7 +45,7 @@ def kos(w):
     elf = w / 'yilan.elf'
     subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', str(elf),
                     '--kaynak', 'test/kullanici/yilan.kem',
-                    '--derleyici', os.environ['SUREC_KAHIN_DERLEYICI']], check=True)
+                    '--derleyici', CODEGEN], check=True)
     u, n, s = imajlar(w, {elf.name: elf.read_bytes()})
     with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)

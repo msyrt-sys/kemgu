@@ -1,6 +1,5 @@
 """Gerçek QEMU CDC-ECM'de DHCP, ICMP, HTTP ve statik IPv4 yeniden bağlama."""
 from pathlib import Path
-import os
 import sys
 
 from ag_arac_kahin import komut
@@ -10,7 +9,7 @@ from ag_usb_kahin import AYGIT_MAC, KONUK_MAC
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, wait_for
 from pcap_oku import pcap_kayitlari
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -18,7 +17,7 @@ def kos(w):
     prog = {}
     for ad in ('ping', 'indir'):
         elf = w / f'{ad}.elf'
-        derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path(f'test/kullanici/{ad}.kem'), elf)
+        derle(CODEGEN, Path(f'test/kullanici/{ad}.kem'), elf)
         prog[elf.name] = elf.read_bytes()
     depo = w / 'depo'
     depo.mkdir()

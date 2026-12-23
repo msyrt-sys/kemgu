@@ -46,4 +46,4 @@ PY
 )
 
 mkdir -p build/dalga47
-calisma_iki_tur "dalga47-$secim" "build/dalga47/$secim-gunluk" tur build/kemgu build/codegen
+tur build/codegen

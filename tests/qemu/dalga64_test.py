@@ -81,14 +81,14 @@ class Elf(unittest.TestCase):
                 self.assertIn(iz, cikti.getvalue())
                 return hedef.read_bytes()
 
-            for derleyici in ("build/kemgu", "build/codegen"):
-                referans = uret(asil, 0, "ET_EXEC")
-                self.assertEqual(referans, uret(asil, 1, "derlendi"))
-                self.assertEqual(referans, uret(asil, 1, "isabet"))
-                degisen = uret(farkli, 1, "derlendi")
-                self.assertNotEqual(referans, degisen)
-                self.assertEqual(degisen, uret(farkli, 0, "ET_EXEC"))
-                self.assertEqual(referans, uret(asil, 1, "isabet"))
+            derleyici = "build/codegen"
+            referans = uret(asil, 0, "ET_EXEC")
+            self.assertEqual(referans, uret(asil, 1, "derlendi"))
+            self.assertEqual(referans, uret(asil, 1, "isabet"))
+            degisen = uret(farkli, 1, "derlendi")
+            self.assertNotEqual(referans, degisen)
+            self.assertEqual(degisen, uret(farkli, 0, "ET_EXEC"))
+            self.assertEqual(referans, uret(asil, 1, "isabet"))
 
 
 class Piksel(unittest.TestCase):
@@ -134,8 +134,8 @@ class Acilis(unittest.TestCase):
         with TemporaryDirectory(dir=KOK/"build") as td:
             def dene(*turlar):
                 return olcumlu_karar(iter(turlar).__next__, 650, bekle=lambda _: True)
-            with patch.dict(os.environ, KEMGU_ACILIS_RAPORU=td, SUREC_KAHIN_DERLEYICI="build/kemgu"):
-                sonuc = Path(td)/"kemgu.txt"
+            with patch.dict(os.environ, KEMGU_ACILIS_RAPORU=td):
+                sonuc = Path(td)/"codegen.txt"
                 dene((649, 649, 0))
                 self.assertEqual(sonuc.read_text(encoding="ascii"), "0")
                 dene((651, 651, 3), (649, 649, 0))

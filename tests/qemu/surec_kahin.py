@@ -365,10 +365,9 @@ def tekrar_kos(c, exe, bos):
         # sabitlemek hem bu meşru iyileşmeyi hem zamanlama oynamasını kırmızı sayar; korunan
         # özellik iki sınırdır: süreç turları kabuk heap'ini en çok iki bölge bloğu büyütür ve
         # açılıştaki taban 4 MB'ı aşmaz (D-778'in geri alınması tabanı ~4,8 MB'a çıkarır).
-        derleyici = Path(os.environ["SUREC_KAHIN_DERLEYICI"]).stem
         blok = 65584
-        assert sonra - once <= 2 * blok, (derleyici, once, sonra, f"{tur} tekrarda kabuk heap'i iki bloktan fazla büyüdü")
-        assert once <= 4 * 1024 * 1024, (derleyici, once, "açılış heap tabanı 4 MB'ı aştı")
+        assert sonra - once <= 2 * blok, (once, sonra, f"{tur} tekrarda kabuk heap'i iki bloktan fazla büyüdü")
+        assert once <= 4 * 1024 * 1024, (once, "açılış heap tabanı 4 MB'ı aştı")
         assert surec_artisi == 0
     print(f"✓ {tur} tekrar: {bos} boş çerçeve; süreç heap +{surec_artisi}; kabuk heap {once} → {sonra} bayt", flush=True)
 

@@ -1,5 +1,4 @@
 """H5 ortak disk. KEMGU aralığı dışındaki tüm baytların kâhini konaktır."""
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from hashlib import sha256
 from importlib.util import find_spec
@@ -288,7 +287,6 @@ def calis(w, c):
 
 
 if __name__ == '__main__':
-    with TemporaryDirectory(dir='build', prefix='ortak80-') as td, ThreadPoolExecutor(2) as havuz:
-        isler = [havuz.submit(calis, Path(td).resolve()/c, c) for c in ('kemgu','codegen')]
-        for islem in isler:
-            islem.result()
+    with TemporaryDirectory(dir='build', prefix='ortak80-') as td:
+        c = 'codegen'
+        calis(Path(td).resolve()/c, c)

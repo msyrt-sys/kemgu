@@ -1,5 +1,5 @@
 """Her iki klavyede kalıcı geçmiş, komut/yol tamamlama ve CPU döngüsünü kesme."""
-import os
+from surec_elf import CODEGEN
 from pathlib import Path
 import subprocess
 import sys
@@ -88,7 +88,7 @@ def satir_kisayollari(c):
 
 def kos(w,klavye):
     elf=w/'sonsuz.elf'
-    subprocess.run([sys.executable,'tests/qemu/surec_elf.py',str(elf),'--kaynak','tests/qemu/sonsuz_konuk.kem','--derleyici',os.environ['SUREC_KAHIN_DERLEYICI']],check=True)
+    subprocess.run([sys.executable,'tests/qemu/surec_elf.py',str(elf),'--kaynak','tests/qemu/sonsuz_konuk.kem','--derleyici',CODEGEN],check=True)
     usb,nvme,sata=imajlar(w,{'sonsuz.elf':elf.read_bytes()})
     for tur in (1,2):
         with boot(w,usb[0],nvme,sata,klavye=klavye,i8042=klavye=='ps2') as (q,p,ser):

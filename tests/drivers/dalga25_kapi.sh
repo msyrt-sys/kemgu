@@ -47,4 +47,4 @@ tur() (
     esac
 )
 
-calisma_iki_tur "dalga25-$senaryo" "build/dalga25-$senaryo-gunluk" tur build/kemgu build/codegen
+tur build/codegen

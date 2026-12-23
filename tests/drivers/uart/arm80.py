@@ -1,5 +1,4 @@
 """ARM virt H5 girişini gerçek VirtIO kuyruğu ve bağımsız GPT imajlarıyla ölç."""
-from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from importlib.util import find_spec
 from pathlib import Path
@@ -100,8 +99,7 @@ def kos(w, c, cekirdek=None):
 
 if __name__ == '__main__':
     t = monotonic()
-    with TemporaryDirectory(dir='build', prefix='arm80-') as d, ThreadPoolExecutor(2) as havuz:
-        isler = [havuz.submit(kos, Path(d).resolve()/c, c) for c in ('kemgu', 'codegen')]
-        for islem in isler:
-            islem.result()
+    with TemporaryDirectory(dir='build', prefix='arm80-') as d:
+        c = 'codegen'
+        kos(Path(d).resolve()/c, c)
     print('ARM H5 SURE', round(monotonic()-t, 2))

@@ -1,5 +1,5 @@
 """Düzenleyicide eşleşme onayı, çoklu geçmiş adımı ve kalıcı çıktı."""
-import os
+from surec_elf import CODEGEN
 from pathlib import Path
 import subprocess
 import sys
@@ -20,7 +20,7 @@ def kos(w):
     elf = w / 'duzenle.elf'
     subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', str(elf),
                     '--kaynak', 'test/kullanici/duzenle.kem',
-                    '--derleyici', os.environ['SUREC_KAHIN_DERLEYICI']], check=True)
+                    '--derleyici', CODEGEN], check=True)
     u, n, s = imajlar(w, {elf.name: elf.read_bytes()}, dosyalar={'duz.txt': b'ada\nada\nada'})
     with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)

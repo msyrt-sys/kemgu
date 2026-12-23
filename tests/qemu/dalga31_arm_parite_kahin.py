@@ -190,14 +190,14 @@ def kos(w, imaj):
 if __name__ == '__main__':
     with calisma_dizini(prefix='arm31par-') as td:
         sonuc = []
-        for ad in ('kemgu', 'codegen'):
-            w = Path(td) / ad
-            try:
-                imaj = derle(w / 'derle', Path('build') / ad, Path('build/kem_os_comb.kem'))
-                kos(w, imaj)
-                print(f'ARM {ad}: konsol, ISO/ZIP, DHCP DORA/yenileme ve DNS geçti', flush=True)
-            except Exception as e:
-                sonuc.append((ad, repr(e)))
-                print(f'ARM {ad} rc=1: {e!r}', flush=True)
-                print_exc()
+        ad = 'codegen'
+        w = Path(td) / ad
+        try:
+            imaj = derle(w / 'derle', Path('build') / ad, Path('build/kem_os_comb.kem'))
+            kos(w, imaj)
+            print(f'ARM {ad}: konsol, ISO/ZIP, DHCP DORA/yenileme ve DNS geçti', flush=True)
+        except Exception as e:
+            sonuc.append((ad, repr(e)))
+            print(f'ARM {ad} rc=1: {e!r}', flush=True)
+            print_exc()
         assert not sonuc, sonuc

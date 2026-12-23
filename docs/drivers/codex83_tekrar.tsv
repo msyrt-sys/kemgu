@@ -160,7 +160,8 @@ _dalga41-ayar-duzenle	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--a
 _dalga41-ayarlar	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--ayarlar	2
 _dalga41-bosta	tests/drivers/disk/dalga41_bosta_qemu.py	ikiz hedef	build/dalga41/bosta15.jsonl	2
 _dalga41-durum	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--durum 32	2
-_dalga41-guc-kes	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--guc-kes 50	2
+_dalga41-guc-kes	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü + ayrı girdi	--guc-kes 50 tohum=410600	1
+_dalga41-guc-kes	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü + ayrı girdi	--guc-kes 50 tohum=410650	1
 _dalga41-guncelle	tests/drivers/disk/dalga41_guncel_qemu.py	make döngüsü	varsayılan	2
 _dalga41-kalici	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--kalici nvme	2
 _dalga41-kalici	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--kalici sata	2
@@ -242,6 +243,7 @@ _dalga45-takvim-not	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	tak
 _dalga45-tekrar	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	tekrar	2
 _dalga46-acilis-menu	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	acilis_menu	2
 _dalga46-acilis-olcum	tests/drivers/fs/dalga46_acilis_olcum.sh	betik döngüsü	varsayılan	2
+_dalga46-arm-tani	tests/drivers/fs/dalga46_arm_tani.sh	betik döngüsü	varsayılan	2
 _dalga46-esp-gunluk	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	varsayılan	2
 _dalga46-gunluk-uygulama	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	gunluk_uygulama	2
 _dalga46-kara-liste	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	kara_liste	2
@@ -422,6 +424,8 @@ _test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	tuzak	2
 _test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	usbnet	2
 _test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	zip	2
 _test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	zipyaz	2
+_test_dalga31_arm	tests/qemu/dalga31_arm_kullanici_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_test_dalga31_arm	tests/qemu/dalga31_arm_parite_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
 _test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	ayna	2
 _test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	betik	2
 _test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	bicimle	2
@@ -440,6 +444,8 @@ _test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	ton	2
 _test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	yilan	2
 _test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	yonetici	2
 _test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	zaman	2
+_test_dalga34_arm	tests/qemu/dalga34_arm_http_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_test_dalga34_arm	tests/qemu/dalga34_arm_medya_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
 _test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	alanla	2
 _test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	aralik	2
 _test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	degistir	2
@@ -460,7 +466,9 @@ _test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	tablo_grafik	2
 _test_dalga35_pencere	tests/drivers/dalga33_x86.sh	betik döngüsü	pencere	2
 calistir_ag_kosum	test/ag_kosum_harness.sh	betik döngüsü	CODEGEN=build/codegen	2
 calistir_arm_h5_bolum	tests/drivers/uart/arm80.py	betik döngüsü	varsayılan	2
-calistir_arm_kabul_prova	tests/drivers/uart/kabul78_arm.py	betik döngüsü	varsayılan	2
+calistir_arm_kabul_prova	tests/drivers/uart/kabul78_arm.py	betik döngüsü + ayrı girdi	varsayılan imaj=ayri	1
+calistir_arm_kabul_prova	tests/drivers/uart/kabul78_arm.py	betik döngüsü + ayrı girdi	varsayılan imaj=hazir	1
+calistir_arm_yigin	tests/qemu/arm_yigin_kahin.py	betik döngüsü	varsayılan	2
 calistir_bm_x86_acilis_suresi	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=acilis_suresi	2
 calistir_bm_x86_ag_arac	test/bm_x86_nic_harness.sh	ortam	arac	2
 calistir_bm_x86_ag_iki	test/bm_x86_nic_harness.sh	ortam	iki_konuk	2
@@ -572,6 +580,7 @@ calistir_kem_os_arm_ag	tests/qemu/ag_arm_derle.py	betik döngüsü	build/arm_ag	
 calistir_kem_os_ayristirici	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=bozuk_elf_kahin	2
 calistir_kem_os_pc_matris_gpt	test/bm_x86_surec_harness.sh	ortam	PC_MATRIS_TABLO=gpt SUREC_KAHIN=pc_matris	2
 calistir_kem_os_pc_matris_mbr	test/bm_x86_surec_harness.sh	ortam	PC_MATRIS_TABLO=mbr SUREC_KAHIN=pc_matris	2
+calistir_kripto_kosum	test/kripto_kosum_harness.sh	ardışık tarif	varsayılan	2
 calistir_kripto_kosum	tests/drivers/d70/kapi.py	betik döngüsü	--takim	2
 calistir_kullanici_metin	test/kullanici_metin_harness.sh	betik döngüsü	varsayılan	2
 calistir_mmio_volatile	test/bm_x86_mmio_volatile_harness.sh	betik döngüsü	varsayılan	2
@@ -589,7 +598,8 @@ calistir_tahliye_uret	test/tahliye_uret_harness.sh	betik döngüsü	CC_ASAN="cla
 calistir_tasma	test/tasma_harness.sh	betik döngüsü	varsayılan	2
 calistir_x86_acilis_kaydi	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=acilis_kaydi	2
 calistir_x86_ag_dayaniklilik	test/bm_x86_nic_harness.sh	ortam	dayaniklilik	2
-calistir_x86_bolum_kesinti	tests/drivers/uart/kesinti80.py	betik döngüsü	varsayılan	2
+calistir_x86_bolum_kesinti	tests/drivers/uart/kesinti80.py	betik döngüsü + ayrı girdi	varsayılan tohum=80	1
+calistir_x86_bolum_kesinti	tests/drivers/uart/kesinti80.py	betik döngüsü + ayrı girdi	varsayılan tohum=81	1
 calistir_x86_dayanim_kisa	tests/drivers/uart/dalga75.py	betik döngüsü	$(if $(filter calistir_x86_dayanim_uzun,$@),--sure 3600)	2
 calistir_x86_dayanim_uzun	tests/drivers/uart/dalga75.py	betik döngüsü	$(if $(filter calistir_x86_dayanim_uzun,$@),--sure 3600)	2
 calistir_x86_dsdt	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=dsdt_kahin	2
@@ -618,4 +628,5 @@ dalga62-olcum	tests/drivers/tarayici/olcum_t4.py	betik döngüsü	varsayılan	2
 dalga63-konak	tests/drivers/tarayici/envanter.py	betik döngüsü	varsayılan	2
 dayaniklilik_uzun	tests/qemu/dalga68.py	betik döngüsü	dayaniklilik $(if $(filter dayaniklilik_uzun,$@),--sure 3600)	2
 rpi_imaj	tests/qemu/rpi.py	betik döngüsü	--imaj	2
+test-dalga64	tests/qemu/dalga64_test.py	betik döngüsü	-v	2
 test-dalga70	tests/drivers/d70/kapi.py	betik döngüsü	$(BOLUM)	2

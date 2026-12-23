@@ -20,4 +20,4 @@ tur() (
     fi
 )
 
-calisma_iki_tur dalga28-ext2 build/dalga28-ext2-gunluk tur build/kemgu build/codegen
+tur build/codegen

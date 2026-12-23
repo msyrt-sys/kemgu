@@ -1,12 +1,11 @@
 """Çizim örneğini QMP screendump ve Python piksel modeliyle doğrular."""
-import os
 from pathlib import Path
 import sys
 
 from boru_kahin import BoruConsole
 from dalga12_kahin import boot, wait_for
 from psf_kahin import font_yukle, glif_ciz, screendump
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -36,7 +35,7 @@ def model(w, h):
 
 def kos(w):
     elf = w / 'ciz.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici/ciz.kem'), elf)
+    derle(CODEGEN, Path('test/kullanici/ciz.kem'), elf)
     usb, nvme, sata = imajlar(w, {elf.name: elf.read_bytes()})
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)

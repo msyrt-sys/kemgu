@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# [D-777] Çekirdek dizi büyütmesinde YERİNDE UZATMA kapısı (iki derleyici, gerçek QEMU).
+# [D-777] Çekirdek dizi büyütmesinde YERİNDE UZATMA kapısı (gerçek QEMU).
 # Deterministik: yoklama döngüsü YOK. Dosya oturumunun heap kullanımı zamanlamaya bağlı
 # (aygıt yoklaması her turda tahsis eder; aynı kaynağın iki derlemesi %33 ayrıştı) → o
 # metrik AYIRT EDİCİ DEĞİL. Bu program 64 diziyi sırayla 1024 elemana büyütür ve malloc
@@ -16,7 +16,7 @@ RT="runtime/kem_heap.kem runtime/kem_zaman.kem runtime/mimari/x86_64/kem_zaman_h
 OBJ="build/bm_x86_start.o build/bm_x86_kesme.o build/bm_x86_gorev.o build/bm_x86_uart.o build/bm_x86_yazdir.o build/bm_x86_panik.o"
 BM="clang -target x86_64-unknown-none -ffreestanding -nostdlib -mgeneral-regs-only -O2 -Wno-override-module"
 kaldi=0
-for c in build/kemgu build/codegen; do
+c=build/codegen
   W=$(mktemp -d build/heap_uzat.XXXXXX)
   cat $RT test/ornekler/kem_os_x86_heap_uzat.kem > "$W/comb.kem"
   "$c" --llvm --mimari x86_64-none "$W/comb.kem" > "$W/ham.ll" 2> "$W/err" || { echo "  🔴 $c --llvm"; head "$W/err"; exit 2; }
@@ -30,14 +30,14 @@ for c in build/kemgu build/codegen; do
   bump=$(echo "$satir" | sed -n 's/.*bump \([0-9]*\) hata \([0-9]*\).*/\1/p')
   yk=$(echo "$satir" | sed -n 's/.*bump \([0-9]*\) hata \([0-9]*\).*/\2/p')
   # kem_qemu_cik(0) → QEMU çıkış kodu (0<<1)|1 = 1; zaman aşımı 124.
-  if [ "$rc" != 1 ] || [ -z "$bump" ]; then echo "  🔴 $c: QEMU rc=$rc satır='$satir'"; tail -c 400 "$W/seri"; kaldi=$((kaldi+1)); continue; fi
-  if [ "$yk" != 0 ]; then echo "  🔴 $c: içerik bozuk (yanlis_kod=$yk)"; kaldi=$((kaldi+1)); continue; fi
+  if [ "$rc" != 1 ] || [ -z "$bump" ]; then echo "  🔴 $c: QEMU rc=$rc satır='$satir'"; tail -c 400 "$W/seri"; kaldi=$((kaldi+1)); exit 1; fi
+  if [ "$yk" != 0 ]; then echo "  🔴 $c: içerik bozuk (yanlis_kod=$yk)"; kaldi=$((kaldi+1)); exit 1; fi
   # [D-778] dar eleman: 64 x 1024 Dizi<dtam8>. 1 baytlık yuva → tek 64 KB blok (ölçüm 65584
   # iki derleyicide); eski 4 baytlık yuva ~4x. Eşik 150000.
   bayt=$(grep -a "HEAP_UZAT bayt" "$W/seri" | tail -1 | sed -n 's/.*bayt \([0-9]*\).*/\1/p')
-  if [ -z "$bayt" ] || [ "$bayt" -gt "${HEAP_BAYT_ESIK:-150000}" ]; then echo "  🔴 $c: dar eleman bump '$bayt' > ${HEAP_BAYT_ESIK:-150000} (bayt dizisi 1 baytlık yuvada değil)"; kaldi=$((kaldi+1)); continue; fi
+  if [ -z "$bayt" ] || [ "$bayt" -gt "${HEAP_BAYT_ESIK:-150000}" ]; then echo "  🔴 $c: dar eleman bump '$bayt' > ${HEAP_BAYT_ESIK:-150000} (bayt dizisi 1 baytlık yuvada değil)"; kaldi=$((kaldi+1)); exit 1; fi
   echo "  ✅ $c: Dizi<dtam8> 64x1024 → bump $bayt (1 baytlık yuva)"
-  if [ "$bump" -gt "$ESIK" ]; then echo "  🔴 $c: bump $bump > eşik $ESIK (yerinde uzatma çalışmıyor)"; kaldi=$((kaldi+1)); continue; fi
+  if [ "$bump" -gt "$ESIK" ]; then echo "  🔴 $c: bump $bump > eşik $ESIK (yerinde uzatma çalışmıyor)"; kaldi=$((kaldi+1)); exit 1; fi
   echo "  ✅ $c: bump $bump ≤ $ESIK, içerik doğru"
   # OOM: büyütme tahsisi başarısızsa TEMİZ PANİK (kem_panik sonsuz döngüde bekler → mesaj
   # görülünce QEMU kapatılır). Koruma yokken tampon NULL'a kurulup sessizce yazılıyordu.
@@ -47,9 +47,9 @@ for c in build/kemgu build/codegen; do
     echo "  🔴 $c: OOM'da temiz panik YOK"
     tail -c 300 "$W/seri_oom"
     kaldi=$((kaldi+1))
-    continue
+    exit 1
   fi
   echo "  ✅ $c: OOM → temiz panik"
   rm -rf "$W"
-done
-[ "$kaldi" = 0 ] && echo "=== heap yerinde uzatma + OOM paniği: 2/2 ===" || { echo "=== heap yerinde uzatma: BAŞARISIZ ($kaldi) ==="; exit 1; }
+
+[ "$kaldi" = 0 ] && echo "=== heap yerinde uzatma + OOM paniği: 1/1 ===" || { echo "=== heap yerinde uzatma: BAŞARISIZ ($kaldi) ==="; exit 1; }

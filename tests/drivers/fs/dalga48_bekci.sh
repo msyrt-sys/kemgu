@@ -34,4 +34,4 @@ SH
     done
 )
 
-calisma_iki_tur dalga48-bekci "$olcum_koku/tur" tur build/kemgu build/codegen
+tur build/codegen

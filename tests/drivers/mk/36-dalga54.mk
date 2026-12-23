@@ -48,7 +48,7 @@ _dalga54-arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 dalga54-olcum:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-olcum
 _dalga54-olcum: $(X86_KAHIN_ON)
-	@for d in kemgu codegen; do python3 -B tests/qemu/dalga54_olcum.py build/$$d || exit $$?; done
+	@python3 -B tests/qemu/dalga54_olcum.py build/codegen$(EXE) || exit $$?
 
 .PHONY: dalga54-solmenu _dalga54-solmenu
 test-drivers: dalga54-solmenu

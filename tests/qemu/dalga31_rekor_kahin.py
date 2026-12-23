@@ -1,6 +1,6 @@
 """Yılan rekorunu iki hesapta GOP ve yeniden açılışta FAT ile doğrula."""
+from surec_elf import CODEGEN
 from hashlib import sha256
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -28,7 +28,7 @@ def kos(w):
     elf = w / 'yilan.elf'
     subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', str(elf),
                     '--kaynak', 'test/kullanici/yilan.kem',
-                    '--derleyici', os.environ['SUREC_KAHIN_DERLEYICI']], check=True)
+                    '--derleyici', CODEGEN], check=True)
     hesaplar = kayit('ada', 1000, '/ev/ADA', 'adayerel') + kayit('bora', 1001, '/ev/BORA', 'borayerel')
     u, n, s = imajlar(w, {elf.name: elf.read_bytes()}, ek_dizinler={'sistem': {'kullanicilar': hesaplar},
                                                                    'ADA': {}, 'BORA': {}})

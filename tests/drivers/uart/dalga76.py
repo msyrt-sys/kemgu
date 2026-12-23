@@ -212,6 +212,4 @@ if __name__ == '__main__':
         from masa_kuyruk import dene as kuyruk
         dene()
         kuyruk()
-    with ThreadPoolExecutor(2) as havuz:
-        c, oz = havuz.map(lambda ad: kos(ad, a.kip), ('kemgu', 'codegen'))
-        assert c == oz
+    kos('codegen', a.kip)

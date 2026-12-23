@@ -126,7 +126,7 @@ def kos(w, derleyici, *, tekrar=0, runtime=KEMGU_ARAC_RT):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("derleyici", choices=("build/kemgu", "build/codegen"))
+    ap.add_argument("derleyici", choices=("build/codegen", "build/codegen.exe"))
     ap.add_argument("--tekrar", type=int, default=0, help="Her kaynak için performans koşusu sayısı")
     ap.add_argument("--runtime", type=Path, default=KEMGU_ARAC_RT)
     args = ap.parse_args()

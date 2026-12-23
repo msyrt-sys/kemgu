@@ -179,8 +179,8 @@ def ana(w, x86):
     assert s.count(once)==1
     ek = '    eğer bm_esit(cmd,"echo") ve bm_esit(arg,"dalga46-panik") { kah_panik(); }\n'
     kaynak.write_text(s.replace(once, ek+once), encoding='utf-8')
-    for d in ('kemgu', 'codegen'):
-        kos(w/d, kaynak, x86, Path('build')/d)
+    d = 'codegen'
+    kos(w/d, kaynak, x86, Path('build')/d)
 
 
 if __name__=='__main__':

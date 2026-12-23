@@ -12,18 +12,14 @@ dalga42-ssh:
 
 _dalga42-ssh: $(X86_KAHIN_ON) $(RT)
 	@mkdir -p build/dalga42 build/dalga37
-	@export PYTHONDONTWRITEBYTECODE=1; for d in kemgu codegen; do \
-	  python3 tests/drivers/ag/dalga37_openssh_qemu.py build/$$d --genis --ornek build/dalga42/ssh-$$d.ppm || exit $$?; \
-	done
+	@export PYTHONDONTWRITEBYTECODE=1; python3 tests/drivers/ag/dalga37_openssh_qemu.py build/codegen$(EXE) --genis --ornek build/dalga42/ssh-codegen.ppm || exit $$?
 
 .PHONY: dalga42-guncel-bildirim _dalga42-guncel-bildirim
 dalga42-guncel-bildirim:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga42-guncel-bildirim
 
 _dalga42-guncel-bildirim: $(X86_KAHIN_ON)
-	@for d in kemgu codegen; do \
-	  python3 -B tests/drivers/disk/dalga41_guncel_qemu.py "build/$$d" --bildirim || exit $$?; \
-	done
+	@python3 -B tests/drivers/disk/dalga41_guncel_qemu.py "build/codegen$(EXE)" --bildirim || exit $$?
 
 .PHONY: dalga42-saglamlik _dalga42-saglamlik
 dalga42-saglamlik:
@@ -57,11 +53,9 @@ dalga42-arm:
 _dalga42-arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 	@mkdir -p build/dalga42
 	@export PYTHONDONTWRITEBYTECODE=1; \
-	  for d in kemgu$(EXE) codegen$(EXE); do \
-	    w=$$(mktemp -d "build/dalga42/arm-$$d.XXXXXX") || exit $$?; \
-	    python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga42_arm_kahin.py "$$w" "build/$$d" \
-	      --ornek "build/dalga42/arm-$$d.ppm" || exit $$?; \
-	  done
+	  w=$$(mktemp -d "build/dalga42/arm-codegen.XXXXXX") || exit $$?; \
+	    python3 -B tools/kapi/konak.py aarch64 tests/qemu tools -- tests/qemu/dalga42_arm_kahin.py "$$w" "build/codegen$(EXE)" \
+	      --ornek "build/dalga42/arm-codegen.ppm" || exit $$?
 
 .PHONY: dalga42-kilavuz _dalga42-kilavuz
 dalga42-kilavuz:

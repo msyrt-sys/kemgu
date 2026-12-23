@@ -1,12 +1,11 @@
 """Aynı işlemcide çalışan iki CPU yoğun sürecin dilim ve TSC paylaşımı."""
 
-import os
 from pathlib import Path
 import struct
 import sys
 
 from dalga12_kahin import boot, wait_for
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -68,7 +67,7 @@ def kos(w):
     from boru_kahin import BoruConsole
 
     elf=w/'hesap.elf'
-    derle(Path(os.environ['SUREC_KAHIN_DERLEYICI']),Path('test/kullanici/hesap.kem'),elf)
+    derle(Path(CODEGEN),Path('test/kullanici/hesap.kem'),elf)
     usb,nvme,sata=imajlar(w,{'hesap.elf':elf.read_bytes()})
     with boot(w,usb[0],nvme,sata,ag_aygitlari=('-nic','none')) as (q,p,seri):
         c=BoruConsole(w,q,p,seri)

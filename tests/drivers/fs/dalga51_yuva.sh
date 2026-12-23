@@ -57,4 +57,4 @@ PY
     esac
 )
 
-calisma_iki_tur dalga51-yuva "$dizin/tur" tur build/kemgu build/codegen
+tur build/codegen

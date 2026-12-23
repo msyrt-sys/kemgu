@@ -102,11 +102,11 @@ def kos(w, ad):
 
 if __name__ == '__main__':
     hatalar = []
-    for ad in ('kemgu', 'codegen'):
-        try:
-            with calisma_dizini(prefix=f'd33-arm-io-{ad}-') as w:
-                kos(Path(w), ad)
-        except (AssertionError, RuntimeError, subprocess.CalledProcessError, TimeoutError) as e:
-            print_exc()
-            hatalar.append((ad, str(e)))
+    ad = 'codegen'
+    try:
+        with calisma_dizini(prefix=f'd33-arm-io-{ad}-') as w:
+            kos(Path(w), ad)
+    except (AssertionError, RuntimeError, subprocess.CalledProcessError, TimeoutError) as e:
+        print_exc()
+        hatalar.append((ad, str(e)))
     assert not hatalar, hatalar

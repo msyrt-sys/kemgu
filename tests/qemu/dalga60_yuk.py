@@ -12,12 +12,11 @@ OKUYUCU = {
     'dalga60-yerlesim': kopru('blok', 'satir', 'sinir', 'kaydir', 'boya', 'tablo', 'alt'),
     'dalga60-ag': kopru('url', 'icerik'),
     'dalga60-envanter': [('T2 sınır tablosu OK [0-9]+$', 1),
-                         (r'(kemgu|codegen) T1 [0-9]+ kaynak sıfır tavan OK$', 2)],
-    'dalga60-ekran': [(f'build/{d} T2 QMP zemin, yazı reftest ve kaydırma OK$', 1)
-                      for d in ('kemgu', 'codegen')],
-    'dalga60-getir': [('T2 HTTP 9/9 OK$', 2), ('T2 TLS 4/4 OK$', 2)],
-    'dalga60-masa': kopru('okuma') + [('T2 Okuyucu OK$', 2)],
-    'dalga43-tarayici': [('DALGA48 HTTP OK .*', 2)],
+                         (r'codegen T1 [0-9]+ kaynak sıfır tavan OK$', 1)],
+    'dalga60-ekran': [('build/codegen T2 QMP zemin, yazı reftest ve kaydırma OK$', 1)],
+    'dalga60-getir': [('T2 HTTP 9/9 OK$', 1), ('T2 TLS 4/4 OK$', 1)],
+    'dalga60-masa': kopru('okuma') + [('T2 Okuyucu OK$', 1)],
+    'dalga43-tarayici': [('DALGA48 HTTP OK .*', 1)],
 }
 
 if __name__ == '__main__':

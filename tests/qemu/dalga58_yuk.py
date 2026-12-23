@@ -9,7 +9,7 @@ import tempfile
 
 from dalga48_yuk import ATLAMA, KOK, cpu_mesgul, kapi_kos, yuk_konuklari
 
-# Her ifade bir kez görülmeli. Başarı metni ortaksa iki derleyiciden birer kez.
+# Her ifade bir kez görülmeli.
 KAPILAR = {
     'dalga59-g6': [('G6 şablon .* OK$', 1), ('OK$', 3)],
     'dalga59-ek': [(rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t1_{ad}_test[.]kem$', 1)
@@ -18,22 +18,21 @@ KAPILAR = {
                      for ad in ('html', 'dom', 'dokum', 'bulanik')],
     'dalga59-css': [(rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t1_{ad}_test[.]kem$', 1)
                     for ad in ('css', 'sec', 'stil', 'hesap', 'css_bulanik')],
-    'dalga59-envanter': [(d+' T1 [0-9]+ kaynak sıfır tavan OK$', 1) for d in ('kemgu', 'codegen')],
-    'dalga58-pxe': [(rf'{d} {kip} [0-9.]+ sn OK$', 1)
-                    for d in ('kemgu', 'codegen')
+    'dalga59-envanter': [('codegen T1 [0-9]+ kaynak sıfır tavan OK$', 1)],
+    'dalga58-pxe': [(rf'codegen {kip} [0-9.]+ sn OK$', 1)
                     for kip in ('saglam', 'imza', 'imzasiz', 'govde', 'usb', 'ilk', 'isabet', 'onar', 'eski', 'koru')],
     'dalga58-g6': [('G6 şablon .* OK$', 1), ('OK$', 1)],
-    'calistir_dalga29_bmp': [('QMP ekranı: 24 bit dolgu', 2)],
-    'calistir_dalga29_ciz': [('QMP ekranı: çizgi, kırpma', 2)],
-    'calistir_dalga31_x86': [('İlk kare, puan, QMP yön değişimi', 2)],
-    'calistir_dalga34_x86': [('Tablo grafiği: negatif, pozitif', 2)],
-    'calistir_dalga35_gezgin': [('GEZGIN PENCERE OK', 2)],
-    'dalga42-cizim': [('DALGA42 CIZIM OK 12 kare', 2)],
-    'dalga43-galeri': [('DALGA43 GALERİ OK', 2)],
-    'dalga45-profil': [('DALGA45 PROFIL OK 12 kare', 2)],
-    'dalga51-acpi': [(kip + ' / ', 2) for kip in ('yok', 'bozuk', 'var')],
-    'dalga56-oz': [(f'D56 OZ build/{d} ', 1) for d in ('kemgu', 'codegen')],
-    'dalga57-arm-oz': [(f'ARM57 ÖZ build/{d} ', 1) for d in ('kemgu', 'codegen')],
+    'calistir_dalga29_bmp': [('QMP ekranı: 24 bit dolgu', 1)],
+    'calistir_dalga29_ciz': [('QMP ekranı: çizgi, kırpma', 1)],
+    'calistir_dalga31_x86': [('İlk kare, puan, QMP yön değişimi', 1)],
+    'calistir_dalga34_x86': [('Tablo grafiği: negatif, pozitif', 1)],
+    'calistir_dalga35_gezgin': [('GEZGIN PENCERE OK', 1)],
+    'dalga42-cizim': [('DALGA42 CIZIM OK 12 kare', 1)],
+    'dalga43-galeri': [('DALGA43 GALERİ OK', 1)],
+    'dalga45-profil': [('DALGA45 PROFIL OK 12 kare', 1)],
+    'dalga51-acpi': [(kip + ' / ', 1) for kip in ('yok', 'bozuk', 'var')],
+    'dalga56-oz': [('D56 OZ build/codegen ', 1)],
+    'dalga57-arm-oz': [('ARM57 ÖZ build/codegen ', 1)],
 }
 
 

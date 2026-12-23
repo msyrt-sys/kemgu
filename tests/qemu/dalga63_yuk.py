@@ -4,28 +4,27 @@ from pathlib import Path
 
 from dalga58_yuk import KAPILAR, tam, tara
 
-DERLEYICILER = ('kemgu', 'codegen')
 KIPLER = ('kutu', 'sekme', 'onbellek', 'indir', 'hatalar', 'ses')
 G6 = {
-    f'dalga63-{kip}': [(f'DALGA63 {kip} OK build/{d}$', 1) for d in DERLEYICILER]
+    f'dalga63-{kip}': [(f'DALGA63 {kip} OK build/codegen$', 1)]
     for kip in ('pci', 'akis', 'kodek', 'wav', 'ahci', 'red', 'buyuk', 'durum')
 }
 G6['calistir_dalga27_arm_nvme'] = [
-    ('ARM NVMe PCI BAR yüksek=True ve 1024 bayt OK$', 2),
-    ('ARM NVMe PCI BAR yüksek=False ve 1024 bayt OK$', 2),
-    ('ARM NVMe aygıtsız şekil OK$', 2),
+    ('ARM NVMe PCI BAR yüksek=True ve 1024 bayt OK$', 1),
+    ('ARM NVMe PCI BAR yüksek=False ve 1024 bayt OK$', 1),
+    ('ARM NVMe aygıtsız şekil OK$', 1),
 ]
-G6['dalga55-cavs'] = [(f'DALGA55 cAVS OK build/{d} {kip}$', 1)
-                     for kip in ('HDA uyum', 'DSP atlandı') for d in DERLEYICILER]
+G6['dalga55-cavs'] = [(f'DALGA55 cAVS OK build/codegen {kip}$', 1)
+                     for kip in ('HDA uyum', 'DSP atlandı')]
 T5 = {
     'dalga63-konak': [
         *((rf'CHATGPT_DOGRULA OK tests/drivers/uygulama/t5_{a}_test[.]kem$', 1)
           for a in ('kutu', 'onbellek', 'indir', 'ses')),
-        *((f'{d} T5 [0-9]+ deneme sıfır tavan OK$', 1) for d in DERLEYICILER),
+        ('codegen T5 [0-9]+ deneme sıfır tavan OK$', 1),
         ('T5 sekme ve önbellek OK 100456 67752$', 1),
     ],
-    'dalga63-okuyucu': [(f'T5 QEMU build/{d} {kip} OK$', 1)
-                         for kip in KIPLER for d in DERLEYICILER],
+    'dalga63-okuyucu': [(f'T5 QEMU build/codegen {kip} OK$', 1)
+                         for kip in KIPLER],
 }
 KAPILAR.update(G6)
 KAPILAR.update(T5)

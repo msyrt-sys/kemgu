@@ -2,8 +2,7 @@
 # Yeni bir kapı test_tumu'ya girmiyorsa buraya gerekçesiyle yazılmalı; listedeki desen artık hiçbir dışarıdaki
 # kapıyla eşleşmiyorsa (kapı takıma girdi ya da silindi) satır BAYATTIR ve kapı kırmızı olur.
 calistir_arm_kuyruk_hazir	tekrarlı QEMU yarış turu (her tur yeni süreç); tek koşum calistir_smp_queue_test_arm takımda
-calistir_bm_x86_rtc_c_*	RTC stres örnekleri; şemsiye calistir_bm_x86_rtc_stres ayrı çağrılır (make -j20, Makefile notu)
-calistir_bm_x86_rtc_self_*	RTC stres örnekleri (self derleyici); şemsiye calistir_bm_x86_rtc_stres
+calistir_bm_x86_rtc_[0-9]*	RTC stres örnekleri; şemsiye calistir_bm_x86_rtc_stres ayrı çağrılır (make -j20, Makefile notu)
 calistir_disk_denetimi	takım SONRASI disk sızıntı denetimi; kendisi test_tumu_olcum koşturur (özyineleme)
 calistir_drf_lean_proof	Lean ispatları opt-in (Makefile: "test_tumu zincirine eklenmez — C ve Lean tarafı izole")
 calistir_lean_aksiyom	Lean opt-in (lean/lake PATH'te yoksa atlar)
