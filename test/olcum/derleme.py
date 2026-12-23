@@ -63,8 +63,18 @@ def c_bellek_hatalari(satirlar, kat=C_BELLEK_KATI, birim='kabuk'):
 # koşunun oranlarının ORTANCASIDIR (iki taraf aynı dönemi görür). İki kestirimin küçüğü alınır; gerçek yavaşlama ikisinde
 # de görünür.
 C_SURE_KATI = 1.0        # kabuk: KEMGU ≤ C (C de -O2: build/kemgu_o2)
+# GitHub'ın paylaşılan koşucusunda `--check` oranı koşucunun hızına bağlı oynuyor (2026-12-23, son 34 Linux koşumu: 0,79–1,19;
+# 11'i 1,0'ı aştı, ikisi main'de; yavaş koşucularda ortanca 1,04). Orada YALNIZ `--check` tavanı 1,25'tir (sahip kararı).
+# Ölçüt değişmedi: Spark'ta ve kendi koşucumuzda 1,0. Bedel: CI %25'ten küçük yavaşlamayı görmez, onu yerel tam takım görür.
+C_SURE_KATI_PAYLASILAN = 1.25
 SELF_OLCEK_TAVAN = 4.5   # sentetik 20000/5000 satır (doğrusal = 4)
 SURE_TUR, SURE_TEKRAR = 5, 5
+
+
+def c_sure_kati(kip, ortam=os.environ):
+    if kip=='--check' and ortam.get('RUNNER_ENVIRONMENT')=='github-hosted':
+        return C_SURE_KATI_PAYLASILAN
+    return C_SURE_KATI
 
 
 def cpu_simdi():
@@ -92,6 +102,10 @@ def oran_olc(pay, payda, tavan, olcer=cpu_olc, tur=SURE_TUR, tekrar=SURE_TEKRAR)
 
 
 def _oran_oz_sinama():
+    # Geniş tavan yalnız paylaşılan koşucuda ve yalnız `--check`te; bilinmeyen ortam sert ölçüte düşer.
+    paylasilan={'RUNNER_ENVIRONMENT':'github-hosted'}
+    assert c_sure_kati('--check',paylasilan)==1.25 and c_sure_kati('--llvm',paylasilan)==1.0
+    assert c_sure_kati('--check',{})==c_sure_kati('--check',{'RUNNER_ENVIRONMENT':'self-hosted'})==1.0
     # Gürültülü ama eşit iki süreç geçer; gerçekten %10 yavaş olan hiçbir turda geçmez.
     dizi=iter([1.3,1.0,1.2,1.1]+[1.0]*96)
     assert oran_olc('a','b',1.0,lambda k: next(dizi),5,2)[0]<=1.0
@@ -110,7 +124,7 @@ def sure_hatalari(kabuk, kucuk, buyuk):
     for kip in ('--llvm','--check'):
         self_=['build/codegen',kip,*ek]
         c=['build/kemgu_o2',kip,*ek]
-        for ad,pay,payda,tavan in ((f'kabuk {kip} süre KEMGU/C',self_+[kabuk],c+[kabuk],C_SURE_KATI),
+        for ad,pay,payda,tavan in ((f'kabuk {kip} süre KEMGU/C',self_+[kabuk],c+[kabuk],c_sure_kati(kip)),
                                    (f'ölçek {kip} KEMGU 20000/5000',self_+[buyuk],self_+[kucuk],SELF_OLCEK_TAVAN)):
             oran,a,b=oran_olc(pay,payda,tavan)
             print(f'{ad}: {oran:.2f} (tavan {tavan}; {a:.3f}/{b:.3f} sn CPU)',flush=True)

@@ -33,7 +33,8 @@ programdır; onun hızı ve belleği dilin ve kütüphanenin ölçüsüdür. Bu 
 **Kabul kapısı** (`calistir_derleme_olcum` genişler; iki derleyici de AYNI optimizasyon
 düzeyinde derlenmiş olarak ölçülür, aynı makinede, aynı girdiyle):
 - kabuk çekirdeği `--llvm`: KEMGU süresi ≤ C süresi; tepe bellek ≤ 1,25 × C;
-- `--check`: aynı iki sınır;
+- `--check`: aynı iki sınır (GitHub'ın paylaşılan koşucusunda yalnız bu süre oranı 1,25'e kadar geçer; koşucu hızı
+  oranı 0,79–1,19 oynattı. Kabul ölçümü Spark'taki 1,0 sınırıdır);
 - 5k/10k/20k sentetik sürücüler: süre doğrusal büyür (20k/5k oranı ≤ 4,5);
 - ölçüm kapısı bu sınırları SERT hata olarak uygular (geçici tavan yükseltmeleri D-977/D-980
   geri alınır).
@@ -186,7 +187,7 @@ D8e dinamik çağrı.
 | Ölçüt | Hat | Durum | Kapı | D |
 |---|---|---|---|---|
 | H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,62×C, `--check` 0,79×C; bellek 1,08×C / 0,81×C; ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987, D-1009 |
-| H1 Tek derleyici | Claude | başladı: ayrı derleme modları, insan-okur tanı çıktısı ve tanı metinleri tamam; denetleyici sessiz kabulü binde ~2 (bozma taraması); gerçek zaman tanıları ve `--no-verify` tamam; dil sunucusu tamam; altın dosya ve tohum araçları hazır; kalan dondurma, geçiş | birim, checker_diff, bozma_taramasi, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1011 |
+| H1 Tek derleyici | Claude | başladı: ayrı derleme modları, insan-okur tanı çıktısı ve tanı metinleri tamam; denetleyici sessiz kabulü binde ~2 (bozma taraması); gerçek zaman tanıları ve `--no-verify` tamam; dil sunucusu tamam; altın dosya ve tohum araçları hazır; üretim KEMGU derleyicisine geçti, kurulum depodaki tohumdan (C gerekmez); kalan: C'nin karşılaştırma testlerinin yerini doldurup `src/`yi arşiv etiketine almak | birim, checker_diff, bozma_taramasi, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1015 |
 | H2 Dil 1.0 | Claude | açık | — | — |
 | H3 Garantiler | Claude | büyük ölçüde | kısmi | — |
 | H4 Bellek ilkesi | Claude | yarıda | kısmi | — |
@@ -204,8 +205,8 @@ yeniden tahmin edilir.
 
 ## Sahibinin kararını bekleyen sorular
 
-1. H1: C kaynağı 1.0'da silinsin mi, arşiv etiketinde mi kalsın? (Öneri: etiket + altın dosyalar.)
-2. H1: tohum biçimi — LLVM IR (öneri; okunur, üçlü başına) mı, ikili mi?
+1. ~~H1: C kaynağı~~ KARAR (23.12): geçişten sonra depodan çıkar, son hâli `c-kahin-son` etiketinde kalır.
+2. ~~H1: tohum biçimi~~ KARAR (23.12): LLVM IR, üçlü başına, depoda (`tohum/`).
 3. H6: 1.0 uygulama seti listesi.
 4. H7: ARM64 gerçek kart 1.0'a dahil mi, hangi kart?
 5. Lean DRF V2 (H9) 1.0'a dahil mi?

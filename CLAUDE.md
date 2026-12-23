@@ -30,6 +30,8 @@ make -j10 --output-sync=target test_tumu          # tam takım, paralel (~25 dk 
 make -k -j10 --output-sync=target test_tumu_olcum # ölçümlü: kapı süreleri + en yavaşlar + build/ boyutu
 make calistir_<ad>                                # tek kapı (ör. calistir_checker_diff, calistir_parser_test)
 ```
+- `build/kemgu` = `build/codegen` = KEMGU derleyicisi (D-1015). C ile karşılaştıran kapılar `KAHIN_KAPILARI` listesindedir ve
+  `KEMGU=build/kemgu_c` alır; yeni karşılaştırma kapısı o listeye EKLENMELİ, yoksa KEMGU kendisiyle karşılaştırılır (boş yeşil).
 - Test ikilileri ASan ile derlenir ve `setarch -R` ile koşar (D-476/D-478/D-484); Linux'ta LeakSanitizer da açık
   (Windows ASan runtime'ında yok — D-483). Hata varsa stderr'de `ERROR: AddressSanitizer:`.
 - Tam takımdan önce `ls -d build/*.?????? build/kemgu-py.*` artıklarını sil (disk denetimi onları sayar).
@@ -43,7 +45,9 @@ make calistir_<ad>                                # tek kapı (ör. calistir_che
 ## Dosya Yapısı
 
 ```
-src/        C bootstrap derleyicisi (ORACLE): lexer, parser+ifade (Pratt), ast, tip, sembol, tip_kontrol,
+tohum/      KEMGU derleyicisinin başlangıç IR'ı (üçlü başına, karması sabit). `make` BURADAN başlar (D-1015); yenileme
+            nadirdir: tools/tohum/yenile.sh
+src/        C derleyicisi: üretimde KULLANILMAZ, yalnız karşılaştırma kapılarının referansı (`build/kemgu_c`): lexer, parser+ifade (Pratt), ast, tip, sembol, tip_kontrol,
             bolge/bolge_atama/escape, llvm (IR metni), wcet, arayuz, json+lsp, hata, ana (CLI)
 selfhost/   KEMGU ile yazılmış derleyici. TEK KAYNAK: codegen.kem (parser+checker+codegen; D-734).
             checker.kem DONDURULDU (yeni kural PORTLANMAZ). konak.kem make ile üretilir (.gitignore).

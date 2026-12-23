@@ -32,4 +32,5 @@ test_tumu: calistir_tohum_prova
 kapi_sinifi_derleyici: calistir_tohum_prova
 calistir_tohum_prova: $(BUILD)/codegen$(EXE)
 	@python3 -B -X utf8 tools/tohum/tohum.py prova
+	@python3 -B -X utf8 tools/tohum/tohum.py depo
 endif

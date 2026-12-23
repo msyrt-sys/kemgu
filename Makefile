@@ -151,9 +151,9 @@ OBJS = $(patsubst $(SRCDIR)/%.c,$(BUILD)/%.o,$(SRCS))
 
 all: $(BUILD)/kemgu$(EXE)
 
-# [D-1012] H1 — TEK DERLEYİCİ PROVASI: `make KEMGU_TEK=1 …`. build/kemgu KEMGU derleyicisidir: tohumla kurulur, C'ye
-# hiç başvurmaz. C derleyicisi (fark kâhini) build/kemgu_c'dir. Varsayılan (0) bugünkü düzendir.
-KEMGU_TEK ?= 0
+# [D-1015] H1 — TEK DERLEYİCİ. build/kemgu KEMGU derleyicisidir: depodaki tohumdan kurulur, C'ye başvurmaz. C derleyicisi
+# (emekli olana dek fark kâhini) build/kemgu_c'dir ve yalnız KAHIN_KAPILARI kurar. `KEMGU_TEK=0`: C'den başlayan eski düzen.
+KEMGU_TEK ?= 1
 ifeq ($(KEMGU_TEK),1)
 KURUCU := $(BUILD)/kurucu$(EXE)
 C_DERLEYICI := $(BUILD)/kemgu_c$(EXE)
@@ -6049,6 +6049,7 @@ calistir_kapi_kapsam:
 .PHONY: calistir_kapi_kayit
 test_tumu: calistir_kapi_kayit
 calistir_kapi_kayit:
+	@python3 -B tools/kapi/kayit_ornekleri.py
 	@python3 tools/kapi/kayit_denetimi.py
 
 # [D-864] G1: her .kem dosyası en az bir kapıca okunur + belgeler/KAPI_YUZEY_HARITASI.md güncel.
@@ -6086,6 +6087,22 @@ calistir_kapi_secici:
 
 # QEMU/OVMF bulunmayan konakta SMP kapıları hazırlık derlemesinden önce atlar.
 X86_SMP_ON := $(if $(PAKET_DEPOSU_ON),$(X86_KAHIN_ON))
+
+# Yalnız sürücü mk'lerinde tanımlı dalga 24 kapıları (tests/drivers/mk/03-surucu.mk) kök takımda bu şemsiyelerle koşar.
+# calistir_kapi_kayit, test_tumu'dan koşmayan her sürücü `calistir_*` hedefi için gerekçe ister. Ortak nesneler kökte
+# kurulur: eşzamanlı alt make'ler aynı dosyayı yazmasın.
+X86_SURUCU_SEMSIYELERI := calistir_x86_surucu_ag calistir_x86_surucu_depolama calistir_x86_surucu_seri
+.PHONY: $(X86_SURUCU_SEMSIYELERI)
+kapi_sinifi_x86-qemu: $(X86_SURUCU_SEMSIYELERI)
+test_tumu: $(X86_SURUCU_SEMSIYELERI)
+$(X86_SURUCU_SEMSIYELERI) calistir_x86_ps_yigin: $(X86_SMP_ON) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
+calistir_x86_surucu_ag:
+	+@$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers calistir_tcp_coklu calistir_dhcp_kira calistir_http_kalici calistir_rota_qmp
+calistir_x86_surucu_depolama:
+	+@$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers calistir_usb_yuk calistir_disk_dolu calistir_fsck_qmp
+calistir_x86_surucu_seri:
+	+@$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers calistir_seri_qmp
+
 .PHONY: calistir_bm_x86_hda_acilis
 kapi_sinifi_x86-qemu: calistir_bm_x86_hda_acilis
 test_tumu: calistir_bm_x86_hda_acilis

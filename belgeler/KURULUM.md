@@ -28,10 +28,11 @@ aygıt ağacı ve disk denetimleri için `device-tree-compiler`,
 
 ## Tohumdan derleme
 
-Temiz bir kaynak ağacında `make` önce C11 kaynaklarından
-`build/kemgu` üretir. Bu derleyici `selfhost/codegen.kem` dosyasını
-LLVM ara koduna çevirir. Clang ve çalışma zamanı ikinci derleyiciyi
-oluşturur. İlk denemede tek kapı yeterlidir.
+Temiz bir kaynak ağacında `make`, depodaki tohumdan
+(`tohum/codegen.<üçlü>.ll.gz`, karması `tohum/SHA256`te sabit) KEMGU
+derleyicisini kurar ve onunla `selfhost/codegen.kem` dosyasını yeniden
+derler. Sonuç `build/kemgu` olur; `build/codegen` aynı ikilidir. C
+derleyicisi gerekmez. `clang` tohumu ve çalışma zamanını bağlar.
 
 ```bash
 make
