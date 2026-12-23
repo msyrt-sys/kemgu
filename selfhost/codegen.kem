@@ -14417,6 +14417,7 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "T043") { ver "sayi literali hedef tipe sigmiyor"; }
     eğer metin_esit(k, "T044") { ver "turbofish tip argumani sayisi islevin generic parametre sayisiyla uyumsuz"; }
     eğer metin_esit(k, "T045") { ver "alan disariya kapali (genel degil)"; }
+    eğer metin_esit(k, "T047") { ver "donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor"; }
     eğer metin_esit(k, "T046") { ver "kullan: ayni modul yolu iki ayri dosyaya cozuluyor"; }
     eğer metin_esit(k, "V001") { ver "vektor elemani sayisal ya da mantiksal olmali"; }
     eğer metin_esit(k, "V002") { ver "vektor<T, N> tipinde N {2,4,8,16,32,64} setinde olmali"; }
@@ -23172,6 +23173,13 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         p.yapici_bek = "";
     }
     dizi_ekle(th_el, dizi_boyut(p.th_kod));
+    eğer (ad_tk == TK_LAMBDA) ve (cs > 0) {   // [D-1020] değer döndüren blok kapanış da sonuna ulaşamaz
+        değişken lgv: tam32 = dizi_al(p.cocuk, cb + cs - 1);
+        eğer dizi_al(p.a_tk, lgv) == TK_BLOK {
+            değişken liv: tam32 = lam_ilk_ver(p, lgv);
+            eğer liv >= 0 { eğer (dizi_al(p.a_cs, liv) > 0) ve sonuna_ulasir(p, lgv) { sekil_hata(p, idx, "T047"); } }
+        }
+    }
     p.aktif_donus = eski_ad_d627;
     p.aktif_donus_tn = eski_adt_d792;
     p.odunc_lam = eski_odunc_lam;
@@ -23542,6 +23550,51 @@ işlev kontrol_govde(p: &değişken Ayr, fn: tam32) -> tam32 {
     p.tpg_acik = 0;
     ver 0;
 }
+// [D-1020] Deyimin SONUNA ulaşılabilir mi (arkasındaki deyim koşabilir mi)? Dönüş tipi olan işlevin gövdesi sonuna
+// ulaşamaz: öncesinde örtük `0`/null dönüyordu, `-> &tam32` ve işlev tipinde güvenli kod exit 139 veriyordu.
+// `iken doğru` dilde `kır` olmadığı için sona ulaşmaz. `eşleş` yalnız bütün kolları dönüyorsa VE tüketiciyse
+// (joker/ad kolu, iki mantıksal değer ya da çeşit/seçimlik/sonuç/yapı deseni; sonuncuların eksiği M001).
+işlev sonuna_ulasir(p: &değişken Ayr, n: tam32) -> mantıksal {
+    değişken k: tam32 = dizi_al(p.a_tk, n);
+    değişken cb: tam32 = dizi_al(p.a_cb, n);
+    değişken cs: tam32 = dizi_al(p.a_cs, n);
+    değişken i: tam32 = 0;
+    eğer k == TK_VER { ver yanlış; }
+    eğer (k == TK_BLOK) veya (k == TK_GUVENSIZ) {
+        iken i < cs {
+            eğer sonuna_ulasir(p, dizi_al(p.cocuk, cb + i)) == yanlış { ver yanlış; }
+            i = i + 1;
+        }
+        ver doğru;
+    }
+    eğer (k == TK_IKEN) ve (cs > 0) {
+        değişken ks: tam32 = dizi_al(p.cocuk, cb);
+        ver ((dizi_al(p.a_tk, ks) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, ks), "1")) == yanlış;
+    }
+    eğer k == TK_EGER {
+        eğer cs < 3 { ver doğru; }
+        ver sonuna_ulasir(p, dizi_al(p.cocuk, cb + 1)) veya sonuna_ulasir(p, dizi_al(p.cocuk, cb + 2));
+    }
+    eğer k == TK_ESLES {
+        değişken hepsi: mantıksal = yanlış;
+        değişken dy: tam32 = 0;
+        i = 1;
+        iken i < cs {
+            değişken kol: tam32 = dizi_al(p.cocuk, cb + i);
+            değişken kn: tam32 = dizi_al(p.a_cs, kol);
+            eğer kn < 2 { ver doğru; }
+            değişken ds: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, kol));
+            değişken dk: tam32 = dizi_al(p.a_tk, ds);
+            eğer dk == TK_DESEN_LITERAL {
+                eğer (dizi_al(p.a_cs, ds) > 0) { eğer dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, ds))) == TK_MANTIKSAL { dy = dy + 1; } }
+            } değilse { hepsi = doğru; }
+            eğer sonuna_ulasir(p, dizi_al(p.cocuk, dizi_al(p.a_cb, kol) + kn - 1)) { ver doğru; }
+            i = i + 1;
+        }
+        ver (hepsi veya (dy > 1)) == yanlış;
+    }
+    ver doğru;
+}
 işlev kontrol_govde_ic(p: &değişken Ayr, fn: tam32) -> tam32 {
     e4p_on_gecis(p, fn);   // [D-754]
     p.aktif_donus = yerel_tip_filtrele(p, donus_str(p, fn));   // T020 bağlamı (generic dönüş "T" → "?")
@@ -23575,7 +23628,11 @@ işlev kontrol_govde_ic(p: &değişken Ayr, fn: tam32) -> tam32 {
     i = 0;
     iken i < cs {
         değişken c: tam32 = dizi_al(p.cocuk, cb + i);
-        eğer (dizi_al(p.a_tk, c) == TK_BLOK) { kontrol_dugum(p, c); }
+        eğer (dizi_al(p.a_tk, c) == TK_BLOK) {
+            kontrol_dugum(p, c);
+            değişken rtn: tam32 = donus_tip_node(p, fn);
+            eğer (rtn >= 0) ve (tip_bos_mu(dizi_al(p.a_deg, rtn)) == yanlış) ve sonuna_ulasir(p, c) { sekil_hata(p, rtn, "T047"); }   // [D-1020]
+        }
         i = i + 1;
     }
     etkin_bag_kes(p, eb0);

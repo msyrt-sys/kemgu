@@ -157,9 +157,10 @@ def main():
     else:
         isler = [(i, json.loads(s)) for i, s in enumerate(lzma.decompress(a.donmus.read_bytes()).decode('utf-8').split('\n'))][::a.adim]
         satir = [s.split('\t') for s in a.sapma.read_text(encoding='utf-8').splitlines() if s and not s.startswith('#')]
-        if any(len(s) != 3 or not s[2].strip() for s in satir) or len({s[0] for s in satir}) != len(satir):
-            raise SystemExit(f'{a.sapma}: her satır "sıra, kodlar, gerekçe" olmalı, sıra tek olmalı')
-        sapma = {int(s[0]): s[1] for s in satir}
+        cift = [(int(x), s[1]) for s in satir for x in s[0].split(',')]
+        sapma = dict(cift)
+        if any(len(s) != 3 or not s[2].strip() for s in satir) or len(sapma) != len(cift):
+            raise SystemExit(f'{a.sapma}: her satır "sıra[,sıra…], kodlar, gerekçe" olmalı, sıra tek olmalı')
     if not isler:
         raise SystemExit('program yok')
 

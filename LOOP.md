@@ -5843,7 +5843,6 @@
   bölende yayılmaz). `select` KULLANMA: KEMGU-OS'un iç arka ucu (`ir_elf`) tanımıyor, tam takım yakaladı. `calistir_tasma` bölmeyi kapsamıyordu. Yan bulgu: tamsayı VEKTÖR bölmesi iki derleyicide de geçersiz IR
   üretiyordu (`icmp <4 x i32> .., 0`), hiçbir korpus dosyası bölmüyordu; şerit başına sıfır denetimi eklendi.
   Korpus: cg_en_kucuk_bolu_eksi_bir, cg_vektor_bolme.
-- G77: vektör kaydırmasında miktar denetimi yok (skalerde D-513 panik); aralık dışı miktar poison olabilir. Ölçülmedi.
 - 2026-12-23 D-1015: H1 — TEK DERLEYİCİ, VARSAYILAN (`KEMGU_TEK ?= 1`; eski düzen `KEMGU_TEK=0`). `build/kemgu` KEMGU derleyicisidir (= `build/codegen`); C yalnız karşılaştırma
   kapılarında referanstır (`build/kemgu_c`, `KAHIN_KAPILARI`). İLK TAM TAKIM: bütün çekirdek, sürücü ve QEMU kapıları yeşil; 10 kırmızının
   hepsi karşılaştırma/düzenek (kipsiz çağrı, `./` öneki, C'ye özgü IR notu, "fark kapandı"). Self'in varsayılan kipi artık C gibi `--check`.
@@ -5884,5 +5883,9 @@
 - G81: `eşleş hata(..)` içinde hiç koşmayacak `tamam(g)` kolunun yük tipi yok; denetim susuyor, kod üretimi duruyor (b_09309).
 - G82: `işlev main() -> mantıksal/dtam8/…` `define i1/i8 @main` yayılır, dönüş yazmacının üst bitleri tanımsız: POSIX 8 bite kırptığı için görünmez,
   Windows'ta çöp çıkış kodu (CI'da `cg2_bool_lit` 0xa763ca01). `main` her zaman `i32` dönmeli (genişletilmiş).
-- G83: dönüş tipi `boş` olmayan işlevde `ver` yoksa (`işlev f() -> tam32 { }`) tanı yok, sessizce 0 döner. İki derleyicide de böyleydi; dil kararı/tanı gerek.
 - G84: modüldeki `yapı N` ile üst düzeydeki `yapı N` tek tabloda çakışıyor (geçerli program T017/T012/T009 ile reddediliyor; C kabul edip derleyemiyordu).
+- 2026-12-23 D-1020 (G83): NULL SIZINTISI — dönüş tipi olan işlevin sonuna `ver` olmadan ulaşılabiliyorsa **T047**. Öncesinde iki derleyici de kabul
+  edip örtük 0/null döndürüyordu: `işlev f(x: tam32) -> &tam32 { }` ve işlev tipli dönüş GÜVENLİ kodda exit 139 ("null yok" garantisi deliniyordu).
+  Kural `sonuna_ulasir`: `eğer` ancak `değilse` ile, `eşleş` ancak tüketiciyse, `iken doğru` her zaman kapanır; metot, özellik gövdesi, modül ve blok
+  kapanış dâhil. Etki ölçüldü: depodaki 2946 `.kem` ve 24 birleşik çekirdekte 0 yeni ret. Bozma taramasında `ver`i silinen 357 program artık reddediliyor.
+- G77 KAPANDI (kusur yoktu): vektör kaydırması derleme anında T028; örneği `tc126_01`.

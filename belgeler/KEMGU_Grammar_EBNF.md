@@ -48,6 +48,8 @@ dışa_bildirimi  = "dışa" ( işlev_tanımı | yapı_tanımı | özellik_tanı
 
 ```ebnf
 işlev_tanımı    = "işlev" tanımlayıcı "(" [ parametre_listesi ] ")" [ "->" tip ] blok ;
+                  (* dönüş tipi `boş` değilse bloğun sonuna `ver` olmadan ulaşılamaz: T047. `eğer` ancak `değilse`
+                     ile, `eşleş` ancak tüketiciyse ve bütün kolları dönüyorsa, `iken doğru` her zaman kapanır *)
 
 parametre_listesi = parametre { "," parametre } ;
 
