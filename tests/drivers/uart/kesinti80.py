@@ -17,7 +17,7 @@ if __name__ == '__main__' and (os.name == 'nt' or not find_spec('PIL')
     print('ATLANDI (QEMU, PIL, disk araçları veya POSIX yok): kesinti')
     raise SystemExit(0)
 
-from ortak80 import imaj, fat_oku, korunan, oturum, Fat
+from ortak80 import ist, imaj, fat_oku, korunan, oturum, Fat
 from nbd80 import aygit
 
 KOK = '/diskler/nvme0p4/'
@@ -25,6 +25,7 @@ KOK = '/diskler/nvme0p4/'
 
 @contextmanager
 def baslat(w, d, p):
+    baslangic = monotonic()
     d.mkdir()
     with aygit(d, p) as (depo, drive):
         cmd = ['-M', 'q35', '-m', '256M', '-display', 'none', '-vga', 'none',
@@ -35,6 +36,10 @@ def baslat(w, d, p):
             q.call('cont')
             bas = s.bekle(sure=25)
             assert bas.count(b'KEMGU BAGLI /diskler/nvme0p4\n') == 1, bas[-500:]
+            if os.environ.get('KEMGU_KESINTI_SAYAC') == '1':
+                sure = monotonic()-baslangic
+                print('G73 açılış', d.name, sure, 'KVM', q.call('query-kvm')['enabled'],
+                      sayac(q), flush=True)
             yield depo, q, s
         # oturum her çıkışta QEMU'yu SIGKILL ile sonlandırıp bekler.
 
@@ -69,6 +74,14 @@ def gruplar(iz):
     return sonuc
 
 
+def sayac(q):
+    # Yalnız tamamlanan QEMU isteklerini say. NBD yanıtını bekleyen FLUSH
+    # henüz toplamda görünmez. Zamanları nanosaniye olarak sakla.
+    veri = ist(q, 'd')
+    return {ad: veri[ad] for tur in ('rd', 'wr', 'flush')
+            for ad in (tur+'_operations', tur+'_total_time_ns')}
+
+
 def sira(w, p, l, r):
     # İkinci kısa dosyanın veri, günlük, FAT ve dizin konumlarını BPB'den hesapla.
     b = fat_oku(p, l, r)
@@ -78,6 +91,7 @@ def sira(w, p, l, r):
     kok = bas+ayr+2*fs
     hedef = [[bas+8], [bas+6, bas], [kok+2], list(range(bas+9, bas+14)), [bas+8],
              [bas+ayr, bas+ayr+fs], [kok], [bas+1, bas+7], [bas+8]]
+    olc = os.environ.get('KEMGU_KESINTI_SAYAC') == '1'
     with baslat(w, w/'sira', p) as (depo, q, s):
         assert b'BOLUM kabul 0 ret 0 son_bosaltma 0' in komut(s, 'bolum durum')
         komut(s, 'yaz '+KOK+'a.txt kalici')
@@ -88,17 +102,38 @@ def sira(w, p, l, r):
         assert kabul and f'BOLUM kabul {kabul} ret 0 son_bosaltma {kabul}'.encode() in durum, durum
         depo.iz.clear()
         # İkinci dosyanın ilk yazısını izleyen FLUSH henüz yanıt alamaz.
+        if olc:
+            ilk = sayac(q)
+            baslangic = monotonic()
         depo.dur = 2
         s.gonder(('yaz '+KOK+'b.txt ikinci\r').encode())
         assert geldi(depo, s) and depo.iz == [bas+8, -1], depo.iz
+        if olc:
+            kilit = monotonic()
+            bekleyen = sayac(q)
         assert q.call('query-status')['running']
         assert depo.iz == [bas+8, -1]
+        if olc:
+            serbest = monotonic()
         depo.devam.set()
         assert b'HATA' not in s.bekle(sure=15)
         assert gruplar(depo.iz) == hedef, depo.iz
         n = len(depo.iz)
         komut(s, 'sync')
         assert gruplar(depo.iz[n:]) == [[bas+6, bas], [bas+8]]
+        if olc:
+            bitti = monotonic()
+            son = sayac(q)
+            fark = {k: son[k]-v for k, v in ilk.items()}
+            assert all(n >= 0 for n in fark.values()), fark
+            assert fark['wr_operations'] == sum(x != -1 for x in depo.iz), fark
+            # QMP aygıt istatistiği ile NBD sunucusu farklı katmanları izler.
+            # FLUSH sırası için aşağıda NBD kaydı ve NVMe izi birlikte sınanır.
+            print('G73 NBD FLUSH', depo.iz.count(-1))
+            print('G73 kilitte tamamlanan yazma ve FLUSH',
+                  *(bekleyen[k]-ilk[k] for k in ('wr_operations', 'flush_operations')))
+            print('G73 komut → kilit → bırakma → sync sn',
+                  kilit-baslangic, serbest-kilit, bitti-serbest, fark)
         say = (w/'sira/qemu.log').read_bytes().count(b'pci_nvme_flush_ns')
         assert say >= 2*len(hedef)+4, say
         print('FLUSH OK', w.name, 'NBD', depo.iz.count(-1), 'grup', len(hedef)+2, flush=True)

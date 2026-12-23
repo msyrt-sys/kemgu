@@ -38,3 +38,9 @@ kapı [süre raporunda](codex83_sure.md). İzole karşılaştırma OLCULEMEDI.
 - Takım sürerken #524 birleşti. İkinci fetch ve merge (9bc874b6) sırasında tek çakışma fsck_qmp.py oldu. Tam takımda doğrulanan FAT ve veri denetimi korundu. Ana daldan gelen tools/altin/sonuc.py olduğu gibi alındı. Görev commit'i değişmedi. İkinci tam takım çalıştırılmadı.
 - Ayrı `make calistir_bm_x86_smp_bellek` rc 0, 362,27 sn (derleme ve ikinci süreç deneyi dahil). Dört kez 10.000 ver/iade, 47.697 boş çerçeve ve bit haritası değişmedi. İkinci sınama 50 tekrar, süreç heap +0. Tam takımın rc 2 kaydı korundu. Tanı dizini build/d83 altına alındı.
 - Birleşme sonrası `_calistir_fsck_qmp` rc 0 ve `make test_secili TABAN=9ec4d33e` dört hedef rc 0. İki altın sonuç kapısı, belge ve BELGE15 geçti. Ana dal ile karşılaştırmada kapsam dışı yol yok.
+
+## Ek 1 — G73
+
+`KEMGU_KESINTI_SAYAC=1 make calistir_x86_bolum_kesinti` rc 0 (21,22 sn)
+ve aynı ortamda `make test_secili TABAN=d994923e` rc 0 (21,78 sn).
+41 TCG açılışı, iki tohum ve 20 kesinti. [Ölçüm ve sınırlar](codex83_bulgular.md).
