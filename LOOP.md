@@ -5853,3 +5853,10 @@
   `tools/tohum/yenile.sh`; her değişiklikte değil. C kaynağı, dalga 82 birleşince `c-kahin-son` etiketine alınıp depodan çıkar
   (sahip kararı 23.12).
   Tohumla kurulan ikili C ile kurulandan ~%9 fazla talimat koşar (IR %7 büyük), döngü sayısı aynı.
+- 2026-12-23 D-1017: SESSİZ YANLIŞ (x86) — işlev DEĞERİ üzerinden yapılan çağrıda `mantıksal` dönüş `i32` okunuyordu. İşlev `define i1` yayılır;
+  x86'da `setcc` yalnız `al` yazar, üst bitler çöptür → `filtre_tam(o, pozitif)` yanlış dala girdi (Linux CI, `opsiyonel`; ARM64 GÖSTERMEZ).
+  Kural tek yardımcıda: `ll_tip_sonuc`/`tip_mantiksal_mi`. Kapsam: parametre, yerel, yapı alanı, dizi elemanı, kapanış döndüren işlev,
+  annotasyonsuz bağlama, `görev<mantıksal>`/kanal alımı. Yanında bulunup kapananlar: (1) `tut<T>(f: işlev() -> T)` — T yalnız işlev tipinde
+  geçince `i32` sayılıyordu (`metin` dönen işlevde ÇÖKÜŞ; C'de de var, orada düzeltilmedi); T=mantıksal artık `$i1` özelleştirmesi;
+  (2) `|x: kesirli64| x > 1.5` `define double` yayıyordu (LLVM-RED); (3) kapanış gövdesindeki `ve`/`veya` kapsayan işlevin yuvasını kullanıyordu
+  (LLVM-RED). Korpus: `cg_mantiksal_islev_degeri`; C'nin de yanlış olduğu şekillerin örnekleri C'siz dalda. Gerçek x86'da (G6, -O0/-O2) ölçüldü.

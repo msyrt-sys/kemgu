@@ -4569,6 +4569,27 @@ işlev fn_param_dizi_idx(p: &değişken Ayr, fn: tam32, tp: metin) -> tam32 {
     }
     ver 0 - 1;
 }
+// [D-1017] `f: işlev(..) -> T` parametresinin sırası (-1 = yok).
+işlev fn_param_islev_idx(p: &değişken Ayr, fn: tam32, tp: metin) -> tam32 {
+    değişken cb: tam32 = dizi_al(p.a_cb, fn);
+    değişken cs: tam32 = dizi_al(p.a_cs, fn);
+    değişken i: tam32 = 0;
+    değişken pi: tam32 = 0;
+    iken i < cs {
+        değişken c: tam32 = dizi_al(p.cocuk, cb + i);
+        eğer (dizi_al(p.a_tk, c) == TK_PARAMETRE) {
+            değişken tn: tam32 = 0 - 1;
+            eğer dizi_al(p.a_cs, c) > 0 { tn = dizi_al(p.cocuk, dizi_al(p.a_cb, c)); }
+            eğer (tn >= 0) ve (dizi_al(p.a_tk, tn) == TK_TIP_ISLEV) ve (dizi_al(p.a_cs, tn) > 0) {
+                değişken dn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, tn) + dizi_al(p.a_cs, tn) - 1);
+                eğer (dizi_al(p.a_tk, dn) == TK_TIP_BASIT) ve metin_esit(dizi_al(p.a_deg, dn), tp) { ver pi; }
+            }
+            pi = pi + 1;
+        }
+        i = i + 1;
+    }
+    ver 0 - 1;
+}
 işlev fn_param_idx(p: &değişken Ayr, fn: tam32, tp: metin) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, fn);
     değişken cs: tam32 = dizi_al(p.a_cs, fn);
@@ -4620,6 +4641,7 @@ işlev tf_tip_metin(p: &değişken Ayr, n: tam32) -> metin {
     eğer (dizi_al(p.a_tk, n) == TK_TIP_BASIT) == yanlış { ver ""; }
     değişken ad: metin = dizi_al(p.a_deg, n);
     eğer metin_esit(ad, "metin") { ver "1"; }
+    eğer tip_mantiksal_mi(p, n) { ver "2"; }   // [D-1017]
     değişken i: tam32 = dizi_boyut(p.mono_sp) - 1;
     iken i >= 0 {
         eğer metin_esit(dizi_al(p.mono_sp, i), ad) {
@@ -4779,7 +4801,20 @@ işlev tf_param_elem(p: &değişken Ayr, idx: tam32, fname: metin, j: tam32) -> 
     subst_kapat(p, bas);
     ver r;
 }
-işlev mono_islev_kayit(p: &değişken Ayr, base: metin, argt: Dizi<metin>, argm: Dizi<metin>, arge: Dizi<metin>, acik: Dizi<metin>, acikm: Dizi<metin>, cagri: tam32) -> metin {
+// [D-1017] Çağrının j'inci argümanı `metin` döndüren bir işlev adı mı ("1"/"")?
+işlev islev_arg_metin(p: &değişken Ayr, cagri: tam32, j: tam32) -> metin {
+    eğer (cagri < 0) veya (j + 1 >= dizi_al(p.a_cs, cagri)) { ver ""; }
+    değişken a: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, cagri) + 1 + j);
+    eğer (dizi_al(p.a_tk, a) == TK_LAMBDA) {
+        eğer dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, a) + dizi_al(p.a_cs, a) - 1)) == TK_METIN { ver "1"; }
+        ver "";
+    }
+    eğer (dizi_al(p.a_tk, a) == TK_TANIMLAYICI) == yanlış { ver ""; }
+    değişken im: tam32 = cg_var_imza_bul(p, dizi_al(p.a_deg, a));
+    eğer im >= 0 { eğer (dizi_al(p.a_tk, im) == TK_TIP_ISLEV) { ver isz_str(ll_met_subst(p, son_cocuk(p, im))); } ver ""; }
+    ver isz_str(fn_rmet_bul(p, fn_coz(p, dizi_al(p.a_deg, a))));
+}
+işlev mono_islev_kayit(p: &değişken Ayr, base: metin, argt: Dizi<metin>, argm: Dizi<metin>, arge: Dizi<metin>, argi: Dizi<metin>, acik: Dizi<metin>, acikm: Dizi<metin>, cagri: tam32) -> metin {
     değişken fn: tam32 = fn_dugum_bul(p, base);
     eğer fn < 0 { ver ""; }
     değişken sp: metin = "";
@@ -4884,6 +4919,16 @@ işlev mono_islev_kayit(p: &değişken Ayr, base: metin, argt: Dizi<metin>, argm
                 değişken sv: metin = subst_bul(p, tp);
                 eğer metin_esit(sv, "") == yanlış { ir = sv; }
             }
+            // [D-1017] (e) `f: işlev(..) -> T`: T = argümanın bildirilen DÖNÜŞÜ. Önce yalnız bu konumda geçen T
+            // `i32`ye düşüyordu (metin dönen işlevde çöküş). `mantıksal` bilgisi T başka yerden bilinse de buradan gelir.
+            değişken fpi: tam32 = fn_param_islev_idx(p, fn, tp);
+            eğer (fpi >= 0) ve (fpi < dizi_boyut(argi)) {
+                değişken fr: metin = dizi_al(argi, fpi);
+                eğer metin_esit(fr, "i1") { mmet = "2"; eğer bulundu == yanlış { ir = "i32"; } }
+                değilse { eğer (bulundu == yanlış) ve (metin_esit(fr, "") == yanlış) ve (metin_esit(fr, "void") == yanlış) {
+                    ir = fr; mmet = islev_arg_metin(p, cagri, fpi);
+                } }
+            }
             // [D-711 turbofish] AÇIK argüman çıkarsamayı EZER (C generic_islev_cagri_uret
             // ve checker gen_bagla ile aynı karar). tp_yad bildirim sırasını tutar.
             eğer gj < dizi_boyut(acik) {
@@ -4893,7 +4938,9 @@ işlev mono_islev_kayit(p: &değişken Ayr, base: metin, argt: Dizi<metin>, argm
             }
             gj = gj + 1;
             eğer metin_uzunluk(sp) > 0 { sp = metin_birlestir(sp, " "); si = metin_birlestir(si, " "); sm = metin_birlestir(sm, " "); }
-            eğer metin_esit(mmet, "1") { sm = metin_birlestir(sm, "1"); }
+            değişken mir: metin = ir;
+            eğer metin_esit(mmet, "2") { mir = "i1"; }   // [D-1017] T=mantıksal AYRI özelleştirme (C `$i1`)
+            eğer metin_esit(mmet, "1") veya metin_esit(mmet, "2") { sm = metin_birlestir(sm, mmet); }
             değilse { sm = metin_birlestir(sm, "0"); }
             sp = metin_birlestir(sp, tp);
             si = metin_birlestir(si, ir);
@@ -4903,7 +4950,7 @@ işlev mono_islev_kayit(p: &değişken Ayr, base: metin, argt: Dizi<metin>, argm
             eğer (metin_uzunluk(ir) > 1) ve (bayt(ir, 0) == 37) {
                 mang = metin_birlestir(metin_birlestir(mang, "$_"), metin_kes(ir, 1, metin_uzunluk(ir) - 1));
             } değilse {
-                mang = metin_birlestir(metin_birlestir(mang, "$"), mono_ir_sanitize(ir));
+                mang = metin_birlestir(metin_birlestir(mang, "$"), mono_ir_sanitize(mir));
             }
         }
         i = i + 1;
@@ -4964,6 +5011,7 @@ işlev subst_it_liste(p: &değişken Ayr, sp: metin, si: metin, sm: metin) -> ta
                 eğer metin_esit(metin_kes(sm, f, e - f), "1") {
                     dizi_yaz(p.mono_smet, bas + g, "1");
                 }
+                eğer metin_esit(metin_kes(sm, f, e - f), "2") { dizi_yaz(p.mono_smet, bas + g, "2"); }   // [D-1017] mantıksal
             }
             g = g + 1;
             f = e + 1;
@@ -5387,12 +5435,36 @@ işlev ll_sonuc_dizi_eleman_tip(p: &değişken Ayr, tip_idx: tam32) -> metin {
 // görev<T>/kanal<T> IR'de opak `ptr` olduğu için T SİLİNİR; runtime i64 taşır ve
 // sonuç T'ye daraltılır (trunc / inttoptr). T'nin tek güvenilir kaynağı BİLDİRİLEN
 // tiptir — C llvm.c'deki gorev_ic_ir_al / kanal_ic_ir_al aynası.
+// [D-1017] Bildirilen tip `mantıksal` mı (`sabitsüre<..>` soyulur; generic T etkin ikamenin "2" bayrağından)?
+işlev tip_mantiksal_mi(p: &değişken Ayr, tip_idx: tam32) -> mantıksal {
+    değişken t: tam32 = tip_idx;
+    iken (t >= 0) ve (dizi_al(p.a_tk, t) == TK_TIP_SABITSURE) ve (dizi_al(p.a_cs, t) >= 1) { t = dizi_al(p.cocuk, dizi_al(p.a_cb, t)); }
+    eğer t < 0 { ver yanlış; }
+    eğer (dizi_al(p.a_tk, t) == TK_TIP_BASIT) == yanlış { ver yanlış; }
+    değişken ad: metin = dizi_al(p.a_deg, t);
+    eğer metin_esit(ad, "mantıksal") { ver doğru; }
+    değişken i: tam32 = dizi_boyut(p.mono_sp) - 1;
+    iken i >= 0 {
+        eğer metin_esit(dizi_al(p.mono_sp, i), ad) {
+            eğer i < dizi_boyut(p.mono_smet) { ver metin_esit(dizi_al(p.mono_smet, i), "2"); }
+            ver yanlış;
+        }
+        i = i - 1;
+    }
+    ver yanlış;
+}
+// [D-1017] SONUÇ konumundaki tipin IR'ı: `mantıksal` → `i1`. İşlev `define i1` yayılır (D-526); işlev değeri ya da
+// görev üzerinden okuyan taraf `i32` okursa üst bitler çöptür (x86'da `setcc` yalnız `al` yazar) → sessiz yanlış cevap.
+işlev ll_tip_sonuc(p: &değişken Ayr, tip_idx: tam32) -> metin {
+    eğer tip_mantiksal_mi(p, tip_idx) { ver "i1"; }
+    ver ll_tip(p, tip_idx);
+}
 işlev ll_ic_tip(p: &değişken Ayr, tip_idx: tam32) -> metin {
     eğer tip_idx < 0 { ver ""; }
     değişken ta: metin = dizi_al(p.a_ad, tip_idx);
     değişken ta_tk: tam32 = dizi_al(p.a_tk, tip_idx);   // [H0] tür kodu
     eğer (ta_tk == TK_TIP_GOREV) veya (ta_tk == TK_TIP_KANAL) {
-        ver ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tip_idx)));
+        ver ll_tip_sonuc(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tip_idx)));
     }
     // D-322: işlev(...) -> T → DÖNÜŞ tipi (çocukların SONUNCUSU). Fat value T'yi
     // sildiği için çağrı yeri dönüş IR'ını BİLDİRİLEN tipten almak ZORUNDA
@@ -5401,7 +5473,7 @@ işlev ll_ic_tip(p: &değişken Ayr, tip_idx: tam32) -> metin {
     eğer (ta_tk == TK_TIP_ISLEV) {
         değişken ics: tam32 = dizi_al(p.a_cs, tip_idx);
         eğer ics < 1 { ver ""; }
-        ver ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tip_idx) + ics - 1));
+        ver ll_tip_sonuc(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tip_idx) + ics - 1));
     }
     // D-341: Dizi<işlev(...) -> T> → T'nin IR'ı. Eleman fat value olduğu için T
     // dizi elemanında da SİLİNİR; `xs[i]()` çağrı yerinin dönüş IR'ını bildirilen
@@ -5417,7 +5489,7 @@ işlev ll_ic_tip(p: &değişken Ayr, tip_idx: tam32) -> metin {
     eğer (ta_tk == TK_TIP_KULLANICI) ve (dizi_al(p.a_cs, tip_idx) >= 2) {
         değişken uad: metin = dizi_al(p.a_deg, dizi_al(p.cocuk, dizi_al(p.a_cb, tip_idx)));
         eğer metin_esit(uad, "gönderen") veya metin_esit(uad, "alan") {
-            ver ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tip_idx) + 1));
+            ver ll_tip_sonuc(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tip_idx) + 1));
         }
     }
     ver "";
@@ -6933,19 +7005,8 @@ işlev islev_donus_tip(p: &değişken Ayr, idx: tam32) -> metin {
             // çekirdek skaler yolu bozardı ve iki kez bilerek ertelenmişti).
             // Yalnız SONUÇ konumu daraltılıyor; `ret` uyarlaması `int_uydur`
             // ile aynı yerde yapılır.
-            eğer (dizi_al(p.a_tk, c) == TK_TIP_BASIT)
-              ve metin_esit(dizi_al(p.a_deg, c), "mantıksal") { ver "i1"; }
-            // [D-953] `-> sabitsüre<mantıksal>` de C'de `i1`dir (C41-007).
-            // `sabitsüre<T>` çalışma zamanında T'dir (D-446); D-526 eşlemesi
-            // sarmalayıcıyı soymadığı için bu konum `ll_tip`e düşüp `i32`
-            // alıyordu → C `define i1`, self `define i32` (baremetal_diff).
-            değişken cs_t: tam32 = c;
-            iken (dizi_al(p.a_tk, cs_t) == TK_TIP_SABITSURE) ve (dizi_al(p.a_cs, cs_t) >= 1) {
-                cs_t = dizi_al(p.cocuk, dizi_al(p.a_cb, cs_t));
-            }
-            eğer cs_t != c ve (dizi_al(p.a_tk, cs_t) == TK_TIP_BASIT)
-              ve metin_esit(dizi_al(p.a_deg, cs_t), "mantıksal") { ver "i1"; }
-            ver ll_tip(p, c);
+            // [D-953] `-> sabitsüre<mantıksal>` da C'de `i1`dir. İki kural tek yardımcıda: `ll_tip_sonuc` [D-1017].
+            ver ll_tip_sonuc(p, c);
         }
         i = i + 1;
     }
@@ -7354,6 +7415,7 @@ işlev fat_cagri_uret(p: &değişken Ayr, fv: metin, kret: metin,
     yaz_str("  "); yaz_str(reg_str(kld)); yaz_str(" = load "); yaz_str(kret);
     yaz_str(", ptr "); yaz_str(reg_str(kslot)); yb(10);
     p.son_tip = kret; p.son_elem = ""; p.son_ref = ""; p.son_ic = "";
+    eğer metin_esit(kret, "i1") { değişken kz: metin = zext_i1(p, reg_str(kld)); p.son_tip = "i32"; ver kz; }   // [D-1017] mantıksal=i32 taşınır
     ver reg_str(kld);
 }
 
@@ -7543,6 +7605,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         p.son_ref = cg_var_ref_bul(p, dizi_al(p.a_deg, idx));   // CG7c: ptr ise işaret edilen yapı
         p.son_elem = cg_var_elem_bul(p, dizi_al(p.a_deg, idx)); // CG8: Dizi ise eleman tipi
         p.son_elem2 = cg_var_elem2_bul(p, dizi_al(p.a_deg, idx)); // D-438
+        eğer metin_esit(vt, "{ ptr, ptr }") { p.son_ic = cg_var_ic_bul(p, dizi_al(p.a_deg, idx)); }   // [D-1017]
         ver rs;
     }
     eğer (ad_tk == TK_CAGRI) {
@@ -7793,6 +7856,8 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                 p.son_ic = "";
                 eğer (dizi_al(p.a_tk, lam) == TK_TANIMLAYICI) {
                     p.son_ic = cg_var_ic_bul(p, dizi_al(p.a_deg, lam));
+                    // [D-1017] adıyla verilen üst düzey işlev: bildirilen dönüş (yerel bağlama önce).
+                    eğer metin_esit(cg_var_bul(p, dizi_al(p.a_deg, lam)), "") { p.son_ic = fn_ret_bul(p, fn_coz(p, dizi_al(p.a_deg, lam))); }
                 }
             }
             ver reg_str(ld);
@@ -8530,6 +8595,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         değişken args: Dizi<metin> = [];
         değişken argt: Dizi<metin> = [];
         değişken argm: Dizi<metin> = [];
+        değişken argi: Dizi<metin> = [];   // [D-1017] argüman işlev değeriyse dönüş IR'ı
         değişken arge: Dizi<metin> = [];   // [D-535] argumanlarin ELEMAN IR-i   // [D-449] argt ile paralel: metin mi
         // B3: metod dispatch — hed ERISIM ise (x.metod(...)) receiver'ı `kendin`
         // olarak İLK argüman geç. fad zaten a_deg[hed]=metod adı; imza_topla UYGULA
@@ -8696,6 +8762,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             }
             dizi_ekle(args, av);
             dizi_ekle(argt, at);
+            eğer metin_esit(at, "{ ptr, ptr }") { dizi_ekle(argi, p.son_ic); } değilse { dizi_ekle(argi, ""); }   // [D-1017]
             // [D-449] argümanın metin-liği IR tipinde TAŞINMAZ ("ptr" her şeyi
             // aynı gösterir) → generic ikame için paralel listede toplanır.
             dizi_ekle(argm, isz_str(ifade_metin(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + i))));
@@ -8720,7 +8787,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         }
         eğer (kullanici == 1) ve (metin_uzunluk(g42) == 0) {
             eğer fn_generic_mi(p, fname) {
-                değişken spec: metin = mono_islev_kayit(p, fname, argt, argm, arge, tf_acik_ir(p, idx), tf_acik_met(p, idx), idx);
+                değişken spec: metin = mono_islev_kayit(p, fname, argt, argm, arge, argi, tf_acik_ir(p, idx), tf_acik_met(p, idx), idx);
                 eğer metin_esit(spec, "") == yanlış {
                     // Dönüş tipi de T'ye bağlı → ikame ALTINDA yeniden hesapla.
                     değişken fnn: tam32 = fn_dugum_bul(p, fname);
@@ -8788,6 +8855,13 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             p.son_elem = re;
             p.son_eisz = fn_reisz_bul(p, fname);   // [D-747]
             p.son_emet = fn_remet_bul(p, fname);   // [D-749]
+            // [D-1017] kapanış döndüren işlev: annotasyonsuz `değişken g = sec();` dönüş tipini buradan alır.
+            p.son_ic = "";
+            eğer metin_esit(rt, "{ ptr, ptr }") {
+                değişken kfn2: tam32 = fn_dugum_bul(p, fad);
+                eğer kfn2 < 0 { kfn2 = fn_dugum_bul(p, fname); }
+                eğer kfn2 >= 0 { p.son_ic = ll_ic_tip(p, ds_donus_dugumu(p, kfn2)); }
+            }
         }
         // [H0] `metin_baytlari` yerleşiği Dizi<tam8> döner (C `heap_dizi_eleman_ast` aynası). Bu dal olmadan
         // annotasyonsuz `değişken a = metin_baytlari(s)` elemanı kaybediyordu: `dizi_al(a, i) olarak tam32`
@@ -9467,7 +9541,7 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
         yaz_str("  "); yaz_str(reg_str(fv1));
         yaz_str(" = insertvalue { ptr, ptr } "); yaz_str(reg_str(fv0));
         yaz_str(", ptr "); yaz_str(lenv); yaz_str(", 1"); yb(10);
-        p.son_tip = "{ ptr, ptr }"; p.son_elem = ""; p.son_ref = "";
+        p.son_tip = "{ ptr, ptr }"; p.son_elem = ""; p.son_ref = ""; p.son_ic = lret;
         ver reg_str(fv1);
     }
     // D-319: kullan(t) — PASS-THROUGH (lineer muhasebe tamamen tip kontrolde).
@@ -10303,7 +10377,10 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         // D-325: ANNOTASYONSUZ kapanış — dönüş IR'ı lambda'dan çıkarsandı; çağrı yeri
         // bunu cg_aic'ten okur. Yazılmazsa çağrı "i32" varsayar → imza uyuşmazlığı.
         eğer annot == 0 {
-            eğer metin_esit(p.son_tip, "{ ptr, ptr }") { vic = p.son_lam_ret; }
+            eğer metin_esit(p.son_tip, "{ ptr, ptr }") {
+                vic = p.son_lam_ret;
+                eğer metin_esit(vic, "") { vic = p.son_ic; }   // [D-1017] işlev adı / başka bağlama / kapanış döndüren çağrı
+            }
         }
         p.lam_bek_ret = eski_lbr;   // RESET (sızdırma)
         p.beklenen_ll = eski_bll;   // RESET (sızdırma)
@@ -10741,6 +10818,7 @@ işlev i64_daralt(p: &değişken Ayr, fn: metin, h: metin, t: metin) -> metin {
         yaz_str(" to "); yaz_str(t); yb(10);
     }
     p.son_tip = t;
+    eğer metin_esit(t, "i1") { değişken rz: metin = zext_i1(p, rns); p.son_tip = "i32"; ver rz; }   // [D-1017]
     ver rns;
 }
 // D-299: `görev<T>` / `kanal<T>` tipli PARAMETRE → T'nin LLVM tipi ("" değilse).
@@ -11280,7 +11358,13 @@ işlev lam_ret_tahmin_b(p: &değişken Ayr, node: tam32, blok: tam32, sinir: tam
     değişken t_tk: tam32 = dizi_al(p.a_tk, node);   // [H0] tür kodu
     eğer (t_tk == TK_METIN) { ver "ptr"; }
     eğer (t_tk == TK_KESIRLI) { ver "double"; }
-    eğer (t_tk == TK_TAM) veya (t_tk == TK_MANTIKSAL) { ver "i32"; }
+    eğer (t_tk == TK_TAM) { ver "i32"; }
+    // [D-1017] mantıksal gövde → `i1`. Karşılaştırma önce sol operandın tipini alıyordu:
+    // `|x: kesirli64| x > 1.5` → `define double` + tamsayı `ret` (LLVM-RED).
+    eğer (t_tk == TK_MANTIKSAL) { ver "i1"; }
+    eğer (t_tk == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, node), "degil") { ver "i1"; }
+    eğer (t_tk == TK_IKILI) ve (karsilastirma_mi(dizi_al(p.a_deg, node))
+         veya metin_esit(dizi_al(p.a_deg, node), "ve") veya metin_esit(dizi_al(p.a_deg, node), "veya")) { ver "i1"; }
     eğer (t_tk == TK_TANIMLAYICI) {
         değişken tad: metin = dizi_al(p.a_deg, node);
         eğer blok >= 0 {
@@ -11292,7 +11376,7 @@ işlev lam_ret_tahmin_b(p: &değişken Ayr, node: tam32, blok: tam32, sinir: tam
                     eğer metin_esit(dizi_al(p.a_deg, st), tad) {
                         değişken scb: tam32 = dizi_al(p.a_cb, st);
                         değişken scs: tam32 = dizi_al(p.a_cs, st);
-                        eğer scs >= 2 { ver ll_tip(p, dizi_al(p.cocuk, scb)); }
+                        eğer scs >= 2 { ver ll_tip_sonuc(p, dizi_al(p.cocuk, scb)); }
                         ver lam_ret_tahmin_b(p, dizi_al(p.cocuk, scb + scs - 1), blok, bi, lam);
                     }
                 }
@@ -11308,7 +11392,7 @@ işlev lam_ret_tahmin_b(p: &değişken Ayr, node: tam32, blok: tam32, sinir: tam
                 eğer (dizi_al(p.a_tk, pr) == TK_PARAMETRE) {
                     eğer metin_esit(dizi_al(p.a_deg, pr), tad) {
                         eğer dizi_al(p.a_cs, pr) < 1 { ver ""; }
-                        ver ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, pr)));
+                        ver ll_tip_sonuc(p, dizi_al(p.cocuk, dizi_al(p.a_cb, pr)));
                     }
                 }
                 li = li + 1;
@@ -12442,6 +12526,10 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
     }
     yaz_str(")"); yaz_str(fn_oznitelik_eki(p)); yaz_str(" {"); yb(10);   // [D-704]
     yaz_str("entry:"); yb(10);
+    // [D-1017] `ve`/`veya` yuvası kapanışın KENDİ girişinde: önce kapsayan işlevin yazmacı kullanılıyordu (LLVM-RED).
+    değişken lsc: tam32 = yeni_reg(p);
+    yaz_str("  "); yaz_str(reg_str(lsc)); yaz_str(" = alloca i32"); yb(10);
+    p.sc_slot = reg_str(lsc);
     // Parametreleri alloca'ya indir (gövde isimle erişir; islev_uret aynası).
     pi = 0;
     lpk = 0;

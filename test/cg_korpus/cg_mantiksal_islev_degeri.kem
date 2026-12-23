@@ -1,0 +1,28 @@
+// [D-1017] `mantıksal` döndüren işlev değeri: parametre, yerel, yapı alanı, dizi elemanı,
+// kapanış döndüren işlev, annotasyonsuz bağlama ve görev. Çağrı `i1` okumalı; `i32` okununca üst bitler
+// çöptür (x86'da `setcc` yalnız `al` yazar; ARM64 bu kusuru GÖSTERMEZ). Çıkış 42.
+yapı Kutu { f: işlev(tam32) -> mantıksal; }
+işlev poz(x: tam32) -> mantıksal { ver x > 0; }
+işlev uygulaf(p: işlev(tam32) -> mantıksal, x: tam32) -> tam32 { eğer p(x) { ver 1; } ver 0; }
+işlev sec(b: mantıksal) -> işlev(tam32) -> mantıksal { eğer b { ver poz; } ver |x: tam32| x < 0; }
+işlev kes() -> mantıksal { ver yanlış; }
+işlev main() -> tam32 {
+    değişken k: tam32 = 3;
+    değişken lam: işlev(tam32) -> mantıksal = |x: tam32| x > k;
+    değişken ku: Kutu = Kutu { f: poz };
+    değişken ds: Dizi<işlev(tam32) -> mantıksal> = [poz, lam];
+    değişken s: tam32 = 0;
+    eğer uygulaf(poz, 0 - 5) == 0 { s = s + 1; }
+    eğer uygulaf(lam, 4) == 1 { s = s + 2; }
+    eğer değil lam(1) { s = s + 4; }
+    eğer ku.f(1) ve değil ku.f(0 - 1) { s = s + 8; }
+    eğer ds[0](5) ve değil ds[1](2) { s = s + 16; }
+    değişken g = sec(yanlış);
+    eğer g(0 - 1) { s = s + 64; }
+    değişken pf = poz;
+    eğer değil pf(0 - 3) { s = s + 256; }
+    değişken gv: sonuç<görev<mantıksal>, metin> = görev_başlat(kes);
+    eşleş gv { tamam(h) => { değişken r: mantıksal = görev_birleştir(h); eğer değil r { s = s + 512; } } hata(m) => { ver 1; } }
+    eğer s == 863 { ver 42; }
+    ver 1;
+}
