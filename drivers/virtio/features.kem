@@ -1,16 +1,16 @@
 // VirtIO feature negotiation modeli: saf maske hesabi, MMIO erisimi yok.
 
-işlev virtio_feature_sifir() -> dtam64 { ver 0; }
+genel işlev virtio_feature_sifir() -> dtam64 { ver 0; }
 
-işlev VIRTIO_BLK_F_SIZE_MAX() -> dtam64 { ver 2; }
+genel işlev VIRTIO_BLK_F_SIZE_MAX() -> dtam64 { ver 2; }
 
-işlev VIRTIO_BLK_F_SEG_MAX() -> dtam64 { ver 4; }
+genel işlev VIRTIO_BLK_F_SEG_MAX() -> dtam64 { ver 4; }
 
 genel işlev VIRTIO_BLK_F_BLK_SIZE() -> dtam64 { ver 64; }
 
-işlev VIRTIO_BLK_F_FLUSH() -> dtam64 { ver 512; }
+genel işlev VIRTIO_BLK_F_FLUSH() -> dtam64 { ver 512; }
 
-işlev VIRTIO_BLK_F_RO() -> dtam64 { ver 32; }
+genel işlev VIRTIO_BLK_F_RO() -> dtam64 { ver 32; }
 
 işlev VIRTIO_BLK_F_MQ() -> dtam64 { ver 4096; }
 
@@ -18,11 +18,11 @@ işlev VIRTIO_BLK_F_DISCARD() -> dtam64 { ver 8192; }
 
 işlev VIRTIO_BLK_F_WRITE_ZEROES() -> dtam64 { ver 16384; }
 
-işlev virtio_feature_bos_mu(mask: dtam64) -> mantıksal {
+genel işlev virtio_feature_bos_mu(mask: dtam64) -> mantıksal {
     ver mask == virtio_feature_sifir();
 }
 
-işlev virtio_feature_var_mi(mask: dtam64, feature: dtam64) -> mantıksal {
+genel işlev virtio_feature_var_mi(mask: dtam64, feature: dtam64) -> mantıksal {
     ver (mask & feature) == feature;
 }
 

@@ -58,6 +58,9 @@ def kos(w):
         c.run('fsck /diskler/nvme0p3', b'HATA dosya zinciri boyutu\n')
         # Yabancı bölüm onarılamaz (aşağıda baytları da karşılaştırılır).
         c.run('fsck --onar /diskler/nvme0p2', b'HATA bolum salt okunur\n')
+        # Kılavuzdaki açık bağlama isteği, zaten yazılabilir bölümde onarım yapmamalı.
+        c.run('bagla --yazilabilir nvme0p1')
+        assert yetim.read() == ilk, 'bağlama sırasında bölüm değişti'
         c.run('fsck --onar /diskler/nvme0p1', rapor+b'FSCK onarilan 3\n')
         c.run('fsck /diskler/nvme0p1', f'FSCK bos sahipsiz {bos+3} 0\n'.encode())
         c.shutdown()

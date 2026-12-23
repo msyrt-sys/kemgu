@@ -1,0 +1,90 @@
+"""Çekirdek kaynak kümeleri: hangi dosyalar birlikte bir ARM birimi oluşturur. Altın yapı ölçümü okur."""
+
+# KEMGU-OS ARM çekirdeği (sırayla birleştirilir).
+OS_PARCA = (
+    "runtime/kem_heap.kem",
+    "runtime/mimari/arm64/kem_uart.kem",
+    "runtime/kem_mmu.kem",
+    "runtime/kem_gorev.kem",
+    "runtime/kem_gorev_cekirdek.kem",
+    "runtime/mimari/arm64/kem_gorev_hw.kem",
+    "runtime/kem_zaman.kem",
+    "runtime/mimari/arm64/kem_tlb_hw.kem",
+    "runtime/mimari/arm64/kem_gic_hw.kem",
+    "runtime/mimari/arm64/kem_smp_hw.kem",
+    "runtime/mimari/arm64/kem_kilit_hw.kem",
+    "runtime/mimari/arm64/kem_ipi_hw.kem",
+    "runtime/mimari/arm64/kem_cerceve_hw.kem",
+    "runtime/mimari/arm64/kem_surec_hw.kem",
+    "runtime/mimari/arm64/kem_panik_hw.kem",
+    "runtime/mimari/arm64/kem_zaman_hw.kem",
+    "runtime/mimari/arm64/kem_bariyer.kem",
+    "runtime/mimari/arm64/kem_platform.kem",
+    "runtime/kem_virtio_blk.kem",
+    "runtime/mimari/arm64/kem_blok_hw.kem",
+    "test/ornekler/kem_os_vfs_ortak.kem",
+    "runtime/mimari/arm64/kem_vfs_hw.kem",
+    "runtime/mimari/arm64/kem_fd_hw.kem",
+    "runtime/mimari/arm64/kem_dosya_abi.kem",
+    "runtime/kem_minifs.kem",
+    "runtime/kem_dizi_genis.kem",
+    "runtime/kem_virtio_net.kem",
+    "runtime/kem_ag_arm.kem",
+    "runtime/kem_elf.kem",
+    "runtime/mimari/arm64/kem_kesif.kem",
+    "runtime/kem_dtb.kem",
+    "test/ornekler/kem_os_algoritma.kem",
+    "test/ornekler/kem_os_cekirdek_ortak.kem",
+    "test/ornekler/kem_os.kem",
+)
+
+# Tek başına derlenebilen birimler.
+BIRIMLER = {
+    "kem_dtb": ("runtime/kem_dtb.kem", "runtime/mimari/arm64/kem_kesif.kem",),
+    "kem_dosya_abi": ("runtime/mimari/arm64/kem_dosya_abi.kem",),
+    "kem_tlb": ("runtime/mimari/arm64/kem_tlb_hw.kem",),
+    "kem_gic_eski": ("runtime/mimari/arm64/kem_gic_eski_hw.kem", "runtime/kem_dtb.kem", "runtime/mimari/arm64/kem_kesif.kem", "runtime/mimari/arm64/kem_gic_hw.kem",),
+    "kem_kesif": ("runtime/mimari/arm64/kem_kesif.kem",),
+    "kem_kanal_abi": ("runtime/kem_kanal_abi.kem",),
+    "kem_os_algoritma": ("test/ornekler/kem_os_algoritma.kem",),
+    "kem_heap": ("runtime/kem_heap.kem", "runtime/mimari/arm64/kem_uart.kem",),
+    "kem_dizi_genis": ("runtime/kem_dizi_genis.kem", "runtime/kem_heap.kem", "runtime/mimari/arm64/kem_uart.kem",),
+    "kem_tahliye": ("runtime/kem_tahliye.kem", "runtime/kem_heap.kem", "runtime/mimari/arm64/kem_uart.kem",),
+    "kem_bariyer": ("runtime/mimari/arm64/kem_bariyer.kem",),
+    "kem_virtio_blk": ("runtime/kem_virtio_blk.kem", "runtime/mimari/arm64/kem_bariyer.kem", "runtime/mimari/arm64/kem_platform.kem",),
+}
+
+# Tek başına derlenemeyen, yalnız birleşik çekirdekte ölçülebilen parçalar.
+PARCALAR = (
+    "runtime/mimari/arm64/kem_blok_hw.kem",
+    "runtime/mimari/arm64/kem_vfs_hw.kem",
+    "runtime/mimari/arm64/kem_fd_hw.kem",
+    "test/ornekler/kem_os_vfs_ortak.kem",
+    "runtime/kem_elf.kem",
+    "runtime/kem_gorev.kem",
+    "runtime/kem_minifs.kem",
+    "runtime/kem_mmu.kem",
+    "runtime/kem_virtio_net.kem",
+    "runtime/kem_ag_arm.kem",
+    "runtime/kem_zaman.kem",
+    "runtime/mimari/arm64/kem_uart.kem",
+    "runtime/mimari/arm64/kem_platform.kem",
+    "runtime/mimari/arm64/kem_gic_hw.kem",
+    "runtime/mimari/arm64/kem_smp_hw.kem",
+    "runtime/mimari/arm64/kem_kilit_hw.kem",
+    "runtime/mimari/arm64/kem_ipi_hw.kem",
+    "runtime/mimari/arm64/kem_cerceve_hw.kem",
+    "runtime/mimari/arm64/kem_surec_hw.kem",
+    "runtime/mimari/arm64/kem_panik_hw.kem",
+    "runtime/mimari/arm64/kem_zaman_hw.kem",
+    "runtime/kem_gorev_cekirdek.kem",
+    "runtime/mimari/arm64/kem_gorev_hw.kem",
+    "test/ornekler/kem_os_cekirdek_ortak.kem",
+    "test/ornekler/kem_os.kem",
+)
+
+# Konakta bağlanamayan (gerçek MMIO sembolü isteyen) örnekler.
+BM_MUAF = {
+    "kem_heap", "kem_mmio_kernel", "mmio_smoke", "virtio_blk_config_selfhost",
+    "virtio_net_mac_selfhost", "virtio_net_selfhost", "virtio_selfhost", "virtio_selfhost_rw",
+}

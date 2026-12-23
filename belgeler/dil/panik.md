@@ -20,7 +20,7 @@ panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 | Rastgelelik kaynağı | `os_rastgele: BCryptGenRandom basarisiz`, `os_rastgele: /dev/urandom acilamadi` veya `os_rastgele: /dev/urandom kisa okuma` |
 | Bölge tahliyesi | `tahliye: ` ardından `metin kopyalanamadi`, `dizi basligi kopyalanamadi`, `dizi tamponu kopyalanamadi`, `is listesi buyutulemedi` veya `yukseltme baslatilamadi` |
 
-İleti kaynağı [LLVM üretimi](../../src/llvm.c), [dizi işlemleri](../../runtime/kdl_dizi.inc)
+İleti kaynağı [LLVM üretimi](../../selfhost/codegen.kem), [dizi işlemleri](../../runtime/kdl_dizi.inc)
 ve [konak çalışma zamanı](../../runtime/kdl_runtime.c). Kaynak tükenmesi
 satırları uygulama bilgisidir. Bu durumlar normal program örneklerinde
 zorlanmaz.

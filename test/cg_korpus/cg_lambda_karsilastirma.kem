@@ -1,0 +1,21 @@
+işlev u64(p: işlev(tam64) -> mantıksal, x: tam64) -> tam32 { eğer p(x) { ver 1; } ver 0; }
+işlev uk(p: işlev(kesirli64) -> mantıksal, x: kesirli64) -> tam32 { eğer p(x) { ver 1; } ver 0; }
+işlev um(p: işlev(metin) -> mantıksal, x: metin) -> tam32 { eğer p(x) { ver 1; } ver 0; }
+işlev ub(p: işlev(mantıksal) -> mantıksal, x: mantıksal) -> tam32 { eğer p(x) { ver 1; } ver 0; }
+işlev main() -> tam32 {
+    değişken s: tam32 = 0;
+    s = s + u64(|x: tam64| x > 8589934592, 8589934593);
+    s = s + 2 * uk(|x: kesirli64| x > 1.5, 2.5);
+    s = s + 4 * um(|x: metin| metin_esit(x, "a"), "a");
+    s = s + 8 * um(|x: metin| değil metin_esit(x, "a"), "b");
+    s = s + 16 * ub(|x: mantıksal| değil x, yanlış);
+    s = s + 32 * ub(|x: mantıksal| x ve doğru, doğru);
+    değişken f = |x: kesirli64| x > 1.5;
+    eğer f(2.0) { s = s + 64; }
+    değişken h = |x: tam64| x == 8589934592;
+    eğer h(8589934592) { s = s + 128; }
+    değişken m = |x: metin| metin_esit(x, "q");
+    eğer değil m("w") { s = s + 256; }
+    yazdir_tam(s);
+    ver 0;
+}

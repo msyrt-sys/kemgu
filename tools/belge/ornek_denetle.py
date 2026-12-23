@@ -107,7 +107,7 @@ def denetle(yollar):
         if o.tur == "parca":
             continue
         with tempfile.TemporaryDirectory(dir="build") as td:
-            for ad in ("kemgu", "codegen"):
+            for ad in ("codegen",):
                 try:
                     dene(o, ad, Path(td))
                 except (ValueError, OSError, subprocess.SubprocessError) as hata:
@@ -115,7 +115,7 @@ def denetle(yollar):
     if hatalar:
         raise ValueError("\n".join(hatalar))
     ret = sum(o.tur == "ret" for o in ornekler)
-    print(f"Kitap geçti (kemgu ve codegen) {len(ornekler)-parca-ret} koşum, {ret} ret, {parca} parça")
+    print(f"Kitap geçti: {len(ornekler)-parca-ret} koşum, {ret} ret, {parca} parça")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,436 @@
+AS001	satirici_asm mimari etiketi hedef mimariyle uyusmuyor (--mimari ile hedef sec)
+AS002	asm cikti hedefi lineer (tekkez/yetki) olamaz — asm lineer deger uretemez
+AS002	asm operandi yalniz kopyalanabilir primitif (tamN/dtamN/mantiksal/karakter/*T)
+AS002	lineer (tekkez/yetki) deger asm'e dogrudan gecemez — once ham adres cikar
+BL001	bolge_al beklenen *T baglami ister (degisken v: *T = bolge_al(bol, n))
+BL002	bolge_al eleman sayisi tamsayi (tam64) olmali
+BL002	bolge_al ilk argumani yetki<R> olmali (odunc alinir)
+BL002	bolge_al tam 2 arguman gerektirir (böl: yetki<R>, n: tam64)
+CP004	delege ilk argumani yetki<R> olmali
+CP004	delege izin argumani tamsayi olmali
+CP004	delege tam 2 arguman gerektirir (y, izin)
+CP004	geri_al argumani yetki<R> olmali
+CP004	geri_al tam 1 arguman gerektirir (yetki<R>)
+CP004	yetki<R> icin kaynak tipi gerekli
+CP004	yetki<R>: bilinmeyen kaynak tipi (Dosya/Soket/Bellek/Donanim/MMIO/OTP_Anahtar bekleniyor)
+CP004	yetki_olustur ilk argumani sabit tamsayi olmali (1=Dosya 2=Soket 3=Bellek 4=Donanim 5=OTP_Anahtar 6=MMIO)
+CP004	yetki_olustur izin argumani tamsayi olmali
+CP004	yetki_olustur tam 2 arguman gerektirir (kaynak_tipi: tam16, izin: tam16)
+CP004	yetki_olustur: bilinmeyen kaynak tipi id
+CP005	dosya_kapat sonrasi kullanim (olu handle)
+CP005	iptal edilmis yetki<R> odunc alinamaz (geri_al sonrasi erisim)
+CP005	kilit_yok sonrasi kullanim (olu handle)
+CP005	soket_kapat sonrasi kullanim (olu handle)
+CP005	yetki<R> iki kez tuketildi (move sonrasi erisim)
+CP005	yetki<R> scope sonunda tuketilmedi
+CP005	yetki<R> tipinde &degisken alinamaz (linear ihlal)
+CP005	yetki<R> tipinde referans alinamaz (linear ihlal)
+CP006	odunc yetki kacabilecek veya tuketebilecek yere verilemez
+CT001	eger kosulu sabitsure tipinde olamaz (timing leak; ifsa(...) kullanin)
+CT001	esles deger sabitsure tipinde olamaz (kol secimi timing leak)
+CT001	iken kosulu sabitsure tipinde olamaz (loop iteration count = gizli = timing leak)
+CT002	sabitsure tipinde dizi indeksi yasak (cache-timing yan kanali — ifsa(idx) kullanin)
+CT003	sabitsure tipi normal tipe implicit donusturulemez (ifsa(...) zorunlu)
+CT004	sabitsure tipi uzerinde / veya % yasak (variable-time div)
+CT005	sabitsure_olustur tam olarak bir arguman gerektirir
+CT006	sabitsure<...> sarilan tip constant-time yetenekli degil (kesirli/metin/yapi/secimlik/nesting yasak)
+CT006	sabitsure<sabitsure<T>> nesting yasak
+CT006	sabitsure_olustur: sarilan tip constant-time yetenekli degil
+CT006	sabitsure_olustur: sarilan tip constant-time yetenekli degil (kesirli/metin/yapi yasak)
+CT007	ifsa tam olarak bir arguman gerektirir
+CT007	ifsa(...) operandi sabitsure tipinde olmali
+CT008	kaydirma miktari sabitsure olamaz (variable-shift variable-time)
+DRF001	gorev<T> V1'de kesirli T desteklemiyor (kesirli32/64) — closure tamsayi/isaretci donmeli
+DRF001	gorev<T> V1'de kesirli T desteklemiyor (kesirli32/64) — runtime sonucu tamsayi yazmacindan okur
+DRF001	gorev_baslat argumani islev() -> T tipinde olmali
+DRF001	gorev_baslat closure'i parametresiz olmali (() -> T)
+DRF001	gorev_baslat tam 1 arguman gerektirir (closure: islev() -> T)
+DRF002	gorev_birlestir argumani gorev<T> olmali
+DRF002	gorev_birlestir tam 1 arguman gerektirir (gorev<T>)
+DRF003	kanal_gonder ilk argumani kanal<T> ya da gonderen<T> olmali
+DRF003	kanal_gonder tam 2 arguman gerektirir (kanal<T>, v: T)
+DRF003	kanal_gonder v argumani kanal eleman tipinde olmali
+DRF004	kanal_al argumani kanal<T> ya da alan<T> olmali
+DRF004	kanal_al tam 1 arguman gerektirir (kanal<T>)
+DRF005	dondur argumani &degisken T olmali
+DRF005	dondur tam 1 arguman gerektirir (&degisken T)
+DRF006	kanal<T> V1'de kesirli T desteklemiyor (kesirli32/64) — kanal tamsayi tasir, kesirli deger bozulur
+DRF006	kanal_olustur kapasitesi tamsayi olmali
+DRF006	kanal_olustur tam 1 arguman gerektirir (kapasite: tam32)
+DRF006	kanal_olustur'un eleman tipi baglamdan cikarsanmali (ornek: degisken k: kanal<tam32> = kanal_olustur(8))
+DRF007	alan<T> (alici ucu) uzerinden kanal_gonder yapilamaz — gonderen<T> ya da kanal<T> gerekir
+DRF007	gonderen<T> (gonderici ucu) uzerinden kanal_al yapilamaz — alan<T> ya da kanal<T> gerekir
+DRF008	gorev kapanisi referans yakalayamaz (degeri tasi ya da kanal kullan)
+E001	olarak ile tekkez<T> hedeflenemez (Linear Types kuralı)
+E002	olarak: kaynak ve hedef sayisal/karakter olmali
+E003	olarak ile tekkez<T> kaynaktan extract edilemez (kullan(...) gerekir)
+E004	olarak: kayip prezisyon (kesirli64 -> kesirli32)
+E004	olarak: kayip prezisyon (tam64 -> tam8/tam16)
+E010	kuresel degiskene erisim yalniz guvensiz blokta
+E011	kuresel degisken tipi yalniz skaler/ham-pointer olabilir (Dizi/yapi/metin yasak — allocator'a baglanamaz)
+E012	kuresel degisken baslangic degeri sabit-literal olmali (sayi/mantik/karakter/bos)
+E013	çıplak işlev yalnız çıplak/extern çağırabilir (ρ-suz C-ABI)
+G001	*T ham pointer dereferans yalniz guvensiz blok icinde kullanilabilir
+G001	*T pointer indeksleme yalniz guvensiz blok icinde kullanilabilir
+G001	ham bellek yerlesigi yalniz guvensiz blok icinde kullanilabilir
+G002	satirici_asm yalniz guvensiz blok icinde kullanilabilir
+G003	stack dizi degiskeni Dizi<T> parametresine gecirilemez (annotasyonlu heap Dizi kullanin: degisken xs: Dizi<T> = [..])
+G004	islev/lambda degiskeni yeniden atanamaz (V1: KARMA closure temsili deger-bagimli; yeni bir 'degisken' ile baglayin)
+G005	isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi bolgeyi asabilir): skaler yakalayin, degeri parametre olarak gecirin ya da V2'yi bekleyin
+G006	yerelin adresi cerceveyi asamaz (donen isaretci olu yigin gozesini gosterir): degeri KOPYALA olarak dondur, cagirandan referans al ya da bolgeden tahsis et
+G006	yerelin adresi kapsamindan kacamaz (hedef baglama daha uzun yasar; kapsam bitince isaretci olu gozeyi gosterir): hedefi ayni kapsamda tanimla ya da degeri KOPYALA
+L001	dosya islev cikisinda ACIK (kapatilmadi)
+L001	kapatilmamis metin literali
+L001	kilit islev cikisinda TUTULU (birakilmadi)
+L001	lineer baglama scope sonunda tuketilmedi
+L001	lineer deger uretildi ama TUKETILMEDI (sonuc bir degiskene baglanip `esles` ile acilmali)
+L001	soket islev cikisinda ACIK (kapatilmadi)
+L002	alinmamis kilit birakildi (eslesmeyen/cift birak)
+L002	ayni kilit iki kez alindi (self-deadlock)
+L002	kapali dosya tekrar kapatildi (cift kapat)
+L002	kapali soket tekrar kapatildi (cift kapat)
+L002	kapatilmamis raw metin literali
+L002	kismi tasinmis lineer yapi butun olarak tasinamaz (alani disari alinmis; yalniz imha edilebilir)
+L002	lineer alan zaten disari tasindi (kismi tasima sonrasi yeniden erisim)
+L002	lineer baglama iki kez tuketildi (move sonrasi erisim)
+L002	sahipligi goreve ya da kanala tasinmis baglamaya erisim (R-YAKALAMA-THREAD / R-KANAL: yakalama ve gonderim TASIR)
+L002	yapi zaten tuketildi (tasima sonrasi alan erisimi)
+L004	lineer (tekkez) tipinde &degisken alinamaz
+L004	lineer (tekkez) tipinde referans alinamaz
+L005	`%s` govdesi disaridan gelen lineer baglamayi tuketiyor (dongu 0 kez donerse tuketilmez, >=2 kez donerse cift tuketim)
+L005	beklenmeyen karakter
+L005	beklenmeyen karakter '!'
+L005	esles kollari lineer tuketimde tutarsiz (bazi kollar tuketiyor, bazilari tuketmiyor)
+L005	kosullu dallar lineer tuketimde tutarsiz (bir dal tuketiyor, digeri tuketmiyor)
+L007	imha(...) operandi lineer tipte olmali (tekkez<T>, yetki<R>, gorev<T> veya `yapi tekkez`)
+L007	kullan(...) operandi tekkez tipinde olmali
+L008	tekkez_olustur tam olarak bir arguman gerektirir
+L009	bos karakter literali
+L010	karakter literalinde birden fazla karakter
+L011	gecersiz raw metin baslangici
+L012	kapatilmamis blok yorum
+LR002	dizi elemani lineer tipte olamaz (lineer deger dizi uzerinden iki kez tuketilebilirdi)
+LR002	dizi elemani tekkez tipinde olamaz (V1: dizi lineer eleman iceremez)
+LR002	lineer alan yalniz bir BAGLAMA uzerinden tasinabilir (gecici deger veya 32+ alanli yapi desteklenmiyor)
+LR002	yapi alani lineer tipte olamaz (lineer alan icin `yapi tekkez` kullanin)
+M001	esles exhaustive degil — eksik varyant(lar): [%s]
+M001	esles exhaustive degil — eksik: […]
+M002	cesit varyanti bulunamadi
+M003	cesit varyant payload alan sayisi uyumsuz
+M003	cesit varyant payload desen sayisi uyumsuz
+M004	cesit varyant payload tipi uyumsuz
+MM001	mmio_oku16 tam 2 arguman gerektirir (y: yetki<MMIO>, adres: tam64)
+MM001	mmio_oku32 tam 2 arguman gerektirir (y: yetki<MMIO>, adres: tam64)
+MM001	mmio_oku64 tam 2 arguman gerektirir (y: yetki<MMIO>, adres: tam64)
+MM001	mmio_yaz16 tam 3 arguman gerektirir (y: yetki<MMIO>, adres: tam64, deger: tam16)
+MM001	mmio_yaz32 tam 3 arguman gerektirir (y: yetki<MMIO>, adres: tam64, deger: tam32)
+MM001	mmio_yaz64 tam 3 arguman gerektirir (y: yetki<MMIO>, adres: tam64, deger: tam64)
+MM001	soket_baglan tam 3 arguman gerektirir (y: yetki<Soket>, host: metin, port: tam32)
+MM002	ag islemi ilk argumani yetki<Soket> olmali
+MM002	mmio islemi ilk argumani yetki<MMIO> olmali
+MM003	mmio_oku16 adres argumani tamsayi (tam64) olmali
+MM003	mmio_oku32 adres argumani tamsayi (tam64) olmali
+MM003	mmio_oku64 adres argumani tamsayi (tam64) olmali
+MM003	mmio_yaz16 adres argumani tamsayi (tam64) olmali
+MM003	mmio_yaz16 deger argumani tamsayi (tam16) olmali
+MM003	mmio_yaz32 adres argumani tamsayi (tam64) olmali
+MM003	mmio_yaz32 deger argumani tamsayi (tam32) olmali
+MM003	mmio_yaz64 adres argumani tamsayi (tam64) olmali
+MM003	mmio_yaz64 deger argumani tamsayi (tam64) olmali
+MM003	soket_baglan host argumani metin olmali
+MM003	soket_baglan port argumani tamsayi olmali
+P001	ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)
+P010	ifade bekleniyor
+P011	tip bekleniyor
+P012	& sonrasi 'kendin' veya 'değişken kendin' bekleniyor
+P012	parametre adi bekleniyor
+P013	parametre tipi icin ':' bekleniyor
+P014	islev adi bekleniyor
+P015	'(' bekleniyor
+P016	')' bekleniyor
+P017	islev govdesi icin '{' bekleniyor
+P018	alan adi bekleniyor
+P018	değiştirici (çıplak/gerçekzamanlı) sonrası 'işlev' bekleniyor
+P019	alan tipi icin ':' bekleniyor
+P020	alan sonunda ';' bekleniyor
+P021	yapi adi bekleniyor
+P022	'{' bekleniyor
+P023	'}' bekleniyor
+P024	tip parametre adi bekleniyor
+P025	tip parametre listesinde '>' bekleniyor
+P030	sabit adi bekleniyor
+P031	':' bekleniyor (sabit tipi)
+P032	'=' bekleniyor (sabit degeri)
+P033	';' bekleniyor
+P034	'degisken' bekleniyor (kuresel sonrasi)
+P035	kuresel degisken adi bekleniyor
+P036	':' bekleniyor (kuresel tipi)
+P037	'=' bekleniyor (kuresel baslangic degeri)
+P038	';' bekleniyor
+P039	'çıplak' modifier iki kez yazılmış
+P040	yol bekleniyor
+P041	yol devami bekleniyor
+P042	';' bekleniyor
+P043	secili import adi bekleniyor
+P044	secili import listesi icin '}' bekleniyor
+P045	alias adi bekleniyor
+P050	'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)
+P051	'genel kullan' yalniz secili liste ya da glob alir (kullan m::{a, b}; / kullan m::*;)
+P051	'genel' sonrasi tanim bekleniyor (islev/yapi/cesit/sabit)
+P060	modul adi bekleniyor
+P061	'{' bekleniyor
+P062	'}' bekleniyor
+P070	'{' bekleniyor
+P071	'}' bekleniyor
+P080	degisken adi bekleniyor
+P081	'=' bekleniyor (degisken degeri)
+P082	';' bekleniyor
+P090	';' bekleniyor
+P100	';' bekleniyor
+P101	';' bekleniyor
+P110	')' bekleniyor
+P120	alan adi bekleniyor
+P121	']' bekleniyor
+P122	cagri argumanlari icin ')' bekleniyor
+P123	yol devami bekleniyor
+P124	nitelikli tip adi bekleniyor (modul::Tip)
+P125	turbofish '::<..>' sonrasi '(' bekleniyor (yalniz islev cagrisi)
+P130	alan adi bekleniyor
+P130	kullan(...) icin '(' bekleniyor
+P131	alan icin ':' bekleniyor
+P131	kullan(...) icin ')' bekleniyor
+P132	imha(...) icin '(' bekleniyor
+P132	yapi olusturmasinda '}' bekleniyor
+P133	imha(...) icin ')' bekleniyor
+P140	lambda kapanis '|' bekleniyor
+P150	delege/geri_al icin '(' bekleniyor
+P150	dizide ']' bekleniyor
+P151	delege/geri_al icin ')' bekleniyor
+P200	degisken adi bekleniyor (icin dongusu)
+P200	ozellik adi bekleniyor
+P201	':' bekleniyor (icin dongusu)
+P201	ozellik govdesi icin '{' bekleniyor
+P202	ozellik govdesinde 'islev' bekleniyor
+P203	ozellik govde sonu '}' bekleniyor
+P210	uygula govdesi icin '{' bekleniyor
+P210	yapici deseninde ')' bekleniyor
+P211	desen bekleniyor
+P211	uygula govdesinde 'islev' bekleniyor
+P212	Cesit::Varyant deseninde varyant adi bekleniyor
+P212	uygula govde sonu '}' bekleniyor
+P213	Cesit::V payload deseninde ')' bekleniyor
+P214	yapi deseninde alan adi bekleniyor
+P215	yapi deseninde '}' bekleniyor
+P220	esles kolunda '=>' bekleniyor
+P221	esles kolu sonunda ';' bekleniyor
+P230	esles govdesi icin '{' bekleniyor
+P231	esles sonunda '}' bekleniyor
+P240	aciklama adi bekleniyor
+P241	':' bekleniyor
+P242	metin literali bekleniyor
+P243	guvensiz aciklamasinda ']' bekleniyor
+P260	satirici_asm govdesi icin '{' bekleniyor
+P260	satirici_asm sonunda '}' bekleniyor
+P261	bilinmeyen satirici_asm clause'u (mimari/sablon/cikti/girdi/bozulan/cevrim)
+P261	mimari adi bekleniyor (x86_64/arm64)
+P262	':' bekleniyor
+P263	kisit icin metin literali bekleniyor
+P263	sablon icin metin literali bekleniyor (r#"..."# onerilir)
+P264	'(' bekleniyor
+P264	')' bekleniyor
+P264	',' bekleniyor
+P266	satirici_asm 'mimari:' clause'u zorunlu (arch-tag)
+P267	satirici_asm 'sablon:' clause'u zorunlu
+P268	cevrim icin negatif olmayan tam sayi literali bekleniyor
+P269	cikti hedef degisken adi bekleniyor
+P269	cikti hedefi '&degisken_adi' bekleniyor
+P269	cikti hedefinde alan adi bekleniyor
+P310	secimlik<...> icin '<' bekleniyor
+P311	secimlik<...> icin '>' bekleniyor
+P312	sonuc<...> icin '<' bekleniyor
+P313	',' bekleniyor (sonuc<T,H>)
+P314	sonuc<...> icin '>' bekleniyor
+P315	islev tipinde '(' bekleniyor
+P316	islev tipinde ')' bekleniyor
+P317	islev tipinde '->' bekleniyor
+P318	'<' bekleniyor (generic)
+P318	generic argumanlari bos olamaz
+P318b	Dizi<T> tam olarak bir tip argumani gerektirir
+P319	'>' bekleniyor (generic)
+P330	tekkez<...> icin '<' bekleniyor
+P331	tekkez<...> icin '>' bekleniyor
+P340	sabitsure<...> icin '<' bekleniyor
+P341	sabitsure<...> icin '>' bekleniyor
+P350	cesit adi bekleniyor
+P350	yetki<...> icin '<' bekleniyor
+P351	cesit govdesi icin '{' bekleniyor
+P351	yetki<...> icin '>' bekleniyor
+P352	cesit varyant adi bekleniyor
+P352	vektor<T, N> icin '<' bekleniyor
+P353	',' bekleniyor (vektor<T, N>)
+P354	cesit varyant payload'unda ')' bekleniyor
+P354	vektor<T, N> ikinci argumani compile-time tamsayi literal olmali
+P355	cesit sonunda '}' bekleniyor
+P355	vektor<...> icin '>' bekleniyor
+P360	gorev<...> icin '<' bekleniyor
+P361	gorev<...> icin '>' bekleniyor
+P362	kanal<...> icin '<' bekleniyor
+P363	kanal<...> icin '>' bekleniyor
+RT001	gercekzamanli islev govdesinde dinamik dizi tahsisi
+RT001	gercekzamanli islev govdesinde lambda (closure tahsis)
+RT002	gercekzamanli islev govdesinde 'icin' loop (V1 yasak)
+RT002	gercekzamanli islev govdesinde 'iken' loop (V1 yasak)
+RT003	gercekzamanli cagri zincirinde ozyineleme (karsilikli/dolayli — V1 yasak)
+RT003	gercekzamanli islev govdesinde ozyineleme (V1 yasak)
+RT004	gercekzamanli islev govdesinde non-realtime cagri
+RT005	gercekzamanli cagri zinciri cok derin (WCET hesaplanamaz)
+RT005	gercekzamanli cagri: callee bilinmiyor (WCET hesaplanamaz)
+RT005	gercekzamanli govdede dolayli cagri (V1 yasak)
+RT006	'gerçekzamanlı' modifier iki kez yazılmış
+RT007	gercekzamanli govdede satirici_asm acik 'cevrim:' anotasyonu ister (opak maliyet 0 sayilamaz)
+T001	'*' sadece pointer ya da referans tipinde kullanilir
+T001	alan tipi uyumsuz
+T001	arguman tipi parametre tipi ile uyumsuz
+T001	atama tipi uyumsuz
+T001	bilinmeyen ikili operator
+T001	bilinmeyen tekli operator
+T001	bit operatoru iki tarafi ayni tip olmali
+T001	degisken tip annot ile baslangic uyumsuz
+T001	desen eslesen degerin tipiyle uyusmuyor
+T001	dizi_al ilk argumani Dizi<T> olmali
+T001	dizi_boyut argumani Dizi<T> olmali
+T001	dizi_ekle eleman tipi Dizi'nin eleman tipinden farkli
+T001	dizi_ekle ilk argumani Dizi<T> olmali
+T001	dizi_kapasite argumani Dizi<T> olmali
+T001	dizi_kapasite_ayarla ilk arg Dizi<T> olmali
+T001	dizi_yaz eleman tipi Dizi'nin eleman tipinden farkli
+T001	dizi_yaz ilk argumani Dizi<T> olmali
+T001	esitlik karsilastirma ayni tip olmali
+T001	ifade beklenirken farkli dugum tipi
+T001	ikili operator iki tarafi ayni tip olmali
+T001	karsilastirma iki tarafi ayni tip olmali
+T001	method arg tipi uyumsuz
+T001	sabit deger tip annot ile uyumsuz
+T001	vektor_doldur arg tipi beklenen element tipi ile uyumsuz
+T001	yapi deseni eslesen degerin tipiyle uyusmuyor
+T002	asm cikti hedefi tanimsiz degisken
+T002	modul uyesi bulunamadi
+T002	secili import: modul uyesi bulunamadi
+T002	tanimsiz sembol
+T002	tanimsiz sembol (modul adi deger degil)
+T002	tanimsiz sembol (tip adi deger degil)
+T002	yapi tanimi bulunamadi
+T002	yapi tipi tanimsiz
+T003	bir() yalniz sayisal tipte kullanilabilir
+T003	ikili operatorun sag tarafi sayisal degil
+T003	ikili operatorun sol tarafi sayisal degil
+T003	karsilastirma sayisal tip ister
+T003	sifir() yalniz sayisal tipte kullanilabilir
+T003	tekli '-' sayisal ister
+T004	'degil' mantiksal ister
+T004	mantiksal op iki tarafi mantiksal olmali
+T005	indeks tamsayi olmali
+T006	cagri icin islev tipi gerek
+T007	alan erisimi yapi tipi gerek
+T008	indeksleme dizi tipi gerek
+T009	alan bulunamadi
+T009	yapi deseninde bilinmeyen alan
+T010	bir() arguman almaz
+T010	cagri arguman sayisi uyumsuz
+T010	dizi_al iki arguman gerektirir (d, i)
+T010	dizi_boyut bir arguman gerektirir
+T010	dizi_ekle iki arguman gerektirir (d, e)
+T010	dizi_kapasite bir arguman gerektirir
+T010	dizi_kapasite_ayarla iki arguman gerektirir
+T010	dizi_olustur tam olarak bir arguman gerektirir
+T010	dizi_yaz uc arguman gerektirir (d, i, e)
+T010	method cagri arguman sayisi uyumsuz
+T010	sifir() arguman almaz
+T011	bilinmeyen kullanici tipi
+T011	bilinmeyen tip
+T011	tip dugumu beklenirken farkli dugum
+T012	yapi deseni TUM alanlari listelemeli (eksik alan sizabilir; `..` V1'de yok)
+T012	yapi olusturmada eksik alan
+T013	dizi elemani beklenen tip ile uyumsuz
+T013	dizi elemanlari farkli tipte
+T014	bos dizi tipi cikarsanamaz (context lazim)
+T015	lambda parametre tip annotasyonu gerek
+T016	modul bulunamadi
+T016	nitelikli tip yolu cozumlenemedi (modul/yapi bulunamadi)
+T017	yapida bilinmeyen alan
+T020	ver tipi islev donus tipi ile uyumsuz
+T020	ver; gerek (donus tipi BOS olmali ya da deger ver)
+T021	eger kosulu mantiksal olmali
+T021	iken kosulu mantiksal olmali
+T022	asm cikti hedefi degisken olmali (lvalue)
+T022	atama hedefi lvalue olmali (tanimlayici/erisim/indeks; *p yalniz guvensiz)
+T022	gecersiz &degisken yolu: elemani yerele al, degistir, dizi_yaz ile geri yaz
+T022	sabite &degisken referans alinamaz
+T022	sabite atama yapilamaz
+T022	salt okunur referans (&T) uzerinden yazma: &degisken T gerekir
+T023	ver islev govdesi disinda
+T024	ayrilmis yerlesik adi yerel baglamayla golgelenemez
+T024	degisken zaten tanimli
+T024	islev adi ayrilmis bir dil yerlesigiyle cakisiyor
+T024	islev tanimi cakismasi
+T024	kullan: ad cakismasi (modul bagi)
+T024	kuresel tanimi cakismasi
+T024	modul tanimi cakismasi
+T024	ozellik tanimi cakismasi
+T024	parametre adi cakismasi
+T024	sabit tanimi cakismasi
+T024	secili import: yerel tanimla ad cakismasi
+T024	yapi alan adi cakismasi
+T026	tip tanimi cakismasi (cesit)
+T026	yapi tanimi cakismasi
+T027	icin koleksiyonu Dizi<T> olmali
+T028	bit DEGIL (~) tamsayi tipi ister
+T028	bit operatoru (& | ^) tamsayi tipi ister
+T028	dizi_al indeks tamsayi olmali
+T028	dizi_kapasite_ayarla yeni kapasite tamsayi olmali
+T028	dizi_olustur kapasite tamsayi olmali
+T028	dizi_yaz indeks tamsayi olmali
+T028	kaydirma miktari tamsayi olmali
+T028	kaydirma operatoru sol taraf tamsayi ister
+T030	tip argumani bound karsilamiyor (uygula bildirimi yok)
+T030	tip argumani islev bound'unu karsilamiyor (uygula bildirimi yok)
+T031	bilinmeyen ozellik (bound olarak)
+T031	bilinmeyen ozellik (islev generic bound)
+T040	kullan: modül dosyası bulunamadı
+T040	kullan: modül yüklenemedi (dosya bulunamadı ya da yükleyici koşmadı)
+T041	modul uyesi 'genel' degil (private-by-default: disari acmak icin 'genel' isareti gerekir)
+T041	secili import: uye 'genel' degil (private-by-default)
+T042	belirsiz ad: birden cok secili import ayni adi getirdi (nitelikli erisim kullanin: modul::ad)
+T043	sayi literali hedef tipe sigmiyor
+T044	turbofish tip argumani sayisi islevin generic parametre sayisiyla uyumsuz
+T045	yapi alani 'genel' degil: %.*s.%.*s (%s)
+T046	kullan: aynı modül yolu iki ayrı dosyaya çözülüyor
+V001	vektor<T, N> tipinde T vektor-yetenekli skaler olmali (tam/dtam/kesirli/mantiksal)
+V001	vektor_doldur argumani vektor-yetenekli skaler olmali
+V002	vektor<T, N> tipinde N {2,4,8,16,32,64} setinde olmali
+V003	vektor operandlarinin element tipleri (T) esit olmali
+V003	vektor operandlarinin lane sayilari (N) esit olmali
+V003	vektor_esit her iki argumani vektor olmali
+V003	vektor_esit operandlari ayni T, N olmali
+V003	vektor_kucuk/buyuk operandlari ayni T, N vektor olmali
+V004	vektor ile skaler karma operasyon V1'de yasak — vektor_doldur(s) ile explicit broadcast kullan
+V005	kesirli vektor uzerinde % yasak (FP modulo undefined)
+V006	kesirli vektor uzerinde bit operatoru yasak
+V009	vektor_min/max 1 arguman alir
+V009	vektor_min/max operandi sayisal vektor olmali
+V009	vektor_topla 1 arguman alir
+V009	vektor_topla operandi sayisal vektor olmali
+V009	vektor_topla operandi vektor olmali
+V009	vektor_ve_azalt 1 arguman alir
+V009	vektor_ve_azalt operandi vektor<mantiksal, N> olmali
+V009	vektor_veya_azalt 1 arguman alir
+V009	vektor_veya_azalt operandi vektor<mantiksal, N> olmali
+V010	vektor_sec a/b ayni vektor tipi, N mask ile esit olmali
+V010	vektor_sec mask vektor<mantiksal, N> olmali
+V010	vektor_sec(mask, a, b) 3 arguman alir
+V020	vektor_doldur tam olarak 1 arguman alir
+V020	vektor_eleman ikinci arguman tamsayi olmali
+V020	vektor_eleman ilk arguman vektor olmali
+V020	vektor_eleman(v, i) 2 arguman alir
+V020	vektor_esit 2 arguman alir
+V020	vektor_kucuk/buyuk 2 arguman alir

@@ -1,40 +1,18 @@
-"""KEMGU sözcüklerini C tablolarından ve gerçek --token çıktısından üret."""
-import ast
+"""KEMGU sözcüklerini derleyicinin tablosundan ve gerçek --token çıktısından üret."""
 import json
 import os
 from pathlib import Path
 import re
 import string
 import subprocess
+import sys
 
 DIZIN = Path(__file__).resolve().parent
 KOK = DIZIN.parents[1]
+sys.path.insert(0, str(KOK / "tools/belge"))
+from dil_uret import anahtarlar  # noqa: E402
 SOZLUK = DIZIN / "kemgu_sozcukler.json"
-
-
-def kaynak(ad):
-    return (KOK / "src" / ad).read_text(encoding="utf-8")
-
-
-def tablo(metin, ad):
-    govde = metin.split(ad + "[] = {", 1)[1].split("};", 1)[0]
-    govde = re.sub(r"/\*.*?\*/", "", govde, flags=re.S)
-    sonuc = {}
-    for satir in govde.splitlines():
-        if not satir.strip():
-            continue
-        m = re.fullmatch(r'\s*\{((?:"[^"]*"\s*)+),\s*(\d+),\s*(\w+)\s*\},\s*', satir)
-        if not m:
-            raise ValueError(satir)
-        # C'de bitişik dizgiler ve Türkçe harfleri oluşturan bayt kaçışları.
-        veri = b"".join(ast.literal_eval("b" + s) for s in re.findall(r'"[^"]*"', m[1]))
-        kelime = veri.decode()
-        if len(veri) != int(m[2]) or kelime in sonuc:
-            raise ValueError(kelime)
-        sonuc[kelime] = m[3]
-    if not sonuc:
-        raise ValueError(ad)
-    return sonuc
+TIP_KURAN = {"BOS", "GOREV", "ISLEV", "KANAL", "SABITSURE", "SECIMLIK", "SONUC", "TEKKEZ", "VEKTOR", "YETKI"}
 
 
 def olc(parcalar):
@@ -50,22 +28,20 @@ def olc(parcalar):
 
 
 def uret():
-    anahtar = tablo(kaynak("anahtar_kelime.c"), "tablo")
-    if dict(olc(anahtar)) != {k: v[4:] for k, v in anahtar.items()}:
-        raise ValueError("C tablosu ile --token farklı")
-    tipler = tablo(kaynak("tip_kontrol.c").split("static int basit_tip_adindan(")[1], "tbl")
-    ifade = kaynak("ifade.c")
-    dizi = re.search(r'!nitelikli_yol .*?memcmp\(ad, "(\w+)",', ifade)[1]
-    kurucular = set(re.findall(r"if \(t.tip == (TOK_\w+)\)",
-                               ifade[ifade.index("if (t.tip == TOK_TEKKEZ)"):ifade.index("/* === boş")]))
-    tipler = sorted({dizi, *tipler, *(k for k, v in anahtar.items() if v in kurucular)})
+    anahtar = dict(anahtarlar())
+    if dict(olc(anahtar)) != anahtar:
+        raise ValueError("sözcük tablosu ile --token farklı")
+    # Tip konumunda yazılan adlar: yerleşik tipler ve tip kuran anahtar sözcükler.
+    tipler = sorted([*(o + n for o in ("tam", "dtam") for n in ("8", "16", "32", "64")), "kesirli32", "kesirli64",
+                     "mantıksal", "karakter", "metin", "bos", "Dizi",
+                     *(k for k, v in anahtar.items() if v in TIP_KURAN)])
     # Tek, çift ve üçlü operatörleri lexer'ın kendi en uzun eşleşmesiyle ölç.
     imler = string.punctuation.translate(str.maketrans("", "", "_'\""))
     aday = [*imler, *(a+b for a in imler for b in imler if a+b not in ("//", "/*")), "..."]
     simgeler = {k: v for k, v in olc(aday) if v != "HATALI"}
     ornek = ["0xA_B", "0b10", "0o17", "1_000", "1.2e-3", "2.", "'ş'", r"'\n'",
              r'"a\"b"', 'r"a"', 'r##"a"#"##', '// yorum', '/* a /* b */ c */', '@', '#']
-    return {"anahtar": {k: v[4:] for k, v in anahtar.items()}, "tipler": tipler,
+    return {"anahtar": anahtar, "tipler": tipler,
             "simgeler": simgeler, "ornekler": dict(olc(ornek)),
             "yorum": [s for s in ornek if not list(olc([s]))]}
 

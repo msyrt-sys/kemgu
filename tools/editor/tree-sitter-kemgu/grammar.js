@@ -1,4 +1,4 @@
-// İlk kaynak taslağı. Öncelikler src/ifade.c ile aynı sıradadır.
+// İlk kaynak taslağı. Öncelikler selfhost/codegen.kem (ikili_onc) ile aynı sıradadır.
 const soz = require('../kemgu_sozcukler.json');
 const ad = tur => {
   const kayit = Object.entries(soz.anahtar).find(([, t]) => t === tur);

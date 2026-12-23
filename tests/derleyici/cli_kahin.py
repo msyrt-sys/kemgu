@@ -1,10 +1,9 @@
 """CLI sözleşmesi: çıkış, stdout ve stderr ayrı ayrı dondurulur."""
 import argparse
 import json
-import hashlib
-import platform
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -30,7 +29,12 @@ def calistir(ikili, dizin, senaryo):
     def metin(veri):
         # Windows argümanı ANSI sayfasında verir: yol içeren ileti UTF-8 olmayabilir (o senaryolar aşağıda atlanır).
         # Program adı yardım çıktısında argv[0] olarak bulunur.
-        return veri.replace(os.fsencode(yol), b"$EXE").replace(b"\r\n", b"\n").decode("utf-8", "backslashreplace")
+        s = veri.replace(os.fsencode(yol), b"$EXE").replace(b"\r\n", b"\n").decode("utf-8", "backslashreplace")
+        # IR'ın kendisi burada donmaz (her üretici değişikliğinde bayatlar): hedef üçlüsü ve tanımlanan adlar yeter.
+        if "target triple" in s:
+            s = "\n".join(x if x.startswith("target") else re.sub(r"\(.*", "", x)
+                          for x in s.split("\n") if x.startswith(("target triple", "define ")))
+        return s
     return [p.returncode, metin(p.stdout), metin(p.stderr)]
 
 
@@ -45,65 +49,26 @@ def olc(ikili):
 def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("--derleyici", required=True)
-    a.add_argument("--aday", required=True)
-    a.add_argument("--yenile", action="store_true",
-                   help="kayıtlı satırların alan ve karmasını tazele, kapananları sil (yeni fark EKLEMEZ)")
+    a.add_argument("--yenile", action="store_true", help="beklenen.json'u ölçülenle yaz (farkı git diff ile incele)")
     sec = a.parse_args()
-    sabit = json.loads((KORPUS / "beklenen.json").read_text(encoding="utf-8"))
-    izin = {}
-    for satir in (KORPUS / "fark.tsv").read_text(encoding="utf-8").splitlines()[1:]:
-        ad, alan, karma, neden = satir.split("\t")
-        if ad in izin or not neden.strip():
-            raise ValueError(satir)
-        izin[ad] = alan, karma
-    c = olc(sec.derleyici)
-    aday = olc(sec.aday)
-    if not c or c.keys() != sabit.keys() or aday.keys() != c.keys() or izin.keys() - c.keys():
+    dosya = KORPUS / "beklenen.json"
+    olculen = olc(sec.derleyici)
+    if sec.yenile:
+        dosya.write_text(json.dumps(olculen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return 0
+    sabit = json.loads(dosya.read_text(encoding="utf-8"))
+    if not olculen or olculen.keys() != sabit.keys():
         raise SystemExit("Eksik, fazla veya bayat CLI satırı")
     hatalar = 0
-    olculen = {}
-    for ad, sonuc in c.items():
+    for ad, sonuc in olculen.items():
         if os.name == "nt" and ad in {"dizin", "yol"}:
-            print(f"ATLANDI: {ad} için Windows C fopen davranışı dondurulmadı")
+            print(f"ATLANDI: {ad} için Windows dosya açma davranışı dondurulmadı")
             continue
-        if sonuc != sabit[ad]:
-            print(ad, "C değişti", str(sonuc)[:180])
-            hatalar += 1
-        fark = ",".join(k for k, b, g in zip(("rc", "stdout", "stderr"), sabit[ad], aday[ad])
-                        if b != g)
-        # Varsayılan LLVM hedefi makineye bağlı. Yalnız beklenen konak
-        # üçlüsünü kabul et. Açık --mimari satırlarını asla dönüştürme.
-        kayit = aday[ad].copy()
-        if ad == "varsayilan":
-            arch = "aarch64" if platform.machine().lower() in ("arm64", "aarch64") else "x86_64"
-            konak = arch + ("-pc-windows-gnu" if os.name == "nt" else
-                           "-unknown-linux-gnu" if arch == "aarch64" else "-pc-linux-gnu")
-            kayit[1] = kayit[1].replace(f'target triple = "{konak}"',
-                                        'target triple = "aarch64-unknown-linux-gnu"', 1)
-        ozet = hashlib.sha256(json.dumps(kayit, ensure_ascii=False).encode()).hexdigest()
-        if fark:
-            olculen[ad] = fark, ozet
-        if not fark and ad not in izin:
-            continue
-        # "-": içerik IR'dir; her üretici değişikliğinde karma tazelemek ölçüm değil. Alanlar yine izlenir,
-        # IR'ın kendisini codegen_diff/yapi_diff denetler.
-        if izin.get(ad, ("", ""))[1] == "-":
-            ozet = "-"
-        if izin.get(ad) != (fark, ozet):
-            print(ad, "yeni/değişen fark" if fark else "bayat fark", izin.get(ad), "→", fark)
-            hatalar += 1
-    if sec.yenile:
-        yol = KORPUS / "fark.tsv"
-        bas, *satirlar = yol.read_text(encoding="utf-8").splitlines()
-        yeni = [bas]
-        for satir in satirlar:
-            ad, _, karma, neden = satir.split("\t")
-            if ad in olculen:
-                yeni.append("\t".join((ad, olculen[ad][0], "-" if karma == "-" else olculen[ad][1], neden)))
-        yol.write_text("\n".join(yeni) + "\n", encoding="utf-8")
-        print(f"fark.tsv: {len(satirlar)} → {len(yeni) - 1} satır")
-        return 0
-    print(f"CLI {len(c)} senaryo, {len(izin)} kayıtlı fark, {hatalar} hata")
+        for alan, b, g in zip(("rc", "stdout", "stderr"), sabit[ad], sonuc):
+            if b != g:
+                print(f"🔴 {ad} {alan}: beklenen {str(b)[:200]!r}, gelen {str(g)[:200]!r}")
+                hatalar += 1
+    print(f"CLI {len(olculen)} senaryo, {hatalar} hata")
     return int(bool(hatalar))
 
 

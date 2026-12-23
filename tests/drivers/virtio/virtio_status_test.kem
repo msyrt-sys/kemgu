@@ -1,5 +1,8 @@
 // VirtIO status testi: saf state machine, donanim veya MMIO yok.
 
+kullan drivers::virtio::constants::{ VIRTIO_STATUS_ACKNOWLEDGE, VIRTIO_STATUS_DRIVER, VIRTIO_STATUS_DRIVER_OK, VIRTIO_STATUS_FAILED, VIRTIO_STATUS_FEATURES_OK, VIRTIO_STATUS_RESET };
+kullan drivers::virtio::status::{ virtio_status_ekle, virtio_status_gecis_gecerli_mi };
+
 işlev test_reset_to_ack() -> mantıksal {
     ver virtio_status_gecis_gecerli_mi(
         VIRTIO_STATUS_RESET,

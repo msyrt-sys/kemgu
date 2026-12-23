@@ -101,11 +101,10 @@ makine-denetimli).
 
 ### Derleyici
 
-- **C11 bootstrap derleyici** — UCRT64 GCC (prod) + Clang64 (ASan/UBSan testleri),
-  `-Wall -Wextra -Wpedantic -std=c11`, sıfır uyarı.
-- **LLVM-IR (text) backend** — `llvm.c` doğrudan `.ll` metni üretir (libLLVM
-  bağımlılığı yok); `clang -x ir` ile native ikiliye derlenir. Üretilen IR
-  varsayılan olarak bir doğrulama kapısından geçer (`--no-verify` ile kapatılır).
+- **KEMGU ile yazılmış derleyici** (`selfhost/codegen.kem`): `make` onu depodaki tohumdan (`tohum/`, konak üçlüsü başına
+  LLVM IR) kurar, yalnız `clang` gerekir. Derleyici kendini bayt bayt aynı üretir (`make calistir_codegen_bootstrap`).
+- **LLVM-IR (text) backend** — derleyici doğrudan `.ll` metni üretir (libLLVM bağımlılığı yok); `clang -x ir` ile
+  native ikiliye derlenir.
 - **Pipeline:** lexer → parser → AST → çok-dosya modül yükleyici (whole-program)
   → tip + lineer kontrol → WCET → LLVM IR → native `.exe`.
 - **Backend kapsamı:** çok-genişlikli tamsayı, `kesirli32/64` (float/double),
@@ -216,7 +215,7 @@ bölgesi serbest bırakılmaz; tam kullanıcı alanı yok.
 | `vektör` SIMD | tip + codegen | Tip kontrolü + LLVM end-to-end. |
 | MMIO temeli | tip + runtime | `yetki<MMIO>` zorunluluğu (MM001-003); C testi 23/23. |
 | LSP sunucusu | runtime | stdio JSON-RPC; hover, completion, tanıma-git. |
-| Self-host bootstrap | **fixpoint** | `selfhost/*.kem` — KEMGU ile yazılmış lexer + parser + checker + codegen. Doğrulama: dört bileşen de C derleyicinin çıktısıyla **bayt-birebir** (92/92 dosya), ve codegen kendini derleyince **stage1 == stage2** (35.493 satır IR, birebir). Tek binary sürücü 4 modda (`--token/--parse/--check/--llvm`) C ile eşleşir; semantik eşdeğerlik **84/84 korpus**. `mingw32-make calistir_codegen_bootstrap`. **Eşzamanlılık paritesi TAM:** `görev_başlat` (lifted-lambda + heap-env capture dâhil), `görev_birleştir`, `kanal_*`, `dondur` self-host codegen'de C ile eşdeğer üretiliyor. Genel closure'lar (blok-form dâhil, D-304) C-only — self-host yalnız görev-lambda'larını lift eder. |
+| Kendini derleme | **sabit nokta** | Tek kaynak `selfhost/codegen.kem` (parser + denetleyici + kod üretimi + dil sunucusu). İlk derleyici C ile yazılmıştı; son hâli `c-kahin-son` etiketinde. O derleyicinin çıktıları `test/altin/` ve `test/c_mirasi/` altında dondurulmuş beklenen değerlerdir. |
 
 ### Test & Kalite
 
@@ -543,9 +542,6 @@ olanlar yukarıdaki "Mevcut Özellikler" tablolarındadır. Her madde *ne olduğ
   sonuçları konservatif kabul ediliyor); bölge/escape analizini sürücü hattına
   bağlama + otomatik-serbestleyen arena.
 
-- **Tek-kaynak konsolidasyon** — checker mantığı iki yerde (self-host driver +
-  Aşama 2 referans `checker.kem`); ileride driver tek kaynak olabilir.
-
 - **LSP v3** — artımlı senkronizasyon, workspace, semanticTokens, references.
 
 ### Uzun vade — açıkça hedef, "yakında" değil
@@ -621,7 +617,8 @@ kemgu/
 ├── CLAUDE.md                        # Claude Code proje bağlamı (geliştirici notları)
 ├── Makefile                         # dual-compiler (UCRT64 GCC + Clang64)
 ├── belgeler/                        # tasarım belgeleri + formel spec'ler
-├── src/                             # derleyici kaynak (C11) — lexer→parser→tip→LLVM IR
+├── selfhost/                        # derleyici kaynağı (KEMGU)
+├── tohum/                           # derleyiciyi kuran başlangıç IR'ı (konak üçlüsü başına)
 ├── proofs/drf-v2-lean/              # Lean 4 makine-denetimli DRF ispatı
 ├── runtime/                         # KDL runtime — string/dosya/dizi/yetki + UART sürücüleri
 ├── kütüphane/                       # saf-KEMGU stdlib: Liste<T>

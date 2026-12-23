@@ -4,7 +4,6 @@ test/rt_korpus/*	calistir_rt_kahin calistir_kapi_yuzey
 tests/derleyici/rt_kahin.py	calistir_rt_kahin
 test/cli_korpus/*	calistir_cli_kahin calistir_kapi_yuzey
 tests/derleyici/cli_kahin.py	calistir_cli_kahin
-test/altin/*	calistir_altin_denetim
-tools/altin/*	calistir_altin_denetim
+test/altin/*	calistir_altin_sonuc calistir_altin_cikti calistir_bozma_taramasi
+tools/altin/*	calistir_altin_sonuc calistir_altin_cikti
 tools/tohum/*	calistir_tohum_prova
-docs/drivers/codex79_c_bagimlilik.tsv	calistir_kapi_kayit

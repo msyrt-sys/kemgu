@@ -38,11 +38,11 @@ işlev virtqueue_min(a: tam32, b: tam32) -> tam32 {
     ver b;
 }
 
-işlev virtqueue_adres_low(adres: tam64) -> tam32 {
+genel işlev virtqueue_adres_low(adres: tam64) -> tam32 {
     ver (adres & VIRTQUEUE_U32_MASK) olarak tam32;
 }
 
-işlev virtqueue_adres_high(adres: tam64) -> tam32 {
+genel işlev virtqueue_adres_high(adres: tam64) -> tam32 {
     ver (adres >> 32) olarak tam32;
 }
 

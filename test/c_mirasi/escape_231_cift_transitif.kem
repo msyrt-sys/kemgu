@@ -1,0 +1,1 @@
+işlev f() -> Dizi<tam32> { değişken x: Dizi<tam32> = [1, 2]; değişken y = x; ver y; }

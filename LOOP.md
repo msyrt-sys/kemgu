@@ -5844,3 +5844,31 @@
   üretiyordu (`icmp <4 x i32> .., 0`), hiçbir korpus dosyası bölmüyordu; şerit başına sıfır denetimi eklendi.
   Korpus: cg_en_kucuk_bolu_eksi_bir, cg_vektor_bolme.
 - G77: vektör kaydırmasında miktar denetimi yok (skalerde D-513 panik); aralık dışı miktar poison olabilir. Ölçülmedi.
+- 2026-12-23 D-1015: H1 — TEK DERLEYİCİ, VARSAYILAN (`KEMGU_TEK ?= 1`; eski düzen `KEMGU_TEK=0`). `build/kemgu` KEMGU derleyicisidir (= `build/codegen`); C yalnız karşılaştırma
+  kapılarında referanstır (`build/kemgu_c`, `KAHIN_KAPILARI`). İLK TAM TAKIM: bütün çekirdek, sürücü ve QEMU kapıları yeşil; 10 kırmızının
+  hepsi karşılaştırma/düzenek (kipsiz çağrı, `./` öneki, C'ye özgü IR notu, "fark kapandı"). Self'in varsayılan kipi artık C gibi `--check`.
+  TOHUM: `tohum/codegen.<üçlü>.ll.gz` + `tohum/SHA256` varsa kurulum ondan başlar. Ölçüldü: `src/` SİLİNMİŞ temiz kopyada kurulan
+  derleyici bugünküyle bayt bayt aynı; karması uymayan tohum reddedilir. Üç üçlünün tohumu depoda (sahip kararı
+  23.12; ~0,8 MB × 3). Tohum YENİLEME: yalnız derleyici kaynağı tohumun derleyemediği bir özelliği kullanacaksa,
+  `tools/tohum/yenile.sh`; her değişiklikte değil. C kaynağı, dalga 82 birleşince `c-kahin-son` etiketine alınıp depodan çıkar
+  (sahip kararı 23.12).
+  Tohumla kurulan ikili C ile kurulandan ~%9 fazla talimat koşar (IR %7 büyük), döngü sayısı aynı.
+- 2026-12-23 D-1017: SESSİZ YANLIŞ (x86) — işlev DEĞERİ üzerinden yapılan çağrıda `mantıksal` dönüş `i32` okunuyordu. İşlev `define i1` yayılır;
+  x86'da `setcc` yalnız `al` yazar, üst bitler çöptür → `filtre_tam(o, pozitif)` yanlış dala girdi (Linux CI, `opsiyonel`; ARM64 GÖSTERMEZ).
+  Kural tek yardımcıda: `ll_tip_sonuc`/`tip_mantiksal_mi`. Kapsam: parametre, yerel, yapı alanı, dizi elemanı, kapanış döndüren işlev,
+  annotasyonsuz bağlama, `görev<mantıksal>`/kanal alımı. Yanında bulunup kapananlar: (1) `tut<T>(f: işlev() -> T)` — T yalnız işlev tipinde
+  geçince `i32` sayılıyordu (`metin` dönen işlevde ÇÖKÜŞ; C'de de var, orada düzeltilmedi); T=mantıksal artık `$i1` özelleştirmesi;
+  (2) `|x: kesirli64| x > 1.5` `define double` yayıyordu (LLVM-RED); (3) kapanış gövdesindeki `ve`/`veya` kapsayan işlevin yuvasını kullanıyordu
+  (LLVM-RED). Korpus: `cg_mantiksal_islev_degeri`; C'nin de yanlış olduğu şekillerin örnekleri C'siz dalda. Gerçek x86'da (G6, -O0/-O2) ölçüldü.
+- 2026-12-23 D-1018: H1 — C DERLEYİCİSİ KALDIRILDI (sahip kararı 23.12). `src/`, C birim testleri ve 36 karşılaştırma/C kapısı çıktı; son hâlleri
+  `c-kahin-son` etiketinde. ÖNCE DONDURULDU (C varken, iki derleyici eşitken): tanı + IR yapısı + çalışma sonucu (`test/altin/sonuc.tsv`), sözcük/AST
+  dökümü ve insan-okur çıktı (`cikti.tsv`), 17.982 bozuk programın C hükmü (`bozma.jsonl.xz`), C birim testlerindeki 292 gömülü program
+  (`test/c_mirasi`), komut satırı/dil sunucusu/gerçek zaman beklenenleri. C'ye karşı son ölçüm: kabuk `--llvm` 0,63×, `--check` 0,81× süre.
+  Derleme ölçümü artık tohum derleyicisine göredir. Sökerken bulunanlar: (1) sözcük kapısı `küresel`/`satıriçi_asm`/`çeşit`i C tablosundan
+  okuyamıyordu, gramerde yoklardı; (2) `surucu_kosum` VirtIO testlerinin 5'ini "denetimden geçmiyor" diye atlıyordu (eksik `kullan`): 9/9 koşuyor,
+  atlama artık hata; (3) `selfhost/checker.kem` (D-734'te donmuş kopya) silindi. ⚠ Artık ikinci derleyici yok: altın satır yenilenirken fark OKUNUR.
+- G78 (C82-001): `mantıksal` yapı alanı 4 bayt (`i32`), C derleyicisi 1 bayt (`i1`) kullanıyordu. Tek derleyicide tutarlı; bellek düzenine dayanan
+  yer (MMIO, `dışa` ABI) için yerleşim dil tanımında yazılı değil.
+- G79: bozma taramasında C'nin reddedip KEMGU'nun kabul ettiği 42 program (T001 ×12, DRF002 ×3, L001 ×3, T002, T020, T016, MM003, T006, T011 …)
+  ve 5 fazla red. Liste: `python3 tools/derleme/bozma_taramasi.py` çıktısı.
+- G80: birçok QEMU/donanım kapısı `kemgu` ve `codegen` için iki tur koşuyor; ikisi artık aynı ikili. Tek tura indirmek takımı ciddi kısaltır.

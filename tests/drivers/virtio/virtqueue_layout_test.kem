@@ -1,5 +1,7 @@
 // Virtqueue layout testi: saf model, donanim register'i yok.
 
+kullan drivers::virtio::virtqueue_layout::{ virtqueue_avail_bytes_hesapla, virtqueue_desc_bytes_hesapla, virtqueue_desc_hizali_mi, virtqueue_layout_gecerli_mi, virtqueue_queue_boyutu_gecerli_mi, virtqueue_toplam_bytes_hesapla, virtqueue_used_bytes_hesapla, virtqueue_used_hizali_mi, virtqueue_used_offset_hesapla };
+
 işlev test_queue_num_max_sifir_gecersiz() -> mantıksal {
     ver virtqueue_queue_boyutu_gecerli_mi(0, 1) == yanlış;
 }

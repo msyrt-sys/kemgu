@@ -3,8 +3,8 @@
 ## Mevcut ölçüm
 
 `build/kemgu --lsp` sunucusu `initialize` yanıtında
-`semanticTokensProvider.full = true` duyuruyor. `src/lsp.c` içindeki
-`semantictokens_yanitla` lexer'dan besleniyor. Sözlük sırasıyla
+`semanticTokensProvider.full = true` duyuruyor. Sunucu (`selfhost/codegen.kem`)
+lexer'dan besleniyor. Sözlük sırasıyla
 `keyword`, `string`, `number`, `operator`, `variable`. Değiştirici yok.
 `textDocument/semanticTokens/full` yanıtında her beşli bir önceki başlangıca
 göre satır farkı, sütun farkı, uzunluk, tür indisi ve değiştirici maskesi

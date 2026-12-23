@@ -41,7 +41,7 @@ Kabul **edilmeyen** PR'lar:
 
 ## 2. Kod Stili
 
-### 2.1 C kodu (`src/`, `test/`, `runtime/`)
+### 2.1 C kodu (`runtime/`, `test/`)
 
 | Konu                 | Kural                                              |
 |----------------------|----------------------------------------------------|
@@ -49,11 +49,10 @@ Kabul **edilmeyen** PR'lar:
 | Uyarılar             | `-Wall -Wextra -Wpedantic` — sıfır uyarı           |
 | Tipler               | `int64_t`, `uint32_t` (sabit boyut zorunlu)        |
 | Çıplak `int`/`long`  | YASAK (döngü sayacı/indeks istisna)                 |
-| Bellek               | Parser/AST: arena; doğrudan `malloc/free` YASAK    |
-| İsim — işlev         | snake_case Türkçe (`arena_ayir`, `dugum_olustur`)   |
-| İsim — yapı/enum     | PascalCase Türkçe (`DugumTipi`, `ArenaBlok`)        |
-| İsim — sabit / enum değeri | BÜYÜK_HARF (`DUGUM_IKILI`, `OP_ARTI`)         |
-| Dosya adı            | Küçük harf ASCII (`arena.c`, `ast_yazdir.c`)        |
+| İsim — işlev         | snake_case Türkçe (`bolge_olustur`, `dizi_yaz`)   |
+| İsim — yapı/enum     | PascalCase Türkçe (`KdlDizi`, `KdlBolge`)        |
+| İsim — sabit / enum değeri | BÜYÜK_HARF (`BOLGE_BLOK_BOYUTU`)         |
+| Dosya adı            | Küçük harf ASCII (`kdl_runtime.c`)        |
 | UTF-8 string         | Türkçe karakter hex escape kuralı (aşağıda)         |
 | Yorum dili           | Türkçe                                              |
 

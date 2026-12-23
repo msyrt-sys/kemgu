@@ -94,18 +94,10 @@ KEMGU kendi derleyicisiyle derlenir. C derleyicisi (`src/`) üretim yolundan ç�
   (tavanlar D-977/D-980'deki geçici yükseltmelerin geri alınmasıyla).
 - (g) Windows CI ve Linux CI tohumdan başlayarak yeşil.
 
-**Bugün (ölçüldü 20.12):** self-host derleyici kendini derliyor (sabit nokta var) ve
-bare-metal çekirdekleri iki derleyici aynı yapıyla üretiyor. Ama:
-- üretim zinciri C'ye bağlı: `build/codegen.ll` = `build/kemgu --llvm selfhost/codegen.kem`
-  (Makefile:704); Makefile ve `tests/drivers/mk/` içinde `build/kemgu`'ya ~300 başvuru;
-- self'in CLI'sında (ölçüldü 22.12) `--arayuz`, `--arayuz-dizini`, `--birim`, `--birim-modul`, `--tahliye`,
-  `--tahliye-uret`, `--bagimliliklar` var; eksik: `--check`in insan-okur çıktısı ve çıkış kodu, tanı
-  metinleri, `--no-verify`, `--lsp`, WCET hesabı;
-- başarım: H0 karşılandı (bkz. H0 satırı);
-- açık bulgular: C70-003 (lambda + dizi bölge paritesi), G52 (self bellek), G49c, G61, G62.
-
-**Boyut:** en büyük ölçüt. Kaba sıra: G52 bellek → eksik modlar (LSP, ayrı derleme,
-tahliye, WCET) → altın dosyalar → tohum + sabit nokta kapısı → Makefile geçişi → C emekli.
+**Bugün (23.12, D-1018):** C derleyicisi depodan çıktı, son hâli `c-kahin-son` etiketinde. `make` tohumdan başlar. C'nin
+çıktıları donduruldu: tanı, IR yapısı, çalışma sonucu, sözcük/AST dökümü, komut satırı, dil sunucusu ve 17.982 bozuk
+programın hükmü. (e)'deki fark kapılarının yerini bu tablolar aldı. (f) son ölçüm: kabuk derlemesi C'nin 0,63 katı süre
+(`--check` 0,81), bellek 1,04 / 0,74 katı. Açık: bozma taramasındaki 42 sessiz kabul (G79).
 
 ### H2 — Dil 1.0 olarak donar
 
@@ -187,7 +179,7 @@ D8e dinamik çağrı.
 | Ölçüt | Hat | Durum | Kapı | D |
 |---|---|---|---|---|
 | H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,62×C, `--check` 0,79×C; bellek 1,08×C / 0,81×C; ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987, D-1009 |
-| H1 Tek derleyici | Claude | başladı: ayrı derleme modları, insan-okur tanı çıktısı ve tanı metinleri tamam; denetleyici sessiz kabulü binde ~2 (bozma taraması); gerçek zaman tanıları ve `--no-verify` tamam; dil sunucusu tamam; altın dosya ve tohum araçları hazır; kalan dondurma, geçiş | birim, checker_diff, bozma_taramasi, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1011 |
+| H1 Tek derleyici | Claude | C derleyicisi kaldırıldı (`c-kahin-son`), kurulum depodaki tohumdan; C çıktıları altın tablolarda donuk; kalan: 42 sessiz kabul (G79) | altin_sonuc, altin_cikti, c_mirasi, bozma_taramasi, codegen_bootstrap, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1018 |
 | H2 Dil 1.0 | Claude | açık | — | — |
 | H3 Garantiler | Claude | büyük ölçüde | kısmi | — |
 | H4 Bellek ilkesi | Claude | yarıda | kısmi | — |
@@ -205,8 +197,8 @@ yeniden tahmin edilir.
 
 ## Sahibinin kararını bekleyen sorular
 
-1. H1: C kaynağı 1.0'da silinsin mi, arşiv etiketinde mi kalsın? (Öneri: etiket + altın dosyalar.)
-2. H1: tohum biçimi — LLVM IR (öneri; okunur, üçlü başına) mı, ikili mi?
+1. ~~H1: C kaynağı~~ KARAR (23.12): geçişten sonra depodan çıkar, son hâli `c-kahin-son` etiketinde kalır.
+2. ~~H1: tohum biçimi~~ KARAR (23.12): LLVM IR, üçlü başına, depoda (`tohum/`).
 3. H6: 1.0 uygulama seti listesi.
 4. H7: ARM64 gerçek kart 1.0'a dahil mi, hangi kart?
 5. Lean DRF V2 (H9) 1.0'a dahil mi?

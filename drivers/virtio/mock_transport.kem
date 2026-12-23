@@ -1,14 +1,18 @@
 // VirtIO mock transport: saf init modeli, gercek MMIO register erisimi yok.
 
-yapı VirtioMockCihaz {
-    magic: tam32;
-    version: tam32;
-    device_id: tam32;
-    device_features: dtam64;
-    driver_supported: dtam64;
-    driver_required: dtam64;
-    queue_num_max: tam32;
-    queue_size: tam32;
+kullan drivers::virtio::features::{ virtio_feature_kabul_maskesi, virtio_feature_negotiation_gecerli_mi };
+kullan drivers::virtio::status::{ virtio_status_ekle, virtio_status_gecis_gecerli_mi };
+kullan drivers::virtio::virtqueue_layout::{ virtqueue_layout_gecerli_mi };
+
+genel yapı VirtioMockCihaz {
+    genel magic: tam32;
+    genel version: tam32;
+    genel device_id: tam32;
+    genel device_features: dtam64;
+    genel driver_supported: dtam64;
+    genel driver_required: dtam64;
+    genel queue_num_max: tam32;
+    genel queue_size: tam32;
 }
 
 yapı VirtioMockInitSonuc {
@@ -17,21 +21,21 @@ yapı VirtioMockInitSonuc {
     queue_size: tam32;
 }
 
-işlev virtio_mock_magic_degeri() -> tam32 { ver 1953655158; }
+genel işlev virtio_mock_magic_degeri() -> tam32 { ver 1953655158; }
 
-işlev virtio_mock_modern_version() -> tam32 { ver 2; }
+genel işlev virtio_mock_modern_version() -> tam32 { ver 2; }
 
-işlev virtio_mock_block_device_id() -> tam32 { ver 2; }
+genel işlev virtio_mock_block_device_id() -> tam32 { ver 2; }
 
-işlev virtio_mock_status_reset() -> tam32 { ver 0; }
+genel işlev virtio_mock_status_reset() -> tam32 { ver 0; }
 
-işlev virtio_mock_status_acknowledge() -> tam32 { ver 1; }
+genel işlev virtio_mock_status_acknowledge() -> tam32 { ver 1; }
 
-işlev virtio_mock_status_driver() -> tam32 { ver 2; }
+genel işlev virtio_mock_status_driver() -> tam32 { ver 2; }
 
-işlev virtio_mock_status_driver_ok() -> tam32 { ver 4; }
+genel işlev virtio_mock_status_driver_ok() -> tam32 { ver 4; }
 
-işlev virtio_mock_status_features_ok() -> tam32 { ver 8; }
+genel işlev virtio_mock_status_features_ok() -> tam32 { ver 8; }
 
 işlev virtio_mock_desc_adres() -> tam32 { ver 4096; }
 
@@ -113,7 +117,7 @@ işlev virtio_mock_status_final_hesapla() -> sonuç<tam32, metin> {
     ver tamam(status);
 }
 
-işlev virtio_mock_status_akisi_gecerli_mi() -> mantıksal {
+genel işlev virtio_mock_status_akisi_gecerli_mi() -> mantıksal {
     değişken status: tam32 = virtio_mock_status_reset();
 
     eğer değil virtio_status_gecis_gecerli_mi(status, virtio_mock_status_acknowledge()) {
@@ -139,7 +143,7 @@ işlev virtio_mock_status_akisi_gecerli_mi() -> mantıksal {
     ver status == 15;
 }
 
-işlev virtio_mock_init_gecerli_mi(cihaz: VirtioMockCihaz) -> mantıksal {
+genel işlev virtio_mock_init_gecerli_mi(cihaz: VirtioMockCihaz) -> mantıksal {
     eğer değil virtio_mock_magic_gecerli_mi(cihaz.magic) { ver yanlış; }
     eğer değil virtio_mock_version_modern_mi(cihaz.version) { ver yanlış; }
     eğer değil virtio_mock_block_device_mi(cihaz.device_id) { ver yanlış; }

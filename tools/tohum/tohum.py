@@ -105,6 +105,25 @@ def dogrula(kok, yol, beklenen):
     print(f"Sabit nokta GEÇTİ: src yok, {len(ilk)} bayt, {karma(ilk)}")
 
 
+def depo():
+    """Depodaki üç tohum: karma + üçlü; konağınki için `src` olmadan güncel kaynağı derleyip sabit noktaya ulaşma."""
+    kayit = dict(reversed(s.split()) for s in Path("tohum/SHA256").read_text(encoding="utf-8").splitlines()
+                 if s.strip() and not s.startswith("#"))
+    if set(kayit) != {f"codegen.{h}.ll" for h in HEDEFLER}:
+        raise ValueError(f"tohum listesi eksik/fazla: {sorted(kayit)}")
+    for hedef in HEDEFLER:
+        veri = gzip.decompress(Path(f"tohum/codegen.{hedef}.ll.gz").read_bytes())
+        if karma(veri) != kayit[f"codegen.{hedef}.ll"]:
+            raise ValueError(f"tohum karması farklı: {hedef}")
+        uclu(veri, hedef)
+        if hedef == konak():
+            with gecici() as td, gecici() as temiz:
+                yol = Path(td) / "tohum.ll"
+                yol.write_bytes(veri)
+                dogrula(Path(temiz), yol, karma(veri))
+    print("Depo tohumları GEÇTİ:", ", ".join(HEDEFLER))
+
+
 def gecici():
     return tempfile.TemporaryDirectory(dir="build", prefix="tohum79-")
 
@@ -120,12 +139,15 @@ def main():
     d.add_argument("tohum", type=Path)
     d.add_argument("karma")
     kip.add_parser("prova")
+    kip.add_parser("depo")
     a = p.parse_args()
     Path("build").mkdir(exist_ok=True)
     basla = time.monotonic()
     if a.kip == "dogrula":
         with gecici() as td:
             dogrula(Path(td), a.tohum, a.karma)
+    elif a.kip == "depo":
+        depo()
     elif a.kip == "uret":
         for hedef in ((konak(),) if a.konak else HEDEFLER):
             with gecici() as td:

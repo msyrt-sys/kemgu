@@ -109,7 +109,7 @@ def main():
     rapor = {}
 
     # Kod sayim
-    src_n, src_l = dizin_topla("src", (".c", ".h"))
+    src_n, src_l = dizin_topla("selfhost", (".kem",))
     test_n, test_l = dizin_topla("test", (".c", ".h"))
     runtime_n, runtime_l = dizin_topla("runtime", (".c", ".h"))
     stdlib_n, stdlib_l = dizin_topla("stdlib", (".kem",))
@@ -119,7 +119,7 @@ def main():
     tools_n, tools_l = dizin_topla("tools", (".py",))
 
     rapor["kod"] = {
-        "src_dosya": src_n, "src_satir": src_l,
+        "derleyici_dosya": src_n, "derleyici_satir": src_l,
         "test_dosya": test_n, "test_satir": test_l,
         "runtime_dosya": runtime_n, "runtime_satir": runtime_l,
         "tools_dosya": tools_n, "tools_satir": tools_l,
@@ -147,7 +147,7 @@ def main():
     print(f"  Toplam branch: {rapor['git']['toplam_branch']}")
 
     print("\n## Kod (C / Header / Python)")
-    print(f"  {'src/':<14} {src_n:>4} dosya, {src_l:>6} satir")
+    print(f"  {'selfhost/':<14} {src_n:>4} dosya, {src_l:>6} satir")
     print(f"  {'test/':<14} {test_n:>4} dosya, {test_l:>6} satir")
     print(f"  {'runtime/':<14} {runtime_n:>4} dosya, {runtime_l:>6} satir")
     print(f"  {'tools/':<14} {tools_n:>4} dosya, {tools_l:>6} satir")

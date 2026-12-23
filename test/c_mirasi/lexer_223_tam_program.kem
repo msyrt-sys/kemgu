@@ -1,0 +1,4 @@
+yapı Hasta {
+    ad: metin;
+    yaş: tam32;
+}

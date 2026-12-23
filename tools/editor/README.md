@@ -25,13 +25,11 @@ make build/kemgu
 python3 -B tools/editor/sozcuk_uret.py
 python3 -B tools/editor/gramer_uret.py
 make calistir_editor_gramer
-make build/codegen
-EDITOR_SELF=1 make calistir_editor_gramer
 ```
 
-Sözcükler `src/anahtar_kelime.c`, `src/tip_kontrol.c` ve `src/ifade.c`
-ile C lexer ölçümlerinden gelir. İki gramer kopyası aynı komutla üretilir.
-Python kâhini yalnız kullanılan TextMate kurallarını yorumlar. C'nin
+Sözcükler derleyicinin sözcük tablosundan (`selfhost/codegen.kem`, `anahtar_tip`)
+ve `--token` ölçümlerinden gelir. İki gramer kopyası aynı komutla üretilir.
+Python kâhini yalnız kullanılan TextMate kurallarını yorumlar. Lexer'ın
 atladığı aralıklarda yorum sınırlarını ayrı tarar. Geçersiz belirteçler
 renk sınıfı karşılaştırmasının dışındadır. Kaynak konumları UTF-8 bayt,
 LSP konumları UTF-16 kod birimidir. Windows'ta yerel Python ve

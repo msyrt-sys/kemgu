@@ -1,0 +1,2 @@
+yapı Hasta { ad: metin; yas: tam32; }
+işlev sına(h: Hasta) { değişken sonuc: tam32 = h.yas; }

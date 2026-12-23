@@ -16,7 +16,7 @@
 # yazan kapilar es zamanli kosumda birbirini ezer (D-297/D-414 — bu depoda
 # defalarca SAHTE KIRMIZI uretti).
 #
-# ⚠ KAPSAM: `src/` + `runtime/` (gonderilen C kodu). `test/*.c` DISARIDA —
+# ⚠ KAPSAM: `runtime/` (gonderilen C kodu). `test/*.c` DISARIDA —
 # orada bilerek sinir zorlayan kod var ve kapiyi gurultuye cevirirdi.
 # ============================================================================
 set -u
@@ -43,7 +43,7 @@ calisma_izle "$TMP"
 LOG="$TMP/uyari.log"; : > "$LOG"
 
 dosya=0
-for f in src/*.c runtime/*.c; do
+for f in runtime/*.c; do
     [ -f "$f" ] || continue
     dosya=$((dosya+1))
     # 2>&1: uyarilar stderr'e gider. Hata da olsa yakalanir (asagida ayrilir).
@@ -52,7 +52,7 @@ for f in src/*.c runtime/*.c; do
     if [ "$f" = runtime/kdl_runtime_uart_16550_mmio.c ]; then
         aygit_tanimi="-DKDL_16550_TABAN=0x16a00000 -DKDL_16550_KAYMA=2"
     fi
-    $CC_UYARI $BAYRAK -Isrc $EK_TANIM $aygit_tanimi -c "$f" -o "$TMP/o.o" >>"$LOG" 2>&1 || echo "DERLEME-HATASI: $f" >> "$LOG"
+    $CC_UYARI $BAYRAK $EK_TANIM $aygit_tanimi -c "$f" -o "$TMP/o.o" >>"$LOG" 2>&1 || echo "DERLEME-HATASI: $f" >> "$LOG"
 done
 
 if [ "$dosya" -eq 0 ]; then

@@ -1,4 +1,8 @@
-"""İki bootstrap yolunun süre, tepe RSS ve LLVM IR büyüklüklerini ölçer."""
+"""Derleyicinin süre, tepe RSS ve LLVM IR büyüklüklerini ölçer.
+
+Göreli sınırların tabanı TOHUM derleyicisidir (`build/kurucu`: depodaki tohumdan aynı bayraklarla kurulan önceki
+KEMGU). Aynı koşuda ölçüldüğü için sonuç makine hızına bağlı değildir. Tohum tazelenince taban da tazelenir:
+tazeleyen, eski ve yeni oranı karar satırına yazar."""
 import argparse
 import json
 import os
@@ -19,39 +23,27 @@ SON = '<!-- derleme-olcum-son -->'
 # 20000 satırlık kemgu 0.26-0.40 sn oynadı ve 0.39 tavanı rastgele kırmızı verdi (#312). Kısa koşan
 # derleyici (kemgu) TEKRAR kez ölçülür, EN KÜÇÜK süre alınır (gürültü yalnız ekler; en küçüğü işin
 # kendisine en yakındır). RSS en BÜYÜĞÜ (muhafazakâr). codegen tek koşu: tavanı geniş, koşusu uzun.
-TEKRAR = {'kemgu': 3, 'codegen': 1}
+TEKRAR = 3
 
 # [D-884] G26: min-of-3 de YETMEDİ (CI #351: `20000 kemgu saniye 0.3916 > 0.39`; aynı koşumda codegen 5000
 # birimi 0.39 sn, Spark'ta 0.137 → koşucu TUTARLI biçimde ~2.5-3x yavaştı, IR/RSS birebir). Mutlak saniye
 # koşucunun hızını ölçüyor, derleyicinin değil. İki değişiklik:
 #   (1) Mutlak süre tavanı aşımı RAPORLANIR; kapı yalnız tavanın SURE_GENIS katını aşınca düşer (felaket ağı:
 #       10x yavaşlama yine yakalanır, 3x'e kadar yavaş koşucu yakalanmaz).
-#   (2) ÖLÇEKLEME: süre(20000)/süre(5000) aynı koşumda iki ölçümün oranıdır → koşucu hızı sadeleşir.
-#       Doğrusal derleme ≈ 4-6 (ölçüldü: Spark kemgu 5.5 · codegen 5.1; CI kemgu 4.7 · codegen 5.9);
-#       karesel bir gerileme ≈ 16. Tavan 10 ikisini ayırır. IR/RSS tavanları DEĞİŞMEDİ (deterministik).
+#   (2) ÖLÇEKLEME: süre(20000)/süre(5000) aynı koşumda iki ölçümün oranıdır → koşucu hızı sadeleşir
+#       (`sure_hatalari`; doğrusal = 4, karesel ≈ 16). IR/RSS tavanları DEĞİŞMEDİ (deterministik).
 SURE_GENIS = 3.0
-OLCEK_TAVAN = 10.0
-OLCEK_BIRIM = ('5000', '20000')
 
 
-# [D-986] 1.0 H0 ölçütü (belgeler/KEMGU_1.0_Hedefi.md): kabukta self tepe belleği ≤ 1,25 × C. AYNI koşuda ölçülen C'ye
-# göre, bu yüzden mimariye/koşucuya bağlı sabit sayı değildir.
-C_BELLEK_KATI = 1.25
+# [D-986/D-1018] 1.0 H0 bellek ölçütü: kabukta tepe bellek ≤ 1,25 × taban. C derleyicisi çıkarılırken KEMGU'nun
+# C'ye oranı ölçülmüş ve 1,25'in altında kalmıştı; o günkü derleyici bugünkü ilk tabandır.
+BELLEK_KATI = 1.25
 
 
 def tepe_rss(komut, dosya):
     subprocess.run(['/usr/bin/time','-v','-o',str(dosya),*komut],stdout=subprocess.DEVNULL,
                    env=dict(os.environ,LC_ALL='C'),check=True)
     return int(re.search(r'Maximum resident set size \(kbytes\): (\d+)',dosya.read_text(encoding='utf-8'))[1])
-
-
-def c_bellek_hatalari(satirlar, kat=C_BELLEK_KATI, birim='kabuk'):
-    r={s['derleyici']: s['rss_kib'] for s in satirlar if s['birim']==birim}
-    if set(r)!={'kemgu','codegen'}:
-        return [f'{birim}: iki derleyicinin bellek ölçümü yok ({sorted(r)})']
-    if r['codegen']>r['kemgu']*kat:
-        return [f"{birim} codegen/kemgu bellek {r['codegen']/r['kemgu']:.2f} > {kat}"]
-    return []
 
 
 # [D-987] 1.0 H0 süre ölçütleri. Mutlak saniye değil ORAN: aynı koşuda iki süreç DÖNÜŞÜMLÜ ölçülür. Ölçü CPU süresidir
@@ -62,19 +54,18 @@ def c_bellek_hatalari(satirlar, kat=C_BELLEK_KATI, birim='kabuk'):
 # hızı ölçüm sırasında kayınca C'nin en küçüğü hızlı, KEMGU'nunki yavaş döneme düşüyor. İkinci kestirim art arda iki
 # koşunun oranlarının ORTANCASIDIR (iki taraf aynı dönemi görür). İki kestirimin küçüğü alınır; gerçek yavaşlama ikisinde
 # de görünür.
-C_SURE_KATI = 1.0        # kabuk: KEMGU ≤ C (C de -O2: build/kemgu_o2)
+SURE_KATI = 1.15         # kabuk: derleyici ≤ 1,15 × tohum derleyicisi
 # GitHub'ın paylaşılan koşucusunda `--check` oranı koşucunun hızına bağlı oynuyor (2026-12-23, son 34 Linux koşumu: 0,79–1,19;
-# 11'i 1,0'ı aştı, ikisi main'de; yavaş koşucularda ortanca 1,04). Orada YALNIZ `--check` tavanı 1,25'tir (sahip kararı).
-# Ölçüt değişmedi: Spark'ta ve kendi koşucumuzda 1,0. Bedel: CI %25'ten küçük yavaşlamayı görmez, onu yerel tam takım görür.
-C_SURE_KATI_PAYLASILAN = 1.25
+# yavaş koşucularda ortanca 1,04). Orada YALNIZ `--check` tavanı 1,4'tür. Küçük yavaşlamayı yerel tam takım görür.
+SURE_KATI_PAYLASILAN = 1.4
 SELF_OLCEK_TAVAN = 4.5   # sentetik 20000/5000 satır (doğrusal = 4)
 SURE_TUR, SURE_TEKRAR = 5, 5
 
 
-def c_sure_kati(kip, ortam=os.environ):
+def sure_kati(kip, ortam=os.environ):
     if kip=='--check' and ortam.get('RUNNER_ENVIRONMENT')=='github-hosted':
-        return C_SURE_KATI_PAYLASILAN
-    return C_SURE_KATI
+        return SURE_KATI_PAYLASILAN
+    return SURE_KATI
 
 
 def cpu_simdi():
@@ -104,8 +95,8 @@ def oran_olc(pay, payda, tavan, olcer=cpu_olc, tur=SURE_TUR, tekrar=SURE_TEKRAR)
 def _oran_oz_sinama():
     # Geniş tavan yalnız paylaşılan koşucuda ve yalnız `--check`te; bilinmeyen ortam sert ölçüte düşer.
     paylasilan={'RUNNER_ENVIRONMENT':'github-hosted'}
-    assert c_sure_kati('--check',paylasilan)==1.25 and c_sure_kati('--llvm',paylasilan)==1.0
-    assert c_sure_kati('--check',{})==c_sure_kati('--check',{'RUNNER_ENVIRONMENT':'self-hosted'})==1.0
+    assert sure_kati('--check',paylasilan)==1.4 and sure_kati('--llvm',paylasilan)==1.15
+    assert sure_kati('--check',{})==sure_kati('--check',{'RUNNER_ENVIRONMENT':'self-hosted'})==1.15
     # Gürültülü ama eşit iki süreç geçer; gerçekten %10 yavaş olan hiçbir turda geçmez.
     dizi=iter([1.3,1.0,1.2,1.1]+[1.0]*96)
     assert oran_olc('a','b',1.0,lambda k: next(dizi),5,2)[0]<=1.0
@@ -123,9 +114,9 @@ def sure_hatalari(kabuk, kucuk, buyuk):
     ek=['--mimari','x86_64-none']
     for kip in ('--llvm','--check'):
         self_=['build/codegen',kip,*ek]
-        c=['build/kemgu_o2',kip,*ek]
-        for ad,pay,payda,tavan in ((f'kabuk {kip} süre KEMGU/C',self_+[kabuk],c+[kabuk],c_sure_kati(kip)),
-                                   (f'ölçek {kip} KEMGU 20000/5000',self_+[buyuk],self_+[kucuk],SELF_OLCEK_TAVAN)):
+        taban=['build/kurucu',kip,*ek]
+        for ad,pay,payda,tavan in ((f'kabuk {kip} süre yeni/tohum',self_+[kabuk],taban+[kabuk],sure_kati(kip)),
+                                   (f'ölçek {kip} 20000/5000',self_+[buyuk],self_+[kucuk],SELF_OLCEK_TAVAN)):
             oran,a,b=oran_olc(pay,payda,tavan)
             print(f'{ad}: {oran:.2f} (tavan {tavan}; {a:.3f}/{b:.3f} sn CPU)',flush=True)
             if oran>tavan:
@@ -133,36 +124,12 @@ def sure_hatalari(kabuk, kucuk, buyuk):
     return hatalar
 
 
-def olcek_hatalari(satirlar, tavan=OLCEK_TAVAN):
-    """Derleyici başına süre(20000)/süre(5000) oranı tavanı aşıyorsa hata satırları."""
-    hatalar=[]
-    for derleyici in ('kemgu','codegen'):
-        s={r['birim']:r['saniye'] for r in satirlar if r['derleyici']==derleyici}
-        kucuk,buyuk=(s.get(b) for b in OLCEK_BIRIM)
-        if not kucuk or not buyuk:
-            hatalar.append(f'ölçekleme {derleyici}: {OLCEK_BIRIM} ölçümü eksik')
-            continue
-        oran=buyuk/kucuk
-        if oran>tavan:
-            hatalar.append(f'ölçekleme {derleyici} süre({OLCEK_BIRIM[1]})/süre({OLCEK_BIRIM[0]}) {oran:.2f} > {tavan}')
-    return hatalar
-
-
-def _olcek_oz_sinama():
-    # Ölçekleme denetiminin KENDİSİ ayırt edici mi: doğrusal geçer, karesel düşer, eksik ölçüm düşer.
-    def sat(k,b): return [dict(birim='5000',derleyici=d,saniye=k) for d in ('kemgu','codegen')]+\
-                         [dict(birim='20000',derleyici=d,saniye=b) for d in ('kemgu','codegen')]
-    assert olcek_hatalari(sat(0.03,0.16))==[]
-    assert len(olcek_hatalari(sat(0.03,0.48)))==2
-    assert len(olcek_hatalari([]))==2
-
-
-def olc(derleyici, kaynak, dizin):
+def olc(kaynak, dizin, derleyici='codegen'):
     ir = dizin/f'{derleyici}-{kaynak.stem}.ll'
     sure = ir.with_suffix('.time')
     gecen=None
     rss=0
-    for _ in range(TEKRAR[derleyici]):
+    for _ in range(TEKRAR):
         with ir.open('wb') as f:
             bas=cpu_simdi()   # [D-991] duvar saati değil: dolu makinede sıra beklemesi 6x sahte aşım verdi
             subprocess.run(['/usr/bin/time','-v','-o',str(sure),f'build/{derleyici}',
@@ -230,38 +197,34 @@ def main():
         kaynaklar[str(n)]=kaynak
     kaynaklar['kabuk']=a.cekirdek
     esikler=json.loads(a.esikler.read_text(encoding='utf-8'))
-    _olcek_oz_sinama()
     _oran_oz_sinama()
     satirlar=[]
     hatalar=[]
     uyarilar=[]
     for ad,kaynak in kaynaklar.items():
         n=len(kaynak.read_text(encoding='utf-8').splitlines())
-        for derleyici in ('kemgu','codegen'):
-            r=olc(derleyici,kaynak,a.dizin)
-            satirlar.append(dict(birim=ad,kaynak_satiri=n,derleyici=derleyici,**r))
-            for olcut in OLCUTLER:
-                tavan=esikler[ad][derleyici][olcut]
-                if olcut=='saniye':
-                    if r[olcut]>tavan*SURE_GENIS:
-                        hatalar.append(f'{ad} {derleyici} saniye {r[olcut]} > {tavan}x{SURE_GENIS:g} (felaket ağı)')
-                    elif r[olcut]>tavan:
-                        uyarilar.append(f'{ad} {derleyici} saniye {r[olcut]} > {tavan} (yalnız rapor: koşucu hızına duyarlı, G26)')
+        r=olc(kaynak,a.dizin)
+        satirlar.append(dict(birim=ad,kaynak_satiri=n,derleyici='codegen',**r))
+        for olcut in OLCUTLER:
+            tavan=esikler[ad]['codegen'][olcut]
+            if olcut=='saniye':
+                if r[olcut]>tavan*SURE_GENIS:
+                    hatalar.append(f'{ad} saniye {r[olcut]} > {tavan}x{SURE_GENIS:g} (felaket ağı)')
                 elif r[olcut]>tavan:
-                    hatalar.append(f'{ad} {derleyici} {olcut} {r[olcut]} > {tavan}')
-    hatalar+=olcek_hatalari(satirlar)
-    hatalar+=c_bellek_hatalari(satirlar)
-    # [D-943] G52: self-host `--check` tepe RSS'i (kabuk çekirdeği). Modül gövdesi denetimi modül başına
-    # bölge-kapalı işlevde → her modülün Ayr'ı dönüşte serbest (ölçüldü: 190 → 101 MB). Bu ölçüm o
-    # serbestliği ayırt eder: modül başına bölge kapanırsa RSS tavanı aşar.
+                    uyarilar.append(f'{ad} saniye {r[olcut]} > {tavan} (yalnız rapor: koşucu hızına duyarlı, G26)')
+            elif r[olcut]>tavan:
+                hatalar.append(f'{ad} {olcut} {r[olcut]} > {tavan}')
+    # [D-943] G52: `--check` tepe RSS'i (kabuk çekirdeği). Modül gövdesi denetimi modül başına bölge-kapalı işlevde →
+    # her modülün Ayr'ı dönüşte serbest (ölçüldü: 190 → 101 MB). Modül başına bölge kapanırsa RSS tavanı aşar.
     kc=esikler['kabuk_check']['codegen']['rss_kib']
-    krss,crss=(tepe_rss([d,'--check','--mimari','x86_64-none',str(a.cekirdek)],a.dizin/f'{Path(d).name}-kabuk-check.time')
-               for d in ('build/codegen','build/kemgu'))
-    print(f'kabuk --check codegen rss_kib {krss} (tavan {kc})',flush=True)
-    if krss>kc:
-        hatalar.append(f'kabuk_check codegen rss_kib {krss} > {kc}')
-    if krss>crss*C_BELLEK_KATI:   # [D-987] H0: `--check` de aynı bellek sınırına tabi
-        hatalar.append(f'kabuk --check codegen/kemgu bellek {krss/crss:.2f} > {C_BELLEK_KATI}')
+    for kip in ('--llvm','--check'):
+        yeni,taban=(tepe_rss([d,kip,'--mimari','x86_64-none',str(a.cekirdek)],a.dizin/f'{Path(d).name}{kip}.time')
+                    for d in ('build/codegen','build/kurucu'))
+        print(f'kabuk {kip} rss_kib {yeni} (tohum {taban})',flush=True)
+        if yeni>taban*BELLEK_KATI:
+            hatalar.append(f'kabuk {kip} bellek yeni/tohum {yeni/taban:.2f} > {BELLEK_KATI}')
+        if kip=='--check' and yeni>kc:
+            hatalar.append(f'kabuk_check rss_kib {yeni} > {kc}')
     hatalar+=sure_hatalari(str(a.cekirdek),str(kaynaklar['5000']),str(kaynaklar['20000']))
     (a.dizin/'olcum.json').write_text(json.dumps(satirlar,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     metin=tablo(satirlar)

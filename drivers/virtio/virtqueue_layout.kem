@@ -33,7 +33,7 @@ işlev virtqueue_iki_kuvveti_mi(n: tam32) -> mantıksal {
     ver (n & (n - 1)) == 0;
 }
 
-işlev virtqueue_queue_boyutu_gecerli_mi(queue_num_max: tam32, queue_size: tam32) -> mantıksal {
+genel işlev virtqueue_queue_boyutu_gecerli_mi(queue_num_max: tam32, queue_size: tam32) -> mantıksal {
     eğer queue_num_max == 0 { ver yanlış; }
     eğer queue_size == 0 { ver yanlış; }
     eğer queue_size > queue_num_max { ver yanlış; }
@@ -50,7 +50,7 @@ işlev virtqueue_hizali_mi(adres: tam32, hizalama: tam32) -> mantıksal {
     ver adres % hizalama == 0;
 }
 
-işlev virtqueue_desc_hizali_mi(adres: tam32) -> mantıksal {
+genel işlev virtqueue_desc_hizali_mi(adres: tam32) -> mantıksal {
     ver virtqueue_hizali_mi(adres, virtqueue_desc_align());
 }
 
@@ -58,7 +58,7 @@ işlev virtqueue_avail_hizali_mi(adres: tam32) -> mantıksal {
     ver virtqueue_hizali_mi(adres, virtqueue_avail_align());
 }
 
-işlev virtqueue_used_hizali_mi(adres: tam32) -> mantıksal {
+genel işlev virtqueue_used_hizali_mi(adres: tam32) -> mantıksal {
     ver virtqueue_hizali_mi(adres, virtqueue_used_align());
 }
 
@@ -68,15 +68,15 @@ işlev virtqueue_alignment_gecerli_mi(desc_adres: tam32, avail_adres: tam32, use
         virtqueue_used_hizali_mi(used_adres);
 }
 
-işlev virtqueue_desc_bytes_hesapla(queue_size: tam32) -> tam32 {
+genel işlev virtqueue_desc_bytes_hesapla(queue_size: tam32) -> tam32 {
     ver queue_size * virtqueue_desc_elem_bytes();
 }
 
-işlev virtqueue_avail_bytes_hesapla(queue_size: tam32) -> tam32 {
+genel işlev virtqueue_avail_bytes_hesapla(queue_size: tam32) -> tam32 {
     ver virtqueue_avail_base_bytes() + (queue_size * virtqueue_avail_elem_bytes());
 }
 
-işlev virtqueue_used_bytes_hesapla(queue_size: tam32) -> tam32 {
+genel işlev virtqueue_used_bytes_hesapla(queue_size: tam32) -> tam32 {
     ver virtqueue_used_base_bytes() + (queue_size * virtqueue_used_elem_bytes());
 }
 
@@ -88,13 +88,13 @@ işlev virtqueue_align_up(deger: tam32, hizalama: tam32) -> tam32 {
     ver deger + (hizalama - kalan);
 }
 
-işlev virtqueue_used_offset_hesapla(queue_size: tam32) -> tam32 {
+genel işlev virtqueue_used_offset_hesapla(queue_size: tam32) -> tam32 {
     değişken desc_bytes: tam32 = virtqueue_desc_bytes_hesapla(queue_size);
     değişken avail_bytes: tam32 = virtqueue_avail_bytes_hesapla(queue_size);
     ver virtqueue_align_up(desc_bytes + avail_bytes, virtqueue_used_align());
 }
 
-işlev virtqueue_toplam_bytes_hesapla(queue_size: tam32) -> tam32 {
+genel işlev virtqueue_toplam_bytes_hesapla(queue_size: tam32) -> tam32 {
     değişken used_offset: tam32 = virtqueue_used_offset_hesapla(queue_size);
     değişken used_bytes: tam32 = virtqueue_used_bytes_hesapla(queue_size);
     ver used_offset + used_bytes;

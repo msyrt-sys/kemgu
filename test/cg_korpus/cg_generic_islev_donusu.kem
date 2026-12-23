@@ -1,0 +1,8 @@
+işlev b() -> tam64 { ver 8589934592; }
+işlev m() -> metin { ver "selam"; }
+işlev tut<T>(f: işlev() -> T) -> T { ver f(); }
+işlev main() -> tam32 {
+    eğer tut(b) != 8589934592 { ver 1; }
+    eğer değil metin_esit(tut(m), "selam") { ver 2; }
+    ver 42;
+}

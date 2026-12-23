@@ -1,0 +1,2 @@
+işlev f() -> tam32 { ver 1; }
+işlev sına() { değişken sonuc: tam32 = f(); }

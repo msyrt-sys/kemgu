@@ -90,7 +90,7 @@ def main():
         tam_esit=False,
     )
     for yol in (
-        "src/parser.c",
+        "tohum/SHA256",
         "selfhost/check.kem",
         "runtime/mimari/kesme.c",
         "Makefile",
@@ -110,7 +110,7 @@ def main():
             "calistir_bm_x86_ag_iki",
             "calistir_bm_x86_e1000",
         },
-        "virtio": {"calistir_surucu_diff", "calistir_surucu_kosum"},
+        "virtio": {"calistir_surucu_kosum"},
     }.items():
         dene([f"drivers/{alan}/yeni.kem"], kapilar, tam_esit=False)
     dene(

@@ -1,0 +1,110 @@
+{
+  "adimlar": [
+    {
+      "gonder": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "initialize",
+          "params": {}
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/didOpen",
+          "params": {
+            "textDocument": {
+              "uri": "file:///t.kem",
+              "languageId": "kemgu",
+              "version": 1,
+              "text": "işlev main() -> tam32 { ver şey; }"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "method": "shutdown"
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "exit"
+        }
+      ],
+      "bekle": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "capabilities": {
+              "textDocumentSync": 2,
+              "hoverProvider": true,
+              "definitionProvider": true,
+              "completionProvider": {
+                "triggerCharacters": [
+                  "."
+                ]
+              },
+              "documentSymbolProvider": true,
+              "referencesProvider": true,
+              "renameProvider": true,
+              "workspaceSymbolProvider": true,
+              "semanticTokensProvider": {
+                "legend": {
+                  "tokenTypes": [
+                    "keyword",
+                    "string",
+                    "number",
+                    "operator",
+                    "variable"
+                  ],
+                  "tokenModifiers": []
+                },
+                "full": true
+              },
+              "diagnosticProvider": {
+                "interFileDependencies": false,
+                "workspaceDiagnostics": false
+              }
+            },
+            "serverInfo": {
+              "name": "kemgu-lsp",
+              "version": "0.2"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/publishDiagnostics",
+          "params": {
+            "uri": "file:///t.kem",
+            "diagnostics": [
+              {
+                "range": {
+                  "start": {
+                    "line": 0,
+                    "character": 28
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 29
+                  }
+                },
+                "severity": 1,
+                "code": "T002",
+                "source": "kemgu",
+                "message": "tanimsiz sembol"
+              }
+            ]
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "result": null
+        }
+      ]
+    }
+  ],
+  "rc": 0,
+  "hata": ""
+}

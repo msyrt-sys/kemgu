@@ -32,3 +32,7 @@ Makefile text eol=lf
 # Windows CI checkout'u CRLF yapinca beklenen dokumun sonunda `\r` kaldi ve
 # t1_dokum_test ilk ornekte exit=3 verdi. Korpus/kahin verisi her platformda LF.
 *.tsv text eol=lf
+
+# [D-1015] Derleyici tohumu: sıkıştırılmış ikili; karma listesi her platformda aynı bayt.
+*.gz binary
+tohum/SHA256 text eol=lf
