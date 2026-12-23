@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from acilis_karar import cekisme_olc, karar
 from bekle import bekle, seri_oku
 from cpu_cekisme import yuk_taramasi
+from sure_takimi import kaydet
 from hizlandirici import esik
 import argparse
 import os
@@ -35,7 +36,7 @@ def olc(w):
             if ilk is None and b'KEMGU EFI DEVIR' in ham: ilk=simdi
             return ham,simdi
         ham,simdi=bekle('EFI devir ve KABUK_HAZIR',ornek,lambda o:b'KABUK_HAZIR\n' in o[0],
-                         sure=20,aralik=.002,surec=p)
+                         sure=20,aralik=.002,surec=p,ilerleme=lambda v: len(v[0]))
         assert ilk is not None and ham.count(b'KABUK_HAZIR\n') == 1
         host=(simdi-ilk)/1e6
         damgalar=[(ad.decode(),int(t)) for ad,t in re.findall(rb'^ACILIS_TSC (\w+) (\d+)$',ham,re.M)]
@@ -106,11 +107,26 @@ def olcumlu_karar(olc, sinir, **secenekler):
     try:
         assert karar(say, sinir, **secenekler), 'açılış süresi eşiği aşıldı'
     finally:
-        derleyici = Path(os.environ.get("SUREC_KAHIN_DERLEYICI", "tek")).stem
-        tekrar = max(0, adet - 1)
-        print(f"ACILIS_YENIDEN {derleyici} {tekrar}/1", flush=True)
-        if dizin := os.environ.get("KEMGU_ACILIS_RAPORU"):
-            (Path(dizin) / f"{derleyici}.txt").write_text(str(tekrar), encoding="ascii")
+        tekrar_yaz(max(0, adet - 1))
+
+
+def tekrar_yaz(tekrar):
+    derleyici = Path(os.environ.get("SUREC_KAHIN_DERLEYICI", "tek")).stem
+    print(f"ACILIS_YENIDEN {derleyici} {tekrar}/1", flush=True)
+    if dizin := os.environ.get("KEMGU_ACILIS_RAPORU"):
+        (Path(dizin) / f"{derleyici}.txt").write_text(str(tekrar), encoding="ascii")
+
+
+def acilis_olc(olc, sinir):
+    # Beş açılışın tüm işlevsel denetimleri tur içinde, karardan önce yapılır.
+    host, konuk, cekisme = olc()
+    neden = f'çekişme={cekisme}' if cekisme else ''
+    if cekisme:
+        tekrar_yaz(0)
+    else:
+        olcumlu_karar(lambda: (host, konuk, cekisme), sinir)
+    kaydet('calistir_bm_x86_acilis_suresi', neden,
+           f'host={host:.1f} konuk={konuk:.1f} ms')
 
 
 if __name__ == '__main__':
@@ -128,4 +144,4 @@ if __name__ == '__main__':
     if yuk_taramasi():
         tur(w, a.tekrar, sinir)
     else:
-        olcumlu_karar(lambda: tur(w, a.tekrar, sinir), sinir)
+        acilis_olc(lambda: tur(w, a.tekrar, sinir), sinir)

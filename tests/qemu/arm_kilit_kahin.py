@@ -83,7 +83,7 @@ def olc(imaj, hiz, gic, n, sabit, tani):
             try:
                 bekle('ARM bilet kilidinin son sayacı', gunluk,
                       lambda s: re.search(rb'^ARM KILIT (?:SAYAC [0-9a-f]+|.* HATA)\r?\n', s, re.M),
-                      sure=20, surec=p)
+                      sure=20, surec=p, ilerleme=lambda _: ornekler[-1] if ornekler else 0)
             except BeklemeAsimi as hata:
                 if hata.kod is not None:
                     raise
@@ -146,11 +146,10 @@ def tam_tur(imaj, hiz, gic, n, sabit=None):
     def mesgul():
         return cpu_mesgul(cpular)
 
-    # ARM SMP TCG ile aynı sessizlik penceresi. Bu süre QEMU kapalıyken
-    # geçer. Konuğun 12 sn ve kâhinin 20 sn sınırları her turda aynıdır.
-    sessizlik_suresi = 1800.0 if hiz == 'tcg' else 600.0
+    # QEMU kapalıyken bekleme payı bütün takımın bütçesinden düşer.
+    from sure_takimi import ayir
     canlilik_karar(lambda: dene(imaj, hiz, gic, n, sabit), mesgul,
-                   lambda: sessizi_bekle(mesgul, sure=sessizlik_suresi),
+                   lambda: sessizi_bekle(mesgul, sure=ayir(12)),
                    yeniden_mi=lambda h: isinstance(h, KilitSuresi))
 
 
