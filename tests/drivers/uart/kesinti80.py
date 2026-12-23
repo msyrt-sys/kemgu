@@ -45,6 +45,18 @@ def komut(s, metin):
     return v
 
 
+def geldi(depo, s, sure=10):
+    """Yazma kilidini beklerken seriyi boşalt. Okunmayan soket dolarsa QEMU UART'ı, çekirdek de istem yankısını
+    bekler ve disk yazısı hiç çıkmaz (KVM'de her koşuda; yankı bayt başına ayrı soket tamponu tüketir)."""
+    son = monotonic() + sure
+    while not depo.geldi.is_set() and monotonic() < son:
+        try:
+            s.bekle(b'\0yok\0', sure=.05)
+        except TimeoutError:
+            pass
+    return depo.geldi.is_set()
+
+
 def gruplar(iz):
     sonuc, grup = [], []
     for x in iz:
@@ -78,7 +90,7 @@ def sira(w, p, l, r):
         # İkinci dosyanın ilk yazısını izleyen FLUSH henüz yanıt alamaz.
         depo.dur = 2
         s.gonder(('yaz '+KOK+'b.txt ikinci\r').encode())
-        assert depo.geldi.wait(10) and depo.iz == [bas+8, -1], depo.iz
+        assert geldi(depo, s) and depo.iz == [bas+8, -1], depo.iz
         assert q.call('query-status')['running']
         assert depo.iz == [bas+8, -1]
         depo.devam.set()
@@ -105,7 +117,7 @@ def kes(w, kaynak, l, r, nokta, veri):
             depo.iz.clear()
             depo.dur = nokta
             s.gonder(('yaz '+KOK+'b.txt '+veri+'\r').encode())
-            assert depo.geldi.wait(10), (nokta, depo.iz)
+            assert geldi(depo, s), (nokta, depo.iz)
             depo.kesildi = True
             assert len(depo.iz) == nokta
             # Etkin günlük kalıcıysa kurtarma tamamlanmış işlemi yeniden yürütür.
