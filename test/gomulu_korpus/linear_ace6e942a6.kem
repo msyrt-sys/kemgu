@@ -1,0 +1,4 @@
+işlev test() {
+    değişken k: tekkez<tam32> = tekkez_olustur(5);
+    imha(k);
+}

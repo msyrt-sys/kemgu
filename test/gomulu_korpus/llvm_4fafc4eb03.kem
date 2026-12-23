@@ -1,0 +1,1 @@
+yapı Kutu { fn: işlev() -> metin; } işlev main() -> tam32 { değişken k = Kutu { fn: || "merhaba" }; ver metin_uzunluk(k.fn()) + 35; }

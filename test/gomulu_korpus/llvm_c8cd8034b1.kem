@@ -1,0 +1,1 @@
+yapı Vq { taban: tam64; boyut: tam32; } işlev kur(y: tam32, vq: &Vq) -> tam32 { ver vq.boyut + y; } işlev main() -> tam32 { değişken v: Vq = Vq { taban: 4096, boyut: 40 }; ver kur(2, &v); }

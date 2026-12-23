@@ -1,0 +1,2 @@
+gerçekzamanlı işlev f(x: tam32) -> tam32 { ver kup(x) + kup(x); }
+gerçekzamanlı işlev kup(x: tam32) -> tam32 { ver x * x * x; }

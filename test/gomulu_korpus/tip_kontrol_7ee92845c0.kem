@@ -1,0 +1,1 @@
+işlev iki_kat_basari(r: sonuç<tam32, metin>) -> tam32 { eşleş r {   tamam(v) => { ver v * 2; }   hata(m) => { ver 0; } } ver 0; }

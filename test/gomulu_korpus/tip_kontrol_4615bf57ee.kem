@@ -1,0 +1,1 @@
+yapı Kutu<T> { eleman: T; } işlev f() -> Kutu<tam32> { ver Kutu { eleman: 5 }; }

@@ -1,0 +1,4 @@
+gerçekzamanlı işlev f() -> tam32 {
+  iken doğru { }
+  ver 0;
+}

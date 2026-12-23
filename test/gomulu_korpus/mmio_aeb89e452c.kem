@@ -1,0 +1,4 @@
+işlev test() {
+    değişken x: tam32 = 5;
+    değişken v: tam32 = mmio_oku32(x, 4096);
+}

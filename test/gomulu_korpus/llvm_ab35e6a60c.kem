@@ -1,0 +1,1 @@
+işlev yari(x: dtam8) -> dtam8 { ver x / 2; } işlev main() -> tam32 { değişken a: dtam8 = 200; eğer yari(a) > 50 { ver (yari(a)) olarak tam32 - 58; } ver 1; }

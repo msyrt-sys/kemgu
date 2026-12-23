@@ -1,0 +1,9 @@
+işlev al() -> tekkez<tam32> {
+    ver tekkez_olustur(1);
+}
+işlev tuket(t: tekkez<tam32>) {
+    imha(t);
+}
+işlev test() {
+    tuket(al());
+}

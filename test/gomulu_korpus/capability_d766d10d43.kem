@@ -1,0 +1,4 @@
+işlev test() {
+    değişken y: yetki<OTP_Anahtar> = yetki_olustur(5, 32);
+    geri_al(y);
+}

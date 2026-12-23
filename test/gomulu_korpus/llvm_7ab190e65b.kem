@@ -1,0 +1,1 @@
+işlev iki_kat<T>(x: T) -> T { ver x + x; } işlev main() -> tam32 { ver iki_kat(21); }

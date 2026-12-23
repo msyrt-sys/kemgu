@@ -1,0 +1,1 @@
+işlev main() -> tam32 { eğer metin_biter("merhaba", "aba") { ver 1; } ver 0; }

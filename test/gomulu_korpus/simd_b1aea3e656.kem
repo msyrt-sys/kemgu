@@ -1,0 +1,7 @@
+işlev test() -> tam32 {
+    değişken bad: vektör<tam32, 4> = vektor_doldur(0);
+    değişken a: vektör<tam32, 4> = vektor_doldur(1);
+    değişken b: vektör<tam32, 4> = vektor_doldur(2);
+    değişken c: vektör<tam32, 4> = vektor_sec(bad, a, b);
+    ver 0;
+}

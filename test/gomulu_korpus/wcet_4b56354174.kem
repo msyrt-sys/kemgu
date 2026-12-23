@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f() {
+  değişken xs: Dizi<tam32> = [];
+}

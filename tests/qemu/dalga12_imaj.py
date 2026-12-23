@@ -13,6 +13,7 @@ from uefi_imaj import hazirla_uefi
 
 SECTOR = 512
 DATA = uuid.UUID('EBD0A0A2-B9E5-4433-87C0-68B6B72699C7')
+KEMGU = uuid.UUID('9A601CA3-37DD-5890-B72D-64972F96F29D')
 ESP = uuid.UUID('C12A7328-F81F-11D2-BA4B-00A0C93EC93B')
 FAT_LEN = 64 * 1024**2 // SECTOR
 
@@ -77,13 +78,16 @@ def kopyala(dst, src, bas=0, *, sektor=FAT_LEN):
 def gpt(path, volumes, *, bolum_sektor=FAT_LEN):
     entries = bytearray(128 * 128)
     partitions = []
+    first = 2048
     for i, (src, offset, type_guid) in enumerate(volumes):
-        first = 2048 + i * bolum_sektor
+        # Parti doğrudan FAT verisini gösterir. Kimlik sektörü GPT aralığına dahildir.
+        veri = first + int(type_guid == KEMGU)
         sig = guid(f'{path.stem}-{i}')
         struct.pack_into('<16s16sQQQ', entries, i*128, type_guid.bytes_le, sig,
-                         first, first + bolum_sektor - 1, 0)
-        partitions.append(Parti(path,i+1,first,bolum_sektor,sig,2))
-    sectors = partitions[-1].start + bolum_sektor + 33
+                         first, veri + bolum_sektor - 1, 0)
+        partitions.append(Parti(path,i+1,veri,bolum_sektor,sig,2))
+        first = veri + bolum_sektor
+    sectors = first + 33
     mbr = bytearray(SECTOR)
     mbr[447:450] = bytes((0, 2, 0))
     mbr[451:454] = bytes((255, 255, 255))
@@ -103,7 +107,14 @@ def gpt(path, volumes, *, bolum_sektor=FAT_LEN):
         f.write(mbr)
         f.write(header(1,sectors-1,2))
         f.write(entries)
-        for p, (src, offset, _) in zip(partitions, volumes):
+        for p, (src, offset, tur) in zip(partitions, volumes):
+            if tur == KEMGU:
+                h = bytearray(SECTOR)
+                struct.pack_into('<8s16s16sQQ', h, 0, b'KEMGU801', guid(path.stem),
+                                 p.sig, p.start-1, p.start+p.count-1)
+                struct.pack_into('<I', h, 508, zlib.crc32(h[:508]))
+                f.seek((p.start-1)*SECTOR)
+                f.write(h)
             f.seek(p.start*SECTOR)
             kopyala(f,src,offset,sektor=p.count)
         f.seek((sectors-33)*SECTOR)

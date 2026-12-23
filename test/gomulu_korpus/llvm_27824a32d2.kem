@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken v: tam32 = 42; güvensiz { ver *(&v); } ver 1; }

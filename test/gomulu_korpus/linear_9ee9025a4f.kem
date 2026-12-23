@@ -1,0 +1,4 @@
+işlev test() {
+    değişken k: tekkez<metin> = tekkez_olustur("selam");
+    imha(k);
+}

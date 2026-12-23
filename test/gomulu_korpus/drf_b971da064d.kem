@@ -1,0 +1,3 @@
+işlev test(k: kanal<metin>) -> metin {
+    ver kanal_al(k);
+}

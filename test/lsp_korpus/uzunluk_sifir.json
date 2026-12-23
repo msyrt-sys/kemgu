@@ -1,0 +1,5 @@
+{
+  "adimlar": [
+    {"gonder": [{"$ham": "Content-Length: 0\r\n\r\n{}"}], "bekle": [], "son": true}
+  ],
+  "rc": 0, "hata": ""}

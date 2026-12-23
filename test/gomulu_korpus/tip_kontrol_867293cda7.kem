@@ -1,0 +1,1 @@
+işlev f() -> tam32 { değişken t: tekkez<tam32> = tekkez_olustur(5); güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"nop"# girdi("r", t) } } imha(t); ver 0; }

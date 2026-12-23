@@ -1,0 +1,1 @@
+işlev ilki<T>(xs: Dizi<T>) -> T { ver dizi_al(xs, 0); } işlev main() -> tam32 { değişken d: Dizi<tam32> = dizi_olustur(4); dizi_ekle(d, 7); değişken v: tam32 = ilki(d); ver v; }

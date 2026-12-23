@@ -1,0 +1,3 @@
+işlev test(v: &tam32) -> &tam32 {
+    ver dondur(v);
+}

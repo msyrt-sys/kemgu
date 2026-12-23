@@ -1,0 +1,7 @@
+işlev olustur() -> yetki<Soket> {
+    ver yetki_olustur(2, 1);
+}
+işlev ana() {
+    değişken s: yetki<Soket> = olustur();
+    geri_al(s);
+}

@@ -1,0 +1,2 @@
+işlev ölç() -> tam32 { ver 7; }
+işlev main() -> tam32 { ver ölç(); }

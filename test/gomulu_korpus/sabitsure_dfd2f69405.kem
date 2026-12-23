@@ -1,0 +1,7 @@
+işlev test() {
+    /* OTP/HMAC key compare — early-exit timing */
+    değişken k1: sabitsüre<dtam32> = sabitsüre_olustur(0);
+    değişken k2: sabitsüre<dtam32> = sabitsüre_olustur(0);
+    değişken eşit: sabitsüre<mantıksal> = k1 == k2;
+    eğer eşit { }
+}

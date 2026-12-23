@@ -1,0 +1,1 @@
+özellik A {} yapı X { x: tam32; } yapı Y { y: tam32; } uygula A için X {} işlev f<T: A>(t: T) -> tam32 { ver 0; } işlev main() -> tam32 { değişken y: Y = Y { y: 1 }; ver f(y); }

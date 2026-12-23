@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken b: tam64 = 4294967296; eşleş görev_başlat(|| b) { tamam(g) => { değişken s = görev_birleştir(g); eğer s > 100 { ver 1; } ver 99;  } hata(gb_e) => { ver 1; } } ver 99; }

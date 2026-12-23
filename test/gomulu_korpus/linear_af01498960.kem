@@ -1,0 +1,4 @@
+işlev test() {
+    imha(tekkez_olustur(0));
+
+}

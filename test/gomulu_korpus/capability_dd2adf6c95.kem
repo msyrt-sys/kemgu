@@ -1,0 +1,5 @@
+işlev test() {
+    değişken k: tam32 = 1;
+    değişken y: yetki<Dosya> = yetki_olustur(k, 1);
+    geri_al(y);
+}

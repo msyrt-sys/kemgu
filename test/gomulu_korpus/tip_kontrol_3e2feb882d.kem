@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken a: tam32 = 5; değişken f = |x: tam32| x + a; f = |y: tam32| y * 2; ver f(21); }

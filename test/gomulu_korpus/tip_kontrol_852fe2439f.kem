@@ -1,0 +1,1 @@
+özellik Karsilastirilabilir {} yapı Nokta { x: tam32; } uygula Karsilastirilabilir için Nokta {} işlev en_buyuk<T: Karsilastirilabilir>(e: T) -> tam32 { ver 0; } işlev main() -> tam32 { değişken n: Nokta = Nokta { x: 1 }; ver en_buyuk(n); }

@@ -1,0 +1,18 @@
+// Yalnız bilinen düğme, X, Y ve isteğe bağlı teker düzeni.
+// Kimliği arayüzün rapor tanımından çağıran seçer. Dört baytlık
+// boot raporunun ilk baytı tekerli farede de düğme olabilir.
+kullan drivers::usb::hid_tanim::{ HidRaporBoylari, hid_giris_bit };
+kullan drivers::usb::hid_fare::{ hid_fare_rapor };
+kullan drivers::ps2::fare::{ FareOlayi };
+kullan drivers::ortak::bayt::{ oku_u8 };
+
+genel işlev hid_kimlikli_fare(t: HidRaporBoylari,id: tam32,b: Dizi<dtam8>) -> sonuç<FareOlayi,metin> {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n!=4 ve n!=5 { ver hata("HID kimlikli fare boyu"); }
+    eğer id<1 veya id>255 veya oku_u8(b,0)!=id { ver hata("HID fare kimligi"); }
+    eğer hid_giris_bit(t,id)!=(n-1)*8 { ver hata("HID fare tanim boyu"); }
+    değişken veri: Dizi<dtam8> = [];
+    değişken i: tam32=1;
+    iken i<n { dizi_ekle(veri,dizi_al(b,i)); i=i+1; }
+    ver hid_fare_rapor(veri);
+}

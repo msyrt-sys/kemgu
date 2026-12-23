@@ -1,0 +1,5 @@
+işlev test() {
+    değişken k = tekkez_olustur("a");
+    değişken s: metin = kullan(k);
+
+}

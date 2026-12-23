@@ -1,0 +1,7 @@
+işlev test() {
+    eşleş görev_başlat(|| 5) {
+        tamam(g) => { değişken r: tam32 = görev_birleştir(g); }
+        hata(e) => {}
+    }
+
+}

@@ -1,0 +1,1 @@
+işlev kotu(r: sonuç<tam32, metin>) -> metin { eşleş r {   tamam(v) => { ver v; }   hata(m) => { ver m; } } ver ""; }

@@ -1,0 +1,4 @@
+işlev test() {
+    değişken k = kanal_oluştur(4);
+
+}

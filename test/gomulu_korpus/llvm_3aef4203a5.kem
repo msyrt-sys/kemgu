@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken d: Dizi<tam32> = dizi_olustur(2); dizi_ekle(d, 1); dizi_ekle(d, 2); dizi_ekle(d, 3); dizi_ekle(d, 4); dizi_ekle(d, 5); ver dizi_boyut(d); }

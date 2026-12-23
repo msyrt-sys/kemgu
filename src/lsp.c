@@ -343,6 +343,36 @@ static void belge_aralik_uygula(Belge *b, const JsonDeger *range,
     b->icerik_uz = yeni_uz;
 }
 
+/* [D-1011] Tanim dugumunun konumu anahtar sozcuktur (`işlev`), adin degil. Editor araligi ADI kaplamali: yoksa yeniden
+ * adlandirma `işlev` sozcugunun basini degistirir. `varyant` >= 0: cesit govdesindeki kacinci varyantin adi; -1: tanimin
+ * kendi adi. Bulunamazsa konum degismez. */
+static void ad_yeri(const Belge *b, const char *ad, int ad_uz, int varyant,
+                    int *satir, int *sutun) {
+    if (!b || !b->icerik || !ad || ad_uz <= 0 || *satir < 1 || *sutun < 1) return;
+    int bas = konum_bayt_ofseti(b->icerik, b->icerik_uz, *satir - 1, 0) + *sutun - 1;
+    if (bas < 0 || bas >= b->icerik_uz) return;
+    Lexer l;
+    lexer_baslat(&l, b->icerik + bas, "lsp");
+    int derinlik = 0, govde = 0, sira = 0;
+    for (int i = 0; varyant >= 0 || i < 8; i++) {
+        Token t = lexer_sonraki_token(&l);
+        if (t.tip == TOK_DOSYA_SONU) return;
+        int uygun = 0;
+        if (varyant < 0) uygun = t.tip == TOK_TANIMLAYICI;
+        else if (t.tip == TOK_SOL_SUSLU) govde = 1;
+        else if (t.tip == TOK_SAG_SUSLU) return;
+        else if (govde && t.tip == TOK_SOL_PAREN) derinlik++;
+        else if (govde && t.tip == TOK_SAG_PAREN) derinlik--;
+        else if (govde && derinlik == 0 && t.tip == TOK_TANIMLAYICI) uygun = sira++ == varyant;
+        if (uygun && t.uzunluk == ad_uz && memcmp(t.baslangic, ad, (size_t)ad_uz) == 0) {
+            *sutun = t.satir == 1 ? *sutun + t.sutun - 1 : t.sutun;
+            *satir += t.satir - 1;
+            return;
+        }
+        if (uygun && varyant >= 0) return;
+    }
+}
+
 /* Ust duzey sembolleri AST'den cikar ve belgeye kayit et. */
 static void sembol_ekle_belge(Belge *b, const char *ad, int ad_uz,
                               int satir, int sutun,
@@ -350,6 +380,7 @@ static void sembol_ekle_belge(Belge *b, const char *ad, int ad_uz,
     BelgeSembol *s = (BelgeSembol *)arena_ayir_sifir(b->arena,
         sizeof(BelgeSembol));
     if (!s) return;
+    ad_yeri(b, ad, ad_uz, -1, &satir, &sutun);
     s->ad = ad;
     s->ad_uz = ad_uz;
     s->satir = satir;
@@ -528,6 +559,18 @@ static void id_gez(const Dugum *d, IdZiyaret cb, void *ctx) {
         case DUGUM_SABIT:
             id_gez(d->veri.sabit.deger, cb, ctx);
             break;
+        /* [D-1011] `x olarak T`, ozelligin varsayilan govdeleri ve satirici_asm operandlari da kullanimdir;
+         * atlaninca yeniden adlandirma o kullanimlari eski adla birakiyordu. */
+        case DUGUM_TIP_DONUSTUR:
+            id_gez(d->veri.tip_donustur.kaynak, cb, ctx);
+            break;
+        case DUGUM_OZELLIK:
+            id_gez_liste(d->veri.ozellik.uyeler, d->veri.ozellik.uye_sayi, cb, ctx);
+            break;
+        case DUGUM_SATIRICI_ASM:
+            id_gez_liste(d->veri.satirici_asm.cikti_hedefler, d->veri.satirici_asm.cikti_sayi, cb, ctx);
+            id_gez_liste(d->veri.satirici_asm.girdi_ifadeler, d->veri.satirici_asm.girdi_sayi, cb, ctx);
+            break;
         default: break;
     }
 }
@@ -644,6 +687,14 @@ static void analiz_et(Belge *belge, DiagCtx *dc) {
 
 /* === Request/Notification yonetimi === */
 
+/* [D-1011] Istek kimligi tamsayi ya da METIN olabilir (JSON-RPC 2.0) ve aynen geri verilir; once metin kimlik yalniz
+ * initialize/shutdown'da taniniyor, digerlerinde null donuyordu -> istemci yaniti istegine baglayamiyordu. */
+static void id_yaz(JsonYazici *y, const JsonDeger *id) {
+    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(y, id->veri.tamsayi);
+    else if (id && id->tip == JSON_METIN) json_yaz_metin_lit_n(y, id->veri.str.metin, (size_t)id->veri.str.uzunluk);
+    else json_yaz(y, "null");
+}
+
 static int kapanis_isteniyor = 0;
 
 static void initialize_yanitla(FILE *cikti, JsonDeger *istek) {
@@ -651,13 +702,7 @@ static void initialize_yanitla(FILE *cikti, JsonDeger *istek) {
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) {
-        json_yaz_int(&y, id->veri.tamsayi);
-    } else if (id && id->tip == JSON_METIN) {
-        json_yaz_metin_lit_n(&y, id->veri.str.metin, (size_t)id->veri.str.uzunluk);
-    } else {
-        json_yaz(&y, "null");
-    }
+    id_yaz(&y, id);
     /* Capabilities: textDocumentSync = 2 (incremental; range'siz degisiklik
      * geriye uyumlu olarak tam-metin yerine gecer) */
     json_yaz(&y, ",\"result\":{\"capabilities\":{"
@@ -697,8 +742,7 @@ static void hover_yanitla(FILE *cikti, JsonDeger *istek, Belge *belge) {
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(&y, id->veri.tamsayi);
-    else json_yaz(&y, "null");
+    id_yaz(&y, id);
 
     const char *icerik_str = NULL;
     BelgeSembol *sem = NULL;
@@ -742,8 +786,7 @@ static void definition_yanitla(FILE *cikti, JsonDeger *istek, Belge *belge) {
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(&y, id->veri.tamsayi);
-    else json_yaz(&y, "null");
+    id_yaz(&y, id);
 
     int found = 0;
     int def_line = 0, def_col = 0, def_uz = 0;
@@ -846,8 +889,7 @@ static void references_yanitla(FILE *cikti, JsonDeger *istek, Belge *belge) {
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(&y, id->veri.tamsayi);
-    else json_yaz(&y, "null");
+    id_yaz(&y, id);
 
     const Dugum *hedef = NULL;
     if (belge && belge->prog) {
@@ -960,8 +1002,7 @@ static void ren_hata(FILE *cikti, JsonDeger *id, const char *mesaj) {
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(&y, id->veri.tamsayi);
-    else json_yaz(&y, "null");
+    id_yaz(&y, id);
     json_yaz(&y, ",\"error\":{\"code\":-32803,\"message\":");
     json_yaz_metin_lit(&y, mesaj);
     json_yaz(&y, "}}");
@@ -1008,8 +1049,7 @@ static void rename_yanitla(FILE *cikti, JsonDeger *istek, Belge *belge) {
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(&y, id->veri.tamsayi);
-    else json_yaz(&y, "null");
+    id_yaz(&y, id);
     json_yaz(&y, ",\"result\":{\"changes\":{");
     json_yaz_metin_lit(&y, belge->uri);
     json_yaz(&y, ":[");
@@ -1066,7 +1106,8 @@ static void ds_range_yaz(JsonYazici *y, const Belge *b, const char *alan_ad,
  * Cocuk yazilacaksa cagiran ",\"children\":[...]" ekler, sonra "}" kapatir. */
 static void ds_bas_yaz(JsonYazici *y, const Belge *b,
                        const char *ad, int ad_uz, int kind,
-                       const char *detay, int satir_1, int sutun_1) {
+                       const char *detay, int satir_1, int sutun_1, int varyant) {
+    ad_yeri(b, ad, ad_uz, varyant, &satir_1, &sutun_1);
     json_yaz(y, "{\"name\":");
     if (ad && ad_uz > 0) json_yaz_metin_lit_n(y, ad, (size_t)ad_uz);
     else json_yaz(y, "\"?\"");
@@ -1088,17 +1129,17 @@ static int ds_tanim_yaz(JsonYazici *y, const Belge *b, const Dugum *d) {
     switch (d->tip) {
         case DUGUM_ISLEV:
             ds_bas_yaz(y, b, d->veri.islev.ad, d->veri.islev.ad_uzunluk,
-                       12, "i\xc5\x9flev", d->satir, d->sutun);
+                       12, "i\xc5\x9flev", d->satir, d->sutun, -1);
             json_yaz(y, "}");
             return 1;
         case DUGUM_SABIT:
             ds_bas_yaz(y, b, d->veri.sabit.ad, d->veri.sabit.ad_uzunluk,
-                       14, "sabit", d->satir, d->sutun);
+                       14, "sabit", d->satir, d->sutun, -1);
             json_yaz(y, "}");
             return 1;
         case DUGUM_YAPI: {
             ds_bas_yaz(y, b, d->veri.yapi.ad, d->veri.yapi.ad_uzunluk,
-                       23, "yap\xc4\xb1", d->satir, d->sutun);
+                       23, "yap\xc4\xb1", d->satir, d->sutun, -1);
             json_yaz(y, ",\"children\":[");
             int once = 1;
             for (int i = 0; i < d->veri.yapi.alan_sayi; i++) {
@@ -1107,7 +1148,7 @@ static int ds_tanim_yaz(JsonYazici *y, const Belge *b, const Dugum *d) {
                 if (!once) json_yaz(y, ",");
                 once = 0;
                 ds_bas_yaz(y, b, a->veri.alan.ad, a->veri.alan.ad_uzunluk,
-                           8, "alan", a->satir, a->sutun);
+                           8, "alan", a->satir, a->sutun, -1);
                 json_yaz(y, "}");
             }
             json_yaz(y, "]}");
@@ -1115,13 +1156,13 @@ static int ds_tanim_yaz(JsonYazici *y, const Belge *b, const Dugum *d) {
         }
         case DUGUM_CESIT: {
             ds_bas_yaz(y, b, d->veri.cesit.ad, d->veri.cesit.ad_uzunluk,
-                       10, "\xc3\xa7" "e\xc5\x9fit", d->satir, d->sutun);
+                       10, "\xc3\xa7" "e\xc5\x9fit", d->satir, d->sutun, -1);
             json_yaz(y, ",\"children\":[");
             for (int i = 0; i < d->veri.cesit.varyant_sayi; i++) {
                 if (i) json_yaz(y, ",");
                 ds_bas_yaz(y, b, d->veri.cesit.varyantlar[i],
                            d->veri.cesit.varyant_uzunluklar[i],
-                           22, "varyant", d->satir, d->sutun);
+                           22, "varyant", d->satir, d->sutun, i);
                 json_yaz(y, "}");
             }
             json_yaz(y, "]}");
@@ -1129,7 +1170,7 @@ static int ds_tanim_yaz(JsonYazici *y, const Belge *b, const Dugum *d) {
         }
         case DUGUM_OZELLIK: {
             ds_bas_yaz(y, b, d->veri.ozellik.ad, d->veri.ozellik.ad_uzunluk,
-                       11, "\xc3\xb6zellik", d->satir, d->sutun);
+                       11, "\xc3\xb6zellik", d->satir, d->sutun, -1);
             json_yaz(y, ",\"children\":[");
             int once = 1;
             for (int i = 0; i < d->veri.ozellik.uye_sayi; i++) {
@@ -1138,7 +1179,7 @@ static int ds_tanim_yaz(JsonYazici *y, const Belge *b, const Dugum *d) {
                 if (!once) json_yaz(y, ",");
                 once = 0;
                 ds_bas_yaz(y, b, u->veri.islev.ad, u->veri.islev.ad_uzunluk,
-                           6, "metot", u->satir, u->sutun);
+                           6, "metot", u->satir, u->sutun, -1);
                 json_yaz(y, "}");
             }
             json_yaz(y, "]}");
@@ -1146,7 +1187,7 @@ static int ds_tanim_yaz(JsonYazici *y, const Belge *b, const Dugum *d) {
         }
         case DUGUM_MODUL: {
             ds_bas_yaz(y, b, d->veri.modul.ad, d->veri.modul.ad_uzunluk,
-                       2, "mod\xc3\xbcl", d->satir, d->sutun);
+                       2, "mod\xc3\xbcl", d->satir, d->sutun, -1);
             json_yaz(y, ",\"children\":[");
             int once = 1;
             for (int i = 0; i < d->veri.modul.sayi; i++) {
@@ -1170,8 +1211,7 @@ static void documentsymbol_yanitla(FILE *cikti, JsonDeger *istek, Belge *belge) 
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(&y, id->veri.tamsayi);
-    else json_yaz(&y, "null");
+    id_yaz(&y, id);
     json_yaz(&y, ",\"result\":[");
     int once = 1;
     if (belge && belge->prog && belge->prog->tip == DUGUM_PROGRAM) {
@@ -1233,8 +1273,7 @@ static void semantictokens_yanitla(FILE *cikti, JsonDeger *istek, Belge *belge) 
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(&y, id->veri.tamsayi);
-    else json_yaz(&y, "null");
+    id_yaz(&y, id);
     json_yaz(&y, ",\"result\":{\"data\":[");
 
     int once = 1, onceki_satir = 0, onceki_kar = 0;
@@ -1333,8 +1372,7 @@ static void workspacesymbol_yanitla(FILE *cikti, JsonDeger *istek,
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(&y, id->veri.tamsayi);
-    else json_yaz(&y, "null");
+    id_yaz(&y, id);
     json_yaz(&y, ",\"result\":[");
 
     int q_uz = 0;
@@ -1398,8 +1436,7 @@ static void completion_yanitla(FILE *cikti, JsonDeger *istek, Belge *belge) {
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) json_yaz_int(&y, id->veri.tamsayi);
-    else json_yaz(&y, "null");
+    id_yaz(&y, id);
 
     json_yaz(&y, ",\"result\":{\"isIncomplete\":false,\"items\":[");
     int once = 1;
@@ -1443,13 +1480,7 @@ static void shutdown_yanitla(FILE *cikti, JsonDeger *istek) {
     JsonYazici y;
     json_yazici_baslat(&y);
     json_yaz(&y, "{\"jsonrpc\":\"2.0\",\"id\":");
-    if (id && id->tip == JSON_TAMSAYI) {
-        json_yaz_int(&y, id->veri.tamsayi);
-    } else if (id && id->tip == JSON_METIN) {
-        json_yaz_metin_lit_n(&y, id->veri.str.metin, (size_t)id->veri.str.uzunluk);
-    } else {
-        json_yaz(&y, "null");
-    }
+    id_yaz(&y, id);
     json_yaz(&y, ",\"result\":null}");
     mesaj_yaz(cikti, y.tampon, y.kullanilan);
     json_yazici_serbest(&y);

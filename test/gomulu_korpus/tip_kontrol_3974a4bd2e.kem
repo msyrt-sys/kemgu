@@ -1,0 +1,1 @@
+işlev yardimci() -> tam32 { ver 5; } çıplak işlev kotu() -> tam32 { ver yardimci(); }

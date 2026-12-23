@@ -1,0 +1,9 @@
+işlev test() {
+    değişken y: yetki<Dosya> = yetki_olustur(1, 1);
+    eşleş görev_başlat(|| 0) {
+        tamam(g) => { değişken r = görev_birleştir(g); }
+        hata(e) => {}
+    }
+    geri_al(y);
+
+}

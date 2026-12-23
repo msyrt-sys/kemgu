@@ -1,0 +1,1 @@
+işlev say() -> tam32 { ver 0; } işlev main() -> tam32 { ver say(); }

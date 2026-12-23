@@ -1,0 +1,99 @@
+"""Kurulum kılavuzundaki imajları üret ve yalnız QEMU içinde aç."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from arm_blok_kahin import disk_yap
+from arm_kabuk_parite import ArmKabuk, ISTEM
+from dalga73_pxe import derle, uret, pxe
+from ovmf_gop_kipi import gop_kipi
+from dalga36_pty_qemu import qemu_pty, uefi_komutu, SeriKosucu
+from qemu_arm import komut, qemu_ac
+from surec_elf import derle as elf
+from surec_imaj import usb_hazirla
+
+
+def arm(w):
+    disk = disk_yap(w, "gpt")
+    seri = w / "arm.log"
+    cmd = komut(["-display", "none", "-kernel", "build/kem_os.img", "-no-reboot",
+                 "-m", "512M", "-nic", "none", "-global", "virtio-mmio.force-legacy=false",
+                 "-drive", f"file={disk},format=raw,if=none,id=d0", "-device", "virtio-blk-device,drive=d0",
+                 "-serial", "stdio", "-monitor", "none"], hiz="tcg")
+    with seri.open("wb") as f, qemu_ac(cmd, stdin=subprocess.PIPE, stdout=f) as p:
+        kabuk = ArmKabuk(seri, p)
+        acilis = kabuk.bekle(ISTEM, sure=60)
+        if acilis.count(ISTEM) != 1:
+            raise ValueError("ARM64 açılışı yinelendi")
+        kabuk.komut("echo merhaba", b"merhaba\n")
+    print("ARM64 kemgu> merhaba", flush=True)
+
+
+def x86(w):
+    derle(w, "kemgu")
+    masa = w / "masaustu.elf"
+    elf("build/kemgu", Path("test/kullanici/masaustu.kem"), masa)
+    usb = usb_hazirla(w, {"masaustu.elf": masa.read_bytes()}, masaustu=masa.read_bytes())
+    agac = w / "pxe"
+    rd = w / "rd"
+    (rd / "KEMGU").mkdir(parents=True)
+    shutil.copyfile(masa, rd / "KEMGU/MASAUSTU.ELF")
+    # Tek koşumluk imzalama malzemesi TFTP kökünün dışında kalır.
+    with tempfile.TemporaryDirectory(dir=w) as td:
+        anahtar = Path(td) / "deneme.key"
+        anahtar.write_bytes(os.urandom(32))
+        uret(w / "k.elf", agac, anahtar, 3, "10.0.2.2", "kemgu", ramdisk=rd)
+    for ad in ("KEMGU.EFI", "KEMGU.KGU", "KEMGU.RD"):
+        if not (agac / ad).stat().st_size:
+            raise ValueError(f"Boş PXE dosyası {ad}")
+
+    cmd = uefi_komutu(w, "512M") + [
+        "-no-reboot", "-nic", "none", "-device", "qemu-xhci,id=x",
+        "-drive", f"file={usb[0].disk},format=raw,if=none,id=u,snapshot=on",
+        "-device", "usb-storage,bus=x.0,drive=u,bootindex=1"]
+    with qemu_pty(w, cmd) as (_, qmp, hedef), (w / "x86.jsonl").open("w", encoding="utf-8") as f:
+        with SeriKosucu(hedef, f) as kabuk:
+            qmp.call("cont")
+            acilis = kabuk.bekle(sure=90)
+            if acilis.count(b"KEMGU EFI GIRIS") != 1 or b"KABUK_HAZIR\n" not in acilis:
+                raise ValueError(f"x86 açılış hatası {acilis[-250:]!r}")
+            if b"\nmerhaba\n" not in kabuk.komut("echo merhaba").replace(b"\r\n", b"\n"):
+                raise ValueError("x86 kabuk yanıtı eksik")
+    print("x86_64 USB KABUK_HAZIR merhaba", flush=True)
+    masaustu(w, agac)
+
+
+def masaustu(w, agac):
+    cmd = pxe(w, agac) + ["-no-reboot"]
+    cmd[cmd.index("-vga") + 1] = "std"
+    gop_kipi(w / "vars.fd", (1024, 768))
+    with qemu_pty(w, cmd) as (_, qmp, hedef), (w / "pxe.jsonl").open("w", encoding="utf-8") as f:
+        with SeriKosucu(hedef, f) as kabuk:
+            qmp.call("cont")
+            acilis = kabuk.bekle(sure=150)
+            if (acilis.count(b"KEMGU EFI GIRIS") != 1 or b"KEMGU EFI AG IMZA OK" not in acilis
+                    or b"RAMDISK ag 67108864 imzali" not in acilis):
+                raise ValueError(f"PXE açılış hatası {acilis[-250:]!r}")
+            if b"HATA" in kabuk.komut("masaustu ac"):
+                raise ValueError("Masaüstü açılamadı")
+            kabuk.bekle(b"MASAUSTU HAZIR 1024x768\n", sure=45)
+    print("PXE KABUK_HAZIR, MASAUSTU HAZIR 1024x768", flush=True)
+
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--sakla", action="store_true")
+    a = p.parse_args()
+    if a.sakla:
+        dizin = Path(tempfile.mkdtemp(prefix="kurulum-", dir="build"))
+        print(dizin, flush=True)
+        arm(dizin)
+        x86(dizin)
+    else:
+        with tempfile.TemporaryDirectory(prefix="kurulum-", dir="build") as td:
+            arm(Path(td))
+            x86(Path(td))

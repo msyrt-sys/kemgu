@@ -84,7 +84,7 @@ for f in test/gorev_rho/r*.kem; do
     tbek=$(grep -m1 -oE "TIP_BEKLE: [A-Z0-9,]+" "$f" | awk '{print $2}')
     if [ -n "$tbek" ]; then
         ck=$(timeout 60 "$KEMGU" --checkdump "$f" 2>/dev/null | awk '$1 ~ /^[A-Z]+[0-9]+$/ {print $1}' | sort -u | paste -sd, -)
-        sk=$(timeout 60 "$CODEGEN" --check "$f" 2>/dev/null | awk '$1 ~ /^[A-Z]+[0-9]+$/ {print $1}' | sort -u | paste -sd, -)
+        sk=$(timeout 60 "$CODEGEN" --checkdump "$f" 2>/dev/null | awk '$1 ~ /^[A-Z]+[0-9]+$/ {print $1}' | sort -u | paste -sd, -)
         [ "$ck" = "$tbek" ] || { echo "  🔴 $b C TİP: tanı=[$ck] beklenen=[$tbek]"; hata=1; }
         [ "$sk" = "$tbek" ] || { echo "  🔴 $b self TİP: tanı=[$sk] beklenen=[$tbek]"; hata=1; }
         ek="--tip-atla"

@@ -1,0 +1,5 @@
+işlev test() {
+    değişken x: dtam32 = 1;
+    değişken s: sabitsüre<dtam32> = sabitsüre_olustur(3);
+    değişken r: dtam32 = x << s;
+}

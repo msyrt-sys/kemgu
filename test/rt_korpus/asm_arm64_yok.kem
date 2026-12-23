@@ -1,0 +1,4 @@
+gerçekzamanlı işlev f(x: tam32) -> tam32 {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"nop"# girdi("r", x)  } }
+    ver x;
+}

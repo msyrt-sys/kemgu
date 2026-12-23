@@ -1,0 +1,1 @@
+yapı P { x: tam32; } işlev main() -> tam32 { değişken x: tam32 = 20; değişken p: P = P { x: 0 - 22 }; güvensiz { değişken a: tam32 = *(&x); değişken b: tam32 = -p.x; ver a + b; } ver 1; }

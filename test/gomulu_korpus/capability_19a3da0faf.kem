@@ -1,0 +1,4 @@
+// Sub-process spawn ayri yetki (V2 SubProc; V1 Bellek ile model)
+işlev spawn(mem: yetki<Bellek>) {
+    geri_al(mem);
+}

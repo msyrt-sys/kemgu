@@ -917,11 +917,11 @@ static void test_utf16_definition_turkce(void) {
         int sl = -1, sc = -1, el = -1, ec = -1;
         ok = result && result->tip != JSON_NULL
           && range_oku(json_alan(result, "range"), &sl, &sc, &el, &ec)
-          && sl == 0 && sc == 0 && el == 0 && ec == 3;
+          && sl == 0 && sc == 6 && el == 0 && ec == 9;
         if (!ok) printf("      (olculen: line=%d char=%d..%d)\n", sl, sc, ec);
         arena_serbest(a);
     }
-    test_sonuc("definition: tanim araligi UTF-16 (0..3)", ok);
+    test_sonuc("definition: tanim araligi ADI kaplar, UTF-16 (6..9)", ok);
     yanitlari_serbest(y);
     fclose(girdi);
     fclose(cikti);
@@ -958,7 +958,7 @@ static void test_utf16_references_turkce(void) {
                                &sl, &sc, &el, &ec)) continue;
                 if (sl == 1 && sc == 28 && ec == 31) bulundu = 1;
                 /* Tanim: dugum konumu = `işlev` sutunu 0, uzunluk 3 birim */
-                if (sl == 0 && (sc != 0 || ec != 3)) ok = 0;
+                if (sl == 0 && (sc != 6 || ec != 9)) ok = 0;
             }
             ok = ok && bulundu;
         }
@@ -1004,7 +1004,7 @@ static void test_utf16_documentsymbol_turkce(void) {
             int sl, sc, el, ec;
             JsonDeger *s0 = json_dizi_eleman(result, 0);
             ok = range_oku(json_alan(s0, "selectionRange"), &sl, &sc, &el, &ec)
-              && sl == 0 && sc == 0 && ec == 5;
+              && sl == 0 && sc == 5 && ec == 10;
             if (!ok) printf("      (yapi olculen: line=%d char=%d..%d)\n",
                             sl, sc, ec);
             JsonDeger *ch = json_alan(s0, "children");

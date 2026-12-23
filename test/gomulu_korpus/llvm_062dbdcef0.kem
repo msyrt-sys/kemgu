@@ -1,0 +1,1 @@
+küresel değişken olcek: tam64 = 349; işlev main() -> tam32 { güvensiz { değişken p: *tam64 = (&olcek) olarak *tam64; *p = 42; ver olcek olarak tam32; } }

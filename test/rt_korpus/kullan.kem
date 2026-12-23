@@ -1,0 +1,4 @@
+// Tek tüketim işleminin çevrim maliyetini ölçer.
+gerçekzamanlı işlev f(x: tekkez<tam32>) -> tam32 {
+    ver kullan(x);
+}

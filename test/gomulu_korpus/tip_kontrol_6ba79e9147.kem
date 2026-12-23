@@ -1,0 +1,1 @@
+işlev f() -> tam32 { değişken x: tam32 = 0; satıriçi_asm { mimari: arm64 şablon: r#"nop"# çıktı("=r", &x) } ver x; }

@@ -1,0 +1,1 @@
+işlev mesaj_uzunluk(r: sonuç<tam32, metin>) -> metin { eşleş r {   tamam(v) => { ver "yok"; }   hata(m) => { ver m; } } ver ""; }

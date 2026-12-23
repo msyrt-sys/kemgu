@@ -200,7 +200,7 @@ def dene(ad, uret):
         for der in ["kemgu", "codegen"]:
             yol = KOK/"build"/(der+EK)
             kontrol = kos(yol, "--check", kaynak)
-            if der == "codegen" and kontrol.strip() != b"OK":
+            if der == "codegen" and not kontrol.startswith(b"OK"):
                 raise ValueError(kontrol)
             ir = kos(yol, "--llvm", kaynak)
             kos("clang", "-O2", "-Wno-override-module", "-x", "ir", "-", "-x", "none",

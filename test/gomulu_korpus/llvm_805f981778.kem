@@ -1,0 +1,1 @@
+işlev cift_mi(x: tam32) -> mantıksal { ver x % 2 == 0; } işlev filtre<T>(xs: Dizi<T>, p: işlev(T) -> mantıksal) -> Dizi<T> { değişken r: Dizi<T> = dizi_olustur(0); için x: xs { eğer p(x) { dizi_ekle(r, x); } } ver r; } işlev main() -> tam32 { değişken xs: Dizi<tam32> = [1, 2, 3, 40, 5]; değişken cs: Dizi<tam32> = filtre(xs, cift_mi); ver dizi_al(cs, 0) + dizi_al(cs, 1); }
