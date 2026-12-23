@@ -5130,6 +5130,15 @@ calistir_bm_x86_guc: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86
 calistir_bm_x86_blok: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@bash test/bm_x86_blok_harness.sh
 
+# Dalga 12 ortak MBR/FAT32 tabanı. Her konuk kendi seyrek kopyasını açar.
+DALGA12_SATA_KAPILARI := calistir_bm_x86_disk calistir_bm_x86_disk_hata calistir_bm_x86_msi \
+    calistir_bm_x86_donanim calistir_bm_x86_pci16 calistir_bm_x86_kapat calistir_bm_x86_ramdisk
+$(DALGA12_SATA_KAPILARI): private export KEMGU_DALGA12_ORTAK := 1
+$(DALGA12_SATA_KAPILARI): $(BUILD)/dalga12-sata.img
+
+$(BUILD)/dalga12-sata.img: tests/qemu/dalga12_imaj.py tests/qemu/fat_yazici.py | $(BUILD)
+	@python3 -B tests/qemu/dalga12_imaj.py
+
 .PHONY: calistir_bm_x86_disk
 calistir_bm_x86_disk: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@bash test/bm_x86_disk_harness.sh

@@ -44,3 +44,11 @@ kapı [süre raporunda](codex83_sure.md). İzole karşılaştırma OLCULEMEDI.
 `KEMGU_KESINTI_SAYAC=1 make calistir_x86_bolum_kesinti` rc 0 (21,22 sn)
 ve aynı ortamda `make test_secili TABAN=d994923e` rc 0 (21,78 sn).
 41 TCG açılışı, iki tohum ve 20 kesinti. [Ölçüm ve sınırlar](codex83_bulgular.md).
+
+## Ek 2 — Ortak SATA imajı
+
+- `build/dalga12-sata.img` tek Make ürünü. Disk, disk hatası, MSI, donanım, PCI16, kapat ve RAM disk kapıları aynı tabandan ayrı seyrek kopyalar açar. Konuk yazmaları diğer kapılara taşınmaz. Tek başına çalıştırılan betiğin eski oluşturma yolu da sınandı.
+- Önceki MBR/FAT32 imajıyla 68.157.440 baytın tamamı eşleşti. SHA-256 `a549f02d9f91f78b221e897a66460bc874210adf620e4a6d020e14309f2893c9`. Çıkarılan 67.108.864 baytlık FAT içeriği de aynı, SHA-256 `936a732a6c615e751b2602fdf4e149769438dc6c24eb7667982252988620adee`. Özel kopyanın ilk baytını değiştirince ortak ürünün karması değişmedi.
+- Kapsam, kayıt, bütçe, taşınabilirlik ve paylaşım (1.494 sahiplik, 0 çakışma) geçti. Eski sürücü lint güncel ana dalda da Dalga 43 kapsam kuralı nedeniyle rc 2.
+- QEMU kabul provası klavyesiz fiziksel seri giriş, ses bağlantısı, yüksek PCI bölgesi, PCI sürücüsü ve KEMGU bölümü yazımını ölçülmedi olarak bildirdi. Bunlar fiziksel kabul kanıtı sayılmadı. Tam takım günlüğünde de aynı beş kayıt var.
+- `make test_secili TABAN=309ed5c1` Makefile için tam takımı seçti. İkinci tam koşum engellenerek bütün açık eşlemeler (14 hedef) çalıştırıldı, rc 0. Güç kesintisi, büyük disk ve PC matrisi dahil. Ortak imaj koşum sonunda da bayt bayt aynı.
