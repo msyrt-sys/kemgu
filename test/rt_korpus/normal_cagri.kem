@@ -1,0 +1,4 @@
+işlev g(x: tam32) -> tam32 { ver x; }
+gerçekzamanlı işlev f(x: tam32) -> tam32 {
+    ver g(x);
+}

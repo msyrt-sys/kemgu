@@ -1,0 +1,7 @@
+işlev test() {
+    eşleş görev_başlat(|| "selam") {
+        tamam(g) => { değişken r = görev_birleştir(g); }
+        hata(e) => {}
+    }
+
+}

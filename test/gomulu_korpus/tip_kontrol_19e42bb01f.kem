@@ -1,0 +1,1 @@
+yapı Hasta { yas: tam32; } işlev olustur() -> Hasta { ver Hasta { yas: 30 }; }

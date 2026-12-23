@@ -1,0 +1,1 @@
+işlev _f() { eğer x { 1; } değilse eğer y { 2; } değilse { 3; } }

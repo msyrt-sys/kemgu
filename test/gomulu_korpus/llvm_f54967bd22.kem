@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken f: işlev() -> tam32 = || { değişken a: tam32 = 20; değişken b: tam32 = 22; ver a + b; }; ver f(); }

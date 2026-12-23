@@ -1,0 +1,4 @@
+işlev test() {
+    değişken n: tam32 = kullan(tekkez_olustur(99));
+
+}

@@ -1,0 +1,4 @@
+işlev test() {
+    değişken r = görev_birleştir(1, 2);
+
+}

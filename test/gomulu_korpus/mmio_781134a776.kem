@@ -1,0 +1,5 @@
+işlev test() {
+    değişken y: yetki<MMIO> = yetki_olustur(6, 1);
+    değişken t: tam32 = mmio_oku32(y, 0) + mmio_oku32(y, 4);
+    geri_al(y);
+}

@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken y: yetki<MMIO> = yetki_olustur(6, 3); değişken y1: yetki<MMIO> = delege(y, 3); değişken y2: yetki<MMIO> = delege(y1, 1); geri_al(y2); geri_al(y1); geri_al(y); ver 42; }

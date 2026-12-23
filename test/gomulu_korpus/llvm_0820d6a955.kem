@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken a: tam64 = 72623859790382856; değişken c: tam8 = 7; güvensiz { değişken p: *tam64 = (&a) olarak *tam64; *p = 0; değişken q: *tam8 = (&c) olarak *tam8; *q = 3; } eğer a != 0 { ver 1; } eğer c != 3 { ver 2; } ver 42; }

@@ -1,0 +1,1 @@
+işlev sadece_cagri() -> tam32 { değişken x: tam32 = 5; değişken f = |n: tam32| x + n; değişken r: tam32 = f(3); ver r; }

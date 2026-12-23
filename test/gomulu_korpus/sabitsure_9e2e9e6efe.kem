@@ -1,0 +1,5 @@
+işlev test() {
+    değişken a: sabitsüre<tam32> = sabitsüre_olustur(1);
+    değişken b: sabitsüre<tam32> = sabitsüre_olustur(2);
+    değişken eşit: sabitsüre<mantıksal> = a == b;
+}

@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken a: dtam64 = 9223372036854775808; değişken b: dtam64 = 0xFFFFFFFFFFFFFFFF; değişken c: dtam64 = 0b1000000000000000000000000000000000000000000000000000000000000000; eğer (a >> 63) != 1 { ver 1; } eğer (b >> 60) != 15 { ver 2; } eğer c != a { ver 3; } ver 42; }

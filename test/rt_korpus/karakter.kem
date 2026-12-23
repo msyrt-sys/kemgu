@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f(x: tam32) -> karakter {
+    ver 'a';
+}

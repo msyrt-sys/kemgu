@@ -61,6 +61,8 @@ küresel değişken kem_arac_uz: tam64 = 0;
     ver sis_dize(veri);
 }
 
+// [D-1010] `--tahliye` varyantı: araç kısa ömürlüdür, bölge kullanılmaz.
+çıplak işlev kdl_dosya_oku_r(rho: *tam8, yol: metin) -> metin { ver kdl_dosya_oku(yol); }
 çıplak işlev kem_arac_yaz_hata(m: metin) {
     sis_yaz(2,sis_metin_adres(m),metin_uzunluk(m) olarak tam64);
     sis_bayt_yaz(2,10);

@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken k: kanal<dtam8> = kanal_oluştur(2); kanal_gönder(k, 200); değişken v: dtam8 = kanal_al(k); eğer v == 200 { eğer v > 100 { ver 42; } } ver 1; }

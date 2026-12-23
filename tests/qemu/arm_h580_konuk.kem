@@ -1,0 +1,47 @@
+// ARM virt H5 girişi. Konak her aşamada diski okuyana dek PL011'de bekler.
+işlev h5_bekle(s: metin) {
+    uart_satir(s);
+    iken arm_seri_oku(150994944)<0 { }
+}
+işlev h5_yaz(d: &değişken KabukDisk,ad: metin,sil: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:ad};
+    eğer sil { ver kd_mutasyon(d,y,FatYazIslem::DosyaSil); }
+    değişken b: Dizi<dtam8> = [120 olarak dtam8,121 olarak dtam8,122 olarak dtam8];
+    ver kd_mutasyon(d,y,FatYazIslem::Yaz(b));
+}
+işlev h5_dene(base: tam64) -> sonuç<mantıksal,metin> {
+    eşleş av_bagla(base) { hata(e)=>{ver hata(e);} tamam(disk)=>{
+        değişken d: KabukDisk=disk;
+        değişken k: KabukBag=dizi_al(d.baglar,d.kok);
+        eğer değil k.yazilabilir { ver hata("H5 salt okunur"); }
+        // Hatalı isteklerin konukta engellendiğini QMP de bağımsız ölçer.
+        eğer vblk_yaz(base,k.bolum.bas-1)!= -7 veya vblk_yaz(base,k.bolum.bas+k.bolum.adet)!= -7 veya
+            vblk_yaz(base+512,k.bolum.bas)!= -7 veya vblk_yaz(base,4294967296)!= -7 veya
+            vblk_yaz(base,9223372036854775807)!= -7 { ver hata("H5 izin"); }
+        güvensiz { eğer vblk_h5_ret!=6 { ver hata("H5 ret sayisi"); } }
+        h5_bekle("H5 SINIR");
+        eşleş h5_yaz(&değişken d,"/sil.txt",yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        h5_bekle("H5 YAZ");
+        eşleş h5_yaz(&değişken d,"/sil.txt",doğru) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        h5_bekle("H5 SIL");
+        değişken adlar: Dizi<metin> = ["/a.txt","/b.txt","/c.txt"];
+        için ad: adlar {
+            eşleş h5_yaz(&değişken d,ad,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            h5_bekle("H5 DOSYA");
+        }
+        eşleş h5_yaz(&değişken d,"/d.txt",yanlış) {
+            hata(e)=>{eğer değil metin_esit(e,"disk dolu") { ver hata(e); }}
+            tamam(v)=>{ver hata("H5 tasma");}
+        }
+        ver tamam(doğru);
+    } }
+}
+işlev main() -> tam32 {
+    vblk_h5_kapat();
+    değişken base: tam64=vblk_bul();
+    eğer base==0 veya vblk_kur(base)!=0 veya vblk_yaz(base,7)!= -7 { uart_satir("H5 HATA"); ver 1; }
+    eşleş h5_dene(base) {
+        hata(e)=>{uart_metin("H5 RED "); uart_satir(e); ver 1;}
+        tamam(v)=>{uart_satir("H5 TAMAM"); ver 0;}
+    }
+}

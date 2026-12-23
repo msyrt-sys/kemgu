@@ -1,0 +1,1 @@
+işlev f() -> tam32 { değişken x: tam64 = 5 + 3; değişken y: dtam8 = 2 * 3 + 1; ver 0; }

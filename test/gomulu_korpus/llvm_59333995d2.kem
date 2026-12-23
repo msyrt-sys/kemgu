@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken y: yetki<Bellek> = yetki_olustur(3, 3); değişken v: *tam32 = bölge_al(y, 4); güvensiz { v[0] = 42; değişken s: tam32 = v[0]; geri_al(y); ver s; } ver 1; }

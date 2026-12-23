@@ -1,0 +1,133 @@
+# Sözdizimi ve öncelik
+
+[DT-SOZDIZIM-001](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-001) ve
+[DT-SOZDIZIM-002](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-002) için
+ayrıştırma kuralları. Çift tırnak terminali, köşeli ayraç seçimi,
+küme ayracı sıfır ya da daha çok yinelemeyi gösterir. Soru işaretleri
+arasındaki açıklama tarayıcıya veya bağlama başvurur. Önce sözcükler
+ayrılır. Tip kapanışında `>>` iki kez `>` olabilir.
+
+[Tree-sitter taslağındaki farklar](editor.md)
+
+## Dosya ve bildirim
+
+```ebnf
+dosya = { öğe } ;
+öğe = açık | "genel" ( açık | yeniden ) | "dışa" açık | alım | özellik | uygulama
+    | "modül" ad "{" { öğe } "}" | "küresel" "değişken" ad ":" tip "=" ifade ";" ;
+açık = işlev | yapı | çeşit | "sabit" ad ":" tip "=" ifade ";" ;
+alım = "kullan" yol [ seçim ] [ "olarak" ad ] ";" ;
+yeniden = "kullan" yol seçim [ "olarak" ad ] ";" ;
+seçim = "::" ( "*" | "{" ad { "," ad } "}" ) ;
+yol = ad { "::" ad } ;
+işlev = imza blok ;
+imza = [ niteleme ] "işlev" ad [ değiştirgenler ] "(" [ parametreler ] ")" [ "->" tip ] ;
+niteleme = "çıplak" [ "gerçekzamanlı" ] | "gerçekzamanlı" [ "çıplak" ] ;
+parametreler = parametre { "," parametre } ;
+parametre = ad ":" tip | [ "&" [ "değişken" ] ] "kendin" ;
+değiştirgenler = "<" değiştirgen { "," değiştirgen } ">" ;
+değiştirgen = ad [ ":" tip { "+" tip } ] ;
+yapı = "yapı" [ "tekkez" ] [ "opak" ] ad [ değiştirgenler ] "{" { alan } "}" ;
+alan = [ "genel" ] ad ":" tip ";" ;
+çeşit = "çeşit" ad [ değiştirgenler ] "{" [ varyant { "," varyant } [ "," ] ] "}" ;
+varyant = ad [ "(" [ tipler ] ")" ] ;
+özellik = "özellik" ad [ değiştirgenler ] "{" { imza ( ";" | blok ) } "}" ;
+uygulama = "uygula" [ değiştirgenler ] tip [ "için" tip ] "{" { işlev } "}" ;
+tipler = tip { "," tip } [ "," ] ;
+uyarlama = "<" tipler ">" ;
+tip = yol [ uyarlama ] | "boş" | "&" [ "değişken" ] tip | "*" tip
+    | ( "tekkez" | "sabitsüre" | "görev" | "kanal" | "yetki" | "seçimlik" ) "<" tip ">"
+    | "vektör" "<" tip "," tam ">" | "sonuç" "<" tip "," tip ">"
+    | "işlev" "(" [ tipler ] ")" "->" tip ;
+```
+
+`opak` ancak arkasında bir ad daha varsa niteleyicidir.
+`Dizi`, `gönderen` ve `alan` birer tip argümanı alır. Özellikte
+noktalı virgül imzayı bitirir. Uygulamada gövde gerekir.
+
+## Blok ve desen
+
+```ebnf
+blok = "{" { deyim } "}" ;
+deyim = blok | "değişken" ad [ ":" tip ] "=" ifade ";" | "ver" [ ifade ] ";"
+      | ifade [ "=" ifade ] ";" | koşullu | "iken" koşul blok
+      | "için" ad ":" koşul blok | "eşleş" koşul "{" { kol } "}"
+      | "güvensiz" [ "[" ad ":" normal "]" ] blok | asm ;
+koşullu = "eğer" koşul blok [ "değilse" ( blok | koşullu ) ] ;
+koşul = ? yapı oluşturma soneki kapatılmış ifade ? ;
+kol = desen "=>" ( blok | ifade ";" ) ;
+desen = "_" | ad "{" [ ad { "," ad } [ "," ] ] "}"
+      | ( ad [ "::" ad ] | "hiç" | "değer" | "tamam" | "hata" )
+        [ "(" [ desen { "," desen } [ "," ] ] ")" ]
+      | ? literal ile başlayan ifade ? ;
+asm = "satıriçi_asm" "{" { madde } "}" ;
+madde = "mimari" ":" ad | "şablon" ":" yazı | "çevrim" ":" tam
+      | "girdi" "(" yazı "," ifade ")" | "bozulan" "(" yazı ")"
+      | "çıktı" "(" yazı "," "&" [ "değişken" ] ad { "." ad } ")" ;
+```
+
+Koşulun ardından gelen ilk blok gövdedir. `eşleş` bir deyimdir.
+Kolların arasına virgül konmaz. Assembly mimari etiketi hedefle
+uyuşur. Şablon ve kısıtlar normal ya da ham metin olabilir.
+
+## İfade
+
+```ebnf
+ifade = veya ;
+veya = ve { "veya" ve } ;
+ve = bitveya { "ve" bitveya } ;
+bitveya = özelveya { "|" özelveya } ;
+özelveya = bitve { "^" bitve } ;
+bitve = eşitlik { "&" eşitlik } ;
+eşitlik = sıra { ( "==" | "!=" ) sıra } ;
+sıra = kaydır { ( "<" | ">" | "<=" | ">=" ) kaydır } ;
+kaydır = toplam { ( "<<" | ">>" ) toplam } ;
+toplam = çarpım { ( "+" | "-" ) çarpım } ;
+çarpım = önek { ( "*" | "/" | "%" ) önek } ;
+önek = ( "-" | "değil" | "~" | "*" | "&" [ "değişken" ] ) önek | atom { sonek } ;
+sonek = "." ad | "[" ifade "]" | çağrı | "olarak" tip | "::" uyarlama çağrı
+      | "::" ad [ kurulum ] ;
+çağrı = "(" [ ifadeler ] ")" ;
+ifadeler = ifade { "," ifade } [ "," ] ;
+atom = literal | "(" ifade ")" | "[" [ ifadeler ] "]" | lambda
+     | ( ad | "kendin" | "hiç" | "değer" | "tamam" | "hata" ) [ kurulum ]
+     | ( "kullan" | "imha" ) "(" ifade ")" | ( "delege" | "geri_al" ) çağrı ;
+kurulum = "{" [ atama { "," atama } [ "," ] ] "}" ;
+atama = ad ":" ifade ;
+lambda = "|" [ parametreler ] "|" ( blok | ifade ) ;
+literal = tam | kesir | yazı | karakter | "doğru" | "yanlış" | "boş" ;
+yazı = normal | ham ;
+normal = ? çift tırnaklı metin, DT-SOZ-003 ? ;
+ham = ? r, N adet #, çift tırnak, içerik, çift tırnak, N adet # ? ;
+karakter = ? tek tırnaklı karakter, DT-SOZ-003 ? ;
+ad = ? DT-SOZ-001 kapsamındaki anahtar olmayan ad ? ;
+tam = onluk | ( "0x" | "0X" ) hex | ( "0o" | "0O" ) sekiz | ( "0b" | "0B" ) iki ;
+kesir = onluk ( "." { rakam | "_" } [ üs ] | üs ) ;
+üs = ( "e" | "E" ) [ "+" | "-" ] { rakam | "_" } ;
+onluk = rakam { rakam | "_" } ;
+rakam = ? ASCII 0…9 ? ;
+hex = { rakam | "_" | ? ASCII a…f veya A…F ? } ;
+sekiz = { ? ASCII 0…7 ? | "_" } ;
+iki = { "0" | "1" | "_" } ;
+```
+
+Tarayıcının sayıyı tek simgeye toplaması değerinin geçerli olduğunu
+garantilemez. Örneğin taşan bir tamsayı tip denetiminde reddedilir.
+`+=`, `-=`, `*=`, `/=`, `%=` taranır. Atama deyimi yalnız `=` alır.
+`..` ve `...` ile `bölge` de taranır. Bunların burada bir ifade
+üretimi yoktur.
+
+| Öncelik (yüksekten düşüğe) | İşleçler | Birleşme |
+|---|---|---|
+| 12 | `.` `[]` `()` `::` `olarak` | soldan |
+| 11 | `-` `değil` `~` `*` `&` `&değişken` | sağdan |
+| 10 | `*` `/` `%` | soldan |
+| 9 | `+` `-` | soldan |
+| 8 | `<<` `>>` | soldan |
+| 7 | `<` `>` `<=` `>=` | soldan |
+| 6 | `==` `!=` | soldan |
+| 5 | `&` | soldan |
+| 4 | `^` | soldan |
+| 3 | `\|` | soldan |
+| 2 | `ve` | soldan |
+| 1 | `veya` | soldan |

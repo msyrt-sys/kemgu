@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken f: işlev() -> kesirli64 = || 3.5; değişken v: kesirli64 = f(); eğer v > 3.0 { ver 42; } ver 1; }

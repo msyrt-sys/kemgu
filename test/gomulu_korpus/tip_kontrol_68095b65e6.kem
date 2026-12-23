@@ -1,0 +1,1 @@
+işlev al(s: sonuç<tam32, metin>) -> tam32 { eşleş s {   tamam(v) => { ver v; }   _ => { ver 0; } } ver 0; }

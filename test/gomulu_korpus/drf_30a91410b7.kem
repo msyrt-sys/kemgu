@@ -1,0 +1,4 @@
+işlev test() {
+    değişken g = görev_başlat(1, 2);
+
+}

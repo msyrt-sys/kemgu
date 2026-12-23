@@ -63,6 +63,8 @@ küresel değişken kat_okuma_hatasi: mantıksal=yanlış;
     ver kat_metin(b);
 }
 
+// [D-1010] `--tahliye` varyantı: araç kısa ömürlüdür, bölge kullanılmaz.
+çıplak işlev kdl_dosya_oku_r(rho: *tam8, yol: metin) -> metin { ver kdl_dosya_oku(yol); }
 çıplak işlev kem_uart_bayt(b: tam32) {
     eğer kat_tampon!=0 { kdl_yaz_karakter(b); }
     eğer b==10 {

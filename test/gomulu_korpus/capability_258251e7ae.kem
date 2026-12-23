@@ -1,0 +1,6 @@
+işlev test() {
+    değişken y1: yetki<Dosya> = yetki_olustur(1, 1);
+    değişken y2: yetki<Dosya> = y1;
+    geri_al(y1);
+    geri_al(y2);
+}

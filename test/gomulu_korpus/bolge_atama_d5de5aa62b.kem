@@ -1,0 +1,1 @@
+işlev f() -> metin { değişken dis = ["a", "b"]; için i : [1] { dis[i] = "leak"; } ver "x"; }

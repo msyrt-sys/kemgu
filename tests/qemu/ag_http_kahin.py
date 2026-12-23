@@ -656,7 +656,7 @@ def sunucu_kos(w):
 
 
 def blok_kos(w):
-    usb,nvme,sata=imajlar(w,{'indir.elf':(w/'indir.elf').read_bytes()})
+    usb,nvme,sata=imajlar(w,{'indir.elf':(w/'indir.elf').read_bytes()}, yazilacak=('nvme','sata'))
     net=('-netdev','user,id=n0','-device','e1000,netdev=n0')
     with http_es() as (port,_), boot(w,usb[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):
         c=HttpKonsol(w,q,p,seri)

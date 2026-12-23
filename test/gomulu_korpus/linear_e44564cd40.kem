@@ -1,0 +1,4 @@
+işlev al() -> tekkez<tam32> {
+    değişken k = tekkez_olustur(5);
+    ver k;
+}

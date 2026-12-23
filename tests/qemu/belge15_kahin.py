@@ -68,7 +68,12 @@ def kos(w):
         assert len(dict(yardim))==len(yardim)
         def adlari_denetle(ham):
             adlar=ham.decode().split()
-            assert len(set(adlar))==len(adlar) and set(adlar)==dict(yardim).keys()
+            if len(set(adlar)) != len(adlar):
+                raise ValueError('Kabuk aynı komutu iki kez listeledi')
+            eksik = set(adlar) - dict(yardim).keys()
+            fazla = dict(yardim).keys() - set(adlar)
+            if eksik or fazla:
+                raise ValueError(f'Kılavuzda eksik {sorted(eksik)}, kabukta yok {sorted(fazla)}')
         c.run('yardim',adlari_denetle)
         for ad,acik in yardim:
             c.run('yardim '+ad,(html.unescape(acik)+'\n').encode())

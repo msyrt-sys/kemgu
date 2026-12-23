@@ -1,0 +1,4 @@
+işlev yardım(x: tam32) -> tam32 { ver x + 1; }
+gerçekzamanlı işlev rt(e: tam32) -> tam32 {
+  ver yardım(e);
+}

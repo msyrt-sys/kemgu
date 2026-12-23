@@ -1,0 +1,4 @@
+işlev test() {
+    değişken k = tekkez_olustur(42);
+    imha(k);
+}

@@ -1,0 +1,4 @@
+işlev tek_kez_al() -> tam32 {
+    değişken k = tekkez_olustur(99);
+    ver kullan(k);
+}

@@ -4040,6 +4040,7 @@ gerçek QEMU seri çıktısını karşılaştırır.
 | `yonetici` | Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. |
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
 | `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
+| `bolum` | bolum durum doğrulanmış KEMGU bölümünün yolunu, GUID değerini, boş ve dolu küme sayılarını gösterir. İç disklerde yalnız bu bölümün veri alanına yazılır. Kabul ve ret sayaçları tüm iç diskler içindir. Son boşaltma başarılı olduğunda o andaki kabul sayısını, hata durumunda -1 gösterir. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
 | `sistem` | sistem durum çalışma süresini, boş ve kullanılan 4 KiB sayfaları, komut sınırlarında görülen tepeyi, süreç, dosya tanıtıcısı, soket, ağ ve son çökme bilgilerini gösterir. sistem saat ilk örnekten beri TSC, HPET ve RTC sürelerini ve RTC’ye göre önerilen düzeltmeyi ms olarak verir. Saati değiştirmez. |
 | `cokme` | cokme rapor tanı ESP’sinde saklanan son panik nedenini, yazmaçları ve günlük sonunu yöneticiye gösterir. |

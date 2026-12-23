@@ -1,0 +1,1 @@
+işlev g() -> tam64 { ver 0 - 1; } işlev h() -> tam64 { ver -1; }

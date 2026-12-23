@@ -1,0 +1,342 @@
+{
+  "token": {
+    "argv": [
+      "--token",
+      "--mimari",
+      "arm64",
+      "ornek.kem"
+    ]
+  },
+  "parse": {
+    "argv": [
+      "--parse",
+      "--mimari",
+      "arm64",
+      "ornek.kem"
+    ]
+  },
+  "ast": {
+    "argv": [
+      "--ast",
+      "--mimari",
+      "arm64",
+      "ornek.kem"
+    ]
+  },
+  "check": {
+    "argv": [
+      "--check",
+      "--mimari",
+      "arm64",
+      "ornek.kem"
+    ]
+  },
+  "checkdump": {
+    "argv": [
+      "--checkdump",
+      "--mimari",
+      "arm64",
+      "ornek.kem"
+    ]
+  },
+  "llvm": {
+    "argv": [
+      "--llvm",
+      "--mimari",
+      "arm64",
+      "ornek.kem"
+    ]
+  },
+  "tip-atla": {
+    "argv": [
+      "--tip-atla",
+      "--mimari",
+      "arm64",
+      "ornek.kem"
+    ]
+  },
+  "no-verify": {
+    "argv": [
+      "--no-verify",
+      "--mimari",
+      "arm64",
+      "ornek.kem"
+    ]
+  },
+  "bilinmeyen": {
+    "argv": [
+      "--bilinmeyen",
+      "--mimari",
+      "arm64",
+      "ornek.kem"
+    ]
+  },
+  "check_hata": {
+    "argv": [
+      "--check",
+      "--mimari",
+      "arm64",
+      "hata.kem"
+    ]
+  },
+  "checkdump_hata": {
+    "argv": [
+      "--checkdump",
+      "--mimari",
+      "arm64",
+      "hata.kem"
+    ]
+  },
+  "llvm_hata": {
+    "argv": [
+      "--llvm",
+      "--mimari",
+      "arm64",
+      "hata.kem"
+    ]
+  },
+  "parse_hata": {
+    "argv": [
+      "--parse",
+      "--mimari",
+      "arm64",
+      "hata.kem"
+    ]
+  },
+  "ast_hata": {
+    "argv": [
+      "--ast",
+      "--mimari",
+      "arm64",
+      "hata.kem"
+    ]
+  },
+  "tip-atla_hata": {
+    "argv": [
+      "--llvm",
+      "--tip-atla",
+      "--mimari",
+      "arm64",
+      "hata.kem"
+    ]
+  },
+  "tek_help": {
+    "argv": [
+      "--help"
+    ]
+  },
+  "tek_h": {
+    "argv": [
+      "-h"
+    ]
+  },
+  "tek_mimari": {
+    "argv": [
+      "--mimari"
+    ]
+  },
+  "tek_arayuz-dizini": {
+    "argv": [
+      "--arayuz-dizini"
+    ]
+  },
+  "tek_birim-modul": {
+    "argv": [
+      "--birim-modul"
+    ]
+  },
+  "tek_yok": {
+    "argv": [
+      "--yok"
+    ]
+  },
+  "tek_lsp": {
+    "argv": [
+      "--lsp"
+    ]
+  },
+  "hedef_x86_64": {
+    "argv": [
+      "--llvm",
+      "--mimari",
+      "x86_64",
+      "ornek.kem"
+    ]
+  },
+  "hedef_x86_64-none": {
+    "argv": [
+      "--llvm",
+      "--mimari",
+      "x86_64-none",
+      "ornek.kem"
+    ]
+  },
+  "hedef_aarch64": {
+    "argv": [
+      "--llvm",
+      "--mimari",
+      "aarch64",
+      "ornek.kem"
+    ]
+  },
+  "hedef_yok": {
+    "argv": [
+      "--llvm",
+      "--mimari",
+      "yok",
+      "ornek.kem"
+    ]
+  },
+  "ir_no-verify": {
+    "argv": [
+      "--llvm",
+      "--no-verify",
+      "--mimari",
+      "arm64",
+      "tahliye.kem"
+    ]
+  },
+  "ir_tip-atla": {
+    "argv": [
+      "--llvm",
+      "--tip-atla",
+      "--mimari",
+      "arm64",
+      "tahliye.kem"
+    ]
+  },
+  "ir_tahliye": {
+    "argv": [
+      "--llvm",
+      "--tahliye",
+      "--mimari",
+      "arm64",
+      "tahliye.kem"
+    ]
+  },
+  "ir_tahliye-uret": {
+    "argv": [
+      "--llvm",
+      "--tahliye-uret",
+      "--mimari",
+      "arm64",
+      "tahliye.kem"
+    ]
+  },
+  "arayuz": {
+    "argv": [
+      "--arayuz",
+      "yardim.kem"
+    ]
+  },
+  "bagimliliklar": {
+    "argv": [
+      "--bagimliliklar",
+      "ana.kem"
+    ]
+  },
+  "arayuz_dizini": {
+    "argv": [
+      "--bagimliliklar",
+      "--arayuz-dizini",
+      ".",
+      "ana.kem"
+    ]
+  },
+  "birim": {
+    "argv": [
+      "--llvm",
+      "--birim",
+      "--mimari",
+      "arm64",
+      "ana.kem"
+    ]
+  },
+  "birim_kemi": {
+    "argv": [
+      "--llvm",
+      "--birim",
+      "--arayuz-dizini",
+      ".",
+      "--mimari",
+      "arm64",
+      "ana.kem"
+    ]
+  },
+  "birim_modul": {
+    "argv": [
+      "--llvm",
+      "--birim-modul",
+      "yardim",
+      "--mimari",
+      "arm64",
+      "yardim.kem"
+    ]
+  },
+  "varsayilan": {
+    "argv": [
+      "ornek.kem"
+    ]
+  },
+  "stdin": {
+    "argv": [],
+    "stdin": "ornek.kem"
+  },
+  "stdin_token": {
+    "argv": [
+      "--token"
+    ],
+    "stdin": "ornek.kem"
+  },
+  "stdin_hata": {
+    "argv": [
+      "--check"
+    ],
+    "stdin": "hata.kem"
+  },
+  "argumansiz": {
+    "argv": []
+  },
+  "dizin": {
+    "argv": [
+      "--check",
+      "."
+    ]
+  },
+  "yol": {
+    "argv": [
+      "--check",
+      "ölçü boşluk.kem"
+    ]
+  },
+  "olmayan": {
+    "argv": [
+      "--check",
+      "yok.kem"
+    ]
+  },
+  "bos": {
+    "argv": [
+      "--check",
+      "bos.kem"
+    ]
+  },
+  "bom": {
+    "argv": [
+      "--check",
+      "bom.kem"
+    ]
+  },
+  "crlf": {
+    "argv": [
+      "--check",
+      "crlf.kem"
+    ]
+  },
+  "buyuk": {
+    "argv": [
+      "--check",
+      "buyuk.kem"
+    ]
+  }
+}

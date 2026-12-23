@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken k: kanal<kesirli64> = kanal_oluştur(2); kanal_gönder(k, 3.5); değişken v: kesirli64 = kanal_al(k); eğer v > 3.0 { ver 42; } ver 1; }

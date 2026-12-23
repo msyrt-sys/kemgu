@@ -1,0 +1,1 @@
+yapı P { x: tam32; y: tam32; } işlev artir(p: *tam32) -> tam32 { güvensiz { ver *p + 1; } ver 0; } işlev main() -> tam32 { değişken p: P = P { x: 41, y: 0 }; güvensiz { ver artir((&p.x) olarak *tam32); } ver 1; }

@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f(x: tam32) -> tam32 {
+    ver x / 2;
+}

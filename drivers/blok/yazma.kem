@@ -1,0 +1,13 @@
+// Son sektör dahildir. Denetleyici adresi ile port/ad alanı birlikte aygıtı seçer.
+genel yapı YazmaAlani {
+    genel bar: tam64; genel no: tam32; genel ilk: tam64; genel son: tam64;
+}
+genel işlev yazma_kapali() -> YazmaAlani {
+    ver YazmaAlani { bar:0,no:-1,ilk:0,son:0 };
+}
+genel işlev yazma_uygun(a: YazmaAlani,bar: tam64,no: tam32,kapasite: tam64,lba: tam64,n: tam64) -> mantıksal {
+    eğer bar<=0 veya no<0 veya bar!=a.bar veya no!=a.no { ver yanlış; }
+    eğer a.ilk<1 veya a.son>=kapasite veya lba<a.ilk veya lba>a.son veya n<=0 { ver yanlış; }
+    // lba+n-1 işaretli tam64 üst sınırını aşabilir.
+    ver n-1<=a.son-lba;
+}

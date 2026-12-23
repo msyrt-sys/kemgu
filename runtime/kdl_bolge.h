@@ -68,8 +68,20 @@ void kdl_bolge_serbest(KdlBolge *b);
 #else
 #  define KDL_SAYAC_T uint64_t
 #endif
+/* [D-1009] Aç/kapa sayaçları HOSTED'da İŞ PARÇACIĞI BAŞINA tutulur, okunurken toplanır: ortak atomik artırma her işlev/döngü
+ * bölgesinde iki RMW ödüyordu (self derleyicide 12 milyon bölge; işlemci döngüsünün ~%20'si). Okuma, sayılan iş
+ * parçacıkları bittikten (join) sonra kesindir — önceden de öyleydi. Bare-metal: düz değişken. */
+#if __STDC_HOSTED__ && !defined(__STDC_NO_ATOMICS__) && !defined(__STDC_NO_THREADS__) && !defined(KEMGU_BARE_METAL)
+#  define KDL_SAYAC_IP 1
+uint64_t kdl_bolge_olustur_toplam(void);
+uint64_t kdl_bolge_serbest_toplam(void);
+void kdl_bolge_ip_bitti(void);   /* iş parçacığı biterken: sayaç bloğu sonraki iş parçacığına kalır */
+#  define kdl_bolge_olustur_sayisi kdl_bolge_olustur_toplam()
+#  define kdl_bolge_serbest_sayisi kdl_bolge_serbest_toplam()
+#else
 extern KDL_SAYAC_T kdl_bolge_olustur_sayisi;   /* kdl_bolge_olustur çağrı sayısı */
 extern KDL_SAYAC_T kdl_bolge_serbest_sayisi;   /* kdl_bolge_serbest çağrı sayısı */
+#endif
 
 /* oluştur − serbest. 0 = tüm bölgeler serbest (sızıntı yok). Test/teşhis. */
 int kdl_bolge_bakiye(void);

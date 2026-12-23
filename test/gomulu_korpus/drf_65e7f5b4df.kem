@@ -1,0 +1,3 @@
+işlev test(k: kanal<tam32>) -> tam32 {
+    ver kanal_al();
+}

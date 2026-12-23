@@ -1,0 +1,6 @@
+yapı tekkez Sahip { x: tekkez<tam32>; }
+işlev yap() -> Sahip { ver Sahip { x: tekkez_olustur(1) }; }
+işlev test() {
+    değişken f = yap().x;
+    imha(f);
+}

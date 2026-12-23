@@ -1,0 +1,4 @@
+// Ambient authority kaldirildi — yetki yok = I/O yok
+işlev saf_islev(x: tam32) -> tam32 {
+    ver x * 2;
+}

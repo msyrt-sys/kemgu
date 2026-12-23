@@ -1,0 +1,1 @@
+işlev hesap(a: tam64) -> tam64 { ver a * 2; } işlev main() -> tam32 { değişken k: tam64 = hesap(21); değişken r: tam32 = 0; r = r + 42; ver r; }

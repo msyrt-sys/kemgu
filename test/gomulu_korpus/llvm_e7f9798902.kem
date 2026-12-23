@@ -1,0 +1,1 @@
+işlev main() -> tam32 { eğer 5 == 5 { ver 1; } ver 0; }

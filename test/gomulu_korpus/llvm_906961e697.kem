@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken s: metin = metin_kirp("  abc  "); ver metin_uzunluk(s); }

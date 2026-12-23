@@ -1573,6 +1573,7 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     eğer n>=88 { boy=88; }
     eğer n>=96 { boy=96; }
     eğer n>=216 { boy=216; }
+    eğer n>=472 { boy=472; }
     eğer değil kxs_aralik(p,boy,doğru) { ver -14; }
     güvensiz {
         eğer uefi_surec_ayirici==0 { ver -38; }
@@ -1645,6 +1646,27 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
             eğer kb_bildiri_uid==d.uid ve kb_bildiri_boy>0 {
                 kxm_y64(p+96,kb_bildiri_sira); kxm_y64(p+104,kb_bildiri_boy);
                 memcpy((p+112) olarak *tam8,kb_bildiri_adres olarak *tam8,kb_bildiri_boy);
+            }
+        }
+    }
+    // İsteğe bağlı sekiz kayıt. Bağlama yolu 24 bayt, doluluk yüzdesi 8 bayt.
+    eğer boy>=472 {
+        güvensiz { memset((p+216) olarak *tam8,0,256); }
+        değişken yer: tam64=p+216;
+        için k: d.baglar {
+            eğer yer<p+472 ve k.yazilabilir ve değil k.kesik ve kemgu_turu(k.bolum.tur) ve metin_uzunluk(k.kayit.ad)<24 {
+                değişken j: tam32=0;
+                iken j<metin_uzunluk(k.kayit.ad) {
+                    kis_buf_yaz8(yer,j,metin_bayt(k.kayit.ad,j) olarak tam32);
+                    j=j+1;
+                }
+                değişken oran: tam64=0-1;
+                eşleş kd_bolum_bos(d,k) {
+                    hata(e)=>{}
+                    tamam(bos)=>{oran=(k.bpb.kume_sayisi-bos)*100/k.bpb.kume_sayisi;}
+                }
+                kxm_y64(yer+24,oran);
+                yer=yer+32;
             }
         }
     }
@@ -2316,13 +2338,13 @@ işlev ksa_disk(a: &değişken BlokDonanim,lba: tam64,n: tam64,adres: tam64,yaz:
         }
         _=>{}
     }
+    eğer yaz ve değil bd_yazabilir(a,lba,n) { ver hata("ic disk salt okunur"); }
     iken n>0 {
         değişken adet: tam64=(65536-adres%65536)/512; eğer adet>n { adet=n; }
         eğer sifre_ortak(a.sifreler,lba,adet) veya bd_sifre_veri_aralik(a,lba,adet) {
             eşleş ksa_sifreli_disk(a,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         } değilse {
-            eşleş blok_cerceve_aktar(&değişken a.aygit,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
-            eşleş bd_sur_sinirli(a,0,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            eşleş bd_dma(a,lba,adet olarak tam32,adres,yaz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
         }
         n=n-adet; lba=lba+adet; adres=adres+adet*512;
     } ver tamam(doğru);
@@ -2530,4 +2552,99 @@ işlev ksa_islem(b: &değişken KsvBaglam,fd: tam64,islem: tam64,sinir: tam64) -
         } kxm_y64(t+16,sinir);
     }
     f.konum=0; f.akis=t; dizi_yaz(b.fds,fd olarak tam32,f); ver 0;
+}
+
+// Doğrulama boyunca diske yazılmaz. GPT'nin iki tablosu da aynı olmalı.
+işlev kd_kemgu_dogrula(d: &değişken KabukDisk,i: tam32,p: DiskBolumu) -> sonuç<DiskBolumu,metin> {
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+    değişken kap: tam64=blok_kapasite(a.aygit);
+    eğer bd_port(&a)<0 veya blok_sektor(a.aygit)!=512 { ver hata("KEMGU ic disk veya sektor"); }
+    eşleş kd_oku(d,i,0,1) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eğer değil gpt_mi(m) veya oku_le32(m,454)!=1 { ver hata("KEMGU MBR"); }
+        değişken j: tam32=462;
+        iken j<510 { eğer oku_u8(m,j)!=0 {ver hata("KEMGU hibrit MBR");} j=j+1; }
+    } }
+    eşleş kd_oku(d,i,1,1) { hata(e)=>{ver hata(e);} tamam(ana)=>{
+        eşleş gpt_konum(ana,kap) { hata(e)=>{ver hata(e);} tamam(k)=>{
+            eğer oku_le64(ana,32)!=kap-1 veya oku_le32(ana,8)!=65536 veya oku_le32(ana,12)!=92 { ver hata("KEMGU GPT konumu"); }
+            eşleş kd_oku(d,i,kap-1,1) { hata(e)=>{ver hata(e);} tamam(son)=>{
+                eşleş gpt_yedek_konum(ana,son,k) { hata(e)=>{ver hata(e);} tamam(y)=>{
+                    eşleş kd_oku(d,i,y.lba,y.sektor) { hata(e)=>{ver hata(e);} tamam(yt)=>{
+                        eşleş kd_oku(d,i,k.lba,k.sektor) { hata(e)=>{ver hata(e);} tamam(t)=>{
+                            eğer değil gpt_girdiler_esit(k,t,yt) { ver hata("KEMGU GPT kopyalari"); }
+                            eşleş gpt_kimlikli(k,t) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+                                eşleş kd_oku(d,i,p.bas,1) { hata(e)=>{ver hata(e);} tamam(h)=>{
+                                    ver kemgu_kimlik(ana,xs,h,p);
+                                } }
+                            } }
+                        } }
+                    } }
+                } }
+            } }
+        } }
+    } }
+}
+
+işlev kd_kemgu_bagla(d: &değişken KabukDisk,i: tam32,p: DiskBolumu,tur: metin,no: tam32) -> sonuç<mantıksal,metin> {
+    eşleş kd_kemgu_dogrula(d,i,p) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        eşleş kd_fat32_kur(d,i,v,tur,no,"") { hata(e)=>{ver hata(e);} tamam(ok)=>{
+            eğer değil ok { ver hata("KEMGU FAT32 gecersiz"); }
+        } }
+        değişken j: tam32=dizi_boyut(d.baglar)-1;
+        değişken k: KabukBag=dizi_al(d.baglar,j);
+        değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+        a.izin=YazmaAlani {bar:a.bar,no:bd_port(&a),ilk:v.bas,son:v.bas+v.adet-1};
+        değişken r: sonuç<mantıksal,metin> = kd_gunluk_ac(&değişken a,&değişken k);
+        eşleş r {
+            hata(e)=>{a.izin=yazma_kapali(); k.kesik=doğru;}
+            tamam(x)=>{
+                eğer k.gunluk { k.yazilabilir=doğru; bm_yaz(metin_birlestir("KEMGU BAGLI ",k.kayit.ad)); }
+                değilse { a.izin=yazma_kapali(); r=hata("KEMGU gunluk yok"); }
+            }
+        }
+        dizi_yaz(d.aygitlar,i,a);
+        dizi_yaz(d.baglar,j,k);
+        ver r;
+    } }
+}
+
+işlev kd_bolum_bos(d: &değişken KabukDisk,k: KabukBag) -> sonuç<tam64,metin> {
+    eğer k.bpb.kume_sayisi<=0 veya k.bpb.fsinfo<=0 veya k.bpb.fsinfo>=k.bpb.ayrilmis { ver hata("KEMGU FSInfo"); }
+    eşleş kd_oku(d,k.indeks,k.bolum.bas+(k.bpb.fsinfo olarak tam64),1) {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{
+            eğer değil fat32_fsinfo_imzali(b) { ver hata("KEMGU FSInfo"); }
+            değişken bos: tam64=oku_le32(b,488);
+            eğer bos>k.bpb.kume_sayisi { ver hata("KEMGU FSInfo"); }
+            ver tamam(bos);
+        }
+    }
+}
+
+// Boş ve dolu değerleri veri kümeleri cinsindendir. Sayaçlar açılıştan
+// beri bütün iç diskleri kapsar, son başarılı FLUSH o andaki kabul sayısıdır.
+işlev kd_bolum_durum(d: &değişken KabukDisk) -> sonuç<mantıksal,metin> {
+    değişken bulunan: tam32=0;
+    için k: d.baglar {
+        eğer kemgu_turu(k.bolum.tur) ve k.yazilabilir {
+            eşleş guid_bicimle(k.bolum.kimlik) { hata(e)=>{ver hata(e);} tamam(g)=>{
+                eşleş kd_bolum_bos(d,k) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(bos)=>{
+                        değişken bilgi: metin=metin_birlestir("BOLUM ",metin_birlestir(k.kayit.ad,metin_birlestir(" ",g)));
+                        bilgi=kd_tamsayi(metin_birlestir(bilgi," bos"),bos);
+                        ekran_cift_yaz(kd_tamsayi(metin_birlestir(bilgi," dolu"),k.bpb.kume_sayisi-bos));
+                        bulunan=bulunan+1;
+                    }
+                }
+            } }
+        }
+    }
+    eğer bulunan==0 { ekran_cift_yaz("BOLUM YOK"); }
+    güvensiz {
+        değişken say: metin=kd_tamsayi("BOLUM kabul",bd_ic_yazma);
+        say=kd_tamsayi(metin_birlestir(say," ret"),bd_ic_ret);
+        ekran_cift_yaz(kd_tamsayi(metin_birlestir(say," son_bosaltma"),bd_ic_son));
+    }
+    ver tamam(doğru);
 }

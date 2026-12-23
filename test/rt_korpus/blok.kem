@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f(x: tam32) -> tam32 {
+    değişken i: tam32 = 2; i = i + x; ver i;
+}

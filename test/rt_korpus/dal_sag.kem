@@ -1,0 +1,3 @@
+gerçekzamanlı işlev f(x: tam32) -> tam32 {
+    eğer x < 2 { ver 0; } değilse { ver x / 3; }
+}

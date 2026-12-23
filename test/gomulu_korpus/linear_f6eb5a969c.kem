@@ -1,0 +1,7 @@
+işlev al() -> tekkez<tam32> {
+    ver tekkez_olustur(7);
+}
+işlev test() {
+    değişken k = al();
+    imha(k);
+}

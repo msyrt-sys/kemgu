@@ -1,0 +1,3 @@
+işlev test(v: &değişken tam32) -> &tam32 {
+    ver dondur(v);
+}

@@ -1,0 +1,5 @@
+işlev test() {
+    değişken i: tam32 = 0;
+    iken i < 2 { değişken u = tekkez_olustur(1); imha(u); i = i + 1; }
+
+}

@@ -1,0 +1,6 @@
+işlev test() {
+    değişken g = görev_başlat(|| 1);
+    değişken r = &g;
+    değişken s = görev_birleştir(g);
+
+}

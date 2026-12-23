@@ -1,0 +1,6 @@
+işlev test() {
+    /* Kocher 1996: RSA private key bit'e bagli kontrol akisi */
+    değişken d_bit: sabitsüre<dtam32> = sabitsüre_olustur(1);
+    değişken sifir: sabitsüre<dtam32> = sabitsüre_olustur(0);
+    eğer d_bit != sifir { }
+}

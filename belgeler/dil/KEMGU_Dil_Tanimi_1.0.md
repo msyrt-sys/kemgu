@@ -1,0 +1,1234 @@
+# KEMGU Dil Tanımı 1.0
+
+Bu taslak, C önyükleyicisinin ve KEMGU derleyicisinin ortak davranışını
+tanımlar. Kuralların kimlikleri baskılar arasında değişmez. Bir kural
+kalkarsa numarası yeniden kullanılmaz. SOZ sözcük yapısını, SOZDIZIM
+dilbilgisini, TIP türleri, MOD adları ve modülleri, BEL belleği,
+ES eşzamanlılık ve zaman kısıtlarını, CAL çalışma zamanını, YER
+yerleşikleri gösterir.
+
+Her kuralın altında önce çalışan program ve çıktısı, sonra reddedilen
+program bulunur. Tanı satırı örneğin ilk satırından başlayarak sayılır.
+Boş çıktı bloğu sessiz sonlanma demektir.
+
+[Sözcükler](#dt-soz-001) · [Sözdizimi](#dt-sozdizim-001) ·
+[Tipler](#dt-tip-001) · [Modüller](#dt-mod-001) · [Bellek](#dt-bel-001) ·
+[Eşzamanlılık](#dt-es-001) · [Çalışma zamanı](#dt-cal-001) ·
+[Yerleşikler](#dt-yer-001) · [Açık kararlar](#kararlar)
+
+[Terimler, kural dizini ve kitap bağlantıları](dizin.md) · [Uyumluluk taslağı](#uyumluluk)
+
+## Önceki belgelerin durumu
+
+| Belge | 1.0 için işlevi |
+|---|---|
+| [Lexer](../KEMGU_Lexer_Spesifikasyonu.md), [EBNF](../KEMGU_Grammar_EBNF.md) | Dil yüzeyinde bu tanım geçer. Eski metinler tarihçedir. |
+| [Lineer tipler](../KEMGU_Linear_Types_Spec_V1.md), [yetki](../KEMGU_Capability_Spec_V1.md), [SIMD](../KEMGU_SIMD_Spec_V1.md) | Kullanım kurallarını bu tanım devralır. Tasarım gerekçeleri korunur. |
+| [Sabit süre](../KEMGU_Sabitsure_Spec_V1.md), [gerçek zaman](../KEMGU_Realtime_Spec_V1.md) | Kaynak kabulünde bu tanım geçer. Analiz gerekçeleri eski belgelerde kalır. |
+| [Bellek modeli](../KEMGU_Bellek_Modeli.md), [işlemsel anlam](../KEMGU_Operasyonel_Semantik.md), [DRF](../KEMGU_DRF_Teoremi.md) | Biçimsel modeller ve varsayımlar için başvuru kaynağıdır. |
+| [Kitap](../kitap/01-baslangic.md) | Öğretici örnekler sunar. |
+
+## Sözcük yapısı
+
+<a id="dt-soz-001"></a>
+
+### DT-SOZ-001 Adlar ve yorumlar
+
+Kaynak BOM olmadan UTF-8 olarak okunur. Adlar ASCII harf, `_` veya çÇğĞıİöÖşŞüÜ ile
+başlar. Devamında ASCII rakam da olabilir. Büyük ve küçük harf ayrıdır.
+Boşluk, sekme ve satır sonu sözcükleri ayırır. `//` satırın kalanını
+örter. `/* … */` yorumları iç içe geçebilir. Kapanış yoksa dosya
+sonuna kadar yorum sayılır (C81-009). [Anahtar sözcükler](anahtar.md)
+sıradan ad yerinde kullanılamaz. `opak` yapı adının önünde, `Dizi`
+tip uygulamasında, `mimari`, `şablon`, `çevrim`, `girdi`, `çıktı` ve
+`bozulan` ise assembly bloğunda özel anlam kazanır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken ölçü_2 = 7; /* dış /* iç */ son */
+    yazdir_tam(ölçü_2); // son değer
+    ver 0;
+}
+```
+```cikti
+7
+```
+
+<!-- ret P080 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken için = 7;
+    ver 0;
+}
+```
+
+<a id="dt-soz-002"></a>
+
+### DT-SOZ-002 Sayı yazımı
+
+Ondalık sayıda alt çizgi grupları ayırabilir. `0x`, `0o` ve `0b`
+sırasıyla on altı, sekiz ve iki tabanını seçer. Önek harfi büyük de
+olabilir. Ondalık kesir nokta veya `e` / `E` ve isteğe bağlı işaretli
+üs içerir. `..` kesir noktası olarak okunmaz. Eksi ayrı işleçtir.
+Tabanın dışındaki rakam aynı sayıya katılamaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(0xA + 0o10 + 0B11 + 1_000);
+    yazdir_tam(2.5e+1 olarak tam32);
+    ver 0;
+}
+```
+```cikti
+1021
+25
+```
+
+<!-- ret P082 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = 0b102;
+    ver 0;
+}
+```
+
+<a id="dt-soz-003"></a>
+
+### DT-SOZ-003 Metin ve karakter
+
+Çift tırnak içindeki metinde kaçış dönüşümü yoktur. Ters bölü
+tarama sırasında sonraki baytı atlatır ama değerde kalır. Ham metin
+`r"..."` veya `r#"..."#` biçimindedir. Satır sonu içerebilir. Açılıştaki
+kadar `#` kapanış tırnağını izler. Tek tırnak tek karakteri sınırlar.
+Taşınabilir karakter örneğinde tek bayt kullanılır. Çok baytlı literal ilk UTF-8 baytını verir. Bu durum
+[açık kararlarda](#kararlar) ele alınır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin("a\nb");
+    yazdir_metin(r#"a"b"#);
+    yazdir_karakter('K');
+    ver 0;
+}
+```
+```cikti
+a\nb
+a"b
+K
+```
+
+<!-- ret T001 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken k: karakter = "K";
+    ver 0;
+}
+```
+
+## Sözdizimi
+
+<a id="dt-sozdizim-001"></a>
+
+### DT-SOZDIZIM-001 İşleçler ve atama
+
+[EBNF ve öncelik tablosu](gramer.md) programın biçimini verir.
+Sonekler öneklerden, önekler ikili işleçlerden önce bağlanır.
+Aynı basamaktaki ikili işleçler soldan gruplanır. Atama bir deyimdir.
+`+=` bir atama biçimi olarak kabul edilmez.
+Hedef yazılabilir bir yer olmalıdır. Sonuç yerine yeni değer yazılır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x = 10 - 3 - 2;
+    x = x + 2 * 3;
+    yazdir_tam(x);
+    ver 0;
+}
+```
+```cikti
+11
+```
+
+<!-- ret T022 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    3 = 4;
+    ver 0;
+}
+```
+
+<a id="dt-sozdizim-002"></a>
+
+### DT-SOZDIZIM-002 Akış ve dönüş
+
+Blok sırasıyla çalışır. `eğer` bir dal seçer. `iken` her turdan
+önce koşulu sınar. İki koşul da mantıksal olmalıdır. `için x: d` dizi
+öğelerini sırayla bağlar. `ver` işlevden döner. Dönüş tipi yazılmayan
+işlevin tipi `boş` olur. Değer döndüren işlevde `ver` çıktısı dönüş
+tipiyle uyumlu olmalıdır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken s = 0;
+    değişken d: Dizi<tam32> = [1, 2];
+    için x: d { s = s + x; }
+    iken s < 5 { s = s + 1; }
+    eğer s == 5 { yazdir_tam(s); } değilse { ver 1; }
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<!-- ret T021 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    eğer 1 { ver 1; }
+    ver 0;
+}
+```
+
+<a id="dt-sozdizim-003"></a>
+
+### DT-SOZDIZIM-003 Bildirim ve sabit
+
+Üst düzey `sabit` bildiriminde hem tip hem değer zorunludur.
+Sabit bir ifadede adıyla okunur. Yeniden atama ortak davranış
+kapsamının dışındadır (C81-008).
+
+<!-- kos cikis=0 -->
+```kemgu
+sabit BOY: tam32 = 4;
+işlev main() -> tam32 { yazdir_tam(BOY); ver 0; }
+```
+```cikti
+4
+```
+
+<!-- ret P031 satir=1 -->
+```kemgu
+sabit BOY = 4;
+işlev main() -> tam32 { ver BOY; }
+```
+
+## Tipler
+
+<a id="dt-tip-001"></a>
+
+### DT-TIP-001 Başlangıç değeri
+
+`değişken ad: T = ifade;` yerel bir ad bağlar. Başlangıç değeri
+bildirilen tiple uyumlu olmalıdır. Rakam içeren bir metin tamsayıya
+kendiliğinden dönüşmez.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: tam32 = 3;
+    yazdir_tam(n);
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<!-- ret T001 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: tam32 = "3";
+    ver 0;
+}
+```
+
+<a id="dt-tip-002"></a>
+
+### DT-TIP-002 Skaler tipler ve çıkarım
+
+İşaretli `tam8`, `tam16`, `tam32`, `tam64` ile işaretsiz
+`dtam8`, `dtam16`, `dtam32`, `dtam64` sonlarındaki bit sayısını taşır.
+`kesirli32` ve `kesirli64` kayan noktalıdır. `mantıksal` değerleri
+`doğru` ve `yanlış`tır. `metin`, `karakter` ve `boş` ayrı tiplerdir.
+
+Açıklamasız bağlama sağ tarafın tipini alır. Bağlamsız pozitif
+tamsayı ilk sığdığı `tam32`, `tam64`, `dtam64` tipini, kesir `kesirli64`
+tipini alır. Beklenen sayısal tip, aynı aileden yalın literale ve salt
+literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = 2147483648;
+    değişken küçük: tam8 = -128;
+    yazdir_tam64(n + 1);
+    yazdir_tam(küçük olarak tam32);
+    ver 0;
+}
+```
+```cikti
+2147483649
+-128
+```
+
+<!-- ret T043 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: tam8 = 128;
+    ver 0;
+}
+```
+
+<a id="dt-tip-003"></a>
+
+### DT-TIP-003 Dönüşümler
+
+Tipi belli iki farklı genişlik kendiliğinden eşitlenmez.
+`olarak` sayısal veya karakter değerini açıkça dönüştürür. Tamsayı
+daraltması üst bitleri atar. İşaretli genişletme işareti korur.
+64 bitlik tamsayıdan doğrudan 8 veya 16 bite ve `kesirli64`ten
+`kesirli32`ye kayıplı dönüşüm E004 verir. `metin` için ayrıştırma gerekir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: tam32 = 257;
+    yazdir_tam((n olarak tam8) olarak tam32);
+    ver 0;
+}
+```
+```cikti
+1
+```
+
+<!-- ret E002 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x = "1" olarak tam32;
+    ver 0;
+}
+```
+
+<a id="dt-tip-004"></a>
+
+### DT-TIP-004 Yapılar ve diziler
+
+Yapı adı tipi belirler. Alan seçimi noktayla yapılır. Yapı
+deseninde tüm alanlar sayılır. Dizi tek öğe tipi taşır. Boş dizide bu
+tip bağlamdan gelmelidir. Uzunluğu bilinen açıklamasız yığın dizisi
+ile `Dizi<T>` başlığı farklıdır. Yığın dizisi doğrudan dinamik parametreye
+geçirilemez. `Dizi<T>` açıklaması dinamik gösterimi seçer.
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı Nokta { x: tam32; y: tam32; }
+işlev main() -> tam32 {
+    değişken a = Nokta { x: 2, y: 5 };
+    değişken d: Dizi<tam32> = [a.x, a.y];
+    yazdir_tam(dizi_al(d, 1));
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<!-- ret T014 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d = [];
+    ver 0;
+}
+```
+
+<a id="dt-tip-005"></a>
+
+### DT-TIP-005 İşlevler ve kapanışlar
+
+İşlev tipi parametreleri ve sonucu taşır. Lambda parametrelerinin
+tipi yazılır. Lambda bir ifade veya blok döndürür. Çevreden değer
+yakalayabilir. İşlev ya da lambda bağlaması yeniden atanamaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken ek = 4;
+    değişken artır = |x: tam32| x + ek;
+    yazdir_tam(artır(3));
+    ver 0;
+}
+```
+```cikti
+7
+```
+
+<!-- ret G004 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken f = |x: tam32| x;
+    f = |x: tam32| x + 1;
+    ver 0;
+}
+```
+
+<a id="dt-tip-006"></a>
+
+### DT-TIP-006 Tip parametreleri ve özellikler
+
+İşlev ve yapı tip parametreleri alabilir. İşlev çağrısında tip
+argümanı çıkarılır veya `::<T>` ile verilir. Açık sayı bildirimle
+eşleşmelidir. `T: A + B` her iki özelliği ister. `uygula` özellik
+ile alıcıyı bağlar. `kendin` alıcıdır. Sınırdaki yöntem çağrısı somut
+tipe göre çözülür.
+
+<!-- kos cikis=0 -->
+```kemgu
+özellik Boy { işlev ölç(kendin) -> tam32; }
+yapı K { n: tam32; }
+uygula Boy için K { işlev ölç(kendin) -> tam32 { ver kendin.n; } }
+işlev oku<T: Boy>(x: T) -> tam32 { ver x.ölç(); }
+işlev main() -> tam32 {
+    değişken k = K { n: 8 };
+    yazdir_tam(oku(k));
+    ver 0;
+}
+```
+```cikti
+8
+```
+
+<!-- ret T044 satir=2 -->
+```kemgu
+işlev al<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 { ver al::<tam32, tam8>(3); }
+```
+
+<a id="dt-tip-007"></a>
+
+### DT-TIP-007 Kapalı tipler ve eşleşme
+
+Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır.
+`seçimlik<T>` için `değer(x)` veya `hiç`, `sonuç<T,H>` için `tamam(x)`
+veya `hata(e)` kullanılır. `eşleş` kolları sırayla dener. Bir ad yükü
+bağlar. `_` kalanları kabul eder. Bu üç ailede üst düzey varyant
+eksikse M001 verilir. Bu denetim iç desenlerin bütün birleşimlerini
+ispatlamaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+çeşit Durum { Açık(tam32), Kapalı }
+işlev bul(d: Durum) -> seçimlik<tam32> {
+    eşleş d { Durum::Açık(n) => { ver değer(n); } _ => { ver hiç; } }
+}
+işlev main() -> tam32 {
+    eşleş bul(Durum::Açık(6)) { değer(n) => { yazdir_tam(n); } hiç => { ver 1; } }
+    ver 0;
+}
+```
+```cikti
+6
+```
+
+<!-- ret M001 satir=2 -->
+```kemgu
+işlev al(x: sonuç<tam32, metin>) -> tam32 {
+    eşleş x { tamam(n) => { ver n; } }
+}
+```
+
+<a id="dt-tip-008"></a>
+
+### DT-TIP-008 Vektörler
+
+Bir `vektör<T,N>` eş tipte N şerit taşır. T tamsayı, kayan
+nokta ya da mantıksal olabilir. N yalnız 2, 4, 8, 16, 32 veya 64 olur.
+Doldurma aynı değeri tüm şeritlere yayar. Şeritler sıfırdan sayılır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(3);
+    yazdir_tam(vektor_eleman(v, 1));
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<!-- ret V002 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 3> = vektor_doldur(3);
+    ver 0;
+}
+```
+
+<a id="dt-tip-009"></a>
+
+### DT-TIP-009 Tip eşitliği
+
+Aynı genişlikteki işaretli ve işaretsiz tipler farklıdır. İki somut yapı tipinde
+ad ve tip argümanları karşılaştırılır. Dizide öğe, başvuruda hedef ve
+değişebilirlik, işlevde parametre sırası ve dönüş tipi eşleşir. Sarıcı
+tipler iç tiplerine, vektör ayrıca şerit sayısına bakar. Tip parametresi
+somutlaşana kadar bazı karşılaştırmalar ertelenir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev arti(n: tam32) -> tam32 { ver n + 1; }
+işlev main() -> tam32 {
+    değişken f: işlev(tam32) -> tam32 = arti;
+    yazdir_tam(f(3));
+    ver 0;
+}
+```
+```cikti
+4
+```
+
+<!-- ret T001 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x: tam32 = 2;
+    değişken y: dtam32 = x;
+    ver 0;
+}
+```
+
+<a id="dt-tip-010"></a>
+
+### DT-TIP-010 Özellik sınırı
+
+Bir özellik sınırı, yalnız aynı adlı bir yöntem bulunmasıyla
+sağlanmaz. Somut tip için ilgili `uygula` kaydı gerekir. Eksik kayıt
+T030, bilinmeyen özellik T031 verir.
+
+<!-- kos cikis=0 -->
+```kemgu
+özellik Boy {}
+yapı K { n: tam32; }
+uygula Boy için K {}
+işlev aynı<T: Boy>(a: T) -> T { ver a; }
+işlev main() -> tam32 {
+    değişken k: K = K { n: 8 };
+    yazdir_tam(aynı(k).n);
+    ver 0;
+}
+```
+```cikti
+8
+```
+
+<!-- ret T030 satir=4 -->
+```kemgu
+özellik Boy {}
+yapı K { n: tam32; }
+yapı Kap<T: Boy> { iç: T; }
+işlev oku(k: Kap<K>) {}
+```
+
+<a id="dt-tip-011"></a>
+
+### DT-TIP-011 Varyant yükü
+
+Varyant adından sonra yükler bildirim sırasıyla gelir.
+Çağrıdaki öğe sayısı ve tipleri bildirimi karşılar. Yük taşımayan
+varyant tek başına kullanılabilir.
+
+<!-- kos cikis=0 -->
+```kemgu
+çeşit Yön { Dur, Git(tam32) }
+işlev main() -> tam32 {
+    değişken y: Yön = Yön::Git(4);
+    eşleş y { Yön::Git(n) => { yazdir_tam(n); } Yön::Dur => { ver 1; } }
+    ver 0;
+}
+```
+```cikti
+4
+```
+
+<!-- ret M004 satir=3 -->
+```kemgu
+çeşit Yön { Dur, Git(tam32) }
+işlev main() -> tam32 {
+    değişken y: Yön = Yön::Git("dört");
+    ver 0;
+}
+```
+
+## Adlar ve modüller
+
+<a id="dt-mod-001"></a>
+
+### DT-MOD-001 Ad çözümü ve gölgeleme
+
+Önce en iç kapsam aranır. Aynı blokta iki yerel bildirim
+çakışır. İç blok dış adı gölgeleyebilir. İşlev çağrısı daha sonra
+tanımlanan işlevi de bulur. Bir dosya modülü, çağıranın özel adlarını
+miras almaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = 1;
+    { değişken n = 4; göster(n); }
+    göster(n);
+    ver 0;
+}
+işlev göster(n: tam32) { yazdir_tam(n); }
+```
+```cikti
+4
+1
+```
+
+<!-- ret T024 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x = 1;
+    değişken x = 2;
+    ver 0;
+}
+```
+
+<a id="dt-mod-002"></a>
+
+### DT-MOD-002 Modül yolları ve görünürlük
+
+Yol parçalarını `::` ayırır. `kullan` dosya modülünü yükler.
+`olarak` takma ad verir. `::{a,b}` seçili adları, `::*` açık üyeleri
+getirir. Belirsiz adı modül yoluyla belirtmek gerekir. Dosya üyeleri
+varsayılan olarak özeldir. `genel` üyeyi açar. `genel kullan` yeniden
+yayımlar. `opak` yapıda alan görünürlüğü ayrıca denetlenir.
+`dışa` üst öğe sarmalayıcısıdır.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::temel::karsilastir olarak sıra;
+işlev main() -> tam32 {
+    yazdir_tam(sıra::en_kucuk_uc(8, 3, 7));
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<!-- ret T040 satir=1 -->
+```kemgu
+kullan tanimsiz_dil_modulu;
+işlev main() -> tam32 { ver 0; }
+```
+
+<a id="dt-mod-003"></a>
+
+### DT-MOD-003 Dosya sınırında erişim
+
+Seçili alımda ad doğrudan çağrılabilir. Modülün kendi içinde
+kullanılan özel işlev, nitelikli çağrıda da dışarıya kapalıdır.
+`genel kullan` için seçili liste veya yıldız gerekir.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::temel::karsilastir::{en_buyuk_uc};
+işlev main() -> tam32 { yazdir_tam(en_buyuk_uc(1, 9, 3)); ver 0; }
+```
+```cikti
+9
+```
+
+<!-- ret T041 satir=4 -->
+```kemgu
+kullan stdlib::temel::karsilastir olarak s;
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1];
+    ver s::dizi_uzunluk(d);
+}
+```
+
+## Bellek ve değerler
+
+<a id="dt-bel-001"></a>
+
+### DT-BEL-001 Değer, başvuru ve bölge
+
+Skaler argüman değeri kopyalar. `&T` okuma, `&değişken T`
+değiştirme için aynı yere başvurur. `*` başvuruyu açar. Dinamik dizi
+başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
+birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
+yaşamalıdır. Yerel hücrenin adresi döndürülemez. Bölge ataması ve
+gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
+`bölge` ayrılmış bir sözcüktür.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev ekle(d: &değişken Dizi<tam32>, x: tam32) { dizi_ekle(d, x); }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [3];
+    ekle(&değişken d, 6);
+    yazdir_tam(dizi_al(d, 1));
+    ver 0;
+}
+```
+```cikti
+6
+```
+
+<!-- ret G006 satir=3 -->
+```kemgu
+işlev yerel() -> &tam32 {
+    değişken n = 3;
+    ver &n;
+}
+```
+
+<a id="dt-bel-002"></a>
+
+### DT-BEL-002 Tek kullanımlık değerler
+
+Bir lineer bağlama her çıkış yolunda bir kez tüketilir.
+`kullan` iç değeri alır. `imha` değeri bırakır. Taşıma eski adı
+geçersiz kılar. Dış bağlama döngü içinde tüketilemez. `yapı tekkez`
+yapının kendisini lineer yapar.
+Lineer öğe diziye konamaz. Lineer alan için `yapı tekkez` gerekir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    // Bileti yalnız bir yol kullanabilir.
+    değişken b: tekkez<tam32> = tekkez_olustur(5);
+    yazdir_tam(kullan(b));
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<!-- ret L002 satir=5 -->
+```kemgu
+işlev main() -> tam32 {
+    // İkinci tüketimin reddini sınar.
+    değişken b: tekkez<tam32> = tekkez_olustur(5);
+    imha(b);
+    imha(b);
+    ver 0;
+}
+```
+
+<a id="dt-bel-003"></a>
+
+### DT-BEL-003 Yetki ve bölge tahsisi
+
+Yetki kaynak türünü taşır ve lineerdir. Kaynak numarası sabittir.
+1 Dosya, 2 Soket, 3 Bellek, 4 Donanim, 5 OTP_Anahtar ve 6 MMIO
+kaynağını gösterir. İkinci argüman izin bitlerini taşır. Ödünç alınan yetki
+kaçamaz veya tüketilemez. `delege(y, izin)` alt yetki verir.
+`geri_al(y)` yetkiyi tüketir. `bölge_al` bellek yetkisi, öğe sayısı ve beklenen
+ham işaretçi tipi ister.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    // Geçici bellek tahsisi için izin al.
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken p: *tam32 = bölge_al(y, 1);
+    güvensiz { p[0] = 9; yazdir_tam(p[0]); }
+    geri_al(y);
+    ver 0;
+}
+```
+```cikti
+9
+```
+
+<!-- ret CP005 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    // Kapsam sonunda açık kalan izni sınar.
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    ver 0;
+}
+```
+
+<a id="dt-bel-004"></a>
+
+### DT-BEL-004 Güvensiz işlemler ve küresel durum
+
+Ham `*T` işaretçisini açmak, başvurudan ham işaretçiye veya
+tamsayı ile işaretçi arasında dönüşüm yapmak, `satıriçi_asm` kullanmak
+ve küresel değişkene erişmek `güvensiz` blok gerektirir. Adresin ömrü,
+hizası ve erişim sınırı çağıranın sorumluluğundadır. Küresel değişken
+skaler veya ham işaretçi taşır. Başlangıcı sabit literal olmalıdır.
+`çıplak` işlevin çağrıları çıplak veya dış işlevlerle sınırlıdır.
+
+<!-- kos cikis=0 -->
+```kemgu
+küresel değişken sayac: tam32 = 2;
+işlev main() -> tam32 {
+    güvensiz { sayac = sayac + 1; yazdir_tam(sayac); }
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<!-- ret E010 satir=2 -->
+```kemgu
+küresel değişken sayac: tam32 = 2;
+işlev main() -> tam32 { ver sayac; }
+```
+
+<a id="dt-bel-005"></a>
+
+### DT-BEL-005 Yığın ve dinamik dizi
+
+Yığın dizisinden indisle okuma yapılabilir. Başlığı parametre
+olarak alan işleve geçirilecek dizi `Dizi<T>` olarak bildirilir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev ilk(d: Dizi<tam32>) -> tam32 { ver d[0]; }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [7, 2];
+    yazdir_tam(ilk(d));
+    ver 0;
+}
+```
+```cikti
+7
+```
+
+<!-- ret G003 satir=4 -->
+```kemgu
+işlev ilk(d: Dizi<tam32>) -> tam32 { ver d[0]; }
+işlev main() -> tam32 {
+    değişken d = [7, 2];
+    ver ilk(d);
+}
+```
+
+<a id="dt-bel-006"></a>
+
+### DT-BEL-006 Tüketim yolları
+
+Her çıkış yolunda tüketilmesi gereken bir değer bırakılamaz.
+Bir dalda iptal, diğerinde açma da bu şartı sağlar.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev bitir(iptal: mantıksal) {
+    // İki çıkış yolundan yalnız biri bileti tüketir.
+    değişken b: tekkez<tam32> = tekkez_olustur(7);
+    eğer iptal { imha(b); } değilse { yazdir_tam(kullan(b)); }
+}
+işlev main() -> tam32 { bitir(doğru); bitir(yanlış); ver 0; }
+```
+```cikti
+7
+```
+
+<!-- ret L001 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    // Sızıntı tanısını göstermek için açık bırakılır.
+    değişken b: tekkez<tam32> = tekkez_olustur(7);
+    ver 0;
+}
+```
+
+<a id="dt-bel-007"></a>
+
+### DT-BEL-007 Ham adres okuma
+
+Bir yerelin adresi, ömrü boyunca aynı tip üzerinden
+`güvensiz` içinde okunabilir. Ham adresi bu blok dışında açmak
+G001 verir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = 7;
+    güvensiz {
+        değişken p = (&n) olarak *tam32;
+        yazdir_tam(*p);
+    }
+    ver 0;
+}
+```
+```cikti
+7
+```
+
+<!-- ret G001 satir=1 -->
+```kemgu
+işlev oku(p: *tam32) -> tam32 { ver *p; }
+```
+
+## Eşzamanlılık ve zaman
+
+<a id="dt-es-001"></a>
+
+### DT-ES-001 Görev ve kanal
+
+Başlatma sonucu başarıda bir görev, hatada metin taşır.
+Birleştirme görevin bitmesini bekler. Sayılar kopyalanır. Yakalanan
+değişebilir dizi taşınır. Görev kapanışı başvuru yakalayamaz.
+Gönderilen değişebilir dizi de gönderenden taşınır.
+Kanal paylaşılan bir kuyruğa erişir. Gönderme yer, alma öğe bekler.
+Yönlü uçların sınırları DT-ES-004’te açıklanır.
+Görev sonucu ve kanal öğesi olarak kayan nokta desteklenmez.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev ilet(k: kanal<tam32>) -> tam32 { kanal_gönder(k, 9); ver 0; }
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    eşleş görev_başlat(|| ilet(k)) {
+        tamam(g) => { yazdir_tam(kanal_al(k)); ver görev_birleştir(g); }
+        hata(e) => { ver 1; }
+    }
+}
+```
+```cikti
+9
+```
+
+<!-- ret DRF006 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken k: kanal<kesirli32> = kanal_oluştur(1);
+    ver 0;
+}
+```
+
+<a id="dt-es-002"></a>
+
+### DT-ES-002 Sabit süre
+
+Sarıcı tamsayı ve mantıksal işlemlerde etiketi taşır.
+Etiketli değer doğrudan dal koşulu, dizi indisi veya kaydırma miktarı
+olamaz. Bölme ve kalan yasaktır. Normal değeri açıkça `ifşa` ile al.
+Bu kurallar kaynak düzeyinde denetlenir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: sabitsüre<tam32> = sabitsüre_olustur(4);
+    yazdir_tam(ifşa(n + n));
+    ver 0;
+}
+```
+```cikti
+8
+```
+
+<!-- ret CT004 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: sabitsüre<tam32> = sabitsüre_olustur(4);
+    değişken x = n / n;
+    ver 0;
+}
+```
+
+<a id="dt-es-003"></a>
+
+### DT-ES-003 Gerçek zaman
+
+Niteleyici işlevin en kötü durum maliyetinin hesaplanmasını
+ister. Dinamik tahsis, döngü, özyineleme ve sıradan işlev çağrısı
+reddedilir. İç assembly için çevrim maliyeti gerekir. Hesap hedefe
+bağlıdır. Bir işlemcide geçen duvar saatini belirtmez.
+
+<!-- kos cikis=0 -->
+```kemgu
+gerçekzamanlı işlev artır(n: tam32) -> tam32 { ver n + 1; }
+işlev main() -> tam32 { yazdir_tam(artır(2)); ver 0; }
+```
+```cikti
+3
+```
+
+<!-- ret RT002 satir=2 -->
+```kemgu
+gerçekzamanlı işlev say() -> tam32 {
+    iken doğru { ver 1; }
+    ver 0;
+}
+```
+
+<a id="dt-es-004"></a>
+
+### DT-ES-004 Kanal yönü
+
+Kanal uçları `gönderen(k)` ve `alan(k)` çağrılarıyla seçilir.
+Kanal doğrudan uç tipindeki parametreye uydurulmaz. C, alıcıdan
+gönderimi DRF007 ile reddeder. İşlev parametrelerinde iki denetleyici
+ayrışabilir (C81-007).
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    değişken g: gönderen<tam32> = gönderen(k);
+    değişken a: alan<tam32> = alan(k);
+    kanal_gönder(g, 5);
+    yazdir_tam(kanal_al(a));
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<!-- ret DRF007 satir=4 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    değişken a: alan<tam32> = alan(k);
+    kanal_gönder(a, 5);
+    ver 0;
+}
+```
+
+<a id="dt-es-005"></a>
+
+### DT-ES-005 Etiketli karşılaştırma
+
+Etiketli tamsayıları karşılaştırma etiketli bir mantıksal
+sonuç verir. Açıklanmamış sonucu `eğer` koşulu kullanamaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x: sabitsüre<tam32> = sabitsüre_olustur(4);
+    eğer ifşa(x == x) { yazdir_tam(1); }
+    ver 0;
+}
+```
+```cikti
+1
+```
+
+<!-- ret CT001 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x: sabitsüre<tam32> = sabitsüre_olustur(4);
+    eğer x == x { ver 1; }
+    ver 0;
+}
+```
+
+<a id="dt-es-006"></a>
+
+### DT-ES-006 Çağrı zinciri
+
+Gerçek zaman koşulu çağrılan işleve de taşınır.
+Döngüsüz bir yardımcı bile sıradan işlev olarak bildirilirse RT004
+verilir.
+
+<!-- kos cikis=0 -->
+```kemgu
+gerçekzamanlı işlev bir_ekle(x: tam32) -> tam32 { ver x + 1; }
+gerçekzamanlı işlev iki_ekle(x: tam32) -> tam32 { ver bir_ekle(bir_ekle(x)); }
+işlev main() -> tam32 { yazdir_tam(iki_ekle(7)); ver 0; }
+```
+```cikti
+9
+```
+
+<!-- ret RT004 satir=2 -->
+```kemgu
+işlev al() -> tam32 { ver 1; }
+gerçekzamanlı işlev çağır() -> tam32 { ver al(); }
+```
+
+## Çalışma zamanı
+
+<a id="dt-cal-001"></a>
+
+### DT-CAL-001 Aritmetik ve sonlanma
+
+Tamsayı toplama, çıkarma ve çarpma genişlikte sarar.
+Temsil edilebilen işaretli bölüm sıfıra doğru kesilir. Kalan bölünenin işaretini izler.
+Tamsayı bölme ve kalanda sıfır bölen paniğe yol açar. Kaydırma
+miktarı sıfırdan küçük veya bit genişliğine eşit ya da büyükse panik
+oluşur. Bit işleçleri tamsayı ister. `main` sonucu konak çıkış kodudur.
+Sıfır başarıyı bildirir.
+
+<!-- kos cikis=7 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: tam8 = 127;
+    yazdir_tam((n + 1) olarak tam32);
+    yazdir_tam(-7 / 2);
+    yazdir_tam(-7 % 2);
+    yazdir_tam(1 << 3);
+    ver 7;
+}
+```
+```cikti
+-128
+-3
+-1
+8
+```
+
+<!-- ret T028 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = 2.0 << 1;
+    ver 0;
+}
+```
+
+<a id="dt-cal-002"></a>
+
+### DT-CAL-002 Sınırlar ve panik
+
+Dizide geçerli indisler sıfır ile uzunluğun bir eksiği
+arasındadır. İndis tamsayı olmalıdır. Denetimli erişimde sınır
+aşılırsa yürütme durur. Güvensiz blokta yığın denetimine güvenilmez.
+[Panik tablosu](panik.md) konak ve yalın makine davranışını ayırır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [6, 8];
+    yazdir_tam(d[0]);
+    yazdir_tam(d[1]);
+    ver 0;
+}
+```
+```cikti
+6
+8
+```
+
+<!-- ret T005 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [6, 8];
+    yazdir_tam(d[doğru]);
+    ver 0;
+}
+```
+
+## Yerleşikler ve tanılar
+
+<a id="dt-yer-001"></a>
+
+### DT-YER-001 Yerleşik adlar
+
+[İmza dizini](yerlesik.md) normal işlevlerle ayrılmış işlemleri
+ayırır. Sembol tablosundaki işlevler dış kapsamda bulunur. Ayrılmış
+işlem adını işlev olarak yeniden tanımlamak veya aynı adlı yereli
+çağırarak gölgelemek yasaktır. [Tanı dizini](tani.md) iki derleyicinin
+iletilerini ilgili kurala bağlar. `--check` başarıda 0, kaynak hatasında
+1 döner. `--checkdump` çıktısı kod, satır ve sütun verir.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = dizi_olustur(2);
+    dizi_ekle(d, 8);
+    yazdir_tam(dizi_boyut(d));
+    ver 0;
+}
+```
+```cikti
+1
+```
+
+<!-- ret T024 satir=1 -->
+```kemgu
+işlev dizi_al() -> tam32 { ver 1; }
+işlev main() -> tam32 { ver 0; }
+```
+
+<a id="dt-yer-002"></a>
+
+### DT-YER-002 Normal işlev imzaları
+
+Normal yerleşiklerde argüman sayısı ve tipler kayıtlı imzaya
+uyar. `metin_uzunluk` sonlandırıcıdan önceki
+bayt sayısını döndürür.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(metin_uzunluk("ağ"));
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<!-- ret T010 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(metin_uzunluk());
+    ver 0;
+}
+```
+
+<a id="kararlar"></a>
+
+## Açık dil kararları
+
+Karar yetkisi dil sahibindedir. Öneriler ortak davranışın parçası değildir.
+
+| Konu | Seçenekler | Öneri |
+|---|---|---|
+| Karakter değeri (C81-003) | İlk baytı korumak veya Unicode kod noktasını esas almak | Çok baytlı karakteri karar verilene kadar uyumluluk sözünün dışında tutmak |
+| Türkçe simge adları (C81-004) | Ortak çalışan yerleri sınırlandırmak veya bütün konumlarda aynı kodlamayı beklemek | Ad kodlaması eşitlenene kadar küresel ad ve işlev değerini ayrıca izlemek |
+| Tanı ve panik (C81-005, C81-006) | Birebir metin veya kod ve hata sınıfı | Kodu ve hata sınıfını belgelemek, ileti değişikliğine izin vermek |
+| Kanal uçları (C81-007) | İşlev girişinde de yerel yön denetimini uygulamak veya ayrışan biçimi dışarıda tutmak | Ortak kabul kanıtlanana kadar parametre durumunu kapsam dışında tutmak |
+| Sabite atama (C81-008) | Tanıyla ret veya atamayı etkisiz sayma | Sessiz etkisiz atamayı söz kapsamına almamak |
+| Kaynak sınırları (C81-009) | BOM ve kapanmamış yorumu kabul etmek veya tanıyla reddetmek | Ortak yazımda BOM kullanmamak ve yorumları kapatmak |
+| İşaretli en küçük değer bölü −1 | Taşmayı sarma veya panik olarak tanımlamak | Hedefler arası karar verilene kadar sonucu taşınabilir saymamak |
+| D8e | Dinamik çağrıyı dondurmak veya sonraya bırakmak | H2 hedefi uyarınca 1.0 dışında tutmak |
+
+[Ölçümler ve en küçük örnekler](../../docs/drivers/codex81_bulgular.md)
+
+<a id="uyumluluk"></a>
+
+## 1.x uyumluluk sözü taslağı
+
+1.0 kurallarına uygun kaynak aynı hedefte ve aynı belgelenmiş bağımlılıklarla
+1.x derleyicisinde de derlenir. Mevcut geçerli programlarda tanımlı
+sonuçlar ve yan etkiler korunur. Buna ad çözümü, tamsayı genişlikleri,
+dizi sınırları, taşıma kuralları ve belgelenmiş yerleşik çağrılar dahildir.
+Yeni uyarı başarıyı hataya çevirmemelidir.
+
+Söz kaynak uyumluluğunu kapsar. İkili yerleşim, nesne dosyası, LLVM
+metni, adresler, zamanlama, görevlerin sıra seçimi, tanı cümleleri,
+optimizasyon ve hedefe bağlı assembly taşınabilirliği kapsam dışındadır.
+Güvensiz işlemin geçersiz adresle sonucu, kaynak tükenmesi ve
+[açık kararlardaki](#kararlar) ayrışmalar için garanti verilmez.
+Bu taslak dil sahibinin onayını bekler.
+
+## Örnekleri yeniden çalıştırma
+
+Depo kökünde `make calistir_dil_tanimi` çalıştırılır. Her örnek ayrı
+bir geçici dizinde denenir. Olumlu örnekler tip denetiminden geçer,
+LLVM çıktısı Clang ile bağlanır ve program çalıştırılır. Çıktı ile
+çıkış kodu birlikte karşılaştırılır. Olumsuz örneklerde insanın
+okuyacağı tanı başlığı, ret kodu ve dökümdeki kod ile satır denetlenir.
+
+Bir kural eklerken küçük harfli çapayı ve aynı kimlikteki başlığı
+birlikte yazın. Çalışan bloktan önce `<!-- kos cikis=0 -->`, reddedilen
+bloktan önce örneğin `<!-- ret T001 satir=2 -->` bulunur. Çalışan
+bloğun hemen arkasında `cikti` bloğu gelir. Her iki örnek de zorunludur.
+İstisna listesi yoktur. Kaynak tabloları değiştiğinde
+`python3 -B -X utf8 tools/belge/dil_uret.py --yaz` ile ekleri yenileyin.

@@ -1,0 +1,1 @@
+yapı Kutu { deger: tam32; } işlev paylaş(k: &değişken Kutu) -> &Kutu { ver dondur(k); } işlev main() -> tam32 { değişken k: Kutu = Kutu { deger: 42 }; değişken r: &Kutu = paylaş(&değişken k); ver r.deger; }

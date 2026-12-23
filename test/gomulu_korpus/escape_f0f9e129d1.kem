@@ -1,0 +1,1 @@
+işlev f() -> Dizi<tam32> { için i : [1, 2] { ver [9, 9]; } ver [0]; }

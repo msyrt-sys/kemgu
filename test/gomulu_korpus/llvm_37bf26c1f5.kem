@@ -1,0 +1,1 @@
+işlev main() -> tam32 { güvensiz { değişken p: metin = bellek_al(100); bellek_serbest(p); } ver 42; }

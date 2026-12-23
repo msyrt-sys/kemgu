@@ -1,0 +1,1 @@
+yapı Kutu { v: tam32; } işlev main() -> tam32 { değişken k = Kutu { v: 100 }; ver k.v - 58; }

@@ -130,7 +130,7 @@ orq %rdx,%rax"#
 }
 
 yapı MasaDosyaSurukle { kimlik: tam32; x: tam32; y: tam32; yol: metin; bolge: tam64; }
-yapı MasaDosyaGirdi { ad: metin; dizin: mantıksal; cop_yuva: metin; kip: tam32; }
+yapı MasaDosyaGirdi { ad: metin; dizin: mantıksal; cop_yuva: metin; kip: tam32; doluluk: tam64; }
 yapı MasaDosya {
     yol: metin; girdiler: Dizi<MasaDosyaGirdi>; bolumler: Dizi<MasaDosyaGirdi>;
     girdi_bolge: tam64; bolum_bolge: tam64;
@@ -3241,7 +3241,7 @@ işlev dosya_liste_uzantili(yol: metin,is: tam64,uzanti: metin) -> seçimlik<Diz
                     eğer metin_uzunluk(uzanti)==0 veya (değil diz ve belge_uzanti(ad,uzanti)) {
                         değişken kip: tam32=-1;
                         eğer izin { kip=sis_dosya_kipi(dosya_yol(yol,ad)) olarak tam32; }
-                        dizi_ekle(xs,MasaDosyaGirdi {ad:ad,dizin:diz,cop_yuva:"",kip:kip});
+                        dizi_ekle(xs,MasaDosyaGirdi {ad:ad,dizin:diz,cop_yuva:"",kip:kip,doluluk:-2});
                     }
                 }
                 bas=i+1;
@@ -3284,6 +3284,7 @@ işlev dosya_ac(d: &değişken MasaDosya, yol: metin, is: tam64) {
             güvensiz { eğer d.girdi_bolge!=0 { kdl_bolge_serbest(d.girdi_bolge olarak *tam8); } }
             d.girdi_bolge=a.bolge;
             d.yol=a.yol; d.girdiler=v; d.sec=-1; d.ust=0; d.tik=-1; d.ileti="";
+            dosya_doluluk_yenile(d,is);
         }
     }
 }
@@ -3523,7 +3524,7 @@ işlev dosya_cop_goster(d: &değişken MasaDosya,is: tam64) {
                     eğer metin_uzunluk(yol)>0 ve sis_bilgi(dosya_yol(yuva,"veri"),is)==0 {
                         değişken dizin: mantıksal=sis_alan(is,1)==1;
                         eğer dosya_cop_suresi_doldu(yuva,is,simdi) ve dosya_cop_kalici_sil(yuva,dizin,is)==0 { silindi=doğru; }
-                        değilse { dizi_ekle(d.girdiler,MasaDosyaGirdi {ad:dosya_cop_ad(yol),dizin:dizin,cop_yuva:yuva,kip:-1}); }
+                        değilse { dizi_ekle(d.girdiler,MasaDosyaGirdi {ad:dosya_cop_ad(yol),dizin:dizin,cop_yuva:yuva,kip:-1,doluluk:-2}); }
                     }
                 }
             }
@@ -5075,6 +5076,26 @@ işlev dosya_gorunur(t: &MasaTerminal) -> tam32 {
 işlev dosya_usb_mi(yol: metin) -> mantıksal {
     ver metin_uzunluk(yol)>12 ve kag_esit(metin_kes(yol,0,12),"/diskler/usb");
 }
+// Eski çekirdek yalnız ilk 216 baytı yazar. Yolu sakla, sadece etiketi değiştir.
+// -2 sıradan bağlama, -1 doğrulanmış KEMGU fakat boş küme sayısı belirsiz.
+işlev dosya_doluluk_yenile(d: &değişken MasaDosya,is: tam64) {
+    sis_bayt_koy(is+216,0);
+    eğer sis_sistem_olcum(is,472)!=0 { ver; }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(d.bolumler) {
+        değişken g: MasaDosyaGirdi=dizi_al(d.bolumler,i);
+        g.doluluk=0-2;
+        değişken p: tam64=is+216;
+        iken p<is+472 ve sis_bayt_al(p)!=0 {
+            eğer kag_esit(dosya_yol("/diskler",g.ad),sis_dize(p)) {
+                g.doluluk=sis_alan(p,3);
+            }
+            p=p+32;
+        }
+        dizi_yaz(d.bolumler,i,g);
+        i=i+1;
+    }
+}
 işlev dosya_bolumleri_yenile(d: &değişken MasaDosya,is: tam64) {
     değişken a: MasaDizinOkuma=dosya_dizin_bolgeli("/diskler",is,"");
     güvensiz { eğer d.bolum_bolge!=0 { kdl_bolge_serbest(d.bolum_bolge olarak *tam8); } }
@@ -5102,7 +5123,11 @@ işlev dosya_ciz_icerik(t: &değişken MasaTerminal) {
     dosya_satir(t,"[Kök]",0,1,10,TERM_ON,0x223249);
     değişken b: tam32=0;
     iken b<dizi_boyut(d.bolumler) ve b<satir-3 {
-        dosya_satir(t,dizi_al(d.bolumler,b).ad,0,b+2,10,TERM_ON,0x223249);
+        değişken g: MasaDosyaGirdi=dizi_al(d.bolumler,b);
+        değişken etiket: metin=g.ad;
+        eğer g.doluluk== -1 { etiket="KEMGU %?"; }
+        eğer g.doluluk>=0 { etiket=metin_birlestir("KEMGU %",tam_metin(g.doluluk)); }
+        dosya_satir(t,etiket,0,b+2,10,TERM_ON,0x223249);
         b=b+1;
     }
     değişken n: tam32=dosya_gorunur(t);
@@ -7699,6 +7724,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         değişken t: MasaTerminal=dizi_al(oturumlar,p.kimlik-1);
                         eğer t.tur==MENU_DOSYALAR {
                             dosya_bolumleri_yenile(&değişken t.dosya,is);
+                            dosya_doluluk_yenile(&değişken t.dosya,is);
                             eğer dosya_usb_mi(t.dosya.yol) ve sis_bilgi(t.dosya.yol,is)!=0 {
                                 dosya_ac(&değişken t.dosya,"/diskler",is);
                                 t.dosya.ileti="USB çıkarıldı";

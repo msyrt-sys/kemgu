@@ -1,0 +1,3 @@
+özellik Kontrol {
+  gerçekzamanlı işlev tik() -> tam32;
+}

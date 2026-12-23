@@ -36,10 +36,13 @@ def mbr_yaz(bolumler):
 
 def kos(w, durum, smp=1):
     aygit, klavye, ram, tablo = durum
-    birimler, nvme, sata = imajlar(w, {'merhaba.elf': (w/'kullanici/merhaba.elf').read_bytes()})
+    ic = aygit != 'usb'
+    birimler, nvme, sata = imajlar(w, {'merhaba.elf': (w/'kullanici/merhaba.elf').read_bytes()},
+                                  ic_acilis=ic and tablo == 'gpt')
     esp, veri = birimler
     if tablo == 'mbr':
         mbr_yaz(birimler)
+        mbr_oz = sha(esp.disk)
     ilk = {p: sha(p) for p in (nvme.disk, sata.disk)}
     esp_oz = sha256(esp.read()).digest()
     ad = aygit+'0p2'
@@ -49,15 +52,26 @@ def kos(w, durum, smp=1):
         c = SurecConsole(w, q, p, seri, disk={'usb':'USB', 'nvme':'NVMe', 'sata':'AHCI'}[aygit])
         assert len(q.call('query-cpus-fast')) == smp
         assert q.call('query-memory-size-summary')['base-memory'] == {'256M':256, '1G':1024, '4G':4096}[ram]*2**20
-        c.run('bagla --yazilabilir '+ad)
-        c.run(f'yaz {yol}/matris.txt {metin}')
-        c.run('cat '+yol+'/matris.txt', (metin+'\n').encode())
+        if ic and tablo == 'mbr':
+            surucu = 'nvme0' if aygit == 'nvme' else 'ahci0'
+            c.run('bagla --yazilabilir '+ad,
+                  f'BOLUM RET {surucu} lba={veri.start+6} adet=1\nHATA ic disk salt okunur\n'.encode())
+            c.run(f'yaz {yol}/matris.txt {metin}', b'HATA bolum salt okunur\n')
+            hedef = '/ram'
+        else:
+            c.run('bagla --yazilabilir '+ad)
+            hedef = yol
+        c.run(f'yaz {hedef}/matris.txt {metin}')
+        c.run('cat '+hedef+'/matris.txt', (metin+'\n').encode())
         exe = yol+'/bin/merhaba.elf'
         c.run('calistir '+exe, (exe+'\n[merhaba.elf pid=1 cikis=1]\n').encode())
         c.shutdown()
     for part in (esp, veri):
         fsck(w, part, f'matris-{part.no}')
-    assert Fat(veri.read()).get('/matris.txt') == metin.encode()
+    if ic and tablo == 'mbr':
+        assert sha(esp.disk) == mbr_oz
+    else:
+        assert Fat(veri.read()).get('/matris.txt') == metin.encode()
     assert sha256(esp.read()).digest() == esp_oz and all(sha(p) == h for p, h in ilk.items())
 
 

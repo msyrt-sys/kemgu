@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken d: Dizi<tam64> = [100, 200, 300]; ver dizi_boyut(d); }

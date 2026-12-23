@@ -78,7 +78,7 @@ fi
 # $1=driver  $2=etiket-öneki
 byte_modlari() {
     local drv="$1" pre="$2" pass fail x mod oracle korpus
-    for spec in "--token --token test/lex_korpus" "--parse --ast test/parse_korpus" "--check --checkdump test/check_korpus"; do
+    for spec in "--token --token test/lex_korpus" "--parse --ast test/parse_korpus" "--checkdump --checkdump test/check_korpus"; do
         set -- $spec; mod="$1"; oracle="$2"; korpus="$3"
         pass=0; fail=0
         for x in "$korpus"/*.kem; do

@@ -1,0 +1,4 @@
+yapı K { a: tam32; }
+gerçekzamanlı işlev f(x: K) -> tam32 {
+    ver x.a;
+}

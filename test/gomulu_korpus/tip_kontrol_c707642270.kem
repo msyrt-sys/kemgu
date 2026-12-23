@@ -1,0 +1,1 @@
+işlev main() -> tam32 { değişken d: Dizi<tam32> = dizi_olustur(4); dizi_ekle(d, "hata"); ver 0; }

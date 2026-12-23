@@ -76,7 +76,7 @@ def deney(w, c):
             ara = StringIO()
             with patch.object(s, 'komut', kes):
                 assert kos(s, a, cikti=ara) == 3
-            assert ara.getvalue().splitlines()[-1] == 'Genel | ÖLÇÜLMEDİ | 12 ölçülmedi'
+            assert ara.getvalue().splitlines()[-1] == 'Genel | ÖLÇÜLMEDİ | 13 ölçülmedi'
             once = json.loads(a.durum.read_text(encoding='utf-8'))['sonuc']
             assert once['RAM diski'][0] == GECTI and 'DHCP' not in once, once
             a.surdur = True
@@ -84,7 +84,7 @@ def deney(w, c):
             durum = json.loads(a.durum.read_text(encoding='utf-8'))['sonuc']
             assert once.items() <= durum.items()
             assert rc == 2 and set(durum) == set(SATIR), durum
-            assert [durum[ad][0] for ad in SATIR] == [GECTI]+[YOK]*4+[GECTI]*9, durum
+            assert [durum[ad][0] for ad in SATIR] == [GECTI]+[YOK]*4+[GECTI]*9+[YOK], durum
             assert sunucu.sorgular == [CACHE]
             bloklar = q.call('query-blockstats')
             for ad in ('n', 'u'):

@@ -1,0 +1,5 @@
+{
+  "adimlar": [
+    {"gonder": [{"jsonrpc": "2.0", "method": "exit", "params": {}}], "bekle": []}
+  ],
+  "rc": 1, "hata": ""}

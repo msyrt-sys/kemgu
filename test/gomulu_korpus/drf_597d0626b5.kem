@@ -1,0 +1,5 @@
+işlev test(k: kanal<tekkez<tam32>>) {
+    değişken v = tekkez_olustur(7);
+    kanal_gönder(k, v);
+    imha(v);
+}

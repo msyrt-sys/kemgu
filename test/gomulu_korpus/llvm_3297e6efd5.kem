@@ -1,0 +1,9 @@
+çeşit Kutu<T> { Dolu(T), Bos }
+işlev yap() -> Kutu<tam64> { ver Kutu::Dolu(8589934592); }
+işlev main() -> tam32 {
+    eşleş yap() {
+        Kutu::Dolu(v) => { eğer v == 8589934592 { ver 42; } ver 1; }
+        Kutu::Bos => { ver 0; }
+    }
+    ver 0;
+}

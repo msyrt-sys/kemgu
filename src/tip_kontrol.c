@@ -1827,6 +1827,7 @@ typedef struct GenBaglamalar {
 static void gen_bagla(GenBaglamalar *gb, const char *ad, int ad_uz,
                        const TipBilgisi *concrete) {
     if (!gb || !ad || gb->sayi >= 16) return;
+    if (concrete && concrete->kategori == TIP_BILINMIYOR) return;   /* [D-1003] `sec(hic, 5)`: hic T'yi baglamaz */
     /* Var olan binding mi? — ilk gorulen kazanir */
     for (int i = 0; i < gb->sayi; i++) {
         if (gb->girisler[i].ad_uz == ad_uz &&
@@ -1896,6 +1897,28 @@ static void gen_unify(GenBaglamalar *gb, const TipBilgisi *param,
             gen_unify(gb, param->veri.islev.donus, arg->veri.islev.donus);
             break;
         }
+        /* [D-1003] Kullanici generic'i ve sarmalayicilar: `al<T>(k: Kutu<T>, x: T)` T'yi k'dan ogrenir. */
+        case TIP_YAPI:
+            if (param->veri.yapi.tip_arg_sayi == arg->veri.yapi.tip_arg_sayi &&
+                param->veri.yapi.ad_uzunluk == arg->veri.yapi.ad_uzunluk &&
+                memcmp(param->veri.yapi.ad, arg->veri.yapi.ad,
+                       (size_t)param->veri.yapi.ad_uzunluk) == 0) {
+                for (int i = 0; i < param->veri.yapi.tip_arg_sayi; i++)
+                    gen_unify(gb, param->veri.yapi.tip_arg[i], arg->veri.yapi.tip_arg[i]);
+            }
+            break;
+        case TIP_TEKKEZ:
+            gen_unify(gb, param->veri.tekkez.ic, arg->veri.tekkez.ic);
+            break;
+        case TIP_SABITSURE:
+            gen_unify(gb, param->veri.sabitsure.ic, arg->veri.sabitsure.ic);
+            break;
+        case TIP_GOREV:
+            gen_unify(gb, param->veri.gorev.ic, arg->veri.gorev.ic);
+            break;
+        case TIP_KANAL:
+            gen_unify(gb, param->veri.kanal.ic, arg->veri.kanal.ic);
+            break;
         default:
             break;
     }
@@ -1956,6 +1979,42 @@ static TipBilgisi *gen_substitue(TipKontrol *tk, const TipBilgisi *t,
             TipBilgisi *nd = gen_substitue(tk, t->veri.islev.donus, gb);
             if (!degisti && nd == t->veri.islev.donus) return (TipBilgisi *)t;
             return tip_olustur_islev(tk->arena, yeni_p, n, nd);
+        }
+        case TIP_YAPI: {   /* [D-1003] */
+            int n = t->veri.yapi.tip_arg_sayi;
+            if (n <= 0) return (TipBilgisi *)t;
+            TipBilgisi **yeni_a = (TipBilgisi **)arena_ayir(tk->arena,
+                sizeof(TipBilgisi *) * (size_t)n);
+            int degisti = 0;
+            for (int i = 0; i < n; i++) {
+                yeni_a[i] = gen_substitue(tk, t->veri.yapi.tip_arg[i], gb);
+                if (yeni_a[i] != t->veri.yapi.tip_arg[i]) degisti = 1;
+            }
+            if (!degisti) return (TipBilgisi *)t;
+            TipBilgisi *y = tip_olustur_basit(tk->arena, TIP_YAPI);
+            *y = *t;   /* lineerlik vb. alanlar aynen */
+            y->veri.yapi.tip_arg = yeni_a;
+            return y;
+        }
+        case TIP_TEKKEZ: {
+            TipBilgisi *ni = gen_substitue(tk, t->veri.tekkez.ic, gb);
+            return ni == t->veri.tekkez.ic ? (TipBilgisi *)t
+                : tip_olustur_tekkez(tk->arena, ni);
+        }
+        case TIP_SABITSURE: {
+            TipBilgisi *ni = gen_substitue(tk, t->veri.sabitsure.ic, gb);
+            return ni == t->veri.sabitsure.ic ? (TipBilgisi *)t
+                : tip_olustur_sabitsure(tk->arena, ni);
+        }
+        case TIP_GOREV: {
+            TipBilgisi *ni = gen_substitue(tk, t->veri.gorev.ic, gb);
+            return ni == t->veri.gorev.ic ? (TipBilgisi *)t
+                : tip_olustur_gorev(tk->arena, ni);
+        }
+        case TIP_KANAL: {
+            TipBilgisi *ni = gen_substitue(tk, t->veri.kanal.ic, gb);
+            return ni == t->veri.kanal.ic ? (TipBilgisi *)t
+                : tip_olustur_kanal_yon(tk->arena, ni, t->veri.kanal.yon);
         }
         default:
             return (TipBilgisi *)t;
@@ -3119,6 +3178,13 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                 tip_hata(tk, d, "T002", "tanimsiz sembol (modul adi deger degil)");
                 return t_hata(tk);
             }
+            /* [D-1000] Tip adi (yapi/cesit) da deger degildir: `ver N.x;`,
+             * `f(N)` denetimden geciyor, codegen "tanimsiz tanimlayici" ile
+             * dusuyordu. */
+            if (s->kategori == SEMBOL_YAPI) {
+                tip_hata(tk, d, "T002", "tanimsiz sembol (tip adi deger degil)");
+                return t_hata(tk);
+            }
             /* D-252: küresel değişken erişimi (okuma+yazma) YALNIZ güvensiz blokta
              * (Kırılmazlık: paylaşılan-mutable-durum = confinement'ın kaçındığı
              * aliasing → güvensize hapis). Safe .kem'de → E010. */
@@ -3803,12 +3869,22 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                     }
                     TipBilgisi *dt = tip_belirle(tk, d->veri.cagri.argumanlar[0]);
                     g003_yigin_dizi_kontrol(tk, d->veri.cagri.argumanlar[0]);   /* [D-750] */
+                    if (!dizi_arg_coz(dt) && dt->kategori != TIP_HATA) {   /* [D-1000] */
+                        tip_hata(tk, d->veri.cagri.argumanlar[0], "T001",
+                            "dizi_al ilk argumani Dizi<T> olmali");
+                    }
                     TipBilgisi *idx = tip_belirle_beklenen(tk,
                         d->veri.cagri.argumanlar[1],
                         tip_olustur_basit(tk->arena, TIP_TAM32));
                     if (!tip_tamsayi_mi(idx) && idx->kategori != TIP_HATA) {
                         tip_hata(tk, d->veri.cagri.argumanlar[1], "T028",
                             "dizi_al indeks tamsayi olmali");
+                    }
+                    if (tip_sabitsure_mi(idx)) {   /* [D-1002] `d[k]` ile ayni kural */
+                        tip_hata(tk, d->veri.cagri.argumanlar[1], "CT002",
+                            "sabitsure tipinde dizi indeksi yasak "
+                            "(cache-timing yan kanali — ifsa(idx) kullanin)");
+                        return t_hata(tk);
                     }
                     TipBilgisi *dz = dizi_arg_coz(dt);   /* &Dizi auto-deref */
                     if (dz) return dz->veri.dizi.eleman;
@@ -3838,6 +3914,12 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                     if (!tip_tamsayi_mi(idx) && idx->kategori != TIP_HATA) {
                         tip_hata(tk, d->veri.cagri.argumanlar[1], "T028",
                             "dizi_yaz indeks tamsayi olmali");
+                    }
+                    if (tip_sabitsure_mi(idx)) {   /* [D-1002] `d[k]` ile ayni kural */
+                        tip_hata(tk, d->veri.cagri.argumanlar[1], "CT002",
+                            "sabitsure tipinde dizi indeksi yasak "
+                            "(cache-timing yan kanali — ifsa(idx) kullanin)");
+                        return t_hata(tk);
                     }
                     TipBilgisi *bek = dz ? dz->veri.dizi.eleman : NULL;
                     TipBilgisi *et = tip_belirle_beklenen(tk,
@@ -4856,23 +4938,28 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                         Sembol g39_sem; memset(&g39_sem, 0, sizeof(g39_sem));
                         int g39 = metot_generic_kapsam_kur(tk, m, &g39_sem);
                         metot_ozgen_kapsam_kur(tk, m);   /* [D-904] */
-                        TipBilgisi **g42b_at = m->veri.islev.tip_param_sayi > 0 && beklenen_arg > 0
-                            ? (TipBilgisi **)arena_ayir_sifir(tk->arena, sizeof(TipBilgisi *) * (size_t)beklenen_arg)
-                            : NULL;
+                        int g42b = m->veri.islev.tip_param_sayi > 0;
+                        GenBaglamalar g42b_gb;
+                        g42b_gb.sayi = 0;
                         for (int i = 0; i < beklenen_arg; i++) {
                             const Dugum *p = m->veri.islev.parametreler[i + offset];
                             TipBilgisi *pt = ast_tip_to_bilgi(tk,
                                 p->veri.parametre.tip);
                             if (g39) pt = substitusyon(tk, pt, &g39_sem, nesne_tip);
-                            /* [D-904] metodun kendi tip parametresi (`u: U`): normal generic işlev çağrısı gibi her
-                             * argüman tipini kabul eder; tip dönüş çıkarsaması için saklanır. */
-                            if (g42b_at && pt && pt->kategori == TIP_GENERIC_PARAM) {
-                                g42b_at[i] = tip_belirle(tk, d->veri.cagri.argumanlar[i]);
-                                continue;
+                            /* [D-904] metodun kendi tip parametresi (`u: U`): normal generic işlev çağrısı gibi
+                             * argümandan bağlanır, dönüş çıkarsamasında kullanılır. [D-1003] aynı parametreyi
+                             * anan sonraki argüman ilkine uymak ZORUNDADIR (önceden her tip kabul ediliyordu:
+                             * `m("a", 1)` tamsayıyı metin işaretçisi diye okuyordu). */
+                            if (g42b && pt) {
+                                pt = gen_substitue(tk, pt, &g42b_gb);
+                                if (pt->kategori == TIP_GENERIC_PARAM) {
+                                    gen_unify(&g42b_gb, pt, tip_belirle(tk, d->veri.cagri.argumanlar[i]));
+                                    continue;
+                                }
                             }
                             TipBilgisi *at = tip_belirle_beklenen(tk,
                                 d->veri.cagri.argumanlar[i], pt);
-                            if (g42b_at) g42b_at[i] = at;
+                            if (g42b && pt) gen_unify(&g42b_gb, pt, at);
                             if (!tip_atanabilir(at, pt) &&   /* [D-935] */
                                 !tip_hata_icerir(at)) {   /* [D-791] D-789 kuralı */
                                 tip_hata(tk, d->veri.cagri.argumanlar[i],
@@ -4882,19 +4969,8 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                         if (m->veri.islev.donus_tipi) {
                             TipBilgisi *dt = ast_tip_to_bilgi(tk, m->veri.islev.donus_tipi);
                             if (g39) dt = substitusyon(tk, dt, &g39_sem, nesne_tip);
-                            /* [D-904] `-> U` (metodun kendi parametresi): çıplak `u: U` argümanının tipi. */
-                            if (g42b_at && dt && dt->kategori == TIP_GENERIC_PARAM) {
-                                for (int i = 0; i < beklenen_arg; i++) {
-                                    const Dugum *ptd = m->veri.islev.parametreler[i + offset]->veri.parametre.tip;
-                                    if (ptd && ptd->tip == DUGUM_TIP_BASIT && g42b_at[i] &&
-                                        ptd->veri.tip_basit.ad_uzunluk == dt->veri.generic_param.ad_uzunluk &&
-                                        memcmp(ptd->veri.tip_basit.ad, dt->veri.generic_param.ad,
-                                               (size_t)ptd->veri.tip_basit.ad_uzunluk) == 0) {
-                                        dt = g42b_at[i];
-                                        break;
-                                    }
-                                }
-                            }
+                            /* [D-904] `-> U` / `-> Dizi<U>` (metodun kendi parametresi): argümanlardan bağlanan tip. */
+                            if (g42b && dt) dt = gen_substitue(tk, dt, &g42b_gb);
                             tk->scope = g39_eski;
                             return dt;
                         }
@@ -5001,11 +5077,12 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                 if (!yetki_odunc_mi(param_tip) &&
                     yetki_kacis_kontrol(tk, d->veri.cagri.argumanlar[i], arg_tip))
                     continue;
+                /* [D-1003] Ciplak `x: T` de denetlenir: T'yi BASKA bir arguman
+                 * baglamis olabilir. Eskiden atlaniyordu: `iki<T>(a: T, b: T)`
+                 * icin `iki("a", 5)` kabul edilip 5'i metin isaretcisi diye
+                 * okuyan kod uretiliyordu (guvenli kodda SIGSEGV). */
                 if (param_tip->kategori == TIP_GENERIC_PARAM &&
-                    (!tf_islev || bek->kategori == TIP_HATA)) {
-                    /* Concrete'i gb'de tutuyoruz; bind onceden yapildi.
-                     * [D-711 turbofish] ACIK baglamada bek arguman tipinden
-                     * TURETILMEDI -> asagidaki T001 denetimi GEREKLI. */
+                    bek->kategori == TIP_HATA) {
                     continue;
                 }
                 /* Sabitsüre Spec V1 CT003: arg sabitsure<T> → param T leak.
@@ -5013,7 +5090,8 @@ TipBilgisi *tip_belirle(TipKontrol *tk, const Dugum *d) {
                 if (arg_tip->kategori != TIP_HATA &&
                     param_tip->kategori != TIP_HATA &&
                     ct003_leak_kontrol(tk, d->veri.cagri.argumanlar[i],
-                                        arg_tip, param_tip)) {
+                                        arg_tip, param_tip->kategori == TIP_GENERIC_PARAM
+                                                     ? bek : param_tip)) {
                     /* hata raporlandı */
                 } else if (!tip_atanabilir(arg_tip, bek) &&   /* [D-935] C31-001 */
                     !tip_hata_icerir(arg_tip)) {   /* [D-789] */
@@ -6682,6 +6760,60 @@ static void kullan_baglari_kur(TipKontrol *tk, const Dugum *program) {
     }
 }
 
+/* [D-1006] Desenin TURU eslesen degere uymali. `esles x { deger(y) => .. }`
+ * (x: tam32), `esles s { "a" => .. }` (s: secimlik) ve baska cesidin yolu
+ * iki derleyicide de sessizce geciyor, C codegen'i gecersiz IR uretiyordu. */
+static void desen_tur_denetle(TipKontrol *tk, const Dugum *desen,
+                              const TipBilgisi *t) {
+    if (!desen || !t) return;
+    if (t->kategori == TIP_REFERANS) t = t->veri.referans.hedef;
+    if (t && t->kategori == TIP_SABITSURE) t = t->veri.sabitsure.ic;
+    if (!t || t->kategori == TIP_HATA || t->kategori == TIP_BILINMIYOR ||
+        t->kategori == TIP_GENERIC_PARAM) return;
+    if (desen->tip == DUGUM_DESEN_LITERAL) {
+        const Dugum *l = desen->veri.desen_literal.deger;
+        if (!l) return;
+        int uygun = 1;
+        switch (l->tip) {
+            case DUGUM_TAM:       uygun = tip_tamsayi_mi(t); break;
+            case DUGUM_KESIRLI:   uygun = tip_kesirli_mi(t); break;
+            case DUGUM_METIN:     uygun = t->kategori == TIP_METIN; break;
+            case DUGUM_KARAKTER:  uygun = t->kategori == TIP_KARAKTER; break;
+            case DUGUM_MANTIKSAL: uygun = t->kategori == TIP_MANTIKSAL; break;
+            default: break;
+        }
+        if (!uygun)
+            tip_hata(tk, desen, "T001", "desen eslesen degerin tipiyle uyusmuyor");
+    } else if (desen->tip == DUGUM_DESEN_YAPICI) {
+        const char *ad = desen->veri.desen_yapici.ad;
+        int uz = desen->veri.desen_yapici.ad_uzunluk;
+        const TipBilgisi *ic = NULL;
+        if (uz == 6 && memcmp(ad, "de\xc4\x9f" "er", 6) == 0) {
+            if (t->kategori == TIP_SECIMLIK) ic = t->veri.secimlik.ic;
+        } else if (uz == 5 && memcmp(ad, "tamam", 5) == 0) {
+            if (t->kategori == TIP_SONUC) ic = t->veri.sonuc.deger;
+        } else if (uz == 4 && memcmp(ad, "hata", 4) == 0) {
+            if (t->kategori == TIP_SONUC) ic = t->veri.sonuc.hata;
+        }
+        if (!ic) {
+            tip_hata(tk, desen, "T001", "desen eslesen degerin tipiyle uyusmuyor");
+            return;
+        }
+        if (desen->veri.desen_yapici.sayi > 0)
+            desen_tur_denetle(tk, desen->veri.desen_yapici.alt_desenler[0], ic);
+    } else if (desen->tip == DUGUM_DESEN_YOL) {
+        const Dugum *cd = t->kategori == TIP_YAPI
+            ? cesit_ara(tk, t->veri.yapi.ad, t->veri.yapi.ad_uzunluk) : NULL;
+        const char *ca = desen->veri.desen_yol.cesit_ad;
+        int cu = desen->veri.desen_yol.cesit_uz;
+        if (!cd || !ca ||
+            ((cu != t->veri.yapi.ad_uzunluk ||
+              memcmp(ca, t->veri.yapi.ad, (size_t)cu) != 0) &&
+             cesit_ara(tk, ca, cu) != cd))
+            tip_hata(tk, desen, "T001", "desen eslesen degerin tipiyle uyusmuyor");
+    }
+}
+
 /* C2.7: eşleş kapsayıcılık (Maranget usefulness, flat + sonuç<_,çeşit> bir
  * seviye nesting). Kapalı tip (çeşit / seçimlik / sonuç) üzerinde eksik varyant
  * → M001. Top-level wildcard '_' veya binding catch-all → exhaustive. Açık
@@ -7222,6 +7354,7 @@ static void tip_kontrol_deyim(TipKontrol *tk, const Dugum *d) {
 
                 /* Desen tanimlayici/yapici icindeki adlari scope'a ekle */
                 const Dugum *desen = kol->veri.esles_kolu.desen;
+                desen_tur_denetle(tk, desen, dt);   /* [D-1006] */
                 if (desen) {
                     if (desen->tip == DUGUM_DESEN_YAPI) {
                         /* D-318: `YapiAdi { alan1, alan2 }` destructuring.
