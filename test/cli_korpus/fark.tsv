@@ -25,4 +25,3 @@ varsayilan	stdout	-	Varsayılan kip farklı: C --check, KEMGU --llvm. C emekli o
 stdin	stdout	-	Varsayılan kip farklı: C --check, KEMGU --llvm. C emekli olurken --check yapılacak.
 stdin_hata	stdout	17f2583862cbfec81e5560e6aca913dc7516a0985137091728788d63e6d1c34b	Tanı kodu, konum ve çıkış kodu aynı; ileti metni ve özet satırı farklı.
 argumansiz	stdout	-	Varsayılan kip farklı: C --check, KEMGU --llvm. C emekli olurken --check yapılacak.
-bom	stdout,stderr	71efaddaee07e2791f34343de03fb19b592a0306d95b827a69b9e5e9ab6778af	Ret ve çıkış kodu aynı; C sözcük tanısı (L005), KEMGU ayrıştırma tanısı (P001) verir.

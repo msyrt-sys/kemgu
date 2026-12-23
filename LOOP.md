@@ -5806,7 +5806,7 @@
   dolan soket QEMU'yu, o da istem yankısını yazan çekirdeği durduruyordu (KVM'de her koşuda). Düzeltildi.
 - G73: `calistir_x86_bolum_kesinti` KVM'de 83 sn, TCG'de 13 sn. Sebep ölçülmedi.
 - G74: `calistir_bm_x86_msi` KVM'de `kvm-ioapic` adını tanımıyor (G6 koşusunda düşer; TCG'de geçer).
-- 2026-12-23 D-NNN (numara merge'de): SÜRÜCÜ MK'LERİNDEKİ KAPILAR (D-985'in yan bulgusu; D-446 sınıfı). ÖLÇÜM: `03-surucu.mk`teki
+- 2026-12-23 D-1014: SÜRÜCÜ MK'LERİNDEKİ KAPILAR (D-985'in yan bulgusu; D-446 sınıfı). ÖLÇÜM: `03-surucu.mk`teki
   dokuz kapıdan yalnız `ps_qmp` test_tumu'dan koşuyordu; `tcp_coklu`, `dhcp_kira`, `http_kalici`, `usb_yuk`, `disk_dolu`,
   `seri_qmp`, `fsck_qmp`, `rota_qmp` HİÇ koşmuyordu (make veritabanı + `make -n test_tumu`, ikisi aynı sonuç). Kör nokta daha
   geniş: yalnız sürücü mk'lerinde tarifi olan 141 `calistir_*` hedefinin 140'ı kök takımdan ulaşılamıyordu.
@@ -5832,3 +5832,15 @@
   kabuk `--check` KEMGU/C oranı 0,79–1,19, 11 aşım (2'si main'de); C süresi ≥ 0,72 sn olan yavaş koşucularda 13'te 8, hızlıda
   21'de 3. Nedeni ölçülmedi. GitHub'ın paylaşılan koşucusunda yalnız bu tavan 1,25; Spark'ta 1,0, `--llvm` her yerde 1,0.
   Spark'ta iki kip yeşil (0,89 / 0,76). Sabotaj (KEMGU süresi katlandı): 1,4× yerelde KIRMIZI, 2,6× paylaşılan kipte KIRMIZI.
+- 2026-12-23 D-1012: DALGA 81 BULGULARI (C81-004/005/007/008/009) kapandı, iki derleyicide. (004) Self, ASCII dışı KÜRESEL değişken
+  adını ve DEĞER olarak kullanılan işlev adını tırnaklamıyordu → clang reddediyordu (`ir_kur_ad`). (007) `k: alan<T>` parametresi yön
+  taşımıyordu → self DRF007'yi kaçırıyordu. (008) `sabit`e atama iki derleyicide de kabul edilip etkisiz kalıyordu → T022 (ad, eleman,
+  alan, `&değişken`). (009) Kapanmayan `/*` dosyanın gerisini sessizce yutuyordu → L012; baştaki BOM atılır. (005) P318b iletisi.
+  Ek: self artık sözcük tanılarını (L001/L002/L005/L009–L012) C ile aynı yerde ve sırada basar (önce yalnız P001/P010).
+  Korpus: tc120_01…05, cg_turkce_kuresel_ad. Açık (sahip kararı): C81-003 çok baytlı `karakter` ilk baytı verir.
+- 2026-12-23 D-1013: SESSİZ YANLIŞ — en küçük sayı / -1 (ve % -1). LLVM'de sdiv/srem için UB: `-O2`'de koşudan koşuya değişen çöp
+  değer, x86 `-O0`'da SIGFPE; iki derleyicide de. Dilde taşma sarar (D-591) → x / -1 = 0 - x, x % -1 = 0 (dalsız, add/xor ile; literal
+  bölende yayılmaz). `select` KULLANMA: KEMGU-OS'un iç arka ucu (`ir_elf`) tanımıyor, tam takım yakaladı. `calistir_tasma` bölmeyi kapsamıyordu. Yan bulgu: tamsayı VEKTÖR bölmesi iki derleyicide de geçersiz IR
+  üretiyordu (`icmp <4 x i32> .., 0`), hiçbir korpus dosyası bölmüyordu; şerit başına sıfır denetimi eklendi.
+  Korpus: cg_en_kucuk_bolu_eksi_bir, cg_vektor_bolme.
+- G77: vektör kaydırmasında miktar denetimi yok (skalerde D-513 panik); aralık dışı miktar poison olabilir. Ölçülmedi.

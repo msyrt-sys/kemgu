@@ -9,8 +9,8 @@
 // MILESTONE M2: UTF-8 + TÜRKÇE anahtar kelimeler (44 keyword + bayt-sütün).
 // MILESTONE M5: trivia + ham string. bosluk_atla'ya `//` satır + `/* */` İÇ İÇE
 //   blok yorum (derinlik sayacı); ham string r#"..."# (hash eşleme, L002/L011).
-//   C bosluk_atla/ham_metin_oku birebir. Kasıtlı NON-hata: kapanmamış blok-yorum
-//   SESSİZ biter. Ham string ÇOK-SATIRLI → satir/sutun re-scan ile güncellenir.
+//   C bosluk_atla/ham_metin_oku birebir. Kapanmamış blok yorum HATALI belirteçtir
+//   (L012, D-1012). Ham string ÇOK-SATIRLI → satir/sutun re-scan ile güncellenir.
 // MILESTONE M4: literaller — sayi_emit (ondalık/hex/bin/oct + float kesir+üs),
 //   dize_emit ("..." + escape ham-bırakma + L001), karakter_emit ('a'/UTF-8 +
 //   L009/L010). C lexer sayi_oku/metin_oku/karakter_oku ile birebir (span-exact).
@@ -388,6 +388,7 @@ işlev lex_dosya(kaynak: metin) -> tam32 {
                     iken (pos < uz) ve (bayt(kaynak, pos) != 10) { pos = pos + 1; sutun = sutun + 1; }
                 } değilse {
                     eğer (pos < uz) ve (bayt(kaynak, pos) == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 42) {
+                        değişken yp: tam32 = pos; değişken ys: tam32 = satir; değişken yk: tam32 = sutun;
                         pos = pos + 2; sutun = sutun + 2;    // /* iç içe blok yorum
                         değişken derinlik: tam32 = 1;
                         iken (pos < uz) ve (derinlik > 0) {
@@ -403,6 +404,7 @@ işlev lex_dosya(kaynak: metin) -> tam32 {
                                 }
                             }
                         }
+                        eğer derinlik > 0 { emit("HATALI", ys, yk, yp, pos - yp); }
                     } değilse {
                         trivia = yanlış;                     // trivia bitti
                     }

@@ -129,6 +129,8 @@ typedef struct {
     int satir;
     int sutun;
     const char *dosya_adi;
+    const char *acik_yorum;   /* [D-1012] kapanmayan blok yorumun baslangici; NULL = yok */
+    int yorum_satir, yorum_sutun;
 } Lexer;
 
 void lexer_baslat(Lexer *lexer, const char *kaynak, const char *dosya_adi);

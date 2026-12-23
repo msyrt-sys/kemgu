@@ -60,6 +60,10 @@ def beklenen(yol, veri):
             yield bas, i, SINIF.get(veri[bas:i].decode(), "ad")
         elif tur != "HATALI":
             yield bas, i, "simge"
+        elif veri[bas:bas + 2] == b"/*":   # kapanmayan yorum derleyicide hata, düzenleyicide yorum rengi
+            yield bas, i, "comment.block"
+        elif veri[bas:bas + 1] == b"r":    # kapanmayan ham metin: aynı
+            yield bas, i, "string.quoted.other.raw"
     raise ValueError("DOSYA_SONU yok")
 
 
@@ -116,7 +120,7 @@ class GramerTest(unittest.TestCase):
         self.assertIn("selfhost/lexer.kem", yollar)
         sayi = fark = 0
         for yol in yollar:
-            veri = (KOK / yol).read_bytes()
+            veri = (KOK / yol).read_bytes().removeprefix(b"\xef\xbb\xbf")   # derleyici de atar
             c = set(beklenen(yol, veri))
             tm = set(olculen(self.tm, veri.decode()))
             sayi += len(c)

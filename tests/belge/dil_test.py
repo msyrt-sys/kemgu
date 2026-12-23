@@ -23,7 +23,11 @@ class KuralTesti(unittest.TestCase):
     def test_eksik_ornek(self):
         for tur in ("kos", "ret"):
             with self.subTest(tur=tur):
-                m = next(m for m in dil.ORNEK.finditer(self.metin) if m[0].startswith(f"<!-- {tur} "))
+                # Kuralın o türden TEK örneği silinmeli; ikinci örneği olan kural eksik sayılmaz.
+                bolum = lambda m: self.metin.rfind("\n### ", 0, m.start())
+                hepsi = [m for m in dil.ORNEK.finditer(self.metin) if m[0].startswith(f"<!-- {tur} ")]
+                yerler = [bolum(m) for m in hepsi]
+                m = next(m for m in hepsi if yerler.count(bolum(m)) == 1)
                 with self.assertRaisesRegex(ValueError, "örnek gerekli"):
                     dil.oku(self.metin[:m.start()] + self.metin[m.end():])
 
