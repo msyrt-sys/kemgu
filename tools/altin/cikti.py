@@ -1,4 +1,4 @@
-"""Derleyicinin metin çıktılarının sabit özeti (H1): sözcükler, AST, tanılar, arayüz, bağımlılık, sürücü işlev kümesi.
+"""Derleyicinin metin çıktılarının sabit özeti (H1): sözcükler, AST, tanılar, arayüz, bağımlılık.
 
 Satır: dosya, kip, kaynak karması, çıkış, çıktı karması, C görüşü ("=" aynıydı, "≠" ayrışıyordu, "-" sorulmadı).
 C derleyicisi depodan çıkmadan önce iki uygulama karşılaştırılarak kuruldu; sonra tek uygulamanın değişimini izler.
@@ -14,8 +14,7 @@ import sys
 
 TABLO = Path("test/altin/cikti.tsv")
 BASLIK = "dosya\tkip\tkaynak_sha256\tçıkış\tçıktı_sha256\tc"
-TANI = ("test/snapshots", "test/ornekler/eski", "test/stdlib", "test/asan_matris", "test/crossfile", "stdlib",
-        "drivers/virtio", "tests/drivers/virtio")
+TANI = ("test/snapshots", "test/ornekler/eski", "test/stdlib", "test/asan_matris", "test/crossfile", "stdlib")
 
 
 def kem(kok, derin=False):
@@ -25,11 +24,19 @@ def kem(kok, derin=False):
     return yol
 
 
+# Gerçek programlar: iki uygulama bunlarda da sözcük sözcük, düğüm düğüm eşitti (eski *_bootstrap ve snapshot kapıları).
+# Sürücü ve çekirdek kaynakları bilerek dışarıda: sık değişirler, donuk çıktı orada yalnız bayatlık üretir.
+GENIS = ("test/snapshots", "test/ornekler/eski", "test/cg_korpus", "stdlib")
+
+
 def girdiler():
-    for y in kem("test/lex_korpus"):
-        yield y, "token"
-    for y in kem("test/parse_korpus"):
-        yield y, "ast"
+    yield from ((y, "token") for y in kem("test/lex_korpus"))
+    yield from ((y, "ast") for y in kem("test/parse_korpus"))
+    for kok in GENIS:
+        for y in kem(kok, True):
+            if y.name != "konak.kem":   # üretilen dosya
+                yield y, "token"
+                yield y, "ast"
     for kok in TANI:
         for y in kem(kok):
             yield y, "tanı"
@@ -42,14 +49,10 @@ def girdiler():
     for y in kem("test/moduller"):
         if "işlev main" in y.read_text(encoding="utf-8"):
             yield y, "bağımlılık"
-    for kok in ("drivers/virtio", "tests/drivers/virtio"):
-        for y in kem(kok):
-            yield y, "işlevler"
 
 
 BAYRAK = {"token": ["--token"], "ast": ["--ast"], "tanı": ["--checkdump", "--mimari", "arm64"],
-          "insan": ["--check", "--mimari", "arm64"], "arayüz": ["--arayuz"], "bağımlılık": ["--bagimliliklar"],
-          "işlevler": ["--llvm", "--mimari", "arm64"]}
+          "insan": ["--check", "--mimari", "arm64"], "arayüz": ["--arayuz"], "bağımlılık": ["--bagimliliklar"]}
 
 
 def ozet(veri):
@@ -63,9 +66,16 @@ def olc(ikili, yol, kip):
     cikti = p.stdout + (p.stderr if kip == "insan" else b"")
     if kip == "bağımlılık":
         cikti = cikti.replace(b"\\", b"/")
-    if kip == "işlevler":
-        cikti = b"\n".join(sorted(re.findall(rb"^define (.+? @[^(]+)\(", cikti, re.M)))
     return str(p.returncode), ozet(cikti)
+
+
+def iletisiz():
+    """Derleyicide geçen her tanı kodunun iletisi olmalı (`tani_metni`)."""
+    kaynak = Path("selfhost/codegen.kem").read_text(encoding="utf-8")
+    kodlar = set(re.findall(r'"([A-Z]{1,4}[0-9]{3})"', kaynak))
+    iletili = set(re.findall(r'^    eğer metin_esit\(k, "([A-Z]{1,4}[0-9]{3})"\)', kaynak, re.M))
+    if not iletili or kodlar - iletili:
+        raise ValueError(f"iletisi olmayan tanı kodu: {sorted(kodlar - iletili)}")
 
 
 def main():
@@ -75,6 +85,7 @@ def main():
     a.add_argument("--yenile", action="store_true")
     a.add_argument("--isci", type=int, default=6)
     a = a.parse_args()
+    iletisiz()
     eski = {}
     if TABLO.exists():
         satirlar = TABLO.read_text(encoding="utf-8").splitlines()
