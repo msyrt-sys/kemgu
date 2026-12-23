@@ -62,11 +62,11 @@ class KuralTesti(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tablosu"):
             dil.oncelikler(bozuk)
 
-    def test_imza_ayrismasi(self):
+    def test_yerlesik_ayrismasi(self):
         kem = dil_uret.oku("selfhost/codegen.kem")
-        degisik = kem.replace('yerlesik_ekle(p, "yazdir", "tam32"', 'yerlesik_ekle(p, "yazdir", "tam64"')
+        degisik = kem.replace('yerlesik_ekle(p, "yazdir", ', 'yerlesik_ekle(p, "yazdir_yeni", ')
         self.assertNotEqual(kem, degisik)
-        with self.assertRaisesRegex(ValueError, "imza farkı"):
+        with self.assertRaisesRegex(ValueError, "Geçersiz açıklama"):
             list(dil_uret.yerlesikler(degisik))
 
 

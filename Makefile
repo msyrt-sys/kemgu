@@ -635,7 +635,6 @@ calistir_kripto_check: $(BUILD)/kemgu$(EXE) | $(BUILD)
 # bunu goremez, yalniz kosum gorebilir.
 #
 # ⚠ SU AN KIRMIZI (bilinen): sabitsure<dtamN> imzasizligi tasimiyor
-#   (src/llvm.c ast_tip_isaretsiz_mi yalniz DUGUM_TIP_BASIT kabul ediyor).
 #   Bu yuzden test_tumu'ya HENUZ BAGLANMADI — aksi halde ilgisiz her isi
 #   kirmiziya cevirirdi. Imzasizlik onarimi merge edilince test_tumu'ya
 #   eklenmesi o adimin SON isidir (kapi o onarimin dogrulamasidir).
@@ -1141,7 +1140,7 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@# Sebep: kdl_metin_uzunluk/kdl_metin_bayt çağrıları çapraz-birimdi → tip denetimi
 	@# onları TANIMSIZ görüyordu (8×T002) ve bu, --tip-atla borcunun son kalemiydi.
 	@# KEMGU'da üst düzey ileri-bildirim (gövdesiz imza) YOK — ölçüldü: `imza_yeterli`
-	@# yalnız `özellik` gövdesinde geçerli (src/parser.c:738). Dolayısıyla tek-birim
+	@# yalnız `özellik` gövdesinde geçerli. Dolayısıyla tek-birim
 	@# birleştirme, dil değişikliği GEREKTİRMEYEN tek çözüm. Falsifiye-kanıt gate'leri
 	@# (SAF-.kem allocator/metin/mmio/yetki) bm_a64_kem_heap.o yerine kem_os.o'ya bakar.
 	@cat runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_smp_hw.kem runtime/mimari/arm64/kem_kilit_hw.kem runtime/mimari/arm64/kem_ipi_hw.kem runtime/mimari/arm64/kem_cerceve_hw.kem runtime/mimari/arm64/kem_surec_hw.kem runtime/mimari/arm64/kem_panik_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/mimari/arm64/kem_blok_hw.kem test/ornekler/kem_os_vfs_ortak.kem runtime/mimari/arm64/kem_vfs_hw.kem runtime/mimari/arm64/kem_fd_hw.kem runtime/mimari/arm64/kem_dosya_abi.kem runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem > $(BUILD)/kem_os_comb.kem

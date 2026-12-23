@@ -16,10 +16,9 @@ DALGA40_TABAN = KOK / 'tests/kosucu/kapsam40.tsv'
 KAPILAR = ('bm_x86_ag_saglamlik', 'bm_x86_cok_surec', 'bm_x86_kabuk14',
            'bm_x86_kaynak', 'bm_x86_ps2_irq', 'bm_x86_ps2_karma',
            'bm_x86_tcp_verim', 'bm_x86_v1', 'kem_os_pc_matris')
-DALGA40_KAPILAR = ('bm_x86_ekran_fare', 'bm_x86_dosyalar', 'codegen_bootstrap',
+DALGA40_KAPILAR = ('bm_x86_ekran_fare', 'bm_x86_dosyalar',
                   'bm_x86_apic', 'bm_x86_kaynak_cocuk', 'bm_x86_kaynak_editor',
                   'bm_x86_cok_surec_cocuk', 'bm_x86_v1_tam')
-BOOTSTRAP_ASAMALARI = ('lexer', 'parser', 'checker', 'fixpoint')
 sys.path.insert(0, str(KOK / 'tests/qemu'))
 from pc_matris import durumlar
 from pc21_matris import HUCRELER
@@ -79,15 +78,6 @@ def olaylar(program, ortam, arg):
             for ram in ortam.get('UEFI_RAM', '256M').split():
                 for tur in range(1, 1 + int(ortam['UEFI_TEKRAR'])):
                     yield (*birim, aygit, ram, str(tur))
-    elif program == 'codegen_bootstrap_harness.sh':
-        for asama in arg or BOOTSTRAP_ASAMALARI:
-            if asama == 'fixpoint':
-                yield 'codegen', program, 'selfhost/codegen.kem', 'stage1.ll == stage2.ll'
-            elif asama in BOOTSTRAP_ASAMALARI:
-                yield ('kemgu+codegen', program, f'selfhost/{asama}.kem',
-                       'stdout eşit', 'selfhost/*.kem test/ornekler/*.kem')
-            else:
-                raise ValueError(f'Bilinmeyen bootstrap aşaması {asama}')
     else:
         raise ValueError(f'Bilinmeyen harness {program}')
 
@@ -101,8 +91,7 @@ def liste(makefile, kapilar=KAPILAR):
             cwd=KOK, env={**os.environ, 'MAKEFLAGS':'', 'MFLAGS':''},
             encoding='utf-8', errors='replace')
         for satir in tarif.splitlines():
-            if not any(f'bash test/{harness}' in satir
-                       for harness in ('bm_x86_', 'codegen_bootstrap_harness.sh')):
+            if 'bash test/bm_x86_' not in satir:
                 continue
             args = shlex.split(satir)
             i = args.index('bash')

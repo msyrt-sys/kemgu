@@ -29,6 +29,8 @@ program         = { üst_öğe } ;
                 | özellik_tanımı
                 | uygula_bloğu
                 | sabit_tanımı
+                | küresel_tanımı
+                | çeşit_tanımı
                 | dışa_bildirimi ;
 
 modül_tanımı    = "modül" tanımlayıcı "{" { üst_öğe } "}" ;
@@ -72,6 +74,12 @@ uygula_bloğu    = "uygula" [ "<" tip_param_listesi ">" ] tip
 özellik_yolu    = modül_yolu ;
 
 sabit_tanımı    = "sabit" tanımlayıcı ":" tip "=" ifade ";" ;
+
+küresel_tanımı  = "küresel" "değişken" tanımlayıcı ":" tip "=" ifade ";" ;   (* erişim "güvensiz" blok ister *)
+
+çeşit_tanımı    = "çeşit" tanımlayıcı [ "<" tip_param_listesi ">" ] "{" [ varyant { "," varyant } [ "," ] ] "}" ;
+
+varyant         = tanımlayıcı [ "(" [ tip { "," tip } ] ")" ] ;
 ```
 
 ## 3. Deyimler (Statements)
@@ -342,7 +350,17 @@ işlev_tanımı    = [ "gerçekzamanlı" ] [ "genel" ] [ "çıplak" ]
 ```
 Ölçüldü: `gerçekzamanlı işlev pid_hesapla(...)` (Realtime Spec V1).
 
-### 6.7 ⚠ ÖLÇÜLEMEYENLER — sözdizimi UYDURULMADI
+### 6.7 Satır içi assembly
+
+```
+asm             = "satıriçi_asm" "{" { asm_madde } "}" ;     (* yalnız "güvensiz" blokta *)
+asm_madde       = "mimari" ":" tanımlayıcı | "şablon" ":" metin_literal | "çevrim" ":" tam_literal
+                | "girdi" "(" metin_literal "," ifade ")" | "bozulan" "(" metin_literal ")"
+                | "çıktı" "(" metin_literal "," "&" [ "değişken" ] tanımlayıcı { "." tanımlayıcı } ")" ;
+```
+Tam ve denetlenen gramer: `belgeler/dil/gramer.md`.
+
+### 6.8 ⚠ ÖLÇÜLEMEYENLER — sözdizimi UYDURULMADI
 
 `kendin` · `delege` · `bölge` anahtar kelimedirler (lexer tablosunda) ama
 **korpusta gerçek kullanımları BULUNAMADI** — yalnız anahtar kelime

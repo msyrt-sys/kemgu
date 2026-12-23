@@ -16,11 +16,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* C5 AS001: KEMGU_HEDEF_MIMARI — konak mimarisi tek kaynak (D-469).
- * Bu test src/*.c ile LINKLENMEZ (Makefile: yalniz test_llvm.c), ama
- * -Isrc verildigi icin makro gorunur; olculen ikili de (build/kemgu)
- * AYNI makroyla kurulur, dolayisiyla ikisi tanim geregi uyusur. */
-#include "llvm.h"
+/* AS001: konak mimarisini Makefile verir (derleyicinin varsayilan hedefi de aynisi). */
+#ifndef KEMGU_HEDEF_MIMARI
+#error "KEMGU_HEDEF_MIMARI tanimsiz"
+#endif
 
 static int toplam_test = 0;
 static int basarili = 0;

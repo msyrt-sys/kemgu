@@ -5860,3 +5860,15 @@
   geçince `i32` sayılıyordu (`metin` dönen işlevde ÇÖKÜŞ; C'de de var, orada düzeltilmedi); T=mantıksal artık `$i1` özelleştirmesi;
   (2) `|x: kesirli64| x > 1.5` `define double` yayıyordu (LLVM-RED); (3) kapanış gövdesindeki `ve`/`veya` kapsayan işlevin yuvasını kullanıyordu
   (LLVM-RED). Korpus: `cg_mantiksal_islev_degeri`; C'nin de yanlış olduğu şekillerin örnekleri C'siz dalda. Gerçek x86'da (G6, -O0/-O2) ölçüldü.
+- 2026-12-23 D-1018: H1 — C DERLEYİCİSİ KALDIRILDI (sahip kararı 23.12). `src/`, C birim testleri ve 36 karşılaştırma/C kapısı çıktı; son hâlleri
+  `c-kahin-son` etiketinde. ÖNCE DONDURULDU (C varken, iki derleyici eşitken): tanı + IR yapısı + çalışma sonucu (`test/altin/sonuc.tsv`), sözcük/AST
+  dökümü ve insan-okur çıktı (`cikti.tsv`), 17.982 bozuk programın C hükmü (`bozma.jsonl.xz`), C birim testlerindeki 292 gömülü program
+  (`test/c_mirasi`), komut satırı/dil sunucusu/gerçek zaman beklenenleri. C'ye karşı son ölçüm: kabuk `--llvm` 0,63×, `--check` 0,81× süre.
+  Derleme ölçümü artık tohum derleyicisine göredir. Sökerken bulunanlar: (1) sözcük kapısı `küresel`/`satıriçi_asm`/`çeşit`i C tablosundan
+  okuyamıyordu, gramerde yoklardı; (2) `surucu_kosum` VirtIO testlerinin 5'ini "denetimden geçmiyor" diye atlıyordu (eksik `kullan`): 9/9 koşuyor,
+  atlama artık hata; (3) `selfhost/checker.kem` (D-734'te donmuş kopya) silindi. ⚠ Artık ikinci derleyici yok: altın satır yenilenirken fark OKUNUR.
+- G78 (C82-001): `mantıksal` yapı alanı 4 bayt (`i32`), C derleyicisi 1 bayt (`i1`) kullanıyordu. Tek derleyicide tutarlı; bellek düzenine dayanan
+  yer (MMIO, `dışa` ABI) için yerleşim dil tanımında yazılı değil.
+- G79: bozma taramasında C'nin reddedip KEMGU'nun kabul ettiği 42 program (T001 ×12, DRF002 ×3, L001 ×3, T002, T020, T016, MM003, T006, T011 …)
+  ve 5 fazla red. Liste: `python3 tools/derleme/bozma_taramasi.py` çıktısı.
+- G80: birçok QEMU/donanım kapısı `kemgu` ve `codegen` için iki tur koşuyor; ikisi artık aynı ikili. Tek tura indirmek takımı ciddi kısaltır.

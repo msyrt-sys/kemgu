@@ -28,16 +28,16 @@ Ana hedefler:
 make                                              # derleme (Windows: mingw32-make)
 make -j10 --output-sync=target test_tumu          # tam takım, paralel (~25 dk Spark'ta)
 make -k -j10 --output-sync=target test_tumu_olcum # ölçümlü: kapı süreleri + en yavaşlar + build/ boyutu
-make calistir_<ad>                                # tek kapı (ör. calistir_checker_diff, calistir_parser_test)
+make calistir_<ad>                                # tek kapı (ör. calistir_altin_sonuc, calistir_birim)
 ```
-- `build/kemgu` = `build/codegen` = KEMGU derleyicisi (D-1015). C ile karşılaştıran kapılar `KAHIN_KAPILARI` listesindedir ve
-  `KEMGU=build/kemgu_c` alır; yeni karşılaştırma kapısı o listeye EKLENMELİ, yoksa KEMGU kendisiyle karşılaştırılır (boş yeşil).
+- Derleyici KEMGU ile yazılıdır (`selfhost/codegen.kem`). `make`: tohum → `build/kurucu` → `build/codegen` (= `build/kemgu`,
+  aynı ikili). C derleyicisi (`src/`) D-1018'de kaldırıldı; son hâli `c-kahin-son` etiketinde.
 - Test ikilileri ASan ile derlenir ve `setarch -R` ile koşar (D-476/D-478/D-484); Linux'ta LeakSanitizer da açık
   (Windows ASan runtime'ında yok — D-483). Hata varsa stderr'de `ERROR: AddressSanitizer:`.
 - Tam takımdan önce `ls -d build/*.?????? build/kemgu-py.*` artıklarını sil (disk denetimi onları sayar).
 - **Test sayılarını belgeye gömme** (D-492): gömülü sayı ertesi gün bayattır; kapının kendisini koştur.
 
-**Derleyici:** `gcc -Wall -Wextra -Wpedantic -std=c11` (prod) + `clang` (ASan testleri, `CC_ASAN`)
+**C derlemesi (runtime + runtime testleri):** `gcc -Wall -Wextra -Wpedantic -std=c11` + `clang` (ASan testleri, `CC_ASAN`)
 **Hedef platformlar:** ARM64 Linux — **DGX Spark (birincil geliştirme, 2026-09-27'den itibaren)** · x86_64 Linux + Windows x86_64 (CI) · bare-metal AArch64/x86_64 (KEMGU-OS, QEMU) · Android NDK (gelecek)
 
 ---
@@ -47,17 +47,16 @@ make calistir_<ad>                                # tek kapı (ör. calistir_che
 ```
 tohum/      KEMGU derleyicisinin başlangıç IR'ı (üçlü başına, karması sabit). `make` BURADAN başlar (D-1015); yenileme
             nadirdir: tools/tohum/yenile.sh
-src/        C derleyicisi: üretimde KULLANILMAZ, yalnız karşılaştırma kapılarının referansı (`build/kemgu_c`): lexer, parser+ifade (Pratt), ast, tip, sembol, tip_kontrol,
-            bolge/bolge_atama/escape, llvm (IR metni), wcet, arayuz, json+lsp, hata, ana (CLI)
-selfhost/   KEMGU ile yazılmış derleyici. TEK KAYNAK: codegen.kem (parser+checker+codegen; D-734).
-            checker.kem DONDURULDU (yeni kural PORTLANMAZ). konak.kem make ile üretilir (.gitignore).
+selfhost/   derleyici. TEK KAYNAK: codegen.kem (parser+checker+codegen+LSP; D-734). konak.kem make ile üretilir (.gitignore).
+            lexer.kem/parser.kem yalnız lexer_diff/parser_diff için duran bağımsız kopyalar.
 runtime/    kdl_runtime*.c (konak) + bare-metal .kem çekirdek runtime'ı (kem_heap, kem_tahliye, mimari/…)
 stdlib/ kütüphane/   KEMGU standart kütüphanesi
 drivers/    KEMGU-OS sürücüleri (usb, fs, ag, acpi, nvme, ahci, virtio, …) — Codex dalgalarının alanı
 boot/ linker/        UEFI stub, bağlayıcı betikleri
 test/       test_*.c birim testleri + korpuslar: cg_korpus (codegen), check_korpus (checker), parse_korpus,
             lex_korpus, moduller (çok dosyalı), snapshots, ornekler, stdlib, … ; *_harness.sh kapı betikleri;
-            olcum/ (kapı kaydı, bütçe, eşikler)
+            olcum/ (kapı kaydı, bütçe, eşikler); DONUK beklenenler: altin/ (tanı, IR yapısı, çıkış, sözcük/AST, bozma),
+            c_mirasi/, cli_korpus/, lsp_korpus/, rt_korpus/ (çoğu C derleyicisi varken onunla karşılaştırılarak donduruldu)
 tests/      qemu/ (Python kâhinleri), drivers/ (sürücü testleri)
 tools/kapi/ kapı altyapısı (kayıt denetimi, yüzey/kapı haritası, seçici)
 proofs/     Lean ispatları (drf-v2-lean; `calistir_lean_tam`)
@@ -122,18 +121,11 @@ diğer Türkçe karakter (yeni `\x` escape ile başladığı için zincirleme k�
 **Pratik:** `-Wall` aktifken `\x` overflow için uyarı çıkar — sıfır uyarı hedefi her
 Türkçe içerikli literali otomatik denetler.
 
-### Bellek Yönetimi
-- Parser ve AST: **Arena allocator** kullan, doğrudan malloc/free YASAK
-- Lexer: Mevcut haliyle malloc kullanıyor (yeniden düzenleme ileride yapılabilir)
-- Testlerde: Arena oluştur → test → arena_serbest(). ASan ile doğrula.
-- `arena_ayir_sifir` tercih et (başlatılmamış bellek hataları önlenir)
-
 ### Test Yazım Kuralları
-- Her modülün kendi test dosyası var: `test/test_<modül>.c`
-- Test makrosu: `TEST("açıklama", { ... })` ve `ASSERT(koşul)`
-- Çıktı formatı: `[numara] açıklama ... ✓` veya `✗`
-- Son satır: `=== X/Y test geçti ===`
-- Her test kendi arena'sını oluşturup serbest bırakır (izolasyon)
+- Derleyici davranışı: `test/cg_korpus` (çalışma), `test/check_korpus` (tanı), `test/moduller` (çok dosya) örneği ekle, sonra
+  altın tabloları yenile: `tools/altin/sonuc.py --yenile` → farkı OKU → `--yenile --onay`; `tools/altin/cikti.py --yenile`.
+  Beklenen değeri derleyici ÜRETİR: yeni satırı elle doğrulamadan onaylama (karşılaştıracak ikinci derleyici yok).
+- C testleri (`test/test_*.c`) yalnız runtime içindir: `TEST("açıklama", { ... })`, `ASSERT(koşul)`, son satır `=== X/Y test geçti ===`.
 - UTF-8 Türkçe string testleri her modülde olmalı
 
 ---
@@ -149,7 +141,7 @@ Sayı ayracı:        1_000_000
 Raw string:         r#"..."#
 ```
 
-### Anahtar kelimeler (46; tek kaynak `src/anahtar_kelime.c`)
+### Anahtar kelimeler (46; tek kaynak `anahtar_tip`, `selfhost/codegen.kem`)
 ```
 eğer, değilse, için, iken, eşleş, ver, işlev, yapı, özellik, modül,
 değişken, sabit, doğru, yanlış, boş, ve, veya, değil, kullan, dışa,
@@ -168,9 +160,8 @@ Diğer spec'lerle birlikte: `olarak`, `sabitsüre`, `gerçekzamanlı`, `yetki`, 
 `dosya_oku`…) kullanıcı işleviyle **gölgelenebilir**; çağrı kullanıcıya gider (C009).
 **Dil içi (ada özel) 38 yerleşik AYRILMIŞTIR** (`dizi_*`, `kanal_*`, `görev_*`, `bir`, `sıfır`,
 `dondur`, `tekkez_olustur`, `sabitsüre_olustur`, `ifşa`, `mmio_*`, `vektor_*`, `bölge_al`,
-`soket_baglan`, `yetki_olustur`): bu adla işlev tanımı **T024**. Liste iki yerde ve AYNI olmalı:
-`src/tip_kontrol.c` `AYRILMIS_YERLESIKLER` + `selfhost/codegen.kem` `ayrilmis_yerlesik_mi`;
-`tc72_01` ikisini satır satır karşılaştırır. `alan`/`gönderen` (D-303) bilerek gölgelenebilir.
+`soket_baglan`, `yetki_olustur`): bu adla işlev tanımı **T024**. Liste:
+`selfhost/codegen.kem` `ayrilmis_yerlesik_mi`. `alan`/`gönderen` (D-303) bilerek gölgelenebilir.
 Ayrılmış adın çağrısı, kapsamda aynı adlı YEREL bağlama varken de T024 (D-788); çağrılmayan
 bağlama serbest (`değişken bir: tam32` geçerli).
 
@@ -178,7 +169,7 @@ bağlama serbest (`değişken bir: tam32` geçerli).
 ETMEZ (`tip_str` → "?"), bu yüzden `metin_esit(vt, "?")` ile korunan uyumluluk denetimleri işlev
 tipli değeri atlar. Ortak kural `islev_tur_uyumsuz` (D-790, `selfhost/codegen.kem`): iki taraf
 işlev → yapısal; işlev beklenir/değer bilinen işlev-dışı; tersi. Generic ve değer tarafında
-bilinmeyen ad joker; değerin alt ağacında tanı + eksik imza → HATA (C D-789 aynası). Kullanan
+bilinmeyen ad joker; değerin alt ağacında tanı + eksik imza → HATA. Kullanan
 noktalar: bildirim/`sabit` (D-790) · işlev ve metot argümanı (D-791) · `ver` (D-792; dönüş
 dizgisi "?" iken tip DÜĞÜMÜ `aktif_donus_tn` kullanılır, kapanış blok gövdesinde -1) · atama
 (yerel/alan/göze; hedef tip DÜĞÜMÜ `hedef_tn`), yapı alanı ve dizi literali (D-793). Dizi
@@ -189,9 +180,7 @@ referans ilk elemandır (`islev_tur_uyumsuz_se`). Annotasyonsuz bağlamanın tip
 (yapı literali → yapı adı, LAMBDA/işlev adı → `yerel_lam`; E5b, D-860); generic yapı alanı `f: T` beklenen
 tipten ikame edilir (E5c, D-861; iç içe generic bağlamda dar). Annotasyonsuz GENERIC yapı literali self'te
 hâlâ tipsiz → orada self `--check` OK'u kanıt DEĞİLDİR.
-C tarafında: değer tipi HATA içeriyorsa (iç içe dâhil) uyumsuzluk tanısı basılmaz
-(`tip_hata_icerir`; bildirim · argüman · metot argümanı · `ver` · `sabit` · atama · yapı alanı ·
-dizi elemanı; bağlamsız dizide referans ilk eleman da).
+
 
 **Tam tip dizgisi (D-1000/D-1002):** self'te `tip_str`/`ifade_tip` kullanıcı tipini ve gizliliği "?"e düşürür; kural yazarken
 "?" görünce susmak yerine `tam_ifade(p, düğüm)` (`Kutu<tam32>`, `&Dis<metin>`, `sabitsüre<dtam8>`, bilinmeyen alt terim `?`) ve
@@ -220,53 +209,16 @@ Exception: YOK — sonuç<T,H> ile tamam/hata
 ```
 
 ### Self-host dizi temsili — KRİTİK güvenlik invaryantı
-- Self-host derleyici (`selfhost/*.kem`) **heap-uniform**: diziler **her zaman** heap'te (`KdlDizi*`), stack `[N×T]` yolu YOK.
+- Derleyici **heap-uniform**: diziler **her zaman** heap'te (`KdlDizi*`), stack `[N×T]` yolu YOK.
 - Sonuç: heap dizi erişimi **runtime'da** sınır-kontrollü (`kdl_runtime.c` — hem `i < 0` hem `i >= boyut`) → self-host codegen'de **inline stack-OOB kontrolü hiç gerekmez**. `codegen.kem`'de `icmp uge = 0` olması "eksik kontrol" değil, "stack dizi yok" demektir.
-- C derleyici (bootstrap) hem stack hem heap diziyi destekler → orada inline stack sınır-kontrolü gereklidir (D-069; `güvensiz` blokta opt-out).
 - **KURAL:** Self-host yoluna ileride stack dizi (`[N×T]`) EKLENİRSE, inline stack-OOB kontrolü **aynı commit'te** zorunludur. Kontrolsüz stack dizisi = bellek-güvenliği regresyonu.
 
 ---
 
 ## Parser Tasarımı
 
-### Strateji
-- **Hibrit:** Recursive descent (deyimler/tanımlar) + Pratt parser (ifadeler)
-- **AST:** Tagged union + arena allocator
-- **Hata kurtarma:** Panik modu (`;` ve `}` senkronizasyon noktaları)
-
-### Pratt Parser Öncelik Tablosu (düşükten yükseğe)
-```
-Seviye  Operatörler           Birleşme
-  1     veya                  Sol
-  2     ve                    Sol
-  3     == !=                 Sol
-  4     < > <= >=             Sol
-  5     + -                   Sol
-  6     * / %                 Sol
-  7     değil - & *           Önek (sağ)
-  8     . [] () ::            Sol (sonek)
-```
-
-### AST Düğüm Tipleri (tam liste ast.h'de)
-Üst düzey: PROGRAM, MODUL, KULLAN, DISA
-Tanımlar:  ISLEV, YAPI, OZELLIK, UYGULA, SABIT, PARAMETRE, ALAN
-Deyimler:  DEGISKEN, ATAMA, VER, EGER, IKEN, ICIN, ESLES, GUVENSIZ, BLOK
-İfadeler:  IKILI, TEKLI, CAGRI, ERISIM, INDEKS, LAMBDA, YAPI_OLUSTUR, DIZI_OLUSTUR
-Literaller: TAM, KESIRLI, METIN, KARAKTER, MANTIKSAL, BOS, TANIMLAYICI
-Tipler:    BASIT, REFERANS, POINTER, DIZI, SECIMLIK, SONUC, ISLEV, KULLANICI
-Desenler:  LITERAL, TANIMLAYICI, YAPICI, JOKER
-Özel:      HATA (error recovery placeholder)
-
----
-
-## Operatör Kodları (ast.h — Operator enum)
-```
-İkili:  OP_ARTI, OP_EKSI, OP_CARPI, OP_BOLU, OP_MOD,
-        OP_ESIT, OP_ESIT_DEGIL, OP_KUCUK, OP_BUYUK, OP_KUCUK_ESIT, OP_BUYUK_ESIT,
-        OP_VE, OP_VEYA
-Tekli:  OP_NEG (-x), OP_DEGIL (değil x), OP_REF (&x),
-        OP_REF_DEGISKEN (&değişken x), OP_DEREFERANS (*x)
-```
+- Recursive descent (deyimler/tanımlar) + Pratt (ifadeler); hata kurtarma panik modunda (`;` ve `}`).
+- Gramer ve öncelik tablosu: `belgeler/dil/gramer.md` (kapı derleyicinin `ikili_onc` tablosuyla karşılaştırır).
 
 ---
 
@@ -287,7 +239,7 @@ eşitlik · sayı literali bağlam-bağımlı (varsayılan tam32) · null yok (`
 
 ### Kalıcı dersler (kurallar; ayrıntı DECISIONS_LOG'da)
 
-**Kapılar ve kanıt**
+**Kapılar ve kanıt** (kaldırılan C karşılaştırma kapılarının adları tarihîdir; yerlerini `altin_*`, `c_mirasi` ve kâhinler aldı)
 - `rc=0` bir İDDİADIR: kapı sayısını ve "atla/atlandı" satırlarını ayrıca ölç (D-486). Var olan ama `test_tumu`'dan
   çağrılmayan kapı, olmayan kapıdan tehlikelidir (D-446); kapı kaydı `test/olcum/kapi_disarida.tsv` + kayıt denetimi.
 - Atlama SERT HATA olmalı; sessiz atlama yasak (D-486/D-518). Atlama listesi bir kör nokta envanteridir (D-419).
@@ -308,8 +260,10 @@ eşitlik · sayı literali bağlam-bağımlı (varsayılan tam32) · null yok (`
 - Gömülü kaynaklar (`test/*.c` içindeki KEMGU dizgileri) `--include="*.kem"` taramasının dışında kalır (D-517).
 
 **Derleyici çalışma kuralları**
-- Self-host checker'ın TEK kaynağı `selfhost/codegen.kem` (D-734). Aynı soruyu iki yerde ayrı yanıtlayan kod
-  ayrışır (D-407): C ↔ self ortak kuralı ikisine birden uygula; HANGİ kapının HANGİ uygulamayı okuduğunu önce ölç.
+- Denetleyicinin TEK kaynağı `selfhost/codegen.kem` (D-734). Aynı soruyu iki yerde ayrı yanıtlayan kod ayrışır (D-407).
+- [D-1018] C kâhini yok. Yeni kural/codegen değişikliğinde kanıt: elle doğrulanmış beklenen değer + sabotaj + altın tablo farkı
+  + `calistir_codegen_bootstrap` (sabit nokta). Tohum eski kalabilir; `codegen.kem` tohumun ANLAMADIĞI bir özelliği kullanacaksa
+  önce özelliği ekleyen sürümle tohumu yenile.
 - `--llvm` tip kapısı TAZE `Ayr` ister (D-424); bir tabloyu yeni yerden okumadan önce "bu yolda kim dolduruyor?"
   diye sor (`fn_node` yalnız `imza_topla`da — D-420).
 - Taşıyıcı genişliği değişince TÜM fallback'leri denetle; LLVM `declare` imza uyuşmazlığını SESSİZCE kabul eder —
@@ -341,9 +295,9 @@ eşitlik · sayı literali bağlam-bağımlı (varsayılan tam32) · null yok (`
 
 **Süreç**
 - D-numarası MERGE anında, güncel `origin/main`'deki en yüksek D'ye bakılarak verilir.
-- Aynı dosyaya (`src/llvm.c`, `selfhost/codegen.kem`) dokunan işler tek daldan, seri yürütülür.
+- Aynı dosyaya (`selfhost/codegen.kem`) dokunan işler tek daldan, seri yürütülür.
 - Yığılmış PR'larda auto-merge, PR'ı main'e değil TABAN DALINA birleştirir (2026-12-04) — birleşme sonrası `origin/main`'i doğrula.
-- Codex dalgaları: derleyiciye (`src/`, `selfhost/`, `stdlib/`), `LOOP.md`'ye, `DECISIONS_LOG.md`'ye dokunmaz;
+- Codex dalgaları: derleyiciye (`selfhost/`, `tohum/`, `stdlib/`), `LOOP.md`'ye, `DECISIONS_LOG.md`'ye dokunmaz;
   auto-merge açmaz; taslak PR açar. Entegrasyon Claude'un işidir.
 
 ---
@@ -355,20 +309,6 @@ eşitlik · sayı literali bağlam-bağımlı (varsayılan tam32) · null yok (`
 - Locale bağımsız UTF-8 işleme (byte seviyesinde)
 - FAM (Flexible Array Member) yerine manual offset (MSVC uyumu)
 - Endianness varsayımı yok (gerekirse açık dönüşüm)
-
----
-
-## Lexer → Parser Entegrasyon Notu
-
-Mevcut lexer API'si:
-```c
-void lexer_baslat(Lexer *lexer, const char *kaynak, const char *dosya_adi);
-Token lexer_sonraki_token(Lexer *lexer);
-const char *token_tipi_adi(TokenTipi tip);
-```
-
-Parser, lexer'dan token akışı alır. Parser kendi token tamponunu tutar (1-2 token lookahead).
-Lexer dosyadan veya stdin'den UTF-8 metin okur, parser Token yapılarını tüketir.
 
 ---
 
@@ -440,44 +380,10 @@ make test_tumu 2>&1 | tee tumu.log; echo "rc=${PIPESTATUS[0]}"
   2328 satır kaybetti, git'ten geri alındı). ⚠ D-633 bunu "dosya geçerli UTF-8 değil" diye
   kaydetmişti — YANLIŞ TEŞHİSTİ (D-870: dosyanın git'teki 102 sürümünün HEPSİ geçerli UTF-8).
 
-### Hedef üçlüsü — ✅ ÖLÇÜLDÜ VE ONARILDI (2026-09-28)
-Bu bölüm önceden bir TAHMİN listesiydi ("beklenir", "ölçülmedi"). Artık ölçüm:
-
-- **C derleyici** varsayılanı DERLEME PLATFORMUNDAN gelir (`src/llvm.h`, D-469).
-  Spark'ta ölçüldü ve doğrulandı: bayraksız `aarch64-unknown-linux-gnu`,
-  `--mimari arm64` → `aarch64-unknown-none-elf`, `--mimari x86_64` →
-  `x86_64-pc-windows-gnu` (evet, Linux'ta bile Windows üçlüsü — `src/ana.c`).
-- **Self-host derleyici** varsayılanı SABİT `x86_64`ti ve tahmin doğru çıktı:
-  Spark'ta C `csdb` üretirken self-host `lfence` üretti. Ölçülen hasar:
-  `ct_bariyer` 7/14, `check_genis` 130/134, `checker_diff` 186/190,
-  `self_driver --check` 147/151, `codegen_diff` 177/179.
-- **ONARIM (D-407: aynı soruyu iki yerde ayrı yanıtlama).** Self-host'un
-  varsayılanı da artık ana makineden gelir. Mekanizma C'ninkinden farklı olmak
-  ZORUNDAYDI: `codegen.kem`in önişlemcisi, `ortam_al`ı ya da önceden tanımlı bir
-  hedef sabiti YOK (üçü de arandı). Çözüm: Makefile `uname`den
-  **`selfhost/konak.kem`** üretir (`konak_mimari()` + `konak_triple()`,
-  `.gitignore`da); `codegen.kem` ve `checker.kem` onu `kullan` ile alır.
-  Kural aynı: *"varsayılan hedef = üzerinde kurulduğum makine."*
-  `checker.kem`de ikinci bir sabit daha vardı (`as001_kontrol`); oradaki yorum
-  koşulunu kendisi yazmıştı (*"sürücüye `--mimari` eklenirse BURASI da
-  güncellenmeli"*) — koşul gerçekleşmişti.
-  Sonuç ölçüldü: iki derleyici üç bayrak durumunda da BİREBİR aynı üçlüyü verir;
-  yukarıdaki beş kapı sırasıyla 14/14, 134/134, 190/190, 151/151, 179/179.
-- ⚠ **`ct_bariyer`'in x86 yarısı da düzeltilmek ZORUNDAYDI.** O blok `lfence`
-  sayar ama iki derleyiciyi de BAYRAKSIZ çağırıyordu, yani "bayraksız = x86_64"
-  varsayıyordu. Varsayılan konağa dönünce iki taraf da `csdb` üretir, sayı 0=0
-  çıkar ve kapı **ölçmeden geçerdi** (D-425 yanlış-yeşili). x86 yarısı artık
-  açıkça `--mimari x86_64` sabitliyor — ARM64 makinede x86 bariyer paritesi ilk
-  kez gerçekten kapsanıyor.
-- Bu "platform farkı" diye geçiştirilmemeli (D-469): Spark'ta farklı çıkan her sonuç
-  bir bulgudur.
-- ✅ **KAPANDI (D-636):** `kemgu_self` hedefi `build/kemgu.exe` yolunu sabit
-  yazıyordu → Linux'ta koşamıyordu. Artık `$(EXE)` kullanıyor, stderr
-  bastırılmıyor ve üretilen ikili **koşturularak** doğrulanıyor (duman denetimi).
-  ⚠ **D-634'te bu kalemi yanlış tarif etmiştim:** *"rc denetlenmediği için yine de
-  'üretildi' der (D-446 sınıfı sessiz başarısızlık)"* demiştim. D-636'da ölçüldü:
-  hedef **sessizce geçmiyor**, `Error 127` ile düşüyordu — `2>/dev/null` yalnız
-  tanıyı yutuyordu, çıkış kodunu değil. Kusur "sessiz" değil "teşhis edilemez"di.
+### Hedef üçlüsü
+Varsayılan hedef = derleyicinin kurulduğu makine: Makefile `uname`den `selfhost/konak.kem` üretir (`konak_mimari()` +
+`konak_triple()`), `codegen.kem` onu `kullan` ile alır. `--mimari arm64` → `aarch64-unknown-none-elf`; `--mimari x86_64` →
+`x86_64-pc-windows-gnu` (Linux'ta bile). Mimariye özgü beklenti kaynağa gömülmez; `.kem` ikizleri konağa göre seçilir.
 
 ### Gerçek ARM64 donanım doğrulaması — ⚠ HÂLÂ YAPILAMADI (2026-09-28 ölçüldü)
 QEMU TCG önbelleği ve zayıf bellek sıralamasını MODELLEMEZ (D-490).
@@ -565,21 +471,6 @@ Sessiz sabotaj, sıfır bulgu, "kanca ateşlenmiyor" — hepsinin ilk açıklama
       sessizce boş döner (D-508 sonrası: 12 atlama izi ölçülmeden kaldı,
       `grep` hiçbir şey bulmadı ve bir an *"atlama yok"* diye okunacaktı).
       Kalıcı ölçüm logunu iki tarafın da gördüğü bir yola yaz (`/mnt/c/...`).
-- [ ] **⚠⚠ [D-734] SELF-HOST CHECKER'IN TEK KAYNAĞI `selfhost/codegen.kem`.**
-      `selfhost/checker.kem` DONDURULDU (başlığına bak) — yeni kural oraya
-      PORTLANMAZ; artık hiçbir davranış kapısı onu ölçmüyor:
-      ```
-      checker_diff              -> selfhost/codegen.kem --check  (D-734)
-      self_driver --check       -> selfhost/codegen.kem
-      ct_bariyer / --llvm yolu  -> selfhost/codegen.kem
-      ```
-      (Eski kural "ÜÇ UYGULAMAYI DA GÜNCELLE" idi ve D-503/D-517/D-550/D-733'te
-      dört kez ısırdı — tek kaynak bu sınıfı yapısal olarak kapatır.)
-      **Hedefli kapının yeşil olması portun tam olduğunu KANITLAMAZ**:
-      `checker_diff` 166/166 ve 167/167 yeşilken tam takım sürücüde ve
-      `ct_bariyer`de kırmızı verdi (*"C REDDEDİYOR, KEMGU IR ÜRETİYOR
-      (loud→silent)"*). Yeni kuraldan sonra **`grep -c "D-NNN" selfhost/*.kem`
-      ile İKİ dosyada da doğrula.**
 - [ ] **İKİ AĞAÇLI KURULUMDA SABOTAJ GERİ ALMASI SENKRONLANMALI.** Windows
       worktree git'i tutuyor, WSL kopyası derleniyor. Bir sabotajı Windows'ta
       geri alıp WSL'e **kopyalamazsan** kapı kırmızı kalır ve bu **bayat ikili
@@ -605,4 +496,4 @@ Sessiz sabotaj, sıfır bulgu, "kanca ateşlenmiyor" — hepsinin ilk açıklama
 - Her mantıksal birim bitince Türkçe küçük git commit
 - Türkçe UTF-8 hex escape kuralı: ayrıntı için yukarıdaki **"Türkçe UTF-8 Dikkat Noktası"** bölümüne bak (kural: her Türkçe karakter escape'inden sonra 0-9 / a-f / A-F geliyorsa concatenation şart)
 - **D-numara tahsisi (DECISIONS_LOG):** D-NNN'i **merge anında, güncel `origin/main`'deki en yüksek D'ye bakıp** ver — branch açarken DEĞİL. Paralel oturumlar eski main'den dallanıp aynı numarayı kapar (yaşandı: D-076→082→086→088→092 zinciri + D-094 G004/güvensiz çakışması). PR açarken main ilerlemişse numarayı güncelle.
-- **Seri ilerleme (dizi/codegen güvenlik işi):** Aynı dosyaya dokunan (özellikle `src/llvm.c`, `selfhost/codegen.kem`) dizi/bellek-güvenliği işini **tek daldan, seri** yürüt; main'e sık merge et. Paralel dallar aynı handler'da çakışır.
+- **Seri ilerleme (dizi/codegen güvenlik işi):** Aynı dosyaya dokunan (özellikle `selfhost/codegen.kem`) dizi/bellek-güvenliği işini **tek daldan, seri** yürüt; main'e sık merge et. Paralel dallar aynı handler'da çakışır.

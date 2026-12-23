@@ -1,5 +1,9 @@
 // VirtIO mock transport testi: status, feature ve queue saf modellerini birlestirir.
 
+kullan drivers::virtio::features::{ VIRTIO_BLK_F_BLK_SIZE, VIRTIO_BLK_F_FLUSH, VIRTIO_BLK_F_RO, virtio_feature_sifir };
+kullan drivers::virtio::mock_transport::{ VirtioMockCihaz, virtio_mock_block_device_id, virtio_mock_init_gecerli_mi, virtio_mock_magic_degeri, virtio_mock_modern_version, virtio_mock_status_acknowledge, virtio_mock_status_akisi_gecerli_mi, virtio_mock_status_driver, virtio_mock_status_driver_ok, virtio_mock_status_features_ok, virtio_mock_status_reset };
+kullan drivers::virtio::status::{ virtio_status_ekle };
+
 işlev virtio_mock_test_cihaz(
     magic: tam32,
     version: tam32,

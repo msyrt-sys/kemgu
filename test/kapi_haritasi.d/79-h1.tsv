@@ -4,6 +4,6 @@ test/rt_korpus/*	calistir_rt_kahin calistir_kapi_yuzey
 tests/derleyici/rt_kahin.py	calistir_rt_kahin
 test/cli_korpus/*	calistir_cli_kahin calistir_kapi_yuzey
 tests/derleyici/cli_kahin.py	calistir_cli_kahin
-test/altin/*	
-tools/altin/*	
+test/altin/*	calistir_altin_sonuc calistir_altin_cikti calistir_bozma_taramasi
+tools/altin/*	calistir_altin_sonuc calistir_altin_cikti
 tools/tohum/*	calistir_tohum_prova

@@ -190,7 +190,3 @@ calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	6
 calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	7
 calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	8
 calistir_bm_x86_v1_tam	kemgu	surec_kahin.py	v1	9
-calistir_codegen_bootstrap	codegen	codegen_bootstrap_harness.sh	selfhost/codegen.kem	stage1.ll == stage2.ll
-calistir_codegen_bootstrap	kemgu+codegen	codegen_bootstrap_harness.sh	selfhost/checker.kem	stdout eşit	selfhost/*.kem test/ornekler/*.kem
-calistir_codegen_bootstrap	kemgu+codegen	codegen_bootstrap_harness.sh	selfhost/lexer.kem	stdout eşit	selfhost/*.kem test/ornekler/*.kem
-calistir_codegen_bootstrap	kemgu+codegen	codegen_bootstrap_harness.sh	selfhost/parser.kem	stdout eşit	selfhost/*.kem test/ornekler/*.kem
