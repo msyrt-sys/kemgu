@@ -92,8 +92,9 @@ dizin ve dört Python önbelleği temizlendi. Önceki commit günlüğü
 
 `~/kemgu-bin/make -k -j10 --output-sync=target KEMGU_TEK=1 test_tumu_olcum`
 bir kez çalıştı. Sıra 20.28.16, kilit 21.08.29, bitiş 21.50.06 TSİ.
-41 dk 37 sn, rc 2. 316 kayıt içinde 293 başarılı, 19 şemsiye ve
-5 hata var. Başarısız turlardan sekiz geçici dizin kaldı. 18 ATLANDI
+41 dk 37 sn, rc 2. 317 kayıtta 293 başarılı, 19 şemsiye ve
+5 hata var. Kök ağacındaki 316 hedefe ek olarak kernel.elf tarifinin
+alt make ile çağırdığı calistir_uart_merhaba_bare_metal de ölçüldü. Başarısız turlardan sekiz geçici dizin kaldı. 18 ATLANDI
 satırının beşi düşük RAM koşulu, on ikisi artımlı derleme sayacı, biri
 Lean açıklaması. Ayrıca unittest skipped=1.
 
@@ -113,3 +114,15 @@ KEMGU_TEK=1 ile yeniden üretildi (f8042473). Geçiş listesinin denetimi
 yeni üç sürücü şemsiyesini eksik buldu. Eklendikten sonra 319/319 kök
 ve 121/121 isteğe bağlı tarif. Kapı kayıt denetimi de 319, dışarıda
 35 kök ve 132 sürücü kapısı. Sonraki tekil koşumlar ilk sonucun yerine geçmez.
+
+## Ek 1 · Süre tablosu
+
+[317 süre kaydı](codex82_sureler.tsv) ve [QEMU ölçümü](codex82_gecis.md).
+20 çift, 19 seri, 59 paralel ve 4 karma tarif belirlendi.
+Tek ve çift turda üçer tekrar, üç hedef, toplam 18/18. Geçici tabloda
+yalnız calistir_altin_sonuc 28,120315 → 18,120315 yapıldı. Kaynak
+raporla karşılaştırma rc 1, temiz tabloda rc 0.
+
+`make test_secili TABAN=f8042473` (KEMGU_TEK=1) üç hedef, rc 2.
+Kayıt ve belge ölçümü geçti. BELGE15 iki turda da aynı eski fsck
+komutunda durdu. [Bulgu ve bellek deneyi](codex82_bulgular.md).

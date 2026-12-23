@@ -138,3 +138,13 @@ IR alt kümesinin dışındadır. Konak Altın kapısı bu nedenle yeşil kalır
 ARM konuğu cg5_gcd için select satırını reddetti. x86 boru kâhininde
 de d3 aynı girdidir. İki konuk kapısını koruyun. Düzeltme ana daldan
 556ffa19 ile geldi. Dalga 82 derleyiciye ayrı bir değişiklik yapmadı.
+
+## Birleşim sonrası belge kapısı
+
+42258e98'de tests/drivers/fs/fsck_qmp.py KEMGU kimlikli iç bölümü
+baştan yazılabilir bağlıyor. belgeler/KEMGU_OS_Kullanici_Kilavuzu.md
+satır 552 hâlâ `bagla --yazilabilir nvme0p1` bekliyor. Bu iki dosya
+ve tools/codex/dalga27_kilavuz.py ana dalla birebir aynı. Sonuncu
+betik tek başına da aynı savla durdu. Bellekte yalnız o komut silinince
+200 örnek, 519 satır, 161 kâhin geçti. Kılavuzda ilk bölümün kimliğini
+açıklayıp geçersiz komutu kaldırın. Üç dosya da kapsam dışında.
