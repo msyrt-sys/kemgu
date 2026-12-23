@@ -3529,6 +3529,31 @@ işlev ll_ikili(op: metin, isz: tam32) -> metin {
     eğer isz == 1 { ver "urem"; }
     ver "srem";   // %
 }
+// [D-1013] `<4 x i32>` → 4; tamsayı ya da vektör tipinde sabit; `icmp` sonucunun tipi (C aynası).
+işlev vektor_serit(t: metin) -> tam32 {
+    değişken i: tam32 = 1;
+    değişken v: tam32 = 0;
+    iken rakam_mi(bayt(t, i)) { v = v * 10 + bayt(t, i) - 48; i = i + 1; }
+    ver v;
+}
+işlev tip_sabiti(t: metin, v: metin) -> metin {
+    eğer bayt(t, 0) != 60 { ver v; }
+    değişken n: tam32 = vektor_serit(t);
+    değişken bas: tam32 = metin_uzunluk(tam64_str(n olarak tam64)) + 4;   // "<4 x "
+    değişken el: metin = metin_birlestir(metin_kes(t, bas, metin_uzunluk(t) - bas - 1), " ");
+    değişken r: metin = "<";
+    değişken i: tam32 = 0;
+    iken i < n {
+        eğer i > 0 { r = metin_birlestir(r, ", "); }
+        r = metin_birlestir(r, metin_birlestir(el, v));
+        i = i + 1;
+    }
+    ver metin_birlestir(r, ">");
+}
+işlev kosul_tipi(t: metin) -> metin {
+    eğer bayt(t, 0) != 60 { ver "i1"; }
+    ver metin_birlestir(metin_birlestir("<", tam64_str(vektor_serit(t) olarak tam64)), " x i1>");
+}
 işlev karsilastirma_mi(op: metin) -> mantıksal {
     ver metin_esit(op, "==") veya metin_esit(op, "!=") veya metin_esit(op, "<")
         veya metin_esit(op, ">") veya metin_esit(op, "<=") veya metin_esit(op, ">=");
@@ -8899,7 +8924,14 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
             eğer sabit_sifirsiz == yanlış {
                 değişken zr: metin = reg_str(yeni_reg(p));
                 yaz_str("  "); yaz_str(zr); yaz_str(" = icmp eq ");
-                yaz_str(optip); yaz_str(" "); yaz_str(sag); yaz_str(", 0"); yb(10);
+                yaz_str(optip); yaz_str(" "); yaz_str(sag); yaz_str(", "); yaz_str(tip_sabiti(optip, "0")); yb(10);
+                eğer bayt(optip, 0) == 60 {   // [D-1013] vektör: herhangi bir şerit sıfırsa panik (C aynası)
+                    değişken ln: metin = tam64_str(vektor_serit(optip) olarak tam64);
+                    değişken mr: metin = reg_str(yeni_reg(p));
+                    yaz_str("  "); yaz_str(mr); yaz_str(" = bitcast <"); yaz_str(ln); yaz_str(" x i1> "); yaz_str(zr); yaz_str(" to i"); yaz_str(ln); yb(10);
+                    zr = reg_str(yeni_reg(p));
+                    yaz_str("  "); yaz_str(zr); yaz_str(" = icmp ne i"); yaz_str(ln); yaz_str(" "); yaz_str(mr); yaz_str(", 0"); yb(10);
+                }
                 değişken Lz: metin = yeni_label(p);
                 değişken Lok: metin = yeni_label(p);
                 yaz_str("  br i1 "); yaz_str(zr); yaz_str(", label %"); yaz_str(Lz);
@@ -8942,12 +8974,32 @@ işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
                 etiket_yaz(p, Lko);
             }
         }
+        // [D-1013] EN KÜÇÜK SAYI / -1 (C aynası): LLVM'de UB; taşma sarar → x / -1 = 0 - x, x % -1 = 0.
+        değişken eb: metin = "";
+        eğer (metin_esit(op, "/") veya metin_esit(op, "%")) ve (bisz != 1) ve (kesirli_ll_mi(optip) == yanlış)
+          ve (dizi_al(p.a_tk, dizi_al(p.cocuk, cb + 1)) != TK_TAM) {
+            eb = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(eb); yaz_str(" = icmp eq "); yaz_str(optip); yaz_str(" "); yaz_str(sag); yaz_str(", "); yaz_str(tip_sabiti(optip, "-1")); yb(10);
+            değişken b2: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(b2); yaz_str(" = select "); yaz_str(kosul_tipi(optip)); yaz_str(" "); yaz_str(eb); yaz_str(", "); yaz_str(optip); yaz_str(" "); yaz_str(tip_sabiti(optip, "1")); yaz_str(", ");
+            yaz_str(optip); yaz_str(" "); yaz_str(sag); yb(10);
+            sag = b2;
+            eğer metin_esit(op, "%") { eb = ""; }
+        }
         değişken r: tam32 = yeni_reg(p);
         değişken rs: metin = reg_str(r);
         değişken mnem: metin = ll_ikili(op, bisz);
         eğer kesirli_ll_mi(optip) { mnem = ll_ikili_f(op); }
         yaz_str("  "); yaz_str(rs); yaz_str(" = "); yaz_str(mnem);
         yaz_str(" "); yaz_str(optip); yaz_str(" "); yaz_str(sol); yaz_str(", "); yaz_str(sag); yb(10);
+        eğer metin_uzunluk(eb) > 0 {
+            değişken nr: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(nr); yaz_str(" = sub "); yaz_str(optip); yaz_str(" "); yaz_str(tip_sabiti(optip, "0")); yaz_str(", "); yaz_str(sol); yb(10);
+            değişken sr: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(sr); yaz_str(" = select "); yaz_str(kosul_tipi(optip)); yaz_str(" "); yaz_str(eb); yaz_str(", "); yaz_str(optip); yaz_str(" ");
+            yaz_str(nr); yaz_str(", "); yaz_str(optip); yaz_str(" "); yaz_str(rs); yb(10);
+            rs = sr;
+        }
         p.son_tip = optip;
         ver rs;
     }

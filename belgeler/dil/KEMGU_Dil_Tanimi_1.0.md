@@ -1209,7 +1209,6 @@ Karar yetkisi dil sahibindedir. Öneriler ortak davranışın parçası değildi
 |---|---|---|
 | Karakter değeri (C81-003) | İlk baytı korumak veya Unicode kod noktasını esas almak | Çok baytlı karakteri karar verilene kadar uyumluluk sözünün dışında tutmak |
 | Tanı ve panik (C81-005, C81-006) | Birebir metin veya kod ve hata sınıfı | Kodu ve hata sınıfını belgelemek, ileti değişikliğine izin vermek |
-| İşaretli en küçük değer bölü −1 | Taşmayı sarma veya panik olarak tanımlamak | Hedefler arası karar verilene kadar sonucu taşınabilir saymamak |
 | D8e | Dinamik çağrıyı dondurmak veya sonraya bırakmak | H2 hedefi uyarınca 1.0 dışında tutmak |
 
 [Ölçümler ve en küçük örnekler](../../docs/drivers/codex81_bulgular.md)
