@@ -5804,8 +5804,8 @@
   Ek: self artık sözcük tanılarını (L001/L002/L005/L009–L012) C ile aynı yerde ve sırada basar (önce yalnız P001/P010).
   Korpus: tc120_01…05, cg_turkce_kuresel_ad. Açık (sahip kararı): C81-003 çok baytlı `karakter` ilk baytı verir.
 - 2026-12-23 D-1013: SESSİZ YANLIŞ — en küçük sayı / -1 (ve % -1). LLVM'de sdiv/srem için UB: `-O2`'de koşudan koşuya değişen çöp
-  değer, x86 `-O0`'da SIGFPE; iki derleyicide de. Dilde taşma sarar (D-591) → x / -1 = 0 - x, x % -1 = 0 (dalsız `select`; literal
-  bölende yayılmaz). `calistir_tasma` bölmeyi kapsamıyordu. Yan bulgu: tamsayı VEKTÖR bölmesi iki derleyicide de geçersiz IR
+  değer, x86 `-O0`'da SIGFPE; iki derleyicide de. Dilde taşma sarar (D-591) → x / -1 = 0 - x, x % -1 = 0 (dalsız, add/xor ile; literal
+  bölende yayılmaz). `select` KULLANMA: KEMGU-OS'un iç arka ucu (`ir_elf`) tanımıyor, tam takım yakaladı. `calistir_tasma` bölmeyi kapsamıyordu. Yan bulgu: tamsayı VEKTÖR bölmesi iki derleyicide de geçersiz IR
   üretiyordu (`icmp <4 x i32> .., 0`), hiçbir korpus dosyası bölmüyordu; şerit başına sıfır denetimi eklendi.
   Korpus: cg_en_kucuk_bolu_eksi_bir, cg_vektor_bolme.
 - G75: vektör kaydırmasında miktar denetimi yok (skalerde D-513 panik); aralık dışı miktar poison olabilir. Ölçülmedi.
