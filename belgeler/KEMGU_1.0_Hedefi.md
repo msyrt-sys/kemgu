@@ -33,7 +33,8 @@ programdır; onun hızı ve belleği dilin ve kütüphanenin ölçüsüdür. Bu 
 **Kabul kapısı** (`calistir_derleme_olcum` genişler; iki derleyici de AYNI optimizasyon
 düzeyinde derlenmiş olarak ölçülür, aynı makinede, aynı girdiyle):
 - kabuk çekirdeği `--llvm`: KEMGU süresi ≤ C süresi; tepe bellek ≤ 1,25 × C;
-- `--check`: aynı iki sınır;
+- `--check`: aynı iki sınır (GitHub'ın paylaşılan koşucusunda yalnız bu süre oranı 1,25'e kadar geçer; koşucu hızı
+  oranı 0,79–1,19 oynattı. Kabul ölçümü Spark'taki 1,0 sınırıdır);
 - 5k/10k/20k sentetik sürücüler: süre doğrusal büyür (20k/5k oranı ≤ 4,5);
 - ölçüm kapısı bu sınırları SERT hata olarak uygular (geçici tavan yükseltmeleri D-977/D-980
   geri alınır).

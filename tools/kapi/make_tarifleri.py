@@ -35,7 +35,7 @@ def make_programi():
     return os.environ.get("MAKE") or shutil.which("mingw32-make") or "make"
 
 
-def tarifleri_oku(kok, makefile="Makefile"):
+def veritabani_oku(kok, *makefile):
     # Boş hedef + soru kipi: özyinelemeli make içeren tarifler bile yürütülmez.
     env = {**os.environ, "LC_ALL": "C", "MAKEFLAGS": "", "MFLAGS": ""}
     sonuc = subprocess.run(
@@ -43,8 +43,7 @@ def tarifleri_oku(kok, makefile="Makefile"):
             make_programi(),
             "-prRq",
             "--no-print-directory",
-            "-f",
-            str(makefile),
+            *(x for yol in makefile for x in ("-f", str(yol))),
             "--eval=__kemgu_tarif_oku: ;",
             "__kemgu_tarif_oku",
             # [D-864] Çağıran ortamdan bağımsız okuma isterse komut satırı atamaları (ör. QEMU/OVMF'ye bağlı
@@ -60,13 +59,21 @@ def tarifleri_oku(kok, makefile="Makefile"):
     )
     if sonuc.returncode not in (0, 1):
         raise ValueError(sonuc.stderr.strip())
-    onsoz, ayirac, veri = sonuc.stdout.partition("# Files\n")
+    return sonuc.stdout
+
+
+def tarifleri_oku(kok, *makefile):
+    return tarifleri_ayir(veritabani_oku(kok, *(makefile or ("Makefile",))))
+
+
+def tarifleri_ayir(veritabani):
+    onsoz, ayirac, veri = veritabani.partition("# Files\n")
     degerler = dict(re.findall(r"^# makefile[^\n]*\n([\w.-]+)[ \t]*:?=[ \t]*([^\n]*)", onsoz, re.MULTILINE))
 
     if not ayirac:
         raise ValueError("GNU make hedef veritabanı bulunamadı")
     # -rR ile örtük kurallar bölümünde yalnız deponun desen tarifleri kalır.
-    desenler = sonuc.stdout.partition("# Implicit Rules\n")[2].partition("# Files\n")[0]
+    desenler = veritabani.partition("# Implicit Rules\n")[2].partition("# Files\n")[0]
     veri = desenler + "\n\n" + veri
     tarifler = {}
     for blok in veri.split("\n\n"):
