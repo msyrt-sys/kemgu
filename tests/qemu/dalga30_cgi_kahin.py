@@ -1,19 +1,18 @@
 """HTTP betik ucunu gerçek QEMU ve Python HTTP istemcisiyle ölçer."""
 from http.client import HTTPConnection
 from pathlib import Path
-import os
 import re
 import sys
 
 from ag_http_kahin import HttpKonsol
 from dalga12_kahin import boot, wait_for
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
 def kos(w):
     elf = w / 'sunucu.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], 'test/kullanici/sunucu.kem', elf)
+    derle(CODEGEN, 'test/kullanici/sunucu.kem', elf)
     dosyalar = {'selam.ks': b'# yorum\r\necho Bir\r\nbekle 25\necho iki',
                 'zaman.ks': 'bekle 2000\necho ulaşılamaz'.encode(),
                 'uzun.ks': b'echo ' + b'x' * 4097 + b'\n',

@@ -157,17 +157,17 @@ def efi_stub_derle(kok):
 def takim(kok, efi_128=False):
     assert FIRMWARE.is_file(), FIRMWARE
     efi = efi_stub_derle(kok)
-    for ad in ("kemgu", "codegen"):
-        w = kok / ad
-        imaj = derle(w, Path("build") / ad, Path("build/kem_os_comb.kem"))
-        print("ARM derleyici", ad, flush=True)
-        dene(w / "wfi", imaj, 8, True)
-        elf = efi_elf(w)
-        yuva_dene(w / "bozuk", elf, efi, False)
-        yuva_dene(w / "saglam", elf, efi, True)
-        if efi_128:
-            yuva_dene(w / "eski", imaj.with_suffix(".elf"), efi, True,
-                      bellek="256M", eski_yerlesim=True)
+    ad = "codegen"
+    w = kok / ad
+    imaj = derle(w, Path("build") / ad, Path("build/kem_os_comb.kem"))
+    print("ARM derleyici", ad, flush=True)
+    dene(w / "wfi", imaj, 8, True)
+    elf = efi_elf(w)
+    yuva_dene(w / "bozuk", elf, efi, False)
+    yuva_dene(w / "saglam", elf, efi, True)
+    if efi_128:
+        yuva_dene(w / "eski", imaj.with_suffix(".elf"), efi, True,
+                  bellek="256M", eski_yerlesim=True)
 
 
 if __name__ == "__main__":
@@ -180,7 +180,7 @@ if __name__ == "__main__":
                    help="128 MiB EDK2'de eski ELF yerleşiminin çakışmasını da denetle")
     a = p.parse_args()
     if a.imaj and a.efi_128:
-        p.error("--efi-128 iki derleyicili EFI takımında kullanılır")
+        p.error("--efi-128 EFI takımında kullanılır")
     if a.imaj:
         dene(a.dizin.resolve(), a.imaj.resolve(), a.sure, not a.taban)
     else:

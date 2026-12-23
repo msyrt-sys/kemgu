@@ -74,14 +74,13 @@ def kos(w,imaj):
 
 
 if __name__=='__main__':
-    derleyiciler=sys.argv[1:] or ['kemgu','codegen']
     hata=[]
-    for ad in derleyiciler:
-        try:
-            with calisma_dizini(prefix=f'a14-{ad[0]}-') as tmp:
-                w=Path(tmp)
-                kos(w,derle(w/'cekirdek',Path('build')/ad,Path('build/kem_os_comb.kem')))
-        except Exception as e:
-            print_exc()
-            hata.append((ad,str(e)))
+    ad = 'codegen'
+    try:
+        with calisma_dizini(prefix=f'a14-{ad[0]}-') as tmp:
+            w=Path(tmp)
+            kos(w,derle(w/'cekirdek',Path('build')/ad,Path('build/kem_os_comb.kem')))
+    except Exception as e:
+        print_exc()
+        hata.append((ad,str(e)))
     assert not hata,hata

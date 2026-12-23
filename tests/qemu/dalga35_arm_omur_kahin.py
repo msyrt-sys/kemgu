@@ -89,9 +89,8 @@ def kos(w, derleyici, cekirdek):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--derleyici', choices=('kemgu', 'codegen'))
     p.add_argument('--cekirdek', type=Path, default=Path('build/kem_os_comb.kem'))
     a = p.parse_args()
     with calisma_dizini(prefix='arm-el0-omur35-') as td:
-        for ad in (a.derleyici,) if a.derleyici else ('kemgu', 'codegen'):
-            kos(Path(td)/ad, Path('build')/ad, a.cekirdek)
+        ad = 'codegen'
+        kos(Path(td)/ad, Path('build')/ad, a.cekirdek)

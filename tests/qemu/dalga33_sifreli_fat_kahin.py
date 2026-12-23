@@ -2,7 +2,6 @@
 
 from hashlib import pbkdf2_hmac
 from hmac import compare_digest, digest
-import os
 from pathlib import Path
 import struct
 import subprocess
@@ -15,7 +14,7 @@ from dalga12_fat import Fat
 from dalga12_imaj import gpt
 from dalga12_kahin import boot
 from dalga33_sifreli_kahin import SIFRE_TURU, bolumu_coz, parola_komut
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import dosyali_fat, imajlar
 from surec_kahin import SurecConsole
 
@@ -50,7 +49,7 @@ def fikstur(w):
 def kos(w):
     kapali, giris, akis, baslik, anahtar = fikstur(w)
     elf = w / 'sifreliakis.elf'
-    derleyici = Path(os.environ.get('SUREC_KAHIN_DERLEYICI', 'build/kemgu'))
+    derleyici = Path(CODEGEN)
     derle(derleyici, Path('tests/qemu/sifreli_akis_konuk.kem'), elf)
     usb, _, sata = imajlar(w, {'sifreliakis.elf': elf.read_bytes()})
     nvme, = gpt(w / 'sifreli-fat-nvme.img', [(kapali, 0, SIFRE_TURU)], bolum_sektor=ADET)

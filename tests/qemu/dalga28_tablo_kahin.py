@@ -1,7 +1,7 @@
 """CSV alanlarını, hizalamayı ve sıralamayı Python csv ile karşılaştır."""
+from surec_elf import CODEGEN
 import csv
 import io
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -26,7 +26,7 @@ def beklenen(sirala):
 def main(w):
     elf = w/'tablo.elf'
     subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', elf, '--derleyici',
-                    os.environ['SUREC_KAHIN_DERLEYICI'], '--kaynak',
+                    CODEGEN, '--kaynak',
                     'test/kullanici/tablo.kem'], check=True)
     usb, nvme, sata = imajlar(w, {'tablo.elf': elf.read_bytes(), 'veri.csv': CSV.encode(),
                                   'bozuk.csv': b'a,b\r\nx,"acik'})

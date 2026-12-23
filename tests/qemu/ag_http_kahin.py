@@ -1,7 +1,7 @@
 """Konuk HTTP istemcisi ve sunucusu için bağımsız HTTP/1.1 ve FAT32 ölçümü."""
+from surec_elf import CODEGEN
 import hashlib
 import gzip
-import os
 import re
 import socket
 import struct
@@ -283,7 +283,7 @@ def kos(w):
     progs={'indir.elf':(w/'indir.elf').read_bytes(), **ARALIK_DOSYALARI}
     for ad in ('guven', 'tls'):
         elf = w / f'{ad}.elf'
-        derle(os.environ.get('SUREC_KAHIN_DERLEYICI', 'build/kemgu'), Path(f'test/kullanici/{ad}.kem'), elf)
+        derle(CODEGEN, Path(f'test/kullanici/{ad}.kem'), elf)
         progs[elf.name] = elf.read_bytes()
     usb,nvme,sata=imajlar(w,progs)
     pcap=w/'http-istemci.pcap'

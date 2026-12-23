@@ -1,5 +1,4 @@
 """Soldan sağa yönlendirme ve kabuk grubunun ortamını gerçek konukta ölçer."""
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -7,7 +6,7 @@ import sys
 from boru_kahin import BoruConsole
 from dalga12_fat import Fat
 from dalga12_kahin import boot
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -45,7 +44,7 @@ def kos(w):
     kaynak.write_text(HATA_UCU)
     for ad, yol in [('hatucu', kaynak), ('kedi', Path('test/kullanici/kedi.kem'))]:
         elf = w / f'{ad}.elf'
-        derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path(yol), elf)
+        derle(CODEGEN, Path(yol), elf)
         programlar[elf.name] = elf.read_bytes()
     usb, nvme, sata = imajlar(w, programlar, dosyalar={'girdi.txt': bek['girdi.txt']})
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):

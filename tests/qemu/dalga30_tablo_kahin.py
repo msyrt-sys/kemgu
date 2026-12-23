@@ -2,13 +2,12 @@
 import csv
 from decimal import Decimal
 from io import StringIO
-import os
 from pathlib import Path
 import sys
 
 from boru_kahin import BoruConsole
 from dalga12_kahin import boot
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -33,7 +32,7 @@ def model(sehir, sutunlar, sirala):
 
 def kos(w):
     p = w / 'tablo.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], 'test/kullanici/tablo.kem', p)
+    derle(CODEGEN, 'test/kullanici/tablo.kem', p)
     u, n, s = imajlar(w, {'tablo.elf': p.read_bytes(), 'veri.csv': VERI.encode(), 'hata.csv': HATALI})
     with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)

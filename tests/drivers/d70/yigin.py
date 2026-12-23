@@ -46,6 +46,6 @@ def olc(w, der, mimari):
 
 if __name__ == "__main__":
     with TemporaryDirectory(dir="build") as td:
-        for der in ("kemgu", "codegen"):
-            for mimari in ("x86_64", "aarch64"):
-                olc(Path(td), der, mimari)
+        der = "codegen"
+        for mimari in ("x86_64", "aarch64"):
+            olc(Path(td), der, mimari)

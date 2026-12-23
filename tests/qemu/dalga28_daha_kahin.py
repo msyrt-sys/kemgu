@@ -1,5 +1,5 @@
 """Sayfalayıcıyı konak satır dilimleri ve QMP tuşlarıyla doğrula."""
-import os
+from surec_elf import CODEGEN
 from pathlib import Path
 import subprocess
 import sys
@@ -11,7 +11,7 @@ from surec_imaj import imajlar
 def main(w):
     elf = w/'daha.elf'
     subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', elf, '--derleyici',
-                    os.environ['SUREC_KAHIN_DERLEYICI'], '--kaynak',
+                    CODEGEN, '--kaynak',
                     'test/kullanici/daha.kem'], check=True)
     lines = [f'{i:02d} Ağaç\n'.encode() for i in range(44)] + [b'44 hedef']
     usb, nvme, sata = imajlar(w, {'daha.elf': elf.read_bytes(), 'gunluk.txt': b''.join(lines)})

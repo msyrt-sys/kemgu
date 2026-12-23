@@ -1,5 +1,4 @@
 """Konuk BMP/PNG çıkışının piksel ve boyutlarını Python ile karşılaştırır."""
-import os
 from pathlib import Path
 import struct
 import sys
@@ -9,7 +8,7 @@ from boru_kahin import BoruConsole
 from dalga12_fat import Fat
 from dalga12_kahin import boot
 from dalga31_png_kahin import GEN, YUK, IMZA, kaynak_piksel, png
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -45,7 +44,7 @@ def oku_png(b):
 
 def kos(w):
     elf = w / 'resim.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici/resim.kem'), elf)
+    derle(CODEGEN, Path('test/kullanici/resim.kem'), elf)
     u, n, s = imajlar(w, {elf.name: elf.read_bytes()}, dosyalar={
         'alfa.png': png(4)[0], 'buyuk.png': png(4, gen=160, yuk=130)[0]})
     with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):

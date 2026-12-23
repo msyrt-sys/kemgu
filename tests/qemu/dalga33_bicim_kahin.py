@@ -1,14 +1,13 @@
 """Ondalık sonuçları Python Decimal ile, biçim çıktısını seri ve disk baytlarıyla ölç."""
 
 from decimal import Context, Decimal, ROUND_HALF_UP, localcontext
-import os
 from pathlib import Path
 import re
 import sys
 
 from dalga12_fat import Fat
 from dalga12_kahin import boot
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 from uefi_kabuk_kahin import keys
@@ -72,7 +71,7 @@ def bicim(c):
 
 
 def kos(w):
-    derleyici = Path(os.environ.get('SUREC_KAHIN_DERLEYICI', 'build/kemgu'))
+    derleyici = Path(CODEGEN)
     programlar = {}
     for ad in ('hesap', 'bicimle'):
         elf = w / (ad + '.elf')

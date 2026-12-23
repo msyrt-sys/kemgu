@@ -1,5 +1,4 @@
 """Python zlib PNG üretir, QMP GOP piksellerini kaynak RGBA ile karşılaştırır."""
-import os
 from pathlib import Path
 import struct
 import sys
@@ -8,7 +7,7 @@ import zlib
 from boru_kahin import BoruConsole
 from dalga12_kahin import boot, wait_for
 from psf_kahin import screendump
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 IMZA = b'\x89PNG\r\n\x1a\n'
@@ -118,7 +117,7 @@ def kos(w):
     dosyalar['indis.png'] = dosyala(1, 1, 1, 3, b'\0\x80', yigin(b'PLTE', b'\xff\0\0'))
     dosyalar['eksik.png'] = dosyala(1, 1, 1, 3, b'\0\0')
     elf = w / 'goster.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici/goster.kem'), elf)
+    derle(CODEGEN, Path('test/kullanici/goster.kem'), elf)
     u, n, s = imajlar(w, {elf.name: elf.read_bytes()}, dosyalar=dosyalar)
     with boot(w, u[0], n, s, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)

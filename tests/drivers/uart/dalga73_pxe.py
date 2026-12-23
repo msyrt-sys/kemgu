@@ -95,5 +95,5 @@ def kos(w, c, kipler):
 
 if __name__ == '__main__':
     with TemporaryDirectory(dir='build', prefix='pxe73-') as tmp:
-        for c in ('kemgu', 'codegen'):
-            kos(Path(tmp)/c, c, sys.argv[1:])
+        c = 'codegen'
+        kos(Path(tmp)/c, c, sys.argv[1:])

@@ -23,11 +23,10 @@ set -u
 # [D-469] EXE uzantisi: Makefile `export EXE` ile gelir. Dogrudan cagrimda
 # (make'siz) TANIMSIZ olurdu ve `set -u` altinda harness COKERDI -> ikilinin
 # varligindan TESPIT et. Windows: .exe, Linux/macOS: bos.
-: "${EXE=$(test -x build/kemgu.exe && echo .exe)}"
-KEMGU=${KEMGU:-build/kemgu${EXE}}
+: "${EXE=$(test -x build/codegen.exe && echo .exe)}"
+CODEGEN=build/codegen${EXE}
 RT=${RT:-build/kdl_runtime.o}
 TEST=${TEST:-test/stdlib/test_kripto_kosum.kem}
-ETIKET=${ETIKET:-C}   # [D-714] hangi derleyici olculuyor
 # Paralel koşumda birbirini ezmesin (D-297 dersi): PID ile benzersiz yol.
 source test/calisma_dizini.sh
 TMP=$(calisma_ac build/_kripto_kosum) || exit 1
@@ -35,16 +34,16 @@ calisma_izle "$TMP"
 
 BEKLENEN=255  # D-713: +128 OS rastgele · D-710: +64 BLAKE3 · D-709: +16 çok bloklu SHA-256, +32 HMAC-SHA256 (RFC 4231)
 
-if [ ! -x "$KEMGU" ]; then echo "FAIL: $KEMGU yok"; exit 1; fi
+if [ ! -x "$CODEGEN" ]; then echo "FAIL: $CODEGEN yok"; exit 1; fi
 if [ ! -f "$RT" ]; then echo "FAIL: $RT yok (make build/kdl_runtime.o)"; exit 1; fi
 
 # Import sistemi yok → bundle (calistir_kripto_check ile aynı yaklaşım).
 cat stdlib/kripto.kem stdlib/kripto/*.kem "$TEST" > "$TMP/bundle.kem"
 
-if ! "$KEMGU" --check "$TMP/bundle.kem" > "$TMP/check.log" 2>&1; then
+if ! "$CODEGEN" --check "$TMP/bundle.kem" > "$TMP/check.log" 2>&1; then
     echo "FAIL: kripto koşum bundle --check geçmedi"; tail -20 "$TMP/check.log"; exit 1
 fi
-if ! "$KEMGU" --llvm "$TMP/bundle.kem" > "$TMP/bundle.ll" 2>"$TMP/gen.log"; then
+if ! "$CODEGEN" --llvm "$TMP/bundle.kem" > "$TMP/bundle.ll" 2>"$TMP/gen.log"; then
     echo "FAIL: --llvm IR üretimi"; tail -20 "$TMP/gen.log"; exit 1
 fi
 if ! clang -x ir "$TMP/bundle.ll" -x none "$RT" -o "$TMP/bundle.exe" 2>"$TMP/link.log"; then
@@ -59,7 +58,7 @@ kripto_dene() {
 }
 calisma_127_dene kripto_dene
 
-echo "=== stdlib/kripto bilinen-cevap koşumu [$ETIKET] ==="
+echo "=== stdlib/kripto bilinen-cevap koşumu [codegen] ==="
 [ -n "$CIKTI" ] && echo "  çalışma-anı çıktısı: $CIKTI"
 bit() { if [ $(( RC & $1 )) -ne 0 ]; then echo "✅"; else echo "❌"; fi; }
 echo "  $(bit 1) KONTROL  — sabit tablolar (K[0], K[63], H0[0])"
@@ -72,14 +71,14 @@ echo "  $(bit 64) BLAKE3                   — boş/abc/1025/2049/4097 (ağaç) 
 echo "  $(bit 128) OS rastgele             — 32 kelime: OR=tüm bitler, AND=0 (D-713)"
 
 if [ "$RC" -eq "$BEKLENEN" ]; then
-    echo "=== kripto koşum kapısı [$ETIKET]: 8/8 vektör GEÇTİ ✓ ==="
+    echo "=== kripto koşum kapısı [codegen]: 8/8 vektör GEÇTİ ✓ ==="
     exit 0
 fi
 
 if [ $(( RC & 1 )) -eq 0 ]; then
     echo "=== KAPI BOZUK: KONTROL biti düştü (exit=$RC) — derleme/bağlama sorunu, kripto değil ==="
 else
-    echo "=== KIRMIZI [$ETIKET]: kripto çekirdeği YANLIŞ (exit=$RC, beklenen=$BEKLENEN) ==="
+    echo "=== KIRMIZI [codegen]: kripto çekirdeği YANLIŞ (exit=$RC, beklenen=$BEKLENEN) ==="
     echo "    KONTROL geçtiği için kapı sağlam; sapma kripto hesabında."
 fi
 exit 1

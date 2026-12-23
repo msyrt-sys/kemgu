@@ -25,9 +25,7 @@ test-drivers: dalga56-arm
 dalga56-arm:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga56-arm
 _dalga56-arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@for d in kemgu codegen; do \
-	  python3 -B tests/qemu/dalga53_arm_llvm.py build/$$d --ir || exit $$?; \
-	done
+	@python3 -B tests/qemu/dalga53_arm_llvm.py build/codegen$(EXE) --ir || exit $$?
 
 .PHONY: dalga56-yazmac _dalga56-yazmac
 test-drivers: dalga56-yazmac

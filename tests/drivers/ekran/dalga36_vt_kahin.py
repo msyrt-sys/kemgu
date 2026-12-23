@@ -72,7 +72,7 @@ if __name__ == '__main__':
         kok = Path(yol).resolve()
         vt = tmux(kok, a.kayit.resolve())
         assert vt == BEKLENEN, vt
-        for derleyici in ('kemgu', 'codegen'):
-            konuk = kemgu(kok, a.kayit.read_bytes(), derleyici)
-            assert konuk == vt, (derleyici, konuk, vt)
-            print(f'VT {derleyici}: tmux ve beklenen {YUK} satırlık ızgara birebir')
+        derleyici = 'codegen'
+        konuk = kemgu(kok, a.kayit.read_bytes(), derleyici)
+        assert konuk == vt, (derleyici, konuk, vt)
+        print(f'VT {derleyici}: tmux ve beklenen {YUK} satırlık ızgara birebir')

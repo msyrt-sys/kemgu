@@ -44,4 +44,4 @@ tur() (
         python3 "${DALGA24_KABUK_KAHIN:-$kahin}" "$w"
 )
 
-calisma_iki_tur "$senaryo" "build/$senaryo-gunluk" tur build/kemgu build/codegen
+tur build/codegen

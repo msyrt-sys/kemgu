@@ -18,5 +18,5 @@ dalga73-hat:
 _dalga73-hat: $(X86_KAHIN_ON) calistir_kem_os_arm
 	@python3 -B tests/drivers/uart/dalga73_cift.py
 	@python3 -B tests/drivers/uart/dalga73_muhur.py
-	@for d in kemgu codegen; do python3 -B tests/drivers/gizli/ram73.py build/$$d || exit $$?; done
-	@for d in kemgu codegen; do python3 -B tests/drivers/gizli/arm73.py build/$$d || exit $$?; done
+	@python3 -B tests/drivers/gizli/ram73.py build/codegen$(EXE) || exit $$?
+	@python3 -B tests/drivers/gizli/arm73.py build/codegen$(EXE) || exit $$?

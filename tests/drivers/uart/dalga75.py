@@ -259,7 +259,5 @@ if __name__ == '__main__':
         print('ATLANDI (QEMU veya OVMF yok)')
     else:
         with TemporaryDirectory(dir='build', prefix='dayanim-') as tmp:
-            with ThreadPoolExecutor(max_workers=2) as havuz:
-                isler = [havuz.submit(kos, Path(tmp).resolve()/c, c, args.sure) for c in ('kemgu', 'codegen')]
-                for islem in isler:
-                    islem.result()
+            c = 'codegen'
+            kos(Path(tmp).resolve()/c, c, args.sure)

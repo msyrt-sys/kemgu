@@ -56,13 +56,12 @@ def kos(w, cekirdek):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--sadece', choices=('kemgu', 'codegen'))
     a = p.parse_args()
     with calisma_dizini(prefix='arm-ext2-d28-') as td:
         w = Path(td)
-        for ad in ((a.sadece,) if a.sadece else ('kemgu', 'codegen')):
-            imaj = derle(w/ad, Path('build')/ad, Path('build/kem_os_comb.kem'))
-            kos(w/(ad+'-qemu'), imaj)
+        ad = 'codegen'
+        imaj = derle(w/ad, Path('build')/ad, Path('build/kem_os_comb.kem'))
+        kos(w/(ad+'-qemu'), imaj)
 
 
 if __name__ == '__main__':

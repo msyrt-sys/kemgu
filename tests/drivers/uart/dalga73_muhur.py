@@ -45,5 +45,5 @@ def dene(w, c):
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir='build', prefix='muhur73-') as yer:
-        for c in ('kemgu', 'codegen'):
-            dene(Path(yer)/c, c)
+        c = 'codegen'
+        dene(Path(yer)/c, c)

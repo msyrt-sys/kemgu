@@ -1,4 +1,5 @@
 """Linux debugfs ve kullanıcı çağrılarıyla ext2 uid/gid ve kip kâhini."""
+from surec_elf import CODEGEN
 import os
 from pathlib import Path
 import re
@@ -32,7 +33,7 @@ def kos(w):
     for program, hedef in [('izin', elf), ('dosyalar', gezgin), ('masaustu', masa)]:
         subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', str(hedef),
                         '--kaynak', f'test/kullanici/{program}.kem',
-                        '--derleyici', os.environ['SUREC_KAHIN_DERLEYICI']], check=True)
+                        '--derleyici', CODEGEN], check=True)
     ext2 = w / 'ext2.img'
     with ext2.open('wb') as f:
         f.truncate(64 * 1024**2)
@@ -91,7 +92,7 @@ def kos(w):
         c.vurus('ret')
         satir(c, 72, 288, 'İzin reddedildi', IC)
         if ornek := os.environ.get('KEMGU_IZIN_EKRAN'):
-            Path(ornek + '-' + Path(os.environ['SUREC_KAHIN_DERLEYICI']).name
+            Path(ornek + '-' + Path(CODEGEN).name
                  + '.ppm').write_bytes((w / 'gezgin.ppm').read_bytes())
         c.vurus('esc')
         tamam(c, 'dosyalar', 3)

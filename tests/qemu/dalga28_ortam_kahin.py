@@ -1,5 +1,5 @@
 """Dışa aktarılan ortamı ELF başlangıç yığını ve torun süreçte sınar."""
-import os
+from surec_elf import CODEGEN
 from pathlib import Path
 import subprocess
 import sys
@@ -12,7 +12,7 @@ from surec_imaj import imajlar
 def main(w):
     exe = w / 'ortamden.elf'
     subprocess.run([sys.executable, 'tests/qemu/surec_elf.py', exe, '--derleyici',
-                    os.environ['SUREC_KAHIN_DERLEYICI'], '--kaynak',
+                    CODEGEN, '--kaynak',
                     'test/kullanici/ortamden.kem'], check=True)
     usb, nvme, sata = imajlar(w, {'ortamden.elf': exe.read_bytes()})
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):

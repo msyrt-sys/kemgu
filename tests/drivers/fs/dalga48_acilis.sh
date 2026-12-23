@@ -31,4 +31,4 @@ PY
     python3 -B tests/qemu/dalga48_erken.py "$w"
 )
 
-calisma_iki_tur dalga48-erken "$olcum_koku/tur" tur build/kemgu build/codegen
+tur build/codegen

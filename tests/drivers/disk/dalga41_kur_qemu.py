@@ -623,8 +623,8 @@ def main():
             uygulama = w/'guckes.elf'
             subprocess.run([sys.executable,'tests/qemu/surec_elf.py',str(uygulama),
                             '--kaynak','tests/drivers/fs/guckes_konuk.kem','--derleyici',derleyici],check=True)
-            tohum = 410600 if Path(derleyici).name.startswith('kemgu') else 410650
-            kurulu_kesintiler(w,hedef,esp,veri,uygulama,a.guc_kes,tohum)
+            for tohum in (410600, 410650):
+                kurulu_kesintiler(w,hedef,esp,veri,uygulama,a.guc_kes,tohum)
         else:
             firmware_sirasi(w,usb,nvme,sata,esp)
         print(f'DALGA41 KURULUM OK {derleyici}')

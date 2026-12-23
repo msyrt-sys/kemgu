@@ -132,7 +132,7 @@ def konuk(w, derleyici, rt, olc, tekrar):
 
 if __name__ == "__main__":
     ayr = argparse.ArgumentParser(description=__doc__)
-    ayr.add_argument("derleyici", choices=("build/kemgu", "build/codegen"))
+    ayr.add_argument("derleyici", choices=("build/codegen", "build/codegen.exe"))
     ayr.add_argument("--runtime", type=Path, default=KEMGU_ARAC_RT)
     ayr.add_argument("--olc", action="store_true")
     ayr.add_argument("--tekrar", type=int, default=1)

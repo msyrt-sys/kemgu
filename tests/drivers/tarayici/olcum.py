@@ -31,5 +31,5 @@ def olc(dizin, der):
 if __name__ == '__main__':
     print('HTML ve CSS baytı, düğüm, kural, karşılaştırma', *BEKLE)
     with TemporaryDirectory(dir='build') as d:
-        for derleyici in ('kemgu', 'codegen'):
-            olc(Path(d), derleyici)
+        derleyici = 'codegen'
+        olc(Path(d), derleyici)

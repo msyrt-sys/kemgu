@@ -1,4 +1,4 @@
-"""Aynı ARM bilet kilidi kâhinini sabit yükte, tekrar vermeden iki imajda koşar."""
+"""Aynı ARM bilet kilidi kâhinini sabit yükte, tekrar vermeden tek imajda koşar."""
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import os
@@ -11,16 +11,13 @@ from arm_kilit_kahin import dene
 from qemu_arm import hizlandirici
 
 
-DERLEYICILER = ('build/kemgu', 'build/codegen')
+DERLEYICI = 'build/codegen'
 
 
 def imajlari_kur(kok):
-    imajlar = []
-    for derleyici in DERLEYICILER:
-        w = kok / Path(derleyici).name
-        w.mkdir()
-        imajlar.append(deney_derle(w, 'arm_kilit_konuk.kem', derleyici=Path(derleyici)))
-    return imajlar
+    w = kok / 'codegen'
+    w.mkdir()
+    return [deney_derle(w, 'arm_kilit_konuk.kem', derleyici=Path(DERLEYICI))]
 
 
 def kos(imajlar):
@@ -28,7 +25,7 @@ def kos(imajlar):
     if len(cpular) != 2 or hizlandirici() != 'kvm':
         raise RuntimeError('ARM SMP yük turu için iki sabit konak CPU ve KVM gerekli')
     sonuc = 0
-    for derleyici, imaj in zip(DERLEYICILER, imajlar, strict=True):
+    for imaj in imajlar:
         rc = 0
         gunluk = StringIO()
         with redirect_stdout(gunluk), redirect_stderr(gunluk):
@@ -38,12 +35,12 @@ def kos(imajlar):
                 traceback.print_exc()
                 rc = 1
                 sonuc = 1
-        print(f'ARM SMP turu {derleyici} (rc={rc})', flush=True)
+        print(f'ARM SMP turu {DERLEYICI} (rc={rc})', flush=True)
         print(gunluk.getvalue(), end='', flush=True)
     return sonuc
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
-        raise SystemExit('İki ARM imajı gerekli: C ve self')
+    if len(sys.argv) != 2:
+        raise SystemExit('ARM imajı gerekli')
     raise SystemExit(kos(tuple(map(Path, sys.argv[1:]))))

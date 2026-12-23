@@ -1,12 +1,22 @@
 """Tek oturumda altı uygulamanın başlığı ve içeriği."""
-from dalga33_pencere_kahin import yazi, IC, ODAK, CUBUK_ARKA
+from hashlib import sha256
+
+from dalga33_pencere_kahin import kare, yazi, IC, ODAK, CUBUK_ARKA
 from dalga42_masaustu_kahin import duvar_ornekleri
 from masa_olay import tus, fare, yanit
-from masa_piksel import model
+from masa_piksel import ILK, model
 
 
 def alan(veri, x, y, gen, yuk):
     return b''.join(veri[i:i+gen*3] for i in (3*(1024*r+x) for r in range(y, y+yuk)))
+
+
+def dogrula(ad, gercek, beklenen):
+    # Karmayı günlüğe yaz. Bayt eşitliği de zorunlu kalsın.
+    ozet = sha256(gercek).hexdigest()
+    hedef = sha256(beklenen).hexdigest()
+    assert ozet == hedef and gercek == beklenen, (ad, ozet, hedef)
+    print('H6 SHA256', ad, ozet, flush=True)
 
 
 def yazi_denetle(veri, x, y, ad, renk=IC):
@@ -17,12 +27,17 @@ def yazi_denetle(veri, x, y, ad, renk=IC):
         i = 3*(y*gen+x)
         beklenen[i:i+3*n] = rgb*n
     yazi(satir, 0, 0, ad)
-    assert alan(veri, x, y, gen, 16) == beklenen, (x, y, ad)
+    dogrula((x, y, ad), alan(veri, x, y, gen, 16), beklenen)
 
 
 def temel(s, oku):
     yanit(s, 'masa kayit ac', b'MASA KAYIT ACIK')
     ilk = model(1024, 768)[:744*3072]
+    assert oku().startswith(ilk)
+    tus(s, 30, harf=97)
+    satir = kare([ILK], 1, (0, 0), {1: ['> a']}, gen=1024, yuk=744, denetimler=True, duvar=True)
+    dogrula('Terminal 1', oku()[:len(satir)], satir)
+    tus(s, 14)
     assert oku().startswith(ilk)
     print('Terminal 1 OK')
 
@@ -52,9 +67,8 @@ def temel(s, oku):
     v = oku()
     yazi_denetle(v, 104, 84, 'Görüntüleyici', ODAK)
     _, _, rgb = duvar_ornekleri()[0]
-    for y in range(120):
-        beklenen = b''.join(rgb[y*3//120][x*4//256] for x in range(256))
-        assert alan(v, 104, 108+y, 256, 1) == beklenen, y
+    beklenen = b''.join(rgb[y*3//120][x*4//256] for y in range(120) for x in range(256))
+    dogrula('resim.png', alan(v, 104, 108, 256, 120), beklenen)
     print('Görüntüleyici PNG OK')
     tus(s, 62, 4)
     kapat()

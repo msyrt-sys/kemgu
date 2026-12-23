@@ -35,8 +35,8 @@ def dene(w, imaj, arayuz):
 
 if __name__ == '__main__':
     with calisma_dizini(prefix='a54-') as tmp:
-        for d in ('kemgu', 'codegen'):
-            kok = Path(tmp) / d
-            imaj = derle(kok, Path('build') / d, Path('build/kem_os_comb.kem'))
-            for arayuz in (2, 0):
-                dene(kok / str(arayuz), imaj, arayuz)
+        d = 'codegen'
+        kok = Path(tmp) / d
+        imaj = derle(kok, Path('build') / d, Path('build/kem_os_comb.kem'))
+        for arayuz in (2, 0):
+            dene(kok / str(arayuz), imaj, arayuz)

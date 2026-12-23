@@ -25,44 +25,38 @@ from pc21_matris import HUCRELER
 
 
 def olaylar(program, ortam, arg):
-    def derleyiciler(ad):
-        for d in ortam.get(ad, 'build/kemgu build/codegen').split():
-            yield Path(d).stem
-
+    d = 'codegen'
     if program == 'bm_x86_nic_harness.sh':
         kip, = arg
-        for d in derleyiciler('NIC_DERLEYICILER'):
-            if kip == 'ag_pc':
-                yield d, 'ag_pc_matris.py'
-            elif kip == 'verim':
-                for nokta in ortam.get('NIC_VERIM_KIPI', 'olcekli olceksiz').split():
-                    yield d, 'ag_tcp_secenek.py', nokta
-            elif kip == 'saglamlik_ag':
-                for senaryo in ortam.get('NIC_SAGLAMLIK', 'cerceve aktarim zaman').split():
-                    yield d, 'ag_saglamlik_tel.py', senaryo
-            else:
-                raise ValueError(f'Bilinmeyen NIC kâhini {kip}')
+        if kip == 'ag_pc':
+            yield d, 'ag_pc_matris.py'
+        elif kip == 'verim':
+            for nokta in ortam.get('NIC_VERIM_KIPI', 'olcekli olceksiz').split():
+                yield d, 'ag_tcp_secenek.py', nokta
+        elif kip == 'saglamlik_ag':
+            for senaryo in ortam.get('NIC_SAGLAMLIK', 'cerceve aktarim zaman').split():
+                yield d, 'ag_saglamlik_tel.py', senaryo
+        else:
+            raise ValueError(f'Bilinmeyen NIC kâhini {kip}')
     elif program == 'bm_x86_surec_harness.sh':
-        for d in derleyiciler('SUREC_DERLEYICILER'):
-            if ortam.get('SUREC_KAHIN') == 'pc_matris':
-                for durum in durumlar():
-                    if ortam.get('PC_MATRIS_TABLO', durum[-1]) == durum[-1]:
-                        for tur in range(1, 4):
-                            yield d, 'pc_matris.py', *durum, str(tur)
-            elif ortam.get('SUREC_KAHIN') == 'pc21_matris':
-                for makine, ram, cpu, gop, seri, ps2 in HUCRELER:
-                    yield (d, 'pc21_matris.py', makine, ram, str(cpu),
-                           f'{gop[0]}x{gop[1]}', f'com1={int(seri)}', f'i8042={int(ps2)}')
-            else:
-                ilk = int(ortam.get('SUREC_ILK', 1))
-                for senaryo in ortam['SUREC_SENARYO'].split():
-                    for tur in range(ilk, ilk + int(ortam.get('SUREC_TEKRAR', 10))):
-                        yield d, 'surec_kahin.py', senaryo, str(tur)
-                        if senaryo == 'ekran-ps2' and tur == ilk:
-                            for ek in ('pencere_kos', 'terminal_kos'):
-                                yield d, 'surec_kahin.py', senaryo, str(tur), ek
+        if ortam.get('SUREC_KAHIN') == 'pc_matris':
+            for durum in durumlar():
+                if ortam.get('PC_MATRIS_TABLO', durum[-1]) == durum[-1]:
+                    for tur in range(1, 4):
+                        yield d, 'pc_matris.py', *durum, str(tur)
+        elif ortam.get('SUREC_KAHIN') == 'pc21_matris':
+            for makine, ram, cpu, gop, seri, ps2 in HUCRELER:
+                yield (d, 'pc21_matris.py', makine, ram, str(cpu),
+                       f'{gop[0]}x{gop[1]}', f'com1={int(seri)}', f'i8042={int(ps2)}')
+        else:
+            ilk = int(ortam.get('SUREC_ILK', 1))
+            for senaryo in ortam['SUREC_SENARYO'].split():
+                for tur in range(ilk, ilk + int(ortam.get('SUREC_TEKRAR', 10))):
+                    yield d, 'surec_kahin.py', senaryo, str(tur)
+                    if senaryo == 'ekran-ps2' and tur == ilk:
+                        for ek in ('pencere_kos', 'terminal_kos'):
+                            yield d, 'surec_kahin.py', senaryo, str(tur), ek
     elif program == 'bm_x86_uefi_harness.sh':
-        d = Path(ortam.get('UEFI_DERLEYICI', 'build/kemgu')).stem
         pc = ortam.get('UEFI_PC_URET') == '1'
         kipler = [k for k in ('UEFI_APIC', 'UEFI_PS2_IRQ', 'UEFI_PS2_KARMA')
                   if ortam.get(k) == '1']
@@ -106,7 +100,12 @@ def main():
     p.add_argument('--makefile', default='Makefile')
     p.add_argument('--liste', action='store_true')
     p.add_argument('--dalga40', action='store_true')
+    p.add_argument('--envanter', action='store_true')
     a = p.parse_args()
+    if a.envanter:
+        from tekrar import envanter
+        envanter(a.makefile)
+        return 0
     if a.dalga40:
         kapilar, tabanlar = DALGA40_KAPILAR, (DALGA40_TABAN,)
     elif a.liste:
@@ -126,7 +125,8 @@ def main():
     for ad in kapilar:
         sayi = sum(n for k, n in gercek.items() if k.startswith('calistir_' + ad + '\t'))
         print(f'{ad}: {sayi} kâhin çağrısı')
-    return int(gercek != once)
+    from tekrar import denetle
+    return int(not denetle(a.makefile) or gercek != once)
 
 
 if __name__ == '__main__':

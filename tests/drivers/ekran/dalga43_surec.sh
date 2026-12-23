@@ -22,5 +22,5 @@ mkdir -p build/dalga43
 if (( $# == 1 )); then
     tur "$1"
 else
-    calisma_iki_tur "dalga43-$senaryo" "build/dalga43/$senaryo-gunluk" tur build/kemgu build/codegen
+    tur build/codegen
 fi

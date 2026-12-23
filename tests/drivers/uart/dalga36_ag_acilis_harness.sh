@@ -5,7 +5,7 @@ mkdir -p build
 kok=$(mktemp -d build/dalga36-ag.XXXXXX)
 printf 'Dalga 36 ağ açılış günlükleri %s\n' "$kok"
 export PYTHONDONTWRITEBYTECODE=1
-for derleyici in kemgu codegen; do
+derleyici=codegen
     UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$kok/$derleyici" \
         UEFI_DERLEYICI="build/$derleyici" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
         bash test/bm_x86_uefi_harness.sh
@@ -24,4 +24,3 @@ PY
         python3 tests/drivers/uart/dalga36_ag_acilis_qemu.py "$kok/$derleyici/imaj" "$kok/$derleyici-$kip" "$kip"
         python3 tests/drivers/uart/dalga36_ag_acilis_qemu.py "$kok/$derleyici/bozuk-imaj" "$kok/$derleyici-$kip-bozuk" "$kip" --bozuk
     done
-done

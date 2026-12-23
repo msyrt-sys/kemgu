@@ -53,7 +53,7 @@ def olc(w):
 
 
 def olcum_cpulari(izin, kok=Path('/sys/devices/system/cpu')):
-    """Heterojen konakta iki derleyiciyi aynı kapasite sınıfında ölç."""
+    """Heterojen konakta örnekleri aynı kapasite sınıfında ölç."""
     try:
         kapasiteler = {i: int((kok / f'cpu{i}/cpu_capacity').read_text(encoding='ascii'))
                        for i in izin}
@@ -85,7 +85,6 @@ def olcum_yerlesimi():
 
 
 def tur(w,tekrar,esik):
-    # C ve self ayrı imajlar üretse de aynı konağın duvar saatini ölçüyor.
     # Yalnız örnekleri sırala. Sessizlik beklerken diğer turu engelleme.
     with kilit_al(KOK / 'build/kilitler/acilis.lock'), olcum_yerlesimi():
         host,konuk,cekisme=zip(*(olc(w) for _ in range(tekrar)))
@@ -95,7 +94,7 @@ def tur(w,tekrar,esik):
 
 
 def olcumlu_karar(olc, sinir, **secenekler):
-    """D-794 kararını değiştirmeden her derleyicinin yeniden ölçümünü say."""
+    """D-794 kararını değiştirmeden yeniden ölçümleri say."""
     adet = 0
     def say():
         nonlocal adet
@@ -111,7 +110,7 @@ def olcumlu_karar(olc, sinir, **secenekler):
 
 
 def tekrar_yaz(tekrar):
-    derleyici = Path(os.environ.get("SUREC_KAHIN_DERLEYICI", "tek")).stem
+    derleyici = "codegen"
     print(f"ACILIS_YENIDEN {derleyici} {tekrar}/1", flush=True)
     if dizin := os.environ.get("KEMGU_ACILIS_RAPORU"):
         (Path(dizin) / f"{derleyici}.txt").write_text(str(tekrar), encoding="ascii")

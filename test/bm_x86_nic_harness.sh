@@ -45,12 +45,10 @@ tur() (
             python3 tests/qemu/surec_elf.py "$w/alicix.elf" --kaynak tests/qemu/ag_tftp_alici.kem --derleyici "$derleyici"
             python3 tests/qemu/ag_iki_konuk.py "$w" x86
             if command -v qemu-system-aarch64 >/dev/null; then
-                imaj=build/kem_os.img
-                if [[ "$derleyici" == build/codegen ]]; then
-                    PYTHONPATH=tests/qemu python3 -c 'from pathlib import Path; from ag_arm_derle import derle; import sys; derle(Path(sys.argv[1]),Path("build/codegen"),Path("build/kem_os_comb.kem"))' "$w/arm-self"
-                    imaj="$w/arm-self/kem_os.img"
-                fi
-                python3 tests/qemu/ag_iki_konuk.py "$w" "$imaj"
+                # Make imajı ve ayrı bağlama yoluyla üretilen imaj.
+                python3 tests/qemu/ag_iki_konuk.py "$w" build/kem_os.img
+                PYTHONPATH=tests/qemu python3 -c 'from pathlib import Path; from ag_arm_derle import derle; import sys; derle(Path(sys.argv[1]),Path("build/codegen"),Path("build/kem_os_comb.kem"))' "$w/arm-self"
+                python3 tests/qemu/ag_iki_konuk.py "$w" "$w/arm-self/kem_os.img"
             else
                 echo 'ATLANDI (qemu-system-aarch64 yok): x86 ile ARM arasındaki TCP aktarımı'
             fi
@@ -129,18 +127,5 @@ tur() (
         python3 tests/qemu/e1000_kahin.py "$w" --kopru
     fi
 )
-derleyiciler=(${NIC_DERLEYICILER:-build/kemgu build/codegen})
 
-# Yalnız bağımsız çalışma dizini ve Eş/SLIRP ağ ucu kullanan uzun
-# senaryoların C/self turlarını birlikte başlat. Öteki çağrılar seri kalır.
-case "${1:-e1000}" in
-    kayip|secenek|usb_ag|tftp|dayaniklilik|http|l3|matris|tcp|iki_konuk|paket)
-        if [[ ${#derleyiciler[@]} == 2 && ${NIC_PARALEL:-1} == 1 ]] && calisma_iki_tur_sigar; then
-            calisma_iki_tur NIC build/nic_gunluk tur "${derleyiciler[@]}" "$@"
-            exit $?
-        fi
-        ;;
-esac
-for derleyici in "${derleyiciler[@]}"; do
-    tur "$derleyici" "$@"
-done
+tur build/codegen "$@"

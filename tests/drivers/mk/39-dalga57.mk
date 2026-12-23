@@ -11,7 +11,7 @@ test-drivers: dalga57-arm-oz
 dalga57-arm-oz:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga57-arm-oz
 _dalga57-arm-oz: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@for d in kemgu codegen; do python3 -B tests/qemu/dalga57_arm_oz.py build/$$d || exit $$?; done
+	@python3 -B tests/qemu/dalga57_arm_oz.py build/codegen$(EXE) || exit $$?
 
 .PHONY: dalga57-derle _dalga57-derle
 test-drivers: dalga57-derle

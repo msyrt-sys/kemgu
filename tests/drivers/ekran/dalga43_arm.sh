@@ -18,4 +18,4 @@ tur() (
 )
 
 mkdir -p build/dalga43
-calisma_iki_tur "dalga43-$senaryo" "build/dalga43/$senaryo-gunluk" tur build/kemgu build/codegen
+tur build/codegen

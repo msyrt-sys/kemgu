@@ -7,17 +7,13 @@
 # onu surekli kosan kapiya koymak ortamdan oturu ARALIKLI kirmizi uretirdi ve
 # "aralikli kapi" en kotu kapi turudur (insanlar gormezden gelmeyi ogrenir).
 #
-# Kapi HER IKI DERLEYICIYI de olcer: C oracle ve self-host ayni gidis-donusu
-# yapmali. Boylece soket yolunda parite de gate'lenmis olur.
-#
 # QEMU kapisi gibi: dinleyici kurulamazsa ZARIFCE ATLAR (kirmizi vermez).
 # ============================================================================
 set -u
 # [D-469] EXE uzantisi: Makefile `export EXE` ile gelir. Dogrudan cagrimda
 # (make'siz) TANIMSIZ olurdu ve `set -u` altinda harness COKERDI -> ikilinin
 # varligindan TESPIT et. Windows: .exe, Linux/macOS: bos.
-: "${EXE=$(test -x build/kemgu.exe && echo .exe)}"
-KEMGU=${KEMGU:-build/kemgu${EXE}}
+: "${EXE=$(test -x build/codegen.exe && echo .exe)}"
 CODEGEN=${CODEGEN:-build/codegen${EXE}}
 CC_HOST=${CC_HOST:-gcc}
 # [D-562] GECICI DIZIN DEPO-GORELI. `/tmp` KULLANILAMAZ: Windows'ta
@@ -106,7 +102,6 @@ PORT_KEM
 )
 
 fail=0
-kosum "$KEMGU"   "C-oracle" || fail=$((fail+1))
 kosum "$CODEGEN" "self-host" || fail=$((fail+1))
-echo "=== ag gerçek gidiş-dönüş: $((2-fail))/2 derleyici ==="
+echo "=== ag gerçek gidiş-dönüş: $((1-fail))/1 derleyici ==="
 [ "$fail" -eq 0 ]

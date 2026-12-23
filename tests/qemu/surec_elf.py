@@ -19,6 +19,7 @@ sys.path.extend((str(KOK / "test"), str(KOK / "tools/kapi")))
 from cekirdek_modulleri import modul_ozeti  # noqa: E402
 from kilitli import kilit_al  # noqa: E402
 
+CODEGEN = "build/codegen.exe" if os.name == "nt" else "build/codegen"
 PENCERE = 0x54200000
 HEAP = 0x54600000
 HEAP_SON = 0x54e00000
@@ -145,7 +146,7 @@ def ir_parcalari(w, derleyici, kaynak, birlesik):
 
 def derleme_anahtari(birlesik, derleyici, baglayici, kaynak, eski, kemgu_araci=False):
     ozet = hashlib.sha256()
-    for yol in (birlesik, Path(arac(derleyici)), Path(arac("build/kemgu")), baglayici,   # Windows: .exe (arac/PATHEXT)
+    for yol in (birlesik, Path(arac(derleyici)), baglayici,   # Windows: .exe (arac/PATHEXT)
                 Path("test/strip_defined_declares.awk"), Path(__file__)):
         ozet.update(hashlib.sha256(yol.read_bytes()).digest())
     if kaynak.stem == "ir_elf":
@@ -278,7 +279,7 @@ def kemgu_arac_nesneleri(derleyici, w):
 
 
 def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci=False):
-    subprocess.run(["build/kemgu", "--check", "--mimari", "x86_64-none", birlesik], check=True)
+    subprocess.run([derleyici, "--check", "--mimari", "x86_64-none", birlesik], check=True)
     with ham.open("wb") as cikti:
         subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", birlesik], stdout=cikti, check=True)
     with ir.open("wb") as cikti:
@@ -307,7 +308,7 @@ if __name__ == "__main__":
     ayr.add_argument("elf", type=Path)
     ayr.add_argument("--eski", action="store_true")
     ayr.add_argument("--kaynak", type=Path)
-    ayr.add_argument("--derleyici", default="build/kemgu")
+    ayr.add_argument("--derleyici", default=CODEGEN)
     args = ayr.parse_args()
     try:
         if args.kaynak:

@@ -20,4 +20,4 @@ tur() (
     python3 -B tests/qemu/dalga48_guvenli.py "$w" "$derleyici"
 )
 
-calisma_iki_tur dalga48-guvenli "$olcum_koku/tur" tur build/kemgu build/codegen
+tur build/codegen

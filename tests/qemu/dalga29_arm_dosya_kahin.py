@@ -86,10 +86,10 @@ if __name__ == '__main__':
     with calisma_dizini(prefix='d29-arm-dosya-') as td:
         w = Path(td)
         hatalar = []
-        for ad in ('kemgu', 'codegen'):
-            try:
-                kos(w / (ad + '-qemu'), derle(w / ad, Path('build') / ad, Path('build/kem_os_comb.kem')))
-            except AssertionError as e:
-                print(f'{ad} AssertionError: {e}', flush=True)
-                hatalar.append(e)
+        ad = 'codegen'
+        try:
+            kos(w / (ad + '-qemu'), derle(w / ad, Path('build') / ad, Path('build/kem_os_comb.kem')))
+        except AssertionError as e:
+            print(f'{ad} AssertionError: {e}', flush=True)
+            hatalar.append(e)
         assert not hatalar, hatalar
