@@ -1,0 +1,1 @@
+işlev sına(xs: Dizi<tam32>) { değişken sonuc: tam32 = xs[0]; }

@@ -1,0 +1,143 @@
+{
+  "adimlar": [
+    {
+      "gonder": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "initialize",
+          "params": {}
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/didOpen",
+          "params": {
+            "textDocument": {
+              "uri": "file:///x.kem",
+              "languageId": "kemgu",
+              "version": 1,
+              "text": "işlev main() -> tam32 {\n  ver 0\n}"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/didChange",
+          "params": {
+            "textDocument": {
+              "uri": "file:///x.kem",
+              "version": 2
+            },
+            "contentChanges": [
+              {
+                "range": {
+                  "start": {
+                    "line": 1,
+                    "character": 7
+                  },
+                  "end": {
+                    "line": 1,
+                    "character": 7
+                  }
+                },
+                "text": ";"
+              }
+            ]
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "method": "shutdown"
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "exit"
+        }
+      ],
+      "bekle": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "capabilities": {
+              "textDocumentSync": 2,
+              "hoverProvider": true,
+              "definitionProvider": true,
+              "completionProvider": {
+                "triggerCharacters": [
+                  "."
+                ]
+              },
+              "documentSymbolProvider": true,
+              "referencesProvider": true,
+              "renameProvider": true,
+              "workspaceSymbolProvider": true,
+              "semanticTokensProvider": {
+                "legend": {
+                  "tokenTypes": [
+                    "keyword",
+                    "string",
+                    "number",
+                    "operator",
+                    "variable"
+                  ],
+                  "tokenModifiers": []
+                },
+                "full": true
+              },
+              "diagnosticProvider": {
+                "interFileDependencies": false,
+                "workspaceDiagnostics": false
+              }
+            },
+            "serverInfo": {
+              "name": "kemgu-lsp",
+              "version": "0.2"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/publishDiagnostics",
+          "params": {
+            "uri": "file:///x.kem",
+            "diagnostics": [
+              {
+                "range": {
+                  "start": {
+                    "line": 2,
+                    "character": 0
+                  },
+                  "end": {
+                    "line": 2,
+                    "character": 1
+                  }
+                },
+                "severity": 1,
+                "code": "P090",
+                "source": "kemgu",
+                "message": "';' bekleniyor"
+              }
+            ]
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/publishDiagnostics",
+          "params": {
+            "uri": "file:///x.kem",
+            "diagnostics": []
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "result": null
+        }
+      ]
+    }
+  ],
+  "rc": 0,
+  "hata": ""
+}

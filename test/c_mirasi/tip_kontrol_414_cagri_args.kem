@@ -1,0 +1,2 @@
+işlev g(n: tam32) -> mantıksal { ver n > 0; }
+işlev sına() { değişken sonuc: mantıksal = g(5); }

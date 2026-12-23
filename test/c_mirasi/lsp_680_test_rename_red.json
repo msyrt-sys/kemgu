@@ -1,0 +1,185 @@
+{
+  "adimlar": [
+    {
+      "gonder": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "initialize",
+          "params": {}
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/didOpen",
+          "params": {
+            "textDocument": {
+              "uri": "file:///r.kem",
+              "languageId": "kemgu",
+              "version": 1,
+              "text": "işlev say() -> tam32 { ver 0; } işlev main() -> tam32 { yazdir_tam(say()); ver 0; }"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 50,
+          "method": "textDocument/rename",
+          "params": {
+            "textDocument": {
+              "uri": "file:///r.kem"
+            },
+            "position": {
+              "line": 0,
+              "character": 67
+            },
+            "newName": "eğer"
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 51,
+          "method": "textDocument/rename",
+          "params": {
+            "textDocument": {
+              "uri": "file:///r.kem"
+            },
+            "position": {
+              "line": 0,
+              "character": 67
+            },
+            "newName": "iki kelime"
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 52,
+          "method": "textDocument/rename",
+          "params": {
+            "textDocument": {
+              "uri": "file:///r.kem"
+            },
+            "position": {
+              "line": 0,
+              "character": 67
+            },
+            "newName": "main"
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 53,
+          "method": "textDocument/rename",
+          "params": {
+            "textDocument": {
+              "uri": "file:///r.kem"
+            },
+            "position": {
+              "line": 0,
+              "character": 56
+            },
+            "newName": "baska"
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "method": "shutdown"
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "exit"
+        }
+      ],
+      "bekle": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "capabilities": {
+              "textDocumentSync": 2,
+              "hoverProvider": true,
+              "definitionProvider": true,
+              "completionProvider": {
+                "triggerCharacters": [
+                  "."
+                ]
+              },
+              "documentSymbolProvider": true,
+              "referencesProvider": true,
+              "renameProvider": true,
+              "workspaceSymbolProvider": true,
+              "semanticTokensProvider": {
+                "legend": {
+                  "tokenTypes": [
+                    "keyword",
+                    "string",
+                    "number",
+                    "operator",
+                    "variable"
+                  ],
+                  "tokenModifiers": []
+                },
+                "full": true
+              },
+              "diagnosticProvider": {
+                "interFileDependencies": false,
+                "workspaceDiagnostics": false
+              }
+            },
+            "serverInfo": {
+              "name": "kemgu-lsp",
+              "version": "0.2"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/publishDiagnostics",
+          "params": {
+            "uri": "file:///r.kem",
+            "diagnostics": []
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 50,
+          "error": {
+            "code": -32803,
+            "message": "yeni ad gecerli bir tanimlayici degil"
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 51,
+          "error": {
+            "code": -32803,
+            "message": "yeni ad gecerli bir tanimlayici degil"
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 52,
+          "error": {
+            "code": -32803,
+            "message": "yeni ad mevcut bir ust duzey adla cakisiyor"
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 53,
+          "error": {
+            "code": -32803,
+            "message": "yalniz bu belgede ust duzeyde tanimli adlar yeniden adlandirilabilir"
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "result": null
+        }
+      ]
+    }
+  ],
+  "rc": 0,
+  "hata": ""
+}

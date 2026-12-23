@@ -44,7 +44,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 2 | rpi, u045_tavan |
 | `runtime/mimari/x86_64` | 155 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+149) |
 | `runtime/mimari/x86_64/kullanici` | 118 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+112) |
-| `selfhost` | 220 | ag_kosum, alan_uyari, arayuz, arm64_test, arm_ag_yalitim, arm_bag_nesli (+214) |
+| `selfhost` | 221 | ag_kosum, alan_uyari, arayuz, arm64_test, arm_ag_yalitim, arm_bag_nesli (+215) |
 | `stdlib` | 157 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+151) |
 | `stdlib/kripto` | 153 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+147) |
 | `stdlib/kripto/cekirdek` | 153 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+147) |
@@ -56,6 +56,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/artimli` | 2 | artimli, u045_tavan |
 | `test/asan_matris` | 3 | asan_matris, check_genis, u045_tavan |
 | `test/bolme` | 2 | sifir_bolme, u045_tavan |
+| `test/c_mirasi` | 2 | c_mirasi, u045_tavan |
 | `test/cg_korpus` | 134 | altin_denetim, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+128) |
 | `test/check_korpus` | 4 | altin_denetim, bozma_taramasi, checker_diff, self_driver |
 | `test/cli_korpus` | 3 | altin_denetim, cli_kahin, u045_tavan |

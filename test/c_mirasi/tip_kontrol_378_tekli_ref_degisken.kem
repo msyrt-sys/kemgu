@@ -1,0 +1,1 @@
+işlev sına(x: tam32) { değişken sonuc: &değişken tam32 = &değişken x; }

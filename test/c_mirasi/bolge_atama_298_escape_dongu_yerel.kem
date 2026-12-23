@@ -1,0 +1,1 @@
+işlev f() -> tam32 { için i : [0, 1] { değişken x: Dizi<tam32> = [10, 20]; } ver 0; }
