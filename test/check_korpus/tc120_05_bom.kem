@@ -1,0 +1,2 @@
+﻿// D-1012: baştaki BOM atılır; konumlar kaymaz.
+işlev main() -> tam32 { ver yok; }

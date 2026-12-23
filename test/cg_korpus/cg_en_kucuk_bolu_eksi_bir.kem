@@ -1,0 +1,23 @@
+// D-1013: en küçük sayı / -1 sarar (D-591); -O2'de çöp, x86 -O0'da SIGFPE veriyordu. Beklenen: 42
+işlev b32(a: tam32, b: tam32) -> tam32 { ver a / b; }
+işlev k32(a: tam32, b: tam32) -> tam32 { ver a % b; }
+işlev b64(a: tam64, b: tam64) -> tam64 { ver a / b; }
+işlev k64(a: tam64, b: tam64) -> tam64 { ver a % b; }
+işlev b8(a: tam8, b: tam8) -> tam8 { ver a / b; }
+işlev bd(a: dtam32, b: dtam32) -> dtam32 { ver a / b; }
+işlev main() -> tam32 {
+    değişken n: tam32 = 0;
+    değişken e: tam32 = 0 - 2147483647 - 1;
+    değişken f: tam64 = 0 - 9223372036854775807 - 1;
+    değişken g: tam8 = 0 - 127 - 1;
+    değişken h: dtam32 = 4294967295;
+    eğer b32(e, 0 - 1) == e { n = n + 1; }
+    eğer k32(e, 0 - 1) == 0 { n = n + 2; }
+    eğer b64(f, 0 - 1) == f { n = n + 4; }
+    eğer k64(f, 0 - 1) == 0 { n = n + 8; }
+    eğer b8(g, 0 - 1) == g { n = n + 16; }
+    eğer bd(h, h) == 1 { n = n + 1; }                 // işaretsizde 2^32-1, -1 değildir
+    eğer b32(7, 0 - 1) == 0 - 7 { n = n + 3; }
+    eğer (b32(0 - 21, 0 - 7) == 3) ve (k32(0 - 22, 7) == 0 - 1) { n = n + 7; }
+    ver n;
+}

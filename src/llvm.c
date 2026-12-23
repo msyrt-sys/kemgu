@@ -1858,6 +1858,22 @@ static const char *kdl_al_donus_ir(const char *et) {
  * Cozum RUNTIME DEGISIKLIGI GEREKTIRMEZ: `_tam64` 8 bayti int64 olarak
  * tasir, yani BITLER korunur. Derleyici yaz yolunda `bitcast double -> i64`,
  * oku yolunda `bitcast i64 -> double` yapar. kesirli32 icin ayni sey i32 ile. */
+/* [D-1013] Tamsayi ya da vektor tipinde ayni sabit: `7` · `<i32 7, i32 7, ...>`. */
+static void tip_sabiti_yaz(LlvmGen *g, const char *tip, int v) {
+    if (tip[0] != '<') { fprintf(g->out, "%d", v); return; }
+    int lane = atoi(tip + 1);
+    const char *el = strstr(tip, " x ");
+    int el_uz = el ? (int)strcspn(el + 3, ">") : 0;
+    fputs("<", g->out);
+    for (int i = 0; i < lane; i++)
+        fprintf(g->out, "%s%.*s %d", i ? ", " : "", el_uz, el ? el + 3 : "", v);
+    fputs(">", g->out);
+}
+/* `icmp` sonucunun tipi: `i1` · `<N x i1>`. */
+static void kosul_tipi_yaz(LlvmGen *g, const char *tip) {
+    if (tip[0] == '<') fprintf(g->out, "<%d x i1>", atoi(tip + 1));
+    else fputs("i1", g->out);
+}
 static const char *dizi_kesirli_tasiyici(const char *et) {
     if (!et) return NULL;
     if (strcmp(et, "double") == 0) return "i64";
@@ -5088,8 +5104,16 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                 && !(d->veri.ikili.sag && d->veri.ikili.sag->tip == DUGUM_TAM
                      && d->veri.ikili.sag->veri.tam.deger != 0)) {
                 int z_r = yeni_reg(g);
-                fprintf(g->out, "  %%%d = icmp eq %s %%%d, 0\n",
-                        z_r, sol.tip, sag_r);
+                fprintf(g->out, "  %%%d = icmp eq %s %%%d, ", z_r, sol.tip, sag_r);
+                tip_sabiti_yaz(g, sol.tip, 0);
+                fputs("\n", g->out);
+                if (sol.tip[0] == '<') {   /* [D-1013] vektor: herhangi bir serit sifirsa panik (once gecersiz IR) */
+                    int lane = atoi(sol.tip + 1);
+                    int m_r = yeni_reg(g);
+                    fprintf(g->out, "  %%%d = bitcast <%d x i1> %%%d to i%d\n", m_r, lane, z_r, lane);
+                    z_r = yeni_reg(g);
+                    fprintf(g->out, "  %%%d = icmp ne i%d %%%d, 0\n", z_r, lane, m_r);
+                }
                 int L_z = yeni_label(g);
                 int L_ok = yeni_label(g);
                 fprintf(g->out, "  br i1 %%%d, label %%bb%d, label %%bb%d\n",
@@ -5136,9 +5160,38 @@ static IfadeSonuc ifade_uret(LlvmGen *g, const Dugum *d,
                     fprintf(g->out, "bb%d:\n", L_ko);
                 }
             }
+            /* [D-1013] EN KUCUK SAYI / -1: LLVM'de sdiv/srem icin UB'dir. Olculdu: -O2'de COP deger (kosudan kosuya
+             * farkli), x86 -O0'da SIGFPE. Dilde tasma SARAR (D-591): x / -1 = 0 - x, x % -1 = 0. Bolen -1 ise 1'e
+             * cevrilir, bolumde sonuc 0 - x secilir (dalsiz). Sabit bolende yayilmaz. */
+            int eksi_bir = 0;
+            if (!kesirli && !isz && (d->veri.ikili.op == OP_BOLU || d->veri.ikili.op == OP_MOD)
+                && !(d->veri.ikili.sag && d->veri.ikili.sag->tip == DUGUM_TAM)) {
+                eksi_bir = yeni_reg(g);
+                fprintf(g->out, "  %%%d = icmp eq %s %%%d, ", eksi_bir, sol.tip, sag_r);
+                tip_sabiti_yaz(g, sol.tip, -1);
+                int b2 = yeni_reg(g);
+                fprintf(g->out, "\n  %%%d = select ", b2);
+                kosul_tipi_yaz(g, sol.tip);
+                fprintf(g->out, " %%%d, %s ", eksi_bir, sol.tip);
+                tip_sabiti_yaz(g, sol.tip, 1);
+                fprintf(g->out, ", %s %%%d\n", sol.tip, sag_r);
+                sag_r = b2;
+                if (d->veri.ikili.op == OP_MOD) eksi_bir = 0;
+            }
             int r = yeni_reg(g);
             fprintf(g->out, "  %%%d = %s %s %%%d, %%%d\n",
                     r, op, sol.tip, sol.reg, sag_r);
+            if (eksi_bir) {
+                int n = yeni_reg(g);
+                fprintf(g->out, "  %%%d = sub %s ", n, sol.tip);
+                tip_sabiti_yaz(g, sol.tip, 0);
+                fprintf(g->out, ", %%%d\n", sol.reg);
+                int q = r;
+                r = yeni_reg(g);
+                fprintf(g->out, "  %%%d = select ", r);
+                kosul_tipi_yaz(g, sol.tip);
+                fprintf(g->out, " %%%d, %s %%%d, %s %%%d\n", eksi_bir, sol.tip, n, sol.tip, q);
+            }
             IfadeSonuc s = { r, sol.tip, isz, 0};
             return s;
         }

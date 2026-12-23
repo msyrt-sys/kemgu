@@ -60,6 +60,8 @@ def beklenen(yol, veri):
             yield bas, i, SINIF.get(veri[bas:i].decode(), "ad")
         elif tur != "HATALI":
             yield bas, i, "simge"
+        elif veri[bas:bas + 2] == b"/*":   # kapanmayan yorum derleyicide hata, düzenleyicide yorum rengi
+            yield bas, i, "comment.block"
     raise ValueError("DOSYA_SONU yok")
 
 

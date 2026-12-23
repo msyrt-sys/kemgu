@@ -1,0 +1,4 @@
+işlev main() -> tam32 { ver 0; }
+// D-1012 C81-009: kapanmayan blok yorum dosyanın gerisini sessizce yutuyordu (L012).
+/* açık /* iç */
+işlev yok() -> tam32 { ver tanimsiz; }

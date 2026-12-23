@@ -62,6 +62,8 @@ static void bosluk_atla(Lexer *l) {
         }
 
         if (c == '/' && sonraki(l) == '*') {
+            const char *yb = l->simdiki;
+            int ys = l->satir, yk = l->sutun;
             ilerle(l); ilerle(l);
             int derinlik = 1;
             while (!bitti_mi(l) && derinlik > 0) {
@@ -73,6 +75,7 @@ static void bosluk_atla(Lexer *l) {
                     ilerle(l);
                 }
             }
+            if (derinlik > 0) { l->acik_yorum = yb; l->yorum_satir = ys; l->yorum_sutun = yk; }
             continue;
         }
 
@@ -275,10 +278,19 @@ void lexer_baslat(Lexer *lexer, const char *kaynak, const char *dosya_adi) {
     lexer->satir = 1;
     lexer->sutun = 1;
     lexer->dosya_adi = dosya_adi;
+    lexer->acik_yorum = NULL;
+    lexer->yorum_satir = lexer->yorum_sutun = 0;
 }
 
 Token lexer_sonraki_token(Lexer *l) {
     bosluk_atla(l);
+
+    /* [D-1012] Kapanmayan blok yorum dosyanin gerisini SESSIZCE yutuyordu (C81-009). */
+    if (l->acik_yorum) {
+        const char *yb = l->acik_yorum;
+        l->acik_yorum = NULL;
+        return hata_token(l, yb, l->yorum_satir, l->yorum_sutun, "L012", "kapatilmamis blok yorum", NULL);
+    }
 
     if (bitti_mi(l)) {
         return token_olustur(TOK_DOSYA_SONU, l->simdiki, 0, l->satir, l->sutun);

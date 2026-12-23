@@ -40,6 +40,12 @@
 
 typedef enum { MOD_TOKEN, MOD_PARSE, MOD_AST, MOD_CHECK, MOD_CHECKDUMP, MOD_LLVM, MOD_LSP, MOD_ARAYUZ, MOD_BAGIMLILIK } Mod;
 
+/* [D-1012] UTF-8 BOM (Windows duzenleyicileri) kaynagin parcasi degildir. */
+static void bom_soy(char *s) {
+    if ((unsigned char)s[0] == 0xEF && (unsigned char)s[1] == 0xBB && (unsigned char)s[2] == 0xBF)
+        memmove(s, s + 3, strlen(s + 3) + 1);
+}
+
 static char *dosya_oku(const char *dosya_adi) {
     FILE *f = fopen(dosya_adi, "rb");
     if (!f) {
@@ -55,6 +61,7 @@ static char *dosya_oku(const char *dosya_adi) {
     size_t okunan = fread(tampon, 1, (size_t)boyut, f);
     tampon[okunan] = '\0';
     fclose(f);
+    bom_soy(tampon);
     return tampon;
 }
 
@@ -74,6 +81,7 @@ static char *stdin_oku(void) {
         tampon[uzunluk++] = (char)c;
     }
     tampon[uzunluk] = '\0';
+    bom_soy(tampon);
     return tampon;
 }
 
@@ -205,6 +213,7 @@ static char *dosya_icerik_oku(Arena *a, const char *yol) {
     size_t okunan = fread(icerik, 1, (size_t)boyut, f);
     icerik[okunan] = '\0';
     fclose(f);
+    bom_soy(icerik);
     return icerik;
 }
 

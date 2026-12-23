@@ -1,0 +1,16 @@
+// D-1013: tamsayı vektör bölmesi (sıfır şerit denetimi geçersiz IR üretiyordu) ve en küçük sayı / -1. Beklenen: 42
+işlev main() -> tam32 {
+    değişken a: vektör<tam32, 4> = vektor_doldur(0 - 2147483647 - 1);
+    değişken b: vektör<tam32, 4> = vektor_doldur(0 - 1);
+    değişken c: vektör<tam32, 4> = vektor_doldur(43);
+    değişken d: vektör<tam32, 4> = vektor_doldur(4);
+    değişken q: vektör<tam32, 4> = a / b;
+    değişken k: vektör<tam32, 4> = a % b;
+    değişken e: vektör<tam32, 4> = c / d;             // 10 × 4
+    değişken f: vektör<dtam32, 4> = vektor_doldur(4294967295);
+    değişken u: vektör<dtam32, 4> = f / f;            // işaretsizde 1
+    değişken t: tam32 = vektor_topla(e) + vektor_topla(k);
+    eğer vektor_topla(u) == 4 { t = t + 1; }
+    eğer vektor_eleman(q, 2) == 0 - 2147483647 - 1 { t = t + 1; }
+    ver t;
+}

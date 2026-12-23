@@ -1,0 +1,20 @@
+// D-1012 C81-004: ASCII dışı küresel ad (okuma, yazma, yapı alanı yolu, modül içi) ve işlev adının DEĞER olarak kullanımı
+// IR'da tırnaklanmalı. Self tırnaksız basıyordu → clang reddediyordu. Beklenen: 42
+küresel değişken ölçü: tam64 = 8589934592;
+küresel değişken ş: tam32 = 2;
+modül böl {
+    küresel değişken ç: tam32 = 5;
+    genel işlev arttır() -> tam32 { güvensiz { ç = ç + 1; ver ç; } }
+}
+işlev artı(n: tam32) -> tam32 { ver n + 1; }
+işlev uygulaİki(f: işlev(tam32) -> tam32, n: tam32) -> tam32 { ver f(f(n)); }
+işlev main() -> tam32 {
+    değişken f: işlev(tam32) -> tam32 = artı;
+    değişken t: tam32 = f(3) + uygulaİki(artı, 10);
+    güvensiz {
+        ş = ş + 4;
+        ölçü = ölçü + 14;
+        t = t + ş + (ölçü - 8589934592) olarak tam32;
+    }
+    ver t + böl::arttır() - 0;
+}

@@ -34,11 +34,11 @@ Boş çıktı bloğu sessiz sonlanma demektir.
 
 ### DT-SOZ-001 Adlar ve yorumlar
 
-Kaynak BOM olmadan UTF-8 olarak okunur. Adlar ASCII harf, `_` veya çÇğĞıİöÖşŞüÜ ile
+Kaynak UTF-8 olarak okunur; dosya başındaki BOM atılır. Adlar ASCII harf, `_` veya çÇğĞıİöÖşŞüÜ ile
 başlar. Devamında ASCII rakam da olabilir. Büyük ve küçük harf ayrıdır.
 Boşluk, sekme ve satır sonu sözcükleri ayırır. `//` satırın kalanını
-örter. `/* … */` yorumları iç içe geçebilir. Kapanış yoksa dosya
-sonuna kadar yorum sayılır (C81-009). [Anahtar sözcükler](anahtar.md)
+örter. `/* … */` yorumları iç içe geçebilir. Kapanmayan
+yorum L012 ile reddedilir. [Anahtar sözcükler](anahtar.md)
 sıradan ad yerinde kullanılamaz. `opak` yapı adının önünde, `Dizi`
 tip uygulamasında, `mimari`, `şablon`, `çevrim`, `girdi`, `çıktı` ve
 `bozulan` ise assembly bloğunda özel anlam kazanır.
@@ -61,6 +61,12 @@ işlev main() -> tam32 {
     değişken için = 7;
     ver 0;
 }
+```
+
+<!-- ret L012 satir=2 -->
+```kemgu
+işlev main() -> tam32 { ver 0; }
+/* açık /* iç */
 ```
 
 <a id="dt-soz-002"></a>
@@ -199,8 +205,8 @@ işlev main() -> tam32 {
 ### DT-SOZDIZIM-003 Bildirim ve sabit
 
 Üst düzey `sabit` bildiriminde hem tip hem değer zorunludur.
-Sabit bir ifadede adıyla okunur. Yeniden atama ortak davranış
-kapsamının dışındadır (C81-008).
+Sabit bir ifadede adıyla okunur. Sabite, elemanına ya da alanına atama
+ve sabite `&değişken` alma T022 ile reddedilir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -215,6 +221,12 @@ işlev main() -> tam32 { yazdir_tam(BOY); ver 0; }
 ```kemgu
 sabit BOY = 4;
 işlev main() -> tam32 { ver BOY; }
+```
+
+<!-- ret T022 satir=2 -->
+```kemgu
+sabit BOY: tam32 = 4;
+işlev main() -> tam32 { BOY = 3; ver BOY; }
 ```
 
 ## Tipler
@@ -971,9 +983,8 @@ gerçekzamanlı işlev say() -> tam32 {
 ### DT-ES-004 Kanal yönü
 
 Kanal uçları `gönderen(k)` ve `alan(k)` çağrılarıyla seçilir.
-Kanal doğrudan uç tipindeki parametreye uydurulmaz. C, alıcıdan
-gönderimi DRF007 ile reddeder. İşlev parametrelerinde iki denetleyici
-ayrışabilir (C81-007).
+Kanal doğrudan uç tipindeki parametreye uydurulmaz. Alıcıdan gönderim
+ve göndericiden alım, uç işlev parametresi olsa da DRF007 ile reddedilir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -998,6 +1009,12 @@ işlev main() -> tam32 {
     kanal_gönder(a, 5);
     ver 0;
 }
+```
+
+<!-- ret DRF007 satir=1 -->
+```kemgu
+işlev g(k: alan<tam32>) { kanal_gönder(k, 5); }
+işlev main() -> tam32 { ver 0; }
 ```
 
 <a id="dt-es-005"></a>
@@ -1191,12 +1208,7 @@ Karar yetkisi dil sahibindedir. Öneriler ortak davranışın parçası değildi
 | Konu | Seçenekler | Öneri |
 |---|---|---|
 | Karakter değeri (C81-003) | İlk baytı korumak veya Unicode kod noktasını esas almak | Çok baytlı karakteri karar verilene kadar uyumluluk sözünün dışında tutmak |
-| Türkçe simge adları (C81-004) | Ortak çalışan yerleri sınırlandırmak veya bütün konumlarda aynı kodlamayı beklemek | Ad kodlaması eşitlenene kadar küresel ad ve işlev değerini ayrıca izlemek |
 | Tanı ve panik (C81-005, C81-006) | Birebir metin veya kod ve hata sınıfı | Kodu ve hata sınıfını belgelemek, ileti değişikliğine izin vermek |
-| Kanal uçları (C81-007) | İşlev girişinde de yerel yön denetimini uygulamak veya ayrışan biçimi dışarıda tutmak | Ortak kabul kanıtlanana kadar parametre durumunu kapsam dışında tutmak |
-| Sabite atama (C81-008) | Tanıyla ret veya atamayı etkisiz sayma | Sessiz etkisiz atamayı söz kapsamına almamak |
-| Kaynak sınırları (C81-009) | BOM ve kapanmamış yorumu kabul etmek veya tanıyla reddetmek | Ortak yazımda BOM kullanmamak ve yorumları kapatmak |
-| İşaretli en küçük değer bölü −1 | Taşmayı sarma veya panik olarak tanımlamak | Hedefler arası karar verilene kadar sonucu taşınabilir saymamak |
 | D8e | Dinamik çağrıyı dondurmak veya sonraya bırakmak | H2 hedefi uyarınca 1.0 dışında tutmak |
 
 [Ölçümler ve en küçük örnekler](../../docs/drivers/codex81_bulgular.md)
