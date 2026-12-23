@@ -1,7 +1,7 @@
 # C derleyicisinden çıkış · H1(e)
 
-Linux ARM64, KEMGU_TEK=1, 06553468. Make veritabanındaki test_tumu
-önkoşul ağacından 316 kapı. Bu bir geçiş planıdır. Bu dalgada eski
+Linux ARM64, KEMGU_TEK=1, f8042473. Make veritabanındaki test_tumu
+önkoşul ağacından 319 kapı. Bu bir geçiş planıdır. Bu dalgada eski
 tarifler çalışmayı sürdürür. Önce build/tohum.ll üretimindeki C
 bağımlılığını ve ortak başlangıç aşamasını kaldırmak gerekir.
 
@@ -13,10 +13,10 @@ bağımlılığını ve ortak başlangıç aşamasını kaldırmak gerekir.
   ve ek denetimlerin tutulacağını açıklar.
 - Uyarla (27) kapıyı tutar, C çağrısını veya kaynak
   bağımlılığını kaldırır. Referansı eksik olanlarda önce sonuçları sabitleyin.
-- Kalır (259) amacı korur. Ortak KEMGU ikilisi ve tohum
+- Kalır (262) amacı korur. Ortak KEMGU ikilisi ve tohum
   değişimi her satırda tekrarlanmıyor. QEMU alt hedeflerindeki c etiketi
-  tek kipte farklı bir derleyiciyi kanıtlamaz. Süre ölçümüne kadar
-  bu hedefler de listede.
+  tek kipte farklı bir derleyiciyi kanıtlamaz. Ayrı turların [süreleri](codex82_sureler.tsv)
+  aşağıda karşılaştırılıyor.
 
 ## Kayıp hesabı
 
@@ -340,6 +340,9 @@ kaybolur. Bu yüzden yeni ve değişmiş girdiler otomatik kabul edilmez.
 | `calistir_x86_pc_genis` | Kalır | — |
 | `calistir_x86_ps_yigin` | Kalır | — |
 | `calistir_x86_rtc_fat` | Kalır | — |
+| `calistir_x86_surucu_ag` | Kalır | TCP, DHCP, HTTP ve rota alt hedefleri. |
+| `calistir_x86_surucu_depolama` | Kalır | USB, disk doluluğu ve fsck alt hedefleri. |
+| `calistir_x86_surucu_seri` | Kalır | Seri QMP alt hedefi. |
 | `calistir_x86_tani_imaji` | Kalır | — |
 | `calistir_x86_usb_cikar_tak` | Kalır | — |
 | `calistir_x86_usb_cok_uc` | Kalır | — |
@@ -353,7 +356,8 @@ kaybolur. Bu yüzden yeni ve değişmiş girdiler otomatik kabul edilmez.
 ## Kök dışındaki tarifler
 
 121 komutlu isteğe bağlı hedef. Adları make veritabanından okundu.
-Bu tablo çalıştırıldıklarını göstermez. Koşulsuz olarak takıma eklenmezler.
+Bazıları başka bir tarifin içinden çağrılır. Örneğin kernel.elf,
+calistir_uart_merhaba_bare_metal hedefini alt make ile çalıştırdı.
 
 
 | Hedef | Karar | Karşılık veya eksik |
@@ -479,3 +483,74 @@ Bu tablo çalıştırıldıklarını göstermez. Koşulsuz olarak takıma eklenm
 | `calistir_x86_dayanim_uzun` | Kalır | — |
 | `calistir_x86_masaustu_dayanim_uzun` | Kalır | — |
 | `calistir_yazdir_bare_bare_metal` | Kalır | — |
+
+## Ek 1 · Tek derleyicide QEMU süresi
+
+[Kapı süreleri](codex82_sureler.tsv) 2a445563 üzerinde KEMGU_TEK=1 ile
+tek tam koşumun build/kapilar.tsv dosyasındaki 317 kaydın adını, sınıfını,
+saniyesini ve durumunu korur. Sonraki üç sürücü şemsiyesi o ölçümde yoktu.
+Süre, bir hedefin tarif satırlarının toplamıdır. Şemsiye satırında sıfır
+görülmesi alt hedeflerin ücretsiz olduğu anlamına gelmez.
+
+`iki_tur` sütununda çiftlerin eşleri, seri ve paralel döngüler ile iki türü
+birleştiren karma tarifler ayrıldı. Çizgi konanlarda iki eşdeğer tur
+varsayılmadı. 20 işlemci ve -j10 ile surec ve disk ikili çalışmaya sığıyor.
+NIC için betiğin yalnız paralel çalıştırdığı alt komutlar bu grupta.
+Sınıflandırma tarif ve betiklere dayanır. Tek kipte build/kemgu ve
+build/codegen aynı SHA-256 değerine sahip. build/kemgu_c ayrıdır.
+
+### Ayrı hedeflerin ölçümü
+
+Aşağıdaki adların başına `calistir_bm_x86_` gelir. Eşleri için `_c`
+yerine `_self` kullanılır. Tüm çiftler geçti. Örtüşme build/zaman.tsv
+içindeki iki tarifin aynı anda çalıştığı saniyedir. Kalan pay,
+self / (c + self) oranıdır. 20 çiftin 19'unda bu oran %45–55 arasında.
+C etiketli turlar 3.761,76 sn, self 3.614,21 sn. İki turun toplam
+7.375,97 tarif saniyesinin %49,0'ı kalır. Toplam 3.241,97 sn örtüşme
+olduğundan bu sayılar takımın bitiş süresinden doğrudan düşülemez.
+
+| Hedef | c (sn) | self (sn) | Örtüşme (sn) | Kalan pay |
+|---|---:|---:|---:|---:|
+| `ekran_fare_bolum_c_ps2` | 472.9 | 481.2 | 472.6 | %50.4 |
+| `dosyalar_bolum_c_gezgin` | 396.4 | 393.6 | 393.6 | %49.8 |
+| `ekran_fare_bolum_c_usb` | 329.9 | 205.6 | 71.0 | %38.4 |
+| `dosyalar_bolum_c_gezgin_salt` | 303.5 | 298.7 | 298.7 | %49.6 |
+| `cok_surec_cocuk_bolum_c_1` | 231.5 | 226.9 | 226.9 | %49.5 |
+| `cok_surec_cocuk_bolum_c_6` | 228.3 | 215.4 | 204.4 | %48.5 |
+| `ps2_irq_c` | 207.4 | 203.9 | 203.9 | %49.6 |
+| `apic_bolum_c` | 171.0 | 162.1 | 141.7 | %48.7 |
+| `kaynak_cocuk_bolum_c_1` | 168.2 | 170.9 | 162.2 | %50.4 |
+| `kaynak_cocuk_bolum_c_6` | 165.3 | 155.5 | 138.2 | %48.5 |
+| `v1_tam_bolum_c_6` | 158.1 | 161.4 | 137.6 | %50.5 |
+| `v1_tam_bolum_c_1` | 155.3 | 161.7 | 151.5 | %51.0 |
+| `ag_saglamlik_c_aktarim` | 146.4 | 160.0 | 133.3 | %52.2 |
+| `ps2_karma_c` | 143.5 | 140.9 | 140.1 | %49.5 |
+| `kaynak_editor_bolum_c_6` | 135.5 | 139.8 | 92.8 | %50.8 |
+| `kaynak_editor_bolum_c_1` | 133.8 | 133.3 | 113.2 | %49.9 |
+| `ag_saglamlik_c_zaman` | 74.8 | 63.2 | 51.7 | %45.8 |
+| `ag_saglamlik_c_cerceve` | 71.8 | 67.1 | 55.9 | %48.3 |
+| `tcp_verim_c_olceksiz` | 34.9 | 34.7 | 32.8 | %49.8 |
+| `tcp_verim_c_olcekli` | 33.2 | 38.3 | 19.9 | %53.6 |
+
+### Seri çalışan kapılarda doğrulama
+
+Birleşimden sonra üç kapıyı varsayılan iki turla ve tek turla üçer kez
+ölçtüm. Her seferinde yeni QEMU açıldı. İkinci tekrarda sırayı çevirdim.
+KEMGU_TEK=1, tek turda ilgili değişken build/codegen, ZAMAN_KAYDI ile
+yalnız kapının kendi tarif süreleri. Her iki koşulda da 9/9 başarılı.
+Aşağıda saniye cinsinden üç ölçüm ve ortancaların oranı var.
+
+| calistir_bm_x86_ eki | Tek tur değişkeni | İki tur | Tek tur | Kalan pay |
+|---|---|---|---|---:|
+| blok | BLOK_DERLEYICILER | 29,09 / 16,00 / 23,89 | 7,06 / 8,93 / 9,16 | %37,4 |
+| surec_abi | SUREC_ABI_DERLEYICILER | 14,21 / 8,81 / 14,15 | 6,07 / 4,59 / 3,89 | %32,5 |
+| istisna | ISTISNA_DERLEYICILER | 54,06 / 59,67 / 56,54 | 28,12 / 42,50 / 27,47 | %49,7 |
+
+İstisna kapısında ortanca süre yarıya indi. Blokta ilk çift tur çekirdeği
+derledi, ikinci tur önbellekten aldı. Eşzamanlı işler ve önbellek durumu
+değiştiğinden diğer iki oranı kalıcı hızlanma olarak kullanmayın.
+Sonraki ölçümde 19 seri aday içinde uzun süren smp_kilit, ag_pc ve msi
+öncelikli. NTP'nin tam takım sonucu hatalı, kazanç hesabına katmayın.
+59 paralel ve 4 karma tarifte ikinci turu kaldırmadan önce senaryoları
+karşılaştırın. Örneğin kesinti80 iki ayrı rastgele tohum kullanır.
+Tek derleyicide de iki tohumu koruyun. Betikler bu çalışmada değişmedi.

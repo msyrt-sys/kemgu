@@ -82,3 +82,47 @@ calistir_altin_sonuc çıkarıldığında rc 1 ve aynı ad, temiz belgede rc 0.
 BELGE15 iki turda da 6 kaynak ve 178 komut, ATLANDI yok.
 `calistir_kapi_kayit` 316 kapı, 35 gerekçeli dış kayıt. Listeyi ve
 tek satırlık eksiltmeyi yeniden denedim, sırasıyla rc 0 ve 1.
+
+## Son tam takım
+
+23.12.2026. `git fetch origin main` ve `git merge origin/main` sırasında
+bdfe97aa zaten ataydı. 2a445563 üzerinde kesintiden kalan bir geçici
+dizin ve dört Python önbelleği temizlendi. Önceki commit günlüğü
+82b-commit.log adıyla korundu. Başlangıçta sıfır geçici dizin.
+
+`~/kemgu-bin/make -k -j10 --output-sync=target KEMGU_TEK=1 test_tumu_olcum`
+bir kez çalıştı. Sıra 20.28.16, kilit 21.08.29, bitiş 21.50.06 TSİ.
+41 dk 37 sn, rc 2. 317 kayıtta 293 başarılı, 19 şemsiye ve
+5 hata var. Kök ağacındaki 316 hedefe ek olarak kernel.elf tarifinin
+alt make ile çağırdığı calistir_uart_merhaba_bare_metal de ölçüldü. Başarısız turlardan sekiz geçici dizin kaldı. 18 ATLANDI
+satırının beşi düşük RAM koşulu, on ikisi artımlı derleme sayacı, biri
+Lean açıklaması. Ayrıca unittest skipped=1.
+
+| Kapı | Tam takımdaki ilk sonuç |
+|---|---|
+| calistir_c_mirasi | 0,665 sn. İki derleyicide de 292/292. |
+| calistir_altin_sonuc | 28,120 sn. 2.556/2.556. İki yeni kapının toplamı 28,785 sn. |
+| calistir_kem_os_arm_ag | cg5_gcd için desteklenmeyen select i1, C82-002. |
+| calistir_bm_x86_boru | d3 (cg5_gcd) için 42 beklenirken olc.elf 4 ile çıktı. |
+| calistir_bm_x86_tcp_secenek | Toplu onayda sıra 37583102, beklenen 37588942. |
+| calistir_bm_x86_ntp | Ofset 3594944090 µs. Hedeften sapma 5055910 µs, sınır 5000000. |
+| calistir_editor_gramer | Lexer boşluğunda ofset 0. 19 sınamada bir hata. |
+
+Kilit beklenirken ve ölçüm sürerken main değişti. Ölçümden sonra
+42258e98 birleştirildi. Yalnız iki üretilen harita çakıştı. İkisi de
+KEMGU_TEK=1 ile yeniden üretildi (f8042473). Geçiş listesinin denetimi
+yeni üç sürücü şemsiyesini eksik buldu. Eklendikten sonra 319/319 kök
+ve 121/121 isteğe bağlı tarif. Kapı kayıt denetimi de 319, dışarıda
+35 kök ve 132 sürücü kapısı. Sonraki tekil koşumlar ilk sonucun yerine geçmez.
+
+## Ek 1 · Süre tablosu
+
+[317 süre kaydı](codex82_sureler.tsv) ve [QEMU ölçümü](codex82_gecis.md).
+20 çift, 19 seri, 59 paralel ve 4 karma tarif belirlendi.
+Tek ve çift turda üçer tekrar, üç hedef, toplam 18/18. Geçici tabloda
+yalnız calistir_altin_sonuc 28,120315 → 18,120315 yapıldı. Kaynak
+raporla karşılaştırma rc 1, temiz tabloda rc 0.
+
+`make test_secili TABAN=f8042473` (KEMGU_TEK=1) üç hedef, rc 2.
+Kayıt ve belge ölçümü geçti. BELGE15 iki turda da aynı eski fsck
+komutunda durdu. [Bulgu ve bellek deneyi](codex82_bulgular.md).

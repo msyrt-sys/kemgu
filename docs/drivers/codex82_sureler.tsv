@@ -1,0 +1,318 @@
+kapi	sinif	sure_sn	kod	iki_tur	es_hedef
+calistir_acilis_karar	diger	0.265248	0	-	-
+calistir_ag_es	x86-qemu	6.869992	0	-	-
+calistir_ag_kosum	diger	1.379885	0	-	-
+calistir_alan_uyari	derleyici	0.040400	0	-	-
+calistir_altin_denetim	derleyici	0.163120	0	-	-
+calistir_altin_sonuc	derleyici	28.120315	0	-	-
+calistir_anahtar_kelime_kapisi	derleyici	0.072489	0	-	-
+calistir_arayuz	derleyici	75.820777	0	-	-
+calistir_arena_test	derleyici	0.034318	0	-	-
+calistir_arm64_test	derleyici	0.205833	0	-	-
+calistir_arm_ag_yalitim	arm-qemu	58.001810	0	-	-
+calistir_arm_bag_nesli	arm-qemu	37.111403	0	-	-
+calistir_arm_blok_bolum	arm-qemu	5.247208	0	-	-
+calistir_arm_fat32	arm-qemu	49.957488	0	-	-
+calistir_arm_fat_kabuk	arm-qemu	4.698466	0	-	-
+calistir_arm_fd	arm-qemu	45.441395	0	-	-
+calistir_arm_fd_yalitim	arm-qemu	53.388796	0	-	-
+calistir_arm_h5_bolum	arm-qemu	74.136896	0	paralel	-
+calistir_arm_kabul_prova	arm-qemu	73.709849	0	-	-
+calistir_arm_mcs_ilerleme	arm-qemu	164.121116	0	-	-
+calistir_arm_smp	arm-qemu	37.118419	0	-	-
+calistir_arm_smp_asiri	arm-qemu	43.202615	0	-	-
+calistir_arm_smp_bellek	arm-qemu	44.887678	0	-	-
+calistir_arm_smp_ipi	arm-qemu	42.069576	0	-	-
+calistir_arm_smp_kilit	arm-qemu	62.448158	0	-	-
+calistir_arm_smp_paralel	arm-qemu	84.559333	0	-	-
+calistir_arm_smp_saglamlik	arm-qemu	44.009362	0	-	-
+calistir_arm_smp_surec	arm-qemu	41.211419	0	-	-
+calistir_arm_smp_tlb	arm-qemu	45.911857	0	-	-
+calistir_arm_uart_mmio32	diger	0.116650	0	-	-
+calistir_arm_yigin	arm-qemu	120.636685	0	-	-
+calistir_arm_zaman_orani	arm-qemu	41.651033	0	-	-
+calistir_artimli	derleyici	3.048948	0	-	-
+calistir_asan_denetim	diger	129.696098	0	-	-
+calistir_asan_matris	diger	11.816672	0	-	-
+calistir_ast_test	derleyici	0.023488	0	-	-
+calistir_baremetal_diff	derleyici	37.269485	0	-	-
+calistir_belge_kapisi	diger	0.064966	0	-	-
+calistir_birim	derleyici	87.089350	0	-	-
+calistir_bm_x86_acilis_suresi	x86-qemu	122.277382	0	paralel	-
+calistir_bm_x86_ag_arac	x86-qemu	90.581911	0	seri	-
+calistir_bm_x86_ag_iki	diger	197.180784	0	-	-
+calistir_bm_x86_ag_l3	x86-qemu	58.180382	0	paralel	-
+calistir_bm_x86_ag_parca	x86-qemu	64.610930	0	seri	-
+calistir_bm_x86_ag_pc	x86-qemu	158.572133	0	seri	-
+calistir_bm_x86_ag_saglamlik	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_ag_saglamlik_c_aktarim	x86-qemu	146.417310	0	ayrı hedef	calistir_bm_x86_ag_saglamlik_self_aktarim
+calistir_bm_x86_ag_saglamlik_c_cerceve	x86-qemu	71.758527	0	ayrı hedef	calistir_bm_x86_ag_saglamlik_self_cerceve
+calistir_bm_x86_ag_saglamlik_c_zaman	x86-qemu	74.821418	0	ayrı hedef	calistir_bm_x86_ag_saglamlik_self_zaman
+calistir_bm_x86_ag_saglamlik_self_aktarim	x86-qemu	160.005416	0	ayrı hedef	calistir_bm_x86_ag_saglamlik_c_aktarim
+calistir_bm_x86_ag_saglamlik_self_cerceve	x86-qemu	67.147926	0	ayrı hedef	calistir_bm_x86_ag_saglamlik_c_cerceve
+calistir_bm_x86_ag_saglamlik_self_zaman	x86-qemu	63.157317	0	ayrı hedef	calistir_bm_x86_ag_saglamlik_c_zaman
+calistir_bm_x86_ag_udp	x86-qemu	121.352444	0	seri	-
+calistir_bm_x86_ahci	x86-qemu	47.273802	0	-	-
+calistir_bm_x86_apic	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_apic_bolum_c	x86-qemu	170.994043	0	ayrı hedef	calistir_bm_x86_apic_bolum_self
+calistir_bm_x86_apic_bolum_self	x86-qemu	162.137398	0	ayrı hedef	calistir_bm_x86_apic_bolum_c
+calistir_bm_x86_arac16	x86-qemu	62.898959	0	paralel	-
+calistir_bm_x86_belge15	x86-qemu	182.731386	0	paralel	-
+calistir_bm_x86_blok	x86-qemu	38.709392	0	seri	-
+calistir_bm_x86_boru	x86-qemu	209.289218	hata	paralel	-
+calistir_bm_x86_buyuk_elf	x86-qemu	165.491450	0	paralel	-
+calistir_bm_x86_cok_surec	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_cok_surec_arka	x86-qemu	238.465567	0	paralel	-
+calistir_bm_x86_cok_surec_cocuk	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_cok_surec_cocuk_bolum_c_1	x86-qemu	231.505792	0	ayrı hedef	calistir_bm_x86_cok_surec_cocuk_bolum_self_1
+calistir_bm_x86_cok_surec_cocuk_bolum_c_6	x86-qemu	228.317779	0	ayrı hedef	calistir_bm_x86_cok_surec_cocuk_bolum_self_6
+calistir_bm_x86_cok_surec_cocuk_bolum_self_1	x86-qemu	226.918432	0	ayrı hedef	calistir_bm_x86_cok_surec_cocuk_bolum_c_1
+calistir_bm_x86_cok_surec_cocuk_bolum_self_6	x86-qemu	215.382356	0	ayrı hedef	calistir_bm_x86_cok_surec_cocuk_bolum_c_6
+calistir_bm_x86_cok_surec_hesap	x86-qemu	211.118975	0	paralel	-
+calistir_bm_x86_dayaniklilik	x86-qemu	164.951190	0	-	-
+calistir_bm_x86_disk	x86-qemu	289.268663	0	paralel	-
+calistir_bm_x86_disk_hata	x86-qemu	86.345480	0	paralel	-
+calistir_bm_x86_donanim	x86-qemu	54.648198	0	paralel	-
+calistir_bm_x86_dosyalar	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_dosyalar_bolum_c_gezgin	x86-qemu	396.449843	0	ayrı hedef	calistir_bm_x86_dosyalar_bolum_self_gezgin
+calistir_bm_x86_dosyalar_bolum_c_gezgin_salt	x86-qemu	303.484611	0	ayrı hedef	calistir_bm_x86_dosyalar_bolum_self_gezgin_salt
+calistir_bm_x86_dosyalar_bolum_self_gezgin	x86-qemu	393.589568	0	ayrı hedef	calistir_bm_x86_dosyalar_bolum_c_gezgin
+calistir_bm_x86_dosyalar_bolum_self_gezgin_salt	x86-qemu	298.745912	0	ayrı hedef	calistir_bm_x86_dosyalar_bolum_c_gezgin_salt
+calistir_bm_x86_duzenle	x86-qemu	427.045028	0	paralel	-
+calistir_bm_x86_e1000	x86-qemu	47.749506	0	seri	-
+calistir_bm_x86_ekran	x86-qemu	6.308682	0	-	-
+calistir_bm_x86_ekran_fare	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_ekran_fare_bolum_c_ps2	x86-qemu	472.873538	0	ayrı hedef	calistir_bm_x86_ekran_fare_bolum_self_ps2
+calistir_bm_x86_ekran_fare_bolum_c_usb	x86-qemu	329.917961	0	ayrı hedef	calistir_bm_x86_ekran_fare_bolum_self_usb
+calistir_bm_x86_ekran_fare_bolum_self_ps2	x86-qemu	481.234709	0	ayrı hedef	calistir_bm_x86_ekran_fare_bolum_c_ps2
+calistir_bm_x86_ekran_fare_bolum_self_usb	x86-qemu	205.568103	0	ayrı hedef	calistir_bm_x86_ekran_fare_bolum_c_usb
+calistir_bm_x86_girdi15	x86-qemu	52.308430	0	paralel	-
+calistir_bm_x86_guc	x86-qemu	101.307220	0	seri	-
+calistir_bm_x86_hda_acilis	x86-qemu	150.573845	0	-	-
+calistir_bm_x86_heap_uzat	x86-qemu	12.782535	0	seri	-
+calistir_bm_x86_http	x86-qemu	159.948610	0	paralel	-
+calistir_bm_x86_istisna	x86-qemu	51.549725	0	seri	-
+calistir_bm_x86_kabuk	x86-qemu	184.660442	0	-	-
+calistir_bm_x86_kabuk14	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_kabuk14_1	x86-qemu	229.105251	0	paralel	-
+calistir_bm_x86_kabuk14_6	x86-qemu	225.910931	0	paralel	-
+calistir_bm_x86_kabuk_tahliye	x86-qemu	396.459174	0	paralel	-
+calistir_bm_x86_kapat	x86-qemu	28.146627	0	paralel	-
+calistir_bm_x86_kaynak	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_kaynak_cocuk	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_kaynak_cocuk_bolum_c_1	x86-qemu	168.183177	0	ayrı hedef	calistir_bm_x86_kaynak_cocuk_bolum_self_1
+calistir_bm_x86_kaynak_cocuk_bolum_c_6	x86-qemu	165.282485	0	ayrı hedef	calistir_bm_x86_kaynak_cocuk_bolum_self_6
+calistir_bm_x86_kaynak_cocuk_bolum_self_1	x86-qemu	170.878015	0	ayrı hedef	calistir_bm_x86_kaynak_cocuk_bolum_c_1
+calistir_bm_x86_kaynak_cocuk_bolum_self_6	x86-qemu	155.479832	0	ayrı hedef	calistir_bm_x86_kaynak_cocuk_bolum_c_6
+calistir_bm_x86_kaynak_editor	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_kaynak_editor_bolum_c_1	x86-qemu	133.762440	0	ayrı hedef	calistir_bm_x86_kaynak_editor_bolum_self_1
+calistir_bm_x86_kaynak_editor_bolum_c_6	x86-qemu	135.468633	0	ayrı hedef	calistir_bm_x86_kaynak_editor_bolum_self_6
+calistir_bm_x86_kaynak_editor_bolum_self_1	x86-qemu	133.275455	0	ayrı hedef	calistir_bm_x86_kaynak_editor_bolum_c_1
+calistir_bm_x86_kaynak_editor_bolum_self_6	x86-qemu	139.781364	0	ayrı hedef	calistir_bm_x86_kaynak_editor_bolum_c_6
+calistir_bm_x86_klavye16	x86-qemu	334.047704	0	paralel	-
+calistir_bm_x86_log	x86-qemu	49.441731	0	paralel	-
+calistir_bm_x86_msi	x86-qemu	142.037829	0	seri	-
+calistir_bm_x86_nic_matris	x86-qemu	122.230806	0	paralel	-
+calistir_bm_x86_ntp	x86-qemu	14.849114	hata	seri	-
+calistir_bm_x86_nvme	x86-qemu	54.895918	0	-	-
+calistir_bm_x86_paket	x86-qemu	77.622163	0	paralel	-
+calistir_bm_x86_panik	x86-qemu	12.111346	0	-	-
+calistir_bm_x86_pat	x86-qemu	17.075117	0	seri	-
+calistir_bm_x86_pci16	x86-qemu	66.768929	0	paralel	-
+calistir_bm_x86_program15	x86-qemu	69.245978	0	paralel	-
+calistir_bm_x86_ps2	x86-qemu	171.460431	0	-	-
+calistir_bm_x86_ps2_irq	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_ps2_irq_c	x86-qemu	207.436047	0	ayrı hedef	calistir_bm_x86_ps2_irq_self
+calistir_bm_x86_ps2_irq_self	x86-qemu	203.892140	0	ayrı hedef	calistir_bm_x86_ps2_irq_c
+calistir_bm_x86_ps2_karma	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_ps2_karma_c	x86-qemu	143.539905	0	ayrı hedef	calistir_bm_x86_ps2_karma_self
+calistir_bm_x86_ps2_karma_self	x86-qemu	140.930962	0	ayrı hedef	calistir_bm_x86_ps2_karma_c
+calistir_bm_x86_ramdisk	x86-qemu	301.384910	0	paralel	-
+calistir_bm_x86_saglamlik	x86-qemu	83.720157	0	paralel	-
+calistir_bm_x86_smp_ap	x86-qemu	69.030990	0	karma	-
+calistir_bm_x86_smp_bellek	x86-qemu	378.833510	0	karma	-
+calistir_bm_x86_smp_ipi	x86-qemu	56.244659	0	seri	-
+calistir_bm_x86_smp_kesif	x86-qemu	61.838612	0	seri	-
+calistir_bm_x86_smp_kilit	x86-qemu	408.157155	0	seri	-
+calistir_bm_x86_smp_paralel	x86-qemu	105.956792	0	paralel	-
+calistir_bm_x86_smp_saglamlik	x86-qemu	139.474867	0	paralel	-
+calistir_bm_x86_smp_surec	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_smp_surec_boru	x86-qemu	188.420515	0	paralel	-
+calistir_bm_x86_smp_surec_dosyalar	x86-qemu	63.109944	0	paralel	-
+calistir_bm_x86_smp_surec_hesap	x86-qemu	199.193642	0	paralel	-
+calistir_bm_x86_smp_surec_kabuk14	x86-qemu	66.424897	0	paralel	-
+calistir_bm_x86_smp_tik	x86-qemu	62.673077	0	karma	-
+calistir_bm_x86_smp_tlb	x86-qemu	107.151816	0	karma	-
+calistir_bm_x86_soket	x86-qemu	38.144782	0	seri	-
+calistir_bm_x86_surec	x86-qemu	233.407185	0	paralel	-
+calistir_bm_x86_surec_abi	x86-qemu	15.888033	0	seri	-
+calistir_bm_x86_tahliye	x86-qemu	69.266928	0	seri	-
+calistir_bm_x86_tcp_kayip	x86-qemu	130.182756	0	paralel	-
+calistir_bm_x86_tcp_secenek	x86-qemu	61.138377	hata	paralel	-
+calistir_bm_x86_tcp_temel	x86-qemu	37.959378	0	paralel	-
+calistir_bm_x86_tcp_verim	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_tcp_verim_c_olcekli	x86-qemu	33.197092	0	ayrı hedef	calistir_bm_x86_tcp_verim_self_olcekli
+calistir_bm_x86_tcp_verim_c_olceksiz	x86-qemu	34.937748	0	ayrı hedef	calistir_bm_x86_tcp_verim_self_olceksiz
+calistir_bm_x86_tcp_verim_self_olcekli	x86-qemu	38.319744	0	ayrı hedef	calistir_bm_x86_tcp_verim_c_olcekli
+calistir_bm_x86_tcp_verim_self_olceksiz	x86-qemu	34.697877	0	ayrı hedef	calistir_bm_x86_tcp_verim_c_olceksiz
+calistir_bm_x86_tftp_teshis	x86-qemu	198.973582	0	paralel	-
+calistir_bm_x86_uefi	x86-qemu	63.531611	0	-	-
+calistir_bm_x86_uefi_kabuk	x86-qemu	292.950248	0	-	-
+calistir_bm_x86_uefi_pc	x86-qemu	187.627445	0	-	-
+calistir_bm_x86_usb	x86-qemu	25.396099	0	-	-
+calistir_bm_x86_usb_ag	x86-qemu	106.492794	0	paralel	-
+calistir_bm_x86_usb_hub	x86-qemu	66.905288	0	paralel	-
+calistir_bm_x86_v1	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_v1_kesinti	x86-qemu	259.409476	0	paralel	-
+calistir_bm_x86_v1_tam	x86-qemu	0.000000	şemsiye	-	-
+calistir_bm_x86_v1_tam_bolum_c_1	x86-qemu	155.277042	0	ayrı hedef	calistir_bm_x86_v1_tam_bolum_self_1
+calistir_bm_x86_v1_tam_bolum_c_6	x86-qemu	158.139364	0	ayrı hedef	calistir_bm_x86_v1_tam_bolum_self_6
+calistir_bm_x86_v1_tam_bolum_self_1	x86-qemu	161.659082	0	ayrı hedef	calistir_bm_x86_v1_tam_bolum_c_1
+calistir_bm_x86_v1_tam_bolum_self_6	x86-qemu	161.406138	0	ayrı hedef	calistir_bm_x86_v1_tam_bolum_c_6
+calistir_bolge_atama_test	derleyici	0.043727	0	-	-
+calistir_bolge_kirpma_test	diger	0.005866	0	-	-
+calistir_bolge_operand	derleyici	13.173073	0	-	-
+calistir_bolge_sayac_yarisi	diger	2.312368	0	-	-
+calistir_bolge_tembel	derleyici	0.382868	0	-	-
+calistir_bolge_test	derleyici	0.020002	0	-	-
+calistir_bolge_yonlendirme	derleyici	0.069810	0	-	-
+calistir_bozma_taramasi	derleyici	5.245703	0	-	-
+calistir_c_mirasi	derleyici	0.665051	0	-	-
+calistir_capability_test	derleyici	0.067934	0	-	-
+calistir_cekirdek_onbellek	derleyici	498.266187	0	-	-
+calistir_chatgpt_kopru	diger	261.668683	0	-	-
+calistir_check_genis	derleyici	2.195118	0	-	-
+calistir_check_kapisi	derleyici	21.700457	0	-	-
+calistir_checker_diff	derleyici	83.114787	0	-	-
+calistir_ciplak_region_free	diger	2.776713	0	-	-
+calistir_cli_kahin	derleyici	0.256920	0	-	-
+calistir_codegen_bootstrap	derleyici	0.000000	şemsiye	-	-
+calistir_codegen_bootstrap_bolum_checker	derleyici	321.897909	0	-	-
+calistir_codegen_bootstrap_bolum_fixpoint	derleyici	2.720841	0	-	-
+calistir_codegen_bootstrap_bolum_lexer	derleyici	299.183612	0	-	-
+calistir_codegen_bootstrap_bolum_parser	derleyici	297.323328	0	-	-
+calistir_codegen_diff	derleyici	41.822950	0	-	-
+calistir_codegen_genis	derleyici	35.227408	0	-	-
+calistir_ct_bariyer	derleyici	2.812931	0	-	-
+calistir_derleme_olcum	derleyici	50.201093	0	-	-
+calistir_dil_tanimi	derleyici	14.120528	0	-	-
+calistir_dizi_perf_test	diger	0.938470	0	-	-
+calistir_dizi_sinir_test	derleyici	18.018296	0	-	-
+calistir_dizi_uzat_test	diger	0.013308	0	-	-
+calistir_drf_gorunurluk	derleyici	0.569525	0	-	-
+calistir_drf_test	derleyici	0.071336	0	-	-
+calistir_e4k_bellek	diger	7.417849	0	-	-
+calistir_editor_gramer	diger	10.686639	hata	-	-
+calistir_escape_test	derleyici	0.017255	0	-	-
+calistir_eszamanli_kosum	diger	2.008824	0	-	-
+calistir_fuzz_advanced	derleyici	4.627375	0	-	-
+calistir_fuzz_test	derleyici	1.103420	0	-	-
+calistir_g6_gunluk	diger	6.538841	0	-	-
+calistir_g6_kabul_prova	x86-qemu	89.747485	0	-	-
+calistir_gorev_msan	diger	3.880245	0	-	-
+calistir_gorev_rho	diger	20.384793	0	-	-
+calistir_gorev_rt_test	diger	0.123290	0	-	-
+calistir_json_test	diger	0.011465	0	-	-
+calistir_kanal_omru	derleyici	1.243756	0	-	-
+calistir_kapi_butcesi	diger	7.065194	0	-	-
+calistir_kapi_kapsam	diger	1.291612	0	-	-
+calistir_kapi_kayit	diger	0.152610	0	-	-
+calistir_kapi_secici	diger	0.356571	0	-	-
+calistir_kapi_yuzey	diger	0.000000	şemsiye	-	-
+calistir_kdl_bolge_test	diger	0.035140	0	-	-
+calistir_kem_malloc_kompozisyon	diger	2.327113	0	-	-
+calistir_kem_os_arm	arm-qemu	43.077173	0	-	-
+calistir_kem_os_arm_ag	arm-qemu	350.594001	hata	-	-
+calistir_kem_os_ayristirici	x86-qemu	43.506910	0	paralel	-
+calistir_kem_os_pc_matris	x86-qemu	0.000000	şemsiye	-	-
+calistir_kem_os_pc_matris_gpt	x86-qemu	268.306970	0	paralel	-
+calistir_kem_os_pc_matris_mbr	x86-qemu	283.689502	0	paralel	-
+calistir_kitap	diger	11.301003	0	-	-
+calistir_kripto_check	derleyici	0.357515	0	-	-
+calistir_kripto_kosum	diger	167.355566	0	-	-
+calistir_kullanici_metin	derleyici	0.675076	0	-	-
+calistir_kurulum	diger	0.017421	0	-	-
+calistir_kurulum_qemu	x86-qemu	55.722927	0	-	-
+calistir_lambda_test	derleyici	0.381413	0	-	-
+calistir_lean_sorry	diger	0.167967	0	-	-
+calistir_lean_tam	diger	19.359089	0	-	-
+calistir_lexer_diff	derleyici	0.334732	0	-	-
+calistir_lexer_test	derleyici	0.010881	0	-	-
+calistir_linear_test	derleyici	0.084897	0	-	-
+calistir_llvm_dogrula_test	derleyici	0.015987	0	-	-
+calistir_llvm_test	derleyici	34.746705	0	-	-
+calistir_lsp_kahin	derleyici	0.931485	0	-	-
+calistir_lsp_test	derleyici	0.058220	0	-	-
+calistir_mmio_bare_metal	derleyici	0.043888	0	-	-
+calistir_mmio_test	diger	0.035217	0	-	-
+calistir_mmio_volatile	derleyici	69.689204	0	-	-
+calistir_modul_codegen	derleyici	17.910374	0	-	-
+calistir_olu_bolge	derleyici	0.192745	0	-	-
+calistir_otp_cli_test	diger	0.229962	0	-	-
+calistir_panik_test	diger	0.027213	0	-	-
+calistir_parser_diff	derleyici	0.671984	0	-	-
+calistir_parser_test	derleyici	0.028977	0	-	-
+calistir_paylasim_denetimi	diger	3.779730	0	-	-
+calistir_perf_bellek	diger	0.787282	0	-	-
+calistir_qemu_cekirdek	diger	0.070046	0	-	-
+calistir_qemu_smoke	arm-qemu	0.482720	0	-	-
+calistir_qtest	x86-qemu	37.608473	0	seri	-
+calistir_ring3_page_test_x86	x86-qemu	20.410104	0	-	-
+calistir_rpi	arm-qemu	12.989843	0	-	-
+calistir_rt_kahin	derleyici	0.839547	0	-	-
+calistir_runtime_link_test	diger	0.010835	0	-	-
+calistir_sabitsure_test	derleyici	0.053593	0	-	-
+calistir_self_driver	derleyici	182.779321	0	-	-
+calistir_sembol_test	derleyici	0.047589	0	-	-
+calistir_sifir_bolme	derleyici	27.595822	0	-	-
+calistir_sifir_uyari	derleyici	6.314645	0	-	-
+calistir_simd_llvm_test	derleyici	0.595551	0	-	-
+calistir_simd_test	diger	0.047850	0	-	-
+calistir_smp_mcs_test_arm	arm-qemu	0.974782	0	-	-
+calistir_smp_queue_test_arm	arm-qemu	0.659206	0	-	-
+calistir_snapshot_test	derleyici	0.105460	0	-	-
+calistir_spark_imaj_denetimi	arm-qemu	0.700255	0	-	-
+calistir_stdlib_check	derleyici	2.685501	0	-	-
+calistir_stdlib_ithal	derleyici	1.107956	0	-	-
+calistir_surucu_diff	derleyici	1.462685	0	-	-
+calistir_surucu_kosum	diger	1.969631	0	-	-
+calistir_tahliye_dongu	derleyici	4.920763	0	-	-
+calistir_tahliye_uret	derleyici	6.525172	0	-	-
+calistir_tarif_tasinabilir	diger	0.152051	0	-	-
+calistir_tasma	derleyici	1.663898	0	-	-
+calistir_tip_kontrol_test	derleyici	0.105383	0	-	-
+calistir_tip_test	derleyici	0.025817	0	-	-
+calistir_tohum_prova	derleyici	23.009366	0	-	-
+calistir_u045_tavan	derleyici	28.662353	0	-	-
+calistir_uart_16550_test	diger	0.155551	0	-	-
+calistir_uart_merhaba_bare_metal	derleyici	0.296494	0	-	-
+calistir_uart_pl011_test	diger	0.041501	0	-	-
+calistir_uart_vtable_test	diger	0.015771	0	-	-
+calistir_uretilenler	diger	5.857843	0	-	-
+calistir_wcet_test	derleyici	0.031238	0	-	-
+calistir_x86_acilis_kaydi	x86-qemu	73.318252	0	paralel	-
+calistir_x86_ag_dayaniklilik	x86-qemu	46.899854	0	paralel	-
+calistir_x86_bolum_kesinti	x86-qemu	22.672768	0	paralel	-
+calistir_x86_dayanim_kisa	x86-qemu	94.998058	0	-	-
+calistir_x86_dsdt	x86-qemu	58.007451	0	paralel	-
+calistir_x86_e1000e_kopma	x86-qemu	128.769422	0	-	-
+calistir_x86_erken_gop	x86-qemu	100.885863	0	paralel	-
+calistir_x86_kabuk_gecmisi	x86-qemu	66.838306	0	paralel	-
+calistir_x86_kalici_ev	x86-qemu	48.086540	0	paralel	-
+calistir_x86_kok_guvenligi	x86-qemu	47.719755	0	paralel	-
+calistir_x86_masaustu_dayanim_kisa	x86-qemu	103.901581	0	-	-
+calistir_x86_masaustu_pxe	x86-qemu	205.548115	0	-	-
+calistir_x86_masaustu_temel	x86-qemu	61.421919	0	-	-
+calistir_x86_ortak_disk	x86-qemu	68.952939	0	paralel	-
+calistir_x86_pc_genis	x86-qemu	85.337661	0	paralel	-
+calistir_x86_ps_yigin	x86-qemu	21.754456	0	-	-
+calistir_x86_rtc_fat	x86-qemu	32.061746	0	paralel	-
+calistir_x86_tani_imaji	x86-qemu	28.198433	0	-	-
+calistir_x86_usb_cikar_tak	x86-qemu	36.360449	0	paralel	-
+calistir_x86_usb_cok_uc	x86-qemu	44.952647	0	paralel	-
+calistir_x86_usb_girdi	x86-qemu	32.985685	0	paralel	-
+calistir_x86_usb_matris	x86-qemu	111.829699	0	paralel	-
+calistir_yapi_diff	derleyici	23.026447	0	-	-
+calistir_yazdir_bare_test	diger	0.025285	0	-	-
+calistir_yigin_geri	derleyici	2.728368	0	-	-
+calistir_yuk_arac	diger	1.214279	0	-	-
