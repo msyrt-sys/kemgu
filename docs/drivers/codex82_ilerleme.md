@@ -143,3 +143,32 @@ calistir_altin_denetim ve calistir_altin_sonuc (19,72 sn).
 5 üyelik/kaynak ve 8 sonuç değişimini yakaladı. Yeni iki örnek ilk
 karmayı eşittir işaretiyle değiştirme ve boş çıktıyı ölçülmemiş gösterme.
 Her biri ayrı bir satıra bir kez uygulandı.
+
+## Birleşim sonrası doğrulama ve teslim
+
+Ana dal 42258e98. Yeni build/kemgu ve build/codegen aynı (0e63e988…),
+build/kemgu_c farklı (d56c8c57…). İki --llvm çıktısında da artık
+select yok. C82-002 örneğinde srem tutuluyor. Aynı eşikler kullanıldı.
+
+- 21.52.29–22.14.34 TSİ. `make -k -j3 KEMGU_TEK=1` ile tam takımın
+  kırmızı beş hedefi, iki yeni kapı, kapı seçici ve yüzey denetimi.
+  calistir_bm_x86_boru iki turda da 12+41+23 program ve son derleme
+  aşamasını geçti. calistir_bm_x86_tcp_secenek, calistir_bm_x86_ntp
+  ve calistir_editor_gramer (19 sınama) geçti. İki yeni kapı da geçti.
+  Tek hata calistir_kem_os_arm_ag. Önceki select hatası kayboldu,
+  bu kez codegen turunda panik37-llvm 18 saniyede zaman aşımına uğradı.
+- 22.06.46–22.14.20 TSİ. `make -j1 KEMGU_TEK=1 calistir_kem_os_arm_ag`
+  rc 0. DALGA52 ve DALGA53 iki turda geçti. DALGA56 iki kez 121 örnek.
+  Beş düşük RAM koşulu atlandı. İlk takımın beş başarısız hedefi böylece
+  ayrı koşumlarda geçti. Birleşim sonrası BELGE15 hatası açık.
+- `python3 -B tools/altin/envanter.py` yeniden aynı 973+19 satırı verdi,
+  LSP 58/58. Beş miras mutasyonu yakalandı. MIRAS_C= ile 292/292.
+  Kök kayıt ve iki geçiş listesi tekrar doğrulandı.
+
+22.15 TSİ. `git diff --check origin/main` temiz. Ana dal ile ham fark
+209 yol. Görev tabanı f676834b ile ana dalın birleşimine göre 202 yol
+kapsamda, Makefile yalnız 82-altin.mk include satırını ekliyor. Ham
+farkta ayrıca yedi önceki H1 yolu ve önceki Makefile değişiklikleri
+var. Bunlar dalga öncesi dal geçmişinden geliyor. #523 henüz taslak.
+Derleyici, eski testler veya dal geçmişi elle değiştirilmedi. Windows
+süresi ölçülmedi. Tam takım ikinci kez çalıştırılmadı.
