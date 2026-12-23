@@ -42,3 +42,19 @@ sırasındaki denetimler aynen kaldı.
 - Kılavuz kâhini 200 örneği, 520 satırı ve 161 kâhini doğruladı.
   Kılavuzdaki iç disk örnekleri artık ret durumunu gösteriyor. Metnin
   olumlu anlatımı için üretilen `boot/kilavuz.dat` kapsam dışında.
+
+### Masaüstü kalıcı bölgesi
+
+QMP ile her eylemden önce bölge bloklarını okuyarak tur başına 576 bayt
+artışı ayırdım. Birim doluluğu karşılaştırması için yol kurmak 480 bayt,
+WAV parçasının yolunu yeniden kurmak 64 bayt, boş liste 32 bayt tutuyordu.
+İlk iki düzeltmeden sonra 363.600 → 363.632 → 363.664 ölçtüm. Listeyi de
+pencerenin kendi bölgesine alınca 28,3, 59,6 ve 89,9 saniyedeki ölçümlerin
+üçü de 363.568 bayt oldu. Boş çerçeve 41.292, kabuk belleği 81.200 bayt.
+Önceki sürümün uzun koşusunu 32. dakikada kestim. İki ve altı saatlik
+ölçümleri düzeltilmiş sürümle baştan başlattım.
+
+- `dalga45-muzik` 26,89 sn, `dalga47-dayanik-kisa` 119,42 sn ve
+  `dalga48-dayanik-kisa` 118,40 sn geçti. İki ısınma turundan sonra
+  kalıcı bölge farkı sıfır olmak zorunda. Önceki 32 baytlık artış da
+  bu denetimden geçemiyor.

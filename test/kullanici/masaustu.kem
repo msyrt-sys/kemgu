@@ -130,7 +130,7 @@ orq %rdx,%rax"#
 }
 
 yapı MasaDosyaSurukle { kimlik: tam32; x: tam32; y: tam32; yol: metin; bolge: tam64; }
-yapı MasaDosyaGirdi { ad: metin; dizin: mantıksal; cop_yuva: metin; kip: tam32; doluluk: tam64; }
+yapı MasaDosyaGirdi { ad: metin; parca_yolu: metin; dizin: mantıksal; cop_yuva: metin; kip: tam32; doluluk: tam64; }
 yapı MasaDosya {
     yol: metin; girdiler: Dizi<MasaDosyaGirdi>; bolumler: Dizi<MasaDosyaGirdi>;
     girdi_bolge: tam64; bolum_bolge: tam64;
@@ -609,6 +609,7 @@ işlev term_duzen_bolge(is: tam64) {
             (*t).belge=belge_bos();
             (*t).arsiv=arsiv_bos();
             (*t).dosya=dosya_bos();
+            (*t).muzik=muzik_bos();
             değişken ad: Dizi<tam32> = [];
             eğer (*t).tur!=MENU_TERMINAL { ad=utf8_coz(menu_ad((*t).tur)); }
             (*t).ad=ad;
@@ -3240,8 +3241,11 @@ işlev dosya_liste_uzantili(yol: metin,is: tam64,uzanti: metin) -> seçimlik<Diz
                     değişken ad: metin=metin_kes(sis_dize(is+bas),0,(son-bas) olarak tam32);
                     eğer metin_uzunluk(uzanti)==0 veya (değil diz ve belge_uzanti(ad,uzanti)) {
                         değişken kip: tam32=-1;
-                        eğer izin { kip=sis_dosya_kipi(dosya_yol(yol,ad)) olarak tam32; }
-                        dizi_ekle(xs,MasaDosyaGirdi {ad:ad,dizin:diz,cop_yuva:"",kip:kip,doluluk:-2});
+                        // Parça yolunun ömrü çalma listesiyle sınırlı. Her çalmada yeniden kurma.
+                        değişken tam_yol: metin="";
+                        eğer izin veya metin_uzunluk(uzanti)>0 { tam_yol=dosya_yol(yol,ad); }
+                        eğer izin { kip=sis_dosya_kipi(tam_yol) olarak tam32; }
+                        dizi_ekle(xs,MasaDosyaGirdi {parca_yolu:tam_yol,ad:ad,dizin:diz,cop_yuva:"",kip:kip,doluluk:-2});
                     }
                 }
                 bas=i+1;
@@ -3524,7 +3528,7 @@ işlev dosya_cop_goster(d: &değişken MasaDosya,is: tam64) {
                     eğer metin_uzunluk(yol)>0 ve sis_bilgi(dosya_yol(yuva,"veri"),is)==0 {
                         değişken dizin: mantıksal=sis_alan(is,1)==1;
                         eğer dosya_cop_suresi_doldu(yuva,is,simdi) ve dosya_cop_kalici_sil(yuva,dizin,is)==0 { silindi=doğru; }
-                        değilse { dizi_ekle(d.girdiler,MasaDosyaGirdi {ad:dosya_cop_ad(yol),dizin:dizin,cop_yuva:yuva,kip:-1,doluluk:-2}); }
+                        değilse { dizi_ekle(d.girdiler,MasaDosyaGirdi {parca_yolu:"",ad:dosya_cop_ad(yol),dizin:dizin,cop_yuva:yuva,kip:-1,doluluk:-2}); }
                     }
                 }
             }
@@ -5087,7 +5091,10 @@ işlev dosya_doluluk_yenile(d: &değişken MasaDosya,is: tam64) {
         g.doluluk=0-2;
         değişken p: tam64=is+216;
         iken p<is+472 ve sis_bayt_al(p)!=0 {
-            eğer kag_esit(dosya_yol("/diskler",g.ad),sis_dize(p)) {
+            // Çekirdekten gelen yolu yerinde karşılaştır, oturum bölgesinde kopya tutma.
+            değişken yol: metin=sis_dize(p);
+            değişken son: tam32=metin_uzunluk(yol);
+            eğer son>=9 ve term_ad_mi(yol,0,9,"/diskler/") ve term_ad_mi(yol,9,son,g.ad) {
                 g.doluluk=sis_alan(p,3);
             }
             p=p+32;
@@ -6831,7 +6838,7 @@ işlev muzik_cal(t: &değişken MasaTerminal,no: tam32) {
     eğer no<0 veya no>=dizi_boyut(t.muzik.parcalar) { ver; }
     muzik_durdur(&değişken t.muzik);
     muzik_sec(t,no);
-    değişken yol: metin=dosya_yol(t.muzik.yol,dizi_al(t.muzik.parcalar,no).ad);
+    değişken yol: metin=dizi_al(t.muzik.parcalar,no).parca_yolu;
     değişken r: tam64=sis_masa_ses(sis_metin_adres(yol),t.muzik.duzey olarak tam64,2);
     eğer r==0 { t.muzik.calinan=no; t.muzik.durum=3; t.muzik.ileti=""; }
     değilse { t.muzik.ileti="WAV başlatılamadı"; }
@@ -7031,7 +7038,6 @@ işlev masa_uygulama_ac(m: &değişken PencereMasa, ts: Dizi<MasaTerminal>, tur:
         masa_saat_panel_ciz(&değişken t);
     }
     eğer tur==MENU_MUZIK {
-        t.muzik=muzik_bos();
         t.muzik.duzey=ses_ayar_etkin(erisim.ses);
         değişken yol: metin=cwd;
         eğer erisim.kurulu { yol="/ev"; }
