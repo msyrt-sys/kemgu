@@ -1,0 +1,4 @@
+docs/drivers/codex82_*.tsv	calistir_kapi_kayit
+tests/altin/miras*	calistir_c_mirasi
+test/c_mirasi/*	calistir_c_mirasi calistir_kapi_yuzey
+tests/altin/*	calistir_altin_sonuc

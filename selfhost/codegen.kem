@@ -22157,7 +22157,9 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         }
         eğer (dizi_al(p.a_tk, enes) == TK_TANIMLAYICI) {
             değişken ent: metin = var_tip(p, dizi_al(p.a_deg, enes));
-            eğer lineer_alan_mi(p, ent, dizi_al(p.a_deg, idx)) {
+            // [D-1016] Ön geçişte (argüman ağacı iki kez gezilir) taşıma İŞARETLENMEZ: `f(k.a)` kendi kendisiyle çift tüketim
+            // sayılıyordu (sahte L002; C geçerli bulur).
+            eğer (p.tuk_kapali == 0) ve lineer_alan_mi(p, ent, dizi_al(p.a_deg, idx)) {
                 değişken eli: tam32 = lin_idx(p, dizi_al(p.a_deg, enes));
                 değişken eord: tam32 = lineer_alan_sirasi(p, ent, dizi_al(p.a_deg, idx));
                 eğer (eli < 0) veya (eord < 0) veya (eord > 30) {

@@ -1,0 +1,2 @@
+kullan matematik;
+işlev sına() { değişken sonuc = matematik::yokuye; }

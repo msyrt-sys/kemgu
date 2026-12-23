@@ -1,0 +1,84 @@
+# Dalga 82 · C emekliliği
+
+23.12.2026, Linux aarch64, başlangıç 16.43 TSİ. Taban f676834b, görev e58d0a5a.
+Tüm make çağrılarında KEMGU_TEK=1. build/kemgu ile build/codegen SHA-256
+06805e96… eşit, build/kemgu_c e921adb1… ayrı.
+
+## A · Envanter
+
+`python3 tools/altin/envanter.py --iz build/iz82.json` (yenilemek için `--yaz`).
+Make tariflerinden 23 bağlı dosya. Geçici test kopyalarındaki onayları çalıştırdım.
+12 ölçüm ve 5 dayanıklılık döngüsünü çağrı yerinden saydım. 973 satır, ayrıca 19
+bağımsız dosya. 471 denetim ve 21 LSP karşılığı ölçüldü (LSP 58/58).
+265 denetim, 5 LSP oturumu ve 22 IR aktarım adayı, 189 iç yapı. Gömülü bir girdinin
+tip denetiminden geçmesi tek başına sözcük, AST ya da bölge kanıtı sayılmadı.
+
+Beş LSP oturumunu aynı adlı ancak farklı girdili örneklere eşlemedim.
+C testinin gerçek JSON-RPC isteklerini yakaladım. Her beşinde de iki
+derleyicinin bütün yanıtları ve çıkışları aynı. Envanter kopyasından bir
+başlık silindi, ayrıca bir davranış değiştirildi (birer eşleşme). İkisi
+de rc 1, temiz yeniden üretim rc 0.
+
+16.51 TSİ. `make test_secili TABAN=f676834b` rc 0, 5 hedef, kayıt 314,
+BELGE15 iki kez 6 kaynak / 178 komut, 115 konu. ATLANDI yok.
+
+## B · C mirası
+
+`make calistir_c_mirasi` iki derleyicide 292/292. 104 sözcük,
+100 AST, 5 AST ve tanı, 56 yalnız tanı, 5 LSP, 22 yapı beklentisi.
+Açık listedeki 7 tanı ayrışması ayrı sütunda, iki sonuç da denetleniyor.
+
+117 satır önceki gömülü kaynağı kullanıyor. Miras dizininde 176 .kem
+(beş LSP belgesi ve matematik modülü dahil). `MIRAS_C=` ile 292/292.
+`python3 tests/altin/miras_test.py --derleyici build/codegen` sözcük,
+AST, bölge, tanı sütunu ve kayıtlı farkta birer değiştirme, beşi de yakalandı.
+
+Kök include seçiciyi test_tumu'ya geçirdiğinden önce
+`BUILD=build C_DERLEYICI=build/kemgu_c MAKEFILES=tests/drivers/mk/82-altin.mk make KEMGU_TEK=1 test_secili TABAN=b2e124a0`.
+İlk koşum rc 2, yüzey haritası varsayılan kipte üretilmişti (187).
+KEMGU_TEK=1 ile yeniden üretildi (221). İkinci koşum rc 0, 8 hedef,
+köprü 319/319, BELGE15 iki kez, ATLANDI 0. 17.12 TSİ.
+Include sonrası kök kayıt 315, yüzey ve miras rc 0.
+
+## C · Altın sonuç
+
+`python3 tools/altin/sonuc.py --derleyici build/codegen --c build/kemgu_c --yenile`
+2.556 satır, 99,61 sn. Onaysız rc 1, dosya oluşmadı. Fark denetimi
+2.556 ayrı (dosya, kip) anahtarı saydı. Ayrı nesne ölçümüyle cg_sabitsure
+için 10/10 lfence doğrulandı. Yenilemede son bayrak `--onay`.
+
+- Tanı 1.346, ret 60, modül 80. Ayrışan 24 kaynak için yalnız kaynak
+  karmaları ayrı listede. Tanıların aday tarafı acik.tsv ve miras
+  tablosuyla ayrıca doğrulanıyor.
+- 410 çalışma girdisinde 400 normal çıkış, 8 bağlanamayan MMIO,
+  2 eşlenmemiş MMIO. 21 satırda stdout dolu. Dört x86 asm örneği
+  gerçek QEMU TCG, dört ARM ikizi konak. İlk x86 denemesi 85 → 42.
+- 285 yapı, 288 bölge, 71 bariyer ve 16 birleşik birim. 885 işlev,
+  62 küresel parça kapsamı. C82-001 ofseti iki IR'a ayrı ayrı sabit
+  getelementptr ekleyerek clang -O2 ile yeniden ölçüldü (1 ve 4).
+
+`--yenile --onay` 94,00 sn. Normal kapı 37,85 sn.
+`python3 tests/altin/sonuc_test.py --derleyici build/codegen` dört
+üyelik/kaynak değişimini yakaladı. Aynı ölçümde çıkış 42→41, stdout,
+tanı sütunu, volatile, bölge operandı, csdb ve noredzone birer kez
+değiştirildi. Farkta tam yedi satır bulundu. Daha sonra modül
+önekleri de kontrol edildi. 100 ana programın 59'unda önek var.
+
+`make test_secili TABAN=0fd6a6f2` 17.23–17.34, 8 hedef rc 0,
+319 köprü, iki BELGE15, ATLANDI 0. Modül ekiyle ikinci çift ölçüm
+94,65 sn, tam 100 modül satırı değişti. Ekten sonraki kök çağrısında
+stdlib/temel tüketicisi eksik olduğu için harita kırmızıydı. Yeniden
+üretildi. Son `make -j3 calistir_altin_sonuc calistir_c_mirasi calistir_kapi_yuzey calistir_kapi_kayit`
+rc 0, altın 35,53 sn, miras iki kez 292, 316 kayıt ve 60 güncel türev.
+
+## D · Geçiş
+
+Kök ağaçta 316 kapı ve dışında 121 komutlu tarif sayıldı. İki liste
+make veritabanı ile birebir karşılaştırıldı. build kopyasından yalnız
+calistir_altin_sonuc çıkarıldığında rc 1 ve aynı ad, temiz belgede rc 0.
+
+İlk seçici koşum saat 17.43'te kesilmişti. 20.22.59–20.27.54 TSİ
+`make KEMGU_TEK=1 test_secili TABAN=06553468` rc 0. İki hedef,
+BELGE15 iki turda da 6 kaynak ve 178 komut, ATLANDI yok.
+`calistir_kapi_kayit` 316 kapı, 35 gerekçeli dış kayıt. Listeyi ve
+tek satırlık eksiltmeyi yeniden denedim, sırasıyla rc 0 ve 1.

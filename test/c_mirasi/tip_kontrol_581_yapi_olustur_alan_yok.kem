@@ -1,0 +1,2 @@
+yapı Hasta { ad: metin; yas: tam32; }
+işlev sına() { değişken sonuc = Hasta { ad: "X", yas: 30, fazla: 1 }; }

@@ -1,0 +1,993 @@
+dosya	satır	ad	davranış	tür	karşılık	not
+test/test_arena.c	34	test_olustur_varsayilan	arena_olustur(0) varsayilan boyutla baslar	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	41	test_olustur_ozel_boyut	arena_olustur(256) ozel boyut	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	47	test_serbest_null	arena_serbest(NULL) no-op	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	55	test_ayir_sifir_boyut	arena_ayir(0) NULL doner	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	63	test_ayir_basit	arena_ayir(8) gecerli pointer	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	74	test_ayir_ardisik_cakismaz	ardisik tahsisler cakismiyor	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	85	test_ayir_sifir	arena_ayir_sifir tum byte 0	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	101	test_hizalama	tum tahsisler max_align_t hizali	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	114	test_blok_dolunca_yeni_blok	dolu blok sonrasi yeni blok olusturulur	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	133	test_geometric_buyume	geometric x2 blok buyumesi	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	143	test_buyuk_tahsis_cap_ustu	MAX_BLOK ustu tek tahsis basarili	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	155	test_sifirla_kullanim_temizler	arena_sifirla kullanilan_byte = 0	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	170	test_sifirla_ilk_blok_kalir	arena_sifirla sadece ilk blok kalir	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	179	test_sifirla_yeniden_kullanim	sifirlama sonrasi yeniden tahsis	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	198	test_utf8_string	UTF-8 Turkce string kopya	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	210	test_stres_kucuk_tahsis	10000 kucuk tahsis (ASan sizinti yok)	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	221	test_stres_karisik	1000 karisik boyutlu tahsis	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	234	test_sifirla_yeniden_dongu	100 dongu tahsis-sifirla (bellek artmaz)	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_arena.c	243	test_hata_bayrak_baslangic	baslangic hata bayragi 0	iç yapı	YOK	taşınmaz — C arena ayırıcısı
+test/test_ast.c	34	test_enum_dugum_tipi_adi	dugum_tipi_adi enum -> string	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	42	test_enum_operator_adi	operator_adi enum -> string	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	54	test_dugum_olustur_temel	dugum_olustur tip+konum dogru	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	64	test_dugum_olustur_sifirli	dugum_olustur veri sifirli	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	70	test_dugum_olustur_null_arena	dugum_olustur(NULL) NULL doner	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	81	test_dugum_tam	dugum_tam(12345)	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	89	test_dugum_tam_int64_max	dugum_tam(INT64_MAX) overflow yok	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	97	test_dugum_tam_negatif	dugum_tam(-42) negatif	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	105	test_dugum_kesirli	dugum_kesirli(3.14)	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	118	test_dugum_metin	dugum_metin null-terminate	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	131	test_dugum_metin_turkce	dugum_metin Turkce UTF-8	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	139	test_dugum_karakter	dugum_karakter Unicode codepoint	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	151	test_dugum_mantiksal	dugum_mantiksal normalize 0/1	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	159	test_dugum_bos	dugum_bos	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	169	test_dugum_tanimlayici	dugum_tanimlayici	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	184	test_dugum_ikili	dugum_ikili OP_ARTI	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	195	test_dugum_tekli	dugum_tekli OP_NEG	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	205	test_dugum_blok_bos	dugum_blok bos	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	220	test_dugum_blok_uc_deyim	dugum_blok 3 deyim sirayla	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	230	test_dugum_program	dugum_program tek uye	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	246	test_dugum_eger_gozdoldur_yan	dugum_eger kosul/gozdoldur/yan	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	255	test_dugum_ver_deger	dugum_ver(deger)	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	263	test_dugum_ver_bos	dugum_ver(NULL) ver; ifadesi	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	273	test_dugum_hata	dugum_hata error placeholder	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	283	test_string_kopyala	ast_string_kopyala null-term	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	290	test_string_kopyala_null	ast_string_kopyala(NULL) -> NULL	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	304	test_yazdir_basit_literal	ast_yazdir basit literal cokmuyor	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	313	test_yazdir_null	ast_yazdir(NULL) cokmuyor	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	332	test_yazdir_karmasik	ast_yazdir karmasik AST cokmuyor	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	345	test_stres_1000_dugum	1000 dugum olustur (ASan sizinti yok)	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_ast.c	375	test_karmasik_program	karmasik AST: eger + ikili + ver	iç yapı	YOK	taşınmaz — C düğüm kurucuları ve gösterimi
+test/test_bench.c	512	bench_lexer	bench lexer	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	517	bench_parser	bench parser	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	522	bench_tip_kontrol	bench tip kontrol	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	527	bench_escape	bench escape	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	532	bench_linear	bench linear	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	537	bench_snapshot_serialize	bench snapshot serialize	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	542	bench_llvm_uretim	bench llvm uretim	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	547	bench_end_to_end_basit	bench end to end basit	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	552	bench_end_to_end_arm64	bench end to end arm64	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	557	bench_fuzz_throughput	bench fuzz throughput	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	563	bench_simd_kontrol_skaler	bench simd kontrol skaler	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bench.c	568	bench_simd_kontrol_vektor	bench simd kontrol vektor	iç yapı	YOK	taşınmaz — C aşamasının süre ölçümü
+test/test_bolge.c	29	test_olustur_basit	bolge_olustur_basit(GLOBAL)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	39	test_olustur_yerel	bolge_olustur_yerel(fibonacci)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	48	test_olustur_cagiran	bolge_olustur_cagiran(main)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	57	test_olustur_iterasyon	bolge_olustur_iterasyon(d7)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	67	test_esit_global	esit: global == global	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	75	test_esit_yerel_ayni	esit: yerel(f) == yerel(f)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	83	test_esit_yerel_farkli	esit: yerel(f) != yerel(g)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	93	test_esit_iterasyon	esit: iterasyon(d5) == iterasyon(d5), != iterasyon(d6)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	104	test_omur_iterasyon_yerel	omur: iterasyon < yerel	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	113	test_omur_yerel_cagiran	omur: yerel < cagiran	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	122	test_omur_cagiran_global	omur: cagiran < global	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	133	test_lca_ayni	lca: yerel(f), yerel(f) -> yerel(f)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	144	test_lca_farkli_omur	lca: iterasyon, yerel -> yerel	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	154	test_lca_yerel_global	lca: yerel, global -> global	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	165	test_kategori_adlari	kategori adlari	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	183	test_yazdir	bolge_yazdir cokmuyor	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	194	test_olustur_sahip	bolge_olustur_sahip(7)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	203	test_olustur_kanal	bolge_olustur_kanal(3)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	213	test_sahiplik_transfer	R-GOREV: sahiplik transfer t1 -> t2	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	223	test_kanal_gonder	R-KANAL: yerel -> kanal(5)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	231	test_donmus_default	bolge_donmus_mu default 0 (R-PAYLAS v2'de)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge.c	244	test_stres	1000 iterasyon bolgesi (ASan temiz)	iç yapı	YOK	taşınmaz — C bölge nesnesi ve birleşimi
+test/test_bolge_atama.c	53	test_r_lit_tam	R-LIT: 42 -> LIT	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	61	test_r_lit_dogru	R-LIT: dogru -> LIT	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	71	test_r_yerel_metin	R-YEREL: "hello" -> YEREL	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	79	test_r_yerel_dizi	R-YEREL: [1,2,3] -> YEREL	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	89	test_r_ver_metin	R-VER: "hello" + ver -> CAGIRAN	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	97	test_r_ver_dizi	R-VER: [1,2,3] + ver -> CAGIRAN	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	106	test_r_ver_tam_lit	R-VER: 42 + ver hala LIT (basit kopya)	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	137	test_r_kosul_basit	R-KOSUL: dallar yerel -> LCA yerel	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	156	test_erisim_yerel	erisim x.y -> nesne bolgesi (yerel)	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	174	test_yol_global	YOL x::y -> GLOBAL	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	245	test_escape_transitif	entegrasyon: transitif 'ver x' -> METIN CAGIRAN	IR	YOK	bölge operandı
+test/test_bolge_atama.c	268	test_escape_kapali_geriye_uyum	entegrasyon: escape kapali, syntax davranisi korundu (YEREL)	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_bolge_atama.c	298	test_escape_dongu_yerel	entegrasyon: dongu ici DIZI -> BOLGE_YEREL (D-101, UAF kapali)	IR	YOK	bölge operandı
+test/test_bolge_atama.c	331	test_escape_dongu_b2_yerel	entegrasyon DELIK(F4.2b): dis[i]=tahsis -> BOLGE_CAGIRAN (DELIK kapali, ASLA ITERASYON)	IR	YOK	bölge operandı
+test/test_bolge_atama.c	353	test_syntax_fallback_dongu_yerel	syntax-fallback: dongu ici DIZI -> YEREL (escape yok, UAF kapali)	iç yapı	YOK	taşınmaz — C düğümüne bağlı bölge sınıfı
+test/test_capability.c	113	T1_tip_temel_dosya	C1: yetki<Dosya> + producer + geri_al = 0 hata	denetim	test/gomulu_korpus/capability_12aebed933.kem	--checkdump
+test/test_capability.c	120	T2_tip_soket	C2: yetki<Soket> uretim	denetim	test/gomulu_korpus/capability_e1569d5642.kem	--checkdump
+test/test_capability.c	129	T3_tip_bellek_donanim	C1: yetki<Bellek> ve yetki<Donanim> birlikte	denetim	test/gomulu_korpus/capability_4d454a99d3.kem	--checkdump
+test/test_capability.c	136	T4_tip_otp_anahtar	C1: yetki<OTP_Anahtar> (Linear + Capability)	denetim	test/gomulu_korpus/capability_d766d10d43.kem	--checkdump
+test/test_capability.c	149	T5_delege_temel	C2: delege y2 yeni yetki, y kalir, ikisi de tuketildi	denetim	test/gomulu_korpus/capability_c8cf7aeff8.kem	--checkdump
+test/test_capability.c	160	T6_delege_zincirleme	C2: delege zincirleme 3 seviye	denetim	test/gomulu_korpus/capability_1b59caa1f3.kem	--checkdump
+test/test_capability.c	170	T7_delege_alt_izin	C2: alt-izin (oku+yaz -> oku) OK	denetim	test/gomulu_korpus/capability_c8cf7aeff8.kem	--checkdump
+test/test_capability.c	180	T8_delege_farkli_kaynak	C2: Soket capability delege	denetim	test/gomulu_korpus/capability_dda446d9b9.kem	--checkdump
+test/test_capability.c	191	T9_geri_al_temel	C3: geri_al(y) yetki tuketir	denetim	test/gomulu_korpus/capability_1aa7e521f8.kem	--checkdump
+test/test_capability.c	200	T10_geri_al_iki_bagimsiz_yetki	C3: iki bagimsiz yetki sirayla geri_al	denetim	test/gomulu_korpus/capability_ea842f1c7f.kem	--checkdump
+test/test_capability.c	215	T11_yetki_ver	C3: yetki cagirana ver -> tuketim	denetim	test/gomulu_korpus/capability_64ba118de6.kem	--checkdump
+test/test_capability.c	229	T12_yetki_cagrisinda_tuketim	C3: yetki cagri argumani -> tuketim	denetim	test/gomulu_korpus/capability_0085f7fdf3.kem	--checkdump
+test/test_capability.c	242	T13_islev_param_yetki	C4: islev parametresi yetki<Dosya>	denetim	test/gomulu_korpus/capability_a4890a50d6.kem	--checkdump
+test/test_capability.c	251	T14_islev_param_otp	C4: islev parametresi yetki<OTP_Anahtar>	denetim	test/gomulu_korpus/capability_c9d8a69436.kem	--checkdump
+test/test_capability.c	264	T15_islev_donus_yetki	C4: islev donus yetki<Soket>	denetim	test/gomulu_korpus/capability_6a9368aae3.kem	--checkdump
+test/test_capability.c	274	T16_iki_yetki_birden	C4: islev iki yetki parametre (kaynak + hedef)	denetim	test/gomulu_korpus/capability_133efc468d.kem	--checkdump
+test/test_capability.c	285	T17_bilinmeyen_kaynak	C5: yetki<Foo> -> CP004 (bilinmeyen kaynak)	denetim	YOK	açık fark — test/gomulu_korpus/capability_ab11dbaf43.kem
+test/test_capability.c	292	T18_yetki_olustur_gecersiz_id	C5: yetki_olustur(99,..) -> CP004 (gecersiz kaynak id)	denetim	test/gomulu_korpus/capability_0d5db5fb70.kem	--checkdump
+test/test_capability.c	300	T19_yetki_olustur_non_literal	C5: yetki_olustur(degisken,..) -> CP004 (literal sart)	denetim	test/gomulu_korpus/capability_dd2adf6c95.kem	--checkdump
+test/test_capability.c	312	T20_geri_al_iki_kez	C6: geri_al(y) x2 -> CP005 (cift tuketim)	denetim	test/gomulu_korpus/capability_bf56088c52.kem	--checkdump
+test/test_capability.c	318	T21_scope_sonu_leak	C6: yetki tuketilmedi -> CP005 (scope leak)	denetim	test/gomulu_korpus/capability_fe68960a92.kem	--checkdump
+test/test_capability.c	326	T22_iki_yetki_biri_leak	C6: iki yetki, biri tuketilmedi -> CP005	denetim	test/gomulu_korpus/capability_f188083f4d.kem	--checkdump
+test/test_capability.c	337	T23_geri_al_non_yetki	C7: geri_al(non-yetki) -> CP004 (tip yanlis)	denetim	test/gomulu_korpus/capability_7ef613a0b5.kem	--checkdump
+test/test_capability.c	345	T24_delege_non_yetki	C7: delege(non-yetki,..) -> CP004	denetim	test/gomulu_korpus/capability_f845becb98.kem	--checkdump
+test/test_capability.c	354	T25_delege_eksik_arg	C7: delege(y) 1-arg -> CP004 (2 arg sart)	denetim	test/gomulu_korpus/capability_d6eb5971cb.kem	--checkdump
+test/test_capability.c	366	T26_yetki_atama_yanlis_tip	C8: yetki<Dosya> = tam32 -> T001 (tip uyumsuz)	denetim	test/gomulu_korpus/capability_8e946806f1.kem	--checkdump
+test/test_capability.c	380	T27_yetki_dosya_vs_soket	C8: yetki<Soket> -> yetki<Dosya> param -> tip uyumsuz	denetim	test/gomulu_korpus/capability_892afb67fc.kem	--checkdump
+test/test_capability.c	387	T28_yetki_olustur_arg_sayi	C8: yetki_olustur(1) tek arg -> CP004	denetim	test/gomulu_korpus/capability_5cc80db02c.kem	--checkdump
+test/test_capability.c	401	T29_yetki_kopya	C9: y2 = y1 move sonra y1 kullanim -> CP005	denetim	test/gomulu_korpus/capability_258251e7ae.kem	--checkdump
+test/test_capability.c	410	T30_yetki_referans_yasak	C9: &yetki referans -> L004/CP005	denetim	test/gomulu_korpus/capability_455679c639.kem	--checkdump
+test/test_capability.c	425	T31_yetki_kopya_arg	C9: ayni y iki args -> CP005 cift-kopya	denetim	test/gomulu_korpus/capability_73d62d7376.kem	--checkdump
+test/test_capability.c	434	T32_yetki_blok_icinde_leak	C9: ic blok yetki leak -> CP005 (LR001)	denetim	test/gomulu_korpus/capability_907b26a7cf.kem	--checkdump
+test/test_capability.c	457	T33_confused_deputy_hardy	C10: Hardy88 confused deputy — iki ayri yetki	denetim	test/gomulu_korpus/capability_4e04a04d5b.kem	--checkdump
+test/test_capability.c	471	T34_toctou_handle_vs_path	C10: TOCTOU handle vs path (capability handle bypass)	denetim	test/gomulu_korpus/capability_3fd95ee8ef.kem	--checkdump
+test/test_capability.c	485	T35_csrf_request_response_ayrik	C10: CSRF — req ve resp ayri capability	denetim	test/gomulu_korpus/capability_1bd12b9c6b.kem	--checkdump
+test/test_capability.c	497	T36_sudo_subprocess_ayri	C10: sudo arg injection — ayri yetki kategorisi	denetim	test/gomulu_korpus/capability_19a3da0faf.kem	--checkdump
+test/test_capability.c	507	T37_heartbleed_memory_bounds	C10: Heartbleed muadil — yetki<Bellek> sinirli + linear	denetim	test/gomulu_korpus/capability_c6fea7ee50.kem	--checkdump
+test/test_capability.c	521	T38_capability_handoff	C10: seL4 capability handoff (delege + ver)	denetim	test/gomulu_korpus/capability_73bfcf16b0.kem	--checkdump
+test/test_capability.c	529	T39_otp_tekkez_capability	C10: OTP_Anahtar yetki — linear x capability iki katman	denetim	test/gomulu_korpus/capability_2d7a1af421.kem	--checkdump
+test/test_capability.c	543	T40_ambient_authority_kaldirildi	C10: Ambient authority kaldirildi — pure fn yetki gerektirmez	denetim	test/gomulu_korpus/capability_e438318959.kem	--checkdump
+test/test_capability.c	573	odunc_ornek	CP006: sonuc	denetim	test/gomulu_korpus/capability_ebf3c7bc00.kem	--checkdump
+test/test_capability.c	575	odunc_ornek	CP006: secimlik	denetim	test/gomulu_korpus/capability_20a0cbbc0a.kem	--checkdump
+test/test_capability.c	577	odunc_ornek	CP006: cesit	denetim	test/gomulu_korpus/capability_9118c353ad.kem	--checkdump
+test/test_capability.c	580	odunc_ornek	CP006: ek referans diziye kacamaz	denetim	test/gomulu_korpus/capability_d8de2c1aa4.kem	--checkdump
+test/test_capability.c	582	odunc_ornek	CP006: tuketim	denetim	test/gomulu_korpus/capability_8bb9eda8cb.kem	--checkdump
+test/test_capability.c	584	odunc_ornek	CP006: deger_param	denetim	test/gomulu_korpus/capability_ed48ba6f33.kem	--checkdump
+test/test_capability.c	586	odunc_ornek	CP006: donus	denetim	test/gomulu_korpus/capability_2156e82b38.kem	--checkdump
+test/test_capability.c	588	odunc_ornek	CP006: yapi	denetim	test/gomulu_korpus/capability_6be1133af5.kem	--checkdump
+test/test_capability.c	590	odunc_ornek	CP006: dizi	denetim	test/gomulu_korpus/capability_68dc8d34d5.kem	--checkdump
+test/test_capability.c	592	odunc_ornek	CP006: kuresel	denetim	test/gomulu_korpus/capability_1e89ec2647.kem	--checkdump
+test/test_capability.c	594	odunc_ornek	CP006: kapanis	denetim	test/gomulu_korpus/capability_f933cd2210.kem	--checkdump
+test/test_capability.c	596	odunc_ornek	CP006: gorev	denetim	test/gomulu_korpus/capability_6ef6ffc9a8.kem	--checkdump
+test/test_capability.c	598	odunc_ornek	CP006: gorev_yakalama	denetim	test/gomulu_korpus/capability_a435fc13c3.kem	--checkdump
+test/test_capability.c	600	odunc_ornek	CP006: kanal	denetim	test/gomulu_korpus/capability_bdb073403e.kem	--checkdump
+test/test_capability.c	602	odunc_ornek	CP006: dizi_ekle	denetim	test/gomulu_korpus/capability_b1c5204f64.kem	--checkdump
+test/test_capability.c	604	odunc_ornek	CP006: yerel_alias_donus	denetim	test/gomulu_korpus/capability_44350e0025.kem	--checkdump
+test/test_capability.c	606	odunc_ornek	CP006: deref	denetim	test/gomulu_korpus/capability_7b1934934f.kem	--checkdump
+test/test_capability.c	608	odunc_ornek	CP006: cast	denetim	test/gomulu_korpus/capability_d8b84b01aa.kem	--checkdump
+test/test_capability.c	610	odunc_ornek	odunc: sahiplik korunur ve ic ice gecer	denetim	test/gomulu_korpus/capability_babcebcaa8.kem	--checkdump
+test/test_capability.c	612	odunc_ornek	odunc: iptal sonrasi CP005	denetim	test/gomulu_korpus/capability_6ad0cd040c.kem	--checkdump
+test/test_drf.c	103	T1_gorev_tam32	D1: gorev<tam32> parametre + birlestir = 0 hata	denetim	test/gomulu_korpus/drf_897c97e02c.kem	--checkdump
+test/test_drf.c	111	T2_gorev_metin	D2: gorev<metin> parametre + birlestir = 0 hata	denetim	test/gomulu_korpus/drf_51612d7f4f.kem	--checkdump
+test/test_drf.c	119	T3_kanal_tam32	D3: kanal<tam32> parametre + kanal_al = 0 hata	denetim	test/gomulu_korpus/drf_6e11c08003.kem	--checkdump
+test/test_drf.c	132	T4_kanal_metin	D4: kanal<metin> = 0 hata (i64 tasima, D-295)	denetim	test/gomulu_korpus/drf_b971da064d.kem	--checkdump
+test/test_drf.c	141	T5_gorev_nested_kanal	D5: gorev<kanal<tam32>> nested = 0 hata	denetim	test/gomulu_korpus/drf_45cc7dee9f.kem	--checkdump
+test/test_drf.c	150	T6_kanal_nested_dizi	D6: kanal<Dizi<tam32>> = 0 hata (i64 tasima, D-295)	denetim	test/gomulu_korpus/drf_0c638560ef.kem	--checkdump
+test/test_drf.c	167	T7_gorev_baslat_lambda	D7: gorev_baslat(lambda) + eşleş/birlestir = 0 hata	denetim	test/gomulu_korpus/drf_236af37967.kem	--checkdump
+test/test_drf.c	176	T8_gorev_baslat_lambda_metin	D8: gorev_baslat(metin lambda) = 0 hata	denetim	test/gomulu_korpus/drf_3050ab64e3.kem	--checkdump
+test/test_drf.c	182	T9_gorev_baslat_sifir_arg	D9: gorev_baslat() 0 arg -> DRF001	denetim	test/gomulu_korpus/drf_38c9e9da98.kem	--checkdump
+test/test_drf.c	188	T10_gorev_baslat_iki_arg	D10: gorev_baslat(1, 2) 2 arg -> DRF001	denetim	test/gomulu_korpus/drf_30a91410b7.kem	--checkdump
+test/test_drf.c	194	T11_gorev_baslat_non_islev	D11: gorev_baslat(tam32) -> DRF001 (islev olmali)	denetim	test/gomulu_korpus/drf_67fa3d8050.kem	--checkdump
+test/test_drf.c	205	T12_gorev_baslat_donus_cikarsama	D12: annotsuz sonuç<görev<tam32>,metin> çıkarsanır	denetim	test/gomulu_korpus/drf_02192efd45.kem	--checkdump
+test/test_drf.c	218	T13_birlestir_basit	D13: birlestir(g) -> tam32 = 0 hata	denetim	test/gomulu_korpus/drf_1ef0ac4211.kem	--checkdump
+test/test_drf.c	231	T14_birlestir_iki_kez	D14: birlestir(g) iki kez -> L002 cift tuketim	denetim	test/gomulu_korpus/drf_877e0660d0.kem	--checkdump
+test/test_drf.c	237	T15_birlestir_arity_sifir	D15: birlestir() 0 arg -> DRF002	denetim	test/gomulu_korpus/drf_802ce2b30c.kem	--checkdump
+test/test_drf.c	243	T16_birlestir_arity_iki	D16: birlestir(1, 2) -> DRF002	denetim	test/gomulu_korpus/drf_5c8cc83bc6.kem	--checkdump
+test/test_drf.c	250	T17_birlestir_non_gorev	D17: birlestir(non-gorev) -> DRF002	denetim	test/gomulu_korpus/drf_e47f4e934b.kem	--checkdump
+test/test_drf.c	292	T18_gorev_tuketilmedi_v1_limit	D18: sonuç<görev> eşleş'siz dusme -> L001 (D-467: lineer yayilim; ONCE V1'de tanı YOKTU)	denetim	test/gomulu_korpus/drf_6fe19656fa.kem	--checkdump
+test/test_drf.c	305	T19_kanal_gonder_arity	D19: kanal_gonder(k) 1 arg -> DRF003	denetim	test/gomulu_korpus/drf_0b229d87ba.kem	--checkdump
+test/test_drf.c	312	T20_kanal_gonder_non_kanal	D20: kanal_gonder(non-kanal, v) -> DRF003	denetim	test/gomulu_korpus/drf_b180f6e2ef.kem	--checkdump
+test/test_drf.c	320	T21_kanal_al_arity	D21: kanal_al() 0 arg -> DRF004	denetim	test/gomulu_korpus/drf_65e7f5b4df.kem	--checkdump
+test/test_drf.c	327	T22_kanal_al_non_kanal	D22: kanal_al(non-kanal) -> DRF004	denetim	test/gomulu_korpus/drf_59ddb2da03.kem	--checkdump
+test/test_drf.c	336	T23_kanal_round_trip	D23: kanal_gonder + kanal_al round-trip = 0 hata	denetim	test/gomulu_korpus/drf_c44c673cfd.kem	--checkdump
+test/test_drf.c	345	T24_kanal_gonder_tip_uyumsuz	D24: kanal_gonder(kanal<tam32>, metin) -> DRF003 tip uyumsuz	denetim	test/gomulu_korpus/drf_5464703bec.kem	--checkdump
+test/test_drf.c	358	T25_dondur_basit	D25: dondur(&değişken T) -> &T = 0 hata	denetim	test/gomulu_korpus/drf_3208f7dd19.kem	--checkdump
+test/test_drf.c	364	T26_dondur_arity_sifir	D26: dondur() 0 arg -> DRF005	denetim	test/gomulu_korpus/drf_cebca83304.kem	--checkdump
+test/test_drf.c	371	T27_dondur_non_ref	D27: dondur(non-ref) -> DRF005	denetim	test/gomulu_korpus/drf_9c307aa3cb.kem	--checkdump
+test/test_drf.c	380	T28_dondur_immutable_ref	D28: dondur(&T immutable) -> DRF005 (&değişken bekleniyor)	denetim	test/gomulu_korpus/drf_44dee0482a.kem	--checkdump
+test/test_drf.c	394	T29_gorev_tip_lineer	D29: gorev<T> move sonrasi erisim -> L002	denetim	test/gomulu_korpus/drf_0560911566.kem	--checkdump
+test/test_drf.c	403	T30_gorev_referans_alma	D30: &gorev -> L004 (linear referans yasagi)	denetim	test/gomulu_korpus/drf_af4d05adf2.kem	--checkdump
+test/test_drf.c	416	T31_kanal_non_linear	D31: kanal<T> non-linear (iki kez kanal_al OK) = 0 hata	denetim	test/gomulu_korpus/drf_e12dcb835f.kem	--checkdump
+test/test_drf.c	424	T32_gorev_yapi_icinde	D32: gorev<T> normal yapida -> LR002	denetim	test/gomulu_korpus/drf_725de5f923.kem	--checkdump
+test/test_drf.c	443	T33_gorev_kanal_birlikte	D33: gorev + kanal kompozisyon (DRF-L1-L5) = 0 hata	denetim	test/gomulu_korpus/drf_34e64b954e.kem	--checkdump
+test/test_drf.c	457	T34_tekkez_gorev_lc2	D34: gorev_baslat(non-linear) + ayri tekkez tuketim = 0 hata	denetim	test/gomulu_korpus/drf_b6f4b20df1.kem	--checkdump
+test/test_drf.c	472	T35_yetki_gorev_drf_l6	D35: yetki<R> + gorev outer-scope tuketim (DRF-L6) = 0 hata	denetim	test/gomulu_korpus/drf_f3fb75ce81.kem	--checkdump
+test/test_drf.c	485	T36_kanal_lineer_v_tuketildi	D36: kanal_gonder(k, lineer v) sonra v erisim -> L002	denetim	test/gomulu_korpus/drf_597d0626b5.kem	--checkdump
+test/test_drf.c	504	T37_dizi_yakala_pozitif	D37: Dizi non-linear capture + birlestir = 0 hata	denetim	test/gomulu_korpus/drf_dccfa927e8.kem	--checkdump
+test/test_drf.c	531	T38_dizi_yakala_sonrasi_erisim	D38: Dizi capture sonrasi erisim -> L002 (D-505: R-YAKALAMA-THREAD uygulandi)	denetim	test/gomulu_korpus/drf_c479e4671e.kem	--checkdump
+test/test_drf.c	552	T39_dondur_idempotent_degil	D39: dondur(dondur(v)) -> DRF005 (idempotent degil)	denetim	test/gomulu_korpus/drf_1f6a99d6c7.kem	--checkdump
+test/test_drf.c	572	T40_kanal_olustur_annotasyonlu	D40: değişken k: kanal<tam32> = kanal_oluştur(4) = 0 hata	denetim	test/gomulu_korpus/drf_df2274036c.kem	--checkdump
+test/test_drf.c	580	T41_kanal_olustur_baglamsiz	D41: kanal_oluştur bağlamsız -> DRF006 (T çıkarsanamaz)	denetim	test/gomulu_korpus/drf_3590ccc411.kem	--checkdump
+test/test_drf.c	587	T42_kanal_olustur_arity	D42: kanal_oluştur() 0 arg -> DRF006	denetim	test/gomulu_korpus/drf_b1f86e2f84.kem	--checkdump
+test/test_drf.c	594	T43_kanal_olustur_kapasite_tamsayi_degil	D43: kanal_oluştur(metin) -> DRF006 (kapasite tamsayı olmalı)	denetim	test/gomulu_korpus/drf_41efcbee28.kem	--checkdump
+test/test_drf.c	608	T47_gorev_kesirli_reddedilir_baslat	D47: gorev_baslat(|| 3.5) -> DRF001 (kesirli T yok)	denetim	test/gomulu_korpus/drf_fa51dba09d.kem	--checkdump
+test/test_drf.c	618	T48_gorev_kesirli_reddedilir_annot	D48: gorev<kesirli64> parametre -> DRF001	denetim	test/gomulu_korpus/drf_60f5b38973.kem	--checkdump
+test/test_drf.c	629	T49_gorev_metin_kabul	D49: gorev<metin> = 0 hata (isaretci T destekleniyor)	denetim	test/gomulu_korpus/drf_6c09997a40.kem	--checkdump
+test/test_drf.c	643	T45_kanal_tam64_calisir	D45: kanal<tam64> = 0 hata (i64 tasima, kirpma yok)	denetim	test/gomulu_korpus/drf_c72b798576.kem	--checkdump
+test/test_drf.c	655	T50_kanal_kesirli_reddedilir	D50: kanal<kesirli64> -> DRF006 (kesirli T yok)	denetim	test/gomulu_korpus/drf_e875f0aa96.kem	--checkdump
+test/test_drf.c	664	T46_kanal_dar_tamsayi_kabul	D46: kanal<tam8> = 0 hata (dar tamsayı i32'ye kayıpsız sığar)	denetim	test/gomulu_korpus/drf_417dfe8d10.kem	--checkdump
+test/test_drf.c	675	T44_kanal_olustur_gonder_al_kompozisyon	D44: kanal_oluştur + gönder + al kompozisyonu = 0 hata	denetim	test/gomulu_korpus/drf_6216dbaac9.kem	--checkdump
+test/test_drf.c	688	T51_yon_projeksiyon_pozitif	D51: gonderen/alan projeksiyon + dogru yon = 0 hata	denetim	test/gomulu_korpus/drf_c4baa8b08f.kem	--checkdump
+test/test_drf.c	697	T52_alan_ucundan_gonder_reddi	D52: alan ucundan kanal_gonder -> DRF007	denetim	test/gomulu_korpus/drf_2ac701c050.kem	--checkdump
+test/test_drf.c	706	T53_gonderen_ucundan_al_reddi	D53: gonderen ucundan kanal_al -> DRF007	denetim	test/gomulu_korpus/drf_ba05d5b703.kem	--checkdump
+test/test_drf.c	715	T54_alan_serbest_tanimlayici	D54: `alan` serbest tanimlayici/islev adi (cakisma yok) = 0 hata	denetim	test/gomulu_korpus/drf_cd2c7d3815.kem	--checkdump
+test/test_escape.c	149	test_ver_metin_cagiran	ver "merhaba" -> METIN CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	164	test_ver_basit_lit	ver 42: basit lit kayit olusturmaz	IR	YOK	bölge operandı
+test/test_escape.c	181	test_transitif_metin	transitif: degisken x = ".."; ver x -> CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	198	test_yerel_kalir	escape yok: metin YEREL kalir	IR	YOK	bölge operandı
+test/test_escape.c	213	test_dizi_cagiran	ver [1,2,3] -> DIZI CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	231	test_cift_transitif	cift transitif: y = x; ver y -> CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	255	test_kosullu_iki_dal	kosullu iki dal: tum METIN CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	280	test_dongu_yerel	dongu disi DIZI YEREL	IR	YOK	bölge operandı
+test/test_escape.c	281	test_dongu_yerel	dongu ici DIZI YEREL (D-101: ITERASYON ertelendi, UAF kapali)	IR	YOK	bölge operandı
+test/test_escape.c	299	test_indeks_konservatif	indeks konservatif: ver x[0] -> dizi CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	326	test_fixed_point_zincir	fixed-point zincir: a -> b -> c -> ver -> 'deep' CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	342	test_yapi_olustur_cagiran	ver Kutu{x:5} -> YAPI CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	362	test_coklu_islev	coklu islev: f "escape" CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	363	test_coklu_islev	coklu islev: g "yerel" YEREL	IR	YOK	bölge operandı
+test/test_escape.c	373	test_kategori_adi	kategori adlari	iç yapı	YOK	taşınmaz — C kaçış tablosu ve gezinti durumu
+test/test_escape.c	385	test_bos_govde	basit govde (ver 0): 0 kayit	iç yapı	YOK	taşınmaz — C kaçış tablosu ve gezinti durumu
+test/test_escape.c	399	test_null_girdiler	NULL girdiler: 0 kayit, default YEREL	iç yapı	YOK	taşınmaz — C kaçış tablosu ve gezinti durumu
+test/test_escape.c	432	test_lc_dis_skaler	LC-b: dongu->dis skaler atama -> YEREL (ASLA ITERASYON)	IR	YOK	bölge operandı
+test/test_escape.c	459	test_lc_dis_dizi_eleman	LC-b2 (F4.2b): dis[i]=tahsis -> CAGIRAN (kacan-yapida store; ASLA ITERASYON)	IR	YOK	bölge operandı
+test/test_escape.c	484	test_lc_dis_yapi_alan	LC-b2 (F4.2b): nesne.alan=tahsis -> CAGIRAN (kacan-yapida store; ASLA ITERASYON)	IR	YOK	bölge operandı
+test/test_escape.c	499	test_lc_dongu_ver	LC-a: dongu ici ver -> CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	524	test_lc_hicbiri_iterasyon	LC-umbrella: HICBIR tahsis ESC_ITERASYON degil (invariant)	iç yapı	YOK	taşınmaz — C kaçış tablosu ve gezinti durumu
+test/test_escape.c	550	test_bag_dongusu	bag dongusu (x=y; y=x): analiz biter + sonraki ver z CAGIRAN	IR	YOK	bölge operandı
+test/test_escape.c	551	test_bag_dongusu	bag dongusu: zincirde bayragi gezinti sonrasi sifir	iç yapı	YOK	taşınmaz — C kaçış tablosu ve gezinti durumu
+test/test_fuzz.c	111	parser_calistir	parser calistir	iç yapı	YOK	taşınmaz — C ayrıştırıcı dayanıklılık döngüsü
+test/test_fuzz_advanced.c	269	mod_a_calistir	mod a calistir	iç yapı	YOK	taşınmaz — C aşamasının üretimli dayanıklılık döngüsü
+test/test_fuzz_advanced.c	278	mod_b_calistir	mod b calistir	iç yapı	YOK	taşınmaz — C aşamasının üretimli dayanıklılık döngüsü
+test/test_fuzz_advanced.c	287	mod_c_calistir	mod c calistir	iç yapı	YOK	taşınmaz — C aşamasının üretimli dayanıklılık döngüsü
+test/test_fuzz_advanced.c	296	mod_d_calistir	mod d calistir	iç yapı	YOK	taşınmaz — C aşamasının üretimli dayanıklılık döngüsü
+test/test_json.c	30	test_null	null	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	38	test_bool_dogru	true	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	46	test_bool_yanlis	false	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	54	test_tamsayi	tamsayi 42	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	62	test_negatif	negatif -123	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	70	test_kesirli	kesirli 3.14	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	80	test_metin	metin "merhaba"	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	92	test_metin_escape	metin escape (\n \t \" \\)	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	104	test_metin_uXXXX	metin \u015f -> UTF-8 (s)	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	115	test_metin_uXXXX_ascii	metin \u0041 -> 'A' (ASCII)	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	126	test_metin_utf8	metin UTF-8 (Turkce karakter)	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	134	test_bos_dizi	bos dizi []	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	144	test_dizi_sayisal	dizi [1,2,3]	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	152	test_bos_nesne	bos nesne {}	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	167	test_nesne_alanli	nesne 2 alan	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	185	test_ic_ice	ic ice nesne (LSP-tarzi)	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	194	test_hatali_parse	hatali parse: tirnaksiz key	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	207	test_yazici_basit	yazici basit	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	217	test_yazici_metin_escape	yazici metin escape	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	227	test_yazici_utf8	yazici UTF-8 aktarir	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_json.c	249	test_roundtrip	roundtrip yaz->parse	iç yapı	YOK	taşınmaz — C JSON ağacı ve kodlayıcısı
+test/test_lexer.c	30	tek_token_test	eğer	denetim	YOK	--token
+test/test_lexer.c	31	tek_token_test	değilse	denetim	YOK	--token
+test/test_lexer.c	32	tek_token_test	için	denetim	YOK	--token
+test/test_lexer.c	33	tek_token_test	iken	denetim	YOK	--token
+test/test_lexer.c	34	tek_token_test	eşleş	denetim	YOK	--token
+test/test_lexer.c	35	tek_token_test	ver	denetim	YOK	--token
+test/test_lexer.c	36	tek_token_test	işlev	denetim	YOK	--token
+test/test_lexer.c	37	tek_token_test	yapı	denetim	YOK	--token
+test/test_lexer.c	38	tek_token_test	özellik	denetim	YOK	--token
+test/test_lexer.c	39	tek_token_test	modül	denetim	YOK	--token
+test/test_lexer.c	40	tek_token_test	değişken	denetim	YOK	--token
+test/test_lexer.c	41	tek_token_test	sabit	denetim	YOK	--token
+test/test_lexer.c	42	tek_token_test	doğru	denetim	YOK	--token
+test/test_lexer.c	43	tek_token_test	yanlış	denetim	YOK	--token
+test/test_lexer.c	44	tek_token_test	boş	denetim	YOK	--token
+test/test_lexer.c	45	tek_token_test	ve	denetim	YOK	--token
+test/test_lexer.c	46	tek_token_test	veya	denetim	YOK	--token
+test/test_lexer.c	47	tek_token_test	değil	denetim	YOK	--token
+test/test_lexer.c	48	tek_token_test	kullan	denetim	YOK	--token
+test/test_lexer.c	49	tek_token_test	dışa	denetim	YOK	--token
+test/test_lexer.c	50	tek_token_test	tamam	denetim	YOK	--token
+test/test_lexer.c	51	tek_token_test	hata	denetim	YOK	--token
+test/test_lexer.c	52	tek_token_test	bölge	denetim	YOK	--token
+test/test_lexer.c	53	tek_token_test	uygula	denetim	YOK	--token
+test/test_lexer.c	54	tek_token_test	kendin	denetim	YOK	--token
+test/test_lexer.c	55	tek_token_test	seçimlik	denetim	YOK	--token
+test/test_lexer.c	56	tek_token_test	sonuç	denetim	YOK	--token
+test/test_lexer.c	57	tek_token_test	değer	denetim	YOK	--token
+test/test_lexer.c	58	tek_token_test	hiç	denetim	YOK	--token
+test/test_lexer.c	59	tek_token_test	güvensiz	denetim	YOK	--token
+test/test_lexer.c	65	tek_token_test	basit ASCII	denetim	YOK	--token
+test/test_lexer.c	66	tek_token_test	alt cizgi	denetim	YOK	--token
+test/test_lexer.c	67	tek_token_test	rakamli	denetim	YOK	--token
+test/test_lexer.c	68	tek_token_test	Turkce: sayac	denetim	YOK	--token
+test/test_lexer.c	69	tek_token_test	Turkce: ogrenci	denetim	YOK	--token
+test/test_lexer.c	70	tek_token_test	Turkce: isci	denetim	YOK	--token
+test/test_lexer.c	76	tek_token_test	tamsayi	denetim	YOK	--token
+test/test_lexer.c	77	tek_token_test	sifir	denetim	YOK	--token
+test/test_lexer.c	78	tek_token_test	buyuk sayi	denetim	YOK	--token
+test/test_lexer.c	79	tek_token_test	ayracli sayi	denetim	YOK	--token
+test/test_lexer.c	80	tek_token_test	hex	denetim	YOK	--token
+test/test_lexer.c	81	tek_token_test	binary	denetim	YOK	--token
+test/test_lexer.c	82	tek_token_test	octal	denetim	YOK	--token
+test/test_lexer.c	83	tek_token_test	ondalik	denetim	YOK	--token
+test/test_lexer.c	84	tek_token_test	bilimsel	denetim	YOK	--token
+test/test_lexer.c	85	tek_token_test	bilimsel negatif	denetim	YOK	--token
+test/test_lexer.c	91	tek_token_test	basit metin	denetim	YOK	--token
+test/test_lexer.c	92	tek_token_test	bos metin	denetim	YOK	--token
+test/test_lexer.c	93	tek_token_test	kacisli metin	denetim	YOK	--token
+test/test_lexer.c	94	tek_token_test	Turkce metin	denetim	YOK	--token
+test/test_lexer.c	101	test_metinler	kapatilmamis metin hata	denetim	YOK	--token
+test/test_lexer.c	108	tek_token_test	raw basit	denetim	YOK	--token
+test/test_lexer.c	109	tek_token_test	raw hash	denetim	YOK	--token
+test/test_lexer.c	110	tek_token_test	raw cift hash	denetim	YOK	--token
+test/test_lexer.c	116	tek_token_test	ASCII karakter	denetim	YOK	--token
+test/test_lexer.c	117	tek_token_test	kacis karakter	denetim	YOK	--token
+test/test_lexer.c	118	tek_token_test	Turkce karakter	denetim	YOK	--token
+test/test_lexer.c	124	test_karakterler	bos karakter hata	denetim	YOK	--token
+test/test_lexer.c	131	tek_token_test	+	denetim	YOK	--token
+test/test_lexer.c	132	tek_token_test	-	denetim	YOK	--token
+test/test_lexer.c	133	tek_token_test	*	denetim	YOK	--token
+test/test_lexer.c	134	tek_token_test	/	denetim	YOK	--token
+test/test_lexer.c	135	tek_token_test	%	denetim	YOK	--token
+test/test_lexer.c	136	tek_token_test	==	denetim	YOK	--token
+test/test_lexer.c	137	tek_token_test	!=	denetim	YOK	--token
+test/test_lexer.c	138	tek_token_test	<	denetim	YOK	--token
+test/test_lexer.c	139	tek_token_test	>	denetim	YOK	--token
+test/test_lexer.c	140	tek_token_test	<=	denetim	YOK	--token
+test/test_lexer.c	141	tek_token_test	>=	denetim	YOK	--token
+test/test_lexer.c	142	tek_token_test	=	denetim	YOK	--token
+test/test_lexer.c	143	tek_token_test	+=	denetim	YOK	--token
+test/test_lexer.c	144	tek_token_test	-=	denetim	YOK	--token
+test/test_lexer.c	145	tek_token_test	*=	denetim	YOK	--token
+test/test_lexer.c	146	tek_token_test	/=	denetim	YOK	--token
+test/test_lexer.c	147	tek_token_test	%=	denetim	YOK	--token
+test/test_lexer.c	148	tek_token_test	->	denetim	YOK	--token
+test/test_lexer.c	149	tek_token_test	=>	denetim	YOK	--token
+test/test_lexer.c	150	tek_token_test	::	denetim	YOK	--token
+test/test_lexer.c	151	tek_token_test	.	denetim	YOK	--token
+test/test_lexer.c	152	tek_token_test	..	denetim	YOK	--token
+test/test_lexer.c	153	tek_token_test	...	denetim	YOK	--token
+test/test_lexer.c	154	tek_token_test	<<	denetim	YOK	--token
+test/test_lexer.c	155	tek_token_test	>>	denetim	YOK	--token
+test/test_lexer.c	156	tek_token_test	&	denetim	YOK	--token
+test/test_lexer.c	157	tek_token_test	|	denetim	YOK	--token
+test/test_lexer.c	158	tek_token_test	^	denetim	YOK	--token
+test/test_lexer.c	159	tek_token_test	~	denetim	YOK	--token
+test/test_lexer.c	165	tek_token_test	(	denetim	YOK	--token
+test/test_lexer.c	166	tek_token_test	)	denetim	YOK	--token
+test/test_lexer.c	167	tek_token_test	{	denetim	YOK	--token
+test/test_lexer.c	168	tek_token_test	}	denetim	YOK	--token
+test/test_lexer.c	169	tek_token_test	[	denetim	YOK	--token
+test/test_lexer.c	170	tek_token_test	]	denetim	YOK	--token
+test/test_lexer.c	171	tek_token_test	,	denetim	YOK	--token
+test/test_lexer.c	172	tek_token_test	:	denetim	YOK	--token
+test/test_lexer.c	173	tek_token_test	;	denetim	YOK	--token
+test/test_lexer.c	183	test_yorumlar	satir yorumu atlanir	denetim	YOK	--token
+test/test_lexer.c	189	test_yorumlar	blok yorumu atlanir	denetim	YOK	--token
+test/test_lexer.c	195	test_yorumlar	ic ice blok yorum	denetim	YOK	--token
+test/test_lexer.c	223	test_tam_program	yapi tanimi tokenizasyonu	denetim	YOK	--token
+test/test_lexer.c	234	test_satir_takibi	ilk token satir 1	denetim	YOK	--token
+test/test_lexer.c	236	test_satir_takibi	ikinci token satir 2	denetim	YOK	--token
+test/test_lexer.c	238	test_satir_takibi	ucuncu token satir 3 sutun 3	denetim	YOK	--token
+test/test_linear.c	130	T1_tip_tekkez_tam32	L1: tekkez<tam32> + tekkez_olustur + imha = 0 hata	denetim	test/gomulu_korpus/linear_ace6e942a6.kem	--checkdump
+test/test_linear.c	137	T2_tip_tekkez_metin	L2: tekkez<metin> + producer + imha = 0 hata	denetim	test/gomulu_korpus/linear_9ee9025a4f.kem	--checkdump
+test/test_linear.c	145	T3_tip_tekkez_mantiksal	L3: tekkez<mantiksal> = 0 hata	denetim	test/gomulu_korpus/linear_7e03472600.kem	--checkdump
+test/test_linear.c	153	T4_tip_tekkez_dizi	L4: tekkez<Dizi<tam32>> nested = 0 hata	denetim	test/gomulu_korpus/linear_ce170d534c.kem	--checkdump
+test/test_linear.c	162	T5_tip_tekkez_inner_tekkez	L5: tekkez<tekkez<tam32>> iclim move + imha = 0 hata	denetim	test/gomulu_korpus/linear_3e2534ec41.kem	--checkdump
+test/test_linear.c	170	T6_producer_donus	L6: annotsuz değişken tekkez<tam32> çıkarsar	denetim	test/gomulu_korpus/linear_57a46c91c3.kem	--checkdump
+test/test_linear.c	177	T7_producer_zero_arg	L7: tekkez_olustur() (0 arg) -> L008	denetim	test/gomulu_korpus/linear_2994a57fd2.kem	--checkdump
+test/test_linear.c	184	T8_producer_two_arg	L8: tekkez_olustur(1,2) (2 arg) -> L008	denetim	test/gomulu_korpus/linear_463d52b94c.kem	--checkdump
+test/test_linear.c	190	T9_imha_temizleme	L9: gecici tekkez (imha + tekkez_olustur ic-ice) = 0 hata	denetim	test/gomulu_korpus/linear_f5d31e062e.kem	--checkdump
+test/test_linear.c	196	T10_kullan_temizleme	L10: gecici tekkez (kullan + tekkez_olustur ic-ice) = 0 hata	denetim	test/gomulu_korpus/linear_f9db7999a3.kem	--checkdump
+test/test_linear.c	207	T11_kullan_extract	L11: kullan(k) extract = 0 hata	denetim	test/gomulu_korpus/linear_a8731edd87.kem	--checkdump
+test/test_linear.c	214	T12_kullan_non_tekkez	L12: kullan(non-tekkez) -> L007	denetim	test/gomulu_korpus/linear_5306c84bef.kem	--checkdump
+test/test_linear.c	221	T13_kullan_metin	L13: kullan(tekkez<metin>) = 0 hata	denetim	test/gomulu_korpus/linear_76f5feb961.kem	--checkdump
+test/test_linear.c	228	T14_kullan_sonra_aritmetik	L14: kullan(k) sonra aritmetik = 0 hata	denetim	test/gomulu_korpus/linear_4890b18edf.kem	--checkdump
+test/test_linear.c	237	T15_iki_baglama_iki_kullan	L15: iki bagimsiz tekkez bagimsiz tuketim = 0 hata	denetim	test/gomulu_korpus/linear_7625f3711b.kem	--checkdump
+test/test_linear.c	246	T16_ver_kullan_donus	L16: ver kullan(k) -> tam32 donus = 0 hata	denetim	test/gomulu_korpus/linear_da635165dc.kem	--checkdump
+test/test_linear.c	254	T17_kullan_sonra_yeni_baglama	L17: kullan, sonra yeni non-linear baglama = 0 hata	denetim	test/gomulu_korpus/linear_4cfb5deb8b.kem	--checkdump
+test/test_linear.c	262	T18_kullan_donus_tipi_ic	L18: kullan donus tipi ic_tip ile uyumlu	denetim	test/gomulu_korpus/linear_b07210d56e.kem	--checkdump
+test/test_linear.c	273	T19_imha_basit	L19: imha(k) basit = 0 hata	denetim	test/gomulu_korpus/linear_eda568a9a6.kem	--checkdump
+test/test_linear.c	280	T20_imha_non_tekkez	L20: imha(non-tekkez) -> L007	denetim	test/gomulu_korpus/linear_d99c84ad8f.kem	--checkdump
+test/test_linear.c	289	T21_iki_baglama_imha_kullan	L21: imha + kullan farkli baglamalar = 0 hata	denetim	test/gomulu_korpus/linear_9ad68d2f3d.kem	--checkdump
+test/test_linear.c	295	T22_imha_gecici	L22: imha(tekkez_olustur(0)) gecici = 0 hata	denetim	test/gomulu_korpus/linear_af01498960.kem	--checkdump
+test/test_linear.c	304	T23_imha_sonra_kullan	L23: imha sonra kullan -> L002	denetim	test/gomulu_korpus/linear_4b6d9c4b68.kem	--checkdump
+test/test_linear.c	312	T24_imha_iki_kez	L24: imha + imha -> L002	denetim	test/gomulu_korpus/linear_ced959d74e.kem	--checkdump
+test/test_linear.c	322	T25_baglama_tuketilmedi	L25: baglama scope sonunda tuketilmedi -> L001	denetim	test/gomulu_korpus/linear_46b4ef0c47.kem	--checkdump
+test/test_linear.c	330	T26_kullan_iki_kez	L26: kullan + kullan -> L002	denetim	test/gomulu_korpus/linear_38dac9b759.kem	--checkdump
+test/test_linear.c	338	T27_imha_kullan_yanyana	L27: imha + kullan -> L002	denetim	test/gomulu_korpus/linear_4b6d9c4b68.kem	--checkdump
+test/test_linear.c	346	T28_kullan_imha_yanyana	L28: kullan + imha -> L002	denetim	test/gomulu_korpus/linear_b8b2d70d50.kem	--checkdump
+test/test_linear.c	354	T29_islev_govdesi_baglama_l001	L29: islev govdesi tuketilmemis baglama -> L001	denetim	test/gomulu_korpus/linear_d865531d94.kem	--checkdump
+test/test_linear.c	362	T30_move_yeni_baglama	L30: k -> k2 (move) + kullan(k2) = 0 hata	denetim	test/gomulu_korpus/linear_1467c20942.kem	--checkdump
+test/test_linear.c	375	T31_move_sonrasi_erisim	L31: move sonrasi orijinal erisim -> L002	denetim	test/gomulu_korpus/linear_6ecb8c3062.kem	--checkdump
+test/test_linear.c	383	T32_move_yeni_baglama_kullan	L32: move + kullan(yeni) = 0 hata	denetim	test/gomulu_korpus/linear_1467c20942.kem	--checkdump
+test/test_linear.c	392	T33_ver_move	L33: ver k (move cagirana) = 0 hata	denetim	test/gomulu_korpus/linear_e44564cd40.kem	--checkdump
+test/test_linear.c	404	T34_param_move	L34: f(k) cagri arg consume = 0 hata	denetim	test/gomulu_korpus/linear_048595038c.kem	--checkdump
+test/test_linear.c	412	T35_move_sonra_l001	L35: move + k2 tuketilmedi -> L001	denetim	test/gomulu_korpus/linear_e09a527a47.kem	--checkdump
+test/test_linear.c	422	T36_double_move	L36: double move -> L002 (k iki kez consume)	denetim	test/gomulu_korpus/linear_ad60d7ed66.kem	--checkdump
+test/test_linear.c	434	T37_ref_lineer	L37: &k (lineer ref) -> L004	denetim	test/gomulu_korpus/linear_f591c3f690.kem	--checkdump
+test/test_linear.c	442	T38_ref_degisken_lineer	L38: &degisken k (lineer mut ref) -> L004	denetim	test/gomulu_korpus/linear_39ecdbc426.kem	--checkdump
+test/test_linear.c	449	T39_ref_non_lineer	L39: non-lineer ref OK = 0 hata	denetim	test/gomulu_korpus/linear_9b185575ee.kem	--checkdump
+test/test_linear.c	458	T40_ref_tekrar_lineer	L40: iki kez &k -> en az 2 L004	denetim	test/gomulu_korpus/linear_7bd3ece255.kem	--checkdump
+test/test_linear.c	468	T41_param_ref_lineer	L41: &k atama hedefi de hata uretir (L004)	denetim	test/gomulu_korpus/linear_b69f0b2461.kem	--checkdump
+test/test_linear.c	475	T42_dizi_ref_non_lineer	L42: non-lineer Dizi referansi = 0 hata	denetim	test/gomulu_korpus/linear_c76ac24d2b.kem	--checkdump
+test/test_linear.c	489	T43_yapi_lineer_alan_yasak	L43: yapi { tekkez<tam32> } alan -> LR002	denetim	test/gomulu_korpus/linear_7e3d7b45fc.kem	--checkdump
+test/test_linear.c	497	T44_yapi_lineer_alan_metin	L44: yapi { tekkez<metin> } alan -> LR002	denetim	test/gomulu_korpus/linear_f7684c472d.kem	--checkdump
+test/test_linear.c	505	T45_dizi_lineer_eleman_yasak	L45: dizi lineer eleman -> LR002+	denetim	YOK	açık fark — test/gomulu_korpus/linear_7bf5bdec0b.kem
+test/test_linear.c	513	T46_yapi_normal_alan_ok	L46: yapi non-lineer alanli OK = 0 hata	denetim	test/gomulu_korpus/linear_73256f6719.kem	--checkdump
+test/test_linear.c	526	T47_lambda_lineer_yakalama	L47: lineer yakalayan closure + c() = 0 hata	denetim	test/gomulu_korpus/linear_29619fea18.kem	--checkdump
+test/test_linear.c	535	T48_lambda_iki_kez_cagri	L48: lineer closure iki kez cagri -> L002	denetim	test/gomulu_korpus/linear_074f417936.kem	--checkdump
+test/test_linear.c	542	T49_lambda_non_lineer	L49: non-lineer closure cagri = 0 hata	denetim	test/gomulu_korpus/linear_cd4352a602.kem	--checkdump
+test/test_linear.c	549	T50_lambda_cagrilmadi_l001	L50: lineer closure cagrilmadi -> L001 (closure tuketilmedi)	denetim	test/gomulu_korpus/linear_150eb3c7d4.kem	--checkdump
+test/test_linear.c	561	T51_ic_ice_kullan	L51: kullan(tekkez_olustur(...)) gecici = 0 hata	denetim	test/gomulu_korpus/linear_ee66989480.kem	--checkdump
+test/test_linear.c	573	T52_lineer_donus_kullan	L52: islev donus tekkez + cagri sonra imha = 0 hata	denetim	test/gomulu_korpus/linear_f6eb5a969c.kem	--checkdump
+test/test_linear.c	584	T53_lineer_donus_kullanılmadı	L53: lineer donus tuketilmedi -> L001	denetim	test/gomulu_korpus/linear_3c7d8f987e.kem	--checkdump
+test/test_linear.c	598	T54_iki_islev_zincir	L54: tuket(al()) zincir = 0 hata	denetim	test/gomulu_korpus/linear_6305c4b70a.kem	--checkdump
+test/test_linear.c	621	T55_otp_anahtar_iki_kez_tuketim	L55: OTP anahtar iki kez tuketim -> L002	denetim	test/gomulu_korpus/linear_e889669ec3.kem	--checkdump
+test/test_linear.c	632	T56_otp_anahtar_imha_garantili	L56: OTP anahtar imha -> 0 hata	denetim	test/gomulu_korpus/linear_aecf1129d7.kem	--checkdump
+test/test_linear.c	642	T57_otp_anahtar_tuketilmedi	L57: OTP anahtar tuketilmedi -> L001	denetim	test/gomulu_korpus/linear_5c1e9bb15a.kem	--checkdump
+test/test_linear.c	656	T58_iki_dal_tuketir_ok	L58: iki dal da tuketir -> 0 hata (L002 false-positive gitti)	denetim	test/gomulu_korpus/linear_3657ef5381.kem	--checkdump
+test/test_linear.c	667	T59_tek_dal_l005	L59: yalniz then tuketir -> L005	denetim	test/gomulu_korpus/linear_f27c61aa20.kem	--checkdump
+test/test_linear.c	677	T60_else_tuketir_l005	L60: yalniz else tuketir -> L005	denetim	test/gomulu_korpus/linear_f90753298d.kem	--checkdump
+test/test_linear.c	689	T61_kosul_sonrasi_cift_l002	L61: iki-dal-tuketim SONRASI yeniden tuketim -> L002	denetim	test/gomulu_korpus/linear_73feb65656.kem	--checkdump
+test/test_linear.c	701	T62_esles_tum_kollar_ok	L62: esles TUM kollar tuketir -> 0 hata (L002 false-positive gitti)	denetim	test/gomulu_korpus/linear_a2c69ac97c.kem	--checkdump
+test/test_linear.c	711	T63_esles_uc_kol_ok	L63: esles 3 kol, hepsi tuketir -> 0 hata	denetim	test/gomulu_korpus/linear_40c4647ed7.kem	--checkdump
+test/test_linear.c	720	T64_esles_bazi_kollar_l005	L64: esles BAZI kollar tuketir -> L005	denetim	test/gomulu_korpus/linear_1857b666e2.kem	--checkdump
+test/test_linear.c	731	T65_iken_govdesi_l005	L65: iken govdesi DIS lineer baglamayi tuketir -> L005	denetim	test/gomulu_korpus/linear_a1c27a7d21.kem	--checkdump
+test/test_linear.c	741	T66_icin_govdesi_l005	L66: icin govdesi DIS lineer baglamayi tuketir -> L005	denetim	test/gomulu_korpus/linear_10d0960a8c.kem	--checkdump
+test/test_linear.c	752	T67_dongu_ici_yerel_ok	L67: dongu-ICI tanim+tuketim -> 0 hata (kural fazla genis degil)	denetim	test/gomulu_korpus/linear_bddfec2a92.kem	--checkdump
+test/test_linear.c	769	T68_lineer_yapi_imha_ok	L68: `yapi tekkez` tanim + imha -> 0 hata	denetim	test/gomulu_korpus/linear_65fde46a63.kem	--checkdump
+test/test_linear.c	778	T69_lineer_yapi_tuketilmedi	L69: lineer yapi tuketilmedi -> L001	denetim	test/gomulu_korpus/linear_ec7e2974a3.kem	--checkdump
+test/test_linear.c	788	T70_lineer_yapi_cift_imha	L70: lineer yapi cift imha -> L002	denetim	test/gomulu_korpus/linear_2e68e2a9ff.kem	--checkdump
+test/test_linear.c	799	T71_lineer_alan_lineer_yapida_ok	L71: lineer yapi LINEER alan tasiyabilir -> 0 hata	denetim	test/gomulu_korpus/linear_665c99adb7.kem	--checkdump
+test/test_linear.c	807	T72_lineer_alan_siradan_yapida_lr002	L72: SIRADAN yapi + lineer alan -> LR002 (muafiyet dar)	denetim	test/gomulu_korpus/linear_48e29fc4b1.kem	--checkdump
+test/test_linear.c	821	T73_kismi_tasima_alan_tuketilmeli	L73: kismi tasinan alan tuketilmezse -> L001	denetim	test/gomulu_korpus/linear_003be441e3.kem	--checkdump
+test/test_linear.c	833	T74_lineer_olmayan_alan_okuma_ok	L74: lineer yapinin lineer-OLMAYAN alani okunabilir -> 0 hata	denetim	test/gomulu_korpus/linear_3c9d5f318e.kem	--checkdump
+test/test_linear.c	852	T75_kismi_tasima_tam_akis_ok	L75: alan tasi + alani imha + kabugu imha -> 0 hata	denetim	test/gomulu_korpus/linear_01417f79ef.kem	--checkdump
+test/test_linear.c	864	T76_ayni_alan_iki_kez	L76: ayni alan IKI kez tasinamaz -> L002	denetim	test/gomulu_korpus/linear_0bfe46a241.kem	--checkdump
+test/test_linear.c	879	T77_kismi_tasinmis_yapi_tasinamaz	L77: kismi tasinmis yapi TASINAMAZ (imha serbest) -> L002	denetim	test/gomulu_korpus/linear_a26c7513e9.kem	--checkdump
+test/test_linear.c	892	T78_kismi_tasima_gecici_deger_red	L78: gecici deger uzerinden kismi tasima -> red	denetim	test/gomulu_korpus/linear_1dfca623e6.kem	--checkdump
+test/test_linear.c	908	T79_yapi_deseni_tuketim_ok	L79: yapi deseni + alani imha -> 0 hata	denetim	test/gomulu_korpus/linear_f539bac8d9.kem	--checkdump
+test/test_linear.c	918	T80_yapi_deseni_alan_tuketilmedi	L80: baglanan lineer alan tuketilmedi -> L001	denetim	test/gomulu_korpus/linear_b46f796de2.kem	--checkdump
+test/test_linear.c	930	T81_destructure_sonrasi_yapi	L81: destructure SONRASI yapiyi imha -> L002	denetim	test/gomulu_korpus/linear_ba8de063e8.kem	--checkdump
+test/test_linear.c	942	T82_eksik_alan_listesi	L82: yapi deseni EKSIK alan listesi -> T012	denetim	test/gomulu_korpus/linear_7779d11158.kem	--checkdump
+test/test_linear.c	952	T83_bilinmeyen_alan	L83: yapi deseninde bilinmeyen alan -> T009	denetim	test/gomulu_korpus/linear_bce83a2bce.kem	--checkdump
+test/test_linear.c	971	T84_kullan_cagri_argumaninda_ok	L84: kullan(t) cagri argumaninda -> 0 hata	denetim	test/gomulu_korpus/linear_d0d70afd37.kem	--checkdump
+test/test_linear.c	981	T85_kullan_ic_ice_cagri_ok	L85: ic ice cagri argumaninda kullan -> 0 hata	denetim	test/gomulu_korpus/linear_4a7fbe1ad4.kem	--checkdump
+test/test_linear.c	994	T86_kullan_generic_cagri_argumaninda_ok	L86: generic cagri argumaninda kullan -> 0 hata	denetim	test/gomulu_korpus/linear_8b8d13d3b3.kem	--checkdump
+test/test_linear.c	1009	T87_kismi_tasima_cagri_argumaninda_ok	L87: f(k.a) kismi tasima -> 0 hata	denetim	YOK	açık fark — test/gomulu_korpus/linear_9f8de32eb3.kem
+test/test_linear.c	1019	T88_cagri_argumaninda_cift_kullan_hala_l002	L88: arg pozisyonunda cift kullan -> L002 (hala)	denetim	test/gomulu_korpus/linear_5688ec3edc.kem	--checkdump
+test/test_linear.c	1033	T89_cagri_argumaninda_cift_alan_tasima_hala_l002	L89: arg pozisyonunda ayni alan iki kez -> L002 (hala)	denetim	YOK	açık fark — test/gomulu_korpus/linear_e8782eeb13.kem
+test/test_llvm_dogrula.c	48	main	gecerli IR kabul edilir (dogrula == 0)	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_llvm_dogrula.c	62	main	terminator'suz blok (sonraki etiket) reddedilir	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_llvm_dogrula.c	63	main	reddedilen blok icin hata mesaji uretilir	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_llvm_dogrula.c	64	main	hata mesaji ihlal eden blogu ('bb1') belirtir	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_llvm_dogrula.c	73	main	terminator'suz son blok (islev kapanisi) reddedilir	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_llvm_dogrula.c	85	main	global/declare/type satirlari yok sayilir (dogrula == 0)	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_llvm_dogrula.c	94	main	unreachable gecerli terminator sayilir	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_llvm_dogrula.c	108	main	cok islevli modulde ikinci islevin bozuk blogu yakalanir	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_llvm_dogrula.c	112	main	NULL girdi guvenli (dogrula == 0)	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_llvm_dogrula.c	114	main	bos girdi guvenli (dogrula == 0)	iç yapı	YOK	taşınmaz — C doğrulayıcısına doğrudan ham IR veriliyor
+test/test_lsp.c	124	test_initialize_yaniti	initialize -> capabilities donen yanit	çalışma	test/lsp_korpus/baslat.json	calistir_lsp_kahin
+test/test_lsp.c	163	test_didopen_valid	didOpen (valid kemgu) -> bos diagnostics	çalışma	test/lsp_korpus/ac_kapat.json	calistir_lsp_kahin
+test/test_lsp.c	206	test_didopen_parser_hata	didOpen (parser hata) -> diagnostics dolu	çalışma	test/lsp_korpus/tani_parse.json	calistir_lsp_kahin
+test/test_lsp.c	247	test_didopen_tip_hata	didOpen (tip hata) -> T kodlu diagnostic	çalışma	test/lsp_korpus/tani_tip.json	calistir_lsp_kahin
+test/test_lsp.c	289	test_didchange_yeni_metin	didChange duzeltir (open hata, change temiz)	çalışma	test/lsp_korpus/duzelt.json	calistir_lsp_kahin
+test/test_lsp.c	333	test_hover_islev	hover yaniti formatla doner	çalışma	test/lsp_korpus/hover_var.json	calistir_lsp_kahin
+test/test_lsp.c	369	test_completion_response	completion liste doner (keyword + sembol)	çalışma	test/lsp_korpus/tamamlama.json	calistir_lsp_kahin
+test/test_lsp.c	409	test_definition_islev	definition yaniti uri+range doner	çalışma	test/lsp_korpus/definition_var.json	calistir_lsp_kahin
+test/test_lsp.c	471	test_documentsymbol_hiyerarsi	documentSymbol yapi+alanlar hiyerarsik doner	çalışma	test/lsp_korpus/yapi.json	calistir_lsp_kahin
+test/test_lsp.c	521	test_documentsymbol_cesit	documentSymbol cesit varyantlari doner	çalışma	test/lsp_korpus/varyant.json	calistir_lsp_kahin
+test/test_lsp.c	579	test_references_islev	references tanim+kullanimlari doner (includeDeclaration)	çalışma	test/lsp_korpus/references_var.json	calistir_lsp_kahin
+test/test_lsp.c	626	test_rename_islev	rename: tanim + kullanimlar -> 3 TextEdit (Turkce yeni ad)	çalışma	YOK	--lsp
+test/test_lsp.c	680	test_rename_red	rename: anahtar kelime / bosluk / cakisma / yerlesik -> -32803	çalışma	YOK	--lsp
+test/test_lsp.c	717	test_references_bos	references tanimlayici disi konumda null doner	çalışma	test/lsp_korpus/references_yok.json	calistir_lsp_kahin
+test/test_lsp.c	774	test_incremental_aralik_degisimi	incremental didChange araligi degistirir (main -> basla)	çalışma	YOK	--lsp
+test/test_lsp.c	817	test_incremental_ekleme	incremental didChange ekleme yapar (';' -> temiz)	çalışma	YOK	--lsp
+test/test_lsp.c	891	test_utf16_hover_turkce	hover: Türkçe satirda UTF-16 sutunu bulur	çalışma	test/lsp_korpus/hover_var.json	calistir_lsp_kahin
+test/test_lsp.c	924	test_utf16_definition_turkce	definition: tanim araligi ADI kaplar, UTF-16 (6..9)	çalışma	test/lsp_korpus/definition_var.json	calistir_lsp_kahin
+test/test_lsp.c	967	test_utf16_references_turkce	references: kullanim+tanim araliklari UTF-16	çalışma	test/lsp_korpus/references_var.json	calistir_lsp_kahin
+test/test_lsp.c	1023	test_utf16_documentsymbol_turkce	documentSymbol: yapı+alan araliklari UTF-16	çalışma	test/lsp_korpus/yapi.json	calistir_lsp_kahin
+test/test_lsp.c	1063	test_utf16_diagnostic_turkce	diagnostic: hata sutunu UTF-16 (28)	çalışma	YOK	--lsp
+test/test_lsp.c	1111	test_utf16_bmp_disi_emoji	diagnostic: BMP disi emoji = 2 UTF-16 birim	çalışma	test/lsp_korpus/tani_utf16.json	calistir_lsp_kahin
+test/test_lsp.c	1136	test_shutdown_yanit	shutdown -> id yansir, result null	çalışma	test/lsp_korpus/baslat.json	calistir_lsp_kahin
+test/test_lsp.c	1190	test_semantictokens_turkce	semanticTokens UTF-16 sutun/uzunluk dogru	çalışma	test/lsp_korpus/anlamsal.json	calistir_lsp_kahin
+test/test_lsp.c	1242	test_cok_belge_izolasyon	cok-belge: ikinci didOpen birinciyi EZMEZ	çalışma	test/lsp_korpus/tum_belgeler.json	calistir_lsp_kahin
+test/test_lsp.c	1298	test_workspace_symbol_capraz	workspace/symbol: IKI dosyadan sonuc + SymbolKind	çalışma	test/lsp_korpus/tum_belgeler.json	calistir_lsp_kahin
+test/test_mmio.c	97	M1_oku_temel	M1: mmio_oku32(yetki<MMIO>, adres) + geri_al = 0 hata	denetim	test/gomulu_korpus/mmio_e499e5e84c.kem	--checkdump
+test/test_mmio.c	105	M2_yaz_temel	M2: mmio_yaz32(yetki<MMIO>, adres, deger) + geri_al	denetim	test/gomulu_korpus/mmio_9c484bda97.kem	--checkdump
+test/test_mmio.c	116	M3_odunc_coklu_erisim	M3: tek yetki 3x erisim (odunc, tuketmez) = 0 hata	denetim	test/gomulu_korpus/mmio_bfc6ab3ca1.kem	--checkdump
+test/test_mmio.c	123	M4_yetki_olustur_mmio	M4: yetki_olustur(6, ..) -> yetki<MMIO> uretir	denetim	test/gomulu_korpus/mmio_7ecb716af4.kem	--checkdump
+test/test_mmio.c	134	M5_param_yetki_mmio	M5: islev parametresi yetki<MMIO>	denetim	test/gomulu_korpus/mmio_6f796166fd.kem	--checkdump
+test/test_mmio.c	142	M6_donus_tam32_aritmetik	M6: mmio_oku32 donus duz tam32 (aritmetikte kullanilir)	denetim	test/gomulu_korpus/mmio_781134a776.kem	--checkdump
+test/test_mmio.c	159	M7_threading_distinct	M7: yetki<MMIO> threading (y -> y1 -> geri_al)	denetim	test/gomulu_korpus/mmio_47afbb6102.kem	--checkdump
+test/test_mmio.c	171	M8_yanlis_kaynak_dosya	M8: mmio_oku32(yetki<Dosya>) -> MM002 (kaynak yanlis)	denetim	test/gomulu_korpus/mmio_361e65ea7b.kem	--checkdump
+test/test_mmio.c	180	M9_yanlis_kaynak_donanim	M9: mmio_oku32(yetki<Donanim>) -> MM002 (MMIO != Donanim)	denetim	test/gomulu_korpus/mmio_251a98e9e9.kem	--checkdump
+test/test_mmio.c	189	M10_oku_arg_sayisi	M10: mmio_oku32(y) tek arg -> MM001	denetim	test/gomulu_korpus/mmio_af93e25a3b.kem	--checkdump
+test/test_mmio.c	197	M11_yaz_arg_sayisi	M11: mmio_yaz32(y, adres) 2 arg -> MM001	denetim	test/gomulu_korpus/mmio_cbc6288b6d.kem	--checkdump
+test/test_mmio.c	205	M12_leak_geri_al_yok	M12: erisim sonrasi geri_al yok -> CP005 (odunc tuketmez)	denetim	test/gomulu_korpus/mmio_a9572cc449.kem	--checkdump
+test/test_mmio.c	215	M13_cift_geri_al	M13: cift geri_al -> CP005 (cift tuketim)	denetim	test/gomulu_korpus/mmio_2cd228282c.kem	--checkdump
+test/test_mmio.c	222	M14_ilk_arg_non_yetki	M14: mmio_oku32(tam32, ..) -> MM002 (yetki degil)	denetim	test/gomulu_korpus/mmio_aeb89e452c.kem	--checkdump
+test/test_mmio.c	230	M15_adres_non_integer	M15: mmio_yaz32 adres metin -> MM003	denetim	test/gomulu_korpus/mmio_8a2d439571.kem	--checkdump
+test/test_mmio.c	243	M16_oku16_temel	M16: mmio_oku16(yetki<MMIO>, adres) -> tam16 = 0 hata	denetim	test/gomulu_korpus/mmio_a562fab333.kem	--checkdump
+test/test_mmio.c	251	M17_yaz16_temel	M17: mmio_yaz16(yetki<MMIO>, adres, tam16) = 0 hata	denetim	test/gomulu_korpus/mmio_fb9637f039.kem	--checkdump
+test/test_mmio.c	259	M18_oku64_temel	M18: mmio_oku64(yetki<MMIO>, adres) -> tam64 = 0 hata	denetim	test/gomulu_korpus/mmio_263e4eac17.kem	--checkdump
+test/test_mmio.c	267	M19_yaz64_temel	M19: mmio_yaz64(yetki<MMIO>, adres, tam64) = 0 hata	denetim	test/gomulu_korpus/mmio_2883ff2fc7.kem	--checkdump
+test/test_mmio.c	275	M20_oku16_arg_sayisi	M20: mmio_oku16(y) tek arg -> MM001	denetim	test/gomulu_korpus/mmio_e076c35228.kem	--checkdump
+test/test_mmio.c	283	M21_yaz64_arg_sayisi	M21: mmio_yaz64(y, adres) 2 arg -> MM001	denetim	test/gomulu_korpus/mmio_64eb1f4b66.kem	--checkdump
+test/test_mmio.c	291	M22_oku64_yanlis_kaynak	M22: mmio_oku64(yetki<Dosya>) -> MM002 (kaynak yanlis)	denetim	test/gomulu_korpus/mmio_d1c181cf72.kem	--checkdump
+test/test_mmio.c	299	M23_yaz16_deger_metin	M23: mmio_yaz16 deger metin -> MM003	denetim	test/gomulu_korpus/mmio_850b006572.kem	--checkdump
+test/test_parser.c	50	test_bos_program	bos program	denetim	YOK	--ast
+test/test_parser.c	71	test_islev_bos	islev bos govde	denetim	YOK	--ast
+test/test_parser.c	92	test_islev_parametreli	islev parametreli + donus tipi	denetim	YOK	--ast
+test/test_parser.c	105	test_islev_ad_dogru	islev adi 'fibonacci'	denetim	YOK	--ast
+test/test_parser.c	123	test_yapi_bos	yapi bos	denetim	YOK	--ast
+test/test_parser.c	147	test_yapi_alanli	yapi 2 alan	denetim	YOK	--ast
+test/test_parser.c	168	test_sabit	sabit PI: tam32 = 3	denetim	YOK	--ast
+test/test_parser.c	185	test_kullan_basit	kullan std;	denetim	YOK	--ast
+test/test_parser.c	203	test_kullan_yol	kullan std::dosya::oku;	denetim	YOK	--ast
+test/test_parser.c	224	test_kullan_secili	kullan dizi::{Liste, ekle};	denetim	YOK	--ast
+test/test_parser.c	241	test_kullan_alias	kullan dizi olarak d;	denetim	YOK	--ast
+test/test_parser.c	258	test_kullan_secili_cok_segment_hata	kullan a::b::{f}; -> kabul (D-580, P046 yok)	denetim	YOK	--ast
+test/test_parser.c	272	test_genel_islev	genel islev -> genel_mi=1 (sarmalama yok)	denetim	YOK	--ast
+test/test_parser.c	289	test_genel_yapi_ve_alan	genel yapi + genel alan bayraklari	denetim	YOK	--ast
+test/test_parser.c	306	test_modul_bos	modul bos	denetim	YOK	--ast
+test/test_parser.c	322	test_modul_iceriger	modul icinde yapi	denetim	YOK	--ast
+test/test_parser.c	341	test_disa_islev	disa islev f()	denetim	YOK	--ast
+test/test_parser.c	362	test_degisken_deyimi	islev icinde degisken x = 42	denetim	YOK	--ast
+test/test_parser.c	382	test_degisken_tip_belirt	degisken x: tam32 = 0	denetim	YOK	--ast
+test/test_parser.c	400	test_ver_deger	ver 7;	denetim	YOK	--ast
+test/test_parser.c	416	test_ver_bos	ver; (degersiz)	denetim	YOK	--ast
+test/test_parser.c	431	test_ic_ice_blok	ic ice blok	denetim	YOK	--ast
+test/test_parser.c	443	test_sayi_hex	0xFF -> 255	denetim	YOK	--ast
+test/test_parser.c	453	test_sayi_binary	0b1010 -> 10	denetim	YOK	--ast
+test/test_parser.c	464	test_sayi_underscore	1_000_000 -> 1000000	denetim	YOK	--ast
+test/test_parser.c	482	test_cogul_ust_oge	3 ust oge sira	denetim	YOK	--ast
+test/test_parser.c	494	test_hata_eksik_noktali	hata: eksik ';' (rapor verir)	denetim	YOK	--ast
+test/test_parser.c	508	test_hata_kurtarma_devam	hata sonrasi parser devam ediyor	denetim	YOK	--ast
+test/test_parser.c	524	test_hata_max_dur	PARSER_MAX_HATA korumasi	denetim	YOK	--ast
+test/test_parser.c	546	test_parser_yapi_keyword_sonsuz_loop_yok	yapi govdesi sync keyword sonsuz loop yok	denetim	YOK	--ast
+test/test_parser.c	561	test_parser_ayni_pozisyon_tekrar_durur	ayni-pozisyon-ayni-kod tekrari durur	denetim	YOK	--ast
+test/test_parser.c	577	test_parser_karisik_token_stream	karisik token stream crash etmiyor	denetim	YOK	--ast
+test/test_parser.c	599	test_parser_farkli_pozisyon_devam	farkli-pozisyon hatalari MAX altinda tutulur	denetim	YOK	--ast
+test/test_parser.c	619	test_atama_deyimi	atama: x = 5;	denetim	YOK	--ast
+test/test_parser.c	636	test_ifade_deyimi	ifade_deyimi: x;	denetim	YOK	--ast
+test/test_parser.c	652	test_konum_korunuyor	konum: islev 2. satirda	denetim	YOK	--ast
+test/test_parser.c	669	test_yazdirma_cokmuyor	ast_yazdir karmasik program cokmuyor	denetim	YOK	--ast
+test/test_parser.c	688	test_stres_50_islev	50 islev tanimi (ASan sizinti yok)	denetim	YOK	--ast
+test/test_parser.c	715	test_ifade_tek_literal	ifade: 42	denetim	YOK	--ast
+test/test_parser.c	727	test_ifade_toplama	ifade: 1 + 2	denetim	YOK	--ast
+test/test_parser.c	741	test_ifade_oncelik	ifade oncelik: 1 + 2 * 3	denetim	YOK	--ast
+test/test_parser.c	757	test_ifade_sol_birlesme	ifade sol birlesme: 10 - 3 - 2	denetim	YOK	--ast
+test/test_parser.c	771	test_ifade_parantez	ifade parantez: (1 + 2) * 3	denetim	YOK	--ast
+test/test_parser.c	781	test_ifade_karsilastirma	ifade karsilastirma: x < 5	denetim	YOK	--ast
+test/test_parser.c	795	test_ifade_mantik	ifade mantik: x ve y veya z	denetim	YOK	--ast
+test/test_parser.c	805	test_ifade_esitlik	ifade esitlik: x == y	denetim	YOK	--ast
+test/test_parser.c	816	test_ifade_onek_neg	ifade onek: -x	denetim	YOK	--ast
+test/test_parser.c	827	test_ifade_onek_degil	ifade onek: degil x	denetim	YOK	--ast
+test/test_parser.c	839	test_ifade_onek_degil_cagri	ifade onek: degil f(x) -> degil(f(x))	denetim	YOK	--ast
+test/test_parser.c	851	test_ifade_onek_degil_erisim	ifade onek: degil x.alan -> degil(x.alan)	denetim	YOK	--ast
+test/test_parser.c	863	test_ifade_onek_degil_indeks	ifade onek: degil arr[0] -> degil(arr[0])	denetim	YOK	--ast
+test/test_parser.c	877	test_ifade_onek_degil_zincir	ifade onek: degil degil f() (zincir)	denetim	YOK	--ast
+test/test_parser.c	894	test_ifade_onek_degil_ikili_sonra	ifade onek: degil f(x) ve g(y)	denetim	YOK	--ast
+test/test_parser.c	904	test_ifade_onek_ref	ifade onek: &x	denetim	YOK	--ast
+test/test_parser.c	915	test_ifade_onek_ref_degisken	ifade onek: &degisken x	denetim	YOK	--ast
+test/test_parser.c	925	test_ifade_onek_deref	ifade onek: *x	denetim	YOK	--ast
+test/test_parser.c	936	test_ifade_cagri_bos	ifade cagri: f()	denetim	YOK	--ast
+test/test_parser.c	948	test_ifade_cagri_args	ifade cagri: f(1, 2, 3)	denetim	YOK	--ast
+test/test_parser.c	958	test_ifade_erisim	ifade erisim: x.y	denetim	YOK	--ast
+test/test_parser.c	968	test_ifade_indeks	ifade indeks: x[5]	denetim	YOK	--ast
+test/test_parser.c	978	test_ifade_yol	ifade yol: std::yaz	denetim	YOK	--ast
+test/test_parser.c	991	test_ifade_sonek_zincir	ifade sonek zincir: x.y.z	denetim	YOK	--ast
+test/test_parser.c	1002	test_ifade_yapi_olusturma	ifade yapi olusturma	denetim	YOK	--ast
+test/test_parser.c	1012	test_ifade_yapi_trailing_comma	ifade yapi trailing comma	denetim	YOK	--ast
+test/test_parser.c	1022	test_ifade_dizi_olusturma	ifade dizi: [1, 2, 3]	denetim	YOK	--ast
+test/test_parser.c	1032	test_ifade_dizi_bos	ifade dizi bos: []	denetim	YOK	--ast
+test/test_parser.c	1045	test_ifade_lambda	ifade lambda: |a: tam32| a + 1	denetim	YOK	--ast
+test/test_parser.c	1077	test_deyim_eger_basit	eger dogru { ver 1; }	denetim	YOK	--ast
+test/test_parser.c	1092	test_deyim_eger_degilse	eger { } degilse { }	denetim	YOK	--ast
+test/test_parser.c	1111	test_deyim_eger_zincir	eger / degilse eger / degilse zincir	denetim	YOK	--ast
+test/test_parser.c	1126	test_deyim_iken	iken x < 10 { ... }	denetim	YOK	--ast
+test/test_parser.c	1140	test_deyim_icin	icin i: liste { ... }	denetim	YOK	--ast
+test/test_parser.c	1158	test_deyim_esles_literal	esles x { 1 => ...; _ => ...; }	denetim	YOK	--ast
+test/test_parser.c	1176	test_deyim_esles_yapici	esles yapici desen + tanimlayici	denetim	YOK	--ast
+test/test_parser.c	1202	test_deyim_esles_tamam_deseni	esles tamam(v) + hata(m) desenleri	denetim	YOK	--ast
+test/test_parser.c	1221	test_deyim_esles_tamam_joker	esles tamam(_) joker alt-desen	denetim	YOK	--ast
+test/test_parser.c	1238	test_deyim_esles_sonuc_karma	esles sonuc karma: tamam(v) + _	denetim	YOK	--ast
+test/test_parser.c	1252	test_deyim_esles_blok_govde	esles kolu blok govde	denetim	YOK	--ast
+test/test_parser.c	1266	test_deyim_guvensiz_basit	guvensiz { ... } (aciklama yok)	denetim	YOK	--ast
+test/test_parser.c	1281	test_deyim_guvensiz_aciklama	guvensiz [sebep: "..."] { ... }	denetim	YOK	--ast
+test/test_parser.c	1306	test_tip_basit	tip basit: tam32	denetim	YOK	--ast
+test/test_parser.c	1318	test_tip_referans	tip referans: &tam32	denetim	YOK	--ast
+test/test_parser.c	1330	test_tip_referans_degisken	tip referans: &degisken tam32	denetim	YOK	--ast
+test/test_parser.c	1341	test_tip_pointer	tip pointer: *tam32	denetim	YOK	--ast
+test/test_parser.c	1353	test_tip_secimlik	tip secimlik: secimlik<tam32>	denetim	YOK	--ast
+test/test_parser.c	1366	test_tip_sonuc	tip sonuc: sonuc<tam32, hata>	denetim	YOK	--ast
+test/test_parser.c	1377	test_tip_dizi	tip dizi: Dizi<tam32>	denetim	YOK	--ast
+test/test_parser.c	1390	test_tip_islev	tip islev: islev(tam32, tam32) -> tam32	denetim	YOK	--ast
+test/test_parser.c	1402	test_tip_kullanici_generic	tip kullanici generic: Hasta<tam32>	denetim	YOK	--ast
+test/test_parser.c	1415	test_tip_ic_ice	tip ic ice: Dizi<secimlik<tam32>>	denetim	YOK	--ast
+test/test_parser.c	1434	test_yapi_generic	yapi generic: Kutu<T> { deger: T; }	denetim	YOK	--ast
+test/test_parser.c	1472	ornek_dosya_test	ornek: fibonacci.kem (2 islev)	denetim	YOK	--ast
+test/test_parser.c	1477	ornek_dosya_test	ornek: yapilar.kem (2 yapi + 3 islev)	denetim	YOK	--ast
+test/test_parser.c	1482	ornek_dosya_test	ornek: eslesme.kem (4 islev)	denetim	YOK	--ast
+test/test_parser.c	1487	ornek_dosya_test	ornek: hasta.kem (1 yapi + 3 islev)	denetim	YOK	--ast
+test/test_parser.c	1504	test_ozellik_bos	ozellik bos	denetim	YOK	--ast
+test/test_parser.c	1528	test_ozellik_imza	ozellik islev imzasi (govdesiz)	denetim	YOK	--ast
+test/test_parser.c	1548	test_ozellik_default_impl	ozellik default impl (govdeli)	denetim	YOK	--ast
+test/test_parser.c	1565	test_ozellik_generic	ozellik generic <T>	denetim	YOK	--ast
+test/test_parser.c	1586	test_uygula_inherent	uygula inherent (ozelliksiz)	denetim	YOK	--ast
+test/test_parser.c	1605	test_uygula_trait	uygula Trait icin Tip (trait impl)	denetim	YOK	--ast
+test/test_parser.c	1625	test_bound_tekil	bound tekil: <T: Sayilabilir>	denetim	YOK	--ast
+test/test_parser.c	1641	test_bound_coklu	bound coklu: <T: A + B + C> (3 bound)	denetim	YOK	--ast
+test/test_parser.c	1660	test_bound_karisik	bound karisik: <T: A, U, V: B + C>	denetim	YOK	--ast
+test/test_parser.c	1676	test_bound_ozellik	bound ozellik: ozellik X<T: A>	denetim	YOK	--ast
+test/test_parser.c	1693	test_bound_uygula	bound uygula: uygula<T: A + B>	denetim	YOK	--ast
+test/test_parser.c	1713	test_uygula_generic	uygula<T> generic	denetim	YOK	--ast
+test/test_sabitsure.c	115	T1_tip_temel	S1: sabitsure<tam32> + producer = 0 hata	denetim	test/gomulu_korpus/sabitsure_3118ded6f6.kem	--checkdump
+test/test_sabitsure.c	126	T2_tip_tamsayi_cesitleri	S1: tam8/dtam16/tam64 sarmalamalari	denetim	test/gomulu_korpus/sabitsure_2e1b7805f2.kem	--checkdump
+test/test_sabitsure.c	133	T3_tip_mantiksal	S1: sabitsure<mantiksal> = 0 hata	denetim	test/gomulu_korpus/sabitsure_bd60543db0.kem	--checkdump
+test/test_sabitsure.c	140	T4_tip_karakter	S1: sabitsure<karakter> = 0 hata	denetim	test/gomulu_korpus/sabitsure_f0ce6025fc.kem	--checkdump
+test/test_sabitsure.c	154	T5_aritmetik_xor	S2: sabitsure XOR sabitsure -> sabitsure	denetim	test/gomulu_korpus/sabitsure_6fedb8747c.kem	--checkdump
+test/test_sabitsure.c	162	T6_aritmetik_toplama	S2: sabitsure + public -> sabitsure (taint yayilir)	denetim	test/gomulu_korpus/sabitsure_b9926b6dfb.kem	--checkdump
+test/test_sabitsure.c	171	T7_aritmetik_bit_op	S2: sabitsure & | bit op -> sabitsure	denetim	test/gomulu_korpus/sabitsure_33370552c6.kem	--checkdump
+test/test_sabitsure.c	179	T8_kaydirma_sabit_miktar	S2: sabitsure << sabit_miktar = OK	denetim	test/gomulu_korpus/sabitsure_c379016eb8.kem	--checkdump
+test/test_sabitsure.c	190	T9_karsilastirma_taint	S2: sabitsure == sabitsure -> sabitsure<mantiksal>	denetim	test/gomulu_korpus/sabitsure_9e2e9e6efe.kem	--checkdump
+test/test_sabitsure.c	202	T10_ifsa_temel	S3: ifsa(sabitsure<T>) -> T = 0 hata	denetim	test/gomulu_korpus/sabitsure_b4381279c2.kem	--checkdump
+test/test_sabitsure.c	210	T11_ifsa_aritmetik_sonra	S3: ifsa(sabitsure + public) -> T	denetim	test/gomulu_korpus/sabitsure_441b3ceb8b.kem	--checkdump
+test/test_sabitsure.c	219	T12_ifsa_branching_acik	S3: ifsa sonrasi eger izinli (explicit leak)	denetim	test/gomulu_korpus/sabitsure_d81f8879ad.kem	--checkdump
+test/test_sabitsure.c	226	T13_ifsa_non_sabitsure_hata	S3: ifsa(non-sabitsure) -> CT007	denetim	test/gomulu_korpus/sabitsure_657dda1e84.kem	--checkdump
+test/test_sabitsure.c	238	T14_if_sabitsure_kosul	S4: eger sabitsure_kosul -> CT001	denetim	test/gomulu_korpus/sabitsure_b7e92994ee.kem	--checkdump
+test/test_sabitsure.c	246	T15_iken_sabitsure_kosul	S4: iken sabitsure_kosul -> CT001	denetim	test/gomulu_korpus/sabitsure_582f319deb.kem	--checkdump
+test/test_sabitsure.c	258	T16_if_else_dallanma	S4: eger/degilse sabitsure -> CT001	denetim	test/gomulu_korpus/sabitsure_f0163f3951.kem	--checkdump
+test/test_sabitsure.c	267	T17_karsilastirma_kosul	S4: karsilastirma sonrasi eger -> CT001	denetim	test/gomulu_korpus/sabitsure_ef35a51aae.kem	--checkdump
+test/test_sabitsure.c	280	T18_array_index_sabitsure	S5: arr[sabitsure_idx] -> CT002	denetim	test/gomulu_korpus/sabitsure_fc8efc8456.kem	--checkdump
+test/test_sabitsure.c	290	T19_index_ifsa_ile	S5: arr[ifsa(sabitsure)] = 0 hata (explicit)	denetim	test/gomulu_korpus/sabitsure_d01d711745.kem	--checkdump
+test/test_sabitsure.c	300	T20_index_aritmetik_kayar	S5: arr[sabitsure + 1] -> CT002 (taint yayilim)	denetim	test/gomulu_korpus/sabitsure_f5be392503.kem	--checkdump
+test/test_sabitsure.c	312	T21_atama_leak	S6: sabitsure -> normal atama -> CT003	denetim	test/gomulu_korpus/sabitsure_a39fde5f7a.kem	--checkdump
+test/test_sabitsure.c	320	T22_ver_leak	S6: ver sabitsure (donus tam32) -> CT003	denetim	test/gomulu_korpus/sabitsure_39b5c259e1.kem	--checkdump
+test/test_sabitsure.c	333	T23_cagri_arg_leak	S6: cagri(sabitsure) public param -> CT003	denetim	test/gomulu_korpus/sabitsure_8bfc6e1230.kem	--checkdump
+test/test_sabitsure.c	347	T24_bolme_sabitsure	S7: sabitsure / sabitsure -> CT004	denetim	test/gomulu_korpus/sabitsure_4452a27b50.kem	--checkdump
+test/test_sabitsure.c	355	T25_mod_sabitsure	S7: sabitsure % sabit -> CT004	denetim	test/gomulu_korpus/sabitsure_8956284fc2.kem	--checkdump
+test/test_sabitsure.c	363	T26_bolme_public_sag	S7: sabitsure / public_sabit -> CT004	denetim	test/gomulu_korpus/sabitsure_8a38e7982e.kem	--checkdump
+test/test_sabitsure.c	374	T27_wrap_kesirli_yasak	S8: sabitsure<kesirli32> -> CT006 (FP non-CT)	denetim	test/gomulu_korpus/sabitsure_f33a24c32f.kem	--checkdump
+test/test_sabitsure.c	381	T28_wrap_kesirli64_yasak	S8: sabitsure<kesirli64> -> CT006	denetim	test/gomulu_korpus/sabitsure_f713df6683.kem	--checkdump
+test/test_sabitsure.c	388	T29_wrap_metin_yasak	S8: sabitsure<metin> -> CT006 (UTF-8 varies)	denetim	test/gomulu_korpus/sabitsure_951f488446.kem	--checkdump
+test/test_sabitsure.c	395	T30_nesting_yasak	S8: sabitsure<sabitsure<T>> -> CT006 (nesting)	denetim	test/gomulu_korpus/sabitsure_59fa3cbc67.kem	--checkdump
+test/test_sabitsure.c	405	T31_producer_zero_arg	S9: sabitsure_olustur() (0 arg) -> CT005	denetim	test/gomulu_korpus/sabitsure_fdd46d1986.kem	--checkdump
+test/test_sabitsure.c	411	T32_producer_two_arg	S9: sabitsure_olustur(1,2) -> CT005	denetim	test/gomulu_korpus/sabitsure_71ca7af697.kem	--checkdump
+test/test_sabitsure.c	417	T33_ifsa_zero_arg	S9: ifsa() (0 arg) -> CT007	denetim	test/gomulu_korpus/sabitsure_7b248f314e.kem	--checkdump
+test/test_sabitsure.c	426	T34_shift_sabitsure_miktar	S9: public << sabitsure -> CT008 (variable-shift)	denetim	YOK	açık fark — test/gomulu_korpus/sabitsure_c6af9ccfd7.kem
+test/test_sabitsure.c	437	T35_aritmetik_tip_uyumsuz	S9: sabitsure<tam32> + sabitsure<tam64> -> T001	denetim	test/gomulu_korpus/sabitsure_b260cf93bd.kem	--checkdump
+test/test_sabitsure.c	453	T36_rsa_kocher1996_branch	S10: Kocher96 RSA bit-branch -> CT001	denetim	test/gomulu_korpus/sabitsure_c46c1f42a3.kem	--checkdump
+test/test_sabitsure.c	467	T37_aes_bernstein2005_index	S10: Bernstein05 AES T-table -> CT002 (cache-timing)	denetim	test/gomulu_korpus/sabitsure_1b0fb9b01b.kem	--checkdump
+test/test_sabitsure.c	481	T38_otp_compare_branch	S10: OTP key compare -> CT001	denetim	test/gomulu_korpus/sabitsure_dfd2f69405.kem	--checkdump
+test/test_sabitsure.c	495	T39_ecdsa_brumley_tuveri_bit	S10: ECDSA k bit-branch -> CT001 (Brumley/Tuveri 2011)	denetim	test/gomulu_korpus/sabitsure_b08153c5b3.kem	--checkdump
+test/test_sembol.c	48	test_scope_global	scope_olustur(GLOBAL)	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	61	test_scope_ic_ice	scope ic ice (global -> islev -> blok)	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	74	test_sembol_ekle_basit	sembol_ekle basit	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	89	test_sembol_ekle_birden_fazla	sembol ekle 3 farkli	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	101	test_sembol_cift_tanim	sembol cift tanim algilar (-1 doner)	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	119	test_sembol_bul_yerel	sembol_bul_yerel basit	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	127	test_sembol_bul_yok	sembol_bul_yerel yok -> NULL	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	144	test_sembol_bul_parent	sembol_bul parent zinciri	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	159	test_sembol_bul_yerel_parent_atlamaz	sembol_bul_yerel parent'a bakmaz	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	180	test_sembol_shadowing	sembol shadowing (inner gecerli)	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	215	test_sembol_yapi_alanlari	yapi alani: Hasta.ad, Hasta.yas	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	240	test_sembol_modul	modul: matematik::PI erisimi	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	261	test_sembol_generic_param	generic param: T scope'ta bulunur	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	292	test_sembol_kategoriler	6 farkli kategori sembol kayit/erisim	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	302	test_sembol_kategorisi_adi	kategori adlari	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	327	test_sembol_turkce_ad	Turkce UTF-8 sembol adi	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	338	test_null_guvenlik	NULL guvenlik (4 fonksiyon)	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_sembol.c	368	test_stres_1000_sembol	1000 sembol ekle (ASan sizinti yok)	iç yapı	YOK	taşınmaz — C kapsam ve sembol nesnesi
+test/test_simd.c	106	T1_lexer_vektor_keyword	G1.1: lexer 'vektor' anahtar kelime tanir	denetim	YOK	--token
+test/test_simd.c	115	T2_tip_v4i32	G1.2: vektor<tam32, 4> = 0 hata	denetim	test/gomulu_korpus/simd_044e5412a7.kem	--checkdump
+test/test_simd.c	123	T3_tip_v8i32	G1.3: vektor<tam32, 8> = 0 hata	denetim	test/gomulu_korpus/simd_1b01b51e56.kem	--checkdump
+test/test_simd.c	131	T4_tip_v4f32	G1.4: vektor<kesirli32, 4> = 0 hata	denetim	test/gomulu_korpus/simd_60d5925e7a.kem	--checkdump
+test/test_simd.c	139	T5_tip_v16dtam8	G1.5: vektor<dtam8, 16> = 0 hata	denetim	test/gomulu_korpus/simd_23e05bddc3.kem	--checkdump
+test/test_simd.c	152	T6_neg_v001_metin	G2.1: V001 metin element = hata	denetim	test/gomulu_korpus/simd_0ec232fad2.kem	--checkdump
+test/test_simd.c	161	T7_neg_v002_lane3	G2.2: V002 N=3 = hata	denetim	test/gomulu_korpus/simd_00440bef53.kem	--checkdump
+test/test_simd.c	170	T8_neg_v002_lane128	G2.3: V002 N=128 = hata	denetim	test/gomulu_korpus/simd_9d50293608.kem	--checkdump
+test/test_simd.c	182	T9_neg_v003_lane_mismatch	G2.4: V003 lane mismatch = hata	denetim	test/gomulu_korpus/simd_a5d19765fe.kem	--checkdump
+test/test_simd.c	192	T10_neg_v004_skaler	G2.5: V004 skaler karma = hata	denetim	test/gomulu_korpus/simd_684f8d1445.kem	--checkdump
+test/test_simd.c	207	T11_arit_topla	G3.1: v + v = v (tam32, 4)	denetim	test/gomulu_korpus/simd_4514f171a9.kem	--checkdump
+test/test_simd.c	218	T12_arit_carp	G3.2: v * v = v (tam32, 4)	denetim	test/gomulu_korpus/simd_d17ff6cd82.kem	--checkdump
+test/test_simd.c	229	T13_arit_cikar	G3.3: v - v = v (tam32, 8)	denetim	test/gomulu_korpus/simd_183dc1fd65.kem	--checkdump
+test/test_simd.c	240	T14_arit_kesirli	G3.4: kesirli32 vektor + = (FP)	denetim	test/gomulu_korpus/simd_d33b81348d.kem	--checkdump
+test/test_simd.c	254	T15_arit_neg_v005_mod	G3.5: V005 kesirli mod yasak = hata	denetim	test/gomulu_korpus/simd_e17c78834e.kem	--checkdump
+test/test_simd.c	267	T16_intrinsic_topla	G4.1: vektor_topla(v: vektor<tam32, 4>) -> tam32	denetim	test/gomulu_korpus/simd_c4da270feb.kem	--checkdump
+test/test_simd.c	279	T17_intrinsic_esit	G4.2: vektor_esit(a, b) -> vektor<mantiksal, N>	denetim	test/gomulu_korpus/simd_476adefab2.kem	--checkdump
+test/test_simd.c	288	T18_intrinsic_eleman	G4.3: vektor_eleman(v, i) -> T	denetim	test/gomulu_korpus/simd_6552ed69e5.kem	--checkdump
+test/test_simd.c	298	T19_intrinsic_min_max	G4.4: vektor_min, vektor_max -> T	denetim	test/gomulu_korpus/simd_1e2e0828e7.kem	--checkdump
+test/test_simd.c	311	T20_neg_v009_topla_skaler	G5.1: V009 vektor_topla skaler operand = hata	denetim	test/gomulu_korpus/simd_a484388143.kem	--checkdump
+test/test_simd.c	321	T21_neg_v020_arity	G5.2: V020 vektor_eleman 1 arg = hata	denetim	test/gomulu_korpus/simd_d16ad0bfb9.kem	--checkdump
+test/test_simd.c	336	T22_neg_v010_sec_mask	G5.3: V010 vektor_sec mask = hata	denetim	test/gomulu_korpus/simd_b1aea3e656.kem	--checkdump
+test/test_simd.c	352	T23_e2e_topla	G6.1: end-to-end tip kontrol (4 lane sum)	denetim	test/gomulu_korpus/simd_401292e8a4.kem	--checkdump
+test/test_simd.c	363	T24_e2e_8lane	G6.2: end-to-end (8 lane mul + topla)	denetim	test/gomulu_korpus/simd_051a114171.kem	--checkdump
+test/test_simd.c	374	T25_e2e_kesirli	G6.3: end-to-end kesirli32 vektor	denetim	test/gomulu_korpus/simd_d33b81348d.kem	--checkdump
+test/test_simd.c	387	T26_e2e_mantiksal_vektor	G6.4: end-to-end mantiksal vektor + reduction	denetim	test/gomulu_korpus/simd_3586ebb1f8.kem	--checkdump
+test/test_simd.c	400	T27_e2e_v16dtam8_AES	G6.5: AES 16-byte block XOR (dtam8 x 16)	denetim	test/gomulu_korpus/simd_dae882c940.kem	--checkdump
+test/test_simd.c	414	T28_tip_olustur_vektor	G7.1: tip_olustur_vektor	denetim	test/gomulu_korpus/simd_dae882c940.kem	--checkdump
+test/test_simd.c	428	T29_tip_esit_vektor_nominal	G7.2: tip_esit nominal (T, N karşılaştır)	denetim	test/gomulu_korpus/simd_dae882c940.kem	--checkdump
+test/test_simd.c	443	T30_tip_vektor_lane_gecerli	G7.3: tip_vektor_lane_gecerli_mi (2-64 izin, diğer reddet)	denetim	test/gomulu_korpus/simd_dae882c940.kem	--checkdump
+test/test_tip.c	31	test_basit_olustur	tip_olustur_basit(TAM32)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	42	test_referans_olustur	tip_olustur_referans(&tam32)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	51	test_referans_degisken	tip_olustur_referans(&degisken tam64)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	61	test_pointer_olustur	tip_olustur_pointer(*tam8)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	71	test_dizi_olustur	tip_olustur_dizi(Dizi<metin>)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	81	test_secimlik_olustur	tip_olustur_secimlik(secimlik<tam32>)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	93	test_sonuc_olustur	tip_olustur_sonuc(sonuc<tam32,metin>)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	107	test_islev_olustur	tip_olustur_islev(islev(tam32,tam32) -> tam32)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	118	test_yapi_olustur	tip_olustur_yapi(Hasta)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	130	test_yapi_generic	tip_olustur_yapi(Kutu<tam32>)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	141	test_esit_basit_ayni	esit: tam32 == tam32 (farkli ptr)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	150	test_esit_basit_farkli	esit: tam32 != tam64	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	161	test_esit_referans_uyumlu	esit: &tam32 == &tam32	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	172	test_esit_referans_degisken_farki	esit: &tam32 != &degisken tam32	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	182	test_esit_yapi_nominal	esit: yapi NOMINAL (Hasta != Doktor)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	191	test_esit_yapi_ayni	esit: yapi Hasta == Hasta	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	207	test_esit_generic_arg_farki	esit: Kutu<tam32> != Kutu<tam64>	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	224	test_esit_islev_uyumlu	esit: islev(tam32)->tam32 ucu uyumlu	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	230	test_esit_null	esit: NULL,NULL guvenli ve farkli	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	241	test_sayisal_mi	tip_sayisal_mi (tam/kesirli evet, metin/mantiksal hayir)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	249	test_tamsayi_mi	tip_tamsayi_mi (tam evet, kesirli hayir)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	262	test_yazdir_basit	tip_yazdir basit cokmuyor	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	276	test_yazdir_karmasik	tip_yazdir karmasik cokmuyor	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	291	test_yazdir_islev	tip_yazdir islev cokmuyor	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	304	test_generic_param	generic param: T==T, T!=U	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip.c	319	test_stres	1000 ic ice tip olustur (ASan sizinti yok)	iç yapı	YOK	taşınmaz — C TipBilgisi nesnesi
+test/test_tip_kontrol.c	147	test_lit_tam	literal: 42 -> tam32	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	157	test_lit_kesirli	literal: 3.14 -> kesirli64	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	167	test_lit_metin	literal: "hello" -> metin	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	177	test_lit_karakter	literal: 'a' -> karakter	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	188	test_lit_dogru	literal: dogru -> mantiksal	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	199	test_lit_bos	literal: bos -> bos	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	211	test_id_var	id: x -> tam32 (sembol tablosundan)	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	221	test_id_yok	id: bilinmeyen -> T002 hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	233	test_ikili_arti	ikili: 1 + 2 -> tam32	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	244	test_ikili_arti_uyumsuz	ikili: 1 + metin -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	254	test_ikili_karsilastirma	ikili: x < 5 -> mantiksal	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	265	test_ikili_karsilastirma_uyumsuz	ikili: mantiksal < tam -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	275	test_ikili_esitlik	ikili: x == y -> mantiksal	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	286	test_ikili_esitlik_uyumsuz	ikili: tam32 == metin -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	298	test_ikili_mantik	ikili: dogru ve yanlis -> mantiksal	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	309	test_ikili_mantik_uyumsuz	ikili: dogru ve 5 -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	321	test_tekli_neg	tekli: -5 -> tam32	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	332	test_tekli_neg_uyumsuz	tekli: -metin -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	343	test_tekli_degil	tekli: degil dogru -> mantiksal	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	354	test_tekli_degil_uyumsuz	tekli: degil 5 -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	366	test_tekli_ref	tekli: &x -> &tam32	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	378	test_tekli_ref_degisken	tekli: &degisken x -> &degisken tam32	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	390	test_tekli_deref	tekli: *p32 guvensiz disinda -> G001 reddi	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	403	test_cagri_bos	cagri: f() -> tam32	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	414	test_cagri_args	cagri: g(5) -> mantiksal	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	425	test_cagri_arg_uyumsuz	cagri: arg tipi uyumsuz -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	437	test_cagri_arg_sayi	cagri: arg sayi uyumsuz -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	449	test_cagri_islev_degil	cagri: islev olmayan -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	462	test_erisim	erisim: h.ad -> metin	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	472	test_erisim_yas	erisim: h.yas -> tam32	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	482	test_erisim_alan_yok	erisim: h.yok_alan -> T009 hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	494	test_erisim_yapi_degil	erisim: tam32.y -> T007 hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	508	test_indeks	indeks: xs[0] -> tam32	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	519	test_indeks_dizi_degil	indeks: tam32[0] -> T008 hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	531	test_indeks_idx_uyumsuz	indeks: xs[metin] -> T005 hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	545	test_yapi_olustur_tam	yapi olustur: Hasta { ad, yas } -> Hasta	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	556	test_yapi_olustur_alan_uyumsuz	yapi olustur: alan tipi uyumsuz -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	568	test_yapi_olustur_alan_eksik	yapi olustur: alan eksik -> T012 hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	581	test_yapi_olustur_alan_yok	yapi olustur: bilinmeyen alan -> T017 hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	595	test_dizi_olustur_homojen	dizi: [1, 2, 3] -> Dizi<tam32>	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	605	test_dizi_olustur_uyumsuz	dizi: [1, metin] -> T013 hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	617	test_dizi_olustur_bos	dizi: [] -> T014 hata (context lazim)	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	631	test_yol	yol: matematik::PI -> kesirli64	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	642	test_yol_yok	yol: bilinmeyen uye -> hata	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	656	test_karmasik_iki_op	karmasik: x + y * 2 -> tam32	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	667	test_karmasik_zincirleme	karmasik: g(x + y) -> mantiksal	denetim	YOK	ifade_tipi için C kapsamı ve beklenen tür gerekli
+test/test_tip_kontrol.c	692	test_prog_bos	program: bos -> 0 hata	denetim	YOK	--checkdump
+test/test_tip_kontrol.c	699	test_prog_islev_bos	program: islev f() {} -> 0 hata	denetim	test/gomulu_korpus/parser_62a8749433.kem	--checkdump
+test/test_tip_kontrol.c	707	test_prog_islev_donus_uyumlu	program: islev donus uyumlu -> 0 hata	denetim	test/gomulu_korpus/escape_b1ae8f12bf.kem	--checkdump
+test/test_tip_kontrol.c	716	test_prog_islev_donus_uyumsuz	program: islev donus uyumsuz -> hata	denetim	test/gomulu_korpus/tip_kontrol_31fc5aa81f.kem	--checkdump
+test/test_tip_kontrol.c	724	test_prog_islev_ver_bos	program: ver; (donus BOS) -> 0 hata	denetim	test/gomulu_korpus/parser_74e6cab40b.kem	--checkdump
+test/test_tip_kontrol.c	732	test_prog_islev_donus_var_ver_yok	program: ver; ama donus tipi var -> hata	denetim	test/gomulu_korpus/tip_kontrol_650f1d215a.kem	--checkdump
+test/test_tip_kontrol.c	741	test_prog_degisken_uyumlu	program: degisken tip annot uyumlu -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_904c5c3969.kem	--checkdump
+test/test_tip_kontrol.c	750	test_prog_degisken_uyumsuz	program: degisken tip uyumsuz -> hata	denetim	test/gomulu_korpus/tip_kontrol_5a47053329.kem	--checkdump
+test/test_tip_kontrol.c	759	test_prog_atama_uyumlu	program: atama uyumlu -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_24ba7f9927.kem	--checkdump
+test/test_tip_kontrol.c	768	test_prog_atama_uyumsuz	program: atama tipi uyumsuz -> hata	denetim	test/gomulu_korpus/tip_kontrol_51df30c551.kem	--checkdump
+test/test_tip_kontrol.c	776	test_prog_atama_lvalue_yok	program: atama lvalue olmayan -> T022 hata	denetim	test/gomulu_korpus/tip_kontrol_22e1ec03e5.kem	--checkdump
+test/test_tip_kontrol.c	785	test_prog_eger_mantiksal	program: eger dogru {} -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_4b3411ddf3.kem	--checkdump
+test/test_tip_kontrol.c	793	test_prog_eger_uyumsuz	program: eger 5 {} -> T021 hata	denetim	test/gomulu_korpus/tip_kontrol_0b8299775e.kem	--checkdump
+test/test_tip_kontrol.c	801	test_prog_iken_mantiksal	program: iken dogru {} -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_6fa0131b53.kem	--checkdump
+test/test_tip_kontrol.c	808	test_prog_iken_uyumsuz	program: iken 5 {} -> T021 hata	denetim	test/gomulu_korpus/tip_kontrol_8cc4d66674.kem	--checkdump
+test/test_tip_kontrol.c	819	test_prog_icin_dizi	program: icin Dizi<tam32> -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_d71eae83d0.kem	--checkdump
+test/test_tip_kontrol.c	828	test_prog_icin_dizi_degil	program: icin dizi degil -> T027 hata	denetim	test/gomulu_korpus/tip_kontrol_5e9390fcc3.kem	--checkdump
+test/test_tip_kontrol.c	836	test_prog_yapi_basit	program: yapi X { y: tam32; } -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_4702889c57.kem	--checkdump
+test/test_tip_kontrol.c	844	test_prog_yapi_bilinmeyen_tip	program: yapi alan bilinmeyen tip -> T011 hata	denetim	test/gomulu_korpus/tip_kontrol_5155bea7c7.kem	--checkdump
+test/test_tip_kontrol.c	855	test_prog_yapi_islev_kullanim	program: yapi olusturma + ver -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_19e42bb01f.kem	--checkdump
+test/test_tip_kontrol.c	863	test_prog_cift_islev	program: cift islev tanimi -> T024 hata	denetim	test/gomulu_korpus/tip_kontrol_06448271d8.kem	--checkdump
+test/test_tip_kontrol.c	871	test_prog_cift_yapi	program: cift yapi tanimi -> T026 hata	denetim	test/gomulu_korpus/tip_kontrol_58f5a326f2.kem	--checkdump
+test/test_tip_kontrol.c	878	test_prog_sabit_uyumsuz	program: sabit tip uyumsuz -> hata	denetim	test/gomulu_korpus/tip_kontrol_04cad339d8.kem	--checkdump
+test/test_tip_kontrol.c	887	test_prog_islev_recursive	program: islev recursive -> 0 hata (forward ref)	denetim	test/gomulu_korpus/tip_kontrol_d28b5e2d62.kem	--checkdump
+test/test_tip_kontrol.c	898	test_prog_blok_scope	program: blok scope -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_1a850041b5.kem	--checkdump
+test/test_tip_kontrol.c	910	test_prog_blok_scope_dis	program: blok dısı x erisim -> hata	denetim	YOK	açık fark — test/gomulu_korpus/tip_kontrol_a7d10aca2f.kem
+test/test_tip_kontrol.c	921	test_prog_eger_zincir	program: eger zincir + ver -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_83bae1da10.kem	--checkdump
+test/test_tip_kontrol.c	931	test_prog_yapi_alan_kullanim	program: yapi.alan -> tip dogru -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_24a6bd4c82.kem	--checkdump
+test/test_tip_kontrol.c	942	test_bd_lit_tam8	bd: degisken tam8 = 1 -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_29c6d1d5a7.kem	--checkdump
+test/test_tip_kontrol.c	950	test_bd_lit_tam64	bd: degisken tam64 = 1 -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_f19c076415.kem	--checkdump
+test/test_tip_kontrol.c	958	test_bd_lit_kesirli32	bd: degisken kesirli32 = 3.14 -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_ea7dab17a1.kem	--checkdump
+test/test_tip_kontrol.c	968	test_bd_dizi_bos_context	bd: bos dizi Dizi<tam32> -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_09236f6689.kem	--checkdump
+test/test_tip_kontrol.c	978	test_bd_dizi_dolu_context	bd: dolu dizi Dizi<tam8> = [1,2,3] -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_98a43bbaec.kem	--checkdump
+test/test_tip_kontrol.c	988	test_bd_cagri_arg	bd: cagri arg context'ten -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_95f3d607fc.kem	--checkdump
+test/test_tip_kontrol.c	998	test_bd_atama	bd: atama context'ten -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_14ece00102.kem	--checkdump
+test/test_tip_kontrol.c	1007	test_bd_ver	bd: ver donus tipi context'inden -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_bb0703c6e2.kem	--checkdump
+test/test_tip_kontrol.c	1017	test_bd_yapi_olustur	bd: yapi olustur alan context'inden -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_bcfc981f4d.kem	--checkdump
+test/test_tip_kontrol.c	1028	test_bd_zincir	bd: zincir f(g(5)) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_7a47d5c5b1.kem	--checkdump
+test/test_tip_kontrol.c	1041	test_gn_kutu_basit	gn: Kutu<tam32> + ver Kutu { eleman: 5 } -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_4615bf57ee.kem	--checkdump
+test/test_tip_kontrol.c	1051	test_gn_kutu_alan_uyumsuz	gn: Kutu<tam32> alan metin -> hata	denetim	test/gomulu_korpus/tip_kontrol_43807ae587.kem	--checkdump
+test/test_tip_kontrol.c	1061	test_gn_kutu_erisim	gn: k.eleman (Kutu<tam32>) -> tam32	denetim	test/gomulu_korpus/tip_kontrol_1e571ae046.kem	--checkdump
+test/test_tip_kontrol.c	1072	test_gn_iki_param	gn: Cift<tam32, metin> ilk + ikinci -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_74695528fc.kem	--checkdump
+test/test_tip_kontrol.c	1082	test_gn_iki_param_erisim	gn: c.ikinci (Cift<tam32, metin>) -> metin	denetim	test/gomulu_korpus/tip_kontrol_526431e347.kem	--checkdump
+test/test_tip_kontrol.c	1093	test_gn_ic_ice	gn: ic ice Kutu<Kutu<tam32>> -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_1d9e1990cd.kem	--checkdump
+test/test_tip_kontrol.c	1108	test_cs_bound_violation	cs: bound karsilanmiyor (uygula yok) -> T030 hata	denetim	test/gomulu_korpus/tip_kontrol_d8974e00fe.kem	--checkdump
+test/test_tip_kontrol.c	1122	test_cs_bound_satisfied	cs: bound karsilaniyor (uygula var) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_1a26ffb7be.kem	--checkdump
+test/test_tip_kontrol.c	1134	test_cs_bound_yok	cs: bound yok -> 0 hata (eski davranis)	denetim	test/gomulu_korpus/tip_kontrol_520e31c6ee.kem	--checkdump
+test/test_tip_kontrol.c	1148	test_cs_coklu_bound_ok	cs: coklu bound hepsi karsilaniyor -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_7ed37da61c.kem	--checkdump
+test/test_tip_kontrol.c	1162	test_cs_coklu_bound_eksik	cs: B icin uygula yok -> hata	denetim	test/gomulu_korpus/tip_kontrol_29bc2e0cb4.kem	--checkdump
+test/test_tip_kontrol.c	1173	test_cs_bound_bilinmeyen	cs: bilinmeyen ozellik bound -> T031 hata	denetim	test/gomulu_korpus/tip_kontrol_18c783669b.kem	--checkdump
+test/test_tip_kontrol.c	1186	test_cs_uygula_govde_hata	cs: uygula govde tip hatasi -> hata	denetim	test/gomulu_korpus/tip_kontrol_3919c87786.kem	--checkdump
+test/test_tip_kontrol.c	1198	test_cs_uygula_govde_temiz	cs: uygula govde temiz -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_3ea757a2f4.kem	--checkdump
+test/test_tip_kontrol.c	1212	test_cs_method_dispatch	cs: method dispatch (k.say()) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_b62f4b8e11.kem	--checkdump
+test/test_tip_kontrol.c	1227	test_cs_method_arg_sayi	cs: method arg sayisi yanlis -> hata	denetim	test/gomulu_korpus/tip_kontrol_f3e0129611.kem	--checkdump
+test/test_tip_kontrol.c	1243	test_cs_trait_method	cs: trait method (k.cevir()) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_cc0934e6b3.kem	--checkdump
+test/test_tip_kontrol.c	1253	test_hic_secimlik	hiç -> seçimlik<T> tip alir	denetim	test/gomulu_korpus/tip_kontrol_c33b1edc72.kem	--checkdump
+test/test_tip_kontrol.c	1264	test_deger_konstrüktör	değer(42) -> seçimlik<tam32>	denetim	test/gomulu_korpus/tip_kontrol_6bcc4d4ea7.kem	--checkdump
+test/test_tip_kontrol.c	1279	test_pattern_binding	pattern binding (değer(v) => v) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_bad31a463f.kem	--checkdump
+test/test_tip_kontrol.c	1294	test_pattern_sonuc_tamam_bind	pattern sonuc: tamam(v)/hata(m) bind	denetim	test/gomulu_korpus/tip_kontrol_92a258d500.kem	--checkdump
+test/test_tip_kontrol.c	1309	test_pattern_sonuc_hata_bind	pattern sonuc: hata(m) -> m metin bind	denetim	test/gomulu_korpus/tip_kontrol_d7144a7e56.kem	--checkdump
+test/test_tip_kontrol.c	1324	test_pattern_sonuc_jokerli	pattern sonuc: tamam(v) + _	denetim	test/gomulu_korpus/tip_kontrol_68095b65e6.kem	--checkdump
+test/test_tip_kontrol.c	1335	test_sonuc_konstrüktörler	tamam(42) -> sonuç<tam32, metin>	denetim	test/gomulu_korpus/tip_kontrol_472ff7cd7f.kem	--checkdump
+test/test_tip_kontrol.c	1350	test_sonuc_pattern_matching	sonuç pattern (tamam(v)+hata(m)) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_c9cabc6b24.kem	--checkdump
+test/test_tip_kontrol.c	1365	test_sonuc_tamam_binding	sonuç tamam(v) binding v: tam32	denetim	test/gomulu_korpus/tip_kontrol_7ee92845c0.kem	--checkdump
+test/test_tip_kontrol.c	1380	test_sonuc_hata_binding	sonuç hata(m) binding m: metin	denetim	test/gomulu_korpus/tip_kontrol_c3bbd377f7.kem	--checkdump
+test/test_tip_kontrol.c	1395	test_sonuc_pattern_joker	sonuç tamam(_) / hata(_) joker alt-desen	denetim	test/gomulu_korpus/tip_kontrol_2d9fb3ffc7.kem	--checkdump
+test/test_tip_kontrol.c	1411	test_sonuc_pattern_yanlis_tip	sonuç tamam(v) yanlis tip (v tam32, dönüş metin) -> hata	denetim	test/gomulu_korpus/tip_kontrol_e52a8ae12d.kem	--checkdump
+test/test_tip_kontrol.c	1423	test_dizi_olustur_temel	dizi_olustur(8) -> Dizi<tam32>	denetim	test/gomulu_korpus/tip_kontrol_779b4275a3.kem	--checkdump
+test/test_tip_kontrol.c	1435	test_dizi_ekle_tip_uyumlu	dizi_ekle(d, 42) tam32 uyumlu	denetim	test/gomulu_korpus/tip_kontrol_57901247e8.kem	--checkdump
+test/test_tip_kontrol.c	1448	test_dizi_ekle_tip_uyumsuz	dizi_ekle metin -> tam32 dizi: hata	denetim	test/gomulu_korpus/tip_kontrol_c707642270.kem	--checkdump
+test/test_tip_kontrol.c	1460	test_dizi_al_donus	dizi_al donus tam32	denetim	test/gomulu_korpus/tip_kontrol_2ff4c149e2.kem	--checkdump
+test/test_tip_kontrol.c	1472	test_dizi_olustur_tam64	dizi_olustur context Dizi<tam64> instan	denetim	test/gomulu_korpus/tip_kontrol_7e6d888708.kem	--checkdump
+test/test_tip_kontrol.c	1486	test_olarak_tam_tam	x: tam32 olarak tam64 — OK	denetim	test/gomulu_korpus/tip_kontrol_84633bce6b.kem	--checkdump
+test/test_tip_kontrol.c	1498	test_olarak_tam_kesirli	tam32 olarak kesirli64 — OK	denetim	test/gomulu_korpus/tip_kontrol_2c02557b75.kem	--checkdump
+test/test_tip_kontrol.c	1509	test_olarak_kesirli_tam	kesirli64 olarak tam32 — OK	denetim	test/gomulu_korpus/tip_kontrol_1dea848e25.kem	--checkdump
+test/test_tip_kontrol.c	1520	test_olarak_metin_yasak	metin olarak tam32 -> hata (E002)	denetim	test/gomulu_korpus/tip_kontrol_c6abcae06d.kem	--checkdump
+test/test_tip_kontrol.c	1531	test_olarak_karakter_tam	karakter olarak tam32 — OK	denetim	test/gomulu_korpus/tip_kontrol_449ff94977.kem	--checkdump
+test/test_tip_kontrol.c	1546	test_E001_tekkez_hedef_yasak	E001: x olarak tekkez<T> -> hata	denetim	test/gomulu_korpus/tip_kontrol_c80c97be53.kem	--checkdump
+test/test_tip_kontrol.c	1557	test_E001_tekkez_hedef_pozitif	E001 (2): 1 olarak tekkez<T> -> hata	denetim	test/gomulu_korpus/tip_kontrol_56d5d47d1f.kem	--checkdump
+test/test_tip_kontrol.c	1568	test_E002_metin_to_tam	E002: "42" olarak tam32 -> hata	denetim	test/gomulu_korpus/tip_kontrol_6ec9db1f4f.kem	--checkdump
+test/test_tip_kontrol.c	1579	test_E002_tam_to_metin	E002 (2): 42 olarak metin -> hata	denetim	test/gomulu_korpus/tip_kontrol_e5e696e86e.kem	--checkdump
+test/test_tip_kontrol.c	1592	test_E003_tekkez_escape	E003: tekkez<tam32> olarak tam32 -> hata	denetim	test/gomulu_korpus/tip_kontrol_1d5b7102a9.kem	--checkdump
+test/test_tip_kontrol.c	1604	test_E003_tekkez_escape_metin	E003 (2): tekkez<metin> olarak metin -> hata	denetim	test/gomulu_korpus/tip_kontrol_715f5d7777.kem	--checkdump
+test/test_tip_kontrol.c	1617	test_E004_tam64_to_tam8	E004: tam64 olarak tam8 -> hata (kayip prezisyon)	denetim	test/gomulu_korpus/tip_kontrol_c5bd335646.kem	--checkdump
+test/test_tip_kontrol.c	1629	test_E004_tam64_to_tam16	E004 (2): tam64 olarak tam16 -> hata	denetim	test/gomulu_korpus/tip_kontrol_7f5b28b2dc.kem	--checkdump
+test/test_tip_kontrol.c	1641	test_E004_tam64_to_tam32_izinli	E004 (3): tam64 olarak tam32 -> OK (native word)	denetim	test/gomulu_korpus/tip_kontrol_cf1be37bf3.kem	--checkdump
+test/test_tip_kontrol.c	1659	test_bound_islev_pozitif	bound pozitif: Nokta uygula Karsilastirilabilir -> OK	denetim	test/gomulu_korpus/tip_kontrol_852fe2439f.kem	--checkdump
+test/test_tip_kontrol.c	1674	test_bound_islev_negatif	bound negatif: Cizgi uygula yok -> T030	denetim	test/gomulu_korpus/tip_kontrol_d48ff6748d.kem	--checkdump
+test/test_tip_kontrol.c	1692	test_bound_iki_param_pozitif	bound iki param pozitif (A, B)	denetim	test/gomulu_korpus/tip_kontrol_b7e0d08429.kem	--checkdump
+test/test_tip_kontrol.c	1709	test_bound_iki_param_negatif	bound iki param negatif (Y!A) -> T030	denetim	test/gomulu_korpus/tip_kontrol_bccc119973.kem	--checkdump
+test/test_tip_kontrol.c	1722	test_bound_bilinmeyen_ozellik	bound bilinmeyen ozellik -> T031	denetim	test/gomulu_korpus/tip_kontrol_d197b83f80.kem	--checkdump
+test/test_tip_kontrol.c	1736	test_bound_yok_bound_check_yok	bound yok (T:) -> her tip kabul	denetim	test/gomulu_korpus/tip_kontrol_4c9aae4e6e.kem	--checkdump
+test/test_tip_kontrol.c	1752	test_bound_compound_dizi	bound compound Dizi<N> -> OK	denetim	test/gomulu_korpus/tip_kontrol_4825245d14.kem	--checkdump
+test/test_tip_kontrol.c	1766	test_bound_metin_tip_atla	bound metin (built-in) — skip (v1)	denetim	test/gomulu_korpus/tip_kontrol_7168175673.kem	--checkdump
+test/test_tip_kontrol.c	1781	test_generic_callback_govde	harita<T,U> govde tip kontrol — OK	denetim	test/gomulu_korpus/tip_kontrol_81b300a32d.kem	--checkdump
+test/test_tip_kontrol.c	1799	test_generic_callback_concrete_instan	harita concrete instan — OK	denetim	test/gomulu_korpus/tip_kontrol_1f2530a9c1.kem	--checkdump
+test/test_tip_kontrol.c	1817	test_generic_callback_tip_uyumsuz	harita metin vs tam32 — T conflict	denetim	test/gomulu_korpus/tip_kontrol_8f574fba70.kem	--checkdump
+test/test_tip_kontrol.c	1832	test_generic_donus_substitusyon	tek<T,U> donus inferred U=tam64	denetim	test/gomulu_korpus/tip_kontrol_4fda0bb3ba.kem	--checkdump
+test/test_tip_kontrol.c	1844	test_generic_iclice_inference	Dizi<Dizi<T>> param — govde tip kontrol	denetim	test/gomulu_korpus/tip_kontrol_473a85818e.kem	--checkdump
+test/test_tip_kontrol.c	1857	test_lambda_govde	lambda govde scope (x: tam32 -> x*2)	denetim	test/gomulu_korpus/tip_kontrol_a1d3e83b55.kem	--checkdump
+test/test_tip_kontrol.c	1872	test_lambda_yeniden_atama_g004	G004: lambda lokali yeniden atama -> hata	denetim	test/gomulu_korpus/tip_kontrol_27ce8fa4aa.kem	--checkdump
+test/test_tip_kontrol.c	1885	test_lambda_yakalama_divergens_g004	G004: yakalama-durumu divergent yeniden atama -> hata	denetim	test/gomulu_korpus/tip_kontrol_3e2feb882d.kem	--checkdump
+test/test_tip_kontrol.c	1895	test_lambda_decl_tek_atama_temiz	G004: tek-atama lambda lokali -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_daff73f0df.kem	--checkdump
+test/test_tip_kontrol.c	1906	test_nonlambda_yeniden_atama_temiz	G004: lambda-olmayan yeniden atama (x=7) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_c0cb660be4.kem	--checkdump
+test/test_tip_kontrol.c	1923	test_kacan_closure_ver_lambda_g005	G005: isaretci yakalayan closure `ver ||cap` -> hata	denetim	test/gomulu_korpus/tip_kontrol_7cddfddc0e.kem	--checkdump
+test/test_tip_kontrol.c	1933	test_kacan_closure_transitif_g005	G005: transitif `degisken f=||cap; ver f` -> hata	denetim	test/gomulu_korpus/tip_kontrol_a41b3e3b3e.kem	--checkdump
+test/test_tip_kontrol.c	1945	test_kacan_closure_lineer_g005	G005: lineer ISARETCI yakalayan closure `ver c` -> hata	denetim	test/gomulu_korpus/tip_kontrol_29a647f8b8.kem	--checkdump
+test/test_tip_kontrol.c	1956	test_kacan_closure_skaler_temiz_d323	D-323: SKALER yakalayan closure `ver ||cap` -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_940416dcee.kem	--checkdump
+test/test_tip_kontrol.c	1966	test_kacan_closure_skaler_transitif_temiz_d323	D-323: skaler transitif kacis -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_74326d709b.kem	--checkdump
+test/test_tip_kontrol.c	1976	test_kacan_yakalamasiz_return_temiz_g005	G005: yakalamayan lambda return -> 0 hata (over-reject yok)	denetim	test/gomulu_korpus/tip_kontrol_1ac7317178.kem	--checkdump
+test/test_tip_kontrol.c	1989	test_kacan_closure_ici_cagri_temiz_g005	G005: yakalayan closure fonksiyon-ici cagri -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_b7353d4996.kem	--checkdump
+test/test_tip_kontrol.c	2001	test_kacan_closure_kacmaz_temiz_g005	G005: yakalayan closure kacmaz (sonuc saklanir) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_b996e954f3.kem	--checkdump
+test/test_tip_kontrol.c	2014	test_aritmetik_literal_degisken_annot	aritmetik literal: degisken annot baglami -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_96ff2ad49f.kem	--checkdump
+test/test_tip_kontrol.c	2024	test_aritmetik_literal_ver_baglami	aritmetik literal: ver baglami (0-1 ve -1) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_0c5b2ee5c4.kem	--checkdump
+test/test_tip_kontrol.c	2035	test_aritmetik_literal_arg_baglami	aritmetik literal: cagri arg baglami -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_c40fd7a32a.kem	--checkdump
+test/test_tip_kontrol.c	2045	test_aritmetik_literal_tipli_yan	aritmetik literal: tipli operand yaninda literal agaci -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_2f961577fc.kem	--checkdump
+test/test_tip_kontrol.c	2057	test_aritmetik_literal_tipli_uyusmaz_hata	aritmetik literal SABOTAJ: tam32 degisken -> tam64 donus HATA	denetim	test/gomulu_korpus/tip_kontrol_d86fde2f17.kem	--checkdump
+test/test_tip_kontrol.c	2069	test_aritmetik_literal_mantiksal_hata	aritmetik literal SABOTAJ: mantiksal/metin beklenen -> HATA	denetim	test/gomulu_korpus/tip_kontrol_e27abfadfb.kem	--checkdump
+test/test_tip_kontrol.c	2086	test_bos_dizi_yapi_eleman	bos dizi: yapi eleman tipi korunur (skaler + yapi) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_b75759d455.kem	--checkdump
+test/test_tip_kontrol.c	2101	test_bos_dizi_yanlis_yapi_hata	bos dizi SABOTAJ: Dizi<Nokta> -> Dizi<Kutu> parametresi HATA	denetim	test/gomulu_korpus/tip_kontrol_fe0941ff10.kem	--checkdump
+test/test_tip_kontrol.c	2115	test_ref_to_ptr_guvensiz_ok	D-349: guvensiz icinde (&x) olarak *tam32 -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_9300f19b77.kem	--checkdump
+test/test_tip_kontrol.c	2127	test_ref_to_ptr_guvensiz_disinda_red	D-349 SABOTAJ: guvensiz DISINDA (&x) olarak *T -> HATA	denetim	test/gomulu_korpus/tip_kontrol_40cf9a2720.kem	--checkdump
+test/test_tip_kontrol.c	2139	test_ptr_to_ref_hala_yasak	D-349: *T -> &T terfi HALA yasak (garanti uydurulamaz)	denetim	test/gomulu_korpus/tip_kontrol_e1ec4bb483.kem	--checkdump
+test/test_tip_kontrol.c	2157	test_gen_callback_dizi_param	D: Dizi<T> param -> T inferred (tam32)	denetim	test/gomulu_korpus/tip_kontrol_fc95db2dd4.kem	--checkdump
+test/test_tip_kontrol.c	2179	test_gen_callback_harita	D: harita<T,U>(Dizi<T>, islev(T)->U) -> Dizi<U>	denetim	test/gomulu_korpus/tip_kontrol_c5a96e226b.kem	--checkdump
+test/test_tip_kontrol.c	2194	test_gen_callback_farkli_donus	D: ucur<T,U>(T, islev(T)->U) -> U	denetim	test/gomulu_korpus/tip_kontrol_bc1390e189.kem	--checkdump
+test/test_tip_kontrol.c	2212	test_gen_callback_secimlik	D: varsayilan<T>(secimlik<T>, T) -> T	denetim	test/gomulu_korpus/tip_kontrol_b40f2c3fa4.kem	--checkdump
+test/test_tip_kontrol.c	2225	test_gen_callback_coklu	D: cift<A,B>(A, B) -> A — coklu generic	denetim	test/gomulu_korpus/tip_kontrol_32285ff2ba.kem	--checkdump
+test/test_tip_kontrol.c	2237	test_cs_inherent_kayit	cs: inherent impl -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_9c3d95dd90.kem	--checkdump
+test/test_tip_kontrol.c	2249	test_bit_ve_tam32	bit: 42 & 63 -> tam32	denetim	test/gomulu_korpus/tip_kontrol_8f37cd5dfa.kem	--checkdump
+test/test_tip_kontrol.c	2259	test_bit_veya_tam32	bit: 40 | 2 -> tam32	denetim	test/gomulu_korpus/tip_kontrol_eb1487b5d0.kem	--checkdump
+test/test_tip_kontrol.c	2269	test_bit_degil_tam32	bit: ~42 -> tam32	denetim	test/gomulu_korpus/tip_kontrol_e8145ada85.kem	--checkdump
+test/test_tip_kontrol.c	2279	test_kaydir_tam32	bit: 21 << 1 -> tam32	denetim	test/gomulu_korpus/tip_kontrol_ccd751092e.kem	--checkdump
+test/test_tip_kontrol.c	2290	test_bit_ve_mantiksal_hata	bit: 42 & dogru -> T028 hata	denetim	test/gomulu_korpus/tip_kontrol_22023eaa91.kem	--checkdump
+test/test_tip_kontrol.c	2300	test_bit_degil_mantiksal_hata	bit: ~dogru -> T028 hata	denetim	test/gomulu_korpus/tip_kontrol_b8cb19801f.kem	--checkdump
+test/test_tip_kontrol.c	2310	test_kaydir_mantiksal_hata	bit: 1 << dogru -> T028 hata	denetim	test/gomulu_korpus/tip_kontrol_f2fe018cc9.kem	--checkdump
+test/test_tip_kontrol.c	2323	test_builtin_yazdir_tam	built-in: yazdir_tam(tam32) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_685df377f2.kem	--checkdump
+test/test_tip_kontrol.c	2335	test_builtin_yazdir_tam64	built-in: yazdir_tam64(tam64) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_5fab8431d9.kem	--checkdump
+test/test_tip_kontrol.c	2343	test_builtin_yazdir_satir	built-in: yazdir_satir() -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_7d5f425d4d.kem	--checkdump
+test/test_tip_kontrol.c	2351	test_builtin_yaz_tam	built-in: yaz_tam(tam32) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_1b714a938e.kem	--checkdump
+test/test_tip_kontrol.c	2363	test_builtin_yaz_tam64	built-in: yaz_tam64(tam64) -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_82bd24dc80.kem	--checkdump
+test/test_tip_kontrol.c	2372	test_builtin_arg_sayi_uyumsuz	built-in: yazdir_tam(1,2) -> arg sayi uyumsuz hata	denetim	test/gomulu_korpus/tip_kontrol_3228965f30.kem	--checkdump
+test/test_tip_kontrol.c	2385	test_guvensiz_deref_icerde_ok	G001: guvensiz ICINDE *p deref -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_dd2f52a57f.kem	--checkdump
+test/test_tip_kontrol.c	2393	test_guvensiz_deref_disarda_ret	G001: guvensiz DISINDA *p deref -> 1 hata	denetim	test/gomulu_korpus/tip_kontrol_e29794ca3a.kem	--checkdump
+test/test_tip_kontrol.c	2402	test_guvensiz_ic_ice_deref_ok	G001: ic ice guvensiz deref -> 0 hata (derinlik sayaci)	denetim	test/gomulu_korpus/tip_kontrol_59aebd034d.kem	--checkdump
+test/test_tip_kontrol.c	2412	test_guvensiz_kapaninca_deref_ret	G001: guvensiz kapandiktan sonra deref -> 1 hata	denetim	test/gomulu_korpus/tip_kontrol_a673c8f91c.kem	--checkdump
+test/test_tip_kontrol.c	2422	test_ciplak_standalone_grant_ok	D-254: ciplak standalone *p deref -> 0 hata (guvensiz-grant)	denetim	test/gomulu_korpus/tip_kontrol_c85c630954.kem	--checkdump
+test/test_tip_kontrol.c	2434	test_ciplak_method_grant_ok	D-256: ciplak uygula-method *p deref -> 0 hata (guvensiz-grant)	denetim	test/gomulu_korpus/tip_kontrol_25f36bb3be.kem	--checkdump
+test/test_tip_kontrol.c	2445	test_ciplak_method_yok_g001	D-256: ciplak-OLMAYAN uygula-method *p deref -> G001 (1 hata)	denetim	test/gomulu_korpus/tip_kontrol_d38b8c91d9.kem	--checkdump
+test/test_tip_kontrol.c	2456	test_ciplak_call_rule_e013	D-257: ciplak -> normal fn cagrisi -> E013 (1 hata)	denetim	test/gomulu_korpus/tip_kontrol_3974a4bd2e.kem	--checkdump
+test/test_tip_kontrol.c	2466	test_ciplak_call_rule_ciplak_ok	D-257: ciplak -> ciplak fn cagrisi -> 0 hata (ABI uyumlu)	denetim	test/gomulu_korpus/tip_kontrol_a727b700ff.kem	--checkdump
+test/test_tip_kontrol.c	2515	test_asm_temiz	asm: guvensiz + KONAK mimari + primitif cikti -> 0 hata	denetim	test/gomulu_korpus/tip_kontrol_97f40092a0.kem	--checkdump
+test/test_tip_kontrol.c	2532	test_asm_guvensiz_disi_g002	asm: guvensiz DISINDA -> G002 (1 hata)	denetim	test/gomulu_korpus/tip_kontrol_6ba79e9147.kem	--checkdump
+test/test_tip_kontrol.c	2547	test_asm_yabanci_mimari_as001	asm: YABANCI mimari etiketi -> AS001 (1 hata)	denetim	test/gomulu_korpus/tip_kontrol_238a067438.kem	--checkdump
+test/test_tip_kontrol.c	2563	test_asm_tekkez_girdi_as002	asm: tekkez girdi -> AS002 (1 hata, lineer-notr)	denetim	test/gomulu_korpus/tip_kontrol_867293cda7.kem	--checkdump
+test/test_tip_kontrol.c	2580	test_asm_yapi_girdi_as002	asm: yapi girdi -> AS002 (1 hata, primitif degil)	denetim	test/gomulu_korpus/tip_kontrol_b9652479ea.kem	--checkdump
+test/test_wcet.c	116	W1_keyword_tanima	W1: gercekzamanli + islev parse -> 0 hata	denetim	test/gomulu_korpus/wcet_cd5d0ac677.kem	--checkdump
+test/test_wcet.c	124	W2_modifier_ust_duzey	W1: gercekzamanli islev parametre + donus	denetim	test/gomulu_korpus/wcet_399c719caa.kem	--checkdump
+test/test_wcet.c	133	W3_normal_islev_yan_yana	W1: normal + gercekzamanli yan yana	denetim	test/gomulu_korpus/wcet_0192097c3d.kem	--checkdump
+test/test_wcet.c	140	W4_disa_gercekzamanli	W1: dışa gercekzamanli islev kombo parse	denetim	test/gomulu_korpus/wcet_0034c1da47.kem	--checkdump
+test/test_wcet.c	153	W5_rt_rt_cagri	W2: realtime->realtime cagri OK	denetim	test/gomulu_korpus/wcet_8cf589bbd6.kem	--checkdump
+test/test_wcet.c	162	W6_normal_rt_cagri	W2: normal->realtime cagri OK (subtyping)	denetim	test/gomulu_korpus/wcet_039a861eb8.kem	--checkdump
+test/test_wcet.c	173	W7_dallanma_rt	W2: if/else dallanma realtime OK	denetim	test/gomulu_korpus/wcet_08c64612a6.kem	--checkdump
+test/test_wcet.c	182	W8_iki_arg_rt	W2: cok parametreli realtime OK	denetim	test/gomulu_korpus/wcet_f7d10b233a.kem	--checkdump
+test/test_wcet.c	196	W9_rt001_dizi_literal	W3: dizi literal -> RT001	denetim	test/gomulu_korpus/wcet_ad58c3a102.kem	--checkdump
+test/test_wcet.c	206	W10_rt001_bos_dizi	W3: bos dizi literal -> RT001	denetim	test/gomulu_korpus/wcet_4b56354174.kem	--checkdump
+test/test_wcet.c	216	W11_rt001_lambda	W3: lambda (closure tahsis) -> RT001	denetim	test/gomulu_korpus/wcet_c25f7c8cb3.kem	--checkdump
+test/test_wcet.c	232	W12_rt002_iken_basit	W4: iken loop -> RT002	denetim	test/gomulu_korpus/wcet_dba230d852.kem	--checkdump
+test/test_wcet.c	243	W13_rt002_iken_sabit_kondisyon	W4: iken doğru -> RT002 (V1)	denetim	test/gomulu_korpus/wcet_03827857a0.kem	--checkdump
+test/test_wcet.c	255	W14_rt002_icin_dizi	W4: için x: xs -> RT002 (V1)	denetim	test/gomulu_korpus/wcet_4f17242350.kem	--checkdump
+test/test_wcet.c	266	W15_rt002_ic_ice_iken	W4: iç içe iken -> RT002 (en az 1 hata)	denetim	test/gomulu_korpus/wcet_e9d7f96b70.kem	--checkdump
+test/test_wcet.c	281	W16_rt003_self_call	W5: self-call -> RT003	denetim	YOK	açık fark — test/gomulu_korpus/wcet_9cf0cae6ca.kem
+test/test_wcet.c	292	W17_rt003_kuyruk_recursive	W5: tail-call self -> RT003	denetim	test/gomulu_korpus/wcet_6b0e6d06d4.kem	--checkdump
+test/test_wcet.c	301	W18_rt003_yok_self_yok_recursion	W5: a->b cagri (recursion yok) -> 0 hata	denetim	test/gomulu_korpus/wcet_8cf589bbd6.kem	--checkdump
+test/test_wcet.c	323	W18b_rt003_karsilikli	W5: karsilikli ozyineleme a->b->a -> RT003	denetim	test/gomulu_korpus/wcet_119aa1ca86.kem	--checkdump
+test/test_wcet.c	335	W18c_rt003_dolayli_self	W5: dolayli self a->ara->a -> RT003	denetim	test/gomulu_korpus/wcet_dac6620f51.kem	--checkdump
+test/test_wcet.c	350	W19_rt004_normal_cagri	W6: realtime non-realtime cagri -> RT004	denetim	test/gomulu_korpus/wcet_34a15b0be3.kem	--checkdump
+test/test_wcet.c	361	W20_rt004_yazdir	W6: realtime yazdir cagri -> RT004	denetim	test/gomulu_korpus/wcet_74b1fb19a4.kem	--checkdump
+test/test_wcet.c	372	W21_rt004_bilinmeyen_callee	W6: bilinmeyen callee -> RT005/T002	denetim	test/gomulu_korpus/wcet_105fecc392.kem	--checkdump
+test/test_wcet.c	382	W22_rt_zincir_kirilmis	W6: rt zincir realtime->normal kirik -> RT004	denetim	test/gomulu_korpus/wcet_ad1635b0c7.kem	--checkdump
+test/test_wcet.c	397	W23_rt_aritmetik	W7: aritmetik kompoz -> 0 hata + WCET >= 1	iç yapı	YOK	taşınmaz — çevrim sayacı CLI çıktısında yok
+test/test_wcet.c	410	W24_rt_bolme_wcet_buyuk	W7: bolme cost = 30 -> toplam WCET >= 60	iç yapı	YOK	taşınmaz — çevrim sayacı CLI çıktısında yok
+test/test_wcet.c	423	W25_rt_eger_max_dal	W7: eger if/else max-dal hesabi	iç yapı	YOK	taşınmaz — çevrim sayacı CLI çıktısında yok
+test/test_wcet.c	434	W26_rt006_cift_modifier	W8: cift modifier -> RT006 parser hatasi	denetim	test/gomulu_korpus/wcet_34f339eeba.kem	--checkdump
+test/test_wcet.c	441	W27_rt006_modifier_islev_eksik	W8: gercekzamanli yapi -> parser hatasi	denetim	test/gomulu_korpus/wcet_6421d2a3f3.kem	--checkdump
+test/test_wcet.c	453	W28_rt_ozellik_method	W8: ozellik imzasinda gercekzamanli OK	denetim	test/gomulu_korpus/wcet_48d930cd08.kem	--checkdump
+test/test_wcet.c	474	W29_wcet_drone_pid	W9: drone PID -> 0 hata + WCET hesap > 0	iç yapı	YOK	taşınmaz — çevrim sayacı CLI çıktısında yok
+test/test_wcet.c	483	W30_wcet_basit_donus	W9: en basit gercekzamanli WCET (>=2 cycle)	iç yapı	YOK	taşınmaz — çevrim sayacı CLI çıktısında yok
+test/test_wcet.c	497	W31_wcet_max_dal_buyuk	W9: max-dal hesabi else-yolu daha buyuk	iç yapı	YOK	taşınmaz — çevrim sayacı CLI çıktısında yok
+test/test_wcet.c	510	W32_wcet_cagri_zincir	W9: cagri zinciri (2 call) WCET >= 100	iç yapı	YOK	taşınmaz — çevrim sayacı CLI çıktısında yok
+test/test_wcet.c	571	W33_rt007_asm_cevrimsiz	W10: rt + asm + cevrim yok -> RT007	denetim	test/gomulu_korpus/wcet_b0f6811e55.kem	--checkdump
+test/test_wcet.c	589	W34_rt007_asm_cevrimli_ok	W10: rt + asm + cevrim:24 -> 0 hata, WCET >= 24	iç yapı	YOK	taşınmaz — çevrim sayacı CLI çıktısında yok
+test/test_wcet.c	606	W35_rt007_normal_islev_cevrimsiz_ok	W10: normal islev + asm + cevrim yok -> 0 hata (opsiyonel)	denetim	test/gomulu_korpus/wcet_86cebbbc5f.kem	--checkdump
+test/test_bolge_kirpma.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_dizi_perf.c	-	-	CLI / derlenmiş program	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_dizi_uzat.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_gorev_baslatma.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_gorev_rt.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_kdl_bolge.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_kdl_bolge_eszamanli.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_llvm.c	-	-	CLI / derlenmiş program	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_otp_cli.c	-	-	CLI / derlenmiş program	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_panik.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_runtime_link.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_simd_llvm.c	-	-	CLI / derlenmiş program	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_snapshot.c	-	-	CLI / derlenmiş program	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_tahliye_dongu.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_tahliye_uret.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_uart_16550.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_uart_pl011.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_uart_vtable.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz
+test/test_yazdir_bare.c	-	-	çalışma zamanı / sürücü	çalışma	ETKİLENMEZ	src bağlamaz

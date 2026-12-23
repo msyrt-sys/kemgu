@@ -1,0 +1,167 @@
+{
+  "adimlar": [
+    {
+      "gonder": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "initialize",
+          "params": {}
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/didOpen",
+          "params": {
+            "textDocument": {
+              "uri": "file:///x.kem",
+              "languageId": "kemgu",
+              "version": 1,
+              "text": "işlev main() -> tam32 { ver 0; }"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/didChange",
+          "params": {
+            "textDocument": {
+              "uri": "file:///x.kem",
+              "version": 2
+            },
+            "contentChanges": [
+              {
+                "range": {
+                  "start": {
+                    "line": 0,
+                    "character": 6
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 10
+                  }
+                },
+                "text": "basla"
+              }
+            ]
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 40,
+          "method": "textDocument/documentSymbol",
+          "params": {
+            "textDocument": {
+              "uri": "file:///x.kem"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "method": "shutdown"
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "exit"
+        }
+      ],
+      "bekle": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "capabilities": {
+              "textDocumentSync": 2,
+              "hoverProvider": true,
+              "definitionProvider": true,
+              "completionProvider": {
+                "triggerCharacters": [
+                  "."
+                ]
+              },
+              "documentSymbolProvider": true,
+              "referencesProvider": true,
+              "renameProvider": true,
+              "workspaceSymbolProvider": true,
+              "semanticTokensProvider": {
+                "legend": {
+                  "tokenTypes": [
+                    "keyword",
+                    "string",
+                    "number",
+                    "operator",
+                    "variable"
+                  ],
+                  "tokenModifiers": []
+                },
+                "full": true
+              },
+              "diagnosticProvider": {
+                "interFileDependencies": false,
+                "workspaceDiagnostics": false
+              }
+            },
+            "serverInfo": {
+              "name": "kemgu-lsp",
+              "version": "0.2"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/publishDiagnostics",
+          "params": {
+            "uri": "file:///x.kem",
+            "diagnostics": []
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "textDocument/publishDiagnostics",
+          "params": {
+            "uri": "file:///x.kem",
+            "diagnostics": []
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 40,
+          "result": [
+            {
+              "name": "basla",
+              "detail": "işlev",
+              "kind": 12,
+              "range": {
+                "start": {
+                  "line": 0,
+                  "character": 6
+                },
+                "end": {
+                  "line": 0,
+                  "character": 11
+                }
+              },
+              "selectionRange": {
+                "start": {
+                  "line": 0,
+                  "character": 6
+                },
+                "end": {
+                  "line": 0,
+                  "character": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "result": null
+        }
+      ]
+    }
+  ],
+  "rc": 0,
+  "hata": ""
+}
