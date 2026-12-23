@@ -79,3 +79,24 @@ pencerenin kendi bölgesine alınca 28,3, 59,6 ve 89,9 saniyedeki ölçümlerin
 - `calistir_tcp_sack` yerel UDP uçlarıyla tek kasıtlı kayıpta 65 yeniden
   iletim gördü. Aynı 64 MiB örüntü ve aynı pcap kâhiniyle yerel Unix
   soketinde SACK kapalı 1 × 1.448, açık 1 × 300 bayt ölçüldü. 63,75 sn.
+
+### Ekran ve konuk denetimleri
+
+- ARM kapıları ortak `build/kem_os_comb.kem` ürününü ürettiği için
+  tek tek tekrarlandı. `calistir_dalga31_arm`, `calistir_dalga36_arm`,
+  `calistir_dalga27_arm_fat32`, `calistir_dalga37_p256`,
+  `calistir_dalga37_sftp_olcum` ve `calistir_dalga28_arm_acilis` geçti.
+- `dalga39-https-olcum` x86_64 ve ARM64 yerel uçlarda 117,29 sn
+  geçti. İndir programı sertifika hatası için ikinci bir TLS tanımı
+  getiriyordu. Ölçümdeki iki içe aktarma da aynı modüle yönlendirildi.
+  Her kipte 8 MiB gövde ve FAT çıktısının SHA-256 özeti doğrulandı.
+- `dalga51-cubuk` 35,47 sn geçti. QMP ekran kopyaları arasında konuk
+  tikini izledim. On bir sütunun her pikseli ile yükün soldan sağa
+  değişimi hâlâ zorunlu. `dalga43-kilavuz` iki koşuda 521,46 ve
+  504,25 sn geçti.
+- `dalga41-uzun` 2.914,19 sn geçti. 10.000 kabuk komutu, 200 yerel
+  SSH oturumu, 500 yerel HTTPS isteği ve 1.073.741.824 bayt okuma.
+- Konukta iki büyük LLVM girdisi için çıktı üretmeden geçen 32,71 ve
+  100,06 vCPU sn gözlendi. Ölçülen kaynak boyları 58.471 ve 106.624
+  bayt. Yalnız bu iki komutta bütçe 1,5 vCPU sn/KiB. Bekleme sırasında
+  ilerleme seri çıktı büyümesinden okunuyor. Konuk kapısı 227,37 sn geçti.

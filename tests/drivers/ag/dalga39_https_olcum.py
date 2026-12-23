@@ -155,6 +155,9 @@ def x86(w, derleyici, net, kok, ozet, sabotaj):
     tls.write_text(sarmal, encoding="utf-8")
     indir = (f"kullan {modul}::{{ tls_olcum_baslat,tls_olcum_rapor }};\n"
              + Path("test/kullanici/indir.kem").read_text(encoding="utf-8") + X86_SAYAC)
+    # İndir artık sertifika hata metnini de aynı modülden alıyor.
+    # Taşıyıcı ve uygulama tek bir ölçümlü tür tanımı görmeli.
+    indir = degistir(indir, TLS_MODUL, modul)
     indir = degistir(indir, "değişken n: tam64=kh_indir_kip",
                      "tls_olcum_baslat(tls_olcum_x86_sayac());\n        değişken n: tam64=kh_indir_kip")
     indir = degistir(indir, 'kag_satir(metin_birlestir("indir tamam "',

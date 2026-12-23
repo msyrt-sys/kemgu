@@ -43,8 +43,12 @@ def menuden(c, indis, ad):
     uygulama_hucre(c, 88, 76, ad, arka=0x326fb2)
 
 
-def kapat(c):
+def kapat(c, *, kirli=False):
     tikla(c, 344, 82)
+    if kirli:
+        # Geri silmek değişiklik geçmişini sıfırlamaz.
+        uygulama_hucre(c, 88, 100, 'Kaydetmeden kapat? E/H', satirlar=8, arka=0x223249)
+        tus_vur(c, 'e')
     uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
 
 
@@ -87,7 +91,7 @@ def duzenleyici_yuku(c, _sayac):
     uygulama_hucre(c, 88, 100, 'a')
     tus_vur(c, 'backspace')
     uygulama_hucre(c, 88, 100, ' ', arka=0x326fb2)
-    kapat(c)
+    kapat(c, kirli=True)
 
 
 def ssh_yuku(c, sayac, kullanici, port):

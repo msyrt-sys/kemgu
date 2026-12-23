@@ -9,15 +9,14 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "qemu"))
-from dalga43_masaustu import ACILIS, KOMUT, HEDEF_SEKTOR, acilis_konsolu, ayar_dosyasi, baslat
-from dalga43_masaustu import bolumler, boot, imaj, kapat, piksel_kontrol, tikla, veri_yukle
-from dalga41_kur_qemu import komut
+from dalga43_masaustu import ACILIS, KOMUT, acilis_konsolu, ayar_dosyasi, baslat
+from dalga43_masaustu import boot, imaj, kapat, piksel_kontrol, tikla, veri_yukle
 from dalga33_pencere_kahin import fare_olayi, git
 from dalga42_masaustu_kahin import bildirim_goster, uygulama_hucre, tus_vur
 from dalga12_fat import Fat
 from dalga44_pcm_qemu import beklenen_pcm, karsilastir, wav
 from bekle import bekle
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_imaj
 
 ARKA = 0x223249
 SARI = 0xF2B45D
@@ -51,13 +50,8 @@ def qemu_ses(yol):
 
 
 def deney(w, elf, ornek):
-    usb, _ = usb_hazirla(w, {})
-    nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+    nvme, veri = kurulu_imaj(w)
     sata = imaj(w, "kucuk.img", 32 * 2048)
-    with boot(w, usb, nvme, sata, klavye="ps2", ag_aygitlari=("-nic", "none")) as (q, p, ser):
-        c = acilis_konsolu(w, q, p, ser)
-        assert b"KUR TAMAM\n" in komut(c, "kur nvme0 --evet")
-    *_, veri = bolumler(nvme.disk)
     pcm = beklenen_pcm()
     dalga = BytesIO()
     wav(dalga, pcm)

@@ -8,14 +8,13 @@ import subprocess
 from calisma_dizini import calisma_dizini
 from dalga41_yedek_qemu import fat_oku
 from dalga12_kahin import boot, screendump
-from dalga41_kur_qemu import acilis_konsolu, veri_yukle, imaj, HEDEF_SEKTOR
-from dalga41_yedek_qemu import kur
+from dalga41_kur_qemu import acilis_konsolu, veri_yukle, imaj
 from dalga42_masaustu_kahin import dugme_bekle, uygulama_hucre
 from dalga43_masaustu import KOMUT, baslat, kapat, tikla
 from dalga33_pencere_kahin import git
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from surec_elf import derle
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_imaj
 from bekle import bekle
 from psf_kahin import font_yukle, glif_ciz
 
@@ -56,10 +55,8 @@ def kos(w, derleyici, kaynak, ekran, sablon_ekran, ir=False, ir_ekran=None, f5=F
     masaustu, kemgu = w / "masaustu.elf", w / "kemgu.elf"
     derle(derleyici, kaynak, masaustu)
     derle(derleyici, Path("test/kullanici/kemgu.kem"), kemgu)
-    usb, _ = usb_hazirla(w, {})
-    nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+    nvme, veri = kurulu_imaj(w)
     sata = imaj(w, "kucuk.img", 32 * 2048)
-    veri = kur(w, usb, nvme, sata)
     hatali_metin = HATALI.replace('    ver', '    /* ü */ ver') if f5 else HATALI
     belge = {"hata.kem": hatali_metin.encode(), "iyi.kem": (IR_SAGLAM if ir else SAGLAM).encode()}
     araclar = {"masaustu.elf": masaustu.read_bytes(), "kemgu.elf": kemgu.read_bytes()}

@@ -21,7 +21,7 @@ def komutlar(sabotaj):
         assert belge.count("--komut 'ag durum'") == 1
         belge = belge.replace("--komut 'ag durum'", "--komut 'ag durumm'")
     ornek = dict(ORNEK.findall(belge))
-    assert set(ornek) == {'imaj', 'sunucu', 'seri'} and belge.count('```sh\n') == len(ornek)
+    assert set(ornek) == {'imaj', 'sunucu', 'seri'} and belge.count('<!-- dalga36-paket:') == len(ornek)
     return {ad: [Template(s) for s in shlex.split(ham.replace('\\\n', ' '))] for ad, ham in ornek.items()}
 
 

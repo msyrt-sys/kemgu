@@ -15,6 +15,7 @@ from dalga41_kur_qemu import acilis_konsolu, komut
 from dalga47_rapor import imaj_hazirla
 from dalga51_yuva import kayit
 from surec_elf import derle
+from surec_imaj import kurulu_esp
 
 
 class Sunucu(BaseHTTPRequestHandler):
@@ -65,14 +66,6 @@ def arayuzden_guncelle(c, ip):
     print("DALGA51 AYARLAR GOP, adres alanı ve yeniden başlatma mesajı OK", flush=True)
 
 
-def kurulu_esp(esp):
-    # Kurucunun yazdığı FAT OEM etiketini iki önyükleme sektöründe de hazırla.
-    with esp.disk.open("r+b") as f:
-        for sektor in (0, 6):
-            f.seek((esp.start + sektor)*512 + 3)
-            f.write(b"KEMINST ")
-
-
 def guncel_gecmis(fat):
     satirlar = icerik(fat, "efi/kemgu/guncel.txt").decode().splitlines()
     for satir in satirlar:
@@ -107,6 +100,7 @@ def dene(kok, derleyici, grafik=False):
         esp_yuvalar=((elfb, kayit(1, len(elfb), 0, 2)),
                      (elfb.ljust(((len(elfb)+8191)//512)*512, b"\0"), kayit(1, len(elfb), 0, 3))))
     w, esp, nvme, sata = imaj_hazirla(kok, "ag", **ayarlar)
+    # Güncelleme ölçümü yazılabilir, çift yuvalı bir ESP gerektirir.
     kurulu_esp(esp)
     with ThreadingHTTPServer(("127.0.0.1", 0), Sunucu) as web:
         web.paket = paket.read_bytes()
@@ -117,7 +111,7 @@ def dene(kok, derleyici, grafik=False):
             ip = "10.0.2.100"
             ag = ("-netdev", f"user,id=n0,restrict=on,guestfwd=tcp:{ip}:80-cmd:nc -N 127.0.0.1 {web.server_port}",
                   "-device", "e1000,netdev=n0")
-            with boot(w, esp, nvme, sata, acilis="nvme", klavye="ps2", ag_aygitlari=ag,
+            with boot(w, esp, nvme, sata, acilis="usb", klavye="ps2", ag_aygitlari=ag,
                       gop_coz=(1280, 800) if grafik else None) as (q, p, seri):
                 c = acilis_konsolu(w, q, p, seri)
                 assert b"KEMGU EFI ESP A IMI" in seri.read_bytes()
@@ -141,7 +135,7 @@ def dene(kok, derleyici, grafik=False):
             if not grafik:
                 dw, dolu, dn, ds = imaj_hazirla(kok, "dolu", esp_doldur=True, **ayarlar)
                 kurulu_esp(dolu)
-                with boot(dw, dolu, dn, ds, acilis="nvme", klavye="ps2", ag_aygitlari=ag) as (q, p, seri):
+                with boot(dw, dolu, dn, ds, acilis="usb", klavye="ps2", ag_aygitlari=ag) as (q, p, seri):
                     c = acilis_konsolu(dw, q, p, seri)
                     assert b"AG AYAR OK" in komut(c, "ag ayarla 10.0.2.15/24 10.0.2.2")
                     once = sha256(dolu.read()).digest()
@@ -168,7 +162,7 @@ def dene(kok, derleyici, grafik=False):
     if grafik:
         print("DALGA51 GRAFIK etkin A ve deneme B disk kaydı OK", flush=True)
         return
-    with boot(w, esp, nvme, sata, acilis="nvme", klavye="ps2", ag_aygitlari=("-nic", "none")) as (q, p, seri):
+    with boot(w, esp, nvme, sata, acilis="usb", klavye="ps2", ag_aygitlari=("-nic", "none")) as (q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
         assert b"KEMGU EFI ESP B DENEME" in seri.read_bytes()
         assert b"GUNCELLE ESP SAGLIKLI 2" in seri.read_bytes()

@@ -174,7 +174,14 @@ def kos(w, imaj):
                 c.komut('ag dhcp istemci', b'DHCP IP 192.0.2.2\n')
                 c.komut('cozumle kontrol.test', b'DNS 192.0.2.7\n')
                 tel.result(timeout=12)
-                c.komut('ag durum', b'DHCP 3 ip 192.0.2.2 dns 192.0.2.1\n')
+                # Tel iş parçacığı ACK'yi gönderdi. Konuk o sırada hâlâ
+                # yenilemede olabilir. Eski kiraya dönmeden aynı yanıtı bekle.
+                son = monotonic() + 2
+                while True:
+                    durum = c.komut('ag durum')
+                    if durum == b'DHCP 3 ip 192.0.2.2 dns 192.0.2.1\n':
+                        break
+                    assert durum == b'DHCP 4 ip 192.0.2.2 dns 192.0.2.1\n' and monotonic() < son, durum
             q.call('quit')
             assert c.surec.wait(timeout=8) == 0
     with (w / 'kos/disk.img').open('rb') as disk:

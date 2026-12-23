@@ -27,7 +27,9 @@ def deney(w):
             hedef_once = ozet(hedef.disk)
             assert b"acilis diskine kurulum reddedildi" in komut(c, "kur usb0")
             assert ozet(diger.disk) == once and ozet(hedef.disk) == hedef_once
-            sonuc = komut(c, f"kur {ad}")
+            assert b"onay gerekli" in komut(c, f"kur {ad}")
+            assert ozet(diger.disk) == once and ozet(hedef.disk) == hedef_once
+            sonuc = komut(c, f"kur {ad} --evet")
             assert b"KUR TAMAM\n" in sonuc, sonuc
         assert ozet(diger.disk) == once, f"{ad} kurulumunda diğer disk değişti"
         esp, sistem, _, veri = bolumler(hedef.disk)

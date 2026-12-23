@@ -80,7 +80,9 @@ def konuk(w, derleyici, rt, olc, tekrar):
                 adet = tekrar if olc and kip != "--check" and ad in ("ornek.kem", "orta.kem") else 1
                 for _ in range(adet):
                     bas = perf_counter_ns()
-                    beklenen = subprocess.check_output(["build/codegen", kip, "--mimari", "x86_64-none", w / ad])
+                    # Konuktaki --check düzenleyicinin düz tanı biçimini kullanır.
+                    konak_kipi = "--checkdump" if kip == "--check" else kip
+                    beklenen = subprocess.check_output(["build/codegen", konak_kipi, "--mimari", "x86_64-none", w / ad])
                     konak_ms = (perf_counter_ns() - bas) / 1_000_000
                     assert beklenen.endswith(b"\n"), (kip, ad, beklenen)
                     if kip == "--token":

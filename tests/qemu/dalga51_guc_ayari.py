@@ -14,9 +14,8 @@ from dalga12_kahin import boot, fsck, screendump
 from dalga41_kur_qemu import acilis_konsolu
 from dalga42_masaustu_kahin import seri_komut, tus_vur, uygulama_hucre
 from dalga43_masaustu import ayarlar_ac, tikla
-from dalga51_guncel import kurulu_esp
 from dalga53_ilk_acilis import sihirbazi_gec
-from surec_imaj import imajlar
+from surec_imaj import imajlar, kurulu_esp
 from uefi_imaj import hazirla_uefi
 
 
@@ -31,7 +30,7 @@ def dene(kok):
                  masaustu=(kok / "masaustu.elf").read_bytes())
     esp, veri = gpt(w / "guc-ayari.img", [(ilk, 2048, ESP), (usb[1].disk, usb[1].start, DATA)])
     kurulu_esp(esp)
-    sec = dict(acilis="nvme", klavye="ps2", gop_coz=(1280, 800), ag_aygitlari=("-nic", "none"),
+    sec = dict(acilis="usb", klavye="ps2", gop_coz=(1280, 800), ag_aygitlari=("-nic", "none"),
                kapaninca_dur=True)
     s3_yok = ("-global", "ICH9-LPC.disable_s3=1")
     def ayar():
