@@ -5800,6 +5800,12 @@
   Self CLI: dizin verilince C gibi çıkış 1 (`dosya_oku` 2 GiB ve üstünü/dizini reddeder). Komut satırı farkı 29 → 27.
 - G72 (Claude hattı, H3): rastgele geçerli program üreticisi + iki derleyicinin sonuç karşılaştırması ve garanti envanteri. konu Codex'in
   içerik süzgecine iki kez takıldı; görev metni `git show 772cb332:otomasyon/chatgpt/CODEX_GOREV_81.md`.
+- 2026-12-23 #516 birleşti (D-998…D-1011 + dalga 77/79/80/81). Tam takım sakin makinede 22 dk, 0 işlev kırmızısı; aynı commit
+  sabah dolu makinede (takas %100) 97 kırmızı vermişti → yük altındaki toplu zaman aşımı önce `free`/`/proc/pressure/memory` ile
+  okunmalı, sonra kod. `calistir_x86_bolum_kesinti` ayrı bir TEST kusuruydu: yazma kilidini beklerken seri soketi okumuyordu;
+  dolan soket QEMU'yu, o da istem yankısını yazan çekirdeği durduruyordu (KVM'de her koşuda). Düzeltildi.
+- G73: `calistir_x86_bolum_kesinti` KVM'de 83 sn, TCG'de 13 sn. Sebep ölçülmedi.
+- G74: `calistir_bm_x86_msi` KVM'de `kvm-ioapic` adını tanımıyor (G6 koşusunda düşer; TCG'de geçer).
 - 2026-12-23 D-NNN (numara merge'de): SÜRÜCÜ MK'LERİNDEKİ KAPILAR (D-985'in yan bulgusu; D-446 sınıfı). ÖLÇÜM: `03-surucu.mk`teki
   dokuz kapıdan yalnız `ps_qmp` test_tumu'dan koşuyordu; `tcp_coklu`, `dhcp_kira`, `http_kalici`, `usb_yuk`, `disk_dolu`,
   `seri_qmp`, `fsck_qmp`, `rota_qmp` HİÇ koşmuyordu (make veritabanı + `make -n test_tumu`, ikisi aynı sonuç). Kör nokta daha
