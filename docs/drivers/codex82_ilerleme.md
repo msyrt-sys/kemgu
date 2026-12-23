@@ -39,3 +39,34 @@ Kök include seçiciyi test_tumu'ya geçirdiğinden önce
 KEMGU_TEK=1 ile yeniden üretildi (221). İkinci koşum rc 0, 8 hedef,
 köprü 319/319, BELGE15 iki kez, ATLANDI 0. 17.12 TSİ.
 Include sonrası kök kayıt 315, yüzey ve miras rc 0.
+
+## C · Altın sonuç
+
+`python3 tools/altin/sonuc.py --derleyici build/codegen --c build/kemgu_c --yenile`
+2.556 satır, 99,61 sn. Onaysız rc 1, dosya oluşmadı. Fark denetimi
+2.556 ayrı (dosya, kip) anahtarı saydı. Ayrı nesne ölçümüyle cg_sabitsure
+için 10/10 lfence doğrulandı. Yenilemede son bayrak `--onay`.
+
+- Tanı 1.346, ret 60, modül 80. Ayrışan 24 kaynak için yalnız kaynak
+  karmaları ayrı listede. Tanıların aday tarafı acik.tsv ve miras
+  tablosuyla ayrıca doğrulanıyor.
+- 410 çalışma girdisinde 400 normal çıkış, 8 bağlanamayan MMIO,
+  2 eşlenmemiş MMIO. 21 satırda stdout dolu. Dört x86 asm örneği
+  gerçek QEMU TCG, dört ARM ikizi konak. İlk x86 denemesi 85 → 42.
+- 285 yapı, 288 bölge, 71 bariyer ve 16 birleşik birim. 885 işlev,
+  62 küresel parça kapsamı. C82-001 ofseti iki IR'a ayrı ayrı sabit
+  getelementptr ekleyerek clang -O2 ile yeniden ölçüldü (1 ve 4).
+
+`--yenile --onay` 94,00 sn. Normal kapı 37,85 sn.
+`python3 tests/altin/sonuc_test.py --derleyici build/codegen` dört
+üyelik/kaynak değişimini yakaladı. Aynı ölçümde çıkış 42→41, stdout,
+tanı sütunu, volatile, bölge operandı, csdb ve noredzone birer kez
+değiştirildi. Farkta tam yedi satır bulundu. Daha sonra modül
+önekleri de kontrol edildi. 100 ana programın 59'unda önek var.
+
+`make test_secili TABAN=0fd6a6f2` 17.23–17.34, 8 hedef rc 0,
+319 köprü, iki BELGE15, ATLANDI 0. Modül ekiyle ikinci çift ölçüm
+94,65 sn, tam 100 modül satırı değişti. Ekten sonraki kök çağrısında
+stdlib/temel tüketicisi eksik olduğu için harita kırmızıydı. Yeniden
+üretildi. Son `make -j3 calistir_altin_sonuc calistir_c_mirasi calistir_kapi_yuzey calistir_kapi_kayit`
+rc 0, altın 35,53 sn, miras iki kez 292, 316 kayıt ve 60 güncel türev.
