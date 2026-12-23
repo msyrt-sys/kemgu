@@ -21,7 +21,7 @@ def kos(w, hub, ham):
     depo = w/'ecm-depo'
     shutil.copytree('build/paket_deposu', depo, dirs_exist_ok=True)
     (depo/'veri.bin').write_bytes(BUYUK)
-    usb,nvme,sata = imajlar(w, {ad+'.elf':(w/(ad+'.elf')).read_bytes() for ad in ('ping','indir','paket')})
+    usb,nvme,sata = imajlar(w, {ad+'.elf':(w/(ad+'.elf')).read_bytes() for ad in ('ping','indir','paket')}, ic_acilis=hub)
     etiket = ('hub' if hub else 'kok')+'-'+('es' if ham else 'slirp')
     pcap = w/('ecm-'+etiket+'.pcap')
     usb_port = '1.4' if hub else '4'

@@ -1,0 +1,158 @@
+"""FLUSH sırası ve güç kesintisi. Konuk diski yalnız build altındaki yerel imajdır."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from pathlib import Path
+from random import Random
+from tempfile import TemporaryDirectory
+from time import monotonic
+import argparse
+import os
+import shutil
+import struct
+import subprocess
+
+from importlib.util import find_spec
+if __name__ == '__main__' and (os.name == 'nt' or not find_spec('PIL')
+        or not all(shutil.which(x) for x in ('qemu-system-x86_64', 'mkfs.fat', 'sgdisk', 'fsck.fat'))):
+    print('ATLANDI (QEMU, PIL, disk araçları veya POSIX yok): kesinti')
+    raise SystemExit(0)
+
+from ortak80 import imaj, fat_oku, korunan, oturum, Fat
+from nbd80 import aygit
+
+KOK = '/diskler/nvme0p4/'
+
+
+@contextmanager
+def baslat(w, d, p):
+    d.mkdir()
+    with aygit(d, p) as (depo, drive):
+        cmd = ['-M', 'q35', '-m', '256M', '-display', 'none', '-vga', 'none',
+               '-no-reboot', '-nic', 'none', '-kernel', str(w/'k.elf'),
+               '-device', 'qemu-xhci,id=x', '-drive', drive,
+               '-device', 'nvme,drive=d,serial=K80', '-trace', 'enable=pci_nvme_flush_ns']
+        with oturum(d, cmd, True) as (q, s):
+            q.call('cont')
+            bas = s.bekle(sure=25)
+            assert bas.count(b'KEMGU BAGLI /diskler/nvme0p4\n') == 1, bas[-500:]
+            yield depo, q, s
+        # oturum her çıkışta QEMU'yu SIGKILL ile sonlandırıp bekler.
+
+
+def komut(s, metin):
+    v = s.komut(metin, sure=15)
+    assert b'HATA' not in v and b'PANIK' not in v, (metin, v[-250:])
+    return v
+
+
+def gruplar(iz):
+    sonuc, grup = [], []
+    for x in iz:
+        if x != -1:
+            grup.append(x)
+        elif grup:
+            sonuc.append(grup)
+            grup = []
+    assert not grup, ('son FLUSH eksik', grup)
+    return sonuc
+
+
+def sira(w, p, l, r):
+    # İkinci kısa dosyanın veri, günlük, FAT ve dizin konumlarını BPB'den hesapla.
+    b = fat_oku(p, l, r)
+    ayr, = struct.unpack_from('<H', b, 14)
+    fs, = struct.unpack_from('<I', b, 36)
+    bas = l+1
+    kok = bas+ayr+2*fs
+    hedef = [[bas+8], [bas+6, bas], [kok+2], list(range(bas+9, bas+14)), [bas+8],
+             [bas+ayr, bas+ayr+fs], [kok], [bas+1, bas+7], [bas+8]]
+    with baslat(w, w/'sira', p) as (depo, q, s):
+        assert b'BOLUM kabul 0 ret 0 son_bosaltma 0' in komut(s, 'bolum durum')
+        komut(s, 'yaz '+KOK+'a.txt kalici')
+        komut(s, 'sync')
+        durum = komut(s, 'bolum durum')
+        assert b'BOLUM /diskler/nvme0p4 ' in durum and b' bos ' in durum and b' dolu ' in durum
+        kabul = sum(x != -1 for x in depo.iz)
+        assert kabul and f'BOLUM kabul {kabul} ret 0 son_bosaltma {kabul}'.encode() in durum, durum
+        depo.iz.clear()
+        # İkinci dosyanın ilk yazısını izleyen FLUSH henüz yanıt alamaz.
+        depo.dur = 2
+        s.gonder(('yaz '+KOK+'b.txt ikinci\r').encode())
+        assert depo.geldi.wait(10) and depo.iz == [bas+8, -1], depo.iz
+        assert q.call('query-status')['running']
+        assert depo.iz == [bas+8, -1]
+        depo.devam.set()
+        assert b'HATA' not in s.bekle(sure=15)
+        assert gruplar(depo.iz) == hedef, depo.iz
+        n = len(depo.iz)
+        komut(s, 'sync')
+        assert gruplar(depo.iz[n:]) == [[bas+6, bas], [bas+8]]
+        say = (w/'sira/qemu.log').read_bytes().count(b'pci_nvme_flush_ns')
+        assert say >= 2*len(hedef)+4, say
+        print('FLUSH OK', w.name, 'NBD', depo.iz.count(-1), 'grup', len(hedef)+2, flush=True)
+        return n
+
+
+def kes(w, kaynak, l, r, nokta, veri):
+    with TemporaryDirectory(dir=w) as td:
+        d = Path(td)
+        p = d/'kes.img'
+        shutil.copyfile(kaynak, p)
+        once = korunan(p, l, r)
+        with baslat(w, d/'ilk', p) as (depo, q, s):
+            komut(s, 'yaz '+KOK+'a.txt kalici')
+            komut(s, 'sync')
+            depo.iz.clear()
+            depo.dur = nokta
+            s.gonder(('yaz '+KOK+'b.txt '+veri+'\r').encode())
+            assert depo.geldi.wait(10), (nokta, depo.iz)
+            depo.kesildi = True
+            assert len(depo.iz) == nokta
+            # Etkin günlük kalıcıysa kurtarma tamamlanmış işlemi yeniden yürütür.
+            iz = depo.iz[:-1]
+            basliklar = [i for i, x in enumerate(iz) if x == l+9]
+            yayin = len(basliklar) >= 2 and -1 in iz[basliklar[1]+1:]
+        with baslat(w, d/'son', p) as (_, _, s):
+            assert b'kalici' in komut(s, 'cat '+KOK+'a.txt').splitlines()
+            komut(s, 'sync')
+        assert once == korunan(p, l, r)
+        b = fat_oku(p, l, r)
+        fat = Fat(b)
+        assert fat.get('a.txt') == b'kalici'
+        assert ('b.txt' in fat.directory(fat.root)) == yayin, (nokta, iz)
+        if yayin:
+            assert fat.get('b.txt') == veri.encode()
+        fs = d/'son.fat'
+        fs.write_bytes(b)
+        subprocess.run(['fsck.fat', '-n', fs], check=True, stdout=subprocess.PIPE)
+        return yayin
+
+
+def kos(w, c, adet):
+    w.mkdir(exist_ok=True)
+    subprocess.run(['bash', 'test/bm_x86_kabuk_harness.sh'], check=True, env=dict(
+        os.environ, BM_DERLEYICI='build/'+c, BM_CALISMA_DIZINI=str(w), BM_YALNIZ_DERLE='1'))
+    p, l, r = imaj(w)
+    prova = w/'sira.img'
+    shutil.copyfile(p, prova)
+    n = sira(w, prova, l, r)
+    rng = Random(80 if c == 'kemgu' else 81)
+    noktalar = [rng.randint(1, n) for _ in range(adet)]
+    with ThreadPoolExecutor(2) as havuz:
+        isler = [havuz.submit(kes, w, p, l, r, i, f'kes{j:03d}') for j, i in enumerate(noktalar)]
+        say = sum(islem.result() for islem in isler)
+    assert 0 < say < adet, noktalar
+    print('KESINTI OK', c, adet, 'yayın öncesi', adet-say, 'sonrası', say, 'farklı konum', len(set(noktalar)), flush=True)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser()
+    p.add_argument('--uzun', action='store_true')
+    a = p.parse_args()
+    bas = monotonic()
+    with TemporaryDirectory(dir='build', prefix='kes80-') as td, ThreadPoolExecutor(2) as havuz:
+        isler = [havuz.submit(kos, Path(td).resolve()/c, c, 100 if a.uzun else 10)
+                 for c in ('kemgu', 'codegen')]
+        for islem in isler:
+            islem.result()
+    print('KESINTI SURE', round(monotonic()-bas, 2))

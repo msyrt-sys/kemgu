@@ -1,0 +1,48 @@
+// Python uuid.uuid5(uuid.NAMESPACE_DNS, 'kemgu.os.h5.partition')
+kullan drivers::disk::guid::{ guid_bicimle };
+kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::disk::bolum_kimlik::{ DiskBolumu };
+kullan drivers::ortak::bayt::{ oku_u8, oku_le32, oku_le64, imza_esit };
+
+genel işlev kemgu_turu(t: Dizi<dtam8>) -> mantıksal {
+    eşleş guid_bicimle(t) {
+        hata(e)=>{ver yanlış;}
+        tamam(g)=>{ver metin_esit(g,"9A601CA3-37DD-5890-B72D-64972F96F29D");}
+    }
+}
+
+işlev ayni(a: Dizi<dtam8>,i: tam32,b: Dizi<dtam8>,j: tam32) -> mantıksal {
+    değişken k: tam32=0;
+    değişken dolu: mantıksal=yanlış;
+    iken k<16 {
+        eğer oku_u8(a,i+k)!=oku_u8(b,j+k) { ver yanlış; }
+        eğer oku_u8(a,i+k)!=0 { dolu=doğru; }
+        k=k+1;
+    }
+    ver dolu;
+}
+
+// Girdiler gpt_kimlikli ile sınır, örtüşme ve CRC denetiminden geçmiştir.
+genel işlev kemgu_kimlik(ana: Dizi<dtam8>,xs: Dizi<DiskBolumu>,h: Dizi<dtam8>,p: DiskBolumu) -> sonuç<DiskBolumu,metin> {
+    eğer dizi_boyut(ana)!=512 veya dizi_boyut(h)!=512 veya değil kemgu_turu(p.tur) veya dizi_boyut(p.kimlik)!=16 {
+        ver hata("KEMGU tur veya boy");
+    }
+    eğer değil imza_esit(h,0,"KEMGU801") veya crc32(h,0,508)!=oku_le32(h,508) { ver hata("KEMGU imza veya CRC"); }
+    eğer değil ayni(h,8,ana,56) veya değil ayni(h,24,p.kimlik,0) { ver hata("KEMGU GUID uyusmazligi"); }
+    eğer p.bas<1 veya p.adet<2 veya p.adet>9223372036854775807-p.bas veya
+        oku_le64(h,40)!=p.bas veya oku_le64(h,48)!=p.bas+p.adet-1 { ver hata("KEMGU sinir uyusmazligi"); }
+    değişken adet: tam32=0;
+    için b: xs {
+        eğer dizi_boyut(b.kimlik)!=16 { ver hata("GPT kimlik boyu"); }
+        eğer kemgu_turu(b.tur) {
+            eğer b.no!=p.no veya b.bas!=p.bas veya b.adet!=p.adet veya değil ayni(b.kimlik,0,h,24) { ver hata("KEMGU birden cok veya farkli"); }
+            adet=adet+1;
+        }
+        eğer b.no!=p.no ve ayni(b.kimlik,0,h,24) { ver hata("GPT yinelenen GUID"); }
+    }
+    eğer adet!=1 { ver hata("KEMGU tekil degil"); }
+    değişken veri: DiskBolumu=p;
+    veri.bas=p.bas+1;
+    veri.adet=p.adet-1;
+    ver tamam(veri);
+}

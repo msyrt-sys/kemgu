@@ -191,6 +191,8 @@ def kos(kok):
         print('USB_CIK 6 hub ve alt aygıtları ayrıldı',flush=True)
         c.expected=c.output()
         c.shutdown()
+        # Açılış diskinin sıradan veri bölümü salt okunur kalmalı.
+        assert b'BOLUM RET ' not in ser.read_bytes()
     acik_dosya(kok,dosyalar)
 
 
