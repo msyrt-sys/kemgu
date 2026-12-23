@@ -155,7 +155,7 @@ all: $(BUILD)/kemgu$(EXE)
 # hiç başvurmaz. C derleyicisi (fark kâhini) build/kemgu_c'dir. Varsayılan (0) bugünkü düzendir.
 KEMGU_TEK ?= 0
 ifeq ($(KEMGU_TEK),1)
-KURUCU := $(BUILD)/tohum$(EXE)
+KURUCU := $(BUILD)/kurucu$(EXE)
 C_DERLEYICI := $(BUILD)/kemgu_c$(EXE)
 $(BUILD)/kemgu$(EXE): $(BUILD)/codegen$(EXE)
 	@cp $< $@.tmp && mv -f $@.tmp $@
@@ -171,7 +171,7 @@ KONAK_DENETCI := $(C_DERLEYICI)
 $(BUILD)/tohum.ll: $(C_DERLEYICI) selfhost/codegen.kem selfhost/konak.kem | $(BUILD)
 	@$(C_DERLEYICI) --llvm --tahliye selfhost/codegen.kem > $@ || { rm -f $@; exit 1; }
 endif
-$(BUILD)/tohum$(EXE): $(BUILD)/tohum.ll $(BUILD)/kdl_runtime_lto.o
+$(BUILD)/kurucu$(EXE): $(BUILD)/tohum.ll $(BUILD)/kdl_runtime_lto.o
 	@clang -O2 -flto -x ir $(BUILD)/tohum.ll -x none $(BUILD)/kdl_runtime_lto.o -o $@
 else
 KURUCU := $(BUILD)/kemgu$(EXE)
