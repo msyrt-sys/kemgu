@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'qemu'))
 
 from dalga12_fat import Fat
-from dalga12_imaj import Parti
+from dalga12_imaj import KEMGU, gpt
 from dalga12_kahin import boot, fsck
 from fat_yazici import MERHABA, hazirla
 from surec_imaj import imajlar
@@ -16,11 +16,11 @@ from surec_kahin import SurecConsole
 
 def hazir(w):
     yol = w / 'doluluk.img'
-    hazirla(yol, gpt=True)  # 64 MiB ve bir küme başına bir sektör
-    with yol.open('rb') as f:
-        f.seek(2*512+16)
-        kimlik, bas, bitis = struct.unpack('<16sQQ', f.read(32))
-    nvme = Parti(yol, 1, bas, bitis-bas+1, kimlik, 2)
+    kaynak = yol.with_suffix('.fat')
+    hazirla(kaynak)  # 64 MiB ve bir küme başına bir sektör
+    # İç diskte yalnız KEMGU kimlikli bölüm yazılabilir (C80-006).
+    nvme, = gpt(yol, [(kaynak, 0, KEMGU)])
+    kaynak.unlink()
     veri = bytearray(nvme.read())
     fat = Fat(veri)
     assert len(veri) == 64 * 1024**2 and len(fat.fat) // 512 > 256
@@ -37,7 +37,7 @@ def hazir(w):
     for bilgi in (fat.info, fat.info+fat.backup):
         struct.pack_into('<II', veri, bilgi*512+488, 1, son)
     with yol.open('r+b') as f:
-        f.seek(bas*512)
+        f.seek(nvme.start*512)
         f.write(veri)
     return nvme
 

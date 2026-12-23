@@ -5818,3 +5818,7 @@
   `ekran_fare_bolum_{c,self}_ps2`, `kem_os_arm_ag`, `v1_tam_bolum_c_1`, `bm_x86_disk`, `v1_kesinti`, `pc_matris_mbr`. Hepsi
   şemsiyeler başlamadan (1946. sn) bitmişti (en geç 1055. sn). Aynı commit'te kilit altında `-j3` yeniden: 7/7 yeşil
   (rc=0, başlangıç yükü 20). Yani tek koşumda tamamı yeşil bir takım GÖRÜLMEDİ; yeşil iki koşumun birleşimidir.
+  MAIN İLE BİRLEŞTİRİNCE (d76bf6ad) `disk_dolu` ve `fsck_qmp` KIRMIZI oldu (iki derleyici, yük 2,3): dalga 80 iç diske yazmayı
+  yalnız KEMGU kimlikli bölüme açtı (C80-006) ve takımdaki kâhinleri uyarladı; bu ikisi takımda olmadığı için main'de sessizce
+  kırıldı. Kural doğru, fikstürler eskiydi → yazılan bölüm KEMGU türüne geçti. Takım dışında aynı kalıbı (`bagla --yazilabilir
+  nvme/sata`) kullanan `dalga31_bicimle`, `dalga36_seri_dosya`, `dalga36_masaustu_donanim`, `dalga47_dayanik` ÖLÇÜLMEDİ (G75).

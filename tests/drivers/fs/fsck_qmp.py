@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 from dalga12_fat import Fat
-from dalga12_imaj import DATA, gpt, mbr
+from dalga12_imaj import DATA, KEMGU, gpt, mbr
 from dalga12_kahin import boot, fsck
 from fat_yazici import MERHABA, hazirla, seyrek_yaz
 from surec_imaj import usb_hazirla
@@ -41,8 +41,9 @@ def imaj(w, kip):
 def kos(w):
     usb = usb_hazirla(w, {})
     boy_yolu = imaj(w,'boy')
+    # Onarım diske yazar: iç diskte yalnız KEMGU kimlikli bölüm yazılabilir (C80-006).
     yetim, capraz, boy = gpt(w/'kontrol-nvme.img', [
-        (imaj(w,'sahipsiz'),0,DATA), (imaj(w,'capraz'),0,DATA), (boy_yolu,0,DATA),
+        (imaj(w,'sahipsiz'),0,KEMGU), (imaj(w,'capraz'),0,DATA), (boy_yolu,0,DATA),
     ])
     sata = mbr(w/'kontrol-sata.img', boy_yolu, 0, 0x12345678)
     ilk = yetim.read()
