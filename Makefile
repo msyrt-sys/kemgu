@@ -23,7 +23,6 @@ DEPFLAGS = -MMD -MP
 # AddressSanitizer + UBSan — bellek alan modul testleri icin (Clang64 ile)
 ASAN_FLAGS = -fsanitize=address,undefined -fno-omit-frame-pointer
 
-SRCDIR = src
 TESTDIR = test
 BUILD = build
 
@@ -64,11 +63,7 @@ KEMGU_QEMU_KAYIT_DIZINI ?= $(abspath $(BUILD))/qemu_hizlandirici
 export KEMGU_QEMU_KAYDI = $(KEMGU_QEMU_KAYIT_DIZINI)/$@.tsv
 endif
 
-# [D-469 ONARIMI] KONAK UCLUSU — `src/llvm.h` KEMGU_HEDEF_TRIPLE'IN AYNASI.
-# Self-host derleyicinin varsayilan hedefi bundan turetilir (selfhost/konak.kem
-# kurali). Tablo C'deki makro zinciriyle BIREBIR AYNI olmak ZORUNDA (D-407):
-# ikisi ayrisirsa `ct_bariyer`/`check_genis` gibi C-vs-self-host kapilari yine
-# yalan soyler. C tarafi degisirse BURASI DA degismeli.
+# [D-469] Konak üçlüsü: derleyicinin varsayılan hedefi (selfhost/konak.kem kuralı).
 ifeq ($(PLATFORM),windows)
     ifeq ($(ARCH),arm64)
         HOST_TRIPLE := aarch64-pc-windows-gnu
@@ -135,314 +130,36 @@ else
     ASAN_RUN := $(shell command -v setarch >/dev/null 2>&1 && echo "setarch -R")
 endif
 
-SRCS = $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c $(SRCDIR)/hata.c \
-       $(SRCDIR)/lexer.c $(SRCDIR)/arena.c $(SRCDIR)/ast.c $(SRCDIR)/ast_yazdir.c \
-       $(SRCDIR)/parser.c $(SRCDIR)/ifade.c $(SRCDIR)/tip.c $(SRCDIR)/sembol.c \
-       $(SRCDIR)/tip_kontrol.c $(SRCDIR)/bolge.c $(SRCDIR)/bolge_atama.c \
-       $(SRCDIR)/escape.c $(SRCDIR)/llvm.c $(SRCDIR)/llvm_dogrula.c \
-       $(SRCDIR)/json.c $(SRCDIR)/lsp.c $(SRCDIR)/arayuz.c \
-       $(SRCDIR)/wcet.c
-OBJS = $(patsubst $(SRCDIR)/%.c,$(BUILD)/%.o,$(SRCS))
-
-.PHONY: calistir_bm_x86_nvme calistir_qtest calistir_chatgpt_kopru calistir_kem_os_dtb_arm all clean test calistir_lexer_test calistir_arena_test calistir_ast_test calistir_parser_test calistir_tip_test calistir_sembol_test calistir_tip_kontrol_test calistir_bolge_test calistir_bolge_atama_test calistir_escape_test calistir_json_test calistir_lsp_test calistir_llvm_test calistir_linear_test calistir_sabitsure_test calistir_wcet_test calistir_capability_test calistir_simd_test calistir_simd_llvm_test calistir_stdlib_check calistir_kripto_check calistir_kripto_kosum calistir_arm64_test calistir_snapshot_test calistir_fuzz_test calistir_fuzz_advanced calistir_runtime_link_test calistir_gorev_rt_test calistir_kdl_bolge_test calistir_bolge_sayac_yarisi calistir_gorev_msan calistir_otp_cli_test calistir_dizi_perf_test calistir_uart_pl011_test calistir_uart_pl011_bare_metal calistir_yazdir_bare_test calistir_yazdir_bare_bare_metal calistir_uart_merhaba_bare_metal calistir_uart_16550_test calistir_uart_16550_bare_metal calistir_panik_test calistir_panik_bare_metal calistir_uart_vtable_test calistir_qemu_smoke calistir_uart_echo_bare_metal calistir_drf_lean_proof calistir_lean_aksiyom calistir_check_kapisi calistir_bolge_yonlendirme calistir_bolge_operand calistir_bolge_tembel calistir_drf_gorunurluk calistir_eszamanli_kosum calistir_lean_sorry calistir_lean_tam calistir_alan_uyari calistir_anahtar_kelime_kapisi calistir_sifir_uyari calistir_sifir_bolme calistir_tasma calistir_kanal_omru calistir_gorev_rho calistir_perf_bellek calistir_codegen_genis calistir_modul_codegen calistir_ct_bariyer calistir_baremetal_diff calistir_yapi_diff calistir_surucu_diff calistir_surucu_kosum calistir_belge_kapisi calistir_check_genis calistir_ag_kosum calistir_qemu_cekirdek calistir_kem_os_x86 kemgu_self calistir_self_driver bench test_tumu
-.PHONY: calistir_kem_os_dtb_arm all clean test calistir_lexer_test calistir_arena_test calistir_ast_test calistir_parser_test calistir_tip_test calistir_sembol_test calistir_tip_kontrol_test calistir_bolge_test calistir_bolge_atama_test calistir_escape_test calistir_json_test calistir_lsp_test calistir_llvm_test calistir_llvm_dogrula_test calistir_linear_test calistir_sabitsure_test calistir_wcet_test calistir_capability_test calistir_mmio_test calistir_mmio_bare_metal calistir_simd_test calistir_simd_llvm_test calistir_stdlib_check calistir_kripto_check calistir_kripto_kosum calistir_arm64_test calistir_snapshot_test calistir_fuzz_test calistir_fuzz_advanced calistir_runtime_link_test calistir_gorev_rt_test calistir_kdl_bolge_test calistir_bolge_sayac_yarisi calistir_gorev_msan calistir_otp_cli_test calistir_dizi_perf_test calistir_uart_pl011_test calistir_uart_pl011_bare_metal calistir_yazdir_bare_test calistir_yazdir_bare_bare_metal calistir_uart_merhaba_bare_metal calistir_uart_16550_test calistir_uart_16550_bare_metal calistir_panik_test calistir_panik_bare_metal calistir_uart_vtable_test calistir_qemu_smoke calistir_uart_echo_bare_metal bench test_tumu
+.PHONY: calistir_bm_x86_nvme calistir_qtest calistir_chatgpt_kopru calistir_kem_os_dtb_arm all clean test calistir_llvm_test calistir_simd_llvm_test calistir_stdlib_check calistir_kripto_check calistir_kripto_kosum calistir_arm64_test calistir_runtime_link_test calistir_gorev_rt_test calistir_kdl_bolge_test calistir_bolge_sayac_yarisi calistir_gorev_msan calistir_otp_cli_test calistir_dizi_perf_test calistir_uart_pl011_test calistir_uart_pl011_bare_metal calistir_yazdir_bare_test calistir_yazdir_bare_bare_metal calistir_uart_merhaba_bare_metal calistir_uart_16550_test calistir_uart_16550_bare_metal calistir_panik_test calistir_panik_bare_metal calistir_uart_vtable_test calistir_qemu_smoke calistir_uart_echo_bare_metal calistir_drf_lean_proof calistir_lean_aksiyom calistir_check_kapisi calistir_bolge_yonlendirme calistir_bolge_tembel calistir_drf_gorunurluk calistir_eszamanli_kosum calistir_lean_sorry calistir_lean_tam calistir_alan_uyari calistir_anahtar_kelime_kapisi calistir_sifir_uyari calistir_sifir_bolme calistir_tasma calistir_kanal_omru calistir_gorev_rho calistir_perf_bellek calistir_surucu_kosum calistir_belge_kapisi calistir_ag_kosum calistir_qemu_cekirdek calistir_kem_os_x86 kemgu_self bench test_tumu
+.PHONY: calistir_kem_os_dtb_arm all clean test calistir_llvm_test calistir_mmio_bare_metal calistir_simd_llvm_test calistir_stdlib_check calistir_kripto_check calistir_kripto_kosum calistir_arm64_test calistir_runtime_link_test calistir_gorev_rt_test calistir_kdl_bolge_test calistir_bolge_sayac_yarisi calistir_gorev_msan calistir_otp_cli_test calistir_dizi_perf_test calistir_uart_pl011_test calistir_uart_pl011_bare_metal calistir_yazdir_bare_test calistir_yazdir_bare_bare_metal calistir_uart_merhaba_bare_metal calistir_uart_16550_test calistir_uart_16550_bare_metal calistir_panik_test calistir_panik_bare_metal calistir_uart_vtable_test calistir_qemu_smoke calistir_uart_echo_bare_metal bench test_tumu
 
 # === Ana hedef ===
 
 all: $(BUILD)/kemgu$(EXE)
 
-# [D-1015] H1 — TEK DERLEYİCİ. build/kemgu KEMGU derleyicisidir: depodaki tohumdan kurulur, C'ye başvurmaz. C derleyicisi
-# (emekli olana dek fark kâhini) build/kemgu_c'dir ve yalnız KAHIN_KAPILARI kurar. `KEMGU_TEK=0`: C'den başlayan eski düzen.
-KEMGU_TEK ?= 1
-ifeq ($(KEMGU_TEK),1)
+# [D-1018] H1 — TEK DERLEYİCİ. KEMGU derleyicisi KEMGU ile yazılmıştır (selfhost/codegen.kem) ve depodaki tohumdan
+# kurulur: tohum/codegen.<üçlü>.ll.gz → build/kurucu → build/codegen. build/kemgu aynı ikilinin kopyasıdır.
+# C ile yazılmış önyükleme derleyicisi depodan çıkarıldı; son hâli `c-kahin-son` etiketindedir.
 KURUCU := $(BUILD)/kurucu$(EXE)
-C_DERLEYICI := $(BUILD)/kemgu_c$(EXE)
 $(BUILD)/kemgu$(EXE): $(BUILD)/codegen$(EXE)
 	@cp $< $@.tmp && mv -f $@.tmp $@
-# Tohum: depoda konak üçlüsü için `tohum/codegen.<üçlü>.ll.gz` varsa ODUR (C gerekmez, `src/` olmasa da kurulur);
-# yoksa C derleyicisi üretir. Karma `tohum/SHA256`de sabittir; uyuşmazsa kurulum durur.
-TOHUM_DOSYASI ?= $(wildcard tohum/codegen.$(HOST_TRIPLE).ll.gz)
-ifneq ($(TOHUM_DOSYASI),)
-KONAK_DENETCI := $(KURUCU)
+# Karma `tohum/SHA256`de sabittir; uyuşmazsa ya da konak üçlüsünün tohumu yoksa kurulum durur.
+TOHUM_DOSYASI ?= tohum/codegen.$(HOST_TRIPLE).ll.gz
 $(BUILD)/tohum.ll: $(TOHUM_DOSYASI) tohum/SHA256 tools/tohum/ac.py | $(BUILD)
 	@python3 -B -X utf8 tools/tohum/ac.py $(TOHUM_DOSYASI) tohum/SHA256 $@
-else
-KONAK_DENETCI := $(C_DERLEYICI)
-$(BUILD)/tohum.ll: $(C_DERLEYICI) selfhost/codegen.kem selfhost/konak.kem | $(BUILD)
-	@$(C_DERLEYICI) --llvm --tahliye selfhost/codegen.kem > $@ || { rm -f $@; exit 1; }
-endif
 $(BUILD)/kurucu$(EXE): $(BUILD)/tohum.ll $(BUILD)/kdl_runtime_lto.o
 	@clang -O2 -flto -x ir $(BUILD)/tohum.ll -x none $(BUILD)/kdl_runtime_lto.o -o $@
-else
-KURUCU := $(BUILD)/kemgu$(EXE)
-C_DERLEYICI := $(BUILD)/kemgu$(EXE)
-KONAK_DENETCI := $(C_DERLEYICI)
-endif
-# C ↔ KEMGU karşılaştırma kapıları: referans HER ZAMAN C'dir (yoksa kapı KEMGU'yu kendisiyle karşılaştırıp boş yeşil verir).
-KAHIN_KAPILARI := $(addprefix calistir_,checker_diff codegen_diff codegen_genis yapi_diff baremetal_diff lexer_diff parser_diff \
-	lexer_bootstrap parser_bootstrap check_genis surucu_diff ct_bariyer modul_codegen arayuz bolge_operand ciplak_region_free \
-	birim artimli snapshot_test tahliye_dongu self_driver) $(addprefix calistir_codegen_bootstrap_bolum_,lexer parser checker fixpoint)
-$(KAHIN_KAPILARI): export KEMGU = $(C_DERLEYICI)
-$(KAHIN_KAPILARI): $(C_DERLEYICI)
-$(C_DERLEYICI): $(OBJS) $(BUILD)/ana.o
-	$(CC) $(CFLAGS) -o $@ $^
-
-# [D-987] 1.0 H0: başarım karşılaştırmasının C tarafı. Üretim ikilisi -O0'dır; KEMGU ikilisi -O2 kurulduğu için
-# süre oranı ancak aynı düzeyde anlamlıdır. Yalnız calistir_derleme_olcum kullanır.
-$(BUILD)/kemgu_o2$(EXE): $(SRCS) $(SRCDIR)/ana.c $(wildcard $(SRCDIR)/*.h) | $(BUILD)
-	$(CC) -w -std=c11 -O2 -o $@ $(SRCS) $(SRCDIR)/ana.c
-
-# === Lexer testi (UCRT64 GCC, ASan'siz — lexer malloc kullanmiyor) ===
-
-$(BUILD)/test_lexer$(EXE): $(OBJS) $(BUILD)/test_lexer.o
-	$(CC) $(CFLAGS) -o $@ $^
-
-$(BUILD)/test_lexer.o: $(TESTDIR)/test_lexer.c | $(BUILD)
-	$(CC) $(CFLAGS) -I$(SRCDIR) -c -o $@ $<
-
-# === Arena testi (Clang64 + ASan AKTIF — tek-shot derleme) ===
-# Runtime DLL: libclang_rt.asan_dynamic-x86_64.dll (Clang64/bin'de, PATH'te olmali)
-
-$(BUILD)/test_arena$(EXE): $(SRCDIR)/arena.c $(TESTDIR)/test_arena.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === AST testi (Clang64 + ASan AKTIF — arena + ast + ast_yazdir) ===
-
-$(BUILD)/test_ast$(EXE): $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                         $(SRCDIR)/ast_yazdir.c $(TESTDIR)/test_ast.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Parser testi (Clang64 + ASan AKTIF — tum bagimlilliklar) ===
-
-$(BUILD)/test_parser$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                            $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                            $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                            $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                            $(SRCDIR)/ifade.c $(TESTDIR)/test_parser.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Tip testi (Clang64 + ASan — arena + tip) ===
-
-$(BUILD)/test_tip$(EXE): $(SRCDIR)/arena.c $(SRCDIR)/tip.c \
-                         $(TESTDIR)/test_tip.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Sembol testi (Clang64 + ASan — arena + tip + sembol) ===
-
-$(BUILD)/test_sembol$(EXE): $(SRCDIR)/arena.c $(SRCDIR)/tip.c $(SRCDIR)/sembol.c \
-                            $(TESTDIR)/test_sembol.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Tip kontrolu testi (Clang64 + ASan — tum bagimliliklar) ===
-
-$(BUILD)/test_tip_kontrol$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                                  $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                                  $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                                  $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                                  $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                                  $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                                  $(SRCDIR)/escape.c \
-                                  $(TESTDIR)/test_tip_kontrol.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Bolge testi (Clang64 + ASan — arena + bolge) ===
-
-$(BUILD)/test_bolge$(EXE): $(SRCDIR)/arena.c $(SRCDIR)/bolge.c \
-                           $(TESTDIR)/test_bolge.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Bolge atama testi (Clang64 + ASan — tum bagimliliklar) ===
-
-$(BUILD)/test_bolge_atama$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                                  $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                                  $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                                  $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                                  $(SRCDIR)/ifade.c $(SRCDIR)/bolge.c \
-                                  $(SRCDIR)/bolge_atama.c $(SRCDIR)/escape.c \
-                                  $(TESTDIR)/test_bolge_atama.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Escape analiz testi (Clang64 + ASan — parser + escape) ===
-
-$(BUILD)/test_escape$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                            $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                            $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                            $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                            $(SRCDIR)/ifade.c $(SRCDIR)/escape.c \
-                            $(TESTDIR)/test_escape.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === JSON testi (Clang64 + ASan) ===
-
-$(BUILD)/test_json$(EXE): $(SRCDIR)/arena.c $(SRCDIR)/json.c \
-                          $(TESTDIR)/test_json.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === LSP testi (Clang64 + ASan — tum bagimliliklar + json + lsp) ===
-
-$(BUILD)/test_lsp$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                        $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                        $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                        $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                        $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                        $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                        $(SRCDIR)/json.c $(SRCDIR)/lsp.c \
-                        $(SRCDIR)/escape.c \
-                        $(TESTDIR)/test_lsp.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
 
 # === LLVM backend entegrasyon testi (GCC, ASan'siz — system() ile harici cagri) ===
 # kemgu.exe ve clang'a baglidir.
 
 $(BUILD)/test_llvm$(EXE): $(TESTDIR)/test_llvm.c | $(BUILD)
-	$(CC) $(CFLAGS) -I$(SRCDIR) -o $@ $<
-
-# === C2: IR-verifier birim testi (Clang64 + ASan — izole, saf metin) ===
-# llvm_dogrula.c'nin AST/parser bagimliligi yok; sadece kendisi + test
-# linklenir. ASan, tarayicinin tampon islemlerini (memcpy/strcpy) denetler.
-
-$(BUILD)/test_llvm_dogrula$(EXE): $(SRCDIR)/llvm_dogrula.c \
-                                  $(TESTDIR)/test_llvm_dogrula.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Linear Types Spec V1 testi (Clang64 + ASan — full pipeline) ===
-
-$(BUILD)/test_linear$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                            $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                            $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                            $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                            $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                            $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                            $(SRCDIR)/escape.c \
-                            $(TESTDIR)/test_linear.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Sabitsure (Constant-Time) Spec V1 testi (Clang64 + ASan — full pipeline) ===
-
-$(BUILD)/test_sabitsure$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                               $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                               $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                               $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                               $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                               $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                               $(SRCDIR)/escape.c \
-                               $(TESTDIR)/test_sabitsure.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Realtime (WCET) Spec V1 testi (Clang64 + ASan — full pipeline + wcet) ===
-
-$(BUILD)/test_wcet$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                          $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                          $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                          $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                          $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                          $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                          $(SRCDIR)/wcet.c $(SRCDIR)/escape.c \
-                          $(TESTDIR)/test_wcet.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Capability (Object-Capability) Spec V1 testi (Clang64 + ASan) ===
-
-$(BUILD)/test_capability$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                                $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                                $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                                $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                                $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                                $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                                $(SRCDIR)/escape.c \
-                                $(TESTDIR)/test_capability.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === MMIO Foundation tip kontrol testi (Clang64 + ASan) ===
-
-$(BUILD)/test_mmio$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                          $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                          $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                          $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                          $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                          $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                          $(SRCDIR)/escape.c \
-                          $(TESTDIR)/test_mmio.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === DRF (Data Race Freedom) V1 testi (Clang64 + ASan) ===
-
-$(BUILD)/test_drf$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                         $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                         $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                         $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                         $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                         $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                         $(SRCDIR)/escape.c \
-                         $(TESTDIR)/test_drf.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === SIMD Spec V1 testi (Clang64 + ASan — full pipeline) ===
-
-$(BUILD)/test_simd$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                          $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                          $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                          $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                          $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                          $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                          $(SRCDIR)/escape.c \
-                          $(TESTDIR)/test_simd.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
+	$(CC) $(CFLAGS) -DKEMGU_HEDEF_MIMARI='"$(ARCH)"' -o $@ $<
 
 # === SIMD LLVM end-to-end testi (GCC; clang + kemgu cagrisi) ===
 
 $(BUILD)/test_simd_llvm$(EXE): $(TESTDIR)/test_simd_llvm.c | $(BUILD)
-	$(CC) $(CFLAGS) -I$(SRCDIR) -o $@ $<
-
-# === Snapshot test (ADIM 32 — kemgu --parse cikti baseline'lari) ===
-
-$(BUILD)/test_snapshot$(EXE): $(TESTDIR)/test_snapshot.c | $(BUILD)
-	$(CC) $(CFLAGS) -I$(SRCDIR) -o $@ $<
-
-# === Parser fuzzer (ADIM 32 — random byte stream, 10000 iter, ASan) ===
-
-$(BUILD)/test_fuzz$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                          $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                          $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                          $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                          $(SRCDIR)/ifade.c \
-                          $(TESTDIR)/test_fuzz.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-# === Benchmark suite (test-altyapi — 10 baseline, JSON cikti) ===
-
-$(BUILD)/test_bench$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                           $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                           $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                           $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                           $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                           $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                           $(SRCDIR)/bolge.c $(SRCDIR)/bolge_atama.c \
-                           $(SRCDIR)/escape.c \
-                           $(TESTDIR)/test_bench.c | $(BUILD)
-	$(CC) $(CFLAGS) -I$(SRCDIR) -o $@ $^
-
-bench: $(BUILD)/test_bench$(EXE) $(BUILD)/kemgu$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_bench$(EXE)
-
-# === Gelismis parser fuzzer (4 mod x 5000 iter, ASan + UBSan) — src-bugfix ===
-# Mod a: random keyword/operator karisigi — parser bug-fix dogrulamasi
-# Mod b: AST roundtrip; Mod c: tip kontrol; Mod d: UTF-8 edge cases.
-
-$(BUILD)/test_fuzz_advanced$(EXE): $(SRCDIR)/utf8.c $(SRCDIR)/anahtar_kelime.c \
-                                    $(SRCDIR)/hata.c $(SRCDIR)/lexer.c \
-                                    $(SRCDIR)/arena.c $(SRCDIR)/ast.c \
-                                    $(SRCDIR)/ast_yazdir.c $(SRCDIR)/parser.c \
-                                    $(SRCDIR)/ifade.c $(SRCDIR)/tip.c \
-                                    $(SRCDIR)/sembol.c $(SRCDIR)/tip_kontrol.c \
-                                    $(SRCDIR)/bolge.c $(SRCDIR)/bolge_atama.c \
-                                    $(SRCDIR)/escape.c \
-                                    $(TESTDIR)/test_fuzz_advanced.c | $(BUILD)
-	$(CC_ASAN) $(CFLAGS) $(ASAN_FLAGS) -I$(SRCDIR) -o $@ $^
-
-calistir_fuzz_advanced: $(BUILD)/test_fuzz_advanced$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_fuzz_advanced$(EXE)
-
+	$(CC) $(CFLAGS) -o $@ $<
 
 # === KDL Runtime (ADIM 33 — compile + link entegrasyonu) ===
 # runtime/kdl_runtime.c bagimsiz olarak derlenir, sonra test_runtime_link.c
@@ -492,85 +209,40 @@ $(BUILD)/test_dizi_perf$(EXE): $(TESTDIR)/test_dizi_perf.c | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $<
 
 
-# === Genel obje kurallari ===
-
-$(BUILD)/%.o: $(SRCDIR)/%.c | $(BUILD)
-	$(CC) $(CFLAGS) -c -o $@ $<
-
 $(BUILD):
 	mkdir -p $(BUILD)
 
 # Otomatik basligi degisikligi izleme (-MMD -MP ile uretilen .d dosyalari)
--include $(OBJS:.o=.d)
--include $(BUILD)/ana.d
--include $(BUILD)/test_lexer.d
-# [D-777] kdl_runtime.o OBJS'ta degil; .d'si dahil edilmeyince kdl_dizi.inc / kdl_bolge.c /
+# [D-777] .d dosyasi dahil edilmeyince kdl_dizi.inc / kdl_bolge.c /
 # kdl_bolge.h degisiklikleri artimli yapimda nesneyi YENIDEN KURMUYORDU (kapilar bayat runtime olcuyordu).
 -include $(BUILD)/kdl_runtime.d
 
 # === Test calistirma hedefleri ===
 
-test: $(BUILD)/test_lexer$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_lexer$(EXE)
 
-calistir_lexer_test: test
 
-calistir_arena_test: $(BUILD)/test_arena$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_arena$(EXE)
 
-calistir_ast_test: $(BUILD)/test_ast$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_ast$(EXE)
 
-calistir_parser_test: $(BUILD)/test_parser$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_parser$(EXE)
 
-calistir_tip_test: $(BUILD)/test_tip$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_tip$(EXE)
 
-calistir_sembol_test: $(BUILD)/test_sembol$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_sembol$(EXE)
 
-calistir_tip_kontrol_test: $(BUILD)/test_tip_kontrol$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_tip_kontrol$(EXE)
 
 calistir_gorev_rt_test: $(BUILD)/test_gorev_rt$(EXE)
 	$(ASAN_RUN) ./$(BUILD)/test_gorev_rt$(EXE)
 
-calistir_bolge_test: $(BUILD)/test_bolge$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_bolge$(EXE)
 
-calistir_bolge_atama_test: $(BUILD)/test_bolge_atama$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_bolge_atama$(EXE)
 
-calistir_escape_test: $(BUILD)/test_escape$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_escape$(EXE)
 
-calistir_json_test: $(BUILD)/test_json$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_json$(EXE)
 
-calistir_lsp_test: $(BUILD)/test_lsp$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_lsp$(EXE)
 
 calistir_llvm_test: $(BUILD)/test_llvm$(EXE) $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	$(ASAN_RUN) ./$(BUILD)/test_llvm$(EXE)
 
-calistir_llvm_dogrula_test: $(BUILD)/test_llvm_dogrula$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_llvm_dogrula$(EXE)
 
-calistir_linear_test: $(BUILD)/test_linear$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_linear$(EXE)
 
-calistir_sabitsure_test: $(BUILD)/test_sabitsure$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_sabitsure$(EXE)
 
-calistir_wcet_test: $(BUILD)/test_wcet$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_wcet$(EXE)
 
-calistir_capability_test: $(BUILD)/test_capability$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_capability$(EXE)
 
-calistir_mmio_test: $(BUILD)/test_mmio$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_mmio$(EXE)
 
 # MMIO runtime'in bare-metal (volatile) varyantinin DERLENDIGINI dogrula.
 # (Calistirma yok — gercek MMIO host'ta segfault verir; sadece compile.)
@@ -579,20 +251,12 @@ calistir_mmio_bare_metal: | $(BUILD)
 		-c runtime/kdl_runtime_mmio.c -o $(BUILD)/kdl_runtime_mmio_bare.o
 	@echo "MMIO bare-metal (volatile) varyanti derlendi: kdl_runtime_mmio_bare.o"
 
-calistir_drf_test: $(BUILD)/test_drf$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_drf$(EXE)
 
-calistir_simd_test: $(BUILD)/test_simd$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_simd$(EXE)
 
 calistir_simd_llvm_test: $(BUILD)/test_simd_llvm$(EXE) $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	$(ASAN_RUN) ./$(BUILD)/test_simd_llvm$(EXE)
 
-calistir_snapshot_test: $(BUILD)/test_snapshot$(EXE) $(BUILD)/kemgu$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_snapshot$(EXE)
 
-calistir_fuzz_test: $(BUILD)/test_fuzz$(EXE)
-	$(ASAN_RUN) ./$(BUILD)/test_fuzz$(EXE)
 
 calistir_runtime_link_test: $(BUILD)/test_runtime_link$(EXE)
 	$(ASAN_RUN) ./$(BUILD)/test_runtime_link$(EXE)
@@ -650,33 +314,21 @@ calistir_asan_matris: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_r
 calistir_lexer_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/lexer_diff_harness.sh
 
-# M6 bootstrap: KEMGU-lexer'ı TÜM gerçek .kem korpusuna (self-lexing dahil)
-# karşı C lexer (oracle) ile sıfır-diff doğrula (D-042).
-calistir_lexer_bootstrap: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
-	@bash test/lexer_bootstrap_harness.sh
 
 # SELF-HOST parser (selfhost/parser.kem) --ast düz-dump'ını C --ast oracle'ına
 # karşı sıfır-diff doğrula (D-043/D-045). P1+ korpus: test/parse_korpus/.
 calistir_parser_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/parser_diff_harness.sh
 
-# P6 bootstrap: KEMGU-parser'ı TÜM gerçek .kem korpusuna (self-parse dahil) karşı
-# C --ast oracle'ı ile sıfır-diff doğrula (D-050).
-calistir_parser_bootstrap: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
-	@bash test/parser_bootstrap_harness.sh
 
-# SELF-HOST tip denetleyici (selfhost/codegen.kem --check; D-734 tek kaynak) çıktısını
-# C --checkdump oracle'ına karşı diff'ler (Aşama 2 / D-052). Korpus: test/check_korpus/ + test/moduller/.
-calistir_checker_diff: $(BUILD)/kemgu$(EXE) selfhost/konak.kem $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
-	@CODEGEN=$(BUILD)/codegen$(EXE) bash test/checker_diff_harness.sh
 
 # Bozma taraması (D-998/D-1007): geçerli korpus programlarının tek değişiklikle bozulmuş hâllerinde C ↔ self kararı.
 # C'nin reddettiğini self'in sessizce kabul etme payı sınırlıdır (binde); çökme hiç yok. Windows'ta süreç açmak pahalı.
 # Ayrışan örnekler build/bozma altında kalır (sabit ad, üstüne yazılır).
-BOZMA_SAYI := $(if $(EXE),600,4000)
+BOZMA_ADIM := $(if $(EXE),30,1)
 .PHONY: calistir_bozma_taramasi
-calistir_bozma_taramasi: $(C_DERLEYICI) $(BUILD)/codegen$(EXE)
-	@python3 -B tools/derleme/bozma_taramasi.py --sayi $(BOZMA_SAYI) --azami-sessiz 4 --azami-fazla 3 --c $(C_DERLEYICI) --self $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
+calistir_bozma_taramasi: $(BUILD)/codegen$(EXE)
+	@python3 -B tools/derleme/bozma_taramasi.py --adim $(BOZMA_ADIM) --azami-sessiz 2.5 --azami-fazla 0.5 --derleyici $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
 
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
@@ -706,38 +358,18 @@ calistir_lambda_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 # YENIDEN KURMAZ, degistiyse KURAR. `.ll` ara dosyasi da hedefe baglidir.
 # ⚠ Bu ayni zamanda `make -j`nin ON KOSULUDUR: paralel kosumda tek yazar olur.
 # ============================================================================
-# ============================================================================
-# [D-469 ONARIMI] selfhost/konak.kem — KONAK HEDEFI, DERLEME ANINDA URETILIR.
-#
-# NEDEN VAR: C derleyici varsayilan hedefini ONISLEMCI MAKROSUNDAN alir
-# (`src/llvm.h`, `__aarch64__`/`_WIN32`). `selfhost/codegen.kem`in elinde ne
-# onislemci, ne `ortam_al`, ne onceden tanimli bir hedef sabiti var (ucu de
-# arandi) -> konak ancak URETILEN BIR MODULLE gorunur olabiliyor. Mekanizma
-# C'ninkinden farkli, KURAL AYNI (D-407): "varsayilan hedef = uzerinde
-# kuruldugum makine". Oncesinde `codegen.kem` `"x86_64"`e SABITTI.
-#
-# OLCULDU (DGX Spark, aarch64): sabit varsayilan yuzunden C `csdb` uretirken
-# self-host `lfence` uretti; `ct_bariyer` 7/14, `check_genis` 130/134,
-# `checker_diff` 186/190, `self_driver` 147/151, `codegen_diff` 177/179.
-#
-# ⚠ `FORCE` + `cmp` KASITLI. Yalnizca `Makefile`a bagli olsaydi, ayni agac
-# once x86_64'te sonra ARM64'te kurulunca dosya ZATEN VAR ve YENI olurdu ->
-# make yenilemez, self-host YANLIS konakla kurulurdu (sessiz yanlislik, bu
-# deponun tam da kovaladigi sinif). Icerik her kosumda uretilir ama dosya
-# yalniz DEGISTIYSE yazilir -> konak degismedikce bootstrap yeniden kurulmaz.
-# ============================================================================
-# [D-658] URETILEN MODUL GECERLI KEMGU OLMALI (kuralin son satiri). Windows
-# CI'da `printf` Turkce baytlari CIFT KODLUYORDU ve kusur ancak
-# `build/codegen.ll` dustugunde P001 gurultusu olarak goruluyordu; bu denetim
-# bozulmayi KAYNAGINDA ve ADIYLA yakalar.
-# ⚠ `kemgu` ON KOSUL: son satirdaki `--check` denetimi onu kullanir ve
-# KOSULSUZ olmali (D-486: sessiz atlama). Dongu YOK — kemgu yalniz src/*.c'ye bagli.
-selfhost/konak.kem: selfhost/konak.kem.in $(KONAK_DENETCI) FORCE
+# [D-469] selfhost/konak.kem — KONAK HEDEFİ, DERLEME ANINDA ÜRETİLİR.
+# codegen.kem'in önişlemcisi ya da önceden tanımlı hedef sabiti yok; "varsayılan hedef = üzerinde kurulduğum makine"
+# kuralı ancak üretilen modülle kurulur.
+# FORCE + cmp KASITLI: yalnız Makefile'a bağlı olsaydı aynı ağaç başka mimaride kurulunca dosya YENİ görünür, derleyici
+# yanlış konakla kurulurdu. İçerik her koşumda üretilir, dosya yalnız DEĞİŞTİYSE yazılır.
+# [D-658] Üretilen modül geçerli KEMGU olmalı: Windows CI'da `printf` Türkçe baytları çift kodluyordu (son satır denetler).
+selfhost/konak.kem: selfhost/konak.kem.in $(KURUCU) FORCE
 	@# [D-772] Geçici ad süreç başına (paralel/özyineli make aynı .tmp'yi yarışarak yazıyordu; Codex dalga 16).
 	@g=$@.tmp.$$$$; sed -e 's|@ARCH@|$(ARCH)|g' -e 's|@TRIPLE@|$(HOST_TRIPLE)|g' selfhost/konak.kem.in > $$g; \
 	 if grep -q '@ARCH@\|@TRIPLE@' $$g; then echo "🔴 konak.kem: yer tutucu IKAME EDILMEDI (ARCH=$(ARCH))"; rm -f $$g; exit 1; fi; \
 	 if cmp -s $$g $@ 2>/dev/null; then rm -f $$g; else mv -f $$g $@; fi
-	@$(KONAK_DENETCI) --check $@ >/dev/null 2>&1 || { echo "🔴 konak.kem GECERSIZ KEMGU uretildi (kodlama bozulmasi?) — tani:"; $(KONAK_DENETCI) --check $@ 2>&1 | head -4; exit 1; }
+	@$(KURUCU) --check $@ >/dev/null 2>&1 || { echo "🔴 konak.kem GECERSIZ KEMGU uretildi (kodlama bozulmasi?) — tani:"; $(KURUCU) --check $@ 2>&1 | head -4; exit 1; }
 
 
 FORCE:
@@ -746,8 +378,7 @@ FORCE:
 # tasiyordu ve Windows CI tam burada `Error 1` ile dustu; LOG SEBEBI
 # HIC GOSTERMEDI. Ayni sinif D-636'da `kemgu_self` icin kapatilmisti,
 # bu iki kural GOZDEN KACMISTI. Konak modulu bu kuralin ILK tuketicisidir
-# (test_tumu sirasinda codegen_diff'ten once onu okuyan kapi YOK), yani
-# uretim kurali sessizce dusse ilk belirti tam burada cikar -> ayrica
+# yani uretim kurali sessizce dusse ilk belirti tam burada cikar -> ayrica
 # ve GURULTULU denetlenir. Kismi `.ll` SILINIR (bayat artefakt tuzagi).
 # [D-986] H0 bellek: `--tahliye` ile derlenir → metin yerlesikleri kuresel (hic bosalmayan) bolge yerine
 # cagiranin bolgesine tahsis eder; tip kapisinin ~36 MB'lik artigi bolge-kapali islev donusunde geri doner.
@@ -773,28 +404,9 @@ $(BUILD)/kdl_runtime_lto.o: $(BUILD)/kdl_runtime_lto.ll
 $(BUILD)/codegen$(EXE): $(BUILD)/codegen.ll $(BUILD)/kdl_runtime_lto.o
 	@clang -O2 -flto -x ir $(BUILD)/codegen.ll -x none $(BUILD)/kdl_runtime_lto.o -o $@ || { echo "🔴 self-host codegen link edilemedi"; exit 1; }
 
-calistir_codegen_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
-	@CODEGEN=$(BUILD)/codegen$(EXE) KONAK_MIM=$(ARCH) bash test/codegen_diff_harness.sh
 
-# D-395: GENİŞ codegen eşdeğerlik kapısı. calistir_codegen_diff dar korpusta
-# (test/cg_korpus/) koşar; bu kapı GERÇEK programlarda (test/ornekler + stdlib/temel)
-# exit koduna EK OLARAK stdout'u da karşılaştırır. Yazılmadan önce bu yüzeyde 31
-# sapma birikmişti ve codegen_diff hiçbirini görmüyordu.
-calistir_codegen_genis: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
-	@CODEGEN=build/codegen$(EXE) bash test/codegen_genis_harness.sh
 
-# D-418: BARE-METAL / ARM64 yapı paritesi kapısı. runtime/*.kem host'ta
-# LINKLENMEZ -> davranissal kapilarin HEPSI bu yuzeyi atliyordu ve self-host
-# --mimari bayragini hic tanimadigi icin bare-metal kodu DERLEYEMIYORDU BILE.
-calistir_baremetal_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
-	@CODEGEN=build/codegen$(EXE) bash test/baremetal_diff_harness.sh
 
-# D-417: SABİT-SÜRE spekülasyon bariyeri kapısı. Davranışsal kapılar bu kusuru
-# GÖREMEZ: bariyeri silince codegen_diff 139/139 YEŞİL kaldı (sabotaj S159),
-# bariyer sayısı 10 -> 0 düştü. Güvenlik özelliklerinde "program doğru çalıştı"
-# yetersiz kanıttır — bu kapı YAPIYI (bariyer sayısını) C ile karşılaştırır.
-calistir_ct_bariyer: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
-	@CODEGEN=build/codegen$(EXE) bash test/ct_bariyer_harness.sh
 
 # D-428: KAPISIZ KALAN yüzeylerde `--check` paritesi. Dizin sayımı yapılınca
 # `test/snapshots` (82 dosya) başta olmak üzere ALTI yüzeyin daha kapısız olduğu
@@ -806,7 +418,7 @@ calistir_ct_bariyer: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codege
 #
 # NEDEN: ~128 QEMU hedefinin HICBIRI test_tumu'da degil ve bu MESRUDUR (D-447'de
 # olculdu: host'ta kosamazlar). Ama bunun bir bedeli var — D-448'de saptandi:
-# `src/llvm.c`ye dokunan bir degisiklik KEMGU-OS'u kirsa HICBIR HOST KAPISI
+# derleyiciye dokunan bir degisiklik KEMGU-OS'u kirsa HICBIR HOST KAPISI
 # GORMEZ. D-448 o gun iki hedefi ELLE kosturmustu; elle kosturulan olcum kapi
 # DEGILDIR (D-395'in dersi).
 #
@@ -872,52 +484,18 @@ calistir_belge_kapisi:
 calistir_ag_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
 	@CODEGEN=build/codegen$(EXE) bash test/ag_kosum_harness.sh
 
-calistir_check_genis: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
-	@CODEGEN=build/codegen$(EXE) bash test/check_genis_harness.sh
 
-# D-427: VirtIO SÜRÜCÜ yüzeyi. 19 dosya HİÇBİR kapının altında değildi ve
-# D-424'ün tip kapısı eklenince self-host onları DERLEYEMEZ oldu (C 11/63/68
-# define, self 0) — hiçbir kapı görmedi. Kör nokta kapı olmadığı için vardı.
-calistir_surucu_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
-	@CODEGEN=build/codegen$(EXE) bash test/surucu_diff_harness.sh
 
 # [D-736] surucu_diff YAPIYI olcer (linklemez). Bu kapi virtio host-mock
 # testlerini IKI derleyicide LINKLEYIP CALISTIRIR (exit 0 + stdout esitligi).
 calistir_surucu_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@bash test/surucu_kosum_harness.sh
 
-# D-422: HOST korpusunda YAPISAL IR paritesi. Tek oturumda AYNI sınıftan ÜÇ
-# sapma çıktı ve davranışsal kapıların HİÇBİRİ görmedi (açık `-> boş` → i32,
-# `sonuç<bos,X>` payload → i32, `mantıksal` dönüş → i32). Üçü de geçerli IR
-# üretir ve exit/stdout DEĞİŞTİRMEZ; LLVM uyuşmazlığı sessizce kabul eder
-# (D-295). `baremetal_diff` bunu ölçer ama yalnız `runtime/` yüzeyinde.
-calistir_yapi_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
-	@CODEGEN=build/codegen$(EXE) bash test/yapi_diff_harness.sh
 
-# D-402: ÇAPRAZ-DOSYA MODÜL codegen kapısı. test/moduller hiçbir kapının altında
-# DEĞİLDİ; D-401b regresyonu (11/18 → 9/18, biri SESSİZ YANLIŞ CEVAP) yalnız elle
-# ölçümle yakalandı — codegen_diff ve codegen_genis ikisi de yeşildi.
-calistir_modul_codegen: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/codegen$(EXE)
-	@CODEGEN=build/codegen$(EXE) bash test/modul_codegen_harness.sh
 
-# SELF-HOST bootstrap (Aşama 5): bağımsız korpus karşılaştırmaları ve IR sabit noktası.
-CODEGEN_BOOTSTRAP_BOLUMLERI := $(addprefix calistir_codegen_bootstrap_bolum_,lexer parser checker fixpoint)
-CODEGEN_BOOTSTRAP_STAGE0 := $(BUILD)/cgboot-stage0$(EXE)
-.PHONY: $(CODEGEN_BOOTSTRAP_BOLUMLERI)
-calistir_codegen_bootstrap: $(CODEGEN_BOOTSTRAP_BOLUMLERI)
-$(CODEGEN_BOOTSTRAP_BOLUMLERI): calistir_codegen_bootstrap_bolum_%: $(CODEGEN_BOOTSTRAP_STAGE0)
-	@CGBOOT_STAGE0="$(CODEGEN_BOOTSTRAP_STAGE0)" bash test/codegen_bootstrap_harness.sh $*
-kapi_sinifi_derleyici: $(CODEGEN_BOOTSTRAP_BOLUMLERI)
-
-# Bir make işi IR denetimini ve bağlantıyı birlikte tamamlar. Aşama
-# çıktısı, konuklar diğer işlerde koşarken arada yeniden sıraya girmez.
-$(CODEGEN_BOOTSTRAP_STAGE0): selfhost/codegen.kem selfhost/konak.kem $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o Makefile FORCE | $(BUILD)
-	@ir="$(BUILD)/cgboot-stage0.ll"; rt="$(BUILD)/kdl_runtime.o"; \
-	 python3 tools/kapi/bootstrap_onbellek.py "$(BUILD)/kemgu$(EXE)" "$<" "$$ir" && \
-	 if [ ! -x "$@" ] || [ "$$ir" -nt "$@" ] || [ "$$rt" -nt "$@" ] || [ Makefile -nt "$@" ]; then \
-	   g="$@.tmp.$$$$$(EXE)"; \
-	   clang -x ir "$$ir" -x none "$$rt" -o "$$g" && mv -f -- "$$g" "$@" || { rm -f -- "$$g"; exit 1; }; \
-	 fi
+# Kendini derleme sabit noktası (ayrıntı betiğin başında).
+calistir_codegen_bootstrap: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@bash test/codegen_bootstrap_harness.sh
 
 # D-256: çıplak işlev "sıfır region-symbol" IR-İÇERİK parite gate'i (Bulgu #1 regresyonu).
 # codegen_diff exit-kodu bunu yakalayamaz (çıplak allocator host'ta linklenir → sızıntı
@@ -949,7 +527,7 @@ calistir_kem_malloc_kompozisyon: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o sel
 # stderr artik BASTIRILMIYOR ve komutlar gorunur (`@` yok) — bu hedef elle
 # calistirilan bir kolayliktir, sessiz olmasinin degeri yok.
 #
-# ⚠ `calistir_self_driver` BU HEDEFE BAGLI DEGIL: harness kendi driver'ini kurar
+# ⚠ `` BU HEDEFE BAGLI DEGIL: harness kendi driver'ini kurar
 # (SELF/SELF2 env). O yuzden bu hedef test_tumu'da yok ve bozuklugu hicbir kapi
 # yakalamadi. Asagidaki duman denetimi o bosluGu kapatir: ikili yalniz URETILMIS
 # olmakla kalmaz, KOSUP IR uretebildigi de dogrulanir.
@@ -960,10 +538,6 @@ kemgu_self: $(BUILD)/kemgu$(EXE) selfhost/konak.kem $(BUILD)/kdl_runtime.o
 		{ echo "FAIL: $(BUILD)/kemgu_self$(EXE) uretildi ama IR uretemiyor"; exit 1; }
 	@echo "$(BUILD)/kemgu_self$(EXE) uretildi + duman denetimi gecti."
 
-# AŞAMA 4/5 driver doğruluk: C-derlenmiş + self-host-derlenmiş driver, 4 mod (--token/
-# --parse/--check/--llvm) C oracle ile eşleşir + FIXPOINT. (Harness driver'ı kendi içinde üretir.)
-calistir_self_driver: $(BUILD)/kemgu$(EXE) selfhost/konak.kem $(BUILD)/kdl_runtime.o
-	@KONAK_MIM=$(ARCH) bash test/selfhost_driver_harness.sh
 
 calistir_stdlib_check: $(BUILD)/kemgu$(EXE) calistir_kripto_check | $(BUILD)
 	@echo "stdlib tip kontrolu (kutuphane + test birlestirilerek)..."
@@ -5222,21 +4796,21 @@ kapi_sinifi_arm-qemu: \
 	calistir_smp_mcs_test_arm calistir_smp_queue_test_arm calistir_spark_imaj_denetimi
 
 kapi_sinifi_derleyici: \
-	calistir_alan_uyari calistir_anahtar_kelime_kapisi calistir_arayuz calistir_arena_test calistir_arm64_test \
-	calistir_artimli calistir_ast_test calistir_baremetal_diff calistir_birim calistir_bolge_atama_test \
+	calistir_alan_uyari calistir_anahtar_kelime_kapisi calistir_arayuz calistir_arm64_test \
+	calistir_artimli calistir_birim \
 	calistir_kullanici_metin \
-	calistir_bolge_operand calistir_bolge_tembel calistir_bolge_test calistir_bolge_yonlendirme calistir_capability_test \
-	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_check_genis calistir_check_kapisi calistir_checker_diff \
-	calistir_codegen_bootstrap calistir_codegen_diff calistir_codegen_genis calistir_ct_bariyer \
-	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk calistir_drf_test \
-	calistir_escape_test calistir_fuzz_advanced calistir_fuzz_test calistir_kanal_omru calistir_kripto_check \
-	calistir_lambda_test calistir_lexer_diff calistir_lexer_test calistir_linear_test calistir_llvm_dogrula_test \
-	calistir_llvm_test calistir_lsp_test calistir_mmio_bare_metal calistir_mmio_volatile calistir_modul_codegen \
-	calistir_olu_bolge calistir_parser_diff calistir_parser_test calistir_sabitsure_test calistir_self_driver \
-	calistir_sembol_test calistir_sifir_bolme calistir_sifir_uyari calistir_simd_llvm_test \
-	calistir_snapshot_test calistir_stdlib_check calistir_stdlib_ithal calistir_surucu_diff \
-	calistir_tahliye_dongu calistir_tahliye_uret calistir_tasma calistir_tip_kontrol_test calistir_tip_test \
-	calistir_u045_tavan calistir_uart_merhaba_bare_metal calistir_wcet_test calistir_yapi_diff \
+	calistir_bolge_tembel calistir_bolge_yonlendirme \
+	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_check_kapisi \
+	calistir_codegen_bootstrap \
+	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk \
+	calistir_kanal_omru calistir_kripto_check \
+	calistir_lambda_test calistir_lexer_diff \
+	calistir_llvm_test calistir_mmio_bare_metal calistir_mmio_volatile \
+	calistir_olu_bolge calistir_parser_diff \
+	calistir_sifir_bolme calistir_sifir_uyari calistir_simd_llvm_test \
+	calistir_stdlib_check calistir_stdlib_ithal \
+	calistir_tahliye_dongu calistir_tahliye_uret calistir_tasma \
+	calistir_u045_tavan calistir_uart_merhaba_bare_metal \
 	calistir_yigin_geri
 
 kapi_sinifi_diger: \
@@ -5244,11 +4818,11 @@ kapi_sinifi_diger: \
 	calistir_belge_kapisi calistir_bm_x86_ag_iki calistir_bolge_kirpma_test calistir_bolge_sayac_yarisi \
 	calistir_chatgpt_kopru calistir_ciplak_region_free calistir_dizi_perf_test calistir_dizi_uzat_test \
 	calistir_e4k_bellek calistir_eszamanli_kosum calistir_gorev_msan calistir_gorev_rho calistir_gorev_rt_test \
-	calistir_json_test calistir_kapi_butcesi calistir_kapi_kapsam calistir_kapi_kayit calistir_kapi_secici \
+	calistir_kapi_butcesi calistir_kapi_kapsam calistir_kapi_kayit calistir_kapi_secici \
 	calistir_kapi_yuzey calistir_kdl_bolge_test calistir_kem_malloc_kompozisyon calistir_kripto_kosum \
-	calistir_lean_sorry calistir_lean_tam calistir_mmio_test calistir_otp_cli_test calistir_panik_test \
+	calistir_lean_sorry calistir_lean_tam calistir_otp_cli_test calistir_panik_test \
 	calistir_paylasim_denetimi calistir_perf_bellek calistir_qemu_cekirdek calistir_runtime_link_test \
-	calistir_simd_test calistir_surucu_kosum calistir_uart_16550_test calistir_uart_pl011_test \
+	calistir_surucu_kosum calistir_uart_16550_test calistir_uart_pl011_test \
 	calistir_uart_vtable_test calistir_yazdir_bare_test
 
 # [D-772] Ölçümlü tam koşum: her tarif satırı zaman_kabuk.sh üzerinden koşar, sonunda kapı başına
@@ -5335,8 +4909,8 @@ X86_UZUN_KAPILAR := $(addprefix calistir_bm_x86_,\
 	kabuk14 v1 tftp_teshis tcp_verim ps2_irq ps2_karma)
 test_tumu: export KEMGU_TAM_TAKIM := 1
 # Ortak derleyiciyi hazırlayan kapıları ve disk önkoşul zincirini başa al.
-TEST_TUMU_ERKEN_KAPILAR := calistir_codegen_bootstrap calistir_codegen_diff calistir_bm_x86_disk
-test_tumu: $(TEST_TUMU_ERKEN_KAPILAR) $(X86_UZUN_KAPILAR) calistir_bozma_taramasi calistir_cekirdek_onbellek calistir_bm_x86_surec_abi calistir_bm_x86_surec calistir_bm_x86_heap_uzat calistir_bm_x86_tahliye calistir_bm_x86_kabuk_tahliye calistir_bm_x86_blok calistir_bm_x86_guc calistir_bm_x86_ps2_karma calistir_bm_x86_ps2_irq calistir_bm_x86_apic calistir_bm_x86_istisna calistir_bm_x86_uefi_pc calistir_bm_x86_uefi_kabuk calistir_bm_x86_uefi calistir_bm_x86_ps2 calistir_bm_x86_panik calistir_stdlib_ithal calistir_bm_x86_ekran calistir_bm_x86_kabuk calistir_bm_x86_usb calistir_bm_x86_ahci calistir_lexer_test calistir_arena_test calistir_ast_test calistir_parser_test calistir_tip_test calistir_sembol_test calistir_tip_kontrol_test calistir_bolge_test calistir_bolge_atama_test calistir_escape_test calistir_json_test calistir_lsp_test calistir_llvm_test calistir_llvm_dogrula_test calistir_linear_test calistir_sabitsure_test calistir_wcet_test calistir_capability_test calistir_mmio_test calistir_mmio_bare_metal calistir_drf_test calistir_simd_test calistir_simd_llvm_test calistir_snapshot_test calistir_fuzz_test calistir_fuzz_advanced calistir_runtime_link_test calistir_gorev_rt_test calistir_kdl_bolge_test calistir_dizi_uzat_test calistir_bolge_kirpma_test calistir_bolge_sayac_yarisi calistir_gorev_msan calistir_otp_cli_test calistir_dizi_perf_test calistir_stdlib_check calistir_kripto_kosum calistir_uart_pl011_test calistir_yazdir_bare_test calistir_uart_16550_test calistir_panik_test calistir_uart_vtable_test calistir_dizi_sinir_test calistir_lambda_test calistir_codegen_genis calistir_modul_codegen calistir_ct_bariyer calistir_baremetal_diff calistir_yapi_diff calistir_surucu_diff calistir_surucu_kosum calistir_belge_kapisi calistir_check_genis calistir_ag_kosum calistir_ciplak_region_free calistir_kem_malloc_kompozisyon calistir_self_driver calistir_check_kapisi calistir_bolge_yonlendirme calistir_bolge_operand calistir_bolge_tembel calistir_drf_gorunurluk calistir_eszamanli_kosum calistir_lean_sorry calistir_anahtar_kelime_kapisi calistir_sifir_uyari calistir_sifir_bolme calistir_tasma calistir_kanal_omru calistir_gorev_rho calistir_perf_bellek calistir_checker_diff calistir_qemu_cekirdek calistir_parser_diff calistir_lexer_diff calistir_asan_denetim calistir_asan_matris calistir_arm64_test calistir_chatgpt_kopru calistir_qtest calistir_bm_x86_nvme
+TEST_TUMU_ERKEN_KAPILAR := calistir_codegen_bootstrap calistir_bm_x86_disk
+test_tumu: $(TEST_TUMU_ERKEN_KAPILAR) $(X86_UZUN_KAPILAR) calistir_bozma_taramasi calistir_cekirdek_onbellek calistir_bm_x86_surec_abi calistir_bm_x86_surec calistir_bm_x86_heap_uzat calistir_bm_x86_tahliye calistir_bm_x86_kabuk_tahliye calistir_bm_x86_blok calistir_bm_x86_guc calistir_bm_x86_ps2_karma calistir_bm_x86_ps2_irq calistir_bm_x86_apic calistir_bm_x86_istisna calistir_bm_x86_uefi_pc calistir_bm_x86_uefi_kabuk calistir_bm_x86_uefi calistir_bm_x86_ps2 calistir_bm_x86_panik calistir_stdlib_ithal calistir_bm_x86_ekran calistir_bm_x86_kabuk calistir_bm_x86_usb calistir_bm_x86_ahci calistir_llvm_test calistir_mmio_bare_metal calistir_simd_llvm_test calistir_runtime_link_test calistir_gorev_rt_test calistir_kdl_bolge_test calistir_dizi_uzat_test calistir_bolge_kirpma_test calistir_bolge_sayac_yarisi calistir_gorev_msan calistir_otp_cli_test calistir_dizi_perf_test calistir_stdlib_check calistir_kripto_kosum calistir_uart_pl011_test calistir_yazdir_bare_test calistir_uart_16550_test calistir_panik_test calistir_uart_vtable_test calistir_dizi_sinir_test calistir_lambda_test calistir_surucu_kosum calistir_belge_kapisi calistir_ag_kosum calistir_ciplak_region_free calistir_kem_malloc_kompozisyon calistir_check_kapisi calistir_bolge_yonlendirme calistir_bolge_tembel calistir_drf_gorunurluk calistir_eszamanli_kosum calistir_lean_sorry calistir_anahtar_kelime_kapisi calistir_sifir_uyari calistir_sifir_bolme calistir_tasma calistir_kanal_omru calistir_gorev_rho calistir_perf_bellek calistir_qemu_cekirdek calistir_parser_diff calistir_lexer_diff calistir_asan_denetim calistir_asan_matris calistir_arm64_test calistir_chatgpt_kopru calistir_qtest calistir_bm_x86_nvme
 	@python3 -B tests/qemu/sure_takimi.py
 	@echo "İşlev kapıları geçti. Başarım için ölçüm özetine bakın."
 
@@ -5427,11 +5001,7 @@ calistir_sifir_bolme: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_r
 # [D-524] Aritmetik tasma: SARMA TANIMLI mi, -O0/-O2'de KARARLI mi?
 # Kaydirma (D-514) UB'ydi ve paniklendi; tasma DEGIL — bu kapi MEVCUT davranisi
 # SABITLER (dil degisikligi YOK) ve IR'da nsw/nuw sizmasini yakalar.
-# [D-543] KANAL OMRU kapisi — kanal cikista serbest birakiliyor mu?
-# Davranissal kapilar KORDUR: serbest kaldirilsa program yine 15 doner ve
-# codegen_diff yesil kalir. Bu kapi YAPI + DAVRANIS + ASan SAGLIGINI olcer.
-# [D-544-b] SELF-HOST de olculur: port yalniz C'de olsaydi codegen_diff
-# cikis koduna baktigi icin ayrisma SESSIZ kalirdi (D-486).
+# [D-543] KANAL OMRU: kanal cikista serbest birakiliyor mu? Cikis kodu bunu gostermez; YAPI + DAVRANIS + ASan olculur.
 calistir_kanal_omru: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/kanal_omru_harness.sh
 
@@ -5521,14 +5091,9 @@ calistir_eszamanli_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/eszamanli_kosum_harness.sh
 
 
-# [D-506] YAPISAL kapi: BOLGE OPERANDI paritesi (C vs self-host).
-# ⚠ Uc mevcut kapi da bu sapmayi GOREMEZ: codegen_diff CIKIS KODU,
-# yapi_diff `define` KUMESI, checker_diff TANI karsilastirir.
 calistir_bolge_tembel: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@CODEGEN=$(BUILD)/codegen$(EXE) bash test/bolge_tembel_harness.sh
 
-calistir_bolge_operand: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
-	@CODEGEN=$(BUILD)/codegen$(EXE) bash test/bolge_operand_harness.sh
 
 calistir_bolge_yonlendirme: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@bash test/bolge_yonlendirme_harness.sh
@@ -5865,7 +5430,7 @@ calistir_mmio_volatile: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_
 
 .PHONY: calistir_derleme_olcum
 test_tumu: calistir_derleme_olcum
-calistir_derleme_olcum: $(BUILD)/kemgu$(EXE) $(BUILD)/kemgu_o2$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
+calistir_derleme_olcum: $(BUILD)/kemgu$(EXE) $(KURUCU) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@bash test/olcum/derleme_harness.sh
 
 .PHONY: calistir_bm_x86_arac16
@@ -6042,8 +5607,8 @@ calistir_kapi_kapsam:
 
 # [D-867] G2/G3: test_tumu'daki her kapı .PHONY; .PHONY olup takımda olmayan her kapı test/olcum/kapi_disarida.tsv'de
 # gerekçeli. Aşağıdaki 16 kapı takımdaydı ama .PHONY değildi (aynı adlı bir dosya onları sessizce atlatırdı).
-.PHONY: calistir_asan_denetim calistir_asan_matris calistir_checker_diff calistir_ciplak_region_free \
-	calistir_codegen_bootstrap calistir_codegen_diff calistir_dizi_sinir_test calistir_drf_test \
+.PHONY: calistir_asan_denetim calistir_asan_matris calistir_ciplak_region_free \
+	calistir_codegen_bootstrap calistir_dizi_sinir_test \
 	calistir_kem_malloc_kompozisyon calistir_kem_os_arm calistir_lambda_test calistir_lexer_diff \
 	calistir_parser_diff calistir_ring3_page_test_x86 calistir_smp_mcs_test_arm calistir_smp_queue_test_arm
 .PHONY: calistir_kapi_kayit

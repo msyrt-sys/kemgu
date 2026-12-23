@@ -70,18 +70,6 @@ jobs:
           export PATH=/clang64/bin:$PATH
           mingw32-make -j"${NUMBER_OF_PROCESSORS}" --output-sync=target calistir_stdlib_check
 
-      - name: Snapshot test
-        id: w_snap
-        run: |
-          export PATH=/clang64/bin:$PATH
-          mingw32-make -j"${NUMBER_OF_PROCESSORS}" --output-sync=target calistir_snapshot_test
-
-      - name: Fuzzer (10000 iter ASan)
-        id: w_fuzz
-        run: |
-          export PATH=/clang64/bin:$PATH
-          mingw32-make -j"${NUMBER_OF_PROCESSORS}" --output-sync=target calistir_fuzz_test
-
       - name: Runtime link test
         id: w_rt
         run: |
@@ -99,8 +87,6 @@ jobs:
           S_DERLE: ${{ steps.w_derle.outcome }}
           S_TUMU: ${{ steps.w_tumu.outcome }}
           S_STDLIB: ${{ steps.w_stdlib.outcome }}
-          S_SNAP: ${{ steps.w_snap.outcome }}
-          S_FUZZ: ${{ steps.w_fuzz.outcome }}
           S_RT: ${{ steps.w_rt.outcome }}
         run: |
           d() { case "$1" in success) echo "OK";; failure) echo "BASARISIZ";; skipped) echo "ATLANDI";; cancelled) echo "IPTAL";; *) echo "BILINMIYOR ($1)";; esac; }
@@ -112,8 +98,6 @@ jobs:
             echo "| Derleme | $(d "$S_DERLE") |"
             echo "| test_tumu | $(d "$S_TUMU") |"
             echo "| stdlib --check | $(d "$S_STDLIB") |"
-            echo "| snapshot | $(d "$S_SNAP") |"
-            echo "| fuzz (ASan) | $(d "$S_FUZZ") |"
             echo "| runtime link | $(d "$S_RT") |"
           } >> $GITHUB_STEP_SUMMARY
 
@@ -157,14 +141,6 @@ jobs:
         id: l_stdlib
         run: make -j"$(nproc)" --output-sync=target calistir_stdlib_check
 
-      - name: Snapshot test
-        id: l_snap
-        run: make -j"$(nproc)" --output-sync=target calistir_snapshot_test
-
-      - name: Fuzzer (10000 iter ASan + UBSan)
-        id: l_fuzz
-        run: make -j"$(nproc)" --output-sync=target calistir_fuzz_test
-
       - name: Runtime link test
         id: l_rt
         run: make -j"$(nproc)" --output-sync=target calistir_runtime_link_test
@@ -176,8 +152,6 @@ jobs:
           S_DERLE: ${{ steps.l_derle.outcome }}
           S_TUMU: ${{ steps.l_tumu.outcome }}
           S_STDLIB: ${{ steps.l_stdlib.outcome }}
-          S_SNAP: ${{ steps.l_snap.outcome }}
-          S_FUZZ: ${{ steps.l_fuzz.outcome }}
           S_RT: ${{ steps.l_rt.outcome }}
         run: |
           d() { case "$1" in success) echo "OK";; failure) echo "BASARISIZ";; skipped) echo "ATLANDI";; cancelled) echo "IPTAL";; *) echo "BILINMIYOR ($1)";; esac; }
@@ -189,7 +163,5 @@ jobs:
             echo "| Derleme | $(d "$S_DERLE") |"
             echo "| test_tumu | $(d "$S_TUMU") |"
             echo "| stdlib --check | $(d "$S_STDLIB") |"
-            echo "| snapshot | $(d "$S_SNAP") |"
-            echo "| fuzz (ASan+UBSan) | $(d "$S_FUZZ") |"
             echo "| runtime link | $(d "$S_RT") |"
           } >> $GITHUB_STEP_SUMMARY

@@ -54,7 +54,6 @@ def sina(ikili, dizin):
         ("cg1_aritmetik.kem", "yapı", '"volatile":0', '"volatile":1'),
         ("cg8_boyut.kem", "bölge", '"dizi":"Y"', '"dizi":"C"'),
         ("cg_sabitsure.kem", "bariyer", '"csdb":10', '"csdb":11'),
-        ("birim/os", "çıplak", '"noredzone":0', '"noredzone":1'),
     ]:
         j, = [j for j, s in enumerate(satirlar) if s.split("\t")[0].endswith(ad)
               and s.split("\t")[2] == kip]
@@ -64,9 +63,9 @@ def sina(ikili, dizin):
     kaydet(bozuk)
     fark = reddet(a, "tazele")
     degisen = {"-" + b for b, s in zip(bozuk, satirlar) if s != b}
-    if len(degisen) != 7 or degisen != {s for s in fark if s.startswith("-") and not s.startswith("---")}:
+    if len(degisen) != 6 or degisen != {s for s in fark if s.startswith("-") and not s.startswith("---")}:
         raise AssertionError(fark[:8])
-    print("4 üyelik/kaynak ve 7 ayrı sonuç bozulması yakalandı")
+    print("4 üyelik/kaynak ve 6 ayrı sonuç bozulması yakalandı")
 
 
 if __name__ == "__main__":

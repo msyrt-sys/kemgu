@@ -1,12 +1,12 @@
-"""Dört IR kapısındaki yapıları ölçer. Girdi listelerinin kaynağı mevcut tarifler."""
+"""IR yapısı: imzalar, bölge sınıfları, sabit süre bariyerleri ve çekirdek birimlerinin değişmezleri."""
 from concurrent.futures import ThreadPoolExecutor
-from functools import cache
 from pathlib import Path
 import re
 import sys
 import shutil
 from tempfile import TemporaryDirectory
 
+from listeler import BIRIMLER, OS_PARCA, PARCALAR
 from sonuc import derle, kos, ozet, yaz
 
 
@@ -19,18 +19,12 @@ def liste(metin, ad):
     return bulunan.replace("\\\n", " ")
 
 
-def karma(veri):
-    return ozet(yaz(veri).encode("utf-8"))
-
-
-def imzalar(ir, ac=None):
-    # ir_donus_karsilastir.py ile aynı düz yapıları aç. SSA adları dışarıda.
+def imzalar(ir):
+    # Adlandırılmış düz yapıları aç. SSA adları dışarıda.
     tipler = dict(re.findall(r"^(%[\w.]+) = type (\{[^{}%]*\})", ir, re.M))
     sonuc = []
     for tur, ad in re.findall(r"^define (.+?) @([^ (]+)\(", ir, re.M):
-        if ac is None or ad in ac:
-            tur = tipler.get(tur, tur)
-        sonuc.append(ad + ":" + re.sub(r"\s+", "", tur))
+        sonuc.append(ad + ":" + re.sub(r"\s+", "", tipler.get(tur, tur)))
     if not sonuc or len(sonuc) != len(re.findall("^define ", ir, re.M)):
         raise ValueError("IR tanımı eksik")
     return sorted(sonuc)
@@ -55,11 +49,6 @@ def bolge(ir):
         ortam.extend("H" if t == "malloc" else "B" for t in
                      re.findall(r"call ptr @(malloc|kdl_bolge_ayir)", govde))
     return {"dizi": "".join(dizi), "ortam": "".join(ortam)}
-
-
-@cache
-def muaf(sinif):
-    return set(liste(oku("test/yapi_diff_harness.sh"), "MUAF_" + sinif).split())
 
 
 def yapi(ikili, yol, kip):
@@ -103,10 +92,7 @@ def yapi(ikili, yol, kip):
         return bolge(ir) if "kdl_dizi_olustur(ptr" in ir else "dizi yok"
     if not re.search("^define ", ir, re.M):
         return "tanım yok"
-    imza = imzalar(ir)
-    if yol.stem in muaf("K3"):
-        imza = [s.split(":")[0] if "lambda" in s else s for s in imza]
-    return {"volatile": say(ir, "load volatile|store volatile"), "imza": imza}
+    return {"volatile": say(ir, "load volatile|store volatile"), "imza": imzalar(ir)}
 
 
 def kucukler():
@@ -122,11 +108,9 @@ def kucukler():
 
 
 def birimler():
-    betik = oku("test/baremetal_diff_harness.sh")
-    yield "os", liste(betik, "OS_PARCA").split(), "aarch64"
-    for satir in liste(betik, "BIRIMLER").splitlines():
-        ad, yollar = satir.split("|")
-        yield ad, yollar.split(), "aarch64"
+    yield "os", OS_PARCA, "aarch64"
+    for ad, yollar in BIRIMLER.items():
+        yield ad, yollar, "aarch64"
     x86, = re.findall(r"cat (runtime/kem_heap\.kem.*kem_os_x86\.kem) > \$\(BUILD\)/kem_os_x86_comb.kem",
                       oku("Makefile"))
     yield "x86", x86.split(), "x86_64-none"
@@ -143,7 +127,7 @@ def kapsam(ir):
     islev = set(re.findall(r"^define [^@\n]*@(\w+)\(", ir, re.M))
     global_ad = set(re.findall(r"^@(\w+) = ", ir, re.M))
     ni = nk = 0
-    for yol in liste(oku("test/baremetal_diff_harness.sh"), "PARCALAR").split():
+    for yol in PARCALAR:
         kaynak = oku(yol)
         i = set(re.findall(r"^\s*(?:(?:çıplak|genel|gerçekzamanlı)\s+)*işlev\s+([a-zA-Z_0-9]+)", kaynak, re.M))
         k = set(re.findall(r"^\s*küresel\s+değişken\s+([a-zA-Z_0-9]+)", kaynak, re.M))
@@ -154,64 +138,43 @@ def kapsam(ir):
     return [ni, nk]
 
 
-def cekirdek(ikili, ad, yol, hedef, ac):
-    ek = ["--tahliye"] if ad == "kabuk" else []
-    ir = derle(ikili, yol, *ek, "--mimari", hedef)
+def cekirdek(ikili, ad, yol, hedef):
+    """Çekirdek kaynakları sık değişir: donuk özet yerine her koşumda geçerli olması gereken kurallar denetlenir."""
+    ir = derle(ikili, yol, *(["--tahliye"] if ad == "kabuk" else []), "--mimari", hedef)
     if not ir:
-        raise ValueError(f"{ikili}: {ad} derlenmedi")
+        raise ValueError(f"{ad} derlenmedi")
     uclu, = re.findall('^target triple = "(.*)"', ir, re.M)
-    # İki adlandırılmış dönüş adıyla karşılaştırılır. KEMGU'nun açık
-    # gövde yaydığı işlevlerde aynı C türünü aç (ir_donus_karsilastir).
-    ac.update(re.findall(r"^define \{.*?\} @([^ (]+)\(", ir, re.M))
-    imza = imzalar(ir, ac)
-    sonuc = {"hedef": uclu, "işlev": len(imza), "abi": karma(imza)}
+    if uclu != ("aarch64-unknown-none-elf" if hedef == "aarch64" else "x86_64-unknown-none-elf"):
+        raise ValueError(f"{ad} hedef üçlüsü {uclu}")
+    islev = len(imzalar(ir))
     if ad == "os":
-        sonuc["parça"] = kapsam(ir)
+        kapsam(ir)
     if ad in ("os", "x86", "kabuk", "blok"):
-        sonuc.update(asm=say(ir, "asm sideeffect"), volatile=say(ir, "load volatile|store volatile"),
-                     inttoptr=say(ir, "inttoptr"), noredzone=say(ir, r"\) noredzone \{"))
-        if ad != "os":
-            sonuc["şablon"] = karma(sorted(re.findall(r'asm sideeffect "[^"]*", "[^"]*"', ir)))
-        if (sonuc["noredzone"] != (0 if ad == "os" else len(imza))
-                or not sonuc["volatile"] or not sonuc["inttoptr"]):
-            raise ValueError(f"{ad} eksik IR: {sonuc}")
-    return sonuc
+        olcum = {k: say(ir, d) for k, d in (("asm", "asm sideeffect"), ("volatile", "load volatile|store volatile"),
+                                            ("inttoptr", "inttoptr"), ("noredzone", r"\) noredzone \{"))}
+        # Kırmızı bölge yalnız çıplak x86'da, orada da her işlevde kapalıdır (D-704).
+        if olcum["noredzone"] != (0 if ad == "os" else islev) or not (olcum["asm"] and olcum["volatile"]
+                                                                       and olcum["inttoptr"]):
+            raise ValueError(f"{ad} eksik IR: {olcum}, {islev} işlev")
 
 
 def buyukler(a):
+    sayi = 0
     with TemporaryDirectory(dir="build") as d:
         for ad, yollar, hedef in birimler():
             yol = Path(d, ad + ".kem")
             yol.write_bytes("".join(map(oku, yollar)).encode("utf-8"))
             if ad in ("kabuk", "blok"):
                 kos(sys.executable, "test/x86_heap_bagla.py", yol)
-            ac = set()
-            sonuc = cekirdek(a.derleyici, ad, yol, hedef, ac)
-            if a.yenile:
-                c = cekirdek(a.c, ad, yol, hedef, ac)
-                if c != sonuc:
-                    raise ValueError(f"{ad} C={c} KEMGU={sonuc}")
-            yield ["birim/" + ad, ozet(yol.read_bytes()), "çıplak", "-", "-", "-", yaz(sonuc)]
+            cekirdek(a.derleyici, ad, yol, hedef)
+            sayi += 1
+    print(f"Çekirdek birimleri: {sayi} derlendi, değişmezler sağlam")
 
 
 def yapilar(a):
     def bir(girdi):
         yol, kip = girdi
-        sonuc = yapi(a.derleyici, yol, kip)
-        if a.yenile:
-            c = yapi(a.c, yol, kip)
-            if kip == "yapı" and yol.stem in muaf("K4") and isinstance(c, dict):
-                # C taban gövdeleri yaymaz. C'deki her imza yine zorunlu.
-                if not set(c["imza"]) <= set(sonuc["imza"]):
-                    raise ValueError(f"{yol}: eksik özelleştirme")
-                sonuc["imza"] = c["imza"]
-            if c != sonuc:
-                raise ValueError(f"{yol} {kip} C={c} KEMGU={sonuc}")
-        elif kip == "yapı" and yol.stem in muaf("K4") and isinstance(sonuc, dict):
-            eski = a.onceki.get((yol.as_posix(), kip))
-            if eski and isinstance(eski, dict):
-                # Fazladan gövdeler C'nin K4 istisnasına dahildir.
-                sonuc["imza"] = [s for s in sonuc["imza"] if s in eski["imza"]]
-        return [yol.as_posix(), ozet(yol.read_bytes()), kip, "-", "-", "-", yaz(sonuc)]
+        return [yol.as_posix(), ozet(yol.read_bytes()), kip, "-", "-", "-", yaz(yapi(a.derleyici, yol, kip))]
+    buyukler(a)
     with ThreadPoolExecutor(a.isci) as h:
-        return list(h.map(bir, kucukler())) + list(buyukler(a))
+        return list(h.map(bir, kucukler()))

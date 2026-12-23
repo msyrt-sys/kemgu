@@ -3,13 +3,15 @@ DALGA82_DAHIL := 1
 .PHONY: calistir_c_mirasi
 test_tumu: calistir_c_mirasi
 kapi_sinifi_derleyici: calistir_c_mirasi
-# Arşivden sonra MIRAS_C= ile tek derleyici.
-MIRAS_C ?= $(C_DERLEYICI)
-calistir_c_mirasi: $(BUILD)/codegen$(EXE) $(MIRAS_C)
-	@python3 -B -X utf8 tools/altin/miras.py --derleyici "$(BUILD)/codegen$(EXE)"
-ifneq ($(MIRAS_C),)
-	@python3 -B -X utf8 tools/altin/miras.py --derleyici "$(MIRAS_C)" --c
-endif
+calistir_c_mirasi: $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/altin/miras.py --derleyici "$<"
+
+# Metin çıktıları (sözcük, AST, tanı, arayüz, bağımlılık) donuk özetle karşılaştırılır.
+.PHONY: calistir_altin_cikti
+test_tumu: calistir_altin_cikti
+kapi_sinifi_derleyici: calistir_altin_cikti
+calistir_altin_cikti: $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/altin/cikti.py --derleyici "$<"
 
 .PHONY: calistir_altin_sonuc
 test_tumu: calistir_altin_sonuc

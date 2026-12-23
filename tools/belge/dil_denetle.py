@@ -1,4 +1,4 @@
-"""Dil tanımını ve iki derleyicideki bütün işaretli örnekleri denetle."""
+"""Dil tanımını ve bütün işaretli örnekleri derleyiciyle denetle."""
 from pathlib import Path
 import re
 import shutil
@@ -116,23 +116,17 @@ def oncelikler(metin):
 
 
 def derleyici_oncelikleri():
-    c = dil_uret.ayikla(dil_uret.oku("src/ifade.c"))
-    sayi = dict(re.findall(r"(ONC_\w+)\s*=\s*(\d+)", c))
-    ikili = c.split("static int ikili_oncelik(")[1].split("default:")[0]
-    ilk = {ad: int(sayi[kat])
-           for grup, kat in re.findall(r"((?:case TOK_\w+:\s*)+)return (ONC_\w+);", ikili)
-           for ad in re.findall(r"TOK_(\w+)", grup)}
     kem = dil_uret.oku("selfhost/codegen.kem").split("işlev ikili_onc(")[1].split("\n}")[0]
-    ikinci = {ad: int(kat)
-              for grup, kat in re.findall(r'eğer (metin_esit\(t, [^{}]+) \{ ver (\d+);', kem)
-              for ad in re.findall(r'"(\w+)"', grup)}
-    if not ilk or ilk != ikinci:
-        raise ValueError(f"İki derleyicide öncelikler ayrıştı: {ilk.items() ^ ikinci.items()}")
-    return ilk
+    onc = {ad: int(kat)
+           for grup, kat in re.findall(r'eğer (metin_esit\(t, [^{}]+) \{ ver (\d+);', kem)
+           for ad in re.findall(r'"(\w+)"', grup)}
+    if not onc:
+        raise ValueError("Derleyicinin öncelik tablosu çözülemedi")
+    return onc
 
 
 def sozcukler(anahtarlar, katlar):
-    adlar = {a: t.removeprefix("TOK_") for a, t in anahtarlar.items()}
+    adlar = dict(anahtarlar)
     for ad in "opak Dizi mimari şablon çevrim girdi çıktı bozulan gönderen alan".split():
         adlar[ad] = "TANIMLAYICI"
     islecler = {op: i for i, kat in enumerate(katlar, 1) for op in kat}
@@ -140,7 +134,7 @@ def sozcukler(anahtarlar, katlar):
     with tempfile.TemporaryDirectory(dir="build") as td:
         kaynak = Path(td) / "soz.kem"
         kaynak.write_bytes(("\n".join([*adlar, *islecler]) + "\n").encode("utf-8"))
-        for ad in ("kemgu", "codegen"):
+        for ad in ("codegen",):
             sonuc = calistir([shutil.which(f"build/{ad}"), "--token", kaynak], stderr=subprocess.STDOUT)
             turler = [s.partition("\t")[0] for s in sonuc.stdout.splitlines()]
             gercek = dict(zip(turler[len(adlar):-1], islecler.values()))
@@ -169,7 +163,7 @@ def denetle():
     sayi = 0
     for kimlik, ornekler in kurallar.items():
         for o, satir in ornekler:
-            for ad in ("kemgu", "codegen"):
+            for ad in ("codegen",):
                 with tempfile.TemporaryDirectory(dir="build") as td:
                     try:
                         dene(o, ad, Path(td))
@@ -186,7 +180,7 @@ def denetle():
                         hatalar.append(f"{kimlik} {ad} {hata}")
     if hatalar:
         raise ValueError("\n".join(hatalar))
-    print(f"Dil tanımı geçti. {len(kurallar)} kural, {sayi} doğrulama (kemgu + codegen).")
+    print(f"Dil tanımı geçti. {len(kurallar)} kural, {sayi} doğrulama.")
 
 
 if __name__ == "__main__":

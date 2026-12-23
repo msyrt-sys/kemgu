@@ -17,7 +17,7 @@ def sina(derleyici):
             ("parser:71", "ISLEV", "YAPI"),
             ("escape:149", "çağıran", "yerel"),
             ("tip_kontrol:221", "T002:1:37", "T002:1:38"),
-            ("linear:1009", "L002:5:30", "L002:5:31"),
+            ("linear:1033", "L002:5:39", "L002:5:38"),
         ]:
             satir, = [s for s in kaynak if s.startswith(ad + "\t")]
             if satir.count(eski) != 1:

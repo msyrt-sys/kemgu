@@ -1,4 +1,8 @@
-"""H1(e) ortak sonuçlar. Normal denetim C çalıştırmaz. Yenileme iki bağımsız ikili ister."""
+"""Derleyicinin donuk sonuçları: tanılar, çalışan programların çıkışı ve çıktısı, IR yapısı.
+
+İlk tablo iki bağımsız uygulamanın (C ve KEMGU) ortak sonucudur. Yenilemede her fark elle incelenir:
+    python3 -B -X utf8 tools/altin/sonuc.py --derleyici build/codegen --yenile          # farkı göster
+    python3 -B -X utf8 tools/altin/sonuc.py --derleyici build/codegen --yenile --onay   # yaz"""
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +19,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
+
+from listeler import BM_MUAF
 
 TABLO = Path("test/altin/sonuc.tsv")
 BASLIK = "dosya\tkaynak_sha256\tkip\tçıkış\tstdout_sha256\tilk_satırlar_veya_tanılar\tyapı"
@@ -83,9 +89,7 @@ def program(yol, ir, yabanci):
         p = kos("clang", "-x", "ir", ll, "-x", "none", "build/kdl_runtime.o",
                 "-o", exe, basari=False)
         if p.returncode:
-            muaf, = re.findall(r'^BM_MUAF="([^"]+)"', Path("test/codegen_genis_harness.sh").read_text(
-                encoding="utf-8"), re.M)
-            if yol.stem in muaf.split() and b"kdl_mmio_" in p.stderr:
+            if yol.stem in BM_MUAF and b"kdl_mmio_" in p.stderr:
                 return "MMIO", b""
             if yol.stem == "05_yapi" and b"error:" in p.stderr:
                 return "D-419", b""
@@ -188,13 +192,7 @@ def sonuclar(a):
         if yol.parent.name == "gomulu_korpus" and yol.name in acik:
             if json.loads(satir[3]) != acik[yol.name]:
                 raise ValueError(f"{yol} açık listesi bayat {satir[3]}")
-            if a.yenile and olc(a.c, yol) == satir:
-                raise ValueError(f"{yol} kapanmış fark")
             return None
-        elif a.yenile:
-            c = olc(a.c, yol)
-            if c != satir:
-                raise ValueError(f"{yol} C={c}, KEMGU={satir}")
         return [yol.as_posix(), ozet(yol.read_bytes()), *satir]
 
     with ThreadPoolExecutor(a.isci) as h:
@@ -228,16 +226,12 @@ def onden_denetle(eski, a):
         raise ValueError("tablo eksik, tazele")
     for s in eski.splitlines()[1:]:
         yol, kod, kip, rc, stdout, ilk, yapi = s.split("\t")
-        if kip == "çıplak":
-            continue
         if not Path(yol).is_file() or ozet(Path(yol).read_bytes()) != kod:
             raise ValueError(f"{yol} silindi veya değişti, tazele")
         anahtar = (yol, kip if kip in ("yapı", "bölge", "bariyer") else "ana")
         if anahtar in gorulen:
             raise ValueError(f"çift kayıt {anahtar}")
         gorulen.add(anahtar)
-        if kip == "yapı":
-            a.onceki[yol, kip] = json.loads(yapi)
     if gorulen != beklenen:
         raise ValueError(f"dosya kümesi değişti, tazele: {sorted(gorulen ^ beklenen)[:10]}")
 
@@ -251,13 +245,9 @@ def calistir(a):
         f"{ad}\t{ozet((ACIK.parent / ad).read_bytes())}\n" for ad in sorted(aciklar()))
     if not a.yenile and once != acik:
         raise ValueError("açık kaynak listesi değişti, tazele")
-    if a.yenile:
-        if not a.c or Path(a.c).read_bytes() == Path(a.derleyici).read_bytes():
-            raise ValueError("Yenilemede ayrı --c ve --derleyici gerekli")
-    elif a.onay:
+    if a.onay and not a.yenile:
         raise ValueError("--onay yalnız --yenile ile kullanılır")
     from yapi import yapilar
-    a.onceki = {}
     if not a.yenile:
         onden_denetle(eski, a)
     veri = sonuclar(a) + yapilar(a)
@@ -284,7 +274,6 @@ def calistir(a):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--derleyici", required=True)
-    p.add_argument("--c")
     p.add_argument("--tablo", type=Path, default=TABLO)
     p.add_argument("--yenile", action="store_true")
     p.add_argument("--onay", action="store_true")

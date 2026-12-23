@@ -6,7 +6,7 @@ from sozcuk_uret import DIZIN, SOZLUK, json_yaz
 
 GRAMER = DIZIN / "kemgu.tmLanguage.json"
 SOZ = json.loads(SOZLUK.read_text(encoding="utf-8"))
-# src/utf8.c yalnız bu Unicode harflerini, ASCII harflerini ve alt çizgiyi alır.
+# Sözcük çözümleyici yalnız bu Unicode harflerini, ASCII harflerini ve alt çizgiyi alır.
 HARF = "A-Za-z_ÇĞİÖŞÜçğıöşü"
 SON = f"(?![{HARF}0-9])"
 AD = f"[{HARF}][{HARF}0-9]*"

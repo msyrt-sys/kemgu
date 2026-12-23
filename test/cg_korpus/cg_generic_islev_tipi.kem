@@ -1,0 +1,12 @@
+işlev kes() -> mantıksal { ver yanlış; }
+işlev poz(x: tam32) -> mantıksal { ver x > 0; }
+işlev tut<T>(f: işlev() -> T) -> T { ver f(); }
+işlev uy<T, U>(f: işlev(T) -> U, x: T) -> U { ver f(x); }
+işlev main() -> tam32 {
+    değişken s: tam32 = 0;
+    eğer değil tut(kes) { s = s + 1; }
+    eğer değil uy(poz, 0 - 4) { s = s + 2; }
+    eğer tut::<mantıksal>(kes) == yanlış { s = s + 4; }
+    yazdir_tam(s);
+    ver 0;
+}

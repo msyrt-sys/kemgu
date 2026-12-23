@@ -4,7 +4,7 @@ from html import escape
 from pathlib import Path
 import re
 
-from tani_dizini import ayikla, coz, iletiler, BIRLESIK, KOD
+from tani_dizini import nedenler, tani_metinleri
 
 DIZIN = Path("belgeler/dil")
 ANA = "KEMGU_Dil_Tanimi_1.0.md"
@@ -29,71 +29,41 @@ def bag(kural):
 
 
 def anahtarlar():
-    s = ayikla(oku("src/anahtar_kelime.c")).split("tablo[] = {")[1].split("};")[0]
-    satirlar = []
-    for satir in s.strip().splitlines():
-        m = re.fullmatch(rf'\s*{{\s*({BIRLESIK}),\s*(\d+),\s*(TOK_\w+)\s*}},\s*', satir)
-        if not m or len(coz(m[1]).encode()) != int(m[2]):
-            raise ValueError(f"Anahtar satırı veya uzunluğu geçersiz: {satir}")
-        satirlar.append((coz(m[1]), m[3]))
-    if not satirlar or sorted(dict(satirlar)) != [a for a, _ in satirlar]:
-        raise ValueError("Anahtar sırası bozuk")
-    return satirlar
+    """Derleyicinin sözcük tablosu (`anahtar_tip`): [(sözcük, simge)], sözcüğe göre sıralı."""
+    alan = oku("selfhost/codegen.kem").split("işlev anahtar_tip(")[1].split("\n}")[0]
+    satirlar = re.findall(r'metin_esit\(w, "([^"]+)"\) \{ ver "([A-Z_]+)"; \}', alan)
+    if not satirlar or len(satirlar) != alan.count('metin_esit(w, "') or len(dict(satirlar)) != len(satirlar):
+        raise ValueError("Anahtar sözcük tablosu çözülemedi")
+    return sorted(satirlar)
 
 
-def tip(s):
-    if s.startswith("tip_olustur_pointer"):
-        return "*" + tip(s.split(",", 1)[1].strip()[:-1])
-    if s.startswith("tip_olustur_dizi"):
-        return "Dizi<" + tip(s.split(",", 1)[1].strip()[:-1]) + ">"
-    m = re.fullmatch(r"tip_olustur_basit\(a,\s*TIP_(\w+)\)", s)
-    if not m:
-        raise ValueError(f"Çözülemeyen tip: {s}")
-    return {"BOS": "boş", "MANTIKSAL": "mantıksal"}.get(m[1], m[1].lower())
-
-
-def imzalar(c, kem):
-    s = c.split("#define EKLE_BUILTIN", 1)[1].split("#undef EKLE_BUILTIN")[0]
+def imzalar(kem):
     imza = {}
-    bas = 0
-    for m in re.finditer(rf'EKLE_BUILTIN\(({BIRLESIK}),\s*(\d+),\s*(?:p|NULL),\s*(\d+),\s*(.*?)\);', s, re.S):
-        ad = coz(m[1])
-        params = re.findall(r'p\[(\d+)\]\s*=\s*([^;]+);', s[bas:m.start()])
-        bas = m.end()
-        if (ad in imza or len(ad.encode()) != int(m[2])
-                or [int(i) for i, _ in params] != list(range(int(m[3])))):
-            raise ValueError(f"Parametre veya ad uzunluğu hatalı: {ad}")
-        imza[ad] = ([tip(t) for _, t in params], tip(m[4]))
-    diger = {}
     alan = kem.split("işlev yerlesik_imzalari_kur(")[1].split("\n}")[0]
     for ad, donus, p in re.findall(r'yerlesik_ekle\(p, "(\w+)", "([^"]+)", (bos|\[.*?\])\);', alan):
-        diger[ad] = (re.findall(r'"([^"]+)"', p), donus)
-    if (not imza or len(imza) != s.count("EKLE_BUILTIN(")
-            or len(diger) != alan.count("yerlesik_ekle(") or imza != diger):
-        fark = {ad: (imza.get(ad), diger.get(ad)) for ad in set(imza) | set(diger)
-                if imza.get(ad) != diger.get(ad)}
-        raise ValueError(f"Yerleşik imza farkı: {fark}")
-    return {a: f"({', '.join(p)}) -> {d}" for a, (p, d) in imza.items()}
+        imza[ad] = f"({', '.join(re.findall(r'\"([^\"]+)\"', p))}) -> {donus}"
+    if not imza or len(imza) != alan.count("yerlesik_ekle("):
+        raise ValueError("Yerleşik imzalar çözülemedi")
+    return imza
 
 
 def yerlesikler(kem):
-    c = ayikla(oku("src/tip_kontrol.c"))
-    normal = imzalar(c, kem)
-    ayrilmis = c.split("AYRILMIS_YERLESIKLER[] = {")[1].split("};")[0]
-    ozel = {coz(x) for x in ayrilmis.split(",") if x.strip()}
-    # Kanal uçları ve özel sözcükler ayrılmış ad tablosunda bulunmaz.
-    adaylar = {coz(x) for x in re.findall(rf'memcmp\([^,]+,\s*({BIRLESIK}),', c)}
-    baglamsal = adaylar & {"gönderen", "alan"}
-    kurucu = adaylar & {a for a, _ in anahtarlar()}
-    tumu = ozel | baglamsal | kurucu
+    normal = imzalar(kem)
+    alan = kem.split("işlev ayrilmis_yerlesik_mi(")[1].split("\n}")[0]
+    ozel = set(re.findall(r'"([^"]+)"', alan.split("Dizi<metin> = [")[1].split("]")[0]))
+    baglamsal = {"gönderen", "alan"}
+    sozcuk = dict(anahtarlar())
     anlam = {}
     for satir in oku(Path(__file__).with_name("dil_anlam.tsv")).splitlines():
         ad, *imza, aciklama = satir.split("\t")
-        if ad in anlam or len(imza) != int(ad in tumu) or not aciklama.strip():
+        # Tip şeması yalnız imzası derleyici tablosunda olmayan adlarda yazılır.
+        if ad in anlam or len(imza) != int(ad not in normal) or not aciklama.strip():
             raise ValueError(f"Geçersiz açıklama: {satir}")
-        anlam[ad] = (imza[0] if imza else normal.get(ad), aciklama)
-    if not ozel or ozel & normal.keys() or anlam.keys() != tumu | normal.keys():
-        raise ValueError(f"Yerleşik açıklama farkı: {anlam.keys() ^ (tumu | normal.keys())}")
+        anlam[ad] = (imza[0] if imza else normal[ad], aciklama)
+    kurucu = anlam.keys() & sozcuk.keys()
+    tumu = ozel | baglamsal | kurucu | normal.keys()
+    if not ozel or ozel & normal.keys() or anlam.keys() != tumu:
+        raise ValueError(f"Yerleşik açıklama farkı: {anlam.keys() ^ tumu}")
     for ad, (imza, aciklama) in sorted(anlam.items()):
         tur = ("ayrılmış" if ad in ozel else "bağlamsal" if ad in baglamsal
                else "anahtar" if ad in kurucu else "normal")
@@ -158,12 +128,8 @@ def kodla(s):
     return "<code>" + escape(s, quote=False).replace("|", "&#124;").replace("`", "&#96;") + "</code>"
 
 
-def tanilar(kem):
-    alan = kem.split("işlev tani_metni(")[1].split("\n}")[0]
-    diger = dict(re.findall(rf'metin_esit\(k, "({KOD})"\) {{ ver "(.*?)"; }}', alan))
-    c = iletiler()
-    if not diger or len(diger) != alan.count('metin_esit(k, "'):
-        raise ValueError(f"Tanı kodu farkı: {c.keys() ^ diger.keys()}")
+def tanilar():
+    ileti, neden = tani_metinleri(), nedenler()
     diger_kural = {
         "T001": "TIP-009", "T010": "YER-002", "T030": "TIP-010", "T041": "MOD-003",
         "M002": "TIP-011", "M003": "TIP-011", "M004": "TIP-011", "G003": "BEL-005",
@@ -171,7 +137,7 @@ def tanilar(kem):
         "RT004": "ES-006", "P080": "SOZ-001", "P082": "SOZ-002", "T022": "SOZDIZIM-001",
         "P210": "TIP-007", "P211": "TIP-007", "P200": "SOZDIZIM-002", "P201": "SOZDIZIM-002",
     }
-    for kod in sorted(c.keys() | diger.keys()):
+    for kod in sorted(neden):
         kurallar = [ilgili(kod)]
         if kod in ("L001", "L002", "L005"):
             kurallar.append("SOZ-003" if kod != "L005" else "SOZDIZIM-001")
@@ -181,20 +147,18 @@ def tanilar(kem):
             kurallar.append("TIP-011")
         if kod in ("T010", "T024"):
             kurallar.append("YER-001")
-        yield (kod, "<br>".join(map(kodla, sorted(c.get(kod, [])))) or "—",
-               kodla(diger[kod]) if kod in diger else "İleti yok",
+        yield (kod, kodla(ileti[kod]) if kod in ileti else "—", "<br>".join(map(kodla, sorted(neden[kod]))),
                ", ".join(map(bag, kurallar)))
 
 
 def uret():
     kem = oku("selfhost/codegen.kem")
-    yield "anahtar.md", tablo("Anahtar sözcükler", bag("SOZ-001") + " · src/anahtar_kelime.c",
+    yield "anahtar.md", tablo("Anahtar sözcükler", bag("SOZ-001") + " · `selfhost/codegen.kem` (`anahtar_tip`)",
                               ["Sözcük", "Simge"], anahtarlar())
     yield "yerlesik.md", tablo("Yerleşik işlevler", bag("YER-001") + """
 
-Normal imzalar `src/tip_kontrol.c` ve `selfhost/codegen.kem` içinden okunur.
-Ayrılmış adlar C tablosundan gelir. Bu işlemlerin tip şemaları ve tüm
-açıklamalar [anlam tablosunda](../../tools/belge/dil_anlam.tsv) bulunur. T öğe, R kaynak, V `vektör<T,N>`,
+Normal imzalar ve ayrılmış adlar `selfhost/codegen.kem` içinden okunur.
+Öteki işlemlerin tip şemaları ve tüm açıklamalar [anlam tablosunda](../../tools/belge/dil_anlam.tsv) bulunur. T öğe, R kaynak, V `vektör<T,N>`,
 H hata tipi, M aynı uzunlukta mantıksal maskedir. Dizi işlemleri uygun başvuruları
 da alır. Tamsayı indisleri olağan çağrı genişliğinde gösterilmiştir.
 Anahtar sözcük biçimindeki kurucular ve tüketiciler için """ + bag("TIP-007")
@@ -202,10 +166,9 @@ Anahtar sözcük biçimindeki kurucular ve tüketiciler için """ + bag("TIP-007
         ["İmza", "Ad türü", "Anlam"], yerlesikler(kem))
     yield "tani.md", tablo("Tanı dizini", bag("YER-001") + """
 
-İleti kalıpları `src/*.c` ve `selfhost/codegen.kem` içindeki `tani_metni`
-tablosundan gelir. Yüzde alanları çağrıya göre doldurulur. Aynı kodun
-birden fazla nedeni olabilir. Çizgi, C tablosunda karşılık bulunmadığını belirtir. Son sütun başvuru kuralını gösterir.""",
-        ["Kod", "C", "KEMGU", "Kural"], tanilar(kem))
+İletiyi derleyici basar (`selfhost/codegen.kem` içindeki `tani_metni`). Aynı kodun birden fazla nedeni olabilir;
+nedenler `tools/belge/tani_nedenleri.tsv` dosyasından gelir. Son sütun başvuru kuralını gösterir.""",
+        ["Kod", "İleti", "Nedenler", "Kural"], tanilar())
 
 
 def denetle(yaz=False):

@@ -8,36 +8,10 @@
 #   3. ASan: `--tahliye` + KEMGU_TAHLIYE_ESIK=0 (her turda tahliye) → aynı sonuç, UAF yok.
 #   4. Bayraksız IR'da döngü bölgesi izi yok; `--tahliye` IR'da 3 döngü bölgesi + kapanışlı döngü notlu.
 #   Ayrıca kök `&değişken` parametresi (dolaylı) ve `ver` ile R'deki metni döndüren döngü ölçülür.
-#   [D-835] İKİ derleyici: betik kendini C (kemgu) ve self (codegen) için ayrı koşturur; sonra iki
-#   derleyicinin `--tahliye` sonuçlarını (sonuç/ref/dizi/son) karşılaştırır.
 set -u
 EXE="${EXE=}"
 if [ -z "${EXE}" ] && [ -x build/kemgu.exe ] && [ ! -x build/kemgu ]; then EXE=.exe; fi
-if [ -z "${TD_DERLEYICI:-}" ]; then
-    mkdir -p build
-    O=$(mktemp -d build/tahliye_dongu_ust.XXXXXX)
-    rc=0
-    # [D-839] A3b gizli kanal SAYIMI (C ölçüm aracı, IR notu): test/tahliye/kanal.kem'in çağrı ağacında
-    # 2 saklanan + 1 geçici adres dönüşümü ve 2 ham işaretçi yazımı; aynı tipe ve skaler dönüşüm sayılmaz.
-    KC="${KEMGU:-build/kemgu${EXE}}"   # C derleyicisi (IR notunu yalnız o basar)
-    kn=$("$KC" --llvm --tahliye test/tahliye/kanal.kem 2>/dev/null | grep '\[D-839\] tahliye: cagri agaci')
-    if echo "$kn" | grep -q '2 islev, gizli kanal adayi: 2 saklanan, 1 gecici, 2 ham isaretci yazimi'; then
-        echo "✓ gizli kanal sayımı: $kn" | sed 's/  ; //'
-    else echo "🔴 gizli kanal sayımı beklenenden farklı: '$kn'"; rc=1; fi
-    for et in C S; do
-        dr="$KC"; [ "$et" = S ] && dr="build/codegen${EXE}"
-        echo "== [$et] $dr"
-        TD_DERLEYICI="$dr" TD_ETIKET="$et" TD_CIKTI="$O/$et.out" bash "$0" || rc=1
-    done
-    if [ "$rc" = 0 ]; then
-        a=$(sed 's/ bayt=[0-9]* tepe=[0-9]* tahliye=[0-9]*//; s/ yukselt=[0-9]*//' "$O/C.out"); b=$(sed 's/ bayt=[0-9]* tepe=[0-9]* tahliye=[0-9]*//; s/ yukselt=[0-9]*//' "$O/S.out")
-        if [ -n "$a" ] && [ "$a" = "$b" ]; then echo "✓ C ve self --tahliye sonuçları aynı"
-        else echo "🔴 C ve self --tahliye sonuçları farklı"; diff <(echo "$a") <(echo "$b"); rc=1; fi
-    fi
-    if [ "$rc" = 0 ]; then rm -rf "$O"; echo "✓ tahliye_dongu: TÜMÜ GEÇTİ (C + self)"; exit 0; fi
-    echo "🔴 tahliye_dongu BAŞARISIZ (C + self; çıktılar $O)"; exit 1
-fi
-KEMGU="$TD_DERLEYICI"
+KEMGU="${KEMGU:-build/codegen${EXE}}"
 CC="${CC_ASAN:-clang}"
 ASAN_FLAGS="${ASAN_FLAGS:--fsanitize=address,undefined -fno-omit-frame-pointer}"
 ASAN_RUN="${ASAN_RUN:-}"
@@ -58,7 +32,6 @@ for v in duz tah; do
     timeout 120 "$W/$v${EXE}" 1000 4000 > "$W/$v.out" 2>&1 || kirmizi "$v koşum rc=$?"
     sed "s/^/  [$v] /" "$W/$v.out"
 done
-[ -s "$W/tah.out" ] && cp "$W/tah.out" "$TD_CIKTI"
 if [ ! -s "$W/duz.out" ] || [ ! -s "$W/tah.out" ]; then
     echo "🔴 tahliye_dongu BAŞARISIZ: derleme/koşum (çalışma dizini $W)"; exit 1
 fi
@@ -116,5 +89,5 @@ if $CC $ASAN_FLAGS -g -w -c "$W/tah.ll" -o "$W/tah_a.o" 2> "$W/a.cc" && \
 else
     kirmizi "ASan derlemesi başarısız: $(head -3 "$W/a.cc")"
 fi
-if [ "$hata" = 0 ]; then rm -rf "$W"; echo "✓ [$TD_ETIKET] tahliye_dongu geçti"; exit 0; fi
-echo "🔴 [$TD_ETIKET] tahliye_dongu BAŞARISIZ (çalışma dizini $W)"; exit 1
+if [ "$hata" = 0 ]; then rm -rf "$W"; echo "✓ tahliye_dongu geçti"; exit 0; fi
+echo "🔴 tahliye_dongu BAŞARISIZ (çalışma dizini $W)"; exit 1

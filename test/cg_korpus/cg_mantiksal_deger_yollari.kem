@@ -1,0 +1,29 @@
+yapı Kutu { f: işlev(tam32) -> mantıksal; }
+işlev poz(x: tam32) -> mantıksal { ver x > 0; }
+işlev uygulaf(p: işlev(tam32) -> mantıksal, x: tam32) -> tam32 { eğer p(x) { ver 1; } ver 0; }
+genel işlev suz<T>(p: işlev(T) -> mantıksal, x: T) -> mantıksal { ver p(x); }
+işlev sec(b: mantıksal) -> işlev(tam32) -> mantıksal { eğer b { ver poz; } ver |x: tam32| x < 0; }
+işlev kes() -> mantıksal { ver yanlış; }
+işlev main() -> tam32 {
+    değişken k: tam32 = 3;
+    değişken lam: işlev(tam32) -> mantıksal = |x: tam32| x > k;
+    değişken lm2 = |x: tam32| { ver x == 3; };
+    değişken ku: Kutu = Kutu { f: poz };
+    değişken ds: Dizi<işlev(tam32) -> mantıksal> = [poz, lam];
+    değişken s: tam32 = 0;
+    eğer uygulaf(poz, 0 - 5) == 0 { s = s + 1; }
+    eğer uygulaf(lam, 4) == 1 { s = s + 2; }
+    eğer değil lam(1) { s = s + 4; }
+    eğer ku.f(1) ve değil ku.f(0 - 1) { s = s + 8; }
+    eğer ds[0](5) ve değil ds[1](2) { s = s + 16; }
+    eğer suz(poz, 0 - 9) == yanlış { s = s + 32; }
+    değişken g = sec(yanlış);
+    eğer g(0 - 1) { s = s + 64; }
+    eğer lm2(3) { s = s + 128; }
+    değişken pf = poz;
+    eğer değil pf(0 - 3) { s = s + 256; }
+    değişken gv: sonuç<görev<mantıksal>, metin> = görev_başlat(kes);
+    eşleş gv { tamam(h) => { değişken r: mantıksal = görev_birleştir(h); eğer değil r { s = s + 512; } } hata(m) => { ver 1; } }
+    yazdir_tam(s);
+    ver 0;
+}

@@ -96,7 +96,7 @@ def main():
             # Tabanın derleyicisi, çekirdeği veya tarifi değiştiğinde tüm QEMU yaprakları adaydır.
             ortak = any(
                 y == "Makefile"
-                or y.startswith(("src/", "selfhost/", "boot/", "linker/"))
+                or y.startswith(("src/", "tohum/", "selfhost/", "boot/", "linker/"))
                 or y.startswith("runtime/")
                 and y.endswith(".c")
                 for y in fark

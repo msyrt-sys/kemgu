@@ -79,7 +79,7 @@ class Parca:
 def hedefleri_sirala(tarifler, hedefler, sureler):
     # Bu kökler sonraki kapılar için ortak ürünleri, özellikle derleyiciyi
     # ve disk imajını, ilk make işlerinde başlatır.
-    once = {"calistir_codegen_bootstrap", "calistir_codegen_diff", "calistir_bm_x86_disk"}
+    once = {"calistir_codegen_bootstrap", "calistir_altin_sonuc", "calistir_bm_x86_disk"}
 
     from rapor import bagimlilik_zinciri
 

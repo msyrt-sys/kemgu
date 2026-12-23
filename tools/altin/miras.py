@@ -100,12 +100,12 @@ def satirlar(tablo):
         raise ValueError("miras dizininde eksik veya sahipsiz kaynak")
 
 
-def denetle(derleyici, tablo=TABLO, c=False):
+def denetle(derleyici, tablo=TABLO):
     veri = list(satirlar(tablo))
 
     def bir(satir):
         ad, yol, kip, beklenen, acik = satir
-        if acik is not None and not c:
+        if acik is not None:
             beklenen = acik
         gelen = olc(derleyici, yol, kip)
         if gelen != beklenen:
@@ -120,10 +120,9 @@ def denetle(derleyici, tablo=TABLO, c=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--derleyici", required=True)
-    p.add_argument("--c", action="store_true", help="C referansının beklentilerini kullan")
     p.add_argument("--tablo", type=Path, default=TABLO)
     a = p.parse_args()
     try:
-        denetle(a.derleyici, a.tablo, a.c)
+        denetle(a.derleyici, a.tablo)
     except (OSError, ValueError, TimeoutError, subprocess.TimeoutExpired) as hata:
         raise SystemExit(str(hata))

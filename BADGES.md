@@ -11,11 +11,8 @@ bağımsız bir referans dosyası.
 ```markdown
 [![CI](https://github.com/msyrt-sys/kemgu/actions/workflows/ci.yml/badge.svg)](https://github.com/msyrt-sys/kemgu/actions/workflows/ci.yml)
 [![Test](https://img.shields.io/badge/test-608%2F608%20%E2%9C%93-brightgreen)](https://github.com/msyrt-sys/kemgu)
-[![Snapshot](https://img.shields.io/badge/snapshot-50%2F50-brightgreen)](https://github.com/msyrt-sys/kemgu/tree/main/test/snapshots)
-[![Fuzz](https://img.shields.io/badge/fuzz-18000%20iter%2C%200%20crash-brightgreen)](https://github.com/msyrt-sys/kemgu/blob/main/test/test_fuzz.c)
 [![Lines](https://img.shields.io/badge/lines-~25k-blue)](https://github.com/msyrt-sys/kemgu)
 [![Dil](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e%20%E2%9C%93-red)](https://github.com/msyrt-sys/kemgu)
-[![C11](https://img.shields.io/badge/C-11-blue)](https://en.cppreference.com/w/c/11)
 [![ASan](https://img.shields.io/badge/sanitizer-ASan%20%2B%20UBSan-orange)](https://github.com/msyrt-sys/kemgu)
 [![Linear](https://img.shields.io/badge/linear%20types-V1-purple)](https://github.com/msyrt-sys/kemgu/blob/main/belgeler/KEMGU_Linear_Types_Spec_V1.md)
 [![License](https://img.shields.io/badge/license-TBD-lightgrey)](#)
@@ -27,11 +24,8 @@ bağımsız bir referans dosyası.
 |-------|-------|--------|
 | ![CI](https://github.com/msyrt-sys/kemgu/actions/workflows/ci.yml/badge.svg) | GitHub Actions CI durumu | `.github/workflows/ci.yml` |
 | ![Test](https://img.shields.io/badge/test-608%2F608%20%E2%9C%93-brightgreen) | Birim test sayısı | `make test_tumu` |
-| ![Snapshot](https://img.shields.io/badge/snapshot-50%2F50-brightgreen) | Snapshot baseline sayısı | `test/snapshots/` |
-| ![Fuzz](https://img.shields.io/badge/fuzz-18000%20iter%2C%200%20crash-brightgreen) | Fuzzer kapsamı | `test_fuzz.c` + `test_fuzz_advanced.c` |
 | ![Lines](https://img.shields.io/badge/lines-~25k-blue) | Toplam satır sayısı | `tools/sayim.py` |
 | ![Dil](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e%20%E2%9C%93-red) | Türkçe DNA | Stratejik hedef |
-| ![C11](https://img.shields.io/badge/C-11-blue) | Derleyici çekirdek dili | `Makefile` -std=c11 |
 | ![ASan](https://img.shields.io/badge/sanitizer-ASan%20%2B%20UBSan-orange) | Test sanitizer | Clang64 + libasan |
 | ![Linear](https://img.shields.io/badge/linear%20types-V1-purple) | Linear Types V1 | `belgeler/KEMGU_Linear_Types_Spec_V1.md` |
 | ![License](https://img.shields.io/badge/license-TBD-lightgrey) | Lisans (henüz belirlenmedi) | TBD |
@@ -51,8 +45,6 @@ Hemen başlıktan sonra eklenecek:
 
 [![CI](https://github.com/msyrt-sys/kemgu/actions/workflows/ci.yml/badge.svg)](https://github.com/msyrt-sys/kemgu/actions/workflows/ci.yml)
 [![Test](https://img.shields.io/badge/test-608%2F608%20%E2%9C%93-brightgreen)](https://github.com/msyrt-sys/kemgu)
-[![Snapshot](https://img.shields.io/badge/snapshot-50%2F50-brightgreen)](https://github.com/msyrt-sys/kemgu/tree/main/test/snapshots)
-[![Fuzz](https://img.shields.io/badge/fuzz-18000%20iter%2C%200%20crash-brightgreen)](https://github.com/msyrt-sys/kemgu/blob/main/test/test_fuzz.c)
 [![Lines](https://img.shields.io/badge/lines-~25k-blue)](https://github.com/msyrt-sys/kemgu)
 [![Dil](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e%20%E2%9C%93-red)](https://github.com/msyrt-sys/kemgu)
 [![License](https://img.shields.io/badge/license-TBD-lightgrey)](#)

@@ -1,10 +1,10 @@
 # Tanı kodları dizini
 
-`src/*.c` içindeki ileti kalıplarından `tools/belge/tani_dizini.py` ile üretilir.
+`tools/belge/tani_nedenleri.tsv` ve derleyicinin iletilerinden `tools/belge/tani_dizini.py` ile üretilir.
 Bir kod birden fazla denetimde kullanılabilir. `%s` gibi alanları derleyici doldurur.
 Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 
-| Kod | C iletisi | Kitapta geçtiği yer |
+| Kod | Nedenler | Kitapta geçtiği yer |
 |---|---|---|
 | AS001 | <code>satirici_asm mimari etiketi hedef mimariyle uyusmuyor (--mimari ile hedef sec)</code> | — |
 | AS002 | <code>asm cikti hedefi lineer (tekkez/yetki) olamaz — asm lineer deger uretemez</code><br><code>asm operandi yalniz kopyalanabilir primitif (tamN/dtamN/mantiksal/karakter/*T)</code><br><code>lineer (tekkez/yetki) deger asm'e dogrudan gecemez — once ham adres cikar</code> | — |
@@ -61,6 +61,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | MM001 | <code>mmio_oku16 tam 2 arguman gerektirir (y: yetki&lt;MMIO&gt;, adres: tam64)</code><br><code>mmio_oku32 tam 2 arguman gerektirir (y: yetki&lt;MMIO&gt;, adres: tam64)</code><br><code>mmio_oku64 tam 2 arguman gerektirir (y: yetki&lt;MMIO&gt;, adres: tam64)</code><br><code>mmio_yaz16 tam 3 arguman gerektirir (y: yetki&lt;MMIO&gt;, adres: tam64, deger: tam16)</code><br><code>mmio_yaz32 tam 3 arguman gerektirir (y: yetki&lt;MMIO&gt;, adres: tam64, deger: tam32)</code><br><code>mmio_yaz64 tam 3 arguman gerektirir (y: yetki&lt;MMIO&gt;, adres: tam64, deger: tam64)</code><br><code>soket_baglan tam 3 arguman gerektirir (y: yetki&lt;Soket&gt;, host: metin, port: tam32)</code> | — |
 | MM002 | <code>ag islemi ilk argumani yetki&lt;Soket&gt; olmali</code><br><code>mmio islemi ilk argumani yetki&lt;MMIO&gt; olmali</code> | — |
 | MM003 | <code>mmio_oku16 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_oku32 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_oku64 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_yaz16 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_yaz16 deger argumani tamsayi (tam16) olmali</code><br><code>mmio_yaz32 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_yaz32 deger argumani tamsayi (tam32) olmali</code><br><code>mmio_yaz64 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_yaz64 deger argumani tamsayi (tam64) olmali</code><br><code>soket_baglan host argumani metin olmali</code><br><code>soket_baglan port argumani tamsayi olmali</code> | — |
+| P000 | <code>sozdizimi hatasi</code> | — |
 | P001 | <code>ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)</code> | — |
 | P010 | <code>ifade bekleniyor</code> | — |
 | P011 | <code>tip bekleniyor</code> | — |

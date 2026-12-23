@@ -2,9 +2,8 @@
 
 [DT-YER-001](KEMGU_Dil_Tanimi_1.0.md#dt-yer-001)
 
-Normal imzalar `src/tip_kontrol.c` ve `selfhost/codegen.kem` içinden okunur.
-Ayrılmış adlar C tablosundan gelir. Bu işlemlerin tip şemaları ve tüm
-açıklamalar [anlam tablosunda](../../tools/belge/dil_anlam.tsv) bulunur. T öğe, R kaynak, V `vektör<T,N>`,
+Normal imzalar ve ayrılmış adlar `selfhost/codegen.kem` içinden okunur.
+Öteki işlemlerin tip şemaları ve tüm açıklamalar [anlam tablosunda](../../tools/belge/dil_anlam.tsv) bulunur. T öğe, R kaynak, V `vektör<T,N>`,
 H hata tipi, M aynı uzunlukta mantıksal maskedir. Dizi işlemleri uygun başvuruları
 da alır. Tamsayı indisleri olağan çağrı genişliğinde gösterilmiştir.
 Anahtar sözcük biçimindeki kurucular ve tüketiciler için [DT-TIP-007](KEMGU_Dil_Tanimi_1.0.md#dt-tip-007), [DT-BEL-002](KEMGU_Dil_Tanimi_1.0.md#dt-bel-002) ve [DT-BEL-003](KEMGU_Dil_Tanimi_1.0.md#dt-bel-003).

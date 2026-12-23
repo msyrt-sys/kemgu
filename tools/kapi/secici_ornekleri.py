@@ -90,7 +90,7 @@ def main():
         tam_esit=False,
     )
     for yol in (
-        "src/parser.c",
+        "tohum/SHA256",
         "selfhost/check.kem",
         "runtime/mimari/kesme.c",
         "Makefile",
