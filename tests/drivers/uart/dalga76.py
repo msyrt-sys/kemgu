@@ -16,7 +16,8 @@ from masa_soket import oturum
 from masa_gecis import gecis
 from masa_olay import kayit
 from masa_tur import Usb, tur
-from masa_dayanim import dongu, Bellek
+from masa_dayanim import dongu, Bellek, olc as bellek_olc, simgeler
+from surec_kahin import fiziksel_cerceve_haritasi
 from masa_temel import temel, duvar_ornekleri
 from masaustu_denetle import incele
 from masa_piksel import karsilastir, model
@@ -83,6 +84,14 @@ def ekran(q, d, gen, yuk):
         return resim.tobytes()
 
 
+def cerceveler(m):
+    m.q.call('stop')
+    try:
+        return fiziksel_cerceve_haritasi(m.oku, m.sayi('uefi_surec_ayirici'))
+    finally:
+        m.q.call('cont')
+
+
 def olc(w, c, kip):
     d = paketle(w, c, kip)
     cmd = pxe(d, d)+['-no-reboot']
@@ -138,6 +147,9 @@ def olc(w, c, kip):
                 for komut in ('kopyala /mnt/agram/KEMGU/RESIM.PNG /ram/resim.png', 'cd /ram'):
                     assert b'HATA' not in s.komut(komut)
                 assert b'\nresim.png\n' in s.komut('ls')
+                bellek = Bellek(w, q)
+                taban = bellek_olc(bellek)
+                ilk_harita, bos = cerceveler(bellek)
             ac = s.komut('masaustu ac')
             assert b'HATA' not in ac, ac[-300:]
         beklenen = model(gen, yuk)
@@ -168,6 +180,9 @@ def olc(w, c, kip):
         print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
         if kip == 'temel':
             temel(s, lambda: ekran(q, d, gen, yuk))
+            acik = bellek_olc(bellek, simgeler(w/'masa.elf'))
+            _, kalan = cerceveler(bellek)
+            assert acik.kullanici_heap > 0 and 0 < kalan < bos, (acik, kalan, bos)
         if kip in DAYANIM:
             dongu(s, lambda: ekran(q, d, gen, yuk), Bellek(w, q), w/'masa.elf', 8*3600 if kip == 'uzun' else 0)
         ozet = None
@@ -183,8 +198,15 @@ def olc(w, c, kip):
             ozet = tur(s, oku_kare, Usb(w, q) if kip == 'oto' else None)
         # Komut kabulü ve sürecin kapanarak konsolu geri vermesi ayrı olaylar.
         assert b'HATA' not in s.komut('masaustu kapat')
-        s.bekle(sure=30)
+        cikis = s.bekle(sure=30)
         assert b'\ntamam\n' in s.komut('echo tamam')
+        if kip == 'temel':
+            assert b'cikis=0]\n' in cikis, cikis[-240:]
+            son = bellek_olc(bellek)
+            son_harita, iade = cerceveler(bellek)
+            assert son.kullanici_heap == taban.kullanici_heap == 0
+            assert son_harita == ilk_harita and iade == bos, (bos, kalan, iade)
+            print('H6 boş çerçeve', bos, kalan, iade, 'kullanıcı bayt', 0, acik.kullanici_heap, 0)
         return ozet
 
 

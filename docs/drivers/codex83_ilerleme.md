@@ -16,3 +16,9 @@
 - Beş bağımsız mutasyonun her biri AssertionError ile make rc 2 verdi. Süreçte negatif boş çerçeve, UDP'de iki ICMP, diskte iki geçici hata, masaüstünde DosyalarX, istisnada HLT=2 beklendi. Özgün beklentiler geri kondu ve beşi geçti. Diskte bir eşzamanlı deneme S5 zaman aşımı verdi, sonraki koşum 6/6. fsck bağlama BPB ve günlüğü değiştiriyor. FAT ve veriyi karşılaştırıp ikinci fsck ile üç yetim kümenin korunduğunu doğruladım. BELGE15 altı kaynak, 178 komut geçti.
 - `make test_secili TABAN=f96d5a45` seçicisi kök Makefile nedeniyle test_tumu istedi. Tek takım kuralı gereği tam koşum teslim aşamasına bırakıldı. Geçici MAKE sarmalayıcısı açık eşlemelerin birleşimindeki 39 hedefi çalıştırdı, rc 0. 5 düşük RAM üst bellek iletisi ve yukarıdaki unittest atlaması görüldü. ARM token ve LLVM 311,83 sn. Kesinti 80 ve 81 için yayından önce/sonra 3/7 ve 4/6.
 - Süreç kâhini ortamı kaldırılınca eşlenen sekiz ek hedef ayrı çalıştırıldı, rc 0. 50 ve 150 tekrarda süreç heap artışı 0, kabuk 3.083.136 baytta kaldı. Son ek denetimlerde ARM süreç TCG GICv2/v3 ve KVM GICv3, istisna, gezgin ve Dalga 64 birim sınamaları (12/12) geçti. [Süre raporu](codex83_sure.md).
+
+## C — H6
+
+- [Altı uygulama ve pencere yönetimi](codex83_masaustu.md) için önceden piksel kâhini vardı. Yeni uygulama ve kapı eklenmedi. Kök takımın temel kapısında 15 SHA-256 ve doğrudan RGB karşılaştırması, fiziksel çerçeve haritası ve canlı kullanıcı belleği denetlendi. 28,52 sn, rc 0.
+- Dalga 42 dosyalar, belgeler, erişim ve Dalga 43 görev kapıları rc 0. Sonlandırma sonrası 43.680 → 40.086 → 43.680 boş çerçeve. B'deki PXE günlüğünde QEMU kapsamı dışında kalan dört fiziksel donanım kuralı var, eksik veya yasak satır yok.
+- `make test_secili TABAN=b25b8400` beş hedef rc 0, ATLANDI yok. Belge, BELGE15, temel, 32 örnek kısa dayanım ve PXE geçti. 50 geçiş 114,4 sn, 10 adımda USB ve seri aynı.
