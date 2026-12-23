@@ -52,11 +52,11 @@ class Qmp:
         return self.response()
 
 
-def wait_for(proc, fn, seconds=15):
+def wait_for(proc, fn, seconds=15, **izle):
     kod = getattr(fn, '__code__', None)
     ad = getattr(fn, '__qualname__', repr(fn))
     if kod is not None: ad = f'{Path(kod.co_filename).name}:{kod.co_firstlineno} {ad}'
-    return bekle(ad, fn, sure=seconds, surec=proc)
+    return bekle(ad, fn, sure=seconds, surec=proc, **izle)
 
 
 @contextmanager
@@ -321,6 +321,10 @@ class Console:
             self.tus_gonder(ad, bas)
             tik_bekle(self.tik, surec=self.p)
 
+    def komut_bekle(self, dene):
+        return wait_for(self.p, dene, ilerleme=lambda _: self.ser.stat().st_size,
+                        saat=getattr(self, 'komut_saati', time.monotonic))
+
     def run(self,text,out=b''):
         before = self.heap()
         self.input(text)
@@ -329,7 +333,7 @@ class Console:
             def measured():
                 tail=self.output()[len(self.expected):]
                 return tail if tail.endswith(prompt) else None
-            tail=wait_for(self.p,measured)
+            tail=self.komut_bekle(measured)
             out(tail[:-len(prompt)])
         else:
             tail=out+prompt
@@ -343,7 +347,7 @@ class Console:
                 (self.w/'komut-ayna.bin').write_bytes(ayna)
                 raise AssertionError((text, actual[-320:], self.expected[-320:], ayna[-320:]))
             return actual==self.expected
-        wait_for(self.p,matches)
+        self.komut_bekle(matches)
         after=self.heap()
         assert before<=after<28*1024**2, (text,before,after)
         print(f'HEAP {text!r} +{after-before} toplam={after}',flush=True)

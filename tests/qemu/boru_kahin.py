@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
+from bekle import vcpu_saati
 from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, sha
 from dalga32_kilitle_kahin import kilit_kos
@@ -16,6 +17,10 @@ from uefi_kabuk_kahin import keys
 
 
 class BoruConsole(SurecConsole):
+    def __init__(self, *args, **kw):
+        super().__init__(*args, **kw)
+        self.komut_saati = vcpu_saati(self.q)
+
     def input(self,text):
         kabuk = {'"': ('grave_accent', None), '+': ('4', 'shift'), '$': ('4', 'alt_r'), '#': ('3', 'alt_r'), '!': ('1', 'shift'),
                  '?': ('minus', 'shift'), '=': ('0', 'shift'), '*': ('minus', None),
