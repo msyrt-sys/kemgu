@@ -50,9 +50,11 @@ def kos(w, yoklama):
         def irq():
             h = q.call('human-monitor-command',{'command-line':'info irq'})
             # HMP her yonga için ayrı sayaç verir. PCI bağlantı hatları 16..23'tür.
-            io = h.split('IRQ statistics for ioapic:')[-1].split('IRQ statistics for')[0]
-            assert 'IRQ statistics for ioapic:' in h, h
-            return {int(n):int(k) for n,k in re.findall(r'^\s*(\d+):\s*(\d+)',io,re.M) if 16 <= int(n) <= 23}
+            io = re.search(r'IRQ statistics for (?:kvm-)?ioapic:(.*?)(?=IRQ statistics for|\Z)',h,re.S)   # KVM'de `kvm-ioapic`
+            assert io, h
+            sayac = {int(n):int(k) for n,k in re.findall(r'^\s*(\d+):\s*(\d+)',io[1],re.M)}
+            assert sayac.get(1,0) > 0, h   # klavye hattı: sayacın gerçekten saydığının kanıtı
+            return {n:k for n,k in sayac.items() if 16 <= n <= 23}
         once=irq()
         c.run('cat /diskler/sata0p1/merhaba.txt', Fat(sata.read()).get('/merhaba.txt')+b'\n')
         sonra=irq()

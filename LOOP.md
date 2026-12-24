@@ -5813,7 +5813,7 @@
   okunmalı, sonra kod. `calistir_x86_bolum_kesinti` ayrı bir TEST kusuruydu: yazma kilidini beklerken seri soketi okumuyordu;
   dolan soket QEMU'yu, o da istem yankısını yazan çekirdeği durduruyordu (KVM'de her koşuda). Düzeltildi.
 - G73: `calistir_x86_bolum_kesinti` KVM'de 83 sn, TCG'de 13 sn. Sebep ölçülmedi.
-- G74: `calistir_bm_x86_msi` KVM'de `kvm-ioapic` adını tanımıyor (G6 koşusunda düşer; TCG'de geçer).
+- ✓ G74 (24.12): `calistir_bm_x86_msi` KVM'deki `kvm-ioapic` adını da tanıyor; sayacın saydığı klavye hattıyla doğrulanıyor.
 - 2026-12-23 D-1014: SÜRÜCÜ MK'LERİNDEKİ KAPILAR (D-985'in yan bulgusu; D-446 sınıfı). ÖLÇÜM: `03-surucu.mk`teki
   dokuz kapıdan yalnız `ps_qmp` test_tumu'dan koşuyordu; `tcp_coklu`, `dhcp_kira`, `http_kalici`, `usb_yuk`, `disk_dolu`,
   `seri_qmp`, `fsck_qmp`, `rota_qmp` HİÇ koşmuyordu (make veritabanı + `make -n test_tumu`, ikisi aynı sonuç). Kör nokta daha
