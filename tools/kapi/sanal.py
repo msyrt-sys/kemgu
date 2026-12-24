@@ -47,7 +47,7 @@ def imaj(depo):
         raise ValueError("İmaj dizini build dışında")
     print("Temiz kopyada imajlar ve sanal PXE hazır", flush=True)
     subprocess.run([sys.executable, "-B", KOK / "tools/kapi/konak.py", "x86_64",
-                    "tests/qemu", "tests/drivers/uart", "tools/codex", "tools/kapi",
+                    "tests/qemu", "tests/drivers/uart", "tools/codex", "tools/kapi", "tools/belge",
                     "--", Path(__file__).resolve(), d], cwd=depo, env=ortam, check=True)
 
 
@@ -77,6 +77,7 @@ def komut(kod, ad, w):
 def arm(kod, w):
     from arm_kabuk_parite import ArmKabuk, ISTEM
     from masa_ozet import arm_hazir
+    from kullanici import DIZIN, oturum
     from qemu_arm import qemu_ac
     ac, tus, kapat = kod["konuk", "arm"].splitlines()
     seri = w / "masa-arm.log"
@@ -85,6 +86,10 @@ def arm(kod, w):
         c = ArmKabuk(seri, p)
         if c.bekle(ISTEM, sure=60).count(ISTEM) != 1:
             raise ValueError("ARM64 açılışı yinelendi")
+        girdiler = list(oturum(DIZIN / "arm.md"))
+        for satir, yanit in girdiler:
+            c.komut(satir, yanit.encode())
+        print(f"Tek ARM64 oturumu: {len(girdiler)} komut ve yanıt", flush=True)
         c.yaz(ac.encode()+b"\n")
         hazir, alanlar = arm_hazir(c)
         if hazir != b"MASAUSTU HAZIR 640x400" or len(alanlar) != 4:
@@ -99,6 +104,7 @@ def arm(kod, w):
 
 
 def x86(kod, w):
+    from kullanici import konuk
     from dalga36_pty_qemu import qemu_pty, SeriKosucu, bekle
     ilk, ac, cik, kapat = kod["konuk", "x86"].splitlines()
     # QMP kapanış nedenini ölçmek için stdio yerine ayrı seri uç kullan.
@@ -115,6 +121,7 @@ def x86(kod, w):
                 c.gonder(satir.encode()+b"\r")
                 c.bekle(b"cikis=0]\n")
                 c.bekle()
+            konuk(c)
             c.gonder(kapat.encode()+b"\r")
             c.bekle("Sistem kapatılıyor.\n".encode(), sure=15)
             bekle("S5", lambda: q.call("query-status")["status"],

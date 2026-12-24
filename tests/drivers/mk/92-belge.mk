@@ -2,3 +2,4 @@
 .PHONY: belge92
 belge92:
 	@python3 -B -X utf8 tests/belge/kurulum_test.py
+	@python3 -B -X utf8 tests/belge/kullanici_test.py
