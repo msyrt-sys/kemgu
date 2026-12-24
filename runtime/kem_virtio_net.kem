@@ -145,18 +145,28 @@ sabit NO_TXBUF: tam64   = 16896;    // 2048 (TX çerçeve tamponu — [9])
     vblk_y16(ta + 2, (idx + (1 olarak dtam16)) olarak dtam16);
     vblk_dsb();
     vblk_y32(base + VM_QUEUE_NOTIFY, 1);                               // TX queue = 1
-    eğer değil virtio_tamam(tu,once,hz) {
-        vnet_tx_asim=vnet_tx_asim+1;
-        vnet_tx_kilitli=doğru;
-        ver -4;
+    değişken bas: tam64=dma_sayac();
+    iken vblk_o16(tu)==once {
+        dma_soluklan();
+        eğer dma_sayac()-bas>=2*hz ve vblk_o16(tu)==once {
+            vnet_tx_asim=vnet_tx_asim+1;
+            vnet_tx_kilitli=doğru;
+            ver -4;
+        }
     }
+    vblk_dsb();
     ver 0;
 }
 
-// RX beklemez. Boş kuyrukta ağ olay döngüsüne dön, süreyi üst katman izler.
+// RX kuyruğu boşsa en çok bir mikrosaniye sonra olay döngüsüne dön.
 çıplak işlev vnet_al(base: tam64) -> tam32 {
     değişken ru: tam64 = vnet_dma + NO_RXUSED;
-    eğer vblk_o16(ru+2)==(vnet_rx_gorulen olarak dtam16) { ver 0; }
+    değişken bas: tam64=dma_sayac();
+    değişken sinir: tam64=dma_frekans()/1000000;
+    iken vblk_o16(ru+2)==(vnet_rx_gorulen olarak dtam16) {
+        eğer dma_sayac()-bas>=sinir { ver 0; }
+        dma_soluklan();
+    }
     vblk_dsb();
     değişken slot: tam32 = vnet_rx_gorulen % 8;
     değişken id: tam32 = vblk_o32(ru + 4 + (slot olarak tam64) * 8);         // used.ring[slot].id

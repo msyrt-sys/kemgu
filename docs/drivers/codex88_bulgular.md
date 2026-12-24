@@ -65,8 +65,8 @@ KUR YETKI IADE ile durdu ve kâhin yine düştü.
   CNTVCT/CNTFRQ, x86'da kalibre TSC ile iki saniye, her turda YIELD
   veya PAUSE uygulanıyor. Son okumadan sonra tamamlanmamış kuyruğun
   DMA alanı tekrar kullanılamıyor. TX zaman aşımında vnet_tx_asim bir
-  artıyor ve çağıran -4 alıyor. RX'teki 100 tur kaldırıldı. Paketsiz
-  okumada olay döngüsüne dönülüyor.
+  artıyor ve çağıran -4 alıyor. RX'teki 100 tur yerine en çok bir
+  mikrosaniye sonra olay döngüsüne dönülüyor.
 - NVMe ve AHCI kapı zili 2 sn TSC yanında 50 milyon tur sayıyordu.
   Artık yalnız değişmeyen saat okununca sayılıyor. AHCI bağlantısı
   12 ms, panik AHCI ve xHCI 100 ms. I219 maske beklemesi TSC ile

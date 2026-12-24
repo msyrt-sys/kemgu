@@ -170,18 +170,6 @@ sabit DO_STATUS: tam64 = 784;
     vblk_y64(d + 32, st); vblk_y32(d + 40, 1); vblk_y16(d + 44, 2 olarak dtam16); vblk_y16(d + 46, 0 olarak dtam16);
 }
 
-// Tek uçuşlu VirtIO kuyruğu. Used indeksi 16 bitte sarsa da önceki
-// değerden farklıdır. Vade anında aygıtı son kez oku.
-çıplak işlev virtio_tamam(adr: tam64,once: dtam16,hz: tam64) -> mantıksal {
-    değişken bas: tam64=dma_sayac();
-    iken vblk_o16(adr)==once {
-        dma_soluklan();
-        eğer dma_sayac()-bas>=2*hz ve vblk_o16(adr)==once { ver yanlış; }
-    }
-    vblk_dsb();
-    ver doğru;
-}
-
 // Zinciri gönder (avail bump + notify) + used ring poll + status kontrol. 0=ok, negatif=hata.
 çıplak işlev vblk_gonder(base: tam64) -> tam32 {
     değişken hz: tam64=dma_frekans();
@@ -196,7 +184,16 @@ sabit DO_STATUS: tam64 = 784;
     vblk_y16(av + 2, (idx + (1 olarak dtam16)) olarak dtam16);          // avail.idx++
     vblk_dsb();
     vblk_y32(base + VM_QUEUE_NOTIFY, 0);               // queue 0 bildir
-    eğer değil virtio_tamam(usaddr,once,hz) { vblk_kilitli=doğru; ver -4; }
+    // Tek uçuşlu kuyruk. Son okumayı vade dolunca tekrarla.
+    değişken bas: tam64=dma_sayac();
+    iken vblk_o16(usaddr)==once {
+        dma_soluklan();
+        eğer dma_sayac()-bas>=2*hz ve vblk_o16(usaddr)==once {
+            vblk_kilitli=doğru;
+            ver -4;
+        }
+    }
+    vblk_dsb();
     eğer vblk_o8(vblk_dma + DO_STATUS) != (0 olarak dtam8) { ver 0 - 5; }
     ver 0;
 }

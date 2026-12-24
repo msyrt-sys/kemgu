@@ -55,3 +55,9 @@ sonra kapı yine geçti. x86 UEFI'de dalga41-kur geçti. microvm'de
 ilk denemede -4 dönen disk, kanal 0 kalibrasyonundan sonra DISK RW,
 FS RW ve FS SYSCALL kontrollerini geçti. `calistir_kem_os_x86`
 kök tarifindeki UART disassembly beklentisi hâlâ kırmızı.
+
+`calistir_mmio_volatile` her çağıranın döngüsünde aygıt okuması arıyor.
+Bu nedenle used.idx döngüleri ait oldukları işlevlerde kaldı. RX için
+son sınır 1 µs. Dokuz bekleme için ham IR, O2 ve objdump geçti. ARM OS
+kapısı bu düzenle de geçti. Sabitlemesiz _dalga39-psk-qemu x86 ve ARM
+geçti.
