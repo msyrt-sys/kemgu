@@ -5011,7 +5011,7 @@ işlev cagri_tp_dugumu(p: &değişken Ayr, fn: tam32, tp: metin, cagri: tam32) -
     değişken lp: tam32 = fn_param_idx(p, fn, tp) - kay;   // [D-1038] yalnız sayı literali bağlıyor: `[değer(kimlik(8589934592))]`
     eğer (lp >= 0) ve (lp + 1 < dizi_al(p.a_cs, cagri)) {
         değişken la: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, cagri) + 1 + lp);
-        eğer sayi_literal_mi(p, la) { ver deger_tn(p, la); }
+        ver deger_tn(p, la);   // sayı literali ya da `alici_tn`in tanımadığı değer (`kim([40, 2])`)
     }
     ver 0 - 1;
 }
@@ -7318,6 +7318,22 @@ işlev yerlesik_donus_tn(p: &değişken Ayr, n: tam32, h: tam32) -> tam32 {
         eğer de < 0 { ver 0 - 1; }
         ver tn_uret(p, n, "TIP_VEKTOR", "4", [de]);
     }
+    eğer dizi_al(p.a_cs, n) == 2 {   // eşzamanlılık ve lineer yerleşikler: tip argümandan
+        değişken e: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n) + 1);
+        eğer metin_esit(ad, "kanal_al") veya metin_esit(ad, "görev_birleştir") { ver tasinan_tn(p, e); }
+        eğer metin_esit(ad, "alan") veya metin_esit(ad, "gönderen") { ver alici_tn(p, e); }
+        eğer metin_esit(ad, "tekkez_olustur") {
+            değişken tt: tam32 = deger_tn(p, e);
+            eğer tt < 0 { ver 0 - 1; }
+            ver tn_uret(p, n, "TIP_TEKKEZ", "", [tt]);
+        }
+        eğer metin_esit(ad, "görev_başlat") {
+            değişken it: tam32 = deger_tn(p, e);
+            eğer it < 0 { ver 0 - 1; }
+            eğer dizi_al(p.a_tk, it) != TK_TIP_ISLEV { ver 0 - 1; }
+            ver tn_uret(p, n, "TIP_SONUC", "", [tn_uret(p, h, "TIP_GOREV", "", [son_cocuk(p, it)]), tn_basit(p, "metin")]);
+        }
+    }
     eğer metin_esit(ad, "vektor_ve_azalt") veya metin_esit(ad, "vektor_veya_azalt") { ver tn_basit(p, "mantıksal"); }
     eğer metin_baslar(ad, "vektor_") ve ayrilmis_yerlesik_mi(ad) ve (dizi_al(p.a_cs, n) >= 2) {
         değişken vs: tam32 = 1;
@@ -9529,6 +9545,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         }
         eğer metin_esit(fad, "kanal_gönder") {
             değişken kgk: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 1));
+            lit_bagla(p, dizi_al(p.cocuk, cb + 2), tasinan_tn(p, dizi_al(p.cocuk, cb + 1)));   // `kanal_gönder(k, [1])`: eleman tipi kanaldan
             değişken kgv: metin = ifade_uret(p, dizi_al(p.cocuk, cb + 2));
             // Taşıyıcı i64: değeri DOĞAL tipinden genişlet (kırpma YOK).
             değişken kg64: metin = i64_genislet(p, kgv, p.son_tip);
@@ -11314,8 +11331,9 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         // CG-SCOPE: döngü değişkeni `dvar` yalnız gövdede görünür. Bağlamadan önce
         // slice'ı al; döngü çıkışında kapat (dış aynı-ad bağlamasını shadow'lamasın).
         değişken kapsam_bas: tam32 = dizi_boyut(p.cg_ad);
+        değişken etn: tam32 = dizi_eleman_tn(p, tip_ref_soy(p, alici_tn(p, col)));   // EKLEMEDEN önce: çözüm geçici bağlama bırakır, son giriş kayar
         cg_var_ekle(p, dvar, xa, et, "", "");
-        cg_var_tnden(p, dizi_eleman_tn(p, tip_ref_soy(p, alici_tn(p, col))));   // [D-1022]
+        cg_var_tnden(p, etn);
         // [D-449] eleman metin ise döngü değişkeni de metin (`için x: xs` →
         // `x == hedef` içerik karşılaştırmalı olmalı; `dizi.kem` bu yoldan).
         cg_var_met_isaretle(p, emet);
@@ -11537,8 +11555,9 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
                             // C003: C oracle gibi başarı yükünün eleman tipini bağa taşı.
                             değişken peleman: metin = "";
                             eğer pf == 1 { peleman = seleman; }
+                            değişken ytn: tam32 = desen_yuk_tn(p, dizi_al(p.cocuk, cb), pad, 0);   // eklemeden önce (`için`deki gibi)
                             cg_var_ekle(p, bad, ba, pt, "", peleman);
-                            cg_var_tnden(p, desen_yuk_tn(p, dizi_al(p.cocuk, cb), pad, 0));   // [D-1022]
+                            cg_var_tnden(p, ytn);
                             eğer pf == 1 ve metin_esit(seeisz, "1") { cg_var_eisz_isaretle(p, 1); }   // [D-747]
                             // D-396: payload İÇ tipini bağlamaya taşı. YALNIZ başarı
                             // alanı (pf==1: tamam/değer) — hata alanı (pf==2) `metin`dir
@@ -11578,9 +11597,10 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
                             // [D-437] payload `Dizi<T>` ise ELEMAN TİPİNİ taşı.
                             // Yoksa `dizi_al` i32'ye düşüp `Dizi<metin>`de
                             // ptr'i i32 okur → segfault (C llvm.c aynası).
+                            değişken ytn2: tam32 = desen_yuk_tn(p, dizi_al(p.cocuk, cb), pad, k);
                             cg_var_ekle(p, bad2, ba2, pt2, "",
                                         cesit_payload_elem(p, ccad, son_segment(pad), k));
-                            cg_var_tnden(p, desen_yuk_tn(p, dizi_al(p.cocuk, cb), pad, k));   // [D-1022]
+                            cg_var_tnden(p, ytn2);
                             k = k + 1;
                         }
                     }
@@ -11785,6 +11805,8 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer annot == 1 ve metin_esit(velem, "") {
             velem = ll_sonuc_dizi_eleman_tip(p, an_tn);
         }
+        değişken vmet: tam32 = 0;
+        eğer annot == 0 { vmet = ifade_metin(p, dizi_al(p.cocuk, cb)); }   // eklemeden önce (geçici bağlamalar son girişi kaydırır)
         cg_var_ekle(p, dizi_al(p.a_deg, idx), areg, vtip, vref, velem);
         kanal_yuva_yaz(p, idx, areg);
         eğer cs >= 2 { dizi_yaz(p.cg_atn, dizi_boyut(p.cg_atn) - 1, dizi_al(p.cocuk, cb)); }   // [D-835]
@@ -11805,7 +11827,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             cg_var_eisz_isaretle(p, tip_eleman_isz(p, an_tn));   // [D-708]
         }
         değilse {
-            cg_var_met_isaretle(p, ifade_metin(p, dizi_al(p.cocuk, cb)));
+            cg_var_met_isaretle(p, vmet);
             cg_var_eisz_isaretle(p, veisz);   // [D-951]
         }
         eğer metin_uzunluk(vpointee) > 0 {   // D-267: skaler pointee tipi kaydet
@@ -12142,9 +12164,23 @@ işlev param_pointee_isz(p: &değişken Ayr, c: tam32) -> tam32 {
 // yani KIRPMA olmaz. C llvm.c'deki `gi->gorev_ic_ir` aramasının aynası.
 işlev cagri_ic_tip(p: &değişken Ayr, argidx: tam32) -> metin {
     eğer (dizi_al(p.a_tk, argidx) == TK_TANIMLAYICI) {
-        ver cg_var_ic_bul(p, dizi_al(p.a_deg, argidx));
+        değişken t: metin = cg_var_ic_bul(p, dizi_al(p.a_deg, argidx));
+        eğer metin_uzunluk(t) > 0 { ver t; }
     }
-    ver "";
+    ver ll_tip_sonuc_ya(p, tasinan_tn(p, argidx));   // `kanal_al(s.k)`, `kanal_al(yap())`
+}
+işlev ll_tip_sonuc_ya(p: &değişken Ayr, tn: tam32) -> metin { eğer tn < 0 { ver ""; } ver ll_tip_sonuc(p, tn); }
+// `görev<T>` / `kanal<T>` / `alan<T>` / `gönderen<T>` değerinin `T` düğümü; bilinmiyorsa -1.
+işlev tasinan_tn(p: &değişken Ayr, n: tam32) -> tam32 {
+    değişken t: tam32 = tip_ref_soy(p, alici_tn(p, n));
+    eğer t < 0 { ver 0 - 1; }
+    değişken cb: tam32 = dizi_al(p.a_cb, t);
+    eğer ((dizi_al(p.a_tk, t) == TK_TIP_GOREV) veya (dizi_al(p.a_tk, t) == TK_TIP_KANAL)) ve (dizi_al(p.a_cs, t) > 0) { ver dizi_al(p.cocuk, cb); }
+    eğer (dizi_al(p.a_tk, t) == TK_TIP_KULLANICI) ve (dizi_al(p.a_cs, t) == 2) {
+        değişken ad: metin = dizi_al(p.a_deg, dizi_al(p.cocuk, cb));
+        eğer metin_esit(ad, "alan") veya metin_esit(ad, "gönderen") { ver dizi_al(p.cocuk, cb + 1); }
+    }
+    ver 0 - 1;
 }
 // D-299: `deg` (tipi `dt`) değerini i64 taşıyıcıya genişlet.
 // ptr → ptrtoint, i64 → aynen, dar tamsayı → sext (alım tarafı trunc ettiği için
@@ -12767,12 +12803,10 @@ işlev lam_ret_tahmin(p: &değişken Ayr, node: tam32) -> metin {
 işlev lam_ret_tahmin_l(p: &değişken Ayr, lam: tam32) -> metin {
     değişken lcb: tam32 = dizi_al(p.a_cb, lam);
     değişken lcs: tam32 = dizi_al(p.a_cs, lam);
-    // [D-1034] blok gövde: denetleyici gibi iç bloktakiler dâhil İLK `ver`; tahmin yalnız en dıştakine bakıyordu →
-    // `|v: tam64| { eğer v > 3 { ver v; } ver 1; }` tam32 sanılıp kırpılıyordu.
-    eğer dizi_al(p.a_tk, dizi_al(p.cocuk, lcb + lcs - 1)) == TK_BLOK {
-        değişken kt: tam32 = kapanis_tn(p, lam);
-        eğer kt >= 0 { ver ll_ic_tip(p, kt); }
-    }
+    // Önce tip düğümü (blokta denetleyici gibi iç bloktakiler dâhil İLK `ver`; generic çağrıda ikameli dönüş). Aşağıdaki
+    // IR tahmini `|| kim("ab")`de `T`yi i32 sayıp işaretçiyi kırpıyordu.
+    değişken kt: tam32 = kapanis_tn(p, lam);
+    eğer kt >= 0 { ver ll_ic_tip(p, kt); }
     ver lam_ret_tahmin_b(p, dizi_al(p.cocuk, lcb + lcs - 1), 0 - 1, 0, lam);
 }
 // D-625 (C llvm.c TahminBaglam aynası): blok-form `ver x` çoğu zaman gövdenin KENDİ

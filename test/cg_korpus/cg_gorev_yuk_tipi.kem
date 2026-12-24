@@ -1,0 +1,14 @@
+// Görev sonucunun ve kanal yükünün tipi tip düğümünden gelir: generic çağrı 32 bite kırpılmaz, iç içe dizi ve alandaki kanal annotasyonsuz çözülür.
+yapı K { k: kanal<Dizi<tam64>>; }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    eşleş görev_başlat(|| { değişken x: Dizi<tam64> = [8589934592, 2]; ver x; }) { tamam(g) => { değişken y = görev_birleştir(g); eğer y[0] != 8589934592 { ver 7; } } hata(e) => { ver 8; } }
+    değişken k: kanal<Dizi<Dizi<tam64>>> = kanal_oluştur(1); değişken d: Dizi<Dizi<tam64>> = [[8589934592]]; kanal_gönder(k, d);
+    değişken a = kanal_al(k); değişken b = a[0]; eğer b[0] != 8589934592 { ver 1; }
+    değişken k2: kanal<Dizi<tam64>> = kanal_oluştur(1); değişken s = K { k: k2 }; kanal_gönder(s.k, [8589934593, 8589934594]);
+    değişken c = kanal_al(s.k); eğer c[1] != 8589934594 { ver 2; }
+    değişken m: kanal<Dizi<dtam8>> = kanal_oluştur(1); kanal_gönder(m, [200, 7]);
+    değişken e = kanal_al(m); eğer (e[0] olarak tam32) != 200 { ver 3; }
+    eşleş görev_başlat(|| kim([[200, 1]])) { tamam(g) => { değişken r = görev_birleştir(g); değişken r0 = r[0]; eğer r0[0] != 200 { ver 4; } } hata(e) => { ver 5; } }
+    eşleş görev_başlat(|| kim("ab")) { tamam(g) => { ver 40 + metin_uzunluk(görev_birleştir(g)); } hata(e) => { ver 6; } }
+}
