@@ -17,3 +17,8 @@ kahin90: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 stdlib90: ornek90
 ornek90: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tests/stdlib/ornek.py
+
+# Altı dilin araçlarını da gerektirdiği için bağımsız çağrılır.
+.PHONY: karsilastir90
+karsilastir90: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
+	@python3 -B -X utf8 tests/stdlib/karsilastir.py

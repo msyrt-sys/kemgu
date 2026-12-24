@@ -31,3 +31,7 @@ Karekök ve asallık düzeltmesinden sonra üç ilgili modülün kâhini, 31 JSO
 ## Ek havuz · Alıştırmalar
 
 15 bölümde üçer alıştırma ve ayrı çözümler dosyası. `python3 -B tools/belge/ornek_denetle.py belgeler/kitap/cozumler.md` ile 45/45 koşum, 0 parça. Bağlantı ve çözüm sayısı denetimiyle `ornek_test.py` 12/12 geçti.
+
+## Ek havuz · Karşılaştırma
+
+`make -j2 -f Makefile -f tests/drivers/mk/90-stdlib.mk karsilastir90` ile altı dilde programlar çalıştırıldı. Java 1, C 0, Go 7, C++ 1, Rust 9 iki tarafta aynı. Python'da 2147483648, KEMGU `tam32` ile -2147483648 ölçüldü. Eski genellemeler ve geçersiz durum tablosu düzeltildi. Go ve Rust araçlarını yalnız bu ağacın build dizinine çıkardım.
