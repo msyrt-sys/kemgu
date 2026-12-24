@@ -24,12 +24,11 @@ Sonradan sabite atama yapamazsın.
 ```sh
 build/kemgu --check build/olcu.kem
 build/kemgu --llvm build/olcu.kem > build/olcu.ll
-clang build/olcu.ll build/kdl_runtime.o -o build/olcu
-build/olcu
+clang build/olcu.ll build/kdl_runtime.o -o build/olcu && build/olcu
 ```
 
 İlk komut başarıda 0 döner. Kaynak hatasında 1 döner. İkinci komut
-LLVM kodunu üretir. Son iki komut bağlama ve çalıştırma adımlarıdır.
+LLVM kodunu üretir. Son satırda bağlama başarılı olursa program çalışır.
 
 ## Tanıyı oku
 

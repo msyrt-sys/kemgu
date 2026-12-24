@@ -41,7 +41,7 @@ def kitap_kaynaklari():
         yield yol, kutuphane(yol.stem) + "\n" + oku(yol).replace("PORT90", "12345")
     for ad, yol in [("metin", "tests/stdlib/omur.kem"), ("kripto", "tests/stdlib/kripto.kem")]:
         yield yol, kutuphane(ad) + "\n" + oku(yol)
-    for yol in sorted(Path("test/ornekler").glob("*90.kem")):
+    for yol in sorted(Path().glob("test/ornekler/*90.kem")):
         yield yol, oku(yol)
 
 
