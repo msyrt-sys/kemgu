@@ -274,7 +274,8 @@ işlev main() -> tam32 {
 Açıklamasız bağlama sağ tarafın tipini alır. Bağlamsız pozitif
 tamsayı ilk sığdığı `tam32`, `tam64`, `dtam64` tipini, kesir `kesirli64`
 tipini alır. Beklenen sayısal tip, aynı aileden yalın literale ve salt
-literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır.
+literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır; işaretsiz tipe eksi literal de
+sığmaz (T043). Sarma istenirse `0 - 1` yazılır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -525,7 +526,15 @@ işlev main() -> tam32 {
 
 Bir özellik sınırı, yalnız aynı adlı bir yöntem bulunmasıyla
 sağlanmaz. Somut tip için ilgili `uygula` kaydı gerekir. Eksik kayıt
-T030, bilinmeyen özellik T031 verir.
+T030, bilinmeyen özellik T031 verir. Sınır her kullanımda sorulur: işlev
+ve metot çağrısı, yapı tipi, yapı literali ve generic gövde içindeki çağrı.
+
+`uygula P için S`, `P`nin her yöntemini aynı alıcı, parametre ve dönüş
+tipiyle tanımlar; eksik ya da farklı yöntem T049’dur. Özellikte gövdesi
+yazılmış yöntem varsayılandır, `uygula` içinde yazılmayınca o koşar. Bir
+tipte aynı adlı iki yöntem T024’tür; `uygula K<tam64>` ile `uygula
+K<metin>` de aynı tipi paylaşır. `K<tam64>` için tanımlanan yöntem başka
+`K<..>` değerinde çağrılamaz (T009).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -683,6 +692,9 @@ değiştirme için aynı yere başvurur. `&Dizi<T>` üzerinden
 başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
 birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
 yaşamalıdır. Yerel hücrenin ve geçici değerin adresi döndürülemez.
+`&x`, `&x.alan` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
+Dizide `&d[i]` öğenin o anki değerini gösterir; dizi sonra değişirse
+başvuru eski değeri okur. Öğeyi değiştirmek için `d[i] = v` yazılır.
 Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba
 koyamaz (G006). Bölge ataması ve
 gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
@@ -913,7 +925,9 @@ Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
 kapanış içindeki başvuru da sayılır (DRF008).
 Kanal paylaşılan bir kuyruğa erişir. Gönderme yer, alma öğe bekler.
 Yönlü uçların sınırları DT-ES-004’te açıklanır.
-Görev sonucu ve kanal öğesi olarak kayan nokta desteklenmez.
+Görev sonucu ve kanal öğesi tamsayı, `mantıksal`, `karakter`, `metin`,
+yüksüz çeşit ya da dizidir. Kayan nokta, yapı, yüklü çeşit, `seçimlik` ve `sonuç` taşınmaz
+(görevde DRF001, kanalda DRF006).
 
 <!-- kos cikis=0 -->
 ```kemgu
