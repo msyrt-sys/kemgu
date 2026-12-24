@@ -1,0 +1,24 @@
+// Karşılıklı özyineleme ve `seçimlik<Dizi<..>>`, `Dizi<seçimlik<..>>`, `sonuç<Dizi<..>, ..>`, generic özyineli çeşit.
+çeşit L { Bos, Dugum(tam64, seçimlik<Dizi<L>>) }
+çeşit A { X(tam64), Y(Dizi<B>) }
+çeşit B { P(metin), Q(Dizi<A>), R(sonuç<Dizi<A>, metin>) }
+yapı N { ad: metin; ust: Dizi<seçimlik<N>>; l: L; }
+çeşit G<T> { V(T), W(Dizi<G<T>>), Z(sonuç<Dizi<G<T>>, T>) }
+işlev at(a: A) -> tam64 { eşleş a { A::X(n) => { ver n; } A::Y(d) => { değişken t: tam64 = 0; için b: d { t = t + bt(b); } ver t; } } }
+işlev bt(b: B) -> tam64 { eşleş b { B::P(m) => { ver metin_uzunluk(m) olarak tam64; } B::Q(d) => { değişken t: tam64 = 0; için a: d { t = t + at(a); } ver t; } B::R(s) => { eşleş s { tamam(d) => { ver at(d[0]); } hata(e) => { ver metin_uzunluk(e) olarak tam64; } } } } }
+işlev lt(l: L) -> tam64 { eşleş l { L::Bos => { ver 0; } L::Dugum(n, k) => { eşleş k { değer(d) => { ver n + lt(d[0]); } hiç => { ver n; } } } } }
+işlev gt<T>(g: G<T>, f: işlev(T) -> tam64) -> tam64 { eşleş g { G::V(x) => { ver f(x); } G::W(d) => { değişken t: tam64 = 0; için a: d { t = t + gt(a, f); } ver t; } G::Z(s) => { eşleş s { tamam(d) => { ver gt(d[0], f); } hata(e) => { ver f(e) + 1; } } } } }
+işlev main() -> tam32 {
+    değişken b: tam64 = 8589934592;
+    değişken a = A::Y([B::P("abc"), B::Q([A::X(b), A::Y([])]), B::R(tamam([A::X(4)])), B::R(hata("xy"))]);
+    eğer at(a) != b + 9 { ver 1; }
+    değişken l = L::Dugum(b, değer([L::Dugum(2, hiç)]));
+    eğer lt(l) != b + 2 { ver 2; }
+    değişken n = N { ad: "k", ust: [değer(N { ad: "alt", ust: [hiç], l: l }), hiç], l: L::Bos };
+    eşleş n.ust[0] { değer(q) => { eğer metin_uzunluk(q.ad) != 3 { ver 3; } eğer lt(q.l) != b + 2 { ver 4; } } hiç => { ver 5; } }
+    değişken g: G<metin> = G::W([G::V("ab"), G::Z(hata("c")), G::Z(tamam([G::V("def")]))]);
+    eğer gt(g, |m: metin| metin_uzunluk(m) olarak tam64) != 7 { ver 6; }
+    değişken h: G<tam64> = G::W([G::V(b), G::Z(hata(b))]);
+    eğer gt(h, |m: tam64| m) != b + b + 1 { ver 7; }
+    ver 42;
+}

@@ -20921,9 +20921,7 @@ işlev bag_deger_dugumu(p: &değişken Ayr, dn: tam32, v: tam32) -> tam32 {
     eğer bi < 0 { ver 0; }
     eğer cagri_adi_mi(p, v, "delege") ve (dizi_al(p.a_cs, v) > 1) {   // yetki kaynağı kaynaktan sürer
         değişken da: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, v) + 1);
-        eğer (dizi_al(p.a_tk, da) == TK_TANIMLAYICI) ve (fn_kullanici_idx(p, "delege") < 0) {
-            dizi_yaz(p.yerel_yet, bi, bag_yetki_kaynak(p, dizi_al(p.a_deg, da)));
-        }
+        eğer fn_kullanici_idx(p, "delege") < 0 { dizi_yaz(p.yerel_yet, bi, bag_yetki_kaynak_ifade(p, da)); }
         ver 0;
     }
     değişken tn: tam32 = deger_tip_dugumu(p, v);
@@ -22916,12 +22914,14 @@ işlev kesin_yetki_degil(p: &değişken Ayr, idx: tam32) -> mantıksal {
     eğer odunc_hata_mi(p, idx) { ver yanlış; }
     eğer (dizi_al(p.a_tk, idx) == TK_TANIMLAYICI) {
         değişken nm: metin = dizi_al(p.a_deg, idx);
-        eğer yerel_var_mi(p, nm) { ver metin_esit(bag_yetki_kaynak(p, nm), ""); }
+        eğer yerel_var_mi(p, nm) { ver metin_esit(bag_yetki_kaynak_ifade(p, idx), ""); }
         ver islev_adi_degeri_mi(p, idx) veya (metin_esit(sabit_tipi(p, nm), "?") == yanlış);   // [D-1007]; [D-1019] sabit
     }
     ver bilinen_skaler_mi(ifade_tip(p, idx, "?")) veya kesin_deger_degil(p, idx);   // [D-1005] `geri_al(&x)`
 }
 işlev bag_yetki_kaynak_ifade(p: &değişken Ayr, idx: tam32) -> metin {
+    değişken t: metin = tam_soy(tam_ifade(p, idx));   // desen bağlaması, alan
+    eğer metin_baslar(t, "yetki<") { ver tam_ic(t, "yetki"); }
     eğer (dizi_al(p.a_tk, idx) == TK_TANIMLAYICI) {
         ver bag_yetki_kaynak(p, dizi_al(p.a_deg, idx));
     }
@@ -23010,6 +23010,7 @@ işlev yetki_olustur_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mant
         değişken kt: tam64 = lit_deger(dizi_al(p.a_deg, a0));
         eğer (kt < 1) veya (kt > 6) { sekil_hata(p, a0, "CP004"); ver doğru; }
     } değilse {
+        p.lin_oku = a0;   // ödünç
         kontrol_dugum(p, a0);
         eğer kesin_yetki_degil(p, a0) { sekil_hata(p, a0, "CP004"); ver doğru; }
         lin_tuketilmis(p, a0);
@@ -23932,6 +23933,7 @@ işlev cesit_arg_tipi(p: &değişken Ayr, tn: tam32, cad: metin, k: tam32) -> me
 // denetliyordu; ODUNC yolu denetlemiyordu. YENI TANI KODU YOK: mevcut CP005.
 // ⚠ TUKETMEZ — yalnizca canliligi sorar (odunc semantigi korunur).
 işlev yetki_canli_kontrol(p: &değişken Ayr, node: tam32) -> tam32 {
+    p.lin_oku = node;   // `mmio_oku32(t.y, 0)`: alan ödünç alınır, taşınmaz
     eğer p.tuk_kapali > 0 { ver 0; }
     eğer (dizi_al(p.a_tk, node) == TK_TANIMLAYICI) == yanlış { ver 0; }
     değişken idx: tam32 = lin_idx(p, dizi_al(p.a_deg, node));
@@ -28028,7 +28030,7 @@ işlev boy_tn(p: &değişken Ayr, tn: tam32, renk: Dizi<tam32>) -> mantıksal {
     değişken z: metin = "";
     eğer (k == TK_TIP_BASIT) veya (k == TK_TIP_KULLANICI) {
         z = uyg_tip_adi(p, tn);
-        eğer boy_gez(p, z, renk) == 1 { ver doğru; }
+        eğer boy_gez(p, z, renk) == 1 { ver ad_cift_mi(p, z) == yanlış; }
         i = 1;
     } değilse eğer icini_tasir_mi(k) == yanlış { ver yanlış; }
     iken i < dizi_al(p.a_cs, tn) {
@@ -28038,6 +28040,13 @@ işlev boy_tn(p: &değişken Ayr, tn: tam32, renk: Dizi<tam32>) -> mantıksal {
         i = i + 1;
     }
     ver yanlış;
+}
+// İki modülün aynı adlı tipi yalın adla ayırt edilmez: `a::K { k: b::K }` döngü değildir.
+işlev ad_cift_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+    değişken n: tam32 = 0;
+    için y: p.yapi_ad { eğer metin_esit(y, ad) { n = n + 1; } }
+    için c: p.cc_ad { eğer metin_esit(c, ad) { n = n + 1; } }
+    ver n > 1;
 }
 işlev boy_gez(p: &değişken Ayr, ad: metin, renk: Dizi<tam32>) -> tam32 {
     değişken s: tam32 = yapi_idx(p, ad);
@@ -28052,7 +28061,7 @@ işlev boy_gez(p: &değişken Ayr, ad: metin, renk: Dizi<tam32>) -> tam32 {
     değişken soylendi: mantıksal = yanlış;
     i = 0;
     iken i < dizi_boyut(t) {
-        eğer boy_tn(p, dizi_al(t, i), renk) ve (soylendi == yanlış) ve (dizi_al(t, i) < p.ckok) {   // içe aktarılan tanımın düğümü kökten sonradır
+        eğer boy_tn(p, dizi_al(t, i), renk) ve (soylendi == yanlış) ve (dizi_al(t, i) < p.ckok) ve (ad_cift_mi(p, ad) == yanlış) {   // içe aktarılan tanımın düğümü kökten sonradır
             soylendi = doğru;
             sekil_hata(p, dizi_al(t, i), "T050");
         }

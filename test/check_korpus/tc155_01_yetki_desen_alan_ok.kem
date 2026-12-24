@@ -1,0 +1,7 @@
+// `yetki` desenle bağlanınca, yapının alanından okununca ya da çağrı sonucunda geldiğinde de tanınır; ödünç alan çağrı alanı taşımaz.
+yapı tekkez T { y: yetki<MMIO>; n: tam32; }
+çeşit C { Y(yetki<Bellek>), B }
+işlev a1() { değişken t = T { y: yetki_olustur(6, 3), n: 1 }; güvensiz { değişken a = mmio_oku32(t.y, 0); mmio_yaz32(t.y, 0, a); } geri_al(t.y); imha(t); }
+işlev a2(o: seçimlik<yetki<Bellek>>) { eşleş o { değer(y) => { değişken z = delege(y, 1); geri_al(z); geri_al(y); } hiç => { } } }
+işlev a3(o: C) { eşleş o { C::Y(y) => { değişken p: *tam32 = bölge_al(y, 1); geri_al(y); } C::B => { } } }
+işlev main() -> tam32 { ver 0; }
