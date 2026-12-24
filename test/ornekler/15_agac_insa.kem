@@ -77,7 +77,7 @@ işlev lexle(ifade: metin, kindler: Dizi<tam32>, degerler: Dizi<tam32>) -> tam32
 }
 
 // AST'ye yeni düğüm ekle; YENİ düğümün indeksini döndür (arena = append-only).
-işlev dugum_ekle(a: &Agac, tur: tam32, deger: tam32, sol: tam32, sag: tam32) -> tam32 {
+işlev dugum_ekle(a: &değişken Agac, tur: tam32, deger: tam32, sol: tam32, sag: tam32) -> tam32 {
     dizi_ekle(a.tur, tur);
     dizi_ekle(a.deger, deger);
     dizi_ekle(a.sol, sol);
@@ -86,7 +86,7 @@ işlev dugum_ekle(a: &Agac, tur: tam32, deger: tam32, sol: tam32, sag: tam32) ->
 }
 
 // faktör = SAYI | '(' ifade ')'   → AST düğüm indeksi döndürür
-işlev faktor(a: &Agac, t: &Tokenler) -> tam32 {
+işlev faktor(a: &değişken Agac, t: &değişken Tokenler) -> tam32 {
     değişken p: tam32 = dizi_al(t.imlec, 0);
     değişken k: tam32 = dizi_al(t.kind, p);
     eğer k == 5 {                               // '('
@@ -100,7 +100,7 @@ işlev faktor(a: &Agac, t: &Tokenler) -> tam32 {
 }
 
 // terim = faktör ( ('*'|'/') faktör )*   → AST düğüm indeksi
-işlev terim(a: &Agac, t: &Tokenler) -> tam32 {
+işlev terim(a: &değişken Agac, t: &değişken Tokenler) -> tam32 {
     değişken sol: tam32 = faktor(a, t);
     iken doğru {
         değişken p: tam32 = dizi_al(t.imlec, 0);
@@ -120,7 +120,7 @@ işlev terim(a: &Agac, t: &Tokenler) -> tam32 {
 }
 
 // ifade = terim ( ('+'|'-') terim )*   → AST düğüm indeksi (kök)
-işlev ifade(a: &Agac, t: &Tokenler) -> tam32 {
+işlev ifade(a: &değişken Agac, t: &değişken Tokenler) -> tam32 {
     değişken sol: tam32 = terim(a, t);
     iken doğru {
         değişken p: tam32 = dizi_al(t.imlec, 0);
@@ -168,7 +168,7 @@ işlev coz(metin_ifade: metin) -> tam32 {
         sol: dizi_olustur(32),
         sag: dizi_olustur(32)
     };
-    değişken kok: tam32 = ifade(&a, &t);         // parse → AST kökü
+    değişken kok: tam32 = ifade(&değişken a, &değişken t);         // parse → AST kökü
     ver degerlendir_dugum(&a, kok);              // AST gez → değer
 }
 
