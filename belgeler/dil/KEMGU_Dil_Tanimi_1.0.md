@@ -632,9 +632,15 @@ işlev main() -> tam32 {
 Yol parçalarını `::` ayırır. `kullan` dosya modülünü yükler.
 `olarak` takma ad verir. `::{a,b}` seçili adları, `::*` açık üyeleri
 getirir. Belirsiz adı modül yoluyla belirtmek gerekir. Dosya üyeleri
-varsayılan olarak özeldir. `genel` üyeyi açar. `genel kullan` yeniden
-yayımlar. `opak` yapıda alan görünürlüğü ayrıca denetlenir.
+varsayılan olarak özeldir. `genel` üyeyi açar. `özellik` her zaman
+açıktır. `genel kullan` yeniden yayımlar; `::*` bunları da getirir.
+`genel` yazılmayan yapı alanı modülünün dışında okunamaz, yazılamaz,
+yapı literalinde verilemez (T045); yapının `opak` olması gerekmez.
 `dışa` üst öğe sarmalayıcısıdır.
+
+Ayrı modüllerdeki aynı adlı yapı, çeşit ve özellikler ayrı tiplerdir.
+`kullan` adı yazıldığı dosya ya da modül gövdesinde geçerlidir; aynı
+yerde bir adı iki ayrı modüle bağlamak T024’tür.
 
 <!-- kos cikis=0 -->
 ```kemgu
