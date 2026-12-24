@@ -1,0 +1,7 @@
+// Dolaylamadan geçen özyineleme sonludur: `Dizi<..>`, `&`, `*`, kapanış, kanal ve T'yi yalnız dizide taşıyan generic yapı.
+yapı F { d: Dizi<F>; g: &F; }
+yapı G<T> { x: Dizi<G<T>>; y: seçimlik<T>; }
+yapı Q<T> { x: Dizi<T>; }
+yapı H { g: Q<H>; }
+yapı I { k: işlev(I) -> I; p: *I; }
+çeşit J { S(tam32), T(Dizi<J>), N(Q<J>), B(Dizi<seçimlik<J>>) }

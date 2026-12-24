@@ -1,0 +1,4 @@
+// Generic yapı, işlev tipli alan ve `uygula<U>` metotları: metodun tip parametresi başka modülde de alıcıdan ikame edilir.
+genel yapı MK<T> { genel v: T; genel f: işlev() -> T; }
+genel işlev mk<T>(x: T, f: işlev() -> T) -> MK<T> { ver MK { v: x, f: f }; }
+uygula<U> MK<U> { işlev al(&kendin) -> U { ver kendin.v; } işlev koy(&değişken kendin, x: U) { kendin.v = x; } işlev uy(&değişken kendin, f: işlev(U) -> U) { kendin.v = f(kendin.v); } }

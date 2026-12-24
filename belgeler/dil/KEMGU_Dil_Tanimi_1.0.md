@@ -389,6 +389,10 @@ işlev main() -> tam32 {
 İşlev tipi parametreleri ve sonucu taşır. Lambda parametrelerinin
 tipi yazılır. Lambda bir ifade veya blok döndürür. Çevreden değer
 yakalayabilir. İşlev ya da lambda bağlaması yeniden atanamaz.
+Metin, dizi ya da yapı yakalayan lambda işlevden döndürülemez (G005) ve
+çerçeveden uzun yaşayan bir yere konamaz (G006); çağrıya argüman
+olarak verilebilir. Normal yerleşiğin adı da değerdir; tek bir işlev
+tipi olmayan ya da `güvensiz` isteyen yerleşik değer olamaz (T002).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -608,6 +612,44 @@ işlev main() -> tam32 {
     değişken y: Yön = Yön::Git("dört");
     ver 0;
 }
+```
+
+<a id="dt-tip-012"></a>
+
+### DT-TIP-012 Özyineli tipler
+
+Yapı ya da çeşit kendini `Dizi<T>`, `&T`, `*T`, işlev tipi ya da kanal
+üzerinden içerebilir; değerin boyu sonludur. Kendini doğrudan, başka bir
+yapının alanında, varyant yükünde, `seçimlik` ya da `sonuç` içinde
+taşıyan tipin boyu sonsuzdur ve reddedilir (T050). Generic tipte
+argüman ancak alanlarda değer olarak geçiyorsa taşınmış sayılır.
+
+<!-- kos cikis=0 -->
+```kemgu
+çeşit Ifade { Sayi(tam32), Topla(Dizi<Ifade>) }
+işlev hesapla(e: Ifade) -> tam32 {
+    eşleş e {
+        Ifade::Sayi(n) => { ver n; }
+        Ifade::Topla(d) => {
+            değişken t = 0;
+            için x: d { t = t + hesapla(x); }
+            ver t;
+        }
+    }
+}
+işlev main() -> tam32 {
+    yazdir_tam(hesapla(Ifade::Topla([Ifade::Sayi(2), Ifade::Topla([Ifade::Sayi(3)])])));
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<!-- ret T050 satir=1 -->
+```kemgu
+yapı Dugum { n: tam32; sonraki: seçimlik<Dugum>; }
+işlev main() -> tam32 { ver 0; }
 ```
 
 ## Adlar ve modüller
@@ -949,6 +991,7 @@ dokunmak L002’dir; yardımcı işlev ve döngü turu ayrıcalık getirmez.
 Görev birleştirilince dizi geri gelir. Kanala gönderilen dizi geri gelmez.
 Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
 kapanış içindeki başvuru da sayılır (DRF008).
+Ada yeni bir dizi atanınca ad yeniden kullanılabilir.
 Kanal paylaşılan bir kuyruğa erişir. Gönderme yer, alma öğe bekler.
 Yönlü uçların sınırları DT-ES-004’te açıklanır.
 Görev sonucu ve kanal öğesi tamsayı, `mantıksal`, `karakter`, `metin`,

@@ -1,0 +1,25 @@
+// Yerleşik işlev değer olarak: bağlama, argüman, alan, dizi elemanı, dönüş, `sabit`, generic parametre.
+işlev uy(f: işlev(metin) -> tam32, x: metin) -> tam32 { ver f(x); }
+işlev yap<T>(f: işlev(T) -> T, x: T) -> T { ver f(x); }
+yapı K { f: işlev(metin, metin) -> mantıksal; }
+işlev ver_onu() -> işlev(metin) -> tam64 { ver metin_tam; }
+sabit W: işlev(metin) -> metin = metin_kirp;
+işlev main() -> tam32 {
+    değişken f: işlev(metin) -> metin = metin_kirp;
+    eğer metin_uzunluk(f("  x ")) != 1 { ver 1; }
+    eğer uy(metin_uzunluk, "abc") != 3 { ver 2; }
+    değişken g = metin_birlestir;
+    eğer değil metin_esit(g("a", "b"), "ab") { ver 3; }
+    değişken k = K { f: metin_esit };
+    eğer (k.f)("a", "b") { ver 4; }
+    eğer değil (k.f)("a", "a") { ver 5; }
+    eğer ver_onu()("8589934592") != 8589934592 { ver 6; }
+    değişken d: Dizi<işlev(metin) -> metin> = [metin_kirp, metin_buyuk, |x: metin| x];
+    eğer değil metin_esit(d[1](d[0](" a ")), "A") { ver 7; }
+    eğer değil metin_esit(yap(metin_kirp, " q "), "q") { ver 8; }
+    eğer değil metin_esit(W(" q "), "q") { ver 9; }
+    değişken y = yazdir_tam; y(7);
+    değişken b = metin_baytlari; eğer b("abc")[1] != 98 { ver 10; }
+    değişken h = tam_metin; eğer değil metin_esit(h(8589934592), "8589934592") { ver 11; }
+    ver 42;
+}

@@ -1,0 +1,14 @@
+// Desenle ya da alandan gelen `yetki` de bir kez tüketilir, kaynağı denetlenir (CP004/CP005/MM002/L002).
+yapı tekkez T { y: yetki<Bellek>; n: tam32; }
+çeşit C { Y(yetki<Bellek>), B }
+işlev a1() { değişken t = T { y: yetki_olustur(3, 3), n: 1 }; geri_al(t.y); geri_al(t.y); imha(t); }
+işlev a2() { değişken t = T { y: yetki_olustur(3, 3), n: 1 }; geri_al(t.y); değişken z = delege(t.y, 1); geri_al(z); imha(t); }
+işlev a3() { değişken t = T { y: yetki_olustur(3, 3), n: 1 }; geri_al(t.y); değişken p: *tam32 = bölge_al(t.y, 1); imha(t); }
+işlev a4(o: seçimlik<yetki<Bellek>>) { eşleş o { değer(y) => { geri_al(y); geri_al(y); } hiç => { } } }
+işlev a5(o: seçimlik<yetki<Bellek>>) { eşleş o { değer(y) => { } hiç => { } } }
+işlev a6(o: seçimlik<yetki<Bellek>>) { eşleş o { değer(y) => { güvensiz { mmio_yaz32(y, 0, 1); } geri_al(y); } hiç => { } } }
+işlev a7(o: C) { eşleş o { C::Y(y) => { geri_al(y); değişken z = delege(y, 1); geri_al(z); } C::B => { } } }
+işlev a8(o: seçimlik<tam32>) { eşleş o { değer(y) => { geri_al(y); } hiç => { } } }
+işlev a9(t: T) { değişken n = t.n; geri_al(t.n); geri_al(t.y); imha(t); }
+işlev b1() { değişken t = T { y: yetki_olustur(3, 3), n: 1 }; değişken z = delege(t.y, 1); geri_al(z); imha(t); }
+işlev main() -> tam32 { ver 0; }

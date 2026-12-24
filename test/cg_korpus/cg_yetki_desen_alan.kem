@@ -1,0 +1,24 @@
+// Desenle bağlanan ve yapı alanındaki `yetki` ile bellek alınır, delege edilir, geri verilir.
+yapı tekkez T { y: yetki<Bellek>; n: tam32; }
+çeşit C { Y(yetki<Bellek>), B }
+işlev al(n: tam32) -> sonuç<yetki<Bellek>, metin> { eğer n > 0 { ver tamam(yetki_olustur(3, 3)); } ver hata("yok"); }
+işlev main() -> tam32 {
+    değişken s: tam64 = 0;
+    değişken i = 0;
+    iken i < 3 {
+        eşleş al(i) {
+            tamam(y) => { değişken z = delege(y, 1); geri_al(z); değişken p: *tam64 = bölge_al(y, 8); güvensiz { p[0] = 8589934592; s = s + p[0]; } geri_al(y); }
+            hata(e) => { s = s + 1; }
+        }
+        i = i + 1;
+    }
+    eğer s != 17179869185 { ver 1; }
+    değişken t = T { y: yetki_olustur(3, 3), n: 42 };
+    değişken z = delege(t.y, 1);
+    geri_al(z);
+    geri_al(t.y);
+    değişken n = t.n;
+    imha(t);
+    eşleş C::Y(yetki_olustur(3, 3)) { C::Y(y) => { geri_al(y); } C::B => { ver 2; } }
+    ver n;
+}

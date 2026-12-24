@@ -1,0 +1,20 @@
+// Kapanış değerinin çağrısı hedef ne olursa olsun ortam işaretçisiyle yapılır: generic alan, `sabit`, modül sabiti, yerinde kapanış.
+yapı K<T> { f: işlev(T) -> T; n: tam32; }
+yapı U<A, B> { k: K<B>; g: işlev(A, B) -> B; }
+sabit W: işlev() -> tam64 = || 8589934592;
+sabit A: işlev(tam64) -> tam64 = |x: tam64| { değişken y = x + 1; ver y; };
+modül m { genel sabit C: işlev(tam64, tam64) -> tam64 = |x: tam64, y: tam64| x * y; genel işlev f() -> tam64 { ver C(2, 3); } }
+işlev main() -> tam32 {
+    değişken k: K<metin> = K { f: |x: metin| x, n: 1 };
+    eğer değil metin_esit("ab", metin_birlestir((k.f)("a"), "b")) { ver 1; }
+    değişken u: U<tam32, tam64> = U { k: K { f: |x: tam64| x + 1, n: 2 }, g: |a: tam32, b: tam64| b + (a olarak tam64) };
+    eğer (u.k.f)(8589934592) != 8589934593 { ver 2; }
+    eğer (u.g)(3, 8589934592) != 8589934595 { ver 3; }
+    eğer W() != 8589934592 { ver 4; }
+    eğer A(8589934592) != 8589934593 { ver 5; }
+    eğer m::C(4294967296, 2) + m::f() != 8589934598 { ver 6; }
+    değişken t: tam64 = 5;
+    eğer (|x: tam64| x + t)(8589934592) != 8589934597 { ver 7; }
+    eğer metin_uzunluk((|a: metin| metin_birlestir(a, "!"))("x")) != 2 { ver 8; }
+    ver (|| 42)();
+}

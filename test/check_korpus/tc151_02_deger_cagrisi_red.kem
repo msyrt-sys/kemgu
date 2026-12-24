@@ -1,0 +1,14 @@
+// İşlev tipli `sabit`, yerinde kapanış ve işlev döndüren çağrı da arite ve argüman tipiyle denetlenir.
+sabit A: işlev(tam64) -> tam64 = |x: tam64| x;
+sabit H: işlev(tam32) -> tam32 = |x: tam32| x + yok_ki;       // T002
+işlev g() -> işlev(tam32) -> tam32 { ver |x: tam32| x; }
+işlev main() -> tam32 {
+    A(1, 2);                        // T010
+    A("a");                         // T001
+    (|x: tam32| x)("a");            // T001
+    (|x: tam32| x)();               // T010
+    g()("a");                       // T001
+    değişken y: metin = A(1);       // T001
+    değişken z: metin = (|| 5)();   // T001
+    ver 42;
+}

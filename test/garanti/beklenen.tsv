@@ -120,7 +120,7 @@ ihlal	C sekil icin	CT001
 ihlal	C metin	CT003
 ihlal	Y iki	CP005
 ihlal	Y sonra	CP005
-ihlal	Y generic iki	CP004,LR002
+ihlal	Y generic iki	LR002
 ihlal	Y kutu	LR002
 ihlal	Y secimlik	L001
 ihlal	Y dal	L005
@@ -169,7 +169,7 @@ ihlal	N bos ref	T001
 ihlal	N sifir ref	T001
 ihlal	N esles eksik	M001
 ihlal	D dizi sonra	L002
-ihlal	D dizi kapanis degisken	G005,L002
+ihlal	D dizi kapanis degisken	L002
 ihlal	D yapi sonra	L002
 ihlal	D takma ad	L002
 ihlal	D iki gorev	L002
