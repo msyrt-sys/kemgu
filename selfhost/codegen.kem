@@ -7043,9 +7043,8 @@ işlev bagsiz_tn(p: &değişken Ayr, v: tam32) -> tam32 {
     değişken t: tam32 = deger_tn(p, v);
     eğer t < 0 { ver 0 - 1; }
     değişken tk: tam32 = dizi_al(p.a_tk, t);
-    eğer (tk == TK_TIP_POINTER) veya (tk == TK_TIP_REFERANS) veya (tk == TK_TIP_DIZI) veya (tk == TK_TIP_SECIMLIK) veya (tk == TK_TIP_SONUC) veya (tk == TK_TIP_KULLANICI) { ver t; }
+    eğer (tk == TK_TIP_POINTER) veya (tk == TK_TIP_REFERANS) veya (tk == TK_TIP_DIZI) veya (tk == TK_TIP_SECIMLIK) { ver t; }
     eğer (k == TK_TEKLI) ve (tk == TK_TIP_BASIT) ve metin_esit(dizi_al(p.a_deg, v), "deref*") { ver t; }   // `*p`: işaretsizlik pointee'den
-    eğer ((k == TK_TAM) veya (k == TK_TEKLI)) ve (metin_esit(dizi_al(p.a_deg, t), "tam64") veya metin_esit(dizi_al(p.a_deg, t), "dtam64")) { ver t; }
     ver 0 - 1;
 }
 işlev deger_tn(p: &değişken Ayr, n: tam32) -> tam32 {   // `alici_tn` + literaller ve `değer(x)`
@@ -7106,7 +7105,10 @@ işlev alici_tn(p: &değişken Ayr, n: tam32) -> tam32 {
         }
         eğer dizi_al(p.a_tk, h) == TK_YOL {
             değişken cad: metin = dizi_al(p.a_deg, dizi_al(p.cocuk, dizi_al(p.a_cb, h)));
-            eğer cesit_var_mi(p, cad) ve (tip_param_say(p, cad) > 0) { ver cesit_deger_tn(p, n, cad); }
+            eğer cesit_var_mi(p, cad) {
+                eğer tip_param_say(p, cad) == 0 { ver tn_basit(p, cad); }
+                ver cesit_deger_tn(p, n, cad);
+            }
         }
         değişken fk: metin = cagri_hedef_coz(p, h);
         değişken fn: tam32 = fn_dugum_bul(p, fk);
@@ -11258,7 +11260,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         // `[1000]` 1 baytlık gözeye yazılırdı (SESSİZ yanlış değer).
         değişken eski_be: metin = p.beklenen_elem;
         değişken eski_bic: metin = p.beklenen_elem_ic;
-        // Tip düğümü: yazılı annotasyon ya da (yoksa) değerden çözülen işaretçi/referans/dizi/geniş literal tipi; ikisi aynı yoldan gider.
+        // Tip düğümü: yazılı annotasyon ya da (yoksa) değerden çözülen işaretçi/referans/dizi/seçimlik tipi; ikisi aynı yoldan gider.
         değişken an_tn: tam32 = 0 - 1;
         eğer cs >= 2 { an_tn = dizi_al(p.cocuk, cb); } değilse { an_tn = bagsiz_tn(p, dizi_al(p.cocuk, cb + cs - 1)); }
         eğer an_tn >= 0 {

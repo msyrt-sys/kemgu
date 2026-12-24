@@ -1,0 +1,19 @@
+# [G97] Annotasyonu silinince geçersiz IR veren bildirimler (gürültülü; tip bağlamsız çıkarılamıyor).
+# Sessiz yanlış buraya YAZILAMAZ.  dosya	değişken	tip
+cg_c008_sonuc_donus.kem	a	sonuç<tam32, metin>
+cg_c008_sonuc_donus.kem	b	sonuç<tam32, metin>
+cg_c008_sonuc_donus.kem	c	sonuç<tam32, metin>
+cg_c008_sonuc_donus.kem	e	sonuç<tam32, metin>
+cg_cesit_yuksuz.kem	d	seçimlik<S<metin>>
+cg_cesit_yuksuz.kem	f	işlev() -> S<metin>
+cg_cesit_yuksuz.kem	s	S<S<metin>>
+cg_f002_yapici_hedef.kem	ilk	sonuç<tam64, metin>
+cg_f002_yapici_hedef.kem	yerel	seçimlik<tam64>
+cg_generic_opak.kem	v	V<tam32>
+cg_generic_opak.kem	w	W<tam32>
+cg_gorev_ver_ic_ice.kem	z	Dizi<tam32>
+cg_kapanis_literal.kem	f	işlev() -> Dizi<tam64>
+cg_kapsayici_esles_donus.kem	r	sonuç<tam32, metin>
+cg_mono_cesit_payload_yapi.kem	s	Sec<metin>
+cg_secimlik.kem	b	seçimlik<tam32>
+cg_yapici_baglam.kem	o	seçimlik<tam32>

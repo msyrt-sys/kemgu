@@ -1,0 +1,82 @@
+// [G97] Annotasyonsuz `değişken x = v`: tip, değerin tip DÜĞÜMÜNDEN gelir. Öncesinde yalnız IR tipi biliniyordu:
+// işaretçi/referans/dizi/çeşit bağlamalarının gösterdiği genişlik ve işaret kayboluyordu (sessiz yanlış değer).
+yapı H { a: tam32; n: tam64; }
+çeşit C { A(Dizi<tam64>), B(tam32, Dizi<dtam8>) }
+çeşit S<T> { V(T), W(Dizi<tam64>, T), Y }
+sabit B: tam64 = 8589934592;
+
+işlev isaretci() -> tam32 {
+    değişken t: tam64 = 8589934597;
+    değişken b: dtam8 = 200;
+    değişken h: H = H { a: 1, n: 8589934599 };
+    güvensiz {
+        değişken p = (&t) olarak *tam64;
+        eğer *p != t { ver 1; }
+        değişken q = (&b) olarak *dtam8;
+        değişken w = *q;
+        eğer (w olarak tam32) != 200 { ver 2; }
+        değişken d = *((&b) olarak *dtam8);
+        eğer (d olarak tam32) != 200 { ver 3; }
+    }
+    değişken r = &h;
+    eğer r.n != 8589934599 { ver 4; }
+    ver 0;
+}
+işlev literal() -> tam32 {
+    değişken x = 8589934592;
+    x = x + 3;
+    eğer x != B + 3 { ver 11; }
+    değişken y = -8589934592;
+    eğer y + B != 0 { ver 12; }
+    değişken u = değer(-8589934592);
+    eşleş u { değer(v) => { eğer v + B != 0 { ver 14; } } hiç => { ver 15; } }
+    değişken e = [18446744073709551615];   // dtam64: işaretsiz karşılaştırılır
+    eğer e[0] < 5 { ver 16; }
+    değişken k = 7;
+    eğer k * 2 != 14 { ver 13; }
+    ver 0;
+}
+işlev dizi() -> tam32 {
+    değişken d = [[1, 2], [3]];
+    dizi_ekle(d[1], 4);
+    eğer d[1][1] != 4 { ver 21; }
+    değişken g = [8589934592, 8589934593];
+    eğer g[0] != B { ver 22; }
+    değişken k: dtam8 = 200;
+    değişken e = [k, k];
+    eğer (e[1] olarak tam32) != 200 { ver 23; }
+    değişken s = [S::Y, S::V("ab")];
+    eşleş s[1] { S::V(m) => { eğer metin_uzunluk(m) != 2 { ver 24; } } S::W(q, t) => { ver 26; } S::Y => { ver 25; } }
+    ver 0;
+}
+işlev cesit() -> tam32 {
+    değişken c = C::A([8589934592]);
+    eşleş c { C::A(v) => { eğer v[0] != B { ver 31; } } C::B(n, v) => { ver 32; } }
+    değişken e = C::B(1, [200, 7]);
+    eşleş e { C::A(v) => { ver 33; } C::B(n, v) => { eğer (v[0] olarak tam32) != 200 { ver 34; } } }
+    değişken s = S::V([8589934592]);
+    eşleş s { S::V(v) => { eğer v[0] != B { ver 35; } } S::W(q, t) => { ver 37; } S::Y => { ver 36; } }
+    // bağlamsız: yük literali yalnız yapıcıdan bağlanır
+    eşleş C::A([5, 7]) { C::A(v) => { eğer v[1] != 7 { ver 38; } } C::B(n, v) => { ver 39; } }
+    eşleş S::W([5, 7], 3) { S::W(v, t) => { eğer v[1] != 7 { ver 40; } } S::V(x) => { ver 41; } S::Y => { ver 42; } }
+    ver 0;
+}
+işlev kapanis() -> tam32 {
+    değişken d: Dizi<tam64> = [8589934593];
+    değişken f = || dizi_al(d, 0);
+    eğer f() != B + 1 { ver 41; }
+    değişken g = |z: tam64| { değişken x = 8589934592; ver x + z; };
+    eğer g(42) != B + 42 { ver 42; }
+    değişken h = || 8589934592;
+    eğer h() != B { ver 43; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken r: tam32 = isaretci();
+    eğer r == 0 { r = literal(); }
+    eğer r == 0 { r = dizi(); }
+    eğer r == 0 { r = cesit(); }
+    eğer r == 0 { r = kapanis(); }
+    eğer r != 0 { ver 100 + r; }
+    ver 42;
+}
