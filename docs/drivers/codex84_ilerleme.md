@@ -291,3 +291,34 @@ kapılarda doğrulandı, C84-003 kaldı. Altı saatlik iki deney, iki
 saatlik masaüstü, dört saatlik karma yük (509 örnek) ve uzun aktarım
 geçti. Boşta 21.602,688 sn sonunda heap 3.279.888 bayt, 43.185 boş
 çerçeve ve sıfır süreç.
+
+## D · Aynı masaüstünde altı uygulama
+
+`calistir_x86_masaustu_temel` zaten kök x86_64 QEMU kapısı. Aynı imaj
+ve ekran kâhinini kısa ve uzun oturum için genişlettim. Elle açılış
+öncesi otomatik başlatmanın kapalı olduğunu bildiren satır tam bir kez
+zorunlu. NVMe yolu olan QEMU imajı H5 seri denetimini de karşılıyor.
+İlk denemede NVMe olmayan imajdaki “disk bulunamadı” ve eksik NVMe
+satırı yakalandı. Olumlu deneyden hiçbir hata satırı silinmedi.
+
+- İlk uygulamada 22 tur, 60,87 sn. Masaüstü kalıcı bölgesi 381.400 →
+  872.872 bayt. Canlı kullanıcı heap 1.933.776 → 2.458.448 bayt.
+  Her tuş ve fare olayının ardından yeni blok içeriği okundu. İkinci
+  turda Dosyalar çift tıklaması 40, Ayarlar 5.872 + 2 × 6.544,
+  Görev Yöneticisi 3.232 + 2 × 464 bayt bıraktı.
+- Seçilen dosyanın yolu dizin listesiyle, görev geçmişi pencereyle
+  ve hücrelerin etiketleri çizimle yaşıyor. İlk düzeltmede 43 turda
+  kalıcı bölge sabit. Yeni ham işaretçi yüzünden güvensiz blok tavanı
+  başlangıçta 89 → 90 oldu. Ayarları tipli seçimlik değerle ilettim.
+  Son sayım 89 blok, 60 üretilen dosya güncel.
+- Son sürümün üç turluk kısa koşumu 59,36 sn (derleme dahil).
+  `dalga42-dosyalar dalga43-ayarlar dalga43-gorev dalga43-galeri dalga45-muzik`
+  birlikte geçti. Eski masaüstü ELF'i yeni kâhinde 2. turda reddedildi.
+  Ayrıca gerçek ölçümden PID, iki kalıcı bölge, iki üst sınır, kullanıcı
+  heap, boş çerçeve ve FD sayısı tek tek bir artırılınca sekiz hata
+  yakalandı. Seri kaydın kopyasına PANIK, HATA ya da ikinci bir otomatik
+  başlatma reddi eklenince üçü de kırmızı.
+- `make test_secili TABAN=19f66d14` dokuz hedef, 156,55 sn, rc 0.
+- [60 dakikalık eğri](codex84_uzun_oturum.md) son ELF ile 1.309
+  tam tur, 3.600,648 sn ve rc 0. Ham adresli önceki deneyin 1.100.
+  turundaki Görüntüleyici hatası ayrı kaydedildi.

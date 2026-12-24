@@ -3,8 +3,8 @@ from hashlib import sha256
 
 from dalga33_pencere_kahin import kare, yazi, IC, ODAK, CUBUK_ARKA
 from dalga42_masaustu_kahin import duvar_ornekleri
-from masa_olay import tus, fare, yanit
-from masa_piksel import ILK, model
+from masa_olay import tus, fare
+from masa_piksel import ILK
 
 
 def alan(veri, x, y, gen, yuk):
@@ -19,7 +19,7 @@ def dogrula(ad, gercek, beklenen):
     print('H6 SHA256', ad, ozet, flush=True)
 
 
-def yazi_denetle(veri, x, y, ad, renk=IC):
+def yazi_denetle(veri, x, y, ad, renk=IC, olcek=1):
     gen = len(ad)*8
     beklenen = bytearray(renk*gen*16)
 
@@ -27,12 +27,13 @@ def yazi_denetle(veri, x, y, ad, renk=IC):
         i = 3*(y*gen+x)
         beklenen[i:i+3*n] = rgb*n
     yazi(satir, 0, 0, ad)
-    dogrula((x, y, ad), alan(veri, x, y, gen, 16), beklenen)
+    if olcek == 2:
+        beklenen = b''.join(beklenen[i:i+3]*2 for r in range(16) for _ in range(2)
+                            for i in range(3*r*gen, 3*(r+1)*gen, 3))
+    dogrula((x, y, ad), alan(veri, x, y, gen*olcek, 16*olcek), beklenen)
 
 
-def temel(s, oku):
-    yanit(s, 'masa kayit ac', b'MASA KAYIT ACIK')
-    ilk = model(1024, 768)[:744*3072]
+def temel(s, oku, ilk):
     assert oku().startswith(ilk)
     tus(s, 30, harf=97)
     satir = kare([ILK], 1, (0, 0), {1: ['> a']}, gen=1024, yuk=744, denetimler=True, duvar=True)
@@ -85,10 +86,27 @@ def temel(s, oku):
     assert oku().startswith(ilk)
     v = ac(2, 'Ayarlar')
     yazi_denetle(v, 88, 100, 'Yazı 1x  F2')
+    tus(s, 60)
+    yazi_denetle(oku(), 88, 100, 'Yazı 2x  F2', olcek=2)
+    tus(s, 60)
+    yazi_denetle(oku(), 88, 100, 'Yazı 1x  F2')
     print('Ayarlar OK')
     kapat()
     v = ac(2, 'Görev yöneticisi')
     yazi_denetle(v, 88, 132, 'PID   Durum Dilim  Surec')
     yazi_denetle(v, 240, 148, 'MASAUSTU.ELF')
+    tus(s, 60)
+    yazi_denetle(oku(), 360, 292, 'Bellek %  10 dk')
+    tus(s, 60)
+    yazi_denetle(oku(), 360, 292, 'Bellek %  60 sn')
     print('Görev yöneticisi OK')
+    kapat()
+
+    # İlk terminal oturum tanığıdır. Menüde iki adım daha ile başa dön.
+    tus(s, 59, 4)
+    tus(s, 336)
+    tus(s, 336)
+    tus(s, 28)
+    tus(s, 30, harf=97)
+    yazi_denetle(oku(), 88, 100, '> a')
     kapat()

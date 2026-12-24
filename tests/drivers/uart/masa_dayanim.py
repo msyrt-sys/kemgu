@@ -55,16 +55,21 @@ def durgun(m, oku, *, masa=True):
     return bekle('Masaüstü olay bekliyor', dene, lambda v: v is not None, sure=5)
 
 
+def masa_adresi(tablo, etkin):
+    i, = etkin
+    cr3 = struct.unpack_from('<Q', tablo, i+192)[0]
+    giris = struct.unpack_from('<Q', tablo, i+256)[0]
+    assert cr3 and giris >= 0x54200000, (cr3, giris)
+    # kxs_yer ve kxs_esle, yeni ELF için on tablo sayfası.
+    return cr3+10*4096-0x54200000
+
+
 def olc(m, uygulama=None):
     def ornek(tablo, etkin):
         kullanici = 0
         if etkin:
-            i, = etkin
-            cr3 = struct.unpack_from('<Q', tablo, i+192)[0]
-            giris = struct.unpack_from('<Q', tablo, i+256)[0]
-            assert cr3 and giris >= 0x54200000, (cr3, giris)
-            # kxs_yer ve kxs_esle, yeni ELF için on tablo sayfası.
-            kullanici = canli(m, uygulama, cr3+10*4096-0x54200000)
+            fark = masa_adresi(tablo, etkin)
+            kullanici = canli(m, uygulama, fark)
         hata = sum(m.sayi('ag_tcp_'+ad) for ad in ('rst', 'red', 'veri_hatasi'))
         return Ornek(m.sayi('kem_tik')*10, canli(m, m.adres), kullanici, len(etkin),
                      m.sayi('ag_tcp_etkin', 4), m.sayi('ag_tcp_bitti'), hata)

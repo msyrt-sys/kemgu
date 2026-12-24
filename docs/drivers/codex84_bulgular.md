@@ -97,3 +97,8 @@ saklanabilir. Eski bir envanter o zaman kendi teslimi üzerinde tekrarlanabilir.
   reddini, diğer disk özetini ve onayı ayrı ayrı sına.
 - ESP tanısı açıkken ilk isteme kadar sürenin bütçesini denetle.
   Aşama kayıtları, donanım raporu ve son günlük yazısını ayrı ölç.
+
+- H6'da uzun oturumlarda çift tıklamaların konuk tiklerini de kaydet.
+  Ara sürümde 1.100. turda Görüntüleyici başlığı beklenenden
+  farklıydı. Son sürümde 1.309 turda tekrarlanmadı. [Eğri ve ölçüm
+  koşulları](codex84_uzun_oturum.md).
