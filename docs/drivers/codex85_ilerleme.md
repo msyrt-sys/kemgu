@@ -59,3 +59,13 @@ sarmalayıcısında -j1 ile sınırlandı. Tam takım hedefleri engellendi.
   yollar, uyumluluk ve 1.0 sonrası kapsamı H6/H8 ile karşılaştırıldı.
   README ve envanter bağlandı. Bağlantı kapısı geçti, hedefte tek harf
   değişikliği rc 2. `test_secili TABAN=902d283d` üretilenlerde durdu.
+
+## F · H6 hazırlığı
+
+- `make calistir_gop_tam_hd` q35, TCG, imzalı PXE, seri, GOP
+  1920×1080 ile geçti. İlk kare ve altı aç/taşı/kapat turu için
+  dört bölge bağımsız QMP kesitlerine eşit. Görüntüleyicinin taşınmış
+  başlık karmasını değiştirince kayıt denetimi reddetti.
+- Kabul aracının mevcut testleri geçti. Fiziksel H5 satırlarından
+  dördü yalnız QEMU kipinde kapsam dışı. G6'ya bağlanılmadı.
+  `test_secili TABAN=78d249a7` üretilenlerde durdu.

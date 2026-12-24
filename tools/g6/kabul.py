@@ -354,7 +354,50 @@ def parametre(argv=None):
     return a
 
 
+def tam_hd(s, gozle=None):
+    from masa_tam import GOP, HAZIR, adimlar, denetle as bolge_denetle
+
+    acilis = s.bekle(sure=150)
+    gerekli(acilis.count(b'KEMGU EFI GIRIS') == 1 and b'KEMGU EFI AG IMZA OK' in acilis
+            and GOP in acilis.splitlines(), 'Tek imzalı 1920x1080 açılışı gerekli')
+    komut(s, 'kopyala /mnt/agram/KEMGU/RESIM.PNG /ram/resim.png')
+    komut(s, 'cd /ram')
+    komut(s, 'masaustu ac')
+    s.bekle(HAZIR+b'\n', sure=45)
+    ilk = komut(s, 'masa kayit ac', b'MASA KAYIT ACIK')
+    try:
+        for adim in adimlar():
+            ad, _, _, _, olaylar = adim
+            for olay in olaylar:
+                komut(s, 'masa '+olay, b'MASA KUYRUK')
+                gerekli(b'HATA' not in s.bekle(b'MASA ISLENDI\n', sure=30), olay)
+            v = komut(s, 'ekran ozet')
+            gelen = [t for t in v.splitlines() if t.startswith(b'EKRAN OZET')]
+            bolge_denetle(adim, gelen)
+            if not olaylar:
+                gerekli(gelen == [t for t in ilk.splitlines() if t.startswith(b'EKRAN OZET')],
+                        'İlk kare farklı')
+            if gozle:
+                gozle(adim, gelen)
+            print(ad, 'OK', flush=True)
+    finally:
+        komut(s, 'masa kayit kapat', b'MASA KAYIT KAPALI')
+    print('H6 1920x1080 aç/taşı/kapat OK', flush=True)
+
+
 def main():
+    if '--tam-hd' in sys.argv[1:]:
+        p = argparse.ArgumentParser(description='Yalnız H6, imzalı açılıştan önce bağlan')
+        p.add_argument('--tam-hd', action='store_true')
+        p.add_argument('--baglanti', required=True)
+        p.add_argument('--gunluk', type=Path, required=True)
+        a = p.parse_args()
+        try:
+            with a.gunluk.open('x', encoding='utf-8') as log, baglan(a.baglanti, log) as s:
+                tam_hd(s)
+        except (ValueError, EOFError, OSError) as hata:
+            p.exit(3, f'{hata}\n')
+        return 0
     a = parametre()
     try:
         with open(os.devnull, 'w') as log, baglan(a.baglanti, log) as s:
