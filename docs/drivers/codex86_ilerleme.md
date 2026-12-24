@@ -3,7 +3,7 @@
 Taban 7209d5b1, görev 11af08e1. Çalışma ağacı kc86, ARM64 konak. Paralel koşum eki gereği
 en çok dört make işi ve iki QEMU. Seçici alt make'e sabit -j10 geçiriyor. Bu yüzden yerel
 bir MAKE sarmalayıcısı seçilen işleri tek tek çalıştırır ve yasak takımları başlamadan keser.
-Üretilen tablolar kapanışa kadar yenilenmez.
+Üretilen tablolar tek bir ayrı commit ile yenilendi.
 
 ## A · H3
 
@@ -75,8 +75,8 @@ H6 yığın üst sınırı ve piksel denetimleri de sürer.
   Net çekirdek masaüstünde 7.834.400, kabukta 7.801.600 bayt.
 - Kısa kabuk echo, hesapla, kedi ve saat. Uzunda ayrıca hesap, tablo, degistir,
   alanla, wc, say, head, tail, grep, sort, uniq, bul ve kes. Bu liste bütün
-  ELF'leri kapsamaz. Özellikle ağ istemcileri, etkileşimli oyunlar ve test
-  yükleri için uygulama başına uzun ömür kanıtı yok.
+  ELF'leri kapsamaz. Oyunlar ve kalan kabuk programları için aşağıdaki
+  H4 ek ölçümüne bakın.
 - `make test_secili TABAN=48af8c71` beş hedef seçti. PXE kâhini aynı anda
   üç QEMU açtığından alt çağrı durduruldu. Kayıt geçti. Seçici örneklerinin
   önkoşulu üretilen iki tablonun bayat olduğunu bildirdi. Kapanışta yenilenecek.
@@ -223,3 +223,58 @@ Ayrı soket deneyinde ilk bağlantı denemesinden sonra QMP soketi oluşturuldu,
 uykusuz bağlantı ve yanıt geçti. Hatalı 100 çağrıdan sonra açık tanıtıcı
 sayısı değişmedi. `make test_secili TABAN=2cdb587c` tam takıma genişlediği
 için alt çağrı başlatılmadı.
+
+## C · H4 ek ölçüm ve son birleşim
+
+Kapanışta `git fetch origin` ana dalda #536'yı gösterdi. `git merge origin/main`
+147b8ada'yı 2784e475 ile aldı. Dalga 84 yeniden kontrol edildi, zaten
+güncel. Derleyici kaynaklarına yerel düzenleme yapılmadı. Yukarıdaki
+beş bekleme ölçümü bu son birleşimden öncedir.
+
+İlk uzun komuta ek olarak elle şu komut çalıştırılır.
+
+```sh
+H4_N=3 KEMGU_ELF_ONBELLEK=1 python3 -B -u tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/omur86_ek.py
+```
+
+Birinci konukta 6 pencere ve 17 kabuk uygulaması, ikincide 34 kabuk
+uygulaması var. İkinci konuk ağ kartı olmadan /ev FAT bölümünden açılır.
+Aynı H4 ölçümünü kullanır. 74 ELF kaynağının 51'i kabuk uygulaması,
+biri masaüstü ve 22'si kendi özel uyaranları olan test yükleri olarak
+sınıflandırıldı. Liste dışı kaynak, çift sayım ve atlanan uygulama hatadır.
+
+- Yedi etkileşimli uygulama girdi beklerken konuk süreç tablosunu oku,
+  sonra QMP ile kapat. Kelime Avı ve Yılan bu grupta.
+- 19 komut arasında bir çocukla asal sayma, PNG dönüştürme, iki fark
+  biçimi, dosya kilidi ve kemgu --token bulunuyor. `cevir`, `herbiri`
+  ve `tee` doğrudan kabuk yönlendirmesi, çıktı ve `echo $?` ile sınandı.
+  Ağsız konukta ping ve teshis hata yolu, yerel dizin eksikken paket
+  liste hatası ölçüldü.
+- indir, nc, sohbet, ssh, ssh-anahtar, sunucu, tftp ve tls için yalnız
+  yardım veya kullanım hatası ölçüldü. Başarılı bağlantı, kimlik
+  doğrulama, anahtar üretme ve dosya aktarımında N/4N kanıtı yok.
+- Bu ek çalışmada ELF derlemesi, ana dal güncellemesinden gelen konak
+  derleyicisinin yeniden bağlanmasından önce başladı. Seçicinin kısa H4
+  ve H5 kontrolleri yeniden oluşturulan derleyiciyi kullandı.
+
+### Sonuçlar · 24.12 TSİ
+
+- Ek ömür komutu derleme dahil 463 sn geçti. Isınmadan sonra 3. ve 12.
+  turlarda 34 çift ölçüm. 68 kaydın tümünde net 1.721.648, kalıcı
+  1.211.648 bayt, 112.899 boş sayfa, açık tanıtıcı ve kullanıcı yığını
+  sıfır. İki ayrı konuktaki 51 programın tümünde ölçülen kapanışlar
+  arasında artış yok.
+- `KEMGU_ELF_ONBELLEK=1 make test_secili TABAN=2784e475` yerel tek iş
+  sarmalayıcısıyla 392 sn geçti. Kayıt, seçici, H5 ve kısa H4. Yeniden
+  derleme bu süreye dahil. H5 14 sağlam ve 56 bozuk dosya, fark sıfır.
+  Kısa H4 boş sayfa 94.109 → 90.515 → 94.109, süreç kapanınca kullanıcı
+  yığını sıfır. `make -j1 calistir_arm_masa_eslik` ARM64 çekirdeğini
+  yeniden derleyerek 41 sn geçti, RAMFB kısmı KVM ile 2,05 sn.
+- Bağlama sırasında erken başlatılan lint geçici olarak çalıştırılamayan
+  build/kemgu nedeniyle durdu. Bağlama bitince cmp ile iki konak ikilisi
+  eşit. Lint ve imza kapısı tekrar geçti. Kayıt, türevler, seçici ve
+  ChatGPT köprüsü son birleşimden sonra 137 sn geçti. 319 test, 60 güncel
+  türev. Son fetch ve iki merge güncel. PR farkında 168 yol, kapsam dışı
+  sıfır. 16 yasak yol örneği reddedildi.
+- Son ayrı kısa H4 ölçümü 57 sn geçti. Hazır ELF önbelleğiyle kök kapı
+  90 sn sınırı içinde kaldı.
