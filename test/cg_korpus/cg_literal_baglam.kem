@@ -1,0 +1,26 @@
+// Literal ağacı, `bir()` ve doğrudan eşleşen kurucu beklenen tipte üretilir; öncesinde geçersiz IR, 32 bitte sarma ya da gereksiz T001.
+işlev kes(x: kesirli32) -> kesirli32 { ver (1.0 + 2.0) + x; }
+işlev bit(x: tam64) -> tam64 { ver (5 & 7) | x; }
+işlev art(x: tam64) -> tam64 { ver x + bir(); }
+işlev kbir() -> kesirli64 { ver bir(); }
+işlev yuvarla() -> kesirli32 { ver 16777216.0 + 1.0; }   // kesirli32'de 16777216
+işlev d8() -> dtam8 { ver ~0 >> 1; }
+işlev d32() -> dtam32 { ver (0 - 8) / 2; }
+işlev d64() -> dtam64 { ver ~0; }
+işlev main() -> tam32 {
+    eşleş değer(8589934592) { değer(x) => { değişken y: tam64 = 8589934592; eğer x != y { ver 1; } } hiç => { ver 1; } }
+    eşleş tamam(5) { tamam(x) => { eğer x != 5 { ver 2; } } hata(e) => { ver 2; } }
+    eğer (kbir() != 1.0) veya (kbir() * bir() != 1.0) veya (art(8589934592) != 8589934593) { ver 3; }
+    eğer (kes(1.5) != 4.5) veya (bit(8589934592) != 8589934597) { ver 4; }
+    eğer yuvarla() != 16777216.0 { ver 5; }
+    değişken a: tam64 = 2147483647 + 1;
+    değişken b: tam64 = (1 << 40) | 5;
+    eğer (a != 2147483648) veya (b != 1099511627781) { ver 6; }
+    eğer ((d8() olarak tam32) != 127) veya (d64() != 18446744073709551615) veya (d32() != 2147483644) { ver 7; }
+    değişken t: tekkez<tam64> = tekkez_olustur(8589934592);
+    değişken tk: tekkez<tam64> = tekkez_olustur(5);
+    eğer kullan(t) + kullan(tk) != 8589934597 { ver 8; }
+    değişken g: Dizi<sabitsüre<dtam8>> = [200, 1 + 2];
+    eğer (ifşa(g[0]) olarak tam32) != 200 { ver 9; }
+    ver 42;
+}

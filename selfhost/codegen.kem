@@ -7446,6 +7446,18 @@ işlev lb_bul(p: &değişken Ayr, n: tam32) -> tam32 {   // düğüme bağlanmı
     eğer n < dizi_boyut(p.lb_tn) { ver dizi_al(p.lb_tn, n); }
     ver 0 - 1;
 }
+// Bağlamı bilinen literal ağacının işlem tipi. 64 bit ve `kesirli32` bağlamda orada hesaplanır; bit işleçleri (`~0 >> 1`)
+// her genişlikte bağlam tipindedir. Dar bağlamda dört işlem 32 bitte kalır, sonuç daraltılır.
+işlev lit_islem_tipi(p: &değişken Ayr, n: tam32, t: metin) -> metin {
+    değişken b: tam32 = lb_bul(p, n);
+    eğer b < 0 { ver t; }
+    eğer lit_agaci_mi(p, n) == yanlış { ver t; }
+    değişken h: metin = ll_tip(p, b);
+    değişken bit: mantıksal = bit_op_mi(dizi_al(p.a_deg, n)) veya metin_esit(dizi_al(p.a_deg, n), "~");
+    eğer int_ll_mi(t) ve int_ll_mi(h) ve (bit veya metin_esit(h, "i64")) { ver h; }
+    eğer metin_esit(t, "double") ve metin_esit(h, "float") { ver h; }
+    ver t;
+}
 işlev lb_yaz(p: &değişken Ayr, n: tam32, tn: tam32) -> tam32 {
     iken dizi_boyut(p.lb_tn) <= n { dizi_ekle(p.lb_tn, 0 - 1); }
     dizi_yaz(p.lb_tn, n, tn);
@@ -8585,6 +8597,7 @@ işlev ifade_isz(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer idx < 0 { ver 0; }
     değişken gtn: tam32 = kaynak_tn(p, idx);
     eğer gtn >= 0 { ver ll_isz(p, gtn); }
+    eğer deger_isleci_mi(p, idx) ve (lb_bul(p, idx) >= 0) { ver ll_isz(p, sarma_soy(p, lb_bul(p, idx))); }   // literal ağacı bağlamın tipindedir
     değişken ad: metin = dizi_al(p.a_ad, idx);
     değişken ad_tk: tam32 = dizi_al(p.a_tk, idx);   // [H0] tür kodu
     // Yükleme: değişken/parametre kaydından (C isim->isaretsiz)
@@ -10482,15 +10495,12 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         eğer lsag ve (lsol == yanlış) ve int_ll_mi(st) ve int_ll_mi(gt) { gt2 = st; }
         eğer lsol ve (lsag == yanlış) ve int_ll_mi(st) ve int_ll_mi(gt) { st2 = gt; }
         değişken optip: metin = tip_birlestir(st2, gt2);
-        // Literal ağacı bağlamı 64 bitse orada hesaplanır: `x: tam64 = 2147483647 + 1` 32 bitte sarıp genişliyordu.
-        eğer metin_esit(optip, "i32") ve (lb_bul(p, idx) >= 0) ve lit_agaci_mi(p, idx) {
-            eğer metin_esit(ll_tip(p, lb_bul(p, idx)), "i64") { optip = "i64"; }
-        }
+        optip = lit_islem_tipi(p, idx, optip);
         // [D-961] Kesirli karışım (`0.5 * x`, x: kesirli32) yalnız bağlamsız literal/sabitten doğar
         // (denetleyici kesirli32/64 değişkeni karıştırmayı reddeder) → işlem `float`, iki operand
         // float'a uyarlanır. Önce `tip_birlestir(double, float)` = double → `fmul double %a, %x(float)`.
         eğer kesirli_ll_mi(st) ve kesirli_ll_mi(gt) {
-            eğer metin_esit(st, "float") veya metin_esit(gt, "float") {
+            eğer metin_esit(st, "float") veya metin_esit(gt, "float") veya metin_esit(optip, "float") {
                 optip = "float";
                 sol = kes_uydur(p, sol, st, optip);
                 sag = kes_uydur(p, sag, gt, optip);
@@ -10500,6 +10510,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         // semantikle yapılır (C llvm.c: `int isz = sol.isaretsiz || sag.isaretsiz`).
         değişken bisz: tam32 = ifade_isz(p, dizi_al(p.cocuk, cb));
         eğer bisz == 0 { bisz = ifade_isz(p, dizi_al(p.cocuk, cb + 1)); }
+        eğer deger_isleci_mi(p, idx) ve (lb_bul(p, idx) >= 0) { bisz = ifade_isz(p, idx); }
         // AH-P: tip_birlestir ORTAK tipi SEÇER ama operandları DÖNÜŞTÜRMEZDİ.
         // `x_i64 == (0 - 56)` self-host'ta `sub i32` üretip ardından
         // `icmp eq i64 %a, %b` yazıyordu — %b i32. LLVM bunu REDDEDER (ölçüldü:
@@ -10693,6 +10704,10 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         }
         değişken x: metin = ifade_uret(p, opnode);
         değişken xt: metin = p.son_tip;
+        eğer deger_isleci_mi(p, idx) {
+            değişken xh: metin = lit_islem_tipi(p, idx, xt);
+            eğer metin_esit(xh, xt) == yanlış { x = int_uydur(p, x, xh, ifade_isz(p, opnode)); xt = xh; }
+        }
         eğer metin_esit(op, "neg") {
             değişken r: tam32 = yeni_reg(p);
             değişken rs: metin = reg_str(r);
@@ -18222,10 +18237,10 @@ işlev tam_lit_agaci_mi(p: &değişken Ayr, idx: tam32) -> mantıksal {
     değişken ad: metin = dizi_al(p.a_ad, idx);
     değişken ad_tk: tam32 = dizi_al(p.a_tk, idx);   // [H0] tür kodu
     eğer (ad_tk == TK_TAM) { ver doğru; }
-    eğer (ad_tk == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, idx), "neg") {
+    eğer (ad_tk == TK_TEKLI) ve (metin_esit(dizi_al(p.a_deg, idx), "neg") veya metin_esit(dizi_al(p.a_deg, idx), "~")) {
         ver tam_lit_agaci_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
     }
-    eğer (ad_tk == TK_IKILI) ve aritmetik_mi(dizi_al(p.a_deg, idx)) {
+    eğer (ad_tk == TK_IKILI) ve (aritmetik_mi(dizi_al(p.a_deg, idx)) veya bit_op_mi(dizi_al(p.a_deg, idx))) {
         değişken cb: tam32 = dizi_al(p.a_cb, idx);
         ver tam_lit_agaci_mi(p, dizi_al(p.cocuk, cb)) ve tam_lit_agaci_mi(p, dizi_al(p.cocuk, cb + 1));
     }
@@ -18415,14 +18430,16 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
                 ver "?";
             }
         }
-        eğer aritmetik_mi(op) {   // sayısal → operand tipi; sayısal değilse "?" (C: TIP_HATA)
-            // [D-732] tümü literal ağacı + sayısal bağlam → operandlar bağlamda (C bidirectional);
-            // ikisi de bağlama oturursa sonuç bağlam tipidir, yoksa bağlamsız yola düşülür.
-            eğer tam_lit_agaci_mi(p, idx) ve (tamsayi_mi(beklenen) veya kesirli_mi(beklenen)) {
+        // [D-732] tümü literal ağacı + sayısal bağlam → operandlar bağlamda (C bidirectional);
+        // ikisi de bağlama oturursa sonuç bağlam tipidir, yoksa bağlamsız yola düşülür.
+        eğer (tamsayi_mi(beklenen) veya kesirli_mi(beklenen)) ve (aritmetik_mi(op) veya bit_op_mi(op)) {
+            eğer sayi_lit_agaci_mi(p, idx) {
                 değişken bs: metin = ifade_tip(p, sol, beklenen);
                 değişken bg: metin = ifade_tip(p, sag, beklenen);
                 eğer metin_esit(bs, beklenen) ve metin_esit(bg, beklenen) { ver beklenen; }
             }
+        }
+        eğer aritmetik_mi(op) {   // sayısal → operand tipi; sayısal değilse "?" (C: TIP_HATA)
             değişken ay: metin = ayni_skaler(p, sol, sag);
             eğer sayisal_mi(ay) { ver ay; }
             değişken ik: metin = ikili_tipleri(p, sol, sag, beklenen);
@@ -18482,6 +18499,7 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
             değişken t: metin = ifade_tip(p, operand, beklenen);
             p.neg_lit = eski_neg;
             eğer bilinen_sayisal_degil(t) { ver "?"; }
+            eğer en_kucuk_literal_mi(p, idx) ve (tamsayi_mi(beklenen) == yanlış) { ver "tam64"; }   // -2^63: büyüklüğü tek başına dtam64
             ver t;
         }
         // D-380: `&x` / `&değişken x` → referans tipi; `*r` → hedef tipi.
@@ -18532,7 +18550,10 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
                 eğer metin_esit(dzc, "?") == yanlış { ver dzc; }
             }
             eğer metin_esit(dizi_al(p.a_deg, h), "tekkez_olustur") ve (dizi_al(p.a_cs, idx) == 2) {   // [D-998]
-                değişken tkt: metin = ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1), "?");   // [D-1007] C: bağlam sarmalayıcıdan içeri geçmez
+                değişken tka: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
+                değişken tkb: metin = "?";   // iç bağlam yalnız sayı literaline geçer
+                eğer metin_baslar(beklenen, "tekkez<") ve sayi_lit_agaci_mi(p, tka) { tkb = tam_ic(beklenen, "tekkez"); }
+                değişken tkt: metin = ifade_tip(p, tka, tkb);
                 eğer bilinen_tip_mi(tkt) == yanlış { ver "?"; }
                 ver metin_birlestir("tekkez<", metin_birlestir(tkt, ">"));
             }
@@ -19799,6 +19820,7 @@ işlev tam_uyumsuz(p: &değişken Ayr, bek_tn: tam32, bek: metin, v: tam32) -> m
 // [D-1007] Yapıcı yükü beklenen iç tiple: literal TÜRÜ (tamsayı/kesirli/metin..) ve iç içe yapıcılar dâhil.
 işlev yuk_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     eğer metin_baslar(h, "?") { ver yanlış; }
+    eğer metin_baslar(h, "sabitsüre<") ve sayi_lit_agaci_mi(p, v) { ver yuk_uyumsuz(p, tam_ic(h, "sabitsüre"), v); }   // `s: sabitsüre<T> = 5` yükseltmesi
     eğer yapici_mi(p, v) { ver yapici_uyumsuz(p, h, v); }
     eğer lit_uyumsuz(p, h, v) { ver doğru; }   // [D-1023] `ifade_tip` dizi literalinde beklenen tipi geri verir
     eğer sabitsure_ifade_mi(p, v) ve bilinen_skaler_mi(h) { ver doğru; }
