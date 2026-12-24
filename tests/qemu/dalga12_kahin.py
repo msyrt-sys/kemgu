@@ -325,17 +325,12 @@ class Console:
                 # Enter komutu başlattıktan sonra tüketici bilerek bekleyebilir
                 # (girdisay). Donanımın bırakma baytını yayımlaması yeterlidir.
                 return (ad=='ret' or r==w) and (w-ilk)%1024>=2*len(tuslar)
-        if usb and len(tuslar)==1 and len(ad)==1 and once==bytes(8):
-            # Sade karakteri konuk tüketince bırak. Kısayol, Enter ve
-            # PS/2 için QEMU'nun sanal saatle bırakma kuralını koru.
-            self.tus_gonder(ad,True)
-            try:
-                bekle('HID basıldı '+ad,lambda: say('kl_rapor_sayisi')>sayac,
-                      sure=8,surec=self.p,aralik=.002,saat=self.acilis_saati)
-            finally:
-                self.tus_gonder(ad,False)
-        else:
-            self.q.call('send-key',{'keys':[dict(type='qcode',data=t) for t in tuslar],'hold-time':12})
+        # Bırakmayı konak iki QMP isteği arasında beklerken de QEMU yapsın.
+        # Tek HID karakterinde kısa darbe yeterli. Başarı için yine konukta
+        # hem basma hem bırakma raporu ve ilk durumun dönüşü gerekli.
+        sade = usb and len(tuslar)==1 and len(ad)==1 and once==bytes(8)
+        self.q.call('send-key', {'keys': [dict(type='qcode', data=t) for t in tuslar],
+                                 'hold-time': 2 if sade else 12})
         bekle('Tüketilen tuş '+ad,alindi,sure=8,surec=self.p,aralik=.002,saat=self.acilis_saati)
 
     def tik(self):
@@ -367,6 +362,12 @@ class Console:
         return wait_for(self.p, dene, bildirim=self.ser, ilerleme=lambda _: self.ser.stat().st_size,
                         saat=getattr(self, 'komut_saati', time.monotonic))
 
+    def ayna_kaydet(self):
+        taban=int.from_bytes(self.mem(self.symbols['EKRAN_AYNA_TABAN'],8),'little')
+        ayna=self.mem(taban,4096).rstrip(b'\0')
+        (self.w/'komut-ayna.bin').write_bytes(ayna)
+        return ayna
+
     def run(self,text,out=b''):
         before = self.heap()
         self.input(text)
@@ -376,7 +377,15 @@ class Console:
                 tail=self.output()[len(self.expected):]
                 return tail if tail.endswith(prompt) else None
             tail=self.komut_bekle(measured)
-            out(tail[:-len(prompt)])
+            try:
+                out(tail[:-len(prompt)])
+            except AssertionError as hata:
+                # Seri çıktı kabuğa gerçekten ulaşan komutu içermiyor.
+                try:
+                    self.ayna_kaydet()
+                except (KeyError, OSError, EOFError, AssertionError) as neden:
+                    hata.add_note(f'Komut aynası alınamadı: {neden}')
+                raise
         else:
             tail=out+prompt
         self.expected += tail
@@ -384,9 +393,7 @@ class Console:
         def matches():
             actual=self.output()
             if not self.expected.startswith(actual):
-                taban=int.from_bytes(self.mem(self.symbols['EKRAN_AYNA_TABAN'],8),'little')
-                ayna=self.mem(taban,4096).rstrip(b'\0')
-                (self.w/'komut-ayna.bin').write_bytes(ayna)
+                ayna=self.ayna_kaydet()
                 raise AssertionError((text, actual[-320:], self.expected[-320:], ayna[-320:]))
             return actual==self.expected
         self.komut_bekle(matches)

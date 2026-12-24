@@ -145,3 +145,11 @@ işlemcide. Diğer sanal işlemciler 14 ve 15 dışında çalışıyor.
 ayrılınca tam 4 milyon ve 8 milyon kontrolleri geçti. İki konuk
 gerektiren deneyler sırasında diğer QEMU kapıları bekliyor. Sürelere
 bu bekleme ve gerekiyorsa derleme de dahil.
+
+### A · Birleşim sonrası klavye deneyi
+
+Ağ turu 10'un rota hatasından sonra geçiş sayısı sıfırdan tutuluyor.
+QMP istemcisi 1,35 sn bekletilen deneyde bırakmayı konak yapınca
+rc=1, QEMU sanal saatiyle bırakınca rc=0. Yeni sürüm aynı gecikmeyle
+23 sn içinde geçti. Birim sınaması tek QMP çağrısını ve ikinci HID
+raporunun beklenmesini doğruluyor. Yük birim takımı 30/30 geçti.

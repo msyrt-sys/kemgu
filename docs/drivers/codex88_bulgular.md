@@ -145,3 +145,19 @@ görünmedi. Dalga 83 ölçümünde TCG'de 21,22 sn ve ilk açılış medyanı
 569 ms idi. Bu koşumda yavaşlık x86 KVM olmadan da ortaya çıktı.
 Bu konakta x86 KVM etkinleştirilemediği için eski 83/13 farkının
 hızlandırıcıya bağlı kısmını ayırmak mümkün olmadı.
+
+### A · Rota kâhininde komutun değişmesi
+
+Yükte ağ turu 10'da TCP ve DHCP geçti. rota_qmp.py:56 satırında
+`AssertionError: b'HATA ping argumanlari\n[ping.elf pid=2 cikis=2]\n'`
+geldi. Seri günlükte girilen komut yoktu. Aynı imajda ilk 9 tuşunun
+bırakmasından önce kâhini 1,35 sn durdurunca ekran aynasındaki komut
+`ping 199999999999999999998.51.100.7 1 0 1000` oldu. Aynı hata ve
+çıkış kodu oluştu. Bu, ilk hatayı üretebilen ölçülmüş bir yol.
+Özgün turda hangi tuşun değiştiği belirlenemedi.
+
+Yalın USB karakterlerinde QEMU sanal saati basma ve bırakmayı birlikte
+planlıyor. 2 ms tuş süresi başarı ölçütü değil. İki raporu ve önceki
+duruma dönüşü yine konuk belirliyor. Aynı 1,35 sn konak durmasıyla
+/32 ve /24 ARP çıkışları ve ping geçti. Yanıtı işlevle doğrulayan
+komutlarda da hata halinde komut-ayna.bin saklanıyor.
