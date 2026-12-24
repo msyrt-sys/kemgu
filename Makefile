@@ -5740,7 +5740,7 @@ calistir_x86_usb_matris: $(X86_KAHIN_ON)
 test_tumu: calistir_x86_usb_cikar_tak
 calistir_x86_usb_cikar_tak: $(X86_KAHIN_ON)
 	@# Kâhin usbfd.elf'i kendisi üretir. Genel süreç ön derlemesini iki dosyayla sınırla.
-	@SUREC_SENARYO=fd-yalitim SUREC_KAHIN=usb_cikar_tak timeout -k 10s 240s bash test/bm_x86_surec_harness.sh
+	@SUREC_SENARYO=fd-yalitim SUREC_KAHIN=usb_cikar_tak bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_x86_dsdt
 test_tumu: calistir_x86_dsdt

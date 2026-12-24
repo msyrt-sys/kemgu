@@ -16,7 +16,7 @@ from masa_soket import oturum
 from masa_gecis import gecis
 from masa_olay import kayit
 from masa_tur import Usb, tur
-from masa_dayanim import dongu, Bellek, olc as bellek_olc, simgeler
+from masa_dayanim import dongu, durgun, Bellek, olc as bellek_olc, simgeler
 from surec_kahin import fiziksel_cerceve_haritasi
 from masa_temel import temel, duvar_ornekleri
 from masaustu_denetle import incele
@@ -179,7 +179,9 @@ def olc(w, c, kip):
             print(c, 'H6 PXE', rapor.ozet(), flush=True)
         print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
         if kip == 'temel':
-            temel(s, lambda: ekran(q, d, gen, yuk))
+            def hazir_kare():
+                return durgun(bellek, lambda *_: ekran(q, d, gen, yuk))
+            temel(s, hazir_kare)
             acik = bellek_olc(bellek, simgeler(w/'masa.elf'))
             _, kalan = cerceveler(bellek)
             assert acik.kullanici_heap > 0 and 0 < kalan < bos, (acik, kalan, bos)

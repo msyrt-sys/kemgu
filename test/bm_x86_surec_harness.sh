@@ -44,7 +44,13 @@ tur() (
     fi
     echo "Süreç derleyicisi: $derleyici; ölçüm dizini: $w"
     if [[ -n "${SUREC_KAHIN:-}" ]]; then
-        python3 "tests/qemu/$SUREC_KAHIN.py" "$w"
+        if [[ $SUREC_KAHIN == usb_cikar_tak ]]; then
+            # Ortak çekirdek derlemesi ve önbellek kilidi USB geçişi değildir.
+            echo "G56 hazırlık ${SECONDS} sn, konuk deneyi başlıyor"
+            timeout -k 10s 240s python3 "tests/qemu/$SUREC_KAHIN.py" "$w"
+        else
+            python3 "tests/qemu/$SUREC_KAHIN.py" "$w"
+        fi
         return 0
     fi
     for senaryo in ${SUREC_SENARYO:-matris}; do

@@ -36,15 +36,27 @@ def canli(m, tablo, fark=0):
     return kalan
 
 
+def durgun(m, oku, *, masa=True):
+    # KXS_TUS_BEKLIYOR (7) çizim ve geçici tahsislerin bittiği evre.
+    # Evre ve ölçüm aynı QMP durağında okunur. Sonuca göre örnek seçme.
+    def dene():
+        m.q.call('stop')
+        try:
+            tablo = m.oku(m.adres['kdl_dilim_tablo'], 272*8)
+            etkin = [i for i in range(0, len(tablo), 272)
+                     if struct.unpack_from('<Q', tablo, i+160)[0] not in (0, 3, 4)]
+            assert len(etkin) == int(masa), etkin
+            if masa and struct.unpack_from('<Q', tablo, etkin[0]+160)[0] != 7:
+                return None
+            return oku(tablo, etkin)
+        finally:
+            m.q.call('cont')
+
+    return bekle('Masaüstü olay bekliyor', dene, lambda v: v is not None, sure=5)
+
+
 def olc(m, uygulama=None):
-    # H5'in süreç penceresi sabit 8 MiB. Sızıntı için içerideki canlı
-    # tahsisleri ölç. Her iki ayırıcının durumu aynı QMP durağından.
-    m.q.call('stop')
-    try:
-        tablo = m.oku(m.adres['kdl_dilim_tablo'], 272*8)
-        etkin = [i for i in range(0, len(tablo), 272)
-                 if struct.unpack_from('<Q', tablo, i+160)[0] not in (0, 3, 4)]
-        assert len(etkin) == int(uygulama is not None), etkin
+    def ornek(tablo, etkin):
         kullanici = 0
         if etkin:
             i, = etkin
@@ -56,8 +68,8 @@ def olc(m, uygulama=None):
         hata = sum(m.sayi('ag_tcp_'+ad) for ad in ('rst', 'red', 'veri_hatasi'))
         return Ornek(m.sayi('kem_tik')*10, canli(m, m.adres), kullanici, len(etkin),
                      m.sayi('ag_tcp_etkin', 4), m.sayi('ag_tcp_bitti'), hata)
-    finally:
-        m.q.call('cont')
+
+    return durgun(m, ornek, masa=uygulama is not None)
 
 
 def dinle(s, m):

@@ -7,7 +7,7 @@ import subprocess
 
 from arm_deney_derle import deney_derle
 from arm_smp_kahin import makine
-from bekle import bekle
+from bekle import bekle, vcpu_saati
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, SON, ORTAK, disk_yaz, nesne
 from dalga53_arm_llvm import elf_derle, GIRIS
@@ -76,8 +76,14 @@ def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir', olc=None):
             f.write(bytes([56]))
     with makine(w, cekirdek, None, 1, hiz, 3, disk=disk, netdev=None) as (q, p, seri):
         bitis = re.compile(SON + rb'\n(\d+)\n')
+        # Yalnız seri çıktının büyümesi ilerlemedir. Zamanlayıcının
+        # konuğu çalıştırmadığı aralıklar IR üretim süresine katılmaz.
+        saat = vcpu_saati(q)
+        bas = saat()
         ham = bekle(w.name, seri.read_bytes, lambda b: bitis.search(b) or b'ARM TOKEN HATA' in b,
-                    sure=18, surec=p)
+                    sure=18, surec=p, ilerleme=len, saat=saat)
+        if w.name == 'panik37-llvm':
+            print(f'{w.name} vCPU={saat()-bas:.3f} sn seri={len(ham)}', flush=True)
         assert bitis.search(ham) and ham.count(BAS) == 1, (w, ham[-250:])
         cikti = ham.split(BAS+b'\n', 1)[1].split(SON+b'\n', 1)[0]
         kod = int(bitis.search(ham)[1])
