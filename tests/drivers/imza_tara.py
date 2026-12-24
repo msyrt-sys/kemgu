@@ -51,6 +51,9 @@ def tara(metin):
                     while s[j] not in ("=", ";", "{", "}", ""):
                         j += 1
                 adlar[s[i+1]] = kaynak(s, j+1, adlar) if s[j] == "=" else None
+                i = j - 1
+            elif s[i] in adlar and s[i+1] == "=" and s[i-1] != ".":
+                adlar[s[i]] = kaynak(s, i+2, adlar)
             elif s[i] in YAZAN and s[i+1] == "(":
                 ad = kaynak(s, i+2, adlar)
                 if ad:

@@ -17,4 +17,6 @@ dene("eğer doğru { değişken q = a; dizi_yaz(q,0,x); } dizi_yaz(q,0,x);",
 dene("değişken q = b.x; dizi_ekle(q,x); dizi_yaz(b.x,0,x); dizi_al(a,0);", [])
 dene('yaz("dizi_ekle(a,x)"); /* dizi_ekle(a,x); */ // dizi_ekle(a,x);', [])
 dene("değişken q = kopya(a); dizi_yaz(q,0,x);", [])
+dene("değişken q = b.x; q = p.x; dizi_ekle(q,x);", [("p", "dizi_ekle")])
+dene("değişken q = p.x; q = b.x; dizi_ekle(q,x);", [])
 print("İmza örnekleri geçti")
