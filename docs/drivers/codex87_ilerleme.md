@@ -88,3 +88,23 @@ Yalnız bu ağaç, yerel QEMU ve build altındaki imajlar. Eşzamanlı en çok i
   de sıfır. Gerçek gürültüde 64 bayt/tur sızıntıyı dışlayan bir sonuç değil.
 - Yerel ham kayıt `build/kabul87/5666253a0e6f8080.jsonl`, SHA-256
   `7642e347f8f85e063db3dc28d4a3d5e5b09b6341c4a55374478c7ddd66f620e7`.
+
+## D · Birleştirme ve teslim
+
+- 25 Aralık 00.49, `git fetch origin` ardından `git merge origin/main`
+  (147b8ada) ve açık [Dalga 84 PR'ı](https://github.com/msyrt-sys/kemgu/pull/537)
+  için `git merge origin/codex/dalga84` (1abd49e8). İstisna tablosu ile
+  kayıt denetiminde iki tarafın kuralları birleştirildi. Ortak dosyalarda
+  84'ten devralınan değişiklikler var. Kök Makefile'a 87 değişikliği yok.
+- Kayıt denetimi 821 farklı kapı, 104 gerekçeli istisna. İki saat kapısı
+  dayanıklılık sınıfında. Seçici için 10 dakikalık tek ek kapı var.
+  Dalga 84'ün kapsam listesi bu dalın altı yolunu reddettiği için 87
+  görev dosyasının Git nesne kimliğine ve KAPSAM listesine bağlı denetim
+  eklendi. B.8'de adı verilen iki kart belgesi ayrı tanımlandı. On yasak
+  yol örneğiyle ret doğrulandı. 43/44 ekran ve mutasyon envanterleri geçti.
+
+## Son tam takım
+
+24 Aralık paralel koşum eki uyarınca bu ağaçta tam takım, geniş sürücü
+ve dayanıklılık takımları çalıştırılmadı. Teslim takımını entegrasyonda
+Claude çalıştıracak. Aşağıdaki kapılar bağımsız koşuldu.

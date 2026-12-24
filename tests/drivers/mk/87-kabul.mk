@@ -9,7 +9,7 @@ endif
 .PHONY: calistir_ortak_kur
 test_tumu: calistir_ortak_kur
 kapi_sinifi_x86-qemu: calistir_ortak_kur
-calistir_ortak_kur: $(X86_KAHIN_ON)
+calistir_ortak_kur: $(X86_KAHIN_ON) tests/drivers/uart/sinir87.kem
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tools/codex tools/disk tools/g6 -- tests/drivers/uart/kur87.py
 
 .PHONY: calistir_pi_kuyruk rpi_kuyruk_imajlari
@@ -26,10 +26,11 @@ calistir_kabul_egilim:
 
 # Kısa prova yalnız seçiciye, iki saatlik prova dayanıklılık sınıfına bağlı.
 kapi_secili_ek: calistir_kabul_10dk
-test_dayaniklilik: kabul_2s
+.PHONY: calistir_kabul_2s
+test_dayaniklilik kabul_2s: calistir_kabul_2s
 calistir_kabul_10dk: KABUL_DAKIKA = 10
-kabul_2s: KABUL_DAKIKA = 120
+calistir_kabul_2s: KABUL_DAKIKA = 120
 kabul_24s: KABUL_DAKIKA = 1440
-calistir_kabul_10dk kabul_2s kabul_24s: $(X86_KAHIN_ON)
+calistir_kabul_10dk calistir_kabul_2s kabul_24s: $(X86_KAHIN_ON)
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/uart tests/drivers/disk tests/drivers/ag tools/codex tools/g6 -- tools/kosucu/kabul87_kos.py --dakika $(KABUL_DAKIKA)
 endif
