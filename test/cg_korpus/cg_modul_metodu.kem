@@ -1,0 +1,12 @@
+// [D-1025] Modül içindeki yapının metotları (düz, &değişken kendin, generic) içeriden ve dışarıdan çağrılır; tanım @m.S.oku, çağrı @S.oku idi (bağlanmıyordu).
+modül m {
+    genel yapı S { genel a: tam32; }
+    genel yapı K<T> { genel v: T; }
+    uygula S { işlev oku(&kendin) -> tam32 { ver yar(kendin.a); } işlev ata(&değişken kendin, n: tam32) { kendin.a = n; } }
+    uygula<T> K<T> { işlev al(&kendin) -> T { ver kendin.v; } }
+    işlev yar(n: tam32) -> tam32 { ver n; }
+    genel işlev f() -> tam32 { değişken s = S { a: 1 }; ver s.oku(); }
+    genel işlev g() -> tam64 { değişken k: K<tam64> = K { v: 8589934592 }; ver k.al(); }
+}
+işlev main() -> tam32 { değişken t = m::S { a: 0 }; t.ata(38); değişken k: m::K<tam32> = m::K { v: 2 };
+  eğer m::g() != 8589934592 { ver 1; } ver t.oku() + m::f() + k.al() + 1; }

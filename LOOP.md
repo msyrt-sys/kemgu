@@ -1014,6 +1014,12 @@
 - [ ] G86 [S] (D-1022, H2) annotasyonsuz dizi literalinde eleman `|x| ..` ya da `değer(..)`/`tamam(..)` ise uretim BAGIRARAK dusuyor
       (`değişken l = [|x: tam32| x + 1]`, `[değer(f())]`); denetleyici OK diyor. Annotasyonla (`l: Dizi<işlev(tam32) -> tam32>`) calisir.
       Yapilacak: `alici_tn`e lambda ve secimlik/sonuc kurucusu icin turetilmis tip dugumu (`tn_uret`).
+- [ ] G87 [M] (D-1024, H2) generic islev BASVURU tipiyle cagrilinca ozellestirme bozuk: `kimlik(&m)` (m: tam64) `kimlik$i64`e, `kutula(&n)`
+      `K$i32`ye gidiyor (isaretci yerine deger genisligi). Cogu gecersiz IR (SESLI), `kutula`da imza uyusmazligi sessiz olabilir. Eskiden beri.
+- [ ] G88 [L] (D-1024, H3) garanti envanterinde ACIK kalan 30 satir (`grep ACIK test/garanti/beklenen.tsv`): L (lineer) 13: `eşleş x { _ => }` ve
+      `değer(z) => { }` dusurme, `Dizi<seçimlik<tekkez>>`, `K<tekkez>` kutusu, erken `ver`, ustune atama, `ve`/`veya` saginda tuketim, generic ve
+      turbofish cagrida tuketmeme, sarili parametre · C (sabit sure) 3: `ve` gizlide dallaniyor, `değer(1)` deseni · Y (yetki) 2 · S 3: `sabit`/`&Dizi`ye
+      `dizi_ekle`, `güvensiz`de `*p = ..` (`p: &T`) · D (paylasim) 8: takma ad, basvuru tasiyan yapi/dizi/kapanis, `kanal<&T>` · B 1: `&d[0]` buyume sonrasi bayat.
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
@@ -5806,7 +5812,7 @@
   ve `satıriçi_asm` operandlarındaki kullanımlar atlanıyordu → yeniden adlandırma onları eski adla bırakıyordu. C79-002: metin
   istek kimliği null dönüyordu. Birim testleri hatalı konumu bekliyordu, düzeltildi.
   Self CLI: dizin verilince C gibi çıkış 1 (`dosya_oku` 2 GiB ve üstünü/dizini reddeder). Komut satırı farkı 29 → 27.
-- G72 (Claude hattı, H3): program üreticisi YAPILDI (D-1023, `tools/derleme/uretken.py`, kapı `calistir_uretken`); garanti envanteri AÇIK. konu Codex'in
+- G72 (Claude hattı, H3): program üreticisi YAPILDI (D-1023, `tools/derleme/uretken.py`, kapı `calistir_uretken`); garanti envanteri YAPILDI (D-1024, kapı `calistir_garanti`), açık satırları G88. konu Codex'in
   içerik süzgecine iki kez takıldı; görev metni `git show 772cb332:otomasyon/chatgpt/CODEX_GOREV_81.md`.
 - 2026-12-23 #516 birleşti (D-998…D-1011 + dalga 77/79/80/81). Tam takım sakin makinede 22 dk, 0 işlev kırmızısı; aynı commit
   sabah dolu makinede (takas %100) 97 kırmızı vermişti → yük altındaki toplu zaman aşımı önce `free`/`/proc/pressure/memory` ile
@@ -5933,3 +5939,20 @@
   gövdesindeki yalın sayı kuralı değişmedi (`|| 1`, `işlev() -> tam8`: T001).
 - D-1023 kanıt: 3393 kaynakta bilinçli `tc27_01` dışında tanı farkı yok; `tc127_01`de eksik bir T001 eklendi (`Dizi<metin>`e opak `Z`). Bozma 17982:
   sapma yok. 33 sabotajın hepsi yakalandı (ayırt edilemeyen 1 kol silindi). Derleme maliyeti %2.
+- 2026-12-24 D-1024 (G72, H3): ÖMÜR AKIŞI. G006 yalnız `ver &n`, `ver R { p: &n }`, `d = &n` yazımlarını görüyordu; aynı adres bir bağlama, çağrı,
+  seçimlik, alan, dizi, metot ya da kapanış üzerinden 32 yoldan 19'unda SESSİZCE kaçıyor, `-O2`de çöp okunuyordu (C de böyleydi). Artık her
+  bağlama bir değişkendir; gezinti kısıt toplar, `om_coz` işlev sonunda çözer. Eski iki parça (`g006_*`, `e4p_*`) alt küme olduğu için SİLİNDİ:
+  3393 kaynakta tanı farkı 0. `ver &p.a` (`p: &S`) ve `ver &kendin.a` (`&kendin`) artık geçerli (C yanlış reddediyordu).
+- 2026-12-24 D-1025 (H1, SESSİZ GERİLEME): MODÜL SINIRINDA DENETİM KÖRDÜ. İçe aktarılan işlevin tip düğümleri taşınmıyordu; 30 yanlış programın
+  tek dosyada 0'ı, modülden içe aktarınca 19'u kabul ediliyordu (`x: Dizi<Q> = ds()`, `al(q)`, `eğer gizli() == 1`). C reddediyordu, yani C kalkınca
+  denetim kaybolmuştu; hiçbir korpus modül sınırında yanlış program içermiyordu. Metot alıcısının türü de taşınmıyordu: içe aktarılan
+  yapının metodu sahte T010 alıyordu. Ayrıca modül İÇİNDEKİ yapının metodu hiç bağlanmıyordu (tanım `@m.S.oku`, çağrı `@S.oku`; C'de `@oku`).
+- D-1026: annotasyonsuz hedefe gizli değer (`n = 1; n = s;`) `ifşa`sız açığa çıkıyordu → CT003. `s: &S` üstünde `&değişken kendin` metodu → T022.
+- Kapı `calistir_garanti` (`tools/derleme/garanti.py`): garanti × taşıyıcı ihlalleri, tek dosya/seçili/nitelikli modül biçimleri (üçü aynı kodu
+  vermeli) ve geçerli komşular; beklenen KOD tabloda. İlk tabloda 9 satır yanlış sebeple reddediliyordu (bağlamsız `K { .. }` T001) → düzeltildi.
+- D-1024 düzeltmesi (ilk tam takım ve CI kırmızı): `işlev` tipli alanı olan yapı (`KtlsTasiyici`) "başvuru saklayabilir" sayılıyordu; `kh_iste(o, .., &değişken r)`
+  gibi 19 geçerli çağrı G006 alıyor, `indir`/`sunucu` kullanıcı programları derlenmiyordu. Artık kap içinde `&` yoksa oraya yalnız argümanın İÇİNDEKİ işlev değerleri akar;
+  açılan yol çağrılanda kapatıldı: başvuru yakalayan kapanış çerçevenin dışındaki kaba konamaz (`o.f = || r.n` → G006). 7 sabotaj yakalandı. DERS: kaynak taramam
+  birleşik KULLANICI programlarını (`build/kullanici/*/u.kem`, 74 hedef) kapsamıyordu; checker değişikliğinde bunların hepsi de kurulur.
+- D-1024…D-1026 kanıt: 45 sabotajın hepsi yakalandı (ilk koşumda 13'ü sessizdi: 11'i korpus eksiği, 2'si gereksiz kod → silindi); 29 birleşik çekirdek
+  farksız; bozma 17982'de liste dışı sapma yok (4 bilinçli satır); üretken 20.000 yanlış + 5.000 geçerli doğru; derleme maliyeti %0,4.

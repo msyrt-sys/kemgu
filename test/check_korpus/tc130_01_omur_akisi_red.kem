@@ -1,0 +1,53 @@
+// [D-1024] Yerelin adresi hiçbir yoldan kapsamını aşamaz (G006): bağlama, çağrı, sarmal, alan, dizi, metot, iç blok.
+yapı R { p: &tam32; }
+yapı D { xs: Dizi<&tam32>; }
+yapı K<T> { v: T; }
+işlev sakla(p: &tam32) -> &tam32 { ver p; }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev koy(r: &değişken R, p: &tam32) { r.p = p; }
+uygula R { işlev al(&kendin) -> &tam32 { ver kendin.p; } }
+
+işlev a1() -> &tam32 { değişken n = 3; değişken p = &n; ver p; }
+işlev a2() -> &tam32 { değişken n = 3; ver sakla(&n); }
+işlev a3() -> &tam32 { değişken n = 3; ver kimlik(&n); }
+işlev a4() -> R { değişken n = 3; değişken r = R { p: &n }; ver r; }
+işlev a5() -> seçimlik<&tam32> { değişken n = 3; ver değer(&n); }
+işlev a6(d: Dizi<&tam32>) { değişken n = 3; dizi_ekle(d, &n); }
+işlev a7(r: &değişken R) { değişken n = 3; r.p = &n; }
+işlev a8(r: &değişken R) { değişken n = 3; koy(r, &n); }
+işlev a9(d: D) { değişken n = 3; değişken e = d.xs; dizi_ekle(e, &n); }
+işlev b1() -> &tam32 { değişken n = 3; değişken r = R { p: &n }; ver r.al(); }
+işlev b2(k: &tam32) -> &tam32 { değişken n = 3; değişken p = k; eğer *k == 1 { p = &n; } ver p; }
+işlev b3() -> &tam32 { değişken n = 3; değişken x: seçimlik<&tam32> = değer(&n); eşleş x { değer(p) => { ver p; } hiç => { ver sakla(&n); } } }
+işlev b4() -> tam32 { değişken m = 1; değişken p = &m; eğer m == 1 { değişken n = 3; p = kimlik(&n); } ver *p; }
+işlev b5() -> tam32 { değişken d: Dizi<&tam32> = []; için i: [1, 2] { dizi_ekle(d, &i); } ver *d[0]; }
+işlev b6() -> &tam32 { değişken d: Dizi<tam32> = [1]; değişken p = &d[0]; ver p; }
+// [D-1026] annotasyonsuz hedefe gizli değer
+işlev c1(s: sabitsüre<tam32>) -> tam32 { değişken n = 1; n = s; ver n; }
+yapı S { a: tam32; }
+yapı F { f: işlev() -> metin; }
+yapı Oz { p: &tam32; b: Dizi<Oc>; }
+yapı Oc { a: Dizi<Oz>; }
+uygula S { işlev adr(&kendin) -> &tam32 { ver &kendin.a; } işlev ata(&değişken kendin) { kendin.a = 9; } }
+uygula R { işlev koy(&değişken kendin, p: &tam32) { kendin.p = p; } işlev kotu(&değişken kendin) { değişken n = 3; kendin.p = &n; } işlev kopya(kendin) -> &R { ver &kendin; } }
+işlev yap() -> S { ver S { a: 1 }; }
+işlev d1(a: metin) -> F { değişken m = metin_birlestir(a, "b"); ver F { f: || m }; }
+işlev d2() -> &tam32 { değişken t = S { a: 1 }; ver t.adr(); }
+işlev d3() -> &tam32 { değişken t = S { a: 1 }; değişken p = &t; ver &p.a; }
+işlev d4(r: &değişken R) { değişken n = 3; r.koy(&n); }
+işlev d5(k: &tam32) -> &tam32 { değişken n = 3; değişken a = k; değişken b = k; değişken c = k; için i: [1, 2, 3] { c = b; b = a; a = &n; } ver c; }
+işlev d6() -> &S { ver &yap(); }
+işlev d8(s: &S) { s.ata(); }   // T022: salt okunur başvuruda `&değişken kendin` metodu
+işlev d9() -> işlev() -> &tam32 { değişken n = 3; ver || sakla(&n); }
+işlev d7(o: Oz) -> Oc { değişken n = 3; değişken a = Oz { p: &n, b: [] }; ver Oc { a: [a] }; }
+uygula Oz { işlev alk(kendin) -> &tam32 { ver kendin.p; } }
+işlev ikisi(a: &değişken R, b: &değişken R, p: &tam32) { a.p = p; b.p = p; }
+işlev e1() -> &tam32 { değişken n = 3; değişken o = Oz { p: &n, b: [] }; ver o.alk(); }
+işlev e2(a: &değişken R, b: &değişken R) { değişken n = 3; ikisi(a, b, &n); }   // tek tanı
+işlev e3() -> R { değişken n = 3; ver R { p: &n }; }                             // konum `&n`
+yapı Ta { oku: işlev() -> tam32; }
+işlev f0(o: &değişken Ta, g: &değişken Ta) { o.oku = g.oku; }
+işlev f1(o: &değişken Ta, r: &değişken S) { o.oku = || r.a; }                    // çağıran bunu imzadan göremez
+işlev f2(o: Dizi<işlev() -> tam32>, r: &değişken S) { dizi_ekle(o, || r.a); }
+işlev f3(o: &değişken Ta) { değişken n = 1; değişken m = &n; değişken q = Ta { oku: || *m }; f0(o, &değişken q); }
+işlev main() -> tam32 { ver 0; }
