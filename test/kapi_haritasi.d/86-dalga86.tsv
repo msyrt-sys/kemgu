@@ -1,6 +1,6 @@
 tests/drivers/imza_tara*.py	calistir_imza_tara
 tests/drivers/uart/arm86.py	calistir_arm_masa_eslik
-tests/qemu/masa_eslik.py	calistir_arm_masa_eslik calistir_surucu84_masa
+tests/qemu/masa_eslik.py	calistir_arm_masa_eslik calistir_bm_x86_uefi_pc calistir_bm_x86_pci16
 docs/drivers/codex86_*.md	calistir_belge_kapisi
 tests/drivers/uart/omur86.py	calistir_x86_masaustu_temel
 docs/drivers/codex86_masaustu_eslik.tsv	calistir_arm_masa_eslik
