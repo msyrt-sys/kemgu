@@ -21457,8 +21457,8 @@ işlev bolge_al_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıksa
     değişken ba: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
     değişken bn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 2);
     değişken byt: metin = tam_soy(tam_ifade(p, ba));
-    eğer kesin_deger_degil(p, ba) veya ((metin_baslar(byt, "?") == yanlış) ve (metin_esit(byt, "yetki<Bellek>") == yanlış)) { sekil_hata(p, ba, "MM002"); }
-    eğer bilinen_tamsayi_degil(ifade_tip(p, bn, "?")) veya kesin_deger_degil(p, bn) { sekil_hata(p, bn, "MM003"); }
+    eğer kesin_deger_degil(p, ba) veya ((metin_baslar(byt, "?") == yanlış) ve (metin_esit(byt, "yetki<Bellek>") == yanlış)) { sekil_hata(p, ba, "BL002"); }
+    eğer bilinen_tamsayi_degil(ifade_tip(p, bn, "?")) veya kesin_deger_degil(p, bn) { sekil_hata(p, bn, "BL002"); }
     değişken bt: tam32 = m4_bek_bul(p, idx);
     eğer (bt >= 0) ve (dizi_al(p.a_tk, bt) == TK_TIP_POINTER) { ver yanlış; }
     sekil_hata(p, idx, "BL001");

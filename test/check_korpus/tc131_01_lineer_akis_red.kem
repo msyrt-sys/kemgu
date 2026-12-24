@@ -98,9 +98,9 @@ işlev h3(d: Dis) { imha(d.y.b); imha(d.y.b); imha(d); }                        
 işlev h4(d: Dis) { değişken y = d.y; değişken z = d.y; imha(y); imha(z); imha(d); }                // L002
 işlev h5(y: LY, k: tam32) { eğer k == 1 { imha(y.b); } imha(y); }                                  // L005 ve L002
 // --- yetki
-işlev i1(y: yetki<Soket>) { değişken p: *tam32 = bölge_al(y, 1); geri_al(y); }                     // MM002
-işlev i2(y: tam32) { değişken p: *tam32 = bölge_al(y, 1); }                                        // MM002
-işlev i3(y: yetki<Bellek>) { değişken p: *tam32 = bölge_al(y, "a"); geri_al(y); }                  // MM003
+işlev i1(y: yetki<Soket>) { değişken p: *tam32 = bölge_al(y, 1); geri_al(y); }                     // BL002
+işlev i2(y: tam32) { değişken p: *tam32 = bölge_al(y, 1); }                                        // BL002
+işlev i3(y: yetki<Bellek>) { değişken p: *tam32 = bölge_al(y, "a"); geri_al(y); }                  // BL002
 işlev i4(y: yetki<Bellek>, k: tam32) { eğer k == 1 { ver; } geri_al(y); }                          // CP005
 işlev i5(o: seçimlik<yetki<Bellek>>) { eşleş o { değer(_) => { } hiç => { } } }                    // CP005
 işlev i6(o: seçimlik<yetki<Bellek>>) { eşleş o { değer(y) => { } hiç => { } } }                    // CP005

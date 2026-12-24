@@ -1016,10 +1016,13 @@
       Yapilacak: `alici_tn`e lambda ve secimlik/sonuc kurucusu icin turetilmis tip dugumu (`tn_uret`).
 - [ ] G87 [M] (D-1024, H2) generic islev BASVURU tipiyle cagrilinca ozellestirme bozuk: `kimlik(&m)` (m: tam64) `kimlik$i64`e, `kutula(&n)`
       `K$i32`ye gidiyor (isaretci yerine deger genisligi). Cogu gecersiz IR (SESLI), `kutula`da imza uyusmazligi sessiz olabilir. Eskiden beri.
-- [ ] G88 [L] (D-1024, H3) garanti envanterinde ACIK kalan 30 satir (`grep ACIK test/garanti/beklenen.tsv`): L (lineer) 13: `eşleş x { _ => }` ve
-      `değer(z) => { }` dusurme, `Dizi<seçimlik<tekkez>>`, `K<tekkez>` kutusu, erken `ver`, ustune atama, `ve`/`veya` saginda tuketim, generic ve
-      turbofish cagrida tuketmeme, sarili parametre · C (sabit sure) 3: `ve` gizlide dallaniyor, `değer(1)` deseni · Y (yetki) 2 · S 3: `sabit`/`&Dizi`ye
-      `dizi_ekle`, `güvensiz`de `*p = ..` (`p: &T`) · D (paylasim) 8: takma ad, basvuru tasiyan yapi/dizi/kapanis, `kanal<&T>` · B 1: `&d[0]` buyume sonrasi bayat.
+- [ ] G88 [L] (D-1024, H3) garanti envanterinde ACIK kalan 15 satir (`grep ACIK test/garanti/beklenen.tsv`; lineer 13 + yetki 2 satiri D-1027'de
+      kapandi): C (sabit sure) 3: `ve` gizlide dallaniyor, `değer(1)` deseni · S 3: `sabit`/`&Dizi`ye `dizi_ekle`, `güvensiz`de `*p = ..`
+      (`p: &T`) · D (paylasim) 8: takma ad, basvuru tasiyan yapi/dizi/kapanis, `kanal<&T>` · B 1: `&d[0]` buyume sonrasi bayat.
+- [ ] G89 [S] (D-1027, H4) dogrudan arguman verilen yakalayan kapanisin ortami `malloc`la ayrilir, serbest birakilmaz (`tek(|| k)`; D-507'nin bilinen
+      siniri). `tekkez<işlev(..)>` parametresi tam bir kez cagrildigi icin cagridan sonra serbest birakilabilir; duz `işlev` icin kacis kaniti gerekir.
+- [ ] G90 [S] (D-1024 kosusu) `calistir_arm_smp` yuklu konakta (yuk ~40, kvm/8) bir kez `ARM SMP TIK HATA` ile kirmizi: `kas_tik_ornekle` her
+      CPU'dan 2 sn'de 25 tik ister. Ayni imajla 3/3 yesil. Bant disi hiz gibi `OlcumDisi` sayilip yeniden olculmeli (D-895 sinifi).
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
@@ -5956,3 +5959,11 @@
   birleşik KULLANICI programlarını (`build/kullanici/*/u.kem`, 74 hedef) kapsamıyordu; checker değişikliğinde bunların hepsi de kurulur.
 - D-1024…D-1026 kanıt: 45 sabotajın hepsi yakalandı (ilk koşumda 13'ü sessizdi: 11'i korpus eksiği, 2'si gereksiz kod → silindi); 29 birleşik çekirdek
   farksız; bozma 17982'de liste dışı sapma yok (4 bilinçli satır); üretken 20.000 yanlış + 5.000 geçerli doğru; derleme maliyeti %0,4.
+- 2026-12-24 D-1027 (G88, H3): LİNEER AKIŞ. Lineer denetim akışa bakmıyordu: `eğer h { ver 1; } imha(b);` sızıntısı, `_`/`değer(z)` ile düşürme, üstüne yazma,
+  `ve` sağında tüketim, sarılı parametre, tip parametresi ve metot/kapanış yolları SESSİZCE geçiyordu; buna karşılık `eğer h { imha(b); ver 1; } imha(b);`
+  YANLIŞ reddediliyordu. Artık birleşmeye yalnız oraya ULAŞAN dallar girer, sızıntı her çıkışta sorulur. 28 kötü şeklin 25'i önceden kabul ediliyordu
+  → 28/28 red; 16 iyi şeklin 8'i yanlış reddediliyordu → 1 (sonsuz döngüden sonraki erişilemez `ver`). Yeni kod LC001, `bölge_al`a tür denetimi (BL002; C ile aynı kod, `yetki<Soket>`i C de geçiriyordu).
+- D-1027 gerçek hatalar buldu: `stdlib/ag.kem` `zaman_asimi_ayarla` hata yolunda soketi kapatmıyordu; `kütüphane/dizi.kem` `büyü` erken çıkışta
+  yetkiyi geri vermiyordu; `kem_os_cekirdek_ortak.kem` kanal testi başarısızlıkta görevi birleştirmiyordu. Üçü düzeltildi.
+- D-1027 kanıt: 55 sabotajın hepsi yakalanıyor (ilk koşumda 16'sı sessizdi: 15'i korpus eksiği, 1'i gereksiz kod → silindi); 3393 kaynakta 17 tanı farkı, hepsi
+  incelendi; 74 kullanıcı programı kuruluyor; bozma 17982'de 11 yeni bilinçli satır (C sızıntıyı görmüyordu); üretken 4.000 yanlış + 1.500 geçerli doğru.
