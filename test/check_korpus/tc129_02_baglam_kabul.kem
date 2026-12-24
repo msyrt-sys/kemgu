@@ -1,0 +1,30 @@
+// [D-1023] Bağlamı parametreden, yapı alanından ya da kapanışın dönüş tipinden gelen literaller geçerlidir.
+yapı Kutu<T> { v: T; }
+
+işlev al(d: Dizi<tam64>) -> tam32 { ver dizi_boyut(d); }
+işlev alo(d: seçimlik<Dizi<tam64>>) -> tam32 { ver 0; }
+işlev alk(d: Kutu<Dizi<tam64>>) -> tam32 { ver dizi_boyut(d.v); }
+işlev ald(d: Dizi<Dizi<Kutu<dtam8>>>) -> tam32 { ver dizi_boyut(d); }
+işlev kimlik<T>(x: T) -> T { ver x; }
+
+işlev main() -> tam32 {
+    değişken a: tam32 = al([]) + alo(değer([])) + alo(değer([1, 8589934592])) + alk(Kutu { v: [] });
+    değişken b: tam32 = ald([[Kutu { v: 1 }, Kutu { v: 254 }], [], []]);
+    değişken c: Kutu<seçimlik<Dizi<tam64>>> = Kutu { v: değer([1, 8589934592]) };
+    değişken d: Dizi<seçimlik<Dizi<tam64>>> = [değer([1, 8589934592]), hiç, değer([])];
+    değişken e: işlev() -> Kutu<Dizi<tam64>> = || Kutu { v: [] };
+    değişken f: işlev() -> sonuç<Dizi<tam64>, metin> = || tamam([1, 8589934592]);
+    değişken g: Dizi<tam64> = kimlik::<Dizi<tam64>>([1, 8589934592]);
+    değişken h: seçimlik<Dizi<tam64>> = hiç;
+    h = değer([]);
+    ver 42;
+}
+işlev kutula<T>(x: T) -> Kutu<T> { ver Kutu { v: x }; }
+işlev sonuclar(n: tam32, d: Dizi<sonuç<tam64, metin>>) -> tam32 { ver dizi_boyut(d); }
+işlev dogal() -> tam32 {
+    değişken a: Kutu<Dizi<tam32>> = kutula([5]);
+    değişken b: Dizi<tam64> = kimlik([8589934592]);
+    değişken c: seçimlik<tam64> = kimlik(hiç);
+    değişken d: Dizi<sonuç<tam32, metin>> = kimlik([hata("x"), tamam(5)]);
+    ver sonuclar(1, [tamam(8589934592), hata("x"), tamam(0)]);
+}
