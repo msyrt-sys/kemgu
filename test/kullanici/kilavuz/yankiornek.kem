@@ -1,0 +1,15 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    eğer argc!=2 { ver 2; }
+    değişken ip: tam64=kag_coz(sis_argv(argv,1));
+    değişken istek: tam64=kag_ayir(16);
+    eğer ip<=0 veya istek==0 { ver 1; }
+    değişken fd: tam64=sis_soket(3);
+    eğer fd<0 { ver 1; }
+    kag_koy(istek,0,1);
+    kag_koy(istek,1,1000);
+    değişken sure: tam64=sis_icmp_yanki(fd,ip,istek);
+    sis_kapat(fd);
+    eğer sure<0 { kag_satir(tam_metin(sure)); ver 1; }
+    kag_satir("Yanki alindi");
+    ver 0;
+}

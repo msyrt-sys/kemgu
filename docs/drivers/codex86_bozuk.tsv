@@ -1,0 +1,15 @@
+biçim	kod	kesik	sıfır bayt	yanlış başlık veya geçersiz ilk alan	aşırı boy
+png	2	HATA PNG parca kisa	HATA resim basligi eksik	HATA resim imzasi gecersiz	HATA PNG boyut
+jpg	2	HATA JPEG kisa parca	HATA resim basligi eksik	HATA resim imzasi gecersiz	HATA JPEG kare
+gif	2	HATA GIF goruntu basligi	HATA resim basligi eksik	HATA resim imzasi gecersiz	HATA GIF boyut
+bmp	2	HATA BMP piksel verisi	HATA resim basligi eksik	HATA resim imzasi gecersiz	HATA BMP boyut
+wav	1	HATA WAV RIFF boyu	HATA WAV RIFF/WAVE basligi	HATA WAV RIFF/WAVE basligi	HATA WAV kesik parca
+txt	2	HATA metin UTF-8 gecersiz veya NUL	HATA metin dosyasi bos	HATA metin UTF-8 gecersiz veya NUL	Metin dosyası 64 KiB sınırını aşıyor
+html	2	HATA metin UTF-8 gecersiz veya NUL	HATA metin dosyasi bos	HATA metin UTF-8 gecersiz veya NUL	Metin dosyası 64 KiB sınırını aşıyor
+csv	1	tablo kapanmayan tirnak	tablo dosyasi bos	tablo gecersiz tirnak	tablo dosya siniri
+cfg	1	HATA klavye tr-q, tr-f veya us olmali	HATA ayar dosyasi bos	HATA ayar satirinda anahtar=deger gerekli	HATA ayar dosyasi boyut siniri
+dat	1	HATA oturum kaydi bicimi	HATA oturum kaydi bicimi	HATA oturum kaydi bicimi	HATA oturum satir siniri
+tar	1	HATA arsiv son blok	HATA arsiv son blok	HATA arsiv imza	HATA arsiv veri siniri
+tar.gz	1	HATA gzip cikti siniri	HATA gzip baslik	HATA gzip baslik	HATA gzip cikti siniri
+gz	1	HATA gzip eksik bit akisi	HATA gzip baslik	HATA gzip baslik	HATA gzip cikti siniri
+zip	1	HATA ZIP merkez dizin sonu	HATA ZIP merkez dizin sonu	HATA ZIP yerel baslik	HATA ZIP desteklenmeyen girdi

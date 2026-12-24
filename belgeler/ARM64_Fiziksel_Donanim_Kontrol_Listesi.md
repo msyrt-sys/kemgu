@@ -188,7 +188,7 @@ taşınır, kapılar taşınmaz."* Bu üçü sırayla koşulmalı:
 
 ```bash
 make calistir_qemu_cekirdek      # 5 temsilci (QEMU varsa)
-make calistir_baremetal_diff     # ARM64 yapı paritesi, 5/5 birim
+make calistir_kem_os_arm         # ARM64 QEMU açılışı
 make calistir_arm64_test
 ```
 

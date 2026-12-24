@@ -1,0 +1,8 @@
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken adet: tam64=sis_islemci_sayisi();
+    eğer adet<1 veya sis_yakinlik_ayarla(adet-1)!=0 { ver 1; }
+    değişken no: tam64=sis_islemci_no();
+    eğer sis_yakinlik_ayarla(-1)!=0 veya no!=adet-1 { ver 2; }
+    kag_satir(metin_birlestir("CPU ",tam_metin(no)));
+    ver 0;
+}

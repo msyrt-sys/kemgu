@@ -1043,6 +1043,10 @@
 - [x] (KAPANDI D-1030) **G94 [M] (H2, SESSIZ YANLIS)** govdedeki opak `T` somut tip isteyen yerlere sessizce geciyordu (`metin_uzunluk(a)`, `eğer a`,
       `a ve b`, `a()`, `a[0]`, `a.v`, `için i: a`, kapanis argumani, `k.v = 5`); generic `uygula` icinde `kendin.yok()` ve yanlis arite sessizdi;
       somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
+- [ ] G105 [M] (C86-001, H3) `&d.alan` (salt okunur alan başvurusu) alanı geçici yapıya KOPYALAYIP adresini veriyor, `&değişken d.alan`
+      doğrudan adresi. Dizi tanıtıcısı paylaşıldığı için içerik yazımı görünür, alanın kendisi sonradan atanırsa görünmez. Örnek:
+      `docs/drivers/codex86_bulgular.md`.
+- [ ] G106 [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
 - [ ] G104 [M] (D-1038, H2) şeritleri FARKLI vektör dilden kurulamıyor (yalnız `vektor_doldur`; `vektör_yükle`/`sakla` SIMD belgesinde var,
       gerçeklenmedi) → şerit işlemleri uygulamada sınırlı. Yükle/sakla ekle ya da 1.0 dışına yaz. `>>`/`<<` vektörde T028.
 - [ ] **G95 [S] (D-1030, H2)** [metot argümanı, literal sırası KAPANDI D-1038] kalan: iç içe desende bağlama (`değer(Q::V(z))`, `tamam(değer(v))`)
@@ -6083,3 +6087,8 @@
   Kanıt: cg_generic_baglama, cg_metot_ozgen_bag, cg_vektor_islem, cg_sayi_agaci_tipi (eski derleyicide hepsi düşüyor), tc139_01-04; 23 sabotajın 23'ü yakalanıyor.
   İlk turda beşi sessizdi: ikisi gereksiz kodu gösterdi (silindi), üçü korpus eksiğiydi (`vektor_doldur` bütün şeritleri eşit kurar:
   min/umin ve ve/veya ayırt edilemez → ham işaretçiyle farklı şeritli örnek).
+- 2026-12-24 Dalga 84–86 entegrasyonu (tek dal `entegre/84-86`): 84 geniş/dayanıklılık takımları ve yük kökleri (H5) · 85 kılavuz, kurulum
+  tarifi, tam HD masaüstü turu (H8, H6) · 86 parametre imzaları (`imza_tara`), ARM masaüstü eşliği, 56 bozuk dosya, 12 turluk bellek
+  dengesi (H3, H4, H6). Entegrasyon düzeltmeleri: üç dalganın kapsam denetimi `surucu_envanteri.py`de tek tablo; tümüyle QEMU'ya bağlı
+  kapılar QEMU'suz konakta (CI) `konak.py yalniz:<mimari>` ile bildirerek atlanır (CI'da `kilavuz` ve `gop_tam_hd` düşüyordu); dört yeni
+  kapı bellek tablosuna eklendi; C84-003 dondurulmuş özet yenilendi. C84-001/002/004 dalga 88'de; C86-001 → G105.

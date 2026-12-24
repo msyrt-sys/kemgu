@@ -19,6 +19,7 @@ from masa_tur import Usb, tur
 from masa_dayanim import dongu, durgun, Bellek, olc as bellek_olc, simgeler
 from surec_kahin import fiziksel_cerceve_haritasi
 from masa_temel import duvar_ornekleri
+import omur86
 from masa_oturum import gunluk, oturum_olc
 from masaustu_denetle import incele
 from masa_piksel import karsilastir, model
@@ -62,6 +63,7 @@ def paketle(w, c, kip):
     if kip not in ('bos', 'degisti'):
         (k/'MASAUSTU.ELF').write_bytes((w/'masa.elf').read_bytes())
     if kip == 'temel':
+        omur86.hazirla(k, c)
         (k/'RESIM.PNG').write_bytes(duvar_ornekleri()[0][1])
     if kip == 'degisti':
         # Kabuk tek işlemde uzun FAT zincirini silemez. Küçük, geçerli bir
@@ -210,6 +212,7 @@ def olc(w, c, kip):
             son_harita, iade = cerceveler(bellek)
             assert son.kullanici_heap == taban.kullanici_heap == 0
             assert son_harita == ilk_harita and iade == bos, (bos, kalan, iade)
+            omur86.kabuk(s, bellek)
             gunluk(d/'seri.jsonl')
             print('H6 boş çerçeve', bos, kalan, iade, 'kullanıcı bayt', 0, acik.kullanici_heap, 0)
         return ozet

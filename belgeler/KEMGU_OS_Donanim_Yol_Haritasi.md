@@ -129,7 +129,7 @@ büyümesi beklenir → derleme altyapısı (H1) önemlidir.
       Kanıt: 512 MB / 2 GB / 4 GB RAM ile açılış.
 - [x] **H2e (✓ D-757 (IST1 #DF / IST2 NMI / IST3 #MC, 16 KiB + kanarya; kasıtlı #DE/#UD/#GP/#PF/#DF panik ekranında)) [M] GDT + TSS + IDT tam kurulumu** (çift hata için ayrı IST yığını).
       Kanıt: kasıtlı #PF, #GP, #DF → panik ekranı, asılma yok.
-- [ ] **H2f [S] ⏸ BIOS YOLU — ERTELENDİ (D-756; UEFI karşılığı D-755 OVMF kapıları). Kapı `calistir_kem_os_pc`:** QEMU `-M pc -cdrom kem_os_pc.iso
+- [ ] **H2f [S] ⏸ BIOS YOLU — ERTELENDİ (D-756; UEFI karşılığı D-755 OVMF kapıları). Planlanan BIOS kapısı:** QEMU `-M pc -cdrom kem_os_pc.iso
       -serial file:...`, mevcut faz dizgileri. Sabotaj: multiboot sihirli sayıyı boz
       → GRUB yüklemiyor → kapı kırmızı.
 - [x] **H2g (✓ D-755, calistir_bm_x86_uefi_pc ile q35 ve OVMF.) [S] `q35` ikizi** (modern yonga seti; AHCI yerleşik, PCIe ECAM).
