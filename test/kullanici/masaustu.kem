@@ -68,7 +68,7 @@ sabit MASA_YUK: tam32 = 360;
 sabit MASA_SON: tam32 = 384;
 sabit MASA_TAM_GEN: tam32 = 1280;
 sabit MASA_TAM_YUK: tam32 = 800;
-sabit MASA_EN_GEN: tam32 = 1920;
+sabit MASA_EN_GEN: tam32 = 2560;
 sabit MASA_CUBUK_YUK: tam32 = 24;
 sabit MASA_SUNUM_SATIR: tam32 = 256;
 sabit MASA_OLCEK_SERIT: tam32 = 32;
@@ -852,7 +852,7 @@ işlev term_is_bak(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
 }
 işlev masa_olcek_sun(x: tam32,y: tam32,gen: tam32,yuk: tam32,renk: tam64,adim: tam64) -> tam64 {
     güvensiz {
-        eğer x<0 veya y<0 veya x>MASA_EN_GEN veya y>1080 veya gen<=0 veya gen>MASA_EN_GEN veya
+        eğer x<0 veya y<0 veya x>MASA_EN_GEN veya y>1440 veya gen<=0 veya gen>MASA_EN_GEN veya
             yuk<=0 veya yuk>MASA_SUNUM_SATIR veya adim<(gen olarak tam64) veya adim>(MASA_EN_GEN olarak tam64) { ver 0; }
         değişken fx: tam32=masa_olcek_sinir(x);
         değişken fy: tam32=masa_olcek_sinir(y);
@@ -2728,6 +2728,7 @@ işlev masa_ekran_adi(kip: tam32) -> metin {
         3=>{ver "1920x1080";}
         4=>{ver "640x480";}
         5=>{ver "800x600";}
+        6=>{ver "2560x1440";}
         _=>{ver "Firmware";}
     }
 }
@@ -2737,14 +2738,15 @@ işlev masa_ekran_no(gen: tam64,yuk: tam64) -> tam32 {
     eğer gen==1920 ve yuk==1080 { ver 3; }
     eğer gen==640 ve yuk==480 { ver 4; }
     eğer gen==800 ve yuk==600 { ver 5; }
+    eğer gen==2560 ve yuk==1440 { ver 6; }
     ver 0;
 }
 işlev masa_ekran_aday(a: &değişken MasaErisim,yon: tam32) {
     eğer a.kipler==0 { ver; }
     değişken kip: tam32=a.kip_secim;
     eğer kip==0 { kip=a.kip; }
-    kip=(kip+yon+4)%5+1;
-    iken (a.kipler&((1<<(kip-1)) olarak tam64))==0 { kip=(kip+yon+4)%5+1; }
+    kip=(kip+yon+5)%6+1;
+    iken (a.kipler&((1<<(kip-1)) olarak tam64))==0 { kip=(kip+yon+5)%6+1; }
     a.kip_secim=kip;
     a.ileti=metin_birlestir("Seçim: ",masa_ekran_adi(kip));
 }
@@ -2788,7 +2790,7 @@ işlev masa_boyut_degistir(m: &değişken PencereMasa,a: &değişken MasaErisim,
     eğer sis_ekran_bilgi(is)!=0 { ver yanlış; }
     değişken gen: tam64=sis_alan(is,2);
     değişken yuk: tam64=sis_alan(is,3);
-    eğer gen<640 veya gen>(MASA_EN_GEN olarak tam64) veya yuk<480 veya yuk>1080 { ver yanlış; }
+    eğer gen<640 veya gen>(MASA_EN_GEN olarak tam64) veya yuk<480 veya yuk>1440 { ver yanlış; }
     eğer ayir {
         değişken istek: tam64=kag_ayir(32);
         değişken sunum: tam64=kag_ayir((MASA_EN_GEN*MASA_OLCEK_SERIT*4) olarak tam64);
@@ -2964,7 +2966,7 @@ işlev masa_erisim_ayar_icerik(t: &değişken MasaTerminal,a: MasaErisim) {
             masa_ayar_satir(t,&a,7,metin_birlestir("Ekran: ",ekran));
             değişken kipler: metin="";
             değişken i: tam32=1;
-            iken i<=5 {
+            iken i<=6 {
                 eğer (a.kipler&((1<<(i-1)) olarak tam64))!=0 {
                     eğer metin_uzunluk(kipler)>0 { kipler=metin_birlestir(kipler," "); }
                     kipler=metin_birlestir(kipler,masa_ekran_adi(i));
@@ -7489,7 +7491,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken ayir_gen: tam32=gen;
     eğer (erisim.kipler&1)!=0 ve ayir_gen<1024 { ayir_gen=1024; }
     eğer (erisim.kipler&2)!=0 ve ayir_gen<1280 { ayir_gen=1280; }
-    eğer (erisim.kipler&4)!=0 { ayir_gen=MASA_EN_GEN; }
+    eğer (erisim.kipler&4)!=0 ve ayir_gen<1920 { ayir_gen=1920; }
+    eğer (erisim.kipler&32)!=0 { ayir_gen=MASA_EN_GEN; }
     değişken h: MasaHasar=masa_hasar_kur(&m,is+512,ayir_gen);
     eğer (denetimler ve h.taban==0) veya sis_ekran_temizle(PNC_ARKA olarak tam64)!=0 { ver 3; }
     eğer h.taban!=0 {

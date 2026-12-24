@@ -53,7 +53,7 @@ kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::yazi_gri::{ yazi_gri_kapsam, yazi_gri_renk };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::uygulama::metin_arac::{ MetinAracCiktisi, ma_wc, ma_uc, ma_liste, ma_grep, ma_diff };
-kullan drivers::duzenle::tampon::{ DuTampon, du_ekle, du_sil, du_bos, du_bayt, du_geri, du_bas, du_son, du_satir };
+kullan drivers::duzenle::tampon::{ DuTampon, du_ekle, du_sil, du_bos, du_bayt, du_geri, du_ileri, du_bas, du_son, du_satir };
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_belge_bul, du_belge_sec, du_belge_ekle,
     du_etkin_yaz, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_pano_boyu, du_yapistir, du_duzelt, du_bul, du_degistir_sinir, du_goto, du_geri_al };
 kullan drivers::ag::dhcp_sunucu::{ DHCP_HAVUZ };
@@ -2450,11 +2450,24 @@ işlev arf_masa_kip(m: &değişken PencereMasa,a: &değişken ArfMasa,kip: metin
     eğer bm_esit(kip,"1024x768") { gen=1024; yuk=768; }
     değilse eğer bm_esit(kip,"1280x800") { gen=1280; yuk=800; }
     değilse eğer bm_esit(kip,"1920x1080") { gen=1920; yuk=1080; }
+    değilse eğer bm_esit(kip,"2560x1440") { gen=2560; yuk=1440; }
     eğer m.gen==gen ve m.yuk+24==yuk { ver doğru; }
     güvensiz {
         değişken e: *ArfEkran=arf_adres olarak *ArfEkran;
         değişken fb: tam64=(*e).taban;
-        eğer gen>640 {
+        eğer gen==2560 {
+            // Yalnız QEMU virt RAMFB. 16 MiB genel yığına sığmaz. Blok DMA
+            // 0x43000000'da, DTB genelde 0x44000000'da. Aralığı önce doğrula.
+            // Python: hex(0x43100000+2560*1440*4) == '0x43f10000'.
+            değişken dtb: tam64=kdtb_adres();
+            değişken bas: tam64=0x43100000;
+            değişken son: tam64=bas+2560*1440*4;
+            eğer kdtb_ram_tabani(dtb)!=0x40000000 veya kdtb_ram_boyutu(dtb)<son-0x40000000 veya
+                (dtb<son ve dtb+kdtb_toplam_boyut(dtb)>bas) { ver yanlış; }
+            // RAMFB tek tarayıcıdır. Sabit alan genel yığına iade edilmez.
+            değişken ekran: tekkez<tam64> = tekkez_olustur(bas);
+            fb=kullan(ekran);
+        } değilse eğer gen>640 {
             eğer arf_masa_alani==0 {
                 değişken gereken: tam64=malloc(8294400) olarak tam64;
                 eğer gereken==0 { ver yanlış; }
@@ -2996,7 +3009,9 @@ işlev arf_belge_tus(d: &değişken KabukDisk,a: &değişken ArfMasa,t: TusHamOl
             hata(e)=>{ileti=e;}
             tamam(v)=>{ileti="Kaydedildi"; a.belge.kirli=yanlış;}
         }
-    } değilse eğer t.kod==14 { du_sil(&değişken a.belge,doğru); }
+    } değilse eğer t.kod==331 { a.belge.yer=du_geri(&değişken a.belge,a.belge.yer); }
+    değilse eğer t.kod==333 { a.belge.yer=du_ileri(&değişken a.belge,a.belge.yer); }
+    değilse eğer t.kod==14 { du_sil(&değişken a.belge,doğru); }
     değilse eğer t.kod==28 veya t.unicode>=32 {
         değişken kod: tam32=t.unicode;
         eğer t.kod==28 { kod=10; }
@@ -3762,7 +3777,10 @@ işlev arf_masa_tus(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişk
     } değilse eğer a.etkin ve kod==57 ve (tus.degistirici&7)==6 {
         arf_masa_ayar_degistir(d,p,a,[ayar_klavye_sonraki(a.ayar)]);
     } değilse eğer a.duzen!=0 {
-        eğer kod==1 { a.duzen=0; }
+        eğer kod==1 {
+            eğer a.duzen==6 { arf_belge_satir(a,"Ctrl+S Kaydet"); }
+            a.duzen=0;
+        }
         değilse {
             değişken olay: TusOlayi=TusOlayi::Yok;
             eğer kod==28 { olay=TusOlayi::Ozel(OZEL_ENTER,doğru); }
@@ -3770,18 +3788,31 @@ işlev arf_masa_tus(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişk
             değilse eğer tus.unicode>0 ve dizi_boyut(a.satir.kodlar)<256 { olay=TusOlayi::Karakter(tus.unicode); }
             eşleş satir_olay(&değişken a.satir,olay) { hiç=>{} değer(s)=>{
                 eğer a.duzen==5 { arf_ara(d,a,s); a.duzen=0; }
+                değilse eğer a.duzen==6 {
+                    değişken yer: tam32=du_bul(&değişken a.belge,s,yanlış,yanlış);
+                    eğer yer<0 { arf_belge_satir(a,"Bulunamadı"); }
+                    değilse { arf_belge_satir(a,"Bulundu"); }
+                    a.duzen=0;
+                }
                 değilse { arf_masa_ayar_girdi(d,p,m,a,s); }
             } }
+            eğer a.duzen==6 { arf_belge_satir(a,metin_birlestir("Ara ",utf8_kodla(a.satir.kodlar))); }
             eğer a.duzen==5 {
                 a.dosya_ileti=metin_birlestir("Ara ",utf8_kodla(a.satir.kodlar));
                 arf_masa_dosya_satirlari(a);
             }
         }
+    } değilse eğer tur==3 ve kod==33 ve (tus.degistirici&2)!=0 {
+        a.duzen=6; a.satir=satir_yeni(); arf_belge_satir(a,"Ara ");
     } değilse eğer tur==2 ve kod==33 ve (tus.degistirici&2)!=0 ve a.onay==0 {
         a.duzen=5; a.satir=satir_yeni(); a.dosya_ileti="Ara "; arf_masa_dosya_satirlari(a);
     } değilse eğer kod==62 { a.etkin=doğru; arf_masa_arac(m,a,6); arf_izle(p,a); }
+    değilse eğer tur==6 ve kod==339 {
+        arf_izle(p,a);
+        arf_masa_satir_ekle(a.izleme,"Sayaçlar salt okunur",yanlış);
+    }
     değilse eğer tur==6 ve kod==60 { a.ayrinti=değil a.ayrinti; arf_izle(p,a); }
-    değilse eğer tur==3 ve (kod==14 veya kod==28 veya kod==31 veya tus.unicode>=32) { arf_belge_tus(d,a,tus); }
+    değilse eğer tur==3 ve (kod==331 veya kod==333 veya kod==14 veya kod==28 veya kod==31 veya tus.unicode>=32) { arf_belge_tus(d,a,tus); }
     değilse eğer kod==59 { a.etkin=doğru; arf_masa_arac(m,a,5); }
     değilse eğer kod==60 { a.etkin=doğru; arf_masa_arac(m,a,2); arf_masa_dosya_yukle(d,a); }
     değilse eğer a.etkin ve kod==49 ve (tus.degistirici&2)!=0 { arf_masa_arac(m,a,1); }

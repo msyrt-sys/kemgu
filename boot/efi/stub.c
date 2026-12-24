@@ -650,6 +650,7 @@ static U32 gop_kayit_sec(Dosya *root){
    if(boy==14&&bayt_esit(veri+i+6,"1024x768",8))sec=1;
    if(boy==14&&bayt_esit(veri+i+6,"1280x800",8))sec=2;
    if(boy==15&&bayt_esit(veri+i+6,"1920x1080",9))sec=3;
+   if(boy==15&&bayt_esit(veri+i+6,"2560x1440",9))sec=4;
   }
   i=son+1;
  }
@@ -670,7 +671,7 @@ static void gop_kayit_uygula(Servis *bs,const U8 *esp,Gop *g){
  if(!veri_aygiti||bs->protokol(veri_aygiti,&fs_guid,(void**)&fs)||!fs||fs->kok(fs,&root))return;
  U32 sec=gop_kayit_sec(root);root->kapat(root);
  if(!sec)return;
- static const U32 genler[]={0,1024,1280,1920},yukler[]={0,768,800,1080};
+ static const U32 genler[]={0,1024,1280,1920,2560},yukler[]={0,768,800,1080,1440};
  U32 gen=genler[sec],yuk=yukler[sec];
  if(g->kip->bilgi->gen==gen&&g->kip->bilgi->yuk==yuk)return;
  for(U32 i=0;i<g->kip->azami&&i<64;++i){

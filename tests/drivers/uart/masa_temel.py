@@ -7,8 +7,8 @@ from masa_olay import tus, fare
 from masa_piksel import ILK
 
 
-def alan(veri, x, y, gen, yuk):
-    return b''.join(veri[i:i+gen*3] for i in (3*(1024*r+x) for r in range(y, y+yuk)))
+def alan(veri, x, y, gen, yuk, adim=1024):
+    return b''.join(veri[i:i+gen*3] for i in (3*(adim*r+x) for r in range(y, y+yuk)))
 
 
 def dogrula(ad, gercek, beklenen):
@@ -33,11 +33,11 @@ def yazi_denetle(veri, x, y, ad, renk=IC, olcek=1):
     dogrula((x, y, ad), alan(veri, x, y, gen*olcek, 16*olcek), beklenen)
 
 
-def resim_denetle(veri, mimari):
+def resim_denetle(veri, mimari, adim=1024):
     x, y, gen, yuk = {'x86_64': (104, 108, 256, 120), 'aarch64': (120, 100, 544, 304)}[mimari]
     _, _, rgb = duvar_ornekleri()[0]
     beklenen = b''.join(rgb[r*3//yuk][i*4//gen] for r in range(yuk) for i in range(gen))
-    dogrula('resim.png', alan(veri, x, y, gen, yuk), beklenen)
+    dogrula('resim.png', alan(veri, x, y, gen, yuk, adim), beklenen)
 
 
 def temel(s, oku, ilk, kapanis):

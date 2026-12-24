@@ -221,7 +221,7 @@ işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -
             } }
         }
         eşleş bm_pci_bul(3,0,0) { hata(e) => { } tamam(bdf) => {
-            eğer kem_pci_oku32(bdf,0)==286331444 { ekran_cift_yaz("BGA 640x480 800x600 1024x768 1280x800 1920x1080"); }
+            eğer kem_pci_oku32(bdf,0)==286331444 { ekran_cift_yaz("BGA 640x480 800x600 1024x768 1280x800 1920x1080 2560x1440"); }
         } }
         ver tamam(doğru);
     }
@@ -231,6 +231,7 @@ işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -
     değilse eğer bm_esit(kip,"1024x768") { gen=1024; yuk=768; }
     değilse eğer bm_esit(kip,"1280x800") { gen=1280; yuk=800; }
     değilse eğer bm_esit(kip,"1920x1080") { gen=1920; yuk=1080; }
+    değilse eğer bm_esit(kip,"2560x1440") { gen=2560; yuk=1440; }
     değilse { ver hata("ekran kipi desteklenmiyor"); }
     eğer ke.e.gen==gen ve ke.e.yuk==yuk { ver tamam(doğru); }
     eşleş konsol_yeni((gen-16)/ke.f.genislik,(yuk-16)/ke.f.yukseklik,KE_ON,KE_ARKA olarak tam32) {
