@@ -400,6 +400,22 @@ Bazı araçlar görev çubuğundan veya kısayoldan açılır.
 Grafik oturumu kapatmak için terminalde veya seri kabukta
 `masaustu kapat` yaz. Alt+F4 yalnız etkin pencereyi kapatır.
 
+### Kısa yardım
+
+USB imajında Dosyalar ile `/diskler/usb0p2/veri` dizinine gir.
+`yardim.txt` dosyasını seçip Enter'a bas. Düzenle şu özeti açar.
+Ağdan açtıysan dosya `/mnt/agram/KEMGU/YARDIM.TXT` yolundadır.
+
+<!-- kısa yardım -->
+- Alt+F1 ile menüyü aç.
+- Oklarla seç, Enter ile başlat.
+- Alt+Tab ile pencere değiştir.
+- Ctrl+S ile belgeyi kaydet.
+- Alt+F4 ile pencereyi kapat.
+- Super+F1 ile yardımı aç.
+- Kabukta yardim yaz.
+<!-- yardım sonu -->
+
 ### Notlar
 
 Kısa metinleri kaydederken hedef dizine dikkat et. Oturumu kapatmadan

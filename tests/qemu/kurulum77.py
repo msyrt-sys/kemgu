@@ -16,6 +16,7 @@ from dalga36_pty_qemu import qemu_pty, uefi_komutu, SeriKosucu
 from qemu_arm import komut, qemu_ac
 from surec_elf import derle as elf
 from surec_imaj import usb_hazirla
+from kisa_yardim import kisa_yardim
 
 
 def tarif(w, ad, beklenen):
@@ -51,11 +52,13 @@ def x86(w):
     derle(w, "kemgu")
     masa = w / "masaustu.elf"
     elf("build/kemgu", Path("test/kullanici/masaustu.kem"), masa)
-    usb = usb_hazirla(w, {"masaustu.elf": masa.read_bytes()}, masaustu=masa.read_bytes())
+    usb = usb_hazirla(w, {"masaustu.elf": masa.read_bytes()}, masaustu=masa.read_bytes(),
+                      dosyalar={"yardim.txt": kisa_yardim()})
     agac = w / "pxe"
     rd = w / "rd"
     (rd / "KEMGU").mkdir(parents=True)
     shutil.copyfile(masa, rd / "KEMGU/MASAUSTU.ELF")
+    (rd / "KEMGU/YARDIM.TXT").write_bytes(kisa_yardim())
     # Tek koşumluk imzalama malzemesi TFTP kökünün dışında kalır.
     with tempfile.TemporaryDirectory(dir=w) as td:
         anahtar = Path(td) / "deneme.key"

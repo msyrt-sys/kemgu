@@ -92,3 +92,12 @@ yalnız bölüm kapılarını ve ortak denetimleri kapsar.
   `make calistir_kilavuz` 35 girdiyle 78,5 sn içinde geçti.
   `test_secili TABAN=693c94cc` bayat sürücü haritası yüzünden tam takımı
   seçti, çalıştırma engellendi. Bağlantı denetimi geçti.
+
+## Ek 2 · İmajdaki yardım
+
+- Kısa liste USB veri bölümüne ve PXE RAM diskine kılavuzdan yazılıyor.
+  `make calistir_kilavuz` ile Dosyalar'da seçim ve Enter sonrası Düzenle
+  başlığı ile yedi satırın her birini PSF piksel kâhini doğruladı.
+  Tek açılışta tüm oturumlar ve yardım 73,6 sn. Bağlantı denetimi geçti.
+- `test_secili TABAN=a4d618c1` USB imaj betiği eşlenmediği için tam
+  takımı seçti. Sarmalayıcı bunu çalıştırmadan durdurdu.

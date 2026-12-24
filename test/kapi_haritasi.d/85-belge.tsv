@@ -8,3 +8,4 @@ tools/kapi/belge_baglari.py	calistir_belge_baglari
 docs/drivers/codex85_belgeler.tsv	calistir_belge_baglari
 tools/g6/masa_tam.py	calistir_gop_tam_hd
 tests/drivers/uart/ekran85.py	calistir_gop_tam_hd
+tests/qemu/kisa_yardim.py	calistir_kilavuz calistir_kurulum_qemu
