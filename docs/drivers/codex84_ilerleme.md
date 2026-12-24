@@ -114,3 +114,24 @@ sabit tıklama eski sürümde 305.208 → 305.528 ile kırmızı verdi.
 Yeni sürümde `dalga45-secim` 30,12 sn geçti. `dalga42-saglamlik`
 6.232 rastgele girişle 1.800,2 sn geçti. Başta ve sonda kalıcı bölge
 305.208 bayt, çekirdek heap 3.148.720 bayt, boş çerçeve 43.680.
+
+### A sonucu
+
+- 431 ayrı adın son bağımsız sonuçları `codex84_disarida.tsv` içinde.
+  132/132 `calistir_*` ve 285/299 `dalgaNN-*` yeşil. 13 kırmızı,
+  bir tarihsel kapı ölçülemedi. Yeşil ölçümlerin CPU toplamı 23.841,94 sn.
+  Bu toplam aynı alt kapıları tekrar çağıran şemsiyeleri de içeriyor.
+- `dalga41-bosta` 21.662,99 sn, `dalga48-dayanik` 84 tur ve
+  `dalga47-dayanik` 247 tur geçti. Altı saatlik etkin koşuda masaüstü
+  ve kabuk eğimi 0. Çekirdek canlı belleği 113 ve 185. turlarda yükselip
+  bir sonraki turda 2.510.544 bayta döndü. Eğim 75,4 bayt/saat.
+- `dalga43-yuk`, `dalga45-bellek` ve `dalga46-kabuk-dort-saat`
+  bellek düzeltmesinden önce başlatılmıştı. Üçüncü kâhin 75.932,2
+  bayt/saatle 50.000 sınırını yakaladı. Düzeltilmiş çekirdekle aynı
+  dört saat, 507 örnek, 76 kopyalama, 77 SSH ve 76 indirme sonrasında
+  çekirdek canlı belleği ve masaüstü kalıcı bölge eğimi 0.
+- `make test_secili TABAN=36287d06` rc 0, 538,13 sn. Seçici eşleşmeyen
+  yollar için tam takım istedi. Tek koşu kuralı nedeniyle alt make
+  çağrısında yalnız açık eşlemelerin birleşimi olan 28 hedef koştu.
+  Tam takım teslim öncesine ertelendi. Bölümün bağımsız kapıları ayrıca
+  çalıştırıldı. Son uzun tekrarın bitişine kadar kod değişmedi.

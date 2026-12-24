@@ -1,0 +1,432 @@
+hedef	sonuç	geçen_sn	cpu_sn	ölçüm	başlangıçtaki kök karşılığı
+calistir_blk_oku_test	yeşil	0.29	0.13	VirtIO blok okuma konak taklidi	Yok
+calistir_dalga25	yeşil	106.17	44.46	dalga25 · dalga25_kapi.sh gecmis	Yok
+calistir_dalga26_arm_acilis	yeşil	204.46	61.98	ARM QEMU süreç başlangıcından ilk seri kabuk istemine kadar geçen süre. · arm_acilis_suresi.py	Yok
+calistir_dalga26_arm_omur	yeşil	84.94	54.32	ARM EL0 ve FAT32 yaşam döngülerinde çerçeve ve canlı heap'i ölç. · arm_omur_kahin.py --is-yuku surec	Yok
+calistir_dalga26_arm_ramfb	yeşil	87.05	59.16	ARM virt RAMFB'yi PL011 çıktısı ve bağımsız PSF pikselleriyle ölç. · arm_ramfb_kahin.py	Yok
+calistir_dalga26_arm_usb	yeşil	78.32	51.12	ARM virt üzerinde gerçek PCI BAR, HID raporu ve USB BOT sektörünü ölç. · arm_usb_kahin.py	Yok
+calistir_dalga26_karisik	yeşil	46.61	14.67	karisik · dalga26_omur.sh --karisik-saniye 25	Yok
+calistir_dalga26_pc	yeşil	295.94	191.87	pc · SUREC_KAHIN=pc_cpu_matris bm_x86_surec_harness.sh	Yok
+calistir_dalga26_profil	yeşil	104.64	60.20	profil · dalga26_profil.sh x86, dalga26_profil.sh arm	Yok
+calistir_dalga26_uygulama	yeşil	18.26	9.03	uygulama · dalga26_uygulama.sh dosyalar	Yok
+calistir_dalga27_acilis	yeşil	203.69	70.03	acilis · dalga27_acilis.sh	Yok
+calistir_dalga27_acilis_ekran	yeşil	105.09	48.33	acilis ekran · dalga27_x86.sh acilis-ekran	Yok
+calistir_dalga27_arm_ag	yeşil	131.44	62.93	ARM PL011 kabuğundaki ping ve indir için yerel ICMP, HTTP ve FAT kâhini. · dalga27_arm_ag_kahin.py	Yok
+calistir_dalga27_arm_fat32	yeşil	54.59	53.96	ARM virtio-blk yazma, QMP flush ve host FAT32 baytları. · arm_fat_kahin.py	Yok
+calistir_dalga27_arm_nvme	yeşil	80.92	48.20	ARM virt + gerçek QEMU NVMe PCI/DMA bağımsız disk kâhini. · arm_nvme_kahin.py	Yok
+calistir_dalga27_istatistik	yeşil	10.97	6.45	istatistik · dalga27_x86.sh istatistik	Yok
+calistir_dalga27_kabuk	yeşil	14.26	8.47	kabuk · dalga27_x86.sh ikame	Yok
+calistir_dalga27_sohbet	yeşil	25.90	14.54	sohbet · dalga27_x86.sh sohbet	Yok
+calistir_dalga27_tcp32	yeşil	12.27	5.99	tcp32 · dalga27_x86.sh tcp32	Yok
+calistir_dalga28_arm_acilis	yeşil	52.23	48.57	ARM kabuğu için konuk sayaç profili ve konak ilk istem süresi. · dalga28_arm_acilis_kahin.py --azami-konuk-ms 40	Yok
+calistir_dalga28_arm_ext2	yeşil	88.12	53.59	ARM virtio-blk ext2 bağını ve sembolik hedefleri bağımsız diskle doğrular. · dalga28_arm_ext2_kahin.py	Yok
+calistir_dalga28_arm_izleme	yeşil	97.09	55.09	ARM top tablosunu ve virtio/lo sayaçlarını seri konsol ve pcap ile doğrula. · dalga28_arm_izleme_kahin.py	Yok
+calistir_dalga28_arsiv	yeşil	15.36	6.82	arsiv · dalga28_kabuk.sh arsiv	Yok
+calistir_dalga28_betik	yeşil	14.12	6.96	betik · dalga28_kabuk.sh betik	Yok
+calistir_dalga28_daha	yeşil	12.65	7.55	daha · dalga28_kabuk.sh daha	Yok
+calistir_dalga28_ext2	yeşil	52.64	39.14	ext2 · dalga28_ext2.sh	Yok
+calistir_dalga28_ext2_dizin	yeşil	25.62	14.53	ext2 dizin · dalga28_ext2.sh dizin	Yok
+calistir_dalga28_ext2_dolu	yeşil	21.20	8.52	ext2 dolu · dalga28_ext2.sh dolu	Yok
+calistir_dalga28_ext2_fsck	yeşil	12.23	7.49	ext2 fsck · PYTHONPATH=tests/drivers/fs dalga28_kabuk.sh ext2_fsck	Yok
+calistir_dalga28_gzip	yeşil	23.21	10.50	gzip · dalga28_kabuk.sh gzip	Yok
+calistir_dalga28_gzip_yaz	yeşil	16.61	8.45	gzip yaz · dalga28_kabuk.sh gzip_yaz	Yok
+calistir_dalga28_kilavuz	yeşil	8.12	4.12	Kullanıcı kılavuzundaki her komut örneğini QEMU kapısının girdisiyle eşleştir. · dalga27_kilavuz.py	Yok
+calistir_dalga28_ortam	yeşil	18.23	8.61	ortam · dalga28_kabuk.sh ortam	Yok
+calistir_dalga28_qmp_akisi	yeşil	0.11	0.06	QMP bağlantısı sırasında olayların karşılama ve yanıttan ayrılması. · qmp_akisi_test.py	Yok
+calistir_dalga28_tablo	yeşil	17.67	9.22	tablo · dalga28_kabuk.sh tablo	Yok
+calistir_dalga28_targz	yeşil	20.90	8.57	targz · dalga28_kabuk.sh targz	Yok
+calistir_dalga29_alan	yeşil	87.22	42.36	alan · dalga29_x86.sh alan	Yok
+calistir_dalga29_arac	yeşil	37.36	14.03	arac · dalga29_arac.sh	Yok
+calistir_dalga29_arm_ag	yeşil	109.68	58.72	ARM bağlantı tablosunu yerel Ethernet eşi ve pcap ile doğrular. · dalga29_arm_ag_kahin.py	Yok
+calistir_dalga29_arm_dosya	yeşil	90.06	52.65	ARM ext2 yazma, gzip ve USTAR çıktılarını bağımsız konak araçlarıyla denetler. · dalga29_arm_dosya_kahin.py	Yok
+calistir_dalga29_bmp	yeşil	20.47	12.02	bmp · dogrula.sh bmp_test.kem, dalga29_x86.sh bmp	Yok
+calistir_dalga29_ciz	yeşil	12.07	7.62	ciz · dogrula.sh cizim_test.kem, dalga29_x86.sh ciz	Yok
+calistir_dalga29_dns6	yeşil	12.17	6.18	dns6 · dogrula.sh udp_dns_test.kem, dalga29_x86.sh dns6	Yok
+calistir_dalga29_durum	yeşil	18.43	9.34	durum · dogrula.sh durum_test.kem, dalga29_x86.sh durum	Yok
+calistir_dalga29_ext4	yeşil	18.07	9.16	ext4 · dogrula.sh ext4_extent_test.kem ext2_buyuk_test.kem, dalga29_x86.sh ext4	Yok
+calistir_dalga29_fare	yeşil	13.50	7.74	fare · dalga29_x86.sh fare	Yok
+calistir_dalga29_fark_ara	yeşil	26.15	11.90	fark ara · DALGA29_ARAC=fark dalga29_arac.sh	Yok
+calistir_dalga29_fark_r	yeşil	25.05	12.17	fark r · dalga29_x86.sh fark_r	Yok
+calistir_dalga29_grup	yeşil	22.16	10.89	grup · dogrula.sh kabuk_ikame_test.kem, dalga29_x86.sh grup	Yok
+calistir_dalga29_htree	yeşil	15.52	10.49	htree · dalga29_x86.sh htree	Yok
+calistir_dalga29_ipv6	yeşil	32.74	17.55	ipv6 · dogrula.sh http_test.kem ipv6_metin_test.kem ipv6_test.kem slaac_test.kem tasima6_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 5 test girdisi
+calistir_dalga29_kes_cevir	yeşil	22.50	10.88	kes cevir · DALGA29_ARAC=kes dalga29_arac.sh	Yok
+calistir_dalga29_kilavuz	yeşil	0.77	0.42	Kullanıcı kılavuzundaki her komut örneğini QEMU kapısının girdisiyle eşleştir. · dalga27_kilavuz.py	Yok
+calistir_dalga29_ses	yeşil	12.37	5.96	ses · dogrula.sh ac97_test.kem, dalga29_x86.sh ses	Yok
+calistir_dalga29_wav_cal	yeşil	19.62	12.69	wav cal · dogrula.sh wav_test.kem, dalga29_x86.sh wav_cal	Yok
+calistir_dalga30_arm6	yeşil	133.08	57.20	ARM virtio-net üzerinde bağımsız IPv6 Ethernet eşi ve pcap kâhini. · dalga30_arm6_kahin.py	Yok
+calistir_dalga30_armmedya	yeşil	87.74	54.87	ARM RAMFB pikselleri ve virtio-sound WAV kaydı için bağımsız kâhin. · dalga30_armmedya_kahin.py	Yok
+calistir_dalga30_x86	yeşil	35.17	17.63	x86 · dalga30_x86.sh dhcp	Yok
+calistir_dalga31_arm	yeşil	48.98	47.58	ARM PL011/RAMFB konsolları, ISO/ZIP ve yerel DHCP/DNS tel kâhini. · dalga31_arm_parite_kahin.py	Yok
+calistir_dalga31_x86	yeşil	40.51	16.68	x86_64 varsayılan kullanıcı senaryosu	Yok
+calistir_dalga32_arm	yeşil	144.14	65.79	ARM RAMFB PNG, seri yılan oyunu ve dosya izinlerini gerçek konukta ölç. · dalga32_arm_medya_kahin.py	Yok
+calistir_dalga32_x86	yeşil	23.88	10.70	x86 · dalga32_x86.sh ext3	Yok
+calistir_dalga33_arm	yeşil	96.95	70.73	ARM 9P konak verisini ve EL0 bekle_coklu zamanını gerçek QEMU'da ölçer. · dalga33_arm_io_kahin.py	Yok
+calistir_dalga33_x86	yeşil	44.44	19.48	x86 · dalga33_x86.sh 9p	Yok
+calistir_dalga34_arm	yeşil	88.52	62.76	ARM yerel HTTP isteği, gzip, aralık ve FAT32 kâhini. · dalga34_arm_http_kahin.py	Yok
+calistir_dalga34_x86	yeşil	56.15	21.15	x86 · dalga34_x86.sh gzip	Yok
+calistir_dalga35_ag_boru	yeşil	92.02	18.47	ag boru · dalga26_omur.sh --kip tcp --adet 60 --tur-butcesi 1024, dalga26_omur.sh --kip boru --adet 1000 --tur-butcesi 1024	Yok
+calistir_dalga35_arm_omur	yeşil	133.32	95.56	256 MiB ARM konuğunda aynı EL0 sürecinin 1000 FAT32 turunu ölç. · dalga35_arm_omur_kahin.py	Yok
+calistir_dalga35_arm_parite	yeşil	80.14	55.67	ARM seri kabuğunu ZIP, ext2, GNU find ve yerel DNS/TCP ile doğrular. · dalga35_arm_parite_kahin.py	Yok
+calistir_dalga35_bag	yeşil	67.25	47.18	bag · dalga35_x86.sh bag	Yok
+calistir_dalga35_bul	yeşil	28.42	14.41	bul · dalga35_x86.sh bul	Yok
+calistir_dalga35_dns	yeşil	24.26	12.55	dns · dalga35_x86.sh dns	Yok
+calistir_dalga35_duzenle	yeşil	15.37	8.62	duzenle · dalga35_x86.sh duzenle	Yok
+calistir_dalga35_gezgin	yeşil	41.89	20.00	gezgin · dalga35_x86.sh gezgin	Yok
+calistir_dalga35_http	yeşil	43.11	24.35	http · dalga35_x86.sh http	Yok
+calistir_dalga35_is	yeşil	29.95	13.60	is · dalga35_x86.sh is	Yok
+calistir_dalga35_izle	yeşil	39.94	20.14	izle · dalga35_x86.sh izle	Yok
+calistir_dalga35_lfn	yeşil	20.24	9.63	lfn · dogrula.sh fat32_lfn_test.kem, dalga35_x86.sh lfn	Yok
+calistir_dalga35_omur	yeşil	123.35	85.83	omur · dalga26_omur.sh --kip dosya --adet 1000 --tur-butcesi 4096	Yok
+calistir_dalga35_resim	yeşil	27.11	14.75	resim · dalga35_x86.sh resim	Yok
+calistir_dalga35_tab	yeşil	18.38	9.05	tab · dalga35_x86.sh tab	Yok
+calistir_dalga35_zip	yeşil	21.37	10.02	zip · dalga35_x86.sh zip	Yok
+calistir_dalga36_ag_acilis	yeşil	115.81	41.33	ag acilis · dalga36_ag_acilis_harness.sh	Yok
+calistir_dalga36_arm	yeşil	139.35	137.75	ARM64 eğri vektörleri, VT, şifreleme, SHA ve rastgelelik	Yok
+calistir_dalga36_dhcp	yeşil	47.91	24.05	dhcp · dalga36_intel_harness.sh dhcp, dalga24_kabuk_harness.sh dhcp_kira	calistir_dhcp_kira yalnız kira alt deneyi, Intel deneyi farklı
+calistir_dalga36_donanim	yeşil	16.18	10.39	donanim · dalga36_donanim_harness.sh	Yok
+calistir_dalga36_donanim_paket	yeşil	42.76	24.97	Gerçek donanım kılavuzundaki komutları aynı taşıma ile QEMU'da çalıştır. · dalga36_donanim_paket.py	Yok
+calistir_dalga36_egri	yeşil	105.86	59.06	NIST ve RFC sonuçlarını KEMGU hesaplarından bağımsız doğrula. · dalga36_kripto_kahin.py --egri25519	Yok
+calistir_dalga36_egri_arm	yeşil	109.84	58.49	NIST ve RFC sonuçlarını KEMGU hesaplarından bağımsız doğrula. · dalga36_kripto_kahin.py --egri25519 --uzun --mimari arm64	Yok
+calistir_dalga36_fare	yeşil	65.48	35.25	fare · dogrula.sh vt_test.kem, dalga36_terminal_harness.sh dalga36_fare_kahin	Yok
+calistir_dalga36_guc	yeşil	88.82	47.84	guc · dalga36_guc_harness.sh	Yok
+calistir_dalga36_intel	yeşil	34.98	17.38	intel · dalga36_intel_harness.sh	Yok
+calistir_dalga36_kripto	yeşil	1.24	0.53	NIST ve RFC sonuçlarını KEMGU hesaplarından bağımsız doğrula. · dalga36_kripto_kahin.py	Yok
+calistir_dalga36_masaustu_donanim	yeşil	50.28	31.48	Dört vCPU'lu UEFI konuğunda ağdan açılıştan yeniden başlatmaya seri döngü. · dalga36_masaustu_donanim.py	Yok
+calistir_dalga36_pty	yeşil	11.74	7.08	pty · dalga36_pty_harness.sh	Yok
+calistir_dalga36_rastgele	yeşil	3.43	1.81	RDRAND bulunan/bulunmayan iki QEMU konuğunda üreticiyi doğrula. · dalga36_rastgele_kahin.py	Yok
+calistir_dalga36_rndis	yeşil	63.41	32.62	usb-net RNDIS yapılandırmasıyla DHCP ve ICMP'yi gerçek xHCI üzerinden ölç. · dogrula.sh cdc_ncm_test.kem cdc_ecm_test.kem, dalga36_rndis_qemu.py	Yok
+calistir_dalga36_seri	yeşil	32.68	17.49	seri · dalga36_seri_harness.sh	Yok
+calistir_dalga36_seri_birim	yeşil	0.17	0.11	seri birim · dogrula.sh seri_tus_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+calistir_dalga36_seri_dosya	yeşil	13.03	5.88	UEFI konuğundan seri PTY ile CRC32 denetimli dosya alınmasını ölç. · dalga36_seri_dosya_qemu.py	Yok
+calistir_dalga36_sha512	yeşil	6.10	2.57	NIST ve RFC sonuçlarını KEMGU hesaplarından bağımsız doğrula. · dalga36_kripto_kahin.py --sha512-hkdf	Yok
+calistir_dalga36_ssh	yeşil	24.23	11.79	QEMU kullanıcı ELF'ini yalnız loopback'teki SSH anahtar değişimiyle karşılaştır. · dogrula.sh ssh_kex_test.kem, dalga36_ssh_qemu.py	Yok
+calistir_dalga36_terminal	yeşil	47.83	35.33	terminal · dogrula.sh konsol_test.kem, dalga36_terminal_harness.sh dalga36_terminal_kahin	Yok
+calistir_dalga36_tus	yeşil	57.78	39.87	tus · dalga36_terminal_harness.sh dalga36_tus_kahin	Yok
+calistir_dalga36_vt	yeşil	1.02	0.54	Kayıtlı tam ekran baytlarını KEMGU ve yerel tmux ızgaralarında karşılaştır. · dogrula.sh vt_test.kem ekran_vt_test.kem vt_test.kem, dalga36_vt_kahin.py te	Yok
+calistir_dalga37_canli	yeşil	64.15	19.08	Yerel Paramiko sahte kabuğuna PTY/exec/env/veri/EOF ile bağlan. · dogrula.sh ssh_kanal_test.kem, dalga37_kanal_qemu.py --canli	Yok
+calistir_dalga37_kanal	yeşil	43.17	19.18	Yerel Paramiko sahte kabuğuna PTY/exec/env/veri/EOF ile bağlan. · dogrula.sh ssh_kanal_test.kem, dalga37_kanal_qemu.py	Yok
+calistir_dalga37_kex	yeşil	22.02	12.74	KEMGU SSH'i 127.0.0.1'e bağlı Paramiko kâhiniyle doğrula. · dogrula.sh ssh_kdf_test.kem, dalga37_ssh_qemu.py	Yok
+calistir_dalga37_kimlik	yeşil	36.77	20.40	Yankısız parola ve OpenSSH biçimli Ed25519 kullanıcı anahtarını gerçek QEMU'da sına. · dogrula.sh ssh_anahtar_test.kem, dalga37_kimlik_qemu.py	Yok
+calistir_dalga37_konak	yeşil	24.30	13.78	İki farklı yerel anahtarla SSH known_hosts onayını QEMU'da doğrula. · dogrula.sh ssh_konak_test.kem, dalga37_konak_qemu.py	Yok
+calistir_dalga37_kripto	yeşil	13.29	7.58	NIST ve RFC sonuçlarını KEMGU hesaplarından bağımsız doğrula. · dalga36_kripto_kahin.py --siki && dalga36_kripto_kahin.py --siki --sha512-hkdf &	Yok
+calistir_dalga37_masaustu	yeşil	58.13	36.01	KEMGU SSH terminalini yerel OpenSSH ForceCommand kâhinine karşı sına. · dalga37_openssh_qemu.py --masaustu	Yok
+calistir_dalga37_p256	yeşil	95.58	87.18	OpenSSH'nin P-256 anahtar değişimi ve ECDSA sunucu anahtarı kâhini. · dalga37_p256_qemu.py && dalga37_arm_qemu.py --p256	Yok
+calistir_dalga37_p256_vektor	yeşil	3.01	2.10	Sabit ve tohumlu P-256 noktaları, ortak sır ve ECDSA için OpenSSL tabanlı kâhin. · dalga37_p256_vektor.py	Yok
+calistir_dalga37_sftp	yeşil	57.15	28.23	SFTP v3'ü yalnız loopback'teki Paramiko sunucusu ve x86 QEMU ile sına. · dogrula.sh ssh_sftp_test.kem, dalga37_sftp_qemu.py	Yok
+calistir_dalga37_sftp_olcum	yeşil	134.55	101.69	SFTP v3'ü yalnız loopback'teki Paramiko sunucusu ve x86 QEMU ile sına. · dalga37_sftp_qemu.py --olcum && dalga37_arm_olcum_qemu.py	Yok
+calistir_dalga37_sifre	yeşil	44.58	25.92	QEMU kullanıcı ELF'ini yalnız loopback'teki SSH anahtar değişimiyle karşılaştır. · dogrula.sh ssh_sifre_test.kem, dalga36_ssh_qemu.py --sifre chacha20-poly1305@openssh.com && tes	Yok
+calistir_dalga37_sil	yeşil	19.16	10.73	Oturum kapanırken aynı fiziksel anahtar tamponlarının sıfırlandığını ölç. · dogrula.sh ssh_sifre_test.kem, dalga37_sil_qemu.py	Yok
+calistir_dalga37_spark	yeşil	32.52	16.95	Spark kılavuzundaki KEMGU açık anahtar kurulumunu yerel OpenSSH ile sına. · dalga37_spark_qemu.py	Yok
+calistir_dalga37_ssh_arm	yeşil	122.41	85.95	ARM64 QEMU üzerinde ortak SSH aktarımını iki yerel sunucuyla sına. · dalga37_arm_qemu.py && dalga37_arm_pty_qemu.py	Yok
+calistir_dalga37_tani	yeşil	31.91	16.29	SSH komutunda Türkçe bağlantı tanılarını ve çıkış kodlarını doğrula. · dalga37_tani_qemu.py	Yok
+calistir_dalga37_tasima	yeşil	0.57	0.24	tasima · dogrula.sh ssh_kex_test.kem ssh_tasima_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 2 test girdisi
+calistir_dalga37_terminal	yeşil	32.97	14.83	KEMGU SSH terminalini yerel OpenSSH ForceCommand kâhinine karşı sına. · dalga37_openssh_qemu.py	Yok
+calistir_dalga37_yeniden	yeşil	33.77	17.18	Kopma halinde anahtarı tekrar okumadan tek SSH oturumu açıldığını sına. · dalga37_yeniden_qemu.py	Yok
+calistir_dalga37_yon	yeşil	44.84	27.88	Yalnız yerel TCP soketleriyle SSH direct-tcpip gidiş dönüşü. · dalga37_yon_qemu.py	Yok
+calistir_duzenle_pano	yeşil	0.32	0.14	duzenle pano · duzenle_pano_harness.sh	Yok
+calistir_ext2_buyuk	yeşil	6.29	1.53	Tek ve çift dolaylı blok okumasını debugfs çıktısının SHA-256'sıyla sınar. · ext2_buyuk_kahin.py	Yok
+calistir_ext2_meta	yeşil	4.81	1.01	mke2fs imajını ext2 okuyucusuna karşı ölçer. · ext2_meta_kahin.py	Yok
+calistir_ext2_vfs	yeşil	36.43	12.49	ext2 vfs · dalga27_x86.sh ext2	Yok
+calistir_mmio_mock_test	yeşil	0.67	0.18	Konakta MMIO kayıt taklidi	Yok
+calistir_tcp_kayip_pcap	yeşil	145.84	15.22	TCP kaybını pcap üstünden bağımsız yeniden sayma	Yok
+calistir_tcp_sack	yeşil	63.75	35.68	64 MiB TCP aktarımında SACK açık ve kapalı, bırakılan kesitin pcap tekrarı	Yok
+dalga39-arm-https-qemu	yeşil	65.77	54.46	ARM seri kabuğunun indir komutunu geri döngüdeki HTTPS ile doğrula. · dalga39_arm_https_qemu.py	Yok
+dalga39-der-x509	yeşil	1.23	0.71	Yerel OpenSSL sertifikaları ve tohumlu DER/X.509 ayrıştırma kapısı. · dalga39_x509_kahin.py	Yok
+dalga39-derleyiciler	yeşil	0.18	0.05	Derleyici ikililerinin hazır olması	Yok
+dalga39-gcm	yeşil	0.57	0.27	SP 800-38D ve konak AESGCM sonuçlarını iki KEMGU derleyicisine ver. · dalga39_gcm_kahin.py	Yok
+dalga39-guven-qemu	yeşil	17.15	8.84	guven qemu · dalga39_guven_qemu.py	Yok
+dalga39-https-olcum	yeşil	117.29	114.32	x86_64 ve ARM64 HTTPS süre ve bellek ölçümü	Yok
+dalga39-https-qemu	yeşil	81.42	50.21	Gerçek x86 QEMU HTTP+TLS istemcisi ve yerel Python HTTPS kâhini. · dalga39_https_qemu.py	Yok
+dalga39-keyupdate-qemu	yeşil	17.18	10.48	TLS KeyUpdate isteği, şifreli yanıt ve close_notify için gerçek QEMU kapısı. · dalga39_tls_keyupdate_qemu.py	Yok
+dalga39-kripto-qemu	yeşil	63.05	61.10	x86_64 ve ARM64 QEMU konuk vektör doğrulaması	Yok
+dalga39-ocsp	yeşil	1.28	0.54	Python/OpenSSL DER yanıtlarıyla OCSP kodu ve sertifika durumu kapısı. · dalga39_ocsp_kahin.py	Yok
+dalga39-ocsp-qemu	yeşil	28.48	13.40	Yerel OpenSSL ve gerçek x86 QEMU ile TLS 1.3 el sıkışması ve kayıtları. · dalga39_tls_qemu.py --ocsp	Yok
+dalga39-pem	yeşil	1.70	0.66	Yerel CA paketi ve hatalı PEM çerçeveleri için iki derleyici kapısı. · dalga39_pem_kahin.py	Yok
+dalga39-psk-qemu	yeşil	102.28	94.60	Gerçek x86 QEMU HTTP+TLS istemcisi ve yerel Python HTTPS kâhini. · dalga39_https_qemu.py --psk && dalga39_arm_https_qemu.py --psk	Yok
+dalga39-rsa	yeşil	2.79	1.34	Python büyük tamsayı ve OpenSSL RSA doğrulama kâhini. · dalga39_rsa_kahin.py	Yok
+dalga39-sha384-p256	yeşil	1.67	1.45	SHA-384 karması ve P-256 ECDSA için OpenSSL tabanlı kâhin. · dalga39_sha384_p256_kahin.py	Yok
+dalga39-tls-negatif-qemu	yeşil	18.31	11.47	TLS 1.3 uyarıları ve HelloRetryRequest'i gerçek QEMU TCP bağlantısında sınar. · dalga39_tls_negatif_qemu.py	Yok
+dalga39-tls-p256-qemu	yeşil	69.14	66.56	Yerel OpenSSL ve gerçek x86 QEMU ile TLS 1.3 el sıkışması ve kayıtları. · dalga39_tls_qemu.py --p256 && dalga39_arm_https_qemu.py --p256	Yok
+dalga39-tls-qemu	yeşil	15.38	11.00	Yerel OpenSSL ve gerçek x86 QEMU ile TLS 1.3 el sıkışması ve kayıtları. · dalga39_tls_qemu.py	Yok
+dalga39-zincir	yeşil	2.03	1.64	RSA, P-256 ve Ed25519 zincirleri için geçerli ve geçersiz OpenSSL örnekleri. · dalga39_zincir_kahin.py	Yok
+dalga41-ab	yeşil	73.35	61.67	Yerel HTTPS ve B yuvası deneme sayacı, üç başarısız açılıştan sonra A	Yok
+dalga41-ag-kur	kırmızı	21.50	11.98	Masaüstü imajını ağdan aç ve USB olmadan iç diske kur. · dalga41_ag_kur_qemu.py	Yok
+dalga41-ayar-duzenle	yeşil	21.06	11.37	Boş NVMe'ye konuk kurulumu, bağımsız GPT/FAT kâhini ve USB'siz açılış. · dogrula.sh ayarlar_test.kem, dalga41_kur_qemu.py --ayar-duzenle	Yok
+dalga41-ayarlar	yeşil	17.76	9.87	Boş NVMe'ye konuk kurulumu, bağımsız GPT/FAT kâhini ve USB'siz açılış. · dogrula.sh ayarlar_test.kem, dalga41_kur_qemu.py --ayarlar	Yok
+dalga41-bosta	yeşil	21662.99	256.10	Altı saat boşta, çerçeve ve heap örnekleri	Yok
+dalga41-durum	yeşil	80.50	35.26	Boş NVMe'ye konuk kurulumu, bağımsız GPT/FAT kâhini ve USB'siz açılış. · dalga41_kur_qemu.py --durum 32	Yok
+dalga41-ek-kapilari	kırmızı	24.57	9.99	Ağdan kurulum, güncelleme kanalı, şifreli kurulum, yedek ve diğer alt kapılar	Yok
+dalga41-guc-kes	yeşil	571.92	1104.80	100 tohumda sanal yazma kesintisi ve disk tutarlılığı	Yok
+dalga41-guncelle	yeşil	62.54	47.65	Yerel HTTPS paket reddi ve B yuvasının sağlıklı açılışı	Yok
+dalga41-kalici	yeşil	40.95	20.77	NVMe ve SATA üzerinde yeniden açma sonrası veri	Yok
+dalga41-kanal	yeşil	20.27	12.84	Yerel güncelleme kanalı, sürüm, imza ve disk eşitliği	Yok
+dalga41-kapanis	yeşil	25.04	14.81	Boş NVMe'ye konuk kurulumu, bağımsız GPT/FAT kâhini ve USB'siz açılış. · dalga41_kur_qemu.py --kapanis	Yok
+dalga41-kur	kırmızı	17.55	8.46	Boş NVMe'ye konuk kurulumu, bağımsız GPT/FAT kâhini ve USB'siz açılış. · dalga41_kur_qemu.py	Yok
+dalga41-kur-saglamlik	kırmızı	130.21	8.42	Boş NVMe'ye konuk kurulumu, bağımsız GPT/FAT kâhini ve USB'siz açılış. · dalga41_kur_qemu.py --saglamlik	Yok
+dalga41-oturum	yeşil	52.50	34.71	Ayar birim testi, konsol ve masaüstü oturumları	Yok
+dalga41-paket	yeşil	1.52	0.92	Bağımsız Ed25519 ve SHA-256 kâhini ile imzalı bölüm paketi denetimi. · dogrula.sh guncelleme_test.kem, dalga41_paket_kahin.py	Yok
+dalga41-sifreli-kur	kırmızı	190.38	14.81	Kurulu veri bölümünün şifreli baytlarını konak AEAD uygulamasıyla doğrula. · dalga41_sifreli_kur_qemu.py	Yok
+dalga41-uzun	yeşil	2914.19	2108.33	10.000 kabuk komutu, SSH, HTTPS ve disk okuma	Yok
+dalga41-yayinci-esp	kırmızı	11.42	6.93	Boş NVMe'ye konuk kurulumu, bağımsız GPT/FAT kâhini ve USB'siz açılış. · dalga41_kur_qemu.py --yayinci-esp	Yok
+dalga41-yedek	yeşil	31.04	19.76	Kurulu sistemin USB ZIP yedeğini konak okuyucusu ve yeniden açılışla denetle. · dalga41_yedek_qemu.py	Yok
+dalga42-acilis	yeşil	260.69	69.41	acilis · dalga42_masaustu_harness.sh acilis	Yok
+dalga42-arm	yeşil	52.88	49.82	ARM64 RAMFB ve virtio tablet ile masaüstü oturumunu sına. · w=dalga42_arm_kahin.py --ornek	Yok
+dalga42-belgeler	yeşil	88.87	36.48	belgeler · dalga42_masaustu_harness.sh belgeler	Yok
+dalga42-bildirim	yeşil	28.00	12.77	bildirim · dalga42_masaustu_harness.sh bildirim	Yok
+dalga42-cizim	yeşil	49.69	25.85	cizim · dalga42_masaustu_harness.sh cizim	Yok
+dalga42-cubuk	yeşil	43.84	27.81	cubuk · dalga42_masaustu_harness.sh cubuk	Yok
+dalga42-dose	yeşil	44.08	24.86	dose · dalga42_masaustu_harness.sh dose	Yok
+dalga42-dosyalar	yeşil	45.87	30.73	dosyalar · dalga42_masaustu_harness.sh dosyalar	Yok
+dalga42-duvar	yeşil	27.95	17.73	duvar · dalga42_masaustu_harness.sh duvar	Yok
+dalga42-ekran-goruntusu	yeşil	21.75	10.87	ekran goruntusu · dalga42_masaustu_harness.sh ekran-goruntusu	Yok
+dalga42-erisim	yeşil	11.85	7.79	erisim · dalga42_masaustu_harness.sh erisim	Yok
+dalga42-guncel-bildirim	yeşil	79.29	59.43	Güncelleme bildirimi pikselleri ve B yuvası kalıcılığı	Yok
+dalga42-imaj	yeşil	2.52	1.25	imaj · UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI= UEFI_DERLEYICI= UEFI_KAYNAK=kem_os_x86_kabuk.kem bm_x86_uefi_harness.sh, for arac in ma	Yok
+dalga42-islemler	yeşil	13.33	7.32	islemler · dalga42_masaustu_harness.sh islemler	Yok
+dalga42-kapilari	yeşil	260.08	171.87	Dalga 42 masaüstü alt kapıları	Yok
+dalga42-kilavuz	yeşil	15.43	9.67	kilavuz · dalga42_masaustu_harness.sh kilavuz	Yok
+dalga42-menu	yeşil	13.08	7.76	menu · dalga42_masaustu_harness.sh menu	Yok
+dalga42-odak	yeşil	11.22	7.69	odak · dalga42_masaustu_harness.sh odak	Yok
+dalga42-pano	yeşil	13.40	8.56	pano · dalga42_masaustu_harness.sh pano	Yok
+dalga42-saglamlik	yeşil	1830.66	275.80	saglamlik · dalga42_masaustu_harness.sh saglamlik	Yok
+dalga42-ssh	yeşil	37.64	26.72	KEMGU SSH terminalini yerel OpenSSH ForceCommand kâhinine karşı sına. · dalga37_openssh_qemu.py --genis --ornek	Yok
+dalga42-surukle	yeşil	12.02	9.51	surukle · dalga42_masaustu_harness.sh surukle	Yok
+dalga42-takvim	yeşil	9.90	9.33	takvim · dalga42_masaustu_harness.sh takvim	Yok
+dalga42-uygulamalar	yeşil	10.09	8.85	uygulamalar · dalga42_masaustu_harness.sh uygulamalar	Yok
+dalga43-arama	yeşil	14.49	12.79	arama · dalga43_masaustu.sh arama	Yok
+dalga43-arm	yeşil	47.99	45.10	arm · dalga43_arm.sh	Yok
+dalga43-ayarlar	yeşil	125.81	58.67	ayarlar · dalga43_masaustu.sh ayarlar	Yok
+dalga43-baski	yeşil	174.51	73.81	baski · dalga43_surec.sh baski	Yok
+dalga43-bildirim	yeşil	103.97	42.74	bildirim · dalga42_masaustu_harness.sh bildirim-gecmisi	Yok
+dalga43-cokme	yeşil	220.90	149.31	cokme · DALGA43_TEKRAR=100 dalga43_surec.sh cokme	Yok
+dalga43-cop	yeşil	63.47	46.08	cop · dalga43_masaustu.sh cop	Yok
+dalga43-envanter	kırmızı	0.22	0.09	Dalga 43 için dondurulmuş kapsam ve kapı listesi	Yok
+dalga43-etki-olcum	yeşil	109.16	67.05	Sekiz pencereyi aynı QMP izinde, gölge kapalı ve açık ölç. · w=dalga43_etki_olcum.py	Yok
+dalga43-etkiler	yeşil	22.26	14.07	etkiler · dalga43_masaustu.sh etkiler	Yok
+dalga43-galeri	yeşil	14.22	8.10	galeri · dalga43_masaustu.sh galeri	Yok
+dalga43-gop	yeşil	57.24	35.82	gop · dalga43_masaustu.sh gop	Yok
+dalga43-gorev	yeşil	100.93	70.64	gorev · dalga43_masaustu.sh gorev	Yok
+dalga43-kapilari	kırmızı	0.50	0.09	kapilari · dalga43_arm.sh	Yok
+dalga43-kilavuz	yeşil	504.25	442.50	Kullanıcı kılavuzundaki her komut örneğini QEMU kapısının girdisiyle eşleştir. · dalga27_kilavuz.py	Yok
+dalga43-kilit	yeşil	55.87	15.76	kilit · dalga43_masaustu.sh kilit	Yok
+dalga43-kisayol	yeşil	20.26	13.45	kisayol · dalga43_masaustu.sh kisayol	Yok
+dalga43-oturum	yeşil	33.07	19.67	oturum · dalga43_masaustu.sh oturum	Yok
+dalga43-profil	yeşil	27.85	17.52	profil · dalga42_masaustu_harness.sh cizim --profil kapali, dalga42_masaustu_harness.sh cizim --profil acik	Yok
+dalga43-tarayici	yeşil	84.86	60.32	tarayici · dalga43_masaustu.sh tarayici	Yok
+dalga43-yuk	yeşil	14445.08	870.99	4 saat terminal ve pencere yükü, 300 sn örnekleme, 30 sn bekleme	Yok
+dalga44-ag-bag	yeşil	335.49	174.65	ag bag · dalga44_bag.sh	Yok
+dalga44-cift-disk	kırmızı	9.76	15.13	cift disk · dalga44_donanim.sh cift	Yok
+dalga44-donanim	yeşil	103.24	83.93	donanim · dalga44_donanim.sh	Yok
+dalga44-e1000e	yeşil	74.60	62.19	e1000e · dalga44_intel.sh e1000e	Yok
+dalga44-ekran	yeşil	92.98	68.60	ekran · dalga44_donanim.sh ekran	Yok
+dalga44-envanter	kırmızı	0.23	0.07	Dalga 44 için dondurulmuş kapsam ve kapı listesi	Yok
+dalga44-guc	yeşil	59.04	68.46	guc · dalga44_guc.sh	Yok
+dalga44-hda	yeşil	34.73	18.26	hda · dalga44_hda.sh	Yok
+dalga44-igb	yeşil	26.51	27.67	igb · dalga44_intel.sh igb	Yok
+dalga44-intel-onkosul	yeşil	0.07	0.02	Intel ağ aygıtı deneyi için derleme önkoşulları	Yok
+dalga44-kayit	yeşil	20.78	10.22	kayit · dalga44_hda.sh kayit	Yok
+dalga44-kilavuz	yeşil	1.12	0.40	Kullanıcı kılavuzundaki her komut örneğini QEMU kapısının girdisiyle eşleştir. · dalga27_kilavuz.py	Yok
+dalga44-masa-ses	yeşil	39.52	22.85	masa ses · dalga44_masa_ses.sh	Yok
+dalga44-pci	yeşil	28.11	41.56	pci · dalga44_donanim.sh pci	Yok
+dalga44-pcm	yeşil	51.92	36.33	pcm · dalga44_hda.sh pcm	Yok
+dalga44-pil	yeşil	20.07	25.86	pil · dalga44_donanim.sh pil	Yok
+dalga44-psci	yeşil	65.32	64.20	psci · dalga44_psci.sh	Yok
+dalga44-rtl8139	yeşil	23.75	27.52	rtl8139 · dalga44_intel.sh rtl8139	Yok
+dalga44-takim-kaydi	ölçülemez	0.11	0.03	İki eski tam takım günlüğündeki sonuç ve çıkış kodları	Yok
+dalga44-usb	yeşil	76.21	105.51	Sıcak takma, FAT temizliği, eski bağ ve çıkarma sayacı	Yok
+dalga44-uyku	yeşil	30.44	42.51	S3 askı, uyanış, pencere yerleri, DHCP ve USB	Yok
+dalga44-yeniden	yeşil	32.50	44.76	Güç menüsü, QMP RESET ve ikinci kabuk	Yok
+dalga44-zaman	yeşil	14.67	17.20	zaman · dalga44_zaman.sh	Yok
+dalga45-arayuz	yeşil	12.00	10.69	arayuz · dalga43_masaustu.sh arayuz	Yok
+dalga45-arm	yeşil	45.69	45.17	ARM64 RAMFB normal ve gri Türkçe glifler, Q/F klavye ve yeniden açılış	Yok
+dalga45-bellek	yeşil	14446.55	880.72	4 saat masaüstü yükü ve bellek	Yok
+dalga45-bellek-kisa	yeşil	275.38	110.97	155 sn masaüstü yükü ve bellek	Yok
+dalga45-bilimsel-hesap	yeşil	54.49	29.18	bilimsel hesap · dogrula.sh hesap_bilimsel_test.kem, dalga43_masaustu.sh bilimsel-hesap	Yok
+dalga45-doseme	yeşil	21.86	10.80	doseme · dalga43_masaustu.sh doseme	Yok
+dalga45-goruntu-alma	yeşil	59.01	34.05	goruntu alma · dalga43_masaustu.sh goruntu-alma	Yok
+dalga45-gri-yazi	yeşil	62.15	35.62	gri yazi · dalga43_masaustu.sh gri-yazi	Yok
+dalga45-klavye	yeşil	20.00	12.87	klavye · dalga43_masaustu.sh klavye	Yok
+dalga45-masa-yardim	yeşil	47.63	22.38	masa yardim · dalga43_masaustu.sh masa-yardim	Yok
+dalga45-muzik	yeşil	26.89	18.76	muzik · dalga43_masaustu.sh muzik	Yok
+dalga45-notlar-markdown	yeşil	16.95	9.20	notlar markdown · dalga43_masaustu.sh notlar-markdown	Yok
+dalga45-otomatik-tema	yeşil	52.09	27.46	otomatik tema · dogrula.sh ayarlar_test.kem, dalga43_masaustu.sh otomatik-tema	Yok
+dalga45-pano-gecmis	yeşil	18.04	14.67	pano gecmis · dalga43_masaustu.sh pano-gecmis	Yok
+dalga45-pencere-gecisi	yeşil	12.78	7.77	pencere gecisi · dalga43_masaustu.sh pencere-gecisi	Yok
+dalga45-profil	yeşil	35.89	31.31	profil · dalga43_masaustu.sh olcekli-profil	Yok
+dalga45-saat-alarm	yeşil	75.97	54.90	saat alarm · dogrula.sh saat_test.kem, dalga43_masaustu.sh saat-alarm	Yok
+dalga45-sanal-masa	yeşil	23.49	14.05	sanal masa · dalga43_masaustu.sh sanal-masa	Yok
+dalga45-secim	yeşil	30.12	11.39	secim · dalga43_masaustu.sh secim	Yok
+dalga45-simge-dose	yeşil	20.34	15.54	simge dose · dalga43_masaustu.sh simge-dose	Yok
+dalga45-takvim-not	yeşil	25.18	16.61	takvim not · dalga43_masaustu.sh takvim-not	Yok
+dalga45-tekrar	yeşil	16.80	9.88	tekrar · dalga43_masaustu.sh tekrar	Yok
+dalga46-acilis-menu	yeşil	183.09	60.96	acilis menu · dalga46_esp.sh acilis_menu	Yok
+dalga46-acilis-olcum	kırmızı	80.32	74.28	Tanı ve ESP günlüğünün açılış süresine maliyeti	Yok
+dalga46-amt	yeşil	2.36	0.30	AMT betiğini sahte bir yerel Digest/WS-Man hizmetiyle denetle. · PYTHONPATH=tools/amt m900_amt_test.py	Yok
+dalga46-arm-tani	yeşil	121.82	120.43	arm tani · dalga46_arm_tani.sh	Yok
+dalga46-esp-gunluk	yeşil	63.31	44.01	esp gunluk · dogrula.sh acilis_gunluk_test.kem, dalga46_esp.sh	Yok
+dalga46-gunluk-uygulama	yeşil	148.48	73.49	gunluk uygulama · dalga46_esp.sh gunluk_uygulama	Yok
+dalga46-hda	yeşil	0.21	0.10	hda · dogrula.sh hda_analog_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga46-i219	yeşil	0.77	0.27	PCI seçimi ile I219 yazmaç ve MDIO sözcüklerini Python'dan üretir. · dogrula.sh i219_test.kem, i219_kahin.py	Yok
+dalga46-kabuk-bolge	yeşil	175.64	80.01	155 sn masaüstü ve kabuk bölgesi, 25 sn örnekleme	Yok
+dalga46-kabuk-dort-saat	yeşil	14415.87	943.40	4 saat kabuk bölgesi, masaüstü ve çekirdek bellek sınırları	Yok
+dalga46-kabuk-yuk	yeşil	577.14	372.30	155 sn, en az 100 işlem ve en çok iki kabuk bloğu	Yok
+dalga46-kara-liste	yeşil	24.52	14.59	kara liste · dalga46_esp.sh kara_liste	Yok
+dalga46-kur-onay	kırmızı	99.97	7.38	kur onay · dalga46_esp.sh kur_onay	Yok
+dalga46-log-duzey	yeşil	29.83	15.90	log duzey · dalga46_esp.sh log_duzey	Yok
+dalga46-m900	yeşil	80.86	60.34	m900 · dogrula.sh donanim_test.kem, SUREC_KAHIN=dalga46_m900 bm_x86_surec_harness.sh	Yok
+dalga46-m900-kurulu	yeşil	52.41	36.83	Q35 SATA ve USB, iki çözünürlük, HDA, HTTP, donanım raporu	Yok
+dalga46-panik	yeşil	37.74	25.84	USB panik kaydı, SATA koruması ve işaretsiz ESP	Yok
+dalga46-sol	yeşil	35.03	23.45	sol · SUREC_KAHIN=dalga46_sol bm_x86_surec_harness.sh	Yok
+dalga46-udp-gunluk	yeşil	31.06	20.33	udp gunluk · dalga46_esp.sh udp_gunluk	Yok
+dalga47-dayanik	yeşil	21625.36	2417.10	6 saat masaüstü, ses, HTTP ve bellek eğimi	Yok
+dalga47-dayanik-kisa	yeşil	119.42	40.69	Dört pencere, kopyalama, HTTP, WAV ve kararma turu, bellek denetimi	Yok
+dalga47-esp-kopya	yeşil	78.41	33.71	esp kopya · dalga43_masaustu.sh esp-kopya	Yok
+dalga47-guc	yeşil	171.24	83.03	guc · dalga47_x86.sh guc	Yok
+dalga47-karart	yeşil	59.05	29.56	karart · dalga47_x86.sh karart	Yok
+dalga47-nvme	yeşil	35.41	20.47	İki NVMe açılışı, KEMGU bölümünde veri, salt okunur ESP, aygıt yokken USB	Yok
+dalga47-rapor	yeşil	77.44	57.41	rapor · dalga47_x86.sh rapor	Yok
+dalga47-saat	yeşil	45.88	29.56	saat · dogrula.sh rtc_test.kem, dalga47_x86.sh saat	Yok
+dalga47-saglik	yeşil	20.33	11.69	saglik · dalga47_x86.sh saglik	Yok
+dalga48-bekci	yeşil	316.19	89.88	bekci · dalga48_bekci.sh	Yok
+dalga48-bildirim-paneli	yeşil	47.46	20.10	bildirim paneli · dalga43_masaustu.sh bildirim-paneli-d48	Yok
+dalga48-dayanik	yeşil	7219.02	839.33	2 saat masaüstü ve sabit kabuk blokları	Yok
+dalga48-dayanik-kisa	yeşil	118.40	39.44	Dört masaüstü turu ve kabuk bloğu ile bayt sabitliği	Yok
+dalga48-duzenle	yeşil	48.73	29.24	duzenle · dogrula.sh duzenle_gecmis_test.kem, dalga43_masaustu.sh duzenle-d48	Yok
+dalga48-duzenle-buyuk	yeşil	108.09	59.45	duzenle buyuk · dogrula.sh duzenle_indeks_test.kem, dalga43_masaustu.sh duzenle-buyuk-d48	Yok
+dalga48-duzenle-kapanis	yeşil	43.73	32.46	duzenle kapanis · dalga43_masaustu.sh duzenle-kapanis-d48	Yok
+dalga48-duzenle-renk	yeşil	43.81	30.14	duzenle renk · dalga43_masaustu.sh duzenle-renk-d48	Yok
+dalga48-erken	yeşil	14.44	10.63	erken · dalga48_acilis.sh	Yok
+dalga48-guvenli	yeşil	153.17	86.12	guvenli · dalga48_guvenli.sh	Yok
+dalga48-http-ps2	yeşil	73.11	42.45	PS/2 klavye yoklamasında ağ halkasının ve TCP kapanışının ilerlemesini sınar. · dalga48_http_ps2.py	Yok
+dalga49-arama	yeşil	30.21	12.61	arama · dalga43_masaustu.sh arama-d49	Yok
+dalga49-arm-fs	yeşil	79.38	75.05	ARM64 dosya sistemi ve blok aygıtları (dalga49_arm_fs.py)	Yok
+dalga49-arsiv	yeşil	80.55	35.00	arsiv · dalga43_masaustu.sh arsiv-d49	Yok
+dalga49-ayarlar	yeşil	25.44	17.68	ayarlar · dalga43_masaustu.sh ayar-efi-d49	Yok
+dalga49-cop-yas	yeşil	70.26	34.17	cop yas · dalga43_masaustu.sh cop-yas-d49	Yok
+dalga49-giris	yeşil	16.46	8.12	giris · dalga43_masaustu.sh yerel-giris-d49	Yok
+dalga49-zip-yaz	yeşil	36.91	25.11	zip yaz · dalga43_masaustu.sh zip-yaz-d49	Yok
+dalga50-ag-ayar	yeşil	38.10	25.32	ag ayar · dalga43_masaustu.sh ag-ayar-d50	Yok
+dalga50-ag-durum	yeşil	80.18	33.11	ag durum · dalga43_masaustu.sh ag-durum-d50	Yok
+dalga50-izin	yeşil	79.79	35.94	izin · dalga31_x86.sh izin, dalga31_x86.sh yonetici	Yok
+dalga50-oturum	yeşil	59.81	33.14	oturum · dalga43_masaustu.sh oturum-d50	Yok
+dalga50-oturum-tercih	yeşil	44.25	31.72	oturum tercih · dalga43_masaustu.sh oturum-tercih-d50	Yok
+dalga51-acpi	yeşil	44.03	16.68	acpi · dalga51_yuva.sh acpi	Yok
+dalga51-arm	yeşil	102.10	56.10	ARM64 RAMFB masaüstünde WFI ve zamanlayıcı ilerlemesini gözle. · KEMGU_ARM_HIZ=tcg dalga51_arm.py	Yok
+dalga51-bos	yeşil	124.62	34.68	bos · dalga51_yuva.sh bos	Yok
+dalga51-cpu	yeşil	68.53	35.17	cpu · dalga51_yuva.sh cpu	Yok
+dalga51-cubuk	yeşil	35.47	26.94	Dört vCPU ile görev çubuğundaki işlemci doluluğu	Yok
+dalga51-grafik	yeşil	36.37	18.94	grafik · dalga51_yuva.sh grafik	Yok
+dalga51-guc-ayari	yeşil	57.62	32.65	guc ayari · dalga51_yuva.sh guc-ayari	Yok
+dalga51-guncel	yeşil	69.19	34.90	guncel · dalga51_yuva.sh guncel	Yok
+dalga51-kare	yeşil	58.44	36.75	kare · dalga51_yuva.sh kare	Yok
+dalga51-paket	yeşil	2.24	1.05	İmzalı güncelleme paketi üretimi	Yok
+dalga51-sure	yeşil	52.77	30.34	sure · dalga51_yuva.sh sure	Yok
+dalga51-tik	yeşil	26.62	7.22	tik · dalga51_yuva.sh tik	Yok
+dalga51-yuva	yeşil	45.29	30.53	yuva · dalga51_yuva.sh	Yok
+dalga52-arama	yeşil	59.87	29.41	Super aramasında uygulama, ayar ve belge sonuçlarının piksel kâhini. · dalga52_arama.py	Yok
+dalga52-baslangic	yeşil	75.53	32.50	Kimliği doğrulanan hesabın başlangıç betiği ve masaüstü bildirimi. · dalga52_baslangic.py	Yok
+dalga52-betik-iz	yeşil	24.64	9.84	Gerçek QEMU'da fiziksel betik satırları, izleme ve ilk hatada durma. · dalga31_betik_kahin.py --derleyici	Yok
+dalga52-betik-tab	yeşil	20.06	8.69	Gerçek klavyeyle komut, betik işlevi ve yol tamamlamasını doğrular. · dalga35_tab_kahin.py --derleyici	Yok
+dalga52-denetle	yeşil	20.11	11.53	Düzenleyicide F7 tanısını ve tıklama konumunu QMP pikselleriyle sınar. · dalga52_duzenle.py	Yok
+dalga52-png-pano	yeşil	18.25	9.44	Ekran PNG'sini panodan Dosyalar'a yapıştır ve imajdan doğrula. · dalga52_png_pano.py	Yok
+dalga52-son-dosyalar	yeşil	45.99	33.18	Dosyalar ile Düzenle'de ortak son kullanılan dosya listesini sınar. · dalga52_son_dosyalar.py	Yok
+dalga52-token	yeşil	55.60	24.44	KEMGU kullanıcı ELF'inin çıktısını konak derleyicisiyle karşılaştırır. · dalga52_kemgu_kahin.py	Yok
+dalga52-yedek	yeşil	117.85	58.62	Seçili ve artımlı USB yedeklerini FAT ve zipfile ile denetle. · dalga52_yedek_qemu.py --kesinti	Yok
+dalga52-zamanli-yedek	yeşil	59.25	26.18	Günlük ve haftalık yedek zamanlaması	Yok
+dalga53-acilis-olcum	yeşil	257.90	119.69	İlk açılış sihirbazı süreleri (dalga53_ilk_acilis_olcum.py)	Yok
+dalga53-arm	yeşil	141.21	113.15	Model B'deki ARM64 kullanıcı ELF'inden çıkan LLVM IR'ı konakta doğrula. · dalga53_arm_llvm.py && dalga53_arm_ilk_acilis.py	Yok
+dalga53-duzenle-ir	yeşil	16.00	10.19	Düzenleyicide F7 tanısını ve tıklama konumunu QMP pikselleriyle sınar. · dalga52_duzenle.py --ir	Yok
+dalga53-ilk-acilis	yeşil	28.93	19.82	NVMe ile sihirbaz ve iptal, USB ile kalıcı hesap, ayar ve giriş	Yok
+dalga53-llvm	yeşil	150.98	91.26	Konuk LLVM metnini ve çıkış kodunu konak derleyicisiyle karşılaştırır. · dalga53_llvm.py	Yok
+dalga53-m900	yeşil	27.75	20.63	Q35 SATA, USB klavye, sihirbaz, iptal ve USB kalıcılığı	Yok
+dalga53-ondalik	yeşil	1.42	0.78	Konuk ondalık yordamını Python'un binary64 ve ondalık kâhiniyle sınar. · dalga53_ondalik.py	Yok
+dalga54-arm	yeşil	64.51	52.83	virt alçak ECAM üzerinde PL011 ve PCI 16550 konsollarını karşılaştır. · dalga54_arm.py	Yok
+dalga54-elf	yeşil	210.14	96.50	elf · dalga54.sh elf	Yok
+dalga54-g6	yeşil	85.48	44.41	QEMU aygıt modeli, iki sanal NVMe, USB, HDA ve e1000e	Yok
+dalga54-m2	kırmızı	17.33	8.18	QEMU ikinci NVMe üzerinde kurulum	Yok
+dalga54-menu	yeşil	32.48	22.14	menu · dalga54.sh menu	Yok
+dalga54-model	yeşil	28.18	16.63	Model saptamadan PCI benzerliği · dogrula.sh donanim_test.kem, PYTHONPATH=tools dalga54_benzerlik.py, dalga54.sh model	Yok
+dalga54-olcum	yeşil	181.33	121.59	Eşlenmiş TCG açılışları · dalga54_olcum.py	Yok
+dalga54-sol	yeşil	23.20	14.44	sol · dogrula.sh donanim_test.kem, dalga54.sh sol	Yok
+dalga54-solmenu	yeşil	60.06	27.08	solmenu · dalga54.sh solmenu	Yok
+dalga55-cavs	yeşil	127.18	51.80	QEMU ICH9 üzerinde yalnız PCI kimlik ve sınıf okumalarını benzet. · dogrula.sh donanim_test.kem, dalga55_cavs.py	Yok
+dalga55-f5	yeşil	43.67	30.27	Düzenleyicide F7 tanısını ve tıklama konumunu QMP pikselleriyle sınar. · dalga52_duzenle.py --f5	Yok
+dalga55-ir	yeşil	187.06	81.71	ir · dalga54.sh ir 55	Yok
+dalga55-korpus	yeşil	51.95	32.79	korpus · dalga54.sh korpus 55	Yok
+dalga55-ornek	yeşil	62.65	48.64	Düzenleyicide F7 tanısını ve tıklama konumunu QMP pikselleriyle sınar. · dalga52_duzenle.py --ornekler	Yok
+dalga55-usb	yeşil	21.46	12.05	usb · dogrula.sh xhci_kayit_test.kem xhci_port_bekleme_test.kem, dalga54.sh usb 55	Yok
+dalga56-arm	yeşil	347.95	217.30	Model B'deki ARM64 kullanıcı ELF'inden çıkan LLVM IR'ı konakta doğrula. · dalga53_arm_llvm.py --ir	Yok
+dalga56-bolge	yeşil	25.32	12.42	bolge · dalga54.sh bolge 56	Yok
+dalga56-korpus	yeşil	228.43	139.54	korpus · dalga54.sh korpus 56	Yok
+dalga56-oz	yeşil	227.37	156.68	Konuk üreticisini kurarken kullanılan gerçek derleme birimini say. · dalga56_oz.py, dalga54.sh oz_konuk 56	Yok
+dalga56-sinir	yeşil	113.03	46.38	sinir · dalga54.sh sinir 56	Yok
+dalga56-yazmac	yeşil	76.98	52.24	yazmac · dalga54.sh yazmac 56	Yok
+dalga57-arm-oz	yeşil	66.52	55.38	AArch64 konuğunda üreticinin gerçek IR'ı ve büyük girdi denetimi. · dalga57_arm_oz.py	Yok
+dalga57-ayikla	yeşil	168.65	22.75	ayikla · dalga54.sh ayikla 57	Yok
+dalga57-derle	yeşil	29.50	14.48	derle · dalga54.sh derle 57	Yok
+dalga57-korpus	yeşil	92.41	61.41	korpus · dalga54.sh korpus 57	Yok
+dalga58-g6	yeşil	12.46	3.92	G6 yapılandırmasını hiçbir hizmet başlatmadan denetle. · dalga58_sablon.py, dalga58_g6.py	Yok
+dalga58-pxe	yeşil	156.92	156.73	İmzalı G6 girişini yalnız OVMF ve yalıtılmış QEMU kullanıcı ağıyla sına. · dalga58_pxe.py	Yok
+dalga58-yuzey	yeşil	11.25	4.95	Gerçek lexer ile dosya tavanı ve tek yönlü yenileme. · dogrula.sh yuzey_test.kem, guvensiz_test.py, guvensiz.py --derleyici	Yok
+dalga59-css	yeşil	5.60	2.30	css · dogrula.sh t1_css_bulanik_test.kem t1_css_test.kem t1_hesap_test.kem t1_sec_test.kem t1_stil_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 5 test girdisi
+dalga59-ek	yeşil	2.06	0.77	ek · dogrula.sh t1_baglanti_test.kem t1_kutu_test.kem t1_olcum_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 3 test girdisi
+dalga59-envanter	yeşil	9.81	4.38	T1–T5 için genel envantere ek olarak sıfır tavan zorunlu. · envanter.py, belge.py	Yok
+dalga59-g6	yeşil	14.06	2.59	127.0.0.1 üzerinde AMT 14 karşı ucu · dalga59_sol.py, dalga59_guc.py	Yok
+dalga59-html	yeşil	1.07	0.60	html · dogrula.sh t1_bulanik_test.kem t1_dokum_test.kem t1_dom_test.kem t1_html_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 4 test girdisi
+dalga59-olcum	yeşil	2.09	1.29	Derlemeyi ölçümün dışında tut · olcum.py	Yok
+dalga60-ag	yeşil	1.03	0.46	ag · dogrula.sh t2_url_test.kem, dogrula.sh t2_icerik_test.kem	Yok
+dalga60-ekran	yeşil	27.11	11.10	T2 için gerçek GOP ekranından sınırları belli örnek alanları oku. · dalga60_ekran.py	Yok
+dalga60-envanter	yeşil	10.02	4.46	Kullanıcı programlarında dosya başına güvensiz blok tavanını denetler. · guvensiz.py --derleyici, envanter.py, belge.py	Yok
+dalga60-getir	yeşil	59.36	42.88	Yerel HTTP yanıtlarını gerçek indir ve masaüstü ELF'leri ile ölç. · dalga60_ag.py	Yok
+dalga60-kutu	yeşil	0.67	0.36	kutu · dogrula.sh t2_agac_test.kem t2_kutu_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 2 test girdisi
+dalga60-masa	yeşil	46.38	36.46	masa · dogrula.sh t2_okuma_test.kem, tests/qemu/dalga60_ag	Yok
+dalga60-olcum	yeşil	2.02	1.31	Büyük belgede birikimli aşama süreleri ve süreç başına tepe RSS. · olcum_t2.py	Yok
+dalga60-yerlesim	yeşil	6.48	4.18	yerlesim · dogrula.sh t2_alt_test.kem t2_blok_test.kem t2_boya_test.kem t2_kaydir_test.kem t2_satir_test.kem t2_sinir_test.kem t2_tablo_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 7 test girdisi
+dalga61-alan	yeşil	0.98	0.46	alan · dogrula.sh t3_alan_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-bulanik	yeşil	6.15	2.79	bulanik · dogrula.sh t3_bulanik_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-butce	yeşil	0.57	0.31	butce · dogrula.sh t3_butce_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-cerez	yeşil	0.48	0.22	cerez · dogrula.sh t3_cerez_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-dis	yeşil	0.44	0.24	dis · dogrula.sh t3_dis_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-ek	yeşil	64.17	43.67	Tarayıcı QEMU yazı, geniş, yer ve bozuk	Yok
+dalga61-envanter	yeşil	6.90	3.60	T3 beklentilerini bağımsız üret ve izlenen kaynaklarla karşılaştır. · yeniden.py	Yok
+dalga61-form	yeşil	0.28	0.18	form · dogrula.sh t3_form_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-genis	yeşil	1.52	0.67	genis · dogrula.sh t3_genis_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-gezin	yeşil	0.82	0.67	gezin · dogrula.sh t3_gezin_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-gonder	yeşil	0.42	0.20	gonder · dogrula.sh t3_gonder_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-qemu	yeşil	150.02	101.88	Tarayıcı QEMU stil, gönder, alan, resim, çerez ve gezin	Yok
+dalga61-resim	yeşil	0.67	0.26	resim · dogrula.sh t3_resim_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-resim-bulanik	yeşil	0.17	0.14	resim bulanik · dogrula.sh t3_resim_bulanik_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga61-stil	yeşil	0.26	0.20	stil · dogrula.sh t3_stil_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 1 test girdisi
+dalga62-belge	yeşil	185.20	104.10	dalga62-qemu ile aynı betik, belge kipleri	Yok
+dalga62-duzen	yeşil	109.48	62.04	dalga62-qemu ile aynı betik, düzen kipleri	Yok
+dalga62-etkilesim	yeşil	93.99	64.62	dalga62-qemu ile aynı betik, etkileşim kipleri	Yok
+dalga62-konak	yeşil	44.24	18.01	Kullanıcı programlarında dosya başına güvensiz blok tavanını denetler. · guvensiz.py --derleyici, dogrula.sh tests/drivers/uygulama/t4_*_test.kem, envanter.py, belge.py	Yok
+dalga62-olcum	yeşil	9.52	4.78	Büyük belgede birikimli aşama süreleri ve süreç başına tepe RSS. · olcum_t4.py	Yok
+dalga62-qemu	yeşil	326.53	222.35	Tarayıcıda 17 QEMU kipi, belge, düzen ve etkileşim	Yok
+dalga63-ahci	yeşil	11.60	5.69	G6 için gerçek Q35 aygıtlarını, BAR yapraklarını ve sürücüleri karşılaştır. · dalga63.py ahci	Yok
+dalga63-akis	yeşil	99.77	41.25	G6 için gerçek Q35 aygıtlarını, BAR yapraklarını ve sürücüleri karşılaştır. · dalga63.py akis	Yok
+dalga63-bar	yeşil	0.27	0.15	Çekirdeğin saf BAR birleştirmesini aynı boyut hesabıyla iki derleyicide çalıştır. · dalga63_bar.py	Yok
+dalga63-buyuk	yeşil	11.29	5.95	G6 için gerçek Q35 aygıtlarını, BAR yapraklarını ve sürücüleri karşılaştır. · dalga63.py buyuk	Yok
+dalga63-durum	yeşil	17.50	10.01	G6 için gerçek Q35 aygıtlarını, BAR yapraklarını ve sürücüleri karşılaştır. · dalga63.py durum	Yok
+dalga63-kodek	yeşil	49.77	36.03	G6 için gerçek Q35 aygıtlarını, BAR yapraklarını ve sürücüleri karşılaştır. · dalga63.py kodek	Yok
+dalga63-konak	yeşil	11.34	5.97	Kullanıcı programlarında dosya başına güvensiz blok tavanını denetler. · guvensiz.py --derleyici, envanter.py, belge.py, dogrula.sh tests/drivers/uygulama/t5_*_test.kem	Yok
+dalga63-okuyucu	yeşil	224.09	150.53	Kutu, sekme, önbellek, indirme, hata ve ses kipleri	Yok
+dalga63-pci	yeşil	14.41	7.43	G6 için gerçek Q35 aygıtlarını, BAR yapraklarını ve sürücüleri karşılaştır. · dalga63.py pci	Yok
+dalga63-red	yeşil	69.90	35.61	G6 için gerçek Q35 aygıtlarını, BAR yapraklarını ve sürücüleri karşılaştır. · dalga63.py red	Yok
+dalga63-wav	yeşil	70.43	35.78	G6 için gerçek Q35 aygıtlarını, BAR yapraklarını ve sürücüleri karşılaştır. · dalga63.py wav	Yok
+dalga65-konak	yeşil	4.63	1.51	konak · dogrula.sh t6_css_test.kem t6_form_test.kem t6_odak_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 3 test girdisi
+dalga65-okuyucu	yeşil	83.41	43.00	Okuyucuda düzen, alan, odak	Yok
+dalga65-seri	yeşil	12.72	6.77	Klavye olmadan seri soketten kabuk düzenleme ve çıktı denetimi. · dalga65_seri.py	Yok
+dalga65-ses	yeşil	117.80	56.12	Ses denetimleri (tests/drivers/ses/dalga65.py)	Yok
+dalga65-sol	yeşil	0.42	0.10	Fiziksel aygıt açmadan SOL satırlarını ve zaman sınırını dene. · dalga65_sol_test.py -v	Yok
+dalga66-belge	yeşil	0.11	0.04	Deney belgesindeki sayıların ve komutların protokolle tutarlılığı. · belge.py --g6	Yok
+dalga66-defter	yeşil	0.31	0.09	Python ve konuk defterlerini bağımsız olarak okuyup biçimi denetler. · defter.py	Yok
+dalga66-hibrit	yeşil	16.99	17.24	Geçici, bağımsız iki TLS kimliği · hibrit.py	Yok
+dalga66-ilkel	yeşil	3.18	1.54	Sabit süreli eşitliğin kaynak yapısını denetle · dogrula.sh tests/drivers/ag/gizli_*_test.kem tls_kripto_test.kem ssh_sifre_test.kem, yapi.py	Yok
+dalga66-qemu	yeşil	128.43	130.29	ARM kabuğunun sekiz ret sayacı · ret.py, iki.py, qemu66.py	Yok
+dalga69-belge	yeşil	1.19	0.48	Kullanım ve maliyet belgesini gerçek komut ve seri biçimiyle karşılaştırır. · belge.py	Yok
+dalga69-birim	yeşil	2.77	1.20	birim · dogrula.sh mavlink_baglanti_test.kem mavlink_cerceve_test.kem mavlink_imza_test.kem mavlink_istasyon_test.kem mavlink_kopru_test.kem…	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 8 test girdisi
+dalga69-qemu	yeşil	139.61	167.01	Bütün seri sınamalarında aynı derleyiciden iki taze çekirdek kullan. · takim.py	Yok
+dalga73-hat	yeşil	185.67	156.43	A ve B kopyalarını, imajdaki rolleri ve başlık CRC'sini denetle. · dalga73_cift.py, dalga73_muhur.py, ram73.py, arm73.py	Yok
+dalga73-pxe	yeşil	74.33	95.33	İmzalı KEMRAM1 biçimini EFI'den bağımsız doğrula. · dalga73_imaj.py, dalga73_yenile.py, dalga73_pxe.py	Yok
