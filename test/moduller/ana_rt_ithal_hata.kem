@@ -1,0 +1,7 @@
+// Gerçekzamanlı olmayan modül işlevi RT004; iç modüldeki zincir de izlenir (RT003).
+kullan rt_mod olarak r;
+kullan rt_mod::{yavaş};
+gerçekzamanlı işlev f() -> tam32 { ver r::yavaş(1); }
+gerçekzamanlı işlev g() -> tam32 { ver yavaş(1); }
+modül ic { genel gerçekzamanlı işlev a(n: tam32) -> tam32 { ver ic::b(n); } genel gerçekzamanlı işlev b(n: tam32) -> tam32 { ver ic::a(n); } }
+işlev main() -> tam32 { ver 42; }

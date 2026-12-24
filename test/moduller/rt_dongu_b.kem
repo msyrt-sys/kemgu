@@ -1,0 +1,2 @@
+kullan rt_dongu_a;
+genel gerçekzamanlı işlev b(n: tam32) -> tam32 { ver rt_dongu_a::a(n); }

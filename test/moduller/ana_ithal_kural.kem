@@ -1,0 +1,19 @@
+// Geçerli kullanımlar: lineer metot tüketir, yük taşınır, somut örneğin metodu kendi örneğinde çağrılır.
+kullan ithal_kural olarak m;
+kullan ithal_kural::{Boy, Kutu, İş, iş, Yön};
+yapı P { n: tam32; }
+uygula Boy için P { işlev boy(&kendin) -> tam32 { ver kendin.n; } }
+işlev boyu<T: Boy>(k: m::Kap<T>) -> tam32 { ver k.v.boy(); }
+işlev main() -> tam32 {
+    eğer m::aç(8589934592).bitir() != 8589934592 { ver 1; }
+    eşleş m::dene(8589934593) { tamam(b) => { eğer m::kapat(b) != 8589934593 { ver 2; } } hata(e) => { ver 3; } }
+    eşleş iş(8589934594) { İş::Var(b) => { eğer b.bitir() != 8589934594 { ver 4; } } İş::Yok => { ver 5; } }
+    değişken k: Kutu<tam64> = Kutu { v: 8589934592 };
+    eğer k.art() != 8589934593 { ver 6; }
+    değişken kt: m::Kutu<metin> = m::Kutu { v: "ab" };
+    eğer metin_uzunluk(kt.al()) != 2 { ver 7; }
+    değişken ky: m::Kap<Yön> = m::Kap { v: Yön::Sol };
+    değişken boylar = boyu(m::Kap { v: P { n: 9 } }) + boyu(ky);
+    eğer boylar != 12 { ver 8; }
+    eşleş m::yön() { Yön::Orta => { ver 37 + m::K.n; } _ => { ver 9; } }
+}

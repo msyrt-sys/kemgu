@@ -1,0 +1,12 @@
+// Aynı adlı ama ayrı modüllerin tipi birbirinin yerine geçmez; belirsiz kalan yalın ad da bağlanmaz.
+kullan ad2::bir;
+kullan ad2::iki;
+çeşit E { X(tam64), Y }
+işlev s(e: E) -> tam64 { eşleş e { E::X(n) => { ver n; } E::Y => { ver 2; } } }
+işlev main() -> tam32 {
+    değişken a = iki::s(bir::f());
+    değişken b = s(bir::f());
+    değişken k: iki::K = bir::k();
+    değişken d = iki::boy(bir::k());
+    ver 42;
+}

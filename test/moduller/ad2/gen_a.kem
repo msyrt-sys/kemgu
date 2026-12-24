@@ -1,0 +1,5 @@
+genel yapı İki<A, B> { genel a: A; genel b: B; }
+genel işlev yap<U, T>(t: T, u: U) -> İki<T, U> { ver İki { a: t, b: u }; }
+genel işlev düz(a: tam32, b: tam32) -> tam32 { ver a + b; }
+genel işlev ilk(x: tam64) -> tam64 { ver x; }
+genel yapı kap { genel n: tam64; }

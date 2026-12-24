@@ -1,0 +1,22 @@
+// İçe aktarılan tiplerin kuralları içe aktaranda da sorulur (ana_ithal_*).
+genel yapı tekkez Belge { genel no: tam64; }
+genel yapı tekkez Çift { genel b: Belge; genel n: tam32; }
+genel işlev aç(n: tam64) -> Belge { ver Belge { no: n }; }
+genel işlev kapat(b: Belge) -> tam64 { değişken n = b.no; imha(b); ver n; }
+genel işlev dene(n: tam64) -> sonuç<Belge, metin> { eğer n < 0 { ver hata("eksi"); } ver tamam(aç(n)); }
+uygula Belge { işlev bitir(kendin) -> tam64 { ver kapat(kendin); } }
+genel çeşit İş { Var(Belge), Yok }
+genel işlev iş(n: tam64) -> İş { ver İş::Var(aç(n)); }
+genel çeşit Yön { Sol, Sağ, Orta }
+genel işlev yön() -> Yön { ver Yön::Orta; }
+genel çeşit Giz { V(sabitsüre<tam32>), B }
+genel işlev giz() -> Giz { ver Giz::V(sabitsüre_olustur(1)); }
+özellik Boy { işlev boy(&kendin) -> tam32; }
+genel yapı Kap<T: Boy> { genel v: T; }
+uygula Boy için Yön { işlev boy(&kendin) -> tam32 { ver 3; } }
+genel yapı Kutu<T> { genel v: T; }
+uygula<T> Kutu<T> { işlev al(&kendin) -> T { ver kendin.v; } }
+uygula Kutu<tam64> { işlev art(&kendin) -> tam64 { ver kendin.v + 1; } }
+genel yapı S { genel n: tam32; }
+genel sabit K: S = S { n: 5 };
+genel sabit D: Dizi<tam32> = [1, 2];

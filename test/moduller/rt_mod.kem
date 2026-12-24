@@ -1,0 +1,3 @@
+genel gerçekzamanlı işlev rt(n: tam32) -> tam32 { ver n + 1; }
+genel gerçekzamanlı işlev rt2(n: tam32) -> tam32 { ver rt(n) + 1; }
+genel işlev yavaş(n: tam32) -> tam32 { ver n; }

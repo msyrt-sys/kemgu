@@ -1,0 +1,6 @@
+// Özellik her zaman açıktır (`genel özellik` yazılamaz); seçili de alınabilir.
+kullan oz_mod::{Boy, K, iki};
+yapı P { n: tam32; }
+uygula Boy için P { işlev boy(&kendin) -> tam32 { ver kendin.n; } }
+işlev oku<T: Boy>(x: T) -> tam32 { ver x.boy(); }
+işlev main() -> tam32 { ver oku(K { n: 5 }) + oku(P { n: 7 }) + iki(P { n: 15 }); }

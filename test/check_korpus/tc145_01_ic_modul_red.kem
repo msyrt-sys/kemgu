@@ -1,0 +1,11 @@
+// Dosya içi modüller: aynı adlı tipler ayrıdır (T001), nitelikli yol sabite yazmayı ve varyant denetimini atlatmaz.
+modül a { genel çeşit E { X(tam64), Y } genel yapı S { genel n: tam32; } genel sabit D: Dizi<tam32> = [1]; }
+modül b { genel çeşit E { X(metin), Y } genel yapı S { genel n: tam32; } }
+işlev f(e: a::E) -> tam32 { ver 1; }
+işlev g(s: a::S) -> tam32 { ver s.n; }
+işlev k1() -> tam32 { ver f(b::E::Y); }
+işlev k2() -> tam32 { ver g(b::S { n: 1 }); }
+işlev k3() { a::D[0] = 5; }
+işlev k4() { dizi_ekle(a::D, 5); }
+işlev k5() -> a::E { ver a::E::Z; }
+işlev main() -> tam32 { ver 0; }

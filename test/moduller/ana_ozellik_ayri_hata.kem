@@ -1,0 +1,6 @@
+// Aynı adlı iki özellik ayrıdır: bu dosyanın `Boy`u modülün `iki<T: Boy>` sınırını sağlamaz (T030).
+kullan oz_mod;
+özellik Boy { işlev boy(&kendin) -> tam32; }
+yapı P { n: tam32; }
+uygula Boy için P { işlev boy(&kendin) -> tam32 { ver kendin.n; } }
+işlev main() -> tam32 { ver oz_mod::iki(P { n: 21 }); }

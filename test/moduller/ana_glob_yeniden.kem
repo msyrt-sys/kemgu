@@ -1,0 +1,9 @@
+// `::*` modülün `genel kullan` ile yeniden yayımladıklarını da getirir (zincir dâhil).
+kullan yy_ara::*;
+işlev main() -> tam32 {
+    eğer kendi() != 1 { ver 1; }
+    değişken p = Nokta2 { x: YY };
+    eğer p.x != 8589934592 { ver 2; }
+    eşleş f() { E::X(n) => { eğer n != YY { ver 3; } } E::Y => { ver 4; } }
+    ver topla(40, 2);
+}

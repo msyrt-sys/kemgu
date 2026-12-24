@@ -1,0 +1,4 @@
+// `bir` iki modülden biri olabilir: T042.
+kullan ad2::bir;
+kullan ad2::alt::bir;
+işlev main() -> tam32 { yazdir_tam64(bir::ad()); ver 42; }

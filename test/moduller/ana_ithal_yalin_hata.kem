@@ -1,0 +1,5 @@
+// Seçili alınmayan çeşidin adı yalın yazılamaz (T011, T016); yükü ve varyantları yine bilinir.
+kullan ithal_kural;
+işlev yalın(a: Yön, b: Dizi<Yön>) { }
+işlev yol() { değişken y = Yön::Sol; }
+işlev main() -> tam32 { eşleş ithal_kural::yön() { Yön::Orta => { ver 42; } _ => { ver 1; } } }

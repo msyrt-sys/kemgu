@@ -1,0 +1,8 @@
+// Aynı kapsamda bir ad iki modüle bağlanamaz (T024); ilki sessizce kazanıyordu.
+kullan ad2::bir olarak q;
+kullan ad2::iki olarak q;
+kullan ad2::takma_a;
+modül takma_a { genel işlev a() -> tam64 { ver 7; } }
+kullan ad2::takma_b olarak ic;
+modül ic { genel işlev b() -> tam64 { ver 7; } }
+işlev main() -> tam32 { ver 42; }

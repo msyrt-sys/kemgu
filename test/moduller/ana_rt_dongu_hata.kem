@@ -1,0 +1,4 @@
+// a → b → a iki dosyada: özyineleme modül sınırından görülmez, döngüsel içe aktarmada çağrı reddedilir (RT005).
+kullan rt_dongu_a;
+gerçekzamanlı işlev f() -> tam32 { ver rt_dongu_a::a(1); }
+işlev main() -> tam32 { ver f(); }
