@@ -1,0 +1,70 @@
+// [D-1036] Blok gövdeli kapanışın her `ver`i bildirilen dönüş tipinin bağlamındadır (`ver 1`, `ver []`, `ver hiç`); bildirim yoksa tipi
+// belli olan ilk `ver` ötekilere bağlam verir. Önceden ilki gereksiz ret, ikincisi geçersiz IR idi.
+işlev u5(f: işlev(tam64) -> tam64) -> tam64 { ver f(2); }
+yapı K6 { f: işlev(tam64) -> Dizi<tam64>; }
+işlev u8() -> işlev(tam64) -> tam64 { ver |v: tam64| { eğer v > 3 { ver 1; } ver v; }; }
+işlev t1() -> tam32 {
+    değişken f = |x: tam32| { eğer x > 3 { ver değer(x); } ver hiç; };
+    eşleş f(42) { değer(v) => { ver v; } hiç => { ver 1; } } ver 3;
+}
+işlev t2() -> tam32 {
+    değişken f: işlev(tam64) -> tam64 = |v: tam64| { eğer v > 3 { ver 1; } ver v; };
+    eğer f(5) == 1 {
+    ver 42; } ver 1;
+}
+işlev t3() -> tam32 {
+    değişken f: işlev(tam64) -> Dizi<tam64> = |v: tam64| { eğer v > 3 { ver []; } ver [1, v]; };
+    eğer dizi_boyut(f(5)) == 0 { eğer f(2)[1] == 2 {
+    ver 42; } } ver 1;
+}
+işlev t4() -> tam32 {
+    değişken f: işlev(tam64) -> seçimlik<tam64> = |v: tam64| { eğer v > 3 { ver hiç; } ver değer(1); };
+    eşleş f(2) { değer(x) => { eğer x == 1 {
+    ver 42; } } hiç => { ver 2; } } ver 1;
+}
+işlev t5() -> tam32 {
+    eğer u5(|v: tam64| { eğer v > 3 { ver v; } ver 8589934592; }) == 8589934592 {
+    ver 42; } ver 1;
+}
+işlev t6() -> tam32 {
+    değişken k: K6 = K6 { f: |v: tam64| { eğer v > 3 { ver []; } ver [1, v]; } }; ver k.f(2)[1] olarak tam32 + 40;
+}
+işlev t7() -> tam32 {
+    değişken l: Dizi<işlev(tam64) -> tam64> = [|v: tam64| { eğer v > 3 { ver 1; } ver v; }]; ver l[0](2) olarak tam32 + 40;
+}
+işlev t8() -> tam32 {
+    ver u8()(2) olarak tam32 + 40;
+}
+işlev t9() -> tam32 {
+    değişken f: işlev(tam64) -> işlev() -> tam64 = |v: tam64| { ver || { eğer v > 3 { ver 1; } ver v; }; }; ver f(2)() olarak tam32 + 40;
+}
+işlev t10() -> tam32 {
+    değişken f: işlev(tam64) -> sonuç<tam64, metin> = |v: tam64| { eğer v > 3 { ver hata("büyük"); } iken doğru { ver tamam(v); } ver tamam(1); };
+    eşleş f(9) { tamam(x) => { ver 1; } hata(e) => { } } eşleş f(2) { tamam(x) => { eğer x == 2 {
+    ver 42; } } hata(e) => { ver 2; } } ver 3;
+}
+işlev t11() -> tam32 {
+    değişken f = |x: tam64| { eğer x > 3 { ver değer(x); } ver hiç; };
+    eşleş f(8589934592) { değer(v) => { eğer v == 8589934592 {
+    ver 42; } } hiç => { ver 1; } } ver 3;
+}
+işlev t12() -> tam32 {
+    değişken f = |x: tam64| { eğer x < 3 { ver hiç; } ver değer(x); };
+    eşleş f(8589934592) { değer(v) => { eğer v == 8589934592 {
+    ver 42; } } hiç => { ver 1; } } ver 3;
+}
+işlev main() -> tam32 {
+    eğer t1() != 42 { ver 1; }
+    eğer t2() != 42 { ver 2; }
+    eğer t3() != 42 { ver 3; }
+    eğer t4() != 42 { ver 4; }
+    eğer t5() != 42 { ver 5; }
+    eğer t6() != 42 { ver 6; }
+    eğer t7() != 42 { ver 7; }
+    eğer t8() != 42 { ver 8; }
+    eğer t9() != 42 { ver 9; }
+    eğer t10() != 42 { ver 10; }
+    eğer t11() != 42 { ver 11; }
+    eğer t12() != 42 { ver 12; }
+    ver 142;
+}

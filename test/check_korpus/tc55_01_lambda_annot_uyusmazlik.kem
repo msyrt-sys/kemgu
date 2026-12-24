@@ -4,7 +4,7 @@
 // Port öncesi self-host bunların HİÇBİRİNİ reddetmiyordu (C reddederken).
 işlev m() -> tam32 {
     değişken a: işlev() -> tam8 = || 42;
-    değişken b: işlev() -> tam64 = || { ver 5; };
+    değişken b: işlev() -> tam64 = || { değişken k: tam32 = 5; ver k; };   // T020 (D-1036: `ver 5` geçerli)
     değişken c: işlev(tam32) -> tam32 = || 42;
     değişken d: işlev() -> tam32 = |x: tam32| x;
     değişken e: işlev(tam64) -> tam32 = |x: tam32| x;

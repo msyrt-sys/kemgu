@@ -51,3 +51,5 @@
 12794	L001,T047	tüketimden önce `ver` var: lineer değer o çıkışta sızar; C akışa bakmıyordu (D-1027); `ver 7` ayrıca T047
 2734,3840,8304,8625,8952,8955	OK	annotasyonsuz `değişken s = Ç::V(yük)` tipini yükünden alır, program doğru koşar; C ve eski KEMGU T = tam32 sayıp reddediyordu (D-1030)
 2912	T020	kapanışın iki `ver`i farklı tipte (`ver d;` ve `ver e;`); C sonrakileri ilkine karşı denetlemiyordu (D-1034)
+1753,1755,1756,4496	T014	tipi belirlenemeyen annotasyonsuz `tamam(..)`/`hata(..)`/`hiç` bağlaması; C kabul ediyor, IR geçersizdi (D-1036)
+14175	OK	blok kapanışta `ver 7` bildirilen dönüşü (dtam32) alır; C bağlamı yok sayıp reddediyordu (D-1036)

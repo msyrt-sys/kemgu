@@ -45,7 +45,7 @@ işlev literaller() -> tam32 {
     değişken j = uc(G { v: "a" }, y);                       // T001
     değişken t: tam64 = 1;
     değişken l = [t, y];                                    // T013
-    değişken m = [hata("x"), tamam(5)];
+    değişken m = [hata("x"), tamam(5)];                 // T014 (D-1036)
     değişken n: Dizi<sonuç<S, metin>> = kimlik([hata("x"), tamam(5)]);   // T001
     değişken o: Dizi<Dizi<sonuç<mantıksal, metin>>> = [];
     dizi_ekle(o, ["a"]);                                    // T013

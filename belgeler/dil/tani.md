@@ -198,7 +198,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | T011 | <code>bilinmeyen tip</code> | <code>bilinmeyen kullanici tipi</code><br><code>bilinmeyen tip</code><br><code>tip dugumu beklenirken farkli dugum</code> | [DT-TIP-002](KEMGU_Dil_Tanimi_1.0.md#dt-tip-002) |
 | T012 | <code>yapi alanlarinin hepsi verilmeli</code> | <code>yapi deseni TUM alanlari listelemeli (eksik alan sizabilir; &#96;..&#96; V1'de yok)</code><br><code>yapi olusturmada eksik alan</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
 | T013 | <code>dizi elemanlari farkli tipte</code> | <code>dizi elemani beklenen tip ile uyumsuz</code><br><code>dizi elemanlari farkli tipte</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
-| T014 | <code>bos dizi tipi cikarsanamaz (context lazim)</code> | <code>bos dizi tipi cikarsanamaz (context lazim)</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
+| T014 | <code>tip cikarsanamaz (tip belirtin)</code> | <code>bos dizi tipi cikarsanamaz (context lazim)</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
 | T015 | <code>lambda parametre tip annotasyonu gerek</code> | <code>lambda parametre tip annotasyonu gerek</code> | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
 | T016 | <code>modul bulunamadi</code> | <code>modul bulunamadi</code><br><code>nitelikli tip yolu cozumlenemedi (modul/yapi bulunamadi)</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | T017 | <code>yapida bilinmeyen alan</code> | <code>yapida bilinmeyen alan</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |

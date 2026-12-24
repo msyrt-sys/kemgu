@@ -1029,11 +1029,8 @@
 - [x] (KAPANDI D-1031) **G93 [M] (H0) GEREKSIZ BOLGE:** islev her cagrida, hic bellek ayirmayan yardimcilar icin bolge aciyordu. Artik cagrilanin
       (gecisli) `%rho` kullanip kullanmadigi sorulur. Bolge acan yer: cekirdek 561 → 84, derleyici
       (`--tahliye`) 765 → 84. Kalan: ozyinelemeli skaler islev (`fib`) hala acar (ihtiyatli).
-- [ ] **G97 [M] (D-1032, H2/H3) ANNOTASYON SİLME: kalan 17 GÜRÜLTÜLÜ şekil** (`test/olcum/anotasyon_acik.tsv`): denetleyici kabul ediyor, IR geçersiz. Bağlamsız
-      `tamam/hata/hiç/değer(S::Y)` (tip belirlenemez → tanı verilmeli; C de kabul ediyordu), bağlamsız generic yapı literali (G95), dizi ya da çeşit
-      döndüren kapanış, `z = görev_birleştir(eşleşme bağlaması)`, `S::V(Ic {..})`. Sessiz yanlış 21 → 0; kapı `calistir_anotasyon` yenisini reddeder.
-- [ ] G101 [S] (D-1034, H2) Blok gövdeli kapanış BİLDİRİLEN dönüşü bağlam almıyor: `f: işlev(tam64) -> tam64 = |v: tam64| { eğer .. { ver 1; } ver v; }` geçerli ama
-      reddediliyor (eski C de). Kapanış değerine `f(değer(5))` ve `ver değer(v); … ver hiç;` tanısız, IR geçersiz (gürültülü).
+- [ ] **G97 [S] (D-1032, H2) ANNOTASYON SİLME: kalan 6 GÜRÜLTÜLÜ şekil** (`test/olcum/anotasyon_acik.tsv`): bağlamsız generic yapı literali (G95),
+      `değer(vektor_doldur(5))` (şerit sayısı bilinmez), `[dizi_olustur(0)]`, `S::V(Ic {..})`. Yenisini `calistir_anotasyon` reddeder.
 - [ ] G99 [S] (D-1031, H0) CI Linux `derleme_olcum`: `kabuk --llvm` 107,7 → 124,5 MB, yerelde ve G6'da fark yok. Ubuntu 26.04 araç zinciriyle yeniden üretilip tepe bileşimi (`strace` mmap) karşılaştırılmalı.
 - [ ] G98 [M] (D-1031, H0/H4) modul/metot cagrisinin (`ic::yeni(n)`) yerele hapsedilen `Dizi` sonucu cagiranin `%rho`suna gidiyor; ayni sekil duz ad
       ile (`yeni2(n)`) islevin kendi bolgesine gider (`cagri_rho_sec`). Guvenli ama uzun omurlu cagiranda birikir. Eski surumde de boyle.
@@ -6057,3 +6054,7 @@
   Gürültülü olup kapananlar: `*c` (c: &Çeşit), generic işlevdeki kapanış, vektör elemanı/yükü/alanı, `dizi_al(xs, 0)(x)`, `k(3)(x)`,
   Türkçe yapı adıyla generic örnek, yerleşik dönüşünün bağlamsız tipi (`[metin_birlestir(a, b)]`; tek kaynak `yerlesik_imzalari_kur`).
   Ders: bir düğümden tip okuyan yeni yol, düğüm YOKSA eski yolun bildiğini de bilmeli; yedeği silmeden önce "-1" dönen şekilleri say.
+- 2026-12-24 D-1036 (H2/H3): TİPİ BELİRLENEMEYEN BAĞLAMA T014 (`değişken a = hiç;`, `tamam(1)`, `hata(x)`, yüksüz generic varyant ve bunları
+  saran dizi/kapanış). Kabul edilip geçersiz IR veriyordu. G101 kapandı: blok kapanışın her `ver`i bildirilen dönüşe uyar (`ver 1`, `ver []`, `ver hiç`)
+  ve kapanışın `ver`i artık ÇEVRELEYEN işlevin dönüşünden bağlam almaz. Bildirimsiz kapanış gövdesini çıkan tipte kurar: `|| [8589934599]` 32 bitlik
+  dizi kuruyordu. İşlev adı, karşılaştırma ve `boş` kapanış dizi elemanı olur (`[kare]`; C destekliyordu, KEMGU reddediyordu). G97: 21 → 6 satır.

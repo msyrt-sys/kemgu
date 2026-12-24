@@ -1,0 +1,21 @@
+// [D-1036] Tipi değerinden belirlenemeyen, annotasyonsuz bağlama T014 alır. Öncesinde kabul ediliyor, IR geçersiz çıkıyordu.
+çeşit Sec<T> { Bos, Var(T) }
+işlev u() -> Dizi<tam32> {
+    değişken f = || { ver []; };            // T014: `ver`, çevreleyen `u`nun dönüşünden bağlam ALMAZ
+    ver [1];
+}
+işlev main() -> tam32 {
+    değişken a = hiç;                       // T014
+    değişken b = tamam(1);                  // T014: hata tipi bilinmiyor
+    değişken c = hata("x");                 // T014
+    değişken d = değer(hiç);                // T014
+    değişken e = Sec::Bos;                  // T014
+    değişken g = Sec::Var(Sec::Bos);        // T014
+    değişken h = [hiç, hiç];                // T014
+    değişken i = || hiç;                    // T014
+    değişken j = |x: tam32| { eğer x > 1 { ver hiç; } ver hiç; };   // T014
+    değişken k = [hata("x"), tamam(5)];     // T014
+    değişken m: işlev(tam64) -> tam64 = |v: tam64| { eğer v > 3 { ver "a"; } ver v; };   // T020
+    değişken n: işlev(tam64) -> boş = |v: tam64| { ver 1; };                              // T020
+    ver 0;
+}

@@ -1,0 +1,14 @@
+// [D-1036] Tipi değerden ya da bağlamdan belli olan bağlamalar.
+çeşit Sec<T> { Bos, Var(T) }
+işlev main() -> tam32 {
+    değişken a = değer(1);
+    değişken b = Sec::Var(1);
+    değişken c = [hiç, değer(4)];
+    değişken d = |x: tam32| { eğer x > 1 { ver hiç; } ver değer(x); };
+    değişken e: seçimlik<tam32> = hiç;
+    değişken f: işlev() -> sonuç<tam64, metin> = || { eğer doğru { ver hata("x"); } ver tamam(1); };
+    değişken g: Sec<Sec<tam8>> = Sec::Var(Sec::Bos);
+    değişken h = dizi_olustur(3);
+    değişken i: işlev(tam64) -> tam64 = |v: tam64| { eğer v > 3 { ver 1; } ver v; };
+    ver 0;
+}
