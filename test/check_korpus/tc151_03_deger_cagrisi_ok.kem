@@ -1,0 +1,9 @@
+// Doğru arite ve tiple aynı çağrılar geçer.
+sabit A: işlev(tam64) -> tam64 = |x: tam64| x;
+işlev g() -> işlev(tam32) -> tam32 { ver |x: tam32| x; }
+işlev main() -> tam32 {
+    değişken e: işlev(metin) -> tam32 = metin_uzunluk;
+    değişken y: tam64 = A(1);
+    değişken z: tam32 = (|| 5)();
+    ver (|x: tam32| x)(1) + g()(2) + e("a") + z;
+}

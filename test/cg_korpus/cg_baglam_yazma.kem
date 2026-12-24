@@ -1,0 +1,35 @@
+// Bağlamı bilinen literal yazma yerleri: generic alan, `dizi_ekle`, dizi gözü, desen bağlaması, `*p`; işlev döndüren kapanışlar.
+yapı K<T> { v: T; d: Dizi<T>; }
+yapı KM { v: metin; }
+yapı P { p: *Dizi<tam64>; }
+işlev fn0(d: Dizi<K<metin>>) -> Dizi<K<metin>> { ver d; }
+işlev g() -> işlev() -> tam64 { ver || 5; }
+çeşit C { F(işlev() -> tam64), V }
+işlev main() -> tam32 {
+    değişken k: K<Dizi<tam64>> = K { v: [1], d: [] };
+    dizi_ekle(k.d, []);
+    dizi_ekle(k.d, [1, 8589934592]);
+    eğer k.d[1][1] != 8589934592 { ver 1; }
+    k.d[0] = [2, 8589934592];
+    eğer k.d[0][1] != 8589934592 { ver 2; }
+    k.d[0] = []; k.v = []; k.v = [3, 8589934592];
+    eğer k.v[1] + (dizi_boyut(k.d[0]) olarak tam64) != 8589934592 { ver 3; }
+    değişken o: seçimlik<Dizi<tam64>> = değer([1]);
+    eşleş o { değer(y) => { y = []; eğer dizi_boyut(y) != 0 { ver 4; } y = [4, 8589934592]; eğer y[1] != 8589934592 { ver 5; } } hiç => {} }
+    değişken v = fn0([]);
+    dizi_ekle(v, K { v: "a", d: [] });
+    dizi_ekle(v, K { v: "b", d: ["x"] });
+    eğer dizi_boyut(v) != 2 { ver 6; }
+    değişken x: Dizi<tam64> = [1];
+    güvensiz { değişken p: *Dizi<tam64> = (&x) olarak *Dizi<tam64>; *p = []; eğer dizi_boyut(x) != 0 { ver 7; } *p = [5, 8589934592]; }
+    eğer x[1] != 8589934592 { ver 8; }
+    değişken d: Dizi<işlev() -> tam64> = [|| 5];
+    değişken y: tam64 = d[0](); dizi_ekle(d, || 6); d[0] = || 7;
+    eğer y + d[1]() + d[0]() != 18 { ver 9; }
+    eğer g()() != 5 { ver 10; }
+    değişken c = C::F(|| 6);
+    eşleş c { C::F(f) => { eğer f() != 6 { ver 11; } } C::V => { } }
+    değişken oo: seçimlik<işlev() -> tam64> = değer(|| 7);
+    eşleş oo { değer(f) => { eğer f() != 7 { ver 12; } } hiç => { } }
+    ver 42;
+}

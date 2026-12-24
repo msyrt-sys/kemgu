@@ -1,0 +1,20 @@
+// Koşulda, `eşleş` ve `için` başında ayraç içindeki yapı literali (`(..)`, `[..]`, çağrı argümanı).
+yapı K { n: tam32; }
+yapı H { d: Dizi<K>; }
+uygula H { işlev bul(&kendin, k: K) -> seçimlik<tam32> { için x: kendin.d { eğer x.n == k.n { ver değer(x.n); } } ver hiç; } }
+işlev f(k: K) -> tam32 { ver k.n; }
+işlev main() -> tam32 {
+    değişken t = 0;
+    eğer (f(K { n: 1 }) == 1) { t = t + 1; }
+    eğer f((K { n: 1 })) == 1 { t = t + 1; }
+    için x: [K { n: 1 }, K { n: 3 }] { t = t + x.n; }
+    değişken h = H { d: [K { n: 7 }] };
+    eşleş h.bul(K { n: 7 }) { değer(x) => { t = t + x; } hiç => { ver 1; } }
+    iken f(K { n: t }) < 20 { t = t + 1; }
+    değişken n = 5;
+    eğer n == 5 { t = t + 1; }
+    eğer (n == 5) { t = t + 1; }
+    iken (n) > 4 { n = n - 1; }
+    eğer [n][0] == n { t = t + 1; }
+    ver t + 19;
+}
