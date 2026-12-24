@@ -121,3 +121,27 @@ yayımlayabilir veya tamamlanmamış işlemi temiz gösterebilir.
 Son ölçümde son yazı etkisi %0,979. Ortak EFI öncesi 4688,834 ms ile
 eş çift etkisi %10,123. Ham eş çift farkı %1,183. Farklı koşulardaki
 oynaklık nedeniyle %5 kabulü sağlanmış sayılmadı.
+
+## Ek 2 · G73
+
+`KEMGU_KESINTI_SAYAC=1 make -j1 calistir_x86_bolum_kesinti` iki kere
+geçti. Her birinde bir FLUSH sırası ve iki tohumla 20 kesinti ve 20
+kurtarma var. ARM64 konakta x86 QMP query-kvm 82 kez False döndürdü.
+İlk koşu 83,50 sn, aynı çekirdek önbellekten gelince 64,93 sn.
+Farkın tamamı derlemeye atfedilemez. İki işçinin süreleri örtüşüyor.
+
+| Ölçüm (ms) | Derlendi | Önbellekten |
+|---|---:|---:|
+| Kesinti öncesi açılış medyanı | 554,19 | 565,98 |
+| Kurtarma açılışı medyanı | 610,93 | 615,27 |
+| Komuttan NBD kilidine medyan | 539,85 | 510,22 |
+| Kilitten bildirime medyan | 0,053 | 0,059 |
+| Sıra deneyinde 19 yazmanın QMP toplamı | 2,643 | 2,259 |
+| Kilit bırakıldıktan sync sonuna | 566,74 | 75,33 |
+
+Sıra deneyinde komuttan kilide 495,12 ve 498,28 ms geçti. Tamamlanan
+disk yazmaları bunun yaklaşık %0,5'i. QMP'de bekletilen FLUSH tamamlanmış
+görünmedi. Dalga 83 ölçümünde TCG'de 21,22 sn ve ilk açılış medyanı
+569 ms idi. Bu koşumda yavaşlık x86 KVM olmadan da ortaya çıktı.
+Bu konakta x86 KVM etkinleştirilemediği için eski 83/13 farkının
+hızlandırıcıya bağlı kısmını ayırmak mümkün olmadı.

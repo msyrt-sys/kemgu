@@ -130,3 +130,18 @@ Bu tur matriste geçiş olarak sayılmadı.
 COM1 ve PCI verici beklemesi değişince `make -j1 calistir_kem_os_x86`
 26 sn içinde geçti. Altıncı kanıtın iki komutu, ring3'ten UART satır
 okuması, istisna ve panik yolları da çalıştı. Kök tarife dokunulmadı.
+
+G73 x86 TCG'de 41 + 41 açılış başarılı. İki işçi ve iki tohumla
+83,50 ve 64,93 sn. KVM karşılaştırmasının sınırı bulgularda.
+
+Yük deneyi CPU 14 ve 15 kullanıyor. Aynı işlemcide meşgul döngü
+ve QEMU var. MCS ve bilet kilidinde döngü işlemciyi sched_yield ile
+düzenli bırakıyor. MCS'nin ilk KVM grubunun başında bırakmayan döngü
+ile 8–12 sn görüldü. İşlemciyi bırakınca örnekler 0,17–0,33 sn.
+x86 MTTCG'de ana iş parçacığı ve vCPU 0 ile meşgul döngü aynı
+işlemcide. Diğer sanal işlemciler 14 ve 15 dışında çalışıyor.
+İlk dört işlemcili çalışmada tümünü tek işlemcide tutunca sayaç
+211.890'dan 217.573'e yaklaşık 6 sn içinde geldi. Yardımcı işlemciler
+ayrılınca tam 4 milyon ve 8 milyon kontrolleri geçti. İki konuk
+gerektiren deneyler sırasında diğer QEMU kapıları bekliyor. Sürelere
+bu bekleme ve gerekiyorsa derleme de dahil.
