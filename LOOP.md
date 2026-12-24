@@ -1026,10 +1026,18 @@
       Ayni sinif (D-1027 kosusu, yuk ~60): `calistir_arm_smp_ipi` (`SGI tamamlanmadi`), `calistir_bm_x86_disk` (74. yazmada kesilecekti, sayac
       90'da okundu) ve `calistir_bm_x86_ag_pc` (indir -5); ucu de tek basina yesil. Ikinci kosu (kosucu, KVM):
       `calistir_bm_x86_smp_surec_hesap` (`canli dilim ornegi`nden once cocuk bitti: cocugun omru sabit, ornekleme konak hizina bagli).
-- [ ] **G93 [M] (D-1027 kosusu, H0) GEREKSIZ BOLGE:** 338 islev her cagrida `kdl_bolge_olustur` acar; cogunda bolge yalniz HIC bellek
-      ayirmayan yardimcilara (`kb`, `bilinen_tip_mi`, `ikili_onc`) gecirilir. "Bu islev (gecisli) bolge kullanir mi" bilgisi cikarilip
-      `rho_yerel_gerek` ona baglanmali. Olcum: `op_emit`te tek basina denetimin %1,3'u. Cekirdekte 561 bolgenin 79'u HIC kullanilmiyor
-      (nvme/ahci/xhci emir yolu).
+- [x] (KAPANDI D-1031) **G93 [M] (H0) GEREKSIZ BOLGE:** islev her cagrida, hic bellek ayirmayan yardimcilar icin bolge aciyordu. Artik cagrilanin
+      (gecisli) `%rho` kullanip kullanmadigi sorulur. Bolge acan yer: cekirdek 561 → 84, derleyici
+      (`--tahliye`) 765 → 84. Kalan: ozyinelemeli skaler islev (`fib`) hala acar (ihtiyatli).
+- [ ] **G97 [L] (D-1030, H2/H3) ANNOTASYON SİLME SINAMASI (yeni kâhin, ikinci derleyici istemez):** `değişken x: T = v`den T silinir; denetleyici OK
+      diyorsa çıkış orijinalle aynı olmalı. 473 dosya, 1295 geçerli varyant, 43 fark (hepsi eski): 21 sessiz yanlış değer (`p: *tam64`/`*dtam8` silinince
+      gösterilen genişlik 32 bit; `r: &H` silinince alan 0; `t: tam64 = görev_birleştir(..)`; ikisi çökme) + 22 geçersiz IR (bağlamsız `değer/tamam/hata/hiç`,
+      kapanış döndüren çağrı). Aynı sınıf çeşit yükünde: `S::V(hiç)`, `S::V(tamam(m))`, `S::V(islev_adi)`, `S::V(metin_birlestir(..))` geçersiz IR. `S::V(&m)` çıkarılmaz (üretici `T = &U`
+      yükünü taşımıyor). Yapılacak: tip değerden çıkarılsın ya da tanı verilsin; sınama kapıya bağlansın.
+- [ ] G98 [M] (D-1031, H0/H4) modul/metot cagrisinin (`ic::yeni(n)`) yerele hapsedilen `Dizi` sonucu cagiranin `%rho`suna gidiyor; ayni sekil duz ad
+      ile (`yeni2(n)`) islevin kendi bolgesine gider (`cagri_rho_sec`). Guvenli ama uzun omurlu cagiranda birikir. Eski surumde de boyle.
+- [ ] G96 [S] (D-1031, H0) kazanci derleyicinin KENDISI ancak tohum yenilenince gorur (`build/codegen`i eski tohum uretir): olculen `--check` talimati
+      -%15,5. Tohumu yenileme adimi (uc uclu + `SHA256`) ve `derleme_olcum` tabaninin nasil kayacagi birlikte ele alinmali.
 - [x] (KAPANDI D-1029) **G91 [L] (H3, SESSIZ SIZINTI)** generic govde `T` opakken bir kez denetlendigi icin gizli tiple cagri `a == b`, `d[a]`,
       `a / b`yi ve generic yapi metotlarini sessizce aciyordu. Kural: CT-GENERIC (gozlenen tip parametresine gizli tip CT003).
 - [ ] **G92 [M] (D-1028, H3)** `p: &Dizi<T>` uzerinden `dizi_ekle/dizi_yaz/dizi_kapasite_ayarla` serbest. Reddetmek 25+ dosyayi kiriyor (imzalar
@@ -1041,7 +1049,8 @@
       somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
 - [ ] **G95 [M] (D-1030, H2)** annotasyonsuz generic yapi literali (`z = K { v: 1 }`) `K<>` tipinde kalir (C'den): okuma T001 (gereksiz red),
       `z.v = "x"` SESSIZ. Tip yukten cikarsanmali (`yapi_dogal`) ve uretici ayni ornegi secmeli. Yan bulgular: `kendin.tut(3)` (parametre `T`)
-      sessiz; ic ice desende baglama (`değer(Q::V(z))`) T002 (gereksiz red); `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007 (kapanisin tipi sorgudan sonra kaydediliyor).
+      sessiz; literal, T baska argumandan `dtam8`/`kesirli32` iken T001 (`gk(b, 250)`), T once literalden baglaninca T001 (`ters(-1, k)`): gereksiz red;
+      ic ice desende baglama (`değer(Q::V(z))`) T002 (gereksiz red); `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007 (kapanisin tipi sorgudan sonra kaydediliyor).
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
@@ -5993,3 +6002,11 @@
 - 2026-12-24 D-1030 (G94, H2): OPAK `T`. Somut tip isteyen yerde `T` reddedilir (koşul, mantıksal işleç, indeks, alan, çağrı, `için`, yerleşik argümanı);
   generic alana atama alıcının tip argümanıyla denetlenir; generic `uygula` içinde `kendin.x()` çözülür. Kök bulgu: metotlar generic tablosuna çıplak
   adla giriyordu, aynı adlı serbest `tut<T>` aranırken metot bulunuyordu (sahte T044; LR002/CT003 sessiz).
+- 2026-12-24 D-1030 (devam, H2): çeşit değeri tipini yükünden alır (`değişken s = Ç::V(m)`): denetleyici artık gereksiz reddetmiyor, üretici de aynı tipi
+  kullanıyor. İki ESKİ sessiz yanlış kapandı: `gen(S::V(m), 0)` yükü 32 bite kırpıyordu; T başka argümandan `tam64` iken `iki(m, -1)` -1 dönmüyordu (32 bit argüman, 64 bit parametre).
+  Ayrıca yüksüz varyant (`s: S<metin> = S::Y`, argüman, alan, dizi, dönüş…) hiçbir konumda derlenmiyordu; yerleşim artık bağlamdan (15 şekil).
+- 2026-12-24 D-1031 (G93, H0): GEREKSİZ BÖLGE. Bağımsız IR denetimi (kaldırılan her bölge için çağrılanın `%rho` kullanmadığı) 3393 kaynakta iki kipte
+  koşuldu; bir gerçek kaçak buldu (satır içi modül işlevi), düzeltildi. DERS: tahliye kipi AYRI taranır, kusur yalnız orada görünüyordu.
+- 2026-12-24 D-1029 düzeltme: `sabitsüre` geçen programda BÜTÜN modüller kayıt taşıyan yola düşüyor, D-943'ün modül başına toplu serbesti kayboluyordu
+  (kabuk --check 77 → 180 MB). Kapalı işlev artık kayıt sayısını da döndürür, yalnız kaydı olan modül taşınır (77 MB). DERS: hızlı kapılara
+  `calistir_derleme_olcum` HER ara commit'te girmeli; doğruluk taramalarının hiçbiri bunu görmedi.

@@ -1,0 +1,23 @@
+// [D-1030] T başka argümandan tam64 iken `-1` özelleşen işleve 32 bit geçiyordu: sessiz yanlış değer.
+çeşit S<T> { V(T), Y }
+yapı K<T> { v: T; }
+uygula<T> K<T> { işlev sec(&kendin, y: T) -> T { ver y; } }
+işlev gk<T>(s: K<T>, y: T) -> T { ver y; }
+işlev gd<T>(s: Dizi<T>, y: T) -> T { ver y; }
+işlev gen<T>(s: S<T>, y: T) -> T { ver y; }
+işlev iki<T>(a: T, b: T) -> T { ver b; }
+işlev main() -> tam32 {
+    değişken m: tam64 = 8589934592;
+    değişken k: K<tam64> = K { v: m };
+    değişken d: Dizi<tam64> = [m];
+    değişken e: tam32 = 0 - 3;
+    eğer gk(k, -1) != -1 { ver 1; }
+    eğer gd(d, -1) != -1 { ver 2; }
+    eğer gen(S::V(m), -1) != -1 { ver 3; }
+    eğer iki(m, -1) != -1 { ver 4; }
+    eğer k.sec(-1) != -1 { ver 5; }
+    eğer gk::<tam64>(k, -1) != -1 { ver 6; }
+    eğer iki(e, -1) != -1 { ver 7; }
+    eğer gk(k, m) != m { ver 8; }
+    ver 42;
+}

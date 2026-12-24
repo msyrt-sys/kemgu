@@ -1,0 +1,74 @@
+// [D-1030] Annotasyonsuz generic çeşit değeri: yerleşim yükün tipinden (önceden T = tam32: `S::V(m)` 2^33'ü kırpıyor, `S::V("a")` geçersiz IR).
+çeşit S<T> { V(T), Y }
+çeşit I<A, B> { Iki(A, B), Bir(A), Y }
+yapı N { a: tam64; b: metin; }
+yapı G<T> { s: S<T>; }
+işlev gen<T>(s: S<T>, y: T) -> T { eşleş s { S::V(x) => { ver x; } S::Y => { ver y; } } ver y; }
+işlev sar<T>(a: T) -> T { değişken s = S::V(a); eşleş s { S::V(x) => { ver x; } S::Y => { ver a; } } ver a; }
+işlev yap(m: tam64) -> S<tam64> { ver S::V(m); }
+işlev c01(m: tam64) -> tam32 { değişken s = S::V(S::V(m)); eşleş s { S::V(t) => { eşleş t { S::V(x) => { eğer x == m { ver 42; } ver 3; } S::Y => { ver 4; } } } S::Y => { ver 0; } } ver 1; }
+işlev c02(m: tam64) -> tam32 { değişken s = I::Bir(m); eşleş s { I::Iki(a, b) => { ver 5; } I::Bir(x) => { eğer x == m { ver 42; } ver 3; } I::Y => { ver 0; } } ver 1; }
+işlev c03(m: tam64) -> tam32 { değişken s = S::V(m); eğer gen(s, 0) == m { ver 42; } ver 3; }
+işlev c04(m: tam64) -> tam32 { eğer gen(S::V(m), 0) == m { ver 42; } ver 3; }
+işlev c05(m: tam64) -> tam32 { eğer (sar(m) == m) ve (metin_uzunluk(sar("abc")) == 3) ve (sar(5) == 5) { ver 42; } ver 3; }
+işlev c06(m: tam64) -> tam32 { değişken s = yap(m); eşleş s { S::V(x) => { eğer x == m { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c07(m: tam64) -> tam32 { değişken s = S::V(m); değişken t = s; eşleş t { S::V(x) => { eğer x == m { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c08(m: tam64) -> tam32 { değişken s = S::V(-5); eşleş s { S::V(x) => { eğer x == -5 { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c09(m: tam64) -> tam32 { değişken s = S::V(değer(m)); eşleş s { S::V(o) => { eşleş o { değer(x) => { eğer x == m { ver 42; } ver 3; } hiç => { ver 4; } } } S::Y => { ver 0; } } ver 1; }
+işlev c10(m: tam64) -> tam32 { değişken s = S::Y; eşleş s { S::V(x) => { ver 3; } S::Y => { ver 42; } } ver 1; }
+işlev c11(m: tam64) -> tam32 { değişken s = S::V(m); s = S::V(m + 1); eşleş s { S::V(x) => { eğer x == m + 1 { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c12(m: tam64) -> tam32 { değişken d = [S::V(m), S::Y]; eşleş d[0] { S::V(x) => { eğer x == m { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c13(m: tam64) -> tam32 { değişken s = S::V(N { a: m, b: "yz" }); eşleş s { S::V(x) => { eğer (x.a == m) ve (metin_uzunluk(x.b) == 2) { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c14(m: tam64) -> tam32 { değişken s = S::V(["ab", "c"]); eşleş s { S::V(x) => { eğer x[1] == "c" { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c15(m: tam64) -> tam32 { değişken s = S::V("abc"); eşleş s { S::V(x) => { eğer x == metin_birlestir("ab", "c") { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c16(m: tam64) -> tam32 { değişken g: G<tam64> = G { s: S::V(m) }; eşleş g.s { S::V(x) => { eğer x == m { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c17(m: tam64) -> tam32 { değişken s = I::Iki("abc", m); eşleş s { I::Iki(a, b) => { eğer (metin_uzunluk(a) == 3) ve (b == m) { ver 42; } ver 3; } I::Bir(a) => { ver 4; } I::Y => { ver 0; } } ver 1; }
+işlev c18(m: tam64) -> tam32 { değişken s = S::V(1.5); eşleş s { S::V(x) => { eğer x == 1.5 { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c19(m: tam64) -> tam32 { değişken k: dtam8 = 200; değişken s = S::V(k); eşleş s { S::V(x) => { eğer (x olarak tam32) == 200 { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c20(m: tam64) -> tam32 { eşleş S::V("abc") { S::V(x) => { ver metin_uzunluk(x) + 39; } S::Y => { ver 0; } } ver 1; }
+işlev c21(m: tam64) -> tam32 { değişken s = S::V('ş'); eşleş s { S::V(x) => { eğer x == 'ş' { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c22(m: tam64) -> tam32 { değişken s: S<tam64> = S::V(5); eşleş s { S::V(x) => { eğer x + m == m + 5 { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev al(s: S<metin>) -> tam32 { eşleş s { S::V(x) => { ver metin_uzunluk(x) + 39; } S::Y => { ver 0; } } ver 1; }
+işlev ur() -> S<metin> { ver S::V(metin_birlestir("ab", "c")); }
+işlev c23(m: tam64) -> tam32 { değişken s = I::Iki("abc", 7); eşleş s { I::Iki(a, b) => { ver metin_uzunluk(a) + b + 32; } I::Bir(a) => { ver 4; } I::Y => { ver 0; } } ver 1; }
+işlev c24(m: tam64) -> tam32 { değişken s = I::Iki(m, 'ş'); eşleş s { I::Iki(a, b) => { eğer (a == m) ve (b == 'ş') { ver 42; } ver 3; } I::Bir(a) => { ver 4; } I::Y => { ver 0; } } ver 1; }
+işlev c25(m: tam64) -> tam32 { değişken s: S<S<tam64>> = S::V(S::V(5)); eşleş s { S::V(x) => { eşleş x { S::V(y) => { eğer y + m == m + 5 { ver 42; } ver 3; } S::Y => { ver 5; } } } S::Y => { ver 0; } } ver 1; }
+işlev c26(m: tam64) -> tam32 { ver al(S::V(metin_birlestir("ab", "c"))); }
+işlev c27(m: tam64) -> tam32 { eşleş ur() { S::V(x) => { ver metin_uzunluk(x) + 39; } S::Y => { ver 0; } } ver 1; }
+işlev c28(m: tam64) -> tam32 { değişken s: S<metin> = S::Y; s = S::V(metin_birlestir("ab", "c")); ver al(s); }
+işlev c29(m: tam64) -> tam32 { değişken s = S::V(S::V(m)); eşleş s { S::V(x) => { eşleş x { S::V(y) => { eğer y == m { ver 42; } ver 3; } S::Y => { ver 5; } } } S::Y => { ver 0; } } ver 1; }
+işlev c30(m: tam64) -> tam32 { değişken s = S::V(|x: tam32| x + 1); eşleş s { S::V(f) => { ver f(41); } S::Y => { ver 0; } } ver 1; }
+işlev main() -> tam32 {
+    değişken m: tam64 = 8589934592;
+    eğer c01(m) != 42 { ver 1; }
+    eğer c02(m) != 42 { ver 2; }
+    eğer c03(m) != 42 { ver 3; }
+    eğer c04(m) != 42 { ver 4; }
+    eğer c05(m) != 42 { ver 5; }
+    eğer c06(m) != 42 { ver 6; }
+    eğer c07(m) != 42 { ver 7; }
+    eğer c08(m) != 42 { ver 8; }
+    eğer c09(m) != 42 { ver 9; }
+    eğer c10(m) != 42 { ver 10; }
+    eğer c11(m) != 42 { ver 11; }
+    eğer c12(m) != 42 { ver 12; }
+    eğer c13(m) != 42 { ver 13; }
+    eğer c14(m) != 42 { ver 14; }
+    eğer c15(m) != 42 { ver 15; }
+    eğer c16(m) != 42 { ver 16; }
+    eğer c17(m) != 42 { ver 17; }
+    eğer c18(m) != 42 { ver 18; }
+    eğer c19(m) != 42 { ver 19; }
+    eğer c20(m) != 42 { ver 20; }
+    eğer c21(m) != 42 { ver 21; }
+    eğer c22(m) != 42 { ver 22; }
+    eğer c23(m) != 42 { ver 23; }
+    eğer c24(m) != 42 { ver 24; }
+    eğer c25(m) != 42 { ver 25; }
+    eğer c26(m) != 42 { ver 26; }
+    eğer c27(m) != 42 { ver 27; }
+    eğer c28(m) != 42 { ver 28; }
+    eğer c29(m) != 42 { ver 29; }
+    eğer c30(m) != 42 { ver 30; }
+    ver 42;
+}

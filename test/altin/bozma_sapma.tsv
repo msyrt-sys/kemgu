@@ -49,3 +49,4 @@
 2836,2888,5759,6641,9592	L001	tüketimden önce `ver` var: lineer değer o çıkışta sızar; C akışa bakmıyordu (D-1027)
 6371	OK	erişilemeyen kodda oluşan lineer değer sızmaz; C akışa bakmadan reddediyordu (D-1027)
 12794	L001,T047	tüketimden önce `ver` var: lineer değer o çıkışta sızar; C akışa bakmıyordu (D-1027); `ver 7` ayrıca T047
+2734,3840,8304,8625,8952,8955	OK	annotasyonsuz `değişken s = Ç::V(yük)` tipini yükünden alır, program doğru koşar; C ve eski KEMGU T = tam32 sayıp reddediyordu (D-1030)
