@@ -134,4 +134,11 @@ işlev w07() { dizi_ekle(&SD, 3); }                                             
 işlev w08() { dizi_ekle(SK.w, 3); }                                                       // T022
 işlev w09() { dizi_ekle(SI[0], 3); }                                                      // T022
 uygula<T> NK<T> { işlev n_kos(&kendin) { eğer kendin.v { } } }                            // T021
+özellik NO { işlev n_oz(&kendin) -> tam32; }
+işlev n_oz<T>(a: T) -> mantıksal { ver a == a; }
+işlev w10(s: sabitsüre<tam32>) -> mantıksal { ver n_oz(s); }                              // CT003
+işlev w11<T>(a: T) { a.yok(); }                                                           // T007
+işlev w12<T: NO>(a: T) { a.yok(); }                                                       // T007
+işlev w13<T: NO>(a: T) -> tam32 { ver a.n_oz(); }
+işlev w14<T: NO>(a: T) -> tam32 { ver a.n_oz; }                                           // T007
 işlev main() -> tam32 { ver 0; }

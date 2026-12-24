@@ -13634,7 +13634,6 @@ işlev bolge_kapali_islev(p: &değişken Ayr, idx: tam32, def_ad: metin) -> mant
     eğer ciplak_mi(p, idx) == 1 { ver yanlış; }
     eğer metin_uzunluk(p.fn_ad_zorla) > 0 { ver yanlış; }          // jenerik örnek (C spec_icinde)
     değişken fgi: tam32 = fg_ilk(p, idx);
-    eğer fgi < 0 { fgi = fg_bul(p, dizi_al(p.a_deg, idx)); }
     eğer (fgi >= 0) ve (dizi_al(p.fg_gs, fgi) > 0) { ver yanlış; }   // jenerik (C tip_param_sayi > 0)
     eğer metin_uzunluk(p.mod_onek) > 0 { ver yanlış; }             // modül işlevi (C aktif_modul_onek)
     eğer bk_skaler_ir(p.cur_ret) == yanlış { ver yanlış; }
@@ -21791,10 +21790,7 @@ işlev t007_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer metin_uzunluk(nt) > 1 ve bayt(nt, 0) == 42 { ver sekil_hata(p, idx, "T007"); }   // '*'
     eğer islev_adi_degeri_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))) { ver sekil_hata(p, idx, "T007"); }   // [D-1005]
     değişken ntt: metin = tam_soy(tam_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))));
-    // [D-1030] sınırlı `T` (`T: Alan`) üzerinde özelliğin metodu; adı yanlışsa T007 kalır
-    eğer (idx == p.cagri_hedef) ve metin_baslar(ntt, "%") {
-        eğer metin_uzunluk(metot_anahtari(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)), dizi_al(p.a_deg, idx))) > 0 { ver 0; }
-    }
+    eğer (idx == p.cagri_hedef) ve metin_baslar(ntt, "%") { ver 0; }   // [D-1030] `T: Alan` metodu: metot yolu sorar (yanlış adda T007)
     eğer bilesik_deger_mi(ntt) { ver sekil_hata(p, idx, "T007"); }   // [D-1019] `xs.alan`
     ver 0;
 }
