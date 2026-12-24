@@ -450,6 +450,7 @@ yapı Ayr {
     lamd_tam: Dizi<metin>;                     // [D-1002] LAMBDA → dönüşün tam tipi (lamd_n ile paralel)
     sb_ad: Dizi<metin>; sb_tip: Dizi<metin>;   // [D-998] üst düzey sabitlerin tipi
     ci_kok: tam32; ci_ad: Dizi<metin>; ci_k: Dizi<tam32>;   // [D-987] capraz_imza_tasi: kökün üst düzey işlev adları (-2 kurulmadı)
+    simge_cak: Dizi<metin>;   // C simgesiyle çakışan işlev adları (`islev_simgesi`)
     gyb_n: Dizi<tam32>; gyb_t: Dizi<metin>;   // [D-1019] iç içe generic yapı literali → beklenen tam tip (`Dis<metin>.ic` → `Ic<metin>`)
     gt_ic: tam32;   // [D-1019] genel_topla modül derinliği
     dogal_bag: mantıksal;   // [D-1037] `tam_dogal` annotasyonsuz bağlamanın tipini soruyor: içteki `dizi_olustur(n)` Dizi<tam32>
@@ -10417,6 +10418,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         eğer (kullanici == 0) ve (p.tahliye_bolge == 1) ve tahliye_metin_uretir(fname) {
             fname = metin_birlestir(fname, "_r"); callee_rho = 1; crho = p.rho_ref;
         }
+        eğer kullanici == 1 { fname = islev_simgesi(p, fname); }
         // void çağrı: %r = atanmaz.
         eğer metin_esit(rt, "void") {
             yaz_str("  call void @"); ir_ad_yaz(fname); yaz_str("(");
@@ -14590,7 +14592,7 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     // [D-821] D7e1s: içe aktarılan modülün işlevi bu birimde yalnız BİLDİRİLİR
     // (C `islev_uret` `yalniz_bildir` aynası); imza define'ınkiyle aynı kuraldan.
     eğer (p.birim_bildir == 1) ve (metin_uzunluk(p.fn_ad_zorla) == 0) {
-        yaz_str("declare "); yaz_str(p.cur_ret); yaz_str(" @"); ir_ad_yaz(def_ad); yaz_str("(");
+        yaz_str("declare "); yaz_str(p.cur_ret); yaz_str(" @"); ir_ad_yaz(islev_simgesi(p, def_ad)); yaz_str("(");
         eğer rho_var == 1 { yaz_str("ptr"); }
         değişken bpn: tam32 = 0;
         değişken bi: tam32 = 0;
@@ -14610,7 +14612,7 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer (p.birim == 1) ve (metin_uzunluk(p.fn_ad_zorla) > 0) { yaz_str("define linkonce_odr "); }
     değilse { yaz_str("define "); }
     yaz_str(p.cur_ret); yaz_str(" @");
-    ir_ad_yaz(def_ad); yaz_str("(");
+    ir_ad_yaz(islev_simgesi(p, def_ad)); yaz_str("(");
     eğer rho_var == 1 { yaz_str("ptr %rho"); }   // V2-F4.2a: ρ ilk param (çıplak/main hariç)
     değişken pn: tam32 = 0;
     değişken i: tam32 = 0;
@@ -14990,6 +14992,16 @@ işlev param_ir_kaydet(p: &değişken Ayr, fn: tam32, onek: metin) -> tam32 {
     ver 0;
 }
 // Üst-düzey ISLEV'leri tara (DISA/MODUL içine iner).
+// Konakta C kütüphanesinin / çalışma zamanının simgesi olan üst düzey adlar: `işlev strcmp(..)` çalışma zamanının
+// `==`ini kendine bağlıyordu. Bunların IR adı `kem.<ad>` olur; `dışa`/`çıplak` işlev ve bare-metal hedef adını korur.
+işlev c_simgesi_mi(ad: metin) -> mantıksal {
+    ver metin_baslar(ad, "kdl_") veya metin_baslar(ad, "pthread_") veya metin_baslar(ad, "__")
+        veya metin_icerir(" abort accept access aligned_alloc asprintf atexit atof atoi atol bcmp bcopy bind bsearch bzero calloc close closedir connect dlopen dlsym dup dup2 environ errno exit _exit fclose feof ferror fflush fgetc fgets fileno fopen fork fprintf fputc fputs fread free freeaddrinfo fscanf fseek fstat ftell fwrite getaddrinfo getc getchar getcwd getenv getpid gettimeofday ioctl isatty kill listen localeconv localtime longjmp lseek lstat madvise mallinfo malloc mallopt memalign memchr memcmp memcpy memmove memset mkdir mmap mprotect munmap nanosleep open opendir perror pipe poll posix_memalign printf putc putchar puts qsort raise rand read readdir readlink realloc recv recvfrom remove rename rewind rmdir select send sendto setenv setjmp setlocale setsockopt setvbuf shutdown sigaction signal sigprocmask sleep snprintf socket sprintf sscanf stat stderr stdin stdout strcasecmp strcat strchr strcmp strcpy strcspn strdup strerror strlen strncasecmp strncat strncmp strncpy strnlen strrchr strspn strstr strtod strtof strtok strtol strtoll strtoul strtoull syscall sysconf system time tolower toupper uname unlink usleep vasprintf vfprintf vprintf vsnprintf vsprintf wait waitpid write ceil cos exp fabs floor fmax fmin fmod fmodf log pow round sin sqrt tan trunc ", metin_birlestir(metin_birlestir(" ", ad), " "));
+}
+işlev islev_simgesi(p: &değişken Ayr, ad: metin) -> metin {
+    eğer ay_metin_listede(p.simge_cak, ad) { ver metin_birlestir("kem.", ad); }
+    ver ad;
+}
 işlev param_ir_topla(p: &değişken Ayr, kok: tam32, onek: metin) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, kok);
     değişken cs: tam32 = dizi_al(p.a_cs, kok);
@@ -15001,7 +15013,12 @@ işlev param_ir_topla(p: &değişken Ayr, kok: tam32, onek: metin) -> tam32 {
         eğer metin_esit(ua, "MODUL") {
             param_ir_topla(p, u, mangle(onek, dizi_al(p.a_deg, u)));
         }
-        eğer metin_esit(ua, "ISLEV") { param_ir_kaydet(p, u, onek); }
+        eğer metin_esit(ua, "ISLEV") {
+            param_ir_kaydet(p, u, onek);
+            eğer (metin_uzunluk(onek) == 0) ve (dizi_al(p.a_tk, kok) != TK_DISA) ve (ciplak_mi(p, u) == 0) ve metin_esit(p.hedef_triple, konak_triple()) {
+                eğer c_simgesi_mi(dizi_al(p.a_deg, u)) { dizi_ekle(p.simge_cak, dizi_al(p.a_deg, u)); }
+            }
+        }
         i = i + 1;
     }
     ver 0;
@@ -15020,7 +15037,7 @@ işlev islev_degeri_uret(p: &değişken Ayr, fadv: metin, ad: metin) -> metin {
     değişken f0: metin = reg_str(yeni_reg(p));
     yaz_str("  "); yaz_str(f0);
     yaz_str(" = insertvalue { ptr, ptr } undef, ptr @");
-    yaz_str(ir_kur_ad(fadv)); yaz_str(", 0"); yb(10);
+    yaz_str(ir_kur_ad(islev_simgesi(p, fadv))); yaz_str(", 0"); yb(10);
     değişken f1: metin = reg_str(yeni_reg(p));
     yaz_str("  "); yaz_str(f1);
     yaz_str(" = insertvalue { ptr, ptr } "); yaz_str(f0);
@@ -29545,7 +29562,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         str_deg: [],
         tp_yad: [], tp_ad: [], tp_pending: [], mono_sp: [], mono_si: [], mono_stn: [], nu_ad: [], nu_tk: [], nu_tn: [], nu_tip: [], nuh_k: [], nuh_kap: 0, nuh_boy: 0, g_sabit_mo: [], ozm_oz: [], ozm_ad: [], ozm_vs: [], uyg_tam: [], uyg_sn: [], uyg_nd: [], umd_nd: [], umd_yol: [], ugp_bl: [], bs_ad: [], bs_sat: [], bs_sut: [], tpc_sat: [], tpc_sut: [], snr_k: [], oz_eksik: 0, fs_sn: [], kes_sn: [], oz_dug: [], oz_onek: [], vm_met: [], vm_tok: [], vm_kop: [], vm_oz: [], cg_fn: 0 - 1, mono_mangled: [], mono_yad: [], mono_fields: [], ma_bas: [], ma_abas: [], ma_arg: [], ma_el: [], ma_el2: [], ma_ic: [], ma_derin: 0, tnb_ad: [], tnb_nd: [], tni_kay: [], tni_nd: [], cg_itn: [], lb_tn: [], cur_ret_tn: 0 - 1, kes_fn: [], kes_uh: [], kes_sp: [], kes_si: [], kes_sm: [], kes_onek: [], fs_node: [], fs_ad: [], fs_sp: [], fs_si: [], fs_sm: [], fs_emit: [], fs_onek: [], bek_pointee: "", fn_ad_zorla: "", hedef_mim: "x86_64", hedef_triple: "",
         yapi_ad: [], yapi_abase: [], yapi_acount: [], alan_ad: [], alan_tip: [], alan_tn: [], t14_muaf: [], m4_node: [], m4_tn: [], alan_elem: [], alan_tnode: [],
-        g_isim: [], vek_dek: [], vek_dek_imza: [], vek_dek_tip: [], bos_el: [], g_kuresel_ad: [], g_kuresel_tip: [], g_kuresel_tn: [], g_sabit_tn: [], yd_kip: 0, dogal_bag: yanlış, yd_ad: [], yd_dt: [], yd_k: [], lam_onek: [], lam_uh: [], lam_ugh: [], lam_yayilan: 0, lam_ic: [], lam_ic_n: 0, gsh_k: [], gsh_kap: 0, gsh_boy: 0, klh_k: [], klh_kap: 0, klh_boy: 0, pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_dn: [], etkin_bag: [], cg_guv: 0, yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, sab_ad: [], kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], si_mo: [], ps_mod: "", mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_sfn: [], kref_dfn: [], kref_fn: [], blok_bas: 0, td_bas: [], td_son: [], td_yol: [], mg_yol: [], vek_var: 0, kendin_tip: "", ik_ad: [], ik_tip: [], tcag: 0, tio_a: [], tio_c: [], tio_h: [], tio_r: [], itb_a: [], itb_c: [], itb_h: [], itb_b: [], itb_r: [], tb_bas: 0, dgh_k: [], dgh_kap: 0, dgh_boy: 0, eb_ad: "", eb_c: 0 - 1, eb_n: 0, eb_t: 0, eb_r: 0, fgs_n: 0, ugp_akt: [], agp_ilk: 0, agp_fn: 0 - 2, agp_ad: [], gpk_ad: [], gpk_n: 0, itd_tn: [], fku: [], fku_n: 0 - 1, sbh_k: [], sbh_kap: 0, sbh_boy: 0, sbh_ad: [], sbh_tip: [], tpg: [], tpg_acik: 0, tb_dn: [], tb_tip: [], lamd_tam: [], lamd_n: [], lamd_t: [], sb_ad: [], sb_tip: [], ci_kok: 0 - 2, ci_ad: [], ci_k: [], gyb_n: [], gyb_t: [], gt_ic: 0, gyl_dugum: 0 - 1, kps_yol: "", kps_ad: [], kps_tam: [], kps_fn: [], fi_ad: "", fi_i: 0 - 1, fi_n: 0 - 1, govde_atla: 0, temiz_yol: "", tmz: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], uyg_hep: [], ugp_uyg: [], ugp_ad: [], ugm_ozgen: [], fs_uh: [], ugo_node: [], ugo_onek: [], g42_spec: "", yo_lit: [], yo_yol: [], ugh_tn: 0 - 1, cg_olumcul: 0, yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
+        g_isim: [], simge_cak: [], vek_dek: [], vek_dek_imza: [], vek_dek_tip: [], bos_el: [], g_kuresel_ad: [], g_kuresel_tip: [], g_kuresel_tn: [], g_sabit_tn: [], yd_kip: 0, dogal_bag: yanlış, yd_ad: [], yd_dt: [], yd_k: [], lam_onek: [], lam_uh: [], lam_ugh: [], lam_yayilan: 0, lam_ic: [], lam_ic_n: 0, gsh_k: [], gsh_kap: 0, gsh_boy: 0, klh_k: [], klh_kap: 0, klh_boy: 0, pi_ad: [], pi_base: [], pi_say: [], pi_tip: [], g_sabit_ad: [], g_sabit_deger: [], g_sabit_tip: [], g_ciplak: [], cap_cip: [], rt_node: [], kd_ad: [], kd_durum: [], kd_aile: [], asm_cev: [], rt_yigin: [], rt_yigin_n: 0, rt_sessiz: 0, rt_dongu: 0, yerel: [], yerel_tip: [], yerel_ptr: [], yerel_ham: [], yerel_dizi: [], yerel_tn: [], yerel_dn: [], etkin_bag: [], cg_guv: 0, yerel_cagri: [], yerel_yig: [], yerel_fn: [], yerel_lam: [], yerel_yet: [], yerel_yon: [], yerel_sab: [], drf_bek: "", dizi_bek: "?", dizi_bek_tn: 0 - 1, sab_ad: [], kur_ad: [], si_ad: [], si_yol: [], si_sat: [], si_sut: [], si_mo: [], ps_mod: "", mod_ad: [], al_ad: [], al_yol: [], kref: [], kref_dg: [], kref_sfn: [], kref_dfn: [], kref_fn: [], blok_bas: 0, td_bas: [], td_son: [], td_yol: [], mg_yol: [], vek_var: 0, kendin_tip: "", ik_ad: [], ik_tip: [], tcag: 0, tio_a: [], tio_c: [], tio_h: [], tio_r: [], itb_a: [], itb_c: [], itb_h: [], itb_b: [], itb_r: [], tb_bas: 0, dgh_k: [], dgh_kap: 0, dgh_boy: 0, eb_ad: "", eb_c: 0 - 1, eb_n: 0, eb_t: 0, eb_r: 0, fgs_n: 0, ugp_akt: [], agp_ilk: 0, agp_fn: 0 - 2, agp_ad: [], gpk_ad: [], gpk_n: 0, itd_tn: [], fku: [], fku_n: 0 - 1, sbh_k: [], sbh_kap: 0, sbh_boy: 0, sbh_ad: [], sbh_tip: [], tpg: [], tpg_acik: 0, tb_dn: [], tb_tip: [], lamd_tam: [], lamd_n: [], lamd_t: [], sb_ad: [], sb_tip: [], ci_kok: 0 - 2, ci_ad: [], ci_k: [], gyb_n: [], gyb_t: [], gt_ic: 0, gyl_dugum: 0 - 1, kps_yol: "", kps_ad: [], kps_tam: [], kps_fn: [], fi_ad: "", fi_i: 0 - 1, fi_n: 0 - 1, govde_atla: 0, temiz_yol: "", tmz: [], alt_modul: 0, mg_ic: [], mg_diz: [], uyg_gen: [], uyg_hep: [], ugp_uyg: [], ugp_ad: [], ugm_ozgen: [], fs_uh: [], ugo_node: [], ugo_onek: [], g42_spec: "", yo_lit: [], yo_yol: [], ugh_tn: 0 - 1, cg_olumcul: 0, yuk_hata_mod: [], ckok: 0 - 1, asm_node: [], asm_hb: [], asm_hs: [], asm_hn: [], asm_mim: [], asm_sab: [], asm_ck: [], asm_cv: [], asm_cn: [], asm_gk: [], asm_bz: [], gp_ad: [], gp_sahip: [], gp_idx: [], gp_bound: [], oz_ad: [], uyg_tip: [], uyg_oz: [], gen_node: [], priv_mod: [], priv_ad: [], yerel_basla: 0, aktif_donus: "boş", aktif_donus_tn: 0 - 1, aktif_fn: 0 - 1,
         fn_donus: [], fn_psay: [], fn_pbase: [], fn_ptip: [], fn_ptn: [], fn_plin: [], fn_pdizi: [],
         giris_dizin: "", kullan_gorulen: [], kullan_dosya: [],
         uye_mod: [], uye_ad: [], gy_nd: [], sim_kok: 0 - 1, sim_ad: [], yuklu_mod: [], ay_dizin: "", ust_imza: 0, birim: 0, tahliye_bolge: 0, tahliye_R: "", tahliye_ust: "", tahliye_gyerel: "", tah: TahDurum { ad: [], tur: [], destek: [], ic: [], gen: [], kan: [], ktn: [], ky: [] }, tah_hazir: 0, tahliye_onr: "", tahliye_onu: "", birim_bildir: 0, bb_node: [], ye_mod: [], ye_ad: [], ye_yol: [], opak_node: [], gz_yapi: [], gz_alan: [], dgz_yapi: [], dgz_alan: [], ly_ad: [], lyf_yapi: [], lyf_alan: [], lin_ad: [], lin_sat: [], lin_sut: [], lin_tuk: [], dy_node: [], dy_yapi: [], dyf_node: [], dyf_alan: [], lin_maske: [], lin_fnk: [], lin_tek: [], lin_yet: [], gtas_ad: [], om_d: 0, om_c: 1, om_var: yanlış, om_sev: [], om_id: [], om_ust: [], om_a: [], om_r: [], om_ks: [], om_kd: [], om_kt: [], om_cv: [], om_cl: [], om_ca: [], om_cn: [], om_ta: [], om_tb: [], cdn_i: [], cdn_t: [], kt_ad: [], snap_tuk: [], snap_maske: [], lin_siz: [], lin_lam: 0, lin_lam_sn: 0 - 1, lin_yt: [], lin_yc: [], lin_hedef: 0 - 1, lin_oku: 0 - 1, lin_lam_izin: 0 - 1, snap_top: 0, imha_bag: 0, guv_bag: 0, odunc_arg: 0 - 1, odunc_lam: 0 - 1, odunc_hata_node: [], odunc_hata_yerel: [], yer_son: 0, tuk_kapali: 0, cast_sessiz: 0, cast_hata_var: 0, cip_bag: 0, lin_basla: 0,
