@@ -1,0 +1,36 @@
+// Bellek kanıtı çağrılanı ham adla aramaz: aynı adlı üst düzey işlev parametreyi, modül kardeşini ve `T` yükünü temsil etmez (dizi erken serbest kalıyordu).
+işlev oku(xs: Dizi<tam64>) -> tam64 { ver xs[0]; }
+işlev boy(xs: Dizi<tam64>) -> tam64 { ver xs[0]; }
+işlev yap() -> tam32 { ver 0; }
+işlev yolla(k: kanal<Dizi<tam64>>) -> tam32 { ver 0; }
+işlev ayni(xs: Dizi<tam64>) -> Dizi<tam64> { ver xs; }
+işlev f(oku: işlev(Dizi<tam64>) -> Dizi<tam64>) -> Dizi<tam64> { değişken a: Dizi<tam64> = [8589934592, 8589934593]; ver oku(a); }
+modül m {
+    işlev boy(xs: Dizi<tam64>) -> Dizi<tam64> { ver xs; }
+    genel işlev g() -> Dizi<tam64> { değişken a: Dizi<tam64> = [8589934592, 8589934593]; ver boy(a); }
+    işlev yap() -> Dizi<tam64> { değişken a: Dizi<tam64> = [8589934592, 8589934593]; ver a; }
+    işlev yolla(k: kanal<Dizi<tam64>>) -> tam32 { değişken a: Dizi<tam64> = [8589934592, 8589934593]; kanal_gönder(k, a); ver 0; }
+    genel işlev gorev() -> Dizi<tam64> {
+        eşleş görev_başlat(|| yap()) { tamam(g) => { ver görev_birleştir(g); } hata(e) => { ver []; } }
+    }
+    genel işlev gorev_kanal(k: kanal<Dizi<tam64>>) -> tam32 {
+        eşleş görev_başlat(|| yolla(k)) { tamam(g) => { ver görev_birleştir(g); } hata(e) => { ver 1; } }
+    }
+}
+işlev gonder<T>(k: kanal<T>, x: T) { kanal_gönder(k, x); }
+işlev is(k: kanal<Dizi<tam64>>) { değişken a: Dizi<tam64> = [8589934592, 8589934593]; gonder(k, a); }
+// Serbest kalmış bölgeyi yeniden kullandırır.
+işlev ez() -> tam64 { değişken t: Dizi<tam64> = [7, 7, 7, 7]; değişken u: Dizi<tam64> = [7, 7]; ver t[1] + u[1]; }
+işlev iyi(d: Dizi<tam64>) -> mantıksal { ez(); ez(); ver (d[0] == 8589934592) ve (d[1] == 8589934593); }
+işlev main() -> tam32 {
+    eğer değil iyi(f(ayni)) { ver 1; }
+    eğer değil iyi(m::g()) { ver 2; }
+    eğer değil iyi(m::gorev()) { ver 3; }
+    değişken k: kanal<Dizi<tam64>> = kanal_oluştur(1);
+    eğer m::gorev_kanal(k) != 0 { ver 4; }
+    eğer değil iyi(kanal_al(k)) { ver 5; }
+    eşleş görev_başlat(|| { is(k); ver 0; }) { tamam(g) => { görev_birleştir(g); } hata(e) => { ver 6; } }
+    eğer değil iyi(kanal_al(k)) { ver 7; }
+    eğer oku([42]) + boy([0]) + (yap() olarak tam64) + (yolla(k) olarak tam64) != 42 { ver 8; }
+    ver 42;
+}

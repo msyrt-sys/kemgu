@@ -179,7 +179,7 @@ ihlal	D ref dizi	DRF008
 ihlal	D ref kapanis	DRF008
 ihlal	D kanal sonra	L002
 ihlal	D kanal takma ad	L002
-ihlal	D kanal yapi	L002
+ihlal	D kanal yapi	DRF006,L002
 ihlal	D kanal ref	DRF008
 ihlal	D gorev iki birlestir	L002
 ihlal	D gorev sizinti	L001

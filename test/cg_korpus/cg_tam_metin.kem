@@ -29,6 +29,9 @@ işlev main() -> tam32 {
     eğer metin_tam_gecerli("-") { h = h + 1; }
     eğer metin_tam_gecerli("0") == yanlış { h = h + 1; }
     eğer metin_tam("0") != 0 { h = h + 1; }
+    eğer metin_tam_gecerli("9223372036854775807") == yanlış { h = h + 1; }
+    eğer metin_tam_gecerli("-9223372036854775808") == yanlış { h = h + 1; }
+    eğer metin_tam_gecerli("9223372036854775808") { h = h + 1; }      // tam64'e sigmaz
 
     // (C) yerlesik cagri sonucu metin-ligini TASIMALI — uc sekil
     eğer metin_birlestir("", "b") == "b" { } değilse { h = h + 1; }   // dogrudan

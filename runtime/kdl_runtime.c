@@ -419,7 +419,10 @@ int32_t kdl_metin_tam_gecerli(const char *s) {
     if (!s) return 0;
     if (*p == '+' || *p == '-') p++;
     while (*p >= '0' && *p <= '9') { p++; rakam = 1; }
-    return (rakam && *p == '\0') ? 1 : 0;
+    if (!rakam || *p != '\0') return 0;
+    errno = 0;   /* tam64'e sigmayan sayi gecersizdir: metin_tam onu sinira doyuruyordu */
+    (void)strtoll(s, NULL, 10);
+    return errno == ERANGE ? 0 : 1;
 }
 
 int64_t kdl_metin_tam(const char *s) {

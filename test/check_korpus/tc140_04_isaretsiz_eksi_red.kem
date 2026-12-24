@@ -1,0 +1,16 @@
+// [C17] İşaretsiz tipe eksi literal: T043. Sarma istenirse açık yazılır: `0 - 1` ya da `(-1) olarak dtam8`.
+işlev al(x: dtam32) -> dtam32 { ver x; }
+yapı Y { d: dtam16; }
+işlev main() -> tam32 {
+    değişken a: dtam8 = -1;                 // 5: T043
+    değişken b: dtam64 = -5;                // 6: T043
+    al(-2);                                 // 7: T043
+    değişken y = Y { d: -3 };               // 8: T043
+    değişken z: Dizi<dtam8> = [1, -4];      // 9: T043
+    değişken c: dtam8 = -0;
+    değişken d: dtam8 = (-1) olarak dtam8;
+    değişken e: dtam8 = 0;
+    e = e - 1;
+    değişken f: tam8 = -128;
+    ver 0;
+}
