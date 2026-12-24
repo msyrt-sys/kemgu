@@ -9559,7 +9559,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             }
             değişken iic: metin = p.son_ic;
             değişken irt: tam32 = alici_tn(p, idx);
-            eğer irt >= 0 { iic = ll_tip(p, irt); }
+            eğer irt >= 0 { iic = ll_tip_sonuc(p, irt); }
             eğer metin_esit(iic, "") { iic = "i32"; }
             değişken iargs: Dizi<metin> = [];
             değişken iargt: Dizi<metin> = [];
@@ -10637,7 +10637,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         eğer metin_esit(lret, "") { lret = lam_ret_tahmin_l(p, idx); }   // D-625
         eğer metin_esit(lret, "") {   // tahmin çözemedi (`|| dizi_al(d, 0)`): tip düğümünden
             değişken ktn: tam32 = kapanis_tn(p, idx);
-            eğer ktn >= 0 { lret = ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, ktn) + dizi_al(p.a_cs, ktn) - 1)); }
+            eğer ktn >= 0 { lret = ll_ic_tip(p, ktn); }
         }
         eğer metin_esit(lret, "") { lret = "i32"; }
         p.son_lam_ret = lret;   // çağrı yeri AYNI tipi görmeli (cg_aic'e yazılır)
