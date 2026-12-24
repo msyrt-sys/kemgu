@@ -101,3 +101,18 @@ yalnız bölüm kapılarını ve ortak denetimleri kapsar.
   Tek açılışta tüm oturumlar ve yardım 73,6 sn. Bağlantı denetimi geçti.
 - `test_secili TABAN=a4d618c1` USB imaj betiği eşlenmediği için tam
   takımı seçti. Sarmalayıcı bunu çalıştırmadan durdurdu.
+
+## Kapanış denetimi
+
+- İlk lint çağrısında envanter devralınan 84 görevini seçti ve yeni
+  belgeleri reddetti. Etkin görev için 85 listesi, D bölümündeki arşiv,
+  üretilen yardım dosyaları ve iki görev nesnesinin bütünlüğü denetleniyor.
+  `origin/main` farkındaki `runtime/mimari/x86_64/kem_guc_hw.kem`
+  3d4b23b4'ten geliyor. Yalnız 7209d5b1 ile aynı nesne kabul edildi.
+  Dalga 85 bu dosyaya yazmadı. Yasak yol, farklı görev ve değişmiş
+  miras nesnesi denemeleri reddedildi.
+- `make -f tests/drivers/Makefile.drivers lint` uyarısız geçti.
+  Kök makefile'da lint hedefi yok. Kayıt, seçici, kitap, belge bağları
+  ve üretilenler geçti. Köprü dil kartı ve 319 sürücü testini tamamladı.
+  Güncel dizinle kılavuz ve kısa yardım 111,2 sn sürdü. Kısa yardımın
+  işareti veya tablodaki bir komut silinince denetleyici hata verdi.
