@@ -95,3 +95,27 @@ yasak toplu hedefleri çalıştırmadan rc 77 döndürür. Tam takım yok.
   dalga43_arm.sh geçti. test_secili yine tam takım istedi ve engellendi.
   Eşzamanlı derlemeler sırasında 30.000 olay kayıpsız ulaştı ancak
   61,582 sn, 60±0,5 sn sınırını aştı. Kapı doğru biçimde kırmızı oldu.
+
+## Son denetim · 25 Aralık 2026
+
+- git fetch origin ve üç merge yeniden denetlendi. origin/main,
+  origin/codex/dalga85 ve origin/codex/dalga87 zaten dalın geçmişinde.
+  510d7bf4 içindeki görev metni değişmedi. git diff --check origin/main
+  temiz. git diff --name-only origin/main ile 66 yol, kapsam dışı sıfır.
+- calistir_kapi_kayit 832 farklı kapı, calistir_chatgpt_kopru kart ve
+  321 test, calistir_uretilenler 60 güncel dosya, sürücü alt Makefile
+  lint uyarısız geçti. Haritalar bir kez üretildi, yalnız ikisi değişti.
+  Son ARM düzenlemesinden sonra yeniden denetimde 0 dosya yenilendi.
+- calistir_x86_ek89, calistir_x86_kabul89, calistir_x86_akicilik89 ve
+  calistir_arm_kabul89 geçti. Yeni derleyiciyle akıcılık ölçümü önce ve
+  sonra 20'şer örnekle tekrarlandı. Kaydırmadaki p95 artışı sürdü.
+  Son 2.000 adımda 419 açma, 409 geçiş, 416 boyut, 400 kapama,
+  356 taşıma. Her adımda z sırası, odak ve RAMFB bloğu doğrulandı.
+- Paralel çalışma eki uyarınca test_tumu ailesi, test_surucu_genis ve
+  test_dayaniklilik çalışmadı. Seçici her bölümde test_tumu istediği
+  için alt çağrı engellendi. Bu doğrulama yeşil sayılmadı. Sekiz saatlik
+  araç hazır. İki ayrı birer saatlik örnek uzun dönem kararı vermiyor.
+- Son imajla tek başına `make -j1 -o calistir_kem_os_arm calistir_arm_girdi89`
+  rc 0. 60,011 sn, 30.000 olay, en çok 27 bekleyen rapor, iki kuyrukta da
+  sıfır kayıp. Taşma deneyi 64 ret ve ardından iki başarılı çift.
+  Pencere karşılaştırması ve 96 adımlık kısa koşu geçti.

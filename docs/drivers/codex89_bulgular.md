@@ -34,6 +34,14 @@ gönderici 16 çiftte bir iki halka için yer denetler. İlk ölçümde en fazla
 işlendi. Bu akış denetimli bir hız ölçümüdür. Ana makine konuk vCPU'sunu
 uzun süre çalıştırmadığında serbest gönderimde kayıpsızlık sağlanamadı.
 
+### Altı uygulamanın iki yoldan kullanımı
+
+Genişletilmiş [senaryoda](codex89_kabul.md) iki konuk aynı seçili
+piksel alanlarını, `anot` baytlarını ve aynı CRC denetimli oturumu verdi.
+Birleşik SHA-256 `ca2ef843baa29c45eff65ca9ad11fd506098b4b292c51be34cf5922e1db7a40e`.
+Klavye ve fare yolları için 1024×768 ARM64 üzerinde örneklenen eylemler
+sınandı. Her kip ve her iletişim kutusu için eşdeğerlik ölçülmedi.
+
 ## C · x86 TCG · 1024×768 · PID 1
 
 İlk 356 turdan sonra 357. turda Dosyalar görünürken Görüntüleyici
@@ -101,6 +109,24 @@ p95 sıralamadaki 19. değer. Paylaşılan makinenin zamanlaması da etkiler.
   100,04 Hz. TCG donanım kesme izinde 6079 kez yalnız 0x30
   (kem_apic_hw.kem, vektör 48). Test başka vektörü reddeder ve
   kesme sayısını konuk tık sayacıyla karşılaştırır.
+
+### Birleşim sonrası tekrar
+
+Aynı çekirdek ve derleyiciyle önce 309dba7b sürümündeki masaüstü
+(4 MiB sınırıyla), sonra ek havuz dahil son masaüstü kodu derlendi.
+Her yol için 20 örnek alındı. Boş satır sınırı artık ilk kullanımda
+hesaplanıyor. Yük dalgalandığından iki tablo ayrı tutuldu.
+
+| Yol | Önce p50 / p95 / en kötü ms | Sonra p50 / p95 / en kötü ms |
+|---|---:|---:|
+| 4 MiB belge | 1247,42 / 1383,10 / 1544,83 | 882,55 / 1132,39 / 1239,36 |
+| 400 dosyalı klasör | 518,72 / 674,43 / 675,76 | 329,71 / 356,50 / 361,54 |
+| Terminali 12 piksel sürükle | 13,60 / 57,31 / 87,58 | 12,04 / 16,05 / 16,31 |
+| Page Down ve Page Up | 10,05 / 16,89 / 17,34 | 11,01 / 23,49 / 23,98 |
+
+Kaydırma ikinci karşılaştırmada da yavaşladı. Boşta 60,852 saniyede
+vCPU %1,808 ve süreç %2,12. 52 örneğin 49'unda HLT, 98,75 Hz.
+Kaydedilen 6.007 donanım kesmesinin tamamı 0x30.
 
 ## C89-001 · Eşleşmede yapı sabiti
 
