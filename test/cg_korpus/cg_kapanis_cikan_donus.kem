@@ -1,0 +1,96 @@
+// [D-1036] Bildirimsiz kapanış, gövdesini çıkan dönüş tipinin bağlamında kurar (`|| [8589934599]` 32 bitlik eleman kuruyordu);
+// işlev adı, karşılaştırma ve `boş` dönen kapanış dizi elemanı olur (`[kare]`, `[|x: tam32| x > 3]`).
+işlev p9(x: tam32) -> tam32 { ver x + 1; }
+işlev p11(x: Dizi<tam64>) -> mantıksal { ver x[0] > 8589934590; }
+işlev p12(x: tam64) -> tam64 { ver x + 1; }
+küresel değişken s14: tam64 = 0;
+yapı K14 { f: işlev(tam64) -> boş; }
+işlev t1() -> tam32 {
+    değişken f = || [8589934599];
+    eğer f()[0] == 8589934599 {
+    ver 42; } ver 1;
+}
+işlev t2() -> tam32 {
+    değişken f = || [1, 2];
+    değişken d = f(); ver d[1] + 40;
+}
+işlev t3() -> tam32 {
+    değişken k: tam64 = 8589934599;
+    değişken f = || [k];
+    değişken d = f();
+    eğer d[0] == 8589934599 {
+    ver 42; } ver 1;
+}
+işlev t4() -> tam32 {
+    değişken f = |x: tam32| x > 3;
+    değişken l = [f];
+    eğer l[0](5) ve değil l[0](1) {
+    ver 42; } ver 1;
+}
+işlev t5() -> tam32 {
+    değişken f = |x: tam64| değer([8589934599, x]);
+    eşleş f(3) { değer(d) => { eğer d[0] == 8589934599 {
+    ver 42; } } hiç => { ver 2; } } ver 1;
+}
+işlev t6() -> tam32 {
+    değişken f = || [[1.5]];
+    eğer f()[0][0] == 1.5 {
+    ver 42; } ver 1;
+}
+işlev t7() -> tam32 {
+    değişken f = || ["a", "bc"];
+    değişken g = || [doğru, yanlış];
+    eğer metin_uzunluk(f()[1]) == 2 ve g()[0] ve değil g()[1] {
+    ver 42; } ver 1;
+}
+işlev t8() -> tam32 {
+    değişken f = || { ver [1]; };
+    değişken h: Dizi<tam32> = f(); dizi_ekle(h, 41); ver h[0] + h[1];
+}
+işlev t9() -> tam32 {
+    değişken l = [p9]; ver l[0](41);
+}
+işlev t10() -> tam32 {
+    değişken l = [|x: tam32| x + 1]; ver l[0](41);
+}
+işlev t11() -> tam32 {
+    değişken l = [p11];
+    eğer l[0]([8589934592]) ve değil l[0]([3]) {
+    ver 42; } ver 1;
+}
+işlev t12() -> tam32 {
+    değişken l = değer(p12);
+    eşleş l { değer(f) => { eğer f(8589934592) == 8589934593 {
+    ver 42; } } hiç => { ver 2; } } ver 1;
+}
+işlev t13() -> tam32 {
+    değişken k = 5;
+    değişken f = |x: tam32| değil (x > 3) veya k == 6;
+    değişken l = [f, f];
+    değişken m = [doğru, k > 3];
+    eğer l[1](2) ve değil l[0](9) ve m[1] {
+    ver 42; } ver 1;
+}
+işlev t14() -> tam32 {
+    değişken k: K14 = K14 { f: |x: tam64| { güvensiz { s14 = x; } } }; k.f(0 - 5);
+    güvensiz { eğer s14 != 0 - 5 { ver 1; } } değişken l = [|x: tam64| { güvensiz { s14 = x; } }]; l[0](0 - 6);
+    güvensiz { eğer s14 != 0 - 6 { ver 2; } }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t1() != 42 { ver 1; }
+    eğer t2() != 42 { ver 2; }
+    eğer t3() != 42 { ver 3; }
+    eğer t4() != 42 { ver 4; }
+    eğer t5() != 42 { ver 5; }
+    eğer t6() != 42 { ver 6; }
+    eğer t7() != 42 { ver 7; }
+    eğer t8() != 42 { ver 8; }
+    eğer t9() != 42 { ver 9; }
+    eğer t10() != 42 { ver 10; }
+    eğer t11() != 42 { ver 11; }
+    eğer t12() != 42 { ver 12; }
+    eğer t13() != 42 { ver 13; }
+    eğer t14() != 42 { ver 14; }
+    ver 142;
+}

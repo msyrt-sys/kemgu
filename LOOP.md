@@ -1029,11 +1029,6 @@
 - [x] (KAPANDI D-1031) **G93 [M] (H0) GEREKSIZ BOLGE:** islev her cagrida, hic bellek ayirmayan yardimcilar icin bolge aciyordu. Artik cagrilanin
       (gecisli) `%rho` kullanip kullanmadigi sorulur. Bolge acan yer: cekirdek 561 → 84, derleyici
       (`--tahliye`) 765 → 84. Kalan: ozyinelemeli skaler islev (`fib`) hala acar (ihtiyatli).
-- [ ] **G97 [M] (D-1032, H2/H3) ANNOTASYON SİLME: kalan 17 GÜRÜLTÜLÜ şekil** (`test/olcum/anotasyon_acik.tsv`): denetleyici kabul ediyor, IR geçersiz. Bağlamsız
-      `tamam/hata/hiç/değer(S::Y)` (tip belirlenemez → tanı verilmeli; C de kabul ediyordu), bağlamsız generic yapı literali (G95), dizi ya da çeşit
-      döndüren kapanış, `z = görev_birleştir(eşleşme bağlaması)`, `S::V(Ic {..})`. Sessiz yanlış 21 → 0; kapı `calistir_anotasyon` yenisini reddeder.
-- [ ] G101 [S] (D-1034, H2) Blok gövdeli kapanış BİLDİRİLEN dönüşü bağlam almıyor: `f: işlev(tam64) -> tam64 = |v: tam64| { eğer .. { ver 1; } ver v; }` geçerli ama
-      reddediliyor (eski C de). Kapanış değerine `f(değer(5))` ve `ver değer(v); … ver hiç;` tanısız, IR geçersiz (gürültülü).
 - [ ] G99 [S] (D-1031, H0) CI Linux `derleme_olcum`: `kabuk --llvm` 107,7 → 124,5 MB, yerelde ve G6'da fark yok. Ubuntu 26.04 araç zinciriyle yeniden üretilip tepe bileşimi (`strace` mmap) karşılaştırılmalı.
 - [ ] G98 [M] (D-1031, H0/H4) modul/metot cagrisinin (`ic::yeni(n)`) yerele hapsedilen `Dizi` sonucu cagiranin `%rho`suna gidiyor; ayni sekil duz ad
       ile (`yeni2(n)`) islevin kendi bolgesine gider (`cagri_rho_sec`). Guvenli ama uzun omurlu cagiranda birikir. Eski surumde de boyle.
@@ -1048,10 +1043,9 @@
 - [x] (KAPANDI D-1030) **G94 [M] (H2, SESSIZ YANLIS)** govdedeki opak `T` somut tip isteyen yerlere sessizce geciyordu (`metin_uzunluk(a)`, `eğer a`,
       `a ve b`, `a()`, `a[0]`, `a.v`, `için i: a`, kapanis argumani, `k.v = 5`); generic `uygula` icinde `kendin.yok()` ve yanlis arite sessizdi;
       somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
-- [ ] **G95 [M] (D-1030, H2)** annotasyonsuz generic yapi literali (`z = K { v: 1 }`) `K<>` tipinde kalir (C'den): okuma T001 (gereksiz red),
-      `z.v = "x"` SESSIZ. Tip yukten cikarsanmali (`yapi_dogal`) ve uretici ayni ornegi secmeli. Yan bulgular: `kendin.tut(3)` (parametre `T`)
-      sessiz; literal, T baska argumandan `dtam8`/`kesirli32` iken T001 (`gk(b, 250)`), T once literalden baglaninca T001 (`ters(-1, k)`): gereksiz red;
-      ic ice desende baglama (`değer(Q::V(z))`) T002 (gereksiz red); `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007 (kapanisin tipi sorgudan sonra kaydediliyor).
+- [ ] **G95 [M] (D-1030, H2)** [literal çıkarsaması KAPANDI D-1037; kalan yan bulgular] `kendin.tut(3)` (parametre `T`) sessiz; literal, T başka
+      argümandan `dtam8`/`kesirli32` iken T001 (`gk(b, 250)`), T önce literalden bağlanınca T001 (`ters(-1, k)`): gereksiz red;
+      iç içe desende bağlama (`değer(Q::V(z))`) T002 (gereksiz red); `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007.
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
@@ -6059,5 +6053,18 @@
   ARM takımı yeşil, x86 CI kırmızıydı: `ds[1](2)` (mantıksal dönüş) `i1` yerine `i32` okuyordu (D-1017 sınıfı; üst bitler çöp, ARM64 göstermez).
   Dönüş IR'ı her yerde `ll_tip_sonuc`tan gelmeli. Derleyici değişikliğinde `calistir_altin_sonuc` + `calistir_esdeger` G6'da da koşulur (`~/g6_kos.sh`).
   Ders: bir düğümden tip okuyan yeni yol, düğüm YOKSA eski yolun bildiğini de bilmeli; yedeği silmeden önce "-1" dönen şekilleri say.
+- 2026-12-24 D-1036 (H2/H3): TİPİ BELİRLENEMEYEN BAĞLAMA T014 (`değişken a = hiç;`, `tamam(1)`, `hata(x)`, yüksüz generic varyant ve bunları
+  saran dizi/kapanış). Kabul edilip geçersiz IR veriyordu. G101 kapandı: blok kapanışın her `ver`i bildirilen dönüşe uyar (`ver 1`, `ver []`, `ver hiç`)
+  ve kapanışın `ver`i artık ÇEVRELEYEN işlevin dönüşünden bağlam almaz. Bildirimsiz kapanış gövdesini çıkan tipte kurar: `|| [8589934599]` 32 bitlik
+  dizi kuruyordu. İşlev adı, karşılaştırma ve `boş` kapanış dizi elemanı olur (`[kare]`; C destekliyordu, KEMGU reddediyordu). G97: 21 → 6 satır.
 - 2026-12-24 `calistir_bm_x86_smp_surec_hesap` BOŞ x86 makinede hep kırmızıydı, yük altında yeşil: çocuk işi 64 zaman dilimi
   dolmadan bitiyordu. `smpden.kem` turunu makinenin hızından seçer. (Yük kırmızısı sanılan testte tersini de sına: boş makinede koş.)
+- 2026-12-24 D-1037 (H2/H3): ANNOTASYONSUZ GENERIC YAPI LİTERALİ TİPİNİ ALANLARINDAN ALIR (`z = K { v: x }`; G95'in ana kısmı, G97 KAPANDI).
+  Denetleyici `K<>` yazıyordu: `z.v` okuması T001, `z.v = "x"` SESSİZ. Kural iki yanda aynı: sayı literali en son bakılır; bir alanda geçip
+  çıkarılamayan parametre T014. `calistir_anotasyon` açık listesi 21 → 6 → 0; kâhin vektör kusurunu da buldu (`vektor_doldur(2.0)`
+  annotasyonsuz `<4 x i32>` kuruluyordu). Aynı işte kapananlar: generic alandaki kapanışın çağrısı (`z.v(41)`, annotasyonla da bozuktu),
+  `T = &U` çeşit yükü, `s = S::Y; s = S::V("a")` (M004), `g<T>` içinde `S::Y` (çeşidin `T`si işlevinkiyle karışıyordu), generic işlevin
+  varsayılan gövdesindeki ve `g(8589934592)` örneğindeki tiplerin keşfi, `[dizi_olustur(0)]` ve
+  bağlanmış kapanıştan dönen `dizi_olustur` (denetleyicide sessizdi).
+  Yeni tanı T048: tip argümanı sayısı (`k: K`, `K<a, b>`, `N<tam32>`, `uygula K {`); C de kabul edip geçersiz IR veriyordu.
+  Ders: "bilinen açık" listesindeki kısıt yorumu (`üretici T = &U taşımaz`) üretici değişince bayatlar; listeyi her işte yeniden ölç.

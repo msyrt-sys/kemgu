@@ -4,9 +4,6 @@
 2421	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 2435	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 3860	M004,T001	iç içe generic yük beklenen tiple karşılaştırılır (`Sec<tam64>` içinde metin); C yanlış okuyordu
-3863	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
-3877	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
-3924	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
 5788	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 6042	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 7055	T020,T047	dönüş tipi `T`, değer somut tam32; C çağrıdaki T ile karıştırıyordu
@@ -15,7 +12,6 @@
 7456	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 7842	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 7967	T043	kapasite tam32 aralığını aşıyor; C sessizce kırpıyordu
-8092	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
 8517	T020,T047	dönüş tipi `T`, değer somut tam32; C çağrıdaki T ile karıştırıyordu
 8571	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 8583	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
@@ -51,3 +47,7 @@
 12794	L001,T047	tüketimden önce `ver` var: lineer değer o çıkışta sızar; C akışa bakmıyordu (D-1027); `ver 7` ayrıca T047
 2734,3840,8304,8625,8952,8955	OK	annotasyonsuz `değişken s = Ç::V(yük)` tipini yükünden alır, program doğru koşar; C ve eski KEMGU T = tam32 sayıp reddediyordu (D-1030)
 2912	T020	kapanışın iki `ver`i farklı tipte (`ver d;` ve `ver e;`); C sonrakileri ilkine karşı denetlemiyordu (D-1034)
+1753,1755,1756,4496	T014	tipi belirlenemeyen annotasyonsuz `tamam(..)`/`hata(..)`/`hiç` bağlaması; C kabul ediyor, IR geçersizdi (D-1036)
+14175	OK	blok kapanışta `ver 7` bildirilen dönüşü (dtam32) alır; C bağlamı yok sayıp reddediyordu (D-1036)
+1480,2790,3862,3890,7931,15753	OK	annotasyonsuz generic yapı literali tipini alanlarından alır (D-1037); C `K<>` bırakıp okumayı reddediyordu
+10553	T048	tip argümansız generic ad (`x: K`) boyutsuz tip üretiyordu; C kabul ediyordu (D-1037)
