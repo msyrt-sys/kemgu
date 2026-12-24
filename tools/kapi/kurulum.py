@@ -1,11 +1,16 @@
 """Kurulumun konak adımlarını paket kurmadan, boş bir yerel klonda sına."""
+import json
 import os
+import shlex
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 
+import sanal
+
+GIRIS = Path("belgeler/kurulum/README.md")
 KILAVUZ = Path("belgeler/KEMGU_Kurulum.md")
 ORTAK = {"bash": "bash sh", "coreutils": "uname mkdir cp rm mv head",
          "sed": "sed", "grep": "grep", "diffutils": "cmp", "git": "git"}
@@ -21,27 +26,66 @@ KUR = {"linux": "sudo apt-get install ", "windows": "pacman -S --needed "}
 BLOK = re.compile(r"^<!-- kurulum (\w+) (\w+) -->\n```bash\n(.+?)\n```$", re.M | re.S)
 
 
-def oku():
-    metin = KILAVUZ.read_text(encoding="utf-8")
+def oku(yol=GIRIS):
+    metin = yol.read_text(encoding="utf-8")
     bloklar = BLOK.findall(metin)
-    if ([(a, b) for a, b, _ in bloklar] !=
-            [(a, b) for a in PAKET for b in ("paket", "derle")] + [("ortak", "çalıştır")]
-            or metin.count("```bash") != len(bloklar)):
-        raise ValueError("Kurulum blokları eksik, işaretsiz veya yinelenmiş")
+    sira = [(a, b) for a in PAKET for b in ("paket", "derle")] + [("ortak", "çalıştır")]
+    if yol == GIRIS:
+        sira.append(("ortak", "sunucu"))
+    if ([(a, b) for a, b, _ in bloklar] != sira
+            or metin.count("```bash") != len(bloklar) or metin.count("<!-- kurulum ") != len(bloklar)):
+        raise ValueError(f"{yol}: kurulum blokları eksik, işaretsiz veya yinelenmiş")
     kod = {(a, b): c for a, b, c in bloklar}
+    ci = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
     for ad, paketler in PAKET.items():
         komut = kod[ad, "paket"]
-        if not komut.startswith(KUR[ad]) or sorted(komut[len(KUR[ad]):].split()) != sorted(paketler):
-            raise ValueError(f"{ad} paketleri araç listesiyle uyuşmuyor")
-    ornek = kod["ortak", "çalıştır"]
-    oku_beni = Path("README.md").read_text(encoding="utf-8")
-    if ornek.split("\n", 1)[1] != oku_beni.split("```bash\n")[1].split("\n```")[0]:
+        beklenen = set(paketler)
+        if yol == GIRIS:
+            desen = (r"^ +sudo apt-get install -y (.+)$" if ad == "linux" else
+                     r"^ +install: >-\n((?: +[\w.-]+\n)+)")
+            liste, = re.findall(desen, ci.replace("\\\n", " "), re.M)
+            beklenen.update(liste.split())
+        if not komut.startswith(KUR[ad]) or sorted(komut[len(KUR[ad]):].split()) != sorted(beklenen):
+            raise ValueError(f"{yol}: {ad} paketleri araç listesiyle uyuşmuyor")
+    beni = Path("README.md").read_text(encoding="utf-8")
+    derle, = re.findall(r"^```bash\n(.*?)\n```$", beni, re.M | re.S)
+    ortak = kod["ortak", "çalıştır"]
+    if (ortak if yol == GIRIS else ortak.split("\n", 1)[1]) != derle:
         raise ValueError("README derleme adımları kılavuzdan farklı")
     return kod
 
 
+def sunucu(komut, depo, ortam):
+    argv = shlex.split(komut)
+    if argv != ["./build/kemgu", "--lsp"]:
+        raise ValueError("Sunucu komutu geçersiz")
+    yol = shutil.which(str(depo / argv[0]))
+    if not yol:
+        raise ValueError("Sunucu bulunamadı")
+    veri = bytearray()
+    for no, ad in enumerate(("initialize", "initialized", "shutdown", "exit"), 1):
+        istek = dict(jsonrpc="2.0", method=ad, params={})
+        if no in (1, 3):
+            istek["id"] = no
+        b = json.dumps(istek).encode()
+        veri.extend(f"Content-Length: {len(b)}\r\n\r\n".encode() + b)
+    yanit = subprocess.run([yol, *argv[1:]], input=veri, stdout=subprocess.PIPE,
+                           check=True, cwd=depo, env=ortam, timeout=15).stdout
+    for no in (1, 3):
+        baslik, yanit = yanit.split(b"\r\n\r\n", 1)
+        boy = int(re.search(rb"Content-Length: (\d+)", baslik, re.I)[1])
+        nesne = json.loads(yanit[:boy])
+        if nesne["id"] != no or (no == 1 and not nesne["result"]["capabilities"]) or (
+                no == 3 and nesne["result"] is not None):
+            raise ValueError(f"Sunucu yanıtı geçersiz: {nesne}")
+        yanit = yanit[boy:]
+    if yanit:
+        raise ValueError("Beklenmeyen sunucu verisi")
+
+
 def sinama():
     kod = oku()
+    eski = oku(KILAVUZ)
     ad = "windows" if os.name == "nt" else "linux"
     Path("build").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir="build", prefix="tohum-") as td:
@@ -67,15 +111,35 @@ def sinama():
         ortam = {k: os.environ[k] for k in ("HOME", "SystemRoot", "TEMP", "TMP", "MSYSTEM")
                  if k in os.environ}
         ortam.update(PATH=os.pathsep.join(dizinler), LANG="C.UTF-8", PYTHONUTF8="1")
-        derle = kod[ad, "derle"]
-        for komut in (derle, kod["ortak", "çalıştır"]):
-            sonuc = subprocess.run([bash, "--noprofile", "--norc", "-eu", "-o", "pipefail", "-c", komut],
-                                   cwd=depo, env=ortam, check=True, stdout=subprocess.PIPE, timeout=1800)
-        kaynak = (depo / "ilk.kem").read_text(encoding="utf-8")
-        if (sonuc.stdout.replace(b"\r\n", b"\n") != b"42\n" or
-                f"```kemgu\n{kaynak}```" not in Path("README.md").read_text(encoding="utf-8")):
-            raise ValueError(f"İlk program veya çıktı farklı: {sonuc.stdout!r}")
-        print(f"Temiz klon {ad}: tohum → ilk.kem → 42")
+
+        def kos(komut):
+            return subprocess.run([bash, "--noprofile", "--norc", "-eu", "-o", "pipefail", "-c", komut],
+                                  cwd=depo, env=ortam, check=True, stdout=subprocess.PIPE,
+                                  timeout=1800).stdout.replace(b"\r\n", b"\n")
+
+        # Paket ve fiziksel kurulum blokları yürütme yoluna girmez.
+        if kod[ad, "derle"] != eski[ad, "derle"]:
+            raise ValueError("İki kurulum tarifindeki derleme komutları ayrıştı")
+        kos(kod[ad, "derle"])
+        if kos(eski["ortak", "çalıştır"]) != b"42\n":
+            raise ValueError("Önceki kılavuz örneği farklı")
+        beni = Path("README.md").read_text(encoding="utf-8")
+        kaynak, = re.findall(r"^```kemgu\n(.*?)^```$", beni, re.M | re.S)
+        if len(kaynak.splitlines()) != 5 or "```cikti\n42\n```" not in beni:
+            raise ValueError("Beş satırlık örnek veya çıktı eksik")
+        for sayi, sonuc in ((6, b"42\n"), (3, b"21\n")):
+            (depo / "ilk.kem").write_bytes(kaynak.replace("= 6;", f"= {sayi};").encode())
+            for uzanti in ("ll", "exe"):
+                (depo / f"build/ilk.{uzanti}").unlink(missing_ok=True)
+            if kos(kod["ortak", "çalıştır"]) != sonuc:
+                raise ValueError(f"İlk program farklı: {sayi}")
+        sunucu(kod["ortak", "sunucu"], depo, ortam)
+        print(f"Temiz klon {ad}: tohum → ilk.kem → 42, 21 ve LSP", flush=True)
+        if (os.name != "nt" and shutil.which("qemu-system-aarch64") and
+                shutil.which("qemu-system-x86_64") and Path("/usr/share/OVMF/OVMF_CODE_4M.fd").is_file()):
+            sanal.imaj(depo)
+        else:
+            print("ATLANDI: iki QEMU ve OVMF gerektiren grafik oturumları")
 
 
 if __name__ == "__main__":

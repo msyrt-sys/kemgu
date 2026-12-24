@@ -1,0 +1,134 @@
+"""Kılavuzdan QEMU komutlarını al. Paket ve fiziksel kurulum adımlarını asla çalıştırma."""
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+
+KOK = Path(__file__).resolve().parents[2]
+KILAVUZ = KOK / "belgeler/kurulum/qemu.md"
+BLOK = re.compile(r"^<!-- (sanal|konuk) (\w+) -->\n```(bash|text)\n(.*?)\n```$", re.M | re.S)
+
+
+def tarif(yol=KILAVUZ):
+    metin = yol.read_text(encoding="utf-8")
+    bulunan = BLOK.findall(metin)
+    beklenen = [("sanal", ad, "bash") for ad in ("paket", "imaj", "dizin", "arm", "x86")]
+    beklenen += [("konuk", ad, "text") for ad in ("arm", "x86")]
+    if sorted(x[:3] for x in bulunan) != sorted(beklenen) or metin.count("```") != 2*len(beklenen):
+        raise ValueError("Sanal makine blokları eksik, tekrarlı veya işaretsiz")
+    kod = {(tur, ad): s for tur, ad, _, s in bulunan}
+    if kod["sanal", "imaj"] != "make kurulum_imajlari" or kod["sanal", "dizin"] != "read -r D":
+        raise ValueError("İmaj veya dizin komutu geçersiz")
+    paketler = kod["sanal", "paket"].split()
+    if (paketler[:3] != ["sudo", "apt-get", "install"] or
+            sorted(paketler[3:]) != sorted("qemu-system-arm qemu-system-x86 qemu-system-gui "
+                                           "libclang-rt-dev python3-cryptography python3-pil "
+                                           "device-tree-compiler dosfstools mtools gdisk util-linux time".split())):
+        raise ValueError("Sanal makine paketleri eksik")
+    return kod
+
+
+def imaj(depo):
+    kod = tarif()
+    # Ana make çağrısının değişkenlerini ve iş sunucusunu klona aktarma.
+    ortam = {k: v for k, v in os.environ.items()
+             if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKE", "PYTHONPATH"}}
+    sonuc = subprocess.run(shlex.split(kod["sanal", "imaj"]), cwd=depo, env=ortam,
+                           stdout=subprocess.PIPE, text=True, encoding="utf-8")
+    if sonuc.returncode:
+        sys.stderr.write(sonuc.stdout)
+        sonuc.check_returncode()
+    dizin, = [s for s in sonuc.stdout.splitlines() if s.startswith(str(depo / "build/kurulum-"))]
+    oku = kod["sanal", "dizin"] + ' && printf "%s" "$D"'
+    d = subprocess.check_output(["bash", "-c", oku], input=dizin+"\n", text=True, cwd=depo)
+    if Path(d).resolve().parent != depo / "build":
+        raise ValueError("İmaj dizini build dışında")
+    print("Temiz kopyada imajlar ve sanal PXE hazır", flush=True)
+    subprocess.run([sys.executable, "-B", KOK / "tools/kapi/konak.py", "x86_64",
+                    "tests/qemu", "tests/drivers/uart", "tools/codex", "tools/kapi",
+                    "--", Path(__file__).resolve(), d], cwd=depo, env=ortam, check=True)
+
+
+def komut(kod, ad, w):
+    # Yalnız bilinen sanal aygıtlara izin ver. Kabuk genişletmesi yapma.
+    satir = kod["sanal", ad].replace("\\\n", " ")
+    argv = [a.replace("$D", str(w)) for a in shlex.split(satir)]
+    if ad == "arm":
+        beklenen = ["qemu-system-aarch64", "-accel", "tcg", "-M", "virt,gic-version=2",
+                    "-cpu", "cortex-a72", "-kernel", "build/kem_os.img", "-no-reboot",
+                    "-m", "512M", "-nic", "none", "-global", "virtio-mmio.force-legacy=false",
+                    "-drive", f"file={w}/gpt.img,format=raw,if=none,id=d0,snapshot=on",
+                    "-device", "virtio-blk-device,drive=d0", "-device", "ramfb",
+                    "-device", "virtio-tablet-device"]
+    else:
+        beklenen = ["qemu-system-x86_64", "-M", "q35", "-accel", "tcg", "-m", "512M", "-vga", "std",
+                    "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
+                    "-drive", f"if=pflash,format=raw,file={w}/vars.fd,snapshot=on",
+                    "-no-reboot", "-nic", "none", "-device", "qemu-xhci,id=x",
+                    "-drive", f"file={w}/kem_os_usb.img,format=raw,if=none,id=u,snapshot=on",
+                    "-device", "usb-storage,bus=x.0,drive=u,bootindex=1"]
+    if argv != beklenen + ["-monitor", "none", "-serial", "stdio"]:
+        raise ValueError(f"{ad} sanal aygıtlar veya imaj yolu farklı")
+    return argv
+
+
+def arm(kod, w):
+    from arm_kabuk_parite import ArmKabuk, ISTEM
+    from masa_ozet import arm_hazir
+    from qemu_arm import qemu_ac
+    ac, tus, kapat = kod["konuk", "arm"].splitlines()
+    seri = w / "masa-arm.log"
+    with seri.open("wb") as f, qemu_ac(komut(kod, "arm", w) + ["-display", "none"],
+                                      stdin=subprocess.PIPE, stdout=f) as p:
+        c = ArmKabuk(seri, p)
+        if c.bekle(ISTEM, sure=60).count(ISTEM) != 1:
+            raise ValueError("ARM64 açılışı yinelendi")
+        c.yaz(ac.encode()+b"\n")
+        hazir, alanlar = arm_hazir(c)
+        if hazir != b"MASAUSTU HAZIR 640x400" or len(alanlar) != 4:
+            raise ValueError("RAMFB masaüstü eksik")
+        c.yaz(tus.encode())
+        if c.bekle(ISTEM) != ISTEM:
+            raise ValueError("ARM64 kabuğa dönmedi")
+        c.yaz(kapat.encode()+b"\n")
+        if p.wait(timeout=15) or not seri.read_bytes().endswith(b"ARM PSCI SYSTEM_OFF\n"):
+            raise ValueError("ARM64 kapanmadı")
+    print("ARM64 640×400, kabuk ve PSCI kapanışı", flush=True)
+
+
+def x86(kod, w):
+    from dalga36_pty_qemu import qemu_pty, SeriKosucu, bekle
+    ilk, ac, cik, kapat = kod["konuk", "x86"].splitlines()
+    # QMP kapanış nedenini ölçmek için stdio yerine ayrı seri uç kullan.
+    cmd = komut(kod, "x86", w)[1:-4] + ["-display", "none", "-no-shutdown"]
+    with qemu_pty(w, cmd) as (p, q, hedef), (w / "masa-x86.jsonl").open("w", encoding="utf-8") as log:
+        with SeriKosucu(hedef, log) as c:
+            q.call("cont")
+            if c.bekle(sure=90).count(b"KEMGU EFI GIRIS") != 1:
+                raise ValueError("x86 açılışı yinelendi")
+            for i, satir in enumerate((ilk, cik)):
+                if i and b"HATA" in c.komut(ac):
+                    raise ValueError("Masaüstü yeniden açılmadı")
+                c.bekle(b"MASAUSTU HAZIR 1024x768\n", sure=60)
+                c.gonder(satir.encode()+b"\r")
+                c.bekle(b"cikis=0]\n")
+                c.bekle()
+            c.gonder(kapat.encode()+b"\r")
+            c.bekle("Sistem kapatılıyor.\n".encode(), sure=15)
+            bekle("S5", lambda: q.call("query-status")["status"],
+                  lambda s: s == "shutdown", sure=15, surec=p)
+            if not any(o["event"] == "SHUTDOWN" and o["data"]["reason"] == "guest-shutdown"
+                       for o in q.olaylar):
+                raise ValueError("Konuk kapanışı eksik")
+    print("x86_64 1024×768, iki masaüstü ve S5 kapanışı", flush=True)
+
+
+if __name__ == "__main__":
+    w = Path(sys.argv[1]).resolve()
+    if w.parent != Path("build").resolve() or not w.name.startswith("kurulum-"):
+        raise SystemExit("Yalnız build/kurulum-* dizini seçilebilir")
+    kod = tarif()
+    arm(kod, w)
+    x86(kod, w)

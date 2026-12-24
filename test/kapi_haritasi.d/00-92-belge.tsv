@@ -1,0 +1,5 @@
+README.md	calistir_belge_kapisi calistir_bm_x86_belge15 calistir_belge_baglari calistir_kitap calistir_kurulum
+belgeler/kurulum/*	calistir_belge_kapisi calistir_bm_x86_belge15 calistir_belge_baglari calistir_kurulum
+tools/kapi/sanal.py	calistir_kurulum
+docs/drivers/codex92_belgeler.tsv	calistir_belge_baglari
+tests/belge/kurulum_test.py	calistir_kurulum
