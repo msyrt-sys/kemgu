@@ -1,0 +1,5 @@
+drivers/disk/ortak_kur.kem	calistir_ortak_kur calistir_chatgpt_kopru
+tests/drivers/disk/ortak_kur_test.kem	calistir_chatgpt_kopru
+tests/drivers/uart/kur87.py	calistir_ortak_kur
+tests/drivers/uart/sinir87.kem	calistir_ortak_kur
+docs/drivers/codex87_*.md	calistir_belge_kapisi

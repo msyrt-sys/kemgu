@@ -1,0 +1,95 @@
+// Dalga 80'in KEMGU801 biçimi. Yalnız iki tam kopyası bulunan standart GPT.
+kullan drivers::disk::bolum_kimlik::{ DiskBolumu, GptYazim, gpt_konum, gpt_yedek_konum, gpt_kimlikli, gpt_girdiler_esit, gpt_buyuk_baslik };
+kullan drivers::disk::kemgu_kimlik::{ kemgu_turu };
+kullan drivers::disk::bolum::{ gpt_mi };
+kullan drivers::disk::guid::{ guid_coz };
+kullan drivers::disk::crc32::{ crc32 };
+kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, oku_le32, oku_le64, yaz_u8, yaz_le32, yaz_le64, yaz_ascii };
+
+genel yapı OrtakPlan {
+    genel veri: DiskBolumu;
+    genel imza: Dizi<dtam8>;
+    genel gpt: GptYazim;
+}
+
+işlev aktar(hedef: Dizi<dtam8>,yer: tam32,kaynak: Dizi<dtam8>,bas: tam32,n: tam32) {
+    değişken i: tam32=0;
+    iken i<n { dizi_yaz(hedef,yer+i,dizi_al(kaynak,bas+i)); i=i+1; }
+}
+işlev esit(a: Dizi<dtam8>,b: Dizi<dtam8>) -> mantıksal {
+    değişken i: tam32=0;
+    iken i<16 {
+        eğer oku_u8(a,i)!=oku_u8(b,i) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+// Girdiler sıralı olmayabilir. Her çakışmada en az bir bölüm geride kalır.
+işlev bosluk(xs: Dizi<DiskBolumu>,ilk: tam64,son: tam64,n: tam64) -> sonuç<tam64,metin> {
+    değişken bas: tam64=((ilk+2047)/2048)*2048;
+    iken bas<=son ve n-1<=son-bas {
+        değişken aday: tam64=bas;
+        için p: xs {
+            eğer bas<p.bas+p.adet ve p.bas<bas+n { bas=((p.bas+p.adet+2047)/2048)*2048; }
+        }
+        eğer aday==bas { ver tamam(bas); }
+    }
+    ver hata("kur: yeterli boş alan yok");
+}
+
+genel işlev ortak_plan(kap: tam64,m: Dizi<dtam8>,a: Dizi<dtam8>,y: Dizi<dtam8>,
+        t: Dizi<dtam8>,yt: Dizi<dtam8>,id: Dizi<dtam8>) -> sonuç<OrtakPlan,metin> {
+    eğer kap<68 veya kap>4294967296 veya dizi_boyut(id)!=16 { ver hata("kur: disk boyutu veya kimlik geçersiz"); }
+    eğer dizi_boyut(m)!=512 veya değil gpt_mi(m) veya oku_le32(m,454)!=1 veya oku_le32(m,458)!=kap-1 {
+        ver hata("kur: koruyucu MBR ve GPT gerekli");
+    }
+    değişken i: tam32=462;
+    iken i<510 { eğer oku_u8(m,i)!=0 { ver hata("kur: karma MBR reddedildi"); } i=i+1; }
+    değişken xs: Dizi<DiskBolumu> = [];
+    eşleş gpt_konum(a,kap) { hata(e)=>{ver hata("kur: birincil GPT bozuk");} tamam(k)=>{
+        eğer k.lba!=2 veya oku_le64(a,32)!=kap-1 veya oku_le32(a,8)!=65536 veya oku_le32(a,12)!=92 veya
+            oku_le32(a,20)!=0 veya oku_le32(a,80)!=128 veya oku_le32(a,84)!=128 veya
+            dizi_boyut(t)!=16384 veya dizi_boyut(yt)!=16384 { ver hata("kur: GPT düzeni desteklenmiyor"); }
+        eşleş gpt_kimlikli(k,t) { hata(e)=>{ver hata("kur: birincil GPT girdileri bozuk");} tamam(v)=>{xs=v;} }
+        eşleş gpt_yedek_konum(a,y,k) { hata(e)=>{ver hata("kur: yedek GPT uyuşmuyor");} tamam(b)=>{
+            eğer b.lba!=kap-33 veya oku_le32(y,20)!=0 veya değil gpt_girdiler_esit(k,t,yt) {
+                ver hata("kur: yedek GPT uyuşmuyor");
+            }
+        } }
+        değişken disk: Dizi<dtam8> = bayt_sifir(16);
+        aktar(disk,0,a,56,16);
+        eğer esit(disk,bayt_sifir(16)) veya esit(id,bayt_sifir(16)) veya esit(disk,id) { ver hata("kur: GUID geçersiz"); }
+        için p: xs {
+            eğer kemgu_turu(p.tur) { ver hata("kur: KEMGU bölümü zaten var"); }
+            eğer esit(p.kimlik,id) { ver hata("kur: GUID çakışması"); }
+            için q: xs { eğer q.no<p.no ve esit(p.kimlik,q.kimlik) { ver hata("kur: yinelenen GUID"); } }
+        }
+        değişken o: tam32=0;
+        i=0;
+        iken o<16384 ve i!=128 {
+            i=0;
+            iken i<128 ve oku_u8(t,o+i)==0 { i=i+1; }
+            eğer i!=128 { o=o+128; }
+        }
+        eğer o==16384 { ver hata("kur: boş GPT girdisi yok"); }
+        değişken n: tam64=36*2048;
+        değişken bas: tam64=0;
+        eşleş bosluk(xs,oku_le64(a,40),oku_le64(a,48),n) { hata(e)=>{ver hata(e);} tamam(v)=>{bas=v;} }
+        değişken g: Dizi<dtam8> = bayt_sifir(16384);
+        aktar(g,0,t,0,16384);
+        // python3 -c 'import uuid; print(uuid.uuid5(uuid.NAMESPACE_DNS,"kemgu.os.h5.partition"))'
+        eşleş guid_coz("9A601CA3-37DD-5890-B72D-64972F96F29D") { hata(e)=>{ver hata(e);} tamam(tur)=>{
+            aktar(g,o,tur,0,16); aktar(g,o+16,id,0,16);
+            yaz_le64(g,o+32,bas); yaz_le64(g,o+40,bas+n-1);
+            i=0;
+            iken i<5 { yaz_u8(g,o+56+2*i,metin_bayt("KEMGU",i) olarak tam64); i=i+1; }
+            değişken h: Dizi<dtam8> = bayt_sifir(512);
+            yaz_ascii(h,0,"KEMGU801"); aktar(h,8,disk,0,16); aktar(h,24,id,0,16);
+            yaz_le64(h,40,bas); yaz_le64(h,48,bas+n-1); yaz_le32(h,508,crc32(h,0,508));
+            değişken veri: DiskBolumu=DiskBolumu {no:o/128+1,bas:bas+1,adet:n-1,tur:tur,mbr_tur:0,kimlik:id};
+            değişken gpt: GptYazim=GptYazim {mbr:m,ana:gpt_buyuk_baslik(k,a,g),yedek:gpt_buyuk_baslik(k,y,g),girdiler:g,yedek_tablo:kap-33};
+            ver tamam(OrtakPlan {veri:veri,imza:h,gpt:gpt});
+        } }
+    } }
+}
