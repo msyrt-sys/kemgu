@@ -923,6 +923,9 @@ test/cg_korpus/cg_uaf_kacis_matrisi.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_ust_duzey_sabit.kem	42b0f2aaa6de9b9704ce824c514a53f1d0879106c5c4b190b99a7a60931a2a75	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_ust_duzey_sabit.kem	=	yapı	-	-	-	{"imza":["main:i32","sabit_aritmetik:i32","sabit_genis:i64","sabit_ifade_icinde:i32"],"volatile":0}
 test/cg_korpus/cg_ust_duzey_sabit.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_ust_duzey_sabit_tip.kem	26f28fe4ad5da36bf21c0c9e179e5c584390ef6040c43df4ae52f59b0906716b	bölge	-	-	-	{"dizi":"YYYYYYYYCYYYCYC","ortam":""}
+test/cg_korpus/cg_ust_duzey_sabit_tip.kem	=	yapı	-	-	-	{"imza":["lambda_0:i64","lambda_1:i64","lambda_2:i64","lambda_3:ptr","lambda_4:i64","main:i32","oku:i64","t100:i32","t101:i32","t102:i32","t103:i32","t104:i32","t105:i32","t106:i32","t107:i32","t108:i32","t109:i32","t110:i32","t111:i32","t112:i32","t113:i32","t114:i32","t115:i32","t116:i32"],"volatile":0}
+test/cg_korpus/cg_ust_duzey_sabit_tip.kem	=	çalışma	142	boş	[]	-
 test/cg_korpus/cg_uygula_metot_cozum.kem	ca8ae365096ea8da7c503f291cf8591316a188c1004c4d50178927033d05eb0e	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_uygula_metot_cozum.kem	=	yapı	-	-	-	{"imza":["Dik.ad:ptr","Dik.alan:i32","Kare.alan:i32","N.al:i32","main:i32","olc:i32","yap:{i32}"],"volatile":0}
 test/cg_korpus/cg_uygula_metot_cozum.kem	=	çalışma	42	fd4546212209d7b334eb86eeb44fa1e64848ecfbee1b9b9799ef3c228a07556d	["yap",""]	-

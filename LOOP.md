@@ -6033,12 +6033,13 @@
   `&değişken` almada ve geçici değerde (`f().u = v`) T022. (d) `kendin.<alan>.metot()` hiç denetlenmiyordu (olmayan metot bile sessizdi).
   Kanıt: 3393 kaynakta IR yalnız düzelen bir dosyada farklı (düz ve `--tahliye`), yeni tanı yok; 17982 bozuk programda listede olmayan sapma yok; dizi sınırı kapısı
   39 → 50. Sabotaj 26 kural: 22'si yakalanıyor, iki "çözülemedi" bekçisi erişilemez (iç hata için duruyor), ikisi gereksiz çıktı ve silindi.
-- 2026-12-24 D-1034 (G100, H3): DÖRT SESSİZ YANLIŞ. (a) `d[i] = v` elemanın değil DEĞERİN genişliğiyle yazıyordu: `Dizi<tam64> d; d[2] = 9` başka elemana gidiyor,
+- 2026-12-24 D-1034 (G100, H3): BEŞ SESSİZ YANLIŞ. (a) `d[i] = v` elemanın değil DEĞERİN genişliğiyle yazıyordu: `Dizi<tam64> d; d[2] = 9` başka elemana gidiyor,
   `Dizi<kesirli32>`e 8 bayt yazılıyordu. `dizi_yaz` D-753'te onarılmış, indeks ataması unutulmuştu; C doğruydu. 3393 kaynağın HİÇBİRİ etkilenmiyor (tek değişen satır
   yok): şekil hiçbir yerde olmadığı için hiçbir kapı görmedi. (b) `&Dizi<T>` iki ayrı temsil taşıyordu (parametrede başlık, başka yerde yuva adresi): `r = &x; r[0]`,
   parametreyi `f(d)` ile iletme, alan/eleman/yükteki referans yanlış okuyor ya da çöküyordu (`dizi_ekle(r, ..)`). Artık her yerde yuva adresi; başlık yalnız
   `dizi_tabani`nda yüklenir, tahliye kökü de dolaylı. (c) Kapanış parametresi tipini taşımıyordu: `|d: Dizi<tam64>| d[0]`, `|r: &tam64| *r`, `|m: metin, n: metin| m == n`,
   `|m: dtam8| m olarak tam32`. `*d[0]`, `*t.r`, `*g(&v)` de tam32 okunuyordu. (d) Kapanışın dönüş tipi yalnız en dıştaki `ver`den tahmin ediliyordu (`{ eğer .. { ver v; } ver 1; }`
   kırpılıyordu); artık ilk `ver`, ve sonrakiler ona uymazsa T020.
-  Kanıt: 111 şekil; 3393 kaynakta 20 dosyanın IR'ı değişti (hepsi `&Dizi`/deref/görev kapanışı), geçersiz IR ve yeni tanı yok. Sabotaj 18 kural: 13'ü yakalanıyor (tahliye kökü
+  (e) Üst düzey `sabit`/`küresel` annotasyonsuz bağlamada tipini taşımıyordu: `m = [B]` (B: tam64) tam32 elemanla kuruluyor, `|| B` kırpılıyordu; bunu yeni korpusta annotasyon kâhini buldu.
+  Kanıt: 150 kadar şekil; 3393 kaynakta 20 dosyanın IR'ı değişti (hepsi `&Dizi`/deref/görev kapanışı), geçersiz IR ve yeni tanı yok. Sabotaj 18 kural: 13'ü yakalanıyor (tahliye kökü
   kendi kapısında), gereksiz çıkan beş kural silindi. DERS: aynı işin iki yazımı (`dizi_yaz` / `d[i] =`) tek yardımcıdan geçmeli ve korpus ikisini de taşımalı.

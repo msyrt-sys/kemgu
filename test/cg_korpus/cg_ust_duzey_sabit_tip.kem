@@ -1,0 +1,123 @@
+// [D-1034] Annotasyonsuz bağlama ve kapanışta üst düzey `sabit`/`küresel` bildirilen tipini taşır: `m = [B]` (B: tam64)
+// tam32 elemanla kuruluyor, `|| B` 32 bite kırpılıyordu.
+sabit B: tam64 = 8589934592;
+sabit U: dtam8 = 200;
+sabit AD: metin = "ab";
+küresel değişken G: tam64 = 8589934593;
+modül m { dışa sabit K: tam64 = 8589934594; }
+işlev oku(d: &Dizi<tam64>) -> tam64 { ver d[0]; }
+işlev t100() -> tam32 {
+    değişken m = [B + 1];
+    eğer m[0] != B + 1 { ver 1; }
+    ver 42;
+}
+işlev t101() -> tam32 {
+    değişken m = [B + 1];
+    eğer oku(&m) != B + 1 { ver 1; }
+    ver 42;
+}
+işlev t102() -> tam32 {
+    değişken m = [[B + 1]];
+    eğer m[0][0] != B + 1 { ver 1; }
+    ver 42;
+}
+işlev t103() -> tam32 {
+    değişken m = [1 + B];
+    eğer m[0] != B + 1 { ver 1; }
+    ver 42;
+}
+işlev t104() -> tam32 {
+    değişken x = 1 + B;
+    eğer x != B + 1 { ver 1; } değişken y = B;
+    eğer y != B { ver 2; } değişken z = [x, y];
+    eğer z[1] != B { ver 3; }
+    ver 42;
+}
+işlev t105() -> tam32 {
+    değişken f = || B;
+    eğer f() != B { ver 1; } değişken g = |a: tam32| { eğer a > 1 { ver B; } ver 0; };
+    eğer g(3) != B { ver 2; }
+    ver 42;
+}
+işlev t106() -> tam32 {
+    değişken m = [B + 1];
+    değişken r = &m;
+    eğer r[0] != B + 1 { ver 1; }
+    ver 42;
+}
+işlev t107() -> tam32 {
+    değişken o = değer(B);
+    eşleş o { değer(v) => { eğer v != B { ver 1; } } hiç => { ver 2; } }
+    ver 42;
+}
+işlev t108() -> tam32 {
+    değişken a = [m::K];
+    eğer a[0] != B + 2 { ver 1; }
+    ver 42;
+}
+işlev t109() -> tam32 {
+    güvensiz { değişken a = [G];
+    eğer a[0] != B + 1 { ver 1; } değişken f = || G;
+    eğer f() != B + 1 { ver 2; } }
+    ver 42;
+}
+işlev t110() -> tam32 {
+    değişken a = [U];
+    eğer a[0] olarak tam32 != 200 { ver 1; } değişken n: tam32 = 0;
+    için e: a { n = n + e olarak tam32; } eğer n != 200 { ver 2; }
+    ver 42;
+}
+işlev t111() -> tam32 {
+    değişken a = [AD];
+    eğer (a[0] == metin_birlestir("a", "b")) == yanlış { ver 1; }
+    ver 42;
+}
+işlev t112() -> tam32 {
+    değişken B: tam32 = 7;
+    değişken a = [B];
+    eğer a[0] != 7 { ver 1; }
+    ver 42;
+}
+işlev t113() -> tam32 {
+    değişken f = |B: tam32| [B];
+    değişken a = f(7);
+    eğer a[0] != 7 { ver 1; }
+    ver 42;
+}
+işlev t114() -> tam32 {
+    değişken a = m::K + 1;
+    eğer a != B + 3 { ver 1; }
+    ver 42;
+}
+işlev t115() -> tam32 {
+    değişken a = [m::K];
+    eğer a[0] != B + 2 { ver 1; } değişken f = || m::K;
+    eğer f() != B + 2 { ver 2; }
+    ver 42;
+}
+işlev t116() -> tam32 {
+    değişken a = [m::K + 1];
+    değişken b: tam64 = a[0];
+    eğer b != B + 3 { ver 1; }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t100() != 42 { ver 100; }
+    eğer t101() != 42 { ver 101; }
+    eğer t102() != 42 { ver 102; }
+    eğer t103() != 42 { ver 103; }
+    eğer t104() != 42 { ver 104; }
+    eğer t105() != 42 { ver 105; }
+    eğer t106() != 42 { ver 106; }
+    eğer t107() != 42 { ver 107; }
+    eğer t108() != 42 { ver 108; }
+    eğer t109() != 42 { ver 109; }
+    eğer t110() != 42 { ver 110; }
+    eğer t111() != 42 { ver 111; }
+    eğer t112() != 42 { ver 112; }
+    eğer t113() != 42 { ver 113; }
+    eğer t114() != 42 { ver 114; }
+    eğer t115() != 42 { ver 115; }
+    eğer t116() != 42 { ver 116; }
+    ver 142;
+}
