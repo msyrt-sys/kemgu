@@ -343,6 +343,12 @@ test_tumu: calistir_anotasyon
 calistir_anotasyon: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tools/derleme/anotasyon.py --derleyici "$<"
 
+# [D-1035] Ayni degerin baska yazimi (kapanis, dizi, yapi, basvuru, generic uzerinden) ayni sonucu verir.
+.PHONY: calistir_esdeger
+test_tumu: calistir_esdeger
+calistir_esdeger: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@python3 -B -X utf8 tools/derleme/esdeger.py --derleyici "$<"
+
 # Garanti envanteri (D-1024..D-1026, H3): her garanti x değeri taşıyan her yol; modül sınırında karar değişmez.
 .PHONY: calistir_garanti
 test_tumu: calistir_garanti
@@ -4812,7 +4818,7 @@ kapi_sinifi_derleyici: \
 	calistir_artimli calistir_birim \
 	calistir_kullanici_metin \
 	calistir_bolge_tembel calistir_bolge_yonlendirme \
-	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_anotasyon calistir_check_kapisi \
+	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_anotasyon calistir_esdeger calistir_check_kapisi \
 	calistir_codegen_bootstrap \
 	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk \
 	calistir_kanal_omru calistir_kripto_check \

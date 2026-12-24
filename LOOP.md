@@ -1032,8 +1032,6 @@
 - [ ] **G97 [M] (D-1032, H2/H3) ANNOTASYON SİLME: kalan 17 GÜRÜLTÜLÜ şekil** (`test/olcum/anotasyon_acik.tsv`): denetleyici kabul ediyor, IR geçersiz. Bağlamsız
       `tamam/hata/hiç/değer(S::Y)` (tip belirlenemez → tanı verilmeli; C de kabul ediyordu), bağlamsız generic yapı literali (G95), dizi ya da çeşit
       döndüren kapanış, `z = görev_birleştir(eşleşme bağlaması)`, `S::V(Ic {..})`. Sessiz yanlış 21 → 0; kapı `calistir_anotasyon` yenisini reddeder.
-- [ ] **G102 [M] (D-1034, H2) EŞDEĞER YAZIM KÂHİNİ:** `tools/derleme/esdeger.py` (`h3/esdeger` dalı) kapıya bağlanacak. Kalan ~250 gürültülü şekil:
-  `*c` (c: &Çeşit), generic işlev içindeki kapanış, `vektör` elemanlı dizi/yük, `&B` (sabitin adresi), ASCII dışı yapı adıyla generic çağrı.
 - [ ] G101 [S] (D-1034, H2) Blok gövdeli kapanış BİLDİRİLEN dönüşü bağlam almıyor: `f: işlev(tam64) -> tam64 = |v: tam64| { eğer .. { ver 1; } ver v; }` geçerli ama
       reddediliyor (eski C de). Kapanış değerine `f(değer(5))` ve `ver değer(v); … ver hiç;` tanısız, IR geçersiz (gürültülü).
 - [ ] G99 [S] (D-1031, H0) CI Linux `derleme_olcum`: `kabuk --llvm` 107,7 → 124,5 MB, yerelde ve G6'da fark yok. Ubuntu 26.04 araç zinciriyle yeniden üretilip tepe bileşimi (`strace` mmap) karşılaştırılmalı.
@@ -6053,3 +6051,9 @@
   (k) DRF008 annotasyonsuz `r = &değişken x`te sorulmuyordu: görev değişken başvuruyu yakalıyordu (veri yarışı; G88'in `D ref` satırı).
   Kanıt: 150 kadar şekil; 3393 kaynakta 20 dosyanın IR'ı değişti (hepsi `&Dizi`/deref/görev kapanışı), geçersiz IR ve yeni tanı yok. Sabotaj 18 kural: 13'ü yakalanıyor (tahliye kökü
   kendi kapısında), gereksiz çıkan beş kural silindi. DERS: aynı işin iki yazımı (`dizi_yaz` / `d[i] =`) tek yardımcıdan geçmeli ve korpus ikisini de taşımalı.
+- 2026-12-24 D-1035 (H2/H3): EŞDEĞER YAZIM KAPISI (`calistir_esdeger`, `tools/derleme/esdeger.py`; `--hepsi` 31.832 yer). Bağışlama listesi yok, 0 hata.
+  İki SESSİZ yanlış daha: (a) modüldeki kapanış üst düzey kapsamda yayılıyordu, `|| a()` kardeşi yerine üst düzey `a`yı çağırıyordu (C doğruydu);
+  (b) `boş` dönen kapanışın argümanı 32 bit gidiyordu: D-1034'ün kendi gerilemesi, takım yeşildi; kâhin de görmez, `cg_kapanis_modul` tutar.
+  Gürültülü olup kapananlar: `*c` (c: &Çeşit), generic işlevdeki kapanış, vektör elemanı/yükü/alanı, `dizi_al(xs, 0)(x)`, `k(3)(x)`,
+  Türkçe yapı adıyla generic örnek, yerleşik dönüşünün bağlamsız tipi (`[metin_birlestir(a, b)]`; tek kaynak `yerlesik_imzalari_kur`).
+  Ders: bir düğümden tip okuyan yeni yol, düğüm YOKSA eski yolun bildiğini de bilmeli; yedeği silmeden önce "-1" dönen şekilleri say.

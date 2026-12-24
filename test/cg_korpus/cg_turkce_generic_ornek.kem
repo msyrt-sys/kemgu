@@ -1,0 +1,31 @@
+// [D-1035] Türkçe yapı adıyla generic örnek adı: önceden iç içe tırnak (`@"g$_"Köşe""`) geçersiz IR veriyordu.
+yapı Köşe1 { x: tam32; y: tam64; }
+işlev g1<T>(a: T) -> T { ver a; }
+yapı Köşe2 { x: tam32; y: tam64; }
+yapı G2<T> { a: T; }
+uygula<T> G2<T> { işlev al(&kendin) -> T { ver kendin.a; } }
+yapı Köşe3 { x: tam32; y: tam64; }
+işlev g3<T>(a: T) -> T { ver a; }
+işlev t1() -> tam32 {
+    değişken k: Köşe1 = g1(Köşe1 { x: 1, y: 8589934592 });
+    eğer k.y != 8589934592 { ver 1; }
+    ver 42;
+}
+işlev t2() -> tam32 {
+    değişken k: G2<Köşe2> = G2 { a: Köşe2 { x: 1, y: 8589934592 } };
+    değişken z: Köşe2 = k.al();
+    eğer z.y != 8589934592 { ver 1; }
+    ver 42;
+}
+işlev t3() -> tam32 {
+    değişken s: seçimlik<Köşe3> = değer(Köşe3 { x: 1, y: 8589934592 });
+    değişken k: seçimlik<Köşe3> = g3(s);
+    eşleş k { değer(v) => { eğer v.y == 8589934592 {
+    ver 42; } } hiç => { ver 2; } } ver 1;
+}
+işlev main() -> tam32 {
+    eğer t1() != 42 { ver 1; }
+    eğer t2() != 42 { ver 2; }
+    eğer t3() != 42 { ver 3; }
+    ver 142;
+}

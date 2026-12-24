@@ -1,0 +1,52 @@
+// [D-1035] Yerleşik çağrının dönüş tipi bağlamsız yerde de bilinir (`[metin_birlestir(a, b)]`, `değer(metin_tam(s))`).
+işlev i5<T>(a: T) -> T { ver a; }
+işlev t1() -> tam32 {
+    değişken f = |m: metin| metin_tam(m);
+    eğer f("8589934592") != 8589934592 { ver 1; }
+    ver 42;
+}
+işlev t2() -> tam32 {
+    değişken f = |m: metin| { değişken t = metin_tam(m); ver t; };
+    eğer f("8589934592") != 8589934592 { ver 1; }
+    ver 42;
+}
+işlev t3() -> tam32 {
+    değişken l = [metin_tam("8589934592")];
+    eğer l[0] != 8589934592 { ver 1; }
+    ver 42;
+}
+işlev t4() -> tam32 {
+    değişken l = değer(metin_tam("8589934592"));
+    eşleş l { değer(v) => { eğer v == 8589934592 {
+    ver 42; } } hiç => { ver 2; } } ver 1;
+}
+işlev t5() -> tam32 {
+    değişken l = i5(metin_tam("8589934592"));
+    eğer l != 8589934592 { ver 1; } değişken k = i5(metin_tam("8589934592")) + 1;
+    eğer k != 8589934593 { ver 2; }
+    ver 42;
+}
+işlev t6() -> tam32 {
+    değişken l = [metin_birlestir("a", "b")];
+    eğer metin_uzunluk(l[0]) != 2 { ver 1; } değişken f = || metin_birlestir("a", "b");
+    eğer (f() == "ab") == yanlış { ver 2; }
+    eğer (l[0] == "ab") == yanlış { ver 3; }
+    ver 42;
+}
+işlev t7() -> tam32 {
+    değişken a: vektör<tam64, 2> = vektor_doldur(8589934592);
+    değişken l = [vektor_eleman(a, 1)];
+    eğer l[0] != 8589934592 { ver 1; } değişken f = |v: vektör<tam64, 2>| { ver vektor_eleman(v, 0); };
+    eğer f(a) != 8589934592 { ver 2; }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t1() != 42 { ver 1; }
+    eğer t2() != 42 { ver 2; }
+    eğer t3() != 42 { ver 3; }
+    eğer t4() != 42 { ver 4; }
+    eğer t5() != 42 { ver 5; }
+    eğer t6() != 42 { ver 6; }
+    eğer t7() != 42 { ver 7; }
+    ver 142;
+}

@@ -18,3 +18,6 @@ cg_secimlik.kem	b	seçimlik<tam32>
 cg_yapici_baglam.kem	o	seçimlik<tam32>
 cg_dizi_indeks_yaz_genislik.kem	o	Dizi<seçimlik<tam64>>
 cg_kapanis_arg_baglam.kem	g	Dizi<Dizi<N16>>
+cg_vektor_kapsayici.kem	s	seçimlik<vektör<tam32, 4>>
+cg_vektor_kapsayici.kem	a	vektör<tam32, 4>
+cg_vektor_kapsayici.kem	g	sonuç<vektör<kesirli32, 4>, metin>
