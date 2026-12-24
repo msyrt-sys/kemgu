@@ -46,6 +46,29 @@ işlev main() -> tam32 {
 }
 ```
 
+## Gerçek zamanlı çağrı zinciri
+
+<!-- kos cikis=0 -->
+```kemgu
+gerçekzamanlı işlev iki_kat(n: tam32) -> tam32 { ver n * 2; }
+gerçekzamanlı işlev olcek(n: tam32) -> tam32 { ver iki_kat(n) + 1; }
+işlev main() -> tam32 { yazdir_tam(olcek(6)); ver 0; }
+```
+```cikti
+13
+```
+
+`gerçekzamanlı` derleyiciden hedefe göre en kötü durum maliyeti
+hesabını ister. Döngü, özyineleme ve dinamik ayırma bu hesapta kabul
+edilmez. Çağrılan yardımcıya da aynı koşul uygulanır.
+
+<!-- ret RT004 -->
+```kemgu
+işlev yardim(n: tam32) -> tam32 { ver n + 1; }
+gerçekzamanlı işlev olcek(n: tam32) -> tam32 { ver yardim(n); }
+işlev main() -> tam32 { ver 0; }
+```
+
 ## Alıştırma 1
 
 İki farklı deneme baytının yalnız eşitlik sonucunu açıkla.
@@ -92,4 +115,4 @@ izin kapandı
 
 </details>
 
-[Tanı kodları dizini](tani-dizini.md) · [Başa dön](01-baslangic.md)
+[Tanı kodları dizini](tani-dizini.md) · [Sonraki bölüm · Türkçe metin](09-metin.md)

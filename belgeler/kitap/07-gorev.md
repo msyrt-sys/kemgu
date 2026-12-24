@@ -60,6 +60,26 @@ işlev main() -> tam32 {
 }
 ```
 
+## Kanalı yönüne göre paylaş
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev bildir(u: gönderen<tam32>) { kanal_gönder(u, 17); }
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    bildir(gönderen(k));
+    yazdir_tam(kanal_al(alan(k)));
+    ver 0;
+}
+```
+```cikti
+17
+```
+
+`gönderen(k)` işlevin yalnız yazmasını sağlar. `alan(k)` ile alıcı
+ucunu seçersin. Ters yönde kullanım DRF007 verir. Dolu kanalda
+gönderici, boş kanalda alıcı bekler.
+
 ## Alıştırma 1
 
 Bir göreve sayı yakalat. Görevin karesini hesapladığı sayının sonucunu ana görevde yaz.

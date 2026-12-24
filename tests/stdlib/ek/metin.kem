@@ -1,0 +1,7 @@
+// Python: "çğıiöşü".replace("i", "İ").upper()
+işlev main() -> tam32 {
+    eğer değil metin_esit(buyukharf("çğıiöşü"), "ÇĞIİÖŞÜ") { ver 1; }
+    eğer değil metin_esit(kucukharf("ÇĞIİÖŞÜ"), "çğıiöşü") { ver 2; }
+    eğer değil metin_esit(kucukharf("İzmir 42"), "izmir 42") { ver 3; }
+    ver 0;
+}

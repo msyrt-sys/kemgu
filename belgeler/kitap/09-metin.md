@@ -1,0 +1,53 @@
+# Metin ve Türkçe harfler
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::metin::{karakter_sayisi, buyukharf, kucukharf};
+işlev main() -> tam32 {
+    değişken ad = "Iğdır";
+    yazdir_tam(metin_uzunluk(ad));
+    yazdir_tam(karakter_sayisi(ad));
+    yazdir_metin(buyukharf(ad));
+    yazdir_metin(kucukharf("İZMİR"));
+    ver 0;
+}
+```
+```cikti
+7
+5
+IĞDIR
+izmir
+```
+
+`ğ` ve `ı` ikişer UTF-8 baytı tutar. İlk satır baytları, ikinci satır kod noktalarını sayar.
+Birleşen işaretler içeren bir yazıda tek görünür harf birden fazla kod noktası içerebilir.
+Türkçe dönüşümde `i` büyüyünce `İ`, `I` küçülünce `ı` olur.
+
+## Bir alanı kes
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::metin::{indeks};
+işlev main() -> tam32 {
+    değişken s = "çay=12";
+    eşleş indeks(s, "=") {
+        değer(i) => { yazdir_tam(i); yazdir_metin(metin_kes(s, 0, i)); }
+        hiç => { yazdir_metin("ayraç yok"); }
+    }
+    ver 0;
+}
+```
+```cikti
+4
+çay
+```
+
+`indeks` ve `metin_kes` aynı birimi kullanır. İlk baytın indisi sıfırdır.
+İlk harfi almak için bu metinden iki bayt kesmelisin. Bir bayt kesersen
+yarım bir UTF-8 dizisi elde edersin. Bir karakter sabiti için `'a'` gibi
+tek bayt seç. Çok baytlı harfi çift tırnakla metin olarak taşı.
+
+İçeriği `metin_esit` ile karşılaştır. Özellikle birleştirmeden sonra
+aynı yazının bellekteki adresi farklı olabilir.
+
+[Sonraki bölüm · Hata işleme](10-hata.md)

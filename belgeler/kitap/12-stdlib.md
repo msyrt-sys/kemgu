@@ -1,0 +1,47 @@
+# Standart kütüphane turu
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::sirali::{hizli_sirala};
+kullan stdlib::arama::{alt_sinir, ust_sinir};
+işlev main() -> tam32 {
+    değişken olcum: Dizi<tam32> = [9, 4, 1, 4];
+    değişken s: Dizi<tam32> = hizli_sirala(olcum);
+    yazdir_tam(alt_sinir(s, 4));
+    yazdir_tam(ust_sinir(s, 4));
+    ver 0;
+}
+```
+```cikti
+1
+3
+```
+
+Sıralama girdiyi yerinde değiştirir. Sıralı dizide 4 değerleri 1 ve 2
+indislerindedir. Üst sınır ilk büyük öğenin konumudur. İki sınırın farkı
+tekrar sayısını verir. İkili arama sıralı girdi ister.
+
+`Dizi<tam32>` yazımı dinamik dizinin başlığını oluşturur. Yalnız
+`değişken d = [9, 4];` yazarsan yığın dizisi elde edersin. Başlık
+bekleyen bir işleve onu doğrudan veremezsin.
+
+## Birden çok şeritte aynı değer
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken renk: vektör<tam32, 4> = vektor_doldur(255);
+    yazdir_tam(vektor_eleman(renk, 3));
+    ver 0;
+}
+```
+```cikti
+255
+```
+
+Bu dört şeridin sonuncusu 3 numaralıdır. Şeritlerin tipi aynıdır.
+Şerit sayısı 2, 4, 8, 16, 32 veya 64 olabilir.
+[İmza ve maliyet dizininde](../stdlib/README.md) her modülün önkoşuluna
+ve onu kullanan testlere bakabilirsin.
+
+[Sonraki bölüm · Araçlar](13-araclar.md)

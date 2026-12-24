@@ -93,12 +93,26 @@ genel işlev bol(s: metin, ayirac: karakter) -> Dizi<metin> {
 
 // Kucuk harfe donustur — Turkce I->ı, İ->i (ASCII + UTF-8 farkindali).
 genel işlev kucukharf(s: metin) -> metin {
-    ver metin_kucuk(s);
+    // C90-004: yerleşik yalnız ASCII ve I/İ çiftlerini dönüştürür.
+    değişken t: metin = metin_kucuk(s);
+    t = metin_yer_degistir(t, "Ç", "ç");
+    t = metin_yer_degistir(t, "Ğ", "ğ");
+    t = metin_yer_degistir(t, "Ö", "ö");
+    t = metin_yer_degistir(t, "Ş", "ş");
+    t = metin_yer_degistir(t, "Ü", "ü");
+    ver t;
 }
 
 // Buyuk harfe donustur — Turkce i->İ, ı->I.
 genel işlev buyukharf(s: metin) -> metin {
-    ver metin_buyuk(s);
+    // C90-004: yerleşik yalnız ASCII ve I/İ çiftlerini dönüştürür.
+    değişken t: metin = metin_buyuk(s);
+    t = metin_yer_degistir(t, "ç", "Ç");
+    t = metin_yer_degistir(t, "ğ", "Ğ");
+    t = metin_yer_degistir(t, "ö", "Ö");
+    t = metin_yer_degistir(t, "ş", "Ş");
+    t = metin_yer_degistir(t, "ü", "Ü");
+    ver t;
 }
 
 // Icerir — alt metni iceriyor mu (byte tabanli, UTF-8 prefix-safe).

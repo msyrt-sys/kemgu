@@ -1,4 +1,7 @@
-"""Gerçek derleyiciler ve geçici Markdown belgeleriyle kapı denetimi."""
+"""Gerçek derleyici ve geçici Markdown belgeleriyle kapı denetimi."""
+from collections import Counter
+import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,6 +62,31 @@ class Belge(unittest.TestCase):
         self.dene(9 * RET + PARCA)
         with self.assertRaisesRegex(ValueError, "parça sınırı"):
             self.dene(8 * RET + PARCA)
+
+    def test_kardes_modul(self):
+        self.dene(KOS.replace("işlev main", "// dosya: ana.kem\nkullan meyve;\nişlev main")
+                  .replace('yazdir_metin("elma");', 'meyve::yaz();')
+                  .replace('ver 0; }', 'ver 0; }\n// dosya: meyve.kem\n'
+                           'genel işlev yaz() { yazdir_metin("elma"); }'))
+
+    def test_dosya_siniri(self):
+        for yol in ("../dis.kem", "/tmp/ad.kem", "a.txt", "a.kem\nişlev x() {}\n// dosya: a.kem"):
+            with self.assertRaisesRegex(ValueError, "dosya başlığı"):
+                self.dene(KOS.replace("işlev main", f"// dosya: {yol}\nişlev main"))
+
+    def test_tani_sikligi(self):
+        say = Counter()
+        for satir in Path("test/altin/sonuc.tsv").read_text(encoding="utf-8").splitlines():
+            alan = satir.split("\t")
+            if alan[0].startswith("test/check_korpus/") and alan[2] == "tanı":
+                for g in json.loads(alan[5]):
+                    kod = g.split(":")[0]
+                    if re.fullmatch(r"[A-Z]+[0-9]{3}[a-z]?", kod):
+                        say[kod] += 1
+        ders = Path("belgeler/kitap/15-hatalar.md").read_text(encoding="utf-8")
+        baslik = re.findall(r"^## (\w+) · .* \((\d+)\)$", ders, re.M)
+        self.assertEqual([(k,int(n)) for k,n in baslik], say.most_common(15))
+        self.assertEqual(re.findall(r"<!-- ret (\w+) -->", ders), [k for k,_ in baslik])
 
     def test_cikis(self):
         with self.assertRaisesRegex(ValueError, "gelen"):

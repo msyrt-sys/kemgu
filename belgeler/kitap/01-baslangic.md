@@ -26,7 +26,15 @@ clang build/merhaba.ll build/kdl_runtime.o -o build/merhaba.exe
 build/merhaba.exe
 ```
 
+[37 kuralın bölüm dizini](dizin/kurallar.md) ile konudan örneğe geçebilirsin.
+
 ## Tipi ne zaman değiştirmeli?
+
+Başlangıç değeri açıksa tipi derleyici çıkarabilir. Örneğin
+`değişken sayac = 3;` içinde sayı varsayılan olarak `tam32` olur.
+İki farklı genişliği birleştirmeden önce uygun tipe `olarak` ile geç.
+Daraltma üst bitleri atabilir. `tam64` değerini doğrudan 8 veya 16 bite
+indirmek E004 tanısı verir.
 
 `tam8` işaretli sekiz bit, `dtam8` işaretsiz sekiz bit taşır. İki ailenin
 16, 32 ve 64 bitlik üyeleri de vardır. Kesirli sayılar için `kesirli32`

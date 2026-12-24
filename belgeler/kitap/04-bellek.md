@@ -73,6 +73,10 @@ işlev main() -> tam32 {
 25
 ```
 
+Ham adresi açtığın yerde ömrün sürdüğünü kendin doğrula. Adresi
+`güvensiz` dışında açmak G001 verir. Küresel değişkene erişmek de
+`güvensiz` ister. Bu blok eşzamanlı yazmaları kendiliğinden sıralamaz.
+
 ## Alıştırma 1
 
 Boş dizinin son öğesini güvenle sorgula. Yokluğu `hiç` ile bildir.

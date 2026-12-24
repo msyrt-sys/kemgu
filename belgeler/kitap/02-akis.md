@@ -64,6 +64,25 @@ işlev kod(d: Durum) -> tam32 {
 işlev main() -> tam32 { ver 0; }
 ```
 
+## Öncelik ve atama
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken kalan = 20;
+    kalan = kalan - 2 * 3 - 4;
+    yazdir_tam(kalan);
+    ver 0;
+}
+```
+```cikti
+10
+```
+
+Çarpma önce yapılır. İki çıkarma soldan sağa gruplanır. Atama yeni
+değeri yazılabilir bir yere koyar. Artırma için `kalan = kalan + 1;`
+yaz. `+=` bir atama biçimi değildir.
+
 ## Alıştırma 1
 
 Bir dizideki çift sayıların adedini döndüren bir işlev yaz.

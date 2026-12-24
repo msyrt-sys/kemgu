@@ -19,3 +19,7 @@ Karekök ve asallık düzeltmesinden sonra üç ilgili modülün kâhini, 31 JSO
 `ornek90` 248 çağrıyı çıkış kodu ve tam stdout ile doğruladı. Arama 82, JSON 94, CSV 11, LRU 7 (beşinde 200 komut), ifade 21 (1.500 geçerli ifade), kelime 33. Sırasıyla sütunu bir azaltma, silinen alanı tutma, toplam yerine fark, isabeti iki artırma, çarpma yerine toplama ve alt sınırı dışlama bozması derlendi ve kırmızı oldu. Seçici tam takımı gösterdi. C90-001 ve C90-002 bulgulara kaydedildi.
 
 İlk doğrudan 248 çağrı geçti. Aynı kümenin make tekrarında kelime sayısı yanlış geldi (C90-003). İşçilerde geçici metin tahsisini kaldırdım ve 50 tekrar ekledim. Düzeltilmiş `ornek90` üç kez üst üste 298/298 ve altı bozma ile geçti.
+
+## D · Dil kitabı, 00.33
+
+37 kuralın 15'inde ayrı açıklama boşluğu vardı. Yedi yeni bölüm ve mevcut derslere eklerle 37 konu bağlandı. `tools/belge/ornek_denetle.py` 61 koşum ve 28 ret doğruladı, 0 parça. `ornek_test.py` 11/11 geçti. Yanlış tanı ve çıktı, sahipsiz blok ve dizin dışı dosya adı reddediliyor. İlk 15 tanı test/altin/sonuc.tsv içindeki check_korpus kayıtlarından sayıldı. Yeni C90-004 ve C90-005 kaydedildi. Seçim tam takım olduğundan yalnız bölüm kapıları çalıştırıldı.

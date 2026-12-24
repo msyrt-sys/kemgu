@@ -1,0 +1,53 @@
+# Generic işlevler ve özellikler
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev ikinci<T>(a: T, b: T) -> T { ver b; }
+işlev main() -> tam32 {
+    yazdir_tam(ikinci(2, 7));
+    yazdir_metin(ikinci("ilk", "son"));
+    ver 0;
+}
+```
+```cikti
+7
+son
+```
+
+Her çağrıda `T` yeniden belirlenir. Tek bir çağrıdaki iki argüman ise
+aynı tipe uymalıdır. `tam32` ve `dtam32` aynı genişliktedir ama işaretleri
+farklıdır. Bir yapı için alanların aynı olması da tek başına tip eşitliği sağlamaz.
+
+## Yöntem isteyen bir işlev
+
+<!-- kos cikis=0 -->
+```kemgu
+özellik Fiyatli { işlev tutar(kendin) -> tam32; }
+yapı Bilet { lira: tam32; }
+uygula Fiyatli için Bilet {
+    işlev tutar(kendin) -> tam32 { ver kendin.lira; }
+}
+işlev cift<T: Fiyatli>(urun: T) -> tam32 { ver 2 * urun.tutar(); }
+işlev main() -> tam32 {
+    yazdir_tam(cift(Bilet { lira: 18 }));
+    ver 0;
+}
+```
+```cikti
+36
+```
+
+`kendin` çağrının alıcısıdır. `T: Fiyatli` sınırı derleyiciye hangi yöntemi
+kullanabileceğini söyler. Bir yapıdaki sınır da kayıt ister.
+Aşağıda `Kart` için `uygula Kayitli için Kart {}` eksik.
+
+<!-- ret T030 -->
+```kemgu
+özellik Kayitli {}
+yapı Kart { no: tam32; }
+yapı Zarf<T: Kayitli> { veri: T; }
+işlev oku(z: Zarf<Kart>) {}
+işlev main() -> tam32 { ver 0; }
+```
+
+[Sonraki bölüm · Kütüphane turu](12-stdlib.md)

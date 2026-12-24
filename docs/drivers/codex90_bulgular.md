@@ -72,3 +72,27 @@ for i in {1..20}; do build/yar; echo $?; done
 ```
 
 Beklenen her turda 0. Gözlenen 17 defa 1 ve üç defa 0. Bayraksız IR iki kez `kdl_metin_kes` çağırıyor. Bu yordam küresel bölgeyi kullanır. Kök nedenin kesinleştirilmesi ve onarımı çalışma zamanı hattında açık. Örnekte işçiler artık kod noktalarını yeni metin ayırmadan sayıyor.
+
+## C90-004 · Yerleşik harf dönüşümünün sınırı
+
+`build/kemgu --llvm build/tr.kem > build/tr.ll` ardından `clang build/tr.ll build/kdl_runtime.o -o build/tr` ve `build/tr`.
+
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin(metin_buyuk("çğıiöşü"));
+    yazdir_metin(metin_kucuk("ÇĞIİÖŞÜ"));
+    ver 0;
+}
+```
+
+Türkçe tam dönüşümde beklenen `ÇĞIİÖŞÜ` ve `çğıiöşü`, gelen `çğIİöşü` ve `ÇĞıiÖŞÜ`. Yerleşik ASCII ile I/İ çiftlerini kapsıyor. Çalışma zamanını değiştirmedim. Standart kütüphane sarmalayıcılarında beş eksik çifti tamamladım.
+
+## C90-005 · İşlevde kullanılmayan özellik sınırı
+
+```kemgu
+özellik Kayitli {}
+işlev kabul<T: Kayitli>(x: T) -> T { ver x; }
+işlev main() -> tam32 { ver kabul(5); }
+```
+
+`build/kemgu --llvm build/g.kem` için DT-TIP-010 uyarınca T030 bekledim. Gelen rc=0, `kabul$i32` tanımı üretildi. Kitapta yapı tipindeki T030 denetimi ayrıca ölçülüyor. Derleyiciye dokunulmadı.
