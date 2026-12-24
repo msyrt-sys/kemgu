@@ -94,11 +94,11 @@ def kos(w, derleyici, giris, ir=False):
         with makine(tur, cekirdek, elf, 1, bicim, 3, disk=disk, netdev=None) as (q, p, seri):
             bitis = SON + b'\n' + str(kod).encode() + b'\n'
             ham = bekle(ad, seri.read_bytes, lambda b: SON + b'\n' in b or b'ARM TOKEN HATA' in b,
-                        sure=20, surec=p)
+                        sure=20, surec=p, bildirim=seri)
             assert SON + b'\n' in ham, (ad, ham[-600:])
             veri = ham.split(BAS + b'\n', 1)[1].split(SON + b'\n', 1)[0]
             assert veri == beklenen, (ad, len(veri), len(beklenen), veri[:160], beklenen[:160])
-            bekle(ad + ' çıkış kodu', seri.read_bytes, lambda b: bitis in b, sure=3, surec=p)
+            bekle(ad + ' çıkış kodu', seri.read_bytes, lambda b: bitis in b, sure=3, surec=p, bildirim=seri)
     print(f'DALGA53 ARM LLVM OK {derleyici} {bicim}', flush=True)
     if ir:
         from dalga56_arm import kos as ir_kos

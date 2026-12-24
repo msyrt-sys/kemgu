@@ -247,7 +247,7 @@ class Console:
                 # Hiç bayt gelmezse aşağıdaki 45 sn toplam sınırı yine kırmızı verir (gizleme yok).
                 assert boy==0 or time.monotonic()-son<15, 'Açılışta seri 15 sn ilerlemedi'
                 return b'KABUK_HAZIR\n' in veri
-            start=wait_for(p,kabuk_hazir,45)
+            start=wait_for(p,kabuk_hazir,45,bildirim=ser)
         except AssertionError as exc:
             metin=ser.read_text(encoding='utf-8',errors='replace') if ser.exists() else ''
             # [D-906] boş seri = firmware/EFI evresi (çekirdek hiç yazmadı); eskiden `AssertionError('')` idi.
@@ -290,8 +290,8 @@ class Console:
             down=bas, key=dict(type='qcode', data=ad)))]})
 
     def vurus(self, ad, *degistiriciler):
-        # Bırakmayı QEMU sanal saatine kur. Yüklü konakta iki QMP çağrısı
-        # arasındaki gecikme yazılımsal tuş tekrarını tetikleyebiliyor.
+        # Birleşik tuşlarda bırakmayı QEMU sanal saatine kur. Yüklü konakta
+        # iki QMP çağrısı arasındaki gecikme tekrarı tetikleyebiliyor.
         tuslar=[t for t in degistiriciler if t]+[ad]
         assert all(t in self.qcodes for t in tuslar)
         def say(ad,n=8):
@@ -321,7 +321,17 @@ class Console:
                 # Enter komutu başlattıktan sonra tüketici bilerek bekleyebilir
                 # (girdisay). Donanımın bırakma baytını yayımlaması yeterlidir.
                 return (ad=='ret' or r==w) and (w-ilk)%1024>=2*len(tuslar)
-        self.q.call('send-key',{'keys':[dict(type='qcode',data=t) for t in tuslar],'hold-time':12})
+        if usb and len(tuslar)==1 and len(ad)==1 and once==bytes(8):
+            # Sade karakteri konuk tüketince bırak. Kısayol, Enter ve
+            # PS/2 için QEMU'nun sanal saatle bırakma kuralını koru.
+            self.tus_gonder(ad,True)
+            try:
+                bekle('HID basıldı '+ad,lambda: say('kl_rapor_sayisi')>sayac,
+                      sure=8,surec=self.p,aralik=.002)
+            finally:
+                self.tus_gonder(ad,False)
+        else:
+            self.q.call('send-key',{'keys':[dict(type='qcode',data=t) for t in tuslar],'hold-time':12})
         bekle('Tüketilen tuş '+ad,alindi,sure=8,surec=self.p,aralik=.002)
 
     def tik(self):
@@ -350,7 +360,7 @@ class Console:
             tik_bekle(self.tik, surec=self.p)
 
     def komut_bekle(self, dene):
-        return wait_for(self.p, dene, ilerleme=lambda _: self.ser.stat().st_size,
+        return wait_for(self.p, dene, bildirim=self.ser, ilerleme=lambda _: self.ser.stat().st_size,
                         saat=getattr(self, 'komut_saati', time.monotonic))
 
     def run(self,text,out=b''):
