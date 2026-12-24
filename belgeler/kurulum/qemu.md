@@ -85,6 +85,7 @@ masaustu kapat
 kapat
 ```
 
+Soket yolu çok uzun uyarısı alırsan depoyu daha kısa bir dizinde aç.
 İmaj bulunamazsa `D` değerine bu koşumun dizinini verdiğinden emin ol.
 OVMF dosyası yoksa ilk kurulumdaki `ovmf` paketini kontrol et.
 Grafik penceresi açılamıyorsa önce imaj üretiminin seri günlüklerini

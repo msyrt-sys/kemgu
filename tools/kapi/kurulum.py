@@ -88,11 +88,11 @@ def sinama():
     eski = oku(KILAVUZ)
     ad = "windows" if os.name == "nt" else "linux"
     Path("build").mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir="build", prefix="tohum-") as td:
-        yol = Path(td).resolve()
-        depo = yol / "depo"
-        arac = yol / "bin"
-        arac.mkdir()
+    # QMP için 107 bayt var. İç içe klon/araç dizinleri yerine iki kardeş kullan.
+    with (tempfile.TemporaryDirectory(dir="build", prefix="") as td,
+          tempfile.TemporaryDirectory(dir="build", prefix="arac-") as bin_yolu):
+        depo = Path(td).resolve()
+        arac = Path(bin_yolu).resolve()
         dizinler = {} if os.name == "nt" else {str(arac): None}
         bash = shutil.which("bash")
         for paket, adlar in PAKET[ad].items():
