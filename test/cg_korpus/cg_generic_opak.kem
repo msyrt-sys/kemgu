@@ -1,0 +1,78 @@
+// [D-1021] `T` opak olsa da geçerli kalan şekiller: aynı T, çıkarsanan ve açık generic çağrı, T taşıyan
+// yapı/dizi/seçimlik, işlev tipli parametre, sayısal işleç ve literalle karşılaştırma. Çıkış kodu 42.
+yapı K<T> { a: T; n: tam32; }
+yapı Y<T> { a: Dizi<T>; }
+uygula<T> Y<T> {
+    işlev it(kendin, x: T) { dizi_ekle(kendin.a, x); }
+    işlev ilk(kendin) -> T { ver kendin.a[0]; }
+}
+işlev ayni<T>(x: T) -> T { ver x; }
+işlev once_bos<T>(n: tam32) -> Dizi<T> { ver []; }
+// Çağrılan işlevin çıkarsanamayan `T`si buradaki `T` değildir (tanım önce de sonra da gelse).
+işlev yabanci<T>(x: T) -> tam32 {
+    değişken a: Dizi<tam32> = once_bos(1);
+    değişken b: Dizi<tam32> = sonra_bos(1);
+    ver dizi_boyut(a) + dizi_boyut(b);
+}
+// Yapı bildirimindeki `T` de buradaki `T` değildir (yapı önce de sonra da bildirilmiş olsa).
+yapı W<T> { k: K<T>; l: Dizi<T>; }
+işlev alanlar<T>(x: T) -> tam32 {
+    değişken w: W<tam32> = W { k: K { a: 1, n: 0 }, l: [2] };
+    değişken v: V<tam32> = V { k: K { a: 1, n: 0 }, l: [2] };
+    değişken z: tam32 = w.k.a;
+    değişken k: K<tam32> = v.k;
+    için e: v.l { z = e; }
+    ver z + w.l[0] + k.a;                                      // 5
+}
+yapı V<T> { k: K<T>; l: Dizi<T>; }
+işlev sonra_bos<T>(n: tam32) -> Dizi<T> { ver []; }
+yapı N { a: tam32; }
+işlev donusum(n: N, g: sabitsüre<tam32>) -> tam32 {
+    değişken m: N = n olarak N;
+    değişken h: sabitsüre<tam64> = g olarak sabitsüre<tam64>;
+    güvensiz {
+        değişken i: *N = (&m) olarak *N;
+        ver (*i).a;
+    }
+}
+işlev dolas<T>(x: T, l: Dizi<T>) -> T {
+    dizi_ekle(l, x);
+    değişken y: T = ayni(x);
+    değişken z = ayni::<T>(y);
+    dizi_ekle(l, z);
+    için e: l { y = e; }
+    l[0] = y;
+    ver dizi_al(l, 0);
+}
+işlev yap<T>(x: T) -> K<T> { ver K { a: x, n: 1 }; }
+işlev al<T>(k: &K<T>) -> T { ver k.a; }
+işlev iki<A, B>(a: A, b: B) -> B {
+    değişken k: K<B> = yap(b);
+    değişken q: seçimlik<B> = değer(k.a);
+    eşleş q { değer(v) => { ver v; } hiç => { ver al(&k); } }
+}
+işlev harita<T, U>(xs: Dizi<T>, f: işlev(T) -> U) -> Dizi<U> {
+    değişken s: Dizi<U> = [];
+    için x: xs { dizi_ekle(s, f(x)); }
+    ver s;
+}
+işlev obe<T>(a: T, b: T) -> T {
+    değişken x: T = a;
+    değişken y: T = b;
+    iken y != 0 { değişken t: T = y; y = x % y; x = t; }
+    ver x;
+}
+işlev eksi<T>(x: T) -> T { ver 0 - x; }
+işlev enb<T>(a: T, b: T) -> T { eğer a > b { ver a; } ver b; }
+işlev main() -> tam32 {
+    değişken l: Dizi<tam32> = [];
+    değişken t: tam32 = dolas(7, l) + dizi_boyut(l);           // 7 + 2 = 9
+    t = t + iki("a", 5);                                       // 14
+    değişken y: Y<tam32> = Y { a: [] };
+    y.it(3);
+    t = t + y.ilk();                                           // 17
+    değişken c: Dizi<tam32> = harita([1, 2], |x: tam32| x * 3);
+    t = t + c[0] + c[1];                                       // 26
+    t = t + obe(12, 18) + eksi(0 - 4) + enb(6, 2);             // 42
+    ver t - 5 + alanlar("a") + yabanci("a") + donusum(N { a: 0 }, sabitsüre_olustur(1));
+}

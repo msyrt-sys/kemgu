@@ -1,0 +1,107 @@
+// [D-1027] LİNEER AKIŞ, kötü yarı: her satırdaki işlev bir ihlal taşır (kod satır sonunda).
+yapı tekkez LY { b: tekkez<tam32>; n: tam32; }
+yapı tekkez Dis { y: LY; s: seçimlik<tekkez<tam32>>; }
+yapı K<T> { v: T; }
+yapı F { f: işlev() -> tam32; }
+yapı Kotu1 { y: LY; }                         // LR002
+yapı Kotu2 { s: seçimlik<tekkez<tam32>>; }    // LR002
+çeşit CK { Bos, Veri(tekkez<tam32>), Iki(tam32, seçimlik<LY>) }
+çeşit Zin { A(CK), B }
+çeşit Z1 { A(Z2), B }   // lineerlik geriye doğru iki tur yayılır
+çeşit Z2 { A(Z3), B }
+çeşit Z3 { A(tekkez<tam32>), B }
+yapı tekkez KL<T> { b: tekkez<tam32>; v: T; }
+çeşit Sec<T> { Var(T), Yok }
+işlev yb() -> tekkez<tam32> { ver tekkez_olustur(5); }
+işlev ye(b: tekkez<tam32>) -> tam32 { ver kullan(b); }
+işlev yo(k: tam32) -> seçimlik<tekkez<tam32>> { eğer k == 1 { ver hiç; } ver değer(tekkez_olustur(5)); }
+işlev ys(k: tam32) -> sonuç<tam32, tekkez<tam32>> { eğer k == 1 { ver tamam(1); } ver hata(tekkez_olustur(5)); }
+işlev yl(k: tam32) -> sonuç<LY, metin> { eğer k == 1 { ver hata("x"); } ver tamam(LY { b: tekkez_olustur(1), n: 1 }); }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev yap<T>(f: işlev() -> T) { f(); }
+işlev al(f: işlev() -> tam32) -> tam32 { ver f() + f(); }
+uygula LY {
+    işlev ver_(&kendin, b: tekkez<tam32>) -> tam32 { ver kullan(b); }
+    işlev kapat(kendin) { imha(kendin); }
+    işlev birak(kendin) -> tam32 { ver kendin.n; }              // L001 (kendin)
+    işlev koy(&değişken kendin, b: tekkez<tam32>) { kendin.b = b; }   // LR002
+    işlev soy(&kendin) -> tam32 { ver ye(kendin.b); }           // LR002
+}
+// --- çıkışlar
+işlev a1(k: tam32) -> tam32 { değişken b = yb(); eğer k == 1 { ver 1; } ver kullan(b); }           // L001
+işlev a2(k: tam32) -> tam32 { değişken b = yb(); eşleş k { 1 => { ver 1; } _ => { } } ver kullan(b); }   // L001
+işlev a3(k: tam32) -> tam32 { iken doğru { değişken b = yb(); eğer k == 1 { ver 1; } imha(b); } }  // L001
+işlev a4(k: tam32) { değişken b = yb(); eğer k == 1 { imha(b); } }                                 // L005
+işlev a5(k: tam32) { değişken b = yb(); eğer k == 1 { imha(b); ver; } }                            // L001
+// --- koşullu çalışan yerler
+işlev b1(k: tam32) { değişken b = yb(); eğer (k == 1) ve (ye(b) == 5) { } }                        // L005
+işlev b2(k: tam32) { değişken b = yb(); değişken t = (k == 1) veya (ye(b) == 5); }                 // L005
+işlev b3() { değişken b = yb(); iken ye(b) == 1 { } }                                              // L005
+işlev b4() { değişken b = yb(); değişken k = 0; iken k < 2 { imha(b); k = k + 1; } }               // L005
+işlev b5(y: LY) { değişken k = 0; iken k < 2 { imha(y.b); k = k + 1; } imha(y); }                  // L005 ve L002
+// --- üstüne yazma
+işlev c1() { değişken b = yb(); b = yb(); imha(b); }                                               // L001
+işlev c2() { değişken b = yb(); imha(b); b = yb(); }                                               // L001
+işlev c3(k: tam32) { değişken b = yb(); imha(b); eğer k == 1 { b = yb(); } }                       // L005
+işlev c4() { değişken y = LY { b: yb(), n: 1 }; y.b = yb(); imha(y); }                             // L001
+işlev c5() { değişken y = LY { b: yb(), n: 1 }; imha(y); y.b = yb(); }                             // L002
+işlev c6() { değişken a = yb(); değişken b = yb(); imha(b); b = a; imha(b); imha(a); }             // L002
+işlev c7(p: &değişken tekkez<tam32>, b: tekkez<tam32>) { *p = b; }                                 // LR002 (T022 ile)
+// --- desen
+işlev d1(k: tam32) { eşleş yo(k) { _ => { } } }                                                    // L001
+işlev d2(k: tam32) { eşleş yo(k) { değer(z) => { } hiç => { } } }                                  // L001
+işlev d3(k: tam32) { eşleş yo(k) { değer(_) => { } hiç => { } } }                                  // L001
+işlev d4(k: tam32) { eşleş yo(k) { q => { } } }                                                    // L001
+işlev d5(k: tam32) { eşleş yo(k) { değer(z) => { imha(z); imha(z); } hiç => { } } }                // L002
+işlev d6(k: tam32) { eşleş ys(k) { tamam(z) => { } _ => { } } }                                    // L001
+işlev d7(k: CK) { eşleş k { CK::Iki(n, _) => { } CK::Veri(t) => { imha(t); } CK::Bos => { } } }    // L001
+işlev d8(k: CK) { eşleş k { CK::Veri(t) => { imha(t); } _ => { } } }                               // L001
+işlev d9(k: Zin) { eşleş k { Zin::A(c) => { } Zin::B => { } } }                                    // L001
+işlev da(k: tam32) { eşleş ys(k) { tamam(z) => { } hata(e) => { } } }                              // L001
+işlev db(k: Zin) { eşleş k { Zin::A(CK::Bos) => { } _ => { } } }                                   // L001
+işlev dc(k: tam32) { eşleş yl(k) { hata(e) => { } _ => { } } }                                     // L001
+işlev dd(k: tam32) { eşleş yl(k) { tamam(t) => { kullan(t); } hata(e) => { } } }                   // L001 ve L007
+// --- parametre, bildirim, deyim
+işlev e1(o: seçimlik<tekkez<tam32>>) { }                                                           // L001
+işlev e2(o: sonuç<LY, metin>) { }                                                                  // L001
+işlev e3(k: Zin) { }                                                                               // L001
+işlev e4() { değişken o = yo(1); }                                                                 // L001
+işlev e5() { yo(1); }                                                                              // L001
+işlev e6() { değişken y = LY { b: yb(), n: 1 }; değişken b = yb(); y.ver_(b); imha(b); imha(y); }  // L002
+işlev e7() { değişken y = LY { b: yb(), n: 1 }; y.kapat(); imha(y); }                              // L002
+işlev e8() { değişken b = yb(); değişken k = CK::Veri(b); eşleş k { CK::Veri(t) => { imha(t); } _ => { } } }   // L001 (`Iki` yükü)
+işlev e9(k: Z1) { }                                                                                // L001
+işlev ea(k: KL<tam32>) { }                                                                         // L001
+// --- kapanış
+işlev f0() { değişken f = |t: tekkez<tam32>| { }; f(yb()); }                                       // L001
+işlev f1() { değişken f = |t: tekkez<tam32>| 1; f(yb()); }                                         // L001
+işlev f2(k: tam32) { değişken f = |t: tekkez<tam32>| { eğer k == 1 { ver 1; } ver kullan(t); }; f(yb()); }   // L001
+işlev f3(k: tam32) -> tam32 { değişken b = yb(); değişken f = || { eğer k == 1 { ver 1; } ver kullan(b); }; ver f(); }   // L005
+işlev f4() -> tam32 { değişken b = yb(); ver al(|| kullan(b)); }                                   // LC001
+işlev f5() -> tam32 { değişken b = yb(); değişken c: işlev() -> tam32 = || kullan(b); ver c() + c(); }   // LC001
+işlev f6() -> tam32 { değişken b = yb(); değişken c = F { f: || kullan(b) }; ver c.f() + c.f(); }  // LC001
+işlev f7(f: tekkez<işlev() -> tam32>) -> tam32 { ver f() + f(); }                                  // L002
+// --- saklama ve tip parametresi
+işlev g1() { değişken b = yb(); değişken d = [değer(b)]; }                                         // LR002
+işlev g2(d: Dizi<LY>) { }                                                                          // LR002
+işlev g3(d: Dizi<seçimlik<tekkez<tam32>>>) { }                                                     // LR002
+işlev g4(d: K<tekkez<tam32>>) { }                                                                  // LR002
+işlev g5(d: Sec<LY>) { }                                                                           // LR002
+işlev g6() { değişken b = yb(); değişken x: K<tekkez<tam32>> = K { v: b }; }                       // LR002
+işlev g7() { değişken x = kimlik::<tekkez<tam32>>(yb()); imha(x); }                                // LR002
+işlev g8() { değişken x = kimlik(yb()); imha(x); }                                                 // LR002
+işlev g9() { yap(|| tekkez_olustur(5)); }                                                          // LR002
+// --- başvurudan ve iç yapıdan taşıma
+işlev h1(y: &LY) -> tam32 { ver ye(y.b); }                                                         // LR002
+işlev h2(b: &tekkez<tam32>) -> tam32 { ver kullan(b); }                                            // L007
+işlev h3(d: Dis) { imha(d.y.b); imha(d.y.b); imha(d); }                                            // LR002
+işlev h4(d: Dis) { değişken y = d.y; değişken z = d.y; imha(y); imha(z); imha(d); }                // L002
+işlev h5(y: LY, k: tam32) { eğer k == 1 { imha(y.b); } imha(y); }                                  // L005 ve L002
+// --- yetki
+işlev i1(y: yetki<Soket>) { değişken p: *tam32 = bölge_al(y, 1); geri_al(y); }                     // BL002
+işlev i2(y: tam32) { değişken p: *tam32 = bölge_al(y, 1); }                                        // BL002
+işlev i3(y: yetki<Bellek>) { değişken p: *tam32 = bölge_al(y, "a"); geri_al(y); }                  // BL002
+işlev i4(y: yetki<Bellek>, k: tam32) { eğer k == 1 { ver; } geri_al(y); }                          // CP005
+işlev i5(o: seçimlik<yetki<Bellek>>) { eşleş o { değer(_) => { } hiç => { } } }                    // CP005
+işlev i6(o: seçimlik<yetki<Bellek>>) { eşleş o { değer(y) => { } hiç => { } } }                    // CP005
+işlev main() -> tam32 { ver 0; }

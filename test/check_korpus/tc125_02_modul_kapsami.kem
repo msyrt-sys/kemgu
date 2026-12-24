@@ -1,0 +1,20 @@
+// [D-1019] Modül kapsamı: üst düzeyde aynı adlı işlev varken kardeş çağrısı KARDEŞİN imzasıyla denetlenir; üye
+// çıplak adla modülünün dışında görünmez; yol öneki var olan bir modül olmalı.
+işlev f(a: tam32) -> tam32 { ver a; }
+modül m {
+    çeşit Renk { Al, Ak }
+    işlev f(a: metin) -> metin { ver a; }
+    işlev yalniz() -> tam32 { ver 1; }
+    dışa işlev yanlis_arg() -> metin { ver f(1); }
+    dışa işlev yanlis_donus() -> tam32 { ver f("a"); }
+    modül ic {
+        dışa işlev g(a: tam32) -> tam32 { ver a; }
+        dışa işlev dis_kardes() -> tam32 { ver f("a"); }
+    }
+    dışa işlev goreli() -> tam32 { ver ic::g("a"); }
+}
+işlev disaridan() -> tam32 { ver yalniz(); }
+işlev modul_cagrisi() -> tam32 { ver m(); }
+işlev yok_modul() -> tam32 { ver m::yok::g(1); }
+işlev yok_cesit() { değişken r = yok::Renk::Al; }
+işlev main() -> tam32 { ver f(1); }

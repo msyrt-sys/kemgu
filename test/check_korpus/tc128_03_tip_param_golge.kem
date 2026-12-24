@@ -1,0 +1,14 @@
+// D-1022: tip parametresi aynı adlı yapıyı gölgeler — `Dizi<A>`daki `A` yapı değil parametredir (öncesinde yanlış T001/T013).
+yapı A { y: tam32; }
+yapı E<A> { k: Dizi<A>; t: A; }
+uygula<A> E<A> { işlev m(kendin, x: A) -> mantıksal { ver kendin.k[0] == x; } }
+işlev bul<A>(e: &E<A>, x: A) -> mantıksal { ver (e.k[0] == x) ve (e.t == x); }
+işlev main() -> tam32 {
+    değişken e: E<tam64> = E { k: [1, 8589934592], t: 8589934592 };
+    değişken a: tam64 = e.k[1];
+    değişken b: tam64 = e.t;
+    değişken g: A = A { y: 1 };          // parametre olmayan yerde yapının kendisi
+    değişken d: Dizi<A> = [g];
+    eğer bul(&e, 1) ve e.m(1) { ver d[0].y; }
+    ver 0;
+}

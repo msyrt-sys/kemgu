@@ -227,6 +227,11 @@ HATA (her biri ayrı kod):
 Düzeltme: `ifşa(kosul)` ile dallanma izni; veya **constant-time select**
 operatörü `sabitsüre_seç(kosul, t, f)` (gelecekte built-in).
 
+> **`ve`/`veya` ve desen (D-1028):** `ve`/`veya` kısa devre yapar, yani sol yana göre dallanır. Sağ yan yan etkisiz ve
+> hata veremez ise (ad, literal, alan, karşılaştırma, `+ - *`, bit işleci, `değil`, `ifşa`, `sabitsüre_olustur`) derleyici
+> `sabitsüre` geçen programda iki yanı da hesaplayıp dalsız birleştirir; `(s == 1) ve (t == 2)` geçerlidir. Sağ yanda çağrı,
+> indeks, bölme ya da kaydırma varsa ve sol yan gizliyse CT001. Gizli yükü literalle eşleyen desen (`değer(1)`) de CT001'dir.
+
 ### CT-INDEX (Veri-Bağımlı Bellek Erişimi YASAK)
 
 ```
@@ -262,6 +267,18 @@ HATA: f(s) → CT003 (cf. CT-DOWNGRADE)
 `yazdir`, `bellek_al`, `bellek_kopyala` gibi built-in I/O işlevleri public
 parametreli — sabitsüre geçirilemez. Programcı `ifşa(...)` ile bilinçli
 "leak point" oluşturmalı.
+
+### CT-GENERIC (Tip Parametresine Gizli Tip — D-1029)
+
+Generic işlevin gövdesi bir kez, `T` opakken denetlenir. Gövde `T` tipli bir değeri **gözlüyorsa** (karşılaştırma, `/`, `%`,
+kaydırma miktarı, dizi indeksi; doğrudan ya da onu gözleyen başka bir generic işleve geçirerek) `T`ye gizli tip bağlanamaz:
+
+```
+işlev esit<T>(a: T, b: T) -> mantıksal { ver a == b; }
+HATA: esit(s, s) → CT003       GEÇERLİ: kimlik(s), kutula(s), dizi_boyut([s, s])
+```
+
+Kural çıkarsanan ve açık (`f::<..>`) argümanlar, generic yapının metotları ve modüller için aynıdır; tanı çağrı yerindedir.
 
 ### CT-WRAP-CHECK (Yetenekli Tip Kontrolü)
 

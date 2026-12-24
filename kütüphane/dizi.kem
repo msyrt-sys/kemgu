@@ -65,8 +65,7 @@ genel işlev kapasiteAyır<T>(l: &değişken Liste<T>, böl: yetki<Bellek>, n: t
 }
 
 // Doluysa büyüt: 0 → 4, sonra 2×. İçerik eleman-eleman taşınır; eski tampon
-// bölgeye terk edilir (v1 malloc-vekâleten, free yok). geri_al KOŞULSUZ son
-// noktada (lineer denetçi akış-duyarsız — L005).
+// bölgeye terk edilir (v1 malloc-vekâleten, free yok). Yetki her çıkışta geri verilir.
 genel işlev büyü<T>(l: &değişken Liste<T>, böl: yetki<Bellek>) {
     eğer l.boy == l.kapasite {
         değişken yeni_kap: tam64 = 4;
@@ -84,6 +83,7 @@ genel işlev büyü<T>(l: &değişken Liste<T>, böl: yetki<Bellek>) {
         }
         l.veri = yeni_veri;
         l.kapasite = yeni_kap;
+        geri_al(böl);   // [D-1027] erken çıkışta yetki geri verilmiyordu (CP005)
         ver;
     }
     geri_al(böl);

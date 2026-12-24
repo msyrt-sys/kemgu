@@ -1,0 +1,28 @@
+// [D-1033] T022: yazma yolunun HERHANGİ bir tabanı `&T` ise yazılamaz (yalnız kök bağlama değil); kökü geçici değer
+// olan atama da kaybolurdu. Öncesinde atama sessizce düşüyor ya da değişmez referansın ardına yazıyordu.
+yapı S { a: tam32; u: tam64; }
+yapı T { r: &S; }
+uygula S { işlev art(&değişken kendin) { kendin.u = kendin.u + 1; } }
+işlev yeni() -> S { ver S { a: 1, u: 2 }; }
+işlev ayni<X>(k: X) -> X { ver k; }
+işlev alan(r: &S) { değişken m = &değişken r.u; }
+işlev main() -> tam32 {
+    değişken x: S = S { a: 1, u: 5 };
+    değişken d: Dizi<&S> = [&x];
+    değişken t: T = T { r: &x };
+    değişken r = &x;
+    değişken o: seçimlik<&S> = değer(&x);
+    değişken e: Dizi<S> = [x];
+    d[0].u = 9;
+    t.r.u = 9;
+    r.u = 9;
+    (&x).u = 9;
+    ayni(&x).u = 9;
+    eşleş o { değer(q) => { q.u = 9; q.art(); } hiç => { } }
+    için q: d { q.u = 9; }
+    r.art();
+    t.r.art();
+    yeni().u = 9;
+    dizi_al(e, 0).u = 9;
+    ver 42;
+}

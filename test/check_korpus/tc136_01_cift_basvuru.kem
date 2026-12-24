@@ -1,0 +1,23 @@
+// [D-1034] T008/T007/T027: `&r` (r zaten başvuru) çift başvurudur; dizinlenemez, alanı yoktur, gezilemez. Sessizce geçip yanlış okuyordu.
+yapı N { x: tam32; }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken r = &d;
+    değişken k = N { x: 7 };
+    değişken s: &N = &k;
+    değişken a = (&r)[1];
+    değişken q = &r;
+    değişken b = q[1];
+    değişken c = (&s).x;
+    için e: &r { ver 1; }
+    güvensiz {
+        değişken v: *N = (&k) olarak *N;
+        değişken z = (&v)[0];
+        için e: v { ver 1; }
+        ver v[0].x;
+    }
+    // geçerli karşılıkları
+    değişken f = (&d)[1] + r[1] + (&k).x + s.x + (*q)[0];
+    için e: &d { ver e + f; }
+    ver 42;
+}

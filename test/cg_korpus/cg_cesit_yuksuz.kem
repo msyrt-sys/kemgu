@@ -1,0 +1,45 @@
+// [D-1030] Yüksüz varyant (`S::Y`) yerleşimini bağlamdan alır: önceden T = tam32 sayılıp geçersiz IR üretiliyordu.
+çeşit S<T> { V(T), Y }
+yapı K { v: S<metin>; }
+işlev al(s: S<metin>) -> tam32 { eşleş s { S::V(x) => { ver 1; } S::Y => { ver 42; } } ver 2; }
+işlev ur() -> S<tam64> { ver S::Y; }
+işlev gen<T>(s: S<T>, y: T) -> T { eşleş s { S::V(x) => { ver x; } S::Y => { ver y; } } ver y; }
+işlev gy<T>(y: T) -> S<T> { ver S::Y; }
+işlev c01(m: tam64) -> tam32 { ver al(S::Y); }
+işlev c02(m: tam64) -> tam32 { eşleş ur() { S::V(x) => { ver 0; } S::Y => { ver 42; } } ver 1; }
+işlev c03(m: tam64) -> tam32 { değişken k: K = K { v: S::Y }; eşleş k.v { S::V(x) => { ver 0; } S::Y => { ver 42; } } ver 1; }
+işlev c04(m: tam64) -> tam32 { değişken s: S<metin> = S::V("a"); s = S::Y; eşleş s { S::V(x) => { ver 0; } S::Y => { ver 42; } } ver 1; }
+işlev c05(m: tam64) -> tam32 { değişken d: Dizi<S<metin>> = [S::Y, S::V("a")]; eşleş d[0] { S::V(x) => { ver 0; } S::Y => { ver 42; } } ver 1; }
+işlev c06(m: tam64) -> tam32 { değişken d: Dizi<S<metin>> = []; dizi_ekle(d, S::Y); eşleş d[0] { S::V(x) => { ver 0; } S::Y => { ver 42; } } ver 1; }
+işlev c07(m: tam64) -> tam32 { değişken d: seçimlik<S<metin>> = değer(S::Y); eşleş d { değer(q) => { eşleş q { S::V(x) => { ver 0; } S::Y => { ver 42; } } } hiç => { ver 3; } } ver 1; }
+işlev c08(m: tam64) -> tam32 { eğer gen(S::Y, m) == m { ver 42; } ver 1; }
+işlev c09(m: tam64) -> tam32 { değişken s: S<tam64> = gy(m); eşleş s { S::V(x) => { ver 0; } S::Y => { ver 42; } } ver 1; }
+işlev c10(m: tam64) -> tam32 { değişken s: S<metin> = gy("a"); eşleş s { S::V(x) => { ver 0; } S::Y => { ver 42; } } ver 1; }
+işlev c11(m: tam64) -> tam32 { değişken s: S<S<metin>> = S::V(S::Y); eşleş s { S::V(q) => { eşleş q { S::V(x) => { ver 0; } S::Y => { ver 42; } } } S::Y => { ver 4; } } ver 1; }
+işlev c12(m: tam64) -> tam32 { değişken k: K = K { v: S::V("a") }; k.v = S::Y; eşleş k.v { S::V(x) => { ver 0; } S::Y => { ver 42; } } ver 1; }
+işlev c13(m: tam64) -> tam32 { değişken f: işlev() -> S<metin> = || S::Y; eşleş f() { S::V(x) => { ver 0; } S::Y => { ver 42; } } ver 1; }
+işlev c14(m: tam64) -> tam32 { değişken s: S<tam64> = S::Y; s = S::V(5); eşleş s { S::V(x) => { eğer x + m == m + 5 { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev c15(m: tam64) -> tam32 { değişken k: K = K { v: S::Y }; k.v = S::V(metin_birlestir("ab", "c")); eşleş k.v { S::V(x) => { ver metin_uzunluk(x) + 39; } S::Y => { ver 0; } } ver 1; }
+yapı N { a: tam64; b: metin; }
+işlev genis(s: S<N>, y: tam64) -> tam64 { ver y; }   // yanlış yerleşim (`{i8, i32}`) sonraki argümanı kaydırır
+işlev c16(m: tam64) -> tam32 { eğer genis(S::Y, m) == m { ver 42; } ver 1; }
+işlev main() -> tam32 {
+    değişken m: tam64 = 8589934592;
+    eğer c01(m) != 42 { ver 1; }
+    eğer c02(m) != 42 { ver 2; }
+    eğer c03(m) != 42 { ver 3; }
+    eğer c04(m) != 42 { ver 4; }
+    eğer c05(m) != 42 { ver 5; }
+    eğer c06(m) != 42 { ver 6; }
+    eğer c07(m) != 42 { ver 7; }
+    eğer c08(m) != 42 { ver 8; }
+    eğer c09(m) != 42 { ver 9; }
+    eğer c10(m) != 42 { ver 10; }
+    eğer c11(m) != 42 { ver 11; }
+    eğer c12(m) != 42 { ver 12; }
+    eğer c13(m) != 42 { ver 13; }
+    eğer c14(m) != 42 { ver 14; }
+    eğer c15(m) != 42 { ver 15; }
+    eğer c16(m) != 42 { ver 16; }
+    ver 42;
+}

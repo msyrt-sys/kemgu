@@ -1,4 +1,6 @@
 """Takım kapsamını, gerçekten örtüşen iki süreci ve kırmızı birleştirmeyi sınar."""
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 import os
 import subprocess
@@ -8,7 +10,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/kosucu"))
 from takim import (
-    KOK, WSL_YEREL_KAPILAR, Parca, dogrula, hedefleri_sirala, koordinasyon,
+    KOK, WSL_YEREL_KAPILAR, Parca, birlestir, dogrula, hedefleri_sirala, koordinasyon,
     lpt_yerlesim, planla, tarifleri_oku,
 )
 from make_tarifleri import Tarif
@@ -200,11 +202,31 @@ ad, kod, satir = sys.argv[3:]
                                     hedefler[0], str(0 if yerel else kod), "" if yerel else atlama],
                                    check=True, timeout=5)
 
-                self.assertEqual(koordinasyon(kok, parcalar, siniflar, isci, (isci,)), beklenen)
+                # Çıktı yutulur: takım günlüğüne düşen sahte "QEMU yok: atlandı" satırı gerçek atlama sayılıyordu.
+                with redirect_stdout(StringIO()) as cikti:
+                    self.assertEqual(koordinasyon(kok, parcalar, siniflar, isci, (isci,)), beklenen)
+                self.assertEqual("önkoşul yüzünden atlama" in cikti.getvalue(), bool(atlama))
                 rapor = (kok / "kapilar.tsv").read_text(encoding="utf-8")
                 self.assertIn("calistir_arm\tarm-qemu\tyerel", rapor)
                 self.assertIn("calistir_x86\tx86-qemu\tkosucu", rapor)
 
+
+    def test_ic_hedef_ve_yanlis_parca(self):
+        # Şemsiye kapının alt make ile çağırdığı iç hedef kabul; kök takımın BAŞKA parçadaki kapısı red.
+        parcalar = [Parca("yerel", ("calistir_a",), {"calistir_a"}, {"calistir_a"})]
+        siniflar = {"calistir_a": "diger", "calistir_b": "x86-qemu"}
+        for ek, beklenen in (("calistir_ic_hedef", 0), ("calistir_b", None)):
+            with self.subTest(ek=ek), TemporaryDirectory() as td, redirect_stdout(StringIO()):
+                dizin = Path(td) / "yerel"
+                dizin.mkdir()
+                (dizin / "sonuc.json").write_text('{"kod":0,"sure":1}')
+                (dizin / "zaman.ham.tsv").write_text(f"calistir_a\t100\t101\t0\n{ek}\t100\t101\t0\n")
+                (dizin / "make.log").write_text("geçti", encoding="utf-8")
+                if beklenen is None:
+                    with self.assertRaisesRegex(ValueError, "beklenmeyen kapı calistir_b"):
+                        birlestir(Path(td), parcalar, siniflar, {}, {})
+                else:
+                    self.assertEqual(birlestir(Path(td), parcalar, siniflar, {}, {}), beklenen)
 
     def test_kopma_yerel_delili_saklar(self):
         parcalar = [Parca("yerel", ("calistir_a",), {"calistir_a"}, {"calistir_a"}),

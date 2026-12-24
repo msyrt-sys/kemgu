@@ -1,0 +1,25 @@
+// [D-1031] Çağrılan (geçişli olarak) çağıranın bölgesini hiç kullanmıyorsa çağıran bölge açmaz.
+modül ic {
+    işlev ikiz(x: tam32) -> tam32 { ver x + x; }
+    işlev kopya(n: tam32) -> tam32 { değişken d: Dizi<tam32> = []; dizi_ekle(d, n); ver dizi_al(d, 0); }
+}
+işlev kare(x: tam32) -> tam32 { ver x * x; }
+işlev zincir(x: tam32) -> tam32 { ver kare(x) + kare(x + 1); }
+işlev fib(n: tam32) -> tam32 { eğer n < 2 { ver n; } ver fib(n - 1) + fib(n - 2); }
+işlev oku(d: Dizi<tam32>, i: tam32) -> tam32 { ver dizi_al(d, i); }
+işlev dongude(d: Dizi<tam32>) -> tam32 { değişken t: tam32 = 0; değişken i: tam32 = 0; iken i < dizi_boyut(d) { t = t + oku(d, i); i = i + 1; } ver t; }
+işlev modulde(x: tam32) -> tam32 { ver ic::ikiz(x); }
+işlev uret(n: tam32) -> tam32 { değişken d: Dizi<tam32> = []; dizi_ekle(d, n); ver dizi_al(d, 0); }
+işlev uretici(n: tam32) -> tam32 { ver uret(n) + 1; }
+işlev modul_uretici(n: tam32) -> tam32 { ver ic::kopya(n) + 1; }
+// `%rho`yu okuyan çağrılanlar, her biri tek nedenle: dizi literali; yalnız tahliye kipinde metin üretimi.
+işlev lit(n: tam32) -> tam32 { ver dizi_al([n, 1], 0); }
+işlev lit_c(n: tam32) -> tam32 { ver lit(n) + 0; }
+işlev uzn(m: metin) -> tam32 { ver metin_uzunluk(metin_birlestir(m, "a")); }
+işlev uzn_c(m: metin) -> tam32 { ver uzn(m) + 0; }
+işlev main() -> tam32 {
+    // 13 + 5 + 6 + 4 + 8 + 5 = 41
+    eğer lit_c(1) + uzn_c("b") != 3 { ver 1; }
+    değişken d: Dizi<tam32> = [1, 2, 3];
+    ver zincir(2) + fib(5) + dongude(d) + modulde(2) + uretici(7) + modul_uretici(4) + 1;
+}

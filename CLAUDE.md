@@ -186,6 +186,9 @@ hâlâ tipsiz → orada self `--check` OK'u kanıt DEĞİLDİR.
 "?" görünce susmak yerine `tam_ifade(p, düğüm)` (`Kutu<tam32>`, `&Dis<metin>`, `sabitsüre<dtam8>`, bilinmeyen alt terim `?`) ve
 `tam_farkli`/`tam_tip_uyumsuz`/`yuk_uyumsuz` kullan. Gizlilik ayrı kanaldır: `sabitsure_ifade_mi` + `gizli_ic_tip`. Düğüm tipleri
 `tcag` (tip ortamı çağı) ile önbelleklenir: bağlama tipini/kapsamını değiştiren yeni kod `p.tcag`ı ARTIRMALIDIR.
+Modülden gelen adın tip DÜĞÜMÜ, alıcı türü ve generic parametreleri `capraz_imza_tasi`nda taşınır (D-1025): yeni bir imza tablosu eklersen
+orada da taşı, yoksa kural modül sınırında SESSİZCE kaybolur. Ömür (G006) tek akıştır: `om_*` (D-1024). Garanti × taşıyıcı ve modül biçimleri:
+`make calistir_garanti`; tablodaki `ACIK` satırı kapanınca satırı güncelle.
 Yeni kural sonrası `make calistir_bozma_taramasi` (sessiz kabul payı) ve `python3 tools/derleme/bozma_taramasi.py --tohum N`.
 
 ### Tip Sistemi

@@ -1,0 +1,8 @@
+// [D-1029] İzinli yarı: gözlemeyen işlev ve metot gizli tiple, gözleyen işlev açık tiple.
+kullan gizli_generic::{esit, gecir, derin, Kutu};
+işlev main() -> tam32 {
+    değişken s: sabitsüre<tam32> = gecir(sabitsüre_olustur(40));
+    değişken k: Kutu<sabitsüre<tam32>> = Kutu { v: s, n: 1 };
+    eğer (k.dolu() ve esit(2, 2) ve derin("a")) == yanlış { ver 1; }
+    ver ifşa(k.v) + 2;
+}

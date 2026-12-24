@@ -29,13 +29,13 @@ işlev t014_annotsuz() -> tam32 {
     değişken xs = [];                               // T014
     ver 0;
 }
-işlev t014_cagri_argumani() -> tam32 {
-    // Param `Dizi<..>` OLSA BİLE T014 — C argümanı iki kez tip-belirler ve
-    // beklenen tipi YALNIZ ikinci geçişte yayar → tanı TAM BİR KEZ çıkar.
-    ver g([]) + gg([[]]);                           // T014 ×2 (her çağrıda bir)
+işlev muaf_cagri_argumani() -> tam32 {
+    // [D-1023] Parametrenin tipi bağlam verir. C derleyicisi argümanı iki kez denetlediği için T014 veriyordu;
+    // KEMGU burada bilerek ayrılır.
+    ver g([]) + gg([[]]);
 }
-işlev t014_lambda() -> tam32 {
-    değişken f: işlev() -> Dizi<tam32> = || [];     // T014: dönüş Dizi OLSA BİLE
+işlev muaf_lambda() -> tam32 {
+    değişken f: işlev() -> Dizi<tam32> = || [];     // [D-1023] bildirilen dönüş tipi bağlamdır
     ver 0;
 }
 işlev t014_indeks() -> tam32 {

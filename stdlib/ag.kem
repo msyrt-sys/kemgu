@@ -111,7 +111,11 @@ genel yapı tekkez AlSonuc { b: Baglanti; veri: metin; }
 // BEDELİ AÇIK: her çağrı bir `eşleş` ister. Lineer sahiplik zincirini
 // kopmadan taşımanın karşılığı budur.
 genel işlev zaman_asimi_ayarla(b: Baglanti, ms: tam32) -> sonuç<Baglanti, metin> {
-    eğer soket_zaman_asimi(b.h, ms) != 0 { ver hata("zaman asimi ayarlanamadi"); }
+    eğer soket_zaman_asimi(b.h, ms) != 0 {   // [D-1027] hata yolunda soket açık kalıyordu (`al` ile aynı kural: kapanır)
+        soket_kapat(b.h);
+        imha(b);
+        ver hata("zaman asimi ayarlanamadi");
+    }
     ver tamam(b);
 }
 

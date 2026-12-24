@@ -1,0 +1,10 @@
+// [D-1025] ana_metot_mod.kem'in içe aktardığı yapı ve metotları.
+genel yapı Sayac { genel a: tam32; }
+genel yapı Kap<T> { genel v: T; }
+uygula Sayac {
+    işlev oku(&kendin) -> tam32 { ver yar(kendin.a); }
+    işlev ata(&değişken kendin, n: tam32) { kendin.a = n; }
+}
+uygula<T> Kap<T> { işlev al(&kendin) -> T { ver kendin.v; } }
+işlev yar(n: tam32) -> tam32 { ver n; }
+genel işlev kap64() -> Kap<tam64> { ver Kap { v: 8589934592 }; }

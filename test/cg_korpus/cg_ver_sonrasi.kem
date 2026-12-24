@@ -1,0 +1,24 @@
+// `ver`den sonra gelen (ulaşılmaz) deyimler: program geçerlidir, IR de geçerli kalmalı. Öncesinde LLVM yazmaç numarası
+// hatasıyla reddediyordu; denetleyici ise OK diyordu.
+işlev f(a: tam32) -> tam32 { ver a; değişken x: tam32 = a + 1; ver x; }
+işlev g(a: tam32) -> tam32 {
+    eğer a > 1 { ver a; değişken y: tam32 = a * 2; ver y; }
+    ver 7;
+}
+işlev h(a: tam32) -> tam32 { ver a; eğer a > 0 { ver 3; } değilse { ver 4; } ver 1; }
+yapı S { x: tam32; }
+işlev k(a: &değişken S) -> boş { a.x = a.x + 1; ver; a.x = 99; }
+işlev m(s: seçimlik<tam32>) -> tam32 {
+    eşleş s { değer(v) => { ver v; ver v + 1; } hiç => { ver 0; iken doğru { ver 5; } } }
+}
+işlev n(d: Dizi<tam32>) -> tam32 { için e: d { ver e; ver e + 1; } ver 0; }
+işlev main() -> tam32 {
+    değişken t: S = S { x: 1 };
+    k(&değişken t);
+    eğer t.x != 2 { ver 1; }
+    eğer (f(5) != 5) veya (g(5) != 5) veya (g(1) != 7) veya (h(6) != 6) { ver 2; }
+    eğer (m(değer(8)) != 8) veya (m(hiç) != 0) veya (n([9, 1]) != 9) { ver 3; }
+    ver 42;
+    değişken l = |x: tam32| x + 1;
+    ver l(1);
+}

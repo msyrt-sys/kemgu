@@ -387,5 +387,21 @@ normal_buyume() {
 }
 normal_buyume
 
+# [D-1033] 32 bite sığmayan indeks kırpılıp başka elemana düşmez
+panic_bekle genis_oku 'işlev main() -> tam32 { değişken d: Dizi<tam32> = [5, 6]; değişken i: tam64 = 4294967296; ver d[i] - 5; }'
+panic_bekle genis_oku_literal 'işlev main() -> tam32 { değişken d: Dizi<tam32> = [5, 6]; ver d[4294967296] - 5; }'
+panic_bekle genis_yaz 'işlev main() -> tam32 { değişken d: Dizi<tam32> = [5, 6]; değişken i: tam64 = 4294967296; d[i] = 0; ver d[0]; }'
+panic_bekle genis_yaz_literal 'işlev main() -> tam32 { değişken d: Dizi<tam32> = [5, 6]; d[4294967296] = 0; ver d[0]; }'
+panic_bekle genis_dizi_al 'işlev main() -> tam32 { değişken d: Dizi<tam32> = [5, 6]; değişken i: tam64 = 4294967296; ver dizi_al(d, i) - 5; }'
+panic_bekle genis_dizi_yaz 'işlev main() -> tam32 { değişken d: Dizi<tam32> = [5, 6]; değişken i: tam64 = 4294967296; dizi_yaz(d, i, 0); ver d[0]; }'
+panic_bekle genis_alan_yaz 'yapı S { a: tam32; }
+işlev main() -> tam32 { değişken d: Dizi<S> = [S { a: 5 }]; değişken i: tam64 = 4294967296; d[i].a = 0; ver d[0].a; }'
+panic_bekle genis_alan_yaz_disi 'yapı S { a: tam32; }
+işlev main() -> tam32 { değişken d: Dizi<S> = [S { a: 5 }]; d[3].a = 0; ver 0; }'
+panic_bekle genis_eksi 'işlev main() -> tam32 { değişken d: Dizi<tam32> = [5, 6]; değişken i: tam64 = -1; ver d[i] - 5; }'
+panic_bekle genis_dtam64 'yapı S { a: tam32; }
+işlev main() -> tam32 { değişken d: Dizi<S> = [S { a: 5 }]; değişken i: dtam64 = 18446744073709551615; ver d[i].a - 5; }'
+deger_bekle genis_gecerli 42 'işlev main() -> tam32 { değişken d: Dizi<tam32> = [5, 6]; değişken i: tam64 = 1; d[i] = 42; ver dizi_al(d, i); }'
+
 echo "=== dizi sınır-güvenliği: $pass/$((pass+fail)) ==="
 [ "$fail" -eq 0 ]

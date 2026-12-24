@@ -53,6 +53,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | L010 | <code>karakter literalinde birden fazla karakter</code> | — |
 | L011 | <code>gecersiz raw metin baslangici</code> | — |
 | L012 | <code>kapatilmamis blok yorum</code> | — |
+| LC001 | <code>lineer deger tuketen kapanis yalniz bir kez calisabilecek yerde kullanilabilir</code> | — |
 | LR002 | <code>dizi elemani lineer tipte olamaz (lineer deger dizi uzerinden iki kez tuketilebilirdi)</code><br><code>dizi elemani tekkez tipinde olamaz (V1: dizi lineer eleman iceremez)</code><br><code>lineer alan yalniz bir BAGLAMA uzerinden tasinabilir (gecici deger veya 32+ alanli yapi desteklenmiyor)</code><br><code>yapi alani lineer tipte olamaz (lineer alan icin &#96;yapi tekkez&#96; kullanin)</code> | — |
 | M001 | <code>esles exhaustive degil — eksik varyant(lar): [%s]</code><br><code>esles exhaustive degil — eksik: […]</code> | [02-akis](02-akis.md) |
 | M002 | <code>cesit varyanti bulunamadi</code> | — |
@@ -215,6 +216,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T044 | <code>turbofish tip argumani sayisi islevin generic parametre sayisiyla uyumsuz</code> | — |
 | T045 | <code>yapi alani 'genel' degil: %.*s.%.*s (%s)</code> | — |
 | T046 | <code>kullan: aynı modül yolu iki ayrı dosyaya çözülüyor</code> | — |
+| T047 | <code>donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor</code> | — |
 | V001 | <code>vektor&lt;T, N&gt; tipinde T vektor-yetenekli skaler olmali (tam/dtam/kesirli/mantiksal)</code><br><code>vektor_doldur argumani vektor-yetenekli skaler olmali</code> | — |
 | V002 | <code>vektor&lt;T, N&gt; tipinde N {2,4,8,16,32,64} setinde olmali</code> | — |
 | V003 | <code>vektor operandlarinin element tipleri (T) esit olmali</code><br><code>vektor operandlarinin lane sayilari (N) esit olmali</code><br><code>vektor_esit her iki argumani vektor olmali</code><br><code>vektor_esit operandlari ayni T, N olmali</code><br><code>vektor_kucuk/buyuk operandlari ayni T, N vektor olmali</code> | — |

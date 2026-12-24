@@ -1,0 +1,10 @@
+// [D-1029] Gizli tip, modüldeki T'yi gözleyen generic işleve bağlanamaz (satır başına bir CT003).
+kullan gizli_generic::{esit, derin, Kutu};
+kullan gizli_generic;
+işlev a(s: sabitsüre<tam32>) -> mantıksal { ver esit(s, s); }                 // CT003
+işlev b(s: sabitsüre<tam32>) -> mantıksal { ver gizli_generic::esit(s, s); }  // CT003
+işlev c(s: sabitsüre<tam32>) -> mantıksal { ver derin(s); }                   // CT003
+işlev d(k: &Kutu<sabitsüre<tam32>>) -> mantıksal { ver k.ayni(); }            // CT003
+işlev e<U>(x: U) -> mantıksal { ver derin(x); }
+işlev f(s: sabitsüre<tam32>) -> mantıksal { ver e(s); }                       // CT003
+işlev main() -> tam32 { ver 0; }

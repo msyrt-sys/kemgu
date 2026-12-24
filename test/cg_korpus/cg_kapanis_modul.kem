@@ -1,0 +1,31 @@
+// [D-1035] Kapanış, kurulduğu modülün kapsamında yayılır: `a()` modüldeki kardeştir. Önceden üst düzeydeki `a` çağrılıyordu (sessiz);
+// modül sabiti ve küreseli geçersiz IR veriyordu. `boş` dönen kapanışın argümanı da parametre genişliğini alır.
+sabit K: tam64 = 1;
+küresel değişken s: tam64 = 0;
+işlev a() -> tam32 { ver 1; }
+modül m {
+    sabit K: tam64 = 8589934592;
+    küresel değişken s: tam32 = 1;
+    modül n { dışa işlev z() -> tam32 { ver 40; } }
+    işlev a() -> tam32 { ver 42; }
+    işlev t(x: tam64) -> tam64 { ver x + K; }
+    dışa işlev b() -> tam32 { değişken f = || a(); ver f(); }
+    dışa işlev c() -> tam64 { değişken f = |x: tam64| t(x) + K; ver f(1); }
+    dışa işlev d() -> tam32 { değişken f = || { güvensiz { s = s + 1; ver n::z() + s; } }; ver f(); }
+    dışa işlev e() -> tam32 { değişken f = || { değişken g = || a(); ver g(); }; ver f(); }
+}
+işlev main() -> tam32 {
+    eğer m::b() != 42 { ver 1; }
+    eğer m::c() != 17179869185 { ver 2; }
+    eğer m::d() != 42 { ver 3; }
+    eğer m::e() != 42 { ver 4; }
+    değişken f = |x: tam64| { güvensiz { s = x; } };
+    f(0 - 5);
+    güvensiz { eğer s != 0 - 5 { ver 5; } }
+    değişken h = || { f(0 - 6); };
+    h();
+    güvensiz { eğer s != 0 - 6 { ver 6; } }
+    değişken g = || a();
+    eğer g() != 1 { ver 7; }
+    ver 42;
+}

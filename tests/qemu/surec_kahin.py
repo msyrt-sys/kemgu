@@ -322,6 +322,10 @@ def tekrar_kos(c, exe, bos):
     # [D-846] SUREC_TEKRAR_TUR: tur sayısı (varsayılan 50). E4k-A4c kapısı tahliyeli kabukta 150 tur koşar —
     # tahliyesiz derlemede kabuk heap'i tur başına ~13 KB DOĞRUSAL büyür (150 turda +1.9 MB), tahliyede +0.
     tur = int(os.environ.get("SUREC_TEKRAR_TUR", "50"))
+    # [D-1031] Varsayılan 512 KB eşik 150 turda dolmuyordu: kapı tahliyeyi değil ilk doluşun taban bloklarındaki
+    # boşluğa sığıp sığmadığını ölçüyordu. Eşik küçültülünce tahliye pencerede koşmak ZORUNDADIR.
+    esikli = bool(os.environ.get("KEMGU_TAHLIYE_ESIK"))
+    tahliye = c.sayi("kem_tahliye_sayisi") if esikli else 0
     for pid in range(2, 2 + tur):
         c.run(f"calistir {exe}", f"{exe}\n[merhaba.elf pid={pid} cikis=1]\n".encode())
         assert c.bos_cerceve() == bos, f"süreç {pid}"
@@ -329,6 +333,10 @@ def tekrar_kos(c, exe, bos):
         assert c.symbols["__heap_start"] <= giris <= cikis < c.symbols["__heap_end"], (giris, cikis)
         surec_artisi += cikis - giris
     sonra = c.heap()
+    if esikli:
+        tahliye = c.sayi("kem_tahliye_sayisi") - tahliye
+        print(f"Tahliye: {tur} turda {tahliye}, kabuk heap {once} → {sonra}", flush=True)
+        assert tahliye >= 2, (tahliye, f"{tur} turda en az iki tahliye beklenir")
     assert surec_artisi <= 64 * 1024 + 80, surec_artisi
     if os.environ.get("SMP_TEK_BELLEK") == "1":
         cpular = c.q.call("query-cpus-fast")

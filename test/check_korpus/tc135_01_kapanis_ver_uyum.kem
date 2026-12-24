@@ -1,0 +1,14 @@
+// [D-1034] T020: kapanışın bütün `ver`leri ilkine uyar. Önceden sorulmuyordu; `ver 1; … ver k;` (k: tam64) 32 bite kırpılıyordu.
+yapı S { b: tam64; }
+işlev main() -> tam32 {
+    değişken a = |v: tam64| { eğer v > 3 { ver 1; } ver v; };
+    değişken b = |v: tam64| { eğer v > 3 { ver "a"; } ver 5; };
+    değişken c = |v: tam64| { eğer v > 3 { ver; } ver 5; };
+    değişken d = |v: tam64| { eğer v > 3 { ver S { b: v }; } ver v; };
+    // geçerli karşılıkları
+    değişken e = |v: tam64| { eğer v > 3 { ver v; } ver 1; };
+    değişken f = |v: tam64| { eğer v > 3 { ver; } ver; };
+    değişken g = |v: tam64| { eğer v > 3 { değişken h = || { ver "x"; }; ver 1; } ver 2; };
+    değişken i = |v: tam64| { eğer v > 3 { ver [v]; } ver [1, 2]; };
+    ver 42;
+}

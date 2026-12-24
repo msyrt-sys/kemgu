@@ -1,0 +1,362 @@
+// [D-1034] `&Dizi<T>` her yerde dizinin YUVA adresidir; başlık kullanım yerinde yüklenir. Öncesinde yalnız parametre çözülüyordu:
+// `r = &x; r[0]`, `f(d)` ile iletme, alan/eleman/yük içindeki referans yanlış okuyor ya da çöküyordu.
+sabit B: tam64 = 8589934592;
+yapı T { r: &Dizi<tam64>; }
+yapı S { u: tam64; }
+yapı K { d: Dizi<tam64>; }
+yapı G<X> { r: &Dizi<X>; }
+çeşit C { A(&Dizi<tam64>), Y }
+işlev oku(d: &Dizi<tam64>) -> tam64 { ver d[0]; }
+işlev ekle(d: &değişken Dizi<tam64>) { dizi_ekle(d, 1); }
+işlev gec(d: &Dizi<tam64>) -> &Dizi<tam64> { ver d; }
+işlev ayni<X>(d: &Dizi<X>) -> &Dizi<X> { ver d; }
+işlev sar(d: &Dizi<tam64>) -> tam64 { değişken t: T = T { r: d }; ver t.r[0]; }
+işlev yap(d: &Dizi<tam64>) -> tam64 { değişken r = d; ver r[0]; }
+işlev yer(d: &değişken Dizi<tam64>) { d[0] = B + 1; }
+işlev topla(d: &Dizi<tam64>) -> tam64 { değişken t: tam64 = 0; için e: d { t = t + e; } ver t; }
+işlev tden(t: &T) -> tam64 { ver t.r[0] + oku(t.r) - oku(t.r); }
+işlev ilet(d: &Dizi<tam64>) -> tam64 { ver oku(d); }
+işlev ilet2(d: &değişken Dizi<tam64>) { ekle(d); }
+işlev sd(s: &değişken Dizi<S>) -> tam64 { s[0].u = s[0].u + 1; ver s[0].u; }
+işlev t01() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    eğer r[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t02() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r: &Dizi<tam64> = &x;
+    eğer r[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t03() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    eğer dizi_al(r, 0) != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t04() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    eğer dizi_boyut(r) != 2 { ver 1; }
+    ver 42;
+}
+işlev t05() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    değişken t: tam64 = 0;
+    için e: r { t = t + e; } eğer t != B + 12 { ver 1; }
+    ver 42;
+}
+işlev t06() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &değişken x; r[1] = B;
+    eğer x[1] != B { ver 1; }
+    ver 42;
+}
+işlev t07() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &değişken x; dizi_ekle(r, B);
+    eğer (dizi_boyut(x) != 3) veya (x[2] != B) { ver 1; }
+    ver 42;
+}
+işlev t08() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &değişken x; dizi_yaz(r, 0, 9);
+    eğer x[0] != 9 { ver 1; }
+    ver 42;
+}
+işlev t09() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &değişken x; r[0] = r[0] + 1;
+    eğer x[0] != B + 6 { ver 1; }
+    ver 42;
+}
+işlev t10() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    eğer oku(r) != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t11() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &değişken x; ekle(r);
+    eğer dizi_boyut(x) != 3 { ver 1; }
+    ver 42;
+}
+işlev t12() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken m: Dizi<&Dizi<tam64>> = [&x];
+    eğer (m[0][0] != B + 5) veya (dizi_al(dizi_al(m, 0), 0) != B + 5) { ver 1; }
+    ver 42;
+}
+işlev t13() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken m: Dizi<&Dizi<tam64>> = [&x];
+    için r: m { eğer r[0] != B + 5 { ver 1; } }
+    ver 42;
+}
+işlev t14() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken o: seçimlik<&Dizi<tam64>> = değer(&x);
+    eşleş o { değer(r) => { eğer r[0] != B + 5 { ver 1; } } hiç => { ver 2; } }
+    ver 42;
+}
+işlev t15() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken t: T = T { r: &x };
+    eğer t.r[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t16() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken t: T = T { r: &x };
+    eğer oku(t.r) != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t17() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    eğer (*r)[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t18() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    değişken y: Dizi<tam64> = *r;
+    eğer y[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t19() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x; x = [B + 9];
+    eğer r[0] != B + 9 { ver 1; }
+    ver 42;
+}
+işlev t20() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    eğer (&x)[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t21() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    eğer gec(&x)[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t22() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = gec(&x);
+    eğer r[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t23() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = ayni(&x);
+    eğer r[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t24() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    eğer sar(&x) != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t25() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    eğer yap(&x) != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t26() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    değişken f = || r[0];
+    eğer f() != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t27() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken f = |r: &Dizi<tam64>| r[0];
+    eğer f(&x) != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t28() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken c: C = C::A(&x);
+    eşleş c { C::A(r) => { eğer r[0] != B + 5 { ver 1; } } C::Y => { ver 2; } }
+    ver 42;
+}
+işlev t29() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken t: T = T { r: &x };
+    değişken r = t.r;
+    eğer dizi_boyut(r) != 2 { ver 1; }
+    ver 42;
+}
+işlev t30() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken t: G<tam64> = G { r: &x };
+    eğer t.r[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t31() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken k: K = K { d: [B + 5] };
+    değişken r = &k.d;
+    eğer r[0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t32() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken k: K = K { d: [B + 5] };
+    eğer oku(&k.d) != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t33() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken k: K = K { d: [B + 5] };
+    değişken r = &değişken k.d; dizi_ekle(r, B);
+    eğer dizi_boyut(k.d) != 2 { ver 1; }
+    ver 42;
+}
+işlev t34() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r: &Dizi<tam64> = &x;
+    değişken y: Dizi<tam64> = [B + 8]; r = &y;
+    eğer (r[0] != B + 8) veya (x[0] != B + 5) { ver 1; }
+    ver 42;
+}
+işlev t35() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7]; yer(&değişken x);
+    eğer x[0] != B + 1 { ver 1; }
+    ver 42;
+}
+işlev t36() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    eğer topla(r) != B + 12 { ver 1; }
+    ver 42;
+}
+işlev t37() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken e: Dizi<Dizi<tam64>> = [x];
+    değişken r = &e;
+    eğer r[0][0] != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t38() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken s: Dizi<S> = [S { u: B + 5 }];
+    değişken r = &değişken s;
+    eğer r[0].u != B + 5 { ver 1; } r[0].u = B + 6;
+    eğer s[0].u != B + 6 { ver 3; }
+    ver 42;
+}
+işlev t39() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken t: T = T { r: &x };
+    eğer tden(&t) != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t41() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    eğer ilet(&x) != B + 5 { ver 1; }
+    ver 42;
+}
+işlev t42() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7]; ilet2(&değişken x);
+    eğer (dizi_boyut(x) != 3) veya (x[2] != 1) { ver 1; }
+    ver 42;
+}
+işlev t43() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken b: Dizi<dtam8> = [200, 7];
+    değişken r = &b;
+    değişken t: tam32 = 0;
+    için e: r { t = t + e olarak tam32; } eğer (r[0] olarak tam32 != 200) veya (t != 207) veya (dizi_al(r, 0) olarak tam32 != 200) { ver 1; }
+    ver 42;
+}
+işlev t44() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken m: Dizi<metin> = ["aa", "bb"];
+    değişken r = &m;
+    değişken k: metin = metin_birlestir("b", "b");
+    değişken n: tam32 = 0;
+    için e: r { eğer e == k { n = n + 1; } } eğer (r[1] == k) == yanlış { ver 1; } eğer (dizi_al(r, 1) == k) == yanlış { ver 2; } eğer n != 1 { ver 3; }
+    ver 42;
+}
+işlev t45() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken m: Dizi<kesirli32> = [1.5, 2.5];
+    değişken r = &değişken m; dizi_ekle(r, 3.5); r[0] = 0.5;
+    eğer (r[0] + r[2]) != 4.0 { ver 1; }
+    ver 42;
+}
+işlev t46() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken s: Dizi<S> = [S { u: B + 5 }];
+    eğer sd(&değişken s) != B + 6 { ver 1; } eğer s[0].u != B + 6 { ver 2; }
+    ver 42;
+}
+işlev t47() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken r = &x;
+    eğer dizi_kapasite(r) < 2 { ver 1; }
+    ver 42;
+}
+işlev t49() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken e: Dizi<Dizi<metin>> = [["a", "b"]];
+    değişken r = &e;
+    eğer (r[0][1] == "b") == yanlış { ver 1; } için u: r { eğer (u[0] == "a") == yanlış { ver 2; } }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t01() != 42 { ver 1; }
+    eğer t02() != 42 { ver 2; }
+    eğer t03() != 42 { ver 3; }
+    eğer t04() != 42 { ver 4; }
+    eğer t05() != 42 { ver 5; }
+    eğer t06() != 42 { ver 6; }
+    eğer t07() != 42 { ver 7; }
+    eğer t08() != 42 { ver 8; }
+    eğer t09() != 42 { ver 9; }
+    eğer t10() != 42 { ver 10; }
+    eğer t11() != 42 { ver 11; }
+    eğer t12() != 42 { ver 12; }
+    eğer t13() != 42 { ver 13; }
+    eğer t14() != 42 { ver 14; }
+    eğer t15() != 42 { ver 15; }
+    eğer t16() != 42 { ver 16; }
+    eğer t17() != 42 { ver 17; }
+    eğer t18() != 42 { ver 18; }
+    eğer t19() != 42 { ver 19; }
+    eğer t20() != 42 { ver 20; }
+    eğer t21() != 42 { ver 21; }
+    eğer t22() != 42 { ver 22; }
+    eğer t23() != 42 { ver 23; }
+    eğer t24() != 42 { ver 24; }
+    eğer t25() != 42 { ver 25; }
+    eğer t26() != 42 { ver 26; }
+    eğer t27() != 42 { ver 27; }
+    eğer t28() != 42 { ver 28; }
+    eğer t29() != 42 { ver 29; }
+    eğer t30() != 42 { ver 30; }
+    eğer t31() != 42 { ver 31; }
+    eğer t32() != 42 { ver 32; }
+    eğer t33() != 42 { ver 33; }
+    eğer t34() != 42 { ver 34; }
+    eğer t35() != 42 { ver 35; }
+    eğer t36() != 42 { ver 36; }
+    eğer t37() != 42 { ver 37; }
+    eğer t38() != 42 { ver 38; }
+    eğer t39() != 42 { ver 39; }
+    eğer t41() != 42 { ver 41; }
+    eğer t42() != 42 { ver 42; }
+    eğer t43() != 42 { ver 43; }
+    eğer t44() != 42 { ver 44; }
+    eğer t45() != 42 { ver 45; }
+    eğer t46() != 42 { ver 46; }
+    eğer t47() != 42 { ver 47; }
+    eğer t49() != 42 { ver 49; }
+    ver 142;
+}

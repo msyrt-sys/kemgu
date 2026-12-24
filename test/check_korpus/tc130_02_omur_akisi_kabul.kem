@@ -1,0 +1,40 @@
+// [D-1024] Kaynağından uzun yaşamayan başvurular geçerlidir.
+yapı R { p: &tam32; }
+yapı K<T> { v: T; }
+işlev sakla(p: &tam32) -> &tam32 { ver p; }
+işlev al<T>(k: &K<T>) -> T { ver k.v; }
+işlev koy(r: &değişken R, p: &tam32) { r.p = p; }
+uygula R { işlev al(&kendin) -> &tam32 { ver kendin.p; } işlev deger(&kendin) -> tam32 { ver *kendin.p; } }
+
+işlev a1(p: &tam32) -> &tam32 { değişken q = p; ver sakla(q); }
+işlev a2(p: &tam32) -> R { değişken r = R { p: p }; ver r; }
+işlev a3() -> tam32 { değişken k: K<tam32> = K { v: 3 }; ver al(&k); }
+işlev a4(d: Dizi<&tam32>, p: &tam32) { dizi_ekle(d, p); }
+işlev a5(p: &tam32) -> Dizi<tam32> { değişken d: Dizi<tam32> = []; dizi_ekle(d, *p); ver d; }
+işlev a6(p: &tam32) -> sonuç<&tam32, metin> { ver tamam(p); }
+işlev a7() -> sonuç<tam32, metin> { değişken n = 1; eşleş a6(&n) { tamam(x) => { ver tamam(*x); } hata(e) => { ver hata(e); } } }
+işlev a8(r: R) -> &tam32 { değişken q = r.p; ver q; }
+işlev a9() -> tam32 { değişken n = 5; değişken r = R { p: &n }; ver r.deger(); }
+işlev b1(n: tam32) -> işlev() -> tam32 { ver || n + 1; }
+yapı S { a: tam32; }
+işlev ilk<T>(xs: Dizi<T>) -> T { ver dizi_al(&xs, 0); }
+çeşit Ik { Iki(Dizi<&tam32>, &tam32), Yok }
+işlev b2(p: &S) -> &tam32 { ver &p.a; }
+işlev b3(p: &tam32) -> sonuç<&tam32, metin> { değişken n = 1; eşleş a6(&n) { tamam(x) => { ver tamam(p); } hata(e) => { ver hata(e); } } }
+işlev b4(p: &tam32) -> &tam32 { değişken k: K<&tam32> = K { v: p }; ver al(&k); }
+işlev b5(d: Dizi<&tam32>) { değişken n = 1; değişken x = Ik::Iki(d, &n); eşleş x { Ik::Iki(a, b) => { yazdir_tam(*b); } Ik::Yok => { } } }
+yapı Tas { oku: işlev() -> tam32; el: Dizi<dtam8>; }   // işlev alanı: `&` saklayamaz, içeriği sayı olan argüman ona akmaz
+işlev bir_() -> tam32 { ver 1; }
+işlev c1(o: &değişken Tas, r: &değişken S) -> tam32 { r.a = r.a + 1; ver o.oku() + r.a; }
+işlev c2(o: &değişken Tas) -> tam32 { değişken r = S { a: 1 }; ver c1(o, &değişken r); }
+işlev c3(o: &değişken Tas, g: &değişken Tas) { o.oku = g.oku; }
+işlev c4(o: &değişken Tas) { değişken q = Tas { oku: bir_, el: [] }; c3(o, &değişken q); }
+işlev main() -> tam32 {
+    değişken n = 1;
+    değişken r = a2(&n);
+    değişken d: Dizi<&tam32> = [&n];
+    a4(d, a1(&n));
+    eğer n == 1 { değişken m = 2; değişken q = R { p: &m }; koy(&değişken q, &m); n = n + *q.p; }
+    değişken f = b1(n);
+    ver *r.p + *d[1] + a3() + dizi_al(a5(&n), 0) + a9() + f();
+}

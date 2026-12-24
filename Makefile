@@ -328,7 +328,32 @@ calistir_parser_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 BOZMA_ADIM := $(if $(EXE),30,1)
 .PHONY: calistir_bozma_taramasi
 calistir_bozma_taramasi: $(BUILD)/codegen$(EXE)
-	@python3 -B tools/derleme/bozma_taramasi.py --adim $(BOZMA_ADIM) --azami-sessiz 2.5 --azami-fazla 0.5 --derleyici $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
+	@python3 -B tools/derleme/bozma_taramasi.py --adim $(BOZMA_ADIM) --derleyici $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
+
+# Üretken sınama (D-1023, G72): rastgele geçerli programlar beklenen değeri vermeli, tipi bilerek bozulanlar reddedilmeli.
+URETKEN_ADET := $(if $(EXE),40,600)
+.PHONY: calistir_uretken
+test_tumu: calistir_uretken
+calistir_uretken: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@python3 -B -X utf8 tools/derleme/uretken.py --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET) --is 4 --cikti $(BUILD)/uretken
+	@python3 -B -X utf8 tools/derleme/uretken.py --red --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET)0 --is 4 --cikti $(BUILD)/uretken_red
+
+.PHONY: calistir_anotasyon
+test_tumu: calistir_anotasyon
+calistir_anotasyon: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@python3 -B -X utf8 tools/derleme/anotasyon.py --derleyici "$<"
+
+# [D-1035] Ayni degerin baska yazimi (kapanis, dizi, yapi, basvuru, generic uzerinden) ayni sonucu verir.
+.PHONY: calistir_esdeger
+test_tumu: calistir_esdeger
+calistir_esdeger: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@python3 -B -X utf8 tools/derleme/esdeger.py --derleyici "$<"
+
+# Garanti envanteri (D-1024..D-1026, H3): her garanti x değeri taşıyan her yol; modül sınırında karar değişmez.
+.PHONY: calistir_garanti
+test_tumu: calistir_garanti
+calistir_garanti: $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/derleme/garanti.py --derleyici $(BUILD)/codegen$(EXE)
 
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
@@ -4802,7 +4827,7 @@ kapi_sinifi_derleyici: \
 	calistir_artimli calistir_birim \
 	calistir_kullanici_metin \
 	calistir_bolge_tembel calistir_bolge_yonlendirme \
-	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_check_kapisi \
+	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_anotasyon calistir_esdeger calistir_check_kapisi \
 	calistir_codegen_bootstrap \
 	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk \
 	calistir_kanal_omru calistir_kripto_check \
@@ -5674,7 +5699,7 @@ test_tumu: calistir_bm_x86_smp_bellek
 # [D-846] E4k-A4c: kabuk `--tahliye` ile (+ runtime/kem_tahliye.kem); 150 süreç turunda kabuk heap'i en çok iki
 # blok büyür (tahliyesiz: C 2820848 → 4722784, doğrusal; tahliyeli: +0). İki derleyici.
 calistir_bm_x86_kabuk_tahliye: $(X86_SMP_ON)
-	@KEMGU_TAHLIYE=1 SMP_TEK_BELLEK=1 SUREC_SENARYO=tekrar SUREC_TEKRAR=1 SUREC_TEKRAR_TUR=150 bash test/bm_x86_surec_harness.sh
+	@KEMGU_TAHLIYE=1 KEMGU_TAHLIYE_ESIK=65536 SMP_TEK_BELLEK=1 SUREC_SENARYO=tekrar SUREC_TEKRAR=1 SUREC_TEKRAR_TUR=150 bash test/bm_x86_surec_harness.sh
 
 calistir_bm_x86_smp_bellek: $(X86_SMP_ON)
 	@bash test/bm_x86_smp_harness.sh bellek
