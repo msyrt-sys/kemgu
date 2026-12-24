@@ -16955,10 +16955,8 @@ işlev ifade_tip_dugumu(p: &değişken Ayr, n: tam32) -> tam32 {
     eğer (na_tk == TK_CAGRI) ve (dizi_al(p.a_cs, n) > 0) ve (p.ckok >= 0) {
         değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
         eğer (dizi_al(p.a_tk, h) == TK_TANIMLAYICI) {
-            değişken fi: tam32 = fn_idx(p, dizi_al(p.a_deg, h));
-            eğer fi < 0 { ver 0 - 1; }
-            itd_kur(p);
-            eğer fi < dizi_boyut(p.itd_tn) { ver dizi_al(p.itd_tn, fi); }
+            eğer yerel_var_mi(p, dizi_al(p.a_deg, h)) { ver 0 - 1; }
+            ver islev_donus_tn(p, dizi_al(p.a_deg, h));
         }
         eğer (dizi_al(p.a_tk, h) == TK_YOL) {   // [D-1025] `m::f()`
             değişken yk: metin = yol_imza_anahtari(p, h);
@@ -18703,6 +18701,12 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
             eğer yerel_var_mi(p, dizi_al(p.a_deg, h)) {   // [D-998] yerel kapanış → imzasının dönüşü
                 değişken yis: Dizi<metin> = islev_imza_deger(p, h);
                 eğer dizi_boyut(yis) > 0 { eğer bilinen_tip_mi(dizi_al(yis, 0)) { ver dizi_al(yis, 0); } ver "?"; }
+                değişken ylt: metin = tam_ifade(p, h);   // imzası kayıtsız bağlama (`değer(f) => f(x)`); aynı adlı üst düzey işleve düşülmez
+                eğer metin_baslar(ylt, "işlev<") {
+                    değişken yla: Dizi<metin> = tam_argler(ylt);
+                    eğer bilinen_tip_mi(dizi_al(yla, dizi_boyut(yla) - 1)) { ver dizi_al(yla, dizi_boyut(yla) - 1); }
+                }
+                ver "?";
             }
             // D-386: Katman 2 intrinsikleri C.de imza TABLOSUNDA DEĞİL, bağlam
             // duyarlı özel-durumdur → dönüşleri ARGÜMAN tipinden türetilir.
