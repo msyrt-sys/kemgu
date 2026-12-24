@@ -88,7 +88,9 @@ def uret(kok, ikili, hedef, cikti):
     return yol, karma(veri)
 
 
-def dogrula(kok, yol, beklenen):
+def dogrula(kok, yol, beklenen, eski=False):
+    """`eski`: tohum güncel kaynaktan önce üretilmiş olabilir; üretim kuralı değiştiyse aşama 1 (eski üretici) aşama 2'den
+    doğal olarak ayrılır, sabit nokta aşama 2 = aşama 3'tür. Güncel kaynağın kendi tohumunda aşama 1 = 2 aranır."""
     veri = yol.read_bytes()
     if karma(veri) != beklenen:
         raise ValueError("tohum karması farklı")
@@ -99,8 +101,12 @@ def dogrula(kok, yol, beklenen):
     bir = derle(kok, bagla(kok, kopya), "asama1")
     iki = derle(kok, bagla(kok, bir), "asama2")
     ilk = bir.read_bytes()
+    if eski and ilk != iki.read_bytes():
+        print("aşama 1 ≠ 2: tohum eski üretim kuralıyla; aşama 3 aranıyor")
+        ilk = iki.read_bytes()
+        iki = derle(kok, bagla(kok, iki), "asama3")
     if ilk != iki.read_bytes():
-        raise ValueError("aşama 1 ve 2 IR farklı")
+        raise ValueError("son iki aşamanın IR'ı farklı")
     uclu(ilk, konak())
     print(f"Sabit nokta GEÇTİ: src yok, {len(ilk)} bayt, {karma(ilk)}")
 
@@ -120,7 +126,7 @@ def depo():
             with gecici() as td, gecici() as temiz:
                 yol = Path(td) / "tohum.ll"
                 yol.write_bytes(veri)
-                dogrula(Path(temiz), yol, karma(veri))
+                dogrula(Path(temiz), yol, karma(veri), eski=True)
     print("Depo tohumları GEÇTİ:", ", ".join(HEDEFLER))
 
 

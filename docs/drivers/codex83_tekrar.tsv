@@ -507,7 +507,7 @@ calistir_bm_x86_http	test/bm_x86_nic_harness.sh	ortam	http	2
 calistir_bm_x86_istisna	test/bm_x86_istisna_harness.sh	ortam	varsayılan	2
 calistir_bm_x86_kabuk14_1	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=kabuk14 SUREC_ILK=1 SUREC_TEKRAR=5	2
 calistir_bm_x86_kabuk14_6	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=kabuk14 SUREC_ILK=6 SUREC_TEKRAR=5	2
-calistir_bm_x86_kabuk_tahliye	test/bm_x86_surec_harness.sh	ortam	KEMGU_TAHLIYE=1 SMP_TEK_BELLEK=1 SUREC_SENARYO=tekrar SUREC_TEKRAR=1 SUREC_TEKRAR_TUR=150	2
+calistir_bm_x86_kabuk_tahliye	test/bm_x86_surec_harness.sh	ortam	KEMGU_TAHLIYE=1 KEMGU_TAHLIYE_ESIK=65536 SMP_TEK_BELLEK=1 SUREC_SENARYO=tekrar SUREC_TEKRAR=1 SUREC_TEKRAR_TUR=150	2
 calistir_bm_x86_kapat	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=kapat_kahin	2
 calistir_bm_x86_kaynak_cocuk_bolum_1	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=kaynak-cocuk SUREC_ILK=1 SUREC_TEKRAR=5	2
 calistir_bm_x86_kaynak_cocuk_bolum_6	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=kaynak-cocuk SUREC_ILK=6 SUREC_TEKRAR=5	2

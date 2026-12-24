@@ -1,0 +1,10 @@
+// [D-1029] ana_gizli_generic*.kem için: T'yi gözleyen ve gözlemeyen generic işlevler.
+kullan gizli_generic_ic::{ic_esit};
+genel yapı Kutu<T> { genel v: T; genel n: tam32; }
+uygula<T> Kutu<T> {
+    işlev ayni(&kendin) -> mantıksal { ver kendin.v == kendin.v; }
+    işlev dolu(&kendin) -> mantıksal { ver kendin.n > 0; }
+}
+genel işlev esit<T>(a: T, b: T) -> mantıksal { ver a == b; }
+genel işlev gecir<T>(a: T) -> T { ver a; }
+genel işlev derin<T>(a: T) -> mantıksal { ver ic_esit(a); }

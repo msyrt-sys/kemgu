@@ -1,0 +1,2 @@
+// [D-1029] iki modül derindeki gözlem.
+genel işlev ic_esit<T>(a: T) -> mantıksal { ver a == a; }

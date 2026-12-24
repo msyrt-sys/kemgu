@@ -1,0 +1,60 @@
+// [D-1028/D-1030] Gizli değerin izinli yolları ÇALIŞIR: dallanmasız `ve`/`veya`, generic geçiş, generic alana atama.
+yapı K<T> { v: T; w: Dizi<T>; o: seçimlik<T>; }
+yapı P { d: Dizi<tam32>; }
+çeşit Q<T> { V(T), Y }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev uygula1<T>(f: işlev(T) -> T, x: T) -> T { ver f(x); }
+işlev esit<T>(a: T, b: T) -> mantıksal { ver a == b; }
+işlev yer<A, D>(a: Dizi<A>, d: Dizi<D>, x: A, yok: D) -> D {
+    değişken i = 0;
+    iken i < dizi_boyut(a) { eğer a[i] == x { ver d[i]; } i = i + 1; }
+    ver yok;
+}
+işlev ac<T>(q: Q<T>, yok: T) -> T { eşleş q { Q::V(a) => { ver a; } _ => { ver yok; } } }
+uygula<T> K<T> {
+    işlev al(&kendin) -> T { ver kendin.v; }
+    işlev iki(&kendin) -> T { ver kendin.al(); }
+    işlev koy(&değişken kendin, x: T) { kendin.v = x; dizi_ekle(kendin.w, x); kendin.o = değer(x); }
+    işlev ayni(&kendin, x: T) -> mantıksal { ver kendin.v == x; }
+}
+işlev ikisi(a: sabitsüre<tam32>, b: sabitsüre<tam32>) -> sabitsüre<mantıksal> { ver (a == 3) ve (b == 4); }
+işlev biri(a: sabitsüre<tam32>, n: tam32) -> sabitsüre<mantıksal> { ver (a == 3) veya (n == 4); }
+işlev karma(a: sabitsüre<tam32>) -> sabitsüre<mantıksal> { ver değil ((a > 1) ve ((a < 5) veya (a == 9))); }
+işlev bosalt(k: &değişken K<Dizi<tam32>>) { k.v = []; k.w = [[1], [2, 3]]; k.o = değer([4]); }
+// aynı adlı metot ve serbest generic işlev ayrı kayıtlardır
+yapı A2 { v: tam32; }
+uygula A2 { işlev tut<U>(&kendin, u: U) -> tam32 { ver 1; } }
+işlev tut<A, B>(a: A, b: B) -> B { ver b; }
+işlev main() -> tam32 {
+    değişken bm: tam64 = 8589934592;
+    değişken bk: A2 = A2 { v: 1 };
+    eğer (tut(1, bm) == bm ve tut::<tam32, tam64>(1, bm) == bm ve bk.tut("a") == 1) == yanlış { ver 13; }
+    değişken u = sabitsüre_olustur(3);
+    değişken d = sabitsüre_olustur(4);
+    // doğruluk tablosu
+    eğer ifşa(ikisi(u, d)) == yanlış { ver 1; }
+    eğer ifşa(ikisi(d, d)) veya ifşa(ikisi(u, u)) veya ifşa(ikisi(d, u)) { ver 2; }
+    eğer (ifşa(biri(u, 0)) ve ifşa(biri(d, 4)) ve ifşa(biri(u, 4))) == yanlış { ver 3; }
+    eğer ifşa(biri(d, 0)) { ver 4; }
+    eğer ifşa(karma(u)) veya ifşa(karma(sabitsüre_olustur(9))) { ver 5; }
+    eğer (ifşa(karma(sabitsüre_olustur(1))) ve ifşa(karma(sabitsüre_olustur(7)))) == yanlış { ver 6; }
+    // generic geçiş: T gizli, gövde T'yi gözlemez
+    değişken bos: Dizi<sabitsüre<tam32>> = [];
+    değişken k: K<sabitsüre<tam32>> = K { v: kimlik(u), w: bos, o: hiç };
+    k.koy(d);
+    eğer ifşa(k.al()) + ifşa(k.iki()) + dizi_boyut(k.w) != 9 { ver 7; }
+    eğer ifşa(yer([5, 6], [u, d], 6, u)) != 4 { ver 8; }
+    değişken a = ac(Q::V(d), u);
+    eğer ifşa(a) != 4 { ver 9; }
+    değişken g = uygula1(|q: sabitsüre<tam32>| q + 1, d);
+    eğer ifşa(g) != 5 { ver 10; }
+    // aynı işlevler açık tiple T'yi gözleyebilir
+    değişken m: K<tam64> = K { v: 1, w: [], o: hiç };
+    m.v = 8589934592;
+    m.w = [1, 8589934592];
+    eğer (m.ayni(8589934592) ve esit(m.w[1], m.v) ve esit("a", "a")) == yanlış { ver 11; }
+    değişken z: K<Dizi<tam32>> = K { v: [7], w: [], o: hiç };
+    bosalt(&değişken z);
+    eğer dizi_boyut(z.v) + dizi_boyut(z.w) != 2 { ver 12; }
+    ver 42;
+}

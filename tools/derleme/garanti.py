@@ -5,7 +5,7 @@
   ihlal   bir garanti (L lineer, G ömür, B göze adresi, C sabit süre, Y yetki, U güvensiz, S değişmezlik, N null/başlangıç,
           D paylaşım) x taşıyıcı (yerel, alan, dizi, seçimlik, çeşit, generic, kapanış, çağrı ...)
   modul   aynı yanlış program üç biçimde: tek dosya, seçili içe aktarma, nitelikli çağrı; üçü de aynı kodu vermeli
-  gecerli reddedilmemesi gereken yakın komşular ("her şeyi reddet" bozuğu geçmesin)
+  gecerli reddedilmemesi gereken yakın komşular; `gz_` işlevlerinin IR'ında koşullu dal da aranır ("her şeyi reddet" bozuğu geçmesin)
 
 Beklenen tanı kodları test/garanti/beklenen.tsv içindedir. ACIK satırı bilinen bir açıktır (LOOP.md); kapanınca kapı
 kırmızı olur ve satır güncellenir. Kullanım: garanti.py --derleyici build/codegen [--yenile] [--ayrinti]
@@ -119,8 +119,19 @@ m('C eger kapanis', G+'değişken f = || s; eğer f() == 1 { ver 2; }')
 m('C eger secimlik', G+'değişken x: seçimlik<sabitsüre<tam32>> = değer(s); eşleş x { değer(z) => { eğer z == 1 { ver 2; } } hiç => { } }')
 m('C eger cesit', G+'değişken x: Sec<sabitsüre<tam32>> = Sec::Var(s); eşleş x { Sec::Var(z) => { eğer z == 1 { ver 2; } } Sec::Yok => { } }')
 m('C iken', G+'iken s < 3 { ver 2; }')
-m('C ve', G+'değişken k = (s == 1) ve (s == 2);')
-m('C ve cagri', G+'değişken k = (s == 1) ve (ifşa(s) == 2);')
+m('C ve cagri', G+'değişken k = (s == 1) ve (kimlik(2) == 2);')
+m('C veya indis', G+'değişken k = (s == 1) veya (d[0] == 2);')
+C='işlev f(s: sabitsüre<tam32>, d: Dizi<tam32>) -> tam32 { '
+u('C generic es','işlev es<T>(a: T) -> tam32 { eğer a == a { ver 1; } ver 0; }\n'+C+'ver es(s); }')
+u('C generic indis','işlev es<T>(a: T, d: Dizi<tam32>) -> tam32 { ver d[a]; }\n'+C+'ver es(s, d); }')
+u('C generic bolme','işlev es<T>(a: T) -> T { ver a / a; }\n'+C+'değişken x = es(s); ver 0; }')
+u('C generic dolayli','işlev es<T>(a: T) -> tam32 { eğer a == a { ver 1; } ver 0; }\nişlev ara<U>(a: U) -> tam32 { ver es([a][0]); }\n'+C+'ver ara(s); }')
+u('C generic turbofish','işlev es<T>(a: T) -> tam32 { eğer a == a { ver 1; } ver 0; }\n'+C+'ver es::<sabitsüre<tam32>>(s); }')
+u('C generic metot','uygula<T> K<T> { işlev ayni(&kendin) -> mantıksal { ver kendin.v == kendin.v; } }\nişlev f(k: &K<sabitsüre<tam32>>) -> mantıksal { ver k.ayni(); }')
+u('C generic cesit','işlev es<T>(q: Sec<T>) -> mantıksal { eşleş q { Sec::Var(a) => { ver a == a; } _ => { ver doğru; } } }\nişlev f(s: sabitsüre<tam32>) -> mantıksal { ver es(Sec::Var(s)); }')
+u('T yerlesik','işlev es<T>(a: T) -> tam32 { ver metin_uzunluk(a); }')
+u('T kosul','işlev es<T>(a: T) { eğer a { } }')
+u('T alan yaz','işlev es<T>(k: &değişken K<T>) { k.v = 5; }')
 m('C esles', G+'eşleş s { 1 => { ver 2; } _ => { } }')
 m('C esles literal yuk', G+'değişken x: seçimlik<sabitsüre<tam32>> = değer(s); eşleş x { değer(1) => { ver 2; } _ => { } }')
 m('C indis', G+'yazdir_tam(d[s]);')
@@ -263,6 +274,17 @@ g('omur param alani', 'işlev h(r: &değişken R, p: &tam32) { r.p = p; }\nişle
 g('omur kapanis deger', 'işlev h(n: tam32) -> işlev() -> tam32 { ver || n + 1; }\nişlev main() -> tam32 { değişken f = h(1); ver f(); }')
 g('sabit kopyasi', 'sabit SB: Dizi<tam32> = [1];\nişlev main() -> tam32 { değişken d = SB; d[0] = 2; ver dizi_al(SB, 0); }')
 g('gizli atama', 'işlev main() -> tam32 { değişken s: sabitsüre<tam32> = sabitsüre_olustur(1); değişken t = s; t = s; değişken n = 1; n = ifşa(t); ver n; }')
+# Gizli `ve`/`veya` dallanmaz; IR'da `gz_` ile başlayan işlevlerde koşullu dal olamaz.
+g('gizli ve dallanmasiz', '''işlev gz_ve(s: sabitsüre<tam32>, t: sabitsüre<tam32>) -> sabitsüre<mantıksal> { ver (s == 1) ve (t == 2); }
+işlev gz_veya(s: sabitsüre<tam32>, n: tam32) -> sabitsüre<mantıksal> { ver (s == 1) veya (n == 2) veya (s == 3); }
+işlev gz_karma(s: sabitsüre<tam32>, k: K<tam32>) -> sabitsüre<mantıksal> { ver değil ((s == 1) ve ((k.v < 2) veya (s > 5))); }
+işlev main() -> tam32 { değişken s: sabitsüre<tam32> = sabitsüre_olustur(1); değişken k = kutula(1); eğer ifşa(gz_ve(s, s)) veya ifşa(gz_veya(s, 1)) veya ifşa(gz_karma(s, k)) { ver 1; } ver 0; }''')
+g('gizli generic gecis', '''işlev say<T>(d: Dizi<T>) -> tam32 { değişken i = 0; iken i < dizi_boyut(d) { i = i + 1; } ver i; }
+işlev bul<A, D>(a: Dizi<A>, d: Dizi<D>, x: A, y: D) -> D { eğer a[0] == x { ver d[0]; } ver y; }
+işlev es<T>(a: T) -> mantıksal { ver a == a; }
+uygula<T> K<T> { işlev al(&kendin) -> T { ver kendin.v; } işlev ayni(&kendin) -> mantıksal { ver kendin.v == kendin.v; } }
+işlev main() -> tam32 { değişken s: sabitsüre<tam32> = sabitsüre_olustur(1); değişken k: K<sabitsüre<tam32>> = K { v: kimlik(s) }; değişken m: K<tam32> = K { v: 1 };
+ eğer es(5) ve m.ayni() { ver say([s, s]) + ifşa(bul([1], [s], 1, s)) + ifşa(k.al()); } değişken u = uygula1(|q: sabitsüre<tam32>| q + 1, s); ver ifşa(u); }''')
 D['modul gecerli']='kullan lib;\n'+K+'''işlev main() -> tam32 {
     değişken a: K<tam64> = ks(); değişken b: K<tam64> = lib::ks(); a = lib::ks(); b = a;
     değişken c: Dizi<S> = lib::ds(); dizi_ekle(c, S { a: 1 }); değişken x = ds(); x = c; değişken e: Dizi<Dizi<S>> = dds(); dizi_ekle(e, x);
@@ -307,6 +329,11 @@ def main():
             return ad, ','.join(kod) or 'BOS'
         with concurrent.futures.ThreadPoolExecutor(a.isci) as h:
             olcum = dict(h.map(kos, enumerate(pr.items())))
+        f = td / 'dal.kem'
+        f.write_text(D['gizli ve dallanmasiz'], encoding='utf-8', newline='')
+        ir = subprocess.run([der, '--llvm', f.name], capture_output=True, cwd=td, timeout=120).stdout.decode('utf-8', 'replace')
+        gz = re.findall(r'(?ms)^define [^\n]*@(gz_\w+)\((.*?)^}', ir)
+        dalli = [n for n, b in gz if 'br i1' in b]
     if a.yenile:
         with open(TABLO, 'w', encoding='utf-8', newline='\n') as f:
             f.write('# bölüm<TAB>ad<TAB>tanı kodları; ACIK = bilinen açık (tools/derleme/garanti.py --yenile)\n')
@@ -330,6 +357,7 @@ def main():
     for i in range(len(T) + len(U)):
         u = {olcum['modul\t%02d %s' % (i, b)] for b in ('tek', 'secili', 'nitelikli')}
         if len(u) != 1: kotu += 1; print('HATA modul %02d bicimleri ayrisiyor: %s' % (i, sorted(u)))
+    if len(gz) != 3 or dalli: kotu += 1; print('HATA gizli ve/veya IR: %d islev, dallanan %s' % (len(gz), dalli))
     print('GARANTI %s: %d program (%d ihlal, %d modul, %d gecerli), %d bilinen acik, %d hata' % (
         'HATA' if kotu else 'OK', len(pr), len(P), 3 * (len(T) + len(U)), len(D), len(acik), kotu))
     return 1 if kotu else 0
