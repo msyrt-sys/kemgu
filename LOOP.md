@@ -1040,7 +1040,7 @@
       somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
 - [ ] G107 [M] (D-1040, H2) iki modülün aynı adlı yapılarının aynı adlı metotları ve `uygula K<tam64>` + `uygula K<metin>` aynı simgeyi
       paylaşır; bugün T024 ile reddedilir (sessiz değil). Kaldırmak için metot anahtarına modül ve tip argümanı girmeli.
-- [ ] G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
+- [x] (KAPANDI D-1043) G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
 - [ ] G109 [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
       isteyen kullanım için derleyici uyarısı düşünülmeli.
 - [ ] G110 [M] (D-1042, H3) çekirdekte dil görevleri kesmeyle geçiş yapar, ama `kem_heap.kem` ayırıcısı ve tek genel bölge kilitsizdir.
@@ -6094,6 +6094,9 @@
   çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
   her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
   yapı/dizi/kapanış/kanal öğesi). Garantide 8 satır kapandı.
+- 2026-12-25 D-1043 (H2): Kesirli → tamsayı dönüşümü tanımlı: kesir atılır, sığmayan değer hedefin sınırına doyar, NaN 0 olur (G108).
+  Öncesinde çıplak `fptosi`/`fptoui` aralık dışında LLVM'e göre tanımsızdı; x86 ile ARM farklı sonuç verebiliyordu. Doyurma seçildi çünkü
+  ek panik yolu istemez ve iki mimaride aynı komut sayısıyla üretilir.
 - 2026-12-25 D-1042 (H2, H3, H4): İKİNCİ AV, İLK ONARIMLAR. Üç avcı 55 kusur, dalga 90 beş kusur bildirdi. Bu girdi çalışma zamanı ve bellek
   bölümüdür; modül ve tip/kapanış bölümleri iki ayrı dalda sürüyor.
   - Görevler: konaktaki genel bölge bütün iş parçacıklarına ortak ve kilitsizdi. İki görevin `metin_kes`i aynı baytları alıyordu: 100 koşunun

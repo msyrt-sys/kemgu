@@ -792,6 +792,9 @@ test/cg_korpus/cg_kesirli_double.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kesirli_metin.kem	10c63c37a92ee8341c11ad6fd5d759d65160807454151e824dcedb77d3a1338b	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_kesirli_metin.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_kesirli_metin.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_kesirli_tam_doyar.kem	81fadd2720ecbefccd492e98efb4941c28e676c4475993c82e6e5eb34a00317c	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_kesirli_tam_doyar.kem	=	yapı	-	-	-	{"imza":["k:double","main:i32"],"volatile":0}
+test/cg_korpus/cg_kesirli_tam_doyar.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kesirli_ustel.kem	df9042706c4de826d8ce4e234def785221e8ef6338359767c31f544492bf86d5	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_kesirli_ustel.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_kesirli_ustel.kem	=	çalışma	42	boş	[]	-
