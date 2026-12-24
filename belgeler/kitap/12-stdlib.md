@@ -44,4 +44,22 @@ Bu dört şeridin sonuncusu 3 numaralıdır. Şeritlerin tipi aynıdır.
 [İmza ve maliyet dizininde](../stdlib/README.md) her modülün önkoşuluna
 ve onu kullanan testlere bakabilirsin.
 
+## Alıştırma 1
+
+`[1,2,2,2,4]` içinde 2 kaç kez geçiyor? İki sınırı kullan.
+
+[Çözümü aç](cozumler.md#ders-12-1)
+
+## Alıştırma 2
+
+2024 yılının şubat ayı kaç gün sürer?
+
+[Çözümü aç](cozumler.md#ders-12-2)
+
+## Alıştırma 3
+
+İki şeridi de 21 ile doldur. İlkini oku.
+
+[Çözümü aç](cozumler.md#ders-12-3)
+
 [Sonraki bölüm · Araçlar](13-araclar.md)

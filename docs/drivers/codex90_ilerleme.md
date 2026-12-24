@@ -27,3 +27,7 @@ Karekök ve asallık düzeltmesinden sonra üç ilgili modülün kâhini, 31 JSO
 ## E · Birleştirme ve teslim
 
 00.33 `git fetch origin` başarılı. `git merge origin/main` (147b8ada) ve `git merge origin/entegre/84-86` (ab38054f) zaten güncel. Tabanın main'e [#540](https://github.com/msyrt-sys/kemgu/pull/540) ile girmeyi bekleyen 217 dosyası var. Bu dalda tabandan sonra eklenen dosyalar ayrıca denetlendi. Taban geçmişi ve görev commit'i yeniden yazılmadı. Taslak PR son adımda açılır.
+
+## Ek havuz · Alıştırmalar
+
+15 bölümde üçer alıştırma ve ayrı çözümler dosyası. `python3 -B tools/belge/ornek_denetle.py belgeler/kitap/cozumler.md` ile 45/45 koşum, 0 parça. Bağlantı ve çözüm sayısı denetimiyle `ornek_test.py` 12/12 geçti.

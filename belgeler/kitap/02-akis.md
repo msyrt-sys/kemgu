@@ -87,56 +87,18 @@ yaz. `+=` bir atama biçimi değildir.
 
 Bir dizideki çift sayıların adedini döndüren bir işlev yaz.
 
-<details>
-<summary>Çözümü göster</summary>
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev say(xs: Dizi<tam32>) -> tam32 {
-    değişken adet: tam32 = 0;
-    için x: xs {
-        eğer x % 2 == 0 { adet = adet + 1; }
-    }
-    ver adet;
-}
-işlev main() -> tam32 {
-    değişken d: Dizi<tam32> = [3, 6, 8, 11];
-    yazdir_tam(say(d));
-    ver 0;
-}
-```
-```cikti
-2
-```
-
-</details>
+[Çözümü aç](cozumler.md#ders-02-1)
 
 ## Alıştırma 2
 
 İki katını alan bir kapanışı 3 sayısına art arda üç kez uygula.
 
-<details>
-<summary>Çözümü göster</summary>
+[Çözümü aç](cozumler.md#ders-02-2)
 
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken kat: tam32 = 2;
-    değişken carp = |n: tam32| n * kat;
-    değişken x: tam32 = 3;
-    değişken i: tam32 = 0;
-    iken i < 3 {
-        x = carp(x);
-        i = i + 1;
-    }
-    yazdir_tam(x);
-    ver 0;
-}
-```
-```cikti
-24
-```
+## Alıştırma 3
 
-</details>
+`iken` ile 1, 2, 3 ve 4 sayılarının çarpımını hesapla.
+
+[Çözümü aç](cozumler.md#ders-02-3)
 
 [Sonraki bölüm · Veri](03-veri.md)

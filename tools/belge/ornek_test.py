@@ -74,6 +74,20 @@ class Belge(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "dosya başlığı"):
                 self.dene(KOS.replace("işlev main", f"// dosya: {yol}\nişlev main"))
 
+    def test_alistirmalar(self):
+        kitap = Path("belgeler/kitap")
+        cozum = (kitap / "cozumler.md").read_text(encoding="utf-8")
+        parcalar = cozum.split('<a id="')[1:]
+        baglar = []
+        for dosya in sorted(kitap.glob("[0-9]*.md")):
+            ders = dosya.read_text(encoding="utf-8")
+            beklenen = [f"ders-{dosya.name[:2]}-{i}" for i in range(1, 4)]
+            self.assertEqual(re.findall(r"cozumler\.md#([\w-]+)", ders), beklenen)
+            baglar.extend(beklenen)
+        self.assertEqual([p.split('"')[0] for p in parcalar], baglar)
+        for p in parcalar:
+            self.assertEqual(p.count("<!-- kos "), 1, p.split('"')[0])
+
     def test_tani_sikligi(self):
         say = Counter()
         for satir in Path("test/altin/sonuc.tsv").read_text(encoding="utf-8").splitlines():

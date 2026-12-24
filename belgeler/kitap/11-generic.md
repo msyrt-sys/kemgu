@@ -50,4 +50,22 @@ işlev oku(z: Zarf<Kart>) {}
 işlev main() -> tam32 { ver 0; }
 ```
 
+## Alıştırma 1
+
+Genel bir işlevle iki sayıdan ve iki metinden ilkini seç.
+
+[Çözümü aç](cozumler.md#ders-11-1)
+
+## Alıştırma 2
+
+Bir yapıyı boş bir özelliğe kaydet. Sınırlı işlevle taşı ve numarasını yaz.
+
+[Çözümü aç](cozumler.md#ders-11-2)
+
+## Alıştırma 3
+
+`Boy` özelliğini uygulayan bir şeride uzunluğunu sor.
+
+[Çözümü aç](cozumler.md#ders-11-3)
+
 [Sonraki bölüm · Kütüphane turu](12-stdlib.md)

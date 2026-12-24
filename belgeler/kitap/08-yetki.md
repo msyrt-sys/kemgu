@@ -73,46 +73,18 @@ işlev main() -> tam32 { ver 0; }
 
 İki farklı deneme baytının yalnız eşitlik sonucunu açıkla.
 
-<details>
-<summary>Çözümü göster</summary>
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken a: sabitsüre<dtam8> = sabitsüre_olustur(3 olarak dtam8);
-    değişken b: sabitsüre<dtam8> = sabitsüre_olustur(5 olarak dtam8);
-    eğer ifşa(a == b) { yazdir_metin("aynı"); }
-    değilse { yazdir_metin("farklı"); }
-    ver 0;
-}
-```
-```cikti
-farklı
-```
-
-</details>
+[Çözümü aç](cozumler.md#ders-08-1)
 
 ## Alıştırma 2
 
 CP005 örneğini düzelt. Ayırma yapmadan izni geri al.
 
-<details>
-<summary>Çözümü göster</summary>
+[Çözümü aç](cozumler.md#ders-08-2)
 
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    // Ayırmadan vazgeçildiğinde bellek iznini geri vermek için.
-    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
-    geri_al(y);
-    yazdir_metin("izin kapandı");
-    ver 0;
-}
-```
-```cikti
-izin kapandı
-```
+## Alıştırma 3
 
-</details>
+Gerçek zamanlı bir işlevle 7 sayısının karesini bul.
+
+[Çözümü aç](cozumler.md#ders-08-3)
 
 [Tanı kodları dizini](tani-dizini.md) · [Sonraki bölüm · Türkçe metin](09-metin.md)

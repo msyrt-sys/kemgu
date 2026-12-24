@@ -74,46 +74,18 @@ işlev main() -> tam32 {
 
 Aynı genel işlevle bir metin ve bir tamsayı çiftinden ikinci öğeyi seç.
 
-<details>
-<summary>Çözümü göster</summary>
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev ikinci<T>(ilk: T, son: T) -> T { ver son; }
-işlev main() -> tam32 {
-    yazdir_metin(ikinci("batı", "doğu"));
-    yazdir_tam(ikinci(4, 9));
-    ver 0;
-}
-```
-```cikti
-doğu
-9
-```
-
-</details>
+[Çözümü aç](cozumler.md#ders-06-1)
 
 ## Alıştırma 2
 
 Yalnız iki işlevi içe aktar. Üç sayının en büyüğü ile en küçüğünün farkını bul.
 
-<details>
-<summary>Çözümü göster</summary>
+[Çözümü aç](cozumler.md#ders-06-2)
 
-<!-- kos cikis=0 -->
-```kemgu
-kullan stdlib::temel::karsilastir::{en_buyuk_uc, en_kucuk_uc};
-işlev main() -> tam32 {
-    değişken alt: tam32 = en_kucuk_uc(9, 2, 6);
-    değişken ust: tam32 = en_buyuk_uc(9, 2, 6);
-    yazdir_tam(ust - alt);
-    ver 0;
-}
-```
-```cikti
-7
-```
+## Alıştırma 3
 
-</details>
+`stdlib::bit` modülüne takma ad ver. 13 sayısındaki bir bitlerini say.
+
+[Çözümü aç](cozumler.md#ders-06-3)
 
 [Sonraki bölüm · Eşzamanlılık](07-gorev.md)

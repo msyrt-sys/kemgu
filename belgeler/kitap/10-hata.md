@@ -60,4 +60,22 @@ Burada sözdizimi geçerli. `json_sayi_al` yalnız tam sayı varyantını açar.
 `hiç` değerine uygulamanın bildiği nedeni ekledik. Ayrıştırıcının kendi hatası
 varsa onu değiştirmeden üst katmana taşıyoruz.
 
+## Alıştırma 1
+
+Boş ad için neden içeren bir hata döndür. Hatayı yazdır.
+
+[Çözümü aç](cozumler.md#ders-10-1)
+
+## Alıştırma 2
+
+Boş seçimlik için 17 yedek değerini kullan.
+
+[Çözümü aç](cozumler.md#ders-10-2)
+
+## Alıştırma 3
+
+`[2,3]` metnini JSON olarak oku. Başarıda öğe sayısını yaz.
+
+[Çözümü aç](cozumler.md#ders-10-3)
+
 [Sonraki bölüm · Tip parametreleri](11-generic.md)

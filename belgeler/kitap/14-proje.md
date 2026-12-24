@@ -53,4 +53,22 @@ işlev indirim(n: tam32) -> tam32 { ver n / 10; }
 `indirim` modül içinde kalır. Modül adını yazmak özel işleve erişim
 sağlamaz. Tutarı hesaplarken yalnız `toplam` işlevine başvur.
 
+## Alıştırma 1
+
+İç blokta 1 değerini 2 ile gölgele. Önce içteki sonra dıştaki değeri yaz.
+
+[Çözümü aç](cozumler.md#ders-14-1)
+
+## Alıştırma 2
+
+Kardeş modülden bir üçleme işlevini seç. 8 için çağır.
+
+[Çözümü aç](cozumler.md#ders-14-2)
+
+## Alıştırma 3
+
+Özel yardımcı ile fiyatı beş azalt. Dışarıya yalnız son fiyatı aç.
+
+[Çözümü aç](cozumler.md#ders-14-3)
+
 [Sonraki bölüm · Sık yapılan hatalar](15-hatalar.md)

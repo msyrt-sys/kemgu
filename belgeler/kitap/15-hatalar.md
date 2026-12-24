@@ -379,4 +379,22 @@ işlev main() -> tam32 {
 tip hazır
 ```
 
+## Alıştırma 1
+
+T014 almadan boş bir metin dizisi oluştur. Öğelerini say.
+
+[Çözümü aç](cozumler.md#ders-15-1)
+
+## Alıştırma 2
+
+T043 almadan 256 sayısını işaretsiz bir tipte tut.
+
+[Çözümü aç](cozumler.md#ders-15-2)
+
+## Alıştırma 3
+
+G006 almadan işlevin yerel ölçümünü çağırana aktar.
+
+[Çözümü aç](cozumler.md#ders-15-3)
+
 [İlk bölüme dön](01-baslangic.md)

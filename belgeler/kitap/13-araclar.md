@@ -70,4 +70,22 @@ Argüman sayısı ve tiplerini [yerleşik imzalarından](../dil/yerlesik.md)
 denetle. Ayrılmış bir işlem adını yeniden tanımlama. Kendi sarmalayıcına
 `agirlik` gibi başka bir ad seç.
 
+## Alıştırma 1
+
+Sekizlik 10 ile ikilik 10 değerlerini topla.
+
+[Çözümü aç](cozumler.md#ders-13-1)
+
+## Alıştırma 2
+
+Bir üst düzey sabitin değerini iki kez kullanarak karesini yaz.
+
+[Çözümü aç](cozumler.md#ders-13-2)
+
+## Alıştırma 3
+
+`metin_uzunluk` çağrısına `"İz"` ver. Dönen bayt sayısını yaz.
+
+[Çözümü aç](cozumler.md#ders-13-3)
+
 [Sonraki bölüm · Çok dosyalı proje](14-proje.md)

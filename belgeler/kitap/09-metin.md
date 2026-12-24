@@ -50,4 +50,22 @@ tek bayt seç. Çok baytlı harfi çift tırnakla metin olarak taşı.
 İçeriği `metin_esit` ile karşılaştır. Özellikle birleştirmeden sonra
 aynı yazının bellekteki adresi farklı olabilir.
 
+## Alıştırma 1
+
+`çığ` sözcüğünün hem bayt hem kod noktası sayısını yaz.
+
+[Çözümü aç](cozumler.md#ders-09-1)
+
+## Alıştırma 2
+
+`İNCİR` sözcüğünü küçük harflere çevir.
+
+[Çözümü aç](cozumler.md#ders-09-2)
+
+## Alıştırma 3
+
+`şeker` sözcüğünün ilk harfini bayt kesitiyle al.
+
+[Çözümü aç](cozumler.md#ders-09-3)
+
 [Sonraki bölüm · Hata işleme](10-hata.md)
