@@ -745,8 +745,7 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
         konum = baslat(c)
         c.input('echo masa-kaydi')
         uygulama_hucre(c, 72, 108, 'masa-kaydi')
-        _, yol = kilit_kontrol(lambda *a: tus_vur(c, *a), lambda *a, **k: uygulama_hucre(c, *a, **k))
-        ornek.write_bytes(yol.read_bytes())
+        kilit_kontrol(lambda *a: tus_vur(c, *a), lambda *a, **k: uygulama_hucre(c, *a, **k), ornek)
         tikla(c, 64, 785)
         # Terminalin ilk satırı artık kullanıcı değiştirme satırıyla örtüşür.
         uygulama_hucre(c, 32, 96, 'F2 Kullanıcı değiştir', arka=0x384c65)

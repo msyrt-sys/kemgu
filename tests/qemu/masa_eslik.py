@@ -1,16 +1,19 @@
 """GOP ve RAMFB üzerinde aynı kilit ve dosya arama beklentileri."""
 
 
-def kilit_kontrol(tus, hucre):
+def kilit_kontrol(tus, hucre, ornek=None):
     tus('l', 'ctrl', 'alt')
     hucre(32, 32, 'Masaüstü kilitli', arka=0x384c65)
     tus('esc')
     tus('f1', 'alt')
     tus('y')
-    yol = hucre(32, 64, '* ', arka=0x326fb2)
+    maske = hucre(32, 64, '* ', arka=0x326fb2)
+    # Aynı PPM dosyası sonraki hücre ölçümünde yeniden yazılır.
+    if ornek is not None:
+        _, yol = maske
+        ornek.write_bytes(yol.read_bytes())
     tus('backspace')
     hucre(32, 64, '  ', arka=0x326fb2)
-    return yol
 
 
 def arama_kontrol(hucre, mimari, sorgu, dosya):
