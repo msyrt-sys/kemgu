@@ -18,3 +18,18 @@ yasak toplu hedefleri çalıştırmadan rc 77 döndürür. Tam takım yok.
   sınırı [bulgularda](codex89_bulgular.md).
 - make test_secili TABAN=codex/dalga86 tam takımı seçti, engellendi.
   Kök Makefile açık liste kullandığından sadece 89-masaustu.mk include eklendi.
+
+## B · H6 · 23.27–23.48
+
+- calistir_arm_girdi89 geçti. İki komut yolu aynı oturum kaydına ulaştı.
+  32 pencere, kapasite aşımı, 96 rastgele adım, 60,478 sn, 30.000 olay,
+  akış denetimiyle kayıp 0, özel taşmada 64 ret. Önceki bir tekrarda üçüncü
+  konuk ekran boyu denetiminde durdu. Hazır satırını hata çıktısına ekledim,
+  sorun yeniden görülmedi. İlk ölçümlerdeki kayıplar bulgularda.
+- sira89.py build/codegen 2000, pencere_test.kem ve pencere89_test.kem
+  geçti. Sürükleme iptalini bozunca çıkış 5, geri yükleyince yeşil.
+  x86 dalga43_surec.sh cokme, 10 ısınma ve 5 tekrar, 43.769 çerçeve sabit.
+  calistir_x86_kabul89 üç kipte geçti. Alt+ok hareket, Alt+Shift+ok
+  boyut, Alt+Tab odak, Tab seçim, Enter ve Alt+F4 kapama yolları eklendi.
+  Altı uygulamanın bütün denetimlerinde iki yolun eşliği kanıtlanmadı.
+- make test_secili TABAN=codex/dalga86 tam takım seçti ve engellendi.

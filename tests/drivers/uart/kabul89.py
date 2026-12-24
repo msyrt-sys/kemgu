@@ -90,6 +90,11 @@ def senaryo(bas, hucre, kare, boy, arm, ac):
     bas('ret')
     hucre(tx, ty+(56 if arm else 72), 'boru komutu bilinmiyor' if arm else 'Komutlar')
     print('Terminal OK', flush=True)
+    if not arm and boy == (1920, 1080):
+        bas('right', 'alt')
+        hucre(tx+8, ty, 'Terminal', arka=ODAK)
+        bas('left', 'alt')
+        hucre(tx, ty, 'Terminal', arka=ODAK)
     ac('Dosyalar')
     baslik('Dosyalar')
     if arm:
@@ -163,7 +168,7 @@ def senaryo(bas, hucre, kare, boy, arm, ac):
         hucre(x, 132, 'PID   Durum Dilim  Surec')
         bas('f2')
         hucre(360, 292, 'Bellek %  10 dk')
-        bas('down')
+        bas('tab')
         bas('delete')
         hucre(88, 276, 'Masaüstü bu listeden sonlandırılamaz')
     geri()
@@ -207,7 +212,10 @@ def x86_kos(w, boy):
         def kare():
             return screendump(q.f, w/'ekran.ppm', q.response)
 
+        secim = -1
+
         def ac(ad):
+            nonlocal secim
             if ad in ('Dosyalar', 'Ayarlar', 'Görev yöneticisi'):
                 bas('f1', 'alt')
                 for _ in range({'Dosyalar': 1, 'Ayarlar': 3, 'Görev yöneticisi': 2}[ad]):
@@ -221,6 +229,14 @@ def x86_kos(w, boy):
                 bas('ret')
             else:
                 y, _ = hucre(168, 116, ad, satirlar=7, on=0x55ffff if ad.endswith('/') else 0xe6eef5)
+                if boy == (1920, 1080):
+                    hedef = (y-116)//16
+                    for _ in range(abs(hedef-secim)):
+                        bas('tab' if hedef > secim else 'up')
+                    hucre(168, y, ad, on=0x55ffff if ad.endswith('/') else 0xe6eef5, arka=ODAK)
+                    secim = -1 if ad.endswith('/') else hedef
+                    bas('ret')
+                    return
                 git(c, 180, y+6)
                 for _ in range(2):
                     dugme_bekle(c, True)

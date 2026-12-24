@@ -27,7 +27,7 @@ kullan drivers::fs::ext2_oku::{ ext2_inode_oku, ext2_oku, ext2_akis_bloku, ext2_
 kullan drivers::fs::ext2_dizin::{ ext2_dizin, ext2_yol, ext2_yol_izin, ext2_yol_sec };
 kullan drivers::ekran::ornek::{ ciz_resim };
 kullan drivers::ekran::cerceve::{ Cerceve, cerceve_yeni, piksel_oku };
-kullan drivers::ekran::pencere::{ Pencere, PencereMasa, pnc_ac, pnc_masa, pnc_fare_zaman, pnc_satir, pnc_acik_mi, pnc_kimlik_kapat, pnc_uste, pnc_kimlik_kucult,
+kullan drivers::ekran::pencere::{ Pencere, PencereMasa, PNC_YUVA, pnc_adim, pnc_gecis_sirasi, pnc_ac, pnc_masa, pnc_fare_zaman, pnc_satir, pnc_acik_mi, pnc_kimlik_kapat, pnc_uste, pnc_kimlik_kucult,
     pnc_satir_bilesik, pnc_masa_boyutla, pnc_tema_renk, pnc_konum_kimlik };
 kullan drivers::ekran::png::{ PngResim, PNG_DOSYA_SINIR, png_siyah_piksel };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
@@ -2426,12 +2426,12 @@ yapı ArfMasa {
 yapı ArfDosya { ad: metin; yol: metin; dizin: mantıksal; }
 
 işlev arf_masa_yeni(fb: tam64,yol: metin) -> ArfMasa {
-    değişken cwd: Dizi<metin> = dizi_olustur(16);
-    değişken turler: Dizi<tam32> = dizi_olustur(16);
+    değişken cwd: Dizi<metin> = dizi_olustur(PNC_YUVA);
+    değişken turler: Dizi<tam32> = dizi_olustur(PNC_YUVA);
     değişken i: tam32=0;
     değişken komutlar: Dizi<SatirDuzenleyici> = [];
     değişken ciktilar: Dizi<Dizi<tam32>> = [];
-    iken i<16 {
+    iken i<PNC_YUVA {
         dizi_ekle(cwd,yol); dizi_ekle(turler,1);
         dizi_ekle(komutlar,satir_yeni()); dizi_ekle(ciktilar,utf8_coz("")); i=i+1;
     }
@@ -2630,7 +2630,7 @@ işlev arf_masa_oturum_yaz(d: &değişken KabukDisk,m: &PencereMasa,a: &ArfMasa)
 işlev arf_masa_oturum_coz(m: &değişken PencereMasa,a: &değişken ArfMasa,b: Dizi<dtam8>) -> mantıksal {
     eğer dizi_boyut(b)<32 veya arf_kaydi_oku(b,0)!=0x333453414d4d454b { ver yanlış; }
     değişken adet: tam64=arf_kaydi_oku(b,8); değişken odak: tam64=arf_kaydi_oku(b,16);
-    eğer adet<0 veya adet>16 veya odak<0 veya odak>adet { ver yanlış; }
+    eğer adet<0 veya adet>(PNC_YUVA olarak tam64) veya odak<0 veya odak>adet { ver yanlış; }
     değişken son: tam32=24+(adet olarak tam32)*1080;
     eğer dizi_boyut(b)!=son+8 veya crc32(b,0,son)!=arf_kaydi_oku(b,son) { ver yanlış; }
     değişken yeni: PencereMasa=pnc_masa(m.gen,m.yuk); yeni.denetimler=doğru;
@@ -2673,7 +2673,7 @@ işlev arf_masa_oturum_oku(d: &değişken KabukDisk,m: &değişken PencereMasa,a
             eğer değil arf_masa_oturum_coz(m,a,b) {
                 a.ileti="Oturum kaydı geçersiz";
                 değişken i: tam32=0;
-                iken i<16 { dizi_yaz(a.turler,i,1); dizi_yaz(a.cwd,i,d.cwd); i=i+1; }
+                iken i<PNC_YUVA { dizi_yaz(a.turler,i,1); dizi_yaz(a.cwd,i,d.cwd); i=i+1; }
             }
         }
     }
@@ -3091,8 +3091,8 @@ işlev arf_masa_arac(m: &değişken PencereMasa,a: &değişken ArfMasa,tur: tam3
         eğer tur!=1 ve p.acik ve dizi_al(a.turler,p.kimlik-1)==tur { pnc_uste(m,p.kimlik); ver; }
     }
     değişken no: tam32=1;
-    iken no<=16 ve pnc_acik_mi(m,no) { no=no+1; }
-    eğer no>16 { ver; }
+    iken no<=PNC_YUVA ve pnc_acik_mi(m,no) { no=no+1; }
+    eğer no>PNC_YUVA { ver; }
     değişken gen: tam32=560; değişken yuk: tam32=344;
     eğer tur==1 { gen=272; yuk=160; }
     değişken x: tam32=48+no*16; değişken y: tam32=40+no*8;
@@ -3301,13 +3301,15 @@ işlev av_medya_tusu(d: &değişken AvMedyaTusu,taban: tam64,simdi: tam64,gecikm
 }
 
 // Virtio-input, olay kuyruğunda 8 baytlık Linux input olayları taşır.
-sabit AVT_ADET: tam32=32;
-sabit AVT_AVAIL: tam64=512;
-sabit AVT_USED: tam64=640;
-sabit AVT_OLAY: tam64=1024;
-sabit AVT_DURUM_DESC: tam64=1280;
-sabit AVT_DURUM_AVAIL: tam64=1408;
-sabit AVT_DURUM_USED: tam64=1472;
+// Python: 64*16, 6+64*2, 6+64*8, 64*8. Durum kuyruğu da aynı sayfada.
+// Veri ve SYN birlikte iki yer tutar. 64 tanıtıcı 32 raporu karşılar.
+sabit AVT_ADET: tam32=64;
+sabit AVT_AVAIL: tam64=1024;
+sabit AVT_USED: tam64=1280;
+sabit AVT_OLAY: tam64=2048;
+sabit AVT_DURUM_DESC: tam64=2560;
+sabit AVT_DURUM_AVAIL: tam64=2688;
+sabit AVT_DURUM_USED: tam64=2752;
 küresel değişken avt_sahip: tam64=0;
 küresel değişken avk_sahip: tam64=0;
 küresel değişken avk_mmio: tam64=0;
@@ -3614,7 +3616,14 @@ işlev arf_masa_cubuk(m: &PencereMasa,baglam: tam64,taban: tam64,y: tam32) {
             eğer p.kucuk { renk=0x29374a; }
             eğer p.kimlik==m.odak { renk=0x326fb2; }
             arf_masa_doldur(taban,bas,sag,pnc_tema_renk(renk,m.tema));
-            eğer y<20 { arf_masa_glif_alan(taban,bas+8,y-4,48+p.kimlik,bas,sag,pnc_tema_renk(0xe6eef5,m.tema),1,yanlış); }
+            eğer y<20 ve bas<sag {
+                değişken x: tam32=bas+8;
+                eğer p.kimlik>=10 {
+                    arf_masa_glif_alan(taban,x,y-4,48+p.kimlik/10,bas,sag,pnc_tema_renk(0xe6eef5,m.tema),1,yanlış);
+                    x=x+8;
+                }
+                arf_masa_glif_alan(taban,x,y-4,48+p.kimlik%10,bas,sag,pnc_tema_renk(0xe6eef5,m.tema),1,yanlış);
+            }
         }
     }
     eğer baglam!=0 {
@@ -3766,6 +3775,34 @@ işlev arf_masa_tus(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişk
     değişken tur: tam32=0;
     eğer m.odak>0 { tur=dizi_al(a.turler,m.odak-1); }
     eğer a.kilit { arf_kilit_tus(d,a,tus); ver 1; }
+    eğer a.etkin ve a.duzen==0 ve a.onay==0 {
+        eğer kod==15 ve (tus.degistirici&4)!=0 {
+            değişken sira: Dizi<tam32> = pnc_gecis_sirasi(m);
+            eğer dizi_boyut(sira)>1 { pnc_uste(m,dizi_al(sira,1)); }
+            değilse eğer dizi_boyut(sira)==1 { pnc_uste(m,dizi_al(sira,0)); }
+            ver 1;
+        }
+        eğer (tus.degistirici&4)!=0 ve pnc_adim(m,kod,(tus.degistirici&1)!=0) { ver 1; }
+        eğer kod==15 ve m.odak>0 {
+            eğer m.sekme==0 ve tur==5 ve a.sec<7 { a.sec=a.sec+1; arf_masa_ayar_satirlari(m,a); }
+            değilse eğer m.sekme==0 ve tur==2 ve a.dosya_sec+1<dizi_boyut(a.liste) {
+                arf_masa_dosya_tus(m,d,a,336);
+            } değilse {
+                m.sekme=(m.sekme+1)%3;
+                eğer m.sekme==0 ve tur==5 { a.sec=0; arf_masa_ayar_satirlari(m,a); }
+                eğer m.sekme==0 ve tur==2 { a.dosya_sec=0; arf_masa_dosya_satirlari(a); }
+            }
+            ver 1;
+        }
+        eğer m.sekme!=0 ve kod==28 {
+            değişken sec: tam32=m.sekme;
+            m.sekme=0;
+            eğer sec==1 { pnc_kimlik_kucult(m,m.odak); }
+            değilse eğer tur==3 ve a.belge.kirli { arf_belge_satir(a,"Önce belgeyi kaydedin"); }
+            değilse { pnc_kimlik_kapat(m,m.odak); }
+            ver 1;
+        }
+    }
     eğer a.etkin ve kod==38 ve (tus.degistirici&6)==6 {
         eşleş kd_parola_adayi(d,"") {
             hata(e)=>{a.ileti="Kilit için parola gerekli"; arf_masa_arac(m,a,5);}

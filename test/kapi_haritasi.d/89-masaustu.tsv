@@ -1,2 +1,6 @@
 tests/drivers/uart/kabul89.py	calistir_arm_kabul89 calistir_x86_kabul89
 docs/drivers/codex89_*.md	calistir_belge_kapisi
+tests/drivers/uart/girdi89.py	calistir_arm_girdi89
+tests/drivers/uart/pencere89.py	calistir_arm_girdi89
+tests/drivers/ekran/pencere89_test.kem	calistir_chatgpt_kopru
+tests/drivers/uart/sira89.py	calistir_arm_girdi89

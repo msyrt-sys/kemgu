@@ -7,7 +7,7 @@ genel sabit PNC_ODAK: tam32 = 0x326fb2;
 genel sabit PNC_BASLIK: tam32 = 0x384c65;
 genel sabit PNC_IC: tam32 = 0x17283b;
 genel sabit PNC_KAPAT: tam32 = 0xba4c58;
-genel sabit PNC_YUVA: tam32 = 16;
+genel sabit PNC_YUVA: tam32 = 32;
 genel sabit PNC_MASA_ADEDI: tam32 = 4;
 genel sabit PNC_GOLGE: tam32 = 6;
 sabit PNC_EN_AZ_GEN: tam32 = 64;
@@ -32,7 +32,7 @@ genel yapı Pencere {
 genel yapı PencereMasa {
     genel gen: tam32; genel yuk: tam32;
     genel pencereler: Dizi<Pencere>;
-    genel odak: tam32; genel masa_no: tam32;
+    genel sekme: tam32; genel odak: tam32; genel masa_no: tam32;
     genel fare_x: tam32; genel fare_y: tam32;
     suruklenen: tam32; suruklendi: mantıksal;
     kenar_x: tam32; kenar_y: tam32;
@@ -48,7 +48,7 @@ genel yapı PencereMasa {
 }
 
 genel işlev pnc_masa(gen: tam32, yuk: tam32) -> PencereMasa {
-    ver PencereMasa {gen:gen,yuk:yuk,pencereler:[],odak:-1,masa_no:0,fare_x:0,fare_y:0,
+    ver PencereMasa {gen:gen,yuk:yuk,pencereler:[],sekme:0,odak:-1,masa_no:0,fare_x:0,fare_y:0,
         suruklenen:-1,suruklendi:yanlış,kenar_x:0,kenar_y:0,tut_x:0,tut_y:0,once_sol:yanlış,
         denetimler:yanlış,duvar:yanlış,tema:0,golge:yanlış,giris:0,giris_kimlik:-1,
         duvar_resmi:hiç,tik_kimlik:-1,tik_zaman:-1,tik_x:0,tik_y:0};
@@ -80,7 +80,7 @@ genel işlev pnc_ac(m: &değişken PencereMasa, kimlik: tam32, x: tam32, y: tam3
         }
         dizi_yaz(m.pencereler,n-1,yeni);
     }
-    m.odak=kimlik;
+    m.sekme=0; m.odak=kimlik;
     eğer m.golge { m.giris=2; m.giris_kimlik=kimlik; }
     ver doğru;
 }
@@ -164,7 +164,7 @@ genel işlev pnc_uste(m: &değişken PencereMasa, kimlik: tam32) -> mantıksal {
     değişken son: tam32=dizi_boyut(m.pencereler)-1;
     iken i<son { dizi_yaz(m.pencereler,i,dizi_al(m.pencereler,i+1)); i=i+1; }
     dizi_yaz(m.pencereler,son,p);
-    m.odak=kimlik;
+    m.sekme=0; m.odak=kimlik;
     ver doğru;
 }
 
@@ -212,7 +212,7 @@ genel işlev pnc_kimlik_kapat(m: &değişken PencereMasa,kimlik: tam32) -> mant�
     ver doğru;
 }
 işlev pnc_odak_gerial(m: &değişken PencereMasa) {
-    m.odak=-1;
+    m.sekme=0; m.odak=-1;
     değişken j: tam32=dizi_boyut(m.pencereler)-1;
     iken j>=0 {
         değişken p: Pencere=dizi_al(m.pencereler,j);
@@ -324,6 +324,30 @@ işlev pnc_sinir(v: tam32, son: tam32) -> tam32 {
     eğer v>son { ver son; }
     ver v;
 }
+// Alt+ok taşır, Alt+Shift+ok sağ veya alt kenarı bir hücre oynatır.
+genel işlev pnc_adim(m: &değişken PencereMasa,kod: tam32,boyut: mantıksal) -> mantıksal {
+    değişken i: tam32=pnc_ara(m.pencereler,m.odak);
+    eğer i<0 veya m.suruklenen>=0 { ver yanlış; }
+    değişken p: Pencere=dizi_al(m.pencereler,i);
+    eğer p.buyuk veya p.kucuk veya p.masa_no!=m.masa_no { ver yanlış; }
+    değişken dx: tam32=0;
+    değişken dy: tam32=0;
+    eşleş kod {
+        331=>{dx=-8;} 333=>{dx=8;} 328=>{dy=-16;} 336=>{dy=16;}
+        _=>{ver yanlış;}
+    }
+    eğer boyut {
+        p.gen=PNC_EN_AZ_GEN+pnc_sinir(p.gen+dx-PNC_EN_AZ_GEN,m.gen-p.x-PNC_EN_AZ_GEN);
+        p.yuk=PNC_EN_AZ_YUK+pnc_sinir(p.yuk+dy-PNC_EN_AZ_YUK,m.yuk-p.y-PNC_EN_AZ_YUK);
+    } değilse {
+        p.x=pnc_sinir(p.x+dx,m.gen-p.gen);
+        p.y=pnc_sinir(p.y+dy,m.yuk-p.yuk);
+    }
+    p.dose_x=0; p.dose_y=0; m.tik_kimlik=-1;
+    dizi_yaz(m.pencereler,i,p);
+    ver doğru;
+}
+
 genel işlev pnc_fare(m: &değişken PencereMasa, x: tam32, y: tam32, sol: mantıksal) -> mantıksal {
     ver pnc_fare_zaman(m,x,y,sol,-1);
 }
@@ -658,6 +682,13 @@ işlev pnc_gorunen_pencere(m: &PencereMasa, p: &Pencere, taban: tam64, x: tam32,
     eğer bas<x { bas=x; }
     iken bas<uc {
         değişken renk: tam32=pnc_dekor(p,m.denetimler,bas-p.x,dy,govde);
+        eğer p.kimlik==m.odak ve m.sekme!=0 ve dy>=4 ve dy<20 {
+            değişken sol: tam32=p.x+p.gen-40;
+            eğer m.sekme==2 { sol=sol+20; }
+            eğer bas>=sol ve bas<sol+16 ve (bas==sol veya bas==sol+15 veya dy==4 veya dy==19) {
+                renk=0xffffff;
+            }
+        }
         eğer renk!=govde { doldur(taban,bas,bas+1,pnc_tema_renk(renk,m.tema)); }
         bas=bas+1;
     }

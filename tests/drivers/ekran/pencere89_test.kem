@@ -1,0 +1,89 @@
+kullan drivers::ekran::pencere::{ PencereMasa, Pencere, pnc_masa, pnc_ac, pnc_fare, pnc_uste,
+    pnc_kimlik_kapat, pnc_kimlik_kucult, pnc_acik_mi, pnc_masa_sec, pnc_masa_tasi, pnc_adim,
+    pnc_satir_bilesik, pnc_dose_yon };
+
+// Python: random.Random yerine aynı tamsayı bağıntısı (x*48271)%2147483647.
+küresel değişken tohum: tam64=89;
+küresel değişken sinir: tam32=0;
+küresel değişken son: tam32=0;
+işlev sec(n: tam32) -> tam32 {
+    güvensiz {
+        tohum=(tohum*48271)%2147483647;
+        ver (tohum olarak tam32)%n;
+    }
+}
+işlev boya(t: tam64,bas: tam32,uc: tam32,renk: tam32) -> tam32 {
+    güvensiz {
+        eğer bas<0 veya bas>=uc veya uc>1024 veya bas>son { sinir=1; }
+        eğer uc>son { son=uc; }
+    }
+    ver 0;
+}
+işlev icerik(b: tam64,t: tam64,p: Pencere,y: tam32,x: tam32,sag: tam32) -> tam32 {
+    güvensiz { eğer x<p.x veya sag>p.x+p.gen veya y<0 veya y>=p.yuk { sinir=1; } }
+    ver 0;
+}
+işlev simge(b: tam64,t: tam64,y: tam32,x: tam32,sag: tam32) -> tam32 { ver 0; }
+
+işlev denetle(m: &PencereMasa,adet: tam32,y: tam32) -> mantıksal {
+    değişken gorulen: tam64=0;
+    değişken ust: tam32= -1;
+    değişken say: tam32=0;
+    eğer dizi_boyut(m.pencereler)>32 { ver yanlış; }
+    için p: m.pencereler {
+        eğer p.acik {
+            eğer p.kimlik<1 veya p.kimlik>32 veya p.x<0 veya p.y<0 veya p.gen<64 veya p.yuk<48 veya
+                p.x+p.gen>m.gen veya p.y+p.yuk>m.yuk { ver yanlış; }
+            değişken bit: tam64=(1 olarak tam64)<<p.kimlik;
+            eğer (gorulen&bit)!=0 { ver yanlış; }
+            gorulen=gorulen|bit;
+            say=say+1;
+            eğer p.masa_no==m.masa_no ve değil p.kucuk { ust=p.kimlik; }
+        }
+    }
+    güvensiz { son=0; }
+    pnc_satir_bilesik(m,y,0,1024,0,0,boya,icerik,simge);
+    güvensiz { ver m.odak==ust ve adet==say ve sinir==0 ve son==1024; }
+}
+
+işlev main() -> tam32 {
+    değişken m: PencereMasa=pnc_masa(1024,744);
+    m.denetimler=doğru; m.duvar=doğru;
+    değişken i: tam32=0;
+    iken i<32 {
+        i=i+1;
+        eğer değil pnc_ac(&değişken m,i,100,80,272,160) veya değil denetle(&m,i,90) { ver 1; }
+    }
+    eğer pnc_ac(&değişken m,33,100,80,272,160) { ver 2; }
+    // Sürükleme ortasında kapanan yuvanın sonraki sahibi hareket etmemeli.
+    pnc_fare(&değişken m,132,90,doğru);
+    pnc_fare(&değişken m,260,220,doğru);
+    eğer değil pnc_kimlik_kapat(&değişken m,32) veya m.odak!=31 { ver 3; }
+    eğer değil pnc_ac(&değişken m,32,100,80,272,160) { ver 4; }
+    pnc_fare(&değişken m,400,300,yanlış);
+    eğer dizi_al(m.pencereler,31).x!=100 { ver 5; }
+    değişken adet: tam32=32;
+    i=0;
+    iken i<2000 {
+        değişken no: tam32=sec(32)+1;
+        değişken k: tam32=sec(10);
+        eğer değil pnc_acik_mi(&m,no) {
+            eğer değil pnc_ac(&değişken m,no,sec(700),sec(540),272,160) { ver 6; }
+            adet=adet+1;
+        } değilse eğer k<2 {
+            eğer değil pnc_kimlik_kapat(&değişken m,no) { ver 7; }
+            adet=adet-1;
+        } değilse eğer k==2 { pnc_kimlik_kucult(&değişken m,no); }
+        değilse eğer k==3 { pnc_masa_tasi(&değişken m,no,sec(4)); }
+        değilse eğer k==4 { pnc_masa_sec(&değişken m,sec(4)); }
+        değilse eğer k==5 { pnc_dose_yon(&değişken m,no,1,0); }
+        değilse eğer k==6 { pnc_adim(&değişken m,333,doğru); }
+        değilse eğer k==7 ve m.odak>0 {
+            eğer değil pnc_kimlik_kapat(&değişken m,m.odak) { ver 8; }
+            adet=adet-1;
+        } değilse { pnc_uste(&değişken m,no); }
+        eğer değil denetle(&m,adet,sec(744)) { yazdir_metin(tam_metin(i olarak tam64)); ver 9; }
+        i=i+1;
+    }
+    ver 0;
+}
