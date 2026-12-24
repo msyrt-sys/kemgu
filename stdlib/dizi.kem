@@ -22,11 +22,7 @@
 
 // Uzunluk — eleman sayısı.
 genel işlev uzunluk<T>(xs: Dizi<T>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: xs {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(xs);
 }
 
 // Boş mu?

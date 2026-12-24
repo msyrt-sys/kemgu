@@ -61,7 +61,7 @@ işlev ist_sirala_kopya(xs: Dizi<tam32>) -> Dizi<tam32> {
 genel işlev ist_kok_tam(x: tam32) -> tam32 {
     eğer x <= 0 { ver 0; }
     değişken k: tam32 = 0;
-    iken (k + 1) * (k + 1) <= x {
+    iken k + 1 <= x / (k + 1) {
         k = k + 1;
     }
     ver k;
@@ -86,7 +86,7 @@ genel işlev ist_ortalama(xs: Dizi<tam32>) -> seçimlik<tam32> {
 }
 
 // Medyan — sıralı kopyanın ortası. Çift boyutta iki ortancanın
-// kırpılmış ortalaması (taşma-güvenli a + (b-a)/2). Boş dizide hiç.
+// kırpılmış ortalaması (tam64 toplamı, sıfıra doğru). Boş dizide hiç.
 // Girdi DEĞİŞMEZ (kopya üzerinde sıralanır).
 genel işlev ist_medyan(xs: Dizi<tam32>) -> seçimlik<tam32> {
     değişken n: tam32 = ist_boyut(xs);
@@ -96,7 +96,7 @@ genel işlev ist_medyan(xs: Dizi<tam32>) -> seçimlik<tam32> {
     eğer n % 2 == 1 { ver değer(s[orta]); }
     değişken a: tam32 = s[orta - 1];
     değişken b: tam32 = s[orta];
-    ver değer(a + (b - a) / 2);
+    ver değer((((a olarak tam64) + (b olarak tam64)) / 2) olarak tam32);
 }
 
 // En sık eleman (mod) — beraberlikte İLK görülen kazanır. Boş dizide

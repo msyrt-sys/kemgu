@@ -1,6 +1,7 @@
 """Dalga 90 konak testleri. Bütün geçici yollar çağırana ait dizindedir."""
 from pathlib import Path
 import os
+import re
 import subprocess as sp
 
 
@@ -23,7 +24,18 @@ def derle(dizin, kaynak, tahliye=False, asan=False):
     with ir.open("wb") as cikti:
         sp.run(["build/kemgu", "--llvm", *(["--tahliye"] if tahliye else []), kem],
                stdout=cikti, check=True, timeout=60)
-    sp.run(["clang", "-Wno-override-module", ir, "build/kdl_runtime.o", "-o", ikili,
+    rt = Path("build/kdl_runtime.o")
+    if asan:
+        # Elle üretilmiş LLVM IR'da salt bağlayıcı bayrağı yükleri denetlemez.
+        kod, adet = re.subn(r"^(define .*\)) \{", r"\1 sanitize_address {", oku(ir), flags=re.M)
+        if not adet:
+            raise ValueError("ASan işlev bulamadı")
+        ir.write_text(kod, encoding="utf-8")
+        rt = dizin / "asan.o"
+        if not rt.exists():
+            sp.run(["clang", "-std=c11", "-fsanitize=address", "-c",
+                    "runtime/kdl_runtime.c", "-o", rt], check=True, timeout=60)
+    sp.run(["clang", "-Wno-override-module", ir, rt, "-o", ikili,
             *(["-fsanitize=address"] if asan else [])], check=True, timeout=60)
     return ikili.resolve()
 

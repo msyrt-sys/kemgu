@@ -5,3 +5,11 @@ Başlangıç 25.12.2026 00.03 TRT. Taban `origin/entegre/84-86` (ab38054f). Para
 ## A · Envanter ve sözleşme, 00.09
 
 419 bildirim için imza, anlam, hata, süre ve test bağı. 13 ek program geçti (TCP tek bayt gidiş dönüşü dahil). `bit_ikinin_ussu(9)` çağrısını sabitle değiştirince “Testsiz stdlib/bit.kem bit_ikinin_ussu” hatası alındı. Geri yüklemede 419/419. `make -j2 calistir_stdlib_check calistir_stdlib_ithal` geçti, 29/29 ithal, 0 muaf. Seçici sonucu `test_tumu`, çalıştırılmadı.
+
+## B · Bağımsız doğruluk, 00.19
+
+`make -j2 -f Makefile -f tests/drivers/mk/90-stdlib.mk kahin90 calistir_stdlib_check calistir_stdlib_ithal` 174,85 saniyede geçti. 29 modül ve aynı ikilide 12 kripto kaynağı, her biri 2.004 girdi, düz ve ASan + tahliye. Toplam 82.164 modül-girdi çifti. Kripto vektörleri aynı ikiliyle 100'lük partilerde koştu. Test bağımlılığı blake3 yalnız build altında. Bit sayımını bir artırınca ilk satırda beklenen 0 yerine 1 geldi. Seçim tam takım olduğundan bölüm kapıları doğrudan koştu.
+
+128 → 512 öğede öbek kurma 50.002 → 788.002 adımdan 1.756 → 7.216 adıma, ikili arama ve sıralı konum 290 → 1.066'dan 32 → 40'a indi. Beş boyut sorgusu 1 → 1, doğrusal kontrol 259 → 1.027. Bölge tepe kapasitesi 25.000 → 100.000 turda düz kipte 2.031.616 → 8.060.928 bayt, tahliyede 196.608 → 196.608 bayt ve 30 → 122 tahliye. Sonuçlar aynı.
+
+Karekök ve asallık düzeltmesinden sonra üç ilgili modülün kâhini, 31 JSON ve 20 sayı sınaması iki kipte ve iki stdlib kapısı yeniden geçti.

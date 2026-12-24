@@ -4,3 +4,11 @@ stdlib90: sozlesme90
 sozlesme90: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tools/belge/stdlib.py
 	@python3 -B -X utf8 tests/stdlib/ek.py
+
+.PHONY: kahin90
+stdlib90: kahin90
+kahin90: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
+	@python3 -B -X utf8 tests/stdlib/adim.py
+	@python3 -B -X utf8 tests/stdlib/uc.py
+	@python3 -B -X utf8 tests/stdlib/omur.py
+	@python3 -B -X utf8 tests/stdlib/kahin.py
