@@ -6,3 +6,4 @@ tests/drivers/uart/omur86.py	calistir_x86_masaustu_temel
 docs/drivers/codex86_masaustu_eslik.tsv	calistir_arm_masa_eslik
 tests/drivers/uart/bozuk86.py	calistir_x86_bozuk_dosya
 docs/drivers/codex86_bozuk.tsv	calistir_x86_bozuk_dosya
+tests/drivers/uart/omur86_ek.py	calistir_x86_masaustu_temel calistir_x86_bozuk_dosya
