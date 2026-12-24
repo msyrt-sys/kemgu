@@ -1,0 +1,8 @@
+// [D-1038] Metodun kendi generic parametresinde sayı literali en son bağlar.
+yapı K { a: tam64; v: tam32; }
+uygula K { işlev esl<U>(&kendin, a: U, b: U) -> U { ver b; } }
+işlev a1(k: &K) { değişken b: dtam8 = 1; değişken r = k.esl(300, b); }                    // T043
+işlev a2(k: &K) { değişken r = k.esl(1, "a"); }                                          // T001
+işlev a3(k: &K) { değişken r = k.esl("a", 1); }                                          // T001
+işlev a4(k: &K) { değişken t: tam64 = 5; değişken r = k.esl(1, t); değişken q: tam32 = r; }   // T001: sonuç tam64
+işlev main() -> tam32 { ver 0; }

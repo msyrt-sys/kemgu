@@ -1,0 +1,19 @@
+// [D-1038] Generic metodun argümanı alıcının TAM tipine uymalı (annotasyonsuz alıcı, `kendin`, `Dizi<T>`, `&K<T>`); öncesinde sessizdi.
+yapı K<T> { v: T; }
+yapı N { a: tam64; b: tam32; }
+uygula<T> K<T> { işlev ekle(&kendin, xs: Dizi<T>) -> tam32 { ver dizi_boyut(xs); } işlev ayna(&kendin, o: &K<T>) -> T { ver o.v; } işlev esit(&kendin, x: T) -> T { ver x; } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev iki<T>(x: T) -> T { ver kimlik(x); }
+işlev kutula<T>(x: T) -> K<T> { ver K { v: x }; }
+işlev gk<T>(a: T, b: T) -> T { ver b; }
+işlev uyg<T, U>(x: T, f: işlev(T) -> U) -> U { ver f(x); }
+uygula<T> K<T> { işlev yan(&kendin) -> T { ver kendin.esit(3); } }                        // T001: opak T
+işlev a1() { değişken k = K { v: "a" }; değişken s = k.esit(3); }                         // T001
+işlev a2() { değişken k = K { v: "a" }; değişken s = k.ekle([1, 2]); }                    // T001
+işlev a3() { değişken k = K { v: 5 }; değişken o = K { v: "a" }; değişken r = k.ayna(&o); }   // T001
+işlev a4() { değişken k = K { v: 7 }; değişken r = k.esit(8589934592); }                  // T043
+işlev b1() { değişken b: dtam8 = 7; değişken r = gk(300, b); }                            // T043: T = dtam8
+işlev b2() { değişken k: tam64 = 5; değişken r = gk(-1, k); değişken q: tam32 = r; }      // T001: sonuç tam64
+işlev b3() { değişken r = gk(1, 2.5); }                                                   // T001
+işlev b4() { değişken r: metin = gk(1, 2); }                                               // T001: T = tam32
+işlev main() -> tam32 { ver 0; }
