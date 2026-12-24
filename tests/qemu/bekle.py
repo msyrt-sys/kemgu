@@ -40,18 +40,19 @@ def vcpu_saati(q):
 def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
           ilerleme=None, saat=time.monotonic):
     # Sabit üst sınır, sahte ilerleme ve durmuş vCPU için de geçerli.
-    son = time.monotonic() + sure * (4 if ilerleme else 1)
-    durma = saat() + sure if ilerleme else None
+    etkin = ilerleme is not None or saat is not time.monotonic
+    son = time.monotonic() + sure * (4 if etkin else 1)
+    durma = saat() + sure if etkin else None
     en_ileri = None
     while True:
         durum = oku()
         if uygun(durum):
             return durum
         kalan = son - time.monotonic()
-        if ilerleme:
+        if etkin:
             simdi = saat()
-            konum = ilerleme(durum)
-            if en_ileri is None or konum > en_ileri:
+            konum = ilerleme(durum) if ilerleme else None
+            if ilerleme and (en_ileri is None or konum > en_ileri):
                 en_ileri = konum
                 durma = simdi + sure
             kalan = min(kalan, durma - simdi)

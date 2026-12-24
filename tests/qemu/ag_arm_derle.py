@@ -1,5 +1,6 @@
 """İkinci ARM çekirdeğini aynı CAT kaynağından ve EL0 bölüm sözleşmesiyle üretir."""
 from pathlib import Path
+import filecmp
 import shutil
 import subprocess
 import sys
@@ -56,19 +57,23 @@ def takim(w):
     if not shutil.which('qemu-system-aarch64'):
         print('ATLANDI (qemu-system-aarch64 yok): ARM TCP/HTTP çalışma zamanı')
         return
-    kos(w/'c',Path('build/kem_os.img').resolve())
-    kos(w/'self',imaj)
     from arm_kabuk_parite import kos as kabuk_kos
-    kabuk_kos(w/'kabuk-c',Path('build/kem_os.img').resolve())
-    kabuk_kos(w/'kabuk-self',imaj)
-
-    # H6 için aynı çekirdekleri ve her açılışta ayrı FAT imajını kullan.
     from dalga33_arm_masaustu_kahin import kos as sade
     from dalga42_arm_kahin import kos as oturum
-    for cekirdek in (Path('build/kem_os.img').resolve(), imaj):
+
+    # İki bağlama yolunu da üret. Aynı baytları QEMU'ya iki kez yükleme.
+    ana = Path('build/kem_os.img').resolve()
+    turlar = [('c', ana)]
+    if not filecmp.cmp(ana, imaj, shallow=False):
+        turlar.append(('self', imaj))
+    for ad, cekirdek in turlar:
+        bas = monotonic()
+        kos(w/ad, cekirdek)
+        kabuk_kos(w/('kabuk-'+ad), cekirdek)
         with TemporaryDirectory(dir=w) as ilk, TemporaryDirectory(dir=w) as ikinci:
             sade(Path(ilk), cekirdek)
             oturum(Path(ikinci), cekirdek, None)
+        print(f'ARM ağ, kabuk ve masaüstü {ad} {monotonic()-bas:.2f} sn, {len(turlar)} farklı imaj')
 
     bas = monotonic()
     for betik, ek in (('dalga52_arm_token', []), ('dalga53_arm_llvm', ['--ir'])):

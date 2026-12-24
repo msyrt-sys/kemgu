@@ -246,8 +246,14 @@ dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozul
     i = 0;
     iken i < kas_adet {
         değişken p: tam64 = kas_kayitlar + i * KAS_KAYIT;
-        iken kas_edin(p + 128) - kg_oku64(p + 192) < 25 {
-            eğer kgic_sayac() - bas >= 2 * hz { ver yanlış; }
+        // Bir vCPU çalıştırma kuyruğunda kalınca diğerlerinin tıkları sürer.
+        // Her çekirdekte 25 PPI zorunlu. Yalnız yeni bir tık durma süresini sıfırlar.
+        değişken once: tam64 = kg_oku64(p + 192);
+        değişken son: tam64 = kgic_sayac();
+        iken once - kg_oku64(p + 192) < 25 {
+            değişken n: tam64 = kas_edin(p + 128);
+            eğer n > once { once = n; son = kgic_sayac(); }
+            değilse eğer kgic_sayac() - son >= 2 * hz { ver yanlış; }
         }
         i = i + 1;
     }

@@ -1,0 +1,37 @@
+# Dalga 88 bulguları
+
+## 24 Aralık · A
+
+Kaynak kg93, run-xusyynct, yerel make.log. Günlüğün gösterdiği son durumlar aşağıda.
+Kök sınıfları ölçümün hangi koşulda düştüğünü gösterir. Tek bir kayıttan
+konuk ürününün her zaman doğru olduğu sonucu çıkmaz.
+
+| Kapı | Kırmızıya karar veren koşul |
+|---|---|
+| bm_x86_smp_kilit | Konak 480 sn, sekiz işlemcide tamamlanan 62.998. QMP artık kritik bölüm sayacının ileri hareketini izler. |
+| arm_zaman_orani | Konuk CNTVCT içinde 50 kesme, 65,58 Hz. Taban artık vCPU kuyruk süresi ve konuk boşluğunu birlikte ölçüyor. |
+| arm_mcs_ilerleme | KVM tur 93 konak süresi 20 sn. Sayaç 7.044'ten 8.122'ye gelmiş. |
+| bm_x86_ag_iki | Kâhin dinleme kaydını gözlemeden istemciyi başlattı. -111 reddi. İlk SYN anı geçmiş kayıttan doğrulanamıyor. |
+| tcp_coklu | Konak accept sonrası ilk konuk sayaç okuması 7. Slirp kabulü konukta 8 etkin bağlantı kanıtı vermiyor. |
+| dhcp_kira | İlk seri bayttan önce 45 sn duvar sınırı. DHCP alışverişi henüz sınanmadı. |
+| x86_surucu_ag | Alt make TCP ve DHCP hatalarını taşıyor. |
+
+G50 eski 132/131 farkı için tabanda pcap kapanıştan sonra okunuyor.
+G56 eski “Tüketilen tuş d” 8 sn konak sınırı. G76 “surec dosya esitleme
+hatasi” kökü bu günlükten belirlenemiyor. ACPI S5 TCG yolu zaten HLT
+bekliyor. G90 “ARM SMP TIK HATA” konukta tüm çekirdeklerin ortak 2 sn
+penceresi. Şimdi 25 kesme sayısı korunup her çekirdekte 2 sn ilerlememe
+denetleniyor.
+
+### Kayıttan tam satırlar
+
+```text
+AssertionError: 7
+AssertionError: Açılışta seri çıktı YOK (firmware/EFI evresi; ilk bayt gelmedi): dalga12_kahin.py:226 Console.__init__.<locals>.kabuk_hazir: 45 sn sınırı, süreç rc=None, son durum=False
+bekle.BeklemeAsimi: bütün çekirdeklerin bilet stresi: 480 sn sınırı, süreç rc=None, son durum=(b'ET 259485696 56\nACPI_TABLO MCFG 259481600 60\nACPI_TABLO WAET 259477504 40\nACPI_TABLO BGRT 259473408 56\nFADT_DURUM 3 2 33957\nFADT_RESET 1 3321 15\nFADT_GAS 8 0 0\nFADT_PM 1544 0 0\nACPI_DSDT 259497984 8990 9\nACPI_S5 259497984 0 0\nACPI_S3 259903488 8448 1\nAPIC_LAPIC 4276092928 0 327700\nAPIC_IO 4273995776 0 24\nAPIC_ISO 0 2 0\nAPIC_ISO 5 5 13\nAPIC_ISO 9 9 13\nAPIC_ISO 10 10 13\nAPIC_ISO 11 11 13\nAPIC_YOL 0 2 32\nAPIC_YOL 1 1 65569\nAPIC_YOL 12 12 65580\nAPIC_REF 59033637 1000000 624951\nAPIC_YOL 0 2 65568\nAPIC_KAL 10 3689315 624951\nSMP_CPU 0 0 0\nSMP_CPU 1 1 0\nSMP_CPU 2 2 0\nSMP_CPU 3 3 0\nSMP_CPU 4 4 0\nSMP_CPU 5 5 0\nSMP_CPU 6 6 0\nSMP_CPU 7 7 0\nSMP_SAYFA 4096 242331648 33878016\nSMP_AP 1 1 13447\nSMP_AP 2 2 13234\nSMP_AP 3 3 13681\nSMP_AP 4 4 11858\nSMP_AP 5 5 13598\nSMP_AP 6 6 12646\nSMP_AP 7 7 11045\nAPIC_HAZIR\n', ((63006, 63001), (62998, 1, 1, 0)))
+make: *** [Makefile:5643: calistir_x86_surucu_ag] Error 2
+AssertionError: ('nc -z 10000 192.0.2.1 9121 < iz.bin', b'nc: baglanti -111\nKABUK_HAZIR\n')
+AssertionError: (65.5778821605119, 1000000000, 762452192, 50)
+{"tur": 93, "ok": false, "iz": [{"sn": 2.0063, "pc": [1073742616, 1073742616], "wfe_kvm": [1972, 614], "toplam": 2159, "isler": [0, 0], "kuyruk": 1073786944, "dugumler": [[0, 1073786944], [1, 0]]}, {"sn": 4.0032, "pc": [1073742616, 1073742616], "wfe_kvm": [2527, 2492], "toplam": 2715, "isler": [0, 0], "kuyruk": 1073786944, "dugumler": [[0, 1073786944], [1, 0]]}, {"sn": 8.0053, "pc": [1073742616, 1073742616], "wfe_kvm": [6303, 3863], "toplam": 4088, "isler": [0, 0], "kuyruk": 1073787200, "dugumler": [[1, 0], [0, 1073787200]]}, {"sn": 16.0063, "pc": [1073742616, 1073742616], "wfe_kvm": [9258, 9055], "toplam": 7044, "isler": [0, 0], "kuyruk": 1073787200, "dugumler": [[1, 0], [0, 1073787200]]}, {"sn": 20.0055, "pc": [1073742616, 1073742616], "wfe_kvm": [10335, 11375], "toplam": 8122, "isler": [0, 0], "kuyruk": 1073787200, "dugumler": [[1, 0], [0, 1073787200]]}], "son": ["SMP MCS BASLA", "CPU_ON conduit=HVC ret=0x0"]}
+MCS 99/100
+```

@@ -89,3 +89,18 @@ class Sure(unittest.TestCase):
             with self.assertRaises(BeklemeAsimi):
                 kos(1, 30)
             self.assertEqual(saat(), 12)
+
+    def test_vcpu_saati(self):
+        # Duvar saati 3 sn'yi geçse de vCPU henüz 1 sn çalışmış olabilir.
+        with patch('bekle.time.monotonic', return_value=0) as saat, patch('bekle.time.sleep'):
+            def oku():
+                saat.return_value += 1
+                return saat.return_value
+            self.assertEqual(bekle('ilk bayt', oku, lambda n: n == 6, sure=3,
+                                   saat=lambda: saat() / 6), 6)
+            with self.assertRaises(BeklemeAsimi):
+                bekle('sabit vCPU', oku, lambda _: False, sure=3, saat=lambda: 0)
+            self.assertEqual(saat(), 18)
+            with self.assertRaises(BeklemeAsimi):
+                bekle('çalışan vCPU', oku, lambda _: False, sure=3, saat=lambda: saat())
+            self.assertEqual(saat(), 21)
