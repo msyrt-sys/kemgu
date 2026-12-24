@@ -7201,7 +7201,7 @@ işlev bagsiz_tn(p: &değişken Ayr, v: tam32) -> tam32 {
     değişken t: tam32 = deger_tn(p, v);
     eğer t < 0 { ver 0 - 1; }
     değişken tk: tam32 = dizi_al(p.a_tk, t);
-    eğer (tk == TK_TIP_POINTER) veya (tk == TK_TIP_REFERANS) veya (tk == TK_TIP_DIZI) veya (tk == TK_TIP_SECIMLIK) veya (tk == TK_TIP_VEKTOR) { ver t; }
+    eğer (tk == TK_TIP_POINTER) veya (tk == TK_TIP_REFERANS) veya (tk == TK_TIP_DIZI) veya (tk == TK_TIP_SECIMLIK) veya (tk == TK_TIP_VEKTOR) veya (tk == TK_TIP_TEKKEZ) { ver t; }
     eğer (k == TK_YAPI_OLUSTUR) ve (tk == TK_TIP_KULLANICI) { ver t; }   // [D-1037] `z = K { v: x }`
     eğer (k == TK_TEKLI) ve (tk == TK_TIP_BASIT) ve metin_esit(dizi_al(p.a_deg, v), "deref*") { ver t; }   // `*p`: işaretsizlik pointee'den
     ver 0 - 1;
@@ -7428,6 +7428,11 @@ işlev alici_tn(p: &değişken Ayr, n: tam32) -> tam32 {
         ver tn_ikame(p, rn, ia, id);
     }
     eğer a_tk == TK_LAMBDA { ver kapanis_tn(p, n); }
+    eğer (a_tk == TK_KULLAN_IFADE) ve (dizi_al(p.a_cs, n) > 0) {   // `kullan(t: tekkez<T>)`: T
+        değişken lt: tam32 = alici_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n)));
+        eğer lt >= 0 { eğer (dizi_al(p.a_tk, lt) == TK_TIP_TEKKEZ) ve (dizi_al(p.a_cs, lt) > 0) { ver dizi_al(p.cocuk, dizi_al(p.a_cb, lt)); } }
+        ver lt;
+    }
     // [D-1022] adı olmayan değerler
     eğer a_tk == TK_METIN { ver tn_basit(p, "metin"); }
     eğer a_tk == TK_MANTIKSAL { ver tn_basit(p, "mantıksal"); }
@@ -7834,6 +7839,7 @@ işlev lit_bagla(p: &değişken Ayr, v: tam32, tip: tam32) -> tam32 {
         değişken h: tam32 = dizi_al(p.cocuk, cb);
         eğer dizi_al(p.a_tk, h) == TK_TANIMLAYICI {
             değişken ad: metin = dizi_al(p.a_deg, h);
+            eğer (dizi_al(p.a_tk, tn) == TK_TIP_TEKKEZ) ve metin_esit(ad, "tekkez_olustur") { ver lit_bagla(p, dizi_al(p.cocuk, cb + 1), dizi_al(p.cocuk, dizi_al(p.a_cb, tn))); }
             eğer (dizi_al(p.a_tk, tn) == TK_TIP_SECIMLIK) ve metin_esit(ad, "değer") { ver lit_bagla(p, dizi_al(p.cocuk, cb + 1), dizi_al(p.cocuk, dizi_al(p.a_cb, tn))); }
             eğer (dizi_al(p.a_tk, tn) == TK_TIP_SONUC) ve metin_esit(ad, "tamam") { ver lit_bagla(p, dizi_al(p.cocuk, cb + 1), dizi_al(p.cocuk, dizi_al(p.a_cb, tn))); }
             eğer (dizi_al(p.a_tk, tn) == TK_TIP_SONUC) ve metin_esit(ad, "hata") { ver lit_bagla(p, dizi_al(p.cocuk, cb + 1), dizi_al(p.cocuk, dizi_al(p.a_cb, tn) + 1)); }
@@ -8603,6 +8609,7 @@ işlev dizi_tabani(p: &değişken Ayr, n: tam32) -> metin {
     değişken t: tam32 = deger_tn(p, n);
     değişken v: metin = ifade_uret(p, n);
     eğer t < 0 { ver v; }
+    eğer metin_esit(p.son_elem, "") { p.son_elem = ll_eleman_tip(p, t); }   // `kullan(b)`: değer yolu elemanı bilmez
     eğer (dizi_al(p.a_tk, t) != TK_TIP_REFERANS) veya (dizi_al(p.a_cs, t) < 1) { ver v; }
     değişken ic: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, t));
     eğer dizi_al(p.a_tk, ic) != TK_TIP_DIZI { ver v; }
@@ -11435,6 +11442,20 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
                 sval = dr; sty = cty;
             }
         }
+        // `&seçimlik<T>` / `&sonuç<T, H>` / `&Yapi`: gösterilen değer yüklenir (yukarıdakinin tip düğümünden giden hâli).
+        eğer metin_esit(sty, "ptr") {
+            değişken srt: tam32 = deger_tn(p, dizi_al(p.cocuk, cb));
+            eğer srt >= 0 {
+                değişken sri: metin = "";
+                eğer dizi_al(p.a_tk, srt) == TK_TIP_REFERANS { sri = ll_tip(p, tip_ref_soy(p, srt)); }
+                eğer (metin_baslar(sri, "{") veya metin_baslar(sri, "%")) ve (metin_esit(sri, "{ ptr, ptr }") == yanlış) {
+                    değişken dr2: metin = reg_str(yeni_reg(p));
+                    yaz_str("  "); yaz_str(dr2); yaz_str(" = load "); yaz_str(sri);
+                    yaz_str(", ptr "); yaz_str(sval); yb(10);
+                    sval = dr2; sty = sri;
+                }
+            }
+        }
         değişken skaler: mantıksal = metin_esit(sty, "i8") veya metin_esit(sty, "i16")
             veya metin_esit(sty, "i32") veya metin_esit(sty, "i64")
             veya metin_esit(sty, "float") veya metin_esit(sty, "double")
@@ -11484,7 +11505,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
                     br_to(p, Lbody);
                     etiket_yaz(p, Lbody);
                     // D-318: alanları extractvalue + alloca ile bağla (C llvm.c aynası).
-                    eğer metin_esit(dad, "DESEN_YAPI") { desen_yapi_bagla(p, desen, sval, sty); }
+                    eğer metin_esit(dad, "DESEN_YAPI") { desen_yapi_bagla(p, desen, sval, sty, deger_tn(p, dizi_al(p.cocuk, cb))); }
                     eğer metin_esit(dad, "DESEN_TANIMLAYICI") {
                         desen_tumu_bagla(p, dizi_al(p.cocuk, cb), pad, sval0, sty0, sref, seleman);
                     }
@@ -23815,7 +23836,7 @@ işlev lin_generic_kontrol(p: &değişken Ayr, c: tam32, key: metin, fi: tam32, 
 // D-318: yapı deseni destructuring emit — her bağlı alan için extractvalue +
 // alloca + store, sonra cg_var kaydı. Yapı DEĞERİ (%Yapi) `sval`de, tipi `sty`.
 // Alan indeksi/tipi yapı tablosundan; alan adları yan-kanaldan (dyf_*).
-işlev desen_yapi_bagla(p: &değişken Ayr, desen: tam32, sval: metin, sty: metin) -> tam32 {
+işlev desen_yapi_bagla(p: &değişken Ayr, desen: tam32, sval: metin, sty: metin, skt: tam32) -> tam32 {
     eğer metin_uzunluk(sty) == 0 { ver 0; }
     eğer bayt(sty, 0) != 37 { ver 0; }   // '%' değilse yapı değeri değil
     değişken yad: metin = ir_tip_soy(sty);
@@ -23834,7 +23855,10 @@ işlev desen_yapi_bagla(p: &değişken Ayr, desen: tam32, sval: metin, sty: meti
                 yaz_str("  "); yaz_str(ar); yaz_str(" = alloca "); yaz_str(fir); yb(10);
                 yaz_str("  store "); yaz_str(fir); yaz_str(" "); yaz_str(er);
                 yaz_str(", ptr "); yaz_str(ar); yb(10);
+                değişken atn: tam32 = 0 - 1;
+                eğer skt >= 0 { atn = alan_tn_sahip(p, tip_ref_soy(p, skt), fad); }
                 cg_var_ekle(p, fad, ar, fir, "", yapi_alan_elem(p, yad, fad));
+                cg_var_tnden(p, atn);   // `y: dtam8` işaretsiz genişler
             }
         }
         q = q + 1;

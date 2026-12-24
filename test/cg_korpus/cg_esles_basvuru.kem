@@ -1,0 +1,20 @@
+// `eşleş` `&seçimlik`/`&sonuç`/`&Yapi` başvurusunu açar, yapı deseninde dtam8 alan işaretsizdir; `için` ve bağlama `kullan(t)`nin eleman tipini bilir.
+yapı S { a: tam64; b: tam32; }
+yapı N { x: tam32; y: dtam8; }
+işlev f(o: &seçimlik<tam64>) -> tam64 { eşleş o { değer(q) => { ver q; } hiç => { ver 1; } } }
+işlev g(o: &sonuç<S, metin>) -> tam64 { eşleş o { tamam(s) => { ver s.a; } hata(e) => { ver metin_uzunluk(e) olarak tam64; } } }
+işlev h(o: &değişken seçimlik<Dizi<dtam8>>) -> tam32 { eşleş o { değer(d) => { ver d[0] olarak tam32; } hiç => { ver 1; } } }
+işlev n(o: &N) -> tam32 { eşleş o { N { x, y } => { ver x + (y olarak tam32); } } }
+işlev main() -> tam32 {
+    değişken w: tekkez<Dizi<tam64>> = tekkez_olustur([8589934592, 8589934593]); değişken c = kullan(w); eğer c[1] != 8589934593 { ver 9; }
+    değişken o: seçimlik<tam64> = değer(8589934592); eğer f(&o) != 8589934592 { ver 1; }
+    o = hiç; eğer f(&o) != 1 { ver 2; }
+    değişken s: sonuç<S, metin> = tamam(S { a: 8589934592, b: 1 }); eğer g(&s) != 8589934592 { ver 3; }
+    s = hata("abc"); eğer g(&s) != 3 { ver 4; }
+    değişken d: seçimlik<Dizi<dtam8>> = değer([200]); eğer h(&değişken d) != 200 { ver 5; }
+    değişken r = &o; o = değer(8589934592); eşleş r { değer(v) => { eğer v != 8589934592 { ver 6; } } hiç => { ver 7; } }
+    değişken b: tekkez<Dizi<tam64>> = tekkez_olustur([8589934592, 8589934593]); değişken t: tam64 = 0;
+    için i: kullan(b) { t = t + i; }
+    eğer t != 17179869185 { ver 8; }
+    ver n(&N { x: 1, y: 200 }) - 159;
+}
