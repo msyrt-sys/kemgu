@@ -13,3 +13,7 @@ Başlangıç 25.12.2026 00.03 TRT. Taban `origin/entegre/84-86` (ab38054f). Para
 128 → 512 öğede öbek kurma 50.002 → 788.002 adımdan 1.756 → 7.216 adıma, ikili arama ve sıralı konum 290 → 1.066'dan 32 → 40'a indi. Beş boyut sorgusu 1 → 1, doğrusal kontrol 259 → 1.027. Bölge tepe kapasitesi 25.000 → 100.000 turda düz kipte 2.031.616 → 8.060.928 bayt, tahliyede 196.608 → 196.608 bayt ve 30 → 122 tahliye. Sonuçlar aynı.
 
 Karekök ve asallık düzeltmesinden sonra üç ilgili modülün kâhini, 31 JSON ve 20 sayı sınaması iki kipte ve iki stdlib kapısı yeniden geçti.
+
+## C · Altı örnek, 00.22
+
+`ornek90` 248 çağrıyı çıkış kodu ve tam stdout ile doğruladı. Arama 82, JSON 94, CSV 11, LRU 7 (beşinde 200 komut), ifade 21 (1.500 geçerli ifade), kelime 33. Sırasıyla sütunu bir azaltma, silinen alanı tutma, toplam yerine fark, isabeti iki artırma, çarpma yerine toplama ve alt sınırı dışlama bozması derlendi ve kırmızı oldu. Seçici tam takımı gösterdi. C90-001 ve C90-002 bulgulara kaydedildi.

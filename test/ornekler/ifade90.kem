@@ -1,0 +1,166 @@
+// Tamsayı ifadeleri. Öncelik sırası parantez, işaret, çarpma ve bölme,
+// sonra toplama ve çıkarma. Tek bir argüman bir ifadedir.
+// Örnek çağrı: ifade90 "2 * (3 + 4)" "-7 / 3"
+kullan stdlib::metin::{kirp, sadece_rakam_mi};
+
+yapı Imlec {
+    kaynak: metin;
+    yer: tam32;
+    boy: tam32;
+}
+
+işlev bak(p: &Imlec) -> tam32 {
+    eğer p.yer >= p.boy {
+        ver -1;
+    }
+    ver (metin_bayt(p.kaynak, p.yer) olarak tam32) & 255;
+}
+
+işlev atla(p: &değişken Imlec) {
+    değişken b: tam32 = bak(p);
+    iken b == 32 veya b == 9 veya b == 10 veya b == 13 {
+        p.yer = p.yer + 1;
+        b = bak(p);
+    }
+}
+
+işlev rakam_mi(b: tam32) -> mantıksal {
+    ver b >= 48 ve b <= 57;
+}
+
+işlev sayi(p: &değişken Imlec) -> sonuç<tam32, metin> {
+    değişken bas: tam32 = p.yer;
+    iken rakam_mi(bak(p)) {
+        p.yer = p.yer + 1;
+    }
+    değişken s: metin = metin_kes(p.kaynak, bas, p.yer - bas);
+    eğer bas == p.yer veya değil sadece_rakam_mi(s) {
+        ver hata("sayı gerekli");
+    }
+    değişken v: tam64 = metin_tam(s);
+    eğer v > 2147483647 {
+        ver hata("taşma");
+    }
+    ver tamam(v olarak tam32);
+}
+
+// İki tam32'nin çarpımı tam64 içine sığar. Sonucu daraltmadan önce denetle.
+işlev daralt(x: tam64) -> sonuç<tam32, metin> {
+    eğer x < -2147483648 veya x > 2147483647 {
+        ver hata("taşma");
+    }
+    ver tamam(x olarak tam32);
+}
+
+işlev islet(a: tam32, op: tam32, b: tam32) -> sonuç<tam32, metin> {
+    değişken x: tam64 = a olarak tam64;
+    değişken y: tam64 = b olarak tam64;
+    eğer op == 43 {
+        ver daralt(x + y);
+    }
+    eğer op == 45 {
+        ver daralt(x - y);
+    }
+    eğer op == 42 {
+        ver daralt(x * y);
+    }
+    eğer b == 0 {
+        ver hata("sıfıra bölme");
+    }
+    ver daralt(x / y);
+}
+
+işlev birim(p: &değişken Imlec, derinlik: tam32) -> sonuç<tam32, metin> {
+    eğer derinlik > 64 {
+        ver hata("çok derin");
+    }
+    atla(p);
+    değişken b: tam32 = bak(p);
+    eğer b == 40 {
+        p.yer = p.yer + 1;
+        değişken ic: sonuç<tam32, metin> = ifade(p, 1, derinlik + 1);
+        atla(p);
+        eğer bak(p) != 41 {
+            ver hata("parantez kapanmadı");
+        }
+        p.yer = p.yer + 1;
+        ver ic;
+    }
+    eğer b == 43 veya b == 45 {
+        p.yer = p.yer + 1;
+        eşleş birim(p, derinlik + 1) {
+            hata(h) => { ver hata(h); }
+            tamam(v) => { ver islet(0, b, v); }
+        }
+    }
+    ver sayi(p);
+}
+
+işlev oncelik(b: tam32) -> tam32 {
+    eğer b == 43 veya b == 45 {
+        ver 1;
+    }
+    eğer b == 42 veya b == 47 {
+        ver 2;
+    }
+    ver 0;
+}
+
+// Sağ tarafa yalnız daha güçlü işleçleri al. 10-3-2 böylece 5 eder.
+işlev ifade(p: &değişken Imlec, esik: tam32, derinlik: tam32) -> sonuç<tam32, metin> {
+    değişken sol: tam32 = 0;
+    eşleş birim(p, derinlik) {
+        hata(h) => { ver hata(h); }
+        tamam(v) => { sol = v; }
+    }
+    atla(p);
+    iken oncelik(bak(p)) >= esik {
+        değişken op: tam32 = bak(p);
+        p.yer = p.yer + 1;
+        eşleş ifade(p, oncelik(op) + 1, derinlik + 1) {
+            hata(h) => { ver hata(h); }
+            tamam(sag) => {
+                eşleş islet(sol, op, sag) {
+                    hata(m) => { ver hata(m); }
+                    tamam(x) => { sol = x; }
+                }
+            }
+        }
+        atla(p);
+    }
+    ver tamam(sol);
+}
+
+işlev hesapla(s: metin) -> sonuç<tam32, metin> {
+    değişken p: Imlec = Imlec {
+        kaynak: s, yer: 0, boy: metin_uzunluk(s)
+    };
+    değişken r: sonuç<tam32, metin> = ifade(&değişken p, 1, 0);
+    eşleş r {
+        hata(h) => { ver hata(h); }
+        tamam(n) => {
+            eğer p.yer != p.boy {
+                ver hata("artık girdi");
+            }
+            ver tamam(n);
+        }
+    }
+    ver hata("ifade gerekli");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() < 2 { ver 2; }
+    değişken i: tam32 = 1;
+    değişken rc: tam32 = 0;
+    iken i < arg_sayi() {
+        eşleş hesapla(kirp(arg_al(i))) {
+            tamam(n) => { yazdir_tam(n); }
+            hata(m) => {
+                yazdir_metin(m);
+                rc = 1;
+            }
+        }
+        i = i + 1;
+    }
+    ver rc;
+}
