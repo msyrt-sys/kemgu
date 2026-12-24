@@ -22,6 +22,7 @@ from dalga41_kur_qemu import acilis_konsolu, imaj, komut, veri_yukle
 from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_bekle, tus_vur, uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from girdi15_kahin import tekrar
+from masa_eslik import arama_kontrol, kilit_kontrol
 from psf_kahin import font_yukle, glif_ciz, gri_metin
 from surec_elf import derle
 from surec_imaj import kurulu_imaj, kurulu_esp, usb_hazirla
@@ -599,8 +600,8 @@ def arama_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'ret')
         uygulama_hucre(c, 88, 100, 'F2 Ad', arka=0x285482)
         c.input('RAPOR')
-        uygulama_hucre(c, 88, 132, '1 sonuç  RAPOR')
-        uygulama_hucre(c, 88, 148, '/ev/ARSIV/a-rapor.txt', arka=0x285482)
+        arama_kontrol(lambda *a, **k: uygulama_hucre(c, *a, **k), 'x86_64',
+                      'RAPOR', '/ev/ARSIV/a-rapor.txt')
         tus_vur(c, 'ret')
         uygulama_hucre(c, 112, 108, 'aslik dosyasi')
         tikla(c, 357, 91)
@@ -758,19 +759,11 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
         konum = baslat(c)
         c.input('echo masa-kaydi')
         uygulama_hucre(c, 72, 108, 'masa-kaydi')
-        tus_vur(c, 'l', 'ctrl', 'alt')
-        uygulama_hucre(c, 32, 32, 'Masaüstü kilitli', arka=0x384c65)
-        tus_vur(c, 'esc')
-        tus_vur(c, 'f1', 'alt')
+        kilit_kontrol(lambda *a: tus_vur(c, *a), lambda *a, **k: uygulama_hucre(c, *a, **k), ornek)
         tikla(c, 64, 785)
         # Terminalin ilk satırı artık kullanıcı değiştirme satırıyla örtüşür.
         uygulama_hucre(c, 32, 96, 'F2 Kullanıcı değiştir', arka=0x384c65)
         uygulama_hucre(c, 72, 112, ' '*10, arka=0x101e30)
-        tus_vur(c, 'y')
-        _, yol = uygulama_hucre(c, 32, 64, '* ', arka=0x326fb2)
-        ornek.write_bytes(yol.read_bytes())
-        tus_vur(c, 'backspace')
-        uygulama_hucre(c, 32, 64, '  ', arka=0x326fb2)
         for _ in range(5):
             c.input('yanlis43')
             uygulama_hucre(c, 32, 80, 'Parola yanlış', arka=0x384c65)

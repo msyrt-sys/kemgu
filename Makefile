@@ -5871,6 +5871,7 @@ include tests/drivers/mk/81-dil.mk
 include tests/drivers/mk/82-altin.mk
 include tests/drivers/mk/84-birim.mk
 include tests/drivers/mk/84-takim.mk
+include tests/drivers/mk/86-dalga86.mk
 
 # Yalnız bu iki bağımsız çağrının kendi zaman dosyaları var. Hata halinde de
 # tabloyu yayımla. Alt make aynı iş havuzunu kullanır, takım kilidi almaz.

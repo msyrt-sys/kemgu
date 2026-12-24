@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 import argparse
 import os
+import selectors
 import shutil
 import struct
 import subprocess
@@ -19,6 +20,7 @@ if __name__ == '__main__' and (os.name == 'nt' or not find_spec('PIL')
 
 from ortak80 import ist, imaj, fat_oku, korunan, oturum, Fat
 from nbd80 import aygit
+from seri_kosucu import KAYIT_SINIRI
 
 KOK = '/diskler/nvme0p4/'
 
@@ -50,16 +52,31 @@ def komut(s, metin):
     return v
 
 
-def geldi(depo, s, sure=10):
+def geldi(depo, s, sure=10, *, gonderim=None):
     """Yazma kilidini beklerken seriyi boşalt. Okunmayan soket dolarsa QEMU UART'ı, çekirdek de istem yankısını
     bekler ve disk yazısı hiç çıkmaz (KVM'de her koşuda; yankı bayt başına ayrı soket tamponu tüketir)."""
-    son = monotonic() + sure
-    while not depo.geldi.is_set() and monotonic() < son:
-        try:
-            s.bekle(b'\0yok\0', sure=.05)
-        except TimeoutError:
-            pass
-    return depo.geldi.is_set()
+    bas = monotonic() if gonderim is None else gonderim
+    with selectors.DefaultSelector() as sec:
+        sec.register(depo.al, selectors.EVENT_READ)
+        sec.register(s.fd, selectors.EVENT_READ)
+        while (kalan := bas+sure-monotonic()) > 0:
+            for anahtar, _ in sec.select(kalan):
+                if anahtar.fileobj is depo.al:
+                    an, = struct.unpack('<d', depo.al.recv(8))
+                    if os.environ.get('KEMGU_KESINTI_SAYAC') == '1':
+                        print('G73 NBD kilit ve bildirim sn', an-bas, monotonic()-an, flush=True)
+                    return True
+                try:
+                    veri = os.read(s.fd, 8192)
+                except BlockingIOError:
+                    continue
+                if not veri:
+                    raise EOFError('Kilit öncesi seri bağlantı kapandı')
+                s.kaydet('al', veri)
+                s.bekleyen.extend(veri)
+                if len(s.bekleyen) > KAYIT_SINIRI:
+                    raise ValueError('Seri işaret 8 MiB içinde gelmedi')
+    return False
 
 
 def gruplar(iz):
@@ -104,10 +121,10 @@ def sira(w, p, l, r):
         # İkinci dosyanın ilk yazısını izleyen FLUSH henüz yanıt alamaz.
         if olc:
             ilk = sayac(q)
-            baslangic = monotonic()
         depo.dur = 2
+        baslangic = monotonic()
         s.gonder(('yaz '+KOK+'b.txt ikinci\r').encode())
-        assert geldi(depo, s) and depo.iz == [bas+8, -1], depo.iz
+        assert geldi(depo, s, gonderim=baslangic) and depo.iz == [bas+8, -1], depo.iz
         if olc:
             kilit = monotonic()
             bekleyen = sayac(q)
@@ -151,8 +168,9 @@ def kes(w, kaynak, l, r, nokta, veri):
             komut(s, 'sync')
             depo.iz.clear()
             depo.dur = nokta
+            gonderim = monotonic()
             s.gonder(('yaz '+KOK+'b.txt '+veri+'\r').encode())
-            assert geldi(depo, s), (nokta, depo.iz)
+            assert geldi(depo, s, gonderim=gonderim), (nokta, depo.iz)
             depo.kesildi = True
             assert len(depo.iz) == nokta
             # Etkin günlük kalıcıysa kurtarma tamamlanmış işlemi yeniden yürütür.

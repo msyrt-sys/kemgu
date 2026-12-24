@@ -8,6 +8,7 @@ from dalga42_saglam_kahin import bolge_kullanimi
 from masa_dayanim import durgun, canli, masa_adresi
 from masa_olay import yanit
 from masa_temel import temel
+from omur86 import Egri
 from masaustu_denetle import incele
 from surec_kahin import fiziksel_cerceve_haritasi
 
@@ -70,9 +71,11 @@ def oturum_olc(s, oku, m, elf, govde, dakika):
     ikinci = None
     hedef = sha256(govde).hexdigest()
     print('H6 SÜTUN tur saniye', *Olcum._fields, 'gövde_sha256 tam_sha256', flush=True)
-    while tur < 3 or monotonic()-bas < dakika*60:
+    egri = Egri(s, m, elf)
+    # Pencere yuvaları ilk turda doluyor. H6 ilk turu da denetler.
+    while tur < 1+4*egri.n or monotonic()-bas < dakika*60:
         tur += 1
-        temel(s, oku, govde)
+        temel(s, oku, govde, lambda ad: egri.kaydet(ad, tur-1))
         v = oku()
         ozet = sha256(v[:len(govde)]).hexdigest()
         assert ozet == hedef and v.startswith(govde), (tur, ozet, hedef)
@@ -83,6 +86,7 @@ def oturum_olc(s, oku, m, elf, govde, dakika):
         elif tur == 2:
             ikinci = o
         denetle(o, ilk, ikinci)
+    egri.bitir(('Görüntüleyici', 'Dosyalar', 'Düzenle', 'Ayarlar', 'Görev', 'Terminal'))
 
 
 def gunluk(yol):

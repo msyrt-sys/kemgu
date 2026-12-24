@@ -1,5 +1,7 @@
 """QEMU ve host koşulları için sınırlı bekleme; hata anındaki son gözlemi saklar."""
+from contextlib import contextmanager
 import os
+import sys
 from pathlib import Path
 import socket
 import subprocess
@@ -37,8 +39,49 @@ def vcpu_saati(q):
     return oku
 
 
+@contextmanager
+def dosya_bildirimi(yol):
+    """UART yazımında veya QMP soketi oluşturulunca uyan. Sonucu her zaman asıl kâhin belirler."""
+    if yol is None or sys.platform != 'linux':
+        yield None
+        return
+    import ctypes
+    import select
+    c = ctypes.CDLL(None)
+    if not hasattr(c, 'inotify_init1') or not hasattr(c, 'inotify_add_watch'):
+        yield None
+        return
+    fd = c.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+    if fd < 0:
+        yield None
+        return
+    try:
+        # İlk okumadan önce izle. Henüz oluşmayan dosyada eski yoklama
+        # aralığı korunur. Dizin için IN_CREATE, seri dosya için
+        # IN_MODIFY ve IN_CLOSE_WRITE.
+        maske = 0x100 if Path(yol).is_dir() else 0x02 | 0x08
+        if c.inotify_add_watch(fd, os.fsencode(yol), maske) < 0:
+            yield None
+            return
+        olaylar = select.poll()
+        olaylar.register(fd, select.POLLIN)
+
+        def degisimi_bekle(kalan):
+            # UART susarken de süreç çıkışı ve ilerleme sınırını denetle.
+            if olaylar.poll(min(250, max(1, int(kalan*1000)))):
+                os.read(fd, 4096)
+        yield degisimi_bekle
+    finally:
+        os.close(fd)
+
+
 def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
-          ilerleme=None, saat=time.monotonic):
+          ilerleme=None, saat=time.monotonic, bildirim=None):
+    with dosya_bildirimi(bildirim) as degisim:
+        return _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim)
+
+
+def _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim):
     # Sabit üst sınır, sahte ilerleme ve durmuş vCPU için de geçerli.
     etkin = ilerleme is not None or saat is not time.monotonic
     son = time.monotonic() + sure * (4 if etkin else 1)
@@ -62,7 +105,10 @@ def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
             if len(ozet) > 1200:
                 ozet = ozet[:160] + ' … ' + ozet[-1024:]
             raise BeklemeAsimi(ad, sure, rc, ozet)
-        time.sleep(min(aralik, kalan))
+        if degisim:
+            degisim(kalan)
+        else:
+            time.sleep(min(aralik, kalan))
 
 
 def gozle(ad, sure, denetle, *, surec=None, aralik=.1):
@@ -103,7 +149,7 @@ def qmp_baglan(yol, surec, *, sure=10, okuma_suresi=10):
             raise
 
     return bekle(f'QMP bağlantısı {yol}', dene, lambda s: isinstance(s, socket.socket),
-                 sure=sure, surec=surec)
+                 sure=sure, surec=surec, bildirim=Path(yol).parent)
 
 
 def tik_bekle(oku, adet=2, *, surec=None):
@@ -112,12 +158,12 @@ def tik_bekle(oku, adet=2, *, surec=None):
                  sure=5, aralik=.002, surec=surec)
 
 
-def tam_seri(ad, oku, beklenen, surec, sure):
+def tam_seri(ad, oku, beklenen, surec, sure, *, seri=None):
     def tamam(veri):
         if not beklenen.startswith(veri):
             raise AssertionError(f'{ad}: seri uyuşmadı, son baytlar={veri[-240:]!r}')
         return veri == beklenen
-    return bekle(ad, oku, tamam, sure=sure, surec=surec)
+    return bekle(ad, oku, tamam, sure=sure, surec=surec, bildirim=seri)
 
 
 def konuk_sayaci(dizin, komut, sembol, *, elf=None):

@@ -18,6 +18,15 @@ IZIN85 = re.compile(
     r"test/(?:ornekler|kullanici|olcum|kapi_haritasi\.d)|otomasyon/chatgpt)/.+|"
     r"test/[^/]+_harness\.sh|Makefile|boot/(?:kilavuz|masa_yardim|kabuk_yardim)\.dat"
 )
+GOREV88 = "otomasyon/chatgpt/CODEX_GOREV_88.md"
+TABAN88 = "f3246262f804e14c8dacc7d4a391b688643a616c"
+GOREV86 = "otomasyon/chatgpt/CODEX_GOREV_86.md"
+IZIN86 = re.compile(
+    r"Makefile|test/[^/]+_harness\.sh|belgeler/(?:KEMGU_OS_[^/]+|KAPI_YUZEY_HARITASI)\.md|"
+    r"(?:tests(?!/derleyici/)|drivers|docs/drivers|boot|tools/(?:kapi|kosucu|yuk)|"
+    r"runtime(?!/(?:kdl_runtime[^/]*\.c|kem_heap\.kem|kem_tahliye\.kem)$)|"
+    r"test/(?:ornekler|kullanici|olcum|kapi_haritasi\.d)|otomasyon/chatgpt)/.+"
+)
 IZIN = re.compile(
     r"Makefile|test/[^/]+\.sh|(?:tests(?!/derleyici/)|drivers|docs|runtime/mimari|tools/(?:kapi|kosucu)|"
     r"test/(?:ornekler|kullanici|olcum|kapi_haritasi\.d)|otomasyon/chatgpt)/.+|"
@@ -29,13 +38,17 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=KOK, encoding="utf-8")
 
 
+def gorev84_dogrula():
+    # İlk görev commit'indeki (36287d06) nesne. Sığ kopyada da denetlenir.
+    if git("hash-object", GOREV).strip() != "3f4948b42e1d2a869b82025dc3d08e14c13807c0":
+        raise ValueError(f"Görev dosyası değişti ({GOREV})")
+
+
 def kapsam84(yollar):
     yasak = sorted(y for y in yollar if not IZIN.fullmatch(y))
     if yasak:
         raise ValueError(f"Dalga 84 kapsam dışı yollar {yasak}")
-    # İlk görev commit'indeki (36287d06) nesne. Sığ kopyada da denetlenir.
-    if git("hash-object", GOREV).strip() != "3f4948b42e1d2a869b82025dc3d08e14c13807c0":
-        raise ValueError(f"Görev dosyası değişti ({GOREV})")
+    gorev84_dogrula()
     return len(yollar)
 
 
@@ -54,15 +67,48 @@ def kapsam85(yollar):
     return len(yollar)
 
 
+def kapsam86(yollar):
+    yasak = sorted(y for y in yollar if not IZIN86.fullmatch(y))
+    if yasak:
+        raise ValueError(f"Dalga 86 kapsam dışı yollar {yasak}")
+    if git("hash-object", GOREV86).strip() != "fa7805efdc6f0bfed27424bab70c7bc67bad4f5b":
+        raise ValueError(f"Görev dosyası değişti ({GOREV86})")
+    if GOREV in yollar:
+        gorev84_dogrula()
+    return len(yollar)
+
+
+def kapsam88(yollar):
+    # 86 ve 88 aynı izin listesine sahip. 85'ten devralınan diğer
+    # belgelerin ve araçların hem içeriği hem dosya kipi sabit kalmalı.
+    if git("hash-object", GOREV88).strip() != "1c0279f615b8a20ca87826434b54630e28e980a1":
+        raise ValueError(f"Görev dosyası değişti ({GOREV88})")
+    if GOREV85 in yollar:
+        kapsam85({GOREV85})
+    if GOREV86 in yollar:
+        kapsam86({GOREV86})
+    if GOREV in yollar:
+        gorev84_dogrula()
+    dis = sorted(y for y in yollar if not IZIN86.fullmatch(y))
+    if dis:
+        fark = git("diff", "--no-renames", "--name-only", "-z", TABAN88, "--", *dis)
+        if fark:
+            raise ValueError(f"Dalga 88 kapsam dışı yollar {fark.split(chr(0))[:-1]}")
+    return len(yollar)
+
+
 def denetle(dalga):
     taban = git("merge-base", "origin/main", "HEAD").strip()
     yollar = set(git("diff", "--no-renames", "--name-only", "-z", taban, "--").split("\0")) - {""}
     # Eski envanterler aynı kapsam işlevini modül düzeyinde içe aktarıyor.
     # Yalnız bu görevde, aynı envanter ve PNG denetimlerine güncel listeyi ver.
-    if GOREV85 in yollar or GOREV in yollar:
-        def kapsam():
-            return kapsam85(yollar) if GOREV85 in yollar else kapsam84(yollar)
-        dalga43_envanter.kapsam = dalga44_envanter.kapsam = kapsam
+    for gorev, kontrol in ((GOREV88, kapsam88), (GOREV86, kapsam86),
+                           (GOREV85, kapsam85), (GOREV, kapsam84)):
+        if gorev in yollar:
+            def kapsam():
+                return kontrol(yollar)
+            dalga43_envanter.kapsam = dalga44_envanter.kapsam = kapsam
+            break
     if dalga == "43":
         dalga43_envanter.denetle(dalga43_envanter.BELGE)
     elif dalga == "44":
