@@ -925,6 +925,19 @@ static const char *kdl_metin_kes_b(KdlBolge *kdl_b, const char *s, int32_t basla
 const char *kdl_metin_kes(const char *s, int32_t baslangic, int32_t uzunluk) { return kdl_metin_kes_b(kdl_global_bolge_al(), s, baslangic, uzunluk); }
 const char *kdl_metin_kes_r(KdlBolge *rho, const char *s, int32_t baslangic, int32_t uzunluk) { return kdl_metin_kes_b(rho ? rho : kdl_global_bolge_al(), s, baslangic, uzunluk); }
 
+/* İki baytlık harfin eşinin ikinci baytı (0: eşi yok). C3: ç ö ü ve â î û gibi harfler, 0x20 uzaklıkta
+ * (× ve ÷ harf değildir); C4: ğ/Ğ, C5: ş/Ş. */
+static unsigned char kdl_harf_esi(unsigned char bas, unsigned char c, int buyuk) {
+    if (bas == 0xC3) {
+        if (buyuk) return (c >= 0xA0 && c <= 0xBE && c != 0xB7) ? (unsigned char)(c - 0x20) : 0;
+        return (c >= 0x80 && c <= 0x9E && c != 0x97) ? (unsigned char)(c + 0x20) : 0;
+    }
+    if (bas == 0xC4 || bas == 0xC5) {
+        if (buyuk) return c == 0x9F ? 0x9E : 0;
+        return c == 0x9E ? 0x9F : 0;
+    }
+    return 0;
+}
 /* ASCII + Turkce I/i — KEMGU felsefesi: I -> ı, İ -> i.
  * UTF-8: I (0x49) -> ı (0xC4 0xB1), İ (0xC4 0xB0) -> i (0x69). */
 static const char *kdl_metin_kucuk_b(KdlBolge *kdl_b, const char *s) {
@@ -942,6 +955,9 @@ static const char *kdl_metin_kucuk_b(KdlBolge *kdl_b, const char *s) {
         } else if (c == 0xC4 && i + 1 < n && (unsigned char)s[i+1] == 0xB0) {
             r[w++] = 'i';                    /* İ -> i */
             i++;
+        } else if (i + 1 < n && kdl_harf_esi(c, (unsigned char)s[i+1], 0)) {
+            r[w++] = (char)c;
+            r[w++] = (char)kdl_harf_esi(c, (unsigned char)s[++i], 0);
         } else if (c >= 'A' && c <= 'Z') {
             r[w++] = (char)(c + 32);
         } else {
@@ -971,6 +987,9 @@ static const char *kdl_metin_buyuk_b(KdlBolge *kdl_b, const char *s) {
         } else if (c == 0xC4 && i + 1 < n && (unsigned char)s[i+1] == 0xB1) {
             r[w++] = 'I';                    /* ı -> I */
             i++;
+        } else if (i + 1 < n && kdl_harf_esi(c, (unsigned char)s[i+1], 1)) {
+            r[w++] = (char)c;
+            r[w++] = (char)kdl_harf_esi(c, (unsigned char)s[++i], 1);
         } else if (c >= 'a' && c <= 'z') {
             r[w++] = (char)(c - 32);
         } else {

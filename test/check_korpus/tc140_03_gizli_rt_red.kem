@@ -1,0 +1,31 @@
+// Gizli (`sabitsüre`) değer düz konuma `ifşa`sız akamaz; `gerçekzamanlı` gövdenin çağırdığı her şey görünür.
+sabit A: sabitsüre<tam32> = 5;
+uygula tam32 { işlev bol(kendin) -> tam32 { ver kendin / 2; } }
+işlev c1() -> tam32 { eğer A > 3 { ver 1; } ver 2; }                    // CT001
+işlev c2(s: sabitsüre<tam32>) -> tam32 { değişken f = |x: tam32| x; ver f(s); }   // CT003
+işlev c3(s: sabitsüre<tam32>) -> tam32 { değişken t: tekkez<sabitsüre<tam32>> = tekkez_olustur(s); eğer kullan(t) > 3 { ver 1; } ver 2; }   // CT001
+işlev c4(s: sabitsüre<tam32>) -> tam32 { değişken v = vektor_doldur(s); ver 1; }   // CT003
+işlev c5(s: sabitsüre<tam32>, v: vektör<tam32, 4>) -> tam32 { ver vektor_eleman(v, s); }   // CT002
+işlev c6(s: sabitsüre<tam32>) -> tam32 { ver s.bol(); }                 // CT003
+işlev c7(s: sabitsüre<tam32>) -> tam32 { ver (s olarak sabitsüre<tam64>) olarak tam32; }   // CT003
+işlev c8(s: sabitsüre<tam32>) { değişken d: Dizi<tam32> = dizi_olustur(s); dizi_kapasite_ayarla(d, s); }   // CT003 x2
+işlev c9(s: sabitsüre<tam32>) -> tam32 {                                // serbest
+    değişken f = |x: sabitsüre<tam32>| x + 1;
+    değişken d: Dizi<sabitsüre<tam32>> = [];
+    dizi_ekle(d, f(s));
+    ver ifşa(d[0]) + ifşa(A).bol();
+}
+gerçekzamanlı işlev g(x: tam32) -> tam32 { ver x; }
+işlev h(x: tam32) -> tam32 { ver x; }
+modül m {
+    gerçekzamanlı işlev h(x: tam32) -> tam32 { ver x; }
+    gerçekzamanlı işlev r0() -> tam32 { ver h(1); }                     // serbest: kendi modülündeki
+}
+sabit L: Dizi<tam32> = [1, 42];
+sabit N: tam32 = 7;
+gerçekzamanlı işlev r1(a: metin, b: metin) -> mantıksal { ver a == b; }   // RT004
+gerçekzamanlı işlev r2(g: işlev(tam32) -> tam32) -> tam32 { ver g(1); }   // RT005
+gerçekzamanlı işlev r3() -> tam32 { ver h(1); }                         // RT004
+gerçekzamanlı işlev r4() -> tam32 { ver L[1]; }                         // RT001
+gerçekzamanlı işlev r5() -> tam32 { ver g(N) + N; }                     // serbest
+işlev main() -> tam32 { ver 42; }

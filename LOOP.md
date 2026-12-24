@@ -1016,9 +1016,8 @@
       Yapilacak: `alici_tn`e lambda ve secimlik/sonuc kurucusu icin turetilmis tip dugumu (`tn_uret`).
 - [x] (KAPANDI D-1038; sessizdi: `kimlik(&n).b` 0 veriyordu) G87 [M] (D-1024, H2) generic islev BASVURU tipiyle cagrilinca ozellestirme bozuk: `kimlik(&m)` (m: tam64) `kimlik$i64`e, `kutula(&n)`
       `K$i32`ye gidiyor (isaretci yerine deger genisligi). Cogu gecersiz IR (SESLI), `kutula`da imza uyusmazligi sessiz olabilir. Eskiden beri.
-- [ ] G88 [L] (D-1024, H3) garanti envanterinde ACIK kalan 9 satir (`grep ACIK test/garanti/beklenen.tsv`; lineer 13 + yetki 2 D-1027'de, sabit
-      sure 3 + degismezlik 2 D-1028'de kapandi): S 1: `&Dizi`ye `dizi_ekle` (G92) · D (paylasim) 8: takma ad, basvuru tasiyan
-      yapi/dizi/kapanis, `kanal<&T>` · B 1: `&d[0]` buyume sonrasi bayat.
+- [ ] G88 [S] (D-1024, H3) garanti envanterinde ACIK kalan 2 satir (`grep ACIK test/garanti/beklenen.tsv`): S 1: `&Dizi`ye `dizi_ekle`
+      (G92) · B 1: `&d[0]` buyume sonrasi bayat. Lineer 13 + yetki 2 D-1027, sabit sure 3 + degismezlik 2 D-1028, paylasim 8 D-1039.
 - [ ] G89 [S] (D-1027, H4) dogrudan arguman verilen yakalayan kapanisin ortami `malloc`la ayrilir, serbest birakilmaz (`tek(|| k)`; D-507'nin bilinen
       siniri). `tekkez<işlev(..)>` parametresi tam bir kez cagrildigi icin cagridan sonra serbest birakilabilir; duz `işlev` icin kacis kaniti gerekir.
 - [ ] G90 [S] (D-1024 kosusu) `calistir_arm_smp` yuklu konakta (yuk ~40, kvm/8) bir kez `ARM SMP TIK HATA` ile kirmizi: `kas_tik_ornekle` her

@@ -1,0 +1,10 @@
+// Büyük/küçük çevirme bütün Türkçe harfleri kapsar; `_ascii` biçimleri dokunmaz, harf olmayan iki baytlılar kalır.
+işlev main() -> tam32 {
+    eğer metin_buyuk("çğıiöşü abc âîû 5×ñ") != "ÇĞIİÖŞÜ ABC ÂÎÛ 5×Ñ" { ver 1; }
+    eğer metin_kucuk("ÇĞIİÖŞÜ ABC ÂÎÛ 5÷Ñ") != "çğıiöşü abc âîû 5÷ñ" { ver 2; }
+    eğer metin_buyuk_tr("şeker") != "ŞEKER" { ver 3; }
+    eğer metin_kucuk_tr("AĞAÇ") != "ağaç" { ver 4; }
+    eğer metin_buyuk_ascii("şi") != "şI" { ver 5; }
+    eğer metin_kucuk_ascii("Şİ") != "Şİ" { ver 6; }
+    ver 42;
+}

@@ -206,7 +206,10 @@ işlev main() -> tam32 {
 
 Üst düzey `sabit` bildiriminde hem tip hem değer zorunludur.
 Sabit bir ifadede adıyla okunur. Sabite, elemanına ya da alanına atama
-ve sabite `&değişken` alma T022 ile reddedilir.
+ve sabite `&değişken` alma T022 ile reddedilir; `&değişken kendin`
+metodu da çağrılamaz. Değer her okumada aynı olmalıdır: işlev çağrısı
+içeremez ve kendisine dayanamaz (E012). Varyant kurma, dizi, yapı ve
+kapanış serbesttir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -395,8 +398,10 @@ işlev main() -> tam32 {
 İşlev ve yapı tip parametreleri alabilir. İşlev çağrısında tip
 argümanı çıkarılır veya `::<T>` ile verilir. Açık sayı bildirimle
 eşleşmelidir. `T: A + B` her iki özelliği ister. `uygula` özellik
-ile alıcıyı bağlar. `kendin` alıcıdır. Sınırdaki yöntem çağrısı somut
-tipe göre çözülür.
+ile alıcıyı bağlar. `kendin` alıcıdır: `kendin` değeri, `&kendin` ve
+`&değişken kendin` alıcının başvurusunu alır. Başvuru biçiminde
+`kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır. Sınırdaki
+yöntem çağrısı somut tipe göre çözülür.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -675,7 +680,9 @@ Skaler argüman değeri kopyalar. `&T` okuma, `&değişken T`
 değiştirme için aynı yere başvurur. `*` başvuruyu açar. Dinamik dizi
 başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
 birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
-yaşamalıdır. Yerel hücrenin adresi döndürülemez. Bölge ataması ve
+yaşamalıdır. Yerel hücrenin ve geçici değerin adresi döndürülemez.
+Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba
+koyamaz (G006). Bölge ataması ve
 gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
 `bölge` ayrılmış bir sözcüktür.
 
@@ -707,7 +714,9 @@ işlev yerel() -> &tam32 {
 
 Bir lineer bağlama her çıkış yolunda bir kez tüketilir.
 `kullan` iç değeri alır. `imha` değeri bırakır. Taşıma eski adı
-geçersiz kılar. Dış bağlama döngü içinde tüketilemez. `yapı tekkez`
+geçersiz kılar; eski adın alanı okunamaz, metodu çağrılamaz (L002).
+Ada bağlanmayan lineer değerin yalnız bir parçasını okumak onu düşürür
+(L001). Dış bağlama döngü içinde tüketilemez. `yapı tekkez`
 yapının kendisini lineer yapar.
 Lineer öğe diziye konamaz. Lineer alan için `yapı tekkez` gerekir.
 
@@ -778,7 +787,7 @@ Ham `*T` işaretçisini açmak, başvurudan ham işaretçiye veya
 tamsayı ile işaretçi arasında dönüşüm yapmak, `satıriçi_asm` kullanmak
 ve küresel değişkene erişmek `güvensiz` blok gerektirir. Adresin ömrü,
 hizası ve erişim sınırı çağıranın sorumluluğundadır. Küresel değişken
-skaler veya ham işaretçi taşır. Başlangıcı sabit literal olmalıdır.
+skaler veya ham işaretçi taşır. Başlangıcı kendi tipinde bir literal olmalıdır.
 `çıplak` işlevin çağrıları çıplak veya dış işlevlerle sınırlıdır.
 
 <!-- kos cikis=0 -->
@@ -892,9 +901,14 @@ işlev oku(p: *tam32) -> tam32 { ver *p; }
 ### DT-ES-001 Görev ve kanal
 
 Başlatma sonucu başarıda bir görev, hatada metin taşır.
-Birleştirme görevin bitmesini bekler. Sayılar kopyalanır. Yakalanan
-değişebilir dizi taşınır. Görev kapanışı başvuru yakalayamaz.
-Gönderilen değişebilir dizi de gönderenden taşınır.
+Birleştirme görevin bitmesini bekler. Sayılar kopyalanır.
+
+Yakalanan değişebilir dizi görev sürerken yalnız görevindir. Dizinin
+kendisine, ona ulaşan başka bir ada, yapıya, varyanta ya da kapanışa
+dokunmak L002’dir; yardımcı işlev ve döngü turu ayrıcalık getirmez.
+Görev birleştirilince dizi geri gelir. Kanala gönderilen dizi geri gelmez.
+Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
+kapanış içindeki başvuru da sayılır (DRF008).
 Kanal paylaşılan bir kuyruğa erişir. Gönderme yer, alma öğe bekler.
 Yönlü uçların sınırları DT-ES-004’te açıklanır.
 Görev sonucu ve kanal öğesi olarak kayan nokta desteklenmez.
@@ -929,6 +943,8 @@ işlev main() -> tam32 {
 Sarıcı tamsayı ve mantıksal işlemlerde etiketi taşır.
 Etiketli değer doğrudan dal koşulu, dizi indisi veya kaydırma miktarı
 olamaz. Bölme ve kalan yasaktır. Normal değeri açıkça `ifşa` ile al.
+Etiketli değer düz tipli bir yere kendiliğinden geçmez: işlev ve kapanış
+argümanı, metot alıcısı, dizi boyutu ve vektör şeridi de buna girer.
 Bu kurallar kaynak düzeyinde denetlenir.
 
 <!-- kos cikis=0 -->
@@ -958,7 +974,8 @@ işlev main() -> tam32 {
 
 Niteleyici işlevin en kötü durum maliyetinin hesaplanmasını
 ister. Dinamik tahsis, döngü, özyineleme ve sıradan işlev çağrısı
-reddedilir. İç assembly için çevrim maliyeti gerekir. Hesap hedefe
+reddedilir. Yerel bir adla çağrılan işlev, metin karşılaştırması ve
+değeri tahsis isteyen `sabit` de reddedilir. İç assembly için çevrim maliyeti gerekir. Hesap hedefe
 bağlıdır. Bir işlemcide geçen duvar saatini belirtmez.
 
 <!-- kos cikis=0 -->

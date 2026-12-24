@@ -169,18 +169,18 @@ ihlal	N bos ref	T001
 ihlal	N sifir ref	T001
 ihlal	N esles eksik	M001
 ihlal	D dizi sonra	L002
-ihlal	D dizi kapanis degisken	G005
+ihlal	D dizi kapanis degisken	G005,L002
 ihlal	D yapi sonra	L002
-ihlal	D takma ad	ACIK
+ihlal	D takma ad	L002
 ihlal	D iki gorev	L002
 ihlal	D ref	DRF008
-ihlal	D ref yapi	ACIK
-ihlal	D ref dizi	ACIK
-ihlal	D ref kapanis	ACIK
+ihlal	D ref yapi	DRF008
+ihlal	D ref dizi	DRF008
+ihlal	D ref kapanis	DRF008
 ihlal	D kanal sonra	L002
-ihlal	D kanal takma ad	ACIK
-ihlal	D kanal yapi	ACIK
-ihlal	D kanal ref	ACIK
+ihlal	D kanal takma ad	L002
+ihlal	D kanal yapi	L002
+ihlal	D kanal ref	DRF008
 ihlal	D gorev iki birlestir	L002
 ihlal	D gorev sizinti	L001
 ihlal	D kuresel	E010

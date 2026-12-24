@@ -15703,7 +15703,7 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "DRF005") { ver "dondur bir &degisken T ister"; }
     eğer metin_esit(k, "DRF006") { ver "kanal_olustur tamsayi kapasite ve baglamdan eleman tipi ister"; }
     eğer metin_esit(k, "DRF007") { ver "kanal ucunun yonu uymuyor"; }
-    eğer metin_esit(k, "DRF008") { ver "gorev kapanisi referans yakalayamaz (degeri tasi ya da kanal kullan)"; }
+    eğer metin_esit(k, "DRF008") { ver "gorev kapanisi ve kanal ogesi basvuru tasiyamaz (degeri tasi ya da kanal kullan)"; }
     eğer metin_esit(k, "E001") { ver "olarak ile tekkez<T> hedeflenemez (Linear Types kuralı)"; }
     eğer metin_esit(k, "E002") { ver "olarak: kaynak ve hedef sayisal/karakter olmali"; }
     eğer metin_esit(k, "E003") { ver "olarak ile tekkez<T> kaynaktan extract edilemez (kullan(...) gerekir)"; }
@@ -15719,7 +15719,7 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "G005") { ver "isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi bolgeyi asabilir): skaler yakalayin, degeri parametre olarak gecirin ya da V2'yi bekleyin"; }
     eğer metin_esit(k, "G006") { ver "yerelin adresi kapsamindan kacamaz (degeri kopyala)"; }
     eğer metin_esit(k, "L001") { ver "lineer deger tuketilmedi (kapsam sonunda sizar) ya da kapatilmamis metin"; }
-    eğer metin_esit(k, "L002") { ver "lineer deger iki kez tuketildi (tasima sonrasi erisim) ya da kapatilmamis raw metin"; }
+    eğer metin_esit(k, "L002") { ver "tasima sonrasi erisim: deger tuketildi ya da kullandigi dizi suren bir goreve/kanala verildi (ya da kapatilmamis raw metin)"; }
     eğer metin_esit(k, "L004") { ver "lineer degerin referansi alinamaz"; }
     eğer metin_esit(k, "L005") { ver "lineer tuketim dallar arasinda tutarsiz ya da beklenmeyen karakter"; }
     eğer metin_esit(k, "L007") { ver "operand lineer tipte olmali"; }
@@ -19807,6 +19807,10 @@ işlev tam_ifade_oz_ic(p: &değişken Ayr, v: tam32) -> metin {
         }
         değişken im: metin = tam_islev(p, v);
         eğer metin_baslar(im, "?") == yanlış { ver im; }
+        eğer dizi_boyut(p.sab_ad) > 0 {
+            değişken sdn: tam32 = sabit_dugumu(p, v);
+            eğer sdn >= 0 { eğer annot_node(p, sdn) >= 0 { ver tam_tip(p, annot_node(p, sdn)); } }
+        }
     }
     eğer k == TK_LAMBDA { ver tam_islev(p, v); }
     eğer k == TK_ERISIM {

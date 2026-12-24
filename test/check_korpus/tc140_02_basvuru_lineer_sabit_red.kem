@@ -1,0 +1,48 @@
+// Başvurulu alıcı, başvuru kaçışı, tüketilmiş ve atılan lineer değer, sabit ve küresel başlangıcı.
+yapı S { a: tam64; b: tam64; }
+işlev oku(s: &S) -> tam64 { ver s.a; }
+uygula S {
+    işlev r1(&kendin) -> S { ver kendin; }                              // T020: başvuru, değer değil
+    işlev r2(&kendin) -> tam64 { ver oku(&kendin); }                    // T001: `&&S`
+    işlev r3(&değişken kendin) { değişken c = kendin; c = S { a: 1, b: 1 }; }   // T001
+    işlev d1(&değişken kendin) -> tam64 { kendin.a = 9; ver kendin.a; }
+}
+sabit Q: S = S { a: 3, b: 4 };
+işlev r4() -> tam64 { ver Q.d1(); }                                     // T022
+işlev ayni(p: &tam32) -> &tam32 { ver p; }
+işlev g1() -> &tam32 { değişken n = 5; ver dondur(&değişken n); }       // G006
+işlev g2() -> &S { ver &S { a: 1, b: 2 }; }                             // G006
+işlev g3() -> &tam32 { ver ayni(&42); }                                 // G006
+işlev g4() -> &tam32 { değişken n = 5; değişken t: tekkez<&tam32> = tekkez_olustur(&n); ver kullan(t); }   // G006
+işlev g5() -> &tam32 { değişken n = 5; değişken fs: Dizi<işlev() -> &tam32> = [|| &n]; ver fs[0](); }   // G006
+işlev uygula1(f: işlev(&tam32) -> tam32) -> tam32 { değişken n = 5; ver f(&n); }
+işlev g6() -> tam32 { değişken d: Dizi<&tam32> = []; uygula1(|p: &tam32| { dizi_ekle(d, p); ver 0; }); ver *d[0]; }   // G006
+işlev g7() -> tam32 { değişken d: Dizi<tam32> = []; ver uygula1(|p: &tam32| { dizi_ekle(d, *p); ver 0; }); }   // serbest
+yapı tekkez B { n: tam32; }
+işlev yap(n: tam32) -> B { ver B { n: n }; }
+işlev ye(b: B) -> tam32 { değişken n = b.n; imha(b); ver n; }
+uygula B {
+    işlev oku(&kendin) -> tam32 { ver kendin.n; }
+    işlev l0(&kendin) { imha(kendin); }                                 // L007: ödünç
+}
+işlev l1() -> tam32 { değişken b = yap(1); ye(b); ver b.n; }            // L002
+işlev l2() { değişken b = yap(1); ye(b); b.n = 3; }                     // L002
+işlev l3() -> tam32 { değişken b = yap(1); ye(b); ver b.oku(); }        // L002
+işlev l4() { değişken y: yetki<Bellek> = yetki_olustur(3, 3); geri_al(y); değişken z = delege(y, 1); geri_al(z); }   // CP005
+işlev l5() -> tam32 { ver yap(1).n; }                                   // L001
+işlev l6() -> tam32 { ver yap(1).oku(); }                               // L001
+işlev l7() { B { n: 3 }; }                                              // L001
+işlev tek() -> tekkez<tam32> { ver tekkez_olustur(1); }
+işlev l8() -> mantıksal { ver tek() == tek(); }                         // L001 x2
+sabit S1: tam32 = ye(yap(1));                                           // E012 x2
+sabit S2: tam32 = S3 + 1;                                               // E012
+sabit S3: tam32 = S2;                                                   // E012
+sabit S4: işlev() -> tam32 = || ye(yap(1));                             // serbest
+sabit S5: seçimlik<Dizi<tam32>> = değer([1, 2]);                        // serbest
+küresel değişken k1: tam32 = 1.5;                                       // T001
+küresel değişken k2: tam8 = 300;                                        // T043
+küresel değişken k3: mantıksal = 5;                                     // T001
+küresel değişken k4: kesirli64 = 2;                                     // T001
+küresel değişken k5: *tam32 = 0;                                        // T001
+küresel değişken k6: *tam32 = boş;                                      // serbest
+işlev main() -> tam32 { ver 42; }

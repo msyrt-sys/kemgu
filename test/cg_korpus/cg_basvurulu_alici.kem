@@ -1,0 +1,32 @@
+// `&kendin` / `&değişken kendin` gövdesinde `kendin`, `s: &S` gibi başvurudur: `*kendin` kopyadır, yardımcıya olduğu gibi geçer,
+// `&S` olarak dönebilir; generic yapıda da.
+yapı S { a: tam64; b: tam64; }
+işlev oku(s: &S) -> tam64 { ver s.a; }
+işlev art(s: &değişken S) { s.a = s.a + 1; }
+uygula S {
+    işlev al(&kendin) -> tam64 { ver oku(kendin); }
+    işlev kopya(&kendin) -> S { ver *kendin; }
+    işlev eski(&değişken kendin) -> tam64 { değişken e = *kendin; kendin.a = 1; ver e.a; }
+    işlev kendi(&kendin) -> &S { ver kendin; }
+    işlev arttir(&değişken kendin) { art(kendin); }
+    işlev zincir(&değişken kendin) -> tam64 { kendin.arttir(); ver kendin.al() + kendin.b; }
+}
+yapı K<T> { v: T; }
+işlev kv<T>(k: &K<T>) -> T { ver k.v; }
+uygula<T> K<T> { işlev al(&kendin) -> T { ver kv(kendin); } işlev kopya(&kendin) -> K<T> { ver *kendin; } }
+işlev main() -> tam32 {
+    değişken s = S { a: 8589934592, b: 5 };
+    eğer s.al() != 8589934592 { ver 1; }
+    değişken k = s.kopya();
+    eğer s.eski() != 8589934592 { ver 2; }
+    eğer (s.a != 1) veya (k.a != 8589934592) { ver 3; }
+    değişken r = s.kendi();
+    s.a = 7;
+    eğer r.a != 7 { ver 4; }
+    eğer s.zincir() != 13 { ver 5; }
+    değişken g: K<tam64> = K { v: 8589934592 };
+    değişken h = g.kopya();
+    g.v = 1;
+    eğer (h.v != 8589934592) veya (g.al() != 1) { ver 6; }
+    ver 42;
+}
