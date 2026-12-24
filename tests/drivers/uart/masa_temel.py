@@ -69,10 +69,12 @@ def temel(s, oku, ilk, kapanis):
     print('Dosyalar OK')
     yazi_denetle(v, 168, 132, 'resim.png')
     fare(s, 180, 140)
-    for _ in range(2):
-        fare(s, 180, 140, 1)
-        fare(s, 180, 140, 0)
+    # Uzun oturumda ana makinenin zamanlaması iki tık arasını uzatabilir.
+    # Liste satırını fareyle seç, süre sınırı olmayan Enter ile aç.
+    fare(s, 180, 140, 1)
+    fare(s, 180, 140, 0)
     fare(s, 0, 0)
+    tus(s, 28)
     v = oku()
     yazi_denetle(v, 104, 84, 'Görüntüleyici', ODAK)
     resim_denetle(v, 'x86_64')

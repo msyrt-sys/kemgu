@@ -33,3 +33,41 @@ gönderici 16 çiftte bir iki halka için yer denetler. İlk ölçümde en fazla
 0/0 eksik. Fazladan tek 64 tuşluk rapor reddedildi, sonraki iki çift
 işlendi. Bu akış denetimli bir hız ölçümüdür. Ana makine konuk vCPU'sunu
 uzun süre çalıştırmadığında serbest gönderimde kayıpsızlık sağlanamadı.
+
+## C · x86 TCG · 1024×768 · PID 1
+
+İlk 356 turdan sonra 357. turda Dosyalar görünürken Görüntüleyici
+başlığı beklenen karmayı vermedi. İki tık arasında en çok 40 konuk
+vuruşu kabul ediliyor. Bu fark ölçülmediği için gecikme olası neden.
+Uzun koşuda listeyi fareyle seçip Enter ile açıyoruz. Kabul89'daki
+çift tıklama ayrı kaldı. Başarısız koşu aşağıdaki sürelerin dışında.
+
+| Koşu | Saniye | Tur | Canlı çekirdek, bayt | Kullanıcı, bayt | Boş çerçeve | Açık FD | Son fare karesi p50 / p95 / en kötü, TSC |
+|---|---:|---:|---|---:|---:|---:|---|
+| H6 | 3602,610 | 1286 | 7834720–8359392 | 1805168 | 90515 | 0 | 438044,5 / 706869 / 7323138 |
+| H6 ve 87 | 3603,372 | 1326 | 7834720–8359392 | 1805168 | 90515 | 0 | 432369,5 / 678742 / 7947081 |
+
+Her iki koşuda da çekirdek üst sınırı 14.480.336, ikinci turdan sonra
+kullanıcı üst sınırı 2.032.528 bayt. Kapanışta fiziksel harita ilk
+haritaya eşit, boş çerçeve 94.109, canlı kullanıcı baytı sıfır.
+İkinci koşuda her dakika TCP yuvası ve soket sıfır. Sızıntı gözlenmedi.
+Dalga 87 ilk saati ısınma sayıyor. 60 örneğin sonucu KISA, uzun dönem
+eğilimi değerlendirmek için yetersiz. Yerel z89e7c020ffc8d5.jsonl SHA-256
+57e9b4c11330594b481b88166815533a63b70bf7e53586fec64bc760bd5af58e.
+
+`make -j1 masa89_1s` bir saat, `make -j1 masa89_8s` sekiz saat.
+İkincisi dayanıklılık sınıfında. Her turda H6 TUR ve H6 KARE,
+her dakika build/kabul89 altında yeni koşuya ait aynı JSONL dosyasına
+bir örnek yazılır. Yeniden başlatma yeni bir dosya açar.
+`python3 -B tools/yuk/kabul_egilim.py DOSYA --dakika 480` kararı yineler.
+
+### Fiziksel seri konsol için hazırlık
+
+Fiziksel koşu yapılmadı. Etkin 1024×768 masaüstünde seri tur için
+`python3 -B tools/g6/masaustu_oyna.py --baglanti "$SERI" --gunluk build/h6.seri`.
+Beklenen seri sıra `H6`, `MASA KAYIT ACIK`, olay başına `MASA KUYRUK`
+ve `MASA ISLENDI`, adım başına dört `EKRAN OZET`, `MASA KAYIT KAPALI`.
+Seri tur G6'nın mevcut on adımını kullanır. QMP bellek ve kare tablosu
+yalnız QEMU'da okunur. Sekiz saatlik seri yük için Dalga 87 kabul
+belgesindeki hazır ortamla
+`python3 -B tools/kosucu/kabul87_kos.py --dakika 480 --seri "$SERI" --ssh "$SSH_KOMUTU" --indir "$HTTPS_KOMUTU"`.

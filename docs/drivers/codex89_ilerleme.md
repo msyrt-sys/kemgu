@@ -33,3 +33,17 @@ yasak toplu hedefleri çalıştırmadan rc 77 döndürür. Tam takım yok.
   boyut, Alt+Tab odak, Tab seçim, Enter ve Alt+F4 kapama yolları eklendi.
   Altı uygulamanın bütün denetimlerinde iki yolun eşliği kanıtlanmadı.
 - make test_secili TABAN=codex/dalga86 tam takım seçti ve engellendi.
+
+## C · H6 · 23.44–01.52
+
+- H6_KARE=1 SURE_DK=60 make -j1 calistir_x86_masaustu_temel, rc 0.
+  İlk deneme 357. turda Görüntüleyici başlığında durdu. Sonraki koşu
+  bağımsız olarak 1.286 tam tur. Bitişte 94.109 boş çerçeve ve kullanıcı
+  yığını 0. Uygulama açılışlarında ve kapanışlarında piksel denetimi açık.
+- İkinci tam saat, masa89_1s ile aynı dalga76.py --kip temel,
+  H6_KAYIT=1 H6_KARE=1 SURE_DK=60. 1.326 tur, rc 0. Koşu başında
+  yayımlanmamış olan Dalga 87 araçlarını 1d89feaa nesnesinden build
+  altına okudum. Sonrasında origin/codex/dalga87 b8e975b3 içindeki
+  kabul_turu.py ve kabul_egilim.py ile cmp bayt bayt aynı. Tekrar
+  değerlendirme KISA. make test_secili TABAN=codex/dalga86 tam takım
+  seçti, engellendi. [Ölçümler ve kullanım](codex89_bulgular.md).

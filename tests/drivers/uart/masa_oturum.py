@@ -1,8 +1,13 @@
 """H6 aynı masaüstü sürecinde altı uygulama ve kaynak eğrisi."""
 from hashlib import sha256
-from time import monotonic
+from time import monotonic, time
+from pathlib import Path
+import json
+import os
+import secrets
 from typing import NamedTuple
 import re
+import struct
 
 from dalga42_saglam_kahin import bolge_kullanimi
 from masa_dayanim import durgun, canli, masa_adresi
@@ -62,18 +67,50 @@ def denetle(o, ilk, ikinci):
         assert o.kullanici_ust == ikinci.kullanici_ust, (ikinci, o)
 
 
+def kare_oku(m, elf):
+    # Turdaki son fare karesi. Ölçekleme sunumun içindedir.
+    def oku(tablo, etkin):
+        fark = masa_adresi(tablo, etkin)
+        p, = struct.unpack('<Q', m.oku(elf['masa_kare_profili']+fark, 8))
+        assert p
+        sira, girdi, duzen, ciz, sun, olcek = struct.unpack('<6Q', m.oku(p+fark, 48))
+        dilim, = struct.unpack_from('<Q', tablo, etkin[0]+184)
+        assert min(girdi, duzen, ciz, sun) > 0 and olcek <= sun
+        return sira, girdi+duzen+ciz+sun, dilim
+    return durgun(m, oku)
+
+
 def oturum_olc(s, oku, m, elf, govde, dakika):
     if dakika < 0:
         raise ValueError('SURE_DK negatif olamaz')
     yanit(s, 'masa kayit ac', b'MASA KAYIT ACIK')
+    kayit = []
+    yol = None
+    if os.environ.get('H6_KAYIT') == '1':
+        from kabul_turu import komut, ornek
+        from kabul_egilim import karar, sureklilik
+        if dakika < 1 or 'masa_kare_profili' not in elf:
+            raise ValueError('H6_KAYIT için dakika ve kare profili gerekli')
+        kimlik = 'z89'+secrets.token_hex(6)
+        yol = Path('build/kabul89')/(kimlik+'.jsonl')
+        yol.parent.mkdir(exist_ok=True)
+        yol.touch(exist_ok=False)
+        print('BAŞTAN başlıyor, önceki kayıtlar korunuyor', yol, flush=True)
+        komut(s, 'yaz /ram/'+kimlik+' '+kimlik)
     bas = monotonic()
     tur = 0
     ikinci = None
     hedef = sha256(govde).hexdigest()
     print('H6 SÜTUN tur saniye', *Olcum._fields, 'gövde_sha256 tam_sha256', flush=True)
     egri = Egri(s, m, elf)
+    once = 0
+    if 'masa_kare_profili' in elf:
+        from bekle import vcpu_saati
+        cpu = vcpu_saati(m.q)
+        print('H6 KARE SÜTUN tur sıra tsc dilim vcpu_sn', flush=True)
     # Pencere yuvaları ilk turda doluyor. H6 ilk turu da denetler.
-    while tur < 1+4*egri.n or monotonic()-bas < dakika*60:
+    while (tur < 1+4*egri.n or monotonic()-bas < dakika*60 or
+           (yol and len(kayit) < dakika)):
         tur += 1
         temel(s, oku, govde, lambda ad: egri.kaydet(ad, tur-1))
         v = oku()
@@ -81,11 +118,35 @@ def oturum_olc(s, oku, m, elf, govde, dakika):
         assert ozet == hedef and v.startswith(govde), (tur, ozet, hedef)
         o = ornekle(s, m, elf)
         print('H6 TUR', tur, round(monotonic()-bas, 3), *o, ozet, sha256(v).hexdigest(), flush=True)
+        if 'masa_kare_profili' in elf:
+            sira, tsc, dilim = kare_oku(m, elf)
+            assert sira > once, (sira, once)
+            once = sira
+            print('H6 KARE', tur, sira, tsc, dilim, cpu(), flush=True)
         if tur == 1:
             ilk = o
         elif tur == 2:
             ikinci = o
         denetle(o, ilk, ikinci)
+        # Her tur H6 TUR/KARE, her dakika Dalga 87'nin gerçek seri sayaçları.
+        # Bir dakika kaçarsa sureklilik eksikliği yakalar, ara değer uydurulmaz.
+        if yol and len(kayit) < dakika and monotonic()-bas >= 60*(len(kayit)+1):
+            satir = ornek(s, kimlik, len(kayit)+1)
+            assert (o.pid, o.bos, o.fd) == (satir['pid'], satir['bos_cerceve'], satir['acik_fd'])
+            satir.update(gecen_sn=round(monotonic()-bas, 3), zaman=time(),
+                         masa_tur=tur, kullanici_heap=o.kullanici, kare_tsc=tsc, kare_sira=sira)
+            sureklilik(kayit[-1] if kayit else None, satir)
+            kayit.append(satir)
+            with yol.open('a', encoding='utf-8') as f:
+                print(json.dumps(satir, ensure_ascii=False), file=f, flush=True)
+                os.fsync(f.fileno())
+            print('H6 ÖRNEK', satir, flush=True)
+    if yol:
+        komut(s, 'sil /ram/'+kimlik)
+        sonuc = karar(kayit, dakika)
+        print('H6 KARAR', json.dumps(sonuc, ensure_ascii=False), flush=True)
+        if sonuc['durum'] == 'KIRMIZI':
+            raise ValueError('Masaüstü kaynak eğilimi kırmızı')
     egri.bitir(('Görüntüleyici', 'Dosyalar', 'Düzenle', 'Ayarlar', 'Görev', 'Terminal'))
 
 
