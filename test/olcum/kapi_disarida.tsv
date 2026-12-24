@@ -103,3 +103,4 @@ calistir_userspace_shm_test_arm	calistir_os_kernels eski bağımsız açılış 
 calistir_userspace_tcp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_tcp_arm.c). H5 sürücü imajının dışında.
 calistir_userspace_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_arm.c). H5 sürücü imajının dışında.
 calistir_userspace_tftp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_tftp_arm.c). H5 sürücü imajının dışında.
+calistir_kabul_10dk	Dalga 87 gerçek 10 dakika. Yalnız seçici, kök takımda beş saniyenin altındaki yapay kayıt kapısı var.

@@ -6,6 +6,11 @@ import sys
 
 
 def derle(w, derleyici):
+    return pi_derle(w, derleyici, deney=False)
+
+
+def pi_derle(w, derleyici, *, deney):
+    from rpi_kuyruk_derle import kuyruk_derle
     kaynak = w / 'pi.kem'
     kaynak.write_text('\n'.join(Path(ad).read_text(encoding='utf-8') for ad in [
         'runtime/kem_heap.kem', 'runtime/kem_dtb.kem', 'runtime/mimari/arm64/kem_kesif.kem',
@@ -32,8 +37,9 @@ def derle(w, derleyici):
     (w/'font.S').write_text('.section .rodata\n.global pi_font\npi_font: .incbin "font.bin"\n', encoding='ascii')
     subprocess.run([*cc, 'font.S', '-o', 'font.o'], cwd=w, check=True)
     subprocess.run([*cc, 'boot/rpi/basla.S', '-o', w/'basla.o'], check=True)
+    kuyruk_derle(w, cc, deney=deney)
     subprocess.run(['ld.lld', '-m', 'aarch64linux', '--gc-sections', '-T',
-                    'boot/rpi/bare-metal-aarch64-rpi.ld', w/'basla.o', w/'font.o', w/'pi.o',
+                    'boot/rpi/bare-metal-aarch64-rpi.ld', w/'basla.o', w/'font.o', w/'pi.o', w/'kuyruk.o',
                     '-o', w/'pi.elf'], check=True)
     subprocess.run(['llvm-objcopy', '-O', 'binary', w/'pi.elf', w/'kernel8.img'], check=True)
     return w/'kernel8.img'

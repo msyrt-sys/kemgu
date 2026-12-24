@@ -16,6 +16,7 @@ class Depo:
         self.p = p
         self.n = p.stat().st_size
         self.iz = []
+        self.araliklar = []
         self.dur = -1
         self.al, self.bildir = al, bildir
         self.devam = Event()
@@ -52,6 +53,8 @@ class Depo:
                     assert len(yanit) == n
                 else:
                     assert istek in (1, 3), istek
+                    if istek == 1:
+                        self.araliklar.append((ofs//512, (ofs+n)//512-1))
                     self.iz.append(ofs//512 if istek == 1 else -1)
                     if len(self.iz) == self.dur:
                         # Zaman damgasını yanıtı bekletmeden hemen önce gönder.
