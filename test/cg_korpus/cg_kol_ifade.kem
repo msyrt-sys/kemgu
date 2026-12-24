@@ -1,0 +1,16 @@
+// `desen => ifade;` kolu tek deyimlik bloktur: çağrı gerçekten yapılır, doğrusal değer gerçekten tüketilir.
+yapı Sayac { n: tam64; }
+işlev art(s: &değişken Sayac, k: tam64) { s.n = s.n + k; }
+işlev tuket(b: tekkez<tam32>, s: &değişken Sayac) -> tam32 { s.n = s.n + 100; ver kullan(b); }
+işlev main() -> tam32 {
+    değişken s: Sayac = Sayac { n: 0 };
+    için i: [1, 2, 3, 4] {
+        eşleş i { 1 => art(&değişken s, 8589934592); 3 => { art(&değişken s, 7); } _ => art(&değişken s, 1); }
+    }
+    değişken b = tekkez_olustur(7);
+    değişken o: seçimlik<tam32> = değer(1);
+    eşleş o { değer(_) => tuket(b, &değişken s); hiç => imha(b); }
+    eşleş o { değer(_) => { } hiç => art(&değişken s, 1000); }
+    eğer s.n != 8589934592 + 109 { ver 1; }
+    ver 42;
+}

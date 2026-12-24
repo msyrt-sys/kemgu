@@ -64,11 +64,17 @@
  * deterministik toplu serbest = F4.4). Codegen DEĞİŞMEZ → IR/FIXPOINT
  * byte-identik. F4.0 allokatörü kdl_runtime.o içine GÖMÜLÜR (dosya sonundaki
  * `#include "kdl_bolge.c"`) → harness link satırları DEĞİŞMEZ. */
+#ifdef KDL_SAYAC_IP
+#  define KDL_IP _Thread_local   /* her görevin kendi kopyası */
+KdlBolge *kdl_global_bolge_al(void) { return kdl_ip_genel_bolge(); }
+#else
+#  define KDL_IP
 static KdlBolge *kdl_global_bolge = NULL;
 KdlBolge *kdl_global_bolge_al(void) {
     if (!kdl_global_bolge) kdl_global_bolge = kdl_bolge_olustur();
     return kdl_global_bolge;
 }
+#endif
 /* Sızan tahsis kısayolu (global bölgeden n bayt). */
 static void *kdl_sizan_al(uint64_t n) {
     return kdl_bolge_ayir(kdl_global_bolge_al(), n);
@@ -647,7 +653,7 @@ static int kdl_soket_zaman_uygula(void *p, int32_t ms) {
 /* [D-470] Son `al` cagrisi ZAMAN ASIMI yuzunden mi basarisiz oldu?
  * Ayri bir yuklem, cunku `sonuc<metin, metin>` sarmalayicisinin DOGRU HATA
  * MESAJINI uretebilmesi icin sebebi bilmesi gerekiyor. */
-static int kdl_soket_zaman_asti_bayrak = 0;
+static KDL_IP int kdl_soket_zaman_asti_bayrak = 0;
 
 int32_t kdl_soket_zaman_asti(void) { return kdl_soket_zaman_asti_bayrak; }
 
@@ -1944,14 +1950,21 @@ void *kdl_dosya_ac(const char *yol, const char *mod) {
 /* Dosyadan satir oku — heap'te metin doner (null = EOF) */
 const char *kdl_dosya_satir_oku(void *f) {
     if (!f) return NULL;
-    char *buf = (char *)malloc(4096);
+    size_t kap = 4096, n = 0;   /* uzun satır bölünmez */
+    char *buf = (char *)malloc(kap);
     if (!buf) return NULL;
-    if (!fgets(buf, 4096, (FILE *)f)) {
+    while (fgets(buf + n, (int)(kap - n), (FILE *)f)) {
+        n += strlen(buf + n);
+        if (n + 1 < kap || buf[n-1] == '\n' || kap > INT32_MAX / 2) break;
+        char *y = (char *)realloc(buf, kap *= 2);
+        if (!y) { free(buf); return NULL; }
+        buf = y;
+    }
+    if (n == 0) {
         free(buf);
         return NULL;
     }
     /* Satir sonu '\n' kaldir */
-    size_t n = strlen(buf);
     if (n > 0 && buf[n-1] == '\n') buf[n-1] = '\0';
     if (n > 1 && buf[n-2] == '\r') buf[n-2] = '\0';
     return buf;
@@ -2266,100 +2279,93 @@ const char *kdl_dosya_dizin_listele(const char *yol) {
 /* V2-F4.1: kdl_bolge_metin_birlestir(KdlArena*) SİLİNDİ — ölü KdlArena
  * kümesinin parçasıydı (sıfır çağıran; codegen kullanmıyor). */
 
-/* === CLI args (OTP CLI demo icin) ===
- *
- * Windows: GetCommandLineA() parse edilir (basit, quoted token destekli).
- * POSIX: /proc/self/cmdline okunup NULL-separated arglara bolunur.
- * Sonuc: kdl_args (char **) ve kdl_arg_sayisi global'leri.
- *
- * Lazy init — ilk arg_sayi() veya arg_al() cagrisinda doldurulur. */
+/* === Komut satırı argümanları ===
+ * Windows: GetCommandLineW UTF-8'e çevrilip boşluk/tırnağa göre bölünür. POSIX: /proc/self/cmdline.
+ * İlk soruda okunur; boy ve sayı sınırı yoktur (4095 bayt/127 parça sınırı fazlasını SESSİZCE atıyordu, C90-002). */
+typedef struct { char **v; int32_t n; } KdlArgler;
 
-static char **kdl_args = NULL;
-static int32_t kdl_arg_sayisi = 0;
-static int kdl_args_baslatildi = 0;
-
+static char *kdl_komut_satiri(size_t *boy) {
 #ifdef _WIN32
-static void kdl_args_init_win(void) {
-    /* [D-815] GetCommandLineA ANSI kod sayfasina duser -> UTF-8 yol (kütüphane/)
-     * bozulur ve kdl_fopen_utf8 dosyayi acamaz: `codegen --arayuz kütüphane/dizi.kem`
-     * Windows CI'da yalniz baslik basti (bos kaynak, cikis 0 = SESSIZ). Komut satiri
-     * GENIS alinip UTF-8'e cevrilir; ayiricilar (bosluk, tirnak) ASCII oldugu icin
-     * asagidaki ayristirici degismez. Donusum basarisizsa (tampon tasmasi) eski yola dus. */
-    static char buf[8192];
-    size_t cmdlen = 0;
-    LPWSTR wcmd = GetCommandLineW();
-    int n8 = wcmd ? WideCharToMultiByte(CP_UTF8, 0, wcmd, -1, buf, (int)sizeof(buf), NULL, NULL) : 0;
-    if (n8 > 0) {
-        cmdlen = (size_t)n8 - 1;
-    } else {
-        LPSTR cmd = GetCommandLineA();
-        if (!cmd) return;
-        cmdlen = strlen(cmd);
-        if (cmdlen >= sizeof(buf)) cmdlen = sizeof(buf) - 1;
-        memcpy(buf, cmd, cmdlen);
-    }
-    buf[cmdlen] = '\0';
-
-    static char *parts[128];
-    int32_t n = 0;
-    char *p = buf;
-    while (*p && n < 127) {
-        while (*p == ' ' || *p == '\t') p++;
-        if (!*p) break;
-        if (*p == '"') {
-            /* Quoted: ilerle, " bul */
-            p++;
-            parts[n++] = p;
-            while (*p && *p != '"') p++;
-            if (*p == '"') *p++ = '\0';
-        } else {
-            parts[n++] = p;
-            while (*p && *p != ' ' && *p != '\t') p++;
-            if (*p) *p++ = '\0';
-        }
-    }
-    kdl_args = parts;
-    kdl_arg_sayisi = n;
-}
-#endif
-
-static void kdl_args_baslat(void) {
-    if (kdl_args_baslatildi) return;
-    kdl_args_baslatildi = 1;
-#ifdef _WIN32
-    kdl_args_init_win();
+    LPWSTR w = GetCommandLineW();   /* [D-815] ANSI kod sayfası UTF-8 yolu bozar */
+    int n = w ? WideCharToMultiByte(CP_UTF8, 0, w, -1, NULL, 0, NULL, NULL) : 0;
+    char *t = n > 0 ? (char *)malloc((size_t)n) : NULL;
+    if (!t || WideCharToMultiByte(CP_UTF8, 0, w, -1, t, n, NULL, NULL) != n) { free(t); return NULL; }
+    *boy = (size_t)n - 1;
+    return t;
 #else
-    /* POSIX: /proc/self/cmdline okuyalim */
     FILE *f = fopen("/proc/self/cmdline", "rb");
-    if (!f) return;
-    static char buf[4096];
-    size_t got = fread(buf, 1, sizeof(buf) - 1, f);
-    fclose(f);
-    if (got == 0) return;
-    buf[got] = '\0';
-
-    static char *parts[128];
-    int32_t n = 0;
-    size_t i = 0;
-    while (i < got && n < 127) {
-        parts[n++] = buf + i;
-        while (i < got && buf[i] != '\0') i++;
-        i++;  /* NULL atla */
+    if (!f) return NULL;
+    size_t kap = 4096, say = 0, k;
+    char *t = (char *)malloc(kap);
+    while (t && (k = fread(t + say, 1, kap - 1 - say, f)) > 0) {
+        say += k;
+        if (say < kap - 1) continue;
+        char *y = (char *)realloc(t, kap *= 2);
+        if (!y) free(t);
+        t = y;
     }
-    kdl_args = parts;
-    kdl_arg_sayisi = n;
+    fclose(f);
+    if (t) t[say] = '\0';
+    *boy = say;
+    return t;
 #endif
 }
 
-int32_t kdl_arg_sayi(void) {
-    kdl_args_baslat();
-    return kdl_arg_sayisi;
+/* t'yi yerinde böler; v NULL ise yalnız sayar (yazmaz). */
+static int32_t kdl_komut_bol(char *t, size_t boy, char **v) {
+    int32_t n = 0;
+#ifdef _WIN32
+    (void)boy;
+    for (char *p = t; ; ) {
+        while (*p == ' ' || *p == '\t') p++;
+        if (!*p) return n;
+        int tirnak = *p == '"';
+        if (tirnak) p++;
+        if (v) v[n] = p;
+        n++;
+        while (*p && (tirnak ? *p != '"' : (*p != ' ' && *p != '\t'))) p++;
+        if (*p) { if (v) *p = '\0'; p++; }
+    }
+#else
+    for (size_t i = 0; i < boy; i += strlen(t + i) + 1) {
+        if (v) v[n] = t + i;
+        n++;
+    }
+    return n;
+#endif
 }
+
+static const KdlArgler *kdl_args_al(void) {
+#ifdef KDL_SAYAC_IP
+    static _Atomic(KdlArgler *) hazir;
+#else
+    static KdlArgler *hazir;
+#endif
+    static const KdlArgler yok = { NULL, 0 };
+    KdlArgler *a = hazir;
+    if (a) return a;
+    size_t boy = 0;
+    char *t = kdl_komut_satiri(&boy);
+    a = t ? (KdlArgler *)malloc(sizeof *a) : NULL;
+    if (!a) { free(t); return &yok; }
+    a->n = kdl_komut_bol(t, boy, NULL);
+    a->v = (char **)malloc(((size_t)a->n + 1) * sizeof(char *));
+    if (!a->v) { free(t); free(a); return &yok; }
+    kdl_komut_bol(t, boy, a->v);
+#ifdef KDL_SAYAC_IP
+    KdlArgler *bos = NULL;   /* iki görev birden sorduysa ilk yayımlanan kalır */
+    if (!atomic_compare_exchange_strong(&hazir, &bos, a)) { free(t); free(a->v); free(a); return bos; }
+#else
+    hazir = a;
+#endif
+    return a;
+}
+
+int32_t kdl_arg_sayi(void) { return kdl_args_al()->n; }
 
 const char *kdl_arg_al(int32_t i) {
-    kdl_args_baslat();
-    if (i < 0 || i >= kdl_arg_sayisi || !kdl_args) return "";
-    return kdl_args[i];
+    const KdlArgler *a = kdl_args_al();
+    return i < 0 || i >= a->n ? "" : a->v[i];
 }
 
 /* === Binary dosya I/O (OTP CLI icin) === */
@@ -2397,7 +2403,7 @@ const char *kdl_dosya_oku_byte(const char *yol, int32_t *boyut_out) {
 /* === OTP yardimcilari (Linear Types Spec V1 ile entegre) === */
 
 /* Basit deterministic PRNG (xorshift64). TRNG sonra. Seed-able. */
-static uint64_t kdl_prng_state = 0x123456789abcdef0ULL;
+static KDL_SAYAC_T kdl_prng_state = 0x123456789abcdef0ULL;   /* bütün görevler tek diziyi paylaşır */
 
 void kdl_prng_seed(uint64_t s) {
     if (s == 0) s = 0x123456789abcdef0ULL;
@@ -2405,11 +2411,18 @@ void kdl_prng_seed(uint64_t s) {
 }
 
 uint64_t kdl_prng_next64(void) {
-    uint64_t x = kdl_prng_state;
-    x ^= x << 13;
-    x ^= x >> 7;
-    x ^= x << 17;
-    kdl_prng_state = x;
+    uint64_t e = kdl_prng_state, x;
+    do {
+        x = e;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+#if __STDC_HOSTED__ && !defined(__STDC_NO_ATOMICS__)
+    } while (!atomic_compare_exchange_weak(&kdl_prng_state, &e, x));
+#else
+        kdl_prng_state = x;
+    } while (0);
+#endif
     return x;
 }
 
@@ -2793,7 +2806,7 @@ void kdl_tahliye_isle(KdlTahliye *t) {
 
 /* [D-834] E4k-A2b tahliye eşiği (host). Taban 512 KB; test ve ölçüm için KEMGU_TAHLIYE_ESIK ortam
  * değişkeniyle (bayt, 0 = her turda tahliye) değiştirilebilir. Okuma bir kez yapılır. */
-static int64_t kdl_tahliye_esik_taban = -1;
+static KDL_IP int64_t kdl_tahliye_esik_taban = -1;
 uint64_t kdl_tahliye_esik_ilk(void) {
     if (kdl_tahliye_esik_taban < 0) {
         const char *e = getenv("KEMGU_TAHLIYE_ESIK");
@@ -2816,9 +2829,9 @@ uint64_t kdl_tahliye_esik_sonra(const KdlBolge *yeni) {
  * adresi]) yükseltme YOK — orası bir köktür ya da ölü bir çerçevedir (D-781); her yazımı yükseltmek
  * kabuğun yığın köklerine yazdığı değerleri küresel bölgede biriktirirdi.
  * Etkin döngü bölgesi her tur başında bildirilir (`kdl_tahliye_dongu_gir`; tek çekirdek — §9.6 A4). */
-static KdlBolge *kdl_tahliye_aktif_R = NULL;
-static uintptr_t kdl_tahliye_yigin_ust = 0;
-uint64_t kdl_tahliye_yukseltme_sayisi = 0;   /* teşhis/test */
+static KDL_IP KdlBolge *kdl_tahliye_aktif_R = NULL;   /* döngü kendi görevinindir */
+static KDL_IP uintptr_t kdl_tahliye_yigin_ust = 0;
+KDL_SAYAC_T kdl_tahliye_yukseltme_sayisi = 0;   /* teşhis/test */
 void kdl_tahliye_dongu_gir(KdlBolge *R, void *cerceve) {
     kdl_tahliye_aktif_R = R;
     kdl_tahliye_yigin_ust = (uintptr_t)cerceve;
@@ -2840,5 +2853,5 @@ KdlTahliye *kdl_tahliye_yukselt_basla(void *hedef, void *sp) {
 }
 void kdl_tahliye_yukselt_bitir(KdlTahliye *t) {
     kdl_tahliye_bitir(t);
-    kdl_tahliye_yukseltme_sayisi++;
+    KDL_SAYAC_ART(kdl_tahliye_yukseltme_sayisi);
 }

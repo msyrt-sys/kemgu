@@ -1688,8 +1688,18 @@ işlev parse_hata_konum(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) 
 işlev parse_hata_kaydet(p: &değişken Ayr, kod: metin) -> tam32 {
     ver ph_ekle(p, kod, sim_sat(p), sim_sut(p));
 }
+// Ad yerine ayrılmış sözcük (`işlev uygula(`, `değişken görev =`): sözcük ad sayılıp devam edilir, tek tanı çıkar (C90-001).
+işlev sozcuk_ad_yerine_mi(p: &değişken Ayr, yalniz_cagri: mantıksal) -> mantıksal {
+    eğer metin_esit(anahtar_tip(sim_lex(p)), "TANIMLAYICI") { ver yanlış; }
+    değişken s: metin = tip_i(p, p.imlec + 1);
+    eğer metin_esit(s, "SOL_PAREN") { ver doğru; }
+    ver (yalniz_cagri == yanlış) ve (metin_esit(s, "IKI_NOKTA") veya metin_esit(s, "ESIT"));
+}
 işlev bekle_k(p: &değişken Ayr, t: metin, kod: metin) -> tam32 {
     eğer sim_mi(p, t) { ilerle(p); ver 1; }
+    eğer metin_esit(t, "TANIMLAYICI") ve (sim_mi(p, "DOSYA_SONU") == yanlış) {
+        eğer sozcuk_ad_yerine_mi(p, yanlış) { ph_ekle(p, "P046", sim_sat(p), sim_sut(p)); ilerle(p); ver 1; }
+    }
     ph_ekle(p, kod, sim_sat(p), sim_sut(p));
     ver 0;
 }
@@ -1990,8 +2000,11 @@ işlev parse_parametre(p: &değişken Ayr) -> tam32 {
     // ureterek cascade'i ayristiriyordu (olculdu: `işlev main -> tam32` icin
     // C uc tani, self BES; ayrica sonraki taninin SUTUNU kayiyordu).
     eğer sim_mi(p, "TANIMLAYICI") == yanlış {
-        parse_hata_kaydet(p, "P012");
-        ver dugum0(p, "HATA", "", s, u);
+        eğer sim_mi(p, "DOSYA_SONU") veya (metin_esit(tip_i(p, p.imlec + 1), "IKI_NOKTA") == yanlış) veya metin_esit(anahtar_tip(ad), "TANIMLAYICI") {
+            parse_hata_kaydet(p, "P012");
+            ver dugum0(p, "HATA", "", s, u);
+        }
+        parse_hata_kaydet(p, "P046");
     }
     ilerle(p);   // tanimlayici tuket (C: parser_ilerle)
     bekle_k(p, "IKI_NOKTA", "P013");   // [D-650] C parser.c:273
@@ -2173,6 +2186,12 @@ işlev parse_birincil(p: &değişken Ayr) -> tam32 {
         değişken ic: tam32 = parse_ifade(p);
         bekle_k(p, "SAG_PAREN", "P110");   // [D-801] C ifade.c:361
         ver ic;
+    }
+    eğer (sim_mi(p, "DOSYA_SONU") == yanlış) ve sozcuk_ad_yerine_mi(p, doğru) {   // `uygula(5)`
+        parse_hata_kaydet(p, "P046");
+        değişken sad: metin = sim_lex(p);
+        ilerle(p);
+        ver dugum0(p, "TANIMLAYICI", sad, s, u);
     }
     // P1 dışı: hata düğümü. [D-650] C `ifade.c:441` aynası — kod P010.
     // ⚠ `ilerle(p)` KORUNDU: C burada ilerlemez ama C'nin cagrian
@@ -2510,7 +2529,12 @@ işlev parse_esles_kolu(p: &değişken Ayr) -> tam32 {
     bekle_k(p, "KALIN_OK", "P220");   // [D-798] C parser.c:1493
     değişken govde: tam32 = 0;
     eğer sim_mi(p, "SOL_SUSLU") { govde = parse_blok(p); }
-    değilse { govde = parse_ifade(p); bekle_k(p, "NOKTALI_VIRGUL", "P221"); }   // [D-653] C parser.c:1501
+    değilse {   // `desen => ifade;` tek deyimlik bloktur (çıplak ifade düğümüne kod üretilmiyordu)
+        değişken gs: tam32 = sim_sat(p);  değişken gu: tam32 = sim_sut(p);
+        govde = parse_ifade(p);
+        bekle_k(p, "NOKTALI_VIRGUL", "P221");   // [D-653] C parser.c:1501
+        govde = dugum1(p, "BLOK", "", gs, gu, dugum1(p, "IFADE_DEYIMI", "", gs, gu, govde));
+    }
     ver dugum2(p, "ESLES_KOLU", "", s, u, desen, govde);
 }
 işlev parse_esles(p: &değişken Ayr) -> tam32 {
@@ -10375,7 +10399,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         // D-341: DİZİ ELEMANI kapanış çağrısı — `xs[i]()`. Hedefi üret; IR tipi fat
         // value ise dolaylı çağır, DEĞİLSE GÜRÜLTÜLÜ hata (sessiz 0 YASAK, D-326).
         // [D-1035] çağrının sonucu da olabilir: `dizi_al(xs, i)(x)`, `k(3)(x)`; öncesinde adsız `@()` yayılıyordu.
-        eğer (dizi_al(p.a_tk, hed) == TK_INDEKS) veya (dizi_al(p.a_tk, hed) == TK_CAGRI) {
+        eğer (dizi_al(p.a_tk, hed) == TK_INDEKS) veya (dizi_al(p.a_tk, hed) == TK_CAGRI) veya (dizi_al(p.a_tk, hed) == TK_KULLAN_IFADE) {
             değişken ifv: metin = ifade_uret(p, hed);
             eğer dizi_eleman_yapi_mi(p.son_tip) == yanlış {
                 // GÜRÜLTÜLÜ red: BİLDİRİLMEMİŞ sembole çağrı → LLVM ayrıştırma
@@ -13292,13 +13316,14 @@ işlev lam_env_uret(p: &değişken Ayr, base: tam32, cnt: tam32, lam: tam32) -> 
     değişken et: metin = lam_envtip(p, base, cnt);
     değişken er: tam32 = yeni_reg(p);
     değişken envreg: metin = reg_str(er);
-    değişken eyerel: mantıksal = yanlış;
-    eğer (lam >= 0) ve (metin_esit(p.rho_yerel, "") == yanlış) {
-        eğer ky_kesin_yerel(p, lam) { eyerel = doğru; }
+    değişken ebolge: metin = "";
+    eğer lam >= 0 {
+        eğer (metin_esit(p.rho_iter, "") == yanlış) ve ky_iter_kesin(p, lam) { ebolge = p.rho_iter; }
+        değilse eğer (metin_esit(p.rho_yerel, "") == yanlış) ve ky_kesin_yerel(p, lam) { ebolge = p.rho_yerel; }
     }
     yaz_str("  "); yaz_str(envreg);
-    eğer eyerel {
-        yaz_str(" = call ptr @kdl_bolge_ayir(ptr "); yaz_str(p.rho_yerel);
+    eğer metin_uzunluk(ebolge) > 0 {
+        yaz_str(" = call ptr @kdl_bolge_ayir(ptr "); yaz_str(ebolge);
         yaz_str(", i64 ptrtoint (ptr getelementptr (");
     } değilse {
         yaz_str(" = call ptr @malloc(i64 ptrtoint (ptr getelementptr (");
@@ -13552,6 +13577,7 @@ işlev ky_confined(p: &değişken Ayr, node: tam32, ad: metin) -> mantıksal {
         // olması) önceden KAÇIŞ sayılıyordu ve kapanış env hapsedilmesini
         // düşürüyordu. Sağlamlık G006 ya dayanır (lifted gövde env e işaretçi
         // döndüremez). ARGÜMAN konumu HÂLÂ aşağıdaki DENY yolundan geçer.
+        eğer (dizi_al(p.a_tk, callee) == TK_KULLAN_IFADE) ve (dizi_al(p.a_cs, callee) > 0) { callee = dizi_al(p.cocuk, dizi_al(p.a_cb, callee)); }   // `kullan(f)()`
         eğer ky_ad_esit(p, callee, ad) == yanlış {
             eğer ky_confined(p, callee, ad) == yanlış { ver yanlış; }
         }
@@ -13663,8 +13689,24 @@ işlev ky_isaretle(p: &değişken Ayr, node: tam32, govde: tam32, dongu_d: tam32
             eğer (dizi_al(p.a_tk, ldeg) == TK_LAMBDA) {
                 eğer ky_confined(p, govde, dizi_al(p.a_deg, node)) {
                     dizi_ekle(p.ky_node, ldeg);
+                    eğer dongu_d >= 1 { dizi_ekle(p.ky_iter_node, ldeg); }
                 }
             }
+        }
+    }
+    // [D-1042] G89: `uygula(d, |x| x + k)` — doğrudan argüman kapanış. Çağrılan onu saklamıyorsa ortamı çağrıdan uzun yaşamaz.
+    eğer t_tk == TK_CAGRI {
+        değişken ai: tam32 = 1;
+        iken ai < dizi_al(p.a_cs, node) {
+            değişken al: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, node) + ai);
+            eğer kanal_cagri_mi(p, al, "tekkez_olustur") ve (dizi_al(p.a_cs, al) == 2) { al = dizi_al(p.cocuk, dizi_al(p.a_cb, al) + 1); }
+            eğer dizi_al(p.a_tk, al) == TK_LAMBDA {
+                eğer ea_param_tutmuyor(p, cagrilan_ad(p, dizi_al(p.cocuk, dizi_al(p.a_cb, node)), p.kanit_kok), ai - 1) {
+                    dizi_ekle(p.ky_node, al);
+                    eğer dongu_d >= 1 { dizi_ekle(p.ky_iter_node, al); }
+                }
+            }
+            ai = ai + 1;
         }
     }
     // [D-774] E4k-B: `değişken V = f(..)`, f DÖNÜŞ-SAF ve Dizi<skaler> döndürür, V
@@ -16240,6 +16282,7 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "P045") { ver "alias adi bekleniyor"; }
     eğer metin_esit(k, "P050") { ver "'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)"; }
     eğer metin_esit(k, "P051") { ver "'genel' sonrasi tanim bekleniyor"; }
+    eğer metin_esit(k, "P046") { ver "ayrılmış sözcük ad olarak kullanılamaz"; }
     eğer metin_esit(k, "P060") { ver "modul adi bekleniyor"; }
     eğer metin_esit(k, "P061") { ver "'{' bekleniyor"; }
     eğer metin_esit(k, "P062") { ver "'}' bekleniyor"; }
