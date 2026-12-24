@@ -13638,7 +13638,10 @@ işlev bolgesiz_dugum(p: &değişken Ayr, n: tam32) -> mantıksal {
 işlev rho_yerel_gerek_dugum(p: &değişken Ayr, n: tam32, bk: mantıksal) -> mantıksal {
     değişken ad: metin = dizi_al(p.a_ad, n);
     değişken ad_tk: tam32 = dizi_al(p.a_tk, n);   // [H0] tür kodu
-    eğer (ad_tk == TK_IKEN) ve (p.tahliye_bolge == 1) { ver doğru; }
+    eğer (ad_tk == TK_IKEN) ve (p.tahliye_bolge == 1) {   // [D-1031] tahliye yalnız `iken doğru` döngüsünde ρ_yerel ister (D-835)
+        değişken kn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+        eğer (dizi_al(p.a_tk, kn) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, kn), "1") { ver doğru; }
+    }
     eğer bk ve ((ad_tk == TK_DIZI_OLUSTUR) veya (ad_tk == TK_LAMBDA)) { ver doğru; }
     eğer (ad_tk == TK_CAGRI) ve (dizi_al(p.a_cs, n) >= 1) {
         değişken h: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
