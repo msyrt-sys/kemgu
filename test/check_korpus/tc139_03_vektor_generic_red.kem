@@ -1,0 +1,11 @@
+// [D-1038] `vektör<T, 4>` parametresi: T iki argümanda aynı olmalı, şerit sayısı ve dönüş tipi bilinir (öncesinde hepsi sessizdi).
+işlev bol<T>(a: vektör<T, 4>, b: vektör<T, 4>) -> vektör<T, 4> { ver a / b; }
+işlev top<T>(a: vektör<T, 4>, b: T) -> T { ver b; }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev a1(a: vektör<dtam8, 4>, b: vektör<tam32, 4>) { değişken c = bol(a, b); }              // T001
+işlev a2(a: vektör<dtam8, 4>) { değişken c = top(a, "x"); }                                // T001
+işlev a3(b: vektör<tam32, 4>) { değişken c = bol(5, b); }                                  // T001
+işlev a4(d: vektör<dtam8, 8>) { değişken c = bol(d, d); }                                  // T001: şerit sayısı
+işlev a5(a: vektör<dtam8, 4>) { değişken x: tam32 = vektor_eleman(bol(a, a), 0); }         // T001: dtam8
+işlev a6() { değişken x = kimlik(21, 1); değişken y = bol(); }                             // T010 (fazla argümanda çökmez)
+işlev main() -> tam32 { ver 0; }
