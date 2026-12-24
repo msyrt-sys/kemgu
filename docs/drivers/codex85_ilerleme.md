@@ -25,3 +25,18 @@ sarmalayıcısında -j1 ile sınırlandı. Tam takım hedefleri engellendi.
   beklenen merhaba yerine yanlis → QEMU karşılaştırması rc 2.
 - `make test_secili TABAN=f0bb2750` üretilen yardım ve haritaların
   bayat olduğunu bildirdi. Paralel koşum gereği kapanışta yenilenecek.
+
+## C · Kullanıcı programları
+
+- Sekiz gerçek kaynak, içlerinden üretilen kod blokları ve QEMU.
+  `SUREC_KAHIN=belge15_kahin bash test/bm_x86_surec_harness.sh` ile
+  konsol, eksik argüman, pencere (320×200 pikselin tamamı ve tuş),
+  dosya, olay, taşıma, ICMP, iki UDP portu ve işlemci seçimi sınandı.
+  Örnekte Merhaba yerine Farkli → üretici rc 1.
+- `make test_secili TABAN=cb37ceb8` ortak harness nedeniyle tam takımı
+  seçti, yerel sarmalayıcı 88 ile engelledi. Üretilen dosya önkoşulu
+  kapanışta yeniden sınanacak. Belge kâhini kendi ELF'lerini zaten
+  derlediğinden bu çağrıda gereksiz tüm uygulama derlemesi kaldırıldı.
+- A seçicisinde eski kitap denetimi ilk örneği eski yolda aradı.
+  README'ye taşınan programı giriş yaptım. Kitap ayrıştırıcısı örneği
+  derleyip çalıştırdı. A seçicisinde köprü ve kayıt başarılıydı.
