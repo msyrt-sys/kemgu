@@ -1,0 +1,21 @@
+// [D-1020] T047'nin KABUL etmesi gereken şekiller: sona hiçbir yoldan ulaşılmıyor.
+// Exit: 42
+çeşit Renk { Al, Ak }
+işlev dallar(x: tam32) -> tam32 { eğer x > 0 { ver 1; } değilse eğer x < 0 { ver 2; } değilse { ver 3; } }        // 1 + 2 + 3
+işlev renk(r: Renk) -> tam32 { eşleş r { Renk::Al => { ver 4; } Renk::Ak => { ver 5; } } }                       // 9
+işlev secim(x: seçimlik<tam32>) -> tam32 { eşleş x { değer(v) => { eğer v > 1 { ver v; } değilse { ver 0; } } hiç => { ver 1; } } }   // 6 + 1
+işlev sonuc_al(x: sonuç<tam32, metin>) -> tam32 { güvensiz { eşleş x { tamam(v) => { ver v; } hata(e) => { ver 0; } } } }             // 2
+işlev mantik(x: mantıksal) -> tam32 { eşleş x { doğru => { ver 1; } yanlış => { ver 2; } } }                     // 3
+işlev jokerli(x: tam32) -> tam32 { eşleş x { 1 => { ver 3; } _ => { ver 4; } } }                                 // 7
+işlev adli(x: tam32) -> tam32 { eşleş x { 1 => { ver 0; } n => { ver n; } } }                                    // 5
+işlev dongu(x: tam32) -> tam32 { değişken i: tam32 = x; iken doğru { i = i + 1; eğer i > 2 { ver i; } } }        // 3
+işlev bos_donus(x: tam32) -> boş { eğer x > 0 { ver; } }
+işlev uyg(f: işlev(tam32) -> tam32) -> tam32 { ver f(0); }
+işlev bos_uyg(f: işlev(tam32) -> boş) { f(0); }
+işlev main() -> tam32 {
+    bos_donus(1);
+    bos_uyg(|x: tam32| { eğer x > 0 { ver; } });
+    değişken k: tam32 = uyg(|x: tam32| { eğer x > 0 { ver 9; } değilse { ver 0; } });
+    ver dallar(5) + dallar(0 - 5) + dallar(0) + renk(Renk::Al) + renk(Renk::Ak) + secim(değer(6)) + secim(hiç)
+        + sonuc_al(tamam(2)) + mantik(doğru) + mantik(yanlış) + jokerli(1) + jokerli(2) + adli(5) + dongu(0) + k;
+}

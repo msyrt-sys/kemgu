@@ -68,14 +68,13 @@ def kos(w, imaj, usb, depola):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--derleyici', choices=('kemgu', 'codegen'))
     a = p.parse_args()
     with calisma_dizini(prefix='arm-usb-') as tmp:
         w = Path(tmp)
-        for ad in (a.derleyici,) if a.derleyici else ('kemgu', 'codegen'):
-            kok = w/ad
-            kok.mkdir()
-            img = deney_derle(kok, 'arm_usb_konuk.kem', derleyici=Path('build')/ad)
-            kos(kok/'hid-depo', img, True, True)
-            kos(kok/'klavye', img, True, False)
-            kos(kok/'aygitsiz', img, False, False)
+        ad = 'codegen'
+        kok = w/ad
+        kok.mkdir()
+        img = deney_derle(kok, 'arm_usb_konuk.kem', derleyici=Path('build')/ad)
+        kos(kok/'hid-depo', img, True, True)
+        kos(kok/'klavye', img, True, False)
+        kos(kok/'aygitsiz', img, False, False)

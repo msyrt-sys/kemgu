@@ -1,6 +1,5 @@
 """Yalnız Unix dgram bağlantılı QEMU'da IPv6 komşu keşfini ölçer."""
 from ipaddress import IPv6Address
-import os
 from pathlib import Path
 import struct
 import sys
@@ -13,7 +12,7 @@ from dalga12_fat import Fat
 from dalga12_kahin import boot, wait_for
 from pcap_oku import cerceve_oku, pcap_kayitlari
 from surec_imaj import imajlar
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 
 
 def yerel(mac):
@@ -169,7 +168,7 @@ def http6(c, hat, konuk, es):
 
 def kos(w):
     indir = w / 'indir.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici/indir.kem'), indir)
+    derle(CODEGEN, Path('test/kullanici/indir.kem'), indir)
     usb, nvme, sata = imajlar(w, {'indir.elf': indir.read_bytes()})
     konuk, es = yerel(MAC), yerel(ES_MAC)
     grup = komsu_grubu(konuk)

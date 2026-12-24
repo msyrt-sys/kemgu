@@ -28,7 +28,7 @@ _calistir_dalga27_istatistik: $(X86_KAHIN_ON)
 calistir_dalga27_arm_fat32:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga27_arm_fat32
 _calistir_dalga27_arm_fat32: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
-	@PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/arm_fat_kahin.py --iki-derleyici
+	@PYTHONDONTWRITEBYTECODE=1 python3 tests/qemu/arm_fat_kahin.py
 
 .PHONY: calistir_dalga27_arm_nvme _calistir_dalga27_arm_nvme
 calistir_dalga27_arm_nvme:

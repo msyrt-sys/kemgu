@@ -1,6 +1,5 @@
 """Pencere çerçevelerini ve fare davranışını bağımsız QMP piksel modeliyle sınar."""
 
-import os
 from datetime import datetime, timedelta
 from functools import cache
 from pathlib import Path
@@ -10,7 +9,7 @@ import sys
 from bekle import bekle
 from dalga12_kahin import boot
 from psf_kahin import font_yukle, screendump
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -377,11 +376,11 @@ def kos(w, terminal=False):
     from surec_kahin import SurecConsole
 
     elf = w / 'masaustu.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], 'test/kullanici/masaustu.kem', elf)
+    derle(CODEGEN, 'test/kullanici/masaustu.kem', elf)
     programlar = {'masaustu.elf': elf.read_bytes()}
     if terminal:
         echo = w / 'echo.elf'
-        derle(os.environ['SUREC_KAHIN_DERLEYICI'], 'test/kullanici/echo.kem', echo)
+        derle(CODEGEN, 'test/kullanici/echo.kem', echo)
         programlar['echo.elf'] = echo.read_bytes()
     usb, nvme, sata = imajlar(w, programlar)
     ag = ('-nic', 'none') if terminal else (

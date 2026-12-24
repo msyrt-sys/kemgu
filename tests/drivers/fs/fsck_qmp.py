@@ -60,7 +60,10 @@ def kos(w):
         c.run('fsck --onar /diskler/nvme0p2', b'HATA bolum salt okunur\n')
         # Kılavuzdaki açık bağlama isteği, zaten yazılabilir bölümde onarım yapmamalı.
         c.run('bagla --yazilabilir nvme0p1')
-        assert yetim.read() == ilk, 'bağlama sırasında bölüm değişti'
+        # Bağlama BPB kirli bayrağını ve günlüğü günceller. FAT ve veri sabit kalır.
+        bas = struct.unpack_from('<H', ilk, 14)[0] * 512
+        assert yetim.read()[bas:] == ilk[bas:], 'bağlama FAT veya veriyi değiştirdi'
+        c.run('fsck /diskler/nvme0p1', rapor)
         c.run('fsck --onar /diskler/nvme0p1', rapor+b'FSCK onarilan 3\n')
         c.run('fsck /diskler/nvme0p1', f'FSCK bos sahipsiz {bos+3} 0\n'.encode())
         c.shutdown()

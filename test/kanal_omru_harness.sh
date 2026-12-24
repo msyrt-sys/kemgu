@@ -3,7 +3,7 @@
 #
 # `codegen_diff` yalniz CIKIS KODUNA bakar: kanal serbesti kaldirilsa program
 # yine 15 doner ve kapi YESIL kalir (D-417'nin spekulasyon-bariyeri dersi).
-# Her derleyici icin UC sey olculur:
+# Üç ölçüm yapılır.
 #   (1) YAPISAL : pozitif fikstur en az 1 `kdl_kanal_serbest` yayiyor mu
 #   (2) DAVRANIS: program dogru cikis kodunu veriyor mu (kanit yanlissa cokerdi)
 #   (3) SAGLIK  : ASan HIC hata basmiyor mu (cift-serbest / UAF avi)
@@ -16,13 +16,7 @@
 # [D-544] NEGATIF FIKSTUR SART: `gonderen`/`alan` PROJEKSIYONDUR, ayni handle'i
 # geri verir. Uc cerceveden kaciyorsa serbest birakmak CAGIRANDA UAF olur.
 # Yalniz pozitif fikstur olsaydi "takma adi hic kanitlama" sabotaji GECERDI (D-425).
-#
-# [D-544-b] IKI DERLEYICI DE OLCULUR. Port yalniz C'de olsaydi `codegen_diff`
-# cikis koduna baktigi icin ayrisma SESSIZ kalirdi (D-486: cagrilan ama
-# olcmeyen kapi).
 set -u
-KEMGU="${KEMGU:-build/kemgu${EXE=}}"
-[ -x "$KEMGU" ] || KEMGU="build/kemgu"
 CODEGEN="${CODEGEN:-build/codegen${EXE=}}"
 [ -x "$CODEGEN" ] || CODEGEN="build/codegen"
 F=test/cg_korpus/cg_kanal_omru.kem
@@ -105,8 +99,7 @@ olc() {   # $1 = etiket, $2 = derleyici
     fi
 }
 
-olc C "$KEMGU"
 olc SELF "$CODEGEN"
 
 if [ "$hata" -ne 0 ]; then echo "=== kanal omru: BASARISIZ ==="; exit 2; fi
-echo "=== kanal omru: 10/10 olcum gecti (C + SELF) ==="
+echo "=== kanal omru: 5/5 olcum gecti ==="

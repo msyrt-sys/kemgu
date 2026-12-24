@@ -11,12 +11,11 @@ case ${1:-} in
     '') betik=dalga44_hda_qemu.py; kipler=(output duplex codec-yok yok) ;;
     *) exit 2 ;;
 esac
-for derleyici in kemgu codegen; do
-    for kip in "${kipler[@]}"; do
-        hedef="$kok/$derleyici-$kip"
-        UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$hedef" \
-            UEFI_DERLEYICI="build/$derleyici" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
-            bash test/bm_x86_uefi_harness.sh
-        python3 "tests/drivers/ses/$betik" "$hedef" "$kip"
-    done
+derleyici=codegen
+for kip in "${kipler[@]}"; do
+    hedef="$kok/$derleyici-$kip"
+    UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$hedef" \
+        UEFI_DERLEYICI="build/$derleyici" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
+        bash test/bm_x86_uefi_harness.sh
+    python3 "tests/drivers/ses/$betik" "$hedef" "$kip"
 done

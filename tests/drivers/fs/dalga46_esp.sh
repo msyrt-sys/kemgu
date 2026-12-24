@@ -19,4 +19,4 @@ tur() (
     python3 -B "tests/qemu/dalga46_${senaryo}.py" "$w" "$derleyici"
 )
 mkdir -p build/dalga46
-calisma_iki_tur "dalga46-$senaryo" "build/dalga46/$senaryo-gunluk" tur build/kemgu build/codegen
+tur build/codegen

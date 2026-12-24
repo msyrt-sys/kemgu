@@ -261,7 +261,9 @@ def birlestir(cikti, parcalar, siniflar, hatalar, yedekler):
             ad, bas, son, kod = satir.split("\t")
             if ad == "test" and "calistir_lexer_test" in parca.kapsam:
                 ad = "calistir_lexer_test"
-            if ad.startswith("calistir_") and ad not in parca.kapsam:
+            # Kök takımın kapısı yanlış parçada koşmuş olamaz. Kök takımda OLMAYAN ad, bir şemsiye
+            # kapının alt make ile çağırdığı iç hedeftir (ör. calistir_x86_ps_yigin → calistir_ps_qmp).
+            if ad in siniflar and ad not in parca.kapsam:
                 raise ValueError(f"{parca.ad}: beklenmeyen kapı {ad}")
             sureler[ad] = sureler.get(ad, 0.0) + float(son) - float(bas)
             kodlar[ad] = kodlar.get(ad, 0) or int(kod)

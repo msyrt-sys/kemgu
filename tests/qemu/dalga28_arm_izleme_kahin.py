@@ -84,17 +84,16 @@ def kos(w, imaj):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--sadece', choices=('kemgu', 'codegen'))
     p.add_argument('--kaynak', type=Path, default=Path('build/kem_os_comb.kem'))
     a = p.parse_args()
     with calisma_dizini(prefix='d28-arm-izleme-') as td:
         w = Path(td)
-        for ad in ((a.sadece,) if a.sadece else ('kemgu','codegen')):
-            imaj = derle(w/ad,Path('build')/ad,a.kaynak)
-            with kabuk_ac(w/(ad+'-nicsiz'),imaj) as (c,q,_):
-                assert q.call('query-status')['running']
-                c.komut('ag istatistik',BASLIK+BOS)
-            kos(w/(ad+'-ag'),imaj)
+        ad = 'codegen'
+        imaj = derle(w/ad,Path('build')/ad,a.kaynak)
+        with kabuk_ac(w/(ad+'-nicsiz'),imaj) as (c,q,_):
+            assert q.call('query-status')['running']
+            c.komut('ag istatistik',BASLIK+BOS)
+        kos(w/(ad+'-ag'),imaj)
 
 
 if __name__ == '__main__':

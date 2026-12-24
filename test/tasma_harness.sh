@@ -27,10 +27,7 @@
 #   kod ayrışır).
 # ============================================================================
 set -u
-: "${EXE=$(test -x build/kemgu.exe && echo .exe)}"
-KEMGU="${KEMGU:-build/kemgu${EXE}}"
-[ -x "$KEMGU" ] || KEMGU="build/kemgu"
-[ -x "$KEMGU" ] || { echo "🔴 HATA: kemgu ikilisi YOK ($KEMGU) — kapı KOŞMADI"; exit 1; }
+: "${EXE=$(test -x build/codegen.exe && echo .exe)}"
 CODEGEN="${CODEGEN:-build/codegen${EXE}}"
 [ -x "$CODEGEN" ] || CODEGEN="build/codegen"
 [ -x "$CODEGEN" ] || { echo "🔴 HATA: codegen ikilisi YOK ($CODEGEN) — kapı KOŞMADI"; exit 1; }
@@ -48,45 +45,45 @@ TMP=$(calisma_ac build/tasma) || exit 1
 calisma_izle "$TMP"
 hata=0; olculen=0
 
-for c in "$KEMGU:C" "$CODEGEN:SELF"; do
-    bin="${c%%:*}"; et="${c##*:}"
-    for f in test/tasma/*.kem; do
-        b=$(basename "$f" .kem)
-        if ! "$bin" --llvm "$f" > "$TMP/a.ll" 2>/dev/null; then
-            echo "  🔴 $et $b: IR üretilemedi"; hata=1; continue
-        fi
+et=codegen
+bin="$CODEGEN"
+for f in test/tasma/*.kem; do
+    b=$(basename "$f" .kem)
+    if ! "$bin" --llvm "$f" > "$TMP/a.ll" 2>/dev/null; then
+        echo "  🔴 $et $b: IR üretilemedi"; hata=1; continue
+    fi
 
-        # (2) YAPI: nsw/nuw sızmış mı?
-        nsw=$(grep -cE '\b(add|sub|mul) (nsw|nuw)' "$TMP/a.ll")
-        if [ "$nsw" -ne 0 ]; then
-            echo "  🔴 $et $b: IR'da $nsw adet nsw/nuw — sarma artık TANIMLI DEĞİL (UB)"
-            echo "     → Taşma davranışı sessizce değişti. Kasıtlıysa bu kapı ve"
-            echo "       CLAUDE.md D-513/D-524 kaydı birlikte güncellenmeli."
+    # (2) YAPI: nsw/nuw sızmış mı?
+    nsw=$(grep -cE '\b(add|sub|mul) (nsw|nuw)' "$TMP/a.ll")
+    if [ "$nsw" -ne 0 ]; then
+        echo "  🔴 $et $b: IR'da $nsw adet nsw/nuw — sarma artık TANIMLI DEĞİL (UB)"
+        echo "     → Taşma davranışı sessizce değişti. Kasıtlıysa bu kapı ve"
+        echo "       CLAUDE.md D-513/D-524 kaydı birlikte güncellenmeli."
+        hata=1
+    fi
+
+    # (1) DAVRANIŞ: -O0 ve -O2 aynı mı?
+    prev=""
+    for O in O0 O2; do
+        if ! clang -$O -x ir "$TMP/a.ll" -x none "$RT" -o "$TMP/a_$O.exe" 2>/dev/null; then
+            echo "  🔴 $et $b: -$O LINK-RED"; hata=1; prev=""; break
+        fi
+        timeout 30 "$TMP/a_$O.exe" >/dev/null 2>&1; rc=$?
+        olculen=$((olculen+1))
+        if [ "$rc" -ne 42 ]; then
+            echo "  🔴 $et $b: -$O exit=$rc (beklenen 42 — sarma beklenen değeri vermedi)"
             hata=1
         fi
-
-        # (1) DAVRANIŞ: -O0 ve -O2 aynı mı?
-        prev=""
-        for O in O0 O2; do
-            if ! clang -$O -x ir "$TMP/a.ll" -x none "$RT" -o "$TMP/a_$O.exe" 2>/dev/null; then
-                echo "  🔴 $et $b: -$O LINK-RED"; hata=1; prev=""; break
-            fi
-            timeout 30 "$TMP/a_$O.exe" >/dev/null 2>&1; rc=$?
-            olculen=$((olculen+1))
-            if [ "$rc" -ne 42 ]; then
-                echo "  🔴 $et $b: -$O exit=$rc (beklenen 42 — sarma beklenen değeri vermedi)"
-                hata=1
-            fi
-            if [ -n "$prev" ] && [ "$prev" != "$rc" ]; then
-                echo "  🔴 $et $b: -O0 exit=$prev ≠ -O2 exit=$rc — UB BELİRTİSİ"
-                echo "     → Aynı program, aynı IR, farklı cevap. Kaydırma (D-513) tam"
-                echo "       böyle görünüyordu; taşmanın da UB'ye kaymış olması muhtemel."
-                hata=1
-            fi
-            prev=$rc
-        done
+        if [ -n "$prev" ] && [ "$prev" != "$rc" ]; then
+            echo "  🔴 $et $b: -O0 exit=$prev ≠ -O2 exit=$rc — UB BELİRTİSİ"
+            echo "     → Aynı program, aynı IR, farklı cevap. Kaydırma (D-513) tam"
+            echo "       böyle görünüyordu; taşmanın da UB'ye kaymış olması muhtemel."
+            hata=1
+        fi
+        prev=$rc
     done
 done
+
 
 if [ "$olculen" -eq 0 ]; then
     echo "🔴 HATA: hiç ölçüm yapılmadı — kapı boşa koştu"; exit 1
@@ -94,4 +91,4 @@ fi
 if [ "$hata" -ne 0 ]; then
     echo "=== aritmetik taşma kapısı: BAŞARISIZ ($olculen ölçüm) ==="; exit 1
 fi
-echo "=== aritmetik taşma (sarma tanımlı + nsw/nuw yok): $olculen ölçüm (C + SELF) ==="
+echo "=== aritmetik taşma (sarma tanımlı + nsw/nuw yok): $olculen ölçüm ==="

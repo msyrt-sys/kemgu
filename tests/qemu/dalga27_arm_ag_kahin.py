@@ -154,10 +154,10 @@ def dns_dene(w, imaj):
 
 if __name__ == '__main__':
     with calisma_dizini(prefix='d27-arm-ag-') as td:
-        for ad in ('kemgu','codegen'):
-            w = Path(td)/ad
-            w.mkdir()
-            img = derle(w,Path('build')/ad,Path('build/kem_os_comb.kem'))
-            dene(w,img)
-            (w/'dns').mkdir()
-            dns_dene(w/'dns',img)
+        ad = 'codegen'
+        w = Path(td)/ad
+        w.mkdir()
+        img = derle(w,Path('build')/ad,Path('build/kem_os_comb.kem'))
+        dene(w,img)
+        (w/'dns').mkdir()
+        dns_dene(w/'dns',img)

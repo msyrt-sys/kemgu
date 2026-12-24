@@ -1,5 +1,4 @@
 """PS/2 klavye yoklamasında ağ halkasının ve TCP kapanışının ilerlemesini sınar."""
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 import shutil
@@ -83,5 +82,4 @@ if __name__ == '__main__':
     if not shutil.which('qemu-system-x86_64') or not shutil.which('nc') or not Path('/usr/share/OVMF/OVMF_CODE_4M.fd').is_file():
         print('ATLANDI (QEMU, OVMF veya nc yok): HTTP PS/2 yoklaması')
     else:
-        with ThreadPoolExecutor(2) as havuz:
-            list(havuz.map(kos, ('build/kemgu', 'build/codegen')))
+        kos('build/codegen')

@@ -81,12 +81,10 @@ def kos(w, imaj, aygit):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--sadece', choices=('kemgu', 'codegen'))
     a = p.parse_args()
-    derleyiciler = (a.sadece,) if a.sadece else ('kemgu', 'codegen')
     with calisma_dizini(prefix='arm-ramfb-') as dizin:
         w = Path(dizin)
-        for d in derleyiciler:
-            imaj = derle(w/d, Path('build')/d, Path('build/kem_os_comb.kem'))
-            kos(w/f'{d}-var', imaj, True)
-            kos(w/f'{d}-yok', imaj, False)
+        d = 'codegen'
+        imaj = derle(w/d, Path('build')/d, Path('build/kem_os_comb.kem'))
+        kos(w/f'{d}-var', imaj, True)
+        kos(w/f'{d}-yok', imaj, False)

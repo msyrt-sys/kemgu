@@ -11,9 +11,9 @@ test-dalga66: dalga66-qemu
 dalga66-qemu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga66-qemu
 _dalga66-qemu: $(X86_KAHIN_ON) calistir_kem_os_arm
-	@for d in kemgu codegen; do python3 -B tests/drivers/gizli/ret.py build/$$d || exit $$?; done
-	@for d in kemgu codegen; do python3 -B tests/drivers/gizli/iki.py build/$$d || exit $$?; done
-	@for d in kemgu codegen; do python3 -B tests/drivers/gizli/qemu66.py build/$$d || exit $$?; done
+	@python3 -B tests/drivers/gizli/ret.py build/codegen$(EXE) || exit $$?
+	@python3 -B tests/drivers/gizli/iki.py build/codegen$(EXE) || exit $$?
+	@python3 -B tests/drivers/gizli/qemu66.py build/codegen$(EXE) || exit $$?
 
 dalga66-ilkel: dalga66-defter
 .PHONY: dalga66-defter

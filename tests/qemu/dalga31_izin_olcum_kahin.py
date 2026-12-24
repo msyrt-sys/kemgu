@@ -1,6 +1,5 @@
 """Sıcak ext2'de aynı dosyayı kök ve sahip kimliğiyle dönüşümlü ölç."""
 from hashlib import sha256
-import os
 from pathlib import Path
 import re
 from statistics import median
@@ -11,12 +10,12 @@ from boru_kahin import BoruConsole
 from dalga12_imaj import DATA, gpt
 from dalga12_kahin import boot
 from dalga31_kullanici_kahin import parola_komut
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
 def kos(w):
-    derleyici = os.environ['SUREC_KAHIN_DERLEYICI']
+    derleyici = CODEGEN
     olcum = w / 'olcum.elf'
     derle(derleyici, 'test/kullanici/dalga50_izin_olcum.kem', olcum)
 

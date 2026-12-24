@@ -20,10 +20,7 @@
 # reddet" sabotajı kapıdan GEÇERDİ (D-425).
 # ============================================================================
 set -u
-: "${EXE=$(test -x build/kemgu.exe && echo .exe)}"
-KEMGU="${KEMGU:-build/kemgu${EXE}}"
-[ -x "$KEMGU" ] || KEMGU="build/kemgu"
-[ -x "$KEMGU" ] || { echo "🔴 HATA: kemgu ikilisi YOK ($KEMGU) — kapı KOŞMADI"; exit 1; }
+: "${EXE=$(test -x build/codegen.exe && echo .exe)}"
 CODEGEN="${CODEGEN:-build/codegen${EXE}}"
 [ -x "$CODEGEN" ] || CODEGEN="build/codegen"
 [ -x "$CODEGEN" ] || { echo "🔴 HATA: codegen ikilisi YOK ($CODEGEN) — kapı KOŞMADI"; exit 1; }
@@ -98,31 +95,31 @@ kos() {   # $1=derleyici $2=etiket $3=dosya $4=beklenen_exit [$5=beklenen_mesaj]
 #   -O0/-O2'de KARARLIDIR; kaydırma değildi.
 # ⚠ `normal.kem` (21 << 1 -> 42) ZORUNLU: yalnız negatif şekiller olsaydı
 #   "her kaydırmayı reddet" sabotajı kapıdan GEÇERDİ (D-425).
-for c in "$KEMGU:C" "$CODEGEN:SELF"; do
-    bin="${c%%:*}"; et="${c##*:}"
-    for f in test/bolme/sifir_*.kem; do kos "$bin" "$et" "$f" "$ABORT_RC"; done
-    kos "$bin" "$et" test/bolme/normal.kem 42
-    for f in test/kaydirma/sol_sabit.kem test/kaydirma/sag_degisken.kem \
-             test/kaydirma/isaretsiz.kem test/kaydirma/negatif.kem; do
-        kos "$bin" "$et" "$f" "$ABORT_RC" "PANIK: kaydirma miktari gecersiz"
-    done
-    kos "$bin" "$et" test/kaydirma/normal.kem 42
-    # [D-546] VEKTOR LANE INDEKSI de AYNI KAPIDA — mekanizma birebir aynı
-    # (inline icmp uge + br + kdl_panik + unreachable) ve aynı çökmezlik
-    # değişmezini korur; üçüncü bir kapı envanteri gereksiz bölerdi.
-    # ⚠ ÖLÇÜLEN AÇIK: korumasız `extractelement` aralık dışı indekste LLVM
-    #   POISON üretiyordu ve sonuç OPTİMİZASYON SEVİYESİNE BAĞLIYDI
-    #   (-O0 exit=224, -O2 exit=1 — AYNI PROGRAM, AYNI IR).
-    # ⚠ `negatif.kem` bir POZİTİF ölçümdür: `icmp uge` İŞARETSİZ olduğu için
-    #   negatif indeks aynı dala düşer, ayrı bir `icmp slt 0` GEREKMEZ.
-    # ⚠ `degisken_disi.kem` derleme-zamanı reddin KAÇIRACAĞI şekli ölçer.
-    # ⚠ `normal.kem` (21+21 -> 42) ZORUNLU: yalnız negatif şekiller olsaydı
-    #   "her vektor_eleman'i panikletir" sabotajı kapıdan GEÇERDİ (D-425).
-    for f in test/vektor/sabit_disi.kem test/vektor/negatif.kem              test/vektor/degisken_disi.kem; do
-        kos "$bin" "$et" "$f" "$ABORT_RC" "PANIK: vektor lane indeksi gecersiz"
-    done
-    kos "$bin" "$et" test/vektor/normal.kem 42
+et=codegen
+bin="$CODEGEN"
+for f in test/bolme/sifir_*.kem; do kos "$bin" "$et" "$f" "$ABORT_RC"; done
+kos "$bin" "$et" test/bolme/normal.kem 42
+for f in test/kaydirma/sol_sabit.kem test/kaydirma/sag_degisken.kem \
+         test/kaydirma/isaretsiz.kem test/kaydirma/negatif.kem; do
+    kos "$bin" "$et" "$f" "$ABORT_RC" "PANIK: kaydirma miktari gecersiz"
 done
+kos "$bin" "$et" test/kaydirma/normal.kem 42
+# [D-546] VEKTOR LANE INDEKSI de AYNI KAPIDA — mekanizma birebir aynı
+# (inline icmp uge + br + kdl_panik + unreachable) ve aynı çökmezlik
+# değişmezini korur; üçüncü bir kapı envanteri gereksiz bölerdi.
+# ⚠ ÖLÇÜLEN AÇIK: korumasız `extractelement` aralık dışı indekste LLVM
+#   POISON üretiyordu ve sonuç OPTİMİZASYON SEVİYESİNE BAĞLIYDI
+#   (-O0 exit=224, -O2 exit=1 — AYNI PROGRAM, AYNI IR).
+# ⚠ `negatif.kem` bir POZİTİF ölçümdür: `icmp uge` İŞARETSİZ olduğu için
+#   negatif indeks aynı dala düşer, ayrı bir `icmp slt 0` GEREKMEZ.
+# ⚠ `degisken_disi.kem` derleme-zamanı reddin KAÇIRACAĞI şekli ölçer.
+# ⚠ `normal.kem` (21+21 -> 42) ZORUNLU: yalnız negatif şekiller olsaydı
+#   "her vektor_eleman'i panikletir" sabotajı kapıdan GEÇERDİ (D-425).
+for f in test/vektor/sabit_disi.kem test/vektor/negatif.kem              test/vektor/degisken_disi.kem; do
+    kos "$bin" "$et" "$f" "$ABORT_RC" "PANIK: vektor lane indeksi gecersiz"
+done
+kos "$bin" "$et" test/vektor/normal.kem 42
+
 
 if [ "$olculen" -eq 0 ]; then
     echo "🔴 HATA: hiç ölçüm yapılmadı — kapı boşa koştu"; exit 1
@@ -130,4 +127,4 @@ fi
 if [ "$hata" -ne 0 ]; then
     echo "=== sıfıra bölme kapısı: BAŞARISIZ ($olculen ölçüm) ==="; exit 1
 fi
-echo "=== sıfıra bölme + kaydırma + vektör lane: $olculen ölçüm (C + SELF), hepsi temiz durdu ==="
+echo "=== sıfıra bölme + kaydırma + vektör lane: $olculen ölçüm, hepsi temiz durdu ==="

@@ -35,17 +35,17 @@ fi
 
 # Aynı QEMU oturum donanımı ve imaj şekliyle sıralı ve dönüşümlü çiftler.
 sonuc=0
-for derleyici in kemgu codegen; do
-    for ad in temel asama; do
-        (
-            cd "$w/$ad"
-            BM_BASLANGIC_NESNESI="$w/$ad-nesne/bm_x86_start.o" KEMGU_CEKIRDEK_ONBELLEK=0 \
-                UEFI_YALNIZ_DERLE=1 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
-                UEFI_CALISMA_DIZINI="$w/$ad-$derleyici" UEFI_DERLEYICI="build/$derleyici" \
-                bash test/bm_x86_uefi_harness.sh
-        )
-    done
-    python3 -B tests/qemu/dalga47_acilis_olcum.py "$w/temel-$derleyici" \
-        "$w/asama-$derleyici" "$w/$derleyici.csv" "$@" || sonuc=1
+derleyici=codegen
+for ad in temel asama; do
+    (
+        cd "$w/$ad"
+        BM_BASLANGIC_NESNESI="$w/$ad-nesne/bm_x86_start.o" KEMGU_CEKIRDEK_ONBELLEK=0 \
+            UEFI_YALNIZ_DERLE=1 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
+            UEFI_CALISMA_DIZINI="$w/$ad-$derleyici" UEFI_DERLEYICI="build/$derleyici" \
+            bash test/bm_x86_uefi_harness.sh
+    )
 done
+python3 -B tests/qemu/dalga47_acilis_olcum.py "$w/temel-$derleyici" \
+    "$w/asama-$derleyici" "$w/$derleyici.csv" "$@" || sonuc=1
+
 exit "$sonuc"

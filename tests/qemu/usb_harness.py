@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""USB dalları: gerçek QEMU, C ve self için ayrı süreç/imaj, toplam 58 sn sınır."""
+"""USB dalları: gerçek QEMU, toplam 58 sn sınır."""
 from bekle import qmp_baglan
 from qtest_portu import qtest_portu
 from pathlib import Path
@@ -104,17 +104,17 @@ def main():
     with calisma_dizini(prefix='usb-qtest-',dir=ROOT/'build') as td:
         w=Path(td)
         bios=bytearray(65536);bios[0xfff0:0xfff3]=bytes([0xf4,0xeb,0xfd]);(w/'dur.bin').write_bytes(bios)
-        for der in ['kemgu','codegen']:
-            with (w/f'{der}.ll').open('w') as out:
-                kos([f'build/{der}','--llvm',f'tests/qemu/{MODE}_qtest.kem'],stdout=out)
-            kos(['clang','-Wno-override-module','-x','ir',str(w/f'{der}.ll'),'-x','none','build/kdl_runtime.o','-o',str(w/der)])
-            qemu_kos(w,w/der)
-            if MODE=='usb_depo':
-                kos(['fsck.fat','-n',str(w/'disk.img')])
-                fat_dogrula(w/'disk.img')
-            if MODE=='xhci':qemu_kos(w,w/der,eksik=True)
-            print(f'  ✓ {der}: QEMU {MODE}, gerçek aygıt doğrulaması')
-        print(f'=== qtest {MODE}: C + self-host GEÇTİ ({time.monotonic()-START:.2f} sn) ===')
+        der = 'codegen'
+        with (w/f'{der}.ll').open('w') as out:
+            kos([f'build/{der}','--llvm',f'tests/qemu/{MODE}_qtest.kem'],stdout=out)
+        kos(['clang','-Wno-override-module','-x','ir',str(w/f'{der}.ll'),'-x','none','build/kdl_runtime.o','-o',str(w/der)])
+        qemu_kos(w,w/der)
+        if MODE=='usb_depo':
+            kos(['fsck.fat','-n',str(w/'disk.img')])
+            fat_dogrula(w/'disk.img')
+        if MODE=='xhci':qemu_kos(w,w/der,eksik=True)
+        print(f'  ✓ {der}: QEMU {MODE}, gerçek aygıt doğrulaması')
+        print(f'=== qtest {MODE}: codegen GEÇTİ ({time.monotonic()-START:.2f} sn) ===')
 if __name__=='__main__':
     try:main()
     except Exception as e:

@@ -328,7 +328,7 @@ calistir_parser_diff: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 BOZMA_ADIM := $(if $(EXE),30,1)
 .PHONY: calistir_bozma_taramasi
 calistir_bozma_taramasi: $(BUILD)/codegen$(EXE)
-	@python3 -B tools/derleme/bozma_taramasi.py --adim $(BOZMA_ADIM) --azami-sessiz 2.5 --azami-fazla 0.5 --derleyici $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
+	@python3 -B tools/derleme/bozma_taramasi.py --adim $(BOZMA_ADIM) --derleyici $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
 
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
@@ -638,12 +638,8 @@ calistir_kripto_check: $(BUILD)/kemgu$(EXE) | $(BUILD)
 #   Bu yuzden test_tumu'ya HENUZ BAGLANMADI — aksi halde ilgisiz her isi
 #   kirmiziya cevirirdi. Imzasizlik onarimi merge edilince test_tumu'ya
 #   eklenmesi o adimin SON isidir (kapi o onarimin dogrulamasidir).
-# [D-714] IKI derleyici: self-host yalniz C kapisiyla olculdugu icin
-# `sabitsure<dtam64>` parametre kirpmasi (ll_tip) ve dar-eleman INDEKS
-# genisletmesi aylarca SESSIZ kaldi (self-host 7/255 veriyordu).
 calistir_kripto_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@bash test/kripto_kosum_harness.sh
-	@KEMGU=$(BUILD)/codegen$(EXE) ETIKET=self-host bash test/kripto_kosum_harness.sh
 	@python3 -B tests/drivers/d70/kapi.py --takim
 
 # ARM64 (aarch64) cross-compile dogrulama — DGX Spark / Android NDK altyapisi
@@ -4719,7 +4715,7 @@ calistir_bm_x86_usb: $(BUILD)/kemgu$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x8
 
 .PHONY: calistir_stdlib_ithal
 calistir_stdlib_ithal: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
-	@KEMGU=$(BUILD)/kemgu$(EXE) CODEGEN=$(BUILD)/codegen$(EXE) bash test/stdlib_ithal_harness.sh
+	@CODEGEN=$(BUILD)/codegen$(EXE) bash test/stdlib_ithal_harness.sh
 
 .PHONY: calistir_bm_x86_ekran
 calistir_bm_x86_ekran: $(BUILD)/kemgu$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o \
@@ -4753,9 +4749,8 @@ calistir_bm_x86_ps2: $(BUILD)/kemgu$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x8
 kapi_sinifi_x86-qemu: \
 	calistir_ag_es calistir_bm_x86_acilis_suresi calistir_bm_x86_ag_arac calistir_bm_x86_ag_l3 \
 	calistir_bm_x86_ag_parca calistir_bm_x86_ag_pc calistir_bm_x86_ag_saglamlik \
-	calistir_bm_x86_ag_saglamlik_c_aktarim calistir_bm_x86_ag_saglamlik_c_cerceve \
-	calistir_bm_x86_ag_saglamlik_c_zaman calistir_bm_x86_ag_saglamlik_self_aktarim \
-	calistir_bm_x86_ag_saglamlik_self_cerceve calistir_bm_x86_ag_saglamlik_self_zaman calistir_bm_x86_ag_udp \
+	calistir_bm_x86_ag_saglamlik_aktarim \
+	calistir_bm_x86_ag_saglamlik_cerceve calistir_bm_x86_ag_saglamlik_zaman calistir_bm_x86_ag_udp \
 	calistir_bm_x86_ahci calistir_bm_x86_apic calistir_bm_x86_arac16 calistir_bm_x86_belge15 \
 	calistir_bm_x86_blok calistir_bm_x86_boru calistir_bm_x86_buyuk_elf calistir_bm_x86_cok_surec \
 	calistir_bm_x86_cok_surec_arka calistir_bm_x86_cok_surec_cocuk calistir_bm_x86_cok_surec_hesap \
@@ -4767,17 +4762,16 @@ kapi_sinifi_x86-qemu: \
 	calistir_bm_x86_kaynak_cocuk calistir_bm_x86_kaynak_editor calistir_bm_x86_klavye16 calistir_bm_x86_log \
 	calistir_bm_x86_msi calistir_bm_x86_nic_matris calistir_bm_x86_ntp calistir_bm_x86_nvme \
 	calistir_bm_x86_paket calistir_bm_x86_panik calistir_bm_x86_pat calistir_bm_x86_pci16 \
-	calistir_bm_x86_program15 calistir_bm_x86_ps2 calistir_bm_x86_ps2_irq calistir_bm_x86_ps2_irq_c \
-	calistir_bm_x86_ps2_irq_self calistir_bm_x86_ps2_karma calistir_bm_x86_ps2_karma_c \
-	calistir_bm_x86_ps2_karma_self calistir_bm_x86_ramdisk calistir_bm_x86_saglamlik calistir_bm_x86_smp_ap \
+	calistir_bm_x86_program15 calistir_bm_x86_ps2 calistir_bm_x86_ps2_irq \
+	calistir_bm_x86_ps2_karma \
+	calistir_bm_x86_ramdisk calistir_bm_x86_saglamlik calistir_bm_x86_smp_ap \
 	calistir_bm_x86_smp_bellek calistir_bm_x86_smp_ipi calistir_bm_x86_smp_kesif calistir_bm_x86_smp_kilit \
 	calistir_bm_x86_smp_paralel calistir_bm_x86_smp_saglamlik calistir_bm_x86_smp_surec \
 	calistir_bm_x86_smp_surec_boru calistir_bm_x86_smp_surec_dosyalar calistir_bm_x86_smp_surec_hesap \
 	calistir_bm_x86_smp_surec_kabuk14 calistir_bm_x86_smp_tik calistir_bm_x86_smp_tlb calistir_bm_x86_soket \
 	calistir_bm_x86_surec calistir_bm_x86_surec_abi calistir_bm_x86_tahliye calistir_bm_x86_tcp_kayip \
 	calistir_bm_x86_tcp_secenek calistir_bm_x86_tcp_temel calistir_bm_x86_tcp_verim \
-	calistir_bm_x86_tcp_verim_c_olcekli calistir_bm_x86_tcp_verim_c_olceksiz \
-	calistir_bm_x86_tcp_verim_self_olcekli calistir_bm_x86_tcp_verim_self_olceksiz calistir_bm_x86_tftp_teshis \
+	calistir_bm_x86_tcp_verim_olcekli calistir_bm_x86_tcp_verim_olceksiz calistir_bm_x86_tftp_teshis \
 	calistir_bm_x86_uefi calistir_bm_x86_uefi_kabuk calistir_bm_x86_uefi_pc calistir_bm_x86_usb \
 	calistir_bm_x86_usb_ag calistir_bm_x86_usb_hub calistir_bm_x86_v1 calistir_bm_x86_v1_kesinti \
 	calistir_bm_x86_v1_tam calistir_kem_os_ayristirici calistir_kem_os_pc_matris calistir_kem_os_pc_matris_gpt \
@@ -4882,8 +4876,7 @@ calistir_disk_denetimi: $(BUILD)/disk_baslangic.json
 	@python3 test/disk_denetimi.py denetle $(BUILD) $(BUILD)/disk_baslangic.json
 
 # Bölüm 4: uzun QEMU aktarımlarını kısa konak kapılarının arkasında bekletme.
-X86_KAHIN_C_ON := $(BUILD)/kemgu$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
-X86_KAHIN_ON := $(X86_KAHIN_C_ON) $(BUILD)/codegen$(EXE)
+X86_KAHIN_ON := $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 test_tumu: calistir_kapi_butcesi
 calistir_kapi_butcesi: | $(BUILD)
 	@python3 test/kapi_butce_test.py
@@ -4904,7 +4897,7 @@ calistir_acilis_karar: | $(BUILD)
 	@python3 test/cpu_cekisme_test.py   # [D-892] G34: sabitlenmis CPU cekismesi + canlilik karari
 
 X86_UZUN_KAPILAR := $(addprefix calistir_bm_x86_,\
-	ag_saglamlik_c_aktarim ag_saglamlik_self_aktarim dosyalar ekran_fare kaynak \
+	ag_saglamlik_aktarim dosyalar ekran_fare kaynak \
 	kabuk14 v1 tftp_teshis tcp_verim ps2_irq ps2_karma)
 test_tumu: export KEMGU_TAM_TAKIM := 1
 # Ortak derleyiciyi hazırlayan kapıları ve disk önkoşul zincirini başa al.
@@ -5117,38 +5110,16 @@ kem_os_pc_img: $(BUILD)/kemgu$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesm
 calistir_bm_x86_uefi_pc: $(BUILD)/kemgu$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@UEFI_KABUK=1 UEFI_PC_URET=1 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
 
-.PHONY: calistir_bm_x86_apic calistir_bm_x86_apic_bolum_c calistir_bm_x86_apic_bolum_self
-calistir_bm_x86_apic: calistir_bm_x86_apic_bolum_c calistir_bm_x86_apic_bolum_self
-kapi_sinifi_x86-qemu: calistir_bm_x86_apic_bolum_c calistir_bm_x86_apic_bolum_self
-calistir_bm_x86_apic_bolum_c: $(X86_KAHIN_C_ON)
-	@UEFI_APIC=1 UEFI_TEKRAR=10 bash test/bm_x86_uefi_harness.sh
-calistir_bm_x86_apic_bolum_self: $(X86_KAHIN_ON)
+.PHONY: calistir_bm_x86_apic
+calistir_bm_x86_apic: $(X86_KAHIN_ON)
 	@UEFI_APIC=1 UEFI_TEKRAR=10 UEFI_DERLEYICI=$(BUILD)/codegen$(EXE) bash test/bm_x86_uefi_harness.sh
 
 .PHONY: calistir_bm_x86_ps2_irq
-PARCALAR_X86_PS2_IRQ := calistir_bm_x86_ps2_irq_c \
-	calistir_bm_x86_ps2_irq_self
-.PHONY: $(PARCALAR_X86_PS2_IRQ)
-calistir_bm_x86_ps2_irq: $(PARCALAR_X86_PS2_IRQ)
-$(PARCALAR_X86_PS2_IRQ): $(X86_KAHIN_ON)
-
-calistir_bm_x86_ps2_irq_c:
-	@UEFI_DERLEYICI=$(BUILD)/kemgu$(EXE) UEFI_PS2_IRQ=1 UEFI_KABUK=1 UEFI_RAM=256M UEFI_TEKRAR=10 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
-
-calistir_bm_x86_ps2_irq_self:
+calistir_bm_x86_ps2_irq: $(X86_KAHIN_ON)
 	@UEFI_DERLEYICI=$(BUILD)/codegen$(EXE) UEFI_PS2_IRQ=1 UEFI_KABUK=1 UEFI_RAM=256M UEFI_TEKRAR=10 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
 
 .PHONY: calistir_bm_x86_ps2_karma
-PARCALAR_X86_PS2_KARMA := calistir_bm_x86_ps2_karma_c \
-	calistir_bm_x86_ps2_karma_self
-.PHONY: $(PARCALAR_X86_PS2_KARMA)
-calistir_bm_x86_ps2_karma: $(PARCALAR_X86_PS2_KARMA)
-$(PARCALAR_X86_PS2_KARMA): $(X86_KAHIN_ON)
-
-calistir_bm_x86_ps2_karma_c:
-	@UEFI_DERLEYICI=$(BUILD)/kemgu$(EXE) UEFI_PS2_KARMA=1 UEFI_KABUK=1 UEFI_RAM=256M UEFI_TEKRAR=10 UEFI_PC_URET=1 UEFI_PC_GECICI=1 UEFI_PC_TURLER=usb UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
-
-calistir_bm_x86_ps2_karma_self:
+calistir_bm_x86_ps2_karma: $(X86_KAHIN_ON)
 	@UEFI_DERLEYICI=$(BUILD)/codegen$(EXE) UEFI_PS2_KARMA=1 UEFI_KABUK=1 UEFI_RAM=256M UEFI_TEKRAR=10 UEFI_PC_URET=1 UEFI_PC_GECICI=1 UEFI_PC_TURLER=usb UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
 
 .PHONY: calistir_bm_x86_guc
@@ -5158,6 +5129,15 @@ calistir_bm_x86_guc: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86
 .PHONY: calistir_bm_x86_blok
 calistir_bm_x86_blok: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@bash test/bm_x86_blok_harness.sh
+
+# Dalga 12 ortak MBR/FAT32 tabanı. Her konuk kendi seyrek kopyasını açar.
+DALGA12_SATA_KAPILARI := calistir_bm_x86_disk calistir_bm_x86_disk_hata calistir_bm_x86_msi \
+    calistir_bm_x86_donanim calistir_bm_x86_pci16 calistir_bm_x86_kapat calistir_bm_x86_ramdisk
+$(DALGA12_SATA_KAPILARI): private export KEMGU_DALGA12_ORTAK := 1
+$(DALGA12_SATA_KAPILARI): $(BUILD)/dalga12-sata.img
+
+$(BUILD)/dalga12-sata.img: tests/qemu/dalga12_imaj.py tests/qemu/fat_yazici.py | $(BUILD)
+	@python3 -B tests/qemu/dalga12_imaj.py
 
 .PHONY: calistir_bm_x86_disk
 calistir_bm_x86_disk: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
@@ -5216,7 +5196,7 @@ calistir_bm_x86_v1_kesinti: $(X86_KAHIN_ON)
 
 .PHONY: kem_os_usb.img
 kem_os_usb.img: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
-	@SUREC_USB_CIKTI=$(BUILD)/kem_os_usb.img SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) bash test/bm_x86_surec_harness.sh
+	@SUREC_USB_CIKTI=$(BUILD)/kem_os_usb.img bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_bm_x86_kabuk14
 test_tumu: calistir_bm_x86_kabuk14
@@ -5268,23 +5248,18 @@ define X86_SUREC_BOLUMU
 .PHONY: calistir_bm_x86_$(1)_bolum_$(2)
 calistir_bm_x86_$(1): calistir_bm_x86_$(1)_bolum_$(2)
 kapi_sinifi_x86-qemu: calistir_bm_x86_$(1)_bolum_$(2)
-calistir_bm_x86_$(1)_bolum_$(2): $(X86_KAHIN_C_ON) $(if $(filter codegen,$(3)),$(BUILD)/codegen$(EXE))
-	@SUREC_DERLEYICILER=$(BUILD)/$(3)$(EXE) SUREC_SENARYO=$(4) SUREC_ILK=$(5) SUREC_TEKRAR=$(6) bash test/bm_x86_surec_harness.sh
+calistir_bm_x86_$(1)_bolum_$(2): $(X86_KAHIN_ON)
+	@SUREC_SENARYO=$(3) SUREC_ILK=$(4) SUREC_TEKRAR=$(5) bash test/bm_x86_surec_harness.sh
 endef
 
-define X86_SUREC_DERLEYICI_CIFTI
-$(eval $(call X86_SUREC_BOLUMU,$(1),c_$(2),kemgu,$(3),$(4),$(5)))
-$(eval $(call X86_SUREC_BOLUMU,$(1),self_$(2),codegen,$(3),$(4),$(5)))
-endef
-
-$(call X86_SUREC_DERLEYICI_CIFTI,dosyalar,gezgin,gezgin,1,10)
-$(call X86_SUREC_DERLEYICI_CIFTI,dosyalar,gezgin_salt,gezgin-salt,1,10)
-$(call X86_SUREC_DERLEYICI_CIFTI,ekran_fare,ps2,ekran-ps2,1,10)
-$(call X86_SUREC_DERLEYICI_CIFTI,ekran_fare,usb,ekran-usb,1,10)
+$(eval $(call X86_SUREC_BOLUMU,dosyalar,gezgin,gezgin,1,10))
+$(eval $(call X86_SUREC_BOLUMU,dosyalar,gezgin_salt,gezgin-salt,1,10))
+$(eval $(call X86_SUREC_BOLUMU,ekran_fare,ps2,ekran-ps2,1,10))
+$(eval $(call X86_SUREC_BOLUMU,ekran_fare,usb,ekran-usb,1,10))
 
 define X86_SUREC_IKI_YARI
-$(call X86_SUREC_DERLEYICI_CIFTI,$(1),1,$(2),1,5)
-$(call X86_SUREC_DERLEYICI_CIFTI,$(1),6,$(2),6,5)
+$(eval $(call X86_SUREC_BOLUMU,$(1),1,$(2),1,5))
+$(eval $(call X86_SUREC_BOLUMU,$(1),6,$(2),6,5))
 endef
 
 $(call X86_SUREC_IKI_YARI,kaynak_cocuk,kaynak-cocuk)
@@ -5355,14 +5330,11 @@ calistir_bm_x86_program15: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/
 
 # RTC stresini ayrı çağır: make -j20 --output-sync=target calistir_bm_x86_rtc_stres
 RTC_TURLARI := 1 2 3 4 5 6 7 8 9 10
-RTC_C_TURLARI := $(addprefix calistir_bm_x86_rtc_c_,$(RTC_TURLARI))
-RTC_SELF_TURLARI := $(addprefix calistir_bm_x86_rtc_self_,$(RTC_TURLARI))
-.PHONY: calistir_bm_x86_rtc_stres $(RTC_C_TURLARI) $(RTC_SELF_TURLARI)
-calistir_bm_x86_rtc_stres: $(RTC_C_TURLARI) $(RTC_SELF_TURLARI)
-$(RTC_C_TURLARI): RTC_DERLEYICI = $(BUILD)/kemgu$(EXE)
-$(RTC_SELF_TURLARI): RTC_DERLEYICI = $(BUILD)/codegen$(EXE)
-$(RTC_C_TURLARI) $(RTC_SELF_TURLARI): $(X86_KAHIN_ON)
-	@PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin SUREC_DERLEYICILER=$(RTC_DERLEYICI) bash test/bm_x86_surec_harness.sh
+RTC_KAPILARI := $(addprefix calistir_bm_x86_rtc_,$(RTC_TURLARI))
+.PHONY: calistir_bm_x86_rtc_stres $(RTC_KAPILARI)
+calistir_bm_x86_rtc_stres: $(RTC_KAPILARI)
+$(RTC_KAPILARI): $(X86_KAHIN_ON)
+	@PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_bm_x86_boru
 test_tumu: calistir_bm_x86_boru
@@ -5484,23 +5456,17 @@ test_tumu: calistir_bm_x86_tcp_secenek
 calistir_bm_x86_tcp_secenek: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
 	@bash test/bm_x86_nic_harness.sh secenek
 
-PARCALAR_X86_TCP_VERIM := calistir_bm_x86_tcp_verim_c_olcekli calistir_bm_x86_tcp_verim_c_olceksiz calistir_bm_x86_tcp_verim_self_olcekli calistir_bm_x86_tcp_verim_self_olceksiz
+PARCALAR_X86_TCP_VERIM := calistir_bm_x86_tcp_verim_olcekli calistir_bm_x86_tcp_verim_olceksiz
 .PHONY: calistir_bm_x86_tcp_verim $(PARCALAR_X86_TCP_VERIM)
 test_tumu: calistir_bm_x86_tcp_verim
 calistir_bm_x86_tcp_verim: $(PARCALAR_X86_TCP_VERIM)
 $(PARCALAR_X86_TCP_VERIM): $(X86_KAHIN_ON)
 
-calistir_bm_x86_tcp_verim_c_olcekli:
-	@NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_VERIM_KIPI=olcekli bash test/bm_x86_nic_harness.sh verim
+calistir_bm_x86_tcp_verim_olcekli:
+	@NIC_VERIM_KIPI=olcekli bash test/bm_x86_nic_harness.sh verim
 
-calistir_bm_x86_tcp_verim_c_olceksiz:
-	@NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_VERIM_KIPI=olceksiz bash test/bm_x86_nic_harness.sh verim
-
-calistir_bm_x86_tcp_verim_self_olcekli:
-	@NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_VERIM_KIPI=olcekli bash test/bm_x86_nic_harness.sh verim
-
-calistir_bm_x86_tcp_verim_self_olceksiz:
-	@NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_VERIM_KIPI=olceksiz bash test/bm_x86_nic_harness.sh verim
+calistir_bm_x86_tcp_verim_olceksiz:
+	@NIC_VERIM_KIPI=olceksiz bash test/bm_x86_nic_harness.sh verim
 
 .PHONY: calistir_bm_x86_soket
 test_tumu: calistir_bm_x86_soket
@@ -5557,33 +5523,21 @@ calistir_kem_os_arm_ag: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 
 .PHONY: calistir_bm_x86_ag_saglamlik
 test_tumu: calistir_bm_x86_ag_saglamlik
-PARCALAR_X86_AG_SAGLAMLIK := calistir_bm_x86_ag_saglamlik_c_aktarim \
-	calistir_bm_x86_ag_saglamlik_c_cerceve \
-	calistir_bm_x86_ag_saglamlik_c_zaman \
-	calistir_bm_x86_ag_saglamlik_self_aktarim \
-	calistir_bm_x86_ag_saglamlik_self_cerceve \
-	calistir_bm_x86_ag_saglamlik_self_zaman
+PARCALAR_X86_AG_SAGLAMLIK := calistir_bm_x86_ag_saglamlik_aktarim \
+	calistir_bm_x86_ag_saglamlik_cerceve \
+	calistir_bm_x86_ag_saglamlik_zaman
 .PHONY: $(PARCALAR_X86_AG_SAGLAMLIK)
 calistir_bm_x86_ag_saglamlik: $(PARCALAR_X86_AG_SAGLAMLIK)
 $(PARCALAR_X86_AG_SAGLAMLIK): $(X86_KAHIN_ON)
 
-calistir_bm_x86_ag_saglamlik_c_aktarim:
-	@NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_SAGLAMLIK=aktarim bash test/bm_x86_nic_harness.sh saglamlik_ag
+calistir_bm_x86_ag_saglamlik_aktarim:
+	@NIC_SAGLAMLIK=aktarim bash test/bm_x86_nic_harness.sh saglamlik_ag
 
-calistir_bm_x86_ag_saglamlik_c_cerceve:
-	@NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_SAGLAMLIK=cerceve bash test/bm_x86_nic_harness.sh saglamlik_ag
+calistir_bm_x86_ag_saglamlik_cerceve:
+	@NIC_SAGLAMLIK=cerceve bash test/bm_x86_nic_harness.sh saglamlik_ag
 
-calistir_bm_x86_ag_saglamlik_c_zaman:
-	@NIC_DERLEYICILER=$(BUILD)/kemgu$(EXE) NIC_SAGLAMLIK=zaman bash test/bm_x86_nic_harness.sh saglamlik_ag
-
-calistir_bm_x86_ag_saglamlik_self_aktarim:
-	@NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_SAGLAMLIK=aktarim bash test/bm_x86_nic_harness.sh saglamlik_ag
-
-calistir_bm_x86_ag_saglamlik_self_cerceve:
-	@NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_SAGLAMLIK=cerceve bash test/bm_x86_nic_harness.sh saglamlik_ag
-
-calistir_bm_x86_ag_saglamlik_self_zaman:
-	@NIC_DERLEYICILER=$(BUILD)/codegen$(EXE) NIC_SAGLAMLIK=zaman bash test/bm_x86_nic_harness.sh saglamlik_ag
+calistir_bm_x86_ag_saglamlik_zaman:
+	@NIC_SAGLAMLIK=zaman bash test/bm_x86_nic_harness.sh saglamlik_ag
 
 .PHONY: calistir_bm_x86_ag_iki calistir_bm_x86_ag_pc
 test_tumu: calistir_bm_x86_ag_iki
@@ -5672,9 +5626,7 @@ kapi_sinifi_x86-qemu: calistir_bm_x86_hda_acilis
 test_tumu: calistir_bm_x86_hda_acilis
 calistir_bm_x86_hda_acilis: $(X86_SMP_ON)
 	@if [ -z "$(PAKET_DEPOSU_ON)" ]; then echo "ATLANDI (QEMU veya OVMF yok): HDA açılışı"; else \
-	  for d in kemgu codegen; do \
-	    python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tools -- tests/qemu/dalga71_hda.py build/$$d$(EXE) || exit $$?; \
-	  done; \
+	  python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tools -- tests/qemu/dalga71_hda.py build/codegen$(EXE) || exit $$?; \
 	fi
 
 .PHONY: calistir_bm_x86_smp_kesif
@@ -5686,13 +5638,13 @@ calistir_bm_x86_smp_kesif: $(X86_SMP_ON)
 test_tumu: calistir_bm_x86_smp_ap
 calistir_bm_x86_smp_ap: $(X86_SMP_ON)
 	@bash test/bm_x86_smp_harness.sh ap
-	@SUREC_KAHIN=smp_kahin SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) bash test/bm_x86_surec_harness.sh
+	@SUREC_KAHIN=smp_kahin bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_bm_x86_smp_tik
 test_tumu: calistir_bm_x86_smp_tik
 calistir_bm_x86_smp_tik: $(X86_SMP_ON)
 	@bash test/bm_x86_smp_harness.sh tik
-	@SMP_KABUK_GS=1 SUREC_KAHIN=smp_kahin SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) bash test/bm_x86_surec_harness.sh
+	@SMP_KABUK_GS=1 SUREC_KAHIN=smp_kahin bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_bm_x86_smp_kilit
 test_tumu: calistir_bm_x86_smp_kilit
@@ -5832,12 +5784,12 @@ calistir_x86_kabuk_gecmisi: $(X86_KAHIN_ON)
 
 .PHONY: kem_os_usb_tani.img
 kem_os_usb_tani.img: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o $(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o $(BUILD)/bm_x86_panik.o
-	@SUREC_TANI_IMAJ=1 SUREC_USB_CIKTI=$(BUILD)/kem_os_usb_tani.img SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) bash test/bm_x86_surec_harness.sh
+	@SUREC_TANI_IMAJ=1 SUREC_USB_CIKTI=$(BUILD)/kem_os_usb_tani.img bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_x86_tani_imaji
 test_tumu: calistir_x86_tani_imaji
 calistir_x86_tani_imaji: kem_os_usb_tani.img $(X86_KAHIN_ON)
-	@SUREC_DERLEYICILER=$(BUILD)/kemgu$(EXE) SUREC_KAHIN=tani_urun bash test/bm_x86_surec_harness.sh
+	@SUREC_KAHIN=tani_urun bash test/bm_x86_surec_harness.sh
 
 # Pi ürün yazılımı ve QEMU fikstürü birbirinden ayrı tutulur.
 .PHONY: rpi_imaj calistir_rpi

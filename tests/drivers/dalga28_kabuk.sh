@@ -12,7 +12,7 @@ tur() (
     calisma_izle "$w"
     UEFI_CALISMA_DIZINI="$w" UEFI_DERLEYICI="$derleyici" UEFI_YALNIZ_DERLE=1 \
         UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem bash test/bm_x86_uefi_harness.sh
-    SUREC_KAHIN_DERLEYICI="$derleyici" python3 "tests/qemu/dalga28_${senaryo}_kahin.py" "$w"
+    python3 "tests/qemu/dalga28_${senaryo}_kahin.py" "$w"
 )
 
-calisma_iki_tur "dalga28-$senaryo" "build/dalga28-$senaryo-gunluk" tur build/kemgu build/codegen
+tur build/codegen

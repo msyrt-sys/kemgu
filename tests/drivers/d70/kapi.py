@@ -1,4 +1,4 @@
-"""Dalga 70. Her örnek kendi geçici dizininde iki derleyici ile çalışır."""
+"""Dalga 70. Her örnek kendi geçici dizininde codegen ile çalışır."""
 import hashlib
 import os
 import threading
@@ -137,11 +137,11 @@ def jdk():
 
 
 def el_sikisma(p, veri):
-    # Aynı JDK oturumunda iki derleyicinin bütün giden baytlarını karşılaştır.
+    # Aynı JDK oturumunda çıktı boyunu doğrula.
     def gonder(g, n):
         (p/"vektor").write_text(g.hex(), encoding="ascii")
-        a, b = [bytes(map(int, kos(p/(d+EK), cwd=p).splitlines())) for d in ("kemgu", "codegen")]
-        assert a == b and len(a) == n
+        a = bytes(map(int, kos(p/("codegen"+EK), cwd=p).splitlines()))
+        assert len(a) == n
         return a
 
     with subprocess.Popen(["java", KOK/"tools/gizli/Hibrit.java", "--kip", "hibrit"],
@@ -164,11 +164,11 @@ def el_sikisma(p, veri):
             saat.cancel()
             if j.poll() is None:
                 j.kill()
-    print("KGH1 C/self ↔ JDK iki imza, onaylar ve kök eşit")
+    print("KGH1 codegen ↔ JDK iki imza, onaylar ve kök eşit")
 
 
 def capraz(ad, veri, cikti):
-    # C ve self aynı çıktıyı verdi. Kapsül ve imzaları gerçek JDK API'sine gönder.
+    # Kapsül ve imzaları gerçek JDK API'sine gönder.
     ham = bytes(map(int, cikti.splitlines()))
     b = bytearray()
     if ad.startswith("kem"):
@@ -196,24 +196,21 @@ def dene(ad, uret):
         veri = list(uret())
         (p/"vektor").write_text(b"".join(veri).hex(), encoding="ascii")
         kaynak = KAYNAKLAR[{"kem1024": "kem", "dsa87": "dsa"}.get(ad, ad)]
-        cikti = []
-        for der in ["kemgu", "codegen"]:
-            yol = KOK/"build"/(der+EK)
-            kontrol = kos(yol, "--check", kaynak)
-            if der == "codegen" and not kontrol.startswith(b"OK"):
-                raise ValueError(kontrol)
-            ir = kos(yol, "--llvm", kaynak)
-            kos("clang", "-O2", "-Wno-override-module", "-x", "ir", "-", "-x", "none",
-                KOK/"build/kdl_runtime.o", KOK/"build/kdl_runtime_mmio.o",
-                "-o", p/(der+EK), input=ir)
-            if ad != "jdk":
-                cikti.append(kos(p/(der+EK), cwd=p))
+        der = "codegen"
+        yol = KOK/"build"/(der+EK)
+        kontrol = kos(yol, "--check", kaynak)
+        if not kontrol.startswith(b"OK"):
+            raise ValueError(kontrol)
+        ir = kos(yol, "--llvm", kaynak)
+        kos("clang", "-O2", "-Wno-override-module", "-x", "ir", "-", "-x", "none",
+            KOK/"build/kdl_runtime.o", KOK/"build/kdl_runtime_mmio.o",
+            "-o", p/(der+EK), input=ir)
         if ad == "jdk":
             return el_sikisma(p, veri[0])
-        assert cikti[0] == cikti[1]
+        cikti = kos(p/(der+EK), cwd=p)
         if ad.startswith(("kem", "dsa")):
-            capraz(ad, veri, cikti[0])
-        print(f"{ad} {len(veri)} örnek C/self geçti", flush=True)
+            capraz(ad, veri, cikti)
+        print(f"{ad} {len(veri)} örnek geçti", flush=True)
 
 
 if __name__ == "__main__":

@@ -26,16 +26,16 @@
 # YETERSIZ KANITTIR.
 # ============================================================================
 set -u
-: "${EXE=$(test -x build/kemgu.exe && echo .exe)}"
-KEMGU="${KEMGU:-build/kemgu${EXE}}"
-[ -x "$KEMGU" ] || KEMGU="build/kemgu"
+: "${EXE=$(test -x build/codegen.exe && echo .exe)}"
+CODEGEN="${CODEGEN:-build/codegen${EXE}}"
+[ -x "$CODEGEN" ] || CODEGEN="build/codegen"
 # [D-487] eksik ikili = HATA, atlama DEGIL.
-[ -x "$KEMGU" ] || { echo "🔴 HATA: kemgu ikilisi YOK ($KEMGU) — kapı KOŞMADI"; exit 1; }
+[ -x "$CODEGEN" ] || { echo "🔴 HATA: codegen ikilisi YOK ($CODEGEN) — kapı KOŞMADI"; exit 1; }
 
 F=test/cg_korpus/cg_bolge_ozet.kem
 [ -f "$F" ] || { echo "🔴 HATA: fikstür YOK ($F)"; exit 1; }
 
-IR=$("$KEMGU" --llvm "$F" 2>/dev/null) || { echo "🔴 HATA: IR üretilemedi"; exit 1; }
+IR=$("$CODEGEN" --llvm "$F" 2>/dev/null) || { echo "🔴 HATA: IR üretilemedi"; exit 1; }
 
 # ⚠ HER islevin kendi `kdl_bolge_olustur` cagrisi vardir -> dosya genelinde
 # `head -1` `topla`nınkini secer ve kapi SAHTE KIRMIZI verir (bu harness'in
@@ -73,7 +73,7 @@ fi
 #   kaçan işaretçi (döndürülür)          -> malloc  (serbest EDİLMEZ, UAF YOK)
 F2=test/cg_korpus/cg_bolge_al_hapsedilme.kem
 if [ -f "$F2" ]; then
-    IR2=$("$KEMGU" --llvm "$F2" 2>/dev/null) || { echo "🔴 HATA: $F2 için IR üretilemedi"; exit 1; }
+    IR2=$("$CODEGEN" --llvm "$F2" 2>/dev/null) || { echo "🔴 HATA: $F2 için IR üretilemedi"; exit 1; }
     NA=$(echo "$IR2" | grep -cE "call ptr @kdl_bolge_ayir\(")
     NM=$(echo "$IR2" | grep -cE "call ptr @malloc\(")
     if [ "$NA" -ne 1 ]; then
@@ -91,16 +91,14 @@ else
     echo "🔴 HATA: fikstür YOK ($F2)"; exit 1
 fi
 
-# [D-936] G52 BÖLGE-KAPALI İŞLEV — iki derleyicide MUTLAK ölçüm (bolge_operand yalnız C=self paritesini
+# [D-936] G52 BÖLGE-KAPALI İŞLEV — codegen ile MUTLAK ölçüm (bolge_operand yalnız C=self paritesini
 # ölçer; ikisi birlikte yanlışsa yeşil kalırdı). Her işlevin İLK dizi tahsisinin bölgesi: K_ önekli YEREL
 # (yalnız bölge-kapalı kuraldan gelebilir — dizi yerel yapıya konuyor), A_ önekli ÇAĞIRAN (kaçış kapısı:
 # Dizi parametresi, metin dönüşü, kapanış, GEÇİŞLİ kapanış, D-939 `bölge_bu`). Bir K_ ÇAĞIRAN'a düşerse kural ölü (G52
 # gerilemesi: bellek), bir A_ YEREL'e düşerse kural SAĞLAMSIZ (dönüşte serbest = UAF).
 F3=test/cg_korpus/cg_bolge_kapali.kem
-CODEGEN="${CODEGEN:-build/codegen${EXE}}"
-[ -x "$CODEGEN" ] || CODEGEN="build/codegen"
 [ -f "$F3" ] || { echo "🔴 HATA: fikstür YOK ($F3)"; exit 1; }
-for derl in "$KEMGU" "$CODEGEN"; do
+derl="$CODEGEN"
     [ -x "$derl" ] || { echo "🔴 HATA: derleyici YOK ($derl)"; exit 1; }
     SINIF=$("$derl" --llvm "$F3" 2>/dev/null | awk '/^define/{fn=$0; sub(/.*@/,"",fn); sub(/\(.*/,"",fn); bas=""}
         /kdl_bolge_olustur\(\)/{ if(bas==""){ bas=$1 } }
@@ -114,8 +112,8 @@ for derl in "$KEMGU" "$CODEGEN"; do
         esac
     done <<< "$SINIF"
     if [ "$nk" -ne 2 ] || [ "$na" -ne 5 ]; then echo "  🔴 $(basename "$derl"): ölçülen işlev sayısı K=$nk A=$na (beklenen 2/5)"; hata=1; fi
-done
-[ "$hata" -eq 0 ] && echo "    bölge-kapalı (C + self): K_ 2/2 YEREL, A_ 5/5 ÇAĞIRAN — DOĞRU"
+
+[ "$hata" -eq 0 ] && echo "    bölge-kapalı: K_ 2/2 YEREL, A_ 5/5 ÇAĞIRAN — DOĞRU"
 
 if [ "$hata" -eq 0 ]; then
     echo "=== bölge yönlendirme (çağrılan-özeti): ρ_yerel=$NY ρ_caller=$NC — DOĞRU ==="

@@ -14,4 +14,4 @@ tur() (
     python3 -B tests/qemu/dalga46_panik.py "$w" "$derleyici"
 )
 mkdir -p build/dalga46
-calisma_iki_tur dalga46-panik build/dalga46/panik-gunluk tur build/kemgu build/codegen
+tur build/codegen

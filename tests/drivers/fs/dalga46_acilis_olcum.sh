@@ -20,8 +20,7 @@ ek = '    kap_damga("d46_once");\n'+once+'    kap_damga("d46_son");\n'
 Path(sys.argv[2]).write_text(s.replace(once,ek),encoding='utf-8')
 PY
 # Sıralı çiftler iki QEMU örneğinin açılış zamanlamasının çakışmasını önler.
-for d in kemgu codegen; do
-    UEFI_YALNIZ_DERLE=1 UEFI_KAYNAK="$w/kem_os_x86_kabuk.kem" \
-      UEFI_CALISMA_DIZINI="$w/$d" UEFI_DERLEYICI="build/$d" bash test/bm_x86_uefi_harness.sh
-    python3 -B tests/qemu/dalga46_acilis_olcum.py "$w/$d" "$@"
-done
+d=codegen
+UEFI_YALNIZ_DERLE=1 UEFI_KAYNAK="$w/kem_os_x86_kabuk.kem" \
+  UEFI_CALISMA_DIZINI="$w/$d" UEFI_DERLEYICI="build/$d" bash test/bm_x86_uefi_harness.sh
+python3 -B tests/qemu/dalga46_acilis_olcum.py "$w/$d" "$@"

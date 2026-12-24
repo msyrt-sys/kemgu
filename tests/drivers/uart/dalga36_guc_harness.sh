@@ -16,13 +16,12 @@ metin = dosya.read_text(encoding='utf-8')
 assert metin.count(ayni) == 1
 (kok / dosya.name).write_text(metin.replace(ayni, degisik), encoding='utf-8')
 PY
-for derleyici in kemgu codegen; do
-    UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$kok/$derleyici" \
-        UEFI_DERLEYICI="build/$derleyici" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
-        bash test/bm_x86_uefi_harness.sh
-    python3 tests/drivers/uart/dalga36_guc_qemu.py "$kok/$derleyici"
-    UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$kok/$derleyici-cf9" \
-        UEFI_DERLEYICI="build/$derleyici" UEFI_KAYNAK="$kok/kem_os_x86_kabuk.kem" \
-        bash test/bm_x86_uefi_harness.sh
-    python3 tests/drivers/uart/dalga36_guc_qemu.py "$kok/$derleyici-cf9" --reset-yolu CF9
-done
+derleyici=codegen
+UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$kok/$derleyici" \
+    UEFI_DERLEYICI="build/$derleyici" UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem \
+    bash test/bm_x86_uefi_harness.sh
+python3 tests/drivers/uart/dalga36_guc_qemu.py "$kok/$derleyici"
+UEFI_YALNIZ_DERLE=1 UEFI_CALISMA_DIZINI="$kok/$derleyici-cf9" \
+    UEFI_DERLEYICI="build/$derleyici" UEFI_KAYNAK="$kok/kem_os_x86_kabuk.kem" \
+    bash test/bm_x86_uefi_harness.sh
+python3 tests/drivers/uart/dalga36_guc_qemu.py "$kok/$derleyici-cf9" --reset-yolu CF9

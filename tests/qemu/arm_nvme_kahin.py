@@ -49,10 +49,10 @@ def dene(w, imaj, aygit, yuksek=False):
 if __name__=='__main__':
     with calisma_dizini(prefix='arm-nvme-') as tmp:
         w = Path(tmp)
-        for ad in ('kemgu','codegen'):
-            kok = w/ad
-            kok.mkdir()
-            imaj = deney_derle(kok,'arm_nvme_konuk.kem',derleyici=Path('build')/ad)
-            dene(kok/'nvme',imaj,True)
-            dene(kok/'yuksek',imaj,True,True)
-            dene(kok/'olmayan',imaj,False)
+        ad = 'codegen'
+        kok = w/ad
+        kok.mkdir()
+        imaj = deney_derle(kok,'arm_nvme_konuk.kem',derleyici=Path('build')/ad)
+        dene(kok/'nvme',imaj,True)
+        dene(kok/'yuksek',imaj,True,True)
+        dene(kok/'olmayan',imaj,False)

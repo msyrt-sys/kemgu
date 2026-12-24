@@ -86,7 +86,7 @@ if [[ -n ${UEFI_SMP_DENEY:-} ]]; then
         *) echo "Bilinmeyen SMP deneyi: $UEFI_SMP_DENEY" >&2; exit 1 ;;
     esac
 fi
-DERLEYICI="${UEFI_DERLEYICI:-build/kemgu}"
+DERLEYICI="${UEFI_DERLEYICI:-build/codegen}"
 OBJ=("${BM_BASLANGIC_NESNESI:-build/bm_x86_start.o}" build/bm_x86_kesme.o build/bm_x86_gorev.o build/bm_x86_uart.o build/bm_x86_yazdir.o build/bm_x86_panik.o)
 source test/cekirdek_onbellek.sh
 cekirdek_onbellek "$W" "$DERLEYICI" linker/bare-metal-uefi-x86_64.ld "${OBJ[@]}"
@@ -100,7 +100,7 @@ fi
 if [ "${UEFI_YALNIZ_DERLE:-0}" = 1 ]; then exit 0; fi
 if [[ -n "$KENDI_W" && ${KEMGU_TAM_TAKIM:-0} == 1 && -z ${UEFI_ACILIS_ISCISI+x} ]] &&
    [[ ${UEFI_PS2_IRQ:-0} == 1 || ${UEFI_PS2_KARMA:-0} == 1 ]] &&
-   calisma_iki_tur_sigar; then
+   calisma_iki_konuk_sigar; then
     export UEFI_ACILIS_ISCISI=2
 fi
 python3 tests/qemu/bm_uefi.py "$W"

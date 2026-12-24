@@ -1008,10 +1008,15 @@
 - [ ] G68 [S] (D-994, H1) test/gomulu_korpus/acik.tsv: 26 tani farki (ret/kabul karari ayni; 1'i self FAZLA: linear_9f8de32eb3
       kismi tasima). Self L005/L009/L010/L011 sozcuk tanilarini basmiyor (P001 basiyor, ret ayni). Iki tarafin da reddettigi
       bozuk programlarin ~%6'sinda ikincil tani listesi farkli (`bozma_taramasi.py --fark`), cogu self'te fazladan T001.
-- [ ] G69 [M] (D-1003, H2) annotasyonsuz GENERIC yapi literali (`degisken k = Kutu { deger: x };`) tip denetiminden geciyor, iki
+- [x] G69 [M] (KAPANDI D-1019) (D-1003, H2) annotasyonsuz GENERIC yapi literali (`degisken k = Kutu { deger: x };`) tip denetiminden geciyor, iki
   derleyici de gecersiz IR uretiyor ("Cannot allocate unsized type"). C'de tamsayi/kesirli literalli alan T001 (tesadufi), digerleri OK.
   Cozum: tip argumanlarini alan degerlerinden cikar (`Kutu<tam32>`); o zamana dek SESLI (clang) hata, sessiz yanlis cevap degil.
-- [ ] G70 [M] (D-1003, H2, GUVENLIK) generic govdede T ile somut tip karisabiliyor: `h<Z>(p: Z, q: metin) -> Z { ver q; }` ve
+- [ ] **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
+  `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
+  (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
+  gecersiz IR; `uygula<T> Y<T>` metodunda `ver kendin.a[0]` → `ret ptr %<i32>`. Uc ayri kok: (1) yapi literalinde alan dizisinin
+  eleman baglami ikame edilmiyor, (2) `&Y<T>` argumanindan T cikarimi, (3) `y.a` elemaninin tipi ozellestirme ikamesinden gecmiyor.
+- [x] G70 [M] (KAPANDI D-1021) (D-1003, H2, GUVENLIK) generic govdede T ile somut tip karisabiliyor: `h<Z>(p: Z, q: metin) -> Z { ver q; }` ve
   `h<Z>(p: Z) -> metin { ver p; }` iki derleyicide de OK. Cagri Z'yi isaretci temsilli baska tipe baglarsa (Dizi) LLVM tipleri ayni
   kalir ve deger yanlis tiple okunur. Kural onerisi: T govdede OPAK (somut<->T atama yok; sayisal islec ve literal karsilastirmasi
   kalir, `0 - x` sonucu T). OLCULDU (C'de yalniz hedef=T yonu): repo'da 11 dosya; 2'si `0 - x`, 3'u ic ice generic alan ikamesi
@@ -5843,7 +5848,6 @@
   bölende yayılmaz). `select` KULLANMA: KEMGU-OS'un iç arka ucu (`ir_elf`) tanımıyor, tam takım yakaladı. `calistir_tasma` bölmeyi kapsamıyordu. Yan bulgu: tamsayı VEKTÖR bölmesi iki derleyicide de geçersiz IR
   üretiyordu (`icmp <4 x i32> .., 0`), hiçbir korpus dosyası bölmüyordu; şerit başına sıfır denetimi eklendi.
   Korpus: cg_en_kucuk_bolu_eksi_bir, cg_vektor_bolme.
-- G77: vektör kaydırmasında miktar denetimi yok (skalerde D-513 panik); aralık dışı miktar poison olabilir. Ölçülmedi.
 - 2026-12-23 D-1015: H1 — TEK DERLEYİCİ, VARSAYILAN (`KEMGU_TEK ?= 1`; eski düzen `KEMGU_TEK=0`). `build/kemgu` KEMGU derleyicisidir (= `build/codegen`); C yalnız karşılaştırma
   kapılarında referanstır (`build/kemgu_c`, `KAHIN_KAPILARI`). İLK TAM TAKIM: bütün çekirdek, sürücü ve QEMU kapıları yeşil; 10 kırmızının
   hepsi karşılaştırma/düzenek (kipsiz çağrı, `./` öneki, C'ye özgü IR notu, "fark kapandı"). Self'in varsayılan kipi artık C gibi `--check`.
@@ -5869,6 +5873,30 @@
   atlama artık hata; (3) `selfhost/checker.kem` (D-734'te donmuş kopya) silindi. ⚠ Artık ikinci derleyici yok: altın satır yenilenirken fark OKUNUR.
 - G78 (C82-001): `mantıksal` yapı alanı 4 bayt (`i32`), C derleyicisi 1 bayt (`i1`) kullanıyordu. Tek derleyicide tutarlı; bellek düzenine dayanan
   yer (MMIO, `dışa` ABI) için yerleşim dil tanımında yazılı değil.
-- G79: bozma taramasında C'nin reddedip KEMGU'nun kabul ettiği 42 program (T001 ×12, DRF002 ×3, L001 ×3, T002, T020, T016, MM003, T006, T011 …)
-  ve 5 fazla red. Liste: `python3 tools/derleme/bozma_taramasi.py` çıktısı.
 - G80: birçok QEMU/donanım kapısı `kemgu` ve `codegen` için iki tur koşuyor; ikisi artık aynı ikili. Tek tura indirmek takımı ciddi kısaltır.
+- 2026-12-23 D-1019 (G79 KAPANDI): bozma taramasında SESSİZ KABUL 42 → 3, sahte ret 0. Kalan 41 ayrılık (3 kabul + 38 ret) tek tek okundu;
+  `test/altin/bozma_sapma.tsv` program sırası + KEMGU kodu + gerekçe tutar. Kapı artık oran değil LİSTE sınar: listede olmayan sapma ve bayat satır kırmızı.
+  (1) SESSİZ YANLIŞ CEVAP / ÇÖKME, tarama DIŞINDA, olumlu örnek yazarken bulundu: iç modülden saran modülün üyesine çağrı (`m::ic` içinden `kare()`,
+  `ic::g()`, `ic::N`) kod üretiminde yalnız en içteki modülde aranıp ÜST DÜZEYDEKİ aynı ada ya da yerleşiğe bağlanıyordu (100 ≠ 9; `metin_uzunluk`
+  gölgesinde exit 139). Kural: saran modüller içten dışa (`saran_modul`; `fn_coz`, `goreli_islev`, nitelikli sabit, `kuresel_ad_coz`).
+  (2) SAHTE RET: modül üyesi işlevler çıplak adla da kaydediliyordu → üst düzeyde aynı adlı işlev varsa geçerli program T010/T020/T003. Modül kapsamı
+  katmanı (`kps_*`, `kontrol_modul`). (3) Yeni/genişleyen denetimler: `dizi_olustur`/`dizi_kapasite_ayarla` miktarı T028; işlev adı/`hiç`/bileşik değerin
+  skaler yerine kullanımı T001/T002/T006/T007/T008/T027/MM003/CP004; karışık genişlikte `& | ^` T001; gizli tip genişliği T001; var olmayan modül yolu
+  T016; atılan `tekkez_olustur`/`yetki_olustur`/`delege` L001; `yapı tekkez` deseninde lineer alan L001/L002; somut skalerin `T` dönüşüne verilmesi T020;
+  annotasyonsuz generic yapı literali T001 (hiç derlenmiyordu: clang "unsized type"); iç içe generic literalde beklenen tip (`Dis<metin>` içinde `Ic { v: 1 }`).
+  Korpus: `tc125_01`, `tc125_02`, `cg_modul_kapsami`. Kural başına sabotaj koşuldu.
+- G81: `eşleş hata(..)` içinde hiç koşmayacak `tamam(g)` kolunun yük tipi yok; denetim susuyor, kod üretimi duruyor (b_09309).
+- G82: `işlev main() -> mantıksal/dtam8/…` `define i1/i8 @main` yayılır, dönüş yazmacının üst bitleri tanımsız: POSIX 8 bite kırptığı için görünmez,
+  Windows'ta çöp çıkış kodu (CI'da `cg2_bool_lit` 0xa763ca01). `main` her zaman `i32` dönmeli (genişletilmiş).
+- G84: modüldeki `yapı N` ile üst düzeydeki `yapı N` tek tabloda çakışıyor (geçerli program T017/T012/T009 ile reddediliyor; C kabul edip derleyemiyordu).
+- 2026-12-23 D-1020 (G83): NULL SIZINTISI — dönüş tipi olan işlevin sonuna `ver` olmadan ulaşılabiliyorsa **T047**. Öncesinde iki derleyici de kabul
+  edip örtük 0/null döndürüyordu: `işlev f(x: tam32) -> &tam32 { }` ve işlev tipli dönüş GÜVENLİ kodda exit 139 ("null yok" garantisi deliniyordu).
+  Kural `sonuna_ulasir`: `eğer` ancak `değilse` ile, `eşleş` ancak tüketiciyse, `iken doğru` her zaman kapanır; metot, özellik gövdesi, modül ve blok
+  kapanış dâhil. Etki ölçüldü: depodaki 2946 `.kem` ve 24 birleşik çekirdekte 0 yeni ret. Bozma taramasında `ver`i silinen 357 program artık reddediliyor.
+- G77 KAPANDI (kusur yoktu): vektör kaydırması derleme anında T028; örneği `tc126_01`.
+- 2026-12-24 D-1021 (G70): GENERİK GÖVDEDE `T` OPAK. `tam_tip` denetlenen işlevin (ve içinde bulunduğu `uygula<T>`nin) kendi tip parametresini
+  `%T` diye verir; öncesinde "?" idi ve bütün uyumluluk kuralları susuyordu. `al(p)` (`al(x: metin)`, `p: Z`) güvenli kodda exit 139 idi. Başka bildirimin `T`si
+  (düğümü bu işlevin düğüm aralığı dışında) joker kalır. Sayısal işleç ve sayı literaliyle karşılaştırma serbest (gövde şablondur).
+- D-1021 ikinci kural: `olarak` bileşik, kullanıcı ve generic tipte yalnız aynı tipe (E002). `5 olarak Dizi<tam32>`, `d olarak Dizi<metin>` exit 139 idi; C reddediyordu.
+  Etki: depodaki kaynaklarda 0 yeni ret, birleşik çekirdeklerde 0 fark; bozma taramasında 6 yeni bilinçli ret. Örnekler `tc127_01`, `cg_generic_opak`.
+- G85 AÇILDI: olumlu örnek yazılırken bulundu (generic yapının `Dizi<T>` alanı, sessiz yanlış sonuç).

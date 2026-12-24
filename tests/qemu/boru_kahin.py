@@ -10,7 +10,7 @@ from dalga12_fat import Fat
 from dalga12_kahin import boot, fsck, sha
 from dalga32_kilitle_kahin import kilit_kos
 from dalga32_betik_kahin import DOSYALAR as UZUN_BETIKLER, uzun_betik_kos
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 from uefi_kabuk_kahin import keys
@@ -196,7 +196,7 @@ def kos(w,tur, secim=None):
     dosyalar.update({'iz.txt':notlar,'akim.txt':buyuk})
     if tur == 'abi':
         kilitle=w/'kilitle.elf'
-        derle(Path(os.environ['SUREC_KAHIN_DERLEYICI']),Path('test/kullanici/kilitle.kem'),kilitle)
+        derle(Path(CODEGEN),Path('test/kullanici/kilitle.kem'),kilitle)
         dosyalar[kilitle.name]=kilitle.read_bytes()
     if tur == 'betik':
         dosyalar.update(UZUN_BETIKLER)
@@ -286,12 +286,12 @@ if __name__ == '__main__':
     # Yönlendirilen LLVM çıktısını aynı konukta çalıştırılabilir ELF'e dönüştür.
     if not a.tur and os.environ.get('KEMGU_QEMU_SMP', '1') == '1':
         from dalga54_elf import kos as elf_kos
-        elf_kos(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']), BoruConsole)
+        elf_kos(a.dizin.resolve(), Path(CODEGEN), BoruConsole)
         from dalga55_korpus import kos as korpus_kos
-        korpus_kos(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))
+        korpus_kos(a.dizin.resolve(), Path(CODEGEN))
         from dalga56_korpus import korpus_kos as yeni_korpus
-        yeni_korpus(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))
+        yeni_korpus(a.dizin.resolve(), Path(CODEGEN))
         from dalga57_korpus import korpus_kos as kesir_korpus
-        kesir_korpus(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))
+        kesir_korpus(a.dizin.resolve(), Path(CODEGEN))
         from dalga57_derle import kos as derle_kos
-        derle_kos(a.dizin.resolve(), Path(os.environ['SUREC_KAHIN_DERLEYICI']))
+        derle_kos(a.dizin.resolve(), Path(CODEGEN))

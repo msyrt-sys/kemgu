@@ -1,6 +1,7 @@
 """QEMU için üç bağımsız disk ve her FAT32 bölümünün doğrulanabilir sınırları."""
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import errno
 import os
 import shutil
@@ -16,6 +17,8 @@ DATA = uuid.UUID('EBD0A0A2-B9E5-4433-87C0-68B6B72699C7')
 KEMGU = uuid.UUID('9A601CA3-37DD-5890-B72D-64972F96F29D')
 ESP = uuid.UUID('C12A7328-F81F-11D2-BA4B-00A0C93EC93B')
 FAT_LEN = 64 * 1024**2 // SECTOR
+SATA_IMZA = 0x98F0D0C2
+SATA_TABAN = Path('build/dalga12-sata.img')
 
 
 @dataclass(frozen=True)
@@ -136,13 +139,44 @@ def mbr(path, source, offset, signature):
     return Parti(path,1,2048,FAT_LEN,struct.pack('<I',signature),1)
 
 
+def sata_uret():
+    # Ayrı make süreçleri de yalnız tamamlanmış imajı görebilsin.
+    with TemporaryDirectory(dir=SATA_TABAN.parent) as td:
+        kaynak = Path(td)/'dalga12-fs.fat'
+        hazirla(kaynak)
+        disk = Path(td)/SATA_TABAN.name
+        mbr(disk, kaynak, 0, SATA_IMZA)
+        disk.replace(SATA_TABAN)
+
+
+def sata_hazirla(w, source):
+    disk = w/SATA_TABAN.name
+    if os.environ.get('KEMGU_DALGA12_ORTAK') != '1':
+        # Betik doğrudan da çalıştırılabilir.
+        hazirla(source)
+        return mbr(disk, source, 0, SATA_IMZA)
+
+    # QEMU'ya ve yazma deneylerine ortak dosya tanıtıcısı verme.
+    sektor = 2048 + FAT_LEN
+    if disk.exists() and disk.samefile(SATA_TABAN):
+        raise ValueError('Konuk diski ortak taban olamaz')
+    if SATA_TABAN.stat().st_size != sektor * SECTOR:
+        raise ValueError('Dalga 12 SATA imajı yanlış boyda')
+    with disk.open('wb') as hedef:
+        kopyala(hedef, SATA_TABAN, sektor=sektor)
+        hedef.truncate()
+    with source.open('wb') as hedef:
+        kopyala(hedef, disk, 2048)
+        hedef.truncate()
+    return Parti(disk, 1, 2048, FAT_LEN, struct.pack('<I', SATA_IMZA), 1)
+
+
 def images(w, mode):
     source = w/'dalga12-fs.fat'
-    hazirla(source)
+    sata = sata_hazirla(w, source)
     boot = w/'dalga12-boot-gpt.img'
     hazirla_uefi(boot,w/'esp/EFI/BOOT/BOOTX64.EFI',w/'k.elf')
     nvme, = gpt(w/'dalga12-nvme.img', [(source,0,DATA)])
-    sata = mbr(w/'dalga12-sata.img',source,0,0x98F0D0C2)
     if mode == 'gpt':
         usb = gpt(w/'dalga12-usb.img', [(boot,2048,ESP),(source,0,DATA)])
     else:
@@ -180,3 +214,7 @@ def veri_haricinde_ozet(veri):
                 agac[yol]=hashlib.sha256(fat.chain(k)[:boy] if boy else b'').digest()
     gez(fat.root,'')
     return h.digest(),agac
+
+
+if __name__ == '__main__':
+    sata_uret()

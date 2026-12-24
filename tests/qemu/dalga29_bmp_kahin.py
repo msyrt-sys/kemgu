@@ -7,7 +7,7 @@ import sys
 from boru_kahin import BoruConsole
 from dalga12_kahin import boot, wait_for
 from psf_kahin import screendump
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -60,7 +60,7 @@ def ekran(c, komut, genislik, yukseklik):
 
 def kos(w):
     elf = w / 'goster.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici/goster.kem'), elf)
+    derle(CODEGEN, Path('test/kullanici/goster.kem'), elf)
     dosyalar = {
         'yirmi4.bmp': bmp(37, 13, 24, False),
         'otuz2.bmp': bmp(263, 251, 32, True),
@@ -83,7 +83,7 @@ def kos(w):
             if pid == 4:
                 assert ust == kare, 'Üstten 32 bit ve alttan 24 bit ekranları farklı'
                 if os.getenv('KEMGU_GOSTER_KARE'):
-                    ad = Path(os.environ['SUREC_KAHIN_DERLEYICI']).name
+                    ad = Path(CODEGEN).name
                     (Path(os.environ['KEMGU_GOSTER_KARE'])/(ad+'.ppm')).write_bytes(kare)
             isaret = f'[goster.elf pid={pid} cikis=0]\n'.encode()
             wait_for(p, lambda: isaret in seri.read_bytes())

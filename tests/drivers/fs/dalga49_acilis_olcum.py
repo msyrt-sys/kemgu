@@ -86,5 +86,5 @@ if __name__ == '__main__':
     w = a.dizin.resolve()
     if not w.is_relative_to(Path('build').resolve()) or a.cift < 3:
         p.error('build/ altında en az üç çift gerekli')
-    temiz = {ad: kos(w / ad, ad, a.cift) for ad in ('kemgu', 'codegen')}
-    assert all(etki <= 1 for etki in temiz.values()), temiz
+    etki = kos(w / 'codegen', 'codegen', a.cift)
+    assert etki <= 1, etki

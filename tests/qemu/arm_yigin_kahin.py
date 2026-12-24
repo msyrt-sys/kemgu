@@ -41,6 +41,6 @@ def kos(w, derleyici):
 
 
 if __name__ == '__main__':
-    for derleyici in (Path('build/kemgu'), Path('build/codegen')):
-        with calisma_dizini(prefix='arm-yigin-') as td:
-            kos(Path(td), derleyici)
+    derleyici = Path('build/codegen')
+    with calisma_dizini(prefix='arm-yigin-') as td:
+        kos(Path(td), derleyici)

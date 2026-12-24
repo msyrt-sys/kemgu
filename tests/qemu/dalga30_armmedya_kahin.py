@@ -51,11 +51,11 @@ if __name__ == '__main__':
     with calisma_dizini(prefix='d30-medya-') as td:
         w = Path(td)
         hatalar = []
-        for ad in ('kemgu', 'codegen'):
-            try:
-                imaj = derle(w / ad, Path('build') / ad, Path('build/kem_os_comb.kem'))
-                kos(w / (ad + '-kos'), imaj)
-            except Exception as e:
-                print(f'{ad}: {e!r}', flush=True)
-                hatalar.append(e)
+        ad = 'codegen'
+        try:
+            imaj = derle(w / ad, Path('build') / ad, Path('build/kem_os_comb.kem'))
+            kos(w / (ad + '-kos'), imaj)
+        except Exception as e:
+            print(f'{ad}: {e!r}', flush=True)
+            hatalar.append(e)
         assert not hatalar, hatalar

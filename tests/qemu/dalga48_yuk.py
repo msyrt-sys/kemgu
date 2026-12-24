@@ -35,9 +35,9 @@ SMP_ILERLEME = {'calistir_arm_smp', 'calistir_arm_smp_kilit',
 ILERLEME = re.compile(r'^YUK_ILERLEME (tamam|sure-siniri|bant-disi|esik-disi)$', re.MULTILINE)
 ACILIS = 'calistir_bm_x86_acilis_suresi'
 BASARIM = {ACILIS}
-ACILIS_BASLIK = re.compile(r'^Süreç derleyicisi: build/(kemgu|codegen);', re.MULTILINE)
+ACILIS_BASLIK = re.compile(r'^Süreç derleyicisi: build/codegen;', re.MULTILINE)
 ACILIS_MEDYAN = re.compile(r'^ACILIS_MEDYAN host=(\d+\.\d+) konuk=(\d+\.\d+) ', re.MULTILINE)
-ACILIS_SUTUNLAR = ('kemgu_host_ms', 'kemgu_konuk_ms', 'codegen_host_ms', 'codegen_konuk_ms')
+ACILIS_SUTUNLAR = ('codegen_host_ms', 'codegen_konuk_ms')
 
 
 HEDEFLER = {
@@ -73,16 +73,9 @@ def durdur(surec):
     surec.wait()
 
 
-def derleyici_sonuclari(cikti, ad, isaretler):
-    ayirac = rf'^{re.escape(ad)} turu build/(kemgu|codegen) \(rc=(\d+)\)$'
-    basliklar = list(re.finditer(ayirac, cikti, re.M))
-    sonuc = {}
-    for i, baslik in enumerate(basliklar):
-        son = basliklar[i + 1].start() if i + 1 < len(basliklar) else len(cikti)
-        satirlar = cikti[baslik.end():son].splitlines()
-        tam = all(sum(s.startswith(i) for s in satirlar) == 1 for i in isaretler)
-        sonuc[baslik[1]] = int(baslik[2]) or int(not tam)
-    return tuple(sonuc.get(d, 'eksik') for d in ('kemgu', 'codegen'))
+def isaretler_tam(cikti, isaretler):
+    satirlar = cikti.splitlines()
+    return all(sum(s.startswith(i) for s in satirlar) == 1 for i in isaretler)
 
 
 def kapi_kos(komut, ortam, log, cpular):
@@ -123,16 +116,10 @@ def tarama_plani(kok):
 
 def acilis_olcumleri(cikti):
     basliklar = list(ACILIS_BASLIK.finditer(cikti))
-    if sorted(b[1] for b in basliklar) != ['codegen', 'kemgu']:
+    if len(basliklar) != 1:
         return ()
-    olcumler = {}
-    for i, baslik in enumerate(basliklar):
-        son = basliklar[i + 1].start() if i + 1 < len(basliklar) else len(cikti)
-        medyanlar = ACILIS_MEDYAN.findall(cikti[baslik.end():son])
-        if len(medyanlar) != 1:
-            return ()
-        olcumler[baslik[1]] = tuple(map(float, medyanlar[0]))
-    return (*olcumler['kemgu'], *olcumler['codegen'])
+    medyanlar = ACILIS_MEDYAN.findall(cikti[basliklar[0].end():])
+    return tuple(map(float, medyanlar[0])) if len(medyanlar) == 1 else ()
 
 
 def tur_olc(ad, kapsanan, dizin, make_rc, cpu_orani, yuk_yasiyor):
@@ -251,7 +238,7 @@ def kos(hedef, cpular, turlar, adet, kok):
         komut = [*sabitle, sys.executable, '-B', 'tests/qemu/dalga48_arm_kilit.py', *imajlar]
     else:
         makefile, kapi, calistirici, isaretler = HEDEFLER[hedef]
-        # -j1 iki CPU'ya sabitli make'i sınırlar, NIC'in yerleşik C/self çiftini korur.
+        # -j1 iki CPU'ya sabitli make'i sınırlar.
         komut = [*sabitle, 'make', '-f', makefile, '-j1', '--output-sync=target', kapi]
     print(f'{kapi}, CPU {sorted(cpular)}, {adet} yük konuğu, kayıt {dizin}', flush=True)
     hata = 0
@@ -259,18 +246,17 @@ def kos(hedef, cpular, turlar, adet, kok):
         surecler = yuk_konuklari(yonetim, sabitle, dizin, adet)
         tablo = yonetim.enter_context((dizin / 'turlar.tsv').open('w', encoding='utf-8', newline=''))
         yaz = csv.writer(tablo, delimiter='\t')
-        yaz.writerow(('tur', 'make_rc', 'kemgu_rc', 'codegen_rc', 'sure_sn', 'cpu_mesgul', 'yuk_durumu'))
+        yaz.writerow(('tur', 'make_rc', 'isaretler_tam', 'sure_sn', 'cpu_mesgul', 'yuk_durumu'))
         for tur in range(1, turlar + 1):
             log = dizin / f'{tur:03}.log'
             rc, sure, oran = kapi_kos(komut, ortam, log, cpular)
             cikti = log.read_text(encoding='utf-8', errors='replace')
-            sonuclar = derleyici_sonuclari(cikti, calistirici, isaretler)
-            tam = sonuclar == (0, 0)
+            tam = isaretler_tam(cikti, isaretler)
             yuk = all(s.poll() is None for s in surecler) and oran >= 0.9
             hata += int(rc != 0 or not tam or not yuk)
-            yaz.writerow((tur, rc, *sonuclar, f'{sure:.3f}', f'{oran:.3f}', int(yuk)))
+            yaz.writerow((tur, rc, int(tam), f'{sure:.3f}', f'{oran:.3f}', int(yuk)))
             tablo.flush()
-            print(f'{hedef} {tur}/{turlar}: rc={rc}, C/self={sonuclar}, CPU={oran:.1%}, '
+            print(f'{hedef} {tur}/{turlar}: rc={rc}, işaretler={tam}, CPU={oran:.1%}, '
                   f'yük={int(yuk)}, {sure:.1f} sn', flush=True)
             if not yuk:
                 print(f'Yük doğrulanamadı. Tamamlanan tur {tur}/{turlar}.', flush=True)

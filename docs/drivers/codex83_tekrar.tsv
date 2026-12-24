@@ -1,0 +1,632 @@
+hedef	betik	derleyici boyutu	öteki boyutlar (make girdisi)	çağrı
+_calistir_dalga25	tests/drivers/dalga25_kapi.sh	betik döngüsü	gecmis	2
+_calistir_dalga27_acilis_ekran	tests/drivers/dalga27_x86.sh	betik döngüsü	acilis-ekran	2
+_calistir_dalga27_arm_ag	tests/qemu/dalga27_arm_ag_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga27_arm_fat32	tests/qemu/arm_fat_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga27_arm_nvme	tests/qemu/arm_nvme_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga27_istatistik	tests/drivers/dalga27_x86.sh	betik döngüsü	istatistik	2
+_calistir_dalga27_kabuk	tests/drivers/dalga27_x86.sh	betik döngüsü	ikame	2
+_calistir_dalga27_sohbet	tests/drivers/dalga27_x86.sh	betik döngüsü	sohbet	2
+_calistir_dalga27_tcp32	tests/drivers/dalga27_x86.sh	betik döngüsü	tcp32	2
+_calistir_dalga28_arm_acilis	tests/qemu/dalga28_arm_acilis_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1 --azami-konuk-ms 40	2
+_calistir_dalga28_arm_ext2	tests/qemu/dalga28_arm_ext2_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga28_arm_izleme	tests/qemu/dalga28_arm_izleme_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga28_arsiv	tests/drivers/dalga28_kabuk.sh	betik döngüsü	arsiv	2
+_calistir_dalga28_betik	tests/drivers/dalga28_kabuk.sh	betik döngüsü	betik	2
+_calistir_dalga28_daha	tests/drivers/dalga28_kabuk.sh	betik döngüsü	daha	2
+_calistir_dalga28_ext2	tests/drivers/dalga28_ext2.sh	betik döngüsü	varsayılan	2
+_calistir_dalga28_ext2_dizin	tests/drivers/dalga28_ext2.sh	betik döngüsü	dizin	2
+_calistir_dalga28_ext2_dolu	tests/drivers/dalga28_ext2.sh	betik döngüsü	dolu	2
+_calistir_dalga28_ext2_fsck	tests/drivers/dalga28_kabuk.sh	betik döngüsü	PYTHONPATH=tests/drivers/fs ext2_fsck	2
+_calistir_dalga28_gzip	tests/drivers/dalga28_kabuk.sh	betik döngüsü	gzip	2
+_calistir_dalga28_gzip_yaz	tests/drivers/dalga28_kabuk.sh	betik döngüsü	gzip_yaz	2
+_calistir_dalga28_ortam	tests/drivers/dalga28_kabuk.sh	betik döngüsü	ortam	2
+_calistir_dalga28_tablo	tests/drivers/dalga28_kabuk.sh	betik döngüsü	tablo	2
+_calistir_dalga28_targz	tests/drivers/dalga28_kabuk.sh	betik döngüsü	targz	2
+_calistir_dalga29_alan	tests/drivers/dalga29_x86.sh	betik döngüsü	alan	2
+_calistir_dalga29_arac	tests/drivers/dalga29_arac.sh	betik döngüsü	varsayılan	2
+_calistir_dalga29_arm_ag	tests/qemu/dalga29_arm_ag_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga29_arm_dosya	tests/qemu/dalga29_arm_dosya_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga29_bmp	tests/drivers/dalga29_x86.sh	betik döngüsü	bmp	2
+_calistir_dalga29_ciz	tests/drivers/dalga29_x86.sh	betik döngüsü	ciz	2
+_calistir_dalga29_dns6	tests/drivers/dalga29_x86.sh	betik döngüsü	dns6	2
+_calistir_dalga29_durum	tests/drivers/dalga29_x86.sh	betik döngüsü	durum	2
+_calistir_dalga29_ext4	tests/drivers/dalga29_x86.sh	betik döngüsü	ext4	2
+_calistir_dalga29_fare	tests/drivers/dalga29_x86.sh	betik döngüsü	fare	2
+_calistir_dalga29_fark_ara	tests/drivers/dalga29_arac.sh	betik döngüsü	DALGA29_ARAC=fark	2
+_calistir_dalga29_fark_r	tests/drivers/dalga29_x86.sh	betik döngüsü	fark_r	2
+_calistir_dalga29_grup	tests/drivers/dalga29_x86.sh	betik döngüsü	grup	2
+_calistir_dalga29_htree	tests/drivers/dalga29_x86.sh	betik döngüsü	htree	2
+_calistir_dalga29_ipv6	tests/drivers/dalga29_ipv6.sh	betik döngüsü	varsayılan	2
+_calistir_dalga29_kes_cevir	tests/drivers/dalga29_arac.sh	betik döngüsü	DALGA29_ARAC=kes	2
+_calistir_dalga29_ses	tests/drivers/dalga29_x86.sh	betik döngüsü	ses	2
+_calistir_dalga29_wav_cal	tests/drivers/dalga29_x86.sh	betik döngüsü	wav_cal	2
+_calistir_dalga30_arm6	tests/qemu/dalga30_arm6_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga30_armmedya	tests/qemu/dalga30_armmedya_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	dhcp	2
+_calistir_dalga31_arm	tests/qemu/dalga31_arm_parite_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	kullanici	2
+_calistir_dalga32_arm	tests/qemu/dalga32_arm_medya_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga32_x86	tests/drivers/dalga32_x86.sh	betik döngüsü	ext3	2
+_calistir_dalga33_arm	tests/qemu/dalga33_arm_io_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga33_x86	tests/drivers/dalga33_x86.sh	betik döngüsü	9p	2
+_calistir_dalga34_arm	tests/qemu/dalga34_arm_http_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	gzip	2
+_calistir_dalga35_arm_omur	tests/qemu/dalga35_arm_omur_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga35_arm_parite	tests/qemu/dalga35_arm_parite_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_calistir_dalga35_bag	tests/drivers/dalga35_x86.sh	betik döngüsü	bag	2
+_calistir_dalga35_boru	tests/drivers/dalga26_omur.sh	betik döngüsü	--kip boru --adet 1000 --tur-butcesi 1024	2
+_calistir_dalga35_bul	tests/drivers/dalga35_x86.sh	betik döngüsü	bul	2
+_calistir_dalga35_dns	tests/drivers/dalga35_x86.sh	betik döngüsü	dns	2
+_calistir_dalga35_duzenle	tests/drivers/dalga35_x86.sh	betik döngüsü	duzenle	2
+_calistir_dalga35_gezgin	tests/drivers/dalga35_x86.sh	betik döngüsü	gezgin	2
+_calistir_dalga35_http	tests/drivers/dalga35_x86.sh	betik döngüsü	http	2
+_calistir_dalga35_is	tests/drivers/dalga35_x86.sh	betik döngüsü	is	2
+_calistir_dalga35_izle	tests/drivers/dalga35_x86.sh	betik döngüsü	izle	2
+_calistir_dalga35_lfn	tests/drivers/dalga35_x86.sh	betik döngüsü	lfn	2
+_calistir_dalga35_omur	tests/drivers/dalga26_omur.sh	betik döngüsü	--kip dosya --adet 1000 --tur-butcesi 4096	2
+_calistir_dalga35_resim	tests/drivers/dalga35_x86.sh	betik döngüsü	resim	2
+_calistir_dalga35_tab	tests/drivers/dalga35_x86.sh	betik döngüsü	tab	2
+_calistir_dalga35_tcp	tests/drivers/dalga26_omur.sh	betik döngüsü	--kip tcp --adet 60 --tur-butcesi 1024	2
+_calistir_dalga35_zip	tests/drivers/dalga35_x86.sh	betik döngüsü	zip	2
+_calistir_dalga36_ag_acilis	tests/drivers/uart/dalga36_ag_acilis_harness.sh	betik döngüsü	varsayılan	2
+_calistir_dalga36_arm	tests/drivers/ekran/dalga36_vt_arm_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga36/arm-vt-codegen	2
+_calistir_dalga36_arm	tests/drivers/kripto/dalga36_kripto_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga36/arm-sha512-codegen --mimari arm64 --sha512-hkdf	2
+_calistir_dalga36_arm	tests/drivers/kripto/dalga36_kripto_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga36/arm-vektor-codegen --mimari arm64	2
+_calistir_dalga36_arm	tests/drivers/kripto/dalga36_rastgele_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga36/arm-rng-codegen --arm64	2
+_calistir_dalga36_dhcp	tests/drivers/ag/dalga36_intel_harness.sh	betik döngüsü	dhcp	2
+_calistir_dalga36_dhcp	tests/drivers/dalga24_kabuk_harness.sh	betik döngüsü	dhcp_kira	2
+_calistir_dalga36_donanim	tests/drivers/uart/dalga36_donanim_harness.sh	betik döngüsü	varsayılan	2
+_calistir_dalga36_donanim_paket	tests/drivers/uart/dalga36_donanim_paket.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1 build/dalga36/paket-codegen	2
+_calistir_dalga36_egri	tests/drivers/kripto/dalga36_kripto_kahin.py	make döngüsü	build/dalga36/egri-codegen --egri25519 $(if $(filter 1,$(DALGA36_EGRI_UZUN)),--uzun)	2
+_calistir_dalga36_egri_arm	tests/drivers/kripto/dalga36_kripto_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1 build/dalga36/egri-arm-codegen --egri25519 --uzun --mimari arm64	2
+_calistir_dalga36_fare	tests/drivers/ekran/dalga36_terminal_harness.sh	betik döngüsü	dalga36_fare_kahin	2
+_calistir_dalga36_guc	tests/drivers/uart/dalga36_guc_harness.sh	betik döngüsü	varsayılan	2
+_calistir_dalga36_intel	tests/drivers/ag/dalga36_intel_harness.sh	betik döngüsü	varsayılan	2
+_calistir_dalga36_kripto	tests/drivers/kripto/dalga36_kripto_kahin.py	make döngüsü	build/dalga36/kripto-codegen	2
+_calistir_dalga36_masaustu_donanim	tests/drivers/uart/dalga36_masaustu_donanim.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1 build/dalga36/pc-codegen	2
+_calistir_dalga36_pty	tests/drivers/uart/dalga36_pty_harness.sh	betik döngüsü	varsayılan	2
+_calistir_dalga36_rastgele	tests/drivers/kripto/dalga36_rastgele_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1 build/dalga36/rastgele-codegen	2
+_calistir_dalga36_rndis	tests/drivers/usb/dalga36_rndis_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1 build/dalga36/rndis-codegen	2
+_calistir_dalga36_seri	tests/drivers/uart/dalga36_seri_harness.sh	betik döngüsü	varsayılan	2
+_calistir_dalga36_seri_dosya	tests/drivers/uart/dalga36_seri_dosya_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1 build/dalga36/seri-dosya-codegen	2
+_calistir_dalga36_sha512	tests/drivers/kripto/dalga36_kripto_kahin.py	make döngüsü	build/dalga36/sha512-codegen --sha512-hkdf	2
+_calistir_dalga36_ssh	tests/drivers/ag/dalga36_ssh_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1 build/dalga36/ssh-codegen	2
+_calistir_dalga36_terminal	tests/drivers/ekran/dalga36_terminal_harness.sh	betik döngüsü	dalga36_terminal_kahin	2
+_calistir_dalga36_tus	tests/drivers/ekran/dalga36_terminal_harness.sh	betik döngüsü	dalga36_tus_kahin	2
+_calistir_dalga37_canli	tests/drivers/ag/dalga37_kanal_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/canli-codegen --canli	2
+_calistir_dalga37_kanal	tests/drivers/ag/dalga37_kanal_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/kanal-codegen	2
+_calistir_dalga37_kex	tests/drivers/ag/dalga37_ssh_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/paramiko-codegen	2
+_calistir_dalga37_kimlik	tests/drivers/ag/dalga37_kimlik_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/kimlik-codegen	2
+_calistir_dalga37_konak	tests/drivers/ag/dalga37_konak_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/konak-codegen	2
+_calistir_dalga37_kripto	tests/drivers/kripto/dalga36_kripto_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/hkdf-codegen --siki --sha512-hkdf	2
+_calistir_dalga37_kripto	tests/drivers/kripto/dalga36_kripto_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/rastgele-codegen --siki --aead-rastgele	2
+_calistir_dalga37_kripto	tests/drivers/kripto/dalga36_kripto_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/rfc-codegen --siki	2
+_calistir_dalga37_masaustu	tests/drivers/ag/dalga37_openssh_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; --masaustu	2
+_calistir_dalga37_p256	tests/drivers/ag/dalga37_arm_qemu.py	make döngüsü	build/dalga37/p256-arm-codegen --p256	2
+_calistir_dalga37_p256	tests/drivers/ag/dalga37_p256_qemu.py	make döngüsü	build/dalga37/p256-x86-codegen	2
+_calistir_dalga37_sftp	tests/drivers/ag/dalga37_sftp_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/sftp-codegen	2
+_calistir_dalga37_sftp_olcum	tests/drivers/ag/dalga37_arm_olcum_qemu.py	make döngüsü	build/dalga37/olcum-arm-codegen	2
+_calistir_dalga37_sftp_olcum	tests/drivers/ag/dalga37_sftp_qemu.py	make döngüsü	build/dalga37/olcum-x86-codegen --olcum	2
+_calistir_dalga37_sifre	tests/drivers/ag/dalga36_ssh_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/chacha-codegen --sifre chacha20-poly1305@openssh.com	2
+_calistir_dalga37_sifre	tests/drivers/ag/dalga37_ssh_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; build/dalga37/aes-rekey-codegen --yenile	2
+_calistir_dalga37_sil	tests/drivers/ag/dalga37_sil_qemu.py	make döngüsü	build/dalga37/sil-codegen	2
+_calistir_dalga37_spark	tests/drivers/ag/dalga37_spark_qemu.py	make döngüsü	build/dalga37/spark-codegen	2
+_calistir_dalga37_ssh_arm	tests/drivers/ag/dalga37_arm_pty_qemu.py	make döngüsü	build/dalga37/arm-pty-codegen	2
+_calistir_dalga37_ssh_arm	tests/drivers/ag/dalga37_arm_qemu.py	make döngüsü	build/dalga37/arm-codegen	2
+_calistir_dalga37_tani	tests/drivers/ag/dalga37_tani_qemu.py	make döngüsü	build/dalga37/tani-codegen	2
+_calistir_dalga37_terminal	tests/drivers/ag/dalga37_openssh_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1;	2
+_calistir_dalga37_yeniden	tests/drivers/ag/dalga37_yeniden_qemu.py	make döngüsü	build/dalga37/yeniden-codegen	2
+_calistir_dalga37_yon	tests/drivers/ag/dalga37_yon_qemu.py	make döngüsü	build/dalga37/yon-codegen	2
+_calistir_dhcp_kira	tests/drivers/dalga24_kabuk_harness.sh	betik döngüsü	dhcp_kira	2
+_calistir_disk_dolu	tests/drivers/fs/dalga24_depolama_harness.sh	betik döngüsü	disk_dolu	2
+_calistir_ext2_vfs	tests/drivers/dalga27_x86.sh	betik döngüsü	ext2	2
+_calistir_fsck_qmp	tests/drivers/dalga24_kabuk_harness.sh	betik döngüsü	fsck_qmp	2
+_calistir_http_kalici	tests/drivers/dalga24_kabuk_harness.sh	betik döngüsü	http_kalici	2
+_calistir_ps_qmp	tests/drivers/dalga24_kabuk_harness.sh	betik döngüsü	ps_qmp	2
+_calistir_rota_qmp	tests/drivers/dalga24_kabuk_harness.sh	betik döngüsü	rota_qmp	2
+_calistir_seri_qmp	tests/drivers/dalga24_kabuk_harness.sh	betik döngüsü	seri_qmp	2
+_calistir_tcp_coklu	tests/drivers/dalga24_kabuk_harness.sh	betik döngüsü	tcp_coklu	2
+_calistir_tcp_kayip_pcap	tests/drivers/ag/tcp_kayip_pcap_harness.sh	betik döngüsü	varsayılan	2
+_calistir_tcp_sack	tests/drivers/ag/tcp_sack_harness.sh	betik döngüsü	varsayılan	2
+_calistir_usb_yuk	tests/drivers/fs/dalga24_depolama_harness.sh	betik döngüsü	usb_yuk	2
+_dalga26_arm_acilis	tests/qemu/arm_acilis_suresi.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_dalga26_arm_omur	tests/qemu/arm_omur_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1 --is-yuku surec	2
+_dalga26_arm_ramfb	tests/qemu/arm_ramfb_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_dalga26_arm_usb	tests/qemu/arm_usb_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_dalga26_karisik	tests/drivers/dalga26_omur.sh	betik döngüsü	--karisik-saniye 25	2
+_dalga26_pc	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=pc_cpu_matris	2
+_dalga26_profil_arm	tests/drivers/dalga26_profil.sh	betik döngüsü	arm	2
+_dalga26_profil_x86	tests/drivers/dalga26_profil.sh	betik döngüsü	x86	2
+_dalga26_uygulama	tests/drivers/dalga26_uygulama.sh	betik döngüsü	dosyalar	2
+_dalga39-arm-https-qemu	tests/drivers/ag/dalga39_arm_https_qemu.py	make döngüsü	varsayılan	2
+_dalga39-guven-qemu	tests/drivers/ag/dalga39_guven_qemu.py	make döngüsü	varsayılan	2
+_dalga39-https-olcum	tests/drivers/ag/dalga39_https_olcum.py	make döngüsü	arm64	2
+_dalga39-https-olcum	tests/drivers/ag/dalga39_https_olcum.py	make döngüsü	x86_64	2
+_dalga39-https-qemu	tests/drivers/ag/dalga39_https_qemu.py	make döngüsü	varsayılan	2
+_dalga39-keyupdate-qemu	tests/drivers/ag/dalga39_tls_keyupdate_qemu.py	make döngüsü	varsayılan	2
+_dalga39-kripto-qemu	tests/drivers/kripto/dalga39_kripto_qemu.py	make döngüsü	arm64	2
+_dalga39-kripto-qemu	tests/drivers/kripto/dalga39_kripto_qemu.py	make döngüsü	x86_64	2
+_dalga39-ocsp-qemu	tests/drivers/ag/dalga39_tls_qemu.py	make döngüsü	--ocsp	2
+_dalga39-psk-qemu	tests/drivers/ag/dalga39_arm_https_qemu.py	make döngüsü	--psk	2
+_dalga39-psk-qemu	tests/drivers/ag/dalga39_https_qemu.py	make döngüsü	--psk	2
+_dalga39-tls-negatif-qemu	tests/drivers/ag/dalga39_tls_negatif_qemu.py	make döngüsü	varsayılan	2
+_dalga39-tls-p256-qemu	tests/drivers/ag/dalga39_arm_https_qemu.py	make döngüsü	--p256	2
+_dalga39-tls-p256-qemu	tests/drivers/ag/dalga39_tls_qemu.py	make döngüsü	--p256	2
+_dalga39-tls-qemu	tests/drivers/ag/dalga39_tls_qemu.py	make döngüsü	varsayılan	2
+_dalga41-ab	tests/drivers/disk/dalga41_guncel_qemu.py	make döngüsü	--geri-donus	2
+_dalga41-ag-kur	tests/drivers/disk/dalga41_ag_kur_qemu.py	make döngüsü	varsayılan	2
+_dalga41-ayar-duzenle	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--ayar-duzenle	2
+_dalga41-ayarlar	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--ayarlar	2
+_dalga41-bosta	tests/drivers/disk/dalga41_bosta_qemu.py	ikiz hedef	build/dalga41/bosta15.jsonl	2
+_dalga41-durum	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--durum 32	2
+_dalga41-guc-kes	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü + ayrı girdi	--guc-kes 50 tohum=410600	1
+_dalga41-guc-kes	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü + ayrı girdi	--guc-kes 50 tohum=410650	1
+_dalga41-guncelle	tests/drivers/disk/dalga41_guncel_qemu.py	make döngüsü	varsayılan	2
+_dalga41-kalici	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--kalici nvme	2
+_dalga41-kalici	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--kalici sata	2
+_dalga41-kanal	tests/drivers/disk/dalga41_guncel_qemu.py	make döngüsü	--kanal	2
+_dalga41-kapanis	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--kapanis	2
+_dalga41-kur	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	varsayılan	2
+_dalga41-kur-saglamlik	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--saglamlik	2
+_dalga41-oturum	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--masa-oturum	2
+_dalga41-oturum	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--oturum	2
+_dalga41-sifreli-kur	tests/drivers/disk/dalga41_sifreli_kur_qemu.py	make döngüsü	varsayılan	2
+_dalga41-uzun	tests/drivers/disk/dalga41_uzun_qemu.py	ikiz hedef	build/dalga41/uzun14.jsonl	2
+_dalga41-yayinci-esp	tests/drivers/disk/dalga41_kur_qemu.py	make döngüsü	--yayinci-esp	2
+_dalga41-yedek	tests/drivers/disk/dalga41_yedek_qemu.py	make döngüsü	varsayılan	2
+_dalga42-acilis	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	acilis	2
+_dalga42-arm	tests/qemu/dalga42_arm_kahin.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; $$w --ornek build/dalga42/arm-codegen.ppm	2
+_dalga42-belgeler	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	belgeler	2
+_dalga42-bildirim	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	bildirim	2
+_dalga42-cizim	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	cizim	2
+_dalga42-cubuk	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	cubuk	2
+_dalga42-dose	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	dose	2
+_dalga42-dosyalar	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	dosyalar	2
+_dalga42-duvar	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	duvar	2
+_dalga42-ekran-goruntusu	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	ekran-goruntusu	2
+_dalga42-erisim	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	erisim	2
+_dalga42-guncel-bildirim	tests/drivers/disk/dalga41_guncel_qemu.py	make döngüsü	--bildirim	2
+_dalga42-islemler	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	islemler	2
+_dalga42-kilavuz	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	kilavuz	2
+_dalga42-menu	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	menu	2
+_dalga42-odak	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	odak	2
+_dalga42-pano	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	pano	2
+_dalga42-saglamlik	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	saglamlik	2
+_dalga42-ssh	tests/drivers/ag/dalga37_openssh_qemu.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; --genis --ornek build/dalga42/ssh-codegen.ppm	2
+_dalga42-surukle	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	surukle	2
+_dalga42-takvim	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	takvim	2
+_dalga42-uygulamalar	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	uygulamalar	2
+_dalga43-arama	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	arama	2
+_dalga43-arm	tests/drivers/ekran/dalga43_arm.sh	betik döngüsü	varsayılan	2
+_dalga43-ayarlar	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	ayarlar	2
+_dalga43-baski	tests/drivers/ekran/dalga43_surec.sh	betik döngüsü	baski	2
+_dalga43-bildirim	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	bildirim-gecmisi	2
+_dalga43-cokme	tests/drivers/ekran/dalga43_surec.sh	betik döngüsü	DALGA43_TEKRAR="100" cokme	2
+_dalga43-cop	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	cop	2
+_dalga43-etki-olcum	tests/qemu/dalga43_etki_olcum.py	make döngüsü	PYTHONDONTWRITEBYTECODE=1; $$w	2
+_dalga43-etkiler	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	etkiler	2
+_dalga43-galeri	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	galeri	2
+_dalga43-gop	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	gop	2
+_dalga43-gorev	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	gorev	2
+_dalga43-kilit	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	kilit	2
+_dalga43-kisayol	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	kisayol	2
+_dalga43-oturum	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	oturum	2
+_dalga43-profil	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	cizim --profil acik	2
+_dalga43-profil	tests/drivers/ekran/dalga42_masaustu_harness.sh	betik döngüsü	cizim --profil kapali	2
+_dalga43-tarayici	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	tarayici	2
+_dalga43-yuk	tests/drivers/ekran/dalga43_yuk.sh	betik döngüsü	DALGA43_SURE="14400" DALGA43_ARALIK="300" DALGA43_DURAK="30"	2
+_dalga44-hda	tests/drivers/ses/dalga44_hda.sh	betik döngüsü	varsayılan	2
+_dalga44-kayit	tests/drivers/ses/dalga44_hda.sh	betik döngüsü	kayit	2
+_dalga44-masa-ses	tests/drivers/ses/dalga44_masa_ses.sh	betik döngüsü	varsayılan	2
+_dalga44-pcm	tests/drivers/ses/dalga44_hda.sh	betik döngüsü	pcm	2
+_dalga44-psci	tests/drivers/uart/dalga44_psci.sh	betik döngüsü	varsayılan	2
+_dalga45-arayuz	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	arayuz	2
+_dalga45-arm	tests/drivers/ekran/dalga43_arm.sh	betik döngüsü	arm-turkce	2
+_dalga45-bilimsel-hesap	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	bilimsel-hesap	2
+_dalga45-doseme	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	doseme	2
+_dalga45-goruntu-alma	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	goruntu-alma	2
+_dalga45-gri-yazi	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	gri-yazi	2
+_dalga45-klavye	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	klavye	2
+_dalga45-masa-yardim	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	masa-yardim	2
+_dalga45-muzik	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	muzik	2
+_dalga45-notlar-markdown	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	notlar-markdown	2
+_dalga45-otomatik-tema	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	otomatik-tema	2
+_dalga45-pano-gecmis	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	pano-gecmis	2
+_dalga45-pencere-gecisi	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	pencere-gecisi	2
+_dalga45-profil	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	olcekli-profil	2
+_dalga45-saat-alarm	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	saat-alarm	2
+_dalga45-sanal-masa	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	sanal-masa	2
+_dalga45-secim	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	secim	2
+_dalga45-simge-dose	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	simge-dose	2
+_dalga45-takvim-not	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	takvim-not	2
+_dalga45-tekrar	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	tekrar	2
+_dalga46-acilis-menu	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	acilis_menu	2
+_dalga46-acilis-olcum	tests/drivers/fs/dalga46_acilis_olcum.sh	betik döngüsü	varsayılan	2
+_dalga46-arm-tani	tests/drivers/fs/dalga46_arm_tani.sh	betik döngüsü	varsayılan	2
+_dalga46-esp-gunluk	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	varsayılan	2
+_dalga46-gunluk-uygulama	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	gunluk_uygulama	2
+_dalga46-kara-liste	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	kara_liste	2
+_dalga46-kur-onay	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	kur_onay	2
+_dalga46-log-duzey	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	log_duzey	2
+_dalga46-m900	test/bm_x86_surec_harness.sh	ortam	PYTHONDONTWRITEBYTECODE=1 SUREC_KAHIN=dalga46_m900	2
+_dalga46-m900-kurulu	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	m900_kurulu	2
+_dalga46-panik	tests/drivers/fs/dalga46_panik.sh	betik döngüsü	varsayılan	2
+_dalga46-sol	test/bm_x86_surec_harness.sh	ortam	PYTHONDONTWRITEBYTECODE=1 SUREC_KAHIN=dalga46_sol	2
+_dalga46-udp-gunluk	tests/drivers/fs/dalga46_esp.sh	betik döngüsü	udp_gunluk	2
+_dalga47-dayanik	tests/drivers/ekran/dalga47_dayanik.sh	betik döngüsü	varsayılan	2
+_dalga47-dayanik-kisa	tests/drivers/ekran/dalga47_dayanik.sh	betik döngüsü	--sure 1 --durak 0 --en-az-tur 4	2
+_dalga47-esp-kopya	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	esp-kopya	2
+_dalga47-guc	tests/drivers/fs/dalga47_x86.sh	betik döngüsü	guc	2
+_dalga47-karart	tests/drivers/fs/dalga47_x86.sh	betik döngüsü	karart	2
+_dalga47-nvme	tests/drivers/fs/dalga47_x86.sh	betik döngüsü	nvme	2
+_dalga47-rapor	tests/drivers/fs/dalga47_x86.sh	betik döngüsü	rapor	2
+_dalga47-saat	tests/drivers/fs/dalga47_x86.sh	betik döngüsü	saat	2
+_dalga47-saglik	tests/drivers/fs/dalga47_x86.sh	betik döngüsü	saglik	2
+_dalga48-bekci	tests/drivers/fs/dalga48_bekci.sh	betik döngüsü	varsayılan	2
+_dalga48-bildirim-paneli	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	bildirim-paneli-d48	2
+_dalga48-dayanik	tests/drivers/ekran/dalga47_dayanik.sh	betik döngüsü	--sure 7200 --en-az-tur 4 --kabuk-sabit	2
+_dalga48-dayanik-kisa	tests/drivers/ekran/dalga47_dayanik.sh	betik döngüsü	--sure 1 --durak 0 --en-az-tur 4 --kabuk-sabit	2
+_dalga48-duzenle	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	duzenle-d48	2
+_dalga48-duzenle-buyuk	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	duzenle-buyuk-d48	2
+_dalga48-duzenle-kapanis	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	duzenle-kapanis-d48	2
+_dalga48-duzenle-renk	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	duzenle-renk-d48	2
+_dalga48-erken	tests/drivers/fs/dalga48_acilis.sh	betik döngüsü	varsayılan	2
+_dalga48-guvenli	tests/drivers/fs/dalga48_guvenli.sh	betik döngüsü	varsayılan	2
+_dalga48-http-ps2	tests/qemu/dalga48_http_ps2.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_dalga49-arama	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	arama-d49	2
+_dalga49-arm-fs	tests/drivers/fs/dalga49_arm_fs.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1 $$w	2
+_dalga49-arsiv	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	arsiv-d49	2
+_dalga49-ayarlar	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	ayar-efi-d49	2
+_dalga49-cop-yas	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	cop-yas-d49	2
+_dalga49-giris	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	yerel-giris-d49	2
+_dalga49-zip-yaz	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	zip-yaz-d49	2
+_dalga50-ag-ayar	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	ag-ayar-d50	2
+_dalga50-ag-durum	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	ag-durum-d50	2
+_dalga50-izin	tests/drivers/dalga31_x86.sh	betik döngüsü	izin	2
+_dalga50-izin	tests/drivers/dalga31_x86.sh	betik döngüsü	yonetici	2
+_dalga50-oturum	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	oturum-d50	2
+_dalga50-oturum-tercih	tests/drivers/ekran/dalga43_masaustu.sh	betik döngüsü	oturum-tercih-d50	2
+_dalga51-acpi	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	acpi	2
+_dalga51-arm	tests/qemu/dalga51_arm.py	betik döngüsü	KEMGU_ARM_HIZ=tcg build/dalga51	2
+_dalga51-bos	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	bos	2
+_dalga51-cpu	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	cpu	2
+_dalga51-cubuk	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	cubuk	2
+_dalga51-grafik	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	grafik	2
+_dalga51-guc-ayari	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	guc-ayari	2
+_dalga51-guncel	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	guncel	2
+_dalga51-kare	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	kare	2
+_dalga51-sure	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	sure	2
+_dalga51-tik	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	tik	2
+_dalga51-yuva	tests/drivers/fs/dalga51_yuva.sh	betik döngüsü	varsayılan	2
+_dalga52-arama	tests/qemu/dalga52_arama.py	make döngüsü	varsayılan	2
+_dalga52-baslangic	tests/qemu/dalga52_baslangic.py	make döngüsü	varsayılan	2
+_dalga52-betik-iz	tests/qemu/dalga31_betik_kahin.py	make döngüsü	--derleyici	2
+_dalga52-betik-tab	tests/qemu/dalga35_tab_kahin.py	make döngüsü	--derleyici	2
+_dalga52-denetle	tests/qemu/dalga52_duzenle.py	make döngüsü	varsayılan	2
+_dalga52-png-pano	tests/qemu/dalga52_png_pano.py	make döngüsü	varsayılan	2
+_dalga52-son-dosyalar	tests/qemu/dalga52_son_dosyalar.py	make döngüsü	varsayılan	2
+_dalga52-token	tests/qemu/dalga52_kemgu_kahin.py	make döngüsü	varsayılan	2
+_dalga52-yedek	tests/drivers/disk/dalga52_yedek_qemu.py	make döngüsü	--kesinti	2
+_dalga52-zamanli-yedek	tests/drivers/disk/dalga52_zamanli_yedek.py	make döngüsü	gunluk	2
+_dalga52-zamanli-yedek	tests/drivers/disk/dalga52_zamanli_yedek.py	make döngüsü	haftalik	2
+_dalga53-acilis-olcum	tests/qemu/dalga53_ilk_acilis_olcum.py	make döngüsü	$$w/codegen	2
+_dalga53-arm	tests/qemu/dalga53_arm_ilk_acilis.py	make döngüsü	varsayılan	2
+_dalga53-arm	tests/qemu/dalga53_arm_llvm.py	make döngüsü	varsayılan	2
+_dalga53-duzenle-ir	tests/qemu/dalga52_duzenle.py	make döngüsü	--ir	2
+_dalga53-ilk-acilis	tests/qemu/dalga53_ilk_acilis.py	make döngüsü	--bos-hesap	2
+_dalga53-llvm	tests/qemu/dalga53_llvm.py	make döngüsü	varsayılan	2
+_dalga53-m900	tests/qemu/dalga53_ilk_acilis.py	make döngüsü	--m900	2
+_dalga54-arm	tests/qemu/dalga54_arm.py	betik döngüsü	varsayılan	2
+_dalga54-elf	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 elf	2
+_dalga54-g6	tests/drivers/dalga54.sh	betik döngüsü	g6	2
+_dalga54-m2	tests/drivers/dalga54.sh	betik döngüsü	m2	2
+_dalga54-menu	tests/drivers/dalga54.sh	betik döngüsü	menu	2
+_dalga54-model	tests/drivers/dalga54.sh	betik döngüsü	model	2
+_dalga54-olcum	tests/qemu/dalga54_olcum.py	make döngüsü	varsayılan	2
+_dalga54-sol	tests/drivers/dalga54.sh	betik döngüsü	sol	2
+_dalga54-solmenu	tests/drivers/dalga54.sh	betik döngüsü	solmenu	2
+_dalga55-cavs	tests/qemu/dalga55_cavs.py	make döngüsü	varsayılan	2
+_dalga55-f5	tests/qemu/dalga52_duzenle.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 --f5	2
+_dalga55-ir	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 ir 55	2
+_dalga55-korpus	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 korpus 55	2
+_dalga55-ornek	tests/qemu/dalga52_duzenle.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 --ornekler	2
+_dalga55-usb	tests/drivers/dalga54.sh	betik döngüsü	usb 55	2
+_dalga56-arm	tests/qemu/dalga53_arm_llvm.py	make döngüsü	--ir	2
+_dalga56-bolge	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 bolge 56	2
+_dalga56-korpus	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 korpus 56	2
+_dalga56-oz	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 oz_konuk 56	2
+_dalga56-sinir	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 sinir 56	2
+_dalga56-yazmac	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 yazmac 56	2
+_dalga57-arm-oz	tests/qemu/dalga57_arm_oz.py	make döngüsü	varsayılan	2
+_dalga57-ayikla	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 ayikla 57	2
+_dalga57-derle	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 derle 57	2
+_dalga57-korpus	tests/drivers/dalga54.sh	betik döngüsü	KEMGU_ELF_ONBELLEK=1 korpus 57	2
+_dalga58-pxe	tests/drivers/uart/dalga58_pxe.py	betik döngüsü	varsayılan	2
+_dalga58-yuzey	tests/drivers/ekran/guvensiz_test.py	betik döngüsü	varsayılan	2
+_dalga60-ekran	tests/qemu/dalga60_ekran.py	make döngüsü	KEMGU_ELF_ONBELLEK=1	2
+_dalga60-getir	tests/qemu/dalga60_ag.py	make döngüsü	KEMGU_ELF_ONBELLEK=1	2
+_dalga60-masa	tests/qemu/dalga60_ag.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 masa	2
+_dalga61-ek	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 bozuk	2
+_dalga61-ek	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 genis	2
+_dalga61-ek	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 yazi	2
+_dalga61-ek	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 yer	2
+_dalga61-qemu	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 alan	2
+_dalga61-qemu	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 cerez	2
+_dalga61-qemu	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 gezin	2
+_dalga61-qemu	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 gonder	2
+_dalga61-qemu	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 resim	2
+_dalga61-qemu	tests/qemu/dalga61.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 stil	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 ayrinti $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 gecmis $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 gorunum $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 hedef $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 kat $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 kayit $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 kod $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 kodlama $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 liste $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 odak $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 olcek $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 onar $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 sade $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 secim $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 tablo $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 yon $(DALGA62_ORNEK)	2
+_dalga62-qemu	tests/qemu/dalga62.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 yuzer $(DALGA62_ORNEK)	2
+_dalga63-ahci	tests/qemu/dalga63.py	make döngüsü	$(patsubst _dalga63-%,%,$@)	2
+_dalga63-akis	tests/qemu/dalga63.py	make döngüsü	$(patsubst _dalga63-%,%,$@)	2
+_dalga63-buyuk	tests/qemu/dalga63.py	make döngüsü	$(patsubst _dalga63-%,%,$@)	2
+_dalga63-durum	tests/qemu/dalga63.py	make döngüsü	$(patsubst _dalga63-%,%,$@)	2
+_dalga63-kodek	tests/qemu/dalga63.py	make döngüsü	$(patsubst _dalga63-%,%,$@)	2
+_dalga63-okuyucu	tests/qemu/okuyucu63.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 hatalar $(DALGA63_ORNEK)	2
+_dalga63-okuyucu	tests/qemu/okuyucu63.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 indir $(DALGA63_ORNEK)	2
+_dalga63-okuyucu	tests/qemu/okuyucu63.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 kutu $(DALGA63_ORNEK)	2
+_dalga63-okuyucu	tests/qemu/okuyucu63.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 onbellek $(DALGA63_ORNEK)	2
+_dalga63-okuyucu	tests/qemu/okuyucu63.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 sekme $(DALGA63_ORNEK)	2
+_dalga63-okuyucu	tests/qemu/okuyucu63.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 ses $(DALGA63_ORNEK)	2
+_dalga63-pci	tests/qemu/dalga63.py	make döngüsü	$(patsubst _dalga63-%,%,$@)	2
+_dalga63-red	tests/qemu/dalga63.py	make döngüsü	$(patsubst _dalga63-%,%,$@)	2
+_dalga63-wav	tests/qemu/dalga63.py	make döngüsü	$(patsubst _dalga63-%,%,$@)	2
+_dalga65-okuyucu	tests/qemu/okuyucu65.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 alan $(DALGA65_ORNEK)	2
+_dalga65-okuyucu	tests/qemu/okuyucu65.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 duzen $(DALGA65_ORNEK)	2
+_dalga65-okuyucu	tests/qemu/okuyucu65.py	make döngüsü	KEMGU_ELF_ONBELLEK=1 odak $(DALGA65_ORNEK)	2
+_dalga65-seri	tests/drivers/uart/dalga65_seri.py	make döngüsü	varsayılan	2
+_dalga65-ses	tests/drivers/ses/dalga65.py	make döngüsü	varsayılan	2
+_dalga66-qemu	tests/drivers/gizli/iki.py	make döngüsü	varsayılan	2
+_dalga66-qemu	tests/drivers/gizli/qemu66.py	make döngüsü	varsayılan	2
+_dalga66-qemu	tests/drivers/gizli/ret.py	make döngüsü	varsayılan	2
+_dalga68	tests/qemu/dalga68.py	betik döngüsü	$(BOLUM)	2
+_dalga69-qemu	tests/drivers/mavlink/takim.py	make döngüsü	varsayılan	2
+_dalga73-hat	tests/drivers/gizli/arm73.py	make döngüsü	varsayılan	2
+_dalga73-hat	tests/drivers/gizli/ram73.py	make döngüsü	varsayılan	2
+_dalga73-hat	tests/drivers/uart/dalga73_muhur.py	betik döngüsü	varsayılan	2
+_dalga73-pxe	tests/drivers/uart/dalga73_pxe.py	betik döngüsü	varsayılan	2
+_olcum-dalga70	tests/drivers/d70/olcum.py	make döngüsü	varsayılan	2
+_olcum-dalga70	tests/drivers/d70/yigin.py	betik döngüsü	varsayılan	2
+_qemu-dalga70	tests/drivers/d70/iki.py	make döngüsü	varsayılan	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	bul	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	cgi	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	dhcp	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	dizi	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	dns	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	fat	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	http304	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	iso	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	joliet	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	oku	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	ozet	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	pano	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	sanal	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	tablo	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	takvim	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	tuzak	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	usbnet	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	zip	2
+_test_dalga30_x86	tests/drivers/dalga30_x86.sh	betik döngüsü	zipyaz	2
+_test_dalga31_arm	tests/qemu/dalga31_arm_kullanici_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_test_dalga31_arm	tests/qemu/dalga31_arm_parite_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	ayna	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	betik	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	bicimle	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	bolumle	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	buyut	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	duzelt	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	giris	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	izin	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	kullanici	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	parola	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	png	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	rekor	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	resim	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	takmagecmis	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	ton	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	yilan	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	yonetici	2
+_test_dalga31_x86	tests/drivers/dalga31_x86.sh	betik döngüsü	zaman	2
+_test_dalga34_arm	tests/qemu/dalga34_arm_http_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_test_dalga34_arm	tests/qemu/dalga34_arm_medya_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	alanla	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	aralik	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	degistir	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	gif	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	gruplar	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	gunluk	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	gzip	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	iz	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	izleme	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	jpeg	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	jpeg_ilerleme	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	kelime	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	metin	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	png	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	sunucu-gzip	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	tablo	2
+_test_dalga34_x86	tests/drivers/dalga34_x86.sh	betik döngüsü	tablo_grafik	2
+_test_dalga35_pencere	tests/drivers/dalga33_x86.sh	betik döngüsü	pencere	2
+calistir_ag_kosum	test/ag_kosum_harness.sh	betik döngüsü	CODEGEN=build/codegen	2
+calistir_arm_h5_bolum	tests/drivers/uart/arm80.py	betik döngüsü	varsayılan	2
+calistir_arm_kabul_prova	tests/drivers/uart/kabul78_arm.py	betik döngüsü + ayrı girdi	varsayılan imaj=ayri	1
+calistir_arm_kabul_prova	tests/drivers/uart/kabul78_arm.py	betik döngüsü + ayrı girdi	varsayılan imaj=hazir	1
+calistir_arm_yigin	tests/qemu/arm_yigin_kahin.py	betik döngüsü	varsayılan	2
+calistir_bm_x86_acilis_suresi	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=acilis_suresi	2
+calistir_bm_x86_ag_arac	test/bm_x86_nic_harness.sh	ortam	arac	2
+calistir_bm_x86_ag_iki	test/bm_x86_nic_harness.sh	ortam	iki_konuk	2
+calistir_bm_x86_ag_l3	test/bm_x86_nic_harness.sh	ortam	l3	2
+calistir_bm_x86_ag_parca	test/bm_x86_nic_harness.sh	ortam	parca	2
+calistir_bm_x86_ag_pc	test/bm_x86_nic_harness.sh	ortam	ag_pc	2
+calistir_bm_x86_ag_saglamlik_aktarim	test/bm_x86_nic_harness.sh	ikiz hedef	NIC_SAGLAMLIK=aktarim saglamlik_ag	2
+calistir_bm_x86_ag_saglamlik_cerceve	test/bm_x86_nic_harness.sh	ikiz hedef	NIC_SAGLAMLIK=cerceve saglamlik_ag	2
+calistir_bm_x86_ag_saglamlik_zaman	test/bm_x86_nic_harness.sh	ikiz hedef	NIC_SAGLAMLIK=zaman saglamlik_ag	2
+calistir_bm_x86_ag_udp	test/bm_x86_nic_harness.sh	ortam	udp	2
+calistir_bm_x86_apic	test/bm_x86_uefi_harness.sh	ikiz hedef	UEFI_APIC=1 UEFI_TEKRAR=10	2
+calistir_bm_x86_arac16	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=arac16_kahin	2
+calistir_bm_x86_belge15	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=belge15_kahin	2
+calistir_bm_x86_blok	test/bm_x86_blok_harness.sh	ortam	varsayılan	2
+calistir_bm_x86_boru	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=boru_kahin	2
+calistir_bm_x86_buyuk_elf	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=buyukelf	2
+calistir_bm_x86_cok_surec_arka	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=arka	2
+calistir_bm_x86_cok_surec_cocuk_bolum_1	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=cocuk SUREC_ILK=1 SUREC_TEKRAR=5	2
+calistir_bm_x86_cok_surec_cocuk_bolum_6	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=cocuk SUREC_ILK=6 SUREC_TEKRAR=5	2
+calistir_bm_x86_cok_surec_hesap	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=hesap	2
+calistir_bm_x86_dayaniklilik	tests/qemu/dalga68.py	betik döngüsü	dayaniklilik $(if $(filter dayaniklilik_uzun,$@),--sure 3600)	2
+calistir_bm_x86_disk	test/bm_x86_disk_harness.sh	ortam	varsayılan	2
+calistir_bm_x86_disk_hata	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=disk_hata_kahin	2
+calistir_bm_x86_donanim	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=donanim_kahin	2
+calistir_bm_x86_dosyalar_bolum_gezgin	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=gezgin SUREC_ILK=1 SUREC_TEKRAR=10	2
+calistir_bm_x86_dosyalar_bolum_gezgin_salt	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=gezgin-salt SUREC_ILK=1 SUREC_TEKRAR=10	2
+calistir_bm_x86_duzenle	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=duzenle	2
+calistir_bm_x86_e1000	test/bm_x86_nic_harness.sh	ortam	varsayılan	2
+calistir_bm_x86_ekran_fare_bolum_ps2	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=ekran-ps2 SUREC_ILK=1 SUREC_TEKRAR=10	2
+calistir_bm_x86_ekran_fare_bolum_usb	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=ekran-usb SUREC_ILK=1 SUREC_TEKRAR=10	2
+calistir_bm_x86_girdi15	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=girdi15_kahin	2
+calistir_bm_x86_guc	test/bm_x86_guc_harness.sh	betik döngüsü	varsayılan	2
+calistir_bm_x86_hda_acilis	tests/qemu/dalga71_hda.py	make döngüsü	varsayılan	2
+calistir_bm_x86_heap_uzat	test/bm_x86_heap_uzat_harness.sh	betik döngüsü	varsayılan	2
+calistir_bm_x86_http	test/bm_x86_nic_harness.sh	ortam	http	2
+calistir_bm_x86_istisna	test/bm_x86_istisna_harness.sh	ortam	varsayılan	2
+calistir_bm_x86_kabuk14_1	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=kabuk14 SUREC_ILK=1 SUREC_TEKRAR=5	2
+calistir_bm_x86_kabuk14_6	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=kabuk14 SUREC_ILK=6 SUREC_TEKRAR=5	2
+calistir_bm_x86_kabuk_tahliye	test/bm_x86_surec_harness.sh	ortam	KEMGU_TAHLIYE=1 SMP_TEK_BELLEK=1 SUREC_SENARYO=tekrar SUREC_TEKRAR=1 SUREC_TEKRAR_TUR=150	2
+calistir_bm_x86_kapat	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=kapat_kahin	2
+calistir_bm_x86_kaynak_cocuk_bolum_1	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=kaynak-cocuk SUREC_ILK=1 SUREC_TEKRAR=5	2
+calistir_bm_x86_kaynak_cocuk_bolum_6	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=kaynak-cocuk SUREC_ILK=6 SUREC_TEKRAR=5	2
+calistir_bm_x86_kaynak_editor_bolum_1	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=kaynak-editor SUREC_ILK=1 SUREC_TEKRAR=5	2
+calistir_bm_x86_kaynak_editor_bolum_6	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=kaynak-editor SUREC_ILK=6 SUREC_TEKRAR=5	2
+calistir_bm_x86_klavye16	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=klavye16_kahin	2
+calistir_bm_x86_log	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=log_kahin	2
+calistir_bm_x86_msi	test/bm_x86_msi_harness.sh	betik döngüsü	varsayılan	2
+calistir_bm_x86_nic_matris	test/bm_x86_nic_harness.sh	ortam	matris	2
+calistir_bm_x86_ntp	test/bm_x86_nic_harness.sh	ortam	ntp	2
+calistir_bm_x86_paket	test/bm_x86_nic_harness.sh	ortam	paket	2
+calistir_bm_x86_pat	test/bm_x86_pat_harness.sh	betik döngüsü	varsayılan	2
+calistir_bm_x86_pci16	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=pci16_kahin	2
+calistir_bm_x86_program15	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_ps2_irq	test/bm_x86_uefi_harness.sh	ikiz hedef	UEFI_PS2_IRQ=1 UEFI_KABUK=1 UEFI_RAM=256M UEFI_TEKRAR=10 UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem	2
+calistir_bm_x86_ps2_karma	test/bm_x86_uefi_harness.sh	ikiz hedef	UEFI_PS2_KARMA=1 UEFI_KABUK=1 UEFI_RAM=256M UEFI_TEKRAR=10 UEFI_PC_URET=1 UEFI_PC_GECICI=1 UEFI_PC_TURLER=usb UEFI_KAYNAK=test/ornekler/kem_os_x86_kabuk.kem	2
+calistir_bm_x86_ramdisk	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=ramdisk_kahin	2
+calistir_bm_x86_rtc_1	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_rtc_10	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_rtc_2	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_rtc_3	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_rtc_4	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_rtc_5	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_rtc_6	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_rtc_7	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_rtc_8	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_rtc_9	test/bm_x86_surec_harness.sh	ikiz hedef	PROGRAM15_TEK=saat SUREC_KAHIN=program15_kahin	2
+calistir_bm_x86_saglamlik	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=saglamlik_kahin	2
+calistir_bm_x86_smp_ap	test/bm_x86_smp_harness.sh	betik döngüsü	ap	2
+calistir_bm_x86_smp_bellek	test/bm_x86_smp_harness.sh	betik döngüsü	bellek	2
+calistir_bm_x86_smp_bellek	test/bm_x86_surec_harness.sh	ortam	SMP_TEK_BELLEK=1 SUREC_SENARYO=tekrar SUREC_TEKRAR=1	2
+calistir_bm_x86_smp_ipi	test/bm_x86_smp_harness.sh	betik döngüsü	ipi	2
+calistir_bm_x86_smp_kesif	test/bm_x86_smp_harness.sh	betik döngüsü	kesif	2
+calistir_bm_x86_smp_kilit	test/bm_x86_smp_harness.sh	betik döngüsü	kilit	2
+calistir_bm_x86_smp_paralel	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=smp_paralel_kahin	2
+calistir_bm_x86_smp_saglamlik	test/bm_x86_surec_harness.sh	ortam	UEFI_SMP_DENEY=saglamlik KEMGU_KILIT_DENETIM=1 SUREC_KAHIN=smp_saglamlik_kahin	2
+calistir_bm_x86_smp_surec_boru	test/bm_x86_surec_harness.sh	ortam	KEMGU_QEMU_SMP=4 SUREC_KAHIN=boru_kahin	2
+calistir_bm_x86_smp_surec_dosyalar	test/bm_x86_surec_harness.sh	ortam	SUREC_SMP=4 SUREC_SENARYO="gezgin SUREC_TEKRAR=1	2
+calistir_bm_x86_smp_surec_hesap	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=smp_surec_kahin	2
+calistir_bm_x86_smp_surec_hesap	test/bm_x86_surec_harness.sh	ortam	SUREC_SMP=4 SUREC_SENARYO="hesap SUREC_TEKRAR=1	2
+calistir_bm_x86_smp_surec_kabuk14	test/bm_x86_surec_harness.sh	ortam	SUREC_SMP=4 SUREC_SENARYO=kabuk14 SUREC_TEKRAR=1	2
+calistir_bm_x86_smp_tik	test/bm_x86_smp_harness.sh	betik döngüsü	tik	2
+calistir_bm_x86_smp_tlb	test/bm_x86_smp_harness.sh	betik döngüsü	tlb	2
+calistir_bm_x86_smp_tlb	test/bm_x86_surec_harness.sh	ortam	SUREC_SMP=4 SUREC_SENARYO="tus-usb SUREC_TEKRAR=1	2
+calistir_bm_x86_soket	test/bm_x86_nic_harness.sh	ortam	soket	2
+calistir_bm_x86_surec	test/bm_x86_surec_harness.sh	ortam	varsayılan	2
+calistir_bm_x86_surec_abi	test/bm_x86_surec_abi_harness.sh	ortam	varsayılan	2
+calistir_bm_x86_tahliye	test/bm_x86_tahliye_harness.sh	betik döngüsü	varsayılan	2
+calistir_bm_x86_tcp_kayip	test/bm_x86_nic_harness.sh	ortam	kayip	2
+calistir_bm_x86_tcp_secenek	test/bm_x86_nic_harness.sh	ortam	secenek	2
+calistir_bm_x86_tcp_temel	test/bm_x86_nic_harness.sh	ortam	tcp	2
+calistir_bm_x86_tcp_verim_olcekli	test/bm_x86_nic_harness.sh	ikiz hedef	NIC_VERIM_KIPI=olcekli verim	2
+calistir_bm_x86_tcp_verim_olceksiz	test/bm_x86_nic_harness.sh	ikiz hedef	NIC_VERIM_KIPI=olceksiz verim	2
+calistir_bm_x86_tftp_teshis	test/bm_x86_nic_harness.sh	ortam	tftp	2
+calistir_bm_x86_usb_ag	test/bm_x86_nic_harness.sh	ortam	usb_ag	2
+calistir_bm_x86_usb_hub	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=usb_hub_kahin	2
+calistir_bm_x86_v1_kesinti	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=v1-kesinti	2
+calistir_bm_x86_v1_tam_bolum_1	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=v1 SUREC_ILK=1 SUREC_TEKRAR=5	2
+calistir_bm_x86_v1_tam_bolum_6	test/bm_x86_surec_harness.sh	ikiz hedef	SUREC_SENARYO=v1 SUREC_ILK=6 SUREC_TEKRAR=5	2
+calistir_bolge_tembel	test/bolge_tembel_harness.sh	betik döngüsü	CODEGEN=build/codegen	2
+calistir_bolge_yonlendirme	test/bolge_yonlendirme_harness.sh	betik döngüsü	varsayılan	2
+calistir_dalga36_vt	tests/drivers/ekran/dalga36_vt_kahin.py	betik döngüsü	tests/drivers/ekran/dalga36_tam_ekran.ans	2
+calistir_dalga37_p256_vektor	tests/drivers/ag/dalga37_p256_vektor.py	make döngüsü	varsayılan	2
+calistir_e4k_bellek	test/e4k_harness.sh	betik döngüsü	varsayılan	2
+calistir_ext2_meta	tests/drivers/fs/ext2_meta_kahin.py	betik döngüsü	PYTHONDONTWRITEBYTECODE=1	2
+calistir_g6_kabul_prova	tests/drivers/uart/dalga78.py	betik döngüsü	varsayılan	2
+calistir_gorev_rho	test/gorev_rho_harness.sh	betik döngüsü	varsayılan	2
+calistir_kanal_omru	test/kanal_omru_harness.sh	betik döngüsü	varsayılan	2
+calistir_kem_os_arm_ag	tests/qemu/ag_arm_derle.py	betik döngüsü	build/arm_ag	2
+calistir_kem_os_ayristirici	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=bozuk_elf_kahin	2
+calistir_kem_os_pc_matris_gpt	test/bm_x86_surec_harness.sh	ortam	PC_MATRIS_TABLO=gpt SUREC_KAHIN=pc_matris	2
+calistir_kem_os_pc_matris_mbr	test/bm_x86_surec_harness.sh	ortam	PC_MATRIS_TABLO=mbr SUREC_KAHIN=pc_matris	2
+calistir_kripto_kosum	test/kripto_kosum_harness.sh	ardışık tarif	varsayılan	2
+calistir_kripto_kosum	tests/drivers/d70/kapi.py	betik döngüsü	--takim	2
+calistir_kullanici_metin	test/kullanici_metin_harness.sh	betik döngüsü	varsayılan	2
+calistir_mmio_volatile	test/bm_x86_mmio_volatile_harness.sh	betik döngüsü	varsayılan	2
+calistir_perf_bellek	test/perf_bellek_harness.sh	betik döngüsü	varsayılan	2
+calistir_qtest	test/qtest_harness.sh	betik döngüsü	ahci	2
+calistir_qtest	test/qtest_harness.sh	betik döngüsü	nvme	2
+calistir_qtest	test/qtest_harness.sh	betik döngüsü	usb_depo	2
+calistir_qtest	test/qtest_harness.sh	betik döngüsü	usb_fare	2
+calistir_qtest	test/qtest_harness.sh	betik döngüsü	usb_kbd	2
+calistir_qtest	test/qtest_harness.sh	betik döngüsü	xhci	2
+calistir_rpi	tests/qemu/rpi.py	betik döngüsü	varsayılan	2
+calistir_sifir_bolme	test/sifir_bolme_harness.sh	betik döngüsü	varsayılan	2
+calistir_stdlib_ithal	test/stdlib_ithal_harness.sh	betik döngüsü	CODEGEN=build/codegen	2
+calistir_tahliye_uret	test/tahliye_uret_harness.sh	betik döngüsü	CC_ASAN="clang ASAN_FLAGS="-fsanitize=address,undefined ASAN_RUN="setarch	2
+calistir_tasma	test/tasma_harness.sh	betik döngüsü	varsayılan	2
+calistir_x86_acilis_kaydi	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=acilis_kaydi	2
+calistir_x86_ag_dayaniklilik	test/bm_x86_nic_harness.sh	ortam	dayaniklilik	2
+calistir_x86_bolum_kesinti	tests/drivers/uart/kesinti80.py	betik döngüsü + ayrı girdi	varsayılan tohum=80	1
+calistir_x86_bolum_kesinti	tests/drivers/uart/kesinti80.py	betik döngüsü + ayrı girdi	varsayılan tohum=81	1
+calistir_x86_dayanim_kisa	tests/drivers/uart/dalga75.py	betik döngüsü	$(if $(filter calistir_x86_dayanim_uzun,$@),--sure 3600)	2
+calistir_x86_dayanim_uzun	tests/drivers/uart/dalga75.py	betik döngüsü	$(if $(filter calistir_x86_dayanim_uzun,$@),--sure 3600)	2
+calistir_x86_dsdt	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=dsdt_kahin	2
+calistir_x86_e1000e_kopma	tests/drivers/uart/bag78.py	betik döngüsü	varsayılan	2
+calistir_x86_erken_gop	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=erken_gop	2
+calistir_x86_kabuk_gecmisi	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=kabuk21_kahin	2
+calistir_x86_kalici_ev	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=kalici_ev	2
+calistir_x86_kok_guvenligi	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=kok_guvenligi	2
+calistir_x86_masaustu_dayanim_kisa	tests/drivers/uart/dalga76.py	betik döngüsü	--kip kisa	2
+calistir_x86_masaustu_dayanim_uzun	tests/drivers/uart/dalga76.py	betik döngüsü	--kip uzun	2
+calistir_x86_masaustu_pxe	tests/drivers/uart/dalga76.py	betik döngüsü	varsayılan	2
+calistir_x86_masaustu_temel	tests/drivers/uart/dalga76.py	betik döngüsü	--kip temel	2
+calistir_x86_ortak_disk	tests/drivers/uart/ortak80.py	betik döngüsü	varsayılan	2
+calistir_x86_pc_genis	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=pc21_matris	2
+calistir_x86_rtc_fat	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=rtc_fat_damga	2
+calistir_x86_usb_cikar_tak	test/bm_x86_surec_harness.sh	ortam	SUREC_SENARYO=fd-yalitim SUREC_KAHIN=usb_cikar_tak	2
+calistir_x86_usb_cok_uc	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=usb_cok_uc	2
+calistir_x86_usb_girdi	tests/drivers/uart/usb80.py	betik döngüsü	varsayılan	2
+calistir_x86_usb_matris	test/bm_x86_surec_harness.sh	ortam	SUREC_KAHIN=usb_aygit_matris	2
+dalga59-envanter	tests/drivers/tarayici/envanter.py	betik döngüsü	varsayılan	2
+dalga59-olcum	tests/drivers/tarayici/olcum.py	betik döngüsü	varsayılan	2
+dalga60-envanter	tests/drivers/tarayici/envanter.py	betik döngüsü	varsayılan	2
+dalga60-olcum	tests/drivers/tarayici/olcum_t2.py	betik döngüsü	varsayılan	2
+dalga62-konak	tests/drivers/tarayici/envanter.py	betik döngüsü	varsayılan	2
+dalga62-olcum	tests/drivers/tarayici/olcum_t4.py	betik döngüsü	varsayılan	2
+dalga63-konak	tests/drivers/tarayici/envanter.py	betik döngüsü	varsayılan	2
+dayaniklilik_uzun	tests/qemu/dalga68.py	betik döngüsü	dayaniklilik $(if $(filter dayaniklilik_uzun,$@),--sure 3600)	2
+rpi_imaj	tests/qemu/rpi.py	betik döngüsü	--imaj	2
+test-dalga64	tests/qemu/dalga64_test.py	betik döngüsü	-v	2
+test-dalga70	tests/drivers/d70/kapi.py	betik döngüsü	$(BOLUM)	2

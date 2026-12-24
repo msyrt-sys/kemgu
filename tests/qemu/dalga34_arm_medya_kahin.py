@@ -85,14 +85,14 @@ def grafik(w,imaj):
 
 if __name__=='__main__':
     hata=[]
-    for ad in sys.argv[1:] or ['kemgu','codegen']:
-        try:
-            with calisma_dizini(prefix=f'a15-{ad[0]}-') as tmp:
-                w=Path(tmp)
-                imaj=derle(w/'cekirdek',Path('build')/ad,Path('build/kem_os_comb.kem'))
-                medya(w/'medya',imaj)
-                grafik(w/'grafik',imaj)
-        except Exception as e:
-            print_exc()
-            hata.append((ad,str(e)))
+    ad = 'codegen'
+    try:
+        with calisma_dizini(prefix=f'a15-{ad[0]}-') as tmp:
+            w=Path(tmp)
+            imaj=derle(w/'cekirdek',Path('build')/ad,Path('build/kem_os_comb.kem'))
+            medya(w/'medya',imaj)
+            grafik(w/'grafik',imaj)
+    except Exception as e:
+        print_exc()
+        hata.append((ad,str(e)))
     assert not hata,hata

@@ -1,5 +1,4 @@
 """I219 ile ortak e1000e taşıyıcı yolunu QMP ve geri döngü yankısıyla sına."""
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import socket
@@ -134,7 +133,6 @@ def deney(w, c, adet=50):
 
 
 if __name__ == '__main__':
-    with TemporaryDirectory(dir='build', prefix='bag78-') as td, ThreadPoolExecutor(2) as havuz:
-        isler = [havuz.submit(deney, Path(td).resolve()/c, c) for c in ('kemgu','codegen')]
-        for islem in isler:
-            islem.result()
+    with TemporaryDirectory(dir='build', prefix='bag78-') as td:
+        c = 'codegen'
+        deney(Path(td).resolve()/c, c)

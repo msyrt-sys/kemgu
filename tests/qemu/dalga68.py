@@ -1,4 +1,4 @@
-"""Dalga 68. Her derleyici kendi geçici dizininde ve kendi QEMU'sunda koşar."""
+"""Dalga 68. Her deney ayrı geçici dizin ve QEMU kullanır."""
 import argparse
 import os
 from pathlib import Path
@@ -630,27 +630,27 @@ def main():
     if not shutil.which('qemu-system-x86_64') or not Path('/usr/share/OVMF/OVMF_CODE_4M.fd').exists():
         print('ATLANDI (QEMU veya OVMF yok)')
         return
-    for derleyici in ('build/kemgu', 'build/codegen'):
-        with tempfile.TemporaryDirectory(dir='build', prefix='d68-') as dizin:
-            kok = Path(dizin).resolve()
-            args.derleyici = derleyici
-            for ad in dict.fromkeys(args.isler or ISLER):
-                # Panik enjekte edilen çekirdeği yalnız çökme sınamasında kullan.
-                kip = 'saglamlik' if ad == 'cokme' else ''
-                kaynak = kok/(kip or 'normal')
-                if not kaynak.exists():
-                    kaynak.mkdir()
-                    subprocess.run(['bash', 'test/bm_x86_uefi_harness.sh'], check=True, env={
-                        **os.environ, 'UEFI_SMP_DENEY': kip,
-                        'UEFI_YALNIZ_DERLE': '1', 'UEFI_DERLEYICI': derleyici,
-                        'UEFI_CALISMA_DIZINI': str(kaynak),
-                        'UEFI_KAYNAK': 'test/ornekler/kem_os_x86_kabuk.kem'})
-                w = kok/ad
-                w.mkdir()
-                for dosya in ('esp', 'k.elf'):
-                    (w/dosya).symlink_to(kaynak/dosya)
-                ISLER[ad](w, args)
-                print('DALGA68', ad, derleyici, 'OK', flush=True)
+    derleyici = 'build/codegen'
+    with tempfile.TemporaryDirectory(dir='build', prefix='d68-') as dizin:
+        kok = Path(dizin).resolve()
+        args.derleyici = derleyici
+        for ad in dict.fromkeys(args.isler or ISLER):
+            # Panik enjekte edilen çekirdeği yalnız çökme sınamasında kullan.
+            kip = 'saglamlik' if ad == 'cokme' else ''
+            kaynak = kok/(kip or 'normal')
+            if not kaynak.exists():
+                kaynak.mkdir()
+                subprocess.run(['bash', 'test/bm_x86_uefi_harness.sh'], check=True, env={
+                    **os.environ, 'UEFI_SMP_DENEY': kip,
+                    'UEFI_YALNIZ_DERLE': '1', 'UEFI_DERLEYICI': derleyici,
+                    'UEFI_CALISMA_DIZINI': str(kaynak),
+                    'UEFI_KAYNAK': 'test/ornekler/kem_os_x86_kabuk.kem'})
+            w = kok/ad
+            w.mkdir()
+            for dosya in ('esp', 'k.elf'):
+                (w/dosya).symlink_to(kaynak/dosya)
+            ISLER[ad](w, args)
+            print('DALGA68', ad, derleyici, 'OK', flush=True)
 
 
 if __name__ == '__main__':

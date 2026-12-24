@@ -37,19 +37,4 @@ tur() (
 )
 
 mkdir -p build/dalga42
-if [[ ${1:-} == --profil ]]; then
-    kip=${2:?Ölçüm kipi gerekli}
-    shift 2
-    if (( $# == 1 )); then
-        tur "$1" --profil "$kip"
-    else
-        calisma_iki_tur "dalga43-profil-$kip" "build/dalga42/$senaryo-gunluk" \
-            tur build/kemgu build/codegen --profil "$kip"
-    fi
-    exit
-fi
-if (( $# == 1 )); then
-    tur "$1"
-else
-    calisma_iki_tur "dalga42-$senaryo" "build/dalga42/$senaryo-gunluk" tur build/kemgu build/codegen
-fi
+tur build/codegen "$@"

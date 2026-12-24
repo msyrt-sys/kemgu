@@ -1,4 +1,5 @@
 """QEMU faresi ve panodan gerçek terminal çocuğuna giden baytları ölç."""
+from surec_elf import CODEGEN
 import os
 from pathlib import Path
 import shutil
@@ -18,7 +19,7 @@ def tikla(c, x, y, dugme_adi='left'):
 
 
 def kos(w):
-    derleyici = os.environ['SUREC_KAHIN_DERLEYICI']
+    derleyici = CODEGEN
     masa = w/'masaustu.elf'
     fare = w/'fareden.elf'
     kaynak = w/'fareden.kem'

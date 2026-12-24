@@ -1,0 +1,34 @@
+// [D-1019] Aynı adlı işlev üst düzeyde, modülde ve iç modülde FARKLI imzalarla: çağrı kendi kapsamındakine gider.
+// Öncesinde geçerli olan bu program T010/T020 ile reddediliyordu. Modül üyesi yerleşiği de yalnız içeride gölgeler.
+// Exit: 42
+yapı Ic<T> { v: T; }
+yapı Dis<T> { ic: Ic<Ic<T>>; xs: Dizi<T>; }
+işlev kare(x: metin) -> tam32 { ver metin_uzunluk(x); }
+işlev ilk(x: metin, y: tam32) -> metin { ver x; }
+sabit N: tam32 = 100;
+küresel değişken say: tam32 = 100;
+modül ic { sabit N: tam32 = 100; dışa işlev g() -> tam32 { ver 100; } }
+modül m {
+    işlev kare(x: tam32) -> tam32 { ver x * x; }
+    işlev ilk<T>(x: T) -> T { ver x; }
+    işlev metin_uzunluk(x: tam32) -> tam32 { ver x + 1; }
+    modül ic {
+        işlev kare(a: tam32, b: tam32) -> tam32 { ver a * b; }
+        sabit N: tam32 = 1;
+        dışa işlev g() -> tam32 { ver 2; }
+        dışa işlev z() -> tam32 { ver kare(2, 3) + metin_uzunluk(1); }          // 6 + 2
+    }
+    küresel değişken say: tam32 = 3;
+    işlev yalniz(x: tam32) -> tam32 { ver x; }
+    işlev uygula_bir(f: işlev(tam32) -> tam32) -> tam32 { ver f(4); }
+    modül yan {
+        // `ic::…` en yakın saran modülünki (`m.ic`), çıplak adlar da `m`ninkidir: 1 + 2 + 4 + 3
+        dışa işlev z() -> tam32 { güvensiz { ver ic::N + ic::g() + uygula_bir(yalniz) + say; } }
+    }
+    dışa işlev z() -> tam32 { ver kare(4) + ilk(5) + ic::z() + yan::z() - 10; } // 16 + 5 + 8 + 10 - 10
+}
+işlev main() -> tam32 {
+    değişken d: Dis<tam32> = Dis { ic: Ic { v: Ic { v: 1 } }, xs: [2, 3] };     // iç içe generic literal beklenen tipi görür
+    değişken t: dtam32 = ~4294967293;                                           // 2
+    ver m::z() + kare("abc") + metin_uzunluk(ilk("abcd", 1)) + d.ic.v.v + d.xs[1] + (t olarak tam32);   // 29 + 3 + 4 + 1 + 3 + 2
+}

@@ -89,15 +89,15 @@ class YukTaramasi(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "iki canlı sahip"):
             bellek_izi_dogrula(struct.pack("<3Q", *iz), 2, tamam=False)
 
-    def test_acilis_iki_derleyicinin_olcumu(self):
+    def test_acilis_tek_derleyici(self):
         c = ('Süreç derleyicisi: build/kemgu; ölçüm dizini: build/c\n'
              'ACILIS_MEDYAN host=761.0 konuk=552.1 esik=650.0 cekisme=2\n')
         s = ('Süreç derleyicisi: build/codegen; ölçüm dizini: build/s\n'
              'ACILIS_MEDYAN host=740.7 konuk=541.6 esik=650.0 cekisme=2\n')
-        self.assertEqual(acilis_olcumleri(c + s), (761.0, 552.1, 740.7, 541.6))
-        self.assertEqual(acilis_olcumleri(s + c), (761.0, 552.1, 740.7, 541.6))
+        self.assertEqual(acilis_olcumleri(s), (740.7, 541.6))
+        self.assertEqual(acilis_olcumleri(s + s), ())
         self.assertEqual(acilis_olcumleri(c), ())
-        self.assertEqual(acilis_olcumleri(c + s + s.splitlines(keepends=True)[1]), ())
+        self.assertEqual(acilis_olcumleri(s + s.splitlines(keepends=True)[1]), ())
 
 
 if __name__ == '__main__':

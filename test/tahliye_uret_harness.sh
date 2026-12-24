@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # [D-829] [D-831] [D-832] [D-833] E4k-A1b/A1c/A2a kapısı — `--tahliye-uret` yürüyücüleri, İKİ derleyici
-# (belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md §9.5, §10.4). Her derleyici (C kemgu, self codegen) için:
+# (belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md §9.5, §10.4). codegen için:
 #   1. YAPI: test/tahliye/kok.kem yürüyücü kümesi tam beklenen küme; desteksiz yapılar (kapanış alanı +
 #      onu içeren yapı) yürüyücü ALMAZ ve IR'a not düşer (sessiz değil). İki derleyicinin AD KÜMESİ AYNI.
 #   2. VARSAYILAN DEĞİŞMEZ: bayraksız --llvm çıktısında kdl.tasi / kdl_tahliye / metin `_r` YOK;
@@ -10,13 +10,11 @@
 set -u
 EXE="${EXE=}"
 if [ -z "${EXE}" ] && [ -x build/kemgu.exe ] && [ ! -x build/kemgu ]; then EXE=.exe; fi
-KEMGU="${KEMGU:-build/kemgu${EXE}}"
 CODEGEN="${CODEGEN:-build/codegen${EXE}}"
 CC_ASAN="${CC_ASAN:-clang}"
 ASAN_FLAGS="${ASAN_FLAGS:--fsanitize=address,undefined -fno-omit-frame-pointer}"
 ASAN_RUN="${ASAN_RUN:-}"
 FIX=test/tahliye/kok.kem
-[ -x "$KEMGU" ] || { echo "🔴 $KEMGU yok"; exit 2; }
 [ -x "$CODEGEN" ] || { echo "🔴 $CODEGEN yok"; exit 2; }
 mkdir -p build
 W=$(mktemp -d build/tahliye_uret.XXXXXX)
@@ -63,11 +61,6 @@ kapi() {   # $1 = etiket (C|S), $2 = derleyici
         fi
     fi
 }
-kapi C "$KEMGU"
 kapi S "$CODEGEN"
-if [ -s "$W/C.tanim" ] && ! cmp -s "$W/C.tanim" "$W/S.tanim"; then
-    kirmizi "C ve self yürüyücü AD KÜMELERİ farklı:"; diff "$W/C.tanim" "$W/S.tanim"
-fi
-
-if [ "$hata" = 0 ]; then rm -rf "$W"; echo "✓ tahliye_uret: TÜMÜ GEÇTİ (C + self)"; exit 0; fi
+if [ "$hata" = 0 ]; then rm -rf "$W"; echo "✓ tahliye_uret: TÜMÜ GEÇTİ"; exit 0; fi
 echo "🔴 tahliye_uret BAŞARISIZ (çalışma dizini $W)"; exit 1

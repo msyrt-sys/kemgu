@@ -1,12 +1,11 @@
 """Düzenleyicinin renklendirmesini QMP ekranından piksel piksel ölç."""
-import os
 from pathlib import Path
 import sys
 
 from boru_kahin import BoruConsole
 from dalga12_kahin import boot
 from duzenle_kahin import ARKA, piksel, tamam, tus
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 BEYAZ, ANAHTAR, YORUM, METIN, DEGISKEN, SAYI = (
@@ -56,7 +55,7 @@ def renk_kos(c, ilk_pid=1):
 
 def kos(w):
     elf = w / 'duzenle.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici/duzenle.kem'), elf)
+    derle(CODEGEN, Path('test/kullanici/duzenle.kem'), elf)
     usb, nvme, sata = imajlar(w, {elf.name: elf.read_bytes()}, dosyalar=DOSYALAR)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic','none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)

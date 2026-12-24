@@ -11,7 +11,7 @@ import sys
 
 from dalga12_imaj import DATA, gpt
 from dalga12_kahin import boot, wait_for
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 BOY=64*1024**2
@@ -92,7 +92,7 @@ def kos(w):
     nvme=imaj(w)
     once=ozet(nvme.disk)
     elf=w/'buyuk.elf'
-    derle(Path(os.environ['SUREC_KAHIN_DERLEYICI']),Path('tests/drivers/fs/buyuk_disk_konuk.kem'),elf)
+    derle(Path(CODEGEN),Path('tests/drivers/fs/buyuk_disk_konuk.kem'),elf)
     usb,_,sata=imajlar(w,{elf.name:elf.read_bytes()})
     olcum={'ext2':[],'ext4':[]}
     tekrar=int(os.environ.get('DALGA32_EXT_TEKRAR','1'))

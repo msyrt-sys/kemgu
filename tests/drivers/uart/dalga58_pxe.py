@@ -145,15 +145,15 @@ def main(kipler):
         # İki CPU üzerindeki yük taramasında her konuk kendi süresini ölçsün.
         with ThreadPoolExecutor(max_workers=1 if os.getenv('KEMGU_YUK_TARAMASI') else 4) as isler:
             gorevler = []
-            for c in ('kemgu', 'codegen'):
-                w = kok/c
-                derle(w, c)
-                uret(w/'k.elf', w, anahtar, 2, '10.0.2.2', c)
-                if 'onbellek' in kipler:
-                    alt = w/c
-                    uret(w/'k.elf', alt, anahtar, 2, '10.0.2.2', c, onbellek=True)
-                    gorevler.append(isler.submit(onbellek, alt))
-                gorevler.extend(isler.submit(deney, w, k) for k in kipler if k != 'onbellek')
+            c = 'codegen'
+            w = kok/c
+            derle(w, c)
+            uret(w/'k.elf', w, anahtar, 2, '10.0.2.2', c)
+            if 'onbellek' in kipler:
+                alt = w/c
+                uret(w/'k.elf', alt, anahtar, 2, '10.0.2.2', c, onbellek=True)
+                gorevler.append(isler.submit(onbellek, alt))
+            gorevler.extend(isler.submit(deney, w, k) for k in kipler if k != 'onbellek')
             for g in gorevler:
                 g.result()
 

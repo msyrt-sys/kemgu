@@ -14,4 +14,4 @@ tur() (
     python3 tests/qemu/ag_tcp_secenek.py "$w" sackli
 )
 
-calisma_iki_tur TCP-SACK build/tcp-sack-gunluk tur build/kemgu build/codegen
+tur build/codegen

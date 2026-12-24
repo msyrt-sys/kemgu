@@ -18,14 +18,13 @@ T4 = {
           for ad in ORNEKLER),
         ("T4 sınır tablosu OK [0-9]+$", 1),
         ("KILAVUZ INDEKS OK [0-9]+ konu$", 1),
-        *((f"{d} T4 [0-9]+ deneme sıfır tavan OK$", 1) for d in ("kemgu", "codegen")),
+        ("codegen T4 [0-9]+ deneme sıfır tavan OK$", 1),
     ],
-    "dalga62-olcum": [(f"{d} {ad} [0-9.]+ ms [0-9]+ KiB$", 1)
-                      for d in ("kemgu", "codegen") for ad in ("ayrıştırma", "yerleşim", "çizim")],
+    "dalga62-olcum": [(f"codegen {ad} [0-9.]+ ms [0-9]+ KiB$", 1) for ad in ("ayrıştırma", "yerleşim", "çizim")],
 }
 for grup, kipler in GRUPLAR.items():
-    T4[grup] = [(f"T4 QEMU build/{d} {ad} OK$", 1)
-                for ad in kipler for d in ("kemgu", "codegen")]
+    T4[grup] = [(f"T4 QEMU build/codegen {ad} OK$", 1)
+                for ad in kipler]
 KAPILAR.update(T3)
 KAPILAR.update(OKUYUCU)
 KAPILAR.update(T4)

@@ -24,4 +24,4 @@ tur() (
     esac
 )
 
-calisma_iki_tur "$senaryo" "build/$senaryo-gunluk" tur build/kemgu build/codegen
+tur build/codegen

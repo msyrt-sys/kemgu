@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# C ve self-host için ayrı çekirdek. Kâhin her bağımsız koşumda diskleri yeniden üretir.
+# Kâhin her bağımsız koşumda diskleri yeniden üretir.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if ! command -v qemu-system-x86_64 >/dev/null || ! command -v fsck.fat >/dev/null || [ ! -f /usr/share/OVMF/OVMF_CODE_4M.fd ]; then
@@ -29,11 +29,5 @@ tur() (
         python3 tests/drivers/fs/buyuk_disk_kahin.py "$W"
     fi
 )
-derleyiciler=(${DALGA12_DERLEYICILER:-build/kemgu build/codegen})
-if [[ -z ${DALGA12_CALISMA_DIZINI:-} && ${#derleyiciler[@]} == 2 && ${DALGA12_PARALEL:-1} == 1 ]] && calisma_iki_tur_sigar; then
-    calisma_iki_tur DISK build/disk_gunluk tur "${derleyiciler[@]}"
-    exit $?
-fi
-for derleyici in "${derleyiciler[@]}"; do
-    tur "$derleyici"
-done
+
+tur build/codegen

@@ -4,14 +4,14 @@ test-dalga65: dalga65-ses
 dalga65-ses:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga65-ses
 _dalga65-ses: $(X86_KAHIN_ON)
-	@for d in kemgu codegen; do python3 -B tests/drivers/ses/dalga65.py build/$$d || exit $$?; done
+	@python3 -B tests/drivers/ses/dalga65.py build/codegen$(EXE) || exit $$?
 
 .PHONY: dalga65-seri _dalga65-seri
 test-dalga65: dalga65-seri
 dalga65-seri:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga65-seri
 _dalga65-seri: $(X86_KAHIN_ON)
-	@for d in kemgu codegen; do python3 -B tests/drivers/uart/dalga65_seri.py build/$$d || exit $$?; done
+	@python3 -B tests/drivers/uart/dalga65_seri.py build/codegen$(EXE) || exit $$?
 
 .PHONY: dalga65-sol
 test-dalga65: dalga65-sol
@@ -26,6 +26,6 @@ DALGA65_KIP ?= duzen alan odak
 dalga65-okuyucu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga65-okuyucu: $(X86_KAHIN_ON)
-	@for kip in $(DALGA65_KIP); do for d in kemgu codegen; do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/okuyucu65.py build/$$d $$kip $(DALGA65_ORNEK) || exit $$?; done; done
+	@for kip in $(DALGA65_KIP); do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/okuyucu65.py build/codegen$(EXE) $$kip $(DALGA65_ORNEK) || exit $$?; done
 
 test-dalga65: dalga44-kayit

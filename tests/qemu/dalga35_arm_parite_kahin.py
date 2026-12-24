@@ -164,12 +164,11 @@ def kos(w, cekirdek, kipler):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--derleyici', choices=('kemgu', 'codegen'))
     p.add_argument('--cekirdek', type=Path, default=Path('build/kem_os_comb.kem'))
     p.add_argument('--kip', choices=('zip', 'bul', 'bag', 'dns', 'is'), action='append')
     a = p.parse_args()
     with calisma_dizini(prefix='arm-parite35-') as td:
-        for ad in (a.derleyici,) if a.derleyici else ('kemgu', 'codegen'):
-            w = Path(td)
-            cekirdek = derle(w / (ad + '-derleme'), Path('build') / ad, a.cekirdek)
-            kos(w / ad, cekirdek, a.kip or ('zip', 'bul', 'bag', 'dns', 'is'))
+        ad = 'codegen'
+        w = Path(td)
+        cekirdek = derle(w / (ad + '-derleme'), Path('build') / ad, a.cekirdek)
+        kos(w / ad, cekirdek, a.kip or ('zip', 'bul', 'bag', 'dns', 'is'))

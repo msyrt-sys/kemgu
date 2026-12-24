@@ -28,19 +28,19 @@ def dene(ad):
         kod = KAYNAK.read_text(encoding='utf-8')
         assert kod.count(once) == 1
         kaynak.write_text(kod.replace(once, sonra), encoding='utf-8')
-        for c in ('kemgu', 'codegen'):
-            w = kok/c
-            subprocess.run(['bash', 'test/bm_x86_uefi_harness.sh'], check=True, env=dict(
-                os.environ, UEFI_YALNIZ_DERLE='1', UEFI_CALISMA_DIZINI=str(w),
-                UEFI_DERLEYICI='build/'+c, UEFI_KAYNAK=str(kaynak), KEMGU_CEKIRDEK_ONBELLEK='0'))
-            try:
-                dalga75.deney(w, c, dalga75.KISA)
-            except (ValueError, AssertionError) as hata:
-                if beklenen not in str(hata):
-                    raise
-                print(ad, c, 'beklenen kırmızı', str(hata)[:145], flush=True)
-            else:
-                raise AssertionError(f'{ad} {c} saptanmadı')
+        c = 'codegen'
+        w = kok/c
+        subprocess.run(['bash', 'test/bm_x86_uefi_harness.sh'], check=True, env=dict(
+            os.environ, UEFI_YALNIZ_DERLE='1', UEFI_CALISMA_DIZINI=str(w),
+            UEFI_DERLEYICI='build/'+c, UEFI_KAYNAK=str(kaynak), KEMGU_CEKIRDEK_ONBELLEK='0'))
+        try:
+            dalga75.deney(w, c, dalga75.KISA)
+        except (ValueError, AssertionError) as hata:
+            if beklenen not in str(hata):
+                raise
+            print(ad, c, 'beklenen kırmızı', str(hata)[:145], flush=True)
+        else:
+            raise AssertionError(f'{ad} {c} saptanmadı')
 
 
 if __name__ == '__main__':

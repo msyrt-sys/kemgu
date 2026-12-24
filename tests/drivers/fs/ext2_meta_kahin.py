@@ -1,4 +1,4 @@
-"""mke2fs imajını C ve self-host ext2 okuyucularına karşı ölçer."""
+"""mke2fs imajını ext2 okuyucusuna karşı ölçer."""
 import os
 from pathlib import Path
 import shutil
@@ -11,17 +11,17 @@ def kos(*args, **kwargs):
 
 
 def derle(w, kaynak):
-    for ad in ('kemgu', 'codegen'):
-        derleyici = Path('build') / (ad + ('.exe' if os.name == 'nt' else ''))
-        kontrol = kos(derleyici, '--check', kaynak)
-        if ad == 'codegen' and not kontrol.stdout.startswith(b'OK'):
-            raise AssertionError(kontrol.stdout)
-        ir = w / (ad + '.ll')
-        ir.write_bytes(kos(derleyici, '--llvm', kaynak).stdout)
-        exe = w / (ad + '.exe')
-        kos('clang', '-x', 'ir', ir, '-x', 'none', 'build/kdl_runtime.o',
-            'build/kdl_runtime_mmio.o', '-o', exe)
-        yield exe
+    ad = 'codegen'
+    derleyici = Path('build') / (ad + ('.exe' if os.name == 'nt' else ''))
+    kontrol = kos(derleyici, '--check', kaynak)
+    if not kontrol.stdout.startswith(b'OK'):
+        raise AssertionError(kontrol.stdout)
+    ir = w / (ad + '.ll')
+    ir.write_bytes(kos(derleyici, '--llvm', kaynak).stdout)
+    exe = w / (ad + '.exe')
+    kos('clang', '-x', 'ir', ir, '-x', 'none', 'build/kdl_runtime.o',
+        'build/kdl_runtime_mmio.o', '-o', exe)
+    yield exe
 
 
 def imaj_yap(w, *, boy=1024, secenek='filetype', mib=12, dosyalar=None, baglantilar=None):

@@ -261,7 +261,6 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('dizin', type=Path)
     p.add_argument('--kaynak', type=Path, default=Path('build/kem_os_comb.kem'))
-    p.add_argument('--derleyici', choices=('kemgu', 'codegen'), action='append')
     p.add_argument('--adet', type=int, default=50)
     p.add_argument('--isci', type=int, default=2)
     p.add_argument('--deneme', action='store_true')
@@ -269,5 +268,5 @@ if __name__ == '__main__':
     w = a.dizin.resolve()
     if not w.is_relative_to(Path('build').resolve()):
         p.error('Deney imajları build/ altında olmalı')
-    for ad in a.derleyici or ['kemgu', 'codegen']:
-        kos(w / ad, ad, a.kaynak, a.adet, a.isci, a.deneme)
+    ad = 'codegen'
+    kos(w / ad, ad, a.kaynak, a.adet, a.isci, a.deneme)

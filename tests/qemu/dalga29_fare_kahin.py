@@ -1,5 +1,4 @@
 """QMP USB fare ile çizim yüzeyinde imleç hareketini piksel piksel doğrular."""
-import os
 from pathlib import Path
 import sys
 
@@ -7,7 +6,7 @@ from boru_kahin import BoruConsole
 from dalga12_kahin import boot, wait_for
 from dalga29_ciz_kahin import model
 from psf_kahin import screendump
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -26,7 +25,7 @@ def gorsel(boy, konum):
 
 def kos(w):
     elf = w / 'ciz.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici/ciz.kem'), elf)
+    derle(CODEGEN, Path('test/kullanici/ciz.kem'), elf)
     usb, nvme, sata = imajlar(w, {elf.name: elf.read_bytes()})
     with boot(w, usb[0], nvme, sata, fare='usb', ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)

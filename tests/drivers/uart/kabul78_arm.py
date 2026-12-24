@@ -55,7 +55,7 @@ def kos(w, imaj):
 if __name__ == '__main__':
     with TemporaryDirectory(dir='build', prefix='kabul78-arm-') as td:
         w = Path(td)
-        for ad, imaj in (('kemgu', Path('build/kem_os.img')),
-                         ('codegen', derle(w/'derleme', Path('build/codegen'), Path('build/kem_os_comb.kem')))):
+        for ad, imaj in (('hazir', Path('build/kem_os.img')),
+                         ('ayri', derle(w/'derleme', Path('build/codegen'), Path('build/kem_os_comb.kem')))):
             (w/ad).mkdir()
             kos(w/ad, imaj)

@@ -148,14 +148,19 @@ def main():
     p.add_argument('--tohum', type=int, default=1)
     p.add_argument('--cikti', type=Path, default=Path('build/bozma'))
     p.add_argument('--is', dest='isler', type=int, default=8)
-    p.add_argument('--azami-sessiz', type=float, default=0, help="KEMGU'nun sessizce kabul edebileceği en yüksek pay (binde)")
-    p.add_argument('--azami-fazla', type=float, default=1000, help="C'nin kabul ettiğini reddedebileceği en yüksek pay (binde)")
+    p.add_argument('--sapma', type=Path, default=Path('test/altin/bozma_sapma.tsv'),
+                   help='bilinçli sapmalar: program sırası, KEMGU kodları, gerekçe; listede olmayan sapma ve bayat satır kırmızıdır')
     a = p.parse_args()
     a.cikti.mkdir(parents=True, exist_ok=True)
     if a.uret:
-        isler = uret(a)
+        isler, sapma = list(enumerate(uret(a))), {}
     else:
-        isler = [json.loads(s) for s in lzma.decompress(a.donmus.read_bytes()).decode('utf-8').split('\n')][::a.adim]
+        isler = [(i, json.loads(s)) for i, s in enumerate(lzma.decompress(a.donmus.read_bytes()).decode('utf-8').split('\n'))][::a.adim]
+        satir = [s.split('\t') for s in a.sapma.read_text(encoding='utf-8').splitlines() if s and not s.startswith('#')]
+        cift = [(int(x), s[1]) for s in satir for x in s[0].split(',')]
+        sapma = dict(cift)
+        if any(len(s) != 3 or not s[2].strip() for s in satir) or len(sapma) != len(cift):
+            raise SystemExit(f'{a.sapma}: her satır "sıra[,sıra…], kodlar, gerekçe" olmalı, sıra tek olmalı')
     if not isler:
         raise SystemExit('program yok')
 
@@ -173,24 +178,26 @@ def main():
         else:
             c, k = x['c'], [y.replace('\t', ' ') for y in s.splitlines()]
             sinif = 'AYNI' if c == k else 'SESSIZ' if k == ['OK'] else 'FAZLA' if c == ['OK'] else 'FARK'
-        if sinif in ('AYNI', 'FARK'):
+            if i in sapma:
+                sinif = 'SAPMA' if sinif in ('SESSIZ', 'FAZLA') and kodlar(s) == sapma[i] else 'BAYAT'
+        if sinif in ('AYNI', 'FARK', 'SAPMA'):
             yol.unlink()
         kod = ','.join(sorted({y.split(' ')[0] for y in x['c'] or []}))
         return sinif, x['tur'], kod, kodlar(s), yol.name, x['ad']
 
     with ThreadPoolExecutor(a.isler) as h:
-        sonuc = list(h.map(tek, enumerate(isler)))
+        sonuc = list(h.map(tek, isler))
     say = collections.Counter(x[0] for x in sonuc)
     print(f'bozma taraması: {len(sonuc)} program:', dict(say))
     grup = collections.defaultdict(list)
     for sinif, tur, c, s, yol, ad in sonuc:
-        if sinif not in ('AYNI', 'FARK'):
+        if sinif not in ('AYNI', 'FARK', 'SAPMA'):
             grup[sinif, c, s].append(f'{yol}({tur}<{ad})')
     for (sinif, c, s), l in sorted(grup.items(), key=lambda x: (x[0][0], -len(x[1]))):
         print(f'{sinif:7} {len(l):4}  C={c[:40]} KEMGU={s[:40]}  {l[0]}')
-    oran, fazla = (1000*say[x]/len(sonuc) for x in ('SESSIZ', 'FAZLA'))
-    print(f"sessiz kabul: binde {oran:.2f} (sınır {a.azami_sessiz}) · fazla ret: binde {fazla:.2f} · çökme: {say['COKME']}")
-    raise SystemExit(1 if oran > a.azami_sessiz or fazla > a.azami_fazla or say['COKME'] else 0)
+    kirmizi = {x: say[x] for x in ('SESSIZ', 'FAZLA', 'BAYAT', 'COKME') if say[x]}
+    print(f"bilinçli sapma: {say['SAPMA']} · " + (f'KIRMIZI {kirmizi}' if kirmizi else 'listede olmayan sapma yok'))
+    raise SystemExit(1 if kirmizi else 0)
 
 
 if __name__ == '__main__':

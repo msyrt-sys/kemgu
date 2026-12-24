@@ -1,6 +1,6 @@
 """Sökme sırasında diski, klavyeyi ve hub alt ağacını gerçek QMP ile izle."""
+from surec_elf import CODEGEN
 from pathlib import Path
-import os
 import re
 import struct
 import subprocess
@@ -120,7 +120,7 @@ def kos(kok):
     konuk = w/'usbfd.elf'
     subprocess.run(['python3', 'tests/qemu/surec_elf.py', str(konuk), '--kaynak',
                     'tests/drivers/usb/usb_fd_konuk.kem', '--derleyici',
-                    os.environ.get('SUREC_KAHIN_DERLEYICI', 'build/kemgu')], check=True)
+                    CODEGEN], check=True)
     dosyalar = {'sok.txt':b'usb veri\n'*4096, 'usbfd.elf':konuk.read_bytes()}
     usb,nvme,sata=imajlar(w,dosyalar)
     with boot(w,usb[0],nvme,sata,acilis='nvme',hub_derinligi=1,klavye='ps2',

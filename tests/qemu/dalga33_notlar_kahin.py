@@ -8,7 +8,7 @@ import sys
 from dalga12_imaj import DATA, gpt
 from dalga12_kahin import boot
 from dalga33_bicim_kahin import BicimConsole, program
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -59,7 +59,7 @@ def degistir(imaj, yol, kaynak, baytlar):
 
 def kos(w):
     elf = w / 'notlar.elf'
-    derle(Path(os.environ['SUREC_KAHIN_DERLEYICI']), Path('test/kullanici/notlar.kem'), elf)
+    derle(Path(CODEGEN), Path('test/kullanici/notlar.kem'), elf)
     dosyalar = w / 'defter-kok'
     (dosyalar / 'defter').mkdir(parents=True)
     (dosyalar / 'bozuk').mkdir()

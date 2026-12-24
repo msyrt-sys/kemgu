@@ -1,13 +1,12 @@
 """Zaman, süreç kaynak özeti ve bekle çıkış kodlarını ayrı süreçlerde ölç."""
 
-import os
 from pathlib import Path
 import re
 import struct
 import sys
 
 from dalga12_kahin import boot, wait_for
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 
@@ -71,7 +70,7 @@ def zaman_kos(c):
 def kos(w):
     from boru_kahin import BoruConsole
 
-    derleyici=Path(os.environ['SUREC_KAHIN_DERLEYICI'])
+    derleyici=Path(CODEGEN)
     uygulamalar={}
     for ad in ('hesap','surecden'):
         elf=w/f'{ad}.elf'

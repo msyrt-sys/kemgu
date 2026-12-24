@@ -1,5 +1,4 @@
 """Dönüşümde PNG RGBA ve BMP RGB piksellerini bağımsız modellerle denetle."""
-import os
 from pathlib import Path
 import sys
 
@@ -8,7 +7,7 @@ from dalga12_fat import Fat
 from dalga12_kahin import boot
 from dalga31_png_kahin import kaynak_piksel, png
 from dalga31_resim_kahin import oku_bmp, oku_png
-from surec_elf import derle
+from surec_elf import CODEGEN, derle
 from surec_imaj import imajlar
 
 GEN, YUK = 7, 5
@@ -20,7 +19,7 @@ def duzlestir(matris):
 
 def kos(w):
     elf = w / 'resim.elf'
-    derle(os.environ['SUREC_KAHIN_DERLEYICI'], Path('test/kullanici/resim.kem'), elf)
+    derle(CODEGEN, Path('test/kullanici/resim.kem'), elf)
     usb, nvme, sata = imajlar(w, {elf.name: elf.read_bytes()},
                              dosyalar={'alfa.png': png(4, gen=GEN, yuk=YUK)[0]})
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):

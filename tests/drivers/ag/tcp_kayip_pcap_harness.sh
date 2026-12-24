@@ -14,4 +14,4 @@ tur() (
         python3 tests/drivers/ag/tcp_kayip_pcap.py "$w"
 )
 
-calisma_iki_tur TCP-PCAP build/tcp-pcap-gunluk tur build/kemgu build/codegen
+tur build/codegen

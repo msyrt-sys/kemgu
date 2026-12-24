@@ -1,0 +1,27 @@
+// [D-1021] G70: generic gövdede `T` opaktır; somut tiple karışmaz. Öncesinde hepsi sessizce geçiyordu ve
+// `metin_al(p)` güvenli kodda bellek hatasıydı. Dönüşüm (`olarak`) de bileşik ve generic tipte yoktur.
+yapı K<T> { a: T; }
+yapı D { a: tam32; }
+uygula<T> K<T> {
+    işlev kotu(kendin, x: T) -> metin { ver x; }
+}
+işlev metin_al(x: metin) -> tam32 { ver metin_uzunluk(x); }
+işlev donus<Z>(p: Z) -> metin { ver p; }
+işlev donus_ters<Z>(p: Z, q: metin) -> Z { ver q; }
+işlev iki<Z, Y>(p: Z, q: Y) -> Z { ver q; }
+işlev arguman<Z>(p: Z) -> tam32 { ver metin_al(p); }
+işlev bildirim<Z>(p: Z) { değişken m: metin = p; }
+işlev atama<Z>(p: Z) { değişken r: Z = p; r = 0; }
+işlev alan<Z>(p: Z) { değişken k: K<metin> = K { a: p }; }
+işlev goze<Z>(p: Z, l: Dizi<metin>) { dizi_ekle(l, p); l[0] = p; }
+işlev esit<Z>(p: Z) -> mantıksal { ver p == "a"; }
+işlev yuk<Z>(p: Z) -> seçimlik<metin> { ver değer(p); }
+işlev donustur<Z>(p: Z) -> tam32 { ver p olarak tam32; }
+işlev donustur_ters<Z>(p: Z) -> Z { ver 5 olarak Z; }
+işlev bilesik() {
+    değişken d: Dizi<tam32> = 5 olarak Dizi<tam32>;
+    değişken k: D = 5 olarak D;
+    değişken n: tam32 = d olarak tam32;
+    değişken s: seçimlik<metin> = 5 olarak seçimlik<metin>;
+}
+işlev main() -> tam32 { ver 0; }

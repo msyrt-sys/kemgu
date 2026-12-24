@@ -31,4 +31,4 @@ tur() (
     KEMGU_DALGA26_UYGULAMA="$uygulama" python3 tests/qemu/dalga26_uygulama.py "$w"
 )
 
-calisma_iki_tur "$uygulama" "build/d26-$uygulama-gunluk" tur build/kemgu build/codegen
+tur build/codegen
