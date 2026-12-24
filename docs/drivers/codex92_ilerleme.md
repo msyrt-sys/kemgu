@@ -58,3 +58,15 @@ dizininde, en çok iki sanal makineyle yapıldı.
   Başlangıçtaki görev dosyası aynı kaldı.
 - Eşzamanlı dal kuralı gereği tam takım çalıştırılmadı. Sonraki bölümlerde
   seçicinin tam takıma dönebildiği görüldü. Bölüm kapıları ayrı çalıştırıldı.
+
+## Ek havuz
+
+- İngilizce giriş, kurulum ve dil turu kapsam içindeki
+  `belgeler/kullanici/en/` altında. Görevdeki `belgeler/en/` dizini
+  izin listesinde bulunmuyor. Çevirideki komut, kaynak ve çıktı
+  giriş sayfasıyla karşılaştırılıyor.
+- İlk üç dersi yeniden düzenledim. İngilizce turla birlikte
+  dokuz çalıştırma ve iki beklenen ret geçti. Derlenmeyen parça yok.
+- İlk birleşik temiz koşumda, iç içe klon dizini QMP yolunu 114 bayta
+  çıkardı. Sınır 107 bayt. Derleyici ile aracı iki kardeş geçici
+  dizine ayırdım. Soket denetimi değişmedi.

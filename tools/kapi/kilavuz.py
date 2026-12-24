@@ -6,7 +6,9 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/codex"))
 from dalga27_kilavuz import KILAVUZ, dogrula
 from dalga27_yardim import tablo
-from dalga32_kilavuz_indeks import konular, masa_yardim
+from dalga32_kilavuz_indeks import denetle as konuk_yardimi
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/belge"))
+import kullanici
 
 
 def uygulamalar(metin):
@@ -76,7 +78,8 @@ def denetle():
     eski = Path("tests/drivers/belge/kabuk.txt").read_text(encoding="utf-8")
     sayilar = dogrula(eski)
     dogrula(metin)
-    masa_yardim(konular())
+    konuk_yardimi()
+    kullanici.uret()
     emirler = list(oturumlar(metin))
     if len(emirler) < 2:
         raise ValueError("Kabuk oturumları eksik")
