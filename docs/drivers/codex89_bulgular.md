@@ -101,3 +101,41 @@ p95 sıralamadaki 19. değer. Paylaşılan makinenin zamanlaması da etkiler.
   100,04 Hz. TCG donanım kesme izinde 6079 kez yalnız 0x30
   (kem_apic_hw.kem, vektör 48). Test başka vektörü reddeder ve
   kesme sayısını konuk tık sayacıyla karşılaştırır.
+
+## C89-001 · Eşleşmede yapı sabiti
+
+`build/codegen --check` ve `build/kemgu --check` için küçük girdi
+
+```kem
+yapı Yol { no: tam32; }
+işlev al(y: Yol) -> sonuç<tam32,metin> { ver tamam(y.no); }
+işlev ana() -> tam32 {
+    eşleş al(Yol {no:1}) { hata(e)=>{ver 2;} tamam(n)=>{ver n;} }
+}
+```
+
+Beklenen, adlandırılmış değişkendeki aynı yapı gibi kabul edilmesi.
+Gelen P122, satır 4 sütun 20, çağrı argümanı için kapanış parantezi
+bekliyor. `değişken y: Yol=Yol {no:1}; eşleş al(y)` ile aynı gövde
+tip denetimini geçti. Derleyici kaynağı değişmedi.
+
+## Ek havuz
+
+- Kurulu x86'da F5 büyük dosya aktarımı 16 KiB bloklar ve kapatılınca
+  bırakılan iki akış kullanıyor. İlk bloktan sonra, her 64 KiB'de ve
+  yayından hemen önce Esc yoklanır. Yeni hedef özel açılır, kullanıcıya
+  ait mevcut bir dosya silinmez. 64 KiB ve altında eski tek işlem devam
+  ediyor. Uzun bir disk çağrısının ortasında kesme yapılmıyor. Kopya
+  sırasında okunan Esc dışındaki girdiler işleme alınmaz.
+- 4 MiB kaynak, 56 MiB dolgu, ESP ve iptal için bağımsız FAT okuyucusu
+  kaynak baytlarını ve yarım hedef kalmadığını denetler. Normal kopya
+  bayt bayt karşılaştırılır. Açık oturumdaki disk hatasında da ölçüt
+  budur. Ani güç kaybı denenmedi.
+- Açılışta ayar eksikse varsayılan ve bir bilgi satırı var. İçerik
+  geçersizse ilk boş ayar0.bak…ayar15.bak yazılıp eşzamanlanır,
+  sonra varsayılan yazılır. Yedekleme 64 KiB ile sınırlı. Okuma veya
+  yedekleme başarısızsa asıl dosyaya yazılmaz. Önceki yedek korunur.
+
+## 1.0 sonrası
+
+Bu koşuda H5 ve H6 dışında özellik eklenmedi.

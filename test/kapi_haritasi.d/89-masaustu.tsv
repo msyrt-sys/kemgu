@@ -5,3 +5,4 @@ tests/drivers/uart/pencere89.py	calistir_arm_girdi89
 tests/drivers/ekran/pencere89_test.kem	calistir_chatgpt_kopru
 tests/drivers/uart/sira89.py	calistir_arm_girdi89
 tests/qemu/akicilik89.py	calistir_x86_akicilik89
+tests/qemu/ek89.py	calistir_x86_ek89

@@ -68,3 +68,18 @@ yasak toplu hedefleri çalıştırmadan rc 77 döndürür. Tam takım yok.
 - 63 dosya, kapsam dışı sıfır. calistir_kapi_kayit 831 kapı ve
   calistir_kabul_egilim 6 sınama geçti. Seçici tam takıma düştü,
   paralel koşum eki gereği engellendi.
+
+## Ek havuz · 02.04–02.12
+
+- calistir_x86_ek89 geçti. Dört imaj ve beş açılış. Büyük kopyada
+  Esc, salt okunur ESP, dolu disk ve normal kopya. Bozuk, önceden
+  yedekli ayar ve eksik dosya. FAT doğrulaması ve eski yedeğin
+  korunması geçti. C89-001 en küçük örnek bulgularda.
+- Birleşim sonrasında aynı build/codegen çıktısı için yinelenen yerel
+  bağlamayı durdurdum. İlk bağlama tamamlanınca calistir_arm_kabul89
+  üç kip ve calistir_arm_girdi89 tekrar geçti. 60,012 saniyede 30.000
+  olay, iki kuyrukta da sıfır kayıp. Seçici aynı TABAN ile tam takımı
+  seçti ve engellendi.
+- Boş terminal satırı sınırı mevcut çizim bağlamında ilk kullanımda
+  hesaplanıyor. Güvensiz blok sayacı 91'den tekrar 89'a indi. Tavan
+  değişmedi. Yeni derleyiciyle 118 kaynak için 133 blok, denetim geçti.

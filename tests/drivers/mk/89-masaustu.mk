@@ -37,4 +37,10 @@ kapi_sinifi_x86-qemu: calistir_x86_akicilik89
 ORNEK89 ?= 4
 calistir_x86_akicilik89: $(X86_KAHIN_ON)
 	@$(D89_KONAK) x86_64 $(D89_YOLLAR) -- tests/qemu/akicilik89.py build/codegen$(EXE) $(ORNEK89)
+
+.PHONY: calistir_x86_ek89
+test_tumu: calistir_x86_ek89
+kapi_sinifi_x86-qemu: calistir_x86_ek89
+calistir_x86_ek89: $(X86_KAHIN_ON)
+	@$(D89_KONAK) x86_64 $(D89_YOLLAR) -- tests/qemu/ek89.py build/codegen$(EXE)
 endif
