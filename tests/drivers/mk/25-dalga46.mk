@@ -3,7 +3,7 @@
 dalga46-m900:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-m900
 _dalga46-m900: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/pci/donanim_test.kem
+	@$(call d84_dogrula,tests/drivers/pci/donanim_test.kem)
 	@PYTHONDONTWRITEBYTECODE=1 SUREC_KAHIN=dalga46_m900 bash test/bm_x86_surec_harness.sh
 
 test-drivers: dalga46-m900
@@ -12,7 +12,7 @@ test-drivers: dalga46-m900
 dalga46-i219:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-i219
 _dalga46-i219: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(RT) $(RT_MMIO)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/i219_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/i219_test.kem)
 	@python3 -B tests/drivers/ag/i219_kahin.py
 
 test-drivers: dalga46-i219
@@ -25,11 +25,6 @@ _dalga46-sol: $(X86_KAHIN_ON)
 
 test-drivers: dalga46-sol
 
-.PHONY: dalga46-hda _dalga46-hda
-dalga46-hda:
-	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-hda
-_dalga46-hda: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(RT) $(RT_MMIO)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/hda_analog_test.kem
 
 test-drivers: dalga46-hda
 
@@ -60,7 +55,7 @@ dalga46-kabuk-dort-saat:
 dalga46-esp-gunluk:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga46-esp-gunluk
 _dalga46-esp-gunluk: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/fs/acilis_gunluk_test.kem
+	@$(call d84_dogrula,tests/drivers/fs/acilis_gunluk_test.kem)
 	@bash tests/drivers/fs/dalga46_esp.sh
 
 test-drivers: dalga46-esp-gunluk dalga46-kabuk-yuk

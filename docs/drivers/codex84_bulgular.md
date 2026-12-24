@@ -42,6 +42,25 @@ sonuç ölçülemez. Eski takım kaydı yerine yeni sonuç koymadım.
 modülün özel alanına başvurulması kâhin hatasıydı. Derleyici kaynakları
 değişmedi.
 
+## Birleşik çalıştırma
+
+- `calistir_dalga35_arm_omur` ilk toplu koşuda açma, yazma ve kapatma için
+  tek hata kodu olan 21'i verdi. Bu üç dönüşü ayırdım. Ayrı derlenmiş aynı
+  deneyin on açılışında eski örnekleyici üç kez 4.374,4 bayt/tur bildirdi.
+  İki örnek arasında 131.232 bayt fark vardı. Durum 3'te BSP'nin geçici
+  alanı canlı olabiliyor. Durum 1 veya 2'de alınan beş bağımsız ölçümde
+  1.267.104 → 1.267.104 bayt görüldü. Özgün G/Ç hatasının hangi işlemden
+  geldiği tekrarlanamadı. Yeni tanı açmada 2100, yazmada 3100, kapatmada
+  4100 tabanından dönüş değerini çıkarıyor.
+- `dalga39-https-olcum` birleşik koşuda ARM konuğunun TCP bağlantısını
+  kuramadı. Tekrarında her iki mimaride iki kipin 8 MiB verisi geçti.
+  Bağlantı hatasının nedeni açık. Başarısız denemeyi gizleyen otomatik
+  tekrar yok.
+- Dalga 83'te eski takımın bağımsız CPU ölçümü yok
+  ([süre kaydı](codex83_sure.md)). 9.914,42 CPU saniyesi yeni takımın
+  tamamına ait. Kazanç ve bunun yarısı hesaplanamıyor. H5'in bu maliyet
+  koşulu doğrulanamadı.
+
 ## 1.0 sonrası
 
 Arşiv kapıları için ilgili dal, taban ve iki özgün günlük birlikte

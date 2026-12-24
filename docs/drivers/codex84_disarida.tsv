@@ -49,7 +49,7 @@ calistir_dalga29_fark_ara	yeşil	26.15	11.90	fark ara · DALGA29_ARAC=fark dalga
 calistir_dalga29_fark_r	yeşil	25.05	12.17	fark r · dalga29_x86.sh fark_r	Yok
 calistir_dalga29_grup	yeşil	22.16	10.89	grup · dogrula.sh kabuk_ikame_test.kem, dalga29_x86.sh grup	Yok
 calistir_dalga29_htree	yeşil	15.52	10.49	htree · dalga29_x86.sh htree	Yok
-calistir_dalga29_ipv6	yeşil	32.74	17.55	ipv6 · dogrula.sh http_test.kem ipv6_metin_test.kem ipv6_test.kem slaac_test.kem tasima6_test.kem	calistir_chatgpt_kopru — aynı dogrula.sh ve aynı 5 test girdisi
+calistir_dalga29_ipv6	yeşil	32.74	17.55	IPv6, SLAAC ve HTTP birim testleri ile dalga29_ipv6_kahin.py QEMU deneyi	calistir_chatgpt_kopru yalnız beş birim testini kapsıyor, QEMU deneyi ayrı
 calistir_dalga29_kes_cevir	yeşil	22.50	10.88	kes cevir · DALGA29_ARAC=kes dalga29_arac.sh	Yok
 calistir_dalga29_kilavuz	yeşil	0.77	0.42	Kullanıcı kılavuzundaki her komut örneğini QEMU kapısının girdisiyle eşleştir. · dalga27_kilavuz.py	Yok
 calistir_dalga29_ses	yeşil	12.37	5.96	ses · dogrula.sh ac97_test.kem, dalga29_x86.sh ses	Yok
@@ -208,7 +208,7 @@ dalga43-galeri	yeşil	14.22	8.10	galeri · dalga43_masaustu.sh galeri	Yok
 dalga43-gop	yeşil	57.24	35.82	gop · dalga43_masaustu.sh gop	Yok
 dalga43-gorev	yeşil	100.93	70.64	gorev · dalga43_masaustu.sh gorev	Yok
 dalga43-kapilari	kırmızı	0.50	0.09	kapilari · dalga43_arm.sh	Yok
-dalga43-kilavuz	yeşil	504.25	442.50	Kullanıcı kılavuzundaki her komut örneğini QEMU kapısının girdisiyle eşleştir. · dalga27_kilavuz.py	Yok
+dalga43-kilavuz	yeşil	504.25	442.50	Dalga 42 kılavuzu, 13 masaüstü ve ARM deneyi, 200 örnek ve komut eşlemesi	Yok
 dalga43-kilit	yeşil	55.87	15.76	kilit · dalga43_masaustu.sh kilit	Yok
 dalga43-kisayol	yeşil	20.26	13.45	kisayol · dalga43_masaustu.sh kisayol	Yok
 dalga43-oturum	yeşil	33.07	19.67	oturum · dalga43_masaustu.sh oturum	Yok

@@ -104,7 +104,9 @@ def kaynak_grafi(kok):
             for on in t.onkosullar:
                 if on.endswith((".kem", ".sh", ".py", ".md")) and (kok / on).is_file():
                     bulunan.add(on)
-                elif on in tarifler:
+                # Köprü bağımsız birim testlerini bitirir, şemsiyeye dosya üretmez.
+                # Bu girdiler zaten köprüyü seçiyor.
+                elif on in tarifler and on != "calistir_chatgpt_kopru":
                     bekleyen.append(on)
         return bulunan
 

@@ -142,8 +142,7 @@ _dalga44-psci: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 .PHONY: dalga44-kilavuz
 test-drivers: dalga44-kilavuz
 
-dalga44-kilavuz:
-	@python3 -B tools/codex/dalga27_kilavuz.py
+dalga44-kilavuz: calistir_dalga28_kilavuz
 
 DALGA44_TAKIM_ILK ?= build/dalga44/son1
 DALGA44_TAKIM_IKINCI ?= build/dalga44/son2

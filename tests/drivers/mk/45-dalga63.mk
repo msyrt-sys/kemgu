@@ -26,7 +26,7 @@ dalga63-konak:
 	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t5_*_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/t5_*_test.kem)
 
 DALGA63_KIP ?= kutu sekme onbellek indir hatalar ses
 dalga63-okuyucu:

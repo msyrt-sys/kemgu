@@ -3,15 +3,15 @@
 
 G2: D-645'te yeni kapı `test_tumu` satırı yerine `.PHONY` satırına eklendi — kapı KOŞMADI, `rc=0`.
 G3: kapı listesi iki yerde (`.PHONY` + `test_tumu`) ayrı ayrı tutuluyor (D-407 ayrışma yüzeyi).
-Bu araç make veritabanından (tarifler + `.PHONY`) iki değişmezi denetler:
+Bu araç make veritabanından (tarifler + `.PHONY`) şu koşulları denetler:
   (1) test_tumu'dan ulaşılan her `calistir_*` kapısı `.PHONY`dir (aynı adlı dosya kapıyı sessizce atlatmasın);
   (2) `.PHONY` + tarifi olan her `calistir_*` kapısı ya test_tumu'dadır ya da `test/olcum/kapi_disarida.tsv`de
       GEREKÇESİYLE yazılıdır; listedeki bayat desen de (artık eşleşmiyor) kırmızıdır (D-534);
   (3) yalnız sürücü mk'lerinde (`tests/drivers/Makefile.drivers`) tarifi olan her `calistir_*` kapısı test_tumu'dan
       bir alt make çağrısıyla koşar ya da aynı listede gerekçelidir. (1) ve (2) yalnız kök Makefile'ı okuduğu için
       bu kapılar görünmüyordu (`calistir_ps_qmp` ve sekiz komşusu tam takımda hiç koşmamıştı).
+  (4) dalgaNN-* hedefleri, yalnız önkoşulu bulunanlar dahil, her iki dosyada aynı denetime tabidir.
 """
-import fnmatch
 import os
 import re
 import sys
@@ -61,11 +61,16 @@ def alt_make_ulasimi(kok_tarifler, surucu_tarifler, hedef="test_tumu"):
     return {ad for ad, _ in gorulen}
 
 
+def dalga(ad):
+    return re.fullmatch(r"dalga[0-9]+-\S+", ad) is not None
+
+
 def surucu_disarida(kok_tarifler, surucu_tarifler):
     """Yalnız sürücü mk'lerinde tarifi olup test_tumu'dan koşmayan kapılar."""
     kosan = alt_make_ulasimi(kok_tarifler, surucu_tarifler)
     return sorted(k for k, t in surucu_tarifler.items()
-                  if k.startswith("calistir_") and t.komut and k not in kok_tarifler and k not in kosan)
+                  if ((k.startswith("calistir_") and t.komut) or dalga(k))
+                  and k not in kok_tarifler and k not in kosan)
 
 
 def disarida_oku():
@@ -74,7 +79,9 @@ def disarida_oku():
         if not satir.strip() or satir.startswith("#"):
             continue
         desen, ayir, gerekce = satir.partition("\t")
-        if not ayir or not gerekce.strip() or not desen.startswith("calistir_"):
+        if (not ayir or not gerekce.strip() or desen in desenler
+                or any(c in desen for c in "*?[]")
+                or not (re.fullmatch(r"calistir_\w+", desen) or dalga(desen))):
             raise SystemExit(f"🔴 {LISTE.relative_to(KOK)}:{no} geçersiz satır (desen<TAB>gerekçe)")
         desenler[desen] = gerekce.strip()
     return desenler
@@ -87,7 +94,8 @@ def main():
     veritabani = veritabani_oku(KOK, "Makefile")
     tarifler = tarifleri_ayir(veritabani)
     phony = phony_hedefleri(veritabani)
-    surucu = tarifleri_ayir(veritabani_oku(KOK, "Makefile", SURUCU_MK))
+    birlesik = veritabani_oku(KOK, "Makefile", SURUCU_MK)
+    surucu = tarifleri_ayir(birlesik)
     if len(surucu) <= len(tarifler):
         raise SystemExit(f"🔴 {SURUCU_MK} hedefleri okunamadı")
     tumu = {k for k in onkosul_agaci(tarifler, "test_tumu") if k.startswith("calistir_")}
@@ -96,14 +104,23 @@ def main():
         raise SystemExit(f"Haritada takım dışı kapılar: {sorted(eksik)}")
     desenler = disarida_oku()
     hata = 0
+    dalgalar = {k for k in surucu if dalga(k)}
+    for k in sorted(dalgalar):
+        if not (surucu[k].komut or surucu[k].onkosullar):
+            print(f"  🔴 {k} — dalga hedefinde tarif veya önkoşul yok")
+            hata = 1
+    for k in sorted((dalgalar - phony_hedefleri(birlesik)) | ((dalgalar & tarifler.keys()) - phony)):
+        print(f"  🔴 {k} — dalga hedefi .PHONY değil")
+        hata = 1
     for k in sorted(tumu - phony):
         print(f"  🔴 {k} — test_tumu'da ama .PHONY DEĞİL (aynı adlı dosya kapıyı sessizce atlatır)")
         hata = 1
-    disarida = sorted(k for k in phony - tumu
-                      if k.startswith("calistir_") and k in tarifler and tarifler[k].komut)
+    erisilen = alt_make_ulasimi(tarifler, surucu)
+    disarida = sorted(k for k in tarifler if k not in erisilen and
+                      (dalga(k) or (k in phony and k.startswith("calistir_") and tarifler[k].komut)))
     kullanilan = set()
     for k in disarida:
-        eslesen = [d for d in desenler if fnmatch.fnmatchcase(k, d)]
+        eslesen = {k} & desenler.keys()
         if not eslesen:
             print(f"  🔴 {k} — .PHONY ve tarifli ama test_tumu'da YOK; takıma ekle ya da "
                   f"{LISTE.relative_to(KOK)}'ye gerekçesiyle yaz (G2: yama yanlış satıra gitmiş olabilir)")
@@ -111,7 +128,7 @@ def main():
         kullanilan.update(eslesen)
     surucu_disi = surucu_disarida(tarifler, surucu)
     for k in surucu_disi:
-        eslesen = [d for d in desenler if fnmatch.fnmatchcase(k, d)]
+        eslesen = {k} & desenler.keys()
         if not eslesen:
             print(f"  🔴 {k} — tarifi yalnız sürücü mk'lerinde ve test_tumu'dan KOŞMUYOR; kök Makefile'da bir "
                   f"şemsiyeyle bağla ya da {LISTE.relative_to(KOK)}'ye gerekçesiyle yaz")
@@ -122,8 +139,9 @@ def main():
         hata = 1
     if not hata:
         print(f"Kapı kayıt denetimi geçti: test_tumu {len(tumu)} kapı (hepsi .PHONY); "
+              f"{len(dalgalar & erisilen)}/{len(dalgalar)} dalga hedefi bağlı, "
               f"dışarıda {len(disarida)} kök + {len(surucu_disi)} sürücü kapısı, hepsi gerekçeli "
-              f"({len(desenler)} desen).")
+              f"({len(desenler)} tam ad).")
     return hata
 
 

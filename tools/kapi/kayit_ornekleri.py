@@ -12,7 +12,7 @@ calistir_kok:
 \t@echo kok
 calistir_semsiye:
 \t+@$(MAKE) -f Makefile \\
-\t  -f tests/drivers/Makefile.drivers calistir_bagli; echo calistir_yalniz_adi
+\t  -f tests/drivers/Makefile.drivers calistir_bagli dalga84-bagli; echo calistir_yalniz_adi
 calistir_yanlis_dosya:
 \t+@$(MAKE) -f Makefile calistir_dosyasiz
 """
@@ -26,6 +26,11 @@ _calistir_bagli: calistir_ic
 calistir_onkosul calistir_ic calistir_tuzak calistir_dosyasiz calistir_yalniz_adi calistir_yalin:
 \t@echo $@
 calistir_tarifsiz: calistir_yalin
+.PHONY: dalga84-bagli dalga84-onkosul dalga123-kopuk+ek dalga84-tarifsiz
+dalga84-bagli: dalga84-onkosul
+dalga84-onkosul dalga123-kopuk+ek:
+	@echo $@
+dalga84-tarifsiz: calistir_bagli
 """
 
 
@@ -36,7 +41,8 @@ def main():
         (kok / "Makefile").write_text(KOK_MK, encoding="utf-8")
         (kok / SURUCU_MK).write_text(SURUCU, encoding="utf-8")
         bulunan = surucu_disarida(tarifleri_oku(kok), tarifleri_oku(kok, "Makefile", SURUCU_MK))
-    beklenen = ["calistir_dosyasiz", "calistir_tuzak", "calistir_yalin", "calistir_yalniz_adi"]
+    beklenen = ["calistir_dosyasiz", "calistir_tuzak", "calistir_yalin", "calistir_yalniz_adi",
+                "dalga123-kopuk+ek", "dalga84-tarifsiz"]
     if bulunan != beklenen:
         raise SystemExit(f"🔴 kayıt örnekleri: {bulunan}, beklenen {beklenen}")
     print("KAYIT ÖRNEKLERİ OK: şemsiye, iç çağrı ve önkoşul bağlı; tuzak, yanlış dosya, yalnız ad ve yalın kapı dışarıda")

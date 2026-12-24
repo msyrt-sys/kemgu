@@ -135,3 +135,51 @@ Yeni sürümde `dalga45-secim` 30,12 sn geçti. `dalga42-saglamlik`
   çağrısında yalnız açık eşlemelerin birleşimi olan 28 hedef koştu.
   Tam takım teslim öncesine ertelendi. Bölümün bağımsız kapıları ayrıca
   çalıştırıldı. Son uzun tekrarın bitişine kadar kod değişmedi.
+
+## B · Takıma alma
+
+- 417 yeşil addan 22'si köprüyle aynı 48 dosyayı aynı betikle çalıştırıyor.
+  Köprü bu hedeflerin sonucunu kullanıyor. Tekil hedeflerde ve köprüde
+  girdilerin birleşimi 319 dosya. 49 karma tarifteki 84 dosya başvurusu
+  da köprü bittiğinde paylaşılıyor. Tekil çağrıda 84 girdi korunuyor.
+  Eşleşmeyen deneme jokeri her iki durumda da doğrulayıcıya gitti.
+- Diğer 395 ad temel, masaüstü, uygulama ve uzun şemsiyelerine dağıtıldı.
+  Tek yapımda 43 ve 45'in dört saatlik yükü 46'nın daha sıkı sınırlarıyla
+  çalışıyor. 47 ve 48'in kısa yükü, 42 ve 43'ün alt kapıları, 28, 29
+  ve 44'ün kılavuzu, 62'nin 17 kipi ve ARM ürünü paylaşılıyor.
+  Bağımlılık taramasında yedi uzun adın beş çalıştırılabilir tarifi var.
+- Kök denetiminde önceden ayrı tutulan UART örneği, dört çapraz derleme,
+  iki ARM kapısı ve on RTC açılışı da bağlı. Kuyruk TCG ile 100/100
+  geçti, en az iş sayıları 3 ve 1. Kök sınıfları, bellek tablosu,
+  üretilen 60 dosya ve seçici örnekleri geçti. Koşucu birim takımı
+  55 test içinde bir koşullu atlama bildirdi.
+- Geçici bağımsız `dalga999-kopuk` eklenince `make calistir_kapi_kayit`
+  rc 2 ile adı bildirdi. Çıkarılınca 282 kök, 285/299 bağlı dalga
+  hedefi ve 8 kök + 14 sürücü istisnası görüldü.
+- İlk birleşik koşuda alt make ayarları bağımsız harita okumasına
+  sızdı. Değişkenlerin aktarımını alt make komut satırıyla sınırladım.
+  Aynı koşullarda `calistir_uretilenler dalga58-yuzey` rc 0.
+- İlk seçici doğrulama `make test_secili TABAN=3061f477`, 8 açık hedef,
+  201,16 sn ve rc 0. Sonraki birlikte çalıştırma kusurlarını da sınadım.
+  Önbellekten gelen ELF'in ext3 izin bitini imajda belirledim. Tam
+  ekran kopyasını görev çubuğunda yeni saniye çizildiğinde alıyorum.
+  Önceki komutun istemi bitmeden yerel oturumun başlangıç konumunu
+  kaydetmiyorum. Üç kapı da geçti.
+- TCG ses ölçümünde sanal saat emüle edilen komutlarla ilerliyor.
+  44.100 Hz, 48.000 Hz ve 48.000 Hz yoklama kiplerinde 24.001 stereo
+  çerçevenin tamamı iki koşuda da test girdisiyle eşleşti.
+- `dalga51-tik` aynı 15 saniyede 14 örnek yerine 110 örnek aldı.
+  BSP'de 107/110, üç AP'de 110/110 HLT. %90 sınırı korunuyor.
+  `dalga51-cubuk` en sağdaki uyumsuz sütun grafikten çıkar çıkmaz
+  yeniden karşılaştırarak 38,72 sn'de geçti.
+- Üç kısa şemsiye ve köprünün birlikte ilk çalıştırması 2.682,68 sn,
+  rc 2, 9.926,95 kullanıcı + 1.329,09 sistem = 11.256,04 CPU sn.
+  Dokuz kırmızı hedefin her biri yukarıdaki düzeltmeler veya bulgularda
+  belirtilen tekrarlarla ayrı ayrı geçti. Şemsiye toplamı ilk sürüme
+  ait, son sürümdeki artımlı CPU maliyetini göstermiyor. Uzun
+  şemsiyedeki beş çalıştırmanın A kayıtları toplamı 6.564,26 CPU sn.
+  Dalga 83 kazancının yarısı ölçülemedi.
+- 30 dakikalık sağlamlıkta 6.188 giriş boyunca iki uçtaki bellek
+  kayıtları aynı. Son değişikliklerden sonra `make test_secili TABAN=3061f477`,
+  10 açık hedef, 157,96 sn, rc 0. A'daki gibi tam takım isteği teslim
+  öncesine ayrıldı. Uzun şemsiyenin toplu sonucu da bu takıma ait olacak.

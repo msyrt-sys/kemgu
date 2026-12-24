@@ -20,7 +20,7 @@ dalga58-yuzey:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 
 _dalga58-yuzey: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/yuzey_test.kem
+	@$(call d84_dogrula,tests/drivers/ekran/yuzey_test.kem)
 	@python3 -B tests/drivers/ekran/guvensiz_test.py
 	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
 

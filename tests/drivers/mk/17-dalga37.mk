@@ -10,16 +10,13 @@ _calistir_dalga37_kripto: $(X86_KAHIN_ON) calistir_stdlib_check
 
 .PHONY: calistir_dalga37_tasima
 test-drivers: calistir_dalga37_tasima
-calistir_dalga37_tasima:
-	+$(MAKE) -f Makefile $(KEMGU) build/codegen$(EXE) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_tasima_test.kem tests/drivers/ag/ssh_kex_test.kem
 
 .PHONY: calistir_dalga37_kex _calistir_dalga37_kex
 calistir_dalga37_kex:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_kex
 
 _calistir_dalga37_kex: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_kdf_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/ssh_kdf_test.kem)
 	@export PYTHONDONTWRITEBYTECODE=1; python3 tests/drivers/ag/dalga37_ssh_qemu.py build/dalga37/paramiko-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: calistir_dalga37_sifre _calistir_dalga37_sifre
@@ -27,7 +24,7 @@ calistir_dalga37_sifre:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_sifre
 
 _calistir_dalga37_sifre: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_sifre_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/ssh_sifre_test.kem)
 	@export PYTHONDONTWRITEBYTECODE=1; python3 tests/drivers/ag/dalga36_ssh_qemu.py build/dalga37/chacha-codegen build/codegen$(EXE) --sifre chacha20-poly1305@openssh.com && \
 	  python3 tests/drivers/ag/dalga37_ssh_qemu.py build/dalga37/aes-rekey-codegen build/codegen$(EXE) --yenile || exit $$?
 
@@ -36,7 +33,7 @@ calistir_dalga37_konak:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_konak
 
 _calistir_dalga37_konak: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_konak_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/ssh_konak_test.kem)
 	@export PYTHONDONTWRITEBYTECODE=1; python3 tests/drivers/ag/dalga37_konak_qemu.py build/dalga37/konak-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: ssh_elfler calistir_dalga37_kimlik _calistir_dalga37_kimlik
@@ -50,7 +47,7 @@ calistir_dalga37_kimlik:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_kimlik
 
 _calistir_dalga37_kimlik: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_anahtar_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/ssh_anahtar_test.kem)
 	@export PYTHONDONTWRITEBYTECODE=1; python3 tests/drivers/ag/dalga37_kimlik_qemu.py build/dalga37/kimlik-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: calistir_dalga37_kanal _calistir_dalga37_kanal
@@ -58,7 +55,7 @@ calistir_dalga37_kanal:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_kanal
 
 _calistir_dalga37_kanal: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_kanal_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/ssh_kanal_test.kem)
 	@export PYTHONDONTWRITEBYTECODE=1; python3 tests/drivers/ag/dalga37_kanal_qemu.py build/dalga37/kanal-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: calistir_dalga37_canli _calistir_dalga37_canli
@@ -66,7 +63,7 @@ calistir_dalga37_canli:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_canli
 
 _calistir_dalga37_canli: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_kanal_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/ssh_kanal_test.kem)
 	@export PYTHONDONTWRITEBYTECODE=1; python3 tests/drivers/ag/dalga37_kanal_qemu.py build/dalga37/canli-codegen build/codegen$(EXE) --canli || exit $$?
 
 .PHONY: calistir_dalga37_terminal _calistir_dalga37_terminal
@@ -88,7 +85,7 @@ calistir_dalga37_sftp:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_sftp
 
 _calistir_dalga37_sftp: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_sftp_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/ssh_sftp_test.kem)
 	@export PYTHONDONTWRITEBYTECODE=1; python3 tests/drivers/ag/dalga37_sftp_qemu.py build/dalga37/sftp-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: calistir_dalga37_sil _calistir_dalga37_sil
@@ -96,7 +93,7 @@ calistir_dalga37_sil:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga37_sil
 
 _calistir_dalga37_sil: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ssh_sifre_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/ssh_sifre_test.kem)
 	@python3 -B tests/drivers/ag/dalga37_sil_qemu.py build/dalga37/sil-codegen build/codegen$(EXE) || exit $$?
 
 .PHONY: calistir_dalga37_tani _calistir_dalga37_tani

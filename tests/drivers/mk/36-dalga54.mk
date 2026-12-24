@@ -4,7 +4,7 @@ test-drivers: dalga54-model
 dalga54-model:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-model
 _dalga54-model: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/pci/donanim_test.kem
+	@$(call d84_dogrula,tests/drivers/pci/donanim_test.kem)
 	@PYTHONPATH=tools python3 -B tests/qemu/dalga54_benzerlik.py
 	@bash tests/drivers/dalga54.sh model
 
@@ -20,7 +20,7 @@ test-drivers: dalga54-sol
 dalga54-sol:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga54-sol
 _dalga54-sol: $(X86_KAHIN_ON) $(RT)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/pci/donanim_test.kem
+	@$(call d84_dogrula,tests/drivers/pci/donanim_test.kem)
 	@bash tests/drivers/dalga54.sh sol
 
 .PHONY: dalga54-menu _dalga54-menu

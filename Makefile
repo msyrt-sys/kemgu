@@ -793,8 +793,8 @@ calistir_qemu_smoke: $(BUILD)/kernel.elf
 	fi
 
 # Duman imajı, ARM giriş kodu değiştiğinde aynı başlangıç nesnesiyle yeniden bağlanır.
-$(BUILD)/kernel.elf: boot/start_aarch64.S
-	@$(MAKE) calistir_uart_merhaba_bare_metal > /dev/null
+$(BUILD)/kernel.elf: boot/start_aarch64.S calistir_uart_merhaba_bare_metal
+	@test -s $@
 
 # === Bare-Metal ortak runtime objeleri (aarch64) — C1 ===
 # Tüm aarch64 kernel'leri paylaşır: region backing (kdl_bolge + kdl_bare_heap =
@@ -1128,6 +1128,13 @@ calistir_kem_os_dtb_arm: calistir_kem_os_arm
 	fi
 	@grep -E "UART|GICD|RSV" $(BUILD)/dtb_256.out | head -3 | sed 's/^/  /'
 
+# Dalga 84 alt yapımlarının hepsi aynı üst make'in sınadığı ARM ürünlerini okur.
+# İç make komut satırı bayrakları, bağımsız tarif okumasına sızmamalı.
+unexport D84_ARM_HAZIR D84_KOPRU_HAZIR D84_BIRLIKTE
+ifeq ($(origin D84_ARM_HAZIR):$(D84_ARM_HAZIR),command line:1)
+calistir_kem_os_arm:
+	@test -s $(BUILD)/kem_os.elf && test -s $(BUILD)/kem_os.img && test -s $(BUILD)/kem_os_comb.kem
+else
 calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmio_kem.o $(BUILD)/kem_user.elf
 	@echo "Faz-2/B1 .kem-native OS: kem_virtio_blk.kem + kem_os.kem -> ARM64 ELF..."
 	@# FAZ-B1/B2: virtio-blk + minifs .kem sürücüleri kem_os ile CAT (tek birim → çıplak→çıplak, T002 yok).
@@ -1548,6 +1555,8 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	else \
 		echo "QEMU yok — .kem-OS iskelet testi atlandi."; \
 	fi
+
+endif
 
 # NOT: Faz-2 adım 2'nin ayrı .kem-UART sürücü demosu (eski calistir_kem_surucu_arm /
 # kem_surucu.kem, D-244) D-245'te kem_os.kem'e ENTEGRE edildi + SİLİNDİ (YASA-2: izole-demo
@@ -4681,7 +4690,7 @@ CHATGPT_TESTLER := $(sort $(wildcard tests/drivers/smp/*_test.kem tests/drivers/
 calistir_chatgpt_kopru: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@echo "=== ChatGPT köprüsü: dil kartı + saf-mantık sürücü testleri ==="
 	@bash otomasyon/chatgpt/dogrula.sh --kart
-	@bash otomasyon/chatgpt/dogrula.sh $(CHATGPT_TESTLER)
+	@bash otomasyon/chatgpt/dogrula.sh $(filter-out $(D84_DOSYALAR),$(CHATGPT_TESTLER))
 	@echo "=== ChatGPT köprüsü: kart + $(words $(CHATGPT_TESTLER)) test GEÇTİ ==="
 
 # [D-741] QEMU qtest kapısı (LOOP E4h): sans-IO sürücüler GERÇEK QEMU aygıt
@@ -5328,7 +5337,7 @@ calistir_bm_x86_program15: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/program_test.kem tests/drivers/ekran/bmp_test.kem
 	@SUREC_KAHIN=program15_kahin bash test/bm_x86_surec_harness.sh
 
-# RTC stresini ayrı çağır: make -j20 --output-sync=target calistir_bm_x86_rtc_stres
+# RTC stresini ayrıca çağırmak için make -j20 --output-sync=target calistir_bm_x86_rtc_stres
 RTC_TURLARI := 1 2 3 4 5 6 7 8 9 10
 RTC_KAPILARI := $(addprefix calistir_bm_x86_rtc_,$(RTC_TURLARI))
 .PHONY: calistir_bm_x86_rtc_stres $(RTC_KAPILARI)
@@ -5835,3 +5844,5 @@ include tests/drivers/mk/79-h1.mk
 include tests/drivers/mk/80-bolum.mk
 include tests/drivers/mk/81-dil.mk
 include tests/drivers/mk/82-altin.mk
+include tests/drivers/mk/84-birim.mk
+include tests/drivers/mk/84-takim.mk

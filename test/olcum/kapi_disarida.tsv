@@ -1,42 +1,23 @@
-# desen	gerekçe — `.PHONY` olup test_tumu'ya BİLEREK girmeyen kapılar (G2/G3, D-867). Denetim: make calistir_kapi_kayit.
-# Yeni bir kapı test_tumu'ya girmiyorsa buraya gerekçesiyle yazılmalı; listedeki desen artık hiçbir dışarıdaki
-# kapıyla eşleşmiyorsa (kapı takıma girdi ya da silindi) satır BAYATTIR ve kapı kırmızı olur.
-calistir_arm_kuyruk_hazir	tekrarlı QEMU yarış turu (her tur yeni süreç); tek koşum calistir_smp_queue_test_arm takımda
-calistir_bm_x86_rtc_[0-9]*	RTC stres örnekleri; şemsiye calistir_bm_x86_rtc_stres ayrı çağrılır (make -j20, Makefile notu)
-calistir_disk_denetimi	takım SONRASI disk sızıntı denetimi; kendisi test_tumu_olcum koşturur (özyineleme)
-calistir_drf_lean_proof	Lean ispatları opt-in (Makefile: "test_tumu zincirine eklenmez — C ve Lean tarafı izole")
-calistir_lean_aksiyom	Lean opt-in (lean/lake PATH'te yoksa atlar)
-calistir_kem_os_x86	D-701: QEMU yoksa SERT hata verir; x86 kapsamı calistir_bm_x86_* kapılarıyla takımda
-calistir_kem_os_dtb_arm	ARM DTB iki bellek boyutu kanıtı; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_panik_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_uart_16550_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_uart_echo_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_uart_merhaba_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_uart_pl011_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_yazdir_bare_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_x86_dayanim_uzun	H5 uzun süreli yük (SURE saniye), kısa eşdeğeri calistir_x86_dayanim_kisa takımda
-calistir_x86_masaustu_dayanim_uzun	H6 sekiz saatlik iki masaüstü oturumu. Aynı döngünün kısa kipi kök takımda.
-calistir_g6_kabul_uzun	H5 24 saatlik fiziksel donanım kabulü. Kısa prova kök takımda.
-# Yalnız sürücü mk'lerinde (tests/drivers/mk/) tarifi olan kapılar. Dalga PR'ı sırasında elle koşar, tam takımda koşmaz.
-# Desenler dalga başınadır: yeni dalganın `calistir_*` kapısı bilerek kırmızı olur. Tek tek yeşillikleri ölçülmedi.
-calistir_dalga25	dalga 25 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga26_*	dalga 26 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga27_*	dalga 27 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga28_*	dalga 28 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga29_*	dalga 29 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga30_*	dalga 30 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga31_*	dalga 31 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga32_*	dalga 32 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga33_*	dalga 33 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga34_*	dalga 34 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga35_*	dalga 35 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga36_*	dalga 36 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga37_*	dalga 37 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_tcp_kayip_pcap	TCP yeniden iletim pcap sayımı; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_tcp_sack	TCP SACK pcap; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_ext2_vfs	ext2 VFS QEMU; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_ext2_meta	ext2 üst veri; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_ext2_buyuk	ext2 büyük dosya; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_blk_oku_test	drivers_test üyesi; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_mmio_mock_test	drivers_test üyesi; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_duzenle_pano	drivers_test üyesi; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
+# Tam hedef adı	ölçüm veya tariften doğrulanan kapsam gerekçesi. Dalga 84 bağımsız süreleri docs/drivers/codex84_disarida.tsv içinde.
+calistir_disk_denetimi	Make veritabanında disk_baslangic.json yokken test_tumu_olcum çağrısı var. _test_tumu_olcum denetimi takım sonunda zaten çalıştırıyor.
+calistir_drf_lean_proof	Make tarifi proofs/drf-v2-lean altında lake build çalıştırıyor. Bu ağaca yazma kapsam dışı.
+calistir_g6_kabul_uzun	Tarif tools/g6/kabul.py --uzun 24 ile fiziksel donanıma gidiyor. Bu dalgada fiziksel erişim yasak.
+calistir_kem_os_x86	16,46 sn, rc 2. QEMU panik yolu geçti, objdump kem_uart_bayt içinde outb bulamadı.
+calistir_lean_aksiyom	test/lean_aksiyom_harness.sh Lean projesinde derleme yapıyor. proofs/ kapsam dışı.
+calistir_uart_echo_bare_metal	0,52 sn, rc 2. ARM bağlayıcısı kem_heap_kur ve kdl_mmu_kur dahil tanımsız simgeler bildirdi.
+calistir_x86_dayanim_uzun	Tarifte varsayılan SURE=3600 konuk saniyesi. Kök kısa biçimi aynı dalga75.py ile en az 32 saniye.
+calistir_x86_masaustu_dayanim_uzun	dalga76.py uzun döngüsü 8×3600 saniye. Kısa döngü kökte, sekiz saatlik koşum görev dışında.
+dalga41-ag-kur	kırmızı, 21.50 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-ek-kapilari	kırmızı, 24.57 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-kur	kırmızı, 17.55 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-kur-saglamlik	kırmızı, 130.21 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-sifreli-kur	kırmızı, 190.38 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-yayinci-esp	kırmızı, 11.42 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga43-envanter	kırmızı, 0.22 sn. Eski kapsam envanteri güncel dalın yollarını reddetti.
+dalga43-kapilari	kırmızı, 0.50 sn. Eski kapsam envanteri güncel dalın yollarını reddetti.
+dalga44-cift-disk	kırmızı, 9.76 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga44-envanter	kırmızı, 0.23 sn. Eski kapsam envanteri güncel dalın yollarını reddetti.
+dalga44-takim-kaydi	ölçülemez, 0.11 sn. İki tarihsel günlüğün ilki için build/dalga44/son1.rc yok.
+dalga46-acilis-olcum	kırmızı, 80.32 sn. C84-002, yedi çiftte ESP tanısı %12,106 ile %5 sınırını aştı.
+dalga46-kur-onay	kırmızı, 99.97 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga54-m2	kırmızı, 17.33 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
