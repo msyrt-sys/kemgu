@@ -33,7 +33,7 @@ dalga47-saat:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga47-saat
 
 _dalga47-saat: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/fs/rtc_test.kem
+	@$(call d84_dogrula,tests/drivers/fs/rtc_test.kem)
 	@bash tests/drivers/fs/dalga47_x86.sh saat
 
 .PHONY: dalga47-guc _dalga47-guc
@@ -66,7 +66,12 @@ _dalga47-esp-kopya: $(X86_KAHIN_ON)
 .PHONY: dalga47-dayanik _dalga47-dayanik dalga47-dayanik-kisa _dalga47-dayanik-kisa
 test-drivers: dalga47-dayanik-kisa
 
+ifeq ($(D84_BIRLIKTE),1)
+dalga47-dayanik-kisa: dalga48-dayanik-kisa
+dalga47-dayanik:
+else
 dalga47-dayanik dalga47-dayanik-kisa:
+endif
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 
 _dalga47-dayanik: $(X86_KAHIN_ON)

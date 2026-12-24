@@ -110,6 +110,16 @@ def dene(c, elf, sure, csv_yol, ornek):
     uygulama_hucre(c,72,188,'isinma')
     uygulama_hucre(c,72,204,'> ')
 
+    # Rastgele girişte aynı hücreye iki kez denk gelmek zamana bağlı.
+    # Geçmiş satırındaki sözcük seçimini doğrudan da ölç.
+    once = masa_bellek(c, adresler)[4]
+    git(c, 84, 114)
+    for _ in range(6):
+        dugme_bekle(c, True)
+        dugme_bekle(c, False)
+    sonra = masa_bellek(c, adresler)[4]
+    assert once == sonra, ('çift tıkta kalıcı bölge büyüdü', once, sonra)
+
     def olay():
         nonlocal sayac
         tur=r.randrange(8)

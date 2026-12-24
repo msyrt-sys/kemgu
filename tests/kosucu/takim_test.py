@@ -70,6 +70,7 @@ class TakimTest(unittest.TestCase):
         siniflar = dogrula(tarifler)
         tek, = planla(tarifler, siniflar)
         yerel, uzak = planla(tarifler, siniflar, [YEREL, KOSUCU])
+        self.assertFalse(any(k.startswith("calistir_surucu84_") for k in tek.kapsam))
         self.assertEqual(tek.kapsam, yerel.kapsam | uzak.kapsam)
         self.assertFalse(yerel.kapsam & uzak.kapsam)
         self.assertEqual({siniflar[k] for k in uzak.kapsam}, {"x86-qemu"})

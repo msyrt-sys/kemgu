@@ -9,8 +9,12 @@ from seri_satir import satirlar
 TABLO = Path(__file__).with_name('masaustu_beklenen.tsv')
 
 
-def incele(yol, qemu=False):
+def incele(yol, qemu=False, tam_hd=False):
     rapor = denetle(satirlar(yol), qemu)
+    if tam_hd:
+        from masa_tam import kayit
+        kayit(satirlar(yol))
+        return rapor
     kurallar76 = kurallar(TABLO)
     beklenen = [d for d, tur, _ in kurallar76 if tur == 'beklenen']
     yasak = [d for d, tur, _ in kurallar76 if tur == 'yasak']
@@ -46,10 +50,11 @@ def incele(yol, qemu=False):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('gunluk', type=Path)
+    p.add_argument('--tam-hd', action='store_true')
     p.add_argument('--qemu', action='store_true')
     a = p.parse_args()
     try:
-        rapor = incele(a.gunluk, a.qemu)
+        rapor = incele(a.gunluk, a.qemu, a.tam_hd)
     except (ValueError, OSError, re.error) as hata:
         p.exit(2, f'{hata}\n')
     print(rapor.ozet())

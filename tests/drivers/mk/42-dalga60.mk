@@ -2,13 +2,9 @@
 .PHONY: test-dalga60 dalga60-kutu
 test-drivers: test-dalga60
 test-dalga60: dalga60-kutu
-dalga60-kutu:
-	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t2_,$(addsuffix _test.kem,agac kutu))
 
 .PHONY: dalga60-yerlesim
 test-dalga60: dalga60-yerlesim
-dalga60-yerlesim:
-	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t2_,$(addsuffix _test.kem,blok satir sinir kaydir boya tablo alt))
 
 .PHONY: dalga60-ekran _dalga60-ekran
 test-dalga60: dalga60-ekran
@@ -20,8 +16,8 @@ _dalga60-ekran: $(X86_KAHIN_ON)
 .PHONY: dalga60-ag
 test-dalga60: dalga60-ag
 dalga60-ag:
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t2_url_test.kem
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t2_icerik_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/t2_url_test.kem)
+	@$(call d84_dogrula,tests/drivers/uygulama/t2_icerik_test.kem)
 
 .PHONY: dalga60-getir _dalga60-getir
 test-dalga60: dalga60-getir
@@ -35,7 +31,7 @@ test-dalga60: dalga60-masa
 dalga60-masa:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
 _dalga60-masa: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t2_okuma_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/t2_okuma_test.kem)
 	@KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/dalga60_ag.py build/codegen$(EXE) masa || exit $$?
 
 .PHONY: dalga60-envanter

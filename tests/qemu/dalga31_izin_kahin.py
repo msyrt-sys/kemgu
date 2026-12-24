@@ -38,11 +38,11 @@ def kos(w):
     with ext2.open('wb') as f:
         f.truncate(64 * 1024**2)
     subprocess.run(['mke2fs', '-q', '-F', '-t', 'ext2', '-d', data, ext2], check=True)
-    u, _, s = imajlar(w, {f.name: f.read_bytes() for f in (elf, gezgin, masa)})
-    n, = gpt(w / 'izin-nvme.img', [(ext2, 0, DATA)])
-    with boot(w, u[0], n, s, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, seri):
+    u, nvme, s = imajlar(w, {f.name: f.read_bytes() for f in (elf, gezgin, masa)})
+    n, = gpt(w / 'izin-usb.img', [(ext2, 0, DATA)])
+    with boot(w, u[0], nvme, s, usb2=n, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
-        c.run('bagla ext2-rw nvme0p1 /mnt/a')
+        c.run('bagla ext2-rw usb1p1 /mnt/a')
         c.run('sahiplik 1000:42 /mnt/a/sahip')
         c.run('kip 600 /mnt/a/sahip')
         c.run('sahiplik 0:42 /mnt/a/grup')

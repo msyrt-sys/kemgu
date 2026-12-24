@@ -59,12 +59,12 @@ genel işlev ozet_sha256_yeni() -> OzetSha256 {
 genel işlev ozet_sha256_ilk() -> Dizi<dtam32> {
     ver [0x6A09E667,0xBB67AE85,0x3C6EF372,0xA54FF53A,0x510E527F,0x9B05688C,0x1F83D9AB,0x5BE0CD19];
 }
-genel çıplak işlev ozet_sha256_temizle(alan: &OzetSha256) {
+genel çıplak işlev ozet_sha256_temizle(alan: &değişken OzetSha256) {
     değişken i: tam32=0;
     iken i<64 { dizi_yaz(alan.program,i,0 olarak dtam32); i=i+1; }
 }
 
-genel çıplak işlev ozet_sha256_blok(alan: &OzetSha256,h: Dizi<dtam32>,b: Dizi<dtam8>,n: tam32,
+genel çıplak işlev ozet_sha256_blok(alan: &değişken OzetSha256,h: Dizi<dtam32>,b: Dizi<dtam8>,n: tam32,
     bas: tam32,son: tam32,onek: tam32) {
     değişken k: Dizi<dtam32> = alan.sabitler;
     değişken w: Dizi<dtam32> = alan.program;
@@ -107,7 +107,7 @@ genel işlev ozet_sha256_sozcuk(b: Dizi<dtam8>) -> Dizi<dtam32> {
     değişken n: tam32=dizi_boyut(b);
     değişken son: tam32=((n+72)/64)*64;
     değişken bas: tam32=0;
-    iken bas<son { ozet_sha256_blok(&c,h,b,n,bas,son,0); bas=bas+64; }
+    iken bas<son { ozet_sha256_blok(&değişken c,h,b,n,bas,son,0); bas=bas+64; }
     ver h;
 }
 

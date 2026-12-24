@@ -78,3 +78,39 @@ aşağıdaki ayrımı destekliyor.
   için iki derleyicide de sekiz kök portun sekizinde PP açıktı,
   ikisinde bağlantı vardı. USBLEGSUP yoktu. Bu deney BIOS'un
   sahipliği bırakmadığı koşulu veya G6 güç yönetimini kapsamaz.
+
+## Seri konsoldan tam HD masaüstü deneyi
+
+Önce Linux'ta `make calistir_gop_tam_hd` çalıştır. Deney q35 üzerinde
+OVMF ile imzalı PXE açılışı yapar. x86_64 konakta kullanılabiliyorsa
+KVM, diğer konaklarda TCG kullanır. QEMU'nun seri çıktısını ve
+1920×1080 GOP görüntüsünü aynı açılışta okur.
+
+Fiziksel prova için aynı çekirdeği ve masaüstü programını içeren,
+otomatik masaüstü açılışı kapalı bir test yayını hazırla. RAM diskinin
+`KEMGU` dizininde `MASAUSTU.ELF` ve
+[örnek PNG üretecinin](../tests/qemu/dalga42_masaustu_kahin.py)
+`duvar_ornekleri()[0][1]` baytlarını içeren `RESIM.PNG` bulunmalı.
+Varsayılan menü, açık tema, normal yazı boyutu ve yönetici konsolu
+gerekir. GOP satırı `GOP 1920 1080 7680 1` olmalı.
+Seri yolu `SERI` değişkenine ata. Yeni bir günlük adı kullan.
+İlk komutu açılıştan önce başlat. Tur bitince ikinci komutu çalıştır.
+
+```bash
+python3 tools/g6/kabul.py --tam-hd --baglanti "$SERI" --gunluk build/tam-hd.jsonl
+python3 tools/g6/masaustu_denetle.py --tam-hd build/tam-hd.jsonl
+```
+
+İlk kareden sonra Terminal, Dosyalar, Görüntüleyici, Düzenle, Ayarlar ve
+Görev yöneticisi için açma, taşıma ve kapatma satırlarında `OK` bekle.
+Görüntüleyici, Dosyalar içindeki PNG üzerinden açılır. Tur
+`H6 1920x1080 aç/taşı/kapat OK` ile biter. Fiziksel kayıtta
+`atlanan=0 eksik=0 [] yasak=0 []` beklenir. QEMU kaydına
+`--qemu` eklenince yalnız fiziksel aygıtlara özgü kurallar dışarıda kalır.
+
+Her adımda duvar, çubuk, başlık ve içerik bölümlerinin konumu ve
+SHA-256 özeti okunur. Görev yöneticisinin işlemci ve bellek yüzdeleri
+değişir. Bu içerik alanında seri kayıt tek başına yalnız biçim ve
+konumu doğrular. QEMU ayrıca o anki piksel karmasını karşılaştırır ve
+süreç sütunlarını denetler. Fiziksel ekranda sayaçları gözle de kontrol et.
+Bu kısa tur uzun süreli oturumun ve fiziksel kabulün yerini tutmaz.

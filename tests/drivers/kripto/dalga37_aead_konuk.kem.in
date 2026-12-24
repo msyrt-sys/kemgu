@@ -45,8 +45,7 @@ işlev k37_rastgele() {
         değişken ad: metin=metin_birlestir("rastgele/",metin_birlestir(k36_hex(i/256),k36_hex(i%256)));
         k37_seri_on_ek(ad);
         için b: c { k37_seri_hex(b); }
-        j=0;
-        iken j<16 { k37_seri_hex(sifre_bayt(tag,j)); j=j+1; }
+        için b: sifre_cekirdek::sifre_baytlara(tag,4) { k37_seri_hex(b); }
         k37_seri_son();
         i=i+1;
     }

@@ -40,9 +40,10 @@ def dene(w,kip):
         usb=gpt(w/'tani.img',[(ham,0,ESP),(usb[1].disk,usb[1].start,DATA)])
     if kip=='salt':
         kural=w/'esp-salt.blkdebug'
-        # Yalnız ESP'nin yedek BPB sektöründeki yazma isteği başarısız.
+        # İlk ESP yazısı artık yedek BPB yerine günlük başlığına gider.
+        # Veri bölümünün kapanış yazılarına hata enjekte etme.
         kural.write_text('[inject-error]\nevent = "none"\niotype = "write"\n'
-                         f'sector = "{usb[0].start+6}"\nerrno = "30"\n',encoding='ascii')
+                         f'sector = "{usb[0].start+8}"\nerrno = "30"\n',encoding='ascii')
         hata=('usb',kural)
     once=sha256(usb[0].read()).digest()
     for sira in range(1,7 if kip=='halka' else 2):

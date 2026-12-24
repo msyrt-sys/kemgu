@@ -6,14 +6,14 @@ from pathlib import Path
 
 from calisma_dizini import calisma_dizini
 from dalga12_kahin import boot, screendump
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, imaj, veri_yukle
-from dalga41_yedek_qemu import fat_oku, kur
+from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
+from dalga41_yedek_qemu import fat_oku
 from dalga42_masaustu_kahin import bildirim_goster, tus_vur, uygulama_hucre
 from dalga43_masaustu import baslat, kapat, tikla
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from dalga52_arama import MASAUSTU
 from surec_elf import derle
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_imaj
 
 KORU = "Mevcut dosyanın içeriği".encode()
 SONUC = "Ekran görüntüsü yapıştırıldı"
@@ -25,10 +25,8 @@ def kos(w, derleyici, kaynak, ornek):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     masa = w / "masaustu.elf"
     derle(derleyici, kaynak, masa)
-    usb, _ = usb_hazirla(w, {})
-    nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+    nvme, veri = kurulu_imaj(w)
     sata = imaj(w, "kucuk.img", 32 * 2048)
-    veri = kur(w, usb, nvme, sata)
     veri_yukle(w, veri, {
         "ayarlar": {"sistem.cfg": b"ekran=1280x800\n", "menu": b"dosyalar\nterminal\nkapat\n"},
         "hedef": {"ekran_001.png": KORU},

@@ -78,18 +78,26 @@ def kopyala(dst, src, bas=0, *, sektor=FAT_LEN):
             kalan-=al
 
 
-def gpt(path, volumes, *, bolum_sektor=FAT_LEN):
+def gpt(path, volumes, *, bolum_sektor=FAT_LEN, kemgu_sektor=None, kurulu_gpt=False, bolum_boylari=None):
     entries = bytearray(128 * 128)
     partitions = []
     first = 2048
     for i, (src, offset, type_guid) in enumerate(volumes):
         # Parti doğrudan FAT verisini gösterir. Kimlik sektörü GPT aralığına dahildir.
         veri = first + int(type_guid == KEMGU)
+        adet = kemgu_sektor if type_guid == KEMGU and kemgu_sektor is not None else bolum_sektor
+        if bolum_boylari is not None:
+            adet = bolum_boylari.get(type_guid, adet)
         sig = guid(f'{path.stem}-{i}')
+        if kurulu_gpt:
+            # Kurucuda bölüm imzasının ilk baytı disk kimliği ile sıra
+            # numarasının XOR'udur. EFI veri bölümünü buradan eşler.
+            kimlik = guid(path.stem)
+            sig = bytes([kimlik[0] ^ (i + 1)]) + kimlik[1:]
         struct.pack_into('<16s16sQQQ', entries, i*128, type_guid.bytes_le, sig,
-                         first, veri + bolum_sektor - 1, 0)
-        partitions.append(Parti(path,i+1,veri,bolum_sektor,sig,2))
-        first = veri + bolum_sektor
+                         first, veri + adet - 1, 0)
+        partitions.append(Parti(path,i+1,veri,adet,sig,2))
+        first = veri + adet
     sectors = first + 33
     mbr = bytearray(SECTOR)
     mbr[447:450] = bytes((0, 2, 0))

@@ -41,7 +41,7 @@ işlev harf_mi(b: tam8) -> mantıksal {
     ver (k >= 97 ve k <= 122) veya (k >= 65 ve k <= 90);
 }
 
-işlev token_ekle(t: &Tokenler, kind: tam32, deger: tam32, ad: metin) -> tam32 {
+işlev token_ekle(t: &değişken Tokenler, kind: tam32, deger: tam32, ad: metin) -> tam32 {
     dizi_ekle(t.kind, kind);
     dizi_ekle(t.deger, deger);
     dizi_ekle(t.ad, ad);            // <- önceki bug: t.kind'e yazıyordu
@@ -49,7 +49,7 @@ işlev token_ekle(t: &Tokenler, kind: tam32, deger: tam32, ad: metin) -> tam32 {
 }
 
 // LEXER — metni token akışına çevir (tek-harf değişkenler).
-işlev lexle(kaynak: metin, t: &Tokenler) -> tam32 {
+işlev lexle(kaynak: metin, t: &değişken Tokenler) -> tam32 {
     değişken uz: tam32 = metin_uzunluk(kaynak);
     değişken i: tam32 = 0;
     değişken sayi: tam32 = 0;
@@ -83,7 +83,7 @@ işlev lexle(kaynak: metin, t: &Tokenler) -> tam32 {
 }
 
 // Sembol tablosuna yaz (varsa güncelle, yoksa ekle).
-işlev sembol_koy(s: &Semboller, ad: metin, deger: tam32) -> tam32 {
+işlev sembol_koy(s: &değişken Semboller, ad: metin, deger: tam32) -> tam32 {
     değişken i: tam32 = 0;
     değişken n: tam32 = dizi_boyut(s.ad);
     iken i < n {
@@ -106,7 +106,7 @@ işlev sembol_ara(s: &Semboller, ad: metin) -> tam32 {
 }
 
 // faktör = SAYI | DEĞİŞKEN | '(' ifade ')'
-işlev faktor(t: &Tokenler, s: &Semboller) -> tam32 {
+işlev faktor(t: &değişken Tokenler, s: &Semboller) -> tam32 {
     değişken p: tam32 = dizi_al(t.imlec, 0);
     değişken k: tam32 = dizi_al(t.kind, p);
     eğer k == 5 {                                   // '('
@@ -124,7 +124,7 @@ işlev faktor(t: &Tokenler, s: &Semboller) -> tam32 {
 }
 
 // terim = faktör ( ('*'|'/') faktör )*
-işlev terim(t: &Tokenler, s: &Semboller) -> tam32 {
+işlev terim(t: &değişken Tokenler, s: &Semboller) -> tam32 {
     değişken sol: tam32 = faktor(t, s);
     iken doğru {
         değişken p: tam32 = dizi_al(t.imlec, 0);
@@ -138,7 +138,7 @@ işlev terim(t: &Tokenler, s: &Semboller) -> tam32 {
 }
 
 // ifade = terim ( ('+'|'-') terim )*
-işlev ifade(t: &Tokenler, s: &Semboller) -> tam32 {
+işlev ifade(t: &değişken Tokenler, s: &Semboller) -> tam32 {
     değişken sol: tam32 = terim(t, s);
     iken doğru {
         değişken p: tam32 = dizi_al(t.imlec, 0);
@@ -157,7 +157,7 @@ işlev calistir(kaynak: metin) -> tam32 {
         kind: dizi_olustur(32), deger: dizi_olustur(32),
         ad: dizi_olustur(32), imlec: dizi_olustur(1)
     };
-    lexle(kaynak, &t);
+    lexle(kaynak, &değişken t);
     dizi_ekle(t.imlec, 0);
 
     değişken s: Semboller = Semboller {
@@ -170,14 +170,14 @@ işlev calistir(kaynak: metin) -> tam32 {
         eğer dizi_al(t.kind, p) == 7 ve dizi_al(t.kind, p + 1) == 8 {
             değişken ad: metin = dizi_al(t.ad, p);
             dizi_yaz(t.imlec, 0, p + 2);                  // DEĞİŞKEN ve '=' tüket
-            değişken v: tam32 = ifade(&t, &s);
-            sembol_koy(&s, ad, v);
+            değişken v: tam32 = ifade(&değişken t, &s);
+            sembol_koy(&değişken s, ad, v);
             değişken q: tam32 = dizi_al(t.imlec, 0);       // ';' tüket
             eğer q < dizi_boyut(t.kind) ve dizi_al(t.kind, q) == 9 {
                 dizi_yaz(t.imlec, 0, q + 1);
             }
         } değilse {
-            ver ifade(&t, &s);                           // sonuç
+            ver ifade(&değişken t, &s);                           // sonuç
         }
     }
     ver 0;

@@ -38,7 +38,7 @@ calistir_tcp_sack:
 	fi
 
 _calistir_tcp_sack: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/tcp_sack_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/tcp_sack_test.kem)
 	@bash tests/drivers/ag/tcp_sack_harness.sh
 
 calistir_tcp_coklu calistir_dhcp_kira calistir_http_kalici calistir_usb_yuk calistir_disk_dolu calistir_ps_qmp calistir_seri_qmp calistir_fsck_qmp calistir_rota_qmp:
@@ -64,7 +64,7 @@ _calistir_fsck_qmp: $(X86_KAHIN_ON)
 	@bash tests/drivers/dalga24_kabuk_harness.sh fsck_qmp
 
 _calistir_seri_qmp: $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/seri_test.kem
+	@$(call d84_dogrula,tests/drivers/usb/seri_test.kem)
 	@bash tests/drivers/dalga24_kabuk_harness.sh seri_qmp
 
 _calistir_ps_qmp: $(X86_KAHIN_ON)

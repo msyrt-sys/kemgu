@@ -867,8 +867,11 @@ def seri_komut(c, seri, satir, beklenen, sure=15):
         return bytes(veri)
 
     for i, bayt in enumerate(metin, 1):
+        # Hazır ve ekran özeti satırları tuş yankısıyla aynı recv'de gelebilir.
+        # Önceki tuşun yankısını yeni bir onay sayma.
+        bas = len(veri)
         seri.sendall(bytes([bayt]))
-        bekle('Seri tuş yankısı', oku, lambda cikti: cikti.endswith(metin[:i]), sure=3, surec=c.p)
+        bekle('Seri tuş yankısı', oku, lambda cikti: b'> ' + metin[:i] in cikti[bas:], sure=3, surec=c.p)
     seri.sendall(b'\r')
     return bekle(f'Seri kabuk {satir}', oku, lambda cikti: beklenen in cikti and cikti.endswith(b'KABUK_HAZIR\n'),
                  sure=sure, surec=c.p)

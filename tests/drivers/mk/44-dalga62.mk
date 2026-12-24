@@ -4,13 +4,17 @@ test-drivers: test-dalga62
 test-dalga62: dalga62-konak dalga62-qemu
 dalga62-konak:
 	@python3 -B tools/kapi/guvensiz.py --derleyici build/codegen
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t4_*_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/t4_*_test.kem)
 	@python3 -B tests/drivers/tarayici/envanter.py
 	@python3 -B tests/drivers/tarayici/belge.py
 
 DALGA62_KIP ?= ayrinti gecmis yuzer odak yon kodlama onar sade olcek hedef kayit secim gorunum kod liste tablo kat
+ifeq ($(origin DALGA62_KIP),file)
+dalga62-qemu: dalga62-duzen dalga62-etkilesim dalga62-belge
+else
 dalga62-qemu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@
+endif
 _dalga62-qemu: $(X86_KAHIN_ON)
 	@for kip in $(DALGA62_KIP); do KEMGU_ELF_ONBELLEK=1 python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/dalga62.py build/codegen$(EXE) $$kip $(DALGA62_ORNEK) || exit $$?; done
 

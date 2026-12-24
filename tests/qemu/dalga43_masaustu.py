@@ -18,18 +18,20 @@ from dalga12_fat import Fat
 from dalga12_kahin import RTC, boot, screendump, wait_for
 from dalga33_pencere_kahin import fare_olayi, git
 from duzenle_kahin import yaz
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
+from dalga41_kur_qemu import acilis_konsolu, imaj, komut, veri_yukle
 from dalga42_masaustu_kahin import dugme_bekle, duvar_ornekleri, tus_bekle, tus_vur, uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from girdi15_kahin import tekrar
+from masa_eslik import arama_kontrol, kilit_kontrol
 from psf_kahin import font_yukle, glif_ciz, gri_metin
 from surec_elf import derle
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_imaj, kurulu_esp, usb_hazirla
 
 
 KOMUT = 'baslat /ev/masaustu.elf oturum'
 AG = ('-netdev', 'user,id=ag,restrict=on', '-device', 'e1000,netdev=ag')
 ACILIS = dict(acilis='nvme', xhci=False, klavye='ps2', ag_aygitlari=AG)
+USB_ACILIS = dict(acilis='usb', xhci=True, nvme_takili=False, klavye='ps2')
 
 
 def tikla(c, x, y):
@@ -358,13 +360,27 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
     cfg = {'sistem.cfg': b'ekran=1280x800\n'}
     tercih = struct.pack('<4Q', 1096, 24, 1168, 24)
     fikstur = {'ayarlar': cfg, '': {'masaustu.elf': elf.read_bytes(), '.masa_simgeleri': tercih}}
-    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    acilis = {**USB_ACILIS, 'ag_aygitlari': ('-nic', 'none')}
     veri_yukle(w, veri, fikstur)
 
-    def boyut(c, gen, yuk, *, sure=15):
+    def boyut(c, gen, yuk, *, geri_bas=None):
         yol = c.w / 'gop-kip.ppm'
-        bekle(f'GOP {gen}×{yuk}', lambda: screendump(c.q.f, yol, c.q.response)[:2],
-              lambda deger: deger == (gen, yuk), sure=sure, surec=c.p)
+        # Erken dönüş de hatadır. Önizleme boyunca çözünürlüğü izlerken
+        # 6 MiB kopyalar arasında konuğa çizim fırsatı ver.
+        def ornek():
+            boy = screendump(c.q.f, yol, c.q.response)[:2]
+            tik = c.tik() - geri_bas if geri_bas is not None else 0
+            if geri_bas is not None:
+                assert tik <= 1700, (tik, boy)
+            return boy, tik
+
+        _, tik = bekle(f'GOP {gen}×{yuk}', ornek, lambda v: v[0] == (gen, yuk),
+                       sure=19 if geri_bas is not None else 15, surec=c.p,
+                       aralik=.08 if geri_bas is not None else .01,
+                       ilerleme=(lambda v: v[1]) if geri_bas is not None else None)
+        if geri_bas is not None:
+            print('GOP dönüş tik', tik, flush=True)
+            assert 1490 <= tik <= 1700, tik
         uygulama_hucre(c, 8, ((yuk - 16) // 16) * 16, ' KEMGU', arka=0x384c65)
         return yol
 
@@ -402,7 +418,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         _, onizleme = uygulama_hucre(c, 88, 228, 'Enter Onayla / Esc Geri al')
         ornek.with_suffix('.onizleme.ppm').write_bytes(onizleme.read_bytes())
         assert ayar_dosyasi(Fat(veri.read()), 'sistem.cfg') == cfg['sistem.cfg']
-        boyut(c, 1280, 800, sure=19)
+        boyut(c, 1280, 800, geri_bas=bas)
         gecen = c.tik() - bas
         assert 1490 <= gecen <= 1700, gecen
         uygulama_hucre(c, 88, 228, 'Önceki ekran kipi geri geldi')
@@ -528,7 +544,7 @@ def galeri_kos(w, nvme, sata, veri, elf, ornek):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         tus_vur(c, 'f1', 'alt')
-        for _ in range(8):
+        for _ in range(9):
             tus_vur(c, 'down')
         tus_vur(c, 'ret')
         uygulama_hucre(c, 88, 132, 'Bu dizinde PNG veya JPEG yok')
@@ -579,21 +595,23 @@ def arama_kos(w, nvme, sata, veri, elf, ornek):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         tus_vur(c, 'f1', 'alt')
-        for _ in range(9):
+        for _ in range(10):
             tus_vur(c, 'down')
         tus_vur(c, 'ret')
         uygulama_hucre(c, 88, 100, 'F2 Ad', arka=0x285482)
         c.input('RAPOR')
-        uygulama_hucre(c, 88, 132, '1 sonuç  RAPOR')
-        uygulama_hucre(c, 88, 148, '/ev/ARSIV/a-rapor.txt', arka=0x285482)
+        arama_kontrol(lambda *a, **k: uygulama_hucre(c, *a, **k), 'x86_64',
+                      'RAPOR', '/ev/ARSIV/a-rapor.txt')
         tus_vur(c, 'ret')
         uygulama_hucre(c, 112, 108, 'aslik dosyasi')
         tikla(c, 357, 91)
         uygulama_hucre(c, 88, 132, '1 sonuç  RAPOR')
         tus_vur(c, 'f2')
         uygulama_hucre(c, 88, 100, 'F2 İçerik', arka=0x285482)
+        # Kök dizindeki masaustu.elf artık 1 MiB içerik tarama sınırını geçiyor.
+        assert elf.stat().st_size > 1024 * 1024
         c.input('esik kelimesi')
-        uygulama_hucre(c, 88, 132, '1 sonuç  esik kelimesi')
+        uygulama_hucre(c, 88, 132, '1 sonuç  Tarama sınırı  esik kelimesi')
         _, yol = uygulama_hucre(c, 88, 148, '/ev/ARSIV/b-icerik.txt', arka=0x285482)
         ornek.write_bytes(yol.read_bytes())
         tikla(c, 122, 155)
@@ -602,7 +620,7 @@ def arama_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'f', 'ctrl')
         uygulama_hucre(c, 88, 132, '   ', arka=0x285482)
         c.input('bulunmaz kelime')
-        uygulama_hucre(c, 88, 132, '0 sonuç  bulunmaz kelime')
+        uygulama_hucre(c, 88, 132, '0 sonuç  Tarama sınırı  bulunmaz kelime')
         tus_vur(c, 'l', 'ctrl')
         uygulama_hucre(c, 88, 116, '   ', arka=0x285482)
         c.input('/ev/yok')
@@ -741,17 +759,11 @@ def kilit_kos(w, nvme, sata, veri, elf, ornek):
         konum = baslat(c)
         c.input('echo masa-kaydi')
         uygulama_hucre(c, 72, 108, 'masa-kaydi')
-        tus_vur(c, 'l', 'ctrl', 'alt')
-        uygulama_hucre(c, 32, 32, 'Masaüstü kilitli', arka=0x384c65)
-        tus_vur(c, 'esc')
-        tus_vur(c, 'f1', 'alt')
+        kilit_kontrol(lambda *a: tus_vur(c, *a), lambda *a, **k: uygulama_hucre(c, *a, **k), ornek)
         tikla(c, 64, 785)
-        uygulama_hucre(c, 72, 108, ' '*10, arka=0x101e30)
-        tus_vur(c, 'y')
-        _, yol = uygulama_hucre(c, 32, 64, '* ', arka=0x326fb2)
-        ornek.write_bytes(yol.read_bytes())
-        tus_vur(c, 'backspace')
-        uygulama_hucre(c, 32, 64, '  ', arka=0x326fb2)
+        # Terminalin ilk satırı artık kullanıcı değiştirme satırıyla örtüşür.
+        uygulama_hucre(c, 32, 96, 'F2 Kullanıcı değiştir', arka=0x384c65)
+        uygulama_hucre(c, 72, 112, ' '*10, arka=0x101e30)
         for _ in range(5):
             c.input('yanlis43')
             uygulama_hucre(c, 32, 80, 'Parola yanlış', arka=0x384c65)
@@ -1099,8 +1111,10 @@ def arayuz_kos(w, nvme, sata, veri, elf, ornek):
         c.vurus('f10')
         cerceve(c, 200, (1280, 800), 0)
         c.vurus('up')
+        c.vurus('up')
         c.vurus('ret')
         cerceve(c, 200, (1920, 1080), 0)
+        c.vurus('ret')
         screendump(c.q.f, ornek, c.q.response)
         c.vurus('esc', 'ctrl', 'shift')
         kapat(c, konum, esc=False)
@@ -1220,6 +1234,10 @@ def doseme_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'ret')
         uygulama_hucre(c, 88, 76, 'Ayarlar', arka=0x326fb2)
         tus_vur(c, 'up')
+        tus_vur(c, 'up')
+        uygulama_hucre(c, 88, 212, 'Ekran: 1280x800', arka=0x326fb2)
+        tus_vur(c, 'ret')
+        uygulama_hucre(c, 88, 228, 'Enter Onayla / Esc Geri al')
         tus_vur(c, 'ret')
         nokta = kenar.to_bytes(3, 'big')
         piksel_alani(c, 959, 560, 1, 20, lambda i, j: nokta, '1920×1080 çeyrek sağ kenarı', boyut=(1920, 1080))
@@ -1604,7 +1622,9 @@ def goruntu_alma_kos(w, nvme, sata, veri, elf, ornek):
             return q.call('qom-get', {'path': rtc, 'property': 'date'})['tm_sec']
 
         once = saniye()
-        bekle('Ekran görüntüsü için RTC saniye sınırı', saniye, lambda s: s != once, sure=3, surec=p)
+        sn = bekle('Ekran görüntüsü için RTC saniye sınırı', saniye, lambda s: s != once, sure=3, surec=p)
+        # RTC değişince görev çubuğu henüz bir önceki saniyeyi gösterebilir.
+        uygulama_hucre(c, 1280-24, 800-16, f'{sn:02d}', arka=0x223249, sure=3)
         g, h, tam = screendump(q.f, kaynak, q.response)
         assert (g, h) == (1280, 800)
         tus_vur(c, 'print')
@@ -2012,6 +2032,7 @@ def notlar_markdown_kos(w, nvme, sata, veri, elf, ornek):
         listele(c, False)
         uygulama_hucre(c, 72, 92, 'N [a] # Başlık', satirlar=8)
         uygulama_hucre(c, 72, 92, 'N [a] - Liste **kalın**', satirlar=8)
+        uygulama_hucre(c, 72, 92, '> ', satirlar=8)
         listele(c, True)
         y, _ = uygulama_hucre(c, 120, 92, 'Başlık', on=0x55ffff, satirlar=8)
         uygulama_hucre(c, 120, y+16, '• Liste ')
@@ -2161,7 +2182,7 @@ def otomatik_tema_kos(w, nvme, sata, veri, elf, ornek):
 def esp_kopya_kos(w, nvme, sata, veri, elf, ornek):
     veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n"},
                         "": {"masaustu.elf": elf.read_bytes()}})
-    esp, _, _, _ = bolumler(nvme.disk)
+    esp = nvme
     kaynak = "/EFI/BOOT/BOOTX64.EFI"
     orijinal = Fat(esp.read()).get(kaynak)
     sec = {**ACILIS, "ag_aygitlari": ("-nic", "none")}
@@ -2301,14 +2322,15 @@ def ayar_efi_kos(w, nvme, sata, veri, elf, ornek):
     from dalga12_imaj import SECTOR
     from tani_esp import tani_esp
 
-    esp, *_ = bolumler(nvme.disk)
+    # EFI ayarı yazma deneyi için yazılabilir çıkarılabilir ESP kullan.
+    esp = nvme
     once = b'# QMP ayar kopru\nntp=acik\nag_log=kapali\n'
     with esp.disk.open('r+b') as f:
         f.seek(esp.start * SECTOR)
         f.write(tani_esp(esp.read(), ayar=once))
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                         '': {'masaustu.elf': elf.read_bytes()}})
-    acilis = {**ACILIS, 'ag_aygitlari': ('-nic', 'none')}
+    acilis = {**USB_ACILIS, 'ag_aygitlari': ('-nic', 'none')}
     with boot(w, nvme, nvme, sata, **acilis) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         assert int.from_bytes(c.mem(c.symbols['ag_ntp_oto'], 4), 'little') == 1
@@ -2352,7 +2374,8 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
     from pcap_oku import pcap_kayitlari
     from tani_esp import tani_esp
 
-    esp, *_ = bolumler(nvme.disk)
+    # EFI ayarı yazma deneyi için yazılabilir çıkarılabilir ESP kullan.
+    esp = nvme
     once = b'# Ayarlar ag sekmesi\nntp=kapali\n'
     with esp.disk.open('r+b') as f:
         f.seek(esp.start * SECTOR)
@@ -2364,7 +2387,7 @@ def ag_ayar_kos(w, nvme, sata, veri, elf, ornek):
 
     def acilis(ad):
         pcap = f'filter-dump,id=tel,netdev=ag,file={w / (ad + ".pcap")}'
-        return {**ACILIS, 'ag_aygitlari': (*cihaz, '-object', pcap)}
+        return {**USB_ACILIS, 'ag_aygitlari': (*cihaz, '-object', pcap)}
 
     def satir(c, i, metin):
         uygulama_hucre(c, 88, 100 + i * 16, metin)
@@ -2510,7 +2533,9 @@ def yerel_giris_kos(w, nvme, sata, veri, elf, ornek):
             t0 = perf_counter()
             c.vurus('ret')
             hedef = b'GIRIS yonetici\n' if aday == parola else b'giris basarisiz'
-            bekle('yerel giriş sonucu', c.output, lambda s: hedef in s[n:], surec=p)
+            # Bir sonraki komutun başlangıcını istemin ortasından alma.
+            bekle('yerel giriş sonucu ve istem', c.output,
+                  lambda s: hedef in s[n:] and s.endswith(b'KABUK_HAZIR\n'), surec=p)
             if aday != parola:
                 assert perf_counter() - t0 >= 0.45
                 uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)
@@ -2684,13 +2709,23 @@ def main():
         derle(a.derleyici, notlar, w/'notlar.elf')
     if a.senaryo == 'ag-ayar-d50':
         derle(a.derleyici, Path('test/kullanici/ping.kem'), w/'ping.elf')
-    usb, _ = usb_hazirla(w, {})
-    nvme = imaj(w, 'hedef.img', HEDEF_SEKTOR)
+    if a.senaryo == 'gop':
+        from dalga12_imaj import DATA, ESP, FAT_LEN, gpt
+        from dalga41_kur_qemu import SISTEM, YEDEK
+
+        # EFI ekran tercihini yalnız aynı kurulumun 4. bölümünden okur.
+        esp, kaynak = usb_hazirla(w, {})
+        bos = imaj(w, 'bos.img', FAT_LEN)
+        nvme, _, _, veri = gpt(w / 'gop.img', [(esp.disk, esp.start, ESP),
+            (bos.disk, 0, SISTEM), (bos.disk, 0, YEDEK),
+            (kaynak.disk, kaynak.start, DATA)], kurulu_gpt=True)
+        kurulu_esp(nvme)
+    elif a.senaryo in ('ayar-efi-d49', 'ag-ayar-d50'):
+        nvme, veri = usb_hazirla(w, {})
+        kurulu_esp(nvme)
+    else:
+        nvme, veri = kurulu_imaj(w)
     sata = imaj(w, 'kucuk.img', 32 * 2048)
-    with boot(w, usb, nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
-        c = acilis_konsolu(w, q, p, ser)
-        assert b'KUR TAMAM\n' in komut(c, 'kur nvme0 --evet')
-    *_, veri = bolumler(nvme.disk)
     senaryolar[a.senaryo](w, nvme, sata, veri, elf, a.ornek)
 
 

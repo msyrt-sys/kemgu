@@ -1,0 +1,40 @@
+kullan drivers::ekran::pencere::{ Pencere, PencereMasa, pnc_masa, pnc_ac, pnc_satir };
+kullan drivers::ekran::yuzey::{ yuzey_bagla, yuzey_satir_kodu, yuzey_satir_ac, yuzey_yaz };
+
+işlev piksel(taban: tam64, x: tam32, renk: tam32) -> tam32 {
+    yuzey_yaz(yuzey_satir_ac(taban), x, 0, renk);
+    ver 0;
+}
+
+// Pencerenin ortasına yatay bir çizgi koy.
+işlev icerik(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 {
+    eğer y == p.yuk / 2 {
+        değişken x: tam32 = p.x + 16;
+        iken x < p.x + p.gen - 16 {
+            piksel(taban, x, 0xffffff);
+            x = x + 1;
+        }
+    }
+    ver 0;
+}
+
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    değişken alan: tam64 = kag_ayir(320 * 4);
+    eğer alan == 0 veya sis_ekran_bilgi(alan) < 0 { ver 1; }
+    eğer sis_alan(alan, 2) < 320 veya sis_alan(alan, 3) < 200 { ver 2; }
+    değişken masa: PencereMasa = pnc_masa(320, 200);
+    eğer değil pnc_ac(&değişken masa, 1, 32, 24, 256, 144) { ver 3; }
+    değişken satir: tam64 = yuzey_satir_kodu(yuzey_bagla(alan, 320, 320, 1, 320), 0);
+    eğer satir == 0 veya sis_ekran_temizle(0) < 0 { ver 4; }
+    değişken y: tam32 = 0;
+    iken y < masa.yuk {
+        pnc_satir(&masa, y, satir, piksel, 0, icerik);
+        eğer sis_piksel_satiri(y olarak tam64, alan, 320) != 0 { ver 5; }
+        y = y + 1;
+    }
+    iken doğru {
+        eğer sis_olay_bekle(alan, 1, -1) < 0 { ver 6; }
+        eğer sis_alan(alan, 0) == 1 ve sis_alan(alan, 3) != 0 { ver 0; }
+    }
+    ver 0;
+}

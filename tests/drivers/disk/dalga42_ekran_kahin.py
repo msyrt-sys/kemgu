@@ -10,12 +10,12 @@ from PIL import Image
 
 from dalga12_fat import Fat
 from dalga12_kahin import boot
-from dalga33_pencere_kahin import kare, uygulamayi_kapat
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
+from dalga33_pencere_kahin import YAZI_ON, kare, uygulamayi_kapat
+from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
 from dalga42_masaustu_kahin import bildirim_goster, cubuk_goruntu, ekran, tus_vur, uygulama_hucre
 from program15_kahin import rtc_yolu
 from surec_elf import derle
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_imaj
 
 GEN, YUK = 1280, 776
 KORUNAN = 'Daha önce kaydedilmiş dosya\n'.encode()
@@ -33,15 +33,23 @@ def doluluk(veri):
     return 100 * (fat.count - bos) // fat.count
 
 
+def cubuk_eslesir(goruntu, beklenen):
+    # Anlık CPU yükü bağımsız olarak öngörülemez. Her örnek alttan
+    # kesintisiz yükselen iki piksel genişliğinde bir sütun olmalı.
+    model = bytearray(beklenen)
+    for x in range(GEN - 294, GEN - 272, 2):
+        for y in range(16, 6, -1):
+            bas = 3 * (y * GEN + x)
+            if goruntu[bas:bas + 6] != YAZI_ON * 2:
+                break
+            model[bas:bas + 6] = YAZI_ON * 2
+    return model == goruntu
+
+
 def sinama(w, elf, ornek=None):
-    usb, _ = usb_hazirla(w, {})
-    nvme = imaj(w, 'hedef.img', HEDEF_SEKTOR)
+    nvme, veri = kurulu_imaj(w)
     sata = imaj(w, 'kucuk.img', 32 * 2048)
     ag = ('-nic', 'none')
-    with boot(w, usb, nvme, sata, klavye='ps2', ag_aygitlari=ag) as (q, p, ser):
-        c = acilis_konsolu(w, q, p, ser)
-        assert b'KUR TAMAM\n' in komut(c, 'kur nvme0 --evet')
-    veri = bolumler(nvme.disk)[-1]
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b''},
                          '': {'masaustu.elf': elf.read_bytes()},
                          'Resimler': {'ekran_001.png': KORUNAN}})
@@ -93,7 +101,8 @@ def sinama(w, elf, ornek=None):
             assert png.format == 'PNG' and png.mode == 'RGB' and png.size == (GEN, YUK + 24)
             pikseller = png.tobytes()
             assert pikseller[:len(govde)] == govde, (i, 'pencere ve duvar pikselleri')
-            assert pikseller[len(govde):] in cubuklar, (i, 'görev çubuğu pikselleri')
+            assert any(cubuk_eslesir(pikseller[len(govde):], b) for b in cubuklar), (
+                i, 'görev çubuğu pikselleri')
     print('DALGA42 PNG OK iki bağımsız PSF karşılaştırması ve önceki dosya korunuyor')
 
 

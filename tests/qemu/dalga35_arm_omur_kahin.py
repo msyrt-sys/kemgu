@@ -59,20 +59,28 @@ def kos(w, derleyici, cekirdek):
             assert q.call('query-memory-size-summary')['base-memory'] == 256*1024**2
             for tur in (10, 40):
                 beklenen(f'AO ORNEK {tur}\n'.encode(), 35)
-                q.call('stop')
-                try:
-                    grup = sayac(q, w, sim['kap_etkin'])
-                    assert grup and sayac(q, w, grup+72) == 1
-                    pid = sayac(q, w, grup+4224+64)  # KAP_KAYIT ve kayıttaki PID.
-                    assert pid == 1
-                    kayitlar.append((grup, pid, canli(q, w, sim)))
-                finally:
-                    q.call('cont')
+                def ornek():
+                    q.call('stop')
+                    try:
+                        grup = sayac(q, w, sim['kap_etkin'])
+                        assert grup and sayac(q, w, grup+72) == 1
+                        kayit = grup+4224  # KAP_KAYIT
+                        pid = sayac(q, w, kayit+64)
+                        assert pid == 1
+                        # Durum 3'te BSP, UART okumasının geçici bölgesini
+                        # henüz bırakmamış olabilir. Yalnız hazır/çalışan EL0'ı ölç.
+                        if sayac(q, w, kayit+24) not in (1, 2):
+                            return None
+                        return grup, pid, canli(q, w, sim)
+                    finally:
+                        q.call('cont')
+
+                kayitlar.append(bekle('EL0 hizmet dönüşü', ornek, sure=5, surec=p))
                 p.stdin.write(b'g')
                 p.stdin.flush()
             assert kayitlar[0][:2] == kayitlar[1][:2], kayitlar
             artis = (kayitlar[1][2]-kayitlar[0][2])/30
-            print(f'ARM EL0 ARM64 {derleyici.name} PID={pid} canlı={kayitlar[0][2]}->{kayitlar[1][2]} B '
+            print(f'ARM EL0 ARM64 {derleyici.name} PID={kayitlar[0][1]} canlı={kayitlar[0][2]}->{kayitlar[1][2]} B '
                   f'artış={artis:.1f} B/tur (sınır 4096)', flush=True)
             assert artis <= 4096, (artis, kayitlar)
             veri = beklenen(b'AO SON 1000\n', 180)

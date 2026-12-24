@@ -4,7 +4,7 @@ calistir_dalga29_ipv6:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_ipv6
 
 _calistir_dalga29_ipv6: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/ipv6_test.kem tests/drivers/ag/ipv6_metin_test.kem tests/drivers/ag/slaac_test.kem tests/drivers/ag/tasima6_test.kem tests/drivers/ag/http_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/ipv6_test.kem tests/drivers/ag/ipv6_metin_test.kem tests/drivers/ag/slaac_test.kem tests/drivers/ag/tasima6_test.kem tests/drivers/ag/http_test.kem)
 	@bash tests/drivers/dalga29_ipv6.sh
 
 .PHONY: calistir_dalga29_arac _calistir_dalga29_arac
@@ -33,7 +33,7 @@ calistir_dalga29_ses:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_ses
 
 _calistir_dalga29_ses: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/ac97_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/ac97_test.kem)
 	@bash tests/drivers/dalga29_x86.sh ses
 
 .PHONY: calistir_dalga29_wav_cal _calistir_dalga29_wav_cal
@@ -41,7 +41,7 @@ calistir_dalga29_wav_cal:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_wav_cal
 
 _calistir_dalga29_wav_cal: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/wav_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/wav_test.kem)
 	@bash tests/drivers/dalga29_x86.sh wav_cal
 
 .PHONY: calistir_dalga29_ciz _calistir_dalga29_ciz
@@ -49,7 +49,7 @@ calistir_dalga29_ciz:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_ciz
 
 _calistir_dalga29_ciz: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/cizim_test.kem
+	@$(call d84_dogrula,tests/drivers/ekran/cizim_test.kem)
 	@bash tests/drivers/dalga29_x86.sh ciz
 
 .PHONY: calistir_dalga29_bmp _calistir_dalga29_bmp
@@ -57,7 +57,7 @@ calistir_dalga29_bmp:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_bmp
 
 _calistir_dalga29_bmp: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/bmp_test.kem
+	@$(call d84_dogrula,tests/drivers/ekran/bmp_test.kem)
 	@bash tests/drivers/dalga29_x86.sh bmp
 
 .PHONY: calistir_dalga29_ext4 _calistir_dalga29_ext4
@@ -65,7 +65,7 @@ calistir_dalga29_ext4:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_ext4
 
 _calistir_dalga29_ext4: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/fs/ext4_extent_test.kem tests/drivers/fs/ext2_buyuk_test.kem
+	@$(call d84_dogrula,tests/drivers/fs/ext4_extent_test.kem tests/drivers/fs/ext2_buyuk_test.kem)
 	@bash tests/drivers/dalga29_x86.sh ext4
 
 .PHONY: calistir_dalga29_alan _calistir_dalga29_alan
@@ -80,7 +80,7 @@ calistir_dalga29_grup:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_grup
 
 _calistir_dalga29_grup: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/kabuk_ikame_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/kabuk_ikame_test.kem)
 	@bash tests/drivers/dalga29_x86.sh grup
 
 .PHONY: calistir_dalga29_durum _calistir_dalga29_durum
@@ -88,7 +88,7 @@ calistir_dalga29_durum:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_durum
 
 _calistir_dalga29_durum: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/durum_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/durum_test.kem)
 	@bash tests/drivers/dalga29_x86.sh durum
 
 .PHONY: calistir_dalga29_arm_dosya _calistir_dalga29_arm_dosya
@@ -115,15 +115,14 @@ _test_dalga29: _calistir_dalga29_ipv6 _calistir_dalga29_arac _calistir_dalga29_k
 	_calistir_dalga29_bmp _calistir_dalga29_ext4 _calistir_dalga29_alan _calistir_dalga29_grup \
 	_calistir_dalga29_durum _calistir_dalga29_arm_dosya _calistir_dalga29_arm_ag calistir_dalga29_kilavuz
 
-calistir_dalga29_kilavuz:
-	@python3 tools/codex/dalga27_kilavuz.py
+calistir_dalga29_kilavuz: calistir_dalga28_kilavuz
 
 .PHONY: calistir_dalga29_dns6 _calistir_dalga29_dns6
 calistir_dalga29_dns6:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _calistir_dalga29_dns6
 
 _calistir_dalga29_dns6: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/udp_dns_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/udp_dns_test.kem)
 	@bash tests/drivers/dalga29_x86.sh dns6
 
 _test_dalga29: _calistir_dalga29_dns6

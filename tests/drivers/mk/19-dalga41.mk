@@ -31,7 +31,7 @@ dalga41-ayarlar:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-ayarlar
 
 _dalga41-ayarlar: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/ayarlar_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/ayarlar_test.kem)
 	@python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/codegen$(EXE)" --ayarlar || exit $$?
 
 .PHONY: dalga41-ayar-duzenle _dalga41-ayar-duzenle
@@ -39,7 +39,7 @@ dalga41-ayar-duzenle:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-ayar-duzenle
 
 _dalga41-ayar-duzenle: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/ayarlar_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/ayarlar_test.kem)
 	@python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/codegen$(EXE)" --ayar-duzenle || exit $$?
 
 .PHONY: dalga41-kalici _dalga41-kalici
@@ -61,7 +61,7 @@ _dalga41-guc-kes: $(X86_KAHIN_ON)
 
 .PHONY: dalga41-paket dalga41-yayinci-esp _dalga41-yayinci-esp
 dalga41-paket: dalga39-derleyiciler
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/disk/guncelleme_test.kem
+	@$(call d84_dogrula,tests/drivers/disk/guncelleme_test.kem)
 	@python3 -B tests/drivers/disk/dalga41_paket_kahin.py
 
 dalga41-yayinci-esp:
@@ -111,7 +111,7 @@ dalga41-oturum:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga41-oturum
 
 _dalga41-oturum: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/ayarlar_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/ayarlar_test.kem)
 	@for kip in --oturum --masa-oturum; do \
 	    python3 -B tests/drivers/disk/dalga41_kur_qemu.py "build/codegen$(EXE)" "$$kip" || exit $$?; \
 	  done

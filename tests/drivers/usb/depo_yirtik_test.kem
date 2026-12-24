@@ -43,12 +43,49 @@ işlev bekleme_butcesi() -> mantıksal {
         ver yanlış;
     } }
 }
+// İki okumada da görülen port olayı için ERDP ilerler. Boş yuvada
+// beklenen süreyi yeni yuvaya taşımadan ilk mikroçerçeveden başla.
+işlev halka_ilerleme() -> mantıksal {
+    eşleş usb_depo_yeni(65536,8196,4152,1,2,129,0) { hata(e) => { ver yanlış; } tamam(v) => {
+        değişken s: UsbDepo=v; s.t=4;
+        değişken y: GcYanit=gc_bos(); y.baytlar=bayt_sifir(16);
+        değişken i: tam32=0;
+        iken i<=16 {
+            değişken eski: tam64=1;
+            eğer s.olay_dongu { eski=0; }
+            yaz_le32(y.baytlar,12,eski);
+            değişken j: tam32=0;
+            iken j<8 {
+                eşleş usb_depo_adim(&değişken s,y) { GcIstek::BellekOku(a,n) => {} _ => { ver yanlış; } }
+                eşleş usb_depo_adim(&değişken s,y) {
+                    GcIstek::Bekle(us) => { eğer us!=125 { ver yanlış; } }
+                    _ => { ver yanlış; }
+                }
+                j=j+1;
+            }
+            yaz_le32(y.baytlar,8,16777216); yaz_le32(y.baytlar,12,34817-eski);
+            eşleş usb_depo_adim(&değişken s,y) { GcIstek::BellekOku(a,n) => {} _ => { ver yanlış; } }
+            eşleş usb_depo_adim(&değişken s,y) { GcIstek::BellekOku(a,n) => {} _ => { ver yanlış; } }
+            eşleş usb_depo_adim(&değişken s,y) { GcIstek::Yaz64(a,n) => {} _ => { ver yanlış; } }
+            i=i+1;
+        }
+        // 17. olay yeni bir bekleme bütçesi kazandıramaz.
+        yaz_le32(y.baytlar,12,1);
+        eşleş usb_depo_adim(&değişken s,y) { GcIstek::BellekOku(a,n) => {} _ => { ver yanlış; } }
+        eşleş usb_depo_adim(&değişken s,y) {
+            GcIstek::Bekle(us) => { eğer us!=1000 { ver yanlış; } }
+            _ => { ver yanlış; }
+        }
+        ver doğru;
+    } }
+}
 işlev main() -> tam32 {
     değişken h: tam32 = 0;
     eğer değil dene(yanlış,yanlış,doğru) { h=h+1; }
     eğer değil dene(doğru,yanlış,doğru) { h=h+1; }
     eğer değil dene(yanlış,doğru,doğru) { h=h+1; }
     eğer değil dene(yanlış,yanlış,yanlış) { h=h+1; }
+    eğer değil halka_ilerleme() { h=h+1; }
     eğer değil bekleme_butcesi() { h=h+1; }
     ver h;
 }

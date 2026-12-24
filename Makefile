@@ -1153,6 +1153,13 @@ calistir_kem_os_dtb_arm: calistir_kem_os_arm
 	fi
 	@grep -E "UART|GICD|RSV" $(BUILD)/dtb_256.out | head -3 | sed 's/^/  /'
 
+# Dalga 84 alt yapımlarının hepsi aynı üst make'in sınadığı ARM ürünlerini okur.
+# İç make komut satırı bayrakları, bağımsız tarif okumasına sızmamalı.
+unexport D84_ARM_HAZIR D84_KOPRU_HAZIR D84_BIRLIKTE
+ifeq ($(origin D84_ARM_HAZIR):$(D84_ARM_HAZIR),command line:1)
+calistir_kem_os_arm:
+	@test -s $(BUILD)/kem_os.elf && test -s $(BUILD)/kem_os.img && test -s $(BUILD)/kem_os_comb.kem
+else
 calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmio_kem.o $(BUILD)/kem_user.elf
 	@echo "Faz-2/B1 .kem-native OS: kem_virtio_blk.kem + kem_os.kem -> ARM64 ELF..."
 	@# FAZ-B1/B2: virtio-blk + minifs .kem sürücüleri kem_os ile CAT (tek birim → çıplak→çıplak, T002 yok).
@@ -1573,6 +1580,8 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	else \
 		echo "QEMU yok — .kem-OS iskelet testi atlandi."; \
 	fi
+
+endif
 
 # NOT: Faz-2 adım 2'nin ayrı .kem-UART sürücü demosu (eski calistir_kem_surucu_arm /
 # kem_surucu.kem, D-244) D-245'te kem_os.kem'e ENTEGRE edildi + SİLİNDİ (YASA-2: izole-demo
@@ -4703,10 +4712,10 @@ calistir_uart_pl011_bare_metal: $(BUILD)/kdl_uart_pl011_aarch64.o
 #     surucu_diff yalnız YAPIYI ölçer (linklemez); bu kapı DAVRANIŞI ölçer.
 CHATGPT_TESTLER := $(sort $(wildcard tests/drivers/smp/*_test.kem tests/drivers/ag/*_test.kem tests/drivers/blok/*_test.kem tests/drivers/usb/*_test.kem tests/drivers/ahci/*_test.kem tests/drivers/nvme/*_test.kem tests/drivers/acilis/*_test.kem tests/drivers/ortak/*_test.kem tests/drivers/ps2/*_test.kem \
                      tests/drivers/disk/*_test.kem tests/drivers/fs/*_test.kem tests/drivers/acpi/*_test.kem tests/drivers/pci/*_test.kem tests/drivers/bellek/*_test.kem tests/drivers/elf/*_test.kem tests/drivers/ekran/*_test.kem tests/drivers/girdi/*_test.kem tests/drivers/sim/*_test.kem tests/drivers/bulanik/*_test.kem tests/drivers/sinir/*_test.kem tests/drivers/uygulama/*_test.kem))
-calistir_chatgpt_kopru: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
+calistir_chatgpt_kopru d84_kopru: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@echo "=== ChatGPT köprüsü: dil kartı + saf-mantık sürücü testleri ==="
 	@bash otomasyon/chatgpt/dogrula.sh --kart
-	@bash otomasyon/chatgpt/dogrula.sh $(CHATGPT_TESTLER)
+	@bash otomasyon/chatgpt/dogrula.sh $(filter-out $(if $(filter d84_kopru,$@),$(D84_DOSYALAR)),$(CHATGPT_TESTLER))
 	@echo "=== ChatGPT köprüsü: kart + $(words $(CHATGPT_TESTLER)) test GEÇTİ ==="
 
 # [D-741] QEMU qtest kapısı (LOOP E4h): sans-IO sürücüler GERÇEK QEMU aygıt
@@ -5353,7 +5362,7 @@ calistir_bm_x86_program15: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/program_test.kem tests/drivers/ekran/bmp_test.kem
 	@SUREC_KAHIN=program15_kahin bash test/bm_x86_surec_harness.sh
 
-# RTC stresini ayrı çağır: make -j20 --output-sync=target calistir_bm_x86_rtc_stres
+# RTC stresini ayrıca çağırmak için make -j20 --output-sync=target calistir_bm_x86_rtc_stres
 RTC_TURLARI := 1 2 3 4 5 6 7 8 9 10
 RTC_KAPILARI := $(addprefix calistir_bm_x86_rtc_,$(RTC_TURLARI))
 .PHONY: calistir_bm_x86_rtc_stres $(RTC_KAPILARI)
@@ -5632,7 +5641,7 @@ calistir_kapi_secici:
 X86_SMP_ON := $(if $(PAKET_DEPOSU_ON),$(X86_KAHIN_ON))
 
 # Yalnız sürücü mk'lerinde tanımlı dalga 24 kapıları (tests/drivers/mk/03-surucu.mk) kök takımda bu şemsiyelerle koşar.
-# calistir_kapi_kayit, test_tumu'dan koşmayan her sürücü `calistir_*` hedefi için gerekçe ister. Ortak nesneler kökte
+# Kayıt denetimi üç kümenin dışındaki her sürücü kapısı için gerekçe ister. Ortak nesneler kökte
 # kurulur: eşzamanlı alt make'ler aynı dosyayı yazmasın.
 X86_SURUCU_SEMSIYELERI := calistir_x86_surucu_ag calistir_x86_surucu_depolama calistir_x86_surucu_seri
 .PHONY: $(X86_SURUCU_SEMSIYELERI)
@@ -5756,7 +5765,7 @@ calistir_x86_usb_matris: $(X86_KAHIN_ON)
 test_tumu: calistir_x86_usb_cikar_tak
 calistir_x86_usb_cikar_tak: $(X86_KAHIN_ON)
 	@# Kâhin usbfd.elf'i kendisi üretir. Genel süreç ön derlemesini iki dosyayla sınırla.
-	@SUREC_SENARYO=fd-yalitim SUREC_KAHIN=usb_cikar_tak timeout -k 10s 240s bash test/bm_x86_surec_harness.sh
+	@SUREC_SENARYO=fd-yalitim SUREC_KAHIN=usb_cikar_tak bash test/bm_x86_surec_harness.sh
 
 .PHONY: calistir_x86_dsdt
 test_tumu: calistir_x86_dsdt
@@ -5860,3 +5869,20 @@ include tests/drivers/mk/79-h1.mk
 include tests/drivers/mk/80-bolum.mk
 include tests/drivers/mk/81-dil.mk
 include tests/drivers/mk/82-altin.mk
+include tests/drivers/mk/84-birim.mk
+include tests/drivers/mk/84-takim.mk
+include tests/drivers/mk/86-dalga86.mk
+
+# Yalnız bu iki bağımsız çağrının kendi zaman dosyaları var. Hata halinde de
+# tabloyu yayımla. Alt make aynı iş havuzunu kullanır, takım kilidi almaz.
+.PHONY: test_surucu_genis test_dayaniklilik
+test_surucu_genis: | $(BUILD)
+	+@set -e; iz=$$(mktemp "$(BUILD)/surucu_genis.XXXXXX"); rc=0; \
+	 $(MAKE) -k ZAMAN_KAYDI="$$iz" $(D84_KISA) || rc=$$?; \
+	 python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/surucu_genis.tsv "$$rc" \
+	   $(D84_KISA) $(D84_TEMEL) $(D84_MASA) $(D84_UYGULAMA) $(D84_BIRIM)
+test_dayaniklilik: | $(BUILD)
+	+@set -e; iz=$$(mktemp "$(BUILD)/dayaniklilik.XXXXXX"); rc=0; \
+	 $(MAKE) -k ZAMAN_KAYDI="$$iz" calistir_surucu84_uzun || rc=$$?; \
+	 python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/dayaniklilik.tsv "$$rc" \
+	   calistir_surucu84_uzun $(D84_UZUN)

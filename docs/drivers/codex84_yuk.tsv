@@ -1,0 +1,105 @@
+hedef	koşul	tur	rc	duvar_sn	işlemci_sn	bitiş_yük_1dk	kanıt
+calistir_bm_x86_smp_bellek	yüklü	1	0	515.19	321.76	67.32	olay_sn=327.14
+calistir_bm_x86_smp_bellek	yüklü	2	0	433.90	322.89	50.98	olay_sn=277.82
+calistir_bm_x86_smp_bellek	yüklü	3	0	396.99	307.70	44.48	olay_sn=253.51
+calistir_bm_x86_smp_bellek	yüklü	4	0	373.82	294.79	43.48	olay_sn=242.56
+calistir_bm_x86_smp_bellek	yüklü	5	0	307.91	259.29	36.47	olay_sn=177.92
+calistir_bm_x86_smp_bellek	yüklü	6	0	400.97	299.62	46.19	olay_sn=231.45
+calistir_bm_x86_smp_bellek	yüklü	7	0	458.19	335.85	43.20	olay_sn=300.12
+calistir_bm_x86_smp_bellek	yüklü	8	0	249.30	225.52	34.49	olay_sn=130.42
+calistir_bm_x86_smp_bellek	yüklü	9	0	216.71	191.84	30.58	olay_sn=102.46
+calistir_bm_x86_smp_bellek	yüklü	10	0	247.52	220.49	33.08	olay_sn=128.99
+calistir_bm_x86_smp_bellek	yüksüz	1	0	81.00	60.41	11.13	olay_sn=1.42
+calistir_bm_x86_smp_bellek	yüksüz	2	0	80.17	59.58	10.01	olay_sn=1.22
+calistir_bm_x86_smp_bellek	yüksüz	3	0	84.31	66.43	12.08	olay_sn=1.62
+calistir_x86_masaustu_pxe	yüklü	1	0	407.43	191.68	69.33	50_geçiş_sn=301.48 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüklü	2	0	329.41	195.29	56.96	50_geçiş_sn=245.13 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüklü	3	0	305.59	194.84	48.22	50_geçiş_sn=217.72 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüklü	4	0	325.40	190.46	44.71	50_geçiş_sn=231.86 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüklü	5	0	313.66	196.90	39.61	50_geçiş_sn=224.17 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüklü	6	0	282.55	187.49	38.99	50_geçiş_sn=210.68 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüklü	7	0	284.43	189.61	42.38	50_geçiş_sn=224.41 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüklü	8	0	355.10	192.33	47.84	50_geçiş_sn=264.11 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüklü	9	0	295.98	189.27	41.46	50_geçiş_sn=212.82 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüklü	10	0	235.27	191.67	34.49	50_geçiş_sn=181.87 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüksüz	1	0	108.55	176.24	9.62	50_geçiş_sn=84.45 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüksüz	2	0	111.25	181.06	11.30	50_geçiş_sn=88.01 kullanıcı=1484320
+calistir_x86_masaustu_pxe	yüksüz	3	0	114.94	188.56	12.23	50_geçiş_sn=89.62 kullanıcı=1484320
+calistir_x86_masaustu_temel	yüklü	1	0	92.84	22.68	72.73	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüklü	2	0	90.59	23.87	85.65	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüklü	3	0	124.50	21.58	69.29	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüklü	4	0	101.75	22.57	69.70	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüklü	5	0	90.38	22.29	67.51	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüklü	6	0	91.80	22.34	71.57	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüklü	7	0	81.80	21.95	61.61	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüklü	8	0	75.44	22.27	57.79	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüklü	9	0	82.70	22.02	65.52	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüklü	10	0	83.93	22.26	54.42	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüksüz	1	0	21.60	20.60	17.85	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüksüz	2	0	21.06	20.25	16.33	boş_çerçeve=94019/90425/94019
+calistir_x86_masaustu_temel	yüksüz	3	0	20.72	19.68	13.57	boş_çerçeve=94019/90425/94019
+calistir_kem_os_arm_ag	yüklü	1	0	1402.40	288.86	47.75	panik37_vCPU_sn=0.210
+calistir_kem_os_arm_ag	yüklü	2	0	840.83	268.73	41.80	panik37_vCPU_sn=0.160
+calistir_kem_os_arm_ag	yüklü	3	0	865.96	263.18	34.80	panik37_vCPU_sn=0.150
+calistir_kem_os_arm_ag	yüklü	4	0	571.62	253.92	30.82	panik37_vCPU_sn=0.130
+calistir_kem_os_arm_ag	yüklü	5	0	932.31	277.70	39.30	panik37_vCPU_sn=0.160
+calistir_kem_os_arm_ag	yüklü	6	0	1046.63	277.25	34.32	panik37_vCPU_sn=0.130
+calistir_kem_os_arm_ag	yüklü	7	0	413.62	257.32	23.23	panik37_vCPU_sn=0.160
+calistir_kem_os_arm_ag	yüklü	8	0	382.21	238.43	22.49	panik37_vCPU_sn=0.160
+calistir_kem_os_arm_ag	yüklü	9	0	392.00	255.86	27.10	panik37_vCPU_sn=0.160
+calistir_kem_os_arm_ag	yüklü	10	0	439.79	265.18	22.49	panik37_vCPU_sn=0.160
+calistir_kem_os_arm_ag	yüksüz	1	0	274.74	228.34	14.95	panik37_vCPU_sn=0.190
+calistir_kem_os_arm_ag	yüksüz	2	0	266.74	220.53	11.03	panik37_vCPU_sn=0.170
+calistir_kem_os_arm_ag	yüksüz	3	0	261.96	215.91	3.67	panik37_vCPU_sn=0.160
+calistir_bm_x86_tcp_kayip	yüklü	1	0	155.07	11.33	84.94	konuk/pcap=141/141
+calistir_bm_x86_tcp_kayip	yüklü	2	0	169.48	11.63	68.02	konuk/pcap=150/150
+calistir_bm_x86_tcp_kayip	yüklü	3	0	158.42	11.54	69.45	konuk/pcap=142/142
+calistir_bm_x86_tcp_kayip	yüklü	4	0	168.89	12.05	64.97	konuk/pcap=147/147
+calistir_bm_x86_tcp_kayip	yüklü	5	0	166.67	11.92	64.87	konuk/pcap=143/143
+calistir_bm_x86_tcp_kayip	yüklü	6	0	157.17	11.65	48.94	konuk/pcap=140/140
+calistir_bm_x86_tcp_kayip	yüklü	7	0	141.27	10.89	49.31	konuk/pcap=139/139
+calistir_bm_x86_tcp_kayip	yüklü	8	0	129.53	10.65	47.64	konuk/pcap=142/142
+calistir_bm_x86_tcp_kayip	yüklü	9	0	138.54	10.50	46.32	konuk/pcap=135/135
+calistir_bm_x86_tcp_kayip	yüklü	10	0	142.12	11.61	50.11	konuk/pcap=139/139
+calistir_bm_x86_tcp_kayip	yüksüz	1	0	129.68	14.11	8.80	konuk/pcap=139/139
+calistir_bm_x86_tcp_kayip	yüksüz	2	0	131.40	14.61	13.47	konuk/pcap=137/137
+calistir_bm_x86_tcp_kayip	yüksüz	3	0	123.81	15.54	7.68	konuk/pcap=133/133
+calistir_x86_usb_cikar_tak	yüklü	1	0	65.63	15.46	67.37	çıkar_donanim_sn=0.2596 tak_donanim_sn=0.1944
+calistir_x86_usb_cikar_tak	yüklü	2	0	60.93	15.25	80.05	çıkar_donanim_sn=0.2472 tak_donanim_sn=0.3132
+calistir_x86_usb_cikar_tak	yüklü	3	0	96.03	16.10	79.46	çıkar_donanim_sn=0.2601 tak_donanim_sn=0.4554
+calistir_x86_usb_cikar_tak	yüklü	4	0	83.67	16.36	69.29	çıkar_donanim_sn=0.2410 tak_donanim_sn=0.1959
+calistir_x86_usb_cikar_tak	yüklü	5	0	71.38	16.45	67.23	çıkar_donanim_sn=2.3329 tak_donanim_sn=0.5731
+calistir_x86_usb_cikar_tak	yüklü	6	0	67.39	17.03	69.91	çıkar_donanim_sn=0.2668 tak_donanim_sn=0.2099
+calistir_x86_usb_cikar_tak	yüklü	7	0	76.39	16.14	67.30	çıkar_donanim_sn=0.2719 tak_donanim_sn=0.2049
+calistir_x86_usb_cikar_tak	yüklü	8	0	60.38	14.86	73.31	çıkar_donanim_sn=0.4673 tak_donanim_sn=0.5276
+calistir_x86_usb_cikar_tak	yüklü	9	0	71.95	16.33	64.97	çıkar_donanim_sn=0.2087 tak_donanim_sn=0.1932
+calistir_x86_usb_cikar_tak	yüklü	10	0	56.16	14.97	57.39	çıkar_donanim_sn=0.2346 tak_donanim_sn=0.2329
+calistir_x86_usb_cikar_tak	yüksüz	1	0	24.09	16.76	17.85	çıkar_donanim_sn=0.1964 tak_donanim_sn=0.1931
+calistir_x86_usb_cikar_tak	yüksüz	2	0	23.71	16.41	15.67	çıkar_donanim_sn=0.1909 tak_donanim_sn=0.1912
+calistir_x86_usb_cikar_tak	yüksüz	3	0	23.73	16.21	12.33	çıkar_donanim_sn=0.1933 tak_donanim_sn=0.1926
+calistir_usb_yuk	yüklü	1	0	94.56	18.28	74.03	FAT_bayt=67108864
+calistir_usb_yuk	yüklü	2	0	93.17	17.31	86.32	FAT_bayt=67108864
+calistir_usb_yuk	yüklü	3	0	68.91	15.35	72.69	FAT_bayt=67108864
+calistir_usb_yuk	yüklü	4	0	60.99	14.63	69.32	FAT_bayt=67108864
+calistir_usb_yuk	yüklü	5	0	71.38	16.59	67.35	FAT_bayt=67108864
+calistir_usb_yuk	yüklü	6	0	81.40	18.85	70.81	FAT_bayt=67108864
+calistir_usb_yuk	yüklü	7	0	64.12	16.52	67.67	FAT_bayt=67108864
+calistir_usb_yuk	yüklü	8	0	96.63	18.12	64.24	FAT_bayt=67108864
+calistir_usb_yuk	yüklü	9	0	79.51	17.82	57.39	FAT_bayt=67108864
+calistir_usb_yuk	yüklü	10	0	60.28	18.23	57.78	FAT_bayt=67108864
+calistir_usb_yuk	yüksüz	1	0	18.92	16.01	18.36	FAT_bayt=67108864
+calistir_usb_yuk	yüksüz	2	0	18.29	15.54	16.71	FAT_bayt=67108864
+calistir_usb_yuk	yüksüz	3	0	18.29	15.50	15.13	FAT_bayt=67108864
+calistir_tcp_coklu	yüklü	1	0	57.72	13.59	65.98	TCP_akış=9
+calistir_tcp_coklu	yüklü	2	0	47.78	13.02	75.66	TCP_akış=9
+calistir_tcp_coklu	yüklü	3	0	52.23	11.67	84.94	TCP_akış=9
+calistir_tcp_coklu	yüklü	4	0	69.68	13.39	78.22	TCP_akış=9
+calistir_tcp_coklu	yüklü	5	0	52.69	13.48	70.26	TCP_akış=9
+calistir_tcp_coklu	yüklü	6	0	54.34	12.68	66.98	TCP_akış=9
+calistir_tcp_coklu	yüklü	7	0	72.08	14.12	69.33	TCP_akış=9
+calistir_tcp_coklu	yüklü	8	0	44.35	14.33	71.44	TCP_akış=9
+calistir_tcp_coklu	yüklü	9	0	57.02	12.85	66.91	TCP_akış=9
+calistir_tcp_coklu	yüklü	10	0	59.84	13.40	74.39	TCP_akış=9
+calistir_tcp_coklu	yüksüz	1	0	25.00	14.34	17.85	TCP_akış=9
+calistir_tcp_coklu	yüksüz	2	0	24.66	13.77	15.67	TCP_akış=9
+calistir_tcp_coklu	yüksüz	3	0	24.51	13.26	12.33	TCP_akış=9

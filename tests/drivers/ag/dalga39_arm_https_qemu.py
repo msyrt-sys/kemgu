@@ -1,5 +1,7 @@
 """ARM seri kabuğunun indir komutunu geri döngüdeki HTTPS ile doğrula."""
+from contextlib import contextmanager
 from pathlib import Path
+import os
 import argparse
 import socketserver
 import ssl
@@ -20,6 +22,22 @@ from arm_fat_kahin import host_fat
 from dalga12_imaj import ESP, DATA, gpt
 from qemu_arm import komut, qemu_ac
 from surec_imaj import dosyali_fat
+
+
+@contextmanager
+def ortak_islemci(cmd, psk):
+    # KVM vCPU'su TX used.idx beklerken QEMU ağ iş parçacığı başka
+    # çekirdekte sıra bekleyebilir. İkisini aynı çalıştırma kuyruğuna
+    # al. Sunucular zaten ayrı iş parçacıklarında, maskeleri değişmez.
+    if not (psk and 'kvm' in cmd and hasattr(os, 'sched_getaffinity')):
+        yield
+        return
+    maske = sorted(os.sched_getaffinity(0))
+    os.sched_setaffinity(0, {maske[os.getpid() % len(maske)]})
+    try:
+        yield
+    finally:
+        os.sched_setaffinity(0, maske)
 
 
 def main():
@@ -91,7 +109,8 @@ def main():
                 "-rtc","base=2026-01-02T03:04:05",
                 "-drive",f"file={disk},format=raw,if=none,id=d0","-device","virtio-blk-device,drive=d0",
                 "-serial","stdio","-monitor","none"])
-            with seri.open("wb") as f, qemu_ac(cmd,stdin=subprocess.PIPE,stdout=f) as p:
+            with ortak_islemci(cmd, a.psk or a.psk_sabotaj), seri.open("wb") as f, \
+                    qemu_ac(cmd,stdin=subprocess.PIPE,stdout=f) as p:
                 c=ArmKabuk(seri,p)
                 print(c.bekle(ISTEM).decode(errors="replace"),flush=True)
                 print(c.komut(f"ag dns tcp {IP}"),flush=True)

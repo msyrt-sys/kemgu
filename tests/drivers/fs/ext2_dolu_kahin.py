@@ -58,13 +58,13 @@ def fikstur(w, inode):
 
 
 def main(w):
-    usb, nvme, _ = imajlar(w, {'ext2-dolu.elf': (w/'ext2-dolu.elf').read_bytes()})
+    usb, nvme, sata = imajlar(w, {'ext2-dolu.elf': (w/'ext2-dolu.elf').read_bytes()})
     fiksturler = [fikstur(w, inode) for inode in (False, True)]
-    bolumler = gpt(w/'sata-dolu.img', [(imaj, 0, LINUX) for imaj, _ in fiksturler])
-    with boot(w, usb[0], nvme, bolumler[0], ag_aygitlari=('-nic', 'none')) as (q, p, seri):
+    bolumler = gpt(w/'usb-dolu.img', [(imaj, 0, LINUX) for imaj, _ in fiksturler])
+    with boot(w, usb[0], nvme, sata, usb2=bolumler[0], ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
-        c.run('bagla ext2-rw sata0p1 /mnt/blok', b'')
-        c.run('bagla ext2-rw sata0p2 /mnt/inode', b'')
+        c.run('bagla ext2-rw usb1p1 /mnt/blok', b'')
+        c.run('bagla ext2-rw usb1p2 /mnt/inode', b'')
         c.run('yaz /mnt/blok/yeni veri', b'HATA ext2 disk dolu\n')
         c.run('yaz /mnt/blok/eski degisti', b'HATA ext2 disk dolu\n')
         c.run('yaz /mnt/inode/yeni veri', b'HATA ext2 inode tukendi\n')

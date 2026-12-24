@@ -1,42 +1,105 @@
-# desen	gerekçe — `.PHONY` olup test_tumu'ya BİLEREK girmeyen kapılar (G2/G3, D-867). Denetim: make calistir_kapi_kayit.
-# Yeni bir kapı test_tumu'ya girmiyorsa buraya gerekçesiyle yazılmalı; listedeki desen artık hiçbir dışarıdaki
-# kapıyla eşleşmiyorsa (kapı takıma girdi ya da silindi) satır BAYATTIR ve kapı kırmızı olur.
-calistir_arm_kuyruk_hazir	tekrarlı QEMU yarış turu (her tur yeni süreç); tek koşum calistir_smp_queue_test_arm takımda
-calistir_bm_x86_rtc_[0-9]*	RTC stres örnekleri; şemsiye calistir_bm_x86_rtc_stres ayrı çağrılır (make -j20, Makefile notu)
-calistir_disk_denetimi	takım SONRASI disk sızıntı denetimi; kendisi test_tumu_olcum koşturur (özyineleme)
-calistir_drf_lean_proof	Lean ispatları opt-in (Makefile: "test_tumu zincirine eklenmez — C ve Lean tarafı izole")
-calistir_lean_aksiyom	Lean opt-in (lean/lake PATH'te yoksa atlar)
-calistir_kem_os_x86	D-701: QEMU yoksa SERT hata verir; x86 kapsamı calistir_bm_x86_* kapılarıyla takımda
-calistir_kem_os_dtb_arm	ARM DTB iki bellek boyutu kanıtı; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_panik_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_uart_16550_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_uart_echo_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_uart_merhaba_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_uart_pl011_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_yazdir_bare_bare_metal	bare-metal çapraz derleme doğrulaması; gerekçe kayıtlı DEĞİL (G2 envanteri, D-867)
-calistir_x86_dayanim_uzun	H5 uzun süreli yük (SURE saniye), kısa eşdeğeri calistir_x86_dayanim_kisa takımda
-calistir_x86_masaustu_dayanim_uzun	H6 sekiz saatlik iki masaüstü oturumu. Aynı döngünün kısa kipi kök takımda.
-calistir_g6_kabul_uzun	H5 24 saatlik fiziksel donanım kabulü. Kısa prova kök takımda.
-# Yalnız sürücü mk'lerinde (tests/drivers/mk/) tarifi olan kapılar. Dalga PR'ı sırasında elle koşar, tam takımda koşmaz.
-# Desenler dalga başınadır: yeni dalganın `calistir_*` kapısı bilerek kırmızı olur. Tek tek yeşillikleri ölçülmedi.
-calistir_dalga25	dalga 25 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga26_*	dalga 26 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga27_*	dalga 27 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga28_*	dalga 28 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga29_*	dalga 29 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga30_*	dalga 30 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga31_*	dalga 31 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga32_*	dalga 32 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga33_*	dalga 33 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga34_*	dalga 34 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga35_*	dalga 35 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga36_*	dalga 36 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_dalga37_*	dalga 37 sürücü takımı (Makefile.drivers); kök takım karşılığı ölçülmedi
-calistir_tcp_kayip_pcap	TCP yeniden iletim pcap sayımı; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_tcp_sack	TCP SACK pcap; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_ext2_vfs	ext2 VFS QEMU; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_ext2_meta	ext2 üst veri; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_ext2_buyuk	ext2 büyük dosya; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_blk_oku_test	drivers_test üyesi; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_mmio_mock_test	drivers_test üyesi; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
-calistir_duzenle_pano	drivers_test üyesi; yalnız sürücü takımı, kök takım karşılığı ölçülmedi
+# Tam hedef adı	ölçüm veya tariften doğrulanan kapsam gerekçesi. Dalga 84 bağımsız süreleri docs/drivers/codex84_disarida.tsv içinde.
+calistir_disk_denetimi	Make veritabanında disk_baslangic.json yokken test_tumu_olcum çağrısı var. _test_tumu_olcum denetimi takım sonunda zaten çalıştırıyor.
+calistir_drf_lean_proof	Make tarifi proofs/drf-v2-lean altında lake build çalıştırıyor. Bu ağaca yazma kapsam dışı.
+calistir_g6_kabul_uzun	Tarif tools/g6/kabul.py --uzun 24 ile fiziksel donanıma gidiyor. Bu dalgada fiziksel erişim yasak.
+calistir_kem_os_x86	16,46 sn, rc 2. QEMU panik yolu geçti, objdump kem_uart_bayt içinde outb bulamadı.
+calistir_lean_aksiyom	test/lean_aksiyom_harness.sh Lean projesinde derleme yapıyor. proofs/ kapsam dışı.
+calistir_uart_echo_bare_metal	0,52 sn, rc 2. ARM bağlayıcısı kem_heap_kur ve kdl_mmu_kur dahil tanımsız simgeler bildirdi.
+calistir_x86_dayanim_uzun	Tarifte varsayılan SURE=3600 konuk saniyesi. Kök kısa biçimi aynı dalga75.py ile en az 32 saniye.
+calistir_x86_masaustu_dayanim_uzun	dalga76.py uzun döngüsü 8×3600 saniye. Kısa döngü kökte, sekiz saatlik koşum görev dışında.
+dalga41-ag-kur	kırmızı, 21.50 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-ek-kapilari	kırmızı, 24.57 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-kur	kırmızı, 17.55 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-kur-saglamlik	kırmızı, 130.21 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-sifreli-kur	kırmızı, 190.38 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-yayinci-esp	kırmızı, 11.42 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga44-cift-disk	kırmızı, 9.76 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga44-takim-kaydi	ölçülemez, 0.11 sn. İki tarihsel günlüğün ilki için build/dalga44/son1.rc yok.
+dalga46-acilis-olcum	kırmızı, 80.32 sn. C84-002, yedi çiftte ESP tanısı %12,106 ile %5 sınırını aştı.
+dalga46-kur-onay	kırmızı, 99.97 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga54-m2	kırmızı, 17.33 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+# Kök dosyada .PHONY olmayan eski OS açılış örnekleri. Adları jokerle genişletme.
+calistir_arp_scan_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/arp_scan_arm.c). H5 sürücü imajının dışında.
+calistir_capstone_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/capstone.c). H5 sürücü imajının dışında.
+calistir_capstone_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/capstone.c). H5 sürücü imajının dışında.
+calistir_crashfs_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/crashfs_arm.c). H5 sürücü imajının dışında.
+calistir_dhcp_lease_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/dhcp_lease_arm.c). H5 sürücü imajının dışında.
+calistir_dhcp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/dhcp_arm.c). H5 sürücü imajının dışında.
+calistir_diag_heap_yaz_arm	calistir_os_kernels eski bağımsız açılış örneği (test/ornekler/diag_heap_yaz_linkli.kem). H5 sürücü imajının dışında.
+calistir_dns_ptr_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/dns_ptr_arm.c). H5 sürücü imajının dışında.
+calistir_dns_resolver_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/dns_resolver_arm.c). H5 sürücü imajının dışında.
+calistir_dns_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/dns_arm.c). H5 sürücü imajının dışında.
+calistir_dosya_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/dosya_arm.c). H5 sürücü imajının dışında.
+calistir_fs_journal_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/fs_journal_arm.c). H5 sürücü imajının dışında.
+calistir_geri_al_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/geri_al_arm.c). H5 sürücü imajının dışında.
+calistir_guvenlik_bombardiman_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/guvenlik_bombardiman_arm.c). H5 sürücü imajının dışında.
+calistir_guvenlik_kalici_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/guvenlik_kalici_arm.c). H5 sürücü imajının dışında.
+calistir_guvenlik_oku_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/guvenlik_oku_arm.c). H5 sürücü imajının dışında.
+calistir_guvenlik_spawn_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/guvenlik_spawn_arm.c). H5 sürücü imajının dışında.
+calistir_guvenlik_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/guvenlik_arm.c). H5 sürücü imajının dışında.
+calistir_http_get_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/http_get_arm.c). H5 sürücü imajının dışında.
+calistir_istisna_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/istisna_x86.c). H5 sürücü imajının dışında.
+calistir_kalici_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/kalici_arm.c). H5 sürücü imajının dışında.
+calistir_kanal_ipc_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/kanal_ipc_arm.c). H5 sürücü imajının dışında.
+calistir_kanal_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/kanal_arm.c). H5 sürücü imajının dışında.
+calistir_kemgu_os_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/kemgu_os_arm.c). H5 sürücü imajının dışında.
+calistir_kernel_dizi_bare_metal	calistir_os_kernels eski bağımsız açılış örneği (test/ornekler/kernel_dizi.kem). H5 sürücü imajının dışında.
+calistir_kernel_dizi_x86_bare_metal	calistir_os_kernels eski bağımsız açılış örneği (test/ornekler/kernel_dizi.kem). H5 sürücü imajının dışında.
+calistir_ls_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/ls_arm.c). H5 sürücü imajının dışında.
+calistir_metin_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/metin_arm.c). H5 sürücü imajının dışında.
+calistir_minifs_crud_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/minifs_crud_arm.c). H5 sürücü imajının dışında.
+calistir_minifs_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/minifs_arm.c). H5 sürücü imajının dışında.
+calistir_ntp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/ntp_arm.c). H5 sürücü imajının dışında.
+calistir_os_kernels	Eski OS açılışlarını toplayan bağımsız şemsiye. H5 sürücü imajının dışında.
+calistir_pci_enum_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/pci_enum_x86.c). H5 sürücü imajının dışında.
+calistir_ping_sweep_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/ping_sweep_arm.c). H5 sürücü imajının dışında.
+calistir_port_scan_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/port_scan_arm.c). H5 sürücü imajının dışında.
+calistir_preempt_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/preempt_x86.c). H5 sürücü imajının dışında.
+calistir_priority_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/priority_arm.c). H5 sürücü imajının dışında.
+calistir_recon_shell2_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/recon_shell2_arm.c). H5 sürücü imajının dışında.
+calistir_recon_shell_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/recon_shell_arm.c). H5 sürücü imajının dışında.
+calistir_ring3_proc_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/ring3_proc_x86.c). H5 sürücü imajının dışında.
+calistir_ring3_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/ring3_x86.c). H5 sürücü imajının dışında.
+calistir_rtc_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/rtc_arm.c). H5 sürücü imajının dışında.
+calistir_rtc_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/rtc_x86.c). H5 sürücü imajının dışında.
+calistir_sched_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/sched_test.c). H5 sürücü imajının dışında.
+calistir_sched_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/sched_test.c). H5 sürücü imajının dışında.
+calistir_sched_x86_test	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/sched_x86.c). H5 sürücü imajının dışında.
+calistir_shell_script_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/shell_script_arm.c). H5 sürücü imajının dışında.
+calistir_sil_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/sil_arm.c). H5 sürücü imajının dışında.
+calistir_sleep_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/sleep_arm.c). H5 sürücü imajının dışında.
+calistir_smp4_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp4_arm.c). H5 sürücü imajının dışında.
+calistir_smp4_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp4_x86.c). H5 sürücü imajının dışında.
+calistir_smp_atomic_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_atomic_arm.c). H5 sürücü imajının dışında.
+calistir_smp_barrier_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_barrier_arm.c). H5 sürücü imajının dışında.
+calistir_smp_compute_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_compute_arm.c). H5 sürücü imajının dışında.
+calistir_smp_prodcons_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_prodcons_arm.c). H5 sürücü imajının dışında.
+calistir_smp_rwlock_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_rwlock_arm.c). H5 sürücü imajının dışında.
+calistir_smp_seqlock_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_seqlock_arm.c). H5 sürücü imajının dışında.
+calistir_smp_sort_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_sort_arm.c). H5 sürücü imajının dışında.
+calistir_smp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_arm.c). H5 sürücü imajının dışında.
+calistir_smp_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_x86.c). H5 sürücü imajının dışında.
+calistir_smp_ticket_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/smp_ticket_arm.c). H5 sürücü imajının dışında.
+calistir_syscall_abi_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/syscall_x86.c). H5 sürücü imajının dışında.
+calistir_syscall_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/syscall_test.c). H5 sürücü imajının dışında.
+calistir_tcp_close_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/tcp_close_arm.c). H5 sürücü imajının dışında.
+calistir_tcp_connect_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/tcp_connect_arm.c). H5 sürücü imajının dışında.
+calistir_tcp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/tcp_arm.c). H5 sürücü imajının dışında.
+calistir_timer_test_x86	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/timer_test.c). H5 sürücü imajının dışında.
+calistir_traceroute_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/traceroute_arm.c). H5 sürücü imajının dışında.
+calistir_uart_merhaba_x86_bare_metal	calistir_os_kernels eski bağımsız açılış örneği (test/ornekler/uart_merhaba.kem). H5 sürücü imajının dışında.
+calistir_udp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/udp_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_dhcp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_dhcp_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_dns_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_dns_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_fiber_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_fiber_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_http_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_http_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_jmp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_jmp_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_malloc_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_malloc_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_net_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_net_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_ping_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_ping_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_post_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_post_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_sched_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_sched_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_shm_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_shm_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_tcp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_tcp_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_arm.c). H5 sürücü imajının dışında.
+calistir_userspace_tftp_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/userspace_tftp_arm.c). H5 sürücü imajının dışında.

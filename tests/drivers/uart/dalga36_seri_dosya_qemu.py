@@ -36,7 +36,7 @@ def kos(w, derleyici, sabotaj):
     subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],check=True,env={**os.environ,
         'UEFI_YALNIZ_DERLE':'1','UEFI_CALISMA_DIZINI':str(w),'UEFI_DERLEYICI':derleyici,
         'UEFI_KAYNAK':str(kaynak)})
-    disk,_ = usb_hazirla(w,{},dosyalar={'ornek.bin':VERI,'bos.bin':b'', 'buyuk.bin':VERI+b'x'})
+    disk,_ = usb_hazirla(w,{},ic_acilis=True,dosyalar={'ornek.bin':VERI,'bos.bin':b'', 'buyuk.bin':VERI+b'x'})
     qemu = uefi_komutu(w) + ['-drive',f'file={disk.disk},if=none,id=d0,format=raw',
         '-device','ide-hd,drive=d0,bus=ide.0,bootindex=1','-nic','none',
         '-device','qemu-xhci,id=x','-device','usb-kbd,bus=x.0']

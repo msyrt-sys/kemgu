@@ -8,10 +8,10 @@ import struct
 from dalga12_fat import Fat
 from dalga12_kahin import boot
 from dalga36_donanim_qemu import qmp_aygitlari
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
+from dalga41_kur_qemu import acilis_konsolu, imaj, komut, veri_yukle
 from dalga42_masaustu_kahin import uygulama_hucre
 from dalga43_masaustu import KOMUT, baslat, kapat, tikla
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_imaj, usb_hazirla
 
 
 MARKALAR = (b"CPU KEMGUQEMUCPU ", b"CPUID aile model", b"GOP_KIP ", b"ACPI_TABLO FACP ",
@@ -35,14 +35,10 @@ def esle(c, rapor):
 
 
 def deney(w, elf, negatif):
-    usb, _ = usb_hazirla(w, {})
-    nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+    nvme, veri = kurulu_imaj(w)
     sata = imaj(w, "kucuk.img", 32 * 2048)
     no_nic = ("-nic", "none")
-    with boot(w, usb, nvme, sata, klavye="ps2", ag_aygitlari=no_nic) as (q, p, ser):
-        c = acilis_konsolu(w, q, p, ser)
-        assert b"KUR TAMAM\n" in komut(c, "kur nvme0 --evet")
-    *_, veri = bolumler(nvme.disk)
+    usb, _ = usb_hazirla(w, {})
     veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n"},
                          "": {"masaustu.elf": elf.read_bytes()}})
     aygit = no_nic if negatif else (

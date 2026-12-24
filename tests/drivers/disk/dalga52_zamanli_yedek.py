@@ -9,13 +9,13 @@ from bekle import gozle
 from calisma_dizini import calisma_dizini
 from dalga12_kahin import boot, RTC, wait_for
 from dalga12_imaj import DATA, gpt
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, imaj, veri_yukle
-from dalga41_yedek_qemu import fat_oku, kur, KAPALI_AG
+from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
+from dalga41_yedek_qemu import fat_oku, KAPALI_AG
 from dalga42_masaustu_kahin import uygulama_hucre
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from dalga52_yedek_qemu import basar, zip_ac
 from surec_elf import derle
-from surec_imaj import dosyali_fat, usb_hazirla
+from surec_imaj import dosyali_fat, kurulu_imaj
 
 YOL = "/diskler/usb0p1"
 SONUC = b"ZAMANLI YEDEK TAMAM"
@@ -40,10 +40,8 @@ def kos(w, derleyici, kaynak, kip, ornek):
     cekirdek_derle(w, derleyici, kaynak)
     masaustu = w / "masaustu.elf"
     derle(derleyici, Path("test/kullanici/masaustu.kem"), masaustu)
-    kurulum, _ = usb_hazirla(w, {})
-    nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+    nvme, veri = kurulu_imaj(w)
     sata = imaj(w, "kucuk.img", 32 * 2048)
-    veri = kur(w, kurulum, nvme, sata)
     veri_yukle(w, veri, {
         "ayarlar": {"sistem.cfg": b"ekran=1280x800\n"},
         "sistem": {"masaustu.elf": masaustu.read_bytes()},

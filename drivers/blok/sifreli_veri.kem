@@ -65,8 +65,8 @@ işlev sv_kelimeler(b: Dizi<dtam8>,bas: tam32,n: tam32) -> Dizi<sabitsüre<dtam3
 işlev sv_hmac(anahtar: Dizi<dtam8>,mesaj: Dizi<dtam8>) -> Dizi<dtam8> {
     değişken h: BlokHmac=blok_hmac_yeni(anahtar);
     değişken sonuc: Dizi<dtam8> = bayt_sifir(32);
-    blok_hmac_hesap(&h,mesaj,sonuc);
-    blok_hmac_temizle(&h);
+    blok_hmac_hesap(&değişken h,mesaj,sonuc);
+    blok_hmac_temizle(&değişken h);
     ver sonuc;
 }
 

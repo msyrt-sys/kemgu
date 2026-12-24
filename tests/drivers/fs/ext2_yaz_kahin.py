@@ -26,9 +26,16 @@ def main(w, senaryo):
     with imaj.open('r+b') as f:
         f.truncate(FAT_LEN * 512)
     sata, = gpt(w / 'sata-ext2.img', [(imaj, 0, LINUX)])
-    with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
+    # Kılavuzdaki SATA örneği iç diskte yazma yetkisi vermez.
+    once = sha256(sata.disk.read_bytes()).digest()
+    # Aynı dosya sistemi çıkarılabilir imajda yazılabilir.
+    bolum, = gpt(w / 'usb-ext2.img', [(imaj, 0, LINUX)])
+    with boot(w, usb[0], nvme, sata, usb2=bolum, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
-        c.run('bagla ext2-rw sata0p1 /mnt/veri', b'')
+        ret = f'BOLUM RET ahci0 lba={sata.start} adet={sata.count}\nHATA ic disk salt okunur\n'
+        c.run('bagla ext2-rw sata0p1 /mnt/veri', ret.encode())
+        assert sha256(sata.disk.read_bytes()).digest() == once
+        c.run('bagla ext2-rw usb1p1 /mnt/veri', b'')
         c.run('yaz /mnt/veri/yeni.txt yeni-dosya', b'')
         c.run('yaz /mnt/veri/alt/eski.txt kisa', b'')
         c.run('cat /mnt/veri/alt/eski.txt', b'kisa\n')
@@ -47,8 +54,8 @@ def main(w, senaryo):
             c.run('mv /mnt/veri/diger /mnt/veri/diger/alt', b'HATA dizin kendi altina tasinamaz\n')
             c.run('cp /diskler/usb0p2/bin/buyuk.bin /mnt/veri/buyuk.bin', b'')
         c.shutdown()
-    with sata.disk.open('rb') as f:
-        f.seek(sata.start * 512)
+    with bolum.disk.open('rb') as f:
+        f.seek(bolum.start * 512)
         imaj.write_bytes(f.read(boyut))
     sonuc = subprocess.run(['e2fsck', '-fn', imaj], capture_output=True)
     assert sonuc.returncode == 0, (sonuc.stdout, sonuc.stderr)

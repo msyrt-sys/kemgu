@@ -8,7 +8,7 @@ import sys
 from acilis_kaydi import icerik
 from boru_kahin import BoruConsole
 from dalga12_fat import Fat
-from dalga12_kahin import boot
+from dalga12_kahin import boot, wait_for
 from dalga55_ir import llvm, simge_siniri
 from dalga57_olcum import clang_olc, konuk_olc
 from dalga55_korpus import konak
@@ -17,6 +17,34 @@ from surec_imaj import imajlar
 
 sys.path.insert(0, 'tools/codex')
 from dalga56_oz import PARCA, kaynak, olc
+
+
+class UreticiKonsolu(BoruConsole):
+    kaynak = None
+    oran = 1.0
+
+    def komut_bekle(self, dene):
+        if not self.kaynak:
+            return super().komut_bekle(dene)
+        # --llvm bitmeden boru çıktısı veya yeni tahsis olmayabilir.
+        # 58.471 ve 106.624 bayt için 32,71 ve 100,06 vCPU sn ölçüldü.
+        # Her 1 KiB kaynak için 1,5 vCPU sn. Olağan kabuk komutları ayrı.
+        butce = (self.kaynak.stat().st_size + 1023) // 1024 * 1.5
+        # İlk girdiyi aynı konukta bir kez ölç. İkinci sessiz aşamada
+        # TCG hızını bu ölçümle düzelt. bekle() duvar tavanı değişmez.
+        bas = self.komut_saati()
+        oran = self.oran
+        try:
+            return wait_for(self.p, dene, seconds=butce, ilerleme=lambda _: self.ser.stat().st_size,
+                            saat=lambda: (self.komut_saati() - bas) / oran, aralik=.05)
+        finally:
+            sure = self.komut_saati() - bas
+            print('ÖZ', self.kaynak.name, round(sure, 2), 'vCPU sn, oran', round(oran, 3),
+                  'ölçekli', round(sure / oran, 2), flush=True)
+            if self.kaynak == PARCA:
+                self.oran = max(1.0, sure / 32.71)
+            # Console.run'ın istemi ikinci kez okuması kalibrasyonu silmez.
+            self.kaynak = None
 
 
 def kos(w, d):
@@ -72,7 +100,7 @@ def kos(w, d):
     dosyalar['simge.ll'], dosyalar['cok.ll'], simge_tani = simge_siniri(b'x86_64')
     usb, nvme, sata = imajlar(w, paket, dosyalar=dosyalar)
     with boot(w, usb[0], nvme, sata, klavye='ps2', ag_aygitlari=('-nic', 'none')) as (q, p, ser):
-        c = BoruConsole(w, q, p, ser)
+        c = UreticiKonsolu(w, q, p, ser)
         for komut in ('mkdir /ev/veri/drivers', 'mkdir /ev/veri/drivers/ag',
                       'cp /ev/veri/bayt.kem /ev/veri/drivers/ag/bayt.kem'):
             c.run(komut)
@@ -84,7 +112,9 @@ def kos(w, d):
                     tani = tek.stderr if ad == 'tek' else b'PANIK: dizi buyutulemedi (tahsis basarisiz)\n'
                     assert re.fullmatch(re.escape(tani) + rb'\[olc.elf pid=\d+ cikis=3\]\n', ham), (
                         ad, len(ham), len(tani), ham[:80], ham[-80:])
+            c.kaynak = {'tek': PARCA, 'tam': sade}.get(ad)
             c.run('calistir /ev/bin/olc.elf ' + ad, sonuc)
+            c.kaynak = None
 
         def buyuk(ham):
             m = re.fullmatch(rb'ir_elf: desteklenmeyen IR\n(\d+)\n([^\n]+)\n\[ir.elf pid=\d+ cikis=1\]\n', ham)

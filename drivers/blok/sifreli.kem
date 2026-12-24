@@ -39,13 +39,13 @@ genel çıplak işlev sifre_turu(b: Dizi<dtam8>) -> mantıksal {
 işlev sz_cikar(b: Dizi<dtam8>,temel: Dizi<dtam8>) -> sonuç<XtsAnahtar,metin> {
     değişken h: BlokHmac=blok_hmac_yeni(temel);
     değişken deger: Dizi<dtam8> = bayt_sifir(32);
-    blok_hmac_hesap(&h,sz_dilim(b,0,SZ_KAPAK),deger);
+    blok_hmac_hesap(&değişken h,sz_dilim(b,0,SZ_KAPAK),deger);
     değişken fark: dtam8=0;
     değişken i: tam32=0;
     iken i<32 { fark=fark|(dizi_al(deger,i)^dizi_al(b,SZ_KAPAK+i)); i=i+1; }
-    eğer fark!=0 { sz_sil(deger); blok_hmac_temizle(&h); ver hata("sifreli parola veya baslik gecersiz"); }
-    blok_hmac_hesap(&h,sz_metin(SZ_SARMA_ADI),deger);
-    blok_hmac_temizle(&h);
+    eğer fark!=0 { sz_sil(deger); blok_hmac_temizle(&değişken h); ver hata("sifreli parola veya baslik gecersiz"); }
+    blok_hmac_hesap(&değişken h,sz_metin(SZ_SARMA_ADI),deger);
+    blok_hmac_temizle(&değişken h);
     değişken r: sonuç<Dizi<dtam8>,metin> = aes_kw_coz(deger,sz_dilim(b,28,40));
     sz_sil(deger);
     eşleş r {

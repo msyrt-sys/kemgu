@@ -108,6 +108,26 @@ def usb_hazirla(w, programlar, *, ic_acilis=False, ntp_otomatik=False, hub_acili
     return gpt(w / "kem_os_usb.img", [(boot, 2048, ESP), (kaynak, 0, KEMGU if ic_acilis else DATA)])
 
 
+def kurulu_esp(esp):
+    # Kurucunun yazdığı FAT OEM etiketini iki önyükleme sektöründe de hazırla.
+    with esp.disk.open("r+b") as f:
+        for sektor in (0, 6):
+            f.seek((esp.start + sektor)*512 + 3)
+            f.write(b"KEMINST ")
+
+
+def kurulu_imaj(w, *, masaustu=None, guven_pem=None, veri_sektor=FAT_LEN, ad="kurulu.img"):
+    """Kurulum sınamayan kâhinlere ESP ve yazılabilir KEMGU veri bölümü."""
+    kaynak = w / "kurulu-veri.fat"
+    dosyali_fat(kaynak, {}, sektor=veri_sektor)
+    boot = w / "kurulu-boot.img"
+    hazirla_uefi(boot, w / "esp/EFI/BOOT/BOOTX64.EFI", w / "k.elf",
+                 masaustu=masaustu, guven_pem=guven_pem)
+    esp, veri = gpt(w / ad, [(boot, 2048, ESP), (kaynak, 0, KEMGU)], kemgu_sektor=veri_sektor)
+    kurulu_esp(esp)
+    return esp, veri
+
+
 def imajlar(w, programlar, *, ic_acilis=False, yazilacak=(), ntp_otomatik=False, hub_acilisi=False, ayar=None, dosyalar=None, ek_dizinler=None, guven_pem=None, masaustu=None, masa_menu=None, duvar=None):
     usb = usb_hazirla(w, programlar, ic_acilis=ic_acilis, ntp_otomatik=ntp_otomatik,hub_acilisi=hub_acilisi, ayar=ayar, dosyalar=dosyalar, ek_dizinler=ek_dizinler, guven_pem=guven_pem, masaustu=masaustu, masa_menu=masa_menu, duvar=duvar)
     kaynak = w / "surec.fat"
