@@ -1,0 +1,25 @@
+// Modül üyesi değer olarak: işlev, sabit; modül sabiti aynı adlı üst düzey sabitten önce gelir.
+modül m {
+    genel işlev f() -> tam32 { ver 42; }
+    genel işlev g(x: tam64) -> tam64 { ver x + 1; }
+    genel sabit A: tam64 = 8589934592;
+    genel sabit B: metin = "ab";
+}
+modül q { sabit N: tam64 = 5; sabit M: tam64 = N + 1; genel işlev f() -> tam64 { ver N; } genel işlev h() -> tam64 { ver M; } }
+sabit N: tam64 = 7;
+yapı S { h: işlev(tam64) -> tam64; }
+işlev uy(g: işlev() -> tam32) -> tam32 { ver g(); }
+işlev main() -> tam32 {
+    eğer q::f() != 5 { ver 1; }
+    eğer q::h() != 6 { ver 2; }
+    eğer N != 7 { ver 3; }
+    eğer uy(m::f) != 42 { ver 4; }
+    değişken g = m::g;
+    eğer g(m::A) != 8589934593 { ver 5; }
+    değişken s = S { h: m::g };
+    eğer s.h(1) != 2 { ver 6; }
+    değişken d: Dizi<işlev(tam64) -> tam64> = [m::g];
+    eğer d[0](m::A) != 8589934593 { ver 7; }
+    eğer metin_uzunluk(m::B) != 2 { ver 8; }
+    ver 42;
+}

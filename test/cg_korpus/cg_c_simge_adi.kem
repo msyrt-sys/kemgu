@@ -1,0 +1,28 @@
+// C kütüphanesinin / çalışma zamanının simgesiyle aynı adlı işlevler: çalışma zamanı kendi simgesini kullanır.
+işlev strcmp(x: tam32) -> tam32 { ver x; }
+işlev strlen(x: metin) -> tam64 { ver 8589934592; }
+işlev malloc(x: tam64) -> tam64 { ver x * 2; }
+işlev free() { }
+işlev memcpy(x: tam32) -> tam32 { ver x + 1; }
+işlev puts(x: metin) -> tam32 { ver metin_uzunluk(x); }
+işlev kdl_dizi_boyut(x: tam32) -> tam32 { ver x; }
+işlev printf<T>(x: T) -> T { ver x; }
+işlev uy(g: işlev(tam64) -> tam64, x: tam64) -> tam64 { ver g(x); }
+işlev main() -> tam32 {
+    değişken s = metin_birlestir("a", "b");
+    eğer s == "ac" { ver 1; }
+    eğer (s == "ab") == yanlış { ver 2; }
+    eğer metin_uzunluk(s) != 2 { ver 3; }
+    eğer strlen(s) != 8589934592 { ver 4; }
+    eğer uy(malloc, 4294967296) != 8589934592 { ver 5; }
+    free();
+    değişken d: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    iken i < 100 { dizi_ekle(d, i); i = i + 1; }
+    eğer dizi_boyut(d) != 100 { ver 6; }
+    eğer kdl_dizi_boyut(memcpy(strcmp(3))) != 4 { ver 7; }
+    eğer puts("abc") != 3 { ver 8; }
+    eğer printf(s) != "ab" { ver 9; }
+    yaz_tam64(8589934592);
+    ver 42;
+}

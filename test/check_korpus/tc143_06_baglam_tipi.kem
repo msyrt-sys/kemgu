@@ -1,0 +1,27 @@
+// `bir()`/`sıfır()` sayı, `dizi_olustur` dizi bağlamı ister (T001/T020); çıkarılamayan tip parametresi T014.
+yapı Y { s: metin; d: Dizi<metin>; }
+işlev bos<T>() -> Dizi<T> { ver []; }
+işlev hic<T>(x: tam32) -> tam32 { ver x; }
+işlev al(d: Dizi<metin>) -> tam32 { ver dizi_boyut(d); }
+işlev a1() -> tam32 { ver metin_uzunluk(bir()); }
+işlev a2() { değişken s: metin = sıfır(); }
+işlev a3() { değişken y = Y { s: bir(), d: [] }; }
+işlev a4() { değişken d: metin = dizi_olustur(1); }
+işlev a5() { değişken y = Y { s: dizi_olustur(1), d: dizi_olustur(1) }; }
+işlev a6() -> metin { ver dizi_olustur(1); }
+işlev a7() { değişken b: mantıksal = bir(); }
+işlev a8() -> tam32 { ver metin_uzunluk(dizi_olustur(1)); }
+işlev b1() { değişken d = bos(); }
+işlev b2() -> tam32 { ver hic(1); }
+işlev b3() { değişken d: Dizi<tam32> = [1]; alan(d); alan(5); }
+işlev iyi() -> Dizi<metin> {
+    değişken d: Dizi<metin> = bos();
+    değişken e = bos::<metin>();
+    değişken k: kesirli64 = bir();
+    değişken b: dtam8 = sıfır();
+    değişken t = bir() + 1;
+    dizi_ekle(d, "a");
+    değişken n: tam32 = hic::<metin>(1) + al(bos()) + al(dizi_olustur(1));
+    ver bos();
+}
+işlev main() -> tam32 { ver 0; }

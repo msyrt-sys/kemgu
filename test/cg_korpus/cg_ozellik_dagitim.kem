@@ -1,0 +1,105 @@
+// Sınırlı generic'te metot çağrısı: somut tip, `&S`, generic yapı, ilkel, metin, çeşit; her dönüş tipi; varsayılan gövde.
+özellik P {
+    işlev ad(&kendin) -> metin;
+    işlev gen(&kendin) -> tam64;
+    işlev kis(&kendin) -> dtam8;
+    işlev var(&kendin) -> mantıksal;
+    işlev dz(&kendin, k: tam64) -> Dizi<tam64>;
+    işlev sec(&kendin) -> seçimlik<tam64>;
+    işlev kop(kendin) -> tam64;
+}
+yapı S { s: tam64; }
+yapı U { u: dtam8; m: metin; }
+uygula P için S {
+    işlev ad(&kendin) -> metin { ver "s"; }
+    işlev gen(&kendin) -> tam64 { ver kendin.s; }
+    işlev kis(&kendin) -> dtam8 { ver 200; }
+    işlev var(&kendin) -> mantıksal { ver doğru; }
+    işlev dz(&kendin, k: tam64) -> Dizi<tam64> { ver [kendin.s, k]; }
+    işlev sec(&kendin) -> seçimlik<tam64> { ver değer(kendin.s); }
+    işlev kop(kendin) -> tam64 { ver kendin.s + 1; }
+}
+uygula P için U {
+    işlev ad(&kendin) -> metin { ver kendin.m; }
+    işlev gen(&kendin) -> tam64 { ver kendin.u olarak tam64; }
+    işlev kis(&kendin) -> dtam8 { ver kendin.u; }
+    işlev var(&kendin) -> mantıksal { ver yanlış; }
+    işlev dz(&kendin, k: tam64) -> Dizi<tam64> { ver [k]; }
+    işlev sec(&kendin) -> seçimlik<tam64> { ver hiç; }
+    işlev kop(kendin) -> tam64 { ver kendin.u olarak tam64; }
+}
+işlev ad<T: P>(x: T) -> metin { ver x.ad(); }
+işlev adr<T: P>(x: &T) -> metin { ver metin_birlestir(x.ad(), "!"); }
+işlev gen<T: P>(x: T) -> tam64 { değişken y = x.gen(); ver y + x.kop(); }
+işlev genr<T: P>(x: &T) -> tam64 { ver x.gen() + x.kop(); }
+işlev kis<T: P>(x: T) -> tam32 { ver x.kis() olarak tam32; }
+işlev var<T: P>(x: T) -> tam32 { eğer x.var() { ver 1; } ver 0; }
+işlev dz<T: P>(x: T) -> tam64 { değişken d = x.dz(8589934592); ver d[dizi_boyut(d) - 1] + d[0]; }
+işlev sec<T: P>(x: T) -> tam64 { eşleş x.sec() { değer(v) => { ver v; } hiç => { ver 3; } } }
+işlev iki<T: P>(x: T) -> tam64 { ver gen(x) + genr(&x); }
+
+// ---- alıcı bir ad değil ya da tipi referans ----
+yapı R { r: &S; }
+yapı K<T> { v: T; }
+uygula<T> K<T> {
+    işlev al(&kendin) -> T { ver kendin.v; }
+    işlev koy(&değişken kendin, x: T) { kendin.v = x; }
+}
+işlev rs(s: &S) -> &S { ver s; }
+işlev kd<T>(x: K<T>) -> T { ver x.al(); }
+işlev her<T: P>(d: Dizi<T>) -> tam64 {
+    değişken t: tam64 = d[0].gen();
+    için x: d { t = t + x.gen() + dizi_al(d, 0).kop(); }
+    ver t;
+}
+
+// ---- varsayılan gövde ----
+işlev ek() -> tam64 { ver 1; }
+modül m {
+    işlev ek() -> tam64 { ver 8589934592; }
+    özellik V {
+        işlev taban(&kendin) -> tam64;
+        işlev kat(&kendin, n: tam64) -> tam64 { ver kendin.taban() * n + ek(); }
+        işlev ad2(&kendin) -> metin { ver "v"; }
+    }
+}
+uygula m::V için S { işlev taban(&kendin) -> tam64 { ver kendin.s; } }
+uygula V için U { işlev taban(&kendin) -> tam64 { ver 5; } işlev ad2(&kendin) -> metin { ver "u"; } }
+uygula<T> V için K<T> { işlev taban(&kendin) -> tam64 { ver 7; } }
+işlev kat<T: V>(x: T) -> tam64 { ver x.kat(2); }
+işlev ad2<T: V>(x: T) -> metin { ver x.ad2(); }
+
+işlev main() -> tam32 {
+    değişken s = S { s: 8589934592 };
+    değişken u = U { u: 200, m: "u" };
+    eğer (ad(s) != "s") veya (ad(u) != "u") veya (adr(&s) != "s!") veya (adr(&u) != "u!") { ver 1; }
+    eğer (ad(&s) != "s") veya (ad(&u) != "u") { ver 2; }
+    eğer (gen(s) != 17179869185) veya (gen(u) != 400) veya (genr(&s) != 17179869185) veya (gen(&u) != 400) { ver 3; }
+    eğer (kis(s) != 200) veya (kis(u) != 200) veya (var(s) != 1) veya (var(u) != 0) { ver 4; }
+    eğer (dz(s) != 17179869184) veya (dz(u) != 17179869184) veya (sec(s) != 8589934592) veya (sec(u) != 3) { ver 5; }
+    eğer (iki(s) != 34359738370) veya (iki(u) != 800) { ver 6; }
+
+    değişken r = R { r: &s };
+    değişken d: Dizi<S> = [s, S { s: 5 }];
+    değişken dr: Dizi<&S> = [&s, &s];
+    eğer (r.r.gen() != 8589934592) veya (rs(&s).gen() != 8589934592) veya (d[1].gen() != 5) veya (dr[1].gen() != 8589934592) { ver 7; }
+    eğer (dizi_al(d, 1).gen() != 5) veya (dizi_al(dr, 0).ad() != "s") { ver 8; }
+    değişken t: tam64 = 0;
+    için x: d { t = t + x.gen(); }
+    için x: dr { t = t + x.gen(); }
+    eğer t != 25769803781 { ver 9; }
+    eğer her(d) != 34359738375 { ver 10; }
+    değişken o: seçimlik<&S> = değer(&s);
+    eşleş o { değer(q) => { eğer q.gen() != 8589934592 { ver 11; } } hiç => { ver 12; } }
+    değişken kr = K { v: &s };
+    eğer kr.v.gen() != 8589934592 { ver 13; }
+    değişken fr = || S { s: 8589934592 };
+    eğer fr().gen() != 8589934592 { ver 14; }
+    değişken k: K<tam64> = K { v: 8589934592 };
+    değişken km: K<metin> = K { v: "a" };
+    eğer (kd(k) != 8589934592) veya (kd(km) != "a") { ver 15; }
+
+    eğer (s.kat(2) != 25769803776) veya (kat(s) != 25769803776) veya (kat(u) != 8589934602) veya (kat(k) != 8589934606) { ver 16; }
+    eğer (s.ad2() != "v") veya (ad2(u) != "u") veya (ad2(s) != "v") veya (k.kat(1) != 8589934599) { ver 17; }
+    ver 42;
+}

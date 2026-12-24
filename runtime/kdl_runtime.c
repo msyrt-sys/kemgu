@@ -247,6 +247,10 @@ void kdl_yaz_tam(int32_t n) {
     printf("%d", n);
 }
 
+void kdl_yaz_tam64(int64_t n) {
+    printf("%lld", (long long)n);
+}
+
 /* yaz_bayt: HAM bayt (düşük 8 bit) — putchar. yaz_karakter UTF-8 codepoint
  * encode eder; bu ise ham byte yazar (self-host parser UTF-8 değer dump'ı). */
 void kdl_yaz_bayt(int32_t b) {
