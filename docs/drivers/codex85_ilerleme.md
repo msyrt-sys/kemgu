@@ -52,3 +52,10 @@ sarmalayıcısında -j1 ile sınırlandı. Tam takım hedefleri engellendi.
   `test_secili TABAN=6ba62229` envanterden geçti, üretilenlere takıldı.
   C doğrudan koşumunda örneklerden sonra eski konuk dizini
   `kilavuz konular` karşılaştırmasında beklendiği gibi reddedildi.
+
+## E · Sürüm notları
+
+- Eski büyük harfli taslağı istenen ada taşıdım. Tohum, denenebilir
+  yollar, uyumluluk ve 1.0 sonrası kapsamı H6/H8 ile karşılaştırıldı.
+  README ve envanter bağlandı. Bağlantı kapısı geçti, hedefte tek harf
+  değişikliği rc 2. `test_secili TABAN=902d283d` üretilenlerde durdu.

@@ -32,7 +32,7 @@ olarak tekrarlanması ayrı çalışma gerektirir. Bu koşum Linux ARM64
 
 H8 için [kurulum](../../belgeler/KURULUM.md),
 [dil kitabı](../../belgeler/kitap/01-baslangic.md) ve
-[sürüm notları taslağı](../../belgeler/SURUM_NOTLARI_1.0.md)
+[sürüm notları taslağı](../../belgeler/Surum_Notlari_1.0.md)
 eklendi. `calistir_kitap` iki derleyiciyle örnekleri ve tanı dizinini,
 `calistir_kurulum` paketleri, `calistir_kurulum_qemu` ARM64 kabuğunu,
 x86 USB ve PXE masaüstünü sınar. BELGE15 yardım listesi farklarını

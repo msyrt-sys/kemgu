@@ -38,4 +38,5 @@ clang build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
 - [Dil kitabı](belgeler/kitap/01-baslangic.md) ve [dil tanımı](belgeler/dil/KEMGU_Dil_Tanimi_1.0.md)
 - [KEMGU-OS kullanıcı kılavuzu](belgeler/KEMGU_OS_Kullanici_Kilavuzu.md)
 - [KEMGU-OS için program yazma](belgeler/KEMGU_OS_Program_Yazma.md)
+- [1.0 sürüm notları taslağı](belgeler/Surum_Notlari_1.0.md)
 - [Katkı rehberi](CONTRIBUTING.md)
