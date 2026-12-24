@@ -45,4 +45,9 @@ işlev ikisi(a: &değişken R, b: &değişken R, p: &tam32) { a.p = p; b.p = p; 
 işlev e1() -> &tam32 { değişken n = 3; değişken o = Oz { p: &n, b: [] }; ver o.alk(); }
 işlev e2(a: &değişken R, b: &değişken R) { değişken n = 3; ikisi(a, b, &n); }   // tek tanı
 işlev e3() -> R { değişken n = 3; ver R { p: &n }; }                             // konum `&n`
+yapı Ta { oku: işlev() -> tam32; }
+işlev f0(o: &değişken Ta, g: &değişken Ta) { o.oku = g.oku; }
+işlev f1(o: &değişken Ta, r: &değişken S) { o.oku = || r.a; }                    // çağıran bunu imzadan göremez
+işlev f2(o: Dizi<işlev() -> tam32>, r: &değişken S) { dizi_ekle(o, || r.a); }
+işlev f3(o: &değişken Ta) { değişken n = 1; değişken m = &n; değişken q = Ta { oku: || *m }; f0(o, &değişken q); }
 işlev main() -> tam32 { ver 0; }
