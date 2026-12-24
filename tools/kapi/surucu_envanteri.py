@@ -26,6 +26,10 @@ DALGALAR = {
          r"test/(?:ornekler|kullanici|olcum|kapi_haritasi\.d)|otomasyon/chatgpt)/.+|"
          r"test/[^/]+_harness\.sh|Makefile|boot/(?:kilavuz|masa_yardim|kabuk_yardim)\.dat"),
     86: ("fa7805efdc6f0bfed27424bab70c7bc67bad4f5b", SURUCU + "|" + KOK_DOSYA),
+    90: ("81a442e5a0d0bff9ea9d59a79c205c2f6306d3e3",
+         r"(?:stdlib|kütüphane|test/(?:stdlib|ornekler|kapi_haritasi\.d)|tests/stdlib|"
+         r"belgeler/(?:kitap|stdlib)|tools/(?:belge|kapi)|otomasyon/chatgpt)/.+|"
+         r"tests/drivers/mk/90-[^/]+\.mk|docs/drivers/codex90_[^/]+|belgeler/KAPI_YUZEY_HARITASI\.md"),
 }
 # Birden çok dalgayı birleştiren dal entegrasyondur: kaydı ve dondurulmuş tabloları da yeniler.
 ENTEGRASYON = r"LOOP\.md|DECISIONS_LOG\.md|test/altin/.+"
