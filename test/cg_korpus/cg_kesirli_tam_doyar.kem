@@ -1,0 +1,15 @@
+// Kesirli → tamsayı: aralık dışı sınıra doyar, NaN 0 olur (iki mimaride aynı).
+işlev k(x: kesirli64) -> kesirli64 { ver x; }
+işlev main() -> tam32 {
+    değişken b: kesirli64 = k(1.0e30);
+    değişken n: kesirli64 = k(-1.0e30);
+    değişken nan: kesirli64 = k(0.0) / k(0.0);
+    eğer b olarak tam64 != 9223372036854775807 veya n olarak tam64 != -9223372036854775807 - 1 veya nan olarak tam64 != 0 { ver 1; }
+    eğer b olarak dtam64 != (0 - 1) olarak dtam64 veya n olarak dtam64 != 0 olarak dtam64 veya nan olarak dtam64 != 0 olarak dtam64 { ver 2; }
+    eğer b olarak tam32 != 2147483647 veya n olarak tam8 olarak tam32 != -128 veya b olarak tam16 olarak tam32 != 32767 { ver 3; }
+    eğer k(300.7) olarak dtam8 olarak tam32 != 255 veya k(-5.5) olarak dtam8 olarak tam32 != 0 veya k(4000000000.9) olarak dtam32 olarak tam64 != 4000000000 { ver 4; }
+    değişken f: kesirli32 = 3.75;
+    eğer f olarak tam32 != 3 veya (-f) olarak tam32 != -3 veya (-f) olarak dtam16 olarak tam32 != 0 { ver 5; }
+    eğer k(18446744073709549568.0) olarak dtam64 != (0 - 2048) olarak dtam64 { ver 6; }
+    ver 42;
+}

@@ -6877,6 +6877,12 @@ işlev runtime_header_yaz(p: &değişken Ayr) -> tam32 {
     yaz_str("declare i1 @kdl_dosya_dizin_var_mi(ptr)"); yb(10);
     yaz_str("declare ptr @kdl_dosya_dizin_listele(ptr)"); yb(10);
     yaz_str("declare void @kdl_yazdir_tam(i32)"); yb(10);
+    için dt: ["i8", "i16", "i32", "i64"] {
+        için di: ["s", "u"] {
+            yaz_str("declare "); yaz_str(dt); yaz_str(" @llvm.fpto"); yaz_str(di); yaz_str("i.sat."); yaz_str(dt); yaz_str(".f64(double)"); yb(10);
+            yaz_str("declare "); yaz_str(dt); yaz_str(" @llvm.fpto"); yaz_str(di); yaz_str("i.sat."); yaz_str(dt); yaz_str(".f32(float)"); yb(10);
+        }
+    }
     yaz_str("declare ptr @llvm.stacksave.p0()"); yb(10);          // [D-753] C10-002
     yaz_str("declare void @llvm.stackrestore.p0(ptr)"); yb(10);   // [D-753] C10-002
     yaz_str("declare void @kdl_yazdir_tam64(i64)"); yb(10);
@@ -11648,17 +11654,15 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             islem = "sitofp";
             eğer ifade_isz(p, dizi_al(p.cocuk, cb)) == 1 { islem = "uitofp"; }
         }
-        eğer ksf ve hdf == yanlış {
-            islem = "fptosi";
-            eğer ll_isz(p, dizi_al(p.cocuk, cb + 1)) == 1 {
-                eğer metin_esit(hedef, "i64") { islem = "fptoui"; }
-                değilse {   // dar hedefin bütün değerleri tam64'e sığar: orada tanımlı çevrilip kırpılır
-                    değişken g64: metin = rs;
-                    yaz_str("  "); yaz_str(g64); yaz_str(" = fptosi "); yaz_str(kaynak); yaz_str(" "); yaz_str(x); yaz_str(" to i64"); yb(10);
-                    p.son_tip = "i64";
-                    ver int_uydur(p, g64, hedef, 1);
-                }
-            }
+        eğer ksf ve hdf == yanlış {   // sınıra doyar, NaN 0 olur; çıplak `fptosi` aralık dışında tanımsızdır
+            islem = "s";
+            eğer ll_isz(p, dizi_al(p.cocuk, cb + 1)) == 1 { islem = "u"; }
+            değişken kk: metin = "f32";
+            eğer metin_esit(kaynak, "double") { kk = "f64"; }
+            yaz_str("  "); yaz_str(rs); yaz_str(" = call "); yaz_str(hedef); yaz_str(" @llvm.fpto"); yaz_str(islem); yaz_str("i.sat.");
+            yaz_str(hedef); yaz_str("."); yaz_str(kk); yaz_str("("); yaz_str(kaynak); yaz_str(" "); yaz_str(x); yaz_str(")"); yb(10);
+            p.son_tip = hedef;
+            ver rs;
         }
         eğer ksf ve hdf {                                     // float ↔ float
             islem = "fpext";

@@ -309,6 +309,26 @@ Tipi belli iki farklı genişlik kendiliğinden eşitlenmez.
 daraltması üst bitleri atar. İşaretli genişletme işareti korur.
 64 bitlik tamsayıdan doğrudan 8 veya 16 bite ve `kesirli64`ten
 `kesirli32`ye kayıplı dönüşüm E004 verir. `metin` için ayrıştırma gerekir.
+Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır. Sonuç hedefe
+sığmıyorsa hedefin en yakın sınırıdır; sayı olmayan değer (NaN) 0 verir.
+Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(300.7 olarak dtam8 olarak tam32);
+    yazdir_tam((-5.5) olarak dtam32 olarak tam32);
+    yazdir_tam(1.0e30 olarak tam32);
+    yazdir_tam((-5.5) olarak tam32);
+    ver 0;
+}
+```
+```cikti
+255
+0
+2147483647
+-5
+```
 
 <!-- kos cikis=0 -->
 ```kemgu
