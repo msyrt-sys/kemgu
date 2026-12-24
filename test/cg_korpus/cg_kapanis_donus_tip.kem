@@ -1,0 +1,108 @@
+// [D-1034] Kapanışın dönüş tipi iç bloktakiler dâhil İLK `ver`den: `|v: tam64| { eğer v > 3 { ver v; } ver 1; }` tam32 sanılıp
+// kırpılıyordu. Parametre `&Çeşit`, `&S`, `&G<T>` da tipini taşır.
+sabit B: tam64 = 8589934592;
+yapı S { a: tam64; b: tam64; }
+yapı G<X> { v: X; w: X; }
+çeşit C { A(tam64), Y }
+uygula S { işlev al(&kendin) -> tam64 { ver kendin.b; } işlev art(&değişken kendin) { kendin.b = kendin.b + 1; } }
+işlev t72() -> tam32 {
+    değişken f = |c: &C| { eşleş c { C::A(v) => { ver v; } C::Y => { ver 0; } } ver 1; };
+    değişken c: C = C::A(B + 3);
+    eğer f(&c) != B + 3 { ver 1; }
+    ver 42;
+}
+işlev t73() -> tam32 {
+    değişken f = |s: &S| s.al();
+    değişken x: S = S { a: 1, b: B + 3 };
+    eğer f(&x) != B + 3 { ver 1; }
+    ver 42;
+}
+işlev t74() -> tam32 {
+    değişken f = |s: &değişken S| { s.art(); };
+    değişken x: S = S { a: 1, b: B + 3 }; f(&değişken x);
+    eğer x.b != B + 4 { ver 1; }
+    ver 42;
+}
+işlev t75() -> tam32 {
+    değişken f = |g: &G<tam64>| g.w;
+    değişken x: G<tam64> = G { v: 1, w: B + 3 };
+    eğer f(&x) != B + 3 { ver 1; }
+    ver 42;
+}
+işlev t76() -> tam32 {
+    değişken f = |g: G<tam64>, e: Dizi<G<tam64>>| g.w + e[0].v;
+    değişken x: G<tam64> = G { v: 1, w: B + 3 };
+    eğer f(x, [x]) != B + 4 { ver 1; }
+    ver 42;
+}
+işlev t77() -> tam32 {
+    değişken c: C = C::A(B + 3);
+    değişken k: tam64 = B + 3;
+    değişken f = |c: &C| { eşleş c { C::A(v) => { ver v; } C::Y => { } } ver B; };
+    eğer f(&c) != B + 3 { ver 1; }
+    ver 42;
+}
+işlev t78() -> tam32 {
+    değişken c: C = C::A(B + 3);
+    değişken k: tam64 = B + 3;
+    değişken f = |v: tam64| { eğer v > 3 { ver v; } ver 1; };
+    eğer f(k) != B + 3 { ver 1; }
+    ver 42;
+}
+işlev t79() -> tam32 {
+    değişken k: tam64 = B + 3;
+    değişken f = |v: tam64| { eğer v > 3 { ver "a"; } ver "b"; };
+    eğer (f(k) == metin_birlestir("", "a")) == yanlış { ver 1; }
+    ver 42;
+}
+işlev t81k() -> tam32 {
+    değişken k: tam64 = B + 3;
+    değişken f = |v: tam64| { eğer v > 3 { ver S { a: 1, b: v }; } ver S { a: 1, b: 1 }; };
+    eğer f(k).b != B + 3 { ver 1; }
+    ver 42;
+}
+işlev t82k() -> tam32 {
+    değişken k: tam64 = B + 3;
+    değişken f = |v: tam64| { için e: [v] { eğer e > 3 { ver e; } } ver 1; };
+    eğer f(k) != B + 3 { ver 1; }
+    ver 42;
+}
+işlev t83k() -> tam32 {
+    değişken k: tam64 = B + 3;
+    değişken f = |v: dtam8| { eğer v > 3 { ver v; } ver 1; };
+    eğer f(200) olarak tam32 != 200 { ver 1; }
+    ver 42;
+}
+işlev t84k() -> tam32 {
+    değişken k: tam64 = B + 3;
+    değişken f = |v: tam64| { iken doğru { ver v; } };
+    eğer f(k) != B + 3 { ver 1; }
+    ver 42;
+}
+işlev t85k() -> tam32 {
+    değişken k: tam64 = 5;
+    değişken f = |v: tam64| { eğer v > 3 { ver -1; } ver 2; };
+    eğer f(k) != 0 - 1 { ver 1; }
+    ver 42;
+}
+işlev t86k() -> tam32 {
+    değişken k: tam64 = 5;
+    değişken f = |v: tam64| { eğer v > 3 { değişken g = || { ver "x"; }; ver 1; } ver 2; }; ver 41 + f(k);
+}
+işlev main() -> tam32 {
+    eğer t72() != 42 { ver 72; }
+    eğer t73() != 42 { ver 73; }
+    eğer t74() != 42 { ver 74; }
+    eğer t75() != 42 { ver 75; }
+    eğer t76() != 42 { ver 76; }
+    eğer t77() != 42 { ver 77; }
+    eğer t78() != 42 { ver 78; }
+    eğer t79() != 42 { ver 79; }
+    eğer t81k() != 42 { ver 81; }
+    eğer t82k() != 42 { ver 82; }
+    eğer t83k() != 42 { ver 83; }
+    eğer t84k() != 42 { ver 84; }
+    eğer t85k() != 42 { ver 85; }
+    eğer t86k() != 42 { ver 86; }
+    ver 142;
+}

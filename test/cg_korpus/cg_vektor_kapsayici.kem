@@ -1,0 +1,82 @@
+// [D-1035] `vektör` dizi elemanı, çeşit yükü, generic yapı alanı ve kapanış parametresi olabilir.
+yapı K3 { x: tam8; v: vektör<tam32, 4>; }
+çeşit C6 { A(vektör<kesirli32, 4>), B }
+işlev i7<T>(a: T) -> T { ver a; }
+yapı G9<T> { v: T; w: Dizi<T>; }
+yapı G10<T> { v: T; }
+yapı S12 { v: vektör<kesirli32, 4>; }
+işlev t1() -> tam32 {
+    değişken a: vektör<tam32, 4> = vektor_doldur(5);
+    değişken d: Dizi<vektör<tam32, 4>> = [a, a];
+    değişken b: vektör<tam32, 4> = d[1]; ver vektor_eleman(b, 1) + 37;
+}
+işlev t2() -> tam32 {
+    değişken a: vektör<tam32, 4> = vektor_doldur(5);
+    değişken d: Dizi<vektör<tam32, 4>> = []; dizi_ekle(d, a); dizi_ekle(d, a + a); d[0] = a + a + a;
+    değişken b: vektör<tam32, 4> = dizi_al(d, 0);
+    değişken c: vektör<tam32, 4> = d[1]; ver vektor_eleman(b, 3) + vektor_eleman(c, 0) + 17;
+}
+işlev t3() -> tam32 {
+    değişken k: K3 = K3 { x: 1, v: vektor_doldur(5) };
+    değişken d: Dizi<K3> = [k, k];
+    değişken e: K3 = d[1]; ver vektor_eleman(e.v, 1) + 37;
+}
+işlev t4() -> tam32 {
+    değişken s: seçimlik<vektör<tam32, 4>> = değer(vektor_doldur(5));
+    eşleş s { değer(v) => { ver vektor_eleman(v, 1) + 37; } hiç => { ver 1; } }
+}
+işlev t5() -> tam32 {
+    değişken f = |v: vektör<kesirli32, 4>| vektor_eleman(v, 1);
+    eğer f(vektor_doldur(2.0)) != 2.0 { ver 1; }
+    ver 42;
+}
+işlev t6() -> tam32 {
+    değişken c = C6::A(vektor_doldur(2.0));
+    eşleş c { C6::A(v) => { eğer vektor_eleman(v, 1) == 2.0 {
+    ver 42; } } C6::B => { ver 2; } } ver 1;
+}
+işlev t7() -> tam32 {
+    değişken a: vektör<tam32, 4> = vektor_doldur(5);
+    değişken b: vektör<tam32, 4> = i7(a); ver vektor_eleman(b, 1) + 37;
+}
+işlev t8() -> tam32 {
+    değişken a: vektör<tam32, 4> = vektor_doldur(5);
+    değişken d: Dizi<vektör<tam32, 4>> = [a, a + a, vektor_doldur(2)];
+    değişken n: tam32 = 0;
+    için e: d { n = n + vektor_eleman(e, 2); } dizi_yaz(d, 2, a);
+    değişken l = [a]; ver n + vektor_eleman(d[2], 0) + vektor_eleman(l[0], 0) + 15;
+}
+işlev t9() -> tam32 {
+    değişken g: G9<vektör<tam32, 4>> = G9 { v: vektor_doldur(5), w: [vektor_doldur(6)] }; ver vektor_eleman(g.v, 0) + vektor_eleman(g.w[0], 1) + 31;
+}
+işlev t10() -> tam32 {
+    değişken g: G10<vektör<kesirli32, 4>> = G10 { v: vektor_doldur(2.0) };
+    eğer vektor_eleman(g.v, 1) != 2.0 { ver 1; }
+    ver 42;
+}
+işlev t11() -> tam32 {
+    değişken g: sonuç<vektör<kesirli32, 4>, metin> = tamam(vektor_doldur(2.0));
+    eşleş g { tamam(v) => { eğer vektor_eleman(v, 1) == 2.0 {
+    ver 42; } } hata(e) => { ver 2; } } ver 1;
+}
+işlev t12() -> tam32 {
+    değişken g: S12 = S12 { v: vektor_doldur(2.0) }; g.v = vektor_doldur(3.0);
+    eğer vektor_eleman(g.v, 1) != 3.0 { ver 1; } değişken d: Dizi<vektör<kesirli32, 4>> = []; dizi_ekle(d, vektor_doldur(4.0)); d[0] = vektor_doldur(5.0);
+    eğer vektor_eleman(d[0], 1) != 5.0 { ver 2; }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t1() != 42 { ver 1; }
+    eğer t2() != 42 { ver 2; }
+    eğer t3() != 42 { ver 3; }
+    eğer t4() != 42 { ver 4; }
+    eğer t5() != 42 { ver 5; }
+    eğer t6() != 42 { ver 6; }
+    eğer t7() != 42 { ver 7; }
+    eğer t8() != 42 { ver 8; }
+    eğer t9() != 42 { ver 9; }
+    eğer t10() != 42 { ver 10; }
+    eğer t11() != 42 { ver 11; }
+    eğer t12() != 42 { ver 12; }
+    ver 142;
+}

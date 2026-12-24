@@ -1,0 +1,10 @@
+// [D-1034] E011/E012 modül içindeki `küresel`de sorulmuyordu: `k = uc(3)` sessizce 0 oluyordu.
+işlev uc(x: tam32) -> tam32 { ver x; }
+modül m {
+    küresel değişken k: tam32 = uc(3);
+    küresel değişken d: Dizi<tam32> = [1];
+    modül n { küresel değişken j: tam32 = 1 + 2; }
+    küresel değişken i: tam32 = 3;
+    küresel değişken b: mantıksal = doğru;
+}
+işlev main() -> tam32 { ver 42; }

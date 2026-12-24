@@ -1,0 +1,49 @@
+// [D-1034] Çağrıdan, alandan ve elemandan gelen `&Dizi<T>`: metin/işaretsiz/iç içe eleman bilgisi tipten.
+sabit B: tam64 = 8589934592;
+işlev gec<T>(d: &Dizi<T>) -> &Dizi<T> { ver d; }
+işlev gm(d: &Dizi<metin>) -> &Dizi<metin> { ver d; }
+işlev gb(d: &Dizi<dtam8>) -> &Dizi<dtam8> { ver d; }
+işlev gi(d: &Dizi<Dizi<tam64>>) -> &Dizi<Dizi<tam64>> { ver d; }
+işlev gt(d: &Dizi<tam64>) -> &Dizi<tam64> { ver d; }
+yapı T { m: &Dizi<metin>; b: &Dizi<dtam8>; i: &Dizi<Dizi<tam64>>; }
+işlev t51() -> tam32 {
+    değişken m: Dizi<metin> = ["a", "b"];
+    değişken n: tam32 = 0;
+    değişken k: metin = metin_birlestir("", "b");
+    için e: gm(&m) { eğer e == k { n = n + 1; } } eğer n != 1 { ver 1; } için e: *gm(&m) { eğer e == k { n = n + 1; } } eğer n != 2 { ver 2; } için e: gec(&m) { eğer e == k { n = n + 1; } } eğer n != 3 { ver 3; }
+    ver 42;
+}
+işlev t52() -> tam32 {
+    değişken m: Dizi<dtam8> = [200, 1];
+    değişken n: tam32 = 0;
+    için e: gb(&m) { n = n + e olarak tam32; } eğer n != 201 { ver 1; } için e: *gb(&m) { n = n + e olarak tam32; } eğer n != 402 { ver 2; } eğer gb(&m)[0] olarak tam32 != 200 { ver 3; } eğer dizi_al(gb(&m), 0) olarak tam32 != 200 { ver 4; } eğer (*gb(&m))[0] olarak tam32 != 200 { ver 5; }
+    ver 42;
+}
+işlev t53() -> tam32 {
+    değişken m: Dizi<Dizi<tam64>> = [[B + 1, B + 2]];
+    eğer gi(&m)[0][1] != B + 2 { ver 1; } eğer (*gi(&m))[0][1] != B + 2 { ver 2; } eğer dizi_al(dizi_al(gi(&m), 0), 1) != B + 2 { ver 3; } için u: gi(&m) { eğer u[1] != B + 2 { ver 4; } }
+    ver 42;
+}
+işlev t54k() -> tam32 {
+    değişken m: Dizi<tam64> = [B + 1];
+    eğer (*gt(&m))[0] != B + 1 { ver 1; } eğer dizi_al(*gt(&m), 0) != B + 1 { ver 2; } için e: *gt(&m) { eğer e != B + 1 { ver 3; } }
+    ver 42;
+}
+işlev t55k() -> tam32 {
+    değişken m: Dizi<metin> = ["a", "b"];
+    değişken b: Dizi<dtam8> = [200, 1];
+    değişken i: Dizi<Dizi<tam64>> = [[B + 1, B + 2]];
+    değişken t: T = T { m: &m, b: &b, i: &i };
+    değişken n: tam32 = 0;
+    değişken k: metin = metin_birlestir("", "b");
+    için e: t.m { eğer e == k { n = n + 1; } } eğer n != 1 { ver 1; } için e: t.b { n = n + e olarak tam32; } eğer n != 202 { ver 2; } eğer t.i[0][1] != B + 2 { ver 3; } eğer dizi_al(dizi_al(t.i, 0), 1) != B + 2 { ver 4; } eğer t.m[1] != k { ver 5; } eğer t.b[0] olarak tam32 != 200 { ver 6; }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t51() != 42 { ver 51; }
+    eğer t52() != 42 { ver 52; }
+    eğer t53() != 42 { ver 53; }
+    eğer t54k() != 42 { ver 54; }
+    eğer t55k() != 42 { ver 55; }
+    ver 142;
+}

@@ -1,0 +1,154 @@
+// [D-1034] Ham işaretçi indeksi tabanın tipinden tanınır: `k.p[1]`, `o(v)[1]`, `d[0][1]` ve kapanıştaki `v[1]` dizi başlığı sanılıyordu.
+yapı K3 { a: tam32; p: *tam64; }
+işlev o4(p: *tam64) -> *tam64 { ver p; }
+yapı K9 { a: tam32; p: *dtam8; }
+yapı K12 { a: tam32; p: *tam64; }
+işlev t1() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v: *tam64 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { v[0] = 1; v[1] = 8589934592;
+    değişken f = || v[1];
+    eğer f() != 8589934592 { s = 1; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t2() -> tam32 {
+    değişken a: tam64 = 8589934592;
+    değişken s: tam32 = 0;
+    güvensiz { değişken v: *tam64 = (&a) olarak *tam64;
+    değişken f = || *v;
+    eğer f() != 8589934592 { s = 1; } değişken g = |p: *tam64| p[0];
+    eğer g(v) != 8589934592 { s = 2; } }
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t3() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v: *tam64 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { v[0] = 1; v[1] = 8589934592; v[2] = 5;
+    değişken k: K3 = K3 { a: 1, p: v };
+    eğer k.p[1] != 8589934592 { s = 1; } k.p[2] = 8589934593;
+    eğer v[2] != 8589934593 { s = 2; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t4() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v: *tam64 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { v[0] = 1; v[1] = 8589934592; v[2] = 5;
+    eğer o4(v)[1] != 8589934592 { s = 1; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t5() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v: *tam64 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { v[0] = 1; v[1] = 8589934592; v[2] = 5;
+    değişken d: Dizi<*tam64> = [v];
+    eğer d[0][1] != 8589934592 { s = 1; } d[0][2] = 8589934593;
+    eğer v[2] != 8589934593 { s = 2; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t6() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v: *tam64 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { v[0] = 1; v[1] = 8589934592; v[2] = 5;
+    değişken w = v;
+    eğer w[1] != 8589934592 { s = 1; } w[2] = 8589934593;
+    eğer v[2] != 8589934593 { s = 2; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t7() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v: *tam64 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { v[0] = 1; v[1] = 8589934592; v[2] = 5;
+    değişken f = |p: *tam64, i: tam32| p[i];
+    eğer f(v, 1) != 8589934592 { s = 1; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t8() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v: *tam64 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { v[0] = 1; v[1] = 8589934592; v[2] = 5;
+    değişken f = || { v[2] = 8589934593; ver v[2]; };
+    eğer f() != 8589934593 { s = 1; }
+    eğer v[2] != 8589934593 { s = 2; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t9() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken b: *dtam8 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { b[0] = 200; b[1] = 3;
+    değişken k: K9 = K9 { a: 1, p: b };
+    eğer (k.p[0] olarak tam32) != 200 { s = 1; }
+    eğer ((k.p[0] + 0) olarak tam64) != 200 { s = 2; } k.p[1] = 201;
+    eğer (b[1] olarak tam32) != 201 { s = 3; } değişken t = k.p[0];
+    eğer (t olarak tam32) != 200 { s = 4; }
+    eğer k.p[0] < 100 { s = 5; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t10() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken b: *dtam8 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { b[0] = 200; b[1] = 3;
+    değişken f = || b[0];
+    eğer (f() olarak tam32) != 200 { s = 1; } değişken c = b;
+    eğer (c[0] olarak tam32) != 200 { s = 2; } değişken n: tam32 = 250; b[1] = n olarak dtam8;
+    eğer (b[1] olarak tam32) != 250 { s = 3; } değişken g = |q: *dtam8| q[1];
+    eğer (g(b) olarak tam32) != 250 { s = 4; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t11() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v: *tam64 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { v[0] = 1; v[1] = 8589934592; v[2] = 5;
+    değişken t = v[1] + 1;
+    eğer t != 8589934593 { s = 1; } değişken l = [v[1]];
+    eğer l[0] != 8589934592 { s = 2; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev t12() -> tam32 {
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    değişken v: *tam64 = bölge_al(y, 4);
+    değişken s: tam32 = 0;
+    güvensiz { v[0] = 1; v[1] = 8589934592; v[2] = 5;
+    değişken k: K12 = K12 { a: 1, p: v };
+    değişken r = &k;
+    eğer r.p[1] != 8589934592 { s = 1; }
+    eğer *k.p != 1 { s = 2; } *k.p = 8589934599;
+    eğer v[0] != 8589934599 { s = 3; } } geri_al(y);
+    eğer s != 0 { ver s; }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t1() != 42 { ver 1; }
+    eğer t2() != 42 { ver 2; }
+    eğer t3() != 42 { ver 3; }
+    eğer t4() != 42 { ver 4; }
+    eğer t5() != 42 { ver 5; }
+    eğer t6() != 42 { ver 6; }
+    eğer t7() != 42 { ver 7; }
+    eğer t8() != 42 { ver 8; }
+    eğer t9() != 42 { ver 9; }
+    eğer t10() != 42 { ver 10; }
+    eğer t11() != 42 { ver 11; }
+    eğer t12() != 42 { ver 12; }
+    ver 142;
+}

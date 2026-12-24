@@ -1,0 +1,61 @@
+// [D-1035] Dönüşü çıkarılamayan kapanışın argümanı, modüldeki kapanışın gövdesi ve generic işlevdeki kapanış.
+// Önceden: `|| a()` modülde üst düzey `a`yı çağırıyordu (sessiz), generic işlevdeki kapanış hiç yayılmıyordu.
+küresel değişken s2: tam64 = 0;
+küresel değişken s3: tam64 = 0;
+çeşit C4 { A(tam64), B }
+işlev o4(c: &C4) -> C4 { ver *c; }
+işlev g5<T>(a: T) -> T { değişken f = |x: T| x; ver f(a); }
+yapı N6 { x: tam64; }
+uygula N6 { işlev iki(&kendin) -> tam64 { ver kendin.x * 2; } işlev b(&kendin) -> tam64 { değişken f = |y: tam64| kendin.x + y + kendin.iki(); ver f(1); } }
+işlev k8(n: tam64) -> işlev(tam64) -> tam64 { ver |x: tam64| x + 1; }
+işlev t1() -> tam32 {
+    değişken f = |x: Dizi<tam64>, y: kesirli32| dizi_boyut(x) + (x[1] olarak tam32) * dizi_boyut([1]);
+    eğer f([1, 7], 1.5) != 9 { ver 1; }
+    ver 42;
+}
+işlev t2() -> tam32 {
+    değişken f = |x: tam64, m: metin| metin_uzunluk(m) + (x % 10) olarak tam32;
+    değişken n = f(0 - 5, "abc"); ver n + 44;
+}
+işlev t3() -> tam32 {
+    değişken l = [|x: tam64| dizi_boyut([x, x])]; ver l[0](0 - 6) + 40;
+}
+işlev t4() -> tam32 {
+    değişken d: C4 = C4::A(8589934592);
+    eşleş o4(&d) { C4::A(v) => { eğer v == 8589934592 {
+    ver 42; } } C4::B => { ver 1; } } ver 2;
+}
+işlev t5() -> tam32 {
+    eğer g5(8589934592) != 8589934592 { ver 1; } ver g5(42);
+}
+işlev t6() -> tam32 {
+    değişken n: N6 = N6 { x: 8589934592 };
+    eğer n.b() != 25769803777 { ver 1; }
+    ver 42;
+}
+işlev t7() -> tam32 {
+    değişken xs: Dizi<işlev(tam64) -> tam64> = [|x: tam64| x + 1];
+    eğer dizi_al(xs, 0)(8589934592) != 8589934593 { ver 1; }
+    ver 42;
+}
+işlev t8() -> tam32 {
+    eğer k8(3)(8589934592) != 8589934593 { ver 1; }
+    ver 42;
+}
+işlev t9() -> tam32 {
+    değişken xs: Dizi<işlev(tam32) -> mantıksal> = [|x: tam32| x > 3, |x: tam32| x < 3];
+    eğer dizi_al(xs, 0)(5) ve dizi_al(xs, 1)(1) { eğer xs[0](1) { ver 1; }
+    ver 42; } ver 2;
+}
+işlev main() -> tam32 {
+    eğer t1() != 42 { ver 1; }
+    eğer t2() != 42 { ver 2; }
+    eğer t3() != 42 { ver 3; }
+    eğer t4() != 42 { ver 4; }
+    eğer t5() != 42 { ver 5; }
+    eğer t6() != 42 { ver 6; }
+    eğer t7() != 42 { ver 7; }
+    eğer t8() != 42 { ver 8; }
+    eğer t9() != 42 { ver 9; }
+    ver 142;
+}
