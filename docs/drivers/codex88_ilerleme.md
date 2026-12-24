@@ -61,3 +61,15 @@ Bu nedenle used.idx döngüleri ait oldukları işlevlerde kaldı. RX için
 son sınır 1 µs. Dokuz bekleme için ham IR, O2 ve objdump geçti. ARM OS
 kapısı bu düzenle de geçti. Sabitlemesiz _dalga39-psk-qemu x86 ve ARM
 geçti.
+
+## D · ESP
+
+b53ff038 tabanında seçici tam takım önerdi. Paralel ek gereği
+`dalga46-acilis-olcum` ve `dalga46-esp-gunluk` ile sınadım.
+Yedişer eş çiftte açılış etkisi %8,162 / %5,661 / %10,123.
+Son günlük yazısının etkisi %1,378 / %0,830 / %0,979.
+%5 sınırı korundu, üç ölçümün üçü de kırmızı. Son sürümde EFI
+devrinden isteme 616,719 → 1029,349 ms. Tanı kapalıyken beş
+aşamanın tamamı sıfır. Açıkken yazma 143 → 87, FLUSH 55 → 50.
+Ara sürümde ESP günlüğü, rotasyon, hata, işaretsiz ve salt okunur
+denemeleri geçti.

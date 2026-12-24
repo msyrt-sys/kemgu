@@ -84,3 +84,36 @@ KUR YETKI IADE ile durdu ve kâhin yine düştü.
 - x86 kâhini kem_uart_bayt içinde outb ve inb bekliyor. Bu ikili
   kem_uart_ham_yaz'a atlıyor. llvm-objdump ile yardımcının içinde iki
   komut da görüldü. Kök Makefile ve UART değiştirilmedi.
+
+## D · C84-002
+
+Yalnız ölçüm imajı TSC okuyor. GUNLUK.TXT açma, eski kaydı okuma ve
+önceki kapanışı değerlendirme ilk sütunda. Günlük metnini üretme ve
+kayıt birleştirme ikinci sütunda. FAT planının tüm sektör istekleri
+üçüncü sütunda. Yazma ve FLUSH sütunları tanı yolundaki ham çağrıları
+ölçüyor. Bunlar tek tek medyanlar, toplam açılış süresini vermez.
+Örneğin cihaz taraması ve /ev/donanim.txt kopyası bu aralıkların dışında.
+
+| Yedi çift, tanı açık | Açma ms | Biriktirme ms | FAT ms | Yazma ms | FLUSH ms | Yazma sayısı | FLUSH sayısı |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Önce | 21,564 | 3,963 | 52,421 | 101,513 | 106,971 | 143 | 55 |
+| Bitişik sektörler | 24,429 | 4,855 | 62,885 | 68,522 | 123,489 | 87 | 55 |
+| Ortak kalıcılık noktası | 22,855 | 4,395 | 72,048 | 78,423 | 103,965 | 87 | 50 |
+
+Her açılışta ara sürücü kayıtları, donanım raporu ve son aşama ayrı
+kalıyor. Başlatma sırasında güç kesilirse SURUCU_BEKLENIYOR kaydı
+bir sonraki güvenli kip kararını belirliyor. Birleştirme yalnız aynı
+aşamada aynı türde bitişik sektörlerde, en çok 64 KiB. Yeni dosya
+zincirine henüz hiçbir dizin başvurmuyor. Bu nedenle yeni veri ve
+günlük gövdesi ilk ortak FLUSH ile kalıcı olabiliyor.
+
+Kirli BPB ve yedek kopya işlemden önce, yeniden oynatılabilir başlık
+gövde kalıcı olduktan sonra yazılmalı. FAT kopyaları, dizin ve eski
+zincirin serbest bırakılması aşama sırasını koruyor. Günlüğü boşaltma
+meta verinin kalıcı olmasını, temiz durum ise işlemin tamamlanmasını
+bekliyor. Bu sınırları silmek kesinti anında yarım bir zinciri
+yayımlayabilir veya tamamlanmamış işlemi temiz gösterebilir.
+
+Son ölçümde son yazı etkisi %0,979. Ortak EFI öncesi 4688,834 ms ile
+eş çift etkisi %10,123. Ham eş çift farkı %1,183. Farklı koşulardaki
+oynaklık nedeniyle %5 kabulü sağlanmış sayılmadı.

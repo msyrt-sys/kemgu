@@ -1195,13 +1195,43 @@ işlev kd_yaz_adimlari(a: &değişken BlokDonanim,k: &değişken KabukBag,p: Diz
     değişken asama: tam32 = 0;
     iken asama < 4 {
         değişken yazildi: mantıksal = yanlış;
-        için s: p {
+        değişken i: tam32=0;
+        iken i<dizi_boyut(p) {
+            değişken s: FatDegisiklik=dizi_al(p,i);
+            i=i+1;
             eğer s.asama == asama ve ((s.yeni_veri ve veri) veya (değil s.yeni_veri ve meta)) {
-                eşleş kd_tani_koy(a,k.bolum.bas+s.lba,s.veri,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
+                // Sadece tanı yolunda, aynı aşamada ve birbirini izleyen
+                // sektörler. İlk boşlukta veya 64 KiB DMA sınırında dur.
+                değişken b: Dizi<dtam8> = s.veri;
+                eğer tani {
+                    değişken adet: tam32=1;
+                    eğer dizi_boyut(b)!=512 { ver hata("ESP sektor boyu"); }
+                    değişken bitisik: mantıksal=doğru;
+                    iken bitisik ve i<dizi_boyut(p) ve adet<128 {
+                        değişken t: FatDegisiklik=dizi_al(p,i);
+                        bitisik=t.asama==asama ve t.yeni_veri==s.yeni_veri ve t.lba==s.lba+(adet olarak tam64);
+                        eğer bitisik { i=i+1; adet=adet+1; }
+                    }
+                    eğer adet>1 {
+                        b=dizi_olustur(adet*512);
+                        değişken j: tam32=i-adet;
+                        iken j<i {
+                            değişken parca: FatDegisiklik=dizi_al(p,j);
+                            eğer dizi_boyut(parca.veri)!=512 { ver hata("ESP sektor boyu"); }
+                            için c: parca.veri { dizi_ekle(b,c); }
+                            j=j+1;
+                        }
+                        eğer dizi_boyut(b)!=adet*512 { ver hata("ESP aktarim boyu"); }
+                    }
+                }
+                eşleş kd_tani_koy(a,k.bolum.bas+s.lba,b,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
                 yazildi=doğru;
             }
         }
-        eğer yazildi {
+        // Yalnız günlüklü tanıdaki yeni veri (aşama 0) eski dizinden
+        // erişilemez. Hemen sonraki günlük gövdesiyle aynı FLUSH'a katılır.
+        // Etkin başlık bu FLUSH başarılı olmadan yayımlanamaz.
+        eğer yazildi ve değil (tani ve veri ve değil meta ve asama==0) {
             eşleş kd_tani_flush(a,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
         }
         asama=asama+1;
@@ -1212,17 +1242,31 @@ işlev kd_gunluk_hazirla(a: &değişken BlokDonanim,k: &değişken KabukBag,p: D
     değişken h: Dizi<dtam8> = fat_gunluk_baslik(k.kayit.bolum.seri,FAT_GUNLUK_ETKIN,adet);
     değişken asama: tam32 = 0;
     değişken i: tam32 = 0;
+    // Günlüğün veri sektörleri bitişik. Başlık kendi FLUSH sınırında kalır.
+    değişken kayitlar: Dizi<dtam8> = [];
+    eğer tani { kayitlar=dizi_olustur(adet*512); }
     iken asama<4 {
         için s: p {
             eğer s.asama==asama ve değil s.yeni_veri {
                 fat_gunluk_kayit(h,i,s.lba,s.veri);
-                eşleş kd_tani_koy(a,k.bolum.bas+FAT_GUNLUK_BAS+1+(i olarak tam64),s.veri,tani) {
-                    hata(e) => { ver hata(e); } tamam(v) => { }
+                eğer tani {
+                    eğer dizi_boyut(s.veri)!=512 { ver hata("ESP gunluk sektor boyu"); }
+                    için c: s.veri { dizi_ekle(kayitlar,c); }
+                } değilse {
+                    eşleş kd_tani_koy(a,k.bolum.bas+FAT_GUNLUK_BAS+1+(i olarak tam64),s.veri,yanlış) {
+                        hata(e) => { ver hata(e); } tamam(v) => { }
+                    }
                 }
                 i=i+1;
             }
         }
         asama=asama+1;
+    }
+    eğer tani {
+        eğer i!=adet veya dizi_boyut(kayitlar)!=adet*512 { ver hata("ESP gunluk boyu"); }
+        eşleş kd_tani_koy(a,k.bolum.bas+FAT_GUNLUK_BAS+1,kayitlar,doğru) {
+            hata(e)=>{ver hata(e);} tamam(v)=>{}
+        }
     }
     // Önce yeniden yürütülecek sektörler, sonra geçerli başlık diske ulaşır.
     eşleş kd_tani_flush(a,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }
