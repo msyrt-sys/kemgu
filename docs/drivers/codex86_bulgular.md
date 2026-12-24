@@ -34,3 +34,32 @@ Taban ve değişiklik sonrası aynı hata. Entegrasyon sırasında Dalga 84 sonu
 Açık yerel yapı kopyalarıyla üçüncü derlemede de karma farklıydı
 (`e66ae472201153dc242264170fd14c02a4e278227c42b4ecff7e235417af1162`).
 Bu deneme geri alındı. Doğrudan değişken alan referansı korundu.
+
+## Ürün ve ölçüm
+
+- H5 sırasında sıfır baytlık PNG için BMP hatası alındı. CSV boş tabloyu
+  başarılı sayıyordu. Boş veya kesik UTF-8 metin görüntüleyicide tuş bekleme
+  yoluna girebiliyordu. Artık bu yollar hatayla dönüyor. Düzeltme
+  görüntüleyiciye özgü, metin düzenleyicide boş belgeye izin veriliyor.
+- Kayıt denetiminin Dalga 84 sürümü runtime/kem_ag_arm.kem yolunu reddetti.
+  Görev 86 için ayrı yol listesi ve içerik karması denetimi eklendi. Dalga 84
+  ayrı çalışırken önceki listesi aynen geçerli. Yasak 16 yol ayrı ayrı denendi.
+- A aşamasında gözlenen x86 UART denetimi Dalga 84 birleşiminde de değişmedi.
+  Makefile'da kapı zayıflatılmadı. Yardımcıya gerçek denetim akışını ve
+  yardımcının içindeki iki port işlemini birlikte doğrulamak gerekir.
+- H4'te ölçülen sınırlı geçici büyüme dışında turla orantılı birikim
+  görülmedi. H5'te panik görülmedi. C86-001 dışında yeni bir derleyici
+  veya çalışma zamanı kusuru saptanmadı.
+
+## 1.0 sonrası
+
+Kapsam dışı fikir uygulanmadı. Birden çok fiziksel ekran ve kullanıcılar
+arasında pencere taşıma bu dalganın konusu değil.
+
+## Önerilen LOOP metni
+
+Dalga 86 — H3 imza taraması 1.019 dosyada sıfır, 74 kullanıcı ELF'i eşit.
+UEFI alan referansları için C86-001 açık. H6 RAMFB altı uygulama, kilit,
+ad araması ve bozuk PNG sonrası geçerli resim. H4 x86_64 TCG aynı konukta
+6 pencere ve 17 kabuk uygulaması, 3→12 tur net fark sıfır. H5 /ev 14 biçim
+ve 56 bozuk örnek. Geniş takım ve tam takım entegrasyona bırakıldı.

@@ -113,3 +113,27 @@ Kayıt ayarları CFG ve KEMOT41 oturum DAT yedeğini kapsar.
   gereği başlatılmadı. İmza taraması sıfır, kapı kayıt denetimi 289 kök kapı.
 - Kök H5 kapısı 49 sn geçti. Tüm kapanışlarda net çekirdek 1.590.240,
   kalıcı 1.211.184 bayt, boş sayfa 112.899, FD 0.
+
+## E · Teslim
+
+- `git fetch origin` ve `git merge origin/main` (6c3583d0, zaten güncel).
+  Dalga 84 #537 açık olduğu için `git merge origin/codex/dalga84` (1abd49e8).
+  Makefile çakışmasında iki dalın satırları korundu. 84'e göre yalnız 86
+  include satırı eklendi. Seçici haritasındaki eski şemsiye yerine
+  dalga43_masaustu.py ile aynı iki kök hedef kaydedildi.
+- `make uretilenler_yenile` bir kez, iki tablo ayrı commit ddbfda4d.
+  `make -j2 calistir_kapi_kayit calistir_uretilenler calistir_kapi_secici calistir_chatgpt_kopru`
+  99 sn geçti. Kayıt 819 farklı kapı ve 103 gerekçeli istisna, 60 türev
+  güncel, köprü kart ve 319 test. `make -j1 -f Makefile -f tests/drivers/Makefile.drivers lint`
+  geçti. `git diff --check origin/main` temiz. 156 yol, görev 86 kapsamı
+  dışında yol yok. İki görev dosyasının içeriği korundu.
+- A karşılaştırması yalnız imza değişikliklerini ölçer. B ve D'de bilinçli
+  ürün değişiklikleri yapıldığı için teslim ikilileri A tabanıyla eşit sayılmaz.
+
+- Birleşimden sonra H4 kısa kapısı tekrar geçti, 75 sn. 94.109 → 90.515 → 94.109 boş sayfa.
+
+## Son tam takım
+
+24.12 paralel koşum eki uyarınca çalıştırılmadı. Entegrasyonda Claude
+koşacak. Bu dalda test_tumu, test_surucu_genis ve test_dayaniklilik sonuçları
+yok. Seçici genişlemeleri yukarıda ayrı ayrı kaydedildi.
