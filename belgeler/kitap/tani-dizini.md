@@ -53,6 +53,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | L010 | <code>karakter literalinde birden fazla karakter</code> | — |
 | L011 | <code>gecersiz raw metin baslangici</code> | — |
 | L012 | <code>kapatilmamis blok yorum</code> | — |
+| LC001 | <code>lineer deger tuketen kapanis yalniz bir kez calisabilecek yerde kullanilabilir</code> | — |
 | LR002 | <code>dizi elemani lineer tipte olamaz (lineer deger dizi uzerinden iki kez tuketilebilirdi)</code><br><code>dizi elemani tekkez tipinde olamaz (V1: dizi lineer eleman iceremez)</code><br><code>lineer alan yalniz bir BAGLAMA uzerinden tasinabilir (gecici deger veya 32+ alanli yapi desteklenmiyor)</code><br><code>yapi alani lineer tipte olamaz (lineer alan icin &#96;yapi tekkez&#96; kullanin)</code> | — |
 | M001 | <code>esles exhaustive degil — eksik varyant(lar): [%s]</code><br><code>esles exhaustive degil — eksik: […]</code> | [02-akis](02-akis.md) |
 | M002 | <code>cesit varyanti bulunamadi</code> | — |

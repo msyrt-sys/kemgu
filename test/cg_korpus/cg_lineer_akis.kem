@@ -1,0 +1,72 @@
+// [D-1027] LİNEER AKIŞ, iyi yarı: her yol tam bir kez tüketir; tanı beklenmez, çıkış 42.
+// `eğer h { imha(b); ver .. } imha(b)` ve `imha(b); b = yeni` önceden YANLIŞ reddediliyordu (L005/L002).
+yapı tekkez LY { b: tekkez<tam32>; n: tam32; }
+yapı tekkez Dis { y: LY; n: tam32; }
+çeşit CK { Bos, Veri(tekkez<tam32>) }
+işlev yb(n: tam32) -> tekkez<tam32> { ver tekkez_olustur(n); }
+işlev ye(b: tekkez<tam32>) -> tam32 { ver kullan(b); }
+işlev yo(k: tam32) -> seçimlik<tekkez<tam32>> { eğer k == 1 { ver hiç; } ver değer(tekkez_olustur(k)); }
+işlev ac(o: seçimlik<tekkez<tam32>>) -> tam32 { eşleş o { değer(z) => { ver kullan(z); } hiç => { ver 0; } } }
+işlev tek(f: tekkez<işlev() -> tam32>) -> tam32 { ver f(); }
+uygula LY {
+    işlev oku(&kendin) -> tam32 { ver kendin.n; }
+    işlev kapat(kendin) -> tam32 { değişken t = ye(kendin.b); imha(kendin); ver t; }
+    işlev cagir(&kendin, f: tekkez<işlev() -> tam32>) -> tam32 { ver f() + kendin.n; }
+    işlev ek(&kendin, b: tekkez<tam32>) -> tam32 { ver kendin.n + kullan(b); }
+}
+işlev erken(k: tam32) -> tam32 { değişken b = yb(k); eğer k == 1 { imha(b); ver 1; } ver kullan(b); }
+işlev kollar(k: tam32) -> tam32 {
+    değişken b = yb(k);
+    eşleş k { 1 => { imha(b); ver 10; } 2 => { ver ye(b); } _ => { } }
+    ver ye(b) + 1;
+}
+işlev dongu(k: tam32) -> tam32 {
+    değişken b = yb(0);
+    değişken i = 0;
+    iken i < k { değişken e = kullan(b); b = yb(e + i); i = i + 1; }
+    ver kullan(b);
+}
+işlev sonsuz(k: tam32) -> tam32 { değişken b = yb(k); değişken i = 0; iken doğru { i = i + 1; eğer i == 3 { ver kullan(b) + i; } } }
+işlev dongu_ver(k: tam32) -> tam32 { değişken b = yb(k); iken k > 0 { ver kullan(b); } imha(b); ver 0; }
+işlev olu_ikinci(k: tam32) -> tam32 { değişken b = yb(k); eğer k > 0 { } değilse { imha(b); ver 5; } ver kullan(b); }
+işlev iki_dolum(k: tam32) -> tam32 { değişken b = yb(k); imha(b); eğer k > 0 { b = yb(1); } değilse { b = yb(2); } ver kullan(b); }
+işlev artik(k: tam32) -> tam32 { eşleş yo(k) { değer(z) => { ver kullan(z); } _ => { ver 0; } } }
+işlev kosulda(k: tam32) -> tam32 { değişken b = yb(k); eğer (ye(b) == 5) ve (k > 0) { ver 1; } ver 0; }
+işlev golge() -> tam32 { değişken b = yb(1); değişken t = 0; { değişken b = yb(2); t = kullan(b); } ver t + kullan(b); }
+işlev yakala(k: tam32) -> tam32 { değişken b = yb(k); değişken f = || { eğer k == 1 { ver ye(b); } ver kullan(b) + 1; }; ver f(); }
+işlev cesit(k: tam32) -> tam32 {
+    değişken c = CK::Bos;
+    eğer k == 1 { eşleş c { CK::Veri(t) => { imha(t); } _ => { } } c = CK::Veri(yb(4)); }
+    eşleş c { CK::Veri(t) => { ver kullan(t); } _ => { ver 0; } }
+}
+işlev main() -> tam32 {
+    değişken t = erken(1) + erken(3);                 // 4
+    t = t + kollar(1) + kollar(2) + kollar(3);        // 10 + 2 + 4 = 16 -> 20
+    t = t + dongu(3) + sonsuz(1);                     // 3 + 4 -> 27
+    t = t + kosulda(5) + golge();                     // 1 + 3 -> 31
+    t = t + yakala(1) + ac(yo(1)) + ac(yo(2));        // 1 + 0 + 2 -> 34
+    t = t + cesit(1) + cesit(0);                      // 4 -> 38
+    değişken y = LY { b: yb(1), n: 1 };
+    t = t + y.oku() + y.oku() - 2;                    // 38
+    t = t + y.ek(yb(0)) - 1;                          // 38
+    t = t + ye(y.b);                                  // 39
+    y.b = yb(2);
+    t = t + y.kapat();                                // 41
+    değişken d = Dis { y: LY { b: yb(1), n: 0 }, n: 0 };
+    t = t + d.y.n + d.y.n;
+    değişken q = d.y;
+    imha(d);
+    t = t + ye(q.b);                                  // 42
+    imha(q);
+    değişken b = yb(0);
+    t = t + tek(|| kullan(b));
+    t = t + dongu_ver(3) + dongu_ver(0) - 3;
+    t = t + olu_ikinci(0) + olu_ikinci(2) - 7;
+    t = t + iki_dolum(1) + iki_dolum(0) - 3;
+    t = t + artik(1) + artik(2) - 2;
+    değişken c = yb(3);
+    değişken w = LY { b: yb(1), n: 1 };
+    t = t + w.cagir(|| kullan(c)) - 4;
+    imha(w);
+    ver t;
+}

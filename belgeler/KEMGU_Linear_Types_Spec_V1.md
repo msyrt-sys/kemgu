@@ -141,6 +141,18 @@ eğer p { kullan(t); } değilse { imha(t); }   // OK — iki dal tüketir
 eğer p { kullan(t); }                         // HATA — değilse'de tüketim yok
 ```
 
+> **Yola duyarlı birleşme (D-1027).** Kural, birleşme noktasına ULAŞAN dallara sorulur. `ver` ile biten dal
+> birleşmeye girmez; onun yükümlülüğü o çıkışta sorulur (canlı bağlama → L001).
+> ```
+> eğer p { imha(t); ver 1; }  imha(t);          // OK
+> eğer p { ver 1; }           imha(t);          // HATA L001 — `ver 1` yolunda t sızar
+> eğer p ve (al(t) == 1) { }                    // HATA L005 — sağ taraf koşullu çalışır
+> t = yeni();                                   // t canlıyken HATA L001; tüketildikten sonra OK (yeniden dolar)
+> eşleş o { değer(_) => { } hiç => { } }        // HATA L001 — `_` lineer yükü düşürür
+> ```
+> Aynı kural kısmi taşımaya, döngü gövdesine ve kapanış gövdesine de uygulanır. Desenle bağlanan yük, sarılı
+> (`seçimlik`/`sonuç`) parametre ve lineer yük taşıyan `çeşit` de lineerdir. Yetkide kod CP005'tir.
+
 ---
 
 ## B.4 — Producer Intrinsic
@@ -213,6 +225,11 @@ değişken s: tekkez<Sahip> = tekkez_olustur(Sahip { x: tekkez_olustur(1) });   
 > yalnız `imha` edilebilir. Geçici değer / 32+ alan → muhafazakâr red.
 > **Durum (D-314):** C + self-host (driver + referans checker) — TAM PARİTE.
 
+> **Tip parametresi (D-1027):** tip parametresi lineer tip ALAMAZ (`kimlik::<tekkez<T>>`, `K<tekkez<T>>`,
+> çıkarsanan argüman da) → LR002. Generic gövde `x: T`yi kopyalayabilir ya da düşürebilir; gövdede `T` lineer
+> sayılmadığı için hiçbir kural sorulmaz. `seçimlik`/`sonuç`/`görev` kurucuları muaftır. Başvurudan
+> (`y: &K`, `&kendin`) lineer alan taşımak ve lineer değeri `*p`ye yazmak da LR002'dir.
+
 ### LR-3 — Bölge Kapanışında Sızıntısızlık
 Bir bölge serbest bırakılmadan önce o bölgedeki tüm `tekkez<T>` bağlamaları
 **tüketilmiş** olmalıdır. Tüketilmemiş bağlama = LR001
@@ -242,6 +259,10 @@ değişken sonuç = c();             // OK — c tüketildi
 değişken sonuç2 = c();            // HATA L002 — c tekrar çağrıldı
 ```
 
+> **Uygulama (D-1027):** lineer değeri TÜKETEN kapanış yalnız tek kez çalışacağı bilinen yerde yazılabilir:
+> doğrudan bağlama (`değişken c = || kullan(k)`), `görev_başlat`, `tekkez<işlev(..)>` parametresi. Düz `işlev(..)`
+> tipine, alana, diziye ya da `seçimlik`e konursa LC001.
+
 ### LC-3 (Çağrı = Tüketim)
 Bir `tekkez<işlev(...)>` değerine çağrı uygulamak otomatik `kullan` semantiğine
 sahiptir; ek `kullan(c)` yazmaya gerek yok.
@@ -270,9 +291,10 @@ Test dağılımı (`test/test_linear.c`):
 | L002 | LINEAR_DOUBLE_USE — tekkez bağlama iki kez tüketildi (move sonrası erişim) |
 | L003 | LINEAR_COPY_ATTEMPT — tekkez kopyalanmaya çalışıldı |
 | L004 | LINEAR_REFERENCE_ATTEMPT — tekkez'e referans alındı |
-| L005 | LINEAR_COND_INCONSISTENT — koşullu dallar tutarsız tüketim |
+| L005 | LINEAR_COND_INCONSISTENT — koşullu dallar, döngü ya da `ve`/`veya` sağı tutarsız tüketir |
+| L007 | `kullan` lineer olmayan, ödünç ya da `yapı tekkez` değere uygulandı |
 | LR001 | LINEAR_LEAK_ON_REGION_CLOSE — bölge kapanırken tüketilmemiş |
-| LR002 | LINEAR_REGION_EMBED — tekkez bölge yapısına gömüldü |
+| LR002 | LINEAR_REGION_EMBED — lineer değer sıradan yapıya, diziye, tip parametresine ya da başvuru arkasına konuldu |
 | LC001 | LINEAR_CLOSURE_NOT_LINEAR — linear yakalayan closure linear işaretlenmemiş |
 
 ---

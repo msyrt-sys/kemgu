@@ -1,45 +1,45 @@
 # bölüm<TAB>ad<TAB>tanı kodları; ACIK = bilinen açık (tools/derleme/garanti.py --yenile)
-ihlal	L iki generic	L001
-ihlal	L generic sizinti	L001
-ihlal	L generic kutu	L001
-ihlal	L kutu literal	ACIK
+ihlal	L iki generic	L001,LR002
+ihlal	L generic sizinti	L001,LR002
+ihlal	L generic kutu	L001,LR002
+ihlal	L kutu literal	LR002
 ihlal	L secimlik sizinti	L001
 ihlal	L secimlik iki	L002
-ihlal	L secimlik _	ACIK
-ihlal	L secimlik desen birak	ACIK
-ihlal	L cesit	L001
-ihlal	L cesit _	L001
+ihlal	L secimlik _	L001
+ihlal	L secimlik desen birak	L001
+ihlal	L cesit	LR002
+ihlal	L cesit _	LR002
 ihlal	L dizi	L001,LR002
 ihlal	L dizi literal	L001,LR002
 ihlal	L dizi dizi	LR002
-ihlal	L dizi secimlik	ACIK
+ihlal	L dizi secimlik	LR002
 ihlal	L kapanis yakala	L002
 ihlal	L kapanis+dis	L002
 ihlal	L kapanis hic cagrilmaz	L001
-ihlal	L kapanis param	ACIK
+ihlal	L kapanis param	L001
 ihlal	L iken	L005
 ihlal	L icin	L005
-ihlal	L erken ver	ACIK
+ihlal	L erken ver	L001
 ihlal	L tek dal	L005
 ihlal	L eslesme dal	L005
-ihlal	L ustune yaz	ACIK
+ihlal	L ustune yaz	L001
 ihlal	L golge	L001
 ihlal	L deyim	L001
-ihlal	L kisa devre	ACIK
-ihlal	L kisa devre veya	ACIK
+ihlal	L kisa devre	L005
+ihlal	L kisa devre veya	L005
 ihlal	L yapi iki	L001,L002
 ihlal	L yapi sizinti	L001
 ihlal	L yapi kopya	L001,L002
 ihlal	L ref	L004
-ihlal	L uygula1 iki	ACIK
-ihlal	L turbofish iki	ACIK
-ihlal	L generic govde birak	L001
-ihlal	L generic govde cift	L001
-ihlal	L generic kopya	L001
+ihlal	L uygula1 iki	LR002
+ihlal	L turbofish iki	LR002
+ihlal	L generic govde birak	L001,LR002
+ihlal	L generic govde cift	L001,LR002
+ihlal	L generic kopya	L001,LR002
 ihlal	L sonuc iki	L002
 ihlal	L param birak	L001
-ihlal	L param secimlik birak	ACIK
-ihlal	L param sonuc birak	ACIK
+ihlal	L param secimlik birak	L001
+ihlal	L param sonuc birak	L001
 ihlal	L metot	L001
 ihlal	G dogrudan	G006
 ihlal	G yerelle	G006
@@ -110,14 +110,14 @@ ihlal	C sekil icin	CT001
 ihlal	C metin	CT003
 ihlal	Y iki	CP005
 ihlal	Y sonra	CP005
-ihlal	Y generic iki	CP004
-ihlal	Y kutu	ACIK
+ihlal	Y generic iki	CP004,LR002
+ihlal	Y kutu	LR002
 ihlal	Y secimlik	L001
 ihlal	Y dal	L005
 ihlal	Y kapanis	L002
-ihlal	Y tur	ACIK
+ihlal	Y tur	BL002
 ihlal	Y tur karisik	T001
-ihlal	Y dizi	CP005
+ihlal	Y dizi	CP005,LR002
 ihlal	U deref kapanis	G001
 ihlal	U indis	G001
 ihlal	U indis yaz	G001

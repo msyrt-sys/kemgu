@@ -120,7 +120,7 @@ def ilgili(kod):
     if onek == "L":
         return "SOZ-003" if n >= 9 else "BEL-002"
     return {"AS": "BEL-004", "BL": "BEL-003", "CP": "BEL-003", "CT": "ES-002",
-            "DRF": "ES-001", "LR": "BEL-002", "M": "TIP-007", "MM": "BEL-003",
+            "DRF": "ES-001", "LC": "BEL-002", "LR": "BEL-002", "M": "TIP-007", "MM": "BEL-003",
             "RT": "ES-003", "V": "TIP-008"}[onek]
 
 
