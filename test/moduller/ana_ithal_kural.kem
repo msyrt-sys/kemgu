@@ -10,6 +10,11 @@ işlev main() -> tam32 {
     eşleş iş(8589934594) { İş::Var(b) => { eğer b.bitir() != 8589934594 { ver 4; } } İş::Yok => { ver 5; } }
     değişken k: Kutu<tam64> = Kutu { v: 8589934592 };
     eğer k.art() != 8589934593 { ver 6; }
+    eğer k.eksilt() != 8589934591 { ver 10; }
+    değişken ç = m::Çift { b: m::aç(8589934595), n: 1 };
+    değişken çb = ç.b;
+    imha(ç);
+    eğer m::kapat(çb) != 8589934595 { ver 11; }
     değişken kt: m::Kutu<metin> = m::Kutu { v: "ab" };
     eğer metin_uzunluk(kt.al()) != 2 { ver 7; }
     değişken ky: m::Kap<Yön> = m::Kap { v: Yön::Sol };

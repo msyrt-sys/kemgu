@@ -99,6 +99,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | P043 | <code>secili import adi bekleniyor</code> | <code>secili import adi bekleniyor</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | P044 | <code>secili import listesi icin '}' bekleniyor</code> | <code>secili import listesi icin '}' bekleniyor</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | P045 | <code>alias adi bekleniyor</code> | <code>alias adi bekleniyor</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
+| P046 | <code>ayrılmış sözcük ad olarak kullanılamaz</code> | <code>ayrılmış sözcük ad olarak kullanılamaz</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | P050 | <code>'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)</code> | <code>'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | P051 | <code>'genel' sonrasi tanim bekleniyor</code> | <code>'genel kullan' yalniz secili liste ya da glob alir (kullan m::{a, b}; / kullan m::*;)</code><br><code>'genel' sonrasi tanim bekleniyor (islev/yapi/cesit/sabit)</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | P060 | <code>modul adi bekleniyor</code> | <code>modul adi bekleniyor</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |

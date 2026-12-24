@@ -16,7 +16,7 @@ genel yapı Kap<T: Boy> { genel v: T; }
 uygula Boy için Yön { işlev boy(&kendin) -> tam32 { ver 3; } }
 genel yapı Kutu<T> { genel v: T; }
 uygula<T> Kutu<T> { işlev al(&kendin) -> T { ver kendin.v; } }
-uygula Kutu<tam64> { işlev art(&kendin) -> tam64 { ver kendin.v + 1; } }
+uygula Kutu<tam64> { işlev art(&kendin) -> tam64 { ver kendin.v + 1; } işlev eksilt(&kendin) -> tam64 { ver kendin.v - 1; } }
 genel yapı S { genel n: tam32; }
 genel sabit K: S = S { n: 5 };
 genel sabit D: Dizi<tam32> = [1, 2];

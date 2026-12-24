@@ -55,7 +55,7 @@ işlev main() -> tam32 {
 7
 ```
 
-<!-- ret P080 satir=2 -->
+<!-- ret P046 satir=2 -->
 ```kemgu
 işlev main() -> tam32 {
     değişken için = 7;

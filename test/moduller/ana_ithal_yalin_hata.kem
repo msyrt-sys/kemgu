@@ -1,5 +1,8 @@
-// Seçili alınmayan çeşidin adı yalın yazılamaz (T011, T016); yükü ve varyantları yine bilinir.
+// Seçili alınmayan çeşidin adı yalın yazılamaz (T011, T016); yükü ve varyantları yine bilinir. Başka modülün lineer
+// yapısından alan iki kez taşınamaz (L002), somut örneğine yazılmış metot başka örnekte çağrılamaz (T009).
 kullan ithal_kural;
 işlev yalın(a: Yön, b: Dizi<Yön>) { }
 işlev yol() { değişken y = Yön::Sol; }
+işlev iki(ç: ithal_kural::Çift) -> tam64 { değişken a = ç.b; değişken b = ç.b; ver ithal_kural::kapat(a) + ithal_kural::kapat(b); }
+işlev örnek() -> tam64 { değişken k: ithal_kural::Kutu<metin> = ithal_kural::Kutu { v: "a" }; ver k.eksilt(); }
 işlev main() -> tam32 { eşleş ithal_kural::yön() { Yön::Orta => { ver 42; } _ => { ver 1; } } }
