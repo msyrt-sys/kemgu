@@ -3,3 +3,4 @@ tests/drivers/disk/ortak_kur_test.kem	calistir_chatgpt_kopru
 tests/drivers/uart/kur87.py	calistir_ortak_kur
 tests/drivers/uart/sinir87.kem	calistir_ortak_kur
 docs/drivers/codex87_*.md	calistir_belge_kapisi
+belgeler/ARM64_Fiziksel_Donanim_Kontrol_Listesi.md	calistir_pi_kuyruk calistir_belge_kapisi

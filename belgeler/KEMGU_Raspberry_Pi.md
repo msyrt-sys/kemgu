@@ -19,7 +19,7 @@ dosyanın içeriğini aynı uzunlukta bir satırla değiştirir. Yeni dosya olu�
 
 `boot/rpi/basla.S` X0'ı korur. EL2'den EL1h'ye geçer, BSS'yi sıfırlar ve
 her işlemci için 64 KiB yığın ayırır. İmaj `0x80000` adresine bağlıdır.
-Çalışma alanları 0x200000 çevresindedir. Önbellekler ve MMU kapalıdır.
+Çalışma alanları 0x200000 çevresindedir. Önbellekler kapalıdır. MMU yalnız kuyruk deneyi sırasında açılır.
 Bu, seri bakım kabuğu olan ayrı bir Pi çekirdeğidir. `virt` çekirdeğinin
 EL0 süreçleri, tam VFS'si ve ağ hizmetleri bu imaja bağlanmaz.
 
@@ -89,3 +89,75 @@ ve pencere ayarları gözden geçirilmelidir.
 | UART3 | GPIO4/5 | ALT4 | Pi 4 |
 | UART4 | GPIO8/9 | ALT4 | Pi 4, SPI ile çakışabilir |
 | UART5 | GPIO12/13 | ALT4 | Pi 4, PWM ile çakışabilir |
+
+## Pi 3B ile dört çekirdekli kuyruk deneyi
+
+1. Depo kökünde aşağıdaki komutları çalıştırın. İlk komut ürün ve deney
+   dizinlerini ayrı hazırlar. İkincisi geçici dizinde aynı paketlemeyi,
+   nesne dökümünü, tam imaj farkını ve iki QEMU açılışını sınar.
+
+   ```sh
+   make -j1 rpi_kuyruk_imajlari
+   make -j1 calistir_pi_kuyruk
+   ```
+
+2. Yalnız deneye ayrılmış, **önceden FAT32 biçimlendirilmiş** bir SD kartın
+   ilk bölümünü kullanın. Kartın mevcut Pi ürün yazılımında `bootcode.bin`,
+   `start.elf`, `fixup.dat`, `bcm2710-rpi-3-b.dtb` ve
+   `overlays/disable-bt.dtbo` bulunduğunu doğrulayın. Depo bu dosyaları
+   dağıtmaz. Önce `urun`, ikinci geçişte `deney` seçin. Aşağıdaki adım
+   yalnız kart başında uygulanır. İki dosya değişeceği için önce yedek alın.
+   `AYGIT` alanını **bölüm** adıyla, `SD` alanını o bölümün mevcut bağlama
+   diziniyle doldurun. Adlar boşken kopya alınmaz.
+
+   ```sh
+   AYGIT=''
+   SD=''
+   KIP=urun
+   (
+     set -eu
+     test -n "$AYGIT" && test -n "$SD" || exit 1
+     test "$(findmnt -n -o SOURCE --mountpoint "$SD")" = "$AYGIT"
+     test "$(findmnt -n -o FSTYPE --mountpoint "$SD")" = vfat
+     for ad in bootcode.bin start.elf fixup.dat bcm2710-rpi-3-b.dtb overlays/disable-bt.dtbo
+     do
+       test -s "$SD/$ad"
+     done
+     cp "build/pi87/$KIP/config.txt" "build/pi87/$KIP/kernel8.img" "$SD/"
+     sync -f "$SD"
+     cmp "build/pi87/$KIP/kernel8.img" "$SD/kernel8.img"
+     umount "$SD"
+   )
+   ```
+
+3. Güç kapalıyken kartı takın. 3,3 V TTL dönüştürücünün RX ucunu GPIO14
+   TX'e, TX ucunu GPIO15 RX'e bağlayın. GND ortak, besleme ucu boş kalsın.
+   Seri terminali 115200 baud, 8N1, akış denetimsiz, Enter = CR ve kayıt
+   açık olarak başlatın. Güç verin. Üründe deney satırı bulunmaz.
+   Deneyde `DENEY BARIYERSIZ` görünmelidir. `CPU 4` ve `pi> ` bekleyin.
+   İstemde sırasıyla `donanim rapor`, `kuyruk`, `kuyruk` girin.
+
+   ```text
+   pi> kuyruk
+   KUYRUK tur=32 kayip=0 yinelenen=0 sira=0 us=378362 toplam=657280 eksik_cpu=0
+   pi>
+   ```
+
+4. Örnek süre QEMU'dan gelir ve değişir. Her tur 40 iş alır.
+   Beklenen toplam `32 × sum(i*i for i in range(40))` değeridir.
+   Sıra, kilit altındaki alım sırasıdır. En az bir çekirdeği boş geçen
+   turların çekirdek eksikleri ayrıca sayılır. Çıktı gelmezse son satırı
+   ve bekleme süresini kaydedin. Gücü kesip aynı kartta `KIP=deney` ile
+   tekrarlayın. Sonunda ürünü geri yükleyin.
+
+| Tarih, kart, sürüm | İmaj | Tur | Kayıp | Yinelenen | Sıra | µs | Toplam | Eksik CPU | Seri kayıt |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| | Ürün | | | | | | | | |
+| | Deney | | | | | | | | |
+
+Deneyde yalnız kuyruktaki `dc civac`, `dc ivac` ve hemen arkalarındaki
+`dsb sy` komutları NOP olur. Kilit ve uyandırma bariyerleri kalır.
+QEMU TCG sonucundan zayıf bellek sıralaması hakkında hüküm çıkmaz.
+Pi'de tüm çekirdekler kuyruk sırasında aynı önbelleksiz Normal bellek
+eşlemesini kullanır. İki imajın kartta da geçmesi, önbellek bakımı
+gereksizdir anlamına gelmez. Bu durumda sabotaj ayırt edilmemiştir.

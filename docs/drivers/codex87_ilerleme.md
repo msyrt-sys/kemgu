@@ -29,3 +29,18 @@ Yalnız bu ağaç, yerel QEMU ve build altındaki imajlar. Eşzamanlı en çok i
 - Geçici çekirdeklerde üç sabotaj kırmızı. ONAY çıkarılınca 17 yazı ile
   izinsiz kurulum oldu. Yedek başlık yerine tablo yeniden yazılınca CRC
   uyuşmadı. Üst sınır +1 olunca NBD (153600, 153600) kaydetti. 22.41.
+
+## B · Pi kuyruğu (H7)
+
+- 22.42–22.46. `make rpi_kuyruk_imajlari calistir_rpi` ve ayrı
+  `calistir_pi_kuyruk` geçti. Aynı smp_queue_arm.c iş döngüsüne geçici
+  derleme dizininde alım gözlemi ve dört çekirdeğin ilk iş buluşması
+  ekleniyor. PSCI girişi bağlanan Pi kodunda yok.
+- raspi3b, iki imajda ikişer komut. Örnek ürün 378362 µs, çekirdek başına
+  216/285/425/354 iş. 32 tur, toplam 657280, kayıp, tekrar, sıra ve eksik
+  CPU sıfır. Nesne dökümünden türetilen 24 DC/DSB çifti dışında ham imajlar
+  aynı. Ek bir bayt bozulunca karşılaştırma kırmızı. NOP imajı TCG'de geçti.
+  Fiziksel doğrulama yapılmadı. İki kart belgesi görevdeki B.8 gereği güncellendi.
+- `make test_secili TABAN=4c45a25c` belge kapısının ardından henüz
+  yenilenmeyen surucu_kapilari.tsv ve KAPI_YUZEY_HARITASI.md nedeniyle
+  durdu (rc 2). `calistir_kapi_kayit` 288 bağlı kapıyla geçti.

@@ -35,3 +35,25 @@ mrs $0, cntvct_el0"# çıktı("=r",&t) bozulan("~{memory}") } }
     }
     ver n;
 }
+
+// C köprüsü yalnız genel yazmaçları kullanır (-mgeneral-regs-only).
+çıplak işlev pi_kuyruk_olc() {
+    değişken bas: tam64=pi_sayac();
+    değişken p: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"bl pi_kuyruk
+mov $0, x0"# çıktı("=&r",&p)
+        bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}")
+        bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}")
+        bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}")
+        bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}")
+        bozulan("~{x30}") bozulan("~{cc}") bozulan("~{memory}") } }
+    değişken us: tam64=(pi_sayac()-bas)*1000000/pi_frekans();
+    pi_yaz("KUYRUK tur="); pi_sayi(kdtb_o64s(p));
+    pi_yaz(" kayip="); pi_sayi(kdtb_o64s(p+8));
+    pi_yaz(" yinelenen="); pi_sayi(kdtb_o64s(p+16));
+    pi_yaz(" sira="); pi_sayi(kdtb_o64s(p+24));
+    pi_yaz(" us="); pi_sayi(us);
+    pi_yaz(" toplam="); pi_sayi(kdtb_o64s(p+32));
+    pi_yaz(" eksik_cpu="); pi_sayi(kdtb_o64s(p+72));
+    pi_satir("");
+}
