@@ -1,0 +1,36 @@
+// Yerleşiğin açtığı değer (`ifşa`, `kullan`, `kanal_al`, `görev_birleştir`, `dondur`) tipini ve işaretini taşır; dizide 32 bite iniyordu.
+yapı K<T> { v: T; }
+yapı Y { v: dtam8; }
+işlev id<A>(a: A) -> A { ver a; }
+işlev f8() -> dtam8 { ver 200; }
+işlev gorev_() -> tam32 { eşleş görev_başlat(|| f8()) { tamam(g) => { değişken x = görev_birleştir(g); ver x olarak tam32; } hata(e) => { ver 2; } } }
+işlev main() -> tam32 {
+    değişken y: tam64 = 8589934592;
+    değişken s: sabitsüre<tam64> = 8589934592;
+    değişken a = [ifşa(s)];
+    eğer a[0] != y { ver 1; }
+    değişken t: tekkez<tam64> = tekkez_olustur(y);
+    değişken b = [kullan(t)];
+    eğer b[0] != y { ver 2; }
+    değişken k: kanal<tam64> = kanal_oluştur(1);
+    kanal_gönder(k, y);
+    değişken c = [kanal_al(k)];
+    eğer c[0] != y { ver 3; }
+    eşleş değer(ifşa(s)) { değer(v) => { eğer v != y { ver 4; } } hiç => { ver 4; } }
+    değişken g = K { v: ifşa(s) };
+    eğer g.v != y { ver 5; }
+    değişken r = dondur(&değişken y);
+    değişken d = [*r];
+    eğer d[0] != 8589934592 { ver 6; }
+    değişken k8: kanal<dtam8> = kanal_oluştur(1);
+    kanal_gönder(k8, 200);
+    eğer (kanal_al(k8) olarak tam32) != 200 { ver 7; }
+    eğer gorev_() != 200 { ver 8; }
+    değişken t8: tekkez<dtam8> = tekkez_olustur(200 olarak dtam8);
+    eğer (kullan(t8) olarak tam32) != 200 { ver 9; }
+    değişken s8: sabitsüre<dtam8> = 200;
+    eğer (id(ifşa(s8)) olarak tam32) != 200 { ver 10; }
+    değişken q = Y { v: 200 };
+    eşleş q.v { x => { eğer (id(x) olarak tam32) != 200 { ver 11; } } }
+    ver 42;
+}
