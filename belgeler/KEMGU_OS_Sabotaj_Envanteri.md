@@ -94,8 +94,8 @@
 | 15-4 | 5 | MBR bölüm başlangıcı bir sektör kaydı | `calistir_kem_os_pc_matris` | 6 |
 | 15-5 | 6 | Geçerli ELF program başlığı reddedildi | `calistir_kem_os_ayristirici` | Host |
 | S210 | 6 | ELF program başlığı sınır denetimleri (`elf64.kem` iki satır) kaldırıldı → bulanıklaştırıcı `PANIK: dizi sınır ihlali (i=34627, boyut=512)` ile düştü (Claude, D-765) | `calistir_kem_os_ayristirici` | Host |
-| S221 | C16-001 | C nitelikli çağrı dalı dönüş bayraklarını yine `0,0` yazdı → `ana_c16_cagri_bayraklari` C exit 3 (Claude, D-767) | `calistir_llvm_test` + `calistir_modul_codegen` | Host |
-| S222 | C16-001 | Self-host `cagri_hedef_coz` ham adı döndürdü (fn_coz yok) → self exit 1 (Claude, D-767) | `calistir_modul_codegen` | Host |
+| S221 | C16-001 | C nitelikli çağrı dalı dönüş bayraklarını yine `0,0` yazdı → `ana_c16_cagri_bayraklari` C exit 3 (Claude, D-767) | `calistir_llvm_test` + `c-kahin-son:calistir_modul_codegen` | Host |
+| S222 | C16-001 | Self-host `cagri_hedef_coz` ham adı döndürdü (fn_coz yok) → self exit 1 (Claude, D-767) | `c-kahin-son:calistir_modul_codegen` | Host |
 | S223 | 9 | USB tanımlayıcı `n < 2` korunması kaldırıldı → ilk denemede SESSİZ (korpus sınıfa özgü türü üretmiyordu); sınır örneği eklenince `exit 124` asılma (Claude, D-767) | `calistir_kem_os_ayristirici` | Host |
 | S224 | 10 | MMIO volatile listesine sıradan bellek döngüsü (`bm_esit`) eklendi → `MMIO RED bm_esit` (Claude, D-767) | `calistir_mmio_volatile` | Host |
 | 15-6 | 7 | Tekerlek işareti ters | `calistir_bm_x86_girdi15` | 1 |
@@ -220,8 +220,8 @@ Codex'in "uygulanmadı" dediği değişiklikler tek tek uygulandı. Sessiz kalan
 
 | Sabotaj | Bölüm | Değişiklik → ölçüm | Kapı | QEMU |
 |---|---|---|---|---|
-| S236 | C17-001 | C `erisim_lvalue` içindeki `(*p).alan = …` dalı kaldırıldı → C exit 1 (self 42) | `calistir_codegen_diff` + `calistir_llvm_test` | Host |
-| S237 | C17-001 | Self-host `alan_adres_uret` TEKLI `deref*` dalı kaldırıldı → self exit 1 (C 42) | `calistir_codegen_diff` | Host |
+| S236 | C17-001 | C `erisim_lvalue` içindeki `(*p).alan = …` dalı kaldırıldı → C exit 1 (self 42) | `c-kahin-son:calistir_codegen_diff` + `calistir_llvm_test` | Host |
+| S237 | C17-001 | Self-host `alan_adres_uret` TEKLI `deref*` dalı kaldırıldı → self exit 1 (C 42) | `c-kahin-son:calistir_codegen_diff` | Host |
 | S238 | 18 | TCP seçenek `boy<2` koruması kaldırıldı → ilk denemede SESSİZ (korpus yalnız bilinen türlerde sıfır boy üretiyordu); bilinmeyen tür 30 + boy 0 sınır örneği eklenince exit 124 asılma | `calistir_chatgpt_kopru` (`ag17_test`) | Host |
 | S239 | 18 | IPv4 `t>n-14` toplam boy koruması kaldırıldı → `ag17_test` exit 4, `l3_test` exit 7 | `calistir_chatgpt_kopru` | Host |
 | S240 | 18 | HTTP chunk boyu taşma denetimi kaldırıldı → `ag17_test` exit 20, `http_test` exit 5 | `calistir_chatgpt_kopru` | Host |

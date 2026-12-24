@@ -40,3 +40,15 @@ sarmalayıcısında -j1 ile sınırlandı. Tam takım hedefleri engellendi.
 - A seçicisinde eski kitap denetimi ilk örneği eski yolda aradı.
   README'ye taşınan programı giriş yaptım. Kitap ayrıştırıcısı örneği
   derleyip çalıştırdı. A seçicisinde köprü ve kayıt başarılıydı.
+
+## D · Eski belgeler
+
+- Kök ve belgeler alt ağacı dahil 112 kayıt. Dört tarihsel metin
+  güncel karşılığıyla arşivde. Önceki C dönemi, tasarım ve dış ağaçlara
+  ait 58 dosya adı envanterde açıkça ayrıldı. Sahipli kayıtlar ve
+  arşivde bağlantılar sınanıyor, eski komutlar çalıştırılmıyor.
+- `make calistir_belge_baglari` geçti. README'de olmayan dosya,
+  çapa, make hedefi ve kabuk aracı sabotajlarının her biri rc 2.
+  `test_secili TABAN=6ba62229` envanterden geçti, üretilenlere takıldı.
+  C doğrudan koşumunda örneklerden sonra eski konuk dizini
+  `kilavuz konular` karşılaştırmasında beklendiği gibi reddedildi.

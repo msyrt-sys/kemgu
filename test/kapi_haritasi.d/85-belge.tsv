@@ -4,3 +4,5 @@ tests/qemu/kilavuz_oturum.py	calistir_kilavuz
 tests/drivers/belge/*	calistir_kilavuz
 tools/kapi/program_kilavuzu.py	calistir_bm_x86_belge15
 test/kullanici/kilavuz/*	calistir_bm_x86_belge15
+tools/kapi/belge_baglari.py	calistir_belge_baglari
+docs/drivers/codex85_belgeler.tsv	calistir_belge_baglari

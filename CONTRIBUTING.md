@@ -133,7 +133,7 @@ Performans iddiası varsa karşılaştırma sayısı paylaş:
 [Δ]       (Z-Y)/Y % daha hızlı
 ```
 
-Mikro benchmark için `test/test_fuzz.c` etkenlik baz alınabilir.
+Karşılaştırmayı aynı girdiyle ve aynı derleme seçenekleriyle tekrarla.
 
 ---
 
@@ -253,8 +253,7 @@ yayın lisansı uyarınca lisanslanmış sayılır.
 
 ## 9. Teşekkür
 
-Katkıda bulunan herkes [`AUTHORS.md`](AUTHORS.md) (yayında) listesine
-eklenir. KEMGU'nun ilerlemesinin görünür olması önemli.
+Katkı sahibini değişiklik kaydında belirt. KEMGU'nun ilerlemesinin görünür olması önemli.
 
 ---
 
