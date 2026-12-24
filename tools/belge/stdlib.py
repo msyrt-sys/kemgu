@@ -75,15 +75,18 @@ def uret():
         "`ek` programları ayrıca çalıştırılır. Çekirdek çağrıları sifre sarmalayıcısından geçebilir.",
         "",
     ]
+    bolumler = "dizi dosya karsilastir kripto matematik metin opsiyonel sayisal sonuc".split()
+    satirlar.extend(["Ayrıntılı örnekler için " + ", ".join(f"[{ad}]({ad}.md)" for ad in bolumler)
+                     + " belgelerine bakabilirsin.", ""])
     adet = 0
     for p in sorted(Path("stdlib").rglob("*.kem")):
         kod = temizle(oku(p))
-        satirlar.extend([f"## [{p}](../../{p})", ""])
+        satirlar.extend([f"## [{p.as_posix()}](../../{p.as_posix()})", ""])
         if not GENEL.search(kod):
             satirlar.extend(["Dışa açık bildirim yok.", ""])
             continue
         satirlar.extend(["İmza | Anlam | Hata veya önkoşul | Süre | Test", "---|---|---|---|---"])
-        adaylar = testler(str(p))
+        adaylar = testler(p.as_posix())
         for tur, ad, imza in imzalar(kod):
             anahtar = f"{p.stem}.{ad}"
             for t, test in adaylar:
@@ -94,7 +97,7 @@ def uret():
                 raise ValueError(f"Testsiz {p} {ad}")
             anlam, hata, maliyet = bilgi.pop(anahtar)
             satirlar.append(
-                f"`{imza}` | {anlam} | {hata} | {maliyet} | [{t.stem}](../../{t}) ({bag})"
+                f"`{imza}` | {anlam} | {hata} | {maliyet} | [{t.stem}](../../{t.as_posix()}) ({bag})"
             )
             adet += 1
         satirlar.append("")

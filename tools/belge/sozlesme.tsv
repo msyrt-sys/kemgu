@@ -2,9 +2,9 @@ ag.Baglanti	Açık TCP soketi	Alanlar imzada	—
 ag.baglan	TCP bağlantısı açar	hata · Geçersiz girdi veya soket hatası	O(n)
 ag.gonder	Baytları yollar	hata · Geçersiz girdi veya soket hatası	O(n)
 ag.AlSonuc	Bağlantı ve gelen veri	Alanlar imzada	—
-ag.zaman_asimi_ayarla	Okuma süresini ms olarak ayarlar	hata · Geçersiz girdi veya soket hatası	O(n)
+ag.zaman_asimi_ayarla	Okuma süresini ms olarak ayarlar	ms ≤ 0 süresiz, hatada bağlantı kapanır	O(1)
 ag.al	En çok azami bayt alır	hata · Geçersiz girdi veya soket hatası	O(n)
-ag.kapat	Soketi tüketir	hata · Geçersiz girdi veya soket hatası	O(n)
+ag.kapat	Soketi tüketir	hata · kapatma başarısız	O(1)
 arama.dogrusal_ara	İlk eşit konum	Yoksa hiç	O(n)
 arama.ilk_uygun	İlk uygun konum	Yoksa hiç	O(n)
 arama.son_uygun	Son uygun konum	Yoksa hiç	O(n)

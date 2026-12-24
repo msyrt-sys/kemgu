@@ -6,7 +6,7 @@ import subprocess as sp
 import tempfile
 from ortak import kutuphane
 
-# Aynı ikiliye n ve 4n. Kurulum main'de. Veri ters sıralı ve tekil.
+# Aynı ikiliye n ve 4n. Kurulum main'de. Öbek girdisi azalan, arama girdisi artan sırada.
 DENEY = {
     "obek": ("obek_kur(d)", 5),
     "obek_boyut": ("obek_boyut(d)", 1),

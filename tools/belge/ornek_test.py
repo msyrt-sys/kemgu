@@ -2,6 +2,8 @@
 from collections import Counter
 import json
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -73,6 +75,10 @@ class Belge(unittest.TestCase):
         for yol in ("../dis.kem", "/tmp/ad.kem", "a.txt", "a.kem\nişlev x() {}\n// dosya: a.kem"):
             with self.assertRaisesRegex(ValueError, "dosya başlığı"):
                 self.dene(KOS.replace("işlev main", f"// dosya: {yol}\nişlev main"))
+
+    def test_stdlib_basvuru_ornekleri(self):
+        subprocess.run([sys.executable, "-B", "tests/stdlib/ek.py", "--kitap"],
+                       check=True, timeout=90)
 
     def test_alistirmalar(self):
         kitap = Path("belgeler/kitap")
