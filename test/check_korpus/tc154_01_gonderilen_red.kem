@@ -1,0 +1,24 @@
+// Gönderilen diziyi tutan her ad o yolda ölür (L002): dal, döngü, takma ad, kap, kapanış gövdesi. Yalnız yeniden atanan ad canlanır.
+işlev a1(c: kanal<Dizi<tam32>>, k: mantıksal) { değişken p: Dizi<tam32> = [1]; eğer k { kanal_gönder(c, p); } dizi_ekle(p, 1); }
+işlev a2(c: kanal<Dizi<tam32>>, k: mantıksal) { değişken p: Dizi<tam32> = [1]; değişken q = p; eğer k { kanal_gönder(c, p); p = []; } dizi_ekle(p, 1); dizi_ekle(q, 1); }
+işlev a3(c: kanal<Dizi<tam32>>, k: tam32) { değişken p: Dizi<tam32> = [1]; değişken q = p; iken dizi_boyut(q) < k { kanal_gönder(c, p); p = q; } }
+işlev a4(c: kanal<Dizi<tam32>>, k: tam32) { değişken p: Dizi<tam32> = [1]; değişken i = 0; iken i < k { dizi_ekle(p, i); kanal_gönder(c, p); eğer i == 3 { p = []; } i = i + 1; } }
+işlev a5(c: kanal<Dizi<tam32>>, k: mantıksal) { değişken p: Dizi<tam32> = [1]; değişken e = [p]; eğer k { kanal_gönder(c, p); p = []; } dizi_ekle(e[0], 1); }
+işlev a6(c: kanal<Dizi<tam32>>) { değişken p: Dizi<tam32> = [1]; değişken f = || { kanal_gönder(c, p); ver 0; }; f(); dizi_ekle(p, 1); }
+işlev a7(c: kanal<Dizi<tam32>>) { değişken p: Dizi<tam32> = [1]; değişken f = || { kanal_gönder(c, p); p = []; ver 0; }; f(); dizi_ekle(p, 1); }
+işlev a8(c: kanal<Dizi<tam32>>) { değişken a: Dizi<tam32> = [1]; için x: [a, a] { kanal_gönder(c, x); } }
+işlev a9(c: kanal<Dizi<tam32>>, k: mantıksal) { değişken p: Dizi<tam32> = [1]; değişken q: Dizi<tam32> = [2]; eğer k { kanal_gönder(c, p); p = q; } kanal_gönder(c, q); dizi_ekle(p, 1); }
+işlev b1(c: kanal<Dizi<tam32>>, k: seçimlik<tam32>) { değişken p: Dizi<tam32> = [1]; eşleş k { değer(_) => { kanal_gönder(c, p); p = [2]; } hiç => { kanal_gönder(c, p); } } dizi_ekle(p, 1); }
+yapı K { v: Dizi<tam32>; }
+işlev b2(c: kanal<Dizi<tam32>>, k: mantıksal) { değişken p = K { v: [1] }; eğer k { kanal_gönder(c, p.v); p.v = []; } dizi_ekle(p.v, 1); }
+işlev b3(c: kanal<Dizi<tam32>>, k: mantıksal) { değişken p: Dizi<tam32> = [1]; değişken r = &değişken p; eğer k { kanal_gönder(c, p); p = []; } dizi_ekle(*r, 1); }
+işlev b4(c: kanal<Dizi<tam32>>, k: tam32) { değişken p: Dizi<tam32> = [1]; değişken eski: Dizi<tam32> = []; değişken i = 0; iken i < k { kanal_gönder(c, p); eski = p; p = []; i = i + 1; } }
+işlev b5(c: kanal<Dizi<tam32>>, k: tam32) { değişken p: Dizi<tam32> = [1]; değişken eski = p; değişken i = 0; iken i < k { dizi_ekle(eski, 1); eski = p; kanal_gönder(c, p); p = []; i = i + 1; } }
+işlev c1(c: kanal<Dizi<tam32>>) { değişken p: Dizi<tam32> = [1]; değişken f = || { kanal_gönder(c, p); ver 0; }; f(); f(); }
+işlev c2(c: kanal<Dizi<tam32>>) { değişken p: Dizi<tam32> = [1]; değişken f = [|| { kanal_gönder(c, p); ver 0; }]; f[0](); f[0](); }
+işlev c3(c: kanal<Dizi<tam32>>) { değişken p: Dizi<tam32> = [1]; değişken f: Dizi<işlev() -> tam32> = []; dizi_ekle(f, || { kanal_gönder(c, p); ver 0; }); f[0](); }
+işlev c5(c: kanal<Dizi<tam32>>) { değişken p: Dizi<tam32> = [1]; değişken k = Kf { f: || { kanal_gönder(c, p); ver 0; } }; k.f(); (k.f)(); }
+işlev c6(c: kanal<Dizi<tam32>>) { değişken p: Dizi<tam32> = [1]; değişken f: işlev() -> tam32 = || 0; f = || { kanal_gönder(c, p); ver 0; }; f(); f(); }
+işlev c7(c: kanal<Dizi<tam32>>) { değişken p: Dizi<tam32> = [1]; için f: [|| { kanal_gönder(c, p); ver 0; }] { f(); } }
+yapı Kf { f: işlev() -> tam32; }
+işlev main() -> tam32 { ver 0; }

@@ -3,8 +3,7 @@
 // (`görev_başlat(|| ..)` deseni — görev'in kendi R-YAKALAMA-THREAD sahiplik
 // modeli var). D-324 portu bu istisnayı almamıştı → self-host `kanal_mesaj.kem`
 // gibi GEÇERLİ programları reddediyordu (yanlış-pozitif, ölçüldü).
-// Bu dosya İKİ yönü birden kapılar: muafiyet VAR (dogrudan_arg) ve
-// muafiyet YOK (bagli_arg, ver_dogrudan) — biri kayarsa kırmızıya döner.
+// Ada bağlı kapanış da aynıdır (bagli_arg); `ver` kaçıştır (ver_dogrudan).
 işlev al(f: işlev() -> metin) -> tam32 { ver 0; }
 
 işlev dogrudan_arg() -> tam32 {
@@ -13,7 +12,7 @@ işlev dogrudan_arg() -> tam32 {
 }
 işlev bagli_arg() -> tam32 {
     değişken s: metin = "x";
-    değişken f: işlev() -> metin = || s;   // G005: ada bağlı → muaf DEĞİL
+    değişken f: işlev() -> metin = || s;   // ada bağlı: G005 YOK
     ver al(f);
 }
 işlev ver_dogrudan() -> işlev() -> metin {
