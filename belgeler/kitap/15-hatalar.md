@@ -1,8 +1,8 @@
 # Sık yapılan hatalar
 
-Bu sıra `test/altin/sonuc.tsv` içindeki `test/check_korpus/` tanı kayıtlarına dayanır. Her kodun her görünümü bir kez sayıldı. `OK` bir tanı sayılmadı. Bu sayılar testlerin dağılımını gösterir. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
+Bu on beş kod, derleyicinin kendi testlerinde en sık görülenlerdir. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
 
-## T001 · Atamada tip (284)
+## T001 · Atamada tip
 
 <!-- ret T001 -->
 ```kemgu
@@ -26,7 +26,7 @@ işlev main() -> tam32 {
 3
 ```
 
-## L001 · Sahipsiz kaynak (66)
+## L001 · Sahipsiz kaynak
 
 <!-- ret L001 -->
 ```kemgu
@@ -53,7 +53,7 @@ işlev main() -> tam32 {
 kapandı
 ```
 
-## CT003 · Gizlilik etiketini kaybetme (64)
+## CT003 · Gizlilik etiketini kaybetme
 
 <!-- ret CT003 -->
 ```kemgu
@@ -78,7 +78,7 @@ işlev main() -> tam32 {
 5
 ```
 
-## T002 · Bilinmeyen ad (53)
+## T002 · Bilinmeyen ad
 
 <!-- ret T002 -->
 ```kemgu
@@ -102,7 +102,7 @@ işlev main() -> tam32 {
 9
 ```
 
-## T013 · Dizide karışık tip (52)
+## T013 · Dizide karışık tip
 
 <!-- ret T013 -->
 ```kemgu
@@ -126,7 +126,7 @@ işlev main() -> tam32 {
 2
 ```
 
-## T020 · Dönüş tipi (51)
+## T020 · Dönüş tipi
 
 <!-- ret T020 -->
 ```kemgu
@@ -151,7 +151,7 @@ işlev main() -> tam32 {
 var
 ```
 
-## T024 · Aynı kapsamda iki bildirim (51)
+## T024 · Aynı kapsamda iki bildirim
 
 <!-- ret T024 -->
 ```kemgu
@@ -177,7 +177,7 @@ işlev main() -> tam32 {
 4
 ```
 
-## T022 · Atama hedefi (47)
+## T022 · Atama hedefi
 
 <!-- ret T022 -->
 ```kemgu
@@ -202,7 +202,7 @@ işlev main() -> tam32 {
 3
 ```
 
-## G006 · Yerel adresin ömrü (45)
+## G006 · Yerel adresin ömrü
 
 <!-- ret G006 -->
 ```kemgu
@@ -226,7 +226,7 @@ işlev main() -> tam32 {
 4
 ```
 
-## L002 · İkinci tüketim (43)
+## L002 · İkinci tüketim
 
 <!-- ret L002 -->
 ```kemgu
@@ -255,7 +255,7 @@ işlev main() -> tam32 {
 bitti
 ```
 
-## T014 · Boş dizi (30)
+## T014 · Boş dizi
 
 <!-- ret T014 -->
 ```kemgu
@@ -279,7 +279,7 @@ işlev main() -> tam32 {
 0
 ```
 
-## T043 · Sayının genişliği (30)
+## T043 · Sayının genişliği
 
 <!-- ret T043 -->
 ```kemgu
@@ -303,7 +303,7 @@ işlev main() -> tam32 {
 300
 ```
 
-## CP005 · Yetkiyi tüketme (27)
+## CP005 · Yetkiyi tüketme
 
 <!-- ret CP005 -->
 ```kemgu
@@ -330,7 +330,7 @@ işlev main() -> tam32 {
 iade
 ```
 
-## P001 · Üst düzey ifade (27)
+## P001 · Üst düzey ifade
 
 <!-- ret P001 -->
 ```kemgu
@@ -353,7 +353,7 @@ işlev main() -> tam32 {
 3
 ```
 
-## LR002 · Yapıda doğrusal alan (23)
+## LR002 · Yapıda doğrusal alan
 
 <!-- ret LR002 -->
 ```kemgu

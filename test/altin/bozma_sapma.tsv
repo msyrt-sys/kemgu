@@ -63,3 +63,4 @@
 5296,5306,5307	OK	görevin `hata` kolunda yakalanan değer geri gelir (D-1039); C taşınmış sayıyordu
 6106,6398,6407,6408,6618,6905,6927	OK	`tekkez_olustur(5)` beklenen `tekkez<T>`den bağlam alır (D-1040); C tam32 sayıyordu
 7090,8103,8643,8883,9550,9555,9824,10015,16842,17464	OK	bit işleçlerinde literal beklenen tipi alır (D-1040); C tam32 sayıyordu
+4253,11536	T043	yerleşiğin `tam32` argümanında sığmayan literal (D-1042); C kabul edip geçersiz IR üretiyordu
