@@ -6,6 +6,9 @@ calistir_kurulum: kurulum_komutlari
 kurulum_komutlari:
 	@python3 -B -X utf8 tools/kapi/kurulum.py
 
+# Metin üreticisinin dinamik okuduğu kaynakları seçiciye de bildir.
+calistir_bm_x86_belge15: $(wildcard test/kullanici/kilavuz/*.kem)
+
 .PHONY: calistir_kilavuz
 test_tumu: calistir_kilavuz
 kapi_sinifi_x86-qemu: calistir_kilavuz

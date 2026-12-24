@@ -69,3 +69,16 @@ sarmalayıcısında -j1 ile sınırlandı. Tam takım hedefleri engellendi.
 - Kabul aracının mevcut testleri geçti. Fiziksel H5 satırlarından
   dördü yalnız QEMU kipinde kapsam dışı. G6'ya bağlanılmadı.
   `test_secili TABAN=78d249a7` üretilenlerde durdu.
+
+## G · Bütünleştirme
+
+`git fetch origin` ve `git merge origin/main` ile 6c3583d0 güncel.
+Açık #537 için `git merge origin/codex/dalga84` ile 1abd49e8 alındı.
+Belge envanteri geçti. Programların dinamik globunu göremeyen kaynak
+grafiği için gerçek kaynaklar belge15 önkoşuluna da eklendi.
+
+## Son tam takım
+
+24 Aralık paralel koşum eki gereği bu ağaçta çalıştırılmadı.
+Teslim takımını entegrasyonda Claude çalıştıracak. Yerel sonuçlar
+yalnız bölüm kapılarını ve ortak denetimleri kapsar.
