@@ -1,0 +1,18 @@
+// Göreve adla verilen kapanış kaçmaz; görev dönerse yakaladığı dizi ve metin çağıranın bölgesindedir.
+işlev yavas(n: tam32) -> tam32 { değişken t = 0; değişken i = 0; iken i < n { t = (t + i * 3) % 7919; i = i + 1; } ver t % 1; }
+işlev kirlet() -> tam32 { değişken s: Dizi<tam32> = []; değişken i = 0; iken i < 5000 { dizi_ekle(s, 7); i = i + 1; } ver dizi_boyut(s); }
+işlev yerinde() -> tam32 {
+    değişken d: Dizi<tam32> = [20, 1];
+    değişken f = || d[0] + d[1];
+    eşleş görev_başlat(f) { tamam(g) => { ver görev_birleştir(g); } hata(e) => { ver 0; } }
+}
+işlev donen() -> seçimlik<görev<tam32>> {
+    değişken d: Dizi<tam32> = [17, 1];
+    değişken m = metin_birlestir("ab", tam_metin(3));
+    değişken f = || yavas(3000000) + d[0] + d[1] + metin_uzunluk(m);
+    eşleş görev_başlat(f) { tamam(g) => { ver değer(g); } hata(e) => { ver hiç; } }
+}
+işlev main() -> tam32 {
+    değişken y = yerinde();
+    eşleş donen() { değer(g) => { kirlet(); ver y + görev_birleştir(g); } hiç => { ver 1; } }
+}

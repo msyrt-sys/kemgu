@@ -49,4 +49,6 @@ işlev g1() -> sonuç<görev<tam32>, metin> { değişken d: Dizi<tam32> = [7, 8]
 işlev g2() -> sonuç<görev<tam32>, metin> { değişken d: Dizi<tam32> = [7, 8]; değişken x = görev_başlat(|| { ver d[1]; }); ver x; }
 işlev g3() -> sonuç<görev<tam32>, metin> { değişken d: Dizi<tam32> = [7, 8]; değişken f = || d[1]; ver görev_başlat(f); }
 işlev g4() -> sonuç<görev<tam32>, metin> { değişken s = metin_birlestir("ab", tam_metin(5)); değişken f = || metin_uzunluk(s); ver görev_başlat(|| f()); }
+yapı tekkez Y { g: görev<tam32>; }
+işlev g5() -> sonuç<Y, metin> { değişken d: Dizi<tam32> = [7, 8]; değişken f = || d[1]; eşleş görev_başlat(f) { tamam(g) => { ver tamam(Y { g: g }); } hata(e) => { ver hata(e); } } }
 işlev main() -> tam32 { ver 0; }

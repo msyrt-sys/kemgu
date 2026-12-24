@@ -26774,7 +26774,7 @@ işlev kontrol_dugum(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken ob: tam32 = 1;
         eğer p.aktif_donus_tn >= 0 {   // bildirilen dönüş başvuru taşıyamıyorsa kaçış yok; süren görev kapanışını taşır
             değişken odt: metin = tam_tip(p, p.aktif_donus_tn);
-            eğer metin_icerir(odt, "görev<") == yanlış { ob = om_bayrak(p, odt); }
+            eğer (py_tip(p, odt) & 8) == 0 { ob = om_bayrak(p, odt); }
         }
         eğer (ob % 2) == 1 { om_ver(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))); }
     }
