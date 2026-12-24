@@ -39,3 +39,14 @@ Karekök ve asallık düzeltmesinden sonra üç ilgili modülün kâhini, 31 JSO
 ## B · Kapanış kontrolü
 
 Eski `bol` ile yeni boş parça testinin çıkışı 4, düzeltmeyle 0. Metin ve tablo kâhinleri 2.004'er girdide iki kipte tekrar geçti. Boyut karşılaştırmasını 21 işleme genişlettim. Tekrar sayısı 128'den 512'ye çıkınca `tekrarla` için 52 → 64 dal/dönüş ölçüldü. Karesel kontrol `benzersiz` 25.283 → 396.035. `omur` deneyinde KEMGU IR'ına da ASan ekledim ve aynı tepe değerlerini aldım.
+
+## E · Sonuç, 00.47 TRT
+
+A–E ve iki ek iş tamamlandı. Başlangıçtan son kapıya yaklaşık 44 dakika. Konak Linux aarch64. 00.43 ve kapanışta `git fetch origin` ile iki birleştirme tekrarlandı. Her iki dal zaten günceldi. Dal adı ve görev dosyası korundu. Tam takım ve dayanıklılık takımları çalıştırılmadı. Son seçici önerisi yine `test_tumu`. QEMU gerektiren bir Dalga 90 kapısı yok.
+
+- `PYTHONPATH=build/kahin90 make -j2 -f Makefile -f tests/drivers/mk/90-stdlib.mk stdlib90` geçti. 408 işlev, 10 yapı ve bir çeşit, 14 ek program. 41 kaynak × 2.004 girdi × 2 kip, 21 adım oranı, 51 uç durum × 2 kip ve 100.000 turluk ömür deneyi geçti. Seçilen işlemler ve ölçüm sınırları `tests/stdlib/README.md` içinde.
+- Altı uygulamanın 298 çağrısı ve altı bozması tekrar geçti. A'daki çağrı kaldırma ve B'deki bit sayma bozmalarıyla toplam sekiz kasıtlı bozma yakalandı. C90-001–005 açık. Derleyici ve çalışma zamanı değişmedi.
+- `make -j2 calistir_kapi_kayit calistir_uretilenler calistir_kitap calistir_belge_baglari calistir_stdlib_check calistir_stdlib_ithal calistir_kapi_yuzey` geçti. 822 kayıt, 62 güncel türev, 121 belge, 13 araç testi, kitap ve kök README ile toplam 91 koşum, 28 ret, 0 parça. İthal 29/29, 0 muaf. `karsilastir90` altı dil için yeniden geçti. `make -j2 calistir_chatgpt_kopru` dil kartı ve 319 testle geçti.
+- İlk taramada 16 yeni KEMGU kaynağı kapısızdı. Kitap denetimi bunları ve altı uygulamayı LLVM'ye derliyor. `stdlib90` davranışlarını ayrıca ölçüyor. Yeni belge kayıtları ayrı TSV içinde. Üretilen beş dosya yalnız `b60c1091` commit'inde.
+- `make -j2 -f tests/drivers/Makefile.drivers lint` ilkinde yalnız 84–86'yı tanıdı. Dalga 90'ın özgün görev nesnesi ve kapsamı eklendi. Tekrarı uyarısız geçti. Yalnız Dalga 90 için dokuz yasak yolun reddini ayrıca sınadım. `git diff --check origin/entegre/84-86` temiz.
+- Dalga tabanından 83 yolun 82'si bu çalışmanın, biri mevcut görev dosyası. `origin/main` karşılaştırmasında 295 yolun 212'si yalnız #540'tan, beş yol ortak. İlk beş çalışma commit'inde yerel Git varsayılanı nedeniyle yazar Claude görünüyor. Devamında Codex adını kullandım. Geçmişi değiştirmedim.
