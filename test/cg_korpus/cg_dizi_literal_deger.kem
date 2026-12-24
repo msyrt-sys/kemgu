@@ -1,0 +1,23 @@
+// D-1022: annotasyonsuz dizi literalinin eleman tipi ilk elemandan. Eleman bir çağrı/alan ise tip bilinmiyor, 4 baytlık gözeli
+// diziye geniş değer yazılıyordu (geçersiz IR ya da sessiz yanlış: `[-f()]`).
+yapı S { u: tam64; m: metin; d: Dizi<tam64>; }
+işlev f() -> tam64 { ver 8589934592; }
+işlev s() -> S { ver S { u: 8589934592, m: "ab", d: [8589934592] }; }
+işlev g() -> metin { ver metin_birlestir("a", "b"); }
+işlev h() -> Dizi<tam64> { ver [1, 8589934592]; }
+işlev o() -> seçimlik<tam64> { ver değer(8589934592); }
+işlev k() -> kesirli32 { ver 1.5; }
+işlev main() -> tam32 {
+    değişken x: S = s();
+    değişken a = [-f()];     eğer a[0] != -8589934592 { ver 1; }
+    değişken b = [g()];      eğer b[0] != "ab" { ver 2; }
+    değişken c = [h()];      eğer c[0][1] != 8589934592 { ver 3; }
+    değişken d = [o()];      eşleş d[0] { değer(v) => { eğer v != 8589934592 { ver 4; } } hiç => { ver 5; } }
+    değişken e = [[f()]];    eğer e[0][0] != 8589934592 { ver 6; }
+    değişken i = [k()];      eğer i[0] < 1.0 { ver 7; }
+    değişken j = [x.m];      eğer j[0] != g() { ver 8; }
+    değişken l = [x.d];      eğer l[0][0] != 8589934592 { ver 9; }
+    değişken m = [&x];       eğer m[0].u != 8589934592 { ver 10; }
+    değişken n = [x.u, f()]; için q: n { eğer q != 8589934592 { ver 11; } }
+    ver 42;
+}

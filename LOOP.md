@@ -1011,7 +1011,10 @@
 - [x] G69 [M] (KAPANDI D-1019) (D-1003, H2) annotasyonsuz GENERIC yapi literali (`degisken k = Kutu { deger: x };`) tip denetiminden geciyor, iki
   derleyici de gecersiz IR uretiyor ("Cannot allocate unsized type"). C'de tamsayi/kesirli literalli alan T001 (tesadufi), digerleri OK.
   Cozum: tip argumanlarini alan degerlerinden cikar (`Kutu<tam32>`); o zamana dek SESLI (clang) hata, sessiz yanlis cevap degil.
-- [ ] **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
+- [ ] G86 [S] (D-1022, H2) annotasyonsuz dizi literalinde eleman `|x| ..` ya da `değer(..)`/`tamam(..)` ise uretim BAGIRARAK dusuyor
+      (`değişken l = [|x: tam32| x + 1]`, `[değer(f())]`); denetleyici OK diyor. Annotasyonla (`l: Dizi<işlev(tam32) -> tam32>`) calisir.
+      Yapilacak: `alici_tn`e lambda ve secimlik/sonuc kurucusu icin turetilmis tip dugumu (`tn_uret`).
+- [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
   gecersiz IR; `uygula<T> Y<T>` metodunda `ver kendin.a[0]` → `ret ptr %<i32>`. Uc ayri kok: (1) yapi literalinde alan dizisinin
@@ -5900,3 +5903,17 @@
 - D-1021 ikinci kural: `olarak` bileşik, kullanıcı ve generic tipte yalnız aynı tipe (E002). `5 olarak Dizi<tam32>`, `d olarak Dizi<metin>` exit 139 idi; C reddediyordu.
   Etki: depodaki kaynaklarda 0 yeni ret, birleşik çekirdeklerde 0 fark; bozma taramasında 6 yeni bilinçli ret. Örnekler `tc127_01`, `cg_generic_opak`.
 - G85 AÇILDI: olumlu örnek yazılırken bulundu (generic yapının `Dizi<T>` alanı, sessiz yanlış sonuç).
+- 2026-12-24 D-1022 (G85): GENERİK YAPIDA HER `T`. Generic yapının `Dizi<T>`, `Dizi<Dizi<T>>`, `seçimlik<Dizi<T>>` alanı eleman tipini i32
+  sanıyordu (2^33 kırpılıyor, metin çöküyor). Kök: özelleştirmeler IR adlarından (`$i64`) geri çözülüyordu. Şimdi asıl kaynak TİP DÜĞÜMÜ:
+  (1) `alici_tn` her ifadenin düğümünü ikame ederek verir (generic çağrı, metot, alan, desen/`için` bağlaması, kapanış değeri, dizi literali);
+  (2) `lit_bagla` bildirilen tipi iç içe literallere işler (bildirim, atama, `ver`, işlev/metot argümanı, alan, seçimlik/sonuç/çeşit yükü);
+  (3) `tip_kesfi` özelleştirmeleri gövde yayımından ÖNCE bulur (LLVM adlı tipi `alloca`dan önce ister); (4) işaretsiz `T` ayrı örnektir
+  (`$u32`; bölme/karşılaştırma işaretliydi); (5) tip parametresi aynı adlı yapıyı gölgeler (`tn_gp_mi`: düğümün sahibi bildirimden).
+- D-1022'nin gerçek etkisi iki sürücüde ölçüldü: `guncelleme.kem` yinelenen dosya adı denetimi `d.ad==ad` İŞARETÇİ karşılaştırıyordu (imzalı
+  pakette yinelenen ad hiç yakalanmıyordu); `tls_kayit.kem` `ifşa(v[i])` baytı işaretli genişletiyordu (0x80+ iç tür ret yolunda aynı sonuç).
+- D-1022 yan bulgular (hepsi kapandı): özyinelemeli generic yapı ve ileride tanımlanan generic yapı derleyiciyi durduruyordu; kendini başka
+  tiple çağıran generic işlev yanlış T001 alıyordu; `ver`den sonra deyim olan geçerli program LLVM'de reddediliyordu (C kalkınca açılmış
+  gerileme); `[f()]`/`[-f()]`/`[s.alan]` annotasyonsuz literali 4 baytlık gözeye geniş değer yazıyordu; `kimlik::<seçimlik<..>>` geçersiz IR.
+- D-1022 kanıt: 2946 kaynakta denetleyici çıktısı birebir; IR 46 dosyada değişti, bozulan yok, 3'ü bozuktu düzeldi. Bozma 17982: listede
+  olmayan sapma yok (7055/8517 artık doğru gerekçeyle, T020). 169 programlık `T` × şekil matrisi tam. 17 sabotajın 17'si yakalandı
+  (`mono_arg` önce yakalanmadı → kapanış dönüşlü alıcı korpusa eklendi; `[k()]` sessiz yanlışı o aramada bulundu). G86 AÇILDI.

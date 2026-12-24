@@ -1,0 +1,34 @@
+// D-1022: özyinelemeli generic yapı (derleyici sınır ihlaliyle duruyordu) ve kendini BAŞKA tiple çağıran generic işlev
+// (parametredeki `T` çağıranın opak tipi sanılıp yanlış T001 veriliyordu).
+yapı D<T> { d: T; c: Dizi<D<T>>; }
+
+işlev say<T>(x: &D<T>) -> tam32 {
+    değişken t: tam32 = 1;
+    için k: x.c { t = t + say(&k); }
+    ver t;
+}
+işlev enb<T>(x: &D<T>) -> T {
+    değişken m: T = x.d;
+    için k: x.c { değişken e = enb(&k); eğer e > m { m = e; } }
+    ver m;
+}
+işlev top<T>(x: &D<T>, f: işlev(T) -> tam32) -> tam32 {
+    değişken t: tam32 = f(x.d);
+    için k: x.c { t = t + top(&k, f); }
+    ver t;
+}
+işlev cok<T>(x: T, n: tam32) -> tam32 {
+    eğer n > 0 { ver cok(5, 0) + cok("a", 0) + cok(x, 0); }
+    ver 1;
+}
+
+işlev main() -> tam32 {
+    değişken a: D<tam64> = D { d: 1, c: [D { d: 2, c: [] }, D { d: 5, c: [D { d: 8589934592, c: [] }] }] };
+    eğer say(&a) != 4 { ver 1; }
+    eğer enb(&a) != 8589934592 { ver 2; }
+    eğer top(&a, |x: tam64| (x % 1000) olarak tam32) != 600 { ver 3; }
+    değişken m: D<metin> = D { d: "ab", c: [D { d: "cde", c: [] }] };
+    eğer top(&m, |x: metin| metin_uzunluk(x)) != 5 { ver 4; }
+    eğer cok(1, 1) != 3 { ver 5; }
+    ver 42;
+}

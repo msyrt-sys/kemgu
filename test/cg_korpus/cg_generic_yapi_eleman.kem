@@ -1,0 +1,73 @@
+// D-1022 (G85): generic yapının `Dizi<T>` / `Dizi<Dizi<T>>` / `seçimlik<Dizi<T>>` alanı, `T` her tipte. Öncesinde eleman i32
+// okunuyordu: `tam64` kırpılıyor, `metin` çöküyordu. Büyük değer (2^33) ve metin ayırt edicidir; `tam32` bu sınıfı göstermez.
+yapı Y<T> { a: Dizi<T>; b: T; }
+yapı Q<T> { a: Dizi<Dizi<T>>; s: seçimlik<Dizi<T>>; }
+yapı H<T> { s: seçimlik<T>; d: Dizi<T>; }
+yapı E<A, B> { k: Dizi<A>; v: Dizi<B>; }
+yapı N { a: tam64; b: metin; }
+çeşit C<T> { A(Dizi<T>), B }
+yapı A { y: G<tam64>; }          // ileride tanımlanan generic yapı (derleyici duruyordu)
+yapı G<T> { a: T; }
+
+uygula<T> Y<T> {
+    işlev say(kendin, x: T) -> tam32 { değişken n: tam32 = 0; için e: kendin.a { eğer e == x { n = n + 1; } } ver n; }
+    işlev ilki(kendin, d: Dizi<Dizi<T>>) -> T { ver d[0][0]; }
+    işlev enb(kendin) -> T { değişken m: T = kendin.b; için e: kendin.a { eğer e > m { m = e; } } ver m; }
+}
+işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }
+işlev sar<T>(x: T) -> Y<T> { ver Y { a: [x], b: x }; }
+işlev bos<T>() -> Dizi<T> { değişken d: Dizi<T> = []; ver d; }
+işlev kur() -> Y<tam64> { ver Y { a: [8589934592], b: 1 }; }
+işlev yeni<T>() -> H<T> { ver H { s: hiç, d: [] }; }
+işlev bul<A, B>(e: &E<A, B>, k: A, y: B) -> B {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(e.k) { eğer e.k[i] == k { ver e.v[i]; } i = i + 1; }
+    ver y;
+}
+işlev ikili<A, B>(a: A, b: B) -> E<A, B> { ver E { k: [a], v: [b] }; }
+
+işlev main() -> tam32 {
+    değişken y: Y<tam64> = Y { a: [1, 8589934592], b: 0 };
+    eğer y.a[1] != 8589934592 { ver 1; }
+    eğer ilk(&y) != 1 { ver 2; }
+    eğer y.enb() != 8589934592 { ver 3; }
+    eğer y.ilki([[8589934592]]) != 8589934592 { ver 16; }
+    değişken m: Y<metin> = Y { a: ["ab", metin_birlestir("a", "b")], b: "" };
+    eğer m.say("ab") != 2 { ver 4; }
+    değişken k: Y<kesirli64> = Y { a: [1.5, 2.5], b: 0.0 };
+    eğer k.enb() != 2.5 { ver 5; }
+    // annotasyonsuz çağrı: özelleştirme tipi yalnız dönüşten bilinir
+    değişken s = sar(N { a: 8589934592, b: "abc" });
+    değişken n = ilk(&s);
+    eğer (n.a != 8589934592) veya (n.b != metin_birlestir("ab", "c")) { ver 6; }
+    // iki tip parametresi
+    değişken e: E<metin, tam64> = E { k: ["a"], v: [1] };
+    dizi_ekle(e.k, metin_birlestir("b", "c"));
+    dizi_ekle(e.v, 8589934592);
+    eğer bul(&e, "bc", 0) != 8589934592 { ver 7; }
+    değişken i2 = ikili("ab", 8589934592 olarak tam64);
+    eğer i2.v[0] != 8589934592 { ver 8; }
+    // iç içe dizi ve seçimlik yük
+    değişken q: Q<tam64> = Q { a: [[1], [8589934592]], s: değer([8589934592]) };
+    eğer q.a[1][0] != 8589934592 { ver 9; }
+    eşleş q.s { değer(d) => { eğer d[0] != 8589934592 { ver 10; } } hiç => { ver 11; } }
+    değişken c: C<tam64> = C::A([8589934592]);
+    eşleş c { C::A(d) => { eğer d[0] != 8589934592 { ver 12; } } C::B => { ver 13; } }
+    // `T` yalnız beklenen tipten
+    değişken b: Dizi<tam64> = bos();
+    dizi_ekle(b, 8589934592);
+    eğer b[0] != 8589934592 { ver 14; }
+    değişken a: A = A { y: G { a: 8589934592 } };
+    eğer a.y.a != 8589934592 { ver 15; }
+    değişken h: H<tam64> = yeni();
+    eğer dizi_boyut(h.d) != 0 { ver 17; }
+    h.s = değer(8589934592);
+    eşleş h.s { değer(v) => { eğer v != 8589934592 { ver 18; } } hiç => { ver 19; } }
+    // alıcının tipi yalnız değerden: kapanışın dönüşü, annotasyonsuz dizi literali
+    değişken f = |x: tam32| kur();
+    eğer (f(1).enb() != 8589934592) veya (ilk(&f(1)) != 8589934592) { ver 20; }
+    değişken l = [kur()];
+    eğer (l[0].enb() != 8589934592) veya (ilk(&l[0]) != 8589934592) { ver 21; }
+    için o: l { eğer o.enb() != 8589934592 { ver 22; } }
+    ver 42;
+}

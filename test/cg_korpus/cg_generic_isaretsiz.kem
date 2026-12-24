@@ -1,0 +1,33 @@
+// D-1022: `T` işaretsizken karşılaştırma, bölme, kalan, sağa kaydırma ve genişletme işaretsiz olmalı (öncesinde hep işaretliydi:
+// `enb(4000000000, 40)` → 40).
+yapı K<T> { a: T; d: Dizi<T>; }
+işlev enb<T>(a: T, b: T) -> T { eğer a > b { ver a; } ver b; }
+işlev bol<T>(a: T, b: T) -> T { ver a / b; }
+işlev kalan<T>(a: T, b: T) -> T { ver a % b; }
+işlev kat<T>(a: T, n: tam32) -> Dizi<T> {
+    değişken d: Dizi<T> = [];
+    değişken i: tam32 = 0;
+    iken i < n { dizi_ekle(d, a); i = i + 1; }
+    ver d;
+}
+işlev denb<T>(k: &K<T>) -> T { değişken m: T = k.a; için e: k.d { eğer e > m { m = e; } } ver m; }
+
+işlev main() -> tam32 {
+    değişken x: dtam32 = 4000000000;
+    değişken y: dtam32 = 40;
+    eğer enb(x, y) != x { ver 1; }
+    eğer bol(x, y) != 100000000 { ver 2; }
+    eğer kalan(x, 7 olarak dtam32) != 3 { ver 3; }     // işaretli yorum: -1
+    // aynı işlevin işaretli örneği AYRI kalır
+    değişken i: tam32 = 0 - 5;
+    eğer enb(i, 3) != 3 { ver 4; }
+    değişken s: dtam16 = 60000;
+    değişken t: tam32 = 0;
+    için e: kat(s, 3) { t = t + (e olarak tam32); }
+    eğer t != 180000 { ver 5; }
+    değişken k: K<dtam8> = K { a: 1, d: [200, 100] };
+    eğer (denb(&k) olarak tam32) != 200 { ver 6; }
+    değişken b: dtam64 = 18000000000000000000;
+    eğer enb(b, 1 olarak dtam64) != b { ver 7; }
+    ver 42;
+}
