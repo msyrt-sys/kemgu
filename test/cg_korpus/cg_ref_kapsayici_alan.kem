@@ -1,0 +1,88 @@
+// [D-1033] Kapsayıcıdan gelen referansın alanı (`d[0].u`, `t.r.u`, `değer(r)`, `için r: d`) ve kökünde dizi elemanı ya da
+// referans olan alan ataması. Okuma sabit 0 üretiyordu, atama sessizce düşüyordu; tanı yoktu.
+yapı S { a: tam32; u: tam64; }
+yapı T { r: &değişken S; s: S; d: Dizi<S>; }
+yapı K<T> { v: T; d: Dizi<T>; }
+çeşit C { A(&S), Y }
+sabit B: tam64 = 8589934592;
+
+işlev kendisi(r: &değişken S) -> &değişken S { ver r; }
+işlev diziyi_degistir(d: Dizi<S>) -> tam64 { d[0].a = 7; ver B + 9; }
+işlev koy<T>(k: &değişken K<T>, t: T) { k.d[0] = t; }
+
+işlev oku() -> tam32 {
+    değişken x: S = S { a: 1, u: 8589934597 };
+    değişken d: Dizi<&S> = [&x];
+    eğer d[0].u != B + 5 { ver 1; }
+    eğer dizi_al(d, 0).u != B + 5 { ver 2; }
+    için r: d { eğer r.u != B + 5 { ver 3; } }
+    değişken e = [[&x]];
+    eğer e[0][0].u != B + 5 { ver 4; }
+    değişken o: seçimlik<&S> = değer(&x);
+    eşleş o { değer(r) => { eğer r.u != B + 5 { ver 5; } } hiç => { ver 6; } }
+    değişken c: C = C::A(&x);
+    eşleş c { C::A(r) => { eğer r.u != B + 5 { ver 7; } } C::Y => { ver 8; } }
+    değişken k: K<&S> = K { v: &x, d: [&x] };
+    eğer k.v.u + k.d[0].u != 2 * B + 10 { ver 9; }
+    değişken r = &x;
+    değişken m = [r];
+    x.u = B + 6;
+    eğer m[0].u != B + 6 { ver 10; }   // kopya değil
+    ver 0;
+}
+işlev yaz() -> tam32 {
+    değişken x: S = S { a: 1, u: 5 };
+    değişken t: T = T { r: &değişken x, s: S { a: 1, u: 5 }, d: [S { a: 1, u: 5 }, S { a: 2, u: 6 }] };
+    t.r.u = B + 1;
+    eğer x.u != B + 1 { ver 21; }
+    t.s.u = B + 2;
+    eğer t.s.u != B + 2 { ver 22; }
+    değişken i: tam64 = 1;
+    t.d[i].u = t.d[0].u + t.d[i].u;
+    eğer (t.d[1].u != 11) veya (t.d[1].a != 2) veya (t.d[0].u != 5) { ver 23; }
+    t.d[0].u = diziyi_degistir(t.d);   // değer hesabı aynı elemanı değiştirir: ikisi de kalır
+    eğer (t.d[0].a != 7) veya (t.d[0].u != B + 9) { ver 24; }
+    değişken m: Dizi<&değişken S> = [&değişken x];
+    m[0].u = B + 3;
+    eğer x.u != B + 3 { ver 25; }
+    için q: m { q.u = B + 10; }
+    eğer x.u != B + 10 { ver 31; }
+    değişken o: seçimlik<&değişken S> = değer(&değişken x);
+    eşleş o { değer(q) => { q.u = B + 11; } hiç => { ver 32; } }
+    eğer x.u != B + 11 { ver 33; }
+    değişken y = m[0];
+    y.u = B + 12;
+    eğer x.u != B + 12 { ver 34; }
+    kendisi(&değişken x).u = B + 4;
+    eğer x.u != B + 4 { ver 26; }
+    (&değişken x).a = 9;
+    eğer x.a != 9 { ver 27; }
+    güvensiz {
+        değişken p: *S = (&değişken x) olarak *S;
+        p[0].u = B + 7;
+        eğer x.u != B + 7 { ver 28; }
+        (*((&değişken x) olarak *S)).u = B + 8;
+        eğer x.u != B + 8 { ver 29; }
+    }
+    değişken k: K<S> = K { v: S { a: 1, u: 5 }, d: [S { a: 1, u: 5 }] };
+    koy(&değişken k, S { a: 3, u: B });
+    k.d[0].a = 4;
+    eğer (k.d[0].a != 4) veya (k.d[0].u != B) { ver 30; }
+    ver 0;
+}
+işlev indeks() -> tam32 {   // tam64/dar indeks: önceden geçersiz IR
+    değişken d: Dizi<tam32> = [5, 6];
+    değişken i: tam64 = 1;
+    d[i] = d[i] + 1;
+    dizi_yaz(d, i, dizi_al(d, i) + 1);
+    değişken b: dtam8 = 1;
+    eğer d[b] != 8 { ver 41; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken r: tam32 = oku();
+    eğer r == 0 { r = yaz(); }
+    eğer r == 0 { r = indeks(); }
+    eğer r != 0 { ver 100 + r; }
+    ver 42;
+}

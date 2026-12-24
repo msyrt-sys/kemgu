@@ -1,0 +1,29 @@
+// [D-1033] `kendin.<alan>.metot()` alıcısı hiç denetlenmiyordu: olmayan metot (T009), eksik (T010) ve yanlış (T001)
+// argüman, `&T` ardındaki değiştiren metot (T022) sessizdi. Aynı adlı iki desen bağlamasının ilki de öyleydi.
+yapı S { a: tam32; u: tam64; }
+yapı D { s: S; }
+yapı T { r: &D; }
+uygula S {
+    işlev art(&değişken kendin) { kendin.u = kendin.u + 1; }
+    işlev iki(&kendin, n: tam32) -> tam32 { ver n; }
+}
+uygula D {
+    işlev oku(&kendin) {
+        kendin.s.yok();
+        kendin.s.iki();
+        kendin.s.iki("a");
+        kendin.s.iki(1);
+        kendin.s.art();
+    }
+    işlev yaz(&değişken kendin) { kendin.s.art(); }
+}
+işlev main() -> tam32 {
+    değişken x: D = D { s: S { a: 1, u: 5 } };
+    değişken t: T = T { r: &x };
+    t.r.s.art();
+    değişken o: seçimlik<&D> = değer(&x);
+    eşleş o { değer(q) => { q.yok(); } hiç => { } }
+    değişken d: Dizi<S> = [x.s];
+    için q: d { q.iki(1); }
+    ver 42;
+}
