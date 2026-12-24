@@ -1,4 +1,6 @@
-"""Kâhini depo içi modül yollarıyla başlat. Kullanım: konak.py mimari dizin ... -- betik arg ..."""
+"""Kâhini depo içi modül yollarıyla başlat. Kullanım: konak.py mimari dizin ... -- betik arg ...
+
+mimari `yalniz:x86_64` ise betiğin her denetimi QEMU ister: QEMU olmayan her konakta (CI) kapı bildirerek atlanır."""
 from pathlib import Path
 import os
 import runpy
@@ -14,6 +16,10 @@ def main():
     betik = KOK / sys.argv[ayir + 1]
     if not betik.is_file():
         raise FileNotFoundError(betik)
+    yalniz, mimari = mimari.startswith("yalniz:"), mimari.removeprefix("yalniz:")
+    if yalniz and not shutil.which("qemu-system-" + mimari):
+        print(f"ATLANDI (qemu-system-{mimari} yok): {betik.name}")
+        return
     if os.name == "nt" and mimari != "konak" and not shutil.which("qemu-system-" + mimari):
         print(f"ATLANDI (Windows, {mimari} QEMU yok): {betik.name}")
         return

@@ -1,29 +1,50 @@
-# KEMGU OS için kullanıcı programı
+# KEMGU-OS için program yazma
 
-Kullanıcı programı ayrı bir x86_64 ELF dosyasıdır. Çekirdek dosyayı FAT32 üzerinden açar, yüklenebilir segmentleri sürecin özel sayfalarına kopyalar ve kullanıcı kipinde başlatır. Kaynakta giriş işlevi `kullanici_main(argc: tam64,argv: tam64) -> tam64` olur. Döndüğü sayı kabukta süreç çıkış kodudur.
+Önce [derleyiciyi ve QEMU'yu hazırla](KEMGU_Kurulum.md).
+Aşağıdaki programlar x86_64 konuğunda çalışır. Konak programındaki
+`main` yerine `kullanici_main` yaz. İlk parametre argüman sayısını,
+ikincisi argüman listesinin adresini taşır. Dönüş değeri kabukta
+çıkış kodu olarak görünür.
 
-## Derleme ve çalıştırma
+## İlk konsol programı
 
-İlk örneği `build/okuornek.kem` olarak kaydedin. Repo kökünde aşağıdaki komutları çalıştırın.
+[ilk.kem](../test/kullanici/kilavuz/ilk.kem) bir satır yazıp
+başarıyla çıkar. `kag_satir` satır sonunu ekler.
 
-```bash
-make -j8 build/kemgu build/codegen build/kdl_runtime.o
-python3 tests/qemu/surec_elf.py build/okuornek.elf --kaynak build/okuornek.kem --derleyici build/kemgu
+<!-- program: ilk -->
+```kem
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    kag_satir("Merhaba KEMGU");
+    ver 0;
+}
 ```
 
-Aynı komutta `--derleyici build/codegen` self-host derleyicisini seçer. Araç kullanıcı heap'ini, dizi işlemlerini, sistem çağrısı sarmalayıcılarını ve başlangıç kodunu kaynakla birleştirir. Clang x86_64 freestanding nesnesi üretir. LLD, `linker/user-x86_64.ld` ile bağlar. Araç makine türünü, giriş adresini ve segment izinlerini denetler. Yazılabilir veri bölümündeki `/bin` dizinine ELF'i yerleştirin. Kabukta `baslat okuornek /diskler/usb0p2/notlar/günlük.txt` komutu programı ön planda çalıştırır. Dağıtım görüntüsünde `test/kullanici/*.kem` kaynakları aynı araçla otomatik derlenir.
+Depo kökünde derle. ELF dosyasını yalnız konuk çalıştırabilir.
+
+```bash
+make all
+python3 tests/qemu/surec_elf.py build/ilk.elf --kaynak test/kullanici/kilavuz/ilk.kem --derleyici build/kemgu
+make calistir_bm_x86_belge15
+```
+
+Son komut [kaynak dizinindeki](../test/kullanici/kilavuz/) programları
+derler ve geçici USB imajının `/bin` dizinine yerleştirir. QEMU'da
+`baslat ilk` komutunun `Merhaba KEMGU` yazdığını ve sıfır döndüğünü
+denetler. Kendi değişikliklerini sınamak için önce
+`python3 tools/kapi/program_kilavuzu.py --yaz` ile bu sayfayı güncelle.
+Beklenen sonucu değiştirirsen kâhin farkı gösterir.
 
 ## Bir dosyayı stdout'a kopyalama
 
-`argv[0]` yürütülen programın yoludur. Örnek, dosya yolunu ikinci argümandan alır. Kısa okumayı işler, sıfır baytı EOF sayar ve açtığı tanımlayıcıyı kapatır.
+`argv[0]` yürütülen programın yoludur. Örnek, dosya yolunu ikinci argümandan alır. `baslat okuornek /diskler/usb0p2/notlar/günlük.txt` ile dene. Kısa okumayı işler, sıfır baytı EOF sayar ve açtığı tanımlayıcıyı kapatır.
 
 <!-- program: okuornek -->
 ```kem
-işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc != 2 { ver 2; }
     değişken fd: tam64 = sis_ac(sis_argv(argv,1),0);
     eğer fd < 0 { ver 3; }
-    değişken p: tam64 = malloc(512) olarak tam64;
+    değişken p: tam64 = kag_ayir(512);
     eğer p == 0 { sis_kapat(fd); ver 4; }
     değişken n: tam64 = sis_oku(fd,p,512);
     iken n > 0 {
@@ -31,7 +52,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
         n=sis_oku(fd,p,512);
     }
     sis_kapat(fd); eğer n < 0 { ver 6; } ver 0;
-} }
+}
 ```
 
 ## Ekran ve olay
@@ -40,15 +61,15 @@ Bu örnek yeşil yazıyla bir tuş ister. Birleşik olayın ilk alanı tür, tu�
 
 <!-- program: olayornek -->
 ```kem
-işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
-    değişken p: tam64 = malloc(56) olarak tam64;
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64 = kag_ayir(56);
     eğer p == 0 veya sis_ekran_temizle(1056832) < 0 { ver 2; }
     eğer sis_hucre(2,1,"Tuşa bas",65280,1056832) < 0 { ver 3; }
     iken doğru {
         eğer sis_olay_bekle(p,1,-1) < 0 { ver 4; }
         eğer sis_alan(p,0) == 1 ve sis_alan(p,3) != 0 { ver 0; }
     } ver 0;
-} }
+}
 ```
 
 ## Bağlama noktaları arasında dosya aktarma
@@ -65,13 +86,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
 }
 ```
 
-## Sınırlar
-
-Kod ve verinin başlangıcı `0x54200000`, üst sınırı `0x54600000` olur. Kullanıcı heap'i 8 MiB'dir. ELF yükleyicisi örtüşen segmentleri, yazılabilir ve çalıştırılabilir bir sayfayı ve görüntü alanı dışındaki hedefi reddeder. En fazla sekiz süreç yuvası ve süreç başına 16 fd bulunur. Bir çağrıda en çok 16 KiB okunur veya 4 KiB yazılır. FAT32 yazma sınırı dosya başına 64 KiB'dir. Komut en çok 32 argüman alır. Hata numaraları, kayıtlardaki alanların sırası ve boru uçlarının sahipliği ABI tablosundadır. [Sistem çağrıları](KEMGU_OS_Syscall_ABI.md)
-
-`make calistir_bm_x86_belge15` bu sayfadaki altı kaynak bloğunu çıkarır, iki derleyiciyle yeniden üretir ve OVMF altında çalıştırır.
-
-## IPv4 adresine ICMP echo gönderme
+## Ağ istemcisi ile yerel yankı isteği
 
 `baslat yankiornek 127.0.0.1` bir ICMP soketi açar. Adresi bir DNS adıyla da verebilirsiniz. İstek kaydında sıra numarası ve milisaniye cinsinden zaman aşımı vardır. Başarılı çağrı gidiş dönüş süresini mikrosaniye cinsinden verir.
 
@@ -96,7 +111,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
 
 ## İki UDP portundan ilk hazır olanı okuma
 
-`baslat bekleornek` 9118 ve 9119 portlarını dinler. Başka bir makineden konuk IPv4 adresindeki bu portlardan birine kısa bir metin datagramı gönderin. Her bekleme kaydı 24 bayttır. Kayıt fd, istenen olaylar ve gerçekleşen olaylar için üç i64 alan içerir. Okuma biti 1, yazma biti 2, hata biti 4 değerindedir. Örnek beş saniye içinde gelen ilk datagramdan en çok 128 baytı standart çıktıya yazar.
+`baslat bekleornek` 9118 ve 9119 portlarını dinler. Testte yalıtılmış sanal ağ eşi iki portu ayrı ayrı dener. Her bekleme kaydı 24 bayttır. Kayıt fd, istenen olaylar ve gerçekleşen olaylar için üç i64 alan içerir. Okuma biti 1, yazma biti 2, hata biti 4 değerindedir. Örnek beş saniye içinde gelen ilk datagramdan en çok 128 baytı standart çıktıya yazar.
 
 <!-- program: bekleornek -->
 ```kem
@@ -145,3 +160,66 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     ver 0;
 }
 ```
+
+## Pencereli program
+
+`baslat pencere` bir pencere açar. Başlık çubuğunun altında beyaz
+bir çizgi görmelisin. Bir tuşa basınca program çıkar. Program kendi
+çizim alanını yönetir. Masaüstünün uygulama menüsüne kayıt gerekmez.
+
+`pnc_ac` pencereyi masa modeline ekler. `pnc_satir` her satırın
+çerçevesini çizer ve `icerik` işlevine pencereye göre satır numarasını
+verir. Aynı tamponu önce ekran bilgisi, sonra tek bir piksel satırı ve
+son olarak klavye olayı için kullanabilirsin. Çizim bitmeden olayı
+okursan tamponun başındaki pikselleri değiştirirsin.
+
+<!-- program: pencere -->
+```kem
+kullan drivers::ekran::pencere::{ Pencere, PencereMasa, pnc_masa, pnc_ac, pnc_satir };
+kullan drivers::ekran::yuzey::{ yuzey_bagla, yuzey_satir_kodu, yuzey_satir_ac, yuzey_yaz };
+
+işlev piksel(taban: tam64, x: tam32, renk: tam32) -> tam32 {
+    yuzey_yaz(yuzey_satir_ac(taban), x, 0, renk);
+    ver 0;
+}
+
+// Pencerenin ortasına yatay bir çizgi koy.
+işlev icerik(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 {
+    eğer y == p.yuk / 2 {
+        değişken x: tam32 = p.x + 16;
+        iken x < p.x + p.gen - 16 {
+            piksel(taban, x, 0xffffff);
+            x = x + 1;
+        }
+    }
+    ver 0;
+}
+
+işlev kullanici_main(argc: tam64, argv: tam64) -> tam64 {
+    değişken alan: tam64 = kag_ayir(320 * 4);
+    eğer alan == 0 veya sis_ekran_bilgi(alan) < 0 { ver 1; }
+    eğer sis_alan(alan, 2) < 320 veya sis_alan(alan, 3) < 200 { ver 2; }
+    değişken masa: PencereMasa = pnc_masa(320, 200);
+    eğer değil pnc_ac(&değişken masa, 1, 32, 24, 256, 144) { ver 3; }
+    değişken satir: tam64 = yuzey_satir_kodu(yuzey_bagla(alan, 320, 320, 1, 320), 0);
+    eğer satir == 0 veya sis_ekran_temizle(0) < 0 { ver 4; }
+    değişken y: tam32 = 0;
+    iken y < masa.yuk {
+        pnc_satir(&masa, y, satir, piksel, 0, icerik);
+        eğer sis_piksel_satiri(y olarak tam64, alan, 320) != 0 { ver 5; }
+        y = y + 1;
+    }
+    iken doğru {
+        eğer sis_olay_bekle(alan, 1, -1) < 0 { ver 6; }
+        eğer sis_alan(alan, 0) == 1 ve sis_alan(alan, 3) != 0 { ver 0; }
+    }
+    ver 0;
+}
+```
+
+## Hata ayıklama
+
+Sıfırdan farklı çıkış kodunu kaynaktaki `ver` satırlarıyla eşleştir.
+Argümanları, dosya yolunu ve açtığın tanımlayıcıların her dönüşte
+kapatıldığını kontrol et. Çağrıların alan sıralarını ve hata kodlarını
+[sistem çağrıları tablosunda](KEMGU_OS_Syscall_ABI.md) bulabilirsin.

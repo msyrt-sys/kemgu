@@ -122,7 +122,8 @@ genel işlev ramfs_sil(s: &değişken RamDosyalar,y: RamYer,dizin: mantıksal) -
     n.etkin=yanlış; n.boy=0; dizi_yaz(s.dugumler,y.no,n); ver tamam(doğru);
 }
 genel işlev ramfs_tasi(s: &değişken RamDosyalar,eski: RamYer,yeni: RamYer) -> sonuç<mantıksal,metin> {
-    eğer eski.no <= 0 veya yeni.no >= 0 { ver hata("/ram tasima hedefi"); }
+    eğer eski.no < 0 { ver hata("bulunamadi"); }
+    eğer eski.no == 0 veya yeni.no >= 0 { ver hata("/ram tasima hedefi"); }
     değişken n: RamDugum = dizi_al(s.dugumler,eski.no); değişken ust: tam32 = yeni.ust;
     iken ust > 0 { eğer ust == eski.no { ver hata("dizin kendi altina tasinamaz"); } değişken a: RamDugum = dizi_al(s.dugumler,ust); ust=a.ust; }
     n.ust=yeni.ust; n.ad=metin_kes(yeni.ad,0,metin_uzunluk(yeni.ad)); dizi_yaz(s.dugumler,eski.no,n); ver tamam(doğru);

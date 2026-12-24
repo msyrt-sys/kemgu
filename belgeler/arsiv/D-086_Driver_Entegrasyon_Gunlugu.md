@@ -1,3 +1,5 @@
+> Arşiv. Kaldırılan C karşılaştırmasına ait günlük. [Güncel karşılığı](../KEMGU_Kurulum.md).
+
 > **[D-638] TARİHSEL KAYIT — kapanmış bir kampanyanın günlüğü.**
 > Bu dosya kök dizinde `TODO.md` adıyla duruyordu ve adı yüzünden **canlı bir
 > yapılacaklar listesi gibi okunuyordu**; oysa on iki maddesinin tamamı `[DONE]`

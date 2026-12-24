@@ -1,0 +1,1319 @@
+<!-- dalga32-kapi: tests/qemu/dalga32_kilavuz_kahin.py -->
+```text
+kilavuz konular
+kilavuz ara pencere
+kilavuz ara --kok pencerelerden
+kilavuz konu yerel-ag-ve-http
+```
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_pty_qemu.py -->
+```text
+echo Ağaç İş
+cat /merhaba.txt
+```
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_guc_qemu.py -->
+```text
+yeniden
+```
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_seri_dosya_qemu.py -->
+```text
+seri dosya /diskler/sata0p2/donanim.txt
+```
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_ag_acilis_qemu.py -->
+```text
+echo agdan-acilis
+```
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_masaustu_donanim.py -->
+```text
+ag durum
+```
+
+<!-- dalga44-kapi: tests/drivers/ag/dalga44_intel_qemu.py -->
+```text
+ag durum
+```
+
+<!-- dalga44-kapi: tests/drivers/ses/dalga44_kayit_qemu.py -->
+```text
+ses kaydet /diskler/usb0p2/kayit.wav 200
+```
+
+<!-- dalga44-kapi: tests/drivers/uart/dalga44_donanim_qemu.py -->
+```text
+donanim rapor
+cat /ev/donanim.txt
+```
+
+<!-- dalga36-kapi: tests/drivers/uart/dalga36_donanim_qemu.py -->
+```text
+donanim rapor usb
+```
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+kur nvme0 --evet
+```
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+kur sata0 --evet
+```
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_sifreli_kur_qemu.py -->
+```text
+kur --sifreli nvme0 --evet
+sifreli ac nvme0p4
+```
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+ayarlar
+ayarlar pencere
+ayarlar yaz ekran=800x600 saat_dilimi=+02:00
+```
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+ayarlar yaz oturum=acik
+baslat /ev/masaustu.elf terminal
+ayarlar yaz oturum=kapali
+```
+
+<!-- dalga52-kapi: tests/drivers/disk/dalga52_yedek_qemu.py -->
+```text
+yedekle /diskler/usb0p1/tam.zip /ev/belge
+yedekle --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim.zip /ev/belge
+geri_yukle --degistir /diskler/usb0p1/artim.zip /ev/belge/bir.txt
+```
+
+<!-- dalga52-kapi: tests/drivers/disk/dalga52_yedek_qemu.py -->
+```text
+yedekle --deflate /diskler/usb0p1/sikismis.zip /ev/oran
+yedekle --deflate --artimli /diskler/usb0p1/tam.zip /diskler/usb0p1/artim-s.zip /ev/belge
+```
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_yedek_qemu.py -->
+```text
+bagla --yazilabilir usb0p1
+yedekle /diskler/usb0p1/yedek.zip
+geri_yukle /diskler/usb0p1/yedek.zip
+```
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_guncel_qemu.py -->
+```text
+guncelle https://dalga39.test/iyi
+```
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_guncel_qemu.py -->
+```text
+guncelle --denetle https://dalga39.test/kararli
+```
+
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
+```text
+bagla --yazilabilir usb0p2
+cd /diskler/usb0p2/bin
+echo ilk > n.txt
+echo ikinci >> n.txt
+kedi < n.txt
+```
+
+<!-- dalga32-kapi: tests/qemu/ramdisk_kahin.py -->
+```text
+mkdir /ev/agac
+mkdir /ev/agac/alt
+yaz /ev/agac/alt/çığ.txt içerik
+find /ev/agac -name *.txt
+cp -r /ev/agac /ev/kalici
+du /ev/kalici
+df /ev/kalici
+```
+
+<!-- dalga32-kapi: tests/drivers/fs/fsck_qmp.py -->
+```text
+fsck /diskler/nvme0p1
+bagla --yazilabilir nvme0p1
+fsck --onar /diskler/nvme0p1
+fsck /diskler/nvme0p1
+```
+
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
+```text
+kedi < iz.txt | bul ağaç | say > sonuc.txt
+kedi < utf.txt | head -n 2
+wc -w < utf.txt
+kedi < utf.txt | sort
+kedi < utf.txt | uniq
+```
+
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
+```text
+ayarla AD=ağaç
+echo $AD
+ayarla AD=ikinci
+ortam
+calistir -e deneme.ks
+echo $?
+calistir deneme.ks
+```
+
+<!-- dalga32-kapi: tests/qemu/boru_kahin.py -->
+```text
+calistir -e akis.ks iki uc
+```
+
+<!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->
+```text
+calistir /diskler/usb0p2/bin/kemgu.elf --token /ev/ornek.kem
+calistir /diskler/usb0p2/bin/kemgu.elf --parse /ev/ornek.kem
+calistir /diskler/usb0p2/bin/kemgu.elf --check /ev/ornek.kem
+```
+
+<!-- dalga53-kapi: tests/qemu/dalga53_llvm.py -->
+```text
+calistir /diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem
+/diskler/usb0p2/bin/kemgu.elf --llvm /ev/ornek.kem > /ev/ornek.ll
+```
+
+<!-- dalga52-kapi: tests/qemu/dalga52_kemgu_kahin.py -->
+```text
+calistir /diskler/usb0p2/bin/kemgu.elf --ornekler /ev/ornekler
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_takmagecmis_kahin.py -->
+```text
+gecmis ara merhaba
+!-3
+```
+
+<!-- dalga32-kapi: tests/qemu/duzenle_kahin.py -->
+```text
+calistir /diskler/usb0p2/bin/duzenle.elf /diskler/usb0p2/notlar/deneme.txt
+```
+
+<!-- dalga32-kapi: tests/qemu/is_kahin.py -->
+```text
+hesap uzun &
+isler
+sonlandir %3
+onplan %3
+echo $?
+```
+
+<!-- dalga32-kapi: tests/drivers/uygulama/ps_qmp.py -->
+```text
+baslat hesap uzun &
+top
+sonlandir 1
+ps
+bekle 1
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_sinyal_kahin.py -->
+```text
+sinyal &
+oldur -DURDUR 1
+ps
+oldur -KULLANICI1 1
+oldur -SURDUR 1
+oldur -SONLANDIR 1
+bekle 1
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_oncelik_kahin.py -->
+```text
+oncelik 1 hesap uzun yerel &
+oncelik 4 hesap uzun yerel &
+ps
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_zaman_kahin.py -->
+```text
+zaman hesap
+zaman surecden cocuk
+echo $?
+ps -kaynak
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_agac_kahin.py -->
+```text
+zaman agacden yaprak
+zaman agacden
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_takmagecmis_kahin.py -->
+```text
+takma ters=echo $# $2 $1
+ters ilk son
+```
+
+<!-- dalga32-kapi: tests/drivers/usb/seri_qmp.py -->
+```text
+seri
+seri yaz Merhaba seri
+seri oku
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_izle_kahin.py -->
+```text
+mkdir /ev/olay
+izle /ev/olay
+yaz /ev/olay/ilk.txt bir
+mv /ev/olay/ilk.txt /ev/olay/son.txt
+sil /ev/olay/son.txt
+izle oku
+izle durdur
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_izle_kahin.py -->
+```text
+izle -r /ev/olay/alt
+mkdir /ev/olay/alt/derin
+yaz /ev/olay/alt/derin/iz.txt veri
+izle oku
+izle durdur
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_dns_kahin.py -->
+```text
+ag dns tcp 10.0.2.100
+cozumle cache.test
+ag dns tcp kapat
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_dns_kahin.py -->
+```text
+ag dns tcp 10.0.2.100
+cozumle --aaaa ipv6.test
+cozumle --ters 192.0.2.17
+cozumle --ters 2001:db8::17
+ag dns tcp kapat
+```
+
+<!-- dalga32-kapi: tests/qemu/ag_tcp_secenek.py -->
+```text
+ag tcp liste
+ag tcp 1
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_tcp_kucuk_kahin.py -->
+```text
+ag tcp nagle kapat
+ag tcp nagle ac
+ag tcp gecikmeli kapat
+ag tcp gecikmeli ac
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_http_kahin.py -->
+```text
+sunucu http /diskler/usb0p2/bin
+```
+
+<!-- dalga32-kapi: tests/qemu/is_kahin.py -->
+```text
+ag ayarla 10.0.2.15/24 10.0.2.2
+```
+
+<!-- dalga32-kapi: tests/qemu/ag_http_kahin.py -->
+```text
+sunucu http /ev
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_arm_http_kahin.py -->
+```text
+sunucu http /ev/VERI
+```
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_spark_qemu.py -->
+```text
+ssh-anahtar uret
+```
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_openssh_qemu.py -->
+```text
+ssh -i /diskler/usb0p2/veri/client $HEDEF
+```
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_kanal_qemu.py -->
+```text
+ssh -e LANG=deney $HEDEF
+ssh $HEDEF cikti > /diskler/usb0p2/ssh.bin
+```
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_sftp_qemu.py -->
+```text
+ssh kopyala al $HEDEF al.bin /diskler/usb0p2/aldi.bin
+ssh kopyala gonder $HEDEF /diskler/usb0p2/veri/sftp.bin gonder.bin
+```
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_yeniden_qemu.py -->
+```text
+ssh --yeniden -i /diskler/usb0p2/veri/client $HEDEF
+```
+
+<!-- dalga37-kapi: tests/drivers/ag/dalga37_yon_qemu.py -->
+```text
+ssh -L $YON -i /diskler/usb0p2/veri/client $HEDEF &
+```
+
+<!-- dalga36-kapi: tests/drivers/ag/dalga36_ssh_qemu.py -->
+```text
+ssh_kex --yardim
+```
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+indir https://dalga39.test/yon gzip.txt
+indir https://dalga39.test/ilk aralik.txt
+indir --devam https://dalga39.test/aralik aralik.txt
+```
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+tls dene dalga39.test
+```
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_guven_qemu.py -->
+```text
+guven ekle /diskler/usb0p2/veri/ca.pem
+guven listele
+```
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+indir -k https://yanlis.test/metin dogrulanmadi.txt
+```
+
+<!-- dalga39-kapi: tests/drivers/ag/dalga39_https_qemu.py -->
+```text
+indir https://dalga39.test/duz duz.txt
+goster --metin duz.txt
+indir https://dalga39.test/sayfa sayfa.html
+goster --html sayfa.html
+```
+
+<!-- dalga32-kapi: tests/qemu/ag_paket_kahin.py -->
+```text
+paket guncelle ./depo
+paket liste
+cd /ev/bin
+paket kur hesapla
+hesapla 44-2
+paket kaldir hesapla
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga26_uygulama.py -->
+```text
+sunucu 18080 /ev/bin &
+paket guncelle http://127.0.0.1:18080
+paket kur kurulan
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga26_uygulama.py -->
+```text
+dosyalar /ev/sol /ev/sag
+hesap (1.25+2.5)*2
+hesap gecmis
+baslat saat geri 2
+```
+
+<!-- dalga32-kapi: tests/drivers/fs/buyuk_disk_kahin.py -->
+```text
+profil baslat
+cp /diskler/usb1p1/BUYUK.BIN /diskler/sata0p1/KOPYA.BIN
+profil durdur
+profil oku
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_duzenle_kahin.py -->
+```text
+baslat duzenle /ev/veri/duz.txt
+```
+
+<!-- dalga32-kapi: tests/qemu/arm_kabuk_parite.py -->
+```text
+echo ilk > YON.TXT
+echo son >> YON.TXT
+cat < YON.TXT | kedi | cat
+duzenle GIRDI/ESKI.TXT
+calistir -e GIRDI/AKIS.KS iki uc
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_arm_parite_kahin.py -->
+```text
+konsol sec 2
+konsol listele
+bagla iso virtio0p3 /mnt/cd
+arsiv liste /ev/VERI/IN.ZIP
+arsiv olustur CIKTI.ZIP --deflate PARCA.TXT
+ag ayarla 192.0.2.2/24 0.0.0.0
+ag dhcp sunucu 192.0.2.40 8
+ag dns sunucu /ev/VERI/DNS.TXT
+ag dhcp istemci
+cozumle kontrol.test
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_arm_kullanici_kahin.py -->
+```text
+giris yon
+yonetici kullanici listele
+yonetici kullanici ekle eda 1050 42
+yonetici bagla ext2-rw virtio0p3 /mnt/veri
+kip 640 /mnt/veri/ortak/yeni
+calistir /mnt/veri/is.ks
+cikis
+```
+
+<!-- dalga27-kapi: tests/drivers/fs/ext2_vfs_kahin.py -->
+```text
+bagla ext2 sata0p1 /mnt/veri
+ls /mnt/veri
+cd /mnt/veri/alt
+cat konuk.txt
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_istem_kahin.py -->
+```text
+ayarla ISTEM=%u:%d:%t:%k
+cd /mnt/renk
+ls --renk
+ayarla ISTEM=
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_tab_kahin.py -->
+```text
+mkdir /ev/tab
+yaz /ev/tab/alfa.txt ilk
+yaz /ev/tab/alfa2.txt ikinci
+```
+
+<!-- dalga52-kapi: tests/qemu/dalga35_tab_kahin.py -->
+```text
+kaynak /ev/veri/d52sekme.ks
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_bicim_kahin.py -->
+```text
+echo $(hesap --kayan 1/8)
+bicimle --metin "%s %05d %.2f%%\n" "iki  soz" -7 3.256
+bicimle --metin %s:%04d\n yan -7 > /ev/bicim-sonuc.txt
+cat /ev/bicim-sonuc.txt
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_notlar_kahin.py -->
+```text
+bagla ext2-rw nvme0p1 /mnt/not
+cd /mnt/not/defter
+notlar ekle İş okul bir ağaç
+notlar listele okul
+notlar ara ağaç
+```
+
+<!-- dalga27-kapi: tests/drivers/dalga27_kabuk.py -->
+```text
+echo $(pwd)
+echo $(echo $((2+3*4)))
+```
+
+<!-- dalga27-kapi: tests/drivers/dalga27_kabuk.py -->
+```text
+islev selam {
+ yerel A=ic
+ echo $A-$1
+}
+```
+
+<!-- dalga27-kapi: tests/drivers/dalga27_kabuk.py -->
+```text
+echo bas && echo son
+cat /ev/yok && echo hata || echo yedek
+```
+
+<!-- dalga27-kapi: tests/drivers/dalga27_kabuk.py -->
+```text
+kedi <<SON
+ilk
+  iki && uc
+$AD
+SON
+```
+
+<!-- dalga27-kapi: tests/qemu/program15_kahin.py -->
+```text
+baslat bul -E ^ağa.$ desen.txt
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_renk_kahin.py -->
+```text
+duzenle /ev/veri/renk.kem
+duzenle /ev/veri/renk.ks
+```
+
+<!-- dalga27-kapi: tests/qemu/dalga27_tcp32_kahin.py -->
+```text
+ag tcp dinle 32
+```
+
+<!-- dalga27-kapi: tests/qemu/dalga27_istatistik_kahin.py -->
+```text
+ag istatistik
+```
+
+<!-- dalga27-kapi: tests/qemu/dalga27_sohbet_kahin.py -->
+```text
+sohbet dinle 9171 192.0.2.2 9172 iki taraftan
+sohbet gonder 9172 192.0.2.1 9171 ilk mesaj
+```
+
+<!-- dalga28-kapi: tests/drivers/fs/ext2_yaz_kahin.py -->
+```text
+bagla ext2-rw sata0p1 /mnt/veri
+yaz /mnt/veri/yeni.txt yeni-dosya
+yaz /mnt/veri/alt/eski.txt kisa
+cat /mnt/veri/alt/eski.txt
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_bag_kahin.py -->
+```text
+bagla ext2-rw sata0p1 /mnt/veri
+cd /mnt/veri
+bag -s alt/veri.txt kisa
+okubag kisa
+cat kisa
+```
+
+<!-- dalga28-kapi: tests/qemu/dalga28_arm_ext2_kahin.py -->
+```text
+bagla ext2 virtio0p3 /mnt/veri
+ls /mnt/veri/alt
+cat /mnt/veri/goreli
+```
+
+<!-- dalga28-kapi: tests/qemu/is_kahin.py -->
+```text
+on 2
+isler
+arka 2
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_is_kahin.py -->
+```text
+isler
+arka 1
+on 1
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+echo is-hazir &
+bekle %1
+echo $?
+```
+
+<!-- dalga28-kapi: tests/qemu/dalga28_betik_kahin.py -->
+```text
+ayarla D=bir
+için x içinde a b c {
+    echo $x
+    için y içinde $D iki { echo $x-$y }
+}
+```
+
+<!-- dalga28-kapi: tests/qemu/dalga28_ortam_kahin.py -->
+```text
+dışa AD=Ağaç İş
+disa BOS=
+ortam
+```
+
+<!-- dalga28-kapi: tests/qemu/dalga28_targz_kahin.py -->
+```text
+cd /diskler/usb0p2/notlar
+arsiv liste /diskler/usb0p2/bin/ornek.tar.gz
+arsiv ac /diskler/usb0p2/bin/ornek.tar.gz
+arsiv olustur sonuc.tar alt metin.txt
+```
+
+<!-- dalga28-kapi: tests/qemu/ag_ntp_kahin.py -->
+```text
+saat esitle
+```
+
+<!-- dalga28-kapi: tests/qemu/ag_arac_es.py -->
+```text
+ag baglantilar
+```
+
+<!-- dalga28-kapi: tests/qemu/ag_http_kahin.py -->
+```text
+sunucu 9131 /diskler/usb0p2/bin
+```
+
+<!-- dalga28-kapi: tests/qemu/dalga28_daha_kahin.py -->
+```text
+cd /diskler/usb0p2/bin
+calistir daha.elf gunluk.txt
+```
+
+<!-- dalga28-kapi: tests/qemu/dalga28_tablo_kahin.py -->
+```text
+cd /diskler/usb0p2/bin
+calistir tablo.elf veri.csv --sirala 2
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_ipv6_kahin.py -->
+```text
+ag adres
+ping6 fe80::51:59ff:fe17:1
+ag yanki
+indir http://[fe80::51:59ff:fe17:1]:8123/veri v6.txt
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_dns6_kahin.py -->
+```text
+cozumle6 kemgu.test fe80::51:59ff:fe17:1
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_zip_kahin.py -->
+```text
+zip /ev/yerel.zip /ev/veri/tek.txt /ev/veri/bos.bin
+mkdir /ev/acilan
+cd /ev/acilan
+unzip /ev/veri/girdi.zip
+unzip /ev/yerel.zip
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_zip_kahin.py -->
+```text
+zip --deflate /ev/sikisan.zip /ev/veri/tekrar.txt
+unzip /ev/sikisan.zip
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_arac_kahin.py -->
+```text
+sirala -n -r -k 2,2 sayi.txt
+tekil -c yigin.txt
+say -lwc sayi.txt
+bas -n 2 yazi.txt
+son -n 2 yazi.txt
+kes -d : -f 2,4- kes.txt
+cevir a-z A-Z < yazi.txt
+fark ilk.txt ikinci.txt
+ara -niv alpha ara.txt
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_bul_kahin.py -->
+```text
+sirala -k 2 -t : /mnt/agac/alan.txt
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_metin_kahin.py -->
+```text
+tee /diskler/usb0p2/bir.bin < /ev/veri/ham.bin > /diskler/usb0p2/iki.bin
+herbiri -n 2 echo < /ev/veri/soz.txt > /diskler/usb0p2/grup.txt
+sirala -u < /ev/veri/metin.txt > /diskler/usb0p2/sirali.txt
+tekil -d < /ev/veri/metin.txt > /diskler/usb0p2/cift.txt
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_ifade_kahin.py -->
+```text
+degistir -f /ev/veri/ifade1.txt < /ev/veri/girdi.txt
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_ifade_kahin.py -->
+```text
+degistir -f /ev/veri/grup1.txt < /ev/veri/girdi.txt
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_ifade_kahin.py -->
+```text
+alanla -F : -f /ev/veri/ifade3.txt < /ev/veri/csv.txt
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_fark_r_kahin.py -->
+```text
+fark -r sol sag > /diskler/usb0p2/agac.txt
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_ses_kahin.py -->
+```text
+ses dene
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_wav_cal_kahin.py -->
+```text
+bagla ext2 nvme0p1 /mnt/ses
+cal /mnt/ses/iyi.wav 75
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_resim_kahin.py -->
+```text
+goster --pencere /ev/veri/renk.png
+goster --pencere /ev/veri/gecis.gif
+goster --pencere /ev/veri/renk420.jpg
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_ciz_kahin.py -->
+```text
+baslat ciz
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_bmp_kahin.py -->
+```text
+baslat goster /diskler/usb0p2/veri/yirmi4.bmp
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_png_kahin.py -->
+```text
+goster /ev/veri/renk.png
+goster /ev/veri/palet4.png
+goster /ev/veri/rgba16.png
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_medya_kahin.py -->
+```text
+goster /ev/GORUNTU/A.PNG
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_resim_kahin.py -->
+```text
+cd /ev/veri
+resim kucult 19 12 alfa.png kucuk.bmp
+resim kirp 3 4 9 7 alfa.png kesit.png
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_resim_kahin.py -->
+```text
+resim dondur 90 alfa.png d90.png
+resim dondur 180 alfa.png d180.png
+resim dondur 270 alfa.png d270.png
+resim aynala alfa.png ay.png
+resim aynala dikey alfa.png ad.bmp
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_ext3_kahin.py -->
+```text
+bagla ext3 nvme0p1 /mnt/gunluk
+cat /mnt/gunluk/yeni.txt
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_ext3_meta_kahin.py -->
+```text
+bagla ext3-meta nvme0p1 /mnt/meta
+kip 640 /mnt/meta/dosya.txt
+sahiplik 1000:42 /mnt/meta/dosya.txt
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_arm_fs_kahin.py -->
+```text
+bagla ext3 virtio0p3 /mnt/gunluk
+cat /mnt/gunluk/yeni.txt
+bagla ext3-meta virtio0p5 /mnt/meta
+kip 640 /mnt/meta/dosya.txt
+sahiplik 1000:42 /mnt/meta/dosya.txt
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_9p_kahin.py -->
+```text
+bagla 9p k33 /paylasim
+ls /paylasim
+cat /paylasim/alt/ornek.txt
+bagla 9p-ayir /paylasim
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_9p_kahin.py -->
+```text
+bagla 9p k33rw /paylasim
+yaz /paylasim/yeni.txt ilk deger
+mv /paylasim/yeni.txt /paylasim/alt/tasinan.txt
+sil /paylasim/alt/tasinan.txt
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_9p_kahin.py -->
+```text
+stat /paylasim/alt/tasinan.txt
+kip 640 /paylasim/alt/tasinan.txt
+dokun 1700000123 /paylasim/alt/tasinan.txt
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_arm_io_kahin.py -->
+```text
+bagla 9p ortak /paylasim
+ls /paylasim
+cd /paylasim/alt
+cat kayit.txt
+ayir /paylasim
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_gezgin_kahin.py -->
+```text
+baslat dosyalar --pencere /ev/masa
+```
+
+<!-- dalga41-kapi: tests/drivers/disk/dalga41_kur_qemu.py -->
+```text
+kapat
+yeniden_baslat
+```
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+masaustu kapat
+masaustu ac
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
+```text
+baslat masaustu
+```
+
+<!-- dalga42-kapi: tests/qemu/dalga42_arm_kahin.py -->
+```text
+baslat masaustu oturum
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_arm_masaustu_kahin.py -->
+```text
+baslat masaustu
+echo masaustu-sonu
+```
+
+<!-- dalga43-kapi: tests/qemu/dalga43_arm.py -->
+```text
+baslat masaustu ayarlar
+```
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+baslat masaustu terminal 8 --tam-ekran
+```
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+baslat masaustu terminal 16
+```
+
+<!-- dalga42-kapi: tests/qemu/dalga42_masaustu_kahin.py -->
+```text
+yardim
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_pencere_kahin.py -->
+```text
+baslat masaustu terminal
+cd /diskler
+pwd
+```
+
+<!-- dalga36-kapi: tests/qemu/dalga36_terminal_kahin.py -->
+```text
+ls /diskler
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_sifreli_kahin.py -->
+```text
+sifreli ac nvme0p1
+bagla ext2-rw nvme0p1 /mnt/gizli
+cat /mnt/gizli/giris.txt
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_sifreli_fat_kahin.py -->
+```text
+sifreli ac nvme0p1
+bagla fat32 nvme0p1 /mnt/gizlifat
+cat /mnt/gizlifat/veri/giris.txt
+bagla --yazilabilir /mnt/gizlifat
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_parola_kahin.py -->
+```text
+python3 tools/codex/sifreli_imaj.py --parola-degistir --tur 100000 eski.img yeni.img
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_kilitle_kahin.py -->
+```text
+kilitle paylasimli deneme.txt 60000 &
+kilitle ozel DENEME.TXT 0
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_ext4_kahin.py -->
+```text
+bagla ext4 nvme0p1 /mnt/deney
+ls /mnt/deney/alt
+cat /mnt/deney/alt/ad.txt
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_alan_kahin.py -->
+```text
+df /mnt/dort
+du /mnt/dort/dal
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_htree_kahin.py -->
+```text
+bagla ext4 nvme0p1 /mnt/dx
+ls /mnt/dx/kalabalik
+cat /mnt/dx/derin/kisa.txt
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_grup_kahin.py -->
+```text
+hatucu >ayri.txt 2>hata.txt
+hatucu >bir.txt 2>&1
+kedi <girdi.txt >>bir.txt
+( ayarla AD=alt; cd /ram; pwd; echo $AD )
+{ ayarla AD=ust; { cd /ram; }; echo $AD; }
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_durum_kahin.py -->
+```text
+ayarla x=b
+durum $x { a|b) echo secilen; *) echo varsayilan; }
+oku AD <girdi.txt
+kaynak ayar.ks
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_kitaplik_kahin.py -->
+```text
+cd /diskler/usb0p2/veri
+kaynak kitap.ks dis iki
+sayac 3
+durumkod
+echo $?
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_arm_dosya_kahin.py -->
+```text
+bagla ext2-rw virtio0p3 /mnt/yaz
+gzip_ac girdi.gz /mnt/yaz/alt/veri.txt
+gzip /mnt/yaz/alt/veri.txt cikti.gz
+arsiv liste girdi.tar.gz
+arsiv olustur cikti.tar /mnt/yaz/alt/veri.txt
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga28_arm_izleme_kahin.py -->
+```text
+top
+ag istatistik
+```
+
+<!-- dalga29-kapi: tests/qemu/dalga29_arm_ag_kahin.py -->
+```text
+ag yanki
+ag tcp dinle
+ag baglantilar
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+zip /ev/yerel.zip /ev/veri/tek.txt /ev/veri/bos.bin
+mkdir /ev/acilan
+cd /ev/acilan
+unzip /ev/veri/girdi.zip
+unzip /ev/yerel.zip
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+bagla ext2-rw virtio0p3 /mnt/agac
+cd /mnt/agac
+bag -s alt/veri.txt kisa
+okubag kisa
+cat kisa
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_arm_parite_kahin.py -->
+```text
+ag ayarla 10.0.2.15/24 10.0.2.2
+ag dns tcp 10.0.2.100
+cozumle cache.test
+ag dns tcp kapat
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_dhcp_kahin.py -->
+```text
+ag dhcp sunucu 192.0.2.40 8
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_dns_kahin.py -->
+```text
+ag dns sunucu /diskler/usb0p2/veri/dns.txt
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_cgi_kahin.py -->
+```text
+sunucu http /diskler/usb0p2/bin --cgi /diskler/usb0p2/veri
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_iso_kahin.py -->
+```text
+bagla iso 2 /mnt/cd
+ls /mnt/cd/alt
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_fat_kahin.py -->
+```text
+bagla fat usb1 /mnt/fat12
+bagla fat nvme0p1 /mnt/fat16
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_zip_kahin.py -->
+```text
+arsiv liste girdi.zip
+arsiv ac girdi.zip
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_usbnet_kahin.py -->
+```text
+ping 192.0.2.1 1 0 1000
+bagla --yazilabilir usb0p2
+indir http://192.0.2.1:8016/veri.bin /diskler/usb0p2/veri.bin
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_dizi_kahin.py -->
+```text
+d=(a b c)
+echo ${d[1]}
+echo ${#d[@]}
+echo ${d[@]}
+için x içinde ${d[@]} { echo dizi-$x }
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_tuzak_kahin.py -->
+```text
+tuzak INT echo kesildi-$?
+tuzak INT -
+tuzak CIKIS echo dogru-cikis
+kapat
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_oku_kahin.py -->
+```text
+iken oku s { echo ok; echo gec } < parca.txt
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_ozet_kahin.py -->
+```text
+base64 kodla veri.bin kod.b64
+base64 coz kod.b64 sonuc.bin
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_takvim_kahin.py -->
+```text
+takvim
+takvim 2 2100
+tarih -I
+tarih +%d/%m/%Y %%
+```
+
+<!-- dalga33-kapi: tests/qemu/dalga33_takvim_kahin.py -->
+```text
+takvim etkinlik ekle 2024-03-01 08:00:00 Ders
+takvim etkinlik listele
+zamanla iptal 1
+```
+
+<!-- dalga35-kapi: tests/qemu/dalga35_bul_kahin.py -->
+```text
+bul /mnt/agac -ad *.txt -tur f -boyut +32
+bul /mnt/agac -tur d -ad *.txt
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_bul_kahin.py -->
+```text
+bul /mnt/a -tip f -boyut +1024 -yeni /mnt/a/esik.txt
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_arm6_kahin.py -->
+```text
+ag adres
+ping6 fe80::51:59ff:fe17:1
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_tcp_kahin.py -->
+```text
+ag tcp dinle
+ag tcp liste
+ag tcp 1
+ag tcp olcek kapat
+ag tcp olcek ac
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_armmedya_kahin.py -->
+```text
+ekran ciz
+ekran olcek 1
+cal SES/IYI.WAV 75
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_joliet_kahin.py -->
+```text
+bagla iso 2 /mnt/cd
+cat /mnt/cd/Bir_Uzun_Dosya_Adi_Joliet.tar
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_zipyaz_kahin.py -->
+```text
+arsiv olustur sakli.zip --sakli girdi.bin bos.txt
+arsiv olustur deflate.zip --deflate girdi.bin bos.txt
+arsiv liste deflate.zip
+```
+
+<!-- dalga30-kapi: tests/qemu/dalga30_tablo_kahin.py -->
+```text
+calistir tablo.elf veri.csv --suz 2 izmir --toplam 3 --toplam 4 --sirala 1
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_betik_kahin.py -->
+```text
+calistir -x /ev/veri/iz.ks
+calistir -x /ev/veri/dur.ks
+calistir -x -e /ev/veri/dis.ks
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_duzelt_kahin.py -->
+```text
+calistir /ev/bin/duzenle.elf /ev/veri/duz.txt
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_rekor_kahin.py -->
+```text
+yilan
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_medya_kahin.py -->
+```text
+yilan
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_ton_kahin.py -->
+```text
+ton 750 250
+```
+
+<!-- dalga32-kapi: tests/qemu/dalga32_arm_ton_kahin.py -->
+```text
+ton 750 250
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_zaman_kahin.py -->
+```text
+zamanla 0.01 echo vakit
+zamanla listele
+zamanla iptal 2
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_kullanici_kahin.py -->
+```text
+kullanici listele
+kullanici sil bora
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_izin_kahin.py -->
+```text
+kullanici ekle ada 1000 42 /ev
+sahiplik 1000:42 /mnt/a/sahip
+kip 600 /mnt/a/sahip
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_giris_kahin.py -->
+```text
+giris ada
+kimlik
+cikis
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_parola_kahin.py -->
+```text
+parola
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_yonetici_kahin.py -->
+```text
+yonetici kimlik; kimlik
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_bolumle_kahin.py -->
+```text
+bolumle olustur nvme0 2048 65536 131072 98304
+bolumle listele nvme0
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_bicimle_kahin.py -->
+```text
+bicimle fat32 nvme0p1
+bicimle ext2 nvme0p2
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_buyut_kahin.py -->
+```text
+bolumle buyut nvme0 1 65536
+ext2_buyut nvme0 1
+```
+
+<!-- dalga31-kapi: tests/qemu/dalga31_ayna_kahin.py -->
+```text
+ayna kur
+ayna durum
+ayna esitle 0
+ayna esitle 0 arka
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_iz_kahin.py -->
+```text
+iz izden
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_iz_kahin.py -->
+```text
+iz -c izden sayac
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_gunluk_kahin.py -->
+```text
+gunluk
+gunluk uyari
+gunluk hata
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_izleme_kahin.py -->
+```text
+baslat masaustu izleyici
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_tablo_kahin.py -->
+```text
+tablo /ev/veri/hesap.csv --hesapla
+tablo /ev/veri/hesap.csv --kaydet /diskler/usb0p2/kopya.csv
+tablo /diskler/usb0p2/kopya.csv --hesapla
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_kelime_kahin.py -->
+```text
+kelime_avi 5
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_arm_medya_kahin.py -->
+```text
+baslat masaustu izleyici
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_resim_kahin.py -->
+```text
+goster /ev/veri/gecis.gif
+goster /ev/veri/renk420.jpg
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_png_kahin.py -->
+```text
+resim kaydet png /ev/veri/ham.bmp /diskler/usb0p2/bmp.png
+```
+
+<!-- dalga34-kapi: tests/qemu/dalga34_tablo_grafik_kahin.py -->
+```text
+tablo /ev/veri/grafik.csv --grafik 2
+```

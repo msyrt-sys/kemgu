@@ -1,0 +1,80 @@
+"""Tek açılışta kılavuzdaki bütün klavye girdilerini ve seri yanıtları sına."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import time
+
+from ag_es import EthernetEs
+from dalga12_kahin import boot
+from dalga58_pxe import derle
+from kilavuz import denetle
+from kisa_yardim import kisa_yardim
+from dalga42_masaustu_kahin import git, dugme_bekle, uygulama_hucre, tus_vur, uygulamayi_kapat
+from surec_elf import derle as elf
+from surec_imaj import imajlar
+from surec_kahin import SurecConsole
+from yardim_kayit import yardim_satirlari
+
+
+def yardimi_ac(c, metin):
+    c.run("cd /diskler/usb0p2/veri")
+    komut = "baslat masaustu oturum"
+    konum = len(c.expected)
+    c.input(komut)
+    uygulama_hucre(c, 72, 92, "> ")
+    tus_vur(c, "f1", "alt")
+    tus_vur(c, "down")
+    tus_vur(c, "ret")
+    uygulama_hucre(c, 88, 76, "Dosyalar", arka=0x326fb2)
+    uygulama_hucre(c, 168, 116, "yardim.txt")
+    git(c, 180, 124)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    git(c, 600, 400)
+    tus_vur(c, "ret")
+    uygulama_hucre(c, 104, 84, "Düzenle", arka=0x326fb2)
+    tus_vur(c, "end")
+    for i, satir in enumerate(metin.decode().splitlines()):
+        uygulama_hucre(c, 104, 108+16*i, satir)
+    print("USB yardim.txt Dosyalar → Düzenle OK", flush=True)
+    tus_vur(c, "f4", "alt")
+    tus_vur(c, "f4", "alt")
+    uygulamayi_kapat(c, konum, komut)
+
+
+def kos(w):
+    komutlar = denetle()
+    masa = w / "masaustu.elf"
+    with ThreadPoolExecutor(2) as havuz:
+        cekirdek = havuz.submit(derle, w, "kemgu")
+        elf("build/kemgu", Path("test/kullanici/masaustu.kem"), masa)
+        cekirdek.result()
+    yardim = kisa_yardim()
+    usb, nvme, sata = imajlar(w, {masa.name: masa.read_bytes()}, dosyalar={"yardim.txt": yardim})
+    es = EthernetEs()
+    with es, boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=(
+            "-netdev", es.qemu_netdev(), "-device", "e1000,netdev=n0")) as (q, p, s):
+        kabuk = SurecConsole(w, q, p, s)
+
+        def adlar(veri):
+            gelen = sorted(veri.decode().split())
+            beklenen = sorted(ad for ad, _ in yardim_satirlari())
+            if gelen != beklenen:
+                raise ValueError(f"Yardım komutları farklı: {gelen}")
+
+        kabuk.run("yardim", adlar)
+        for komut, cikti in komutlar:
+            kabuk.run(komut, cikti.encode())
+        yardimi_ac(kabuk, yardim)
+        kabuk.shutdown()
+    print(f"QEMU kılavuz: {len(komutlar)} komut ve çıktı eşit")
+
+
+if __name__ == "__main__":
+    bas = time.monotonic()
+    with TemporaryDirectory(dir="build", prefix="kilavuz-") as td:
+        kos(Path(td).resolve())
+    sure = time.monotonic() - bas
+    print(f"Kılavuz süresi {sure:.1f} sn")
+    if sure > 180:
+        raise SystemExit("Kılavuz süresi üç dakikayı aştı")
