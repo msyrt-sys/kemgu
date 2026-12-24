@@ -29,18 +29,18 @@ işlev main() -> tam32 {
     }
     değişken s: DhcpSunucu=DhcpSunucu {adres:SUNUCU,ilk:ILK,maske:MASKE,saniye:8,kiralar:k};
     değişken n: tam32=istek(b,2,1,0,0,0);
-    eğer dhcp_s_cevap(&s,b,0,n-1,2,0,c,0)!=0 { ver 1; }
-    eğer dhcp_s_cevap(&s,b,0,n,2,0,c,0)!=300 veya ag_b8(c,242)!=2 veya ag_be32(c,16)!=ILK { ver 2; }
+    eğer dhcp_s_cevap(&değişken s,b,0,n-1,2,0,c,0)!=0 { ver 1; }
+    eğer dhcp_s_cevap(&değişken s,b,0,n,2,0,c,0)!=300 veya ag_b8(c,242)!=2 veya ag_be32(c,16)!=ILK { ver 2; }
     n=istek(b,2,3,0,ILK,SUNUCU+1);
-    eğer dhcp_s_cevap(&s,b,0,n,2,10,c,0)!=0 { ver 3; }
+    eğer dhcp_s_cevap(&değişken s,b,0,n,2,10,c,0)!=0 { ver 3; }
     n=istek(b,4,3,0,ILK,SUNUCU);
-    eğer dhcp_s_cevap(&s,b,0,n,4,10,c,0)!=300 veya ag_b8(c,242)!=6 { ver 4; }
+    eğer dhcp_s_cevap(&değişken s,b,0,n,4,10,c,0)!=300 veya ag_b8(c,242)!=6 { ver 4; }
     n=istek(b,2,3,0,ILK,SUNUCU);
-    eğer dhcp_s_cevap(&s,b,0,n,2,100,c,0)!=300 veya ag_b8(c,242)!=5 { ver 5; }
+    eğer dhcp_s_cevap(&değişken s,b,0,n,2,100,c,0)!=300 veya ag_b8(c,242)!=5 { ver 5; }
     n=istek(b,2,3,ILK,0,0);
-    eğer dhcp_s_cevap(&s,b,0,n,2,4100,c,0)!=300 veya ag_b8(c,242)!=5 { ver 6; }
+    eğer dhcp_s_cevap(&değişken s,b,0,n,2,4100,c,0)!=300 veya ag_b8(c,242)!=5 { ver 6; }
     n=istek(b,4,1,0,0,0);
-    eğer dhcp_s_cevap(&s,b,0,n,4,8100,c,0)!=300 veya ag_be32(c,16)!=ILK+1 { ver 7; }
-    eğer dhcp_s_cevap(&s,b,0,n,4,13100,c,0)!=300 veya ag_be32(c,16)!=ILK { ver 8; }
+    eğer dhcp_s_cevap(&değişken s,b,0,n,4,8100,c,0)!=300 veya ag_be32(c,16)!=ILK+1 { ver 7; }
+    eğer dhcp_s_cevap(&değişken s,b,0,n,4,13100,c,0)!=300 veya ag_be32(c,16)!=ILK { ver 8; }
     ver 0;
 }

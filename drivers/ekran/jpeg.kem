@@ -169,7 +169,7 @@ işlev jp_baslik(j: &değişken JpDosya) -> sonuç<mantıksal,metin> {
 işlev jp_kirp(n: tam32) -> tam32 {
     eğer n<0 { ver 0; } eğer n>255 { ver 255; } ver n;
 }
-işlev jp_idct(j: &JpDosya,c: JpBilesen,x: tam32,y: tam32,sabit_blok: mantıksal) {
+işlev jp_idct(j: &değişken JpDosya,c: JpBilesen,x: tam32,y: tam32,sabit_blok: mantıksal) {
     değişken v: tam32=0;
     eğer değil sabit_blok {
         iken v<8 {

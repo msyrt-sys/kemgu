@@ -4648,7 +4648,7 @@ işlev ag_dhcp_s_girdi(rx: Dizi<dtam8>, tx: Dizi<dtam8>, o: tam32, u: tam32, mac
     güvensiz {
         değişken s: DhcpSunucu=DhcpSunucu {adres:ag_dhcp_s_ip,ilk:ag_dhcp_s_ilk,maske:ag_dhcp_s_maske,
             saniye:ag_dhcp_s_saniye,kiralar:ag_dizi64(ag_l5+384)};
-        değişken n: tam32=dhcp_s_cevap(&s,rx,o,u,mac,ag_us()/1000,tx,42);
+        değişken n: tam32=dhcp_s_cevap(&değişken s,rx,o,u,mac,ag_us()/1000,tx,42);
         eğer n==0 { ver; }
         değişken hedef: tam64=ag_be32(rx,o+12);
         eğer hedef==0 veya ag_b8(tx,284)==6 veya (ag_b8(rx,o+10)&128)!=0 {
