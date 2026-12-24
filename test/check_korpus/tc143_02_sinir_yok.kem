@@ -1,0 +1,7 @@
+// Var olmayan özellik bildirimde (T031); yinelenen tip parametresi (T024).
+işlev f<T: Yok>(x: T) { }
+yapı K<T: Yok> { v: T; }
+çeşit C<T: Yok> { A(T) }
+işlev g<T, T>(x: T) { }
+yapı Z<A, B, A> { a: A; b: B; }
+işlev main() -> tam32 { ver 0; }

@@ -1,0 +1,26 @@
+// `uygula P için S`, P'nin bildirdiği her metodu aynı imzayla tanımlar (T049); özellik vardır (T031), kayıt tektir (T024).
+özellik P { işlev p(&kendin) -> metin; işlev v(&kendin) -> tam32 { ver 1; } }
+özellik A { işlev a(&kendin, x: tam32, y: metin) -> tam32; }
+özellik G { işlev g<U>(&kendin, x: U) -> U; işlev y() -> tam32; }
+yapı S1 { s: tam32; }
+yapı S2 { s: tam32; }
+yapı S3 { s: tam32; }
+yapı S4 { s: tam32; }
+yapı S5 { s: tam32; }
+yapı K<T> { v: T; }
+uygula P için S1 { işlev p(&kendin) -> tam64 { ver 77; } }                                 // T049 dönüş
+uygula P için S2 { }                                                                       // T049 eksik p (v varsayılan)
+uygula P için S3 { işlev p(kendin) -> metin { ver "a"; } }                                 // T049 alıcı
+uygula P için S4 { işlev p(&değişken kendin) -> metin { ver "a"; } işlev v(&kendin) -> metin { ver "a"; } }   // T049 T049
+uygula A için S1 { işlev a(&kendin, x: tam32) -> tam32 { ver x; } }                        // T049 sayı
+uygula A için S2 { işlev a(&kendin, x: metin, y: metin) -> tam32 { ver 1; } }              // T049 parametre
+uygula A için S3 { işlev a(&kendin, x: tam32, y: metin) { } }                              // T049 dönüşsüz
+uygula G için S1 { işlev g<V>(&kendin, x: V) -> V { ver x; } işlev y() -> tam32 { ver 1; } }   // geçerli
+uygula G için S2 { işlev g<V>(&kendin, x: V) -> tam32 { ver 1; } işlev y(kendin) -> tam32 { ver 1; } }   // T049 T049
+uygula Yok için S1 { }                                                                     // T031
+uygula P için S5 { işlev p(&kendin) -> metin { ver "a"; } }
+uygula P için S5 { işlev p(&kendin) -> metin { ver "b"; } }                                // T024 T024
+uygula S4 { işlev iki(&kendin) { } işlev iki(&kendin, x: tam32) { } }                      // T024
+uygula<T> P için K<T> { işlev p(&kendin) -> metin { ver "a"; } işlev v(&kendin) -> tam32 { ver 2; } }
+uygula P için K<tam64> { işlev p(&kendin) -> metin { ver "a"; } }                          // T024 T024
+işlev main() -> tam32 { ver 0; }
