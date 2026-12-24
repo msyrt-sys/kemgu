@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/belge"))
 import kullanici as k
+sys.path.insert(0, str(k.KOK / 'tools/kapi'))
+import kilavuz
 
 
 class KilavuzTest(unittest.TestCase):
@@ -41,6 +43,19 @@ class KilavuzTest(unittest.TestCase):
                     k.uret(d)
                 p.write_bytes(eski)
             k.uret(d)
+
+    def test_gomulu_yardim(self):
+        kilavuz.yardimi_denetle()
+        with TemporaryDirectory(dir="build") as td:
+            for modul, alan, hata in [(kilavuz, "KABUK_YARDIMI", ValueError),
+                                      (k.dizin, "METIN", SystemExit),
+                                      (k.dizin, "MASA_YARDIM", SystemExit)]:
+                hedef = getattr(modul, alan)
+                bozuk = Path(td) / hedef.name
+                bozuk.write_bytes(hedef.read_bytes()[:-1])
+                with self.subTest(ad=hedef.name), patch.object(modul, alan, bozuk):
+                    with self.assertRaisesRegex(hata, "farklı"):
+                        kilavuz.yardimi_denetle()
 
     def test_cikti(self):
         k.karsilastir("saat", "{tarih} {saat}\n", "2026-12-25 10:09:58\n")

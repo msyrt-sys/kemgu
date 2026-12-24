@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/codex"))
 from dalga27_kilavuz import KILAVUZ, dogrula
-from dalga27_yardim import tablo
+from dalga27_yardim import tablo, uret as kabuk_verisi, VERI as KABUK_YARDIMI
 from dalga32_kilavuz_indeks import denetle as konuk_yardimi
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/belge"))
 import kullanici
@@ -73,12 +73,18 @@ def hata_ornekleri(metin):
                     yield ad+" /ram/yok", m[2]+"\n"
 
 
+def yardimi_denetle():
+    if KABUK_YARDIMI.read_bytes() != kabuk_verisi(tablo()):
+        raise ValueError("Kabuk yardımı kılavuzdan farklı")
+    konuk_yardimi()
+
+
 def denetle():
     metin = KILAVUZ.read_text(encoding="utf-8")
     eski = Path("tests/drivers/belge/kabuk.txt").read_text(encoding="utf-8")
     sayilar = dogrula(eski)
     dogrula(metin)
-    konuk_yardimi()
+    yardimi_denetle()
     kullanici.uret()
     emirler = list(oturumlar(metin))
     if len(emirler) < 2:
