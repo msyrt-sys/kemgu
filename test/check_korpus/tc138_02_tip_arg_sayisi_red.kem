@@ -1,0 +1,14 @@
+// [D-1037] T048: tip argümanı sayısı bildirimle uyuşmalı. Öncesinde kabul edilip geçersiz IR üretiliyordu.
+yapı K<T> { v: T; }
+yapı N { v: tam32; }
+çeşit S<T> { V(T), Y }
+yapı D { k: K; }                                       // T048
+işlev a1(k: K) { }                                     // T048
+işlev a2(k: K<tam32, tam64>) { }                       // T048
+işlev a3(k: N<tam32>) { }                              // T048
+işlev a4(k: Dizi<S>) { }                               // T048
+işlev a5() { değişken x: K = K { v: 1 }; }             // T048
+uygula K { işlev f(kendin) -> tam32 { ver 42; } }      // T048
+işlev b1(a: K<K<tam32>>, b: S<N>, c: N) { }            // geçerli
+işlev b2<K>(a: K) -> K { ver a; }                      // geçerli: `K` tip parametresi
+işlev main() -> tam32 { ver 0; }

@@ -1,5 +1,6 @@
-// [D-1030] `S::V(&m)`: üretici `T = &U` yükünü taşımaz, tip çıkarılmaz → kullanım T001 (geçersiz IR'den önce tanı). Karşı örnek: `sag`.
+// [D-1030/D-1037] `S::V(&m)`: T = &tam64; yük başvuru olarak okunur (öncesinde çıkarılamıyordu), değer yerine geçmez (`yanlis`: T001).
 çeşit S<T> { V(T), Y }
 işlev ref(m: tam64) -> tam32 { değişken s = S::V(&m); eşleş s { S::V(x) => { eğer *x == m { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
 işlev sag(m: tam64) -> tam32 { değişken s = S::V(m); eşleş s { S::V(x) => { eğer x == m { ver 42; } ver 3; } S::Y => { ver 0; } } ver 1; }
+işlev yanlis(m: tam64) -> tam64 { değişken s = S::V(&m); eşleş s { S::V(x) => { değişken t: metin = x; } S::Y => {} } ver 1; }
 işlev main() -> tam32 { ver ref(1) + sag(1); }

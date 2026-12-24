@@ -198,7 +198,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | T011 | <code>bilinmeyen tip</code> | <code>bilinmeyen kullanici tipi</code><br><code>bilinmeyen tip</code><br><code>tip dugumu beklenirken farkli dugum</code> | [DT-TIP-002](KEMGU_Dil_Tanimi_1.0.md#dt-tip-002) |
 | T012 | <code>yapi alanlarinin hepsi verilmeli</code> | <code>yapi deseni TUM alanlari listelemeli (eksik alan sizabilir; &#96;..&#96; V1'de yok)</code><br><code>yapi olusturmada eksik alan</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
 | T013 | <code>dizi elemanlari farkli tipte</code> | <code>dizi elemani beklenen tip ile uyumsuz</code><br><code>dizi elemanlari farkli tipte</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
-| T014 | <code>bos dizi tipi cikarsanamaz (context lazim)</code> | <code>bos dizi tipi cikarsanamaz (context lazim)</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
+| T014 | <code>tip cikarsanamaz (tip belirtin)</code> | <code>bos dizi tipi cikarsanamaz (context lazim)</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
 | T015 | <code>lambda parametre tip annotasyonu gerek</code> | <code>lambda parametre tip annotasyonu gerek</code> | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
 | T016 | <code>modul bulunamadi</code> | <code>modul bulunamadi</code><br><code>nitelikli tip yolu cozumlenemedi (modul/yapi bulunamadi)</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | T017 | <code>yapida bilinmeyen alan</code> | <code>yapida bilinmeyen alan</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
@@ -220,6 +220,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | T045 | <code>alan disariya kapali (genel degil)</code> | <code>yapi alani 'genel' degil: %.*s.%.*s (%s)</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | T046 | <code>kullan: ayni modul yolu iki ayri dosyaya cozuluyor</code> | <code>kullan: aynı modül yolu iki ayrı dosyaya çözülüyor</code> | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) |
 | T047 | <code>donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor</code> | <code>donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor</code> | [DT-TIP-001](KEMGU_Dil_Tanimi_1.0.md#dt-tip-001) |
+| T048 | <code>tip argumani sayisi bildirimle uyusmuyor</code> | <code>tip argumani sayisi bildirimle uyusmuyor</code> | [DT-TIP-001](KEMGU_Dil_Tanimi_1.0.md#dt-tip-001) |
 | V001 | <code>vektor elemani sayisal ya da mantiksal olmali</code> | <code>vektor&lt;T, N&gt; tipinde T vektor-yetenekli skaler olmali (tam/dtam/kesirli/mantiksal)</code><br><code>vektor_doldur argumani vektor-yetenekli skaler olmali</code> | [DT-TIP-008](KEMGU_Dil_Tanimi_1.0.md#dt-tip-008) |
 | V002 | <code>vektor&lt;T, N&gt; tipinde N {2,4,8,16,32,64} setinde olmali</code> | <code>vektor&lt;T, N&gt; tipinde N {2,4,8,16,32,64} setinde olmali</code> | [DT-TIP-008](KEMGU_Dil_Tanimi_1.0.md#dt-tip-008) |
 | V003 | <code>vektor operandlarinin tipi ve lane sayisi esit olmali</code> | <code>vektor operandlarinin element tipleri (T) esit olmali</code><br><code>vektor operandlarinin lane sayilari (N) esit olmali</code><br><code>vektor_esit her iki argumani vektor olmali</code><br><code>vektor_esit operandlari ayni T, N olmali</code><br><code>vektor_kucuk/buyuk operandlari ayni T, N vektor olmali</code> | [DT-TIP-008](KEMGU_Dil_Tanimi_1.0.md#dt-tip-008) |
