@@ -1,0 +1,26 @@
+// Özyineli çeşidin argüman olduğu generic örnek, yerleşim hesabının içinde de dışında da tek ad alır.
+yapı Kutu<T> { ic: Dizi<T>; n: tam64; }
+yapı Ikili<A, B> { a: A; b: B; }
+çeşit W<T> { V(Kutu<T>), S }
+çeşit J { L(tam64), D(Kutu<J>), I(Ikili<Kutu<J>, tam64>), W2(W<J>), O(Kutu<seçimlik<J>>) }
+işlev top(k: Kutu<J>) -> tam64 { değişken s: tam64 = k.n; için x: k.ic { s = s + t(x); } ver s; }
+işlev w(k: W<J>) -> tam64 { eşleş k { W::V(q) => { ver top(q); } W::S => { ver 0; } } }
+işlev o(k: Kutu<seçimlik<J>>) -> tam64 { eşleş k.ic[0] { değer(q) => { ver t(q); } hiç => { ver 0; } } }
+işlev t(j: J) -> tam64 { eşleş j { J::L(n) => { ver n; } J::D(k) => { ver top(k); } J::I(i) => { ver top(i.a) + i.b; } J::W2(q) => { ver w(q); } J::O(q) => { ver o(q); } } }
+işlev k<T>(x: T, n: tam64) -> Kutu<T> { ver Kutu { ic: [x], n: n }; }
+uygula<T> Kutu<T> { işlev ilk(&kendin) -> T { ver kendin.ic[0]; } işlev ayn(&kendin) -> Kutu<T> { ver Kutu { ic: kendin.ic, n: kendin.n }; } }
+işlev main() -> tam32 {
+    değişken b: tam64 = 8589934592;
+    değişken a: Kutu<J> = k(J::L(b), 1);
+    değişken c = J::D(a);
+    eğer t(c) != b + 1 { ver 1; }
+    değişken i = Ikili { a: a.ayn(), b: b };
+    eğer t(J::I(i)) != 2 * b + 1 { ver 2; }
+    değişken z = W::V(k(c, 2));
+    eğer t(J::W2(z)) != b + 3 { ver 3; }
+    eğer t(a.ilk()) != b { ver 4; }
+    eğer t(J::O(k(değer(c), 0))) != b + 1 { ver 5; }
+    değişken g: işlev(Kutu<J>) -> tam64 = top;
+    eğer g(k(J::W2(z), 5)) != b + 8 { ver 6; }
+    ver 42;
+}

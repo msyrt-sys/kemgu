@@ -1,0 +1,5 @@
+// Yalnız skaler yakalayan kapanış döner; gövdenin kendi yereli ve parametresi (metin, dizi) yakalama değildir.
+işlev f(n: tam32) -> işlev(tam32) -> tam32 { ver |k: tam32| { değişken d: Dizi<tam32> = [n, k]; değişken s = "ab"; ver d[1] + metin_uzunluk(s) + n; }; }
+işlev g() -> işlev(metin) -> tam32 { değişken h = |s: metin| { değişken u = s; ver metin_uzunluk(u); }; ver h; }
+işlev k(m: tam64, b: mantıksal) -> işlev() -> tam64 { değişken h = || { eğer b { ver m; } ver 0; }; ver h; }
+işlev main() -> tam32 { eğer f(3)(4) != 9 { ver 1; } eğer g()("abc") != 3 { ver 2; } eğer k(8589934592, doğru)() != 8589934592 { ver 3; } ver 42; }

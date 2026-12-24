@@ -28030,7 +28030,7 @@ işlev boy_tn(p: &değişken Ayr, tn: tam32, renk: Dizi<tam32>) -> mantıksal {
     değişken z: metin = "";
     eğer (k == TK_TIP_BASIT) veya (k == TK_TIP_KULLANICI) {
         z = uyg_tip_adi(p, tn);
-        eğer boy_gez(p, z, renk) == 1 { ver ad_cift_mi(p, z) == yanlış; }
+        eğer boy_gez(p, z, renk) == 1 { ver doğru; }
         i = 1;
     } değilse eğer icini_tasir_mi(k) == yanlış { ver yanlış; }
     iken i < dizi_al(p.a_cs, tn) {
@@ -28040,13 +28040,6 @@ işlev boy_tn(p: &değişken Ayr, tn: tam32, renk: Dizi<tam32>) -> mantıksal {
         i = i + 1;
     }
     ver yanlış;
-}
-// İki modülün aynı adlı tipi yalın adla ayırt edilmez: `a::K { k: b::K }` döngü değildir.
-işlev ad_cift_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
-    değişken n: tam32 = 0;
-    için y: p.yapi_ad { eğer metin_esit(y, ad) { n = n + 1; } }
-    için c: p.cc_ad { eğer metin_esit(c, ad) { n = n + 1; } }
-    ver n > 1;
 }
 işlev boy_gez(p: &değişken Ayr, ad: metin, renk: Dizi<tam32>) -> tam32 {
     değişken s: tam32 = yapi_idx(p, ad);
@@ -28061,7 +28054,7 @@ işlev boy_gez(p: &değişken Ayr, ad: metin, renk: Dizi<tam32>) -> tam32 {
     değişken soylendi: mantıksal = yanlış;
     i = 0;
     iken i < dizi_boyut(t) {
-        eğer boy_tn(p, dizi_al(t, i), renk) ve (soylendi == yanlış) ve (dizi_al(t, i) < p.ckok) ve (ad_cift_mi(p, ad) == yanlış) {   // içe aktarılan tanımın düğümü kökten sonradır
+        eğer boy_tn(p, dizi_al(t, i), renk) ve (soylendi == yanlış) ve (dizi_al(t, i) < p.ckok) {   // içe aktarılan tanımın düğümü kökten sonradır
             soylendi = doğru;
             sekil_hata(p, dizi_al(t, i), "T050");
         }
