@@ -136,7 +136,9 @@ Yeni sürümde `dalga45-secim` 30,12 sn geçti. `dalga42-saglamlik`
   Tam takım teslim öncesine ertelendi. Bölümün bağımsız kapıları ayrıca
   çalıştırıldı. Son uzun tekrarın bitişine kadar kod değişmedi.
 
-## B · Takıma alma
+## B · İlk takım deneyi
+
+Teslimdeki dağılım ve B4 hesabı E bölümündedir.
 
 - 417 yeşil addan 22'si köprüyle aynı 48 dosyayı aynı betikle çalıştırıyor.
   Köprü bu hedeflerin sonucunu kullanıyor. Tekil hedeflerde ve köprüde
@@ -182,7 +184,7 @@ Yeni sürümde `dalga45-secim` 30,12 sn geçti. `dalga42-saglamlik`
 - 30 dakikalık sağlamlıkta 6.188 giriş boyunca iki uçtaki bellek
   kayıtları aynı. Son değişikliklerden sonra `make test_secili TABAN=3061f477`,
   10 açık hedef, 157,96 sn, rc 0. A'daki gibi tam takım isteği teslim
-  öncesine ayrıldı. Uzun şemsiyenin toplu sonucu da bu takıma ait olacak.
+  öncesine ayrıldı. Uzun şemsiye teslimde bağımsız takıma taşındı.
 
 ## C · Yük altında kararlılık
 
@@ -322,3 +324,62 @@ satırı yakalandı. Olumlu deneyden hiçbir hata satırı silinmedi.
 - [60 dakikalık eğri](codex84_uzun_oturum.md) son ELF ile 1.309
   tam tur, 3.600,648 sn ve rc 0. Ham adresli önceki deneyin 1.100.
   turundaki Görüntüleyici hatası ayrı kaydedildi.
+
+## E · Teslimdeki takım ayrımı
+
+B bölümündeki sayılar ilk birleşik deneye aittir. Teslimdeki dağılım
+aşağıdadır. Etam koşumu durdurulduktan sonra tam takım ve seçici
+çalıştırılmadı. `git fetch origin` ve `git merge origin/main` ile #535
+(`6c3583d0`) alındı. `make uretilenler_yenile` ile üretilen haritalar
+yenilendi. Seçici ve yerel/uzak iş dağıtımı yalnız tam takıma bakar.
+
+| Hedef | Kapı | Dalga adı | Kapsam |
+|---|---:|---:|---|
+| `test_tumu` | 272 | 0 | Ana dalla aynı küme |
+| `test_surucu_genis` | 437 | 280 | Temel, masa, uygulama |
+| `test_dayaniklilik` | 9 | 8 | Yalnız uzun şemsiye |
+| [Gerekçeli dışarıda](../../test/olcum/kapi_disarida.tsv) | 103 | 11 | 84 eski OS örneği dahil |
+
+Beş ortak önkoşul iki satırda da sayılıyor. Toplam 816 ayrı ad var.
+Önceden yalnız `.PHONY` üzerinden taranan kök örnekleri de artık tek tek
+kayıtlı. 43 ve 44'ün envanterleri görevin ilk Git nesnesini ve izinli
+yollarını, ardından kendi ekran ve mutasyon kayıtlarını denetler.
+Bu iki envanter ile 43'ün ortak kapısı geniş takıma girdi.
+
+- `make -k -j10 test_surucu_genis` sonunda `build/surucu_genis.tsv`,
+  `make -k -j10 test_dayaniklilik` sonunda `build/dayaniklilik.tsv`
+  yazar. İki çağrı da kendi geçici zaman dosyasını kullanır, iş havuzunu
+  alt make'lere devreder ve ortak takım kilidi istemez. Saatlik deneyler
+  yalnız ikinci çağrıdadır. Bu teslimde iki takım topluca koşulmadı.
+- Çok satırlı tarifte ilk hata, ilk başlangıçtan son bitişe süre ve
+  paylaşılmış önkoşullardan hesaplanan kapılar raporlanır. Çalışmayan
+  kapı rc 2 alır. Hata halinde tablo yine yayımlanır. Küçük yapımda
+  gerçek iki kök tarifle `-k -j2` sınandı. Masa rc 7 iken uygulama rc 0,
+  genel sonuç rc 2. Dayanıklılık çağrısında yalnız iki ilgili satır, rc 0.
+- Geçici sürücü mk'sinde bağımsız `dalga999-kopuk` ve `.PHONY` bildirimi
+  olmayan `calistir_kopuk84` birlikte eklendi. `make calistir_kapi_kayit`
+  ikisini adıyla reddetti (rc 2). Dosya kaldırılınca rc 0.
+- `calistir_kapi_butcesi` rc 0, 58 koşucu testinde bir koşullu atlama.
+  Yerel ve bölünmüş takım kapsamlarının eşitliği ve şemsiye yasağı sınandı.
+
+### B4 · Eklenen işlemci süresi
+
+Bu dalda uygulanan **kesin tavan 88,12 CPU sn**. [Dalga 83 kaydında](codex83_sure.md)
+tekleme öncesi toplam CPU ölçümü yok. 9.914,42 sn sonraki takımın
+maliyetidir. Tarihsel toplam kazancın yarısı bu veriden çıkarılamaz.
+Bu nedenle kaldırılan tek bir PXE turundan ihtiyatlı bir bütçe belirledim.
+
+- `98b05fb7` sürümünde `dalga76.py` aynı girdiyi iki derleyiciyle
+  çalıştırıyordu. Aynı özetli ikililerle kaldırılan `kos("kemgu")`
+  turunu ayrıca ölçtüm. USB ve seri karşılaştırmaları geçti.
+  GNU time 190,49 kullanıcı + 8,97 sistem = 199,46 CPU sn, yarısı 99,73.
+  Aynı işi yapan [üç yüksüz tur](codex84_yuk.tsv) 176,24, 181,06 ve
+  188,56 CPU sn tuttu. En düşük değerin yarısını kullandım.
+- `origin/main` ve bu dalın Makefile ile sürücü mk dosyalarını ayrı make
+  veritabanlarında karşılaştırdım. 224 doğrudan önkoşul, 263 sınıflı
+  kapı ve alt make çağrılarıyla erişilen 272 kapı birebir aynı.
+  **Yeni kapı toplamı 0,00 CPU sn**. 11.256,04 CPU sn tutan ilk kısa
+  koşum ve bütün uzun deneyler bu toplamın dışındadır.
+- Mevcut kapılarda ek iş de var. İki yeni rapor testi 0,14 + 0,09 =
+  0,23 CPU sn, H6'nın tüm kısa kapısı derleme dahil 26,00 + 1,96 =
+  27,96 CPU sn (46,92 sn duvar). Bunlar yeni birer kök kapı değildir.

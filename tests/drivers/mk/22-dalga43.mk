@@ -96,10 +96,13 @@ _dalga43-arama: $(X86_KAHIN_ON)
 
 .PHONY: dalga43-envanter dalga43-kapilari
 dalga43-envanter:
-	@python3 -B tools/codex/dalga43_envanter.py
+	@python3 -B tools/kapi/surucu_envanteri.py 43
 
 DALGA43_X86_KAPILARI := profil baski cokme ayarlar oturum cop gop tarayici galeri gorev arama etkiler kisayol bildirim kilit
 
+ifeq ($(D84_BIRLIKTE),1)
+dalga43-kapilari: dalga43-envanter dalga43-arm $(addprefix dalga43-,$(DALGA43_X86_KAPILARI))
+else
 dalga43-kapilari: dalga43-envanter
 	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
 	  $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $(addprefix _dalga43-,$(DALGA43_X86_KAPILARI)); \
@@ -112,6 +115,7 @@ dalga43-kapilari: dalga43-envanter
 	  echo 'ATLANDI (ARM64 QEMU yok): Dalga 43 RAMFB'; \
 	fi
 
+endif
 test-drivers: dalga43-kapilari
 
 .PHONY: dalga43-arm _dalga43-arm
