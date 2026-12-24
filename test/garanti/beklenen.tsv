@@ -1,0 +1,304 @@
+# bölüm<TAB>ad<TAB>tanı kodları; ACIK = bilinen açık (tools/derleme/garanti.py --yenile)
+ihlal	L iki generic	L001
+ihlal	L generic sizinti	L001
+ihlal	L generic kutu	L001
+ihlal	L kutu literal	ACIK
+ihlal	L secimlik sizinti	L001
+ihlal	L secimlik iki	L002
+ihlal	L secimlik _	ACIK
+ihlal	L secimlik desen birak	ACIK
+ihlal	L cesit	L001
+ihlal	L cesit _	L001
+ihlal	L dizi	L001,LR002
+ihlal	L dizi literal	L001,LR002
+ihlal	L dizi dizi	LR002
+ihlal	L dizi secimlik	ACIK
+ihlal	L kapanis yakala	L002
+ihlal	L kapanis+dis	L002
+ihlal	L kapanis hic cagrilmaz	L001
+ihlal	L kapanis param	ACIK
+ihlal	L iken	L005
+ihlal	L icin	L005
+ihlal	L erken ver	ACIK
+ihlal	L tek dal	L005
+ihlal	L eslesme dal	L005
+ihlal	L ustune yaz	ACIK
+ihlal	L golge	L001
+ihlal	L deyim	L001
+ihlal	L kisa devre	ACIK
+ihlal	L kisa devre veya	ACIK
+ihlal	L yapi iki	L001,L002
+ihlal	L yapi sizinti	L001
+ihlal	L yapi kopya	L001,L002
+ihlal	L ref	L004
+ihlal	L uygula1 iki	ACIK
+ihlal	L turbofish iki	ACIK
+ihlal	L generic govde birak	L001
+ihlal	L generic govde cift	L001
+ihlal	L generic kopya	L001
+ihlal	L sonuc iki	L002
+ihlal	L param birak	L001
+ihlal	L param secimlik birak	ACIK
+ihlal	L param sonuc birak	ACIK
+ihlal	L metot	L001
+ihlal	G dogrudan	G006
+ihlal	G yerelle	G006
+ihlal	G cagri	G006
+ihlal	G generic	G006
+ihlal	G yapi	G006
+ihlal	G yapi yerel	G006
+ihlal	G yapi alan	G006
+ihlal	G kutu	G006
+ihlal	G kutula	G006
+ihlal	G secimlik	G006
+ihlal	G sonuc	G006
+ihlal	G cesit	G006
+ihlal	G dizi	G006
+ihlal	G dizi ekle	G006
+ihlal	G dizi yaz	G006
+ihlal	G dizi goze	G006
+ihlal	G param alan	G006
+ihlal	G param yapi	G006,T022
+ihlal	G param dizi yapi	G006
+ihlal	G kapanis	G006
+ihlal	G kapanis yakala	G005
+ihlal	G kapanis yakala alan	G006
+ihlal	G kapanis yapi yakala	G005
+ihlal	G param adresi	G006
+ihlal	G eger dali	G006
+ihlal	G eslesme	G006
+ihlal	G alan adresi	G006
+ihlal	G dongu degiskeni	G006
+ihlal	G ic blok	G006
+ihlal	G ic blok yapi	G006
+ihlal	G ic blok dizi	G006
+ihlal	G ic blok kapanis	G006
+ihlal	B goze adresi buyume	ACIK
+ihlal	C eger alan	CT001
+ihlal	C eger dizi	CT001
+ihlal	C eger generic	CT001
+ihlal	C eger kapanis	CT001
+ihlal	C eger secimlik	CT001
+ihlal	C eger cesit	CT001
+ihlal	C iken	CT001
+ihlal	C ve	ACIK
+ihlal	C ve cagri	ACIK
+ihlal	C esles	CT001
+ihlal	C esles literal yuk	ACIK
+ihlal	C indis	CT002
+ihlal	C indis alan	CT002
+ihlal	C indis dizi_al	CT002
+ihlal	C indis yaz	CT002
+ihlal	C indis olarak	CT003
+ihlal	C bolme	CT004
+ihlal	C mod alan	CT004
+ihlal	C kaydirma	CT008
+ihlal	C yazdir	CT003
+ihlal	C atama	CT003
+ihlal	C atama2	CT003
+ihlal	C toplam	CT003
+ihlal	C neg	CT003
+ihlal	C degil	CT003
+ihlal	C genisletme	CT003
+ihlal	C dizi tip	T013
+ihlal	C kutu tip	T001
+ihlal	C kapanis donus	T001
+ihlal	C uygula1	CT003
+ihlal	C ref	T001
+ihlal	C bilesik atama	CT003
+ihlal	C sekil icin	CT001
+ihlal	C metin	CT003
+ihlal	Y iki	CP005
+ihlal	Y sonra	CP005
+ihlal	Y generic iki	CP004
+ihlal	Y kutu	ACIK
+ihlal	Y secimlik	L001
+ihlal	Y dal	L005
+ihlal	Y kapanis	L002
+ihlal	Y tur	ACIK
+ihlal	Y tur karisik	T001
+ihlal	Y dizi	CP005
+ihlal	U deref kapanis	G001
+ihlal	U indis	G001
+ihlal	U indis yaz	G001
+ihlal	U yaz	G001,T022
+ihlal	U alan	T007
+ihlal	U generic	G001
+ihlal	U donusum	E002
+ihlal	U ref ham	E002
+ihlal	U ham ref	E002
+ihlal	U ham ref ortuk	T020
+ihlal	U ref ham ortuk	T020
+ihlal	U alan adresi	T007
+ihlal	U indis adresi	G001
+ihlal	U kapanis guvensizde	G001
+ihlal	U kuresel kapanis	E010
+ihlal	U kuresel adres	E010
+ihlal	S ust sabit	T022
+ihlal	S ust sabit ref	T022
+ihlal	S ust sabit dizi	T022
+ihlal	S ust sabit dizi ekle	ACIK
+ihlal	S ref yaz	ACIK
+ihlal	S ref alan yaz	T022
+ihlal	S ref yukselt	T001,T022
+ihlal	S ref yukselt cagri	T001,T022
+ihlal	S ref yukselt &degisken *	T022
+ihlal	S ref dizi	ACIK
+ihlal	S ref dizi yaz	T022
+ihlal	S kendin yaz	T022
+ihlal	S ref generic	T001,T022
+ihlal	S ref kutu	T001,T022
+ihlal	S ref dizi oge	T013,T022
+ihlal	N basliksiz	P010,P081
+ihlal	N eksik alan	T012
+ihlal	N secimlik dogrudan	T001
+ihlal	N secimlik alan	T007
+ihlal	N sonuc dogrudan	T003
+ihlal	N hic ref	T001
+ihlal	N bos ref	T001
+ihlal	N sifir ref	T001
+ihlal	N esles eksik	M001
+ihlal	D dizi sonra	L002
+ihlal	D dizi kapanis degisken	G005
+ihlal	D yapi sonra	L002
+ihlal	D takma ad	ACIK
+ihlal	D iki gorev	L002
+ihlal	D ref	ACIK
+ihlal	D ref yapi	ACIK
+ihlal	D ref dizi	ACIK
+ihlal	D ref kapanis	ACIK
+ihlal	D kanal sonra	L002
+ihlal	D kanal takma ad	ACIK
+ihlal	D kanal yapi	ACIK
+ihlal	D kanal ref	ACIK
+ihlal	D gorev iki birlestir	L002
+ihlal	D gorev sizinti	L001
+ihlal	D kuresel	E010
+modul	00 tek	T001
+modul	00 secili	T001
+modul	00 nitelikli	T001
+modul	01 tek	T001
+modul	01 secili	T001
+modul	01 nitelikli	T001
+modul	02 tek	T001
+modul	02 secili	T001
+modul	02 nitelikli	T001
+modul	03 tek	T001
+modul	03 secili	T001
+modul	03 nitelikli	T001
+modul	04 tek	CT003
+modul	04 secili	CT003
+modul	04 nitelikli	CT003
+modul	05 tek	T001
+modul	05 secili	T001
+modul	05 nitelikli	T001
+modul	06 tek	T001
+modul	06 secili	T001
+modul	06 nitelikli	T001
+modul	07 tek	T001
+modul	07 secili	T001
+modul	07 nitelikli	T001
+modul	08 tek	T001
+modul	08 secili	T001
+modul	08 nitelikli	T001
+modul	09 tek	T001
+modul	09 secili	T001
+modul	09 nitelikli	T001
+modul	10 tek	T001
+modul	10 secili	T001
+modul	10 nitelikli	T001
+modul	11 tek	T001
+modul	11 secili	T001
+modul	11 nitelikli	T001
+modul	12 tek	T001
+modul	12 secili	T001
+modul	12 nitelikli	T001
+modul	13 tek	T001
+modul	13 secili	T001
+modul	13 nitelikli	T001
+modul	14 tek	T001
+modul	14 secili	T001
+modul	14 nitelikli	T001
+modul	15 tek	T001
+modul	15 secili	T001
+modul	15 nitelikli	T001
+modul	16 tek	T013
+modul	16 secili	T013
+modul	16 nitelikli	T013
+modul	17 tek	T013
+modul	17 secili	T013
+modul	17 nitelikli	T013
+modul	18 tek	T001
+modul	18 secili	T001
+modul	18 nitelikli	T001
+modul	19 tek	T001
+modul	19 secili	T001
+modul	19 nitelikli	T001
+modul	20 tek	T001
+modul	20 secili	T001
+modul	20 nitelikli	T001
+modul	21 tek	CT001
+modul	21 secili	CT001
+modul	21 nitelikli	CT001
+modul	22 tek	T001
+modul	22 secili	T001
+modul	22 nitelikli	T001
+modul	23 tek	T013
+modul	23 secili	T013
+modul	23 nitelikli	T013
+modul	24 tek	T001
+modul	24 secili	T001
+modul	24 nitelikli	T001
+modul	25 tek	T001
+modul	25 secili	T001
+modul	25 nitelikli	T001
+modul	26 tek	CT003
+modul	26 secili	CT003
+modul	26 nitelikli	CT003
+modul	27 tek	G006
+modul	27 secili	G006
+modul	27 nitelikli	G006
+modul	28 tek	G006
+modul	28 secili	G006
+modul	28 nitelikli	G006
+modul	29 tek	G006
+modul	29 secili	G006
+modul	29 nitelikli	G006
+modul	30 tek	G006
+modul	30 secili	G006
+modul	30 nitelikli	G006
+modul	31 tek	T020
+modul	31 secili	T020
+modul	31 nitelikli	T020
+modul	32 tek	T020
+modul	32 secili	T020
+modul	32 nitelikli	T020
+modul	33 tek	G006
+modul	33 secili	G006
+modul	33 nitelikli	G006
+modul	34 tek	G006
+modul	34 secili	G006
+modul	34 nitelikli	G006
+modul	35 tek	G006
+modul	35 secili	G006
+modul	35 nitelikli	G006
+modul	36 tek	T010
+modul	36 secili	T010
+modul	36 nitelikli	T010
+modul	37 tek	T022
+modul	37 secili	T022
+modul	37 nitelikli	T022
+modul	38 tek	G006
+modul	38 secili	G006
+modul	38 nitelikli	G006
+gecerli	omur parametreden	OK
+gecerli	omur ayni blok	OK
+gecerli	omur icten disa	OK
+gecerli	omur deger doner	OK
+gecerli	omur dizi doner	OK
+gecerli	omur hata yuku	OK
+gecerli	omur param alani	OK
+gecerli	omur kapanis deger	OK
+gecerli	sabit kopyasi	OK
+gecerli	gizli atama	OK
+gecerli	modul gecerli	OK

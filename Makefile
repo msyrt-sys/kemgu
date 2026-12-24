@@ -338,6 +338,12 @@ calistir_uretken: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tools/derleme/uretken.py --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET) --is 4 --cikti $(BUILD)/uretken
 	@python3 -B -X utf8 tools/derleme/uretken.py --red --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET)0 --is 4 --cikti $(BUILD)/uretken_red
 
+# Garanti envanteri (D-1024..D-1026, H3): her garanti x değeri taşıyan her yol; modül sınırında karar değişmez.
+.PHONY: calistir_garanti
+test_tumu: calistir_garanti
+calistir_garanti: $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/derleme/garanti.py --derleyici $(BUILD)/codegen$(EXE)
+
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/dizi_sinir_harness.sh
@@ -4801,7 +4807,7 @@ kapi_sinifi_derleyici: \
 	calistir_artimli calistir_birim \
 	calistir_kullanici_metin \
 	calistir_bolge_tembel calistir_bolge_yonlendirme \
-	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_check_kapisi \
+	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_check_kapisi \
 	calistir_codegen_bootstrap \
 	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk \
 	calistir_kanal_omru calistir_kripto_check \

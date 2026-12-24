@@ -1,0 +1,11 @@
+// [D-1025] İçe aktarılan yapının metodu çağrılır (sahte T010 veriyor, denetim aşılsa bile bağlanmıyordu).
+kullan metot_mod::{ Sayac, Kap, kap64 };
+işlev main() -> tam32 {
+    değişken s = Sayac { a: 1 };
+    s.ata(40);
+    değişken k: Kap<tam32> = Kap { v: 2 };
+    eğer metot_mod::kap64().v != 8589934592 { ver 1; }
+    değişken u = kap64();
+    eğer u.al() != 8589934592 { ver 2; }
+    ver s.oku() + k.al();
+}
