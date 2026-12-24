@@ -97,12 +97,13 @@ işlev kgorev_testi() -> tam32 {
     }) {
         tamam(g) => {
             değişken j: tam64 = 0;
+            değişken sirali = doğru;   // erken `ver` görevi birleştirilmeden bırakırdı (L001)
             iken j < 20 {
-                eğer kanal_al(k) != j * 3 + 1 { ver 0; }   // FIFO + deger
+                eğer kanal_al(k) != j * 3 + 1 { sirali = yanlış; }   // FIFO + deger
                 j = j + 1;
             }
             değişken r: tam32 = görev_birleştir(g);
-            eğer r != 7 { ver 0; }
+            eğer (r != 7) veya (sirali == yanlış) { ver 0; }
         }
         hata(m) => { ver 0; }
     }
