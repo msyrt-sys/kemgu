@@ -7206,9 +7206,20 @@ işlev bagsiz_tn(p: &değişken Ayr, v: tam32) -> tam32 {
     eğer (k == TK_TEKLI) ve (tk == TK_TIP_BASIT) ve metin_esit(dizi_al(p.a_deg, v), "deref*") { ver t; }   // `*p`: işaretsizlik pointee'den
     ver 0 - 1;
 }
+işlev lit_agaci_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // yalnız sayı literalleri ve işleçler
+    değişken k: tam32 = dizi_al(p.a_tk, n);
+    eğer (k == TK_TAM) veya (k == TK_KESIRLI) { ver doğru; }
+    eğer (k != TK_TEKLI) ve (k != TK_IKILI) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, n) {
+        eğer lit_agaci_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i)) == yanlış { ver yanlış; }
+        i = i + 1;
+    }
+    ver doğru;
+}
 işlev deger_tn(p: &değişken Ayr, n: tam32) -> tam32 {   // `alici_tn` + literaller ve `değer(x)`
     değişken k: tam32 = dizi_al(p.a_tk, n);
-    eğer (k == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "neg") { ver deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n))); }
+    eğer (k == TK_TEKLI) ve (metin_esit(dizi_al(p.a_deg, n), "neg") veya metin_esit(dizi_al(p.a_deg, n), "~")) { ver deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n))); }
     eğer (k == TK_TEKLI) ve metin_baslar(dizi_al(p.a_deg, n), "&") {   // `alici_tn` `&`yi soyar
         değişken rt: tam32 = deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n)));
         eğer rt < 0 { ver 0 - 1; }
@@ -7246,6 +7257,17 @@ işlev deger_tn(p: &değişken Ayr, n: tam32) -> tam32 {   // `alici_tn` + liter
     }
     değişken at: tam32 = alici_tn(p, n);
     eğer (at < 0) ve (k == TK_TANIMLAYICI) { ver islev_adi_tn(p, n); }
+    eğer (at < 0) ve (k == TK_IKILI) {   // [D-1038] `[-(8589934592 + 1)]` 32 bite kırpılıyordu: literal ağacı öteki tarafa uyar, ikisi de literalse geniş olan
+        değişken x: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+        değişken y: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n) + 1);
+        eğer lit_agaci_mi(p, x) == yanlış { ver deger_tn(p, x); }
+        değişken yt: tam32 = deger_tn(p, y);
+        eğer lit_agaci_mi(p, y) == yanlış { ver yt; }
+        değişken xt: tam32 = deger_tn(p, x);
+        eğer (xt < 0) veya (yt < 0) { ver yt; }
+        eğer metin_esit(dizi_al(p.a_deg, xt), "tam32") { ver yt; }
+        ver xt;
+    }
     ver at;
 }
 // [D-1036] İşlev adı değer olarak (`[kare, kup]`): imzasından tip düğümü. Generic işlev ve yerel ad: -1.
@@ -16602,7 +16624,7 @@ işlev fn_generic_donus(p: &değişken Ayr, idx: tam32, fad: metin) -> metin {
     iken g < dizi_al(p.fg_gs, fi) {
         eğer metin_esit(dizi_al(p.gp_ad, gb + g), dizi_al(p.a_deg, dn)) {
             değişken j: tam32 = 0;
-            iken j + 1 < dizi_al(p.a_cs, idx) {
+            iken (j + 1 < dizi_al(p.a_cs, idx)) ve (j < fn_psay_bul(p, fad)) {
                 değişken tn: tam32 = fn_ptn_bul(p, fad, j);
                 eğer (tn >= 0) ve (sayi_literal_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1 + j)) == yanlış) {   // [D-1038] literal T'yi bağlamaz
                     değişken gad: metin = dizi_al(p.a_deg, dn);
@@ -18950,6 +18972,11 @@ işlev tam_tip(p: &değişken Ayr, tn: tam32) -> metin {
         ver metin_birlestir("&", tam_tip(p, c0));
     }
     eğer k == TK_TIP_POINTER { ver metin_birlestir("*", tam_tip(p, c0)); }
+    eğer k == TK_TIP_VEKTOR {   // [D-1038] `vektör<T, 4>` parametresi "?" idi: şerit tipi farklı iki argüman SESSİZ kabul ediliyordu
+        değişken vk: tam32 = vek_dugum_kodu(p, tn);
+        eğer (vk == 1) veya (vk == 2) { ver "?"; }
+        ver vek_tip_kur(tam_tip(p, c0), dizi_al(p.a_deg, tn));
+    }
     değişken bas: metin = "";
     değişken i: tam32 = 0;
     eğer k == TK_TIP_DIZI { bas = "Dizi"; }
@@ -19156,6 +19183,10 @@ işlev tam_birlestir(p: &değişken Ayr, tn: tam32, t: metin, fi: tam32) -> tam3
     }
     eğer k == TK_TIP_POINTER {
         eğer metin_baslar(t, "*") { tam_birlestir(p, dizi_al(p.cocuk, cb), metin_kes(t, 1, metin_uzunluk(t) - 1), fi); }
+        ver 0;
+    }
+    eğer k == TK_TIP_VEKTOR {
+        eğer vek_mi(t) { tam_birlestir(p, dizi_al(p.cocuk, cb), vek_ic(t), fi); }
         ver 0;
     }
     değişken tt: metin = tam_tip(p, tn);   // [D-1003] kullanıcı generic'i ve sarmalayıcılar da (C aynası)

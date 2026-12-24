@@ -1,16 +1,23 @@
 // [D-1038] G67: vektor_esit/kucuk/buyuk/sec/min/max/ve_azalt/veya_azalt üretimi (öncesinde tanımsız sembol) ve şerit işareti:
 // `dtam8` vektörde `/` işaretli bölüyordu (200 / 3 = -18, SESSİZ yanlış); aynı generic işlev dtam8/tam8 vektörle TEK gövde paylaşmamalı.
+// Şerit tipi sonucu belirlediği için kurucular işlevde (annotasyon silme taraması bağlamayı değil işlevi ölçemez).
+işlev vdtam8x4(x: dtam8) -> vektör<dtam8, 4> { ver vektor_doldur(x); }
+işlev vtam32x32(x: tam32) -> vektör<tam32, 32> { ver vektor_doldur(x); }
+işlev vtam32x64(x: tam32) -> vektör<tam32, 64> { ver vektor_doldur(x); }
+işlev vtam64x2(x: tam64) -> vektör<tam64, 2> { ver vektor_doldur(x); }
+işlev vkesirli64x32(x: kesirli64) -> vektör<kesirli64, 32> { ver vektor_doldur(x); }
+işlev vtam8x4(x: tam8) -> vektör<tam8, 4> { ver vektor_doldur(x); }
 işlev es_w9(a: vektör<tam32, 4>, b: vektör<tam32, 4>) -> vektör<mantıksal, 4> { ver vektor_esit(a, b); }
 işlev bol_x1<T>(a: vektör<T, 4>, b: vektör<T, 4>) -> vektör<T, 4> { ver a / b; }
 işlev enb_x2<T>(a: T, b: T) -> T { ver a; }
 yapı K { v: vektör<dtam8, 4>; }
 işlev bol_x4<T>(a: T, b: T) -> T { ver a / b; }
 işlev v1() -> tam32 { değişken a: vektör<dtam8, 4> = vektor_doldur(200); değişken b: vektör<dtam8, 4> = vektor_doldur(3); değişken x: tam32 = vektor_eleman(a, 0) olarak tam32; eğer x == 200 { ver 42; } ver 1; }
-işlev v2() -> tam32 { değişken a: vektör<dtam8, 4> = vektor_doldur(200); değişken b: vektör<dtam8, 4> = vektor_doldur(3); değişken x: tam32 = vektor_topla(a) olarak tam32; eğer x == 32 { ver 42; } ver 1; }
-işlev v3() -> tam32 { değişken a: vektör<tam32, 32> = vektor_doldur(1); ver vektor_topla(a) + 10; }
-işlev v4() -> tam32 { değişken a: vektör<tam32, 64> = vektor_doldur(1); ver vektor_topla(a) - 22; }
+işlev v2() -> tam32 { değişken a = vdtam8x4(200); değişken b = vdtam8x4(3); değişken x: tam32 = vektor_topla(a) olarak tam32; eğer x == 32 { ver 42; } ver 1; }
+işlev v3() -> tam32 { değişken a = vtam32x32(1); ver vektor_topla(a) + 10; }
+işlev v4() -> tam32 { değişken a = vtam32x64(1); ver vektor_topla(a) - 22; }
 işlev v5() -> tam32 { değişken m: vektör<mantıksal, 4> = vektor_doldur(doğru); eğer vektor_eleman(m, 1) { ver 42; } ver 1; }
-işlev v6() -> tam32 { değişken a: vektör<tam64, 2> = vektor_doldur(8589934592); değişken t = vektor_topla(a); eğer t == 17179869184 { ver 42; } ver 1; }
+işlev v6() -> tam32 { değişken a = vtam64x2(8589934592); değişken t = vektor_topla(a); eğer t == 17179869184 { ver 42; } ver 1; }
 işlev v7() -> tam32 { değişken a: vektör<dtam32, 4> = vektor_doldur(4000000000); değişken e = vektor_eleman(a, 0); eğer e > 5 { ver 42; } ver 1; }
 işlev v8() -> tam32 { değişken a: vektör<dtam32, 4> = vektor_doldur(4000000000); eğer vektor_eleman(a, 0) > 5 { ver 42; } ver 1; }
 işlev v9() -> tam32 { değişken a: vektör<dtam8, 4> = vektor_doldur(200); değişken b: vektör<dtam8, 4> = vektor_doldur(3); değişken x: tam32 = vektor_eleman(a / b, 0) olarak tam32; eğer x == 66 { ver 42; } ver 1; }
@@ -21,11 +28,11 @@ işlev w2() -> tam32 { değişken a: vektör<dtam8, 4> = vektor_doldur(200); de�
 işlev w3() -> tam32 { değişken a: vektör<tam8, 4> = vektor_doldur(-56); değişken b: vektör<tam8, 4> = vektor_doldur(3); eğer vektor_ve_azalt(vektor_kucuk(a, b)) { ver 42; } ver 1; }
 işlev w4() -> tam32 { değişken a: vektör<dtam8, 4> = vektor_doldur(200); değişken b: vektör<dtam8, 4> = vektor_doldur(3); değişken x: tam32 = vektor_max(vektor_sec(vektor_kucuk(a, b), a, b)) olarak tam32; değişken y: tam32 = vektor_max(vektor_sec(vektor_buyuk(a, b), a, b)) olarak tam32; eğer (x == 3) ve (y == 200) { ver 42; } ver 1; }
 işlev w5() -> tam32 { değişken a: vektör<kesirli32, 4> = vektor_doldur(2.5); değişken b: vektör<kesirli32, 4> = vektor_doldur(-1.5); değişken s = vektor_sec(vektor_buyuk(a, b), a, b); eğer (vektor_min(s) == 2.5) ve (vektor_max(b) == -1.5) ve (vektor_topla(a) == 10.0) { ver 42; } ver 1; }
-işlev w6() -> tam32 { değişken a: vektör<kesirli64, 32> = vektor_doldur(2.5); eğer (vektor_topla(a) == 80.0) ve vektor_ve_azalt(vektor_esit(a, a)) { ver 42; } ver 1; }
+işlev w6() -> tam32 { değişken a = vkesirli64x32(2.5); eğer (vektor_topla(a) == 80.0) ve vektor_ve_azalt(vektor_esit(a, a)) { ver 42; } ver 1; }
 işlev w7() -> tam32 { değişken a: vektör<tam64, 64> = vektor_doldur(8589934592); değişken t = vektor_max(a); eğer (t == 8589934592) ve (vektor_min(a) == t) { ver 42; } ver 1; }
 işlev w8() -> tam32 { değişken a: vektör<mantıksal, 4> = vektor_doldur(doğru); değişken b: vektör<mantıksal, 4> = vektor_doldur(yanlış); eğer vektor_ve_azalt(vektor_sec(b, b, a)) ve (vektor_veya_azalt(vektor_esit(a, b)) == yanlış) { ver 42; } ver 1; }
 işlev w9() -> tam32 { değişken m = es_w9(vektor_doldur(7), vektor_doldur(7)); değişken l = [vektor_ve_azalt(m)]; değişken q = |v: vektör<mantıksal, 4>| vektor_eleman(v, 2); eğer l[0] ve q(m) { ver 42; } ver 1; }
-işlev x1() -> tam32 { değişken a: vektör<dtam8, 4> = vektor_doldur(200); değişken b: vektör<dtam8, 4> = vektor_doldur(3); değişken c: vektör<tam8, 4> = vektor_doldur(-56); değişken d: vektör<tam8, 4> = vektor_doldur(3); değişken x: tam32 = vektor_eleman(bol_x1(a, b), 0) olarak tam32; değişken y: tam32 = vektor_eleman(bol_x1(c, d), 0) olarak tam32; eğer (x == 66) ve (y == -18) { ver 42; } ver 1; }
+işlev x1() -> tam32 { değişken a = vdtam8x4(200); değişken b = vdtam8x4(3); değişken c = vtam8x4(-56); değişken d = vtam8x4(3); değişken x: tam32 = vektor_eleman(bol_x1(a, b), 0) olarak tam32; değişken y: tam32 = vektor_eleman(bol_x1(c, d), 0) olarak tam32; eğer (x == 66) ve (y == -18) { ver 42; } ver 1; }
 işlev x2() -> tam32 { değişken a: vektör<dtam8, 4> = vektor_doldur(200); değişken b: vektör<dtam8, 4> = vektor_doldur(3); değişken c: vektör<tam8, 4> = vektor_doldur(-56); değişken d: vektör<tam8, 4> = vektor_doldur(3); değişken x: tam32 = vektor_max(enb_x2(a, b)) olarak tam32; değişken y: tam32 = vektor_max(enb_x2(c, d)) olarak tam32; eğer (x == 200) ve (y == -56) { ver 42; } ver 1; }
 işlev x3() -> tam32 { değişken k = K { v: vektor_doldur(200) }; değişken b: vektör<dtam8, 4> = vektor_doldur(3); değişken x: tam32 = vektor_eleman(k.v / b, 0) olarak tam32; eğer x == 66 { ver 42; } ver 1; }
 işlev x4() -> tam32 { değişken a: vektör<dtam8, 4> = vektor_doldur(200); değişken b: vektör<dtam8, 4> = vektor_doldur(3); değişken c: vektör<tam8, 4> = vektor_doldur(-56); değişken d: vektör<tam8, 4> = vektor_doldur(3); değişken x: tam32 = vektor_eleman(bol_x4(a, b), 0) olarak tam32; değişken y: tam32 = vektor_eleman(bol_x4(c, d), 0) olarak tam32; eğer (x == 66) ve (y == -18) { ver 42; } ver 1; }
@@ -34,9 +41,9 @@ işlev y2() -> tam32 { değişken a: vektör<tam64, 2> = vektor_doldur(-(8589934
 işlev y3() -> tam32 { değişken a = vektor_doldur(-8589934592); eğer vektor_eleman(a, 1) == -8589934592 { ver 42; } ver 1; }
 işlev y4() -> tam32 { değişken x: tam64 = 8589934592; değişken a = vektor_doldur(x); eğer vektor_topla(a) == 34359738368 { ver 42; } ver 1; }
 // Şeritleri FARKLI vektör yalnız ham işaretçiyle kurulur; eşit şeritte min/max işareti ve ve/veya ayırt edilemez.
-işlev z1() -> tam32 { değişken s: tam32 = 0; güvensiz { değişken a: vektör<dtam8, 4> = vektor_doldur(200); değişken p = (&a) olarak *dtam8; p[1] = 3; p[2] = 7; s = (vektor_min(a) olarak tam32) + (vektor_max(a) olarak tam32); } ver s - 161; }
+işlev z1() -> tam32 { değişken s: tam32 = 0; güvensiz { değişken a = vdtam8x4(200); değişken p = (&a) olarak *dtam8; p[1] = 3; p[2] = 7; s = (vektor_min(a) olarak tam32) + (vektor_max(a) olarak tam32); } ver s - 161; }
 işlev z2() -> tam32 { değişken s: tam32 = 0; güvensiz { değişken a: vektör<tam32, 4> = vektor_doldur(5); değişken p = (&a) olarak *tam32; p[1] = 3; p[3] = 9; değişken b: vektör<tam32, 4> = vektor_doldur(6); değişken m = vektor_kucuk(a, b); eğer vektor_ve_azalt(m) { ver 1; } eğer vektor_veya_azalt(m) == yanlış { ver 2; } s = vektor_topla(vektor_sec(m, a, b)); } ver s + 23; }
-işlev z6() -> tam32 { değişken s: tam32 = 0; güvensiz { değişken a: vektör<tam8, 4> = vektor_doldur(-56); değişken p = (&a) olarak *tam8; p[1] = 3; p[2] = 7; s = (vektor_min(a) olarak tam32) + (vektor_max(a) olarak tam32); } ver s + 91; }
+işlev z6() -> tam32 { değişken s: tam32 = 0; güvensiz { değişken a = vtam8x4(-56); değişken p = (&a) olarak *tam8; p[1] = 3; p[2] = 7; s = (vektor_min(a) olarak tam32) + (vektor_max(a) olarak tam32); } ver s + 91; }
 işlev main() -> tam32 {
     eğer v1() != 42 { ver 1; }
     eğer v2() != 42 { ver 2; }

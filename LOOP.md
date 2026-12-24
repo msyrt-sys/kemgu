@@ -6077,6 +6077,9 @@
   Çıplak sayı literali T'yi en son bağlar (işlev, metodun kendi parametresi, dönüş tipi): `gk(-1, k)`, `gk(250, b)` gereksiz T001'di.
   Generic metodun argümanı alıcının TAM tipine sorulur (`gmetot_tam`: annotasyonsuz alıcı, `kendin`, `Dizi<T>`, `&K<T>`); öncesinde sessizdi.
   `vektor_esit/kucuk/buyuk/sec/min/max/ve_azalt/veya_azalt` üretiliyor; indirgeme bildirimi yalnız kullanılınca, modül sonunda.
-  Kanıt: cg_generic_baglama, cg_metot_ozgen_bag, cg_vektor_islem (eski derleyicide üçü de derlenmiyor), tc139_01/02; 17 sabotajın 17'si yakalanıyor.
+  Kâhinlerin yakaladıkları: `vektör<T, 4>` parametresinde T hiç birleşmiyordu (`bol(dtam8 vektör, tam32 vektör)` sessiz); aritmetik ifadenin
+  tip düğümü yoktu (`[-(8589934592 + 1)]` 32 bite kırpılıyordu, sessiz); fazla argümanlı generic çağrı derleyiciyi çökertiyordu (bu işin
+  kendi gerilemesi, bozma taraması buldu).
+  Kanıt: cg_generic_baglama, cg_metot_ozgen_bag, cg_vektor_islem, cg_sayi_agaci_tipi (eski derleyicide hepsi düşüyor), tc139_01-04; 23 sabotajın 23'ü yakalanıyor.
   İlk turda beşi sessizdi: ikisi gereksiz kodu gösterdi (silindi), üçü korpus eksiğiydi (`vektor_doldur` bütün şeritleri eşit kurar:
   min/umin ve ve/veya ayırt edilemez → ham işaretçiyle farklı şeritli örnek).
