@@ -7,9 +7,11 @@ from functools import lru_cache
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-GIRDI = {p.stem: (p, 42, b'') for grup in ('cg1_*', 'cg2_neg', 'cg3_*', 'cg4_gcd',
-         'cg4_while', 'cg5_*', 'cg_sonuc', 'cg_kapanis_donus')
-         for p in sorted((KOK / 'test/cg_korpus').glob(grup + '.kem'))}
+# Yeni bir korpus dosyası sabit tohumun sırasını ya da beklenen çıkışları değiştirmesin.
+KOKLER = ('cg1_aritmetik cg1_bolme cg1_cikarma cg1_mod cg1_sabit cg2_neg cg3_atama '
+          'cg3_iki cg3_oku_yaz cg3_yerel cg3_zincir cg4_gcd cg4_while cg5_fakt cg5_fib '
+          'cg5_gcd cg5_kare cg5_topla cg_sonuc cg_kapanis_donus').split()
+GIRDI = {ad: (KOK / f'test/cg_korpus/{ad}.kem', 42, b'') for ad in KOKLER}
 GIRDI['cg5_fakt'] = GIRDI['cg5_fakt'][0], 120, b''
 GIRDI['cg5_fib'] = GIRDI['cg5_fib'][0], 55, b''
 GIRDI['cg_kapanis_donus'] = GIRDI['cg_kapanis_donus'][0], 42, b'1\n2\n'
@@ -160,7 +162,7 @@ def kat(op, n, t, hedef):
     return tanim, f'y = {ifade};'
 
 
-def tasima(op, n, t, tanim, govde):
+def tasima(op, n, t, tanim, govde, bicim):
     """İlk modül önceki katları da taşır. İki dosyada yalnız açık işlevlere eriş."""
     m, f, k = 'm'+n, 'al'+n, 'Kutu'+n
     dosya = {}
@@ -169,18 +171,22 @@ def tasima(op, n, t, tanim, govde):
         yol, kullan = 'a'+n+'::', m+' olarak a'+n
     elif op in ('secili', 'yildiz'):
         yol, kullan = '', m+'::'+('{'+f+'}' if op == 'secili' else '*')
-    bas = ''
+    bas = sol_alan = sol_ilk = ''
     if op in ('bol', 'esad'):
+        # Aynı alan sayısı, sağda fazla alan, solda fazla alan.
+        sag_alan, sag_ilk = ('u: tam32; ', 'u: 3, ') if bicim == 1 else ('', '')
+        if bicim == 2:
+            sol_alan, sol_ilk = 'u: tam32; ', 'u: 3, '
         b = m+'b'
         diger = k if op == 'esad' else k+'B'
-        dosya[b] = (f'yapı {diger} {{ u: tam32; sag: {t}; }}\n'
-                    f'genel işlev ilet{n}(p: {t}) -> {t} {{ değişken q = {diger} {{ u: 3, sag: p }}; ver q.sag; }}')
+        dosya[b] = (f'yapı {diger} {{ {sag_alan}sag: {t}; }}\n'
+                    f'genel işlev ilet{n}(p: {t}) -> {t} {{ değişken q = {diger} {{ {sag_ilk}sag: p }}; ver q.sag; }}')
         bas = f'kullan {b};\n'
         sonuc = f'{b}::ilet{n}(q.sol)'
     else:
         sonuc = 'q.sol'
-    dosya[m] = (bas + tanim + f'yapı {k} {{ sol: {t}; }}\ngenel işlev {f}(x: {t}) -> {t} {{\n'
-                + govde + f'değişken q = {k} {{ sol: x }};\nver {sonuc};\n}}')
+    dosya[m] = (bas + tanim + f'yapı {k} {{ {sol_alan}sol: {t}; }}\ngenel işlev {f}(x: {t}) -> {t} {{\n'
+                + govde + f'değişken q = {k} {{ {sol_ilk}sol: x }};\nver {sonuc};\n}}')
     return dosya, f'kullan {kullan};', f'x = {yol}{f}(x);\n'
 
 
@@ -196,7 +202,7 @@ def uret(d, no=0):
         if op == 'genis':
             continue
         if op in MODUL:
-            ek, al, cagir = tasima(op, n, t, tanim, govde)
+            ek, al, cagir = tasima(op, n, t, tanim, govde, d.fark % 3)
             dosya.update(ek)
             ithal.append(al)
             tanim, govde = '', ''
