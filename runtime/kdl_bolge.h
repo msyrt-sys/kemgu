@@ -135,6 +135,8 @@ void kdl_tahliye_isle(KdlTahliye *t);
 void *kdl_tahliye_dizi_eleman(void *d, int32_t i);   /* [D-841] */
 /* [D-770] b bu is parcacigi tarafindan mi olusturuldu? (dizi buyumesi icin) */
 int kdl_bolge_bu_is_parcacigi(const KdlBolge *b);
+/* Blokları başka bölgeye eklenmişse (kdl_bolge_ekle) o bölge, değilse kendisi. */
+KdlBolge *kdl_bolge_asil(KdlBolge *b);
 /* [D-777] p aktif blogun en son tahsisiyse yerinde yeni_n bayta uzat (1) yoksa 0. */
 int kdl_bolge_uzat(KdlBolge *b, void *p, uint64_t eski_n, uint64_t yeni_n);
 

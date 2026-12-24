@@ -38,13 +38,15 @@ typedef struct {
  * (KDL_TAHLIYE_ETKIN_VAR); bare-metal C heap davranışı değişmez. */
 #ifdef KDL_TAHLIYE_ETKIN_VAR
 static KdlBolge *kdl_dizi_buyume_bolgesi(KdlBolge *rho, const KdlDizi *d) {
-    if (kdl_bolge_bu_is_parcacigi(d->bolge)) return d->bolge;
+    KdlBolge *b = kdl_bolge_asil(d->bolge);
+    if (kdl_bolge_bu_is_parcacigi(b)) return b;
     if (!d->bolge && kdl_tahliye_etkin) return kdl_global_bolge_al();
     return rho ? rho : kdl_global_bolge_al();
 }
 #else
 static KdlBolge *kdl_dizi_buyume_bolgesi(KdlBolge *rho, const KdlDizi *d) {
-    return kdl_bolge_bu_is_parcacigi(d->bolge) ? d->bolge : (rho ? rho : kdl_global_bolge_al());
+    KdlBolge *b = kdl_bolge_asil(d->bolge);
+    return kdl_bolge_bu_is_parcacigi(b) ? b : (rho ? rho : kdl_global_bolge_al());
 }
 #endif
 

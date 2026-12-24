@@ -1,0 +1,13 @@
+// Çağrının sonuç tipi, argümandaki generic yapı literalinin tipi değildir.
+yapı K<T> { v: T; }
+işlev d(x: tam64) -> tam64 { ver x; }
+işlev al(k: K<tam64>) -> K<tam32> { eğer k.v == 8589934597 { ver K { v: 21 }; } ver K { v: 0 }; }
+işlev f() -> K<tam32> { ver al(K { v: d(8589934597) }); }
+uygula K<tam64> { işlev cevir(kendin, o: K<tam64>) -> K<metin> { eğer kendin.v == o.v { ver K { v: "es" }; } ver K { v: "" }; } }
+işlev main() -> tam32 {
+    değişken m: K<tam32> = al(K { v: d(8589934597) });
+    değişken a: K<tam64> = K { v: 8589934597 };
+    değişken s: K<metin> = a.cevir(K { v: d(8589934597) });
+    eğer s.v != "es" { ver 1; }
+    ver m.v + f().v;
+}
