@@ -1,0 +1,3 @@
+// [D-1029] ihlal modülün KENDİ gövdesinde: tanı bu dosyanın yolunu taşır.
+kullan gizli_generic::{esit};
+genel işlev sizdir(s: sabitsüre<tam32>) -> mantıksal { ver esit(s, s); }   // CT003

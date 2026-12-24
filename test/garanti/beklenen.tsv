@@ -81,10 +81,20 @@ ihlal	C eger kapanis	CT001
 ihlal	C eger secimlik	CT001
 ihlal	C eger cesit	CT001
 ihlal	C iken	CT001
-ihlal	C ve	ACIK
-ihlal	C ve cagri	ACIK
+ihlal	C ve cagri	CT001
+ihlal	C veya indis	CT001
+ihlal	C generic es	CT003
+ihlal	C generic indis	CT003
+ihlal	C generic bolme	CT003
+ihlal	C generic dolayli	CT003
+ihlal	C generic turbofish	CT003
+ihlal	C generic metot	CT003
+ihlal	C generic cesit	CT003
+ihlal	T yerlesik	T001
+ihlal	T kosul	T021
+ihlal	T alan yaz	T001
 ihlal	C esles	CT001
-ihlal	C esles literal yuk	ACIK
+ihlal	C esles literal yuk	CT001
 ihlal	C indis	CT002
 ihlal	C indis alan	CT002
 ihlal	C indis dizi_al	CT002
@@ -137,8 +147,8 @@ ihlal	U kuresel adres	E010
 ihlal	S ust sabit	T022
 ihlal	S ust sabit ref	T022
 ihlal	S ust sabit dizi	T022
-ihlal	S ust sabit dizi ekle	ACIK
-ihlal	S ref yaz	ACIK
+ihlal	S ust sabit dizi ekle	T022
+ihlal	S ref yaz	T022
 ihlal	S ref alan yaz	T022
 ihlal	S ref yukselt	T001,T022
 ihlal	S ref yukselt cagri	T001,T022
@@ -301,4 +311,6 @@ gecerli	omur param alani	OK
 gecerli	omur kapanis deger	OK
 gecerli	sabit kopyasi	OK
 gecerli	gizli atama	OK
+gecerli	gizli ve dallanmasiz	OK
+gecerli	gizli generic gecis	OK
 gecerli	modul gecerli	OK

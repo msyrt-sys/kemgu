@@ -1,0 +1,3 @@
+// [D-1029] Kök dosyada `sabitsüre` geçmez; ihlal modülün gövdesinde.
+kullan gizli_generic_cagiran;
+işlev main() -> tam32 { ver 0; }

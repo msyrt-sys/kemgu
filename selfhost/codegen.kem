@@ -15917,6 +15917,11 @@ işlev arite_arg_kontrol(p: &değişken Ayr, idx: tam32, fad: metin, cad: metin)
                 dizi_ekle(p.th_sut, dizi_al(p.a_sut, arg));
             }
         }
+        // [D-1030] yerleşiğin parametre düğümü yoktur → aşağıdaki tam tip kuralı susar; opak `T` ve onu taşıyan bileşik burada.
+        eğer (fn_ptn_bul(p, fad, a - 1) < 0) ve bilinen_tip_mi(pt) ve (dizi_boyut(p.th_kod) == th_arg) ve (odunc_kaciyor == yanlış) {
+            değişken opt: metin = tam_ifade(p, arg);
+            eğer metin_icerir(opt, "%") ve tam_farkli(pt, opt) { sekil_hata(p, arg, "T001"); }
+        }
         eğer odunc_kaciyor == yanlış { yon_ters_ekle(p, arg, fn_ptn_bul(p, fad, a - 1), "T001", arg, th_y); }   // [D-942]
         // [D-999] DEĞER yapı parametresi: dizgi "?" olduğu için argümanın tipi hiç sorulmuyordu.
         eğer metin_esit(pt, "?") ve (tfg < 0) ve (odunc_kaciyor == yanlış) ve (dizi_boyut(p.th_kod) == th_arg) {
@@ -16267,6 +16272,11 @@ işlev metot_alici_tipi(p: &değişken Ayr, nes: tam32) -> metin {
         eğer yapi_var_mi(p, vt) { ver vt; }
         // [D-999] `kendin`: denetlenen `uygula` hedefi (generic olmayan yapı).
         eğer metin_esit(dizi_al(p.a_deg, nes), "kendin") ve yapi_var_mi(p, p.kendin_tip) ve kendinli_islevde_mi(p) { ver p.kendin_tip; }
+        // [D-1030] generic hedef (`uygula<T> K<T>`): `kendin.yok()` ve `kendin.ayni(1)` sessizdi.
+        eğer metin_esit(dizi_al(p.a_deg, nes), "kendin") ve kendinli_islevde_mi(p) {
+            değişken kht: tam32 = metot_hedef_tn(p, p.aktif_fn);
+            eğer kht >= 0 { ver uyg_tip_adi(p, kht); }
+        }
     }
     ver t;
 }
@@ -16990,6 +17000,14 @@ işlev ozel_yerlesik_donus(p: &değişken Ayr, idx: tam32, fad: metin) -> metin 
     }
     eğer metin_esit(fad, "ifşa") { ver gizli_ic_tip(p, a); }
     ver "?";
+}
+// [D-1030] Değerin tipi denetlenen işlevin kendi tip parametresi (`a: T`). T şablonda yalnız işleçlere (`a + b`, `a == b`)
+// açıktır; somut tip isteyen yerde (yerleşik ya da kapanış argümanı, koşul, `ve`, çağrı, indeks, alan, `kullan`, `ifşa`)
+// herhangi bir somut tip gibi reddedilir: `metin_uzunluk(a)` T = tam32 iken sayıyı adres sanıyordu.
+işlev opak_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
+    eğer p.aktif_fn < 0 { ver yanlış; }
+    eğer (fg_ilk(p, p.aktif_fn) < 0) ve (dizi_boyut(p.ugp_akt) == 0) { ver yanlış; }
+    ver metin_baslar(tam_ifade(p, n), "%");
 }
 // [D-999] Düğüm `&x`/`&değişken x` ya da işlev adı: tipi dizgide "?" olsa da DEĞER tipi olmadığı kesindir.
 işlev kesin_deger_degil(p: &değişken Ayr, n: tam32) -> mantıksal {
@@ -19481,7 +19499,7 @@ işlev t021_kontrol(p: &değişken Ayr, eger_idx: tam32, kosul_idx: tam32) -> ta
         ver sekil_hata(p, eger_idx, "T021");
     }
     değişken kt: metin = ifade_tip(p, kosul_idx, "mantıksal");
-    eğer ((metin_esit(kt, "?") == yanlış) ve (metin_esit(kt, "mantıksal") == yanlış)) veya kesin_deger_degil(p, kosul_idx) {
+    eğer ((metin_esit(kt, "?") == yanlış) ve (metin_esit(kt, "mantıksal") == yanlış)) veya kesin_deger_degil(p, kosul_idx) veya opak_mi(p, kosul_idx) {
         dizi_ekle(p.th_kod, "T021");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, eger_idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, eger_idx));
@@ -19583,7 +19601,7 @@ işlev t004_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken gt: metin = ifade_tip(p, dizi_al(p.cocuk, cb + 1), "mantıksal");
     eğer sabitsure_ifade_mi(p, dizi_al(p.cocuk, cb)) { st = gizli_ic_tip(p, dizi_al(p.cocuk, cb)); }   // [D-1019] gizli tamsayı da mantıksal değil
     eğer sabitsure_ifade_mi(p, dizi_al(p.cocuk, cb + 1)) { gt = gizli_ic_tip(p, dizi_al(p.cocuk, cb + 1)); }
-    eğer bilinen_mantiksal_degil(st) veya bilinen_mantiksal_degil(gt) {
+    eğer bilinen_mantiksal_degil(st) veya bilinen_mantiksal_degil(gt) veya opak_mi(p, dizi_al(p.cocuk, cb)) veya opak_mi(p, dizi_al(p.cocuk, cb + 1)) {
         dizi_ekle(p.th_kod, "T004");
         dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
         dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
@@ -19630,7 +19648,7 @@ işlev tekli_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     }
     eğer metin_esit(op, "degil") {
         değişken t: metin = ifade_tip(p, operand, "mantıksal");
-        eğer bilinen_mantiksal_degil(t) veya kesin_deger_degil(p, operand) {   // [D-999]
+        eğer bilinen_mantiksal_degil(t) veya kesin_deger_degil(p, operand) veya opak_mi(p, operand) {   // [D-999]
             dizi_ekle(p.th_kod, "T004");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
             dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
@@ -20367,7 +20385,7 @@ işlev ct_cagri_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıksa
         eğer n != 1 { sekil_hata(p, idx, "CT007"); ver doğru; }
         değişken a0: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
         eğer (sabitsure_ifade_mi(p, a0) == yanlış)
-          ve (bilinen_tip_mi(ifade_tip(p, a0, "?")) veya kesin_deger_degil(p, a0)) {   // [D-999] skaler dışı da
+          ve (bilinen_tip_mi(ifade_tip(p, a0, "?")) veya kesin_deger_degil(p, a0) veya opak_mi(p, a0)) {   // [D-999] skaler dışı da
             sekil_hata(p, idx, "CT007");
             ver doğru;
         }
@@ -21300,7 +21318,7 @@ işlev l007_kontrol(p: &değişken Ayr, idx: tam32, op: tam32, kullan_mi: mantı
         }
     }
     // [D-1027] `b: &tekkez<T>` ödünçtür; tüketmek sahibi çıplak bırakır.
-    eğer bilinen_skaler_mi(ifade_tip(p, op, "?")) veya kesin_deger_degil(p, op) veya metin_baslar(tam_ifade(p, op), "&") {   // kesinlikle lineer değil
+    eğer bilinen_skaler_mi(ifade_tip(p, op, "?")) veya kesin_deger_degil(p, op) veya metin_baslar(tam_ifade(p, op), "&") veya opak_mi(p, op) {   // kesinlikle lineer değil
         sekil_hata(p, idx, "L007");
         ver doğru;
     }
@@ -21752,7 +21770,7 @@ işlev t009_alan_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
 // [D-1019] Alanı, elemanı ve çağrısı olmayan bileşik değer tipi (başvurusu soyulmuş tam tip).
 işlev bilesik_deger_mi(t: metin) -> mantıksal {
     ver metin_baslar(t, "Dizi<") veya metin_baslar(t, "seçimlik<") veya metin_baslar(t, "sonuç<") veya metin_baslar(t, "yetki<")
-      veya metin_baslar(t, "görev<") veya metin_baslar(t, "kanal<");
+      veya metin_baslar(t, "görev<") veya metin_baslar(t, "kanal<") veya metin_baslar(t, "%");   // [D-1030] opak `T`
 }
 işlev t007_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer dizi_al(p.a_cs, idx) == 0 { ver 0; }
@@ -21778,7 +21796,7 @@ işlev t027_kontrol(p: &değişken Ayr, idx: tam32, kol: tam32) -> tam32 {
 // [D-1001] Alan/dizi elemanındaki işlev değerinin çağrısı: arite (T010), argüman tipi (T001); işlev değilse T006.
 işlev islev_degeri_cagrisi(p: &değişken Ayr, idx: tam32, hedef: tam32) -> mantıksal {
     değişken im: metin = tam_ifade(p, hedef);
-    eğer bilinen_tip_mi(im) ve (metin_baslar(im, "tekkez<") == yanlış) { sekil_hata(p, idx, "T006"); ver doğru; }
+    eğer (bilinen_tip_mi(im) ve (metin_baslar(im, "tekkez<") == yanlış)) veya metin_baslar(im, "%") { sekil_hata(p, idx, "T006"); ver doğru; }
     eğer metin_baslar(im, "işlev<") == yanlış { ver yanlış; }
     değişken a: Dizi<metin> = tam_argler(im);
     değişken hc: tam32 = dizi_al(p.a_cs, idx);
@@ -23907,6 +23925,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             eğer dizi_al(p.a_cs, lv) > 0 { lyt = metot_alici_tipi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, lv))); }
             eğer (yapi_var_mi(p, lyt) == yanlış) veya (alan_gizli_mi(p, lyt, dizi_al(p.a_deg, lv)) == yanlış) {
                 t14_muaf_isaretle(p, son_cocuk(p, idx), ifade_tn(p, lv));
+                eğer metin_baslar(tam_ifade(p, lv), "Dizi<") { t14_muaf_hepsi(p, son_cocuk(p, idx)); }   // [D-1030] `f: K<Dizi<T>>`, `f.v = []`
             }
         }
         eğer (dizi_al(p.a_tk, lv) == TK_INDEKS) ve (dizi_al(p.a_cs, lv) > 0) {
@@ -24302,7 +24321,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
                         kontrol_dugum(p, yarg);
                         değişken ypt: metin = dizi_al(yi, ya);
                         değişken yat: metin = ifade_tip(p, yarg, ypt);
-                        eğer bilinen_tip_mi(ypt) ve bilinen_tip_mi(yat) ve (tip_atanabilir_s(yat, ypt) == yanlış) { sekil_hata(p, yarg, "T001"); }
+                        eğer bilinen_tip_mi(ypt) ve ((bilinen_tip_mi(yat) ve (tip_atanabilir_s(yat, ypt) == yanlış)) veya opak_mi(p, yarg)) { sekil_hata(p, yarg, "T001"); }
                         lin_tuket_dugum(p, yarg);
                         ya = ya + 1;
                     }
@@ -24537,6 +24556,11 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
             dizi_ekle(p.th_kod, "T001");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
             dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
+        }
+        // [D-1030] generic yapının alanı: düğüm `T`dir, dizgi susar; tip alıcının argümanıdır (`k: K<tam32>` → `k.v = "x"`).
+        eğer (dizi_al(p.a_tk, hedef) == TK_ERISIM) ve (dizi_boyut(p.th_kod) == th_deg) ve (htn >= 0) ve tn_generic_icerir(p, htn) {
+            değişken hgt: metin = tam_ifade(p, hedef);
+            eğer (metin_baslar(hgt, "?") == yanlış) ve tam_tip_uyumsuz(p, hgt, hgt, deger) { sekil_hata(p, idx, "T001"); }
         }
         lin_atama(p, idx, hedef, deger, dizi_boyut(p.th_kod) == th_ata);   // [D-1027]
         ver 0;

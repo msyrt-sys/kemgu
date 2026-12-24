@@ -1016,9 +1016,9 @@
       Yapilacak: `alici_tn`e lambda ve secimlik/sonuc kurucusu icin turetilmis tip dugumu (`tn_uret`).
 - [ ] G87 [M] (D-1024, H2) generic islev BASVURU tipiyle cagrilinca ozellestirme bozuk: `kimlik(&m)` (m: tam64) `kimlik$i64`e, `kutula(&n)`
       `K$i32`ye gidiyor (isaretci yerine deger genisligi). Cogu gecersiz IR (SESLI), `kutula`da imza uyusmazligi sessiz olabilir. Eskiden beri.
-- [ ] G88 [L] (D-1024, H3) garanti envanterinde ACIK kalan 15 satir (`grep ACIK test/garanti/beklenen.tsv`; lineer 13 + yetki 2 satiri D-1027'de
-      kapandi): C (sabit sure) 3: `ve` gizlide dallaniyor, `değer(1)` deseni · S 3: `sabit`/`&Dizi`ye `dizi_ekle`, `güvensiz`de `*p = ..`
-      (`p: &T`) · D (paylasim) 8: takma ad, basvuru tasiyan yapi/dizi/kapanis, `kanal<&T>` · B 1: `&d[0]` buyume sonrasi bayat.
+- [ ] G88 [L] (D-1024, H3) garanti envanterinde ACIK kalan 10 satir (`grep ACIK test/garanti/beklenen.tsv`; lineer 13 + yetki 2 D-1027'de, sabit
+      sure 3 + degismezlik 2 D-1028'de kapandi): S 1: `&Dizi`ye `dizi_ekle` (G92) · D (paylasim) 8: takma ad, basvuru tasiyan
+      yapi/dizi/kapanis, `kanal<&T>` · B 1: `&d[0]` buyume sonrasi bayat.
 - [ ] G89 [S] (D-1027, H4) dogrudan arguman verilen yakalayan kapanisin ortami `malloc`la ayrilir, serbest birakilmaz (`tek(|| k)`; D-507'nin bilinen
       siniri). `tekkez<işlev(..)>` parametresi tam bir kez cagrildigi icin cagridan sonra serbest birakilabilir; duz `işlev` icin kacis kaniti gerekir.
 - [ ] G90 [S] (D-1024 kosusu) `calistir_arm_smp` yuklu konakta (yuk ~40, kvm/8) bir kez `ARM SMP TIK HATA` ile kirmizi: `kas_tik_ornekle` her
@@ -1029,6 +1029,18 @@
       ayirmayan yardimcilara (`kb`, `bilinen_tip_mi`, `ikili_onc`) gecirilir. "Bu islev (gecisli) bolge kullanir mi" bilgisi cikarilip
       `rho_yerel_gerek` ona baglanmali. Olcum: `op_emit`te tek basina denetimin %1,3'u. Cekirdekte 561 bolgenin 79'u HIC kullanilmiyor
       (nvme/ahci/xhci emir yolu).
+- [x] (KAPANDI D-1029) **G91 [L] (H3, SESSIZ SIZINTI)** generic govde `T` opakken bir kez denetlendigi icin gizli tiple cagri `a == b`, `d[a]`,
+      `a / b`yi ve generic yapi metotlarini sessizce aciyordu. Kural: CT-GENERIC (gozlenen tip parametresine gizli tip CT003).
+- [ ] **G92 [M] (D-1028, H3)** `p: &Dizi<T>` uzerinden `dizi_ekle/dizi_yaz/dizi_kapasite_ayarla` serbest. Reddetmek 25+ dosyayi kiriyor (imzalar
+      `&değişken Dizi<T>` olmali: `drivers/ag/dhcp_sunucu.kem`, `ssh_anahtar.kem`, `drivers/blok/pbkdf2.kem`, `drivers/disk/kurulum.kem`,
+      `runtime/kem_ag_arm.kem`, `kem_vfs_hw.kem`, `kem_os_x86_kabuk.kem`, `goster/masaustu/resim/tls.kem`). Codex dalgasi yokken yapilacak;
+      sonra `salt_dizi_kontrol`e `salt_okunur_ref_mi`.
+- [x] (KAPANDI D-1030) **G94 [M] (H2, SESSIZ YANLIS)** govdedeki opak `T` somut tip isteyen yerlere sessizce geciyordu (`metin_uzunluk(a)`, `eğer a`,
+      `a ve b`, `a()`, `a[0]`, `a.v`, `için i: a`, kapanis argumani, `k.v = 5`); generic `uygula` icinde `kendin.yok()` ve yanlis arite sessizdi;
+      somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
+- [ ] **G95 [M] (D-1030, H2)** annotasyonsuz generic yapi literali (`z = K { v: 1 }`) `K<>` tipinde kalir (C'den): okuma T001 (gereksiz red),
+      `z.v = "x"` SESSIZ. Tip yukten cikarsanmali (`yapi_dogal`) ve uretici ayni ornegi secmeli. Yan bulgular: `kendin.tut(3)` (parametre `T`)
+      sessiz; `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007 (kapanisin tipi sorgudan sonra kaydediliyor).
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /

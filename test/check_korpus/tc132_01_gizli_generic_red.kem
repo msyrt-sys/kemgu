@@ -1,0 +1,95 @@
+// [D-1028..D-1030] Gizli değerin ve opak `T`nin sessiz yolları, kötü yarı: her satır bir ihlal taşır (kod satır sonunda).
+yapı K<T> { v: T; n: tam32; }
+yapı S { n: tam32; }
+yapı G<T> { v: T; w: Dizi<T>; o: seçimlik<T>; }
+yapı N { k: G<metin>; }
+çeşit Q<T> { V(T), Y }
+çeşit Q2<A, B> { Iki(A, B), Y }
+sabit SD: Dizi<tam32> = [1, 2];
+// --- T'yi gözleyen işlevler
+işlev esit<T>(a: T) -> tam32 { eğer a == a { ver 1; } ver 0; }
+işlev kucuk<T>(a: T, b: T) -> mantıksal { ver a < b; }
+işlev indis<T>(a: T, d: Dizi<tam32>) -> tam32 { ver d[a]; }
+işlev indis_al<T>(a: T, d: Dizi<tam32>) -> tam32 { ver dizi_al(d, a); }
+işlev indis_yaz<T>(a: T, d: Dizi<tam32>) { d[a] = 1; }
+işlev bol<T>(a: T) -> T { ver a / a; }
+işlev kal<T>(a: T) -> T { ver a % a; }
+işlev kay<T>(a: T) -> tam32 { ver 1 << a; }
+işlev kaysag<T>(a: T) -> tam32 { ver 256 >> a; }
+işlev dolayli<U>(x: U) -> tam32 { ver esit(x); }
+işlev dolayli2<U>(x: U) -> tam32 { ver dolayli(x); }
+işlev dolayli_dizi<U>(x: U) -> tam32 { ver ilk([x]); }
+işlev ilk<T>(a: Dizi<T>) -> tam32 { eğer a[0] == a[0] { ver 1; } ver 0; }
+işlev yerelden<T>(a: T) -> tam32 { değişken b = a; değişken f = || b == a; eğer f() { ver 1; } ver 0; }
+işlev alandan<T>(k: &K<T>) -> mantıksal { ver k.v == k.v; }
+işlev cesitten<T>(q: Q<T>) -> mantıksal { eşleş q { Q::V(a) => { ver a == a; } _ => { ver doğru; } } }
+işlev cesitten2<A, B>(q: Q2<A, B>) -> mantıksal { eşleş q { Q2::Iki(a, b) => { ver b == b; } _ => { ver doğru; } } }
+işlev secimlikten<T>(o: seçimlik<T>) -> mantıksal { eşleş o { değer(a) => { ver a == a; } hiç => { ver doğru; } } }
+işlev ikinci<A, B>(a: A, b: B) -> mantıksal { ver b == b; }
+uygula<T> K<T> {
+    işlev ayni(&kendin) -> mantıksal { ver kendin.v == kendin.v; }
+    işlev zincir(&kendin) -> mantıksal { ver kendin.ayni(); }
+    işlev adet(&kendin) -> mantıksal { ver kendin.n == 1; }
+}
+uygula S { işlev bak<U>(&kendin, x: U) -> mantıksal { ver x == x; } }
+işlev g01(s: sabitsüre<tam32>) -> tam32 { ver esit(s); }                                  // CT003
+işlev g02(s: sabitsüre<tam32>) -> mantıksal { ver kucuk(s, s); }                          // CT003
+işlev g03(s: sabitsüre<tam32>, d: Dizi<tam32>) -> tam32 { ver indis(s, d); }              // CT003
+işlev g04(s: sabitsüre<tam32>, d: Dizi<tam32>) -> tam32 { ver indis_al(s, d); }           // CT003
+işlev g05(s: sabitsüre<tam32>, d: Dizi<tam32>) { indis_yaz(s, d); }                       // CT003
+işlev g06(s: sabitsüre<tam32>) -> sabitsüre<tam32> { ver bol(s); }                        // CT003
+işlev g07(s: sabitsüre<tam32>) -> sabitsüre<tam32> { ver kal(s); }                        // CT003
+işlev g08(s: sabitsüre<tam32>) -> tam32 { ver kay(s); }                                   // CT003
+işlev g09(s: sabitsüre<tam32>) -> tam32 { ver kaysag(s); }                                // CT003
+işlev g10(s: sabitsüre<tam32>) -> tam32 { ver dolayli(s); }                               // CT003
+işlev g11(s: sabitsüre<tam32>) -> tam32 { ver dolayli2(s); }                              // CT003
+işlev g12(s: sabitsüre<tam32>) -> tam32 { ver dolayli_dizi(s); }                          // CT003
+işlev g13(s: sabitsüre<tam32>) -> tam32 { ver yerelden(s); }                              // CT003
+işlev g14(k: &K<sabitsüre<tam32>>) -> mantıksal { ver alandan(k); }                       // CT003
+işlev g15(s: sabitsüre<tam32>) -> mantıksal { ver cesitten(Q::V(s)); }                    // CT003
+işlev g16(s: sabitsüre<tam32>) -> mantıksal { ver cesitten2(Q2::Iki(1, s)); }             // CT003
+işlev g17(s: seçimlik<sabitsüre<tam32>>) -> mantıksal { ver secimlikten(s); }             // CT003
+işlev g18(s: sabitsüre<tam32>) -> mantıksal { ver ikinci(1, s); }                         // CT003
+işlev g19(k: &K<sabitsüre<tam32>>) -> mantıksal { ver k.ayni(); }                         // CT003
+işlev g20(k: &K<sabitsüre<tam32>>) -> mantıksal { ver k.zincir(); }                       // CT003
+işlev g21(t: &S, s: sabitsüre<tam32>) -> mantıksal { ver t.bak(s); }                      // CT003
+işlev g22(s: sabitsüre<tam32>) -> tam32 { ver esit::<sabitsüre<tam32>>(s); }              // CT003
+// --- ve/veya, desen literali
+işlev yan(n: tam32) -> mantıksal { ver n == 3; }
+işlev v01(s: sabitsüre<tam32>, n: tam32) { değişken k = (s == 1) ve yan(n); }             // CT001
+işlev v02(s: sabitsüre<tam32>, d: Dizi<tam32>) { değişken k = (s == 1) veya (d[0] == 1); }  // CT001
+işlev v03(s: sabitsüre<tam32>, n: tam32) { değişken k = (s == 1) ve (6 / n == 1); }       // CT001
+işlev v04(x: seçimlik<sabitsüre<tam32>>) -> tam32 { eşleş x { değer(1) => { ver 2; } _ => { ver 1; } } }   // CT001
+işlev v05(x: Q<sabitsüre<tam32>>) -> tam32 { eşleş x { Q::V(1) => { ver 2; } _ => { ver 1; } } }   // CT001
+// --- değişmezlik
+işlev d01(p: &tam32) { güvensiz { *p = 2; } }                                             // T022
+işlev d02() { dizi_ekle(SD, 3); }                                                         // T022
+işlev d03() { dizi_yaz(SD, 0, 3); }                                                       // T022
+işlev d04() { dizi_kapasite_ayarla(SD, 30); }                                             // T022
+// --- opak T somut tip isteyen yerde
+işlev o01<T>(a: T) -> tam32 { ver metin_uzunluk(a); }                                     // T001
+işlev o02<T>(a: T) { yazdir_tam(a); }                                                     // T001
+işlev o03<T>(k: &G<T>) { yazdir_tam(k.v); }                                               // T001
+işlev o04<T>(m: Dizi<T>) -> tam32 { ver metin_uzunluk(m); }                               // T001
+işlev o05<T>(a: T) { eğer a { } }                                                         // T021
+işlev o06<T>(a: T) { iken a { } }                                                         // T021
+işlev o07<T>(a: T) -> mantıksal { ver değil a; }                                          // T004
+işlev o08<T>(a: T) -> mantıksal { ver a ve doğru; }                                       // T004
+işlev o09<T>(a: T) -> mantıksal { ver doğru veya a; }                                     // T004
+işlev o10<T>(a: T) { değişken g = |x: tam32| x; g(a); }                                   // T001
+işlev o11<T>(a: T) { değişken x = ifşa(a); }                                              // CT007
+işlev o12<T>(a: T) { değişken x = a[0]; }                                                 // T008
+işlev o13<T>(a: T) { değişken x = a.v; }                                                  // T007
+işlev o14<T>(a: T) { a(); }                                                               // T006
+işlev o15<T>(a: T) { için i: a { } }                                                      // T027
+işlev o16<T>(a: T) { kullan(a); }                                                         // L007
+işlev o17<T>(k: &G<T>) { k.v(); }                                                         // T006
+uygula<T> G<T> { işlev yaz(&kendin) { yazdir_tam(kendin.v); } }                           // T001
+// --- generic alana atama
+işlev a01<T>(k: &değişken G<T>) { k.v = 5; }                                              // T001
+işlev a02<T>(k: &değişken G<T>, m: Dizi<T>) { k.v = m; }                                  // T001
+işlev a03<T>(k: &değişken G<T>) { k.w = [1]; }                                            // T001
+işlev a04<T>(k: &değişken G<T>) { k.o = değer(5); }                                       // T001
+işlev a05(k: &değişken G<tam32>) { k.o = değer("a"); }                                    // T001
+işlev a06(k: &değişken G<seçimlik<tam32>>) { k.v = değer("x"); }                          // T001
+işlev main() -> tam32 { ver 0; }
