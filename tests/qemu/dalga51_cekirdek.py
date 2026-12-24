@@ -43,15 +43,20 @@ def cubuk_denetle(c):
     def tum_sutunlar(ad, hedef):
         # Her 50 tikte bir sütun eklenir. Sürekli tam ekran kopyalamak
         # ölçülen yükü değiştirir. On bir sütun yenilenince kare al.
-        sonraki = c.tik() + 12 * 50
+        sonraki = c.tik() + 11 * 50
 
         def ornek():
             nonlocal sonraki
             simdi = c.tik()
             if simdi < sonraki:
                 return None
-            sonraki = simdi + 12 * 50
-            return goruntu()
+            kare = goruntu()
+            # Soldaki eski değerlerin tümü çıkınca yeniden bak. Sağdaki
+            # doğru sütunların da silinmesini beklemek geçişi kaçırır.
+            kalan = max((i // 6 % 11 + 1 for i, (a, b) in enumerate(zip(kare, hedef, strict=True))
+                         if a != b), default=0)
+            sonraki = simdi + kalan * 50
+            return kare
 
         bekle(ad, ornek, lambda p: p == hedef, sure=24, aralik=.2, surec=c.p)
 

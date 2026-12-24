@@ -1615,7 +1615,9 @@ def goruntu_alma_kos(w, nvme, sata, veri, elf, ornek):
             return q.call('qom-get', {'path': rtc, 'property': 'date'})['tm_sec']
 
         once = saniye()
-        bekle('Ekran görüntüsü için RTC saniye sınırı', saniye, lambda s: s != once, sure=3, surec=p)
+        sn = bekle('Ekran görüntüsü için RTC saniye sınırı', saniye, lambda s: s != once, sure=3, surec=p)
+        # RTC değişince görev çubuğu henüz bir önceki saniyeyi gösterebilir.
+        uygulama_hucre(c, 1280-24, 800-16, f'{sn:02d}', arka=0x223249, sure=3)
         g, h, tam = screendump(q.f, kaynak, q.response)
         assert (g, h) == (1280, 800)
         tus_vur(c, 'print')
@@ -2524,7 +2526,9 @@ def yerel_giris_kos(w, nvme, sata, veri, elf, ornek):
             t0 = perf_counter()
             c.vurus('ret')
             hedef = b'GIRIS yonetici\n' if aday == parola else b'giris basarisiz'
-            bekle('yerel giriş sonucu', c.output, lambda s: hedef in s[n:], surec=p)
+            # Bir sonraki komutun başlangıcını istemin ortasından alma.
+            bekle('yerel giriş sonucu ve istem', c.output,
+                  lambda s: hedef in s[n:] and s.endswith(b'KABUK_HAZIR\n'), surec=p)
             if aday != parola:
                 assert perf_counter() - t0 >= 0.45
                 uygulama_hucre(c, 64, 40, 'KEMGU Yerel Oturum', on=0xffffff, arka=0x326fb2)

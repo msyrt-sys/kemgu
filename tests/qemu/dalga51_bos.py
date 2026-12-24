@@ -56,7 +56,9 @@ def dene(w, cekirdek, masaustu, sure, klavye, smp, tik_kipi):
         tik_adresleri = [sim["kdl_cekirdek_bsp"] + 16]
         tik_adresleri += [sayac(q, w, ap + no * 64 + 48) + 16 for no in range(1, smp)]
         tik_ilk = [sayac(q, w, a) for a in tik_adresleri]
-        gozle("Boşta masaüstü", sure, ornekle, surec=p, aralik=1.19)
+        # 15 saniyede 14 örnekte iki uyanış bile %90 eşiğini aşıyordu.
+        # Aynı pencerede yaklaşık 100 örnek al, 10 ms'lik tike kilitlenme.
+        gozle("Boşta masaüstü", sure, ornekle, surec=p, aralik=.137 if tik_kipi else 1.19)
         tik_son = [sayac(q, w, a) for a in tik_adresleri]
         son = [cpu_saniye(p.pid), *(cpu_saniye(p.pid, tid) for tid in tidler)]
         gecen = monotonic() - bas
