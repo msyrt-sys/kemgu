@@ -38,7 +38,7 @@ def kos(w):
     usb,nvme,sata=imajlar(w,{},hub_acilisi=True)
     diger=['-audiodev','none,id=sessiz','-device','usb-audio,audiodev=sessiz,bus=x.0,port=1.4',
            '-device','usb-ccid,bus=x.0,port=1.3']
-    with boot(w,usb[0],nvme,sata,hub_derinligi=1,i8042=False,ag_aygitlari=diger) as (q,p,ser):
+    with boot(w,usb[0],nvme,sata,hub_derinligi=1,i8042=False,ag_aygitlari=diger,seri_baglanti=True) as (q,p,ser):
         c=Console(w,q,p,ser)
         kayit=ser.read_bytes()
         assert b'ACILIS_BOLUMU /diskler/usb0p1' in kayit,kayit[-1300:]
