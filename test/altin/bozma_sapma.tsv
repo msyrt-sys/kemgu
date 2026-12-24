@@ -9,14 +9,14 @@
 3924	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
 5788	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 6042	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
-7055	T001,T047	dönüş tipi `T`, değer somut tam32; C çağrıdaki T ile karıştırıyordu
+7055	T020,T047	dönüş tipi `T`, değer somut tam32; C çağrıdaki T ile karıştırıyordu
 7454	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 7455	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 7456	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 7842	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 7967	T043	kapasite tam32 aralığını aşıyor; C sessizce kırpıyordu
 8092	T001	annotasyonsuz generic yapı literalinin tip argümanı çıkarsanmaz; C kabul edip geçersiz IR üretiyordu
-8517	T001,T047	dönüş tipi `T`, değer somut tam32; C çağrıdaki T ile karıştırıyordu
+8517	T020,T047	dönüş tipi `T`, değer somut tam32; C çağrıdaki T ile karıştırıyordu
 8571	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 8583	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 8617	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu

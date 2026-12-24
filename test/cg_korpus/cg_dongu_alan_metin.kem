@@ -1,0 +1,26 @@
+// D-1022: döngü / desen değişkeni YAPI iken alanın tipi bilinmiyordu: `d.ad == ad` içerik yerine İŞARETÇİ karşılaştırıyor,
+// `dtam8` alan işaretli genişliyordu. Gerçek etkisi: imzalı güncelleme paketindeki yinelenen dosya adı denetimi hiç çalışmadı.
+yapı D { ad: metin; b: dtam8; i: Dizi<metin>; }
+işlev sec(b: mantıksal) -> seçimlik<D> { eğer b { ver değer(D { ad: "xy", b: 200, i: ["k"] }); } ver hiç; }
+işlev sizli(v: Dizi<sabitsüre<dtam8>>) -> tam32 { ver ifşa(v[0]) olarak tam32; }
+
+işlev main() -> tam32 {
+    değişken l: Dizi<D> = [D { ad: "ab", b: 200, i: ["cd"] }];
+    değişken a: metin = metin_birlestir("a", "b");
+    değişken n: tam32 = 0;
+    için d: l {
+        eğer d.ad == a { n = n + 1; }
+        eğer (d.b olarak tam32) == 200 { n = n + 1; }
+        eğer d.i[0] == metin_birlestir("c", "d") { n = n + 1; }
+        için e: d.i { eğer e == metin_birlestir("c", "d") { n = n + 1; } }
+    }
+    eğer n != 4 { ver n; }
+    eşleş sec(doğru) {
+        değer(d) => {
+            eğer d.ad != metin_birlestir("x", "y") { ver 11; }
+            eğer (d.b olarak tam32) != 200 { ver 12; }
+        }
+        hiç => { ver 13; }
+    }
+    ver 42;
+}

@@ -1,0 +1,36 @@
+// D-1022: dizi literali, bildirilen eleman tipini HER konumda alır. Öncesinde yalnız en dıştaki literal alıyordu; iç içe
+// literal ve seçimlik/sonuç/çeşit yükü i32 kuruluyordu (2^33 → 0, sessiz).
+yapı S { d: Dizi<Dizi<tam64>>; o: seçimlik<Dizi<tam64>>; }
+çeşit C { A(Dizi<tam64>), B(tam32, Dizi<dtam8>) }
+uygula S { işlev m(kendin, a: Dizi<Dizi<tam64>>) -> tam64 { ver a[1][0]; } }
+sabit B: tam64 = 8589934592;
+
+işlev arg(a: Dizi<Dizi<tam64>>) -> tam64 { ver a[0][1]; }
+işlev duz(a: Dizi<tam64>) -> tam64 { ver a[1]; }
+işlev don() -> Dizi<Dizi<tam64>> { ver [[8589934592]]; }
+işlev son(b: mantıksal) -> sonuç<Dizi<tam64>, Dizi<metin>> { eğer b { ver tamam([8589934592]); } ver hata(["ab"]); }
+
+işlev main() -> tam32 {
+    değişken s: S = S { d: [[1], [8589934592]], o: değer([8589934592]) };
+    eğer s.d[1][0] != B { ver 1; }
+    eşleş s.o { değer(v) => { eğer v[0] != B { ver 2; } } hiç => { ver 3; } }
+    değişken u: Dizi<Dizi<Dizi<tam64>>> = [[[8589934592]]];
+    eğer u[0][0][0] != B { ver 4; }
+    eğer arg([[1, 8589934592]]) != B { ver 5; }
+    eğer duz([1, 8589934592]) != B { ver 6; }
+    eğer don()[0][0] != B { ver 7; }
+    eşleş son(doğru) { tamam(v) => { eğer v[0] != B { ver 8; } } hata(e) => { ver 9; } }
+    eşleş son(yanlış) { tamam(v) => { ver 10; } hata(e) => { eğer e[0] != metin_birlestir("a", "b") { ver 11; } } }
+    s.d = [[1, 8589934592]];
+    dizi_ekle(s.d, [2, 8589934592]);
+    eğer (s.d[0][1] != B) veya (s.d[1][1] != B) { ver 12; }
+    s.d[0] = [3, 8589934592];
+    dizi_yaz(s.d, 1, [4, 8589934592]);
+    eğer (s.d[0][1] != B) veya (s.d[1][1] != B) { ver 13; }
+    değişken c: C = C::A([8589934592]);
+    eşleş c { C::A(v) => { eğer v[0] != B { ver 14; } } C::B(n, v) => { ver 15; } }
+    c = C::B(1, [200, 7]);
+    eşleş c { C::A(v) => { ver 16; } C::B(n, v) => { eğer (v[0] olarak tam32) != 200 { ver 17; } } }
+    eğer s.m([[1], [8589934592]]) != B { ver 18; }
+    ver 42;
+}

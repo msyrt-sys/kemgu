@@ -1,0 +1,15 @@
+// D-1022: dizi literalinin beklenen eleman tipi her konumda denetlenir (C ile aynı tanılar; öncesinde sessiz kabul).
+yapı Y<T> { a: Dizi<T>; }
+işlev f<T>(x: T) -> Y<T> { ver Y { a: [x, 1] }; }                 // T013: `T` opak
+işlev main() -> tam32 {
+    değişken a: Y<tam64> = Y { a: ["x"] };                       // T013
+    değişken b: Y<metin> = Y { a: [1, 2] };                      // T013 ×2
+    değişken c: Y<tam8> = Y { a: [1, 300] };                     // T043
+    değişken d: Y<tam64> = Y { a: [|| 1] };                      // T013
+    değişken u: Dizi<Dizi<tam64>> = [[]];
+    dizi_ekle(u, ["a"]);                                         // T013
+    u[0] = ["a"];                                                // T013
+    u = [["a"]];                                                 // T013
+    dizi_yaz(u, 0, ["a"]);                                       // T013
+    ver 0;
+}

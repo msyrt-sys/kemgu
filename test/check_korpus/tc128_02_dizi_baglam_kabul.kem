@@ -1,0 +1,23 @@
+// D-1022: aynı konumlarda DOĞRU tipli geniş literal kabul edilir (öncesinde ilk eleman tam32 sayılıp yanlış T013 veriliyordu).
+yapı Y<T> { a: Dizi<T>; }
+yapı Z<A, B> { a: Dizi<Dizi<A>>; b: Dizi<B>; }
+yapı W { a: Dizi<tam64>; }
+uygula W { işlev m(kendin, a: Dizi<tam64>) -> tam32 { ver 0; } }
+işlev f<T>(x: T) -> Y<T> { değişken u: Y<T> = Y { a: [x] }; ver u; }
+işlev g(a: Dizi<tam64>) -> tam32 { ver 0; }
+işlev h(y: Y<tam64>) -> tam32 { ver 0; }
+işlev top<T>(x: T, n: tam32) -> tam32 { eğer n > 0 { ver top(5, 0) + top("a", 0) + top(x, 0); } ver 1; }
+işlev main() -> tam32 {
+    değişken a: Y<tam64> = Y { a: [7, 8589934592] };
+    değişken b: Y<dtam32> = Y { a: [7 olarak dtam32, 4000000000] };
+    değişken c: Z<tam64, metin> = Z { a: [[1, 8589934592], []], b: ["a"] };
+    a.a = [1, 8589934592];
+    a = Y { a: [2, 8589934592] };
+    değişken u: Dizi<Dizi<tam64>> = [[]];
+    dizi_ekle(u, [1, 8589934592]);
+    u[0] = [1, 8589934592];
+    u = [[1, 8589934592]];
+    dizi_yaz(u, 0, [1, 8589934592]);
+    değişken w: W = W { a: [1, 8589934592] };
+    ver g([1, 8589934592]) + h(Y { a: [1, 8589934592] }) + w.m([1, 8589934592]) + top(1, 1);
+}
