@@ -70,7 +70,8 @@ PY
   timeout 120 "$W/$d" "$PORT" > "$W/$d.out" 2>&1; rc=$?
   kill "$QPID" 2>/dev/null; wait "$QPID" 2>/dev/null; QPID=""
   cat "$W/$d.out"
-  if [ $rc -ne 0 ] || ! grep -qE "QTEST_[A-Z]+ OK" "$W/$d.out"; then
+  # LC_ALL=C: Türkçe yerelde [A-Z] aralığı `I` harfini kapsamaz (QTEST_AHCI/XHCI eşleşmiyordu).
+  if [ $rc -ne 0 ] || ! LC_ALL=C grep -qE "QTEST_[A-Z]+ OK" "$W/$d.out"; then
     echo "  🔴 $d: rc=$rc"; cat "$W/qemu.log" | head -5; hata=1; exit 1
   fi
   # Bağımsız kâhin: QEMU kapandıktan sonra imajı ana makinede oku.
