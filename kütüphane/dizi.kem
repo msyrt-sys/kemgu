@@ -84,6 +84,7 @@ genel işlev büyü<T>(l: &değişken Liste<T>, böl: yetki<Bellek>) {
         }
         l.veri = yeni_veri;
         l.kapasite = yeni_kap;
+        geri_al(böl);   // [D-1027] erken çıkışta yetki geri verilmiyordu (CP005)
         ver;
     }
     geri_al(böl);
