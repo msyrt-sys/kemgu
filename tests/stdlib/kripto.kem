@@ -1,0 +1,88 @@
+// Yalnız kâhinin ürettiği açık test vektörleri için onaltılık çıktı.
+işlev onaltı_yaz(v: tam32) {
+    değişken h: metin = "0123456789abcdef";
+    yaz_bayt(metin_bayt(h, v / 16) olarak tam32);
+    yaz_bayt(metin_bayt(h, v % 16) olarak tam32);
+}
+
+işlev yaz_dizi(x: Dizi<sabitsüre<dtam8>>) {
+    için b: x { onaltı_yaz((ifşa(b) olarak tam32) & 255); }
+    yaz_bayt(10);
+}
+
+işlev yaz_sozcuk(x: Dizi<sabitsüre<dtam32>>, ters: mantıksal) {
+    için w: x {
+        değişken v: dtam32 = ifşa(w);
+        değişken i: tam32 = 0;
+        iken i < 4 {
+            değişken j: tam32 = 24 - i * 8;
+            eğer ters { j = i * 8; }
+            onaltı_yaz(((v >> j) & 255) olarak tam32);
+            i = i + 1;
+        }
+    }
+    yaz_bayt(10);
+}
+
+işlev vektor(a: tam32, b: tam32) -> tam32 {
+    değişken m: Dizi<sabitsüre<dtam8>> = [];
+    değişken u: Dizi<sabitsüre<dtam8>> = [];
+    değişken bos: Dizi<sabitsüre<dtam8>> = [];
+    değişken i: tam32 = 0;
+    iken i < 32 {
+        değişken x: tam32 = (a + b*i + i*i) % 256;
+        eğer i == 0 { x = a / 256; }
+        eğer i == 1 { x = b / 256; }
+        dizi_ekle(m, sabitsüre_olustur(x olarak dtam8));
+        dizi_ekle(u, sabitsüre_olustur(0 olarak dtam8));
+        i = i + 1;
+    }
+    u[0] = sabitsüre_olustur(9 olarak dtam8);
+    değişken p: Dizi<sabitsüre<dtam8>> = hkdf_on_ek(m, 32);
+    eğer hkdf_extract(bos, 0, m, 32, p) != 0 { ver 1; }
+    yaz_dizi(p);
+    yaz_dizi(hkdf_sha256_cikar(hmac_sha256, bos, m));
+    yaz_sozcuk(sha256_bayt(m, 32), yanlış);
+    yaz_sozcuk(blake3_bayt(m, 32), doğru);
+    yaz_dizi(sha384_ozet(m));
+    yaz_dizi(sha512_ozet(m));
+    değişken x1: sabitsüre<dtam32> = sabitsüre_olustur(a olarak dtam32);
+    değişken x2: sabitsüre<dtam32> = sabitsüre_olustur(b olarak dtam32);
+    yazdir_metin(tam_metin(ifşa(sabit_süre_xor_u32(x1, x2)) olarak tam64));
+    yazdir_metin(tam_metin(xorshift64_adim((a*10000+b) olarak dtam64) olarak tam64));
+    değişken k: Dizi<sabitsüre<dtam32>> = [];
+    i = 0;
+    iken i < 32 { dizi_ekle(k, sifre_le32(m, i)); i = i + 4; }
+    değişken n: Dizi<sabitsüre<dtam32>> = sifre_sifir32(3);
+    değişken t: Dizi<sabitsüre<dtam32>> = sifre_sifir32(16);
+    eğer chacha20_blok(k, 0, n, t) != 0 { ver 2; }
+    yaz_sozcuk(t, doğru);
+    eğer sifre_cekirdek::chacha20_blok(k, 1, n, t) != 0 { ver 3; }
+    yaz_sozcuk(t, doğru);
+    eşleş rastgele_aygit_ac(m, sha256_bayt, chacha20_blok) {
+        hata(h) => { ver 4; }
+        tamam(d) => {
+            eşleş rastgele_aygit_oku(&değişken d, 32) {
+                hata(e) => { ver 5; }
+                tamam(r) => { yaz_dizi(r); }
+            }
+        }
+    }
+    eşleş x25519(m, u) {
+        hata(h) => { ver 6; }
+        tamam(q) => { yaz_dizi(q); }
+    }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken veri: metin = dosya_oku("ciftler");
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(veri) {
+        değişken rc: tam32 = vektor(metin_tam(metin_kes(veri,i,4)) olarak tam32,
+                                    metin_tam(metin_kes(veri,i+4,4)) olarak tam32);
+        eğer rc != 0 { ver rc; }
+        i = i + 8;
+    }
+    ver 0;
+}

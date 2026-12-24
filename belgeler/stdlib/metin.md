@@ -5,9 +5,9 @@ KEMGU `metin` modülü, metin (string) işleme için snake_case Türkçe adland�
 **Genel v1 sınırlamaları:**
 - Çoğu işlem **byte tabanlıdır** (UTF-8 codepoint değil). `uzunluk`, `kes`, `indeks`, `say`, `bul_tum` gibi fonksiyonlar byte indeksi/sayısı döndürür. Yalnız `karakter_sayisi`, `yansit`, `doldur_sol`, `doldur_sag`, `basharf_buyut` codepoint-farkındadır.
 - `kes` byte indekslidir; çok baytlı UTF-8 dizisini ortadan kırabilir (codepoint tabanlı `kes_kp` v2'de planlı).
-- `bol` (karakter ayraçlı) bir STUB'dır — gerçek bölme için `bol_metin` kullanın.
+- `bol` tek baytlı karakter ayraçları içindir. Çok baytlı ayraçlar için `bol_metin` kullanın.
 - `birlestir` heap tahsis eder; v1'de sızıntı (leak) kabul edilir.
-- Büyük/küçük harf dönüşümü Türkçe `I/i` çiftini destekler (I→ı, İ→i, ı→I, i→İ).
+- Büyük/küçük harf dönüşümü Türkçe I/ı, İ/i, Ç/ç, Ğ/ğ, Ö/ö, Ş/ş ve Ü/ü çiftlerini destekler.
 
 ---
 
@@ -149,13 +149,14 @@ değişken d: Dizi<tam8> = metin_baytlari("KEMGU");
 metin_baytlardan(d, 1, 3)   // "EMG"
 ```
 
-### bol (STUB)
+### bol
 ```kemgu
 işlev bol(s: metin, ayirac: karakter) -> Dizi<metin>
 ```
-Metni bir karakter ayraca göre bölmeyi amaçlar — ancak v1'de işlevsel değildir.
-
-**SINIRLAMA / STUB:** `karakter` tipi tamsayı ile karşılaştırılamaz (T001) ve metinden karakter çıkaran primitif yoktur; bu yüzden bu imzayla gerçek bölme yapılamaz. v1: boş kaynak için boş dizi `[]`, aksi halde tek elemanlı dizi `[s]` (kaynağın kendisi) döner. **Gerçek bölme için `bol_metin` kullanın.**
+`bol("ç,,a,", ',')` dört parça verir. Boş kaynakta sonuç boş dizidir.
+Ardışık ve sondaki ayraçlar boş parça üretir. Ayraç `tam32` üzerinden
+`kod_metin` ile metne çevrilir. Çok baytlı karakter sabitleri ilk bayta
+indirgendiği için bu durumda `bol_metin` kullan.
 
 ### kucukharf
 ```kemgu

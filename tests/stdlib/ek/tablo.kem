@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    eğer tablo_var_mi(tablo_olustur(3), 0) { ver 1; }
+    ver 0;
+}

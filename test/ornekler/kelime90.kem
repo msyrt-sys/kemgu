@@ -1,0 +1,166 @@
+// Satırları iki işçiye paylaşan kelime sayacı.
+//   kelime90 3 "bir iki üç dört"
+// En az üç kod noktası olan sözcükleri sayar. Satırdaki sözcükler
+// sekme, boşluk veya satır başıyla ayrılır. Noktalama sözcüğe dahildir.
+kullan stdlib::metin::{bol_metin, cp_bayt_sayisi, kirp};
+
+işlev bosluk(b: tam32) -> mantıksal {
+    ver b == 9 veya b == 13 veya b == 32;
+}
+
+// Bayt düzeyinde sınır bulmak güvenlidir. Ayraçlar ASCII ve hiçbiri
+// UTF-8 devam baytı olamaz. Uzunluk karşılaştırması karakter düzeyinde.
+işlev yeterli(s: metin, bas: tam32, son: tam32, alt: tam32) -> mantıksal {
+    eğer son <= bas {
+        ver yanlış;
+    }
+    eğer son - bas < alt {
+        ver yanlış;
+    }
+    // C90-003: eşzamanlı kesit ayırmadan UTF-8 kod noktalarını say.
+    değişken i: tam32 = bas;
+    değişken n: tam32 = 0;
+    iken i < son ve n < alt {
+        değişken b: tam32 = (metin_bayt(s, i) olarak tam32) & 255;
+        i = i + cp_bayt_sayisi(b);
+        n = n + 1;
+    }
+    ver n >= alt;
+}
+
+işlev satir_say(s: metin, alt: tam32) -> tam32 {
+    değişken n: tam32 = metin_uzunluk(s);
+    değişken i: tam32 = 0;
+    değişken bas: tam32 = 0;
+    değişken adet: tam32 = 0;
+    iken i < n {
+        değişken b: tam32 = metin_bayt(s, i) olarak tam32;
+        eğer bosluk(b) {
+            eğer yeterli(s, bas, i, alt) {
+                adet = adet + 1;
+            }
+            bas = i + 1;
+        }
+        i = i + 1;
+    }
+    eğer yeterli(s, bas, n, alt) {
+        adet = adet + 1;
+    }
+    ver adet;
+}
+
+// Her işçi yalnız kendi sayacına yazar. Ana görev sonucu birleştirir.
+// Boş satır yalnız kapanış işaretidir, üretici boş satırları süzer.
+işlev isci(k: kanal<metin>, alt: tam32) -> tam32 {
+    değişken adet: tam32 = 0;
+    iken doğru {
+        değişken satir: metin = kanal_al(k);
+        eğer metin_uzunluk(satir) == 0 {
+            ver adet;
+        }
+        adet = adet + satir_say(satir, alt);
+    }
+    ver adet;
+}
+
+// Kuyruk sınırlı olduğundan tüketiciler başlamadan doldurulmaz.
+işlev dagit(k: kanal<metin>, satirlar: Dizi<metin>) -> tam32 {
+    değişken adet: tam32 = 0;
+    için s: satirlar {
+        değişken t: metin = kirp(s);
+        eğer metin_uzunluk(t) > 0 {
+            kanal_gönder(k, t);
+            adet = adet + 1;
+        }
+    }
+    kanal_gönder(k, "");
+    kanal_gönder(k, "");
+    ver adet;
+}
+
+// İki görevden biri kurulamazsa açık görev beklemede bırakılmamalı.
+işlev havuz(s: metin, alt: tam32) -> sonuç<tam32, metin> {
+    değişken satirlar: Dizi<metin> = bol_metin(s, kod_metin(10));
+    değişken k: kanal<metin> = kanal_oluştur(4);
+    eşleş görev_başlat(|| isci(k, alt)) {
+        hata(h) => {
+            ver hata(h);
+        }
+        tamam(birinci) => {
+            eşleş görev_başlat(|| isci(k, alt)) {
+                hata(ikinci_hata) => {
+                    kanal_gönder(k, "");
+                    görev_birleştir(birinci);
+                    ver hata(ikinci_hata);
+                }
+                tamam(ikinci) => {
+                    değişken satir: tam32 = dagit(k, satirlar);
+                    değişken a: tam32 = görev_birleştir(birinci);
+                    değişken b: tam32 = görev_birleştir(ikinci);
+                    yazdir_tam(satir);
+                    ver tamam(a + b);
+                }
+            }
+        }
+    }
+    ver hata("görev başlatılamadı");
+}
+
+işlev alt_sinir(s: metin) -> sonuç<tam32, metin> {
+    eğer değil metin_tam_gecerli(s) {
+        ver hata("uzunluk tamsayı olmalı");
+    }
+    değişken n: tam64 = metin_tam(s);
+    eğer n < 1 veya n > 2147483647 {
+        ver hata("uzunluk aralık dışında");
+    }
+    ver tamam(n olarak tam32);
+}
+
+// Aynı girdinin seri hesabı küçük örnekler için isteğe bağlıdır.
+işlev seri(s: metin, alt: tam32) -> tam32 {
+    değişken n: tam32 = 0;
+    değişken toplam: tam32 = 0;
+    değişken satirlar: Dizi<metin> = bol_metin(s, kod_metin(10));
+    için satir: satirlar {
+        eğer metin_uzunluk(kirp(satir)) > 0 {
+            n = n + 1;
+            toplam = toplam + satir_say(satir, alt);
+        }
+    }
+    yazdir_tam(n);
+    yazdir_tam(toplam);
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() < 3 veya arg_sayi() > 4 {
+        yazdir_metin("kelime90 <alt sınır> <metin> [seri]");
+        ver 2;
+    }
+    eşleş alt_sinir(arg_al(1)) {
+        hata(h) => {
+            yazdir_metin(h);
+            ver 1;
+        }
+        tamam(alt) => {
+            eğer arg_sayi() == 4 {
+                eğer değil metin_esit(arg_al(3), "seri") {
+                    ver 2;
+                }
+                ver seri(arg_al(2), alt);
+            }
+            eşleş havuz(arg_al(2), alt) {
+                tamam(n) => {
+                    yazdir_tam(n);
+                    ver 0;
+                }
+                hata(m) => {
+                    yazdir_metin(m);
+                    ver 1;
+                }
+            }
+        }
+    }
+    ver 2;
+}

@@ -68,55 +68,18 @@ işlev main() -> tam32 { bitir(doğru); ver 0; }
 
 L002 örneğindeki bileti bir kez tüketip numarasını iki kez yaz.
 
-<details>
-<summary>Çözümü göster</summary>
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken b = tekkez_olustur(17);
-    değişken no: tam32 = kullan(b);
-    yazdir_tam(no);
-    yazdir_tam(no);
-    ver 0;
-}
-```
-```cikti
-17
-17
-```
-
-</details>
+[Çözümü aç](cozumler.md#ders-05-1)
 
 ## Alıştırma 2
 
 L005 örneğini düzelt. Hem iptal hem de geçiş yolunu çağır.
 
-<details>
-<summary>Çözümü göster</summary>
+[Çözümü aç](cozumler.md#ders-05-2)
 
-<!-- kos cikis=0 -->
-```kemgu
-işlev bitir(iptal: mantıksal) {
-    değişken b = tekkez_olustur(17);
-    eğer iptal {
-        imha(b);
-        yazdir_metin("iptal");
-    } değilse {
-        yazdir_tam(kullan(b));
-    }
-}
-işlev main() -> tam32 {
-    bitir(doğru);
-    bitir(yanlış);
-    ver 0;
-}
-```
-```cikti
-iptal
-17
-```
+## Alıştırma 3
 
-</details>
+İki biletten ilkini iptal et. Yalnız ikincinin numarasını yaz.
+
+[Çözümü aç](cozumler.md#ders-05-3)
 
 [Sonraki bölüm · Genel işlevler ve modüller](06-moduller.md)

@@ -26,7 +26,15 @@ clang build/merhaba.ll build/kdl_runtime.o -o build/merhaba.exe
 build/merhaba.exe
 ```
 
+[37 kuralın bölüm dizini](dizin/kurallar.md) ile konudan örneğe geçebilirsin.
+
 ## Tipi ne zaman değiştirmeli?
+
+Başlangıç değeri açıksa tipi derleyici çıkarabilir. Örneğin
+`değişken sayac = 3;` içinde sayı varsayılan olarak `tam32` olur.
+İki farklı genişliği birleştirmeden önce uygun tipe `olarak` ile geç.
+Daraltma üst bitleri atabilir. `tam64` değerini doğrudan 8 veya 16 bite
+indirmek E004 tanısı verir.
 
 `tam8` işaretli sekiz bit, `dtam8` işaretsiz sekiz bit taşır. İki ailenin
 16, 32 ve 64 bitlik üyeleri de vardır. Kesirli sayılar için `kesirli32`
@@ -70,44 +78,18 @@ işlev main() -> tam32 {
 
 Bir kutuda 12 kalem var. Üç kutudan beş kalem çıkarınca kaç kalem kalır?
 
-<details>
-<summary>Çözümü göster</summary>
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken kalan: tam32 = 12 * 3;
-    kalan = kalan - 5;
-    yazdir_tam(kalan);
-    ver 0;
-}
-```
-```cikti
-31
-```
-
-</details>
+[Çözümü aç](cozumler.md#ders-01-1)
 
 ## Alıştırma 2
 
 İki 200 değerini işaretsiz baytta tut. Toplamı kayıpsız yazdır.
 
-<details>
-<summary>Çözümü göster</summary>
+[Çözümü aç](cozumler.md#ders-01-2)
 
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken a: dtam8 = 200;
-    değişken b: dtam8 = 200;
-    yazdir_tam((a olarak tam32) + (b olarak tam32));
-    ver 0;
-}
-```
-```cikti
-400
-```
+## Alıştırma 3
 
-</details>
+Her birinde `0x10` bilye olan dört kutuda toplam kaç bilye var?
+
+[Çözümü aç](cozumler.md#ders-01-3)
 
 [Sonraki bölüm · Denetim akışı](02-akis.md)

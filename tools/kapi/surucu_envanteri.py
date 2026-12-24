@@ -29,6 +29,10 @@ DALGALAR = {
     # B.8, KAPSAM satırına ek olarak iki kart belgesini adıyla istiyor.
     87: ("b30cab7e5f137d318d2301dbf9eb5c9a69582dd9", SURUCU + "|" + KOK_DOSYA +
          r"|belgeler/(?:ARM64_Fiziksel_Donanim_Kontrol_Listesi|KEMGU_Raspberry_Pi)\.md"),
+    90: ("81a442e5a0d0bff9ea9d59a79c205c2f6306d3e3",
+         r"(?:stdlib|kütüphane|test/(?:stdlib|ornekler|kapi_haritasi\.d)|tests/stdlib|"
+         r"belgeler/(?:kitap|stdlib)|tools/(?:belge|kapi)|otomasyon/chatgpt)/.+|"
+         r"tests/drivers/mk/90-[^/]+\.mk|docs/drivers/codex90_[^/]+|belgeler/KAPI_YUZEY_HARITASI\.md"),
 }
 # Birden çok dalgayı birleştiren dal entegrasyondur: kaydı ve dondurulmuş tabloları da yeniler.
 ENTEGRASYON = r"LOOP\.md|DECISIONS_LOG\.md|test/altin/.+"

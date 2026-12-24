@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    eğer kesir_gecerli_mi(kesir_gecersiz()) { ver 1; }
+    ver 0;
+}

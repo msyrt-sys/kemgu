@@ -1,0 +1,835 @@
+# Alıştırma çözümleri
+
+Önce bölümdeki soruyu dene. Buradaki her çözüm ayrı derlenir ve çıktısı karşılaştırılır.
+
+<a id="ders-01-1"></a>
+
+## [01 · İlk program](01-baslangic.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken kalan: tam32 = 12 * 3;
+    kalan = kalan - 5;
+    yazdir_tam(kalan);
+    ver 0;
+}
+```
+```cikti
+31
+```
+
+<a id="ders-01-2"></a>
+
+## [01 · İlk program](01-baslangic.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken a: dtam8 = 200;
+    değişken b: dtam8 = 200;
+    yazdir_tam((a olarak tam32) + (b olarak tam32));
+    ver 0;
+}
+```
+```cikti
+400
+```
+
+<a id="ders-01-3"></a>
+
+## [01 · İlk program](01-baslangic.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(0x10 * 4);
+    ver 0;
+}
+```
+```cikti
+64
+```
+
+<a id="ders-02-1"></a>
+
+## [02 · Denetim akışı ve işlevler](02-akis.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev say(xs: Dizi<tam32>) -> tam32 {
+    değişken adet: tam32 = 0;
+    için x: xs {
+        eğer x % 2 == 0 { adet = adet + 1; }
+    }
+    ver adet;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [3, 6, 8, 11];
+    yazdir_tam(say(d));
+    ver 0;
+}
+```
+```cikti
+2
+```
+
+<a id="ders-02-2"></a>
+
+## [02 · Denetim akışı ve işlevler](02-akis.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken kat: tam32 = 2;
+    değişken carp = |n: tam32| n * kat;
+    değişken x: tam32 = 3;
+    değişken i: tam32 = 0;
+    iken i < 3 {
+        x = carp(x);
+        i = i + 1;
+    }
+    yazdir_tam(x);
+    ver 0;
+}
+```
+```cikti
+24
+```
+
+<a id="ders-02-3"></a>
+
+## [02 · Denetim akışı ve işlevler](02-akis.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = 1;
+    değişken carpim = 1;
+    iken n <= 4 {
+        carpim = carpim * n;
+        n = n + 1;
+    }
+    yazdir_tam(carpim);
+    ver 0;
+}
+```
+```cikti
+24
+```
+
+<a id="ders-03-1"></a>
+
+## [03 · Veriyi modelleme](03-veri.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken ad: metin = "ağ";
+    yazdir_tam(metin_uzunluk(ad));
+    yazdir_metin(metin_birlestir(ad, "!"));
+    ver 0;
+}
+```
+```cikti
+3
+ağ!
+```
+
+<a id="ders-03-2"></a>
+
+## [03 · Veriyi modelleme](03-veri.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev bol(a: tam32, b: tam32) -> sonuç<tam32, metin> {
+    eğer b == 0 { ver hata("bölen sıfır"); }
+    ver tamam(a / b);
+}
+işlev main() -> tam32 {
+    eşleş bol(12, 0) {
+        tamam(n) => { yazdir_tam(n); }
+        hata(m) => { yazdir_metin(m); }
+    }
+    ver 0;
+}
+```
+```cikti
+bölen sıfır
+```
+
+<a id="ders-03-3"></a>
+
+## [03 · Veriyi modelleme](03-veri.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı Kutu { en: tam32; boy: tam32; }
+işlev main() -> tam32 {
+    değişken d = Kutu { en: 6, boy: 7 };
+    yazdir_tam(d.en * d.boy);
+    ver 0;
+}
+```
+```cikti
+42
+```
+
+<a id="ders-04-1"></a>
+
+## [04 · Bellek ve yaşam süresi](04-bellek.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev son(d: &Dizi<tam32>) -> seçimlik<tam32> {
+    değişken n: tam32 = dizi_boyut(d);
+    eğer n == 0 { ver hiç; }
+    ver değer(dizi_al(d, n - 1));
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = dizi_olustur(0);
+    eşleş son(&d) {
+        değer(x) => { yazdir_tam(x); }
+        hiç => { yazdir_metin("boş"); }
+    }
+    ver 0;
+}
+```
+```cikti
+boş
+```
+
+<a id="ders-04-2"></a>
+
+## [04 · Bellek ve yaşam süresi](04-bellek.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev sifirla(xs: &değişken Dizi<tam32>) {
+    eğer dizi_boyut(xs) > 0 { dizi_yaz(xs, 0, 0); }
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [4, 5];
+    sifirla(&değişken d);
+    yazdir_tam(dizi_al(d, 0));
+    ver 0;
+}
+```
+```cikti
+0
+```
+
+<a id="ders-04-3"></a>
+
+## [04 · Bellek ve yaşam süresi](04-bellek.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev adet(d: &Dizi<tam32>) -> tam32 { ver dizi_boyut(d); }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [5, 7, 9];
+    yazdir_tam(adet(&d));
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<a id="ders-05-1"></a>
+
+## [05 · Tek kullanımlık değerler](05-tekkez.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken b = tekkez_olustur(17);
+    değişken no: tam32 = kullan(b);
+    yazdir_tam(no);
+    yazdir_tam(no);
+    ver 0;
+}
+```
+```cikti
+17
+17
+```
+
+<a id="ders-05-2"></a>
+
+## [05 · Tek kullanımlık değerler](05-tekkez.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev bitir(iptal: mantıksal) {
+    değişken b = tekkez_olustur(17);
+    eğer iptal {
+        imha(b);
+        yazdir_metin("iptal");
+    } değilse {
+        yazdir_tam(kullan(b));
+    }
+}
+işlev main() -> tam32 {
+    bitir(doğru);
+    bitir(yanlış);
+    ver 0;
+}
+```
+```cikti
+iptal
+17
+```
+
+<a id="ders-05-3"></a>
+
+## [05 · Tek kullanımlık değerler](05-tekkez.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    // İlk bilet yalnız iptal yoluna gidebilir.
+    değişken a = tekkez_olustur(10);
+    // İkinci bilet tek bir okuma için ayrılmıştır.
+    değişken b = tekkez_olustur(11);
+    imha(a);
+    yazdir_tam(kullan(b));
+    ver 0;
+}
+```
+```cikti
+11
+```
+
+<a id="ders-06-1"></a>
+
+## [06 · Genel işlevler ve modüller](06-moduller.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev ikinci<T>(ilk: T, son: T) -> T { ver son; }
+işlev main() -> tam32 {
+    yazdir_metin(ikinci("batı", "doğu"));
+    yazdir_tam(ikinci(4, 9));
+    ver 0;
+}
+```
+```cikti
+doğu
+9
+```
+
+<a id="ders-06-2"></a>
+
+## [06 · Genel işlevler ve modüller](06-moduller.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::temel::karsilastir::{en_buyuk_uc, en_kucuk_uc};
+işlev main() -> tam32 {
+    değişken alt: tam32 = en_kucuk_uc(9, 2, 6);
+    değişken ust: tam32 = en_buyuk_uc(9, 2, 6);
+    yazdir_tam(ust - alt);
+    ver 0;
+}
+```
+```cikti
+7
+```
+
+<a id="ders-06-3"></a>
+
+## [06 · Genel işlevler ve modüller](06-moduller.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::bit olarak bitler;
+işlev main() -> tam32 {
+    yazdir_tam(bitler::bit_say(13));
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<a id="ders-07-1"></a>
+
+## [07 · Görev ve kanal](07-gorev.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: tam32 = 7;
+    eşleş görev_başlat(|| n * n) {
+        tamam(g) => { yazdir_tam(görev_birleştir(g)); ver 0; }
+        hata(m) => { yazdir_metin(m); ver 1; }
+    }
+}
+```
+```cikti
+49
+```
+
+<a id="ders-07-2"></a>
+
+## [07 · Görev ve kanal](07-gorev.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(2);
+    kanal_gönder(k, 12);
+    kanal_gönder(k, 5);
+    değişken ilk: tam32 = kanal_al(k);
+    değişken son: tam32 = kanal_al(k);
+    yazdir_tam(ilk - son);
+    ver 0;
+}
+```
+```cikti
+7
+```
+
+<a id="ders-07-3"></a>
+
+## [07 · Görev ve kanal](07-gorev.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev oku(u: alan<tam32>) -> tam32 { ver 2 * kanal_al(u); }
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    kanal_gönder(k, 9);
+    yazdir_tam(oku(alan(k)));
+    ver 0;
+}
+```
+```cikti
+18
+```
+
+<a id="ders-08-1"></a>
+
+## [08 · Sabit süre ve yetki](08-yetki.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken a: sabitsüre<dtam8> = sabitsüre_olustur(3 olarak dtam8);
+    değişken b: sabitsüre<dtam8> = sabitsüre_olustur(5 olarak dtam8);
+    eğer ifşa(a == b) { yazdir_metin("aynı"); }
+    değilse { yazdir_metin("farklı"); }
+    ver 0;
+}
+```
+```cikti
+farklı
+```
+
+<a id="ders-08-2"></a>
+
+## [08 · Sabit süre ve yetki](08-yetki.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    // Ayırmadan vazgeçildiğinde bellek iznini geri vermek için.
+    değişken y: yetki<Bellek> = yetki_olustur(3, 3);
+    geri_al(y);
+    yazdir_metin("izin kapandı");
+    ver 0;
+}
+```
+```cikti
+izin kapandı
+```
+
+<a id="ders-08-3"></a>
+
+## [08 · Sabit süre ve yetki](08-yetki.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+gerçekzamanlı işlev kare(n: tam32) -> tam32 { ver n * n; }
+işlev main() -> tam32 {
+    yazdir_tam(kare(7));
+    ver 0;
+}
+```
+```cikti
+49
+```
+
+<a id="ders-09-1"></a>
+
+## [09 · Metin ve Türkçe harfler](09-metin.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::metin::{karakter_sayisi};
+işlev main() -> tam32 {
+    yazdir_tam(metin_uzunluk("çığ"));
+    yazdir_tam(karakter_sayisi("çığ"));
+    ver 0;
+}
+```
+```cikti
+6
+3
+```
+
+<a id="ders-09-2"></a>
+
+## [09 · Metin ve Türkçe harfler](09-metin.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::metin::{kucukharf};
+işlev main() -> tam32 {
+    yazdir_metin(kucukharf("İNCİR"));
+    ver 0;
+}
+```
+```cikti
+incir
+```
+
+<a id="ders-09-3"></a>
+
+## [09 · Metin ve Türkçe harfler](09-metin.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin(metin_kes("şeker", 0, 2));
+    ver 0;
+}
+```
+```cikti
+ş
+```
+
+<a id="ders-10-1"></a>
+
+## [10 · Hata işleme](10-hata.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev ad(s: metin) -> sonuç<metin, metin> {
+    eğer metin_uzunluk(s) == 0 { ver hata("boş ad"); }
+    ver tamam(s);
+}
+işlev main() -> tam32 {
+    eşleş ad("") {
+        tamam(s) => { yazdir_metin(s); }
+        hata(m) => { yazdir_metin(m); }
+    }
+    ver 0;
+}
+```
+```cikti
+boş ad
+```
+
+<a id="ders-10-2"></a>
+
+## [10 · Hata işleme](10-hata.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::opsiyonel::{ya_da_varsayilan};
+işlev main() -> tam32 {
+    değişken n: seçimlik<tam32> = hiç;
+    yazdir_tam(ya_da_varsayilan(n, 17));
+    ver 0;
+}
+```
+```cikti
+17
+```
+
+<a id="ders-10-3"></a>
+
+## [10 · Hata işleme](10-hata.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::json::{json_ayristir, json_uzunluk};
+işlev main() -> tam32 {
+    eşleş json_ayristir("[2,3]") {
+        hata(h) => { yazdir_metin(h); }
+        tamam(d) => { yazdir_tam(json_uzunluk(d)); }
+    }
+    ver 0;
+}
+```
+```cikti
+2
+```
+
+<a id="ders-11-1"></a>
+
+## [11 · Generic işlevler ve özellikler](11-generic.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev ilk<T>(a: T, b: T) -> T { ver a; }
+işlev main() -> tam32 {
+    yazdir_tam(ilk(4, 9));
+    yazdir_metin(ilk("elma", "armut"));
+    ver 0;
+}
+```
+```cikti
+4
+elma
+```
+
+<a id="ders-11-2"></a>
+
+## [11 · Generic işlevler ve özellikler](11-generic.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+özellik Kayitli {}
+yapı Kart { no: tam32; }
+uygula Kayitli için Kart {}
+işlev tasi<T: Kayitli>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken a = Kart { no: 12 };
+    yazdir_tam(tasi(a).no);
+    ver 0;
+}
+```
+```cikti
+12
+```
+
+<a id="ders-11-3"></a>
+
+## [11 · Generic işlevler ve özellikler](11-generic.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+özellik Boy { işlev boy(kendin) -> tam32; }
+yapı Serit { cm: tam32; }
+uygula Boy için Serit {
+    işlev boy(kendin) -> tam32 { ver kendin.cm; }
+}
+işlev oku<T: Boy>(x: T) -> tam32 { ver x.boy(); }
+işlev main() -> tam32 {
+    değişken s = Serit { cm: 32 };
+    yazdir_tam(oku(s));
+    ver 0;
+}
+```
+```cikti
+32
+```
+
+<a id="ders-12-1"></a>
+
+## [12 · Standart kütüphane turu](12-stdlib.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::arama::{alt_sinir, ust_sinir};
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 2, 2, 4];
+    yazdir_tam(ust_sinir(d, 2) - alt_sinir(d, 2));
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<a id="ders-12-2"></a>
+
+## [12 · Standart kütüphane turu](12-stdlib.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::zaman::{ay_gun_sayisi};
+işlev main() -> tam32 {
+    yazdir_tam(ay_gun_sayisi(2024, 2));
+    ver 0;
+}
+```
+```cikti
+29
+```
+
+<a id="ders-12-3"></a>
+
+## [12 · Standart kütüphane turu](12-stdlib.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 2> = vektor_doldur(21);
+    yazdir_tam(vektor_eleman(v, 0));
+    ver 0;
+}
+```
+```cikti
+21
+```
+
+<a id="ders-13-1"></a>
+
+## [13 · Derleme, tanılar ve dil sunucusu](13-araclar.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(0o10 + 0b10);
+    ver 0;
+}
+```
+```cikti
+10
+```
+
+<a id="ders-13-2"></a>
+
+## [13 · Derleme, tanılar ve dil sunucusu](13-araclar.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+sabit KENAR: tam32 = 9;
+işlev main() -> tam32 {
+    yazdir_tam(KENAR * KENAR);
+    ver 0;
+}
+```
+```cikti
+81
+```
+
+<a id="ders-13-3"></a>
+
+## [13 · Derleme, tanılar ve dil sunucusu](13-araclar.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(metin_uzunluk("İz"));
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<a id="ders-14-1"></a>
+
+## [14 · İki dosyalı bir proje](14-proje.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken x = 1;
+    eğer doğru {
+        değişken x = 2;
+        yazdir_tam(x);
+    }
+    yazdir_tam(x);
+    ver 0;
+}
+```
+```cikti
+2
+1
+```
+
+<a id="ders-14-2"></a>
+
+## [14 · İki dosyalı bir proje](14-proje.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+// dosya: ana.kem
+kullan kat::{ucle};
+işlev main() -> tam32 {
+    yazdir_tam(ucle(8));
+    ver 0;
+}
+// dosya: kat.kem
+genel işlev ucle(n: tam32) -> tam32 { ver n * 3; }
+```
+```cikti
+24
+```
+
+<a id="ders-14-3"></a>
+
+## [14 · İki dosyalı bir proje](14-proje.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+// dosya: ana.kem
+kullan satis;
+işlev main() -> tam32 {
+    yazdir_tam(satis::son(40));
+    ver 0;
+}
+// dosya: satis.kem
+işlev indir(n: tam32) -> tam32 { ver n - 5; }
+genel işlev son(n: tam32) -> tam32 { ver indir(n); }
+```
+```cikti
+35
+```
+
+<a id="ders-15-1"></a>
+
+## [15 · Sık yapılan hatalar](15-hatalar.md) · 1
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<metin> = [];
+    yazdir_tam(dizi_boyut(d));
+    ver 0;
+}
+```
+```cikti
+0
+```
+
+<a id="ders-15-2"></a>
+
+## [15 · Sık yapılan hatalar](15-hatalar.md) · 2
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n: dtam16 = 256;
+    yazdir_tam(n olarak tam32);
+    ver 0;
+}
+```
+```cikti
+256
+```
+
+<a id="ders-15-3"></a>
+
+## [15 · Sık yapılan hatalar](15-hatalar.md) · 3
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev olc() -> tam32 {
+    değişken n = 6;
+    ver n;
+}
+işlev main() -> tam32 {
+    yazdir_tam(olc());
+    ver 0;
+}
+```
+```cikti
+6
+```

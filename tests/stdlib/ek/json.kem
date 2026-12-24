@@ -1,0 +1,12 @@
+işlev main() -> tam32 {
+    eğer metin_bayt(satir_sonu(), 0) != 10 { ver 1; }
+    eşleş json_ondalik_al(JsonDeger::Ondalik(1.25)) {
+        hiç => { ver 2; }
+        değer(v) => { eğer v != 1.25 { ver 3; } }
+    }
+    eşleş json_ondalik_al(JsonDeger::Sayi(1)) {
+        hiç => { ver 0; }
+        değer(x) => { ver 4; }
+    }
+    ver 5;
+}

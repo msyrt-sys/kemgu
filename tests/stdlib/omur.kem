@@ -1,0 +1,13 @@
+// Her turda stdlib metin dönüşümü. Yalnız son değer bir sonraki tura taşınır.
+işlev gezin(n: tam64) -> tam64 {
+    değişken i: tam64 = 0;
+    değişken son: metin = "";
+    değişken toplam: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver toplam + metin_tam(son); }
+        son = kirp(birlestir_uc(" ", tam_metin(i), " "));
+        toplam = toplam + (uzunluk(son) olarak tam64);
+        i = i + 1;
+    }
+    ver 0;
+}

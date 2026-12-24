@@ -48,11 +48,7 @@ genel işlev yigin_olustur_metin() -> Dizi<metin> {
 
 // Eleman sayısı.
 genel işlev yigin_boyut<T>(y: Dizi<T>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: y {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(y);
 }
 
 // Boş mu?

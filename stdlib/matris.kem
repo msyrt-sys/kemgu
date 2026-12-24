@@ -25,11 +25,7 @@
 
 // (İç yardımcı) Eleman sayısı — modül bağımsız derlensin diye yerel.
 genel işlev mat_eleman_sayisi(m: Dizi<tam32>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: m {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(m);
 }
 
 // Matris geçerli mi — eleman sayısı satir*sutun'a eşit ve boyutlar

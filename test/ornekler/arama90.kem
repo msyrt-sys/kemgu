@@ -1,0 +1,150 @@
+// Satır satır sabit metin araması. Örnek çağrı
+//   arama90 tam "göl" "göl kenarı"
+// Satır ve sütunlar birden başlar. Son sütun UTF-8 bayt konumudur.
+kullan stdlib::metin::{bol_metin, bul_tum, karakter_sayisi, kucukharf};
+
+yapı Arama {
+    sorgu: metin;
+    katla: mantıksal;
+    sozcuk: mantıksal;
+    sayim: mantıksal;
+}
+
+işlev ayar(kip: metin, s: metin) -> sonuç<Arama, metin> {
+    eğer metin_uzunluk(s) == 0 {
+        ver hata("boş sorgu");
+    }
+    eğer metin_icerir(s, kod_metin(10)) {
+        ver hata("tek satır gerekli");
+    }
+    eğer metin_icerir(s, kod_metin(13)) {
+        ver hata("satır başı sorguya giremez");
+    }
+    değişken katla: mantıksal = metin_esit(kip, "harf");
+    değişken kelime: mantıksal = metin_esit(kip, "sözcük");
+    değişken sayim: mantıksal = metin_esit(kip, "say");
+    eğer değil katla ve değil kelime ve değil sayim ve değil metin_esit(kip, "tam") {
+        ver hata("bilinmeyen kip");
+    }
+    değişken aranan: metin = s;
+    eğer katla {
+        aranan = kucukharf(s);
+    }
+    ver tamam(Arama {
+        sorgu: aranan,
+        katla: katla,
+        sozcuk: kelime,
+        sayim: sayim
+    });
+}
+
+// Sözcük kipi boşluk ve ASCII noktalama sınırlarını kabul eder.
+// Çok baytlı bir harfin içindeki baytlar ayraç sayılmaz.
+işlev ayirac(s: metin, i: tam32) -> mantıksal {
+    eğer i < 0 veya i >= metin_uzunluk(s) {
+        ver doğru;
+    }
+    değişken b: tam32 = (metin_bayt(s, i) olarak tam32) & 255;
+    eğer b >= 128 veya b == 95 {
+        ver yanlış;
+    }
+    eğer b >= 48 ve b <= 57 {
+        ver yanlış;
+    }
+    eğer b >= 65 ve b <= 90 {
+        ver yanlış;
+    }
+    ver b < 97 veya b > 122;
+}
+
+// I ve İ küçültülünce bayt sayısı değişebilir. Katlanmış metindeki
+// sütunu ilk satırdaki bayt konumuna geri çevir.
+işlev asil_konum(s: metin, sutun: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken say: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b: tam32 = (metin_bayt(s, i) olarak tam32) & 255;
+        eğer b < 128 veya b >= 192 {
+            eğer say == sutun {
+                ver i;
+            }
+            say = say + 1;
+        }
+        i = i + 1;
+    }
+    ver metin_uzunluk(s);
+}
+
+işlev bildir(no: tam32, sutun: tam32, konum: tam32) {
+    yaz_tam(no);
+    yaz_bayt(58);
+    yaz_tam(sutun + 1);
+    yaz_bayt(58);
+    yazdir_tam(konum + 1);
+}
+
+işlev tara(a: Arama, s: metin, no: tam32) -> tam32 {
+    değişken satir: metin = s;
+    eğer a.katla {
+        satir = kucukharf(s);
+    }
+    değişken eslesen: tam32 = 0;
+    değişken yerler: Dizi<tam32> = bul_tum(satir, a.sorgu);
+    için i: yerler {
+        değişken uygun: mantıksal = doğru;
+        eğer a.sozcuk {
+            değişken son: tam32 = i + metin_uzunluk(a.sorgu);
+            uygun = ayirac(satir, i - 1) ve ayirac(satir, son);
+        }
+        eğer uygun {
+            eslesen = eslesen + 1;
+            eğer değil a.sayim {
+                değişken sutun: tam32 = karakter_sayisi(metin_kes(satir, 0, i));
+                değişken konum: tam32 = i;
+                eğer a.katla {
+                    konum = asil_konum(s, sutun);
+                }
+                bildir(no, sutun, konum);
+            }
+        }
+    }
+    ver eslesen;
+}
+
+işlev ara_satirlar(a: Arama, metinler: metin) {
+    değişken satirlar: Dizi<metin> = bol_metin(metinler, kod_metin(10));
+    değişken no: tam32 = 1;
+    değişken toplam: tam32 = 0;
+    değişken bulunan: tam32 = 0;
+    için s: satirlar {
+        değişken adet: tam32 = tara(a, s, no);
+        eğer adet > 0 {
+            bulunan = bulunan + 1;
+        }
+        toplam = toplam + adet;
+        no = no + 1;
+    }
+    eğer a.sayim {
+        yaz_tam(bulunan);
+        yaz_bayt(47);
+        yazdir_tam(toplam);
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 4 {
+        yazdir_metin("arama90 <tam|harf|sözcük|say> <sorgu> <girdi>");
+        ver 2;
+    }
+    eşleş ayar(arg_al(1), arg_al(2)) {
+        hata(h) => {
+            yazdir_metin(h);
+            ver 1;
+        }
+        tamam(a) => {
+            ara_satirlar(a, arg_al(3));
+            ver 0;
+        }
+    }
+    ver 2;
+}

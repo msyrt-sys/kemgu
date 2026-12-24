@@ -41,11 +41,7 @@ genel işlev kuyruk_olustur_metin() -> Dizi<metin> {
 
 // Eleman sayısı.
 genel işlev kuyruk_boyut<T>(k: Dizi<T>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: k {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(k);
 }
 
 // Boş mu?
