@@ -1,0 +1,127 @@
+// [D-1034] `d[i] = v` elemanın genişliğiyle yazar (önceden değerin: `Dizi<tam64> d; d[2] = 9` başka elemana, `Dizi<kesirli32>`e 8 bayt).
+// `*d[0]`, `*t.r`, `*g(&v)` gösterilen tipin genişliği ve işaretiyle okunur.
+sabit B: tam64 = 8589934592;
+yapı S { a: tam64; b: tam64; }
+yapı K { d: Dizi<kesirli32>; e: Dizi<tam64>; b: Dizi<dtam8>; }
+yapı T { r: &tam64; }
+işlev g(r: &tam64) -> &tam64 { ver r; }
+işlev t48() -> tam32 {
+    değişken x: Dizi<tam64> = [B + 5, 7];
+    değişken t: Dizi<tam64> = [1];
+    değişken v: tam64 = 8589934599;
+    değişken p2 = &v;
+    değişken w: Dizi<&tam64> = [p2];
+    eğer *w[0] != B + 7 { ver 1; }
+    ver 42;
+}
+işlev t54() -> tam32 {
+    değişken v: tam64 = 8589934599;
+    değişken t: T = T { r: &v };
+    eğer *t.r != 8589934599 { ver 1; } eğer *g(&v) != 8589934599 { ver 2; }
+    ver 42;
+}
+işlev t55() -> tam32 {
+    değişken v: S = S { a: 1, b: 8589934599 };
+    değişken d: Dizi<&S> = [&v];
+    değişken y: S = *d[0];
+    eğer y.b != 8589934599 { ver 1; }
+    ver 42;
+}
+işlev t56() -> tam32 {
+    değişken v: kesirli64 = 1.5;
+    değişken d: Dizi<&kesirli64> = [&v];
+    eğer *d[0] != 1.5 { ver 1; } değişken b: dtam8 = 200;
+    değişken e: Dizi<&dtam8> = [&b];
+    eğer (*e[0]) olarak tam32 != 200 { ver 2; }
+    ver 42;
+}
+işlev t57() -> tam32 {
+    değişken v: tam64 = 8589934599;
+    değişken o: seçimlik<&tam64> = değer(&v);
+    eşleş o { değer(r) => { eğer *r != 8589934599 { ver 1; } } hiç => { ver 2; } }
+    ver 42;
+}
+işlev t80() -> tam32 {
+    değişken d: Dizi<kesirli32> = [1.5, 2.5, 3.5]; d[0] = 0.5;
+    eğer d[0] != 0.5 { ver 1; } eğer d[1] != 2.5 { ver 2; }
+    ver 42;
+}
+işlev t81() -> tam32 {
+    değişken d: Dizi<kesirli32> = [1.5, 2.5, 3.5, 4.5];
+    değişken i: tam32 = 2; d[i] = 0.5;
+    eğer (d[2] != 0.5) veya (d[3] != 4.5) { ver 1; }
+    ver 42;
+}
+işlev t82() -> tam32 {
+    değişken d: Dizi<tam64> = [1, 2, 3, 4]; d[2] = 9; d[1] = -1;
+    eğer (d[2] != 9) veya (d[1] != 0 - 1) veya (d[3] != 4) { ver 1; }
+    ver 42;
+}
+işlev t83() -> tam32 {
+    değişken k: K = K { d: [1.5, 2.5], e: [1, 2, 3], b: [1, 2, 3] }; k.d[0] = 0.5; k.e[1] = 9; k.b[1] = 200;
+    eğer (k.d[0] != 0.5) veya (k.d[1] != 2.5) { ver 1; } eğer (k.e[1] != 9) veya (k.e[2] != 3) { ver 2; } eğer (k.b[1] olarak tam32 != 200) veya (k.b[2] != 3) { ver 3; }
+    ver 42;
+}
+işlev t84() -> tam32 {
+    değişken e: Dizi<Dizi<tam64>> = [[1, 2, 3]]; e[0][1] = 9; e[0][0] = -5;
+    eğer (e[0][1] != 9) veya (e[0][2] != 3) veya (e[0][0] != 0 - 5) { ver 1; }
+    ver 42;
+}
+işlev t85() -> tam32 {
+    değişken e: Dizi<Dizi<kesirli32>> = [[1.5, 2.5, 3.5]]; e[0][1] = 0.5;
+    eğer (e[0][1] != 0.5) veya (e[0][2] != 3.5) { ver 1; }
+    ver 42;
+}
+işlev t86() -> tam32 {
+    değişken o: Dizi<seçimlik<tam64>> = [hiç, hiç]; o[1] = değer(8589934597);
+    eşleş o[1] { değer(v) => { eğer v == 8589934597 {
+    ver 42; } } hiç => { ver 1; } } ver 2;
+}
+işlev t87() -> tam32 {
+    değişken o: Dizi<seçimlik<tam64>> = [hiç, hiç]; o[1] = değer(5);
+    eşleş o[1] { değer(v) => { eğer v == 5 {
+    ver 42; } } hiç => { ver 1; } } ver 2;
+}
+işlev t88() -> tam32 {
+    değişken o: Dizi<Dizi<tam64>> = [[1]]; o[0] = [5, 8589934597];
+    eğer (o[0][0] != 5) veya (o[0][1] != 8589934597) { ver 1; }
+    ver 42;
+}
+işlev t89() -> tam32 {
+    değişken o: Dizi<tam16> = [1, 2, 3]; o[1] = -7;
+    eğer (o[1] != 0 - 7) veya (o[2] != 3) { ver 1; }
+    ver 42;
+}
+işlev t90() -> tam32 {
+    değişken b: dtam8 = 200;
+    değişken e: Dizi<&dtam8> = [&b];
+    değişken r = &b;
+    eğer (*r) olarak tam32 != 200 { ver 1; } eğer (*e[0]) olarak tam32 != 200 { ver 2; } değişken y: tam64 = (*e[0]) olarak tam64;
+    eğer y != 200 { ver 3; } eğer *e[0] < 100 { ver 4; } eğer *r / 2 != 100 { ver 5; }
+    ver 42;
+}
+işlev t91() -> tam32 {
+    değişken d: Dizi<kesirli32> = [1.5]; dizi_yaz(d, 0, 0.5);
+    eğer d[0] != 0.5 { ver 1; }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t48() != 42 { ver 48; }
+    eğer t54() != 42 { ver 54; }
+    eğer t55() != 42 { ver 55; }
+    eğer t56() != 42 { ver 56; }
+    eğer t57() != 42 { ver 57; }
+    eğer t80() != 42 { ver 80; }
+    eğer t81() != 42 { ver 81; }
+    eğer t82() != 42 { ver 82; }
+    eğer t83() != 42 { ver 83; }
+    eğer t84() != 42 { ver 84; }
+    eğer t85() != 42 { ver 85; }
+    eğer t86() != 42 { ver 86; }
+    eğer t87() != 42 { ver 87; }
+    eğer t88() != 42 { ver 88; }
+    eğer t89() != 42 { ver 89; }
+    eğer t90() != 42 { ver 90; }
+    eğer t91() != 42 { ver 91; }
+    ver 142;
+}

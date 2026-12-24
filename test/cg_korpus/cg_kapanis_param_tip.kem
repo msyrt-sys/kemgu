@@ -1,0 +1,87 @@
+// [D-1034] Kapanış parametresi ve yakalanan ad tipini taşır: önceden `|d: Dizi<tam64>| d[0]`, `|r: &tam64| *r`,
+// `|m: metin, n: metin| m == n`, `|m: dtam8| m olarak tam32` sessizce yanlıştı.
+sabit B: tam64 = 8589934592;
+yapı S { a: tam64; b: tam64; }
+yapı K { d: Dizi<kesirli32>; e: Dizi<tam64>; b: Dizi<dtam8>; }
+yapı T { r: &tam64; }
+işlev g(r: &tam64) -> &tam64 { ver r; }
+işlev t60() -> tam32 {
+    değişken f = |d: Dizi<tam64>| d[0];
+    değişken x: Dizi<tam64> = [8589934597];
+    eğer f(x) != 8589934597 { ver 1; }
+    ver 42;
+}
+işlev t61() -> tam32 {
+    değişken f = |s: &S| s.b;
+    değişken x: S = S { a: 1, b: 8589934597 };
+    eğer f(&x) != 8589934597 { ver 1; }
+    ver 42;
+}
+işlev t62() -> tam32 {
+    değişken f = |r: &tam64| *r;
+    değişken x: tam64 = 8589934597;
+    eğer f(&x) != 8589934597 { ver 1; }
+    ver 42;
+}
+işlev t63() -> tam32 {
+    değişken x: tam64 = 8589934597;
+    değişken r = &x;
+    değişken f = || *r;
+    eğer f() != 8589934597 { ver 1; }
+    ver 42;
+}
+işlev t64() -> tam32 {
+    değişken f = |m: metin, n: metin| m == n;
+    eğer f("a", metin_birlestir("", "a")) == yanlış { ver 1; }
+    ver 42;
+}
+işlev t65() -> tam32 {
+    değişken f = |m: dtam8| m olarak tam32;
+    eğer f(200) != 200 { ver 1; }
+    ver 42;
+}
+işlev t66() -> tam32 {
+    değişken f = |m: Dizi<metin>| { değişken n: tam32 = 0;
+    için e: m { eğer e == metin_birlestir("", "a") { n = n + 1; } } ver n; };
+    eğer f(["a", "b", "a"]) != 2 { ver 1; }
+    ver 42;
+}
+işlev t67() -> tam32 {
+    değişken f = |m: Dizi<dtam8>| { değişken n: tam32 = 0;
+    için e: m { n = n + e olarak tam32; } ver n; };
+    eğer f([200, 1]) != 201 { ver 1; }
+    ver 42;
+}
+işlev t69() -> tam32 {
+    değişken s: Dizi<S> = [S { a: 1, b: 8589934597 }];
+    değişken f = || s[0].b;
+    eğer f() != 8589934597 { ver 1; }
+    ver 42;
+}
+işlev t70() -> tam32 {
+    değişken x: S = S { a: 1, b: 8589934597 };
+    değişken r = &x;
+    değişken f = || r.b;
+    eğer f() != 8589934597 { ver 1; }
+    ver 42;
+}
+işlev t71() -> tam32 {
+    değişken f = |r: &değişken S| { r.b = 8589934597; };
+    değişken x: S = S { a: 1, b: 2 }; f(&değişken x);
+    eğer x.b != 8589934597 { ver 1; }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t60() != 42 { ver 60; }
+    eğer t61() != 42 { ver 61; }
+    eğer t62() != 42 { ver 62; }
+    eğer t63() != 42 { ver 63; }
+    eğer t64() != 42 { ver 64; }
+    eğer t65() != 42 { ver 65; }
+    eğer t66() != 42 { ver 66; }
+    eğer t67() != 42 { ver 67; }
+    eğer t69() != 42 { ver 69; }
+    eğer t70() != 42 { ver 70; }
+    eğer t71() != 42 { ver 71; }
+    ver 142;
+}
