@@ -5950,5 +5950,9 @@
 - D-1026: annotasyonsuz hedefe gizli değer (`n = 1; n = s;`) `ifşa`sız açığa çıkıyordu → CT003. `s: &S` üstünde `&değişken kendin` metodu → T022.
 - Kapı `calistir_garanti` (`tools/derleme/garanti.py`): garanti × taşıyıcı ihlalleri, tek dosya/seçili/nitelikli modül biçimleri (üçü aynı kodu
   vermeli) ve geçerli komşular; beklenen KOD tabloda. İlk tabloda 9 satır yanlış sebeple reddediliyordu (bağlamsız `K { .. }` T001) → düzeltildi.
+- D-1024 düzeltmesi (ilk tam takım ve CI kırmızı): `işlev` tipli alanı olan yapı (`KtlsTasiyici`) "başvuru saklayabilir" sayılıyordu; `kh_iste(o, .., &değişken r)`
+  gibi 19 geçerli çağrı G006 alıyor, `indir`/`sunucu` kullanıcı programları derlenmiyordu. Artık kap içinde `&` yoksa oraya yalnız argümanın İÇİNDEKİ işlev değerleri akar;
+  açılan yol çağrılanda kapatıldı: başvuru yakalayan kapanış çerçevenin dışındaki kaba konamaz (`o.f = || r.n` → G006). 7 sabotaj yakalandı. DERS: kaynak taramam
+  birleşik KULLANICI programlarını (`build/kullanici/*/u.kem`, 74 hedef) kapsamıyordu; checker değişikliğinde bunların hepsi de kurulur.
 - D-1024…D-1026 kanıt: 45 sabotajın hepsi yakalandı (ilk koşumda 13'ü sessizdi: 11'i korpus eksiği, 2'si gereksiz kod → silindi); 29 birleşik çekirdek
   farksız; bozma 17982'de liste dışı sapma yok (4 bilinçli satır); üretken 20.000 yanlış + 5.000 geçerli doğru; derleme maliyeti %0,4.
