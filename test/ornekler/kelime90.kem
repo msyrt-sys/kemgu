@@ -2,7 +2,7 @@
 //   kelime90 3 "bir iki üç dört"
 // En az üç kod noktası olan sözcükleri sayar. Satırdaki sözcükler
 // sekme, boşluk veya satır başıyla ayrılır. Noktalama sözcüğe dahildir.
-kullan stdlib::metin::{bol_metin, karakter_sayisi, kirp};
+kullan stdlib::metin::{bol_metin, cp_bayt_sayisi, kirp};
 
 işlev bosluk(b: tam32) -> mantıksal {
     ver b == 9 veya b == 13 veya b == 32;
@@ -17,8 +17,15 @@ işlev yeterli(s: metin, bas: tam32, son: tam32, alt: tam32) -> mantıksal {
     eğer son - bas < alt {
         ver yanlış;
     }
-    değişken kelime: metin = metin_kes(s, bas, son - bas);
-    ver karakter_sayisi(kelime) >= alt;
+    // C90-003: eşzamanlı kesit ayırmadan UTF-8 kod noktalarını say.
+    değişken i: tam32 = bas;
+    değişken n: tam32 = 0;
+    iken i < son ve n < alt {
+        değişken b: tam32 = (metin_bayt(s, i) olarak tam32) & 255;
+        i = i + cp_bayt_sayisi(b);
+        n = n + 1;
+    }
+    ver n >= alt;
 }
 
 işlev satir_say(s: metin, alt: tam32) -> tam32 {

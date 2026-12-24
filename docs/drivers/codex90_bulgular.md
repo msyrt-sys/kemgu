@@ -42,3 +42,33 @@ python3 -c 'import subprocess as s; s.run(["build/argc","a"*9000,"son"])'
 ```
 
 Linux aarch64 üzerinde beklenen 128 ve 3, gelen 127 ve 2. `runtime/kdl_runtime.c` içinde 4095 baytlık okuma ve 127 parçalık sınır var. Değiştirilmedi. Örnekler küçük girdiler içindir. LRU aynı 200 komutu tek çok satırlı argümanda da işler. Büyük veri deneyleri dosya kullanır.
+
+## C90-003 · Eşzamanlı metin kesiminde sessiz yanlış sonuç
+
+İkinci örnek koşumunda 54 dolu satırda 127 yerine 125 kelime geldi. 70 kez "bir iki üç" için seri 40/40 doğru, havuz 32/40 doğru. Kanalsız en küçük tekrar aşağıda. `build/yar.kem` olarak kaydet.
+
+```kemgu
+işlev dene() -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < 5000 {
+        değişken a: metin = metin_kes("abc", 0, 2);
+        değişken b: metin = metin_kes("xyz", 0, 1);
+        eğer değil metin_esit(a, "ab") veya değil metin_esit(b, "x") { ver 1; }
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    eşleş görev_başlat(|| dene()) {
+        hata(h) => { ver 2; }
+        tamam(g) => { değişken x: tam32 = dene(); ver x + görev_birleştir(g); }
+    } }
+```
+
+```sh
+build/kemgu --llvm build/yar.kem >build/yar.ll
+clang build/yar.ll build/kdl_runtime.o -o build/yar
+for i in {1..20}; do build/yar; echo $?; done
+```
+
+Beklenen her turda 0. Gözlenen 17 defa 1 ve üç defa 0. Bayraksız IR iki kez `kdl_metin_kes` çağırıyor. Bu yordam küresel bölgeyi kullanır. Kök nedenin kesinleştirilmesi ve onarımı çalışma zamanı hattında açık. Örnekte işçiler artık kod noktalarını yeni metin ayırmadan sayıyor.

@@ -17,3 +17,5 @@ Karekök ve asallık düzeltmesinden sonra üç ilgili modülün kâhini, 31 JSO
 ## C · Altı örnek, 00.22
 
 `ornek90` 248 çağrıyı çıkış kodu ve tam stdout ile doğruladı. Arama 82, JSON 94, CSV 11, LRU 7 (beşinde 200 komut), ifade 21 (1.500 geçerli ifade), kelime 33. Sırasıyla sütunu bir azaltma, silinen alanı tutma, toplam yerine fark, isabeti iki artırma, çarpma yerine toplama ve alt sınırı dışlama bozması derlendi ve kırmızı oldu. Seçici tam takımı gösterdi. C90-001 ve C90-002 bulgulara kaydedildi.
+
+İlk doğrudan 248 çağrı geçti. Aynı kümenin make tekrarında kelime sayısı yanlış geldi (C90-003). İşçilerde geçici metin tahsisini kaldırdım ve 50 tekrar ekledim. Düzeltilmiş `ornek90` üç kez üst üste 298/298 ve altı bozma ile geçti.

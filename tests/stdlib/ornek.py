@@ -120,6 +120,9 @@ def kelime(r):
             say=sum(len(t)>=alt for t in s.split())
             for kip in [[],['seri']]:
                 yield [str(alt),s,*kip],0,f'{satir}\n{say}\n'
+    # C90-003. Aynı girdi farklı zamanlamalarda da aynı toplamı vermeli.
+    for _ in range(50):
+        yield ['1','bir iki üç\n'*70],0,'70\n210\n'
     yield ['0','a'],1,'uzunluk aralık dışında\n'
 
 
@@ -129,7 +132,7 @@ DENEY={
     "csv":(tablo,"toplam + (x olarak tam64)","toplam - (x olarak tam64)"),
     "lru":(onbellek,"o.isabet + 1","o.isabet + 2"),
     "ifade":(ifadeler,"daralt(x * y)","daralt(x + y)"),
-    "kelime":(kelime,"karakter_sayisi(kelime) >= alt","karakter_sayisi(kelime) > alt")
+    "kelime":(kelime,"ver n >= alt;","ver n > alt;")
 }
 
 
