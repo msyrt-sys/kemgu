@@ -3,6 +3,7 @@
 işlev main() -> tam32 {
     değişken a = değer(1);
     değişken b = Sec::Var(1);
+    değişken j = Sec::Bos;                  // T = tam32
     değişken c = [hiç, değer(4)];
     değişken d = |x: tam32| { eğer x > 1 { ver hiç; } ver değer(x); };
     değişken e: seçimlik<tam32> = hiç;

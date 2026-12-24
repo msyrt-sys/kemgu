@@ -12536,7 +12536,7 @@ işlev lam_ret_tahmin_l(p: &değişken Ayr, lam: tam32) -> metin {
     // `|v: tam64| { eğer v > 3 { ver v; } ver 1; }` tam32 sanılıp kırpılıyordu.
     eğer dizi_al(p.a_tk, dizi_al(p.cocuk, lcb + lcs - 1)) == TK_BLOK {
         değişken kt: tam32 = kapanis_tn(p, lam);
-        eğer kt >= 0 { ver ll_tip(p, son_cocuk(p, kt)); }
+        eğer kt >= 0 { ver ll_ic_tip(p, kt); }
     }
     ver lam_ret_tahmin_b(p, dizi_al(p.cocuk, lcb + lcs - 1), 0 - 1, 0, lam);
 }
@@ -25396,8 +25396,8 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     // TC5b: değişken — değer lineer bağlamaysa move-tüket; bağlama lineer ise izle.
     eğer (ad_tk == TK_DEGISKEN) {
         değişken vc2: tam32 = son_cocuk(p, idx);
-        eğer (vc2 >= 0) ve (annot_node(p, idx) < 0) ve (dizi_boyut(p.th_kod) == th_son) {   // [D-1036]
-            eğer tip_eksik_mi(p, vc2) { sekil_hata(p, vc2, "T014"); }
+        eğer (vc2 >= 0) ve (annot_node(p, idx) < 0) ve (dizi_boyut(p.th_kod) == th_son) {   // [D-1036] çıplak `S::Y` geçerli (T = tam32)
+            eğer (dizi_al(p.a_tk, vc2) != TK_YOL) ve tip_eksik_mi(p, vc2) { sekil_hata(p, vc2, "T014"); }
         }
         // D-382: TAŞIMA yalnız YENİ BAĞLAMA LİNEERSE olur (C ile birebir).
         // Ölçüm (3 şekil): `b: tekkez<metin> = a` → taşır (a tüketilir, b için

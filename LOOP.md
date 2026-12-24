@@ -6056,7 +6056,12 @@
   ARM takımı yeşil, x86 CI kırmızıydı: `ds[1](2)` (mantıksal dönüş) `i1` yerine `i32` okuyordu (D-1017 sınıfı; üst bitler çöp, ARM64 göstermez).
   Dönüş IR'ı her yerde `ll_tip_sonuc`tan gelmeli. Derleyici değişikliğinde `calistir_altin_sonuc` + `calistir_esdeger` G6'da da koşulur (`~/g6_kos.sh`).
   Ders: bir düğümden tip okuyan yeni yol, düğüm YOKSA eski yolun bildiğini de bilmeli; yedeği silmeden önce "-1" dönen şekilleri say.
+<<<<<<< HEAD
 - 2026-12-24 D-1036 (H2/H3): TİPİ BELİRLENEMEYEN BAĞLAMA T014 (`değişken a = hiç;`, `tamam(1)`, `hata(x)`, yüksüz generic varyant ve bunları
   saran dizi/kapanış). Kabul edilip geçersiz IR veriyordu. G101 kapandı: blok kapanışın her `ver`i bildirilen dönüşe uyar (`ver 1`, `ver []`, `ver hiç`)
   ve kapanışın `ver`i artık ÇEVRELEYEN işlevin dönüşünden bağlam almaz. Bildirimsiz kapanış gövdesini çıkan tipte kurar: `|| [8589934599]` 32 bitlik
   dizi kuruyordu. İşlev adı, karşılaştırma ve `boş` kapanış dizi elemanı olur (`[kare]`; C destekliyordu, KEMGU reddediyordu). G97: 21 → 6 satır.
+=======
+- 2026-12-24 `calistir_bm_x86_smp_surec_hesap` BOŞ x86 makinede hep kırmızıydı, yük altında yeşil: çocuk işi 64 zaman dilimi
+  dolmadan bitiyordu. `smpden.kem` turunu makinenin hızından seçer. (Yük kırmızısı sanılan testte tersini de sına: boş makinede koş.)
+>>>>>>> h3/dizi-ref
