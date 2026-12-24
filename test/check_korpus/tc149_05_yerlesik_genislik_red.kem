@@ -1,0 +1,10 @@
+// `tam32` isteyen yerleşiklere başka genişlikte tamsayı verilemez.
+işlev main() -> tam32 {
+    değişken n: tam64 = 4;
+    değişken b: dtam8 = 1;
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    dizi_kapasite_ayarla(d, b);
+    değişken k: kanal<tam32> = kanal_oluştur(n);
+    değişken v: vektör<tam32, 4> = vektor_doldur(7);
+    ver vektor_eleman(v, n);
+}

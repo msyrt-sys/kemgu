@@ -1,0 +1,20 @@
+// Tipi yazılmamış bağlama, önceki dizinin eleman tipini devralmaz: tahliye `t`yi ve `s`yi doğru dolaşır.
+yapı S { p: metin; }
+yapı G { ad: metin; b: Dizi<tam32>; }
+işlev bul(n: tam32) -> seçimlik<metin> { eğer n > 0 { ver değer(metin_birlestir("bulunan metin ", tam_metin(n olarak tam64))); } ver hiç; }
+işlev main() -> tam32 {
+    değişken v: Dizi<S> = [S { p: "ab" }];
+    değişken t = 0;
+    değişken s = G { ad: metin_birlestir("deger ", "bes"), b: [5, 6] };
+    değişken f = bul(9);
+    iken doğru {
+        t = t + 1;
+        eğer t > 60000 {
+            eğer t != 60001 veya s.ad != "deger bes" veya s.b[1] != 6 veya v[0].p != "ab" { ver 1; }
+            eşleş f { değer(m) => { eğer m != "bulunan metin 9" { ver 2; } } hiç => { ver 3; } }
+            ver 42;
+        }
+        değişken m = metin_birlestir("uzunca bir metin parçası", tam_metin(t olarak tam64));
+        eğer metin_uzunluk(m) < 20 { ver 4; }
+    }
+}

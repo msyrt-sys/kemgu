@@ -1,0 +1,8 @@
+// Açık tip argümanlı çağrının sonuç tipi iç içe generic'te de denetlenir.
+yapı K<T> { v: T; }
+işlev id<T>(v: T) -> T { ver v; }
+işlev main() -> tam32 {
+    değişken k: K<Dizi<tam32>> = K { v: [1, 2, 3] };
+    değişken s: K<metin> = id::<K<Dizi<tam32>>>(k);
+    ver metin_uzunluk(s.v);
+}
