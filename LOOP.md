@@ -1018,7 +1018,7 @@
       `K$i32`ye gidiyor (isaretci yerine deger genisligi). Cogu gecersiz IR (SESLI), `kutula`da imza uyusmazligi sessiz olabilir. Eskiden beri.
 - [ ] G88 [S] (D-1024, H3) garanti envanterinde ACIK kalan tek satir: B `&d[0]` gozenin KOPYASINI gosterir, dizi degisince eski
       degeri okur. Lineer 13 + yetki 2 D-1027, sabit sure 3 + degismezlik 2 D-1028, paylasim 8 D-1039.
-- [ ] G89 [S] (D-1027, H4) dogrudan arguman verilen yakalayan kapanisin ortami `malloc`la ayrilir, serbest birakilmaz (`tek(|| k)`; D-507'nin bilinen
+- [x] (KAPANDI D-1042) G89 [S] (D-1027, H4) dogrudan arguman verilen yakalayan kapanisin ortami `malloc`la ayrilir, serbest birakilmaz (`tek(|| k)`; D-507'nin bilinen
       siniri). `tekkez<işlev(..)>` parametresi tam bir kez cagrildigi icin cagridan sonra serbest birakilabilir; duz `işlev` icin kacis kaniti gerekir.
 - [ ] G90 [S] (D-1024 kosusu) `calistir_arm_smp` yuklu konakta (yuk ~40, kvm/8) bir kez `ARM SMP TIK HATA` ile kirmizi: `kas_tik_ornekle` her
       CPU'dan 2 sn'de 25 tik ister. Ayni imajla 3/3 yesil. Bant disi hiz gibi `OlcumDisi` sayilip yeniden olculmeli (D-895 sinifi).
@@ -1043,6 +1043,9 @@
 - [ ] G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
 - [ ] G109 [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
       isteyen kullanım için derleyici uyarısı düşünülmeli.
+- [ ] G110 [M] (D-1042, H3) çekirdekte dil görevleri kesmeyle geçiş yapar, ama `kem_heap.kem` ayırıcısı ve tek genel bölge kilitsizdir.
+  Konakta bölge görev başına oldu (D-1042). Çekirdekte iki görev aynı anda `metin_kes` ya da `malloc` çağırırsa aynı bayta yazabilir;
+  bugünkü çekirdek görevleri metin üretmediği için ölçülmedi. Seçenek: ayırmada kesme kapatma ya da görev başına bölge.
 - [ ] G106 [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
 - [ ] G104 [M] (D-1038, H2) şeritleri FARKLI vektör dilden kurulamıyor (yalnız `vektor_doldur`; `vektör_yükle`/`sakla` SIMD belgesinde var,
       gerçeklenmedi) → şerit işlemleri uygulamada sınırlı. Yükle/sakla ekle ya da 1.0 dışına yaz. `>>`/`<<` vektörde T028.
@@ -6091,6 +6094,19 @@
   çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
   her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
   yapı/dizi/kapanış/kanal öğesi). Garantide 8 satır kapandı.
+- 2026-12-25 D-1042 (H2, H3, H4): İKİNCİ AV, İLK ONARIMLAR. Üç avcı 55 kusur, dalga 90 beş kusur bildirdi. Bu girdi çalışma zamanı ve bellek
+  bölümüdür; modül ve tip/kapanış bölümleri iki ayrı dalda sürüyor.
+  - Görevler: konaktaki genel bölge bütün iş parçacıklarına ortak ve kilitsizdi. İki görevin `metin_kes`i aynı baytları alıyordu: 100 koşunun
+    90'ı yanlış, tanı yok. Artık her iş parçacığının kendi genel bölgesi var; iş parçacığı bitince bölge sonraki göreve kalır, içindeki
+    metinler geçerliliğini korur. Tahliyenin etkin döngüsü ve soket zaman aşımı bayrağı da göreve özgü. Sonra: 0/100, TSan 0 uyarı.
+  - Tahliye: tipi yazılmamış bağlama önceki dizinin eleman tipini devralıyordu (`değişken t = 0;` yetiyordu); çökme ya da bozuk metin.
+    Çıkarılan tip artık tahliye köküne de verilir, `f = bul(9)` (seçimlik) döngünün tahliyesini kapatmaz.
+  - `iken doğru` içinden `ver` ile dönen dizinin başlığı bırakılmış bölge kabuğunu gösteriyordu. Kabuk üst bölgeyle birlikte yaşar (konak + çekirdek).
+  - `Dizi<kesirli64>` gözesi `dizi_olustur`/`dizi_kapasite_ayarla` yolunda 8 yerine 4 bayttı (yığın taşması).
+  - `desen => ifade;` koluna hiç kod üretilmiyordu; doğrusal değer tüketilmiş sayılıyordu.
+  - Çağrının sonuç tipi argümandaki generic yapı literaline sızıyor, `tam64`ü sessizce kırpıyordu. `kullan(f)()` geçersiz IR üretiyordu.
+  - Komut satırı 4095 baytta/127 parçada, dosyadan okunan satır 4095 baytta sessizce kesiliyordu. Kesirli `-x` eksi sıfırı yitiriyordu.
+  - Doğrudan argüman kapanışının ortamı, çağrılan saklamıyorsa bölgede (G89). Ad yerine ayrılmış sözcük tek tanı verir (P046, önceden 8–36).
 - 2026-12-25 D-1041 (H0): TOHUM TAZELENDİ (G96). Eski tohum D-1015 öncesindendi: `tamam([])`i tanımıyor, D-1031 kazancını göremiyordu.
   Tazelemeden önce derleyici/tohum talimat oranı çekirdekte `--check` 1,17, `--llvm` 1,16 (D-1039…D-1040 kuralları; tavan 1,15);
   aynı derleyicinin `origin/main`e oranı 1,06. Tazelenince taban bu derleyicidir. Sabit nokta ve `tohum_prova` ile doğrulandı.

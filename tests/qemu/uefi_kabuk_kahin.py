@@ -16,7 +16,7 @@ def denetle(command,response,f,w,serial,p,n,ram,disk,mode='nvme',esp=False):
     expected=b'KEMGU-OS kabuk v0\nDISK '+{'nvme':b'NVMe','ahci':b'AHCI','usb':b'USB'}[mode]+b'\nKABUK_HAZIR\n'
     def actual():return serial.read_bytes()[start:]
     def await_output():
-        tam_seri('UEFI kabuk',actual,expected,p,deadline-time.monotonic())
+        tam_seri('UEFI kabuk',actual,expected,p,deadline-time.monotonic(),seri=serial)
     await_output()
     if n==1:
         def sessiz():
@@ -32,10 +32,16 @@ def denetle(command,response,f,w,serial,p,n,ram,disk,mode='nvme',esp=False):
     for text in commands:
         for c in text+'\n':assert keys(c)[0] in allowed
     assert {'shift','backspace'}<=allowed
-    tik=konuk_sayaci(w,command,"kap_lapic_tik")
+    # USB tuşunu konuk gerçekten tüketmeden bırakma. PS/2 yolunda HID yok.
+    ps2=os.environ.get('UEFI_PS2_IRQ')=='1'
+    say=konuk_sayaci(w,command,"kap_lapic_tik" if ps2 else "kl_rapor_sayisi")
     def key(k,down):
+        once=say()
         command('input-send-event',{'events':[{'type':'key','data':{'down':down,'key':{'type':'qcode','data':k}}}]})
-        tik_bekle(tik,surec=p)
+        if ps2:
+            tik_bekle(say,surec=p)
+        else:
+            bekle(f'HID raporu {k} {down}',say,lambda n:n>once,sure=5,aralik=.002,surec=p)
     gw,gh,px=screendump(f,w/'kabuk.ppm',response)
     akis=expected.decode()
     def ekran(girdi=''):

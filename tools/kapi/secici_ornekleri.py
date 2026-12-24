@@ -71,8 +71,11 @@ def main():
         else:
             raise ValueError("İki dosyada aynı desen kabul edildi")
 
-    takim = onkosul_agaci(tarifleri_oku(KOK), "test_tumu")
-    gecersiz = set().union(*kurallar.values()) - takim
+    tarifler = tarifleri_oku(KOK)
+    takim = onkosul_agaci(tarifler, "test_tumu")
+    ek = set(tarifler["kapi_secili_ek"].onkosullar)
+    dogrula(not ek & takim, "Seçiciye ayrılan kapı kök takıma bağlanmış")
+    gecersiz = set().union(*kurallar.values()) - takim - ek
     dogrula(not gecersiz, f"Tam takım dışında hedef: {sorted(gecersiz)}")
 
     def dene(dosyalar, beklenen, *, tam_esit=True):
@@ -83,6 +86,8 @@ def main():
         )
 
     dene([], set())
+    dene(["tools/yuk/kabul_turu.py"], {"calistir_kabul_10dk"})
+    dene(["tools/yuk/kabul_egilim.py"], {"calistir_kabul_10dk", "calistir_kabul_egilim"})
     dene(["LOOP.md", "belgeler/KEMGU_OS_Program_Yazma.md"], set(BELGE_KAPILARI))
     dene(
         ["belgeler/KEMGU_OS_Syscall_ABI.md"],

@@ -1,74 +1,52 @@
-# KEMGU Standart Kütüphane
+# KEMGU standart kütüphanesi
 
-**Saf KEMGU.** Hiç bir runtime/FFI bağımlılığı yok. Her şey monomorphization
-ile somut tipe derlenir.
+[Üretilen başvuru dizini](../belgeler/stdlib/README.md) her genel bildirimin
+imzasını, önkoşulunu, maliyetini ve testini listeler. KEMGU ile yazılmış
+modüller dizi, metin ve dosya işlemleri için çalışma zamanından yararlanır.
 
-## Felsefe
+## Kullanım
 
-Diğer dillerin tuzaklarından kaçınma:
+```kemgu
+kullan stdlib::arama::{alt_sinir};
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [9, 12, 12, 15];
+    yazdir_tam(alt_sinir(d, 12));
+    ver 0;
+}
+```
 
-| Tuzak | Kaçınılan Pattern | KEMGU yaklaşımı |
-|-------|--------------------|------------------|
-| Java `equals`/`hashCode` | Method-zorunluluğu + heap object | Fonksiyonel `esit_mi<T>(a, b)` |
-| C `int` taşması | Sessiz bozulma | Tipe göre kontrollü (`tam8`/`tam64`) |
-| Python sayısal muğlaklık | Runtime check | Compile-time tip |
-| Go yıllar boyunca generic yok | API patlaması | Gün 1'den generic |
-| C++ STL karmaşası | Çoklu inheritance, iter chains | Düz fonksiyonlar |
-| Rust `'a` lifetime yükü | Programcı annotation | Sıfır annotation |
+Dizi sıralıdır. İlk 12'nin indisi 1'dir.
+[Kitaptaki turda](../belgeler/kitap/12-stdlib.md) sıralama ve tekrar sayma
+örneklerini de çalıştırabilirsin.
 
-## Mevcut Modüller
+## Altı dilde küçük karşılaştırmalar
 
-### `stdlib/temel/`
+Her satır bir program çiftinin standart çıktısını gösterir. Bu ölçümden
+bellek kullanımı, hız veya bütün türler hakkında sonuç çıkarılamaz.
 
-- **`matematik.kem`** — `mutlak`, `en_kucuk`, `en_buyuk`, `kare`, `kup`,
-  `sinirla`, `isaret`, `kuvvet`, `kok_tam`, `mod`, `asal_mi`, `fibonacci`,
-  `faktoriyel`, `cift_mi`, `tek_mi`, `negatif_mi`, `pozitif_mi`,
-  `sifir_mi`, `iki_kat`, `yarisi`
-- **`karsilastir.kem`** — `esit_mi`, `farkli_mi`, `karsilastir`,
-  `en_kucuk_uc`, `en_buyuk_uc`
-- **`sayisal.kem`** — `ortalama`, `us`, `obe` (GCD), `ekok` (LCM)
+| Dil | Deney | Öteki dil | KEMGU |
+|---|---|---:|---:|
+| Java | Ayrı oluşturulan `ab` metnini `String.equals` ve `metin.esit_mi` ile karşılaştır | 1 | 1 |
+| C | 255'e 1 ekle, sonucu `uint8_t` ve `dtam8` içinde sakla | 0 | 0 |
+| Python | 2147483647'ye 1 ekle (`int` ve `tam32`) | 2147483648 | -2147483648 |
+| Go | Tür parametreli `ikinci(3, 7)` çağrısında ikinci değeri döndür | 7 | 7 |
+| C++ | Yukarıdaki dizide 12'nin ilk konumunu `std::lower_bound` ve `alt_sinir` ile bul | 1 | 1 |
+| Rust | Aynı diziden `&[i32]` ve `&Dizi<tam32>` ile ilk değeri oku | 9 | 9 |
 
-### `stdlib/` (yeşil katman, --check geçer)
+C deneyi işaretsiz türe dönüşümü ölçer. KEMGU'da `tam32` toplaması bu
+örnekte sarar. Rust örneği bir değer döndürdüğünden açık yaşam süresi adı
+gerektirmez. Go ve KEMGU çağrılarının ikisinde de tür argümanı çıkarılır.
 
-- **`dizi.kem`** — `Dizi<T>` üzerinde generic yardımcılar
-  - Generic: `uzunluk`, `bos_mu`, `dolu_mu`, `ilk`, `son`, `al`,
-    `icerir`, `bul`, `indeks_bul`, `ters_cevir`, `sirala`, `esit_mi`
-  - Concrete tam32: `indirgeme_tam` (fold), `toplam_tam`, `carpim_tam`,
-    `min_tam`, `maks_tam`, `say_tam`, `tum_mu_tam`, `bir_mu_tam`,
-    `harita_yerinde_tam`
-  - SINIR: harita<T,U>/filtre/dilimle dinamik allocator gerek
-    (KIRMIZI_QUEUE B)
-- **`opsiyonel.kem`** — `seçimlik<T>` yardımcıları
-  - Generic: `var_mi`, `yok_mu`, `bos_mu`, `ya_da_varsayilan`,
-    `ilk_var`, `her_iki_var`, `esit_mi`, `sarmala`
-  - Concrete (tam32, metin): `harita_*`, `filtre_*`, `bagla_*`,
-    `ya_da_cagir_*`
-- **`sonuc.kem`** — `sonuç<T,E>` + `KSonuc<T,E>` paralel API
-  - Built-in wrapper: `tamam_yap`, `hata_yap`
-  - KSonuc<T,E> (parser fix gelene kadar): `k_tamam`, `k_hata`,
-    `k_basarili_mi`, `k_basarisiz_mi`, `k_ya_da`, `k_hata_ya_da`,
-    `k_secimlik`, `k_hata_secimlik`, `k_alternatif`, `k_esit_mi`,
-    `k_harita_tam`, `k_harita_hata_tam`, `k_bagla_tam`, `k_dene_tam`
-  - SINIR: built-in sonuc pattern (KIRMIZI_QUEUE C)
-- **`metin.kem`** — String manipülasyon (büyük kısım stub)
-  - Çalışır: `esit_mi`, `farkli_mi`, `bos_mu`, `dolu_mu`, `sarmala`
-  - Stub (runtime gerek): `uzunluk`, `birlestir`, `birlestir_uc`,
-    `kes`, `bol`, `kucukharf`, `buyukharf`, `icerir`, `baslar_ile`,
-    `biter_ile`, `kirp`, `yer_degistir`, `tekrarla`, `yansit`,
-    `karakter_sayisi`
-  - SINIR: runtime string primitif gerek (KIRMIZI_QUEUE A)
-- **`dosya.kem`** — Dosya I/O API skeleton (tüm body stub)
-  - `gecersiz_handle`, `handle_gecerli_mi`
-  - `mod_okuma`, `mod_yazma`, `mod_ekleme` sabitleri
-  - `ac`, `kapat`, `oku_metin`, `oku_satirlar`, `yaz_metin`, `ekle`,
-    `ekle_satir`, `var_mi`, `sil`, `boyut`, `yeniden_adlandir`, `kopyala`
-  - SINIR: syscall layer (KIRMIZI_QUEUE G)
+[Kaynaklar ve doğrulama](../tests/stdlib/karsilastir.py) için JDK 11+,
+C11, C++17, Python 3.10+, Go 1.18+ ve Rust gerekir.
 
-### Veri yapıları ve algoritmalar (saf, uçtan uca doğrulanmış)
+```sh
+make -f Makefile -f tests/drivers/mk/90-stdlib.mk karsilastir90
+```
 
-Hepsi saf KEMGU; `--check` + sentinel `main` sürücüsüyle
-(`--llvm | clang | çalıştır -> exit 42`) uçtan uca ölçülmüştür.
-Ortak sözleşmeler: koleksiyon = `Dizi<T>` + disiplinli API (sarmalayıcı
+## Veri yapıları ve algoritmalar
+
+Koleksiyonlar `Dizi<T>` kullanır (sarmalayıcı
 yapı yok); eleman SİLME primitifi olmadığı için küçülten işlemler yeni
 dizi döner; çok-değerli dönüş olmadığı için "oku (tepe/on), sonra
 küçült (cek/cikar)" iki adımı; yokluk `seçimlik<T>`.
@@ -127,66 +105,12 @@ küçült (cek/cikar)" iki adımı; yokluk `seçimlik<T>`.
   `geo_parcalar_kesisir_mi` (CLRS), `geo_alan_iki_kat[_isaretli]`
   (shoelace ×2); |koordinat| <= 16000 sınırı belgeli
 
-## Kullanım
+## Testler
 
-```kemgu
-// İleride 'kullan' direktifi ile import edilebilir.
-// Şu an: tek dosyada birleştirilerek derleniyor.
-
-işlev main() -> tam32 {
-    değişken x: tam32 = mutlak(0 - 42);   // -> 42
-    değişken y: tam32 = en_buyuk(10, 32);  // -> 32
-    ver x;
-}
+```sh
+make calistir_stdlib_check calistir_stdlib_ithal
 ```
 
-## Tip Kontrolünden Geçer
-
-Tüm modüller `kemgu --check` ile doğrulanmıştır.
-Hiçbir runtime gerektirmez — saf type-checked KEMGU.
-
-## Roadmap
-
-| Modül | Durum | Bağımlılık |
-|-------|-------|------------|
-| temel/matematik | ✓ tam | Yok |
-| temel/karsilastir | ✓ tam | Yok |
-| temel/sayisal | ✓ tam | Yok |
-| dizi | ✓ kısmi | harita/filtre için allocator |
-| opsiyonel | ✓ tam | Yok |
-| sonuc | ◐ KSonuc | parser tamam/hata desen |
-| metin | ◐ skeleton | runtime string primitif |
-| dosya | ◐ skeleton | syscall layer |
-| yigin | ✓ tam | Yok |
-| kuyruk | ✓ tam | Yok |
-| obek | ✓ tam | Yok |
-| arama | ✓ tam | Yok |
-| sirali | ✓ tam | Yok |
-| eslem | ✓ tam | Yok (karma tablo V2: hash primitifi) |
-| bit | ✓ tam | Yok (kaydırma op gelirse sadeleşir) |
-| istatistik | ✓ tam | Yok (kesirli sürüm: float codegen) |
-| zaman | ✓ tam | Yok (ters dönüşüm V2: yapı-dönüş) |
-| matris | ✓ tam | Yok (Matris yapısı V2) |
-| kesir | ✓ tam | Yok (tam64 iç aritmetik V2) |
-| rastgele | ✓ tam | Yok (bias'sız aralık V2) |
-| karma | ✓ tam | Yok (karma_metin: karakter erişimi) |
-| tablo | ✓ tam | Yok (rehash V2) |
-| geometri | ✓ tam | Yok (büyük koordinat: tam64 V2) |
-| koleksiyon/Tablo | ⏳ | Allocator runtime |
-| io/yazdir | ⏳ | Syscall layer |
-| iş/Görev | ⏳ | Thread runtime |
-
-Runtime gereksinimleri olmadan yazılabilecek modüller önce. Diğerleri
-KEMGU runtime (allocator + syscall) eklendikten sonra gelecek.
-Detay: `KIRMIZI_QUEUE.md` bölüm A–H.
-
-## Test Yapısı
-
-Her stdlib modülünün karşılık gelen test dosyası `test/stdlib/test_<modul>.kem`
-altında. Makefile `calistir_stdlib_check` hedefi her modül için
-kütüphane + test dosyasını birleştirip --check'ten geçirir (import yok,
-tek dosya derleme şu an).
-
-```bash
-make calistir_stdlib_check
-```
+Bu iki kapı modül denetimini ve içe aktarmayı sınar. [Bağımsız karşılaştırma
+ve uç değer testleri](../tests/stdlib/README.md) çalıştırılan örnekleri,
+bağımlılıkları ve ölçüm sınırlarını açıklar.

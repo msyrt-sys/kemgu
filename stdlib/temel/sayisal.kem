@@ -124,7 +124,7 @@ genel işlev varyans(xs: Dizi<tam32>) -> tam32 {
 genel işlev karekok(n: tam32) -> tam32 {
     eğer n < 2 { ver n; }
     değişken x: tam32 = n;
-    değişken y: tam32 = (x + 1) / 2;
+    değişken y: tam32 = x / 2 + x % 2;
     iken y < x {
         x = y;
         y = (x + n / x) / 2;
@@ -165,7 +165,7 @@ genel işlev medyan(xs: Dizi<tam32>) -> seçimlik<tam32> {
     }
     değişken a: tam32 = c[n / 2 - 1];
     değişken b: tam32 = c[n / 2];
-    ver değer((a + b) / 2);
+    ver değer((((a olarak tam64) + (b olarak tam64)) / 2) olarak tam32);
 }
 
 // Mod (tepe değer) — en sık görülen eleman. Beraberlikte ilk görülen kazanır.

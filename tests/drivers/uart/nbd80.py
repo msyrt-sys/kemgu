@@ -7,16 +7,19 @@ import socket
 import stat
 import struct
 from threading import Event
+from time import monotonic
 
 
 class Depo:
-    def __init__(self, p):
+    def __init__(self, p, al, bildir):
         assert p.resolve().is_relative_to(Path('build').resolve()) and stat.S_ISREG(p.lstat().st_mode)
         self.p = p
         self.n = p.stat().st_size
         self.iz = []
+        self.araliklar = []
         self.dur = -1
-        self.geldi, self.devam = Event(), Event()
+        self.al, self.bildir = al, bildir
+        self.devam = Event()
         self.kesildi = False
 
     def sun(self, dinle):
@@ -50,9 +53,12 @@ class Depo:
                     assert len(yanit) == n
                 else:
                     assert istek in (1, 3), istek
+                    if istek == 1:
+                        self.araliklar.append((ofs//512, (ofs+n)//512-1))
                     self.iz.append(ofs//512 if istek == 1 else -1)
                     if len(self.iz) == self.dur:
-                        self.geldi.set()
+                        # Zaman damgasını yanıtı bekletmeden hemen önce gönder.
+                        self.bildir.sendall(struct.pack('<d', monotonic()))
                         if not self.devam.wait(15):
                             raise TimeoutError("Yanıt kilidi")
                         if self.kesildi:
@@ -73,9 +79,10 @@ class Depo:
 
 @contextmanager
 def aygit(d, p):
-    depo = Depo(p)
     yol = d/'nbd.sock'
-    with socket.socket(socket.AF_UNIX) as soket, ThreadPoolExecutor(1) as havuz:
+    al, bildir = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
+    with al, bildir, socket.socket(socket.AF_UNIX) as soket, ThreadPoolExecutor(1) as havuz:
+        depo = Depo(p, al, bildir)
         soket.bind(str(yol))
         soket.listen(1)
         soket.settimeout(10)

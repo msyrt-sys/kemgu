@@ -138,10 +138,12 @@ def sorunlar(p, hedefler, tarih):
 
 def denetle():
     hedefler = [tarifleri_oku(KOK, f) for f in ("Makefile", "tests/drivers/Makefile.drivers")]
-    liste = Path("docs/drivers/codex85_belgeler.tsv")
-    baslik, *satirlar = liste.read_text(encoding="utf-8").splitlines()
-    if baslik.split("\t") != ["yol", "okur", "durum ve ölçüm", "karar", "tarihsel veya dış adlar"]:
-        raise ValueError("Belge envanterinin başlığı yanlış")
+    satirlar = []
+    for liste in sorted(Path("docs/drivers").glob("codex[0-9]*_belgeler.tsv")):
+        baslik, *ek = liste.read_text(encoding="utf-8").splitlines()
+        if baslik.split("\t") != ["yol", "okur", "durum ve ölçüm", "karar", "tarihsel veya dış adlar"]:
+            raise ValueError(f"Belge envanterinin başlığı yanlış {liste}")
+        satirlar.extend(ek)
     tarih, yollar = set(), set()
     for satir in satirlar:
         ad, okur, olcum, karar, eski = satir.split("\t")

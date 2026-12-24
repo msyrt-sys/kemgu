@@ -1,0 +1,20 @@
+işlev artir(x: tam32) -> tam32 { ver x + 1; }
+işlev iki(x: tam32) -> sonuç<tam32, tam32> { ver tamam(x * 2); }
+
+işlev main() -> tam32 {
+    değişken a: sonuç<tam32, tam32> = tamam(2);
+    değişken b: sonuç<tam32, tam32> = harita(a, artir);
+    değişken c: sonuç<tam32, tam32> = bagla(b, iki);
+    eğer değil basarili_mi(c) veya ya_da(c, 0) != 6 { ver 1; }
+    değişken d: sonuç<tam32, tam32> = hata(4);
+    eşleş harita_hata(d, artir) {
+        tamam(x) => { ver 2; }
+        hata(h) => { eğer h != 5 { ver 3; } }
+    }
+    değişken r: KSonuc<tam32, tam32> = k_hata(8);
+    eşleş k_hata_secimlik(r) {
+        değer(e) => { ver e - 8; }
+        hiç => { ver 4; }
+    }
+    ver 5;
+}

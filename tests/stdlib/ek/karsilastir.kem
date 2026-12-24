@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    eğer değil farkli_mi(3, 4) veya en_buyuk_uc(7, 9, 8) != 9 { ver 1; }
+    ver 0;
+}

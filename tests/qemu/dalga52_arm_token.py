@@ -93,12 +93,12 @@ def kos(w, derleyici, runtime):
         disk_yaz(disk, elf.read_bytes(), kaynak, kip, dosya_adi)
         with makine(tur, cekirdek, elf, 1, bicim, 3, disk=disk, netdev=None) as (q, p, seri):
             veri = bekle(ad, seri.read_bytes, lambda b: SON + b"\n" in b or b"ARM TOKEN HATA" in b,
-                         sure=15, surec=p)
+                         sure=15, surec=p, bildirim=seri)
             assert SON + b"\n" in veri, (ad, veri[-800:])
             # Çekirdek işaretleri arasındaki ELF çıktısını ham baytlarla kıyasla.
             assert veri.split(BAS + b"\n", 1)[1].split(SON + b"\n", 1)[0] == beklenen, (ad, veri[-800:])
             bekle(ad + " çıkış kodu", seri.read_bytes,
-                  lambda b: SON + b"\n" + str(kod).encode() + b"\n" in b, sure=3, surec=p)
+                  lambda b: SON + b"\n" + str(kod).encode() + b"\n" in b, sure=3, surec=p, bildirim=seri)
     print(f"DALGA52 ARM TOKEN OK {derleyici} {bicim}", flush=True)
 
 

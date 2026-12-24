@@ -50,6 +50,11 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
     pi_hdmi();
     pi_yaz("KEMGU EL"); pi_sayi(ilk); pi_yaz(" -> EL"); pi_sayi(simdi);
     pi_yaz(" DTB "); pi_sayi(kdtb_adres()); pi_satir("");
+    // İmaj kimliğini ayrı bir bayrak yerine gerçek ilk DC komutundan oku.
+    değişken dc: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, pi_ilk_dc
+add $0, $0, :lo12:pi_ilk_dc"# çıktı("=r",&dc) } }
+    eğer (kdl_mmio_oku32(dc) olarak tam64 & 0xffffffff)==0xd503201f { pi_satir("DENEY BARIYERSIZ"); }
     değişken cpu: tam32 = pi_smp(d);
     eğer değil pi_zaman(d,kart) { pi_satir("KESME hata"); }
     pi_rapor(d,kart,cpu);
@@ -119,7 +124,10 @@ küresel değişken pi_uart: tam64 = 0x3f201000;
                 pi_bayt(sat+n,0);
                 eğer uzun { pi_satir("Satir uzun"); }
                 değilse eğer kdtb_ad_esit(sat,"donanim rapor")==1 { pi_rapor(d,kart,cpu); }
-                değilse eğer kdtb_ad_esit(sat,"yardim")==1 { pi_satir("yardim | donanim rapor | oku /diskler/sd0p1/AD | yaz /diskler/sd0p1/AD VERI"); }
+                değilse eğer kdtb_ad_esit(sat,"kuyruk")==1 {
+                    eğer cpu==4 { pi_kuyruk_olc(); } değilse { pi_satir("Kuyruk icin dort CPU gerekli"); }
+                }
+                değilse eğer kdtb_ad_esit(sat,"yardim")==1 { pi_satir("yardim | donanim rapor | kuyruk | oku /diskler/sd0p1/AD | yaz /diskler/sd0p1/AD VERI"); }
                 değilse eğer kdtb_ad_onek(sat,"oku /diskler/sd0p1/")==1 veya kdtb_ad_onek(sat,"yaz /diskler/sd0p1/")==1 {
                     eğer pf_komut(sat,kdtb_o8(sat)==121) { pi_satir(" SD OK"); }
                     değilse { pi_satir("SD hata"); }

@@ -1,5 +1,6 @@
 """H5. /ev FAT bölümünde gerçek okuyucuların hata, çıkış ve kaynak denetimi."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -80,14 +81,14 @@ def ornekler():
     yield 'zip', a, b, b[:-1], b'X'+b[1:], degistir(b, b.index(b'PK\x01\x02')+24, b'\xff'*4)
 
 
-def goruntu(s, m, komut):
-    # Sağlam resim ve metin önce olay beklemeye geçmeli (KXS_TUS_BEKLIYOR).
+def goruntu(s, m, komut, tuslar=("q",)):
+    # Çıkış tuşundan önce uygulama olay beklemeye geçmeli (KXS_TUS_BEKLIYOR).
     def bekliyor():
         tablo = m.oku(m.adres['kdl_dilim_tablo'], 272*8)
         return any(struct.unpack_from('<Q', tablo, i+160)[0] == 7 for i in range(0, len(tablo), 272))
     s.gonder(komut.encode()+b'\r')
     bekle(komut, bekliyor, sure=15)
-    m.q.call('send-key', {'keys': [{'type': 'qcode', 'data': 'q'}]})
+    m.q.call('send-key', {'keys': [{'type': 'qcode', 'data': k} for k in tuslar]})
     return s.bekle(sure=15)
 
 
@@ -130,15 +131,8 @@ def beklentiler():
     return tablo
 
 
-def calistir(w):
-    programlar = {ad+'.elf': (w/(ad+'.elf')).read_bytes() for ad in ('goster', 'tablo')}
-    dosyalar = {}
-    komutlar = {}
-    for uzanti, komut, iyi, kesik, imza, boy in ornekler():
-        for tur, veri in zip(('iyi', 'kesik', 'bos', 'imza', 'boy'), (iyi, kesik, b'', imza, boy)):
-            ad = tur+'.'+uzanti
-            dosyalar[ad] = veri
-            komutlar[ad] = komut+' /ev/veri/'+ad
+@contextmanager
+def ev_oturumu(w, programlar, dosyalar):
     usb = usb_hazirla(w, programlar, ic_acilis=True, dosyalar=dosyalar)
     cmd = uefi_komutu(w, '512M')+['-drive', f'file={usb[0].disk},if=none,id=d0,format=raw',
         '-device', 'ide-hd,drive=d0,bus=ide.0,bootindex=1', '-device', 'qemu-xhci,id=x',
@@ -149,6 +143,19 @@ def calistir(w):
         s.bekle(sure=120)
         m = Bellek(w, q)
         assert b'\n/ev\n' in s.komut('pwd')
+        yield s, m
+
+
+def calistir(w):
+    programlar = {ad+'.elf': (w/(ad+'.elf')).read_bytes() for ad in ('goster', 'tablo')}
+    dosyalar = {}
+    komutlar = {}
+    for uzanti, komut, iyi, kesik, imza, boy in ornekler():
+        for tur, veri in zip(('iyi', 'kesik', 'bos', 'imza', 'boy'), (iyi, kesik, b'', imza, boy)):
+            ad = tur+'.'+uzanti
+            dosyalar[ad] = veri
+            komutlar[ad] = komut+' /ev/veri/'+ad
+    with ev_oturumu(w, programlar, dosyalar) as (s, m):
         tablo = beklentiler()
         # Sağlam WAV çözüldükten sonra aygıtsız konuğun donanım hatası beklenir.
         saglam = {'wav': 'HATA AC97 bulunamadi\n', 'csv': 'a | b\n1 | 2\n',

@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    eğer bit_ikinin_ussu(9) != 512 { ver 1; }
+    ver 0;
+}

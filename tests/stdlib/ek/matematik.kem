@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    eğer ikili_obeb(8, 12) != 4 veya ikili_ekok(8, 12) != 24 { ver 1; }
+    ver 0;
+}

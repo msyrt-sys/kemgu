@@ -1,0 +1,36 @@
+// Python dinleyicisi tek bayt yollar. TCP birden çok baytı bölebilir.
+işlev oku(b: Baglanti) -> tam32 {
+    eşleş al(b, 1) {
+        hata(h) => { ver 4; }
+        tamam(a) => {
+            değişken s: metin = a.veri;
+            kapat(a.b);
+            imha(a);
+            eğer metin_esit(s, "Y") { ver 0; }
+        }
+    }
+    ver 5;
+}
+işlev ilet(b: Baglanti) -> tam32 {
+    eşleş gonder(b, "X") {
+        hata(h) => { ver 3; }
+        tamam(c) => { ver oku(c); }
+    }
+    ver 6;
+}
+işlev ayarla(b: Baglanti) -> tam32 {
+    eşleş zaman_asimi_ayarla(b, 5000) {
+        hata(h) => { ver 2; }
+        tamam(c) => { ver ilet(c); }
+    }
+    ver 7;
+}
+işlev main() -> tam32 {
+    // Yalnız geçici yerel dinleyiciye bağlanma yetkisi.
+    değişken y: yetki<Soket> = yetki_olustur(2, 3);
+    eşleş baglan(y, "127.0.0.1", PORT90) {
+        hata(h) => { ver 1; }
+        tamam(c) => { ver ayarla(c); }
+    }
+    ver 8;
+}

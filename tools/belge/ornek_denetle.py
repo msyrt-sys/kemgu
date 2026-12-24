@@ -1,4 +1,4 @@
-"""Markdown örneklerini iki derleyiciyle denetle. Depo kökünden çağrılır."""
+"""Markdown örneklerini KEMGU ile denetle. Depo kökünden çağrılır."""
 import argparse
 from dataclasses import dataclass
 from pathlib import Path
@@ -70,12 +70,27 @@ def calistir(komut, **ek):
                           stdout=subprocess.PIPE, **ek)
 
 
+def kaynaklari_yaz(kod, dizin):
+    """Çok dosyalı örnekte ilk dosya giriş, kalanı kardeş modüllerdir."""
+    parcalar = re.split(r"^// dosya: (.+)$", kod, flags=re.M)
+    if len(parcalar) == 1:
+        parcalar = ["", "ornek.kem", kod]
+    if parcalar[0].strip():
+        raise ValueError("Dosya başlığı ilk satırda olmalı")
+    adlar = set()
+    for ad, metin in zip(parcalar[1::2], parcalar[2::2]):
+        if not re.fullmatch(r"[a-z][a-z0-9_]*\.kem", ad) or ad in adlar or not metin.strip():
+            raise ValueError(f"Geçersiz dosya başlığı {ad}")
+        adlar.add(ad)
+        (dizin / ad).write_text(metin.lstrip("\n"), encoding="utf-8")
+    return dizin / parcalar[1]
+
+
 def dene(o, ad, dizin):
     derleyici = shutil.which(f"build/{ad}")
     if not derleyici:
         raise ValueError(f"build/{ad} bulunamadı")
-    kaynak = dizin / "ornek.kem"
-    kaynak.write_text(o.kaynak, encoding="utf-8")
+    kaynak = kaynaklari_yaz(o.kaynak, dizin)
     kontrol = calistir([derleyici, "--check", kaynak], stderr=subprocess.STDOUT)
     metin = kontrol.stdout
     if o.tur == "ret":
