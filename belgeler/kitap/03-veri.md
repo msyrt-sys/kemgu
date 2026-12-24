@@ -1,8 +1,13 @@
 # Veriyi modelleme
 
-Bir `yapı` alanları bir araya getirir. `çeşit` olası durumlardan
-birini seçer. Ölçüm varsa `Oku` içinde taşınır. Bağlantı kesilirse
-`Kesik` için bir sayı uydurmaya gerek kalmaz.
+[Önceki derste](02-akis.md) elimizde hep ölçüm vardı. Peki sensör
+bağlantısı kesilirse ne yazdıracağız? Sıfır geçerli bir sıcaklık
+olabilir. Eksik ölçümü ayrı bir durumla gösterelim.
+
+## Bir ölçümü ve bir kesintiyi göster
+
+[İlk dersteki](01-baslangic.md) gibi programı kaydet ve çalıştır.
+İki `goster` çağrısının çıktısını karşılaştır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -27,9 +32,14 @@ mutfak
 bağlantı yok
 ```
 
-## Metin ve dizi
+İlk çağrı oda adını ve sıcaklığı ayrı satırlara yazdı. İkinci çağrı
+yalnız bağlantı durumunu bildirdi. `yapı` ad ve sıcaklığı bir araya
+getirir. `çeşit` iki seçenek sunar. `Oku` bir ölçüm taşır, `Kesik`
+taşımaz. `eşleş` hangi alanlara erişebileceğini belirler.
 
-Dizgide kaçış yoktur (D-400). `\n` iki karakterdir. Satır sonu
+## Bir harf kaç bayt?
+
+Dizgide kaçış yoktur. `\n` iki karakterdir. Satır sonu
 üretmek için `kod_metin(10)` kullan. `metin_uzunluk` UTF-8 baytlarını
 sayar. `ç` tek harftir ama iki bayt tutar.
 
@@ -48,10 +58,8 @@ a\nb
 
 ## Yokluk ve hata
 
-Null yoktur. `seçimlik<T>` ya `değer` ya `hiç` taşır. İlk öğenin
-bulunmaması bazen olağandır. Nedenini bildirmek istediğinde
-`sonuç<T, H>` kullan. Exception yoktur. Çağıran `tamam` ve `hata`
-dallarını kendisi açar.
+Boş bir diziden ilk ölçümü iste. Ardından diziye 18 ekle ve yeniden
+oku. Hangi çağrı hata metnini yazdırır?
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -83,6 +91,13 @@ işlev main() -> tam32 {
 ölçüm yok
 18
 ```
+
+İlk okumada dizi boştur. `ilk` işlevi `hiç` verir. `oku` bunu
+bir açıklamayla birlikte `hata` dalına taşır. İkinci okumada
+`değer(18)` gelir ve çağıran `tamam` dalında sayıyı yazdırır.
+
+Yalnız varlığı bilmek için `seçimlik<T>`, yokluğun nedenini de
+taşımak için `sonuç<T, H>` kullan. Burada `T` sayı, `H` metindir.
 
 ## Alıştırma 1
 

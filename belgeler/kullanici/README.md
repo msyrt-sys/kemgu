@@ -1,5 +1,7 @@
 # KEMGU-OS ile ilk oturum
 
+[English quick start](en/README.md)
+
 [İmajları hazırla ve x86_64 konuğunu aç](../kurulum/qemu.md).
 Masaüstü kapanıp `cikis=0]` ve `KABUK_HAZIR` göründükten sonra burada
 devam et. Aşağıdaki blokları **aynı oturumda, sırayla** dene. Yalnız

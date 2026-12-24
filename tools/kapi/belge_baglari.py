@@ -170,7 +170,20 @@ def sorunlar(p, hedefler, tarih):
                     yield no, "dosya", ad
 
 
+def ceviri():
+    # İngilizce derleme satırları ve kaynak da temiz kopyada koşan örnekle aynı kalmalı.
+    beni = Path("README.md").read_text(encoding="utf-8")
+    for ad, turler in (("install", ("bash",)), ("tour", ("kemgu", "cikti"))):
+        belge = Path(f"belgeler/kullanici/en/{ad}.md").read_text(encoding="utf-8")
+        for tur in turler:
+            blok = re.compile(rf"^```{tur}\n(.*?)^```$", re.M | re.S)
+            ornek, = blok.findall(beni)
+            if blok.findall(belge) != [ornek]:
+                raise ValueError(f"İngilizce {ad} örneği README ile farklı: {tur}")
+
+
 def denetle():
+    ceviri()
     hedefler = [tarifleri_oku(KOK, f) for f in ("Makefile", "tests/drivers/Makefile.drivers")]
     satirlar = []
     for liste in sorted(Path("docs/drivers").glob("codex[0-9]*_belgeler.tsv")):
