@@ -13,8 +13,8 @@ lint:
 	@git diff --cached --check
 	@python3 tools/codex/dalga27_kilavuz.py
 	@python3 -B tools/codex/dalga42_envanter.py
-	@python3 -B tools/codex/dalga43_envanter.py
-	@python3 -B tools/codex/dalga44_envanter.py
+	@python3 -B tools/kapi/surucu_envanteri.py 43
+	@python3 -B tools/kapi/surucu_envanteri.py 44
 	@python3 tools/codex/dalga31_envanter.py 33
 	@python3 tools/codex/dalga31_envanter.py 34
 	@python3 tools/codex/dalga31_envanter.py 35

@@ -136,7 +136,9 @@ Yeni sürümde `dalga45-secim` 30,12 sn geçti. `dalga42-saglamlik`
   Tam takım teslim öncesine ertelendi. Bölümün bağımsız kapıları ayrıca
   çalıştırıldı. Son uzun tekrarın bitişine kadar kod değişmedi.
 
-## B · Takıma alma
+## B · İlk takım deneyi
+
+Teslimdeki dağılım ve B4 hesabı E bölümündedir.
 
 - 417 yeşil addan 22'si köprüyle aynı 48 dosyayı aynı betikle çalıştırıyor.
   Köprü bu hedeflerin sonucunu kullanıyor. Tekil hedeflerde ve köprüde
@@ -182,7 +184,7 @@ Yeni sürümde `dalga45-secim` 30,12 sn geçti. `dalga42-saglamlik`
 - 30 dakikalık sağlamlıkta 6.188 giriş boyunca iki uçtaki bellek
   kayıtları aynı. Son değişikliklerden sonra `make test_secili TABAN=3061f477`,
   10 açık hedef, 157,96 sn, rc 0. A'daki gibi tam takım isteği teslim
-  öncesine ayrıldı. Uzun şemsiyenin toplu sonucu da bu takıma ait olacak.
+  öncesine ayrıldı. Uzun şemsiye teslimde bağımsız takıma taşındı.
 
 ## C · Yük altında kararlılık
 
@@ -322,3 +324,141 @@ satırı yakalandı. Olumlu deneyden hiçbir hata satırı silinmedi.
 - [60 dakikalık eğri](codex84_uzun_oturum.md) son ELF ile 1.309
   tam tur, 3.600,648 sn ve rc 0. Ham adresli önceki deneyin 1.100.
   turundaki Görüntüleyici hatası ayrı kaydedildi.
+
+## E · Teslimdeki takım ayrımı
+
+B bölümündeki sayılar ilk birleşik deneye aittir. Teslimdeki dağılım
+aşağıdadır. Etam koşumu durdurulduktan sonra tam takım ve seçici
+çalıştırılmadı. `git fetch origin` ve `git merge origin/main` ile #535
+(`6c3583d0`) alındı. `make uretilenler_yenile` ile üretilen haritalar
+yenilendi. Seçici ve yerel/uzak iş dağıtımı yalnız tam takıma bakar.
+
+| Hedef | Kapı | Dalga adı | Kapsam |
+|---|---:|---:|---|
+| `test_tumu` | 272 | 0 | Ana dalla aynı küme |
+| `test_surucu_genis` | 437 | 280 | Temel, masa, uygulama |
+| `test_dayaniklilik` | 9 | 8 | Yalnız uzun şemsiye |
+| [Gerekçeli dışarıda](../../test/olcum/kapi_disarida.tsv) | 103 | 11 | 84 eski OS örneği dahil |
+
+Beş ortak önkoşul iki satırda da sayılıyor. Toplam 816 ayrı ad var.
+Önceden yalnız `.PHONY` üzerinden taranan kök örnekleri de artık tek tek
+kayıtlı. 43 ve 44'ün envanterleri görevin ilk Git nesnesini ve izinli
+yollarını, ardından kendi ekran ve mutasyon kayıtlarını denetler.
+Bu iki envanter ile 43'ün ortak kapısı geniş takıma girdi.
+
+- `make -k -j10 test_surucu_genis` sonunda `build/surucu_genis.tsv`,
+  `make -k -j10 test_dayaniklilik` sonunda `build/dayaniklilik.tsv`
+  yazar. İki çağrı da kendi geçici zaman dosyasını kullanır, iş havuzunu
+  alt make'lere devreder ve ortak takım kilidi istemez. Saatlik deneyler
+  yalnız ikinci çağrıdadır. Bu teslimde iki takım topluca koşulmadı.
+- Çok satırlı tarifte ilk hata, ilk başlangıçtan son bitişe süre ve
+  paylaşılmış önkoşullardan hesaplanan kapılar raporlanır. Çalışmayan
+  kapı rc 2 alır. Hata halinde tablo yine yayımlanır. Küçük yapımda
+  gerçek iki kök tarifle `-k -j2` sınandı. Masa rc 7 iken uygulama rc 0,
+  genel sonuç rc 2. Dayanıklılık çağrısında yalnız iki ilgili satır, rc 0.
+- Geçici sürücü mk'sinde bağımsız `dalga999-kopuk` ve `.PHONY` bildirimi
+  olmayan `calistir_kopuk84` birlikte eklendi. `make calistir_kapi_kayit`
+  ikisini adıyla reddetti (rc 2). Dosya kaldırılınca rc 0.
+- `calistir_kapi_butcesi` rc 0, 58 koşucu testinde bir koşullu atlama.
+  Yerel ve bölünmüş takım kapsamlarının eşitliği ve şemsiye yasağı sınandı.
+
+### B4 · Eklenen işlemci süresi
+
+Bu dalda uygulanan **kesin tavan 88,12 CPU sn**. [Dalga 83 kaydında](codex83_sure.md)
+tekleme öncesi toplam CPU ölçümü yok. 9.914,42 sn sonraki takımın
+maliyetidir. Tarihsel toplam kazancın yarısı bu veriden çıkarılamaz.
+Bu nedenle kaldırılan tek bir PXE turundan ihtiyatlı bir bütçe belirledim.
+
+- `98b05fb7` sürümünde `dalga76.py` aynı girdiyi iki derleyiciyle
+  çalıştırıyordu. Aynı özetli ikililerle kaldırılan `kos("kemgu")`
+  turunu ayrıca ölçtüm. USB ve seri karşılaştırmaları geçti.
+  GNU time 190,49 kullanıcı + 8,97 sistem = 199,46 CPU sn, yarısı 99,73.
+  Aynı işi yapan [üç yüksüz tur](codex84_yuk.tsv) 176,24, 181,06 ve
+  188,56 CPU sn tuttu. En düşük değerin yarısını kullandım.
+- `origin/main` ve bu dalın Makefile ile sürücü mk dosyalarını ayrı make
+  veritabanlarında karşılaştırdım. 224 doğrudan önkoşul, 263 sınıflı
+  kapı ve alt make çağrılarıyla erişilen 272 kapı birebir aynı.
+  **Yeni kapı toplamı 0,00 CPU sn**. 11.256,04 CPU sn tutan ilk kısa
+  koşum ve bütün uzun deneyler bu toplamın dışındadır.
+- Mevcut kapılarda ek iş de var. İki yeni rapor testi 0,14 + 0,09 =
+  0,23 CPU sn, H6'nın tüm kısa kapısı derleme dahil 26,00 + 1,96 =
+  27,96 CPU sn (46,92 sn duvar). Bunlar yeni birer kök kapı değildir.
+- Daha katı bir kontrol için değişen kâhinlerin tamamını da bütçeye
+  yazdım. H6 27,96, ARM zaman kapısı 34,24 (ortak çekirdekler hazır,
+  `make -o calistir_kem_os_arm -o build/kernel.elf calistir_arm_zaman_orani`),
+  koşucu bütçesi 4,25 (rapor testleri dahil), kayıt 0,23 ve üretilenler
+  5,06 CPU sn. Toplam **71,74 < 88,12 CPU sn**. Bu, bu beş kapının
+  maliyeti. İki tam takım arasındaki süre farkı ölçülmedi. Köprüde
+  ana daldaki aynı 319 test var.
+
+## Son tam takım
+
+`build/d84/Etam.log` kaydındaki son tam takımı Claude durdurdu.
+Yedi farklı hata var. İç hedeflerin ve şemsiyelerin üst make hatalarını
+ikinci kez saymadım. `Terminated` satırları yarıda kesilen deneylere ait.
+Bu devamda tam takım ve `test_secili` çağrılmadı. Entegrasyon Claude'da.
+
+### Tekil doğrulama ve kök nedenler
+
+ARM64 konakta her kapıyı tek hedefli make ile çalıştırdım. Makinede
+başka işler vardı. Süreler önkoşullar dahil duvar saniyesi.
+
+- **`calistir_altin_sonuc`** 113,74 sn, rc 2. Bayat tablo, C84-003.
+  #535 sonrası 2.709 satırın yalnız 2671. satırındaki kabuk kaynak
+  karması farklı. Çıkış kodu ve kip aynı. `test/altin` değiştirilmedi.
+- **`dalga65-seri`** 52,87 sn, rc 0. Etam'da CRLF dönüşümü sonrası
+  65.537 bayt yerine 65.458 geldi. Eski seri günlükte 29.576 konumundan
+  itibaren 79 bayt eksik, öncesi ve sonrası aynı. QEMU'nun Unix soketini
+  okumak için konak işi sıra beklerken seri akış kayıplı olabiliyordu.
+  UART girişi borudan, çıkışı artık doğrudan dosyaya. Aynı 65.536 bayt
+  girdi, CRLF, denetim tuşları ve FAT eşitliği korundu.
+- **`dalga43-gop`** önce 80,19 sn, sonra 60,77 sn, rc 0. Etam'da
+  duvar saati 19 saniyeye geldiğinde ekran hâlâ 1920×1080 idi.
+  Geri dönüş 1.500 konuk tikine bağlı. Önizlemede sürekli 6 MiB
+  kopyalamak yerine 80 ms aralıklarla çözünürlük ve konuk tiki birlikte
+  okunuyor. İlk dönüş 1.530 tik. Erken veya geç dönüşü yakalayan
+  1.490–1.700 tik aralığı değişmedi. İki yük işçisiyle aynı çekirdekte
+  19,067 sn ve 1.519 tikte hâlâ 1920×1080 gözlendi. 19,490 sn ve
+  1.551 tikte 1280×800 geri geldi. Beş kip ve kalıcılık geçti.
+- **`calistir_arm_zaman_orani`** önce 80,54 sn, KVM 99,52 Hz. Etam'da
+  50 kesme 1,33979 sn (37,32 Hz). KVM'de vCPU sıra beklerken CNTVCT
+  ilerliyor, TVAL ise ancak kesme işlendiğinde yeniden kuruluyor.
+  Konuktaki uzun yoklama aralığının vade aşımını Linux schedstat
+  kuyruk süresiyle sınırladım. TCG'de düzeltme yok. Son koşum 144,64 sn,
+  rc 0. KVM 98,55 → 99,97 Hz, TCG 99,87 ve 99,88 Hz. Aynı çekirdekte
+  iki ve beş yük işçisiyle 10/10 ve 10/10. Ham 63,47 Hz örneği 100 Hz.
+  Tek kanıtlı iki 50 Hz mutasyonu reddedildi. 75–125 Hz ve bağımsız
+  50 QMP kesmesi denetimleri duruyor.
+- **`dalga56-oz`** Etam'da ikinci kaynakta 157,5 vCPU sn boyunca seri
+  çıktı yoktu. İlk tekil deney 670,56 sn, rc 2. Konuk heap'i 5.163.520
+  baytta durduğu halde hesap sürüyordu. Bu yüzden heap izlemeyi
+  kaldırdım. İlk gerçek kaynak 32,71 yerine 60,41 vCPU sn sürdü.
+  Son koşumda 1,847 hız katsayısıyla ikinci kaynak 208,91 → 113,12
+  vCPU sn. Aynı 1,5 sn/KiB ve sabit duvar tavanı, tahsis reddi, küçük
+  işlevin 42 dönüşü, 64 KiB ve 131.073 bayt denetimleriyle 353,31 sn,
+  rc 0. Girdiler tekrarlanmadı.
+- **`dalga39-psk-qemu`** önce 94,10 sn, sonra 157,60 sn, rc 0.
+  ARM KVM'de TLS öncesinde TX tamamlanması gecikiyordu. Tanı imajı,
+  paket izi ve 30 + 30 açılış [C84-004 bulgusunda](codex84_bulgular.md).
+  KVM PSK deneyinde ağ ve vCPU iş parçacıkları aynı konak çekirdeğini
+  paylaşır. Bilet kaydını kaldıran `--psk-sabotaj` deneyi beklenen
+  `[False, True]` yerine `[False, False]` ile reddedildi.
+- **`dalga41-uzun`** 2.489,56 sn, rc 0. Etam yalnız 1.927. komutta
+  beklenen yankının eksik olduğunu kaydetti. Yanıt saklanmadığı için
+  bu tek olayın nedeni kesinleştirilemedi. 65 ile aynı Unix soketi
+  yolunu kaldırdım. Yeni kâhin bir istemden sonraki baytları saklıyor
+  ve yanlış yanıtta son 500 baytı bildiriyor. Tek açılışta 10.000
+  yankı, 200 SSH oturumu, 500 HTTPS isteği ve 16 × 64 MiB NVMe okuması
+  tamamlandı. Bütün örneklerde 40.888 boş çerçeve ve sıfır süreç var.
+  `kem_bump` farkı başta 2.033.696 bayt, 500–10.000. komut arasında
+  2.558.368, SSH sonunda 2.623.952, HTTPS sonunda 2.755.120, okuma
+  sonunda 3.476.544 bayt. Bu sayaç canlı tahsis sayısını ölçmez.
+
+### Teslim denetimi
+
+`make -f Makefile -f tests/drivers/Makefile.drivers -k -j4 --output-sync=target calistir_kapi_kayit calistir_uretilenler calistir_chatgpt_kopru lint`
+rc 0. Kayıt 816 farklı kapı, 60 üretilen dosya güncel, köprü 319/319,
+envanter 125 kapsam yolu. Birleşim sonrası sınanan sürücü kaynaklarında
+yeni T014 veya T048 hatası çıkmadı. `git diff --check origin/main`
+temiz. Etam'daki yedi tekil kapının altısı geçti. Açık kalan C84-003
+için yetkili bakımcının donuk kaynak özetini gözden geçirmesi gerekiyor.

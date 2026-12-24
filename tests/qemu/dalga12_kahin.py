@@ -65,7 +65,7 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
          acilis="usb", ram="256M", xhci=True, sata_takili=True, nvme_takili=True, nvme_ns=True, klavye_izi=False, i8042=True, pci_topolojisi="duz", disk_hatasi=None, hub_derinligi=0, debug_cikis=True, yalniz_firmware_diski=False, ag_aygitlari=(), smp=None,
          usb_denetleyici="qemu-xhci", usb_depo_kok=False, yeniden_ac=False, makine_turu=None,
          seri_var=True, gop_coz=None, firmware_yaninda_disk=False, rtc_baslangic=RTC,
-         cpu_modeli=None, vars_kopyasi=None, boot_indeksi=True, kapaninca_dur=False, seri_baglanti=False, qemu_ek=(), baslatma=None):
+         cpu_modeli=None, vars_kopyasi=None, boot_indeksi=True, kapaninca_dur=False, seri_baglanti=False, qemu_ek=(), baslatma=None, seri_stdio=False):
     path = w/'dalga12.sock'
     path.unlink(missing_ok=True)
     ser = w/'dalga12.seri'
@@ -90,7 +90,9 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
            '-drive',f'if=pflash,format=raw,file={vars_kopyasi}',
            '-qmp',f'unix:{path},server=on,wait=off',
            '-rtc',f'base={rtc_baslangic.isoformat()},clock=vm']
-    if seri_baglanti:
+    if seri_stdio:
+        cmd.extend(['-monitor', 'none', '-serial', 'stdio'])
+    elif seri_baglanti:
         cmd.extend(['-chardev',f'socket,id=uart,path={seri_yolu},server=on,wait=off,logfile={ser}',
                     '-serial','chardev:uart'])
     else:
@@ -178,7 +180,12 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
     with (w/'dalga12-qemu.log').open('w') as err:
         if baslatma is not None:
             baslatma()
-        proc = subprocess.Popen(cmd,stdout=err,stderr=err)
+        if seri_stdio:
+            # QEMU, tüketicisi sıra bekleyen dolu Unix soketinde bayt düşürebilir.
+            with ser.open('wb') as cikti:
+                proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=cikti, stderr=err)
+        else:
+            proc = subprocess.Popen(cmd,stdout=err,stderr=err)
         try:
             with qmp_baglan(path,proc,sure=15) as sock:
                 with sock.makefile('wb', buffering=0) as f, sock.makefile('rb') as reader:
@@ -195,6 +202,8 @@ def boot(w, usb, nvme, sata, usb2=None, *, klavye="usb", fare="ps2",
             if proc.poll() is None:
                 proc.kill()
             proc.wait()
+            if seri_stdio:
+                proc.stdin.close()
 
 
 def sha(path):

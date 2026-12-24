@@ -32,6 +32,7 @@ test-drivers: dalga44-e1000e dalga44-igb
 # İki model aynı codegen.ll dosyasını kullanır. Önce ortak derlemeyi bitir.
 ifdef X86_KAHIN_ON
 dalga44-intel-onkosul: $(X86_KAHIN_ON)
+	@test -x build/codegen$(EXE)
 else
 dalga44-intel-onkosul:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $@
@@ -128,7 +129,7 @@ _dalga44-cift-disk: $(X86_KAHIN_ON)
 test-drivers: dalga44-envanter
 
 dalga44-envanter:
-	@python3 -B tools/codex/dalga44_envanter.py
+	@python3 -B tools/kapi/surucu_envanteri.py 44
 
 .PHONY: dalga44-psci _dalga44-psci
 test-drivers: dalga44-psci

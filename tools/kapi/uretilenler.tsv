@@ -60,5 +60,5 @@ tests/drivers/bulanik/veri/fikstur.kem	python3 tools/codex/e2.py	tools/codex/yar
 # Tavan artışı otomatik kabul edilmez.
 tools/kapi/guvensiz.tsv	python3 tools/kapi/guvensiz.py --yaz	test/kullanici/**/*.kem test/kullanici/**/*.kem.in
 tools/kapi/surucu_kapilari.tsv	python3 tools/kapi/kapi_haritasi.py --yaz	Makefile test/kapi_haritasi.d/*.tsv tools/kapi/make_tarifleri.py test/cekirdek_modulleri.py **/*.kem tests/**/*.py test/*.sh
-belgeler/KAPI_YUZEY_HARITASI.md	python3 tools/kapi/yuzey_haritasi.py --yaz	Makefile tools/kapi/kapi_haritasi.py tools/kapi/make_tarifleri.py test/cekirdek_modulleri.py **/*.kem tests/**/*.py test/*.sh
+belgeler/KAPI_YUZEY_HARITASI.md	python3 tools/kapi/yuzey_haritasi.py --yaz	Makefile tests/drivers/Makefile.drivers tests/drivers/mk/*.mk tools/kapi/kayit_denetimi.py test/olcum/kapi_disarida.tsv tools/kapi/kapi_haritasi.py tools/kapi/make_tarifleri.py test/cekirdek_modulleri.py **/*.kem tests/**/*.py test/*.sh
 belgeler/kitap/tani-dizini.md	python3 tools/belge/tani_dizini.py	selfhost/codegen.kem tools/belge/tani_nedenleri.tsv belgeler/kitap/[0-9]*.md
