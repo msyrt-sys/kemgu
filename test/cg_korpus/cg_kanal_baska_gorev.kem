@@ -1,0 +1,17 @@
+// Kanal ancak onu kullanan görevler birleştirilmişse serbest bırakılır; başka görevin birleştirmesi sayılmaz (çalışan görev ölü kanaldan okuyordu).
+işlev bekle() -> tam64 { değişken i: tam64 = 0; değişken s: tam64 = 0; iken i < 60000000 { s = s + i % 7; i = i + 1; } ver s; }
+işlev al(k: kanal<tam64>) -> tam64 { eğer bekle() == 5 { ver 1; } ver kanal_al(k); }
+işlev bos() -> tam64 { ver 0; }
+işlev f(eski: görev<tam64>) -> görev<tam64> {
+    değişken k: kanal<tam64> = kanal_oluştur(1);
+    eşleş görev_başlat(|| al(k)) {
+        tamam(g) => { görev_birleştir(eski); kanal_gönder(k, 8589934592); ver g; }
+        hata(e) => { ver eski; }
+    }
+}
+işlev main() -> tam32 {
+    eşleş görev_başlat(|| bos()) {
+        tamam(g0) => { değişken g = f(g0); eğer görev_birleştir(g) != 8589934592 { ver 1; } ver 42; }
+        hata(e) => { ver 2; }
+    }
+}

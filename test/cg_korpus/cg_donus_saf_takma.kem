@@ -1,0 +1,41 @@
+// Parametrenin takma adıyla (`için`, desen, alan, indis, dizi_yaz/dizi_ekle) büyütülen dizi çağıranın yerel bölgesine taşınmaz (serbest bellekten okunuyordu).
+yapı S { d: Dizi<tam64>; }
+işlev b1(a: Dizi<tam64>) -> tam32 { için t: [a] { değişken i: tam64 = 0; iken i < 100 { dizi_ekle(t, i + 8589934592); i = i + 1; } } ver 1; }
+işlev f1(z: Dizi<tam64>) -> tam32 { ver b1(z); }
+işlev b2(a: Dizi<tam64>) -> tam32 { değişken s: seçimlik<Dizi<tam64>> = değer(a); eşleş s { değer(t) => { değişken i: tam64 = 0; iken i < 100 { dizi_ekle(t, i + 8589934592); i = i + 1; } } hiç => { } } ver 1; }
+işlev f2(z: Dizi<tam64>) -> tam32 { ver b2(z); }
+işlev b3(a: Dizi<tam64>) -> tam32 { değişken s: sonuç<Dizi<tam64>, metin> = tamam(a); değişken t: Dizi<tam64> = [1]; eşleş s { tamam(q) => { t = q; } hata(e) => { } } değişken i: tam64 = 0; iken i < 100 { dizi_ekle(t, i + 8589934592); i = i + 1; } ver 1; }
+işlev f3(z: Dizi<tam64>) -> tam32 { ver b3(z); }
+işlev b4(a: Dizi<tam64>) -> tam32 { değişken c: Dizi<Dizi<tam64>> = [[1]]; c[0] = a; değişken t = c[0]; değişken i: tam64 = 0; iken i < 100 { dizi_ekle(t, i + 8589934592); i = i + 1; } ver 1; }
+işlev f4(z: Dizi<tam64>) -> tam32 { ver b4(z); }
+işlev b5(a: Dizi<tam64>) -> tam32 { değişken c: Dizi<Dizi<tam64>> = [[1]]; dizi_yaz(c, 0, a); değişken t = c[0]; değişken i: tam64 = 0; iken i < 100 { dizi_ekle(t, i + 8589934592); i = i + 1; } ver 1; }
+işlev f5(z: Dizi<tam64>) -> tam32 { ver b5(z); }
+işlev b6(a: Dizi<tam64>) -> tam32 { değişken c: Dizi<Dizi<tam64>> = []; dizi_ekle(c, a); değişken t = c[0]; değişken i: tam64 = 0; iken i < 100 { dizi_ekle(t, i + 8589934592); i = i + 1; } ver 1; }
+işlev f6(z: Dizi<tam64>) -> tam32 { ver b6(z); }
+işlev b7(a: Dizi<tam64>) -> tam32 { değişken c = S { d: [] }; c.d = a; değişken t = c.d; değişken i: tam64 = 0; iken i < 100 { dizi_ekle(t, i + 8589934592); i = i + 1; } ver 1; }
+işlev f7(z: Dizi<tam64>) -> tam32 { ver b7(z); }
+// Diziyi başka iş parçacığının bölgesinde kurar ve o bölgeyi `b`ye yazılana dek açık tutar.
+işlev uret(k: kanal<Dizi<tam64>>, b: kanal<tam32>) -> tam32 { değişken a: Dizi<tam64> = [42]; kanal_gönder(k, a); ver kanal_al(b); }
+işlev dis(k: kanal<Dizi<tam64>>, b: kanal<tam32>) -> tam32 { eşleş görev_başlat(|| uret(k, b)) { tamam(g) => { ver görev_birleştir(g); } hata(e) => { ver 1; } } }
+işlev ez() -> tam64 { değişken t: Dizi<tam64> = []; değişken i = 0; iken i < 100 { dizi_ekle(t, 7); i = i + 1; } ver t[1]; }
+işlev dene(f: işlev(Dizi<tam64>) -> tam32) -> tam32 {
+    değişken k: kanal<Dizi<tam64>> = kanal_oluştur(1); değişken b: kanal<tam32> = kanal_oluştur(1);
+    eşleş görev_başlat(|| dis(k, b)) {
+        tamam(g) => {
+            değişken z = kanal_al(k); f(z); ez(); değişken r = 1;
+            eğer dizi_boyut(z) == 101 { eğer (z[100] == 8589934691) ve (z[1] == 8589934592) ve (z[0] == 42) { r = 0; } }
+            kanal_gönder(b, 0); görev_birleştir(g); ver r;
+        }
+        hata(e) => { ver 1; }
+    }
+}
+işlev main() -> tam32 {
+    eğer dene(f1) != 0 { ver 1; }
+    eğer dene(f2) != 0 { ver 2; }
+    eğer dene(f3) != 0 { ver 3; }
+    eğer dene(f4) != 0 { ver 4; }
+    eğer dene(f5) != 0 { ver 5; }
+    eğer dene(f6) != 0 { ver 6; }
+    eğer dene(f7) != 0 { ver 7; }
+    ver 42;
+}

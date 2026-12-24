@@ -1,0 +1,10 @@
+// Kanal bildirildiği yuvadan serbest bırakılır; iç blokta, `için`de ya da desende aynı adlı bağlama kanal sanılmaz (SEGV). İç `k`ler bilerek okunmaz.
+işlev blok() -> tam32 { değişken k: kanal<tam32> = kanal_oluştur(1); eğer 1 == 1 { değişken k: tam64 = 8589934592; ver 1; } ver 0; }
+işlev dongu(z: Dizi<tam32>) -> tam32 { değişken k: kanal<tam32> = kanal_oluştur(1); kanal_gönder(k, 2); değişken t = kanal_al(k); için k: z { ver 1; } ver t; }
+işlev desen(o: seçimlik<tam32>) -> tam32 { değişken k: kanal<tam32> = kanal_oluştur(1); kanal_gönder(k, 2); değişken t = kanal_al(k); eşleş o { değer(k) => { ver 1; } hiç => { } } ver t; }
+işlev ic_kanal() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1); kanal_gönder(k, 1);
+    eğer 1 == 1 { değişken k: kanal<tam32> = kanal_oluştur(1); kanal_gönder(k, 35); ver kanal_al(k); }
+    ver kanal_al(k);
+}
+işlev main() -> tam32 { ver blok() + dongu([5]) + dongu([]) + desen(değer(7)) + desen(hiç) + ic_kanal(); }
