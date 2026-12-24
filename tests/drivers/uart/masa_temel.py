@@ -40,7 +40,7 @@ def resim_denetle(veri, mimari):
     dogrula('resim.png', alan(veri, x, y, gen, yuk), beklenen)
 
 
-def temel(s, oku, ilk):
+def temel(s, oku, ilk, kapanis):
     assert oku().startswith(ilk)
     tus(s, 30, harf=97)
     satir = kare([ILK], 1, (0, 0), {1: ['> a']}, gen=1024, yuk=744, denetimler=True, duvar=True)
@@ -58,9 +58,10 @@ def temel(s, oku, ilk):
         yazi_denetle(v, 88, 76, ad, ODAK)
         return v
 
-    def kapat():
+    def kapat(ad):
         tus(s, 62, 4)
         assert oku().startswith(ilk)
+        kapanis(ad)
 
     v = ac(1, 'Dosyalar')
     yazi_denetle(v, 88, 100, 'Diskler', CUBUK_ARKA)
@@ -77,7 +78,8 @@ def temel(s, oku, ilk):
     resim_denetle(v, 'x86_64')
     print('Görüntüleyici PNG OK')
     tus(s, 62, 4)
-    kapat()
+    kapanis('Görüntüleyici')
+    kapat('Dosyalar')
     ac(1, 'Düzenle')
     tus(s, 30, harf=97)
     tus(s, 48, harf=98)
@@ -89,6 +91,7 @@ def temel(s, oku, ilk):
     yazi_denetle(oku(), 88, 212, 'Kaydetmeden kapat? E/H', CUBUK_ARKA)
     tus(s, 18, harf=101)
     assert oku().startswith(ilk)
+    kapanis('Düzenle')
     v = ac(2, 'Ayarlar')
     yazi_denetle(v, 88, 100, 'Yazı 1x  F2')
     tus(s, 60)
@@ -96,7 +99,7 @@ def temel(s, oku, ilk):
     tus(s, 60)
     yazi_denetle(oku(), 88, 100, 'Yazı 1x  F2')
     print('Ayarlar OK')
-    kapat()
+    kapat('Ayarlar')
     v = ac(2, 'Görev yöneticisi')
     yazi_denetle(v, 88, 132, 'PID   Durum Dilim  Surec')
     yazi_denetle(v, 240, 148, 'MASAUSTU.ELF')
@@ -105,7 +108,7 @@ def temel(s, oku, ilk):
     tus(s, 60)
     yazi_denetle(oku(), 360, 292, 'Bellek %  60 sn')
     print('Görev yöneticisi OK')
-    kapat()
+    kapat('Görev')
 
     # İlk terminal oturum tanığıdır. Menüde iki adım daha ile başa dön.
     tus(s, 59, 4)
@@ -114,4 +117,4 @@ def temel(s, oku, ilk):
     tus(s, 28)
     tus(s, 30, harf=97)
     yazi_denetle(oku(), 88, 100, '> a')
-    kapat()
+    kapat('Terminal')

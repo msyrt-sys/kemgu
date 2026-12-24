@@ -47,3 +47,36 @@ bir MAKE sarmalayıcısı seçilen işleri tek tek çalıştırır ve yasak tak�
 - `make test_secili TABAN=4f6fc11b` 12 hedefe genişledi. Ortak sürücü
   takımını da seçtiği için yerel sınırda kesildi. İlgili kapılar yukarıda
   tek tek koşuldu. Kayıt denetimi 288 kök kapı, imza taraması sıfır.
+
+## C · H4
+
+Kök kapı `KEMGU_ELF_ONBELLEK=1 make -j1 calistir_x86_masaustu_temel`.
+Uzun koşu aynı komutta `H4_N=3` ile elle başlar. Her iki koşuda da aynı x86_64
+TCG konuğunda altı uygulama açılır, içerik PSF ve PNG pikselleriyle doğrulanır.
+Görüntüleyici kapanınca Dosyalar hâlâ açık, diğerlerinde ana penceredeyiz.
+Masaüstü kapanınca fiziksel sayfa haritası başlangıca bire bir dönmeli.
+Kabuk her ELF için bir ısınma turu yapar. İlk kullanımda 32 baytlık tek seferlik
+kalıcı artış görüldü. Sonra her çağrıda çıktı ve başarılı süreç çıkışı aranır.
+
+H4 sütun sırası uygulama, tur, çekirdekte canlı bayt, geçici blokların toplam
+boyu, kalıcı bölgenin kullanılan baytı, boş sayfa, açık FD, kullanıcı yığını ve
+geçici bloklar hariç canlı çekirdek baytı. QMP durduğunda boş listeyi ve
+kabuk_tur_bolge zincirini dolaşır, tahsis başlığını da sayar. Geçici alan
+1 MiB altında kalmalı. Kabuk 512 KiB eşiğinden sonra onu sıfırlar.
+N ve 4N farkı net, kalıcı, kullanıcı, boş sayfa ve FD için tam sıfır olmalı.
+Sayfalar hem bitmap hem konuk sayacından okunur. Tüm tur sonlarında önceki
+H6 yığın üst sınırı ve piksel denetimleri de sürer.
+
+- Kısa 69 sn. İlk turda kullanıcı penceresi tahsisleri farklı olduğundan H4
+  karşılaştırması bir masaüstü ısınmasından sonra. Terminal'in iki gerçek
+  kaydında altı alanı ayrı ayrı 1 artırma sabotajı 6/6 kırmızı.
+- İlk uzun koşu 158 sn. 3 ve 12 tur karşılaştırıldı. 90.516 boş sayfa,
+  kapanınca 94.110. FD 0. Geçici bloklar 524.672 bayttan 65.584'e indi.
+  Net çekirdek masaüstünde 7.834.400, kabukta 7.801.600 bayt.
+- Kısa kabuk echo, hesapla, kedi ve saat. Uzunda ayrıca hesap, tablo, degistir,
+  alanla, wc, say, head, tail, grep, sort, uniq, bul ve kes. Bu liste bütün
+  ELF'leri kapsamaz. Özellikle ağ istemcileri, etkileşimli oyunlar ve test
+  yükleri için uygulama başına uzun ömür kanıtı yok.
+- `make test_secili TABAN=48af8c71` beş hedef seçti. PXE kâhini aynı anda
+  üç QEMU açtığından alt çağrı durduruldu. Kayıt geçti. Seçici örneklerinin
+  önkoşulu üretilen iki tablonun bayat olduğunu bildirdi. Kapanışta yenilenecek.
