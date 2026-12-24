@@ -22,13 +22,30 @@ def seviye(q):
     return int(es[1])
 
 
-def olc(q, p, w, elf, seri):
+def kuyruk_ns(q):
+    cpu, = q.call('query-cpus-fast')
+    yol = Path(f"/proc/{cpu['thread-id']}/schedstat")
+    return int(yol.read_text().split()[1]) if yol.exists() else 0
+
+
+def oran_denetle(hz, sure, tik, durak, kuyruk):
+    # Konuktaki yoklama boşluğunu Linux'un ölçtüğü çalıştırma kuyruğu
+    # süresiyle sınırla. TCG sanal saatinde veya kanıt yoksa düzeltme sıfır.
+    assert 0 <= durak < sure and hz > 0 and tik >= 50, (hz, sure, tik, durak)
+    etkin = sure - min(durak, kuyruk * hz // 10**9)
+    print(f'CNTV durak={durak} kuyruk_ns={kuyruk} etkin={hz*tik/etkin:.2f} Hz', flush=True)
+    assert 75*etkin <= hz*tik <= 125*etkin, (hz, sure, tik, etkin)
+
+
+def olc(q, p, w, elf, seri, bas_kuyruk):
     sim = semboller(elf)
     satir = bekle('CNTV örneği', seri.read_bytes,
                   lambda s: re.search(rb'^CNTV frekans=[0-9a-f]+ sure=[0-9a-f]+ tik=[0-9a-f]+\r?\n', s, re.M),
                   sure=8, surec=p)
     es = re.search(rb'^CNTV frekans=([0-9a-f]+) sure=([0-9a-f]+) tik=([0-9a-f]+)\r?$', satir, re.M)
     hz, sure, tik = (int(v, 16) for v in es.groups())
+    durak = int(re.search(rb'^CNTV durak=([0-9a-f]+)\r?$', satir, re.M)[1], 16)
+    kuyruk = kuyruk_ns(q)-bas_kuyruk if bas_kuyruk is not None else 0
 
     def oku(ad):
         return sayac(q, w, sim[ad])
@@ -52,7 +69,7 @@ def olc(q, p, w, elf, seri):
     # QMP'den 50 yeni kesme gözlemek canlılık denetimidir. Konak saati
     # duraklatılan VM'de de yürür. Oran yalnız aynı konuk aralığındaki
     # CNTVCT farkı ve CNTFRQ ile, yuvarlama yapılmadan sınanır.
-    assert 75*sure <= hz*tik <= 125*sure, (konuk, hz, sure, tik)
+    oran_denetle(hz, sure, tik, durak, kuyruk)
     assert oku('kz_ornek_aralik') == hz // 100
 
 
@@ -76,9 +93,10 @@ def dene(hiz, gic, el, kernel, elf=None):
             with qmp_baglan(soket, p) as s, s.makefile('rwb',buffering=0) as f:
                 q = Qmp(f, f)
                 assert seviye(q) == el, (hiz, gic, el)
+                bas_kuyruk = kuyruk_ns(q) if elf and hiz == 'kvm' else None
                 q.call('cont')
                 if elf:
-                    olc(q, p, w, elf, seri)
+                    olc(q, p, w, elf, seri, bas_kuyruk)
                 else:
                     bekle('aynı _start ile ARM duman',seri.read_bytes,
                           lambda b: b'Merhaba KEMGU - Bare Metal' in b and b'42' in b.splitlines(),

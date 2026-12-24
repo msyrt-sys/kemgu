@@ -363,10 +363,24 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
     acilis = {**USB_ACILIS, 'ag_aygitlari': ('-nic', 'none')}
     veri_yukle(w, veri, fikstur)
 
-    def boyut(c, gen, yuk, *, sure=15):
+    def boyut(c, gen, yuk, *, geri_bas=None):
         yol = c.w / 'gop-kip.ppm'
-        bekle(f'GOP {gen}×{yuk}', lambda: screendump(c.q.f, yol, c.q.response)[:2],
-              lambda deger: deger == (gen, yuk), sure=sure, surec=c.p)
+        # Erken dönüş de hatadır. Önizleme boyunca çözünürlüğü izlerken
+        # 6 MiB kopyalar arasında konuğa çizim fırsatı ver.
+        def ornek():
+            boy = screendump(c.q.f, yol, c.q.response)[:2]
+            tik = c.tik() - geri_bas if geri_bas is not None else 0
+            if geri_bas is not None:
+                assert tik <= 1700, (tik, boy)
+            return boy, tik
+
+        _, tik = bekle(f'GOP {gen}×{yuk}', ornek, lambda v: v[0] == (gen, yuk),
+                       sure=19 if geri_bas is not None else 15, surec=c.p,
+                       aralik=.08 if geri_bas is not None else .01,
+                       ilerleme=(lambda v: v[1]) if geri_bas is not None else None)
+        if geri_bas is not None:
+            print('GOP dönüş tik', tik, flush=True)
+            assert 1490 <= tik <= 1700, tik
         uygulama_hucre(c, 8, ((yuk - 16) // 16) * 16, ' KEMGU', arka=0x384c65)
         return yol
 
@@ -404,7 +418,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         _, onizleme = uygulama_hucre(c, 88, 228, 'Enter Onayla / Esc Geri al')
         ornek.with_suffix('.onizleme.ppm').write_bytes(onizleme.read_bytes())
         assert ayar_dosyasi(Fat(veri.read()), 'sistem.cfg') == cfg['sistem.cfg']
-        boyut(c, 1280, 800, sure=19)
+        boyut(c, 1280, 800, geri_bas=bas)
         gecen = c.tik() - bas
         assert 1490 <= gecen <= 1700, gecen
         uygulama_hucre(c, 88, 228, 'Önceki ekran kipi geri geldi')

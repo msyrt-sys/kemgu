@@ -38,11 +38,31 @@ ile yazmadan karşılaştırdım. 2.558 satırda tek fark 2520. satırdaki
 kaynak karması (`e28c4799067a…` → `aea1fadb6ab9…`). Beklenen ve
 ölçülen kip `ret`, çıkış 1. Derleyici çıktısı farkı yok. Donuk tabloyu
 güncellemek bu dalganın kapsamı dışında. İzin denetimini korudum.
+#535 ile birleşimden sonra aynı yazmasız karşılaştırma 2.709 satırda
+aynı tek farkı bu kez 2671. satırda verdi. `test/altin` değişmedi.
+
+## C84-004 · ARM VirtIO TX tamamlanması konak zamanlamasına duyarlı
+
+`dalga39-psk-qemu` tekil koşuda geçtiği halde ARM KVM ile yük altında
+20 açılıştan ikisi başarısız oldu. Bir kayıtta 49156 → 443 için SYN,
+SYN-ACK ve ACK 123 µs içinde gözlendi. Konuk TCP bağlantısı kurulamadı
+dedi. Yalnız derleme dizinindeki tanı imajında `arm_ag_gonder` içinde
+`vnet_gonder` hata dönüşüne seri işaret ekledim. 40 açılışta üç TCP ve
+bir DNS hatasının dördünde de işaret çıktı. Tek hata dönüşü TX used
+sayacı değişmeden 100.000.000 yoklamanın tükenmesi.
+
+QEMU'da ioeventfd kapalı deneme de 4/30 kez başarısız oldu. KVM vCPU
+ve QEMU G/Ç iş parçacığı aynı çekirdekte çalışırken aynı ürün imajı
+30/30, ardından çekirdeği işlem kimliğine göre seçen son kâhinle 30/30
+geçti. PSK ve sabotajı aynı zamanlamayı kullanıyor. İstek yinelemesi
+yok. Ürün tarafındaki `runtime/kem_virtio_net.kem` görev kapsamı dışında.
+Farklı zamanlamada aynı sabit yoklama sayısı hâlâ tükenebilir.
 
 ## Tarihsel ölçümler
 
-Dalga 43 ve 44 envanterleri eski izinli yol listelerine göre bu dalın
-değişikliklerini reddediyor. `dalga43-kapilari` aynı envanteri çağırıyor.
+Dalga 43 ve 44 envanterleri ilk deneyde eski yol listeleri nedeniyle
+kırmızıydı. Görev 84 için geçerli listeyle ikisi de geçti. Başka
+dallarda özgün kapsam denetimleri korunuyor.
 `dalga44-takim-kaydi` iki eski koşumun günlüklerini ve çıkış kodlarını
 bekliyor. İlk eksik girdi `build/dalga44/son1.rc`. Bu veriler olmadan
 sonuç ölçülemez. Eski takım kaydı yerine yeni sonuç koymadım.
@@ -69,8 +89,9 @@ değişmedi.
   tekrar yok.
 - Dalga 83'te eski takımın bağımsız CPU ölçümü yok
   ([süre kaydı](codex83_sure.md)). 9.914,42 CPU saniyesi yeni takımın
-  tamamına ait. Kazanç ve bunun yarısı hesaplanamıyor. H5'in bu maliyet
-  koşulu doğrulanamadı.
+  tamamına ait. Kaldırılan PXE turundan belirlenen 88,12 CPU sn
+  tavanı ve değişen kapıların maliyetleri [B4 hesabında](codex84_ilerleme.md).
+  Tam takıma yeni bir kapı eklenmedi.
 
 ## Yük deneyinde ayrılan nedenler
 

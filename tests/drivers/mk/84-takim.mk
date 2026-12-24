@@ -63,9 +63,9 @@ D84_MASA := calistir_dalga28_kilavuz calistir_dalga29_kilavuz \
 	dalga42-menu dalga42-odak dalga42-pano dalga42-saglamlik dalga42-ssh dalga42-surukle \
 	dalga42-takvim dalga42-uygulamalar dalga43-arama dalga43-arm dalga43-ayarlar dalga43-baski \
 	dalga43-bildirim dalga43-cokme dalga43-cop dalga43-etki-olcum dalga43-etkiler dalga43-galeri \
-	dalga43-gop dalga43-gorev dalga43-kilavuz dalga43-kilit dalga43-kisayol dalga43-oturum \
+	dalga43-envanter dalga43-kapilari dalga43-gop dalga43-gorev dalga43-kilavuz dalga43-kilit dalga43-kisayol dalga43-oturum \
 	dalga43-profil dalga43-tarayici dalga44-ag-bag dalga44-donanim dalga44-e1000e dalga44-ekran \
-	dalga44-guc dalga44-hda dalga44-igb dalga44-intel-onkosul dalga44-kayit dalga44-kilavuz \
+	dalga44-envanter dalga44-guc dalga44-hda dalga44-igb dalga44-intel-onkosul dalga44-kayit dalga44-kilavuz \
 	dalga44-masa-ses dalga44-pci dalga44-pcm dalga44-pil dalga44-psci dalga44-rtl8139 dalga44-usb \
 	dalga44-uyku dalga44-yeniden dalga44-zaman dalga45-arayuz dalga45-arm dalga45-bellek-kisa \
 	dalga45-bilimsel-hesap dalga45-doseme dalga45-goruntu-alma dalga45-gri-yazi dalga45-klavye \
@@ -101,26 +101,27 @@ D84_UYGULAMA := dalga55-cavs dalga55-f5 dalga55-ir dalga55-korpus dalga55-ornek 
 
 D84_KAPILAR := calistir_surucu84_uzun calistir_surucu84_temel calistir_surucu84_masa calistir_surucu84_uygulama
 .PHONY: $(D84_KAPILAR)
-test_tumu: $(D84_KAPILAR)
-kapi_sinifi_x86-qemu: $(D84_KAPILAR)
 
 # Kök önkoşul bütün ARM tüketicilerinden önce tamamlanır. Aynı dosyayı
 # farklı alt make süreçlerinin yeniden yazmasına izin verme.
 .PHONY: d84_ortam
 d84_ortam:
-	@command -v qemu-system-x86_64 >/dev/null && command -v qemu-system-aarch64 >/dev/null
+	@command -v qemu-system-x86_64 >/dev/null
 	@test -r /usr/share/OVMF/OVMF_CODE_4M.fd
 
-$(D84_KAPILAR): d84_ortam calistir_kem_os_arm $(X86_KAHIN_ON)
+$(D84_KAPILAR): d84_ortam $(X86_KAHIN_ON)
 $(D84_KAPILAR): export KEMGU_ELF_ONBELLEK := 1
 D84_ORTAK := D84_ARM_HAZIR=1 D84_BIRLIKTE=1
 # Kısa şemsiyelerdeki karma kapılar, aynı make çağrısında köprünün
 # sınadığı girdileri tekrar derlemez. Tek başlarına bütün girdileri sınarlar.
 D84_KISA := $(filter-out calistir_surucu84_uzun,$(D84_KAPILAR))
-$(D84_KISA): calistir_chatgpt_kopru calistir_uretilenler
+$(D84_KISA): d84_kopru calistir_uretilenler calistir_kem_os_arm d84_arm_ortam
+.PHONY: d84_arm_ortam
+d84_arm_ortam:
+	@command -v qemu-system-aarch64 >/dev/null
 D84_KISA_ORTAK := $(D84_ORTAK) D84_KOPRU_HAZIR=1
 calistir_surucu84_uzun:
-	+@$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $(D84_ORTAK) $(D84_UZUN)
+	+@$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers D84_BIRLIKTE=1 $(D84_UZUN)
 calistir_surucu84_temel:
 	+@$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $(D84_KISA_ORTAK) $(D84_TEMEL)
 calistir_surucu84_masa:
@@ -132,8 +133,5 @@ calistir_surucu84_uygulama:
 D84_ARM := calistir_arm_kuyruk_hazir calistir_kem_os_dtb_arm
 D84_CAPRAZ := calistir_panik_bare_metal calistir_uart_16550_bare_metal \
 	calistir_uart_pl011_bare_metal calistir_yazdir_bare_bare_metal
-test_tumu: $(D84_ARM) $(D84_CAPRAZ) calistir_bm_x86_rtc_stres
-kapi_sinifi_arm-qemu: $(D84_ARM)
-kapi_sinifi_derleyici: $(D84_CAPRAZ) calistir_dalga36_seri_birim calistir_dalga37_tasima
-kapi_sinifi_x86-qemu: calistir_bm_x86_rtc_stres $(RTC_KAPILARI)
+D84_TEMEL += $(D84_ARM) $(D84_CAPRAZ) calistir_bm_x86_rtc_stres $(RTC_KAPILARI)
 endif

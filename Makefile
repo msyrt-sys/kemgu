@@ -818,8 +818,8 @@ calistir_qemu_smoke: $(BUILD)/kernel.elf
 	fi
 
 # Duman imajı, ARM giriş kodu değiştiğinde aynı başlangıç nesnesiyle yeniden bağlanır.
-$(BUILD)/kernel.elf: boot/start_aarch64.S calistir_uart_merhaba_bare_metal
-	@test -s $@
+$(BUILD)/kernel.elf: boot/start_aarch64.S
+	@$(MAKE) calistir_uart_merhaba_bare_metal > /dev/null
 
 # === Bare-Metal ortak runtime objeleri (aarch64) — C1 ===
 # Tüm aarch64 kernel'leri paylaşır: region backing (kdl_bolge + kdl_bare_heap =
@@ -4712,10 +4712,10 @@ calistir_uart_pl011_bare_metal: $(BUILD)/kdl_uart_pl011_aarch64.o
 #     surucu_diff yalnız YAPIYI ölçer (linklemez); bu kapı DAVRANIŞI ölçer.
 CHATGPT_TESTLER := $(sort $(wildcard tests/drivers/smp/*_test.kem tests/drivers/ag/*_test.kem tests/drivers/blok/*_test.kem tests/drivers/usb/*_test.kem tests/drivers/ahci/*_test.kem tests/drivers/nvme/*_test.kem tests/drivers/acilis/*_test.kem tests/drivers/ortak/*_test.kem tests/drivers/ps2/*_test.kem \
                      tests/drivers/disk/*_test.kem tests/drivers/fs/*_test.kem tests/drivers/acpi/*_test.kem tests/drivers/pci/*_test.kem tests/drivers/bellek/*_test.kem tests/drivers/elf/*_test.kem tests/drivers/ekran/*_test.kem tests/drivers/girdi/*_test.kem tests/drivers/sim/*_test.kem tests/drivers/bulanik/*_test.kem tests/drivers/sinir/*_test.kem tests/drivers/uygulama/*_test.kem))
-calistir_chatgpt_kopru: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
+calistir_chatgpt_kopru d84_kopru: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@echo "=== ChatGPT köprüsü: dil kartı + saf-mantık sürücü testleri ==="
 	@bash otomasyon/chatgpt/dogrula.sh --kart
-	@bash otomasyon/chatgpt/dogrula.sh $(filter-out $(D84_DOSYALAR),$(CHATGPT_TESTLER))
+	@bash otomasyon/chatgpt/dogrula.sh $(filter-out $(if $(filter d84_kopru,$@),$(D84_DOSYALAR)),$(CHATGPT_TESTLER))
 	@echo "=== ChatGPT köprüsü: kart + $(words $(CHATGPT_TESTLER)) test GEÇTİ ==="
 
 # [D-741] QEMU qtest kapısı (LOOP E4h): sans-IO sürücüler GERÇEK QEMU aygıt
@@ -5641,7 +5641,7 @@ calistir_kapi_secici:
 X86_SMP_ON := $(if $(PAKET_DEPOSU_ON),$(X86_KAHIN_ON))
 
 # Yalnız sürücü mk'lerinde tanımlı dalga 24 kapıları (tests/drivers/mk/03-surucu.mk) kök takımda bu şemsiyelerle koşar.
-# calistir_kapi_kayit, test_tumu'dan koşmayan her sürücü `calistir_*` hedefi için gerekçe ister. Ortak nesneler kökte
+# Kayıt denetimi üç kümenin dışındaki her sürücü kapısı için gerekçe ister. Ortak nesneler kökte
 # kurulur: eşzamanlı alt make'ler aynı dosyayı yazmasın.
 X86_SURUCU_SEMSIYELERI := calistir_x86_surucu_ag calistir_x86_surucu_depolama calistir_x86_surucu_seri
 .PHONY: $(X86_SURUCU_SEMSIYELERI)
@@ -5872,3 +5872,17 @@ include tests/drivers/mk/82-altin.mk
 include tests/drivers/mk/84-birim.mk
 include tests/drivers/mk/84-takim.mk
 include tests/drivers/mk/86-dalga86.mk
+
+# Yalnız bu iki bağımsız çağrının kendi zaman dosyaları var. Hata halinde de
+# tabloyu yayımla. Alt make aynı iş havuzunu kullanır, takım kilidi almaz.
+.PHONY: test_surucu_genis test_dayaniklilik
+test_surucu_genis: | $(BUILD)
+	+@set -e; iz=$$(mktemp "$(BUILD)/surucu_genis.XXXXXX"); rc=0; \
+	 $(MAKE) -k ZAMAN_KAYDI="$$iz" $(D84_KISA) || rc=$$?; \
+	 python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/surucu_genis.tsv "$$rc" \
+	   $(D84_KISA) $(D84_TEMEL) $(D84_MASA) $(D84_UYGULAMA) $(D84_BIRIM)
+test_dayaniklilik: | $(BUILD)
+	+@set -e; iz=$$(mktemp "$(BUILD)/dayaniklilik.XXXXXX"); rc=0; \
+	 $(MAKE) -k ZAMAN_KAYDI="$$iz" calistir_surucu84_uzun || rc=$$?; \
+	 python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/dayaniklilik.tsv "$$rc" \
+	   calistir_surucu84_uzun $(D84_UZUN)
