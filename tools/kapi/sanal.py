@@ -41,6 +41,15 @@ def klon_ortami():
     return ortam
 
 
+def imaj_dizini(depo, cikti):
+    # fsck da aynı önekle geçici FAT dosyasının yolunu yazıyor.
+    desen = re.escape(str(depo / "build/kurulum-")) + r"[a-z0-9_]+"
+    yollar = [s for s in cikti.splitlines() if re.fullmatch(desen, s)]
+    if len(yollar) != 1:
+        raise ValueError(f"Tek bir kurulum dizini bekleniyordu: {yollar}")
+    return yollar[0]
+
+
 def imaj(depo):
     kod = tarif()
     ortam = klon_ortami()
@@ -49,7 +58,7 @@ def imaj(depo):
     if sonuc.returncode:
         sys.stderr.write(sonuc.stdout)
         sonuc.check_returncode()
-    dizin, = [s for s in sonuc.stdout.splitlines() if s.startswith(str(depo / "build/kurulum-"))]
+    dizin = imaj_dizini(depo, sonuc.stdout)
     oku = kod["sanal", "dizin"] + ' && printf "%s" "$D"'
     d = subprocess.check_output(["bash", "-c", oku], input=dizin+"\n", text=True, cwd=depo)
     if Path(d).resolve().parent != depo / "build":

@@ -31,6 +31,15 @@ class KurulumTest(unittest.TestCase):
                 with patch.object(kurulum, "GIRIS", dosya), self.assertRaises(ValueError):
                     kurulum.oku(dosya)
 
+    def test_imaj_dizini(self):
+        depo = Path.cwd()
+        hedef = str(depo / "build/kurulum-abc_12")
+        fsck = f"{hedef}/gecici/esp.fat: 14 files"
+        self.assertEqual(sanal.imaj_dizini(depo, f"{hedef}\n{fsck}\n"), hedef)
+        for kayit in (fsck, f"{hedef}\n{hedef}2", "/dev/yok"):
+            with self.assertRaises(ValueError):
+                sanal.imaj_dizini(depo, kayit)
+
     def test_ic_make(self):
         yollar = ["tests/qemu/sarmal/aarch64", "tests/qemu/sarmal/x86_64", "bin"]
         with patch.dict(os.environ, PATH=os.pathsep.join(yollar), MAKEFLAGS="-j2"):
