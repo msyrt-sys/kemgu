@@ -10420,8 +10420,10 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         değişken opnode: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
         // CG7c: & / &değişken adres-al — LOAD YOK (alloca zaten adres).
         eğer metin_esit(op, "&") veya metin_esit(op, "&degisken") {
-            eğer (dizi_al(p.a_tk, opnode) == TK_TANIMLAYICI) {
-                değişken on: metin = dizi_al(p.a_deg, opnode);
+            değişken on: metin = "";
+            eğer dizi_al(p.a_tk, opnode) == TK_TANIMLAYICI { on = dizi_al(p.a_deg, opnode); }
+            // Yuvası olan ad; `sabit` ve işlev adı yerinde açılır, adresi aşağıdaki geçici yuvadır.
+            eğer (metin_uzunluk(on) > 0) ve ((metin_uzunluk(cg_var_bul(p, on)) > 0) veya (metin_uzunluk(kuresel_ad_coz(p, on)) > 0)) {
                 // [D-761] C13-002: yerel değilse ve küresel değişkense adres GERÇEK @ad'dır
                 // (eskiden cg_var_bul "" dönüyordu → `store ptr , ptr` = GEÇERSİZ IR).
                 eğer (metin_uzunluk(cg_var_bul(p, on)) == 0) ve (metin_uzunluk(kuresel_ad_coz(p, on)) > 0) {
@@ -10468,6 +10470,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             yaz_str("  store "); yaz_str(at); yaz_str(" "); yaz_str(av);
             yaz_str(", ptr "); yaz_str(atss); yb(10);
             p.son_tip = "ptr"; p.son_ref = "";
+            eğer metin_baslar(at, "%") { p.son_ref = ir_tip_soy(at); }
             ver atss;
         }
         değişken x: metin = ifade_uret(p, opnode);
@@ -26212,12 +26215,16 @@ işlev om_adres(p: &değişken Ayr, yol: tam32, h: tam32) -> tam32 {
         değişken k: tam32 = dizi_al(p.a_tk, n);
         eğer k == TK_TANIMLAYICI {
             değişken bi: tam32 = etkin_bag_bul(p, dizi_al(p.a_deg, n));
-            eğer bi < 0 { ver 0; }
+            eğer bi < 0 {
+                eğer sabit_adi_mi(p, n) { ver om_sabit(p, h, p.om_c); }   // sabit yerinde açılır: geçicinin adresi
+                ver 0;
+            }
             eğer kref_mi(p, dizi_al(p.yerel_dn, bi)) { ver 0; }   // `&kendin`: nesne çağırana aittir
             değişken bs: tam32 = om_bag_sev(p, bi);
             eğer bs < p.om_c { bs = p.om_c; }   // yakalanan değer kapanışın kendi kopyasıdır
             ver om_sabit(p, h, bs);
         }
+        eğer k == TK_YOL { ver om_sabit(p, h, p.om_c); }   // `&m::K`
         eğer dizi_al(p.a_cs, n) < 1 { ver 0; }
         değişken alt: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
         eğer (k == TK_ERISIM) veya (k == TK_INDEKS) {

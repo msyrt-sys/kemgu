@@ -1,0 +1,19 @@
+// `&SABIT`: yuvası olmayan sabitin adresi geçici yuvadır (skaler, yapı, metin, modül sabiti); öncesinde geçersiz IR.
+yapı S { a: tam64; b: tam32; }
+modül m { genel sabit K: tam64 = 8589934592; genel sabit X: S = S { a: 8589934592, b: 2 }; }
+sabit B: tam64 = 8589934592;
+sabit T: S = S { a: 8589934592, b: 40 };
+sabit M: metin = "ab";
+sabit U: dtam8 = 200;
+işlev oku(p: &tam64) -> tam64 { ver *p; }
+işlev al(s: &S) -> tam64 { ver s.a; }
+işlev boy(p: &metin) -> tam32 { ver metin_uzunluk(*p); }
+işlev main() -> tam32 {
+    eğer oku(&B) != 8589934592 { ver 1; }
+    eğer oku(&m::K) != 8589934592 { ver 2; }
+    eğer al(&T) != 8589934592 { ver 3; }
+    eğer al(&m::X) != 8589934592 { ver 4; }
+    değişken p = &T; eğer p.b != 40 { ver 5; }
+    değişken q = &U; değişken u: tam32 = (*q) olarak tam32; eğer u != 200 { ver 6; }
+    ver p.b + boy(&M);
+}

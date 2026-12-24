@@ -1,0 +1,8 @@
+// `&SABIT` geçici yuvanın adresidir: işlevden dışarı verilemez (G006); çağrı argümanı ve yerel bağlama geçer.
+modül m { genel sabit K: tam32 = 1; }
+sabit Q: tam32 = 42;
+işlev f() -> &tam32 { ver &Q; }
+işlev g() -> &tam32 { değişken p = &Q; ver p; }
+işlev h() -> &tam32 { ver &m::K; }
+işlev oku(p: &tam32) -> tam32 { ver *p; }
+işlev main() -> tam32 { değişken p = &Q; ver oku(&Q) + *p + oku(&m::K); }
