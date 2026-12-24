@@ -206,7 +206,7 @@ yapı Ayr {
     k_imha: tam32;
     k_ver: tam32;
     kanal_ad: Dizi<metin>;  // aktif islevde serbest birakilacak kanal degiskenleri
-    bsz: Dizi<tam32>;      // [D-1031] düğüm → 1 bölgesiz, 2 değil, 3 hesaplanıyor
+    bsz: Dizi<tam8>;       // [D-1031] düğüm → 1 bölgesiz, 2 değil, 3 hesaplanıyor
     rho_yerel: metin;      // V2-F4.2b: scope-yerel bölge IR reg (fn girişinde aç, her ret öncesi serbest; ""=yok)
     metod_ad: Dizi<metin>;   // [D-725] "<Tip>.<metod>" adları (uygula)
     uygula_hedef: metin;   // B2: aktif uygula bloğunun hedef yapı LLVM tipi ("%Sayac"); kendin param tipi; ""=yok
@@ -13713,13 +13713,15 @@ işlev bolgesiz_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     değişken fi: tam32 = ds_fn_tekil(p, ad);
     eğer fi < 0 { ver yanlış; }
     eğer (fn_govde_bul(p, fi) < 0) veya (tip_param_say(p, ad) > 0) { ver yanlış; }
+    // Düğüm sayısı kadar yer baştan ayrılır: büyüyerek dolunca eski kopyalar bölgede kalıyordu (kabukta +3,5 MB).
+    eğer dizi_boyut(p.bsz) == 0 { dizi_kapasite_ayarla(p.bsz, dizi_boyut(p.a_tk)); }
     iken dizi_boyut(p.bsz) <= fi { dizi_ekle(p.bsz, 0); }
-    değişken d: tam32 = dizi_al(p.bsz, fi);
+    değişken d: tam32 = dizi_al(p.bsz, fi) olarak tam32;
     eğer d != 0 { ver d == 1; }   // 3 = hesaplanıyor (özyineleme)
     dizi_yaz(p.bsz, fi, 3);
     değişken r: tam32 = 1;
     eğer bolgesiz_dugum(p, fi) == yanlış { r = 2; }
-    dizi_yaz(p.bsz, fi, r);
+    dizi_yaz(p.bsz, fi, r olarak tam8);
     ver r == 1;
 }
 işlev bolgesiz_dugum(p: &değişken Ayr, n: tam32) -> mantıksal {

@@ -6010,3 +6010,12 @@
 - 2026-12-24 D-1029 düzeltme: `sabitsüre` geçen programda BÜTÜN modüller kayıt taşıyan yola düşüyor, D-943'ün modül başına toplu serbesti kayboluyordu
   (kabuk --check 77 → 180 MB). Kapalı işlev artık kayıt sayısını da döndürür, yalnız kaydı olan modül taşınır (77 MB). DERS: hızlı kapılara
   `calistir_derleme_olcum` HER ara commit'te girmeli; doğruluk taramalarının hiçbiri bunu görmedi.
+- 2026-12-24 D-1028…D-1031 tam takım bulguları: dört kırmızının üçü bayat beklentiydi, biri ölçüm kusuruydu. (1) `bolge_tembel`: tahsissiz
+  çağrı yapan döngü artık 0 bölge açar (beklenti 1'di; `tahsisli` = 1 ayrıca soruluyor). (2) `tohum_prova`: tohum eski üretim kuralını taşıyınca
+  aşama 1 ≠ 2 doğaldır; depo tohumu için sabit nokta aşama 2 = 3'te aranır, güncel kaynağın kendi tohumunda hâlâ 1 = 2. (3) `bm_x86_kabuk_tahliye`
+  150 turda TAHLİYEYİ ÖLÇMÜYORDU: 512 KB eşik main'de ~196. turda doluyor, yeni bloklar taban boşluğuna sığdığı için +0 görünüyordu; D-1031 tabanı
+  3,08 → 2,43 MB indirince aynı doluş dört blok olarak göründü. 600 turda ikisi de sabitleniyor. Kapı artık test görüntüsünde eşiği 64 KB'a
+  indirir (`KEMGU_TAHLIYE_ESIK`) ve pencerede en az iki tahliye ister (ölçüldü: 5, +1 blok). (4) CI `derleme_olcum`: `bsz` düğüm numarasıyla
+  dizinlenen `Dizi<tam32>`ydi, büyürken eski kopyaları bölgede kaldı (+3,5 MB; CI'ın araç zincirinde +20 MB). `Dizi<tam8>` + baştan kapasite: main düzeyi.
+  DERS: düğüm sayısına göre dizinlenen önbellek ilk kullanımda `dizi_kapasite_ayarla` ister. ÖLÇÜM ARACI: `comb.kem` depo kökünden derlenmeli,
+  yoksa modüller bulunamaz ve bellek sessizce düşük ölçülür (iki kez yaşandı).
