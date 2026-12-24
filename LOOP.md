@@ -6082,3 +6082,20 @@
   Kanıt: cg_generic_baglama, cg_metot_ozgen_bag, cg_vektor_islem, cg_sayi_agaci_tipi (eski derleyicide hepsi düşüyor), tc139_01-04; 23 sabotajın 23'ü yakalanıyor.
   İlk turda beşi sessizdi: ikisi gereksiz kodu gösterdi (silindi), üçü korpus eksiğiydi (`vektor_doldur` bütün şeritleri eşit kurar:
   min/umin ve ve/veya ayırt edilemez → ham işaretçiyle farklı şeritli örnek).
+- 2026-12-24 D-1039 (H3): GÖREVLER ARASI GİZLİ PAYLAŞIM. Görev ya da kanala verilen dizinin ikinci adı izlenmiyordu: takma ad, yapı,
+  çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
+  her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
+  yapı/dizi/kapanış/kanal öğesi). Garantide 8 satır kapandı.
+- 2026-12-24 D-1040 (H2, H3): DÖRT AVCI, ÜÇ ONARIM DALI. Üç bağımsız düşmanca tarama 61 kusur buldu (bellek 19, tip 21, generic 26'nın
+  açık olanları); her onarım eski derleyicide düşen örnekle kapandı:
+  (1) bellek: çağrılan ad kapsama göre çözülür (aynı adlı yerel erken serbest bırakıyordu), kanal yuvadan serbest kalır, `ds_taint` takma
+  adları izler, `T` yükü skaler sayılmaz, `&SABIT`, yapı yüklü görev/kanal ret (DRF001/DRF006).
+  (2) başvurulu alıcı (`&kendin`) her yerde `&S`; lineer değer başvurudan tüketilemez, tüketilmiş değerin alanı okunamaz, geçici lineer
+  değer sessizce düşmez; ömür akışında beş delik (G006).
+  (3) desen: kurucu içindeki literal ve iç içe varyant sınanmıyordu (ilk kol her zaman tutuyordu); işaretsiz/kesirli dönüşüm; tip tek
+  kaynaktan (`deger_tn`), IR tahmini (`lam_ret_tahmin*`) silindi.
+  (4) `sabit` her kullanımda yeniden hesaplanıyordu → çağrı ve döngü E012; `küresel` başlangıcının tipi soruluyor; gizli değerin düz
+  konuma aktığı sekiz yol CT003; gerçekzamanlı gövdede metin karşılaştırması, yerel işlev, tahsisli sabit.
+  (5) `&d.alan` alanın kendisini gösterir (C86-001; kopyanın adresiydi, alan sonradan değişince eski değer okunuyordu).
+  (6) işaretsiz tipe eksi literal T043 (`d: dtam8 = -1` sessizce 255); `metin_tam_gecerli` tam64'e sığmayanı reddeder; `metin_buyuk/kucuk`
+  bütün Türkçe harfleri çevirir.

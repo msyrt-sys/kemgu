@@ -25409,9 +25409,10 @@ işlev salt_dizi_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> tam32 {
     eğer (metin_esit(fad, "dizi_ekle") veya metin_esit(fad, "dizi_yaz") veya metin_esit(fad, "dizi_kapasite_ayarla")) == yanlış { ver 0; }
     değişken n: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + 1);
     eğer (dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_baslar(dizi_al(p.a_deg, n), "&") { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+    değişken salt: mantıksal = salt_taban_mi(p, n) veya yazma_yolu_salt(p, n);   // `d: &Dizi<T>`, `a.xs` (a: &A)
     iken (dizi_al(p.a_tk, n) == TK_ERISIM) veya (dizi_al(p.a_tk, n) == TK_INDEKS) { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
-    eğer dizi_al(p.a_tk, n) != TK_TANIMLAYICI { ver 0; }
-    eğer sabit_adi_mi(p, n) { sekil_hata(p, idx, "T022"); }   // `&Dizi<T>` için aynı soru G92
+    eğer dizi_al(p.a_tk, n) == TK_TANIMLAYICI { salt = salt veya sabit_adi_mi(p, n); }
+    eğer salt { sekil_hata(p, idx, "T022"); }
     ver 0;
 }
 // [D-959] Yapıcı çağrısı (`değer(..)`/`tamam(..)`/`hata(..)`) + beklenen tam tip → yükün beklenen tipi
