@@ -57,3 +57,14 @@ yasak toplu hedefleri çalıştırmadan rc 77 döndürür. Tam takım yok.
 - make test_secili TABAN=codex/dalga86 tam takım seçti, engellendi.
   Kök dosyadaki tek include satırını da 76-masaustu.mk içine taşıdım.
   Uzun deney yalnız dayanıklılık sınıfında.
+
+## E · Birleşim
+
+- x86 kabulünün D sonrası üç kipi geçti. git fetch origin ardından git
+  merge origin/main (2b0a4ccd), origin/codex/dalga85 (zaten içeride)
+  ve origin/codex/dalga87 (b8e975b3) tamamlandı. Dalga 87'nin fiziksel
+  ARM kontrol listesi ve Pi belgesi 89 kapsamına girmediği için ana
+  daldaki halleri korundu. Haritalar kapanışta birlikte üretilecek.
+- 63 dosya, kapsam dışı sıfır. calistir_kapi_kayit 831 kapı ve
+  calistir_kabul_egilim 6 sınama geçti. Seçici tam takıma düştü,
+  paralel koşum eki gereği engellendi.
