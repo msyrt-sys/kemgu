@@ -2,6 +2,8 @@
 import argparse
 import os
 from pathlib import Path
+import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -16,13 +18,26 @@ from surec_elf import derle as elf
 from surec_imaj import usb_hazirla
 
 
+def tarif(w, ad, beklenen):
+    # Belgeden keyfi bir disk ya da ağ seçeneği çalıştırma.
+    kaynak = Path("belgeler/KEMGU_Kurulum.md").read_text(encoding="utf-8")
+    blok, = re.findall(rf"^<!-- qemu {ad} -->\n```sh\n(.*?)\n```$", kaynak, re.M | re.S)
+    argv = [a.replace("$D", str(w)) for a in shlex.split(blok.replace("\\\n", " "))]
+    if argv != beklenen:
+        raise ValueError(f"{ad} QEMU tarifi farklı: {argv!r} != {beklenen!r}")
+    # Etkileşimli konsol yerine denetleyicinin seri kanalı kullanılır.
+    i = argv.index("-nographic")
+    argv[i:i+1] = ["-display", "none"]
+    return argv
+
+
 def arm(w):
     disk = disk_yap(w, "gpt")
     seri = w / "arm.log"
-    cmd = komut(["-display", "none", "-kernel", "build/kem_os.img", "-no-reboot",
+    cmd = komut(["-nographic", "-kernel", "build/kem_os.img", "-no-reboot",
                  "-m", "512M", "-nic", "none", "-global", "virtio-mmio.force-legacy=false",
-                 "-drive", f"file={disk},format=raw,if=none,id=d0", "-device", "virtio-blk-device,drive=d0",
-                 "-serial", "stdio", "-monitor", "none"], hiz="tcg")
+                 "-drive", f"file={disk},format=raw,if=none,id=d0,snapshot=on", "-device", "virtio-blk-device,drive=d0"], hiz="tcg")
+    cmd = tarif(w, "arm", cmd) + ["-serial", "stdio", "-monitor", "none"]
     with seri.open("wb") as f, qemu_ac(cmd, stdin=subprocess.PIPE, stdout=f) as p:
         kabuk = ArmKabuk(seri, p)
         acilis = kabuk.bekle(ISTEM, sure=60)
@@ -54,6 +69,10 @@ def x86(w):
         "-no-reboot", "-nic", "none", "-device", "qemu-xhci,id=x",
         "-drive", f"file={usb[0].disk},format=raw,if=none,id=u,snapshot=on",
         "-device", "usb-storage,bus=x.0,drive=u,bootindex=1"]
+    i = cmd.index("-display")
+    cmd[i:i+2] = ["-nographic"]
+    cmd[cmd.index(f"if=pflash,format=raw,file={w / 'vars.fd'}")] += ",snapshot=on"
+    cmd = tarif(w, "x86", ["qemu-system-x86_64", *cmd])[1:]
     with qemu_pty(w, cmd) as (_, qmp, hedef), (w / "x86.jsonl").open("w", encoding="utf-8") as f:
         with SeriKosucu(hedef, f) as kabuk:
             qmp.call("cont")

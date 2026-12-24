@@ -19,7 +19,7 @@ calistir_kurulum:
 # ARM kabuğu, USB ve PXE aynı çağrıda sırayla açılır.
 KURULUM_QEMU ?= $(and $(KEMGU_QEMU_ARM),$(KEMGU_QEMU_X86),$(wildcard /usr/share/OVMF/OVMF_CODE_4M.fd))
 ifneq ($(KURULUM_QEMU),)
-calistir_kurulum_qemu kurulum_imajlari: $(X86_KAHIN_C_ON) calistir_kem_os_arm
+calistir_kurulum_qemu kurulum_imajlari: $(X86_KAHIN_ON) calistir_kem_os_arm
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/uart tools/codex -- tests/qemu/kurulum77.py $(if $(filter kurulum_imajlari,$@),--sakla)
 else
 calistir_kurulum_qemu:
@@ -28,3 +28,5 @@ kurulum_imajlari:
 	@echo "Kurulum imajları için Linux, iki QEMU ve OVMF gerekli"; exit 1
 endif
 endif
+
+include tests/drivers/mk/85-belge.mk
