@@ -18896,7 +18896,7 @@ işlev yapici_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     eğer cagri_adi_mi(p, v, "tamam") { ver yuk_uyumsuz(p, dizi_al(a, 0), y); }
     ver yuk_uyumsuz(p, dizi_al(a, 1), y);
 }
-// [D-1023] Literal beklenen tam tipe uyar mı: dizi elemanları, `hiç`, ifade gövdeli kapanışın gövdesi (yapı alanları bağlamla denetlenir).
+// [D-1023] Literal beklenen tam tipe uyar mı: dizi elemanları, generic yapı alanları, `hiç`, ifade gövdeli kapanışın gövdesi.
 // Öncesinde `Dizi<Dizi<S>>`e `[R {..}]`, `Kutu<metin>`e `Kutu { v: hiç }` SESSİZCE giriyordu.
 işlev lit_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     eğer metin_baslar(h, "?") veya metin_baslar(h, "#") { ver yanlış; }
@@ -18909,6 +18909,16 @@ işlev lit_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
         değişken e: metin = tam_ic(h, "Dizi");
         iken i < dizi_al(p.a_cs, v) {
             eğer yuk_uyumsuz(p, e, dizi_al(p.cocuk, cb + i)) { ver doğru; }
+            i = i + 1;
+        }
+        ver yanlış;
+    }
+    eğer k == TK_YAPI_OLUSTUR {   // çeşit yükü bağlam vermez: `Sec<tam64> = Sec::Var(Ic { v: "a" })`
+        eğer tip_param_say(p, dizi_al(p.a_deg, v)) == 0 { ver yanlış; }
+        eğer metin_esit(tam_ad(h), dizi_al(p.a_deg, v)) == yanlış { ver doğru; }
+        iken i < dizi_al(p.a_cs, v) {
+            değişken an: tam32 = dizi_al(p.cocuk, cb + i);
+            eğer yuk_uyumsuz(p, tam_alan(p, h, dizi_al(p.a_deg, an)), son_cocuk(p, an)) { ver doğru; }
             i = i + 1;
         }
         ver yanlış;

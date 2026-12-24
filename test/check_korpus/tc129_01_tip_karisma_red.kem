@@ -25,6 +25,7 @@ işlev main() -> tam32 {
 }
 // [D-1023] Literal beklenen tipin İÇİNE kadar denetlenir; generic çağrıda doğal tipini alır (`kutula(5)` Kutu<tam32>).
 yapı G<T> { v: T; }
+çeşit Sec<T> { Var(G<T>), Yok }
 işlev kutula<T>(x: T) -> G<T> { ver G { v: x }; }
 işlev uc<T>(x: T, y: T) -> T { ver x; }
 işlev yf(f: işlev() -> Dizi<seçimlik<tam16>>) -> tam32 { ver 0; }
@@ -50,5 +51,6 @@ işlev literaller() -> tam32 {
     dizi_ekle(o, ["a"]);                                    // T013
     değişken q: Dizi<Dizi<tam16>> = [];
     dizi_ekle(q, [tamam(6)]);                               // T001
+    değişken r: Sec<tam64> = Sec::Var(G { v: "a" });        // M004
     ver 0;
 }

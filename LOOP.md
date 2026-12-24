@@ -5932,4 +5932,4 @@
   literali bağlamı parametreden ya da bildirilen dönüşten alır (C'nin T014/T013'ü argümanı iki kez denetlemesinin yan etkisiydi). Kapanış
   gövdesindeki yalın sayı kuralı değişmedi (`|| 1`, `işlev() -> tam8`: T001).
 - D-1023 kanıt: 3393 kaynakta bilinçli `tc27_01` dışında tanı farkı yok; `tc127_01`de eksik bir T001 eklendi (`Dizi<metin>`e opak `Z`). Bozma 17982:
-  sapma yok. 33 sabotajın hepsi yakalandı (ayırt edilemeyen 2 kol silindi). Derleme maliyeti %2.
+  sapma yok. 33 sabotajın hepsi yakalandı (ayırt edilemeyen 1 kol silindi). Derleme maliyeti %2.
