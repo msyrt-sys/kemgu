@@ -1031,13 +1031,18 @@
 - [ ] G99 [S] (D-1031, H0) CI Linux `derleme_olcum`: `kabuk --llvm` 107,7 → 124,5 MB, yerelde ve G6'da fark yok. Ubuntu 26.04 araç zinciriyle yeniden üretilip tepe bileşimi (`strace` mmap) karşılaştırılmalı.
 - [ ] G98 [M] (D-1031, H0/H4) modul/metot cagrisinin (`ic::yeni(n)`) yerele hapsedilen `Dizi` sonucu cagiranin `%rho`suna gidiyor; ayni sekil duz ad
       ile (`yeni2(n)`) islevin kendi bolgesine gider (`cagri_rho_sec`). Guvenli ama uzun omurlu cagiranda birikir. Eski surumde de boyle.
-- [ ] G96 [S] (D-1031, H0) kazanci derleyicinin KENDISI ancak tohum yenilenince gorur (`build/codegen`i eski tohum uretir): olculen `--check` talimati
+- [x] (KAPANDI D-1041) G96 [S] (D-1031, H0) kazanci derleyicinin KENDISI ancak tohum yenilenince gorur (`build/codegen`i eski tohum uretir): olculen `--check` talimati
       -%15,5. Tohumu yenileme adimi (uc uclu + `SHA256`) ve `derleme_olcum` tabaninin nasil kayacagi birlikte ele alinmali.
 - [x] (KAPANDI D-1029) **G91 [L] (H3, SESSIZ SIZINTI)** generic govde `T` opakken bir kez denetlendigi icin gizli tiple cagri `a == b`, `d[a]`,
       `a / b`yi ve generic yapi metotlarini sessizce aciyordu. Kural: CT-GENERIC (gozlenen tip parametresine gizli tip CT003).
 - [x] (KAPANDI D-1030) **G94 [M] (H2, SESSIZ YANLIS)** govdedeki opak `T` somut tip isteyen yerlere sessizce geciyordu (`metin_uzunluk(a)`, `eğer a`,
       `a ve b`, `a()`, `a[0]`, `a.v`, `için i: a`, kapanis argumani, `k.v = 5`); generic `uygula` icinde `kendin.yok()` ve yanlis arite sessizdi;
       somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
+- [ ] G107 [M] (D-1040, H2) iki modülün aynı adlı yapılarının aynı adlı metotları ve `uygula K<tam64>` + `uygula K<metin>` aynı simgeyi
+      paylaşır; bugün T024 ile reddedilir (sessiz değil). Kaldırmak için metot anahtarına modül ve tip argümanı girmeli.
+- [ ] G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
+- [ ] G109 [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
+      isteyen kullanım için derleyici uyarısı düşünülmeli.
 - [ ] G106 [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
 - [ ] G104 [M] (D-1038, H2) şeritleri FARKLI vektör dilden kurulamıyor (yalnız `vektor_doldur`; `vektör_yükle`/`sakla` SIMD belgesinde var,
       gerçeklenmedi) → şerit işlemleri uygulamada sınırlı. Yükle/sakla ekle ya da 1.0 dışına yaz. `>>`/`<<` vektörde T028.
@@ -6086,6 +6091,9 @@
   çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
   her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
   yapı/dizi/kapanış/kanal öğesi). Garantide 8 satır kapandı.
+- 2026-12-25 D-1041 (H0): TOHUM TAZELENDİ (G96). Eski tohum D-1015 öncesindendi: `tamam([])`i tanımıyor, D-1031 kazancını göremiyordu.
+  Tazelemeden önce derleyici/tohum talimat oranı çekirdekte `--check` 1,17, `--llvm` 1,16 (D-1039…D-1040 kuralları; tavan 1,15);
+  aynı derleyicinin `origin/main`e oranı 1,06. Tazelenince taban bu derleyicidir. Sabit nokta ve `tohum_prova` ile doğrulandı.
 - 2026-12-24 D-1040 (H2, H3): DÖRT AVCI, ÜÇ ONARIM DALI. Üç bağımsız düşmanca tarama 61 kusur buldu (bellek 19, tip 21, generic 26'nın
   açık olanları); her onarım eski derleyicide düşen örnekle kapandı:
   (1) bellek: çağrılan ad kapsama göre çözülür (aynı adlı yerel erken serbest bırakıyordu), kanal yuvadan serbest kalır, `ds_taint` takma
@@ -6101,3 +6109,11 @@
   (6) işaretsiz tipe eksi literal T043 (`d: dtam8 = -1` sessizce 255); `metin_tam_gecerli` tam64'e sığmayanı reddeder; `metin_buyuk/kucuk`
   bütün Türkçe harfleri çevirir.
   (7) `&Dizi<T>` üzerinden `dizi_ekle/dizi_yaz/dizi_kapasite_ayarla` T022 (G92; sürücü imzalarını dalga 86 düzeltti).
+  (8) generic: sınır (`T: Oz`) her kullanımda sorulur (T030/T031); `uygula Oz için S` imzaya karşı denetlenir (T049), varsayılan gövde
+  üretilir; sınırlı generic'te metot alıcının gerçek tipine gider; çıkarım yapıcı argümanını, işlev değerini ve beklenen tipi görür;
+  `K<tam64>` metodu `K<metin>`te T009; modülün kendi sabiti ve üyesi önce gelir; C simgesiyle aynı adlı işlev `kem.` önekiyle yayılır.
+  (9) sayı literali `tekkez_olustur(5)` ve bit işleçlerinde (`1 << 40`) beklenen tipi alır.
+  ÖLÇÜM: 42 sabotajın 40'ı yakalandı, ikisi için ayırt eden örnek eklendi (`cg_desen_ayni_ad`, `cg_modul_sabit_degeri`); 43.'sü
+  (`metot_arg_kontrol`deki ikinci gizli alıcı sorusu) hiçbir şekilde görünmüyordu, silindi. Bozma taramasında 47 yeni sapma, hepsi
+  gerekçeli satır. Paylaşım geçişi (D-1039) çekirdekte `--check`i 6,7 → 40 milyar talimata çıkarmıştı (yorumdaki `görev_başlat` açıyordu):
+  artık ağaca bakar ve yalnız görev/kanal geçen gövdeyi yürür → 7,1 milyar.
