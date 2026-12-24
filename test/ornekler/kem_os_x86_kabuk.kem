@@ -1,3 +1,4 @@
+kullan drivers::disk::ortak_kur::{ OrtakPlan, ortak_plan };
 kullan drivers::disk::kemgu_kimlik::{ kemgu_turu, kemgu_kimlik };
 kullan drivers::kripto::gizli_defter::{ gd_baslik };
 // Önce mevcut ve küçük modülleri, ardından daha geniş bağımlılıkları al.
@@ -10177,6 +10178,60 @@ işlev kb_sifreli(d: &değişken KabukDisk,p: &değişken KsKabukSureci,arg: met
     }
 }
 
+// Yalnız yerel tanıtıcının yetkisi değişir. Her yazı tek bir doğrulanmış aralıkta kalır.
+işlev kd_ortak_yaz(a: &değişken BlokDonanim,p: OrtakPlan) -> sonuç<mantıksal,metin> {
+    değişken b: Dizi<dtam8> = [];
+    eşleş kd_bicim_fat32(p.veri,p.veri.kimlik) { hata(e)=>{ver hata(e);} tamam(v)=>{b=v;} }
+    değişken no: tam32=bd_port(a);
+    a.izin=YazmaAlani {bar:a.bar,no:no,ilk:p.veri.bas-1,son:p.veri.bas+p.veri.adet-1};
+    eşleş bd_ham_yaz(a,p.veri.bas-1,p.imza) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş kd_bicim_yayinla(a,p.veri,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    // İki GPT kopyası aynı FLUSH grubunda yayımlanır. Ayrık kopyalarda açılış yazmayı reddeder.
+    değişken y: tam64=p.gpt.yedek_tablo;
+    a.izin=YazmaAlani {bar:a.bar,no:no,ilk:y,son:y+32};
+    eşleş bd_ham_yaz(a,y,p.gpt.girdiler) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş bd_ham_yaz(a,y+32,p.gpt.yedek) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    a.izin=YazmaAlani {bar:a.bar,no:no,ilk:1,son:33};
+    eşleş bd_ham_yaz(a,2,p.gpt.girdiler) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş bd_ham_yaz(a,1,p.gpt.ana) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    ver bd_flush(a);
+}
+
+işlev kd_ortak_kur(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    değişken n: tam32=kd_bosluk(arg);
+    değişken ad: metin=kd_bas(arg,n);
+    eğer değil bm_esit(kd_kalan(arg,n),"ONAY") { ver hata("kur: açık ONAY gerekli"); }
+    eşleş kd_disk_aygiti(d,ad) { hata(e)=>{ver hata(e);} tamam(i)=>{
+        değişken hedef: BlokDonanim=dizi_al(d.aygitlar,i);
+        değişken kap: tam64=blok_kapasite(hedef.aygit);
+        eğer bd_port(&hedef)<0 veya kap<68 veya hedef.izin.ilk!=0 veya
+            dizi_boyut(hedef.sifreler)!=0 veya değil bm_esit(ad,metin_birlestir(kd_tur(hedef),tam_metin(kd_bicim_aygit_no(ad) olarak tam64))) { ver hata("kur: uygun iç disk gerekli"); }
+        değişken m: Dizi<dtam8> = [];
+        değişken a: Dizi<dtam8> = [];
+        değişken y: Dizi<dtam8> = [];
+        değişken t: Dizi<dtam8> = [];
+        değişken yt: Dizi<dtam8> = [];
+        değişken id: Dizi<dtam8> = [];
+        eşleş kd_oku(d,i,0,1) { hata(e)=>{ver hata(e);} tamam(v)=>{m=v;} }
+        eşleş kd_oku(d,i,1,1) { hata(e)=>{ver hata(e);} tamam(v)=>{a=v;} }
+        eşleş kd_oku(d,i,kap-1,1) { hata(e)=>{ver hata(e);} tamam(v)=>{y=v;} }
+        eşleş kd_oku(d,i,2,32) { hata(e)=>{ver hata(e);} tamam(v)=>{t=v;} }
+        eşleş kd_oku(d,i,kap-33,32) { hata(e)=>{ver hata(e);} tamam(v)=>{yt=v;} }
+        eşleş kd_gpt_tohum(ad) { hata(e)=>{ver hata(e);} tamam(v)=>{id=v;} }
+        eşleş ortak_plan(kap,m,a,y,t,yt,id) { hata(e)=>{ver hata(e);} tamam(p)=>{
+            değişken ay: BlokDonanim=dizi_al(d.aygitlar,i);
+            değişken r: sonuç<mantıksal,metin> = kd_ortak_yaz(&değişken ay,p);
+            ay.izin=yazma_kapali();
+            dizi_yaz(d.aygitlar,i,ay);
+            eşleş r { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            kd_bag_degisti();
+            ekran_cift_yaz("KEMGU bölümü hazır. Yeniden başlatın.");
+            ver tamam(doğru);
+        } }
+    } }
+}
+
 işlev kd_gpt_bos(d: &değişken KabukDisk,i: tam32,bas: tam64,n: tam32) -> sonuç<Dizi<dtam8>,metin> {
     eşleş kd_oku(d,i,bas,n) { hata(e)=>{ver hata(e);} tamam(b)=>{
         eğer dizi_boyut(b)!=n*512 { ver hata("GPT kisa okuma"); }
@@ -12410,6 +12465,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"kur") {
         eğer p.betik_derinligi>0 veya p.islev_derinligi>0 { ver hata("kur etkilesimli komut"); }
         eğer bm_esit(arg,"dogrula") { ver kd_kur_dogrula(d); }
+        değişken ayr: tam32=kd_bosluk(arg);
+        eğer bm_esit(kd_bas(arg,ayr),"ortak") { ver kd_ortak_kur(d,kd_kalan(arg,ayr)); }
         ver kd_kur(d,p,arg,x,xb,indeks,h,tr);
     }
     eğer bm_esit(cmd,"guncelle") { ver kb_guncelle(d,p,arg,x,xb,indeks,h,tr); }
