@@ -2684,7 +2684,7 @@ test/ornekler/kem_os_x86_ekran.kem	667acee3c357fe5183d7d16964b3dc74f950ef1b7e662
 test/ornekler/kem_os_x86_guc.kem	f2bd2e32841dd1a7eb090cc3726a152e13d6cded44e51b381f9890f66c8eed90	ret	1	-	-	-
 test/ornekler/kem_os_x86_heap_uzat.kem	162896851eeace9f1cfc6f8a7d224d13583fb6c5c3ada4d444c9e5ec9688bdcf	ret	1	-	-	-
 test/ornekler/kem_os_x86_istisna.kem	4d4b9a59c09b3685ad732cc44b8779d2f62d0767dd4f08ba313f65465b574505	ret	1	-	-	-
-test/ornekler/kem_os_x86_kabuk.kem	2a4c14ff51a7854a249c6fb322e2970bc7b24975e8294576c6f6612ce0b47bf3	ret	1	-	-	-
+test/ornekler/kem_os_x86_kabuk.kem	13db2e66221f618e49c1d0f6029c1fa980a91d48d13b598f58e2ea54f006136c	ret	1	-	-	-
 test/ornekler/kem_os_x86_nvme.kem	16690a1bb3856b4d74f45690ddf8335f04791579346ec033e31239e66bc5f007	ret	1	-	-	-
 test/ornekler/kem_os_x86_panik.kem	b650a0c6204cfd724cd3464e7ae3aa4b9d8de9f8aa59008345c4e4a9003a42ac	ret	1	-	-	-
 test/ornekler/kem_os_x86_ps2.kem	1bd5b60eb7a8cc87e8d5f67fc0a3697994cdf846c68b4ca7617bbb00058feb2f	ret	1	-	-	-

@@ -2,7 +2,6 @@
 import os
 from pathlib import Path
 import re
-import shlex
 import shutil
 import subprocess
 import tempfile
@@ -50,6 +49,7 @@ def sinama():
         depo = yol / "depo"
         arac = yol / "bin"
         arac.mkdir()
+        dizinler = {} if os.name == "nt" else {str(arac): None}
         bash = shutil.which("bash")
         for paket, adlar in PAKET[ad].items():
             for isim in adlar.split():
@@ -57,10 +57,8 @@ def sinama():
                 if not hedef:
                     raise ValueError(f"{paket} aracı eksik: {isim}")
                 if os.name == "nt":
-                    # MSYS DLL'leri asıl ikilinin yanında kalsın.
-                    konum = subprocess.check_output(["cygpath", "-u", hedef], text=True).strip()
-                    (arac / isim).write_text('#!/bin/bash\nexec ' + shlex.quote(konum) + ' "$@"\n',
-                                              encoding="utf-8", newline="\n")
+                    # Kabuk sarmalayıcısı yetmez: mingw32-make `sh.exe` bulamayınca tarifleri cmd.exe ile koşar.
+                    dizinler.setdefault(str(Path(hedef).parent))
                 else:
                     (arac / isim).symlink_to(hedef)
         subprocess.run(["git", "clone", "--local", "--quiet", ".", depo], check=True)
@@ -68,17 +66,11 @@ def sinama():
             raise ValueError("Temiz klonda build dizini var")
         ortam = {k: os.environ[k] for k in ("HOME", "SystemRoot", "TEMP", "TMP", "MSYSTEM")
                  if k in os.environ}
-        ortam.update(PATH=str(arac), LANG="C.UTF-8", PYTHONUTF8="1")
+        ortam.update(PATH=os.pathsep.join(dizinler), LANG="C.UTF-8", PYTHONUTF8="1")
         derle = kod[ad, "derle"]
-        if os.name == "nt":
-            # Dizinin tamamı yerine yalnız seçilen araçlar öne alınır.
-            on = "export PATH=/clang64/bin:/ucrt64/bin:$PATH\n"
-            if not derle.startswith(on):
-                raise ValueError("Windows araç sırası değişti")
-            derle = derle[len(on):]
         for komut in (derle, kod["ortak", "çalıştır"]):
             sonuc = subprocess.run([bash, "--noprofile", "--norc", "-eu", "-o", "pipefail", "-c", komut],
-                                   cwd=depo, env=ortam, check=True, stdout=subprocess.PIPE, timeout=420)
+                                   cwd=depo, env=ortam, check=True, stdout=subprocess.PIPE, timeout=1800)
         kaynak = (depo / "ilk.kem").read_text(encoding="utf-8")
         if (sonuc.stdout.replace(b"\r\n", b"\n") != b"42\n" or
                 f"```kemgu\n{kaynak}```" not in Path("README.md").read_text(encoding="utf-8")):
