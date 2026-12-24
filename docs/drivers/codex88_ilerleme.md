@@ -85,3 +85,40 @@ düşülüyor. İkinci örnek de 50 gerçek PPI bekliyor. TCG'de çekişme
 olursa komut saatiyle yapılan tekrarda da iki oran sınanıyor.
 GICv2/v3 TCG ve GICv3 KVM'de 1/2/4/8 işlemci matrisi 42 sn içinde geçti.
 KVM 8 son çekirdek ham 38,9 Hz, etkin 100 Hz. Yük birim sınamaları 29/29.
+
+## A · Olumsuz ölçümler ve tekrar maliyeti
+
+Ayrı kaynak, ELF ve diskler yalnız build/d88 altında. Kurulum dışındaki
+bozmalar için de geçiş ölçütü beklenen koşulun reddedilmesi.
+
+| Kapı | Bozma | Gözlem |
+|---|---|---|
+| arm_zaman_orani | Zamanlayıcı 50 Hz | 62.544.832 sayaç biriminde 50 tık, alt sınır reddetti |
+| arm_smp | İkinci işlemcide 50 Hz | PPI periyodu CNTFRQ / 100 eşitliğini bozdu |
+| arm_mcs_ilerleme | Kritik bölüm +2 | İşler 5.000 ve 5.000, sayaç 20.000, ret |
+| bm_x86_smp_kilit | Kritik bölüm +2 | Dört işlemci 8.000.000, beklenen 4.000.000, ret |
+| tcp_coklu | Bayt adımı 37 yerine 38 | Akış 0 tam 8.193 bayt, içerik reddedildi |
+| dhcp_kira | Bağlı durumda T1 yenilemesi yok | İlk adres kaldı, unicast ACK bekleyişi reddetti |
+| x86_surucu_ag | TCP ve DHCP alt kapılarında yukarıdaki iki bozma | İki alt kâhin de rc=1 |
+| bm_x86_tcp_kayip | Konukta her yeniden iletimi iki kez say | Kısa aktarımda konuk 10, kapalı pcap 5, ret |
+| usb_yuk | Yazılan dizide çarpan 31 yerine 32 | 67.108.864 bayt doğru, SHA-256 yanlış, ret |
+| x86_usb_cikar_tak | Yeni fd yerine eski fd ile oku | EIO -5, USB FD YENI OK gelmedi, ret |
+
+Ayrı ARM ağ tekrarı 6,2 sn sürdü. Aynı baytlar için kaldırılan bu tek
+tekrar ölçüldü. Kabuk, masaüstü ve iki konuk için süre ekstrapolasyonu
+yapılmadı. Birleşim sonrası her iki derleyici 1.904.648 bayt ve SHA-256
+`ea46595cf01f775ae970de5e8e76eca7a3e842e21cfbb37694d14d4709e9a251`.
+
+## E · Birleşim ve ek havuz
+
+İlk birleşimler main 147b8ada ve dalga86 5ecd319d. ARM OS yeniden
+üretildi ve geçti. Kayıt denetiminde 822 kapı ve gerekçeli 103 istisna,
+kapsamda 631/631. Kayıt denetiminin saydığı 437 geniş ve 9 uzun kapı
+çalıştırılmadı. G75 için codex84_disarida.tsv içindeki 132 yeşil
+calistir_* hedefini Make'in genişlettiği D84_TEMEL, D84_MASA,
+D84_UYGULAMA ve D84_BIRIM birleşiminden çıkardığımda açıkta 0 ad kaldı.
+Bu 132 ölçüm dalga 84'e ait. Yeni bağ veya kaldırılacak eski tarif yok.
+
+Köprü 124 sn içinde dil kartı ve 319/319 testi geçti. USB yükünün ilk
+turunda doğrulama başarılı olsa da dış yük betiği çıkışta hata verdi.
+Bu tur matriste geçiş olarak sayılmadı.
