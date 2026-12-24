@@ -29,6 +29,7 @@ DALGALAR = {
     # B.8, KAPSAM satırına ek olarak iki kart belgesini adıyla istiyor.
     87: ("b30cab7e5f137d318d2301dbf9eb5c9a69582dd9", SURUCU + "|" + KOK_DOSYA +
          r"|belgeler/(?:ARM64_Fiziksel_Donanim_Kontrol_Listesi|KEMGU_Raspberry_Pi)\.md"),
+    88: ("1c0279f615b8a20ca87826434b54630e28e980a1", SURUCU + "|" + KOK_DOSYA),
 }
 # Birden çok dalgayı birleştiren dal entegrasyondur: kaydı ve dondurulmuş tabloları da yeniler.
 ENTEGRASYON = r"LOOP\.md|DECISIONS_LOG\.md|test/altin/.+"

@@ -153,3 +153,28 @@ QMP istemcisi 1,35 sn bekletilen deneyde bırakmayı konak yapınca
 rc=1, QEMU sanal saatiyle bırakınca rc=0. Yeni sürüm aynı gecikmeyle
 23 sn içinde geçti. Birim sınaması tek QMP çağrısını ve ikinci HID
 raporunun beklenmesini doğruluyor. Yük birim takımı 30/30 geçti.
+
+### E · 25 Aralık birleşimi
+
+02.03'te main 2b0a4ccd ve dalga87 b8e975b3 alındı. Dalga86
+5ecd319d zaten ataydı. Main'in görev tablosu ve 87'nin ortak GPT
+yolu korunuyor. Tabloya 88'in görev özeti ve mevcut sürücü kapsamı
+eklendi. Görev dosyası ilk commit ile aynı. Kapsam denetiminde 89 yol
+var. İki kart belgesi dalga 87'nin B.8 işiyle geldi ve aynı kaldı.
+
+Birleşim sonrası 827 kayıt, 104 gerekçeli istisna, 631/631 çağrı
+kalıbı, 3/3 yoğun konak kâhini, dil kartı ve 320/320 test geçti.
+Son kurulum denemeleri x86 TCG'de gerçekleşti.
+
+| Kapı | sn | Sonuç |
+|---|---:|---|
+| calistir_ortak_kur | 123 | Geçti |
+| dalga41-kur | 54 | Geçti |
+| dalga46-kur-onay | 21 | Geçti |
+| dalga41-sifreli-kur | 82 | Geçti |
+| dalga46-esp-gunluk | 53 | Geçti |
+| dalga46-acilis-olcum | 118 | %7,591 > %5 |
+
+Yedi çiftte EFI devir medyanı 567,112 → 966,964 ms. Son günlük etkisi
+%0,981. İki izin yolunun birlikte çalıştığı, şifreli yeniden açılış,
+onay, iptal ve günlük kalıcılığı doğrulandı. Süre hedefi açık kaldı.

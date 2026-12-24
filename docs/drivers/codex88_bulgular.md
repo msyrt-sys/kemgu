@@ -161,3 +161,15 @@ planlıyor. 2 ms tuş süresi başarı ölçütü değil. İki raporu ve önceki
 duruma dönüşü yine konuk belirliyor. Aynı 1,35 sn konak durmasıyla
 /32 ve /24 ARP çıkışları ve ping geçti. Yanıtı işlevle doğrulayan
 komutlarda da hata halinde komut-ayna.bin saklanıyor.
+
+### D · Birleşik sürümde yeniden ölçüm
+
+Yedi çiftte tanı açık aşama medyanları açma 20,056 ms, biriktirme
+3,515 ms, FAT 44,857 ms, yazma 68,429 ms, FLUSH 90,945 ms.
+81 yazı ve 50 FLUSH. Ölçülen imaj da değiştiği için önceki 87 yazıyla
+aradaki altı çağrı ek bir optimizasyon olarak sayılamaz. Ham eş çift
+etkisi %8,203, ortak EFI öncesi ile %7,591, son günlük %0,981.
+[Dalga 87'nin ayrı ölçümü](codex87_bulgular.md#ek-havuz--esp-tanısı-ve-ilk-istem)
+de açılışın 11–13 kayıtları ve donanım raporunun maliyetini ayırıyor.
+Bu kayıtları son isteme ertelemek güç kesilince son başlatılan
+sürücünün bilinmesini engeller.
