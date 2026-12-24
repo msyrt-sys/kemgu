@@ -5679,7 +5679,7 @@ test_tumu: calistir_bm_x86_smp_bellek
 # [D-846] E4k-A4c: kabuk `--tahliye` ile (+ runtime/kem_tahliye.kem); 150 süreç turunda kabuk heap'i en çok iki
 # blok büyür (tahliyesiz: C 2820848 → 4722784, doğrusal; tahliyeli: +0). İki derleyici.
 calistir_bm_x86_kabuk_tahliye: $(X86_SMP_ON)
-	@KEMGU_TAHLIYE=1 SMP_TEK_BELLEK=1 SUREC_SENARYO=tekrar SUREC_TEKRAR=1 SUREC_TEKRAR_TUR=150 bash test/bm_x86_surec_harness.sh
+	@KEMGU_TAHLIYE=1 KEMGU_TAHLIYE_ESIK=65536 SMP_TEK_BELLEK=1 SUREC_SENARYO=tekrar SUREC_TEKRAR=1 SUREC_TEKRAR_TUR=150 bash test/bm_x86_surec_harness.sh
 
 calistir_bm_x86_smp_bellek: $(X86_SMP_ON)
 	@bash test/bm_x86_smp_harness.sh bellek

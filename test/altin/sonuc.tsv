@@ -2636,7 +2636,7 @@ test/ornekler/virtio_selfhost.kem	c5fb2637bc70f030fb8f4230685adf5b9f1fe3dae81d98
 test/ornekler/virtio_selfhost_rw.kem	f3ce89b3e25f3c8edae72a4d1ca45085aedc578eb96818e203bbfcc31d2a69f6	çalışma	MMIO	boş	[]	-
 test/perf/bench1.kem	17b22264c0a926c3a9a67daf594d612fd7bb816d8f4a974d3ab581efa975f986	bölge	-	-	-	{"dizi":"Y","ortam":""}
 test/perf/bench2.kem	e917d8b4b673f7418a3e97d88f055bec9efc0481aa3b1d085828f77a397377ec	bölge	-	-	-	{"dizi":"Y","ortam":""}
-test/perf/bolge_tembel.kem	18c7601d3fe1d5475353b20425a9acd7397be5676d20d6e94e46952712598087	bölge	-	-	-	{"dizi":"Y","ortam":""}
+test/perf/bolge_tembel.kem	d1e3383a9c17e550f6b822078eb145e3708481e529089d5d607e9d0fb02414c5	bölge	-	-	-	{"dizi":"Y","ortam":""}
 test/stdlib/test_kripto.kem	9ac48660f8d41ce1bde28c071f5585594aff7606133a5e5fae2a6531aeb30810	bariyer	-	-	-	"ret"
 test/stdlib/test_kripto_kosum.kem	112e64d40ca409c26e71a873cc978cee8e13dc146514f21ab03601b8ce882844	bariyer	-	-	-	"ret"
 test/stdlib/test_kripto_timing.kem	50523349fa03ad4c4c9e44ed84cb4dd4eb7c36128225f547a20007370b25e26f	bariyer	-	-	-	"ret"

@@ -59,6 +59,18 @@ assert s.count(arama) == 1
 p.write_text(s.replace(arama, 'değişken k: tam32 = 0;'), encoding='utf-8')
 KEM_MSI
 fi
+# [D-1031] KEMGU_TAHLIYE_ESIK: test görüntüsünde ilk tahliye eşiği (bayt); varsayılan 512 KB birkaç yüz turda dolar.
+if [[ -n ${KEMGU_TAHLIYE_ESIK:-} ]]; then
+    python3 - "$W/comb.kem" "$KEMGU_TAHLIYE_ESIK" <<'KEM_ESIK'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text(encoding="utf-8")
+ayar = "küresel değişken kem_tah_esik_taban: tam64 = 524288;"
+assert s.count(ayar) == 1
+p.write_text(s.replace(ayar, ayar.replace("524288", str(int(sys.argv[2])))), encoding="utf-8")
+KEM_ESIK
+fi
 # Konuk deneyi yalnız ayrıca bağlanan test görüntüsünde mevcuttur.
 if [[ ${KEMGU_KILIT_DENETIM:-0} == 1 ]]; then
     python3 - "$W/comb.kem" <<'KEM_KILIT'
