@@ -1029,11 +1029,12 @@
 - [x] (KAPANDI D-1031) **G93 [M] (H0) GEREKSIZ BOLGE:** islev her cagrida, hic bellek ayirmayan yardimcilar icin bolge aciyordu. Artik cagrilanin
       (gecisli) `%rho` kullanip kullanmadigi sorulur. Bolge acan yer: cekirdek 561 → 84, derleyici
       (`--tahliye`) 765 → 84. Kalan: ozyinelemeli skaler islev (`fib`) hala acar (ihtiyatli).
-- [ ] **G97 [L] (D-1030, H2/H3) ANNOTASYON SİLME SINAMASI (yeni kâhin, ikinci derleyici istemez):** `değişken x: T = v`den T silinir; denetleyici OK
-      diyorsa çıkış orijinalle aynı olmalı. 473 dosya, 1295 geçerli varyant, 43 fark (hepsi eski): 21 sessiz yanlış değer (`p: *tam64`/`*dtam8` silinince
-      gösterilen genişlik 32 bit; `r: &H` silinince alan 0; `t: tam64 = görev_birleştir(..)`; ikisi çökme) + 22 geçersiz IR (bağlamsız `değer/tamam/hata/hiç`,
-      kapanış döndüren çağrı). Aynı sınıf çeşit yükünde: `S::V(hiç)`, `S::V(tamam(m))`, `S::V(islev_adi)`, `S::V(metin_birlestir(..))` geçersiz IR. `S::V(&m)` çıkarılmaz (üretici `T = &U`
-      yükünü taşımıyor). Yapılacak: tip değerden çıkarılsın ya da tanı verilsin; sınama kapıya bağlansın.
+- [ ] **G97 [M] (D-1032, H2/H3) ANNOTASYON SİLME: kalan 17 GÜRÜLTÜLÜ şekil** (`test/olcum/anotasyon_acik.tsv`): denetleyici kabul ediyor, IR geçersiz. Bağlamsız
+      `tamam/hata/hiç/değer(S::Y)` (tip belirlenemez → tanı verilmeli; C de kabul ediyordu), bağlamsız generic yapı literali (G95), dizi ya da çeşit
+      döndüren kapanış, `z = görev_birleştir(eşleşme bağlaması)`, `S::V(Ic {..})`. Sessiz yanlış 21 → 0; kapı `calistir_anotasyon` yenisini reddeder.
+- [ ] **G100 [M] (D-1033, H3) `&Dizi<T>` YERELDE ve KAPSAYICIDA YANLIŞ OKUNUYOR.** `r = &d; r[0]` yanlış değer, `r: &Dizi<tam64> = &d; r[0]` geçerli
+      programda panik; `Dizi<&Dizi<T>>`, `seçimlik<&Dizi<T>>` ve yapı alanında da öyle. Parametre girişte bir kez çözülüyor, orada doğru. Kök: yuvanın adresi
+      (`KdlDizi**`) dizi başlığı sanılıyor. Eski C derleyicisinde de vardı; sessiz, bellek güvenliği sınıfı.
 - [ ] G99 [S] (D-1031, H0) CI Linux `derleme_olcum`: `kabuk --llvm` 107,7 → 124,5 MB, yerelde ve G6'da fark yok. Ubuntu 26.04 araç zinciriyle yeniden üretilip tepe bileşimi (`strace` mmap) karşılaştırılmalı.
 - [ ] G98 [M] (D-1031, H0/H4) modul/metot cagrisinin (`ic::yeni(n)`) yerele hapsedilen `Dizi` sonucu cagiranin `%rho`suna gidiyor; ayni sekil duz ad
       ile (`yeni2(n)`) islevin kendi bolgesine gider (`cagri_rho_sec`). Guvenli ama uzun omurlu cagiranda birikir. Eski surumde de boyle.
@@ -6022,3 +6023,14 @@
   yoksa modüller bulunamaz ve bellek sessizce düşük ölçülür (iki kez yaşandı).
   CI Linux'ta (daha yeni araç zinciri) `kabuk --llvm` hâlâ 124,5 MB, main 107,7 MB; aynı program Spark ve G6'da main düzeyinde (107,3). Tavanın (127) altında ama
   17 MB'ın nedeni BİLİNMİYOR → G99.
+- 2026-12-24 D-1032 (G97, H2/H3): ANNOTASYONSUZ BAĞLAMA. `değişken x = v` artık değerin tip DÜĞÜMÜNÜ alır ve yazılı annotasyonla aynı yoldan üretilir; önce yalnız
+  IR tipi biliniyordu, gösterilen genişlik ve işaret kayboluyordu (`p = (&t) olarak *tam64` 32 bit okuyordu, `r = &h` alanı 0, `C::B(1, [200])` yükü işaretli).
+  Kapanış dönüşü de aynı kaynaktan (`|| dizi_al(d, 0)`, `|| 8589934592`). Yeni kâhin ikinci derleyici istemez: annotasyonu sil, sonuç aynı kalmalı (475 kaynak,
+  1313 varyant; 47 → 17 fark, sessiz 21 → 0). Sabotaj: 14 kural yakalanıyor; ayırt edilemeyen dört kural 3393 kaynakta aynı IR ile silindi.
+- 2026-12-24 D-1033 (H2/H3): KAPSAYICIDAKİ REFERANSIN ALANI VE 64 BİT İNDEKS. Dört sessiz yanlış kapandı, hepsi eski C derleyicisinde de vardı ya da
+  hiçbir kaynakta şekli yoktu. (a) `d[0].u`, `t.r.u`, `değer(r) => r.u`, `için r: d` (eleman `&S`) sabit 0 okuyordu; kök dizi elemanı ya da referans alan
+  olan atama (`d[i].alan = v`, `t.r.u = v`, `f(..).u = v`) düşüyordu. Çözülemeyen alan artık IR'de tanımsız ad: gürültülü. (b) 32 bite sığmayan indeks
+  kırpılıyordu (`d[4294967296]` = `d[0]`); artık panik. (c) `&T` ardına yazma yalnız kök bağlamada soruluyordu; yol üstündeki her tabanda, değiştiren metotta,
+  `&değişken` almada ve geçici değerde (`f().u = v`) T022. (d) `kendin.<alan>.metot()` hiç denetlenmiyordu (olmayan metot bile sessizdi).
+  Kanıt: 3393 kaynakta IR yalnız düzelen bir dosyada farklı (düz ve `--tahliye`), yeni tanı yok; 17982 bozuk programda listede olmayan sapma yok; dizi sınırı kapısı
+  39 → 50. Sabotaj 26 kural: 22'si yakalanıyor, iki "çözülemedi" bekçisi erişilemez (iç hata için duruyor), ikisi gereksiz çıktı ve silindi.
