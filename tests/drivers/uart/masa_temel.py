@@ -33,6 +33,13 @@ def yazi_denetle(veri, x, y, ad, renk=IC, olcek=1):
     dogrula((x, y, ad), alan(veri, x, y, gen*olcek, 16*olcek), beklenen)
 
 
+def resim_denetle(veri, mimari):
+    x, y, gen, yuk = {'x86_64': (104, 108, 256, 120), 'aarch64': (120, 100, 544, 304)}[mimari]
+    _, _, rgb = duvar_ornekleri()[0]
+    beklenen = b''.join(rgb[r*3//yuk][i*4//gen] for r in range(yuk) for i in range(gen))
+    dogrula('resim.png', alan(veri, x, y, gen, yuk), beklenen)
+
+
 def temel(s, oku, ilk):
     assert oku().startswith(ilk)
     tus(s, 30, harf=97)
@@ -67,9 +74,7 @@ def temel(s, oku, ilk):
     fare(s, 0, 0)
     v = oku()
     yazi_denetle(v, 104, 84, 'Görüntüleyici', ODAK)
-    _, _, rgb = duvar_ornekleri()[0]
-    beklenen = b''.join(rgb[y*3//120][x*4//256] for y in range(120) for x in range(256))
-    dogrula('resim.png', alan(v, 104, 108, 256, 120), beklenen)
+    resim_denetle(v, 'x86_64')
     print('Görüntüleyici PNG OK')
     tus(s, 62, 4)
     kapat()

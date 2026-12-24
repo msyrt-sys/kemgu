@@ -1,1 +1,4 @@
 tests/drivers/imza_tara*.py	calistir_imza_tara
+tests/drivers/uart/arm86.py	calistir_arm_masa_eslik
+tests/qemu/masa_eslik.py	calistir_arm_masa_eslik calistir_surucu84_masa
+docs/drivers/codex86_*	calistir_belge_kapisi

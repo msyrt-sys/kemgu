@@ -28,3 +28,22 @@ bir MAKE sarmalayıcısı seçilen işleri tek tek çalıştırır ve yasak tak�
   çıktı (C86-001). Bu yüzden tüm imajlarda eşitlik sağlanamadı.
 - 22.24–22.38 TSİ. İlk üç commit erken gönderildi. Kök Makefile'da yalnız
   86-dalga86.mk include satırı var. Kök açık liste kullanıyor.
+
+## B · H6
+
+- 22.38–22.46 TSİ. Eşlik tablosunda açılış, taşıma, altı uygulama, kilit,
+  arama ve çöp için 11 satır var. RAMFB kendi çekirdek içi masaüstünü kullanıyor.
+  Terminal tek komutun ilk çıktı satırını gösterir. Dosyalar açık dizinde ad
+  arar. Derin içerik arama, kilitten kullanıcı değiştirme ve ayrı masaüstü
+  sürecinin PID görünümü yalnız x86 tarafında sınandı.
+- `calistir_kem_os_arm` geçti. Hazır çekirdekte `calistir_arm_masa_eslik`
+  KVM 2,24 sn, TCG 2,01 sn. Ortak PSF, PNG, arama ve kilit kâhini. Aynı çekirdekte
+  dalga42_arm_kahin.kos ve dalga43_arm.kos geçti. Piksel bekleme, 32 olaylık
+  virtio kuyruğunda dokuz harflik parolanın sonunun kaybolmasını önledi.
+- x86_64 TCG dalga43-arama 46 sn, dalga43-kilit 78 sn ve
+  calistir_x86_masaustu_temel 68 sn geçti. Bu üçü mevcut kapılar.
+- Sabotajda yalnız ARM birleşik kaynağında resmin her satırı ilk satırdan
+  çizildi. ELF derlendi, son piksel 487598 yerine 2a6077, kapı rc 1.
+- `make test_secili TABAN=4f6fc11b` 12 hedefe genişledi. Ortak sürücü
+  takımını da seçtiği için yerel sınırda kesildi. İlgili kapılar yukarıda
+  tek tek koşuldu. Kayıt denetimi 288 kök kapı, imza taraması sıfır.
