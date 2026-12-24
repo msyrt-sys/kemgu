@@ -54,7 +54,7 @@ okumasıyla TCG, EL2 ve KVM geçti. RX yolunu tek okumaya çevirdikten
 sonra kapı yine geçti. x86 UEFI'de dalga41-kur geçti. microvm'de
 ilk denemede -4 dönen disk, kanal 0 kalibrasyonundan sonra DISK RW,
 FS RW ve FS SYSCALL kontrollerini geçti. `calistir_kem_os_x86`
-kök tarifindeki UART disassembly beklentisi hâlâ kırmızı.
+kök tarifindeki UART disassembly beklentisi ilk koşuda kırmızı.
 
 `calistir_mmio_volatile` her çağıranın döngüsünde aygıt okuması arıyor.
 Bu nedenle used.idx döngüleri ait oldukları işlevlerde kaldı. RX için
@@ -101,6 +101,7 @@ bozmalar için de geçiş ölçütü beklenen koşulun reddedilmesi.
 | dhcp_kira | Bağlı durumda T1 yenilemesi yok | İlk adres kaldı, unicast ACK bekleyişi reddetti |
 | x86_surucu_ag | TCP ve DHCP alt kapılarında yukarıdaki iki bozma | İki alt kâhin de rc=1 |
 | bm_x86_tcp_kayip | Konukta her yeniden iletimi iki kez say | Kısa aktarımda konuk 10, kapalı pcap 5, ret |
+| bm_x86_ag_iki | Sunucu nc 9122, beklenen 9121 | İki konukta LISTEN bekleyişi reddetti |
 | usb_yuk | Yazılan dizide çarpan 31 yerine 32 | 67.108.864 bayt doğru, SHA-256 yanlış, ret |
 | x86_usb_cikar_tak | Yeni fd yerine eski fd ile oku | EIO -5, USB FD YENI OK gelmedi, ret |
 
@@ -122,3 +123,10 @@ Bu 132 ölçüm dalga 84'e ait. Yeni bağ veya kaldırılacak eski tarif yok.
 Köprü 124 sn içinde dil kartı ve 319/319 testi geçti. USB yükünün ilk
 turunda doğrulama başarılı olsa da dış yük betiği çıkışta hata verdi.
 Bu tur matriste geçiş olarak sayılmadı.
+
+
+### C · Seri port doğrulaması
+
+COM1 ve PCI verici beklemesi değişince `make -j1 calistir_kem_os_x86`
+26 sn içinde geçti. Altıncı kanıtın iki komutu, ring3'ten UART satır
+okuması, istisna ve panik yolları da çalıştı. Kök tarife dokunulmadı.

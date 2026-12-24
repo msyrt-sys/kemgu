@@ -81,9 +81,13 @@ KUR YETKI IADE ile durdu ve kâhin yine düştü.
   `ldr w8, [x0], #-0x100` idi. Sabit adresli kgic_oku32 ile iki
   kapasite okuması da düzeliyor. x86 microvm'de PIT kanal 2 yerine
   henüz IRQ0 kurulmadan 11932 darbeyle kanal 0 kullanıldı.
-- x86 kâhini kem_uart_bayt içinde outb ve inb bekliyor. Bu ikili
-  kem_uart_ham_yaz'a atlıyor. llvm-objdump ile yardımcının içinde iki
-  komut da görüldü. Kök Makefile ve UART değiştirilmedi.
+- x86 kâhini kem_uart_bayt içinde outb ve inb bekliyor. İlk ikili
+  kem_uart_ham_yaz'a atlıyordu. COM1 ve PCI UART içinde 100.000 turluk
+  iki THRE beklemesi daha bulundu. Hazır vericide doğrudan yazılıyor.
+  Verici meşgulse kalibrasyon sonrası 2 ms TSC ve PAUSE, erken panikte
+  veya TSC durduğunda sonlu tur koruması var. Önceki süre aşımı davranışı
+  korundu. COM1 son yazıyı deniyor, PCI UART baytı atlıyor. Kök tarifi
+  değiştirmeden iki G/Ç komutu da artık istenen işlevde görülüyor.
 
 ## D · C84-002
 
