@@ -44,3 +44,47 @@ Yalnız bu ağaç, yerel QEMU ve build altındaki imajlar. Eşzamanlı en çok i
 - `make test_secili TABAN=4c45a25c` belge kapısının ardından henüz
   yenilenmeyen surucu_kapilari.tsv ve KAPI_YUZEY_HARITASI.md nedeniyle
   durdu (rc 2). `calistir_kapi_kayit` 288 bağlı kapıyla geçti.
+
+## C · Kabul provası (H5, H4)
+
+- [Koşu ve karar kılavuzu](codex87_kabul.md). QEMU provası mevcut Dalga 41
+  eşlerini, seri koşucuyu ve H6 ekran özetlerini kullanır. Yeni bağımlılık yok.
+  Konuk yeniden açılırsa veya kimlik, PID, konuk saati ya da CPU süresi
+  sürekliliği bozulursa sonuç kırmızı. Kesinti sonrası yeni dosyaya BAŞTAN.
+- `make -j1 calistir_kabul_egilim` altı test, 0,076 sn. Gürültülü 1440
+  örnekte ısınma sonrası yığın eğimi +0,00346 bayt/tur, sınır 0,07633,
+  yeşil. Tur başına 64 bayt eklenince +64,00346, kırmızı. 120 örnekte
+  +63,095 ve sınır 9,010, yine kırmızı. Eksik gerçek günlük 5/120 ile rc 1.
+- `make -j1 calistir_kabul_10dk` 22.49–22.59, 600,07 sn, 10/10,
+  KISA, rc 0. `build/kabul87/8f54ebf165a6961c.jsonl` çevrimdışı da aynı.
+  Kök takım bu provayı çalıştırmaz. Harita, tarif, .PHONY, açık dışlama ve
+  kök takımdan ayrılık seçici kayıt denetiminde birlikte zorlanıyor.
+- Sınıf denetimi Pi kuyruğunun kaydını eksik buldu. Pi ve ortak disk için
+  tek konuk tavanlarını ve Pi sınıfını ekledim. `calistir_kapi_butcesi`
+  289 kapı, 189 bellek kaydı ve 56 koşucu testinde geçti. shellcheck
+  kurulu olmadığı için bir koşucu sınaması atlandı. `calistir_kapi_kayit`
+  ve `python3 -B tools/kapi/secici_ornekleri.py` geçti.
+- A tekrar ölçümü, 22.59–23.01. Üç geçici çekirdeği bu kez doğrudan
+  `kur87.py` içindeki denetimlerden geçirdim. Onaysız işlem `red`,
+  yedek başlık ve tablonun ikisini de atlama `kontrol` (iki tablo farklı),
+  üst sınır +1 `sinir` (LBA 153600) içinde yakalandı. Kaynakta sabotaj yok.
+- 23.01–23.03, yeni kök kapıları tek işte 78 + 5 + 1'den az saniye.
+  Çekirdek önbelleği isabet etti, ret ELF'i yeniden derlendi. Kök toplam
+  artışı bu ölçümde dört dakikanın altında.
+- `make -j1 test_secili TABAN=28fab431` 23.03–23.15. Dil kartı ve 320 test,
+  ikinci gerçek 10 dakika, eğilim, bütçe ve kayıt geçti. Kapanışa bırakılan
+  iki üretilmiş dosya bayat olduğu için rc 2. Tüm seçici denemelerinde
+  iç make çağrısı tek işle sınırlandı ve yasak takım adları engellendi.
+- 23.15, bağımsız QEMU'da yalnız bu deneme için -no-reboot kaldırıldı.
+  `yenidenbaslat` sonrasında araç açılış satırını tanıyarak kırmızı verdi.
+  Önce okunabilen /ram deneme dosyasının kaybı ayrıca doğrulandı.
+- 24 Aralık 22.48–25 Aralık 00.48, `kabul_2s` tarifindeki aynı
+  `tools/kosucu/kabul87_kos.py --dakika 120` çağrısı. 7200,105 sn,
+  tek konuk ve PID, 120/120 örnek, rc 0. İlk 60 örnek ısınma. Son
+  60 örnekte çekirdek yığını +349,88 bayt/tur, standart hata 669,40,
+  eşik 2677,58. Boş çerçeve, açık tanıtıcı ve TCP yuvası eğimleri sıfır.
+  Sonuç YEŞİL. Çalışma sırasında eklenen zaman aralığı ve soket sayısı
+  denetimleriyle aynı dosya baştan değerlendirildi ve geçti. Soket eğimi
+  de sıfır. Gerçek gürültüde 64 bayt/tur sızıntıyı dışlayan bir sonuç değil.
+- Yerel ham kayıt `build/kabul87/5666253a0e6f8080.jsonl`, SHA-256
+  `7642e347f8f85e063db3dc28d4a3d5e5b09b6341c4a55374478c7ddd66f620e7`.

@@ -99,10 +99,17 @@ def main():
     if len(surucu) <= len(tarifler):
         raise SystemExit(f"🔴 {SURUCU_MK} hedefleri okunamadı")
     tumu = {k for k in onkosul_agaci(tarifler, "test_tumu") if k.startswith("calistir_")}
-    eksik = set().union(*kurallar.values()) - tumu - {"test_tumu"}
+    desenler = disarida_oku()
+    # Yalnız seçiciye bağlı her hedef tarifli, kayıtlı, gerekçeli ve .PHONY olmalı.
+    ek = set(tarifler["kapi_secili_ek"].onkosullar) if "kapi_secili_ek" in tarifler else set()
+    secilen = set().union(*kurallar.values())
+    for ad in ek:
+        if (ad not in secilen or ad not in desenler or ad not in phony
+                or ad not in tarifler or not tarifler[ad].komut or ad in tumu):
+            raise SystemExit(f"Geçersiz seçici ek kapısı: {ad}")
+    eksik = secilen - tumu - ek - {"test_tumu"}
     if eksik:
         raise SystemExit(f"Haritada takım dışı kapılar: {sorted(eksik)}")
-    desenler = disarida_oku()
     hata = 0
     dalgalar = {k for k in surucu if dalga(k)}
     for k in sorted(dalgalar):
