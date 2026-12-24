@@ -80,3 +80,36 @@ H6 yığın üst sınırı ve piksel denetimleri de sürer.
 - `make test_secili TABAN=48af8c71` beş hedef seçti. PXE kâhini aynı anda
   üç QEMU açtığından alt çağrı durduruldu. Kayıt geçti. Seçici örneklerinin
   önkoşulu üretilen iki tablonun bayat olduğunu bildirdi. Kapanışta yenilenecek.
+
+Son H4 koşusu (masaüstünde de ısınma turu) 152 sn, 6 + 17 çift örnek
+başarılı. Kilit testinde PPM dosyası sonraki ölçümle değiştiğinden maskeli
+örnek artık geri tuşundan önce saklanıyor. `dalga43-kilit` ve RAMFB tekrar geçti.
+
+## D · H5
+
+`make calistir_x86_bozuk_dosya` altında tek TCG konuğu, ağ yok. Geçici
+GPT diski yalnız build altında. `tests/drivers/uart/bozuk86.py` korpusu
+üretir, `docs/drivers/codex86_bozuk.tsv` beklenen mesaj ve çıkış kodudur.
+14 biçim × 4 hata ve her biri için sağlam örnek. PNG genişliği değiştirilince
+CRC, TAR boyu değiştirilince sağlama yeniden hesaplanır. TXT ve HTML'de
+kesik UTF-8, NUL ve 65.537 bayt, CSV'de kapanmayan veya yersiz tırnak ve
+65.537 bayt kullanılır. Başlıksız metin için uydurma ikili başlık yok.
+Kayıt ayarları CFG ve KEMOT41 oturum DAT yedeğini kapsar.
+
+- Etkin ayarı değiştirmeyen yönetici komutları `ayarlar denetle /ev/sistem.cfg`
+  ve `ayarlar denetle /ev/oturum.dat`. Mevcut ayar ve oturum çözücüleri
+  çağrılır. Açılıştaki varsayılan ayara dönüş davranışı değişmedi.
+- Sağlam görüntüler ve metin için tuş bekleme durumu görülmeden çıkış tuşu
+  gönderilmez. Kod 0 şart. Sağlam WAV bir sessiz çerçeve, ses aygıtsız
+  konukta çözücüden geçerek AC97 yok hatası verir. Bozuk WAV yalnız biçim
+  hatası vermeli. Gzip'in sağlam çıktısı /ev'den tekrar okunur.
+- Her bozuk örnekte tek satır, uygulama varsa süreç çıkışı, hemen ardından
+  `echo $?`, `sistem durum`, QMP ve H4 kaynak denetimi. Ayrı ARM64 KVM
+  testinde bozuk PNG'nin hata satırı ve aynı pencerede sonraki PNG'nin tüm
+  pikselleri geçti. `make calistir_arm_masa_eslik` RAMFB süresi 2,96 sn.
+- Sabotaj için build içinde boş resim hatası sonrası çıkış 2 yerine 0 yapıldı.
+  Yeniden derlenmiş ELF, aynı iletiye karşın bos.png pid=4 aşamasında reddedildi.
+- `make test_secili TABAN=687ea412` tam takıma genişledi. Paralel koşum eki
+  gereği başlatılmadı. İmza taraması sıfır, kapı kayıt denetimi 289 kök kapı.
+- Kök H5 kapısı 49 sn geçti. Tüm kapanışlarda net çekirdek 1.590.240,
+  kalıcı 1.211.184 bayt, boş sayfa 112.899, FD 0.

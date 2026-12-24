@@ -18,7 +18,8 @@ def kos(w, imaj=Path('build/kem_os.img')):
     parola = 'yonparola'
     dosyalar = {'sistem': {'kullanicilar': kayit('yon', 1001, 0, parola)},
                 'ayarlar': {'sistem.cfg': b'ekran=1024x768\nklavye=us\n'},
-                '': {'a-rapor.txt': b'not', 'resim.png': duvar_ornekleri()[0][1]}}
+                '': {'a-rapor.txt': b'not', 'resim.png': duvar_ornekleri()[0][1],
+                     'bozuk.png': duvar_ornekleri()[2][1]}}
     with kabuk_ac(w/'vm', imaj.resolve(), True,
                   dosyalar=dosyalar, ek=EK) as (c, q, _):
         parola_yurut(c, 'giris yon', parola, b'GIRIS yon\n')
@@ -75,6 +76,10 @@ def kos(w, imaj=Path('build/kem_os.img')):
         hucre(120, 116, 'Kaydedildi', arka=0x285482)
         kapat()
         baslik(104, 68, 'Dosyalar')
+        ara('bozuk', 'bozuk.png')
+        bas('ret')
+        hucre(104, 108, 'Resim açılamadı')
+        # Aynı pencerede ikinci dosya başarıyla açılabilmeli.
         ara('resim', 'resim.png')
         bas('ret')
         baslik(120, 76, 'Görüntüleyici')
