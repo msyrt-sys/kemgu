@@ -443,3 +443,22 @@ başka işler vardı. Süreler önkoşullar dahil duvar saniyesi.
   KVM PSK deneyinde ağ ve vCPU iş parçacıkları aynı konak çekirdeğini
   paylaşır. Bilet kaydını kaldıran `--psk-sabotaj` deneyi beklenen
   `[False, True]` yerine `[False, False]` ile reddedildi.
+- **`dalga41-uzun`** 2.489,56 sn, rc 0. Etam yalnız 1.927. komutta
+  beklenen yankının eksik olduğunu kaydetti. Yanıt saklanmadığı için
+  bu tek olayın nedeni kesinleştirilemedi. 65 ile aynı Unix soketi
+  yolunu kaldırdım. Yeni kâhin bir istemden sonraki baytları saklıyor
+  ve yanlış yanıtta son 500 baytı bildiriyor. Tek açılışta 10.000
+  yankı, 200 SSH oturumu, 500 HTTPS isteği ve 16 × 64 MiB NVMe okuması
+  tamamlandı. Bütün örneklerde 40.888 boş çerçeve ve sıfır süreç var.
+  `kem_bump` farkı başta 2.033.696 bayt, 500–10.000. komut arasında
+  2.558.368, SSH sonunda 2.623.952, HTTPS sonunda 2.755.120, okuma
+  sonunda 3.476.544 bayt. Bu sayaç canlı tahsis sayısını ölçmez.
+
+### Teslim denetimi
+
+`make -f Makefile -f tests/drivers/Makefile.drivers -k -j4 --output-sync=target calistir_kapi_kayit calistir_uretilenler calistir_chatgpt_kopru lint`
+rc 0. Kayıt 816 farklı kapı, 60 üretilen dosya güncel, köprü 319/319,
+envanter 125 kapsam yolu. Birleşim sonrası sınanan sürücü kaynaklarında
+yeni T014 veya T048 hatası çıkmadı. `git diff --check origin/main`
+temiz. Etam'daki yedi tekil kapının altısı geçti. Açık kalan C84-003
+için yetkili bakımcının donuk kaynak özetini gözden geçirmesi gerekiyor.
