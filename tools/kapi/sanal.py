@@ -30,11 +30,20 @@ def tarif(yol=KILAVUZ):
     return kod
 
 
+def klon_ortami():
+    # Her Makefile kendi QEMU sarmalını ekler. Dış sarmalı aktarırsak iki
+    # sarmal gerçek ikili yerine dönüşümlü olarak birbirini başlatır.
+    ortam = {k: v for k, v in os.environ.items()
+             if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKE", "PYTHONPATH", "KEMGU_QEMU_KAYDI"}}
+    ortam["PATH"] = os.pathsep.join(
+        yol for yol in os.get_exec_path()
+        if Path(yol).resolve().parts[-4:-1] != ("tests", "qemu", "sarmal"))
+    return ortam
+
+
 def imaj(depo):
     kod = tarif()
-    # Ana make çağrısının değişkenlerini ve iş sunucusunu klona aktarma.
-    ortam = {k: v for k, v in os.environ.items()
-             if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKE", "PYTHONPATH"}}
+    ortam = klon_ortami()
     sonuc = subprocess.run(shlex.split(kod["sanal", "imaj"]), cwd=depo, env=ortam,
                            stdout=subprocess.PIPE, text=True, encoding="utf-8")
     if sonuc.returncode:

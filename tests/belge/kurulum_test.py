@@ -1,4 +1,5 @@
 """Kurulum tarifindeki bozuk veya tehlikeli örnekler sürece ulaşmamalı."""
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -29,6 +30,13 @@ class KurulumTest(unittest.TestCase):
                 dosya = self.degistir(kurulum.GIRIS, eski, yeni)
                 with patch.object(kurulum, "GIRIS", dosya), self.assertRaises(ValueError):
                     kurulum.oku(dosya)
+
+    def test_ic_make(self):
+        yollar = ["tests/qemu/sarmal/aarch64", "tests/qemu/sarmal/x86_64", "bin"]
+        with patch.dict(os.environ, PATH=os.pathsep.join(yollar), MAKEFLAGS="-j2"):
+            ortam = sanal.klon_ortami()
+        self.assertEqual(ortam["PATH"], "bin")
+        self.assertNotIn("MAKEFLAGS", ortam)
 
     def test_sanal(self):
         for ad in ("x86", "arm"):
