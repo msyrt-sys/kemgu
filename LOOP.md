@@ -1034,6 +1034,7 @@
       gösterilen genişlik 32 bit; `r: &H` silinince alan 0; `t: tam64 = görev_birleştir(..)`; ikisi çökme) + 22 geçersiz IR (bağlamsız `değer/tamam/hata/hiç`,
       kapanış döndüren çağrı). Aynı sınıf çeşit yükünde: `S::V(hiç)`, `S::V(tamam(m))`, `S::V(islev_adi)`, `S::V(metin_birlestir(..))` geçersiz IR. `S::V(&m)` çıkarılmaz (üretici `T = &U`
       yükünü taşımıyor). Yapılacak: tip değerden çıkarılsın ya da tanı verilsin; sınama kapıya bağlansın.
+- [ ] G99 [S] (D-1031, H0) CI Linux `derleme_olcum`: `kabuk --llvm` 107,7 → 124,5 MB, yerelde ve G6'da fark yok. Ubuntu 26.04 araç zinciriyle yeniden üretilip tepe bileşimi (`strace` mmap) karşılaştırılmalı.
 - [ ] G98 [M] (D-1031, H0/H4) modul/metot cagrisinin (`ic::yeni(n)`) yerele hapsedilen `Dizi` sonucu cagiranin `%rho`suna gidiyor; ayni sekil duz ad
       ile (`yeni2(n)`) islevin kendi bolgesine gider (`cagri_rho_sec`). Guvenli ama uzun omurlu cagiranda birikir. Eski surumde de boyle.
 - [ ] G96 [S] (D-1031, H0) kazanci derleyicinin KENDISI ancak tohum yenilenince gorur (`build/codegen`i eski tohum uretir): olculen `--check` talimati
@@ -6019,3 +6020,5 @@
   dizinlenen `Dizi<tam32>`ydi, büyürken eski kopyaları bölgede kaldı (+3,5 MB; CI'ın araç zincirinde +20 MB). `Dizi<tam8>` + baştan kapasite: main düzeyi.
   DERS: düğüm sayısına göre dizinlenen önbellek ilk kullanımda `dizi_kapasite_ayarla` ister. ÖLÇÜM ARACI: `comb.kem` depo kökünden derlenmeli,
   yoksa modüller bulunamaz ve bellek sessizce düşük ölçülür (iki kez yaşandı).
+  CI Linux'ta (daha yeni araç zinciri) `kabuk --llvm` hâlâ 124,5 MB, main 107,7 MB; aynı program Spark ve G6'da main düzeyinde (107,3). Tavanın (127) altında ama
+  17 MB'ın nedeni BİLİNMİYOR → G99.
