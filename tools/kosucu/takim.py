@@ -23,9 +23,9 @@ from kabul import havuz_ortami
 from kaynak import saglik, sagligi_yaz, yerel_is_sayisi
 from sureler import gecmisi_oku, kaydet, medyanlar, profil, oranlar
 
-# Bu dört kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
+# Bu üç kapının kapsadığı ARM çalışma kümesi KVM gerektiren matrislerden
 # bağımsızdır. UART mock, Spark imaj kapısının ortak önkoşuludur.
-ARM_TCG_KOKLER = {"calistir_arm_kuyruk_hazir", "calistir_spark_imaj_denetimi", "calistir_arm_uart_mmio32"}
+ARM_TCG_KOKLER = {"calistir_spark_imaj_denetimi", "calistir_arm_uart_mmio32"}
 # WSL2'de kırmızı veren veya iki hızlandırıcıyla da belirgin biçimde
 # yavaş kalan kapı grupları Spark'ta kalır.
 WSL_YEREL_KAPILAR = {
@@ -79,9 +79,7 @@ class Parca:
 def hedefleri_sirala(tarifler, hedefler, sureler):
     # Bu kökler sonraki kapılar için ortak ürünleri, özellikle derleyiciyi
     # ve disk imajını, ilk make işlerinde başlatır.
-    # Altı saatlik gözlemi de ilk turda başlat.
-    once = {"calistir_codegen_bootstrap", "calistir_altin_sonuc", "calistir_bm_x86_disk",
-            "calistir_surucu84_uzun"}
+    once = {"calistir_codegen_bootstrap", "calistir_altin_sonuc", "calistir_bm_x86_disk"}
 
     from rapor import bagimlilik_zinciri
 
@@ -167,6 +165,11 @@ def lpt_yerlesim(tarifler, siniflar, hedefler, kaynaklar, bellek, sureler, arm_t
 
 def planla(tarifler, siniflar, kaynaklar=(), *, arm_tcg=False, sureler=None):
     sirali = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
+    # Ortak derleme önkoşulları paylaşılabilir. Bağımsız deneyler tam
+    # takımın yerel veya uzak parçasına hiçbir yoldan girmemeli.
+    ayri = {ad for ad in agac(tarifler, sirali) if ad.startswith("calistir_surucu84_")}
+    if ayri:
+        raise ValueError(f"Bağımsız sürücü kapısı tam takımda: {sorted(ayri)}")
     if len(kaynaklar) < 2:
         secimler = [("yerel", sirali)]
     else:

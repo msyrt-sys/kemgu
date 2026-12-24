@@ -46,7 +46,8 @@ d84_birim_hazir:
 $(D84_BIRIM): d84_birim_hazir
 else
 $(D84_BIRIM): $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
-calistir_chatgpt_kopru: $(D84_BIRIM)
+.PHONY: d84_kopru
+d84_kopru: $(D84_BIRIM)
 endif
 
 $(D84_BIRIM):

@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
-"""[D-867] G2/G3 KAPI KAYIT DENETİMİ.
+"""G2/G3. Kök ve sürücü make veritabanlarını ayrı ayrı gez.
 
-G2: D-645'te yeni kapı `test_tumu` satırı yerine `.PHONY` satırına eklendi — kapı KOŞMADI, `rc=0`.
-G3: kapı listesi iki yerde (`.PHONY` + `test_tumu`) ayrı ayrı tutuluyor (D-407 ayrışma yüzeyi).
-Bu araç make veritabanından (tarifler + `.PHONY`) şu koşulları denetler:
-  (1) test_tumu'dan ulaşılan her `calistir_*` kapısı `.PHONY`dir (aynı adlı dosya kapıyı sessizce atlatmasın);
-  (2) `.PHONY` + tarifi olan her `calistir_*` kapısı ya test_tumu'dadır ya da `test/olcum/kapi_disarida.tsv`de
-      GEREKÇESİYLE yazılıdır; listedeki bayat desen de (artık eşleşmiyor) kırmızıdır (D-534);
-  (3) yalnız sürücü mk'lerinde (`tests/drivers/Makefile.drivers`) tarifi olan her `calistir_*` kapısı test_tumu'dan
-      bir alt make çağrısıyla koşar ya da aynı listede gerekçelidir. (1) ve (2) yalnız kök Makefile'ı okuduğu için
-      bu kapılar görünmüyordu (`calistir_ps_qmp` ve sekiz komşusu tam takımda hiç koşmamıştı).
-  (4) dalgaNN-* hedefleri, yalnız önkoşulu bulunanlar dahil, her iki dosyada aynı denetime tabidir.
+Kamuya açık calistir_* ve dalgaNN-* adları üç takımdan birine veya
+ölçülmüş bir istisnaya ait olmalı. Yeni tarifi .PHONY listesine yazmayı
+unutmak da denetimi atlatmamalı. Seçici yalnız tam takımı kullanır.
 """
 import os
 import re
@@ -20,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_tarifleri import onkosul_agaci, tarifleri_ayir, veritabani_oku  # noqa: E402
 
+TAKIMLAR = ("test_tumu", "test_surucu_genis", "test_dayaniklilik")
 KOK = Path(__file__).resolve().parents[2]
 LISTE = KOK / "test/olcum/kapi_disarida.tsv"
 SURUCU_MK = "tests/drivers/Makefile.drivers"
@@ -65,12 +59,17 @@ def dalga(ad):
     return re.fullmatch(r"dalga[0-9]+-\S+", ad) is not None
 
 
+def kapi(ad):
+    return ad.startswith("calistir_") or dalga(ad)
+
+
+def takimlar(kok, surucu):
+    return {ad: alt_make_ulasimi(kok, surucu, ad) for ad in TAKIMLAR}
+
+
 def surucu_disarida(kok_tarifler, surucu_tarifler):
-    """Yalnız sürücü mk'lerinde tarifi olup test_tumu'dan koşmayan kapılar."""
-    kosan = alt_make_ulasimi(kok_tarifler, surucu_tarifler)
-    return sorted(k for k, t in surucu_tarifler.items()
-                  if ((k.startswith("calistir_") and t.komut) or dalga(k))
-                  and k not in kok_tarifler and k not in kosan)
+    kosan = set().union(*takimlar(kok_tarifler, surucu_tarifler).values())
+    return sorted(k for k in surucu_tarifler if kapi(k) and k not in kok_tarifler and k not in kosan)
 
 
 def disarida_oku():
@@ -110,46 +109,42 @@ def main():
     eksik = secilen - tumu - ek - {"test_tumu"}
     if eksik:
         raise SystemExit(f"Haritada takım dışı kapılar: {sorted(eksik)}")
-    hata = 0
-    dalgalar = {k for k in surucu if dalga(k)}
-    for k in sorted(dalgalar):
-        if not (surucu[k].komut or surucu[k].onkosullar):
-            print(f"  🔴 {k} — dalga hedefinde tarif veya önkoşul yok")
-            hata = 1
-    for k in sorted((dalgalar - phony_hedefleri(birlesik)) | ((dalgalar & tarifler.keys()) - phony)):
-        print(f"  🔴 {k} — dalga hedefi .PHONY değil")
-        hata = 1
-    for k in sorted(tumu - phony):
-        print(f"  🔴 {k} — test_tumu'da ama .PHONY DEĞİL (aynı adlı dosya kapıyı sessizce atlatır)")
-        hata = 1
-    erisilen = alt_make_ulasimi(tarifler, surucu)
-    disarida = sorted(k for k in tarifler if k not in erisilen and
-                      (dalga(k) or (k in phony and k.startswith("calistir_") and tarifler[k].komut)))
-    kullanilan = set()
-    for k in disarida:
-        eslesen = {k} & desenler.keys()
-        if not eslesen:
-            print(f"  🔴 {k} — .PHONY ve tarifli ama test_tumu'da YOK; takıma ekle ya da "
-                  f"{LISTE.relative_to(KOK)}'ye gerekçesiyle yaz (G2: yama yanlış satıra gitmiş olabilir)")
-            hata = 1
-        kullanilan.update(eslesen)
-    surucu_disi = surucu_disarida(tarifler, surucu)
-    for k in surucu_disi:
-        eslesen = {k} & desenler.keys()
-        if not eslesen:
-            print(f"  🔴 {k} — tarifi yalnız sürücü mk'lerinde ve test_tumu'dan KOŞMUYOR; kök Makefile'da bir "
-                  f"şemsiyeyle bağla ya da {LISTE.relative_to(KOK)}'ye gerekçesiyle yaz")
-            hata = 1
-        kullanilan.update(eslesen)
-    for d in sorted(set(desenler) - kullanilan):
-        print(f"  🔴 {LISTE.relative_to(KOK)}: '{d}' BAYAT — dışarıdaki hiçbir kapıyla eşleşmiyor (takıma girdi ya da silindi)")
-        hata = 1
-    if not hata:
-        print(f"Kapı kayıt denetimi geçti: test_tumu {len(tumu)} kapı (hepsi .PHONY); "
-              f"{len(dalgalar & erisilen)}/{len(dalgalar)} dalga hedefi bağlı, "
-              f"dışarıda {len(disarida)} kök + {len(surucu_disi)} sürücü kapısı, hepsi gerekçeli "
-              f"({len(desenler)} tam ad).")
-    return hata
+    gruplar = takimlar(tarifler, surucu)
+    tum, genis, uzun = (gruplar[k] for k in TAKIMLAR)
+    erisilen = tum | genis | uzun
+    kayit = {k for k in surucu.keys() | tarifler.keys() if kapi(k)}
+    istisna = desenler.keys()
+    hatalar = []
+
+    def denetle(adlar, neden):
+        hatalar.extend(f"{k} — {neden}" for k in sorted(adlar))
+
+    denetle(set(TAKIMLAR) - phony, "kök hedefi eksik veya .PHONY değil")
+    for ad, grup in gruplar.items():
+        if not grup & kayit:
+            hatalar.append(f"{ad} — boş takım")
+        denetle((grup & set(TAKIMLAR)) - {ad}, f"{ad} başka takımı çağırıyor")
+    # Derleyici ve ortak imajlar aynı önkoşulu kullanabilir. Şemsiye
+    # ve sürücü deneylerini yanlış takıma bağlamak ise hatadır.
+    ortak = {"calistir_kem_os_arm", "calistir_kripto_check", "calistir_smp_queue_test_arm",
+             "calistir_stdlib_check", "calistir_uretilenler"}
+    denetle((kayit - ortak) & ((tum & genis) | (tum & uzun) | (genis & uzun)), "birden çok takımda")
+    denetle({"calistir_surucu84_uzun"} - uzun, "dayanıklılık takımında yok")
+    denetle({"calistir_surucu84_" + ad for ad in ("temel", "masa", "uygulama")} - genis,
+            "geniş sürücü takımında yok")
+    denetle((kayit & erisilen & tarifler.keys()) - phony, "kökte .PHONY değil")
+    denetle((kayit & erisilen) - phony_hedefleri(birlesik), "sürücü yapımında .PHONY değil")
+    denetle({k for k in kayit if k not in surucu or not (surucu[k].komut or surucu[k].onkosullar)},
+            "tarif veya önkoşul yok")
+    denetle(kayit - erisilen - istisna, f"üç takımda da YOK ve {LISTE.relative_to(KOK)} içinde gerekçesiz")
+    denetle(istisna - (kayit - erisilen), "BAYAT istisna")
+    if hatalar:
+        print("\n".join("  🔴 " + h for h in hatalar))
+        return 1
+    for ad, grup in gruplar.items():
+        print(f"{ad}: {len(grup & kayit)} kapı, {sum(map(dalga, grup))} dalga hedefi")
+    print(f"Kapı kayıt denetimi geçti. {len(kayit)} farklı kapı, {len(istisna)} gerekçeli istisna.")
+    return 0
 
 
 if __name__ == "__main__":

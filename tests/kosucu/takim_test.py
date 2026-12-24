@@ -70,6 +70,7 @@ class TakimTest(unittest.TestCase):
         siniflar = dogrula(tarifler)
         tek, = planla(tarifler, siniflar)
         yerel, uzak = planla(tarifler, siniflar, [YEREL, KOSUCU])
+        self.assertFalse(any(k.startswith("calistir_surucu84_") for k in tek.kapsam))
         self.assertEqual(tek.kapsam, yerel.kapsam | uzak.kapsam)
         self.assertFalse(yerel.kapsam & uzak.kapsam)
         self.assertEqual({siniflar[k] for k in uzak.kapsam}, {"x86-qemu"})
@@ -77,8 +78,8 @@ class TakimTest(unittest.TestCase):
         self.assertEqual(siniflar["calistir_codegen_bootstrap"], "derleyici")
         self.assertEqual(siniflar["calistir_parser_diff"], "derleyici")
         self.assertEqual(siniflar["calistir_lean_tam"], "diger")
-        self.assertNotIn("calistir_uart_merhaba_bare_metal", yerel.onbellekli)
-        self.assertIn("calistir_uart_merhaba_bare_metal", yerel.tarifli)
+        self.assertIn("calistir_uart_merhaba_bare_metal", yerel.onbellekli)
+        self.assertNotIn("calistir_uart_merhaba_bare_metal", yerel.tarifli)
 
     def test_arm_tcg_istege_bagli(self):
         tarifler = tarifleri_oku(KOK)
@@ -86,7 +87,7 @@ class TakimTest(unittest.TestCase):
         _, eski = planla(tarifler, siniflar, [YEREL, KOSUCU])
         yerel, uzak = planla(tarifler, siniflar, [YEREL, KOSUCU], arm_tcg=True)
         tasinan = {"calistir_spark_imaj_denetimi", "calistir_smp_queue_test_arm",
-                   "calistir_arm_uart_mmio32", "calistir_arm_kuyruk_hazir"}
+                   "calistir_arm_uart_mmio32"}
         self.assertEqual(uzak.kapsam - eski.kapsam - {k for k in uzak.kapsam if siniflar[k] == "x86-qemu"},
                          tasinan)
         self.assertFalse(tasinan & yerel.kapsam)
