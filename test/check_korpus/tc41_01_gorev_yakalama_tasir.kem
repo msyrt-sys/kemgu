@@ -17,14 +17,14 @@
 //   `kanal<T>` MUAF — threadler arasi paylasim icin TASARLANMISTIR; R-KANAL
 //     transferi KANAL YUKU icindir, kanalin KENDISI icin degil.
 
-// (1) IHLAL: dizi yakalandi, SONRA ana thread'den okundu.
+// (1) IHLAL: dizi yakalandi, gorev SURERKEN ana thread'den okundu. [D-1039] Birlestirmeden sonra okumak serbest.
 işlev tasinan_diziye_erisim() -> tam32 {
     değişken xs: Dizi<tam32> = [0];
     eşleş görev_başlat(|| { dizi_yaz(xs, 0, 1); ver 0; }) {
-        tamam(t) => { değişken _r = görev_birleştir(t); }
+        tamam(t) => { değişken y = dizi_al(xs, 0); değişken _r = görev_birleştir(t); }   // L002
         hata(_e) => { ver 90; }
     }
-    ver dizi_al(xs, 0);          // L002
+    ver dizi_al(xs, 0);
 }
 
 // (2) IHLAL: IKI gorev AYNI diziyi yakaliyor (D-504'un olctugu yaris).

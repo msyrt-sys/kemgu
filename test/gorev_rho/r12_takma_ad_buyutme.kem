@@ -26,8 +26,9 @@ işlev main() -> tam32 {
         ver 0;
     }) {
         tamam(g) => {
+            t = t + görev_birleştir(g);
             değişken x2: Dizi<tam32> = dizi_al(k2, 0);
-            t = t + görev_birleştir(g) + dizi_al(x2, 1000) - 985;
+            t = t + dizi_al(x2, 1000) - 985;
         }
         hata(h) => { ver 2; }
     }
