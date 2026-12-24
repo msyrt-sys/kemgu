@@ -13596,7 +13596,8 @@ işlev kd_ayar_denetle(d: &değişken KabukDisk,yol: metin) -> sonuç<Dizi<metin
         } }
     } }
     ekran_cift_yaz("AYAR GECERLI");
-    ver tamam([]);
+    değişken bos: Dizi<metin> = [];   // tohum derleyicisi `tamam([])`in öğe tipini çıkaramıyor
+    ver tamam(bos);
 }
 
 işlev kd_ayar_komut(d: &değişken KabukDisk,arg: metin,ke: &değişken KabukEkran,im: &değişken EkranFare,

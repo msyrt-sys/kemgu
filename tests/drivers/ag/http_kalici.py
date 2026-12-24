@@ -36,7 +36,7 @@ def kos(w):
         konum = seri.stat().st_size
         c.input('sunucu http /diskler/usb0p2/bin')
         wait_for(p, lambda: b'HTTP dinliyor 8080\n' in seri.read_bytes()[konum:], seconds=20)
-        with closing(HTTPConnection('127.0.0.1', port, timeout=45)) as h:
+        with closing(HTTPConnection('127.0.0.1', port, timeout=180)) as h:   # hüküm konuk tikiyle verilir; bu yalnız takılma sınırı
             h.connect()
             soket = h.sock
             istek(h, 'bir.txt')
