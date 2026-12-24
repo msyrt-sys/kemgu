@@ -116,3 +116,18 @@ yalnız bölüm kapılarını ve ortak denetimleri kapsar.
   ve üretilenler geçti. Köprü dil kartı ve 319 sürücü testini tamamladı.
   Güncel dizinle kılavuz ve kısa yardım 111,2 sn sürdü. Kısa yardımın
   işareti veya tablodaki bir komut silinince denetleyici hata verdi.
+- Son koşumda temiz klon ve ilk program, ARM64 kabuğu, USB ve imzalı
+  PXE masaüstü geçti. USB imaj aracını ayrıca beş ELF ile çalıştırdım.
+  FAT'tan geri okunan yardım dosyası kılavuzla aynıydı.
+- `make calistir_bm_x86_belge15` sekiz program, 178 yardım yanıtı,
+  29 konu, arama ve düzenleyici ekranını doğruladı. Önceki dizin farkı
+  kapandı. `make calistir_gop_tam_hd` son çekirdekle de geçti. Eksik
+  olay, fazladan hazır, yarım satır ve hata satırı sabotajları reddedildi.
+- `make calistir_kapi_yuzey calistir_u045_tavan` geçti. T045 ihlali yok.
+  `test_secili TABAN=1aec9cf3` birleşimden gelen eşlenmemiş dosyalar
+  nedeniyle tam takım seçti ve yerel sarmalayıcı engelledi.
+- Son fetch sonrası iki birleşim de güncel. Üretilen 60 dosyanın
+  altısı değişti. Hepsi tek ayrı commit'te. 24 Aralık 23.04 TSİ,
+  yaklaşık 40 dk. A–G ve iki ek tamamlandı. Üç yeni kapı eklendi.
+  Tam takım, fiziksel kabul ve diğer konaklarda kurulum bu ölçüme dahil
+  değil. Yeniden üretilebilir derleyici kusuru bulunmadı.
