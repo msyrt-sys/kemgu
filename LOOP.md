@@ -6097,6 +6097,7 @@
   (4) `sabit` her kullanımda yeniden hesaplanıyordu → çağrı ve döngü E012; `küresel` başlangıcının tipi soruluyor; gizli değerin düz
   konuma aktığı sekiz yol CT003; gerçekzamanlı gövdede metin karşılaştırması, yerel işlev, tahsisli sabit.
   (5) `&d.alan` alanın kendisini gösterir (C86-001; kopyanın adresiydi, alan sonradan değişince eski değer okunuyordu).
+  `&q[i]` (q: *T) da öyle: kopyaya yazılan kayboluyordu (çekirdek bu biçimi kullanıyor).
   (6) işaretsiz tipe eksi literal T043 (`d: dtam8 = -1` sessizce 255); `metin_tam_gecerli` tam64'e sığmayanı reddeder; `metin_buyuk/kucuk`
   bütün Türkçe harfleri çevirir.
   (7) `&Dizi<T>` üzerinden `dizi_ekle/dizi_yaz/dizi_kapasite_ayarla` T022 (G92; sürücü imzalarını dalga 86 düzeltti).

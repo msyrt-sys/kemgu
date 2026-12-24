@@ -153,7 +153,7 @@ ihlal	S ref alan yaz	T022
 ihlal	S ref yukselt	T001,T022
 ihlal	S ref yukselt cagri	T001,T022
 ihlal	S ref yukselt &degisken *	T022
-ihlal	S ref dizi	ACIK
+ihlal	S ref dizi	T022
 ihlal	S ref dizi yaz	T022
 ihlal	S kendin yaz	T022
 ihlal	S ref generic	T001,T022

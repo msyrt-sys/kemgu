@@ -1,4 +1,4 @@
-// [C86-001] `&d.alan` alanın kendisini gösterir: alan (ya da yapının kendisi) sonradan değişince başvuru yeni değeri okur.
+// [C86-001] `&d.alan` alanın, `&q[i]` (q: *T) gözenin kendisini gösterir: alan (ya da yapının kendisi) sonradan değişince başvuru yeni değeri okur.
 yapı A { n: tam32; xs: Dizi<tam32>; }
 yapı D { a: A; k: tam64; m: metin; }
 yapı O { d: D; }
@@ -8,6 +8,23 @@ işlev yap() -> D { ver D { a: A { n: 30, xs: [] }, k: 1, m: "g" }; }
 işlev oku(a: &A) -> tam32 { ver a.n; }
 işlev ortak(d: &değişken D, a: &A) -> tam32 { d.a.n = 11; ver a.n; }
 işlev param(d: D) -> tam32 { değişken r = &d.a; d.a = A { n: 6, xs: [] }; ver r.n; }
+yapı I { a: A; b: A; }
+işlev ham() -> tam32 {
+    değişken z = I { a: A { n: 0, xs: [] }, b: A { n: 0, xs: [] } };
+    güvensiz {
+        değişken q: *A = (&değişken z) olarak *A;
+        değişken i: tam32 = 1;
+        değişken s: *A = (&q[i]) olarak *A;
+        değişken t = &q[1].n;
+        *s = A { n: 7, xs: [] };
+        eğer (z.b.n != 7) veya (*t != 7) { ver 1; }
+        değişken h: *tam32 = (&değişken z) olarak *tam32;
+        değişken u = &h[0];
+        h[0] = 6;
+        eğer *u != 6 { ver 2; }
+    }
+    ver 0;
+}
 işlev main() -> tam32 {
     değişken d = D { a: A { n: 1, xs: [1] }, k: 8_589_934_592, m: "a" };
     değişken r = &d.a;
@@ -34,5 +51,6 @@ işlev main() -> tam32 {
     değişken q = &(*p).a;
     d.a.n = 13;
     eğer q.n != 13 { ver 9; }
+    eğer ham() != 0 { ver 10; }
     ver 42;
 }

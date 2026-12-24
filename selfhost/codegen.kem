@@ -2616,9 +2616,16 @@ işlev geri_yaz_kok(p: &değişken Ayr, lhs: tam32) -> tam32 {
     eğer (dizi_al(p.a_tk, b) != TK_TIP_DIZI) veya (metin_baslar(ll_eleman_tip(p, b), "%") == yanlış) { ver 0 - 1; }
     ver n;
 }
+işlev ham_goze_tn(p: &değişken Ayr, n: tam32) -> tam32 {   // `n`, ham işaretçi gözesiyse (`q[i]`, q: *T) T düğümü; değilse -1
+    eğer dizi_al(p.a_tk, n) != TK_INDEKS { ver 0 - 1; }
+    değişken t: tam32 = deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n)));
+    eğer t < 0 { ver 0 - 1; }
+    eğer (dizi_al(p.a_tk, t) != TK_TIP_POINTER) veya (dizi_al(p.a_cs, t) < 1) { ver 0 - 1; }
+    ver dizi_al(p.cocuk, dizi_al(p.a_cb, t));
+}
 işlev alan_koku_yer_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // `x.a.b`, `(*p).a`: adresi var; `f().a`, `d[0].a` değil
     iken dizi_al(p.a_tk, n) == TK_ERISIM { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
-    ver (dizi_al(p.a_tk, n) == TK_TANIMLAYICI) veya ((dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "deref*"));
+    ver (dizi_al(p.a_tk, n) == TK_TANIMLAYICI) veya (ham_goze_tn(p, n) >= 0) veya ((dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "deref*"));
 }
 işlev alan_adres_uret(p: &değişken Ayr, lhs: tam32) -> metin {
     eğer (dizi_al(p.a_tk, lhs) == TK_ERISIM) == yanlış { ver ""; }
@@ -10719,6 +10726,20 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     p.son_tip = "ptr";
                     ver adres;
                 }
+            }
+            değişken hgt: tam32 = ham_goze_tn(p, opnode);
+            eğer hgt >= 0 {   // `&q[i]` (q: *T): kopyanın adresiydi, üstüne yazılan kayboluyordu
+                değişken hcb: tam32 = dizi_al(p.a_cb, opnode);
+                değişken hb: metin = ifade_uret(p, dizi_al(p.cocuk, hcb));
+                değişken hi: metin = ifade_uret(p, dizi_al(p.cocuk, hcb + 1));
+                hi = int_uydur(p, hi, "i64", 0);
+                değişken hr: metin = reg_str(yeni_reg(p));
+                yaz_str("  "); yaz_str(hr); yaz_str(" = getelementptr "); yaz_str(ll_tip(p, hgt)); yaz_str(", ptr "); yaz_str(hb);
+                yaz_str(", i64 "); yaz_str(hi); yb(10);
+                p.son_ref = "";
+                eğer metin_baslar(ll_tip(p, hgt), "%") { p.son_ref = ir_tip_soy(ll_tip(p, hgt)); }
+                p.son_tip = "ptr";
+                ver hr;
             }
             // [D-588] TANIMLAYICI OLMAYAN operand (`&n.x` · `&xs[0]` · `&f()`):
             // C, değeri GEÇİCİ BİR YUVAYA materyalize edip yuvanın adresini
