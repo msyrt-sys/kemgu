@@ -18,13 +18,17 @@ from duzenle_kahin import yaz
 from surec_kahin import kullanici_bellek
 
 
-def profil_kaynagi(kaynak, w):
+def profil_kaynagi(kaynak, w, *, tum_tuslar=False):
     s = kaynak.read_text(encoding='utf-8')
     bas = '                eğer t.tur==MENU_DUZENLE ve '
     satir = next(l for l in s.splitlines() if l.startswith(bas) and 'kod==46' in l)
     son = '                eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }\n'
     i = s.index(satir)
     j = s.index(son, i) + len(son)
+    if tum_tuslar:
+        i = s.index('            değişken kod: tam64=sis_alan(olay,1);', s.index('girdi_basi=masa_profil_saat();'))
+        j = s.index('            eğer kopyalandi {', i)
+        assert 'dosya_tus(' in s[i:j] and 'belge_tus(' in s[i:j]
     s = (s[:i] + '                değişken dalga48_bas: tam64=masa_profil_saat();\n'
          + s[i:j] + '                güvensiz {\n'
          '                    değişken adres: tam64=(&dalga48_kare_sure) olarak *tam64 olarak tam64;\n'
@@ -38,7 +42,7 @@ def profil_kaynagi(kaynak, w):
     return p
 
 
-def kare_oku(c, elf):
+def kare_oku(c, elf, *, sure=3):
     semboller = subprocess.check_output(['llvm-nm', '--defined-only', elf], text=True)
     adresler = {l.split()[-1]: int(l.split()[0], 16) for l in semboller.splitlines()
                 if l.endswith((' dalga48_kare_sure', ' dalga48_kare_adet'))}
@@ -53,11 +57,11 @@ def kare_oku(c, elf):
         once = sayi('dalga48_kare_adet')
         c.vurus(tus)
         bekle('Düzenleyici karesi', lambda: sayi('dalga48_kare_adet'),
-              lambda n: n > once, sure=3, surec=c.p)
+              lambda n: n > once, sure=sure, surec=c.p)
         assert sayi('dalga48_kare_adet') == once + 1
-        sure = sayi('dalga48_kare_sure')
-        assert sure > 0
-        return sure
+        cevrim = sayi('dalga48_kare_sure')
+        assert cevrim > 0
+        return cevrim
 
     return kare
 
@@ -89,7 +93,7 @@ def buyuk_kos(w, nvme, sata, veri, elf, ornek):
     temel = os.environ.get('DALGA48_DUZENLE_TEMEL') == '1'
     girisler = {'kucuk.txt': 1024, 'buyuk.txt': 16384}
     dosyalar = {ad: b''.join(satir(i) for i in range(1, adet+1)) for ad, adet in girisler.items()}
-    dosyalar['sinir.txt'] = b'a' * 2097153
+    dosyalar['sinir.txt'] = b'a' * 4194305
     veri_yukle(w, veri, {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n',
                                     'menu': b'dosyalar\nterminal\nkapat\n'},
                         '': {'masaustu.elf': elf.read_bytes()}, 'metin': dosyalar})

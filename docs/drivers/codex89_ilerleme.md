@@ -47,3 +47,13 @@ yasak toplu hedefleri çalıştırmadan rc 77 döndürür. Tam takım yok.
   kabul_turu.py ve kabul_egilim.py ile cmp bayt bayt aynı. Tekrar
   değerlendirme KISA. make test_secili TABAN=codex/dalga86 tam takım
   seçti, engellendi. [Ölçümler ve kullanım](codex89_bulgular.md).
+
+## D · H5 ve H6 · 01.52–02.03
+
+- akicilik89.py, dört yol × 20 örnek × iki ana sürüm, iki ara deney.
+  [Dağılımlar ve geri alınan değişiklikler](codex89_bulgular.md).
+  calistir_x86_akicilik89 son sürümde rc 0. Eski duzenle-buyuk-d48
+  kaydetme ve 4 MiB + 1 ret deneyi, duzenle_indeks_test.kem geçti.
+- make test_secili TABAN=codex/dalga86 tam takım seçti, engellendi.
+  Kök dosyadaki tek include satırını da 76-masaustu.mk içine taşıdım.
+  Uzun deney yalnız dayanıklılık sınıfında.

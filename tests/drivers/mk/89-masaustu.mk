@@ -30,4 +30,11 @@ masa89_1s masa89_8s: export H6_KARE := 1
 masa89_1s masa89_8s: export H6_KAYIT := 1
 masa89_1s masa89_8s: $(X86_KAHIN_ON)
 	@$(D89_KONAK) x86_64 $(D89_YOLLAR) tools/yuk -- tests/drivers/uart/dalga76.py --kip temel
+
+.PHONY: calistir_x86_akicilik89
+test_tumu: calistir_x86_akicilik89
+kapi_sinifi_x86-qemu: calistir_x86_akicilik89
+ORNEK89 ?= 4
+calistir_x86_akicilik89: $(X86_KAHIN_ON)
+	@$(D89_KONAK) x86_64 $(D89_YOLLAR) -- tests/qemu/akicilik89.py build/codegen$(EXE) $(ORNEK89)
 endif

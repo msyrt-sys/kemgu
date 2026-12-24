@@ -71,3 +71,33 @@ Seri tur G6'nın mevcut on adımını kullanır. QMP bellek ve kare tablosu
 yalnız QEMU'da okunur. Sekiz saatlik seri yük için Dalga 87 kabul
 belgesindeki hazır ortamla
 `python3 -B tools/kosucu/kabul87_kos.py --dakika 480 --seri "$SERI" --ssh "$SSH_KOMUTU" --indir "$HTTPS_KOMUTU"`.
+
+## D · Akıcılık
+
+`make -j1 calistir_x86_akicilik89 ORNEK89=20`. Kısa sürümde yol başına
+4, ölçümde 20 tekrar. x86 TCG, 1280×800, NVMe FAT, ağ kartı yok.
+İlk sürümde yalnız 2 MiB belge sınırı 4 MiB'ye yükseltildi. TSC farkı
+her konukta kap_tsc_ms ile milisaniyeye çevrildi. Sürüklemede dört
+profil aşaması toplandı. Tuşlarda işleyiciye girişten sunuma kadar
+geçen süre ölçüldü. PSF hücre denetimi süre dışında, ilk örnek dahil.
+p95 sıralamadaki 19. değer. Paylaşılan makinenin zamanlaması da etkiler.
+
+| Yol | Önce p50 / p95 / en kötü ms | Sonra p50 / p95 / en kötü ms |
+|---|---:|---:|
+| 4 MiB belge | 1482,71 / 1568,82 / 1623,91 | 1301,10 / 1502,66 / 1597,34 |
+| 400 dosyalı klasör | 811,41 / 1096,47 / 1112,77 | 314,56 / 405,18 / 452,87 |
+| Terminali 12 piksel sürükle | 12,83 / 20,21 / 22,97 | 9,90 / 10,92 / 11,21 |
+| Page Down ve Page Up | 12,13 / 13,89 / 14,59 | 12,30 / 21,76 / 23,80 |
+
+- Dizin 1 yerine 4 KiB, dosya 1 yerine 16 KiB istekle okunuyor. Büyük
+  metin yüklenirken satır başlangıçları aynı geçişte kaydediliyor.
+  Sonda 65.536. satır da okunuyor. Çok sık satır sonunun getireceği ek
+  indeks belleği bu 64 baytlık satırlarla ölçülmedi.
+- Terminalin seçimsiz, geçmişe sarılmamış boş kuyruğu yeniden taranmıyor.
+  Kaydırmada iyileşme yok, özellikle p95 arttı. Canlı hücrelere doğrudan
+  erişim sürüklemede 13,02 ms, tüm odak yapısını kare başına kopyalama
+  14,31 ms verdi. Bu iki denemeyi geri aldım.
+- 60,763 sn, tek vCPU %2,189, süreç %2,633. 52 örnekte 48 HLT,
+  100,04 Hz. TCG donanım kesme izinde 6079 kez yalnız 0x30
+  (kem_apic_hw.kem, vektör 48). Test başka vektörü reddeder ve
+  kesme sayısını konuk tık sayacıyla karşılaştırır.
