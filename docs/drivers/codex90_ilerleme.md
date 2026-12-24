@@ -23,3 +23,7 @@ Karekök ve asallık düzeltmesinden sonra üç ilgili modülün kâhini, 31 JSO
 ## D · Dil kitabı, 00.33
 
 37 kuralın 15'inde ayrı açıklama boşluğu vardı. Yedi yeni bölüm ve mevcut derslere eklerle 37 konu bağlandı. `tools/belge/ornek_denetle.py` 61 koşum ve 28 ret doğruladı, 0 parça. `ornek_test.py` 11/11 geçti. Yanlış tanı ve çıktı, sahipsiz blok ve dizin dışı dosya adı reddediliyor. İlk 15 tanı test/altin/sonuc.tsv içindeki check_korpus kayıtlarından sayıldı. Yeni C90-004 ve C90-005 kaydedildi. Seçim tam takım olduğundan yalnız bölüm kapıları çalıştırıldı.
+
+## E · Birleştirme ve teslim
+
+00.33 `git fetch origin` başarılı. `git merge origin/main` (147b8ada) ve `git merge origin/entegre/84-86` (ab38054f) zaten güncel. Tabanın main'e [#540](https://github.com/msyrt-sys/kemgu/pull/540) ile girmeyi bekleyen 217 dosyası var. Bu dalda tabandan sonra eklenen dosyalar ayrıca denetlendi. Taban geçmişi ve görev commit'i yeniden yazılmadı. Taslak PR son adımda açılır.
