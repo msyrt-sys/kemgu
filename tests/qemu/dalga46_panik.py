@@ -63,16 +63,23 @@ def kos(w, derleyici):
         hazirla_uefi(on,e/'esp/EFI/BOOT/BOOTX64.EFI',e/'k.elf',
                      tani=isaret,panik=isaret,masaustu=masa.read_bytes())
         esp,_=gpt(e/'panik-boot.img',[(on,2048,ESP),(usb[1].disk,usb[1].start,DATA)])
+        once=esp.read()
         kip='sata' if aygit=='sata' else 'usb'
         sec=dict(acilis=kip,nvme_ns=False,gop_coz=(1280,800),ag_aygitlari=('-nic','none'))
         with boot(e,esp,nvme,sata,**sec) as (q,p,ser):
             c=acilis_konsolu(e,q,p,ser)
             uygulama_hucre(c,72,92,'> ')
             cik(c,'kesme sina')
-            marka=b'PANIK.TXT yazildi' if isaret else b'PANIK ONCEKI GUNLUK'
+            marka=b'PANIK.TXT yazildi' if aygit=='usb' else b'PANIK ONCEKI GUNLUK'
             wait_for(p,lambda:marka in ser.read_bytes(),seconds=10)
             gen,yuk,px=screendump(q.f,e/'panik.ppm',q.response)
         fat=Fat(esp.read())
+        if aygit=='sata':
+            # Dalga 80 ile iç ESP salt okunur. Seri panik ve kırmızı ekran zorunlu.
+            assert b'SMP DURUS DENEYI' in ser.read_bytes() and b'PANIK.TXT yazildi' not in ser.read_bytes()
+            assert px[:3]==bytes.fromhex('aa0000') and esp.read()==once
+            fsck(e,esp,'panik-salt')
+            continue
         if not isaret:
             assert 'PANIK.TXT' not in fat.get('/EFI/KEMGU')
             continue

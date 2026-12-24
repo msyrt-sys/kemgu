@@ -39,7 +39,11 @@ def fikstur(w):
         debug(kirli,'-w','-R',f'write {w/ad} /{ad}')
     elf=w/'izin.elf'
     derle(Path(CODEGEN),Path('test/kullanici/izin.kem'),elf)
+    # Önbellekten copyfile ile dönen ELF'in konak izinleri farklı olabilir.
+    # Çalışma bitini yalnız ext3 sınama imajındaki dosyaya ver.
     debug(kirli,'-w','-R',f'write {elf} /izin.elf')
+    debug(kirli,'-w','-R','set_inode_field /izin.elf mode 0100755')
+    assert b'Mode:  0755' in debug(kirli,'-R','stat /izin.elf')
     program=elf.read_bytes()
     assert program.count(b'IZIN ELF\0')==1
     sıra=program.index(b'IZIN ELF\0')//BLOK

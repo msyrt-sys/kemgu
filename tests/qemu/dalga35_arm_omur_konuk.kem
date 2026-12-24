@@ -7,7 +7,11 @@
 }
 çıplak işlev kul_ao_tur(yol: tam64,p: tam64) -> tam64 {
     değişken fd: tam64=kul_sis_ac(yol,11);
-    eğer fd<3 veya kul_sis_yaz(fd,p,1)!=1 veya kul_sis_kapat(fd)!=0 { ver 21; }
+    eğer fd<3 { ver 2100-fd; }
+    değişken yazilan: tam64=kul_sis_yaz(fd,p,1);
+    eğer yazilan!=1 { ver 3100-yazilan; }
+    değişken kapanis: tam64=kul_sis_kapat(fd);
+    eğer kapanis!=0 { ver 4100-kapanis; }
     fd=kul_sis_ac(yol,0);
     eğer fd<3 { ver 22; }
     kul_ao_koy(p+8,0);

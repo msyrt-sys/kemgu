@@ -8,13 +8,9 @@ dalga59-g6: dalga58-g6
 
 .PHONY: dalga59-html
 test-dalga59: dalga59-html
-dalga59-html:
-	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t1_,$(addsuffix _test.kem,html dom dokum bulanik))
 
 .PHONY: dalga59-css
 test-dalga59: dalga59-css
-dalga59-css:
-	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t1_,$(addsuffix _test.kem,css sec stil hesap css_bulanik))
 
 .PHONY: dalga59-envanter
 test-dalga59: dalga59-envanter
@@ -24,8 +20,6 @@ dalga59-envanter:
 
 .PHONY: dalga59-ek dalga59-olcum
 test-dalga59: dalga59-ek
-dalga59-ek:
-	@bash otomasyon/chatgpt/dogrula.sh $(addprefix tests/drivers/uygulama/t1_,$(addsuffix _test.kem,kutu baglanti olcum))
 
-dalga59-olcum: dalga59-ek
+dalga59-olcum: $(if $(D84_BITEN),,dalga59-ek)
 	@python3 -B tests/drivers/tarayici/olcum.py

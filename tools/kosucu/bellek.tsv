@@ -172,3 +172,7 @@ calistir_x86_ortak_disk	512	2
 calistir_x86_bolum_kesinti	256	4
 calistir_x86_usb_girdi	512	2
 calistir_arm_h5_bolum	256	2
+calistir_arm_masa_eslik	512	2
+calistir_x86_bozuk_dosya	512	2
+calistir_kilavuz	512	2
+calistir_gop_tam_hd	512	2

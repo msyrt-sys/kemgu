@@ -37,6 +37,8 @@ def deney(w, hiz, msi='on'):
     esp, _ = usb_hazirla(w, {}, dosyalar={'ses.wav': dalga(hiz, pcm), 'kisa.wav': b'RIFF', 'hiz.wav': dalga(32000, pcm)})
     yol = w / f'{hiz}-{msi}.wav'
     komut = uefi_komutu(w) + [
+        # TCG'de HDA zamanı, konak iş sırasından bağımsız olarak komutlarla ilerlesin.
+        '-icount', 'shift=3,sleep=off',
         '-no-reboot', '-nic', 'none', '-device', 'qemu-xhci,id=x',
         '-drive', f'file={esp.disk},if=none,id=boot,format=raw',
         '-device', 'usb-storage,bus=x.0,drive=boot,bootindex=1',
@@ -191,6 +193,8 @@ def hata_deneyi(w, derleyici, kaynak):
     cekirdek_derle(w, derleyici, hedef)
     esp, _ = usb_hazirla(w, {})
     komut = uefi_komutu(w) + [
+        # TCG'de HDA zamanı, konak iş sırasından bağımsız olarak komutlarla ilerlesin.
+        '-icount', 'shift=3,sleep=off',
         '-no-reboot', '-nic', 'none', '-device', 'qemu-xhci,id=x',
         '-drive', f'file={esp.disk},if=none,id=boot,format=raw',
         '-device', 'usb-storage,bus=x.0,drive=boot,bootindex=1',

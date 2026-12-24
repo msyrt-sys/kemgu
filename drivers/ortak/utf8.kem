@@ -4,6 +4,13 @@ işlev skaler_mi(k: tam32) -> mantıksal {
     ver k >= 0 ve k <= 1114111 ve (k < 55296 veya k > 57343);
 }
 genel işlev utf8_bayt_coz(baytlar: Dizi<dtam8>, ofs: tam32, n: tam32) -> Dizi<tam32> {
+    ver utf8_oku(baytlar,ofs,n,yanlış);
+}
+// Görüntüleyici bozuk girdiyi reddeder. Düzenleyicideki U+FFFD onarımı korunur.
+genel işlev utf8_metin_gecerli(b: Dizi<dtam8>) -> mantıksal {
+    ver dizi_boyut(utf8_oku(b,0,dizi_boyut(b),doğru))>0;
+}
+işlev utf8_oku(baytlar: Dizi<dtam8>,ofs: tam32,n: tam32,kati: mantıksal) -> Dizi<tam32> {
     değişken sonuc: Dizi<tam32> = [];
     eğer ofs < 0 veya n < 0 veya ofs > dizi_boyut(baytlar) { ver sonuc; }
     eğer n > dizi_boyut(baytlar) - ofs { ver sonuc; }
@@ -25,6 +32,7 @@ genel işlev utf8_bayt_coz(baytlar: Dizi<dtam8>, ofs: tam32, n: tam32) -> Dizi<t
             değilse { kod = (kod << 6) | (ek & 63); }
             j = j + 1;
         }
+        eğer kati ve (değil gecerli veya kod==0 veya kod<enaz veya değil skaler_mi(kod)) { ver []; }
         eğer gecerli ve kod >= enaz ve skaler_mi(kod) {
             dizi_ekle(sonuc, kod); i = i + boy;
         } değilse { dizi_ekle(sonuc, 65533); i = i + 1; }

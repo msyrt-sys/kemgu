@@ -1,0 +1,15 @@
+// [G92] `&Dizi<T>` salt okunurdur: `dizi_ekle`, `dizi_yaz`, `dizi_kapasite_ayarla` `d[0] = x` ile aynı soruyu sorar (T022).
+yapı A { xs: Dizi<tam32>; }
+yapı R { r: &A; }
+işlev f1(d: &Dizi<tam32>) { dizi_ekle(d, 1); }                              // 4
+işlev f2(a: &A) { dizi_yaz(a.xs, 0, 1); }                                   // 5
+işlev f3(d: &Dizi<tam32>) { değişken e = d; dizi_ekle(e, 1); }              // 6
+işlev f4(r: R) { dizi_kapasite_ayarla(r.r.xs, 8); }                         // 7
+işlev f5(d: &Dizi<Dizi<tam32>>) { dizi_ekle(d[0], 1); }                     // 8
+uygula A { işlev ekle(&kendin) { dizi_ekle(kendin.xs, 1); } }               // 9
+işlev s1(d: &değişken Dizi<tam32>) { dizi_ekle(d, 1); }
+işlev s2(a: &değişken A) { dizi_yaz(a.xs, 0, 1); }
+işlev s3(d: Dizi<tam32>) { dizi_ekle(d, 1); }
+işlev s4(d: &Dizi<tam32>) -> tam32 { değişken y: Dizi<tam32> = []; dizi_ekle(y, dizi_al(d, 0)); ver y[0]; }
+uygula A { işlev koy(&değişken kendin) { dizi_ekle(kendin.xs, 1); } }
+işlev main() -> tam32 { ver 42; }

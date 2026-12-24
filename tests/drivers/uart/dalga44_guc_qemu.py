@@ -6,20 +6,15 @@ import struct
 
 from bekle import bekle
 from dalga12_fat import Fat
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, veri_yukle
+from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
 from dalga42_masaustu_kahin import uygulama_hucre, tus_vur
 from dalga43_masaustu import ACILIS, KOMUT, ayar_dosyasi, baslat, boot, kapat, surukle
-from surec_imaj import usb_hazirla
+from surec_imaj import kurulu_imaj
 
 
 def deney(w, elf, ornek):
-    usb, _ = usb_hazirla(w, {})
-    nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+    nvme, veri = kurulu_imaj(w)
     sata = imaj(w, "kucuk.img", 32 * 2048)
-    with boot(w, usb, nvme, sata, klavye="ps2", ag_aygitlari=("-nic", "none")) as (q, p, ser):
-        c = acilis_konsolu(w, q, p, ser)
-        assert b"KUR TAMAM\n" in komut(c, "kur nvme0 --evet")
-    *_, veri = bolumler(nvme.disk)
     veri_yukle(w, veri, {"ayarlar": {"sistem.cfg": b"ekran=1280x800\n"},
                          "": {"masaustu.elf": elf.read_bytes()}, "ikinci": {}})
     aygit = {**ACILIS, "ag_aygitlari": ("-nic", "none")}

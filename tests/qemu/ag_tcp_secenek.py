@@ -272,7 +272,9 @@ PROFIL_SAYACLARI = ('ag_tx_sayi','ag_rx_sayi','ag_tx_bildirim','ag_rx_bildirim',
 def kos(w,kip,model='e1000',toplu_dogrula=False,ornekle=False,azami_sure=None):
     disk,nvme,sata=imajlar(w,{})
     pcap=w/f'tcp-{kip}.pcap'
-    with EthernetEs() as hat:
+    # SACK kâhini tek kaybı kendisi üretir. Konak UDP kuyruğunun ek
+    # çerçeve düşürmesini önlemek için iki yerel ucu Unix soketine bağla.
+    with EthernetEs(dizin=w if kip in ('sackli','sacksiz') else None) as hat:
         net=('-netdev',hat.qemu_netdev(),'-device',f'{model},id=ag0,netdev=n0,mac={MAC.hex(":")}',
              '-object',f'filter-dump,id=f0,netdev=n0,file={pcap}')
         with boot(w,disk[0],nvme,sata,ag_aygitlari=net) as (q,p,seri):

@@ -20,8 +20,6 @@ dalga65-sol:
 
 .PHONY: dalga65-okuyucu _dalga65-okuyucu dalga65-konak
 test-dalga65: dalga65-konak dalga65-okuyucu
-dalga65-konak:
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/t6_*_test.kem
 DALGA65_KIP ?= duzen alan odak
 dalga65-okuyucu:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _$@

@@ -256,9 +256,10 @@ def turkce_kos(w, imaj, ornek):
         tikla(q, 74, 103, 1024, 768)
         tus(q, 'l', 'ctrl')
 
-    def f_yaz(q):
-        for kod in ('h', 'a', 'm', 'a', 'k', 'spc', 's', 'r'):
+    def f_yaz(q, hucre):
+        for i, kod in enumerate(('h', 'a', 'm', 'a', 'k', 'spc', 's', 'r')):
             tus(q, kod)
+            hucre(72, 92, 'tusum iı'[:i+1], olcek=2, gri=True)
         tus(q, 'q', 'alt_r')
 
     with kabuk_ac(w/'ilk', imaj, True, dosyalar=dosyalar, ek=EK) as (c, q, _):
@@ -268,18 +269,19 @@ def turkce_kos(w, imaj, ornek):
         hucre(104, 92, 'Yazı 2', arka=0x285482, olcek=2)
         hucre(104, 188, 'Klavye Türkçe Q', olcek=2)
         terminal(q)
-        for mod in ((), ('shift',)):
-            for kod in kodlar:
-                tus(q, kod, *mod)
-        hucre(72, 92, harfler, olcek=2)
+        def harfleri_yaz(gri):
+            # VirtIO kuyruğuna yeni tuşu ancak bir önceki glif çizilince bırak.
+            for i, kod in enumerate(kodlar * 2):
+                tus(q, kod, *(('shift',) if i >= len(kodlar) else ()))
+                hucre(72, 92, harfler[:i+1], olcek=2, gri=gri)
+
+        harfleri_yaz(False)
         tus(q, 'esc')
         tus(q, 'f1')
         tus(q, 'f9')
         hucre(104, 92, 'Yazı 2 gri F9', arka=0x285482, olcek=2, gri=True)
         terminal(q)
-        for mod in ((), ('shift',)):
-            for kod in kodlar:
-                tus(q, kod, *mod)
+        harfleri_yaz(True)
         yol = hucre(72, 92, harfler, olcek=2, gri=True)
         if ornek:
             ornek.write_bytes(yol.read_bytes())
@@ -294,7 +296,7 @@ def turkce_kos(w, imaj, ornek):
         tus(q, 'spc', 'ctrl', 'alt')
         hucre(104, 188, 'Klavye Türkçe F', olcek=2, gri=True)
         terminal(q)
-        f_yaz(q)
+        f_yaz(q, hucre)
         hucre(72, 92, 'tusum iı@', olcek=2, gri=True)
         c.yaz(b'q')
         c.bekle(ISTEM)
@@ -309,7 +311,7 @@ def turkce_kos(w, imaj, ornek):
         arm_hazir(c)
         hucre(104, 188, 'Klavye Türkçe F', olcek=2, gri=True)
         terminal(q)
-        f_yaz(q)
+        f_yaz(q, hucre)
         hucre(72, 92, 'tusum iı@', olcek=2, gri=True)
         c.yaz(b'q')
         c.bekle(ISTEM)

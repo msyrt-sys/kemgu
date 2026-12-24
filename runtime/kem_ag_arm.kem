@@ -231,7 +231,7 @@ işlev arm_ag_udp_yonet(a: &değişken ArmAg,n: tam32) -> mantıksal {
         eşleş a.dhcp_s { hiç=>{ver yanlış;} değer(s)=>{
             değişken boy: tam32=udp_oku(a.rx,h,udp_boy,kaynak,hedef);
             eğer boy<0 { ver doğru; }
-            cevap=dhcp_s_cevap(&s,a.rx,h+8,boy,mac,arm_ag_ms(a),a.tx,42);
+            cevap=dhcp_s_cevap(&değişken s,a.rx,h+8,boy,mac,arm_ag_ms(a),a.tx,42);
             kaynak=ag_be32(a.rx,h+20);
             eğer kaynak==0 veya ag_b8(a.tx,284)==6 veya (ag_b8(a.rx,h+18)&128)!=0 {
                 kaynak=4294967295; mac=281474976710655;

@@ -8,11 +8,11 @@ import subprocess
 import tempfile
 from zipfile import ZipFile
 
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, bolumler, imaj, komut, ozet, tr_ayar_komutu
+from dalga41_kur_qemu import acilis_konsolu, imaj, komut, ozet, tr_ayar_komutu
 from dalga12_fat import Fat
 from dalga12_imaj import DATA, gpt
 from dalga12_kahin import boot, fsck
-from surec_imaj import dosyali_fat, usb_hazirla
+from surec_imaj import dosyali_fat, kurulu_imaj
 
 
 YEDEK='yedekle /diskler/usb0p1/yedek.zip'
@@ -37,24 +37,13 @@ def fat_oku(parti,yol):
     raise AssertionError(yol)
 
 
-def kur(w,usb,nvme,sata):
-    with boot(w,usb,nvme,sata,**KAPALI_AG) as (q,p,ser):
-        c=acilis_konsolu(w,q,p,ser)
-        sonuc=komut(c,'kur nvme0 --evet')
-        assert b'KUR TAMAM' in sonuc,sonuc
-    return bolumler(nvme.disk)[3]
-
-
 def kos(w,derleyici,kaynak):
     subprocess.run(['bash','test/bm_x86_uefi_harness.sh'],check=True,env={
         **os.environ,'UEFI_DERLEYICI':derleyici,'UEFI_CALISMA_DIZINI':str(w),
         'UEFI_YALNIZ_DERLE':'1','UEFI_KAYNAK':kaynak})
-    usb,_=usb_hazirla(w,{})
-    kaynak_disk=imaj(w,'kaynak.img',HEDEF_SEKTOR)
-    hedef_disk=imaj(w,'hedef.img',HEDEF_SEKTOR)
+    kaynak_disk,veri=kurulu_imaj(w)
+    hedef_disk,hedef_veri=kurulu_imaj(w,ad='hedef.img')
     sata=imaj(w,'sata.img',32*2048)
-    veri=kur(w,usb,kaynak_disk,sata)
-    hedef_veri=kur(w,usb,hedef_disk,sata)
     bozuk=BytesIO()
     with ZipFile(bozuk,'w') as f:
         f.writestr('ev/',b'')

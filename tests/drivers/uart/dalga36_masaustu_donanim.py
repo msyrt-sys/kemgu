@@ -12,13 +12,13 @@ from dalga36_pty_qemu import bekle, qemu_pty, uefi_komutu
 from ag_acilis_imaj import uret
 from ag_acilis_sunucu import sun
 from dalga12_fat import Fat
-from dalga12_imaj import mbr
+from dalga12_imaj import KEMGU, gpt
 from seri_kosucu import HAZIR, SeriKosucu
 from surec_elf import derle
 from surec_imaj import dosyali_fat
 
 
-def kimligi_dogrula(qmp, rapor):
+def kimligi_dogrula(qmp, rapor, sata):
     aygitlar = qmp_aygitlari([a for b in qmp.call('query-pci') for a in b['devices']])
     idler = {'intel': b'Ethernet e1000e', 'hda': b'HDA hda'}
     for a in aygitlar:
@@ -29,8 +29,8 @@ def kimligi_dogrula(qmp, rapor):
         satir, = [s for s in rapor.splitlines() if s.startswith(onek)]
         assert satir.endswith(idler.pop(a['qdev_id'])), satir
     assert not idler, idler
-    for isaret in (b'KLAVYE USB\n', b'FARE USB\n', b'DISK ahci0\n', b'BOLUM /diskler/sata0p1 2048 ',
-                   b'GOP_KIP ', b' AHCI ahci\n'):
+    for isaret in (b'KLAVYE USB\n', b'FARE USB\n', b'DISK ahci0\n', f'BOLUM /diskler/sata0p1 {sata.start} {sata.count}\n'.encode(),
+                   b'GOP_KIP ', b' AHCI ahci | Intel SATA AHCI\n'):
         assert isaret in rapor, (isaret, rapor[-1000:])
 
 
@@ -48,7 +48,7 @@ def kos(w, derleyici, sabotaj):
     derle(derleyici, 'test/kullanici/indir.kem', indir)
     fat = w / 'bos.fat'
     dosyali_fat(fat, {'bin': {'indir.elf': indir.read_bytes()}})
-    sata = mbr(w / 'sata.img', fat, 0, 0x49363644)
+    sata, = gpt(w / 'sata.img', [(fat, 0, KEMGU)])
     with sun(imaj, tftp_port=0, http_port=0) as (_, http):
         port = http[1]
         qemu = uefi_komutu(w, '4G')
@@ -72,7 +72,7 @@ def kos(w, derleyici, sabotaj):
                 assert b'KEMGU EFI AG IMI' in ilk and b'Start HTTP Boot over IPv4' in ilk, ilk[-500:]
                 rapor = seri.komut('donanim rapor')
                 (w / 'donanim.txt').write_bytes(rapor)
-                kimligi_dogrula(qmp, rapor)
+                kimligi_dogrula(qmp, rapor, sata)
                 bekle('4 vCPU konuğunda DHCP', lambda: seri.komut('ag durum'),
                       lambda b: b'\nDHCP 3 ip 10.0.2.15 ' in b, sure=25, surec=p)
                 bagla = seri.komut('bagla --yazilabilir sata0p1')

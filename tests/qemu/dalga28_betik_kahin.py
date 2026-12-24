@@ -49,7 +49,7 @@ def main(w):
     with boot(w, usb[0], nvme, sata, ag_aygitlari=('-nic', 'none')) as (q, p, seri):
         c = BoruConsole(w, q, p, seri)
         c.run('calistir -e /diskler/usb0p2/bin/dongu.ks', BEKLENEN)
-        c.run('calistir /diskler/usb0p2/bin/hata.ks', b'HATA gecersiz dongu degiskeni\n')
+        c.run('calistir /diskler/usb0p2/bin/hata.ks', b'HATA betik satir 2: gecersiz dongu degiskeni\n')
         c.run('kosul -f /diskler/usb0p2/notlar/yok', b'')
         c.run('echo $?', b'1\n')
         c.run('kosul 9223372036854775808 -gt 0', b'HATA kosul gecersiz sayi\n')

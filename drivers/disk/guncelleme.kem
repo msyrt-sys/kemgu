@@ -82,7 +82,7 @@ işlev guncel_ozet_esit(veri: Dizi<dtam8>,bas: tam32,boy: tam32,ozet: Dizi<dtam8
     değişken son: tam32=bas+((boy+72)/64)*64;
     değişken konum: tam32=bas;
     // Blok adresi gövdeye, SHA-256 uzunluğu dosyanın başlangıcına göredir.
-    iken konum<son { ozet_sha256_blok(&c,sozcukler,veri,bas+boy,konum,son,0-bas); konum=konum+64; }
+    iken konum<son { ozet_sha256_blok(&değişken c,sozcukler,veri,bas+boy,konum,son,0-bas); konum=konum+64; }
     değişken fark: tam32=0;
     değişken i: tam32=0;
     iken i<32 {

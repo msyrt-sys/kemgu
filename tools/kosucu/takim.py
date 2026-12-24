@@ -165,6 +165,11 @@ def lpt_yerlesim(tarifler, siniflar, hedefler, kaynaklar, bellek, sureler, arm_t
 
 def planla(tarifler, siniflar, kaynaklar=(), *, arm_tcg=False, sureler=None):
     sirali = tuple(dict.fromkeys(tarifler["test_tumu"].onkosullar))
+    # Ortak derleme önkoşulları paylaşılabilir. Bağımsız deneyler tam
+    # takımın yerel veya uzak parçasına hiçbir yoldan girmemeli.
+    ayri = {ad for ad in agac(tarifler, sirali) if ad.startswith("calistir_surucu84_")}
+    if ayri:
+        raise ValueError(f"Bağımsız sürücü kapısı tam takımda: {sorted(ayri)}")
     if len(kaynaklar) < 2:
         secimler = [("yerel", sirali)]
     else:

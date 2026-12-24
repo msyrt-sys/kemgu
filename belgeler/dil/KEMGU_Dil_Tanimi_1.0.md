@@ -678,7 +678,8 @@ işlev main() -> tam32 {
 ### DT-BEL-001 Değer, başvuru ve bölge
 
 Skaler argüman değeri kopyalar. `&T` okuma, `&değişken T`
-değiştirme için aynı yere başvurur. `*` başvuruyu açar. Dinamik dizi
+değiştirme için aynı yere başvurur. `&Dizi<T>` üzerinden
+`dizi_ekle`, `dizi_yaz` ve `dizi_kapasite_ayarla` da yazmadır (T022). `*` başvuruyu açar. Dinamik dizi
 başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
 birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
 yaşamalıdır. Yerel hücrenin ve geçici değerin adresi döndürülemez.

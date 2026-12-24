@@ -54,7 +54,7 @@ dalga48-duzenle:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga48-duzenle
 
 _dalga48-duzenle: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/duzenle_gecmis_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/duzenle_gecmis_test.kem)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh duzenle-d48
 
 .PHONY: dalga48-duzenle-buyuk _dalga48-duzenle-buyuk
@@ -64,7 +64,7 @@ dalga48-duzenle-buyuk:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga48-duzenle-buyuk
 
 _dalga48-duzenle-buyuk: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/duzenle_indeks_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/duzenle_indeks_test.kem)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh duzenle-buyuk-d48
 
 .PHONY: dalga48-duzenle-kapanis _dalga48-duzenle-kapanis

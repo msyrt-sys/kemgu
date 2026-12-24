@@ -1016,8 +1016,8 @@
       Yapilacak: `alici_tn`e lambda ve secimlik/sonuc kurucusu icin turetilmis tip dugumu (`tn_uret`).
 - [x] (KAPANDI D-1038; sessizdi: `kimlik(&n).b` 0 veriyordu) G87 [M] (D-1024, H2) generic islev BASVURU tipiyle cagrilinca ozellestirme bozuk: `kimlik(&m)` (m: tam64) `kimlik$i64`e, `kutula(&n)`
       `K$i32`ye gidiyor (isaretci yerine deger genisligi). Cogu gecersiz IR (SESLI), `kutula`da imza uyusmazligi sessiz olabilir. Eskiden beri.
-- [ ] G88 [S] (D-1024, H3) garanti envanterinde ACIK kalan 2 satir (`grep ACIK test/garanti/beklenen.tsv`): S 1: `&Dizi`ye `dizi_ekle`
-      (G92) · B 1: `&d[0]` buyume sonrasi bayat. Lineer 13 + yetki 2 D-1027, sabit sure 3 + degismezlik 2 D-1028, paylasim 8 D-1039.
+- [ ] G88 [S] (D-1024, H3) garanti envanterinde ACIK kalan tek satir: B `&d[0]` gozenin KOPYASINI gosterir, dizi degisince eski
+      degeri okur. Lineer 13 + yetki 2 D-1027, sabit sure 3 + degismezlik 2 D-1028, paylasim 8 D-1039.
 - [ ] G89 [S] (D-1027, H4) dogrudan arguman verilen yakalayan kapanisin ortami `malloc`la ayrilir, serbest birakilmaz (`tek(|| k)`; D-507'nin bilinen
       siniri). `tekkez<işlev(..)>` parametresi tam bir kez cagrildigi icin cagridan sonra serbest birakilabilir; duz `işlev` icin kacis kaniti gerekir.
 - [ ] G90 [S] (D-1024 kosusu) `calistir_arm_smp` yuklu konakta (yuk ~40, kvm/8) bir kez `ARM SMP TIK HATA` ile kirmizi: `kas_tik_ornekle` her
@@ -1035,17 +1035,12 @@
       -%15,5. Tohumu yenileme adimi (uc uclu + `SHA256`) ve `derleme_olcum` tabaninin nasil kayacagi birlikte ele alinmali.
 - [x] (KAPANDI D-1029) **G91 [L] (H3, SESSIZ SIZINTI)** generic govde `T` opakken bir kez denetlendigi icin gizli tiple cagri `a == b`, `d[a]`,
       `a / b`yi ve generic yapi metotlarini sessizce aciyordu. Kural: CT-GENERIC (gozlenen tip parametresine gizli tip CT003).
-- [ ] **G92 [M] (D-1028, H3)** `p: &Dizi<T>` uzerinden `dizi_ekle/dizi_yaz/dizi_kapasite_ayarla` serbest. Reddetmek 25+ dosyayi kiriyor (imzalar
-      `&değişken Dizi<T>` olmali: `drivers/ag/dhcp_sunucu.kem`, `ssh_anahtar.kem`, `drivers/blok/pbkdf2.kem`, `drivers/disk/kurulum.kem`,
-      `runtime/kem_ag_arm.kem`, `kem_vfs_hw.kem`, `kem_os_x86_kabuk.kem`, `goster/masaustu/resim/tls.kem`). Codex dalgasi yokken yapilacak;
-      sonra `salt_dizi_kontrol`e `salt_okunur_ref_mi`.
 - [x] (KAPANDI D-1030) **G94 [M] (H2, SESSIZ YANLIS)** govdedeki opak `T` somut tip isteyen yerlere sessizce geciyordu (`metin_uzunluk(a)`, `eğer a`,
       `a ve b`, `a()`, `a[0]`, `a.v`, `için i: a`, kapanis argumani, `k.v = 5`); generic `uygula` icinde `kendin.yok()` ve yanlis arite sessizdi;
       somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
+- [ ] G106 [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
 - [ ] G104 [M] (D-1038, H2) şeritleri FARKLI vektör dilden kurulamıyor (yalnız `vektor_doldur`; `vektör_yükle`/`sakla` SIMD belgesinde var,
       gerçeklenmedi) → şerit işlemleri uygulamada sınırlı. Yükle/sakla ekle ya da 1.0 dışına yaz. `>>`/`<<` vektörde T028.
-- [ ] **G95 [S] (D-1030, H2)** [metot argümanı, literal sırası KAPANDI D-1038] kalan: iç içe desende bağlama (`değer(Q::V(z))`, `tamam(değer(v))`)
-      T002 veriyor: özellik eksik, her şekli gürültülü (bağlamasız iç içe desen çalışır); `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007.
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
@@ -6082,6 +6077,11 @@
   Kanıt: cg_generic_baglama, cg_metot_ozgen_bag, cg_vektor_islem, cg_sayi_agaci_tipi (eski derleyicide hepsi düşüyor), tc139_01-04; 23 sabotajın 23'ü yakalanıyor.
   İlk turda beşi sessizdi: ikisi gereksiz kodu gösterdi (silindi), üçü korpus eksiğiydi (`vektor_doldur` bütün şeritleri eşit kurar:
   min/umin ve ve/veya ayırt edilemez → ham işaretçiyle farklı şeritli örnek).
+- 2026-12-24 Dalga 84–86 entegrasyonu (tek dal `entegre/84-86`): 84 geniş/dayanıklılık takımları ve yük kökleri (H5) · 85 kılavuz, kurulum
+  tarifi, tam HD masaüstü turu (H8, H6) · 86 parametre imzaları (`imza_tara`), ARM masaüstü eşliği, 56 bozuk dosya, 12 turluk bellek
+  dengesi (H3, H4, H6). Entegrasyon düzeltmeleri: üç dalganın kapsam denetimi `surucu_envanteri.py`de tek tablo; tümüyle QEMU'ya bağlı
+  kapılar QEMU'suz konakta (CI) `konak.py yalniz:<mimari>` ile bildirerek atlanır (CI'da `kilavuz` ve `gop_tam_hd` düşüyordu); dört yeni
+  kapı bellek tablosuna eklendi; C84-003 dondurulmuş özet yenilendi. C84-001/002/004 dalga 88'de; C86-001 → G105.
 - 2026-12-24 D-1039 (H3): GÖREVLER ARASI GİZLİ PAYLAŞIM. Görev ya da kanala verilen dizinin ikinci adı izlenmiyordu: takma ad, yapı,
   çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
   her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
@@ -6099,3 +6099,4 @@
   (5) `&d.alan` alanın kendisini gösterir (C86-001; kopyanın adresiydi, alan sonradan değişince eski değer okunuyordu).
   (6) işaretsiz tipe eksi literal T043 (`d: dtam8 = -1` sessizce 255); `metin_tam_gecerli` tam64'e sığmayanı reddeder; `metin_buyuk/kucuk`
   bütün Türkçe harfleri çevirir.
+  (7) `&Dizi<T>` üzerinden `dizi_ekle/dizi_yaz/dizi_kapasite_ayarla` T022 (G92; sürücü imzalarını dalga 86 düzeltti).

@@ -45,7 +45,7 @@ işlev dhcp_s_istek(b: Dizi<dtam8>, o: tam32, n: tam32, mac: tam64) -> DhcpSunuc
 }
 
 // Dönüş, yük boyudur. Sıfır cevap yok; NAK ve ilk kiralama yayınlanır.
-genel işlev dhcp_s_cevap(s: &DhcpSunucu,b: Dizi<dtam8>,o: tam32,n: tam32,mac: tam64,ms: tam64,out: Dizi<dtam8>,p: tam32) -> tam32 {
+genel işlev dhcp_s_cevap(s: &değişken DhcpSunucu,b: Dizi<dtam8>,o: tam32,n: tam32,mac: tam64,ms: tam64,out: Dizi<dtam8>,p: tam32) -> tam32 {
     eğer p<0 veya p>dizi_boyut(out)-300 veya dizi_boyut(s.kiralar)<DHCP_HAVUZ*3 { ver 0; }
     değişken r: DhcpSunucuIstek = dhcp_s_istek(b,o,n,mac);
     değişken tur: tam64 = r.tur;

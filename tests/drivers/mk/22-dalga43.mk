@@ -11,8 +11,12 @@ _dalga43-profil: $(X86_KAHIN_ON)
 DALGA43_SURE ?= 14400
 DALGA43_ARALIK ?= 300
 DALGA43_DURAK ?= 30
+ifeq ($(D84_BIRLIKTE),1)
+dalga43-yuk: dalga46-kabuk-dort-saat
+else
 dalga43-yuk:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk
+endif
 
 _dalga43-yuk: $(X86_KAHIN_ON)
 	@DALGA43_SURE="$(DALGA43_SURE)" DALGA43_ARALIK="$(DALGA43_ARALIK)" DALGA43_DURAK="$(DALGA43_DURAK)" \
@@ -92,10 +96,13 @@ _dalga43-arama: $(X86_KAHIN_ON)
 
 .PHONY: dalga43-envanter dalga43-kapilari
 dalga43-envanter:
-	@python3 -B tools/codex/dalga43_envanter.py
+	@python3 -B tools/kapi/surucu_envanteri.py 43
 
 DALGA43_X86_KAPILARI := profil baski cokme ayarlar oturum cop gop tarayici galeri gorev arama etkiler kisayol bildirim kilit
 
+ifeq ($(D84_BIRLIKTE),1)
+dalga43-kapilari: dalga43-envanter dalga43-arm $(addprefix dalga43-,$(DALGA43_X86_KAPILARI))
+else
 dalga43-kapilari: dalga43-envanter
 	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
 	  $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $(addprefix _dalga43-,$(DALGA43_X86_KAPILARI)); \
@@ -108,6 +115,7 @@ dalga43-kapilari: dalga43-envanter
 	  echo 'ATLANDI (ARM64 QEMU yok): Dalga 43 RAMFB'; \
 	fi
 
+endif
 test-drivers: dalga43-kapilari
 
 .PHONY: dalga43-arm _dalga43-arm
@@ -117,14 +125,11 @@ dalga43-arm:
 _dalga43-arm: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 	@bash tests/drivers/ekran/dalga43_arm.sh
 
-.PHONY: dalga43-kilavuz _dalga43-kilavuz
-dalga43-kilavuz:
-	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-kilavuz
-
-_dalga43-kilavuz: _dalga42-kilavuz _dalga43-arm _dalga43-ayarlar _dalga43-gop \
-  _dalga43-oturum _dalga43-cop _dalga43-tarayici _dalga43-galeri _dalga43-gorev _dalga43-arama \
-  _dalga43-etkiler _dalga43-kisayol _dalga43-bildirim _dalga43-kilit
-	@python3 -B tools/codex/dalga27_kilavuz.py
+.PHONY: dalga43-kilavuz
+D43_KILAVUZ := dalga42-kilavuz dalga43-arm dalga43-ayarlar dalga43-gop dalga43-oturum dalga43-cop \
+	dalga43-tarayici dalga43-galeri dalga43-gorev dalga43-arama dalga43-etkiler dalga43-kisayol \
+	dalga43-bildirim dalga43-kilit
+dalga43-kilavuz: $(D43_KILAVUZ) calistir_dalga28_kilavuz
 
 .PHONY: dalga43-etkiler _dalga43-etkiler
 dalga43-etkiler:

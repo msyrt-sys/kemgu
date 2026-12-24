@@ -11,10 +11,10 @@ from calisma_dizini import calisma_dizini
 from dalga12_fat import Fat
 from dalga12_imaj import DATA, gpt
 from dalga12_kahin import boot, wait_for
-from dalga41_kur_qemu import HEDEF_SEKTOR, acilis_konsolu, imaj, komut, veri_yukle
-from dalga41_yedek_qemu import KAPALI_AG, fat_oku, kur
+from dalga41_kur_qemu import acilis_konsolu, imaj, komut, veri_yukle
+from dalga41_yedek_qemu import KAPALI_AG, fat_oku
 from dalga43_surec import CEKIRDEK, cekirdek_derle
-from surec_imaj import dosyali_fat, usb_hazirla
+from surec_imaj import dosyali_fat, kurulu_imaj
 
 BAGLA = "bagla --yazilabilir usb0p1"
 USB = "/diskler/usb0p1"
@@ -91,10 +91,8 @@ def guncelle_baytlar(veri):
 
 def kos(w, derleyici, kaynak):
     cekirdek_derle(w, derleyici, kaynak)
-    kurulum, _ = usb_hazirla(w, {})
-    nvme = imaj(w, "hedef.img", HEDEF_SEKTOR)
+    nvme, veri = kurulu_imaj(w)
     sata = imaj(w, "kucuk.img", 32 * 2048)
-    veri = kur(w, kurulum, nvme, sata)
     veri_yukle(w, veri, {"belge": {"bir.txt": ESKI, "iki.txt": SABIT},
                         "oran": {"tekrar.txt": TEKRAR},
                         "diger": {"gizli.txt": b"secim disinda"}, "ayarlar": {}})
@@ -173,12 +171,9 @@ jmp 1b"# }
     kaynak = deney / CEKIRDEK.name
     kaynak.write_text(metin + "\nküresel değişken dalga52_kes: mantıksal = yanlış;\n", encoding="utf-8")
     cekirdek_derle(deney, derleyici, kaynak)
-    usb, _ = usb_hazirla(deney, {})
     nvme, aktarim, sata = aygitlar
-    # Kurulu disk normal çekirdeği taşır; kesinti kancasını USB'den açıp
-    # kurulu aygıta test çekirdeğini yalnız imaj üzerinde baştan yüklüyoruz.
-    kes_disk = imaj(deney, "kes.img", HEDEF_SEKTOR)
-    kes_veri = kur(deney, usb, kes_disk, sata)
+    # Kesinti kancalı çekirdeği yalnız deney imajına yükle.
+    kes_disk, kes_veri = kurulu_imaj(deney)
     veri_yukle(deney, kes_veri, {"belge": {"bir.txt": bytes(2048)}, "ayarlar": {}})
     with boot(deney, kes_disk, aktarim, sata, acilis="nvme", **KAPALI_AG) as (q, p, ser):
         c = acilis_konsolu(deney, q, p, ser)

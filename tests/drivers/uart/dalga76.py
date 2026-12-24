@@ -16,9 +16,11 @@ from masa_soket import oturum
 from masa_gecis import gecis
 from masa_olay import kayit
 from masa_tur import Usb, tur
-from masa_dayanim import dongu, Bellek, olc as bellek_olc, simgeler
+from masa_dayanim import dongu, durgun, Bellek, olc as bellek_olc, simgeler
 from surec_kahin import fiziksel_cerceve_haritasi
-from masa_temel import temel, duvar_ornekleri
+from masa_temel import duvar_ornekleri
+import omur86
+from masa_oturum import gunluk, oturum_olc
 from masaustu_denetle import incele
 from masa_piksel import karsilastir, model
 from PIL import Image
@@ -61,6 +63,7 @@ def paketle(w, c, kip):
     if kip not in ('bos', 'degisti'):
         (k/'MASAUSTU.ELF').write_bytes((w/'masa.elf').read_bytes())
     if kip == 'temel':
+        omur86.hazirla(k, c)
         (k/'RESIM.PNG').write_bytes(duvar_ornekleri()[0][1])
     if kip == 'degisti':
         # Kabuk tek işlemde uzun FAT zincirini silemez. Küçük, geçerli bir
@@ -97,7 +100,7 @@ def olc(w, c, kip):
     cmd = pxe(d, d)+['-no-reboot']
     if kip == 'dolu' or kip in DAYANIM:
         cmd[cmd.index('-netdev')+1] += ',hostfwd=tcp:127.0.0.1:0-:9001'
-    if kip in ('imza', 'oto'):
+    if kip in ('imza', 'oto', 'temel'):
         # Takılı FAT bölümlerinde de aynı ELF var. Yalnız imzalı RAM geçerli.
         (d/'veri.fat').write_bytes(oku(d/'rd'))
         gpt(d/'nvme.img', [(d/'veri.fat', 0, DATA)])
@@ -135,7 +138,7 @@ def olc(w, c, kip):
             if kip == 'bos':
                 assert b'imzali masaustu yok' in s.komut('masaustu ac')
                 return
-            assert b'otomatik acilis kapali' in liste, liste[:120]
+            assert b'MASAUSTU ATLANDI otomatik acilis kapali' in liste, liste[:120]
             if kip == 'degisti':
                 for komut in ('sil /mnt/agram/KEMGU/MASAUSTU.ELF', 'yaz /mnt/agram/KEMGU/MASAUSTU.ELF deneme'):
                     sonuc = s.komut(komut)
@@ -179,7 +182,10 @@ def olc(w, c, kip):
             print(c, 'H6 PXE', rapor.ozet(), flush=True)
         print(c, kip, 'iki istek, dört bölge, üç kaynak OK', flush=True)
         if kip == 'temel':
-            temel(s, lambda: ekran(q, d, gen, yuk))
+            def hazir_kare():
+                return durgun(bellek, lambda *_: ekran(q, d, gen, yuk))
+            oturum_olc(s, hazir_kare, bellek, simgeler(w/'masa.elf'), govde,
+                       int(os.environ.get('SURE_DK', '0')))
             acik = bellek_olc(bellek, simgeler(w/'masa.elf'))
             _, kalan = cerceveler(bellek)
             assert acik.kullanici_heap > 0 and 0 < kalan < bos, (acik, kalan, bos)
@@ -206,6 +212,8 @@ def olc(w, c, kip):
             son_harita, iade = cerceveler(bellek)
             assert son.kullanici_heap == taban.kullanici_heap == 0
             assert son_harita == ilk_harita and iade == bos, (bos, kalan, iade)
+            omur86.kabuk(s, bellek)
+            gunluk(d/'seri.jsonl')
             print('H6 boş çerçeve', bos, kalan, iade, 'kullanıcı bayt', 0, acik.kullanici_heap, 0)
         return ozet
 

@@ -85,7 +85,7 @@ def masa_kilavuzu(c, ornek=None):
         from dalga42_masaustu_kahin import uygulama_hucre
 
         uygulama_hucre(c,8,8,baslik,on=0xffffff,arka=0x102040,satirlar=4)
-        satir, _ = uygulama_hucre(c,8,8,govde.splitlines()[-1],on=0xffffff,arka=0x102040,satirlar=40)
+        satir, _ = uygulama_hucre(c,8,8,govde.splitlines()[-1],on=0xffffff,arka=0x102040,satirlar=(800 - 8) // 16 - 1)
         _, yol = uygulama_hucre(c,8,satir+16,'KABUK_HAZIR',on=0xffffff,arka=0x102040)
         ornek.write_bytes(yol.read_bytes())
     c.run('kilavuz konu masaustu-gecersiz', b'HATA kilavuz eslesmesi bulunamadi\n')

@@ -32,8 +32,12 @@ _dalga45-arayuz: $(X86_KAHIN_ON)
 test-drivers: dalga45-klavye dalga45-tekrar dalga45-secim dalga45-gri-yazi dalga45-arayuz
 
 .PHONY: dalga45-bellek dalga45-bellek-kisa
+ifeq ($(D84_BIRLIKTE),1)
+dalga45-bellek: dalga46-kabuk-dort-saat
+else
 dalga45-bellek:
 	+@DALGA43_MASA_SINIR=50000 $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk
+endif
 
 dalga45-bellek-kisa:
 	+@DALGA43_OLAY_SINIR=420 $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga43-yuk DALGA43_SURE=155 DALGA43_ARALIK=25 DALGA43_DURAK=0.8
@@ -76,7 +80,7 @@ test-drivers: dalga45-takvim-not
 dalga45-saat-alarm:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-saat-alarm
 _dalga45-saat-alarm: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/saat_test.kem
+	@$(call d84_dogrula,tests/drivers/ekran/saat_test.kem)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh saat-alarm
 
 test-drivers: dalga45-saat-alarm
@@ -133,7 +137,7 @@ test-drivers: dalga45-profil
 dalga45-bilimsel-hesap:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-bilimsel-hesap
 _dalga45-bilimsel-hesap: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/hesap_bilimsel_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/hesap_bilimsel_test.kem)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh bilimsel-hesap
 
 test-drivers: dalga45-bilimsel-hesap
@@ -158,7 +162,7 @@ test-drivers: dalga45-simge-dose
 dalga45-otomatik-tema:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga45-otomatik-tema
 _dalga45-otomatik-tema: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/uygulama/ayarlar_test.kem
+	@$(call d84_dogrula,tests/drivers/uygulama/ayarlar_test.kem)
 	@bash tests/drivers/ekran/dalga43_masaustu.sh otomatik-tema
 
 test-drivers: dalga45-otomatik-tema

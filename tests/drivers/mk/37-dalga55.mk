@@ -32,7 +32,7 @@ test-drivers: dalga55-cavs
 dalga55-cavs:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-cavs
 _dalga55-cavs: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/pci/donanim_test.kem
+	@$(call d84_dogrula,tests/drivers/pci/donanim_test.kem)
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tools -- tests/qemu/dalga55_cavs.py build/codegen$(EXE) || exit $$?
 
 .PHONY: dalga55-usb _dalga55-usb
@@ -40,5 +40,5 @@ test-drivers: dalga55-usb
 dalga55-usb:
 	+$(MAKE) -f Makefile -f tests/drivers/Makefile.drivers _dalga55-usb
 _dalga55-usb: $(X86_KAHIN_ON)
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/xhci_kayit_test.kem tests/drivers/usb/xhci_port_bekleme_test.kem
+	@$(call d84_dogrula,tests/drivers/usb/xhci_kayit_test.kem tests/drivers/usb/xhci_port_bekleme_test.kem)
 	@bash tests/drivers/dalga54.sh usb 55

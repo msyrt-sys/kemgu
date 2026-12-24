@@ -40,6 +40,26 @@ def cubuk_denetle(c):
         return b"".join(rgb[3 * (y * gen + x):3 * (y * gen + x + 22)]
                         for y in range(yuk - 24 + 7, yuk - 24 + 17))
 
+    def tum_sutunlar(ad, hedef):
+        # Her 50 tikte bir sütun eklenir. Sürekli tam ekran kopyalamak
+        # ölçülen yükü değiştirir. On bir sütun yenilenince kare al.
+        sonraki = c.tik() + 11 * 50
+
+        def ornek():
+            nonlocal sonraki
+            simdi = c.tik()
+            if simdi < sonraki:
+                return None
+            kare = goruntu()
+            # Soldaki eski değerlerin tümü çıkınca yeniden bak. Sağdaki
+            # doğru sütunların da silinmesini beklemek geçişi kaçırır.
+            kalan = max((i // 6 % 11 + 1 for i, (a, b) in enumerate(zip(kare, hedef, strict=True))
+                         if a != b), default=0)
+            sonraki = simdi + kalan * 50
+            return kare
+
+        bekle(ad, ornek, lambda p: p == hedef, sure=24, aralik=.2, surec=c.p)
+
     bos = kalip([0] * 11)
     bekle("İlk boşta CPU grafiği", goruntu, lambda p: p == bos, sure=16, surec=c.p)
     with socket.socket(socket.AF_UNIX) as soket:
@@ -54,8 +74,7 @@ def cubuk_denetle(c):
                   lambda aday: aday == int(pid), sure=15, surec=c.p)
             pidler.append(pid.decode())
         yarim = kalip([5] * 11)
-        bekle("Dört çekirdekte iki yük, %50 grafiği", goruntu,
-              lambda p: p == yarim, sure=24, surec=c.p)
+        tum_sutunlar("Dört çekirdekte iki yük, %50 grafiği", yarim)
         with Image.open(yol) as resim:
             resim.save(c.w / "cpu-cubuk.png")
         seri_komut(c, soket, f"sonlandir {pidler.pop()}", b"\n")
@@ -63,9 +82,9 @@ def cubuk_denetle(c):
                    for n in range(1, 5) for gecis in range(2, 6)
                    for son in product((2, 3), repeat=n)}
         bekle("Sağ sütunda yeni düşük yük, solda önceki yüksek yük", goruntu,
-              lambda p: p in karisik, sure=12, surec=c.p)
+              lambda p: p in karisik, sure=12, aralik=.25, surec=c.p)
         seri_komut(c, soket, f"sonlandir {pidler.pop()}", b"\n")
-        bekle("Eski yük grafikten çıktı", goruntu, lambda p: p == bos, sure=24, surec=c.p)
+        tum_sutunlar("Eski yük grafikten çıktı", bos)
     print("DALGA51 CPU GRAFİK boş, %50, zaman sırası ve tekrar boş piksel piksel OK", flush=True)
 
 

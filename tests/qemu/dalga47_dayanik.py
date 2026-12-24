@@ -76,7 +76,8 @@ def muzik(c):
 
 def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu, *, kabuk_sabit=False):
     for emir in ("bagla --yazilabilir nvme0p1", "cd /diskler/nvme0p1/veri"):
-        assert b"HATA" not in komut(c, emir)
+        sonuc = komut(c, emir)
+        assert b"HATA" not in sonuc, (emir, sonuc)
     c.expected = c.output()
     c.input("baslat masaustu oturum")
     uygulama_hucre(c, 72, 92, "> ")
@@ -124,6 +125,10 @@ def yurut(c, elf, sure, durak, en_az_tur, dosya, sunucu, *, kabuk_sabit=False):
         son = (round(monotonic() - bas, 3), *ornekle(c, adresler, True))
         olcumler.append(son)
         yaz.writerow(son)
+    if len(olcumler) >= 4:
+        # İlk iki tur yuvaları ısıtır. Yol ve boş liste kopyaları kalıcı olamaz.
+        bolgeler = [o[ALANLAR.index("masa_bolge")] for o in olcumler[2:]]
+        assert min(bolgeler) == max(bolgeler), ("masa_bolge", min(bolgeler), max(bolgeler))
     if kabuk_sabit:
         olgun = olcumler[2:]
         assert len(olgun) >= 3
@@ -175,7 +180,7 @@ def main():
                           (w / "temizle.elf", Path("tests/drivers/ag/dalga47_indirme.kem"))):
         derle(a.derleyici, kaynak, hedef)
         programlar[hedef.name] = hedef.read_bytes()
-    usb, nvme, sata = imajlar(w, programlar, dosyalar={"alpha.txt": b"M900 dosya\n"},
+    usb, nvme, sata = imajlar(w, programlar, yazilacak=("nvme",), dosyalar={"alpha.txt": b"M900 dosya\n"},
                              ek_dizinler={"album": {"yuk.wav": wav_ornek()}})
     kayit = w / "yuk-ses.wav"
     kayit.unlink(missing_ok=True)

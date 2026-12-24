@@ -101,10 +101,13 @@ def kos(w,img):
         cerceveler=list(pcap_kayitlari(f))
     assert any(p.hedef_port==67 for p in cerceveler) and any(p.icmp_tur==8 for p in cerceveler)
     for port,govde in ((tcp,TCP),(http,HTTP)):
-        bas=next((p.sira+1)&0xffffffff for p in cerceveler if p.kaynak_port==port and p.bayrak&18==18)
+        # Konak 49153/49154'ü de seçebilir. Port tek başına yön belirtmez.
+        syn=next(p for p in cerceveler if p.protokol==6 and p.kaynak_port==port and p.bayrak&18==18)
+        bas=(syn.sira+1)&0xffffffff
         parcalar=[]
         for p in cerceveler:
-            if p.protokol==6 and p.kaynak_port==port:
+            if (p.protokol==6 and p.kaynak_port==port and p.hedef_port==syn.hedef_port
+                    and p.ip_kaynak==syn.ip_kaynak and p.ip_hedef==syn.ip_hedef):
                 b=p.yuk[4*(p.yuk[12]>>4):]
                 if b:
                     parcalar.append(((p.sira-bas)&0xffffffff,b))

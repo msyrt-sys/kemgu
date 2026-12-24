@@ -1,0 +1,12 @@
+davranış	x86_64	ARM64 virt RAMFB	fark
+Açılış ve dört bölge	calistir_x86_masaustu_pxe	dalga42-arm	GOP yerine fw_cfg RAMFB
+Odak ve pencere taşıma	calistir_x86_masaustu_pxe	dalga42-arm	PS/2 veya USB yerine mutlak virtio tablet
+Terminal	calistir_x86_masaustu_temel	calistir_arm_masa_eslik	Kabuk komutu ve kilit dönüşünde çıktı, ARM ilk çıktı satırını gösterir
+Dosyalar	calistir_x86_masaustu_temel	calistir_arm_masa_eslik	F2 ile /ev, Enter ile dosya aç
+Düzenle	calistir_x86_masaustu_temel ve dalga42-belgeler	calistir_arm_masa_eslik	TXT ekle, sil, Ctrl+S ve kabuktan tekrar oku
+Görüntüleyici	calistir_x86_masaustu_temel	calistir_arm_masa_eslik	Aynı PNG ve RGB kâhini, içerik alanları 256×120 ve 544×304
+Ayarlar	calistir_x86_masaustu_temel	calistir_arm_masa_eslik	Yazı 1→2→1, ARM F1 ardından Enter
+Görev yöneticisi	calistir_x86_masaustu_temel	calistir_arm_masa_eslik	ARM F4 bellek ve F2 ağ sayacı, ayrı masaüstü ELF süreci yok
+Kilit	dalga43-kilit	calistir_arm_masa_eslik	Ctrl+Alt+L, maske ve geri silme, yanlış ve doğru parola. Kullanıcı değiştirme x86
+Arama	dalga43-arama	calistir_arm_masa_eslik	ARM Dosyalar içinde Ctrl+F ile açık dizinde ad. İçerik ve alt dizin araması x86
+Çöp kutusu	dalga43-cop	dalga43-arm	FAT, Enter ile onay, F7 liste ve F8 geri al

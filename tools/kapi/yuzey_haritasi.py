@@ -24,6 +24,9 @@ os.environ["KEMGU_TARIF_EK"] = "PAKET_DEPOSU_ON=kem_os_paket_deposu KURULUM_QEMU
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kapi_haritasi import KOK, harita_oku, kaynak_grafi  # noqa: E402
 
+from kayit_denetimi import SURUCU_MK, dalga, disarida_oku, kapi, takimlar
+from make_tarifleri import tarifleri_oku
+
 BELGE = KOK / "belgeler/KAPI_YUZEY_HARITASI.md"
 GOSTER = 6
 
@@ -74,6 +77,18 @@ def metin_uret(tuketici):
         if len(ks) > GOSTER:
             goster += f" (+{len(ks) - GOSTER})"
         satirlar.append(f"| `{d}` | {len(ks)} | {goster} |")
+    # Seçiciye yalnız tam takım girer. Ayrı deneylerin kapsamını da aynı
+    # kayıt grafından üret, ortak önkoşulları ilgili her takımda say.
+    gruplar = takimlar(tarifleri_oku(KOK), tarifleri_oku(KOK, "Makefile", SURUCU_MK))
+    gruplar["Gerekçeli istisna"] = disarida_oku().keys()
+    satirlar.extend([
+        "", "## Bağımsız takımlar", "",
+        "Seçici yalnız `test_tumu` kapılarını kullanır. Ortak önkoşullar her ilgili satırda sayılır.",
+        "İstisnaların gerekçeleri [kayıt listesinde](../test/olcum/kapi_disarida.tsv) yer alır.",
+        "", "| takım | kapı | dalga hedefi |", "|---|---:|---:|",
+    ])
+    for ad, grup in gruplar.items():
+        satirlar.append(f"| {ad} | {sum(map(kapi, grup))} | {sum(map(dalga, grup))} |")
     return "\n".join(satirlar) + "\n"
 
 

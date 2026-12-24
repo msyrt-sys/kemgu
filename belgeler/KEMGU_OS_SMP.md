@@ -151,7 +151,7 @@ Dalga x86-64 UEFI ve xAPIC yolunu hedefler. ARM SMP, x2APIC, NUMA, işlemci hotp
 
 ## Kullanıcı arayüzü ve ölçümler
 
-ABI 91 çevrimiçi işlemci sayısını, 92 çağrının geldiği işlemciyi verir. ABI 93 çağıran süreci bir işlemciye bağlar veya −1 ile bağı kaldırır. ABI 94 bir işlemcinin 64 baytlık kaydını kullanıcı tamponuna yazar. 95–99 gelecek genişletmelere ayrılmıştır. [Sistem çağrısı tablosu](KEMGU_OS_Syscall_ABI.md#işlemci-kaydı)
+ABI 91 çevrimiçi işlemci sayısını, 92 çağrının geldiği işlemciyi verir. ABI 93 çağıran süreci bir işlemciye bağlar veya −1 ile bağı kaldırır. ABI 94 bir işlemcinin 64 baytlık kaydını kullanıcı tamponuna yazar. 95–99 gelecek genişletmelere ayrılmıştır. [Sistem çağrısı tablosu](KEMGU_OS_Syscall_ABI.md#i̇şlemci-kaydı)
 
 | Dört hesap süreci, duvar saati | 1 vCPU | 4 vCPU | Hızlanma |
 |---|---:|---:|---:|

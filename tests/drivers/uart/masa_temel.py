@@ -3,8 +3,8 @@ from hashlib import sha256
 
 from dalga33_pencere_kahin import kare, yazi, IC, ODAK, CUBUK_ARKA
 from dalga42_masaustu_kahin import duvar_ornekleri
-from masa_olay import tus, fare, yanit
-from masa_piksel import ILK, model
+from masa_olay import tus, fare
+from masa_piksel import ILK
 
 
 def alan(veri, x, y, gen, yuk):
@@ -19,7 +19,7 @@ def dogrula(ad, gercek, beklenen):
     print('H6 SHA256', ad, ozet, flush=True)
 
 
-def yazi_denetle(veri, x, y, ad, renk=IC):
+def yazi_denetle(veri, x, y, ad, renk=IC, olcek=1):
     gen = len(ad)*8
     beklenen = bytearray(renk*gen*16)
 
@@ -27,12 +27,20 @@ def yazi_denetle(veri, x, y, ad, renk=IC):
         i = 3*(y*gen+x)
         beklenen[i:i+3*n] = rgb*n
     yazi(satir, 0, 0, ad)
-    dogrula((x, y, ad), alan(veri, x, y, gen, 16), beklenen)
+    if olcek == 2:
+        beklenen = b''.join(beklenen[i:i+3]*2 for r in range(16) for _ in range(2)
+                            for i in range(3*r*gen, 3*(r+1)*gen, 3))
+    dogrula((x, y, ad), alan(veri, x, y, gen*olcek, 16*olcek), beklenen)
 
 
-def temel(s, oku):
-    yanit(s, 'masa kayit ac', b'MASA KAYIT ACIK')
-    ilk = model(1024, 768)[:744*3072]
+def resim_denetle(veri, mimari):
+    x, y, gen, yuk = {'x86_64': (104, 108, 256, 120), 'aarch64': (120, 100, 544, 304)}[mimari]
+    _, _, rgb = duvar_ornekleri()[0]
+    beklenen = b''.join(rgb[r*3//yuk][i*4//gen] for r in range(yuk) for i in range(gen))
+    dogrula('resim.png', alan(veri, x, y, gen, yuk), beklenen)
+
+
+def temel(s, oku, ilk, kapanis):
     assert oku().startswith(ilk)
     tus(s, 30, harf=97)
     satir = kare([ILK], 1, (0, 0), {1: ['> a']}, gen=1024, yuk=744, denetimler=True, duvar=True)
@@ -50,9 +58,10 @@ def temel(s, oku):
         yazi_denetle(v, 88, 76, ad, ODAK)
         return v
 
-    def kapat():
+    def kapat(ad):
         tus(s, 62, 4)
         assert oku().startswith(ilk)
+        kapanis(ad)
 
     v = ac(1, 'Dosyalar')
     yazi_denetle(v, 88, 100, 'Diskler', CUBUK_ARKA)
@@ -66,12 +75,11 @@ def temel(s, oku):
     fare(s, 0, 0)
     v = oku()
     yazi_denetle(v, 104, 84, 'Görüntüleyici', ODAK)
-    _, _, rgb = duvar_ornekleri()[0]
-    beklenen = b''.join(rgb[y*3//120][x*4//256] for y in range(120) for x in range(256))
-    dogrula('resim.png', alan(v, 104, 108, 256, 120), beklenen)
+    resim_denetle(v, 'x86_64')
     print('Görüntüleyici PNG OK')
     tus(s, 62, 4)
-    kapat()
+    kapanis('Görüntüleyici')
+    kapat('Dosyalar')
     ac(1, 'Düzenle')
     tus(s, 30, harf=97)
     tus(s, 48, harf=98)
@@ -83,12 +91,30 @@ def temel(s, oku):
     yazi_denetle(oku(), 88, 212, 'Kaydetmeden kapat? E/H', CUBUK_ARKA)
     tus(s, 18, harf=101)
     assert oku().startswith(ilk)
+    kapanis('Düzenle')
     v = ac(2, 'Ayarlar')
     yazi_denetle(v, 88, 100, 'Yazı 1x  F2')
+    tus(s, 60)
+    yazi_denetle(oku(), 88, 100, 'Yazı 2x  F2', olcek=2)
+    tus(s, 60)
+    yazi_denetle(oku(), 88, 100, 'Yazı 1x  F2')
     print('Ayarlar OK')
-    kapat()
+    kapat('Ayarlar')
     v = ac(2, 'Görev yöneticisi')
     yazi_denetle(v, 88, 132, 'PID   Durum Dilim  Surec')
     yazi_denetle(v, 240, 148, 'MASAUSTU.ELF')
+    tus(s, 60)
+    yazi_denetle(oku(), 360, 292, 'Bellek %  10 dk')
+    tus(s, 60)
+    yazi_denetle(oku(), 360, 292, 'Bellek %  60 sn')
     print('Görev yöneticisi OK')
-    kapat()
+    kapat('Görev')
+
+    # İlk terminal oturum tanığıdır. Menüde iki adım daha ile başa dön.
+    tus(s, 59, 4)
+    tus(s, 336)
+    tus(s, 336)
+    tus(s, 28)
+    tus(s, 30, harf=97)
+    yazi_denetle(oku(), 88, 100, '> a')
+    kapat('Terminal')

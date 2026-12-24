@@ -374,7 +374,13 @@ def yap(w, derleyici, siki, sabotaj, grup, yeni, egri, uzun, mimari, rastgele=Fa
         if sabotaj:
             assert dosya.count('121665') == 1
             dosya = dosya.replace('121665', '121666')
-        ortak += '\n' + dosya
+        # ARM çekirdeği aynı modülü zaten içeri alır. İkinci bir EdNokta
+        # tanımı özel alanları başka bir modülden kullanmış gibi görünür.
+        if mimari == 'arm64' and not sabotaj:
+            ortak += ('\nkullan stdlib::kripto::egri25519::{ x25519, ed25519_acik_anahtar, '
+                      'ed25519_imzala, ed25519_dogrula };\n')
+        else:
+            ortak += '\n' + dosya
         ortak += '\n' + (STDLIB / 'sha512.kem').read_text(encoding='utf-8')
     kaynak = w / 'vektor.kem'
     kaynak.write_text(ortak + '\nişlev main() -> tam32 {\n' +

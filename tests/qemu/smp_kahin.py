@@ -453,38 +453,27 @@ def bellek_stresi(q, p, seri, w, sim, n):
     assert sayac(q, w, adr+8) == ilk
     q.call("human-monitor-command", {"command-line": "o /b 0x3ff 0xa1"})
     son_olay, son_ilerleme = 0, time.monotonic()
+    bas = son_ilerleme
 
     def durum():
         nonlocal son_olay, son_ilerleme
         ham = bellek(q, w, adr, 128+64*n)
         durumlar = [struct.unpack_from("<q", ham, 128+j*64)[0] for j in range(n)]
         assert min(durumlar) >= 0, ("çerçeve/heap sahipliği", durumlar)
-        if yuk_taramasi():
-            olay = struct.unpack_from("<Q", ham)[0]
-            if olay > son_olay:
-                son_olay, son_ilerleme = olay, time.monotonic()
-        return ham if struct.unpack_from("<Q", ham, 32)[0] else None
+        # Yalnız sahiplik izinde ayrılmış yeni kayıt ilerlemedir.
+        # LAPIC tıkı kilitte takılmış bir çekirdekte de sürebilir.
+        olay = struct.unpack_from("<Q", ham)[0]
+        assert son_olay <= olay <= n*20000, (son_olay, olay)
+        if olay > son_olay:
+            son_olay, son_ilerleme = olay, time.monotonic()
+        assert time.monotonic() - son_ilerleme <= 35, ("SMP bellek durdu", olay, durumlar)
+        return ham
 
-    try:
-        ham = bekle("çekirdek başına on bin çerçeve", durum, sure=150, aralik=.1, surec=p)
-    except BeklemeAsimi as hata:
-        if not yuk_taramasi() or hata.kod is not None:
-            raise
-        q.call("stop")
-        assert not durum() and time.monotonic() - son_ilerleme <= 35
-        assert not smp_hata(seri)
-        olay = sayac(q, w, adr)
-        assert 0 < olay < n * 20000
-        iz = bellek(q, w, adr + 528384, olay * 8)
-        # Her işçi bir kayıt yeri ayırıp henüz yazmamış olabilir.
-        # Tam bir ön ek olmadan ver/iade sırası hakkında karar verme.
-        kayitlar = struct.unpack(f"<{olay}Q", iz)
-        assert kayitlar.count(0) <= n
-        sinir = kayitlar.index(0) if 0 in kayitlar else olay
-        sayaclar, zirve = bellek_izi_dogrula(iz[:sinir * 8], n, tamam=False)
-        print(f"SMP bellek örneği {n}: {sayaclar} ver/iade, canlı zirvesi={zirve}, iz={sinir}/{olay}", flush=True)
-        print("YUK_ILERLEME sure-siniri", flush=True)
-        return
+    ham = bekle("çekirdek başına on bin çerçeve", durum,
+                lambda h: struct.unpack_from("<Q", h, 32)[0],
+                ilerleme=lambda h: struct.unpack_from("<Q", h)[0],
+                sure=150, aralik=.1, surec=p)
+    print(f"SMP bellek iz süresi={time.monotonic()-bas:.2f} sn olay={son_olay}", flush=True)
     bekle("bellek son işareti", lambda: seri_oku(seri), lambda s: b"\nSMP_BELLEK " in s,
           sure=3, surec=p)
     son, bos = cerceve_haritasi(q, w, sim)

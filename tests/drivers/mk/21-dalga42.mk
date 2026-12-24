@@ -99,9 +99,4 @@ DALGA42_X86_KAPILARI := odak islemler cizim acilis cubuk menu duvar dosyalar bel
 .PHONY: dalga42-kapilari
 test-drivers: dalga42-kapilari
 
-dalga42-kapilari:
-	+@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
-	  $(MAKE) -f Makefile -f tests/drivers/Makefile.drivers $(addprefix _dalga42-,$(DALGA42_X86_KAPILARI)); \
-	else \
-	  echo 'ATLANDI (QEMU veya OVMF yok): Dalga 42 masaüstü kapıları'; \
-	fi
+dalga42-kapilari: $(addprefix dalga42-,$(DALGA42_X86_KAPILARI))

@@ -3,7 +3,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from dalga36_seri_qemu import bekle, qmp_baglan, HAZIR
+from dalga36_seri_qemu import HAZIR
+from seri_akis import SeriAkis
 from dalga36_pty_qemu import uefi_komutu, usb_hazirla
 from dalga12_fat import Fat
 from calisma_dizini import calisma_dizini
@@ -15,21 +16,21 @@ def seri_dene(w):
     uzun = bytes(33 + i % 90 for i in range(65529)) + b'\r\nson!\n'
     assert len(uzun) == 65536
     esp, disk = usb_hazirla(w, {}, dosyalar={'uzun.txt': uzun})
-    soket = w/'sol.sock'
     komut = ['qemu-system-x86_64', *uefi_komutu(w), '-no-reboot', '-nic', 'none',
              '-device', 'qemu-xhci,id=x', '-drive', f'file={esp.disk},if=none,id=boot,format=raw',
              '-device', 'usb-storage,bus=x.0,drive=boot,bootindex=1',
              '-audiodev', 'none,id=s', '-device', 'intel-hda', '-device', 'hda-output,audiodev=s',
-             '-serial', f'unix:{soket},server=on,wait=on']
+             '-monitor', 'none', '-serial', 'stdio']
     with (w/'sol.log').open('wb') as log, (w/'sol-qemu.log').open('wb') as hata:
-        p = subprocess.Popen(komut, stdout=hata, stderr=hata)
+        p = subprocess.Popen(komut, stdin=subprocess.PIPE, stdout=log, stderr=hata)
         try:
-            with qmp_baglan(soket, p) as bag:
-                bekle(bag, log, HAZIR)
+            with (w/'sol.log').open('rb') as cikti:
+                bag = SeriAkis(p, cikti)
+                bag.bekle(HAZIR)
 
                 def gonder(veri, beklenen):
-                    bag.sendall(veri)
-                    r = bekle(bag, log, HAZIR, 12)
+                    bag.gonder(veri)
+                    r = bag.bekle(HAZIR, 12)
                     assert beklenen in r and b'HATA ' not in r, r[-300:]
                     return r
 
@@ -43,10 +44,10 @@ def seri_dene(w):
                 assert b'\x1b[2K> echo\r' in r, r
                 print('SOL tuşları OK', flush=True)
                 son = b'KABUK_HAZIR\r\n'
-                bag.sendall(b'seri crlf\r')
-                assert b'SERI crlf\r\n' in bekle(bag, log, son)
-                bag.sendall(b'cat /diskler/usb0p2/veri/uzun.txt\r')
-                veri = bekle(bag, log, son)
+                bag.gonder(b'seri crlf\r')
+                assert b'SERI crlf\r\n' in bag.bekle(son)
+                bag.gonder(b'cat /diskler/usb0p2/veri/uzun.txt\r')
+                veri = bag.bekle(son)
                 ham = veri.split(b'\r\n', 1)[1][:-len(son)]
                 assert ham == uzun[:-1] + b'\r\n', (len(ham), ham[:40], ham[-40:])
                 gonder(b'seri lf\r', b'SERI lf\n')
@@ -64,6 +65,7 @@ def seri_dene(w):
         finally:
             p.terminate()
             p.wait(timeout=10)
+            p.stdin.close()
     fat = Fat(disk.read())
     assert fat.get('/donanim.txt') == tam, 'seri rapor FAT kopyasından farklı'
     fat.verify_info()

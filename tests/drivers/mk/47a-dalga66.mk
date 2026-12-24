@@ -3,7 +3,7 @@
 test-dalga66: dalga66-ilkel
 dalga66-ilkel:
 	+$(MAKE) build/kemgu$(EXE) build/codegen$(EXE) build/kdl_runtime.o build/kdl_runtime_mmio.o
-	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/gizli_*_test.kem tests/drivers/ag/tls_kripto_test.kem tests/drivers/ag/ssh_sifre_test.kem
+	@$(call d84_dogrula,tests/drivers/ag/gizli_*_test.kem tests/drivers/ag/tls_kripto_test.kem tests/drivers/ag/ssh_sifre_test.kem)
 	@python3 -B tests/drivers/gizli/yapi.py
 
 .PHONY: dalga66-qemu _dalga66-qemu
