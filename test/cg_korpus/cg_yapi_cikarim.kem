@@ -1,0 +1,69 @@
+// [D-1037] Annotasyonsuz generic yapı literali: tip argümanı alan değerlerinden (sayı literali en son). Öncesinde okuma T001,
+// `z.v = "x"` sessizdi; kapanış alanının çağrısı ve `g<T>` içindeki `S::Y` annotasyonla da geçersiz IR veriyordu.
+yapı K<T> { v: T; }
+yapı C<A, B> { a: A; b: B; }
+yapı I<T> { a: T; b: T; }
+yapı Y<T> { a: Dizi<T>; }
+yapı O<T> { v: seçimlik<T>; }
+yapı P<T> { n: tam32; }
+çeşit S<T> { V(T), Y }
+uygula<T> K<T> { işlev al(&kendin) -> T { ver kendin.v; } }
+işlev ac<T>(k: K<T>) -> T { ver k.v; }
+işlev art(x: tam32) -> tam32 { ver x + 1; }
+işlev sar<T>(x: T) -> K<T> { değişken z = K { v: x }; ver z; }
+işlev t0() -> tam32 { değişken z = K { v: 8589934592 }; değişken k: tam64 = 8589934592; eğer z.v == k ve z.al() == k ve ac(z) == k { ver 1; } ver 0; }
+işlev t1() -> tam32 { değişken z = K { v: "abc" }; z.v = "ab"; eğer metin_uzunluk(z.v) == 2 { ver 1; } ver 0; }
+işlev t2() -> tam32 { değişken z = C { a: 8589934592, b: K { v: "ab" } }; eğer z.a == 8589934592 ve metin_uzunluk(z.b.v) == 2 { ver 1; } ver 0; }
+işlev t3() -> tam32 { değişken k: tam64 = 8589934592; değişken z = I { a: 1, b: k }; eğer z.b == k ve z.a == 1 { ver 1; } ver 0; }
+işlev t4() -> tam32 { değişken z = Y { a: [8589934592, 8589934593] }; eğer z.a[1] == 8589934593 { ver 1; } ver 0; }
+işlev t5() -> tam32 { değişken z = O { v: değer(8589934592) }; eşleş z.v { değer(x) => { eğer x == 8589934592 { ver 1; } } hiç => {} } ver 0; }
+işlev t6() -> tam32 { değişken z = K { v: S::V("ab") }; z = K { v: S::Y }; eşleş z.v { S::V(x) => {} S::Y => { ver 1; } } ver 0; }
+işlev t7() -> tam32 { değişken z = I { a: hiç, b: değer("ab") }; eşleş z.b { değer(x) => { ver metin_uzunluk(x) - 1; } hiç => {} } ver 0; }
+işlev t8() -> tam32 { değişken z = P { n: 1 }; ver z.n; }
+işlev t9() -> tam32 { eğer sar(8589934592).v == 8589934592 ve metin_uzunluk(sar("ab").v) == 2 { ver 1; } ver 0; }
+işlev t10() -> tam32 { değişken z = K { v: "a" }; değişken i: tam32 = 0; iken i < 3 { z = K { v: metin_birlestir(z.v, "c") }; i = i + 1; } eğer metin_uzunluk(z.v) == 4 { ver 1; } ver 0; }
+işlev t11() -> tam32 { değişken a: tam8 = 1; değişken z = K { v: &a }; değişken b: tam8 = *z.v; ver b olarak tam32; }
+işlev t12() -> tam32 { değişken f = || { değişken z = K { v: 8589934592 }; ver z; }; eğer f().v == 8589934592 { ver 1; } ver 0; }
+işlev t13() -> tam32 { değişken z = K { v: |x: tam64| x * 2 }; eğer z.v(8589934592) == 17179869184 { ver 1; } ver 0; }
+işlev t14() -> tam32 { değişken z = K { v: art }; ver z.v(0); }
+işlev t15() -> tam32 { değişken z: K<işlev(tam64) -> metin> = K { v: |x: tam64| tam_metin(x) }; eğer metin_uzunluk(z.v(8589934592)) == 10 { ver 1; } ver 0; }
+işlev t16() -> tam32 { değişken a = 200 olarak dtam8; değişken z = [K { v: a }]; eğer (z[0].v olarak tam32) == 200 { ver 1; } ver 0; }
+işlev t17() -> tam32 { değişken z = vektor_doldur(2.5); değişken k = K { v: vektor_doldur(8589934592) }; eğer vektor_eleman(z, 3) == 2.5 ve vektor_eleman(k.v, 1) == 8589934592 { ver 1; } ver 0; }
+işlev t18() -> tam32 { değişken s = S::Y; s = S::V(1); eşleş s { S::V(x) => { ver x; } S::Y => {} } ver 0; }
+işlev t19() -> tam32 { değişken k: tam64 = 5; değişken s = S::V(k); s = S::V(1); eşleş s { S::V(x) => { ver x olarak tam32; } S::Y => {} } ver 0; }
+işlev t20() -> tam32 { değişken a: tam8 = 1; değişken s = S::V(&a); eşleş s { S::V(x) => { değişken b: tam8 = *x; ver b olarak tam32; } S::Y => {} } ver 0; }
+işlev t21() -> tam32 { değişken g = [dizi_olustur(0)]; dizi_ekle(g[0], 1); değişken z = K { v: dizi_olustur(0) }; dizi_ekle(z.v, 1); ver g[0][0] * z.v[0]; }
+işlev g0<T>(x: T) -> tam32 { değişken s = S::Y; s = S::V(1); eşleş s { S::V(y) => { ver y; } S::Y => {} } ver 0; }
+işlev g1<T>(x: T) -> tam32 { değişken s = K { v: değer(x) }; eşleş s.v { değer(y) => { ver 1; } hiç => {} } ver 0; }
+işlev g2<T>(x: T) -> tam32 { değişken s = K { v: K { v: x } }; değişken t = [K { v: 1 }]; ver t[0].v; }
+işlev main() -> tam32 {
+    eğer t0() != 1 { ver 1; }
+    eğer t1() != 1 { ver 2; }
+    eğer t2() != 1 { ver 3; }
+    eğer t3() != 1 { ver 4; }
+    eğer t4() != 1 { ver 5; }
+    eğer t5() != 1 { ver 6; }
+    eğer t6() != 1 { ver 7; }
+    eğer t7() != 1 { ver 8; }
+    eğer t8() != 1 { ver 9; }
+    eğer t9() != 1 { ver 10; }
+    eğer t10() != 1 { ver 11; }
+    eğer t11() != 1 { ver 12; }
+    eğer t12() != 1 { ver 13; }
+    eğer t13() != 1 { ver 14; }
+    eğer t14() != 1 { ver 15; }
+    eğer t15() != 1 { ver 16; }
+    eğer t16() != 1 { ver 17; }
+    eğer t17() != 1 { ver 18; }
+    eğer t18() != 1 { ver 19; }
+    eğer t19() != 1 { ver 20; }
+    eğer t20() != 1 { ver 21; }
+    eğer g0("a") != 1 { ver 22; }
+    eğer g1("a") != 1 { ver 23; }
+    eğer g2("a") != 1 { ver 24; }
+    eğer g0(8589934592) != 1 { ver 25; }
+    eğer g1(8589934592) != 1 { ver 26; }
+    eğer g2(8589934592) != 1 { ver 27; }
+    eğer t21() != 1 { ver 40; }
+    ver 42;
+}

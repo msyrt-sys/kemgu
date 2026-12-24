@@ -1,8 +1,2 @@
 # [G97] Annotasyonu silinince geçersiz IR veren bildirimler (gürültülü; tip bağlamsız çıkarılamıyor).
 # Sessiz yanlış buraya YAZILAMAZ.  dosya	değişken	tip
-cg_generic_opak.kem	v	V<tam32>
-cg_generic_opak.kem	w	W<tam32>
-cg_mono_cesit_payload_yapi.kem	s	Sec<metin>
-cg_vektor_kapsayici.kem	s	seçimlik<vektör<tam32, 4>>
-cg_vektor_kapsayici.kem	a	vektör<tam32, 4>
-cg_kapanis_arg_baglam.kem	g	Dizi<Dizi<N16>>
