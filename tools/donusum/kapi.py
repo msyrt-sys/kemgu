@@ -3,7 +3,7 @@ from collections import Counter
 
 from kapsam import TOHUM
 from kos import KIP, tara
-from uret import plan
+from uret import TUR, plan
 
 # C91-001 (DT-MOD-001/002). İkinci modülün özel yapısı ilkine karışıyor.
 # Sırasıyla eşit sayıda alan, sağda ve solda fazladan bir alan.
@@ -34,8 +34,8 @@ def karsilastir(ds, hata):
 
 
 def main():
-    ds = list(plan(TOHUM, 435))
-    if sum('esad' in d.adim for d in ds) != 64:
+    ds = list(plan(TOHUM, TUR))
+    if sum('esad' in d.adim for d in ds) != 68:
         raise ValueError('Sabit plandaki C91-001 kapsamı değişti')
     ozet, hata = tara(ds, 4)
     yeni, kapanan = karsilastir(ds, hata)

@@ -1,5 +1,6 @@
 """Dil 1.0, H2. Son ver ifadesinin değeri üzerinde birleşebilen dönüşümler."""
 import itertools
+from math import comb
 import random
 import subprocess
 from dataclasses import dataclass
@@ -21,6 +22,8 @@ for ad, rc in [('01_merhaba', 42), ('02_degisken_tip', 42), ('03_kontrol', 151),
 MODUL = ('modul', 'takma', 'secili', 'yildiz', 'bol', 'esad')
 ISLEM = MODUL + tuple('genel acik genel_yapi sar bagla alan liste varyant secimlik sonuc cesit '
                        'zincir kisa blok tip tipsiz ara dogrudan golge dongu alici odunc gorev genis icdizi'.split())
+
+TUR = comb(len(ISLEM), 2)
 
 
 @dataclass(frozen=True)

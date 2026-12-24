@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, replace
 from pathlib import Path
 
-from uret import GIRDI, KOK, belirtec, paket, plan
+from uret import GIRDI, KOK, TUR, belirtec, paket, plan
 
 KIP = ('duz', 'tahliye')
 DER = KOK / 'build/kemgu'
@@ -169,7 +169,7 @@ def tara(ds, isci, der=DER, boy=32):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--tohum', type=int, default=91)
-    p.add_argument('--adet', type=int, default=435)
+    p.add_argument('--adet', type=int, default=TUR)
     p.add_argument('--is', dest='isci', type=int, choices=range(1, 5), default=4)
     p.add_argument('--rapor', type=Path, required=True)
     a = p.parse_args()

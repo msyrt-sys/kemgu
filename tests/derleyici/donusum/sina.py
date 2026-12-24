@@ -8,7 +8,7 @@ from kapi import karsilastir
 from kapsam import ADET, TOHUM, kapsam
 from kos import beklenen, kontrol, sapma
 from kucult import ayir, parcalar
-from uret import GIRDI, ISLEM, Deney, belirtec, eslese_cevir, paket, plan
+from uret import GIRDI, ISLEM, TUR, Deney, belirtec, eslese_cevir, paket, plan
 
 
 class Uretim(unittest.TestCase):
@@ -18,6 +18,7 @@ class Uretim(unittest.TestCase):
             belirtec(ad)
 
     def test_ciftler(self):
+        self.assertEqual(len(kapsam(plan(TOHUM, TUR))), len(ISLEM)**2)
         c = kapsam(plan(TOHUM, ADET))
         self.assertEqual(len(c), len(ISLEM)**2)
         self.assertGreaterEqual(min(c.values()), 50)

@@ -4,7 +4,7 @@
 
 ## A · Üretici (02.07–02.12)
 
-- 24 özgün program, 30 işlem, 435 sırasız çift. 5 birim testi geçti. Her işlemi tek başına ve her girdiyi geniş iç diziyle derleyip çalıştırdım. İlk denemede yazma hedefi ve iki farklı genişliğin toplanması geçersizdi. Yapı alanı ve açık tip ile düzelttim. Eş adlı tipler C91-001 kaydında ele alındı.
+- 24 özgün program, 31 işlem, 465 sırasız çift. 5 birim testi geçti. Her işlemi tek başına ve her girdiyi geniş iç diziyle derleyip çalıştırdım. İlk denemede yazma hedefi ve iki farklı genişliğin toplanması geçersizdi. Yapı alanı ve açık tip ile düzelttim. Eş adlı tipler C91-001 kaydında ele alındı.
 - Sabotajda üst bit 33 yerine 32 olduğunda ayırt edici test 8589934593 değerini bulamadı. İlk kopyanın yolu yanlıştı, bu koşumu kanıt saymadım. Önceki koşumda dil kartı ve 320 köprü testi geçti.
 - Varsayım gereği yalnız son ifadesi tek bir tam32 değeri olan belirli girdiler dönüştürülür. İlk değer bir kez hesaplanır. Eklenen pozitif fark çıkarılır, çıkarma öncesinde bütün bitler sınanır. Girdilerin çıkışı 253 olamaz. Görev başlatma hatası sıfır üretir ve denetimi düşürür.
 
@@ -46,7 +46,7 @@ Ham koşucu bilinenler dahil her sapmada raporu yazıp 1 döndürür. Küçült�
 | Türevlerin toplam duvar süresi | 135,317 sn |
 | Duvar süresi / çağrı, dört işçiyle | 15,886 ms |
 | Farklı türev | 26.100 |
-| Sırasız çift | 435 |
+| Sırasız çift | 465 |
 | Çift başına en az ve en çok türev | 305 ve 411 |
 | ASan için seçilen | 270 |
 | ASan ile çalıştırılan | 231 doğrudan ve 39 ayrık adlı kontrol |
@@ -61,9 +61,9 @@ Ham koşucu bilinenler dahil her sapmada raporu yazıp 1 döndürür. Küçült�
 make -j4 -f Makefile -f tests/drivers/mk/91-donusum.mk calistir_donusum
 ```
 
-10 birim testi ve 435 türev geçti. 64 ayrık adlı kontrol ve 5 ASan örneği çalıştı. Kökler ve türevler 5,073 saniye sürdü. Kapı numara, adımlar, kip, ASan seçimi ve tanı çokluğunu C91-001 ile karşılaştırır. 128 bilinen ret görüldü. Yeni ve kapanan kayıt sayıları sıfırdı. Kök Makefile tek başına yeni parçayı yüklemediği için geniş takımda `dalga57-derle` üzerinden kayıtlıdır.
+10 birim testi ve 465 türev geçti. 68 ayrık adlı kontrol ve 5 ASan örneği çalıştı. Kökler ve türevler 4,100 saniye sürdü. Kapı numara, adımlar, kip, ASan seçimi ve tanı çokluğunu C91-001 ile karşılaştırır. 136 bilinen ret görüldü. Yeni ve kapanan kayıt sayıları sıfırdı. Kök Makefile tek başına yeni parçayı yüklemediği için geniş takımda `dalga57-derle` üzerinden kayıtlıdır.
 
-Yalnız dönüştürücünün geçici kopyasında iki sabotaj uygulandı. Ara değerden 1 yerine 2 çıkarılınca 320 yeni sapma, özel tip adları hep ayrılınca 128 kapanan kayıt görüldü. İki koşum da 1 döndürdü. Derleyici değişmedi.
+Yalnız dönüştürücünün geçici kopyasında iki sabotaj uygulandı. Ara değerden 1 yerine 2 çıkarılınca 341 yeni sapma, özel tip adları hep ayrılınca 136 kapanan kayıt görüldü. İki koşum da 1 döndürdü. Derleyici değişmedi.
 
 ## E · Teslim
 
