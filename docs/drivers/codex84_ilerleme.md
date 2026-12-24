@@ -183,3 +183,111 @@ Yeni sürümde `dalga45-secim` 30,12 sn geçti. `dalga42-saglamlik`
   kayıtları aynı. Son değişikliklerden sonra `make test_secili TABAN=3061f477`,
   10 açık hedef, 157,96 sn, rc 0. A'daki gibi tam takım isteği teslim
   öncesine ayrıldı. Uzun şemsiyenin toplu sonucu da bu takıma ait olacak.
+
+## C · Yük altında kararlılık
+
+### Deney
+
+Sekiz kapı için `make -f Makefile -f tests/drivers/Makefile.drivers -o calistir_kem_os_arm <hedef>`
+kullandım. A ve B'de hazırlanan ARM çekirdeği, yeniden derleme ve aynı
+yola yazma olmadan tüm açılışlarda kullanıldı. `calistir_kem_os_arm_ag`
+her turda kendi ikinci çekirdeğini derledi. x86_64 TCG, ARM64 KVM.
+Her kapının turları sıralı, farklı kapılar en çok sekiz iş halinde.
+`KEMGU_ELF_ONBELLEK=1`, `KEMGU_TAM_TAKIM=1` ve
+`KEMGU_YUK_TARAMASI=1`. Son ayar G50 ve G56'daki sessiz tekrar yolunu
+kapatıyor. Her turun sonucu ilk çıkış kodu.
+
+- Yüklü seri `tests/drivers/dalga23_yuk.py` içindeki `yuk()` ile
+  18 işçi. Her tur başında tüm işçiler sağdı. Bitişlerde bir dakikalık
+  konak yükü 22,49 ile 86,32 arasındaydı. Sekiz kapı 10/10 geçti.
+- Yüksüz seri yapay işçi olmadan. Paylaşılan konakta diğer işlerin
+  durduğunu varsaymadım. GNU time kullanıcı ve sistem sürelerini topladım.
+- İlk denemede SMP bellek beklemesi 150 sn'de kesildi. İlerleme kaynağı
+  sahiplik izinin atomik kayıt sayısı. Duran iz 35 sn'de kırmızı, üst
+  sınır `bekle` içinde 4 × 150 sn. Eksik iz ile yeşil dönüş kaldırıldı.
+  Yüklü 10 turdan 7'sinde eski sınır aşıldı, aralık 102,46–327,14 sn.
+  Her turda 80.000 kayıt, dört kez 10.000 ver/iade, boş sayfa bit haritası
+  ve kilit sayaçları doğrulandı.
+- PXE geçişi ve altı uygulama için `KXS_TUS_BEKLIYOR` evresi (7)
+  ile QMP ölçümü aynı durakta. İlk hazır görüntüsü hâlâ ilk örnekte
+  doğru olmalı. 50 geçişte kullanıcı heap özdeşliği korunuyor.
+  10 temel koşumun her birinde boş çerçeve 94.019 → 90.425 → 94.019.
+- ARM IR'da yalnız büyüyen seri çıktı ilerleme sayılıyor. Tek vCPU
+  zamanı ve 18 sn hareketsizlik bütçesi, ayrıca sabit 72 sn durma
+  sınırı var. `panik37-llvm` 7.110 bayt üretti. İlk hata
+  tekrarlanmadı. Başka bir ARM koşumunda konuk ve sunucu aynı 49153
+  portunu seçti. İki yön birleşince 1.048.576 bayttan sonra hatalı
+  656.868.895 ofseti geldi. SYN-ACK'in iki adresi ve portlarıyla
+  eşleştirince aynı 2.921 paketlik kayıt geçti.
+- G50 ve G56'nın eski sayaç farkı ve ilk tuş kaybı tekrarlanmadı.
+  Dalga 74'ten gelen paket kapsamı, tekrar SYN/FIN, QEMU kapanışı,
+  HID seçimi, halka ve sonraki tik denetimleri korundu.
+  Yük altında G56 bir kez iki kullanıcı ELF'inden sonra çekirdek
+  hazırlığında 240 sn'yi doldurdu. 240 sn'lik sınır artık konuk deneyine
+  ait. Hazırlık ayrıca kaydediliyor. Tuşun tüketilmesi için 8 sn korundu.
+- G76 için 999 ms, `GcIstek::Bekle` isteklerinin toplamı. Depo testinin
+  boş yuva sözleşmesi bu değeri tam sınar. Döngü biti iki okumada
+  doğrulanıp bir aktarım dışı olay tüketildiğinde sonraki yuvanın
+  bekleme bütçesi yenilenir. Bir aktarımda en çok bir halka kadar
+  yenileme var. Yeni deney 16 ilerleme ve 17. olayın bütçeyi yeniden
+  başlatmadığını sınar. S5'te 250 ms yazılımın hata tanısı için
+  seçtiği bekleme. TCG'de PM1 yazımından sonra kesmeleri kapalı vCPU
+  HLT ile aygıt iş parçacığına yol veriyor. Beş saniyede gerçek QEMU
+  çıkışı, rc 0 ve kapanış satırı zorunlu. Diğer makinelerde mevcut
+  tanı ve S3 davranışı korunuyor. İki eski G76 hatası ilk turda oluşmadı.
+
+### Mutasyonlar
+
+Her deneyden sonra kaynak baytlarını geri yükledim. Sekiz make çağrısı
+da rc 2 verdi. ARM'da ilk girişim port çakışmasında durduğundan onu
+saymadım, düzeltilmiş kapıda yeniden uyguladım.
+
+| Kapı | Geçici kusur ve kırmızı kanıtı |
+|---|---|
+| SMP bellek | İzde ilk sayfa 0, fiziksel sayfa aralığı reddedildi |
+| PXE | 25. masaüstü örneğinde +16 bayt, 1.484.320 ve 1.484.336 farklı |
+| Masaüstü temel | Dosyalar başlığında tek bit, hem özet hem bayt karşılaştırması zorunlu |
+| ARM ağ | Yeniden kurulan tel verisinin ortasında bir bit, gövde bulunamadı |
+| G50 | Pcap sayısından bir eksiltme, konuk 142 ve tel 141 |
+| G56 | Sökülen portta tip 3 bırakıldı, donanım raporu reddedildi |
+| USB yük | FAT içindeki 64 MiB dosyanın ilk biti, SHA-256 uyuşmadı |
+| Çoklu TCP | Kapanışın Enter olayı gönderilmedi, beş saniyede S5 çıkışı yok |
+
+### Seri sonuçları
+
+[104 ölçümün tamamı](codex84_yuk.tsv) ilk denemedeki gerçek çıkış kodu,
+duvar süresi, CPU süresi, bitiş yükü ve kapıya özgü gözlemi içeriyor.
+Yüklü 80/80, yapay yük olmadan 24/24. Yüksüz bitişlerde bir dakikalık
+yük 3,67–18,36. SMP sahiplik izi bu üç turda 1,42, 1,22 ve 1,62 sn
+sürdü. Her iki seride de sıfır atlama, sıfır kısmi başarı ve sıfır
+gizli tekrar. USB bütçesi için `bash otomasyon/chatgpt/dogrula.sh tests/drivers/usb/depo_yirtik_test.kem`
+ve `make calistir_usb_yuk` geçti. Harita ve kayıt denetimleri geçti.
+
+### Seçici doğrulamada bulunan iki ek yük sorunu
+
+- `dalga62-belge` içinde yalnız altı isteği saymak yetmedi. Yerel QEMU
+  ağ kaydında DNS ve altı HTTPS bağlantısının ardından yalnız bir yeni
+  bağlantı kuruldu. Ekrandaki metin “Sunucuya bağlanılamadı” idi. QMP'de
+  etkin TCP yuvası 7 → 8 oldu, ilk yuva ancak 96 ms sonra iade edildi.
+  Hiçbir isteği yinelemeden her bağımsız zincirde önce sıralı sunucu
+  kayıtlarını, sonra ekranı, sonunda bütün yuvaların iadesini arıyorum.
+  Yedi belge kipi geçti. Yönlendirme kipi altı ek QEMU açılışında 6/6.
+  `DALGA48_YON_MUTASYON=1` ile fazladan `/dongu/6` görüldü, rc 2.
+- `dalga53-acilis-olcum` yoğun evrede beş soğuk çiftin üçünde
+  5,639–10,033 ms ek süre gördü. Medyan %2,2375, sınır %1. Kısa
+  gruplar bitince aynı beş çiftte 0,439 ms ve %0,2051 ölçüldü.
+  25 ms gecikme mutasyonu %12,7402 ile reddedildi. TSC tek başına
+  konak kesintisini ayıramadığı için takımda bu ölçüm artık iki
+  saatlik dayanım deneyi sonrasına sıralı. Tekil tarif, ters sıralı
+  beş çift, boş ESP sınaması ve %1 sınırı aynı. Uzun şemsiyede
+  sekiz ad ve altı çalıştırılabilir tarif var. Kayıt denetimi geçti.
+- `calistir_altin_sonuc` kırmızı. Yazmasız karşılaştırma 2.558
+  satırda sadece kabuk kaynak karmasının değiştiğini gösterdi (C84-003).
+
+`make test_secili TABAN=680e652f` 22.580,38 sn, rc 2. Eşleşmeyen
+yolların çağıracağı tam takım teslim öncesine ertelendi. Açık eşlemeler
+160 hedef seçti. Yukarıdaki üç hata kayıtta duruyor. İkisi ayrı
+kapılarda doğrulandı, C84-003 kaldı. Altı saatlik iki deney, iki
+saatlik masaüstü, dört saatlik karma yük (509 örnek) ve uzun aktarım
+geçti. Boşta 21.602,688 sn sonunda heap 3.279.888 bayt, 43.185 boş
+çerçeve ve sıfır süreç.

@@ -3,7 +3,15 @@ ifndef DALGA84_TAKIM_DAHIL
 DALGA84_TAKIM_DAHIL := 1
 
 D84_UZUN := dalga41-bosta dalga47-dayanik dalga45-bellek dalga43-yuk dalga46-kabuk-dort-saat \
-	dalga48-dayanik dalga41-uzun
+	dalga48-dayanik dalga41-uzun dalga53-acilis-olcum
+
+# TCG'de konuk TSC'si, vCPU'nun konakta sıra beklediği süreyi de görüyor.
+# Soğuk açılış çiftlerini kısa kapıların yoğun evresinden sonra ölç.
+ifeq ($(D84_BIRLIKTE),1)
+ifneq ($(filter dalga48-dayanik,$(MAKECMDGOALS)),)
+dalga53-acilis-olcum: | dalga48-dayanik
+endif
+endif
 
 D84_TEMEL := calistir_blk_oku_test calistir_dalga25 calistir_dalga26_arm_acilis calistir_dalga26_arm_omur \
 	calistir_dalga26_arm_ramfb calistir_dalga26_arm_usb calistir_dalga26_karisik \
@@ -76,7 +84,7 @@ D84_MASA := calistir_dalga28_kilavuz calistir_dalga29_kilavuz \
 	dalga51-cubuk dalga51-grafik dalga51-guc-ayari dalga51-guncel dalga51-kare dalga51-paket \
 	dalga51-sure dalga51-tik dalga51-yuva dalga52-arama dalga52-baslangic dalga52-betik-iz \
 	dalga52-betik-tab dalga52-denetle dalga52-png-pano dalga52-son-dosyalar dalga52-token \
-	dalga52-yedek dalga52-zamanli-yedek dalga53-acilis-olcum dalga53-arm dalga53-duzenle-ir \
+	dalga52-yedek dalga52-zamanli-yedek dalga53-arm dalga53-duzenle-ir \
 	dalga53-ilk-acilis dalga53-llvm dalga53-m900 dalga53-ondalik dalga54-arm dalga54-elf dalga54-g6 \
 	dalga54-menu dalga54-model dalga54-olcum dalga54-sol dalga54-solmenu
 

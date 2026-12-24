@@ -246,17 +246,43 @@ def kodlama(c, git, satir, acik, web, yabanci, ornek):
 
 
 def yon(c, git, satir, acik, web, yabanci, ornek):
-    for yol in ("bes", "dongu"):
+    from bekle import bekle
+    from time import monotonic
+
+    def bosalt():
+        # DNS ve ilk altı istek sekiz TCP yuvasının yedisini tutabiliyor.
+        # Ayrı sınır deneyine geçmeden TIME_WAIT dahil iade tamamlanmalı.
+        bekle("T4 TCP yuvalarının iadesi",
+              lambda: int.from_bytes(c.mem(c.symbols["ag_tcp_etkin"], 4), "little"),
+              lambda n: n == 0, sure=18, aralik=.05, surec=c.p)
+
+    beklenen = []
+    for yol, yollar in (("bes", [f"/bes/{i}" for i in range(5)] + ["/son?q"]),
+                        ("dongu", [f"/dongu/{i}" for i in range(6)])):
+        beklenen.extend(yollar)
+        bas = monotonic()
         git("https://dalga39.test/"+yol+"/0")
+
+        # Ekran görüntüsü son yanıt işlenmeden hazır olamaz. Yalnız doğru
+        # sıradaki yeni bir konuk isteği bekleme bütçesini yeniler.
+        def istekler():
+            dizi = web.ziyaretler.copy()
+            assert dizi == beklenen[:len(dizi)], (dizi, beklenen)
+            return dizi
+
+        bekle("T4 yönlendirme " + yol, istekler, lambda d: d == beklenen,
+              ilerleme=len, sure=60, surec=c.p)
+        print(f"T4 {yol} altı istek {monotonic()-bas:.2f} sn", flush=True)
         if yol == "bes":
             _, ppm = satir(3, "Bitti", on=0, arka=0xffffff, sure=60)
             kaydet(ppm, ornek)
         else:
             satir(2, "Yönlendirme sınırı aşıldı", sure=60)
+        bosalt()
     git("https://dalga39.test/dusur")
     satir(2, "Adres veya yönlendirme geçersiz")
-    assert web.ziyaretler == ([f"/bes/{i}" for i in range(5)] + ["/son?q"] +
-                              [f"/dongu/{i}" for i in range(6)] + ["/dusur"])
+    bosalt()
+    assert web.ziyaretler == beklenen + ["/dusur"], web.ziyaretler
     assert not acik.ziyaretler and not yabanci.ziyaretler
 
 

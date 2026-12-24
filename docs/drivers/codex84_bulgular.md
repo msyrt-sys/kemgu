@@ -28,6 +28,17 @@ son günlük yazısı 1,816 → 64,430 ms. Son yazının etkisi %1,265.
 Yalnız son yazıyı ölçmek aşımı saklardı. Zaman sınırını ve ara
 aşamalardaki kalıcı kayıtları korudum.
 
+## C84-003 · Donuk kaynak özeti güncel değil
+
+`make calistir_altin_sonuc` ilk olarak
+`test/ornekler/kem_os_x86_kabuk.kem silindi veya değişti, tazele`
+bildiriyor. Bölüm A'da eklenen ext2 izin denetimi kaynak baytlarını
+değiştirdi. `python3 -B -X utf8 tools/altin/sonuc.py --derleyici build/codegen --yenile --isci 2`
+ile yazmadan karşılaştırdım. 2.558 satırda tek fark 2520. satırdaki
+kaynak karması (`e28c4799067a…` → `aea1fadb6ab9…`). Beklenen ve
+ölçülen kip `ret`, çıkış 1. Derleyici çıktısı farkı yok. Donuk tabloyu
+güncellemek bu dalganın kapsamı dışında. İzin denetimini korudum.
+
 ## Tarihsel ölçümler
 
 Dalga 43 ve 44 envanterleri eski izinli yol listelerine göre bu dalın
@@ -60,6 +71,19 @@ değişmedi.
   ([süre kaydı](codex83_sure.md)). 9.914,42 CPU saniyesi yeni takımın
   tamamına ait. Kazanç ve bunun yarısı hesaplanamıyor. H5'in bu maliyet
   koşulu doğrulanamadı.
+
+## Yük deneyinde ayrılan nedenler
+
+SMP bellek testi yüklü yedi koşumda 150 saniyeyi geçerken konuk
+sahiplik kaydı üretmeye devam etti. Eksik izi başarı saymak gerçek
+hataları saklıyordu. Yeni denetim tam izi ve geri verilen sayfaları
+arıyor. G56'da konuk deneyi başlamadan geçen derleme zamanı olay
+süresine karışıyordu. Masaüstünde son tuş ile boyamanın bittiği
+durak ayrıldı. ARM ağ kaydında aynı portun iki uçta seçilebildiği
+gözlendi. İki IP ve iki porttan yön çıkarmak aynı kayıttaki sahte
+boşluğu giderdi. Eski panik37 ve G76 hataları deneyde tekrarlanmadı.
+[Koşumlar](codex84_yuk.tsv) ve [sekiz mutasyon](codex84_ilerleme.md#mutasyonlar)
+bu sonuçların sınırlarını gösteriyor.
 
 ## 1.0 sonrası
 
