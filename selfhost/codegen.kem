@@ -22711,16 +22711,14 @@ işlev etkin_bag_it(p: &değişken Ayr, dn: tam32) -> tam32 {
     eğer i >= 0 { dizi_ekle(p.etkin_bag, i); om_sev_yaz(p, i); }
     ver 0;
 }
-// Desenin doğrudan bağlama çocuklarını it (DESEN_TANIMLAYICI kendisi ya da yapıcı/yol desenin çocukları).
+// Desenin (iç içe olanlar dâhil) bağladığı bütün adları it.
 işlev etkin_desen_it(p: &değişken Ayr, des: tam32) -> tam32 {
     eğer des < 0 { ver 0; }
-    eğer (dizi_al(p.a_tk, des) == TK_DESEN_TANIMLAYICI) { ver etkin_bag_it(p, des); }
+    eğer desen_ad_mi(p, des) { ver etkin_bag_it(p, des); }
     eğer (dizi_al(p.a_tk, des) == TK_DESEN_YAPICI) veya (dizi_al(p.a_tk, des) == TK_DESEN_YOL) {
         değişken k: tam32 = 0;
         iken k < dizi_al(p.a_cs, des) {
-            değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, des) + k);
-            // [D-1006] iç içe desendeki ad BAĞLANMAZ (`tamam(değer(v))`): C T002; codegen yükü açmıyor, bütün `seçimlik`i veriyordu.
-            eğer dizi_al(p.a_tk, c) == TK_DESEN_TANIMLAYICI { etkin_bag_it(p, c); }
+            etkin_desen_it(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des) + k));
             k = k + 1;
         }
     }
@@ -22785,16 +22783,35 @@ işlev yerel_tip_ata(p: &değişken Ayr, ad: metin, t: metin) -> tam32 {
 }
 // Kolun deseni `değer(v)`/`tamam(v)`/`hata(e)` ise bağlamanın tipini ata.
 // [D-1006] Desenin TÜRÜ eşleşen değere uymalı (C desen_tur_denetle aynası). `t` skrutininin tam tipi; bilinmiyorsa susulur.
+işlev desen_ic_denetle(p: &değişken Ayr, des: tam32, t: metin) -> tam32 {   // yükün deseni: üst düzeyde kolun sorduğu varyant/alan denetimleri
+    değişken cad: metin = tam_ad(tam_soy(t));
+    eğer cesit_var_mi(p, cad) ve metin_baslar(dizi_al(p.a_deg, des), metin_birlestir(cad, "::")) { m002_desen_kontrol(p, des, cad); }
+    eğer dizi_al(p.a_tk, des) == TK_DESEN_YAPI { desen_yapi_dogrula(p, des); }
+    ver desen_tur_denetle(p, des, t);
+}
+işlev desen_ad_tipi(p: &değişken Ayr, des: tam32, t: metin) -> tam32 {   // desende bağlanan adın tipi
+    değişken ad: metin = dizi_al(p.a_deg, des);
+    tam_bag_yaz(p, des, ad, t);
+    değişken k: metin = tam_ad(t);
+    eğer yapi_var_mi(p, k) ve metin_esit(yerel_tip_dn(p, des, ad), "?") { yerel_tip_ata_dn(p, des, ad, k); }
+    eğer metin_baslar(t, "Dizi<") {
+        k = tam_ad(tam_ic(t, "Dizi"));
+        eğer yapi_var_mi(p, k) { dizi_ekle(p.dz_dn, des); dizi_ekle(p.dz_yapi, k); }
+    }
+    ver 0;
+}
 işlev desen_tur_denetle(p: &değişken Ayr, des: tam32, t0: metin) -> tam32 {
     p.tcag = p.tcag + 1;
     değişken t: metin = tam_soy(t0);
+    eğer desen_ad_mi(p, des) { ver desen_ad_tipi(p, des, t0); }
     eğer metin_baslar(t, "sabitsüre<") { t = tam_ic(t, "sabitsüre"); }
     eğer metin_baslar(t, "?") { ver 0; }
     değişken k: tam32 = dizi_al(p.a_tk, des);
     değişken uygun: mantıksal = doğru;
+    eğer k == TK_DESEN_TANIMLAYICI { uygun = metin_baslar(t, "seçimlik<"); }   // `hiç`
     eğer (k == TK_DESEN_LITERAL) ve (dizi_al(p.a_cs, des) > 0) {
         değişken l: tam32 = dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, des)));
-        eğer l == TK_TAM { uygun = tamsayi_mi(t); }
+        eğer l == TK_TAM { uygun = tamsayi_mi(t); ifade_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des)), t); }   // sığmayan literal T043: `300` dtam8'de 44 ile eşleşiyordu
         eğer l == TK_KESIRLI { uygun = kesirli_mi(t); }
         eğer l == TK_METIN { uygun = metin_esit(t, "metin"); }
         eğer l == TK_KARAKTER { uygun = metin_esit(t, "karakter"); }
@@ -22808,11 +22825,21 @@ işlev desen_tur_denetle(p: &değişken Ayr, des: tam32, t0: metin) -> tam32 {
         eğer metin_esit(ad, "tamam") ve metin_baslar(t, "sonuç<") { ic = dizi_al(a, 0); }
         eğer metin_esit(ad, "hata") ve metin_baslar(t, "sonuç<") { ic = dizi_al(a, 1); }
         eğer metin_uzunluk(ic) == 0 { uygun = yanlış; }
-        değilse eğer dizi_al(p.a_cs, des) > 0 { ver desen_tur_denetle(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des)), ic); }
+        değilse eğer dizi_al(p.a_cs, des) > 0 { ver desen_ic_denetle(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des)), ic); }
     }
     eğer k == TK_DESEN_YOL {
         değişken ta: metin = tam_ad(t);
         uygun = cesit_var_mi(p, ta) ve metin_baslar(dizi_al(p.a_deg, des), metin_birlestir(ta, "::"));
+        eğer uygun {
+            değişken vad: metin = yol_varyant_adi(p, dizi_al(p.a_deg, des));
+            değişken vpb: tam32 = cesit_varyant_pb(p, ta, vad);
+            değişken vpc: tam32 = cesit_varyant_pc(p, ta, vad);
+            değişken j: tam32 = 0;
+            iken (vpb >= 0) ve (j < vpc) ve (j < dizi_al(p.a_cs, des)) {
+                desen_ic_denetle(p, dizi_al(p.cocuk, dizi_al(p.a_cb, des) + j), tam_varyant_yuk_t(p, ta, dizi_al(p.cv_ptn, vpb + j), t));
+                j = j + 1;
+            }
+        }
     }
     eğer k == TK_DESEN_YAPI {   // yapı deseni: ad eşleşmeli; bağlanan alanlar kendi tipleriyle
         değişken yad: metin = "";
@@ -22840,18 +22867,6 @@ işlev desen_bagla_tip(p: &değişken Ayr, des: tam32, st: metin, skr: tam32) ->
     eğer skr >= 0 {   // [D-1002] tam tip
         değişken kst: metin = tam_soy(tam_ifade(p, skr));
         desen_tur_denetle(p, des, kst);   // [D-1006]
-        eğer dizi_al(p.a_tk, des) == TK_DESEN_TANIMLAYICI { tam_bag_yaz(p, des, dizi_al(p.a_deg, des), kst); }
-        eğer (dizi_al(p.a_tk, des) == TK_DESEN_YAPICI) ve (dizi_al(p.a_cs, des) > 0) {
-            değişken kbn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, des));
-            değişken ka: Dizi<metin> = tam_argler(kst);
-            değişken kt: metin = "?";
-            eğer metin_esit(dizi_al(p.a_deg, des), "değer") ve metin_baslar(kst, "seçimlik<") { kt = dizi_al(ka, 0); }
-            eğer metin_baslar(kst, "sonuç<") ve (dizi_boyut(ka) == 2) {
-                eğer metin_esit(dizi_al(p.a_deg, des), "tamam") { kt = dizi_al(ka, 0); }
-                eğer metin_esit(dizi_al(p.a_deg, des), "hata") { kt = dizi_al(ka, 1); }
-            }
-            eğer dizi_al(p.a_tk, kbn) == TK_DESEN_TANIMLAYICI { tam_bag_yaz(p, kbn, dizi_al(p.a_deg, kbn), kt); }
-        }
     }
     eğer (dizi_al(p.a_tk, des) == TK_DESEN_TANIMLAYICI) {   // [D-999] `x => ..`: skrutininin tipi
         değişken tst: metin = st;
@@ -22901,21 +22916,90 @@ işlev esles_skrutini_tipi(p: &değişken Ayr, kosul: tam32) -> metin {
     }
     ver "";
 }
-// Bir varyant adı kollardan biriyle kapsanmış mı? (DESEN_YAPICI ∪ DESEN_TANIMLAYICI)
-işlev esles_varyant_var_mi(p: &değişken Ayr, idx: tam32, ad: metin) -> mantıksal {
-    değişken ec: tam32 = dizi_al(p.a_cs, idx);
-    değişken eb: tam32 = dizi_al(p.a_cb, idx);
-    değişken k: tam32 = 1;
-    iken k < ec {
-        değişken d: tam32 = kol_deseni(p, dizi_al(p.cocuk, eb + k));
-        eğer d >= 0 {
-            değişken da: metin = dizi_al(p.a_ad, d);
-            eğer (metin_esit(da, "DESEN_YAPICI") veya metin_esit(da, "DESEN_TANIMLAYICI"))
-              ve metin_esit(dizi_al(p.a_deg, d), ad) { ver doğru; }
+// ---- Kapsayıcılık: kolların desenleri satır, yük konumları sütun olan bir tablo (satır başına `w` düğüm, -1 = her değer).
+// İlk sütunun her kurucusu için tablo o kurucunun yüklerine açılır; literal ve iç içe kol yalnız kendi değerini karşılar.
+işlev desen_yutar_mi(p: &değişken Ayr, d: tam32) -> mantıksal {   // her değeri kabul eden desen
+    eğer d < 0 { ver doğru; }
+    değişken k: tam32 = dizi_al(p.a_tk, d);
+    ver (k == TK_DESEN_JOKER) veya (k == TK_DESEN_YAPI) veya desen_ad_mi(p, d);
+}
+işlev desen_kurucu(p: &değişken Ayr, d: tam32) -> metin {   // desenin sınadığı kurucu; literalde yalnız mantıksalınki
+    değişken k: tam32 = dizi_al(p.a_tk, d);
+    eğer k != TK_DESEN_LITERAL { ver dizi_al(p.a_deg, d); }
+    değişken l: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, d));
+    eğer dizi_al(p.a_tk, l) == TK_MANTIKSAL { ver dizi_al(p.a_deg, l); }
+    ver "";
+}
+işlev kurucu_ailesi(p: &değişken Ayr, k: metin, adlar: &değişken Dizi<metin>, yuk: &değişken Dizi<tam32>) -> tam32 {   // `k` ile aynı tipin bütün kurucuları ve yük sayıları
+    eğer metin_esit(k, "değer") veya metin_esit(k, "hiç") { dizi_ekle(adlar, "değer"); dizi_ekle(yuk, 1); dizi_ekle(adlar, "hiç"); dizi_ekle(yuk, 0); }
+    eğer metin_esit(k, "tamam") veya metin_esit(k, "hata") { dizi_ekle(adlar, "tamam"); dizi_ekle(yuk, 1); dizi_ekle(adlar, "hata"); dizi_ekle(yuk, 1); }
+    eğer metin_esit(k, "0") veya metin_esit(k, "1") { dizi_ekle(adlar, "0"); dizi_ekle(yuk, 0); dizi_ekle(adlar, "1"); dizi_ekle(yuk, 0); }
+    değişken cad: metin = yol_cesit(k);
+    değişken v: tam32 = 0;
+    iken (metin_uzunluk(cad) > 0) ve (v < dizi_boyut(p.cv_cesit)) {
+        eğer metin_esit(dizi_al(p.cv_cesit, v), cad) {
+            dizi_ekle(adlar, metin_birlestir(metin_birlestir(cad, "::"), dizi_al(p.cv_ad, v)));
+            dizi_ekle(yuk, dizi_al(p.cv_pc, v));
         }
-        k = k + 1;
+        v = v + 1;
     }
-    ver yanlış;
+    ver 0;
+}
+işlev desen_kapsar(p: &değişken Ayr, s: Dizi<tam32>, n: tam32, w: tam32) -> mantıksal {
+    eğer n == 0 { ver yanlış; }
+    eğer w == 0 { ver doğru; }
+    değişken k: metin = "";
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken d: tam32 = dizi_al(s, i * w);
+        eğer (desen_yutar_mi(p, d) == yanlış) ve metin_esit(k, "") { k = desen_kurucu(p, d); }
+        i = i + 1;
+    }
+    değişken adlar: Dizi<metin> = [];
+    değişken yuk: Dizi<tam32> = [];
+    eğer metin_uzunluk(k) > 0 { kurucu_ailesi(p, k, &değişken adlar, &değişken yuk); }
+    eğer (dizi_boyut(adlar) == 0) ve (metin_uzunluk(yol_cesit(k)) < metin_uzunluk(k)) { ver doğru; }   // tanınmayan çeşit: kendi tanısı var
+    eğer dizi_boyut(adlar) == 0 { dizi_ekle(adlar, ""); dizi_ekle(yuk, 0); }   // sayılabilir ailesi yok: yalnız her değeri kabul eden satırlar kalır
+    değişken a: tam32 = 0;
+    iken a < dizi_boyut(adlar) {
+        değişken yc: tam32 = dizi_al(yuk, a);
+        değişken y: Dizi<tam32> = [];
+        değişken m: tam32 = 0;
+        i = 0;
+        iken i < n {
+            değişken d: tam32 = dizi_al(s, i * w);
+            değişken yutar: mantıksal = desen_yutar_mi(p, d);
+            değişken uyar: mantıksal = yutar;
+            eğer (yutar == yanlış) ve (metin_uzunluk(dizi_al(adlar, a)) > 0) { uyar = metin_esit(desen_kurucu(p, d), dizi_al(adlar, a)); }
+            eğer uyar {
+                değişken j: tam32 = 0;
+                iken j < yc {
+                    değişken c: tam32 = 0 - 1;
+                    eğer yutar == yanlış { eğer j < dizi_al(p.a_cs, d) { c = dizi_al(p.cocuk, dizi_al(p.a_cb, d) + j); } }
+                    dizi_ekle(y, c);
+                    j = j + 1;
+                }
+                j = 1;
+                iken j < w { dizi_ekle(y, dizi_al(s, i * w + j)); j = j + 1; }
+                m = m + 1;
+            }
+            i = i + 1;
+        }
+        eğer desen_kapsar(p, y, m, yc + w - 1) == yanlış { ver yanlış; }
+        a = a + 1;
+    }
+    ver doğru;
+}
+// `eşleş`in ilk `son` kolu birlikte her değeri karşılıyor mu?
+işlev kollar_kapsar(p: &değişken Ayr, idx: tam32, son: tam32) -> mantıksal {
+    değişken s: Dizi<tam32> = [];
+    değişken i: tam32 = 1;
+    iken i < son {
+        değişken d: tam32 = kol_deseni(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx) + i));
+        eğer d >= 0 { dizi_ekle(s, d); }
+        i = i + 1;
+    }
+    ver desen_kapsar(p, s, dizi_boyut(s), 1);
 }
 işlev m001_yaz(p: &değişken Ayr, idx: tam32) -> tam32 {
     dizi_ekle(p.th_kod, "M001");
@@ -22972,65 +23056,11 @@ işlev kol_deseni(p: &değişken Ayr, kol: tam32) -> tam32 {
 işlev m001_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken ec: tam32 = dizi_al(p.a_cs, idx);
     eğer ec < 1 { ver 0; }
-    değişken eb: tam32 = dizi_al(p.a_cb, idx);
-    // Üst düzey joker `_` ya da bağlama yakalayıcısı → exhaustive ('hiç' HARİÇ:
-    // o seçimlik varyantıdır, yakalayıcı değil — C ile birebir).
-    değişken ki: tam32 = 1;
-    iken ki < ec {
-        değişken des: tam32 = kol_deseni(p, dizi_al(p.cocuk, eb + ki));
-        eğer des >= 0 {
-            değişken da: metin = dizi_al(p.a_ad, des);
-            eğer metin_esit(da, "DESEN_JOKER") { ver 0; }
-            eğer metin_esit(da, "DESEN_TANIMLAYICI")
-              ve (metin_esit(dizi_al(p.a_deg, des), "hiç") == yanlış) { ver 0; }
-        }
-        ki = ki + 1;
-    }
-    // D-378: `seçimlik<T>` ve `sonuç<T,H>` dalları. D-352'de BİLİNÇLİ olarak
-    // açık bırakılmıştı: o zaman bileşik tip temsili yoktu, skrutininin
-    // `seçimlik` mi olduğu ANLAŞILAMIYORDU. D-377/D-378 temsili getirdi.
-    // Varyantlar: seçimlik → `değer` + `hiç`; sonuç → `tamam` + `hata`.
-    // `değer(v)`/`tamam(v)` DESEN_YAPICI, çıplak `hiç` DESEN_TANIMLAYICI olarak
-    // gelir (ölçüldü) → iki düğüm tipi de taranır.
-    değişken st: metin = esles_skrutini_tipi(p, dizi_al(p.cocuk, eb));
-    eğer metin_baslar(st, "seçimlik<") {
-        eğer (esles_varyant_var_mi(p, idx, "değer") ve esles_varyant_var_mi(p, idx, "hiç"))
-             == yanlış { m001_yaz(p, idx); }
-        ver 0;
-    }
-    eğer metin_baslar(st, "sonuç<") {
-        eğer (esles_varyant_var_mi(p, idx, "tamam") ve esles_varyant_var_mi(p, idx, "hata"))
-             == yanlış { m001_yaz(p, idx); }
-        ver 0;
-    }
-    değişken cad: metin = esles_cesit_adi(p, dizi_al(p.cocuk, eb));
-    eğer metin_esit(cad, "") { ver 0; }
-    // Her varyant bir DESEN_YOL ile kapsanmalı. C YALNIZ varyant kısmını
-    // karşılaştırır (yol öneki yok sayılır) → sonek eşleşmesi birebir aynısı.
-    değişken eksik_var: mantıksal = yanlış;
-    değişken v: tam32 = 0;
-    iken v < dizi_boyut(p.cv_cesit) {
-        eğer metin_esit(dizi_al(p.cv_cesit, v), cad) {
-            değişken hedef: metin = metin_birlestir("::", dizi_al(p.cv_ad, v));
-            değişken kapsandi: mantıksal = yanlış;
-            değişken k2: tam32 = 1;
-            iken k2 < ec {
-                değişken d2: tam32 = kol_deseni(p, dizi_al(p.cocuk, eb + k2));
-                eğer d2 >= 0 {
-                    eğer (dizi_al(p.a_tk, d2) == TK_DESEN_YOL)
-                      ve metin_biter(dizi_al(p.a_deg, d2), hedef) { kapsandi = doğru; }
-                }
-                k2 = k2 + 1;
-            }
-            eğer kapsandi == yanlış { eksik_var = doğru; }
-        }
-        v = v + 1;
-    }
-    eğer eksik_var {
-        dizi_ekle(p.th_kod, "M001");
-        dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
-        dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
-    }
+    eğer kollar_kapsar(p, idx, ec) { ver 0; }
+    // Yalnız kapalı tipte sorulur; skaler `eşleş` eksik kalabilir.
+    değişken sk: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
+    değişken st: metin = tam_soy(tam_ifade(p, sk));
+    eğer metin_baslar(st, "seçimlik<") veya metin_baslar(st, "sonuç<") veya (metin_uzunluk(esles_cesit_adi(p, sk)) > 0) { m001_yaz(p, idx); }
     ver 0;
 }
 // ---- TC5b: lineer akış izleme yardımcıları ----
@@ -23331,8 +23361,7 @@ işlev lin_kol_var(p: &değişken Ayr, idx: tam32, son: tam32, vad: metin) -> ma
                 değişken tam: mantıksal = doğru;
                 değişken j: tam32 = 0;
                 iken j < dizi_al(p.a_cs, d) {
-                    değişken ck: tam32 = dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, d) + j));
-                    eğer (ck != TK_DESEN_TANIMLAYICI) ve (ck != TK_DESEN_JOKER) { tam = yanlış; }
+                    eğer desen_yutar_mi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, d) + j)) == yanlış { tam = yanlış; }
                     j = j + 1;
                 }
                 eğer tam { ver doğru; }
@@ -26348,22 +26377,15 @@ işlev sonuna_ulasir(p: &değişken Ayr, n: tam32) -> mantıksal {
         ver sonuna_ulasir(p, dizi_al(p.cocuk, cb + 1)) veya sonuna_ulasir(p, dizi_al(p.cocuk, cb + 2));
     }
     eğer k == TK_ESLES {
-        değişken hepsi: mantıksal = yanlış;
-        değişken dy: tam32 = 0;
         i = 1;
         iken i < cs {
             değişken kol: tam32 = dizi_al(p.cocuk, cb + i);
             değişken kn: tam32 = dizi_al(p.a_cs, kol);
             eğer kn < 2 { ver doğru; }
-            değişken ds: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, kol));
-            değişken dk: tam32 = dizi_al(p.a_tk, ds);
-            eğer dk == TK_DESEN_LITERAL {
-                eğer (dizi_al(p.a_cs, ds) > 0) { eğer dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, ds))) == TK_MANTIKSAL { dy = dy + 1; } }
-            } değilse { hepsi = doğru; }
             eğer sonuna_ulasir(p, dizi_al(p.cocuk, dizi_al(p.a_cb, kol) + kn - 1)) { ver doğru; }
             i = i + 1;
         }
-        ver (hepsi veya (dy > 1)) == yanlış;
+        ver (dugumde_hata_var(p, n, "M001") veya kollar_kapsar(p, n, cs)) == yanlış;   // eksik kol bir kez söylenir
     }
     ver doğru;
 }

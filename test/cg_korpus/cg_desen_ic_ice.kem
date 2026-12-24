@@ -1,0 +1,34 @@
+// Kurucunun içindeki literal ve iç içe varyant deseni sınanır, içteki ad bağlanır; öncesinde ilk kol yüke bakmadan seçiliyordu.
+çeşit Q { V(tam64), W(dtam8, metin), Z }
+çeşit R { M(Q), N }
+yapı N2 { a: tam64; b: dtam8; }
+yapı Kap { q: seçimlik<Q>; }
+işlev yuk(a: seçimlik<tam32>) -> tam32 { eşleş a { değer(5) => { ver 1; } değer(z) => { ver z; } hiç => { ver 3; } } }
+işlev dar(a: sonuç<dtam8, metin>) -> tam32 { eşleş a { tamam(200) => { ver 1; } tamam(z) => { ver z olarak tam32; } hata("x") => { ver 2; } hata(m) => { ver metin_uzunluk(m); } } }
+işlev varyant(a: sonuç<seçimlik<tam64>, metin>) -> tam64 { eşleş a { tamam(hiç) => { ver 1; } tamam(değer(v)) => { ver v; } hata(_) => { ver 3; } } }
+işlev cesit(a: R) -> tam64 {
+    eşleş a { R::M(Q::Z) => { ver 1; } R::M(Q::V(7)) => { ver 2; } R::M(Q::V(z)) => { ver z; } R::M(Q::W(b, m)) => { ver (b olarak tam64) + (metin_uzunluk(m) olarak tam64); } R::N => { ver 3; } }
+}
+işlev ref(a: &Kap) -> tam64 { eşleş a.q { değer(Q::V(z)) => { ver z; } değer(_) => { ver 2; } hiç => { ver 3; } } }
+işlev yapi(a: seçimlik<N2>) -> tam64 { eşleş a { değer(N2 { a, b }) => { ver a + (b olarak tam64); } hiç => { ver 0; } } }
+işlev mant(a: seçimlik<mantıksal>) -> tam32 { eşleş a { değer(doğru) => { ver 1; } değer(yanlış) => { ver 2; } hiç => { ver 3; } } }
+işlev dizi(a: seçimlik<Dizi<N2>>) -> tam64 { değişken t: tam64 = 0; eşleş a { değer(xs) => { için x: xs { t = t + x.a; } } hiç => {} } ver t; }
+işlev kap(a: seçimlik<Q>) -> tam64 { değişken f = || { eşleş a { değer(Q::V(z)) => { ver z; } _ => { ver 1; } } }; ver f(); }
+işlev lineer(a: seçimlik<sonuç<tekkez<tam32>, tam32>>) -> tam32 { eşleş a { değer(tamam(t)) => { ver kullan(t); } değer(hata(h)) => { ver h; } hiç => { ver 4; } } }
+işlev main() -> tam32 {
+    değişken y: tam64 = 8589934592;
+    eğer (yuk(değer(42)) != 42) veya (yuk(değer(5)) != 1) veya (yuk(hiç) != 3) { ver 1; }
+    eğer (dar(tamam(200)) != 1) veya (dar(tamam(201)) != 201) veya (dar(hata("x")) != 2) veya (dar(hata("abcd")) != 4) { ver 2; }
+    eğer (varyant(tamam(değer(8589934592))) != y) veya (varyant(tamam(hiç)) != 1) veya (varyant(hata("a")) != 3) { ver 3; }
+    eğer (cesit(R::M(Q::Z)) != 1) veya (cesit(R::M(Q::V(7))) != 2) veya (cesit(R::M(Q::V(8589934592))) != y) { ver 4; }
+    eğer (cesit(R::M(Q::W(200, "abc"))) != 203) veya (cesit(R::N) != 3) { ver 5; }
+    değişken k = Kap { q: değer(Q::V(8589934592)) };
+    eğer ref(&k) != y { ver 6; }
+    değişken n = N2 { a: 8589934592, b: 200 };
+    değişken nd: Dizi<N2> = [N2 { a: 8589934592, b: 1 }];
+    eğer (yapi(değer(n)) != y + 200) veya (dizi(değer(nd)) != y) { ver 7; }
+    eğer (mant(değer(doğru)) != 1) veya (mant(değer(yanlış)) != 2) veya (mant(hiç) != 3) { ver 8; }
+    eğer kap(değer(Q::V(8589934592))) != y { ver 9; }
+    eğer (lineer(değer(tamam(tekkez_olustur(6)))) != 6) veya (lineer(değer(hata(5))) != 5) { ver 10; }
+    ver 42;
+}

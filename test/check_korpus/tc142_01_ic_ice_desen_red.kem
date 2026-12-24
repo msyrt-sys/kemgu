@@ -1,0 +1,19 @@
+// Literal ve iç içe kol yalnız kendi değerini karşılar (M001); içteki desen yükün tipine uyar, içteki ad yükün tipinde ve ömründedir.
+çeşit Q { V(tam64), W(dtam8, metin), Z }
+yapı N { a: tam64; }
+işlev a(x: seçimlik<Q>) -> tam32 { eşleş x { değer(Q::V(z)) => { ver 1; } hiç => { ver 4; } } }              // M001
+işlev b(x: seçimlik<tam32>) -> tam32 { eşleş x { değer(5) => { ver 1; } hiç => { ver 4; } } }               // M001
+işlev c(x: Q) -> tam32 { eşleş x { Q::V(5) => { ver 1; } Q::W => { ver 2; } Q::Z => { ver 4; } } }          // M001
+işlev d(x: sonuç<mantıksal, metin>) -> tam32 { eşleş x { tamam(doğru) => { ver 1; } hata(_) => { ver 4; } } }   // M001
+işlev e(x: Q) -> tam32 { eşleş x { Q::W(5, "a") => { ver 1; } Q::W(_, "b") => { ver 2; } _ => { ver 3; } } }     // tam
+işlev f(x: Q) -> tam32 { eşleş x { Q::W(5, _) => { ver 1; } Q::W(_, "b") => { ver 2; } Q::V => { ver 3; } Q::Z => { ver 3; } } }   // M001
+işlev g(x: seçimlik<Q>) -> tam32 { eşleş x { değer(Q::K) => { ver 1; } _ => { ver 4; } } }                  // M002
+işlev h(x: seçimlik<Q>) -> tam32 { eşleş x { değer(Q::V(1, 2)) => { ver 1; } _ => { ver 4; } } }            // M003
+işlev i(x: Q) -> tam32 { eşleş x { Q::W("a", _) => { ver 1; } _ => { ver 4; } } }                           // T001
+işlev j(x: seçimlik<tam32>) -> tam32 { eşleş x { değer(hiç) => { ver 1; } _ => { ver 4; } } }               // T001
+işlev k(x: seçimlik<Q>) -> tam32 { eşleş x { değer(Q::V(z)) => { ver z; } _ => { ver 4; } } }               // T020
+işlev l(x: seçimlik<N>) -> tam64 { eşleş x { değer(N { b }) => { ver 1; } _ => { ver 4; } } }               // T009
+işlev m(x: seçimlik<sonuç<tekkez<tam32>, tam32>>) -> tam32 { eşleş x { değer(tamam(t)) => { ver 1; } değer(hata(n)) => { ver n; } hiç => { ver 4; } } }   // L001
+işlev n(x: seçimlik<Q>) -> tam32 { eşleş x { değer(Q::V(z)) => { ver 1; } _ => {} } ver z olarak tam32; }   // T002
+işlev o(x: seçimlik<dtam8>, y: dtam8) -> tam32 { eşleş x { değer(300) => { ver 1; } _ => {} } eşleş y { 300 => { ver 1; } _ => {} } ver 0; }   // T043 (iki kez)
+işlev main() -> tam32 { ver 0; }
