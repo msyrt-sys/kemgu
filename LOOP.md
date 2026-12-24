@@ -1023,6 +1023,12 @@
       siniri). `tekkez<işlev(..)>` parametresi tam bir kez cagrildigi icin cagridan sonra serbest birakilabilir; duz `işlev` icin kacis kaniti gerekir.
 - [ ] G90 [S] (D-1024 kosusu) `calistir_arm_smp` yuklu konakta (yuk ~40, kvm/8) bir kez `ARM SMP TIK HATA` ile kirmizi: `kas_tik_ornekle` her
       CPU'dan 2 sn'de 25 tik ister. Ayni imajla 3/3 yesil. Bant disi hiz gibi `OlcumDisi` sayilip yeniden olculmeli (D-895 sinifi).
+      Ayni sinif (D-1027 kosusu, yuk ~60): `calistir_arm_smp_ipi` (`SGI tamamlanmadi`), `calistir_bm_x86_disk` (74. yazmada kesilecekti, sayac
+      90'da okundu) ve `calistir_bm_x86_ag_pc` (indir -5); ucu de tek basina yesil.
+- [ ] **G93 [M] (D-1027 kosusu, H0) GEREKSIZ BOLGE:** 338 islev her cagrida `kdl_bolge_olustur` acar; cogunda bolge yalniz HIC bellek
+      ayirmayan yardimcilara (`kb`, `bilinen_tip_mi`, `ikili_onc`) gecirilir. "Bu islev (gecisli) bolge kullanir mi" bilgisi cikarilip
+      `rho_yerel_gerek` ona baglanmali. Olcum: `op_emit`te tek basina denetimin %1,3'u. Cekirdekte 561 bolgenin 79'u HIC kullanilmiyor
+      (nvme/ahci/xhci emir yolu).
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
