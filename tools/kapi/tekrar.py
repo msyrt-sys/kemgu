@@ -16,6 +16,8 @@ IKIZ = re.compile(r'(?<=_bolum)_(?:c|self)\b|(?<=_bolum)_(?:c|self)(?=_)|'
                   r'(?<=_rtc)_(?:c|self)(?=_)|(?<=_irq)_(?:c|self)$|(?<=_karma)_(?:c|self)$|'
                   r'(?<=41-uzun)-(?:c|self)$|(?<=41-bosta)-(?:c|self)$')
 ORTAM = re.compile(r'UEFI_DERLEYICI=build/codegen ')
+# Windows'ta boştur (setarch yok); çağrı kalıbı aynı kalır.
+ASAN_KOS = re.compile(r'ASAN_RUN="[^"]*"')
 DONGU = re.compile(r'for (\w+) in ([^;]+); do ')
 
 
@@ -80,7 +82,7 @@ def oku(makefile):
                 raise ValueError(f'{ad}: ikiz hedef veya derleyici döngüsü')
             satir = satir.replace('$(subst _dalga42-,,$@)', ad.removeprefix('_dalga42-'))
             satir = satir.replace('$(if $(filter calistir_x86_masaustu_dayanim_uzun,$@),uzun,kisa)', ad.split('_')[-1])
-            for yol, arg in ac(ORTAM.sub('', satir)):
+            for yol, arg in ac(ASAN_KOS.sub('ASAN_RUN="setarch -R"', ORTAM.sub('', satir))):
                 yer = bilinen.get((ad, yol))
                 if yer:
                     for girdi in boyutlar(ad, yol, arg):
