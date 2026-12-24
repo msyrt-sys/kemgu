@@ -1,0 +1,13 @@
+yapı K { n: tam32; }
+yapı G<T> { a: T; }
+yapı S { g: sabitsüre<K>; h: sabitsüre<G<tam32>>; }
+uygula K { işlev al(&kendin) -> tam32 { ver 1; } işlev ver1(kendin) -> tam32 { ver 1; } }
+uygula G<tam32> { işlev al2(&kendin) -> tam32 { ver 1; } }
+işlev f1(k: &sabitsüre<K>) -> tam32 { ver k.al(); }
+işlev f2(s: S) -> tam32 { ver s.g.al() + s.h.al2(); }
+işlev f3(k: sabitsüre<K>) -> tam32 { değişken y = k; ver y.ver1(); }
+işlev f4(k: Dizi<sabitsüre<K>>) -> tam32 { ver k[0].al(); }
+işlev f5() -> tam32 { değişken y = sabitsüre_olustur(K { n: 1 }); ver y.al(); }
+işlev f6() -> tam32 { ver sabitsüre_olustur(K { n: 1 }).al(); }
+işlev f7(k: seçimlik<sabitsüre<K>>) -> tam32 { eşleş k { değer(z) => { ver z.al(); } hiç => { ver 0; } } }
+işlev f8<T>(k: sabitsüre<G<T>>) -> tam32 { ver k.al2(); }

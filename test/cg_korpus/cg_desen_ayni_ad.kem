@@ -1,0 +1,13 @@
+yapı P { t: tam64; m: metin; }
+yapı K<T> { a: T; }
+işlev ic(x: tam32) -> Dizi<Dizi<Dizi<P>>> { ver [[[P { t: 8589934592 + (x olarak tam64), m: "kb" }]]]; }
+işlev sec(x: tam32) -> seçimlik<Dizi<K<Dizi<tam64>>>> { ver değer([K { a: [8589934592 + (x olarak tam64)] }]); }
+işlev kap(x: tam32) -> işlev(tam64) -> Dizi<Dizi<tam64>> { ver |y: tam64| [[y + (x olarak tam64)]]; }
+işlev ilk<T>(d: Dizi<T>) -> T { ver d[0]; }
+işlev main() -> tam32 {
+    değişken x: tam32 = 3;
+    eşleş ic(x) { x => { eğer x[0][0][0].t != 8589934595 { ver 1; } eğer ilk(ilk(ilk(x))).m != "kb" { ver 2; } için a: x { için b: a { eğer b[0].m != "kb" { ver 3; } } } } }
+    eşleş sec(x) { x => { eşleş x { değer(k) => { eğer k[0].a[0] != 8589934595 { ver 4; } } hiç => { ver 5; } } } }
+    eşleş kap(x) { x => { eğer x(8589934592)[0][0] != 8589934595 { ver 6; } eğer ilk(ilk(x(8589934592))) != 8589934595 { ver 7; } } }
+    ver 42;
+}
