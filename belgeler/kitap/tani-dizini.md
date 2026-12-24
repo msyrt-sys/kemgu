@@ -96,6 +96,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | P043 | <code>secili import adi bekleniyor</code> | — |
 | P044 | <code>secili import listesi icin '}' bekleniyor</code> | — |
 | P045 | <code>alias adi bekleniyor</code> | — |
+| P046 | <code>ayrılmış sözcük ad olarak kullanılamaz</code> | — |
 | P050 | <code>'disa' sonrasi tanim bekleniyor (islev/yapi/sabit)</code> | — |
 | P051 | <code>'genel kullan' yalniz secili liste ya da glob alir (kullan m::{a, b}; / kullan m::*;)</code><br><code>'genel' sonrasi tanim bekleniyor (islev/yapi/cesit/sabit)</code> | — |
 | P060 | <code>modul adi bekleniyor</code> | — |
