@@ -70,3 +70,45 @@ dizininde, en çok iki sanal makineyle yapıldı.
 - İlk birleşik temiz koşumda, iç içe klon dizini QMP yolunu 114 bayta
   çıkardı. Sınır 107 bayt. Derleyici ile aracı iki kardeş geçici
   dizine ayırdım. Soket denetimi değişmedi.
+
+## Kapanış ölçümleri
+
+- Üretim yalnız kapanışta bir kez yapıldı. `make uretilenler_yenile`
+  64 üründen iki yeni başvuru yazdı. İkisi de tek ayrı commit'te.
+  `make calistir_uretilenler` 64 güncel, sıfır yenileme bildirdi.
+- `make calistir_kitap` ilk kez tanı sıralamasında durdu. Mevcut
+  altın kayıtlarda T001 sayısı 310, kitapta 284 idi. On beş başlığı
+  kayıtlardan sayıp sıraladım. Örneklerin aynı kaldığını karşılaştırdım.
+  Son deneme 13 araç testi, 91 koşum ve 28 beklenen ret. Parça yok.
+- İlk üç dersin giriş programlarını kitaptaki dört komutla ayrıca
+  çalıştırdım. Sırayla “Merhaba”, “13 / 8”, “mutfak / 19 / bağlantı yok”
+  aldım. LSP'de ilk program temizdi. Kapanış parantezini kaldırınca
+  P122 geldi, geri alınca tanı kalmadı. Üç uzantı testi geçti.
+- `make calistir_kapi_kayit` 827 ayrı kapı ve 104 gerekçeli istisna
+  saydı. Bunlar kayıt sayılarıdır. `calistir_kapi_secici`,
+  `calistir_belge_kapisi` ve `calistir_bm_x86_belge15` geçti.
+  `calistir_belge_baglari` 133 belge, 58 tarihsel veya dış yol ve 40
+  açıklanmış kısa ad denetledi.
+- Son seçimin on hedefi ayrı çağrılara dağıtıldı. Tam takım, geniş
+  sürücü takımı ve dayanıklılık takımı çalıştırılmadı. İlk imaj
+  üretiminde düşük RAM nedeniyle beş üst bellek atlama satırı vardı.
+  Hedeflenen iki masaüstü ve sanal PXE adımları çalıştı.
+- Kısa klondaki ilk imaj yapımında ARM QMP soketi oluşmadı. İki
+  Makefile'ın QEMU başlatıcıları birbirini çağırıyordu. Klona dış
+  başlatıcı yollarını aktarmadım. İç çağrıya ait başlatıcı korunuyor.
+  Ayrıca fsck satırında aynı dizin öneki görüldü. Artık yalnız tek
+  başına basılan dizin adı kabul ediliyor.
+- Eski ayrıştırıcıyla başlamış iki süreç aynı dizin önekli fsck
+  satırında durdu. Son `make -j1 calistir_kurulum` temiz klon
+  denemesi 567,8 saniyede geçti. Süre on dakikanın altında. İlk
+  program, dil sunucusu, ARM64, USB, sanal PXE, 3 + 78 + 178 girdi ve
+  konuk kapanışları doğrulandı. Bu koşumun üst düzey günlüğünde
+  atlama satırı yok.
+- Son `make -j1 -f tests/drivers/Makefile.drivers lint` 7,4 saniyede
+  uyarısız geçti. 11 yeni Python testi var. Üç gömülü yardımın birer
+  baytı geçici kopyalarda eksiltildi, üçü de reddedildi.
+- 02.48 — Son fetch ve birleşim kontrolü tamamlandı. Yaklaşık 41 dakika.
+  `origin/entegre/86-90` ile fark 34 yol, görev dosyası dahil.
+  Kapsam denetimi geçti. Listeye bellekte `selfhost/deneme.kem`
+  eklenince denetim reddetti. `origin/main` farkı 257 yol. Bu dalganın
+  dışındaki yollar tabandan devralındı. Tek gözlem C92-001.
