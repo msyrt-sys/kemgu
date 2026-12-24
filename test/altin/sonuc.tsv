@@ -2643,10 +2643,10 @@ test/ornekler/11_yorumlayici.kem	333b479f9b52dffdb14357e8421eab8490f3e0733f1c550
 test/ornekler/12_metin_tokenizer.kem	7db810f831d9548409059165924d84c4f013a5634bcaca5a2a60cfe621e403f2	çalışma	42	boş	[]	-
 test/ornekler/13_token_akisi.kem	9eb8bf3a6e0a9c624de5ad73b429dc2484f333997b8677deee5c17d68b869ba9	çalışma	42	boş	[]	-
 test/ornekler/14_oncelikli_ayristirici.kem	7833e619acdfd72bba332c448d98dcff4b43b5af0867486446d7c862fd08db71	çalışma	42	boş	[]	-
-test/ornekler/15_agac_insa.kem	814090c8ddde55f343891bfd362f7e035ed388612b0f54024b220e6fcd2d387a	çalışma	42	boş	[]	-
-test/ornekler/16_degiskenli_dil.kem	c1bcc9ec9ff8541dd68c81372edf4050c633695469df8c50aa4ef1c56285bb31	çalışma	42	boş	[]	-
-test/ornekler/17_kontrol_dili.kem	f94601c4cb63d379836cc4f4c7cf905df270cc1b9cd6b254d5dc00b22068fc2a	çalışma	42	boş	[]	-
-test/ornekler/18_fonksiyon_dili.kem	d238485dc153fe451cf84733ce480ee4cb3daac3951f40f3c173526b012a6560	çalışma	42	boş	[]	-
+test/ornekler/15_agac_insa.kem	79e9b663162751d6089f72e825fe43fbca8074e585963f77bbc95cf44de6007d	çalışma	42	boş	[]	-
+test/ornekler/16_degiskenli_dil.kem	81e1fe89216178c259f4660321ff88c35860b3a0070345b3046602f0e7c579d7	çalışma	42	boş	[]	-
+test/ornekler/17_kontrol_dili.kem	8ea70a8370a12e56fd8eba94849cb383b51b11180b1e421ae38cc180963586d3	çalışma	42	boş	[]	-
+test/ornekler/18_fonksiyon_dili.kem	1f6464f1386638fa8e0c5f492b8181e4678c7596853bf40db8fbd57eca37f9ac	çalışma	42	boş	[]	-
 test/ornekler/bignum_selfhost.kem	b74ecfeac383a46d9bfe7c83c068b9e797f5a09818b6b085abe70e601ce0861d	çalışma	0	2ca3ca34a502c4ce1cf920f0774b82e43ea148034d587bff8b4503bb11eac4d3	["KEM BIGNUM BASLA","V1 (0,MAX)+(0,1) bek (1,0):","  toplam yuksek="]	-
 test/ornekler/cesit_ic_secimlik.kem	521873f448accf044967eb5945ab4a1c1edbfc4d62c924adfd9331ae4c111e1a	çalışma	7	boş	[]	-
 test/ornekler/codegen_kullanici_dizi_oncelik.kem	f40a2ce6e122ef76a562b950829f608860bd3a5758973cc5704e6d35d9fca369	çalışma	42	boş	[]	-
@@ -2684,7 +2684,7 @@ test/ornekler/kem_os_x86_ekran.kem	667acee3c357fe5183d7d16964b3dc74f950ef1b7e662
 test/ornekler/kem_os_x86_guc.kem	f2bd2e32841dd1a7eb090cc3726a152e13d6cded44e51b381f9890f66c8eed90	ret	1	-	-	-
 test/ornekler/kem_os_x86_heap_uzat.kem	162896851eeace9f1cfc6f8a7d224d13583fb6c5c3ada4d444c9e5ec9688bdcf	ret	1	-	-	-
 test/ornekler/kem_os_x86_istisna.kem	4d4b9a59c09b3685ad732cc44b8779d2f62d0767dd4f08ba313f65465b574505	ret	1	-	-	-
-test/ornekler/kem_os_x86_kabuk.kem	e28c4799067aa855505ab8efec3426c59b014f5fdba9e62370a3721517bcdad4	ret	1	-	-	-
+test/ornekler/kem_os_x86_kabuk.kem	13db2e66221f618e49c1d0f6029c1fa980a91d48d13b598f58e2ea54f006136c	ret	1	-	-	-
 test/ornekler/kem_os_x86_nvme.kem	16690a1bb3856b4d74f45690ddf8335f04791579346ec033e31239e66bc5f007	ret	1	-	-	-
 test/ornekler/kem_os_x86_panik.kem	b650a0c6204cfd724cd3464e7ae3aa4b9d8de9f8aa59008345c4e4a9003a42ac	ret	1	-	-	-
 test/ornekler/kem_os_x86_ps2.kem	1bd5b60eb7a8cc87e8d5f67fc0a3697994cdf846c68b4ca7617bbb00058feb2f	ret	1	-	-	-
