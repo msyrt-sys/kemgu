@@ -30,7 +30,7 @@ kalan oturumların otomatik sürdürülmesi bu dalgaya alınmadı.
 Dalga 87, H5 ortak GPT kurulumunda NVMe ve AHCI için altı ret yolunu,
 bölüm yazma sınırlarını ve FLUSH kesintilerini doğruladı. H7 Pi kabuğunda
 dört çekirdekli ortak kuyruk ve bağımsız sabotaj imajı hazır. H5/H4
-QEMU provası 120/120 geçti. Kart deneyi ve 24 saatlik kabul bekliyor.
+QEMU provası 120/120 geçti. Kart deneyi ve 24 saatlik kabul bekliyor. Ek ölçümde ARM bağlantısı 1/50 açılışta başarısız oldu. ESP tanısının düzeltilmiş etkisi %9,632.
 
 ## Ek havuz · Dalga 39 ARM bağlantısı
 

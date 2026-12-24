@@ -132,3 +132,24 @@ Claude çalıştıracak. Aşağıdaki kapılar bağımsız koşuldu.
   rapor için 145,96 ms, son günlük için 50,44 ms. Ölçüm tamamlandı,
   %9,632 düzeltilmiş etki mevcut %5 ölçütünü geçmedi.
   [Yöntem ve kayıtlar](codex87_bulgular.md).
+
+## Güncel main ile son doğrulama
+
+- 01.10'da 84–86 entegrasyonu [#540](https://github.com/msyrt-sys/kemgu/pull/540)
+  main'e girdi. `git fetch origin` ve `git merge origin/main` ile
+  2b0a4ccd alındı. Çakışan iki üretilmiş tablo birleştirme sırasında kendi
+  üreticileriyle çözüldü. Yeni çok dalgalı kapsam denetimine yalnız 87
+  görevi, nesne kimliği ve B.8'deki iki belge eklendi. 40 yol doğrulandı.
+  İlk görev commit'i d9d6ca73, dosya nesnesi
+  `b30cab7e5f137d318d2301dbf9eb5c9a69582dd9` değişmedi.
+- `make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_kapi_kayit calistir_uretilenler lint`
+  5 sn, rc 0. 827 kapı ve 60 güncel çıktı.
+- 01.12–01.34, `make -j1 test_secili TABAN=origin/main` tüm PR farkı
+  için 18 hedef, 1359 sn, rc 0. İç make tek işle sınırlandı. 320 köprü
+  testi, belge kâhininde sekiz kaynak ve 178 komut, 10/10 kabul provası,
+  0,045 sn'de altı yapay test, 90,73 sn'de ortak disk, Pi ürün ve deney,
+  eski kesinti ve kısa dayanım kapıları geçti. 58 koşucu sınamasında bir
+  shellcheck atlaması. PXE raporu dört atlanan, sıfır eksik ve sıfır yasak.
+- İki saatlik kabul ve ek havuz ölçümleri bu son birleşimden önce yapıldı.
+  Son birleşimden sonra 10 dakikalık sürüm aynı iş yüküyle geçti. 01.35'te
+  son fetch ve merge güncel. Tam takımlar entegrasyona bırakıldı.
