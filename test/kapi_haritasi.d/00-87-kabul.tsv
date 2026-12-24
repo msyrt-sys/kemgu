@@ -10,3 +10,4 @@ tools/kosucu/kabul87_kos.py	calistir_kabul_10dk
 tests/qemu/kabul87.py	calistir_kabul_10dk
 tests/kosucu/kabul87_yapay.py	calistir_kabul_egilim
 tools/kapi/surucu_envanteri.py	calistir_kapi_kayit calistir_kapi_secici
+docs/drivers/codex87/*	calistir_belge_kapisi

@@ -108,3 +108,27 @@ Yalnız bu ağaç, yerel QEMU ve build altındaki imajlar. Eşzamanlı en çok i
 24 Aralık paralel koşum eki uyarınca bu ağaçta tam takım, geniş sürücü
 ve dayanıklılık takımları çalıştırılmadı. Teslim takımını entegrasyonda
 Claude çalıştıracak. Aşağıdaki kapılar bağımsız koşuldu.
+
+- 00.53, `make -j1 uretilenler_yenile` 60 çıktının ikisini yeniledi.
+  Yalnız bu iki dosya 27ffe2d9 commit'ine girdi.
+- `make -j1 -f Makefile -f tests/drivers/Makefile.drivers lint` 6 sn,
+  rc 0. `make -j1 test_secili TABAN=066d3b9a` 529 sn, rc 0. Belge
+  kâhini altı kaynak ve 178 komut, dil kartı ve 320 sürücü testi geçti.
+- `make -j1 calistir_ortak_kur calistir_rpi calistir_kabul_egilim`
+  yeni derleyiciyle 120 sn, rc 0. Ortak kurulum 108,62 sn. İki Pi
+  imajı arasında yine yalnız 24 DC/DSB çifti farklı.
+- `make -j1 calistir_kapi_kayit calistir_uretilenler calistir_chatgpt_kopru calistir_kapi_butcesi`
+  94 sn, rc 0. 60 dosya güncel, 320 test geçti. Koşucu sınamaları 58,
+  shellcheck yokluğunda bir atlama.
+- Birleşim sonrası 10 dakikalık prova da 10/10, 600,342 sn, rc 0.
+  [İki saatlik gerçek kayıt](codex87/kabul120.jsonl) depoya eklendi.
+
+## Ek havuz
+
+- Dalga 39 ARM KVM, 50 bağımsız açılış, 49 başarılı. 48. açılışın ikinci
+  bağlantısı reddedildi, seri kayıt ve üç paket korundu. Tüm PCAP SHA-256
+  değerleri denetlendi. Ölçüm kırmızı, rc 1.
+- ESP tanısı, 14 açılış. Çift medyan farkları aşamalar için 190,87 ms,
+  rapor için 145,96 ms, son günlük için 50,44 ms. Ölçüm tamamlandı,
+  %9,632 düzeltilmiş etki mevcut %5 ölçütünü geçmedi.
+  [Yöntem ve kayıtlar](codex87_bulgular.md).
