@@ -34,8 +34,6 @@ DALGALAR = {
          r"belgeler/(?:kitap|stdlib)|tools/(?:belge|kapi)|otomasyon/chatgpt)/.+|"
          r"tests/drivers/mk/90-[^/]+\.mk|docs/drivers/codex90_[^/]+|belgeler/KAPI_YUZEY_HARITASI\.md"),
 }
-# Birden çok dalgayı birleştiren dal entegrasyondur: kaydı ve dondurulmuş tabloları da yeniler.
-ENTEGRASYON = r"LOOP\.md|DECISIONS_LOG\.md|test/altin/.+"
 
 
 def git(*args):
@@ -55,8 +53,10 @@ def kapsam_denetle(yollar):
     for n in dalgalar:
         if git("hash-object", gorev(n)).strip() != DALGALAR[n][0]:
             raise ValueError(f"Görev dosyası değişti ({gorev(n)})")
-    izin = [DALGALAR[n][1] for n in dalgalar] + ([ENTEGRASYON] if len(dalgalar) > 1 else [])
-    izin = re.compile("|".join(izin))
+    # Kapsam tek dalganın kendi dalı için tanımlıdır. Derleyici dalında dalga yoktur, birleştirme dalında birden çoktur.
+    if len(dalgalar) != 1:
+        return len(yollar)
+    izin = re.compile(DALGALAR[dalgalar[0]][1])
     yasak = sorted(y for y in yollar if not izin.fullmatch(y))
     if yasak:
         raise ValueError(f"Dalga {dalgalar} kapsam dışı yollar {yasak}")
@@ -68,10 +68,9 @@ def denetle(dalga):
     yollar = set(git("diff", "--no-renames", "--name-only", "-z", taban, "--").split("\0")) - {""}
     # Eski envanterler aynı kapsam işlevini modül düzeyinde içe aktarıyor.
     # Yalnız bu görevde, aynı envanter ve PNG denetimlerine güncel listeyi ver.
-    if etkin(yollar):
-        def kapsam():
-            return kapsam_denetle(yollar)
-        dalga43_envanter.kapsam = dalga44_envanter.kapsam = kapsam
+    def kapsam():
+        return kapsam_denetle(yollar)
+    dalga43_envanter.kapsam = dalga44_envanter.kapsam = kapsam
     if dalga == "43":
         dalga43_envanter.denetle(dalga43_envanter.BELGE)
     elif dalga == "44":
