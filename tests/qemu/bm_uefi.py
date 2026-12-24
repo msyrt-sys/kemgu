@@ -62,7 +62,7 @@ def boot(n=1,negative=False,ram='256M',mode='nvme',W=W):
             def seri_hazir(data):
                 if not negative and b'EFI HATA' in data:raise AssertionError(data)
                 return target in data
-            data=bekle(repr(target),lambda:seri_oku(ser),seri_hazir,sure=limit-time.monotonic(),surec=p)
+            data=bekle(repr(target),lambda:seri_oku(ser),seri_hazir,sure=limit-time.monotonic(),surec=p,bildirim=ser)
             if negative:
                 assert b'KEMGU-OS UEFI' not in data
                 print(f'✓ UEFI negatif: {negative}',flush=True);return

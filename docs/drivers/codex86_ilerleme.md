@@ -3,7 +3,7 @@
 Taban 7209d5b1, görev 11af08e1. Çalışma ağacı kc86, ARM64 konak. Paralel koşum eki gereği
 en çok dört make işi ve iki QEMU. Seçici alt make'e sabit -j10 geçiriyor. Bu yüzden yerel
 bir MAKE sarmalayıcısı seçilen işleri tek tek çalıştırır ve yasak takımları başlamadan keser.
-Üretilen tablolar kapanışa kadar yenilenmez.
+Üretilen tablolar tek bir ayrı commit ile yenilendi.
 
 ## A · H3
 
@@ -75,8 +75,8 @@ H6 yığın üst sınırı ve piksel denetimleri de sürer.
   Net çekirdek masaüstünde 7.834.400, kabukta 7.801.600 bayt.
 - Kısa kabuk echo, hesapla, kedi ve saat. Uzunda ayrıca hesap, tablo, degistir,
   alanla, wc, say, head, tail, grep, sort, uniq, bul ve kes. Bu liste bütün
-  ELF'leri kapsamaz. Özellikle ağ istemcileri, etkileşimli oyunlar ve test
-  yükleri için uygulama başına uzun ömür kanıtı yok.
+  ELF'leri kapsamaz. Oyunlar ve kalan kabuk programları için aşağıdaki
+  H4 ek ölçümüne bakın.
 - `make test_secili TABAN=48af8c71` beş hedef seçti. PXE kâhini aynı anda
   üç QEMU açtığından alt çağrı durduruldu. Kayıt geçti. Seçici örneklerinin
   önkoşulu üretilen iki tablonun bayat olduğunu bildirdi. Kapanışta yenilenecek.
@@ -137,3 +137,144 @@ Kayıt ayarları CFG ve KEMOT41 oturum DAT yedeğini kapsar.
 24.12 paralel koşum eki uyarınca çalıştırılmadı. Entegrasyonda Claude
 koşacak. Bu dalda test_tumu, test_surucu_genis ve test_dayaniklilik sonuçları
 yok. Seçici genişlemeleri yukarıda ayrı ayrı kaydedildi.
+
+## Ek havuz · G73
+
+`KEMGU_KESINTI_SAYAC=1 make -j1 calistir_x86_bolum_kesinti` ardından
+aynı sayaçla `make test_secili TABAN=32937de5` geçti. Seçici yalnız bu
+kapıyı seçti. İki koşuda da x86_64 TCG, tek sıra denetimi ve iki tohumda
+toplam 20 kesinti, kurtarmalar dahil 41 açılış. Tohum 80 için yayın
+öncesi/sonrası 3/7, 81 için 4/6. 11 grupta 22 FLUSH. Yanıt kilitliyken
+tamamlanan yazma 1, FLUSH 0.
+
+Önceki döngü kilidi 50 ms aralıklı seri okumalar arasında denetliyordu.
+Yeni kâhin seri soketini ve NBD sunucusunun bildirimini birlikte bekliyor.
+Sunucu kilit anını monotonic ile damgalıyor. 21 istekte komuttan kilide
+ortanca 68,80 ms, kilitten uyanmaya 53 µs. Yapay 512 KiB seri yükü eksiksiz
+alındı. Yalnız seri veri verildiğinde kilit denetimi kırmızı.
+
+| Ölçüm | Önce | Sonra |
+|---|---:|---:|
+| İlk açılış ortancası, 20 örnek | 566 ms | 578 ms |
+| Kurtarma açılışı ortancası, 20 örnek | 626 ms | 570 ms |
+| Derleme dahil geçen süre | 52,86 sn | 21,04 sn |
+
+Derleme önbelleği ve makine yükü değişti. Toplam süre farkı yalnız
+bildirimle açıklanamaz. 50 ms'lik yoklamanın 21 örnekteki nominal ek
+beklemesi, hiç örtüşme olmasa bile yaklaşık 1,05 sn ile sınırlı.
+Bu konakta x86_64 için yalnız TCG var. Tanımlı yerel koşucuya iki SSH
+bağlantısı da zaman aşımına uğradı. G73'teki 83 sn KVM ve 13 sn TCG
+farkının nedeni doğrulanamadı. Aynı komut x86_64 KVM'de koşulduğunda
+açılış, kilit, bildirim, QMP sayaçları ve sync ayrı ayrı karşılaştırılabilir.
+
+## Ek havuz · ölçüm yöntemi
+
+En uzun beşi saptamak için `tools/kosucu/sureler.tsv` yerel sütunu azalan
+sırada alındı. Yalnız bu dalın kök Makefile'ında halen aynı adla tanımlı
+hedefler sayıldı. Eski birleşik ekran/fare/bölüm ve dosyalar/gezgin adları
+artık tanımlı değil. Sıralama için tam takım çalıştırılmadı.
+
+Her hedef `KEMGU_ELF_ONBELLEK=1 make -j1 D84_ARM_HAZIR=1 <hedef>`
+ile ölçüldü. Hazır ARM çekirdeği bu dalda derlendi. İki sıra eşzamanlı
+çalıştı. Hazırlık ve konuk süreleri geçen süreye dahil. Birinci koşuda
+ELF önbelleğinde eksik girdiler de derlendi. İkinci koşuda yeniden
+kullanılabildikleri için toplam süre farkı tek başına hızlanma kanıtı değil.
+
+Ölçüm için build altında geçici bir Python sitecustomize modülü ile
+`time.sleep` çağrısının doğrudan çağıranı tests/qemu altındaysa başlangıç
+ve bitiş `monotonic_ns()` ile kaydedildi. Aynı anda uyuyan iş parçacıkları
+çift sayılmasın diye aralıkların birleşimi alındı. Pay = birleşim süresi /
+make süresi. Bu ölçüme derleyici alt süreçlerinde bekleme, QMP çağrısının
+kendisi, başka bir süreçteki uyku veya önceden var olan soket select süreleri
+girmez. Yeni dosya bildirimi beklemeleri ayrıca ölçüldü.
+
+Süreler saniye. Adlarda `calistir_` öneki atlandı. Her satırda iki koşu
+da geçti. Son sütun yeni dosya bildirimi beklemelerinin birleşimi.
+
+| Kapı | Önce toplam | Uyku | Pay | Sonra toplam | Uyku | Pay | Olay |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| bm_x86_kabuk_tahliye | 538,06 | 137,16 | %25,49 | 176,40 | 70,67 | %40,06 | 21,63 |
+| kem_os_arm_ag | 525,15 | 75,98 | %14,47 | 508,29 | 0,34 | %0,07 | 67,05 |
+| bm_x86_duzenle | 255,53 | 179,13 | %70,10 | 235,55 | 108,01 | %45,85 | 57,85 |
+| bm_x86_uefi_kabuk | 254,68 | 182,19 | %71,54 | 210,34 | 41,94 | %19,94 | 110,48 |
+| bm_x86_klavye16 | 255,09 | 207,51 | %81,35 | 255,69 | 53,50 | %20,92 | 157,81 |
+
+Klavye testinde süreçte Enter bırakma sonrası hesap ELF'inin dönüşünü
+beklemek gerekiyor. Uyku azaldı, geçen süre azalmadı. Tahliyede uyku
+saniyesi azalırken derleme süresinin kısalmasıyla pay arttı. ARM64'te
+170.610 bildirim beklemesi yapıldı, bunların 42'si olay gelmeden döndü.
+Bu değer konuk seri yazma sayısı değildir. İşlemci maliyeti ölçülmedi.
+
+Linux'ta QMP soketinin dizin oluşturma olayı ve UART dosyasının yazma
+olayı inotify ile izleniyor. Önce izle, sonra oku. Yalnız durum koşulu
+sağlanınca geç. Süre aşımı ve süreç çıkışı suskun UART'ta en geç 250 ms
+aralıkla yeniden incelenir. İzlenemeyen yolda ve diğer platformlarda
+önceki sınırlı yoklama sürer. Yalın USB harflerinde ilk konuk HID raporu
+gelince bırakılır, iki rapor ve önceki duruma dönüş aranır. UEFI USB
+deneyi her basma ve bırakmada iki saat tıkı yerine gerçek HID sayacını
+okur. PS/2, değiştiriciler, özel tuşlar ve doğruluğu ölçen boşta
+gözlem süreleri korundu. QMP bellek sayacının kendisi yoklamalıdır.
+
+`python3 -B tests/qemu/yuklu_kahin_test.py` 3/3. Ayrı yazılan A, B ve C
+tamamlanana dek iki bildirim okunmalı. Son baytın D olması ve D'nin
+hiç gelmemesi ayrı hata verdi. build altındaki kopyada inotify kapatılınca
+uyku tuzağı, poll tümüyle atlanınca sıfır bildirim sayısı kırmızı.
+Ayrı soket deneyinde ilk bağlantı denemesinden sonra QMP soketi oluşturuldu,
+uykusuz bağlantı ve yanıt geçti. Hatalı 100 çağrıdan sonra açık tanıtıcı
+sayısı değişmedi. `make test_secili TABAN=2cdb587c` tam takıma genişlediği
+için alt çağrı başlatılmadı.
+
+## C · H4 ek ölçüm ve son birleşim
+
+Kapanışta `git fetch origin` ana dalda #536'yı gösterdi. `git merge origin/main`
+147b8ada'yı 2784e475 ile aldı. Dalga 84 yeniden kontrol edildi, zaten
+güncel. Derleyici kaynaklarına yerel düzenleme yapılmadı. Yukarıdaki
+beş bekleme ölçümü bu son birleşimden öncedir.
+
+İlk uzun komuta ek olarak elle şu komut çalıştırılır.
+
+```sh
+H4_N=3 KEMGU_ELF_ONBELLEK=1 python3 -B -u tools/kapi/konak.py x86_64 tests/qemu tools/codex -- tests/drivers/uart/omur86_ek.py
+```
+
+Birinci konukta 6 pencere ve 17 kabuk uygulaması, ikincide 34 kabuk
+uygulaması var. İkinci konuk ağ kartı olmadan /ev FAT bölümünden açılır.
+Aynı H4 ölçümünü kullanır. 74 ELF kaynağının 51'i kabuk uygulaması,
+biri masaüstü ve 22'si kendi özel uyaranları olan test yükleri olarak
+sınıflandırıldı. Liste dışı kaynak, çift sayım ve atlanan uygulama hatadır.
+
+- Yedi etkileşimli uygulama girdi beklerken konuk süreç tablosunu oku,
+  sonra QMP ile kapat. Kelime Avı ve Yılan bu grupta.
+- 19 komut arasında bir çocukla asal sayma, PNG dönüştürme, iki fark
+  biçimi, dosya kilidi ve kemgu --token bulunuyor. `cevir`, `herbiri`
+  ve `tee` doğrudan kabuk yönlendirmesi, çıktı ve `echo $?` ile sınandı.
+  Ağsız konukta ping ve teshis hata yolu, yerel dizin eksikken paket
+  liste hatası ölçüldü.
+- indir, nc, sohbet, ssh, ssh-anahtar, sunucu, tftp ve tls için yalnız
+  yardım veya kullanım hatası ölçüldü. Başarılı bağlantı, kimlik
+  doğrulama, anahtar üretme ve dosya aktarımında N/4N kanıtı yok.
+- Bu ek çalışmada ELF derlemesi, ana dal güncellemesinden gelen konak
+  derleyicisinin yeniden bağlanmasından önce başladı. Seçicinin kısa H4
+  ve H5 kontrolleri yeniden oluşturulan derleyiciyi kullandı.
+
+### Sonuçlar · 24.12 TSİ
+
+- Ek ömür komutu derleme dahil 463 sn geçti. Isınmadan sonra 3. ve 12.
+  turlarda 34 çift ölçüm. 68 kaydın tümünde net 1.721.648, kalıcı
+  1.211.648 bayt, 112.899 boş sayfa, açık tanıtıcı ve kullanıcı yığını
+  sıfır. İki ayrı konuktaki 51 programın tümünde ölçülen kapanışlar
+  arasında artış yok.
+- `KEMGU_ELF_ONBELLEK=1 make test_secili TABAN=2784e475` yerel tek iş
+  sarmalayıcısıyla 392 sn geçti. Kayıt, seçici, H5 ve kısa H4. Yeniden
+  derleme bu süreye dahil. H5 14 sağlam ve 56 bozuk dosya, fark sıfır.
+  Kısa H4 boş sayfa 94.109 → 90.515 → 94.109, süreç kapanınca kullanıcı
+  yığını sıfır. `make -j1 calistir_arm_masa_eslik` ARM64 çekirdeğini
+  yeniden derleyerek 41 sn geçti, RAMFB kısmı KVM ile 2,05 sn.
+- Bağlama sırasında erken başlatılan lint geçici olarak çalıştırılamayan
+  build/kemgu nedeniyle durdu. Bağlama bitince cmp ile iki konak ikilisi
+  eşit. Lint ve imza kapısı tekrar geçti. Kayıt, türevler, seçici ve
+  ChatGPT köprüsü son birleşimden sonra 137 sn geçti. 319 test, 60 güncel
+  türev. Son fetch ve iki merge güncel. PR farkında 168 yol, kapsam dışı
+  sıfır. 16 yasak yol örneği reddedildi.
+- Son ayrı kısa H4 ölçümü 57 sn geçti. Hazır ELF önbelleğiyle kök kapı
+  90 sn sınırı içinde kaldı.

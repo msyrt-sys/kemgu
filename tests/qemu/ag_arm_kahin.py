@@ -86,7 +86,7 @@ def arm_ac(w,imaj,net,es,yerel,tcp,http):
 def kos(w,img):
     zaman=time.monotonic()
     with sunucular() as (tcp,http,alinan,istek),arm_ac(w,img,'user,id=n0','10.0.2.2','0.0.0.0',tcp,http) as (q,p,s):
-        wait_for(p,lambda:s.exists() and b'KEMGU KEM-OS OK' in s.read_bytes(),seconds=90)
+        wait_for(p,lambda:s.exists() and b'KEMGU KEM-OS OK' in s.read_bytes(),seconds=90,bildirim=s)
         satir=s.read_bytes()
         for im in (b'ARM AG DHCP OK',b'[9] NET ARP OK',b'[10] PING CANLI',b'[42] GOREV OK',
                    b'[43] AG TCP 1048576 OK',b'[44] AG HTTP OK'):
