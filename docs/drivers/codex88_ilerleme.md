@@ -73,3 +73,15 @@ devrinden isteme 616,719 → 1029,349 ms. Tanı kapalıyken beş
 aşamanın tamamı sıfır. Açıkken yazma 143 → 87, FLUSH 55 → 50.
 Ara sürümde ESP günlüğü, rotasyon, hata, işaretsiz ve salt okunur
 denemeleri geçti.
+
+## A ve C · Ek doğrulama
+
+PS/2 ve güç kapıları 245 sn, son ESP günlüğü kapısı 63 sn içinde geçti.
+Son VirtIO döngüleriyle aynı çekirdekte 40/40 HTTPS açılışı 113 sn.
+İlk ARM SMP çalışmasında KVM'nin üç satırı ölçülememişti. Şimdi
+tam OS imajı her işlemcide CNTVCT ve zamanlayıcı vadesini kaydediyor.
+KVM'de yalnız aynı vCPU'nun schedstat kuyruğuyla doğrulanan gecikme
+düşülüyor. İkinci örnek de 50 gerçek PPI bekliyor. TCG'de çekişme
+olursa komut saatiyle yapılan tekrarda da iki oran sınanıyor.
+GICv2/v3 TCG ve GICv3 KVM'de 1/2/4/8 işlemci matrisi 42 sn içinde geçti.
+KVM 8 son çekirdek ham 38,9 Hz, etkin 100 Hz. Yük birim sınamaları 29/29.

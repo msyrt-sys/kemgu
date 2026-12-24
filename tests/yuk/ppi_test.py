@@ -13,13 +13,19 @@ class Ppi(unittest.TestCase):
     def test_bant(self):
         self.assertTrue(smp.bantta([75, 125], [125, 75], 2, False))
         self.assertFalse(smp.bantta([75, 126], [100, 100], 2, False))
-        self.assertTrue(smp.bantta([280, 290], [99, 101], 2, True))
+        self.assertFalse(smp.bantta([280, 290], [99, 101], 2, True))
         for oran in (50, 74.99, 125.01):
             self.assertFalse(smp.bantta([100, 100], [100, oran], 2, True))
         with self.assertRaises(AssertionError):
             smp.bantta([100, 100], [100], 2, True)
         with self.assertRaises(AssertionError):
             smp.bantta([100], [], 1, True)
+
+    def test_kuyruk(self):
+        self.assertEqual(smp.ppi_hizi(50,1000,1000,500,500000000), (50,100))
+        for gecikme, kuyruk in ((500,0),(0,500000000),(500,100000000)):
+            _, etkin = smp.ppi_hizi(50,1000,1000,gecikme,kuyruk)
+            self.assertFalse(smp.bantta([etkin], [], 1, False))
 
     def test_karar(self):
         def kos(hatalar, mesgul, sanal):

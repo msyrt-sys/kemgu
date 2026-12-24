@@ -65,6 +65,7 @@ ldr $0, [x9]"#
     değişken p: tam64 = kas_yerel();
     eğer p != 0 ve irq >= 1 ve irq <= 3 { kas_sgi_isle(p, irq, iar); ver sp; }
     eğer irq == KZ_TIMER_IRQ {
+        kas_ppi_ornek(p);
         eğer p == 0 {
             kz_cntv_tval(kem_timer_aralik);
         } değilse {

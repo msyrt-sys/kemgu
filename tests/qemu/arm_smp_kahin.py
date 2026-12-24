@@ -96,26 +96,57 @@ def dogrula(q, w, sim, seri, n):
     return kayit
 
 
-def tik_oranlari(q, p, w, sim, n):
-    alan = sayac(q, w, sim['kas_kayitlar'])
+def kuyruklar(q, hiz, n):
+    if hiz != 'kvm':
+        return [0]*n
+    ns = [0]*n
+    for cpu in q.call('query-cpus-fast'):
+        yol = Path(f"/proc/{cpu['thread-id']}/schedstat")
+        if yol.exists():
+            ns[cpu['cpu-index']] = int(yol.read_text().split()[1])
+    return ns
+
+
+def ppi_hizi(adet, hz, sure, gecikme, kuyruk):
+    # CNTV_CVAL vadesi geçtiği halde bekleyen süreyi yalnız aynı
+    # vCPU'nun ölçülmüş Linux kuyruk süresi kadar indir.
+    assert adet >= 25 and hz > 0 and sure > 0 and gecikme >= 0
+    dus = min(gecikme, max(0, kuyruk)*hz//10**9)
+    assert sure > dus, (adet, hz, sure, gecikme, kuyruk)
+    return adet*hz/sure, adet*hz/(sure-dus)
+
+
+def tik_oranlari(q, p, w, sim, n, hiz):
+    alan = sayac(q, w, sim['kas_ppi_iz'])
+    assert alan and alan % 64 == 0
+    kayitlar = sayac(q, w, sim['kas_kayitlar'])
 
     def ornek():
-        bas = monotonic()
+        # Asıl kesme sayacını ve PPI zaman örneğini birbirinden bağımsız oku.
         if n == 1:
             tik = [sayac(q, w, sim['kem_tik'])]
         else:
-            veri = bellek(q, w, alan, n * 512)
-            tik = [r[16] for r in struct.iter_unpack('<64Q', veri)]
-        return tik, (bas + monotonic()) / 2
+            tik = [r[16] for r in struct.iter_unpack('<64Q', bellek(q, w, kayitlar, n*512))]
+        damga = list(struct.iter_unpack('<8Q', bellek(q, w, alan, n*64)))
+        return tik, damga, monotonic()
 
-    ilk, bas = ornek()
-    son, bit = bekle('her CPU üzerinde 50 PPI', ornek,
-                     lambda v: all(b-a >= 50 for a,b in zip(ilk,v[0])),
-                     aralik=.02, sure=5, surec=p, ilerleme=lambda v: min(v[0]))
-    return [(b-a)/(bit-bas) for a,b in zip(ilk,son)]
+    once = kuyruklar(q, hiz, n)
+    ilk, a, bas = bekle('ilk PPI damgası', ornek, lambda v: all(r[1] for r in v[1]),
+                        aralik=.01, sure=5, surec=p)
+    son, b, bit = bekle('her CPU üzerinde 50 PPI', ornek,
+        lambda v: all(y-x >= 50 and t[0]-s[0] >= 50 and s[1] > 0
+                      for x,y,s,t in zip(ilk,v[0],a,v[1],strict=True)),
+        aralik=.02, sure=5, surec=p, ilerleme=lambda v: min(v[0]))
+    sonra = kuyruklar(q, hiz, n)
+    oranlar = []
+    for i,(x,y) in enumerate(zip(a,b,strict=True)):
+        assert x[3] == y[3] and y[1] > x[1]
+        oranlar.append(ppi_hizi(y[0]-x[0],y[3],y[1]-x[1],y[2]-x[2],sonra[i]-once[i]))
+    host = [(y-x)/(bit-bas) for x,y in zip(ilk,son,strict=True)]
+    return host, oranlar, [y-x for x,y in zip(once,sonra,strict=True)]
 
 
-def yerel_tik(q, w, seri, kayit, gic, hiz):
+def yerel_tik(q, w, seri, kayit, gic, hiz, iz, kuyruk):
     okunan = re.findall(rb'^ARM TIK ([0-9a-f]+) adet=([0-9a-f]+) sure=([0-9a-f]+)\r?$',
                         seri, re.M)
     assert len(okunan) == len(kayit)
@@ -124,7 +155,7 @@ def yerel_tik(q, w, seri, kayit, gic, hiz):
     for i, (r, metin) in enumerate(zip(kayit, okunan)):
         assert tuple(int(v,16) for v in metin) == (i,r[25],r[26])
         assert r[25] >= 25 and r[23] == r[27] // 100
-        hizlar.append(r[25]*r[27]/r[26])
+        hizlar.append(ppi_hizi(r[25],r[27],r[26],iz[i][5],kuyruk[i]))
         assert r[30] & (1 << 27), (i, r[30])
         if gic == 3:
             rd = r[22]
@@ -139,13 +170,11 @@ def yerel_tik(q, w, seri, kayit, gic, hiz):
     return hizlar
 
 
-def bantta(host, konuk, n, sanal_saat):
-    # Tek CPU'da kas_tik_ornekle çağrılmıyor. Bu hücre sanal tekrara giremez.
-    assert len(host) == n and len(konuk) == (n if n > 1 else 0)
+def bantta(son, konuk, n, sanal_saat):
+    # İki aralık da artık konuk saatinde. Tek CPU'da açılış örneği yok.
+    assert len(son) == n and len(konuk) == (n if n > 1 else 0)
     assert not sanal_saat or n > 1
-    # Komut saatinde konak süresi ile sanal süre aynı hızda ilerlemez.
-    oranlar = konuk if sanal_saat else host + konuk
-    return all(75 <= v <= 125 for v in oranlar)
+    return all(75 <= v <= 125 for v in son + konuk)
 
 
 def dene(elf, imaj, kullanici, n, hiz, gic, *, sanal_saat=False):
@@ -157,18 +186,28 @@ def dene(elf, imaj, kullanici, n, hiz, gic, *, sanal_saat=False):
         w = Path(td)
         sim = semboller(elf)
         with makine(w, imaj, kullanici, n, hiz, gic, sanal_saat=sanal_saat) as (q, p, seri):
+            ilk = kuyruklar(q, hiz, n)
             kayit = bekle('ARM SMP açılış sonucu', seri.read_bytes,
                           lambda b: b'KEMGU KEM-OS OK' in b.splitlines() or b'ARM SMP BASLATMA HATA' in b or b'ARM SMP TIK HATA' in b,
                           sure=20, surec=p)
             assert b'KEMGU KEM-OS OK' in kayit.splitlines(), kayit[-500:]
-            host = tik_oranlari(q, p, w, sim, n)
+            kuyruk = [y-x for x,y in zip(ilk,kuyruklar(q,hiz,n),strict=True)]
+            host, oranlar, son_kuyruk = tik_oranlari(q, p, w, sim, n, hiz)
             q.call('stop')
             sonuc = dogrula(q, w, sim, kayit, n)
-            konuk = yerel_tik(q, w, kayit, sonuc, gic, hiz)
-            print(f'ARM PPI {hiz} v{gic} n={n} seri/QMP={[round(v, 1) for v in konuk]} '
-                  f'host/QMP={[round(v, 1) for v in host]} Hz' + (' icount=8' if sanal_saat else ''), flush=True)
-            if not bantta(host, konuk, n, sanal_saat):
-                bant_disi = (host, konuk)
+            alan = sayac(q,w,sim['kas_ppi_iz'])
+            iz = list(struct.iter_unpack('<8Q', bellek(q,w,alan,n*64)))
+            yerel = yerel_tik(q, w, kayit, sonuc, gic, hiz, iz, kuyruk)
+            son = [v for _,v in oranlar]
+            konuk = [v for _,v in yerel]
+            def yuvarla(liste):
+                return [round(x, 1) for x in liste]
+            print(f'ARM PPI {hiz} v{gic} n={n} seri/QMP={yuvarla(konuk)} '
+                  f'host/QMP={yuvarla(host)} Hz CNTV ham={yuvarla([x for x,_ in oranlar])} '
+                  f'etkin={yuvarla(son)} açılış ham={yuvarla([x for x,_ in yerel])} '
+                  f'açılış_kuyruk_ns={kuyruk} örnek_kuyruk_ns={son_kuyruk}' + (' icount=8' if sanal_saat else ''), flush=True)
+            if not bantta(son, konuk, n, sanal_saat):
+                bant_disi = (son, konuk)
             print(f'ARM SMP {hiz} v{gic} n={n} DTB/QMP/seri eşleşti, '
                   f'AP yığınları={[hex(r[10]) for r in sonuc[1:]]} '
                   f'CPU_ON µs={[round(1e6*r[18]/r[19]) for r in sonuc[1:]]}', flush=True)
