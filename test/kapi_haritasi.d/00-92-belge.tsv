@@ -6,3 +6,6 @@ tests/belge/kurulum_test.py	calistir_kurulum
 belgeler/kullanici/*	calistir_belge_kapisi calistir_bm_x86_belge15 calistir_kilavuz calistir_kurulum calistir_uretilenler calistir_belge_baglari
 tools/belge/kullanici.py	calistir_kitap calistir_kilavuz calistir_kurulum calistir_uretilenler
 tests/belge/kullanici_test.py	calistir_kilavuz calistir_kurulum
+belgeler/surum/*	calistir_belge_baglari calistir_belge_kapisi calistir_bm_x86_belge15
+tools/belge/kisa_adlar.tsv	calistir_belge_baglari
+tests/belge/bag_test.py	calistir_belge_baglari
