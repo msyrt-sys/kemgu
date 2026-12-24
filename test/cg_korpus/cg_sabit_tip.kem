@@ -1,0 +1,21 @@
+// `sabit`, `küresel` ve modül sabitinin işareti ve tam tipi okunduğu yere taşınır; dtam8 200 öncesinde -56, dizi sabiti geçersiz IR oluyordu.
+modül m { genel sabit K: dtam32 = 4000000000; genel sabit MD: Dizi<tam64> = [1, 8589934592]; }
+sabit S: dtam8 = 200;
+sabit L: Dizi<tam64> = [1, 8589934592];
+sabit IC: Dizi<Dizi<tam64>> = [[8589934592]];
+sabit A: tam64 = 2147483647 + 1;
+sabit C: seçimlik<tam64> = değer(8589934592);
+küresel değişken G: dtam32 = 4000000000;
+işlev kur() -> mantıksal { güvensiz { ver (G > 5) ve (G / 2 == 2000000000); } }
+işlev main() -> tam32 {
+    değişken y: tam64 = 8589934592;
+    eğer (S olarak tam32) != 200 { ver 1; }
+    eğer kur() == yanlış { ver 2; }
+    eğer m::K / 2 != 2000000000 { ver 3; }
+    eğer (L[1] != y) veya (m::MD[1] != y) veya (IC[0][0] != y) { ver 4; }
+    değişken d = [S];
+    eğer (d[0] olarak tam32) != 200 { ver 5; }
+    eğer A != 2147483648 { ver 6; }
+    eşleş C { değer(v) => { eğer v == y { ver 42; } } hiç => {} }
+    ver 7;
+}

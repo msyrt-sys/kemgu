@@ -17,7 +17,7 @@
 | Görev | İşi başka bir yürütme akışında başlatan çağrının beklenebilir sonucu. | [DT-ES-001](KEMGU_Dil_Tanimi_1.0.md#dt-es-001) |
 | Kanal | Görevler arasında öğe taşıyan kuyruk. | [DT-ES-004](KEMGU_Dil_Tanimi_1.0.md#dt-es-004) |
 | Kapanış | Kullanacağı çevre değerlerini de taşıyan işlev. | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
-| Kapsayıcılık | Kapalı tipin bütün üst düzey varyantlarının karşılanması. | [DT-TIP-007](KEMGU_Dil_Tanimi_1.0.md#dt-tip-007) |
+| Kapsayıcılık | Kapalı tipin bütün değerlerinin kollarca karşılanması. | [DT-TIP-007](KEMGU_Dil_Tanimi_1.0.md#dt-tip-007) |
 | Lineer değer | Bir çıkış yolunda yalnız bir kez tüketilen değer. | [DT-BEL-002](KEMGU_Dil_Tanimi_1.0.md#dt-bel-002) |
 | Literal | Değerin doğrudan kaynakta yazılmış biçimi. | [DT-SOZ-002](KEMGU_Dil_Tanimi_1.0.md#dt-soz-002) |
 | Özellik | Bir tipten beklenen yöntemlerin bildirimi. | [DT-TIP-006](KEMGU_Dil_Tanimi_1.0.md#dt-tip-006) |

@@ -1,0 +1,11 @@
+// Yapı deseninin bağladığı alan bildirilen tipini, işaretini ve eleman tipini taşır; dtam8 200 öncesinde -56, tam64 eleman 32 bitti.
+yapı P { l: Dizi<tam64>; d: dtam8; }
+yapı G<T> { v: T; n: dtam8; }
+işlev main() -> tam32 {
+    değişken y: tam64 = 8589934592;
+    değişken p = P { l: [8589934592], d: 200 };
+    eşleş p { P { l, d } => { değişken z = [l[0]]; eğer (z[0] != y) veya ((d olarak tam32) != 200) { ver 1; } } }
+    değişken g: G<tam64> = G { v: 8589934592, n: 200 };
+    eşleş g { G { v, n } => { değişken z = [v]; eğer (z[0] != y) veya ((n olarak tam32) != 200) { ver 2; } } }
+    ver 42;
+}

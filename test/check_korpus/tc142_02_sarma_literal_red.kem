@@ -1,0 +1,11 @@
+// Sarmalayıcının içindeki literal iç tipe uyarlanır ama ona sığmalı ve türü tutmalı.
+işlev main() -> tam32 {
+    değişken a: Dizi<sabitsüre<dtam8>> = [300];              // T043
+    değişken b: Dizi<sabitsüre<dtam8>> = [1.5];              // T001
+    değişken c: tekkez<dtam8> = tekkez_olustur(300);         // T043
+    değişken d: tekkez<dtam8> = tekkez_olustur("a");         // T001
+    imha(c); imha(d);
+    değişken e: dtam8 = 300 & 1;                             // T043
+    değişken f: kesirli32 = 1 << 2;                          // T001
+    ver 0;
+}

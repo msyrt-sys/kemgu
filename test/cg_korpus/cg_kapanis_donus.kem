@@ -1,0 +1,21 @@
+// Annotasyonsuz kapanışın dönüşü gövdenin tipinden gelir (literal solda, alan, blok yereli, görev); öncesinde tam64 sonuç 32 bite iniyordu.
+yapı K { a: tam64; }
+işlev sol(v: tam64) -> tam64 { değişken f = || (1 + v) + (v * 2); ver f(); }
+işlev alan_(k: K) -> tam64 { değişken f = || 1 + k.a; ver f(); }
+işlev blok(v: tam64) -> tam64 { değişken f = || { değişken x = ~(1 ^ v); ver x; }; ver f(); }
+işlev gorev_() -> tam64 {
+    değişken y: tam64 = 8589934592;
+    eşleş görev_başlat(|| 1 + y) { tamam(g) => { değişken z: tam64 = görev_birleştir(g); ver z; } hata(e) => { ver 0; } }
+}
+işlev main() -> tam32 {
+    eğer sol(8589934592) != 25769803777 { ver 1; }
+    değişken k = K { a: 8589934592 };
+    eğer alan_(k) != 8589934593 { ver 2; }
+    eğer blok(8589934592) != -8589934594 { ver 3; }
+    eğer gorev_() != 8589934593 { ver 4; }
+    değişken h = || yazdir_tam(1);   // değersiz gövde
+    h();
+    değişken l = [|| yazdir_tam(2)];
+    l[0]();
+    ver 42;
+}

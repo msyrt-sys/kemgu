@@ -432,9 +432,10 @@ işlev main() -> tam32 { ver al::<tam32, tam8>(3); }
 Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır.
 `seçimlik<T>` için `değer(x)` veya `hiç`, `sonuç<T,H>` için `tamam(x)`
 veya `hata(e)` kullanılır. `eşleş` kolları sırayla dener. Bir ad yükü
-bağlar. `_` kalanları kabul eder. Bu üç ailede üst düzey varyant
-eksikse M001 verilir. Bu denetim iç desenlerin bütün birleşimlerini
-ispatlamaz.
+bağlar. `_` kalanları kabul eder. Desenler iç içe yazılabilir ve
+içteki ad da bağlanır. Bu üç ailede hiçbir kola uymayan bir değer
+varsa M001 verilir. Denetim iç desenleri de sayar: `değer(5)` yalnız
+5'i karşılar, kalanlar için `değer(n)` ya da `_` gerekir.
 
 <!-- kos cikis=0 -->
 ```kemgu

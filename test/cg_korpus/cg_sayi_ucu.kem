@@ -1,0 +1,18 @@
+// İşaretsiz ↔ kesirli dönüşüm işaretsiz komutla yapılır; -2^63 karşı tarafın tipinde ve annotasyonsuz tam64'tür.
+işlev kes(x: dtam8) -> kesirli64 { ver x olarak kesirli64; }
+işlev kes64(x: dtam64) -> kesirli64 { ver x olarak kesirli64; }
+işlev d32(g: kesirli64) -> dtam32 { ver g olarak dtam32; }
+işlev d64(g: kesirli64) -> dtam64 { ver g olarak dtam64; }
+işlev d8(g: kesirli32) -> dtam8 { ver g olarak dtam8; }
+işlev alt(v: tam64) -> mantıksal { ver v < -9223372036854775808; }
+işlev main() -> tam32 {
+    eğer (kes(200) != 200.0) veya (kes64(18446744073709549568) != 18446744073709549568.0) { ver 1; }
+    eğer d32(4000000000.0) != 4000000000 { ver 2; }
+    eğer d64(9223372036854777856.0) != 9223372036854777856 { ver 3; }
+    eğer (d8(200.0) olarak tam32) != 200 { ver 4; }
+    eğer alt(3) { ver 5; }
+    değişken x: tam64 = -9223372036854775808;
+    değişken z = -9223372036854775808;
+    eğer (x != z) veya (z > 0) { ver 6; }
+    ver 42;
+}
