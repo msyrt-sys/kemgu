@@ -26,6 +26,9 @@ DALGALAR = {
          r"test/(?:ornekler|kullanici|olcum|kapi_haritasi\.d)|otomasyon/chatgpt)/.+|"
          r"test/[^/]+_harness\.sh|Makefile|boot/(?:kilavuz|masa_yardim|kabuk_yardim)\.dat"),
     86: ("fa7805efdc6f0bfed27424bab70c7bc67bad4f5b", SURUCU + "|" + KOK_DOSYA),
+    # B.8, KAPSAM satırına ek olarak iki kart belgesini adıyla istiyor.
+    87: ("b30cab7e5f137d318d2301dbf9eb5c9a69582dd9", SURUCU + "|" + KOK_DOSYA +
+         r"|belgeler/(?:ARM64_Fiziksel_Donanim_Kontrol_Listesi|KEMGU_Raspberry_Pi)\.md"),
 }
 # Birden çok dalgayı birleştiren dal entegrasyondur: kaydı ve dondurulmuş tabloları da yeniler.
 ENTEGRASYON = r"LOOP\.md|DECISIONS_LOG\.md|test/altin/.+"

@@ -1,0 +1,17 @@
+// Yalnız kâhinin geçici çekirdeğinde. Aynı sektörü geri yaz, izden gerçek LBA'yı doğrula.
+işlev sinir87(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> {
+    değişken lba: tam64=kd_sayi_arg(arg);
+    için b: d.baglar {
+        eğer kemgu_turu(b.bolum.tur) ve b.yazilabilir {
+            değişken i: tam32=b.indeks;
+            eşleş kd_oku(d,i,lba,1) { hata(e)=>{ver hata(e);} tamam(v)=>{
+                değişken a: BlokDonanim=dizi_al(d.aygitlar,i);
+                değişken r: sonuç<mantıksal,metin> = bd_ham_yaz(&değişken a,lba,v);
+                eşleş r { hata(e)=>{} tamam(ok)=>{r=bd_flush(&değişken a);} }
+                dizi_yaz(d.aygitlar,i,a);
+                ver r;
+            } }
+        }
+    }
+    ver hata("KEMGU bulunamadı");
+}
