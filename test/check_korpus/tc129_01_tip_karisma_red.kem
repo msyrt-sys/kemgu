@@ -1,0 +1,14 @@
+// [D-1023] Kullanıcı tipli dizilerin elemanları: dizgide ikisi de "?" olduğu için S ve R dizileri SESSİZCE karışıyordu.
+yapı S { a: tam32; }
+yapı R { b: metin; }
+
+işlev main() -> tam32 {
+    değişken s: Dizi<S> = [S { a: 1 }];
+    değişken r: Dizi<R> = [R { b: "x" }];
+    değişken a: Dizi<Dizi<S>> = [[], r];                    // T013
+    değişken b = [s, r];                                    // T013
+    değişken c = [[S { a: 1 }], [R { b: "x" }]];            // T013
+    değişken d: Dizi<Dizi<S>> = [];
+    dizi_ekle(d, r);                                        // T001
+    ver 42;
+}

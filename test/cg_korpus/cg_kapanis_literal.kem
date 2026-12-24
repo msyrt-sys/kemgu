@@ -1,0 +1,29 @@
+// [D-1023] Kapanış gövdesindeki ve işlev DEĞERİNİN çağrısındaki literal, bildirilen dönüş tipini alır.
+yapı Kutu<T> { v: T; }
+yapı Isci { f: işlev() -> Dizi<tam64>; }
+
+işlev kur(f: işlev() -> Dizi<Dizi<tam64>>) -> Dizi<Dizi<tam64>> { ver f(); }
+
+işlev main() -> tam32 {
+    değişken f: işlev() -> Dizi<tam64> = || [8589934599];
+    değişken a = f();
+    eğer a[0] != 8589934599 { ver 1; }
+
+    değişken g: işlev() -> Kutu<Dizi<tam64>> = || Kutu { v: [1, 8589934599] };
+    eğer g().v[1] != 8589934599 { ver 2; }
+
+    değişken i = Isci { f: || [3, 8589934599] };
+    değişken b = i.f();
+    eğer b[1] != 8589934599 { ver 3; }
+
+    değişken c = kur(|| [[], [8589934599]]);
+    değişken d = c[1];
+    eğer d[0] != 8589934599 { ver 4; }
+
+    değişken h: işlev() -> seçimlik<Dizi<tam64>> = || değer([1, 8589934599]);
+    eşleş h() {
+        değer(x) => { eğer x[1] != 8589934599 { ver 5; } }
+        hiç => { ver 6; }
+    }
+    ver 42;
+}
