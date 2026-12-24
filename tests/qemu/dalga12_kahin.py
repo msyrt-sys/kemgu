@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import struct
 import subprocess
 import sys
@@ -201,18 +202,36 @@ def sha(path):
         return file_digest(f,'sha256').hexdigest()
 
 
+def ovmf_yeniden_esle(w, veri):
+    """Hub arkasındaki disk OVMF kabuğundan SONRA sayılırsa `startup.nsh` bulunmaz ve kabuk istemde kalır (KVM'de ölçüldü: 0/8).
+    İstemdeki kabuğa haritayı yenilet ve aynı betiği çalıştır. Soket hemen kapanır: okunmayan dolu soket konuğu durdurur."""
+    if not veri.rstrip().endswith((b'Shell>', b'Shell> \x1b[0m\x1b[37m\x1b[40m')):
+        return False
+    with socket.socket(socket.AF_UNIX) as uart:
+        uart.settimeout(5)
+        uart.connect(str(w/'dalga12-uart.sock'))
+        for harf in b'map -r\rfs0:\\startup.nsh\r':
+            uart.sendall(bytes([harf]))
+            time.sleep(0.02)
+    return True
+
+
 class Console:
     def __init__(self, w, q, p, ser, *, disk="USB", acilis_cikti=b""):
         self.w, self.q, self.p, self.ser = w,q,p,ser
         try:
             boy=-1
             son=time.monotonic()
+            esleme=-1
             def kabuk_hazir():
-                nonlocal boy,son
+                nonlocal boy,son,esleme
                 veri=ser.read_bytes() if ser.exists() else b''
                 if len(veri)!=boy:
                     boy=len(veri)
                     son=time.monotonic()
+                elif boy!=esleme and time.monotonic()-son>0.5 and (w/'dalga12-uart.sock').exists():
+                    if ovmf_yeniden_esle(w,veri):
+                        esleme=boy
                 # [D-906] G37b: durma dedektörü seri BAŞLADIKTAN sonra işler (çekirdek koşuyor). İlk bayttan
                 # önceki evre firmware'dir (OVMF seriye yazmaz); ölçüldü: yüksüz ilk bayt ~2,4 sn, 60 süreç/20
                 # çekirdekte 7-12 sn → 15 sn penceresi boş evreyi de sayınca SAHTE kırmızı (`AssertionError('')`).

@@ -55,7 +55,7 @@ def hucre(kok,i):
         ek.extend(['-device',f'{ad},bus=x.0,port={yol}.{port}{secim}'])
     with boot(w,usb[0],nvme,sata,i8042=False,hub_derinligi=derinlik,
               usb_denetleyici=denetleyici,usb_depo_kok=kok_depo,ag_aygitlari=ek,
-              acilis='nvme' if dort_alt else 'usb') as (q,p,ser):
+              seri_baglanti=not kok_depo and not dort_alt,acilis='nvme' if dort_alt else 'usb') as (q,p,ser):
         c=SurecConsole(w,q,p,ser,disk='NVMe') if dort_alt else Console(w,q,p,ser)
         s=ser.read_bytes()
         acilis = b'nvme0p1' if dort_alt else b'usb0p1'
