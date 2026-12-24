@@ -1,0 +1,12 @@
+// [D-1034] DRF008 annotasyonsuz başvuru bağlamasında sorulmuyordu: görev değişken başvuruyu yakalıyordu (veri yarışı).
+işlev main() -> tam32 {
+    değişken x: tam32 = 42;
+    değişken r = &değişken x;
+    değişken s = &x;
+    değişken a = görev_başlat(|| *r);
+    değişken b = görev_başlat(|| *s);
+    değişken c = görev_başlat(|| { değişken k = || *r; ver k(); });
+    // geçerli: değer yakalanır; içeride kurulan başvuru serbest
+    değişken e = görev_başlat(|| { değişken y: tam32 = 3; değişken t = &y; ver *t + x; });
+    ver 42;
+}

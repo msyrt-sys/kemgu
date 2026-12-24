@@ -1,0 +1,128 @@
+// [D-1034] İşlev değeri çağrısında argüman, parametrenin bildirilen tipinin bağlamında kurulur: `f([1, 7])` (Dizi<tam64>)
+// 32 bitlik elemanla, `f(2.0)` (kesirli32) double kuruluyor, `f(değer(5))` geçersiz IR veriyordu.
+işlev c5(f: işlev(Dizi<Dizi<tam64>>) -> tam64) -> tam64 { ver f([[1, 9]]); }
+yapı N6 { x: tam32; y: tam64; }
+yapı K6 { f: işlev(Dizi<tam64>, kesirli32) -> kesirli32; }
+yapı N13 { x: tam32; y: tam64; }
+işlev c15(f: işlev(kesirli32) -> kesirli32) -> kesirli32 { ver f(0.1); }
+yapı N16 { x: tam32; y: tam64; }
+işlev t1() -> tam32 {
+    değişken f = |p: Dizi<Dizi<tam64>>| p;
+    değişken a = f([[1, 2, 3]]);
+    eğer a[0][2] != 3 { ver 1; }
+    ver 42;
+}
+işlev t2() -> tam32 {
+    değişken f = |p: kesirli32| p;
+    değişken y: kesirli32 = f(2.0);
+    eğer y * 2.0 != 4.0 { ver 1; }
+    ver 42;
+}
+işlev t3() -> tam32 {
+    değişken f = |p: Dizi<tam64>| p[1];
+    eğer f([1, 7]) != 7 { ver 1; }
+    ver 42;
+}
+işlev t4() -> tam32 {
+    değişken f: işlev(kesirli32) -> kesirli32 = |p: kesirli32| p;
+    değişken y: kesirli32 = f(0.1);
+    değişken z: kesirli32 = 0.1;
+    eğer y != z { ver 1; }
+    ver 42;
+}
+işlev t5() -> tam32 {
+    eğer c5(|p: Dizi<Dizi<tam64>>| p[0][1]) != 9 { ver 1; }
+    ver 42;
+}
+işlev t6() -> tam32 {
+    değişken k: K6 = K6 { f: |d: Dizi<tam64>, e: kesirli32| e * 2.0 };
+    değişken q: Dizi<tam64> = [1];
+    eğer k.f(q, 1.5) != 3.0 { ver 1; }
+    ver 42;
+}
+işlev t7() -> tam32 {
+    değişken xs: Dizi<işlev(tam64, kesirli32) -> tam64> = [|d: tam64, e: kesirli32| d + 1];
+    eğer xs[0](8589934592, 1.5) != 8589934593 { ver 1; }
+    eğer xs[0](-1, 1.5) != 0 { ver 2; }
+    ver 42;
+}
+işlev t8() -> tam32 {
+    değişken f = |s: seçimlik<tam64>| { eşleş s { değer(v) => { ver v; } hiç => { ver 0; } } };
+    değişken c: tam64 = f(değer(8589934592)) + f(hiç) + f(değer(5));
+    eğer c != 8589934597 { ver 1; }
+    ver 42;
+}
+işlev t9() -> tam32 {
+    değişken f = |g: işlev(tam64) -> tam64, x: tam64| g(x);
+    eğer f(|v: tam64| v + 8589934592, 0 - 5) != 8589934587 { ver 1; }
+    ver 42;
+}
+işlev t10() -> tam32 {
+    değişken f = |b: mantıksal, c: karakter, m: metin, u: dtam8| { eğer b ve (c == 'a') { ver metin_uzunluk(m) + u olarak tam32; } ver 0; };
+    eğer f(doğru, 'a', "abc", 200) != 203 { ver 1; }
+    ver 42;
+}
+işlev t11() -> tam32 {
+    değişken f = |d: Dizi<tam8>| dizi_boyut(d) + (d[1] olarak tam32);
+    değişken a: Dizi<tam8> = [1, 2];
+    eğer f(a) != 4 { ver 1; }
+    eğer f([3, 0 - 4]) != 0 - 2 { ver 2; }
+    ver 42;
+}
+işlev t12() -> tam32 {
+    değişken f = |r: &tam64, v: tam64| *r + v;
+    değişken x: tam64 = 8589934592;
+    eğer f(&x, -1) != 8589934591 { ver 1; }
+    ver 42;
+}
+işlev t13() -> tam32 {
+    değişken f = |d: Dizi<N13>| { dizi_ekle(d, N13 { x: 1, y: 5 }); dizi_ekle(d, N13 { x: 1, y: 7 }); ver d[1].y; };
+    eğer f(dizi_olustur(0)) != 7 { ver 1; }
+    ver 42;
+}
+işlev t14() -> tam32 {
+    değişken f = |r: sonuç<tam64, metin>| { eşleş r { tamam(v) => { ver v; } hata(e) => { ver metin_uzunluk(e) olarak tam64; } } };
+    eğer f(tamam(8589934592)) != 8589934592 { ver 1; }
+    eğer f(hata("abc")) != 3 { ver 2; }
+    ver 42;
+}
+işlev t15() -> tam32 {
+    değişken z: kesirli32 = 0.1;
+    eğer c15(|p: kesirli32| p) != z { ver 1; }
+    ver 42;
+}
+işlev t16() -> tam32 {
+    değişken g: Dizi<Dizi<N16>> = [dizi_olustur(0)];
+    değişken d: Dizi<N16> = g[0]; dizi_ekle(d, N16 { x: 1, y: 2 }); dizi_ekle(d, N16 { x: 3, y: 4 });
+    eğer d[1].y != 4 { ver 1; }
+    ver 42;
+}
+işlev t17() -> tam32 {
+    değişken a = metin_baytlari("AB");
+    değişken r = &a;
+    eğer (r[1] olarak tam32) != 66 { ver 1; } değişken f = |d: &Dizi<tam8>| d[0];
+    eğer (f(&a) olarak tam32) != 65 { ver 2; } değişken l = [metin_baytlari("CD")];
+    eğer (l[0][1] olarak tam32) != 68 { ver 3; } değişken g = || a[1];
+    eğer (g() olarak tam32) != 66 { ver 4; }
+    ver 42;
+}
+işlev main() -> tam32 {
+    eğer t1() != 42 { ver 1; }
+    eğer t2() != 42 { ver 2; }
+    eğer t3() != 42 { ver 3; }
+    eğer t4() != 42 { ver 4; }
+    eğer t5() != 42 { ver 5; }
+    eğer t6() != 42 { ver 6; }
+    eğer t7() != 42 { ver 7; }
+    eğer t8() != 42 { ver 8; }
+    eğer t9() != 42 { ver 9; }
+    eğer t10() != 42 { ver 10; }
+    eğer t11() != 42 { ver 11; }
+    eğer t12() != 42 { ver 12; }
+    eğer t13() != 42 { ver 13; }
+    eğer t14() != 42 { ver 14; }
+    eğer t15() != 42 { ver 15; }
+    eğer t16() != 42 { ver 16; }
+    eğer t17() != 42 { ver 17; }
+    ver 142;
+}

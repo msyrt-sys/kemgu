@@ -1,0 +1,60 @@
+// [D-1034] İç kapanışın kullandığı dış adı aradaki kapanış da yakalar. Önceden aynı adlı üst düzey işlev/sabit sessizce
+// kullanılıyor, yoksa geçersiz IR çıkıyordu.
+işlev f1() -> tam32 { ver 1; }
+işlev f3() -> tam32 { ver 1; }
+sabit a4: tam32 = 1;
+işlev t1() -> tam32 {
+    değişken f1 = || 2;
+    değişken h = || { değişken k = || f1(); ver k(); };
+    eğer h() != 2 { ver 1; }
+    ver 42;
+}
+işlev t2() -> tam32 {
+    değişken a: tam64 = 8589934592;
+    değişken h = || { değişken k = || a + 1; ver k(); };
+    eğer h() != 8589934593 { ver 1; }
+    ver 42;
+}
+işlev t3() -> tam32 {
+    değişken f3: işlev() -> tam32 = || 2;
+    değişken h: işlev() -> işlev() -> tam32 = || || f3();
+    değişken k = h();
+    eğer k() != 2 { ver 1; }
+    ver 42;
+}
+işlev t4() -> tam32 {
+    değişken a4: tam32 = 2;
+    değişken h = || { değişken k = || a4; ver k(); };
+    eğer h() != 2 { ver 1; }
+    ver 42;
+}
+işlev t5() -> tam32 {
+    değişken a: tam64 = 8589934592;
+    değişken b: tam32 = 3;
+    değişken h = |c: tam32| { değişken k = |b: tam32| { değişken m = |d: tam32| a + ((b + c + d) olarak tam64); ver m(1); }; ver k(b + 10); };
+    eğer h(5) != 8589934592 + 19 { ver 1; }
+    ver 42;
+}
+işlev t6() -> tam32 {
+    değişken x: tam32 = 41;
+    eşleş görev_başlat(|| { değişken k = || x + 1; ver k(); }) { tamam(g) => { ver görev_birleştir(g); } hata(m) => { ver 1; } }
+}
+işlev t7() -> tam32 {
+    değişken x: tam32 = 41;
+    eşleş görev_başlat(|| { değişken k = || { x = x + 1; ver x; }; ver k(); }) { tamam(g) => { ver görev_birleştir(g); } hata(m) => { ver 1; } }
+}
+işlev t8() -> tam32 {
+    değişken d = [42];
+    eşleş görev_başlat(|| { değişken k = || d[0]; ver k(); }) { tamam(g) => { ver görev_birleştir(g); } hata(m) => { ver 1; } }
+}
+işlev main() -> tam32 {
+    eğer t1() != 42 { ver 1; }
+    eğer t2() != 42 { ver 2; }
+    eğer t3() != 42 { ver 3; }
+    eğer t4() != 42 { ver 4; }
+    eğer t5() != 42 { ver 5; }
+    eğer t6() != 42 { ver 6; }
+    eğer t7() != 42 { ver 7; }
+    eğer t8() != 42 { ver 8; }
+    ver 142;
+}
