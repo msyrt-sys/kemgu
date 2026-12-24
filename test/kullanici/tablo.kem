@@ -137,6 +137,7 @@ işlev csv_dosya(yol: metin) -> sonuç<CsvTablo,metin> {
     eğer bilgi==0 { ver hata("tablo bellek"); }
     eğer sis_bilgi(yol,bilgi)<0 veya sis_alan(bilgi,1)!=0 { ver hata("tablo dosya bulunamadi"); }
     değişken boy: tam64 = sis_alan(bilgi,0);
+    eğer boy==0 { ver hata("tablo dosyasi bos"); }
     eğer boy<0 veya boy>65536 { ver hata("tablo dosya siniri"); }
     değişken p: tam64 = kag_ayir(boy+1);
     eğer p==0 { ver hata("tablo bellek"); }

@@ -13578,8 +13578,30 @@ işlev kd_ayar_uygula(a: SistemAyarlari,ke: &değişken KabukEkran,im: &değişk
     }
 }
 
+// /ev üzerindeki yedeği etkin ayarlara dokunmadan aynı çözücüyle denetle.
+işlev kd_ayar_denetle(d: &değişken KabukDisk,yol: metin) -> sonuç<Dizi<metin>,metin> {
+    eğer d.uid!=0 { ver hata("EACCES"); }
+    değişken oturum: mantıksal=kd_arsiv_sonek(yol,".dat");
+    eğer değil oturum ve değil kd_arsiv_sonek(yol,".cfg") { ver hata("ayarlar denetle <sistem.cfg|oturum.dat>"); }
+    eşleş kd_mutlak(d.cwd,yol) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(y)=>{
+            eşleş kv_tum(d,y,4112) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                eğer oturum {
+                    eşleş ks_oturum_coz(b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                } değilse {
+                    eğer dizi_boyut(b)==0 { ver hata("ayar dosyasi bos"); }
+                    eşleş ayar_coz(b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                }
+            } }
+        } }
+    } }
+    ekran_cift_yaz("AYAR GECERLI");
+    ver tamam([]);
+}
+
 işlev kd_ayar_komut(d: &değişken KabukDisk,arg: metin,ke: &değişken KabukEkran,im: &değişken EkranFare,
         tr: &değişken KlavyeDurumu) -> sonuç<Dizi<metin>,metin> {
+    eğer bm_esit(kd_bas(arg,kd_bosluk(arg)),"denetle") { ver kd_ayar_denetle(d,kd_kalan(arg,kd_bosluk(arg))); }
     değişken kurulu: mantıksal=yanlış;
     güvensiz { kurulu=kv_ayar_sira>0; }
     eğer değil kurulu veya d.veri<0 { ver hata("ayarlar: kurulu sistem ve veri bolumu gerekli"); }

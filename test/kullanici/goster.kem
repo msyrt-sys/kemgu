@@ -1,3 +1,4 @@
+kullan drivers::ortak::utf8::{ utf8_metin_gecerli };
 kullan drivers::ekran::yuzey::{ Yuzey, yuzey_bagla, yuzey_glif, yuzey_yaz };
 kullan drivers::uygulama::html_metin::{ html_duz_yazi };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
@@ -189,7 +190,10 @@ işlev go_tarama(fd: tam64,p: tam64,boy: tam64,gen: tam32,yuk: tam32,ad: metin,
     eğer değil go_oku(fd,0,p,b,boy olarak tam32) { kag_satir(metin_birlestir(hata_on,"okuma")); ver 2; }
     sis_kapat(fd);
     eşleş coz(b) {
-        hata(e)=>{kag_satir(metin_birlestir(hata_on,e)); ver 2;}
+        hata(e)=>{
+            eğer metin_uzunluk(e)>=5 ve kag_esit(metin_kes(e,0,5),"JPEG ") { hata_on="HATA "; }
+            kag_satir(metin_birlestir(hata_on,e)); ver 2;
+        }
         tamam(v)=>{ver go_gorunum(GoGoruntu::Tarali(v),p,gen,yuk,v.gen,v.yuk,pencereli);}
     }
 }
@@ -211,7 +215,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken p: tam64 = kag_ayir(4096); eğer p == 0 { ver 3; }
     değişken boy: tam64=sis_konumla(fd,0,2);
     eğer metin_kipi { ver go_metin(fd,boy,p,html); }
-    eğer boy<8 { sis_metin("HATA BMP kisa"); sis_bayt_yaz(1,10); ver 2; }
+    eğer boy<8 { sis_kapat(fd); kag_satir("HATA resim basligi eksik"); ver 2; }
     değişken baslik_boyu: tam32=66;
     eğer boy<66 { baslik_boyu=boy olarak tam32; }
     değişken baslik: Dizi<dtam8> = go_dizi(baslik_boyu);
@@ -221,11 +225,14 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer png_imza(baslik) { ver go_png(fd,p,boy,gen,yuk,pencereli); }
     eğer gif_imza(baslik) { ver go_tarama(fd,p,boy,gen,yuk,"GIF",gif_coz,pencereli); }
     eğer jpeg_imza(baslik) { ver go_tarama(fd,p,boy,gen,yuk,"JPEG",jpeg_coz,pencereli); }
+    eğer dizi_al(baslik,0)!=66 veya dizi_al(baslik,1)!=77 {
+        sis_kapat(fd); kag_satir("HATA resim imzasi gecersiz"); ver 2;
+    }
     eğer pencereli { sis_kapat(fd); kag_satir("HATA pencere PNG, GIF veya JPEG bekliyor"); ver 2; }
-    eğer boy<54 { sis_metin("HATA BMP kisa"); sis_bayt_yaz(1,10); ver 2; }
+    eğer boy<54 { sis_kapat(fd); kag_satir("HATA BMP kisa"); ver 2; }
     değişken satir: tam64=kag_ayir((gen olarak tam64)*4);
     eğer satir==0 { ver 3; }
-    eşleş bmp_baslik(baslik,boy) { hata(e) => { sis_metin(metin_birlestir("HATA BMP ",e)); sis_bayt_yaz(1,10); ver 2; } tamam(b) => {
+    eşleş bmp_baslik(baslik,boy) { hata(e) => { sis_kapat(fd); sis_metin(metin_birlestir("HATA BMP ",e)); sis_bayt_yaz(1,10); ver 2; } tamam(b) => {
         değişken satir_adedi: tam32=16384/b.adim;
         eğer satir_adedi<1 { satir_adedi=1; }
         değişken veri: Dizi<dtam8> = go_dizi(satir_adedi*b.adim);
@@ -339,13 +346,16 @@ işlev go_metin_pencere(p: tam64,f: PsfFont,duz: Dizi<tam32>,html: mantıksal) -
 }
 
 işlev go_metin(fd: tam64,boy: tam64,p: tam64,html: mantıksal) -> tam64 {
+    eğer boy==0 { sis_kapat(fd); kag_satir("HATA metin dosyasi bos"); ver 2; }
     eğer boy<0 veya boy>GO_METIN_SINIRI olarak tam64 {
         sis_kapat(fd); kag_satir("Metin dosyası 64 KiB sınırını aşıyor"); ver 2;
     }
     değişken b: Dizi<dtam8> = go_dizi(boy olarak tam32);
     değişken ok: mantıksal=go_oku(fd,0,p,b,boy olarak tam32);
     sis_kapat(fd);
-    eğer değil ok veya sis_ekran_bilgi(p)<0 veya sis_alan(p,2)<GO_MASA_GEN olarak tam64
+    eğer değil ok { kag_satir("HATA metin okuma"); ver 2; }
+    eğer değil utf8_metin_gecerli(b) { kag_satir("HATA metin UTF-8 gecersiz veya NUL"); ver 2; }
+    eğer sis_ekran_bilgi(p)<0 veya sis_alan(p,2)<GO_MASA_GEN olarak tam64
         veya sis_alan(p,3)<GO_MASA_YUK olarak tam64 { ver 3; }
     eşleş psf_coz(font_tr16()) {
         hata(e) => { ver 3; }
