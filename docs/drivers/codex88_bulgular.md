@@ -35,3 +35,26 @@ AssertionError: (65.5778821605119, 1000000000, 762452192, 50)
 {"tur": 93, "ok": false, "iz": [{"sn": 2.0063, "pc": [1073742616, 1073742616], "wfe_kvm": [1972, 614], "toplam": 2159, "isler": [0, 0], "kuyruk": 1073786944, "dugumler": [[0, 1073786944], [1, 0]]}, {"sn": 4.0032, "pc": [1073742616, 1073742616], "wfe_kvm": [2527, 2492], "toplam": 2715, "isler": [0, 0], "kuyruk": 1073786944, "dugumler": [[0, 1073786944], [1, 0]]}, {"sn": 8.0053, "pc": [1073742616, 1073742616], "wfe_kvm": [6303, 3863], "toplam": 4088, "isler": [0, 0], "kuyruk": 1073787200, "dugumler": [[1, 0], [0, 1073787200]]}, {"sn": 16.0063, "pc": [1073742616, 1073742616], "wfe_kvm": [9258, 9055], "toplam": 7044, "isler": [0, 0], "kuyruk": 1073787200, "dugumler": [[1, 0], [0, 1073787200]]}, {"sn": 20.0055, "pc": [1073742616, 1073742616], "wfe_kvm": [10335, 11375], "toplam": 8122, "isler": [0, 0], "kuyruk": 1073787200, "dugumler": [[1, 0], [0, 1073787200]]}], "son": ["SMP MCS BASLA", "CPU_ON conduit=HVC ret=0x0"]}
 MCS 99/100
 ```
+
+## B · C84-001
+
+İlk yazı kurulum işareti (LBA 34). Sıradan bölüm izni bunu reddetmeye
+devam ediyor. USB veya ağ kurucusu hedefin iç disk olduğunu, bağlı
+olmadığını ve onay verildiğini doğruluyor. Yeni kurulumda uçlar dahil
+tüm sektörlerin sıfır olması gerekiyor. Var olan yarım kurulumda aynı
+kaynak kimliği ve geometriye bağlı geçerli işaret ile iki uçtaki diğer
+sektörler denetleniyor. İşaret, kesinti sonrasındaki devam yoluna ait.
+
+Kurulum planı BAR, port, kapasite ve yazılabilir aralıklarla yalnız
+yerel aygıt kopyasında taşınıyor. İlk yazı veya FLUSH başarısız olsa
+da aygıt tablosuna geri koymadan önce izin siliniyor. LBA 0 yeniden
+açıksa değişmez ihlali. Şifreli kurulumdan sonra açılışta ayrıca iki GPT
+kopyası, kurulum geometrisi, parola ve FAT kontrol ediliyor. Normal
+yazma izni o veri bölümünün fiziksel sınırlarında kalıyor.
+
+Dalga 46'nın dolu hedefte SIL onayıyla silme beklentisi, madde 7 ile
+çelişiyor. Artık onaydan sonra da dolu hedefin özeti korunuyor. Aynı
+oturumun ardından boş hedefte SIL ile gerçek kurulum ve yeniden açılış
+beklentisi var. Boşluk denetimi atlanan ayrı imajda yabancı veriye
+rağmen KUR TAMAM geldi ve kâhin düştü. İade kaldırılınca çekirdek
+KUR YETKI IADE ile durdu ve kâhin yine düştü.

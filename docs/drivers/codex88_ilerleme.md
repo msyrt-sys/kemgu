@@ -23,3 +23,14 @@ Bu nedenle seçimi yazdırıp bölüm kapılarını doğrudan çağırdım.
   `1061d786dba110c36114110a790d01a289a338a9a3e16fafc29aaf8c67271c13`.
   İki bağlama da sürüyor. 71 sn ikinci derleme tasarrufa dahil değil.
   Yalnız aynı imajın ağ, kabuk ve masaüstü koşuları tekleniyor.
+
+## B · Kurulum
+
+Seçici 666cdc5e tabanında blok, HDA, log, PCI16, UEFI PC, kabul provası
+ve kısa dayanım önerdi. Paralel koşum ekine göre kendi kapılarımı
+`make -j1 -f Makefile -f tests/drivers/Makefile.drivers` ile koştum.
+x86 TCG'de dalga41-kur, dalga41-kur-saglamlik, dalga41-ag-kur,
+dalga41-yayinci-esp, dalga44-cift-disk, dalga46-kur-onay ve dalga54-m2
+geçti. İlk şifreli yeniden açılışta /ev salt okunurdu. GPT ve FAT
+doğrulamasından sonra veri bölümüne izin verince dalga41-sifreli-kur
+127 sn içinde geçti. İki ayrı sabotaj da rc=1 verdi.
