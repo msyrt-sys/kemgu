@@ -5806,7 +5806,7 @@
   ve `satıriçi_asm` operandlarındaki kullanımlar atlanıyordu → yeniden adlandırma onları eski adla bırakıyordu. C79-002: metin
   istek kimliği null dönüyordu. Birim testleri hatalı konumu bekliyordu, düzeltildi.
   Self CLI: dizin verilince C gibi çıkış 1 (`dosya_oku` 2 GiB ve üstünü/dizini reddeder). Komut satırı farkı 29 → 27.
-- G72 (Claude hattı, H3): rastgele geçerli program üreticisi + iki derleyicinin sonuç karşılaştırması ve garanti envanteri. konu Codex'in
+- G72 (Claude hattı, H3): program üreticisi YAPILDI (D-1023, `tools/derleme/uretken.py`, kapı `calistir_uretken`); garanti envanteri AÇIK. konu Codex'in
   içerik süzgecine iki kez takıldı; görev metni `git show 772cb332:otomasyon/chatgpt/CODEX_GOREV_81.md`.
 - 2026-12-23 #516 birleşti (D-998…D-1011 + dalga 77/79/80/81). Tam takım sakin makinede 22 dk, 0 işlev kırmızısı; aynı commit
   sabah dolu makinede (takas %100) 97 kırmızı vermişti → yük altındaki toplu zaman aşımı önce `free`/`/proc/pressure/memory` ile
@@ -5917,3 +5917,19 @@
 - D-1022 kanıt: 2946 kaynakta denetleyici çıktısı birebir; IR 46 dosyada değişti, bozulan yok, 3'ü bozuktu düzeldi. Bozma 17982: listede
   olmayan sapma yok (7055/8517 artık doğru gerekçeyle, T020). 169 programlık `T` × şekil matrisi tam. 17 sabotajın 17'si yakalandı
   (`mono_arg` önce yakalanmadı → kapanış dönüşlü alıcı korpusa eklendi; `[k()]` sessiz yanlışı o aramada bulundu). G86 AÇILDI.
+- 2026-12-24 D-1023 (G72, H3): ÜRETKEN SINAMA. `tools/derleme/uretken.py` rastgele GEÇERLİ program üretir ve beklenen değeri kendisi bilir
+  (ikinci derleyici gerekmez); `--red` kipinde programa tipi bilerek yanlış tek kullanım ekler, kabul edilirse kırmızı. Kusurlu programı
+  `tools/derleme/kucult.py` küçültür. Kapı `calistir_uretken`: 600 geçerli + 6000 yanlış, ~20 sn (Windows 40 + 400). Son ölçüm: 20.000
+  yanlışın hepsi ret, 5.000 geçerlinin hepsi doğru, 1.500'ü ASan ile temiz.
+- D-1023 bulguları, SESSİZ YANLIŞ ÇALIŞMA (C doğruydu, main yanlıştı): (a) aynı adlı yerel kapanış varken `k.f()` ve `m::f()` alanı/modül
+  işlevini değil YERELİ çağırıyordu; (b) `b: Dizi<tam8> = a` ya da `dizi_ekle(u, K { d: b })` sonrası annotasyonsuz `[1000]` 1 baytlık
+  gözeye yazılıyordu (eleman bağlamı sızıyordu); (c) yerleşik adı taşıyan kapanış alanı (`k.dondur(1)`) geçersiz IR.
+- D-1023 bulguları, SESSİZ KABUL (C reddediyordu): ilk 5.000 yanlış programın 288'i, literaller eklenince 10.000'in 345'i geçiyordu. Türler:
+  `f::<S>(x)` argümanı, annotasyonsuz `[1, kutu]`, `dizi_ekle`/`dizi_yaz`, `Dizi<Dizi<S>> = [s, r]`, `hiç`in seçimlik olmayan yere girmesi,
+  `Kutu<Dizi<tam64>> = kutula([5])`. Kök: dizgi tipinde "?" görünce susmak. Artık `lit_uyumsuz` literalin içine iner, `tam_dogal` generic
+  çağrıdaki literalin doğal tipini kurar.
+- D-1023 bilerek C'den GENİŞ: `f([])`, `f(değer([]))`, `f(Kutu { v: [] })`, `kimlik::<Dizi<tam64>>([])` ve kapanış gövdesindeki `[..]`/yapı/yapıcı
+  literali bağlamı parametreden ya da bildirilen dönüşten alır (C'nin T014/T013'ü argümanı iki kez denetlemesinin yan etkisiydi). Kapanış
+  gövdesindeki yalın sayı kuralı değişmedi (`|| 1`, `işlev() -> tam8`: T001).
+- D-1023 kanıt: 3393 kaynakta bilinçli `tc27_01` dışında tanı farkı yok; `tc127_01`de eksik bir T001 eklendi (`Dizi<metin>`e opak `Z`). Bozma 17982:
+  sapma yok. 33 sabotajın hepsi yakalandı (ayırt edilemeyen 2 kol silindi). Derleme maliyeti %2.

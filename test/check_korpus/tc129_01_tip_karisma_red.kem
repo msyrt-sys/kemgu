@@ -1,6 +1,8 @@
 // [D-1023] Kullanıcı tipli dizilerin elemanları: dizgide ikisi de "?" olduğu için S ve R dizileri SESSİZCE karışıyordu.
 yapı S { a: tam32; }
 yapı R { b: metin; }
+yapı Kutu { v: tam32; }
+işlev kimlik<T>(x: T) -> T { ver x; }
 
 işlev main() -> tam32 {
     değişken s: Dizi<S> = [S { a: 1 }];
@@ -10,5 +12,43 @@ işlev main() -> tam32 {
     değişken c = [[S { a: 1 }], [R { b: "x" }]];            // T013
     değişken d: Dizi<Dizi<S>> = [];
     dizi_ekle(d, r);                                        // T001
+    değişken e: Dizi<Dizi<S>> = [s, r, s];                  // T013
+    değişken k = Kutu { v: 1 };
+    değişken g: Dizi<tam64> = [1];
+    dizi_ekle(g, k);                                        // T001: eleman tipi biliniyor, değerin tipi yapı
+    dizi_yaz(g, 0, k);                                      // T001
+    değişken h = [1, k];                                    // T013
+    değişken i = kimlik::<S>(k);                            // T001: açık argüman yapı
+    değişken j = kimlik::<tam64>(k);                        // T001
+    değişken l: Dizi<seçimlik<S>> = [değer(S { a: 1 }), değer(R { b: "x" })];   // T013
     ver 42;
+}
+// [D-1023] Literal beklenen tipin İÇİNE kadar denetlenir; generic çağrıda doğal tipini alır (`kutula(5)` Kutu<tam32>).
+yapı G<T> { v: T; }
+işlev kutula<T>(x: T) -> G<T> { ver G { v: x }; }
+işlev uc<T>(x: T, y: T) -> T { ver x; }
+işlev yf(f: işlev() -> Dizi<seçimlik<tam16>>) -> tam32 { ver 0; }
+işlev literaller() -> tam32 {
+    değişken d: Dizi<Dizi<S>> = [];
+    dizi_ekle(d, [R { b: "x" }]);                           // T013
+    dizi_yaz(d, 0, [değer(1)]);                             // T013
+    değişken a: metin = hiç;                                // T001
+    değişken b: G<S> = G { v: hiç };                        // T001
+    değişken c: G<Dizi<tam64>> = kutula([5]);               // T001
+    değişken e: G<metin> = kutula(G { v: hiç }).v;          // T001
+    değişken f: seçimlik<Dizi<S>> = değer([1]);             // T001
+    değişken g: işlev() -> seçimlik<S> = || değer(1);       // T001
+    değişken h = yf(|| [1]);                                // T001
+    değişken y: G<tam64> = G { v: 1 };
+    değişken i = [y, G { v: "a" }];                         // T013
+    değişken j = uc(G { v: "a" }, y);                       // T001
+    değişken t: tam64 = 1;
+    değişken l = [t, y];                                    // T013
+    değişken m = [hata("x"), tamam(5)];
+    değişken n: Dizi<sonuç<S, metin>> = kimlik([hata("x"), tamam(5)]);   // T001
+    değişken o: Dizi<Dizi<sonuç<mantıksal, metin>>> = [];
+    dizi_ekle(o, ["a"]);                                    // T013
+    değişken q: Dizi<Dizi<tam16>> = [];
+    dizi_ekle(q, [tamam(6)]);                               // T001
+    ver 0;
 }

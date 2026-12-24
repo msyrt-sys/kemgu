@@ -7,6 +7,9 @@ işlev ilk(x: Dizi<tam32>, a: Dizi<tam8>) -> Dizi<tam8> {
     ver a;
 }
 
+işlev son<T>(x: Dizi<T>, i: tam32) -> T { ver x[i]; }
+işlev bir_mi(x: tam32) -> Dizi<tam8> { eğer x == 2000 { ver [1]; } ver []; }
+
 işlev main() -> tam32 {
     değişken a: Dizi<tam8> = [1];
     değişken b: Dizi<tam8> = a;
@@ -27,5 +30,14 @@ işlev main() -> tam32 {
     değişken p = [n];
     değişken r = p[0];
     eğer r[0] != 8589934599 { ver 4; }
+    değişken s: Dizi<tam8> = bir_mi(son([1000, 2000], 1));
+    eğer dizi_boyut(s) != 1 { ver 5; }
+    değişken u: Dizi<tam8> = bir_mi([1000, 2000][1]);
+    eğer dizi_boyut(u) != 1 { ver 6; }
+    değişken v: Dizi<K> = [];
+    dizi_ekle(v, K { d: b });
+    değişken y = [2000];
+    değişken z: tam32 = y[0];
+    eğer z != 2000 { ver 7; }
     ver 42;
 }

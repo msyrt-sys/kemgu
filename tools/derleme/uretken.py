@@ -189,8 +189,22 @@ class Uret:
         """Kapanış gövdesindeki yalın sayı bildirilen dönüşten bağlam almaz (T001)."""
         return f'kimlik::<{tip_yaz(t)}>({x})' if t in TAM or t in ('kesirli32', 'kesirli64') else x
 
+    def olabilir(self, t, v, h):
+        """`t` tipli `v`nin literali `h` beklenen yerde de geçerli olabilir mi? (sayı ve boş dizi bağlama uyar)"""
+        if isinstance(t, str) or isinstance(h, str):
+            return t == h or not {t, h} & {'metin', 'mantıksal'} and isinstance(t, str) and isinstance(h, str)
+        if t[0] != h[0] or t[0] == 'yapı':
+            return t == h
+        if t[0] == 'Dizi':
+            return all(self.olabilir(t[1], x, h[1]) for x in v)
+        if t[0] == 'seçimlik':
+            return v is None or self.olabilir(t[1], v[0], h[1])
+        if t[0] == 'sonuç':
+            return v[0] == 'hata' or self.olabilir(t[1], v[1], h[1])
+        return all(self.olabilir(x, v[a], y) for (a, x), (_, y) in zip(self.alanlar(t), self.alanlar(h)))
+
     def yanlis(self):
-        """Tipi `t` olan `x`i `h` beklenen bir yere koyar."""
+        """Tipi `t` olan değişkeni ya da literali `h` beklenen bir yere koyar."""
         r = self.r
         t = self.tip()
         h = self.tip()
@@ -202,7 +216,10 @@ class Uret:
             if r.random() < 0.3:
                 t, h = ('Dizi', t), ('Dizi', h)
         T, H, x, y, n = tip_yaz(t), tip_yaz(h), 'yx', 'yy', r.randrange(22)
-        self.yaz(f'değişken {x}: {T} = {self.lit(t, self.deger(t))};')
+        v = self.deger(t)
+        self.yaz(f'değişken {x}: {T} = {self.lit(t, v)};')
+        if n != 16 and r.random() < 0.5 and not self.olabilir(t, v, h):
+            x = self.lit(t, v)
         self.yaz(f'değişken {y}: {H} = {self.lit(h, self.deger(h))};')
         if n in (2, 3, 4, 5, 6, 16):
             self.ust.append({2: f'işlev yf(p: {H}) -> tam32 {{ ver 0; }}', 3: f'işlev yf(p: {T}) -> {H} {{ ver p; }}',

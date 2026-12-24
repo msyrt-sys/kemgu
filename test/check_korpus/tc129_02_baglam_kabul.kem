@@ -19,3 +19,12 @@ işlev main() -> tam32 {
     h = değer([]);
     ver 42;
 }
+işlev kutula<T>(x: T) -> Kutu<T> { ver Kutu { v: x }; }
+işlev sonuclar(n: tam32, d: Dizi<sonuç<tam64, metin>>) -> tam32 { ver dizi_boyut(d); }
+işlev dogal() -> tam32 {
+    değişken a: Kutu<Dizi<tam32>> = kutula([5]);
+    değişken b: Dizi<tam64> = kimlik([8589934592]);
+    değişken c: seçimlik<tam64> = kimlik(hiç);
+    değişken d: Dizi<sonuç<tam32, metin>> = kimlik([hata("x"), tamam(5)]);
+    ver sonuclar(1, [tamam(8589934592), hata("x"), tamam(0)]);
+}
