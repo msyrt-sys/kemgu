@@ -1,4 +1,5 @@
 """Genel imzaları KEMGU kaynağından, test bağlarını çağrı yerlerinden çıkar."""
+
 import argparse
 import re
 from pathlib import Path
@@ -21,7 +22,7 @@ def imzalar(kod):
         son = kod.index("{", m.end())
         if tur != "işlev":
             son = kod.index("}", son) + 1
-        yield tur, ad, " ".join(kod[m.start():son].split())
+        yield tur, ad, " ".join(kod[m.start() : son].split())
 
 
 def testler(modul):
@@ -29,8 +30,9 @@ def testler(modul):
     # üzerinden ulaşılır. Diğer modüllerde adaş testler birbirini örtemez.
     ad = "kripto" if "kripto/" in modul else Path(modul).stem
     yollar = [Path(f"tests/stdlib/ek/{ad}.kem")]
-    yollar.extend(sorted(Path("test/stdlib").glob(
-        "test_kripto*.kem" if ad == "kripto" else f"test_{ad}.kem")))
+    yollar.extend(
+        sorted(Path("test/stdlib").glob("test_kripto*.kem" if ad == "kripto" else f"test_{ad}.kem"))
+    )
     return [(p, temizle(oku(p))) for p in yollar if p.exists()]
 
 
@@ -57,16 +59,22 @@ def uret():
         if anahtar in bilgi or not all((anlam, hata, maliyet)):
             raise ValueError(anahtar)
         bilgi[anahtar] = anlam, hata, maliyet
-    satirlar = ["# Standart kütüphane sözleşmeleri", "",
+    satirlar = [
+        "# Standart kütüphane sözleşmeleri",
+        "",
         "Üretim komutu `python3 tools/belge/stdlib.py --yaz`. İmzalar kaynaktan gelir. "
-        "Anlam, önkoşul ve maliyet girdileri `tools/belge/sozlesme.tsv` içindedir.", "",
+        "Anlam, önkoşul ve maliyet girdileri `tools/belge/sozlesme.tsv` içindedir.",
+        "",
         "n girdi veya çıktı boyu, m ikinci boyut, k tekrar sayısıdır. Süreler sabit sözcük genişliğinde, "
-        "geri çağrı ve işletim sistemi bekleme süresi hariç üst sınırlardır. Ekleme maliyeti amortidir. "
+        "geri çağrı ve işletim sistemi bekleme süresi hariç üst sınırlardır. Ekleme maliyeti amortidir. metin_bayt(s, i) ilk i + 1 baytı tarayabilir. "
         "Genel kurallar her satırda geçerlidir. Taşma sarar, sıfıra tamsayı bölme, geçersiz kaydırma "
-        "ve sınır dışı indis panik üretir. Dizi karşılaştırmaları öğenin kendi işleçlerini kullanır.", "",
+        "ve sınır dışı indis panik üretir. Dizi karşılaştırmaları öğenin kendi işleçlerini kullanır.",
+        "",
         "Test bağlantısı doğrudan çağrıyı veya tipi kullanan sınamayı gösterir. "
         "`test/stdlib` içinde yalnız tip denetimi yapılan örnekler de vardır. "
-        "`ek` programları ayrıca çalıştırılır. Çekirdek çağrıları sifre sarmalayıcısından geçebilir.", ""]
+        "`ek` programları ayrıca çalıştırılır. Çekirdek çağrıları sifre sarmalayıcısından geçebilir.",
+        "",
+    ]
     adet = 0
     for p in sorted(Path("stdlib").rglob("*.kem")):
         kod = temizle(oku(p))
@@ -74,18 +82,20 @@ def uret():
         if not GENEL.search(kod):
             satirlar.extend(["Dışa açık bildirim yok.", ""])
             continue
-        satirlar.extend(["İmza | Anlam | Hata veya önkoşul | Süre | Test",
-                         "---|---|---|---|---"])
+        satirlar.extend(["İmza | Anlam | Hata veya önkoşul | Süre | Test", "---|---|---|---|---"])
+        adaylar = testler(str(p))
         for tur, ad, imza in imzalar(kod):
             anahtar = f"{p.stem}.{ad}"
-            for t, test in testler(str(p)):
+            for t, test in adaylar:
                 bag = kanit(tur, ad, kod, test)
                 if bag:
                     break
             else:
                 raise ValueError(f"Testsiz {p} {ad}")
             anlam, hata, maliyet = bilgi.pop(anahtar)
-            satirlar.append(f"`{imza}` | {anlam} | {hata} | {maliyet} | [{t.stem}](../../{t}) ({bag})")
+            satirlar.append(
+                f"`{imza}` | {anlam} | {hata} | {maliyet} | [{t.stem}](../../{t}) ({bag})"
+            )
             adet += 1
         satirlar.append("")
     if bilgi or not adet:

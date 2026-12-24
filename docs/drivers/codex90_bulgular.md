@@ -17,7 +17,10 @@
 
 - JSON'da `-9223372036854775808` ve taşan `9223372036854775808` için çıktı tek eksi işaretiydi. `01` kabul ediliyor, `1e999` metne `inf` olarak çıkıyordu. Kontrol karakterleri kaçmadan yazılıyor ve yalnız devam baytı da kabul ediliyordu. `tests/stdlib/uc.py` bu yolları, 128/129 kap sınırını ve 10.000 iç içe dizinin reddini sınar. Yazıcıya doğrudan sonlu olmayan değer verilirse boş metinle hata bildirir.
 - İki ortanca toplanırken ya da fark alınırken tam32 sınırı aşılabiliyordu. Artık ara işlem tam64. Karekök başlangıcında ve deneme böleninde taşabilen ifadeler bölmeyle hesaplanıyor.
-- Öbekte her aşağı eleme boyu baştan sayıyordu. Boyut sorularını yerleşik dizi boyuna yönlendirmek arama ve sıralı ekleme konumunun gizli taramasını da kaldırdı. Adım kapısı dokuz işlemi ölçer. Bütün imzalar için asimptotik kanıt sunmaz.
+- Öbekte her aşağı eleme boyu baştan sayıyordu. Boyut sorularını yerleşik dizi boyuna yönlendirmek arama ve sıralı ekleme konumunun gizli taramasını da kaldırdı. Adım kapısı 21 işlemi ölçer. Bütün imzalar için asimptotik kanıt sunmaz.
+
+- `bol("a,b", ',')` bir parça dönüyordu. Karakterin `tam32` dönüşümü ve `kod_metin` ile `bol_metin` üzerinden iki parça dönüyor. Çok baytlı ayraçları doğrudan `bol_metin` ile vermek gerekir (DT-SOZ-003).
+- `tekrarla` her eklemede öneki yeniden kopyalıyordu. Blok boyunu ikiye katlayarak toplam kopyayı çıktı boyuyla sınırladım. `metin_bayt` her çağrıda öneki tarayabildiği için bayt döngülerini sözleşmede karesel olarak işaretledim.
 
 ## C90-001 · Ayrılmış ad sonrası zincirleme tanılar
 

@@ -35,3 +35,7 @@ Karekök ve asallık düzeltmesinden sonra üç ilgili modülün kâhini, 31 JSO
 ## Ek havuz · Karşılaştırma
 
 `make -j2 -f Makefile -f tests/drivers/mk/90-stdlib.mk karsilastir90` ile altı dilde programlar çalıştırıldı. Java 1, C 0, Go 7, C++ 1, Rust 9 iki tarafta aynı. Python'da 2147483648, KEMGU `tam32` ile -2147483648 ölçüldü. Eski genellemeler ve geçersiz durum tablosu düzeltildi. Go ve Rust araçlarını yalnız bu ağacın build dizinine çıkardım.
+
+## B · Kapanış kontrolü
+
+Eski `bol` ile yeni boş parça testinin çıkışı 4, düzeltmeyle 0. Metin ve tablo kâhinleri 2.004'er girdide iki kipte tekrar geçti. Boyut karşılaştırmasını 21 işleme genişlettim. Tekrar sayısı 128'den 512'ye çıkınca `tekrarla` için 52 → 64 dal/dönüş ölçüldü. Karesel kontrol `benzersiz` 25.283 → 396.035. `omur` deneyinde KEMGU IR'ına da ASan ekledim ve aynı tepe değerlerini aldım.
