@@ -5871,3 +5871,4 @@ include tests/drivers/mk/81-dil.mk
 include tests/drivers/mk/82-altin.mk
 include tests/drivers/mk/84-birim.mk
 include tests/drivers/mk/84-takim.mk
+include tests/drivers/mk/86-dalga86.mk
