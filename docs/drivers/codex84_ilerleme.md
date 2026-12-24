@@ -383,3 +383,63 @@ Bu nedenle kaldırılan tek bir PXE turundan ihtiyatlı bir bütçe belirledim.
 - Mevcut kapılarda ek iş de var. İki yeni rapor testi 0,14 + 0,09 =
   0,23 CPU sn, H6'nın tüm kısa kapısı derleme dahil 26,00 + 1,96 =
   27,96 CPU sn (46,92 sn duvar). Bunlar yeni birer kök kapı değildir.
+- Daha katı bir kontrol için değişen kâhinlerin tamamını da bütçeye
+  yazdım. H6 27,96, ARM zaman kapısı 34,24 (ortak çekirdekler hazır,
+  `make -o calistir_kem_os_arm -o build/kernel.elf calistir_arm_zaman_orani`),
+  koşucu bütçesi 4,25 (rapor testleri dahil), kayıt 0,23 ve üretilenler
+  5,06 CPU sn. Toplam **71,74 < 88,12 CPU sn**. Bu, bu beş kapının
+  maliyeti. İki tam takım arasındaki süre farkı ölçülmedi. Köprüde
+  ana daldaki aynı 319 test var.
+
+## Son tam takım
+
+`build/d84/Etam.log` kaydındaki son tam takımı Claude durdurdu.
+Yedi farklı hata var. İç hedeflerin ve şemsiyelerin üst make hatalarını
+ikinci kez saymadım. `Terminated` satırları yarıda kesilen deneylere ait.
+Bu devamda tam takım ve `test_secili` çağrılmadı. Entegrasyon Claude'da.
+
+### Tekil doğrulama ve kök nedenler
+
+ARM64 konakta her kapıyı tek hedefli make ile çalıştırdım. Makinede
+başka işler vardı. Süreler önkoşullar dahil duvar saniyesi.
+
+- **`calistir_altin_sonuc`** 113,74 sn, rc 2. Bayat tablo, C84-003.
+  #535 sonrası 2.709 satırın yalnız 2671. satırındaki kabuk kaynak
+  karması farklı. Çıkış kodu ve kip aynı. `test/altin` değiştirilmedi.
+- **`dalga65-seri`** 52,87 sn, rc 0. Etam'da CRLF dönüşümü sonrası
+  65.537 bayt yerine 65.458 geldi. Eski seri günlükte 29.576 konumundan
+  itibaren 79 bayt eksik, öncesi ve sonrası aynı. QEMU'nun Unix soketini
+  okumak için konak işi sıra beklerken seri akış kayıplı olabiliyordu.
+  UART girişi borudan, çıkışı artık doğrudan dosyaya. Aynı 65.536 bayt
+  girdi, CRLF, denetim tuşları ve FAT eşitliği korundu.
+- **`dalga43-gop`** önce 80,19 sn, sonra 60,77 sn, rc 0. Etam'da
+  duvar saati 19 saniyeye geldiğinde ekran hâlâ 1920×1080 idi.
+  Geri dönüş 1.500 konuk tikine bağlı. Önizlemede sürekli 6 MiB
+  kopyalamak yerine 80 ms aralıklarla çözünürlük ve konuk tiki birlikte
+  okunuyor. İlk dönüş 1.530 tik. Erken veya geç dönüşü yakalayan
+  1.490–1.700 tik aralığı değişmedi. İki yük işçisiyle aynı çekirdekte
+  19,067 sn ve 1.519 tikte hâlâ 1920×1080 gözlendi. 19,490 sn ve
+  1.551 tikte 1280×800 geri geldi. Beş kip ve kalıcılık geçti.
+- **`calistir_arm_zaman_orani`** önce 80,54 sn, KVM 99,52 Hz. Etam'da
+  50 kesme 1,33979 sn (37,32 Hz). KVM'de vCPU sıra beklerken CNTVCT
+  ilerliyor, TVAL ise ancak kesme işlendiğinde yeniden kuruluyor.
+  Konuktaki uzun yoklama aralığının vade aşımını Linux schedstat
+  kuyruk süresiyle sınırladım. TCG'de düzeltme yok. Son koşum 144,64 sn,
+  rc 0. KVM 98,55 → 99,97 Hz, TCG 99,87 ve 99,88 Hz. Aynı çekirdekte
+  iki ve beş yük işçisiyle 10/10 ve 10/10. Ham 63,47 Hz örneği 100 Hz.
+  Tek kanıtlı iki 50 Hz mutasyonu reddedildi. 75–125 Hz ve bağımsız
+  50 QMP kesmesi denetimleri duruyor.
+- **`dalga56-oz`** Etam'da ikinci kaynakta 157,5 vCPU sn boyunca seri
+  çıktı yoktu. İlk tekil deney 670,56 sn, rc 2. Konuk heap'i 5.163.520
+  baytta durduğu halde hesap sürüyordu. Bu yüzden heap izlemeyi
+  kaldırdım. İlk gerçek kaynak 32,71 yerine 60,41 vCPU sn sürdü.
+  Son koşumda 1,847 hız katsayısıyla ikinci kaynak 208,91 → 113,12
+  vCPU sn. Aynı 1,5 sn/KiB ve sabit duvar tavanı, tahsis reddi, küçük
+  işlevin 42 dönüşü, 64 KiB ve 131.073 bayt denetimleriyle 353,31 sn,
+  rc 0. Girdiler tekrarlanmadı.
+- **`dalga39-psk-qemu`** önce 94,10 sn, sonra 157,60 sn, rc 0.
+  ARM KVM'de TLS öncesinde TX tamamlanması gecikiyordu. Tanı imajı,
+  paket izi ve 30 + 30 açılış [C84-004 bulgusunda](codex84_bulgular.md).
+  KVM PSK deneyinde ağ ve vCPU iş parçacıkları aynı konak çekirdeğini
+  paylaşır. Bilet kaydını kaldıran `--psk-sabotaj` deneyi beklenen
+  `[False, True]` yerine `[False, False]` ile reddedildi.
