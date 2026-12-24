@@ -20,4 +20,8 @@ işlev c1() { değişken s = S::Y; s = S::V("abc"); }                        // 
 işlev c2() { değişken s = S::V("ab"); s = S::V(5); }                      // M004
 işlev d1() { değişken g = [dizi_olustur(0)]; dizi_ekle(g[0], "a"); }     // T001: annotasyonsuz `dizi_olustur` Dizi<tam32>
 işlev d2() { değişken g = K { v: dizi_olustur(0) }; dizi_ekle(g.v, "a"); }  // T001
+işlev uret(f: işlev() -> Dizi<metin>) -> tam32 { ver dizi_boyut(f()); }
+işlev d3() { değişken f = || dizi_olustur(0); değişken d = f(); dizi_ekle(d, "a"); }   // T001: bağlanmış kapanış Dizi<tam32> döndürür
+işlev d4() -> tam32 { ver uret(|| dizi_olustur(0)); }                       // geçerli: bağlam parametreden
+işlev d5() -> tam32 { değişken f = || dizi_olustur(0); ver uret(f); }       // T001
 işlev main() -> tam32 { ver 0; }

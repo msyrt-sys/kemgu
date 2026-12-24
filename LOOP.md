@@ -1046,8 +1046,6 @@
 - [ ] **G95 [M] (D-1030, H2)** [literal çıkarsaması KAPANDI D-1037; kalan yan bulgular] `kendin.tut(3)` (parametre `T`) sessiz; literal, T başka
       argümandan `dtam8`/`kesirli32` iken T001 (`gk(b, 250)`), T önce literalden bağlanınca T001 (`ters(-1, k)`): gereksiz red;
       iç içe desende bağlama (`değer(Q::V(z))`) T002 (gereksiz red); `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007.
-- [ ] **G103 [S] (D-1037, H2, SESSİZ YANLIŞ)** kapanıştan dönen `dizi_olustur`: `f = || dizi_olustur(0); d = f(); dizi_ekle(d, "a")` kabul ediliyor
-      (`d` Dizi<tam32>). `islev_imza_deger` bağlanmış kapanışın dönüşünü `?` veriyor; `dogal_bag` oraya da taşınmalı.
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
@@ -6066,6 +6064,7 @@
   çıkarılamayan parametre T014. `calistir_anotasyon` açık listesi 21 → 6 → 0; kâhin vektör kusurunu da buldu (`vektor_doldur(2.0)`
   annotasyonsuz `<4 x i32>` kuruluyordu). Aynı işte kapananlar: generic alandaki kapanışın çağrısı (`z.v(41)`, annotasyonla da bozuktu),
   `T = &U` çeşit yükü, `s = S::Y; s = S::V("a")` (M004), `g<T>` içinde `S::Y` (çeşidin `T`si işlevinkiyle karışıyordu), generic işlevin
-  varsayılan gövdesindeki ve `g(8589934592)` örneğindeki tiplerin keşfi, `[dizi_olustur(0)]` (denetleyicide sessizdi).
+  varsayılan gövdesindeki ve `g(8589934592)` örneğindeki tiplerin keşfi, `[dizi_olustur(0)]` ve
+  bağlanmış kapanıştan dönen `dizi_olustur` (denetleyicide sessizdi).
   Yeni tanı T048: tip argümanı sayısı (`k: K`, `K<a, b>`, `N<tam32>`, `uygula K {`); C de kabul edip geçersiz IR veriyordu.
   Ders: "bilinen açık" listesindeki kısıt yorumu (`üretici T = &U taşımaz`) üretici değişince bayatlar; listeyi her işte yeniden ölç.

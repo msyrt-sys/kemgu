@@ -33,6 +33,8 @@ işlev t18() -> tam32 { değişken s = S::Y; s = S::V(1); eşleş s { S::V(x) =>
 işlev t19() -> tam32 { değişken k: tam64 = 5; değişken s = S::V(k); s = S::V(1); eşleş s { S::V(x) => { ver x olarak tam32; } S::Y => {} } ver 0; }
 işlev t20() -> tam32 { değişken a: tam8 = 1; değişken s = S::V(&a); eşleş s { S::V(x) => { değişken b: tam8 = *x; ver b olarak tam32; } S::Y => {} } ver 0; }
 işlev t21() -> tam32 { değişken g = [dizi_olustur(0)]; dizi_ekle(g[0], 1); değişken z = K { v: dizi_olustur(0) }; dizi_ekle(z.v, 1); ver g[0][0] * z.v[0]; }
+işlev t22() -> tam32 { eğer vektor_eleman(vektor_doldur(2.5), 1) == 2.5 { ver 1; } ver 0; }
+işlev t23() -> tam32 { değişken f = || dizi_olustur(0); değişken d = f(); dizi_ekle(d, 1); ver d[0]; }
 işlev g0<T>(x: T) -> tam32 { değişken s = S::Y; s = S::V(1); eşleş s { S::V(y) => { ver y; } S::Y => {} } ver 0; }
 işlev g1<T>(x: T) -> tam32 { değişken s = K { v: değer(x) }; eşleş s.v { değer(y) => { ver 1; } hiç => {} } ver 0; }
 işlev g2<T>(x: T) -> tam32 { değişken s = K { v: K { v: x } }; değişken t = [K { v: 1 }]; ver t[0].v; }
@@ -65,5 +67,7 @@ işlev main() -> tam32 {
     eğer g1(8589934592) != 1 { ver 26; }
     eğer g2(8589934592) != 1 { ver 27; }
     eğer t21() != 1 { ver 40; }
+    eğer t22() != 1 { ver 41; }
+    eğer t23() != 1 { ver 43; }
     ver 42;
 }

@@ -18684,6 +18684,20 @@ işlev fn_kullanici_idx(p: &değişken Ayr, ad: metin) -> tam32 {
 // İşlev tipli DEĞERİN imzası: LAMBDA · işlev tipli YEREL (annotasyon düğümünden;
 // yerel, aynı adlı işlevi GÖLGELER) · üst düzey kullanıcı işlevinin ADI. Başka her
 // şey (çağrı sonucu, alan, dizi elemanı, annotasyonsuz yerel) → boş = bilinmiyor.
+// [D-1037] G103: BAĞLANMIŞ kapanışın döndürdüğü `dizi_olustur(n)` Dizi<tam32>dir (bağlamı artık olamaz): `f = || dizi_olustur(0);
+// d = f(); dizi_ekle(d, "a")` sessizdi. Kapanışın kendisi (argüman, bildirilen tip) bağlamını beklenen tipten alır: "?".
+işlev bagli_kapanis_dizi(p: &değişken Ayr, lam: tam32) -> metin {
+    değişken g: tam32 = son_cocuk(p, lam);
+    eğer g < 0 { ver "?"; }
+    eğer dizi_al(p.a_tk, g) == TK_BLOK {
+        değişken v: tam32 = lam_ilk_ver(p, g);
+        eğer v < 0 { ver "?"; }
+        eğer dizi_al(p.a_cs, v) == 0 { ver "?"; }
+        g = dizi_al(p.cocuk, dizi_al(p.a_cb, v));
+    }
+    eğer cagri_adi_mi(p, g, "dizi_olustur") { ver "Dizi<tam32>"; }
+    ver "?";
+}
 işlev islev_imza_deger(p: &değişken Ayr, v: tam32) -> Dizi<metin> {
     değişken r: Dizi<metin> = [];
     eğer v < 0 { ver r; }
@@ -18709,7 +18723,11 @@ işlev islev_imza_deger(p: &değişken Ayr, v: tam32) -> Dizi<metin> {
         // tablosundan (aynı adlı yerel olabilir → özyineleme yok: yerel ise bilinmiyor).
         değişken lam: tam32 = bag_lam(p, isim);
         eğer lam < 0 { ver r; }
-        eğer (dizi_al(p.a_tk, lam) == TK_LAMBDA) { ver islev_imza_deger(p, lam); }
+        eğer (dizi_al(p.a_tk, lam) == TK_LAMBDA) {
+            r = islev_imza_deger(p, lam);
+            eğer dizi_boyut(r) > 0 { eğer metin_esit(dizi_al(r, 0), "?") { dizi_yaz(r, 0, bagli_kapanis_dizi(p, lam)); } }
+            ver r;
+        }
         değişken fad: metin = dizi_al(p.a_deg, lam);
         eğer yerel_var_mi(p, fad) { ver r; }
         ver islev_imza_deger(p, lam);
