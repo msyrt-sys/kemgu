@@ -1024,7 +1024,8 @@
 - [ ] G90 [S] (D-1024 kosusu) `calistir_arm_smp` yuklu konakta (yuk ~40, kvm/8) bir kez `ARM SMP TIK HATA` ile kirmizi: `kas_tik_ornekle` her
       CPU'dan 2 sn'de 25 tik ister. Ayni imajla 3/3 yesil. Bant disi hiz gibi `OlcumDisi` sayilip yeniden olculmeli (D-895 sinifi).
       Ayni sinif (D-1027 kosusu, yuk ~60): `calistir_arm_smp_ipi` (`SGI tamamlanmadi`), `calistir_bm_x86_disk` (74. yazmada kesilecekti, sayac
-      90'da okundu) ve `calistir_bm_x86_ag_pc` (indir -5); ucu de tek basina yesil.
+      90'da okundu) ve `calistir_bm_x86_ag_pc` (indir -5); ucu de tek basina yesil. Ikinci kosu (kosucu, KVM):
+      `calistir_bm_x86_smp_surec_hesap` (`canli dilim ornegi`nden once cocuk bitti: cocugun omru sabit, ornekleme konak hizina bagli).
 - [ ] **G93 [M] (D-1027 kosusu, H0) GEREKSIZ BOLGE:** 338 islev her cagrida `kdl_bolge_olustur` acar; cogunda bolge yalniz HIC bellek
       ayirmayan yardimcilara (`kb`, `bilinen_tip_mi`, `ikili_onc`) gecirilir. "Bu islev (gecisli) bolge kullanir mi" bilgisi cikarilip
       `rho_yerel_gerek` ona baglanmali. Olcum: `op_emit`te tek basina denetimin %1,3'u. Cekirdekte 561 bolgenin 79'u HIC kullanilmiyor
@@ -1040,7 +1041,7 @@
       somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
 - [ ] **G95 [M] (D-1030, H2)** annotasyonsuz generic yapi literali (`z = K { v: 1 }`) `K<>` tipinde kalir (C'den): okuma T001 (gereksiz red),
       `z.v = "x"` SESSIZ. Tip yukten cikarsanmali (`yapi_dogal`) ve uretici ayni ornegi secmeli. Yan bulgular: `kendin.tut(3)` (parametre `T`)
-      sessiz; `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007 (kapanisin tipi sorgudan sonra kaydediliyor).
+      sessiz; ic ice desende baglama (`değer(Q::V(z))`) T002 (gereksiz red); `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007 (kapanisin tipi sorgudan sonra kaydediliyor).
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
@@ -5985,3 +5986,10 @@
   yetkiyi geri vermiyordu; `kem_os_cekirdek_ortak.kem` kanal testi başarısızlıkta görevi birleştirmiyordu. Üçü düzeltildi.
 - D-1027 kanıt: 55 sabotajın hepsi yakalanıyor (ilk koşumda 16'sı sessizdi: 15'i korpus eksiği, 1'i gereksiz kod → silindi); 3393 kaynakta 17 tanı farkı, hepsi
   incelendi; 74 kullanıcı programı kuruluyor; bozma 17982'de 11 yeni bilinçli satır (C sızıntıyı görmüyordu); üretken 4.000 yanlış + 1.500 geçerli doğru.
+- 2026-12-24 D-1028 (G88, H3): SABİT SÜRE ve DEĞİŞMEZLİK. Gizli `ve`/`veya` dallanıyordu → sağ yan saf ise dalsız birleştirilir, değilse CT001; gizli yükü
+  literalle eşleyen desen CT001 (iç içe desende de); `sabit` diziye `dizi_ekle/yaz/kapasite` ve `güvensiz`de `&T` üzerinden `*p = ..` T022.
+- 2026-12-24 D-1029 (G91, H3): GENERIC GÖZLEM. Gövde `T` opakken bir kez denetlendiği için `esit(s, s)` gizli değeri sessizce karşılaştırıyordu. Derleyici
+  her tip parametresinin gözlenip gözlenmediğini (geçişli; modül, metot, turbofish, çeşit) çıkarır; gözlenen parametreye gizli tip CT003.
+- 2026-12-24 D-1030 (G94, H2): OPAK `T`. Somut tip isteyen yerde `T` reddedilir (koşul, mantıksal işleç, indeks, alan, çağrı, `için`, yerleşik argümanı);
+  generic alana atama alıcının tip argümanıyla denetlenir; generic `uygula` içinde `kendin.x()` çözülür. Kök bulgu: metotlar generic tablosuna çıplak
+  adla giriyordu, aynı adlı serbest `tut<T>` aranırken metot bulunuyordu (sahte T044; LR002/CT003 sessiz).

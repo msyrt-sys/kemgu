@@ -92,4 +92,46 @@ işlev a03<T>(k: &değişken G<T>) { k.w = [1]; }                               
 işlev a04<T>(k: &değişken G<T>) { k.o = değer(5); }                                       // T001
 işlev a05(k: &değişken G<tam32>) { k.o = değer("a"); }                                    // T001
 işlev a06(k: &değişken G<seçimlik<tam32>>) { k.v = değer("x"); }                          // T001
+// --- sabotajın istediği şekiller: tek yanı T, uzun zincir (iki sıra), aynı adlı metot ve serbest işlev
+işlev n_sol<T>(a: T) -> mantıksal { ver a == 0; }
+işlev n_sag<T>(a: T) -> mantıksal { ver 0 == a; }
+işlev n_z1<T>(a: T) -> mantıksal { ver n_z2(a); }
+işlev n_z2<T>(a: T) -> mantıksal { ver n_z3(a); }
+işlev n_z3<T>(a: T) -> mantıksal { ver n_z4(a); }
+işlev n_z4<T>(a: T) -> mantıksal { ver a == a; }
+işlev n_y4<T>(a: T) -> mantıksal { ver a == a; }
+işlev n_y3<T>(a: T) -> mantıksal { ver n_y4(a); }
+işlev n_y2<T>(a: T) -> mantıksal { ver n_y3(a); }
+işlev n_y1<T>(a: T) -> mantıksal { ver n_y2(a); }
+yapı NK<T> { v: T; }
+uygula<T> NK<T> {
+    işlev n_tut(&kendin) -> tam32 { ver 1; }
+    işlev n_bak(&kendin) -> mantıksal { ver kendin.v == kendin.v; }
+}
+işlev n_tut<T>(a: T) -> mantıksal { ver a == a; }
+işlev n_bak<T>(a: T) -> tam32 { ver 1; }
+işlev n_r1(s: sabitsüre<tam32>) -> mantıksal { ver n_sol(s); }                              // CT003
+işlev n_r2(s: sabitsüre<tam32>) -> mantıksal { ver n_sag(s); }                              // CT003
+işlev n_r3(s: sabitsüre<tam32>) -> mantıksal { ver n_z1(s); }                               // CT003
+işlev n_r4(s: sabitsüre<tam32>) -> mantıksal { ver n_y1(s); }                               // CT003
+işlev n_r5(s: sabitsüre<tam32>) -> mantıksal { ver n_tut(s); }                              // CT003
+işlev n_r6(k: &NK<sabitsüre<tam32>>) -> mantıksal { ver k.n_bak(); }                        // CT003
+işlev n_iyi1(s: sabitsüre<tam32>) -> tam32 { ver n_bak(s); }
+işlev n_iyi2(k: &NK<sabitsüre<tam32>>) -> tam32 { ver k.n_tut(); }
+// --- sağ yanın saflığı, iç içe desen, `sabit`e başka yazma yolları, generic `uygula` gövdesi
+işlev n_f() -> tam32 { ver 1; }
+işlev n_g() -> sabitsüre<mantıksal> { ver sabitsüre_olustur(doğru); }
+sabit SK: NS = NS { w: [1] };
+yapı NS { w: Dizi<tam32>; }
+sabit SI: Dizi<Dizi<tam32>> = [[1]];
+işlev w01(s: sabitsüre<mantıksal>) { değişken k = s ve (1 == n_f()); }                    // CT001
+işlev w02(s: sabitsüre<mantıksal>) { değişken k = s ve ifşa(n_g()); }                     // CT001
+işlev w03(s: sabitsüre<mantıksal>, q: *tam32) { güvensiz { değişken k = s ve (*q == 1); } }   // CT001
+işlev w04(s: sabitsüre<mantıksal>) { değişken k = s ve (1 == ifşa(sabitsüre_olustur(2))); }
+işlev w05(x: seçimlik<Q<sabitsüre<tam32>>>) -> tam32 { eşleş x { değer(Q::V(1)) => { ver 2; } _ => { ver 1; } } }   // CT001
+işlev w06(x: seçimlik<seçimlik<sabitsüre<tam32>>>) -> tam32 { eşleş x { değer(değer(1)) => { ver 2; } _ => { ver 1; } } }   // CT001
+işlev w07() { dizi_ekle(&SD, 3); }                                                        // T022
+işlev w08() { dizi_ekle(SK.w, 3); }                                                       // T022
+işlev w09() { dizi_ekle(SI[0], 3); }                                                      // T022
+uygula<T> NK<T> { işlev n_kos(&kendin) { eğer kendin.v { } } }                            // T021
 işlev main() -> tam32 { ver 0; }

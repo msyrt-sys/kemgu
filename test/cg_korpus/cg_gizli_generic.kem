@@ -21,7 +21,14 @@ işlev ikisi(a: sabitsüre<tam32>, b: sabitsüre<tam32>) -> sabitsüre<mantıksa
 işlev biri(a: sabitsüre<tam32>, n: tam32) -> sabitsüre<mantıksal> { ver (a == 3) veya (n == 4); }
 işlev karma(a: sabitsüre<tam32>) -> sabitsüre<mantıksal> { ver değil ((a > 1) ve ((a < 5) veya (a == 9))); }
 işlev bosalt(k: &değişken K<Dizi<tam32>>) { k.v = []; k.w = [[1], [2, 3]]; k.o = değer([4]); }
+// aynı adlı metot ve serbest generic işlev ayrı kayıtlardır
+yapı A2 { v: tam32; }
+uygula A2 { işlev tut<U>(&kendin, u: U) -> tam32 { ver 1; } }
+işlev tut<A, B>(a: A, b: B) -> B { ver b; }
 işlev main() -> tam32 {
+    değişken bm: tam64 = 8589934592;
+    değişken bk: A2 = A2 { v: 1 };
+    eğer (tut(1, bm) == bm ve tut::<tam32, tam64>(1, bm) == bm ve bk.tut("a") == 1) == yanlış { ver 13; }
     değişken u = sabitsüre_olustur(3);
     değişken d = sabitsüre_olustur(4);
     // doğruluk tablosu
