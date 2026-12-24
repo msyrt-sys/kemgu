@@ -6059,3 +6059,5 @@
   ARM takımı yeşil, x86 CI kırmızıydı: `ds[1](2)` (mantıksal dönüş) `i1` yerine `i32` okuyordu (D-1017 sınıfı; üst bitler çöp, ARM64 göstermez).
   Dönüş IR'ı her yerde `ll_tip_sonuc`tan gelmeli. Derleyici değişikliğinde `calistir_altin_sonuc` + `calistir_esdeger` G6'da da koşulur (`~/g6_kos.sh`).
   Ders: bir düğümden tip okuyan yeni yol, düğüm YOKSA eski yolun bildiğini de bilmeli; yedeği silmeden önce "-1" dönen şekilleri say.
+- 2026-12-24 `calistir_bm_x86_smp_surec_hesap` BOŞ x86 makinede hep kırmızıydı, yük altında yeşil: çocuk işi 64 zaman dilimi
+  dolmadan bitiyordu. `smpden.kem` turunu makinenin hızından seçer. (Yük kırmızısı sanılan testte tersini de sına: boş makinede koş.)
