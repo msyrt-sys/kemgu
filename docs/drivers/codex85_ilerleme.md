@@ -82,3 +82,13 @@ grafiği için gerçek kaynaklar belge15 önkoşuluna da eklendi.
 24 Aralık paralel koşum eki gereği bu ağaçta çalıştırılmadı.
 Teslim takımını entegrasyonda Claude çalıştıracak. Yerel sonuçlar
 yalnız bölüm kapılarını ve ortak denetimleri kapsar.
+
+## Ek 1 · Dosya hataları
+
+- Önceki QEMU ölçümünde olmayan kaynak için cp/kopyala «bulunamadi»,
+  mv/tasi «/ram tasima hedefi» döndürdü. RAM taşıma işleminde bulunmayan
+  kaynak ile kök ve dolu hedef ayrıldı. Kök ve dolu hedef reddi korundu.
+- Kılavuzun tek tablosu üzerinden 24 hata senaryosu eklendi.
+  `make calistir_kilavuz` 35 girdiyle 78,5 sn içinde geçti.
+  `test_secili TABAN=693c94cc` bayat sürücü haritası yüzünden tam takımı
+  seçti, çalıştırma engellendi. Bağlantı denetimi geçti.

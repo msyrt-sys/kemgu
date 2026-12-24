@@ -425,6 +425,17 @@ imza ve yuva denetimlerini açıklar.
 HATA yardim konusu bulunamadi
 ```
 
+### Dosya komutlarında ortak hatalar
+
+| Durum | Komutlar | Kabuk yanıtı |
+|---|---|---|
+| Yol verilmedi | `cat`, `sil`, `mkdir`, `rmdir` | `HATA yol gerekli` |
+| İki argümandan biri veya ikisi eksik | `cp`, `kopyala`, `mv`, `tasi`, `yaz` | `HATA iki arguman gerekli` |
+| /ram içinde aranan dosya veya dizin yok | `cat`, `ls`, `cd`, `sil`, `rmdir`, `du`, `cp`, `kopyala`, `mv`, `tasi` | `HATA bulunamadi` |
+
+Önce kaynak yolunu kontrol et. Kopyalama ve taşıma için hedefi,
+`yaz` için metni ikinci argüman olarak ver.
+
 ### Donanım raporu
 
 Sorunu bildirirken açılış türünü, son seri satırını ve tekrarlama

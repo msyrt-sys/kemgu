@@ -46,6 +46,31 @@ def oturumlar(metin):
             yield komut, cikti
 
 
+def hata_ornekleri(metin):
+    tablo = metin.split("| Durum | Komutlar | Kabuk yanıtı |\n|---|---|---|\n", 1)[1]
+    satirlar = tablo.split("\n\n", 1)[0].splitlines()
+    tek = {"cat", "sil", "mkdir", "rmdir"}
+    cift = {"cp", "kopyala", "mv", "tasi", "yaz"}
+    kaynak = (tek | cift | {"ls", "cd", "du"}) - {"mkdir", "yaz"}
+    if len(satirlar) != 3:
+        raise ValueError("Dosya hataları tablosu eksik veya fazla")
+    for satir, grup in zip(satirlar, (tek, cift, kaynak)):
+        m = re.fullmatch(r"\| [^|]+ \| (`\w+`(?:, `\w+`)*) \| `(HATA [^`]+)` \|", satir)
+        if not m:
+            raise ValueError(f"Geçersiz hata satırı: {satir}")
+        adlar = re.findall(r"`(\w+)`", m[1])
+        if sorted(adlar) != sorted(grup):
+            raise ValueError(f"Hata örneği eksik veya tekrarlı: {satir}")
+        for ad in adlar:
+            if grup == kaynak:
+                hedef = " /ram/hedef" if ad in cift else ""
+                yield ad + " /ram/yok" + hedef, m[2]+"\n"
+            else:
+                yield ad, m[2]+"\n"
+                if grup == cift:
+                    yield ad+" /ram/yok", m[2]+"\n"
+
+
 def denetle():
     metin = KILAVUZ.read_text(encoding="utf-8")
     eski = Path("tests/drivers/belge/kabuk.txt").read_text(encoding="utf-8")
@@ -55,6 +80,7 @@ def denetle():
     emirler = list(oturumlar(metin))
     if len(emirler) < 2:
         raise ValueError("Kabuk oturumları eksik")
+    emirler.extend(hata_ornekleri(metin))
     print(f"Kılavuz: {len(tablo())} komut, {uygulamalar(metin)} uygulama, "
           f"{len(emirler)} girdi, önceki kâhinlerde {sayilar[0]} blok")
     return emirler
