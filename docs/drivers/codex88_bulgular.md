@@ -58,3 +58,29 @@ oturumun ardından boş hedefte SIL ile gerçek kurulum ve yeniden açılış
 beklentisi var. Boşluk denetimi atlanan ayrı imajda yabancı veriye
 rağmen KUR TAMAM geldi ve kâhin düştü. İade kaldırılınca çekirdek
 KUR YETKI IADE ile durdu ve kâhin yine düştü.
+
+## C · Sabit sayıda yoklama taraması
+
+- VirtIO ağ TX ve blok used.idx için 100.000.000 tur vardı. ARM'de
+  CNTVCT/CNTFRQ, x86'da kalibre TSC ile iki saniye, her turda YIELD
+  veya PAUSE uygulanıyor. Son okumadan sonra tamamlanmamış kuyruğun
+  DMA alanı tekrar kullanılamıyor. TX zaman aşımında vnet_tx_asim bir
+  artıyor ve çağıran -4 alıyor. RX'teki 100 tur kaldırıldı. Paketsiz
+  okumada olay döngüsüne dönülüyor.
+- NVMe ve AHCI kapı zili 2 sn TSC yanında 50 milyon tur sayıyordu.
+  Artık yalnız değişmeyen saat okununca sayılıyor. AHCI bağlantısı
+  12 ms, panik AHCI ve xHCI 100 ms. I219 maske beklemesi TSC ile
+  sınırlandı. PS/2 ve 8042 giriş ve yanıtları 500 ms, LED 10 ms.
+- drivers/{nvme,ahci,usb} durum makineleri Bekle(1000) ile süre
+  istiyor. Gerçek yürütücüde bm_gc_bekle artık yalnız durmuş TSC için
+  tur sayıyor. G/Ç kalibrasyonundaki PIT kanal 2, microvm kanal 0 ve
+  LAPIC ilk PIT IRQ korumasında henüz kalibre saat yok. kem_elf,
+  kem_gorev_cekirdek ve kem_zaman içindeki guard sınamaları görev ve
+  zamanlayıcı açılışına ait. Bunlar değişmedi.
+- ARM KVM 0xa003f00 istisnasında PC 0x401ce904 arm_ag_hedef içindeki
+  `ldr w8, [x0], #-0x100` idi. Sabit adresli kgic_oku32 ile iki
+  kapasite okuması da düzeliyor. x86 microvm'de PIT kanal 2 yerine
+  henüz IRQ0 kurulmadan 11932 darbeyle kanal 0 kullanıldı.
+- x86 kâhini kem_uart_bayt içinde outb ve inb bekliyor. Bu ikili
+  kem_uart_ham_yaz'a atlıyor. llvm-objdump ile yardımcının içinde iki
+  komut da görüldü. Kök Makefile ve UART değiştirilmedi.

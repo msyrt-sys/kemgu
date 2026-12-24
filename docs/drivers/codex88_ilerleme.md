@@ -34,3 +34,24 @@ dalga41-yayinci-esp, dalga44-cift-disk, dalga46-kur-onay ve dalga54-m2
 geçti. İlk şifreli yeniden açılışta /ev salt okunurdu. GPT ve FAT
 doğrulamasından sonra veri bölümüne izin verince dalga41-sifreli-kur
 127 sn içinde geçti. İki ayrı sabotaj da rc=1 verdi.
+
+Ek kapı ilk koşuda aynı şifreli bağlama hatasında durdu. Düzeltmeden
+sonra 272 sn içinde ağ, kanal, şifreli kurulum ve yedek geçti. Böylece
+C84-001 listesindeki dokuz hedef de geçti.
+
+## C · Aygıt saati ve tamamlanma
+
+982497fb tabanındaki seçici eşlenmeyen çalışma zamanı dosyaları
+nedeniyle tam takım seçti. Kendi kapılarımı çalıştırdım. ARM KVM'de
+aynı çekirdekte yapılan ilk 40 PSK açılışı 99 sn, tekrar edilebilir
+`--psk --acilis 40` koşusu 112 sn sürdü. İkisinde de 40/40 başarılı.
+TX bildirimi çıkarılan deney imajında en az iki saniye, -4, sayaç 1
+ve ikinci çağrıda yine -4 ile değişmeyen sayaç denetlendi. ASIM OK
+çıktıktan sonra bekleme döngüsündeki QEMU'yu 8 sn dış sınır kapattı.
+
+`calistir_kem_os_arm` GICv3 KVM'de MMIO istisnası verdi. Sabit adres
+okumasıyla TCG, EL2 ve KVM geçti. RX yolunu tek okumaya çevirdikten
+sonra kapı yine geçti. x86 UEFI'de dalga41-kur geçti. microvm'de
+ilk denemede -4 dönen disk, kanal 0 kalibrasyonundan sonra DISK RW,
+FS RW ve FS SYSCALL kontrollerini geçti. `calistir_kem_os_x86`
+kök tarifindeki UART disassembly beklentisi hâlâ kırmızı.

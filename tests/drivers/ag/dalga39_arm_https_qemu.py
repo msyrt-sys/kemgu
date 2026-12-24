@@ -1,7 +1,5 @@
 """ARM seri kabuğunun indir komutunu geri döngüdeki HTTPS ile doğrula."""
-from contextlib import contextmanager
 from pathlib import Path
-import os
 import argparse
 import socketserver
 import ssl
@@ -24,31 +22,17 @@ from qemu_arm import komut, qemu_ac
 from surec_imaj import dosyali_fat
 
 
-@contextmanager
-def ortak_islemci(cmd, psk):
-    # KVM vCPU'su TX used.idx beklerken QEMU ağ iş parçacığı başka
-    # çekirdekte sıra bekleyebilir. İkisini aynı çalıştırma kuyruğuna
-    # al. Sunucular zaten ayrı iş parçacıklarında, maskeleri değişmez.
-    if not (psk and 'kvm' in cmd and hasattr(os, 'sched_getaffinity')):
-        yield
-        return
-    maske = sorted(os.sched_getaffinity(0))
-    os.sched_setaffinity(0, {maske[os.getpid() % len(maske)]})
-    try:
-        yield
-    finally:
-        os.sched_setaffinity(0, maske)
-
-
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("derleyici")
+    p.add_argument("--acilis", type=int, default=1)
     kip=p.add_mutually_exclusive_group()
     kip.add_argument("--sabotaj",action="store_true")
     kip.add_argument("--psk",action="store_true")
     kip.add_argument("--psk-sabotaj",action="store_true")
     kip.add_argument("--p256",action="store_true")
     a=p.parse_args()
+    if a.acilis < 1: p.error("Açılış sayısı pozitif olmalı")
     d=a.derleyici
     kip="psk-mut" if a.psk_sabotaj else "psk" if a.psk else "mut" if a.sabotaj else "p256" if a.p256 else "temel"
     w=Path(f"build/t39-arm-{Path(d).name}-{kip}").resolve()
@@ -70,6 +54,12 @@ def main():
         kaynak=w/"sabotaj.kem"
         kaynak.write_text(kod.replace(once,"ktls_kapat(&değişken s);"),encoding="utf-8")
     imaj=derle(w,d,kaynak)
+    for tur in range(a.acilis):
+        print(f"ARM HTTPS açılış {tur+1}/{a.acilis}", flush=True)
+        dene(a,w,imaj)
+
+
+def dene(a,w,imaj):
     kok=ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
     yaprak=ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(1,33)))
     paket=sert("kok","kok",kok,kok,1,True)
@@ -109,7 +99,7 @@ def main():
                 "-rtc","base=2026-01-02T03:04:05",
                 "-drive",f"file={disk},format=raw,if=none,id=d0","-device","virtio-blk-device,drive=d0",
                 "-serial","stdio","-monitor","none"])
-            with ortak_islemci(cmd, a.psk or a.psk_sabotaj), seri.open("wb") as f, \
+            with seri.open("wb") as f, \
                     qemu_ac(cmd,stdin=subprocess.PIPE,stdout=f) as p:
                 c=ArmKabuk(seri,p)
                 print(c.bekle(ISTEM).decode(errors="replace"),flush=True)

@@ -24,6 +24,9 @@ sabit VN_DEV_NET: tam32 = 1;
 
 // [D-673] `vnet_dma` artık runtime/mimari/<arch>/kem_platform.kem'de (arm64 0x46800000,
 // x86_64 0x02100000; CAT birimi).
+küresel değişken vnet_tx_asim: tam64 = 0;
+// Zaman aşımından sonra aygıt tek TX tamponunu hâlâ okuyabilir.
+küresel değişken vnet_tx_kilitli: mantıksal = yanlış;
 küresel değişken vnet_ozellik: tam32 = 0;
 küresel değişken vnet_rx_gorulen: tam32 = 0;     // işlenen RX used indeksi (kur'da sıfırlanır)
 küresel değişken vnet_rx_id: tam32 = 0;           // son alınan çerçevenin buffer id'si
@@ -104,6 +107,7 @@ sabit NO_TXBUF: tam64   = 16896;    // 2048 (TX çerçeve tamponu — [9])
     vblk_y32(base + VM_Q_DEV_LO,  tu olarak tam32);  vblk_y32(base + VM_Q_DEV_HI,  (tu >> 32) olarak tam32);
     vblk_y32(base + VM_QUEUE_READY, 1);
     vblk_y32(base + VM_QUEUE_NOTIFY, 0);   // RX tamponları hazır → cihaza bildir
+    vnet_tx_kilitli=yanlış;
     vblk_y32(base + VM_STATUS, 15);        // DRIVER_OK
     ver 0;
 }
@@ -118,10 +122,15 @@ sabit NO_TXBUF: tam64   = 16896;    // 2048 (TX çerçeve tamponu — [9])
 
 // ====================== Paket TX/RX (FAZ-C net-arp/[9], net-icmp/[10]) ======================
 // TX çerçeve tamponuna bayt yaz (12-bayt virtio-net başlığı SONRASI, ofs 12+i).
-çıplak işlev vnet_tx_yaz(i: tam32, b: dtam8) { vblk_y8(vnet_dma + NO_TXBUF + 12 + (i olarak tam64), b); }
+çıplak işlev vnet_tx_yaz(i: tam32, b: dtam8) {
+    eğer değil vnet_tx_kilitli { vblk_y8(vnet_dma + NO_TXBUF + 12 + (i olarak tam64), b); }
+}
 
 // Ethernet çerçevesi gönder (TX queue1). uzun = çerçeve baytı (net-başlığı hariç). 0=ok.
 çıplak işlev vnet_gonder(base: tam64, uzun: tam32) -> tam32 {
+    eğer vnet_tx_kilitli { ver -4; }
+    değişken hz: tam64=dma_frekans();
+    eğer hz<=0 { ver -4; }
     değişken i: tam32 = 0;
     iken i < 12 { vblk_y8(vnet_dma + NO_TXBUF + (i olarak tam64), 0 olarak dtam8); i = i + 1; }   // net-başlığı sıfır
     değişken d: tam64 = vnet_dma + NO_TXDESC;                          // tek desc, cihaz OKUR
@@ -136,24 +145,19 @@ sabit NO_TXBUF: tam64   = 16896;    // 2048 (TX çerçeve tamponu — [9])
     vblk_y16(ta + 2, (idx + (1 olarak dtam16)) olarak dtam16);
     vblk_dsb();
     vblk_y32(base + VM_QUEUE_NOTIFY, 1);                               // TX queue = 1
-    değişken spin: tam32 = 0;
-    iken vblk_o16(tu) == once {
-        vblk_dsb();
-        spin = spin + 1;
-        eğer spin > 100000000 { ver 0 - 4; }
+    eğer değil virtio_tamam(tu,once,hz) {
+        vnet_tx_asim=vnet_tx_asim+1;
+        vnet_tx_kilitli=doğru;
+        ver -4;
     }
     ver 0;
 }
 
-// Bir paket AL (RX queue0). Gövde baytını döner (net-başlığı 12 hariç), 0=paket yok/zaman aşımı.
-çıplak işlev vnet_al(base: tam64, tikler: tam32) -> tam32 {
+// RX beklemez. Boş kuyrukta ağ olay döngüsüne dön, süreyi üst katman izler.
+çıplak işlev vnet_al(base: tam64) -> tam32 {
     değişken ru: tam64 = vnet_dma + NO_RXUSED;
-    değişken spin: tam32 = 0;
-    iken vblk_o16(ru + 2) == (vnet_rx_gorulen olarak dtam16) {
-        vblk_dsb();
-        spin = spin + 1;
-        eğer spin > tikler { ver 0; }
-    }
+    eğer vblk_o16(ru+2)==(vnet_rx_gorulen olarak dtam16) { ver 0; }
+    vblk_dsb();
     değişken slot: tam32 = vnet_rx_gorulen % 8;
     değişken id: tam32 = vblk_o32(ru + 4 + (slot olarak tam64) * 8);         // used.ring[slot].id
     değişken len: tam32 = vblk_o32(ru + 4 + (slot olarak tam64) * 8 + 4);    // used.ring[slot].len (net-başlığı dâhil)

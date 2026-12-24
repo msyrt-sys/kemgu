@@ -67,7 +67,7 @@ işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
     a.ar.tx=a.ar.tx+1; a.ar.tx_bayt=a.ar.tx_bayt+(i olarak tam64); ver doğru;
 }
 işlev arm_ag_oku(a: &değişken ArmAg) -> tam32 {
-    değişken n: tam32=vnet_al(a.taban,100);
+    değişken n: tam32=vnet_al(a.taban);
     eğer n<=0 { ver 0; }
     eğer n<=1518 {
         değişken i: tam32=0; iken i<n { dizi_yaz(a.rx,i,vnet_rx_oku(i)); i=i+1; }
@@ -386,9 +386,11 @@ işlev arm_ag_disk_ip(i: tam32) -> tam64 {
     değişken ip: tam64=0; değişken j: tam32=0;
     iken j<4 { ip=ip*256+(vblk_data_oku(i+j) olarak tam64); j=j+1; } ver ip;
 }
+// KVM, taban yazmacını da güncelleyen LDR ile MMIO çıkışını çözemiyor.
+// Kapasiteyi tek, sabit adresli 32 bit MMIO okumasıyla al.
 işlev arm_ag_hedef() -> ArmAgHedef {
     değişken h: ArmAgHedef=ArmAgHedef {es:0,yerel:0,tcp:0,http:0}; değişken d: tam64=vblk_bul();
-    eğer d==0 veya vblk_o32(d+256)<4352 veya vblk_oku(d,128)!=0 { ver h; }
+    eğer d==0 veya kgic_oku32(d+256)<4352 veya vblk_oku(d,128)!=0 { ver h; }
     değişken im: metin="KEMAG017"; değişken i: tam32=0;
     iken i<8 { eğer (vblk_data_oku(i) olarak tam32)!=(metin_bayt(im,i) olarak tam32) { ver h; } i=i+1; }
     h.es=arm_ag_disk_ip(8); h.yerel=arm_ag_disk_ip(12);
@@ -397,7 +399,7 @@ işlev arm_ag_hedef() -> ArmAgHedef {
 }
 // İşaretli sınama diskinde TCP ve HTTP için ayrı, birer MiB alan ayrılmıştır.
 işlev arm_ag_kaydet(alan: tam64,n: tam32,http: mantıksal) -> mantıksal {
-    değişken d: tam64=vblk_bul(); eğer d==0 veya n<0 veya n>1048576 veya vblk_o32(d+256)<4352 { ver yanlış; }
+    değişken d: tam64=vblk_bul(); eğer d==0 veya n<0 veya n>1048576 veya kgic_oku32(d+256)<4352 { ver yanlış; }
     değişken lba: tam64=256; eğer http { lba=2304; }
     değişken ofs: tam32=0;
     iken ofs<n {

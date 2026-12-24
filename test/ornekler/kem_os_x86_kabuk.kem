@@ -3965,9 +3965,12 @@ işlev ag_i219_kayit(ad: metin,deger: tam64) {
 }
 işlev ag_i219_bekle(adres: tam64,maske: tam64,hedef: tam64,tur: tam32,us: tam32) -> tam64 {
     değişken deger: tam64=kem_mmio_oku32(adres);
-    değişken i: tam32=0;
-    iken (deger&maske)!=hedef ve i<tur {
-        kem_bekle_us(us); deger=kem_mmio_oku32(adres); i=i+1;
+    değişken hz: tam64=dma_frekans();
+    değişken bas: tam64=bm_tsc_oku();
+    değişken vade: tam64=(hz/1000000)*(tur olarak tam64)*(us olarak tam64);
+    iken (deger&maske)!=hedef ve bm_tsc_oku()-bas<vade {
+        eğer değil bm_gc_bekle(us) { ver deger; }
+        deger=kem_mmio_oku32(adres);
     }
     ver deger;
 }
