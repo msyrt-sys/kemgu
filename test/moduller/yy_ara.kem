@@ -1,0 +1,3 @@
+genel kullan yy_dip::*;
+genel kullan ad2::bir::{f, E};
+genel işlev kendi() -> tam64 { ver 1; }

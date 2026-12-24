@@ -1,0 +1,16 @@
+// Aynı adlı işlevlerin tip parametreleri ayrıdır: `gen_a::düz` generic değildir, `yap`ların parametre sırası terstir.
+kullan ad2::gen_b;
+kullan ad2::gen_a;
+işlev main() -> tam32 {
+    değişken i = gen_a::yap::<tam64, metin>("abc", 8589934592);
+    eğer i.b != 8589934592 { ver 1; }
+    eğer metin_uzunluk(i.a) != 3 { ver 2; }
+    eğer gen_b::yap::<tam64, metin>(8589934593, "a") != 8589934593 { ver 3; }
+    eğer gen_a::düz(1, 2) != 3 { ver 4; }
+    eğer gen_b::düz(8589934592) != 8589934592 { ver 5; }
+    eğer gen_a::ilk(8589934593) != 8589934593 { ver 6; }
+    eğer gen_b::ilk([8589934593]) != 8589934593 { ver 7; }
+    değişken k = gen_a::kap { n: gen_b::kap(8589934594) };
+    eğer k.n != 8589934594 { ver 8; }
+    ver 42;
+}

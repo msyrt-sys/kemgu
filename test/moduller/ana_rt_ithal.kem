@@ -1,0 +1,6 @@
+// Başka modülün `gerçekzamanlı` işlevi gerçekzamanlı gövdeden çağrılabilir: gövdesi kendi modülünde denetlendi.
+kullan rt_mod olarak r;
+kullan rt_mod::{rt};
+modül ic { genel gerçekzamanlı işlev art(n: tam32) -> tam32 { ver n + 1; } }
+gerçekzamanlı işlev f() -> tam32 { ver r::rt2(rt(ic::art(38))); }
+işlev main() -> tam32 { ver f(); }

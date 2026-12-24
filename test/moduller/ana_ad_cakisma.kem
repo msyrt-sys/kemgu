@@ -1,0 +1,27 @@
+// İki modülün ve bu dosyanın aynı adlı tipleri ayrı tiplerdir: tablolar yalın adla anahtarlanınca ilki hepsinin
+// yerine geçiyordu (yanlış varyant numarası, yanlış alan ofseti, yanlış metot).
+kullan ad2::bir;
+kullan ad2::iki olarak i2;
+kullan ad2::iki::{G};
+yapı K { b: mantıksal; n: tam64; }
+işlev kendi(k: K) -> tam64 { ver k.n; }
+işlev main() -> tam32 {
+    eğer bir::s(bir::f()) != 8589934592 { ver 1; }
+    eğer i2::s(i2::f()) != 3 { ver 2; }
+    eğer bir::s(bir::E::Y) != 2 { ver 3; }
+    eğer i2::s(i2::E::X("abcde")) != 5 { ver 4; }
+    eğer bir::k().n != 8589934592 { ver 5; }
+    değişken k2 = i2::k();
+    eğer (k2.n != -5) veya (metin_uzunluk(k2.a) != 4) { ver 6; }
+    değişken k0 = K { b: doğru, n: 8589934593 };
+    eğer kendi(k0) != 8589934593 { ver 7; }
+    eğer bir::topla(bir::k()) != 8589934593 { ver 8; }
+    eğer i2::boy(k2) != 4 { ver 9; }
+    değişken g: G<tam64> = G { w: [1, 8589934592], v: 7 };
+    eğer (g.w[1] != 8589934592) veya (g.v != 7) { ver 10; }
+    değişken g1: bir::G<tam64> = bir::G { v: 8589934595 };
+    eğer g1.v != 8589934595 { ver 11; }
+    eşleş i2::f() { E::X(m) => { eğer metin_uzunluk(m) != 3 { ver 12; } } E::Y => { ver 13; } }
+    eşleş değer(bir::f()) { değer(E::X(n)) => { eğer n != 8589934592 { ver 14; } } _ => { ver 15; } }
+    ver 42;
+}

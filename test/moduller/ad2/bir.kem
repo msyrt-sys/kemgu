@@ -1,0 +1,11 @@
+// Aynı adlı tipler (bkz. ana_ad_cakisma.kem): `ad2::iki` ile adlar aynı, yerleşim ve varyant sırası ayrı.
+genel çeşit E { X(tam64), Y }
+genel yapı K { genel n: tam64; }
+genel yapı G<T> { genel v: T; }
+özellik Oku { işlev oku(&kendin) -> tam64; }
+uygula Oku için K { işlev oku(&kendin) -> tam64 { ver kendin.n; } }
+genel işlev f() -> E { ver E::X(8589934592); }
+genel işlev k() -> K { ver K { n: 8589934592 }; }
+genel işlev s(e: E) -> tam64 { eşleş e { E::X(n) => { ver n; } E::Y => { ver 2; } } }
+genel işlev topla<T: Oku>(x: T) -> tam64 { ver x.oku() + 1; }
+genel işlev ad() -> tam64 { ver 1; }

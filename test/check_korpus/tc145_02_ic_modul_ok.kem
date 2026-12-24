@@ -1,0 +1,9 @@
+modül a { genel çeşit E { X(tam64), Y } genel yapı S { genel n: tam32; } genel sabit D: Dizi<tam32> = [1]; }
+modül b { genel çeşit E { X(metin), Y } genel yapı S { genel n: tam32; } }
+işlev f(e: a::E) -> tam32 { ver 1; }
+işlev g(s: a::S) -> tam32 { ver s.n; }
+işlev k1() -> tam32 { ver f(a::E::Y); }
+işlev k2() -> tam32 { ver g(a::S { n: 1 }); }
+işlev k3() -> tam32 { değişken d: Dizi<tam32> = [0]; d[0] = a::D[0]; dizi_ekle(d, 5); ver d[0]; }
+işlev k5() -> a::E { ver a::E::X(1); }
+işlev main() -> tam32 { ver 0; }

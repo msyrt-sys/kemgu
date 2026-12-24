@@ -1,0 +1,9 @@
+// `m::H` ile seçili alınan `H` aynı tiptir (T001 veriyordu).
+kullan tek_tip olarak m;
+kullan tek_tip::{H};
+işlev al<T>(r: sonuç<T, m::H>) -> tam64 { eşleş r { tamam(_) => { ver 1; } hata(H::A(n)) => { ver n; } hata(H::B) => { ver 0; } } }
+işlev main() -> tam32 {
+    eğer al(m::f(1)) != 1 { ver 1; }
+    eğer al(m::f(-8589934592)) != -8589934592 { ver 2; }
+    ver 42;
+}

@@ -1,0 +1,22 @@
+// İki modülün aynı adlı çeşidi, yapısı ve metodu ayrıdır (biri ötekinin yerleşimiyle okunuyordu).
+modül a {
+    genel çeşit E { X(tam64), Y }
+    genel yapı S { genel n: tam64; }
+    uygula S { işlev m(&kendin) -> tam64 { ver kendin.n; } }
+    genel işlev e() -> E { ver E::X(8589934592); }
+}
+modül b {
+    genel çeşit E { Y, Z(tam8), X(metin) }
+    genel yapı S { genel b: tam8; genel s: metin; }
+    uygula S { işlev m(&kendin) -> tam32 { ver metin_uzunluk(kendin.s) + (kendin.b olarak tam32); } }
+    genel işlev e(s: metin) -> E { ver E::X(s); }
+}
+işlev main() -> tam32 {
+    eşleş a::e() { E::X(n) => { eğer n != 8589934592 { ver 1; } } E::Y => { ver 2; } }
+    eşleş b::e("abc") { E::X(s) => { eğer metin_uzunluk(s) != 3 { ver 3; } } E::Z(_) => { ver 4; } E::Y => { ver 5; } }
+    değişken x = a::S { n: 8589934593 };
+    değişken y = b::S { b: 2, s: "abcd" };
+    eğer x.m() != 8589934593 { ver 6; }
+    eğer y.m() != 6 { ver 7; }
+    ver 42;
+}

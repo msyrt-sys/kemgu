@@ -1,5 +1,5 @@
-// Yalnız `K<tam64>` için yazılan metot `K<metin>`de yoktur (T009); aynı adlı metot ikinci somut örnekte ya da
-// başka modülün aynı adlı yapısında T024 (metot simgesi yalın tip adıyla kurulur).
+// Yalnız `K<tam64>` için yazılan metot `K<metin>`de yoktur (T009); aynı adlı metot ikinci somut örnekte T024
+// (metot simgesi yalın tip adıyla kurulur). `a::S` ile `b::S` ayrı tiptir: ikisinin de `m`si olabilir.
 yapı K<T> { v: T; }
 yapı L<T> { v: T; }
 uygula K<tam64> { işlev alt(&kendin) -> tam64 { ver kendin.v + 1; } }
