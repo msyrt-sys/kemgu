@@ -1,1 +1,4 @@
 tools/kapi/kurulum.py	calistir_kurulum
+tools/kapi/kilavuz.py	calistir_kilavuz
+tests/qemu/kilavuz_oturum.py	calistir_kilavuz
+tests/drivers/belge/*	calistir_kilavuz

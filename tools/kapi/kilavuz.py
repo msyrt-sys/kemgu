@@ -1,0 +1,64 @@
+"""Kılavuzdaki menü, kabuk başvurusu ve örnek oturumları denetle."""
+from pathlib import Path
+import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/codex"))
+from dalga27_kilavuz import KILAVUZ, dogrula
+from dalga27_yardim import tablo
+from dalga32_kilavuz_indeks import konular, masa_yardim
+
+
+def uygulamalar(metin):
+    menu = Path("drivers/uygulama/masa_menu.kem").read_text(encoding="utf-8")
+    kaynak = menu.split("işlev menu_ad(", 1)[1].split("işlev menu_esit(", 1)[0]
+    adlar = dict(re.findall(r'kimlik\s*==\s*(MENU_\w+)\s*\{\s*ver "([^"]+)"', kaynak))
+    sabitler = set(re.findall(r"genel sabit (MENU_\w+):", menu))
+    if not sabitler or sabitler != adlar.keys():
+        raise ValueError(f"Menü tanımı eksik: {sabitler ^ adlar.keys()}")
+    for ad in ("MENU_KAPAT", "MENU_UYKU", "MENU_YENIDEN"):
+        del adlar[ad]
+    govde = metin.split("## Uygulamalar\n", 1)[1].split("\n### ", 1)[0]
+    liste = re.findall(r"^\| ([^|]+?) \| [^|]+ \|$", govde, re.M)
+    if liste[:1] != ["Uygulama"] or sorted(liste[1:]) != sorted(adlar.values()):
+        raise ValueError(f"Uygulama tablosu eksik, fazla veya tekrarlı: {liste}")
+    return len(adlar)
+
+
+def oturumlar(metin):
+    # İlk çift eski komut kâhiniyle de sınanır. Diğer oturumlarda istem satırları
+    # komuttur. Bir sonraki isteme kadar boş çıktı da dahil her bayt anlamlıdır.
+    ilk = re.fullmatch(r"(.*?)```text\n([^\n]+)\n```\n```cikti\n([^\n]+)\n```(.*)", metin, re.S)
+    if not ilk:
+        raise ValueError("İlk komut ve çıktısı eksik")
+    yield ilk[2], ilk[3]+"\n"
+    kalan = ilk[1]+ilk[4]
+    oturum = re.compile(r"^```oturum\n(.*?)^```$", re.M | re.S)
+    if "```" in oturum.sub("", kalan):
+        raise ValueError("İşaretsiz veya yarım kod bloğu")
+    for blok in oturum.findall(kalan):
+        if not blok.startswith("> "):
+            raise ValueError(f"İstem eksik: {blok}")
+        for parca in re.split(r"^> ", blok, flags=re.M)[1:]:
+            komut, _, cikti = parca.partition("\n")
+            if not komut.strip():
+                raise ValueError("Boş komut")
+            yield komut, cikti
+
+
+def denetle():
+    metin = KILAVUZ.read_text(encoding="utf-8")
+    eski = Path("tests/drivers/belge/kabuk.txt").read_text(encoding="utf-8")
+    sayilar = dogrula(eski)
+    dogrula(metin)
+    masa_yardim(konular())
+    emirler = list(oturumlar(metin))
+    if len(emirler) < 2:
+        raise ValueError("Kabuk oturumları eksik")
+    print(f"Kılavuz: {len(tablo())} komut, {uygulamalar(metin)} uygulama, "
+          f"{len(emirler)} girdi, önceki kâhinlerde {sayilar[0]} blok")
+    return emirler
+
+
+if __name__ == "__main__":
+    denetle()
