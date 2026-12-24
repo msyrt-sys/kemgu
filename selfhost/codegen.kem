@@ -2615,6 +2615,10 @@ işlev geri_yaz_kok(p: &değişken Ayr, lhs: tam32) -> tam32 {
     eğer (dizi_al(p.a_tk, b) != TK_TIP_DIZI) veya (metin_baslar(ll_eleman_tip(p, b), "%") == yanlış) { ver 0 - 1; }
     ver n;
 }
+işlev alan_koku_yer_mi(p: &değişken Ayr, n: tam32) -> mantıksal {   // `x.a.b`, `(*p).a`: adresi var; `f().a`, `d[0].a` değil
+    iken dizi_al(p.a_tk, n) == TK_ERISIM { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+    ver (dizi_al(p.a_tk, n) == TK_TANIMLAYICI) veya ((dizi_al(p.a_tk, n) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "deref*"));
+}
 işlev alan_adres_uret(p: &değişken Ayr, lhs: tam32) -> metin {
     eğer (dizi_al(p.a_tk, lhs) == TK_ERISIM) == yanlış { ver ""; }
     değişken obj: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, lhs));
@@ -10429,8 +10433,8 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                 değilse { p.son_ref = cg_var_ref_bul(p, on); }
                 ver cg_var_bul(p, on);
             }
-            // C6-001: C erisim_lvalue aynası; değişiklik gerçek alanda kalır.
-            eğer metin_esit(op, "&degisken") ve (dizi_al(p.a_tk, opnode) == TK_ERISIM) {
+            // C6-001: değişiklik gerçek alanda kalır. C86-001: `&d.alan` kopyanın adresiydi (alan sonradan değişince eski değer okunuyordu).
+            eğer (dizi_al(p.a_tk, opnode) == TK_ERISIM) ve (metin_esit(op, "&degisken") veya alan_koku_yer_mi(p, opnode)) {
                 değişken adres: metin = alan_adres_uret(p, opnode);
                 eğer metin_uzunluk(adres) > 0 {
                     değişken alan_tip: metin = p.son_tip;

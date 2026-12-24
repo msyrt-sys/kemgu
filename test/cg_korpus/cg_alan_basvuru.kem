@@ -1,0 +1,38 @@
+// [C86-001] `&d.alan` alanın kendisini gösterir: alan (ya da yapının kendisi) sonradan değişince başvuru yeni değeri okur.
+yapı A { n: tam32; xs: Dizi<tam32>; }
+yapı D { a: A; k: tam64; m: metin; }
+yapı O { d: D; }
+yapı R { r: &D; }
+sabit S: A = A { n: 5, xs: [] };
+işlev yap() -> D { ver D { a: A { n: 30, xs: [] }, k: 1, m: "g" }; }
+işlev oku(a: &A) -> tam32 { ver a.n; }
+işlev ortak(d: &değişken D, a: &A) -> tam32 { d.a.n = 11; ver a.n; }
+işlev param(d: D) -> tam32 { değişken r = &d.a; d.a = A { n: 6, xs: [] }; ver r.n; }
+işlev main() -> tam32 {
+    değişken d = D { a: A { n: 1, xs: [1] }, k: 8_589_934_592, m: "a" };
+    değişken r = &d.a;
+    değişken s = &d.k;
+    değişken t = &d.m;
+    d.a = A { n: 2, xs: [2, 3] };
+    d.k = d.k + 1;
+    d.m = "bc";
+    eğer (r.n != 2) veya (dizi_boyut(r.xs) != 2) { ver 1; }
+    eğer *s != 8_589_934_593 { ver 2; }
+    eğer metin_uzunluk(*t) != 2 { ver 3; }
+    değişken o = O { d: d };
+    değişken u = &o.d.a;
+    o.d = D { a: A { n: 9, xs: [] }, k: 0, m: "" };
+    eğer u.n != 9 { ver 4; }
+    eğer ortak(&değişken d, &d.a) != 11 { ver 5; }
+    eğer param(d) != 6 { ver 6; }
+    değişken k = R { r: &d };
+    değişken v = &k.r.a;
+    d.a.n = 12;
+    eğer v.n != 12 { ver 7; }
+    eğer oku(&yap().a) + oku(&S) != 35 { ver 8; }
+    değişken p = &d;
+    değişken q = &(*p).a;
+    d.a.n = 13;
+    eğer q.n != 13 { ver 9; }
+    ver 42;
+}

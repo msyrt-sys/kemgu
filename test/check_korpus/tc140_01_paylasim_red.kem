@@ -123,4 +123,11 @@ işlev ref_kanal() {
     değişken k: kanal<&tam32> = kanal_oluştur(1);
     kanal_gönder(k, &n);
 }
+işlev basvuruyla_atama() {
+    değişken d: Dizi<tam32> = [1];
+    değişken s: K<Dizi<tam32>> = K { v: [2] };
+    değişken r = &değişken s;
+    r.v = d;
+    eşleş görev_başlat(|| dizi_al(d, 0)) { tamam(g) => { dizi_ekle(s.v, 2); görev_birleştir(g); } hata(x) => { } }
+}
 işlev main() -> tam32 { ver 42; }
