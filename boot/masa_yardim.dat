@@ -15,7 +15,8 @@ gri tonlu yazıyı ve F10 arayüz ölçeğini değiştirir.
 
 Masaüstü
 
-KEMGU düğmesi uygulama menüsünü açar. Görev çubuğu açık
+Seri kabukta masaustu ac ile grafik oturumu aç. KEMGU
+düğmesi uygulama menüsünü açar. Görev çubuğu açık
 uygulamalar, saat, ağ bağlantısı, disk ve bellek
 durumunu gösterir. Seri kabuktaki komutlar grafik
 oturumdan bağımsız çalışır.
@@ -25,9 +26,7 @@ konumunu, boyutunu, bağlı oldukları sanal masaüstünü,
 etkin masaüstünü ve terminal dizinlerini
 /ayarlar/masa.dat içine kaydeder. Masaüstü yeniden
 açıldığında pencereler geri gelir. Eksik ya da bozuk
-kayıtta varsayılan terminal açılır. dalga43-oturum
-kapısı pencereyi taşıyıp boyutlandırdıktan sonra kaydı
-ve yeniden açılışı doğrular.
+kayıtta varsayılan terminal açılır.
 
 Alt+F1, oklar, Enter  Uygulama menüsünü açar ve
   uygulamayı seçer

@@ -1003,7 +1003,7 @@
 - [x] G58 [S] ✓ D-976 KAPATILDI (UCUNCU OLCUM, 2026-12-15: `için` ve `iken` dongu bicimleri + negatif girdi, iki derleyici exit 16, IR'da `ashr i8` YOK; sekil cg_korpus/cg_sabitsure_kaydirma_dtam8 ile codegen_diff'e baglandi — geri gelirse kapi kirmizi). C37-002 (Codex dalga 37) YENIDEN URETILEMEDI: `ssh_mpint_kodla`da `dizi_ekle(sonuc, sabitsüre_olustur(((g>>k)&255) olarak dtam8))` (g: tam32, k: [24,16,8,0]) self'te `ashr i8` + kaydirma paniği (134) bildirildi. D-951 agacinda tek dosya ve iki dosyali modul (`genel işlev`) sekilleri iki derleyicide de dogru (43). Codex'in kendi commit mesaji da kucuk denemenin dogru calistigini yaziyor; ozgun bicim kodda duzeltildigi icin kayip. Ulasilabilirligi olculmeden kapatilmamali.
 - [x] G59 [S] (KAPANDI D-951, ölçüldü: yalnız alan dalı geri alınınca kusur döner) C37-003 (Codex dalga 37): self derleyicinin AES-CTR sayac artisinda bayttan 32 bite genisletilen deger `255` ile maskelenmeden Paramiko `Mismatched MAC` verdi. Kucuk ornek yok. D-951 (genis/dar eleman isaretsizligi) ile ayni sinif olabilir — once kc37 dalindaki maskesiz bicimi geri koyup olc.
 - [x] G60 [M] (KAPANDI D-952) C37-006 (Codex dalga 37): yalniz TAM x86 SSH derleme biriminde `değişken sayac: *tam32=(bolge+8) olarak *tam32; adet=*sayac;` self `load volatile %SshTerminal` uretti (C `i32`) → LLVM-RED. Kucuk probe'da iki derleyici de i32. Supheli: `cg_var_pointee_bul` ad aramasi buyuk birimde baska bir `sayac` kaydini buluyor (kapsam sinirlari). Tekrar: Codex notundaki gibi ilk bicimi SSH ELF birimine geri koyup tests/qemu/surec_elf.py.
-- [ ] G67 [M] (D-994, H2) `vektor_esit`/`vektor_kucuk`/`vektor_sec`/`vektor_*_azalt` tip denetiminden geciyor ama iki derleyicide de
+- [x] (KAPANDI D-1038) G67 [M] (D-994, H2) `vektor_esit`/`vektor_kucuk`/`vektor_sec`/`vektor_*_azalt` tip denetiminden geciyor ama iki derleyicide de
       kod uretilmiyor (LINK-RED). Uret ya da 1.0 disina yaz.
 - [ ] G68 [S] (D-994, H1) test/gomulu_korpus/acik.tsv: 26 tani farki (ret/kabul karari ayni; 1'i self FAZLA: linear_9f8de32eb3
       kismi tasima). Self L005/L009/L010/L011 sozcuk tanilarini basmiyor (P001 basiyor, ret ayni). Iki tarafin da reddettigi
@@ -1011,10 +1011,10 @@
 - [x] G69 [M] (KAPANDI D-1019) (D-1003, H2) annotasyonsuz GENERIC yapi literali (`degisken k = Kutu { deger: x };`) tip denetiminden geciyor, iki
   derleyici de gecersiz IR uretiyor ("Cannot allocate unsized type"). C'de tamsayi/kesirli literalli alan T001 (tesadufi), digerleri OK.
   Cozum: tip argumanlarini alan degerlerinden cikar (`Kutu<tam32>`); o zamana dek SESLI (clang) hata, sessiz yanlis cevap degil.
-- [ ] G86 [S] (D-1022, H2) annotasyonsuz dizi literalinde eleman `|x| ..` ya da `değer(..)`/`tamam(..)` ise uretim BAGIRARAK dusuyor
+- [x] (KAPANDI D-1036/D-1038) G86 [S] (D-1022, H2) annotasyonsuz dizi literalinde eleman `|x| ..` ya da `değer(..)`/`tamam(..)` ise uretim BAGIRARAK dusuyor
       (`değişken l = [|x: tam32| x + 1]`, `[değer(f())]`); denetleyici OK diyor. Annotasyonla (`l: Dizi<işlev(tam32) -> tam32>`) calisir.
       Yapilacak: `alici_tn`e lambda ve secimlik/sonuc kurucusu icin turetilmis tip dugumu (`tn_uret`).
-- [ ] G87 [M] (D-1024, H2) generic islev BASVURU tipiyle cagrilinca ozellestirme bozuk: `kimlik(&m)` (m: tam64) `kimlik$i64`e, `kutula(&n)`
+- [x] (KAPANDI D-1038; sessizdi: `kimlik(&n).b` 0 veriyordu) G87 [M] (D-1024, H2) generic islev BASVURU tipiyle cagrilinca ozellestirme bozuk: `kimlik(&m)` (m: tam64) `kimlik$i64`e, `kutula(&n)`
       `K$i32`ye gidiyor (isaretci yerine deger genisligi). Cogu gecersiz IR (SESLI), `kutula`da imza uyusmazligi sessiz olabilir. Eskiden beri.
 - [ ] G88 [L] (D-1024, H3) garanti envanterinde ACIK kalan 9 satir (`grep ACIK test/garanti/beklenen.tsv`; lineer 13 + yetki 2 D-1027'de, sabit
       sure 3 + degismezlik 2 D-1028'de kapandi): S 1: `&Dizi`ye `dizi_ekle` (G92) · D (paylasim) 8: takma ad, basvuru tasiyan
@@ -1043,9 +1043,14 @@
 - [x] (KAPANDI D-1030) **G94 [M] (H2, SESSIZ YANLIS)** govdedeki opak `T` somut tip isteyen yerlere sessizce geciyordu (`metin_uzunluk(a)`, `eğer a`,
       `a ve b`, `a()`, `a[0]`, `a.v`, `için i: a`, kapanis argumani, `k.v = 5`); generic `uygula` icinde `kendin.yok()` ve yanlis arite sessizdi;
       somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
-- [ ] **G95 [M] (D-1030, H2)** [literal çıkarsaması KAPANDI D-1037; kalan yan bulgular] `kendin.tut(3)` (parametre `T`) sessiz; literal, T başka
-      argümandan `dtam8`/`kesirli32` iken T001 (`gk(b, 250)`), T önce literalden bağlanınca T001 (`ters(-1, k)`): gereksiz red;
-      iç içe desende bağlama (`değer(Q::V(z))`) T002 (gereksiz red); `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007.
+- [ ] G105 [M] (C86-001, H3) `&d.alan` (salt okunur alan başvurusu) alanı geçici yapıya KOPYALAYIP adresini veriyor, `&değişken d.alan`
+      doğrudan adresi. Dizi tanıtıcısı paylaşıldığı için içerik yazımı görünür, alanın kendisi sonradan atanırsa görünmez. Örnek:
+      `docs/drivers/codex86_bulgular.md`.
+- [ ] G106 [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
+- [ ] G104 [M] (D-1038, H2) şeritleri FARKLI vektör dilden kurulamıyor (yalnız `vektor_doldur`; `vektör_yükle`/`sakla` SIMD belgesinde var,
+      gerçeklenmedi) → şerit işlemleri uygulamada sınırlı. Yükle/sakla ekle ya da 1.0 dışına yaz. `>>`/`<<` vektörde T028.
+- [ ] **G95 [S] (D-1030, H2)** [metot argümanı, literal sırası KAPANDI D-1038] kalan: iç içe desende bağlama (`değer(Q::V(z))`, `tamam(değer(v))`)
+      T002 veriyor: özellik eksik, her şekli gürültülü (bağlamasız iç içe desen çalışır); `ifşa(uygula1(|q: sabitsüre<tam32>| q + 1, s))` sahte CT007.
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
   (literal `Dizi<tam32>` kuruluyor, `T` cikarimi `ilk$i32` seciyor, govdede eleman genisligi i32); `T = metin` → exit 139 /
@@ -6068,3 +6073,22 @@
   bağlanmış kapanıştan dönen `dizi_olustur` (denetleyicide sessizdi).
   Yeni tanı T048: tip argümanı sayısı (`k: K`, `K<a, b>`, `N<tam32>`, `uygula K {`); C de kabul edip geçersiz IR veriyordu.
   Ders: "bilinen açık" listesindeki kısıt yorumu (`üretici T = &U taşımaz`) üretici değişince bayatlar; listeyi her işte yeniden ölç.
+- 2026-12-24 D-1038 (H2): GENERİC ÇAĞRIDA T'NİN KAYNAĞI + ŞERİT İŞLEMLERİ (G67, G86, G87 KAPANDI; G95 yalnız iç içe desen). Eski açık maddeler
+  yeni derleyiciyle yeniden ölçüldü; "çoğu sesli" diye kayıtlı G87 SESSİZDİ. Bulunan sessiz yanlışlar:
+  (1) `kimlik(&n).b` 0 — doğrudan `x: T` parametresinde argümanın `&`si soyuluyor, yapı değerle geçiyordu; (2) `gk(b, 2.5)` (b: kesirli32)
+  double geçiyordu; (3) `k.ilk("abc", 12)`: metot argümanları alıcı kadar kaymıyor, U sonraki argümandan bağlanıyordu; (4) `dtam8` vektörde
+  `/` ve `%` işaretli (200 / 3 = -18), aynı generic işlev dtam8 ve tam8 vektörle tek gövde paylaşıyordu (`$<..>u` ayrımı).
+  Çıplak sayı literali T'yi en son bağlar (işlev, metodun kendi parametresi, dönüş tipi): `gk(-1, k)`, `gk(250, b)` gereksiz T001'di.
+  Generic metodun argümanı alıcının TAM tipine sorulur (`gmetot_tam`: annotasyonsuz alıcı, `kendin`, `Dizi<T>`, `&K<T>`); öncesinde sessizdi.
+  `vektor_esit/kucuk/buyuk/sec/min/max/ve_azalt/veya_azalt` üretiliyor; indirgeme bildirimi yalnız kullanılınca, modül sonunda.
+  Kâhinlerin yakaladıkları: `vektör<T, 4>` parametresinde T hiç birleşmiyordu (`bol(dtam8 vektör, tam32 vektör)` sessiz); aritmetik ifadenin
+  tip düğümü yoktu (`[-(8589934592 + 1)]` 32 bite kırpılıyordu, sessiz); fazla argümanlı generic çağrı derleyiciyi çökertiyordu (bu işin
+  kendi gerilemesi, bozma taraması buldu).
+  Kanıt: cg_generic_baglama, cg_metot_ozgen_bag, cg_vektor_islem, cg_sayi_agaci_tipi (eski derleyicide hepsi düşüyor), tc139_01-04; 23 sabotajın 23'ü yakalanıyor.
+  İlk turda beşi sessizdi: ikisi gereksiz kodu gösterdi (silindi), üçü korpus eksiğiydi (`vektor_doldur` bütün şeritleri eşit kurar:
+  min/umin ve ve/veya ayırt edilemez → ham işaretçiyle farklı şeritli örnek).
+- 2026-12-24 Dalga 84–86 entegrasyonu (tek dal `entegre/84-86`): 84 geniş/dayanıklılık takımları ve yük kökleri (H5) · 85 kılavuz, kurulum
+  tarifi, tam HD masaüstü turu (H8, H6) · 86 parametre imzaları (`imza_tara`), ARM masaüstü eşliği, 56 bozuk dosya, 12 turluk bellek
+  dengesi (H3, H4, H6). Entegrasyon düzeltmeleri: üç dalganın kapsam denetimi `surucu_envanteri.py`de tek tablo; tümüyle QEMU'ya bağlı
+  kapılar QEMU'suz konakta (CI) `konak.py yalniz:<mimari>` ile bildirerek atlanır (CI'da `kilavuz` ve `gop_tam_hd` düşüyordu); dört yeni
+  kapı bellek tablosuna eklendi; C84-003 dondurulmuş özet yenilendi. C84-001/002/004 dalga 88'de; C86-001 → G105.

@@ -1,0 +1,31 @@
+// [D-1038] Metodun KENDİ generic parametresi: argümanlar alıcıdan bir kayar (U sonraki argümandan bağlanıyordu), sayı literali en son.
+yapı K { a: tam64; v: tam32; }
+yapı N { a: tam64; b: tam32; }
+uygula K {
+    işlev ilk<U>(&kendin, u: U, n: tam32) -> U { ver u; }
+    işlev son<U>(&kendin, n: tam32, u: U) -> U { ver u; }
+    işlev esl<U>(&kendin, a: U, b: U) -> U { ver b; }
+}
+işlev k1() -> tam32 { değişken k = K { a: 1, v: 2 }; değişken t: tam64 = 8589934592; değişken r = k.ilk(t, 12); eğer r == t { ver 42; } ver 1; }
+işlev k2() -> tam32 { değişken k = K { a: 1, v: 2 }; ver metin_uzunluk(k.ilk("abc", 12)) + 39; }
+işlev k3() -> tam32 { değişken k = K { a: 1, v: 2 }; eğer k.son(12, 8589934592) == 8589934592 { ver 42; } ver 1; }
+işlev k4() -> tam32 { değişken k = K { a: 1, v: 2 }; değişken n = N { a: 1, b: 42 }; ver k.ilk(&n, 12).b; }
+işlev k5() -> tam32 { değişken k = K { a: 1, v: 2 }; değişken t: tam64 = 8589934592; değişken r = k.esl(1, t); eğer r == t { ver 42; } ver 1; }
+işlev k6() -> tam32 { değişken k = K { a: 1, v: 2 }; değişken q: kesirli32 = 1.5; değişken r = k.esl(q, 2.5); eğer r == 2.5 { ver 42; } ver 1; }
+işlev k7() -> tam32 { değişken k = K { a: 1, v: 2 }; değişken t: tam64 = 5; değişken r = k.esl(t, -1); eğer r == -1 { ver 42; } ver 1; }
+işlev k8() -> tam32 { değişken k = K { a: 1, v: 2 }; değişken l = [k.ilk("abc", 12)]; ver metin_uzunluk(l[0]) + 39; }
+işlev l4() -> tam32 { değişken k = K { a: 1, v: 2 }; değişken r = k.esl(1, 2); ver r + 40; }
+işlev l6() -> tam32 { değişken k = K { a: 1, v: 2 }; değişken q: kesirli32 = 1.5; değişken r = k.esl(2.5, q); eğer r == 1.5 { ver 42; } ver 1; }
+işlev main() -> tam32 {
+    eğer k1() != 42 { ver 1; }
+    eğer k2() != 42 { ver 2; }
+    eğer k3() != 42 { ver 3; }
+    eğer k4() != 42 { ver 4; }
+    eğer k5() != 42 { ver 5; }
+    eğer k6() != 42 { ver 6; }
+    eğer k7() != 42 { ver 7; }
+    eğer k8() != 42 { ver 8; }
+    eğer l4() != 42 { ver 9; }
+    eğer l6() != 42 { ver 10; }
+    ver 42;
+}

@@ -1,0 +1,113 @@
+yol	okur	durum ve ölçüm	karar	tarihsel veya dış adlar
+AGENTS.md	proje ekibi	Sahibinin kaydı, yalnız bağlantı denetimi	kalsın	-
+BADGES.md	proje ekibi	Tarihsel plan veya not, güncel başvurular denetlendi	kalsın	-
+BARE_METAL_DESTEK.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+CLAUDE.md	proje ekibi	Sahibinin kaydı, yalnız bağlantı denetimi	kalsın	-
+CONTRIBUTING.md	dil ve derleyici geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+DECISIONS_LOG.md	proje ekibi	Sahibinin kaydı, yalnız bağlantı denetimi	kalsın	-
+KIRMIZI_QUEUE.md	proje ekibi	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	src/bolge.h test/test_drf.c
+LOOP.md	proje ekibi	Sahibinin kaydı, yalnız bağlantı denetimi	kalsın	-
+NOTES_TRACK_B.md	proje ekibi	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	src/llvm.c
+PROGRESS.md	proje ekibi	Tarihsel plan veya not, güncel başvurular denetlendi	kalsın	-
+README.md	ilk kez kuranlar	Güncel, calistir_kurulum ve calistir_kurulum_qemu	kalsın	-
+belgeler/ARM64_Fiziksel_Donanim_Kontrol_Listesi.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/BASLAMAK.md	ilk kez kuranlar	Güncel, calistir_kurulum ve calistir_kurulum_qemu	birleştir	-
+belgeler/D3_Selfhost_Parite_Denetimi.md	dil ve derleyici geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Dosya_Sistemi_Yazma_Sirasi.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/F4.2b_Direktif.md	proje ekibi	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	src/llvm.c
+belgeler/G6_Ag_Acilis.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/G6_Mini_Donanim.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/G6_Mini_Ilk_Acilis.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/Gercek_Donanim_Seri_Dongu.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/Gizli_Hat.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/HDA_cAVS.md	donanım ekibi	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	include/drm/drm_eld.h include/sound/hda_register.h include/sound/hda_verbs.h include/sound/hdaudio.h sound/hda/hdac_controller.c sound/hda/hdac_stream.c sound/pci/hda/hda_intel.c
+belgeler/KAPI_YUZEY_HARITASI.md	test ve sürüm ekibi	Üretilen harita, calistir_uretilenler	kalsın	-
+belgeler/KEMGU-novelty-pozisyon.md	dil ve derleyici geliştiricileri	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	src/escape.c src/llvm.c
+belgeler/KEMGU_1.0_Hedefi.md	sürüm adayını değerlendirenler	Taslak, bağlantılar denetlendi	kalsın	-
+belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md	dil ve derleyici geliştiricileri	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	m/kutu.kem src/ana.c src/arayuz.c
+belgeler/KEMGU_Bellek_Modeli.md	dil kuramı araştırmacıları	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_Capability_Spec_V1.md	dil ve derleyici geliştiricileri	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	test/ornekler/yetki_temel.kem test/test_capability.c
+belgeler/KEMGU_DRF_Genisletme_Plan.md	dil kuramı araştırmacıları	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	belgeler/KEMGU_Makale_Tasari.md src/bolge.c src/bolge.h src/escape.c src/tip_kontrol.c
+belgeler/KEMGU_DRF_Lemmalar.md	dil kuramı araştırmacıları	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_DRF_Mekanize_Spec.md	dil kuramı araştırmacıları	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	BET/Boundedness.lean Drf/Drf.lean Drf/L0BolgeKorunumu.lean Drf/L1BolgeThreadTekilligi.lean Drf/L2LinearMoveCrossThread.lean Drf/L3LinearClosureSoundness.lean Drf/L4FrozenRegionRead.lean Drf/L5KanalAtomikTransfer.lean Drf/L6CapabilityLinear.lean Drf/L7BellekErisimTipSoundness.lean MemSafety/Theorems.lean Sem/Core.lean Sem/SmallStep.lean SideChannel/NonInterference.lean Soundness/Main.lean
+belgeler/KEMGU_DRF_Teoremi.md	dil kuramı araştırmacıları	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	test/test_drf.c
+belgeler/KEMGU_Dalga26_Karisik_Yuk.md	dil ve derleyici geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_Direktif_Ek_v1.1.md	proje ekibi	Tarihsel plan veya not, güncel başvurular denetlendi	kalsın	-
+belgeler/KEMGU_Drone_Baglantisi.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md	dil ve derleyici geliştiricileri	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	scratchpad/a0_buyume.py scratchpad/e4k_kaynak_boy.py
+belgeler/KEMGU_Grammar_EBNF.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/KEMGU_Kurulum.md	ilk kez kuranlar	Güncel, calistir_kurulum ve calistir_kurulum_qemu	kalsın	-
+belgeler/KEMGU_Lexer_Spesifikasyonu.md	dil ve derleyici geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_Linear_Types_Spec_V1.md	dil ve derleyici geliştiricileri	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	test/test_linear.c
+belgeler/KEMGU_Mekanize_Onarim_Plan.md	dil kuramı araştırmacıları	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	Soundness/Main.lean
+belgeler/KEMGU_Metateorem_V3.md	dil kuramı araştırmacıları	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	Kemgu/MemSafety/Theorems.lean Kemgu/Soundness/Main.lean
+belgeler/KEMGU_OS_ARM_SMP.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_Ag.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_Donanim_Baslatma_Bekcisi.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_Donanim_Yol_Haritasi.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_Gercek_Donanim_Kilavuzu.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_Klavye_Duzeni.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	kabuk ve masaüstü kullanıcıları	Güncel, calistir_kilavuz ve calistir_bm_x86_belge15	kalsın	-
+belgeler/KEMGU_OS_Mimari.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_Program_Yazma.md	kullanıcı programı yazarları	Güncel, calistir_bm_x86_belge15	kalsın	-
+belgeler/KEMGU_OS_SMP.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_Sabotaj_Envanteri.md	test ve sürüm ekibi	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_Syscall_ABI.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_OS_USB_Olaylari.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_Operasyonel_Semantik.md	dil kuramı araştırmacıları	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	belgeler/KEMGU_Operasyonel_Semantik_Tam.md belgeler/Tip_Sistemi.md src/bolge.h src/bolge_atama.c src/tip_kontrol.c
+belgeler/KEMGU_Raspberry_Pi.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/KEMGU_Realtime_Spec_V1.md	dil ve derleyici geliştiricileri	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	test/test_wcet.c
+belgeler/KEMGU_SIMD_Spec_V1.md	dil ve derleyici geliştiricileri	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	test/test_simd.c
+belgeler/KEMGU_Sabitsure_Spec_V1.md	dil ve derleyici geliştiricileri	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	test/ornekler/otp_anahtar.kem test/test_sabitsure.c
+belgeler/KEMGU_Test_Altyapisi.md	test ve sürüm ekibi	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KEMGU_Yetki_Odunc_Tasarim.md	dil ve derleyici geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/KILAVUZ.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/KURULUM.md	ilk kez kuranlar	Güncel, calistir_kurulum ve calistir_kurulum_qemu	birleştir	-
+belgeler/Kanal_Omru_Arastirma_Notu.md	dil ve derleyici geliştiricileri	Tarihsel veya dış örnekler ayrıldı, diğer başvurular denetlendi	kalsın	selfhost/checker.kem src/ast.h src/llvm.c src/tip_kontrol.c
+belgeler/Kararlilik.md	test ve sürüm ekibi	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Linguist_Basvurusu.md	dil ve derleyici geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/M900_Tiny_Ilk_Acilis.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/MAVLink_Seri.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/MIMARI.md	dil ve derleyici geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Surum_Notlari_1.0.md	sürüm adayını değerlendirenler	Taslak, bağlantılar denetlendi	kalsın	-
+belgeler/TaggedUnion_Codegen_Direktif.md	dil ve derleyici geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Tarayici_T1.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Tarayici_T2.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Tarayici_T3.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Tarayici_T4.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Tarayici_T5.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Tarayici_T6.md	işletim sistemi geliştiricileri	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/Test_Kosucu.md	test ve sürüm ekibi	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/X86_Fiziksel_Donanim_Kontrol_Listesi.md	donanım ekibi	Başvurular denetlendi, fiziksel kabul ölçülmedi	kalsın	-
+belgeler/Yuk_Altinda_Kararlilik.md	test ve sürüm ekibi	Başvurular denetlendi, davranış ayrıca ölçülmedi	kalsın	-
+belgeler/arsiv/BASLAMAK.md	proje geçmişini inceleyenler	Tarihsel, yalnız bağlantı ve güncel karşılık	belgeler/arsiv/	-
+belgeler/arsiv/D-086_Driver_Entegrasyon_Gunlugu.md	proje geçmişini inceleyenler	Tarihsel, yalnız bağlantı ve güncel karşılık	belgeler/arsiv/	-
+belgeler/arsiv/KEMGU-OS-readiness.md	proje geçmişini inceleyenler	Tarihsel, yalnız bağlantı ve güncel karşılık	belgeler/arsiv/	-
+belgeler/arsiv/MIMARI.md	proje geçmişini inceleyenler	Tarihsel, yalnız bağlantı ve güncel karşılık	belgeler/arsiv/	-
+belgeler/dil/KEMGU_Dil_Tanimi_1.0.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/dil/anahtar.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/dil/dizin.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/dil/editor.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/dil/gramer.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/dil/panik.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/dil/tani.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/dil/yerlesik.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/kitap/01-baslangic.md	dil öğrenenler	Örnekler calistir_kitap, başvurular calistir_belge_baglari	kalsın	-
+belgeler/kitap/02-akis.md	dil öğrenenler	Örnekler calistir_kitap, başvurular calistir_belge_baglari	kalsın	-
+belgeler/kitap/03-veri.md	dil öğrenenler	Örnekler calistir_kitap, başvurular calistir_belge_baglari	kalsın	-
+belgeler/kitap/04-bellek.md	dil öğrenenler	Örnekler calistir_kitap, başvurular calistir_belge_baglari	kalsın	-
+belgeler/kitap/05-tekkez.md	dil öğrenenler	Örnekler calistir_kitap, başvurular calistir_belge_baglari	kalsın	-
+belgeler/kitap/06-moduller.md	dil öğrenenler	Örnekler calistir_kitap, başvurular calistir_belge_baglari	kalsın	-
+belgeler/kitap/07-gorev.md	dil öğrenenler	Örnekler calistir_kitap, başvurular calistir_belge_baglari	kalsın	-
+belgeler/kitap/08-yetki.md	dil öğrenenler	Örnekler calistir_kitap, başvurular calistir_belge_baglari	kalsın	-
+belgeler/kitap/tani-dizini.md	dil öğrenenler	Üretilen dizin, calistir_uretilenler	kalsın	-
+belgeler/stdlib/README.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/stdlib/dizi.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/stdlib/dosya.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/stdlib/karsilastir.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/stdlib/kripto.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/stdlib/matematik.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/stdlib/metin.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/stdlib/opsiyonel.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/stdlib/sayisal.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-
+belgeler/stdlib/sonuc.md	dil ve kitaplık kullanıcıları	Bağlantılar denetlendi, dil kapsamı H2	kalsın	-

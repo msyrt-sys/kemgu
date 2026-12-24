@@ -6,6 +6,7 @@ import zlib
 from pathlib import Path
 
 from dalga12_fat import Fat
+from kisa_yardim import kisa_yardim
 from dalga12_kahin import fsck
 from surec_imaj import GUNLUK, usb_hazirla
 
@@ -37,7 +38,9 @@ if __name__=="__main__":
     a=p.parse_args()
     programlar={f.name:f.read_bytes() for f in (a.dizin/"kullanici").glob("*.elf")}
     assert {"duzenle.elf","dosyalar.elf","hesap.elf","kedi.elf","say.elf"}<=programlar.keys()
-    parcalar=usb_hazirla(a.dizin,programlar,ayar=b"tani=1\r\n" if a.tani else None)
+    parcalar=usb_hazirla(a.dizin,programlar,dosyalar={"yardim.txt":kisa_yardim()},
+                         ayar=b"tani=1\r\n" if a.tani else None)
     dogrula(a.dizin,parcalar,programlar)
+    assert Fat(parcalar[1].read()).get("/VERI/yardim.txt")==kisa_yardim()
     os.replace(parcalar[0].disk,a.hedef)
     print(f"{a.hedef.resolve()} — {a.hedef.stat().st_size} bayt, {len(programlar)} ELF")

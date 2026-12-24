@@ -110,5 +110,5 @@ sayısıdır. Liste diskin boş olduğunu garanti etmez.
 yuva numarasından farklı olabilir. Hedefi ayırt edemiyorsanız durun.
 Yalnız boş olduğu doğrulanan ikinci aygıt için `kur nvme1 --evet` kullanın.
 Kurulumdan sonra USB'yi çıkarın ve F9 menüsünde kurulu sistemi seçin.
-[Kurulum ve kesinti sonrası devam](KEMGU_OS_Kullanici_Kilavuzu.md#diske-kurulum)
+[Kurulum ve kesinti sonrası devam](KEMGU_Kurulum.md#sanal-nvme-kurulumu)
 adımlarında da her açılışta hedef adını yeniden kontrol edin.

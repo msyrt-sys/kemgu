@@ -1,3 +1,5 @@
+> Arşiv. İlk çekirdekten önceki durum değerlendirmesi. [Güncel karşılığı](../KEMGU_OS_Mimari.md).
+
 # KEMGU-OS Readiness Envanteri — SALT-OKUNUR Zemin Tespiti
 
 > **Amaç:** OS C0 (mimari) kararından önce, KEMGU'nun bare-metal/OS yeteneklerinin DÜRÜST envanteri. Orchestrator'ın mimari önerisine girdi.

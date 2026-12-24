@@ -1,0 +1,37 @@
+// [D-1038] Annotasyonsuz bağlamda sayı AĞACININ tipi (denetleyiciyle aynı): literal ağacı öteki tarafa uyar, ikisi de literalse geniş olan.
+// Öncesinde `[-(8589934592 + 1)]` 32 bite kırpılıyor (SESSİZ), `değer(..)`/`K { v: .. }`/`vektor_doldur(..)` geçersiz IR veriyordu.
+yapı K<T> { v: T; }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev s1() -> tam32 { değişken a = vektor_doldur(-(8589934592 + 1)); eğer vektor_eleman(a, 1) == -8589934593 { ver 42; } ver 1; }
+işlev s4() -> tam32 { değişken a = vektor_doldur(8589934592 + 1); eğer vektor_eleman(a, 1) == 8589934593 { ver 42; } ver 1; }
+işlev s5() -> tam32 { değişken a = [8589934592 + 1]; eğer a[0] == 8589934593 { ver 42; } ver 1; }
+işlev s6() -> tam32 { değişken a = değer(-(8589934592 + 1)); eşleş a { değer(x) => { eğer x == -8589934593 { ver 42; } } _ => {} } ver 1; }
+işlev s7() -> tam32 { değişken a = 1 + 8589934592; eğer a == 8589934593 { ver 42; } ver 1; }
+işlev s8() -> tam32 { değişken a = [-(1 + 8589934592)]; eğer a[0] == -8589934593 { ver 42; } ver 1; }
+işlev s9(t: tam64) -> tam32 { değişken a = [-(t * 8589934592)]; eğer a[0] == -42949672960 { ver 42; } ver 1; }
+işlev sa(t: tam64) -> tam32 { değişken a = [2 * (1 + t)]; eğer a[0] == 12 { ver 42; } ver 1; }
+işlev sb() -> tam32 { değişken a = değer(8589934592 * 2 + 1); eşleş a { değer(x) => { eğer x == 17179869185 { ver 42; } } _ => {} } ver 1; }
+işlev sc() -> tam32 { değişken a = K { v: 1 + 8589934592 }; eğer a.v == 8589934593 { ver 42; } ver 1; }
+işlev sd() -> tam32 { değişken a = kimlik(-(1 + 8589934592)); eğer a == -8589934593 { ver 42; } ver 1; }
+işlev se(kk: kesirli32) -> tam32 { değişken a = [-(kk + 1.0)]; eğer a[0] == -2.5 { ver 42; } ver 1; }
+işlev sf(u: dtam8) -> tam32 { değişken a = [(u / 3) + 0]; değişken q: tam32 = a[0] olarak tam32; eğer q == 66 { ver 42; } ver 1; }
+işlev sg() -> tam32 { değişken a = [~(8589934592 | 1)]; eğer a[0] == -8589934594 { ver 42; } ver 1; }
+işlev sj() -> tam32 { değişken a = |x: tam32| -(1 + 8589934592); eğer a(1) == -8589934593 { ver 42; } ver 1; }
+işlev main() -> tam32 {
+    eğer s1() != 42 { ver 1; }
+    eğer s4() != 42 { ver 2; }
+    eğer s5() != 42 { ver 3; }
+    eğer s6() != 42 { ver 4; }
+    eğer s7() != 42 { ver 5; }
+    eğer s8() != 42 { ver 6; }
+    eğer s9(5) != 42 { ver 7; }
+    eğer sa(5) != 42 { ver 8; }
+    eğer sb() != 42 { ver 9; }
+    eğer sc() != 42 { ver 10; }
+    eğer sd() != 42 { ver 11; }
+    eğer se(1.5) != 42 { ver 12; }
+    eğer sf(200) != 42 { ver 13; }
+    eğer sg() != 42 { ver 14; }
+    eğer sj() != 42 { ver 15; }
+    ver 42;
+}

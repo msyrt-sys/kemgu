@@ -13,7 +13,10 @@ tur() (
     calisma_izle "$w"
     mkdir -p "$w/kullanici"
     local -a kaynaklar=(test/kullanici/*.kem)
-    if [[ ${SUREC_KAHIN:-} == program15_kahin && ${PROGRAM15_TEK:-} == saat ]]; then
+    # Belge kâhini kaynak listesini denetler ve kullandığı her ELF’i kendisi derler.
+    if [[ ${SUREC_KAHIN:-} == belge15_kahin ]]; then
+        kaynaklar=()
+    elif [[ ${SUREC_KAHIN:-} == program15_kahin && ${PROGRAM15_TEK:-} == saat ]]; then
         kaynaklar=(test/kullanici/saat.kem)
     fi
     if [[ ${SUREC_SENARYO:-} == fd-yalitim ]]; then
