@@ -6053,6 +6053,8 @@
   (b) `boş` dönen kapanışın argümanı 32 bit gidiyordu: D-1034'ün kendi gerilemesi, takım yeşildi; kâhin de görmez, `cg_kapanis_modul` tutar.
   Gürültülü olup kapananlar: `*c` (c: &Çeşit), generic işlevdeki kapanış, vektör elemanı/yükü/alanı, `dizi_al(xs, 0)(x)`, `k(3)(x)`,
   Türkçe yapı adıyla generic örnek, yerleşik dönüşünün bağlamsız tipi (`[metin_birlestir(a, b)]`; tek kaynak `yerlesik_imzalari_kur`).
+  ARM takımı yeşil, x86 CI kırmızıydı: `ds[1](2)` (mantıksal dönüş) `i1` yerine `i32` okuyordu (D-1017 sınıfı; üst bitler çöp, ARM64 göstermez).
+  Dönüş IR'ı her yerde `ll_tip_sonuc`tan gelmeli. Derleyici değişikliğinde `calistir_altin_sonuc` + `calistir_esdeger` G6'da da koşulur (`~/g6_kos.sh`).
   Ders: bir düğümden tip okuyan yeni yol, düğüm YOKSA eski yolun bildiğini de bilmeli; yedeği silmeden önce "-1" dönen şekilleri say.
 - 2026-12-24 D-1036 (H2/H3): TİPİ BELİRLENEMEYEN BAĞLAMA T014 (`değişken a = hiç;`, `tamam(1)`, `hata(x)`, yüksüz generic varyant ve bunları
   saran dizi/kapanış). Kabul edilip geçersiz IR veriyordu. G101 kapandı: blok kapanışın her `ver`i bildirilen dönüşe uyar (`ver 1`, `ver []`, `ver hiç`)
