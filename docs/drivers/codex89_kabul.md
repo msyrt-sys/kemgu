@@ -34,3 +34,22 @@ etiket bu alanlarda eşit çıkamaz. Bu denetim bütün ekranın tüm olası dü
 ARM menü yerine F1, F2 ve F4 kullanır. Türkçe ad, x86'da klasörden çift
 tıklamayla, ARM'da Ctrl+F ve Enter ile açılır. ARM kayıt sonrası kabukta cat,
 x86 kapanıştan sonra bağımsız FAT okuyucusu kullanır.
+
+## Klavye ve fare karşılaştırması
+
+`make -j1 calistir_arm_girdi89` iki ayrı 1024×768 konukta aşağıdaki
+yolları karşılaştırır. İlk iki terminal açılışta vardır. Karşılaştırma,
+ortak metin girdisi için her iki yolda da klavyeyi kullanır.
+
+| İş | Klavye | Fare | Denetlenen sonuç |
+|---|---|---|---|
+| Terminali öne getir, taşı ve büyüt | Alt+Tab, Alt+ok, Alt+Shift+ok | Gövdeyi seç, başlık ve köşeyi sürükle | Odak rengi, kenar, kayıtta 72×80 konum ve 280×176 boyut |
+| Ayarlar | F1, Tab ile satırlar ve iki başlık düğmesi, Enter | Çubuk ve kapatma düğmesi | Başlık, klavyede odak rengi ve çerçevesi, Terminale dönüş |
+| Dosyalar | F2, Tab ve Enter | Çubuk, dosya satırı, Aç | Seçili iki ad ve renkleri |
+| Düzenle | Tab ve Enter | Ctrl+S Kaydet satırı | Alt çizgi, anot, Kaydedildi ve bağımsız FAT okuması |
+| Görüntüleyici | Dosyada Enter, Alt+F4 | Aç ve kapatma düğmesi | 544×304 PNG ve Dosyalar'a dönüş |
+| Görev yöneticisi | F4, Tab ve Enter | Görev düğmesi ve F2 Ayrıntı satırı | Serbest ve Ağ bayt etiketleri |
+
+Son karşılaştırma yukarıdaki sabit ekran alanlarını, dosya içeriğini ve
+CRC denetimli pencere kaydını bayt bayt yapar. Anlık saat ve değişken
+sayaç değerleri bu karşılaştırmanın dışındadır.

@@ -682,7 +682,7 @@ işlev pnc_gorunen_pencere(m: &PencereMasa, p: &Pencere, taban: tam64, x: tam32,
     eğer bas<x { bas=x; }
     iken bas<uc {
         değişken renk: tam32=pnc_dekor(p,m.denetimler,bas-p.x,dy,govde);
-        eğer p.kimlik==m.odak ve m.sekme!=0 ve dy>=4 ve dy<20 {
+        eğer p.kimlik==m.odak ve (m.sekme==1 veya m.sekme==2) ve dy>=4 ve dy<20 {
             değişken sol: tam32=p.x+p.gen-40;
             eğer m.sekme==2 { sol=sol+20; }
             eğer bas>=sol ve bas<sol+16 ve (bas==sol veya bas==sol+15 veya dy==4 veya dy==19) {

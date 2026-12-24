@@ -11,6 +11,7 @@ from arm_kabuk_parite import ISTEM
 from dalga43_arm import EK, git, sol, tus, tikla, piksel_kahini, veri_fat
 from bekle import bekle
 from masa_ozet import arm_hazir
+from masa_temel import alan, duvar_ornekleri, resim_denetle
 
 BOY = (1024, 768)
 
@@ -23,8 +24,11 @@ def durum(kayit, n):
 
 
 def dene(w, yol):
+    sonuc = bytearray()
+    dosyalar = {'': {'yazi.txt': b'not', 'resim.png': duvar_ornekleri()[0][1]},
+                'ayarlar': {'sistem.cfg': b'ekran=1024x768\n'}}
     with kabuk_ac(w/'vm', Path('build/kem_os.img').resolve(), True,
-                  dosyalar={'ayarlar': {'sistem.cfg': b'ekran=1024x768\n'}}, ek=EK) as (c, q, _):
+                  dosyalar=dosyalar, ek=EK) as (c, q, _):
         c.yaz(b'baslat masaustu oturum\n')
         hazir = arm_hazir(c)[0]
         assert hazir == b'MASAUSTU HAZIR 1024x768', hazir
@@ -77,6 +81,7 @@ def dene(w, yol):
             else:
                 tikla(q, 800, 754, *BOY)
             hucre(104, 68, 'Ayarlar', arka=0x326fb2)
+            sonuc.extend(alan(kare()[2], 104, 68, 56, 16))
             if yol == 'klavye':
                 for i, ad in enumerate(('Koyu tema', 'Duvar Varsayılan', 'Klavye Türkçe Q',
                                         'UTC farkı', 'Ağ DHCP', 'Sabit IPv4 adresi', 'RAMFB 1024x768'), 1):
@@ -89,9 +94,84 @@ def dene(w, yol):
             else:
                 tikla(q, 644, 76, *BOY)
             odak(72, 80)
+            klavye = yol == 'klavye'
+
+            def tik(x, y):
+                tikla(q, x, y, *BOY)
+
+            def izle(x, y, ad, arka=0x326fb2):
+                hucre(x, y, ad, arka=arka)
+                sonuc.extend(alan(kare()[2], x, y, 8*len(ad), 16))
+
+            def kapat(x=644, y=76):
+                if klavye:
+                    bas('f4', 'alt')
+                else:
+                    tik(x, y)
+
+            # İki ayrı yolda aynı dosya, pencere ve görünür içerik.
+            izle(80, 84, 'Terminal')
+            if klavye:
+                bas('f2')
+            else:
+                tik(900, 754)
+            izle(104, 68, 'Dosyalar')
+            hucre(104, 108, 'Aç')
+            for ad, sira, adim in [('yazi.txt', 3, 3), ('resim.png', 4, 1)]:
+                y = 124 + 16*sira
+                if klavye:
+                    for _ in range(adim):
+                        bas('tab')
+                else:
+                    tik(122, y+5)
+                izle(104, y, ad, 0x285482)
+                if klavye:
+                    bas('ret')
+                else:
+                    tik(111, 113)
+                if ad.endswith('.txt'):
+                    izle(120, 76, 'Düzenle')
+                    # Metin girişi ortak, kaydetme ve pencere yönetimi ayrı.
+                    bas('a')
+                    izle(120, 100, 'anot', 0x17283b)
+                    if klavye:
+                        bas('tab')
+                        renk(120, 131, 'e6eef5')
+                        bas('ret')
+                    else:
+                        tik(130, 120)
+                    izle(120, 116, 'Kaydedildi', 0x285482)
+                else:
+                    izle(120, 76, 'Görüntüleyici')
+                    bekle('Son PNG pikseli', lambda: alan(kare()[2], 663, 403, 1, 1),
+                          lambda v: v == duvar_ornekleri()[0][2][-1][-1], surec=c.surec)
+                    b = kare()[2]
+                    resim_denetle(b, 'aarch64')
+                    sonuc.extend(alan(b, 120, 100, 544, 304))
+                kapat(660, 84)
+                hucre(104, 68, 'Dosyalar', arka=0x326fb2)
+            kapat()
+            odak(72, 80)
+            hucre(696, 748, 'Görev', arka=0x384c65)
+            if klavye:
+                bas('f4')
+            else:
+                tik(708, 754)
+            izle(104, 68, 'Görev yöneticisi')
+            hucre(104, 108, 'Serbest ')
+            if klavye:
+                bas('tab')
+                renk(104, 139, 'e6eef5')
+                bas('ret')
+            else:
+                tik(122, 130)
+            izle(104, 108, 'Ağ bayt ', 0x17283b)
+            kapat()
+            odak(72, 80)
         c.yaz(b'q')
         c.bekle(ISTEM)
-    kayit = veri_fat(w/'vm/disk.img').get('/AYARLAR/masa.dat')
+    fat = veri_fat(w/'vm/disk.img')
+    kayit = fat.get('/AYARLAR/masa.dat')
     if yol == 'yuk':
         sira = durum(kayit, 32)
         assert sira[-1] == (1, 560, 296, 272, 160, 0)
@@ -99,7 +179,13 @@ def dene(w, yol):
     else:
         assert durum(kayit, 2) == [(1, 192, 128, 272, 160, 0), (1, 72, 80, 280, 176, 0)]
     print('H6 durum', yol, sha256(kayit).hexdigest(), flush=True)
-    return kayit
+    if yol != 'yuk':
+        belge = fat.get('/yazi.txt')
+        assert belge == b'anot'
+        sonuc.extend(belge)
+        sonuc.extend(kayit)
+        print('H6 uygulamalar', yol, sha256(sonuc).hexdigest(), flush=True)
+    return sonuc
 
 
 if __name__ == '__main__':

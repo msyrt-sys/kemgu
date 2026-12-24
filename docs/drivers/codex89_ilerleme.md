@@ -83,3 +83,15 @@ yasak toplu hedefleri çalıştırmadan rc 77 döndürür. Tam takım yok.
 - Boş terminal satırı sınırı mevcut çizim bağlamında ilk kullanımda
   hesaplanıyor. Güvensiz blok sayacı 91'den tekrar 89'a indi. Tavan
   değişmedi. Yeni derleyiciyle 118 kaynak için 133 blok, denetim geçti.
+
+## B · Ek doğrulama · 02.15–02.21
+
+- İlk iki yolun yalnızca Ayarlar ve pencere düzeni için karşılaştırıldığını
+  gördüm. RAMFB çubuğuna Görev düğmesi ekledim. Aç, Kaydet ve Ayrıntı
+  satırlarında Tab ile alt çizgi, Enter ve fare aynı işleve ulaşıyor.
+  İki ayrı konukta altı uygulamanın seçilen alanları, kaydedilen belge ve
+  oturum kaydı aynı. Metin girişi her iki yolda klavyeden yapıldı.
+- ARM ve x86 üçer kipte tekrar geçti. calistir_arm_masa_eslik ve
+  dalga43_arm.sh geçti. test_secili yine tam takım istedi ve engellendi.
+  Eşzamanlı derlemeler sırasında 30.000 olay kayıpsız ulaştı ancak
+  61,582 sn, 60±0,5 sn sınırını aştı. Kapı doğru biçimde kırmızı oldu.
