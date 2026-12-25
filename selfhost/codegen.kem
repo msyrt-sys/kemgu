@@ -47,7 +47,10 @@ yapı Ayr {
     // -> her parse hatasi SESSIZCE "OK" oluyordu (C: P090/P264/...). Tablo C'nin
     // `--checkdump` bicimiyle (KOD\tsat\tsut) rapor edilebilmesi icin var.
     ph_kod: Dizi<metin>;
-    sh_sat: tam32;  sh_sut: tam32;  sh_kod: metin;  sh_tek: tam32;  ph_kis: tam32;   // [D-657] tekrar bastirma
+    ph_kis: tam32;   // 100 tanı sınırı aşıldı: gerisi yazılmaz
+    bild_sut: tam32;   // [D-????] C98-003: içinde bulunulan işlev/metot bildiriminin sütunu (0 = yok)
+    eger_dali: tam32;  // 1: sıradaki blok bir `eğer`in ilk dalı (`parse_blok` okur ve sıfırlar)
+    mod_sut: tam32;    // içinde bulunulan `modül`ün sütunu (0 = üst düzey)
     ph_sat: Dizi<tam32>;
     ph_sut: Dizi<tam32>;
     ek_i: Dizi<tam32>;  ek_ad: Dizi<metin>;   // [D-????] basılan listenin i. tanısının iletisine eklenen ad (P046, T045)
@@ -910,8 +913,7 @@ işlev hatali_ekle(p: &değişken Ayr, kod: metin, satir: tam32, sutun: tam32, p
 işlev hatali_bildir(p: &değişken Ayr) -> tam32 {
     iken (p.lh_i < dizi_boyut(p.lh_tok)) ve (dizi_al(p.lh_tok, p.lh_i) <= p.imlec) {
         değişken t: tam32 = dizi_al(p.lh_tok, p.lh_i);
-        dizi_ekle(p.ph_kod, dizi_al(p.lh_kod, p.lh_i));
-        dizi_ekle(p.ph_sat, dizi_al(p.t_sat, t)); dizi_ekle(p.ph_sut, dizi_al(p.t_sut, t));
+        parse_hata_konum(p, dizi_al(p.lh_kod, p.lh_i), dizi_al(p.t_sat, t), dizi_al(p.t_sut, t));
         p.lh_i = p.lh_i + 1;
     }
     ver 0;
@@ -1662,68 +1664,141 @@ işlev ilerle(p: &değişken Ayr) -> tam32 {
     eğer p.lh_i < dizi_boyut(p.lh_tok) { hatali_bildir(p); }
     ver 0;
 }
-// Beklenen token'ı tüket; değilse hata say + ilerleme yok.
-// [D-643] Kodlu bekleme: hata halinde C ile AYNI tani kodunu ve GECERLI TOKEN'in
-// konumunu kaydeder (C `parser_bekle(p, TOK, "Pxxx", msg)` aynasi — kod CAGRI
-// YERINDE verilir cunku ayni token beklemesi farkli baglamlarda farkli kod alir).
-// [D-648] SAYAC ARTIRAN AMA TABLOYA YAZMAYAN SITELER ICIN.
-// D-643 tanı tablosunu ekledi ve kapiyi TABLOYA bagladi; ama `bekle` DISINDAKI
-// 13 site `hata_say`i dogrudan artiriyordu ve tabloya HIC yazmiyordu. Sonuc:
-// sayac > 0 iken tablo BOS kaliyor ve kapi ATESLEMIYOR -> sessiz-kabul.
-// OLCULDU: `işlev main() -> tam32` govde suslusu eksikken C uc tani basar,
-// self `OK` derdi (satir 1952 sayaci artiriyordu, kayit yoktu).
-// [D-651] PANIK SENKRON — C `parser_panik_sync` (parser.c:175) AYNASI.
-// Senkron belirtece kadar yut, sonra `;` ya da `}` ise ONU DA tuket
-// (deyim/blok sonu). Anahtar kelimeler TUKETILMEZ — yeni tanim baslangicidir.
-// Oncesinde self-host'un ust-duzey son caresi YALNIZ BIR belirtec ilerliyordu ->
-// C'nin bastigi tani sayisi ve konumlari ayrisiyordu (olculdu: govde suslusu
-// eksik dosyada C `P017 2:5 P001 2:5 P001 3:1`, self yalniz `P017 2:5`).
-işlev senkron_belirtec_mi(t: metin) -> mantıksal {
-    ver metin_esit(t, "NOKTALI_VIRGUL") veya metin_esit(t, "SAG_SUSLU")
-     veya metin_esit(t, "ISLEV") veya metin_esit(t, "GERCEKZAMANLI")
-     veya metin_esit(t, "CIPLAK") veya metin_esit(t, "YAPI")
-     veya metin_esit(t, "OZELLIK") veya metin_esit(t, "MODUL")
-     veya metin_esit(t, "KULLAN") veya metin_esit(t, "DISA")
-     veya metin_esit(t, "SABIT") veya metin_esit(t, "UYGULA")
-     veya metin_esit(t, "DOSYA_SONU");
+// [D-????] C98-003 — HATA KURTARMA. Bir ayrıştırma hatasından sonra yeni bir deyimin ya da bildirimin başladığı yere
+// kadar atlanır; öncesinde her belirteç yeni bir deyim gibi okunuyor, tek eksik `}` 81 tanı veriyordu. Bu işlevler yalnız
+// hata yolunda iş yapar: geçerli programda gövde içindeki hiçbir deyim `bildirim_basi_mi`ye uymaz.
+işlev sozcuk_belirteci_mi(p: &değişken Ayr, i: tam32) -> mantıksal {   // ad ya da anahtar sözcük
+    eğer i >= dizi_boyut(p.t_ad) { ver yanlış; }
+    değişken t: metin = dizi_al(p.t_ad, i);
+    ver metin_esit(t, "TANIMLAYICI") veya metin_esit(anahtar_tip(lex_i(p, i)), t);
 }
-işlev panik_senkron(p: &değişken Ayr) -> tam32 {
-    iken senkron_belirtec_mi(simdiki(p)) == yanlış { ilerle(p); }
-    eğer sim_mi(p, "NOKTALI_VIRGUL") veya sim_mi(p, "SAG_SUSLU") { ilerle(p); }
+// `i`. belirteç bir üst düzey bildirimin başı mı? Ardından ad gelmeyen sözcük (`yapı = 3`, `kullan(x)`) değildir.
+işlev bildirim_basi_mi(p: &değişken Ayr, i: tam32) -> mantıksal {
+    değişken t: metin = tip_i(p, i);
+    eğer metin_esit(t, "ISLEV") veya metin_esit(t, "YAPI") veya metin_esit(t, "CESIT") veya metin_esit(t, "OZELLIK")
+      veya metin_esit(t, "MODUL") veya metin_esit(t, "SABIT") veya metin_esit(t, "KULLAN") { ver sozcuk_belirteci_mi(p, i + 1); }
+    eğer metin_esit(t, "UYGULA") { ver sozcuk_belirteci_mi(p, i + 1) veya metin_esit(tip_i(p, i + 1), "KUCUK"); }
+    eğer metin_esit(t, "KURESEL") { ver metin_esit(tip_i(p, i + 1), "DEGISKEN"); }
+    eğer metin_esit(t, "GENEL") veya metin_esit(t, "DISA") veya metin_esit(t, "GERCEKZAMANLI") veya metin_esit(t, "CIPLAK") {
+        değişken u: metin = tip_i(p, i + 1);
+        ver metin_esit(u, "ISLEV") veya metin_esit(u, "YAPI") veya metin_esit(u, "CESIT") veya metin_esit(u, "SABIT")
+          veya metin_esit(u, "KULLAN") veya metin_esit(u, "GERCEKZAMANLI") veya metin_esit(u, "CIPLAK");
+    }
+    ver yanlış;
+}
+// Gövde ya da üye listesi içindeyken imleçteki belirteç DIŞARIDAKİ bir bildirim mi (eksik `}`)? Ölçü girintidir:
+// içeren bildirimden daha içeride yazılan bildirim onun içindedir (yanlış yerde, ama kapanış eksik değil).
+işlev disaridaki_bildirim_mi(p: &değişken Ayr, sutun: tam32) -> mantıksal {
+    ver (sutun > 0) ve (sim_sut(p) <= sutun) ve bildirim_basi_mi(p, p.imlec);
+}
+// Üye listesinin kapanışı. `yutan`: listenin girintisinden dışarıda kalan ilk üye (yok: -1). Eksik `}` yüzünden sonraki
+// bildirimler sessizce üye sayılır; tanı dosya sonuna değil oraya bağlanır.
+işlev kapanis_bekle(p: &değişken Ayr, kod: metin, yutan: tam32) -> tam32 {
+    eğer (sim_mi(p, "SAG_SUSLU") == yanlış) ve (yutan >= 0) { ver ph_ekle(p, kod, dizi_al(p.t_sat, yutan), dizi_al(p.t_sut, yutan)); }
+    ver bekle_k(p, "SAG_SUSLU", kod);
+}
+// Sıradaki üyeye göre `yutan`ın yeni değeri. `ic` 1: önceki üyelerden biri listenin girintisinden içerideydi.
+işlev yutan_bul(p: &değişken Ayr, yutan: tam32, ic: tam32, sutun: tam32) -> tam32 {
+    eğer (yutan < 0) ve (ic == 1) ve (sim_sut(p) <= sutun) { ver p.imlec; }
+    ver yutan;
+}
+işlev satir_basi_mi(p: &değişken Ayr, i: tam32) -> mantıksal {
+    eğer (i < 1) veya (i >= dizi_boyut(p.t_sat)) { ver doğru; }
+    ver dizi_al(p.t_sat, i) > dizi_al(p.t_sat, i - 1);
+}
+işlev deyim_sozcugu_mu(t: metin) -> mantıksal {
+    ver metin_esit(t, "DEGISKEN") veya metin_esit(t, "VER") veya metin_esit(t, "EGER") veya metin_esit(t, "IKEN")
+      veya metin_esit(t, "ICIN") veya metin_esit(t, "ESLES") veya metin_esit(t, "GUVENSIZ") veya metin_esit(t, "SATIRICI_ASM");
+}
+// Gövdenin `{` ayracı. Yoksa `kod` tanısı verilir ve gövdenin yine de yazılıp yazılmadığına bakılır (1: gövde var):
+// aynı satırda ileride `{` varsa oraya atlanır (`eğer x) {`); satır artan bir `}` ile bitiyorsa ya da sonraki satır daha
+// içerideyse yalnız ayraç unutulmuştur, gövde buradan okunur. Hiçbiri yoksa (0) gövde yoktur.
+işlev govde_ac(p: &değişken Ayr, kod: metin) -> tam32 {
+    eğer bekle_k(p, "SOL_SUSLU", kod) == 1 { ver 1; }
+    değişken k: tam32 = p.imlec;
+    iken satir_basi_mi(p, k) == yanlış {
+        değişken t: metin = tip_i(p, k);
+        eğer metin_esit(t, "DOSYA_SONU") { ver 0; }
+        eğer metin_esit(t, "SOL_SUSLU") { iken p.imlec <= k { ilerle(p); } ver 1; }
+        eğer metin_esit(t, "SAG_SUSLU") { ver 1; }
+        k = k + 1;
+    }
+    değişken b: tam32 = k - 1;
+    iken satir_basi_mi(p, b) == yanlış { b = b - 1; }
+    eğer (b >= 0) ve (dizi_al(p.t_sut, k) > dizi_al(p.t_sut, b)) { ver 1; }
     ver 0;
 }
-// [D-653] KONUM VERILEN tani kaydi. `parse_hata_kaydet` GECERLI token'in
-// konumunu kullanir; C bazi tanilari BASKA bir token'a baglar (or. zorunlu asm
-// clause eksikligi `satıriçi_asm` ANAHTAR KELIMESINE baglanir, kapanis `}`ya degil).
-// [D-657] AYNI-KONUM-AYNI-KOD TEKRAR BASTIRMA — C `parser.c:102` aynasi.
-// C'nin kendi yorumu bu senaryoyu ADIYLA tarif ediyor: "panik_sync sync-keyword'e
-// takılıp ilerlemediğinde, üst loop aynı pozisyonda aynı hatayı sonsuz tekrar
-// etmek istiyor". Self-host'ta bu mekanizma HİÇ YOKTU; D-654 `parse_tip`in son
-// çaresinden `ilerle`yi kaldırınca (C aynası, doğru) eksiklik görünür oldu:
-// tanı cascade'i C'nin 3 tanısına karşı 8 tanı üretiyordu.
-// Eşik C'den OKUNDU: PARSER_MAX_AYNI_HATA = 3, PARSER_MAX_HATA = 100.
-// Eşik aşılınca C `hata_sayisi`yi MAX'a çeker ve `parser_hata` sonraki TÜM
-// tanıları düşürür — burada `ph_kis` bayrağı aynı işi yapar.
+// `bas`ta başlayan deyim (ya da üye) hata verdi: imleci bir sonrakinin başına getir. `;` tüketilir, kapatan `}` tüketilmez.
+işlev deyim_senkron(p: &değişken Ayr, bas: tam32) -> tam32 {
+    eğer p.imlec > bas {
+        değişken o: metin = tip_i(p, p.imlec - 1);
+        eğer metin_esit(o, "NOKTALI_VIRGUL") veya metin_esit(o, "SAG_SUSLU") { ver 0; }        // zaten bitmiş
+        eğer satir_basi_mi(p, p.imlec) ve sozcuk_belirteci_mi(p, p.imlec) { ver 0; }   // yalnız `;` eksik: yeni satır yeni deyim
+    }
+    değişken derin: tam32 = 0;
+    iken sim_mi(p, "DOSYA_SONU") == yanlış {
+        değişken t: metin = simdiki(p);
+        eğer (p.imlec > bas) ve satir_basi_mi(p, p.imlec) {
+            eğer disaridaki_bildirim_mi(p, p.bild_sut) { ver 0; }
+            eğer (derin == 0) ve deyim_sozcugu_mu(t) { ver 0; }
+        }
+        eğer metin_esit(t, "SOL_SUSLU") { derin = derin + 1; ilerle(p); }
+        değilse eğer metin_esit(t, "SAG_SUSLU") {
+            eğer derin == 0 { ver 0; }
+            derin = derin - 1;
+            ilerle(p);
+            eğer (derin == 0) ve (sim_mi(p, "DEGILSE") == yanlış) { ver 0; }
+        }
+        değilse {
+            ilerle(p);
+            eğer (derin == 0) ve metin_esit(t, "NOKTALI_VIRGUL") { ver 0; }
+        }
+    }
+    ver 0;
+}
+// Üst düzeyde (ya da `modül` içinde): bir sonraki bildirime kadar atla. Süslü ayraçlar sayılır, yani başlığı bozuk
+// işlevin gövdesi bütün olarak geçilir; artan `}` de atlanır (modülü kapatan hariç).
+işlev ust_senkron(p: &değişken Ayr) -> tam32 {
+    değişken derin: tam32 = 0;
+    iken sim_mi(p, "DOSYA_SONU") == yanlış {
+        eğer bildirim_basi_mi(p, p.imlec) ve ((derin == 0) veya (satir_basi_mi(p, p.imlec) ve (sim_sut(p) <= p.bild_sut))) { ver 0; }
+        eğer sim_mi(p, "SOL_SUSLU") { derin = derin + 1; }
+        eğer sim_mi(p, "SAG_SUSLU") {
+            eğer derin > 0 { derin = derin - 1; }
+            değilse eğer p.mod_sut > 0 {
+                eğer (satir_basi_mi(p, p.imlec) == yanlış) veya (sim_sut(p) <= p.mod_sut) { ver 0; }
+            }
+        }
+        ilerle(p);
+    }
+    ver 0;
+}
+// [D-????] C98-003: AYNI BELİRTECE İKİNCİ TANI VERİLMEZ. Karşılanmayan bir beklentiden sonra imleç ilerlemediği için
+// aynı yerdeki sonraki beklentiler de düşer (`P010 2:1 P101 2:1`, dosya sonunda beş ayrı `}`): ilki nedendir, gerisi yankı.
+// D-657'nin "aynı kod üç kezden sonra HER ŞEYİ sustur" kuralının yerini aldı (o kural sonraki gerçek hataları da gizliyordu).
 işlev ph_ekle(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) -> tam32 {
-    eğer p.ph_kis == 1 { ver 0; }
-    eğer dizi_boyut(p.ph_kod) >= 100 { p.ph_kis = 1; ver 0; }
-    eğer (sat == p.sh_sat) ve (sut == p.sh_sut) ve metin_esit(kod, p.sh_kod) {
-        p.sh_tek = p.sh_tek + 1;
-        eğer p.sh_tek > 3 { p.ph_kis = 1; ver 0; }
-    }
-    değilse {
-        p.sh_sat = sat;  p.sh_sut = sut;  p.sh_kod = kod;  p.sh_tek = 1;
-    }
+    değişken n: tam32 = dizi_boyut(p.ph_kod);
+    eğer n > 0 { eğer (dizi_al(p.ph_sat, n - 1) == sat) ve (dizi_al(p.ph_sut, n - 1) == sut) { p.hata_say = p.hata_say + 1; ver 0; } }
+    ver parse_hata_konum(p, kod, sat, sut);
+}
+// [D-653] KONUMU VERILEN tani. `parse_hata_kaydet` GECERLI token'in konumunu kullanir; bazi tanilar BASKA bir token'a
+// baglanir (or. zorunlu asm clause eksikligi `satıriçi_asm` sozcugune). Ayni yere iki ayri neden yazilabilir (P266, P267).
+işlev parse_hata_konum(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) -> tam32 {
     p.hata_say = p.hata_say + 1;
+    eğer dizi_boyut(p.ph_kod) >= 100 { p.ph_kis = 1; }
+    eğer p.ph_kis == 1 { ver 0; }
     eğer metin_esit(kod, "P046") { dizi_ekle(p.ek_i, dizi_boyut(p.ph_kod)); dizi_ekle(p.ek_ad, sim_lex(p)); }
     dizi_ekle(p.ph_kod, kod);
     dizi_ekle(p.ph_sat, sat);
     dizi_ekle(p.ph_sut, sut);
     ver 0;
 }
-işlev parse_hata_konum(p: &değişken Ayr, kod: metin, sat: tam32, sut: tam32) -> tam32 {
-    ver ph_ekle(p, kod, sat, sut);
-}
+// [D-648] SAYAC ARTIRAN AMA TABLOYA YAZMAYAN SITELER ICIN.
+// D-643 tanı tablosunu ekledi ve kapiyi TABLOYA bagladi; ama `bekle` DISINDAKI
+// 13 site `hata_say`i dogrudan artiriyordu ve tabloya HIC yazmiyordu. Sonuc:
+// sayac > 0 iken tablo BOS kaliyor ve kapi ATESLEMIYOR -> sessiz-kabul.
+// OLCULDU: `işlev main() -> tam32` govde suslusu eksikken C uc tani basar,
+// self `OK` derdi (satir 1952 sayaci artiriyordu, kayit yoktu).
 işlev parse_hata_kaydet(p: &değişken Ayr, kod: metin) -> tam32 {
     ver ph_ekle(p, kod, sim_sat(p), sim_sut(p));
 }
@@ -1734,6 +1809,10 @@ işlev sozcuk_ad_yerine_mi(p: &değişken Ayr, yalniz_cagri: mantıksal) -> mant
     eğer metin_esit(s, "SOL_PAREN") { ver doğru; }
     ver (yalniz_cagri == yanlış) ve (metin_esit(s, "IKI_NOKTA") veya metin_esit(s, "ESIT"));
 }
+// Beklenen token'ı tüket; değilse hata say + ilerleme yok.
+// [D-643] Kodlu bekleme: hata halinde C ile AYNI tani kodunu ve GECERLI TOKEN'in
+// konumunu kaydeder (C `parser_bekle(p, TOK, "Pxxx", msg)` aynasi — kod CAGRI
+// YERINDE verilir cunku ayni token beklemesi farkli baglamlarda farkli kod alir).
 işlev bekle_k(p: &değişken Ayr, t: metin, kod: metin) -> tam32 {
     eğer sim_mi(p, t) { ilerle(p); ver 1; }
     eğer metin_esit(t, "TANIMLAYICI") ve (sim_mi(p, "DOSYA_SONU") == yanlış) {
@@ -1934,7 +2013,7 @@ işlev parse_tip(p: &değişken Ayr) -> tam32 {
             değişken args: Dizi<tam32> = parse_generic_args(p);
             // [D-802] C ifade.c:933 — niteliksiz `Dizi` TAM BİR argüman ister; tanı `Dizi` belirtecine
             // bağlanır. Öncesinde self `Dizi<tam32, tam32>` ve `Dizi<>`yi SESSİZCE kabul ediyordu.
-            eğer (nitelikli == yanlış) ve metin_esit(ad, "Dizi") ve (dizi_boyut(args) != 1) {
+            eğer (nitelikli == yanlış) ve metin_esit(ad, "Dizi") ve (dizi_boyut(args) > 1) {   // boş liste P318'i aldı
                 parse_hata_konum(p, "P318b", s, u);
             }
             // Dizi<T> özel (yalnız niteliksiz)
@@ -2442,6 +2521,7 @@ işlev parse_eger(p: &değişken Ayr) -> tam32 {
     ilerle(p);  // eğer
     değişken kids: Dizi<tam32> = [];
     dizi_ekle(kids, parse_kosul(p));   // koşul
+    p.eger_dali = 1;
     dizi_ekle(kids, parse_blok(p));    // eğer dalı
     eğer sim_mi(p, "DEGILSE") {
         ilerle(p);
@@ -2581,8 +2661,7 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
     }
     // [D-799] C parser.c:1485 — tanı bas, İLERLEMEDEN dön (HATA düğümü). Öncesinde sayaç
     // artıyor ama TANI KAYDEDİLMİYORDU ve bir belirteç tüketiliyordu → izleyen `=>` beklentisi
-    // kayıyordu. İlerlememek `eşleş` döngüsünü ilerlemesiz bırakabilir; C orada hata sınırıyla
-    // çıkar (parser.c:1529) → `parse_esles` aynı çıkışı `ph_kis` ile yapar.
+    // kayıyordu. İlerlemeyi `parse_esles` sağlar (`deyim_senkron`).
     parse_hata_kaydet(p, "P211");
     ver dugum0(p, "HATA", "", s, u);
 }
@@ -2606,18 +2685,22 @@ işlev parse_esles(p: &değişken Ayr) -> tam32 {
     değişken kids: Dizi<tam32> = [];
     dizi_ekle(kids, parse_kosul(p));   // eşleşen değer
     bekle_k(p, "SOL_SUSLU", "P230");   // [D-798] C parser.c:1520
+    değişken hatali: mantıksal = yanlış;   // bir kol tanı verdi
+    değişken kapali: mantıksal = doğru;    // kapanış beklensin mi
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") { devam = yanlış; }
+        // Hiçbir desen deyim sözcüğüyle başlamaz: `eşleş` kapanmamış, gerisi onu içeren bloğundur (tek P231).
+        değilse eğer deyim_sozcugu_mu(simdiki(p)) veya disaridaki_bildirim_mi(p, p.bild_sut) { devam = yanlış; kapali = hatali == yanlış; }
         değilse {
+            değişken onceki: tam32 = p.imlec;
+            değişken hs: tam32 = p.hata_say;
             dizi_ekle(kids, parse_esles_kolu(p));
-            // [D-799] C parser.c:1529 — döngüde ilerleme koruması YOK; kol hiçbir belirteç
-            // tüketmezse C hata sınırına (aynı-konum tekrarı ya da 100 tanı) kadar döner ve
-            // `hata_sayisi >= PARSER_MAX_HATA` ile çıkar. Self'te o sınır `ph_kis`tir.
-            eğer p.ph_kis == 1 { devam = yanlış; }
+            eğer p.hata_say > hs { deyim_senkron(p, onceki); hatali = doğru; }
+            eğer (p.imlec == onceki) ve (sim_mi(p, "DOSYA_SONU") == yanlış) { ilerle(p); }
         }
     }
-    bekle_k(p, "SAG_SUSLU", "P231");   // [D-798] C parser.c:1531
+    eğer kapali { bekle_k(p, "SAG_SUSLU", "P231"); }   // [D-798] C parser.c:1531
     ver dugum_n(p, "ESLES", "", s, u, kids);
 }
 // satıriçi_asm { mimari: X  şablon: r#".."#  çıktı("k",&v) girdi("k",e) bozulan("k") çevrim: N }
@@ -3106,7 +3189,7 @@ işlev parse_satirici_asm(p: &değişken Ayr) -> tam32 {
                     eğer hd >= 0 { dizi_ekle(hnl, hd); } değilse { dizi_ekle(hnl, dugum0(p, "TANIMLAYICI", hn, hs, hu)); }   // [D-723]
                     bekle_k(p, "SAG_PAREN", "P264");
                 } değilse {
-                    parse_hata_kaydet(p, "P263"); panik_senkron(p);   // [D-803] C 1707
+                    parse_hata_kaydet(p, "P263"); deyim_senkron(p, p.imlec);   // [D-803]
                 }
             } değilse {
             eğer metin_esit(lx, "girdi") {
@@ -3117,7 +3200,7 @@ işlev parse_satirici_asm(p: &değişken Ayr) -> tam32 {
                     dizi_ekle(kids, parse_ifade(p));
                     bekle_k(p, "SAG_PAREN", "P264");           // [D-803] C parser.c:1756
                 } değilse {
-                    parse_hata_kaydet(p, "P263"); panik_senkron(p);   // [D-803] C 1753
+                    parse_hata_kaydet(p, "P263"); deyim_senkron(p, p.imlec);   // [D-803]
                 }
             } değilse {
             eğer metin_esit(lx, "bozulan") {
@@ -3126,7 +3209,7 @@ işlev parse_satirici_asm(p: &değişken Ayr) -> tam32 {
                     bz = vir_ekle(bz, asm_kisit_al(p));                        // D-416
                     bekle_k(p, "SAG_PAREN", "P264");           // [D-803] C parser.c:1769
                 } değilse {
-                    parse_hata_kaydet(p, "P263"); panik_senkron(p);   // [D-803] C 1768
+                    parse_hata_kaydet(p, "P263"); deyim_senkron(p, p.imlec);   // [D-803]
                 }
             } değilse {
                 parse_hata_kaydet(p, "P261"); ilerle(p);   // [D-649] C parser.c:1773
@@ -3165,22 +3248,29 @@ işlev parse_deyim(p: &değişken Ayr) -> tam32 {
 }
 işlev parse_blok(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
-    bekle_k(p, "SOL_SUSLU", "P070");   // [D-647] C parser.c:1154 blok '{'
     değişken kids: Dizi<tam32> = [];
     değişken devam: mantıksal = doğru;
+    değişken dallı: tam32 = p.eger_dali;   // 1: `değilse` bu bloğu bitirir
+    p.eger_dali = 0;
+    eğer govde_ac(p, "P070") == 0 { ver dugum_n(p, "BLOK", "", s, u, kids); }   // [D-647] C parser.c:1154 blok '{'
     iken devam {
         eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") { devam = yanlış; }
+        değilse eğer (dallı == 1) ve sim_mi(p, "DEGILSE") { devam = yanlış; }   // `eğer k { a; değilse`: eksik `}`
         değilse {
-            // [D-650] SONSUZ DONGU KORUMASI — C parser.c:1164 aynasi.
-            // C'de bu koruma VARDI, self-host'ta YOKTU. Eksikligi dolayli bir
-            // etki yaratiyordu: `parse_birincil`in son-caresi C'de ILERLEMEZ ama
-            // self-host'ta ilerlemek ZORUNDAYDI (yoksa asilirdi) ve o fazladan
-            // ilerleme tani cascade'ini kaydiriyordu (olculdu: C uc tani,
-            // self dort; sutun 2:24 yerine 2:26).
             değişken onceki: tam32 = p.imlec;
-            dizi_ekle(kids, parse_deyim(p));
-            eğer (p.imlec == onceki) ve (sim_mi(p, "DOSYA_SONU") == yanlış) {
-                ilerle(p);
+            değişken hs: tam32 = p.hata_say;
+            değişken bildirim: mantıksal = bildirim_basi_mi(p, onceki);
+            eğer bildirim ve (sim_sut(p) <= p.bild_sut) { devam = yanlış; }   // eksik `}`: tek P071, bildirim üst düzeyde okunur
+            değilse eğer bildirim ve (sim_mi(p, "KULLAN") == yanlış) {        // gövde içinde bildirim: tek P010, bütünü geçilir
+                parse_hata_kaydet(p, "P010");
+                değişken bs: tam32 = p.bild_sut;
+                parse_ust_oge(p);
+                p.bild_sut = bs;
+            } değilse {
+                dizi_ekle(kids, parse_deyim(p));
+                eğer p.hata_say > hs { deyim_senkron(p, onceki); }
+                // [D-650] ilerleme güvencesi: `parse_birincil` tanımadığı belirteci tüketmez.
+                eğer (p.imlec == onceki) ve (sim_mi(p, "DOSYA_SONU") == yanlış) { ilerle(p); }
             }
         }
     }
@@ -3271,8 +3361,7 @@ işlev parse_alan(p: &değişken Ayr) -> tam32 {
     // PANIK SENKRON + erken donus. Oncesinde burada devam ediliyordu ve
     // cascade ayrisiyordu.
     eğer sim_mi(p, "TANIMLAYICI") == yanlış {
-        parse_hata_kaydet(p, "P018");
-        panik_senkron(p);
+        parse_hata_kaydet(p, "P018");   // toparlanma `parse_yapi` döngüsünde
         ver dugum0(p, "HATA", "", s, u);
     }
     ilerle(p);   // tanimlayici tuket (C: parser_ilerle)
@@ -3302,25 +3391,20 @@ işlev parse_yapi(p: &değişken Ayr) -> tam32 {
     // (deg_lineer_mi) bu listeye bakar. Düğüm/dump DEĞİŞMEZ → --ast parite korunur.
     eğer lineer { dizi_ekle(p.ly_ad, ad); }
     atla_tip_paramlar_sahipli(p, ad);   // D-369: bound tablosu (T030/T031)
-    bekle_k(p, "SOL_SUSLU", "P022");   // [D-653] C parser.c:565 yapi '{'
+    govde_ac(p, "P022");   // [D-653] C parser.c:565 yapi '{'
     değişken kids: Dizi<tam32> = [];
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") { devam = yanlış; }
         değilse {
-            // [D-657] SONSUZ DÖNGÜ KORUMASI — C parser.c:573 aynası.
-            // C'nin yapı gövde döngüsünde bu koruma VARDI, self-host'ta YOKTU.
-            // D-650 aynı korumayı `parse_blok`a eklemişti; YAPI gövdesi ayrı bir
-            // döngüdür ve gözden kaçmıştı. D-654 `parse_tip`in son çaresinden
-            // `ilerle`yi kaldırınca (C aynası, doğru) bu boşluk ÖLÜMCÜL oldu:
-            // `yapı N { x }` + ardından bir tanım → `parse_alan` hiçbir şey
-            // tüketmiyor, döngü sonsuza gidiyor ve tanı dizileri şişiyor.
-            // ÖLÇÜLDÜ: `kemcheck` 26.6 GiB'e çıkıp OOM-killer tarafından
-            // öldürüldü ve TAM TAKIMI aşağı çekti (çekirdek günlüğünde kayıtlı).
             değişken onceki: tam32 = p.imlec;
-            dizi_ekle(kids, parse_alan(p));
-            eğer (p.imlec == onceki) ve (sim_mi(p, "DOSYA_SONU") == yanlış) {
-                ilerle(p);
+            değişken hs: tam32 = p.hata_say;
+            eğer disaridaki_bildirim_mi(p, p.bild_sut) { devam = yanlış; }   // eksik `}`
+            değilse {
+                dizi_ekle(kids, parse_alan(p));
+                eğer p.hata_say > hs { deyim_senkron(p, onceki); }
+                // [D-657] ilerleme güvencesi (yokluğunda tanı dizileri 26 GiB'e şişmişti).
+                eğer (p.imlec == onceki) ve (sim_mi(p, "DOSYA_SONU") == yanlış) { ilerle(p); }
             }
         }
     }
@@ -3351,7 +3435,7 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
     bekle_k(p, "TANIMLAYICI", "P350");   // [D-652] C parser.c:607 cesit adi
     ad = tanim_tip_adi(p, ad);
     atla_tip_paramlar_sahipli(p, ad);   // D-307: generic çeşit paramlarını yakala (tp_pending)
-    bekle_k(p, "SOL_SUSLU", "P351");   // [D-797] C parser.c:623
+    govde_ac(p, "P351");   // [D-797] C parser.c:623
     değişken kids: Dizi<tam32> = [];   // payload tip düğümleri (varyant-sırası düz)
     değişken devam: mantıksal = doğru;
     iken devam {
@@ -3362,9 +3446,8 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
                 // çık. Öncesinde sayaç artıyor ama TANI KAYDEDİLMİYORDU ve tek belirteç
                 // ilerleniyordu (D-796'nın `dışa`/`genel` sınıfı) → kapanış beklentisi P000,
                 // üst düzey P001 basıyordu.
-                parse_hata_kaydet(p, "P352");
-                panik_senkron(p);
-                devam = yanlış;
+                eğer disaridaki_bildirim_mi(p, p.bild_sut) { devam = yanlış; }   // eksik `}`: yalnız P355
+                değilse { parse_hata_kaydet(p, "P352"); deyim_senkron(p, p.imlec); }
             } değilse {
             değişken vad: metin = sim_lex(p);   // varyant adı (dump'a girmez)
             ilerle(p);
@@ -3616,13 +3699,19 @@ işlev parse_ozellik(p: &değişken Ayr) -> tam32 {
     ad = tanim_tip_adi(p, ad);
     atla_tip_paramlar(p);
     değişken otp: Dizi<metin> = p.tp_pending;
-    bekle_k(p, "SOL_SUSLU", "P201");   // [D-796] C parser.c:728
+    govde_ac(p, "P201");   // [D-796] C parser.c:728
+    değişken bsut: tam32 = p.bild_sut;
+    değişken yutan: tam32 = 0 - 1;
+    değişken ic: tam32 = 0;
     değişken kids: Dizi<tam32> = [];
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "ISLEV") veya sim_mi(p, "GERCEKZAMANLI") veya sim_mi(p, "CIPLAK") {
             değişken fgm: tam32 = dizi_boyut(p.fg_ad);
             değişken vt: tam32 = p.imlec;
+            yutan = yutan_bul(p, yutan, ic, bsut);
+            eğer sim_sut(p) > bsut { ic = 1; }
+            p.bild_sut = sim_sut(p);
             değişken vm: tam32 = parse_islev_genel(p, 1);
             dizi_ekle(kids, vm);
             eğer dizi_al(p.a_cs, vm) > 0 {
@@ -3635,12 +3724,11 @@ işlev parse_ozellik(p: &değişken Ayr) -> tam32 {
             // [D-796] C parser.c:741 — işlev-dışı üye: tanı + panik senkron + döngüden çık.
             // Öncesinde döngü SESSİZCE bitiyor, tanıyı kapanış `}` beklentisi (P000)
             // basıyor ve üst düzey art arda P001 üretiyordu.
-            parse_hata_kaydet(p, "P202");
-            panik_senkron(p);
-            devam = yanlış;
+            eğer disaridaki_bildirim_mi(p, bsut) { devam = yanlış; }   // eksik `}`: yalnız P203
+            değilse { parse_hata_kaydet(p, "P202"); deyim_senkron(p, p.imlec); }
         }
     }
-    bekle_k(p, "SAG_SUSLU", "P203");   // [D-796] C parser.c:747
+    kapanis_bekle(p, "P203", yutan);   // [D-796] C parser.c:747
     değişken on: tam32 = dugum_n(p, "OZELLIK", ad, s, u, kids);
     dizi_ekle(p.oz_dug, on);
     dizi_ekle(p.oz_onek, "");
@@ -3649,6 +3737,7 @@ işlev parse_ozellik(p: &değişken Ayr) -> tam32 {
     ver on;
 }
 işlev parse_uygula_metodu(p: &değişken Ayr, ugen: mantıksal) -> tam32 {
+    p.bild_sut = sim_sut(p);
     değişken fgm: tam32 = dizi_boyut(p.fg_ad);
     değişken mn: tam32 = parse_islev(p);
     // [D-1030] metot çıplak adla kayıtlıysa aynı adlı serbest `tut<T>` aranırken metot bulunuyordu (sahte T044, sessiz LR002/CT003)
@@ -3674,21 +3763,25 @@ işlev parse_uygula(p: &değişken Ayr) -> tam32 {
     } değilse {
         dizi_ekle(kids, birinci);       // inherent: hedef = birinci
     }
-    bekle_k(p, "SOL_SUSLU", "P210");   // [D-796] C parser.c:804
+    govde_ac(p, "P210");   // [D-796] C parser.c:804
+    değişken bsut: tam32 = p.bild_sut;
+    değişken yutan: tam32 = 0 - 1;
+    değişken ic: tam32 = 0;
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "ISLEV") veya sim_mi(p, "GERCEKZAMANLI") veya sim_mi(p, "CIPLAK") {
+            yutan = yutan_bul(p, yutan, ic, bsut);
+            eğer sim_sut(p) > bsut { ic = 1; }
             dizi_ekle(kids, parse_uygula_metodu(p, ugen));
         } değilse eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") {
             devam = yanlış;
         } değilse {
             // [D-796] C parser.c:817 — `parse_ozellik` ile aynı toparlanma.
-            parse_hata_kaydet(p, "P211");
-            panik_senkron(p);
-            devam = yanlış;
+            eğer disaridaki_bildirim_mi(p, bsut) { devam = yanlış; }   // eksik `}`: yalnız P212
+            değilse { parse_hata_kaydet(p, "P211"); deyim_senkron(p, p.imlec); }
         }
     }
-    bekle_k(p, "SAG_SUSLU", "P212");   // [D-796] C parser.c:823
+    kapanis_bekle(p, "P212", yutan);   // [D-796] C parser.c:823
     değişken un: tam32 = dugum_n(p, "UYGULA", "", s, u, kids);
     dizi_ekle(p.uyg_hep, un);   // [D-904]
     eğer ugen {
@@ -3799,7 +3892,7 @@ işlev parse_disa_govde(p: &değişken Ayr, kod: metin) -> tam32 {
     // KAYDEDİLMİYORDU (D-648 emniyet ağı konumsuz `P000 0 0` basıyordu) ve yalnız
     // tek belirteç ilerleniyordu → izleyen üst düzey öğe sahte P001 alıyordu.
     parse_hata_kaydet(p, kod);
-    panik_senkron(p);
+    ust_senkron(p);
     ver dugum0(p, "HATA", "", s, u);
 }
 işlev parse_disa(p: &değişken Ayr) -> tam32 {
@@ -3838,7 +3931,7 @@ işlev parse_modul(p: &değişken Ayr) -> tam32 {
     ilerle(p);  // modül
     değişken ad: metin = sim_lex(p);
     bekle_k(p, "TANIMLAYICI", "P060");   // [D-652] C parser.c:1069 modul adi
-    bekle_k(p, "SOL_SUSLU", "P061");     // [D-796] C parser.c:1071
+    govde_ac(p, "P061");     // [D-796] C parser.c:1071
     değişken kids: Dizi<tam32> = [];
     değişken devam: mantıksal = doğru;
     değişken esk_ps: metin = p.ps_mod;   // [C70-002] içteki `kullan`lar bu modüle ait
@@ -3848,18 +3941,28 @@ işlev parse_modul(p: &değişken Ayr) -> tam32 {
     p.kim = mangle(esk_kim, ad);
     eğer (metin_uzunluk(esk_ps) == 0) ve (p.sr_i < dizi_boyut(p.sr_ad)) { p.kim = dizi_al(p.sr_ad, p.sr_i); p.kim_dosya = p.kim; p.sr_i = p.sr_i + 1; }
     değişken ilk_dugum: tam32 = dizi_boyut(p.a_ad);
+    değişken esk_ms: tam32 = p.mod_sut;
+    p.mod_sut = u;
+    değişken yutan: tam32 = 0 - 1;
+    değişken ic: tam32 = 0;
     iken devam {
         eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") { devam = yanlış; }
-        değilse { dizi_ekle(kids, parse_ust_oge(p)); }
+        değilse {
+            yutan = yutan_bul(p, yutan, ic, u);
+            eğer sim_sut(p) > u { ic = 1; }
+            dizi_ekle(kids, parse_ust_oge(p));
+        }
     }
     dizi_ekle(p.kr_bas, ilk_dugum); dizi_ekle(p.kr_son, dizi_boyut(p.a_ad)); dizi_ekle(p.kr_kim, p.kim); dizi_ekle(p.kr_dos, p.kim_dosya);
     p.kim = esk_kim;
     p.kim_dosya = esk_dos;
     p.ps_mod = esk_ps;
-    bekle_k(p, "SAG_SUSLU", "P062");     // [D-796] C parser.c:1081
+    p.mod_sut = esk_ms;
+    kapanis_bekle(p, "P062", yutan);     // [D-796] C parser.c:1081
     ver dugum_n(p, "MODUL", ad, s, u, kids);
 }
 işlev parse_ust_oge(p: &değişken Ayr) -> tam32 {
+    p.bild_sut = sim_sut(p);
     eğer sim_mi(p, "GERCEKZAMANLI") veya sim_mi(p, "ISLEV") veya sim_mi(p, "CIPLAK") { ver parse_islev(p); }
     eğer sim_mi(p, "YAPI") { ver parse_yapi(p); }
     eğer sim_mi(p, "CESIT") { ver parse_cesit(p); }
@@ -3875,7 +3978,7 @@ işlev parse_ust_oge(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
     // [D-651] C parser.c:1141 aynasi — P001 + PANIK SENKRON (tek ilerleme DEGIL).
     parse_hata_kaydet(p, "P001");
-    panik_senkron(p);
+    ust_senkron(p);
     ver dugum0(p, "HATA", "", s, u);
 }
 işlev parse_program(p: &değişken Ayr) -> tam32 {
@@ -31954,7 +32057,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],
         imlec: 0,
         a_ad: [], a_tk: [], a_deg: [], a_sat: [], a_sut: [], a_cb: [], a_cs: [], cocuk: [],
-        hata_say: 0, ph_kod: [], ph_sat: [], ph_sut: [], sh_sat: 0, sh_sut: 0, sh_kod: "", sh_tek: 0, ph_kis: 0,
+        hata_say: 0, ph_kod: [], ph_sat: [], ph_sut: [], ph_kis: 0, bild_sut: 0, eger_dali: 0, mod_sut: 0,
         yapi_izni: 1,
         sk_pending: 0,
         reg: 0,

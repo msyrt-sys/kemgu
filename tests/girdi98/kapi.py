@@ -53,6 +53,17 @@ def yarim(k):
     print("A · 7 düzenleme ve 3 küçük örnek")
 
 
+def kurtarma():
+    # C98-003: tanıların tamamı ve yeri. Eksik ayraç bir tanıdır, sonraki bağımsız hata ayrıca görünür.
+    satirlar = (KORPUS / "kurtarma.tsv").read_text(encoding="utf-8").splitlines()
+    for satir in satirlar:
+        ad, bek, veri = satir.split("\t")
+        rc, t = denetle(veri.replace("\\n", "\n").encode())
+        gelen = ",".join(f"{kod}:{s}:{u}" for kod, s, u, _ in t) or "OK"
+        esit("kurtarma " + ad, (rc, gelen), (int(bek != "OK"), bek))
+    print("A ·", len(satirlar), "kurtarma örneği")
+
+
 def modul_taramasi(k):
     # C98-020: süre üssü yükle değişiyor. Kısa kapıda iki farklı ithali
     # çalıştır, geniş seride gözlenen önceki yolları tarama döngüsünü izle.
@@ -103,6 +114,7 @@ def boyut(k):
 if __name__ == "__main__":
     k = Kayit()
     yarim(k)
+    kurtarma()
     boyut(k)
     import ileti
     import oturum

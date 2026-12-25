@@ -16,6 +16,17 @@ Tohum 98. `--check` ile bağımsız geçen 150 cg programı, kitapta çalıştı
 
 ### C98-003 · Orta · Eksik süslü ayraçta zincirleme tanı
 
+**Kapandı [D-????].** Gövde ya da üye listesi içinde, onu içeren bildirimin girintisinde (ya da daha solunda) yeni bir bildirim görülünce kapanış bir kez istenir ve bildirim üst düzeyde okunur. Hatalı deyimden sonra deyim sınırına atlanır, aynı belirtece ikinci tanı verilmez. Aynı 2.100 düzenleme, tohum 98 (tanı sayısına göre girdi adedi):
+
+| | 0 | 1 | 2 | 3–5 | 6–20 | 21+ | Toplam tanı | En çok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Önce | 12 | 1.051 | 271 | 436 | 283 | 47 | 7.761 | 84 |
+| Sonra | 12 | 1.838 | 218 | 32 | 0 | 0 | 2.373 | 4 |
+| Önce, yalnız eksik `}` (300) | 0 | 148 | 1 | 24 | 100 | 27 | — | 83 |
+| Sonra, yalnız eksik `}` (300) | 0 | 289 | 7 | 4 | 0 | 0 | — | 4 |
+
+Ret/kabul kararı hiçbirinde değişmedi, ilk tanının konumu 2.098 girdide aynı. 149 girdide kodu daha doğru (çoğu P010 yerine P071). Örnekler `test/girdi_korpus/kurtarma.tsv`.
+
 `işlev f(){` ardından `işlev g(){}`. İkinci bildirime gelince eksik kapatma için bir tanı beklenir. Gözlenen P010, P101, P101, P071. `parse_blok` ilerleme olmadığında bir belirteç atlıyor. Sonraki işlevi üst düzeye geri vermeyince `parse_ifade_veya_atama` yeni bildirimi deyim gibi okuyor. Üst düzeyde `panik_senkron` noktalı virgül ve kapanış ayraçlarında ilerliyor. Tabloda ilk kodlara göre olası toparlanma noktası yer alıyor. Fazlalık ilk tanıdan sonraki sayı.
 
 | Kaynak | Satır | İşlem | Tanı | Fazla | Olası toparlanma |

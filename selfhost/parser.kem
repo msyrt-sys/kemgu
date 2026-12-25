@@ -31,6 +31,7 @@ yapı Ayr {
     a_cs: Dizi<tam32>;    // çocuk sayısı
     cocuk: Dizi<tam32>;   // düz çocuk indeks listesi
     hata_say: tam32;     // parser hata sayısı
+    bild_sut: tam32;     // [D-????] içinde bulunulan işlevin sütunu (0 = yok); codegen.kem ikizi
     yapi_izni: tam32;    // 1=Tip{..} yapı-oluştur izinli; 0=koşul bağlamı (blok başı)
     sk_pending: tam32;   // >> (SAGA_KAYDIR) yarı-tüketildi (generic kapanış böl)
     // [D-711 turbofish] `f::<T1,T2>(..)` yan-kanalı: CAGRI düğümü → AÇIK tip
@@ -629,6 +630,34 @@ işlev bekle(p: &değişken Ayr, t: metin) -> tam32 {
     eğer sim_mi(p, t) { ilerle(p); ver 1; }
     p.hata_say = p.hata_say + 1;
     ver 0;
+}
+
+// [D-????] C98-003 — HATA KURTARMA. Bir ayrıştırma hatasından sonra yeni bir deyimin ya da bildirimin başladığı yere
+// kadar atlanır; öncesinde her belirteç yeni bir deyim gibi okunuyor, tek eksik `}` 81 tanı veriyordu. Bu işlevler yalnız
+// hata yolunda iş yapar: geçerli programda gövde içindeki hiçbir deyim `bildirim_basi_mi`ye uymaz.
+işlev sozcuk_belirteci_mi(p: &değişken Ayr, i: tam32) -> mantıksal {   // ad ya da anahtar sözcük
+    eğer i >= dizi_boyut(p.t_ad) { ver yanlış; }
+    değişken t: metin = dizi_al(p.t_ad, i);
+    ver metin_esit(t, "TANIMLAYICI") veya metin_esit(anahtar_tip(lex_i(p, i)), t);
+}
+// `i`. belirteç bir üst düzey bildirimin başı mı? Ardından ad gelmeyen sözcük (`yapı = 3`, `kullan(x)`) değildir.
+işlev bildirim_basi_mi(p: &değişken Ayr, i: tam32) -> mantıksal {
+    değişken t: metin = tip_i(p, i);
+    eğer metin_esit(t, "ISLEV") veya metin_esit(t, "YAPI") veya metin_esit(t, "CESIT") veya metin_esit(t, "OZELLIK")
+      veya metin_esit(t, "MODUL") veya metin_esit(t, "SABIT") veya metin_esit(t, "KULLAN") { ver sozcuk_belirteci_mi(p, i + 1); }
+    eğer metin_esit(t, "UYGULA") { ver sozcuk_belirteci_mi(p, i + 1) veya metin_esit(tip_i(p, i + 1), "KUCUK"); }
+    eğer metin_esit(t, "KURESEL") { ver metin_esit(tip_i(p, i + 1), "DEGISKEN"); }
+    eğer metin_esit(t, "GENEL") veya metin_esit(t, "DISA") veya metin_esit(t, "GERCEKZAMANLI") veya metin_esit(t, "CIPLAK") {
+        değişken u: metin = tip_i(p, i + 1);
+        ver metin_esit(u, "ISLEV") veya metin_esit(u, "YAPI") veya metin_esit(u, "CESIT") veya metin_esit(u, "SABIT")
+          veya metin_esit(u, "KULLAN") veya metin_esit(u, "GERCEKZAMANLI") veya metin_esit(u, "CIPLAK");
+    }
+    ver yanlış;
+}
+// Gövde ya da üye listesi içindeyken imleçteki belirteç DIŞARIDAKİ bir bildirim mi (eksik `}`)? Ölçü girintidir:
+// içeren bildirimden daha içeride yazılan bildirim onun içindedir (yanlış yerde, ama kapanış eksik değil).
+işlev disaridaki_bildirim_mi(p: &değişken Ayr, sutun: tam32) -> mantıksal {
+    ver (sutun > 0) ve (sim_sut(p) <= sutun) ve bildirim_basi_mi(p, p.imlec);
 }
 
 // ---- Öncelik tabloları (ifade.c ile birebir) ----
@@ -1376,6 +1405,7 @@ işlev parse_blok(p: &değişken Ayr) -> tam32 {
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") { devam = yanlış; }
+        değilse eğer disaridaki_bildirim_mi(p, p.bild_sut) { devam = yanlış; }   // [D-????] eksik `}`
         değilse { dizi_ekle(kids, parse_deyim(p)); }
     }
     bekle(p, "SAG_SUSLU");
@@ -1390,6 +1420,7 @@ işlev parse_islev_genel(p: &değişken Ayr, imza_yeterli: tam32) -> tam32 {
         eğer sim_mi(p, "GERCEKZAMANLI") { p.hata_say = p.hata_say + 1; ilerle(p); }
     }
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
+    p.bild_sut = u;
     bekle(p, "ISLEV");
     değişken ad: metin = sim_lex(p);
     bekle(p, "TANIMLAYICI");
@@ -1436,6 +1467,7 @@ işlev parse_yapi(p: &değişken Ayr) -> tam32 {
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") { devam = yanlış; }
+        değilse eğer disaridaki_bildirim_mi(p, u) { devam = yanlış; }
         değilse { dizi_ekle(kids, parse_alan(p)); }
     }
     bekle(p, "SAG_SUSLU");
@@ -1678,7 +1710,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],
         imlec: 0,
         a_ad: [], a_deg: [], a_sat: [], a_sut: [], a_cb: [], a_cs: [], cocuk: [],
-        hata_say: 0,
+        hata_say: 0, bild_sut: 0,
         yapi_izni: 1,
         sk_pending: 0,
         tf_cagri: [], tf_bas: [], tf_say: [], tf_tip: []
