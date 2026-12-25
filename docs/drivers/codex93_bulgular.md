@@ -74,3 +74,70 @@ kullanıcı 1.689.232 ve 1.820.608 bayt. Boş çerçeve 106.948 ve 90.547.
 Hizmetin eski Dalga 87 kararı yeşil. İlk masaüstü denetimi sekiz saat
 sonunda kabuğa döndükten sonra echo örneklerinde durdu. Net hesabı
 kullanıcı süreci yokken de HLT anında yapmak bu evreyi eşitledi.
+
+## B · Açılış
+
+`make -j1 acilis93` ile aynı ELF ve EFI, yalnız TANI.AC farklı.
+Çiftlerin tek sayılılarında önce kapalı, çift sayılılarında önce açık.
+Her denemede temiz bir bölüm kullanılır. Bağımsız FAT okuyucusu
+DONANIM.TXT ile GUNLUK.TXT'nin hem varlığını hem yokluğunu denetler.
+Dalga 46 kararında her çiftin EFI devri sonrası farkı, kapalı devir
+süresi ile ortak OVMF medyanının toplamına bölünür. Sonuç bu yüzdelerin
+medyanıdır. Ham çiftler de yazılır. Hedef iki ölçüde de en çok %5.
+
+FLUSH en büyük kalemdi. Aşamalar arasında her sürücünün öncesinde
+dosyanın kendi günlük işlemi ve AÇIK başlığının FLUSH'ı tamamlanır.
+Yalnız açılışın günlük destekli ESP'sinde 11–13 ile donanım raporu
+arasında iki BPB ve günlük durumunu temizleyip yeniden kirletme yok.
+14'te temiz kapatma yapılır. Yarım işlemden sonra kesik işareti
+kurtarmaya kadar korunur. Tanı dışındaki yazma sırası değişmedi.
+
+USB depolama durum makinesi `drivers/usb/depo.kem` içinde olay halkası
+için önce 125 µs, sonra 1 ms yoklama ister. x86 yürütücüsü bu sürede
+döngü biti değişirse halkayı yeniden okur. Bu ipucu TRB'yi tüketmez.
+İki okuma, aktarım ve SCSI sonuç denetimleri ile zaman aşımı korunur.
+`bd_baglanti_bekle` içinde USB 2.0 bağlantı kararlılığının 100 ms
+süresi (USB 2.0 §9.1.2, aygıt numaralandırma), `bd_portlari_uyandir` içindeki USB2 U3
+uyandırması (xHCI §4.15.2.2, 20 ms ve 10 ms toparlanma) ve hub güç
+gecikmesi (`bPwrOn2PwrGood`) aynen kalır. OVMF'in EFI öncesi
+beklemesi konuk kaynaklarından değiştirilemez.
+
+Tanı yazısından sonra tüm temiz önbelleği düşürmek FAT ve dizin
+sektörlerini her aşamada yeniden okutuyordu. Doğrudan yazma başarılıysa
+önbellekteki temiz kopyaları yerinde yeniliyoruz. Hata durumunda temiz
+kopyalar geçersiz sayılır. Açılışta sonraki aşama için son tamamlanmış
+günlük bellekte kalır, kullanıcı girdisi başlamadan bırakılır.
+
+[Ham çiftler ve kalemler](codex93_acilis.md) aynı kapasite sınıfında
+ilk ve son çekirdeklerin yirmişer çiftini içerir. TCG altında maliyet
+%6,865 → %4,306. Günlük etkisi %0,858 → %0,550. FLUSH 83,824 → 48,558 ms,
+içindeki bekleme 61,936 → 32,401 ms. Tek başına olay yoklamasıyla önceki
+serbest yerleşimli deneme %7,025'ti. Karşılaştırmada her iki sürüm için
+`acilis_suresi.olcum_yerlesimi` etkin.
+
+### Masaüstü imajı, soğuk açılış
+
+Her sütun kendi soğuk açılışından tek örnek, ms. Konak saatinde
+QEMU başlangıcından beri geçen süre ve son çekirdekte evrenin süresi.
+
+| Dönüm noktası | İlk | Son | Son evre |
+|---|---:|---:|---:|
+| EFI giriş | 3508,93 | 3654,97 | 3654,97 |
+| EFI devir | 3698,48 | 3781,20 | 126,23 |
+| KABUK_HAZIR | 4173,35 | 4294,99 | 513,78 |
+| MASAUSTU HAZIR | 4939,79 | 5023,48 | 728,49 |
+
+Son çekirdekte devir ile kabuk istemi arası konuk TSC farkları sırasıyla
+bellek 27,43, ACPI 82,77, PCI 36,00, USB 166,42, diskler 95,81, kabuk
+5,98, ses ve rapor 82,68, son kayıt 1,28 ms. Konak seri gözlemi ve
+konuk TSC farklı saatler. Masaüstü ELF yüklemesi USB olayını beklerken
+aynı erken yoklamayı kullanır. İlk sunuma kadar zorunlu olmayan ayrı
+bir uyku bulunmadı. Bu iki örnek toplam soğuk açılışta iyileşme göstermiyor.
+
+## C93-001 · Konuk kemgu.elf bağlantısı
+
+Taban 66ae80ac üzerinde `make -j1 calistir_bm_x86_acilis_suresi`
+kullanıcı uygulamalarını derlerken clang 18, x86_64-none, genel
+yazmaçlarla `kes_float_yuvarla` için `__unorddf2` istedi. Bağlayıcı
+bu simgeyi bulamadı. `origin/main` içindeki 0dec1d4d düzeltmesi
+birleştirmeyle alındı. Dalga 93 derleyici değişikliği içermiyor.

@@ -34,3 +34,26 @@ göre tam takımlar entegrasyonda. Saatler İstanbul saatidir.
 - Seçicinin ilk denemesinde taban dalı 44 commit ilerlemişti. Tam
   takım seçildi ve başlamadan reddedildi. Karşılaştırmalar oturum
   başındaki taban 66ae80ac ile sürüyor.
+
+## B · H5
+
+- 12.20 · `make -j1 acilis93`, 20 çift, başlangıç %6,809, rc 2.
+  Yalnız günlük oturumunu birleştirince yazmalar 81 → 57, FLUSH
+  50 → 34, maliyet %7,309. Tek başına eşik geçilmedi.
+- 12.28 · `make -j1 kesinti93` üç ayrı noktada rc 0. Aynı diskte
+  bir kez onarım, ilk kayıt korunarak ikinci kayıt, iki temiz BPB,
+  günlük CRC ve fsck. Ağ ve ses aşamalarına ek olarak ilk depolama
+  aşaması da kesildi. Deneyler birer QEMU kullanıyor.
+- 12.30 · `bash otomasyon/chatgpt/dogrula.sh tests/drivers/blok/onbellek_test.kem`
+  rc 0. Güncellemede ilk sektörün dışlanması çalıştırmada rc 1 verdi.
+  Geri alıp kısa sektörü de sınayınca rc 0.
+- 12.31 · Kayıt denetimi rc 0. Üretilen dosya denetimi
+  `belgeler/KAPI_YUZEY_HARITASI.md` için bayat çıktı bildirdi.
+  Üretim 25 Aralık ekine göre kapanışa bırakıldı.
+- 12.34 · 321 köprü testi ve `dalga46-esp-gunluk` geçti. İşaretsiz
+  ve yazma hatalı diskler ile altı ardışık açılış doğrulandı.
+  Lint önkoşulu aynı yüzey haritasını bekliyor.
+- 12.39 · `make -j1 acilis93` rc 0. 20 çift %4,306, son kayıt %0,550.
+  12.51'de aynı işlemci sınıfında arşivlenen ilk ELF ile geri deneme
+  %6,865, rc 1. A ve B için seçili kapılarda güncel çekirdeğin üç
+  kesinti noktası da geçti, kullanıcı aracı bağlanırken C93-001 çıktı.

@@ -1183,13 +1183,20 @@ işlev kd_gunluk_isaret_izinli(a: &değişken BlokDonanim,k: &değişken KabukBa
 }
 // ESP tanısı diske doğrudan gider. Kullanıcı FAT işlemleri LRU ve yazma iznini kullanır.
 işlev kd_tani_koy(a: &değişken BlokDonanim,lba: tam64,b: Dizi<dtam8>,tani: mantıksal) -> sonuç<mantıksal,metin> {
-    eğer tani { ver bd_ham_yaz(a,lba,b); }
+    eğer tani {
+        eşleş bd_ham_yaz(a,lba,b) {
+            hata(e)=>{ onbellek_gecersiz_kil(&değişken a.onbellek); ver hata(e); }
+            tamam(v)=>{ onbellek_ham_yazildi(&değişken a.onbellek,lba,b); ver tamam(v); }
+        }
+    }
     ver bd_koy(a,lba,b,doğru);
 }
 işlev kd_tani_flush(a: &değişken BlokDonanim,tani: mantıksal) -> sonuç<mantıksal,metin> {
     eğer tani {
-        onbellek_gecersiz_kil(&değişken a.onbellek);
-        ver bd_flush(a);
+        eşleş bd_flush(a) {
+            hata(e)=>{ onbellek_gecersiz_kil(&değişken a.onbellek); ver hata(e); }
+            tamam(v)=>{ ver tamam(v); }
+        }
     }
     ver bd_bosalt(a);
 }
@@ -7045,7 +7052,16 @@ işlev kd_esp_gunluk(d: &değişken KabukDisk, acilis: mantıksal) -> sonuç<man
             }
             eşleş kd_esp_yaz(d,y,veri,var) {
                 hata(e)=>{ver hata(e);}
-                tamam(v)=>{güvensiz { kd_esp_gunluk_var=doğru; kd_esp_gunluk_tarih=tarih; } ver tamam(v);}
+                tamam(v)=>{
+                    güvensiz {
+                        kd_esp_gunluk_var=doğru; kd_esp_gunluk_tarih=tarih;
+                        // Kabuk girdisi başlayana kadar yalnız bu yol yazıyor.
+                        eğer acilis ve (kd_esp_asama_maskesi&(1<<14))==0 {
+                            d.onceki_gunluk=değer(KdOncekiGunluk {indeks:no,veri:veri});
+                        }
+                    }
+                    ver tamam(v);
+                }
             }
         }
     }
@@ -7062,6 +7078,17 @@ işlev kd_acilis_surucu_esp(d: &değişken KabukDisk,adim: tam32,bit: tam64) {
     eşleş kd_esp_gunluk(d,doğru) {
         hata(e)=>{kgun_ilet(metin_birlestir("ESP GUNLUK ",e),2);}
         tamam(v)=>{}
+    }
+    // Son kayıt planlanamadıysa bile önceki tam işlemin oturumunu kapat.
+    // Yarım yazılmış bir işlem k.kesik bırakır ve kurtarmaya aittir.
+    eğer adim==14 ve d.kok>=0 {
+        değişken k: KabukBag=dizi_al(d.baglar,d.kok);
+        eğer k.kirli ve k.gunluk ve değil k.kesik ve kd_tani_esp(d,doğru)==d.kok {
+            eşleş kd_esp_bitir(d,d.kok) {
+                hata(e)=>{kgun_ilet(metin_birlestir("ESP KAPANIS ",e),2);}
+                tamam(v)=>{}
+            }
+        }
     }
 }
 işlev kd_ag_acilis_biti() -> tam64 {
@@ -7093,15 +7120,31 @@ işlev kd_esp_islem(d: &değişken KabukDisk,y: KabukYol,islem: FatYazIslem) -> 
             hata(e)=>{ver hata(e);}
             tamam(v)=>{
                 değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
-                değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
-                değişken r: sonuç<mantıksal,metin> = kd_durum_izinli(&değişken a,&değişken k,yanlış,doğru);
-                eşleş r { hata(e)=>{} tamam(ok)=>{r=kd_gunluk_isaret_izinli(&değişken a,&değişken k,FAT_GUNLUK_TEMIZ,doğru);} }
-                dizi_yaz(d.aygitlar,k.indeks,a);
-                dizi_yaz(d.baglar,y.indeks,k);
-                ver r;
+                // Her aşamanın yeni zinciri, etkin başlığı ve meta verisi
+                // kalıcı. AÇIK başlığı da FLUSH edildi. Arada güç kesilirse
+                // kd_esp_gunluk_kur son tam kaydı koruyup kirli biti siler.
+                güvensiz {
+                    eğer k.gunluk ve k.kirli ve y.indeks==d.kok ve
+                        (kd_esp_asama_maskesi&((1<<11)|(1<<12)|(1<<13)))!=0 ve
+                        (kd_esp_asama_maskesi&(1<<14))==0 ve
+                        (bm_esit(y.yol,"/EFI/KEMGU/GUNLUK.TXT") veya bm_esit(y.yol,"/EFI/KEMGU/DONANIM.TXT")) {
+                        ver tamam(doğru);
+                    }
+                }
+                ver kd_esp_bitir(d,y.indeks);
             }
         }
     } }
+}
+işlev kd_esp_bitir(d: &değişken KabukDisk,no: tam32) -> sonuç<mantıksal,metin> {
+    değişken k: KabukBag=dizi_al(d.baglar,no);
+    değişken a: BlokDonanim=dizi_al(d.aygitlar,k.indeks);
+    değişken r: sonuç<mantıksal,metin> = kd_durum_izinli(&değişken a,&değişken k,yanlış,doğru);
+    eşleş r { hata(e)=>{} tamam(ok)=>{r=kd_gunluk_isaret_izinli(&değişken a,&değişken k,FAT_GUNLUK_TEMIZ,doğru);} }
+    eşleş r { hata(e)=>{k.kesik=doğru;} tamam(ok)=>{} }
+    dizi_yaz(d.aygitlar,k.indeks,a);
+    dizi_yaz(d.baglar,no,k);
+    ver r;
 }
 işlev kd_esp_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,ses: Dizi<metin>) -> sonuç<mantıksal,metin> {
     değişken no: tam32=kd_tani_esp(d,doğru);
