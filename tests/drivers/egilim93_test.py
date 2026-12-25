@@ -86,6 +86,36 @@ class Egilim(unittest.TestCase):
             self.assertEqual(sirasiyla, ['masa', 'hizmet', 'hizmet'])
             self.assertEqual(len(list(yol.glob('*.kismi'))), 1)
 
+    def test_kapanis(self):
+        from sonuc93 import rapor
+        with tempfile.TemporaryDirectory() as dizin:
+            d = Path(dizin)/'m'
+            kok = d/'build/kabul89'
+            kok.mkdir(parents=True)
+            (d/'run.log').touch()
+            cikis = d/'sonuc.rc'
+            yol = kok/'masa.jsonl'
+            yol.write_text(''.join(json.dumps(k)+'\n' for k in kayit()), encoding='utf-8')
+            # Son örnekten sonra kabuğa dönme denetimi hâlâ başarısız olabilir.
+            self.assertEqual(rapor(d)['durum'], 'SONUÇ BEKLENİYOR')
+            cikis.write_text('2', encoding='utf-8')
+            self.assertEqual(rapor(d)['durum'], 'KIRMIZI')
+            cikis.write_text('0', encoding='utf-8')
+            self.assertEqual(rapor(d)['durum'], 'BÜYÜME GÖRÜLMEDİ')
+            yol.write_text('', encoding='utf-8')
+            self.assertEqual(rapor(d)['durum'], 'KIRMIZI')
+
+    def test_arm(self):
+        from sonuc93 import arm_karar
+        veri = [dict(k, masa_tur=k['tur']*15, imaj='arm', pc=42, bolge=100,
+                     cekirdek_heap=1000) for k in kayit()[:120]]
+        self.assertEqual(arm_karar(veri)['durum'], 'BÜYÜME GÖRÜLMEDİ')
+        veri[-1]['bolge'] += 1
+        self.assertEqual(arm_karar(veri)['durum'], 'KIRMIZI')
+        veri[-1]['imaj'] = 'başka'
+        with self.assertRaises(ValueError):
+            arm_karar(veri)
+
     def test_eksik(self):
         veri = kayit()
         del veri[77]['kullanici_heap']

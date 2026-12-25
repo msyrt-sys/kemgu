@@ -197,3 +197,73 @@ Gerçek ELF'lerle dolu OVMF imajında listedeki 178 adın kümesi,
 tekilliği ve her `yardim AD` cevabı (satır sonu dahil) kılavuzdaki
 HTML kaçışları açılmış karşılığıyla eşleşti. Ayrışan satır sayısı 0.
 29 konu gövdesinin araması ve doğrudan konu atlama da geçti.
+
+## C93-002 · ARM64 çekirdek bağlantısı
+
+`kemgu --llvm --mimari arm64` ile üretilen IR'den clang -O2
+`arf_arac_kapat` içinde 72 baytlık `a.satir=o.bos.satir` için
+`memmove` çağrısı çıkardı. `llvm-objdump -dr` çıktısında
+`R_AARCH64_CALL26 memmove` var. Çıplak çekirdekte bu simge
+bulunmadığından ld.lld rc 1. Satırı tek elemanlı diziden değer
+olarak alınca aynı derleme bağlandı. Derleyici ve ortak yığın kodu
+değişmedi. Kod üretimi ile çıplak çalışma zamanı arasındaki bu
+uyumsuzluğu ayrıca incelemek gerekiyor.
+
+## Ek havuz · ARM64 RAMFB
+
+`av_masa_yurut` içinde araçların ürettiği diziler aynı oturumun
+bölgesinde birikiyordu. Örneğin `arf_masa_ayar_satirlari` her girişte
+satırları yeniden oluşturuyor. `arf_masa_dosya_yukle` ve `arf_duvar_oku`
+liste ve resim için ayrıca yer ayırıyor. İlk 12 turluk denemede canlı
+bayt 10.742.864 → 12.513.632, bölge 258.176 → 1.980.728.
+
+Son araç kapanınca, salt okunur tuş dizisinin başlangıcındaki
+`gizli_isaret` noktasına `gizli_birak` ile dönülüyor. Pencere yuvaları
+önceden ayrılıyor. Fare tıklaması, başka tahsis, dizin değiştirme,
+yazma veya kalıcı komut geri dönüşü iptal ediyor. Bu karma oturumlar
+için sabit bellek iddiası yok. Terminalde geri silme başına kalan
+48 baytın kaynağı `satir_olay` içindeki `duzenle` kopyasıydı. Yalnız
+sondan düzenleyen RAMFB terminali silinen hücreyi yeniden kullanıyor.
+Satırın etkin öneki komut verilince geçmişe gidiyor.
+
+`make -j1 calistir_arm_masa_eslik calistir_arm_girdi89` geçti.
+12 turda WFI noktasındaki canlı bayt 10.742.864, bölge 260.800,
+boş çerçeve 256. Ayrı imajda `gizli_birak(o.bas)` silinince 2 → 3.
+turda bölge 533.864 → 670.360 bayt oldu ve denetim durdu.
+ARM64 RAMFB arayüzü çekirdek içinde. Bu ölçümde ayrı masaüstü kullanıcı
+yığını, FD ve soket serisi yok. Çerçeve tablosu varsa sayaca karşı
+256 giriş tek tek sayılıyor.
+
+## Kesintiler ve yeni koşular
+
+14.13 ve 16.03 yeniden başlatmalarında kaydedilen parçalar ayrı
+oturumlardır. Dakikalar ardışık oturumlar arasında toplanmadı.
+
+| Kayıt | Son örnek (sn) | Örnek | Isınma sonrası | Karar |
+|---|---:|---:|---:|---|
+| [İkinci masaüstü](codex93_masa_118.jsonl) | 7082,194 | 118 | 58 | ÖLÇÜM YETERSİZ |
+| [Tohum 1625890185](codex93_tohum_10.jsonl) | 601,891 | 10 | 0 | ÖLÇÜM YETERSİZ |
+| [Hizmet](codex93_hizmet_1.jsonl) | 60,342 | 1 | 0 | ÖLÇÜM YETERSİZ |
+
+118 dakikalık kaydın son turu 2489. Ham çekirdek eğimi −307,868
+[−3413,677, 2797,942] bayt/dk. Net çekirdek, kullanıcı, boş çerçeve,
+FD, soket ve TCP yuvasında eğim ve iki sınır da sıfır. Kararı
+tekrarlamak için her dosyada `egilim93.py --dakika` değerini
+tablodaki örnek sayısına ayarlayın. Bu parçalar kabulü tamamlamıyor.
+
+Yeni koşuların yerel kökü `/home/msyrt/Desktop/kc93/build/93y`.
+Kök dizinde çalıştırılacak tek komut aşağıda.
+
+```sh
+python3 -B tools/yuk/sonuc93.py build/93y
+```
+
+Her kopyada `run.log` ve süreç bittikten sonra `sonuc.rc` var.
+`h/build/kabul87` hizmeti, `m/build/kabul89` masaüstünü, sayısal
+dizinlerin `build/kabul89` altı tohumları, `a/build/arm93-*.jsonl`
+ARM64'ü tutar. Komut her dosyanın yolunu, örnek sayısını ve son
+zamanını gösterir. Son örnekten sonra konuk kapanışını da bekleyen
+çıkış dosyası olmadan başarı bildirmez. Çıkış 1 kırmızı, 2 eksik
+veya yetersiz, 0 altı koşuda da büyüme görülmedi demektir.
+Makine yeniden başlarsa geçici systemd birimleri sona erer. Eksik
+çıkış dosyasında bekleniyor yazması sürecin yaşadığını kanıtlamaz.

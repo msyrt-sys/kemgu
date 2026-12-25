@@ -14,4 +14,20 @@ acilis93: $(X86_KAHIN_ON)
 calistir_bm_x86_acilis_suresi: kesinti93
 kesinti93: $(X86_KAHIN_ON)
 	@python3 -B -X utf8 tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/kesinti93.py
+
+.PHONY: masa93_tohum
+test_dayaniklilik: masa93_tohum
+masa93_tohum: export H6_TOHUM ?= $(shell python3 -c "import secrets;print(secrets.randbits(32))")
+masa93_tohum: export H6_KARE := 1
+masa93_tohum: export H6_KAYIT := 1
+masa93_tohum: export SURE_DK := 120
+masa93_tohum: $(X86_KAHIN_ON)
+	@python3 -B -X utf8 tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools tools/codex tools/yuk -- tests/drivers/uart/dalga76.py --kip temel
+
+.PHONY: arm93_kisa arm93_2s
+calistir_arm_masa_eslik: arm93_kisa
+test_dayaniklilik: arm93_2s
+arm93_2s: ARM93_SURE := --dakika 120
+arm93_kisa arm93_2s: calistir_kem_os_arm
+	@python3 -B -X utf8 tools/kapi/konak.py yalniz:aarch64 tests/qemu tools/codex tools tools/yuk -- tests/drivers/uart/arm93.py $(ARM93_SURE)
 endif

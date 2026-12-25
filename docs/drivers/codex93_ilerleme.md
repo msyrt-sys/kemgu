@@ -98,3 +98,39 @@ göre tam takımlar entegrasyonda. Saatler İstanbul saatidir.
   ile konu karşılaştırmalarını doğrudan çalıştırdım.
 - 13.58 · BELGE15 OK, 8 örnek, 178 komut, 29 kılavuz konusu.
   Bölüm seçicisi aynı tabanla yeniden başlatıldı.
+- 14.02 · `make -j1 test_secili TABAN=origin/entegre/86-90` üç
+  kesintiyi geçti. Açılışta çekişme 16, 571,1 / 459 ms, ÖLÇÜLEMEDİ.
+  Yüzey haritası yenilemesi bekleniyor, rc 2.
+
+## Ek havuz
+
+- 14.02 · ARM64 KVM GICv3, aynı masaüstünde 12 tur. İlk ve son
+  canlı bayt 10.742.864 → 12.513.632. Bölge kullanımı 258.176 →
+  1.980.728 bayt. Önceki imaj ve ELF kopyalandı.
+- 14.02 · Üç x86_64 oturumu için ayrı kaynak ve derleyici kopyası.
+  Tohumlar 1625890185, 2165108732 ve 2490250685. Sırayla
+  `make -j1 masa93_tohum H6_TOHUM=<tohum>`. Terminal, metin belgesi,
+  ikinci terminal girdileri ve beklenen pikseller birlikte değişiyor.
+- 14.09 · ARM64 derleme ve bağlama rc 0. İki x86_64 sanal makinesi
+  çalışırken üçüncü konuk açılmadı.
+- 14.13 ve 16.03 · Yeniden başlatmalar kesintisiz kabulü durdurdu.
+  Masaüstü 118, ilk tohum 10, son hizmet 1 örnek. Üç parçanın
+  süreleri ve kararları bulgu belgesinde.
+- 16.14 · `systemd-run --user` ile `kc93-y-h` başladı. 16.23'te
+  `kc93-y-m` başladı. İki konukta gerçekten yüklenen k.elf kopyaları
+  SHA-256 `cc81f31869526b7f54784330757acdb8a751329128a3842e559cc157eba834c6`.
+  Bağımsız dizinler ve okuma komutu bulgu belgesinde.
+- 16.15–16.23 · Önceki ARM ELF'i nm okuyamadı. Yeniden derleme
+  sonrası yazmaçları elle aktaran deneme yerine mevcut bölge işareti
+  kullanıldı. Ayrı kopyada bölge iadesi kapalıyken rc 1, normal imajda
+  12 tur ve kayıt/kilit denetimleri rc 0. Girdi 60,015 sn, her iki
+  halkada 30.000 olay, kayıp 0. 96 pencere adımı geçti. Beş önyüklemede
+  konuk üst bellek denetimi RAM ≤ 1 GiB nedeniyle atlandı. ARM93
+  ölçümünde atlama yok.
+- 16.24 · `kc93-sira-h` hizmet sonrasında ARM64 ve 2165108732,
+  `kc93-sira-m` masaüstü sonrasında 1625890185 ve 2490250685
+  için sırada. Her biri 120 dakika. ARM64 sabit imajının SHA-256
+  değeri `f1034065d39ba5f2661c8480f0505b021e230b66c18c63fa6500c784d7a3dc33`.
+- 16.25 · `make -j1 calistir_kabul_egilim` 9 yeni ve 6 mevcut sınama
+  rc 0. Son örnekten sonraki hata, eksik kayıt ve ARM64 sayaç artışı
+  denetlendi. İki yapay +64 bayt/dk kaydı da kırmızı.
