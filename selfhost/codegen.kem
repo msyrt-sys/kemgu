@@ -16943,6 +16943,55 @@ işlev kullan_takma_ad(p: &değişken Ayr, c: tam32) -> metin {
 }
 işlev arayuz_yaz(p: &değişken Ayr, kok: tam32) -> tam32 {
     ay_satir(ay_t("KEMGU-ARAYUZ", "1"));
+    arayuz_uyeleri_yaz(p, kok, arayuz_tip_adlari(p, kok));
+    ver 0;
+}
+// `genel` bildirimlerden ulaşılan tip adları. Özel tip de listedeyse arayüze `OZEL` işaretiyle girer: adı dışarıda yazılamaz
+// ama değeri taşınır, alanı okunur.
+işlev arayuz_tip_adlari(p: &değişken Ayr, kok: tam32) -> Dizi<metin> {
+    değişken l: Dizi<metin> = [];
+    değişken tanim: Dizi<tam32> = [];   // özel yapı ve çeşitler (iç modüllerinkiler dahil)
+    arayuz_acik_gez(p, kok, l, tanim);
+    değişken degisti: mantıksal = doğru;
+    iken degisti {
+        degisti = yanlış;
+        değişken i: tam32 = 0;
+        iken i < dizi_boyut(tanim) {
+            değişken u: tam32 = dizi_al(tanim, i);
+            eğer u >= 0 {
+                eğer ay_metin_listede(l, dizi_al(p.a_deg, u)) { arayuz_tip_gez(p, u, l); dizi_yaz(tanim, i, 0 - 1); degisti = doğru; }
+            }
+            i = i + 1;
+        }
+    }
+    ver l;
+}
+işlev arayuz_acik_gez(p: &değişken Ayr, kok: tam32, l: Dizi<metin>, tanim: Dizi<tam32>) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, kok) {
+        değişken u: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, kok) + i);
+        değişken a: metin = dizi_al(p.a_ad, u);
+        eğer metin_esit(a, "MODUL") { arayuz_acik_gez(p, u, l, tanim); }
+        değilse eğer ay_listede(p.gen_node, u) { eğer metin_esit(a, "KULLAN") == yanlış { arayuz_tip_gez(p, u, l); } }
+        değilse eğer metin_esit(a, "YAPI") veya metin_esit(a, "CESIT") { dizi_ekle(tanim, u); }
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev arayuz_tip_gez(p: &değişken Ayr, n: tam32, l: Dizi<metin>) -> tam32 {
+    değişken tk: tam32 = dizi_al(p.a_tk, n);
+    eğer (tk == TK_TIP_BASIT) veya (tk == TK_TANIMLAYICI) veya (tk == TK_YOL) {
+        eğer ay_metin_listede(l, dizi_al(p.a_deg, n)) == yanlış { dizi_ekle(l, dizi_al(p.a_deg, n)); }
+    }
+    değişken i: tam32 = 0;
+    iken i < dizi_al(p.a_cs, n) {
+        değişken c: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n) + i);
+        eğer metin_esit(dizi_al(p.a_ad, c), "BLOK") == yanlış { arayuz_tip_gez(p, c, l); }
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev arayuz_uyeleri_yaz(p: &değişken Ayr, kok: tam32, tipler: Dizi<metin>) -> tam32 {
     değişken cb: tam32 = dizi_al(p.a_cb, kok);
     değişken cs: tam32 = dizi_al(p.a_cs, kok);
     değişken i: tam32 = 0;
@@ -16956,7 +17005,12 @@ işlev arayuz_yaz(p: &değişken Ayr, kok: tam32) -> tam32 {
         eğer metin_esit(a, "KULLAN") ve (ay_listede(p.gen_node, u) == yanlış) {
             ay_satir(ay_ithal(p, u, ad));   // [D-823] kip ayrıntısı
         }
-        eğer ay_listede(p.gen_node, u) {
+        // İç modül: `genel` üyeleri dışarıdan `m::ic::f` ile kullanılır.
+        eğer metin_esit(a, "MODUL") { ay_satir(ay_t("MODUL", ad)); arayuz_uyeleri_yaz(p, u, tipler); ay_satir(ay_t("MODUL_SON", ad)); }
+        değişken oz: mantıksal = yanlış;
+        eğer (metin_esit(a, "YAPI") veya metin_esit(a, "CESIT")) ve (ay_listede(p.gen_node, u) == yanlış) { oz = ay_metin_listede(tipler, ad); }
+        eğer oz { ay_satir(ay_t("OZEL", ad)); }
+        eğer oz veya ay_listede(p.gen_node, u) {
             // [D-819] D7d: `genel kullan m::{a}` → `YENIDEN\tm\ta` (ad başına; glob `*`).
             eğer metin_esit(a, "KULLAN") {   // [D-819] YENIDEN
                 değişken yk: tam32 = 0;
@@ -22644,14 +22698,17 @@ işlev bildirim_sinirlari(p: &değişken Ayr) -> tam32 {
     }
     ver 0;
 }
-// Modülün üye, özellik ve `uygula` kayıtları içe aktarana (düğümler taşınmaz; adlar ve tam tipler yeter).
-işlev capraz_ozellik_tasi(p: &değişken Ayr, mp: &değişken Ayr, mkok: tam32) -> tam32 {
+// Modülün üye (iç modüller dahil), özellik ve `uygula` kayıtları içe aktarana (düğümler taşınmaz; adlar ve tam tipler yeter).
+işlev capraz_uye_tasi(p: &değişken Ayr, mp: &değişken Ayr) -> tam32 {
     değişken ni: tam32 = 0;
     iken ni < dizi_boyut(mp.nu_ad) {
         dizi_ekle(p.nu_ad, dizi_al(mp.nu_ad, ni)); dizi_ekle(p.nu_tk, dizi_al(mp.nu_tk, ni)); dizi_ekle(p.nu_tn, 0 - 1);
         eğer dizi_al(mp.nu_tn, ni) >= 0 { dizi_ekle(p.nu_tip, nu_tam_tip(mp, ni)); } değilse { dizi_ekle(p.nu_tip, dizi_al(mp.nu_tip, ni)); }
         ni = ni + 1;
     }
+    ver 0;
+}
+işlev capraz_ozellik_tasi(p: &değişken Ayr, mp: &değişken Ayr, mkok: tam32) -> tam32 {
     ozellik_uygula_topla(mp, mkok, "");
     ad_listesi_tasi(p.oz_ad, mp.oz_ad);
     değişken i: tam32 = 0;
@@ -29530,8 +29587,10 @@ işlev arayuz_icerik(p: &değişken Ayr, yol: metin, govdeli: tam32) -> metin {
     eğer dosya_var_mi(kemi) == yanlış { ver "@"; }
     ver arayuz_kaynaga_kem(kaynak_oku(kemi), govdeli);
 }
-işlev ay_yapi_baslik(t: metin, ad: metin, lin: mantıksal, opak: mantıksal) -> metin {
-    değişken r: metin = metin_birlestir(t, "genel yapı ");
+işlev ay_yapi_baslik(t: metin, ad: metin, lin: mantıksal, opak: mantıksal, ozel: mantıksal) -> metin {
+    değişken r: metin = t;
+    eğer ozel == yanlış { r = metin_birlestir(r, "genel "); }
+    r = metin_birlestir(r, "yapı ");
     eğer lin { r = metin_birlestir(r, "tekkez "); }
     eğer opak { r = metin_birlestir(r, "opak "); }
     ver metin_birlestir(metin_birlestir(r, ad), metin_birlestir(" {", kod_metin(10)));
@@ -29581,6 +29640,8 @@ işlev arayuz_kaynaga_kem(ar: metin, govdeli: tam32) -> metin {
     değişken y_ad: metin = "";
     değişken y_tekkez: mantıksal = yanlış;
     değişken y_opak: mantıksal = yanlış;
+    değişken y_ozel: mantıksal = yanlış;
+    değişken ozel: mantıksal = yanlış;   // `OZEL` görüldü: sıradaki tip `genel` değil
     değişken y_acik: mantıksal = yanlış;
     değişken y_baslik: mantıksal = yanlış;
     değişken c_acik: mantıksal = yanlış;
@@ -29598,7 +29659,7 @@ işlev arayuz_kaynaga_kem(ar: metin, govdeli: tam32) -> metin {
         } değilse eğer metin_esit(tur, "OPAK") ve (n == 2) ve y_acik ve (y_baslik == yanlış) ve metin_esit(dizi_al(al, 1), y_ad) {
             y_opak = doğru;
         } değilse eğer metin_esit(tur, "ALAN") ve (n == 5) ve y_acik ve metin_esit(dizi_al(al, 1), y_ad) {
-            eğer y_baslik == yanlış { t = ay_yapi_baslik(t, y_ad, y_tekkez, y_opak); y_baslik = doğru; }
+            eğer y_baslik == yanlış { t = ay_yapi_baslik(t, y_ad, y_tekkez, y_opak, y_ozel); y_baslik = doğru; }
             eğer metin_esit(dizi_al(al, 3), "1") { t = metin_birlestir(t, "    genel "); } değilse { t = metin_birlestir(t, "    "); }
             t = metin_birlestir(metin_birlestir(metin_birlestir(t, dizi_al(al, 2)), ": "), metin_birlestir(dizi_al(al, 4), metin_birlestir(";", nl)));
         } değilse eğer metin_esit(tur, "VARYANT") ve (n >= 4) ve c_acik {
@@ -29615,7 +29676,7 @@ işlev arayuz_kaynaga_kem(ar: metin, govdeli: tam32) -> metin {
             }
         } değilse {
             eğer y_acik {
-                eğer y_baslik == yanlış { t = ay_yapi_baslik(t, y_ad, y_tekkez, y_opak); }
+                eğer y_baslik == yanlış { t = ay_yapi_baslik(t, y_ad, y_tekkez, y_opak, y_ozel); }
                 t = metin_birlestir(t, metin_birlestir("}", nl)); y_acik = yanlış;
             }
             eğer c_acik { t = metin_birlestir(t, metin_birlestir(" }", nl)); c_acik = yanlış; }
@@ -29656,15 +29717,23 @@ işlev arayuz_kaynaga_kem(ar: metin, govdeli: tam32) -> metin {
                     t = metin_birlestir(metin_birlestir(t, " olarak "), dizi_al(al, 3));
                 } değilse eğer (metin_esit(kip, "-") ve (n == 3)) == yanlış { ver "@"; }
                 t = metin_birlestir(t, metin_birlestir(";", nl));
+            } değilse eğer metin_esit(tur, "OZEL") ve (n == 2) {
+                ozel = doğru;
+            } değilse eğer metin_esit(tur, "MODUL") ve (n == 2) {
+                t = metin_birlestir(metin_birlestir(metin_birlestir(t, "modül "), dizi_al(al, 1)), metin_birlestir(" {", nl));
+            } değilse eğer metin_esit(tur, "MODUL_SON") ve (n == 2) {
+                t = metin_birlestir(t, metin_birlestir("}", nl));
             } değilse eğer metin_esit(tur, "YENIDEN") ve (n == 3) {
                 t = metin_birlestir(metin_birlestir(t, "genel kullan "), dizi_al(al, 1));
                 eğer metin_esit(dizi_al(al, 2), "*") { t = metin_birlestir(t, metin_birlestir("::*;", nl)); }
                 değilse { t = metin_birlestir(metin_birlestir(metin_birlestir(t, "::{"), dizi_al(al, 2)), metin_birlestir("};", nl)); }
             } değilse eğer metin_esit(tur, "YAPI") ve (n == 4) {
                 y_ad = dizi_al(al, 1); y_tekkez = metin_esit(dizi_al(al, 2), "1");
-                y_opak = yanlış; y_acik = doğru; y_baslik = yanlış;
+                y_opak = yanlış; y_acik = doğru; y_baslik = yanlış; y_ozel = ozel; ozel = yanlış;
             } değilse eğer metin_esit(tur, "CESIT") ve (n == 3) {
-                t = metin_birlestir(metin_birlestir(metin_birlestir(t, "genel çeşit "), dizi_al(al, 1)), " {");
+                eğer ozel == yanlış { t = metin_birlestir(t, "genel "); }
+                ozel = yanlış;
+                t = metin_birlestir(metin_birlestir(metin_birlestir(t, "çeşit "), dizi_al(al, 1)), " {");
                 c_acik = doğru; c_ilk = doğru;
             } değilse eğer ((n == 1) ve (metin_uzunluk(tur) == 0)) == yanlış {
                 ver "@";   // JENERIK (K4, A2 — D7e2c), bilinmeyen kayıt → kaynağa düş
@@ -29673,7 +29742,7 @@ işlev arayuz_kaynaga_kem(ar: metin, govdeli: tam32) -> metin {
         si = si + 1;
     }
     eğer y_acik {
-        eğer y_baslik == yanlış { t = ay_yapi_baslik(t, y_ad, y_tekkez, y_opak); }
+        eğer y_baslik == yanlış { t = ay_yapi_baslik(t, y_ad, y_tekkez, y_opak, y_ozel); }
         t = metin_birlestir(t, metin_birlestir("}", nl));
     }
     eğer c_acik { t = metin_birlestir(t, metin_birlestir(" }", nl)); }
@@ -30568,6 +30637,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
     capraz_imza_tasi(p, &değişken mp, kok, mkok, mky);
     eğer mp.vek_var == 1 { p.vek_var = 1; }   // [D-993]
     eğer dizi_boyut(mp.rt_node) > 0 { rt_topla(&değişken mp, mkok, mky); ad_listesi_tasi(p.cap_rt, mp.rt_ad); }
+    capraz_uye_tasi(p, &değişken mp);
     eğer mimza == 1 { p.oz_eksik = 1; } değilse { capraz_ozellik_tasi(p, &değişken mp, mkok); }
     capraz_generic_tasi(p, &değişken mp, mky);   // [C27-001]
     dizi_ekle(p.yuklu_mod, mky);   // [D-824]

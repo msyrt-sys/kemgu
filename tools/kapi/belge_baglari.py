@@ -69,13 +69,16 @@ def komutlar(satir, hedefler):
     if m:
         parca = m[1].split()
         surucu = "tests/drivers/Makefile.drivers" in parca
+        # Komutta adı geçen bölüm makefile'ının kendi hedefleri de geçerlidir.
+        ek = {h for f in parca if f.startswith("tests/drivers/mk/") and Path(f).is_file()
+              for h in re.findall(r"^([\w.-]+)(?: [\w. -]+)?:(?!=)", Path(f).read_text(encoding="utf-8"), re.M)}
         for i, ad in enumerate(parca):
             if i and parca[i-1] == "-f":
                 if not Path(ad).is_file():
                     yield "makefile", ad
                 continue
             if re.fullmatch(r"[\w.-]+", ad) and not ad.startswith("-") and not ad.isdigit():
-                if ad not in hedefler[surucu]:
+                if ad not in hedefler[surucu] and ad not in ek:
                     yield "hedef", ad
     elif re.match(r"^(?:python3?|bash|sh) ", satir):
         for ad in satir.split()[1:]:
@@ -121,6 +124,7 @@ def sorunlar(p, hedefler, tarih):
     betik = None
     kod = None
     metin = p.read_text(encoding="utf-8")
+    islevler = set(re.findall(r"^(\w+)\(\) \{$", metin, re.M))  # belgede tanımlanan kabuk işlevleri
     ornekler = set(re.findall(r"^// dosya: ([a-z0-9_]+\.kem)$", metin, re.M))
     for no, s in enumerate(metin.splitlines(), 1):
         if s.startswith(("```", "~~~")):
@@ -138,7 +142,8 @@ def sorunlar(p, hedefler, tarih):
                 if son:
                     betik = son[1]
                 ilk = s.strip().removeprefix("$ ").split()
-                if (ilk and not s.startswith((" ", "#")) and ilk[0] not in ARACLAR
+                if (ilk and not s.startswith((" ", "#", "}")) and ilk[0] not in ARACLAR
+                        and ilk[0].removesuffix("()") not in islevler
                         and "=" not in ilk[0] and not Path(ilk[0]).is_file()):
                     yield no, "komut", ilk[0]
             if kod in ("", "bash", "sh", "shell", "console", "powershell", "text"):
