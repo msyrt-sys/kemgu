@@ -18,11 +18,9 @@ def font_baytlari():
         n = int(re.search(r'bayt_sifir\((\d+)\)', s).group(1)); b = bytearray(n)
         for i, v in re.findall(r'yaz_u8\(b, (\d+), (\d+)\);', s): b[int(i)] = int(v)
         b = bytes(b)
-    # Sabit SHA ayrıca CI'da kaynak paket yokken de üretim hatasını yakalar.
-    import gzip, hashlib
+    # Ölçüt sabit özettir. Konağın console-setup paketiyle karşılaştırılmaz: Ubuntu 26.04'teki Uni2-Fixed16 başka bir sürümdür.
+    import hashlib
     assert hashlib.sha256(b).hexdigest() == 'd9025175dcf18f8b7442009a1870837f6ae974fa9561e9d8dae5eb145566fee7', 'font baytları değişti'
-    kaynak = Path('/usr/share/consolefonts/Uni2-Fixed16.psf.gz')
-    if kaynak.exists(): assert b == gzip.decompress(kaynak.read_bytes()), 'özgün PSF ile fark'
     return b
 
 def psf(d):

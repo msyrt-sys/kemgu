@@ -197,7 +197,7 @@ def main():
     def dok_(f, dizin, *ek):
         r = subprocess.run([der, '--checkdump', *ek, f], capture_output=True, cwd=dizin, timeout=120)
         if r.returncode not in (0, 1): return {('COKTU', r.returncode)}
-        o = r.stdout.decode('utf-8', 'replace').split('\n')
+        o = r.stdout.decode('utf-8', 'replace').replace('\r\n', '\n').split('\n')
         k = {(x.split('\t')[0], int(x.split('\t')[1])) for x in o if re.match(r'[A-Z]+\d+\w?\t\d+\t', x)}
         return k if k or 'OK' in o else {('BOS', 0)}
 
