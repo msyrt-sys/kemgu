@@ -6123,7 +6123,7 @@
 - 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün
   programda susuyordu (`oz_eksik`). Özellik ya da `uygula` içeren modül artık kaynaktan okunur, bayrak silindi. 3.250 geçersiz programda kaynak =
   arayüz. D-1049 (C96-002): artımlı araç nesne ile karma yazımı arasında kesilip kaynak geri alınırsa bayat nesneyi koşuyordu; kayıt nesnenin
-  karmasını da tutar. Kapı `calistir_birim96` (24 sn), geniş hâli `birim96_genis`. D-1047 = `h4/varsayilan` dalı (sahibinin onayını bekler).
+  karmasını da tutar. Kapı `calistir_birim96` (24 sn), geniş hâli `birim96_genis`. D-1047 = `h4/varsayilan` dalı (2026-12-25'te onaylandı).
   D-1050: Windows konağında `\` da dizin ayracıdır; `build\x\ana.kem` yandaki modülü bulamıyordu (T040, CI'da çıktı).
   D-1052: Windows'ta `dosya_yeniden_adlandir` var olan hedefin yerine geçmiyor, `dosya_sil` ile birlikte yolu ANSI sayıyordu;
   günlük daraltma (kitap, `depo`) orada çalışmıyordu (CI). te94 (5d204a1c): tek kırmızı `bm_x86_guc`, seri işareti yarım okuyan test; kapandı.

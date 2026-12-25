@@ -175,7 +175,7 @@ Her tahsisi "duruma ulaşır → sahibin bölgesi / ulaşmaz → ρ_tur" diye ay
    bayraksız program bugünkü IR'ı birebir üretir. İlk kullanıcı çekirdektir (`kem_os`). Mekanizma
    host'ta da derlenir ve çalışır; kopyalayıcı ile tahliye host'ta **ASan altında** sınanır
    (çekirdekte ASan yok).
-   - **[D-1047] Öneri, Mehmet'in onayını bekler:** konak hedefinde varsayılan AÇIK, `--tahliye-yok` kapatır.
+   - **[D-1047] Karar, 2026-12-25'te onaylandı:** konak hedefinde varsayılan AÇIK, `--tahliye-yok` kapatır.
      Çıplak hedefte (`-none` üçlüsü) varsayılan kapalı kalır, çünkü çalışma zamanı programa göre bağlanır.
      Ölçüm: korpusta 567 programda davranış farkı 0. Yalnız 9'unda ömür boyu döngü var; onlar eşik 0 + ASan altında da aynı.
      Gerçek hizmette kazanç büyüktür: `programlar/depo` 4000 istekten sonra 1994 MB yerine 2,9 MB tutar.
