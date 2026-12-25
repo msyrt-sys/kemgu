@@ -7556,7 +7556,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     değişken ekran_gen: tam64=sis_alan(olay,2);
     değişken ekran_yuk: tam64=sis_alan(olay,3);
     değişken kip: tam32=masa_ekran_no(ekran_gen,ekran_yuk);
-    eğer oturum ve kip>0 { gen=ekran_gen olarak tam32; son=ekran_yuk olarak tam32; }
+    // Açılış GOP alanı, Ayarlar üzerinden seçilen altı kipten farklı olabilir.
+    eğer oturum ve ekran_gen>=640 ve ekran_gen<=(MASA_EN_GEN olarak tam64) ve ekran_yuk>=480 ve ekran_yuk<=1440 {
+        gen=ekran_gen olarak tam32; son=ekran_yuk olarak tam32;
+    }
     eğer ekran_gen<(gen olarak tam64) veya ekran_yuk<(son olarak tam64) { ver 3; }
     değişken m: PencereMasa=pnc_masa(gen,son-MASA_CUBUK_YUK);
     değişken kayit: tam64=0;

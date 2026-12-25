@@ -14,3 +14,11 @@ Taban `5638dc5e`. Kod değişikliğinden önceki inceleme. **Eksik** sözcüğü
 | Görev yöneticisi | X kendi PID reddi, `dalga43-gorev` çocuk sonlandırma ve grafik | Eksik · kabuk sayılarıyla aynı ölçümün karşılaştırması |
 | Uygulama piksel kâhini | X altı başlık ve PSF kesitleri, PNG matrisi | Eksik · yukarıdaki işlerin ara ve son kareleri |
 | Sekiz saat | `masa89_8s`, `calistir_x86_masaustu_dayanim_uzun` | Kısa tur sekiz saat kanıtı vermez. Uzun takım entegrasyona bırakıldı. |
+
+## GOP ve seri kayıt
+
+OVMF, 1366×768 için BILGI 5–8 alanlarında 1366, 768, 5464 ve 1 döndürdü. İlk denemede uygulama, Ayarlar menüsündeki altı kipte bulunmayan bu boyutu kullanmadı. Başlık doğru olsa da duvar ve çubuk yanlıştı. Başlangıç artık çizicinin desteklediği sınırlar içinde gerçek GOP boyutunu alıyor.
+
+Bu makinedeki QEMU std VGA, 1366 isterken 1360 genişlik ve 5440 bayt adımla tarıyor. QMP ekran dökümü bu adımda aynı video belleğiyle eşleşti. Yerel 1366 kipinde dört özet GOP belleğini doğrular. Görünen tam 1366 alan için ek EFI deneyinde OVMF'nin gerçek 1920×1080 tamponunda ilk 1366×768 alanı kullandık. Satırın 554 piksellik kalanı dolgu. Bu deneyde hem QMP ekran dökümü hem GOP belleği modelle eşleşti. Fiziksel ekran sınanmadı.
+
+`python3 -B tools/kapi/ekran100.py --uret` bağımsız PSF çiziminden üç kipin ilk karelerini hesaplar. `--gunluk DOSYA` tek açılışın çevrimdışı seri kaydını aynı hesapla karşılaştırır. Saat, ağ, pil ve bellek göstergeleri çubuk örneğinin dışında kalır. Çizim bölgeleri ve RGB sırası `tests/qemu/masa_ozet.py` içindedir.

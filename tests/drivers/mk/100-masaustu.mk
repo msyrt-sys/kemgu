@@ -13,4 +13,10 @@ calistir_x86_masa100: $(X86_KAHIN_ON)
 test_surucu_genis: calistir_x86_pencere100
 calistir_x86_pencere100: $(X86_KAHIN_ON)
 	@$(D100_MASA) pencere
+
+.PHONY: calistir_x86_gop100
+test_surucu_genis: calistir_x86_gop100
+calistir_x86_gop100: $(X86_KAHIN_ON)
+	@$(D100_KONAK) tests/qemu/gop100.py build/codegen$(EXE)
+	@$(D100_KONAK) tests/qemu/sabotaj100.py
 endif
