@@ -38,7 +38,8 @@ Kaynak UTF-8 olarak okunur; dosya başındaki BOM atılır. Adlar ASCII harf, `_
 başlar. Devamında ASCII rakam da olabilir. Büyük ve küçük harf ayrıdır.
 Boşluk, sekme ve satır sonu sözcükleri ayırır. `//` satırın kalanını
 örter. `/* … */` yorumları iç içe geçebilir. Kapanmayan
-yorum L012 ile reddedilir. [Anahtar sözcükler](anahtar.md)
+yorum L012 ile reddedilir. Hiçbir sözcüğe giremeyen karakter ve dosyanın herhangi bir
+yerindeki NUL baytı L013 ile reddedilir. [Anahtar sözcükler](anahtar.md)
 sıradan ad yerinde kullanılamaz. `opak` yapı adının önünde, `Dizi`
 tip uygulamasında, `mimari`, `şablon`, `çevrim`, `girdi`, `çıktı` ve
 `bozulan` ise assembly bloğunda özel anlam kazanır.
@@ -67,6 +68,13 @@ işlev main() -> tam32 {
 ```kemgu
 işlev main() -> tam32 { ver 0; }
 /* açık /* iç */
+```
+
+<!-- ret L013 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    ver 1 @ 2;
+}
 ```
 
 <a id="dt-soz-002"></a>

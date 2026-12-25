@@ -1002,7 +1002,7 @@ işlev op_emit(p: &değişken Ayr, kaynak: Dizi<tam8>, pos: tam32, uz: tam32, sa
     }
     eğer b0 == 33 {
         eğer b1 == 61 { tok_ekle(p, "ESIT_DEGIL", satir, sutun, pos, 2); ver 2; }
-        hatali_ekle(p, "L005", satir, sutun, pos, 1); ver 1;
+        hatali_ekle(p, "L013", satir, sutun, pos, 1); ver 1;
     }
     eğer b0 == 60 {
         eğer b1 == 61 { tok_ekle(p, "KUCUK_ESIT", satir, sutun, pos, 2); ver 2; }
@@ -1037,7 +1037,7 @@ işlev op_emit(p: &değişken Ayr, kaynak: Dizi<tam8>, pos: tam32, uz: tam32, sa
     eğer b0 == 93 { tok_ekle(p, "SAG_KOSELI", satir, sutun, pos, 1); ver 1; }
     eğer b0 == 44 { tok_ekle(p, "VIRGUL", satir, sutun, pos, 1); ver 1; }
     eğer b0 == 59 { tok_ekle(p, "NOKTALI_VIRGUL", satir, sutun, pos, 1); ver 1; }
-    hatali_ekle(p, "L005", satir, sutun, pos, 1); ver 1;
+    hatali_ekle(p, "L013", satir, sutun, pos, 1); ver 1;
 }
 işlev sayi_emit(p: &değişken Ayr, kaynak: Dizi<tam8>, pos: tam32, uz: tam32, satir: tam32, sutun: tam32) -> tam32 {
     değişken pp: tam32 = pos;
@@ -1226,7 +1226,7 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
             eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; } değilse { sutun = sutun + 1; }
             pos = pos + 1;
         }
-        hatali_ekle(p, "L005", satir, sutun, pos, 2);
+        hatali_ekle(p, "L013", satir, sutun, pos, 2);
         ver tok_ekle(p, "DOSYA_SONU", satir, sutun, pos, 0);
     }
     değişken gd: tam32 = 0;   // [D-987] 0 dışarıda · 1 `işlev` görüldü · 2 adlı işlevin imzasında (sonraki `{` gövdedir)
@@ -17184,13 +17184,14 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "L001") { ver "lineer deger tuketilmedi (kapsam sonunda sizar) ya da kapatilmamis metin"; }
     eğer metin_esit(k, "L002") { ver "tasima sonrasi erisim: deger tuketildi ya da kullandigi dizi suren bir goreve/kanala verildi (ya da kapatilmamis raw metin)"; }
     eğer metin_esit(k, "L004") { ver "lineer degerin referansi alinamaz"; }
-    eğer metin_esit(k, "L005") { ver "lineer tuketim dallar arasinda tutarsiz ya da beklenmeyen karakter"; }
+    eğer metin_esit(k, "L005") { ver "lineer tuketim dallar arasinda tutarsiz"; }
     eğer metin_esit(k, "L007") { ver "operand lineer tipte olmali"; }
     eğer metin_esit(k, "L008") { ver "tekkez_olustur tam olarak bir arguman gerektirir"; }
     eğer metin_esit(k, "L009") { ver "bos karakter literali"; }
     eğer metin_esit(k, "L010") { ver "karakter literalinde birden fazla karakter"; }
     eğer metin_esit(k, "L012") { ver "kapatilmamis blok yorum"; }
     eğer metin_esit(k, "L011") { ver "gecersiz raw metin baslangici"; }
+    eğer metin_esit(k, "L013") { ver "beklenmeyen karakter"; }
     eğer metin_esit(k, "LC001") { ver "lineer deger tuketen kapanis yalniz bir kez calisabilecek yerde kullanilabilir"; }
     eğer metin_esit(k, "LR002") { ver "lineer deger burada saklanamaz (dizi elemani, siradan yapi alani, tip parametresi, basvuru ya da gecici deger)"; }
     eğer metin_esit(k, "M001") { ver "esles butun varyantlari kapsamiyor"; }
@@ -30570,7 +30571,7 @@ işlev lr002_kontrol(p: &değişken Ayr, kok: tam32) -> tam32 {
 // [D-1012] Kaynak dosya: baştaki UTF-8 BOM atılır (C `bom_soy`).
 // [D-1063] C98-004: `metin` NUL ile biter; `dosya_oku` NUL'dan sonrasını sessizce atıyordu (gerisi denetlenmeden "OK").
 // Boyu tutmayan (NUL'lu), boyu bilinmeyen (boru) dosya ve standart girdi bayt bayt okunur; NUL, UTF-8'de geçersiz olan
-// C0 80 çiftine çevrilir ve sözcükleyici onu yerinde L005 ile reddeder. Yarıda kesilen okuma da aynı yoldan ret olur.
+// C0 80 çiftine çevrilir ve sözcükleyici onu yerinde L013 ile reddeder. Yarıda kesilen okuma da aynı yoldan ret olur.
 işlev nul_isareti() -> metin { ver metin_baytlardan([192 olarak tam8, 128 olarak tam8], 0, 2); }
 işlev bayt_ekle_nul(o: Dizi<tam8>, c: tam32) -> tam32 {
     eğer c != 0 { dizi_ekle(o, c olarak tam8); ver 0; }

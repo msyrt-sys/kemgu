@@ -98,8 +98,6 @@ L002	yapi zaten tuketildi (tasima sonrasi alan erisimi)
 L004	lineer (tekkez) tipinde &degisken alinamaz
 L004	lineer (tekkez) tipinde referans alinamaz
 L005	`%s` govdesi disaridan gelen lineer baglamayi tuketiyor (dongu 0 kez donerse tuketilmez, >=2 kez donerse cift tuketim)
-L005	beklenmeyen karakter
-L005	beklenmeyen karakter '!'
 L005	esles kollari lineer tuketimde tutarsiz (bazi kollar tuketiyor, bazilari tuketmiyor)
 L005	kosullu dallar lineer tuketimde tutarsiz (bir dal tuketiyor, digeri tuketmiyor)
 L007	imha(...) operandi lineer tipte olmali (tekkez<T>, yetki<R>, gorev<T> veya `yapi tekkez`)
@@ -109,6 +107,8 @@ L009	bos karakter literali
 L010	karakter literalinde birden fazla karakter
 L011	gecersiz raw metin baslangici
 L012	kapatilmamis blok yorum
+L013	beklenmeyen karakter
+L013	beklenmeyen karakter '!'
 LR002	dizi elemani lineer tipte olamaz (lineer deger dizi uzerinden iki kez tuketilebilirdi)
 LR002	dizi elemani tekkez tipinde olamaz (V1: dizi lineer eleman iceremez)
 LR002	lineer alan yalniz bir BAGLAMA uzerinden tasinabilir (gecici deger veya 32+ alanli yapi desteklenmiyor)
