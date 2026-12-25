@@ -2970,6 +2970,14 @@ işlev alan_adres_uret(p: &değişken Ayr, lhs: tam32) -> metin {
 }
 // [D-725] ".m" ile biten bir uygula metodu var mı?
 işlev metod_var_mi(p: &değişken Ayr, m: metin) -> mantıksal { ver dz_ilk(&değişken p.mts_x, p.mts_ad, m) >= 0; }
+işlev metot_kayitli_mi(p: &değişken Ayr, ad: metin) -> mantıksal {   // `ad`: "K.m"
+    değişken i: tam32 = dz_ilk(&değişken p.mts_x, p.mts_ad, nokta_son(ad));
+    iken i >= 0 {
+        eğer metin_esit(dizi_al(p.metod_ad, i), ad) { ver doğru; }
+        i = dz_sonraki(&değişken p.mts_x, i);
+    }
+    ver yanlış;
+}
 // `kok` tipinin (`K`) `m` metodu: önce alıcının örneği için yazılan (`uygula K<tam64>`), sonra bütün örneklerinki. "" = yok.
 işlev metot_adi_bul(p: &değişken Ayr, kok: metin, atn: tam32, m: metin) -> metin {
     değişken son: metin = metin_birlestir(".", m);
@@ -2984,7 +2992,7 @@ işlev metot_adi_bul(p: &değişken Ayr, kok: metin, atn: tam32, m: metin) -> me
         }
         eğer (adet > 0) ve (atn >= 0) {
             değişken t: metin = metin_birlestir(metot_ornek_adi(p, kok, atn), son);
-            eğer ay_metin_listede(p.metod_ad, t) { ver t; }
+            eğer metot_kayitli_mi(p, t) { ver t; }
         }
     }
     değişken ad: metin = metin_birlestir(kok, son);
@@ -13571,7 +13579,7 @@ işlev cagrilan_ad(p: &değişken Ayr, h: tam32, kok: tam32) -> metin {
         eğer ad_bagli_mi(p, kok, dizi_al(p.a_deg, h)) { ver ""; }
     } değilse eğer dizi_al(p.a_tk, h) != TK_YOL { ver ""; }
     değişken ad: metin = cagri_hedef_coz(p, h);
-    eğer (fn_dugum_bul(p, ad) < 0) veya ay_metin_listede(p.metod_ad, ad) { ver ""; }
+    eğer (fn_dugum_bul(p, ad) < 0) veya metot_kayitli_mi(p, ad) { ver ""; }
     ver ad;
 }
 // ISLEV düğümünün gövdesi = SON çocuk (BLOK); -1 yoksa.
@@ -14925,13 +14933,14 @@ işlev ds_hedef(p: &değişken Ayr, h: tam32) -> tam32 {
 // `m` adlı tek metot varsa çözülür; yayımda gerçek ad yeniden sorulur (`cagri_rho_sec`).
 işlev ds_cagri_adi(p: &değişken Ayr, h: tam32) -> metin {
     eğer dizi_al(p.a_tk, h) != TK_ERISIM { ver cagri_hedef_coz(p, h); }
-    değişken son: metin = metin_birlestir(".", dizi_al(p.a_deg, h));
     değişken r: metin = "";
-    için a: p.metod_ad {
-        eğer metin_biter(a, son) ve (metin_esit(a, r) == yanlış) {
+    değişken i: tam32 = dz_ilk(&değişken p.mts_x, p.mts_ad, dizi_al(p.a_deg, h));
+    iken i >= 0 {
+        eğer metin_esit(dizi_al(p.metod_ad, i), r) == yanlış {
             eğer metin_uzunluk(r) > 0 { ver ""; }
-            r = a;
+            r = dizi_al(p.metod_ad, i);
         }
+        i = dz_sonraki(&değişken p.mts_x, i);
     }
     ver r;
 }
