@@ -63,12 +63,12 @@ static _Thread_local char kdl_bolge_ip_isaret;
 #endif
 struct KdlBolge {
     KdlBolgeBlok *bas;             /* aktif blok = en yeni (liste başı) */
-    int blok_sayisi;              /* teşhis/test için blok adedi */
+    int32_t blok_sayisi;          /* teşhis/test için blok adedi */
+    uint32_t ilk_kap;              /* [D-1066] 0 = 64 KB; döngü bölgesinin YALNIZ ilk bloğu bundan küçük olabilir */
     KDL_IP_IMI sahip_ip;           /* [D-770] olusturan is parcacigi (SONDA: kem_os ofsetleri korunur) */
     KdlBolge *devir;               /* blokları bu bölgeye eklendi (kdl_bolge_ekle); içindeki diziler artık orada büyür */
     KdlBolge *kabuk;               /* buna eklenmiş bölgelerin kabukları; dizi başlıkları onları gösterebilir */
     uint64_t eski_kul;             /* [D-1066] etkin OLMAYAN blokların kullanılan baytı: kdl_bolge_kullanim her turda O(1) */
-    uint64_t sonraki_kap;          /* [D-1066] 0 = hep 64 KB; döngü bölgesinde ilk blok küçük, her blokta iki katı */
     KdlBolgeBlok *son;             /* liste sonu; bas == NULL iken anlamsız */
 };
 
@@ -256,7 +256,7 @@ KdlBolge *kdl_bolge_olustur(void) {
     b->bas = NULL;
     b->blok_sayisi = 0;
     b->devir = b->kabuk = NULL;
-    b->eski_kul = b->sonraki_kap = 0;
+    b->eski_kul = 0; b->ilk_kap = 0;
 #ifdef KDL_SAYAC_IP
     atomic_init(&b->sahip_ip, KDL_BOLGE_IP_ISARET);   /* [D-770] */
 #else
@@ -289,8 +289,8 @@ void *kdl_bolge_ayir(KdlBolge *b, uint64_t n) {
     /* 2) Yeni blok: hn + en kötü hizalama payı (16) garantili sığsın. */
     uint64_t kap = hn + KDL_BOLGE_HIZA;
     if (kap < hn) return NULL;                /* taşma */
-    uint64_t en_az = b->sonraki_kap ? b->sonraki_kap : KDL_BOLGE_VARSAYILAN;
-    if (b->sonraki_kap && b->sonraki_kap < KDL_BOLGE_VARSAYILAN) b->sonraki_kap *= 2;
+    uint64_t en_az = b->ilk_kap ? b->ilk_kap : KDL_BOLGE_VARSAYILAN;
+    b->ilk_kap = 0;
     if (kap < en_az) kap = en_az;
     KdlBolgeBlok *yeni = blok_olustur(kap);
     if (!yeni) return NULL;
