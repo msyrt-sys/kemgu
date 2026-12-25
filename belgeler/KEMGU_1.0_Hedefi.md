@@ -180,7 +180,7 @@ D8e dinamik çağrı.
 |---|---|---|---|---|
 | H0 Başarım (≤ C) | Claude | ölçütler karşılandı ve kapıda sert: kabuk süresi `--llvm` 0,62×C, `--check` 0,79×C; bellek 1,08×C / 0,81×C; ölçek 3,8 | derleme_olcum | D-982, D-983, D-986, D-987, D-1009 |
 | H1 Tek derleyici | Claude | C derleyicisi kaldırıldı (`c-kahin-son`), kurulum depodaki tohumdan; C çıktıları altın tablolarda donuk; 42 sessiz kabul (G79) kapandı | altin_sonuc, altin_cikti, c_mirasi, bozma_taramasi, codegen_bootstrap, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1018 |
-| H2 Dil 1.0 | Claude | dil tanımı yazılı ve örnekleri koşuluyor; ilk av turunun 61 kusurundan 60’ı kapandı (açık: LOOP G107); ikinci turun 55 kusuru kapalı | dil_tanimi, anotasyon, esdeger, uretken, donusum | D-1032…D-1044 |
+| H2 Dil 1.0 | Claude | dil tanımı yazılı ve örnekleri koşuluyor; ilk av turunun 61 kusurundan 60’ı kapandı (açık: LOOP G107); ikinci turun 55 kusuru kapalı | dil_tanimi, anotasyon, esdeger, uretken | D-1032…D-1044 |
 | H3 Garantiler | Claude | 315 programın (185 ihlal, 117 modül sınırı, 13 geçerli) 314’ü beklendiği gibi, 1’i açık ve dil tanımında yazılı (LOOP G109); görevler arası paylaşım değerle izleniyor; ihlaller 11 bağlamda ve ikişerli birleşimlerinde (23.837 program) reddini koruyor | garanti, uretken | D-1023…D-1044 |
 | H4 Bellek ilkesi | Claude | yarıda | kısmi | — |
 | H5 G6 günlük kullanım | Codex | yarıda (dalga 73) | KABUK_HAZIR | — |
