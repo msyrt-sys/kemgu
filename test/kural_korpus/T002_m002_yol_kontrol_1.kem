@@ -1,0 +1,3 @@
+// RET T002 3 18 1980975645
+kullan ikiz;
+işlev g() { ikiz::yok(); }

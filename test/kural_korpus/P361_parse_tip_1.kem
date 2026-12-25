@@ -1,0 +1,2 @@
+// RET P361 2 25 1551049675
+işlev f(x: görev<tam32) { görev_birleştir(x); }

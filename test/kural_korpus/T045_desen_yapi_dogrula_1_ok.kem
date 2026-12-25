@@ -1,0 +1,3 @@
+// OK 1553236930
+kullan den::{K};
+işlev f(y: K) { y.a; }

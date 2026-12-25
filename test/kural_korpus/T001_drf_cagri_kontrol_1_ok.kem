@@ -1,0 +1,2 @@
+// OK 82103136
+işlev f() { değişken k: kanal<tam32> = kanal_oluştur(1); }

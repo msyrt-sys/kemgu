@@ -1,0 +1,2 @@
+// OK 1392712489
+işlev f(a: vektör<tam32, 4>) { vektor_sec(vektor_esit(a, a), a, a); }

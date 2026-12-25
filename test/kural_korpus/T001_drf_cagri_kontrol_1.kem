@@ -1,0 +1,2 @@
+// RET T001 2 60 82103136
+işlev f() { değişken k: kanal<tam32> = kanal_oluştur(1 olarak tam8); }

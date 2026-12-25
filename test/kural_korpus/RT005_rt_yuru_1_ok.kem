@@ -1,0 +1,35 @@
+// OK 1766178213
+sabit S0: tam32 = S1;
+sabit S1: tam32 = S2;
+sabit S2: tam32 = S3;
+sabit S3: tam32 = S4;
+sabit S4: tam32 = S5;
+sabit S5: tam32 = S6;
+sabit S6: tam32 = S7;
+sabit S7: tam32 = S8;
+sabit S8: tam32 = S9;
+sabit S9: tam32 = S10;
+sabit S10: tam32 = S11;
+sabit S11: tam32 = S12;
+sabit S12: tam32 = S13;
+sabit S13: tam32 = S14;
+sabit S14: tam32 = S15;
+sabit S15: tam32 = S16;
+sabit S16: tam32 = S17;
+sabit S17: tam32 = S18;
+sabit S18: tam32 = S19;
+sabit S19: tam32 = S20;
+sabit S20: tam32 = S21;
+sabit S21: tam32 = S22;
+sabit S22: tam32 = S23;
+sabit S23: tam32 = S24;
+sabit S24: tam32 = S25;
+sabit S25: tam32 = S26;
+sabit S26: tam32 = S27;
+sabit S27: tam32 = S28;
+sabit S28: tam32 = S29;
+sabit S29: tam32 = S30;
+sabit S30: tam32 = S31;
+sabit S31: tam32 = S32;
+sabit S32: tam32 = 0;
+gerçekzamanlı işlev f() -> tam32 { ver S1; }

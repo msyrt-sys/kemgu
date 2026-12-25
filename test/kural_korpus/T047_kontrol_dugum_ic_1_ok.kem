@@ -1,0 +1,2 @@
+// OK 396964612
+işlev g(x: işlev() -> tam32) {} işlev f() { g(|| { ver 1; }); }

@@ -1,0 +1,3 @@
+// RET T010 3 48 624481715
+// Tek tüketimi ve reddin yalnız hedeflenen kuraldan geldiğini sınar.
+işlev f(x: tekkez<işlev(tam32) -> tam32>) { x(); }

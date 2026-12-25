@@ -1,0 +1,2 @@
+// RET T027 2 29 1235782224
+işlev f(x: &Dizi<tam32>) { için a: &x {} }

@@ -1,0 +1,2 @@
+// OK 1500763283
+işlev f(x: *tam32) { güvensiz { x[0]; } }

@@ -1,0 +1,3 @@
+// RET E003 3 32 1031445618
+// Tek tüketim koşulunu diğer tanılardan ayırır.
+işlev f(x: tekkez<tam32>) { x olarak tam32; imha(x); }

@@ -1,0 +1,4 @@
+// OK 1691285128
+yapı S { n: tam32; }
+işlev a() -> S { ver S { n: 1 }; }
+işlev f() { eşleş görev_başlat(|| 1) { tamam(g) => { görev_birleştir(g); } hata(e) => {} } }

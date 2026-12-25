@@ -1,0 +1,3 @@
+// OK MODUL
+genel yapı K { x: tam32; genel a: tam32; }
+yapı Sakli { x: tam32; }

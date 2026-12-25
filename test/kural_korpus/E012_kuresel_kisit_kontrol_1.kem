@@ -1,0 +1,2 @@
+// RET E012 2 32 1026134942
+işlev f() -> tam32 { ver 0; } küresel değişken a: tam32 = f();

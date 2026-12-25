@@ -1,0 +1,3 @@
+// OK 1980975645
+kullan ikiz;
+işlev g() { ikiz::f(); }
