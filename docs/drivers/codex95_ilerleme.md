@@ -42,3 +42,14 @@
 - Yeni çiftler gizli aday kümesini değiştirdiğinden aynı tohumla 500 çift yeniden seçildi. Son dağılım 9 kabul, 491 ret. Satır 1.071, sütun 1.030 girdide fark edildi. Ara sonuçlar yukarıda tarih sırasıyla korundu.
 - VARSAYIM · Dalga 1'in sürücü uygulaması için koyduğu dil sınırları, Dalga 95'in ölçtüğü dil örneklerinden ayrı ele alındı. Örneğin yetki ve asm içeren metinler yalnız derleyici girdisidir. Hiçbir yeni sürücü veya ISR yazılmadı. Koruma başarısı için 12 noktada LLVM yapısı esas alındı. Yalnız 498 noktada kabul/ret değişti.
 - `git fetch origin`, `git merge origin/main` ve `git merge origin/entegre/86-90` çalıştı. İki dal da zaten içeriliyor. Ana dal 2b0a4ccd, görev tabanı 2e93cf16. Tabanın 169 önceki commit'i PR farkına da giriyor. Kendi dosyalarımın kapsamı ayrıca 4ae4b73d üzerinden denetleniyor.
+
+## E · Kapanış
+
+25 Aralık 2026, 05.54 TSİ. Yaklaşık 38 dakika.
+
+- [x] A ve B · `make -j4 -f Makefile -f tests/drivers/mk/95-kural.mk calistir_kural_korpus calistir_kural_sabotaj` geçti. Sıfır sabotajda 21.263 tanı ve bağımlılık çağrısı, 1.640 IR çıktısı eşit. 601 noktadan 585'inde iz, 133.955 tekil deney. Dört işte 142,5 saniye.
+- [ ] C7 · 122 yeni tekil çift ve dört destek dosyasıyla 248 hüküm geçti. 75 etkin nokta için tek başına etkili çift bulunamadı. C8'in 16 izsiz noktasında üçer biçim doğrulandı. C9 için yeni C95 yok.
+- [x] D ve ek havuz · Tablo satırı silme ve tarayıcıda iz düşürme kırmızı. 24 ARM64 nesnesi doğrulandı. 500 çift ve 1.071 konum girdisi tablolarla birebir eşleşti.
+- [x] E · C'nin ikinci geçişi ve ek havuzdan sonra aynı bayat harita uyarısı alındı. Kapanışta `make -j4 uretilenler_yenile` yalnız kapı yüzey haritasını değiştirdi. Ardından `make -j4 test_secili TABAN=origin/entegre/86-90` altı kapıyla geçti. Belge15 x86_64 QEMU'da sekiz kaynak, 178 komut. Kitapta 96 koşum ve 28 ret. İç make iş sınırı uyarısı sarmalayıcıdan geliyor.
+- [x] `make -j4 -f Makefile -f tests/drivers/Makefile.drivers calistir_kapi_kayit calistir_uretilenler calistir_kapi_yuzey lint` uyarısız geçti. 836 farklı kapı, 104 gerekçeli istisna, 65 güncel çıktı. `make -j4 calistir_chatgpt_kopru` kart ve 321 testle yeniden geçti.
+- [x] 4ae4b73d sonrasında 267 yolun tamamı izinli. Ana dal farkında ayrıca 457 eski yol ve Claude'un görev dosyası var. Görev metni ve derleyici kaynağı değişmedi. Geçici derleyiciler kaldırıldı. Paralel koşum eki uyarınca tam takımlar koşulmadı.
