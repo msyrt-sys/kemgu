@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 import re
 from io import BytesIO
+from functools import partial
 from tempfile import TemporaryDirectory
 
 from PIL import Image
@@ -102,6 +103,25 @@ def ac(c, ad, dizin=False):
     c.vurus('ret')
 
 
+def dosya_adimlari(islem, sec, ac_yeni, goruntu_al):
+    islem('f4', 'Yeni klasör:', 'yeni')
+    sec('asli.bin')
+    # FAT ayrı bir dosyanın üstüne yazmayı zaten reddeder. Aynı yol ise
+    # alt katmanda farklı hata verir. Her iki durumda da açık bir uyarı iste.
+    islem('f6', 'Taşı hedefi:', 'asli.bin', 'Hedef zaten var')
+    islem('f5', 'Kopyala hedefi:', 'dolu.bin', 'Hedef zaten var')
+    goruntu_al()
+    islem('f5', 'Kopyala hedefi:', 'ara.bin')
+    sec('ara.bin')
+    islem('f6', 'Taşı hedefi:', 'yeni/ara.bin')
+    ac_yeni()
+    sec('ara.bin')
+    islem('f6', 'Taşı hedefi:', 'son.bin')
+    sec('son.bin')
+    islem('f5', 'Kopyala hedefi:', 'sil.bin')
+    sec('sil.bin')
+
+
 def dosyalar(c):
     menu(c, 'Dosyalar', 1)
     ac(c, 'IS/', True)
@@ -112,22 +132,7 @@ def dosyalar(c):
         c.input(yol)
         hucre(c, 88, 212, sonuc, arka=ALT)
 
-    islem('f4', 'Yeni klasör:', 'yeni')
-    sec(c, 'asli.bin')
-    # FAT ayrı bir dosyanın üstüne yazmayı zaten reddeder. Aynı yol ise
-    # alt katmanda farklı hata verir. Her iki durumda da açık bir uyarı iste.
-    islem('f6', 'Taşı hedefi:', 'asli.bin', 'Hedef zaten var')
-    islem('f5', 'Kopyala hedefi:', 'dolu.bin', 'Hedef zaten var')
-    goruntu(c, 'dosyalar')
-    islem('f5', 'Kopyala hedefi:', 'ara.bin')
-    sec(c, 'ara.bin')
-    islem('f6', 'Taşı hedefi:', 'yeni/ara.bin')
-    ac(c, 'yeni/', True)
-    sec(c, 'ara.bin')
-    islem('f6', 'Taşı hedefi:', 'son.bin')
-    sec(c, 'son.bin')
-    islem('f5', 'Kopyala hedefi:', 'sil.bin')
-    sec(c, 'sil.bin')
+    dosya_adimlari(islem, partial(sec, c), lambda: ac(c, 'yeni/', True), lambda: goruntu(c, 'dosyalar'))
     c.vurus('delete')
     hucre(c, 88, 212, 'Çöpe taşınsın mı? E/H', arka=ALT)
     c.vurus('e')
@@ -136,21 +141,29 @@ def dosyalar(c):
     hucre(c, 168, 100, '/ev/IS ', arka=ALT)
 
 
+def degistir(vurus, gir, denetle):
+    vurus('h', 'ctrl')
+    for istem, s in [('Değiştir ', 'eski'), ('Yerine ', 'yeni'), ('1 Tek', '2')]:
+        gir(istem, s)
+    denetle('yeni', True)
+    vurus('z', 'ctrl')
+    denetle('eski', False)
+    vurus('y', 'ctrl')
+    denetle('yeni', False)
+    vurus('home')
+    vurus('x')
+    vurus('f4', 'alt')
+
+
 def duzenle(c, dosya_ac=ac):
     dosya_ac(c, 'not.txt')
     hucre(c, 112, 108, 'ski eski')
-    c.vurus('h', 'ctrl')
-    for s in ('eski', 'yeni', '2'):
-        c.input(s)
-    hucre(c, 104, 220, 'Değiştirilen 2', arka=ALT)
-    hucre(c, 112, 108, 'eni yeni')
-    c.vurus('z', 'ctrl')
-    hucre(c, 112, 108, 'ski eski')
-    c.vurus('y', 'ctrl')
-    hucre(c, 112, 108, 'eni yeni')
-    c.vurus('home')
-    c.vurus('x')
-    c.vurus('f4', 'alt')
+    def denetle(sozcuk, ilk):
+        if ilk:
+            hucre(c, 104, 220, 'Değiştirilen 2', arka=ALT)
+        hucre(c, 112, 108, sozcuk[1:]+' '+sozcuk)
+
+    degistir(c.vurus, lambda istem, metin: c.input(metin), denetle)
     hucre(c, 104, 220, 'Kaydetmeden kapat? E/H', arka=ALT)
     goruntu(c, 'duzenle')
     c.vurus('h')
@@ -158,6 +171,19 @@ def duzenle(c, dosya_ac=ac):
     hucre(c, 104, 220, 'Kaydedildi', arka=ALT)
     c.vurus('f4', 'alt')
     hucre(c, 88, 76, 'Dosyalar', arka=ODAK)
+
+
+def resim_adimlari(bas, kare, kaydet, bozuk):
+    for veri in (PNG[2], jpeg()[1]):
+        kare(veri, 1)
+        bas('4', 'shift')
+        kare(veri, 2)
+        if veri is PNG[2]:
+            kaydet()
+        bas('0')
+        kare(veri, 1)
+        if veri is PNG[2] or bozuk:
+            bas('right')
 
 
 def resim(c, dosya_ac=ac):
@@ -171,15 +197,7 @@ def resim(c, dosya_ac=ac):
             return veri[(y+60*(z-1))*len(veri)//(120*z)][(x+128*(z-1))*len(veri[0])//(256*z)]
         piksel_alani(c, 104, 108, 256, 120, renk, f'{z}x resim')
 
-    for veri in (PNG[2], jpeg()[1]):
-        kare(veri, 1)
-        c.vurus('4', 'shift')
-        kare(veri, 2)
-        if veri is PNG[2]:
-            goruntu(c, 'resim')
-        c.vurus('0')
-        kare(veri, 1)
-        c.vurus('right')
+    resim_adimlari(c.vurus, kare, lambda: goruntu(c, 'resim'), True)
     hucre(c, 104, 108, 'Resim açılamadı: bozuk')
     c.vurus('left')
     kare(jpeg()[1], 1)

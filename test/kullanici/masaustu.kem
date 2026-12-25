@@ -44,7 +44,7 @@ kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt, vt_metin, vt_oturum_bit
 kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::jpeg::{ jpeg_coz, jpeg_imza };
 kullan drivers::ekran::png::{ PngResim, png_imza, png_siyah_piksel };
-kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_yaz, tarama_piksel };
+kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_yaz, tarama_piksel, tarama_gorunum, tarama_yakinlik };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ekran::yazi_gri::{ yazi_gri_kapsam, yazi_gri_renk };
@@ -430,9 +430,7 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
                     değişken son: tam32=masa_alt(ic.klip_sag,p.x+8+gen);
                     iken x<son {
                         değişken z: tam32=tr.galeri.yakin;
-                        değişken sy: tam32=(y-28+yuk*(z-1)/2)*r.yuk/(yuk*z);
-                        değişken sx: tam32=(x-p.x-8+gen*(z-1)/2)*r.gen/(gen*z);
-                        masa_piksel(taban,x,tarama_piksel(r,sx,sy));
+                        masa_piksel(taban,x,tarama_gorunum(r,x-p.x-8,y-28,gen,yuk,z));
                         x=x+1;
                     }
                 }
@@ -4924,9 +4922,7 @@ işlev resim_mi(ad: metin) -> mantıksal {
 // Aynı dizindeki resimleri ilk ok tuşunda topla. Her geçişte önceki
 // resmin çözülmüş piksellerini bırak. Bozuk komşudan geri dönülebilir.
 işlev resim_tus(t: &değişken MasaTerminal,kod: tam64,u: tam64,is: tam64) {
-    eğer u==43 { t.galeri.yakin=masa_alt(4,t.galeri.yakin+1); }
-    eğer u==45 { t.galeri.yakin=masa_ust(1,t.galeri.yakin-1); }
-    eğer u==48 { t.galeri.yakin=1; }
+    t.galeri.yakin=tarama_yakinlik(t.galeri.yakin,u olarak tam32);
     eğer kod!=331 ve kod!=333 { ver; }
     eğer dizi_boyut(t.galeri.adlar)==0 {
         değişken yol: metin=dosya_ust(t.belge.yol);
@@ -5039,8 +5035,7 @@ işlev galeri_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam
         eğer kod==331 { i=t.galeri.sec-1; }
         eğer i>=0 ve i<dizi_boyut(t.galeri.adlar) { galeri_sec(t,i,is); }
     } değilse eğer t.galeri.bolge!=0 {
-        eğer unicode==43 { t.galeri.yakin=masa_alt(4,t.galeri.yakin+1); }
-        eğer unicode==45 { t.galeri.yakin=masa_ust(1,t.galeri.yakin-1); }
+        t.galeri.yakin=tarama_yakinlik(t.galeri.yakin,unicode olarak tam32);
     }
     galeri_ciz(t);
 }
