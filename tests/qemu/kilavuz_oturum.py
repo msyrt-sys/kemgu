@@ -12,7 +12,8 @@ from kisa_yardim import kisa_yardim
 from dalga42_masaustu_kahin import git, dugme_bekle, uygulama_hucre, tus_vur, uygulamayi_kapat
 from surec_elf import derle as elf
 from surec_imaj import imajlar
-from surec_kahin import SurecConsole
+from boru_kahin import BoruConsole
+import ileti97
 from yardim_kayit import yardim_satirlari
 
 
@@ -48,13 +49,15 @@ def kos(w):
     with ThreadPoolExecutor(2) as havuz:
         cekirdek = havuz.submit(derle, w, "kemgu")
         elf("build/kemgu", Path("test/kullanici/masaustu.kem"), masa)
+        programlar = ileti97.araclar(w)
+        programlar[masa.name] = masa.read_bytes()
         cekirdek.result()
     yardim = kisa_yardim()
-    usb, nvme, sata = imajlar(w, {masa.name: masa.read_bytes()}, dosyalar={"yardim.txt": yardim})
+    usb, nvme, sata = imajlar(w, programlar, dosyalar={"yardim.txt": yardim, "zson.txt": b"ilk\nson\n"})
     es = EthernetEs()
     with es, boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=(
             "-netdev", es.qemu_netdev(), "-device", "e1000,netdev=n0")) as (q, p, s):
-        kabuk = SurecConsole(w, q, p, s)
+        kabuk = BoruConsole(w, q, p, s)
 
         def adlar(veri):
             gelen = sorted(veri.decode().split())
@@ -66,6 +69,7 @@ def kos(w):
         for komut, cikti in komutlar:
             kabuk.run(komut, cikti.encode())
         yardimi_ac(kabuk, yardim)
+        ileti97.dene(kabuk)
         kabuk.shutdown()
     print(f"QEMU kılavuz: {len(komutlar)} komut ve çıktı eşit")
 

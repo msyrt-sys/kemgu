@@ -10,6 +10,7 @@ from secenekler import BAYRAK, KISA, TAKMA, denetle
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/belge97"))
 import abi
+import iletiler
 
 BELGELER = ("Kullanici_Kilavuzu", "Program_Yazma", "Syscall_ABI", "Ag", "Klavye_Duzeni", "USB_Olaylari")
 TUS = re.compile(r"\b(?:(?:Ctrl|Alt|Shift|Super)\+)*(?:[A-ZÇĞİÖŞÜ0-9](?!\w)(?<=\+.)|F\d{1,2}|"
@@ -166,6 +167,7 @@ def ayir(ad, metin):
 def envanter(dizin):
     denetle()
     abi.denetle(abi.oku(abi.BELGE), dizin)
+    iletiler.envanter(dizin)
     with (dizin / "iddialar.tsv").open("w", encoding="utf-8", newline="") as f:
         yaz = csv.writer(f, delimiter="\t", lineterminator="\n")
         yaz.writerow(["belge", "başlangıç", "konu", "tür", "iddia", "kapı", "ilgili deney"])

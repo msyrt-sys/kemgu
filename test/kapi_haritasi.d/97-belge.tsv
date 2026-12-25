@@ -4,3 +4,5 @@ tests/qemu/ilk_arm97.py	calistir_kurulum
 tests/qemu/yedi_gorev.py	calistir_belge_baglari
 tests/belge97/*	calistir_belge_baglari
 tests/belge97/duzyazi.py	calistir_kitap
+tests/qemu/ileti97.py	calistir_kilavuz
+tests/belge97/ileti.tsv	calistir_kilavuz

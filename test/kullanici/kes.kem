@@ -26,7 +26,7 @@ işlev kes_alanlar(s: metin) -> sonuç<Dizi<KesAlan>,metin> {
     iken i<=n {
         eğer i==n veya metin_bayt(s,i)==44 {
             eşleş kes_aralik(metin_kes(s,bas,i-bas)) {
-                hiç => { ver hata("HATA kes alan listesi"); }
+                hiç => { ver hata("HATA kes Alan listesi geçersiz. -f ile örneğin 1,3 yazın."); }
                 değer(a) => { dizi_ekle(alanlar,a); }
             }
             bas=i+1;
@@ -65,15 +65,15 @@ işlev kes_satir(p: tam64,boy: tam64,ayrac: tam32,alanlar: Dizi<KesAlan>) -> man
 
 işlev kes_uygula(fd: tam64,ayrac: tam32,alanlar: Dizi<KesAlan>) -> tam64 {
     değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
-    eğer p==0 { ver mt_hata("HATA kes bellek"); }
+    eğer p==0 { ver mt_hata("HATA kes Bellek yetmedi. Kullanmadığınız programları kapatın."); }
     değişken o: MtOkuyucu=mt_okuyucu(fd,p);
     değişken satir: tam64=p+MT_BLOK;
     değişken boy: tam64=mt_siradaki(&değişken o,satir);
     iken boy>0 {
-        eğer değil kes_satir(satir,mt_icerik_boyu(satir,boy),ayrac,alanlar) { ver mt_hata("HATA kes yazma"); }
+        eğer değil kes_satir(satir,mt_icerik_boyu(satir,boy),ayrac,alanlar) { ver mt_hata("HATA kes Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
         boy=mt_siradaki(&değişken o,satir);
     }
-    eğer boy<0 { ver mt_hata("HATA kes okuma veya satir siniri"); }
+    eğer boy<0 { ver mt_hata("HATA kes Okuma başarısız. Dosyayı ve satır uzunluğunu denetleyin."); }
     ver mt_bitir(0);
 }
 
@@ -93,7 +93,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                 değişken ad: tam32=metin_bayt(arg,1) olarak tam32;
                 değişken deger: metin=metin_kes(arg,2,n-2);
                 eğer n==2 {
-                    eğer i==argc { ver mt_hata("HATA kes secenek degeri"); }
+                    eğer i==argc { ver mt_hata("HATA kes Seçenek değeri eksik. -d için ayıraç, -f için alan girin."); }
                     deger=sis_argv(argv,i); i=i+1;
                 }
                 eğer ad==100 {
@@ -104,13 +104,13 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             }
         }
     }
-    eğer argc>i+1 { ver mt_hata("HATA kes bir dosya bekliyor"); }
+    eğer argc>i+1 { ver mt_hata("HATA kes Fazla girdi var. Tek bir dosya belirtin."); }
     eşleş kes_alanlar(liste) {
         hata(e) => { ver mt_hata(e); }
         tamam(a) => {
             değişken fd: tam64=0;
             eğer i<argc { fd=mt_fd(sis_argv(argv,i)); }
-            eğer fd<0 { ver mt_hata("HATA kes dosya"); }
+            eğer fd<0 { ver mt_hata("HATA kes Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin."); }
             ver kes_uygula(fd,ayrac,a);
         }
     }

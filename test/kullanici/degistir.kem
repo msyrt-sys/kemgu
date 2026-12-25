@@ -5,13 +5,13 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken i: tam64=2;
     değişken s: metin=sis_argv(argv,1);
     eğer kag_esit(s,"-f") {
-        eğer argc<3 { ver mt_hata("HATA degistir ifade dosyasi"); }
+        eğer argc<3 { ver mt_hata("HATA degistir İfade dosyası eksik. -f sonrasına dosya yolunu yazın."); }
         eşleş mt_ifade_dosyasi(sis_argv(argv,2)) {
             hata(e)=>{ ver mt_hata(metin_birlestir("HATA degistir ",e)); }
             tamam(v)=>{ s=v; i=3; }
         }
     }
-    eğer argc>i+1 { ver mt_hata("HATA degistir arguman sayisi"); }
+    eğer argc>i+1 { ver mt_hata("HATA degistir Fazla girdi var. Tek bir dosya belirtin."); }
     eşleş degis_emri(s) {
         hata(e)=>{ ver mt_hata(e); }
         tamam(emir)=>{
@@ -21,9 +21,9 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                     değişken r: DegisMotor=k;
                     değişken fd: tam64=0;
                     eğer argc==i+1 { fd=mt_fd(sis_argv(argv,i)); }
-                    eğer fd<0 { ver mt_hata("HATA degistir dosya"); }
+                    eğer fd<0 { ver mt_hata("HATA degistir Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin."); }
                     değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI+1);
-                    eğer p==0 { ver mt_hata("HATA degistir bellek"); }
+                    eğer p==0 { ver mt_hata("HATA degistir Bellek yetmedi. Kullanmadığınız programları kapatın."); }
                     değişken yer: tam64=p+MT_BLOK;
                     değişken o: MtOkuyucu=mt_okuyucu(fd,p);
                     değişken no: tam64=1;
@@ -33,16 +33,16 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                             değişken boy: tam64=mt_icerik_boyu(yer,n);
                             değişken i: tam64=0;
                             iken i<boy {
-                                eğer sis_bayt_al(yer+i)==0 { ver mt_hata("HATA degistir NUL"); }
+                                eğer sis_bayt_al(yer+i)==0 { ver mt_hata("HATA degistir Girdide NUL var. İkili dosya yerine metin kullanın."); }
                                 i=i+1;
                             }
                             sis_bayt_koy(yer+boy,0);
-                            eğer değil mt_yaz(degis_satir(&değişken r,sis_dize(yer))) { ver mt_hata("HATA degistir yazma"); }
-                            eğer boy<n ve değil mt_bayt_yaz(10) { ver mt_hata("HATA degistir yazma"); }
-                        } değilse eğer değil mt_aktar(yer,n) { ver mt_hata("HATA degistir yazma"); }
+                            eğer değil mt_yaz(degis_satir(&değişken r,sis_dize(yer))) { ver mt_hata("HATA degistir Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
+                            eğer boy<n ve değil mt_bayt_yaz(10) { ver mt_hata("HATA degistir Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
+                        } değilse eğer değil mt_aktar(yer,n) { ver mt_hata("HATA degistir Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
                         no=no+1; n=mt_siradaki(&değişken o,yer);
                     }
-                    eğer n<0 { ver mt_hata("HATA degistir okuma"); }
+                    eğer n<0 { ver mt_hata("HATA degistir Girdi okunamadı. Dosyayı veya boruyu denetleyin."); }
                     ver mt_bitir(0);
                 }
             }

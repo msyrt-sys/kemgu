@@ -45,3 +45,15 @@ Tam takım, geniş takım, dayanıklılık ve tam takıma genişleyebilen seçic
   Sürüm notlarında beş deney ve üç sınır kendi kapısına bağlandı.
   Temiz kopya kapısı Git'ten klonladığı için imaj tabloları teslim
   öncesi yenilendikten sonra koşulacak.
+- `calistir_bm_x86_http` 143 sn, yerel sunucu ve sanal konuk geçti.
+
+## D · İletiler
+
+- 07.39 · 158 kaynağın metin sabitleri `iletiler.tsv` raporuna çıktı.
+  2330 hata yolu veya aday. Dinamik iletilerde son birleşik metin yerine
+  parçalar ve satırları var. Hiç yön göstermeyen kısa metinlerden 60'ı
+  değişti. x86_64 kabuk 8, masaüstü 5, sekiz kullanıcı programı 47.
+- `tests/qemu/ileti97.py` tek başına 47,5 sn. Dört kabuk ve 15 program
+  hatası ile iki başarılı komut QEMU seri hattında birebir doğrulandı.
+  Aynı deney kılavuzun açılışını paylaşır. Tüm 60 metin kaynakta ayrıca
+  denetlenir. Bellek yetersizliği gibi her hata konukta tetiklenmedi.
