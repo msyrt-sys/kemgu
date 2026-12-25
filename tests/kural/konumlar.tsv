@@ -840,6 +840,7 @@ test/kural_korpus/L002_kd_yuru_2.kem	kural	kural
 test/kural_korpus/L002_kd_yuru_3.kem	kural	kural
 test/kural_korpus/L002_lin_atama_1.kem	kural	kural
 test/kural_korpus/L005_lin_kapanis_disi_1.kem	kural	kural
+test/kural_korpus/L007_l007_kontrol_1.kem	kural	kural
 test/kural_korpus/LC001_lin_kapanis_disi_1.kem	kural	kural
 test/kural_korpus/LR002_kontrol_dugum_ic_3.kem	kural	kural
 test/kural_korpus/LR002_kontrol_dugum_ic_4.kem	kural	kural
@@ -849,6 +850,7 @@ test/kural_korpus/MM001_soket_kontrol_1.kem	kural	kural
 test/kural_korpus/MM002_soket_kontrol_1.kem	kural	kural
 test/kural_korpus/MM003_soket_kontrol_2.kem	kural	kural
 test/kural_korpus/P012_parse_parametre_1.kem	kural	kural
+test/kural_korpus/P012_parse_parametre_2.kem	kural	kural
 test/kural_korpus/P013_parse_parametre_1.kem	kural	kural
 test/kural_korpus/P014_parse_islev_genel_1.kem	kural	kural
 test/kural_korpus/P015_parse_islev_genel_1.kem	kural	kural
@@ -876,10 +878,16 @@ test/kural_korpus/P211_parse_desen_1.kem	kural	kural
 test/kural_korpus/P240_parse_guvensiz_1.kem	kural	kural
 test/kural_korpus/P242_parse_guvensiz_1.kem	kural	kural
 test/kural_korpus/P263_parse_satirici_asm_1.kem	kural	kural
+test/kural_korpus/P263_parse_satirici_asm_2.kem	kural	kural
+test/kural_korpus/P263_parse_satirici_asm_3.kem	kural	kural
+test/kural_korpus/P263_parse_satirici_asm_4.kem	kural	kural
 test/kural_korpus/P264_parse_satirici_asm_3.kem	kural	kural
 test/kural_korpus/P267_parse_satirici_asm_1.kem	kural	kural
+test/kural_korpus/P269_parse_satirici_asm_3.kem	kural	kural
 test/kural_korpus/P330_parse_tip_1.kem	kural	kural
 test/kural_korpus/P331_parse_tip_1.kem	kural	kural
+test/kural_korpus/P351_parse_tip_1.kem	kural	kural
+test/kural_korpus/P352_parse_cesit_1.kem	kural	kural
 test/kural_korpus/P354_parse_cesit_1.kem	kural	kural
 test/kural_korpus/P360_parse_tip_1.kem	kural	kural
 test/kural_korpus/P361_parse_tip_1.kem	kural	kural
@@ -899,11 +907,13 @@ test/kural_korpus/T002_asm_operand_kontrol_1.kem	kural	kural
 test/kural_korpus/T002_kontrol_dugum_ic_3.kem	kural	kural
 test/kural_korpus/T002_m002_yol_kontrol_1.kem	kural	kural
 test/kural_korpus/T006_kontrol_dugum_ic_1.kem	kural	kural
+test/kural_korpus/T007_kontrol_dugum_ic_1.kem	kural	kural
 test/kural_korpus/T008_indeks_kontrol_2.kem	kural	kural
 test/kural_korpus/T010_kontrol_dugum_ic_1.kem	kural	kural
 test/kural_korpus/T011_t011_kontrol_2.kem	kural	kural
 test/kural_korpus/T013_dizi_eleman_kontrol_12.kem	kural	kural
 test/kural_korpus/T013_dizi_eleman_kontrol_7.kem	kural	kural
+test/kural_korpus/T014_arite_arg_kontrol_1.kem	kural	kural
 test/kural_korpus/T014_kontrol_dugum_ic_1.kem	kural	kural
 test/kural_korpus/T014_m002_yol_kontrol_1.kem	kural	kural
 test/kural_korpus/T020_t020_kontrol_1.kem	kural	kural

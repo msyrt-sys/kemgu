@@ -118,6 +118,25 @@ def kanit(temel, durum, denemeler, ciftler):
     print(f"İzsiz {len(izsiz)} noktanın her biri için en az üç biçim doğrulandı.")
 
 
+def aciklar(der, temel, durum):
+    # Kararı değişmeyen her etkin noktanın en kısa tanı listesini göster.
+    def goster(k):
+        if isinstance(k, int):
+            return f"çıkış={k}"
+        return ",".join(":".join(v.decode() for v in a) for a in k) or "OK"
+
+    satir = ["nokta\tgirdi\tkip\tsınıf\tasıl\ttekil"]
+    for n, sonuclar in sorted(durum.items()):
+        if not sonuclar or "yakalandı" in sonuclar.values():
+            continue
+        h = next(x for x in ("gizli", "değişti", "aynı") if x in sonuclar.values())
+        d = min((d for d, s in sonuclar.items() if s == h),
+                key=lambda d: (len(goster(temel[d])), d.ad, d.kip))
+        sonra = karar(d, d.kos(der, f",{n},"))
+        satir.append(f"{n}\t{d.ad}\t{d.kip}\t{h}\t{goster(temel[d])}\t{goster(sonra)}")
+    return "\n".join(satir) + "\n"
+
+
 def main():
     import argparse
     import shutil
@@ -156,6 +175,8 @@ def main():
             a.rapor.write_text(tablo, encoding="utf-8")
         dogrula(TABLO.read_text(encoding="utf-8"), tablo)
         kanit(temel, durum, uc, ciftler)
+        dogrula(TABLO.with_name("tekil.tsv").read_text(encoding="utf-8"),
+                aciklar(der, temel, durum))
         kural_yapi.kararlilik(noktalar)
         kural_yapi.ir_denetle(der, noktalar, durum)
         boz.sına(td, der, noktalar, durum, tablo, dogrula)
