@@ -1,6 +1,7 @@
 """Dalga 100 olumsuz kontrolleri. İzlenen dosyaları değiştirme."""
 import argparse
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -53,6 +54,31 @@ def degistir(kaynak, hedef, degisiklikler):
 DENEYLER = ('sarma', 'klasor', 'zoom', 'izleyici', 'ayar', 'gop', 'kesme', 'cakisma', 'kabuk')
 
 
+def imlec(kok):
+    # Derleyici modülleri çalışma dizininden okur. Yalnız testin gerektirdiği
+    # kaynakları kopyala ve her denemede ayrı bir ikili bağla.
+    vt = Path('drivers/ekran/vt.kem')
+    for yol in [vt, Path('drivers/ekran/konsol.kem'), Path('drivers/ortak/utf8.kem'),
+                Path('drivers/ortak/bayt.kem'), Path('tests/drivers/ekran/sarma100_test.kem')]:
+        (kok/yol).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(yol, kok/yol)
+    for ad, degisiklik, kod in [
+            ('temiz', [], 0),
+            ('devam', [('dizi_yaz(k.devam,k.y,1)', 'dizi_yaz(k.devam,k.y,0)')], 3),
+            ('imleç', [('eğer dolu ve değil d.sar', 'eğer yanlış')], 6)]:
+        degistir(vt, kok/vt, degisiklik)
+        ir = kok/'sarma.ll'
+        with ir.open('wb') as cikti:
+            subprocess.run([Path('build/kemgu').resolve(), '--llvm', 'tests/drivers/ekran/sarma100_test.kem'],
+                           cwd=kok, stdout=cikti, check=True)
+        ikili = kok/ad
+        subprocess.run(['clang', '-x', 'ir', ir, '-x', 'none', 'build/kdl_runtime.o',
+                        'build/kdl_runtime_mmio.o', '-o', ikili], check=True)
+        sonuc = subprocess.run([ikili], timeout=30)
+        assert sonuc.returncode == kod, (ad, sonuc.returncode)
+        print('KIRMIZI' if kod else 'OK', ad, kod)
+
+
 def onarim(kok, derleyici, secim):
     import gop100
     import kabuk100
@@ -62,13 +88,16 @@ def onarim(kok, derleyici, secim):
     if secim - {'kabuk'}:
         masa100.hazirla(kok, derleyici)
 
-    def derle(degisiklikler):
-        kaynak = degistir(Path('test/kullanici/masaustu.kem'), kok/'masaustu.kem', degisiklikler)
+    # VT boyutlandırmasını kapatmak Ayarlar satırlarını da gizler.
+    # Tek kaynak değişikliği, tek ELF ve tek konukla nedeni ayır.
+    def derle(eski, yeni):
+        kaynak = degistir(Path('test/kullanici/masaustu.kem'), kok/'masaustu.kem', [(eski, yeni)])
         masa100.derle(derleyici, kaynak, kok/'masaustu.elf')
 
-    def kirmizi(ad, islem, hedef):
+    def kirmizi(ad, islem, hedef, eski, yeni):
         if ad not in secim:
             return
+        derle(eski, yeni)
         try:
             masa100.kos(masa100.katman(kok, ad), islem, yalniz_resim=ad == 'zoom')
         except BeklemeAsimi as hata:
@@ -79,20 +108,18 @@ def onarim(kok, derleyici, secim):
         else:
             raise AssertionError(ad)
 
-    # Her deney ayrı bir VM ve aynı ELF'in bağımsız bir davranışını kullanır.
-    if secim.intersection(DENEYLER[:6]):
-        derle([('eğer denetimler ve vt_boyutla(', 'eğer yanlış ve vt_boyutla('),
-               ('(*p).sonuc=sis_olustur_dizin(hedef);', '(*p).sonuc= -22;'),
-               ('değişken z: tam32=tr.galeri.yakin;', 'değişken z: tam32=1;'),
-               ('masa_izleme_sayi(n,is+928)', 'masa_izleme_sayi(n+1,is+928)'),
-               ('fd=sis_ac("/ayarlar/ekran",0);', 'fd= -1;'),
-               ('eğer oturum ve ekran_gen>=640', 'eğer oturum ve kip>0 ve ekran_gen>=640')])
-    kirmizi('sarma', 'terminal', "1234567890"+masa100.TR+"' (8, 44)")
-    kirmizi('klasor', 'dosya', 'İşlem tamamlandı')
-    kirmizi('zoom', 'dosya', '2x resim')
-    kirmizi('izleyici', 'izle', 'Süreç 1 ')
-    kirmizi('ayar', 'ekran', "'Ayarlar' (88, 76)")
+    kirmizi('sarma', 'terminal', "1234567890"+masa100.TR+"' (8, 44)",
+            'eğer denetimler ve vt_boyutla(', 'eğer yanlış ve vt_boyutla(')
+    kirmizi('klasor', 'dosya', 'İşlem tamamlandı',
+            '(*p).sonuc=sis_olustur_dizin(hedef);', '(*p).sonuc= -22;')
+    kirmizi('zoom', 'dosya', '2x resim',
+            'değişken z: tam32=tr.galeri.yakin;', 'değişken z: tam32=1;')
+    kirmizi('izleyici', 'izle', 'Süreç 1 ',
+            'masa_izleme_sayi(n,is+928)', 'masa_izleme_sayi(n+1,is+928)')
+    kirmizi('ayar', 'ekran', "'Ayarlar' (88, 76)",
+            'fd=sis_ac("/ayarlar/ekran",0);', 'fd= -1;')
     if 'gop' in secim:
+        derle('eğer oturum ve ekran_gen>=640', 'eğer oturum ve kip>0 ve ekran_gen>=640')
         try:
             gop100.kos(masa100.katman(kok, 'gop'), (1366, 768))
         except ValueError as hata:
@@ -102,11 +129,10 @@ def onarim(kok, derleyici, secim):
         else:
             raise AssertionError('GOP 1366')
 
-    if secim.intersection(('kesme', 'cakisma')):
-        derle([('t.kesildi=sis_sinyal_gonder(t.pid,15)==0;', 't.kesildi=yanlış;'),
-               ('eğer sis_bilgi(hedef,(*p).is)==0', 'eğer yanlış')])
-    kirmizi('kesme', 'terminal', "'^C'")
-    kirmizi('cakisma', 'dosya', 'Hedef zaten var')
+    kirmizi('kesme', 'terminal', "'^C'",
+            't.kesildi=sis_sinyal_gonder(t.pid,15)==0;', 't.kesildi=yanlış;')
+    kirmizi('cakisma', 'dosya', 'Hedef zaten var',
+            'eğer sis_bilgi(hedef,(*p).is)==0', 'eğer yanlış')
 
     if 'kabuk' not in secim:
         return
@@ -127,8 +153,13 @@ def onarim(kok, derleyici, secim):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--onarim', metavar='DERLEYICI')
+    p.add_argument('--imlec', action='store_true')
     p.add_argument('--deney', nargs='+', choices=DENEYLER, default=DENEYLER)
     a = p.parse_args()
+    if a.imlec:
+        with TemporaryDirectory(dir='build', prefix='vt100-') as tmp:
+            imlec(Path(tmp).resolve())
+        sys.exit(0)
     paketler()
     ekran()
     if a.onarim:

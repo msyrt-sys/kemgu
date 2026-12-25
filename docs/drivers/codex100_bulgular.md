@@ -54,6 +54,21 @@ x86 grafik sürecinin mevcut ayar yazma çağrısında tür 14 yalnız `/ayarlar
 
 Ana kılavuzun Uygulamalar tablosu ilk işlemleri veriyordu. [İlk oturum rehberinde](../../belgeler/kullanici/README.md#masaüstü-uygulamalar-ve-ayarlar) terminaldeki seçim ve kesme ayrımı, Dosyalar'daki F4 ve çakışma uyarısı, Düzenle'deki H yanıtı, görüntüleyicinin sığdırma ve gezinme tuşları, Ayarlar'daki F4–F6 satırları ve Görev yöneticisindeki PID onayı ekranlarla eşleştirildi.
 
+## ARM64 RAMFB
+
+`make -j1 calistir_arm_masa100` aynı 1024×768 oturumunda Dalga 89'un altı uygulama senaryosunu ve Dalga 100'ün ek adımlarını çalıştırır. İlk denemede konak FAT üreticisinin kök dizin sınırına ulaştık. Ek JPEG ve not için ayrı bir EK dizini kullanıldı. İki açılışta da aynı sanal disk kullanıldı.
+
+| Uygulama | ARM64 üzerinde doğrulanan | x86 ile kalan fark |
+|---|---|---|
+| Terminal | Türkçe komut çıktısı ve hatalı komut | RAMFB tek satır çıktı sunuyor. Uzun geçmiş, pano, kesme ve yeniden dizme ölçülemedi. |
+| Dosyalar | Adla arama, dizin açma, onaylı silme ve çöp kutusundan kurtarma | Pencere içinden klasör oluşturma, kopyalama ve taşıma komutları yok. |
+| Düzenle | Türkçe ekleme ve silme, arama, kirli belge uyarısı, iki dosyada FAT baytları | Ara-değiştir ve geri al/yinele tuşları yok. |
+| Görüntüleyici | PNG, dört tonlu JPEG, 544×304 piksel, bozuk PNG ile Dosyalar'a dönüş | Yakınlaştırma ve komşu resme geçiş yok. Bozuk biçimi Dosyalar bildiriyor. |
+| Ayarlar | Geçersiz duvar yolu, 1× ve 2×, kaydın FAT baytları ve ikinci açılış | Ekran ayarları RAMFB'ye özgü. x86 GOP kaydı kullanılmıyor. |
+| Görev yöneticisi | Bellek, serbest alan, aygıtsız ağda sıfır bayt, Delete ile salt okunur uyarısı | Süreç seçimi ve sonlandırma yok. |
+
+RAMFB'de Ctrl+N ve Alt+F4 ile yüz turda her iki başlık doğrulandı. Tek işlemcili ARM konuğunda ayrı SMP çerçeve rezervi yok. Boş çerçeve eşitliği yalnız x86'da ölçüldü. ARM uygulama işleyicileri kapsam dışındaki `runtime/mimari/arm64/kem_vfs_hw.kem` içinde. Bu dosya değiştirilmedi.
+
 ## 1.0 sonrası
 
 Bu turda H5 ve H6 dışında bir özellik eklenmedi.

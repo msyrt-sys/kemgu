@@ -6,3 +6,4 @@ tools/kapi/ekran100.py	calistir_ekran100
 tools/kapi/python_paketleri.py	calistir_ekran100
 tests/drivers/ekran/sarma100_test.kem	calistir_chatgpt_kopru
 docs/drivers/codex100_*	calistir_belge_kapisi
+tests/qemu/arm100.py	calistir_arm_kabul89
