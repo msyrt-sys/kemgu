@@ -74,8 +74,10 @@ işlev ge_panel(g: &değişken GeDurum,sat: tam32,bas: tam64,gen: tam32,etkin: m
     değişken renk: tam64=1056832;
     eğer etkin { renk=3158192; }
     değişken baslik: metin=g.yol;
-    eğer metin_uzunluk(baslik)>gen { baslik=metin_birlestir("…/",ge_ad(g.yol)); }
-    eğer metin_uzunluk(baslik)>gen { baslik="[uzun yol]"; }
+    eğer ge_panel_tasiyor(baslik,gen) {
+        baslik=metin_birlestir("…/",ge_ad(g.yol));
+        eğer ge_panel_tasiyor(baslik,gen) { baslik="[uzun yol]"; }
+    }
     sis_hucre(0,bas,baslik,16777215,renk);
     eğer g.sec<g.ust { g.ust=g.sec; }
     eğer g.sec>=g.ust+sat-2 { g.ust=g.sec-sat+3; }
@@ -85,10 +87,14 @@ işlev ge_panel(g: &değişken GeDurum,sat: tam32,bas: tam64,gen: tam32,etkin: m
         eğer etkin ve i==g.sec { on=0; arka=16777215; }
         değişken k: GeGirdi=dizi_al(g.girdiler,i);
         değişken yazi: metin=k.etiket;
-        eğer metin_uzunluk(yazi)>gen { yazi="[uzun ad]"; }
+        eğer ge_panel_tasiyor(yazi,gen) { yazi="[uzun ad]"; }
         sis_hucre((1+i-g.ust) olarak tam64,bas,yazi,on,arka);
         i=i+1;
     }
+}
+// Baytlar sığıyorsa çözmeye gerek yok. Ekran her kod noktasına bir hücre ayırır.
+işlev ge_panel_tasiyor(s: metin,gen: tam32) -> mantıksal {
+    ver metin_uzunluk(s)>gen ve dizi_boyut(utf8_coz(s))>gen;
 }
 işlev ge_ad(yol: metin) -> metin {
     değişken i: tam32=metin_uzunluk(yol)-1;

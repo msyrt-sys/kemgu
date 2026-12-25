@@ -1,3 +1,4 @@
+kullan drivers::ortak::utf8::{ utf8_coz };
 kullan drivers::uygulama::kayan::{ kayan_sabit };
 
 yapı BicimOkuyucu { s: metin; i: tam32; }
@@ -34,7 +35,9 @@ işlev bc_tamsayi(s: metin) -> sonuç<metin,metin> {
 }
 
 işlev bc_doldur(s: metin,n: tam32,sol: mantıksal,sifir: mantıksal) -> metin {
-    değişken kalan: tam32=n-metin_uzunluk(s);
+    eğer n==0 { ver s; }
+    // Konsol her yazdırılabilir kod noktasını bir hücreye yerleştirir.
+    değişken kalan: tam32=n-dizi_boyut(utf8_coz(s));
     değişken dolgu: metin="";
     değişken bos: metin=" ";
     eğer sifir ve değil sol { bos="0"; }

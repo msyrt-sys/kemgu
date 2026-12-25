@@ -1,0 +1,24 @@
+kullan drivers::uygulama::bicim::{ bicim_metin };
+
+işlev main() -> tam32 {
+    // python3 -c "print(repr('%5s' % 'İş'))"
+    eşleş bicim_metin("%5s",["İş"]) {
+        hata(e)=>{ver 1;}
+        tamam(s)=>{eğer değil metin_esit(s,"   İş") { yazdir_metin(metin_birlestir(">",s)); ver 2; }}
+    }
+    // python3 -c "print(repr('%-5s|%3s|%02s|%4s|%s' % ('ağaç','şİı','Üçü','€𐍈','ç')))"
+    eşleş bicim_metin("%-5s|%3s|%02s|%4s|%s",["ağaç","şİı","Üçü","€𐍈","ç"]) {
+        hata(e)=>{ver 3;}
+        tamam(s)=>{eğer değil metin_esit(s,"ağaç |şİı|Üçü|  €𐍈|ç") { ver 4; }}
+    }
+    // python3 -c "print(repr('%3s|%4s|%05d' % ('','abc',-7)))"
+    eşleş bicim_metin("%3s|%4s|%05d",["","abc","-7"]) {
+        hata(e)=>{ver 5;}
+        tamam(s)=>{eğer değil metin_esit(s,"   | abc|-0007") { ver 6; }}
+    }
+    eşleş bicim_metin("%65s",["İş"]) {
+        hata(e)=>{eğer değil metin_esit(e,"bicimle genislik 0-64") { ver 7; }}
+        tamam(s)=>{ver 8;}
+    }
+    ver 0;
+}
