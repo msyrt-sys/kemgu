@@ -30,3 +30,8 @@
 
 - 05.44 · Tek tanılı örnek araması 32 noktayı daha kapattı. 112 ret, 112 kabul ve dört destek modülü kısa kapıdan geçti. Sekiz yeni modül örneği için yerel görünürlük ve ad çakışması ayrı ayrı sınandı. Toplam 500 yakalama, 52 gizli, 15 kararı koruyan değişiklik, 18 aynı ve 16 izsiz.
 - Köprü kapısı kart ve 321 testi geçti. Seçili koşum harita yenilemesinden sonra tekrar edilecek.
+
+## Ek havuz
+
+- 05.46 · Tohum 95, 500 ayrı nokta çifti. Tek başlarına reddi koruyan iki noktadan en az biri gizli. Birlikte 12 kabul ve 488 farklı tanılı ret. Girdi ve iki tekil sınıf `tests/kural/ciftler.tsv` içinde.
+- Konumu kayıt anında kaydıran ilk ölçüm RT005'in sonradan yazılan yerini kaçırdı. Kaydırmayı çıktı aşamasına taşıdım. Dökümde bütün tanıların yalnız seçili eksende tam bir arttığını doğruladım. 1.061 ret girdisinde satırı 1.061, sütunu 1.020 girdi yakaladı. Dil tanımının 41 örneği sütun denetlemiyor. Dosya başına yakalayan testler `tests/kural/konumlar.tsv` içinde.

@@ -149,11 +149,13 @@ def isaretle(s):
             ek(m.end(), " }")
             if f == "ph_ekle":
                 ek(m.end(), " değilse { p.k95say = p.k95say + 1; }")
-            # Taşınan tanının konumu kaynakta zaten kaydırılmıştır.
-            if "mp." not in arg:
-                for g, eksen in [(3, "satir"), (4, "sutun")]:
-                    ek(m.start(g), " k95konum(")
-                    ek(m.end(g), f', "{eksen}")')
+        # RT005 konumu kayıt sonrasında yeniden yazılabiliyor. Kaydırmayı
+        # tekilleştirme bittikten sonra yalnız çıktı işlemlerine uygula.
+        if f in ("tani_listesi_yaz", "tani_insan_listesi"):
+            bas = maske.index("eğer değil tekrar", im.end(), son)
+            for m in re.compile(r"dizi_al\((sat|sut), i\)").finditer(maske, bas, son):
+                ek(m.start(), "k95konum(")
+                ek(m.end(), ', "satir")' if m[1] == "sat" else ', "sutun")')
         if f == "hatali_ekle":
             a = s.index("dizi_ekle(p.lh_tok,", im.end(), son)
             ek(a, "eğer k95acik(k95n) { ")

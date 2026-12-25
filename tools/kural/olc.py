@@ -125,6 +125,7 @@ def main():
     from denemeler import denemeler
     sys.path.insert(0, "tests/kural")
     import boz
+    import ek
     import kural_yapi
     import korpus
 
@@ -158,6 +159,10 @@ def main():
         kural_yapi.kararlilik(noktalar)
         kural_yapi.ir_denetle(der, noktalar, durum)
         boz.sına(td, der, noktalar, durum, tablo, dogrula)
+        dogrula(TABLO.with_name("ciftler.tsv").read_text(encoding="utf-8"),
+                ek.ciftler(der, temel, durum, a.isci))
+        dogrula(TABLO.with_name("konumlar.tsv").read_text(encoding="utf-8"),
+                ek.konumlar(asli, der, temel, ciftler, a.isci))
     print(f"Kural sabotajı geçti. {monotonic() - bas:.1f} saniye, {a.isci} iş.")
 
 
