@@ -1,0 +1,23 @@
+// Bu iki kanca ortak, değişmemiş kem_heap.kem'i kullanıcı sürecine bağlar.
+çıplak işlev kem_uart_bayt(b: tam32) {
+    sis_bayt_yaz(2,b);
+    // Ortak kem_panik satırı tamamladığında süreçten çık.
+    eğer b == 10 { sis_cik(134); }
+}
+çıplak işlev kdl_mimari_dizi_oob(i: tam32, boyut: tam32) { sis_cik(134); }
+çıplak işlev kdl_panik(m: metin) { sis_metin("PANIK: "); kem_panik(m); }
+
+çıplak işlev sis_argv(argv: tam64, i: tam64) -> metin {
+    değişken yuva: *tam64 = (argv + i * 8) olarak *tam64;
+    değişken p: tam64 = *yuva;
+    değişken s: *metin = (&p) olarak *metin;
+    ver *s;
+}
+
+// argc ve argv sabit üst yığın sayfasında, SP bunun hemen altında başlar.
+sabit KUL_ARGC_ADRESI: tam64 = 1426059264;
+çıplak işlev _start() {
+    kem_heap_kur(kul_heap_alt(),kul_heap_ust());
+    değişken argc: *tam64 = KUL_ARGC_ADRESI olarak *tam64;
+    sis_cik(kul_program_cagir(*argc, KUL_ARGC_ADRESI + 8));
+}

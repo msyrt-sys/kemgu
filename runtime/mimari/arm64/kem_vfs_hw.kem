@@ -597,6 +597,7 @@ yapı AvBetik {
     konum: tam32; adim: tam32; ilk_hata: mantıksal; donguler: KbDonguler;
 }
 yapı AvIs {
+    surec: tam64;
     pencere: tam32; disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>;
     no: tam32; program: metin; sonraki: tam64; komut: metin; yol: metin; ortam: Dizi<KbOrtamGirdisi>;
     durum: tam32; kod: tam64; cevrim: tam64; cikti: Dizi<dtam8>;
@@ -828,6 +829,7 @@ işlev av_giris(d: &değişken KabukDisk,p: &değişken AvKabuk,ad: metin) -> so
     } }
 }
 işlev av_oturum_temizle(p: &değişken AvKabuk) {
+    için y: p.isler { eğer y.surec!=0 { ael_kapat(y.surec); } }
     av_konsol_temizle(p); arf_oturum_temizle();
     p.duzen=""; p.islevler=[]; p.takmalar=[]; p.disari=[]; p.ortam=[]; p.isler=[]; p.betik_args=[]; p.son_kod=0; p.son_is=0; p.is_sira=0;
 }
@@ -1990,7 +1992,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         ver av_goster(d,p,arg);
     }
     eğer bm_esit(cmd,"baslat") ve (bm_esit(arg,"masaustu") veya bm_esit(arg,"masaustu izleyici") veya
-        bm_esit(arg,"masaustu oturum") veya bm_esit(arg,"masaustu ayarlar")) {
+        bm_esit(arg,"masaustu oturum") veya bm_esit(arg,"masaustu ayarlar")) ve değil av_elf_var(d,"/ev/bin/masaustu.elf") {
         eğer p.arka { ver hata("masaustu on plan gerektirir"); }
         ver av_masaustu(d,p,bm_esit(arg,"masaustu izleyici"),değil bm_esit(arg,"masaustu"),bm_esit(arg,"masaustu ayarlar"));
     }
@@ -2142,6 +2144,18 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     }
     eğer bm_esit(cmd,"baslat") {
         eşleş av_program(arg) { hata(e)=>{ver hata(e);} tamam(c)=>{
+            değişken ad: metin=av_elf_adi(c);
+            eğer av_elf_var(d,ad) {
+                eşleş av_elf_baslat(d,p,ad,c.args,yanlış,[]) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(r)=>{
+                        av_elf_onplan(r,bm_esit(ad,"/ev/bin/masaustu.elf"));
+                        p.son_kod=kg_oku64(r+40);
+                        ael_kapat(r);
+                        ver tamam(doğru);
+                    }
+                }
+            }
             değişken alt: AvKabuk=av_kabuk_yeni(doğru);
             alt.ortam=av_dis_ortam(p); alt.derinlik=p.derinlik;
             değişken yol: metin=d.cwd;
@@ -2303,6 +2317,20 @@ işlev av_yon_hat(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,oncek
 }
 işlev av_yon_asama(d: &değişken KabukDisk,p: &değişken AvKabuk,args: Dizi<metin>,girdi: Dizi<dtam8>,boru: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
     değişken ad: metin=dizi_al(args,0);
+    eğer bm_esit(ad,"baslat") ve dizi_boyut(args)>=2 {
+        değişken program: metin=dizi_al(args,1);
+        eğer değil kd_agac_ad_gecerli(program) { ver hata("gecersiz program adi"); }
+        değişken yol: metin=metin_birlestir("/ev/bin/",metin_birlestir(program,".elf"));
+        değişken kalan: Dizi<metin> = [];
+        değişken j: tam32=2;
+        iken j<dizi_boyut(args) { dizi_ekle(kalan,dizi_al(args,j)); j=j+1; }
+        eşleş av_elf_baslat(d,p,yol,kalan,doğru,girdi) { hata(e)=>{ver hata(e);} tamam(r)=>{
+            iken değil ael_adim(r) {}
+            p.son_kod=kg_oku64(r+40);
+            değişken veri: Dizi<dtam8> = ael_cikti(r);
+            ael_kapat(r); ver tamam(veri);
+        } }
+    }
     eğer av_metin_komutu(ad) {
         eşleş av_metin(d,args,girdi) { hata(e) => { p.son_kod=2; ver hata(e); } tamam(r) => {
             eğer p.son_kod==0 { p.son_kod=r.kod; }
@@ -2339,8 +2367,29 @@ işlev av_dis_ortam(p: &AvKabuk) -> Dizi<KbOrtamGirdisi> {
     }
     ver xs;
 }
-// ARM kabuğunda baslat, bin dizinindeki yürütülebilir KEMGU betiğini
-// seçer. Yol verilen calistir komutunun eski iş bildirimleri korunur.
+// ELF varsa yükleme hatası betik çalıştırılarak gizlenmez. Eski imajlar
+// adlandırılmış .ks programını ve calistir komutunu kullanabilir.
+işlev av_elf_adi(c: AvBetikCagri) -> metin {
+    ver metin_birlestir(metin_kes(c.yol,0,metin_uzunluk(c.yol)-3),".elf");
+}
+işlev av_elf_var(d: &değişken KabukDisk,ad: metin) -> mantıksal {
+    eşleş kd_yol(d,ad) { hata(e)=>{ver yanlış;} tamam(y)=>{
+        eşleş kd_yol_bilgisi(d,y) { hata(e)=>{ver yanlış;} tamam(g)=>{ver doğru;} }
+    } }
+}
+işlev av_elf_baslat(d: &değişken KabukDisk,p: &değişken AvKabuk,ad: metin,args: Dizi<metin>,boru: mantıksal,girdi: Dizi<dtam8>) -> sonuç<tam64,metin> {
+    eşleş kd_yol(d,ad) { hata(e)=>{ver hata(e);} tamam(y)=>{
+        değişken argv: Dizi<metin> = [metin_kes(ad,8,metin_uzunluk(ad)-8)];
+        için a: args { dizi_ekle(argv,a); }
+        değişken env: Dizi<metin> = [];
+        için k: av_dis_ortam(p) { dizi_ekle(env,metin_birlestir(metin_birlestir(k.ad,"="),k.deger)); }
+        eşleş ael_ac(d,y,argv,env,(p.is_sira olarak tam64)+1) { hata(e)=>{ver hata(e);} tamam(r)=>{
+            eğer boru ve değil ael_akis_kur(r,girdi) { ael_kapat(r); ver hata("boru 64 KiB siniri"); }
+            p.is_sira=p.is_sira+1;
+            ver tamam(r);
+        } }
+    } }
+}
 işlev av_program(arg: metin) -> sonuç<AvBetikCagri,metin> {
     eşleş av_betik_cagri(arg) { hata(e)=>{ver hata(e);} tamam(c)=>{
         eğer değil kd_agac_ad_gecerli(c.yol) { ver hata("gecersiz program adi"); }
@@ -2364,7 +2413,7 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
     değişken ortam: Dizi<KbOrtamGirdisi> = kb_ortam_kopya(p.ortam);
     değişken disari: Dizi<metin> = [];
     için ad: p.disari { dizi_ekle(disari,ad); }
-    değişken y: AvIs=AvIs {pencere:pencere,disari:disari,takmalar:kb_ortam_kopya(p.takmalar),no:p.is_sira+1,program:"",sonraki:0,komut:s,yol:d.cwd,ortam:ortam,durum:1,kod:onceki,cevrim:0,cikti:[],
+    değişken y: AvIs=AvIs {surec:0,pencere:pencere,disari:disari,takmalar:kb_ortam_kopya(p.takmalar),no:p.is_sira+1,program:"",sonraki:0,komut:s,yol:d.cwd,ortam:ortam,durum:1,kod:onceki,cevrim:0,cikti:[],
         betik:AvBetik {islevler:[],plan:[],args:p.betik_args,konum:0,adim:0,ilk_hata:yanlış,donguler:kb_donguler_yeni()},satirli:yanlış,uid:d.uid,gid:d.gid};
     eğer değil kb_hat_mi(s) {
         değişken acik: metin=kb_genislet_arg(s,ortam,onceki,p.betik_args);
@@ -2379,10 +2428,18 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
                     y.ortam=av_dis_ortam(p); y.takmalar=[];
                     y.program=metin_kes(c.yol,8,metin_uzunluk(c.yol)-8);
                 }
-                eşleş av_betik_oku(d,c.yol,yanlış) { hata(e)=>{ver hata(e);} tamam(ham)=>{
+                eğer ara ve av_elf_var(d,av_elf_adi(c)) {
+                    eşleş av_elf_baslat(d,p,av_elf_adi(c),c.args,doğru,[]) {
+                        hata(e)=>{ver hata(e);}
+                        tamam(r)=>{
+                            y.surec=r; y.no=kg_oku64(r+64) olarak tam32;
+                            y.program=metin_kes(av_elf_adi(c),8,metin_uzunluk(av_elf_adi(c))-8);
+                        }
+                    }
+                } değilse { eşleş av_betik_oku(d,c.yol,yanlış) { hata(e)=>{ver hata(e);} tamam(ham)=>{
                     eşleş av_betik_hazirla(ham,c,p.islevler,yanlış) { hata(e)=>{ver hata(e);} tamam(b)=>{
                         y.betik=b; y.satirli=doğru;
-                    } }
+                    } } }
                 } }
             } }
         }
@@ -2400,6 +2457,24 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
     değişken y: AvIs=dizi_al(p.isler,i);
     eğer y.durum!=1 { ver; }
     değişken bas: tam64=kgic_sayac();
+    eğer y.surec!=0 {
+        değişken eski_uid: tam32=d.uid; değişken eski_gid: tam32=d.gid;
+        d.uid=y.uid; d.gid=y.gid;
+        değişken ilerle: mantıksal=doğru;
+        iken ilerle {
+            ilerle=bitir;
+            eğer ael_adim(y.surec) {
+                y.durum=2; y.kod=kg_oku64(y.surec+40);
+                y.cikti=ael_cikti(y.surec);
+                ael_kapat(y.surec); y.surec=0; ilerle=yanlış;
+            } değilse eğer kg_oku64(y.surec+24)==5 { y.durum=4; ilerle=yanlış; }
+            y.betik.adim=y.betik.adim+1;
+        }
+        d.uid=eski_uid; d.gid=eski_gid;
+        y.cevrim=y.cevrim+kgic_sayac()-bas;
+        y.sonraki=bas+kz_cntfrq()/1000;
+        dizi_yaz(p.isler,i,y); ver;
+    }
     // Adlı arka plan betikleri komut satırını aç bırakmadan adım atar.
     eğer değil bitir ve metin_uzunluk(y.program)>0 {
         eğer bas<y.sonraki { ver; }
@@ -2531,10 +2606,12 @@ işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,ar
             eğer sinyal ve değil canli { ver hata("pid bulunamadi"); }
             eğer arka veya (sinyal ve bm_esit(secenek,"-SURDUR")) {
                 eğer arka ve y.durum!=4 { ver hata("is durmuyor"); }
+                eğer y.surec!=0 { kg_yaz64(y.surec+24,1); }
                 y.durum=1; dizi_yaz(p.isler,i,y); ver tamam(doğru);
             }
             eğer sinyal ve bm_esit(secenek,"-DURDUR") {
                 eğer y.durum!=4 {
+                    eğer y.surec!=0 { kg_yaz64(y.surec+24,5); }
                     y.durum=4; dizi_yaz(p.isler,i,y);
                     ekran_cift_yaz(metin_birlestir(metin_birlestir("[",tam_metin(no olarak tam64)),"] durdu"));
                 }
@@ -2543,12 +2620,16 @@ işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,ar
             eğer sinyal ve değil bm_esit(secenek,"-SONLANDIR") { ver hata("oldur sinyal <pid>"); }
             eğer bm_esit(cmd,"sonlandir") veya sinyal {
                 eğer değil canli { ver hata("is bitmis"); }
+                eğer y.surec!=0 {
+                    y.cikti=ael_cikti(y.surec); ael_kapat(y.surec); y.surec=0;
+                }
                 y.durum=3; y.kod=130;
                 eğer metin_uzunluk(y.program)>0 veya sinyal { y.kod=143; }
                 dizi_yaz(p.isler,i,y); ver tamam(doğru);
             }
             eğer y.durum==4 {
                 eğer değil on { ver hata("is durdu"); }
+                eğer y.surec!=0 { kg_yaz64(y.surec+24,1); }
                 y.durum=1; dizi_yaz(p.isler,i,y);
             }
             av_is_kos(d,p,i,doğru); y=dizi_al(p.isler,i);
@@ -4201,6 +4282,7 @@ işlev arf_betigi_ilerlet(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &Pe
             değişken j: tam32=y.pencere-1;
             değişken h: ArfAkis=dizi_al(a.ciktilar,j);
             eğer kapat veya h.is_no!=y.no veya değil pnc_acik_mi(m,y.pencere) veya dizi_al(a.turler,j)!=1 {
+                eğer y.surec!=0 { ael_kapat(y.surec); y.surec=0; }
                 y.durum=0; dizi_yaz(p.isler,i,y); degisti=doğru;
             } değilse {
                 eğer y.durum==1 { av_is_kos(d,p,i,yanlış); y=dizi_al(p.isler,i); }
@@ -5754,4 +5836,241 @@ işlev mav_reg_yaz(hat: tam32, r: tam32, v: tam32) {
 işlev mav_utc() -> tam64 {
     // QEMU virt PL031 gerçek zaman saati.
     ver kdl_mmio_oku32(151060480) olarak tam64;
+}
+
+çıplak işlev av_elf_yol_mu(num: tam64) -> mantıksal { ver num==71 veya num==72 veya num==113; }
+işlev av_elf_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
+    eğer av_elf_yol_mu(num) {
+        değişken yol: metin="";
+        değişken t: tam64=afd_tablo(r);
+        değişken hata_no: tam64=afd_yol(t,a,&değişken yol);
+        eğer hata_no<0 { ver hata_no; }
+        eşleş kd_yol(d,yol) { hata(e)=>{ver ksv_hata(e);} tamam(y)=>{
+            eğer num==113 { ver kv_dosya_kipi(d,y); }
+            değişken hedef: metin="";
+            hata_no=afd_yol(t,b,&değişken hedef);
+            eğer hata_no<0 { ver hata_no; }
+            eşleş kd_yol(d,hedef) { hata(e)=>{ver ksv_hata(e);} tamam(z)=>{ver av_aktar(d,y,z,num==72);} }
+        } }
+    }
+    eğer num==56 {
+        eğer değil afd_aralik(a,48,doğru) { ver -14; }
+        eşleş kd_yerel_rtc() { hata(e)=>{ver -5;} tamam(t)=>{
+            kg_yaz64(a,t.yil olarak tam64); kg_yaz64(a+8,t.ay olarak tam64); kg_yaz64(a+16,t.gun olarak tam64);
+            kg_yaz64(a+24,t.saat olarak tam64); kg_yaz64(a+32,t.dakika olarak tam64); kg_yaz64(a+40,t.saniye olarak tam64);
+            ver 0;
+        } }
+    }
+    eğer num==57 {
+        eğer a<0 veya a>60000 { ver -22; }
+        kg_yaz64(r+104,kem_tik_oku()+(a+9)/10); ver 0;
+    }
+    eğer num==60 { ver ael_liste(a,b); }
+    eğer num==91 { güvensiz { eğer kas_adet>1 { ver kas_adet; } } ver 1; }
+    eğer num==92 { ver kak_sahip()-1; }
+    eğer num==93 { eğer a!=kak_sahip()-1 { ver -22; } ver 0; }
+    eğer num==101 { ver (80<<16)|25; }
+    eğer num==99 { güvensiz { eğer arf_adres==0 { ver -19; } } ver 0; }
+    eğer num==100 {
+        eğer b<48 { ver -22; }
+        eğer değil afd_aralik(a,48,doğru) { ver -14; }
+        kg_yaz64(a,kgic_sayac()/(kz_cntfrq()/1000)); kg_yaz64(a+8,kem_tik_oku());
+        kg_yaz64(a+16,0); kg_yaz64(a+24,AEL_ADET);
+        güvensiz { kg_yaz64(a+32,ael_bos); }
+        kg_yaz64(a+40,0); ver 0;
+    }
+    eğer (num>=61 ve num<=66) veya num==55 veya num==68 veya num==103 veya num==104 {
+        değişken adres: tam64=kg_oku64(r+112);
+        eğer adres==0 { ver -13; }
+        güvensiz {
+            eğer arf_adres==0 { ver -19; }
+            değişken e: *AvElfEkran=adres olarak *AvElfEkran;
+            değişken ekran: AvElfEkran=*e;
+            değişken sonuc: tam64=av_elf_ekran(&değişken ekran,num,a,b,c);
+            *e=ekran;
+            ver sonuc;
+        }
+    }
+    eğer (num>=105 ve num<=112) veya (num>=73 ve num<=88) { ver -95; }
+    ver -38;
+}
+
+// İstem geri dönene kadar yalnız ön plandaki ELF tarama alanını ve olay
+// kuyruklarını kullanır. İşaretçi bu işlevin yığın çerçevesinden çıkmaz.
+yapı AvElfEkran {
+    fb: tam64; gen: tam64; yuk: tam64; kurulu: mantıksal;
+    k: seçimlik<AvTablet>; t: seçimlik<AvTablet>; tus: KlavyeDurumu;
+}
+işlev av_elf_onplan(r: tam64,masa: mantıksal) {
+    değişken e: AvElfEkran=AvElfEkran {fb:0,gen:640,yuk:400,kurulu:yanlış,k:hiç,t:hiç,tus:klavye_yeni()};
+    güvensiz {
+        değişken ekran: *ArfEkran=arf_adres olarak *ArfEkran;
+        eğer arf_adres!=0 {
+            e.fb=(*ekran).taban;
+            değişken dt: tam64=kdtb_adres();
+            değişken bas: tam64=0x43100000;
+            değişken son: tam64=bas+1280*800*4;
+            eğer masa ve kdtb_ram_tabani(dt)==KMMU_RAM ve kdtb_ram_boyutu(dt)>=son-KMMU_RAM ve
+                (dt>=son veya dt+kdtb_toplam_boyut(dt)<=bas) {
+                // RAMFB'nin ayrılmış alanını yalnız bu ön plan süreci taratır.
+                değişken alan: tekkez<tam64> = tekkez_olustur(bas);
+                değişken fb: tam64=kullan(alan);
+                memset(fb olarak *tam8,0,1280*800*4);
+                eğer arf_goster_fb((*ekran).fw,(*ekran).secici,(*ekran).istek,fb,1280,800)==0 {
+                    e.fb=fb; e.gen=1280; e.yuk=800;
+                }
+            }
+        }
+        kg_yaz64(r+112,((&e) olarak *AvElfEkran) olarak tam64);
+    }
+    iken değil ael_adim(r) {}
+    kg_yaz64(r+112,0);
+    eşleş e.k { hiç=>{} değer(k)=>{avt_birak(k.aygit);} }
+    eşleş e.t { hiç=>{} değer(t)=>{avt_birak(t.aygit);} }
+    eğer e.gen!=640 { güvensiz {
+        değişken ekran: *ArfEkran=arf_adres olarak *ArfEkran;
+        arf_goster_fb((*ekran).fw,(*ekran).secici,(*ekran).istek,(*ekran).taban,640,400);
+    } }
+}
+işlev av_elf_ekran(e: &değişken AvElfEkran,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
+    eğer num==61 {
+        eğer değil afd_aralik(a,32,doğru) { ver -14; }
+        kg_yaz64(a,e.gen/8); kg_yaz64(a+8,e.yuk/16); kg_yaz64(a+16,e.gen); kg_yaz64(a+24,e.yuk); ver 0;
+    }
+    eğer num==63 {
+        eğer a<0 veya a>16777215 { ver -22; }
+        arf_masa_doldur(e.fb,0,(e.gen*e.yuk) olarak tam32,a olarak tam32); ver 0;
+    }
+    eğer num==68 veya num==104 {
+        eğer a<0 veya a>=e.yuk veya c<1 veya c>e.gen { ver -22; }
+        değişken satir: tam64=e.fb+a*e.gen*4;
+        eğer num==68 {
+            eğer değil afd_aralik(b,c*4,yanlış) { ver -14; }
+            güvensiz { memcpy(satir olarak *tam8,b olarak *tam8,c*4); }
+        } değilse {
+            eğer değil afd_aralik(b,c*3,doğru) { ver -14; }
+            değişken i: tam32=0;
+            iken (i olarak tam64)<c {
+                kis_buf_yaz8(b,i*3,kis_buf_oku8(satir,i*4+2));
+                kis_buf_yaz8(b,i*3+1,kis_buf_oku8(satir,i*4+1));
+                kis_buf_yaz8(b,i*3+2,kis_buf_oku8(satir,i*4)); i=i+1;
+            }
+        }
+        ver 0;
+    }
+    eğer num==103 {
+        eğer değil afd_aralik(a,32,yanlış) { ver -14; }
+        değişken x: tam64=kg_oku64(a); değişken y: tam64=kg_oku64(a+8);
+        değişken w: tam64=kg_oku64(a+16); değişken h: tam64=kg_oku64(a+24);
+        eğer x<0 veya y<0 veya w<1 veya h<1 veya c<w veya c>e.gen veya x>e.gen-w veya y>e.yuk-h { ver -22; }
+        eğer değil afd_aralik(b,((h-1)*c+w)*4,yanlış) { ver -14; }
+        değişken i: tam64=0;
+        iken i<h {
+            güvensiz { memcpy((e.fb+((y+i)*e.gen+x)*4) olarak *tam8,(b+i*c*4) olarak *tam8,w*4); }
+            i=i+1;
+        }
+        ver 0;
+    }
+    eğer num==62 {
+        eğer a<0 veya a>=e.yuk/16 veya b<0 veya b>=e.gen/8 { ver -22; }
+        eğer değil afd_aralik(c,24,yanlış) { ver -14; }
+        değişken p: tam64=kg_oku64(c);
+        değişken on: tam64=kg_oku64(c+8); değişken arka: tam64=kg_oku64(c+16);
+        eğer on<0 veya on>16777215 veya arka<0 veya arka>16777215 { ver -22; }
+        değişken n: tam32=0;
+        iken n<4096 {
+            eğer değil afd_aralik(p+(n olarak tam64),1,yanlış) { ver -14; }
+            eğer kis_buf_oku8(p,n)==0 {
+                değişken xs: Dizi<tam32> = utf8_coz(afd_metin(p));
+                değişken son: tam32=((b olarak tam32)+dizi_boyut(xs))*8;
+                eğer son>(e.gen olarak tam32) { ver -34; }
+                değişken i: tam32=0;
+                iken i<16 {
+                    değişken sat: tam64=e.fb+(a*16+(i olarak tam64))*e.gen*4;
+                    arf_masa_doldur(sat,(b olarak tam32)*8,son,arka olarak tam32);
+                    arf_masa_kodlar(sat,xs,(b olarak tam32)*8,i,0,son,on olarak tam32,1,yanlış);
+                    i=i+1;
+                }
+                ver 0;
+            }
+            n=n+1;
+        }
+        ver -36;
+    }
+    eğer num==64 { ver -95; }
+    ver av_elf_olay(e,num,a,b,c);
+}
+
+// VirtIO mutlak konumları tek SYN_REPORT sonunda kullanıcıya verilir.
+işlev av_elf_fare(t: &değişken AvTablet,p: tam64,gen: tam32,yuk: tam32) -> tam64 {
+    değişken b: tam64=t.dma;
+    vblk_dsb();
+    değişken gelen: tam32=(vblk_o16(b+AVT_USED+2) olarak tam32)&65535;
+    eğer ((gelen-t.kullanilan)&65535)>AVT_ADET { ver -5; }
+    değişken x: tam32=t.x; değişken y: tam32=t.y;
+    iken t.kullanilan!=gelen {
+        değişken h: tam64=b+AVT_USED+4+(((t.kullanilan%AVT_ADET) olarak tam64)*8);
+        değişken id: tam32=vblk_o32(h);
+        eğer id<0 veya id>=AVT_ADET veya vblk_o32(h+4)!=8 { ver -5; }
+        değişken olay: tam64=b+AVT_OLAY+(id olarak tam64)*8;
+        değişken tur: tam32=vblk_o16(olay) olarak tam32;
+        değişken kod: tam32=vblk_o16(olay+2) olarak tam32;
+        değişken v: tam32=vblk_o32(olay+4);
+        vblk_y16(b+AVT_AVAIL+4+(((t.hazir%AVT_ADET) olarak tam64)*2),id olarak dtam16);
+        t.kullanilan=(t.kullanilan+1)&65535; t.hazir=(t.hazir+1)&65535;
+        vblk_dsb(); vblk_y16(b+AVT_AVAIL+2,t.hazir olarak dtam16);
+        vblk_dsb(); vblk_y32(t.aygit+VM_QUEUE_NOTIFY,0);
+        vblk_y32(t.aygit+100,vblk_o32(t.aygit+96)&1);
+        eğer tur==3 ve kod==0 { t.x=avt_olcekle(v,t.sinir_x,gen); }
+        eğer tur==3 ve kod==1 { t.y=avt_olcekle(v,t.sinir_y,yuk); }
+        eğer tur==1 ve kod==272 { t.sol=v!=0; }
+        eğer tur==0 ve kod==0 {
+            kg_yaz64(p,(t.x-x) olarak tam64); kg_yaz64(p+8,(t.y-y) olarak tam64);
+            kg_yaz64(p+16,t.x olarak tam64); kg_yaz64(p+24,t.y olarak tam64);
+            değişken sol: tam64=0; eğer t.sol { sol=1; }
+            kg_yaz64(p+32,sol); kg_yaz64(p+40,0); ver 0;
+        }
+    }
+    ver 1;
+}
+işlev av_elf_olay(e: &değişken AvElfEkran,num: tam64,p: tam64,b: tam64,c: tam64) -> tam64 {
+    değişken maske: tam64=b; değişken ms: tam64=c; değişken boy: tam64=56; değişken hedef: tam64=p+8;
+    eğer num==55 { maske=1; ms= -1; boy=32; hedef=p; }
+    eğer num==65 { maske=2; ms= -1; boy=48; hedef=p; }
+    eğer maske<1 veya maske>7 veya maske==4 veya maske==6 veya ms< -1 veya ms>60000 { ver -22; }
+    eğer değil afd_aralik(p,boy,doğru) { ver -14; }
+    eğer değil e.kurulu {
+        e.k=avk_kur();
+        eşleş avt_kur() { hata(h)=>{} tamam(t)=>{e.t=değer(t);} }
+        e.kurulu=doğru;
+    }
+    değişken bas: tam64=kgic_sayac();
+    iken doğru {
+        değişken var_mi: mantıksal=yanlış;
+        eğer (maske&1)!=0 {
+            eşleş e.k { hiç=>{} değer(k)=>{
+                var_mi=doğru;
+                değişken kl: AvTablet=k;
+                değişken tus: seçimlik<TusHamOlay> = avk_tus(&değişken kl,&değişken e.tus);
+                e.k=değer(kl);
+                eşleş tus { hiç=>{} değer(o)=>{
+                    kg_yaz64(hedef,o.kod olarak tam64); kg_yaz64(hedef+8,o.unicode olarak tam64);
+                    kg_yaz64(hedef+16,o.bas olarak tam64); kg_yaz64(hedef+24,o.degistirici olarak tam64);
+                    eğer num==66 { kg_yaz64(p,1); } ver 0;
+                } }
+            } }
+        }
+        eğer (maske&2)!=0 {
+            eşleş e.t { hiç=>{} değer(t)=>{
+                var_mi=doğru;
+                değişken tablet: AvTablet=t;
+                değişken sonuc: tam64=av_elf_fare(&değişken tablet,hedef,e.gen olarak tam32,e.yuk olarak tam32);
+                e.t=değer(tablet);
+                eğer sonuc!=1 { eğer num==66 { kg_yaz64(p,2); } ver sonuc; }
+            } }
+        }
+        eğer değil var_mi { ver -19; }
+        eğer ms>=0 ve kgic_sayac()-bas>=ms*(kz_cntfrq()/1000) { kg_yaz64(p,0); ver 0; }
+    }
+    ver -5;
 }

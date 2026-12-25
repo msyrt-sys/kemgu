@@ -420,18 +420,7 @@ işlev ksv_dosya_kipi(b: &değişken KsvBaglam,p: tam64) -> tam64 {
     değişken y: KabukYol=KabukYol {indeks:0,yol:""};
     değişken r: tam64=ksv_yol(b,p,&değişken y);
     eğer r<0 { ver r; }
-    eğer kv_sistem_korumali(&değişken b.disk,y) { ver -13; }
-    değişken k: KabukBag=dizi_al(b.disk.baglar,y.indeks);
-    eşleş k.ext2 {
-        hiç=>{ver -95;}
-        değer(s)=>{
-            değişken a: KvExt2Aygit=kv_ext2_aygit(&değişken b.disk,k);
-            eşleş kv_ext2_inode(&değişken a,s,y.yol) {
-                hata(e)=>{ver ksv_hata(e);}
-                tamam(i)=>{ver (i.izin&511) olarak tam64;}
-            }
-        }
-    }
+    ver kv_dosya_kipi(&değişken b.disk,y);
 }
 işlev ksv_dizin_kopyala(b: &değişken KsvBaglam,fd: tam32,p: tam64,n: tam32,xs: Dizi<DizinGirdisi>) -> tam64 {
     değişken a: KsvFd = dizi_al(b.fds,fd);

@@ -1,0 +1,137 @@
+yapı SshYon { yerel: tam64; ad: metin; port: tam64; }
+
+işlev ssh_yon_oku(m: metin) -> sonuç<SshYon,metin> {
+    değişken a: tam32= -1;
+    değişken b: tam32= -1;
+    değişken i: tam32=0;
+    değişken n: tam32=metin_uzunluk(m);
+    iken i<n {
+        eğer metin_bayt(m,i)==58 {
+            eğer a<0 { a=i; }
+            değilse eğer b<0 { b=i; }
+            değilse { ver hata("SSH -L biçimi yerel_port:uzak_ad:uzak_port olmalı."); }
+        }
+        i=i+1;
+    }
+    eğer a<1 veya b<=a+1 veya b>=n-1 { ver hata("SSH -L biçimi yerel_port:uzak_ad:uzak_port olmalı."); }
+    değişken yerel: tam64=kag_sayi(metin_kes(m,0,a),65535);
+    değişken port: tam64=kag_sayi(metin_kes(m,b+1,n-b-1),65535);
+    değişken ad: metin=metin_kes(m,a+1,b-a-1);
+    eğer yerel<1 veya port<1 veya değil ssh_konak_gecerli(ad) { ver hata("SSH -L adresi veya portu geçersiz."); }
+    ver tamam(SshYon {yerel:yerel,ad:ad,port:port});
+}
+
+işlev ssh_yon_kesildi(p: tam64) -> mantıksal {
+    eğer (sis_alan(p,2)&1)==0 veya sis_tus_bekle(p)<0 { ver yanlış; }
+    ver sis_alan(p,2)!=0 ve (sis_alan(p,1)==3 veya (sis_alan(p,0)==46 ve (sis_alan(p,3)&2)!=0));
+}
+
+işlev ssh_yon_bekle(s: &değişken SshOturum,fd: tam64,p: tam64,maske: tam64) -> sonuç<mantıksal,metin> {
+    kag_bekleme(p,s.fd,1);
+    kag_bekleme(p+24,fd,maske);
+    kag_bekleme(p+48,0,1);
+    eğer sis_bekle_coklu(p,3,10000)<0 { ver hata("SSH yönlendirme beklemesi kesildi."); }
+    eğer ssh_yon_kesildi(p+48) { ver tamam(yanlış); }
+    eğer (sis_alan(p,2)&5)==4 { ver hata(SSH_KOPMA); }
+    eğer (sis_alan(p+24,2)&5)==4 { ver hata("SSH yerel yönlendirme soketi kapandı."); }
+    ver tamam(doğru);
+}
+
+işlev ssh_yon_kabul(s: &değişken SshOturum,l: tam64,p: tam64) -> sonuç<tam64,metin> {
+    iken doğru {
+        eşleş ssh_yon_bekle(s,l,p,1) { hata(e)=>{ver hata(e);} tamam(v)=>{eğer değil v { ver tamam(-1 olarak tam64); }} }
+        eğer (sis_alan(p,2)&1)!=0 {
+            eşleş ssh_oku(s,sis_tik()+1200) {
+                hata(e)=>{ver hata(e);}
+                tamam(v)=>{ver hata("SSH yönlendirme öncesi beklenmeyen ileti.");}
+            }
+        }
+        eğer (sis_alan(p+24,2)&1)!=0 {
+            değişken fd: tam64=sis_kabul(l);
+            eğer fd<0 { ver hata("SSH yerel bağlantı kabul edilemedi."); }
+            ver tamam(fd);
+        }
+    }
+    ver hata("SSH yönlendirme kesildi.");
+}
+
+işlev ssh_yon_aktar(s: &değişken SshOturum,k: &değişken SshKanal,fd: tam64,p: tam64) -> sonuç<tam64,metin> {
+    değişken yerel_eof: mantıksal=yanlış;
+    iken doğru {
+        değişken maske: tam64=0;
+        eğer değil yerel_eof ve k.giden>0 { maske=1; }
+        eşleş ssh_yon_bekle(s,fd,p,maske) { hata(e)=>{ver hata(e);} tamam(v)=>{eğer değil v { ver tamam(0 olarak tam64); }} }
+        değişken nokta: SshBolgeNoktasi=ssh_bolge_isaretle();
+        değişken nesil: tam64=s.kex_nesli;
+        eğer (sis_alan(p,2)&1)!=0 {
+            eşleş ssh_kanal_olay(s,k,sis_tik()+1200) {
+                hata(e)=>{ver hata(e);}
+                tamam(o)=>{
+                    eğer o.tur==97 { ver tamam(0 olarak tam64); }
+                    eğer o.tur==96 { sis_yazmayi_kapat(fd); }
+                    eğer o.tur==94 {
+                        eğer değil ssh_fd_yaz(fd,s.tampon,o.veri) { ver hata("SSH yönlendirme yerel yazma hatası."); }
+                        eşleş ssh_kanal_pencere(s,k,dizi_boyut(o.veri)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                    }
+                }
+            }
+        }
+        eğer maske==1 ve (sis_alan(p+24,2)&1)!=0 {
+            değişken n: tam64=4096;
+            eğer n>k.giden { n=k.giden; }
+            eğer n>k.azami { n=k.azami; }
+            değişken r: tam64=sis_al(fd,s.tampon,n);
+            eğer r<0 { ver hata("SSH yönlendirme yerel okuma hatası."); }
+            eğer r==0 {
+                yerel_eof=doğru;
+                eşleş ssh_yaz(s,ssh_kanal_mesaj(96,k.es)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            } değilse {
+                eşleş ssh_kanal_yaz(s,k,ssh_kopya(s.tampon,r olarak tam32)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            }
+        }
+        eğer nesil==s.kex_nesli { ssh_bolge_don(nokta); }
+    }
+    ver hata("SSH yönlendirme kesildi.");
+}
+
+işlev ssh_yon_kanal(s: &değişken SshOturum,y: SshYon,fd: tam64,p: tam64) -> sonuç<tam64,metin> {
+    değişken kaynak: tam64=sis_soket_secenek(fd,5,0);
+    eğer kaynak<1 { ver hata("SSH yönlendirme yerel uç bilgisi alınamadı."); }
+    eşleş ssh_yaz(s,ssh_kanal_dogrudan(y.ad,y.port olarak tam32,kaynak olarak tam32)) {
+        hata(e)=>{ver hata(e);} tamam(v)=>{}
+    }
+    eşleş ssh_oku(s,sis_tik()+1200) {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{
+            eşleş ssh_kanal_acildi(b) {
+                hata(e)=>{ver hata("SSH yönlendirme kanalı reddedildi.");}
+                tamam(c)=>{
+                    değişken k: SshKanal=c;
+                    ver ssh_yon_aktar(s,&değişken k,fd,p);
+                }
+            }
+        }
+    }
+}
+
+işlev ssh_yonlendir(s: &değişken SshOturum,y: SshYon) -> sonuç<tam64,metin> {
+    değişken p: tam64=kag_ayir(96);
+    eğer p==0 { ver hata("SSH yönlendirme tamponu ayrılamadı."); }
+    // Dinleme portunun 16. biti yalnız döngü arayüzünü seçer.
+    değişken l: tam64=kag_dinle(y.yerel|65536,1,1);
+    eğer l<0 {
+        güvensiz { free(p olarak *tam8); }
+        ver hata("SSH yerel yönlendirme portu açılamadı.");
+    }
+    kag_satir(metin_birlestir("SSH 127.0.0.1 yönlendirme portu hazır ",tam_metin(y.yerel)));
+    değişken r: sonuç<tam64,metin> =tamam(0 olarak tam64);
+    eşleş ssh_yon_kabul(s,l,p) {
+        hata(e)=>{r=hata(e); sis_kapat(l);}
+        tamam(fd)=>{
+            sis_kapat(l);
+            eğer fd>=0 { r=ssh_yon_kanal(s,y,fd,p); sis_kapat(fd); }
+        }
+    }
+    güvensiz { free(p olarak *tam8); }
+    ver r;
+}

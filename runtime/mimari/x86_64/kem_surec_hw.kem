@@ -1,5 +1,5 @@
 // Her canlı süreç kendi sayfa tablolarını ve LAPIC dönüş çerçevesini taşır.
-kullan drivers::elf::elf64::{ Elf64, elf64_plan };
+kullan drivers::elf::elf64::{ Elf64, elf64_plan, elf64_surec };
 
 // Eski v2 ELF'leri kendi giriş adresinden tanınır. Yeni pencere onun bitişinden başlar.
 yapı KxsYer { alt: tam64; heap: tam64; heap_son: tam64; yigin: tam64; ust: tam64; tablo: tam32; }
@@ -7,7 +7,7 @@ yapı KxsYer { alt: tam64; heap: tam64; heap_son: tam64; yigin: tam64; ust: tam6
     eğer giris < KG_USER_MAX {
         ver KxsYer {alt:KG_USER_MIN,heap:1410334720,heap_son:1411313664,yigin:1411317760,ust:KG_USER_MAX,tablo:4};
     }
-    ver KxsYer {alt:1411383296,heap:1415577600,heap_son:1423966208,yigin:1425014784,ust:1426063360,tablo:10};
+    ver KxsYer {alt:KG_ELF_ALT,heap:KG_ELF_HEAP,heap_son:KG_ELF_SON,yigin:KG_ELF_YIGIN,ust:KG_ELF_UST,tablo:10};
 }
 çıplak işlev kxs_cerceve_sayisi(yer: KxsYer) -> tam32 {
     ver yer.tablo+((yer.ust-yer.alt)/4096) olarak tam32;
@@ -433,21 +433,7 @@ movq %r11, %cr0"# girdi("r",p) bozulan("~{r11}") bozulan("~{memory}") } }
 }
 
 işlev kxs_segmentler(e: Elf64,yer: KxsYer) -> mantıksal {
-    eğer e.tur != 2 veya e.makine != 62 { ver yanlış; }
-    değişken giris: mantıksal = yanlış;
-    için s: e.yuklemeler {
-        eğer s.bellek_boyu > 0 {
-            eğer s.hiza != 4096 veya s.sanal_adres % 4096 != 0 veya s.sanal_adres < yer.alt
-                veya s.sanal_adres >= yer.heap veya s.bellek_boyu > yer.heap - s.sanal_adres
-                veya (s.bayraklar != 4 ve s.bayraklar != 5 ve s.bayraklar != 6) { ver yanlış; }
-            eğer s.bayraklar == 5 ve e.giris >= s.sanal_adres ve e.giris - s.sanal_adres < s.dosya_boyu {
-                giris = doğru;
-            }
-        }
-    }
-    // Segmentlerin ayrı sayfa başlarında başlaması ve ELF64'ün örtüşme denetimi,
-    // aynı sayfaya iki farklı izin verilmesini de önler.
-    ver giris;
+    ver elf64_surec(e,62,yer.alt,yer.heap);
 }
 işlev kxs_segment_esle(taban: tam64, e: Elf64, yer: KxsYer) {
     için s: e.yuklemeler {
@@ -462,35 +448,10 @@ işlev kxs_segment_esle(taban: tam64, e: Elf64, yer: KxsYer) {
     kxs_esle(taban,yer,yer.heap,yer.heap_son,KXM_NX_BIT | 7);
     kxs_esle(taban,yer,yer.yigin,yer.ust,KXM_NX_BIT | 7);
 }
-işlev kxs_yigin_diz(bas: tam64,sanal: tam64,ilk: tam64,veri: Dizi<metin>,yazi: tam64) -> tam64 {
-    değişken yer: tam64 = yazi;
-    değişken i: tam32 = 0;
-    iken i<dizi_boyut(veri) {
-        değişken arg: metin = dizi_al(veri,i);
-        değişken boy: tam32 = metin_uzunluk(arg);
-        eğer (boy olarak tam64)>=4096-yer { ver -1; }
-        kxm_y64(bas+(ilk+(i olarak tam64))*8,sanal+yer);
-        değişken j: tam32 = 0;
-        iken j<boy { kxr_y8(bas+yer+(j olarak tam64),metin_bayt(arg,j) olarak dtam8); j=j+1; }
-        yer=yer+(boy olarak tam64)+1;
-        i=i+1;
-    }
-    ver yer;
-}
 işlev kxs_yigin(taban: tam64,duzen: KxsYer,argv: Dizi<metin>,ortam: Dizi<metin>) -> mantıksal {
-    değişken adet: tam64 = dizi_boyut(argv) olarak tam64;
-    değişken env: tam64 = dizi_boyut(ortam) olarak tam64;
-    eğer adet<1 veya adet>32 veya env>64 { ver yanlış; }
     değişken sanal: tam64 = duzen.ust-4096;
     değişken bas: tam64 = taban+(duzen.tablo olarak tam64)*4096+sanal-duzen.alt;
-    // Yığın sayfası sıfırlandı. argc, argv[], boş işaretçi, ortam[], boş işaretçi.
-    değişken yer: tam64 = (adet+env+3)*8;
-    yer=kxs_yigin_diz(bas,sanal,1,argv,yer);
-    eğer yer<0 { ver yanlış; }
-    yer=kxs_yigin_diz(bas,sanal,adet+2,ortam,yer);
-    eğer yer<0 { ver yanlış; }
-    kxm_y64(bas,adet);
-    ver doğru;
+    ver kg_yigin_kur(bas,sanal,argv,ortam);
 }
 
 işlev kxs_hazirla(ayirici: tam64, e: Elf64, argv: Dizi<metin>, ortam: Dizi<metin>, ebeveyn: tam64) -> sonuç<tam64,metin> {

@@ -9,8 +9,8 @@ küresel değişken av_bagli_disk: tam64 = 0;
 çıplak işlev afd_tablo(r: tam64) -> tam64 {
     değişken d: tam64=kg_oku64(r+144);
     değişken n: tam64=kg_oku64(d+72);
-    değişken pid: tam64=kg_oku64(r+64);
-    ver d+KAP_KAYIT+n*KAP_BOY+(pid-1)*AFD_TABLO;
+    değişken yuva: tam64=(r-d-KAP_KAYIT)/KAP_BOY;
+    ver d+KAP_KAYIT+n*KAP_BOY+yuva*AFD_TABLO;
 }
 çıplak işlev afd_kur(r: tam64) -> mantıksal {
     değişken t: tam64=afd_tablo(r);
@@ -44,10 +44,19 @@ mrs $0, par_el1"# çıktı("=&r",&par) girdi("r",va) bozulan("~{memory}") } }
 }
 çıplak işlev afd_aralik(p: tam64,n: tam64,yaz: mantıksal) -> mantıksal {
     değişken son: tam64=KAP_OZEL+KAP_SAYFA*4096;
+    eğer p>=KG_ELF_ALT { son=KG_ELF_UST; }
     eğer p<KG_USER_MIN veya p>=son veya n<0 veya n>son-p { ver yanlış; }
     değişken adres: tam64=p;
     iken adres<p+n {
-        eğer değil afd_izin(adres,yaz) { ver yanlış; }
+        eğer değil afd_izin(adres,yaz) {
+            // İlk dokunuş, örneğin oku(fd,malloc(n),n), çekirdekten gelebilir.
+            eğer adres<KG_ELF_HEAP veya adres>=KG_ELF_SON veya ael_isler==0 { ver yanlış; }
+            değişken tt: tam64=kap_ttbr();
+            değişken i: tam64=(tt>>48)-32;
+            eğer i<0 veya i>=8 { ver yanlış; }
+            değişken r: tam64=kg_oku64(ael_isler+i*8);
+            eğer r==0 veya kg_oku64(r+8)!=tt veya değil ael_buyut(r,adres) veya değil afd_izin(adres,yaz) { ver yanlış; }
+        }
         adres=((adres>>12)+1)<<12;
     }
     ver doğru;
@@ -488,6 +497,14 @@ işlev afd_dagit(d: &değişken KabukDisk,r: tam64) -> tam64 {
         dosya_kilit_birak(d.kilitler,kg_oku64(t),-1);
         ver 0;
     }
+    eğer kg_oku64(kg_oku64(r+144)+120)!=0 {
+        eğer kg_oku64(r+96)!=0 ve ((num==43 ve a==0) veya (num==44 ve a==1)) {
+            ver ael_akis(kg_oku64(r+96),b,c,num==43);
+        }
+        eğer değil kap_dosya_syscall(num) {
+            ver av_elf_hizmet(d,r,num,a,b,c);
+        }
+    }
     eğer num==95 { ver afd_kilitle(d,r,t,a,b); }
     eğer num==40 { ver 2; }
     eğer num==54 { ver 0; }
@@ -597,7 +614,7 @@ işlev av_aktar(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mant�
     değişken eski: tam64=0;
     // BSP bu çağrıyı kesmeler kapalıyken yürütür. Bölgesiz FAT ve yol
     // yerleşikleri de geçici alanı kullanır. FD ve çalışma dizini ham alandadır.
-    değişken dosya: mantıksal=num>=41 ve num<=53;
+    değişken dosya: mantıksal=(num>=41 ve num<=53) veya av_elf_yol_mu(num);
     güvensiz {
         eski=kem_global_bolge;
         eğer dosya { kem_global_bolge=bolge olarak tam64; }

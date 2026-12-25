@@ -4122,3 +4122,18 @@ işlev mav_kaydet(d: &değişken KabukDisk, h: &MavHat, ham: Dizi<dtam8>, n: tam
         }
     }
 }
+
+işlev kv_dosya_kipi(d: &değişken KabukDisk,y: KabukYol) -> tam64 {
+    eğer kv_sistem_korumali(d,y) { ver -13; }
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 {
+        hiç=>{ver -95;}
+        değer(s)=>{
+            değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+            eşleş kv_ext2_inode(&değişken a,s,y.yol) {
+                hata(e)=>{ver ksv_hata(e);}
+                tamam(i)=>{ver (i.izin&511) olarak tam64;}
+            }
+        }
+    }
+}
