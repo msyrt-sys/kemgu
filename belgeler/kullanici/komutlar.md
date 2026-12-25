@@ -3,7 +3,7 @@
 Adı sayfada ara. Her başlığın altında önce x86_64 seri kabuğuna
 yazacağın yardım sorgusu, sonra konuğun verdiği yanıt var.
 Bu sorgular diske yazmaz, bağlantı açmaz ve program başlatmaz.
-Bir adın yardımda olması uygulamanın her imajda bulunduğunu göstermez.
+İmajda bulunmayan bir programın sorgusu `HATA bu imajda yok` yanıtını verir.
 İşlem yapan örnekler için [ilk oturumu](README.md) izle.
 
 ## Kısa yazımlar
