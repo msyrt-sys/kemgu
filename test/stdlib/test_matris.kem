@@ -166,5 +166,6 @@ işlev main() -> tam32 {
     eğer test_transpoze_boyut() != 6 { ver 22; }
     eğer test_cift_transpoze_kimlik() != 6 { ver 23; }
     eğer test_iz() != 5 { ver 24; }
+    eğer mat_gecerli_mi(mat_olustur(0, 0, 0), 65536, 65536) { ver 25; }   // [D-1090] çarpım 0'a sarıyordu
     ver 42;
 }

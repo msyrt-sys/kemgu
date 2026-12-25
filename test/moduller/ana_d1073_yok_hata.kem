@@ -1,0 +1,3 @@
+// [D-1073] İç modülde yazılan `kullan`ın modülü yok: T040 (eskiden sessizce geçiyordu).
+modül ic { kullan d1073::hic_yok; genel işlev f() -> tam32 { ver 1; } }
+işlev main() -> tam32 { ver ic::f(); }

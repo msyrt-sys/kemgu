@@ -1,0 +1,5 @@
+// [D-1073] Seçili ad yazıldığı modülün gövdesinde (ve içindekilerde) geçerlidir; üst düzeyin ya da kardeşin aynı adı ayrıdır. Beklenen 42.
+modül a { kullan d1073::say::{kat, K}; modül b { genel işlev f() -> tam32 { ver kat(5) + K; } } }
+modül c { kullan d1073::yazi::{kat}; genel işlev f() -> tam32 { ver metin_uzunluk(kat("ab", "cde")); } }
+işlev kat(x: tam32) -> tam32 { ver x + 1; }
+işlev main() -> tam32 { ver a::b::f() + c::f() + kat(19); }

@@ -17,9 +17,11 @@ dil/DT-ES-005-1	dil	-
 dil/DT-ES-006-1	dil	-
 dil/DT-MOD-001-1	dil	-
 dil/DT-MOD-002-2	dil	-
+dil/DT-MOD-002-4	dil	-
 dil/DT-MOD-003-1	dil	-
 dil/DT-SOZ-001-1	dil	-
 dil/DT-SOZ-001-2	dil	-
+dil/DT-SOZ-001-3	dil	-
 dil/DT-SOZ-002-1	dil	-
 dil/DT-SOZ-003-1	dil	-
 dil/DT-SOZDIZIM-001-1	dil	-
@@ -135,6 +137,7 @@ test/check_korpus/tc143_04_uye_degeri.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc143_05_metot_ornegi.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc143_06_baglam_tipi.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc143_07_delege_mmio.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc144_01_kesirli_tasan_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc145_01_ic_modul_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc149_01_sozcuk_ad_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc149_02_acik_tip_sonuc_red.kem	insan,sonuç	insan,sonuç
@@ -970,6 +973,10 @@ test/moduller/ana_d1067_metot_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1069_ad_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1072_giris_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1072_kendi_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1073_disari_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1073_giris_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1073_uye_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1073_yok_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_nitelikli_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_ozel_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_secili_hata.kem	insan,sonuç	insan,sonuç

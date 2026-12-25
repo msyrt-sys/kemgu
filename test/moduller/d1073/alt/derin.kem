@@ -1,0 +1,3 @@
+// Kendi iç modülünün `kullan`ı bu dosyanın dizininden aranır.
+modül y { modül z { kullan komsu; genel işlev f() -> tam32 { ver komsu::q(); } } }
+genel işlev h() -> tam32 { ver y::z::f(); }

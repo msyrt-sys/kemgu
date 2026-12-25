@@ -549,6 +549,7 @@ genel işlev sozluk_karsilastir(a: metin, b: metin) -> tam32 {
 }
 
 // [D-731] kod_noktalari — UTF-8 çöz, kod noktalarını diziye ekle.
+// Geçersiz bayt 65533 (U+FFFD) olur. [D-1091] Aşırı uzun yazım, vekil (U+D800..DFFF) ve U+10FFFF üstü de geçersizdir.
 genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
     değişken d: Dizi<tam32> = [];
     değişken L: tam32 = metin_uzunluk(s);
@@ -559,7 +560,7 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
         eğer u < 128 {
             dizi_ekle(d, u);
             i = i + 1;
-        } değilse eğer u >= 192 ve u <= 223 {
+        } değilse eğer u >= 194 ve u <= 223 {
             eğer i + 1 < L {
                 değişken b1: tam32 = metin_bayt(s, i + 1) olarak tam32;
                 eğer b1 < 0 { b1 = b1 + 256; }
@@ -581,8 +582,9 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
                 eğer b1 < 0 { b1 = b1 + 256; }
                 değişken b2: tam32 = metin_bayt(s, i + 2) olarak tam32;
                 eğer b2 < 0 { b2 = b2 + 256; }
-                eğer b1 >= 128 ve b1 <= 191 ve b2 >= 128 ve b2 <= 191 {
-                    dizi_ekle(d, (u - 224) * 4096 + (b1 - 128) * 64 + (b2 - 128));
+                değişken k: tam32 = (u - 224) * 4096 + (b1 - 128) * 64 + (b2 - 128);
+                eğer b1 >= 128 ve b1 <= 191 ve b2 >= 128 ve b2 <= 191 ve k >= 2048 ve (k < 55296 veya k > 57343) {
+                    dizi_ekle(d, k);
                     i = i + 3;
                     ok = doğru;
                 }
@@ -600,8 +602,9 @@ genel işlev kod_noktalari(s: metin) -> Dizi<tam32> {
                 eğer b2 < 0 { b2 = b2 + 256; }
                 değişken b3: tam32 = metin_bayt(s, i + 3) olarak tam32;
                 eğer b3 < 0 { b3 = b3 + 256; }
-                eğer b1 >= 128 ve b1 <= 191 ve b2 >= 128 ve b2 <= 191 ve b3 >= 128 ve b3 <= 191 {
-                    dizi_ekle(d, (u - 240) * 262144 + (b1 - 128) * 4096 + (b2 - 128) * 64 + (b3 - 128));
+                değişken k: tam32 = (u - 240) * 262144 + (b1 - 128) * 4096 + (b2 - 128) * 64 + (b3 - 128);
+                eğer b1 >= 128 ve b1 <= 191 ve b2 >= 128 ve b2 <= 191 ve b3 >= 128 ve b3 <= 191 ve k >= 65536 ve k <= 1114111 {
+                    dizi_ekle(d, k);
                     i = i + 4;
                     ok = doğru;
                 }

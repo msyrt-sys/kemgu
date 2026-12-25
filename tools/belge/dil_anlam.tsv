@@ -7,7 +7,7 @@ metin_uzunluk	Son NUL öncesindeki bayt sayısını verir.
 metin_bayt	Sıfır tabanlı konumdaki işaretli baytı okur.
 metin_esit	İçerikleri karşılaştırır.
 metin_birlestir	İkinci metni birincinin sonuna ekleyerek yeni metin üretir.
-metin_kes	Başlangıç ve uzunlukla bir bayt dilimi seçer.
+metin_kes	Başlangıç ve uzunlukla bir bayt dilimi seçer; eksi başlangıç 0, eksi uzunluk metnin kalanıdır.
 metin_baytlari	Metni bayt dizisine kopyalar.
 metin_baytlardan	Dizinin başlangıç ve uzunlukla verilen diliminden metin kurar.
 metin_kucuk	Türkçe harfleri de gözeterek küçük harfe çevirir.
@@ -38,8 +38,8 @@ yazdir_karakter	Karakteri satır sonuyla yazar.
 yaz_karakter	Karakteri satır sonu eklemeden yazar.
 oku_karakter	Girdiden bir karakter okur.
 dosya_ac	Yol ve kipten dosya tutamacı alır.
-dosya_oku	Yoldaki dosyanın tamamını metin olarak okur.
-dosya_yaz	Tutamaca metin yazıp sonucu bildirir.
+dosya_oku	Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `dosya_gecerli` ile geçersizdir.
+dosya_yaz	Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner.
 dosya_kapat	Dosya tutamacını kapatır.
 dosya_gecersiz	Geçersiz dosya tutamacı üretir.
 os_rastgele	Konak rastgelelik kaynağından bir sözcük alır.
@@ -48,10 +48,10 @@ kilit_al	Kilidi edinene dek bekler.
 kilit_birak	Tutulan kilidi bırakır.
 kilit_yok	Kilit kaynağını kaldırır.
 tam_metin	Tamsayıyı ondalık metne çevirir.
-metin_tam	Metni tamsayı olarak ayrıştırır.
+metin_tam	Metni tamsayı olarak ayrıştırır; geçersiz metinde 0 döner.
 metin_tam_gecerli	Metnin `tam64`e sığan bir tamsayı olduğunu sınar.
 metin_kesirli	Metni kesirli sayı olarak ayrıştırır.
-metin_kesirli_gecerli	Kesirli sayıya çevrilebilirliği sınar.
+metin_kesirli_gecerli	Metnin sonlu bir `kesirli64` olduğunu sınar.
 kod_metin	Kod noktasını UTF-8 metne çevirir.
 kod_gecerli	Kod noktasının metinde gösterilebilirliğini sınar.
 kesirli_metin	Kesirli değeri metne çevirir.
@@ -72,7 +72,7 @@ dosya_gecerli	Dosya tutamacının geçerliliğini sınar.
 dosya_var_mi	Yoldaki dosyanın varlığını sınar.
 dosya_sil	Dosyayı silme sonucunu verir.
 dosya_yeniden_adlandir	Eski yolu yeni ada taşır.
-dosya_boyut	Dosya boyutunu bayt olarak bildirir.
+dosya_boyut	Dosya boyutunu bayt olarak bildirir; okunamazsa -1 döner.
 dosya_bayt_oku	Tutamaçtan bir bayt okur.
 dosya_bayt_yaz	Tutamaca bir bayt yazar.
 dosya_dizin_olustur	Dizin oluşturma sonucunu verir.

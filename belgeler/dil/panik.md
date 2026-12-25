@@ -17,6 +17,8 @@ panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 | Vektörün dışında şerit | `vektor lane indeksi gecersiz` |
 | Dizi büyümesi | `dizi kapasitesi tasti (buyume int32 sinirini asti)` veya `dizi buyutulemedi (tahsis basarisiz)` |
 | Bellek bitti (metin, dizi, yapı, kapanış, kanal, kilit) | `bellek bitti` |
+| Metin 2^31 bayta vardı | `metin cok uzun (2^31 bayt siniri)` |
+| Eşzamanlılık nesnesi kurulamadı | `kilit kurulamadi`, `semafor kurulamadi`, `bariyer kurulamadi` veya `kanal kurulamadi` |
 | Geçersiz görev | `gorev_birlestir: gecersiz (NULL) gorev tutamagi — gorev_baslat bellek yetersizliginden basarisiz olmus olabilir (D-296).` |
 | Rastgelelik kaynağı | `os_rastgele: BCryptGenRandom basarisiz`, `os_rastgele: /dev/urandom acilamadi` veya `os_rastgele: /dev/urandom kisa okuma` |
 | Bölge tahliyesi | `tahliye: ` ardından `metin kopyalanamadi`, `dizi basligi kopyalanamadi`, `dizi tamponu kopyalanamadi`, `is listesi buyutulemedi` veya `yukseltme baslatilamadi` |

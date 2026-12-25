@@ -1,0 +1,2 @@
+// `say::kat` ile aynı adlı, başka imzalı işlev.
+genel işlev kat(a: metin, b: metin) -> metin { ver metin_birlestir(a, b); }

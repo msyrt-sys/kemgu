@@ -1056,10 +1056,36 @@
 - [x] G124 (✓ D-1069) [M] (D-1067 yolunda bulundu, SESSİZ YANLIŞ) aynı modül dosyasına iki ayrı yolla ulaşılınca (`l::say` ve kardeş dosyadan `say`) modül iki kez
   yükleniyordu: işlevler ve küresel durum iki kopya, sayaç 4 yerine 2. Örnek: `test/moduller/ana_ayni_dosya_iki_yol.kem`, `ana_d1069_*.kem`,
   `test/ornekler/d1069_kok.kem`.
-- [ ] G126 [S] (D-1069 sırasında görüldü, eski) yalnız İÇ modülde (`modül m { kullan … }`) yazılan `kullan` `--check`ten geçip IR üretiminde düşebiliyor.
+- [ ] G139 [S] (D-1073 sırasında ölçüldü) dönüşü olan kısa `iken doğru` döngüsü her çağrıda tahliye bölgesi açıyor: kabukta +51 MB. Ömür boyu döngüden ayrılmalı.
+- [x] G126 [S] (D-1073) (D-1069 sırasında görüldü, eski) yalnız İÇ modülde (`modül m { kullan … }`) yazılan `kullan` `--check`ten geçip IR üretiminde düşebiliyor.
+- [x] G128 [M] (D-1095) (sessiz yanlış avı, GÜVENLİK, SESSİZ) `otp_anahtar_uret` sabit tohumlu xorshift64 kullanıyor: iki ayrı koşu AYNI 16 baytı yazdı (`4d3bc3244c84572d…`). "Tek
+  kullanımlık" anahtar öngörülebilir. Öneri: `os_rastgele` (`/dev/urandom`, hata → panik). Çıktıyı değiştirdiği ve `kdl_prng_seed` sözleşmesine dokunduğu için uygulanmadı.
+- [x] G127 [S] (D-1096) (sessiz yanlış avı, `codegen.kem`) kesirli taşan literal `--check`ten geçip geçersiz IR üretiyor: `değişken x: kesirli64 = 1e999;` → `store double inf.0`,
+  `değişken y: kesirli32 = 1e39;` → `store float 1.0e+39`; hatayı clang veriyor. Tamsayı literalindeki sığmama tanısının kesirli eşi eksik.
+- [ ] G129 [S] (sessiz yanlış avı, SESSİZ) `dosya_ac` bilinmeyen kipi ("yaz", "w", "r", "") okuma sayıyor; yazma 0 bayt döner. Çekirdek eşi geçersiz tutamaç veriyor. Depoda "w"
+  kullanan örnekler olduğu için uygulanmadı; öneri: geçersiz tutamaç + örneklerin düzeltilmesi.
+- [ ] G130 [S] (sessiz yanlış avı, SESSİZ) konakta `yazdir_karakter`/`yaz_karakter` U+10FFFF üstü ve eksi kodda bozuk 4 bayt yazıyor; çekirdek eşi hiçbir şey yazmıyor.
+  Onarım `test/ornekler/uart_echo.kem`in (girdi sonunda -1 yazdırır) altın çıktısını değiştiriyor → karar.
+- [ ] G131 [S] (sessiz yanlış avı) konak/çekirdek farkı: `kanal_oluştur(0)` konakta 16, çekirdekte 3 öğe alıyor (belgesiz); çekirdek `metin_birlestir`inde 2^31 sınırı yok (D-1080 eşi).
+- [ ] G132 [S] (sessiz yanlış avı, SESSİZ) stdlib'de dönüş tipine sığmayan sonuç sarıyor: `varyans`/`ist_varyans` (≥ 2^31), `ist_aralik`, `kombinasyon` (≥ C(67,33)), `mat_olustur`
+  (boyut çarpımı). Ayrıca `us`/`kuvvet` eksi üste tabanı döner, `mat_topla` boyları farklı girdinin fazlasını atlar. Öneri: tam64 dönüş ya da `seçimlik` (imza değişir).
+- [ ] G133 [S] (sessiz yanlış avı) `dosya_var_mi` okunamayan (izin 000) dosyada yanlış döner ("dosya yok"); `stdlib::dosya::Dosya` tutamacına yazan/okuyan genel işlev yok
+  (`ac` + `kapat` tek başına işe yaramıyor), `h` alanı özel.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
-- [ ] G122 [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyor.
-- [ ] G123 [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
+- [x] G122 (✓ D-1074) [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyordu; beklenmeyen karakter artık L013.
+- [ ] G150 [M] (D-1075 sırasında ölçüldü, SESSİZ YANLIŞ) 256'dan çok varyantlı çeşit yanlış çalışıyor: etiket `i8`, varyant sırası 256'ya göre sarar, `--check` "OK" der.
+  Yüksüz 257 varyantta `f(R::V256)` 256 yerine 0; yüklü 257 varyantta `V256(5)` 261 yerine başka varyantın yuvasını (çöp) veriyor; 256 varyant doğru.
+  Seçenek: 256 üstünü tanıyla reddetmek ya da etiketi genişletmek. Reddedilirse `tests/girdi98`in `cesit*` şekilleri (n = 2000…20000) küçülmeli;
+  genişletilirse G123'ün ölçümü yenilenmeli.
+- [ ] G151 [S] (D-1074 sırasında ölçüldü) L001 ve L002 de iki kuralı topluyor. Sözcükleyicide birer yer (`metin_emit` kapatılmamış metin, `ham_emit`
+  kapatılmamış ham metin), gerisi lineer tüketim ve taşıma; kapatılmamış tırnak yazan kullanıcı "lineer deger tuketilmedi (kapsam sonunda sizar) ya da
+  kapatilmamis metin" okuyor. L005'te izlenen yol: sözcük anlamı boş koda (L014, L015) taşınır, lineer anlam yerinde kalır.
+- [ ] G152 [S] (D-1074 sırasında görüldü) tanı dizininde L012 (kapatılmamış yorum) DT-SOZ-003'e bağlı, kuralı DT-SOZ-001'de yazılı (`dil_uret.py` `ilgili`).
+- [ ] G153 [S] (D-1074 sırasında ölçüldü, D-1069…D-1072 arasında geldi) modül sayısına göre denetim yeniden karesele yakın: 2000 → 8000 `kullan`da CPU
+  0,063 → 0,556 sn (8,9 kat); dalga 102 ağacının (`kc102`) derleyicisinde 0,048 → 0,203 (4,2 kat). `calistir_girdi98`in eşiği 9: kapı yük altında kırmızı/yeşil oynuyor.
+- [ ] G154 [S] (D-1074 sırasında ölçüldü, eski) `generic` şekli `--llvm` n = 2000 → 8000'de 7,7 kat (0,032 → 0,249 sn, hızlı çekirdekte en az): eşik 9'a yakın,
+  yük altında aynı kapıyı düşürebiliyor (10,1 ölçüldü).
+- [x] G123 (✓ D-1075, ölçüldü, değişiklik yok) [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
   FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
 - [x] G113 (✓ D-1051) [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
@@ -6254,6 +6280,45 @@
   boş metin veriyordu. D-1070 ölçümünde ARM kabuğu geçerli dosya adına "dosya adi veya boyu" dedi (kod noktaları dizisi ayrılamamış). Artık konakta ve çekirdekte
   `PANIK: bellek bitti`; sonucu denetleyen çağıran `kdl_bolge_ayir_dene` kullanır (dizi büyütme kendi iletisini korur, ön ayırma ipucudur). Kilit, semafor, bariyer ve
   kanal oluşturma da panik verir: boş tutamaçta kilit işlemsiz sayılıyordu. Kapı `calistir_bellek_bitti` (18 koşu; eski çalışma zamanında 12'si kırmızı).
+- 2026-12-25 D-1075 (G123, H0): NEGATİF SONUÇ, kod değişmedi. Yüklü çeşit IR'da her geçişte `{i8, i32, …}` diye açık yazılır, n kollu `eşleş`te metin n²:
+  8 varyant 11,6 KB · 64 → 48 KB · 256 → 413 KB · 2000 → 20,6 MB · 8000 → 323 MB (45,6 sn, 3 GB). Tipi adlandırmanın (`%R = type {…}`) kazancı üretilen IR
+  üstünde öykünülerek ölçüldü: 256'da 413 → 71 KB, clang -O1 0,053 → 0,061 sn; 40 varyant × 3 alan × 20 işlevde 1,8 → 0,3 MB, clang 0,25 → 0,23 sn;
+  çekirdek kabuğunda 12,77 → 12,63 MB (%1,1); json örneğinde %9. Farklar yük altındaki ölçüm oynaklığında. 256'dan çok varyant zaten yanlış çalışıyor (G150), depodaki
+  en geniş çeşit 8 yüklü varyant. Bu alanda derleyicinin kendi süresi en çok 0,01 sn (tek alan); ancak 256 varyant × 4 alan × 10 işlevde 54 MB IR ve 1,1 sn.
+  Karşılığında tip dizgisini `{i8`den tanıyan ve `agg_alan` ile bölen bütün üretim yolları değişirdi. Maddenin öteki yarısı (`kdl_bolge_ekle`) D-1067'de kapanmıştı.
+- 2026-12-25 D-1074 (G122, H1): sözcükleyicinin "beklenmeyen karakter" tanısı L005'ten L013'e taşındı. L005 yalnız lineer tüketim tutarsızlığıdır (lineer
+  belge, kitap, garanti tablosu ve korpus onu bu anlamda kullanıyor); `1 @ 2` yazan kullanıcı "lineer tuketim dallar arasinda tutarsiz ya da beklenmeyen
+  karakter" okuyordu, şimdi "beklenmeyen karakter". NUL baytı da L013. Kod seçimi: L003, L006, L013, L014 boştu; L013 sözcük kodlarının (L009–L012) devamı,
+  L003 lineer belgede ayrılı. Eski sözcük belgesinin hiç uygulanmamış kod tablosu derleyicininkiyle değişti. Kural DT-SOZ-001'e yazıldı (`ret L013` örneği).
+  Kabul/ret değişmedi, yalnız kod: altında 2 program, C mirasında 1 beklenti (30 tanı).
+- 2026-12-25 D-1073 (G126, H3): İÇ MODÜLDE `kullan`. DT-MOD-002 `kullan`ı modül gövdesinde de sayar; derleyici yalnız dosya düzeyindekini yüklüyordu.
+  Artık denetim, IR, `--bagimliliklar` ve `--birim` iç modüldekini de yükler; ad o modülde ve onun iç modüllerinde görünür. `genel kullan` iç modülden
+  yeniden yayımlar ve gelen işlevin imzası denetlenir. SESSİZ YANLIŞ da kapandı: iç modülün seçtiği `kat`, üst düzeydeki aynı adlı işleve bağlanıyordu
+  (42 yerine 23). Var olan programların kararı değişmedi; `ana_takma_ayri`nın bağımlılık çıktısında sahte T040 kalktı. İlk biçim kabukta `--llvm`
+  belleğini 117'den 168 MB'a çıkardı (`calistir_derleme_olcum` yakaladı): `fn_coz`/`sabit_coz`daki `iken doğru` her çağrıda tahliye bölgesi açıyordu.
+  AÇIK (gevşek, sonuç doğru): iç modülün seçtiği YAPI adı dışarıda da kabul edilir. G139: sık çağrılan küçük işlevde `iken doğru` çağrı başına
+  bölge açar ve çağırana bağlar; derleyici bunu ömür boyu döngüden ayırmıyor.
+- 2026-12-25 D-1097 (H5, SESSİZ, çekirdek): x86'da BEKLENMEMİŞ ÇOCUĞUN ÇIKIŞ KODU KAYBOLUYORDU. Süreç bitince yuvası havuza dönüyor, çıkış kodu ise ebeveyn
+  `sis_bekle` diyene kadar aynı yuvada duruyor. Araya giren `ks_baslat` o yuvayı seçip kaydın üstüne yazıyor, ebeveyn -10 alıyordu. `kxs_yuva_ayir` artık önce
+  kayıtsız yuvayı seçer; ebeveyni yaşayan bitmiş kayıt hep doludur. Kapı `calistir_bm_x86_smp_paralel` Spark'ta (TCG) 8 koşuda 3 kez düşüyordu; G6'da KVM ile
+  koştuğu için takımlarda görünmemişti. Yarışa bağlı olmayan sınama `paralel.elf 9`: eski çekirdekte tek çekirdekte de kırmızı. ARM64 yuvayı kayda göre seçer, etkilenmez.
+  Kalan dar durum: tablo tümüyle doluyken kabuğun kendi bitmiş ön plan süreci yeniden kullanılabilir (eski davranış).
+- 2026-12-25 D-1096 (G127, H2): hedef tipte sonsuza taşan kesirli literal T043. `1e999` ve `kesirli32 = 1e39` denetimden geçip geçersiz IR üretiyor, hatayı clang
+  veriyordu. Sınır kesirli32'de 2^128 - 2^103 (yarım ulp), kesirli64'te metnin geçerliliği (D-1082). Örnekler `tc144_01_kesirli_tasan_red` (11 konum: sabit, dönüş,
+  bildirim, eksi, dizi, yapı alanı, argüman, işlem, atama) ve `tc144_02_kesirli_sinir`. Var olan programların kararı değişmedi.
+- 2026-12-25 D-1095 (G128, H3, GÜVENLİK, SESSİZ): `otp_anahtar_uret` anahtarı işletim sisteminin rastgele kaynağından alır (Linux `/dev/urandom`, Windows
+  `BCryptGenRandom`; kaynak yoksa panik). Eskiden sabit tohumlu xorshift64: her koşu AYNI anahtarı yazıyordu, "tek kullanımlık" anahtar biliniyordu. Tampon
+  `volatile` döngüyle siliniyor. Kapı `calistir_otp_cli_test`: iki AYRI sürecin anahtarı farklı olmalı (eski kodda kırmızı). `yetki` kimliği hâlâ PRNG (Capability V2).
 - 2026-12-25 D-1072 (G125, H3, SESSİZ YANLIŞ): `main` tanımlayan giriş dosyasını kendi modülü (ya da kendisi) içe aktarırsa T051. Dosya hem program hem modül olarak
   iki kez yükleniyor, küresel sayacı iki ayrı yerde sayıyordu (3 yerine 2). `Ayr.giris_dos` giriş dosyasının düzgün yolunu tutar; `main`siz kütüphane dosyalarının karşılıklı
   ithalatı serbesttir. Örnekler: `ana_d1072_giris_hata`, `_kendi_hata` (T051), `_karsilikli` (41), `d1072_x`/`_y` (tek başına OK).
+- 2026-12-25 D-1080…D-1094 (H3): çalışma zamanı ve stdlib'de SESSİZ YANLIŞ avı. Ölçüt: program durmadan, hata bildirmeden yanlış değerle sürüyor.
+  D-1080 2^31 bayta varan metin eksi uzunluk bildiriyordu → `PANIK: metin cok uzun`. D-1081 `yazdir_karakter(0)` baytı düşürüyordu. D-1082 `metin_kesirli_gecerli("1e999")`
+  doğruydu (değer sonsuz). D-1083 kapalı sokete gönderim SIGPIPE ile süreci öldürüyordu → -1. D-1084 `pthread_*_init` hatası boş tutamaç = kilitsiz sürüyordu → panik.
+  D-1085 dolu diske `yaz_metin/ekle/ekle_satir/ikili_yaz` ve küçük `kopyala` `tamam` diyordu; boş metin yazmak artık her tutamaçta tamponu boşaltıp sonucu bildirir.
+  D-1086 `/proc` dosyası boş okunuyordu; dizin `oku_metin`de `tamam("")` idi. D-1087 dizinin boyu 9223372036854775807; yarıda kalan `readdir` tam liste sayılıyordu.
+  D-1088 OTP dosyaları dolu diskte başarı bildiriyordu. D-1089 `ekok`, ortalama, varyans, `kombinasyon(62,31)`, `kok_tam(-4)`, `aralik_adim` (bitmeyen döngü).
+  D-1090 `mat_al`/`mat_yaz` sütun aşımında komşu satıra gidiyordu → panik. D-1091 `kod_noktalari` aşırı uzun/vekil/aralık dışı diziyi kabul ediyordu. D-1092 kesir ara çarpımı
+  sarıyordu (1/50000 + 1/50000); sığmayan sonuç geçersiz kesir. D-1093 `a{4294967297}` `a{1}` sayılıyordu. D-1094 16 stdlib modülünün testi derleniyor ama HİÇ koşmuyordu
+  (`calistir_stdlib_check`e eklendi). Kapılar: `calistir_bellek_bitti` (18 → 27 koşu), `calistir_dizi_sinir_test`, `calistir_stdlib_check`; her onarımın örneği eski sürümde kırmızı.
+  Öneriler G127…G133.

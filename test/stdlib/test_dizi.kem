@@ -691,5 +691,6 @@ işlev main() -> tam32 {
     eğer test_tum_mu_hayir()              { ver 98; }
     eğer test_uzunluk_0()           != 0  { ver 99; }
     eğer test_uzunluk_3()           != 3  { ver 100; }
+    eğer dizi_boyut(aralik_adim(0, 2147483647, 1500000000)) != 2 { ver 101; }   // [D-1089] sayaç sarıp bitmiyordu
     ver 42;
 }

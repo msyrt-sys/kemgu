@@ -1,0 +1,4 @@
+// [D-1073] İç modülün `genel kullan`ı: aynı dosyadan ve başka dosyadan. Beklenen 42.
+kullan d1073::dis;
+modül ic { genel kullan d1073::say::{kat, kac, Renk}; modül d { genel işlev f() -> tam32 { ver ic::kat(4); } } }
+işlev main() -> tam32 { ver dis::g() + dis::yay::kat(5) + ic::d::f() + ic::kac(ic::Renk::Say(16)); }

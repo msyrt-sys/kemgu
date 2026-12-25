@@ -392,10 +392,10 @@ genel işlev aralik(bas: tam32, son: tam32) -> Dizi<tam32> {
 genel işlev aralik_adim(bas: tam32, son: tam32, adim: tam32) -> Dizi<tam32> {
     değişken sonuc: Dizi<tam32> = dizi_olustur(0);
     eğer adim <= 0 { ver sonuc; }
-    değişken i: tam32 = bas;
-    iken i < son {
-        dizi_ekle(sonuc, i);
-        i = i + adim;
+    değişken i: tam64 = bas olarak tam64;   // [D-1089] tam32 sayaç `son`u aşarken sarıp hiç bitmiyordu
+    iken i < (son olarak tam64) {
+        dizi_ekle(sonuc, i olarak tam32);
+        i = i + (adim olarak tam64);
     }
     ver sonuc;
 }

@@ -17,7 +17,7 @@
 // BEDELİ AÇIK: GERİ-REFERANS (`\1`) DESTEKLENMEZ — çünkü geri-referans zaten
 // geri izlemeyi ZORUNLU KILAN şeydir. Bu bir eksiklik değil, bilinçli takas.
 //
-// OLMAYANLAR (dürüstçe): geri-referans · tembel niceleyiciler (`*?`) · `{n,m}`
+// OLMAYANLAR (dürüstçe): geri-referans · tembel niceleyiciler (`*?`)
 // · `\D \W \S`. Geri-referans ve tembel niceleyici GERİ İZLEME gerektirir,
 // yani yukarıdaki ReDoS bağışıklığını çöpe atardı — bilinçli takas.
 //
@@ -346,7 +346,7 @@ işlev rx_tekrar(a: &değişken RxAyr, d: RxDugum) -> RxDugum {
     değişken n: tam32 = 0;
     değişken n_var: mantıksal = yanlış;
     iken (rx_bak(a) >= 48) ve (rx_bak(a) <= 57) {
-        n = n * 10 + (rx_ilerle(a) - 48); n_var = doğru;
+        n = rx_sayi_ekle(n, rx_ilerle(a) - 48); n_var = doğru;
     }
     eğer n_var == yanlış { rx_hata(a, "{} icinde sayi yok"); ver d; }
     değişken m: tam32 = n;
@@ -355,7 +355,7 @@ işlev rx_tekrar(a: &değişken RxAyr, d: RxDugum) -> RxDugum {
         rx_ilerle(a);
         eğer (rx_bak(a) >= 48) ve (rx_bak(a) <= 57) {
             m = 0;
-            iken (rx_bak(a) >= 48) ve (rx_bak(a) <= 57) { m = m * 10 + (rx_ilerle(a) - 48); }
+            iken (rx_bak(a) >= 48) ve (rx_bak(a) <= 57) { m = rx_sayi_ekle(m, rx_ilerle(a) - 48); }
         } değilse { ustsuz = doğru; }
     }
     eğer rx_bak(a) != 125 { rx_hata(a, "kapanmamis {n,m}"); ver d; }
@@ -381,6 +381,12 @@ işlev rx_tekrar(a: &değişken RxAyr, d: RxDugum) -> RxDugum {
     }
     // `a{0}` → hiçbir şey eşlemeyen boş birleştirme (epsilon). Doğru davranış.
     ver RxDugum::Birlestir(parcalar);
+}
+
+// [D-1093] Sınırı aşan sayı büyümeyi bırakır: `a{4294967297}` sarıp `a{1}` oluyor, sınır denetiminden geçiyordu.
+işlev rx_sayi_ekle(n: tam32, rakam: tam32) -> tam32 {
+    eğer n > RX_TEKRAR_AZAMI { ver n; }
+    ver n * 10 + rakam;
 }
 
 // ---- birleşim ---------------------------------------------------------------

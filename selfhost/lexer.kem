@@ -228,7 +228,7 @@ işlev op_emit(kaynak: metin, pos: tam32, uz: tam32, satir: tam32, sutun: tam32)
     eğer b0 == 93 { emit("SAG_KOSELI", satir, sutun, pos, 1); ver 1; }      // ]
     eğer b0 == 44 { emit("VIRGUL", satir, sutun, pos, 1); ver 1; }          // ,
     eğer b0 == 59 { emit("NOKTALI_VIRGUL", satir, sutun, pos, 1); ver 1; }  // ;
-    emit("HATALI", satir, sutun, pos, 1); ver 1;            // default (L005)
+    emit("HATALI", satir, sutun, pos, 1); ver 1;            // default (L013)
 }
 
 // ---- M4: literaller (sayı / metin / karakter) ----

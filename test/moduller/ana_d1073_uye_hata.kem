@@ -1,0 +1,13 @@
+// [D-1073] Düz `kullan` iç modüle üye vermez (T002), başka dosyadan özeldir (T041); `genel kullan`la gelenin imzası sorulur (T001),
+// yayımlanmayan ad yoktur (T002). Seçili ad modülün kendi üyesiyle çakışırsa T024.
+kullan d1073::dis;
+modül a { kullan d1073::say::{kat}; }
+modül b { genel kullan d1073::say::{kat}; }
+modül c { kullan d1073::say::{kat}; genel işlev kat(x: tam32) -> tam32 { ver x; } }
+işlev main() -> tam32 {
+    değişken x: tam32 = a::kat(1);
+    değişken y: tam32 = dis::ic::kat(1);
+    değişken z: tam32 = b::kat("x");
+    değişken t: tam32 = b::yok(1);
+    ver x + y + z + t;
+}

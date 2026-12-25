@@ -1,0 +1,9 @@
+// [D-1073] İç modülün aldığı adlar dışarıda yoktur: seçili ad T002, modül adı T016, takma ad T016.
+modül a { kullan d1073::say::{kat}; genel işlev f() -> tam32 { ver kat(1); } }
+modül b { kullan d1073::say; kullan d1073::yazi olarak z; genel işlev f() -> tam32 { ver say::kat(1); } }
+işlev main() -> tam32 {
+    değişken x: tam32 = kat(1);
+    değişken y: tam32 = say::kat(1);
+    değişken t: metin = z::kat("a", "b");
+    ver x + y + a::f() + b::f();
+}

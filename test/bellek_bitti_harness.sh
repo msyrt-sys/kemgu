@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # [D-1071] BELLEK BİTİNCE PANİK. Bölge ayırma boş işaretçi dönünce dizi ve metin işlemleri sessizce boş değerle sürüyordu.
-# Her program adres alanı sınırıyla koşar: çıkış 134 + `PANIK:` beklenir; 3 = yanlış değerle sürdü, 0 = bellek yetti.
+# İlk bölümde her program adres alanı sınırıyla koşar: çıkış 134 + `PANIK:` beklenir; 3 = yanlış değerle sürdü, 0 = bellek yetti.
 set -u
 KEMGU="${KEMGU:-build/kemgu${EXE=}}"
 RT="${RT:-build/kdl_runtime.o}"
@@ -23,5 +23,30 @@ for p in metin dizi sayi; do
         done
     done
 done
-[ $hata = 0 ] && echo "BELLEK BİTTİ OK: $n koşu panikle durdu"
+# [D-1080…D-1088] Sessiz yanlış uçları (yalnız Linux'ta kurulabilenler): kur <ad> · dene <ad> <beklenen çıkış> <ileti> [arg]
+kur() { "$KEMGU" --llvm test/bellek_bitti/$1.kem > "$W/$1.ll" && clang -O1 -w "$W/$1.ll" "$RT" -lm -lpthread -o "$W/$1" || { echo "🔴 kurulamadı: $1"; exit 2; }; }
+dene() {
+    { (ulimit -c 0; ulimit -v 7000000; exec env ${ONCE:+LD_PRELOAD="$ONCE"} "$W/$1" ${4:-}) > "$W/cikti" 2> "$W/hata"; rc=$?; } 2>/dev/null
+    n=$((n+1))
+    if [ $rc -ne $2 ] || { [ -n "$3" ] && ! command grep -q "$3" "$W/hata"; }; then
+        echo "  🔴 $1 ${4:-}: çıkış $rc ($2 beklenir) · $(head -c 600 "$W/cikti" | tr '\0' '0') $(head -c 160 "$W/hata")"; hata=1
+    fi
+}
+kur uzun; dene uzun 134 "^PANIK: metin cok uzun"
+mkdir -p "$W/uc"; kur uclar; dene uclar 0 "" "$W/uc"
+kur karakter; dene karakter 0 ""
+[ "$(od -An -tx1 "$W/cikti" | tr -d ' \n')" = 000a410a ] || { echo "  🔴 karakter: $(od -An -tx1 "$W/cikti")"; hata=1; }
+kur soket
+python3 -c 'import socket
+s = socket.socket(); s.bind(("127.0.0.1", 0)); s.listen(1); s.settimeout(60)
+print(s.getsockname()[1], flush=True)
+s.accept()[0].close()' > "$W/kapi" & dinleyici=$!
+for _ in $(seq 200); do [ -s "$W/kapi" ] && break; sleep 0.05; done
+dene soket 0 "" "$(cat "$W/kapi")"; wait $dinleyici
+clang -shared -fPIC -o "$W/ariza.so" test/bellek_bitti/ariza.c || { echo "🔴 kurulamadı: ariza.c"; exit 2; }
+kur kurulum
+ONCE="$W/ariza.so"
+for ne in kilit semafor bariyer kanal; do dene kurulum 134 "^PANIK: $ne kurulamadi" $ne; done
+dene kurulum 0 "" dizin
+[ $hata = 0 ] && echo "BELLEK BİTTİ OK: $n koşu"
 exit $hata

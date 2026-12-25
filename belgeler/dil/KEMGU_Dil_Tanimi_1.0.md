@@ -38,7 +38,8 @@ Kaynak UTF-8 olarak okunur; dosya başındaki BOM atılır. Adlar ASCII harf, `_
 başlar. Devamında ASCII rakam da olabilir. Büyük ve küçük harf ayrıdır.
 Boşluk, sekme ve satır sonu sözcükleri ayırır. `//` satırın kalanını
 örter. `/* … */` yorumları iç içe geçebilir. Kapanmayan
-yorum L012 ile reddedilir. [Anahtar sözcükler](anahtar.md)
+yorum L012 ile reddedilir. Hiçbir sözcüğe giremeyen karakter ve dosyanın herhangi bir
+yerindeki NUL baytı L013 ile reddedilir. [Anahtar sözcükler](anahtar.md)
 sıradan ad yerinde kullanılamaz. `opak` yapı adının önünde, `Dizi`
 tip uygulamasında, `mimari`, `şablon`, `çevrim`, `girdi`, `çıktı` ve
 `bozulan` ise assembly bloğunda özel anlam kazanır.
@@ -67,6 +68,13 @@ işlev main() -> tam32 {
 ```kemgu
 işlev main() -> tam32 { ver 0; }
 /* açık /* iç */
+```
+
+<!-- ret L013 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    ver 1 @ 2;
+}
 ```
 
 <a id="dt-soz-002"></a>
@@ -275,7 +283,9 @@ Açıklamasız bağlama sağ tarafın tipini alır. Bağlamsız pozitif
 tamsayı ilk sığdığı `tam32`, `tam64`, `dtam64` tipini, kesir `kesirli64`
 tipini alır. Beklenen sayısal tip, aynı aileden yalın literale ve salt
 literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır; işaretsiz tipe eksi literal de
-sığmaz (T043). Sarma istenirse `0 - 1` yazılır.
+sığmaz (T043). Sarma istenirse `0 - 1` yazılır. Kesirli literal en yakın
+değere yuvarlanır; sonsuza taşarsa T043’tür (`kesirli32` için `1e39`),
+sıfıra yuvarlanan çok küçük değer geçerlidir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -722,7 +732,10 @@ yazılır: `modül::Yapı { alan }`.
 
 Ayrı modüllerdeki aynı adlı yapı, çeşit ve özellikler ayrı tiplerdir.
 `kullan` adı yazıldığı dosya ya da modül gövdesinde geçerlidir; aynı
-yerde bir adı iki ayrı modüle bağlamak T024’tür.
+yerde bir adı iki ayrı modüle bağlamak T024’tür. İç modülde yazılan
+`kullan` da dosyayı yükler; getirdiği ad o modülün gövdesinde ve onun iç
+modüllerinde görünür, dışarıda görünmez (T002, T016). Düz `kullan` iç
+modüle üye katmaz: `ic::ad` yolunu yalnız `genel kullan` açar.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -755,6 +768,24 @@ işlev main() -> tam32 {
 ```kemgu
 kullan tanimsiz_dil_modulu;
 işlev main() -> tam32 { ver 0; }
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+modül ölçü {
+    kullan stdlib::temel::karsilastir::{en_buyuk_uc};
+    genel işlev tepe() -> tam32 { ver en_buyuk_uc(4, 9, 6); }
+}
+işlev main() -> tam32 { yazdir_tam(ölçü::tepe()); ver 0; }
+```
+```cikti
+9
+```
+
+<!-- ret T002 satir=2 -->
+```kemgu
+modül ölçü { kullan stdlib::temel::karsilastir::{en_buyuk_uc}; }
+işlev main() -> tam32 { ver en_buyuk_uc(4, 9, 6); }
 ```
 
 <a id="dt-mod-003"></a>
