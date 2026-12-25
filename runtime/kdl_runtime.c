@@ -2849,8 +2849,9 @@ static KDL_IP uintptr_t kdl_tahliye_yigin_ust = 0;
 KDL_SAYAC_T kdl_tahliye_yukseltme_sayisi = 0;   /* teşhis/test */
 void kdl_tahliye_dongu_gir(KdlBolge *R, void *cerceve) {
     /* [D-1066] Çağrı başına bir döngü bölgesi `ver`de üst bölgeye eklenir; ilk bloğu 64 KB olursa kısa metin döndüren her
-     * çağrı 64 KB ayırır. Küçük başlar, her blokta iki katına çıkar. */
-    if (R && !R->bas && !R->sonraki_kap) R->sonraki_kap = 64;
+     * çağrı 64 KB ayırır. İlk blok 1 KB, sonrakiler 64 KB. İki katına çıkan ara boylar ayırıcıda yeniden kullanılamayan
+     * boşluk bıraktı: çekirdek kabuğunu derlemenin tepe belleği 111 → 123 MB (1 KB + 64 KB: 110). */
+    if (R && !R->bas) R->ilk_kap = 1024;
     kdl_tahliye_aktif_R = R;
     kdl_tahliye_yigin_ust = (uintptr_t)cerceve;
 }

@@ -6143,7 +6143,8 @@
     Artık tek deneme (`kem_kanal_dene_yaz/oku`) bölünmezdir; `test/x86_heap_bagla.py` onu malloc/free gibi `smp_kanal_yaz/oku`ya bağlar (tek CPU'da
     kesme maskesi, çok CPU'da heap kilidi). Beklerken maske açıktır. Kapı: `calistir_bm_{arm,x86}_es101` 1/1, 1/2, 2/1, 2/2 (200.000 ileti, kayıp/çift/sıra 0);
     sabotaj (sarmalı atla) iki mimaride "12000 kesmede bitmedi". Dalga 101'den: kesmede FP/NEON/SSE saklama, biten görev yuvasının geri verilmesi, yığın sınırı denetimi.
-  - D-1066 (H4, D-1047'nin ölçek yarısı): tahliye açıkken iş ve bellek canlı durumla doğrusal. Döngü bölgesinin ilk bloğu küçük ve her blokta iki katı,
+  - D-1066 (H4, D-1047'nin ölçek yarısı): tahliye açıkken iş ve bellek canlı durumla doğrusal. Döngü bölgesinin ilk bloğu 1 KB, sonrakiler 64 KB
+    (iki katına çıkan boylar te99'da kabuk derlemesinin tepe belleğini 111 → 123 MB yaptı: ara boylar ayırıcıda boşluk bırakıyor),
     kullanım sayacı O(1), kaynak blok aranması sıralı tablodan, bölge ekleme liste yürümez; tahsissiz döngü bölge açmaz; yürüyücüler birime özeldir.
     Artımlı sürücü `--tahliye-yok`u girdi karmasına katar. Kapılar: `tahliye_dongu`, `tahliye_uret`, `birim96`, `artimli`, `test/tahliye/olcek.kem`.
   - te97 (25.12) kırmızılarının kökü D-1063'tü: `dosya_metni` beş dosya işlevi daha çağırıyor, KEMGU-OS'un kullanıcı kütüphanesinde yoktular → konuktaki
