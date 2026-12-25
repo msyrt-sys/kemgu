@@ -62,7 +62,7 @@ def girdi_dene(w, img, veri, ad, kod):
     with kabuk_ac(w/ad, img, True, dosyalar=veri, ek=(*EK, '-no-reboot')) as (c, q, _):
         if ad == 'ekranden':
             b = arm_etkilesim(c, q, w, img, ad)
-            assert b == b'EKRAN_HAZIR\n', b
+            assert b == b'EKRAN_HAZIR\n', (b, c.komut('sonuc'))
         else:
             c.yaz(b'baslat ayar104 meta\n')
             sim = semboller(img.with_suffix('.elf'))

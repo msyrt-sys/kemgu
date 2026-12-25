@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import ag105
 import smp105
 from arm_ramfb_kahin import kabuk_ac
+from dalga43_arm import EK
 from arm_tlb_kahin import yayin_dogrula
 from sabotaj104 import degistir, imaj
 from surec_elf import derle
@@ -70,6 +71,19 @@ def kos(d):
             gercek = sonuc(Path(td).resolve(), asil, d, betik=True, boz=boz)
             assert gercek == (b'cikti\n', b'0\n' if boz else b'1\n'), gercek
             print('Betik', 'yakalandı' if boz else 'normal', gercek, flush=True)
+    # Olay süresinin kesme sayısından bağımsız 60 ms sınırı korunmalı.
+    with TemporaryDirectory(dir='build', prefix='s105-') as td:
+        w = Path(td).resolve()
+        k = Path('test/kullanici/ekranden.kem').read_text(encoding='utf-8')
+        p = w/'ekranden.kem'
+        p.write_text(degistir(k, 'bekle(p,2,60)', 'bekle(p,2,10)'), encoding='utf-8')
+        elf = w/'ekranden.elf'
+        derle(d, p, elf, arm=True)
+        with kabuk_ac(w/'vm', asil, True, dosyalar={'bin': {elf.name: elf.read_bytes()}},
+                      ek=(*EK, '-no-reboot')) as (c, _, _):
+            c.komut('baslat ekranden', b'')
+            c.komut('sonuc', b'2\n')
+        print('Yakalandı, ekran bekleme süresi 10 ms')
     x = list(range(60))
     e = egilim(x, [1024*t for t in x])
     assert e['egim'] > e['sinir']

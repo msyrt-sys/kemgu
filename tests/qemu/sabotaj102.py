@@ -22,7 +22,9 @@ DENEYLER = [
         ('terminal', 'h.geri=h.geri+8;', 'h.geri=h.geri+7;', "'echo "+masa102.TR+"' (200, 188)"),
         ('dosya', 'ver arf_masa_dosya_islem(d,hedef,FatYazIslem::DizinOlustur);',
          'ver hata("klasor");', "'İşlem tamamlandı' (104, 108)"),
-        ('kabuk', 'y.durum=4; dizi_yaz(p.isler,i,y);', 'y.durum=1; dizi_yaz(p.isler,i,y);', 'isler'),
+        # ELF durumu sonraki dilimde kabuk kaydına geri yazılır. İkisini birlikte boz.
+        ('kabuk', 'kg_yaz64(y.surec+24,5); }\n                    y.durum=4;',
+         'kg_yaz64(y.surec+24,1); }\n                    y.durum=1;', 'isler'),
     ],
     [
         ('terminal', 'satir_yapistir(&değişken satir,a.pano);',
