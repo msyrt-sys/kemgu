@@ -117,3 +117,24 @@ bulunmadığını gösterir. Kapılar ilgili yolu çalıştırır, yarışsızl�
 |vblk_kilitli|vblk_gonder, vblk_kuyruk_kur|vblk_data_yaz, vblk_flush, vblk_oku, vblk_yaz|—|AP|—|açık|arm_smp, bm_x86_gorev_bellek|
 |vblk_ozellikler|ko_virtio_durdur, vblk_kuyruk_kur|ab_h5_bolum, vblk_flush, vblk_kuyruk_kur, vblk_salt_okunur|—|AP|—|açık|arm_smp, bm_x86_gorev_bellek|
 |vblk_reset_asimi|ko_virtio_durdur|vblk_bul, vblk_kur|—|AP|—|açık|arm_smp, bm_x86_gorev_bellek|
+
+## B · Kayıt ve yığın
+
+ARM64 taban koçanında 16 kesmede 65 sözcük değişti. AP kullanıcı süreçlerinin
+ayrı FP çerçevesi genel IRQ yolunu kapsamıyordu. Artık genel kayıtların
+altında 528 bayt var. SP ayarı, 16 çift, iki durum yazmacı, iki yükleme veya
+saklama ve işleyici için iki sıfırlama ile giriş 23, çıkış 21 talimat.
+x86'da 512 baytlık FXSAVE64 alanı, girişte 3, çıkışta 2 talimat kullanılıyor.
+Görev değişimli PIT yolunda ayrıca genel çerçevenin adresi hesaplanıyor.
+Bunlar statik talimat sayıları, çevrim ölçümü değil. Sentetik görevler de
+aynı alanı başlatır. Dönmeyen paniklerde geri yükleme yok.
+
+Deney 2²¹ tur SIMD ve skaler çift duyarlıklı toplama yapar. Başlangıçta
+farklı bit desenleriyle bütün yazmaçları yükler. Kesme içinde sistem çağrısı
+yapar, işleyicilerde bütün vektörleri ve durum yazmaçlarını bozar. Kesmesiz
+referans ile karşılaştırma ham sözcükler üzerindendir. İç içe girişte ölçülen
+SP farkı işleyicinin çağırdığı bütün işlevlerin en derin noktasını vermez.
+Dil görevlerinde kesme aynı yığını kullanır. Desen taraması ilk çerçeveyi
+ve kesmeyi kapsar. Alt sözcük nöbetçisi kontrol noktalarında bozulmayı
+saptar. Üzerinden atlanan yazıları ya da donanımın çerçeve kuramamasını
+önleyemez. AP, istisna IST ve EL0 yığınlarının tümüne boyama uygulanmadı.

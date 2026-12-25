@@ -26,6 +26,7 @@ küresel değişken kg_baglam_kuruldu: tam64 = 0;
     değişken i: tam64 = 0;
     iken i < 16 {
         değişken a: tam64 = kg_baglam_adr(i);
+        kg_yaz64(kg_yigin_yuvasi(i), 0);
         eğer kg_baglam_kuruldu == 0 { kg_yaz64(a, 0); }
         kg_yaz64(a + 8, 0); kg_yaz64(a + 16, 0); kg_yaz64(a + 24, 0);
         i = i + 1;
@@ -75,11 +76,21 @@ sabit KG_GOREV_AZAMI: tam64 = 16;
     ver i;
 }
 
+// 16 görev için bağlam tablosundan hemen sonra dil yığınının alt sınırı.
+// Donanım kesme çerçevesi de aynı yığındadır. İşaretin bozulması, görev
+// bir kez daha seçilmeden veya yığını ayırıcıya dönmeden durdurulur.
+çıplak işlev kg_yigin_yuvasi(i: tam64) -> tam64 { ver KG_PSP + 1536 + i * 8; }
+çıplak işlev kg_yigin_denetle(i: tam64) {
+    değişken alt: tam64 = kg_oku64(kg_yigin_yuvasi(i));
+    eğer alt != 0 ve kg_oku64(alt) != alt { kem_panik("PANIK: gorev yigini tasti"); }
+}
+
 // Round-robin scheduler — .kem kdl_irq_isle her timer IRQ'da çağırır. sp = kesilen
 // görevin trap-frame SP'si. aktif değilse/tek görevse sp (switch yok → A3 timer nötr).
 // kdl_preempt birebir: bitmiş (kg_olu=1) görevler ATLANIR (round-robin sırada tara).
 çıplak işlev kem_preempt(sp: tam64) -> tam64 {
     eğer (kg_oku64(KG_AKTIF) == 0) veya (kem_psayi < 2) { ver sp; }
+    kg_yigin_denetle(kem_paktif);
     kg_psp_yaz(kem_paktif, sp);                   // mevcut görevin SP'sini kaydet
     değişken eski: tam64 = kem_paktif;
     değişken n: tam64 = kem_paktif;
@@ -177,6 +188,7 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
     // birleştir sonsuza dek beklerdi. main bitti'yi ancak KOŞARKEN görür; o anda
     // bu görev koşmuyor ve olu=1 olduğu için bir daha asla koşmayacaktır.
     kg_irq_kapat();
+    kg_yigin_denetle(kem_paktif);
     kem_gorev_bitir();
     kg_yaz64(kayit + 40, 1);
     kg_irq_ac2();
@@ -209,6 +221,8 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
         free(yigin); kdl_bolge_serbest(rho); free(rec);
         ver 0 olarak *tam8;                                // tablo dolu → sonuç::hata
     }
+    kg_yaz64(yb, yb);
+    kg_yaz64(kg_yigin_yuvasi(id), yb);
     kg_yaz64(kg_psp_oku(id) + kg_cerceve_arg0(), kayit);   // ilk argüman yuvası = kayıt (D-694)
     kem_bolge_sahiplen(rho olarak tam64, id);              // ρ'dan artık yalnız görev ayırır
     kem_dil_canli = kem_dil_canli + 1;

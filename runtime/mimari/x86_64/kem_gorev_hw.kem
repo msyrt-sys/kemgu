@@ -33,7 +33,9 @@ sabit KG_STK2: tam64 = 52428800;          // 0x03200000: görev2 yığın tepesi
     değişken ust: tam64 = (yigin_tepe / 16) * 16;         // 16-hizala
     değişken sp: tam64 = ust - 160;
     değişken k: tam64 = 0;
-    iken k < 15 { kg_yaz64(sp + k * 8, 0); k = k + 1; }   // 15 GP slotu sıfırla
+    iken k < 79 { kg_yaz64(sp - 512 + k * 8, 0); k = k + 1; }
+    kg_yaz64(sp - 512, 895);         // x87 FCW = 0x037f
+    kg_yaz64(sp - 512 + 24, 8064);   // MXCSR = 0x1f80
     kg_yaz64(sp + 120, giris);                    // RIP @120 = görev girişi
     kg_yaz64(sp + 128, 8);                        // CS @128 = 8 (çekirdek kodu)
     kg_yaz64(sp + 136, 514);                      // RFLAGS @136 = 0x202 (IF=1)

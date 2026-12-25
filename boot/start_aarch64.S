@@ -241,6 +241,57 @@ kdl_vektor_tablosu:
  * SVC için EC=0x15), kaydetmeden önce → syscall ABI register-şeffaf DEĞİLDİ (canlı
  * pointer x9'da hayatta kalamaz; çok-argümanlı syscall x1'i kaybederdi). Şimdi frame
  * PRISTINE kaydedilir → tüm çağıran register'ları korunur (yalnız x0=dönüş değişir). */
+/* Genel çerçevenin altındaki 528 bayt aynı göreve aittir. x9 ve x10
+ * çağrı öncesinde genel çerçevede saklıdır. x0 dönüş değerini koru. */
+.macro FP_SAKLA
+    sub sp, sp, #528
+    stp q0, q1, [sp, #0]
+    stp q2, q3, [sp, #32]
+    stp q4, q5, [sp, #64]
+    stp q6, q7, [sp, #96]
+    stp q8, q9, [sp, #128]
+    stp q10, q11, [sp, #160]
+    stp q12, q13, [sp, #192]
+    stp q14, q15, [sp, #224]
+    stp q16, q17, [sp, #256]
+    stp q18, q19, [sp, #288]
+    stp q20, q21, [sp, #320]
+    stp q22, q23, [sp, #352]
+    stp q24, q25, [sp, #384]
+    stp q26, q27, [sp, #416]
+    stp q28, q29, [sp, #448]
+    stp q30, q31, [sp, #480]
+    mrs x9, fpsr
+    mrs x10, fpcr
+    str x9, [sp, #512]
+    str x10, [sp, #520]
+    msr fpcr, xzr
+    msr fpsr, xzr
+.endm
+.macro FP_GERI
+    ldr x9, [sp, #512]
+    ldr x10, [sp, #520]
+    msr fpsr, x9
+    msr fpcr, x10
+    ldp q0, q1, [sp, #0]
+    ldp q2, q3, [sp, #32]
+    ldp q4, q5, [sp, #64]
+    ldp q6, q7, [sp, #96]
+    ldp q8, q9, [sp, #128]
+    ldp q10, q11, [sp, #160]
+    ldp q12, q13, [sp, #192]
+    ldp q14, q15, [sp, #224]
+    ldp q16, q17, [sp, #256]
+    ldp q18, q19, [sp, #288]
+    ldp q20, q21, [sp, #320]
+    ldp q22, q23, [sp, #352]
+    ldp q24, q25, [sp, #384]
+    ldp q26, q27, [sp, #416]
+    ldp q28, q29, [sp, #448]
+    ldp q30, q31, [sp, #480]
+    add sp, sp, #528
+.endm
+
 kdl_exc_ortak:
     sub     sp, sp, #(16*10)
     stp     x0, x1,   [sp, #16*0]
@@ -327,7 +378,9 @@ kdl_exc_ortak:
     cbz     x6, 21f             /* kill kapalı → halt (eski ISTISNA davranışı) */
     /* EL0 fault + kill AÇIK = izolasyon ihlali: FAR'ı arg0'a al, öldür-işleyiciyi çağır. */
     mrs     x0, far_el1
+    FP_SAKLA
     bl      kdl_el0_izolasyon_isle   /* rapor + kdl_gorev_bitir (görevi ölü işaretle) */
+    FP_GERI
     /* Faulting instr'ı atla + frame restore + eret → ölü EL0 görev kısa sürer,
      * sonraki timer-IRQ'da scheduler onu ATLAR → OS (kabuk + diğer görevler) devam. */
     mrs     x2, elr_el1
@@ -356,7 +409,9 @@ kdl_exc_ortak:
     ldr     x1, [sp, #16*0]     /* arg0 = saklanan x0 (2. C param) */
     ldr     x2, [sp, #8]        /* arg1 = saklanan x1 (3. C param) — D-131 2-arg syscall */
     ldr     x0, [sp, #16*4]     /* num  = saklanan x8 (offset 16*4 = x8 slotu; 1. C param) */
+    FP_SAKLA
     bl      kdl_syscall_isle    /* (num, arg0, arg1) → dönüş x0 */
+    FP_GERI
     str     x0, [sp, #16*0]     /* dönüş değeri → saklanan x0 slotu (EL0 x0'da alır) */
 
     ldp     x0, x1,   [sp, #16*0]
@@ -405,8 +460,10 @@ kdl_irq_ortak:
     str     x11,      [sp, #264]      /* SP_EL0 @264 (EL1 görevde kullanılmaz — zararsız) */
 
     mov     x0, sp                   /* arg0 = trap-frame ptr */
+    FP_SAKLA
     bl      kdl_irq_isle             /* devam SP'si → x0 (preempt veya aynı) */
-    mov     sp, x0
+    sub     sp, x0, #528
+    FP_GERI
 
     ldr     x10,      [sp, #256]      /* SPSR */
     ldp     x30, x9,  [sp, #16*15]    /* x30, ELR */

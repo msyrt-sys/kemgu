@@ -1,0 +1,27 @@
+küresel değişken d101_dip: tam64=0;
+// Her görev için yığına daha ilk çerçeve kurulmadan desen yazılır.
+// Son görev deneyi ayrılan ilk sözcüğü bozar. Koruma çevredeki belleğe
+// dokunmadan denenir.
+işlev d101_is(kim: tam64) -> tam64 {
+    güvensiz {
+        değişken t: tam64=kem_tik_oku();
+        iken kem_tik_oku()==t { }
+        eğer kim==3 { kg_yaz64(kg_oku64(kg_yigin_yuvasi(kem_paktif)),0); }
+    }
+    ver kim;
+}
+
+işlev main() -> tam32 {
+    güvensiz { kdl_kesme_kur(); kdl_timer_baslat(); gb_aralik(); }
+    değişken i: tam64=1;
+    iken i<=3 {
+        eşleş görev_başlat(|| d101_is(i)) {
+            tamam(g) => { eğer görev_birleştir(g)!=i { ver 1; } }
+            hata(m) => { ver 1; }
+        }
+        güvensiz { gb_alan("YIGIN ",d101_dip); } gb_bayt(10);
+        i=i+1;
+    }
+    gb_yaz("GB SON"); gb_bayt(10);
+    ver 0;
+}
