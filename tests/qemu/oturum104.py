@@ -17,7 +17,8 @@ from dalga43_masaustu import ayar_dosyasi
 from masa100 import (hucre, ODAK, pencere, terminal, ekran_denetle, menu, dosyalar, duzenle,
                      resim, dogrula, KAYNAK, TR, PNG, BOZUK, jpeg)
 from masa103 import Masa, pencere as isindir
-from smp_kahin import sayac
+from smp_kahin import bellek, sayac
+from struct import unpack
 from bekle import bekle
 from masa_eslik import kilit_kontrol
 from surec_elf import derle
@@ -27,8 +28,13 @@ from surec_imaj import kurulu_esp, dosyali_fat
 class Tablet(Masa):
     def hazir(self):
         assert self.bos() < 3584
-        r = sayac(self.q, self.w, sayac(self.q, self.w, self.sim['ael_isler']))
-        bekle('Olay bekleme', lambda: sayac(self.q, self.w, r+72), lambda n: n == 66, surec=self.p)
+        # PID ile dönen yuvayı bul. Önceki ELF kapandıktan sonra ilk
+        # hücre boş kalabilir. Tek masaüstünün olay çağrısını bekle.
+        tablo = sayac(self.q, self.w, self.sim['ael_isler'])
+        def hazir_mi():
+            isler = [r for r in unpack('<8Q', bellek(self.q, self.w, tablo, 64)) if r]
+            return len(isler) == 1 and sayac(self.q, self.w, isler[0]+72) == 66
+        bekle('Olay bekleme', hazir_mi, surec=self.p)
 
     def surukle(self, x, y, sx, sy):
         git(self.q, x, y, 1280, 800)
