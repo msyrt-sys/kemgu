@@ -6100,6 +6100,12 @@
   çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
   her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
   yapı/dizi/kapanış/kanal öğesi). Garantide 8 satır kapandı.
+- 2026-12-25 D-1046 (H1, H2): AYRI DERLEMEDE İÇ MODÜLLER. `--arayuz` çıktısı iç modülleri ve `genel` imzadan ulaşılan özel tipleri hiç yazmıyordu;
+  arayüzden okunan `m::ic::derin::f` T016, özel dönüş tipinin alanı codegen hatası veriyordu. Yeni kayıtlar `MODUL … MODUL_SON` ve `OZEL`; modül üye
+  tablosu arayüzden de taşınır. `calistir_birim`: 66 programda tek dosya = birim = arayüz.
+  - Aynı turda: `kullan` yolunun noktalı biçimi bir kez hesaplanır (çekirdek `--check` 91,6 → 83,8 MB; `cesit_gorunur` her düğümde yeni metin
+    kuruyordu). ARM konuk derleyicisi 2 MB'lık süreç penceresini aşmıştı, `-Os` ile derlenir. Boşta kesme sayımı KVM konağında da TCG ile koşar.
+  - Ders: kapılar koşarken `build/kdl_runtime.o`yu sildim, 59 sahte "GEÇERSİZ IR" çıktı. Kapı koşan ağaçta `build/` de dokunulmazdır.
 - 2026-12-25 D-1045 (H0, H8): belgelerde yazan derleme komutu en iyi hâlin üç katı yavaş program üretiyordu: `build/kdl_runtime.o` -O0 idi,
   komutta -O2 yoktu. İkisi de -O2. Dalga 94'ün beş hesap işinde C'ye oran: sıkıştırma 6,9 → 2,5, zamanlayıcı 7,2 → 2,4, satır farkı 7,9 → 4,4,
   desen 34 → 13,5, ışın 0,8 → 0,5. Çalışma zamanını bağlama anında iyileştirmek (LTO) ek kazanç vermedi. Kalan: G113.
