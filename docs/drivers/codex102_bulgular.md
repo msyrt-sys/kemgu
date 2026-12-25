@@ -281,6 +281,131 @@ Satır sayısı ilk bildirimden sütun sıfırdaki kapanışa kadar, ikisi dahil
 
 ## B2 · EL0 deneyi
 
-`test/kullanici/masaustu.kem` oturum yolunda önce isteğe bağlı ilk açılışı (105), sonra ekran bilgisi sorgusunu (61) yapıyor. `masa_yurut` içinde 61 başarısızsa dönüş 3. ARM64'te `kap_istisna` bu hizmeti sunmuyor. En küçük örnek `kul_kap_svc(61,KG_USER_MAX-1024,0)`. `tests/qemu/masa102_el0.kem` dört ayrı EL0 kaydında önce PID'yi doğruluyor. Konak TTBR ve çıkış kodunu okuyor. İki ve dört CPU'da sonuç -1. Bu bir derleyici kusuru değil.
+`test/kullanici/masaustu.kem` oturum yolunda önce isteğe bağlı ilk açılışı (105), sonra ekran bilgisi sorgusunu (61) yapıyor. `masa_yurut` içinde 61 başarısızsa dönüş 3. ARM64'te `kap_istisna` bu hizmeti sunmuyor. En küçük örnek `kul_kap_svc(61,KG_USER_MAX-1024,0)`. `tests/qemu/masa102_el0.kem` dört ayrı EL0 kaydında önce PID'yi doğruluyor. Konak TTBR ve çıkış kodunu okuyor. İki ve dört CPU'da sonuç -1. Bu sonuç eksik çekirdek hizmetini gösterir.
 
-Yalnız 61 eklemek yetmiyor. Özel alan 16 sayfa (64 KiB), altı kod ve koruma sayfası. x86 kullanıcı çalışma zamanı, ayrı uygulama bölgeleri, olay bekleme (66), dikdörtgen sunumu (103) ve masaüstü çağrıları ARM64'te bağlı değil. Programın beş x86 asm bloğu da var. Tam ELF çalıştırılmadı. Görevin ikinci yolu uygulanıyor, RAMFB işleyicileri korunuyor.
+Yalnız 61 eklemek yetmiyor. Özel alan 16 sayfa (64 KiB), altı kod ve koruma sayfası. x86 kullanıcı çalışma zamanı, ayrı uygulama bölgeleri, olay bekleme (66), dikdörtgen sunumu (103) ve masaüstü çağrıları ARM64'te bağlı değil. Programın beş x86 asm bloğu da var. Tam ELF çalıştırılmadı. B2’deki geri dönüş yolu kullanıldı ve RAMFB işleyicileri korundu.
+
+
+## B3 ve B4 · RAMFB masaüstü
+
+`make -j1 calistir_arm_masa102 D102_GORSEL=build/d102/son` altı PNG üretir.
+Konak girdiyi virtio ile gönderir. Her adımda QMP ekranındaki PSF hücreleri ya da
+RGB alanı bağımsız olarak hesaplanan piksellerle karşılaştırılır. Konuk kapandıktan
+sonra FAT ve FSInfo okunur. Birlikte çalışan uygulamalar aynı imajı paylaşır.
+
+| Uygulama ve gerçek ekran | Girdi ve beklenen sonuç | Konak disk denetimi |
+|---|---|---|
+| [Terminal](codex102_terminal.png) | Türkçe 32 sütunu aşan satır, Alt+Shift+Sağ ile yeniden dizme, PgUp/PgDn, Ctrl+A/C/V, yapıştırılan komutu çalıştırma, Ctrl+C ile kesme | 1002 satırın ve üç betiğin özgün baytları, başlangıç ve bitiş dosyaları |
+| [Dosyalar](codex102_dosyalar.png) | F4 klasör, F5 kopya, F6 taşıma ve yeniden adlandırma, dolu hedefi reddetme, Delete ve Enter | Asıl ve taşınan dosyada aynı 1792 bayt, dolu hedef korunmuş, ara ve silinen adlar yok |
+| [Düzenle](codex102_duzenle.png) | Ctrl+H ile iki eşleşmeyi değiştir, Ctrl+Z/Y, kirli belgeyi kapatma uyarısı, Ctrl+S | Kaydedilen UTF-8 metin ve baştaki ek karakter birebir aynı |
+| [Görüntüleyici](codex102_resim.png) | PNG ve JPEG için 544×304 alanın tümü, 1×/2×, sıfırla, sağ ve sol | İki özgün dosya değişmiyor |
+| [Ayarlar](codex102_ayarlar.png) | F1 ve Enter ile yazıyı büyüt, aynı diskle yeniden aç ve 2× glifi oku | `/AYARLAR/erisim` içeriği `20\n` |
+| [Sistem izleyici](codex102_izleyici.png) | F4 ile iki çalışan işi listele, aşağı ok, Delete, Esc ile vazgeç, tekrar seçip Enter ile durdur. Öteki iş sürer | Üç ayrı `basN.txt` içinde `evet` var, hiçbir `sonN.txt` oluşmuyor |
+
+Dosya, değiştir ve resim adımlarının sırası ile FAT karşılaştırması Dalga 100
+betiğinden çağrılır. İki terminal aynı 1002 → 994 kaydırma ölçümünü kullanır.
+Pencere koordinatları, pano seçimi, ayarlar ve izleyici girdileri ayrı kalır.
+ARM'de seçim bir mantıksal satırdır. İzleyici gerçek kabuk işlerini durdurur.
+Bir pencerede başlatılmış işin çıktısı, aynı yuvayı sonradan alan pencereye yazılmaz.
+
+On pencere açıkken Ctrl+N ve sırayla Alt+F4 veya fareyle kapatma 100 kez
+yinelendi. Konak boş çerçeve sayacını 256 girişli tabloyla karşılaştırdı.
+Başta ve sonda 256 boş çerçeve vardı. Çerçeve sayacı tek başına yeterli
+değildi. Pencere olayları ayar metinlerini her defasında üretiyor, 100 turda
+öbek ucu 262336 bayt ilerliyordu. Geçici imajda olay başına 1664 baytlık
+bölge büyümesi gözlendi. Ayarlar güncellenince yeniden çizme ve boş yuvayı
+yeniden kullanma sonrasında öbek ucunun farkı sıfır. QMP ile durdurulan
+konukta serbest liste düşülünce 10. ve 100. turda 10793120 canlı bayt vardı.
+
+## C5 · Oturumun kapsadığı farklar
+
+`calistir_kabuk102` her mimaride aynı 82 komutu çalıştırır. Her yanıt önce
+sabit beklentiye, ardından karşı mimariye göre satır satır denetlenir.
+Boş yanıt, sıralama, son satır sonu ve hata kodları da karşılaştırılır.
+İki ve dört CPU'da ayrı ayrı 94 çıktı satırı eşleşti. CPU sayısı QMP ve
+konuğun çevrimiçi işlemci sayacından okunur. İki saat 14 Temmuz 2026'ya
+ayarlanır. Takvim beklentisini konak bağımsız üretir.
+
+| İş | Dalga 102 sonucu | Sınır |
+|---|---|---|
+| `baslat hesap uzun &`, `isler`, `ps` | Yaşayan iş, durma ve sonlanma ayrı ayrı sınanır | x86 `hesap.elf` kullanıcı süreci, ARM `/ev/bin/hesap.ks` işbirlikli betik. ARM'de gösterilen numara iş tablosundadır. |
+| `oldur`, `arka`, `on`, `onplan`, `sonlandir`, `bekle`, `sonuc` | DURDUR, SURDUR ve SONLANDIR, %iş ve PID, 143, olmayan ve toplanmış iş | Eski ARM `calistir` işlerinde % gösterimi ve 130 korunur. `ps -kaynak` ve ELF sinyal işleyicileri eşlenmedi. |
+| `kopyala`, `tasi`, `echo`, `wc`, `cat`, `oku` | Boru, alıntı, dosyadan ilk satır, boş girdi, `<`, `>`, `>>`, `2>`, `2>&1` ve FAT | ARM'de hatlar 64 KiB ile sınırlı. `oku` dosyadan sınandı. Etkileşimli giriş ve bütün araçların hata metinleri açık. |
+| `takma`, `kaynak`, `hata_durdur`, `yerel`, `don`, `disa`, `durum` | Argümanlar, yerel değer, dönüş 7, çağıranın ortamı, desen ve hatalar | `dön`, `dışa`, `eşleş` aynı dağıtıcıda. Bu yazımlar ayrı oturumda sınanmadı. |
+| `ozet`, `base64`, `tarih`, `takvim` | Dosya özetleri, kodlama ve geri açma, aynı hedef reddi, Temmuz ayı görünümü ve geçersiz ay | ARM `saat` PL031 zamanını okur. Eşitleme ve takvim etkinliği alt komutları açık. |
+| `yardim`, `kilavuz`, `klavye`, `duzen`, `temizle` | pwd açıklaması, bilinmeyen konu, kılavuzun tüm konu başlıkları, tr-f ve tr-q seçimi, geçersiz düzen ve temizleme yanıtı | ARM yardım listesi yalnız yerel komutları içerir. Düzen masaüstü başlatıldığında uygulanır. Bu oturumda gerçek tuş eşlemesi ve ekran temizliğinin pikselleri ölçülmedi. |
+
+İki alan normalleştirilir. Program adında yalnız beklenen `.ks` ve `.elf`
+uzantıları çıkarılır. `ps` sonundaki sayısal dilim veya betik adımı sayısı
+önce biçim denetiminden geçer. x86 durma duyurusu istemden sonra gelirse
+de tam metni beklenir. Başka çıktı atılmaz.
+
+Kılavuzun x86 kapısında yalnız masaüstünü bekleyen imaja, ileti deneyi
+için sekiz araç da kurulmuştu. Bu nedenle 11 ek konu çıkıyordu. İlk imajda
+yalnız masaüstü var. İkinci imajda ek araçların yanı sıra `ara`, `son`
+ve `sirala` takma adları da bekleniyor. İki yardım listesinin tamamı,
+imaja verilen dosya adlarından ve kılavuz tablosundan hesaplanıyor.
+
+**Açık kalanlar.** A tablosundaki diğer eksik komutlar için eşitlik
+gösterilmedi. Özellikle aygıt ve sistem tanıları, ağ yönetimi, kurulum ve
+güncelleme, bölümleme ve yedekleme, zamanlama, tuzaklar ve konsol
+ayarları iki mimaride hâlâ farklı. H6/H7 donanım kabulü yapılmadı.
+Dağıtıcıdaki eksik yollar için sahte aygıt yanıtı üretilmedi.
+
+### Ortak kodun satır hesabı
+
+`git diff -U0 89805360` ile yalnız eski uygulamalardaki kaynak satırları
+sayıldı. Görüntü hesabında 8 satır 3 çağrıya, iş satırı biçiminde 4 satır
+1 çağrıya, kopyala ve taşı eşlemesinde 2 satır 1 çağrıya, ARM ortam
+kopyasında 2 satır 1 çağrıya indi. Bu dört yerde 16 satır yerine 6 çağrı
+var, **10 yinelenen uygulama satırı kaldırıldı**. Ortak işlevlerin gövdeleri
+bu hesabın dışında. x86 kabuk dosyasının tüm farkı 347 silinen ve 16
+eklenen satır. Ortak dosyaya taşınan sayı çözümü, işlev kaydı, okuma,
+takma ad, özet, yardım, kılavuz ve takvim gövdeleri ikinci kez tasarruf sayılmadı.
+
+## C6 · Yığın ve istisna ölçümleri
+
+| Deney | ARM64 | x86_64 |
+|---|---|---|
+| EL0, PID 1–4, 8/16/24/32 iç çağrı | 272, 528, 784, 1040 bayt | Bu deney ARM SVC yoluna özgü |
+| Aynı dört kaydın EL1 yığını | Her biri 832 bayt | — |
+| Dalga 101 çekirdek görevi | 848 bayt | 760 bayt |
+| BSP ve her AP, 1000 bariyer turu | 1072 ve 1056 bayt | 1304 ve 504 bayt |
+
+Yığın boyaması yalnız geçici imajda yapılır. QMP işlemciyi durdurduktan
+sonra sayfa tablosundan her sürecin 16 fiziksel sayfası bulunur ve ilk
+değişmiş sekizli aranır. Sayılar bu iş yükünün gözlenen tepe değerleridir.
+Tam masaüstü EL0 yığını ölçülmedi. x86'da IDT 8 için IST1, IDT 2 için
+IST2 zaten tanımlı. TSS adresleri ve ayrıklık, taşmada RSP'nin IST1'de
+olması, kanaryalar, seri panik metni, kırmızı ekran ve HLT sınandı.
+NMI girişi kayıt düzeyinde denetlendi. NMI tetiklenmedi.
+
+## D · Kapılar ve kapsam
+
+- `calistir_arm_masa102`, `calistir_arm_yigin102`, `calistir_kabuk102` kısa kapılardır. Tek komutta ARM derlemesiyle birlikte 99 sn sürdüler. Önceki ölçüm 161 sn. Her biri tek seferde bir konuk açar. Kabuk kapısı iki mimariyi sırayla kullanır.
+- `calistir_arm_sabotaj102` geniş takımdadır. Önce sağlam imajı, sonra 22 değişikliği içeren, yalnız `build/` içinde oluşturulan değiştirilmiş imajları çalıştırır. Her değişiklik ayrı konukta beklenen adımda yakalanmalıdır. Başka bir adımın bozulması, derleme hatası veya konuk ölümü deneyi başarısız kılar. Mesajlar ve denenen kaynak değişiklikleri `tests/qemu/sabotaj102.py` içindedir. Olumlu oturumdaki her alt komuta ayrı sabotaj yapılmadı.
+- Sınıf ve bellek tablosu yalnız kısa takımın kapılarını kabul ediyor. Uzun iki hedef ilgili takımlara doğrudan bağlandı. Harita seçicisi sabotaj kaynağını iki kısa davranış kapısına yönlendiriyor.
+- Donanım adreslerini okumak için ARM çekirdeği mevcut x86 gömülü yardım ve kılavuz verilerinin adreslerini kendi mimarisinin asm bloğunda alıyor. Ortak metin okuma gövdeleri x86 kaynak dosyasından taşındı. Sürücüdeki ölçek hesabı saf KEMGU. Yeni ISR, doğrusal kaynak veya yetki eklenmedi.
+- Yeni bir derleyici veya ayırıcı kusuru saptanmadı. C102 kaydı yok. B2'deki eksik hizmet çekirdeğe ait.
+
+## Ek deneyler
+
+| Konak gözlemi | ARM64 KVM 1024×768 | x86_64 TCG 1280×800 |
+|---|---:|---:|
+| Başlat komutundan ilk terminal hücresine | 15,67 ms | 2301,12 ms |
+| PgUp gönderiminden 994. satırın görünmesine | 7,43 ms | 53,71 ms |
+
+Son koşumdaki tek örneklerdir. Bir önceki koşumda açılış 57,51 ve
+2292,44 ms, kaydırma 28,46 ve 42,91 ms sürdü. ARM seri giriş, x86 PS/2 kullanır. Girdi süresi, QMP
+ve yüklü konak ölçüme dahildir. Bu değerler işlemci hızını karşılaştırmaz.
+
+`masa102_8s` tek VM'de başlangıçtaki 100 turdan sonra 10 saniye aralıkla
+aynı klavye ve fare işlemlerini sekiz saate tamamlar. Yalnız 18 saniyelik
+kısa denemesi çalıştırıldı. Kurulu QEMU 8.2.2, `-machine help` çıktısında
+en fazla `raspi3b` sunuyor. `raspi4b` masaüstü açılışı doğrulanamadı.
+
+
+## 1.0 sonrası
+
+H6 ve H7 dışında yeni bir özellik uygulanmadı. EL0 hizmetleri ve yukarıdaki
+eksik kabuk yolları bu dalganın açık işleridir.
