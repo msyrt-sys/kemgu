@@ -1,0 +1,2 @@
+kullan sayac;
+genel işlev sag_say() -> tam32 { ver sayac::say(); }

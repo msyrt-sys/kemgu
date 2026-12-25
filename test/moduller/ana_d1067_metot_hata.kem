@@ -1,0 +1,4 @@
+// [D-1067] G116: `bir` ve `iki` aynı tipe aynı metodu yazıyor; ikisi de tek başına doğru. Eskiden denetimden geçip clang'da düşüyordu.
+kullan d1067::bir::{bir_al};
+kullan d1067::iki::{iki_al};
+işlev main() -> tam32 { ver bir_al() + iki_al(); }

@@ -79,7 +79,7 @@ static void kdl_dizi_buyut(KdlBolge *rho, KdlDizi *d, int32_t yeni_kap, size_t e
         d->kapasite = yeni_kap;
         return;
     }
-    void *yeni = kdl_bolge_ayir(hb, (uint64_t)yeni_kap * (uint64_t)eb);
+    void *yeni = kdl_bolge_ayir_dene(hb, (uint64_t)yeni_kap * (uint64_t)eb);
     if (!yeni)
         kdl_panik("dizi buyutulemedi (tahsis basarisiz)");
     if (d->veri && d->boyut > 0)
@@ -248,7 +248,7 @@ void kdl_dizi_kapasite_ayarla(KdlBolge *rho, KdlDizi *d, int32_t yeni_kapasite) 
     if (!d || yeni_kapasite <= d->kapasite) return;
     int32_t eb = d->eleman_byte > 0 ? d->eleman_byte : 4;
     KdlBolge *hb = kdl_dizi_buyume_bolgesi(rho, d);   /* [D-770] [D-838] */
-    void *yeni = kdl_bolge_ayir(hb, (uint64_t)yeni_kapasite * (uint64_t)eb);
+    void *yeni = kdl_bolge_ayir_dene(hb, (uint64_t)yeni_kapasite * (uint64_t)eb);
     if (!yeni) return;
     if (d->veri && d->boyut > 0)
         memcpy(yeni, d->veri, (size_t)d->boyut * (size_t)eb);
@@ -275,7 +275,7 @@ KdlDizi *kdl_metin_baytlari_r(KdlBolge *rho, const char *s) {
     while (s[n] != '\0' && n < INT32_MAX - 1) n++;
     if (n == 0) return d;
     kdl_dizi_kapasite_ayarla(b, d, n);
-    if (d->kapasite < n) return d;   /* tahsis başarısız: boş dizi */
+    if (d->kapasite < n) kdl_panik("bellek bitti");   /* [D-1071] eskiden sessizce boş dizi */
     memcpy(d->veri, s, (size_t)n);
     d->boyut = n;
     return d;

@@ -266,7 +266,7 @@ KdlBolge *kdl_bolge_olustur(void) {
     return b;
 }
 
-void *kdl_bolge_ayir(KdlBolge *b, uint64_t n) {
+void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n) {
     if (!b) return NULL;
     if (n == 0) n = 1;                       /* 0-bayt → 1 (benzersiz, geçerli ptr) */
     uint64_t hn = hiza_yukari(n);
@@ -305,6 +305,25 @@ void *kdl_bolge_ayir(KdlBolge *b, uint64_t n) {
     uint64_t pad   = (uint64_t)(ahiz - base);             /* <= 15 < kap - hn */
     yeni->kullanilan = pad + hn;
     return (void *)ahiz;
+}
+
+/* [D-1071] Bu dosya tek başına da bağlanır (birim testleri) → konakta kdl_panik'e bağımlı değildir. */
+#if __STDC_HOSTED__ && !defined(KEMGU_BARE_METAL)
+#include <stdio.h>
+static void bellek_bitti(void) {
+    fputs("PANIK: bellek bitti\n", stderr);
+    fflush(stderr);
+    abort();
+}
+#else
+extern void kdl_panik(const char *);
+static void bellek_bitti(void) { kdl_panik("bellek bitti"); }
+#endif
+
+void *kdl_bolge_ayir(KdlBolge *b, uint64_t n) {
+    void *p = kdl_bolge_ayir_dene(b, n);
+    if (!p) bellek_bitti();
+    return p;
 }
 
 void kdl_bolge_serbest(KdlBolge *b) {

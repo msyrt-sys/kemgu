@@ -1,0 +1,5 @@
+// [D-1069] Özellik ve uygulaması iki yoldan tek (`T: Olcu` sınırı iki yanda da sağlanır). Çıkış 213.
+kullan d1069::tur::{Kutu, Olcu, olcum};
+kullan d1069::komsu::{komsu_kutu, komsu_olcum};
+işlev boy<T: Olcu>(x: T) -> tam32 { ver x.olc(); }
+işlev main() -> tam32 { ver boy(komsu_kutu(4)) + komsu_olcum(Kutu { n: 5 }) + olcum(Kutu { n: 2 }) - 100; }

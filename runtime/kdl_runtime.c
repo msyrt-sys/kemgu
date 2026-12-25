@@ -1519,7 +1519,7 @@ typedef struct {
 
 void *kdl_kilit_olustur(void) {
     KdlKilit *k = (KdlKilit *)calloc(1, sizeof(KdlKilit));
-    if (!k) return NULL;
+    if (!k) kdl_panik("bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
 #ifdef KDL_THREAD_WIN
     InitializeCriticalSection(&k->cs);
     k->aktif = 1;
@@ -1593,7 +1593,7 @@ typedef struct {
 
 void *kdl_semafor_olustur(int32_t baslangic) {
     KdlSemafor *s = (KdlSemafor *)calloc(1, sizeof(KdlSemafor));
-    if (!s) return NULL;
+    if (!s) kdl_panik("bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
     s->sayac = (baslangic < 0) ? 0 : (int)baslangic;
 #ifdef KDL_THREAD_WIN
     InitializeCriticalSection(&s->cs);
@@ -1682,7 +1682,7 @@ typedef struct {
 
 void *kdl_bariyer_olustur(int32_t hedef) {
     KdlBariyer *b = (KdlBariyer *)calloc(1, sizeof(KdlBariyer));
-    if (!b) return NULL;
+    if (!b) kdl_panik("bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
     b->hedef = (hedef < 1) ? 1 : (int)hedef;
 #ifdef KDL_THREAD_WIN
     InitializeCriticalSection(&b->cs);
@@ -1840,9 +1840,10 @@ static void kdl_kilit_yok_et(KdlKanal *k) {
 
 KdlKanal *kdl_kanal_olustur(int32_t kapasite) {
     KdlKanal *k = (KdlKanal *)malloc(sizeof(KdlKanal));
-    if (!k) return NULL;
+    if (!k) kdl_panik("bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
     int32_t kap = kapasite > 0 ? kapasite : 16;
     k->veri = (int64_t *)malloc((size_t)kap * sizeof(int64_t));
+    if (!k->veri) kdl_panik("bellek bitti");
     k->kapasite = kap;
     k->boyut = 0;
     k->bas = 0;

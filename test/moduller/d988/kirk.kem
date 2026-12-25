@@ -1,3 +1,3 @@
-// [D-988] İçerik eşit: iki dosya aynı modül sayılır.
+// [D-988] İçerik eşit: T046 yok; iki dosya iki ayrı modüldür (D-1069).
 kullan d988_es;
 genel işlev kirk() -> tam32 { ver d988_es::on() * 4; }

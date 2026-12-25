@@ -1,0 +1,10 @@
+// [D-1069] `genel kullan` ile yeniden yayımlanan ad asıl dosyanındır: seçili, yıldızlı ve doğrudan alım tek sayaç, tek tip. Çıkış 59.
+kullan d1069::yayim::{art, Kutu, kutu};
+kullan d1069::say;
+kullan d1069::tur;
+kullan d1069::komsu::{komsu_ac};
+işlev main() -> tam32 {
+    art(); say::art();
+    değişken k: Kutu = tur::kutu(18);
+    ver art() + komsu_ac(k) + tur::adet() + tur::ac(kutu(1)) - 0;
+}

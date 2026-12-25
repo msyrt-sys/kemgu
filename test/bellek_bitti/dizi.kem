@@ -1,0 +1,17 @@
+// Küçük diziler birikir: her dizinin başlığı ayrı ayrılır. Başlık ayrılamazsa dizi sessizce boş kalmamalı (3).
+işlev bir_dizi(n: tam32) -> Dizi<tam64> {
+    değişken a: Dizi<tam64> = [];
+    dizi_ekle(a, n olarak tam64);
+    ver a;
+}
+işlev main() -> tam32 {
+    değişken t: Dizi<Dizi<tam64> > = [];
+    değişken i: tam32 = 0;
+    iken i < 6000000 {
+        değişken x: Dizi<tam64> = bir_dizi(i);
+        eğer dizi_boyut(x) != 1 { ver 3; }
+        dizi_ekle(t, x);
+        i = i + 1;
+    }
+    ver 0;
+}

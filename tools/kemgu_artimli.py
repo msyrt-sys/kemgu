@@ -39,11 +39,14 @@ def kos(komut, cwd=None):
     return r.returncode, r.stdout, r.stderr
 
 
-def bagimliliklar(kemgu, dosya, arayuz_dizini=None):
-    """`--bagimliliklar` → [(yol, dosya, kip)]; kip `kaynak` | `arayuz`."""
+def bagimliliklar(kemgu, dosya, arayuz_dizini=None, modul=None):
+    """`--bagimliliklar` → [(yol, dosya, kip)]; kip `kaynak` | `arayuz`. `modul`: `dosya`nın kendi modül yolu
+    (komşularını ana programdaki adlarıyla listeler, [D-1069])."""
     komut = [kemgu, "--bagimliliklar"]
     if arayuz_dizini:
         komut += ["--arayuz-dizini", arayuz_dizini]
+    if modul:
+        komut += ["--birim-modul", modul]
     komut.append(dosya)
     rc, out, err = kos(komut)
     if rc != 0:
@@ -114,7 +117,7 @@ def main():
     for yol, dosya in birimler:
         ad = yol if yol else "__giris__"
         temel = os.path.join(ob, "birim", ad.replace("::", "/"))
-        okunan = bagimliliklar(a.kemgu, dosya, ay)
+        okunan = bagimliliklar(a.kemgu, dosya, ay, yol)
         parcalar = [derleyici_karmasi, dosya_karmasi(dosya), yol or "-"]
         if a.tahliye_yok:
             parcalar.append("--tahliye-yok")

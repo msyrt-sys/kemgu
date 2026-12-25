@@ -1,0 +1,3 @@
+// D-1069: aynı modülü depo kökünden yazılan yolla alır.
+kullan test::ornekler::d1069_kok_say;
+genel işlev iki_artir() -> tam32 { d1069_kok_say::artir(); ver d1069_kok_say::artir(); }

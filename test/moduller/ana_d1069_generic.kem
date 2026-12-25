@@ -1,0 +1,9 @@
+// [D-1069] Generic yapı, işlev ve metot örneği iki yoldan tek. Çıkış 47.
+kullan d1069::tur::{Cift, cift};
+kullan d1069::komsu;
+işlev main() -> tam32 {
+    değişken c: Cift<tam64> = komsu::komsu_cift(8589934592);
+    değişken d: Cift<tam64> = cift::<tam64>(5, 46);
+    eğer c.ikinci() != 8589934593 { ver 90; }
+    ver (komsu::komsu_ikinci(d) olarak tam32) + (komsu::komsu_ikinci(c) - 8589934592) olarak tam32;
+}

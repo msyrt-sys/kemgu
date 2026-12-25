@@ -1,0 +1,9 @@
+kullan tur::{Kutu, Renk, Cift, kutu, ac, cift, olcum};
+kullan tur;
+genel işlev komsu_kutu(n: tam32) -> Kutu { ver kutu(n + 1); }
+genel işlev komsu_ac(k: Kutu) -> tam32 { ver ac(k) + k.iki_kat(); }
+genel işlev komsu_renk(t: tam32) -> Renk { ver Renk::Tonlu(t); }
+genel işlev komsu_ton(r: Renk) -> tam32 { eşleş r { Renk::Sade => { ver 7; } Renk::Tonlu(t) => { ver t + 1; } } }
+genel işlev komsu_cift(a: tam64) -> Cift<tam64> { ver cift(a, a + 1); }
+genel işlev komsu_ikinci(c: Cift<tam64>) -> tam64 { ver c.ikinci(); }
+genel işlev komsu_olcum(k: Kutu) -> tam32 { ver olcum(k) + tur::adet(); }
