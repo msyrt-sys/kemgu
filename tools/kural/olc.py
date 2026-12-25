@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from isaretle import kur
-from yuzey import esitlik, yuzey
+from yuzey import Deney, donmus, esitlik, yuzey
 
 TABLO = Path("tests/kural/noktalar.tsv")
 IZ = re.compile(rb'K95=(\d+)\r?\n')
@@ -55,7 +55,7 @@ def tara(der, noktalar, deneyler, isci):
             raise ValueError(f"Bilinmeyen iz {iz - noktalar.keys()}")
         # IR yolunda da tip kapısı çalışır; çift sayma.
         iz = {n for n in iz if (noktalar[n].tur == "çalışma") == (d.kip == "--llvm")}
-        if not iz:
+        if not iz and d.kip == "--llvm":
             return None, iz
         return karar(d, (rc, cikti, IZ.sub(b"", hata))), iz
 
@@ -89,3 +89,77 @@ def rapor(noktalar, durum):
                                             len(sonuclar), ilk, tur])))
     print(dict(Counter(x.split("\t")[-1] for x in satirlar[1:])), flush=True)
     return "\n".join(satirlar) + "\n"
+
+
+def dogrula(beklenen, gelen):
+    if beklenen != gelen:
+        fark = set(beklenen.splitlines()) ^ set(gelen.splitlines())
+        raise ValueError(f"Tablo farkı ({len(fark)} farklı satır)\n" + "\n".join(sorted(fark)[:20]))
+
+
+def kanit(temel, durum, denemeler, ciftler):
+    # Eşit iki boş küme veya eksik bir kapı yeşil olmasın.
+    for yol, bek, n in ciftler:
+        d = Deney(yol.as_posix(), yol)
+        g = temel[d]
+        if bek != "OK" and (g != (tuple(bek.encode().split(b"\t")),)
+                            or durum[n].get(d) != "yakalandı"):
+            raise ValueError(f"Tekil ret tanığı geçersiz {yol} {n}")
+        if bek == "OK" and g:
+            raise ValueError(f"Kabul ikizi reddedildi {yol}")
+    gerekce = Path("tests/kural/izsiz.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    izsiz = {n for n, sonuc in durum.items() if not sonuc}
+    if {int(s.split("\t")[0]) for s in gerekce if s.partition("\t")[2].strip()} != izsiz:
+        raise ValueError("İzsiz nokta gerekçeleri değişti")
+    for n in izsiz:
+        sekiller = {d.yol.read_bytes() for k, d in denemeler if k == n and d in temel}
+        if len(sekiller) < 3:
+            raise ValueError(f"{n} için üç ayrı deneme gerekli")
+    print(f"İzsiz {len(izsiz)} noktanın her biri için en az üç biçim doğrulandı.")
+
+
+def main():
+    import argparse
+    import shutil
+    import sys
+    from denemeler import denemeler
+    sys.path.insert(0, "tests/kural")
+    import boz
+    import kural_yapi
+    import korpus
+
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--is", dest="isci", type=int, choices=range(1, 9), default=4)
+    ap.add_argument("--rapor", type=Path, help="Ölçümü build altına da yaz")
+    a = ap.parse_args()
+    if a.rapor and not a.rapor.resolve().is_relative_to(Path("build").resolve()):
+        ap.error("Rapor build altında olmalı")
+    bas = monotonic()
+    asli = shutil.which("build/codegen")
+    if not asli:
+        raise ValueError("build/codegen bulunamadı")
+    with TemporaryDirectory(dir="build", prefix="kural95-") as tmp:
+        td = Path(tmp)
+        der, noktalar = kur(td, asli)
+        ciftler = list(korpus.beklentiler())
+        uc = list(denemeler(td))
+        deneyler = list(yuzey(td)) + list(donmus(td))
+        deneyler.extend(Deney(y.as_posix(), y) for y, _, _ in ciftler)
+        deneyler.extend(d for _, d in uc)
+        if len(set(deneyler)) != len(deneyler):
+            raise ValueError("Aynı deney iki kez sayılmış")
+        deneyler = esitlik(asli, der, deneyler, a.isci)
+        temel, durum = tara(der, noktalar, deneyler, a.isci)
+        tablo = rapor(noktalar, durum)
+        if a.rapor:
+            a.rapor.write_text(tablo, encoding="utf-8")
+        dogrula(TABLO.read_text(encoding="utf-8"), tablo)
+        kanit(temel, durum, uc, ciftler)
+        kural_yapi.kararlilik(noktalar)
+        kural_yapi.ir_denetle(der, noktalar, durum)
+        boz.sına(td, der, noktalar, durum, tablo, dogrula)
+    print(f"Kural sabotajı geçti. {monotonic() - bas:.1f} saniye, {a.isci} iş.")
+
+
+if __name__ == "__main__":
+    main()

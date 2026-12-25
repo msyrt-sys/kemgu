@@ -20,3 +20,8 @@
 - 05.38 · 80 ayrı nokta için 80 tek tanılı ret ve 80 kabul ikizi. Modül yolunu ayıran üç destek kaynağıyla 163 hüküm. İlk satır ret kodu, satırı, sütunu ve noktayı veya kabulü belirtiyor. Ret dosyalarının her birinde yalnız ilgili nokta kapatıldığında OK alındı.
 - 66 ek deneme önceki iz boşluklarını sınadı. 16 nokta hâlâ izsiz. Her birine üç ayrı biçim ve gerekçe kaydedildi. 71 gizli, 28 farklı çıktı ama aynı karar, 18 aynı çıktı. Bu 117 nokta erişilebilir fakat tek başına kararı değiştiren ikiz bulunamadı. Tam kapanma iddiası yok.
 - Korpus kapısı ve aynı tabanla altı hedefli seçili koşum geçti. Dil tanımı ayrıca kural korpusunu okuyor. Kitap kapısında 96 koşum ve 28 ret, QEMU belge15 kapısında 178 komut geçti.
+
+## D · Kapılar
+
+- 05.41 · Dört işte 131,2 saniye. 21.178 tanı veya bağımlılık çağrısında ve 1.597 LLVM çıktısında sıfır sabotaj eşitliği geçti. 585 noktadan iz, 133.745 tekil deneme, 468 yakalama. Tabloyu eksilten ve tarayıcıda bir izi saklayan iki ayrı değişiklik de doğru nedenle reddedildi.
+- Ek yapısal doğrulama 12 korumada 24 nesne derlemesini ve satır kaymasında kimlik kararlılığını geçti. Kayıt kapısı geçti. Seçili koşumda üretilen yüzey haritası bayat. Paralel çalışma kuralıyla harita yenilemesi ve tekrar kapanışa bırakıldı.
