@@ -1,0 +1,59 @@
+// [D-????] G98: dönüş-saf kuralı `ic::f(..)` ve `x.f(..)` çağrılarında. Her satırın beklenen bölgesi donus_saf_modul.beklenen'de:
+// hapsedilmiş sonuç `yerel`/`tur`, kaçan sonuç ve alıcısının içine yazan metot `caller` (yerel olsaydı dönüşte serbest = UAF).
+// ASan altında iki kipte (`--tahliye` ve bayraksız) 42 döner.
+küresel değişken k_sayac: tam64 = 0;
+yapı S { d: Dizi<tam64>; }
+yapı U { n: tam32; d: Dizi<tam64>; dd: Dizi<Dizi<tam64>>; }
+modül ic {
+  genel işlev saf_yap(n: tam32) -> Dizi<tam64> { değişken d: Dizi<tam64> = dizi_olustur(n); dizi_ekle(d, n olarak tam64); ver d; }
+  genel işlev saf_gecir(d: Dizi<tam64>) -> Dizi<tam64> { ver d; }
+}
+modül ot {   // aynı yalın ad, iki modül
+  genel işlev saf_yap(n: tam32) -> Dizi<tam64> { ver ic::saf_yap(n + 1); }
+  genel işlev saf_say(n: tam32) -> tam64 { değişken d = saf_yap(n); ver d[0]; }
+}
+işlev yrd(n: tam32) -> tam64 { ver n olarak tam64; }
+modül q {   // `yrd` modülün kendisininki: küresele yazar
+  işlev yrd(n: tam32) -> tam64 { güvensiz { k_sayac = k_sayac + 1; } ver n olarak tam64; }
+  genel işlev kirli_cag(n: tam32) -> tam64 { değişken d: Dizi<tam64> = [1]; ver yrd(n) + d[0]; }
+}
+uygula U {
+  işlev saf_dilim(&kendin, k: tam32) -> Dizi<tam64> { değişken r: Dizi<tam64> = dizi_olustur(k); değişken i: tam32 = kendin.n; iken i > 0 { i = i - 1; dizi_ekle(r, kendin.d[0]); } ver r; }
+  işlev saf_top(&kendin) -> tam64 { değişken r: Dizi<tam64> = [1, 2]; ver r[0] + r[1] + kendin.d[0]; }
+  işlev kirli_koy(&değişken kendin, k: tam32) -> tam32 { değişken r: Dizi<tam64> = dizi_olustur(k); dizi_ekle(r, 9); kendin.d = r; ver k; }
+  işlev kirli_goz(&kendin, x: tam64) -> tam32 { değişken r: Dizi<tam64> = [x]; değişken h = (kendin.dd); değişken g: Dizi<Dizi<tam64>> = h; dizi_yaz(g, 0, r); ver 0; }
+  işlev kirli_takma(&kendin, x: tam64) -> tam32 { değişken r: Dizi<tam64> = [x]; değişken h = kendin.dd; dizi_yaz(h, 1, r); ver 0; }
+  işlev kirli_kap(&kendin, x: tam64) -> tam32 { değişken r: Dizi<tam64> = [x]; değişken k: Dizi<Dizi<Dizi<tam64>>> = [kendin.dd]; için y: k { dizi_yaz(y, 2, r); } ver 0; }
+}
+işlev don(n: tam32) -> Dizi<tam64> { değişken a: Dizi<tam64> = [1]; değişken d: Dizi<tam64> = ic::saf_yap(n); d[0] = d[0] + a[0]; ver d; }
+işlev don_takma(n: tam32) -> Dizi<tam64> { değişken a: Dizi<tam64> = [1]; değişken d: Dizi<tam64> = ot::saf_yap(n); değişken e = d; ver e; }
+işlev don_metot(u: &U) -> Dizi<tam64> { değişken a: Dizi<tam64> = [1]; değişken d: Dizi<tam64> = u.saf_dilim(4); ver d; }
+işlev don_gecen(n: tam32) -> Dizi<tam64> { değişken d: Dizi<tam64> = ic::saf_yap(n); değişken e: Dizi<tam64> = ic::saf_gecir(d); ver e; }
+işlev ekle(h: Dizi<Dizi<tam64>>, n: tam32) { değişken a: Dizi<tam64> = [1]; değişken d: Dizi<tam64> = ic::saf_yap(n); dizi_ekle(h, d); }
+işlev alana(s: &değişken S, n: tam32) { değişken a: Dizi<tam64> = [1]; değişken d: Dizi<tam64> = ic::saf_yap(n); s.d = d; }
+işlev yapiya(n: tam32) -> S { değişken a: Dizi<tam64> = [1]; değişken d: Dizi<tam64> = ot::saf_yap(n); ver S { d: d }; }
+işlev secime(n: tam32) -> seçimlik<Dizi<tam64>> { değişken a: Dizi<tam64> = [1]; değişken d: Dizi<tam64> = ic::saf_yap(n); ver değer(d); }
+işlev turdan(n: tam32) -> tam64 { değişken d: Dizi<tam64> = [0]; değişken i: tam32 = 0; iken i < 3 { değişken e: Dizi<tam64> = ic::saf_yap(n + i); d = e; i = i + 1; } ver d[0]; }
+işlev yazan(u: &değişken U) -> tam32 { değişken a: Dizi<tam32> = [0]; ver u.kirli_koy(6) + u.kirli_goz(3) + u.kirli_takma(4) + u.kirli_kap(5) + a[0]; }
+işlev hapis(u: &U) -> tam64 {
+  değişken a: Dizi<tam64> = ic::saf_yap(3); değişken b = ot::saf_yap(3); değişken c = u.saf_dilim(2); değişken t: tam64 = 0; değişken i: tam32 = 0;
+  iken i < 4 { değişken e: Dizi<tam64> = ic::saf_yap(i); değişken f = u.saf_dilim(i); t = t + e[0] + f[0] + ot::saf_say(i) + u.saf_top(); i = i + 1; }
+  ver t + a[0] + b[0] + c[0]; }
+işlev cagiran(n: tam32) -> tam64 { değişken a: Dizi<tam64> = [1]; ver q::kirli_cag(n) + yrd(n) + a[0]; }
+işlev cop() { değişken i: tam32 = 0; iken i < 20 { değişken z: Dizi<tam64> = [0 - 1, 0 - 1, 0 - 1, 0 - 1]; i = i + 1; } }
+işlev main() -> tam32 {
+  değişken u = U { n: 2, d: [7], dd: [[0], [0], [0]] };
+  değişken a = don(3); değişken b = don_takma(3); değişken c = don_metot(&u); değişken g = don_gecen(12);
+  değişken h: Dizi<Dizi<tam64>> = []; ekle(h, 5); ekle(h, 6);
+  değişken s = S { d: [0] }; alana(&değişken s, 9); değişken s2 = yapiya(9);
+  cop();
+  eğer (a[0] != 4) veya (b[0] != 4) veya (c[0] != 7) veya (g[0] != 12) { ver 1; }
+  eğer (h[0][0] != 5) veya (h[1][0] != 6) veya (s.d[0] != 9) veya (s2.d[0] != 10) { ver 2; }
+  eşleş secime(13) { değer(x) => { cop(); eğer x[0] != 13 { ver 3; } } hiç => { ver 3; } }
+  eğer turdan(20) != 22 { ver 4; }
+  eğer hapis(&u) != 98 { ver 5; }                             // 4 tur: e 6 + f 28 + say 10 + top 40 = 84; +3+4+7
+  eğer cagiran(5) != 12 { ver 6; }
+  eğer yazan(&değişken u) != 6 { ver 7; }
+  cop();
+  eğer (u.d[0] != 9) veya (u.dd[0][0] != 3) veya (u.dd[1][0] != 4) veya (u.dd[2][0] != 5) { ver 8; }
+  ver 42; }
