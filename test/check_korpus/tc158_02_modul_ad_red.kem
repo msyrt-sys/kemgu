@@ -1,0 +1,43 @@
+// [D-1062] Başka dosyanın çeşidi, işlevi ve yapısı değer konumunda: yük tipi, görev paylaşımı, ad değer değildir. Tek dosyada verilen her tanı
+// modülden (seçili, `m::ad`; kaynak ve arayüz) de aynı satırda verilir: ölçen tools/derleme/modul_cifti.py bu dosyayı kendisi böler.
+işlev c1(s: sabitsüre<tam32>) -> mantıksal { ver es(S::V(s)); }
+işlev c2(s: sabitsüre<tam32>) -> mantıksal { değişken q = S::V(s); ver es(q); }
+işlev c3(m: tam64) -> tam32 { değişken s = S::V(&m); eşleş s { S::V(x) => { eğer *x == m { ver 42; } } S::Y => { } } ver 1; }
+işlev c4() -> tam32 { değişken s = S::V("a"); eşleş s { S::V(x) => { ver x; } S::Y => { } } ver 1; }
+işlev c5() -> S<metin> { ver S::V(5); }
+işlev c6() -> S<metin> { değişken x = S::V(5); ver x; }
+işlev c7() { değişken e = E::A(5); değişken f: N = E::B; }
+işlev d1() { eşleş görev_başlat(a) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev d2() { eşleş görev_başlat(|| a()) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev g1() { değişken h = birx; h = birx; }
+işlev g2() { tk(); }
+işlev g3(y: yetki<MMIO>, z: yetki<Soket>) { mmio_yaz32(y, yaz, 1); }
+işlev g4(z: yetki<Soket>) { soket_baglan(z, "a", yaz); }
+işlev g5() { yetki_olustur(1, yaz); }
+işlev n1() -> tam32 { ver N.x; }
+işlev n2() -> tam32 { ver N(1); }
+işlev n3() -> tam32 { değişken q = N; ver 1; }
+işlev n4() -> tam32 { ver birx.x; }
+işlev n5() -> tam32 { ver birx[0]; }
+işlev n6() -> tam32 { eğer birx == 1 { ver 1; } ver birx + 1; }
+işlev n7() { birx = 5; için i: birx { } }
+işlev n8() -> metin { ver birx(); }
+işlev n9() -> işlev(tam32) -> tam32 { ver birx; }
+işlev p1() { değişken f: işlev(metin) -> tam32 = birx; }
+işlev p2(d: Dizi<S<tam32>>) { dizi_ekle(d, S::V("a")); }
+işlev p3() { değişken d = [S::V(1), S::V("a")]; }
+işlev p4() -> seçimlik<S<tam32>> { ver değer(S::V("a")); }
+işlev p5(d: Dizi<E>) { dizi_ekle(d, S::V("a")); eğer E::B == 5 { } }
+işlev p6() { değişken x = S::Y; }
+işlev p7() { değişken x = DD { a: "s" }; x.a = "t"; değişken y: DD = N { x: 1 }; }
+işlev p8() { es(E::B); es(DD { a: 1 }); }
+işlev main() -> tam32 { ver 0; }
+çeşit S<T> { V(T), Y }
+çeşit E { A(metin), B }
+yapı N { x: tam32; }
+yapı DD { a: tam64; }
+işlev es<T>(q: S<T>) -> mantıksal { eşleş q { S::V(a) => { ver a == a; } _ => { ver doğru; } } }
+işlev a() -> N { ver N { x: 1 }; }
+işlev birx() -> tam32 { ver 1; }
+işlev tk() -> tekkez<tam32> { ver tekkez_olustur(5); }
+işlev yaz() -> tam32 { ver 1; }

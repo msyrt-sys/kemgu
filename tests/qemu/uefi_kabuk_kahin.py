@@ -1,9 +1,10 @@
 """UEFI kabuğu: USB tuşları, tam seri, bağımsız PSF ve salt-okunur disk kâhini."""
-from bekle import bekle, gozle, konuk_sayaci, tam_seri, tik_bekle
+from bekle import bekle, gozle, konuk_sayaci, tam_seri
 from protokol_suresi import BOSTA_GOZLEM
 import hashlib,re,struct,subprocess,time,os
 from fat_yazici import MERHABA,NOT,KAYDIR
 from psf_kahin import screendump,kabuk_goruntu,karsilastir
+from tus import Vurucu,tani
 
 def keys(c):
     special={'/':('7',True),'.':('slash',False),':':('slash',True),' ':('spc',False),'\n':('ret',False),'ğ':('bracket_left',False),'ç':('dot',False),'ş':('semicolon',False),'İ':('apostrophe',True),'i':('apostrophe',False),'ı':('i',False)}
@@ -16,7 +17,12 @@ def denetle(command,response,f,w,serial,p,n,ram,disk,mode='nvme',esp=False):
     expected=b'KEMGU-OS kabuk v0\nDISK '+{'nvme':b'NVMe','ahci':b'AHCI','usb':b'USB'}[mode]+b'\nKABUK_HAZIR\n'
     def actual():return serial.read_bytes()[start:]
     def await_output():
-        tam_seri('UEFI kabuk',actual,expected,p,deadline-time.monotonic(),seri=serial)
+        try:tam_seri('UEFI kabuk',actual,expected,p,deadline-time.monotonic(),seri=serial)
+        except AssertionError as hata:
+            raise tani(hata,f,w/'hata.ppm',response,vurucu) from hata
+    # USB'de tüketilen HID raporunu, PS/2'de kesmenin halkaya aldığı baytı say.
+    ps2=os.environ.get('UEFI_PS2_IRQ')=='1'
+    vurucu=Vurucu(command,konuk_sayaci(w,command,'ps2_irq1_sayi' if ps2 else 'kl_rapor_sayisi'),p)
     await_output()
     if n==1:
         def sessiz():
@@ -32,16 +38,6 @@ def denetle(command,response,f,w,serial,p,n,ram,disk,mode='nvme',esp=False):
     for text in commands:
         for c in text+'\n':assert keys(c)[0] in allowed
     assert {'shift','backspace'}<=allowed
-    # USB tuşunu konuk gerçekten tüketmeden bırakma. PS/2 yolunda HID yok.
-    ps2=os.environ.get('UEFI_PS2_IRQ')=='1'
-    say=konuk_sayaci(w,command,"kap_lapic_tik" if ps2 else "kl_rapor_sayisi")
-    def key(k,down):
-        once=say()
-        command('input-send-event',{'events':[{'type':'key','data':{'down':down,'key':{'type':'qcode','data':k}}}]})
-        if ps2:
-            tik_bekle(say,surec=p)
-        else:
-            bekle(f'HID raporu {k} {down}',say,lambda n:n>once,sure=5,aralik=.002,surec=p)
     gw,gh,px=screendump(f,w/'kabuk.ppm',response)
     akis=expected.decode()
     def ekran(girdi=''):
@@ -49,19 +45,19 @@ def denetle(command,response,f,w,serial,p,n,ram,disk,mode='nvme',esp=False):
         def fark():
             width,height,px=screendump(f,w/'kabuk.ppm',response);assert (width,height)==(gw,gh)
             return karsilastir(px,exp,gw)
-        bekle(f'UEFI ekranı {girdi!r}',fark,lambda v:v[0]==0,sure=5,surec=p)
+        try:bekle(f'UEFI ekranı {girdi!r}',fark,lambda v:v[0]==0,sure=5,surec=p)
+        except AssertionError as hata:
+            raise tani(hata,f,w/'hata.ppm',response,vurucu) from hata
     ekran()
     for text,out in zip(commands,outputs):
         for c in text:
             k,shift=keys(c)
-            if shift:key('shift',True)
-            key(k,True);key(k,False)
-            if shift:key('shift',False)
+            vurucu.vur(k,*(['shift'] if shift else []))
         ekran(text)
-        key('x',True);key('x',False);ekran(text+'x')
-        key('backspace',True);key('backspace',False);ekran(text)
+        vurucu.vur('x');ekran(text+'x')
+        vurucu.vur('backspace');ekran(text)
         assert actual()==expected
-        key('ret',True);key('ret',False)
+        vurucu.vur('ret')
         expected+=out+b'KABUK_HAZIR\n';await_output()
         akis+='> '+text+'\n'+(out+b'KABUK_HAZIR\n').decode();ekran()
     if os.environ.get('UEFI_PS2_IRQ')=='1' or os.environ.get('UEFI_PS2_KARMA')=='1':

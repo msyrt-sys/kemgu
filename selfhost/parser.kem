@@ -31,6 +31,7 @@ yapı Ayr {
     a_cs: Dizi<tam32>;    // çocuk sayısı
     cocuk: Dizi<tam32>;   // düz çocuk indeks listesi
     hata_say: tam32;     // parser hata sayısı
+    bild_sut: tam32;     // [D-1063] içinde bulunulan işlevin sütunu (0 = yok); codegen.kem ikizi
     yapi_izni: tam32;    // 1=Tip{..} yapı-oluştur izinli; 0=koşul bağlamı (blok başı)
     sk_pending: tam32;   // >> (SAGA_KAYDIR) yarı-tüketildi (generic kapanış böl)
     // [D-711 turbofish] `f::<T1,T2>(..)` yan-kanalı: CAGRI düğümü → AÇIK tip
@@ -88,6 +89,11 @@ işlev bayt(s: metin, i: tam32) -> tam32 {
 işlev rakam_mi(b: tam32) -> mantıksal { ver b >= 48 ve b <= 57; }
 işlev harf_mi(b: tam32) -> mantıksal {
     ver (b >= 97 ve b <= 122) veya (b >= 65 ve b <= 90);
+}
+// [D-1063] C98-005: LF, CRLF'nin LF'si ya da yalnız CR. Yalnız CR'li dosyada her tanı 1. satırda çıkıyor, `//` dosyanın
+// sonuna kadar yutuyordu.
+işlev satir_sonu_mu(b: metin, i: tam32) -> mantıksal {
+    ver (bayt(b, i) == 10) veya ((bayt(b, i) == 13) ve (bayt(b, i + 1) != 10));
 }
 işlev bosluk_mu(b: tam32) -> mantıksal {
     ver (b == 32) veya (b == 9) veya (b == 13) veya (b == 10);
@@ -316,7 +322,7 @@ işlev dize_emit(p: &değişken Ayr, kaynak: metin, pos: tam32, uz: tam32, satir
         değilse {
             eğer c == 92 { pp = pp + 1; eğer pp < uz { pp = pp + 1; } }
             değilse {
-                eğer c == 10 { durum = 2; }
+                eğer satir_sonu_mu(kaynak, pp) { durum = 2; }
                 değilse { pp = pp + 1; }
             }
         }
@@ -340,7 +346,7 @@ işlev karakter_emit(p: &değişken Ayr, kaynak: metin, pos: tam32, uz: tam32, s
         iken i < cl { eğer pp < uz { pp = pp + 1; } i = i + 1; }
     }
     eğer (pp >= uz) veya (bayt(kaynak, pp) != 39) {
-        iken (pp < uz) ve (bayt(kaynak, pp) != 39) ve (bayt(kaynak, pp) != 10) { pp = pp + 1; }
+        iken (pp < uz) ve (bayt(kaynak, pp) != 39) ve (satir_sonu_mu(kaynak, pp) == yanlış) { pp = pp + 1; }
         eğer (pp < uz) ve (bayt(kaynak, pp) == 39) { pp = pp + 1; }
         tok_ekle(p, "HATALI", satir, sutun, pos, pp - pos); ver pp - pos;
     }
@@ -383,13 +389,13 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
         değişken trivia: mantıksal = doğru;
         iken trivia {
             eğer (pos < uz) ve bosluk_mu(bayt(kaynak, pos)) {
-                eğer bayt(kaynak, pos) == 10 { satir = satir + 1; sutun = 1; }
+                eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; }
                 değilse { sutun = sutun + 1; }
                 pos = pos + 1;
             } değilse {
                 eğer (pos < uz) ve (bayt(kaynak, pos) == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 47) {
                     pos = pos + 2; sutun = sutun + 2;
-                    iken (pos < uz) ve (bayt(kaynak, pos) != 10) { pos = pos + 1; sutun = sutun + 1; }
+                    iken (pos < uz) ve (satir_sonu_mu(kaynak, pos) == yanlış) { pos = pos + 1; sutun = sutun + 1; }
                 } değilse {
                     eğer (pos < uz) ve (bayt(kaynak, pos) == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 42) {
                         pos = pos + 2; sutun = sutun + 2;
@@ -401,7 +407,7 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
                                 eğer (bayt(kaynak, pos) == 42) ve (ikinci_bayt(kaynak, pos + 1, uz) == 47) {
                                     pos = pos + 2; sutun = sutun + 2; derinlik = derinlik - 1;
                                 } değilse {
-                                    eğer bayt(kaynak, pos) == 10 { satir = satir + 1; sutun = 1; }
+                                    eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; }
                                     değilse { sutun = sutun + 1; }
                                     pos = pos + 1;
                                 }
@@ -430,7 +436,7 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
                     değişken hlen: tam32 = ham_emit(p, kaynak, pos, uz, t_sat, t_sut);
                     değişken k: tam32 = 0;
                     iken k < hlen {
-                        eğer bayt(kaynak, pos + k) == 10 { satir = satir + 1; sutun = 1; }
+                        eğer satir_sonu_mu(kaynak, pos + k) { satir = satir + 1; sutun = 1; }
                         değilse { sutun = sutun + 1; }
                         k = k + 1;
                     }
@@ -629,6 +635,34 @@ işlev bekle(p: &değişken Ayr, t: metin) -> tam32 {
     eğer sim_mi(p, t) { ilerle(p); ver 1; }
     p.hata_say = p.hata_say + 1;
     ver 0;
+}
+
+// [D-1063] C98-003 — HATA KURTARMA. Bir ayrıştırma hatasından sonra yeni bir deyimin ya da bildirimin başladığı yere
+// kadar atlanır; öncesinde her belirteç yeni bir deyim gibi okunuyor, tek eksik `}` 81 tanı veriyordu. Bu işlevler yalnız
+// hata yolunda iş yapar: geçerli programda gövde içindeki hiçbir deyim `bildirim_basi_mi`ye uymaz.
+işlev sozcuk_belirteci_mi(p: &değişken Ayr, i: tam32) -> mantıksal {   // ad ya da anahtar sözcük
+    eğer i >= dizi_boyut(p.t_ad) { ver yanlış; }
+    değişken t: metin = dizi_al(p.t_ad, i);
+    ver metin_esit(t, "TANIMLAYICI") veya metin_esit(anahtar_tip(lex_i(p, i)), t);
+}
+// `i`. belirteç bir üst düzey bildirimin başı mı? Ardından ad gelmeyen sözcük (`yapı = 3`, `kullan(x)`) değildir.
+işlev bildirim_basi_mi(p: &değişken Ayr, i: tam32) -> mantıksal {
+    değişken t: metin = tip_i(p, i);
+    eğer metin_esit(t, "ISLEV") veya metin_esit(t, "YAPI") veya metin_esit(t, "CESIT") veya metin_esit(t, "OZELLIK")
+      veya metin_esit(t, "MODUL") veya metin_esit(t, "SABIT") veya metin_esit(t, "KULLAN") { ver sozcuk_belirteci_mi(p, i + 1); }
+    eğer metin_esit(t, "UYGULA") { ver sozcuk_belirteci_mi(p, i + 1) veya metin_esit(tip_i(p, i + 1), "KUCUK"); }
+    eğer metin_esit(t, "KURESEL") { ver metin_esit(tip_i(p, i + 1), "DEGISKEN"); }
+    eğer metin_esit(t, "GENEL") veya metin_esit(t, "DISA") veya metin_esit(t, "GERCEKZAMANLI") veya metin_esit(t, "CIPLAK") {
+        değişken u: metin = tip_i(p, i + 1);
+        ver metin_esit(u, "ISLEV") veya metin_esit(u, "YAPI") veya metin_esit(u, "CESIT") veya metin_esit(u, "SABIT")
+          veya metin_esit(u, "KULLAN") veya metin_esit(u, "GERCEKZAMANLI") veya metin_esit(u, "CIPLAK");
+    }
+    ver yanlış;
+}
+// Gövde ya da üye listesi içindeyken imleçteki belirteç DIŞARIDAKİ bir bildirim mi (eksik `}`)? Ölçü girintidir:
+// içeren bildirimden daha içeride yazılan bildirim onun içindedir (yanlış yerde, ama kapanış eksik değil).
+işlev disaridaki_bildirim_mi(p: &değişken Ayr, sutun: tam32) -> mantıksal {
+    ver (sutun > 0) ve (sim_sut(p) <= sutun) ve bildirim_basi_mi(p, p.imlec);
 }
 
 // ---- Öncelik tabloları (ifade.c ile birebir) ----
@@ -1221,6 +1255,18 @@ işlev parse_guvensiz(p: &değişken Ayr) -> tam32 {
     ver dugum1(p, "GUVENSIZ", "", s, u, parse_blok(p));
 }
 // Desen (eşleş kolları için).
+// `[modül::]Yapı { alan1, alan2 }`: düğüm boş değerli ve çocuksuzdur.
+işlev parse_yapi_deseni(p: &değişken Ayr, s: tam32, u: tam32) -> tam32 {
+    ilerle(p);
+    değişken devam: mantıksal = sim_mi(p, "SAG_SUSLU") == yanlış;
+    iken devam {
+        bekle(p, "TANIMLAYICI");
+        devam = sim_mi(p, "VIRGUL");
+        eğer devam { ilerle(p); devam = sim_mi(p, "SAG_SUSLU") == yanlış; }
+    }
+    bekle(p, "SAG_SUSLU");
+    ver dugum0(p, "DESEN_YAPI", "", s, u);
+}
 işlev parse_desen(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
     eğer sim_mi(p, "TANIMLAYICI") ve metin_esit(sim_lex(p), "_") {
@@ -1230,6 +1276,7 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
     eğer sim_mi(p, "TANIMLAYICI") veya sim_mi(p, "HIC") veya sim_mi(p, "DEGER")
       veya sim_mi(p, "TAMAM") veya sim_mi(p, "HATA") {
         değişken ad: metin = sim_lex(p);
+        değişken ad_tan: mantıksal = sim_mi(p, "TANIMLAYICI");
         ilerle(p);
         eğer sim_mi(p, "CIFT_IKI_NOKTA") {        // [modül::]Çeşit::Varyant [(payload)]; düğüme son iki parça yazılır
             değişken vad: metin = "";
@@ -1241,6 +1288,7 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
                 yol = sim_mi(p, "CIFT_IKI_NOKTA");
                 eğer yol { ad = vad; }
             }
+            eğer ad_tan ve sim_mi(p, "SOL_SUSLU") { ver parse_yapi_deseni(p, s, u); }
             değişken kids: Dizi<tam32> = [];
             eğer sim_mi(p, "SOL_PAREN") {
                 ilerle(p);
@@ -1257,6 +1305,7 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
             }
             ver dugum_n(p, "DESEN_YOL", metin_birlestir(metin_birlestir(ad, "::"), vad), s, u, kids);
         }
+        eğer ad_tan ve sim_mi(p, "SOL_SUSLU") { ver parse_yapi_deseni(p, s, u); }
         eğer sim_mi(p, "SOL_PAREN") {             // Yapıcı(alt, ...)
             ilerle(p);
             değişken kids: Dizi<tam32> = [];
@@ -1376,6 +1425,7 @@ işlev parse_blok(p: &değişken Ayr) -> tam32 {
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") { devam = yanlış; }
+        değilse eğer disaridaki_bildirim_mi(p, p.bild_sut) { devam = yanlış; }   // [D-1063] eksik `}`
         değilse { dizi_ekle(kids, parse_deyim(p)); }
     }
     bekle(p, "SAG_SUSLU");
@@ -1390,6 +1440,7 @@ işlev parse_islev_genel(p: &değişken Ayr, imza_yeterli: tam32) -> tam32 {
         eğer sim_mi(p, "GERCEKZAMANLI") { p.hata_say = p.hata_say + 1; ilerle(p); }
     }
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
+    p.bild_sut = u;
     bekle(p, "ISLEV");
     değişken ad: metin = sim_lex(p);
     bekle(p, "TANIMLAYICI");
@@ -1436,6 +1487,7 @@ işlev parse_yapi(p: &değişken Ayr) -> tam32 {
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") { devam = yanlış; }
+        değilse eğer disaridaki_bildirim_mi(p, u) { devam = yanlış; }
         değilse { dizi_ekle(kids, parse_alan(p)); }
     }
     bekle(p, "SAG_SUSLU");
@@ -1678,7 +1730,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         t_ad: [], t_sat: [], t_sut: [], t_off: [], t_uz: [],
         imlec: 0,
         a_ad: [], a_deg: [], a_sat: [], a_sut: [], a_cb: [], a_cs: [], cocuk: [],
-        hata_say: 0,
+        hata_say: 0, bild_sut: 0,
         yapi_izni: 1,
         sk_pending: 0,
         tf_cagri: [], tf_bas: [], tf_say: [], tf_tip: []

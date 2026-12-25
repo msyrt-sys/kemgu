@@ -1,0 +1,3 @@
+# program<TAB>biçim<TAB>yol<TAB>tek dosyaya göre eksik tanı<TAB>fazla tanı<TAB>gerekçe (tools/derleme/modul_cifti.py)
+test/kural_korpus/T024_uygunluk_kontrol_2.kem	A secili	kaynak	T024:5	-	Metotsuz özelliği iki ayrı modülün uygulaması zararsızdır; aynı modüldeki yineleme hatadır. Metotlu özellikte modüller arasında da T024 çıkar.
+test/kural_korpus/T024_uygunluk_kontrol_2.kem	A secili	arayuz	T024:5	-	Metotsuz özelliği iki ayrı modülün uygulaması zararsızdır; aynı modüldeki yineleme hatadır. Metotlu özellikte modüller arasında da T024 çıkar.

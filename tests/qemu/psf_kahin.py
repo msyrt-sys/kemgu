@@ -18,11 +18,9 @@ def font_baytlari():
         n = int(re.search(r'bayt_sifir\((\d+)\)', s).group(1)); b = bytearray(n)
         for i, v in re.findall(r'yaz_u8\(b, (\d+), (\d+)\);', s): b[int(i)] = int(v)
         b = bytes(b)
-    # Sabit SHA ayrıca CI'da kaynak paket yokken de üretim hatasını yakalar.
-    import gzip, hashlib
+    # Ölçüt sabit özettir. Konağın console-setup paketiyle karşılaştırılmaz: Ubuntu 26.04'teki Uni2-Fixed16 başka bir sürümdür.
+    import hashlib
     assert hashlib.sha256(b).hexdigest() == 'd9025175dcf18f8b7442009a1870837f6ae974fa9561e9d8dae5eb145566fee7', 'font baytları değişti'
-    kaynak = Path('/usr/share/consolefonts/Uni2-Fixed16.psf.gz')
-    if kaynak.exists(): assert b == gzip.decompress(kaynak.read_bytes()), 'özgün PSF ile fark'
     return b
 
 def psf(d):
@@ -205,6 +203,29 @@ def kabuk_goruntu(akis, girdi='', imlec=None, gen=640, yuk=480, geriye=0):
             konum = baslangic + j*gen
             img[konum:konum+fw] = renkler
     return img
+
+def ekran_metni(px, gen, yuk, *, kenar=8, arka=0x102040):
+    """Kabuk ekranını metne çevir. İmleç hücresi ters renktir; tanınmayan hücre U+FFFD olur."""
+    d, (w, h, boy, ofs, _, esleme) = font_yukle()
+    sb = (w + 7) // 8
+    harfler = {}
+    for kod in sorted(esleme):
+        bas = ofs + esleme[kod] * boy
+        glif = tuple(int.from_bytes(d[bas+r*sb:bas+(r+1)*sb], 'big') >> (8*sb-w) for r in range(h))
+        harfler.setdefault(glif, chr(kod) if kod >= 32 else ' ')
+    zemin, dolu = arka.to_bytes(3, 'big'), (1 << w) - 1
+    satirlar = []
+    for y in range(kenar, yuk-kenar-h+1, h):
+        satir = []
+        for x in range(kenar, gen-kenar-w+1, w):
+            glif = []
+            for r in range(h):
+                ham = px[3*((y+r)*gen+x):3*((y+r)*gen+x+w)]
+                glif.append(sum((ham[3*c:3*c+3] != zemin) << (w-1-c) for c in range(w)))
+            harf = harfler.get(tuple(glif)) or harfler.get(tuple(dolu ^ g for g in glif)) or '\ufffd'
+            satir.append(harf)
+        satirlar.append(''.join(satir).rstrip())
+    return satirlar
 
 # KEMGU çiziminden bağımsız sabit 7×7 imleç maskesi; save-under tüm ekranla sınanır.
 def fare_imleci(px,gen,yuk,x,y):

@@ -1,4 +1,4 @@
-// [D-????] Üç birimde de ömür boyu döngü: her birim kendi yürüyücüsünü taşır. Yürüyücü dış simge iken `Kutu`/`Durum` iki
+// [D-1066] Üç birimde de ömür boyu döngü: her birim kendi yürüyücüsünü taşır. Yürüyücü dış simge iken `Kutu`/`Durum` iki
 // birimde tanımlanıyor, ayrı derlenen program BAĞLANMIYORDU. Exit: 42
 kullan tahliye_bir;
 kullan tahliye_iki;

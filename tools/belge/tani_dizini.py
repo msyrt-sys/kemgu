@@ -19,6 +19,9 @@ def tani_metinleri():
     sonuc = dict(re.findall(rf'metin_esit\(k, "({KOD})"\) {{ ver "(.*?)"; }}', alan))
     if not sonuc or len(sonuc) != alan.count('metin_esit(k, "'):
         raise ValueError("tani_metni çözülemedi")
+    bozuk = [k for k, m in sonuc.items() if not m.strip() or re.fullmatch(KOD, m.strip())]
+    if bozuk:
+        raise ValueError(f"açıklama yerine kod ya da boş ileti: {bozuk}")
     return sonuc
 
 

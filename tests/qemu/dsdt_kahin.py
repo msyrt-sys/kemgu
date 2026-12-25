@@ -1,4 +1,5 @@
 """Q35'in ürettiği büyük DSDT ile güç kesme ve ikinci açılışı ölç."""
+from tus import gonder as tus_gonder
 import json
 import os
 from pathlib import Path
@@ -36,7 +37,7 @@ def kos(w):
         for harf in 'yenidenbaslat':
             ad, _ = keys(harf)
             c.vurus(ad)
-        q.call('send-key', {'keys':[{'type':'qcode', 'data':'ret'}], 'hold-time':12})
+        tus_gonder(q.call, ['ret'], 12)
         wait_for(p, lambda: ser.read_bytes()[len(ilk):].count(b'KABUK_HAZIR\n') == 1, 45)
         olay = ser.read_bytes()[len(ilk):]
         assert b'GUC YENIDENBASLAT FADT' in olay and b'ACPI_DSDT ' in olay

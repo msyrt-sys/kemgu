@@ -193,7 +193,7 @@ HATA yedek: kurulu veri bolumu gerekli
 > ayarlar
 HATA ayarlar: kurulu sistem ve veri bolumu gerekli
 > wc -l a
-HATA bilinmeyen komut
+HATA bu imajda yok
 ```
 
 Önce bağlama noktasını denetle. 9P konakla paylaşılan klasördür.
@@ -208,6 +208,17 @@ bas. Dosyalar'da bir metin seçip Enter ile aç. Düzenle'de Ctrl+S
 kaydeder. Alt+Tab ile pencereler arasında geç. Super+F1 yardımı
 açar. Uygulama listesi imaja bağlıdır. [Uygulama rehberinde](../KEMGU_OS_Kullanici_Kilavuzu.md#uygulamalar)
 her pencerenin ilk adımını bulabilirsin.
+
+Kurulu x86_64 masaüstünde şu işlemleri deneyebilirsin.
+
+| Pencere | Deneme |
+|---|---|
+| [Terminal](../../docs/drivers/codex100_terminal.png) | PgUp ile geçmişe çık, fareyle metin seç ve Ctrl+C ile kopyala. Ctrl+V ile yapıştır. Seçim yokken Ctrl+C çalışan komutu durdurur. Super+Sol pencereyi ekranın sol yarısına yerleştirir. |
+| [Dosyalar](../../docs/drivers/codex100_dosyalar.png) | F4 ile klasör oluştur. Bir dosya seçip F5 ile kopyala veya F6 ile taşı. Aynı dizinde yeni bir ad verirsen dosyanın adı değişir. “Hedef zaten var” uyarısında başka bir ad seç. Delete ve ardından E dosyayı çöpe taşır. |
+| [Düzenle](../../docs/drivers/codex100_duzenle.png) | Ctrl+H ile aradığın metni ve yerine yazılacak metni gir. Tümünü değiştirmek için 2 yazıp Enter'a bas. Ctrl+Z geri alır, Ctrl+Y yineler. “Kaydetmeden kapat?” sorusunda H ile belgeye dönüp Ctrl+S ile kaydet. |
+| [Görüntüleyici](../../docs/drivers/codex100_resim.png) | Dosyalar'da PNG veya JPEG seçip Enter'a bas. + ile yaklaş, − ile uzaklaş, 0 ile pencereye sığdır. Sol ve Sağ oklarla aynı klasördeki resimler arasında geç. Bozuk dosyadan da ok tuşuyla dönebilirsin. |
+| [Ayarlar](../../docs/drivers/codex100_ayarlar.png) | F2 yazı boyutunu, F3 temayı, F4 gölge ve animasyonu, F5 parlaklığı, F6 ekranın kararmasına kadar geçen süreyi değiştirir. Kararan ekranı uyandırmak için bir tuşa bas. |
+| [Görev yöneticisi](../../docs/drivers/codex100_izleyici.png) | Bellek kullanımını, süreç sayısını ve ağ baytlarını oku. Kendi başlattığın deneme sürecini seçip Delete'e bas. Süreç numarasını kontrol et. Enter işlemi onaylar, Esc iptal eder. |
 
 Kurulu sistemde Ayarlar'ı aç. Ekran bölümünde oklarla bir kip seç.
 Önizlemeyi onaylamadan önce yazıları okuyabildiğini kontrol et.

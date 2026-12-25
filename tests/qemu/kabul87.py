@@ -13,6 +13,8 @@ from dalga41_uzun_qemu import (DNS, IP, PaketSunucu, cekirdek_derle, paramiko,
                                ssh_sunucu, tls_hazirla)
 from dalga36_pty_qemu import uefi_komutu
 from masa_soket import oturum
+from masa_dayanim import Bellek, simgeler
+from omur86 import olc
 from ovmf_gop_kipi import gop_kipi
 from surec_elf import derle
 from surec_imaj import usb_hazirla
@@ -82,7 +84,14 @@ def prova(w):
                 v = s.komut(komut)
                 if b'HATA ' in v:
                     raise ValueError(v[-300:])
-            yield s, dogrula
+            bellek = Bellek(w, q)
+            elf = simgeler(w/'masaustu.elf')
+
+            def kaynak(satir):
+                # DAYANIM sabit adres aralığını verir. Bekleme anında boş blokları düş.
+                olc(s, bellek, elf).kaydet(satir)
+
+            yield s, dogrula, kaynak
 
 
 @contextmanager

@@ -60,6 +60,11 @@ işlev lfn_metin(b: Dizi<dtam8>, birim: tam32) -> metin {
     ver utf8_kodla(utf16le_coz(b, 0, n));
 }
 genel işlev dizin_coz(b: Dizi<dtam8>) -> sonuç<Dizi<DizinGirdisi>, metin> {
+    ver dizin_hedefe_kadar(b,"");
+}
+// Yalnız tam ad ilk eşleşmede kesilebilir. Harf katlamalı aramada
+// sonraki bir tam ad önceliklidir. Boş hedef tüm dizini çözer.
+genel işlev dizin_hedefe_kadar(b: Dizi<dtam8>,hedef: metin) -> sonuç<Dizi<DizinGirdisi>,metin> {
     eğer dizi_boyut(b) % 32 != 0 { ver hata("kisa dizin"); }
     değişken sonuc: Dizi<DizinGirdisi> = dizi_olustur(0);
     değişken lfn: Dizi<dtam8> = bayt_sifir(520);
@@ -104,6 +109,7 @@ genel işlev dizin_coz(b: Dizi<dtam8>) -> sonuç<Dizi<DizinGirdisi>, metin> {
             dizi_ekle(sonuc, DizinGirdisi { ad: ad, ozellik: oz, ilk_kume: kume,
                 boyut: oku_le32(b, ofs + 28), dizin_mi: (oz & 16) != 0,
                 tarih: oku_le16(b, ofs + 24), saat: oku_le16(b, ofs + 22) });
+            eğer metin_uzunluk(hedef)>0 ve metin_esit(ad,hedef) { ver tamam(sonuc); }
             gecerli = yanlış;
         }
         ofs = ofs + 32;

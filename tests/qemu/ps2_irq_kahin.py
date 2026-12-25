@@ -3,6 +3,7 @@ from bekle import bekle as kosul_bekle, gozle, hlt_bekle, tam_seri, tik_bekle
 from protokol_suresi import BOSTA_GOZLEM
 import subprocess,re,os
 from psf_kahin import screendump,kabuk_goruntu,karsilastir,fare_imleci
+from tus import Vurucu,tani
 
 def denetle(command,response,f,w,serial,p,expected,akis,start,gw,gh):
     karma=os.environ.get('UEFI_PS2_KARMA')=='1'
@@ -25,14 +26,15 @@ def denetle(command,response,f,w,serial,p,expected,akis,start,gw,gh):
     assert 400<=fark<=1200, ('boşta LAPIC tıkları', ticks, fark)
     if not karma:
         hlt_bekle(command,p)
+    vurucu=Vurucu(command,lambda:mem(symbols['kl_rapor_sayisi' if karma else 'ps2_irq1_sayi']),p)
     cursor=None
     def actual():return serial.read_bytes()[start:]
     def bekle():
         # Önceki komutların piksel karşılaştırması bu olayın yanıt süresini tüketmez.
         try:tam_seri('PS/2 tam seri',actual,expected,p,5)
-        except AssertionError:
+        except AssertionError as hata:
             # Seri komutun kendisini taşımaz: eksik tuş ile okunamayan dosyayı ekran ayırır.
-            screendump(f,w/'hata.ppm',response);raise
+            raise tani(hata,f,w/'hata.ppm',response,vurucu) from hata
     def ekran():
         exp=kabuk_goruntu(akis,'',gen=gw,yuk=gh)
         if cursor is not None:fare_imleci(exp,gw,gh,*cursor)
@@ -40,31 +42,27 @@ def denetle(command,response,f,w,serial,p,expected,akis,start,gw,gh):
             width,height,px=screendump(f,w/'fare.ppm',response)
             assert (width,height)==(gw,gh)
             return karsilastir(px,exp,gw)
-        kosul_bekle('PS/2 ekranı',fark,lambda v:v[0]==0,sure=5,surec=p)
+        try:kosul_bekle('PS/2 ekranı',fark,lambda v:v[0]==0,sure=5,surec=p)
+        except AssertionError as hata:
+            raise tani(hata,f,w/'hata.ppm',response,vurucu) from hata
     def burst(text):
         # QEMU i8042 aygıt kuyruğu 16 bayt: 108 olay tek QMP çağrısına sığmaz.
         if karma:
             from uefi_kabuk_kahin import keys
-            def usb_key(k,down):
-                command('input-send-event',{'events':[{'type':'key','data':{'down':down,'key':{'type':'qcode','data':k}}}]})
-                tik_bekle(tik,surec=p)
             for c in text+'\n':
                 key,shift=keys(c)
                 assert any(key in e and (not shift or 'shift' in e) for e in enums),'QEMU qcode sözlüğü'
-                if shift:usb_key('shift',True)
-                usb_key(key,True);usb_key(key,False)
-                if shift:usb_key('shift',False)
+                vurucu.vur(key,*(['shift'] if shift else []))
             return
         # Altı tuşun bas/bırak olayları 16 baytlık i8042 kuyruğuna sığar.
         metin=text+'\n'
         for bas in range(0,len(metin),6):
             grup=metin[bas:bas+6]
-            once=mem(symbols['ps2_irq1_sayi'])
-            for c in grup:
-                key={' ':'spc','\n':'ret','i':'apostrophe'}.get(c,c)
-                command('input-send-event',{'events':[{'type':'key','data':{'down':v,'key':{'type':'qcode','data':key}}} for v in (True,False)]})
-            kosul_bekle('IRQ1 hızlı tuş tüketimi',lambda:mem(symbols['ps2_irq1_sayi']),
-                        lambda n:n>=once+2*len(grup),sure=3,aralik=.001,surec=p)
+            def gonder():
+                for c in grup:
+                    key={' ':'spc','\n':'ret','i':'apostrophe'}.get(c,c)
+                    command('input-send-event',{'events':[{'type':'key','data':{'down':v,'key':{'type':'qcode','data':key}}} for v in (True,False)]})
+            vurucu.yolla(grup,gonder,2*len(grup))
     sent=0
     if not karma:
         ring=mem(symbols['ps2_irq_klavye']);head=mem(ring+8)

@@ -14,6 +14,11 @@ def bagla(yol, *, arm=False):
         if metin.count(imza) != 1 or f"çıplak işlev {hedef}(" not in metin:
             raise ValueError(f"{yol}: {islem} için tek heap girişi ve SMP sarmalı gerekli")
         metin = metin.replace(imza, imza.replace(kaynak, hedef))
+    for islem in ("yaz", "oku"):   # [D-1065] dil kanalı
+        eski, yeni = f"{{ ver kem_kanal_dene_{islem}(taban, ", f"{{ ver smp_kanal_{islem}(taban, "
+        if metin.count(eski) != 1 or f"çıplak işlev smp_kanal_{islem}(" not in metin:
+            raise ValueError(f"{yol}: kanal {islem} için tek giriş ve SMP sarmalı gerekli")
+        metin = metin.replace(eski, yeni)
     if arm:
         yol.write_text(metin, encoding="utf-8")
         return

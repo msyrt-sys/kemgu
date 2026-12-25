@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <time.h>
 
 static int toplam = 0, basarili = 0, basarisiz = 0;
 
@@ -228,7 +229,7 @@ static void test_tahliye(void) {
     kdl_bolge_serbest(dis);
 }
 
-/* === [D-????] çok bloklu bölge: kullanım sayacı, tahliyenin blok tablosu ve ekleme, listeyi baştan yürüyen
+/* === [D-1066] çok bloklu bölge: kullanım sayacı, tahliyenin blok tablosu ve ekleme, listeyi baştan yürüyen
  * tanımla aynı yanıtı verir === */
 #define COK 40
 static uint64_t blok_doldur(KdlBolge *b, unsigned char **p, int n, uint64_t boy) {
@@ -279,6 +280,39 @@ static void test_cok_blok(void) {
     kdl_bolge_serbest(bos);
 }
 
+/* [D-1064] kdl_bolge_ekle son blogu saklar: hicbir blok kaybolmaz, ust'un etkin blogu degismez ve n ekleme n^2 blok
+ * gezmez. */
+static void test_ekle(void) {
+    for (int yon = 0; yon < 2; yon++) {
+        KdlBolge *ust = kdl_bolge_olustur(), *alt = kdl_bolge_olustur();
+        KdlBolge *uzun = yon ? alt : ust, *kisa = yon ? ust : alt;
+        for (int i = 0; i < 5; i++) memset(kdl_bolge_ayir(uzun, 60000), i, 60000);
+        unsigned char *k = (unsigned char *)kdl_bolge_ayir(kisa, 100);
+        memset(k, 77, 100);
+        unsigned char *son = (unsigned char *)kdl_bolge_ayir(ust, 16);
+        uint64_t bayt = kdl_bolge_bayt(ust) + kdl_bolge_bayt(alt);
+        kdl_bolge_ekle(ust, alt);
+        onayla("ekle: bloklar korunur", kdl_bolge_bayt(ust) == bayt && kdl_bolge_icerir(ust, k) && k[99] == 77);
+        onayla("ekle: etkin blok degismez", (unsigned char *)kdl_bolge_ayir(ust, 16) == son + 16);
+        onayla("ekle: tasinan bolge ust'tur", kdl_bolge_asil(alt) == ust);
+        kdl_bolge_serbest(ust);
+    }
+    KdlBolge *bos = kdl_bolge_olustur(), *b1 = kdl_bolge_olustur(), *b2 = kdl_bolge_olustur();
+    void *p1 = kdl_bolge_ayir(b1, 60000), *p2 = kdl_bolge_ayir(b1, 60000), *p3 = kdl_bolge_ayir(b2, 16);
+    kdl_bolge_ekle(bos, b1);
+    kdl_bolge_ekle(bos, b2);
+    onayla("ekle: bos ust, art arda iki alt", kdl_bolge_icerir(bos, p1) && kdl_bolge_icerir(bos, p2) && kdl_bolge_icerir(bos, p3));
+    kdl_bolge_serbest(bos);
+    KdlBolge *top = kdl_bolge_olustur();
+    kdl_bolge_ayir(top, 16);
+    clock_t t0 = clock();
+    for (int i = 0; i < 20000; i++) { KdlBolge *b = kdl_bolge_olustur(); kdl_bolge_ayir(b, 16); kdl_bolge_ekle(top, b); }
+    double sn = (double)(clock() - t0) / CLOCKS_PER_SEC;
+    printf("  20000 ekleme %.3f sn\n", sn);
+    onayla("ekle: 20000 ekleme karesel degil", sn < 1.0 && kdl_bolge_bayt(top) >= 20000u * 16u);
+    kdl_bolge_serbest(top);
+}
+
 int main(void) {
     printf("KEMGU Bolge Arena Allokatoru Birim Testi (F4.0)\n");
     printf("================================================\n");
@@ -292,6 +326,7 @@ int main(void) {
     test_uzat();
     test_tahliye();   /* [D-828] */
     test_cok_blok();
+    test_ekle();
     printf("------------------------------------------------\n");
     printf("Toplam: %d | Basarili: %d | Basarisiz: %d\n", toplam, basarili, basarisiz);
     printf("Sizinti bakiyesi (test sonu): %d (0 beklenir)\n", kdl_bolge_bakiye());

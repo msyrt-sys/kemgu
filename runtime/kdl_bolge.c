@@ -67,8 +67,9 @@ struct KdlBolge {
     KDL_IP_IMI sahip_ip;           /* [D-770] olusturan is parcacigi (SONDA: kem_os ofsetleri korunur) */
     KdlBolge *devir;               /* blokları bu bölgeye eklendi (kdl_bolge_ekle); içindeki diziler artık orada büyür */
     KdlBolge *kabuk;               /* buna eklenmiş bölgelerin kabukları; dizi başlıkları onları gösterebilir */
-    uint64_t eski_kul;             /* [D-????] etkin OLMAYAN blokların kullanılan baytı: kdl_bolge_kullanim her turda O(1) */
-    uint64_t sonraki_kap;          /* [D-????] 0 = hep 64 KB; döngü bölgesinde ilk blok küçük, her blokta iki katı */
+    uint64_t eski_kul;             /* [D-1066] etkin OLMAYAN blokların kullanılan baytı: kdl_bolge_kullanim her turda O(1) */
+    uint64_t sonraki_kap;          /* [D-1066] 0 = hep 64 KB; döngü bölgesinde ilk blok küçük, her blokta iki katı */
+    KdlBolgeBlok *son;             /* liste sonu; bas == NULL iken anlamsız */
 };
 
 /* === Sızıntı-tanığı sayaçları === */
@@ -295,6 +296,7 @@ void *kdl_bolge_ayir(KdlBolge *b, uint64_t n) {
     if (!yeni) return NULL;
     if (blok) b->eski_kul += blok->kullanilan;
     yeni->sonraki = b->bas;
+    if (!b->bas) b->son = yeni;
     b->bas = yeni;
     b->blok_sayisi++;
 
@@ -366,7 +368,7 @@ struct KdlTahliye {
     KdlTahliyeYuruyucu *is_f;      /* [D-829] iş listesi (yığın): (yürüyücü, nesne) çiftleri */
     void **is_n;
     uint64_t is_kap, is_say;
-    const KdlBolgeBlok **blk;      /* [D-????] kaynağın blokları, adrese göre sıralı (kaynağa tahliye boyunca tahsis yok) */
+    const KdlBolgeBlok **blk;      /* [D-1066] kaynağın blokları, adrese göre sıralı (kaynağa tahliye boyunca tahsis yok) */
     uint64_t blk_say;
     const KdlBolgeBlok *son_blk;   /* son isabet: komşu nesneler çoğunlukla aynı bloktadır */
 };
@@ -411,7 +413,7 @@ static int tahliye_buyut(void ***a, void ***b, uint64_t *kap, uint64_t say) {
     return 1;
 }
 
-/* [D-????] Kabuk sıralaması (qsort freestanding'de yok). */
+/* [D-1066] Kabuk sıralaması (qsort freestanding'de yok). */
 static void tahliye_blok_sirala(const KdlBolgeBlok **a, uint64_t n) {
     uint64_t h = 1;
     while (h < n / 3) h = 3 * h + 1;
@@ -425,7 +427,7 @@ static void tahliye_blok_sirala(const KdlBolgeBlok **a, uint64_t n) {
     }
 }
 
-/* [D-????] p kaynak bölgede mi? `kdl_bolge_icerir` blok listesini baştan yürür: nesne × blok işi canlı durumla KARESEL
+/* [D-1066] p kaynak bölgede mi? `kdl_bolge_icerir` blok listesini baştan yürür: nesne × blok işi canlı durumla KARESEL
  * büyüyordu (800 bin metinde 2 sn). Burada ikili arama. */
 int kdl_tahliye_icerir(KdlTahliye *t, const void *p) {
     if (!t || !p) return 0;
@@ -505,8 +507,8 @@ uint64_t kdl_tahliye_tasinan(const KdlTahliye *t) { return t ? t->say : 0; }
  *   - kdl_bolge_kullanim(b): blokların KULLANILAN bayt toplamı (tahliye eşiği bununla ölçülür).
  *   - kdl_bolge_bayt(b): blokların KAPASİTE toplamı (testte "ana bölge sınırlı mı" ölçümü).
  *   - kdl_bolge_ekle(ust, alt): `ver` ile döngüden çıkışta R topluca serbest BIRAKILMAZ — dönen değer
- *     R'yi gösterebilir. Alt'ın blok listesi kopyalamadan ust'un etkin bloğunun ARDINA eklenir: iş alt'ın
- *     blok sayısı kadardır ([D-????] sona ekleme ust'u baştan yürüyordu; çok çağrılan işlevde KARESEL). Alt'ın kabuğu ust ile birlikte bırakılır: taşınan dizi başlıkları onu
+ *     R'yi gösterebilir. Alt'ın blok listesi kopyalamadan ust'un listesine, etkin bloğun ARDINA
+ *     eklenir (etkin blok değişmez). Alt'ın kabuğu ust ile birlikte bırakılır: taşınan dizi başlıkları onu
  *     gösterir (kdl_bolge_asil). Sayaç dengesi: serbest_sayisi++. */
 uint64_t kdl_bolge_kullanim(const KdlBolge *b) {
     return b && b->bas ? b->eski_kul + b->bas->kullanilan : 0;
@@ -521,14 +523,11 @@ uint64_t kdl_bolge_bayt(const KdlBolge *b) {
 void kdl_bolge_ekle(KdlBolge *ust, KdlBolge *alt) {
     if (!alt || alt == ust) return;
     if (!ust || !alt->bas) { kdl_bolge_serbest(alt); return; }   /* üst yok: dönen değer de yok sayılır; boş bölgeyi gösteren yok */
-    if (!ust->bas) { ust->bas = alt->bas; ust->eski_kul = alt->eski_kul; }
-    else {
-        KdlBolgeBlok *son = alt->bas;
-        while (son->sonraki) son = son->sonraki;
-        son->sonraki = ust->bas->sonraki;
-        ust->bas->sonraki = alt->bas;
-        ust->eski_kul += alt->eski_kul + alt->bas->kullanilan;
-    }
+    /* [D-1064] Son blok saklanır: listeyi her eklemede yürümek n eklemede n² idi (n modüllü derlemede sürenin yarısı).
+     * Sıra korunur; alt'ın blokları öne alınınca derleyicinin tepe belleği 4 MB arttı. */
+    if (ust->bas) { ust->son->sonraki = alt->bas; ust->eski_kul += alt->eski_kul + alt->bas->kullanilan; }
+    else { ust->bas = alt->bas; ust->eski_kul = alt->eski_kul; }
+    ust->son = alt->son;
     ust->blok_sayisi += alt->blok_sayisi;
     KdlBolge *son_k = alt;
     for (KdlBolge *k = alt; k; k = k->kabuk) { k->devir = ust; son_k = k; }

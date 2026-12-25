@@ -310,10 +310,9 @@ def kilit(q, p, seri, w, sim, adet, tekrar, sure):
                 raise AssertionError(("35 sn boyunca kilit sayacı ilerlemedi", bilet, durum))
         return seri_sonu, (bilet, durum)
 
-    desen = rb"^SMP_KILIT ([a-fA-F0-9]+) ([a-fA-F0-9]+) ([a-fA-F0-9]+)$"
     try:
         veri, _ = bekle("bütün çekirdeklerin bilet stresi", durum,
-                        lambda v: re.search(desen, v[0], re.MULTILINE) or b"KILIT TERS SIRA" in v[0] or b"\nPANIK " in v[0] or b"\nISTISNA tip=" in v[0],
+                        lambda v: kilit_ozeti(v[0]) or b"KILIT TERS SIRA" in v[0] or b"\nPANIK " in v[0] or b"\nISTISNA tip=" in v[0],
                         sure=sure, aralik=.5, surec=p,
                         # Bilet dağıtımı tek başına kritik bölümün bittiğini göstermez.
                         ilerleme=lambda v: v[1][1][0] if v[1] else -1)
@@ -328,9 +327,9 @@ def kilit(q, p, seri, w, sim, adet, tekrar, sure):
         kilit_kismi_dogrula(ham, adet, tekrar)
         print("YUK_ILERLEME sure-siniri", flush=True)
         return
-    es = re.search(desen, veri, re.MULTILINE)
-    assert es, veri[-800:]
-    adr, n, toplam = (int(x, 16) for x in es.groups())
+    ozet = kilit_ozeti(veri)
+    assert ozet, veri[-800:]
+    adr, n, toplam = ozet
     assert sayac(q, w, sim["smp_kilit_alan"]) == adr
     ham = bellek(q, w, adr, 256 + adet * 64)
     sonraki, sunulan = struct.unpack_from("<II", ham)
@@ -346,6 +345,17 @@ def kilit(q, p, seri, w, sim, adet, tekrar, sure):
           f"host süre={time.monotonic()-bas:.3f} sn", flush=True)
     if yuk_taramasi():
         print("YUK_ILERLEME tamam", flush=True)
+
+
+def kilit_ozeti(veri):
+    # `$` tamponun sonunda da eşleşir. Satır sonu gelmeden sayılar yarım olabilir.
+    es = re.search(rb"^SMP_KILIT ([a-fA-F0-9]+) ([a-fA-F0-9]+) ([a-fA-F0-9]+)\n", veri, re.MULTILINE)
+    return es and tuple(int(x, 16) for x in es.groups())
+
+
+def ipi_ozeti(veri):
+    ozet = re.findall(rb"^SMP_IPI ([0-9a-fA-F]+) ([0-9a-fA-F]+)\n", veri, re.MULTILINE)
+    return [tuple(int(x, 16) for x in es) for es in ozet]
 
 
 def kilit_kismi_dogrula(ham, adet, tekrar):
@@ -381,11 +391,8 @@ def ipi(q, p, seri, w, sim, adet):
         "her gönderici ve hedefin bin onayı", durum, lambda a: a and a[3] == 1,
         sure=60, aralik=.05, surec=p)
     assert n == sira == adet and bitti == 1 and tsc_ms > 0
-    veri = bekle("IPI seri özeti", lambda: seri_oku(seri),
-                 lambda s: re.search(rb"^SMP_IPI ([0-9a-fA-F]+) ([0-9a-fA-F]+)$", s, re.MULTILINE),
-                 sure=3, surec=p)
-    ozet, = re.findall(rb"^SMP_IPI ([0-9a-fA-F]+) ([0-9a-fA-F]+)$", veri, re.MULTILINE)
-    assert tuple(int(s, 16) for s in ozet) == (adres, n)
+    ozet = bekle("IPI seri özeti", lambda: ipi_ozeti(seri_oku(seri)), sure=3, surec=p)
+    assert ozet == [(adres, n)]
     kayit = sayac(q, w, sim["smp_ap_kayitlari"])
     for hedef in range(n):
         kutu = sayac(q, w, kayit + hedef * 64 + 56)

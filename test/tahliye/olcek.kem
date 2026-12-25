@@ -1,4 +1,4 @@
-// [D-????] Tahliyenin ÖLÇEĞİ: iş ve bellek canlı durumla doğrusal kalmalı. Kip: arg 1. Beklenen çıktı betikte.
+// [D-1066] Tahliyenin ÖLÇEĞİ: iş ve bellek canlı durumla doğrusal kalmalı. Kip: arg 1. Beklenen çıktı betikte.
 //   c: çok çağrılan, içinde ömür boyu döngü olan yardımcı. Her çağrının döngü bölgesi `ver`de çağıranınkine eklenir.
 //   y: canlı durum büyür (tahliyede nesne başına bölge üyeliği sorulur).
 //   k: büyük canlı durum, kısa tur (her turda bölge kullanımı sorulur).

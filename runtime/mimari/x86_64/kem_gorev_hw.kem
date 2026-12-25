@@ -33,7 +33,9 @@ sabit KG_STK2: tam64 = 52428800;          // 0x03200000: görev2 yığın tepesi
     değişken ust: tam64 = (yigin_tepe / 16) * 16;         // 16-hizala
     değişken sp: tam64 = ust - 160;
     değişken k: tam64 = 0;
-    iken k < 15 { kg_yaz64(sp + k * 8, 0); k = k + 1; }   // 15 GP slotu sıfırla
+    iken k < 79 { kg_yaz64(sp - 512 + k * 8, 0); k = k + 1; }
+    kg_yaz64(sp - 512, 895);         // x87 FCW = 0x037f
+    kg_yaz64(sp - 512 + 24, 8064);   // MXCSR = 0x1f80
     kg_yaz64(sp + 120, giris);                    // RIP @120 = görev girişi
     kg_yaz64(sp + 128, 8);                        // CS @128 = 8 (çekirdek kodu)
     kg_yaz64(sp + 136, 514);                      // RFLAGS @136 = 0x202 (IF=1)
@@ -200,3 +202,14 @@ movq %rax, $0"#
 // Trampolinin ilk argümanı (rdi) 160 B çerçevede @72 (koçan itme sırası rax..r15:
 // r15@0 r14@8 r13@16 r12@24 r11@32 r10@40 r9@48 r8@56 rbp@64 rdi@72).
 çıplak işlev kg_cerceve_arg0() -> tam64 { ver 72; }
+
+// İç içe kritik bölümde çağıranın kesme durumunu koru.
+// Küçük PVH çekirdekleri SMP kilit modülünü bağlamaz.
+çıplak işlev kg_kesme_sakla() -> tam64 {
+    değişken f: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"pushfq
+popq $0
+cli"# çıktı("=r",&f) bozulan("~{memory}") } }
+    ver f;
+}
+çıplak işlev kg_kesme_geri(f: tam64) { eğer (f & 512) != 0 { kg_irq_ac2(); } }

@@ -89,7 +89,7 @@ if $CC $ASAN_FLAGS -g -w -c "$W/tah.ll" -o "$W/tah_a.o" 2> "$W/a.cc" && \
 else
     kirmizi "ASan derlemesi başarısız: $(head -3 "$W/a.cc")"
 fi
-# [D-????] Ölçek: üç yol da doğrusal olmalı. Sınır İŞLEMCİ saniyesidir (`ulimit -t`, makine yükünden bağımsız); doğrusal
+# [D-1066] Ölçek: üç yol da doğrusal olmalı. Sınır İŞLEMCİ saniyesidir (`ulimit -t`, makine yükünden bağımsız); doğrusal
 # hâlleri 0,1-2 sn sürer, karesel hâlleri 14 sn'yi geçiyordu. `c` kipinde sanal bellek de sınırlı: 200 bin çağrı × 64 KB = 13 GB.
 if "$KEMGU" --llvm test/tahliye/olcek.kem > "$W/o.ll" 2> "$W/o.err" && $CC -O1 -w "$W/o.ll" build/kdl_runtime.o -o "$W/o${EXE}" -lpthread -lm 2>> "$W/o.err"; then
     for ks in c:200000 y:22888890 k:55888890; do

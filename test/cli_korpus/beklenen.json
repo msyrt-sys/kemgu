@@ -207,7 +207,7 @@
   "dizin": [
     1,
     "",
-    "Kaynak okunamadi\n"
+    "Kaynak okunamadi: '.' bir dizin. Icindeki bir .kem dosyasinin yolunu verin.\n"
   ],
   "yol": [
     0,
@@ -217,7 +217,7 @@
   "olmayan": [
     1,
     "",
-    "Dosya acilamadi: yok.kem\nKaynak okunamadi\n"
+    "Kaynak okunamadi: 'yok.kem' yok. Adi ve calisma dizinini denetleyin.\n"
   ],
   "bos": [
     0,

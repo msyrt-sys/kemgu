@@ -10,7 +10,7 @@
 #   (5) jen (JENERİK — arayüzü çevrilemez, KAYNAKTAN okunur) GÖVDE değişir → jen + onu okuyanlar
 #       DERLENDI, çıkış 45 — gövdeyi içe aktaran somutlaştırır; atlanırsa eski gövde kalır
 #   (6) orta GÖVDE değişir → YALNIZ orta DERLENDI, çıkış 46                                   [K3]
-#   (7) `--tahliye-yok` seçilir → hepsi DERLENDI, aynı önbellekte; tekrarı ATLANDI  [D-????]
+#   (7) `--tahliye-yok` seçilir → hepsi DERLENDI, aynı önbellekte; tekrarı ATLANDI  [D-1066]
 # (3) ve (5) gövde duyarsızlığının (K3) davranışsal kanıtıdır: yanlışlıkla atlanan bir birim
 # eski davranışı korurdu (çıkış tutmaz); yanlışlıkla derlenen birim DERLENDI satırında görünür.
 set -u

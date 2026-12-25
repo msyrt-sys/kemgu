@@ -57,7 +57,7 @@ def dersler():
             bol = f"işlev main() -> tam32 {{ yazdir_tam({x} / {y}); ver 0; }}".replace("−", "-")
             with tempfile.TemporaryDirectory(dir="build") as td:
                 ikili = derle(Path(td), bol)
-                if subprocess.check_output([ikili], timeout=10) != (z.replace("−", "-")+"\n").encode():
+                if subprocess.check_output([ikili], timeout=10).replace(b"\r\n", b"\n") != (z.replace("−", "-")+"\n").encode():
                     raise ValueError("Ders 10 bölüm farklı")
         if no == 2:
             toplam = re.findall(r"^\| \d+ \| [^|]+ \| (\d+) \|$", yazi, re.M)
@@ -83,7 +83,7 @@ def panikler():
         with tempfile.TemporaryDirectory(dir="build") as td:
             ikili = derle(Path(td), "işlev main() -> tam32 { " + kaynak + " }")
             r = subprocess.run([ikili], cwd=td, capture_output=True, timeout=10)
-            if r.returncode != (127 if os.name == "nt" else -signal.SIGABRT) or (
+            if r.returncode not in ((127, 0xC0000409) if os.name == "nt" else (-signal.SIGABRT,)) or (   # Windows: abort'un NTSTATUS'u, bash altında 127
                     b"PANIK" not in r.stderr or iz.encode() not in r.stderr):
                 raise ValueError((kaynak, r.returncode, r.stderr))
     print("Panik: sıfıra bölme, kaydırma ve dizi sınırı")

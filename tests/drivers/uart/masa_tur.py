@@ -4,6 +4,7 @@ from dalga75 import Bellek
 from dalga33_pencere_kahin import git, dugme
 from masa_piksel import ILK, model, karsilastir, ozetler
 from masaustu_oyna import oyna, TABLO
+from tus import Vurucu
 
 TUS = {'alt': 56, 'f1': 59, 'ret': 28, 'tab': 15, 'meta_l': 347, 'right': 333, 'up': 328, 'f4': 62}
 IKI = (2, 80, 72)
@@ -25,6 +26,7 @@ TUR = (
 class Usb(Bellek):
     p = None
     sol = False
+    vurucu = None
 
     def alan_bekle(self, pencere):
         # GOP yazımı ve uygulamanın alan bildirimi ayrı sistem çağrıları.
@@ -34,19 +36,12 @@ class Usb(Bellek):
         alan = x | y << 16 | g << 32 | h << 48
         bekle('Etkin pencere alanı', lambda: self.sayi('ksv_masa_alan'), lambda a: a == alan)
 
-    def bas(self, ad, asagi):
-        once = self.sayi('kl_rapor_sayisi')
-        self.q.call('input-send-event', {'events': [{'type': 'key', 'data': {
-            'key': {'type': 'qcode', 'data': ad}, 'down': asagi}}]})
-        bekle(ad, lambda: self.sayi('kl_rapor_sayisi'), lambda v: v > once)
-
     def gonder(self, olay):
         if isinstance(olay, str):
-            adlar = olay.split()
-            for ad in adlar:
-                self.bas(ad, True)
-            for ad in reversed(adlar):
-                self.bas(ad, False)
+            if self.vurucu is None:
+                self.vurucu = Vurucu(self.q.call, lambda: self.sayi('kl_rapor_sayisi'))
+            *degistiriciler, ad = olay.split()
+            self.vurucu.vur(ad, *degistiriciler)
             return
         x, y, bas = olay
         git(self, x, y)

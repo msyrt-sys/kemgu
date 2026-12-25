@@ -1971,9 +1971,11 @@ const char *kdl_dosya_satir_oku(void *f) {
     return buf;
 }
 
-/* Dosyaya metin yaz (newline eklenmez) */
+/* Dosyaya metin yaz (newline eklenmez). [D-1063] C98-017: standart ciktiya BOS metin yazmak tamponu bosaltir ve o ana
+ * kadarki butun yazmalarin sonucunu bildirir: hepsi basariliysa 0, biri bile basarisizsa -1 (dolu disk, kapali stdout). */
 int32_t kdl_dosya_yaz(void *f, const char *s) {
     if (!f || !s) return 0;
+    if (f == (void *)stdout && s[0] == '\0') return (fflush(stdout) != 0 || ferror(stdout)) ? -1 : 0;
     return (int32_t)fwrite(s, 1, strlen(s), (FILE *)f);
 }
 
@@ -2846,7 +2848,7 @@ static KDL_IP KdlBolge *kdl_tahliye_aktif_R = NULL;   /* döngü kendi görevini
 static KDL_IP uintptr_t kdl_tahliye_yigin_ust = 0;
 KDL_SAYAC_T kdl_tahliye_yukseltme_sayisi = 0;   /* teşhis/test */
 void kdl_tahliye_dongu_gir(KdlBolge *R, void *cerceve) {
-    /* [D-????] Çağrı başına bir döngü bölgesi `ver`de üst bölgeye eklenir; ilk bloğu 64 KB olursa kısa metin döndüren her
+    /* [D-1066] Çağrı başına bir döngü bölgesi `ver`de üst bölgeye eklenir; ilk bloğu 64 KB olursa kısa metin döndüren her
      * çağrı 64 KB ayırır. Küçük başlar, her blokta iki katına çıkar. */
     if (R && !R->bas && !R->sonraki_kap) R->sonraki_kap = 64;
     kdl_tahliye_aktif_R = R;

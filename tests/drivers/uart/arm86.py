@@ -14,7 +14,7 @@ from masa_ozet import arm_hazir
 from masa_temel import duvar_ornekleri, resim_denetle, yazi_denetle, ODAK
 
 
-def kos(w, imaj=Path('build/kem_os.img')):
+def kos(w, imaj=Path('build/kem_os.img'), *, dongu=None):
     parola = 'yonparola'
     dosyalar = {'sistem': {'kullanicilar': kayit('yon', 1001, 0, parola)},
                 'ayarlar': {'sistem.cfg': b'ekran=1024x768\nklavye=us\n'},
@@ -50,6 +50,9 @@ def kos(w, imaj=Path('build/kem_os.img')):
 
         def kapat():
             bas('f4', 'alt')
+
+        if dongu:
+            dongu(w, c, q, kare, hucre, bas, baslik, ara, kapat)
 
         baslik(200, 132, 'Terminal')
         for i, ad in enumerate(('e', 'c', 'h', 'o', 'spc', 'a'), 1):

@@ -1,5 +1,6 @@
 """İlk istisnayı GOP ve RAM'de, güvenli açılışı aynı ESP üzerinde doğrula."""
 
+from tus import gonder as tus_gonder
 import re
 import subprocess
 import sys
@@ -24,7 +25,7 @@ MENU = b"KEMGU ACILIS MENUSU"
 
 
 def tus(q, kod):
-    q.call("send-key", {"keys": [{"type": "qcode", "data": kod}]})
+    tus_gonder(q.call, [kod])
 
 
 def istisna_ekrani(q, w, satirlar):

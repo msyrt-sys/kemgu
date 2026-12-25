@@ -1,7 +1,7 @@
 kullan drivers::pci::surucu::{ pci_surucu, PCI_NVME, PCI_AHCI };
 kullan drivers::acilis::surucu_bekci::{ surucu_bekci_doldu, surucu_engelli };
 // Sabit kapasiteli yazma-geri önbelleği ve blok donanımı yürütücüsü.
-kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_oku_yaz, onbellek_koy, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil };
+kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, onbellek_yeni, onbellek_oku, onbellek_oku_yaz, onbellek_koy, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil, onbellek_ham_yazildi };
 kullan drivers::usb::xhci_kayit::{ UsbPortZamani, usb_port_karar, usb_port_yoklama_sur };
 kullan drivers::usb::tanim::{ UsbArayuz, UsbUc, usb_setup, usb_hid_set_protocol, usb_hid_set_idle };
 kullan drivers::usb::hub::{ hub_port_iste, hub_hiz, hub_rota };
@@ -490,6 +490,25 @@ işlev bd_sur_sinirli(d: &değişken BlokDonanim,son: tam64,yaz: mantıksal) -> 
        güvensiz { eğer usb { bd_usb_panik_mesgul=bd_usb_panik_mesgul-1; } } ver hata(bd_disk_hata(d,e));
    }
    GcIstek::BellekOku(adr,n) => { y=bm_yurut(d.bar,GcIstek::BellekOku(bh_depo_oku(d,adr,n),n)); }
+   GcIstek::Bekle(us) => {
+       // xHCI 4.9.4: döngü biti hazırsa erken yokla. Olayı burada tüketme.
+       // Ortak HID halkası, iki TRB okuması ve CSW denetimi olağan yolda.
+       değişken olay: tam64=0;
+       değişken dongu: tam64=0;
+       eğer usb ve us>0 {
+           eşleş d.aygit.durum {
+               BlokCesidi::Usb(u)=>{
+                   eğer u.t==6 ve u.olay_taban!=0 ve u.olay_bas>=0 ve u.olay_bas<u.olay_adet {
+                       olay=u.olay_taban+(u.olay_bas olarak tam64)*16+12;
+                       eğer u.olay_dongu { dongu=1; }
+                   }
+               }
+               _=>{}
+           }
+       }
+       y=gc_bos();
+       y.basarili=bm_gc_olay_bekle(us,olay,dongu);
+   }
    GcIstek::Yaz32(ofs,v) => { bd_msi_komut(d,ofs,v); y=gc_bos(); }
    _ => { y=bm_yurut(d.bar,r); }
   } i=i+1;

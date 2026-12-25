@@ -2634,6 +2634,7 @@ işlev arf_masa_oturum_coz(m: &değişken PencereMasa,a: &değişken ArfMasa,b: 
     değişken son: tam32=24+(adet olarak tam32)*1080;
     eğer dizi_boyut(b)!=son+8 veya crc32(b,0,son)!=arf_kaydi_oku(b,son) { ver yanlış; }
     değişken yeni: PencereMasa=pnc_masa(m.gen,m.yuk); yeni.denetimler=doğru;
+    yeni.pencereler=dizi_olustur(PNC_YUVA);
     değişken i: tam64=0;
     iken i<adet {
         değişken of: tam32=24+(i olarak tam32)*1080;
@@ -3774,9 +3775,29 @@ işlev arf_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> Di
 işlev arf_terminal(d: &değişken KabukDisk,p: &değişken AvKabuk,a: &değişken ArfMasa,i: tam32,tus: TusHamOlay) {
     değişken satir: SatirDuzenleyici=dizi_al(a.komutlar,i);
     değişken olay: TusOlayi=TusOlayi::Yok;
-    eğer tus.kod==28 { olay=TusOlayi::Ozel(OZEL_ENTER,doğru); }
-    değilse eğer tus.kod==14 { olay=TusOlayi::Ozel(OZEL_GERI,doğru); }
-    değilse eğer tus.unicode>=32 { olay=TusOlayi::Karakter(tus.unicode); }
+    // Terminal yalnız satır sonundan düzenler. Silinen hücreyi yeniden
+    // kullan, komut gönderirken boş kalan kuyruğu geçmişe katma.
+    eğer tus.kod==28 {
+        eğer satir.imlec<dizi_boyut(satir.kodlar) {
+            değişken etkin: Dizi<tam32> = [];
+            değişken j: tam32=0;
+            iken j<satir.imlec { dizi_ekle(etkin,dizi_al(satir.kodlar,j)); j=j+1; }
+            satir.kodlar=etkin;
+        }
+        olay=TusOlayi::Ozel(OZEL_ENTER,doğru);
+    } değilse eğer tus.kod==14 {
+        eğer satir.imlec>0 {
+            satir.imlec=satir.imlec-1;
+            dizi_yaz(satir.kodlar,satir.imlec,32);
+        }
+    } değilse eğer tus.unicode>=32 {
+        eğer satir.imlec<dizi_boyut(satir.kodlar) {
+            eğer tus.unicode!=127 ve tus.unicode<=1114111 ve (tus.unicode<55296 veya tus.unicode>57343) {
+                dizi_yaz(satir.kodlar,satir.imlec,tus.unicode);
+                satir.imlec=satir.imlec+1;
+            }
+        } değilse { olay=TusOlayi::Karakter(tus.unicode); }
+    }
     eşleş satir_olay(&değişken satir,olay) {
         hiç=>{}
         değer(s)=>{
@@ -3803,6 +3824,66 @@ işlev arf_eylem(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişken 
     değilse eğer tur==6 { a.ayrinti=değil a.ayrinti; arf_izle(p,a); }
 }
 
+// Yalnız salt okunur pencere işlemlerini geri sar. Ağ, fare veya
+// kalıcı bir komut aynı bölgeden yer aldıysa işareti geçersiz kıl.
+yapı ArfAracOmru {
+    etkin: mantıksal; bas: GizliNokta; son: GizliNokta;
+    yol: metin; satir: Dizi<SatirDuzenleyici>; bos: Dizi<ArfMasaSatir>;
+    liste: Dizi<ArfDosya>; belge: DuTampon;
+}
+işlev arf_arac_acik(m: &PencereMasa,a: &ArfMasa) -> mantıksal {
+    için w: m.pencereler {
+        eğer w.acik ve dizi_al(a.turler,w.kimlik-1)!=1 { ver doğru; }
+    }
+    ver yanlış;
+}
+işlev arf_arac_girdisi(m: &PencereMasa,a: &ArfMasa,t: TusHamOlay) -> mantıksal {
+    eğer a.kilit veya a.belge.kirli veya a.onay!=0 veya a.cop { ver yanlış; }
+    eğer a.duzen!=0 {
+        eğer t.kod==38 ve (t.degistirici&6)==6 { ver yanlış; }
+        ver (a.duzen==5 veya a.duzen==6) ve (t.degistirici&4)==0;
+    }
+    değişken kod: tam32=t.kod;
+    eğer kod==59 veya kod==60 veya kod==62 { ver doğru; }
+    eğer m.odak<=0 veya m.sekme!=0 { ver yanlış; }
+    değişken tur: tam32=dizi_al(a.turler,m.odak-1);
+    eğer (tur==2 veya tur==3) ve kod==33 ve (t.degistirici&2)!=0 { ver doğru; }
+    eğer tur!=2 { ver yanlış; }
+    eğer kod==28 ve a.dosya_sec<dizi_boyut(a.liste) {
+        değişken f: ArfDosya=dizi_al(a.liste,a.dosya_sec);
+        ver değil f.dizin;
+    }
+    ver kod==328 veya kod==336;
+}
+işlev arf_girdi_yurut(o: &değişken ArfAracOmru,d: &değişken KabukDisk,p: &değişken AvKabuk,
+    m: &değişken PencereMasa,a: &değişken ArfMasa,t: TusHamOlay) -> tam32 {
+    eğer t.bas==0 { ver 0; }
+    // Tek başına değiştirici tuş klavye durumuna zaten işlendi.
+    eğer t.kod==29 veya t.kod==285 veya t.kod==56 veya t.kod==312 veya t.kod==42 veya t.kod==54 { ver 0; }
+    değişken iz: GizliNokta=gizli_isaret();
+    eğer o.etkin ve (iz.alan!=o.son.alan veya iz.blok!=o.son.blok veya iz.boy!=o.son.boy veya iz.adet!=o.son.adet) {
+        o.etkin=yanlış;
+    }
+    eğer değil arf_arac_girdisi(m,a,t) { o.etkin=yanlış; }
+    değilse eğer değil o.etkin ve a.duzen==0 ve değil arf_arac_acik(m,a) {
+        o.bas=iz; o.yol=a.dosya_yolu; o.etkin=doğru;
+    }
+    değişken r: tam32=arf_masa_tus(d,p,m,a,t);
+    eğer o.etkin {
+        o.son=gizli_isaret();
+        eğer a.duzen==0 ve değil arf_arac_acik(m,a) {
+            // Dizilerden ve görüntüden geçici alana son başvuruları kaldır.
+            a.dosya_yolu=o.yol; a.dosya_ileti=""; a.dosya_sec=0;
+            a.ayarlar=o.bos; a.dosyalar=o.bos; a.liste=o.liste;
+            a.satir=dizi_al(o.satir,0);
+            a.izleme=o.bos; a.resim=hiç;
+            a.belge=o.belge; a.belge_yol=""; a.kaydet=yanlış; a.metinler=o.bos;
+            gizli_birak(o.bas);
+            o.etkin=yanlış;
+        }
+    }
+    ver r;
+}
 işlev arf_masa_tus(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişken PencereMasa,a: &değişken ArfMasa,tus: TusHamOlay) -> tam32 {
     eğer tus.bas==0 { ver 0; }
     değişken kod: tam32=tus.kod;
@@ -4191,9 +4272,13 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
     değişken yuk: tam32=ARF_YUKSEKLIK olarak tam32;
     eğer denetimler { yuk=yuk-24; }
     değişken m: PencereMasa=pnc_masa(ARF_GENISLIK olarak tam32,yuk);
+    // Açık pencere dizisi hiçbir zaman araçların geçici alanında büyümesin.
+    m.pencereler=dizi_olustur(PNC_YUVA);
     m.denetimler=denetimler; m.duvar=denetimler;
     pnc_ac(&değişken m,1,64,64,272,160); pnc_ac(&değişken m,2,192,128,272,160);
     değişken a: ArfMasa=arf_masa_yeni(fb,d.cwd);
+    değişken omur: ArfAracOmru=ArfAracOmru {etkin:yanlış,bas:gizli_isaret(),son:gizli_isaret(),yol:a.dosya_yolu,satir:[a.satir],
+        bos:[],liste:[],belge:du_bos()};
     değişken baglam: tam64=0;
     güvensiz { baglam=(&a) olarak *ArfMasa olarak tam64; }
     değişken k: AvTablet=*t; k.aygit=0;
@@ -4239,7 +4324,7 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
         değişken olay: tam32=avt_olaylar(t,&değişken m,a.etkin,a.kilit);
         eğer ARF_MASA_PROFIL { güvensiz { arf_profil_girdi=arm_ag_sayac()-bas-arf_profil_duzen; } }
         eğer olay<0 { sonuc=hata("virtio tablet yaniti"); kapat=doğru; }
-        eğer a.etkin ve t.tik { arf_masa_tik(d,p,&değişken m,&değişken a,t); olay=1; }
+        eğer a.etkin ve t.tik { omur.etkin=yanlış; arf_masa_tik(d,p,&değişken m,&değişken a,t); olay=1; }
         eğer k.aygit!=0 {
             // Bir kare çizilmeden önce kuyruktaki tuşları tüket; boş kuyruğu bekleme.
             değişken kalan: tam32=AVT_ADET;
@@ -4247,7 +4332,7 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
                 eşleş avk_tus(&değişken k,&değişken a.tus) {
                     hiç=>{kalan=0;}
                     değer(kt)=>{
-                        değişken r: tam32=arf_masa_tus(d,p,&değişken m,&değişken a,kt);
+                        değişken r: tam32=arf_girdi_yurut(&değişken omur,d,p,&değişken m,&değişken a,kt);
                         eğer r>0 { olay=1; } değilse eğer r<0 { kapat=doğru; }
                         kalan=kalan-1;
                     }

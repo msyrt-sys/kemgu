@@ -1,0 +1,29 @@
+// Isınma turu sonrası yığın döşemesi, bölge ve yuva muhasebesi.
+işlev d101_bos() -> tam64 { ver 0-7; }
+işlev d101_tur() -> tam64 {
+    eşleş görev_başlat(|| d101_bos()) {
+        tamam(g) => { ver görev_birleştir(g); }
+        hata(m) => { ver 1; }
+    }
+    ver 1;
+}
+
+işlev main() -> tam32 {
+    güvensiz { kdl_kesme_kur(); kdl_timer_baslat(); gb_aralik(); }
+    eğer d101_tur()!=-7 { ver 1; }
+    değişken once: tam64=0;
+    değişken sonra: tam64=0;
+    değişken i: tam64=0;
+    güvensiz { once=gb_canli(gb_heap_taban()); }
+    iken i<D101_TUR {
+        eğer d101_tur()!=-7 { gb_alan("BASLATMA HATA ",i); gb_bayt(10); ver 1; }
+        i=i+1;
+    }
+    güvensiz {
+        sonra=gb_canli(gb_heap_taban());
+        gb_alan("OMUR ",i); gb_alan(" once=",once); gb_alan(" sonra=",sonra);
+        gb_alan(" canli=",kem_dil_canli); gb_alan(" yuva=",kem_psayi);
+        gb_alan(" tik=",kem_tik_oku()); gb_bayt(10);
+    }
+    gb_yaz("GB SON"); gb_bayt(10); ver 0;
+}

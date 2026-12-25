@@ -8,7 +8,7 @@
 # kümesi TEK'inkiyle aynı, hiçbir güçlü tanım iki birimde yok (lambda adları birim başına numaralanır, dışarıda) ·
 # (4) ana birimde modülün `declare`'ı var (yoksa bayrak ateşlenmemiştir ve (2)-(3) kanıt değildir) · (5) arayüzü
 # çevrilebilen modül kaynağa düşmez (yalnız JENERIK ya da `?` sabit taşıyan düşebilir) · (6) NEGATİF: kaynak yolda
-# reddedilen program arayüz yolunda da reddedilir (arayüz `opak`/gizli olanı açamaz) · (7) [D-????] tahliyeli program
+# reddedilen program arayüz yolunda da reddedilir (arayüz `opak`/gizli olanı açamaz) · (7) [D-1066] tahliyeli program
 # modüller `--tahliye-yok`, ana birim bayraksız (ve tersi) derlenince de TEK ile aynı davranır.
 set -u
 CODEGEN="${CODEGEN:-build/codegen${EXE=}}"

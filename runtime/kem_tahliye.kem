@@ -7,7 +7,9 @@
 // iş listesini boşaltan döngü de üretilir (`kdl.tasi.isle`, D-841) → burada HİÇ dolaylı çağrı yok
 // (dilde ham işlev işaretçisinden çağrı yolu yok).
 // Bağımlılık: kem_heap.kem (malloc/free/memcpy/memset, kdl_bolge_* , kdl_global_bolge_al, kem_panik).
-// TEK ÇEKİRDEK (§9.6 A4): durum küreseldir; çok çekirdekli kabukta döngü bölgesi tek çekirdeğe aittir.
+// TEK ÇEKİRDEK (§9.6 A4): çok çekirdekli kabukta döngü bölgesi tek çekirdeğe aittir.
+// [D-1060] Etkin döngü durumu (kem_tah_aktif_R, kem_tah_yigin_ust, kem_tah_son_yeni) göreve özgüdür: kem_heap.kem'de
+// tanımlı, kem_preempt görev geçişinde takas eder.
 // Düzenler (kem_heap.kem ile birebir):
 //   KdlBolge     { bas@0, blok_sayisi@8(i32) }
 //   KdlBolgeBlok { sonraki@0, kapasite@8, kullanilan@16, veri@24 }
@@ -15,10 +17,7 @@
 //   KdlTahliye   { kaynak@0, hedef@8, eski@16, yeni@24, kap@32, say@40, ziy@48, zkap@56, zsay@64,
 //                  is_f@72, is_n@80, is_kap@88, is_say@96 }  104 bayt (bu dosyaya özel)
 
-küresel değişken kem_tah_aktif_R: tam64 = 0;        // etkin döngü bölgesi (dongu_gir)
-küresel değişken kem_tah_yigin_ust: tam64 = 0;      // döngü işlevinin çerçeve adresi
 küresel değişken kem_tah_esik_taban: tam64 = 524288;   // ilk eşik (bayt); 0 = her turda tahliye (test)
-küresel değişken kem_tah_son_yeni: tam64 = 0;       // son kem_tah_tasi: yeni kopya mı (tek çekirdek)
 küresel değişken kem_tahliye_sayisi: tam64 = 0;     // teşhis/test: başlatılan tahliye
 küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (D-840)
 

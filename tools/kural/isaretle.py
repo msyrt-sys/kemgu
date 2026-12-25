@@ -11,6 +11,7 @@ KAYNAK = Path("selfhost/codegen.kem")
 YARDIM = {
     "hatali_ekle": "L", "ph_ekle": "P", "bekle_buyuk": "P", "bekle_k": "P",
     "parse_hata_konum": "P", "parse_hata_kaydet": "P", "parse_disa_govde": "P",
+    "govde_ac": "P", "kapanis_bekle": "P",
     "sekil_hata": "T", "vek_hata": "V", "th_ekle": "T", "cast_hata": "E",
     "yon_ters_ekle": "T", "drf_arg_tipi": "DRF", "py_bildir": "DRF",
     "g001_hata": "G001", "g005_yaz": "G005", "t020_ekle": "T020",
@@ -96,7 +97,7 @@ def isaretle(s):
     # D-799: 100 tanıda kesilen ayrıştırma döngüsü, susturulanları da saymalı.
     ek(s.index("hata_say: tam32;"), "k95say: tam32; ")
     ek(s.index("hata_say: 0,"), "k95say: 0, ")
-    ek(s.index(" >= 100", s.index("işlev ph_ekle(")), " + p.k95say")
+    ek(s.index(" >= 100", s.index("işlev parse_hata_konum(")), " + p.k95say")
     fonksiyonlar = list(re.finditer(r'^işlev (\w+)\(', maske, re.M))
     cagrilar = re.compile(r'\b(' + '|'.join(YARDIM) + r'|parse_tek_arg)\(')
     uclu = re.compile(r'dizi_ekle\(p\.([pt]h)_kod,([^;]+)\);\s*'
@@ -128,7 +129,8 @@ def isaretle(s):
             kod = kodlar[0] if kodlar else YARDIM[ad]
             n = nokta(m.start(), kod if any(c.isdigit() for c in kod) else ad)
             if ad in ("bekle_k", "bekle_buyuk"):
-                ust = ("k95a" if "kod_ac" in arg else "k95b") if f == "parse_tek_arg" else "0"
+                ust = ("k95a" if "kod_ac" in arg else "k95b") if f == "parse_tek_arg" else \
+                    "k95n" if f in ("govde_ac", "kapanis_bekle") else "0"
                 n += ", " + ust
             elif f in ("bekle_k", "bekle_buyuk") and "kod" in arg:
                 n = f"k95aktar(k95aktar({n}, k95n), k95ust)"
@@ -143,11 +145,11 @@ def isaretle(s):
             if f in YARDIM:
                 kosul += " ve k95acik(k95n)"
             bas = m.start()
-            if f == "ph_ekle":
+            if f == "parse_hata_konum":
                 bas = s.rindex("p.hata_say = ", im.end(), bas)
             ek(bas, f"eğer {kosul} {{ ")
             ek(m.end(), " }")
-            if f == "ph_ekle":
+            if f == "parse_hata_konum":
                 ek(m.end(), " değilse { p.k95say = p.k95say + 1; }")
         # RT005 konumu kayıt sonrasında yeniden yazılabiliyor. Kaydırmayı
         # tekilleştirme bittikten sonra yalnız çıktı işlemlerine uygula.
@@ -184,7 +186,7 @@ def isaretle(s):
             n = nokta(m.start(), "DIZI_" + m[3].upper(), "çalışma")
             ek(m.start(), f'eğer k95acik({n}) {{ ')
             ek(m.end(), f' }} değilse {{ yaz_str("{m[1]}k95_{m[2]}{"(ptr " if m[2].endswith("yapi") else ""}"); }}')
-        if f == "main":
+        if f == "derleyici_ana":
             a = s.index('eğer (np == 0) ve (p.hata_say > 0) {', im.end(), son)
             ek(s.index("{", a), f"ve k95acik({nokta(a, 'P000')}) ")
             ek(s.index("iken ai < arg_sayi()", im.end(), son),
