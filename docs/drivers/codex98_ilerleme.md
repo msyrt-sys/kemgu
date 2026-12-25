@@ -33,3 +33,9 @@
 - 08.51 · `make -j2 -f Makefile -f tests/drivers/mk/98-girdi.mk calistir_girdi98` 11,43 s, 22 açık belirti denetimi. Beşinci sabotajda T047 konumunu düzelmiş gibi bildirdim. “C98-001 ver-satiri düzeldi, listeden çıkar” ile make 2 ve geri alınca 0. Kaydı olmayan değişiklik ve okunmayan kayıt da kapıyı durdurur.
 - Kök yapım dosyası yeni mk dosyalarını doğrudan okumuyor. `tools/kapi/kayit_denetimi.py` ile iki make veritabanını gezdim. `calistir_girdi98` yalnız tam takımda (seri şemsiyesinin alt make çağrısında, QEMU varlık testinden önce), `girdi98_genis` yalnız dayanıklılıkta (`dalga41-uzun` önkoşulu). Geniş sürücü takımında ikisi de yok. Kök Makefile değişmedi.
 - Geniş deneyleri tek başına çalıştırmak için aynı iki `-f` ile `girdi98_genis` çağrılır. Linux, GNU time, Python 3 ve /proc gerekir. Derleyici konak ARM64 ikilisi. Bütün geçici kaynaklar ve ham ölçümler benzersiz `build/girdi98-*` dizinlerindedir.
+- E seçimi 72,9 s. Köprü 321/321 ve kayıt geçti. Üretilenler yine aynı tek belge için kırmızı.
+
+## Ek havuz
+
+- 08.54 · Tohum 98 ile 200 tek belirteç hatası. İlk tanıda doğru konum 146, neden 88, her ikisi 64. Her iki ölçütte de yetersiz 30 örneğe kaynak bağlamında ayrı metin yazıldı. `--check` ve `--llvm` arasında 2.100 kararda sıfır fark. Ek ölçümler geniş hedefte A'nın sonuna bağlı, tek başına `python3 -B tests/girdi98/ek.py build/girdi98-a-…` ile yinelenebilir.
+- Geniş hedefte A yinelendi. Yine 2.084 ret ve 16 kabul. İlk süre aşımı 34, eşli tekrar sonrası kalıcı aşım 0. Kararlar, ilk tanı sınıfları ve en ağır örnekler değişmedi.

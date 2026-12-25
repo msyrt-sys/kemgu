@@ -73,7 +73,8 @@ def duzenle(veri, t, rast):
             yeni = veri[:b] + veri[c:d] + veri[e:c] + veri[b:e] + veri[d:]
         else:
             yeni = veri[:b] + veri[e:]
-        yield dict(islem=islem, tur=tur, satir=satir, konum=b, son=e), yeni
+        yield dict(islem=islem, tur=tur, satir=satir, konum=b, son=e,
+                   oge=veri[b:e].decode()), yeni
 
 
 def oranlar(a, b):
@@ -113,7 +114,7 @@ def tara(dizin98):
             # Köşeli ayraç yoksa yalnız bu işlem için geçerli bir dizi örneği ekle.
             ek = "\nişlev dizi98() { değişken a: Dizi<tam32> = [0]; }\n".encode()
             b = len(asil) + ek.index(b"]")
-            islemler.append((dict(islem="SAG_KOSELI", tur="SAG_KOSELI", ek=True,
+            islemler.append((dict(islem="SAG_KOSELI", tur="SAG_KOSELI", ek=True, oge="]",
                                   satir=asil.count(b"\n")+2, konum=b, son=b+1),
                              (asil+ek)[:b] + (asil+ek)[b+1:]))
         for degisim, veri in islemler:
@@ -152,3 +153,5 @@ def ozet(dizin98, tum):
 if __name__ == "__main__":
     dizin98 = dizin("a")
     ozet(dizin98, tara(dizin98))
+    from ek import ek
+    ek(dizin98)

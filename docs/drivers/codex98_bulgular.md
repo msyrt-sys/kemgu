@@ -110,3 +110,46 @@ Dört saat modeli saniyede bir adım ve beklemeler kaldırılmış halde. Gerçe
 | C98-019 | Düşük | `--llvm ornek.kem`, okuru önceden kapanmış boru | Görev ölçütüne göre yazma tanısı | SIGPIPE (−13), boş stderr. İşletim sisteminin olağan davranışı. Derleyici sözleşmesinde açık hüküm yok |
 
 Komutlar depo kökünde `build/kemgu` ile, örnekler `test/cli_korpus/` altındaki dosyalarla tekrarlanır. `--llvm` hata kodu ve konumu kısa biçimde yazıyor. İnsan için açıklama `--check` kipinde.
+
+## Ek havuz · Tanı niteliği ve kiplerin eşliği
+
+Tohum 98 ile özgün kaynak üzerindeki tek belirteçli retlerden tekrarsız 200 seçim. İlk tanıda 146 konum, 88 neden ve ikisi birlikte 64 örnekte doğru. Yalnız konum 82, yalnız neden 24, hiçbiri 30. Bu bir tanı kalitesi kestirimidir. Konumda silinen yer veya sonraki boşluk dışı bayt, yinelemede iki yazımdan birinin başlangıcı kabul edildi. Neden için `tests/girdi98/ek.py` içindeki belirteç ve kod çiftleri kullanıldı. Örneğin eksik kapatmada “ifade bekleniyor” yetersiz. Yinelemeyi söylemeyen iletiler de bu ölçütte yetersiz. Birden fazla anlama gelen bir kod doğru nedeni içeriyorsa puan alabiliyor.
+
+Aynı 2.100 düzenlemede `--check` ve `--llvm` 2.084 birlikte ret ve 16 birlikte kabul verdi. Ret kararı ayrışmadı. Üretilen IR çalıştırılmadı.
+
+### İlk tanısı hem yer hem neden bakımından yetersiz 30 örnek
+
+Aşağıdaki metinler kaynak ve düzenleme karşılaştırılarak yazıldı. Numara `duzenleme.jsonl` içindeki sıfır tabanlı no alanı. Konum düzenlenmiş kaynağın satırı ve bir tabanlı bayt sütunu. Kitapta # sıra sayısı o bölümdeki çalıştırılabilir örneği gösterir.
+
+| No | Kaynak | Konum | İlk kod | Önerilen metin |
+|---:|---|---|---|---|
+| 1516 | `stdlib/kesir.kem` | 96:62 | P010 | İlk kesrin geçersiz olduğu dalı kesir_gecersiz() dönüşünden sonra } ile kapatın. İkinci eğer ayrı bir denetim. |
+| 1649 | `stdlib/dizi.kem` | 165:30 | P010 | m = x; ifadesinden sonra } eksik. Sonraki ayraç için döngüsünü kapatıyor. |
+| 1745 | `test/ornekler/06_secimlik.kem` | 38:38 | P010 | karsila işlevi iki kez açılmış. Eşleşmeden önceki ikinci { işaretini kaldırın. |
+| 1488 | `stdlib/bit.kem` | 132:1 | P010 | Sağa döndürme işlevinden önceki işlev kapanmadı. Son ver ifadesinden sonra } ekleyin. |
+| 1565 | `stdlib/regex.kem` | 522:5 | P010 | Artık karakter denetimini } ile bitirin. a.hatali denetimi bu koşulun dışında kalmalı. |
+| 1901 | `test/ornekler/kem_os_algoritma.kem` | 1001:39 | P010 | y değerini denetleyen koşulu ver 0; sonrasında kapatın. ver 1; başarı yoluna ait. |
+| 1614 | `stdlib/yigin.kem` | 45:1 | P010 | Yığını oluşturan işlevin sonunda ver y; satırından sonra } eksik. |
+| 1509 | `stdlib/json.kem` | 89:41 | P101 | JsonDeger::Bos kolunu ver "null"; ifadesinden sonra } ile kapatın. |
+| 1873 | `test/ornekler/03_kontrol.kem` | 33:1 | P010 | ver sonuc; satırından sonra işlevi } ile kapatın. Döngü zaten kapanmış. |
+| 1782 | `test/ornekler/programlar/desen/ana.kem` | 62:5 | P010 | i sayacını artırdıktan sonra döngüyü } ile kapatın. Uzunluk denetimi döngüden sonra gelmeli. |
+| 1383 | `belgeler/kitap/02-akis.md#1` | 4:45 | P010 | tutar = tutar + n; ifadesinden sonra eğer bloğunun } ayracı eksik. |
+| 375 | `test/cg_korpus/cg_lambda_karsilastirma.kem` | 4:94 | P010 | ver 1; ile ver 0; arasına } ekleyin. İkinci dönüş koşulun dışına ait. |
+| 428 | `test/cg_korpus/cg_kapsam_shadow.kem` | 14:9 | P110 | (v, 2) önünde işlev adı eksik. Dizi öğesini döndürmek için ver dizi_al(v, 2); yazın. |
+| 1019 | `test/cg_korpus/cg_rho_sahip_kacis.kem` | 18:9 | P101 | hata(e) kolundan önce bir önceki kolu } ile kapatın. |
+| 15 | `test/cg_korpus/cg_esles_tamsayi.kem` | 7:24 | P211 | Varsayılan eşleşme kolunda ver 77; sonrasına } ekleyin. |
+| 893 | `test/cg_korpus/cg_nitelikli_cesit_deger.kem` | 14:37 | P211 | Renk::Mavi kolu kapanmadı. ver 12; ifadesinden sonra } ekleyin. |
+| 102 | `test/cg_korpus/cg_gorev_metin.kem` | 27:120 | P220 | görev_birleştir sonucunu ekledikten sonra kolu } ile kapatın. Sonraki } eşleşmeyi bitiriyor. |
+| 106 | `test/cg_korpus/cg_gorev_baslat.kem` | 4:14 | P220 | tamam deseninde açılış ayracı eksik. tamam(a) => yazın. |
+| 197 | `test/cg_korpus/cg_generic_yapi.kem` | 6:5 | P101 | k yerel değişkeninin tipinden önce bildirim gerekiyor. değişken k: Kutu<tam32> yazın. |
+| 1135 | `belgeler/kitap/10-hata.md#1` | 8:38 | P101 | Hata iletisi çağrısında açılış ayracı eksik. yazdir_metin(neden); yazın. |
+| 2038 | `test/ornekler/kem_pointer.kem` | 52:15 | P101 | İşlev adı ve argüman birleşmiş. yazdir_tam(magic); biçiminde ayırın. |
+| 522 | `test/cg_korpus/cg_ozellik_dagitim.kem` | 46:58 | P211 | koy yönteminin sonunda kendin.v = x; sonrasında } eksik. Sonraki } uygulamayı kapatıyor. |
+| 240 | `test/cg_korpus/cg_kanal_omru.kem` | 20:53 | P001 | Sayaç artışından sonra iki } var. Yalnız döngüyü kapatın ve ver 0; ifadesini işlev içinde bırakın. |
+| 8 | `test/cg_korpus/cg7b_karisik.kem` | 1:58 | P101 | k bağlamasının başında değişken eksik. değişken k: K = K ile başlayın. |
+| 827 | `test/cg_korpus/cg_ciplak.kem` | 15:5 | P101 | İkinci tahsisin başına değişken ekleyin. değişken b: tam64 = tahsis(); yazın. |
+| 632 | `test/cg_korpus/cg_yazdir_hata.kem` | 14:26 | P071 | main gövdesinde ikinci { fazladan bir blok açıyor. İkinci ayracı kaldırın. |
+| 590 | `test/cg_korpus/cg_sonuc_dizi_isaretsiz.kem` | 8:104 | P122 | değer çağrısında bir fazla ( var. ver değer(b); yazın. |
+| 596 | `test/cg_korpus/cg_sabitsure_kaydirma_dtam8.kem` | 20:9 | T020 | Dönüş ifadesi boş. Hesaplanan değeri döndürmek için ver sonuc; yazın. |
+| 1332 | `belgeler/kitap/cozumler.md#31` | 3:17 | P122 | yazdir_tam çağrısında iç işlevden önce iki ( var. yazdir_tam(ilk(4, 9)); yazın. |
+| 1472 | `stdlib/obek.kem` | 71:26 | P121 | Dizin ifadesinde ikinci [ gereksiz. Öğeyi o[i] ile okuyun. |
