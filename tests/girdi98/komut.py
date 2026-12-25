@@ -96,12 +96,9 @@ def dosyalar(d, k):
                     ("ş"*300, "'" + "ş"*20 + "...' cok uzun (600 bayt)")):
         p = calistir(d, ["--check", ad])
         dogru((ad[:20], p.stderr), (p.returncode, p.stdout) == (1, b"") and tur.encode() in p.stderr)
-    p = calistir(d, ["--check", "eksik.kem", "ornek.kem"])
-    if p.returncode == 0:
-        dogru("iki kaynak", b"OK: ornek.kem" in p.stdout)
-    else:
-        dogru("iki kaynak", p.returncode == 2 and p.stderr)
-    k.dene("iki-kaynak", "sonuncu" if p.returncode == 0 else None)
+    for args in (["eksik.kem", "ornek.kem"], ["ornek.kem", "--llvm", "ornek.kem"], ["-", "ornek.kem"], ["ornek.kem", "-"]):
+        p = calistir(d, args)
+        dogru((args, p), p.returncode == 2 and not p.stdout and f"'{args[0]}' ve '{args[-1]}'".encode() in p.stderr)
     # IR için başarısız çağrı, kabuğun oluşturduğu dosyada tek bayt bırakmamalı.
     urun = d / "sonuc.ll"
     with urun.open("wb") as f:

@@ -33583,7 +33583,14 @@ işlev derleyici_ana() -> tam32 {
                     }
                     mod = a; ai = ai + 1;
                 }
-                değilse { yol = a; ai = ai + 1; }
+                değilse {
+                    eğer metin_uzunluk(yol) > 0 {   // [D-????] C98-016: önceki yol sessizce yok sayılıyordu
+                        yazdir_hata(metin_birlestir(metin_birlestir(metin_birlestir("Birden cok kaynak verildi: '", yol),
+                            metin_birlestir("' ve '", a)), "'. Her cagri tek dosya derler, oteki moduller 'kullan' ile alinir."));
+                        ver 2;
+                    }
+                    yol = a; ai = ai + 1;
+                }
             }
         }
     }
