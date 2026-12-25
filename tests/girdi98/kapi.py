@@ -50,7 +50,33 @@ def yarim(k):
     print("A · 7 düzenleme ve 3 küçük örnek")
 
 
+def boyut(k):
+    import bayt
+    import boyut
+    for ad, veri in bayt.ornekler():
+        rc, t = denetle(veri)
+        if ad == "nul":
+            k.dene(ad, "kabul" if rc == 0 else None)
+            continue
+        kod = "L005"
+        if ad in ("turkce", "bom", "cr", "crlf", "sekme"):
+            kod = "OK"
+        elif ad in ("ayrim", "buyuk"):
+            kod = "T002"
+        esit(ad, (rc, t[0][0] if t else "OK"), (int(kod != "OK"), kod))
+    for ayrac in ("\r", "\r\n"):
+        _, t = denetle(("işlev f(){}" + ayrac + "@").encode())
+        if ayrac == "\r":
+            k.dene("cr-konum", str(t[0][1]) if t[0][1] != 2 else None)
+        else:
+            esit("CRLF", t[0][1], 2)
+    for ad, uret in boyut.DERIN.items():
+        esit(ad, denetle(uret(16).encode()), (0, []))
+    boyut.kisa(k)
+
+
 if __name__ == "__main__":
     k = Kayit()
     yarim(k)
+    boyut(k)
     k.bitir()

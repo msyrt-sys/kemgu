@@ -12,3 +12,8 @@
 
 - 08.39 · `python3 -B tests/girdi98/yarim.py` ile 300 farklı geçerli kaynak, 2.100 değişiklik, 2.084 tanılı ret, 16 kabul. Kısa kapı 7 satır ve 3 küçük örnek. Sabotajda kesme beklentisi P071 yerine P070 olunca make 2, geri alınınca 0.
 - Seçim 6 hedef. Kayıt 838 kapı ile geçti. Yeni kapının yüzey haritası henüz yenilenmediği için üretilenler kırmızı. Takım kuralı gereği yenileme son commit'te.
+
+## B · Büyük girdiler
+
+- 08.46 · Sekiz derinlik ve yedi boyut serisinde altışar nokta. İlk 8–128 taramasından sonra başlangıç maliyetini ayırmak için derinlik aralığını 32–192 yaptım. 10.000 modülün tamamı listelendi. En uzun tek çağrı 100.000 yerel için 142,47 s. 16 bayt örneği ve iki satır sonu denetimi. CRLF konumu 2 → 3 sabotajı make 2, geri dönüş 0.
+- A ve B seçimleri 74,7 ve 84,0 s. İkisinde de 321 köprü testi geçti, tek hata yenilenmeyi bekleyen yüzey haritası. Make seçimin kalan bağımlılıklarını bu hatadan sonra durdurdu.

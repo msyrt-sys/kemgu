@@ -1,5 +1,7 @@
 """Gerçek derleyici ile ölçüm. Tanı gövdesi stderr, özet stdout'tadır."""
 import json
+import os
+import signal
 import re
 import subprocess
 import tempfile
@@ -40,8 +42,16 @@ def olc(yol, dizin98, sure=20):
     saat = dizin98 / "rss"
     saat.unlink(missing_ok=True)
     bas = perf_counter_ns()
-    p = subprocess.run(["/usr/bin/time", "-q", "-o", saat, "-f", "%M",
-                        KEM, "--check", yol], capture_output=True, timeout=sure)
+    with subprocess.Popen(["/usr/bin/time", "-q", "-o", saat, "-f", "%M",
+                           KEM, "--check", yol], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, start_new_session=True) as cocuk:
+        try:
+            out, err = cocuk.communicate(timeout=sure)
+        except subprocess.TimeoutExpired:
+            os.killpg(cocuk.pid, signal.SIGKILL)
+            cocuk.communicate()
+            raise
+        p = subprocess.CompletedProcess(cocuk.args, cocuk.returncode, out, err)
     us = (perf_counter_ns() - bas) // 1000
     rss = int(saat.read_text(encoding="ascii"))
     t = tanilar(p)

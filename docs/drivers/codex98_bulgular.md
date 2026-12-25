@@ -40,3 +40,43 @@ Tohum 98. `--check` ile bağımsız geçen 150 cg programı, kitapta çalıştı
 | `test/cg_korpus/cg_dizi_literal_baglam.kem` | 9 | sil SAG_SUSLU | 31 | 30 | `parse_blok` |
 | `test/ornekler/programlar/sikistir/ana.kem` | 59 | SAG_SUSLU  | 27 | 26 | `parse_blok` |
 | `test/ornekler/programlar/satranc/ana.kem` | 148 | yinele TANIMLAYICI | 27 | 26 | `bekle_k` |
+
+## B · Baytlar, derinlik ve boyut
+
+[DT-SOZ-001](../../belgeler/dil/KEMGU_Dil_Tanimi_1.0.md) uyarınca baştaki BOM atıldı, sekme ve CRLF ayırdı. ı, i, İ ve I dört ayrı işlev adı olarak kabul edildi. ı yerine i ve İ yerine I çağrısı T002 verdi. Ad sonundaki Kiril і, U+0307, U+200B, U+00A0, U+200F ve U+202E L005 ile reddedildi. Bunlar izinli ad harflerinden değil. Tanım görünmez ayırıcılar, yön işaretleri ve normalleştirme için özel bir işlem belirtmiyor. Dosya sonuna eklenen FF ve tek başına C5 de L005 verdi. Tanım UTF-8 istiyor, bozuk dizinin tam tanısını belirtmiyor.
+
+- **C98-004 · Yüksek** — `işlev f() {}` sonuna 00 20 40 baytları eklendiğinde son karakterin reddi bekleniyor. Sonuç 0. NUL için özel kural yok. Olası kesilme noktası `kaynak_oku` ile `lex_et` arasındaki `metin_uzunluk`.
+- **C98-005 · Düşük** — `işlev f(){}` ardından CR ve @. CRLF ile L005 satır 2 sütun 1, yalnız CR ile 1 ve 14. Tek CR'nin satır sonu sayılması yorumumuz, tanım açık değil. `lex_et` yalnız LF için satır artırıyor.
+
+### Ölçek ölçümleri
+
+Her hücre için zaman ve RSS üsleri ayrı ayrı log-log en küçük karelerle hesaplandı. Derinlikler 32, 64, 96, 128, 160, 192. Boyutlar son değerin 32, 16, 8, 4, 2 ve 1'e tamsayı bölümü. 250 ms altındaki ilk ölçümlerde üç tekrarın medyanı kullanıldı. Modül oluşturma dışarıda, her modül sayısı ayrıca `--bagimliliklar` ile ölçüldü. Her nokta kabul edildi. Son örneklerin zamanları makine yüküne bağlı. Başlatma maliyetinin baskın olduğu küçük örneklerde düşük veya negatif eğim karmaşıklık garantisi vermiyor.
+
+| Şekil | Son n | Son ms | Son KiB | Süre üssü | RSS üssü |
+|---|---:|---:|---:|---:|---:|
+| yay | 192 | 1.825 | 2980 | -0.333 | 0.011 |
+| blok | 192 | 2.808 | 3748 | 0.364 | 0.122 |
+| tip | 192 | 48.589 | 73828 | 1.431 | 1.763 |
+| generic | 192 | 12.530 | 18464 | 1.044 | 1.011 |
+| zincir | 192 | 2.446 | 3748 | 0.115 | 0.132 |
+| ifade | 192 | 1.654 | 3132 | 0.151 | 0.036 |
+| dizi | 192 | 25.001 | 34020 | 1.214 | 1.299 |
+| yorum | 192 | 1.375 | 2788 | -0.113 | -0.0 |
+| ad | 1048576 | 20392.097 | 6928 | 1.778 | 0.239 |
+| satir | 1048576 | 6.873 | 5828 | 0.53 | 0.208 |
+| yerel | 100000 | 142468.301 | 59972 | 1.903 | 0.731 |
+| alan | 100000 | 32632.111 | 44276 | 1.899 | 0.696 |
+| islev | 50000 | 113.748 | 68152 | 0.85 | 0.769 |
+| cesit | 20000 | 11.522 | 6372 | 0.352 | 0.279 |
+| modul | 10000 | 1193.193 | 259076 | 1.167 | 0.926 |
+
+VARSAYIM · Yakın doğrusal sınırı 1,25. Kısa kapı 4 noktada üçer tekrar yapar. Duvar saati yerine çocuk CPU süresi kullanır. İç içe tiplerde süreç tabanını azaltmak için son dört RSS noktasını alır. İlk denemede 48–192 aralığı generic için tam sınırdaydı, 96–192 aralığındaki artış 4.964 → 18.464 KiB. Aşağıdaki kökler küçük programlarda `perf record -e cycles:u --call-graph dwarf` ve kaynak okumasına dayanan tahminlerdir.
+
+| Kayıt | Önem | Tekrarlama şekli | Beklenen ve gözlenen | Olası kök |
+|---|---|---|---|---|
+| C98-006 | Yüksek | İşlev adı n tane a | Yakın doğrusal süre yerine üs 1,78 | `ayrilmis_yerlesik_mi` her harfte `kdl_metin_bayt` çağırıyor |
+| C98-007 | Yüksek | Tek işlevde n farklı `değişken x0 = 0;` benzeri bağlama | Süre üssü 1,90 | `kontrol_dugum`, `etkin_bag_bul` ve `var_tip` taramaları |
+| C98-008 | Yüksek | Bir yapıda n farklı `x0:tam32;` benzeri alan | Süre üssü 1,90 | `kontrol_yapi_alanlari_ic` her alanı öncekilerle karşılaştırıyor |
+| C98-009 | Orta | Parametrede n kat `işlev(T)->tam32` | Son dört noktada belleğin üssü 2,65 | `tam_tip` ile alt tiplerin metne çevrilmesi |
+| C98-010 | Orta | Parametrede n kat `Dizi<T>` | Aynı ölçümde 1,87 | `tam_tip` ve iç tip metinlerinin kopyaları |
+| C98-011 | Orta | 1 çevresinde n çift köşeli ayraç | Aynı ölçümde 2,18 | `ifade_tip_ic`, `dizi_eleman_kontrol`, metin birleştirme |
