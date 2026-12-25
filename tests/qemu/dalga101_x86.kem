@@ -1,0 +1,28 @@
+// Yalnız UEFI deney imajında bağlanır. İlk 512 bayt kilit ve sayaçlar.
+// x86 TSO altında hizalı volatile yükleme ve saklama yayın sırasını korur.
+çıplak işlev kem_smp_olcum_boyu(n: tam32) -> tam32 { ver (n+1)*512; }
+çıplak işlev d101_kilit(k: tam64) -> mantıksal { smp_kilit_al(k); ver doğru; }
+çıplak işlev d101_birak(k: tam64) -> mantıksal { smp_kilit_birak(k); ver doğru; }
+çıplak işlev d101_edin(p: tam64) -> tam64 { ver kem_mmio_oku64(p); }
+çıplak işlev d101_yayin(p: tam64,v: tam64) { kem_mmio_yaz64(p,v); }
+çıplak işlev d101_adet() -> tam64 { ver smp_cekirdek_sayisi olarak tam64; }
+çıplak işlev d101_alan() -> tam64 { ver smp_deney_alani+512; }
+çıplak işlev kem_smp_acilis_deneyi(no: tam32) {
+    değişken k: tam64=smp_deney_alani;
+    değişken a: tam64=d101_alan();
+    eğer no==0 {
+        kilit_kur(k,10);
+        kg_yaz64(k+64,1);
+        d101_yayin(k+88,1);
+    }
+    iken d101_edin(k+88)==0 { }
+    d101_isci(a+(no olarak tam64)*512,k);
+    eğer no!=0 { ver; }
+    değişken j: tam64=0;
+    iken j<d101_adet() {
+        iken d101_edin(a+j*512+280)!=4 { }
+        j=j+1;
+    }
+    kis_metin("D101 SON "); kis_onaltilik(kg_oku64(k+80) olarak dtam64); kis_satir();
+    iken doğru { güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"hlt"# bozulan("~{memory}") } } }
+}

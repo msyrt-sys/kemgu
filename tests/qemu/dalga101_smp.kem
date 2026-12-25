@@ -2,70 +2,35 @@
 // +288 tamamlanmış tur, +296 yayımlanmış bariyer nesli, +304 bilet sayısı.
 // Sayaç koruması için gerçek çekirdek bilet kilidi, tek izinli semafor
 // ve bütün katılımcıların neslini bekleyen yeniden kullanılabilir bariyer.
-çıplak işlev d101_isci_adr() -> tam64 {
-    değişken a: tam64=0;
-    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"adrp $0, d101_isci
-add $0, $0, :lo12:d101_isci"# çıktı("=r",&a) } }
-    ver a;
-}
 çıplak işlev d101_isci(p: tam64,k: tam64) {
     değişken i: tam64=0;
     iken i<D101_TUR {
         değişken aldi: tam64=0;
         iken aldi==0 {
             kg_yaz64(p+280,1);
-            eğer kak_al(k)<0 { ver; }
+            eğer değil d101_kilit(k) { ver; }
             kg_yaz64(p+304,kg_oku64(p+304)+1);
-            eğer kas_edin(k+64)==1 {
+            eğer d101_edin(k+64)==1 {
                 kg_yaz64(k+64,0);
                 kg_yaz64(k+72,kg_oku64(k+72)+1);
                 aldi=1;
             }
-            eğer değil kak_birak(k) { ver; }
+            eğer değil d101_birak(k) { ver; }
             kg_yaz64(p+280,2);
-            iken aldi==0 ve kas_edin(k+64)==0 { }
+            iken aldi==0 ve d101_edin(k+64)==0 { }
         }
         // Burada bilet kilidi tutulmaz. Tek izin kaybolursa bu sayaç sapar.
         kg_yaz64(k+80,kg_oku64(k+80)+1);
-        kas_yayin(k+64,1);
+        d101_yayin(k+64,1);
         i=i+1;
         kg_yaz64(p+280,3);
-        kas_yayin(p+296,i);
+        d101_yayin(p+296,i);
         değişken j: tam64=0;
-        iken j<kas_adet {
-            iken kas_edin(kas_kayitlar+j*KAS_KAYIT+296)<i { }
+        iken j<d101_adet() {
+            iken d101_edin(d101_alan()+j*512+296)<i { }
             j=j+1;
         }
-        kas_yayin(p+288,i);
+        d101_yayin(p+288,i);
     }
-    kas_yayin(p+280,4);
-}
-işlev main() -> tam32 {
-    kdl_kesme_kur(); kdl_timer_baslat();
-    değişken n: tam64=kas_baslat();
-    eğer n!=2 ve n!=4 { ver 1; }
-    güvensiz {
-        değişken ham: tam64=malloc(192) olarak tam64;
-        eğer ham==0 { ver 1; }
-        değişken k: tam64=((ham+63)/64)*64;
-        kak_kur(k,10);
-        kg_yaz64(k+64,1); kg_yaz64(k+72,0); kg_yaz64(k+80,0);
-        değişken j: tam64=0;
-        iken j<n {
-            değişken p: tam64=kas_kayitlar+j*KAS_KAYIT;
-            eğer j==0 { kg_yaz64(p+272,k); }
-            eğer j!=0 ve değil kas_is_ver(p,d101_isci_adr(),k) { ver 1; }
-            j=j+1;
-        }
-        d101_isci(kas_kayitlar,k);
-        j=0;
-        iken j<n {
-            iken kas_edin(kas_kayitlar+j*KAS_KAYIT+280)!=4 { }
-            j=j+1;
-        }
-        gb_alan("KILIT ",kg_oku64(k+72)); gb_alan(" SEMAFOR ",kg_oku64(k+80));
-        gb_alan(" BARIYER ",D101_TUR); gb_bayt(10);
-    }
-    gb_yaz("GB SON"); gb_bayt(10);
-    ver 0;
+    d101_yayin(p+280,4);
 }

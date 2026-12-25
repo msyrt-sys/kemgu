@@ -1,0 +1,41 @@
+çıplak işlev d101_kilit(k: tam64) -> mantıksal { ver kak_al(k)>=0; }
+çıplak işlev d101_birak(k: tam64) -> mantıksal { ver kak_birak(k); }
+çıplak işlev d101_edin(p: tam64) -> tam64 { ver kas_edin(p); }
+çıplak işlev d101_yayin(p: tam64,v: tam64) { kas_yayin(p,v); }
+çıplak işlev d101_adet() -> tam64 { ver kas_adet; }
+çıplak işlev d101_alan() -> tam64 { ver kas_kayitlar; }
+çıplak işlev d101_isci_adr() -> tam64 {
+    değişken a: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"adrp $0, d101_isci
+add $0, $0, :lo12:d101_isci"# çıktı("=r",&a) } }
+    ver a;
+}
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat();
+    değişken n: tam64=kas_baslat();
+    eğer n!=2 ve n!=4 { ver 1; }
+    güvensiz {
+        değişken ham: tam64=malloc(192) olarak tam64;
+        eğer ham==0 { ver 1; }
+        değişken k: tam64=((ham+63)/64)*64;
+        kak_kur(k,10);
+        kg_yaz64(k+64,1); kg_yaz64(k+72,0); kg_yaz64(k+80,0);
+        değişken j: tam64=0;
+        iken j<n {
+            değişken p: tam64=kas_kayitlar+j*KAS_KAYIT;
+            eğer j==0 { kg_yaz64(p+272,k); }
+            eğer j!=0 ve değil kas_is_ver(p,d101_isci_adr(),k) { ver 1; }
+            j=j+1;
+        }
+        d101_isci(kas_kayitlar,k);
+        j=0;
+        iken j<n {
+            iken kas_edin(kas_kayitlar+j*KAS_KAYIT+280)!=4 { }
+            j=j+1;
+        }
+        gb_alan("KILIT ",kg_oku64(k+72)); gb_alan(" SEMAFOR ",kg_oku64(k+80));
+        gb_alan(" BARIYER ",D101_TUR); gb_bayt(10);
+    }
+    gb_yaz("GB SON"); gb_bayt(10);
+    ver 0;
+}

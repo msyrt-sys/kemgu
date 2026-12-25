@@ -53,6 +53,7 @@ def matris(hiz=None, tur=100000):
         w = Path(td)
         ortak = Path(gb.__file__).with_name('gorev_bellek_konuk.kem').read_text(encoding='utf-8')
         kaynak = Path(__file__).with_suffix('.kem').read_text(encoding='utf-8')
+        kaynak += Path(__file__).with_name('dalga101_arm.kem').read_text(encoding='utf-8')
         ek = w/'ek.kem'
         ek.write_text(ortak.split('// --- HEAP ---')[0]+f'sabit D101_TUR: tam64={tur};\n'+kaynak,
                       encoding='utf-8')

@@ -197,4 +197,7 @@ ARM64'te bilet kilidi altında tek izinli semafor ve her işçinin yayımladığ
 nesli bekleyen bariyer sınandı. Bilet sayıları QMP ile işçi kayıtlarının
 toplamına, topoloji DTB ile QMP'ye karşı denetlenir. On saniye ilerleme
 yoksa işçi numarası, beklediği kaynak ve tur raporlanır. Bu semafor ve
-bariyer test konuğuna aittir. x86 SMP için aynı deney henüz yapılmadı.
+bariyer test konuğuna aittir. Aynı işçi gövdesi x86 UEFI konuğunda da kullanıldı. Orada
+işlemci listesi MADT, seri günlük ve QMP ile karşılaştırılır. İki mimaride
+de bilet sayısı giriş denemelerinin toplamına, kritik bölüm sayısı ise her
+çekirdek için tam 100.000 başarılı izne eşit olmalıdır.

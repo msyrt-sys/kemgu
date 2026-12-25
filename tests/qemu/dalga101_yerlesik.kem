@@ -17,4 +17,3 @@ işlev d101_al(k: kanal<tam64>, a: tam64, n: tam64) -> tam64 {
     }
     ver i;
 }
-

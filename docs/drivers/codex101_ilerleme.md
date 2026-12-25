@@ -9,3 +9,4 @@
 - C · 100.000 görev turu, ARM64 200.020 tık, x86 200.021 tık. Isınma sonrası ve sonda iki canlı blok, sıfır dil görevi ve bir ana yuva. Yuva aramasını bozunca iki mimaride YENIDEN HATA alındı. İki eski görev belleği kapısı geçti. Beşer sabotaj tüm icount koşularında yakalandı. ARM KVM bilgi turlarında bölge ve sahiplik sabotajları birer kez sessiz kaldı.
 - C · ARM64 KVM ve TCG, 2 ve 4 CPU. Her işçi 100.000 turu bitirdi. Kilit ve semafor toplamları 200.000 ve 400.000. KVM bilet toplamları 200.123 ve 427.935, TCG 200.007 ve 414.377.
 - Maskeyi kaldırma sabotajı her iki mimaride 2/2 kanalını 12.000 kesmede durdurdu. C101-001 küçük örneği ARM64 IR olarak derlendi.
+- C · Ortak işçi gövdesiyle x86_64 TCG 2 ve 4 CPU da geçti. 200.669 ve 425.426 bilet. ARM64 KVM tekrarı 211.651 ve 423.912 bilet.
