@@ -19,3 +19,9 @@
 - KEMINST işaretli ESP ve RAMFB ile girişten sonra ELF kendiliğinden başladı. Kilit, yanlış parola, doğru parola ve Esc ile seri kabuk, aynı diskte RAMFB olmadan giriş geçti. Dalga 100 terminal ve pencere yordamları ARM virtio girdisiyle geçti. Meta tuşlarına Set 1 dönüşümü eklendi.
 - İlk denemede tuş, olay kuyruğu açılmadan gitti. SVC 66 bekleniyor. İlk kullanımda bir sayfa daha ayrıldığı için dalga 103'teki on ısınma turundan sonra ölçüldü. `oturum104.py` üç senaryoda 7 sn, 100 tur boyunca 2.633 boş çerçeve. Her çıkıştan sonra 3.584.
 - RAMFB'ye özgü uygulama kodundan silinen satır 0. Dalga 100 parlaklık ve dalga 102 kabuk betiği eşliği açık. Kurulum komutları hedefinin depodaki adı `kurulum_komutlari`.
+
+## C — Soketler ve programlar
+
+- Aynı QEMU kullanıcı ağı betiğinde DNS yerel adı, iki yerel ping, nc ile dokuz bayt, HTTP GET ve sunucu 200 yanıtı. ARM 7 sn, x86 ilk derleme dahil 54 sn. İki yerel sunucu yalnız 127.0.0.1'e bağlanıyor. ARM'da her turda QMP üzerinden 0 → 2 → 0 açık soket ve aynı portlara yeniden bağlanma, 100 tur. İlk denemelerde nc'nin açık kalan girdisi ve kısmi hazır işareti düzeltildi.
+- İki mimaride ELF önbelleği 189 sn. Etkileşimli altı programın tuş ve fareleri, arka plandaki iki programın sinyal ve UDP girdileri betikten geliyor. İlk ARM tablet ölçümünde sol üst köşeye hareketin yatay farkı sıfırdı. İki eksen ayrı bildirilebildiğinden son SYN_REPORT konumu korunuyor. x86 ilk 60 ms zaman aşımı sınamasının sonunu beklemeden fare gönderildiğinde çıkış 2 oluyordu. Şimdi hem hazır satırı hem bekleme durumu aranıyor.
+- Kurulum komutları ve kılavuz birleşik ilk koşusu 361 sn. Kurulum geçti, kılavuz dizini eski bulundu. Son üretilen dosyalar adımında yenilenecek.

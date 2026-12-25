@@ -1,0 +1,19 @@
+// Aynı portu yeniden bağlayarak önceki işin yuvalarının kaldığını da sına.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(128);
+    eğer p==0 { ver 1; }
+    eğer sis_cagir(82,1,p,0)!= -14 veya sis_cagir(83,1,96,0)!= -14 { ver 2; }
+    eğer sis_cagir(83,p,95,0)!= -34 veya sis_cagir(88,0,0,p)!= -22 { ver 3; }
+    eğer sis_cagir(73,0,0,1)!= -22 veya sis_cagir(74,0,0,0)!= -93 { ver 4; }
+    değişken tcp: tam64=kag_dinle(9124,1,1);
+    eğer tcp<3 { ver 5; }
+    değişken udp: tam64=kag_dinle(9123,2,0);
+    eğer udp<3 { ver 6; }
+    eğer sis_cagir(83,p,96,0)!=96 veya sis_alan(p,1)==0 { ver 7; }
+    eğer sis_cagir(88,2,32,p)!=1 veya sis_alan(p,1)!=9124 { ver 8; }
+    eğer sis_cagir(88,3,0,p)!=1 veya sis_alan(p,1)==0 { ver 9; }
+    eğer sis_cagir(84,tcp,4,60001)!= -22 { ver 10; }
+    kag_satir("AG104 HAZIR");
+    iken doğru { sis_uyu(1000); }
+    ver 11;
+}

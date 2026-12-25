@@ -6025,7 +6025,7 @@ işlev ag_ip_cik(b: Dizi<dtam8>,n: tam32,hop: tam64,ms: tam64) -> tam32 {
 işlev ag_ping_iste(hedef: tam64,sira: tam64,ms: tam64) -> tam64 {
     güvensiz {
         eğer ag_l3_alan==0 { ver -19; }
-        eğer hedef<=0 veya hedef>4294967295 veya sira<0 veya sira>65535 veya ms<1 veya ms>5000 { ver -22; }
+        eğer değil kv_ping_gecerli(hedef,sira,ms) { ver -22; }
         değişken s: *AgL3 = ag_l3_alan olarak *AgL3;
         değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
         değişken rx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+256);

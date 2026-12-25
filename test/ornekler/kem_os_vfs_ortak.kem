@@ -4206,6 +4206,9 @@ sabit KX_SIS_USB_CIKAR: tam64 = 111;
 sabit KX_SIS_GOP_PARLAKLIK: tam64 = 112;
 sabit KX_SIS_DOSYA_KIPI: tam64 = 113;
 
+işlev kv_ping_gecerli(ip: tam64,sira: tam64,ms: tam64) -> mantıksal {
+    ver ip>0 ve ip<=4294967295 ve sira>=0 ve sira<=65535 ve ms>=1 ve ms<=5000;
+}
 işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     eğer num == KX_SIS_AC { ver kv_abi_dosya(b,num,a,c,0); }
     eğer num == KX_SIS_KAPAT { ver kv_abi_dosya(b,num,a,0,0); }

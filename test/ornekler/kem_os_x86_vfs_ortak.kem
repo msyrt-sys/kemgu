@@ -1270,6 +1270,7 @@ işlev sk_coklu(b: &değişken KsvBaglam,p: tam64,adet: tam64,ms: tam64) -> tam6
 işlev sk_dns(ad: tam64,out: tam64) -> tam64 {
     eğer değil kxs_aralik(out,8,doğru) { ver -14; }
     değişken n: tam64 = kxs_dize_boyu(ad,255); eğer n<=0 { ver -22; }
+    eğer bm_esit(ksv_metin(ad),"localhost") { kxm_y64(out,2130706433); ver 0; }
     eşleş ag_dns_bul(ksv_metin(ad)) { hata(e) => { ver -2; } tamam(ip) => { kxm_y64(out,ip); ver 0; } }
 }
 işlev sk_bilgi(out: tam64,n: tam64) -> tam64 {
