@@ -21,3 +21,14 @@
 - 21.36–21.38, önce ortak yuva ayırma/iade, sonra kuyruktan çıkarma ve sahiplenme. Her değişimden sonra `calistir_arm_surec103` ve `calistir_bm_x86_surec_abi` geçti. İkinci geçişte `calistir_bm_arm_es101` ve `calistir_bm_x86_smp_surec_hesap` da geçti.
 - 21.39–21.44, yeni dilim yolunun ilk koşusunda EL1 hizalama istisnası görüldü. Geçici başlangıç nesnesinde ELR ve FAR, son ikilide objdump ile karşılaştırıldı. Yaprak işlevdeki satıriçi `bl` geri dönüş adresini ezmişti. Çağrı çevresinde x29/x30 açıkça saklanıp geri yüklendi.
 - 21.44–21.46, `calistir_arm_smp105`, `calistir_arm_surec103` ve `calistir_arm_kabuk_tahliye` geçti. 25 × 8 iş, her turda dört gerçek istisna kaynağı, sekiz farklı ASID, 8 açık veri FD'si ve kapanışta 0, 3.584 boş çerçeve. Seçici `test_tumu` seçti, son ek gereği çalıştırılmadı.
+- 21.46–21.50, `calistir_arm_masa103`, `calistir_arm_oturum104`, `calistir_arm_masa102`, `calistir_bm_arm_es101` geçti. Görev belleği kâhini h1 birleşiminden sonra tahliye yordamlarını iki defa katıyordu. Tek ekleme ile `calistir_bm_arm_gorev_bellek` geçti, döngü sabotajı dört koşuda da kırmızı.
+
+## D — Tek açılışta masaüstü
+
+- 21.52, iki mimaride kısa QMP doğrulaması geçti. ARM64 ilk ekranı çizerken yutulan tuşlar için olay aralığı eklendi. x86_64 ölçüm kopyasında FD tablosunun adresi iyileştirici tarafından silinmesin diye adres satıriçi asm girdisi oldu. Deneme sırasında alınan AS002 tanısı, işaretçi ifadesi önce yerel değişkene alınarak çözüldü.
+- 21.52.26 ARM64 ve 21.52.49 x86_64 başlangıcı. `tests/qemu/omur105.py build/codegen MİMARİ --sure 7200`. Başlangıç zamanı oturum içi on ısınma turundan sonra alınır. Aylak durumda sayfa tabloları, serbest blok listeleri, FD ve çerçeve sayıları okunur. Saatlik gecikmeler menüyü açıp ikinci terminali başlatma, kapatma ve birinci terminal odağını geri alma süresidir.
+- 21.58, `--girdi seri --sure 5 --aralik 0.5` x86_64 üzerinde geçti. QEMU giriş paneli ile ilk açılış ekranı yerel klavyeden sonra yerini seri yöneticiye bıraktı. Altı uygulama, gerçek indirme, kilit ve yedi ölçüm turu. 37.084 boş çerçeve ve sıfır veri FD'si. Kısa deneme eğim onayı sayılmadı. Seçici `test_tumu` önerdi, çalıştırılmadı.
+
+## E — Kurulum
+
+- Temiz kurulumun ilk denemesinde ARM64 veri bölümündeki eksik masaüstü ELF'i, ikincisinde yalıtılmış Python yolundaki eksik disk/ağ modülleri bulundu. 21.50–21.56, üçüncü `make -j1 kurulum_komutlari` temiz yerel klonda geçti (354 sn). Linux tohumdan 42, 21 ve LSP, ARM64 GPT ve 1280×800 ELF masaüstü, x86_64 USB ve sanal PXE, README'de 78 ve komutlar kılavuzunda 178 komut, iki masaüstü ve S5. Kurulu sistem paketleri yeniden kullanılmaktadır. Fiziksel diske kurulum yapılmadı.

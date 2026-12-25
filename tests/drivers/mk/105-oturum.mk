@@ -28,6 +28,23 @@ calistir_arm_smp105: export KEMGU_ELF_ONBELLEK := 1
 calistir_arm_smp105: calistir_kem_os_arm $(BUILD)/codegen$(EXE) tests/qemu/smp105.kem
 	@$(D102_ARM) tests/qemu/smp105.py build/codegen$(EXE)
 
+# Uzun kapılar kısa takımın zamanlayıcısına girmez. Tek konukla sırayla çalışırlar.
+.PHONY: calistir_arm_sabotaj105 calistir_omur105 calistir_omur105_8s
+test_surucu_genis: calistir_arm_sabotaj105
+test_dayaniklilik: calistir_omur105 calistir_omur105_8s
+kapi_sinifi_uzun-arm-qemu: calistir_arm_sabotaj105
+kapi_sinifi_uzun-x86-qemu: calistir_omur105 calistir_omur105_8s
+calistir_arm_sabotaj105 calistir_omur105 calistir_omur105_8s: export KEMGU_ELF_ONBELLEK := 1
+calistir_arm_sabotaj105 calistir_omur105 calistir_omur105_8s: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
+calistir_arm_sabotaj105:
+	@$(D102_ARM) tests/qemu/sabotaj105.py build/codegen$(EXE)
+D105_GIRDI ?= qmp
+D105_SURE ?= 7200
+calistir_omur105_8s: D105_SURE := 28800
+calistir_omur105 calistir_omur105_8s: $(X86_KAHIN_ON)
+	@$(D105_PY) tests/qemu/omur105.py build/codegen$(EXE) aarch64 --sure $(D105_SURE)
+	@$(D105_PY) tests/qemu/omur105.py build/codegen$(EXE) x86_64 --sure $(D105_SURE) --girdi $(D105_GIRDI)
+
 lint: lint105
 lint105:
 	@git diff --check origin/main -- tests/qemu/*105* tests/drivers/mk/105-* test/kapi_haritasi.d/105-* docs/drivers/codex105_*

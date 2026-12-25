@@ -6,3 +6,6 @@ tests/qemu/ag105.*	calistir_ag105
 tests/qemu/ramfb_eski.*	calistir_arm_masa_eslik
 tests/qemu/ramfb102.py	calistir_arm_masa102
 tests/qemu/smp105.*	calistir_arm_smp105
+tests/qemu/omur105.py	calistir_betik105 calistir_ag105 calistir_kapi_butcesi
+tests/qemu/seri105.py	calistir_betik105 calistir_kapi_butcesi
+tests/qemu/sabotaj105.py	calistir_arm_smp105 calistir_betik105 calistir_ag105

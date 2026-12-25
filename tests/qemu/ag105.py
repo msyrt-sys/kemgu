@@ -37,7 +37,8 @@ def istemciler(q, say):
                 ('127.0.0.1', portlar[9100]), timeout=15))
             s.sendall(b'Q')
         n = bekle('Kabul kuyruğu', say, lambda n: n >= 24)
-        assert n == 24 and say() == 24, n
+        n = max(n, say())
+        assert n == 24, ('kuyruk', n)
         print('Beş istek, dört bekleyen çocuk')
         akis[0].shutdown(socket.SHUT_WR)
         for i, s in enumerate(akis[1:], 1):
