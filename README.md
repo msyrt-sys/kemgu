@@ -28,7 +28,7 @@ işlev main() -> tam32 {
 
 ```bash
 ./build/kemgu --llvm ilk.kem > build/ilk.ll
-clang build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
+clang -O2 build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
 ./build/ilk.exe
 ```
 

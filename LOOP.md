@@ -1046,6 +1046,9 @@
 - [ ] G111 [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
       yol kabul edilsin mi, dil 1.0 donmadan karar.
 - [ ] G112 [S] (D-1044, H2) `tamam(g) => { ver g; }` ile dönen yakalamalı kapanış G006 akışında izlenmiyor (av e kalıntısı); G42 ile birlikte.
+- [ ] G113 [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
+      katı). Seçenekler: döngüde değişmeyen `metin` için boyu bir kez almak; metin değerine boy eklemek (temsil değişikliği). Bugünkü yol
+      `metin_baytlari` ile diziye almak; kitapta yazmalı.
 - [ ] G110 [M] (D-1042, H3) çekirdekte dil görevleri kesmeyle geçiş yapar, ama `kem_heap.kem` ayırıcısı ve tek genel bölge kilitsizdir.
   Konakta bölge görev başına oldu (D-1042). Çekirdekte iki görev aynı anda `metin_kes` ya da `malloc` çağırırsa aynı bayta yazabilir;
   bugünkü çekirdek görevleri metin üretmediği için ölçülmedi. Seçenek: ayırmada kesme kapatma ya da görev başına bölge.
@@ -6097,6 +6100,9 @@
   çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
   her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
   yapı/dizi/kapanış/kanal öğesi). Garantide 8 satır kapandı.
+- 2026-12-25 D-1045 (H0, H8): belgelerde yazan derleme komutu en iyi hâlin üç katı yavaş program üretiyordu: `build/kdl_runtime.o` -O0 idi,
+  komutta -O2 yoktu. İkisi de -O2. Dalga 94'ün beş hesap işinde C'ye oran: sıkıştırma 6,9 → 2,5, zamanlayıcı 7,2 → 2,4, satır farkı 7,9 → 4,4,
+  desen 34 → 13,5, ışın 0,8 → 0,5. Çalışma zamanını bağlama anında iyileştirmek (LTO) ek kazanç vermedi. Kalan: G113.
 - 2026-12-25 D-1044 (H2, H3, H0): İKİNCİ AV KAPANDI. 55 kusurun 55'i, dalga 89 ve 91'in birer kusuru (C89-001, C91-001) kapalı.
   - Modüller: aynı adlı tipler modül yoluyla ayrılır (`K$lib`); takma ad kapsamlıdır, çakışması T024; lineerlik, çeşit yükü, sabit yazımı,
     özellik sınırı ve gerçekzamanlı zincir modül sınırında da sorulur.
