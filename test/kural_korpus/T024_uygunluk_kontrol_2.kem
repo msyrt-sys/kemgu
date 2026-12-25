@@ -1,0 +1,5 @@
+// RET T024 5 8 1456970459
+özellik P {}
+yapı S { n: tam32; }
+uygula P için S {}
+uygula P için S {}

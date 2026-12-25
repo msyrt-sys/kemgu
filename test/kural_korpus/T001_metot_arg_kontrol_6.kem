@@ -1,0 +1,4 @@
+// RET T001 4 32 1798287709
+yapı S {}
+uygula S { işlev m(kendin, x: tam32) {} }
+işlev f(y: S, z: tam32) { y.m(f); }

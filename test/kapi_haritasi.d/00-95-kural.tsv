@@ -1,0 +1,5 @@
+tools/kural/*	calistir_dil_tanimi
+tests/kural/*	calistir_dil_tanimi
+test/kural_korpus/*	calistir_dil_tanimi
+tests/drivers/mk/95-kural.mk	calistir_dil_tanimi calistir_kapi_kayit calistir_kapi_secici
+docs/drivers/codex95_*	calistir_belge_kapisi

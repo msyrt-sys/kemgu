@@ -1,0 +1,4 @@
+// OK 1456970459
+özellik P {}
+yapı S { n: tam32; }
+uygula P için S {}

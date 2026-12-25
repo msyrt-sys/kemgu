@@ -1,0 +1,4 @@
+// OK 86102129
+yapı S { n: tam32; }
+uygula S { işlev m<T>(kendin, a: T, b: T) {} }
+işlev f(s: S, a: işlev() -> tam32, b: işlev() -> metin) { s.m(a, a); }

@@ -1,0 +1,2 @@
+// RET V020 2 51 1488971133
+işlev f(a: vektör<tam32, 4>) { vektor_eleman(a, 1.5); }

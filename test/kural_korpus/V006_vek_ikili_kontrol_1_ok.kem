@@ -1,0 +1,2 @@
+// OK 174770390
+işlev f(a: vektör<kesirli64, 4>) { a + a; }

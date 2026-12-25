@@ -1,0 +1,2 @@
+// RET L007 2 47 754259273
+yapı tekkez S { x: tam32; } işlev f(s: S) { kullan(s); imha(s); }

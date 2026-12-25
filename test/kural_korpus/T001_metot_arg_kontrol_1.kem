@@ -1,0 +1,4 @@
+// RET T001 4 61 1967858942
+yapı K<T> { v: T; }
+uygula<T> K<T> { işlev m(&kendin, a: Dizi<T>) {} }
+işlev f(a: K<tam32>, x: Dizi<tam32>, y: Dizi<tam64>) { a.m(y); }

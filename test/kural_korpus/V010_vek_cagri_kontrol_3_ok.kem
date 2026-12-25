@@ -1,0 +1,2 @@
+// OK 1024293381
+işlev f(a: vektör<tam32, 4>, m: vektör<mantıksal, 4>) { vektor_sec(m, a, a); }
