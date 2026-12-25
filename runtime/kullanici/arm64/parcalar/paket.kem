@@ -1,0 +1,11 @@
+çıplak işlev pk_sha_cagir(rho: *tam8,s: Dizi<sabitsüre<dtam32>>,b: Dizi<sabitsüre<dtam32>>) {
+    değişken sp: *tam64=(&s) olarak *tam64; değişken bp: *tam64=(&b) olarak *tam64;
+    değişken durum: tam64=*sp; değişken blok: tam64=*bp;
+    satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $0
+mov x1, $1
+mov x2, $2
+bl sha256_blok_sikistir"#
+        girdi("r",rho) girdi("r",durum) girdi("r",blok)
+        bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}")
+        bozulan("~{memory}") bozulan("~{cc}") }
+}

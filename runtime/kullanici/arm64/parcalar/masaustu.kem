@@ -1,0 +1,58 @@
+çıplak işlev masa_profil_saat() -> tam64 {
+    değişken t: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"isb
+mrs $0, cntvct_el0"# çıktı("=r",&t) bozulan("~{memory}") }
+    }
+    ver t;
+}
+çıplak işlev term_duzen_cagir(bolge: *tam8,is: tam64) {
+    değişken donus: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
+mov x1, $2
+bl term_duzen_bolge
+mov $0, x0"#
+            çıktı("=&r", &donus)
+            girdi("r", bolge) girdi("r", is)
+            bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}")
+        bozulan("~{memory}") bozulan("~{cc}") }
+    }
+}
+çıplak işlev masa_duvar_cagir(bolge: *tam8,is: tam64) {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
+mov x1, $2
+bl masa_duvar_bolgede
+mov $0, x0"#
+        çıktı("=&r",&sonuc) girdi("r",bolge) girdi("r",is)
+        bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}")
+        bozulan("~{memory}") bozulan("~{cc}") } }
+}
+çıplak işlev masa_uygulama_cagir(bolge: *tam8,ham: tam64,tur: tam64) {
+    değişken sonuc: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
+mov x1, $2
+mov x2, $1
+mov x3, $3
+bl masa_uygulama_bolge
+mov $0, x0"#
+        çıktı("=&r",&sonuc) girdi("r",bolge) girdi("r",ham) girdi("r",tur)
+        bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}")
+        bozulan("~{memory}") bozulan("~{cc}") } }
+}
+çıplak işlev masa_yardim_metni() -> metin {
+    değişken p: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"
+.pushsection .rodata
+.ifndef .Lmasa_yardim_veri
+.Lmasa_yardim_veri:
+.incbin "boot/masa_yardim.dat"
+.endif
+.popsection
+adrp $0, .Lmasa_yardim_veri
+add $0, $0, :lo12:.Lmasa_yardim_veri"# çıktı("=r",&p) }
+    }
+    ver sis_dize(p);
+}

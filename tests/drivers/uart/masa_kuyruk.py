@@ -29,7 +29,7 @@ işlev ksv_tus_kuyruk(b: &değişken KsvBaglam,o: TusHamOlay) -> tam64 {
     b.olay_adet=b.olay_adet+1; ver 0;
 }
 '''
-    kod += islev(kabuk, 'bm_esit')+islev(kabuk, 'kd_sayi_arg')
+    kod += islev(kabuk, 'bm_esit')+islev(ortak, 'kd_sayi_arg')
     kod += islev(ortak, 'kd_bosluk')+islev(ortak, 'kd_kalan')
     kod += next(s for s in ortak.splitlines() if s.startswith('işlev kd_bas('))+'\n'
     kod += kaynak[kaynak.index('küresel değişken ksv_kayit_pid:'):kaynak.index('işlev ksv_fare_cikar(')]

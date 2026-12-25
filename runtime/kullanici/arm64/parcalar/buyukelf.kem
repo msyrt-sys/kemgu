@@ -1,0 +1,35 @@
+çıplak işlev buyuk_tablo() -> tam64 {
+    değişken p: tam64 = 0;
+    güvensiz {
+        satıriçi_asm {
+            mimari: arm64
+            şablon: r#".pushsection .rodata
+.ifndef .Lbuyuk_tablo
+.balign 4096
+.Lbuyuk_tablo:
+.set .Lindeks, 0
+.rept 327680
+.byte ((.Lindeks * 29 + (.Lindeks >> 12) * 13) & 255)
+.set .Lindeks, .Lindeks + 1
+.endr
+.endif
+.popsection
+adrp $0, .Lbuyuk_tablo
+add $0, $0, :lo12:.Lbuyuk_tablo"#
+            çıktı("=r",&p)
+        }
+    }
+    ver p;
+}
+çıplak işlev buyuk_bss() -> tam64 {
+    değişken p: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#".pushsection .bss
+.ifndef .Lbuyuk_bss
+.balign 4096
+.Lbuyuk_bss: .skip 1310720
+.endif
+.popsection
+adrp $0, .Lbuyuk_bss
+add $0, $0, :lo12:.Lbuyuk_bss"# çıktı("=r",&p) } }
+    ver p;
+}

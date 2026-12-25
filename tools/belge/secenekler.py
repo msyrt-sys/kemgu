@@ -13,18 +13,18 @@ ORTAK = {
     "find": "-name -ad -tip -tur -boyut -yeni", "bul": "-ad -tip -tur -boyut -yeni",
     "koşul": "-f -d -eq -ne -lt -le -gt -ge", "arsiv": "--sakli --deflate",
     "zip": "--deflate", "cozumle": "--aaaa --ters", "gizli": "--kip",
-    "mavlink": "--hedef --kip --kaydet --ham",
+    "mavlink": "--hedef --kip --kaydet --ham", "kilavuz": "--kok", "tarih": "-I",
 }
 X86 = {
     "izle": "-r", "cp": "-r", "oldur": "-DURDUR -SURDUR -SONLANDIR -KULLANICI1",
-    "ls": "-l --renk", "kilavuz": "--kok", "fsck": "--onar",
+    "ls": "-l --renk", "fsck": "--onar",
     "kur": "--liste --sil --evet --sifreli --onayla", "geri_yukle": "--degistir",
-    "yedekle": "--artimli --deflate", "guncelle": "--denetle", "tarih": "-I",
+    "yedekle": "--artimli --deflate", "guncelle": "--denetle",
     "bicimle": "--metin --ham", "iz": "-c", "calistir": "-e -x", "ps": "-kaynak",
     "bagla": "--yazilabilir", "donanim": "--json", "indir": "--bildirim",
 }
 ARM = {"ls": "-l", "cp": "-r", "calistir": "-e", "wc": "-l -w -c", "indir": "-k --devam",
-       "head": "-n", "tail": "-n"}
+       "head": "-n", "tail": "-n", "oldur": "-DURDUR -SURDUR -SONLANDIR -KULLANICI1"}
 KISA = {"grep": "k", "sort": "b|metin_bayt\\(s,1\\)", "uniq": "b", "kes": "ad", "say": "k"}
 TAKMA = {"ara": "grep", "sirala": "sort", "tekil": "uniq", "bas": "head", "son": "tail"}
 # Başka programa iletilen parametreler. Hedef programda ayrıca denetlenir.

@@ -23,12 +23,11 @@ def pin(acik, boy=32):
 
 def arm_tasima(adet):
     tasima = Path('runtime/kullanici/x86_64/kem_ssh_ulasim.kem').read_text(encoding='utf-8')
-    ithal = 'kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak };'
-    assert tasima.count(ithal) == 1
+    assert 'kul_rastgele_tohum()' in tasima
     # Tohumlar yalnız bu geçici QEMU imajında kullanılır.
     uretec = ["""küresel değişken arm_ssh_tohum_sira: tam32=0;
-işlev rastgele_x86_kaynak() -> tam32 { ver 1; }
-işlev rastgele_x86_tohum() -> sonuç<Dizi<dtam8>,metin> {
+işlev kul_rastgele_kaynak() -> tam32 { ver 1; }
+işlev kul_rastgele_tohum() -> sonuç<Dizi<dtam8>,metin> {
     değişken sira: tam32=0;
     güvensiz { arm_ssh_tohum_sira=arm_ssh_tohum_sira+1; sira=arm_ssh_tohum_sira; }
 """]
@@ -36,7 +35,7 @@ işlev rastgele_x86_tohum() -> sonuç<Dizi<dtam8>,metin> {
         tohum = ','.join(f'{b} olarak dtam8' for b in secrets.token_bytes(32))
         uretec.append(f'    eğer sira=={i} {{ ver tamam([{tohum}]); }}')
     uretec.append('    ver hata("ARM SSH kâhin tohum sınırı");\n}')
-    return tasima.replace(ithal, '\n'.join(uretec))
+    return tasima + '\n' + '\n'.join(uretec)
 
 
 def qemu_argv(dizin, derleyici, kaynak):

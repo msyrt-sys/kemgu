@@ -1,19 +1,4 @@
 // Süre kâhini aynı CPU yükünü yaprak, beklenen torun ve yetim torun olarak çalıştırır.
-çıplak işlev agacden_is() -> tam64 {
-    değişken kalan: tam64=120000000;
-    değişken toplam: tam64=0;
-    güvensiz {
-        satıriçi_asm {
-            mimari: x86_64
-            şablon: r#"1: addq %rcx, %rax
-decq %rcx
-jnz 1b"#
-            çıktı("={rax}",&toplam) çıktı("={rcx}",&kalan)
-            girdi("0",toplam) girdi("1",kalan) bozulan("~{cc}")
-        }
-    }
-    ver toplam;
-}
 işlev agacden_yaprak() -> tam64 {
     değişken n: tam32=3;
     iken n>0 {

@@ -9,8 +9,8 @@ küresel değişken av_bagli_disk: tam64 = 0;
 çıplak işlev afd_tablo(r: tam64) -> tam64 {
     değişken d: tam64=kg_oku64(r+144);
     değişken n: tam64=kg_oku64(d+72);
-    değişken pid: tam64=kg_oku64(r+64);
-    ver d+KAP_KAYIT+n*KAP_BOY+(pid-1)*AFD_TABLO;
+    değişken yuva: tam64=(r-d-KAP_KAYIT)/KAP_BOY;
+    ver d+KAP_KAYIT+n*KAP_BOY+yuva*AFD_TABLO;
 }
 çıplak işlev afd_kur(r: tam64) -> mantıksal {
     değişken t: tam64=afd_tablo(r);
@@ -22,7 +22,7 @@ küresel değişken av_bagli_disk: tam64 = 0;
 çıplak işlev afd_yuva(t: tam64,fd: tam64) -> tam64 {
     eğer fd<3 veya fd>=16 { ver 0; }
     değişken s: tam64=t+8+fd*AFD_YUVA;
-    eğer kg_oku64(s+8)==0 { ver 0; }
+    eğer kg_oku64(s+8)!=1 { ver 0; }
     ver s;
 }
 çıplak işlev afd_metin(p: tam64) -> metin {
@@ -44,10 +44,19 @@ mrs $0, par_el1"# çıktı("=&r",&par) girdi("r",va) bozulan("~{memory}") } }
 }
 çıplak işlev afd_aralik(p: tam64,n: tam64,yaz: mantıksal) -> mantıksal {
     değişken son: tam64=KAP_OZEL+KAP_SAYFA*4096;
+    eğer p>=KG_ELF_ALT { son=KG_ELF_UST; }
     eğer p<KG_USER_MIN veya p>=son veya n<0 veya n>son-p { ver yanlış; }
     değişken adres: tam64=p;
     iken adres<p+n {
-        eğer değil afd_izin(adres,yaz) { ver yanlış; }
+        eğer değil afd_izin(adres,yaz) {
+            // İlk dokunuş, örneğin oku(fd,malloc(n),n), çekirdekten gelebilir.
+            eğer adres<KG_ELF_HEAP veya adres>=KG_ELF_SON veya ael_isler==0 { ver yanlış; }
+            değişken tt: tam64=kap_ttbr();
+            değişken i: tam64=(tt>>48)-32;
+            eğer i<0 veya i>=8 { ver yanlış; }
+            değişken r: tam64=kg_oku64(ael_isler+i*8);
+            eğer r==0 veya kg_oku64(r+8)!=tt veya değil ael_buyut(r,adres) veya değil afd_izin(adres,yaz) { ver yanlış; }
+        }
         adres=((adres>>12)+1)<<12;
     }
     ver doğru;
@@ -107,13 +116,13 @@ işlev afd_mutasyon(d: &değişken KabukDisk,y: KabukYol,sec: FatYazIslem) -> ta
     eşleş kd_mutasyon(d,y,sec) { hata(e) => { ver ksv_hata(e); } tamam(v) => { ver 0; } }
 }
 işlev afd_ac(d: &değişken KabukDisk,t: tam64,y: KabukYol,kip: tam64) -> tam64 {
-    eğer kip<0 veya kip>31 veya ((kip&14)!=0 ve (kip&1)==0) veya ((kip&16)!=0 ve kip!=16) { ver -22; }
+    eğer kip<0 veya (kip>31 ve kip!=35) veya ((kip&14)!=0 ve (kip&1)==0) veya ((kip&16)!=0 ve kip!=16) { ver -22; }
     eğer y.indeks== -2 ve kip!=16 { ver -21; }
     eğer (kip&1)!=0 {
         değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
         eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver ksv_hata(e); } tamam(v) => {} }
     }
-    değişken fd: tam64=3; iken fd<16 ve afd_yuva(t,fd)!=0 { fd=fd+1; }
+    değişken fd: tam64=3; iken fd<16 ve kg_oku64(t+16+fd*AFD_YUVA)!=0 { fd=fd+1; }
     eğer fd==16 { ver -24; }
     değişken boy: tam64=0;
     değişken bos: Dizi<dtam8> =[];
@@ -123,6 +132,7 @@ işlev afd_ac(d: &değişken KabukDisk,t: tam64,y: KabukYol,kip: tam64) -> tam64
             değişken rr: tam64=afd_mutasyon(d,y,FatYazIslem::Yaz(bos)); eğer rr<0 { ver rr; }
         }
         tamam(g) => {
+            eğer kip==35 { ver -17; }
             eğer g.dizin_mi ve kip!=16 { ver -21; }
             eğer değil g.dizin_mi ve kip==16 { ver -20; }
             eğer (kip&8)!=0 {
@@ -246,7 +256,7 @@ işlev afd_boru_ac(t: tam64,p: tam64) -> tam64 {
     eğer değil afd_aralik(p,16,doğru) { ver -14; }
     değişken oku: tam64=0; değişken fd: tam64=3;
     iken fd<16 {
-        eğer afd_yuva(t,fd)==0 {
+        eğer kg_oku64(t+16+fd*AFD_YUVA)==0 {
             eğer oku==0 { oku=fd; }
             değilse {
                 değişken r: tam64=t+8+oku*AFD_YUVA; değişken w: tam64=t+8+fd*AFD_YUVA;
@@ -258,6 +268,25 @@ işlev afd_boru_ac(t: tam64,p: tam64) -> tam64 {
         fd=fd+1;
     }
     ver -24;
+}
+// Boru yuvasının ilk sözcüğü çocukların başvuru sayısıdır. Üst süreç
+// kendi ucunu kapatırsa son çocuk bırakana kadar yuva yeniden verilmez.
+çıplak işlev afd_uc_kapat(s: tam64) {
+    eğer kg_oku64(s)>0 { kg_yaz64(s+8,2); ver; }
+    değişken es: tam64=kg_oku64(s+24);
+    eğer es!=0 { kg_yaz64(es+24,0); }
+    kap_sifir(s,AFD_YUVA);
+}
+çıplak işlev afd_uc_birak(adres: tam64) {
+    değişken s: tam64=kg_oku64(adres);
+    eğer s==0 { ver; }
+    kg_yaz64(adres,0);
+    kg_yaz64(s,kg_oku64(s)-1);
+    eğer kg_oku64(s+8)==2 { afd_uc_kapat(s); }
+}
+çıplak işlev afd_uclari_birak(r: tam64) {
+    değişken d: tam64=kg_oku64(r+144);
+    afd_uc_birak(d+216); afd_uc_birak(d+224);
 }
 işlev afd_boru_bayt(t: tam64,s: tam64,p: tam64,n: tam64,yaz: mantıksal) -> tam64 {
     eğer n<0 veya n>16384 { ver -22; }
@@ -300,7 +329,7 @@ sabit AFD_UDP_ADIM: tam64=1016;
 işlev afd_udp_yeni(t: tam64,tur: tam64) -> tam64 {
     eğer tur!=2 { ver -93; }
     değişken fd: tam64=3;
-    iken fd<16 ve afd_yuva(t,fd)!=0 { fd=fd+1; }
+    iken fd<16 ve kg_oku64(t+16+fd*AFD_YUVA)!=0 { fd=fd+1; }
     eğer fd==16 { ver -24; }
     değişken s: tam64=t+8+fd*AFD_YUVA;
     kg_yaz64(s,t+8+AFD_META+(fd+1)*4096);
@@ -476,21 +505,62 @@ işlev afd_kilitle(d: &değişken KabukDisk,r: tam64,t: tam64,fd: tam64,kip: tam
     }
 }
 
+// Gömülü 64 KiB sınamalarının hizmet kümesi sabit kalır. FAT ELF'leri
+// x86 ile aynı dağıtıcıya girer. Disk değişikliklerini BSP'ye geri yaz.
+sabit KX_SIS_YAZ: tam64 = 44;
+yapı KsvBaglam { disk: KabukDisk; r: tam64; }
 işlev afd_dagit(d: &değişken KabukDisk,r: tam64) -> tam64 {
     değişken sp: tam64=kg_oku64(r);
     değişken num: tam64=kg_oku64(r+72);
     değişken a: tam64=kg_oku64(sp);
     değişken b: tam64=kg_oku64(sp+8);
     değişken c: tam64=kg_oku64(sp+16);
+    eğer kg_oku64(kg_oku64(r+144)+120)!=0 ve num>40 {
+        eğer kg_oku64(afd_tablo(r))!=kg_oku64(r+64) { ver -9; }
+        güvensiz {
+            değişken bag: KsvBaglam=KsvBaglam {disk:*d,r:r};
+            değişken sonuc: tam64=0;
+            eğer av_yerel_abi(num) { sonuc=av_elf_hizmet(&değişken bag.disk,r,num,a,b,c); }
+            değilse { sonuc=ksv_dagit(&değişken bag,num,a,b,c); }
+            *d=bag.disk;
+            ver sonuc;
+        }
+    }
+    ver afd_hizmet(d,r,num,a,b,c);
+}
+işlev afd_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     değişken t: tam64=afd_tablo(r);
     eğer kg_oku64(t)!=kg_oku64(r+64) { ver -9; }
     eğer num== -1 {
         dosya_kilit_birak(d.kilitler,kg_oku64(t),-1);
         ver 0;
     }
+    eğer kg_oku64(kg_oku64(r+144)+120)!=0 {
+        eğer (a==0 veya a==1) ve (num==42 veya num==43 veya num==44) {
+            değişken kayit: tam64=kg_oku64(r+144);
+            değişken yer: tam64=kayit+216+a*8;
+            değişken s: tam64=kg_oku64(yer);
+            eğer s!=0 {
+                eğer num==42 { afd_uc_birak(yer); ver 0; }
+                değişken ana: tam64=kg_oku64(kayit+200);
+                değişken n: tam64=afd_boru_bayt(afd_tablo(ana),s,b,c,num==44);
+                eğer n== -11 { ver AFD_BEKLIYOR; }
+                ver n;
+            }
+            eğer kg_oku64(kayit+232+a*8)!=0 { ver -9; }
+        }
+        eğer kg_oku64(r+96)!=0 ve ((num==43 ve a==0) veya (num==44 ve a==1)) {
+            ver ael_akis(kg_oku64(r+96),b,c,num==43);
+        }
+        eğer değil kap_dosya_syscall(num) {
+            ver av_elf_hizmet(d,r,num,a,b,c);
+        }
+    }
     eğer num==95 { ver afd_kilitle(d,r,t,a,b); }
     eğer num==40 { ver 2; }
-    eğer num==54 { ver 0; }
+    eğer num==54 {
+        eşleş kd_sync(d) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{ver 0;} }
+    }
     eğer num==69 { ver afd_boru_ac(t,a); }
     eğer num==74 { ver afd_udp_yeni(t,a); }
     eğer num==76 veya num==80 veya num==81 {
@@ -526,19 +596,32 @@ işlev afd_dagit(d: &değişken KabukDisk,r: tam64) -> tam64 {
         değişken boru: mantıksal=tur==AFD_BORU_OKU veya tur==AFD_BORU_YAZ;
         eğer num==42 {
             eğer boru {
-                değişken es: tam64=kg_oku64(s+24);
-                eğer es!=0 { kg_yaz64(es+24,0); }
+                afd_uc_kapat(s); ver 0;
             }
             dosya_kilit_birak(d.kilitler,kg_oku64(t),a);
-            kap_sifir(s,AFD_YUVA); ver 0;
+            afd_akis_birak(s); kap_sifir(s,AFD_YUVA); ver 0;
         }
         eğer tur==AFD_UDP { ver -88; }
         eğer boru {
-            eğer num==43 veya num==44 { ver afd_boru_bayt(t,s,b,c,num==44); }
+            eğer num==43 veya num==44 {
+                değişken sonuc: tam64=afd_boru_bayt(t,s,b,c,num==44);
+                eğer sonuc== -11 ve kg_oku64(s+24)!=0 ve kg_oku64(kg_oku64(s+24))>0 { ver AFD_BEKLIYOR; }
+                ver sonuc;
+            }
             eğer num==45 { ver -29; }
             ver -20;
         }
         değişken y: KabukYol=KabukYol {indeks:kg_oku64(s+16) olarak tam32,yol:afd_metin(kg_oku64(s+24))};
+        eğer kg_oku64(s)!=0 ve (num==43 veya num==44) {
+            eğer c<0 veya c>16384 { ver -22; }
+            eğer num==44 ve kg_oku64(kg_oku64(s))!=2 { ver -9; }
+            eğer c==0 { ver 0; }
+            eğer değil afd_aralik(b,c,num==43) { ver -14; }
+            değişken konum: tam64=kg_oku64(s+40);
+            değişken n: tam64=kv_akis_veri(kg_oku64(s),konum,b,c,num==44);
+            eğer n>0 { kg_yaz64(s+40,konum+n); }
+            ver n;
+        }
         eğer num==43 { ver afd_oku(d,s,y,b,c); }
         eğer num==44 { ver afd_yaz(d,s,y,b,c); }
         eğer num==45 { ver afd_konumla(d,s,y,b,c); }
@@ -597,7 +680,7 @@ işlev av_aktar(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mant�
     değişken eski: tam64=0;
     // BSP bu çağrıyı kesmeler kapalıyken yürütür. Bölgesiz FAT ve yol
     // yerleşikleri de geçici alanı kullanır. FD ve çalışma dizini ham alandadır.
-    değişken dosya: mantıksal=num>=41 ve num<=53;
+    değişken dosya: mantıksal=(num>=41 ve num<=53) veya av_elf_cocuk_mu(num) veya av_elf_yol_mu(num);
     güvensiz {
         eski=kem_global_bolge;
         eğer dosya { kem_global_bolge=bolge olarak tam64; }
@@ -619,6 +702,12 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x
     eğer av_bagli_disk!=0 {
         değişken num: tam64=kg_oku64(r+72);
         kg_yaz64(r+72,-1); afd_vekil(r); kg_yaz64(r+72,num);
+    }
+    değişken fd: tam64=3;
+    iken fd<16 {
+        değişken s: tam64=afd_yuva(t,fd);
+        eğer s!=0 { afd_akis_birak(s); }
+        fd=fd+1;
     }
     kg_yaz64(t,0);
 }
@@ -649,4 +738,52 @@ işlev av_oturum_baslat(k: &değişken KabukDisk) -> mantıksal {
     kap_iade(d);
     güvensiz { av_bagli_disk=0; }
     ver sonuc==0;
+}
+
+
+// UDP ve boru yuvaları ilk sözcüğü farklı amaçlarla kullanır.
+çıplak işlev afd_akis_birak(s: tam64) {
+    eğer kg_oku64(s+16)>=0 ve kg_oku64(s)!=0 {
+        free(kg_oku64(s) olarak *tam8); kg_yaz64(s,0);
+    }
+}
+işlev afd_akis(d: &değişken KabukDisk,r: tam64,fd: tam64,kip: tam64,sinir: tam64) -> tam64 {
+    değişken s: tam64=afd_yuva(afd_tablo(r),fd);
+    eğer s==0 { ver -9; }
+    eğer kg_oku64(s+16)<0 veya kg_oku64(s+32)==16 { ver -22; }
+    değişken y: KabukYol=KabukYol {indeks:kg_oku64(s+16) olarak tam32,yol:afd_metin(kg_oku64(s+24))};
+    değişken t: tam64=kg_oku64(s);
+    eğer kip==3 {
+        eğer sinir!=0 veya t==0 veya kg_oku64(t)!=2 { ver -22; }
+        değişken n: tam32=kg_oku64(t+16) olarak tam32;
+        değişken v: Dizi<dtam8> =bayt_sifir(n);
+        değişken i: tam32=0;
+        iken i<n { dizi_yaz(v,i,kis_buf_oku8(t+4096,i) olarak dtam8); i=i+1; }
+        değişken sonuc: tam64=afd_mutasyon(d,y,FatYazIslem::Degistir(v));
+        eğer sonuc==0 { afd_akis_birak(s); }
+        ver sonuc;
+    }
+    eğer t!=0 veya (kip!=1 ve kip!=2) veya sinir<0 veya sinir>67108864 { ver -22; }
+    eğer kip==1 {
+        eşleş afd_bilgi(d,y) { hata(e)=>{ver ksv_hata(e);} tamam(g)=>{
+            eğer g.boyut>sinir { ver -27; }
+            sinir=g.boyut;
+        } }
+    } değilse eğer (kg_oku64(s+32)&5)!=1 { ver -9; }
+    // Küçük virt makinesinde tek bir akış çekirdek öbeğini tüketemez.
+    eğer sinir>1048576 { ver -12; }
+    güvensiz { t=malloc(4096+sinir) olarak tam64; }
+    eğer t==0 { ver -12; }
+    kg_yaz64(t,kip); kg_yaz64(t+8,sinir); kg_yaz64(t+16,0);
+    eğer kip==1 {
+        eşleş kv_tum(d,y,sinir olarak tam32) {
+            hata(e)=>{güvensiz { free(t olarak *tam8); } ver ksv_hata(e);}
+            tamam(b)=>{
+                değişken i: tam32=0;
+                için bayt: b { kis_buf_yaz8(t+4096,i,bayt olarak tam32); i=i+1; }
+                kg_yaz64(t+16,i olarak tam64);
+            }
+        }
+    }
+    kg_yaz64(s,t); kg_yaz64(s+40,0); ver 0;
 }

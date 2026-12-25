@@ -44,7 +44,7 @@ kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_bayt, vt_metin, vt_oturum_bit
 kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::jpeg::{ jpeg_coz, jpeg_imza };
 kullan drivers::ekran::png::{ PngResim, png_imza, png_siyah_piksel };
-kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_yaz, tarama_piksel };
+kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_yaz, tarama_piksel, tarama_gorunum, tarama_yakinlik };
 kullan test::ornekler::kem_os_resim::{ resim_png_coz };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ekran::yazi_gri::{ yazi_gri_kapsam, yazi_gri_renk };
@@ -113,22 +113,6 @@ küresel değişken masa_profil_cizim: tam64=0;
 küresel değişken masa_profil_sunum: tam64=0;
 küresel değişken masa_profil_olcek: tam64=0;
 
-çıplak işlev masa_profil_saat() -> tam64 {
-    değişken t: tam64=0;
-    güvensiz {
-        satıriçi_asm {
-            mimari: x86_64
-            şablon: r#"lfence
-rdtsc
-lfence
-shlq $$32,%rdx
-orq %rdx,%rax"#
-            çıktı("={rax}",&t)
-            bozulan("~{rdx}") bozulan("~{cc}") bozulan("~{memory}")
-        }
-    }
-    ver t;
-}
 
 yapı MasaDosyaSurukle { kimlik: tam32; x: tam32; y: tam32; yol: metin; bolge: tam64; }
 yapı MasaDosyaGirdi { ad: metin; parca_yolu: metin; dizin: mantıksal; cop_yuva: metin; kip: tam32; doluluk: tam64; }
@@ -430,9 +414,7 @@ işlev term_gorunum(baglam: tam64, taban: tam64, p: Pencere, y: tam32) -> tam32 
                     değişken son: tam32=masa_alt(ic.klip_sag,p.x+8+gen);
                     iken x<son {
                         değişken z: tam32=tr.galeri.yakin;
-                        değişken sy: tam32=(y-28+yuk*(z-1)/2)*r.yuk/(yuk*z);
-                        değişken sx: tam32=(x-p.x-8+gen*(z-1)/2)*r.gen/(gen*z);
-                        masa_piksel(taban,x,tarama_piksel(r,sx,sy));
+                        masa_piksel(taban,x,tarama_gorunum(r,x-p.x-8,y-28,gen,yuk,z));
                         x=x+1;
                     }
                 }
@@ -643,27 +625,6 @@ işlev term_duzen_bolge(is: tam64) {
     }
 }
 // Gizli bölge argümanını çekirdek syscall vekiliyle aynı ABI üzerinden verir.
-çıplak işlev term_duzen_cagir(bolge: *tam8,is: tam64) {
-    değişken donus: tam64=0;
-    güvensiz {
-        satıriçi_asm {
-            mimari: x86_64
-            şablon: r#"movq $1, %rdi
-movq $2, %rsi
-movq %rsp, %r11
-andq $$-16, %rsp
-subq $$16, %rsp
-movq %r11, (%rsp)
-call term_duzen_bolge
-movq (%rsp), %rsp"#
-            çıktı("={rax}", &donus)
-            girdi("r", bolge) girdi("r", is)
-            bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
-            bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
-            bozulan("~{memory}") bozulan("~{cc}")
-        }
-    }
-}
 işlev term_duzen(t: &değişken MasaTerminal,tus: TusOlayi,iptal: mantıksal,pano: metin) -> seçimlik<metin> {
     eğer değil t.yeniden_boyutlanir {
         eğer iptal { satir_iptal(&değişken t.duzen); ver hiç; }
@@ -1315,24 +1276,6 @@ işlev masa_duvar_bolgede(is: tam64) {
         eğer metin_uzunluk((*p).yol)==0 { (*p).resim=masa_duvar_oku((*p).tampon); }
         değilse { (*p).resim=masa_resim_oku(sis_ac((*p).yol,0),(*p).tampon); }
     }
-}
-çıplak işlev masa_duvar_cagir(bolge: *tam8,is: tam64) {
-    değişken sonuc: tam64=0;
-    güvensiz { satıriçi_asm {
-        mimari:x86_64
-        şablon:r#"movq $1,%rdi
-movq $2,%rsi
-movq %rsp,%r11
-andq $$-16,%rsp
-subq $$16,%rsp
-movq %r11,(%rsp)
-call masa_duvar_bolgede
-movq (%rsp),%rsp"#
-        çıktı("={rax}",&sonuc) girdi("r",bolge) girdi("r",is)
-        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
-        bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
-        bozulan("~{cc}") bozulan("~{memory}")
-    } }
 }
 işlev masa_duvar_yukle(yol: metin,is: tam64) -> MasaDuvarOkuma {
     değişken v: MasaDuvarOkuma=MasaDuvarOkuma {yol:yol,tampon:is,resim:hiç,bolge:0};
@@ -4287,26 +4230,6 @@ işlev masa_gecici_ciz(t: &değişken MasaTerminal,is: tam64,tur: tam32,ayar: se
         masa_gecici_islem((&a) olarak *MasaGeciciCizim olarak tam64,tur olarak tam64);
     }
 }
-çıplak işlev masa_uygulama_cagir(bolge: *tam8,ham: tam64,tur: tam64) {
-    değişken sonuc: tam64=0;
-    güvensiz { satıriçi_asm {
-        mimari:x86_64
-        şablon:r#"movq $1,%rdi
-movq $2,%rsi
-movq $1,%rdx
-movq $3,%rcx
-movq %rsp,%r11
-andq $$-16,%rsp
-subq $$16,%rsp
-movq %r11,(%rsp)
-call masa_uygulama_bolge
-movq (%rsp),%rsp"#
-        çıktı("={rax}",&sonuc) girdi("r",bolge) girdi("r",ham) girdi("r",tur)
-        bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
-        bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
-        bozulan("~{cc}") bozulan("~{memory}")
-    } }
-}
 işlev web_paket_ac(t: &değişken MasaTerminal,is: tam64,geri: mantıksal) {
         t.web.an=dosya_cop_zaman(is); t.web.yeniden_ac=geri;
         t.web.ileti="Sayfa verisi okunamadı";
@@ -4924,9 +4847,7 @@ işlev resim_mi(ad: metin) -> mantıksal {
 // Aynı dizindeki resimleri ilk ok tuşunda topla. Her geçişte önceki
 // resmin çözülmüş piksellerini bırak. Bozuk komşudan geri dönülebilir.
 işlev resim_tus(t: &değişken MasaTerminal,kod: tam64,u: tam64,is: tam64) {
-    eğer u==43 { t.galeri.yakin=masa_alt(4,t.galeri.yakin+1); }
-    eğer u==45 { t.galeri.yakin=masa_ust(1,t.galeri.yakin-1); }
-    eğer u==48 { t.galeri.yakin=1; }
+    t.galeri.yakin=tarama_yakinlik(t.galeri.yakin,u olarak tam32);
     eğer kod!=331 ve kod!=333 { ver; }
     eğer dizi_boyut(t.galeri.adlar)==0 {
         değişken yol: metin=dosya_ust(t.belge.yol);
@@ -5039,8 +4960,7 @@ işlev galeri_tus(t: &değişken MasaTerminal,kod: tam64,mod: tam64,unicode: tam
         eğer kod==331 { i=t.galeri.sec-1; }
         eğer i>=0 ve i<dizi_boyut(t.galeri.adlar) { galeri_sec(t,i,is); }
     } değilse eğer t.galeri.bolge!=0 {
-        eğer unicode==43 { t.galeri.yakin=masa_alt(4,t.galeri.yakin+1); }
-        eğer unicode==45 { t.galeri.yakin=masa_ust(1,t.galeri.yakin-1); }
+        t.galeri.yakin=tarama_yakinlik(t.galeri.yakin,unicode olarak tam32);
     }
     galeri_ciz(t);
 }
@@ -6113,20 +6033,6 @@ işlev belge_bolgeli(bolge: tam64,ham: tam64) {
         masa_uygulama_cagir(bolge olarak *tam8,ham,MASA_BOLGE_BELGE);
         kem_global_bolge=once;
     }
-}
-çıplak işlev masa_yardim_metni() -> metin {
-    değişken p: tam64=0;
-    güvensiz {
-        satıriçi_asm { mimari: x86_64 şablon: r#"
-.pushsection .rodata
-.ifndef .Lmasa_yardim_veri
-.Lmasa_yardim_veri:
-.incbin "boot/masa_yardim.dat"
-.endif
-.popsection
-leaq .Lmasa_yardim_veri(%rip), $0"# çıktı("=r",&p) }
-    }
-    ver sis_dize(p);
 }
 işlev belge_ir_islev(ir: metin,bas: tam32,son: tam32) -> metin {
     eğer son-bas<7 veya metin_kes(ir,bas,7)!="define " { ver ""; }
