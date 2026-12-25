@@ -478,6 +478,25 @@ işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>
 }
 
 // PID sırasından başlayarak boş yuva seç. Başarısız yükleme PID tüketmez.
+// Sekiz yuva. Adım sıfırsa tablo kayıt işaretçileri taşır.
+// Bitişik kayıtlarda durum alanı sıfır olan yuva boş kabul edilir.
+çıplak işlev kg_is_kaydi(tablo: tam64,adim: tam64,durum: tam64,i: tam64) -> tam64 {
+    eğer tablo==0 veya i<0 veya i>=8 { ver 0; }
+    eğer adim==0 { ver kg_oku64(tablo+i*8); }
+    değişken r: tam64=tablo+i*adim;
+    eğer kg_oku64(r+durum)==0 { ver 0; }
+    ver r;
+}
+çıplak işlev kg_pid_yuva(tablo: tam64,adim: tam64,durum: tam64,kimlik: tam64,pid: tam64) -> tam64 {
+    eğer pid<=0 { ver -1; }
+    değişken i: tam64=0;
+    iken i<8 {
+        değişken r: tam64=kg_is_kaydi(tablo,adim,durum,i);
+        eğer r!=0 ve kg_oku64(r+kimlik)==pid { ver i; }
+        i=i+1;
+    }
+    ver -1;
+}
 çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
     değişken n: tam64=0;
     iken n<8 {

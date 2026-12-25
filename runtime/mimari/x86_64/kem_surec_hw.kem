@@ -74,14 +74,7 @@ küresel değişken kxs_terminal_boyutlari: tam64 = 0;
     ver 0;
 }
 çıplak işlev kxs_pid_yuva(pid: tam64) -> tam64 {
-    eğer pid <= 0 { ver -1; }
-    değişken i: tam64 = 0;
-    iken i < KXS_YUVA_ADEDI {
-        değişken r: tam64 = kxs_baglam(i);
-        eğer kxm_o64(r+KXS_DURUM_OFS) != KXS_BOS ve kxm_o64(r+KXS_PID_OFS) == pid { ver i; }
-        i=i+1;
-    }
-    ver -1;
+    ver kg_pid_yuva(kxs_baglam(0),KXS_KAYIT_BOYU,KXS_DURUM_OFS,KXS_PID_OFS,pid);
 }
 küresel değişken kxs_havuz_dolu: tam64 = 0;
 çıplak işlev kxs_yuva_ayir() -> tam64 {

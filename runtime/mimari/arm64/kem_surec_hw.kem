@@ -578,21 +578,14 @@ kullan drivers::elf::elf64::{ Elf64, elf64_coz, elf64_surec };
 // tutar. Kayıt ancak bütün sayfalar hazırlandıktan sonra yayımlanır.
 küresel değişken ael_isler: tam64=0;
 çıplak işlev ael_bul(pid: tam64) -> tam64 {
-    eğer ael_isler==0 { ver 0; }
-    değişken i: tam64=0;
-    iken i<8 {
-        değişken r: tam64=kg_oku64(ael_isler+i*8);
-        eğer r!=0 ve kg_oku64(r+64)==pid { ver r; }
-        i=i+1;
-    }
-    ver 0;
+    ver kg_is_kaydi(ael_isler,0,0,kg_pid_yuva(ael_isler,0,0,64,pid));
 }
 küresel değişken ael_son_pid: tam64=0;
 çıplak işlev ael_yuva(pid: tam64) -> tam64 {
     değişken dolu: tam64=0;
     değişken i: tam64=0;
     iken i<8 ve ael_isler!=0 {
-        eğer kg_oku64(ael_isler+i*8)!=0 { dolu=dolu|(1<<i); }
+        eğer kg_is_kaydi(ael_isler,0,0,i)!=0 { dolu=dolu|(1<<i); }
         i=i+1;
     }
     ver kg_surec_yuvasi(pid-1,dolu);
