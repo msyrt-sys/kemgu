@@ -1,0 +1,3 @@
+// RET T002 3 30 503342776
+modül m { genel yapı A { v: tam32; } genel sabit S: tam32 = 1; genel işlev g() -> tam32 { ver 1; } }
+işlev f() { değişken a = m::A; }

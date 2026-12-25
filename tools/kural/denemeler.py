@@ -36,7 +36,7 @@ def bicimler():
                           for v in ('f', '|| 1', 'yazdir_tam')]
     yield (1983465622,), [f'işlev f(x: Dizi<{t}>) {{ x[0](); }}'
                           for t in ('tam32', 'metin', 'mantıksal')]
-    yield (1783508349,), [f'işlev f(x: {t}) {{ x(); }}'
+    yield (1948956894,), [f'işlev f(x: {t}) {{ x(); }}'
                           for t in ('işlev() -> tam32', 'seçimlik<tam32>', 'Dizi<tam32>')]
     yield (869347828,), ['işlev g(a: tam32) {} işlev f() { değişken x = 0; ' + v + ' }'
                          for v in ('x = 1;', 'g(|| { x = 1; });', 'değişken k = || { x = 2; };')]
