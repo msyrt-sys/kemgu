@@ -35,3 +35,10 @@
 
 - 05.46 · Tohum 95, 500 ayrı nokta çifti. Tek başlarına reddi koruyan iki noktadan en az biri gizli. Birlikte 12 kabul ve 488 farklı tanılı ret. Girdi ve iki tekil sınıf `tests/kural/ciftler.tsv` içinde.
 - Konumu kayıt anında kaydıran ilk ölçüm RT005'in sonradan yazılan yerini kaçırdı. Kaydırmayı çıktı aşamasına taşıdım. Dökümde bütün tanıların yalnız seçili eksende tam bir arttığını doğruladım. 1.061 ret girdisinde satırı 1.061, sütunu 1.020 girdi yakaladı. Dil tanımının 41 örneği sütun denetlemiyor. Dosya başına yakalayan testler `tests/kural/konumlar.tsv` içinde.
+
+## Teslim öncesi son geçiş
+
+- 05.50 · Yetki türü, fazla virgül, asm alanları, çeşit, doğrusal tüketim ve jenerik çağrılarda 10 ek nokta tek başına ayrıldı. Son korpus 122 çift ve dört destek dosyası. 510 yakalama, 43 gizli, 14 farklı döküm, 18 aynı ve 16 izsiz. 75 etkin açık için örnek ve iki döküm `tests/kural/tekil.tsv` içinde.
+- Yeni çiftler gizli aday kümesini değiştirdiğinden aynı tohumla 500 çift yeniden seçildi. Son dağılım 9 kabul, 491 ret. Satır 1.071, sütun 1.030 girdide fark edildi. Ara sonuçlar yukarıda tarih sırasıyla korundu.
+- VARSAYIM · Dalga 1'in sürücü uygulaması için koyduğu dil sınırları, Dalga 95'in ölçtüğü dil örneklerinden ayrı ele alındı. Örneğin yetki ve asm içeren metinler yalnız derleyici girdisidir. Hiçbir yeni sürücü veya ISR yazılmadı. Koruma başarısı için 12 noktada LLVM yapısı esas alındı. Yalnız 498 noktada kabul/ret değişti.
+- `git fetch origin`, `git merge origin/main` ve `git merge origin/entegre/86-90` çalıştı. İki dal da zaten içeriliyor. Ana dal 2b0a4ccd, görev tabanı 2e93cf16. Tabanın 169 önceki commit'i PR farkına da giriyor. Kendi dosyalarımın kapsamı ayrıca 4ae4b73d üzerinden denetleniyor.
