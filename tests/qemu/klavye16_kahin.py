@@ -226,6 +226,12 @@ def kes(c):
     satir(c, 'kabuk')
 
 
+def ps2_say(veri):
+    # `$` tamponun sonunda da eşleşir. Yarım yazılmış son sayıyı kabul etme.
+    m = re.search(rb'^PS2_SAY (\d+) (\d+) (\d+)\n', veri, re.M)
+    return m and tuple(map(int, m.groups()))
+
+
 def tasma(c):
     c.input('girdisay 12')
     satir(c, 'PS2_SAY BASLA')
@@ -237,8 +243,7 @@ def tasma(c):
         once = c.sayi('ps2_irq1_sayi')
         c.q.call('input-send-event', {'events': olaylar})
         wait_for(c.p, lambda: c.sayi('ps2_irq1_sayi') >= once + len(olaylar))
-    m = wait_for(c.p, lambda: re.search(rb'^PS2_SAY (\d+) (\d+) (\d+)$', c.ser.read_bytes(), re.M), seconds=30)
-    bas, birak, kayip = map(int, m.groups())
+    bas, birak, kayip = wait_for(c.p, lambda: ps2_say(c.ser.read_bytes()), seconds=30)
     assert birak == 0 and kayip > 0 and adet - bas == kayip, (adet, bas, birak, kayip)
     c.key('a', False)
     satir(c, f'PS2_KAYIP {kayip} 0 0')
