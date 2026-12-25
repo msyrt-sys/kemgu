@@ -1,8 +1,1 @@
-C98-006	buyume-ad	süre
-C98-007	buyume-yerel	süre
-C98-008	buyume-alan	süre
-C98-009	buyume-tip	bellek
-C98-010	buyume-generic	bellek
-C98-011	buyume-dizi	bellek
 C98-019	boru	rc=-13,stderr=0
-C98-020	modul-tarama	önceki-yollar

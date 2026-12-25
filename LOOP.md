@@ -1046,15 +1046,16 @@
 - [x] G111 (✓ D-1054) [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
       yol kabul edilsin mi, dil 1.0 donmadan karar.
 - [x] G112 (✓ D-1053) [S] (D-1044, H2) `tamam(g) => { ver g; }` ile dönen yakalamalı kapanış G006 akışında izlenmiyor (av e kalıntısı); G42 ile birlikte.
-- [ ] G115 [S] (dalga 97) kabukta tırnak içindeki `->` çıktı yönlendirmesi sayılıyor (`echo "a -> b"`).
+- [x] G115 (✓ dalga 100) [S] (dalga 97) kabukta tırnak içindeki `->` çıktı yönlendirmesi sayılıyor (`echo "a -> b"`).
 - [ ] G116 [S] (D-1056) iki modül aynı içe aktarılmış tipe aynı adlı metot yazarsa T024 yerine clang "invalid redefinition" veriyor.
-- [ ] G117 [M] (dalga 98) C98-001…020: yarım/bozuk/dev girdide derleyici (NUL sonrası, yazma hatası, tanı yağmuru, karesel süreler, LSP evreleri).
+- [x] G117 (✓ D-1063, D-1064; 019 belgede) [M] (dalga 98) C98-001…020: yarım/bozuk/dev girdide derleyici (NUL sonrası, yazma hatası, tanı yağmuru, karesel süreler, LSP evreleri).
   Kayıtlar `docs/drivers/codex98_bulgular.md`, açık liste `tests/girdi98/acik.tsv`.
-- [ ] G118 [S] G6 koşucusunda `qemu-system-aarch64` yok: `test_surucu_genis` orada başlamıyor (ortak ön koşul ARM ister).
+- [x] G118 (✓ 25.12 kuruldu) [S] G6 koşucusunda `qemu-system-aarch64` yok: `test_surucu_genis` orada başlamıyor (ortak ön koşul ARM ister).
 - [ ] G119 [S] (D-1062) seçilerek alınan yinelenmiş `uygula`da T024 eksik (`T024_uygunluk_kontrol_2.kem`, `calistir_modul_cifti`nin tek bilinen farkı).
 - [ ] G120 [S] (D-1060) çekirdek `kanal`ında iki gönderen sınanmadı (tasarım SPSC, ileti kaybı olası); kesme girişinde FP/NEON saklanmıyor.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [ ] G122 [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyor.
+- [ ] G123 [S] (D-1064) çeşit yükünün IR metni n² büyüyor; bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
   FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
 - [x] G113 (✓ D-1051) [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
@@ -6134,6 +6135,9 @@
   - D-1063 (H2, C98-001…005, 012…018): eksik ayraç tek tanı verir. Hatadan sonra yeni deyimin ya da bildirimin başına atlanır; 2.100 düzenlemede
     toplam tanı 7.761 → 2.373, en çok 84 → 4, ret/kabul aynı. T047 gövdeyi kapatan `}`da. Tek başına CR satır sonudur, NUL yerinde L005'tir.
     Yazılamayan çıktı stderr iletisi + çıkış 1. LSP evreleri (−32002, −32601, −32600). Kapı `calistir_girdi98`, 12 sabotaj.
+  - D-1064 (H0, C98-006…011, 020): derleyicinin sona eklenen koşut dizileri (yerel, alan, varyant, metot, `uygula`, generic örnek, modül yolu)
+    `Dzn` karma dizininden aranır, ilk/son sıra ve gölge kuralı aynı, IR birebir. n = 8000 yerelde `--llvm` 52,9 → 0,4 sn, bellek 961 → 44 MB.
+    `kdl_bolge_ekle` son bloğu saklar. Kapı: `calistir_girdi98` içindeki ölçek ölçümü, 30 şekilde n → 4n CPU oranı en çok 9.
   - Dalga 99 (çekirdek ve sürücü okuması) alındı: `bicimle --metin` ve iki panelli dosya yöneticisinde Türkçe ad hizası. Kapsam dar:
     35 dosya elle, 894 dosya yalnız otomatik tarandı.
 - 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün
