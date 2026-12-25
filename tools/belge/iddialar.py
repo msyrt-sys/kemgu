@@ -49,6 +49,31 @@ ILGILI = {
 # Tam metin eşleşir. Deneydeki komut, sayaç veya teldeki ölçü değişirse
 # doğrudan eşlemenin geçerliliğini yeniden incele.
 KANIT = {
+    "Kullanici_Kilavuzu": {
+        "KEMGU düğmesi uygulama menüsünü açar.": "dalga42-menu",
+        "Görev çubuğu açık uygulamalar, saat, ağ bağlantısı, disk ve bellek durumunu gösterir.": "dalga42-cubuk",
+        "Masaüstü yeniden açıldığında pencereler geri gelir.": "dalga43-oturum",
+        "Eksik ya da bozuk kayıtta varsayılan terminal açılır.": "dalga43-oturum",
+    },
+    "Klavye_Duzeni": {
+        **dict.fromkeys((
+            "Kabuk Türkçe Q ile açılır.",
+            "Ctrl+Boşluk iki düzen arasında geçiş yapar.",
+            "Caps Lock (3A) harfleri değiştirir.",
+            "Shift ile Caps birlikteyken küçük harf çıkar.",
+            "Türkçe çiftler i/İ ve ı/I olarak eşlenir.",
+            "Num Lock açıkken sayısal tuş takımı rakam üretir.",
+            "PS/2 maskesinin düşükten yükseğe sırası Scroll, Num, Caps’tir.",
+            "USB boot klavyesinde HID SET_REPORT çıktı baytının sırası Num, Caps, Scroll’dur.",
+            "PS/2 başlatılırken F3 komutuna 7F parametresi verilir.",
+            "Ctrl+C ön plan sürecini sonlandırır.",
+            "Kabuk `^C` yazar ve komut almaya döner.",
+            "Arka plan süreçleri çalışmayı sürdürür.",
+            "Her iki düzende Shift+AltGr+3, şapka aksanını bekletir.",
+            "AltGr ile Q ve F düzenlerinde `@ € ~ | { } [ ] \\` kullanılabilir.",
+        ), "calistir_bm_x86_klavye16"),
+        "Düzenleyicide Ctrl+S kaydeder, Ctrl+Q çıkar.": "calistir_bm_x86_duzenle",
+    },
     "Program_Yazma": dict.fromkeys((
         "Aşağıdaki programlar x86_64 konuğunda çalışır.",
         "Dönüş değeri kabukta çıkış kodu olarak görünür.",
@@ -73,6 +98,28 @@ KANIT = {
         "Yerel UDP çıkışında MTU 1500’dür.": "calistir_bm_x86_ag_parca",
         "Giden son parça dışında yük uzunluğu sekizin katıdır.": "calistir_bm_x86_ag_parca",
         "Aynı datagramın bütün parçalarında kimlik ortaktır ve başlık sağlaması ayrı hesaplanır.": "calistir_bm_x86_ag_parca",
+        "Bir datagramın IP yükü en çok 12.288 bayttır.": "calistir_bm_x86_ag_parca",
+        "Boş yuva kalmazsa yeni datagramın parçası düşürülür.": "calistir_bm_x86_ag_parca",
+        "TTL sıfır olan paket yerel alımda sayılır ve düşürülür.": "calistir_bm_x86_ag_parca",
+        "Arayüz açılınca DHCP başlar.": "calistir_bm_x86_ag_udp",
+        "Seçenek 42 NTP sunucusunu taşır.": "calistir_bm_x86_ag_udp",
+        **dict.fromkeys((
+            "Etkin ve pasif açılışta MSS ilan edilir.",
+            "Sıfır pencerede yoklama yeni sıra numarası tüketmez.",
+            "`ag tcp dinle` 9001 numaralı portta yankıyı açar.",
+            "`ag tcp bagla <adres>` aynı porta 64 KiB gönderip dönen baytları karşılaştırır.",
+            "`ag tcp durum` gönderilen ve doğrulanan miktarı, hata ve kapanış sayısını gösterir.",
+        ), "calistir_bm_x86_tcp_temel"),
+        "SYN penceresi ölçeklenmez.": "calistir_bm_x86_tcp_secenek",
+        "Tıkanıklık penceresi başlangıçta on MSS’dir.": "calistir_bm_x86_tcp_secenek",
+        "Kapı 0,25 MiB/s altını yakalar.": "calistir_bm_x86_tcp_secenek",
+        "Çoklu beklemenin listesinde soket, boru ve ön plan klavyesi bulunabilir.": "calistir_bm_x86_soket",
+        "`-u` UDP seçer.": "calistir_bm_x86_ag_arac",
+        "Eksik bir gövde hata verir.": "calistir_bm_x86_http",
+        "İlk yedi istemcinin başlıkları tamamlanmadan sekizinci istemci dosyasını alabilir.": "calistir_bm_x86_http",
+        "Dizinler satır başına bir ad döndürür.": "calistir_bm_x86_http",
+        "`tftp al <ip> <uzak> <yerel>` ve `tftp gonder <ip> <yerel> <uzak>` octet kipinde 512 baytlık blok kullanır.":
+            "calistir_bm_x86_tftp_teshis",
     },
     "USB_Olaylari": {
         "`calistir_x86_usb_cok_uc` QMP ile bu adresleri ölçer.": "calistir_x86_usb_cok_uc",
@@ -89,7 +136,23 @@ KANIT = {
 GIRDI = {
     "Alt+F1, oklar, Enter": "calistir_kilavuz",
     "Alt+F4": "calistir_kilavuz",
-    "Alt+Tab": "dalga42-odak",
+    "Alt+Tab": "dalga45-pencere-gecisi",
+    "Super+D": "dalga45-pencere-gecisi",
+    "Super+L": "dalga49-giris",
+    "Super+V": "dalga45-pano-gecmis",
+    "Super+F1": "dalga45-masa-yardim",
+    "Ctrl+Alt+Ok": "dalga45-sanal-masa",
+    "Ctrl+Alt+Shift+Ok": "dalga45-sanal-masa",
+    "Başlığı kenara veya köşeye sürükleme": "dalga45-doseme",
+    "Masaüstü simgesini sürükleme": "dalga45-simge-dose",
+    "PrintScreen / Alt+PrintScreen": "dalga45-goruntu-alma",
+    "Shift+PrintScreen": "dalga45-goruntu-alma",
+    "Takvim'de Enter ve Esc": "dalga45-takvim-not",
+    "Hesap makinesinde F2": "dalga45-bilimsel-hesap",
+    "Ayarlar'da F11": "dalga45-otomatik-tema",
+    "Ayarlar'da F12": "dalga49-ayarlar",
+    "Dosyalar'da ZIP veya TAR üzerinde Enter": "dalga49-arsiv",
+    "Dosyalar'da F11": "dalga49-zip-yaz",
     "Başlığı çift tıklama": "dalga42-islemler",
     "Başlıktaki çizgi, görev çubuğundaki düğme": "dalga42-islemler",
     "Dosyalar'da F2, F5, F6": "dalga42-dosyalar",
@@ -97,15 +160,30 @@ GIRDI = {
     "Görev çubuğundaki saate sol tıklama": "dalga42-takvim",
     "Hesap makinesinde Enter": "dalga42-uygulamalar",
     "Düzenle'de Ctrl+S": "calistir_arm_masa_eslik",
-    "Dosyalar'da Ctrl+F": "calistir_arm_masa_eslik",
+    "Dosyalar'da Ctrl+F": "dalga49-arama",
     "Dosyalar'dan Düzenle'ye sürükleme": "dalga42-surukle",
     "Ctrl+C, Ctrl+V": "dalga42-pano",
     "Dosyalar'da Delete, F7, F8, F9": "dalga43-cop",
-    "Super+Ok": "yedi97",
+    "Super+Ok": "dalga45-doseme",
     "Esc": "yedi97",
 }
 # Aynı tuşa başka anlam verilirse eski kanıtı yeni açıklamaya taşıma.
 ISLEM = {
+    "Alt+Tab": "Etkin masaüstündeki pencerelerin küçük önizlemelerini açar. Alt basılıyken Tab ile sıradaki uygulamaya geçer.",
+    "Super+L": "Masaüstünü kilitler. Aynı hesabın parolasıyla açık pencerelere dönülür.",
+    "Super+V": ("Oturumda kopyalanan son 20 metni açar. Oklarla dolaşın, Enter ile panoya alın ve Ctrl+V ile yapıştırın. "
+                "Esc panoyu değiştirmeden kapatır."),
+    "Ctrl+Alt+Ok": "Dört sanal masaüstü arasında geçer. Sol/Yukarı önceki, Sağ/Aşağı sonraki masayı açar.",
+    "Ctrl+Alt+Shift+Ok": ("Odaktaki pencereyi önceki veya sonraki masaüstüne taşır. "
+                          "Etkin masaüstü görev çubuğundaki dört çizgide vurgulanır."),
+    "Super+Ok": "Odaktaki pencereyi ilgili yarıya döşer. Yatay ve dikey okları art arda kullanmak pencereyi çeyreğe döşer.",
+    "Başlığı kenara veya köşeye sürükleme": "Bırakınca yarıya veya çeyreğe döşer. Başlığı içeri çekince pencere önceki boyutuna döner.",
+    "Masaüstü simgesini sürükleme": "Simgeyi bırakırken boş ızgara hücresine hizalar. Esc sürüklemeyi iptal eder.",
+    "PrintScreen / Alt+PrintScreen": "Tam ekranı veya etkin pencereyi `/ev/Resimler` altında PNG olarak kaydeder.",
+    "Dosyalar'da Ctrl+F": "Açık dizinde dosya aramasını başlatır. F2 ile ad ve içerik arasında geçiş yapılır.",
+    "Dosyalar'da F11": "Seçili dosyayı ZIP'e yazar ve arşiv yöneticisinde açar.",
+    "Ayarlar'da F11": ("Otomatik temayı açar veya kapatır. Yerel saat 07:00–19:00 arasında açık, "
+                       "akşam 19:00'dan itibaren koyu tema uygulanır."),
     "Alt+F1, oklar, Enter": "Uygulama menüsünü açar ve uygulamayı seçer",
     "Alt+F4": "Odaktaki pencereyi kapatır.",
     "Başlığı çift tıklama": "Büyütür veya önceki boyuta döner",
@@ -129,7 +207,8 @@ def birimler(s):
     # Markdown satır kaydırması cümleyi bölmesin. Kod, tablo ve liste ayrı kalır.
     paragraf = []
     blok = None
-    for no, satir in enumerate(s.splitlines() + [""], 1):
+    satirlar = s.splitlines() + [""]
+    for no, satir in enumerate(satirlar, 1):
         if blok is not None:
             if satir.startswith("```"):
                 blok = None
@@ -144,7 +223,11 @@ def birimler(s):
                 blok = satir[3:] or "kod"
             elif satir.startswith("#"):
                 yield no, "başlık", satir.lstrip("# ")
-            elif satir.startswith("|") and satir.strip("| -:"):
+            elif satir.startswith("|"):
+                # Ayraç ve sütun adları iddia değil. Görüntü başlıkları da
+                # burada elenir, altındaki Markdown resim satırları kalır.
+                if not satir.strip("| -:") or (satirlar[no].startswith("|") and not satirlar[no].strip("| -:")):
+                    continue
                 yield no, "tablo", satir
             elif not satir or satir.startswith("<!--"):
                 continue
