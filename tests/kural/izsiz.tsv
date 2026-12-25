@@ -14,4 +14,4 @@ nokta	gerekçe
 1948956894	Yerel işlev, seçimlik ve dizi çağrılarında önceki işlev muafiyeti veya bilinen bileşik tür yolu çalıştı. Başka türler için erişim kanıtlanmadı.
 1958842541	İç çağrı çevriminde rt_sessiz açıkken RT003 bilgisi rt_dongu ile üst çağrıya aktarılıyor. İki, üç ve dört işlevli çevrimde asıl kayıt dışarıda.
 122412169	İşlev çağrısı derinlik sınırına iç gezintide ulaşılıyor. rt_sessiz açıkken RT005 kayda geçmiyor. 32, 33 ve 34 çağrıda dış sonuç OK.
-2023447689	Yedek P000 için pozitif hata sayacı ve boş ph_kod birlikte gerekli. ph_ekle sayacı ve kaydı birlikte artırıyor. Üç bozuk girişte de kodlu tanı var.
+1482635828	Yedek P000 için pozitif hata sayacı ve boş ph_kod birlikte gerekli. ph_ekle sayacı ve kaydı birlikte artırıyor. Üç bozuk girişte de kodlu tanı var.

@@ -5,7 +5,8 @@ from yuzey import Deney
 # Satır numarası yerine sabit nokta kimliği. Her aile üç farklı kaynak üretir.
 def bicimler():
     yield (1601475966,), ['r', 'r#', 'r##ad']
-    yield (381481224, 2023447689), ['işlev', 'işlev f(', 'işlev f() { ver 1 }']
+    yield (381481224, 1482635828), ['işlev', 'işlev f(', 'işlev f() { ver 1 }']
+    yield (1759238052,), ['işlev f() {}\0', '// \0', 'işlev f() -> metin { ver "\0"; }']   # D-1063: NUL; bu biçimler noktaya ulaşır
     yield (888915558,), ['işlev f(x: S) {}', 'işlev f(x: S<>) {}', 'işlev f() { f::<>(); }']
     for no, sonlar in [(2053744356, ['05', '12', '18']), (621238814, ['01', '05', '12'])]:
         kaynaklar = []

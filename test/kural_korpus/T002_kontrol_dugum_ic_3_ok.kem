@@ -1,2 +1,2 @@
-// OK 1879967636
+// OK 1852478007
 işlev f(x: kanal<tam32>) { alan(x); }

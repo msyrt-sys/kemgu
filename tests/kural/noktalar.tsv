@@ -1,5 +1,5 @@
 nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
-1663208326	parse_hata_konum	hatali_bildir	1	tanı	52	-	gizli
+1663208326	parse_hata_konum	hatali_bildir	1	tanı	55	-	gizli
 1403927207	L005	op_emit	1	tanı	13	-	gizli
 1252485917	L005	op_emit	2	tanı	24	-	gizli
 2074244269	L001	dize_emit	1	tanı	17	-	gizli
@@ -7,14 +7,14 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 2004949441	L010	karakter_emit	1	tanı	15	-	gizli
 1601475966	L011	ham_emit	1	tanı	0	-	izsiz
 1703824450	L002	ham_emit	1	tanı	12	-	gizli
-1759238052	L005	lex_et	1	tanı	0	-	izsiz
+1759238052	L005	lex_et	1	tanı	3	-	gizli
 1428727364	L012	lex_et	1	tanı	11	-	gizli
 491554991	ph_ekle	bekle_buyuk	1	tanı	515	test/check_korpus/tc79_04_sabitsure_buyuk.kem	yakalandı
 1888762465	ph_ekle	kapanis_bekle	1	tanı	1	-	gizli
 1169445354	bekle_k	kapanis_bekle	1	tanı	42	test/check_korpus/tc48_28_ozellik_sag_suslu.kem	yakalandı
 735720256	bekle_k	govde_ac	1	tanı	120	test/check_korpus/tc48_03_parse_blok_suslu.kem	yakalandı
 1653295201	parse_hata_konum	ph_ekle	1	tanı	4617	test/check_korpus/tc149_01_sozcuk_ad_red.kem	yakalandı
-255480014	kod	parse_hata_konum	1	tanı	4665	test/check_korpus/tc120_03_acik_yorum.kem	yakalandı
+255480014	kod	parse_hata_konum	1	tanı	4668	test/check_korpus/tc120_03_acik_yorum.kem	yakalandı
 1323240795	ph_ekle	parse_hata_kaydet	1	tanı	3111	test/check_korpus/tc48_06_asm_bilinmeyen_clause.kem	yakalandı
 860445966	P046	bekle_k	1	tanı	75	test/check_korpus/tc48_24_islev_adi_anahtar.kem	yakalandı
 1805205242	ph_ekle	bekle_k	1	tanı	1714	test/check_korpus/tc48_01_parse_hatasi.kem	yakalandı
@@ -172,7 +172,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 88996133	P060	parse_modul	1	tanı	9	test/check_korpus/tc48_14_modul_adi.kem	yakalandı
 76518162	P061	parse_modul	1	tanı	10	test/check_korpus/tc48_35_modul_sol_suslu.kem	yakalandı
 113847627	P062	parse_modul	1	tanı	18	test/check_korpus/tc48_36_modul_sag_suslu.kem	yakalandı
-971322050	P001	parse_ust_oge	1	tanı	2097	test/gomulu_korpus/lsp_614894decf.kem	yakalandı
+971322050	P001	parse_ust_oge	1	tanı	2100	test/gomulu_korpus/lsp_614894decf.kem	yakalandı
 1768129008	T024	bag_cakismalari	1	tanı	2	test/kural_korpus/T024_bag_cakismalari_1.kem	yakalandı
 645569621	DIZI_AL	dizi_yapi_al_emit	1	çalışma	87	stdlib/json.kem	yakalandı
 163343847	DIZI_YAZ	dizi_yapi_yaz_emit	1	çalışma	10	test/cg_korpus/cg_baglam_yazma.kem	yakalandı

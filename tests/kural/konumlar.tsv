@@ -16,7 +16,7 @@ dil/DT-ES-004-2	dil	-
 dil/DT-ES-005-1	dil	-
 dil/DT-ES-006-1	dil	-
 dil/DT-MOD-001-1	dil	-
-dil/DT-MOD-002-1	dil	-
+dil/DT-MOD-002-2	dil	-
 dil/DT-MOD-003-1	dil	-
 dil/DT-SOZ-001-1	dil	-
 dil/DT-SOZ-001-2	dil	-
@@ -151,6 +151,13 @@ test/check_korpus/tc152_02_yapici_kapanis_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc153_01_kapanis_kacis_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc154_01_gonderilen_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc155_02_yetki_desen_alan_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc156_01_ad_belirsiz_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc156_01_metot_ornek_cakismasi.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc156_02_varsayilan_ornek.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc157_01_ic_modul_tipi.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc158_01_modul_sabit_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc158_02_modul_ad_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc158_03_modul_genel_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc15_01_g002_g003_g004.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc15_02_g00x_temiz.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc16_01_e013.kem	insan,sonuç	insan,sonuç
@@ -904,13 +911,16 @@ test/kural_korpus/T001_metot_arg_kontrol_4.kem	kural	kural
 test/kural_korpus/T001_metot_arg_kontrol_6.kem	kural	kural
 test/kural_korpus/T001_vek_cagri_kontrol_1.kem	kural	kural
 test/kural_korpus/T002_asm_operand_kontrol_1.kem	kural	kural
+test/kural_korpus/T002_kontrol_dugum_ic_1.kem	kural	kural
 test/kural_korpus/T002_kontrol_dugum_ic_3.kem	kural	kural
 test/kural_korpus/T002_m002_yol_kontrol_1.kem	kural	kural
 test/kural_korpus/T006_kontrol_dugum_ic_1.kem	kural	kural
+test/kural_korpus/T006_t006_kontrol_2.kem	kural	kural
 test/kural_korpus/T007_kontrol_dugum_ic_1.kem	kural	kural
 test/kural_korpus/T008_indeks_kontrol_2.kem	kural	kural
 test/kural_korpus/T010_kontrol_dugum_ic_1.kem	kural	kural
 test/kural_korpus/T011_t011_kontrol_2.kem	kural	kural
+test/kural_korpus/T011_t011_kontrol_yol.kem	kural	kural
 test/kural_korpus/T013_dizi_eleman_kontrol_12.kem	kural	kural
 test/kural_korpus/T013_dizi_eleman_kontrol_7.kem	kural	kural
 test/kural_korpus/T014_arite_arg_kontrol_1.kem	kural	kural
@@ -963,6 +973,7 @@ test/moduller/ana_d3_imza_yerlesik_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d973_gecisli_sonuc.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d975_gizli_bos_dizi.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d988_iki_dosya_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_desen_yol_red.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_dosya_modulu_imza.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_e4m_modul_deger.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_esles_dizi_dongu.kem	insan,sonuç	insan,sonuç
