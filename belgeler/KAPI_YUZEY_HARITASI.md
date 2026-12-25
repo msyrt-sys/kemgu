@@ -70,8 +70,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/kullanici/kilavuz` | 2 | bm_x86_belge15, u045_tavan |
 | `test/kullanici/parcalar` | 118 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+112) |
 | `test/kullanici/tarayici` | 130 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+124) |
-| `test/kural_korpus` | 2 | dil_tanimi, u045_tavan |
-| `test/kural_korpus/alt` | 2 | dil_tanimi, u045_tavan |
+| `test/kural_korpus` | 1 | dil_tanimi |
+| `test/kural_korpus/alt` | 1 | dil_tanimi |
 | `test/lex_korpus` | 4 | altin_cikti, dizi_sinir_test, lexer_diff, u045_tavan |
 | `test/lsp_korpus/kemgu` | 2 | lsp_kahin, u045_tavan |
 | `test/moduller` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |

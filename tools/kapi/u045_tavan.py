@@ -11,7 +11,8 @@ import sys
 
 KOK = Path(__file__).resolve().parents[2]
 TABAN = Path("test/olcum/u045_taban.tsv")
-FIKSTURLER = {"test/moduller", "test/cg_korpus", "test/check_korpus"}
+# Bilerek hatalı örnekler; hükümlerini kendi kapıları ölçer (kural_korpus: calistir_kural_korpus).
+FIKSTURLER = {"test/moduller", "test/cg_korpus", "test/check_korpus", "test/kural_korpus"}
 
 
 def kem_dosyalari(kok, *, izlenmeyen=False):
