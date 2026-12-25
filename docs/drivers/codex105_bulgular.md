@@ -68,9 +68,11 @@ sunucu yoktur. Bu nedenle ölçülen bölüm ARM64 sunucu taşımasıdır.
 `runtime/kullanici/ortak/kem_ssh_ulasim.kem` içindeki `ssh_ac` istemci
 işlevidir. `runtime/kullanici/arm64/kem_rastgele.kem` sıfır kaynak
 bildirince bu işlev bağlantıdan önce hata döndürür. Kimlik, anahtar,
-rastgelelik veya güven denetimi değiştirilmedi. İki konuklu koşuda eğim
-−98,69 bayt/oturum, standart hata 775,53 bayt/oturumdur. Sıfır kabul
-aralığındadır. Tek konuklu `--yerel` tanısında eğim tam sıfırdır.
+rastgelelik veya güven denetimi değiştirilmedi. Son iki konuklu koşuda ARM64 taşıma süreci
+20 örneğin tamamında 69.792 bayt kullandı. Eğim 0 bayt/oturumdur.
+Çekirdek eğimi −394,78 bayt/oturum, standart hata 553,05 bayt/oturumdur.
+Sıfır kabul aralığındadır. Tek konuklu `--yerel` tanısında da taşıma
+sürecinin eğimi sıfırdır. Çekirdek anlık değerleri değişebilmektedir.
 
 ## C — Süreç ve sahiplik
 
@@ -105,6 +107,25 @@ değere eşit olmalıdır. İlk 60 dakika dışarıda bırakıldıktan sonra
 Mutlak eğim dört standart hatayı aşarsa kapı düşer. Saatlik gecikmelerin
 birimi milisaniyedir. Yüzde 99 değeri sıralı dizide üst sıraya yuvarlanır.
 Kısa deneme yalnız işlevi doğrular.
+
+### 25–26 Aralık, iki saatlik QMP sonuçları
+
+| Mimari | Saat | Tur | Çekirdek (bayt) | Kullanıcı (bayt) | Boş çerçeve | Veri FD | Ortanca (ms) | %99 (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ARM64 | 1 | 241 | 3389200 | 2051616 | 2664 | 0 | 61,82 | 129,88 |
+| ARM64 | 2 | 240 | 3389248 | 2051616 | 2664 | 0 | 60,69 | 105,98 |
+| x86_64 | 1 | 241 | 2137552 | 3362336 | 37084 | 0 | 472,67 | 786,70 |
+| x86_64 | 2 | 240 | 2137552 | 3362336 | 37084 | 0 | 460,02 | 661,41 |
+
+İki mimaride de 120 dakikalık örnek dizisi tam. Başlangıçta kullanıcı
+yığını ARM64'te 1.986.032, x86_64'te 3.296.752 bayttı. İlk saatin
+sonundaki kilit işleminden sonraki değerler ikinci saat boyunca sabit.
+Son 60 örnekte ARM64 çekirdek eğimi −10,42 bayt/sn, standart hata
+6,04 bayt/sn, kabul sınırı ±24,15 bayt/sn. x86_64 çekirdek eğimi ve
+iki mimarinin kullanıcı, boş çerçeve ve açık veri FD eğimleri sıfır.
+Her konuk tek açılışta 481 ölçüm turunu tamamladı. Kapandıktan sonra
+FAT ve indirilen dosya doğrulandı. İki saatlik sonuç sekiz saatlik H6
+kabulü için yeterli değildir.
 
 ## E — Kurulum ve sürüm notları
 
