@@ -17,9 +17,15 @@ def dene(imaj, hiz, gic, n):
     with calisma_dizini(prefix='arm-ipi-') as td:
         w = Path(td)
         with makine(w, imaj, Path('build/kem_user.elf'), n, hiz, gic) as (q, p, seri):
-            kayit = bekle('SGI yanıt ve duruş', seri.read_bytes,
-                          lambda b: b'ARM SGI DURUS' in b.splitlines() or b'HATA' in b,
-                          sure=12, surec=p)
+            def konuk():
+                # Seri yalnız sonda dolar. Verilen yanıtların toplamı arada ilerlemeyi gösterir.
+                b, alan = seri.read_bytes(), sayac(q, w, sim['kas_kayitlar'])
+                ham = bellek(q, w, alan, 512*n) if alan else b''
+                return b, alan, sum(r[45] for r in struct.iter_unpack('<64Q', ham))
+
+            kayit, _, _ = bekle('SGI yanıt ve duruş', konuk,
+                                   lambda d: b'ARM SGI DURUS' in d[0].splitlines() or b'HATA' in d[0],
+                                   sure=12, aralik=.05, surec=p, ilerleme=lambda d: (len(d[0]), d[2]))
             alan = sayac(q, w, sim['kas_kayitlar'])
 
             def oku():
@@ -48,7 +54,8 @@ def dene(imaj, hiz, gic, n):
             f = duran[1][19]
             tablo = sayac(q, w, sim['kai_sonuclar'])
             gecikme = [v*1e6/f for v, in struct.iter_unpack('<Q', bellek(q,w,tablo,16*n*n))]
-            assert min(gecikme) > 0 and max(gecikme) < 1e6
+            # Üst sınırı konuk koyar (kas_ipi_cagir, 1 sn koşan süre). Duvar gecikmesi yalnız ölçümdür.
+            assert min(gecikme) > 0, gecikme
             print(f'ARM SGI {hiz} v{gic} n={n} çift={n*n} gidiş-dönüş={2*n*n} '
                   f'µs min/medyan/maks={min(gecikme):.1f}/{median(gecikme):.1f}/{max(gecikme):.1f} '
                   f'duran={len(duran)}', flush=True)

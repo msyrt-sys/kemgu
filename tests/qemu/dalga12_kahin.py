@@ -1,5 +1,5 @@
 """OVMF + üç disk. ELF, bölüm kimliği, seri/GOP ve host disk baytları ölçülür."""
-from bekle import bekle, qmp_baglan, tik_bekle, vcpu_saati
+from bekle import BeklemeAsimi, bekle, qmp_baglan, tik_bekle, vcpu_saati
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from hashlib import file_digest, sha256
@@ -395,12 +395,17 @@ class Console:
             self.tus_gonder('ret', True)
         except (BrokenPipeError, ConnectionResetError, QmpKapandi):
             pass
+        # Kapanış önce diskleri boşaltır. Sıra bekleyen vCPU'nun duvar süresi arıza değildir
+        # (D-1077): konuk satırını vCPU saatiyle, QEMU çıkışını satırdan sonra ölç.
         try:
+            bekle('S5 kapanış satırı', lambda: self.p.poll() is not None or
+                  'Sistem kapatılıyor.\n'.encode() in self.ser.read_bytes(),
+                  sure=5, saat=self.acilis_saati, bildirim=self.ser)
             kod = self.p.wait(timeout=5)
-        except subprocess.TimeoutExpired as hata:
+        except (BeklemeAsimi, subprocess.TimeoutExpired) as hata:
             # Matris sonraki hücrede seri dosyasını yeniler. Hatanın ait olduğu açılışı kaydet.
             son = self.ser.read_bytes()[-230:].decode('utf-8', 'replace')
-            raise AssertionError(f'S5 için 5 sn doldu. Son konuk çıktısı {son!r}') from hata
+            raise AssertionError(f'S5 için 5 sn doldu ({hata}). Son konuk çıktısı {son!r}') from hata
         assert kod == 0, ('S5 QEMU çıkışı', kod, self.output()[-400:])
         assert self.output()==self.expected+'Sistem kapatılıyor.\n'.encode(), (self.output()[-500:],self.expected[-500:])
 

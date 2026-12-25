@@ -480,11 +480,8 @@ $(BUILD)/codegen$(EXE): $(BUILD)/codegen.ll $(BUILD)/kdl_runtime_lto.o
 #                         bare-metal yuzeyinin HICBIR hedefi test_tumu'da degildi.
 #                         Kok: ring3'e IF=1 ile girilince boot'ta mandallanan PIT IRQ0
 #                         (PIC eslenmemis -> vektor 8) bos IDT girisine #GP verdi.
-#   (x86_64 kem_os)       calistir_kem_os_x86 BILEREK YOK: QEMU yoksa D-486 geregi SERT
-#                         HATA verir (sessiz atlama yasak) — bu kapinin "QEMU'suz
-#                         makinede kirmizi olmaz" sozlesmesini bozar. Eklendiginde
-#                         CI (QEMU kurmuyor) Linux + Windows'ta KIRMIZIYA dondu (olculdu).
-#                         CI'a QEMU kurulursa geri eklenebilir.
+#   (x86_64 kem_os)       [D-1079] calistir_kem_os_x86 test_tumu'nun kendi kapisi. QEMU
+#                         yoksa cekirdegi kurar, atladigi kanitlari yazar.
 #
 # QEMU yoksa alt hedefler kendileri zarifce atlar (command -v guard) — kapi
 # QEMU'suz makinede KIRMIZI OLMAZ.
@@ -1761,15 +1758,19 @@ calistir_uart_merhaba_x86_bare_metal: $(BUILD)/kemgu$(EXE) $(BM_X86_OBJS)
 # Kanıt 26 (D-699): "X86 RING3 OK" — ring3 (CPL 3) giriş, ring3 int 0x80 (DPL3 kapı),
 #          #GP/#PF ile çekirdeğe kontrollü dönüş; yapısal: iretq + 0xee kapı baytı.
 # PVH kanıtlarının aynı imajı, seri günlüğü ve ara IR'ı bütün koşum boyunca korunur.
-.PHONY: _kem_os_x86_kos
+# [D-1079] QEMU yoksa çekirdek yine kurulur ve ilk iki kanıt koşar. Kalan kanıtların atlandığı yazılır.
+.PHONY: _kem_os_x86_derle _kem_os_x86_kos
+test_tumu: calistir_kem_os_x86
 # Üst make ortak derleme ürünlerini hazırlar; alt make bunları yeniden kurmaz.
-calistir_kem_os_x86 _kem_os_x86_kos: $(BUILD)/kemgu$(EXE) \
+calistir_kem_os_x86 _kem_os_x86_derle: $(BUILD)/kemgu$(EXE) \
 		$(BUILD)/bm_x86_start.o $(BUILD)/bm_x86_kesme.o \
 		$(BUILD)/bm_x86_gorev.o $(BUILD)/bm_x86_uart.o $(BUILD)/bm_x86_yazdir.o \
 		$(BUILD)/bm_x86_panik.o
 calistir_kem_os_x86:
-	+@python3 tools/kapi/kilitli.py $(BUILD)/kilitler/kem_os_x86.lock "$(MAKE)" --no-print-directory "KEMGU_QEMU_KAYDI=$(KEMGU_QEMU_KAYDI)" _kem_os_x86_kos
-_kem_os_x86_kos:
+	+@if command -v qemu-system-x86_64 >/dev/null 2>&1; then h=_kem_os_x86_kos; else h=_kem_os_x86_derle; fi; \
+	python3 tools/kapi/kilitli.py $(BUILD)/kilitler/kem_os_x86.lock "$(MAKE)" --no-print-directory "KEMGU_QEMU_KAYDI=$(KEMGU_QEMU_KAYDI)" $$h || exit 1; \
+	if [ $$h = _kem_os_x86_derle ]; then echo "QEMU yok — x86 PVH cekirdeginin kanit 3-29 kosumu atlandi."; fi
+_kem_os_x86_derle:
 	@echo "Bare-metal kem_os x86_64 (saf-.kem allocator): CAT -> LLVM IR..."
 	cat runtime/kem_heap.kem runtime/kem_zaman.kem runtime/mimari/x86_64/kem_zaman_hw.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/x86_64/kem_gorev_hw.kem runtime/mimari/x86_64/kem_uart.kem runtime/mimari/x86_64/kem_bariyer.kem runtime/mimari/x86_64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/kem_minifs.kem runtime/kem_virtio_net.kem runtime/mimari/x86_64/kem_pvh.kem runtime/mimari/x86_64/kem_kesif.kem runtime/mimari/x86_64/kem_mmu_hw.kem runtime/mimari/x86_64/kem_ring3_hw.kem runtime/mimari/x86_64/kem_surec_hw.kem runtime/kem_dtb.kem runtime/mimari/x86_64/kem_pci_hw.kem runtime/kem_dizi_genis.kem runtime/mimari/x86_64/kem_gc_yurut.kem runtime/mimari/x86_64/kem_ekran_bga.kem runtime/mimari/x86_64/kem_ps2_hw.kem runtime/mimari/x86_64/kem_uefi.kem runtime/mimari/x86_64/kem_ekran_gop.kem runtime/mimari/x86_64/kem_bellek_harita.kem runtime/mimari/x86_64/kem_acpi_uefi.kem runtime/mimari/x86_64/kem_apic_hw.kem runtime/mimari/x86_64/kem_kilit_hw.kem runtime/mimari/x86_64/kem_guc_hw.kem runtime/mimari/x86_64/kem_rtc_hw.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os_x86.kem > $(BUILD)/kem_os_x86_comb.kem
 	@python3 test/x86_heap_bagla.py $(BUILD)/kem_os_x86_comb.kem
@@ -1792,21 +1793,19 @@ _kem_os_x86_kos:
 	@if ! llvm-objdump -d --no-show-raw-insn $(BUILD)/kem_os_x86.elf | grep -q 'call.*<kem_heap_kur>'; then \
 		echo "FAIL: kem_heap_kur call satiri yok"; exit 1; fi
 	@llvm-objdump -d --no-show-raw-insn $(BUILD)/kem_os_x86.elf | grep 'call.*<kem_heap_kur>'
+_kem_os_x86_kos: _kem_os_x86_derle
 	@echo "  Kanit 3: QEMU davranis (toplam=55)..."
-	@if ! command -v qemu-system-x86_64 > /dev/null 2>&1; then \
-		echo "FAIL: qemu-system-x86_64 yok — qemu kurun (sessiz atlama yok, D-486)"; exit 1; fi
 # neden microvm: x86'da virtio-mmio YALNIZ -M microvm'de var (pc makinesinde
 # virtio-mmio YOK). neden force-legacy=false: sürücü v2 bekler; QEMU varsayılanı
 # legacy (aarch64 hedefi de aynı bayrağı kullanır).
-	@rm -f $(BUILD)/kem_os_x86.out; \
-	dd if=/dev/zero of=$(BUILD)/kem_os_x86_disk.img bs=512 count=64 2>/dev/null; \
-	timeout 8 qemu-system-x86_64 -M microvm -display none \
+	@dd if=/dev/zero of=$(BUILD)/kem_os_x86_disk.img bs=512 count=64 2>/dev/null; \
+	python3 tests/qemu/pvh_kos.py $(BUILD)/kem_os_x86.out '^X86 PANIK YOLU OK$$' -- \
+		qemu-system-x86_64 -M microvm -display none \
 		-global virtio-mmio.force-legacy=false \
 		-drive file=$(BUILD)/kem_os_x86_disk.img,format=raw,if=none,id=d0 \
 		-device virtio-blk-device,drive=d0 \
 		-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-		-kernel $(BUILD)/kem_os_x86.elf \
-		-serial file:$(BUILD)/kem_os_x86.out 2>/dev/null || true; \
+		-kernel $(BUILD)/kem_os_x86.elf || { cat $(BUILD)/kem_os_x86.out; exit 1; }; \
 	echo "--- QEMU COM1 cikti ---"; cat $(BUILD)/kem_os_x86.out; echo "--- son ---"; \
 	if grep -A1 -xF "X86 HEAP DIZI OK toplam=" $(BUILD)/kem_os_x86.out | tail -1 | grep -qxF "55"; then \
 		echo "kem_os x86_64 QEMU testi gecti (toplam=55, deger satiri dogrulandi)."; \
@@ -1958,14 +1957,13 @@ _kem_os_x86_kos:
 	else echo "FAIL: $$n RSP-alti (kirmizi bolge) erisimi var:"; \
 		llvm-objdump -d --no-show-raw-insn $(BUILD)/kem_os_x86.elf | grep -E -- '-0x[0-9a-f]+\(%rsp' | head -5; exit 1; fi
 	@echo "  Kanit 21: kurtarilamaz istisna (.kem kdl_istisna_isle; ikinci kosum -append kem_istisna)..."
-	@rm -f $(BUILD)/kem_os_x86_ist.out; \
-	timeout 8 qemu-system-x86_64 -M microvm -display none \
+	@python3 tests/qemu/pvh_kos.py $(BUILD)/kem_os_x86_ist.out '^(ISTISNA tip=.* adr=0x[0-9a-f]+|X86 PANIK YOLU OK)$$' --sonra 2 -- \
+		qemu-system-x86_64 -M microvm -display none \
 		-global virtio-mmio.force-legacy=false \
 		-drive file=$(BUILD)/kem_os_x86_disk.img,format=raw,if=none,id=d0 \
 		-device virtio-blk-device,drive=d0 \
 		-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-		-kernel $(BUILD)/kem_os_x86.elf -append kem_istisna \
-		-serial file:$(BUILD)/kem_os_x86_ist.out 2>/dev/null || true
+		-kernel $(BUILD)/kem_os_x86.elf -append kem_istisna || { cat $(BUILD)/kem_os_x86_ist.out; exit 1; }
 	@grep -qxF "X86 ISTISNA TESTI" $(BUILD)/kem_os_x86_ist.out || { echo "FAIL: istisna kosumu cmdline dalina girmedi"; exit 1; }
 	@grep -E '^ISTISNA tip=0xe a=0x0 b=0x[0-9a-f]+ adr=0x60000000$$' $(BUILD)/kem_os_x86_ist.out || { echo "FAIL: .kem istisna raporu yok/yanlis"; exit 1; }
 	@if grep -qF "YAKALANMADI" $(BUILD)/kem_os_x86_ist.out || grep -qF "X86 PANIK YOLU OK" $(BUILD)/kem_os_x86_ist.out; then echo "FAIL: istisna sonrasi cekirdek DURMADI"; exit 1; fi
@@ -4821,7 +4819,7 @@ kapi_sinifi_x86-qemu: \
 	calistir_bm_x86_tcp_verim_olcekli calistir_bm_x86_tcp_verim_olceksiz calistir_bm_x86_tftp_teshis \
 	calistir_bm_x86_uefi calistir_bm_x86_uefi_kabuk calistir_bm_x86_uefi_pc calistir_bm_x86_usb \
 	calistir_bm_x86_usb_ag calistir_bm_x86_usb_hub calistir_bm_x86_v1 calistir_bm_x86_v1_kesinti \
-	calistir_bm_x86_v1_tam calistir_kem_os_ayristirici calistir_kem_os_pc_matris calistir_kem_os_pc_matris_gpt \
+	calistir_bm_x86_v1_tam calistir_kem_os_ayristirici calistir_kem_os_x86 calistir_kem_os_pc_matris calistir_kem_os_pc_matris_gpt \
 	calistir_kem_os_pc_matris_mbr calistir_qtest calistir_ring3_page_test_x86 calistir_x86_acilis_kaydi \
 	calistir_x86_ag_dayaniklilik calistir_x86_dsdt calistir_x86_erken_gop calistir_x86_kabuk_gecmisi \
 	calistir_x86_kalici_ev calistir_x86_kok_guvenligi calistir_x86_pc_genis calistir_x86_rtc_fat \
