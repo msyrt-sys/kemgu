@@ -2,6 +2,7 @@
 import argparse
 import shutil
 from pathlib import Path
+from time import monotonic_ns
 import re
 from io import BytesIO
 from functools import partial
@@ -46,6 +47,13 @@ def menu(c, ad, adim):
     hucre(c, 88, 76, ad, arka=ODAK)
 
 
+def kaydirma_olc(mimari, bas, denetle):
+    baslangic = monotonic_ns()
+    bas('pgup')
+    denetle('gecmis 994')
+    print(mimari, '1002 → 994 ms', (monotonic_ns()-baslangic)/1e6, flush=True)
+
+
 def terminal(c):
     # 32 hücreye tek satırda sığmaz. Türkçe harf başına tek PSF hücresi.
     yazi = TR + '1234567890'*3 + TR
@@ -74,8 +82,7 @@ def terminal(c):
     c.input('calistir /ev/tarih.elf')
     hucre(c, 88, 196, 'gecmis 1002')
     hucre(c, 88, 212, '> ')
-    c.vurus('pgup')
-    hucre(c, 88, 196, 'gecmis 994')
+    kaydirma_olc('x86', c.vurus, lambda s: hucre(c, 88, 196, s))
     c.vurus('pgdn')
     hucre(c, 88, 196, 'gecmis 1002')
     bos = c.bos_cerceve()
@@ -475,7 +482,9 @@ def kos(w, secim, *, yalniz_resim=False):
     with boot(w, nvme, nvme, sata, **{**ACILIS, 'ag_aygitlari': ('-nic', 'none')},
               gop_coz=(1280, 800)) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
+        baslangic = monotonic_ns()
         konum = baslat(c)
+        print('x86 masaüstü açılış ms', (monotonic_ns()-baslangic)/1e6, flush=True)
         if secim == 'pencere':
             pencere(c)
         elif secim == 'klavye':

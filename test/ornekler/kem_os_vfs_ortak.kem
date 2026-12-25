@@ -2201,6 +2201,69 @@ işlev kb_is_satiri(no: tam64,program: metin,ad: metin,pid: tam64) {
     s=metin_birlestir(metin_birlestir(s,ad)," pid=");
     ekran_cift_yaz(metin_birlestir(s,tam_metin(pid)));
 }
+işlev kb_oku_dosya(d: &değişken KabukDisk,ad: metin) -> sonuç<Dizi<dtam8>,metin> {
+    eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
+        eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
+            eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(ft) => {
+                değişken f: FatSektor=ft;
+                eşleş kv_bilgi(d,y,&değişken f) { hata(e) => { ver hata(e); } tamam(g) => {
+                    ver kv_aralik(d,y,&değişken f,g,0,4097);
+                } }
+            } }
+        } }
+    } }
+}
+işlev kb_oku_satir(b: Dizi<dtam8>) -> sonuç<metin,metin> {
+    değişken n: tam32=dizi_boyut(b);
+    eğer n==0 { ver hata("oku girdi sonu"); }
+    değişken i: tam32=0;
+    iken i<n ve oku_u8(b,i)!=10 {
+        eğer oku_u8(b,i)==0 { ver hata("oku NUL bayti"); }
+        i=i+1;
+    }
+    eğer i>4096 { ver hata("oku satir siniri"); }
+    eğer i>0 ve oku_u8(b,i-1)==13 { i=i-1; }
+    değişken kodlar: Dizi<tam32> = utf8_bayt_coz(b,0,i);
+    güvensiz {
+        değişken alan: tam64=malloc((4*i+1) olarak tam64) olarak tam64;
+        eğer alan==0 { ver hata("oku metin bellegi"); }
+        değişken n: tam32=0;
+        için kod: kodlar {
+            değişken glif: metin=kod_metin(kod);
+            değişken j: tam32=0;
+            iken j<metin_uzunluk(glif) {
+                kis_buf_yaz8(alan,n,(metin_bayt(glif,j) olarak tam32)&255);
+                n=n+1; j=j+1;
+            }
+        }
+        kis_buf_yaz8(alan,n,0);
+        değişken ptr: *metin=(&alan) olarak *metin;
+        ver tamam(*ptr);
+    }
+}
+işlev kb_oku_ad(ad: metin) -> mantıksal {
+    eğer metin_uzunluk(ad)==0 veya değil kb_ad_harfi(metin_bayt(ad,0) olarak tam32) { ver yanlış; }
+    değişken i: tam32=1;
+    iken i<metin_uzunluk(ad) {
+        eğer değil kb_ad_devami(metin_bayt(ad,i) olarak tam32) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+işlev kb_oku_kaydet(ortam: Dizi<KbOrtamGirdisi>,ad: metin,r: sonuç<metin,metin>) -> sonuç<mantıksal,metin> {
+    eşleş r { hata(e) => { ver hata(e); } tamam(s) => {
+        ver kb_ortam_kaydet(ortam,KbOrtamGirdisi {ad:ad,deger:s,ogeler:[]});
+    } }
+}
+işlev kb_disa_yaz(ortam: Dizi<KbOrtamGirdisi>,disari: Dizi<metin>,arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş kb_ortam_yaz(ortam,arg) { hata(e) => { ver hata("disa AD=deger"); } tamam(v) => { } }
+    değişken n: tam32 = 0;
+    iken metin_bayt(arg,n)!=61 { n=n+1; }
+    değişken ad: metin = metin_kes(arg,0,n);
+    için eski: disari { eğer bm_esit(eski,ad) { ver tamam(doğru); } }
+    dizi_ekle(disari,ad);
+    ver tamam(doğru);
+}
 işlev kb_ortam_kopya(xs: Dizi<KbOrtamGirdisi>) -> Dizi<KbOrtamGirdisi> {
     değişken k: Dizi<KbOrtamGirdisi> = dizi_olustur(dizi_boyut(xs));
     için g: xs { dizi_ekle(k,g); }

@@ -54,7 +54,15 @@ OTURUM = [
     ('base64 kodla /ev/son /ev/kod', ''), ('base64 coz /ev/kod /ev/geri', ''),
     ('cat /ev/geri', 'ilk\nson'), ('base64 kodla /ev/son /ev/son', 'HATA kaynak ve hedef ayni'),
     ('tarih -I', '2026-07-14'), ('takvim 7 2026', AY),
-    ('takvim 13 2026', 'HATA takvim ay/yil araligi')
+    ('takvim 13 2026', 'HATA takvim ay/yil araligi'),
+    ('oku AD < /ev/son', ''), ('echo $AD', 'ilk'),
+    ('oku 4AD < /ev/son', 'HATA oku degisken adi'),
+    ('disa SEC=b', ''), ('echo $SEC', 'b'),
+    ('durum $SEC { a|b) echo secilen; *) echo yok; }', 'secilen'),
+    ('durum z { a) echo yanlis; }', ''),
+    ('wc /ev/yok 2> /ev/hata', ''), ('echo $?', '2'), ('cat /ev/hata', 'HATA wc dosya'),
+    ('wc /ev/yok > /ev/hata2 2>&1', ''), ('cat /ev/hata2', 'HATA wc dosya'),
+    ('echo normal 2> /ev/bos', 'normal'), ('oku AD < /ev/bos', 'HATA oku girdi sonu')
 ]
 
 
@@ -87,6 +95,8 @@ def arm(w, imaj, n):
     fat.verify_info()
     assert fat.get('/son') == fat.get('/yeni/iki') == b'ilk\nson\n'
     assert fat.get('/geri') == VERI
+    assert fat.get('/hata') == fat.get('/hata2') == b'HATA wc dosya\n'
+    assert fat.get('/bos') == b''
     assert fat.get('/say') == b'1\n' and 'iki' not in fat.directory(fat.root)
     return sonuc
 

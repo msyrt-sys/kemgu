@@ -7787,59 +7787,6 @@ işlev kb_oku_klavye(p: &değişken KsKabukSureci,x: &değişken XhciDurum,xb: t
     ver kb_oku_klavye_giris(p,x,xb,indeks,h,tr,yanlış);
 }
 
-işlev kb_oku_dosya(d: &değişken KabukDisk,ad: metin) -> sonuç<Dizi<dtam8>,metin> {
-    eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
-        eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
-            eşleş kd_fat(d,y) { hata(e) => { ver hata(e); } tamam(ft) => {
-                değişken f: FatSektor=ft;
-                eşleş kv_bilgi(d,y,&değişken f) { hata(e) => { ver hata(e); } tamam(g) => {
-                    ver kv_aralik(d,y,&değişken f,g,0,4097);
-                } }
-            } }
-        } }
-    } }
-}
-işlev kb_oku_satir(b: Dizi<dtam8>) -> sonuç<metin,metin> {
-    değişken n: tam32=dizi_boyut(b);
-    eğer n==0 { ver hata("oku girdi sonu"); }
-    değişken i: tam32=0;
-    iken i<n ve oku_u8(b,i)!=10 {
-        eğer oku_u8(b,i)==0 { ver hata("oku NUL bayti"); }
-        i=i+1;
-    }
-    eğer i>4096 { ver hata("oku satir siniri"); }
-    eğer i>0 ve oku_u8(b,i-1)==13 { i=i-1; }
-    değişken kodlar: Dizi<tam32> = utf8_bayt_coz(b,0,i);
-    güvensiz {
-        değişken alan: tam64=malloc((4*i+1) olarak tam64) olarak tam64;
-        eğer alan==0 { ver hata("oku metin bellegi"); }
-        değişken n: tam32=0;
-        için kod: kodlar {
-            değişken glif: metin=kod_metin(kod);
-            değişken j: tam32=0;
-            iken j<metin_uzunluk(glif) {
-                kis_buf_yaz8(alan,n,(metin_bayt(glif,j) olarak tam32)&255);
-                n=n+1; j=j+1;
-            }
-        }
-        kis_buf_yaz8(alan,n,0);
-        ver tamam(ksv_metin(alan));
-    }
-}
-işlev kb_oku_kaydet(p: &değişken KsKabukSureci,ad: metin,r: sonuç<metin,metin>) -> sonuç<mantıksal,metin> {
-    eşleş r { hata(e) => { ver hata(e); } tamam(s) => {
-        ver kb_ortam_kaydet(p.ortam,KbOrtamGirdisi {ad:ad,deger:s,ogeler:[]});
-    } }
-}
-işlev kb_oku_ad(ad: metin) -> mantıksal {
-    eğer metin_uzunluk(ad)==0 veya değil kb_ad_harfi(metin_bayt(ad,0) olarak tam32) { ver yanlış; }
-    değişken i: tam32=1;
-    iken i<metin_uzunluk(ad) {
-        eğer değil kb_ad_devami(metin_bayt(ad,i) olarak tam32) { ver yanlış; }
-        i=i+1;
-    }
-    ver doğru;
-}
 
 işlev kb_calistir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: metin,x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu,girdi: Dizi<dtam8>,girdi_var: mantıksal,onceki: tam64) -> sonuç<mantıksal,metin> {
     eğer değil uefi_mi() { ver hata("boru UEFI gerektirir"); }
@@ -7871,10 +7818,10 @@ işlev kb_calistir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
                   veya ilk.hata_dup veya metin_uzunluk(ilk.hata_yolu)>0 { ver hata("oku <degisken> [< dosya]"); }
             değişken ad: metin=dizi_al(ilk.argv,1);
             eğer değil kb_oku_ad(ad) { ver hata("oku degisken adi"); }
-            eğer girdi_var { ver kb_oku_kaydet(p,ad,kb_oku_satir(girdi)); }
-            eğer metin_uzunluk(ilk.gir)==0 { ver kb_oku_kaydet(p,ad,kb_oku_klavye(p,x,xb,indeks,h,tr)); }
+            eğer girdi_var { ver kb_oku_kaydet(p.ortam,ad,kb_oku_satir(girdi)); }
+            eğer metin_uzunluk(ilk.gir)==0 { ver kb_oku_kaydet(p.ortam,ad,kb_oku_klavye(p,x,xb,indeks,h,tr)); }
             eşleş kb_oku_dosya(d,ilk.gir) { hata(e) => { ver hata(e); } tamam(b) => {
-                ver kb_oku_kaydet(p,ad,kb_oku_satir(b));
+                ver kb_oku_kaydet(p.ortam,ad,kb_oku_satir(b));
             } }
         }
         değişken b: KsvBaglam = dizi_al(p.baglamlar,0);
@@ -8481,15 +8428,6 @@ işlev kd_fsck(d: &değişken KabukDisk,arg: metin) -> sonuç<mantıksal,metin> 
     } }
 }
 
-işlev kb_disa_yaz(p: &değişken KsKabukSureci,arg: metin) -> sonuç<mantıksal,metin> {
-    eşleş kb_ortam_yaz(p.ortam,arg) { hata(e) => { ver hata("disa AD=deger"); } tamam(v) => { } }
-    değişken n: tam32 = 0;
-    iken metin_bayt(arg,n)!=61 { n=n+1; }
-    değişken ad: metin = metin_kes(arg,0,n);
-    için eski: p.disari { eğer bm_esit(eski,ad) { ver tamam(doğru); } }
-    dizi_ekle(p.disari,ad);
-    ver tamam(doğru);
-}
 sabit KD_GZIP_SINIR: tam64 = 8388608;
 işlev kd_gzip_oku(alan: tam64,ofs: tam32) -> tam32 { ver kis_buf_oku8(alan,ofs); }
 işlev kd_gzip_bayt(adres: tam64,ofs: tam32,bayt: tam32) -> tam32 {
@@ -12467,7 +12405,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"oku") {
         eğer değil kb_oku_ad(arg) { ver hata("oku degisken adi"); }
-        ver kb_oku_kaydet(p,arg,kb_oku_klavye(p,x,xb,indeks,h,tr));
+        ver kb_oku_kaydet(p.ortam,arg,kb_oku_klavye(p,x,xb,indeks,h,tr));
     }
     eğer bm_esit(cmd,"hata_durdur") {
         eğer p.betik_derinligi==0 veya metin_uzunluk(arg)>0 { ver hata("hata_durdur betik icinde argumansiz"); }
@@ -12579,7 +12517,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
             ver tamam(doğru);
         } }
     }
-    eğer bm_esit(cmd,"dışa") veya bm_esit(cmd,"disa") { ver kb_disa_yaz(p,arg); }
+    eğer bm_esit(cmd,"dışa") veya bm_esit(cmd,"disa") { ver kb_disa_yaz(p.ortam,p.disari,arg); }
     eğer bm_esit(cmd,"yerel") {
         eğer p.islev_derinligi==0 { ver hata("yerel yalniz islev icinde"); }
         ver kb_ortam_yaz(p.ortam,arg);
@@ -13112,7 +13050,7 @@ işlev kb_grup_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: me
 işlev kb_iken_oku_satir(d: &değişken KabukDisk,p: &değişken KsKabukSureci,b: Dizi<dtam8>,n: tam32,ad: metin,plan: Dizi<KbBetikAdimi>,
         x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) -> sonuç<mantıksal,metin> {
     dizi_yaz(b,n,10 olarak dtam8);
-    eşleş kb_oku_kaydet(p,ad,kb_oku_satir(b)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+    eşleş kb_oku_kaydet(p.ortam,ad,kb_oku_satir(b)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     ver kb_betik_aralik(d,p,plan,0,dizi_boyut(plan),yanlış,x,xb,indeks,h,tr);
 }
 işlev kb_iken_oku_dosya(d: &değişken KabukDisk,p: &değişken KsKabukSureci,y: KabukYol,ad: metin,plan: Dizi<KbBetikAdimi>,
