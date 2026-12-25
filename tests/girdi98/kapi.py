@@ -83,4 +83,6 @@ if __name__ == "__main__":
     import oturum
     ileti.dene(k)
     oturum.oturum(80)
+    import komut
+    komut.dene(k)
     k.bitir()

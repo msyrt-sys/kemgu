@@ -22,3 +22,7 @@
 
 - 08.47 · 18.400 adımda her adım için taze CLI ve UTF-16 karşılaştırması. İlk denemede sayı değiştiren betik `tam32` içindeki 2'yi de değiştiriyordu. Değişikliği dönüş ifadesine sınırlayıp tüm oturumları baştan çalıştırdım. Dokuz protokol dizisi ve kısa 80 adım geçti. Tamamlama türü 3 → 4 sabotajı make 2, geri dönüş 0.
 - Seçim 73,1 s. Köprü 321/321. Kayıt geçti, harita önceki bölümlerle aynı nedenle kırmızı.
+
+## D · Komut satırı
+
+- 08.49 · 361 seçenek çifti ve 15 dosya, argüman ve çıktı denemesi. `--check` için `ana.kem` beklentisi `yan.kem` yapılınca make 2, geri alınınca 0. Dolu ve kapalı çıkışta sessiz başarı ayrı kaydedildi.

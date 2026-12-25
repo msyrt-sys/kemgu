@@ -12,3 +12,11 @@ C98-011	buyume-dizi	bellek
 C98-012	erken	sonuç
 C98-013	bilinmeyen	yanıtsız
 C98-014	kapanis	yanıtsız
+C98-015	eksik	önerisiz
+C98-015	dizin	önerisiz
+C98-015	uzun	önerisiz
+C98-015	izin	önerisiz
+C98-016	iki-kaynak	sonuncu
+C98-017	dolu	rc=0,stderr=0
+C98-018	stdout	rc=0,stderr=0
+C98-019	boru	rc=-13,stderr=0

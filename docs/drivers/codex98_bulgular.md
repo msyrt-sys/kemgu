@@ -96,3 +96,17 @@ Dört saat modeli saniyede bir adım ve beklemeler kaldırılmış halde. Gerçe
 - **C98-012 · Orta** — Başlatmadan önce boş `workspace/symbol` sorgusu. Başlatılmadı hatası (−32002) yerine sonuç [] geliyor. `ls_isle` oturum evresini tutmuyor.
 - **C98-013 · Orta** — Başlatmadan sonra kimlikli `kemgu/bilinmeyen` isteği. Yöntem bulunamadı (−32601) beklenirken yanıt yok. `ls_isle` bilinmeyen yöntemde doğrudan dönüyor.
 - **C98-014 · Orta** — `shutdown`, kimlikli sembol sorgusu, `exit`. Aradaki istek için geçersiz istek (−32600) beklenirken yalnız kapanış yanıtı geliyor. `lsp_calistir` ilk yanıttan sonra bitiyor.
+
+## D · Komut satırı
+
+`--help` kümesi ile liste eşit. 19 seçenek için iki sıra ve kendisiyle eşleşme dahil 361 deneme geçti. Yardım ve LSP görüldüğünde hemen çalıştı. Diğer kiplerde en son kip seçildi. Bu öncelik yardımda belirtilmiyor, `main` ve mevcut korpusla tutarlılık varsayımı. Üç zorunlu değer eksikliğinde kullanım hatası 2 ve gerekli değer, dosya hatalarında 1, doğru kaynakta 0. Belgede `--check` ve `--checkdump` dışındaki kodlar ayrıntılı değil. Boşluklu ve Türkçe üç yol geçti. T002 ile reddedilen `--llvm` girdisinde yönlendirilen dosya sıfır bayt. Derleyici çıktı yolu almadığından dosyayı kabuk açıyor.
+
+| Kayıt | Önem | En küçük deneme | Beklenen | Gözlenen ve kök tahmini |
+|---|---|---|---|---|
+| C98-015 | Düşük | `--llvm .`, olmayan dosya, 000 izinli dosya veya 5.000 harfli ad | Türü, yolu ve öneriyi bildir | Dizin için yalnız “Kaynak okunamadi”, kalanlarda dosya adı var ama öneri yok. `main` okuma dalı |
+| C98-016 | Orta | `--check yok.kem var.kem`, ikinci dosya geçerli | Tek kaynaklı kullanımda fazla dosyayı açıkça bildir | İlk yol göz ardı ediliyor, 0. `main` her yeni yol ile değişkenin üzerine yazıyor |
+| C98-017 | Yüksek | `--llvm ornek.kem > /dev/full` | Yazma hatası ve boş alanı denetleme önerisi | 0 ve boş stderr. `kdl_yazdir_metin` ve son tampon boşaltma |
+| C98-018 | Yüksek | `--llvm ornek.kem >&-` | Başarısızlık ve stdout yönlendirmesi için öneri | 0 ve boş stderr. Aynı çıkış yolu |
+| C98-019 | Düşük | `--llvm ornek.kem`, okuru önceden kapanmış boru | Görev ölçütüne göre yazma tanısı | SIGPIPE (−13), boş stderr. İşletim sisteminin olağan davranışı. Derleyici sözleşmesinde açık hüküm yok |
+
+Komutlar depo kökünde `build/kemgu` ile, örnekler `test/cli_korpus/` altındaki dosyalarla tekrarlanır. `--llvm` hata kodu ve konumu kısa biçimde yazıyor. İnsan için açıklama `--check` kipinde.
