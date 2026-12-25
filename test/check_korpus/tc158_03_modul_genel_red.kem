@@ -1,0 +1,76 @@
+// [D-????] Başka dosyanın generic işlevi, metodu, özelliği ve lineer yapısı. Tek dosyada verilen her tanı
+// modülden (seçili, `m::ad`; kaynak ve arayüz) de aynı satırda verilir: ölçen tools/derleme/modul_cifti.py bu dosyayı kendisi böler.
+işlev a1() { değişken y: metin = kim::<tam32>(5); değişken z: metin = kim(5); }
+işlev a2() { iki(1, "a"); iki::<tam32>(1, "b"); iki::<tam32, tam64>(1, 2); }
+işlev a3() -> metin { ver kut(5).v; }
+işlev a4() -> K<metin> { ver kut(5); }
+işlev a5() { sin(5); sin(K { v: 1 }); sin(Gz { x: 1, y: 2 }); }
+işlev a6() { uyg(|x: tam32| x, "a"); değişken q: metin = uyg(|x: tam32| x, 1); }
+işlev a7() -> &tam32 { değişken k = 5; ver sak(&k); }
+işlev a8() -> R { değişken k = 5; ver sar(&k); }
+işlev a9() -> R { değişken k = 5; değişken r = R { p: &k }; ver r; }
+işlev b1() { lyap(); değişken l = lyap(); }
+işlev b2() { değişken l = lyap(); imha(l); imha(l); }
+işlev b3() { sec(); değişken s = sec(); }
+işlev b4() { eşleş son() { tamam(n) => { değişken m: metin = n; } } }
+işlev b5() { değişken d = dz(); dizi_ekle(d, 5); değişken m: metin = d[0]; d[0].x = "a"; }
+işlev b6(g: G) -> mantıksal { eğer g.s == 1 { ver doğru; } ver yanlış; }
+işlev b7(g: Gz) -> tam32 { ver g.x; }
+işlev b8(n: N) { n.ar(1); n.ar("a"); n.yok(); n.al(1); değişken m: metin = n.al(); }
+işlev b9(n: &N) { n.ar(1); değişken k: tam32 = n.ye(); }
+işlev c1(k: K<tam32>) { k.koy("a"); değişken m: metin = k.al(); k.kar(1, "a"); değişken z: metin = k.kar(1, 2); }
+işlev c2(k: K<tam32, metin>, n: N<tam32>, z: K) { }
+işlev c3() { değişken k: K<metin> = K { v: 5 }; k.v = 6; }
+işlev c4() { SB = 4; değişken m: metin = SB; değişken e: metin = SD[0]; SD[5] = 1; değişken r = &değişken SB; }
+işlev c5(c: C) -> metin { eşleş c { C::Bir(n) => { ver n; } C::Iki(n) => { ver n; } } ver ""; }
+işlev c6(c: C) { eşleş c { C::Bir(a, b) => { } C::Dort => { } C::Uc(x) => { } _ => { } } }
+işlev c7() { değişken c: C = C::Bir("a"); değişken d: C = C::Bir(1, 2); değişken e: C = C::Bir; değişken f: N = C::Uc; }
+işlev c8() -> CR { değişken k = 1; ver CR::A(&k); }
+işlev c9() -> CG<metin> { değişken c = CG::V(5); ver c; }
+işlev d1() -> işlev() -> metin { ver kapan(3); }
+işlev d2() { kapan("a")(); kapan(1)(2); değişken m: metin = kapan(1)(); }
+işlev d3() { değişken f: işlev() -> boş = cip; görev_başlat(cip); }
+gerçekzamanlı işlev d4() -> tam32 { ver rt1() + kim(1); }
+gerçekzamanlı işlev d5() -> tam32 { değişken n = N { x: 1 }; ver n.al(); }
+işlev d6() { eşleş görev_başlat(lyap) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev d7() { değişken n = N { x: 1 }; değişken r = &değişken n; eşleş görev_başlat(|| { r.x = 2; ver 1; }) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev d8() -> tam32 { ver N::yeni(1); }
+işlev d9(n: N) { eşleş n { N { x, z } => { } } değişken q = N { x: 1, y: 2 }; değişken w = N { }; }
+işlev e1() -> mantıksal { ver N { x: 1 } == C::Uc; }
+işlev e2() { değişken nn = N { x: 1 }; için a: nn { } için b: SD { değişken m: metin = b; } }
+işlev e3() { değişken k = N { x: 1 } olarak tam32; değişken j = C::Uc olarak tam32; değişken l = 5 olarak N; }
+işlev e4() { değişken n = N { x: 1 }; değişken p = &n.x; n = N { x: 2 }; değişken r: R = R { p: p }; { değişken k = 1; r.p = &k; } }
+işlev e5() -> tam32 { ver lyap().t; }
+işlev e6(l: L) { değişken t = l.t; }
+işlev e7(p: *N) -> tam32 { ver p.x + (*p).x; }
+işlev e8() { değişken k: tam32 = kim; değişken f = kim; değişken g: işlev(tam32) -> tam32 = kim; }
+işlev main() -> tam32 { ver 0; }
+yapı K<T> { v: T; }
+yapı N { x: tam32; }
+yapı R { p: &tam32; }
+yapı tekkez L { t: tekkez<tam32>; }
+yapı G { s: sabitsüre<tam32>; }
+yapı Gz { x: tam32; y: tam32; }
+özellik Oz { işlev f(&kendin) -> tam32; işlev h(&kendin, a: tam64) -> metin; }
+uygula N { işlev ar(&değişken kendin, k: tam32) { kendin.x = k; } işlev al(&kendin) -> tam32 { ver kendin.x; } işlev ye(kendin) -> metin { ver "a"; } işlev yeni(a: tam32) -> N { ver N { x: a }; } }
+uygula<T> K<T> { işlev al(&kendin) -> T { ver kendin.v; } işlev koy(&değişken kendin, a: T) { kendin.v = a; } işlev kar<U>(&kendin, a: U, b: U) -> U { ver b; } }
+uygula Oz için N { işlev f(&kendin) -> tam32 { ver 1; } işlev h(&kendin, a: tam64) -> metin { ver "h"; } }
+işlev kim<T>(x: T) -> T { ver x; }
+işlev iki<T>(x: T, y: T) -> T { ver x; }
+işlev kut<T>(x: T) -> K<T> { ver K { v: x }; }
+işlev sin<T: Oz>(x: T) -> tam32 { ver x.f(); }
+işlev uyg<A, B>(f: işlev(A) -> B, x: A) -> B { ver f(x); }
+işlev sak(p: &tam32) -> &tam32 { ver p; }
+işlev sar(p: &tam32) -> R { ver R { p: p }; }
+işlev lyap() -> L { ver L { t: tekkez_olustur(1) }; }
+işlev son() -> sonuç<N, metin> { ver tamam(N { x: 1 }); }
+işlev sec() -> seçimlik<L> { ver hiç; }
+işlev dz() -> Dizi<N> { ver []; }
+sabit SB: tam32 = 3;
+sabit SD: Dizi<tam64> = [1, 2];
+çeşit C { Bir(tam32), Iki(N), Uc }
+çeşit CG<T> { V(T), Y }
+çeşit CR { A(&tam32), B }
+işlev kapan(k: tam32) -> işlev() -> tam32 { ver || k; }
+çıplak işlev cip() { }
+gerçekzamanlı işlev rt1() -> tam32 { ver 1; }
