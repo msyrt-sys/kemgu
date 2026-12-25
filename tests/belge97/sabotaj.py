@@ -72,7 +72,7 @@ def kos(dizin):
         tablo = list(abi.tablo(dallar))
         abi.donusler(dallar, tablo, dizin)
     (yol, dal), = dallar[42]
-    dallar[42] = [(yol, degistir(dal, "ver 0;", "ver 5;"))]
+    dallar[42] = [(yol, degistir(dal, "ver kv_abi_dosya(b,num,a,0,0);", "ver 5;"))]
     reddet("çekirdek dönüşü", "kapat: beklenen 0", abi.donusler, dallar, tablo, dizin)
     reddet("sürüm", "Kapısı olmayan", belge_baglari.surum,
            degistir(notlar, "`make calistir_kilavuz`", ""), hedefler)
