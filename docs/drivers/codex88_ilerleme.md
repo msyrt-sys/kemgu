@@ -178,3 +178,36 @@ Son kurulum denemeleri x86 TCG'de gerçekleşti.
 Yedi çiftte EFI devir medyanı 567,112 → 966,964 ms. Son günlük etkisi
 %0,981. İki izin yolunun birlikte çalıştığı, şifreli yeniden açılış,
 onay, iptal ve günlük kalıcılığı doğrulandı. Süre hedefi açık kaldı.
+
+## A · Kabul matrisi, 25 Aralık 03.52
+
+Sayımlar ayrı koşum günlüklerinden alındı. Her turda sıfır çıkış kodu,
+atlama olmaması ve aşağıdaki sonuçlar birlikte denetlendi. Boşta
+sütununda meşgul döngü eklenmedi. Paylaşılan konağın diğer işleri
+devam etti. Birleşim ve düzeltmeler boyunca devam eden deneylerde
+matris aynı Git nesnesinin 25 tekrarı değildir.
+
+| calistir_ ile başlayan kapı | Yüklü | Boşta | Doğrulanan sonuç |
+|---|---:|---:|---|
+| arm_zaman_orani | 20/20 | 5/5 | TCG GICv2/v3, KVM GICv3, CNTV ve kesme sayısı |
+| arm_smp | 20/20 | 5/5 | GIC ve PPI, iki oran örneği, ölçülemeyen tur yok |
+| arm_mcs_ilerleme | 20/20 | 5/5 | Her turda 4 × 100 tam sayım, toplam 10.000 açılış |
+| bm_x86_smp_kilit | 20/20 | 5/5 | Her turda 4 ve 8 milyon, bilet farkı 3, kısmi sonuç yok |
+| bm_x86_ag_iki | 20/20 | 5/5 | HTTP, nc, TFTP, x86 ↔ ARM 1 MiB ve ARP kapalı deneyi |
+| tcp_coklu | 20/20 | 5/5 | 8 eşzamanlı akış, 9 FIN çifti, 0 etkin yuva |
+| dhcp_kira | 20/20 | 5/5 | 8 sn kira, unicast T1 ve yeni adres |
+| x86_surucu_ag | 20/20 | 5/5 | TCP, DHCP, kalıcı HTTP ve iki ARP geçidi |
+| bm_x86_tcp_kayip | 20/20 | 5/5 | 4 MiB × 2, 25 turda toplam 3.462/3.462 yeniden iletim |
+| x86_usb_cikar_tak | 20/20 | 5/5 | Hub, eski fd EIO ve yeni fd başarılı |
+| usb_yuk | 20/20 | 5/5 | 64 MiB, fsck ve bağımsız SHA-256 |
+
+TCP ve DHCP satırları ağ üst hedefinin çağırdığı gerçek alt kapılar.
+Klavye düzeltmesi öncesi dokuz yeşil, bir kırmızı üst hedef bu
+25 sayımın dışında. USB yükünde betik hatası veren ilk turun yerine
+ayrı bir yüklü tur yapıldı. İki konuk için 25 bağımsız derlemede
+ARM imajları birebir eşit çıktı. Konuk kâhinleri sayılırken hazır ARM
+imajının Make önkoşulu yeniden çalıştırılmadı.
+
+Kapanışta origin/main, origin/codex/dalga86 ve origin/codex/dalga87
+tekrar birleştirildi. Üçü de günceldi. Tam takım ve iki toplu sürücü
+takımı paralel koşum eki gereği entegrasyona kaldı.
