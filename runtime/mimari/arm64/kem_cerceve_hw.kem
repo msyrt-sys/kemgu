@@ -20,8 +20,16 @@ küresel değişken kaf_yonetim: tam64 = 0;
     ver doğru;
 }
 
+// [D-????] G110: tek CPU'da kilit yoktur ama dil görevleri zamanlayıcı kesmesiyle geçer → serbest liste
+// güncellemesi kesmesiz yapılır, çağıranın DAIF'i geri yüklenir. Bariyer gerekmez: DAIF yazımı program sırasında
+// etkilidir ve kesme aynı PE'nin kendi yazımlarını sırayla görür. Çok CPU'da sıralamayı bilet kilidi (LDAR/STLR) kurar.
 çıplak işlev smp_heap_ayir(n: tam64) -> *tam8 {
-    eğer kaf_yonetim == 0 { ver kem_heap_ayir(n); }
+    eğer kaf_yonetim == 0 {
+        değişken eski: tam64 = kak_irq_kapat();
+        değişken tek: *tam8 = kem_heap_ayir(n);
+        kak_irq_geri(eski);
+        ver tek;
+    }
     değişken k: tam64 = kaf_yonetim + 64;
     değişken f: tam64 = kak_kesmesiz_al(k);
     eğer f < 0 { ver 0 olarak *tam8; }
@@ -36,7 +44,12 @@ küresel değişken kaf_yonetim: tam64 = 0;
     ver p;
 }
 çıplak işlev smp_heap_iade(p: *tam8) {
-    eğer kaf_yonetim == 0 { kem_heap_iade(p); ver; }
+    eğer kaf_yonetim == 0 {
+        değişken eski: tam64 = kak_irq_kapat();
+        kem_heap_iade(p);
+        kak_irq_geri(eski);
+        ver;
+    }
     değişken k: tam64 = kaf_yonetim + 64;
     değişken f: tam64 = kak_kesmesiz_al(k);
     eğer f < 0 { ver; }
