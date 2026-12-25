@@ -16,6 +16,8 @@ from arm_kabuk_parite import ISTEM
 from arm_ramfb_kahin import kabuk_ac
 from dalga35_arm_omur_kahin import canli
 from smp_kahin import sayac, semboller
+from dalga42_saglam_kahin import semboller as elf_sembolleri
+from yigin105 import tek_is, acik_fd, kullanici_canli
 from surec_elf import derle
 from yuk.kabul_egilim import egilim
 
@@ -71,6 +73,7 @@ def kos(w, d, yerel=False):
     from dalga37_sftp_qemu import paramiko
     elf = w/'sftp105.elf'
     derle(d, Path('tests/qemu/sftp105.kem'), elf, arm=True)
+    uygulama = elf_sembolleri(elf)
     anahtar = w/'host'
     subprocess.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', anahtar], check=True)
     host = paramiko.Ed25519Key(filename=str(anahtar))
@@ -97,16 +100,15 @@ def kos(w, d, yerel=False):
                 if i:
                     # Seri yazma ile kabul arasında örnek alınırsa komutun
                     # geçici bölgesi henüz iade edilmemiş olabilir.
-                    r = sayac(q, w, sayac(q, w, sim['ael_isler']))
-                    assert r
+                    r = tek_is(q, w, sim)
                     bekle('Sıradaki kabul', lambda: sayac(q, w, r+72),
                           lambda n: n == 77, surec=c.surec)
                     q.call('stop')
                     try:
-                        assert sum(sayac(q, w, r+160+16+j*48) == 1 for j in range(3, 16)) == 2
+                        assert acik_fd(q, w, r) == 2
                         alan = sayac(q, w, sim['sk_alan'])
                         assert sum(bool(sayac(q, w, alan+j*1024)) for j in range(32)) == 2
-                        olcum.append(canli(q, w, sim))
+                        olcum.append((canli(q, w, sim), kullanici_canli(q, w, r, uygulama)))
                     finally:
                         q.call('cont')
                 aktar(havuz, uc)
@@ -115,9 +117,12 @@ def kos(w, d, yerel=False):
             assert b'SFTP105 SON\n' in son, son
             c.komut('sonuc', b'0\n')
             assert not any(sayac(q, w, alan+j*1024) for j in range(32))
-            sonuc = egilim(range(20), olcum)
-            print('ARM64 çekirdek bayt/oturum', sonuc, flush=True)
-            assert abs(sonuc['egim']) <= sonuc['sinir'], sonuc
+            assert len(olcum) == 20
+            for ad, olculer in zip(('çekirdek', 'taşıma süreci'), zip(*olcum)):
+                sonuc = egilim(range(20), olculer)
+                print('ARM64', ad, 'bayt/oturum', sonuc, flush=True)
+                assert abs(sonuc['egim']) <= sonuc['sinir'], sonuc
+            assert len({kullanici for _, kullanici in olcum}) == 1, olcum
 
 
 if __name__ == '__main__':

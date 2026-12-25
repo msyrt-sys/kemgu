@@ -6,13 +6,12 @@ from math import ceil
 from pathlib import Path
 import shutil
 from statistics import median
-import struct
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
 from yuk.kabul_egilim import egilim
 from ag104 import yerel, VERI, IP
-from dalga42_saglam_kahin import masa_bellek, semboller, bos_baytlar
+from dalga42_saglam_kahin import masa_bellek, semboller
 from dalga35_arm_omur_kahin import canli
 from masa100 import klavye, TR, KAYNAK, PNG, jpeg, BOZUK
 from masa104 import (AYAR, KOMUT, CEKIRDEK, ACILIS, ODAK, Tablet, hucre, derle, cekirdek_derle,
@@ -20,7 +19,7 @@ from masa104 import (AYAR, KOMUT, CEKIRDEK, ACILIS, ODAK, Tablet, hucre, derle, 
                      kayit, yonetici_giris, parola_komut, disk_kur, tikla, Fat, veri_fat)
 from masa_eslik import kilit_kontrol
 from seri105 import SeriMasa
-from smp_kahin import sayac, bellek
+from yigin105 import tek_is, acik_fd, kullanici_canli
 
 
 class OturumTableti(Tablet):
@@ -35,29 +34,8 @@ def arm_olc(c, sim):
     q, w = c.q, c.w
     q.call('stop')
     try:
-        def oku(p):
-            return sayac(q, w, p)
-        r, *diger = struct.unpack('<8Q', bellek(q, w, oku(c.sim['ael_isler']), 64))
-        assert r and not any(diger)
-        fd = sum(oku(r+160+16+i*48) == 1 for i in range(3, 16))
-        # TTBR0 ve L1/L2/L3 üzerinden EL0'ın fiziksel sayfalarını oku.
-        maske = 0x0000fffffffff000
-        def veri(va, n):
-            sonuc = bytearray()
-            while n:
-                pa = oku(r+8) & maske
-                for kayma in (30, 21, 12):
-                    g = oku(pa+((va >> kayma) & 511)*8)
-                    assert g & 3 == 3, (va, kayma, g)
-                    pa = g & maske
-                k = min(n, 4096-va%4096)
-                sonuc.extend(bellek(q, w, pa+va%4096, k))
-                va, n = va+k, n-k
-            return sonuc
-        bas = sim['__heap_start']
-        son, serbest = (int.from_bytes(veri(sim[ad], 8), 'little') for ad in ('kem_bump', 'kem_bos'))
-        assert bas < son <= sim['__heap_end']
-        return canli(q, w, c.sim), son-bas-bos_baytlar(veri, bas, son, serbest), c.bos(), fd
+        r = tek_is(q, w, c.sim)
+        return canli(q, w, c.sim), kullanici_canli(q, w, r, sim), c.bos(), acik_fd(q, w, r)
     finally:
         q.call('cont')
 
