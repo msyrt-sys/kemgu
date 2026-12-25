@@ -336,10 +336,10 @@ dönebilirsin. RAMFB olmadan giriş doğrudan seri kabuğa döner. İki mimaride
 de program arama yoluna kurulan masaüstünü `baslat masaustu oturum` ile
 açabilirsin. ARM64 için virtio klavye ve tablet gerekir.
 
-Yönetici oturumunda tema, saat dilimi, klavye ve pencere yerleri etkin
-FAT32 veri bölümünün `/ayarlar` dizinine kaydedilir. Hesabın varsa
-Ctrl+Alt+L ile kilitle ve parolanla aç. Kişisel tema ve klavye ayarı
-hesabına aittir. F5 iki mimaride de görüntü renklerini yazılımla
+Yönetici oturumunda saat dilimi ve pencere yerleri etkin FAT32 veri
+bölümünün `/ayarlar` dizinine kaydedilir. Tema ve klavye düzeni
+`/sistem` altındaki kişisel kaydında saklanır. Ctrl+Alt+L ile
+kilitle ve parolanla aç. F5 iki mimaride de görüntü renklerini yazılımla
 kısar. Fiziksel arka ışık değişmez. ARM64 RAMFB üzerinde GOP kip
 değiştirme ve x86 güç yönetimi çağrıları `-95` döner.
 
