@@ -4206,6 +4206,9 @@ sabit KX_SIS_USB_CIKAR: tam64 = 111;
 sabit KX_SIS_GOP_PARLAKLIK: tam64 = 112;
 sabit KX_SIS_DOSYA_KIPI: tam64 = 113;
 
+işlev kv_ping_gecerli(ip: tam64,sira: tam64,ms: tam64) -> mantıksal {
+    ver ip>0 ve ip<=4294967295 ve sira>=0 ve sira<=65535 ve ms>=1 ve ms<=5000;
+}
 işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     eğer num == KX_SIS_AC { ver kv_abi_dosya(b,num,a,c,0); }
     eğer num == KX_SIS_KAPAT { ver kv_abi_dosya(b,num,a,0,0); }
@@ -4334,4 +4337,144 @@ işlev kv_paket_hedef(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
     eğer n<=boy olarak tam64 { ver -34; } i=0;
     iken i<boy { kis_buf_yaz8(p,i,metin_bayt(yol,i) olarak tam32); i=i+1; }
     kis_buf_yaz8(p,boy,0); ver 0;
+}
+
+// Masaüstü kayıt biçimi, kişisel dosya yolu ve kilit politikası iki mimaride aynı.
+işlev kd_satir_baytlari(satirlar: Dizi<metin>,azami: tam32,sinir_hatasi: metin) -> sonuç<Dizi<dtam8>,metin> {
+    değişken b: Dizi<dtam8> = [];
+    için s: satirlar {
+        değişken n: tam32 = metin_uzunluk(s) olarak tam32;
+        eğer n+1 > azami-dizi_boyut(b) { ver hata(sinir_hatasi); }
+        değişken i: tam32 = 0;
+        iken i < n { dizi_ekle(b,metin_bayt(s,i) olarak dtam8);i=i+1; }
+        dizi_ekle(b,10 olarak dtam8);
+    }
+    ver tamam(b);
+}
+işlev ksv_masa_kisisel(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer değil b.disk.oturum veya b.disk.uid<0 { ver -13; }
+    eğer n!=2 { ver -22; }
+    eğer değil kv_masa_aralik(p,n,tur==7) { ver -14; }
+    değişken tema: tam32=kis_buf_oku8(p,0);
+    değişken tus: tam32=kis_buf_oku8(p,1);
+    eğer tema>3 veya tus>2 { ver -22; }
+
+    // Yolu çağıran belirlemez. Oturum kimliği yalnız kendi kaydına erişebilir.
+    değişken sistem: KabukDisk=b.disk;
+    değişken ad: metin=metin_birlestir("/sistem/masa-",tam_metin(sistem.uid olarak tam64));
+    değişken y: KabukYol=KabukYol {indeks:kd_sistem_bolumu(&değişken sistem),yol:ad};
+    eğer y.indeks<0 { ver -19; }
+    sistem.uid=0; sistem.gid=0;
+    eğer tur==6 {
+        değişken x: Dizi<dtam8> = [tema olarak dtam8,tus olarak dtam8];
+        eşleş kd_kayit_yaz(&değişken sistem,y,x) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+        eşleş kd_sync(&değişken sistem) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+    } değilse {
+        eşleş kv_tum(&değişken sistem,y,2) {
+            hata(e)=>{
+                eğer ksv_hata(e)!=-2 { ver ksv_hata(e); }
+                kv_masa_klavye(b,tus==1,tus==2);
+                ver 1;
+            }
+            tamam(x)=>{
+                eğer dizi_boyut(x)!=2 veya oku_u8(x,0)>3 veya oku_u8(x,1)>2 { ver -22; }
+                tema=oku_u8(x,0); tus=oku_u8(x,1);
+                kis_buf_yaz8(p,0,tema); kis_buf_yaz8(p,1,tus);
+            }
+        }
+    }
+    kv_masa_klavye(b,tus==1,tus==2);
+    ver 0;
+}
+
+// GOP ve RAMFB, fiziksel arka ışığı değiştirmeden aynı RGB değerini üretir.
+çıplak işlev kv_parlaklik_gecerli(n: tam64) -> mantıksal { ver n>=25 ve n<=100; }
+çıplak işlev ksv_renk_karart(renk: tam64,duzey: tam64) -> tam64 {
+    eğer duzey==100 { ver renk; }
+    değişken r: tam64=(((renk>>16)&255)*duzey)/100;
+    değişken g: tam64=(((renk>>8)&255)*duzey)/100;
+    değişken b: tam64=((renk&255)*duzey)/100;
+    ver (r<<16)|(g<<8)|b;
+}
+
+işlev kv_masa_kaydet(b: &değişken KsvBaglam,indeks: tam32,tur: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer tur<0 veya (tur>5 ve tur!=14) veya n<1 veya n>34592 { ver -22; }
+    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) veya (tur==5 ve n>255) veya (tur==14 ve n!=2) { ver -22; }
+    eğer değil kv_masa_aralik(p,n,yanlış) { ver -14; }
+    değişken x: Dizi<dtam8> = bayt_sifir(n olarak tam32);
+    değişken i: tam32=0;
+    iken (i olarak tam64)<n { yaz_u8(x,i,kis_buf_oku8(p,i) olarak tam64); i=i+1; }
+    eğer tur==1 veya tur==5 { ver kv_masa_sistem(b,tur,x,n); }
+    değişken yol: metin="/ayarlar/erisim";
+    eğer tur==2 { yol="/ayarlar/masa.dat"; }
+    değilse eğer tur==3 {
+        eğer dizi_al(x,0)!=1 { ver -22; }
+        yol="/ayarlar/kisayol";
+    } değilse eğer tur==4 {
+        eğer ses_ayar_coz(oku_u8(x,0),oku_u8(x,1),oku_u8(x,2))<0 { ver -22; }
+        yol="/ayarlar/ses";
+    } değilse eğer tur==14 {
+        // Parlaklık yüzdesi ve beş saniyelik boşta kalma dilimleri.
+        değişken oran: tam32=oku_u8(x,0);
+        değişken sure: tam32=oku_u8(x,1);
+        eğer oran<25 veya oran>100 veya oran%25!=0 { ver -22; }
+        eğer sure!=60 ve sure!=12 ve sure!=3 ve sure!=1 { ver -22; }
+        yol="/ayarlar/ekran";
+    }
+    değişken y: KabukYol=KabukYol {indeks:indeks,yol:yol};
+    eşleş kd_kayit_yaz(&değişken b.disk,y,x) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+    ver kv_masa_esitle(b);
+}
+
+küresel değişken ksv_kilit_pid: tam64=0;
+küresel değişken ksv_kilit_uid: tam32=0;
+küresel değişken ksv_kilit_deneme: tam32=0;
+küresel değişken ksv_kilit_sonu: tam64=0;
+
+işlev kv_masa_kilit(b: &değişken KsvBaglam,pid: tam64,p: tam64,n: tam64) -> tam64 {
+    eğer n<0 veya n>128 veya (n==0 ve (p<0 veya p>1)) { ver -22; }
+    eğer n>0 ve değil kv_masa_aralik(p,n,yanlış) { ver -14; }
+    değişken uid: tam32=b.disk.uid;
+    eşleş kd_kullanicilar(&değişken b.disk) {
+        hata(e)=>{ver -2;}
+        tamam(kullanicilar)=>{
+            değişken liste: Dizi<Kullanici> = kullanicilar;
+            için k: liste {
+                eğer k.uid==uid {
+                    eğer n==0 {
+                        eğer p==0 { ver 0; }
+                        ver kv_masa_aski(b);
+                    }
+                    güvensiz {
+                        eğer ksv_kilit_pid!=pid veya ksv_kilit_uid!=uid {
+                            ksv_kilit_pid=pid; ksv_kilit_uid=uid;
+                            ksv_kilit_deneme=0; ksv_kilit_sonu=0;
+                        }
+                        değişken simdi: tam64=kd_giris_ms();
+                        eğer ksv_kilit_sonu>simdi { ver -11; }
+                        eğer ksv_kilit_sonu!=0 { ksv_kilit_sonu=0; ksv_kilit_deneme=0; }
+                        değişken kopya: *tam8=malloc(n+1);
+                        eğer (kopya olarak tam64)==0 { ver -12; }
+                        değişken adres: tam64=kopya olarak tam64;
+                        değişken i: tam32=0;
+                        değişken gecerli: mantıksal=doğru;
+                        iken (i olarak tam64)<n {
+                            değişken v: tam32=kis_buf_oku8(p,i);
+                            eğer v==0 { gecerli=yanlış; }
+                            kis_buf_yaz8(adres,i,v);
+                            i=i+1;
+                        }
+                        kis_buf_yaz8(adres,i,0);
+                        gecerli=gecerli ve kullanici_parola_dogrula(k,kv_masa_metin(adres));
+                        memset(kopya,0,n+1); free(kopya);
+                        eğer gecerli { ksv_kilit_deneme=0; ver 0; }
+                        ksv_kilit_deneme=ksv_kilit_deneme+1;
+                        eğer ksv_kilit_deneme>=KD_GIRIS_SINIR { ksv_kilit_sonu=simdi+KD_GIRIS_KILIT_MS; }
+                        ver -13;
+                    }
+                }
+            }
+        }
+    }
+    ver -2;
 }

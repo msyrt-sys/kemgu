@@ -1,0 +1,8 @@
+// isden'in beklediği UDP baytını başka bir ELF sürecinden gönder.
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken fd: tam64=sis_soket(2);
+    eğer fd<0 { ver 1; }
+    eğer sis_bagla(fd,2130706433,9123)!=0 { ver 2; }
+    eğer sis_gonder(fd,sis_metin_adres("k"),1)!=1 { ver 3; }
+    ver sis_kapat(fd);
+}

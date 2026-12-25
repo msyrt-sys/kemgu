@@ -330,6 +330,19 @@ Seri kabuk ayrı çalışır. x86 için hazırlanan ELF dosyalarını bu
 konukta kullanamazsın. [ARM64 seri kabuk örnekleri](kullanici/arm.md)
 için `kemgu>` istemini bekle. Bu imajda ilk notu `/ev/not.txt` yoluna yaz.
 
+Kurulu diskte ARM64 için derlenmiş `/ev/bin/masaustu.elf` varsa ve RAMFB
+bağlıysa `giris` başarılı olduğunda masaüstü açılır. Esc ile seri kabuğa
+dönebilirsin. RAMFB olmadan giriş doğrudan seri kabuğa döner. İki mimaride
+de program arama yoluna kurulan masaüstünü `baslat masaustu oturum` ile
+açabilirsin. ARM64 için virtio klavye ve tablet gerekir.
+
+Yönetici oturumunda saat dilimi ve pencere yerleri etkin FAT32 veri
+bölümünün `/ayarlar` dizinine kaydedilir. Tema ve klavye düzeni
+`/sistem` altındaki kişisel kaydında saklanır. Ctrl+Alt+L ile
+kilitle ve parolanla aç. F5 iki mimaride de görüntü renklerini yazılımla
+kısar. Fiziksel arka ışık değişmez. ARM64 RAMFB üzerinde GOP kip
+değiştirme ve x86 güç yönetimi çağrıları `-95` döner.
+
 Aşağıdaki pencere kesitleri ARM64 üzerinde 1024×768 çözünürlükte
 alındı. Dosyalar'da seçtiğin metin Düzenle'de, PNG dosyası
 Görüntüleyici'de açılır.

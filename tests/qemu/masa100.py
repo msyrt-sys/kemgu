@@ -54,7 +54,7 @@ def kaydirma_olc(mimari, bas, denetle):
     print(mimari, '1002 → 994 ms', (monotonic_ns()-baslangic)/1e6, flush=True)
 
 
-def terminal(c):
+def terminal(c, *, surukle=surukle, mimari='x86'):
     # 32 hücreye tek satırda sığmaz. Türkçe harf başına tek PSF hücresi.
     yazi = TR + '1234567890'*3 + TR
     c.input('echo '+yazi)
@@ -82,7 +82,7 @@ def terminal(c):
     c.input('calistir /ev/tarih.elf')
     hucre(c, 88, 196, 'gecmis 1002')
     hucre(c, 88, 212, '> ')
-    kaydirma_olc('x86', c.vurus, lambda s: hucre(c, 88, 196, s))
+    kaydirma_olc(mimari, c.vurus, lambda s: hucre(c, 88, 196, s))
     c.vurus('pgdn')
     hucre(c, 88, 196, 'gecmis 1002')
     bos = c.bos_cerceve()
@@ -331,7 +331,7 @@ def izleyici(w):
         c.shutdown()
 
 
-def pencere(c):
+def pencere(c, *, tikla=tikla, surukle=surukle):
     def odak(no, x=None, y=None):
         if x is None:
             x, y = 64+16*(no-1), 64+8*(no-1)
@@ -392,11 +392,50 @@ def pencere(c):
             assert son == ilk, (i+1, ilk, son)
 
 
-def ekran_ayari(w, nvme, sata, veri):
-    from dalga43_masaustu import KOMUT, ayar_dosyasi, ayarlar_ac, piksel_kontrol
+def ekran_denetle(c, tur, ac, dokun):
+    from dalga43_masaustu import piksel_kontrol
 
     def kis(renk):
         return int.from_bytes(bytes(x*75//100 for x in renk.to_bytes(3, 'big')), 'big')
+
+    renk = dict(on=kis(0xe6eef5), arka=kis(0x17283b))
+    if not tur:
+        ac(c)
+        # Geçersiz süre bütün kaydı reddettirmeli.
+        hucre(c, 88, 276, 'Parlaklık %100 F5')
+        hucre(c, 88, 292, 'Boşta ekran (sn): 300 F6')
+        dokun(c, 144, 265)
+        hucre(c, 88, 260, 'Gölge ve animasyon açık F4', arka=ODAK)
+        c.vurus('f7')
+        hucre(c, 88, 308, 'Tekrar: 350 ms F7')
+        c.vurus('f8')
+        hucre(c, 88, 324, 'Tekrar: 25 Hz F8')
+        c.vurus('f6')
+        hucre(c, 88, 292, 'Boşta ekran (sn): 60 F6')
+        c.vurus('f5')
+    else:
+        # Oturum kaydı açık Ayarlar penceresini de geri getirir.
+        hucre(c, 88, 76, 'Ayarlar', on=renk['on'], arka=kis(ODAK))
+    for y, metin in [(260, 'Gölge ve animasyon açık F4'), (276, 'Parlaklık %75 F5'),
+                     (292, 'Boşta ekran (sn): 60 F6'), (308, 'Tekrar: 350 ms F7'),
+                     (324, 'Tekrar: 25 Hz F8')]:
+        hucre(c, 88, y, metin, **({**renk, 'arka': kis(ODAK)} if y == 260 and not tur else renk))
+    zemin = 0x101e30 + (160//24)*257
+    piksel_kontrol(c, [(642, 160, kis((zemin & 0xfefefe) >> 1)), (646, 160, kis(zemin))])
+    if tur:
+        # Önce kayıtlı 60 saniyeyi okuduk. Şimdi en kısa süreyi
+        # seçip gerçek kararma ve tuşla uyanmayı ekran üzerinden ölç.
+        for sn in (15, 5):
+            c.vurus('f6')
+            hucre(c, 88, 292, f'Boşta ekran (sn): {sn} F6', **renk)
+        piksel_kontrol(c, [(99, 77, 0), (200, 157, 0), (646, 160, 0), (950, 650, 0)])
+        c.vurus('spc')
+        hucre(c, 88, 292, 'Boşta ekran (sn): 5 F6', **renk)
+        print('Boşta kararma ve uyanma OK', flush=True)
+
+
+def ekran_ayari(w, nvme, sata, veri):
+    from dalga43_masaustu import KOMUT, ayar_dosyasi, ayarlar_ac
 
     veri_yukle(w, veri, {
         'ayarlar': {'sistem.cfg': b'ekran=1280x800\ntekrar_gecikme=200\n',
@@ -406,43 +445,12 @@ def ekran_ayari(w, nvme, sata, veri):
         with boot(w, nvme, nvme, sata, **{**ACILIS, 'ag_aygitlari': ('-nic', 'none')},
                   gop_coz=(1280, 800)) as (q, p, ser):
             c = acilis_konsolu(w, q, p, ser)
-            renk = dict(on=kis(0xe6eef5), arka=kis(0x17283b))
             if not tur:
                 konum = baslat(c)
-                ayarlar_ac(c)
-                # Geçersiz süre bütün kaydı reddettirmeli.
-                hucre(c, 88, 276, 'Parlaklık %100 F5')
-                hucre(c, 88, 292, 'Boşta ekran (sn): 300 F6')
-                tikla(c, 144, 265)
-                hucre(c, 88, 260, 'Gölge ve animasyon açık F4', arka=ODAK)
-                c.vurus('f7')
-                hucre(c, 88, 308, 'Tekrar: 350 ms F7')
-                c.vurus('f8')
-                hucre(c, 88, 324, 'Tekrar: 25 Hz F8')
-                c.vurus('f6')
-                hucre(c, 88, 292, 'Boşta ekran (sn): 60 F6')
-                c.vurus('f5')
             else:
                 konum = len(c.output())
                 c.input(KOMUT)
-                # Oturum kaydı açık Ayarlar penceresini de geri getirir.
-                hucre(c, 88, 76, 'Ayarlar', on=renk['on'], arka=kis(ODAK))
-            for y, metin in [(260, 'Gölge ve animasyon açık F4'), (276, 'Parlaklık %75 F5'),
-                             (292, 'Boşta ekran (sn): 60 F6'), (308, 'Tekrar: 350 ms F7'),
-                             (324, 'Tekrar: 25 Hz F8')]:
-                hucre(c, 88, y, metin, **({**renk, 'arka': kis(ODAK)} if y == 260 and not tur else renk))
-            zemin = 0x101e30 + (160//24)*257
-            piksel_kontrol(c, [(642, 160, kis((zemin & 0xfefefe) >> 1)), (646, 160, kis(zemin))])
-            if tur:
-                # Önce kayıtlı 60 saniyeyi okuduk. Şimdi en kısa süreyi
-                # seçip gerçek kararma ve tuşla uyanmayı ekran üzerinden ölç.
-                for sn in (15, 5):
-                    c.vurus('f6')
-                    hucre(c, 88, 292, f'Boşta ekran (sn): {sn} F6', **renk)
-                piksel_kontrol(c, [(99, 77, 0), (200, 157, 0), (646, 160, 0), (950, 650, 0)])
-                c.vurus('spc')
-                hucre(c, 88, 292, 'Boşta ekran (sn): 5 F6', **renk)
-                print('Boşta kararma ve uyanma OK', flush=True)
+            ekran_denetle(c, tur, ayarlar_ac, tikla)
             kapat(c, konum)
             c.shutdown()
         fat = Fat(veri.read())
