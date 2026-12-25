@@ -6118,6 +6118,8 @@
   - D-1057 (G98): dönüş-saf ve bölge-kapalı çözümleme çağrılanı tam adıyla arar; `ic::yeni(n)`, `x.dilim(n)` ve generic çağrıda 208 MB → 1,6 MB.
   - D-1058 (C70-003): kapanış içeren işlevde yalnız yakalanan dizi çağıranın bölgesine gider.
   - Dalga 97 (belge iddiaları) ve 98 (bozuk girdi; G117) alındı.
+  - Dalga 99 (çekirdek ve sürücü okuması) alındı: `bicimle --metin` ve iki panelli dosya yöneticisinde Türkçe ad hizası. Kapsam dar:
+    35 dosya elle, 894 dosya yalnız otomatik tarandı.
 - 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün
   programda susuyordu (`oz_eksik`). Özellik ya da `uygula` içeren modül artık kaynaktan okunur, bayrak silindi. 3.250 geçersiz programda kaynak =
   arayüz. D-1049 (C96-002): artımlı araç nesne ile karma yazımı arasında kesilip kaynak geri alınırsa bayat nesneyi koşuyordu; kayıt nesnenin
