@@ -25,3 +25,8 @@
 
 - 05.41 · Dört işte 131,2 saniye. 21.178 tanı veya bağımlılık çağrısında ve 1.597 LLVM çıktısında sıfır sabotaj eşitliği geçti. 585 noktadan iz, 133.745 tekil deneme, 468 yakalama. Tabloyu eksilten ve tarayıcıda bir izi saklayan iki ayrı değişiklik de doğru nedenle reddedildi.
 - Ek yapısal doğrulama 12 korumada 24 nesne derlemesini ve satır kaymasında kimlik kararlılığını geçti. Kayıt kapısı geçti. Seçili koşumda üretilen yüzey haritası bayat. Paralel çalışma kuralıyla harita yenilemesi ve tekrar kapanışa bırakıldı.
+
+### C ve D · İkinci geçiş
+
+- 05.44 · Tek tanılı örnek araması 32 noktayı daha kapattı. 112 ret, 112 kabul ve dört destek modülü kısa kapıdan geçti. Sekiz yeni modül örneği için yerel görünürlük ve ad çakışması ayrı ayrı sınandı. Toplam 500 yakalama, 52 gizli, 15 kararı koruyan değişiklik, 18 aynı ve 16 izsiz.
+- Köprü kapısı kart ve 321 testi geçti. Seçili koşum harita yenilemesinden sonra tekrar edilecek.

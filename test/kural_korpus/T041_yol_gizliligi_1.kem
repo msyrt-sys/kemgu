@@ -1,0 +1,3 @@
+// RET T041 3 13 410139525
+kullan den;
+işlev f(x: den::Sakli) {}

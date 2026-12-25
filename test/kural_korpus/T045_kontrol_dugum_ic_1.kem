@@ -1,0 +1,3 @@
+// RET T045 3 23 338552682
+kullan den;
+işlev f() { den::K { x: 1, a: 0 }; }

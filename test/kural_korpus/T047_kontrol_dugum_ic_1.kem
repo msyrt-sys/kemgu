@@ -1,0 +1,2 @@
+// RET T047 2 50 396964612
+işlev g(x: işlev() -> tam32) {} işlev f() { g(|| { eğer doğru { ver 1; } }); }

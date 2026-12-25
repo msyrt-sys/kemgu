@@ -1,0 +1,2 @@
+// OK 1690855021
+sabit x: tam32 = 1; işlev f() { güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" } } }

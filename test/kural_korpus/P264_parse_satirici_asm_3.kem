@@ -1,0 +1,2 @@
+// RET P264 2 108 1426702932
+işlev f() { değişken x = 1; güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" çıktı("=r", &x } } }

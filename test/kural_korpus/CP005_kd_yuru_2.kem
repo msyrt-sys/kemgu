@@ -1,0 +1,2 @@
+// RET CP005 2 68 2127990079
+işlev f() { değişken k = kilit_olustur(); kilit_yok(k); kilit_al(k); }

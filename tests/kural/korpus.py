@@ -6,7 +6,7 @@ import shutil
 import subprocess
 
 DIZIN = Path("test/kural_korpus")
-MODULLER = {Path("test/kural_korpus/ikiz.kem"), Path("test/kural_korpus/alt/ikiz.kem"),
+MODULLER = {DIZIN / "den.kem", Path("test/kural_korpus/ikiz.kem"), Path("test/kural_korpus/alt/ikiz.kem"),
             Path("test/kural_korpus/alt/ara.kem")}
 
 

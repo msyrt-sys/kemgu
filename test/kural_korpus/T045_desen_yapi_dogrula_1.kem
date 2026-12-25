@@ -1,0 +1,3 @@
+// RET T045 3 30 1553236930
+kullan den::{K};
+işlev f(y: K) { eşleş y { K { x, a } => {} } }
