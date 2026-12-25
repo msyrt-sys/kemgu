@@ -1,4 +1,4 @@
-// [D-????] G107: metot, hedefinin örneğine aittir. T024 yalnız örtüşen hedeflerde: `K<T>`/`K<tam64>`, aynı örnek iki kez, iki generic
+// [D-1056] G107: metot, hedefinin örneğine aittir. T024 yalnız örtüşen hedeflerde: `K<T>`/`K<tam64>`, aynı örnek iki kez, iki generic
 // `C<T, ..>` (aynı anahtar). `C<tam32, metin>` ile `C<tam32, tam32>` ayrıdır; `C<metin, metin>`de `m` yoktur (T009).
 yapı K<T> { v: T; }
 yapı C<A, B> { a: A; b: B; }

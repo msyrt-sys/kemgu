@@ -12,7 +12,7 @@
 4. Bu dosyayi guncelle: maddeyi Sirada'dan cikar, Gunluk'e tek satir ekle (tarih + ne yapildi + sonuc). Yeni is ciktiysa Sirada'nin sonuna ekle.
 
 ## Sirada
-- [ ] C70-003 [M] PARITE/VERIMLILIK (guvenlik DEGIL; 20.12 OLCULDU): lambda iceren islevde self TUM dizi tahsislerini
+- [x] C70-003 (✓ D-1058) [M] PARITE/VERIMLILIK (guvenlik DEGIL; 20.12 OLCULDU): lambda iceren islevde self TUM dizi tahsislerini
       cagiran bolgesine yollar (`bolge_yerel_yonlendir`/`cagri_rho_sec`: `ky_lambda == 1` → `rho_ref`, "closure-capture
       sound backstop"); C toptan koruma kullanmaz, `escape_kesin_yerel` kapanisin yakaladigi degiskeni tek tek reddeder.
       En kucuk sekil: `main`de `[1,2,3]` + yakalamasiz `|q| q+1` → C ρ_yerel, self ρ_global (bellek cikisa kadar tutulur).
@@ -1029,7 +1029,7 @@
       (gecisli) `%rho` kullanip kullanmadigi sorulur. Bolge acan yer: cekirdek 561 → 84, derleyici
       (`--tahliye`) 765 → 84. Kalan: ozyinelemeli skaler islev (`fib`) hala acar (ihtiyatli).
 - [ ] G99 [S] (D-1031, H0) CI Linux `derleme_olcum`: `kabuk --llvm` 107,7 → 124,5 MB, yerelde ve G6'da fark yok. Ubuntu 26.04 araç zinciriyle yeniden üretilip tepe bileşimi (`strace` mmap) karşılaştırılmalı.
-- [ ] G98 [M] (D-1031, H0/H4) modul/metot cagrisinin (`ic::yeni(n)`) yerele hapsedilen `Dizi` sonucu cagiranin `%rho`suna gidiyor; ayni sekil duz ad
+- [x] G98 (✓ D-1057) [M] (D-1031, H0/H4) modul/metot cagrisinin (`ic::yeni(n)`) yerele hapsedilen `Dizi` sonucu cagiranin `%rho`suna gidiyor; ayni sekil duz ad
       ile (`yeni2(n)`) islevin kendi bolgesine gider (`cagri_rho_sec`). Guvenli ama uzun omurlu cagiranda birikir. Eski surumde de boyle.
 - [x] (KAPANDI D-1041) G96 [S] (D-1031, H0) kazanci derleyicinin KENDISI ancak tohum yenilenince gorur (`build/codegen`i eski tohum uretir): olculen `--check` talimati
       -%15,5. Tohumu yenileme adimi (uc uclu + `SHA256`) ve `derleme_olcum` tabaninin nasil kayacagi birlikte ele alinmali.
@@ -1038,17 +1038,22 @@
 - [x] (KAPANDI D-1030) **G94 [M] (H2, SESSIZ YANLIS)** govdedeki opak `T` somut tip isteyen yerlere sessizce geciyordu (`metin_uzunluk(a)`, `eğer a`,
       `a ve b`, `a()`, `a[0]`, `a.v`, `için i: a`, kapanis argumani, `k.v = 5`); generic `uygula` icinde `kendin.yok()` ve yanlis arite sessizdi;
       somut tipte `c.o = değer("a")` (`c: K<tam32>`, alan `seçimlik<T>`) de sessizdi. Islecler (`a + b`, `a == b`) sablon olarak serbest.
-- [ ] G107 [M] (D-1040, H2) iki modülün aynı adlı yapılarının aynı adlı metotları ve `uygula K<tam64>` + `uygula K<metin>` aynı simgeyi
+- [x] G107 (✓ D-1056) [M] (D-1040, H2) iki modülün aynı adlı yapılarının aynı adlı metotları ve `uygula K<tam64>` + `uygula K<metin>` aynı simgeyi
       paylaşır; bugün T024 ile reddedilir (sessiz değil). Kaldırmak için metot anahtarına modül ve tip argümanı girmeli.
 - [x] (KAPANDI D-1043) G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
 - [ ] G109 [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
       isteyen kullanım için derleyici uyarısı düşünülmeli.
-- [ ] G111 [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
+- [x] G111 (✓ D-1054) [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
       yol kabul edilsin mi, dil 1.0 donmadan karar.
-- [ ] G112 [S] (D-1044, H2) `tamam(g) => { ver g; }` ile dönen yakalamalı kapanış G006 akışında izlenmiyor (av e kalıntısı); G42 ile birlikte.
+- [x] G112 (✓ D-1053) [S] (D-1044, H2) `tamam(g) => { ver g; }` ile dönen yakalamalı kapanış G006 akışında izlenmiyor (av e kalıntısı); G42 ile birlikte.
+- [ ] G115 [S] (dalga 97) kabukta tırnak içindeki `->` çıktı yönlendirmesi sayılıyor (`echo "a -> b"`).
+- [ ] G116 [S] (D-1056) iki modül aynı içe aktarılmış tipe aynı adlı metot yazarsa T024 yerine clang "invalid redefinition" veriyor.
+- [ ] G117 [M] (dalga 98) C98-001…020: yarım/bozuk/dev girdide derleyici (NUL sonrası, yazma hatası, tanı yağmuru, karesel süreler, LSP evreleri).
+  Kayıtlar `docs/drivers/codex98_bulgular.md`, açık liste `tests/girdi98/acik.tsv`.
+- [ ] G118 [S] G6 koşucusunda `qemu-system-aarch64` yok: `test_surucu_genis` orada başlamıyor (ortak ön koşul ARM ister).
 - [ ] G114 [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
   FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
-- [ ] G113 [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
+- [x] G113 (✓ D-1051) [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
       katı). Seçenekler: döngüde değişmeyen `metin` için boyu bir kez almak; metin değerine boy eklemek (temsil değişikliği). Bugünkü yol
       `metin_baytlari` ile diziye almak; kitapta yazmalı.
 - [ ] G110 [M] (D-1042, H3) çekirdekte dil görevleri kesmeyle geçiş yapar, ama `kem_heap.kem` ayırıcısı ve tek genel bölge kilitsizdir.
@@ -6102,6 +6107,17 @@
   çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
   her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
   yapı/dizi/kapanış/kanal öğesi). Garantide 8 satır kapandı.
+- 2026-12-25 D-1051…D-1058 (H0, H2, H3, H4): paralel ajanlarla altı madde birden.
+  - D-1051 (G113): döngüde bayt bayt okunan, yeniden atanmayan `metin` okuma sayacı taşır; 256 KB sayım 2,58 sn → birkaç ms. Döngü gövdesinde
+    bildirilen metin ve döngü değişkeni dâhil. Çıplak hedefte kapalı.
+  - D-1053 (G112): yazılan biçim zaten kapalıydı; kaçak İÇE AKTARILAN çeşidin yüküydü (CESIT düğümü taşınmaz). G005/G006, L002 ve DRF008 modül
+    sınırında susuyordu (biri ASan'da stack-use-after-scope). İki kural da yükleri `cesit_yukleri`nden okur.
+  - D-1054 (G111): desen yolu `[modül::]Çeşit::Varyant`; denetimi ifadedeki yolla ortak (T016, T002, T041).
+  - D-1055: P046 çakışan sözcüğü, T045 yapıyı ve alanı adıyla söyler (dalga 94 önerisi).
+  - D-1056 (G107): modüllerdeki adaş yapıların adaş metotları SESSİZ YANLIŞ sonuç veriyordu; simge adı modül ve tip argümanıyla tek kuraldan.
+  - D-1057 (G98): dönüş-saf ve bölge-kapalı çözümleme çağrılanı tam adıyla arar; `ic::yeni(n)`, `x.dilim(n)` ve generic çağrıda 208 MB → 1,6 MB.
+  - D-1058 (C70-003): kapanış içeren işlevde yalnız yakalanan dizi çağıranın bölgesine gider.
+  - Dalga 97 (belge iddiaları) ve 98 (bozuk girdi; G117) alındı.
 - 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün
   programda susuyordu (`oz_eksik`). Özellik ya da `uygula` içeren modül artık kaynaktan okunur, bayrak silindi. 3.250 geçersiz programda kaynak =
   arayüz. D-1049 (C96-002): artımlı araç nesne ile karma yazımı arasında kesilip kaynak geri alınırsa bayat nesneyi koşuyordu; kayıt nesnenin

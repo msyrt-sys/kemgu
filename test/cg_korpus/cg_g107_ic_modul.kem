@@ -1,4 +1,4 @@
-// [D-????] G107: iki iç modülün ve üst düzeyin adaş `S`si. İç modüldeki `&kendin` alıcısı üst düzeydeki `S`ye bağlanıyordu (sahte T009).
+// [D-1056] G107: iki iç modülün ve üst düzeyin adaş `S`si. İç modüldeki `&kendin` alıcısı üst düzeydeki `S`ye bağlanıyordu (sahte T009).
 // Beklenen: 1 102 7.
 modül a { genel yapı S { genel v: tam32; } uygula S { işlev oku(&kendin) -> tam32 { ver kendin.v; } } genel işlev y() -> S { ver S { v: 1 }; } }
 modül b { genel yapı S { genel m: metin; genel v: tam32; } uygula S { işlev oku(&kendin) -> tam32 { ver kendin.v + 100; } } genel işlev y() -> S { ver S { m: "x", v: 2 }; } }

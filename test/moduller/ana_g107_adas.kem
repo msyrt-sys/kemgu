@@ -1,4 +1,4 @@
-// [D-????] G107: kökteki `S`, g107_a::S ve g107_b::S adaştır, alanları farklıdır. Değer alıcıda (`a.oku()`) metot adı IR tipinin
+// [D-1056] G107: kökteki `S`, g107_a::S ve g107_b::S adaştır, alanları farklıdır. Değer alıcıda (`a.oku()`) metot adı IR tipinin
 // ilk `$`ına kadar kesiliyordu: `%S$g107_a` → `S` → KÖKTEKİ `S.oku`, başka yerleşimle (sessiz yanlış: 1003 1001 42 1000 .. 1005 1005).
 // Beklenen: 1003 42 42 8589934592 8589934592 iki 10 100.
 kullan g107_a;

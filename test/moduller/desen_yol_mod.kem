@@ -1,4 +1,4 @@
-// [D-????] Desende `modül::Çeşit::Varyant` yolu için çeşitler: açık, özel, generic ve iç modülde.
+// [D-1054] Desende `modül::Çeşit::Varyant` yolu için çeşitler: açık, özel, generic ve iç modülde.
 genel çeşit Sekil { Nokta, Kare(tam64), Dik(tam64, tam64) }
 çeşit Gizli { A(tam32), B }
 genel çeşit Kutu<T> { Dolu(T), Bos }

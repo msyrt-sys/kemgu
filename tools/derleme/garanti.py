@@ -267,7 +267,7 @@ T=['değişken x: K<metin> = ks();','değişken x: Dizi<Q> = ds();','değişken 
 'değişken y = W { d: q, k: ks() };','değişken y = W { d: ds(), k: kq };','değişken y = [ks(), kq];','değişken y = [ds(), q];','değişken y = w(); değişken z: Dizi<Q> = y.d;','eşleş os() { değer(z) => { değişken e: Q = z; } hiç => { } }','için z: ds() { değişken e: Q = z; }',
 'eğer sk() == 1 { ver 2; }','alk(K { v: "a" });','al([Q { a: "" }]);','değişken x: metin = ks().v;','değişken x: K<Q> = kim(ks());','değişken x: tam32 = kim(sk());']
 U=['işlev h() -> R { değişken n = 1; değişken r = R { p: &n }; ver r; }','işlev h() -> &tam32 { değişken n = 1; ver sak(&n); }','işlev h(r: &değişken R) { değişken n = 1; r.p = &n; }','işlev h(d: Dizi<R>) { değişken n = 1; dizi_ekle(d, R { p: &n }); }','işlev h() -> K<Q> { ver ks(); }','işlev h() -> Dizi<Q> { ver ds(); }','işlev h() -> R { değişken n = 1; ver kim(R { p: &n }); }','işlev h(r: &değişken R) { değişken n = 1; koy(r, &n); }','işlev h(r: &değişken R) { değişken n = 1; r.tut(&n); }','işlev h(x: S) -> tam32 { ver x.oku(1); }','işlev h(x: &S) { x.ata(2); }','işlev h() -> &tam32 { değişken x = S { a: 1 }; ver x.adr(); }']
-# [D-????] çeşidin yükü modül sınırını geçince de başvuru, kapanış ve kap taşır (G005/G006, L002/DRF008).
+# [D-1053] çeşidin yükü modül sınırını geçince de başvuru, kapanış ve kap taşır (G005/G006, L002/DRF008).
 Y='işlev() -> tam32'
 U+=['işlev h(n: tam32) -> %s { değişken p = &n; eşleş sar(|| *p) { Ck::Kap(g) => { ver g; } _ => { ver || 0; } } }' % Y,
 'işlev h(n: tam32) -> %s { değişken p = &n; değişken x = Ck::Kap(|| *p); eşleş x { Ck::Kap(g) => { ver g; } _ => { ver || 0; } } }' % Y,

@@ -1,4 +1,4 @@
-// [D-????] G98: dönüş-saf kuralı `ic::f(..)` ve `x.f(..)` çağrılarında. Her satırın beklenen bölgesi donus_saf_modul.beklenen'de:
+// [D-1057] G98: dönüş-saf kuralı `ic::f(..)` ve `x.f(..)` çağrılarında. Her satırın beklenen bölgesi donus_saf_modul.beklenen'de:
 // hapsedilmiş sonuç `yerel`/`tur`, kaçan sonuç ve alıcısının içine yazan metot `caller` (yerel olsaydı dönüşte serbest = UAF).
 // ASan altında iki kipte (`--tahliye` ve bayraksız) 42 döner.
 küresel değişken k_sayac: tam64 = 0;

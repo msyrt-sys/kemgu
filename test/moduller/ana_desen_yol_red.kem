@@ -1,4 +1,4 @@
-// [D-????] Desen yolunda gizlilik ve varlık: özel çeşit T041, olmayan modül T016, olmayan üye T002, başka modülün aynı adlı
+// [D-1054] Desen yolunda gizlilik ve varlık: özel çeşit T041, olmayan modül T016, olmayan üye T002, başka modülün aynı adlı
 // çeşidi ve modül önekli yanlış çeşit T001, olmayan varyant M002; hepsi iç desende ve takma adla da.
 kullan desen_yol_mod;
 kullan desen_yol_mod olarak m;

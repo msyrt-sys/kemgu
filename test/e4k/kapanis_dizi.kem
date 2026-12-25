@@ -1,4 +1,4 @@
-// [D-????] C70-003: kapanış içeren işlevde yalnız kapanışın YAKALADIĞI dizi çağıranın bölgesine gider; ötekiler `yerel`/`tur`.
+// [D-1058] C70-003: kapanış içeren işlevde yalnız kapanışın YAKALADIĞI dizi çağıranın bölgesine gider; ötekiler `yerel`/`tur`.
 // `geri` ve `koyan` olumsuzdur: kapanış yakaladığı diziyi döndürür / çağıranın kabına koyar (yerel olsaydı UAF).
 işlev saf_yap(n: tam64) -> Dizi<tam64> { değişken d: Dizi<tam64> = [n, 40]; ver d; }
 işlev uyg(f: işlev(tam64) -> tam64, x: tam64) -> tam64 { ver f(x); }

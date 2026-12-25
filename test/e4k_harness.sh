@@ -25,7 +25,7 @@ PY
 # serbest bırakılmış bölgeden okuma GÖRÜNMEZ (D-775 S262 bu yüzden ilk denemede sessiz kaldı).
 RT_ASAN=""
 if clang -std=c11 -g -O1 -fsanitize=address -Iruntime -c runtime/kdl_runtime.c -o "$W/rt_asan.o" 2>/dev/null; then RT_ASAN="$W/rt_asan.o"; fi
-# (3) [D-774] E4k-B dönüş-saf (donus_saf), [D-????] modül/metot çağrısı (donus_saf_modul) ve kapanış içeren işlev (kapanis_dizi):
+# (3) [D-774] E4k-B dönüş-saf (donus_saf), [D-1057] modül/metot çağrısı (donus_saf_modul) ve kapanış içeren işlev (kapanis_dizi):
 #     yönlendirme kararları beklenen tabloyla birebir, program iki kipte ASan altında 42; (4) çağrı-sonucu örüntüsünde ana bölge büyümez.
 c=codegen
 for o in donus_saf donus_saf_modul kapanis_dizi; do for kip in "" --tahliye; do

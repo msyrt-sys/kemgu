@@ -1,4 +1,4 @@
-// [D-????] Desen yolu çeşidi modülüyle anabilir: dosya adı, takma ad, iç modül, iç içe desen, generic, aynı adlı iki çeşit.
+// [D-1054] Desen yolu çeşidi modülüyle anabilir: dosya adı, takma ad, iç modül, iç içe desen, generic, aynı adlı iki çeşit.
 kullan desen_yol_mod;
 kullan desen_yol_mod olarak m;
 kullan desen_yol_ikiz olarak z;

@@ -1,4 +1,4 @@
-// [D-????] G107: iki modülün adaş ÖZEL `N`si aynı generic işlevi örnekler. Ayrı derlemede ikisi de `linkonce_odr @..$_N` yayıyor,
+// [D-1056] G107: iki modülün adaş ÖZEL `N`si aynı generic işlevi örnekler. Ayrı derlemede ikisi de `linkonce_odr @..$_N` yayıyor,
 // bağlayıcı birini atıyordu: ikinci modül birincinin yerleşimiyle okuyordu (sessiz yanlış: son iki satır 33 66).
 // Beklenen: 77 4294967295 11 11 3 6 77 8589934592 22 22 8589934625 8589934658.
 kullan g107_m1;

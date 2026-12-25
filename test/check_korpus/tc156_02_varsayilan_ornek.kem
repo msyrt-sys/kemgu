@@ -1,4 +1,4 @@
-// [D-????] Özelliği `K<tam64>` uygular; varsayılan metodu `K<metin>` alıcısında yoktur (T009). Önce sessizce kabul ediliyordu.
+// [D-1056] Özelliği `K<tam64>` uygular; varsayılan metodu `K<metin>` alıcısında yoktur (T009). Önce sessizce kabul ediliyordu.
 özellik P { işlev iki(&kendin) -> tam64 { ver 2; } }
 yapı K<T> { v: T; }
 uygula P için K<tam64> { }

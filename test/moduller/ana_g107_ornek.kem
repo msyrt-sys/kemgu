@@ -1,4 +1,4 @@
-// [D-????] G107: `uygula K<tam64>` ile `uygula K<metin>`in aynı adlı metotları (`K<tam64>.alt`, `K<metin>.alt`); biri modülden, biri buradan.
+// [D-1056] G107: `uygula K<tam64>` ile `uygula K<metin>`in aynı adlı metotları (`K<tam64>.alt`, `K<metin>.alt`); biri modülden, biri buradan.
 // Beklenen: 8589934593 17179869186 merhaba! 5 8589934592 u 77 8589935592 3 77 8589935592 3 16 5 10 8589934593 5.
 kullan g107_ornek::{ K, Olc, olcum };
 kullan g107_ornek;
