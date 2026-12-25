@@ -6046,11 +6046,12 @@ işlev av_elf_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: ta
 // İstem geri dönene kadar yalnız ön plandaki ELF tarama alanını ve olay
 // kuyruklarını kullanır. İşaretçi bu işlevin yığın çerçevesinden çıkmaz.
 yapı AvElfEkran {
+    parlaklik: tam64;
     fb: tam64; gen: tam64; yuk: tam64; kurulu: mantıksal; son: tam64; imlec: tam64;
     k: seçimlik<AvTablet>; t: seçimlik<AvTablet>; tus: KlavyeDurumu;
 }
 işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,masa: mantıksal) {
-    değişken e: AvElfEkran=AvElfEkran {imlec:0,son:0,fb:0,gen:640,yuk:400,kurulu:yanlış,k:hiç,t:hiç,tus:klavye_yeni()};
+    değişken e: AvElfEkran=AvElfEkran {parlaklik:100,imlec:0,son:0,fb:0,gen:640,yuk:400,kurulu:yanlış,k:hiç,t:hiç,tus:klavye_yeni()};
     güvensiz {
         değişken ekran: *ArfEkran=arf_adres olarak *ArfEkran;
         eğer arf_adres!=0 {
@@ -6086,6 +6087,15 @@ işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,ma
         arf_goster_fb((*ekran).fw,(*ekran).secici,(*ekran).istek,(*ekran).taban,640,400);
     } }
 }
+çıplak işlev av_elf_satir(hedef: tam64,kaynak: tam64,n: tam64,oran: tam64) {
+    eğer oran==100 { memcpy(hedef olarak *tam8,kaynak olarak *tam8,n*4); ver; }
+    değişken i: tam64=0;
+    iken i<n {
+        değişken p: *tam32=(kaynak+i*4) olarak *tam32;
+        arf_masa_piksel(hedef,i olarak tam32,ksv_renk_karart((*p) olarak tam64,oran) olarak tam32);
+        i=i+1;
+    }
+}
 işlev av_elf_ekran(e: &değişken AvElfEkran,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     eğer num==61 {
         eğer değil afd_aralik(a,32,doğru) { ver -14; }
@@ -6093,14 +6103,14 @@ işlev av_elf_ekran(e: &değişken AvElfEkran,num: tam64,a: tam64,b: tam64,c: ta
     }
     eğer num==63 {
         eğer a<0 veya a>16777215 { ver -22; }
-        arf_masa_doldur(e.fb,0,(e.gen*e.yuk) olarak tam32,a olarak tam32); ver 0;
+        arf_masa_doldur(e.fb,0,(e.gen*e.yuk) olarak tam32,ksv_renk_karart(a,e.parlaklik) olarak tam32); ver 0;
     }
     eğer num==68 veya num==104 {
         eğer a<0 veya a>=e.yuk veya c<1 veya c>e.gen { ver -22; }
         değişken satir: tam64=e.fb+a*e.gen*4;
         eğer num==68 {
             eğer değil afd_aralik(b,c*4,yanlış) { ver -14; }
-            güvensiz { memcpy(satir olarak *tam8,b olarak *tam8,c*4); }
+            av_elf_satir(satir,b,c,e.parlaklik);
         } değilse {
             eğer değil afd_aralik(b,c*3,doğru) { ver -14; }
             değişken i: tam32=0;
@@ -6120,7 +6130,7 @@ işlev av_elf_ekran(e: &değişken AvElfEkran,num: tam64,a: tam64,b: tam64,c: ta
         eğer değil afd_aralik(b,((h-1)*c+w)*4,yanlış) { ver -14; }
         değişken i: tam64=0;
         iken i<h {
-            güvensiz { memcpy((e.fb+((y+i)*e.gen+x)*4) olarak *tam8,(b+i*c*4) olarak *tam8,w*4); }
+            av_elf_satir(e.fb+((y+i)*e.gen+x)*4,b+i*c*4,w,e.parlaklik);
             i=i+1;
         }
         ver 0;
@@ -6131,6 +6141,7 @@ işlev av_elf_ekran(e: &değişken AvElfEkran,num: tam64,a: tam64,b: tam64,c: ta
         değişken p: tam64=kg_oku64(c);
         değişken on: tam64=kg_oku64(c+8); değişken arka: tam64=kg_oku64(c+16);
         eğer on<0 veya on>16777215 veya arka<0 veya arka>16777215 { ver -22; }
+        on=ksv_renk_karart(on,e.parlaklik); arka=ksv_renk_karart(arka,e.parlaklik);
         değişken n: tam32=0;
         iken n<4096 {
             eğer değil afd_aralik(p+(n olarak tam64),1,yanlış) { ver -14; }
@@ -6487,6 +6498,8 @@ işlev av_ag_istek(v: &değişken AvElfAg,b: &değişken KsvBaglam,num: tam64,a:
     eğer num==83 { ver av_ag_bilgi(&değişken v.ag,a,c); }
     eğer num==88 { ver av_ag_kayit(v,a,c,d); }
     eğer num==74 {
+        // Ağ aygıtı yokken TCP halkaları ayrılmadı. x86 sk_soket ile aynı ENOBUFS.
+        eğer a==1 ve v.ag.taban==0 { ver -105; }
         eğer a==1 { ver av_ag_yuva(t,AFD_TCP); }
         eğer a==3 { ver av_ag_yuva(t,AFD_ICMP); }
         ver afd_udp_yeni(t,a);
@@ -6575,6 +6588,17 @@ işlev kv_masa_sistem(b: &değişken KsvBaglam,tur: tam64,x: Dizi<dtam8>,n: tam6
     } }
 }
 işlev kv_abi_masa(b: &değişken KsvBaglam,num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
+    eğer num==KX_SIS_GOP_PARLAKLIK {
+        eğer değil kv_parlaklik_gecerli(a) { ver -22; }
+        güvensiz {
+            değişken adres: tam64=kg_oku64(b.r+112);
+            eğer adres==0 { ver -13; }
+            değişken e: *AvElfEkran=adres olarak *AvElfEkran;
+            eğer (*e).fb==0 { ver -19; }
+            (*e).parlaklik=a;
+        }
+        ver 0;
+    }
     eğer num==KX_SIS_MASA_AYAR_YAZ veya num==KX_SIS_MASA_KILIT {
         // Ön plan kaydı kapanışta temizlenir, çocuk sürece aktarılmaz.
         eğer kg_oku64(b.r+112)==0 { ver -13; }

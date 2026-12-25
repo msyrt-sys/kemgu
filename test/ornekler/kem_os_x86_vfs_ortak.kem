@@ -749,14 +749,6 @@ küresel değişken ksv_imlec_acik: tam64 = 0;
 küresel değişken ksv_sunulan_piksel: tam64 = 0;
 küresel değişken ksv_parlaklik: tam64 = 100;
 
-çıplak işlev ksv_renk_karart(renk: tam64,duzey: tam64) -> tam64 {
-    eğer duzey==100 { ver renk; }
-    değişken r: tam64=(((renk>>16)&255)*duzey)/100;
-    değişken g: tam64=(((renk>>8)&255)*duzey)/100;
-    değişken b: tam64=((renk&255)*duzey)/100;
-    ver (r<<16)|(g<<8)|b;
-}
-
 çıplak işlev ksv_gop_satir(hedef: tam64,kaynak: tam64,n: tam64,bicim: tam32) {
     eğer ksv_parlaklik==100 { lfb_satir_kopyala(hedef,kaynak,n,bicim); ver; }
     değişken i: tam64=0;
@@ -778,7 +770,7 @@ işlev ksv_gop_dikdortgen(e: Ekran,x: tam64,y: tam64,gen: tam64,yuk: tam64,kayna
 }
 
 işlev ksv_gop_parlaklik(n: tam64) -> tam64 {
-    eğer n<25 veya n>100 { ver -22; }
+    eğer değil kv_parlaklik_gecerli(n) { ver -22; }
     güvensiz {
         eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         ksv_parlaklik=n;

@@ -4387,6 +4387,16 @@ işlev ksv_masa_kisisel(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -
     ver 0;
 }
 
+// GOP ve RAMFB, fiziksel arka ışığı değiştirmeden aynı RGB değerini üretir.
+çıplak işlev kv_parlaklik_gecerli(n: tam64) -> mantıksal { ver n>=25 ve n<=100; }
+çıplak işlev ksv_renk_karart(renk: tam64,duzey: tam64) -> tam64 {
+    eğer duzey==100 { ver renk; }
+    değişken r: tam64=(((renk>>16)&255)*duzey)/100;
+    değişken g: tam64=(((renk>>8)&255)*duzey)/100;
+    değişken b: tam64=((renk&255)*duzey)/100;
+    ver (r<<16)|(g<<8)|b;
+}
+
 işlev kv_masa_kaydet(b: &değişken KsvBaglam,indeks: tam32,tur: tam64,p: tam64,n: tam64) -> tam64 {
     eğer tur<0 veya (tur>5 ve tur!=14) veya n<1 veya n>34592 { ver -22; }
     eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) veya (tur==5 ve n>255) veya (tur==14 ve n!=2) { ver -22; }

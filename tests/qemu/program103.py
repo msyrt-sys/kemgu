@@ -227,6 +227,7 @@ def karsilastir(a, x):
     assert x['merhaba'] == (b'/diskler/usb0p2/bin/merhaba.elf\niki\n', b'2\n')
     for ad, beklenen in {
             'cozumle': (b'HATA DNS -2\n', b'1\n'),
+            'soketdeney': (b'', b'2\n'),
             'dosyalar': (b'', b'0\n'), 'duzenle': (b'', b'0\n'), 'saat': (b'', b'0\n'),
             'kaynakden': (b'', b'17\n'), 'ekranden': (b'EKRAN_HAZIR\n', b'0\n'),
             'isden': ('IS HAZIR\narka çıktı'.encode(), b'7\n'),

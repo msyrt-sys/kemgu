@@ -339,9 +339,9 @@ açabilirsin. ARM64 için virtio klavye ve tablet gerekir.
 Yönetici oturumunda tema, saat dilimi, klavye ve pencere yerleri etkin
 FAT32 veri bölümünün `/ayarlar` dizinine kaydedilir. Hesabın varsa
 Ctrl+Alt+L ile kilitle ve parolanla aç. Kişisel tema ve klavye ayarı
-hesabına aittir. ARM64 RAMFB, GOP kip değiştirme ve parlaklık denetimi
-sunmaz. Bunlar ve x86 güç yönetimi çağrısı `-95` döner. Ekran ayarını
-kaydetmek fiziksel parlaklığın değiştiğini göstermez.
+hesabına aittir. F5 iki mimaride de görüntü renklerini yazılımla
+kısar. Fiziksel arka ışık değişmez. ARM64 RAMFB üzerinde GOP kip
+değiştirme ve x86 güç yönetimi çağrıları `-95` döner.
 
 Aşağıdaki pencere kesitleri ARM64 üzerinde 1024×768 çözünürlükte
 alındı. Dosyalar'da seçtiğin metin Düzenle'de, PNG dosyası
