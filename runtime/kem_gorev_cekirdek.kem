@@ -518,6 +518,17 @@ işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>
 çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
     ver kg_hazir_sec((~dolu)&255,son&7,8);
 }
+// İki mimaride de önce yuvayı ayır. Başarısız yüklemede ve son
+// beklemede aynı biti bırak. Tabloya yalnız hazır olan kayıt yayımlanır.
+çıplak işlev kg_yuva_ayir(son: tam64,maske: tam64) -> tam64 {
+    değişken dolu: tam64=kg_oku64(maske);
+    değişken i: tam64=kg_surec_yuvasi(son,dolu);
+    eğer i>=0 { kg_yaz64(maske,dolu|(1<<i)); }
+    ver i;
+}
+çıplak işlev kg_yuva_birak(maske: tam64,i: tam64) {
+    eğer i>=0 ve i<8 { kg_yaz64(maske,kg_oku64(maske)&(255^(1<<i))); }
+}
 çıplak işlev kg_sonraki_pid(son: tam64) -> tam64 {
     eğer son<0 veya son==9223372036854775807 { ver -1; }
     ver son+1;

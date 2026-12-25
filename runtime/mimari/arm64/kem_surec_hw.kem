@@ -525,6 +525,7 @@ işlev ael_havuz() {
         }
         i=i+1;
     }
+    kg_yuva_birak(((&ael_dolu) olarak *tam64) olarak tam64,kg_oku64(kg_oku64(r+144)+120)-32);
     free(kg_oku64(r+144) olarak *tam8);
 }
 çıplak işlev ael_sayfa(r: tam64,va: tam64,izin: tam32) -> tam64 {
@@ -581,14 +582,9 @@ küresel değişken ael_isler: tam64=0;
     ver kg_is_kaydi(ael_isler,0,0,kg_pid_yuva(ael_isler,0,0,64,pid));
 }
 küresel değişken ael_son_pid: tam64=0;
+küresel değişken ael_dolu: tam64=0;
 çıplak işlev ael_yuva(pid: tam64) -> tam64 {
-    değişken dolu: tam64=0;
-    değişken i: tam64=0;
-    iken i<8 ve ael_isler!=0 {
-        eğer kg_is_kaydi(ael_isler,0,0,i)!=0 { dolu=dolu|(1<<i); }
-        i=i+1;
-    }
-    ver kg_surec_yuvasi(pid-1,dolu);
+    ver kg_surec_yuvasi(pid-1,ael_dolu);
 }
 çıplak işlev ael_yeni(pid: tam64) -> tam64 {
     eğer değil ael_kur() { ver 0; }
@@ -596,11 +592,11 @@ küresel değişken ael_son_pid: tam64=0;
         ael_isler=malloc(64) olarak tam64; eğer ael_isler==0 { ver 0; }
         kap_sifir(ael_isler,64);
     }
-    değişken i: tam64=ael_yuva(pid);
+    değişken i: tam64=kg_yuva_ayir(pid-1,((&ael_dolu) olarak *tam64) olarak tam64);
     eğer i<0 { ver 0; }
     değişken boy: tam64=KAP_KAYIT+KAP_BOY+AFD_TABLO+16384;
     değişken d: tam64=malloc(boy) olarak tam64;
-    eğer d==0 { ver 0; }
+    eğer d==0 { kg_yuva_birak(((&ael_dolu) olarak *tam64) olarak tam64,i); ver 0; }
     kap_sifir(d,boy); kak_kur(d,10);
     kg_yaz64(d+72,1); kg_yaz64(d+120,i+32);
     değişken r: tam64=d+KAP_KAYIT;

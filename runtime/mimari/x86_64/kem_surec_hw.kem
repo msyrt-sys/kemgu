@@ -78,14 +78,13 @@ küresel değişken kxs_terminal_boyutlari: tam64 = 0;
 }
 küresel değişken kxs_havuz_dolu: tam64 = 0;
 çıplak işlev kxs_yuva_ayir() -> tam64 {
-    değişken i: tam64=kg_surec_yuvasi(kxs_pid_son,kxs_havuz_dolu);
+    değişken i: tam64=kg_yuva_ayir(kxs_pid_son,((&kxs_havuz_dolu) olarak *tam64) olarak tam64);
     eğer i<0 { ver -1; }
-    kxs_havuz_dolu=kxs_havuz_dolu | (1 << i);
     eğer kxs_terminal_boyutlari!=0 { kxm_y64(kxs_terminal_boyutlari+i*8,0); }
     ver i;
 }
 çıplak işlev kxs_yuva_serbest(i: tam64) {
-    kxs_havuz_dolu=kxs_havuz_dolu & (255 ^ (1 << i));
+    kg_yuva_birak(((&kxs_havuz_dolu) olarak *tam64) olarak tam64,i);
 }
 
 yapı KxsSonuc { pid: tam64; ebeveyn: tam64; bitti: mantıksal; kod: tam64; vektor: tam64; hata_kodu: tam64; rip: tam64; cr2: tam64; }
