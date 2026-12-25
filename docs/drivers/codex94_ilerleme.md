@@ -56,3 +56,9 @@ Seçili beş kapıdan kayıt geçti, üretilenler rc 2 (yalnız yüzey haritası
 04.27 · `codex94_dil.md` içinde 13 gözlem, ilk on için öneriler.
 P046 ve T045 küçük örneklerle yeniden üretildi. Beklenen iki ret de
 rc 1. Seçili koşumda kayıt geçti, yüzey haritası bayat (rc 2).
+
+## D · Başarım
+
+04.29 · `python3 -B tests/programlar/basarim.py` 5/5 tam çıktı eşit.
+Yedişer zaman/RSS çifti ve dört perf profili bulgulara işlendi.
+Seçili koşumda belge ve kayıt geçti, yüzey haritası bayat (rc 2).

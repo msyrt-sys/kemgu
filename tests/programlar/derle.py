@@ -12,14 +12,14 @@ def kos(*komut, **kw):
     return sp.run(komut, timeout=60, check=True, **kw)
 
 
-def derle(d, ad, kip="duz", kaynak=None, seviye="-O1"):
+def derle(d, ad, kip="duz", kaynak=None, seviye="-O1", runtime=None):
     kem = kaynak or Path(f"test/ornekler/programlar/{ad}/ana.kem")
     ir = d / (ad + ".ll")
     ikili = d / (ad + os.getenv("EXE", ""))
     ikili.unlink(missing_ok=True)
     with ir.open("wb") as f:
         kos(DERLEYICI, "--llvm", *([] if kip == "duz" else ["--tahliye"]), kem, stdout=f)
-    rt = Path("build/kdl_runtime.o")
+    rt = runtime or Path("build/kdl_runtime.o")
     bayrak = []
     if kip == "asan":
         # tests/stdlib/ortak.py ile aynı nedenle LLVM tanımlarını da işaretle.
