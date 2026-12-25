@@ -111,8 +111,9 @@ def nul(k):
         # Arayüz: kaynağı NUL'lu, arayüzü sağlam → arayüz okunur; arayüz NUL'lu → kaynağa düşülür, kırpık imza kullanılmaz.
         (d / "mod.kem").write_bytes(mod)
         ay = subprocess.check_output([KEM, "--arayuz", d / "mod.kem"], timeout=10)
+        esit("arayüz kaydı", b"tam32" in ay, True)
         (d / "ay").mkdir()
-        for ad, icerik, kaynak, bek in (("sağlam", ay, mod + b"\0", 0), ("nul", ay + b"\0x", mod, 0), ("ikisi", ay + b"\0x", mod + b"\0", 1)):
+        for ad, icerik, kaynak, bek in (("sağlam", ay, mod + b"\0", 0), ("nul", ay + b"\0x", mod, 0), ("kayıtta nul", ay.replace(b"tam32", b"tam32\0", 1), mod, 0), ("ikisi", ay + b"\0x", mod + b"\0", 1)):
             (d / "ay" / "mod.kemi").write_bytes(icerik)
             (d / "mod.kem").write_bytes(kaynak)
             p = subprocess.run([KEM, "--llvm", "--arayuz-dizini", d / "ay", d / "ana.kem"], capture_output=True, timeout=10)
