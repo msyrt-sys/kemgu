@@ -134,8 +134,8 @@ def dosyalar(c):
     hucre(c, 168, 100, '/ev/IS ', arka=ALT)
 
 
-def duzenle(c):
-    ac(c, 'not.txt')
+def duzenle(c, dosya_ac=ac):
+    dosya_ac(c, 'not.txt')
     hucre(c, 112, 108, 'ski eski')
     c.vurus('h', 'ctrl')
     for s in ('eski', 'yeni', '2'):
@@ -158,10 +158,10 @@ def duzenle(c):
     hucre(c, 88, 76, 'Dosyalar', arka=ODAK)
 
 
-def resim(c):
+def resim(c, dosya_ac=ac):
     c.vurus('backspace')
-    ac(c, 'FOTO/', True)
-    ac(c, 'a.png')
+    dosya_ac(c, 'FOTO/', True)
+    dosya_ac(c, 'a.png')
     hucre(c, 104, 84, 'Görüntüleyici', arka=ODAK)
 
     def kare(veri, z):
@@ -187,6 +187,42 @@ def resim(c):
         c.vurus('f4', 'alt')
         hucre(c, x, y, ad, arka=ODAK)
     print('PNG, JPEG, bozuk dosyadan dönüş OK', flush=True)
+
+
+def klavye(c):
+    # Her yeni dizinde seçim -1'den başlar. Sırayı FAT'tan varsayma.
+    def tusla_ac(c, ad, dizin=False):
+        renk = 0x55ffff if dizin else 0xe6eef5
+        y, _ = hucre(c, 168, 116, ad, satirlar=6, on=renk)
+        for _ in range(1+(y-116)//16):
+            c.vurus('tab')
+        hucre(c, 168, y, ad, arka=ODAK, on=renk)
+        c.vurus('ret')
+
+    c.input('echo '+TR)
+    hucre(c, 72, 108, TR)
+    menu(c, 'Dosyalar', 1)
+    tusla_ac(c, 'IS/', True)
+    c.vurus('f4')
+    hucre(c, 88, 212, 'Yeni klasör:', arka=ALT)
+    c.input('yeni')
+    hucre(c, 88, 212, 'İşlem tamamlandı', arka=ALT)
+    duzenle(c, tusla_ac)
+    resim(c, tusla_ac)
+    # Menü son seçimi korur. Dosyalar'dan üç, Ayarlar'dan iki satır ilerle.
+    menu(c, 'Ayarlar', 3)
+    for durum in ('açık', 'kapalı'):
+        c.vurus('f4')
+        hucre(c, 88, 260, 'Gölge ve animasyon '+durum+' F4')
+    c.vurus('f4', 'alt')
+    hucre(c, 72, 68, 'Terminal', arka=ODAK)
+    menu(c, 'Görev yöneticisi', 2)
+    c.vurus('tab')
+    c.vurus('delete')
+    hucre(c, 88, 276, 'Masaüstü bu listeden sonlandırılamaz')
+    c.vurus('f4', 'alt')
+    hucre(c, 72, 108, TR)
+    print('Yalnız klavye, altı uygulama OK', flush=True)
 
 
 def dogrula(fat):
@@ -365,10 +401,20 @@ def ekran_ayari(w, nvme, sata, veri):
                 hucre(c, 88, y, metin, **({**renk, 'arka': kis(ODAK)} if y == 260 and not tur else renk))
             zemin = 0x101e30 + (160//24)*257
             piksel_kontrol(c, [(642, 160, kis((zemin & 0xfefefe) >> 1)), (646, 160, kis(zemin))])
+            if tur:
+                # Önce kayıtlı 60 saniyeyi okuduk. Şimdi en kısa süreyi
+                # seçip gerçek kararma ve tuşla uyanmayı ekran üzerinden ölç.
+                for sn in (15, 5):
+                    c.vurus('f6')
+                    hucre(c, 88, 292, f'Boşta ekran (sn): {sn} F6', **renk)
+                piksel_kontrol(c, [(99, 77, 0), (200, 157, 0), (646, 160, 0), (950, 650, 0)])
+                c.vurus('spc')
+                hucre(c, 88, 292, 'Boşta ekran (sn): 5 F6', **renk)
+                print('Boşta kararma ve uyanma OK', flush=True)
             kapat(c, konum)
             c.shutdown()
         fat = Fat(veri.read())
-        assert ayar_dosyasi(fat, 'ekran') == bytes([75, 12])
+        assert ayar_dosyasi(fat, 'ekran') == bytes([75, 1 if tur else 12])
         assert b'tekrar_hizi=25\n' in ayar_dosyasi(fat, 'sistem.cfg')
         print('Ekran ve tekrar ayarları OK', tur+1, flush=True)
 
@@ -396,10 +442,10 @@ def kos(w, secim, *, yalniz_resim=False):
     kok = {ad: (w/ad).read_bytes() for ad in ('masaustu.elf', 'yuk.elf')}
     if secim == 'terminal':
         kok['tarih.elf'] = (w/'tarih.elf').read_bytes()
-    if secim == 'dosya':
+    if secim in ('dosya', 'klavye'):
         del kok['yuk.elf']
     dizinler = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}}
-    if secim == 'dosya':
+    if secim in ('dosya', 'klavye'):
         dizinler.update({
             'is': {'asli.bin': KAYNAK, 'dolu.bin': b'dokunma', 'not.txt': ('eski eski '+TR).encode()},
             'foto': {'a.png': PNG[1], 'b.jpeg': jpeg()[0], 'c.png': BOZUK[1]},
@@ -412,6 +458,8 @@ def kos(w, secim, *, yalniz_resim=False):
         konum = baslat(c)
         if secim == 'pencere':
             pencere(c)
+        elif secim == 'klavye':
+            klavye(c)
         elif secim == 'terminal':
             terminal(c)
         elif secim == 'dosya':
@@ -426,6 +474,11 @@ def kos(w, secim, *, yalniz_resim=False):
         c.shutdown()
     if secim == 'dosya' and not yalniz_resim:
         dogrula(Fat(veri.read()))
+    if secim == 'klavye':
+        fat = Fat(veri.read())
+        fat.verify_info()
+        assert 'yeni' in {ad.casefold() for ad in fat.get('/IS')}
+        assert fat.get('/IS/not.txt') == ('xyeni yeni '+TR).encode()
 
 
 def katman(kok, ad):
@@ -448,7 +501,7 @@ def main():
         kok = Path(tmp).resolve()
         hazirla(kok, a.derleyici)
         for islem in a.isler:
-            if islem not in ('terminal', 'dosya', 'ayar', 'izle', 'pencere', 'ekran'):
+            if islem not in ('terminal', 'dosya', 'ayar', 'izle', 'pencere', 'ekran', 'klavye'):
                 p.error(islem)
             w = katman(kok, islem)
             kos(w, islem)

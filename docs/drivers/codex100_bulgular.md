@@ -33,7 +33,7 @@ Yeni kapı `make -j1 calistir_x86_masa100 D100_GORSEL=build/d100/resimler`. Her 
 | [Dosyalar](codex100_dosyalar.png) | F4 ile klasör, F5 ile kopya, F6 ile taşıma ve ad değiştirme, Delete ve E ile çöp. `Hedef zaten var` uyarısından sonra eski dosya korunur. Konak FAT okuyucusu her iki 1792 baytlık kopyayı ve ara adların yokluğunu kontrol eder. Dolu disk senaryosu mevcut `calistir_x86_ek89` içinde. |
 | [Düzenle](codex100_duzenle.png) | Ctrl+H iki değişim, Ctrl+Z, Ctrl+Y ve Alt+F4 uyarısında H. Ctrl+S sonrası konakta `xyeni yeni ğüşıöçİ` UTF-8 baytları birebir karşılaştırılır. |
 | [Görüntüleyici](codex100_resim.png) | PNG ve JPEG için 256×120 pikselin tümü sığdırılmış ve 2× görünümde karşılaştırılır. 0 ile sığdır, oklarla geçiş, bozuk PNG'den iki adım geri. JPEG örneği dört farklı gri düzey kullanır. |
-| [Ayarlar](codex100_ayarlar.png) | Dalga 43'ün iki açılışlı tema, ölçek, duvar, klavye, saat ve IPv4 turu kullanılır. `calistir_x86_ayar100` ayrıca bozuk ekran kaydı, efekt, parlaklık, boşta kalma ve tekrar ayarlarını yeniden açar. %75 parlaklıkta RGB kanalları ve gölge ölçülür. Boşta süre için ayar ve kayıt sınanır, 60 saniyelik gerçek bekleme ölçülmez. |
+| [Ayarlar](codex100_ayarlar.png) | Dalga 43'ün iki açılışlı tema, ölçek, duvar, klavye, saat ve IPv4 turu kullanılır. `calistir_x86_ayar100` ayrıca bozuk ekran kaydı, efekt, parlaklık, boşta kalma ve tekrar ayarlarını yeniden açar. %75 parlaklıkta RGB kanalları ve gölge ölçülür. 60 saniyelik ayar ikinci açılışta okunur. F6 ile 15 ve 5 saniye seçilir. Dört noktanın karardığı, Boşluk ile ekranın geri geldiği ve diskte son değerin kaldığı doğrulanır. |
 | [Görev yöneticisi](codex100_izleyici.png) | Bağımsız seri kabukta `bilgi`, `ps` ve `ag istatistik` çıktıları pencereyle karşılaştırılır. Çocuk PID'si onaylanıp sonlandırıldıktan sonra liste ve boş çerçeve sayısı yeniden okunur. |
 
 ### Ayar kaydı
@@ -47,6 +47,12 @@ x86 grafik sürecinin mevcut ayar yazma çağrısında tür 14 yalnız `/ayarlar
 ### Kabuk ve konak
 
 `calistir_x86_kabuk100` tek ve çift tırnakta on simgeyi hem yalın hem yönlendirmeli dener. İşleç arama ve sözcük ayırma aynı tarayıcıyı kullanır. `calistir_ekran100` ayrıca site paketleri kapalı iki Python alt sürecinde eksik modül adını ve çıkış kodunu sınar. Gerçek gereksinimler `make kabul87_paketler` ve `make -f Makefile -f tests/drivers/mk/90-stdlib.mk kahin90_paketler` ile tek başına denetlenebilir.
+
+## Klavye ve rehber karşılaştırması
+
+`calistir_x86_klavye100` oturumu PS/2 klavyeyle açar. Dosyalar içindeki adın satırı kareden bulunur. Tab ve Enter ile seçilir. Fare olayı gerekmeden altı pencere kullanılır. Sonunda konak yeni klasörü ve değiştirilen belgenin UTF-8 baytlarını doğrular.
+
+Ana kılavuzun Uygulamalar tablosu ilk işlemleri veriyordu. [İlk oturum rehberinde](../../belgeler/kullanici/README.md#masaüstü-uygulamalar-ve-ayarlar) terminaldeki seçim ve kesme ayrımı, Dosyalar'daki F4 ve çakışma uyarısı, Düzenle'deki H yanıtı, görüntüleyicinin sığdırma ve gezinme tuşları, Ayarlar'daki F4–F6 satırları ve Görev yöneticisindeki PID onayı ekranlarla eşleştirildi.
 
 ## 1.0 sonrası
 
