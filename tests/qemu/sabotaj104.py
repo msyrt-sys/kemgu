@@ -128,8 +128,8 @@ def kos(kok, derleyici):
     derle(derleyici, Path('tests/qemu/ag104.kem'), ag, arm=True)
     ag_dene(kok, ana, ag, 0)
     for eski, yeni, rc in [
-            ('v.ag.tcp_port=c olarak tam32;', 'v.ag.tcp_port=(c+1) olarak tam32;', 8),
-            ('v.dinleyen=0; v.ag.tcp_dinle=yanlış;', 'v.ag.tcp_dinle=yanlış;', 13)]:
+            ('kayit.port=port; kayit.durum=3;', 'kayit.port=port+1; kayit.durum=3;', 8),
+            ('kg_yaz64(k+AV_FD,0); kg_yaz64(k,0);', 'kg_yaz64(k+AV_FD,0);', 13)]:
         with TemporaryDirectory(dir=kok) as td:
             w = Path(td)
             ag_dene(w, imaj(w, degistir(kod, eski, yeni), derleyici), ag, rc)

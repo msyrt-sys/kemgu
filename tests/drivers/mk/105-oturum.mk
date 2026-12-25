@@ -9,6 +9,13 @@ calistir_betik105: export KEMGU_ELF_ONBELLEK := 1
 calistir_betik105: calistir_kem_os_arm $(X86_KAHIN_ON) $(BUILD)/codegen$(EXE)
 	@$(D105_PY) tests/qemu/betik105.py build/codegen$(EXE)
 
+.PHONY: calistir_ag105
+test_tumu: calistir_ag105
+kapi_sinifi_x86-qemu: calistir_ag105
+calistir_ag105: export KEMGU_ELF_ONBELLEK := 1
+calistir_ag105: calistir_kem_os_arm $(X86_KAHIN_ON) $(BUILD)/codegen$(EXE) tests/qemu/ag105.kem
+	@$(D105_PY) tests/qemu/ag105.py build/codegen$(EXE)
+
 lint: lint105
 lint105:
 	@git diff --check origin/main -- tests/qemu/*105* tests/drivers/mk/105-* test/kapi_haritasi.d/105-* docs/drivers/codex105_*

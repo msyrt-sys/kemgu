@@ -1126,18 +1126,6 @@ işlev sk_dinle(b: &değişken KsvBaglam,fd: tam64,port: tam64,kuyruk: tam64) ->
         eğer s.tur==1 { s.durum=3; } *p=s; ver 0;
     }
 }
-işlev sk_siradaki(k: tam64) -> tam64 {
-    güvensiz {
-        değişken i: tam32 = 0; iken i<SK_ADET {
-            değişken a: tam64 = sk_alan+SK_ADIM*(i olarak tam64); i=i+1;
-            değişken p: *SkKayit = a olarak *SkKayit;
-            eğer (*p).ref>0 ve (*p).dinleyen==k ve (*p).tcp!=0 {
-                değişken t: *TcpBag = (*p).tcp olarak *TcpBag;
-                eğer (*t).durum==TCP_BAGLI veya (*t).durum==TCP_KAPAT_BEKLE { ver a; }
-            }
-        } ver 0;
-    }
-}
 işlev sk_kabul(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
     güvensiz {
         değişken k: tam64 = sk_fd_adresi(b,fd); eğer k==0 { ver -9; }
@@ -1199,16 +1187,9 @@ işlev sk_udp_abi(b: &değişken KsvBaglam,fd: tam64,io: tam64,uc: tam64,yaz: ma
     ver sk_veri(b,fd,kxm_o64(io),kxm_o64(io+8),uc,yaz,num);
 }
 işlev sk_secenek(b: &değişken KsvBaglam,fd: tam64,ad: tam64,v: tam64) -> tam64 {
-    güvensiz {
-        değişken k: tam64 = sk_fd_adresi(b,fd); eğer k==0 { ver -9; }
-        değişken p: *SkKayit = k olarak *SkKayit; değişken s: SkKayit = *p;
-        eğer ad==5 ve v==0 ve s.tur==1 ve s.durum==2 { ver s.uzak_port olarak tam64; }
-        eğer ad==1 veya ad==2 { eğer v!=0 ve v!=1 { ver -22; } eğer ad==1 { s.blok_yok=v==1; } değilse { s.nagle=v==1; } }
-        değilse eğer ad==3 veya ad==4 {
-            eğer v<0 veya v>60000 { ver -22; } eğer ad==3 { s.canli=v; } değilse { s.oku_ms=v; }
-        } değilse { ver -22; }
-        *p=s; eğer s.tcp!=0 { değişken t: *TcpBag = s.tcp olarak *TcpBag; değişken bag: TcpBag = *t; bag.nagle=s.nagle; bag.canli_ms=s.canli; *t=bag; } ver 0;
-    }
+    değişken k: tam64=sk_fd_adresi(b,fd);
+    eğer k==0 { ver -9; }
+    ver sk_ayar(k,ad,v);
 }
 işlev sk_yari_kapat(b: &değişken KsvBaglam,fd: tam64) -> tam64 {
     güvensiz {
@@ -1320,7 +1301,7 @@ işlev sk_ag_kayit(tur: tam64,i: tam64,out: tam64) -> tam64 {
             kxm_y64(out+40,(*b).tx_boy olarak tam64); kxm_y64(out+48,(*b).rx_boy olarak tam64);
             kxm_y64(out+56,1); ver 1;
         }
-        eğer i<48 {
+        eğer i<32+(SK_ADET olarak tam64) {
             eğer sk_alan==0 { ver 0; }
             değişken k: *SkKayit = (sk_alan+SK_ADIM*(i-32)) olarak *SkKayit;
             değişken s: SkKayit = *k;

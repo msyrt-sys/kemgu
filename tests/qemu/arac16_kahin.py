@@ -48,7 +48,7 @@ def cerceveler(c):
     ag_sayfalari = e1000_dma_sayfalari(c)
     assert ag_sayfalari <= sayfalar and ag_sayfalari.isdisjoint(tablo_sayfalari)
     for ad, adet in (('ag_l3_alan', 7), ('ag_l5', 3), ('ag_parca_alan', 77),
-                     ('ag_tcp_alan', 2060), ('sk_alan', 208)):
+                     ('ag_tcp_alan', 2060), ('sk_alan', 416)):
         taban, = struct.unpack('<Q', c.mem(c.symbols[ad], 8))
         assert taban and taban % 4096 == 0, (ad, taban)
         alan = set(range(taban//4096, taban//4096 + adet))

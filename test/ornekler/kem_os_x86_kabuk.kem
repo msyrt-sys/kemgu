@@ -4949,39 +4949,11 @@ işlev ag_cozumle(ad: metin) -> sonuç<mantıksal,metin> {
 
 
 // Her soketin denetim alanını dört UDP datagram yuvası izler. Yuva başvurusu son fd ile biter.
-sabit SK_ADET: tam32 = 16;
 sabit SK_ADIM: tam64 = 53248;
-yapı SkKayit {
-    ref: tam64; tur: tam32; durum: tam32; port: tam32; uzak_port: tam32; uzak: tam64; tcp: tam64;
-    dinleyen: tam64; kuyruk: tam32; blok_yok: mantıksal; oku_ms: tam64; nagle: mantıksal; canli: tam64;
-    hata_kodu: tam64; ilk: tam32; dolu: tam32; arp_ms: tam64; yalniz_dongu: mantıksal;
-}
-küresel değişken sk_alan: tam64 = 0;
 küresel değişken sk_gecici: tam32 = 49152;
 işlev sk_kur() -> mantıksal {
     güvensiz {
-        sk_alan=uefi_surec_sifir_ayir(208); ver sk_alan!=0;
-    }
-}
-işlev sk_yeni(tur: tam32) -> tam64 {
-    güvensiz {
-        eğer sk_alan==0 { ver 0; } değişken i: tam32 = 0;
-        iken i<SK_ADET {
-            değişken k: tam64 = sk_alan+SK_ADIM*(i olarak tam64); i=i+1;
-            eğer kxm_o64(k)==0 {
-                değişken p: *SkKayit = k olarak *SkKayit;
-                *p=SkKayit {ref:1,tur:tur,durum:0,port:0,uzak_port:0,uzak:0,tcp:0,dinleyen:0,kuyruk:0,blok_yok:yanlış,oku_ms:10000,nagle:doğru,canli:0,hata_kodu:0,ilk:0,dolu:0,arp_ms:0,yalniz_dongu:yanlış}; ver k;
-            }
-        } ver 0;
-    }
-}
-işlev sk_port_bul(tur: tam32,port: tam32) -> tam64 {
-    güvensiz {
-        eğer sk_alan==0 veya port==0 { ver 0; } değişken i: tam32 = 0;
-        iken i<SK_ADET {
-            değişken k: tam64 = sk_alan+SK_ADIM*(i olarak tam64); i=i+1; değişken p: *SkKayit = k olarak *SkKayit;
-            eğer (*p).ref>0 ve (*p).tur==tur ve (*p).port==port ve (tur!=1 veya (*p).durum==3) { ver k; }
-        } ver 0;
+        sk_alan=uefi_surec_sifir_ayir(SK_ADET*13); ver sk_alan!=0;
     }
 }
 işlev sk_port_sec(tur: tam32) -> tam32 {
@@ -4994,20 +4966,15 @@ işlev sk_port_sec(tur: tam32) -> tam32 {
 }
 işlev sk_gelen_tcp(ip: tam64,es: tam64,port: tam32,ep: tam32,lo: mantıksal) -> tam64 {
     güvensiz {
-        değişken parent: tam64 = sk_port_bul(1,port); eğer parent==0 { ver 0; }
-        değişken l: *SkKayit = parent olarak *SkKayit;
-        eğer (*l).yalniz_dongu ve (değil lo veya ip!=2130706433) { ver 0; }
-        değişken i: tam32 = 0; değişken n: tam32 = 0;
-        iken i<SK_ADET {
-            değişken q: *SkKayit = (sk_alan+SK_ADIM*(i olarak tam64)) olarak *SkKayit; i=i+1;
-            eğer (*q).ref>0 ve (*q).dinleyen==parent { n=n+1; }
-        }
-        eğer n>=(*l).kuyruk { ver 0; } değişken k: tam64 = sk_yeni(1); eğer k==0 { ver 0; }
+        değişken k: tam64=sk_gelen_ayir(ip,es,port,ep,lo);
+        eğer k==0 { ver 0; }
         değişken bag: tam64 = ag_tcp_ac(ip,es,port,ep,4,yanlış);
+        eğer bag==0 ve ag_tcp_yuva_sayisi==AG_TCP_TEMEL ve ag_tcp_genislet() {
+            bag=ag_tcp_ac(ip,es,port,ep,4,yanlış);
+        }
         eğer bag==0 { kxm_y64(k,0); ver 0; }
         değişken p: *SkKayit = k olarak *SkKayit; değişken s: SkKayit = *p;
-        s.tcp=bag; s.port=port; s.uzak=es; s.uzak_port=ep; s.dinleyen=parent; s.durum=1;
-        s.nagle=(*l).nagle; s.canli=(*l).canli; *p=s;
+        s.tcp=bag; *p=s;
         değişken t: *TcpBag = bag olarak *TcpBag; değişken bb: TcpBag = *t; bb.nagle=s.nagle; bb.canli_ms=s.canli; *t=bb;
         kxm_y64(bag+608,k); ver bag;
     }
