@@ -1,6 +1,9 @@
 """RAMFB'de altı uygulama, kirli belge, çöp ve ikinci resim biçimi."""
 from functools import partial
 from pathlib import Path
+import subprocess
+import sys
+
 import ramfb_eski
 from tempfile import TemporaryDirectory
 
@@ -122,5 +125,12 @@ def kos(w):
 
 
 if __name__ == '__main__':
+    # Önce üretim imajı. Kısa kapıları geniş takıma yeniden kaydetmeden
+    # aynı ELF senaryolarını çalıştır. Ortak dosya ve pencere adımları 102'de.
+    for betik, *args in [
+            ('masa103.py', 'build/codegen', 'klavye', 'izle'),
+            ('oturum104.py', 'build/codegen', 'giris', 'ekran'),
+            ('masa102.py', 'dosya', 'terminal', 'ayar', 'pencere')]:
+        subprocess.run([sys.executable, '-B', '-u', Path(__file__).with_name(betik), *args], check=True)
     with TemporaryDirectory(dir='build', prefix='a100-') as tmp:
         kos(Path(tmp).resolve())

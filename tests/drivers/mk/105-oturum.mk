@@ -23,8 +23,9 @@ masa102_8s calistir_arm_masa_eslik arm93_kisa: $(BUILD)/codegen$(EXE)
 
 # Eski RAMFB piksel ve aygıt deneyleri tek başına masaüstü eşliği sayılmaz.
 # Bu kapılar her çağrıda üretim çekirdeğinin EL0 senaryolarını da ister.
-calistir_arm_masa_eslik calistir_arm_masa100: calistir_arm_masa103 calistir_arm_oturum104
-calistir_arm_masa100: calistir_arm_masa102
+calistir_arm_masa_eslik: calistir_arm_masa103 calistir_arm_oturum104
+calistir_arm_masa100: $(BUILD)/codegen$(EXE)
+calistir_arm_masa100: export KEMGU_ELF_ONBELLEK := 1
 calistir_x86_masaustu_pxe: $(BUILD)/kdl_runtime.o
 
 .PHONY: calistir_arm_smp105
