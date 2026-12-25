@@ -17,3 +17,36 @@ TCP istemcisi KEMGU. Sürücü, QEMU imajı ve derleyici değişikliği yok.
 üretilenler henüz kitap kapısına bağlanmamış 26 dosyayı bildirdi (rc 2).
 Seçicinin içte sabit -j10 kullandığı yerde yerel MAKE sarmalayıcısı -j2
 uyguluyor ve üç yasak takım adını reddediyor. Harita yenilemesi sonda.
+
+## B · Doğruluk
+
+04.25 · `python3 -B tests/programlar/kapi.py --genis` 11,76 sn. Her
+program için Random(9400), 200 üretilmiş girdi ve ayrıca sınır örnekleri.
+Kip başına 3.745 kayıt. Düz, tahliye, tahliye eşiği sıfır ve ASan
+(eşik sıfır) birbirine ve kâhine eşit. LLVM işlevleri işaretli, runtime
+da ASan ile derlendi. Bu bir adres denetimi, LSan kapalı.
+Depo yeniden açma sınamasında yarım kayıt farklı bir değer taşıyor.
+
+| Program | Kayıt/kip | Karşılaştırma |
+|---|---:|---|
+| JSON | 205 | Python json ve özgün sayı gösterimi |
+| Markdown | 204 | html.escape ile kurulmuş beklenen bloklar |
+| Desen | 203 | re.fullmatch |
+| Tablo | 204 | Python aritmetiği ve beklenen bağımlılık sırası |
+| Sıkıştırma | 404 | gidiş dönüş, bozuk giriş |
+| Betik | 205 | sum ve açık hata örnekleri |
+| Depo | 703 | dict, yeniden açma, kesilmiş günlük |
+| Satranç | 207 | şah komşulukları, açılış ve Kiwipete perft |
+| Işın | 201 | isqrt ile piksel başına P3 |
+| Fark | 405 | bilinen değişikliklerden doğrudan betik ve birleşim |
+| HTTP | 603 | http.client ve KEMGU istemcisi, 127.0.0.1 |
+| Zaman | 201 | heapq ve aynı tohum dizisi |
+
+`python3 -B tests/programlar/kapi.py --uzun` ile yinelenebilir. İlk ölçüm
+`--llvm --tahliye`, clang -O1 ve `python3 tests/programlar/uzun.py build/p94`.
+04.10–04.20, aynı üç süreçte 600,00 sn, 60.001 tur. Her tur bir döngülü betik,
+depo yazma ve okuma, gerçek TCP GET. 12 turda bir daraltma.
+Linux VmHWM (KiB), sırasıyla betik, depo, sunucu. Başlangıç 1664/1668/1656,
+60, 120, 180, 240, 300, 360, 420, 480, 540 ve 600. saniyelerin her birinde
+2236/2240/2168. Sunucunun sayısı KEMGU sürecine ait, Python dinleyicisi hariç.
+Seçili beş kapıdan kayıt geçti, üretilenler rc 2 (yalnız yüzey haritası).
