@@ -49,3 +49,30 @@ düzeltilmiş sürümde altısı da doğru. Aynı betikteki iki sabotaj da yakal
   Başlık `/ev/` ve 41 adet ş, etiket 41 adet ç ve `.txt  3` idi.
   `PANEL99 QEMU OK`. Başlığı iki kere çözmemek için ikinci karşılaştırmayı
   kısaltma dalına aldıktan sonra iki QEMU ölçümünü de yineledim (15 ve 20 sn).
+
+## Ek havuz · Kâhinler
+
+417 Python dosyası sözdizimi ağacından tarandı. 10 dosyadaki 11 doğrudan
+bekleme noktası ve seçilmiş hata yolları incelendi. Dört gözlem bulgularda
+yer alıyor. Kâhin kaynaklarında değişiklik yok.
+
+## Kapanış
+
+- `git fetch origin` ve `git merge --no-edit origin/main` sonucunda taban güncel
+  kaldı. Görev 99 başka birleşme dalı saymıyor. Görev dosyası `ad87c524` ile aynı.
+- Kök Makefile belirli dosyaları içeriyor. Mevcut `84-birim.mk` içinden
+  `99-metin.mk` yüklendi. Kök takım → `calistir_chatgpt_kopru` →
+  `calistir_chatgpt_kopru_bolum_99` zinciri kayıt denetiminden geçti.
+- İlk türev kontrolü yalnız `belgeler/KAPI_YUZEY_HARITASI.md` için güncelleme
+  istedi. `make -j2 uretilenler_yenile` tek dosya yeniledi.
+- `make -j2 -f Makefile -f tests/drivers/Makefile.drivers --output-sync=target calistir_kapi_kayit calistir_uretilenler calistir_chatgpt_kopru lint`
+  103,6 saniyede 0 döndü. 838 kapı kayıtlı, 104 gerekçeli istisna, 65 türev güncel.
+  Kart, köprüdeki 321 dosya ve yeni biçim programı toplam 323 `CHATGPT_DOGRULA OK`
+  satırı verdi. Panelin altı metni ayrıca karşılaştırıldı. İki sabotaj yakalandı.
+  Günlükte atlama ve uyarı yok. Son konak kapısı tek başına 1,25 sn.
+- `make -j2 calistir_kapi_secici calistir_tarif_tasinabilir` geçti (78 tarif dosyası).
+  Tam takımlar entegrasyona kaldı. G6, AMT, harici test koşucusu ve fiziksel disk
+  kullanılmadı. Tüm QEMU ölçümleri yerel x86_64 konuğunda ve sırayla yapıldı.
+- 09.33–09.47 TSİ, yaklaşık 14 dk. 929 dosyanın 35'inde belirtilen konular elle
+  incelendi. 894 dosyada yalnız araçla tarama yapıldı. İki işlevsel onarım,
+  iki konak sınaması, iki sabotaj. C99 derleyici bulgusu yok.

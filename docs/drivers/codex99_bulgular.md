@@ -31,6 +31,36 @@ gerçek panel işlevine girdi veriyor. Sistem çağrısına gönderilen altı me
 ilk üçü düzeldi, diğerleri korundu. ASCII, uzun yol ve sınırı bir hücre aşan
 etiket de sınandı. QEMU'da aynı hesap gerçek ekran pikselleriyle karşılaştırıldı.
 
+## Ek havuz · Kâhinlerde süre ve sessiz geçiş
+
+417 Python dosyasının sözdizimi ağacında 3.474 `assert` ve 10 dosyada 11 doğrudan
+`sleep` çağrısı sayıldı. Sabit beklemelerin çevresini, süre aşımı dallarını ve
+sonuç koşullarını ayrıca okudum. Aşağıdakiler kâhin gözlemleri. Bu dosyaları
+değiştirmedim ve ek havuz için QEMU başlatmadım.
+
+| Önem | Yer | Gözlem ve kanıt sınırı |
+|---|---|---|
+| Orta | `dalga46_log_duzey.py:29–39` | Alıcı 0,7 saniye sessizlikte çıkar. Boş bir paket listesiyle iki koşul birlikte bilgi ve uyarı için yanlış, hata için doğru çıktı. Hata kipinde beklenen sessizlik ile o turda hiç gözlem yapılamaması ayırt edilemiyor. Seri ve kabuk denetimleri ayrıca var. Gerçek paket kaybı gösterilemedi. |
+| Orta | `dalga46_udp_gunluk.py:32–44` | Olumlu dalda her paket 12 saniyelik soket beklemesini yeniden başlatıyor. Beklenen son satır gelmezken başka paketler gelirse döngü için toplam süre sınırı yok. Olumsuz dallar ilk 0,6 saniyeyi gözlüyor. Yük altında geç paket gösterilemedi. |
+| Düşük | `dalga12_kahin.py:214–225` | OVMF yeniden eşleme yolunda baytlar arasında 20 ms bekleniyor. Sokete yazılabilmesi firmware'in baytı işlediğini ölçmüyor. Sonraki kabuk hazırlık denetimi var. Bu koşumda tuş kaybı gösterilemedi. |
+| Düşük | `dalga47_dayanik.py:128–155` | Doğrudan kısa çağrıda dört ölçümün altında masa bölgesi, beşin altında kısa kabuk büyümesi karşılaştırılmıyor. Dalga 47 ve 48 kısa make tarifleri en az dört tur ve son örnekle beş ölçüm sağlıyor. Bu tariflerde atlama gösterilemedi. |
+
+Süre denetimi için karşı örnekler de var. `seri_akis.py:27`, `bekle.py:111`,
+`arm_mcs_kahin.py:77` ve `dalga42_saglam_kahin.py:85` bir durumu tekrar
+denetliyor. `dalga42_saglam_kahin.py:163`, `dalga43_yuk.py:216` ve
+`dalga47_dayanik.py:121` yük sıklığını ayarlıyor. `ag_ntp_kahin.py:45`
+ve `ag_saglamlik_tel.py:124` eş gecikmesi üretiyor. `dalga31_parola_kahin.py:50`
+süre dolumunu bekliyor. `guc_kahin.py:53` son QMP yanıtı gelmeyince devam ediyor
+ancak QEMU çıkış kodunu, tek açılışı ve tam seri çıktıyı ayrıca denetliyor.
+
+## İnceleme sınırı ve 1.0 sonrası
+
+Ayarlar metin alanlarında görünen son bölümün hesabı ve sistem izleyicisinde
+süreç adının gösterimi (`test/kullanici/masaustu.kem:2901,2970,6319,6462`)
+okundu. İlgili ekranda Türkçe girişle sorun gösterilemedi. Masaüstü kaydırması
+ve yardım süzme alanlarına dokunulmadı. Birleşik işaretler ve geniş glifler
+için farklı bir hücre modeli 1.0 sonrası değerlendirmesine bırakıldı.
+
 ## Envanterin kapsamı
 
 Taban `5638dc5e`. Tablolar o sürümdeki 391 ana dosyayı ve ek havuzdaki 538 dosyayı gösterir.
@@ -454,7 +484,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `test/ornekler/kem_os_x86_guc.kem` | 13 | 1 | — | — | tarama |
 | `test/ornekler/kem_os_x86_heap_uzat.kem` | 94 | 5 | — | 1 / 0 / 0 | tarama |
 | `test/ornekler/kem_os_x86_istisna.kem` | 41 | 2 | — | — | tarama |
-| `test/ornekler/kem_os_x86_kabuk.kem` | 14937 | 698 | [86 · 2026-12-24](codex86_bulgular.md#L24) | 209 / 65 / 35 | tarama |
+| `test/ornekler/kem_os_x86_kabuk.kem` | 14937 | 698 | [86 · 2026-12-24](codex86_bulgular.md#L24) | 209 / 65 / 35 | yol dilimleri |
 | `test/ornekler/kem_os_x86_nvme.kem` | 80 | 5 | — | — | tarama |
 | `test/ornekler/kem_os_x86_panik.kem` | 23 | 2 | — | — | tarama |
 | `test/ornekler/kem_os_x86_ps2.kem` | 10 | 1 | — | — | tarama |
@@ -525,7 +555,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `test/kullanici/kilavuz/yakornek.kem` | 8 | 1 | — | — | tarama |
 | `test/kullanici/kilavuz/yankiornek.kem` | 15 | 1 | — | — | tarama |
 | `test/kullanici/kilitle.kem` | 33 | 2 | — | 2 / 0 / 0 | tarama |
-| `test/kullanici/masaustu.kem` | 9162 | 440 | [78 · 2026-12-22](codex78_bulgular.md#L46) | 137 / 40 / 18 | tarama |
+| `test/kullanici/masaustu.kem` | 9162 | 440 | [78 · 2026-12-22](codex78_bulgular.md#L46) | 137 / 40 / 18 | ayar ve izleyici |
 | `test/kullanici/merhaba.kem` | 29 | 1 | — | — | tarama |
 | `test/kullanici/metin_esit.kem` | 8 | 1 | — | — | tarama |
 | `test/kullanici/nc.kem` | 78 | 3 | — | 3 / 0 / 0 | tarama |
@@ -616,12 +646,12 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/ag_http_kahin.py` | 693 | 27 | [40 · 2026-12-12](codex40_bulgular.md#L245) | 0 / 69 | tarama |
 | `tests/qemu/ag_iki_konuk.py` | 208 | 8 | — | 0 / 20 | tarama |
 | `tests/qemu/ag_l3_kahin.py` | 163 | 8 | — | 0 / 19 | tarama |
-| `tests/qemu/ag_ntp_kahin.py` | 111 | 5 | — | 1 / 16 | tarama |
+| `tests/qemu/ag_ntp_kahin.py` | 111 | 5 | — | 1 / 16 | bekleme |
 | `tests/qemu/ag_paket_buyuk.py` | 47 | 1 | — | 0 / 6 | tarama |
 | `tests/qemu/ag_paket_kahin.py` | 175 | 9 | — | 0 / 36 | tarama |
 | `tests/qemu/ag_parca_kahin.py` | 110 | 6 | — | 0 / 16 | tarama |
 | `tests/qemu/ag_pc_matris.py` | 69 | 1 | — | 0 / 11 | tarama |
-| `tests/qemu/ag_saglamlik_tel.py` | 270 | 7 | — | 1 / 17 | tarama |
+| `tests/qemu/ag_saglamlik_tel.py` | 270 | 7 | — | 1 / 17 | bekleme |
 | `tests/qemu/ag_soket_kahin.py` | 179 | 6 | — | 0 / 13 | tarama |
 | `tests/qemu/ag_tablo_imaj.py` | 16 | 0 | — | 0 / 1 | tarama |
 | `tests/qemu/ag_tcp_kahin.py` | 178 | 5 | — | 0 / 22 | tarama |
@@ -634,7 +664,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/apic_kahin.py` | 91 | 4 | — | 0 / 24 | tarama |
 | `tests/qemu/arac16_kahin.py` | 196 | 8 | — | 0 / 15 | tarama |
 | `tests/qemu/arm_acilis_suresi.py` | 36 | 1 | — | 0 / 3 | tarama |
-| `tests/qemu/arm_ag_yalitim.py` | 125 | 5 | — | 0 / 9 | tarama |
+| `tests/qemu/arm_ag_yalitim.py` | 125 | 5 | — | 0 / 9 | okuyucu |
 | `tests/qemu/arm_bag_nesli.py` | 50 | 1 | — | 0 / 3 | tarama |
 | `tests/qemu/arm_bellek_kahin.py` | 73 | 2 | — | 0 / 10 | tarama |
 | `tests/qemu/arm_blok_kahin.py` | 98 | 4 | — | 0 / 4 | tarama |
@@ -650,7 +680,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/arm_kabuk_parite.py` | 271 | 11 | — | 0 / 20 | tarama |
 | `tests/qemu/arm_kilit_kahin.py` | 184 | 8 | — | 0 / 15 | tarama |
 | `tests/qemu/arm_kuyruk_kahin.py` | 58 | 2 | — | 0 / 0 | tarama |
-| `tests/qemu/arm_mcs_kahin.py` | 129 | 4 | — | 1 / 1 | tarama |
+| `tests/qemu/arm_mcs_kahin.py` | 129 | 4 | — | 1 / 1 | bekleme |
 | `tests/qemu/arm_nvme_kahin.py` | 58 | 1 | — | 0 / 5 | tarama |
 | `tests/qemu/arm_omur_kahin.py` | 109 | 3 | — | 0 / 10 | tarama |
 | `tests/qemu/arm_paralel_kahin.py` | 86 | 4 | — | 0 / 5 | tarama |
@@ -664,7 +694,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/arm_usb_kahin.py` | 80 | 3 | — | 0 / 6 | tarama |
 | `tests/qemu/arm_yigin_kahin.py` | 46 | 1 | — | 0 / 5 | tarama |
 | `tests/qemu/arm_zaman_kahin.py` | 116 | 7 | — | 0 / 8 | tarama |
-| `tests/qemu/bekle.py` | 178 | 19 | — | 1 / 0 | tarama |
+| `tests/qemu/bekle.py` | 178 | 19 | — | 1 / 0 | bekleme |
 | `tests/qemu/belge15_kahin.py` | 116 | 5 | — | 0 / 3 | tarama |
 | `tests/qemu/blok_kahin.py` | 27 | 0 | — | 0 / 4 | tarama |
 | `tests/qemu/bm_ekran.py` | 70 | 5 | — | 0 / 2 | tarama |
@@ -679,7 +709,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/cpu_cekisme.py` | 104 | 8 | — | 0 / 0 | tarama |
 | `tests/qemu/dalga12_fat.py` | 98 | 6 | — | 0 / 10 | tarama |
 | `tests/qemu/dalga12_imaj.py` | 228 | 11 | — | 0 / 4 | tarama |
-| `tests/qemu/dalga12_kahin.py` | 713 | 43 | [88 · 2026-12-25](codex88_bulgular.md#L30) | 1 / 55 | tarama |
+| `tests/qemu/dalga12_kahin.py` | 713 | 43 | [88 · 2026-12-25](codex88_bulgular.md#L30) | 1 / 55 | bekleme |
 | `tests/qemu/dalga26_uygulama.py` | 188 | 12 | — | 0 / 15 | panel pikselleri |
 | `tests/qemu/dalga27_acilis.py` | 27 | 1 | — | 0 / 1 | tarama |
 | `tests/qemu/dalga27_acilis_ekran.py` | 61 | 4 | — | 0 / 8 | tarama |
@@ -748,7 +778,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/dalga31_izin_kahin.py` | 123 | 1 | — | 0 / 2 | tarama |
 | `tests/qemu/dalga31_izin_olcum_kahin.py` | 76 | 3 | — | 0 / 3 | tarama |
 | `tests/qemu/dalga31_kullanici_kahin.py` | 71 | 3 | — | 0 / 7 | tarama |
-| `tests/qemu/dalga31_parola_kahin.py` | 61 | 3 | — | 1 / 7 | tarama |
+| `tests/qemu/dalga31_parola_kahin.py` | 61 | 3 | — | 1 / 7 | bekleme |
 | `tests/qemu/dalga31_png_kahin.py` | 153 | 12 | — | 0 / 1 | tarama |
 | `tests/qemu/dalga31_rekor_kahin.py` | 67 | 3 | — | 0 / 2 | tarama |
 | `tests/qemu/dalga31_resim_kahin.py` | 79 | 3 | — | 0 / 13 | tarama |
@@ -821,7 +851,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/dalga36_tus_kahin.py` | 71 | 1 | — | 0 / 2 | tarama |
 | `tests/qemu/dalga42_arm_kahin.py` | 119 | 7 | — | 0 / 5 | tarama |
 | `tests/qemu/dalga42_masaustu_kahin.py` | 1155 | 62 | — | 0 / 15 | tarama |
-| `tests/qemu/dalga42_saglam_kahin.py` | 198 | 9 | — | 2 / 8 | tarama |
+| `tests/qemu/dalga42_saglam_kahin.py` | 198 | 9 | — | 2 / 8 | bekleme |
 | `tests/qemu/dalga43_arm.py` | 353 | 20 | — | 0 / 9 | tarama |
 | `tests/qemu/dalga43_etki_olcum.py` | 49 | 1 | — | 0 / 1 | tarama |
 | `tests/qemu/dalga43_gorev.py` | 166 | 7 | — | 0 / 3 | tarama |
@@ -829,7 +859,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/dalga43_profil.py` | 78 | 5 | — | 0 / 10 | tarama |
 | `tests/qemu/dalga43_surec.py` | 173 | 9 | — | 0 / 14 | tarama |
 | `tests/qemu/dalga43_tarayici.py` | 323 | 5 | — | 0 / 11 | tarama |
-| `tests/qemu/dalga43_yuk.py` | 320 | 14 | — | 1 / 18 | tarama |
+| `tests/qemu/dalga43_yuk.py` | 320 | 14 | — | 1 / 18 | bekleme |
 | `tests/qemu/dalga46_acilis_menu.py` | 56 | 0 | — | 0 / 10 | tarama |
 | `tests/qemu/dalga46_acilis_olcum.py` | 110 | 4 | — | 0 / 10 | tarama |
 | `tests/qemu/dalga46_arm_tani.py` | 187 | 8 | — | 0 / 23 | tarama |
@@ -837,14 +867,14 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/dalga46_gunluk_uygulama.py` | 58 | 1 | — | 0 / 1 | tarama |
 | `tests/qemu/dalga46_kara_liste.py` | 31 | 1 | — | 0 / 3 | tarama |
 | `tests/qemu/dalga46_kur_onay.py` | 62 | 0 | — | 0 / 6 | tarama |
-| `tests/qemu/dalga46_log_duzey.py` | 42 | 0 | — | 0 / 6 | tarama |
+| `tests/qemu/dalga46_log_duzey.py` | 42 | 0 | — | 0 / 6 | UDP sessizliği |
 | `tests/qemu/dalga46_m900.py` | 40 | 1 | — | 0 / 7 | tarama |
 | `tests/qemu/dalga46_m900_kurulu.py` | 93 | 0 | — | 0 / 13 | tarama |
 | `tests/qemu/dalga46_panik.py` | 104 | 3 | — | 0 / 11 | tarama |
 | `tests/qemu/dalga46_sol.py` | 61 | 2 | — | 0 / 9 | tarama |
-| `tests/qemu/dalga46_udp_gunluk.py` | 46 | 0 | — | 0 / 2 | tarama |
+| `tests/qemu/dalga46_udp_gunluk.py` | 46 | 0 | — | 0 / 2 | süre sınırı |
 | `tests/qemu/dalga47_acilis_olcum.py` | 94 | 3 | — | 0 / 7 | tarama |
-| `tests/qemu/dalga47_dayanik.py` | 223 | 7 | — | 1 / 12 | tarama |
+| `tests/qemu/dalga47_dayanik.py` | 223 | 7 | — | 1 / 12 | bekleme |
 | `tests/qemu/dalga47_guc.py` | 74 | 1 | — | 0 / 12 | tarama |
 | `tests/qemu/dalga47_karart.py` | 54 | 2 | — | 0 / 1 | tarama |
 | `tests/qemu/dalga47_nvme.py` | 54 | 1 | — | 0 / 9 | tarama |
@@ -926,7 +956,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/disk_hata_kahin.py` | 68 | 4 | — | 0 / 8 | tarama |
 | `tests/qemu/donanim_kahin.py` | 146 | 9 | — | 0 / 22 | tarama |
 | `tests/qemu/dsdt_kahin.py` | 62 | 1 | — | 0 / 7 | tarama |
-| `tests/qemu/duzenle_kahin.py` | 169 | 13 | — | 0 / 3 | tarama |
+| `tests/qemu/duzenle_kahin.py` | 169 | 13 | — | 0 / 3 | piksel |
 | `tests/qemu/e1000_kahin.py` | 142 | 6 | — | 0 / 16 | tarama |
 | `tests/qemu/ek89.py` | 91 | 2 | — | 0 / 10 | tarama |
 | `tests/qemu/erken_gop.py` | 56 | 3 | — | 0 / 5 | tarama |
@@ -934,7 +964,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/fat_yazici.py` | 123 | 11 | — | 0 / 5 | tarama |
 | `tests/qemu/girdi15_kahin.py` | 119 | 7 | — | 0 / 2 | tarama |
 | `tests/qemu/gop_konsol_kahin.py` | 146 | 10 | — | 0 / 10 | tarama |
-| `tests/qemu/guc_kahin.py` | 66 | 1 | — | 0 / 9 | tarama |
+| `tests/qemu/guc_kahin.py` | 66 | 1 | — | 0 / 9 | çıkış |
 | `tests/qemu/hizlandirici.py` | 102 | 5 | — | 0 / 0 | tarama |
 | `tests/qemu/hizlandirici_test.py` | 76 | 10 | — | 0 / 0 | tarama |
 | `tests/qemu/ir_calisma.py` | 135 | 2 | — | 0 / 2 | tarama |
@@ -988,7 +1018,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/rpi_seri.py` | 59 | 2 | — | 0 / 13 | tarama |
 | `tests/qemu/rtc_fat_damga.py` | 41 | 1 | — | 0 / 6 | tarama |
 | `tests/qemu/saglamlik_kahin.py` | 60 | 2 | — | 0 / 4 | tarama |
-| `tests/qemu/seri_akis.py` | 29 | 3 | — | 1 / 0 | tarama |
+| `tests/qemu/seri_akis.py` | 29 | 3 | — | 1 / 0 | bekleme |
 | `tests/qemu/seri_belirteci.py` | 35 | 1 | — | 0 / 0 | tarama |
 | `tests/qemu/smp_kahin.py` | 656 | 30 | [83 · 2026-12-23](codex83_bulgular.md#L11) | 0 / 106 | tarama |
 | `tests/qemu/smp_paralel_kahin.py` | 85 | 4 | — | 0 / 3 | tarama |
