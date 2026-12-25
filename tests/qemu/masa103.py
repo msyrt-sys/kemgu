@@ -64,6 +64,8 @@ def pencere(c, tur):
 def kos(w, imaj, elf, secim):
     veri = {'bin': {'masaustu.elf': elf.read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}}
+    if secim == 'izle':
+        veri['bin']['yuk.elf'] = (w/'yuk.elf').read_bytes()
     if secim in ('klavye', 'dosya'):
         veri['is'] = {'asli.bin': KAYNAK, 'dolu.bin': b'dokunma', 'not.txt': ('eski eski '+TR).encode()}
         veri['foto'] = {'a.png': PNG[1], 'b.jpeg': jpeg()[0], 'c.png': BOZUK[1]}
@@ -87,6 +89,24 @@ def kos(w, imaj, elf, secim):
             dosyalar(c, kurulu=False)
             duzenle(c)
             resim(c)
+        elif secim == 'izle':
+            menu(c, 'Görev yöneticisi', 6)
+            c.vurus('tab', 'alt')
+            hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+            c.input('calistir /ev/bin/yuk.elf')
+            hucre(c, 72, 108, 'Gorev yuku hazir', satirlar=5, sure=4)
+            c.vurus('tab', 'alt')
+            hucre(c, 240, 164, '/ev/bin/yuk.elf', sure=4)
+            c.tikla(120, 169)
+            hucre(c, 128, 164, '>', sure=4)
+            c.vurus('delete')
+            hucre(c, 88, 276, 'PID 2 sonlandırılsın mı? Enter/Esc', sure=4)
+            c.vurus('ret')
+            hucre(c, 88, 276, 'Sonlandırma istendi', sure=4)
+            hucre(c, 240, 164, '       ', sure=4)
+            c.vurus('f4', 'alt')
+            hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
+            assert sayac(q, w, adres+8) == 0
         elif secim == 'pencere':
             pencere(c, 100)
         else:
@@ -117,4 +137,6 @@ if __name__ == '__main__':
         for ad in sys.argv[2:] or ['acilis']:
             w = kok/ad
             w.mkdir()
+            if ad == 'izle':
+                derle(sys.argv[1], Path('test/kullanici/dalga43_gorev_yuku.kem'), w/'yuk.elf', arm=True)
             kos(w, Path('build/kem_os.img').resolve(), elf, ad)

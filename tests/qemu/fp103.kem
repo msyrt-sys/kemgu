@@ -1,0 +1,42 @@
+// Sayaç farkı en az üç donanım tikini kapsamadan başarı dönme.
+// İki PID aynı anda v0 ve v31'de ayrı değerler taşır.
+çıplak işlev fp_nobet(pid: tam64) -> tam64 {
+    değişken hata_no: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#".arch_extension simd
+dup v0.2d, $1
+mvn x9, $1
+dup v31.2d, x9
+mov x10, #0x400000
+msr fpcr, x10
+mov x10, #1
+msr fpsr, x10
+movz x10, #2048, lsl #16
+1: subs x10, x10, #1
+b.ne 1b
+umov x10, v31.d[1]
+eor x10, x10, x9
+umov x9, v0.d[0]
+eor x9, x9, $1
+orr $0, x9, x10
+mrs x9, fpcr
+eor x9, x9, #0x400000
+orr $0, $0, x9
+mrs x9, fpsr
+eor x9, x9, #1
+orr $0, $0, x9
+msr fpcr, xzr
+msr fpsr, xzr"#
+            çıktı("=&r",&hata_no) girdi("r",pid)
+            bozulan("~{x9}") bozulan("~{x10}") bozulan("~{v0}") bozulan("~{v31}") bozulan("~{cc}") bozulan("~{memory}") }
+    }
+    ver hata_no;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken bas: tam64=sis_tik();
+    değişken pid: tam64=sis_pid();
+    iken sis_tik()-bas<12 {
+        eğer fp_nobet(pid)!=0 { ver 1; }
+    }
+    ver 0;
+}

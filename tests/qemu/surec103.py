@@ -11,13 +11,13 @@ from surec_elf import derle
 
 MASKE = 0x0000fffffffff000
 CERCEVE = 3584
-KAYNAKLAR = ('echo', 'wc', 'kedi', 'boruden', 'hesap', 'merhaba', 'buyukelf', 'surecden', 'sinyal', 'abi103')
+KAYNAKLAR = ('echo', 'wc', 'kedi', 'boruden', 'hesap', 'merhaba', 'buyukelf', 'surecden', 'sinyal', 'abi103', 'fp103')
 
 
 def derle_elf(w, derleyici):
     dosya = {}
     for ad in KAYNAKLAR:
-        p = Path('tests/qemu' if ad == 'abi103' else 'test/kullanici')/(ad+'.kem')
+        p = Path('tests/qemu' if ad in ('abi103', 'fp103') else 'test/kullanici')/(ad+'.kem')
         elf = w/(ad+'.elf')
         derle(derleyici, p, elf, arm=True)
         dosya[elf.name] = elf.read_bytes()
@@ -97,6 +97,14 @@ def kos(w, imaj, dosya):
         c.komut('oldur -SONLANDIR 3', b'')
         cikti = c.komut('bekle %3')
         assert cikti.startswith(b'SINYAL HAZIR\nSINYAL 15\nSINYAL DONDU\n'), ('sinyal', cikti)
+        iade()
+        for i in (4, 5):
+            c.komut('baslat fp103 &', f'pid={i}\n'.encode())
+        tablo = oku('ael_isler')
+        bekle('FP/SIMD iki işin dönüşü', lambda: bellek(q, w, tablo, 64),
+              lambda b: not any(b), sure=10, surec=c.surec)
+        for i in (4, 5):
+            assert b'cikis=0]' in c.komut(f'bekle %{i}'), ('FP/SIMD', i)
         iade()
         calistir('abi103')
         calistir('surecden yigin-sinir')

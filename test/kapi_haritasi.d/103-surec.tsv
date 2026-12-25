@@ -1,0 +1,8 @@
+tests/qemu/fp103.kem	calistir_arm_surec103
+tests/qemu/abi103.kem	calistir_arm_surec103
+tests/qemu/surec103.py	calistir_arm_surec103
+tests/qemu/masa103.py	calistir_arm_masa103
+tests/qemu/program103.py	calistir_arm_surec103 calistir_kabuk102
+tests/qemu/sabotaj103.py	calistir_arm_surec103 calistir_arm_masa103
+tests/drivers/mk/103-surec.mk	calistir_arm_surec103 calistir_arm_masa103 calistir_kapi_kayit calistir_kapi_butcesi
+docs/drivers/codex103_*	calistir_belge_kapisi
