@@ -34,6 +34,9 @@ def kos(w, n, tur):
         izin, kilit, sem = struct.unpack('<3Q',bellek(q,w,k+64,24))
         assert bilet == sunulan == sum(r[38] for r in kayit) >= n*tur
         assert izin == 1 and kilit == sem == n*tur
+        derinlik = struct.unpack(f'<{n}Q', bellek(q,w,k+96,8*n))
+        assert all(128 <= d < 16384 for d in derinlik), derinlik
+        print('BSP/AP yığın (bayt)', derinlik, flush=True)
         assert all(r[35:38] == (4,tur,tur) and r[38]>=tur for r in kayit)
         sonuc, = re.findall(rb'D101 SON ([0-9a-fA-F]+)\r?\n',veri)
         assert int(sonuc,16)==sem

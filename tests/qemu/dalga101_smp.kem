@@ -3,6 +3,17 @@
 // Sayaç koruması için gerçek çekirdek bilet kilidi, tek izinli semafor
 // ve bütün katılımcıların neslini bekleyen yeniden kullanılabilir bariyer.
 çıplak işlev d101_isci(p: tam64,k: tam64) {
+    // Yalnız deneyde kendi yığınımızın boş bölümünü boya. Etkin
+    // çerçeve ve x86 kırmızı bölgesinden uzak dur. Turlarda önceki kesme maskesini koru.
+    değişken no: tam64=(p-d101_alan())/512;
+    değişken ust: tam64=d101_ust(no);
+    değişken alt: tam64=ust-d101_boy(no);
+    değişken f: tam64=kg_kesme_sakla();
+    değişken sinir: tam64=d101_sp()-128;
+    eğer sinir<=alt veya sinir>=ust { kem_panik("PANIK: isci yigin siniri"); }
+    değişken a: tam64=alt;
+    iken a<sinir { kg_yaz64(a,alt); a=a+8; }
+    kg_kesme_geri(f);
     değişken i: tam64=0;
     iken i<D101_TUR {
         değişken aldi: tam64=0;
@@ -32,5 +43,12 @@
         }
         d101_yayin(p+288,i);
     }
+    f=kg_kesme_sakla();
+    a=alt;
+    iken a<sinir ve kg_oku64(a)==alt { a=a+8; }
+    eğer a==alt { kem_panik("PANIK: isci yigini tasti"); }
+    // Ayrı sayaçlar kilit alanının son 32 baytında. En çok dört işçi.
+    kg_yaz64(k+96+no*8,ust-a);
+    kg_kesme_geri(f);
     d101_yayin(p+280,4);
 }

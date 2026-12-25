@@ -4,6 +4,7 @@ import re
 
 import gorev_bellek_kahin as gb
 from dalga101_fp import kos as fp, tek
+from dalga101_gecikme import gecikme
 
 
 def deney(ad, dosya, duzenle, *, sure=90, tik=60000):
@@ -53,7 +54,28 @@ def kanal(ad, u, t, *, yerlesik=False, sabotaj=False):
     güvensiz { k=kg_kanal_ac(257); eğer k==0 { ver 0; } }""",
                     'değişken k: kanal<tam64> = kanal_oluştur(257);')
             s = tek(s, 'güvensiz { kg_kanal_kapat(k); free(k olarak *tam8); }', '')
-        if sabotaj == 'maske':
+        # İki alıcıda da tek FIFO sırasını denetle. Başarıyla alınan değeri
+        # kesme maskesi geri verilmeden önce gözle. Yalnız deney imajında.
+        if not yerlesik and sabotaj in (False, 'sira'):
+            okuma = 'kg_yaz64(hedef, kdl_kanal_al((k + 8) olarak *tam8));'
+            s = tek(s, okuma, okuma+"""
+        eğer kg_oku64(k + 24) > 2 {
+            değişken v: tam64=kg_oku64(hedef);
+            eğer v<D101_N/D101_U {
+                eğer v!=d101_beklenen { kem_panik("PANIK: kanal sirasi"); }
+                d101_beklenen=d101_beklenen+1;
+            } değilse {
+                eğer v!=d101_ikinci+D101_N/D101_U { kem_panik("PANIK: kanal sirasi"); }
+                d101_ikinci=d101_ikinci+1;
+            }
+        }""")
+            s = ('küresel değişken d101_beklenen: tam64=0;\n'
+                 'küresel değişken d101_ikinci: tam64=0;\n'+s)
+        if sabotaj == 'sira':
+            s = tek(s, 'kdl_kanal_gonder((k + 8) olarak *tam8, v);',
+                    """eğer kg_oku64(k + 24) > 2 { v = v + 1 - 2*(v%2); }
+        kdl_kanal_gonder((k + 8) olarak *tam8, v);""")
+        elif sabotaj == 'maske':
             for imza in ('kg_kanal_yaz(', 'kg_kanal_oku('):
                 i = s.index('çıplak işlev '+imza)
                 j = s.index('\n}', i)
@@ -66,6 +88,9 @@ def kanal(ad, u, t, *, yerlesik=False, sabotaj=False):
         kdl_kanal_gonder((k + 8) olarak *tam8, v);''')
         return f'sabit D101_U: tam64={u};\nsabit D101_T: tam64={t};\n'+s
     metin, tani = deney(ad, 'kanal', ayarla, tik=12000)
+    if sabotaj == 'sira':
+        assert 'PANIK: kanal sirasi' in metin and 'çekirdek durdu' in tani
+        return
     if sabotaj == 'maske':
         assert metin.startswith(f'URETEN {u} ALAN {t}\n')
         assert tani.startswith('12000 kesmede bitmedi') or re.search(r'kayip=[1-9]', metin)
@@ -105,6 +130,19 @@ def omur(ad, n=100000, sabotaj=False):
     def ayarla(s):
         s = tek(s, '    değişken once: tam64=0;\n    değişken sonra: tam64=0;',
                 kapasite()+'\n    değişken once: tam64=0;\n    değişken sonra: tam64=0;')
+        # Sayısal sonuç döndüren bu görevde bölge, ilk blok, yığın ve kayıt
+        # aynı birleştirmede serbest listeye dönmelidir. Adresleri önce al.
+        s = tek(s, '    değişken r: tam64 = kg_oku64(kayit + 32);', """
+    değişken r: tam64 = kg_oku64(kayit + 32);
+    değişken bol: tam64=kg_oku64(kayit+16);
+    değişken ilk: tam64=kg_oku64(bol);
+    değişken yb: tam64=kg_oku64(kayit+48);""")
+        s = tek(s, '    free(g);\n    ver r;', """
+    free(g);
+    eğer gb_serbest_mi(bol-16)+gb_serbest_mi(ilk-16)+gb_serbest_mi(yb-16)+gb_serbest_mi(kayit-16)!=4 {
+        kem_panik("PANIK: gorev kaynaklari");
+    }
+    ver r;""")
         if sabotaj:
             s = tek(s, 'iken id < kem_psayi ve kg_psp_oku(id) != 0', 'iken id < kem_psayi')
         return f'sabit D101_TUR: tam64={n};\n'+s
@@ -118,6 +156,7 @@ def omur(ad, n=100000, sabotaj=False):
 
 def kisa(ad):
     fp(ad)
+    gecikme(ad)
     yigin(ad)
     kanal(ad, 1, 1, yerlesik=True)
     for u in (1, 2):

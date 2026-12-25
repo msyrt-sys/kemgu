@@ -39,3 +39,17 @@ işlev main() -> tam32 {
     gb_yaz("GB SON"); gb_bayt(10);
     ver 0;
 }
+
+çıplak işlev d101_ust(no: tam64) -> tam64 {
+    eğer no!=0 { ver kg_oku64(kas_kayitlar+no*KAS_KAYIT+16); }
+    değişken a: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"adrp $0, __stack_top
+add $0, $0, :lo12:__stack_top"# çıktı("=r",&a) } }
+    ver a;
+}
+çıplak işlev d101_boy(no: tam64) -> tam64 { ver KAS_YIGIN; }
+çıplak işlev d101_sp() -> tam64 {
+    değişken a: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"mov $0, sp"# çıktı("=r",&a) bozulan("~{memory}") } }
+    ver a;
+}

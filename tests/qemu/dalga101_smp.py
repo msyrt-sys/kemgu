@@ -40,6 +40,9 @@ def kos(n, imaj, hiz, tur):
             bilet, sunulan, *_, izin, kilit, sem = struct.unpack('<11Q', bellek(q,w,k,88))
             assert bilet == sunulan == sum(r[38] for r in kayit) >= n*tur
             assert izin == 1 and kilit == sem == n*tur
+            derinlik = struct.unpack(f'<{n}Q', bellek(q,w,k+96,8*n))
+            assert all(128 <= d < 16384 for d in derinlik), derinlik
+            print('BSP/AP yığın (bayt)', derinlik, flush=True)
             assert all(r[35:38] == (4,tur,tur) and r[34] == k and r[38] >= tur for r in kayit)
             sonuc = f'KILIT {n*tur} SEMAFOR {n*tur} BARIYER {tur}\nGB SON\n'
             assert seri.read_bytes().replace(b'\r', b'').endswith(sonuc.encode())

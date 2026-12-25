@@ -137,7 +137,21 @@ SP farkı işleyicinin çağırdığı bütün işlevlerin en derin noktasını 
 Dil görevlerinde kesme aynı yığını kullanır. Desen taraması ilk çerçeveyi
 ve kesmeyi kapsar. Alt sözcük nöbetçisi kontrol noktalarında bozulmayı
 saptar. Üzerinden atlanan yazıları ya da donanımın çerçeve kuramamasını
-önleyemez. AP, istisna IST ve EL0 yığınlarının tümüne boyama uygulanmadı.
+önleyemez. Ana yığın için deney imajındaki giriş kodu, ilk çağrıdan önce 16 KiB
+alanın tamamını boyar. IRQ içindeki SVC ile bu alanın ARM64'te 1744,
+x86'da 1472 baytına kadar yazıldı. SVC önündeki SP farkı 1568 ve
+1328 bayt. ARM64 ölçümünde D8–D15'i çağırana geri vermek için ek
+64 bayt ayrıldı. Bu deney ikinci bir donanım IRQ'sunun iç içe gelmesini
+sınamaz.
+
+SMP işçisi girişinde ana ve ek işlemciler kendi yığınlarının boş kısmını
+kesme maskeliyken boyar. Etkin SP'nin 128 bayt altına dokunulmaz. Bu pay
+ölçüme dahildir. Çıkışta desen tamamen silinmişse konuk panik verir.
+QMP, CPU başına yazılmış sonucu okur. ARM64 KVM'de 2 ve 4 CPU'da ana
+işçi 1072, her AP 1056 bayt. x86 UEFI TCG'de 1304 ve 504 bayt.
+Bunlar bu iş yükünde gözlenen değerlerdir. Ayrı panik IST ve EL0
+yığınlarının en derin kullanımı ölçülmedi. x86 panik yolundaki mevcut
+`kis_ist_denetle` alt sınır kontrolü korunuyor.
 
 ## C · Kanallar ve görevler
 
@@ -180,8 +194,8 @@ Görev kapsamı heap kaynağını ve derleyiciyi hariç tutuyor. Çekirdekteki
 otomatik bağlanmaz. Doluluk ve boşlukta yeniden deneme dışarıda yapılır.
 Kapanış sonrası yeni gönderim reddedilir, kalan öğeler alınabilir. Dil
 belgesinde ayrı bir kapatma işlemi yok. Her üreticinin iletileri her
-tüketicide artan sırada olmalı. İki tüketicide birleşik gözlem sırası
-ölçülmüyor. Her kimlik iki kayıt alanının toplamında tam bir kez aranır.
+tüketicide artan sırada olmalı. İki tüketicinin birleşik alım sırası da geçici
+imajda maske kalkmadan önce üretici başına beklenen değerle karşılaştırılır. Her kimlik iki kayıt alanının toplamında tam bir kez aranır.
 
 ### Görev yuvası ve SMP
 
@@ -189,13 +203,13 @@ tüketicide artan sırada olmalı. İki tüketicide birleşik gözlem sırası
 yeni görev kurulamadı (`YENIDEN HATA`). Şimdi yalnız birleştirme PSP'yi
 sıfırlar, bitmiş ama birleştirilmemiş görev yuvasını korur. Son birleştirme
 sonrası tablo ana göreve döner. -7 olağan hata dönüşü olarak doğrulanır.
-Panikten kurtarma ve birleştirmeden görev terk etme sınanmadı. Bölge ve
-yığın için toplu ölçüm canlı ayırıcı bloklarıdır. Tek tek bölge nesneleri
-sayılmadı.
+Panikten kurtarma ve birleştirmeden görev terk etme sınanmadı. Toplam canlı blok sayısına ek olarak her
+sayısal birleştirmede bölge, ilk blok, yığın ve görev kaydının dört
+adresinin de serbest listeye döndüğü doğrulanır.
 
 ARM64'te bilet kilidi altında tek izinli semafor ve her işçinin yayımladığı
 nesli bekleyen bariyer sınandı. Bilet sayıları QMP ile işçi kayıtlarının
-toplamına, topoloji DTB ile QMP'ye karşı denetlenir. On saniye ilerleme
+toplamına, topoloji DTB ile QMP'ye karşı denetlenir. ARM64 üzerinde on saniye ilerleme
 yoksa işçi numarası, beklediği kaynak ve tur raporlanır. Bu semafor ve
 bariyer test konuğuna aittir. Aynı işçi gövdesi x86 UEFI konuğunda da kullanıldı. Orada
 işlemci listesi MADT, seri günlük ve QMP ile karşılaştırılır. İki mimaride
@@ -234,3 +248,24 @@ UART akışı işareti ortak bekle ile arar. Menü ve kabuk vuruşları tus.py
 üzerinden gider. Zaman aşımında PS/2 indisleri veya HID rapor artışı da
 görünür. Ağ gecikme girdileri, saatli ölçümler, sayaç yoklamaları ve
 Dalga 100 masaüstü yolları korundu.
+
+
+## E · Kapılar ve ek havuz
+
+`calistir_bm_arm_es101` ve `calistir_bm_x86_es101` kısa kapılardır.
+`python3 -B tests/qemu/dalga101_sabotaj.py` ortak olumsuz deneyleri
+koşar. Bütün bozmalar geçici imajda veya sahte sokette kalır.
+`es101_8s` aynı matrisleri sekiz saat yineler. Uzun hedef
+`test_dayaniklilik` altında kayıtlıdır. Paralel koşumda çalıştırılmadı.
+
+1 kHz kesmenin ilk ısınma örneğinden sonra 512 süre alındı. ARM64'te
+CNTV_CVAL ile sanal sayaç farkı, x86'da kip 2 PIT sayacının yeniden
+yüklemeden sonraki evresi kullanıldı. Örnek, donanım girişinin ardından
+genel ve FP kayıtları saklanınca alınır. PIT tek dönemden uzun gecikmeyi
+ayırt edemez. `-icount shift=5` ile ölçülen sanal süredir. Gerçek donanım
+ve konak yükü için üst sınır vermez.
+
+|Mimari|p50 (ns)|p99 (ns)|En çok (ns)|
+|---|---:|---:|---:|
+|ARM64|1824|1824|1824|
+|x86_64|1676|1676|1676|

@@ -39,5 +39,6 @@ if __name__ == '__main__':
         fp(ad, True)
         yigin(ad, True)
         omur(ad, 100, True)
+        kanal(ad, 2, 2, sabotaj='sira')
         kanal(ad, 2, 2, sabotaj=True)
         kanal(ad, 2, 2, sabotaj='maske')

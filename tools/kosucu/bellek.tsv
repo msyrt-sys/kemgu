@@ -183,5 +183,7 @@ calistir_arm_kabul89	1024	2
 calistir_x86_akicilik89	1024	2
 calistir_x86_ek89	1024	2
 calistir_x86_kabul89	1024	2
+calistir_bm_arm_es101	256	1
 calistir_bm_arm_gorev_bellek	512	2
+calistir_bm_x86_es101	256	1
 calistir_bm_x86_gorev_bellek	512	2

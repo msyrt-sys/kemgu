@@ -26,3 +26,13 @@
     kis_metin("D101 SON "); kis_onaltilik(kg_oku64(k+80) olarak dtam64); kis_satir();
     iken doğru { güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"hlt"# bozulan("~{memory}") } } }
 }
+
+çıplak işlev d101_ust(no: tam64) -> tam64 {
+    eğer no==0 { ver smp_bsp_yigin_ustu(); }
+    ver kem_mmio_oku64(smp_ap_kayitlari+no*64+16);
+}
+çıplak işlev d101_boy(no: tam64) -> tam64 {
+    eğer no==0 { ver 524288; }
+    ver 16384;
+}
+çıplak işlev d101_sp() -> tam64 { ver smp_rsp(); }

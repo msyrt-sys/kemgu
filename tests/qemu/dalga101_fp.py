@@ -24,6 +24,10 @@ def baslangic(w, ad, sabotaj):
         girdi = '\n'.join(f'ldr q{i}, [x9, #{16*i}]' for i in range(32))
         cikti = '\n'.join(f'str q{i}, [x9, #{16*i}]' for i in range(32))
         hesap = f"""
+stp d8, d9, [sp, #-64]!
+stp d10, d11, [sp, #16]
+stp d12, d13, [sp, #32]
+stp d14, d15, [sp, #48]
 {girdi}
 mov x10, #0x400000
 msr fpcr, x10
@@ -47,8 +51,20 @@ mrs x10, fpcr
 str x10, [x9, #520]
 msr fpcr, xzr
 msr fpsr, xzr
+ldp d14, d15, [sp, #48]
+ldp d12, d13, [sp, #32]
+ldp d10, d11, [sp, #16]
+ldp d8, d9, [sp], #64
 ret
 """
+        s = tek(s, '    mov     sp, x0\n\n    /* 1b.', """    mov     sp, x0
+    sub x1, x0, #16384
+    mov x2, x1
+0:  str x1, [x2], #8
+    cmp x2, x0
+    b.lo 0b
+
+    /* 1b.""")
         hata = 'ldp q0, q1, [sp, #0]'
         hedef = 'aarch64-unknown-none'
     else:
@@ -83,10 +99,16 @@ ret
 d101_bos: .long 0x1f80
 d101_dolu: .long 0x3f81
 """
+        s = tek(s, '    call    kdl_idt_kur', '''    leaq -16384(%rsp), %rax
+    movq %rax, %rdi
+    movl $2048, %ecx
+    cld
+    rep stosq
+    call    kdl_idt_kur''')
         hata = 'fxrstor64 (%rsp)'
         hedef = 'x86_64-unknown-none'
     if sabotaj:
-        # Yalnız zaman kesmesinin dönüşünü boz. Derleme hatası kanıt sayılmaz.
+        # Ortak FP geri yüklemesini boz. Derleme hatası kanıt sayılmaz.
         i = s.index('.macro FP_GERI')
         j = s.index(hata, i)
         s = s[:j] + 'nop' + s[j+len(hata):]
@@ -107,6 +129,7 @@ bl d101_fp"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x30}")''
 ldr x9, [x9, :lo12:d101_dip]
 mov $0, sp
 sub $0, $0, x9"# çıktı("=r",&n) bozulan("~{x9}")'''
+        tepe = 'mimari: arm64 şablon: r#"adrp $0, __stack_top\nadd $0, $0, :lo12:__stack_top"#'
         boy = 528
     else:
         # python3 -c 'print(divmod(round(1193182/1000),256))'
@@ -117,6 +140,7 @@ sub $0, $0, x9"# çıktı("=r",&n) bozulan("~{x9}")'''
 call d101_fp"# girdi("r",p) bozulan("~{r10}") bozulan("~{r11}")'''
         dip = '''mimari: x86_64 şablon: r#"movq %rsp, $0
 subq d101_dip(%rip), $0"# çıktı("=r",&n)'''
+        tepe = 'mimari: x86_64 şablon: r#"leaq __stack_top(%rip), $0"#'
         boy = 264
     return f'''
 çıplak işlev d101_hesap(p: tam64) {{
@@ -131,6 +155,8 @@ işlev main() -> tam32 {{
     değişken h: tam64=0;
     değişken t: tam64=0;
     değişken d: tam64=0;
+    değişken ust: tam64=0;
+    değişken iz: tam64=0;
     güvensiz {{
         değişken a: tam64=malloc(1056) olarak tam64;
         değişken b: tam64=a+528;
@@ -155,8 +181,13 @@ işlev main() -> tam32 {{
             i=i+8;
         }}
         free(a olarak *tam8);
+        satıriçi_asm {{ {tepe} çıktı("=r",&ust) bozulan("~{{memory}}") }}
+        iz=ust-16384;
+        iken iz<ust ve kg_oku64(iz)==ust-16384 {{ iz=iz+8; }}
+        eğer iz==ust-16384 {{ kem_panik("PANIK: ana yigin tasti"); }}
+        iz=ust-iz;
     }}
-    gb_alan("FP fark=",h); gb_alan(" tik=",t); gb_alan(" ic=",d); gb_bayt(10);
+    gb_alan("FP fark=",h); gb_alan(" tik=",t); gb_alan(" ic=",d); gb_alan(" iz=",iz); gb_bayt(10);
     gb_yaz("GB SON"); gb_bayt(10);
     ver 0;
 }}
@@ -173,8 +204,8 @@ def kos(ad, sabotaj=False):
         imaj = gb.derle(w, ad, konuk=dosya, baslangic=nesne)
         metin, tani, sure = gb.calistir(w, ad, imaj, shift=1, sure=30)
         print(ad, metin.strip(), tani, round(sure, 2), flush=True)
-        m = gb.re.fullmatch(r'FP fark=(\d+) tik=(\d+) ic=(\d+)\nGB SON\n',metin)
-        if tani or not m or not 5 <= int(m[2]) <= 100 or not 1000 <= int(m[3]) < 8192:
+        m = gb.re.fullmatch(r'FP fark=(\d+) tik=(\d+) ic=(\d+) iz=(\d+)\nGB SON\n',metin)
+        if tani or not m or not 5 <= int(m[2]) <= 100 or not 1000 <= int(m[3]) <= int(m[4]) < 16384:
             raise AssertionError('FP ölçümü geçersiz')
         if bool(int(m[1])) != sabotaj:
             raise AssertionError('FP dönüşü')
