@@ -267,6 +267,67 @@ def izleyici(w):
         c.shutdown()
 
 
+def pencere(c):
+    def odak(no, x=None, y=None):
+        if x is None:
+            x, y = 64+16*(no-1), 64+8*(no-1)
+        hucre(c, x+8, y+4, f'Terminal {no}', arka=ODAK)
+
+    def kenar(x, y, g, h):
+        renk = bytes.fromhex('72839a')
+        for i, j in ((x, y+20), (x+g-1, y+20), (x+g-8, y+h-1)):
+            piksel_alani(c, i, j, 1, 1, lambda *_: renk, f'Kenar {i},{j}')
+
+    # Fareyle başlat, odağı değiştir, taşı, kenara döşe ve kapat.
+    tikla(c, 40, 787)
+    hucre(c, 8, 576, ' Terminal', arka=ODAK)
+    tikla(c, 45, 582)
+    odak(2)
+    tikla(c, 68, 114)
+    odak(1)
+    tikla(c, 346, 124)
+    odak(2)
+    surukle(c, 116, 82, 216, 182)
+    odak(2, 180, 172)
+    surukle(c, 216, 182, 1279, 330)
+    odak(2, 640, 0)
+    kenar(640, 0, 640, 776)
+    tikla(c, 1268, 12)
+    odak(1)
+    # Klavye kısayolları ve asgari boyuta sürükleme.
+    menu(c, 'Terminal 2', 0)
+    c.vurus('tab', 'alt')
+    odak(1)
+    c.vurus('tab', 'alt')
+    odak(2)
+    c.vurus('right', 'alt')
+    odak(2, 88, 72)
+    surukle(c, 359, 231, 80, 65)
+    kenar(88, 72, 64, 48)
+    c.vurus('left', 'meta_l')
+    odak(2, 0, 0)
+    kenar(0, 0, 640, 776)
+    c.vurus('f4', 'alt')
+    odak(1)
+    for i in range(2, 11):
+        c.vurus('f1', 'alt')
+        c.vurus('ret')
+        odak(i)
+    for i in range(9, 0, -1):
+        c.vurus('f4', 'alt')
+        odak(i)
+    print('İki giriş yolu, 64×48, kenarlar, on pencere OK', flush=True)
+    ilk = c.bos_cerceve()
+    for i in range(100):
+        menu(c, 'Terminal 2', 0)
+        c.vurus('f4', 'alt')
+        odak(1)
+        if (i+1) % 10 == 0:
+            son = c.bos_cerceve()
+            print('Pencere turu', i+1, ilk, son, flush=True)
+            assert son == ilk, (i+1, ilk, son)
+
+
 def hazirla(w, derleyici):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     shutil.copyfile('tests/drivers/ekran/dalga36_terminal_konuk.kem.in', w/'tarih.kem')
@@ -302,7 +363,9 @@ def kos(w, secim):
               gop_coz=(1280, 800)) as (q, p, ser):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
-        if secim == 'terminal':
+        if secim == 'pencere':
+            pencere(c)
+        elif secim == 'terminal':
             terminal(c)
         elif secim == 'dosya':
             dosyalar(c)
@@ -334,7 +397,7 @@ def main():
         kok = Path(tmp).resolve()
         hazirla(kok, a.derleyici)
         for islem in a.isler:
-            if islem not in ('terminal', 'dosya', 'ayar', 'izle'):
+            if islem not in ('terminal', 'dosya', 'ayar', 'izle', 'pencere'):
                 p.error(islem)
             w = katman(kok, islem)
             kos(w, islem)

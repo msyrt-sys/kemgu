@@ -8,4 +8,9 @@ test_tumu: calistir_x86_masa100
 kapi_sinifi_x86-qemu: calistir_x86_masa100
 calistir_x86_masa100: $(X86_KAHIN_ON)
 	@$(D100_MASA)
+
+.PHONY: calistir_x86_pencere100
+test_surucu_genis: calistir_x86_pencere100
+calistir_x86_pencere100: $(X86_KAHIN_ON)
+	@$(D100_MASA) pencere
 endif
