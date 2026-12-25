@@ -60,7 +60,6 @@ nokta	girdi	kip	sınıf	asıl	tekil
 1722787103	bozma/3327	--checkdump	gizli	T013:8:51,T013:8:69	T001:8:5
 1759238052	deneme/1759238052/1	--checkdump	gizli	L005:1:4	P001:1:4
 1783508349	bozma/11898	--checkdump	aynı	OK	OK
-1790469164	test/moduller/ana_d1067_metot_hata.kem	--checkdump	gizli	T024:3:1,T040:1:1,T011:2:8,T011:3:49,T002:3:56	T040:1:1,T011:2:8,T011:3:49,T002:3:56
 1796627420	bozma/7095	--checkdump	gizli	T022:7:78,T001:7:77	T022:7:78
 1813853562	bozma/15020	--checkdump	gizli	P318b:2:13	T011:2:13
 1814834286	bozma/11705	--checkdump	aynı	T001:6:5,T010:9:40,T001:12:5,T020:15:43,T001:22:13	T001:6:5,T010:9:40,T001:12:5,T020:15:43,T001:22:13

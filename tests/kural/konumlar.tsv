@@ -1012,9 +1012,6 @@ test/moduller/ana_takma_ayri.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_takma_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_yeniden_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/bozuk_mod.kem	insan,sonuç	insan,sonuç
-test/moduller/d1067/bir.kem	insan,sonuç	insan,sonuç
-test/moduller/d1067/iki.kem	insan,sonuç	insan,sonuç
-test/moduller/d1067/uc.kem	insan,sonuç	insan,sonuç
 test/moduller/g48_mod.kem	insan,sonuç	insan,sonuç
 test/moduller/gizli_generic_cagiran.kem	insan,sonuç	insan,sonuç
 test/moduller/govde_ma.kem	insan,sonuç	insan,sonuç

@@ -1,0 +1,2 @@
+kullan say::{art};
+dışa işlev iki() -> tam32 { art(); ver art(); }

@@ -78,6 +78,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/moduller` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/ad2` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/ad2/alt` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
+| `test/moduller/d1067` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/d988` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/f005/sag` | 141 | alan_uyari, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+135) |
 | `test/moduller/f005/sol` | 141 | alan_uyari, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+135) |
