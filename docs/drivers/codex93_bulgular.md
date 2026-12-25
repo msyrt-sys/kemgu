@@ -51,3 +51,26 @@ Kesilirse başlangıç ekranını geri getirip aynı komutu verin. Tamamlanan
 aşama yeniden doğrulanır. Kısmi dosya saklanır, kesintisiz süre için
 yarım aşama baştan alınır. Seri kipte QMP ve canlı kullanıcı sayacı
 yoktur. Bu nedenle tam H4 kanıtı vermez. Fiziksel deneme yapılmadı.
+
+## A · Gerçek kayıtlar
+
+İlk saatten sonraki 420 nokta. Her hücre dakikadaki eğimi ve yaklaşık
+güven aralığını gösterir. Kayıtlar [hizmet](codex93_hizmet.jsonl) ve
+[ilk masaüstü](codex93_masa_ilk.jsonl).
+
+| Kaynak | Hizmet | İlk masaüstü |
+|---|---:|---:|
+| Ham çekirdek, bayt | 0,372 [−143,931, 144,675] | −109,126 [−354,332, 136,080] |
+| Net çekirdek, bayt | 0 [0, 0] | 0 [0, 0] |
+| Kullanıcı, bayt | 0 [0, 0] | 0 [0, 0] |
+| Boş çerçeve | 0 [0, 0] | 0 [0, 0] |
+| FD | 0 [0, 0] | 0 [0, 0] |
+| Soket | 0 [0, 0] | 0 [0, 0] |
+| TCP yuvası | 0 [0, 0] | 0 [0, 0] |
+
+Ham sayaçlar için ÖLÇÜM YETERSİZ, diğerleri için BÜYÜME GÖRÜLMEDİ.
+İki dosyada da genel karar rc 2. Net çekirdek 1.697.184 ve 7.695.504,
+kullanıcı 1.689.232 ve 1.820.608 bayt. Boş çerçeve 106.948 ve 90.547.
+Hizmetin eski Dalga 87 kararı yeşil. İlk masaüstü denetimi sekiz saat
+sonunda kabuğa döndükten sonra echo örneklerinde durdu. Net hesabı
+kullanıcı süreci yokken de HLT anında yapmak bu evreyi eşitledi.

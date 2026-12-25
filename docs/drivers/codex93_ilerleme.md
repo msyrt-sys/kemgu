@@ -25,3 +25,12 @@ göre tam takımlar entegrasyonda. Saatler İstanbul saatidir.
   Seçici 10 dakikalık hizmet ve masaüstü istediği için iki QEMU yuvası
   boşalınca koşulacak. Seçicinin sabit -j10 çağrısı yerel MAKE
   sarmalayıcısında -j1 ile sınırlandı.
+- 04.22 · 65 güncel dosya ve 321 köprü testi, atlama 0. 12.11 · iki
+  koşu da 480/480. Hizmet 28.800,234 sn. İlk masaüstü 11.001 tur,
+  28.801,535 sn. Sonraki kabukta echo 1 → 4 farkı −65.632 bayt
+  olduğundan masa89_8s rc 2. HLT koşulunu kabukta da uygulayınca
+  12.14 kısa provasında her iki net değer 7.728.288 bayt, iade tam.
+  12.14'te yeni bağımsız 480 dakika başladı.
+- Seçicinin ilk denemesinde taban dalı 44 commit ilerlemişti. Tam
+  takım seçildi ve başlamadan reddedildi. Karşılaştırmalar oturum
+  başındaki taban 66ae80ac ile sürüyor.

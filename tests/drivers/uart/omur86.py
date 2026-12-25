@@ -58,7 +58,7 @@ def olc(s, m, elf=None):
     def oku(tablo, etkin):
         # Kullanıcı olay beklerken çekirdek hâlâ komut bölgesini boşaltabilir.
         # Aynı QMP durağında kabuğun da boşta olmasını bekle.
-        if masa and 'HLT=1' not in m.q.call('human-monitor-command', {'command-line': 'info registers'}):
+        if 'HLT=1' not in m.q.call('human-monitor-command', {'command-line': 'info registers'}):
             return None
         _, sayi = fiziksel_cerceve_haritasi(m.oku, m.sayi('uefi_surec_ayirici'))
         assert sayi == bos, (sayi, bos)
