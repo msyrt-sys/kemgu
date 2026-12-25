@@ -54,7 +54,8 @@ def kos(w):
         cekirdek.result()
     yardim = kisa_yardim()
     # İlk imajdaki eksik araçlar ve takma adları, ikinci imajda kurulu olabilir.
-    usb, nvme, sata = imajlar(w, {masa.name: programlar[masa.name]}, dosyalar={"yardim.txt": yardim})
+    yalin = {masa.name: programlar[masa.name]}
+    usb, nvme, sata = imajlar(w, yalin, dosyalar={"yardim.txt": yardim})
     es = EthernetEs()
     with es, boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=(
             "-netdev", es.qemu_netdev(), "-device", "e1000,netdev=n0")) as (q, p, s):
@@ -62,9 +63,9 @@ def kos(w):
 
         def adlar(veri):
             gelen = sorted(veri.decode().split())
-            beklenen = sorted(imaj_konulari({masa.name: programlar[masa.name]}))   # ilk imajda yalnız masaüstü kurulu
+            beklenen = sorted(imaj_konulari(yalin))
             assert 'masaustu' in beklenen and 'echo' in beklenen
-            assert not {'wc', 'head', 'bas'} & set(beklenen)
+            assert not {'wc', 'head', 'bas', 'ara', 'grep', 'son', 'tail', 'sirala', 'sort'} & set(beklenen)
             if gelen != beklenen:
                 raise ValueError(f"Yardım komutları farklı: {gelen}")
 

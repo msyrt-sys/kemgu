@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+import ramfb_eski
 import struct
 import subprocess
 import zlib
@@ -339,7 +340,7 @@ if __name__ == '__main__':
     p.add_argument('--turkce', action='store_true')
     a = p.parse_args()
     w = a.calisma.resolve()
-    kaynak = a.kaynak
+    kaynak = ramfb_eski.yaz(w, a.kaynak)
     if a.profil:
         once = 'sabit ARF_MASA_PROFIL: mantıksal=yanlış;'
         s = kaynak.read_text(encoding='utf-8')

@@ -478,14 +478,63 @@ işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>
 }
 
 // PID sırasından başlayarak boş yuva seç. Başarısız yükleme PID tüketmez.
-çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
-    değişken n: tam64=0;
-    iken n<8 {
-        değişken i: tam64=(son+n)&7;
-        eğer (dolu&(1<<i))==0 { ver i; }
-        n=n+1;
+// Sekiz yuva. Adım sıfırsa tablo kayıt işaretçileri taşır.
+// Bitişik kayıtlarda durum alanı sıfır olan yuva boş kabul edilir.
+çıplak işlev kg_is_kaydi(tablo: tam64,adim: tam64,durum: tam64,i: tam64) -> tam64 {
+    eğer tablo==0 veya i<0 veya i>=8 { ver 0; }
+    eğer adim==0 { ver kg_oku64(tablo+i*8); }
+    değişken r: tam64=tablo+i*adim;
+    eğer kg_oku64(r+durum)==0 { ver 0; }
+    ver r;
+}
+çıplak işlev kg_pid_yuva(tablo: tam64,adim: tam64,durum: tam64,kimlik: tam64,pid: tam64) -> tam64 {
+    eğer pid<=0 { ver -1; }
+    değişken i: tam64=0;
+    iken i<8 {
+        değişken r: tam64=kg_is_kaydi(tablo,adim,durum,i);
+        eğer r!=0 ve kg_oku64(r+kimlik)==pid { ver i; }
+        i=i+1;
     }
     ver -1;
+}
+// Hazır maskesinde başlangıçtan itibaren ilk uygun işi seç.
+// Yakınlık nedeniyle atlanan bitler yalnız çağıranın yerel maskesinden düşer.
+çıplak işlev kg_hazir_sec(maske: tam64,bas: tam64,adet: tam64) -> tam64 {
+    eğer maske==0 veya adet<=0 veya adet>64 veya bas<0 veya bas>=adet { ver -1; }
+    değişken i: tam64=bas;
+    değişken n: tam64=0;
+    iken n<adet {
+        eğer (maske&((1 olarak tam64)<<i))!=0 { ver i; }
+        i=(i+1)%adet; n=n+1;
+    }
+    ver -1;
+}
+// Çağıran kesmeleri kapatıp kuyruk kilidini almıştır. Kayıt, kilit
+// bırakıldığında yayımlanır. ARM'da sıfır sahipsiz, x86'da ilk CPU'dur.
+çıplak işlev kg_is_sahiplen(durum: tam64,son_cpu: tam64,sahip: tam64) {
+    kg_yaz64(son_cpu,sahip);
+    kg_yaz64(durum,2);
+}
+// Seçilen işi sahiplenme ve kuyruktan çıkarma tek kritik bölgedir.
+// İmleci mimari belirler, böylece ağırlıklı dilim de korunur.
+çıplak işlev kg_kuyruktan_al(q: tam64,imlec: tam64,sonraki: tam64,yuva: tam64,durum: tam64,son_cpu: tam64,sahip: tam64) {
+    kg_yaz64(q,kg_oku64(q)&(~((1 olarak tam64)<<yuva)));
+    kg_yaz64(imlec,sonraki);
+    kg_is_sahiplen(durum,son_cpu,sahip);
+}
+çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
+    ver kg_hazir_sec((~dolu)&255,son&7,8);
+}
+// İki mimaride de önce yuvayı ayır. Başarısız yüklemede ve son
+// beklemede aynı biti bırak. Tabloya yalnız hazır olan kayıt yayımlanır.
+çıplak işlev kg_yuva_ayir(son: tam64,maske: tam64) -> tam64 {
+    değişken dolu: tam64=kg_oku64(maske);
+    değişken i: tam64=kg_surec_yuvasi(son,dolu);
+    eğer i>=0 { kg_yaz64(maske,dolu|(1<<i)); }
+    ver i;
+}
+çıplak işlev kg_yuva_birak(maske: tam64,i: tam64) {
+    eğer i>=0 ve i<8 { kg_yaz64(maske,kg_oku64(maske)&(255^(1<<i))); }
 }
 çıplak işlev kg_sonraki_pid(son: tam64) -> tam64 {
     eğer son<0 veya son==9223372036854775807 { ver -1; }

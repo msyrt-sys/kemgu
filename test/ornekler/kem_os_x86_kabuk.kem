@@ -2764,7 +2764,16 @@ işlev ks_argv_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,argv:
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu,
     arka: mantıksal,ara: mantıksal,agirlik: tam64) -> sonuç<mantıksal,metin> {
     değişken ad: metin = dizi_al(argv,0);
-    eğer ara ve metin_bayt(ad,0) != 47 { eşleş ks_program_adi(d,ad) { hata(e) => { ver hata(e); } tamam(yol) => { dizi_yaz(argv,0,yol); } } }
+    eğer ara ve metin_bayt(ad,0) != 47 {
+        eşleş ks_program_adi(d,ad) { hata(e) => { ver hata(e); } tamam(yol) => {
+            // Veri bölümünde bulunan programı yeniden açılabilir ortak adıyla geçir.
+            değişken secilen: metin=yol;
+            eşleş kd_yol(d,yol) { hata(e)=>{} tamam(y)=>{
+                güvensiz { eğer kv_ev_sira>0 ve y.indeks==kv_ev_sira-1 { secilen=ki_yol(d,y); } }
+            } }
+            dizi_yaz(argv,0,secilen);
+        } }
+    }
     değişken b: KsvBaglam = dizi_al(p.baglamlar,0);
     güvensiz { b.disk=*d; b.x=*x; b.h=*h; b.tr=*tr; }
     eşleş ks_baslat(p,&değişken b,argv,0,agirlik) { hata(e) => { ver hata(e); } tamam(y) => {
@@ -4940,39 +4949,11 @@ işlev ag_cozumle(ad: metin) -> sonuç<mantıksal,metin> {
 
 
 // Her soketin denetim alanını dört UDP datagram yuvası izler. Yuva başvurusu son fd ile biter.
-sabit SK_ADET: tam32 = 16;
 sabit SK_ADIM: tam64 = 53248;
-yapı SkKayit {
-    ref: tam64; tur: tam32; durum: tam32; port: tam32; uzak_port: tam32; uzak: tam64; tcp: tam64;
-    dinleyen: tam64; kuyruk: tam32; blok_yok: mantıksal; oku_ms: tam64; nagle: mantıksal; canli: tam64;
-    hata_kodu: tam64; ilk: tam32; dolu: tam32; arp_ms: tam64; yalniz_dongu: mantıksal;
-}
-küresel değişken sk_alan: tam64 = 0;
 küresel değişken sk_gecici: tam32 = 49152;
 işlev sk_kur() -> mantıksal {
     güvensiz {
-        sk_alan=uefi_surec_sifir_ayir(208); ver sk_alan!=0;
-    }
-}
-işlev sk_yeni(tur: tam32) -> tam64 {
-    güvensiz {
-        eğer sk_alan==0 { ver 0; } değişken i: tam32 = 0;
-        iken i<SK_ADET {
-            değişken k: tam64 = sk_alan+SK_ADIM*(i olarak tam64); i=i+1;
-            eğer kxm_o64(k)==0 {
-                değişken p: *SkKayit = k olarak *SkKayit;
-                *p=SkKayit {ref:1,tur:tur,durum:0,port:0,uzak_port:0,uzak:0,tcp:0,dinleyen:0,kuyruk:0,blok_yok:yanlış,oku_ms:10000,nagle:doğru,canli:0,hata_kodu:0,ilk:0,dolu:0,arp_ms:0,yalniz_dongu:yanlış}; ver k;
-            }
-        } ver 0;
-    }
-}
-işlev sk_port_bul(tur: tam32,port: tam32) -> tam64 {
-    güvensiz {
-        eğer sk_alan==0 veya port==0 { ver 0; } değişken i: tam32 = 0;
-        iken i<SK_ADET {
-            değişken k: tam64 = sk_alan+SK_ADIM*(i olarak tam64); i=i+1; değişken p: *SkKayit = k olarak *SkKayit;
-            eğer (*p).ref>0 ve (*p).tur==tur ve (*p).port==port ve (tur!=1 veya (*p).durum==3) { ver k; }
-        } ver 0;
+        sk_alan=uefi_surec_sifir_ayir(SK_ADET*13); ver sk_alan!=0;
     }
 }
 işlev sk_port_sec(tur: tam32) -> tam32 {
@@ -4985,20 +4966,15 @@ işlev sk_port_sec(tur: tam32) -> tam32 {
 }
 işlev sk_gelen_tcp(ip: tam64,es: tam64,port: tam32,ep: tam32,lo: mantıksal) -> tam64 {
     güvensiz {
-        değişken parent: tam64 = sk_port_bul(1,port); eğer parent==0 { ver 0; }
-        değişken l: *SkKayit = parent olarak *SkKayit;
-        eğer (*l).yalniz_dongu ve (değil lo veya ip!=2130706433) { ver 0; }
-        değişken i: tam32 = 0; değişken n: tam32 = 0;
-        iken i<SK_ADET {
-            değişken q: *SkKayit = (sk_alan+SK_ADIM*(i olarak tam64)) olarak *SkKayit; i=i+1;
-            eğer (*q).ref>0 ve (*q).dinleyen==parent { n=n+1; }
-        }
-        eğer n>=(*l).kuyruk { ver 0; } değişken k: tam64 = sk_yeni(1); eğer k==0 { ver 0; }
+        değişken k: tam64=sk_gelen_ayir(ip,es,port,ep,lo);
+        eğer k==0 { ver 0; }
         değişken bag: tam64 = ag_tcp_ac(ip,es,port,ep,4,yanlış);
+        eğer bag==0 ve ag_tcp_yuva_sayisi==AG_TCP_TEMEL ve ag_tcp_genislet() {
+            bag=ag_tcp_ac(ip,es,port,ep,4,yanlış);
+        }
         eğer bag==0 { kxm_y64(k,0); ver 0; }
         değişken p: *SkKayit = k olarak *SkKayit; değişken s: SkKayit = *p;
-        s.tcp=bag; s.port=port; s.uzak=es; s.uzak_port=ep; s.dinleyen=parent; s.durum=1;
-        s.nagle=(*l).nagle; s.canli=(*l).canli; *p=s;
+        s.tcp=bag; *p=s;
         değişken t: *TcpBag = bag olarak *TcpBag; değişken bb: TcpBag = *t; bb.nagle=s.nagle; bb.canli_ms=s.canli; *t=bb;
         kxm_y64(bag+608,k); ver bag;
     }
@@ -6025,7 +6001,7 @@ işlev ag_ip_cik(b: Dizi<dtam8>,n: tam32,hop: tam64,ms: tam64) -> tam32 {
 işlev ag_ping_iste(hedef: tam64,sira: tam64,ms: tam64) -> tam64 {
     güvensiz {
         eğer ag_l3_alan==0 { ver -19; }
-        eğer hedef<=0 veya hedef>4294967295 veya sira<0 veya sira>65535 veya ms<1 veya ms>5000 { ver -22; }
+        eğer değil kv_ping_gecerli(hedef,sira,ms) { ver -22; }
         değişken s: *AgL3 = ag_l3_alan olarak *AgL3;
         değişken tx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+288);
         değişken rx: Dizi<dtam8> = ag_dizi8(ag_l3_alan+256);
@@ -6701,17 +6677,6 @@ işlev kd_donanim_satirlari(d: &değişken KabukDisk,x: &değişken XhciDurum,in
     değişken fare: metin = "FARE yok"; eğer ps2_kesme_etkin() { fare="FARE PS/2"; }
     eğer usb_fare { fare="FARE USB"; } dizi_ekle(satirlar,fare);
     ver tamam(satirlar);
-}
-işlev kd_satir_baytlari(satirlar: Dizi<metin>,azami: tam32,sinir_hatasi: metin) -> sonuç<Dizi<dtam8>,metin> {
-    değişken b: Dizi<dtam8> = [];
-    için s: satirlar {
-        değişken n: tam32 = metin_uzunluk(s) olarak tam32;
-        eğer n+1 > azami-dizi_boyut(b) { ver hata(sinir_hatasi); }
-        değişken i: tam32 = 0;
-        iken i < n { dizi_ekle(b,metin_bayt(s,i) olarak dtam8);i=i+1; }
-        dizi_ekle(b,10 olarak dtam8);
-    }
-    ver tamam(b);
 }
 işlev kd_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb_fare: mantıksal,yol: metin) -> sonuç<mantıksal,metin> {
     eşleş kd_donanim_satirlari(d,x,indeks,usb_fare,yanlış) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
@@ -7959,15 +7924,9 @@ işlev kb_betik_aralik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,pla
             kb_betik_izle(p,a.satir,a.komut);
             eşleş komut(d,p,a.komut,x,xb,indeks,h,tr) { hata(e) => {} tamam(v) => {} }
             eğer p.donuyor { ver tamam(doğru); }
-            eğer p.son_kod!=0 { i=a.hedef; }
         } değilse eğer a.tur==KB_BETIK_ICIN {
             kb_betik_izle(p,a.satir,a.komut);
-            eşleş kb_dongu_adim(&değişken donguler,a,i-1,p.ortam,p.son_kod,p.betik_args) {
-                hata(e) => { ver hata(kb_betik_konum(a.satir,e)); } tamam(sonraki) => { i=sonraki; }
-            }
-        } değilse eğer a.tur==KB_BETIK_DEGILSE veya a.tur==KB_BETIK_SON veya a.tur==KB_BETIK_ISLEV veya a.tur==KB_BETIK_ISLEV_SON {
-            eğer a.hedef>=0 { i=a.hedef; }
-        } değilse {
+        } değilse eğer kb_betik_komut_mu(a) {
             değişken r: sonuç<mantıksal,metin> = tamam(doğru);
             eğer a.burada {
                 kb_betik_izle(p,a.satir,a.komut);
@@ -7977,6 +7936,9 @@ işlev kb_betik_aralik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,pla
             } değilse { r=kb_zincir_yurut(d,p,a.komut,a.satir,dur,x,xb,indeks,h,tr); }
             eğer p.donuyor { ver tamam(doğru); }
             eşleş kb_betik_sonuc(p,a.satir,dur,r) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        }
+        eşleş kb_betik_ilerle(&değişken donguler,a,i-1,p.ortam,p.son_kod,p.betik_args) {
+            hata(e)=>{ver hata(kb_betik_konum(a.satir,e));} tamam(sonraki)=>{ i=sonraki; }
         }
     }
     ver tamam(doğru);
@@ -12370,6 +12332,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         değer(f) => { ver kb_islev_cagir(d,p,f,arg,x,xb,indeks,h,tr); }
         hiç => { }
     }
+    // Tanımın tamamını yalnız çok satırlı betik planlayıcısı okuyabilir.
+    eğer bm_esit(cmd,"islev") { ver hata("islev tanimini betik icinde yazin"); }
     eğer bm_esit(cmd,"ortam") {
         eğer metin_uzunluk(arg)>0 { ver hata("ortam ek değer almaz. Yalnız ortam yazın."); }
         için g: p.ortam { ekran_cift_yaz(metin_birlestir(metin_birlestir(g.ad,"="),g.deger)); }
