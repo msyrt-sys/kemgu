@@ -95,3 +95,17 @@ Tam takım, geniş takım, dayanıklılık ve tam takıma genişleyebilen seçic
 - Kapı kaydı 837 kapı, `calistir_chatgpt_kopru` 97 sn kart ve 321 test,
   `calistir_uretilenler` 5 sn ve sürücü alt Makefile'ı ile `lint`
   derleme dahil 227 sn geçti.
+
+## Teslim öncesi konuklar
+
+- 07.54 · `calistir_kurulum` 574 sn. Temiz Linux klonunda tohum,
+  README'nin 42 ve 21 çıktıları, LSP, ARM64'te 3+7 komut ve PSCI,
+  x86_64'te 78 örnek, 178 yardım yanıtı, iki masaüstü ve S5 geçti.
+  `calistir_bm_x86_tftp_teshis` 197 sn.
+- 07.57 · `calistir_kilavuz` 76,6 sn. 35 girdi, yardım dosyası, 19 hata
+  ve dokuz olumlu komut. `calistir_bm_x86_belge15` 133 sn, sekiz gerçek
+  kullanıcı programı, 178 yardım metni, 30 kılavuz konusu.
+- `donusler.tsv` 87 çağrı için 88 dağıtım dalı içeriyor. Yazma iki
+  dağıtıcıda da var. 19 sayısal dönüş doğrudan veya en çok iki hizmet
+  çağrısından çıkarılıyor. `kapat` dalının dönüşünü yalnız bellekte
+  0'dan 5'e çeviren on ikinci sabotaj reddedildi.

@@ -66,6 +66,14 @@ def kos(dizin):
                            ("hata", "| -3 | ESRCH |", "| -4 | ESRCH |")]:
         reddet(ad, "ABI hata satırı" if ad == "hata" else "ABI cagri satırı",
                abi.denetle, degistir(sis, eski, yeni), dizin)
+    # Yalnız belgeyi karşılaştıran bir kâhin, kaynaktaki bu değişikliği kaçırır.
+    dallar = {}
+    with redirect_stdout(StringIO()):
+        tablo = list(abi.tablo(dallar))
+        abi.donusler(dallar, tablo, dizin)
+    (yol, dal), = dallar[42]
+    dallar[42] = [(yol, degistir(dal, "ver 0;", "ver 5;"))]
+    reddet("çekirdek dönüşü", "kapat: beklenen 0", abi.donusler, dallar, tablo, dizin)
     reddet("sürüm", "Kapısı olmayan", belge_baglari.surum,
            degistir(notlar, "`make calistir_kilavuz`", ""), hedefler)
 

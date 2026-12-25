@@ -49,16 +49,57 @@ def sira():
     return sonuc
 
 
-def eski(no, yol):
+def eski(no, yol, dallar):
     s = re.sub(r"/\*.*?\*/|//[^\n]*", "", oku(yol), flags=re.S)
     m = re.search(rf"\bnum\s*==\s*{no}\s*\)?\s*\{{(.*?)^    \}}", s, re.M | re.S)
     if not m:
         raise ValueError(f"{no}: eski çağrı dalı bulunamadı")
+    dallar[no] = [(yol, m[1])]
     return len(set(re.findall(r"\barg2?\b", m[1])))
 
 
-def tablo():
-    dagitim = surec_abi.dagitici()
+def donusler(dallar, tablo, dizin):
+    # Dağıtıcıdan dönen çağrıları iki adım izle. Birden çok hizmetin
+    # paylaştığı işlevin başka dallarındaki dönüşler de aday olabilir.
+    islev = {}
+    for p in ("runtime/mimari/x86_64/kem_gorev_hw.kem",
+              "runtime/mimari/x86_64/kem_surec_hw.kem",
+              "test/ornekler/kem_os_x86_vfs_ortak.kem",
+              "test/ornekler/kem_os_x86_kabuk.kem"):
+        for m in re.finditer(r"^(?:(?:çıplak|genel) )*işlev (\w+)\([^\n]*?\{([^\n]*?\}$|.*?^\})", oku(p), re.M | re.S):
+            islev[m[1]] = m[2]
+
+    def donus(s, surum=False):
+        govde = re.sub(r"//[^\n]*", "", s)
+        if surum:
+            return set(re.findall(r"\bsonuc\s*=\s*(\d+);", govde))
+        return set(re.findall(r"\b(?:ver|return) +([^;\n]+);", govde))
+
+    with (dizin / "donusler.tsv").open("w", encoding="utf-8") as f:
+        f.write("no\tad\tdağıtıcı\tdoğrudan dönüşler\thizmetteki dönüş adayları\n")
+        for no, ad, _, _, beklenen, _ in tablo:
+            tum = set()
+            for yol, dal in dallar[int(no)]:
+                dogrudan = donus(dal, ad == "abi_surumu")
+                aday = set()
+                sirada = dogrudan
+                for _ in range(2):
+                    sonraki = set()
+                    for ifade in sirada:
+                        m = re.match(r"(\w+)\(", ifade)
+                        if m and m[1] in islev:
+                            sonraki.update(donus(islev[m[1]]))
+                    sirada = sonraki - aday
+                    aday.update(sonraki)
+                tum.update(dogrudan | aday)
+                f.write("\t".join([no, ad, yol, " / ".join(sorted(dogrudan)),
+                                   " / ".join(sorted(aday))]) + "\n")
+            if not tum or (beklenen.isdecimal() and beklenen not in tum):
+                raise ValueError(f"{ad}: beklenen {beklenen}, dönüşler {sorted(tum)}")
+
+
+def tablo(dallar):
+    dagitim = surec_abi.dagitici(dallar)
     if dagitim != surec_abi.sarma():
         raise ValueError("Kullanıcı ve çekirdek ABI'si farklı")
     arm = surec_abi.arm_dosya()
@@ -76,7 +117,7 @@ def tablo():
     for no, (ad, yol) in ESKI.items():
         if no in dagitim:
             raise ValueError(f"Eski çağrı ile çakışma: {no}")
-        dagitim[no] = (ad, eski(no, yol))
+        dagitim[no] = (ad, eski(no, yol, dallar))
     for no, (ad, adet) in sorted(dagitim.items()):
         imza, girdi, donus = aciklama.pop(ad)
         if imza != siralar.get(ad, ""):
@@ -113,11 +154,14 @@ def hatalar():
 
 
 def denetle(metin, dizin):
-    for ad, baslik, uret in [("cagri", "| No | Çağrı |", tablo), ("hata", "| Değer | Ad |", hatalar)]:
+    dallar = {}
+    for ad, baslik, uret in [("cagri", "| No | Çağrı |", lambda: tablo(dallar)), ("hata", "| Değer | Ad |", hatalar)]:
         if metin.count(baslik) != 1:
             raise ValueError(f"{baslik} eksik veya yinelendi")
         satirlar = metin.split(baslik)[1].split("\n\n")[0].splitlines()[2:]
         gereken = list(uret())
+        if ad == "cagri":
+            donusler(dallar, gereken, dizin)
         (dizin / (ad + ".tsv")).write_text("".join("\t".join(s) + "\n" for s in gereken), encoding="utf-8")
         for n, (satir, alan) in enumerate(zip(satirlar, gereken, strict=True), 1):
             if not satir.startswith("| ") or not satir.endswith(" |") or [

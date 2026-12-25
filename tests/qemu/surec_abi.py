@@ -43,7 +43,7 @@ def sarma():
     return out
 
 
-def dagitici():
+def dagitici(dallar_icin=None):
     dosyalar = {
         "runtime/mimari/x86_64/kem_gorev_hw.kem": ("kdl_syscall_isle", {"arg", "arg2", "arg3"}),
         "runtime/mimari/x86_64/kem_surec_hw.kem": ("kxs_hizmet", {"a", "b", "c"}),
@@ -78,6 +78,8 @@ def dagitici():
                 if no in out and out[no] != deger:
                     raise ValueError(f"Dağıtıcı dalları uyuşmuyor: {no} {out[no]} {deger}")
                 out[no] = deger
+                if dallar_icin is not None:
+                    dallar_icin.setdefault(no, []).append((yol, kosul + govde))
     if set(out) != sec:
         raise ValueError(f"Dağıtıcı dalı eksik: {sec - set(out)}")
     return out
