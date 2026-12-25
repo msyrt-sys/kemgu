@@ -49,6 +49,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
+#include <errno.h>       /* ERANGE — strtoll tasmasi (her platformda) */
 #include <locale.h>      /* [D-457] localeconv() — ondalik ayiracini olcmek icin */
 #ifdef _WIN32
 #include <fcntl.h>       /* [D-1008] _O_BINARY — standart akis ikili kipte */
