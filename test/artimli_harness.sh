@@ -10,6 +10,7 @@
 #   (5) jen (JENERİK — arayüzü çevrilemez, KAYNAKTAN okunur) GÖVDE değişir → jen + onu okuyanlar
 #       DERLENDI, çıkış 45 — gövdeyi içe aktaran somutlaştırır; atlanırsa eski gövde kalır
 #   (6) orta GÖVDE değişir → YALNIZ orta DERLENDI, çıkış 46                                   [K3]
+#   (7) `--tahliye-yok` seçilir → hepsi DERLENDI, aynı önbellekte; tekrarı ATLANDI  [D-????]
 # (3) ve (5) gövde duyarsızlığının (K3) davranışsal kanıtıdır: yanlışlıkla atlanan bir birim
 # eski davranışı korurdu (çıkış tutmaz); yanlışlıkla derlenen birim DERLENDI satırında görünür.
 set -u
@@ -22,11 +23,11 @@ KOK=$(pwd)
 source test/calisma_dizini.sh
 W=$(calisma_ac "$KOK/build/artimli") || exit 1
 calisma_izle "$W"
-hata=0; olcum=0
+hata=0; olcum=0; EK=""
 adim() {   # $1 açıklama  $2 beklenen DERLENDI kümesi (boşlukla, sıralı)  $3 beklenen çıkış
     local aciklama=$1 bek=$2 bekcik=$3 cc="$KOK/$CODEGEN"
     if ! (cd "$W/proje" && "$PY" "$KOK/tools/kemgu_artimli.py" --derleyici "$cc" --kemgu "$cc" \
-            --runtime "$KOK/$RT" --onbellek "$W/ob" --cikti "$W/prog$EXE" ana.kem) > "$W/surucu.out" 2> "$W/surucu.err"; then
+            --runtime "$KOK/$RT" --onbellek "$W/ob" --cikti "$W/prog$EXE" $EK ana.kem) > "$W/surucu.out" 2> "$W/surucu.err"; then
         echo "  🔴 $aciklama: sürücü başarısız: $(head -c 300 "$W/surucu.err")"; hata=1; return
     fi
     local der
@@ -56,6 +57,9 @@ sed -i 's/ver x + x;/ver x + x + 1;/' "$P/jen.kem"
 adim "jen gövdesi (kaynaktan okunan)" "__giris__ jen orta" 45
 sed -i 's/jen_ikile(0); }/jen_ikile(0) + 1; }/' "$P/orta.kem"
 adim "orta gövdesi (K3)" "orta" 46
+EK=--tahliye-yok
+adim "--tahliye-yok (bayrak girdi karmasında)" "__giris__ alt jen orta" 46
+adim "--tahliye-yok, değişiklik yok" "" 46
 if [ "$hata" -eq 0 ]; then
     echo "=== artımlı derleme: $olcum adım · gövde değişikliği bağımlıları yeniden derletmiyor (K3) ==="
     exit 0
