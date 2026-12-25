@@ -12,8 +12,6 @@ from sekiller import SEKILLER
 
 ESIK = 9.0
 TABAN = {"kardes-blok": 8000, "yapi": 6000, "cesit": 8000, "dizi-literal": 8000, "alan": 4000}
-# Çıktının kendisi n²: her kol çeşidin bütün yük tiplerini `{i8, i32, ..}` olarak yazar.
-OLCULMEZ = {("cesit-yuk", "--llvm")}
 
 
 def cpu(kem, kip, yol):
@@ -41,9 +39,6 @@ def kos(kem, d, bildir, adlar=None):
         for y, k in zip(yollar, (1, 4)):
             y.write_text(SEKILLER[ad](n * k), encoding="utf-8")
         for kip in ("--check", "--llvm"):
-            if (ad, kip) in OLCULMEZ:
-                print(f"D · {ad} {kip} ölçülmedi: IR boyutu n²", flush=True)
-                continue
             o, en = oran(kem, kip, yollar)
             print(f"D · {ad} {kip} n={n}→{4*n} {en[0]:.3f}→{en[1]:.3f} sn, {o:.1f} kat", flush=True)
             bildir(f"olcek-{ad}{kip[1:]}", "süre" if o >= ESIK else None)

@@ -4,6 +4,7 @@ import subprocess
 from statistics import mean, median
 
 from ortak import KEM, dizin, kaydet, olc
+from sekiller import bol
 
 
 def govde(s):
@@ -26,7 +27,7 @@ BUYUK = {
     "yerel": (100000, lambda n: govde("".join(f"değişken x{i} = {i};\n" for i in range(n)))),
     "alan": (100000, lambda n: "yapı A {" + "".join(f"x{i}:tam32;\n" for i in range(n)) + "}"),
     "islev": (50000, lambda n: "".join(f"işlev f{i}(){{}}\n" for i in range(n))),
-    "cesit": (20000, lambda n: "çeşit R {" + ",\n".join(f"A{i}" for i in range(n)) + "}"),
+    "cesit": (20000, lambda n: "".join(f"çeşit R{r} {{" + ",\n".join(f"A{i}" for i in range(b)) + "}\n" for r, b in bol(n))),
     "modul": (10000, lambda n: "".join(f"kullan m{i};\n" for i in range(n)) + govde("")),
 }
 

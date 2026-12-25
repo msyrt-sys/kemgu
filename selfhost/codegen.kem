@@ -358,6 +358,7 @@ yapı Ayr {
     cv_ptn: Dizi<tam32>;     // D-439: düz payload tip DÜĞÜM indeksleri
     cc_ad: Dizi<metin>;      // çeşit adı (her çeşit için bir kez) — payload struct için
     cc_node: Dizi<tam32>;    // CESIT düğüm idx (payload tipleri = düğümün kids'i)
+    cfz: Dizi<tam32>;        // [D-1098] 256'dan çok varyantlı bildirim: düğüm · 257. varyantın satırı · sütunu
     // ---- AŞAMA 4 (driver): tip denetleyici durumu (checker.kem'den; D-086) ----
     // NOT: yapi_ad/yapi_abase/yapi_acount/alan_ad/alan_tip/fn_ad ZATEN yukarıda (paylaşılan;
     //      --check geçişi KEMGU tipiyle, --llvm geçişi LLVM tipiyle doldurur — ayrı invocation).
@@ -3521,6 +3522,9 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
     atla_tip_paramlar_sahipli(p, ad);   // D-307: generic çeşit paramlarını yakala (tp_pending)
     govde_ac(p, "P351");   // [D-797] C parser.c:623
     değişken kids: Dizi<tam32> = [];   // payload tip düğümleri (varyant-sırası düz)
+    değişken vs: tam32 = 0;
+    değişken fs: tam32 = 0;            // [D-1098] etiket i8: 257. varyantın sırası 0'a sarardı
+    değişken fu: tam32 = 0;
     değişken devam: mantıksal = doğru;
     iken devam {
         eğer sim_mi(p, "SAG_SUSLU") veya sim_mi(p, "DOSYA_SONU") { devam = yanlış; }
@@ -3534,6 +3538,8 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
                 değilse { parse_hata_kaydet(p, "P352"); deyim_senkron(p, p.imlec); }
             } değilse {
             değişken vad: metin = sim_lex(p);   // varyant adı (dump'a girmez)
+            eğer vs == 256 { fs = sim_sat(p); fu = sim_sut(p); }
+            vs = vs + 1;
             ilerle(p);
             değişken pc: tam32 = 0;
             eğer sim_mi(p, "SOL_PAREN") {
@@ -3583,6 +3589,7 @@ işlev parse_cesit(p: &değişken Ayr) -> tam32 {
     değişken cn: tam32 = dugum_n(p, "CESIT", ad, s, u, kids);
     dizi_ekle(p.cc_ad, ad);       // D3: çeşit-node registry (payload struct için)
     dizi_ekle(p.cc_node, cn);
+    eğer vs > 256 { dizi_ekle(p.cfz, cn); dizi_ekle(p.cfz, fs); dizi_ekle(p.cfz, fu); }
     eğer dizi_boyut(p.tp_pending) > 0 { dizi_ekle(p.gy_nd, cn); }
     tip_param_kaydet(p, ad);      // D-307: generic çeşit paramları
     ver cn;
@@ -17360,6 +17367,7 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "T049") { ver "uygula ozelligin imzasina uymuyor (eksik metot ya da farkli alici, parametre, donus)"; }
     eğer metin_esit(k, "T050") { ver "tip kendini deger olarak iceriyor, boyu sonsuz (arada Dizi<..> ya da & olmali)"; }
     eğer metin_esit(k, "T051") { ver "main tanimlayan giris dosyasi ice aktarilamaz; ortak tanimlari ayri bir module tasiyin"; }
+    eğer metin_esit(k, "T052") { ver "cesit en cok 256 varyant bildirebilir"; }
     eğer metin_esit(k, "T046") { ver "kullan: ayni modul yolu iki ayri dosyaya cozuluyor"; }
     eğer metin_esit(k, "V001") { ver "vektor elemani sayisal ya da mantiksal olmali"; }
     eğer metin_esit(k, "V002") { ver "vektor<T, N> tipinde N {2,4,8,16,32,64} setinde olmali"; }
@@ -29399,6 +29407,15 @@ işlev kontrol_yapi_alanlari(p: &değişken Ayr, c: tam32) -> tam32 {
 işlev kontrol_yapi_alanlari_ic(p: &değişken Ayr, c: tam32) -> tam32 {
     değişken yb: tam32 = dizi_al(p.a_cb, c);
     değişken yc: tam32 = dizi_al(p.a_cs, c);
+    değişken fi: tam32 = 0;
+    iken fi < dizi_boyut(p.cfz) {   // [D-1098]
+        eğer dizi_al(p.cfz, fi) == c {
+            dizi_ekle(p.th_kod, "T052");
+            dizi_ekle(p.th_sat, dizi_al(p.cfz, fi + 1));
+            dizi_ekle(p.th_sut, dizi_al(p.cfz, fi + 2));
+        }
+        fi = fi + 3;
+    }
     // [D-998] aynı adlı ikinci alan → T024 (C, alan tipi tanılarından önce).
     eğer dizi_al(p.a_tk, c) == TK_YAPI {
         değişken adlar: Dizi<metin> = [];
@@ -33134,7 +33151,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         tn_ad: [], tn_yer: [], tn_gen: [], tn_acik: 0, kim: "", kim_dosya: "", kr_bas: [], kr_son: [], kr_kim: [], kr_dos: [], sr_ad: [], sr_i: 0,
         mo_yol: [], mo_ic: [], ku_kim: [], ku_tak: [], ku_ad: [], ku_yol: [], ku_nok: [], kuk_k: [], kuk_kap: 0, kuk_boy: 0, kuk_snr: [], kuk_son: [], si_kim: [], mg_kim: [],
         ku_sec: [], ku_sat: [], ku_sut: [], cc_dis: [], um_ad: [], um_tam: [], um_an: [], um_cift: 0, ly_dis: [], cap_rt: [], rt_dis_yok: 0, glob_d: 0,
-        cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cv_pyapi: [], cc_ad: [], cc_node: [],
+        cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cv_pyapi: [], cc_ad: [], cc_node: [], cfz: [],
         lbl: 0, bb_term: 0,
         ea_devam: [], ea_derinlik: 0, ds_ad: [], ds_dz: [], ds_n: 0, ds_yig: [], ds_yn: 0, ds_alici: 0 - 1, ds_onb_ad: [], ds_onb_r: [], fn_mo: [], fn_ad: [], fh_k: [], fh_kap: 0, fh_boy: 0, gh_k: [], gh_kap: 0, gh_boy: 0, yh_k: [], yh_kap: 0, yh_boy: 0, kuh_k: [], kuh_kap: 0, kuh_boy: 0, fgh_k: [], fgh_kap: 0, fgh_boy: 0, sih_k: [], sih_kap: 0, sih_boy: 0, sih_snr: [], sih_son: [], oh_k: [], oh_kap: 0, oh_boy: 0, oh_snr: [], oh_son: [], gch_k: [], gch_kap: 0, gch_boy: 0, gch_ad: [], gch_snr: [], gch_son: [], dob_k: [], dob_kap: 0, dob_boy: 0, ut_kok: 0 - 1, ut_ad: [], ut_k: [], ut_kap: 0, pih_k: [], pih_kap: 0, pih_boy: 0, sh_k: [], sh_kap: 0, sh_boy: 0, fn_yerlesik_n: 0, fn_ret: [], fn_risz: [], fn_relem: [], fn_reisz: [], fn_remet: [], fn_node: [], son_tip: "i32", cur_ret: "i32", cur_ret_elem: "", rho_ref: "%rho",
         uyg_somut: 0,

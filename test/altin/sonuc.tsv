@@ -355,6 +355,9 @@ test/cg_korpus/cg_cagrilan_golge.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_cast_literal_genislik.kem	f73acc3b73d49dbd93f985c728547efd1cfdd4d7c45a80991607874d7d942c5a	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_cast_literal_genislik.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_cast_literal_genislik.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_cesit_256.kem	96646862af76971c0dccff9f3326355812479bc65043f5151e150dc1ca59972b	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_cesit_256.kem	=	yapı	-	-	-	{"imza":["a:i32","b:i64","main:i32"],"volatile":0}
+test/cg_korpus/cg_cesit_256.kem	=	çalışma	42	f33ae3bc9a22cd7564990a794789954409977013966fb1a8f43c35776b833a95	["12345",""]	-
 test/cg_korpus/cg_cesit_bos_yuk.kem	47dfe43d55a6f23da4f5b4cb0d1be7b41b2f92e69e948edac152c2568219c425	bölge	-	-	-	{"dizi":"G","ortam":""}
 test/cg_korpus/cg_cesit_bos_yuk.kem	=	yapı	-	-	-	{"imza":["main:i32","puan:i32","sec:i32","yap:{i8,i8,i32}"],"volatile":0}
 test/cg_korpus/cg_cesit_bos_yuk.kem	=	çalışma	42	boş	[]	-
@@ -1337,6 +1340,7 @@ test/check_korpus/tc158_01_modul_sabit_red.kem	14ab64646afeccbd0e5808b0cb07801f6
 test/check_korpus/tc158_01_modul_sabit_red.kem	=	tanı	-	-	["CT002:3:43","CT001:4:24","CT003:5:24","CT004:6:31","CT001:7:43","T022:14:15","T022:15:24","T022:16:15","T022:16:40","T020:17:24","T020:18:24","T022:19:15","T022:19:34","G006:20:25","T020:21:52","T027:22:19","T009:22:37","T009:22:47","RT001:8:44","RT005:11:46","RT004:12:49","RT005:13:46"]	-
 test/check_korpus/tc158_02_modul_ad_red.kem	0e1c914053ec2dd947f70584e7f24f5278d8608f5c405a3435662bb030d7a5ff	tanı	-	-	["T020:6:75","M004:7:36","T020:8:51","M004:9:35","T001:9:39","DRF001:10:38","DRF001:11:38","G004:12:36","L001:13:17","MM003:14:60","CP005:14:11","CP005:14:27","MM003:15:51","CP005:15:11","L001:16:28","CP004:16:32","T002:17:28","T002:18:28","T002:19:39","T007:20:32","T008:21:32","T001:22:35","T003:22:60","G004:23:15","T027:23:25","T020:24:24","T020:25:41","T001:26:15","M004:27:50","T013:28:44","M004:29:54","T001:30:42","T001:30:61","T001:32:35","T001:32:45","T001:32:56","T001:33:19","T001:33:28","CT003:3:55","CT003:4:79"]	-
 test/check_korpus/tc158_03_modul_genel_red.kem	95e62b0f2ff83fd16131a5f429f5ead6da5a162bebb40f2a3ed05e4bed501328	tanı	-	-	["T048:22:14","T048:22:34","T048:22:47","T001:3:15","T001:3:54","T001:4:19","T001:4:44","T044:4:69","T020:5:24","T020:6:27","T030:7:18","T030:7:26","T030:7:43","T001:8:33","T001:8:39","G006:9:50","G006:10:45","G006:11:70","L001:12:19","L001:12:23","L002:13:52","L001:14:18","L001:14:22","T001:15:45","M001:15:15","T001:16:49","T001:16:53","T001:16:81","CT001:17:33","T001:19:33","T009:19:40","T010:19:52","T001:19:57","T022:20:20","T001:20:29","T001:21:32","T001:21:38","T001:21:74","T001:21:83","T001:23:44","T001:23:52","T022:24:15","T001:24:23","T001:24:49","T022:24:78","T022:24:104","T020:25:55","T020:25:79","M001:25:28","M003:26:31","M002:26:51","M003:26:66","M004:27:40","M003:27:70","T001:27:104","G006:28:48","T020:29:53","T020:30:36","T001:31:21","T010:31:37","T001:31:42","L001:32:67","DRF001:35:38","L001:35:77","DRF008:36:100","T016:37:29","T009:38:31","T012:38:31","T017:38:76","T012:38:99","T001:39:44","T027:40:43","T001:40:73","E002:41:41","E002:41:76","E002:41:107","G006:42:135","LR002:43:34","T020:43:24","L001:44:11","L001:44:19","T007:45:34","G001:45:40","T014:46:37","T014:46:57","T014:46:101","RT004:33:55","RT005:34:75"]	-
+test/check_korpus/tc159_01_cesit_257_red.kem	18a7de041c9ddca6643a546ce820437445b1706091715d10065b00065861992d	tanı	-	-	["T052:11:5","T052:23:5","T052:35:5"]	-
 test/check_korpus/tc15_01_g002_g003_g004.kem	ae4cf8569d477da7d5b0d2cebf130ec614ae1de3935e40233ba8ef917ed63ccb	tanı	-	-	["G002:4:5","AS001:4:5","G003:12:15","G004:16:5"]	-
 test/check_korpus/tc15_02_g00x_temiz.kem	1e5f7509cd1ec9de60f463a3212ee72370d271700e3f6320e3f2efb86ee714b9	tanı	-	-	["AS001:11:17"]	-
 test/check_korpus/tc16_01_e013.kem	51eee3c9daf3194b052b55ff089a9a0f7a37e23872a650c33edb5daaa63afb2b	tanı	-	-	["E013:12:15"]	-
@@ -2718,6 +2722,7 @@ test/moduller/ana_d1073_ust_secili.kem	f96c443f8f1996778bdabdaa7c4cf3f2074464219
 test/moduller/ana_d1073_uye_hata.kem	fda72e12a4c60e2aff565ed0791c90f643901f8e377729828026225115c27aab	ret	1	-	["T024:6:12","T002:8:28","T001:10:34","T002:11:28","T041:9:34"]	-
 test/moduller/ana_d1073_yayim.kem	7052b4bd7e43128a99b0110f9768e39159e9e604b06ca27c6c3254b6a1cb526e	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["d1073","ic"]}
 test/moduller/ana_d1073_yok_hata.kem	4ab7355356b9e25e08adf4b350128fee4b049ffc8762120265c0fe83608af2b6	ret	1	-	["T040:2:13"]	-
+test/moduller/ana_d1098_hata.kem	6036c219c537eb0cbae40b0a125ae1018120d39800ab662a79e2a83229da4a81	ret	1	-	["T052:10:5"]	-
 test/moduller/ana_d3_c001_alias.kem	6bab1504da0f8683a517cad6d6b5b7194fa957e6f65fd78a823859511a290b7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_alias_ayri.kem	5785bfb0c5dd78d7614400807552c453ca93c989254708651e76eeb1f94b0e8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_nitelikli.kem	498fee0fe87edc108dd01564221191734b135183bfb80c4fbce1b3fa8cfe9691	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
@@ -2865,6 +2870,7 @@ test/moduller/d1073/alt/komsu.kem	38efab1022f6a79b6f6f666aad648fb35e14a1c6447511
 test/moduller/d1073/dis.kem	dfff76fab6740bfef833cc92d3a61df9738b797dca932c04b18233084ba1d60f	modül	-	-	["OK"]	-
 test/moduller/d1073/say.kem	e0999739a2b058c4d34d1a235c7cf19ad18e5b690a30bd4590c2e0bae3f62c0a	modül	-	-	["OK"]	-
 test/moduller/d1073/yazi.kem	5f71d918ba70b82cdd9daf1d6a238c50cac05f233078d5a49a0c6852d1215a01	modül	-	-	["OK"]	-
+test/moduller/d1098_genis.kem	823e17f70e140ed12900ef881e9909ad22b4770408581de84bac334cefe71d54	modül	-	-	["T052:10:5"]	-
 test/moduller/d3_asli_surucu_api.kem	65c6e4feb4d3be93764198a10612d5339e7ff45bc84424cce56b977f0e7a86eb	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["drivers","kdl"]}
 test/moduller/d3_c007_api.kem	e5f51fae60807ceb0477ebf516f6aaacc74d3552833534d940c374b915e174ae	modül	-	-	["OK"]	-
 test/moduller/d3_c007_tipler.kem	a08650acdb6b0f89245adac94b9856040ea4bacdaaecf984204885fadd408fab	modül	-	-	["OK"]	-

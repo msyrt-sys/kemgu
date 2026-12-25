@@ -1073,7 +1073,7 @@
   (`ac` + `kapat` tek başına işe yaramıyor), `h` alanı özel.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [x] G122 (✓ D-1074) [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyordu; beklenmeyen karakter artık L013.
-- [ ] G150 [M] (D-1075 sırasında ölçüldü, SESSİZ YANLIŞ) 256'dan çok varyantlı çeşit yanlış çalışıyor: etiket `i8`, varyant sırası 256'ya göre sarar, `--check` "OK" der.
+- [x] G150 (✓ D-1098: T052) [M] (D-1075 sırasında ölçüldü, SESSİZ YANLIŞ) 256'dan çok varyantlı çeşit yanlış çalışıyordu: etiket `i8`, varyant sırası 256'ya göre sarar, `--check` "OK" der.
   Yüksüz 257 varyantta `f(R::V256)` 256 yerine 0; yüklü 257 varyantta `V256(5)` 261 yerine başka varyantın yuvasını (çöp) veriyor; 256 varyant doğru.
   Seçenek: 256 üstünü tanıyla reddetmek ya da etiketi genişletmek. Reddedilirse `tests/girdi98`in `cesit*` şekilleri (n = 2000…20000) küçülmeli;
   genişletilirse G123'ün ölçümü yenilenmeli.
@@ -6280,6 +6280,11 @@
   boş metin veriyordu. D-1070 ölçümünde ARM kabuğu geçerli dosya adına "dosya adi veya boyu" dedi (kod noktaları dizisi ayrılamamış). Artık konakta ve çekirdekte
   `PANIK: bellek bitti`; sonucu denetleyen çağıran `kdl_bolge_ayir_dene` kullanır (dizi büyütme kendi iletisini korur, ön ayırma ipucudur). Kilit, semafor, bariyer ve
   kanal oluşturma da panik verir: boş tutamaçta kilit işlemsiz sayılıyordu. Kapı `calistir_bellek_bitti` (18 koşu; eski çalışma zamanında 12'si kırmızı).
+- 2026-12-25 D-1098 (G150, H3, SESSİZ YANLIŞ): 256'dan çok varyantlı `çeşit` bildirimi T052 ile reddedilir. Etiket `i8`; 257. varyantın sırası 0'a sarıyor, `--check`
+  susuyor, program yanlış kola giriyordu. Tanı bildirim başına bir kez, 257. varyantın yerinde; generic, iç modül ve içe aktarılan modülde de (modülün kendi dosya
+  konumuyla). 256 geçerli kalır: `cg_cesit_256` 255. sırayı yüklü ve yüksüz doğru okur. Örnekler: `tc159_01_cesit_257_red`, `ana_d1098_hata`; kural DT-TIP-007'de.
+  `tests/girdi98` çeşit şekilleri aynı varyant toplamını 256'lık çeşitlere böler; çeşidin boyu sınırlı olduğundan `cesit-yuk --llvm` de artık ölçülüyor
+  (2000 → 8000: 4,1 kat). Eşik aynı.
 - 2026-12-25 D-1075 (G123, H0): NEGATİF SONUÇ, kod değişmedi. Yüklü çeşit IR'da her geçişte `{i8, i32, …}` diye açık yazılır, n kollu `eşleş`te metin n²:
   8 varyant 11,6 KB · 64 → 48 KB · 256 → 413 KB · 2000 → 20,6 MB · 8000 → 323 MB (45,6 sn, 3 GB). Tipi adlandırmanın (`%R = type {…}`) kazancı üretilen IR
   üstünde öykünülerek ölçüldü: 256'da 413 → 71 KB, clang -O1 0,053 → 0,061 sn; 40 varyant × 3 alan × 20 işlevde 1,8 → 0,3 MB, clang 0,25 → 0,23 sn;
