@@ -64,3 +64,4 @@ belgeler/KAPI_YUZEY_HARITASI.md	python3 tools/kapi/yuzey_haritasi.py --yaz	Makef
 belgeler/kitap/tani-dizini.md	python3 tools/belge/tani_dizini.py	selfhost/codegen.kem tools/belge/tani_nedenleri.tsv belgeler/kitap/[0-9]*.md belgeler/kitap/cozumler.md
 belgeler/stdlib/README.md	python3 tools/belge/stdlib.py --yaz	tools/belge/sozlesme.tsv stdlib/**/*.kem test/stdlib/*.kem tests/stdlib/ek/*.kem
 belgeler/kitap/dizin/kurallar.md	python3 tools/belge/kitap_kapsami.py	belgeler/dil/KEMGU_Dil_Tanimi_1.0.md belgeler/kitap/[0-9]*.md
+docs/drivers/codex91_kapsam.tsv	python3 tools/donusum/kapsam.py	tools/donusum/uret.py
