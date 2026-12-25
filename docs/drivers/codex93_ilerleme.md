@@ -134,3 +134,25 @@ göre tam takımlar entegrasyonda. Saatler İstanbul saatidir.
 - 16.25 · `make -j1 calistir_kabul_egilim` 9 yeni ve 6 mevcut sınama
   rc 0. Son örnekten sonraki hata, eksik kayıt ve ARM64 sayaç artışı
   denetlendi. İki yapay +64 bayt/dk kaydı da kırmızı.
+
+## E · Kapanış
+
+- 16.26 · `git fetch origin`, `git merge origin/main` (5638dc5e),
+  `git merge origin/entegre/86-90` (96afec77). İkisi de güncel.
+  `a500e61d` görev metni aynı. Kapsam denetimi 46 dosya.
+- `make -j1 -o build/kemgu -o build/codegen calistir_kapi_kayit calistir_chatgpt_kopru`
+  rc 0. 837 kapı, 104 gerekçeli istisna. Dil kartı ve 321 test,
+  atlama 0. 65 türevden yalnız kapı yüzey haritası yenilendi.
+  `make -j1 -o build/kemgu -o build/codegen -f Makefile -f tests/drivers/Makefile.drivers calistir_uretilenler calistir_kapi_secici lint`
+  rc 0. Bayat dosya, uyarı ve atlama yok. Kök dosyada lint hedefi yok.
+- 16.27 · Kaydedilen beş dosyanın tümünde kendi örnek sayısıyla
+  `egilim93.py` rc 2. İki yeni koşu sürüyor. Dört ek oturum sırada.
+  04.05'ten beri kesintiler dahil 12 saat 22 dakika geçti. Tam
+  takımlar entegrasyona bırakıldı. A–D seçici denemelerindeki bayat
+  harita düzeldi. İki QEMU da kullanımda olduğu için tüm seçili
+  kapılar yeniden çalıştırılmadı.
+- Dokuz yeni Python testi, üç yeni KEMGU test işlevi ve QEMU
+  kontrolleri eklendi. Eğim, önbellek, FAT, çizim, yardım envanteri
+  ve ARM bölge iadesi kusurları ayrı denemelerde yakalandı. Yeni
+  sonuç okuyucusunun kapanış ve ARM64 hata yolları yapay kayıtlarda
+  sınandı. Uzun oturumların son kararı ve fiziksel doğrulama açık.
