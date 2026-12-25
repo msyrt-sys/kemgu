@@ -178,7 +178,7 @@ def girdiler(kume, bozma):
             for ad, s in garanti.programlar().items():
                 if not ad.startswith('modul') and 'kullan lib' not in s: yield 'garanti:' + ad.replace('\t', ':'), s
             continue
-        for f in sorted((KOK / d).rglob('*.kem')): yield str(f.relative_to(KOK)), f.read_text(encoding='utf-8', errors='replace').replace('\r\n', '\n')
+        for f in sorted((KOK / d).rglob('*.kem')): yield f.relative_to(KOK).as_posix(), f.read_text(encoding='utf-8', errors='replace').replace('\r\n', '\n')
 
 def yaz(tk): return ' '.join('%s:%s' % x for x in sorted(tk)) or '-'
 
