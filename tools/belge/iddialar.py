@@ -15,7 +15,7 @@ from durum97 import rapor
 
 BELGELER = ("Kullanici_Kilavuzu", "Program_Yazma", "Syscall_ABI", "Ag", "Klavye_Duzeni", "USB_Olaylari")
 TUS = re.compile(r"\b(?:(?:Ctrl|Alt|Shift|Super)\+)*(?:[A-ZÇĞİÖŞÜ0-9](?!\w)(?<=\+.)|F\d{1,2}|"
-                 r"Ctrl|Shift|Super|AltGr|Alt|Tab|Enter|Esc|Delete|Home|End|PrintScreen|PgUp|PgDn|"
+                 r"Ctrl|Shift|Super|AltGr|Alt|Tab|Enter|Esc|Escape|Delete|Backspace|Home|End|PrintScreen|PgUp|PgDn|"
                  r"Boşluk|Caps Lock|Num Lock|Sol|Sağ|Yukarı|Aşağı|Ok)\b")
 YOL = re.compile(r"(?<![\w.:/])/(?:[\w.-]+/?)+|\b[\w-]+\.(?:txt|elf|kem|dat|png|cfg|ks|ll)\b")
 YOK = "ölçülmüyor"
@@ -49,6 +49,21 @@ ILGILI = {
 # Tam metin eşleşir. Deneydeki komut, sayaç veya teldeki ölçü değişirse
 # doğrudan eşlemenin geçerliliğini yeniden incele.
 KANIT = {
+    "Program_Yazma": dict.fromkeys((
+        "Aşağıdaki programlar x86_64 konuğunda çalışır.",
+        "Dönüş değeri kabukta çıkış kodu olarak görünür.",
+        "[ilk.kem](../test/kullanici/kilavuz/ilk.kem) bir satır yazıp başarıyla çıkar.",
+        "`kag_satir` satır sonunu ekler.",
+        "QEMU'da `baslat ilk` komutunun `Merhaba KEMGU` yazdığını ve sıfır döndüğünü denetler.",
+        "Örnek, dosya yolunu ikinci argümandan alır.",
+        "`baslat okuornek /diskler/usb0p2/notlar/günlük.txt` ile dene.",
+        "Bu örnek yeşil yazıyla bir tuş ister.",
+        "Bu örnek bir FAT32 dosyasını geçici dosya sistemine kopyalar ve orada yeniden adlandırır.",
+        "`baslat yankiornek 127.0.0.1` bir ICMP soketi açar.",
+        "`baslat bekleornek` 9118 ve 9119 portlarını dinler.",
+        "Testte yalıtılmış sanal ağ eşi iki portu ayrı ayrı dener.",
+        "`baslat yakornek` son çevrimiçi işlemciyi seçer.",
+    ), "calistir_bm_x86_belge15"),
     "Ag": {
         "`ag ayarla 192.0.2.2/24 192.0.2.1` statik adresi kurar ve gratuitous ARP yollar.": "calistir_bm_x86_ag_l3",
         "Bir kayıt 30 saniye yaşar.": "calistir_bm_x86_ag_l3",
@@ -67,6 +82,24 @@ KANIT = {
         "`calistir_x86_usb_cikar_tak` çalışan konuktan USB aygıtlarını çıkarır.": "calistir_x86_usb_cikar_tak",
         "Çıkarılan disk nesli eski bağın başka bir diske yazmasını engeller.": "calistir_x86_usb_cikar_tak",
     },
+}
+
+
+# Yalnız denenen girdi için. Aynı satırdaki diğer davranışları kapsamaz.
+GIRDI = {
+    "Alt+F1, oklar, Enter": "calistir_kilavuz",
+    "Alt+F4": "calistir_kilavuz",
+    "Düzenle'de Ctrl+S": "calistir_arm_masa_eslik",
+    "Dosyalar'da Ctrl+F": "calistir_arm_masa_eslik",
+    "Dosyalar'dan Düzenle'ye sürükleme": "dalga42-surukle",
+    "Ctrl+C, Ctrl+V": "dalga42-pano",
+    "Dosyalar'da Delete, F7, F8, F9": "dalga43-cop",
+    "Super+Ok": "yedi97",
+    "Esc": "yedi97",
+}
+DENENEN = {
+    "grep": "-n -i -v", "sort": "-n -r -u -t -k", "kes": "-d -f", "say": "-l -w -c",
+    "tail": "-n", "alanla": "-F -f", "degistir": "-f",
 }
 
 
@@ -117,7 +150,11 @@ def ayir(ad, metin):
                 kapi = "calistir_kilavuz"
             elif ad == "Program_Yazma" and tur == "kem":
                 kapi = "calistir_bm_x86_belge15"
+            if tur == "oturum":
+                tur = "komut satırı" if s.startswith("> ") else "yanıt"
             yield no, konu, tur, s, kapi
+            for x in YOL.findall(s):
+                yield no, konu, "yol", x, kapi
             continue
         kapi = YOK
         if kilavuz and konu == "Yedi adımda ilk oturum" and re.match(r"^[1-7]\. ", s):
@@ -131,7 +168,8 @@ def ayir(ad, metin):
                 for b in sorted(set(re.findall(r"(?<![\w!-])" + BAYRAK, sutun[1]))):
                     bayraklar = ["-" + h for h in b[1:]] if TAKMA.get(ilk, ilk) in KISA else [b]
                     for bayrak in bayraklar:
-                        yield no, konu, "seçenek", ilk + " " + bayrak, "calistir_belge_baglari"
+                        sec_kapi = "calistir_kilavuz" if bayrak in DENENEN.get(ilk, "").split() else "calistir_belge_baglari"
+                        yield no, konu, "seçenek", ilk + " " + bayrak, sec_kapi
                 konu_satir = konu + " / " + ilk
             elif kilavuz and konu == "Uygulamalar" and ilk != "Uygulama":
                 yield no, konu, "menü", ilk, "calistir_kilavuz"
@@ -146,8 +184,8 @@ def ayir(ad, metin):
                 konu_satir = konu + " / " + ilk
                 if kilavuz and konu == "Dosya komutlarında ortak hatalar":
                     kapi = "calistir_kilavuz"
-                if kilavuz and konu == "Masaüstü":
-                    yield no, konu, "girdi", ilk, kapi
+                if kilavuz and konu == "Masaüstü" and ilk != "Girdi":
+                    yield no, konu, "girdi", ilk, GIRDI.get(ilk, kapi)
             s = " ".join(sutun[1:] if kilavuz and konu in ("Kabuk komut başvurusu", "Uygulamalar") else sutun)
         else:
             konu_satir = konu
@@ -156,13 +194,19 @@ def ayir(ad, metin):
             if not parca:
                 continue
             kapi = KANIT.get(ad, {}).get(parca, temel)
+            if kilavuz and "](kullanici/ekran/" in parca:
+                kapi = "calistir_kurulum_qemu"
             yield no, konu_satir, "ifade", parca, kapi
             for deger in re.findall(r"`([^`]+)`|\*\*([^*]+)\*\*", parca):
                 x = "".join(deger)
-                yield no, konu_satir, "ileti" if x.startswith("HATA ") else "ad / örnek", x, kapi
+                kanit = "yedi97" if kilavuz and x == "HATA var" else kapi
+                yield no, konu_satir, "ileti" if x.startswith("HATA ") else "ad / örnek", x, kanit
             for desen, tip in [(TUS, "tuş"), (YOL, "yol")]:
                 for x in desen.findall(parca):
-                    yield no, konu_satir, tip, x, kapi
+                    kanit = kapi
+                    if tip == "tuş" and tur == "tablo" and kilavuz and konu == "Masaüstü" and x in ilk:
+                        kanit = GIRDI.get(ilk, kapi)
+                    yield no, konu_satir, tip, x, kanit
 
 
 def envanter(dizin):

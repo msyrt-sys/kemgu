@@ -12,7 +12,7 @@ eski_ag_yolla		Ethernet çerçevesi ve bayt sayısı	Yollanan bayt veya eski hat
 eski_ag_oku		Tampon, bayt kapasitesi	Alınan bayt veya eski hata
 eski_satir_oku		Tampon, bayt kapasitesi	Okunan bayt veya eski hata
 eski_saat			RTC Unix saniyesi veya eski hata
-abi_surumu			2
+abi_surumu			çekirdek
 ac	yol,kip	Yol, kip	Dosya tanımlayıcısı
 kapat	fd	fd	0
 oku	fd,buf,n	fd, tampon, bayt kapasitesi	Okunan bayt, 0 dosya sonu

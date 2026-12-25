@@ -12,6 +12,7 @@ import abi
 import belge_baglari
 import iletiler
 import secenekler
+import yedi_gorev
 
 
 def reddet(etiket, neden, islem, *args):
@@ -39,10 +40,13 @@ def kos(dizin):
     hedefler = belge_baglari.tarifleri_oku(KOK, "Makefile")
     with redirect_stdout(StringIO()):
         secenekler.denetle(belge)
+        yedi_gorev.adimlar(belge)
         abi.denetle(sis, dizin)
         ileti = iletiler.envanter(dizin)
         belge_baglari.surum(notlar, hedefler)
 
+    reddet("oturum", "Yedi adımda eksik", yedi_gorev.adimlar,
+           degistir(belge, "`yaz not.txt ilk`", ""))
     satir, = re.findall(r"^\| `echo` \| .+$", belge, re.M)
     reddet("komut", "Komutlar:", secenekler.denetle, degistir(belge, satir, ""))
     reddet("fazla komut", "Komutlar:", secenekler.denetle, belge + "\n| `bilinmeyen97` | yok |\n")

@@ -33,3 +33,16 @@ Bu koşumda ölçüt dışı bir özellik eklenmedi.
   Cümleyle bire bir ilişki yoksa “kapı” sütunu yine ölçülmüyor der.
   Standart kütüphanede her düz yazı satırını veya değişken girdili her
   parçayı çalıştıran genel bir yorumlayıcı yok.
+
+## Sonuç tipi ve denetim kapsamı
+
+`sonuc.md` içinde `E = metin` için yanlış LLVM çıktısı üretildiği
+yazıyordu. Bu sınırlama eldeki derleyicide tekrarlanmadı. `tamam_yap`,
+`hata_yap`, `harita`, `harita_hata`, `bagla` ve `opsiyonel_to_sonuc`
+içeren örnekte hem başarı hem de metin hatası işlev sınırından taşındı.
+Çıktı `42` ve `dosya yok` oldu. Bu örnekler bütün tip birleşimlerine
+garanti vermez. Derleyicide doğrulanmış bir C97 kusuru çıkmadı.
+
+07.43 durum dökümünden sonra `sonuc.md` için de çalıştırma denetimi
+eklendi. “Güncel” yalnız ilgili sütundaki denetimi ifade eder. Donanım
+yönergeleri için bu, yerel başvurularla sınırlıdır.

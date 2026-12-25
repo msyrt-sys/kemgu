@@ -77,3 +77,21 @@ Tam takım, geniş takım, dayanıklılık ve tam takıma genişleyebilen seçic
   13 tarihî kayıt. Güncel sınıfı tabloda belirtilen kontrolle sınırlı.
   Başvuruları geçerli belgelere sırf çalıştırılmadıkları için silme
   önerilmedi. Kılavuzdaki bağı olmayan davranışlar açık kalıyor.
+
+## Doğrulama tekrarları
+
+- 07.51 · Örneklere `sonuc` için 21 değer ve metin hata tipli bir
+  program eklendi. `calistir_kitap` 35 sn, 97 koşum ve 29 beklenen ret.
+  `calistir_bm_x86_surec_abi` 4 sn. ABI sürümü hem x86 hem ARM
+  çekirdeklerinin doğrudan dönüşlerinden denetleniyor.
+- İleti deneyi genişledi. 19 olumsuz örnek ve dokuz olumlu komut 72,2 sn.
+  Kılavuz örneğinden bir komutun silinmesi on birinci sabotaj oldu.
+- `calistir_bm_x86_tcp_temel` 33 sn, `calistir_bm_x86_tcp_kayip`
+  kesilen koşudan sonra 126 sn, 4 MiB çift yön, pcap ile konukta
+  137 yeniden iletim. Birleşme sonrasında iki iş aynı derleyiciyi
+  üretmeye başlayınca yinelenen derlemeyi durdurup kapıyı tek başına
+  tekrarladım. `calistir_bm_x86_tcp_secenek` 102 sn,
+  `calistir_bm_x86_soket` 15 sn, `calistir_bm_x86_ag_arac` 42 sn.
+- Kapı kaydı 837 kapı, `calistir_chatgpt_kopru` 97 sn kart ve 321 test,
+  `calistir_uretilenler` 5 sn ve sürücü alt Makefile'ı ile `lint`
+  derleme dahil 227 sn geçti.

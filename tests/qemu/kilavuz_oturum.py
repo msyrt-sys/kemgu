@@ -53,7 +53,7 @@ def kos(w):
         programlar[masa.name] = masa.read_bytes()
         cekirdek.result()
     yardim = kisa_yardim()
-    usb, nvme, sata = imajlar(w, programlar, dosyalar={"yardim.txt": yardim, "zson.txt": b"ilk\nson\n"})
+    usb, nvme, sata = imajlar(w, programlar, dosyalar={"yardim.txt": yardim, **ileti97.DOSYALAR})
     es = EthernetEs()
     with es, boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=(
             "-netdev", es.qemu_netdev(), "-device", "e1000,netdev=n0")) as (q, p, s):

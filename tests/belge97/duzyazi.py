@@ -144,6 +144,39 @@ def kutuphaneler():
     print(f"Standart kütüphane: {toplam} açıklamalı örnek")
 
 
+def sonuclar():
+    yazi = oku(STDLIB / "sonuc.md")
+    bol, = re.findall(r"^işlev böl\(x: tam32\) -> sonuç<tam32, tam32> \{.*?^\}", yazi, re.M | re.S)
+    ornekler = re.findall(
+        r"^(?:değişken r: sonuç<tam32, tam32> = )?"
+        r"((?:tamam_yap|hata_yap|basarili_mi|basarisiz_mi|ya_da|harita|harita_hata|bagla|"
+        r"sonuc_to_opsiyonel|sonuc_hata_opsiyonel|opsiyonel_to_sonuc)\(.*?\));? +// (\S+)", yazi, re.M)
+    if len(ornekler) != 21:
+        raise ValueError(f"sonuc.md: yerleşik sonuç örneği sayısı {len(ornekler)}")
+    kod = [kutuphane("sonuc"), bol, "işlev main() -> tam32 {"]
+    for no, (ifade, sonuc) in enumerate(ornekler, 1):
+        m = re.fullmatch(r"(tamam|hata)\((\d+)\)", sonuc)
+        if m:
+            ters = "hata" if m[1] == "tamam" else "tamam"
+            kod.append(f"değişken r{no}: sonuç<tam32, tam32> = {ifade};")
+            kod.append(f"eşleş r{no} {{ {m[1]}(x) => {{ eğer x != {m[2]} {{ ver {no}; }} }} "
+                       f"{ters}(e) => {{ ver {no}; }} }}")
+        else:
+            kod.append(kontrol(ifade, sonuc, no))
+    kod.append("ver 0; }")
+    with tempfile.TemporaryDirectory(dir="build") as td:
+        exe = derle(Path(td), "\n".join(kod))
+        subprocess.run([exe], check=True, timeout=10)
+    kaynak, = re.findall(r"^```kem\n(.*?)^```$", yazi, re.M | re.S)
+    ilk, ikinci = re.search(r"ilk satıra `([^`]+)`, ikinci satıra `([^`]+)` yazar", yazi).groups()
+    with tempfile.TemporaryDirectory(dir="build") as td:
+        exe = derle(Path(td), kutuphane("sonuc") + "\n" + kaynak)
+        cikti = subprocess.check_output([exe], timeout=10)
+        if cikti.replace(b"\r\n", b"\n") != f"{ilk}\n{ikinci}\n".encode():
+            raise ValueError(f"Metin hata tipi çıktısı farklı: {cikti}")
+    print(f"sonuc: {len(ornekler)} örnek ve metin hata tipi")
+
+
 def satirlar():
     yazi = oku(STDLIB / "dosya.md").split("### oku_satirlar\n", 1)[1].split("---", 1)[0]
     ornek, = re.findall(r"`(\[.*?\])` olur", yazi)
@@ -181,6 +214,7 @@ işlev main() -> tam32 {{
 
 if __name__ == "__main__":
     satirlar()
+    sonuclar()
     dersler()
     panikler()
     kutuphaneler()

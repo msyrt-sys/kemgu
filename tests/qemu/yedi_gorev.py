@@ -5,27 +5,16 @@ import re
 import tempfile
 import time
 
-from acilis_kaydi import icerik
-from ag_http_ham_es import ham_depo
-from bekle import bekle
-from duzenle_kahin import du_ekran
-from boru_kahin import BoruConsole
-from dalga12_fat import Fat
-from dalga12_kahin import boot
-from dalga42_masaustu_kahin import dose_kos
-from dalga58_pxe import derle
-from log_kahin import beklenen
-from surec_elf import derle as elf, denetle
-from surec_imaj import imajlar
 
-
-def adimlar():
-    metin = Path("belgeler/KEMGU_OS_Kullanici_Kilavuzu.md").read_text(encoding="utf-8")
+def adimlar(metin):
     bolum = metin.split("### Yedi adımda ilk oturum\n", 1)[1].split("\n##", 1)[0]
     adim = re.findall(r"^(\d)\. (.*)", bolum, re.M)
     if [s for s, _ in adim] != list("1234567"):
         raise ValueError("Yedi adım sırası değişti")
-    return [re.findall(r"`([^`]+)`", satir) for _, satir in adim]
+    satirlar = [re.findall(r"`([^`]+)`", satir) for _, satir in adim]
+    if list(map(len, satirlar)) != [1, 7, 5, 3, 8, 1, 1]:
+        raise ValueError("Yedi adımda eksik veya fazla girdi var")
+    return satirlar
 
 
 def yanit(desen):
@@ -36,7 +25,21 @@ def yanit(desen):
 
 
 def kos(w):
-    (hazir,), dosya, pencere, ag, program, (kayit,), (kapat,) = adimlar()
+    from acilis_kaydi import icerik
+    from ag_http_ham_es import ham_depo
+    from bekle import bekle
+    from duzenle_kahin import du_ekran
+    from boru_kahin import BoruConsole
+    from dalga12_fat import Fat
+    from dalga12_kahin import boot
+    from dalga42_masaustu_kahin import dose_kos
+    from dalga58_pxe import derle
+    from log_kahin import beklenen
+    from surec_elf import derle as elf, denetle
+    from surec_imaj import imajlar
+
+    metin = Path("belgeler/KEMGU_OS_Kullanici_Kilavuzu.md").read_text(encoding="utf-8")
+    (hazir,), dosya, pencere, ag, program, (kayit,), (kapat,) = adimlar(metin)
     if hazir != "KABUK_HAZIR" or kapat != "kapat" or pencere != [
             "baslat masaustu terminal 2", "Sol", "Super+Sol", "Super+Sağ", "Esc"]:
         raise ValueError("Açılış, döşeme veya kapatma adımları değişti")

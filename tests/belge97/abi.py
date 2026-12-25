@@ -67,6 +67,12 @@ def tablo():
             raise ValueError(f"{no}: ARM ve x86 imzaları farklı")
     siralar = sira()
     aciklama = sozluk("cagri.tsv", 3)
+    # Sürüm numarası iki dağıtıcıda da yalın sabit olarak dönüyor.
+    x86, = re.findall(r"num == KX_SIS_ABI_SURUMU \{ sonuc=(\d+);", oku("runtime/mimari/x86_64/kem_gorev_hw.kem"))
+    arm_donus = re.findall(r"num==40 \{ ver (\d+);", oku("runtime/mimari/arm64/kem_fd_hw.kem"))
+    if set(arm_donus) != {x86}:
+        raise ValueError("ABI sürümü mimarilerde farklı")
+    aciklama["abi_surumu"][2] = x86
     for no, (ad, yol) in ESKI.items():
         if no in dagitim:
             raise ValueError(f"Eski çağrı ile çakışma: {no}")
