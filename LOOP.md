@@ -6148,6 +6148,8 @@
     Artımlı sürücü `--tahliye-yok`u girdi karmasına katar. Kapılar: `tahliye_dongu`, `tahliye_uret`, `birim96`, `artimli`, `test/tahliye/olcek.kem`.
   - te97 (25.12) kırmızılarının kökü D-1063'tü: `dosya_metni` beş dosya işlevi daha çağırıyor, KEMGU-OS'un kullanıcı kütüphanesinde yoktular → konuktaki
     derleyici bağlanmıyordu (hedefli kapılar konakta yeşildi; bu bağı yalnız tam takım ölçüyor). x86 ve ARM64 karşılıkları yazıldı.
+  - `kabuk_check` bellek tavanı 85 → 90 MB: girdi büyüdü (dalga 100/101 kabuk kodu); aynı girdide tohum 80,5, yeni derleyici 85,5 MB. Oran kuralı
+    (yeni ≤ 1,25 × tohum) değişmedi.
   - Dalga 99 (çekirdek ve sürücü okuması) alındı: `bicimle --metin` ve iki panelli dosya yöneticisinde Türkçe ad hizası. Kapsam dar:
     35 dosya elle, 894 dosya yalnız otomatik tarandı.
 - 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün

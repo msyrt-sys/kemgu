@@ -25,6 +25,7 @@ RT=${RT:-build/kdl_runtime.o}
 # isaret eder ve dosya 'yok' gorunur. D-561'de olculdu: `[ -f ]` VAR
 # derken `diff` 'No such file' diyordu ve bu 'STDOUT farkli' diye
 # YANLIS ATFEDILIYORDU. build/ zaten .gitignore'da.
+# Derleyicinin standart çıktısı her platformda LF'tir (D-1063); ayrı derlenen programınki Windows'ta CRLF.
 source test/calisma_dizini.sh
 TMP=$(calisma_ac build/lexdiff) || exit 1
 calisma_izle "$TMP"
@@ -40,8 +41,8 @@ fi
 pass=0; fail=0
 for f in test/lex_korpus/*.kem; do
     [ -f "$f" ] || continue
-    "$KEMGU" --token "$f" 2>/dev/null > "$TMP/oracle.txt"
-    "$TMP/kemlex.exe" "$f" > "$TMP/aday.txt" 2>/dev/null
+    "$KEMGU" --token "$f" 2>/dev/null | tr -d '\r' > "$TMP/oracle.txt"
+    "$TMP/kemlex.exe" "$f" 2>/dev/null | tr -d '\r' > "$TMP/aday.txt"
     if diff -q "$TMP/oracle.txt" "$TMP/aday.txt" >/dev/null 2>&1; then
         echo "  ✅ $(basename "$f")"; pass=$((pass+1))
     else

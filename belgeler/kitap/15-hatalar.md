@@ -330,22 +330,25 @@ işlev main() -> tam32 {
 iade
 ```
 
-## P001 · Üst düzey ifade
+## T011 · Bilinmeyen tip
 
-<!-- ret P001 -->
+<!-- ret T011 -->
 ```kemgu
-yazdir_tam(3);
+yapı Nokta { x: tam32; }
 işlev main() -> tam32 {
+    değişken n: Nokat = Nokta { x: 3 };
     ver 0;
 }
 ```
 
-Çalıştırılacak ifadeyi bir işlevin gövdesine taşı.
+Tip adının yazımını düzelt. Ad başka modüldeyse `kullan` ile al.
 
 <!-- kos cikis=0 -->
 ```kemgu
+yapı Nokta { x: tam32; }
 işlev main() -> tam32 {
-    yazdir_tam(3);
+    değişken n: Nokta = Nokta { x: 3 };
+    yazdir_tam(n.x);
     ver 0;
 }
 ```
