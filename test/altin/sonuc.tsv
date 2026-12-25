@@ -2693,6 +2693,8 @@ test/moduller/ana_c27_turbofish_hata.kem	02079c41a41447c37d946547d8e633848ecec9d
 test/moduller/ana_c28_islev_deger.kem	ace60c463bda09159a14863533fefb7e50355a0b9964f35b80ec294c63a5e65c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c28_deger_mod"]}
 test/moduller/ana_c46_ayni_yapi.kem	a9874d7a6f9bde5dee59154104bf4c5b391d57958c2d2139e1796b8e7768450a	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c46_a","c46_b"]}
 test/moduller/ana_c70_ikiz.kem	58a98072e7cff3e0a6cddbfa79b7e7fdcd7adaae97182f96f814dc4160ddcadf	çalışma	15	boş	[]	{"tanı":["OK"],"önek":["c70_egri","c70_egri2","c70_hibrit","c70_tls"]}
+test/moduller/ana_d1067_metot.kem	ae49055052395cf7a7cf6976153b3051eda0515546469941239ef52f377065a5	ret	1	-	["T024:3:1","T040:1:1","T011:2:8","T011:3:49","T002:3:56","T002:4:83"]	-
+test/moduller/ana_d1067_metot_hata.kem	514560c8048c68345a905c0fd75299a27ed63815069cc5ee3e0cf1a933231f9a	ret	1	-	["T024:3:1","T040:1:1","T011:2:8","T011:3:49","T002:3:56"]	-
 test/moduller/ana_d3_c001_alias.kem	6bab1504da0f8683a517cad6d6b5b7194fa957e6f65fd78a823859511a290b7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_alias_ayri.kem	5785bfb0c5dd78d7614400807552c453ca93c989254708651e76eeb1f94b0e8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_nitelikli.kem	498fee0fe87edc108dd01564221191734b135183bfb80c4fbce1b3fa8cfe9691	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
@@ -2815,6 +2817,10 @@ test/moduller/c70_hibrit.kem	6f52a1b3e70a655c7315deb8fdc997d5fb336c58bb7188b0aaa
 test/moduller/c70_tls.kem	48fa328d58144eae38eb9a186ca29366bd7a509959eb28f4f4740f1bf753c225	modül	-	-	["OK"]	-
 test/moduller/cift_a.kem	c2a2a5fd7baa55d46505311315dfcc19c7197484316eb84bd88b7ca44ec469c3	modül	-	-	["OK"]	-
 test/moduller/cift_b.kem	29379576096efb10909c0baaa9e5d5f33724ce3d592d5c100410d63bb1f85ec8	modül	-	-	["OK"]	-
+test/moduller/d1067/bir.kem	68c2966fb760aa0a6192b67046324e6cda6e1ca1f40bf2b665b9041da24ee5f6	modül	-	-	["T040:1:1","T011:2:8","T011:3:49","T002:3:56"]	-
+test/moduller/d1067/iki.kem	e98d38c9663aedb9ea03bd4c0c23a7ce29a61a449c61a7af3d9330ca3d756458	modül	-	-	["T040:1:1","T011:2:8","T011:3:49","T002:3:56"]	-
+test/moduller/d1067/tip.kem	5ea9db5b4d12d4f05f9769267423bd2844f89ae0550b68357b7bde3de366fcdf	modül	-	-	["OK"]	-
+test/moduller/d1067/uc.kem	f222ad1473a4d949122fc8fc5f99a4c5720f47059b67684bdb15a246a1aadd11	modül	-	-	["T040:1:1","T002:4:83"]	-
 test/moduller/d3_asli_surucu_api.kem	65c6e4feb4d3be93764198a10612d5339e7ff45bc84424cce56b977f0e7a86eb	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["drivers","kdl"]}
 test/moduller/d3_c007_api.kem	e5f51fae60807ceb0477ebf516f6aaacc74d3552833534d940c374b915e174ae	modül	-	-	["OK"]	-
 test/moduller/d3_c007_tipler.kem	a08650acdb6b0f89245adac94b9856040ea4bacdaaecf984204885fadd408fab	modül	-	-	["OK"]	-

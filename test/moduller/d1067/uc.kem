@@ -1,0 +1,4 @@
+kullan d1067::bir::{bir_al};
+dışa yapı Sayi { genel n: tam32; }
+uygula Sayi { işlev al(&kendin) -> tam32 { ver kendin.n + 40; } }
+dışa işlev uc_al() -> tam32 { değişken s: Sayi = Sayi { n: 1 }; ver s.al() + bir_al(); }

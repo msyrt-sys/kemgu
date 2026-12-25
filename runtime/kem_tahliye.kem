@@ -269,11 +269,16 @@ küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (
     değişken u: tam64 = ust olarak tam64;
     eğer a == 0 veya a == u { ver; }
     eğer u == 0 { kdl_bolge_serbest(alt); ver; }
-    değişken son: tam64 = kt_oku(u);
-    eğer son == 0 { kt_yaz(u, kt_oku(a)); }
-    değilse {
+    // [D-1067] G123: alt'ın blokları ust'un etkin bloğunun ARDINA girer; iş alt'ın blok sayısı kadardır. Sona eklemek ust'u her
+    // seferinde baştan yürüyordu (n eklemede n²). Başlıkta son blok alanı yok: yerleşim çekirdekle ortak.
+    değişken ilk: tam64 = kt_oku(u);
+    değişken son: tam64 = kt_oku(a);
+    eğer ilk == 0 { kt_yaz(u, son); }
+    değilse eğer son != 0 {
+        değişken bas: tam64 = son;
         iken kt_oku(son) != 0 { son = kt_oku(son); }
-        kt_yaz(son, kt_oku(a));
+        kt_yaz(son, kt_oku(ilk));
+        kt_yaz(ilk, bas);
     }
     değişken bs: *tam32 = (u + 8) olarak *tam32;
     *bs = *bs + kt_oku32(a + 8);

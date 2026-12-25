@@ -450,6 +450,7 @@ yapı Ayr {
     si_kim: Dizi<metin>; mg_kim: Dizi<metin>;
     cc_dis: Dizi<metin>;                                             // başka dosyadan gelen çeşitler
     um_ad: Dizi<metin>; um_tam: Dizi<metin>; um_an: Dizi<metin>;     // içe aktarılan `uygula` metotları: `Tip.metot` · hedefin tam tipi · metot anahtarı
+    um_cift: tam32;          // [D-1067] başka bir modülün metoduyla çakışan içe aktarım sayısı
     cap_rt: Dizi<metin>; rt_dis_yok: tam32;                          // içe aktarılan gerçekzamanlı işlevler · 1: içe aktarma döngüsel, çağrılamazlar
     glob_d: tam32;                                                   // yeniden yayımlanan `::*` zincirinin derinliği
     mod_ad: Dizi<metin>;     // D-362: bilinen modül adları (yüklenen + `modül m` + alias) — T016
@@ -23545,6 +23546,7 @@ işlev capraz_ozellik_tasi(p: &değişken Ayr, mp: &değişken Ayr, mkok: tam32)
         dizi_ekle(p.uyg_hep, uy);
         eğer ay_listede(mp.uyg_gen, uh) { dizi_ekle(p.uyg_gen, uy); }
     }
+    değişken once: tam32 = dizi_boyut(p.um_ad);
     değişken i: tam32 = 0;
     iken i < dizi_boyut(mp.uyg_hep) {
         değişken u: tam32 = dizi_al(mp.uyg_hep, i);
@@ -23554,7 +23556,16 @@ işlev capraz_ozellik_tasi(p: &değişken Ayr, mp: &değişken Ayr, mkok: tam32)
             değişken m: tam32 = dizi_al(mp.cocuk, dizi_al(mp.a_cb, u) + k);
             eğer dizi_al(mp.a_tk, m) == TK_ISLEV {
                 değişken ma: metin = nokta_son(dizi_al(mp.a_deg, m));
-                dizi_ekle(p.um_ad, mangle(metot_kok_adi(mp, ht), ma)); dizi_ekle(p.um_tam, uygula_tam(mp, u, ht)); dizi_ekle(p.um_an, mangle(uyg_anahtar(mp, u), ma));
+                değişken ad: metin = mangle(metot_kok_adi(mp, ht), ma);
+                değişken tam: metin = uygula_tam(mp, u, ht);
+                değişken an: metin = mangle(uyg_anahtar(mp, u), ma);
+                // [D-1067] G116: iki modül aynı tipe aynı metodu yazmış; ikisi de tek başına doğrudur, birlikte aynı simge iki kez üretilirdi.
+                değişken e: tam32 = dz_ilk(&değişken p.umx_x, p.um_ad, ad);
+                iken e >= 0 {
+                    eğer (e < once) ve (metin_esit(dizi_al(p.um_an, e), an) veya (tam_farkli(dizi_al(p.um_tam, e), tam) == yanlış)) { p.um_cift = p.um_cift + 1; }
+                    e = dz_sonraki(&değişken p.umx_x, e);
+                }
+                dizi_ekle(p.um_ad, ad); dizi_ekle(p.um_tam, tam); dizi_ekle(p.um_an, an);
             }
             k = k + 1;
         }
@@ -32008,7 +32019,9 @@ işlev kullan_yukle_hepsi(p: &değişken Ayr, kok: tam32) -> tam32 {
             // iki yükleme geçişi var; parite için ikisi de. ÖNKOŞUL: runtime'ın
             // UTF-8 yol desteği (D-362 kdl_fopen_utf8) — yoksa `kütüphane/`
             // modülleri açılamaz ve GEÇERLİ dosyalar sahte T040 alır.
+            değişken cift: tam32 = p.um_cift;
             değişken myr: tam32 = modul_yukle(p, dizi_al(p.a_deg, c), p.giris_dizin, kok);
+            eğer p.um_cift > cift { sekil_hata(p, c, "T024"); }   // [D-1067]
             eğer myr == 0 - 3 { sekil_hata(p, c, "T046"); myr = 0; }   // [D-988] modül yüklü; ad kullanılabilir
             eğer myr == 0 - 2 {
                 // [D-890] ayrıştırma hatalı modül: C TEK T040 basar ve onu YÜKLEME geçişinden SONRA (tip
@@ -32735,7 +32748,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         ck_metin: "", ck_is: "", ck_ad: [], ck_yer: [], ck_gen: [], ck_esy: [], ck_esk: [], ck_ym: [], ck_ya: [], ck_yh: [],
         tn_ad: [], tn_yer: [], tn_gen: [], tn_acik: 0, kim: "", kim_dosya: "", kr_bas: [], kr_son: [], kr_kim: [], kr_dos: [], sr_ad: [], sr_i: 0,
         mo_yol: [], mo_ic: [], ku_kim: [], ku_tak: [], ku_ad: [], ku_yol: [], ku_nok: [], kuk_k: [], kuk_kap: 0, kuk_boy: 0, kuk_snr: [], kuk_son: [], si_kim: [], mg_kim: [],
-        ku_sec: [], ku_sat: [], ku_sut: [], cc_dis: [], um_ad: [], um_tam: [], um_an: [], ly_dis: [], cap_rt: [], rt_dis_yok: 0, glob_d: 0,
+        ku_sec: [], ku_sat: [], ku_sut: [], cc_dis: [], um_ad: [], um_tam: [], um_an: [], um_cift: 0, ly_dis: [], cap_rt: [], rt_dis_yok: 0, glob_d: 0,
         cv_cesit: [], cv_ad: [], cv_pc: [], cv_pb: [], cv_pt: [], cv_ptn: [], cv_pyapi: [], cc_ad: [], cc_node: [],
         lbl: 0, bb_term: 0,
         ea_devam: [], ea_derinlik: 0, ds_ad: [], ds_dz: [], ds_n: 0, ds_yig: [], ds_yn: 0, ds_alici: 0 - 1, ds_onb_ad: [], ds_onb_r: [], fn_mo: [], fn_ad: [], fh_k: [], fh_kap: 0, fh_boy: 0, gh_k: [], gh_kap: 0, gh_boy: 0, yh_k: [], yh_kap: 0, yh_boy: 0, kuh_k: [], kuh_kap: 0, kuh_boy: 0, fgh_k: [], fgh_kap: 0, fgh_boy: 0, sih_k: [], sih_kap: 0, sih_boy: 0, sih_snr: [], sih_son: [], oh_k: [], oh_kap: 0, oh_boy: 0, oh_snr: [], oh_son: [], gch_k: [], gch_kap: 0, gch_boy: 0, gch_ad: [], gch_snr: [], gch_son: [], dob_k: [], dob_kap: 0, dob_boy: 0, ut_kok: 0 - 1, ut_ad: [], ut_k: [], ut_kap: 0, pih_k: [], pih_kap: 0, pih_boy: 0, sh_k: [], sh_kap: 0, sh_boy: 0, fn_yerlesik_n: 0, fn_ret: [], fn_risz: [], fn_relem: [], fn_reisz: [], fn_remet: [], fn_node: [], son_tip: "i32", cur_ret: "i32", cur_ret_elem: "", rho_ref: "%rho",

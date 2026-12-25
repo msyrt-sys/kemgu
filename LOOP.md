@@ -1047,15 +1047,15 @@
       yol kabul edilsin mi, dil 1.0 donmadan karar.
 - [x] G112 (✓ D-1053) [S] (D-1044, H2) `tamam(g) => { ver g; }` ile dönen yakalamalı kapanış G006 akışında izlenmiyor (av e kalıntısı); G42 ile birlikte.
 - [x] G115 (✓ dalga 100) [S] (dalga 97) kabukta tırnak içindeki `->` çıktı yönlendirmesi sayılıyor (`echo "a -> b"`).
-- [ ] G116 [S] (D-1056) iki modül aynı içe aktarılmış tipe aynı adlı metot yazarsa T024 yerine clang "invalid redefinition" veriyor.
+- [x] G116 (✓ D-1067) [S] (D-1056) iki modül aynı içe aktarılmış tipe aynı adlı metot yazarsa T024 yerine clang "invalid redefinition" veriyor.
 - [x] G117 (✓ D-1063, D-1064; 019 belgede) [M] (dalga 98) C98-001…020: yarım/bozuk/dev girdide derleyici (NUL sonrası, yazma hatası, tanı yağmuru, karesel süreler, LSP evreleri).
   Kayıtlar `docs/drivers/codex98_bulgular.md`, açık liste `tests/girdi98/acik.tsv`.
 - [x] G118 (✓ 25.12 kuruldu) [S] G6 koşucusunda `qemu-system-aarch64` yok: `test_surucu_genis` orada başlamıyor (ortak ön koşul ARM ister).
-- [ ] G119 [S] (D-1062) seçilerek alınan yinelenmiş `uygula`da T024 eksik (`T024_uygunluk_kontrol_2.kem`, `calistir_modul_cifti`nin tek bilinen farkı).
+- [x] G119 (✓ bilinçli davranış; gerekçe `test/garanti/modul_farki.tsv`: metotsuz özellikte zararsız, metotluda T024 çıkıyor) [S] (D-1062) seçilerek alınan yinelenmiş `uygula`da T024 eksik (`T024_uygunluk_kontrol_2.kem`, `calistir_modul_cifti`nin tek bilinen farkı).
 - [x] G120 (✓ D-1065, dalga 101) [S] (D-1060) çekirdek `kanal`ında iki gönderen/iki alan; kesme girişinde FP/NEON saklama.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [ ] G122 [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyor.
-- [ ] G123 [S] (D-1064) çeşit yükünün IR metni n² büyüyor; bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
+- [ ] G123 [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
   FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
 - [x] G113 (✓ D-1051) [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
@@ -6146,6 +6146,8 @@
   - D-1066 (H4, D-1047'nin ölçek yarısı): tahliye açıkken iş ve bellek canlı durumla doğrusal. Döngü bölgesinin ilk bloğu küçük ve her blokta iki katı,
     kullanım sayacı O(1), kaynak blok aranması sıralı tablodan, bölge ekleme liste yürümez; tahsissiz döngü bölge açmaz; yürüyücüler birime özeldir.
     Artımlı sürücü `--tahliye-yok`u girdi karmasına katar. Kapılar: `tahliye_dongu`, `tahliye_uret`, `birim96`, `artimli`, `test/tahliye/olcek.kem`.
+  - D-1067 (H3/H1, G116, G123): iki modül aynı tipe aynı adlı metodu yazarsa içe aktaran `kullan` satırında T024 (eskiden denetim geçiyor, clang
+    "invalid redefinition" veriyordu). Çekirdeğin `kdl_bolge_ekle`si blok listesini artık baştan yürümüyor (alt'ın blokları etkin bloğun ardına).
   - te97 (25.12) kırmızılarının kökü D-1063'tü: `dosya_metni` beş dosya işlevi daha çağırıyor, KEMGU-OS'un kullanıcı kütüphanesinde yoktular → konuktaki
     derleyici bağlanmıyordu (hedefli kapılar konakta yeşildi; bu bağı yalnız tam takım ölçüyor). x86 ve ARM64 karşılıkları yazıldı.
   - `kabuk_check` bellek tavanı 85 → 90 MB: girdi büyüdü (dalga 100/101 kabuk kodu); aynı girdide tohum 80,5, yeni derleyici 85,5 MB. Oran kuralı

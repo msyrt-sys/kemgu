@@ -1,0 +1,4 @@
+// [D-1067] G116 pozitifi: aynı modüle iki yoldan ulaşmak ve başka modülün ADAŞ tipine aynı adlı metot yazmak serbest.
+kullan d1067::bir::{bir_al};
+kullan d1067::uc::{uc_al};
+işlev main() -> tam32 { ver bir_al() + uc_al(); }
