@@ -29,7 +29,7 @@ def hazirla(w, d, ortak, arm=False):
     # Başlangıç kodundan sonra sabit konum. BSS için yükleyici sıfırlı heap verir.
     taban, heap = 0x54200000 + 32, 0x54600000
     hedef = 'x86_64-unknown-none'
-    parcalar = [*ortak[:4], 'runtime/mimari/x86_64/kullanici/ir_calisma.kem']
+    parcalar = [*ortak[:5], 'runtime/mimari/x86_64/kullanici/ir_calisma.kem']
     mimari = 'x86_64-none'
     dis = GIRISLER
     ozel = ('ir_cikis', 'ir_sifir', 'ir_kaydir')

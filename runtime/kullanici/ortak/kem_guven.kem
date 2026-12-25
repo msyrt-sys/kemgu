@@ -1,0 +1,153 @@
+// Kullanıcı alanı güven deposu. Sistem paketi imajın /guven dizinindedir.
+kullan drivers::kripto::x509_pem::{ PEM_PAKET_SINIRI, pem_sertifikalar, pem_guven_oku, pem_sertifika_yaz };
+kullan drivers::kripto::x509::{ X509Sertifika, x509_ayristir };
+kullan drivers::uygulama::ozet::{ ozet_sha256 };
+
+sabit KGT_SISTEM: metin = "/KEMGU/KOKLER.PEM";
+
+işlev kguven_ev(argc: tam64, argv: tam64) -> metin {
+    değişken i: tam64 = argc+1;
+    iken i<argc+65 ve sis_alan(argv,i)!=0 {
+        değişken s: metin = sis_argv(argv,i);
+        eğer metin_uzunluk(s)>5 ve kag_esit(metin_kes(s,0,5),"HOME=") ve metin_bayt(s,5)==47 {
+            ver metin_kes(s,5,metin_uzunluk(s)-5);
+        }
+        i=i+1;
+    }
+    ver "/ev";
+}
+
+işlev kguven_dizin(ev: metin) -> metin { ver metin_birlestir(ev,"/.guven"); }
+
+işlev kguven_dosya(yol: metin, p: tam64, eksik: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
+    değişken b: Dizi<dtam8> = [];
+    değişken durum: tam64 = sis_bilgi(yol,p);
+    eğer durum== -2 ve eksik { ver tamam(b); }
+    eğer durum<0 veya sis_alan(p,1)!=0 { ver hata("Güven dosyası açılamadı"); }
+    değişken boy: tam64 = sis_alan(p,0);
+    eğer boy<1 veya boy>(PEM_PAKET_SINIRI olarak tam64) { ver hata("Güven dosyası boyut sınırı"); }
+    değişken fd: tam64 = sis_ac(yol,0);
+    eğer fd<0 { ver hata("Güven dosyası açılamadı"); }
+    eğer boy>16384 ve sis_dosya_akis(fd,1,boy)<0 { sis_kapat(fd); ver hata("Güven dosyası okunamadı"); }
+    b=dizi_olustur(boy olarak tam32);
+    iken (dizi_boyut(b) olarak tam64)<boy {
+        değişken n: tam64 = sis_oku(fd,p,4096);
+        eğer n<1 veya n>boy-(dizi_boyut(b) olarak tam64) {
+            sis_kapat(fd); ver hata("Güven dosyası okunamadı");
+        }
+        değişken i: tam64 = 0;
+        iken i<n { dizi_ekle(b,sis_bayt_al(p+i) olarak dtam8); i=i+1; }
+    }
+    sis_kapat(fd);
+    ver tamam(b);
+}
+
+işlev kguven_kayit_adi(ad: metin) -> mantıksal {
+    eğer metin_uzunluk(ad)!=68 veya değil kag_esit(metin_kes(ad,64,4),".pem") { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i<64 {
+        değişken b: tam32 = metin_bayt(ad,i) olarak tam32;
+        eğer değil ((b>=48 ve b<=57) veya (b>=97 ve b<=102)) { ver yanlış; }
+        i=i+1;
+    }
+    ver doğru;
+}
+
+işlev kguven_kullanici_adlari(ev: metin,p: tam64) -> sonuç<Dizi<metin>,metin> {
+    değişken d: metin = kguven_dizin(ev);
+    değişken adlar: Dizi<metin> = [];
+    değişken fd: tam64 = sis_ac(d,16);
+    eğer fd== -2 { ver tamam(adlar); }
+    eğer fd<0 { ver hata("Kullanıcı güven dizini açılamadı"); }
+    iken doğru {
+        değişken boy: tam64 = sis_dizin_oku(fd,p,4095);
+        eğer boy<=0 {
+            sis_kapat(fd);
+            eğer boy<0 { ver hata("Kullanıcı güven dizini okunamadı"); }
+            ver tamam(adlar);
+        }
+        sis_bayt_koy(p+boy,0);
+        değişken i: tam32 = 0;
+        değişken bas: tam32 = 0;
+        değişken liste: metin = sis_dize(p);
+        iken i<(boy olarak tam32) {
+            eğer metin_bayt(liste,i)==10 {
+                değişken ad: metin = metin_kes(liste,bas,i-bas);
+                eğer kguven_kayit_adi(ad) {
+                    eğer dizi_boyut(adlar)>=128 { sis_kapat(fd); ver hata("Kullanıcı güven deposu kayıt sınırı"); }
+                    dizi_ekle(adlar,ad);
+                }
+                bas=i+1;
+            }
+            i=i+1;
+        }
+    }
+    ver hata("Kullanıcı güven dizini okunamadı");
+}
+
+işlev kguven_topla(g: Dizi<X509Sertifika>, yol: metin,p: tam64,eksik: mantıksal)
+                   -> sonuç<mantıksal,metin> {
+    eşleş kguven_dosya(yol,p,eksik) {
+        hata(e) => { ver hata(e); }
+        tamam(b) => {
+            eğer dizi_boyut(b)==0 { ver tamam(doğru); }
+            eşleş pem_guven_oku(b) {
+                hata(e) => { ver hata(e); }
+                tamam(sertifikalar) => { için s: sertifikalar { dizi_ekle(g,s); } }
+            }
+        }
+    }
+    ver tamam(doğru);
+}
+
+işlev kguven_yukle(ev: metin,p: tam64) -> sonuç<Dizi<X509Sertifika>,metin> {
+    değişken g: Dizi<X509Sertifika> = [];
+    eşleş kguven_topla(g,KGT_SISTEM,p,doğru) { hata(e) => { ver hata(e); } tamam(v) => {} }
+    eşleş kguven_kullanici_adlari(ev,p) {
+        hata(e) => { ver hata(e); }
+        tamam(adlar) => {
+            değişken taban: metin = metin_birlestir(kguven_dizin(ev),"/");
+            için ad: adlar {
+                eşleş kguven_topla(g,metin_birlestir(taban,ad),p,doğru) {
+                    hata(e) => { ver hata(e); }
+                    tamam(v) => {}
+                }
+            }
+        }
+    }
+    ver tamam(g);
+}
+
+işlev kguven_kaydet(der: Dizi<dtam8>,ev: metin,p: tam64) -> sonuç<metin,metin> {
+    eşleş x509_ayristir(der) {
+        hata(e) => { ver hata(e); }
+        tamam(s) => {
+            eğer değil s.ca veya (s.kullanim>=0 ve (s.kullanim&4)==0) veya s.bilinmeyen_kritik {
+                ver hata("Güven deposuna desteklenen bir CA sertifikası ekleyin");
+            }
+        }
+    }
+    değişken d: metin = kguven_dizin(ev);
+    değişken r: tam64 = sis_olustur_dizin(d);
+    eğer r<0 ve r!= -17 { ver hata("Kullanıcı güven dizini oluşturulamadı"); }
+    değişken ozet: metin = ozet_sha256(der);
+    değişken yol: metin = metin_birlestir(metin_birlestir(d,"/"),metin_birlestir(ozet,".pem"));
+    değişken cikti: Dizi<dtam8> = pem_sertifika_yaz(der);
+    değişken n: tam64 = dizi_boyut(cikti) olarak tam64;
+    değişken fd: tam64 = sis_ac(yol,3);
+    eğer fd<0 { ver hata("Kullanıcı güven dosyası açılamadı"); }
+    r=sis_dosya_akis(fd,2,n);
+    değişken i: tam64 = 0;
+    iken r>=0 ve i<n {
+        değişken k: tam64 = n-i;
+        eğer k>4096 { k=4096; }
+        değişken j: tam64 = 0;
+        iken j<k { sis_bayt_koy(p+j,cikti[(i+j) olarak tam32] olarak tam32); j=j+1; }
+        r=kag_hepsini_yaz(fd,p,k);
+        i=i+k;
+    }
+    eğer r>=0 { r=sis_dosya_akis(fd,3,0); }
+    sis_kapat(fd);
+    eğer r<0 { ver hata("Kullanıcı güven dosyasına yazılamadı"); }
+    ver tamam(ozet);
+}

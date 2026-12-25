@@ -55,3 +55,22 @@ genel işlev elf64_plan(b: Dizi<dtam8>,tablo: Dizi<dtam8>,bas: tam64,boy: tam64)
     eğer değil giris_var { ver hata("giris"); }
     ver tamam(Elf64 { tur: tur, makine: makine, giris: giris, yuklemeler: xs });
 }
+
+// Sayfa izinleri ve giriş noktası iki mimarinin ortak sözleşmesidir.
+genel işlev elf64_surec(e: Elf64,makine: tam32,alt: tam64,heap: tam64) -> mantıksal {
+    eğer e.tur != 2 veya e.makine != makine { ver yanlış; }
+    değişken giris: mantıksal = yanlış;
+    için s: e.yuklemeler {
+        eğer s.bellek_boyu > 0 {
+            eğer s.hiza != 4096 veya s.sanal_adres % 4096 != 0 veya s.sanal_adres < alt
+                veya s.sanal_adres >= heap veya s.bellek_boyu > heap - s.sanal_adres
+                veya (s.bayraklar != 4 ve s.bayraklar != 5 ve s.bayraklar != 6) { ver yanlış; }
+            eğer s.bayraklar == 5 ve e.giris >= s.sanal_adres ve e.giris - s.sanal_adres < s.dosya_boyu {
+                giris = doğru;
+            }
+        }
+    }
+    // Segmentlerin ayrı sayfa başlarında başlaması ve ELF64'ün örtüşme denetimi,
+    // aynı sayfaya iki farklı izin verilmesini de önler.
+    ver giris;
+}

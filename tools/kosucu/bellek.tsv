@@ -192,3 +192,5 @@ calistir_x86_masa100	512	2
 calistir_arm_masa102	256	1
 calistir_arm_yigin102	256	1
 calistir_kabuk102	256	1
+calistir_arm_surec103	384	1
+calistir_arm_masa103	512	1

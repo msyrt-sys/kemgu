@@ -1,12 +1,12 @@
 ag.kem	0
-agacden.kem	2
+agacden.kem	1
 agakim.kem	0
 alanla.kem	0
 bicimle.kem	0
 bolme.kem	0
 boruden.kem	1
 bul.kem	1
-buyukelf.kem	3
+buyukelf.kem	1
 cevir.kem	0
 ciz.kem	0
 cozumle.kem	0
@@ -27,7 +27,7 @@ grep.kem	0
 guven.kem	0
 head.kem	0
 herbiri.kem	0
-hesap.kem	1
+hesap.kem	0
 hesapla.kem	0
 indir.kem	0
 isden.kem	0
@@ -37,7 +37,7 @@ izlemeyuk.kem	0
 kaynakden.kem	1
 kedi.kem	1
 kelime_avi.kem	0
-kemgu.kem	2
+kemgu.kem	1
 kemgu_arm_llvm.kem.in	0
 kemgu_denetim.kem.in	0
 kes.kem	0
@@ -50,7 +50,7 @@ kilavuz/pencere.kem	0
 kilavuz/yakornek.kem	0
 kilavuz/yankiornek.kem	0
 kilitle.kem	0
-masaustu.kem	89
+masaustu.kem	84
 merhaba.kem	1
 metin_esit.kem	0
 nc.kem	0
@@ -70,7 +70,7 @@ resim.kem	0
 saat.kem	1
 say.kem	1
 sinyal.kem	2
-smpden.kem	2
+smpden.kem	1
 sohbet.kem	0
 soketdeney.kem	1
 sort.kem	0

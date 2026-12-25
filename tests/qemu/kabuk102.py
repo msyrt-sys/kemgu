@@ -39,6 +39,9 @@ OTURUM = [
     ('isler', ''), ('baslat hesap uzun &', 'pid=2'), ('oldur -SONLANDIR 2', ''),
     ('bekle %2', '[hesap pid=2 SONLANDIRILDI: sonlandir (kullanici)]'),
     ('sonuc', '143'), ('oldur -DURDUR 2', 'HATA pid bulunamadi'),
+    ('baslat hesap uzun &', 'pid=3'), ('oldur -DURDUR 3', '[3] durdu'),
+    ('arka 3', ''), ('sonlandir %3', ''),
+    ('onplan %3', '[hesap pid=3 SONLANDIRILDI: sonlandir (kullanici)]'),
     ('cd /ev', ''), ('pwd', '/ev'), ('mkdir /ev/yeni', ''),
     ('echo "a | b"', 'a | b'), ("echo 'a > b'", 'a > b'),
     ('echo ilk > /ev/son', ''), ('echo son >> /ev/son', ''),
@@ -79,11 +82,11 @@ def oturum(komut, uzanti):
     for s, hedef in OTURUM:
         b = komut(s)
         print(s, b, flush=True)
-        if s in ('isler', 'ps', 'onplan %1', 'bekle %2') and hedef:
+        if s in ('isler', 'ps', 'onplan %1', 'bekle %2', 'onplan %3') and hedef:
             assert b.count(b'hesap.'+uzanti) == 1, (s, b)
             b = b.replace(b'hesap.'+uzanti, b'hesap')
         if s == 'ps' and hedef:
-            # Gerçek dilim sayacı ELF'te zamanlayıcı, betikte tamamlanan adım sayısıdır.
+            # İki gerçek ELF aynı sayıda zaman dilimi kullanmak zorunda değildir.
             assert re.fullmatch(rb'1 durdu hesap [0-9]+\n', b), b
             b = b.rsplit(b' ', 1)[0]+b' N\n'
         assert b == ((hedef+'\n').encode() if hedef else b''), (s, b, hedef)
@@ -91,14 +94,22 @@ def oturum(komut, uzanti):
     return satirlar
 
 
-def arm(w, imaj, n):
-    betik = b'iken ayarla SABIT=1\nson\n'
-    disk = {'bin': {'hesap.ks': betik}, 'veri': {'tan.ks': KAYNAK}}
+def arm_elfleri(w, derleyici):
+    programlar = {}
+    for ad in ('echo', 'wc', 'hesap'):
+        elf = w/f'arm-{ad}.elf'
+        derle(derleyici, Path(f'test/kullanici/{ad}.kem'), elf, arm=True)
+        programlar[ad+'.elf'] = elf.read_bytes()
+    return programlar
+
+
+def arm(w, imaj, n, programlar):
+    disk = {'bin': programlar, 'veri': {'tan.ks': KAYNAK}}
     ek = ('-smp', str(n), '-no-reboot', '-rtc', f'base={RTC.isoformat()},clock=vm')
     with kabuk_ac(w, imaj, dosyalar=disk, ek=ek) as (c, q, _):
         sim = semboller(imaj.with_suffix('.elf'))
         assert len(q.call('query-cpus-fast')) == sayac(q, w, sim['kas_adet']) == n
-        sonuc = oturum(c.komut, b'ks')
+        sonuc = oturum(c.komut, b'elf')
     fat = veri_fat(w/'disk.img')
     fat.verify_info()
     assert fat.get('/son') == fat.get('/yeni/iki') == b'ilk\nson\n'
@@ -124,8 +135,8 @@ def x86(w, programlar, n):
                 assert ham.startswith(b'\n') and ham.endswith(b'KABUK_HAZIR\n'), (s, ham)
                 veri = ham[1:-len(b'KABUK_HAZIR\n')]
                 # SMP'de ek işlemci duraklama bildirimini istemden sonra yayımlayabilir.
-                if s == 'oldur -DURDUR 1' and not veri:
-                    veri = seri.bekle(b'[1] durdu\n', 10)
+                if s.startswith('oldur -DURDUR ') and not veri:
+                    veri = seri.bekle(f'[{s.split()[-1]}] durdu\n'.encode(), 10)
                 return veri
 
             sonuc = oturum(gonder, b'elf')
@@ -141,8 +152,9 @@ def kos(w, derleyici):
         elf = w/f'{ad}.elf'
         derle(derleyici, Path(f'test/kullanici/{ad}.kem'), elf)
         programlar[elf.name] = elf.read_bytes()
+    arm_programlar = arm_elfleri(w, derleyici)
     for n in (2, 4):
-        a = arm(w/f'arm{n}', Path('build/kem_os.img').resolve(), n)
+        a = arm(w/f'arm{n}', Path('build/kem_os.img').resolve(), n, arm_programlar)
         x = x86(w, programlar, n)
         assert a == x and len(x) == len(OTURUM)
         print(n, 'CPU', len(x), 'komut', sum(map(len, x)), 'satır ARM64/x86 OK')

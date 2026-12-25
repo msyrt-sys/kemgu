@@ -32,3 +32,4 @@ lint102:
 	@git diff --check origin/main -- tests/qemu/*102* tests/drivers/mk/102-* test/kapi_haritasi.d/102-* docs/drivers/codex102_*
 	@python3 -B -Werror -c 'import sys, pathlib; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*102.py tests/qemu/bm_istisna.py
 endif
+include tests/drivers/mk/103-surec.mk

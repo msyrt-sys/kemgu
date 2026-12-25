@@ -2244,9 +2244,8 @@ işlev ks_sinyal_hazirla(y: tam64,b: &değişken KsvBaglam,cok: mantıksal) -> t
         b.olay_maskesi=b.sinyal.maske; b.son_tik=b.sinyal.son_tik; b.bekleme_kurulu=b.sinyal.bekleme_kurulu;
         b.sinyal.etkin=yanlış; b.sinyal.donuyor=yanlış;
     }
-    eğer b.sinyal.bekleyen==0 veya b.sinyal.etkin { ver 0; }
-    değişken kod: tam64=KSV_KULLANICI1;
-    eğer (b.sinyal.bekleyen&(1<<KSV_SONLANDIR))!=0 { kod=KSV_SONLANDIR; }
+    değişken kod: tam64=kg_sinyal_sec(b.sinyal.bekleyen,b.sinyal.etkin);
+    eğer kod==0 { ver 0; }
     b.sinyal.bekleyen=b.sinyal.bekleyen^(1<<kod);
     değişken isleyici: tam64=dizi_al(b.sinyal.isleyiciler,kod olarak tam32);
     değişken kosucu: tam64=dizi_al(b.sinyal.kosucular,kod olarak tam32);

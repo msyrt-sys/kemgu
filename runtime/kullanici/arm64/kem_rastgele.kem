@@ -1,0 +1,5 @@
+// EL0 için donanım entropi hizmeti yok. Oturum kurulmadan hata döndür.
+işlev kul_rastgele_kaynak() -> tam32 { ver 0; }
+işlev kul_rastgele_tohum() -> sonuç<Dizi<dtam8>,metin> {
+    ver hata("ARM64 EL0 donanım rastgelelik kaynağı yok");
+}

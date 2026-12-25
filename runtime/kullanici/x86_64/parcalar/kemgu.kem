@@ -1,0 +1,25 @@
+çıplak işlev kemgu_arac_cagir(rho: *tam8, token: tam64) -> tam32 {
+    değişken sonuc: tam32 = 0;
+    güvensiz {
+        satıriçi_asm {
+            mimari: x86_64
+            şablon: r#"movq %rsp, %r11
+andq $$-16, %rsp
+subq $$16, %rsp
+movq %r11, (%rsp)
+testq %rsi, %rsi
+jz 1f
+call kemgu_lexer_main
+jmp 2f
+1: call kemgu_denetim_main
+2:
+movq (%rsp), %rsp"#
+            çıktı("={eax}", &sonuc)
+            girdi("{rdi}", rho) girdi("{rsi}", token)
+            bozulan("~{rdi}") bozulan("~{rsi}") bozulan("~{rdx}") bozulan("~{rcx}")
+            bozulan("~{r8}") bozulan("~{r9}") bozulan("~{r10}") bozulan("~{r11}")
+            bozulan("~{memory}") bozulan("~{cc}")
+        }
+    }
+    ver sonuc;
+}

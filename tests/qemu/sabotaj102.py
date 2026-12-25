@@ -66,10 +66,10 @@ DENEYLER = [
 ]
 
 
-def dene(w, imaj, ad, hedef):
+def dene(w, imaj, ad, hedef, programlar):
     try:
         if ad == 'kabuk':
-            kabuk102.arm(w, imaj, 2)
+            kabuk102.arm(w, imaj, 2, programlar)
         else:
             w.mkdir()
             # Sadece beklenen bozuk karede beklemeyi kısalt.
@@ -94,8 +94,9 @@ def dene(w, imaj, ad, hedef):
 def kos():
     with TemporaryDirectory(dir='build', prefix='s102-') as td:
         w = Path(td).resolve()
+        programlar = kabuk102.arm_elfleri(w, 'build/codegen')
         imaj = Path('build/kem_os.img').resolve()
-        kabuk102.arm(w/'kabuk', imaj, 2)
+        kabuk102.arm(w/'kabuk', imaj, 2, programlar)
         for ad in ('terminal', 'dosya', 'pencere'):
             (w/ad).mkdir()
             masa102.kos(w/ad, imaj, ad)
@@ -110,7 +111,7 @@ def kos():
             kaynak.write_text(t, encoding='utf-8')
             imaj = derle(w, Path('build/codegen'), kaynak)
             for ad, _, _, hedef in grup:
-                dene(w/ad, imaj, ad, hedef)
+                dene(w/ad, imaj, ad, hedef, programlar)
 
 
 if __name__ == '__main__':

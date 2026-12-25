@@ -2,18 +2,6 @@
 çıplak işlev od_koy(p: tam64, i: tam64, v: tam64) {
     değişken q: *tam64 = (p+i*8) olarak *tam64; *q=v;
 }
-çıplak işlev od_topla(n: tam64) -> tam64 {
-    değişken t: tam64=0;
-    güvensiz { satıriçi_asm {
-        mimari: x86_64 şablon:r#"movq $1,%rcx
-xorq $0,$0
-1: addq %rcx,$0
-decq %rcx
-jnz 1b"#
-        çıktı("=r",&t) girdi("r",n) bozulan("~{rcx}") bozulan("~{cc}")
-    } }
-    ver t;
-}
 // Çocuk başına tur: iş hızlı makinede de 64 zaman dilimini aşar (ölçülen: dört çekirdekte 0,4 sn). Tek tur boş x86 makinede yetmiyordu;
 // dört çocuk 64 zaman dilimi dolmadan bitiyordu. TCG'de tur 1 kalır.
 işlev od_tur() -> tam64 {

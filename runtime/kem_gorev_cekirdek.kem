@@ -438,3 +438,93 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
     }
     ver un;
 }
+
+// Bağımsız kullanıcı ELF'leri. İki bağlayıcı da aynı sanal pencereyi kullanır.
+sabit KG_ELF_ALT: tam64=0x54200000;
+sabit KG_ELF_HEAP: tam64=0x54600000;
+sabit KG_ELF_SON: tam64=0x54e00000;
+sabit KG_ELF_YIGIN: tam64=0x54f00000;
+sabit KG_ELF_UST: tam64=0x55000000;
+çıplak işlev kg_yigin_bayt(p: tam64,b: dtam8) {
+    değişken hedef: *dtam8=p olarak *dtam8; *hedef=b;
+}
+işlev kg_yigin_diz(bas: tam64,sanal: tam64,ilk: tam64,veri: Dizi<metin>,yazi: tam64) -> tam64 {
+    değişken yer: tam64 = yazi;
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(veri) {
+        değişken arg: metin = dizi_al(veri,i);
+        değişken boy: tam32 = metin_uzunluk(arg);
+        eğer (boy olarak tam64)>=4096-yer { ver -1; }
+        kg_yaz64(bas+(ilk+(i olarak tam64))*8,sanal+yer);
+        değişken j: tam32 = 0;
+        iken j<boy { kg_yigin_bayt(bas+yer+(j olarak tam64),metin_bayt(arg,j) olarak dtam8); j=j+1; }
+        yer=yer+(boy olarak tam64)+1;
+        i=i+1;
+    }
+    ver yer;
+}
+işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>) -> mantıksal {
+    değişken adet: tam64 = dizi_boyut(argv) olarak tam64;
+    değişken env: tam64 = dizi_boyut(ortam) olarak tam64;
+    eğer adet<1 veya adet>32 veya env>64 { ver yanlış; }
+    // Yığın sayfası sıfırlandı. argc, argv[], boş işaretçi, ortam[], boş işaretçi.
+    değişken yer: tam64 = (adet+env+3)*8;
+    yer=kg_yigin_diz(bas,sanal,1,argv,yer);
+    eğer yer<0 { ver yanlış; }
+    yer=kg_yigin_diz(bas,sanal,adet+2,ortam,yer);
+    eğer yer<0 { ver yanlış; }
+    kg_yaz64(bas,adet);
+    ver doğru;
+}
+
+// PID sırasından başlayarak boş yuva seç. Başarısız yükleme PID tüketmez.
+çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
+    değişken n: tam64=0;
+    iken n<8 {
+        değişken i: tam64=(son+n)&7;
+        eğer (dolu&(1<<i))==0 { ver i; }
+        n=n+1;
+    }
+    ver -1;
+}
+çıplak işlev kg_sonraki_pid(son: tam64) -> tam64 {
+    eğer son<0 veya son==9223372036854775807 { ver -1; }
+    ver son+1;
+}
+
+// İki kullanıcı ABI'sinde de aynı iki sinyal yakalanabilir. İşleyicinin
+// içinden ikinci kez girme. Aynı anda gelmişse önce SONLANDIR teslim edilir.
+çıplak işlev kg_sinyal_yakalanir(kod: tam64) -> mantıksal {
+    ver kod==10 veya kod==15;
+}
+çıplak işlev kg_sinyal_sec(bek: tam64,etkin: mantıksal) -> tam64 {
+    eğer etkin { ver 0; }
+    eğer (bek&(1<<15))!=0 { ver 15; }
+    eğer (bek&(1<<10))!=0 { ver 10; }
+    ver 0;
+}
+
+// ABI sürümüne göre çağrının gerçekten yazacağı uzunluğu hesapla.
+çıplak işlev kg_olcum_boyu(n: tam64) -> tam64 {
+    eğer n<48 { ver -22; }
+    eğer n>=472 { ver 472; }
+    eğer n>=216 { ver 216; }
+    eğer n>=96 { ver 96; }
+    eğer n>=64 { ver n&(~7); }
+    ver 48;
+}
+çıplak işlev kg_surec_boyu(k: tam64) -> tam64 {
+    eğer k<0 veya (k>264 ve (k<768 veya k>776)) veya (k&255)>8 { ver -22; }
+    eğer (k&256)!=0 { ver 112; }
+    ver 96;
+}
+çıplak işlev kg_uyku_sonu(ms: tam64,tik: tam64) -> tam64 {
+    eğer ms<0 veya ms>60000 { ver -22; }
+    eğer ms==0 { ver 0; }
+    ver tik+(ms+9)/10;
+}
+çıplak işlev kg_ekran_bilgisi(p: tam64,gen: tam64,yuk: tam64) -> tam64 {
+    kg_yaz64(p,gen/8); kg_yaz64(p+8,yuk/16);
+    kg_yaz64(p+16,gen); kg_yaz64(p+24,yuk);
+    ver 0;
+}

@@ -4122,3 +4122,216 @@ işlev mav_kaydet(d: &değişken KabukDisk, h: &MavHat, ham: Dizi<dtam8>, n: tam
         }
     }
 }
+
+işlev kv_dosya_kipi(d: &değişken KabukDisk,y: KabukYol) -> tam64 {
+    eğer kv_sistem_korumali(d,y) { ver -13; }
+    değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
+    eşleş k.ext2 {
+        hiç=>{ver -95;}
+        değer(s)=>{
+            değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
+            eşleş kv_ext2_inode(&değişken a,s,y.yol) {
+                hata(e)=>{ver ksv_hata(e);}
+                tamam(i)=>{ver (i.izin&511) olarak tam64;}
+            }
+        }
+    }
+}
+
+// ABI v2 çağrı numaraları ve bağımsız değişken yerleşimi iki ELF kapısı için tek kaynaktır.
+sabit KX_SIS_AC: tam64 = 41;
+sabit KX_SIS_KAPAT: tam64 = 42;
+sabit KX_SIS_OKU: tam64 = 43;
+sabit KX_SIS_KONUMLA: tam64 = 45;
+sabit KX_SIS_BILGI: tam64 = 46;
+sabit KX_SIS_DIZIN_OKU: tam64 = 47;
+sabit KX_SIS_OLUSTUR_DIZIN: tam64 = 48;
+sabit KX_SIS_SIL: tam64 = 49;
+sabit KX_SIS_SIL_DIZIN: tam64 = 50;
+sabit KX_SIS_YENIDEN_ADLANDIR: tam64 = 51;
+sabit KX_SIS_CALISMA_DIZINI_AL: tam64 = 52;
+sabit KX_SIS_CALISMA_DIZINI_DEGISTIR: tam64 = 53;
+sabit KX_SIS_ESITLE: tam64 = 54;
+sabit KX_SIS_TUS_BEKLE: tam64 = 55;
+sabit KX_SIS_SAAT: tam64 = 56;
+sabit KX_SIS_UYU: tam64 = 57;
+sabit KX_SIS_BASLAT: tam64 = 58;
+sabit KX_SIS_BEKLE: tam64 = 59;
+sabit KX_SIS_SUREC_LISTESI: tam64 = 60;
+sabit KX_SIS_EKRAN_BILGI: tam64 = 61;
+sabit KX_SIS_EKRAN_YAZ: tam64 = 62;
+sabit KX_SIS_EKRAN_TEMIZLE: tam64 = 63;
+sabit KX_SIS_IMLEC: tam64 = 64;
+sabit KX_SIS_FARE_BEKLE: tam64 = 65;
+sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
+sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
+sabit KX_SIS_PIKSEL_SATIRI: tam64 = 68;
+sabit KX_SIS_BORU: tam64 = 69;
+sabit KX_SIS_BASLAT_ESLEMELI: tam64 = 70;
+sabit KX_SIS_KOPYALA: tam64 = 71;
+sabit KX_SIS_TASI: tam64 = 72;
+sabit KX_SIS_PING: tam64 = 73;
+sabit KX_SIS_SOKET: tam64 = 74;
+sabit KX_SIS_BAGLA: tam64 = 75;
+sabit KX_SIS_BAGLAN_DINLE: tam64 = 76;
+sabit KX_SIS_KABUL: tam64 = 77;
+sabit KX_SIS_GONDER: tam64 = 78;
+sabit KX_SIS_AL: tam64 = 79;
+sabit KX_SIS_UDP_GONDER_HEDEF: tam64 = 80;
+sabit KX_SIS_UDP_AL_KAYNAK: tam64 = 81;
+sabit KX_SIS_DNS_COZ: tam64 = 82;
+sabit KX_SIS_AG_BILGI: tam64 = 83;
+sabit KX_SIS_SOKET_SECENEK: tam64 = 84;
+sabit KX_SIS_BEKLE_COKLU: tam64 = 85;
+sabit KX_SIS_ICMP_YANKI: tam64 = 86;
+sabit KX_SIS_YAZMAYI_KAPAT: tam64 = 87;
+sabit KX_SIS_AG_KAYIT: tam64 = 88;
+sabit KX_SIS_DOSYA_AKIS: tam64 = 89;
+sabit KX_SIS_PAKET_HEDEF: tam64 = 90;
+sabit KX_SIS_KILITLE: tam64 = 95;
+sabit KX_SIS_SINYAL_KAYDET: tam64 = 96;
+sabit KX_SIS_SINYAL_DON: tam64 = 97;
+sabit KX_SIS_SINYAL_GONDER: tam64 = 98;
+sabit KX_SIS_MASA_DURUM: tam64 = 99;
+sabit KX_SIS_SISTEM_OLCUM: tam64 = 100;
+sabit KX_SIS_PIKSEL_DIKDORTGENI: tam64 = 103;
+sabit KX_SIS_PIKSEL_SATIRI_OKU: tam64 = 104;
+sabit KX_SIS_MASA_AYAR_YAZ: tam64 = 105;
+sabit KX_SIS_MASA_GOP: tam64 = 106;
+sabit KX_SIS_MASA_KILIT: tam64 = 107;
+sabit KX_SIS_MASA_SES: tam64 = 108;
+sabit KX_SIS_MASA_GUC: tam64 = 109;
+sabit KX_SIS_MASA_DONANIM: tam64 = 110;
+sabit KX_SIS_USB_CIKAR: tam64 = 111;
+sabit KX_SIS_GOP_PARLAKLIK: tam64 = 112;
+sabit KX_SIS_DOSYA_KIPI: tam64 = 113;
+
+işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
+    eğer num == KX_SIS_AC { ver kv_abi_dosya(b,num,a,c,0); }
+    eğer num == KX_SIS_KAPAT { ver kv_abi_dosya(b,num,a,0,0); }
+    eğer num == KX_SIS_OKU { ver kv_abi_dosya(b,num,a,c,d); }
+    eğer num == KX_SIS_YAZ { ver kv_abi_dosya(b,num,a,c,d); }
+    eğer num == KX_SIS_KONUMLA { ver kv_abi_dosya(b,num,a,c,d); }
+    eğer num == KX_SIS_BILGI { ver kv_abi_dosya(b,num,a,c,0); }
+    eğer num == KX_SIS_DIZIN_OKU { ver kv_abi_dosya(b,num,a,c,d); }
+    eğer num == KX_SIS_OLUSTUR_DIZIN veya num == KX_SIS_SIL veya num == KX_SIS_SIL_DIZIN { ver kv_abi_dosya(b,num,a,0,0); }
+    eğer num == KX_SIS_YENIDEN_ADLANDIR { ver kv_abi_dosya(b,num,a,c,0); }
+    eğer num == KX_SIS_CALISMA_DIZINI_AL { ver kv_abi_dosya(b,num,a,c,0); }
+    eğer num == KX_SIS_CALISMA_DIZINI_DEGISTIR { ver kv_abi_dosya(b,num,a,0,0); }
+    eğer num == KX_SIS_ESITLE { ver kv_abi_dosya(b,num,0,0,0); }
+    eğer num == KX_SIS_TUS_BEKLE { ver kv_olay(b,a,1,-1,55); }
+    eğer num == KX_SIS_SAAT { ver kv_abi_surec(b,num,a,0,0); }
+    eğer num == KX_SIS_UYU { ver kv_abi_surec(b,num,a,0,0); }
+    eğer num == KX_SIS_BASLAT { ver kv_baslat(b,a,c,yanlış,0); }
+    eğer num == KX_SIS_BEKLE { ver kv_abi_surec(b,num,a,c,0); }
+    eğer num == KX_SIS_SUREC_LISTESI { ver kv_abi_surec(b,num,a,c,0); }
+    eğer num == KX_SIS_EKRAN_BILGI { ver kv_ekran_isle(b,num,a,0,0); }
+    eğer num == KX_SIS_EKRAN_YAZ { ver kv_ekran_isle(b,num,a,c,d); }
+    eğer num == KX_SIS_EKRAN_TEMIZLE { ver kv_ekran_isle(b,num,a,0,0); }
+    eğer num == KX_SIS_IMLEC { ver kv_ekran_isle(b,num,a,c,d); }
+    eğer num == KX_SIS_FARE_BEKLE { ver kv_olay(b,a,2,-1,65); }
+    eğer num == KX_SIS_OLAY_BEKLE { ver kv_olay(b,a,c,d,66); }
+    eğer num == KX_SIS_ONPLAN_BASLAT { ver kv_baslat(b,a,c,doğru,0); }
+    eğer num == KX_SIS_PIKSEL_SATIRI { ver kv_ekran_isle(b,num,a,c,d); }
+    eğer num == KX_SIS_BORU { ver kv_abi_dosya(b,num,a,0,0); }
+    eğer num == KX_SIS_BASLAT_ESLEMELI { ver kv_baslat(b,a,c,yanlış,d); }
+    eğer num == KX_SIS_KOPYALA { ver kv_abi_dosya(b,num,a,c,0); }
+    eğer num == KX_SIS_TASI { ver kv_abi_dosya(b,num,a,c,0); }
+    eğer num == KX_SIS_PING { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_SOKET { ver kv_abi_ag(b,num,a,0,0); }
+    eğer num == KX_SIS_BAGLA { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_BAGLAN_DINLE { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_KABUL { ver kv_abi_ag(b,num,a,0,0); }
+    eğer num == KX_SIS_GONDER { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_AL { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_UDP_GONDER_HEDEF { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_UDP_AL_KAYNAK { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_DNS_COZ { ver kv_abi_ag(b,num,a,c,0); }
+    eğer num == KX_SIS_AG_BILGI { ver kv_abi_ag(b,num,a,c,0); }
+    eğer num == KX_SIS_SOKET_SECENEK { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_BEKLE_COKLU { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_ICMP_YANKI { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_YAZMAYI_KAPAT { ver kv_abi_ag(b,num,a,0,0); }
+    eğer num == KX_SIS_AG_KAYIT { ver kv_abi_ag(b,num,a,c,d); }
+    eğer num == KX_SIS_DOSYA_AKIS { ver kv_abi_dosya(b,num,a,c,d); }
+    eğer num == KX_SIS_PAKET_HEDEF { ver kv_abi_dosya(b,num,a,c,0); }
+    eğer num == KX_SIS_KILITLE { ver kv_abi_dosya(b,num,a,c,0); }
+    eğer num == KX_SIS_SINYAL_KAYDET { ver kv_abi_surec(b,num,a,c,d); }
+    eğer num == KX_SIS_SINYAL_DON { ver kv_abi_surec(b,num,0,0,0); }
+    eğer num == KX_SIS_SINYAL_GONDER { ver kv_abi_surec(b,num,a,c,0); }
+    eğer num == KX_SIS_MASA_DURUM { ver kv_abi_masa(b,num,0,0,0); }
+    eğer num == KX_SIS_SISTEM_OLCUM { ver kv_abi_surec(b,num,a,c,0); }
+    eğer num == KX_SIS_PIKSEL_DIKDORTGENI veya num == KX_SIS_PIKSEL_SATIRI_OKU { ver kv_ekran_isle(b,num,a,c,d); }
+    eğer num == KX_SIS_MASA_AYAR_YAZ { ver kv_abi_masa(b,num,a,c,d); }
+    eğer num == KX_SIS_MASA_GOP { ver kv_abi_masa(b,num,a,0,0); }
+    eğer num == KX_SIS_MASA_KILIT { ver kv_abi_masa(b,num,a,c,0); }
+    eğer num == KX_SIS_MASA_SES { ver kv_abi_masa(b,num,a,c,d); }
+    eğer num == KX_SIS_MASA_GUC { ver kv_abi_masa(b,num,a,0,0); }
+    eğer num == KX_SIS_MASA_DONANIM { ver kv_abi_masa(b,num,a,c,0); }
+    eğer num == KX_SIS_USB_CIKAR { ver kv_abi_masa(b,num,a,0,0); }
+    eğer num == KX_SIS_GOP_PARLAKLIK { ver kv_abi_masa(b,num,a,0,0); }
+    eğer num == KX_SIS_DOSYA_KIPI { ver kv_abi_dosya(b,num,a,0,0); }
+    ver -38;
+}
+
+işlev kv_olcum_disk(d: &değişken KabukDisk,p: tam64,boy: tam64,veri: tam32) {
+    eğer boy>=64 {
+        değişken toplam: tam64=0;
+        değişken bos: tam64=0-1;
+        değişken kurulu: mantıksal=yanlış;
+        güvensiz { kurulu=kv_ayar_sira>0 ve kv_ayar_sira==veri+1; }
+        eğer kurulu ve veri>=0 ve veri<dizi_boyut(d.baglar) {
+            değişken k: KabukBag=dizi_al(d.baglar,veri);
+            değişken birim: tam64=(k.bpb.kume_sektor olarak tam64)*(k.bpb.sektor_bayt olarak tam64);
+            toplam=k.bpb.kume_sayisi*birim;
+            eğer k.bpb.fsinfo>0 ve k.bpb.fsinfo<k.bpb.ayrilmis {
+                eşleş kd_oku(d,k.indeks,k.bolum.bas+(k.bpb.fsinfo olarak tam64),1) {
+                    hata(e)=>{}
+                    tamam(b)=>{
+                        eğer fat32_fsinfo_imzali(b) {
+                            değişken say: tam64=kf_bayt::oku_le32(b,488);
+                            eğer say<=k.bpb.kume_sayisi { bos=say*birim; }
+                        }
+                    }
+                }
+            }
+        }
+        kg_yaz64(p+48,toplam); kg_yaz64(p+56,bos);
+    }
+}
+
+// Akış başlığı iki mimaride de kip, sınır ve geçerli uzunluğu tutar.
+// Adres denetimi kopyadan önce donanım kapısında yapılır.
+işlev kv_akis_veri(t: tam64,konum: tam64,p: tam64,n: tam64,yaz: mantıksal) -> tam64 {
+    değişken boy: tam64=kg_oku64(t+16);
+    eğer yaz {
+        eğer konum>kg_oku64(t+8)-n { ver -27; }
+        güvensiz {
+            eğer konum>boy { memset((t+4096+boy) olarak *tam8,0,konum-boy); }
+            memcpy((t+4096+konum) olarak *tam8,p olarak *tam8,n);
+        }
+        eğer konum+n>boy { kg_yaz64(t+16,konum+n); }
+    } değilse {
+        eğer konum>=boy { ver 0; }
+        eğer n>boy-konum { n=boy-konum; }
+        güvensiz { memcpy(p olarak *tam8,(t+4096+konum) olarak *tam8,n); }
+    }
+    ver n;
+}
+
+işlev kv_paket_hedef(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
+    değişken sec: tam32= -1; değişken aday: tam32= -1;
+    eşleş kd_yol(d,d.cwd) { hata(e)=>{} tamam(y)=>{aday=y.indeks;} }
+    değişken i: tam32=0;
+    iken i<dizi_boyut(d.baglar) {
+        değişken k: KabukBag=dizi_al(d.baglar,i);
+        eğer i!=d.ram_bag ve i!=d.kok ve k.yazilabilir ve değil k.kesik ve kv_paket_bagli(d,k.indeks) {
+            eğer sec<0 veya i==aday { sec=i; }
+        } i=i+1;
+    }
+    eğer sec<0 { ver -30; } değişken k: KabukBag=dizi_al(d.baglar,sec);
+    değişken yol: metin=k.kayit.ad; değişken boy: tam32=metin_uzunluk(yol);
+    eğer n<=boy olarak tam64 { ver -34; } i=0;
+    iken i<boy { kis_buf_yaz8(p,i,metin_bayt(yol,i) olarak tam32); i=i+1; }
+    kis_buf_yaz8(p,boy,0); ver 0;
+}
