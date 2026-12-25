@@ -15174,10 +15174,10 @@ işlev bk_islev_temiz(p: &değişken Ayr, fnd: tam32, ad: metin, dr: tam32) -> m
     bk_adlari_topla(p, fnd, adlar);
     // Çağrılanın gövdesi KENDİ modül bağlamında çözülür (C aynası: mangled adın son noktası).
     değişken eski_on: metin = p.mod_onek;
-    değişken son: tam32 = 0 - 1;
-    değişken q: tam32 = 0;
-    iken q < metin_uzunluk(ad) { eğer metin_bayt(ad, q) == 46 { son = q; } q = q + 1; }
-    eğer son > 0 { p.mod_onek = metin_kes(ad, 0, son); }
+    eğer metin_icerir(ad, ".") {
+        değişken on: metin = nokta_onek(ad);
+        eğer metin_uzunluk(on) > 0 { p.mod_onek = on; }
+    }
     değişken kapi: mantıksal = bk_kapi(p, govde, adlar, dr);
     p.mod_onek = eski_on;
     eğer kapi { dizi_yaz(p.bk_durum, k, 2); } değilse { dizi_yaz(p.bk_durum, k, 1); }
@@ -29715,7 +29715,7 @@ işlev degersiz_yerlesik_mi(ad: metin) -> mantıksal {
 işlev ayrilmis_yerlesik_mi(ad: metin) -> mantıksal {
     // [D-1007] ön eleme: listedeki adlar `_` taşır ya da dört kısa addan biridir. Liste dizisi her ad sorgusunda kuruluyordu.
     değişken u: tam32 = metin_uzunluk(ad);
-    eğer u < 3 { ver yanlış; }
+    eğer (u < 3) veya (u > 24) { ver yanlış; }   // [D-????] en uzunu 20 bayt; n baytlık adı baştan sona taramak kurucuyla kurulan ikilide n²
     değişken a: tam32 = 0;
     iken a < u { eğer metin_bayt(ad, a) olarak tam32 == 95 { a = u + 1; } değilse { a = a + 1; } }
     eğer (a == u) ve ((metin_esit(ad, "bir") veya metin_esit(ad, "sıfır") veya metin_esit(ad, "ifşa") veya metin_esit(ad, "dondur")) == yanlış) { ver yanlış; }
