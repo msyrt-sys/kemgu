@@ -37,6 +37,10 @@ DALGALAR = {
     91: ("fee43ab24a49d2619fb5cb794d91fe7d5a69e37c",
          r"(?:tools/(?:donusum|kapi)|tests/derleyici/donusum|test/kapi_haritasi\.d|otomasyon/chatgpt)/.+|"
          r"tests/drivers/mk/91-[^/]+\.mk|docs/drivers/codex91_[^/]+|belgeler/KAPI_YUZEY_HARITASI\.md"),
+    92: ("144afdcfadfeb0e1d8869848979e2c3324fa4f72",
+         r"README\.md|belgeler/(?:(?:kurulum|kullanici|kitap|surum)/.+|KAPI_YUZEY_HARITASI\.md)|"
+         r"boot/(?:kilavuz|masa_yardim|kabuk_yardim)\.dat|tests/drivers/mk/92-[^/]+\.mk|"
+         r"docs/drivers/codex92_[^/]+|(?:tests/belge|tools/belge|test/kapi_haritasi\.d|tools/kapi|otomasyon/chatgpt)/.+"),
 }
 
 

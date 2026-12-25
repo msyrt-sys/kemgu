@@ -1,22 +1,22 @@
 # KEMGU
 
-KEMGU, Türkçe sözdizimiyle sistem programları yazmak için geliştirilen bir
-dil. Derleyici de KEMGU ile yazıldı. KEMGU-OS, bu dille geliştirilen ve
-QEMU'da deneyebileceğin araştırma işletim sistemi.
+KEMGU, Türkçe sözdizimi olan bir sistem programlama dili. Derleyicisi
+de KEMGU ile yazıldı. Aynı depoda bu dille geliştirilen araştırma işletim
+sistemi KEMGU-OS var. İlk programın kendi bilgisayarında çalışır.
+İşletim sistemini ayrıca QEMU'da açabilirsin.
 
-## Beş dakikada ilk program
+## On dakikada ilk program
 
-[Konak paketlerini hazırla](belgeler/KEMGU_Kurulum.md). Depo kökünde
-Linux için `make all build/kdl_runtime.o`, Windows MSYS2 için
-`mingw32-make all build/kdl_runtime.o` çalıştır. İlk derleme depodaki
-tohumu kullanır. Süre makineye bağlıdır.
-
-`ilk.kem` dosyasına şunu yaz.
+1. [Kurulumdan](belgeler/kurulum/README.md) kendi sistemini seç.
+   Paketleri hazırla ve depo kökünde derleyiciyle çalışma zamanını derle.
+   İlk derleme depodaki hazır ara koddan başlar. Süre bilgisayarına bağlıdır.
+2. Aynı dizinde boş bir `ilk.kem` dosyası aç. Şu beş satırı UTF-8 olarak kaydet.
 
 <!-- kos cikis=0 -->
 ```kemgu
 işlev main() -> tam32 {
-    yazdir_tam(6 * 7);
+    değişken adet = 6;
+    yazdir_tam(adet * 7);
     ver 0;
 }
 ```
@@ -24,7 +24,7 @@ işlev main() -> tam32 {
 42
 ```
 
-Aynı kabukta derle ve çalıştır. Tek satırda `42` görmelisin.
+3. Aynı terminalde aşağıdaki üç satırı sırayla çalıştır.
 
 ```bash
 ./build/kemgu --llvm ilk.kem > build/ilk.ll
@@ -32,11 +32,15 @@ clang build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
 ./build/ilk.exe
 ```
 
-## Devam et
+Son satır ekrana `42` yazar. İlk komut LLVM ara kodunu üretir. Clang
+bu kodu çalışma zamanıyla birleştirir. `ver 0;` programın başarıyla
+bittiğini bildirir. Şimdi `6` yerine `3` yaz ve üç komutu yeniden çalıştır.
+Bu kez `21` görmelisin.
 
-- [Kurulum ve QEMU'da ilk açılış](belgeler/KEMGU_Kurulum.md)
-- [Dil kitabı](belgeler/kitap/01-baslangic.md) ve [dil tanımı](belgeler/dil/KEMGU_Dil_Tanimi_1.0.md)
-- [KEMGU-OS kullanıcı kılavuzu](belgeler/KEMGU_OS_Kullanici_Kilavuzu.md)
-- [KEMGU-OS için program yazma](belgeler/KEMGU_OS_Program_Yazma.md)
-- [1.0 sürüm notları taslağı](belgeler/Surum_Notlari_1.0.md)
-- [Katkı rehberi](CONTRIBUTING.md)
+## Sırada ne var?
+
+- [Dil kitabı](belgeler/kitap/01-baslangic.md) ile örnekleri değiştir veya [dil tanımında](belgeler/dil/KEMGU_Dil_Tanimi_1.0.md) bir kuralı ara.
+- [Sanal makineyi aç](belgeler/kurulum/qemu.md) ve [kullanıcı kılavuzuyla](belgeler/kullanici/README.md) ilk dosyanı oluştur.
+- [KEMGU-OS için program yaz](belgeler/KEMGU_OS_Program_Yazma.md).
+- [1.0 taslağında](belgeler/surum/1.0.md) uyumluluk sözünü ve sınırları incele.
+- [Katkı rehberini](CONTRIBUTING.md) oku.

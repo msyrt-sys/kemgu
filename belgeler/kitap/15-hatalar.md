@@ -2,7 +2,7 @@
 
 Bu sıra `test/altin/sonuc.tsv` içindeki `test/check_korpus/` tanı kayıtlarına dayanır. Her kodun her görünümü bir kez sayıldı. `OK` bir tanı sayılmadı. Bu sayılar testlerin dağılımını gösterir. Gerçek kullanıcı sıklığı ölçülmedi. Aynı kodun diğer nedenleri için [tanı dizinine](tani-dizini.md) bak.
 
-## T001 · Atamada tip (284)
+## T001 · Atamada tip (310)
 
 <!-- ret T001 -->
 ```kemgu
@@ -26,7 +26,32 @@ işlev main() -> tam32 {
 3
 ```
 
-## L001 · Sahipsiz kaynak (66)
+## CT003 · Gizlilik etiketini kaybetme (78)
+
+<!-- ret CT003 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken g: sabitsüre<tam32> = sabitsüre_olustur(5);
+    yazdir_tam(g olarak tam32);
+    ver 0;
+}
+```
+
+Dönüşüm gizlilik etiketini kaldıramaz. Yalnız yayımlanması amaçlanan örnek sonucu açıkça ifşa et.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken g: sabitsüre<tam32> = sabitsüre_olustur(5);
+    yazdir_tam(ifşa(g));
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+## L001 · Sahipsiz kaynak (72)
 
 <!-- ret L001 -->
 ```kemgu
@@ -53,180 +78,7 @@ işlev main() -> tam32 {
 kapandı
 ```
 
-## CT003 · Gizlilik etiketini kaybetme (64)
-
-<!-- ret CT003 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken g: sabitsüre<tam32> = sabitsüre_olustur(5);
-    yazdir_tam(g olarak tam32);
-    ver 0;
-}
-```
-
-Dönüşüm gizlilik etiketini kaldıramaz. Yalnız yayımlanması amaçlanan örnek sonucu açıkça ifşa et.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken g: sabitsüre<tam32> = sabitsüre_olustur(5);
-    yazdir_tam(ifşa(g));
-    ver 0;
-}
-```
-```cikti
-5
-```
-
-## T002 · Bilinmeyen ad (53)
-
-<!-- ret T002 -->
-```kemgu
-işlev main() -> tam32 {
-    yazdir_tam(puan);
-    ver 0;
-}
-```
-
-İsmi önce bağla. Yazımını ve geçerli olduğu kapsamı denetle.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken puan = 9;
-    yazdir_tam(puan);
-    ver 0;
-}
-```
-```cikti
-9
-```
-
-## T013 · Dizide karışık tip (52)
-
-<!-- ret T013 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken d: Dizi<tam32> = [1, "2"];
-    ver 0;
-}
-```
-
-Dizinin bütün öğeleri tek bir öğe tipine uymalıdır.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken d: Dizi<tam32> = [1, 2];
-    yazdir_tam(d[1]);
-    ver 0;
-}
-```
-```cikti
-2
-```
-
-## T020 · Dönüş tipi (51)
-
-<!-- ret T020 -->
-```kemgu
-işlev varlik() -> tam32 { ver doğru; }
-işlev main() -> tam32 {
-    yazdir_tam(varlik());
-    ver 0;
-}
-```
-
-İşlevin bildirdiği tip, döndürdüğün değerle uyuşmalı. Mantıksal sonucu koşulda kullan.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev varlik() -> mantıksal { ver doğru; }
-işlev main() -> tam32 {
-    eğer varlik() { yazdir_metin("var"); }
-    ver 0;
-}
-```
-```cikti
-var
-```
-
-## T024 · Aynı kapsamda iki bildirim (51)
-
-<!-- ret T024 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken n = 3;
-    değişken n = 4;
-    ver 0;
-}
-```
-
-Mevcut değeri değiştirmek için yeniden bildirim yapmadan ata.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken n = 3;
-    n = 4;
-    yazdir_tam(n);
-    ver 0;
-}
-```
-```cikti
-4
-```
-
-## T022 · Atama hedefi (47)
-
-<!-- ret T022 -->
-```kemgu
-işlev main() -> tam32 {
-    5 = 3;
-    ver 0;
-}
-```
-
-Sayı sabiti depolama yeri olamaz. Yazılabilir bir değişken kullan.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken n = 5;
-    n = 3;
-    yazdir_tam(n);
-    ver 0;
-}
-```
-```cikti
-3
-```
-
-## G006 · Yerel adresin ömrü (45)
-
-<!-- ret G006 -->
-```kemgu
-işlev verici() -> &tam32 { değişken n = 4; ver &n; }
-işlev main() -> tam32 {
-    ver 0;
-}
-```
-
-İşlevden döndüğünde yerel hücre artık yaşamaz. Değerini kopyalayarak döndür.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev verici() -> tam32 { değişken n = 4; ver n; }
-işlev main() -> tam32 {
-    yazdir_tam(verici());
-    ver 0;
-}
-```
-```cikti
-4
-```
-
-## L002 · İkinci tüketim (43)
+## L002 · İkinci tüketim (62)
 
 <!-- ret L002 -->
 ```kemgu
@@ -255,31 +107,155 @@ işlev main() -> tam32 {
 bitti
 ```
 
-## T014 · Boş dizi (30)
+## T024 · Aynı kapsamda iki bildirim (60)
 
-<!-- ret T014 -->
+<!-- ret T024 -->
 ```kemgu
 işlev main() -> tam32 {
-    değişken d = [];
+    değişken n = 3;
+    değişken n = 4;
     ver 0;
 }
 ```
 
-Hiç öğe yoksa bağlama öğe tipini yaz.
+Mevcut değeri değiştirmek için yeniden bildirim yapmadan ata.
 
 <!-- kos cikis=0 -->
 ```kemgu
 işlev main() -> tam32 {
-    değişken d: Dizi<tam32> = [];
-    yazdir_tam(dizi_boyut(d));
+    değişken n = 3;
+    n = 4;
+    yazdir_tam(n);
     ver 0;
 }
 ```
 ```cikti
-0
+4
 ```
 
-## T043 · Sayının genişliği (30)
+## T020 · Dönüş tipi (56)
+
+<!-- ret T020 -->
+```kemgu
+işlev varlik() -> tam32 { ver doğru; }
+işlev main() -> tam32 {
+    yazdir_tam(varlik());
+    ver 0;
+}
+```
+
+İşlevin bildirdiği tip, döndürdüğün değerle uyuşmalı. Mantıksal sonucu koşulda kullan.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev varlik() -> mantıksal { ver doğru; }
+işlev main() -> tam32 {
+    eğer varlik() { yazdir_metin("var"); }
+    ver 0;
+}
+```
+```cikti
+var
+```
+
+## T002 · Bilinmeyen ad (55)
+
+<!-- ret T002 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(puan);
+    ver 0;
+}
+```
+
+İsmi önce bağla. Yazımını ve geçerli olduğu kapsamı denetle.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken puan = 9;
+    yazdir_tam(puan);
+    ver 0;
+}
+```
+```cikti
+9
+```
+
+## T022 · Atama hedefi (54)
+
+<!-- ret T022 -->
+```kemgu
+işlev main() -> tam32 {
+    5 = 3;
+    ver 0;
+}
+```
+
+Sayı sabiti depolama yeri olamaz. Yazılabilir bir değişken kullan.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = 5;
+    n = 3;
+    yazdir_tam(n);
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+## G006 · Yerel adresin ömrü (54)
+
+<!-- ret G006 -->
+```kemgu
+işlev verici() -> &tam32 { değişken n = 4; ver &n; }
+işlev main() -> tam32 {
+    ver 0;
+}
+```
+
+İşlevden döndüğünde yerel hücre artık yaşamaz. Değerini kopyalayarak döndür.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev verici() -> tam32 { değişken n = 4; ver n; }
+işlev main() -> tam32 {
+    yazdir_tam(verici());
+    ver 0;
+}
+```
+```cikti
+4
+```
+
+## T013 · Dizide karışık tip (52)
+
+<!-- ret T013 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, "2"];
+    ver 0;
+}
+```
+
+Dizinin bütün öğeleri tek bir öğe tipine uymalıdır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    yazdir_tam(d[1]);
+    ver 0;
+}
+```
+```cikti
+2
+```
+
+## T043 · Sayının genişliği (42)
 
 <!-- ret T043 -->
 ```kemgu
@@ -303,7 +279,31 @@ işlev main() -> tam32 {
 300
 ```
 
-## CP005 · Yetkiyi tüketme (27)
+## T014 · Boş dizi (35)
+
+<!-- ret T014 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d = [];
+    ver 0;
+}
+```
+
+Hiç öğe yoksa bağlama öğe tipini yaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [];
+    yazdir_tam(dizi_boyut(d));
+    ver 0;
+}
+```
+```cikti
+0
+```
+
+## CP005 · Yetkiyi tüketme (28)
 
 <!-- ret CP005 -->
 ```kemgu
@@ -330,7 +330,7 @@ işlev main() -> tam32 {
 iade
 ```
 
-## P001 · Üst düzey ifade (27)
+## P001 · Üst düzey ifade (25)
 
 <!-- ret P001 -->
 ```kemgu

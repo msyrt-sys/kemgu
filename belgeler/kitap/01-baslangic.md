@@ -1,8 +1,13 @@
 # İlk program
 
-Aşağıdaki metni UTF-8 olarak `build/merhaba.kem` dosyasına kaydet.
-`main` programın giriş noktasıdır. `yazdir_metin` bir satır yazar.
-`ver 0;` işletim sistemine başarı bildirir.
+Önce [kurulumdaki](../kurulum/README.md) derleme adımını tamamla.
+Depo kökünde kal. Bu derste ekrana tek satır yazacak, sonra bir
+sayacın neden negatif olabildiğini göreceksin.
+
+## Bir satır yaz
+
+Aşağıdaki programı UTF-8 olarak `build/merhaba.kem` dosyasına kaydet.
+Yalnız ilk kutuyu kopyala. İkinci kutu beklenen çıktıdır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -15,9 +20,8 @@ işlev main() -> tam32 {
 Merhaba
 ```
 
-[Kurulum](../KURULUM.md) adımlarından sonra depo kökünde şu komutları
-çalıştır. İlk komut tipleri denetler. İkincisi LLVM ara kodunu yazar.
-Clang bu kodu çalışma zamanı ile bağlar. Windows'ta `kemgu.exe` kullan.
+Kurulumda kullandığın terminalde şu satırları sırayla çalıştır.
+İlk satır hata verirse orada dur. İletideki satırı düzeltip yeniden dene.
 
 ```bash
 build/kemgu --check build/merhaba.kem
@@ -26,7 +30,16 @@ clang build/merhaba.ll build/kdl_runtime.o -o build/merhaba.exe
 build/merhaba.exe
 ```
 
-[37 kuralın bölüm dizini](dizin/kurallar.md) ile konudan örneğe geçebilirsin.
+Son komut `Merhaba` yazar. İlk komut tipleri denetledi. İkincisi
+LLVM ara kodunu yazdı. Clang bu kodu çalışma zamanıyla birleştirdi.
+
+Program `main` işlevinde başlar. `yazdir_metin` bir satır yazar.
+`ver 0;` işletim sistemine başarı bildirir. Tırnakların içindeki
+sözcüğü değiştir. Dört satırı tekrarla ve yeni çıktıya bak.
+
+Sonraki örneklerde aynı dosyanın içeriğini değiştir. Her örnek ayrı
+bir programdır. Bölümler arasında bir kuralı bulmak için
+[kural dizinini](dizin/kurallar.md) kullan.
 
 ## Tipi ne zaman değiştirmeli?
 
@@ -40,6 +53,8 @@ indirmek E004 tanısı verir.
 16, 32 ve 64 bitlik üyeleri de vardır. Kesirli sayılar için `kesirli32`
 ve `kesirli64`, doğruluk için `mantıksal`, yazı için `metin` kullan.
 `değişken` ile bir ad tanımlarsın. İki noktanın sağında tipi bulunur.
+
+## Toplamadan önce genişlet
 
 Bir sayaç 127'ye ulaştı. Bir ekleyince ne olur? Tamsayı toplama,
 çıkarma ve çarpma taşarsa sonuç aynı bit genişliğinde sarar.
@@ -62,6 +77,12 @@ işlev main() -> tam32 {
 128
 ```
 
+İlk sonuçta toplama bittiğinde değer zaten `-128` olmuştu. Sonradan
+genişletmek bu kaybı geri almaz. İkinci satırda iki sayı da önce
+`tam32` olduğu için sonuç `128` olur.
+
+## İlk hatanı oku
+
 `olarak` daraltırken yüksek bitleri kaybedebilirsin. Önce aralığı
 denetle. Yazıyı sayıya çevirmek içinse rakamları ayrıştırman gerekir.
 Tipi uyuşmayan başlangıç değeri T001 verir.
@@ -73,6 +94,9 @@ işlev main() -> tam32 {
     ver 0;
 }
 ```
+
+Bu kez yalnız tip denetimini çalıştır. Tırnak içindeki `"127"` bir
+metindir. Tırnakları kaldırıp tekrar denetle.
 
 ## Alıştırma 1
 
