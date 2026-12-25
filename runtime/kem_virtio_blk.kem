@@ -43,6 +43,8 @@ sabit VBLK_DEV_BLK: tam32   = 2;
 sabit VBLK_F_RO: tam32 = 1 << 5;
 sabit VBLK_F_FLUSH: tam32 = 1 << 9;
 küresel değişken vblk_reset_asimi: tam32 = 0;
+// Ayraç zaman aşımında aygıtta kalabilir. Sıfırlamaya kadar tamponu koru.
+küresel değişken vblk_kilitli: mantıksal = yanlış;
 küresel değişken vblk_ozellikler: tam32 = 0;
 // H5 girişinde kilit kurulumdan önce kapanır. Ham MiniFS tanı çekirdeği ayrı kalır.
 küresel değişken vblk_h5: tam32 = 0;
@@ -85,7 +87,7 @@ sabit DO_STATUS: tam64 = 784;
 }
 
 // Caller'ın data tamponunu doldurup okuması için erişimciler (vq_data = vblk_dma+DO_DATA).
-çıplak işlev vblk_data_yaz(i: tam32, deger: dtam8) { vblk_y8(vblk_dma + DO_DATA + (i olarak tam64), deger); }
+çıplak işlev vblk_data_yaz(i: tam32, deger: dtam8) { eğer değil vblk_kilitli { vblk_y8(vblk_dma + DO_DATA + (i olarak tam64), deger); } }
 çıplak işlev vblk_data_oku(i: tam32) -> dtam8 { ver vblk_o8(vblk_dma + DO_DATA + (i olarak tam64)); }
 
 // Cihaz tara (DeviceID=2). Taban adresi döner (0 = yok). Yuva tabanı/adım/sayı
@@ -142,6 +144,7 @@ sabit DO_STATUS: tam64 = 784;
     vblk_y16(av + 2, 0 olarak dtam16);                 // avail.idx = 0
     vblk_y16(us + 2, 0 olarak dtam16);                 // used.idx = 0
     vblk_y32(base + VM_QUEUE_READY, 1);
+    vblk_kilitli=yanlış;
     vblk_y32(base + VM_STATUS, 15);         // ACK|DRIVER|FEAT_OK|DRIVER_OK
     ver 0;
 }
@@ -169,6 +172,8 @@ sabit DO_STATUS: tam64 = 784;
 
 // Zinciri gönder (avail bump + notify) + used ring poll + status kontrol. 0=ok, negatif=hata.
 çıplak işlev vblk_gonder(base: tam64) -> tam32 {
+    değişken hz: tam64=dma_frekans();
+    eğer hz<=0 { ver -4; }
     değişken av: tam64 = vblk_dma + DO_AVAIL;
     değişken usaddr: tam64 = vblk_dma + DO_USED + 2;   // used.idx offset
     değişken idx: dtam16 = vblk_o16(av + 2);           // avail.idx
@@ -179,12 +184,14 @@ sabit DO_STATUS: tam64 = 784;
     vblk_y16(av + 2, (idx + (1 olarak dtam16)) olarak dtam16);          // avail.idx++
     vblk_dsb();
     vblk_y32(base + VM_QUEUE_NOTIFY, 0);               // queue 0 bildir
-    // used.idx değişene kadar poll (volatile → hoist yok). timeout ile QEMU-hang koruması.
-    değişken spin: tam32 = 0;
-    iken vblk_o16(usaddr) == once {
-        vblk_dsb();
-        spin = spin + 1;
-        eğer spin > 100000000 { ver 0 - 4; }
+    // Tek uçuşlu kuyruk. Son okumayı vade dolunca tekrarla.
+    değişken bas: tam64=dma_sayac();
+    iken vblk_o16(usaddr)==once {
+        dma_soluklan();
+        eğer dma_sayac()-bas>=2*hz ve vblk_o16(usaddr)==once {
+            vblk_kilitli=doğru;
+            ver -4;
+        }
     }
     vblk_dsb();
     eğer vblk_o8(vblk_dma + DO_STATUS) != (0 olarak dtam8) { ver 0 - 5; }
@@ -193,12 +200,14 @@ sabit DO_STATUS: tam64 = 784;
 
 // `sektor`ü vq_data'ya OKU (caller vblk_data_oku ile okur). 0=ok.
 çıplak işlev vblk_oku(base: tam64, sektor: tam64) -> tam32 {
+    eğer vblk_kilitli { ver -4; }
     vblk_zincir(sektor, 0, 1);              // type=IN, veri cihaz-YAZAR
     ver vblk_gonder(base);
 }
 
 // vq_data'daki (caller vblk_data_yaz ile doldurur) 512 baytı `sektor`e YAZ (kalıcı). 0=ok.
 çıplak işlev vblk_yaz(base: tam64, sektor: tam64) -> tam32 {
+    eğer vblk_kilitli { ver -4; }
     eğer vblk_salt_okunur() { ver -6; }
     eğer vblk_h5!=0 ve (base!=vblk_h5_taban veya base==0 veya sektor<vblk_h5_ilk veya sektor>vblk_h5_son) {
         vblk_h5_ret=vblk_h5_ret+1;
@@ -212,6 +221,7 @@ sabit DO_STATUS: tam64 = 784;
 çıplak işlev vblk_salt_okunur() -> mantıksal { ver (vblk_ozellikler&VBLK_F_RO)!=0; }
 
 çıplak işlev vblk_flush(base: tam64) -> tam32 {
+    eğer vblk_kilitli { ver -4; }
     eğer (vblk_ozellikler&VBLK_F_FLUSH)==0 { ver 0; }
     // FLUSH yalnız başlık ve durum tanımlayıcılarını kullanır.
     vblk_zincir(0,4,0);

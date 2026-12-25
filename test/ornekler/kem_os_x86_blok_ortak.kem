@@ -15,7 +15,9 @@ kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_atapi_yeni } olarak
 kullan drivers::blok::aygit::{ BlokCesidi, BlokAygiti, blok_adim, blok_oku, blok_yaz, blok_bosalt, blok_sektor, blok_kapasite, blok_sonuc, blok_cerceve_oku, blok_cerceve_aktar, blok_okuma_tamponlari };
 kullan drivers::usb::xhci_cekirdek::{ XhciDurum, XhciAygit, xhci_adim, xhci_depo_hazir, xhci_depo_ekle, xhci_giris, xhci_arayuz_giris, xhci_kontrol, xhci_alt_baslat, xhci_alt_birak, xhci_kok_baslat, xhci_yeni, xhci_kontrol_yaz, xhci_depo_giris, xhci_uc_halkasi } olarak bx;
 kullan drivers::blok::yazma::{ YazmaAlani, yazma_kapali, yazma_uygun };
-genel yapı BlokDonanim { izin: YazmaAlani; msi: tam32; ad: metin; bar: tam64; usb_portsc: tam64; nesil_adres: tam64; nesil: tam64; aygit: BlokAygiti; onbellek: Onbellek; sifreler: Dizi<SifreBolge>; sifreli_veri: seçimlik<SifreVeri>; }
+// Yalnız kurucunun yerel aygıt kopyasında yaşar. Bölüm izni MBR'yi açamaz.
+yapı KurYazma { bar: tam64; port: tam32; kapasite: tam64; esp_son: tam64; sistem: tam64; yedek: tam64; veri: tam64; }
+genel yapı BlokDonanim { izin: YazmaAlani; msi: tam32; ad: metin; bar: tam64; usb_portsc: tam64; nesil_adres: tam64; nesil: tam64; aygit: BlokAygiti; onbellek: Onbellek; sifreler: Dizi<SifreBolge>; sifreli_veri: seçimlik<SifreVeri>; kurulum: seçimlik<KurYazma>; }
 
 küresel değişken surucu_init_kara: tam64 = 0;
 işlev surucu_init_son(ms: tam64) -> tam64 {
@@ -371,9 +373,10 @@ işlev bd_nvme_kesme(bdf: tam32,bar: tam64) -> tam32 {
 popq $0
 sti"# çıktı("=r",&bayrak) bozulan("~{memory}") }
         kem_mmio_yaz32(zil,deger);
-        değişken t: tam64 = bm_tsc_oku(); değişken i: tam32 = 0;
-        // Arka uçta sıralanan disk isteği birden çok zamanlayıcı dilimi sürebilir.
-        // TSC yanında bağımsız tur sınırı da bozuk saat yolunu sonlandırır.
+        değişken t: tam64 = bm_tsc_oku();
+        // Bozuk saat koruması yalnız TSC ardışık okumalar boyunca durursa işler.
+        değişken once: tam64=t;
+        değişken durgun: tam32=0;
         // Bir IOPS arka ucunda geçerli bir okumanın kesmesi bir saniye sonra gelir.
         değişken sinir: tam64 = 2000*kap_tsc_ms;
         değişken saat: mantıksal = yanlış;
@@ -381,7 +384,7 @@ sti"# çıktı("=r",&bayrak) bozulan("~{memory}") }
             değişken lvt: tam64=kem_mmio_oku32(kap_lapic+800);
             saat=(lvt&458752)==131072 ve (lvt&240)>(kem_mmio_oku32(kap_lapic+160)&240) ve kem_mmio_oku32(kap_lapic+896)!=0;
         }
-        iken kem_mmio_oku64(p+8) == bas ve bm_tsc_oku()-t < sinir ve i < 50000000 {
+        iken kem_mmio_oku64(p+8) == bas ve bm_tsc_oku()-t < sinir ve durgun < 50000000 {
             eğer saat {
                 // Sayacı kapalı kesmelerle yeniden denetle. STI gölgesi, MSI'ın
                 // son okuma ile HLT arasına düşüp uyanışı kaybettirmesini önler.
@@ -391,7 +394,8 @@ sti"# çıktı("=r",&bayrak) bozulan("~{memory}") }
 hlt"# bozulan("~{memory}") }
                 } değilse { kg_irq_ac2(); }
             } değilse { satıriçi_asm { mimari:x86_64 şablon:r#"pause"# bozulan("~{memory}") } }
-            i=i+1;
+            değişken simdi: tam64=bm_tsc_oku();
+            eğer simdi==once { durgun=durgun+1; } değilse { durgun=0; once=simdi; }
         }
         eğer (bayrak&512) == 0 { kg_irq_kapat(); }
         ver kem_mmio_oku64(p+8) != bas;
@@ -502,7 +506,7 @@ işlev bd_yeni_boy(ad: metin, bar: tam64, a: BlokAygiti,boy: tam32) -> sonuç<Bl
 }
 işlev bd_yeni_sinirli(ad: metin,bar: tam64,a: BlokAygiti,boy: tam32,son: tam64) -> sonuç<BlokDonanim,metin> {
  eşleş onbellek_yeni(boy,64) { hata(e) => { ver hata(e); } tamam(c) => {
-  değişken d: BlokDonanim = BlokDonanim { izin:yazma_kapali(),msi:0,ad:ad,bar:bar,usb_portsc:0,nesil_adres:0,nesil:0,aygit:a,onbellek:c,sifreler:[],sifreli_veri:hiç };
+  değişken d: BlokDonanim = BlokDonanim { izin:yazma_kapali(),msi:0,ad:ad,bar:bar,usb_portsc:0,nesil_adres:0,nesil:0,aygit:a,onbellek:c,sifreler:[],sifreli_veri:hiç,kurulum:hiç };
   eşleş bd_sur_sinirli(&değişken d,son,yanlış) { hata(e) => { ver hata(e); } tamam(v) => { } }
   eğer blok_sektor(d.aygit) != boy { ver hata("blok sektor boyu desteklenmiyor"); }
   ver tamam(d);
@@ -586,6 +590,17 @@ işlev bd_aralik_acik(d: &BlokDonanim,lba: tam64,n: tam64) -> mantıksal {
   BlokCesidi::Ram(r)=>{ver doğru;}
   BlokCesidi::Usb(u)=>{ver doğru;}
   _=>{}
+ }
+ eşleş d.kurulum {
+  hiç=>{}
+  değer(k)=>{
+   eğer k.bar<=0 veya k.bar!=d.bar veya k.port<0 veya k.port!=bd_port(d) veya
+       k.kapasite!=blok_kapasite(d.aygit) veya lba<0 veya n<1 veya lba>=k.kapasite veya n>k.kapasite-lba { ver yanlış; }
+   // Yalnız planın yazdığı aralıklar. Yedek sistem ve hizalama boşlukları kapalıdır.
+   değişken son: tam64=lba+n;
+   ver son<=35 veya (lba>=2048 ve son<=k.esp_son) veya
+       (lba>=k.sistem ve son<=k.yedek) veya (lba>=k.veri ve son<=k.kapasite-33) veya lba>=k.kapasite-33;
+  }
  }
  ver yazma_uygun(d.izin,d.bar,bd_port(d),blok_kapasite(d.aygit),lba,n);
 }
@@ -1032,14 +1047,16 @@ işlev bh_hub_isle(x: &değişken XhciDurum,bar: tam64) -> sonuç<mantıksal,met
 
 // HBA'nın uyguladığı portlarda fiziksel bağlantı kurulması için sınırlı bekleme.
 çıplak işlev bd_sata_bagli(bar: tam64, pi: tam64) -> mantıksal {
- değişken tur: tam32 = 0;
- iken tur < 12 {
+ değişken hz: tam64=dma_frekans();
+ değişken bas: tam64=bm_tsc_oku();
+ iken doğru {
   değişken p: tam32 = 0;
   iken p < 32 {
    eğer (pi&((1 olarak tam64)<<p)) != 0 ve (kem_mmio_oku32(bar+296+(p olarak tam64)*128)&15) == 3 { ver doğru; }
    p=p+1;
   }
-  kem_bekle_us(1000);tur=tur+1;
+  eğer hz<=0 veya bm_tsc_oku()-bas>=12*(hz/1000) { ver yanlış; }
+  dma_soluklan();
  }
  ver yanlış;
 }
@@ -1219,8 +1236,8 @@ işlev bd_panik_usb_kur(a: BlokDonanim,u: UsbDepo) -> mantıksal {
     kem_mmio_yaz64(halka,veri); kem_mmio_yaz32(halka+8,boy);
     kem_dma_bariyeri(); kem_mmio_yaz32(halka+12,1056|dongu);
     kem_mmio_yaz32(bd_panik_usb_zil,uc);
-    değişken i: tam32=0;
-    iken i<1000 ve bd_panik_usb_takili() {
+    değişken baslangic: tam64=bm_tsc_oku();
+    iken bd_panik_usb_takili() {
         değişken bas: tam64=bd_usb_bas olarak tam64;
         değişken cevrim: tam64=0; eğer bd_usb_dongu { cevrim=1; }
         değişken p: tam64=bh_halka+bas*16;
@@ -1233,8 +1250,8 @@ işlev bd_panik_usb_kur(a: BlokDonanim,u: UsbDepo) -> mantıksal {
                 ver sonuc==16777216;
             }
             eğer değil bh_tuket(bh_halka,bas,cevrim) { ver yanlış; }
-        } değilse { kem_bekle_us(100); }
-        i=i+1;
+        } değilse { dma_soluklan(); }
+        eğer bm_tsc_oku()-baslangic>=100*kap_tsc_ms { ver yanlış; }
     }
     ver yanlış;
 }

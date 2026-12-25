@@ -24,6 +24,11 @@ işlev main() -> tam32 {
                 a.ip!=167772714 veya a.onek!=24 veya a.gecit!=167772674 veya a.dns!=167772675 veya değil a.oturum { ver 3; }
         }
     }
+    eşleş ayar_coz(baytlar("ekran=2560x1440")) {
+        hata(e)=>{ver 29;}
+        tamam(a)=>{eğer değil metin_esit(dizi_al(ayar_satirlar(a),2),"ekran=2560x1440") { ver 30; }}
+    }
+    eşleş ayar_coz(baytlar("ekran=2560x1441")) { hata(e)=>{} tamam(a)=>{ver 31;} }
     değişken yinelenen: metin=metin_birlestir(metin_birlestir("klavye=us",kod_metin(10)),"klavye=tr-q");
     değişken hatalar: Dizi<metin> = [yinelenen, "saat_dilimi=-14:01", "ag=sabit", "adres=10.0.2.1/24", "dns=300.1.1.1", "ekran=123x456", "oturum=evet", "tekrar_hizi=0", "tekrar_hizi=15",
         "tekrar_gecikme=101", "tekrar_gecikme=355", "tekrar_gecikme=2010", "arayuz_olcegi=125", "tema=gece",

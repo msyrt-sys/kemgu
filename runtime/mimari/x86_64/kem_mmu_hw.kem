@@ -566,9 +566,11 @@ küresel değişken kis_panik_usb: tam64=0;
     kem_mmio_yaz32(port+16,4294967295);
     kem_dma_bariyeri();
     kem_mmio_yaz32(port+56,1);
-    değişken i: tam32=0;
-    iken i<1000 ve (kem_mmio_oku32(port+56)&1)!=0 ve (kem_mmio_oku32(port+16)&1073741824)==0 {
-        kem_bekle_us(100); i=i+1;
+    // Panik yolunda kesme beklenemez. TSC ile 100 ms boyunca CI ve TFES'i izle.
+    değişken bas: tam64=bm_tsc_oku();
+    iken (kem_mmio_oku32(port+56)&1)!=0 ve (kem_mmio_oku32(port+16)&1073741824)==0 {
+        eğer bm_tsc_oku()-bas>=100000*bm_cevrim_us { ver yanlış; }
+        dma_soluklan();
     }
     ver (kem_mmio_oku32(port+56)&1)==0 ve (kem_mmio_oku32(port+16)&1073741824)==0 ve
         (kem_mmio_oku32(port+32)&1)==0;

@@ -197,12 +197,8 @@ işlev guc_sci_kur(b: UefiBilgi) {
  değilse { kem_fiz_yaz8(guc_reset_adr,guc_reset_deger); }
 }
 çıplak işlev guc_8042_yaz() {
- değişken i: tam32 = 0;
- iken i < 10000 {
-  eğer ((kem_port_oku8(100 olarak dtam16) olarak tam32)&2) == 0 {
-   kem_port_yaz8(100 olarak dtam16,254 olarak dtam8);ver;
-  }kem_bekle_us(50);i=i+1;
- }
+ // Klavye ile aynı 8042 giriş tamponunu ve yarım saniyelik vadeyi kullan.
+ ps2_yaz(100,254);
 }
 // Test çekirdeği her mekanizmayı ayrı açılışta ölçer; kabuk her zaman aşama0 çağırır.
 çıplak işlev guc_yeniden_asama(asama: tam32) {

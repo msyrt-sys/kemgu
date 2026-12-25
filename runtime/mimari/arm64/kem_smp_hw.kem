@@ -234,20 +234,59 @@ dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozul
 
 // Aynı duvar saati aralığında tüm işlemcilerin gerçek PPI sayısını örnekle.
 // Her tık sayacının tek yazarı o çekirdeğin IRQ işleyicisidir.
+// Tam OS sınamasında her CPU'nun son PPI zamanını ve vadesinden
+// sonraki gecikmeyi ayrı bir önbellek satırında yayımla. Kayıtların
+// 280..304 arası kilit deneyine ayrılmıştır, burada kullanılmaz.
+küresel değişken kas_ppi_iz: tam64=0;
+çıplak işlev kas_ppi_baslat(n: tam64) -> mantıksal {
+    değişken ham: tam64=malloc(64+n*64) olarak tam64;
+    eğer ham==0 { ver yanlış; }
+    değişken alan: tam64=((ham+63)/64)*64;
+    değişken i: tam64=0;
+    iken i<n {
+        değişken a: tam64=alan+i*64;
+        kg_yaz64(a,0); kg_yaz64(a+8,0); kg_yaz64(a+16,0);
+        kg_yaz64(a+24,kz_cntfrq()); kg_yaz64(a+32,0); kg_yaz64(a+40,0);
+        i=i+1;
+    }
+    değişken adres: *tam64=(&kas_ppi_iz) olarak *tam64;
+    kas_yayin(adres olarak tam64,alan);
+    ver doğru;
+}
+çıplak işlev kas_ppi_ornek(p: tam64) {
+    değişken adres: *tam64=(&kas_ppi_iz) olarak *tam64;
+    değişken a: tam64=kas_edin(adres olarak tam64);
+    eğer a==0 { ver; }
+    eğer p!=0 { a=a+kg_oku64(p)*64; }
+    değişken vade: tam64=0;
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"mrs $0, cntv_cval_el0"# çıktı("=r",&vade) bozulan("~{memory}") } }
+    değişken an: tam64=kgic_sayac();
+    kg_yaz64(a+8,an);
+    eğer an>vade { kg_yaz64(a+16,kg_oku64(a+16)+an-vade); }
+    kas_tik_artir(a);
+}
 çıplak işlev kas_tik_ornekle() -> mantıksal {
     değişken i: tam64 = 0;
     değişken bas: tam64 = kgic_sayac();
     değişken hz: tam64 = kz_cntfrq();
     iken i < kas_adet {
         değişken p: tam64 = kas_kayitlar + i * KAS_KAYIT;
+        değişken a: tam64=kas_ppi_iz+i*64;
+        kg_yaz64(a+32,kas_edin(a+16));
         kg_yaz64(p + 192, kas_edin(p + 128));
         i = i + 1;
     }
     i = 0;
     iken i < kas_adet {
         değişken p: tam64 = kas_kayitlar + i * KAS_KAYIT;
-        iken kas_edin(p + 128) - kg_oku64(p + 192) < 25 {
-            eğer kgic_sayac() - bas >= 2 * hz { ver yanlış; }
+        // Bir vCPU çalıştırma kuyruğunda kalınca diğerlerinin tıkları sürer.
+        // Her çekirdekte 25 PPI zorunlu. Yalnız yeni bir tık durma süresini sıfırlar.
+        değişken once: tam64 = kg_oku64(p + 192);
+        değişken son: tam64 = kgic_sayac();
+        iken once - kg_oku64(p + 192) < 25 {
+            değişken n: tam64 = kas_edin(p + 128);
+            eğer n > once { once = n; son = kgic_sayac(); }
+            değilse eğer kgic_sayac() - son >= 2 * hz { ver yanlış; }
         }
         i = i + 1;
     }
@@ -255,6 +294,8 @@ dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozul
     i = 0;
     iken i < kas_adet {
         değişken p: tam64 = kas_kayitlar + i * KAS_KAYIT;
+        değişken a: tam64=kas_ppi_iz+i*64;
+        kg_yaz64(a+40,kas_edin(a+16)-kg_oku64(a+32));
         kg_yaz64(p + 200, kas_edin(p + 128) - kg_oku64(p + 192));
         kg_yaz64(p + 208, sure); kg_yaz64(p + 216, hz);
         i = i + 1;

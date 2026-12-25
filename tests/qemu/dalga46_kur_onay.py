@@ -38,6 +38,16 @@ with boot(w,usb,nvme,sata,klavye='ps2',pci_topolojisi='kok',ag_aygitlari=('-nic'
     c.input('kur --sil nvme0')
     wait_for(p,lambda:b'Onay icin yazin: SIL nvme0' in s.read_bytes()[ilk:])
     c.input('SIL nvme0')
+    wait_for(p,lambda:b'mevcut bolumler korunuyor' in s.read_bytes()[ilk:])
+    assert ozet(nvme.disk)==bas
+# Aynı görsel onay, bu kez boş imajda kurulumu ve USB'siz açılışı tamamlar.
+nvme=imaj(w,'hedef-bos.img',160*2048)
+with boot(w,usb,nvme,sata,klavye='ps2',pci_topolojisi='kok',ag_aygitlari=('-nic','none')) as (q,p,s):
+    c=acilis_konsolu(w,q,p,s)
+    ilk=s.stat().st_size
+    c.input('kur --sil nvme0')
+    wait_for(p,lambda:b'Onay icin yazin: SIL nvme0' in s.read_bytes()[ilk:])
+    c.input('SIL nvme0')
     wait_for(p,lambda:s.read_bytes()[ilk:].endswith(b'KUR TAMAM\nKABUK_HAZIR\n'),seconds=90)
     c.expected=c.output()
     c.shutdown()

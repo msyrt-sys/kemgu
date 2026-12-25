@@ -26,6 +26,31 @@ işlev main() -> tam32 {
 3
 ```
 
+## CT003 · Gizlilik etiketini kaybetme
+
+<!-- ret CT003 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken g: sabitsüre<tam32> = sabitsüre_olustur(5);
+    yazdir_tam(g olarak tam32);
+    ver 0;
+}
+```
+
+Dönüşüm gizlilik etiketini kaldıramaz. Yalnız yayımlanması amaçlanan örnek sonucu açıkça ifşa et.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken g: sabitsüre<tam32> = sabitsüre_olustur(5);
+    yazdir_tam(ifşa(g));
+    ver 0;
+}
+```
+```cikti
+5
+```
+
 ## L001 · Sahipsiz kaynak
 
 <!-- ret L001 -->
@@ -53,77 +78,59 @@ işlev main() -> tam32 {
 kapandı
 ```
 
-## CT003 · Gizlilik etiketini kaybetme
+## L002 · İkinci tüketim
 
-<!-- ret CT003 -->
+<!-- ret L002 -->
 ```kemgu
 işlev main() -> tam32 {
-    değişken g: sabitsüre<tam32> = sabitsüre_olustur(5);
-    yazdir_tam(g olarak tam32);
+    // İkinci tüketim reddedilir.
+    değişken k = tekkez_olustur(9);
+    imha(k);
+    imha(k);
     ver 0;
 }
 ```
 
-Dönüşüm gizlilik etiketini kaldıramaz. Yalnız yayımlanması amaçlanan örnek sonucu açıkça ifşa et.
+İlk tüketimden sonra aynı bağlamayı tekrar kullanma.
 
 <!-- kos cikis=0 -->
 ```kemgu
 işlev main() -> tam32 {
-    değişken g: sabitsüre<tam32> = sabitsüre_olustur(5);
-    yazdir_tam(ifşa(g));
+    // Sahip tek bir kapatma yapar.
+    değişken k = tekkez_olustur(9);
+    imha(k);
+    yazdir_metin("bitti");
     ver 0;
 }
 ```
 ```cikti
-5
+bitti
 ```
 
-## T002 · Bilinmeyen ad
+## T024 · Aynı kapsamda iki bildirim
 
-<!-- ret T002 -->
+<!-- ret T024 -->
 ```kemgu
 işlev main() -> tam32 {
-    yazdir_tam(puan);
+    değişken n = 3;
+    değişken n = 4;
     ver 0;
 }
 ```
 
-İsmi önce bağla. Yazımını ve geçerli olduğu kapsamı denetle.
+Mevcut değeri değiştirmek için yeniden bildirim yapmadan ata.
 
 <!-- kos cikis=0 -->
 ```kemgu
 işlev main() -> tam32 {
-    değişken puan = 9;
-    yazdir_tam(puan);
+    değişken n = 3;
+    n = 4;
+    yazdir_tam(n);
     ver 0;
 }
 ```
 ```cikti
-9
-```
-
-## T013 · Dizide karışık tip
-
-<!-- ret T013 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken d: Dizi<tam32> = [1, "2"];
-    ver 0;
-}
-```
-
-Dizinin bütün öğeleri tek bir öğe tipine uymalıdır.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken d: Dizi<tam32> = [1, 2];
-    yazdir_tam(d[1]);
-    ver 0;
-}
-```
-```cikti
-2
+4
 ```
 
 ## T020 · Dönüş tipi
@@ -151,30 +158,28 @@ işlev main() -> tam32 {
 var
 ```
 
-## T024 · Aynı kapsamda iki bildirim
+## T002 · Bilinmeyen ad
 
-<!-- ret T024 -->
+<!-- ret T002 -->
 ```kemgu
 işlev main() -> tam32 {
-    değişken n = 3;
-    değişken n = 4;
+    yazdir_tam(puan);
     ver 0;
 }
 ```
 
-Mevcut değeri değiştirmek için yeniden bildirim yapmadan ata.
+İsmi önce bağla. Yazımını ve geçerli olduğu kapsamı denetle.
 
 <!-- kos cikis=0 -->
 ```kemgu
 işlev main() -> tam32 {
-    değişken n = 3;
-    n = 4;
-    yazdir_tam(n);
+    değişken puan = 9;
+    yazdir_tam(puan);
     ver 0;
 }
 ```
 ```cikti
-4
+9
 ```
 
 ## T022 · Atama hedefi
@@ -226,57 +231,28 @@ işlev main() -> tam32 {
 4
 ```
 
-## L002 · İkinci tüketim
+## T013 · Dizide karışık tip
 
-<!-- ret L002 -->
+<!-- ret T013 -->
 ```kemgu
 işlev main() -> tam32 {
-    // İkinci tüketim reddedilir.
-    değişken k = tekkez_olustur(9);
-    imha(k);
-    imha(k);
+    değişken d: Dizi<tam32> = [1, "2"];
     ver 0;
 }
 ```
 
-İlk tüketimden sonra aynı bağlamayı tekrar kullanma.
+Dizinin bütün öğeleri tek bir öğe tipine uymalıdır.
 
 <!-- kos cikis=0 -->
 ```kemgu
 işlev main() -> tam32 {
-    // Sahip tek bir kapatma yapar.
-    değişken k = tekkez_olustur(9);
-    imha(k);
-    yazdir_metin("bitti");
+    değişken d: Dizi<tam32> = [1, 2];
+    yazdir_tam(d[1]);
     ver 0;
 }
 ```
 ```cikti
-bitti
-```
-
-## T014 · Boş dizi
-
-<!-- ret T014 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken d = [];
-    ver 0;
-}
-```
-
-Hiç öğe yoksa bağlama öğe tipini yaz.
-
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken d: Dizi<tam32> = [];
-    yazdir_tam(dizi_boyut(d));
-    ver 0;
-}
-```
-```cikti
-0
+2
 ```
 
 ## T043 · Sayının genişliği
@@ -301,6 +277,30 @@ işlev main() -> tam32 {
 ```
 ```cikti
 300
+```
+
+## T014 · Boş dizi
+
+<!-- ret T014 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d = [];
+    ver 0;
+}
+```
+
+Hiç öğe yoksa bağlama öğe tipini yaz.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [];
+    yazdir_tam(dizi_boyut(d));
+    ver 0;
+}
+```
+```cikti
+0
 ```
 
 ## CP005 · Yetkiyi tüketme

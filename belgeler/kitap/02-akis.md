@@ -1,8 +1,12 @@
 # Denetim akışı ve işlevler
 
-Bir sensörden gelen ölçümlerin yalnız eşiği aşanlarını toplayalım.
-`için` dizinin öğelerini sırayla verir. `eğer` koşulu doğruysa
-gövdeyi çalıştırır. `iken` her turdan önce koşulu yeniden sınar.
+[İlk bölümdeki](01-baslangic.md) dosyayı aç. Her örneği tek başına
+kaydet ve aynı dört komutla çalıştır. Hata örneğinde ilk komutta dur.
+
+## Eşiği aşanları topla
+
+Bir sensör 2, 5 ve 8 ölçtü. Eşik 2 olduğunda hangi değerler toplanır?
+Önce tahmin et. Ardından programı çalıştır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -29,6 +33,16 @@ işlev main() -> tam32 {
 8
 ```
 
+| Eşik | Eşiği aşanlar | Toplam |
+|---|---|---|
+| 2 | 5 ve 8 | 13 |
+| 5 | 8 | 8 |
+
+`main` ölçümleri bir dizide tutar. `iken` her turdan önce eşiği
+sınar. `toplam` her çağrıda sıfırdan başlar. `için` diziyi sırayla
+gezer. `eğer n > esik` eşit olanı atlar. Son turdan sonra eşik 8
+olur ve döngü biter.
+
 ## Kapanış
 
 `|n: tam32|` parametreyi belirler. Kapanış dışarıdaki `ek` değerini
@@ -47,6 +61,9 @@ işlev main() -> tam32 {
 11
 ```
 
+Burada `duzelt(8)` dışarıdaki 3 değerini ekledi. Kapanış,
+oluşturulduğu yerdeki bir değeri kullanabilen işlevdir.
+
 ## Bütün durumları ele al
 
 `eşleş` değere uyan dalı seçer. Kapalı bir `çeşit` için tüm seçenekler
@@ -63,6 +80,9 @@ işlev kod(d: Durum) -> tam32 {
 }
 işlev main() -> tam32 { ver 0; }
 ```
+
+İkinci dal olarak `Durum::Durdu => { ver 0; }` ekleyip yeniden
+denetle. İki durum da karşılanınca eksik dal hatası kalkar.
 
 ## Öncelik ve atama
 

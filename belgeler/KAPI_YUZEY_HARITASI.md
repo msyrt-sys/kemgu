@@ -139,6 +139,6 @@ Ortak önkoşullar her ilgili satırda sayılır.
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
 | test_tumu | 281 | 0 |
-| test_surucu_genis | 437 | 280 |
+| test_surucu_genis | 438 | 280 |
 | test_dayaniklilik | 10 | 8 |
 | Gerekçeli istisna | 104 | 11 |

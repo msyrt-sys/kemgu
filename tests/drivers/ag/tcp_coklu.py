@@ -64,7 +64,9 @@ def kos(w):
                     es.settimeout(15)
                     esler.append(es)
 
-                assert (etkin := say('ag_tcp_etkin')) == 8, etkin
+                # Slirp accept, konuk SYN-ACK'i işlemeden önce dönebilir.
+                bekle('sekiz TCP yuvası etkin', lambda: say('ag_tcp_etkin'),
+                      lambda n: n == 8, sure=15, surec=p)
                 c.expected = c.output()
                 c.run(f'baslat tcpcoklu 8 {port} &', b'HATA surec tablosu dolu\n')
                 assert (etkin := say('ag_tcp_etkin')) == 8, etkin

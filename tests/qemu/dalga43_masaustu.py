@@ -408,7 +408,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         surukle(c, 104, 74, 978, 580)
         ayarlar_ac(c)
         uygulama_hucre(c, 88, 212, 'Ekran: 1280x800')
-        uygulama_hucre(c, 88, 244, '1024x768 1280x800 1920x1080 640x480 800x600')
+        uygulama_hucre(c, 88, 244, '1024x768 1280x800 1920x1080 640x480 800x600 2560x1440')
         tus_vur(c, 'up')
         tus_vur(c, 'up')
         uygulama_hucre(c, 88, 212, 'Ekran: 1280x800', arka=0x326fb2)
@@ -430,7 +430,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         uygulama_hucre(c, 88, 228, 'Önceki ekran kipi geri geldi')
         kip(c, 1920, 1080)
         uygulama_hucre(c, 946, 574, 'Terminal 1', arka=0x384c65)
-        for _ in range(3):
+        for _ in range(4):
             tus_vur(c, 'right')
         uygulama_hucre(c, 88, 228, 'Seçim: 1024x768')
         tus_vur(c, 'ret')
@@ -439,7 +439,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         tus_vur(c, 'esc')
         boyut(c, 1920, 1080)
         simgeler(c, 1920)
-        for _ in range(3):
+        for _ in range(4):
             tus_vur(c, 'right')
         uygulama_hucre(c, 88, 228, 'Seçim: 1024x768')
         kip(c, 1024, 768)
@@ -496,7 +496,7 @@ def gop_kos(w, nvme, sata, veri, elf, ornek):
         kapat(c, konum)
         c.shutdown()
     assert b'ekran=1920x1080\n' in ayar_dosyasi(Fat(veri.read()), 'sistem.cfg')
-    print('DALGA43 GOP OK beş kip, süre, iptal, pencere sınırı, kalıcılık ve geçersiz kip', flush=True)
+    print('DALGA43 GOP OK altı kip, süre, iptal, pencere sınırı, kalıcılık ve geçersiz kip', flush=True)
 
 
 def piksel_alani(c, x, y, gen, yuk, piksel, ad, *, boyut=(1280, 800)):

@@ -22,6 +22,7 @@ KONU = {
         (0, 11, "dtam32"),
         (0, 11, "T030"),
         (3, 3, "Bildirim::Oku"),
+        (0, 3, "kendini"),
     ],
     "MOD": [(0, 14, "gölgeler"), (6, 6, "kullan stdlib"), (0, 14, "T041")],
     "BEL": [

@@ -1,0 +1,14 @@
+belgeler/KILAVUZ.md	bolge.h	Eski C başlığı
+belgeler/D3_Selfhost_Parite_Denetimi.md	llvm.c	Eski C arka ucu
+belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md	kem_os_comb.kem kem_os_x86_comb.kem	Derleme sırasında birleşen kaynaklar
+belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md	a0_buyume.py comb.kem	Yerel ölçüm ve geçici kaynak
+belgeler/KEMGU_Capability_Spec_V1.md	yetki_confused_deputy.kem	Tarihî örnek adı
+belgeler/KEMGU_DRF_Genisletme_Plan.md	Bellek_Modeli.md Capability_Spec_V1.md KEMGU_DRF_V2.md Linear_Types_Spec_V1.md Operasyonel_Semantik.md Realtime_Spec_V1.md bolge.c bolge.h bolge_atama.c escape.c	Plan başlıkları, kısaltılmış belge adları ve eski C kaynakları
+belgeler/KEMGU_DRF_Mekanize_Spec.md	Bellek_Modeli.md DRF_Lemmalar.md DRF_Teoremi.md Operasyonel_Semantik.md Realtime_Spec_V1.md Sabitsure_Spec_V1.md	Ön eksiz tarihî belge adları
+belgeler/KEMGU_Test_Altyapisi.md	tarama.mk	Ölçüm için geçici makefile
+belgeler/KEMGU_Operasyonel_Semantik.md	Capability_Spec_V1.md Sabitsure_Spec_V1.md tip_kontrol.c	Kısaltılmış adlar ve eski C denetleyicisi
+belgeler/KEMGU_SIMD_Spec_V1.md	simd.kem test_bench.c	Tarihî plan ve kıyaslama
+belgeler/Test_Kosucu.md	kapilar.tsv	Koşum çıktısı
+belgeler/F4.2b_Direktif.md	bolge.c bolge_atama.c escape.c llvm.c	Önceki C derleyicisi
+belgeler/Kanal_Omru_Arastirma_Notu.md	escape.c llvm.c	Önceki C derleyicisi
+belgeler/KEMGU_Metateorem_V3.md	Bellek_Modeli.md DRF_Teoremi.md Realtime_Spec_V1.md Sabitsure_Spec_V1.md	Kısaltılmış belge adları

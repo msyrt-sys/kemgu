@@ -8,3 +8,20 @@
         satıriçi_asm { mimari: arm64 şablon: r#"dsb sy"# bozulan("~{memory}") }
     }
 }
+
+// DMA tamamlaması kesmeler kapalıyken de zaman aşımına uğrayabilmeli.
+// WFI, aygıt kesmesi kurulmamışsa süresiz durabilir.
+çıplak işlev dma_sayac() -> tam64 {
+    değişken v: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"isb
+mrs $0, cntvct_el0"# çıktı("=r", &v) bozulan("~{memory}") } }
+    ver v;
+}
+çıplak işlev dma_frekans() -> tam64 {
+    değişken x: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mrs $0, cntfrq_el0"# çıktı("=r", &x) } }
+    ver x;
+}
+çıplak işlev dma_soluklan() {
+    güvensiz { satıriçi_asm { mimari:arm64 şablon:r#"yield"# bozulan("~{memory}") } }
+}

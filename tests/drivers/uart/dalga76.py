@@ -45,7 +45,11 @@ def hazirla(w, c):
     w.mkdir(parents=True)
     with ThreadPoolExecutor(2) as havuz:
         cekirdek = havuz.submit(derle, w, c)
-        elf('build/'+c, Path('test/kullanici/masaustu.kem'), w/'masa.elf')
+        kaynak = Path('test/kullanici/masaustu.kem')
+        if os.environ.get('H6_KARE') == '1':
+            from dalga43_profil import olcum_kaynagi
+            kaynak = olcum_kaynagi(kaynak, w)
+        elf('build/'+c, kaynak, w/'masa.elf')
         cekirdek.result()
     (w/'test.key').write_bytes(os.urandom(32))
     # Aynı çekirdek ve yayımlayıcı için tek EFI üret. Her deneye ayrı
