@@ -8,6 +8,10 @@ cd "$(dirname "$0")/../.."
 if ! python3 -c 'import os,subprocess,sys; sys.exit(0 if os.access("/usr/bin/time", os.X_OK) and subprocess.run(["/usr/bin/time","-v","true"],capture_output=True).returncode==0 else 1)' 2>/dev/null; then
     echo "ATLANDI (/usr/bin/time ölçüm sürecinden çalıştırılamıyor — derleme ölçümü yapılmadı)"; exit 0
 fi
+# [D-1068] Derleyicinin kendi IR'ında alan okumak için bütün `Ayr` yüklenmemeli: 112 böyle okuma clang'ı 11,2 GB'a çıkarıyor
+# ve 16 GB'lık CI makinesini düşürüyordu.
+n=$(grep -c 'extractvalue %Ayr ' build/codegen.ll || true)
+[ "$n" -eq 0 ] || { echo "🔴 build/codegen.ll: $n alan okuması bütün Ayr'ı yüklüyor"; exit 1; }
 w=$(mktemp -d build/derleme-olcum.XXXXXX)
 source test/calisma_dizini.sh
 calisma_izle "$w"
