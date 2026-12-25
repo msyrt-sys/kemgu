@@ -1,0 +1,76 @@
+kullan test::ornekler::programlar::ortak::*;
+genel işlev crlf() -> metin {
+    ver ek(kod_metin(13), satir());
+}
+
+// Yalnız bir dosya adı. İstemci ve sunucu aynı yol sözleşmesini kullanır.
+genel işlev uygun(ad: metin) -> mantıksal {
+    eğer metin_uzunluk(ad) > 120 veya metin_uzunluk(ad) == 0 veya bayt(ad, 0) == 46 {
+        ver yanlış;
+    }
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(ad) {
+        değişken b = bayt(ad, i);
+        değişken harf = (b >= 65 ve b <= 90) veya (b >= 97 ve b <= 122);
+        değişken sayi = b >= 48 ve b <= 57;
+        eğer değil harf ve değil sayi ve b != 46 ve b != 95 ve b != 45 {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+genel işlev yanit(kod: metin, govde: metin, baslik: mantıksal) -> metin {
+    değişken son = crlf();
+    değişken s = uc("HTTP/1.0 ", kod, son);
+    s = uc(s, "Content-Type: text/plain; charset=utf-8", son);
+    s = uc(s, "Connection: close", son);
+    s = uc(s, "Content-Length: ", say(metin_uzunluk(govde)));
+    s = uc(s, son, son);
+    eğer baslik {
+        ver s;
+    }
+    ver ek(s, govde);
+}
+
+genel işlev sun(s: metin) -> metin {
+    değişken d = ayir(s, 10);
+    değişken n = dizi_boyut(d);
+    değişken kotu = yanit("400 Bad Request", "istek", yanlış);
+    eğer n < 3 veya d[n - 1] != "" veya d[n - 2] != kod_metin(13) {
+        ver kotu;
+    }
+    değişken i: tam32 = 0;
+    iken i < n - 2 {
+        değişken t = d[i];
+        eğer metin_uzunluk(t) < 2 veya bayt(t, metin_uzunluk(t) - 1) != 13 {
+            ver kotu;
+        }
+        i = i + 1;
+    }
+    değişken p = ayir(d[0], 32);
+    eğer dizi_boyut(p) != 3 veya bayt(p[1], 0) != 47 {
+        ver kotu;
+    }
+    eğer p[2] != ek("HTTP/1.0", kod_metin(13)) ve p[2] != ek("HTTP/1.1", kod_metin(13)) {
+        ver kotu;
+    }
+    değişken bas = p[0] == "HEAD";
+    eğer değil bas ve p[0] != "GET" {
+        ver yanit("405 Method Not Allowed", "yöntem", yanlış);
+    }
+    değişken ad = kalan(p[1], 1);
+    eğer değil uygun(ad) {
+        ver yanit("403 Forbidden", "yol", bas);
+    }
+    eşleş dosyadan(ek("www/", ad)) {
+        hata(m) => {
+            ver yanit("404 Not Found", "yok", bas);
+        }
+        tamam(v) => {
+            ver yanit("200 OK", v, bas);
+        }
+    }
+    ver kotu;
+}

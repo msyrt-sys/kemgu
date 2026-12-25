@@ -1,0 +1,64 @@
+kullan test::ornekler::programlar::ortak::*;
+// Son tanım önce bulunur. Eski değeri yerinde değiştirerek döngüde
+// her atamada yeni bir bağlama yaratmayı önle.
+genel yapı Ortam {
+    genel adlar: Dizi<metin>;
+    genel sayilar: Dizi<tam64>;
+}
+
+genel işlev bul(o: &Ortam, ad: metin) -> tam32 {
+    değişken i = dizi_boyut(o.adlar);
+    iken i > 0 {
+        i = i - 1;
+        eğer dizi_al(o.adlar, i) == ad {
+            ver i;
+        }
+    }
+    ver -1;
+}
+
+genel işlev ata(o: &değişken Ortam, ad: metin, x: tam64) {
+    değişken i = bul(o, ad);
+    eğer i < 0 {
+        dizi_ekle(o.adlar, ad);
+        dizi_ekle(o.sayilar, x);
+    }
+    değilse {
+        dizi_yaz(o.sayilar, i, x);
+    }
+}
+
+// Parantez tablosu yorumdan önce kurulur. Ölü dalda bile eşsiz
+// parantez hatadır. Eşlerden ikisi de diğerinin indisini taşır.
+genel işlev atlamalar(kod: Dizi<metin>) -> sonuç<Dizi<tam32>, metin> {
+    değişken es: Dizi<tam32> = [];
+    değişken acik: Dizi<tam32> = [];
+    değişken n: tam32 = 0;
+    değişken i: tam32 = 0;
+    için soz: kod {
+        dizi_ekle(es, -1);
+        eğer soz == "[" {
+            eğer n == dizi_boyut(acik) {
+                dizi_ekle(acik, i);
+            }
+            değilse {
+                dizi_yaz(acik, n, i);
+            }
+            n = n + 1;
+        }
+        eğer soz == "]" {
+            eğer n == 0 {
+                ver hata("fazla ]");
+            }
+            n = n - 1;
+            değişken bas = acik[n];
+            dizi_yaz(es, bas, i);
+            dizi_yaz(es, i, bas);
+        }
+        i = i + 1;
+    }
+    eğer n != 0 {
+        ver hata("eksik ]");
+    }
+    ver tamam(es);
+}

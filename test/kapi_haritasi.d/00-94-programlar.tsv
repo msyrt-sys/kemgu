@@ -1,0 +1,3 @@
+test/ornekler/programlar/*	calistir_kitap
+tests/programlar/*	calistir_kitap
+tests/drivers/mk/94-programlar.mk	calistir_kitap calistir_chatgpt_kopru calistir_kapi_secici calistir_kapi_kayit

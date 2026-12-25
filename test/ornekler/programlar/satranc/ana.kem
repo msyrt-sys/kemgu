@@ -1,0 +1,252 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::satranc::tahta::*;
+işlev rok_olur(k: Konum, a: tam32, b: tam32) -> mantıksal {
+    değişken d = k.kare;
+    değişken t = k.taraf;
+    değişken ev: tam32 = 60;
+    değişken hak: tam32 = 1;
+    eğer t < 0 {
+        ev = 4;
+        hak = 4;
+    }
+    eğer a != ev veya mutlak(b - a) != 2 {
+        ver yanlış;
+    }
+    değişken yon: tam32 = 1;
+    değişken kale = a + 3;
+    eğer b < a {
+        yon = -1;
+        kale = a - 4;
+        hak = hak * 2;
+    }
+    eğer (k.rok & hak) == 0 veya d[kale] != t * 4 {
+        ver yanlış;
+    }
+    değişken i = a + yon;
+    iken i != kale {
+        eğer d[i] != 0 {
+            ver yanlış;
+        }
+        i = i + yon;
+    }
+    ver değil tehdit(d, a, t) ve değil tehdit(d, a + yon, t);
+}
+
+işlev aday(k: Konum, a: tam32, b: tam32) -> mantıksal {
+    değişken d = k.kare;
+    değişken t = k.taraf;
+    eğer d[b] * t > 0 veya mutlak(d[b]) == 6 {
+        ver yanlış;
+    }
+    eğer d[a] == t {
+        eğer d[b] != 0 {
+            ver vurur(d, a, b);
+        }
+        eğer b == a - 8 * t {
+            ver doğru;
+        }
+        eğer b == k.gecis ve vurur(d, a, b) ve d[b + 8 * t] == -t {
+            ver doğru;
+        }
+        değişken bas = (a / 8 == 6 ve t > 0) veya (a / 8 == 1 ve t < 0);
+        ver bas ve b == a - 16 * t ve d[a - 8 * t] == 0;
+    }
+    eğer d[a] == 6 * t ve mutlak(a - b) == 2 {
+        ver rok_olur(k, a, b);
+    }
+    ver vurur(d, a, b);
+}
+
+işlev izin(i: tam32) -> tam32 {
+    eğer i == 60 {
+        ver 12;
+    }
+    eğer i == 4 {
+        ver 3;
+    }
+    eğer i == 63 {
+        ver 14;
+    }
+    eğer i == 56 {
+        ver 13;
+    }
+    eğer i == 7 {
+        ver 11;
+    }
+    eğer i == 0 {
+        ver 7;
+    }
+    ver 15;
+}
+
+// Derinlik başına bir çalışma tahtası kullanılır. Kardeş dallar
+// önceki dalın rok veya geçiş değişikliklerini görmez.
+işlev oyna(k: Konum, d: Dizi<tam32>, a: tam32, b: tam32, terfi: tam32) -> Konum {
+    değişken i: tam32 = 0;
+    değişken t = k.taraf;
+    iken i < 64 {
+        dizi_yaz(d, i, dizi_al(k.kare, i));
+        i = i + 1;
+    }
+    değişken g: tam32 = -1;
+    eğer d[a] == t {
+        eğer b == k.gecis ve d[b] == 0 ve a % 8 != b % 8 {
+            dizi_yaz(d, b + 8 * t, 0);
+        }
+        eğer mutlak(b - a) == 16 {
+            g = (a + b) / 2;
+        }
+    }
+    eğer d[a] == t * 6 ve mutlak(b - a) == 2 {
+        değişken kale = a + 3;
+        eğer b < a {
+            kale = a - 4;
+        }
+        dizi_yaz(d, kale, 0);
+        dizi_yaz(d, (a + b) / 2, 4 * t);
+    }
+    dizi_yaz(d, b, d[a]);
+    dizi_yaz(d, a, 0);
+    eğer terfi > 0 {
+        dizi_yaz(d, b, terfi * t);
+    }
+    ver Konum { kare: d, taraf: -t, rok: k.rok & izin(a) & izin(b), gecis: g };
+}
+
+işlev malzeme(k: Konum) -> tam32 {
+    değişken puan: Dizi<tam32> = [0, 100, 320, 330, 500, 900, 0];
+    değişken s: tam32 = 0;
+    için x: k.kare {
+        eğer x > 0 {
+            s = s + puan[x];
+        }
+        değilse {
+            s = s - puan[-x];
+        }
+    }
+    ver s * k.taraf;
+}
+
+yapı Deger {
+    adet: tam64;
+    puan: tam32;
+    hamle: metin;
+}
+
+işlev ara(k: Konum, n: tam32, arama: mantıksal) -> Deger {
+    değişken r = Deger { adet: 0, puan: -100000, hamle: "-" };
+    eğer n == 0 {
+        r.adet = 1;
+        eğer arama {
+            r.puan = malzeme(k);
+        }
+        ver r;
+    }
+    değişken d: Dizi<tam32> = [];
+    değişken sah: tam32 = 0;
+    iken dizi_boyut(d) < 64 {
+        eğer dizi_al(k.kare, dizi_boyut(d)) == k.taraf * 6 {
+            sah = dizi_boyut(d);
+        }
+        dizi_ekle(d, 0);
+    }
+    değişken a: tam32 = 0;
+    iken a < 64 {
+        değişken tas = dizi_al(k.kare, a) * k.taraf;
+        eğer tas > 0 {
+            değişken b: tam32 = 0;
+            iken b < 64 {
+                eğer aday(k, a, b) {
+                    değişken ilk: tam32 = 0;
+                    değişken son: tam32 = 0;
+                    eğer tas == 1 ve (b < 8 veya b >= 56) {
+                        ilk = 2;
+                        son = 5;
+                    }
+                    iken ilk <= son {
+                        değişken yeni = oyna(k, d, a, b, ilk);
+                        değişken hedef = sah;
+                        eğer tas == 6 {
+                            hedef = b;
+                        }
+                        eğer değil tehdit(d, hedef, k.taraf) {
+                            değişken alt = ara(yeni, n - 1, arama);
+                            r.adet = r.adet + alt.adet;
+                            eğer arama ve -alt.puan > r.puan {
+                                r.puan = -alt.puan;
+                                r.hamle = ek(ad(a), ad(b));
+                                eğer ilk > 0 {
+                                    r.hamle = ek(r.hamle, metin_kes("nbrq", ilk - 2, 1));
+                                }
+                            }
+                        }
+                        ilk = ilk + 1;
+                    }
+                }
+                b = b + 1;
+            }
+        }
+        a = a + 1;
+    }
+    eğer arama ve r.hamle == "-" {
+        r.puan = 0;
+        eğer tehdit(k.kare, sah, k.taraf) {
+            r.puan = -90000 - n;
+        }
+    }
+    ver r;
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    değişken p = ayir(s, 10);
+    eğer dizi_boyut(p) != 2 {
+        ver hata("iki satır");
+    }
+    değişken arama = bayt(p[0], 0) == 97;
+    değişken n = dogal(p[0], 4);
+    eğer arama {
+        n = dogal(kalan(p[0], 1), 3);
+    }
+    eğer n < 0 veya (arama ve n == 0) {
+        ver hata("derinlik");
+    }
+    eşleş fen(p[1]) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(k) => {
+            değişken r = ara(k, n, arama);
+            eğer arama {
+                ver tamam(uc(r.hamle, " ", say(r.puan)));
+            }
+            ver tamam(tam_metin(r.adet));
+        }
+    }
+    ver hata("FEN");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

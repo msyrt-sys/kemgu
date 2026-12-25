@@ -1,0 +1,87 @@
+kullan test::ornekler::programlar::ortak::*;
+// Her atom tek ASCII karakteri tüketir. Nicelik atomun kendisinden
+// ayrı tutulur. Böylece kaçırılmış yıldız ile tekrar karışmaz.
+genel çeşit Sinif {
+    Nokta,
+    Harf(tam32),
+    Aralik(tam32, tam32),
+    Ters(tam32, tam32)
+}
+
+genel yapı Atom {
+    genel tur: Sinif;
+    genel tekrar: tam32;
+}
+
+genel işlev kabul(t: Sinif, b: tam32) -> mantıksal {
+    eşleş t {
+        Sinif::Nokta => {
+            ver b != 10;
+        }
+        Sinif::Harf(x) => {
+            ver b == x;
+        }
+        Sinif::Aralik(a, z) => {
+            ver b >= a ve b <= z;
+        }
+        Sinif::Ters(a, z) => {
+            ver b < a veya b > z;
+        }
+    }
+    ver yanlış;
+}
+
+işlev nice(b: tam32) -> mantıksal {
+    ver b == 42 veya b == 43 veya b == 63;
+}
+
+genel işlev derle(s: metin) -> sonuç<Dizi<Atom>, metin> {
+    değişken d: Dizi<Atom> = [];
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        değişken t = Sinif::Harf(b);
+        eğer nice(b) {
+            ver hata("tekrar");
+        }
+        i = i + 1;
+        eğer b == 46 {
+            t = Sinif::Nokta;
+        }
+        değilse eğer b == 92 {
+            eğer i == metin_uzunluk(s) {
+                ver hata("kaçış");
+            }
+            t = Sinif::Harf(bayt(s, i));
+            i = i + 1;
+        }
+        değilse eğer b == 91 {
+            değişken ters = bayt(s, i) == 94;
+            eğer ters {
+                i = i + 1;
+            }
+            değişken a = bayt(s, i);
+            değişken z = bayt(s, i + 2);
+            eğer a > z veya bayt(s, i + 1) != 45 veya bayt(s, i + 3) != 93 {
+                ver hata("aralık");
+            }
+            eğer ters {
+                t = Sinif::Ters(a, z);
+            }
+            değilse {
+                t = Sinif::Aralik(a, z);
+            }
+            i = i + 4;
+        }
+        değilse eğer b == 40 veya b == 41 veya b == 124 veya b == 94 veya b == 36 {
+            ver hata("desteklenmeyen işleç");
+        }
+        değişken k: tam32 = 0;
+        eğer nice(bayt(s, i)) {
+            k = bayt(s, i);
+            i = i + 1;
+        }
+        dizi_ekle(d, Atom { tur: t, tekrar: k });
+    }
+    ver tamam(d);
+}

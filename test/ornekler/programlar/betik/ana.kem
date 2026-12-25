@@ -1,0 +1,159 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::betik::sozluk::*;
+// Art ekli betik. !ad tepeyi saklar, $ad geri yükler.
+// [ tepe sıfırsa bloğu atlar, ] yeniden sınar. İkisi de tepeyi korur.
+// Örnek: 0 !s 4 [ kopya $s + !s 1 - ] at $s
+işlev hesap(op: metin, a: tam64, b: tam64) -> sonuç<tam64, metin> {
+    eğer op == "+" {
+        ver tamam(a + b);
+    }
+    eğer op == "-" {
+        ver tamam(a - b);
+    }
+    eğer op == "*" {
+        ver tamam(a * b);
+    }
+    eğer op == "/" {
+        eğer b == 0 {
+            ver hata("sıfır bölen");
+        }
+        eğer a == (-9223372036854775807 - 1) ve b == -1 {
+            ver hata("bölme taştı");
+        }
+        ver tamam(a / b);
+    }
+    eğer op == "<" {
+        eğer a < b {
+            ver tamam(1);
+        }
+        ver tamam(0);
+    }
+    ver hata(ek("komut ", op));
+}
+
+işlev yurut(kod: Dizi<metin>, es: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken adlar: Dizi<metin> = [];
+    değişken sayilar: Dizi<tam64> = [];
+    değişken o = Ortam { adlar: adlar, sayilar: sayilar };
+    değişken y: Dizi<tam64> = [];
+    değişken n: tam32 = 0;
+    değişken pc: tam32 = 0;
+    değişken butce: tam32 = 100000;
+    iken pc < dizi_boyut(kod) {
+        eğer butce == 0 {
+            ver hata("adım sınırı");
+        }
+        butce = butce - 1;
+        değişken op = kod[pc];
+        değişken ileri = pc + 1;
+        değişken it: mantıksal = yanlış;
+        değişken x: tam64 = 0;
+        eğer op == "" {
+            ileri = pc + 1;
+        }
+        değilse eğer metin_tam_gecerli(op) {
+            x = metin_tam(op);
+            it = doğru;
+        }
+        değilse eğer bayt(op, 0) == 36 {
+            değişken j = bul(&o, kalan(op, 1));
+            eğer j < 0 {
+                ver hata("tanımsız");
+            }
+            x = dizi_al(o.sayilar, j);
+            it = doğru;
+        }
+        değilse {
+            eğer n == 0 {
+                ver hata("boş yığın");
+            }
+            x = y[n - 1];
+            eğer op == "[" {
+                eğer x == 0 {
+                    ileri = es[pc] + 1;
+                }
+            }
+            değilse eğer op == "]" {
+                ileri = es[pc];
+            }
+            değilse eğer op == "kopya" {
+                it = doğru;
+            }
+            değilse eğer op == "at" {
+                n = n - 1;
+            }
+            değilse eğer bayt(op, 0) == 33 ve metin_uzunluk(op) > 1 {
+                ata(&değişken o, kalan(op, 1), x);
+                n = n - 1;
+            }
+            değilse {
+                eğer n < 2 {
+                    ver hata("iki sayı gerekli");
+                }
+                n = n - 2;
+                eşleş hesap(op, y[n], x) {
+                    hata(m) => {
+                        ver hata(m);
+                    }
+                    tamam(v) => {
+                        x = v;
+                        it = doğru;
+                    }
+                }
+            }
+        }
+        eğer it {
+            eğer n == dizi_boyut(y) {
+                dizi_ekle(y, x);
+            }
+            değilse {
+                dizi_yaz(y, n, x);
+            }
+            n = n + 1;
+        }
+        pc = ileri;
+    }
+    eğer n != 1 {
+        ver hata("tek sonuç gerekli");
+    }
+    ver tamam(tam_metin(y[0]));
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    değişken kod = ayir(s, 32);
+    eşleş atlamalar(kod) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(es) => {
+            ver yurut(kod, es);
+        }
+    }
+    ver hata("betik");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

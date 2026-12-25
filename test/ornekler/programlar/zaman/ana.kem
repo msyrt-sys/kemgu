@@ -1,0 +1,122 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::zaman::obek::*;
+// Kesmesiz, tek işlemcili benzetim. Olaylar arasında boş geçen
+// zamanı tek adımda atla. Aynı andaki bütün gelişleri önce kaydet.
+yapı Uretec {
+    durum: tam64;
+}
+
+işlev cek(r: &değişken Uretec, tavan: tam32) -> tam32 {
+    r.durum = (r.durum * 48271) % 2147483647;
+    ver (r.durum olarak tam32) % tavan;
+}
+
+işlev uret(tohum: tam32, adet: tam32) -> Dizi<Is> {
+    değişken r = Uretec { durum: tohum olarak tam64 };
+    değişken d: Dizi<Is> = [];
+    değişken gelis: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < adet {
+        gelis = gelis + cek(&değişken r, 8);
+        değişken sure = 1 + cek(&değişken r, 9);
+        değişken oncelik = cek(&değişken r, 5);
+        dizi_ekle(d, Is { no: i, gelis: gelis, sure: sure, oncelik: oncelik });
+        i = i + 1;
+    }
+    ver d;
+}
+
+yapı Rapor {
+    saat: tam32;
+    mesgul: tam32;
+    toplam: tam64;
+    uzun: tam32;
+    kuyruk: tam32;
+    iz: tam64;
+}
+
+işlev calistir(r: &değişken Rapor, is: Is) {
+    değişken bekleme = r.saat - is.gelis;
+    r.toplam = r.toplam + (bekleme olarak tam64);
+    eğer bekleme > r.uzun {
+        r.uzun = bekleme;
+    }
+    r.saat = r.saat + is.sure;
+    r.mesgul = r.mesgul + is.sure;
+    // Sıra değişirse toplam süre aynı kalsa bile iz değişir.
+    r.iz = (r.iz * 131 + (is.no olarak tam64)) % 1000000007;
+}
+
+işlev benzet(d: Dizi<Is>) -> Rapor {
+    değişken b: Dizi<Is> = [];
+    değişken q = Kuyruk { d: b, n: 0 };
+    değişken r = Rapor { saat: 0, mesgul: 0, toplam: 0, uzun: 0, kuyruk: 0, iz: 0 };
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d) veya q.n > 0 {
+        eğer q.n == 0 {
+            değişken sirada = d[i];
+            eğer r.saat < sirada.gelis {
+                r.saat = sirada.gelis;
+            }
+        }
+        değişken bekle = yanlış;
+        iken i < dizi_boyut(d) ve değil bekle {
+            değişken is = d[i];
+            eğer is.gelis <= r.saat {
+                ekle(&değişken q, is);
+                i = i + 1;
+            }
+            değilse {
+                bekle = doğru;
+            }
+        }
+        eğer q.n > r.kuyruk {
+            r.kuyruk = q.n;
+        }
+        calistir(&değişken r, al(&değişken q));
+    }
+    ver r;
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    değişken p = ayir(s, 32);
+    eğer dizi_boyut(p) != 2 {
+        ver hata("tohum adet");
+    }
+    değişken tohum = dogal(p[0], 2147483646);
+    değişken adet = dogal(p[1], 100000);
+    eğer tohum < 1 veya adet < 1 {
+        ver hata("sınır");
+    }
+    değişken r = benzet(uret(tohum, adet));
+    değişken ilk = uc(say(r.saat), " ", say(r.mesgul));
+    değişken bekle = uc(tam_metin(r.toplam), " ", say(r.uzun));
+    değişken son = uc(say(r.kuyruk), " ", tam_metin(r.iz));
+    ver tamam(uc(ilk, " ", uc(bekle, " ", son)));
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

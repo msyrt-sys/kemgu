@@ -1,0 +1,165 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::json::oku::*;
+// İlk satır "yaz", "girinti" veya "al /alan/0". Sorgu sonucu bulunsa
+// bile artakalan belgenin tamamını doğrula.
+yapı Sorgu {
+    yol: metin;
+    guzel: mantıksal;
+    bulunan: metin;
+}
+
+işlev parcala(p: &değişken Imlec, q: &değişken Sorgu, yol: metin, gir: metin) -> sonuç<metin, metin> {
+    eğer metin_uzunluk(gir) > 128 {
+        ver hata("derinlik");
+    }
+    bosluk(p);
+    değişken nesne = bak(p) == 123;
+    değişken s: metin = "";
+    eğer nesne veya bak(p) == 91 {
+        değişken son = bak(p) + 2;
+        s = kod_metin(bak(p));
+        p.i = p.i + 1;
+        bosluk(p);
+        değişken i: tam32 = 0;
+        değişken ic = ek(gir, "  ");
+        iken bak(p) != son {
+            eğer i > 0 {
+                eğer bak(p) != 44 {
+                    ver hata("virgül");
+                }
+                p.i = p.i + 1;
+                bosluk(p);
+                s = ek(s, ",");
+            }
+            eğer q.guzel {
+                s = uc(s, satir(), ic);
+            }
+            değişken ad = say(i);
+            eğer nesne {
+                değişken bas = p.i;
+                eşleş dizgi(p) {
+                    hata(m) => {
+                        ver hata(m);
+                    }
+                    tamam(a) => {
+                        ad = a;
+                    }
+                }
+                s = uc(s, metin_kes(p.s, bas, p.i - bas), ":");
+                eğer q.guzel {
+                    s = ek(s, " ");
+                }
+                bosluk(p);
+                eğer bak(p) != 58 {
+                    ver hata("iki nokta");
+                }
+                p.i = p.i + 1;
+            }
+            // Yol parçalarında eğik çizgi ve tilde özel anlam taşır.
+            değişken k: tam32 = 0;
+            değişken parca: metin = "";
+            iken k < metin_uzunluk(ad) {
+                eğer bayt(ad, k) == 47 {
+                    parca = ek(parca, "~1");
+                }
+                değilse eğer bayt(ad, k) == 126 {
+                    parca = ek(parca, "~0");
+                }
+                değilse {
+                    parca = ek(parca, metin_kes(ad, k, 1));
+                }
+                k = k + 1;
+            }
+            eşleş parcala(p, q, uc(yol, "/", parca), ic) {
+                hata(m) => {
+                    ver hata(m);
+                }
+                tamam(t) => {
+                    s = ek(s, t);
+                }
+            }
+            bosluk(p);
+            i = i + 1;
+        }
+        eğer q.guzel ve i > 0 {
+            s = uc(s, satir(), gir);
+        }
+        s = ek(s, kod_metin(son));
+        p.i = p.i + 1;
+    }
+    değilse {
+        eşleş basit(p) {
+            hata(m) => {
+                ver hata(m);
+            }
+            tamam(t) => {
+                s = t;
+            }
+        }
+    }
+    eğer yol == q.yol {
+        q.bulunan = s;
+    }
+    ver tamam(s);
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) ve bayt(s, i) != 10 {
+        i = i + 1;
+    }
+    eğer i == metin_uzunluk(s) {
+        ver hata("belge");
+    }
+    değişken kip = metin_kes(s, 0, i);
+    değişken q = Sorgu { yol: "", guzel: kip == "girinti", bulunan: "" };
+    eğer kip != "yaz" ve değil q.guzel {
+        eğer i < 4 veya metin_kes(kip, 0, 4) != "al /" {
+            ver hata("komut");
+        }
+        q.yol = kalan(kip, 3);
+    }
+    değişken p = Imlec { s: s, i: i + 1 };
+    eşleş parcala(&değişken p, &değişken q, "", "") {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(t) => {
+            bosluk(&değişken p);
+            eğer p.i != metin_uzunluk(s) {
+                ver hata("artık");
+            }
+            eğer q.bulunan == "" {
+                ver hata("yok");
+            }
+            ver tamam(q.bulunan);
+        }
+    }
+    ver hata("belge");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

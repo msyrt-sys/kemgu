@@ -1,0 +1,168 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::tablo::formul::*;
+// Beyaz, gri, siyah durumları sırasıyla 0, 1, 2. Griye geri
+// dönüşte tanı döngüyü kapatan hücreyi verir.
+yapı Sayfa {
+    ad: Dizi<metin>;
+    ifade: Dizi<metin>;
+    renk: Dizi<tam32>;
+    sonuc: Dizi<tam64>;
+    sira: metin;
+}
+
+işlev ara(t: &Sayfa, ad: metin) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(t.ad) {
+        eğer dizi_al(t.ad, i) == ad {
+            ver i;
+        }
+        i = i + 1;
+    }
+    ver -1;
+}
+
+işlev hesapla(t: &değişken Sayfa, i: tam32) -> sonuç<tam64, metin> {
+    değişken ad = dizi_al(t.ad, i);
+    değişken renk = dizi_al(t.renk, i);
+    eğer renk == 2 {
+        ver tamam(dizi_al(t.sonuc, i));
+    }
+    eğer renk == 1 {
+        ver hata(ek("döngü ", ad));
+    }
+    dizi_yaz(t.renk, i, 1);
+    değişken y: Dizi<tam64> = [];
+    değişken n: tam32 = 0;
+    eşleş cevir(dizi_al(t.ifade, i)) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(kod) => {
+            için k: kod {
+                değişken v: tam64 = 0;
+                eğer hucre(k) {
+                    değişken j = ara(t, k);
+                    eğer j < 0 {
+                        ver hata(ek("yok ", k));
+                    }
+                    eşleş hesapla(t, j) {
+                        hata(m) => {
+                            ver hata(m);
+                        }
+                        tamam(x) => {
+                            v = x;
+                        }
+                    }
+                }
+                değilse eğer metin_tam_gecerli(k) {
+                    v = metin_tam(k);
+                }
+                değilse {
+                    eğer n < 2 {
+                        ver hata("eksik");
+                    }
+                    n = n - 2;
+                    değişken a = y[n];
+                    değişken b = y[n + 1];
+                    eğer k == "+" {
+                        v = a + b;
+                    }
+                    eğer k == "-" {
+                        v = a - b;
+                    }
+                    eğer k == "*" {
+                        v = a * b;
+                    }
+                    eğer k == "/" {
+                        eğer b == 0 {
+                            ver hata("sıfır bölen");
+                        }
+                        eğer a == (-9223372036854775807 - 1) ve b == -1 {
+                            ver hata("bölme taştı");
+                        }
+                        v = a / b;
+                    }
+                }
+                eğer n == dizi_boyut(y) {
+                    dizi_ekle(y, v);
+                }
+                değilse {
+                    dizi_yaz(y, n, v);
+                }
+                n = n + 1;
+            }
+        }
+    }
+    eğer n != 1 {
+        ver hata("formül");
+    }
+    dizi_yaz(t.sonuc, i, y[0]);
+    dizi_yaz(t.renk, i, 2);
+    eğer t.sira != "" {
+        t.sira = ek(t.sira, satir());
+    }
+    t.sira = ek(t.sira, uc(ad, "=", tam_metin(y[0])));
+    ver tamam(y[0]);
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    değişken a: Dizi<metin> = [];
+    değişken f: Dizi<metin> = [];
+    değişken r: Dizi<tam32> = [];
+    değişken v: Dizi<tam64> = [];
+    değişken t = Sayfa { ad: a, ifade: f, renk: r, sonuc: v, sira: "" };
+    değişken d = ayir(s, 10);
+    eğer dizi_boyut(d) > 256 {
+        ver hata("hücre sınırı");
+    }
+    için sat: d {
+        eğer sat != "" {
+            değişken p = ayir(sat, 61);
+            eğer dizi_boyut(p) != 2 veya değil hucre(p[0]) veya ara(&t, p[0]) >= 0 {
+                ver hata("hücre");
+            }
+            dizi_ekle(t.ad, p[0]);
+            dizi_ekle(t.ifade, p[1]);
+            dizi_ekle(t.renk, 0);
+            dizi_ekle(t.sonuc, 0);
+        }
+    }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(t.ad) {
+        eşleş hesapla(&değişken t, i) {
+            hata(m) => {
+                ver hata(m);
+            }
+            tamam(x) => {
+                i = i + 1;
+            }
+        }
+    }
+    ver tamam(t.sira);
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

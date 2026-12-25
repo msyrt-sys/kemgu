@@ -1,0 +1,87 @@
+kullan test::ornekler::programlar::ortak::*;
+// Kayıtlar "uzunluk:komut LF". LF gelmeden komut görünür olmaz.
+// Çökmüş yazıcının yarım UTF-8 karakteri bile geçerli öneki bozmaz.
+genel işlev kaydet(yol: metin, kip: metin, s: metin) -> mantıksal {
+    değişken h = dosya_ac(yol, kip);
+    eğer değil dosya_gecerli(h) {
+        ver yanlış;
+    }
+    değişken n = dosya_yaz(h, s);
+    dosya_kapat(h);
+    ver n == metin_uzunluk(s);
+}
+
+genel işlev kayit(s: metin) -> metin {
+    ver uc(say(metin_uzunluk(s)), ":", ek(s, satir()));
+}
+
+işlev coz(s: metin) -> sonuç<metin, metin> {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) ve bayt(s, i) != 58 {
+        i = i + 1;
+    }
+    eğer i == metin_uzunluk(s) {
+        ver hata("kayıt başlığı");
+    }
+    değişken n = dogal(metin_kes(s, 0, i), 1048576);
+    değişken komut = kalan(s, i + 1);
+    eğer metin_uzunluk(komut) != n {
+        ver hata("kayıt boyu");
+    }
+    ver tamam(komut);
+}
+
+genel yapı Gunluk {
+    genel satirlar: Dizi<metin>;
+    genel yarim: mantıksal;
+}
+
+işlev tara(h: metin) -> sonuç<Gunluk, metin> {
+    değişken b: Dizi<tam8> = [];
+    değişken d: Dizi<metin> = [];
+    değişken x = dosya_bayt_oku(h);
+    değişken ilk: tam32 = 0;
+    iken x >= 0 {
+        eğer dizi_boyut(b) >= 1048576 {
+            ver hata("günlük büyük");
+        }
+        eğer x == 10 {
+            değişken s = metin_baytlardan(b, ilk, dizi_boyut(b) - ilk);
+            eşleş coz(s) {
+                hata(m) => {
+                    ver hata(m);
+                }
+                tamam(k) => {
+                    dizi_ekle(d, k);
+                }
+            }
+            ilk = dizi_boyut(b);
+        }
+        değilse {
+            eğer x == 0 {
+                ver hata("NUL");
+            }
+            dizi_ekle(b, x olarak tam8);
+        }
+        x = dosya_bayt_oku(h);
+    }
+    eğer x != -1 {
+        ver hata("okuma");
+    }
+    ver tamam(Gunluk { satirlar: d, yarim: ilk != dizi_boyut(b) });
+}
+
+genel işlev ac(yol: metin) -> sonuç<Gunluk, metin> {
+    değişken h = dosya_ac(yol, "ekleme");
+    eğer değil dosya_gecerli(h) {
+        ver hata("açma");
+    }
+    dosya_kapat(h);
+    değişken gir = dosya_ac(yol, "okuma");
+    eğer değil dosya_gecerli(gir) {
+        ver hata("okuma");
+    }
+    değişken r = tara(gir);
+    dosya_kapat(gir);
+    ver r;
+}

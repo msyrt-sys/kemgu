@@ -1,0 +1,102 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::markdown::satirici::*;
+// Paragrafı ilk blok sınırına kadar biriktir. Farklı liste
+// türleri ya da girintili iç içe listeler bu alt kümede yok.
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    değişken d = ayir(s, 10);
+    değişken kod = yanlış;
+    değişken liste = yanlış;
+    değişken paragraf: metin = "";
+    değişken cikti: metin = "";
+    değişken i: tam32 = 0;
+    iken i <= dizi_boyut(d) {
+        değişken t: metin = "";
+        eğer i < dizi_boyut(d) {
+            t = d[i];
+        }
+        değişken n = metin_uzunluk(t);
+        eğer n > 0 ve bayt(t, n - 1) == 13 {
+            t = metin_kes(t, 0, n - 1);
+        }
+        değişken cit = t == "```";
+        değişken h: tam32 = 0;
+        iken bayt(t, h) == 35 {
+            h = h + 1;
+        }
+        değişken baslik = h > 0 ve h <= 6 ve bayt(t, h) == 32;
+        değişken oge = bayt(t, 0) == 45 ve bayt(t, 1) == 32;
+        değişken alinti = bayt(t, 0) == 62 ve bayt(t, 1) == 32;
+        eğer liste ve değil oge {
+            cikti = uc(cikti, "</ul>", satir());
+            liste = yanlış;
+        }
+        eğer paragraf != "" ve (baslik veya oge veya alinti veya cit veya t == "") {
+            cikti = uc(cikti, sar("p", bicim(paragraf)), satir());
+            paragraf = "";
+        }
+        eğer cit {
+            eğer kod {
+                cikti = uc(cikti, "</code></pre>", satir());
+            }
+            değilse {
+                cikti = ek(cikti, "<pre><code>");
+            }
+            kod = değil kod;
+        }
+        değilse eğer kod {
+            eğer i < dizi_boyut(d) {
+                cikti = uc(cikti, kac(t), satir());
+            }
+        }
+        değilse eğer oge {
+            eğer değil liste {
+                cikti = uc(cikti, "<ul>", satir());
+                liste = doğru;
+            }
+            cikti = uc(cikti, sar("li", bicim(kalan(t, 2))), satir());
+        }
+        değilse eğer baslik {
+            cikti = uc(cikti, sar(ek("h", say(h)), bicim(kalan(t, h + 1))), satir());
+        }
+        değilse eğer alinti {
+            cikti = uc(cikti, sar("blockquote", sar("p", bicim(kalan(t, 2)))), satir());
+        }
+        değilse eğer t != "" {
+            eğer paragraf != "" {
+                paragraf = ek(paragraf, satir());
+            }
+            paragraf = ek(paragraf, t);
+        }
+        i = i + 1;
+    }
+    eğer kod {
+        ver hata("açık kod");
+    }
+    ver tamam(cikti);
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

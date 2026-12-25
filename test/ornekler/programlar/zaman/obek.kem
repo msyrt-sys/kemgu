@@ -1,0 +1,63 @@
+// Küçük öncelik önce, eşitlikte küçük geliş sıra numarası önce.
+// Tek bir sayısal anahtar bu iki karşılaştırmayı birlikte taşır.
+özellik Sirali {
+    işlev anahtar(kendin) -> tam32;
+}
+
+genel yapı Is {
+    genel no: tam32;
+    genel gelis: tam32;
+    genel sure: tam32;
+    genel oncelik: tam32;
+}
+
+uygula Sirali için Is {
+    işlev anahtar(kendin) -> tam32 {
+        ver kendin.oncelik * 100001 + kendin.no;
+    }
+}
+
+işlev once<T: Sirali>(a: T, b: T) -> mantıksal {
+    ver a.anahtar() < b.anahtar();
+}
+
+genel yapı Kuyruk {
+    genel d: Dizi<Is>;
+    genel n: tam32;
+}
+
+genel işlev ekle(q: &değişken Kuyruk, is: Is) {
+    değişken i = q.n;
+    eğer i == dizi_boyut(q.d) {
+        dizi_ekle(q.d, is);
+    }
+    q.n = q.n + 1;
+    // Büyük ebeveynleri aşağı indir. Yeni iş için tek bir boşluk taşınır.
+    iken i > 0 ve once(is, dizi_al(q.d, (i - 1) / 2)) {
+        değişken ust = (i - 1) / 2;
+        dizi_yaz(q.d, i, dizi_al(q.d, ust));
+        i = ust;
+    }
+    dizi_yaz(q.d, i, is);
+}
+
+genel işlev al(q: &değişken Kuyruk) -> Is {
+    değişken ilk = dizi_al(q.d, 0);
+    q.n = q.n - 1;
+    değişken son = dizi_al(q.d, q.n);
+    değişken i: tam32 = 0;
+    iken i * 2 + 1 < q.n {
+        değişken j = i * 2 + 1;
+        eğer j + 1 < q.n ve once(dizi_al(q.d, j + 1), dizi_al(q.d, j)) {
+            j = j + 1;
+        }
+        eğer değil once(dizi_al(q.d, j), son) {
+            dizi_yaz(q.d, i, son);
+            ver ilk;
+        }
+        dizi_yaz(q.d, i, dizi_al(q.d, j));
+        i = j;
+    }
+    dizi_yaz(q.d, i, son);
+    ver ilk;
+}

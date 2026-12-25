@@ -1,0 +1,68 @@
+kullan test::ornekler::programlar::ortak::*;
+// Sıfır baytı metin girdisinde yasak. Bu nedenle 0, uzaklık,
+// uzunluk üçlüsü düz metinden ayrılabilir. Pencere 255 bayt.
+genel işlev paketle(s: metin) -> Dizi<tam32> {
+    değişken b = metin_baytlari(s);
+    değişken d: Dizi<tam32> = [];
+    değişken i: tam32 = 0;
+    değişken n = dizi_boyut(b);
+    iken i < n {
+        değişken uzun: tam32 = 0;
+        değişken uzak: tam32 = 0;
+        değişken j: tam32 = 1;
+        iken j <= i ve j <= 255 ve uzun < 255 {
+            değişken k: tam32 = 0;
+            iken k < 255 ve i + k < n ve b[i + k] == b[i + k - j] {
+                k = k + 1;
+            }
+            eğer k > uzun {
+                uzun = k;
+                uzak = j;
+            }
+            j = j + 1;
+        }
+        eğer uzun > 3 {
+            dizi_ekle(d, 0);
+            dizi_ekle(d, uzak);
+            dizi_ekle(d, uzun);
+            i = i + uzun;
+        }
+        değilse {
+            dizi_ekle(d, (b[i] olarak tam32) & 255);
+            i = i + 1;
+        }
+    }
+    ver d;
+}
+
+genel işlev ac(d: Dizi<tam32>) -> sonuç<metin, metin> {
+    değişken b: Dizi<tam8> = [];
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d) {
+        eğer d[i] != 0 {
+            dizi_ekle(b, d[i] olarak tam8);
+            i = i + 1;
+        }
+        değilse {
+            eğer i + 2 >= dizi_boyut(d) {
+                ver hata("kısa LZ");
+            }
+            değişken uzak = d[i + 1];
+            değişken kalan_adet = d[i + 2];
+            eğer uzak < 1 veya uzak > dizi_boyut(b) veya kalan_adet < 4 {
+                ver hata("LZ");
+            }
+            // Örtüşme geçerli. Yeni eklenen bayt bir sonraki adımda okunabilir.
+            iken kalan_adet > 0 {
+                değişken x = b[dizi_boyut(b) - uzak];
+                dizi_ekle(b, x);
+                kalan_adet = kalan_adet - 1;
+            }
+            i = i + 3;
+        }
+        eğer dizi_boyut(b) > 65536 {
+            ver hata("boyut");
+        }
+    }
+    ver metne(b);
+}
