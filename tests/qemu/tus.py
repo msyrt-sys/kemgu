@@ -7,6 +7,7 @@ Bırakmayı QEMU sanal saatiyle yollar. Konakta iki QMP çağrısının arası a
 basılı kalan tuş yarım saniye sonra yineleniyordu.
 """
 from collections import deque
+import struct
 import time
 
 from bekle import bekle
@@ -44,9 +45,8 @@ class Vurucu:
     def vur(self, ad, *degistiriciler):
         tuslar = [*degistiriciler, ad]
         # Enter komut başlatır. Bırakması komut bitince tüketilebilir.
-        self.yolla('+'.join(tuslar), lambda: self.komut('send-key', {
-            'keys': [{'type': 'qcode', 'data': t} for t in tuslar],
-            'hold-time': self.tutma_ms}), 2*len(tuslar), eksik=int(ad == 'ret'))
+        self.yolla('+'.join(tuslar), lambda: gonder(self.komut, tuslar, self.tutma_ms),
+                   2*len(tuslar), eksik=int(ad == 'ret'))
 
     def ozet(self):
         return ' '.join(f"{k['ad']}@{k['bas']}→{'?' if k['son'] is None else k['son']}"
@@ -59,3 +59,63 @@ def tani(hata, f, yol, yanit, vurucu):
     satirlar = [s for s in ekran_metni(px, gen, yuk) if s]
     return AssertionError(f'{hata}\nekranın son satırları: {satirlar[-6:]!r}\n'
                           f'tuş izi, ms (tüketilen/yollanan): {vurucu.ozet()}')
+
+
+def gonder(komut, tuslar, tutma_ms=None):
+    """Bırakmayı QEMU'nun sanal saatine kur. Menüde varsayılan süreyi koru."""
+    veri = {'keys': [{'type': 'qcode', 'data': t} for t in tuslar]}
+    if tutma_ms is not None:
+        veri['hold-time'] = tutma_ms
+    return komut('send-key', veri)
+
+
+def kabuk_vur(konsol, ad, *degistiriciler):
+    """Klavye değişebildiği için her vuruşta etkin aygıtı ve sayacını yeniden oku."""
+    tuslar = [t for t in degistiriciler if t] + [ad]
+    assert all(t in konsol.qcodes for t in tuslar)
+
+    def say(ad, n=8):
+        return int.from_bytes(konsol.mem(konsol.symbols[ad], n), 'little')
+
+    usb = say('kl_hid_indeksi', 4) < 0x80000000
+    sade = False
+    if usb:
+        kayit = say('bh_kayitlar')
+
+        def rapor():
+            return konsol.mem(kayit+56, 8)
+
+        # Önceki Enter bırakılmadan sayaç tabanı alınırsa geç bırakma
+        # yeni vuruşun ilk raporu sayılabilir. Basılı AltGr vb. korunur.
+        once = bekle('Önceki Enter bırakıldı', rapor, lambda r: 0x28 not in r[2:],
+                     sure=8, surec=konsol.p, aralik=.002)
+        sayac = say('kl_rapor_sayisi')
+        sade = len(tuslar) == 1 and len(ad) == 1 and once == bytes(8)
+
+        def oku():
+            artis = say('kl_rapor_sayisi') - sayac
+            return artis, rapor() if ad != 'ret' and artis >= 2 else None
+
+        def alindi(durum):
+            artis, son = durum
+            return artis >= 1 if ad == 'ret' else artis >= 2 and son == once
+    else:
+        halka = say('ps2_irq_klavye')
+
+        def konum():
+            return struct.unpack('<QQ', konsol.mem(halka, 16))
+
+        ilk = konum()[1]
+
+        def oku():
+            r, w = konum()
+            return r, w, (w-ilk) % 1024
+
+        def alindi(durum):
+            r, w, artis = durum
+            # Enter uzun bir komut başlatabilir. Bırakma yayımlanmalı.
+            return (ad == 'ret' or r == w) and artis >= 2*len(tuslar)
+
+    gonder(konsol.q.call, tuslar, 2 if sade else 12)
+    bekle('Tüketilen tuş '+ad, oku, alindi, sure=8, surec=konsol.p,
+          aralik=.002, saat=konsol.acilis_saati)

@@ -10,3 +10,5 @@
 - C · ARM64 KVM ve TCG, 2 ve 4 CPU. Her işçi 100.000 turu bitirdi. Kilit ve semafor toplamları 200.000 ve 400.000. KVM bilet toplamları 200.123 ve 427.935, TCG 200.007 ve 414.377.
 - Maskeyi kaldırma sabotajı her iki mimaride 2/2 kanalını 12.000 kesmede durdurdu. C101-001 küçük örneği ARM64 IR olarak derlendi.
 - C · Ortak işçi gövdesiyle x86_64 TCG 2 ve 4 CPU da geçti. 200.669 ve 425.426 bilet. ARM64 KVM tekrarı 211.651 ve 423.912 bilet.
+
+- D · Tek işlemciye bağlı QEMU ve yükle altı kapıda iki tur, 12/12 geçti. G50, G56, G76, G90 ve HTTP belirtileri tekrarlanmadı. [Kapı başına süre ve gözlemler](codex101_bulgular.md#d--yük-altında-kapılar). OVMF kabuğunda gerçek yankı, sahte sokette eksik ve parçalı yankı, UART akışında iki parçaya bölünen işaret sınandı.

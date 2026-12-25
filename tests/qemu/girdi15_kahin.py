@@ -1,4 +1,5 @@
 """Gerçek QMP girişini kabuk çıktısı ve uygulamaların GOP görüntüsünde ölçer."""
+from tus import gonder as tus_gonder
 from bekle import bekle, tik_bekle
 import argparse
 from pathlib import Path
@@ -23,7 +24,7 @@ def tekrar(c, sure, *, gecikme=50, aralik=5):
         def son_tarih():
             return int.from_bytes(c.mem(c.symbols['kt_sonraki'], 8), 'little')
         eski = son_tarih()
-        c.q.call('send-key', {'keys':[{'type':'qcode','data':'a'}], 'hold-time':sure*10})
+        tus_gonder(c.q.call, ['a'], sure*10)
         bekle('kısa basışın konukta işlenmesi', son_tarih, lambda t: t != eski, surec=c.p)
         bekle('kısa basışın bırakılması', kod, lambda k: k == 0, surec=c.p)
         sure_araligi = f'{sure*10} sanal ms'

@@ -1,4 +1,5 @@
 """UEFI menüsü için bağımsız piksel ve açılış kâhini."""
+from tus import gonder as tus_gonder
 from pathlib import Path
 import sys
 import time
@@ -25,7 +26,7 @@ for tus,kip in (('2','GUVENLI'),('3','AYRINTILI'),('9','NORMAL'),('4','NORMAL'))
         wait_for(p,lambda:ser.exists() and b'KEMGU ACILIS MENUSU' in ser.read_bytes(),seconds=35)
         t=time.monotonic()
         gen,yuk,px=screendump(q.f,a/'menu.ppm',q.response)
-        q.call('send-key',{'keys':[{'type':'qcode','data':tus}]})
+        tus_gonder(q.call, [tus])
         font=font_yukle()
         beklenen=[0x17283b]*(gen*yuk)
         for y in range(64,88):

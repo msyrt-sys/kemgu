@@ -201,3 +201,36 @@ bariyer test konuğuna aittir. Aynı işçi gövdesi x86 UEFI konuğunda da kull
 işlemci listesi MADT, seri günlük ve QMP ile karşılaştırılır. İki mimaride
 de bilet sayısı giriş denemelerinin toplamına, kritik bölüm sayısı ise her
 çekirdek için tam 100.000 başarılı izne eşit olmalıdır.
+
+## D · Yük altında kapılar
+
+İki turda da her QEMU ile bir `yes >/dev/null` süreci aynı mantıksal
+işlemciye bağlandı. Yerel PATH sarmalayıcıları `taskset -c 7 /usr/bin/qemu-system-…`
+çağırdı. Kapılar sırayla, `make -j2 calistir_<ad>` ile koştu. İki G76
+kapısında ayrıca `-f Makefile -f tests/drivers/Makefile.drivers` kullanıldı.
+İlk tur geliştirme sürümünde, ikinci tur ortak tuş yoluyla yapıldı.
+Süreler derleme ve önkoşulları da içerir. Yalıtılmış performans kıyası yapılmadı.
+
+|Kayıt|Kapı|1. tur (sn)|2. tur (sn)|İki turdaki gözlem|
+|---|---|---:|---:|---|
+|G50|bm_x86_tcp_kayip|156|127|Her ikisinde konuk 142, pcap 142. İki yönde 4 MiB ve SHA-256 eşleşti.|
+|G56|x86_usb_cikar_tak|33|50|Çıkarma, PS/2 komutu ve yeniden takma tamamlandı.|
+|G76|usb_yuk|59|32|Kapanış, fsck ve disk özeti geçti.|
+|G76|tcp_coklu|56|28|Sekiz eşzamanlı bağlantı, dokuz FIN, sıfır etkin yuva ve kapanış.|
+|G90|arm_smp|68|73|KVM sekiz işlemci dahil PPI ve topoloji kontrolleri geçti.|
+|25.12|bm_x86_http|144|142|Tuş beklemesi, aralık ve gzip kontrolleri geçti.|
+
+Her kapıda 2/2 başarı. Geçmişteki altı belirtiyi bu baskıda üretemedim.
+Ürün ile test arasında neden atamıyorum. Onarım sonrası 20/20 kanıtı yok.
+Tabandaki 4ac2277f zaten iki yönün tekrarlarını kapanıştan sonra sayıyor.
+G90'da 5fd02d98 ile gelen ilerleme denetimi kullanıldı. S5 ve tuş zaman
+sınırları değiştirilmedi.
+
+`python3 -B tools/yuk/beklemeler.py` taramasında tests/qemu içinde doğrudan
+sleep sayısı 12'den 10'a düştü. OVMF seri komutu artık her harfin yankısını
+ve harita yenilenince yeni istemi bekliyor. Disk bağlanmamış OVMF kabuğunda
+iki komutun yankısı gözlendi. Bu deney betiğin diskten açılmasını sınamaz.
+UART akışı işareti ortak bekle ile arar. Menü ve kabuk vuruşları tus.py
+üzerinden gider. Zaman aşımında PS/2 indisleri veya HID rapor artışı da
+görünür. Ağ gecikme girdileri, saatli ölçümler, sayaç yoklamaları ve
+Dalga 100 masaüstü yolları korundu.
