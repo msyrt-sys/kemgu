@@ -229,8 +229,8 @@ static void test_tahliye(void) {
     kdl_bolge_serbest(dis);
 }
 
-/* [D-????] kdl_bolge_ekle iki listeden kisa olani yurur: hicbir blok kaybolmaz, ust'un etkin blogu degismez ve n ekleme
- * n^2 blok gezmez (kisa/uzun iki yonde de). */
+/* [D-????] kdl_bolge_ekle son blogu saklar: hicbir blok kaybolmaz, ust'un etkin blogu degismez ve n ekleme n^2 blok
+ * gezmez. */
 static void test_ekle(void) {
     for (int yon = 0; yon < 2; yon++) {
         KdlBolge *ust = kdl_bolge_olustur(), *alt = kdl_bolge_olustur();
@@ -246,6 +246,12 @@ static void test_ekle(void) {
         onayla("ekle: tasinan bolge ust'tur", kdl_bolge_asil(alt) == ust);
         kdl_bolge_serbest(ust);
     }
+    KdlBolge *bos = kdl_bolge_olustur(), *b1 = kdl_bolge_olustur(), *b2 = kdl_bolge_olustur();
+    void *p1 = kdl_bolge_ayir(b1, 60000), *p2 = kdl_bolge_ayir(b1, 60000), *p3 = kdl_bolge_ayir(b2, 16);
+    kdl_bolge_ekle(bos, b1);
+    kdl_bolge_ekle(bos, b2);
+    onayla("ekle: bos ust, art arda iki alt", kdl_bolge_icerir(bos, p1) && kdl_bolge_icerir(bos, p2) && kdl_bolge_icerir(bos, p3));
+    kdl_bolge_serbest(bos);
     KdlBolge *top = kdl_bolge_olustur();
     kdl_bolge_ayir(top, 16);
     clock_t t0 = clock();

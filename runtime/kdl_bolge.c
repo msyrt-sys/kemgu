@@ -67,6 +67,7 @@ struct KdlBolge {
     KDL_IP_IMI sahip_ip;           /* [D-770] olusturan is parcacigi (SONDA: kem_os ofsetleri korunur) */
     KdlBolge *devir;               /* blokları bu bölgeye eklendi (kdl_bolge_ekle); içindeki diziler artık orada büyür */
     KdlBolge *kabuk;               /* buna eklenmiş bölgelerin kabukları; dizi başlıkları onları gösterebilir */
+    KdlBolgeBlok *son;             /* liste sonu; bas == NULL iken anlamsız */
 };
 
 /* === Sızıntı-tanığı sayaçları === */
@@ -289,6 +290,7 @@ void *kdl_bolge_ayir(KdlBolge *b, uint64_t n) {
     KdlBolgeBlok *yeni = blok_olustur(kap);
     if (!yeni) return NULL;
     yeni->sonraki = b->bas;
+    if (!b->bas) b->son = yeni;
     b->bas = yeni;
     b->blok_sayisi++;
 
@@ -473,16 +475,11 @@ uint64_t kdl_bolge_bayt(const KdlBolge *b) {
 void kdl_bolge_ekle(KdlBolge *ust, KdlBolge *alt) {
     if (!alt || alt == ust) return;
     if (!ust || !alt->bas) { kdl_bolge_serbest(alt); return; }   /* üst yok: dönen değer de yok sayılır; boş bölgeyi gösteren yok */
-    KdlBolgeBlok *son = ust->bas;
-    if (!son) { ust->bas = alt->bas; }
-    else {
-        /* [D-????] Liste sırası önemsiz, yalnız baş (etkin blok) sabittir: hangi listenin sonu önce bulunursa oradan
-         * bağlanır. Yalnız ust yürünürse n eklemede n² blok gezilir (n modüllü derlemede sürenin yarısıydı). */
-        KdlBolgeBlok *as = alt->bas;
-        while (son->sonraki && as->sonraki) { son = son->sonraki; as = as->sonraki; }
-        if (son->sonraki) { as->sonraki = ust->bas->sonraki; ust->bas->sonraki = alt->bas; }
-        else son->sonraki = alt->bas;
-    }
+    /* [D-????] Son blok saklanır: listeyi her eklemede yürümek n eklemede n² idi (n modüllü derlemede sürenin yarısı).
+     * Sıra korunur; alt'ın blokları öne alınınca derleyicinin tepe belleği 4 MB arttı. */
+    if (ust->bas) ust->son->sonraki = alt->bas;
+    else ust->bas = alt->bas;
+    ust->son = alt->son;
     ust->blok_sayisi += alt->blok_sayisi;
     KdlBolge *son_k = alt;
     for (KdlBolge *k = alt; k; k = k->kabuk) { k->devir = ust; son_k = k; }
