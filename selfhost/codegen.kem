@@ -20179,6 +20179,14 @@ işlev lit_sigar(v: tam64, k: metin, neg: tam32) -> tam32 {
     eğer v <= ust { ver 1; }
     ver 0;
 }
+// [D-1096] Kesirli literal en yakın değere yuvarlanınca sonsuza taşıyor mu? Eskiden `1e999` ve `kesirli32 = 1e39` denetimden geçip
+// geçersiz IR üretiyordu. kesirli32 sınırı en büyük değer + yarım ulp'tur: 2^128 - 2^103 (o ve üstü sonsuza yuvarlanır). Alttan taşma 0'dır.
+işlev kesirli_sigar(s: metin, t: metin) -> mantıksal {
+    eğer metin_kesirli_gecerli(s) == yanlış { ver yanlış; }   // [D-1082] kesirli64'ten taşan metin; `metin_kesirli` onda 0 verir
+    değişken v: kesirli64 = metin_kesirli(s);
+    eğer metin_esit(t, "kesirli32") { ver v < 340282356779733661637539395458142568448.0; }
+    ver v <= 1.7976931348623157e308;
+}
 // D-630: T043'ü düğüm başına BİR KEZ raporla (ifade_tip aynı düğüm için birden
 // çok kez çağrılabilir; C t043_raporla aynası).
 işlev t043_raporla(p: &değişken Ayr, idx: tam32) -> tam32 {
@@ -20344,8 +20352,10 @@ işlev ifade_tip_ic(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
         ver "tam32";
     }
     eğer (ad_tk == TK_KESIRLI) {
-        eğer kesirli_mi(beklenen) { ver beklenen; }
-        ver "kesirli64";
+        değişken kt: metin = "kesirli64";
+        eğer kesirli_mi(beklenen) { kt = beklenen; }
+        eğer kesirli_sigar(dizi_al(p.a_deg, idx), kt) == yanlış { t043_raporla(p, idx); }   // [D-1096]
+        ver kt;
     }
     eğer (ad_tk == TK_METIN) { ver "metin"; }
     eğer (ad_tk == TK_KARAKTER) { ver "karakter"; }

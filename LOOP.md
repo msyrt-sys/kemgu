@@ -1060,7 +1060,7 @@
 - [x] G126 [S] (D-1073) (D-1069 sırasında görüldü, eski) yalnız İÇ modülde (`modül m { kullan … }`) yazılan `kullan` `--check`ten geçip IR üretiminde düşebiliyor.
 - [x] G128 [M] (D-1095) (sessiz yanlış avı, GÜVENLİK, SESSİZ) `otp_anahtar_uret` sabit tohumlu xorshift64 kullanıyor: iki ayrı koşu AYNI 16 baytı yazdı (`4d3bc3244c84572d…`). "Tek
   kullanımlık" anahtar öngörülebilir. Öneri: `os_rastgele` (`/dev/urandom`, hata → panik). Çıktıyı değiştirdiği ve `kdl_prng_seed` sözleşmesine dokunduğu için uygulanmadı.
-- [ ] G127 [S] (sessiz yanlış avı, `codegen.kem`) kesirli taşan literal `--check`ten geçip geçersiz IR üretiyor: `değişken x: kesirli64 = 1e999;` → `store double inf.0`,
+- [x] G127 [S] (D-1096) (sessiz yanlış avı, `codegen.kem`) kesirli taşan literal `--check`ten geçip geçersiz IR üretiyor: `değişken x: kesirli64 = 1e999;` → `store double inf.0`,
   `değişken y: kesirli32 = 1e39;` → `store float 1.0e+39`; hatayı clang veriyor. Tamsayı literalindeki sığmama tanısının kesirli eşi eksik.
 - [ ] G129 [S] (sessiz yanlış avı, SESSİZ) `dosya_ac` bilinmeyen kipi ("yaz", "w", "r", "") okuma sayıyor; yazma 0 bayt döner. Çekirdek eşi geçersiz tutamaç veriyor. Depoda "w"
   kullanan örnekler olduğu için uygulanmadı; öneri: geçersiz tutamaç + örneklerin düzeltilmesi.
@@ -6275,6 +6275,9 @@
   belleğini 117'den 168 MB'a çıkardı (`calistir_derleme_olcum` yakaladı): `fn_coz`/`sabit_coz`daki `iken doğru` her çağrıda tahliye bölgesi açıyordu.
   AÇIK (gevşek, sonuç doğru): iç modülün seçtiği YAPI adı dışarıda da kabul edilir. G139: sık çağrılan küçük işlevde `iken doğru` çağrı başına
   bölge açar ve çağırana bağlar; derleyici bunu ömür boyu döngüden ayırmıyor.
+- 2026-12-25 D-1096 (G127, H2): hedef tipte sonsuza taşan kesirli literal T043. `1e999` ve `kesirli32 = 1e39` denetimden geçip geçersiz IR üretiyor, hatayı clang
+  veriyordu. Sınır kesirli32'de 2^128 - 2^103 (yarım ulp), kesirli64'te metnin geçerliliği (D-1082). Örnekler `tc144_01_kesirli_tasan_red` (11 konum: sabit, dönüş,
+  bildirim, eksi, dizi, yapı alanı, argüman, işlem, atama) ve `tc144_02_kesirli_sinir`. Var olan programların kararı değişmedi.
 - 2026-12-25 D-1095 (G128, H3, GÜVENLİK, SESSİZ): `otp_anahtar_uret` anahtarı işletim sisteminin rastgele kaynağından alır (Linux `/dev/urandom`, Windows
   `BCryptGenRandom`; kaynak yoksa panik). Eskiden sabit tohumlu xorshift64: her koşu AYNI anahtarı yazıyordu, "tek kullanımlık" anahtar biliniyordu. Tampon
   `volatile` döngüyle siliniyor. Kapı `calistir_otp_cli_test`: iki AYRI sürecin anahtarı farklı olmalı (eski kodda kırmızı). `yetki` kimliği hâlâ PRNG (Capability V2).

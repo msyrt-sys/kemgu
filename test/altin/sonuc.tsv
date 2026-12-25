@@ -1304,6 +1304,8 @@ test/check_korpus/tc143_04_uye_degeri.kem	16f3cec5704ae5dd27ce0b168429a25b170d0a
 test/check_korpus/tc143_05_metot_ornegi.kem	4e3fb0791fd4fc4a7d8dd7fa28525e175622fff3c24dce79b625772e28cd2358	tanı	-	-	["T009:12:68","T009:13:58","T009:14:66"]	-
 test/check_korpus/tc143_06_baglam_tipi.kem	316058646d32e158a28dff17244c68a443684de921e78385c288c826a42fb5b9	tanı	-	-	["T001:6:45","T001:7:15","T001:8:34","T001:9:15","T001:10:34","T020:11:24","T001:12:15","T001:13:54","T014:14:33","T014:15:31","T002:16:48","T002:16:57"]	-
 test/check_korpus/tc143_07_delege_mmio.kem	01ebe1ea1a9e5f27df12b02fa365dd57b40324eca71fd1135c95bea3a1ef43cc	tanı	-	-	["T020:2:87","T001:3:30","MM003:4:56","MM003:5:56","T043:6:46"]	-
+test/check_korpus/tc144_01_kesirli_tasan_red.kem	41344fd5a7a181985fa9ae4150a5a2bd788e3b7640b8c443cfe22ad39b8c489a	tanı	-	-	["T043:3:22","T043:4:43","T043:6:31","T043:7:20","T043:8:31","T043:9:32","T043:10:43","T043:11:30","T043:12:33","T043:12:41","T043:13:9"]	-
+test/check_korpus/tc144_02_kesirli_sinir.kem	4cab5b5db9a008735cfc7c26054cc98a00907a8b218041f7cb7737c16b8d1b82	tanı	-	-	["OK"]	-
 test/check_korpus/tc145_01_ic_modul_red.kem	946d55f71258c49f5cfa01f2da343029e24a6c88a0faed21fee1fd1c5d121f0d	tanı	-	-	["T001:6:34","T001:7:30","T022:8:15","T022:9:24","M002:10:31"]	-
 test/check_korpus/tc145_02_ic_modul_ok.kem	ee0f651ffc15a22a3c0fd5f16d45b66faa9e28fc9409eb8f5ed9ed2837005711	tanı	-	-	["OK"]	-
 test/check_korpus/tc149_01_sozcuk_ad_red.kem	1cada06eaf2632175e885278615acb4b9c43bcbed3151a0cd11887abacee5e2d	tanı	-	-	["P046:2:8","P046:2:15","P046:3:16","P046:6:30"]	-

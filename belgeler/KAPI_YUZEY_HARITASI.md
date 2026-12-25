@@ -49,7 +49,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/x86_64` | 173 | ag104, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+167) |
 | `runtime/mimari/x86_64/kullanici` | 135 | ag104, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+129) |
 | `selfhost` | 241 | ag104, ag_kosum, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+235) |
-| `stdlib` | 180 | ag104, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+174) |
+| `stdlib` | 181 | ag104, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+175) |
 | `stdlib/kripto` | 176 | ag104, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+170) |
 | `stdlib/kripto/cekirdek` | 176 | ag104, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+170) |
 | `stdlib/temel` | 5 | check_kapisi, kitap, stdlib_check, stdlib_ithal, u045_tavan |
@@ -88,6 +88,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/moduller/d1069/ic` | 5 | alan_uyari, altin_cikti, altin_sonuc, artimli, birim |
 | `test/moduller/d1069/sag` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/d1069/sol` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
+| `test/moduller/d1073` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
+| `test/moduller/d1073/alt` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/d988` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/f005/sag` | 150 | ag104, alan_uyari, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim (+144) |
 | `test/moduller/f005/sol` | 150 | ag104, alan_uyari, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim (+144) |

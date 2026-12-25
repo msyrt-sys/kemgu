@@ -275,7 +275,9 @@ Açıklamasız bağlama sağ tarafın tipini alır. Bağlamsız pozitif
 tamsayı ilk sığdığı `tam32`, `tam64`, `dtam64` tipini, kesir `kesirli64`
 tipini alır. Beklenen sayısal tip, aynı aileden yalın literale ve salt
 literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır; işaretsiz tipe eksi literal de
-sığmaz (T043). Sarma istenirse `0 - 1` yazılır.
+sığmaz (T043). Sarma istenirse `0 - 1` yazılır. Kesirli literal en yakın
+değere yuvarlanır; sonsuza taşarsa T043’tür (`kesirli32` için `1e39`),
+sıfıra yuvarlanan çok küçük değer geçerlidir.
 
 <!-- kos cikis=0 -->
 ```kemgu
