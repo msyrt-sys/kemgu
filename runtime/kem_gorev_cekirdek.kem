@@ -515,6 +515,13 @@ işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>
     kg_yaz64(son_cpu,sahip);
     kg_yaz64(durum,2);
 }
+// Seçilen işi sahiplenme ve kuyruktan çıkarma tek kritik bölgedir.
+// İmleci mimari belirler, böylece ağırlıklı dilim de korunur.
+çıplak işlev kg_kuyruktan_al(q: tam64,imlec: tam64,sonraki: tam64,yuva: tam64,durum: tam64,son_cpu: tam64,sahip: tam64) {
+    kg_yaz64(q,kg_oku64(q)&(~((1 olarak tam64)<<yuva)));
+    kg_yaz64(imlec,sonraki);
+    kg_is_sahiplen(durum,son_cpu,sahip);
+}
 çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
     ver kg_hazir_sec((~dolu)&255,son&7,8);
 }

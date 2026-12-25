@@ -313,9 +313,9 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
         eğer maske != 0 {
             değişken i: tam64=kg_hazir_sec(maske,kg_oku64(kendi+16),n);
             eğer i<0 { ver 0; }
-            kg_yaz64(kendi+16,(i+1)%n); kg_yaz64(q, maske-((1 olarak tam64)<<i));
             değişken r: tam64 = d+KAP_KAYIT+i*KAP_BOY;
-            kg_yaz64(r+16,cpu+1); kg_is_sahiplen(r+24,r+56,cpu+1);
+            kg_yaz64(r+16,cpu+1);
+            kg_kuyruktan_al(q,kendi+16,(i+1)%n,i,r+24,r+56,cpu+1);
             kg_yaz64(r+32,kg_oku64(r+32) | ((1 olarak tam64)<<cpu));
             kg_yaz64(kendi+8,i+1);
             ver r;
