@@ -1,0 +1,124 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::sanal::cevir::*;
+kullan test::ornekler::programlar::betik::aritmetik::*;
+// 16 yazmaç, 256 sözcüklük veri yığını. Sıfır sınaması tepeyi tüketir.
+işlev yurut(d: Dizi<tam64>) -> sonuç<metin, metin> {
+    değişken r: Dizi<tam64> = [];
+    iken dizi_boyut(r) < 16 {
+        dizi_ekle(r, 0);
+    }
+    değişken y: Dizi<tam64> = [];
+    değişken n: tam32 = 0;
+    değişken pc: tam32 = 0;
+    değişken butce: tam32 = 50000;
+    değişken s: metin = "";
+    değişken aritmetik: Dizi<metin> = ["+", "-", "*", "/"];
+    iken pc < dizi_boyut(d) {
+        eğer butce <= 0 {
+            ver hata("adım sınırı");
+        }
+        butce = butce - 1;
+        değişken op = d[pc] olarak tam32;
+        değişken x = d[pc + 1];
+        değişken i = x olarak tam32;
+        pc = pc + 2;
+        eğer op == 0 {
+            ver tamam(s);
+        }
+        değilse eğer op == 8 {
+            pc = 2 * i;
+        }
+        değilse eğer op == 1 veya op == 2 {
+            eğer n == 256 {
+                ver hata("taşma");
+            }
+            değişken v = x;
+            eğer op == 2 {
+                v = r[i];
+            }
+            eğer n == dizi_boyut(y) {
+                dizi_ekle(y, v);
+            }
+            değilse {
+                dizi_yaz(y, n, v);
+            }
+            n = n + 1;
+        }
+        değilse {
+            eğer n == 0 {
+                ver hata("boş yığın");
+            }
+            n = n - 1;
+            değişken v = y[n];
+            eğer op == 3 {
+                dizi_yaz(r, i, v);
+            }
+            değilse eğer op == 9 {
+                eğer v == 0 {
+                    pc = 2 * i;
+                }
+            }
+            değilse eğer op == 10 {
+                eğer metin_uzunluk(s) > 4096 {
+                    ver hata("çıktı sınırı");
+                }
+                eğer s != "" {
+                    s = ek(s, satir());
+                }
+                s = ek(s, tam_metin(v));
+            }
+            değilse {
+                eğer n == 0 {
+                    ver hata("iki sayı gerekli");
+                }
+                eşleş hesap(aritmetik[op - 4], y[n - 1], v) {
+                    hata(m) => {
+                        ver hata(m);
+                    }
+                    tamam(z) => {
+                        dizi_yaz(y, n - 1, z);
+                    }
+                }
+            }
+        }
+    }
+    ver hata("dur eksik");
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    eşleş birlestir(s) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(d) => {
+            ver yurut(d);
+        }
+    }
+    ver hata("çeviri");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

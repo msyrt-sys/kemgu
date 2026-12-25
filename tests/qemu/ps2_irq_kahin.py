@@ -29,7 +29,10 @@ def denetle(command,response,f,w,serial,p,expected,akis,start,gw,gh):
     def actual():return serial.read_bytes()[start:]
     def bekle():
         # Önceki komutların piksel karşılaştırması bu olayın yanıt süresini tüketmez.
-        tam_seri('PS/2 tam seri',actual,expected,p,5)
+        try:tam_seri('PS/2 tam seri',actual,expected,p,5)
+        except AssertionError:
+            # Seri komutun kendisini taşımaz: eksik tuş ile okunamayan dosyayı ekran ayırır.
+            screendump(f,w/'hata.ppm',response);raise
     def ekran():
         exp=kabuk_goruntu(akis,'',gen=gw,yuk=gh)
         if cursor is not None:fare_imleci(exp,gw,gh,*cursor)

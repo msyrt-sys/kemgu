@@ -1,0 +1,2 @@
+// OK 1573998855
+işlev f() { değişken x = 1; güvensiz { satıriçi_asm { mimari: arm64 şablon: "nop" çıktı("=r", &x) } } }

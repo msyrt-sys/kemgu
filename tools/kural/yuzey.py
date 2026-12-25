@@ -1,0 +1,93 @@
+"""Altın, garanti, dil tanımı ve bağımsız korpusların ortak ölçüm yüzeyi."""
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+import json
+import lzma
+import re
+import subprocess
+import sys
+
+sys.path[:0] = ["tools/altin", "tools/derleme", "tools/belge"]
+import cikti
+import dil_denetle
+import garanti
+import ornek_denetle
+import sonuc
+
+
+@dataclass(frozen=True)
+class Deney:
+    ad: str
+    yol: Path
+    kip: str = "--checkdump"
+
+    def kos(self, der, kural=""):
+        secim = ["--kural", kural] if kural else []
+        hedef = [] if self.kip == "--bagimliliklar" else ["--mimari", "arm64"]
+        p = subprocess.run([der, *secim, self.kip, *hedef, self.yol], capture_output=True,
+                           stdin=subprocess.DEVNULL, timeout=45)
+        if p.returncode not in ((0,) if self.kip == "--checkdump" else (0, 1)):
+            raise ValueError(f"{self.ad} {self.kip} {kural} rc={p.returncode} {p.stderr[-240:]!r}")
+        if self.kip == "--checkdump" and not re.fullmatch(
+                rb'OK\r?\n|(?:[A-Z]+\d+[a-z]?\t\d+\t\d+\r?\n)+', p.stdout):
+            raise ValueError(f"{self.ad} döküm {p.stdout[:240]!r}")
+        return p.returncode, p.stdout, p.stderr
+
+
+def yuzey(td):
+    yollar = set(sonuc.kaynaklar())
+    bag = set()
+    for yol, kip in cikti.girdiler():
+        yollar.add(yol)
+        if kip == "bağımlılık":
+            bag.add(yol)
+    for tablo in [sonuc.TABLO, cikti.TABLO]:
+        for s in tablo.read_text(encoding="utf-8").splitlines()[1:]:
+            yollar.add(Path(s.split("\t")[0]))
+    yollar.update(Path("test").glob("*_korpus/**/*.kem"))
+    for yol in sorted(yollar):
+        if yol.is_relative_to("test/kural_korpus"):
+            continue
+        if not yol.is_file():
+            raise ValueError(f"Kaynak yok {yol}")
+        yield Deney(yol.as_posix(), yol)
+        if yol in bag:
+            yield Deney(yol.as_posix(), yol, "--bagimliliklar")
+    pr = garanti.programlar()
+    satirlar = garanti.TABLO.read_text(encoding="utf-8").splitlines()
+    if set(pr) != {s.rsplit("\t", 1)[0] for s in satirlar if s and not s.startswith("#")}:
+        raise ValueError("Garanti tablosu programlarla uyuşmuyor")
+    (td / "lib.kem").write_text(garanti.LIB, encoding="utf-8")
+    for i, (ad, kaynak) in enumerate(pr.items()):
+        yol = td / f"g{i}.kem"
+        yol.write_text(kaynak, encoding="utf-8")
+        yield Deney("garanti/" + ad.replace("\t", "/"), yol)
+    for k, ornekler in dil_denetle.oku(dil_denetle.TANIM.read_text(encoding="utf-8")).items():
+        for i, (o, _) in enumerate(ornekler):
+            dizin = td / f"{k}-{i}"
+            dizin.mkdir()
+            yield Deney("dil/" + dizin.name, ornek_denetle.kaynaklari_yaz(o.kaynak, dizin))
+
+
+def donmus(td):
+    # Altın bozma taraması yalnız tanı dökümünü karşılaştırır.
+    with lzma.open("test/altin/bozma.jsonl.xz", "rt", encoding="utf-8") as f:
+        for i, satir in enumerate(f):
+            yol = td / f"b_{i:05d}.kem"
+            yol.write_text(json.loads(satir)["kaynak"], encoding="utf-8")
+            yield Deney(f"bozma/{i}", yol)
+
+
+def esitlik(asli, kopya, deneyler, isci):
+    def karsilastir(d):
+        once = d.kos(asli)
+        if once != d.kos(kopya):
+            raise ValueError(f"Sıfır sabotaj farkı {d.ad} {d.kip}")
+        return once[1].strip() == b"OK" and d.kip == "--checkdump"
+    with ThreadPoolExecutor(isci) as havuz:
+        ir = [Deney(d.ad, d.yol, "--llvm") for d, kabul in
+              zip(deneyler, havuz.map(karsilastir, deneyler)) if kabul and not d.ad.startswith("bozma/")]
+        list(havuz.map(karsilastir, ir))
+    print(f"Bayt eşitliği {len(deneyler)} tanı/bağımlılık + {len(ir)} IR", flush=True)
+    return deneyler + ir

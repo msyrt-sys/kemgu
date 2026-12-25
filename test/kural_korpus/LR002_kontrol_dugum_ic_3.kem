@@ -1,0 +1,4 @@
+// RET LR002 4 34 1397558988
+yapı K<T> { v: T; }
+// Tek tüketimi ve reddin yalnız hedeflenen kuraldan geldiğini sınar.
+işlev f(b: tekkez<tam32>) { K { v: b }; }

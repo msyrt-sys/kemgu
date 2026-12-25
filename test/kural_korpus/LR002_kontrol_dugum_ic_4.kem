@@ -1,0 +1,3 @@
+// RET LR002 3 59 1294572399
+// Tek tüketim koşulunu diğer tanılardan ayırır.
+yapı tekkez LY { b: tekkez<tam32>; } işlev f(y: &LY) { y.b; }

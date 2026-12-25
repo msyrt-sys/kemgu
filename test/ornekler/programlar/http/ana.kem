@@ -1,0 +1,113 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::http::ileti::*;
+// "al PORT DOSYA" yerel istemci. Sunucu kipinde dinleme işini
+// tests/programlar/dinle.py yapar ve her başlığı ayrı çerçeveye alır.
+işlev govde(s: metin) -> sonuç<metin, metin> {
+    değişken d = ayir(s, 10);
+    eğer dizi_boyut(d) < 3 {
+        ver hata("kısa yanıt");
+    }
+    değişken p = ayir(d[0], 32);
+    eğer dizi_boyut(p) < 3 veya p[0] != "HTTP/1.0" {
+        ver hata("durum");
+    }
+    değişken n: tam32 = -1;
+    değişken i: tam32 = 1;
+    değişken yer = metin_uzunluk(d[0]) + 1;
+    iken i < dizi_boyut(d) {
+        değişken t = d[i];
+        yer = yer + metin_uzunluk(t) + 1;
+        eğer t == kod_metin(13) {
+            eğer n < 0 veya yer + n != metin_uzunluk(s) {
+                ver hata("yanıt boyu");
+            }
+            eğer p[1] != "200" {
+                ver hata(p[1]);
+            }
+            ver tamam(kalan(s, yer));
+        }
+        değişken a = ayir(t, 32);
+        eğer a[0] == "Content-Length:" {
+            eğer n >= 0 veya dizi_boyut(a) != 2 veya metin_uzunluk(a[1]) < 2 {
+                ver hata("uzunluk");
+            }
+            n = dogal(metin_kes(a[1], 0, metin_uzunluk(a[1]) - 1), 1048576);
+            eğer n < 0 {
+                ver hata("uzunluk");
+            }
+        }
+        i = i + 1;
+    }
+    ver hata("başlık sonu");
+}
+
+işlev indir(h: metin, ad: metin) -> sonuç<metin, metin> {
+    değişken son = crlf();
+    değişken istek = uc("GET /", ad, ek(" HTTP/1.0", ek(son, son)));
+    soket_zaman_asimi(h, 5000);
+    eğer soket_gonder(h, istek) != metin_uzunluk(istek) {
+        ver hata("gönderim");
+    }
+    değişken s: metin = "";
+    değişken t = soket_al(h, 8192);
+    iken metin_uzunluk(t) > 0 {
+        s = ek(s, t);
+        eğer metin_uzunluk(s) > 1056768 {
+            ver hata("yanıt büyük");
+        }
+        t = soket_al(h, 8192);
+    }
+    ver govde(s);
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    eğer metin_uzunluk(s) < 3 veya metin_kes(s, 0, 3) != "al " {
+        ver tamam(sun(s));
+    }
+    değişken p = ayir(s, 32);
+    eğer dizi_boyut(p) != 3 veya değil uygun(p[2]) {
+        ver hata("istemci");
+    }
+    değişken port = dogal(p[1], 65535);
+    eğer port < 1 {
+        ver hata("port");
+    }
+    // Bu yetki yalnız bir yerel TCP bağlantısı açmak için tüketilir.
+    değişken y: yetki<Soket> = yetki_olustur(2, 3);
+    değişken h = soket_baglan(y, "127.0.0.1", port);
+    geri_al(y);
+    eğer değil soket_gecerli(h) {
+        ver hata("bağlantı");
+    }
+    // Başlık hatasında da tek bir kapatma hakkı vardır.
+    değişken hak: tekkez<metin> = tekkez_olustur(h);
+    değişken r = indir(h, p[2]);
+    soket_kapat(kullan(hak));
+    ver r;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

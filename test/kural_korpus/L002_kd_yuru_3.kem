@@ -1,0 +1,2 @@
+// RET L002 2 57 660030843
+işlev f() { değişken k = kilit_olustur(); kilit_birak(k); }

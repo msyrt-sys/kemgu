@@ -1,0 +1,35 @@
+kullan test::ornekler::programlar::ortak::*;
+// 1 Ocak 1 Pazartesi. Gregoryen takvimin kurallarını başlangıca
+// kadar geriye uygula. Tarihsel ülke geçişleri modellenmez.
+genel işlev artik(y: tam32) -> mantıksal {
+    ver y % 400 == 0 veya (y % 4 == 0 ve y % 100 != 0);
+}
+
+genel işlev uzunluk(y: tam32, a: tam32) -> tam32 {
+    eğer a == 2 {
+        eğer artik(y) {
+            ver 29;
+        }
+        ver 28;
+    }
+    eğer a == 4 veya a == 6 veya a == 9 veya a == 11 {
+        ver 30;
+    }
+    ver 31;
+}
+
+genel işlev gun(y: tam32, a: tam32, g: tam32) -> tam32 {
+    değişken yil = y - 1;
+    değişken n = 365 * yil + yil / 4 - yil / 100 + yil / 400;
+    değişken i: tam32 = 1;
+    iken i < a {
+        n = n + uzunluk(y, i);
+        i = i + 1;
+    }
+    ver n + g - 1;
+}
+
+genel işlev haftanin_gunu(i: tam32) -> metin {
+    değişken ad: Dizi<metin> = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+    ver ad[i % 7];
+}

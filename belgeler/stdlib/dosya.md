@@ -309,7 +309,7 @@ eşleş boyut("veri.bin") {
 işlev yeniden_adlandir(eski: metin, yeni: metin) -> sonuç<tam32, metin>
 ```
 
-Dosyayı yeniden adlandırır / taşır (runtime `dosya_yeniden_adlandir`). Başarılıysa `tamam(0)` döner.
+Dosyayı yeniden adlandırır / taşır (runtime `dosya_yeniden_adlandir`). Başarılıysa `tamam(0)` döner. Hedef dosya varsa yerine geçer (Linux, macOS ve Windows'ta aynı); açık bir dosyanın üstüne taşımak Windows'ta hata verir.
 
 **Örnek:**
 ```kemgu

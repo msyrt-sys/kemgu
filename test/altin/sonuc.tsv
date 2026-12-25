@@ -2721,6 +2721,8 @@ test/moduller/ana_golge.kem	5e61118381d9ac2efabeee940fd9f0a42c811b0e450fbf1c9886
 test/moduller/ana_golge_arite.kem	6ebfc1ba1a466a81bf7d46417792bbac973f2e7e9b245c04f9adeff3717d25f5	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["golge_boya","golge_tampon"]}
 test/moduller/ana_golge_arite_hata.kem	64f0213ff660ff379cb8743f4c8c30baa33585b1275e699936210e0d4bd802de	ret	1	-	["T010:10:15"]	-
 test/moduller/ana_golge_jenerik.kem	2aba553531d9651fed6e59909d77daff73af478048aef634b404733000e349b1	çalışma	1	boş	[]	{"tanı":["OK"],"önek":["arac"]}
+test/moduller/ana_ic_gizli.kem	c832c267c6bab1047a1c6d1f6984deed23a258d0029296aa780dbbffaa56f970	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["ic_gizli"]}
+test/moduller/ana_ic_gizli_red.kem	a6760b7887644b61a4d1d2a970fd63a5ae7079ca4e0f32002f8ee0c5748910f1	ret	1	-	["T041:4:40","T041:5:33","T041:6:40","T041:7:14","T041:8:19","T041:9:40","T041:10:44","T041:11:40","T041:12:14","T041:13:39","T041:14:75"]	-
 test/moduller/ana_ic_gizlilik.kem	1419a6985db5b9d2907adee48fd79ee17d3ac3a07f7a3a6eaf07bbf65ec7f7e9	ret	1	-	["T041:14:36"]	-
 test/moduller/ana_ic_gizlilik_secili.kem	315da5f6f1345f4c7bc046bcd487d7446db388593cacc3a8b51835ab722bdad1	ret	1	-	["T041:4:1","T002:6:36"]	-
 test/moduller/ana_ic_ice.kem	f6c0677d58937f365c5fc40206b0469a0f7cc8b73404ec60bcd12ea8428962b5	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["ic"]}
@@ -2830,6 +2832,7 @@ test/moduller/govde_ma.kem	8e6a0711b835b590493caa2fd5d3fac29b1d2f2832985c85db793
 test/moduller/govde_mb.kem	8d6b52c81fd117fbaccaf31c4475ef0bd288bb2bf8fb69e22248aa01eec827b1	modül	-	-	["T002:2:33"]	-
 test/moduller/govde_mc.kem	5aa8df6c0ff473601d4fe43f9e762e5a6135c4c6fdd304eb3e038949172aa588	modül	-	-	["T002:2:33","T001:3:29"]	-
 test/moduller/ic/derin.kem	06c905ff5dd4eb2a095a0cbe778004be3ea2e538471a3ff6f23313de80261041	modül	-	-	["OK"]	-
+test/moduller/ic_gizli.kem	6e3e91d06eacf9b2cbd2ed7eb8f04388b07756d855d2c0412bf47469b42c8bed	modül	-	-	["OK"]	-
 test/moduller/ifd.kem	104ef62ae77b571e0582d020c4d5d105bbc92e6cd7282c95ef5296276102e39a	modül	-	-	["OK"]	-
 test/moduller/ithal_kural.kem	ac845843dc30314c8c842b0de877d49e0018c0fd0151f75109cc876a593cf266	bariyer	-	-	-	{"arm_lfence":0,"csdb":1,"lfence":1}
 test/moduller/ithal_kural.kem	=	modül	-	-	["OK"]	-

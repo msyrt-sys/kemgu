@@ -833,3 +833,63 @@ işlev main() -> tam32 {
 ```cikti
 6
 ```
+
+<a id="ders-16-1"></a>
+
+## [16 · Okunacak programlar](16-programlar.md) · 1
+
+100’e tam bölünen yılların artık yıl olması için 400’e de tam bölünmesi
+gerekir. Bu iki yıldan yalnızca 2000 bu koşulu sağlar.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan test::ornekler::programlar::takvim::tarih::{uzunluk};
+işlev main() -> tam32 {
+    yazdir_tam(uzunluk(1900, 2));
+    yazdir_tam(uzunluk(2000, 2));
+    ver 0;
+}
+```
+```cikti
+28
+29
+```
+
+<a id="ders-16-2"></a>
+
+## [16 · Okunacak programlar](16-programlar.md) · 2
+
+`hesap` böleni kontrol eder. Çağıran da hatayı eşleşmeyle açar.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan test::ornekler::programlar::betik::aritmetik::{hesap};
+işlev main() -> tam32 {
+    eşleş hesap("/", 8, 0) {
+        tamam(n) => { yazdir_metin(tam_metin(n)); }
+        hata(m) => { yazdir_metin(m); }
+    }
+    ver 0;
+}
+```
+```cikti
+sıfır bölen
+```
+
+<a id="ders-16-3"></a>
+
+## [16 · Okunacak programlar](16-programlar.md) · 3
+
+`bicim` iki yıldız arasını işlerken & işaretini `&amp;` olarak yazar.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan test::ornekler::programlar::markdown::satirici::{bicim};
+işlev main() -> tam32 {
+    yazdir_metin(bicim("**a & b**"));
+    ver 0;
+}
+```
+```cikti
+<strong>a &amp; b</strong>
+```

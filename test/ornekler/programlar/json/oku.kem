@@ -1,0 +1,110 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan stdlib::json::{json_ayristir, json_metin_al};
+// Sayıları yuvarlamadan sakla. Yalnız dizgilerde kaçışları çözmek
+// için stdlib kullanılır. Yazıcı özgün dizgi gösterimini korur.
+genel yapı Imlec {
+    genel s: metin;
+    genel i: tam32;
+}
+
+genel işlev bak(p: &Imlec) -> tam32 {
+    ver bayt(p.s, p.i);
+}
+
+genel işlev bosluk(p: &değişken Imlec) {
+    değişken x = bak(p);
+    iken x == 32 veya x == 9 veya x == 10 veya x == 13 {
+        p.i = p.i + 1;
+        x = bak(p);
+    }
+}
+
+genel işlev dizgi(p: &değişken Imlec) -> sonuç<metin, metin> {
+    değişken bas = p.i;
+    eğer bak(p) != 34 {
+        ver hata("tırnak");
+    }
+    p.i = p.i + 1;
+    iken bak(p) >= 32 ve bak(p) != 34 {
+        eğer bak(p) == 92 {
+            p.i = p.i + 1;
+        }
+        p.i = p.i + 1;
+    }
+    eğer bak(p) != 34 {
+        ver hata("açık dizgi");
+    }
+    p.i = p.i + 1;
+    değişken ham = metin_kes(p.s, bas, p.i - bas);
+    eşleş json_ayristir(ham) {
+        hata(m) => {
+            ver hata("kaçış");
+        }
+        tamam(d) => {
+            eşleş json_metin_al(d) {
+                değer(v) => {
+                    ver tamam(v);
+                }
+                hiç => {
+                    ver hata("dizgi");
+                }
+            }
+        }
+    }
+    ver hata("dizgi");
+}
+
+işlev rakamlar(p: &değişken Imlec) -> mantıksal {
+    değişken ilk = p.i;
+    iken bak(p) >= 48 ve bak(p) <= 57 {
+        p.i = p.i + 1;
+    }
+    ver p.i > ilk;
+}
+
+genel işlev basit(p: &değişken Imlec) -> sonuç<metin, metin> {
+    değişken ilk = p.i;
+    değişken soz: Dizi<metin> = ["true", "false", "null"];
+    için s: soz {
+        değişken n = metin_uzunluk(s);
+        eğer p.i + n <= metin_uzunluk(p.s) ve metin_kes(p.s, p.i, n) == s {
+            p.i = p.i + n;
+            ver tamam(s);
+        }
+    }
+    eğer bak(p) == 34 {
+        eşleş dizgi(p) {
+            hata(m) => {
+                ver hata(m);
+            }
+            tamam(t) => {
+                ver tamam(metin_kes(p.s, ilk, p.i - ilk));
+            }
+        }
+    }
+    eğer bak(p) == 45 {
+        p.i = p.i + 1;
+    }
+    eğer bak(p) == 48 {
+        p.i = p.i + 1;
+    }
+    değilse eğer değil rakamlar(p) {
+        ver hata("sayı");
+    }
+    eğer bak(p) == 46 {
+        p.i = p.i + 1;
+        eğer değil rakamlar(p) {
+            ver hata("kesir");
+        }
+    }
+    eğer bak(p) == 101 veya bak(p) == 69 {
+        p.i = p.i + 1;
+        eğer bak(p) == 43 veya bak(p) == 45 {
+            p.i = p.i + 1;
+        }
+        eğer değil rakamlar(p) {
+            ver hata("üs");
+        }
+    }
+    ver tamam(metin_kes(p.s, ilk, p.i - ilk));
+}

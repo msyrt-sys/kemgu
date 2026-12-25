@@ -1,0 +1,4 @@
+// RET CT003 4 44 292656682
+yapı K { n: tam32; }
+uygula K { işlev m(kendin, z: tam32) {} }
+işlev f(x: sabitsüre<tam32>, s: K) { s.m(x); }

@@ -1,0 +1,12 @@
+// Dosya sınırı: iç modülün ve dosyanın `genel` olmayan üyeleri dışarıya kapalıdır; aynı dosyada serbesttir.
+modül ic {
+    işlev gizli() -> tam64 { ver 8589934591; }
+    genel işlev acik() -> tam64 { ver gizli() + 1; }
+    yapı GY { genel n: tam32; }
+    sabit GS: tam32 = 7;
+    modül derin { işlev gizli2() -> tam32 { ver 1; } genel işlev acik2() -> tam32 { ver gizli2() + 1; } }
+}
+yapı K { genel n: tam32; }
+çeşit E { A(tam32), B }
+genel işlev kur(n: tam32) -> K { ver K { n: n + ic::GS + ic::derin::gizli2() - 8 }; }
+genel işlev oku(k: K) -> tam32 { ver k.n; }

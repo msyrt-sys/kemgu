@@ -1,0 +1,94 @@
+kullan test::ornekler::programlar::ortak::*;
+// Sıklık eşitliğini küçük düğüm indisi bozar. Kod kitabı
+// ön sıralı ağaçtır. Yaprak bir 1 biti ve sekiz veri biti taşır.
+işlev enaz(f: Dizi<tam32>) -> tam32 {
+    değişken j: tam32 = -1;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(f) {
+        eğer f[i] > 0 ve (j < 0 veya f[i] < f[j]) {
+            j = i;
+        }
+        i = i + 1;
+    }
+    ver j;
+}
+
+işlev ikili(x: tam32, n: tam32) -> metin {
+    değişken s: metin = "";
+    değişken i = n;
+    iken i > 0 {
+        i = i - 1;
+        s = ek(s, say((x >> i) & 1));
+    }
+    ver s;
+}
+
+işlev agac(j: tam32, sol: Dizi<tam32>, sag: Dizi<tam32>, kod: Dizi<metin>, on: metin) -> metin {
+    eğer j < 256 {
+        dizi_yaz(kod, j, on);
+        ver ek("1", ikili(j, 8));
+    }
+    değişken a = agac(sol[j - 256], sol, sag, kod, ek(on, "0"));
+    değişken b = agac(sag[j - 256], sol, sag, kod, ek(on, "1"));
+    ver uc("0", a, b);
+}
+
+genel işlev sik(d: Dizi<tam32>) -> metin {
+    eğer dizi_boyut(d) == 0 {
+        ver "0";
+    }
+    değişken f: Dizi<tam32> = [];
+    değişken kod: Dizi<metin> = [];
+    değişken sol: Dizi<tam32> = [];
+    değişken sag: Dizi<tam32> = [];
+    iken dizi_boyut(f) < 256 {
+        dizi_ekle(f, 0);
+        dizi_ekle(kod, "");
+    }
+    için x: d {
+        dizi_yaz(f, x, f[x] + 1);
+    }
+    değişken a = enaz(f);
+    değişken kok: tam32 = 0;
+    iken a >= 0 {
+        değişken n = f[a];
+        dizi_yaz(f, a, 0);
+        değişken b = enaz(f);
+        eğer b < 0 {
+            kok = a;
+            a = -1;
+        }
+        değilse {
+            dizi_ekle(sol, a);
+            dizi_ekle(sag, b);
+            dizi_ekle(f, n + f[b]);
+            dizi_yaz(f, b, 0);
+            a = enaz(f);
+        }
+    }
+    değişken bas = agac(kok, sol, sag, kod, "");
+    değişken parca: Dizi<metin> = [ikili(dizi_boyut(d), 17), bas];
+    için x: d {
+        dizi_ekle(parca, kod[x]);
+    }
+    değişken buf: Dizi<tam8> = [];
+    değişken v: tam32 = 0;
+    değişken nbit: tam32 = 0;
+    için t: parca {
+        değişken i: tam32 = 0;
+        iken i < metin_uzunluk(t) {
+            v = v * 2 + bayt(t, i) - 48;
+            nbit = nbit + 1;
+            eğer nbit == 4 {
+                dizi_ekle(buf, metin_bayt("0123456789abcdef", v));
+                nbit = 0;
+                v = 0;
+            }
+            i = i + 1;
+        }
+    }
+    eğer nbit > 0 {
+        dizi_ekle(buf, metin_bayt("0123456789abcdef", v << (4 - nbit)));
+    }
+    ver metin_baytlardan(buf, 0, dizi_boyut(buf));
+}

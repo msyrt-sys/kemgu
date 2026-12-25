@@ -168,8 +168,9 @@ $(BUILD)/test_simd_llvm$(EXE): $(TESTDIR)/test_simd_llvm.c | $(BUILD)
 
 # [D-986] kdl_runtime.c'nin #include ettigi dosyalar onkosuldur; oncesinde .inc/.c/.h degisince nesneler BAYAT kaliyordu.
 KDL_RUNTIME_ICE := $(wildcard runtime/kdl_*.inc runtime/kdl_*.h) runtime/kdl_bolge.c
+# Kullanıcı programları bununla bağlanır; -O0 iken dizi ve metin işleri 3 kat yavaştı (D-1045).
 $(BUILD)/kdl_runtime.o: runtime/kdl_runtime.c $(KDL_RUNTIME_ICE) | $(BUILD)
-	$(CC) $(CFLAGS) -c -o $@ $<
+	$(CC) $(CFLAGS) -O2 -c -o $@ $<
 
 # MMIO Foundation runtime (host/mock modu — global tampon, segfault-siz).
 # Bare-metal volatile varyant icin: calistir_mmio_bare_metal (-DKEMGU_BARE_METAL).
@@ -353,7 +354,7 @@ calistir_esdeger: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 .PHONY: calistir_garanti
 test_tumu: calistir_garanti
 calistir_garanti: $(BUILD)/codegen$(EXE)
-	@python3 -B -X utf8 tools/derleme/garanti.py --derleyici $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/derleme/garanti.py --derleyici $(BUILD)/codegen$(EXE) --sargi-tam --is 8
 
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
@@ -5872,6 +5873,7 @@ include tests/drivers/mk/82-altin.mk
 include tests/drivers/mk/84-birim.mk
 include tests/drivers/mk/84-takim.mk
 include tests/drivers/mk/86-dalga86.mk
+include tests/drivers/mk/96-birim.mk
 
 # Yalnız bu iki bağımsız çağrının kendi zaman dosyaları var. Hata halinde de
 # tabloyu yayımla. Alt make aynı iş havuzunu kullanır, takım kilidi almaz.

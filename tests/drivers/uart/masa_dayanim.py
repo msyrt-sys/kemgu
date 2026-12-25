@@ -48,6 +48,11 @@ def durgun(m, oku, *, masa=True):
             assert len(etkin) == int(masa), etkin
             if masa and struct.unpack_from('<Q', tablo, etkin[0]+160)[0] != 7:
                 return None
+            # Çekirdek iş yaparken geçici bölgesi (65.584 + 48 bayt) canlıdır; uygulamanın tuş beklemesi bunu
+            # dışlamaz. Boşta işlemci HLT'de durur. ARM yazmaç dökümünde HLT alanı yok, orada yalnız evre bakılır.
+            yazmac = m.q.call('human-monitor-command', {'command-line': 'info registers'})
+            if 'HLT=0' in yazmac or (not masa and 'HLT=1' not in yazmac):
+                return None
             return oku(tablo, etkin)
         finally:
             m.q.call('cont')

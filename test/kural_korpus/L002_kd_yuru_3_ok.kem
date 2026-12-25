@@ -1,0 +1,2 @@
+// OK 660030843
+işlev f() { değişken k = kilit_olustur(); kilit_al(k); kilit_birak(k); }

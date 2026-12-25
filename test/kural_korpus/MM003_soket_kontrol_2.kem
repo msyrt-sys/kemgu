@@ -1,0 +1,3 @@
+// RET MM003 3 73 1619406590
+// Kaynak yetkisi ve geri alma denetimini ayrı sınar.
+işlev f(y: yetki<Soket>) { değişken h = soket_baglan(y, "127.0.0.1", "x"); soket_kapat(h); geri_al(y); }

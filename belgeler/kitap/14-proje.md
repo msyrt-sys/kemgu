@@ -32,7 +32,7 @@ dosyasını ver. Kardeş dosyayı kendisi bulur.
 
 ```sh
 build/kemgu --llvm build/ana.kem > build/ana.ll
-clang build/ana.ll build/kdl_runtime.o -o build/ana && build/ana
+clang -O2 build/ana.ll build/kdl_runtime.o -o build/ana && build/ana
 ```
 
 İç bloktaki `fiyat` dıştakini gölgeler. Blok bitince eski değer görünür.

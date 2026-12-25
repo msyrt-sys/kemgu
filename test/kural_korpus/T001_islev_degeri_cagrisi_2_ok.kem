@@ -1,0 +1,2 @@
+// OK 684025630
+işlev f(a: Dizi<işlev(tam32) -> tam32>, x: tam32, y: işlev(tam32) -> tam32) { a[0](x); }

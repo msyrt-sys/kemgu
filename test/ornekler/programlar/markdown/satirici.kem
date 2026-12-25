@@ -1,0 +1,118 @@
+kullan test::ornekler::programlar::ortak::*;
+// Bağlantıda yalnız göreli bir dosya adı veya https adresi.
+// HTML özel karakterleri kod aralığında da kaçırılır.
+genel işlev kac(s: metin) -> metin {
+    değişken i: tam32 = 0;
+    değişken t: metin = "";
+    değişken ilk: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken x = bayt(s, i);
+        değişken k: metin = "";
+        eğer x == 38 {
+            k = "&amp;";
+        }
+        eğer x == 60 {
+            k = "&lt;";
+        }
+        eğer x == 62 {
+            k = "&gt;";
+        }
+        eğer x == 34 {
+            k = "&quot;";
+        }
+        eğer k != "" {
+            t = uc(t, metin_kes(s, ilk, i - ilk), k);
+            ilk = i + 1;
+        }
+        i = i + 1;
+    }
+    ver ek(t, kalan(s, ilk));
+}
+
+genel işlev sar(ad: metin, s: metin) -> metin {
+    ver uc(uc("<", ad, ">"), s, uc("</", ad, ">"));
+}
+
+işlev bul(s: metin, i: tam32, hedef: metin) -> tam32 {
+    değişken j = i;
+    değişken n = metin_uzunluk(hedef);
+    iken j + n <= metin_uzunluk(s) {
+        eğer metin_kes(s, j, n) == hedef {
+            ver j;
+        }
+        j = j + 1;
+    }
+    ver -1;
+}
+
+işlev izinli(url: metin) -> mantıksal {
+    eğer bul(url, 0, "https://") == 0 {
+        ver doğru;
+    }
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(url) {
+        değişken b = bayt(url, i);
+        eğer b < 33 veya b == 58 veya b == 92 veya b == 47 {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver i > 0;
+}
+
+genel işlev bicim(s: metin) -> metin {
+    değişken i: tam32 = 0;
+    değişken ilk: tam32 = 0;
+    değişken t: metin = "";
+    iken i < metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        değişken im: metin = "";
+        değişken ad: metin = "";
+        değişken parca: metin = "";
+        değişken son: tam32 = -1;
+        eğer b == 96 {
+            im = "`";
+            ad = "code";
+        }
+        eğer b == 42 {
+            im = "*";
+            ad = "em";
+            eğer bayt(s, i + 1) == 42 {
+                im = "**";
+                ad = "strong";
+            }
+        }
+        eğer im != "" {
+            değişken bas = i + metin_uzunluk(im);
+            değişken j = bul(s, bas, im);
+            eğer j > bas {
+                parca = sar(ad, kac(metin_kes(s, bas, j - bas)));
+                son = j + metin_uzunluk(im);
+            }
+        }
+        eğer b == 91 {
+            değişken j = bul(s, i + 1, "](");
+            eğer j > i {
+                değişken k = bul(s, j + 2, ")");
+                eğer k >= 0 {
+                    değişken url = metin_kes(s, j + 2, k - j - 2);
+                    eğer izinli(url) {
+                        değişken etiket = kac(metin_kes(s, i + 1, j - i - 1));
+                        değişken tirnak = kod_metin(34);
+                        parca = uc("<a href=", uc(tirnak, kac(url), tirnak), uc(">", etiket, "</a>"));
+                        son = k + 1;
+                    }
+                }
+            }
+        }
+        eğer son > i {
+            t = uc(t, kac(metin_kes(s, ilk, i - ilk)), parca);
+            i = son;
+            ilk = i;
+        }
+        değilse {
+            i = i + 1;
+        }
+    }
+    ver ek(t, kac(kalan(s, ilk)));
+}

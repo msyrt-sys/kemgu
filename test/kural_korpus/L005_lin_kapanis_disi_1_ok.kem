@@ -1,0 +1,2 @@
+// OK 1150105843
+işlev f(k: tam32) -> tam32 { değişken b = tekkez_olustur(1); değişken a = || { eğer k == 1 { ver kullan(b); } ver kullan(b); }; ver a(); }

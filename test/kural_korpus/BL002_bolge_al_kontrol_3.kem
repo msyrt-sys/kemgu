@@ -1,0 +1,2 @@
+// RET BL002 2 68 921709868
+işlev f() { değişken p: *tam32 = bölge_al(yetki_olustur(3, 3), "x"); }

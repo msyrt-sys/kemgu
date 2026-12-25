@@ -1,0 +1,8 @@
+genel yapı Uretec {
+    genel durum: tam64;
+}
+
+genel işlev cek(r: &değişken Uretec, tavan: tam32) -> tam32 {
+    r.durum = (r.durum * 48271) % 2147483647;
+    ver (r.durum olarak tam32) % tavan;
+}

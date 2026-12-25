@@ -1,0 +1,3 @@
+// OK 766200405
+çeşit C { A(tam32) }
+işlev f(x: tam32, a: tam32) { C::A(x); }

@@ -1043,6 +1043,14 @@
 - [x] (KAPANDI D-1043) G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
 - [ ] G109 [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
       isteyen kullanım için derleyici uyarısı düşünülmeli.
+- [ ] G111 [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
+      yol kabul edilsin mi, dil 1.0 donmadan karar.
+- [ ] G112 [S] (D-1044, H2) `tamam(g) => { ver g; }` ile dönen yakalamalı kapanış G006 akışında izlenmiyor (av e kalıntısı); G42 ile birlikte.
+- [ ] G114 [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
+  FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
+- [ ] G113 [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
+      katı). Seçenekler: döngüde değişmeyen `metin` için boyu bir kez almak; metin değerine boy eklemek (temsil değişikliği). Bugünkü yol
+      `metin_baytlari` ile diziye almak; kitapta yazmalı.
 - [ ] G110 [M] (D-1042, H3) çekirdekte dil görevleri kesmeyle geçiş yapar, ama `kem_heap.kem` ayırıcısı ve tek genel bölge kilitsizdir.
   Konakta bölge görev başına oldu (D-1042). Çekirdekte iki görev aynı anda `metin_kes` ya da `malloc` çağırırsa aynı bayta yazabilir;
   bugünkü çekirdek görevleri metin üretmediği için ölçülmedi. Seçenek: ayırmada kesme kapatma ya da görev başına bölge.
@@ -6094,6 +6102,41 @@
   çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
   her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
   yapı/dizi/kapanış/kanal öğesi). Garantide 8 satır kapandı.
+- 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün
+  programda susuyordu (`oz_eksik`). Özellik ya da `uygula` içeren modül artık kaynaktan okunur, bayrak silindi. 3.250 geçersiz programda kaynak =
+  arayüz. D-1049 (C96-002): artımlı araç nesne ile karma yazımı arasında kesilip kaynak geri alınırsa bayat nesneyi koşuyordu; kayıt nesnenin
+  karmasını da tutar. Kapı `calistir_birim96` (24 sn), geniş hâli `birim96_genis`. D-1047 = `h4/varsayilan` dalı (sahibinin onayını bekler).
+  D-1050: Windows konağında `\` da dizin ayracıdır; `build\x\ana.kem` yandaki modülü bulamıyordu (T040, CI'da çıktı).
+  D-1052: Windows'ta `dosya_yeniden_adlandir` var olan hedefin yerine geçmiyor, `dosya_sil` ile birlikte yolu ANSI sayıyordu;
+  günlük daraltma (kitap, `depo`) orada çalışmıyordu (CI). te94 (5d204a1c): tek kırmızı `bm_x86_guc`, seri işareti yarım okuyan test; kapandı.
+  - Ders: "emin değilsem sus" bayrağı bir kör nokta üretir; eksik bilgi ya taşınır ya da kaynağa dönülür.
+  - te93: dört kırmızı. Üçü sınamanın kendisi (T045 taraması bilerek hatalı korpusu sayıyordu; bellek örneği çekirdek meşgulken alınıyordu; girdi
+    süresi yüklü konakta aşılıyordu). Dördüncüsü G114.
+- 2026-12-25 D-1046 (H1, H2): AYRI DERLEMEDE İÇ MODÜLLER. `--arayuz` çıktısı iç modülleri ve `genel` imzadan ulaşılan özel tipleri hiç yazmıyordu;
+  arayüzden okunan `m::ic::derin::f` T016, özel dönüş tipinin alanı codegen hatası veriyordu. Yeni kayıtlar `MODUL … MODUL_SON` ve `OZEL`; modül üye
+  tablosu arayüzden de taşınır. `calistir_birim`: 66 programda tek dosya = birim = arayüz.
+  - Aynı turda: `kullan` yolunun noktalı biçimi bir kez hesaplanır (çekirdek `--check` 91,6 → 83,8 MB; `cesit_gorunur` her düğümde yeni metin
+    kuruyordu). ARM konuk derleyicisi 2 MB'lık süreç penceresini aşmıştı, `-Os` ile derlenir. Boşta kesme sayımı KVM konağında da TCG ile koşar.
+  - Ders: kapılar koşarken `build/kdl_runtime.o`yu sildim, 59 sahte "GEÇERSİZ IR" çıktı. Kapı koşan ağaçta `build/` de dokunulmazdır.
+- 2026-12-25 D-1045 (H0, H8): belgelerde yazan derleme komutu en iyi hâlin üç katı yavaş program üretiyordu: `build/kdl_runtime.o` -O0 idi,
+  komutta -O2 yoktu. İkisi de -O2. Dalga 94'ün beş hesap işinde C'ye oran: sıkıştırma 6,9 → 2,5, zamanlayıcı 7,2 → 2,4, satır farkı 7,9 → 4,4,
+  desen 34 → 13,5, ışın 0,8 → 0,5. Çalışma zamanını bağlama anında iyileştirmek (LTO) ek kazanç vermedi. Kalan: G113.
+- 2026-12-25 D-1044 (H2, H3, H0): İKİNCİ AV KAPANDI. 55 kusurun 55'i, dalga 89 ve 91'in birer kusuru (C89-001, C91-001) kapalı.
+  - Modüller: aynı adlı tipler modül yoluyla ayrılır (`K$lib`); takma ad kapsamlıdır, çakışması T024; lineerlik, çeşit yükü, sabit yazımı,
+    özellik sınırı ve gerçekzamanlı zincir modül sınırında da sorulur.
+  - Tipler ve kapanışlar: 24 bulgu; sonsuz boylu tip T050.
+  - Gizlilik (av d15): `lib::ic::gizli()`, `lib::K`, `lib::K { .. }` ve `kullan lib;` sonrası yalın `K` sessizce geçiyordu, oysa `::{K}` T041
+    veriyordu. KARAR: sınır dosyadır; aynı dosyanın iç modülleri birbirine açıktır. Depodaki hiçbir kaynak reddedilmedi. Yan bulgular: iki kat iç
+    modül başka dosyadan T016 alıyordu; başka dosyanın özel `E` çeşidi `f<E>` parametresini örtüyordu (T011).
+  - Garanti kapısı sargılı: 198 ihlal/geçerli program 11 bağlamda (modül, metot, generic, kapanış, döngü, desen ...) ve ikişerli
+    birleşimlerinde, 23.837 program, 12 sn; hüküm aslıyla aynı kalmalı. Sınama: onarımsız derleyicide 3.699 hata, bugünkünde 0.
+  - Bellek: bölge kabukları iş parçacığı havuzundan; kabuk derlemesinin tepesi 141 → 115 MB, talimat %6,5 az. Kök, D-1042'de üst bölgeyle
+    birlikte yaşayan kabukların malloc yığınını parçalamasıydı.
+  - Çekirdek sızıntısı: `ks_adim` süreç yuvasını ham işaretçiyle yazıyordu; ham yazım tur bölgesindeki dizileri genel bölgeye kopyalar, her program
+    32 bayt bırakıyordu. Yuva artık `dizi_yaz` ile yazılır. İlk teşhislerim yanlıştı (girdi büyümesi, kabuk başlıkları, dalgalar); QEMU'nun yazma
+    gözcüsü ve eski/yeni çekirdeğin taşıma izi buldu.
+  - Doyan dönüşümün (D-1043) iki eksiği: konuk IR çeviricisi `fneg`i, konuk derleyicinin FPU'suz bağlaması `__unorddf2`yi tanımıyordu.
+  - Kâhin: `omur86` metin kabuğunda ölçümü ekrana yazma sürerken alabiliyordu (çizimin geçici bölgesi 64 KB); artık işlemci HLT'deyken ölçer.
 - 2026-12-25 D-1043 (H2): Kesirli → tamsayı dönüşümü tanımlı: kesir atılır, sığmayan değer hedefin sınırına doyar, NaN 0 olur (G108).
   Öncesinde çıplak `fptosi`/`fptoui` aralık dışında LLVM'e göre tanımsızdı; x86 ile ARM farklı sonuç verebiliyordu. Doyurma seçildi çünkü
   ek panik yolu istemez ve iki mimaride aynı komut sayısıyla üretilir.

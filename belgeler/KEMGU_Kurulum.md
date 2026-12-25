@@ -47,7 +47,7 @@ yazar. Aynı adlı dosyan varsa önce yedekle. Son satırın çıktısı `42` ol
 ```bash
 printf '%s\n' 'işlev main() -> tam32 {' '    yazdir_tam(6 * 7);' '    ver 0;' '}' > ilk.kem
 ./build/kemgu --llvm ilk.kem > build/ilk.ll
-clang build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
+clang -O2 build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
 ./build/ilk.exe
 ```
 

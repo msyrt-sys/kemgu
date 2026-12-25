@@ -1,0 +1,2 @@
+// OK 1551049675
+işlev f(x: görev<tam32>) { görev_birleştir(x); }

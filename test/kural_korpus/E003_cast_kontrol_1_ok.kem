@@ -1,0 +1,3 @@
+// OK 1031445618
+// Tek tüketim koşulunu diğer tanılardan ayırır.
+işlev f(x: tekkez<tam32>) { imha(x); }

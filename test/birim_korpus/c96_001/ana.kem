@@ -1,0 +1,4 @@
+kullan m;
+özellik Boy { işlev boy(&kendin) -> tam32; }
+işlev al<T: Boy>(x: T) -> tam32 { ver m::f(); }
+işlev main() -> tam32 { ver al(1); }

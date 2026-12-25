@@ -1,0 +1,3 @@
+// OK 1619406590
+// Kaynak yetkisi ve geri alma denetimini ayrı sınar.
+işlev f(y: yetki<Soket>) { değişken h = soket_baglan(y, "127.0.0.1", 80); soket_kapat(h); geri_al(y); }

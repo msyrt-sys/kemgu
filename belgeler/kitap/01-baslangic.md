@@ -26,7 +26,7 @@ Kurulumda kullandığın terminalde şu satırları sırayla çalıştır.
 ```bash
 build/kemgu --check build/merhaba.kem
 build/kemgu --llvm build/merhaba.kem > build/merhaba.ll
-clang build/merhaba.ll build/kdl_runtime.o -o build/merhaba.exe
+clang -O2 build/merhaba.ll build/kdl_runtime.o -o build/merhaba.exe
 build/merhaba.exe
 ```
 

@@ -1,0 +1,5 @@
+tests/birim96/*	calistir_birim96
+test/birim_korpus/*	calistir_birim96
+tests/drivers/mk/96-birim.mk	calistir_birim96 calistir_kapi_kayit calistir_kapi_secici
+tools/kemgu_artimli.py	calistir_artimli calistir_birim96
+docs/drivers/codex96_*	calistir_belge_kapisi

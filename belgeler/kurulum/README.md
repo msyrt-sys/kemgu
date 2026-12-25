@@ -55,7 +55,7 @@ Boş bir dizin yerine depo kökünde kal. [Girişteki beş satırı](../../READM
 <!-- kurulum ortak çalıştır -->
 ```bash
 ./build/kemgu --llvm ilk.kem > build/ilk.ll
-clang build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
+clang -O2 build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
 ./build/ilk.exe
 ```
 

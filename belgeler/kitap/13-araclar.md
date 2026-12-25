@@ -24,11 +24,80 @@ Sonradan sabite atama yapamazsın.
 ```sh
 build/kemgu --check build/olcu.kem
 build/kemgu --llvm build/olcu.kem > build/olcu.ll
-clang build/olcu.ll build/kdl_runtime.o -o build/olcu && build/olcu
+clang -O2 build/olcu.ll build/kdl_runtime.o -o build/olcu && build/olcu
 ```
 
 İlk komut başarıda 0 döner. Kaynak hatasında 1 döner. İkinci komut
 LLVM kodunu üretir. Son satırda bağlama başarılı olursa program çalışır.
+
+## Çok dosyalı projeyi artımlı derle
+
+Aşağıdaki iki dosyayı depo kökünden başlayarak `build/hesap/` altında
+oluştur. Her `// dosya` satırı yeni bir dosyanın başlangıcını gösterir.
+
+<!-- kos cikis=0 -->
+```kemgu
+// dosya: ana.kem
+kullan fiyat;
+işlev main() -> tam32 {
+    yazdir_tam(fiyat::tutar(3) + fiyat::KARGO);
+    ver 0;
+}
+// dosya: fiyat.kem
+genel sabit KARGO: tam32 = 5;
+genel işlev tutar(adet: tam32) -> tam32 { ver adet * 10; }
+```
+```cikti
+35
+```
+
+Depo kökünde önce `make -j4 build/codegen build/kdl_runtime.o` çalıştır.
+Ardından her değişiklikte şu iki komutu aynı önbellekle tekrarla.
+
+```sh
+python3 tools/kemgu_artimli.py --derleyici build/codegen --kemgu build/codegen \
+  --runtime build/kdl_runtime.o --onbellek build/hesap/ob \
+  --cikti build/hesap/program build/hesap/ana.kem
+build/hesap/program
+```
+
+`DERLENDI` yeni nesne üretildiğini, `ATLANDI` eldeki nesnenin kullanıldığını
+gösterir. `__giris__` ana dosyadır. Her başarılı yapım, iki nesne de
+önbellekten gelse bile, programı bağlar ve `BAGLANDI` yazar.
+
+| Sırayla yapılan değişiklik | Yeniden derlenen | Çıktı |
+|---|---|---:|
+| Boş önbellekle başla | fiyat ve giriş | 35 |
+| Aynen tekrarla | hiçbiri | 35 |
+| Gövdede `adet * 10` yerine `adet * 12` yaz | fiyat | 41 |
+| `KARGO` değerini 7 yap | fiyat ve giriş | 43 |
+| Ana dosyada `tutar(3)` çağrısını `tutar(4)` yap | giriş | 55 |
+
+Her birim kendi kaynağına, derleyici ikilisine ve okuduğu bağımlılıklara
+göre izlenir. İşlevin gövdesi `.kemi` arayüzüne girmez. Genel imzası ve
+sabitin değeri girer. Jenerik gövde gerektiğinde derleyici kaynağı okur.
+O durumda gövde değişikliği çağıranı da etkileyebilir. Okuma biçimini
+`build/codegen --bagimliliklar --arayuz-dizini build/hesap/ob/arayuz build/hesap/ana.kem`
+ile görebilirsin. Kesilen bir yapımdan sonra doğrulama için yeni, boş bir
+önbellek dizini seç.
+
+### Özellik sınırını kaynakta denetle
+
+<!-- ret T030 -->
+```kemgu
+// dosya: ana.kem
+kullan m;
+özellik Boy { işlev boy(&kendin) -> tam32; }
+işlev al<T: Boy>(x: T) -> tam32 { ver m::f(); }
+işlev main() -> tam32 { ver al(1); }
+// dosya: m.kem
+genel işlev f() -> tam32 { ver 1; }
+```
+
+`al(1)` çağrısında `tam32` için `Boy` uygulaması eksik. Gövde `x` değerini
+okumasa bile sınır geçerlidir. Kaynakları aynı dizine kaydet ve
+`build/codegen --check` komutuna giriş dosyasının yolunu ver. Beklenen
+tanı T030'dur.
 
 ## Tanıyı oku
 

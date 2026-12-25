@@ -1,0 +1,2 @@
+// RET LC001 2 91 1597898705
+işlev f() -> tam32 { değişken b = tekkez_olustur(1); değişken c: işlev() -> tam32 = || kullan(b); ver c(); }

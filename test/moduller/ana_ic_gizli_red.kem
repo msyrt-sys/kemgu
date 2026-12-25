@@ -1,0 +1,15 @@
+// Dosya sınırında T041: iç modül işlevi, sabiti, tipi; nitelikli, takma adlı ve yalın özel tip adı; iç kapsamdaki takma ad.
+kullan ic_gizli;
+kullan ic_gizli olarak g;
+işlev a1() -> tam64 { ver ic_gizli::ic::gizli(); }
+işlev a2() -> tam32 { ver g::ic::GS; }
+işlev a3() -> tam32 { ver g::ic::derin::gizli2(); }
+işlev b1(k: ic_gizli::K) -> tam32 { ver 0; }
+işlev b2(k: Dizi<g::K>) -> tam32 { ver 0; }
+işlev b3() -> tam32 { değişken k = g::K { n: 1 }; ver 0; }
+işlev b4() -> tam32 { değişken k = g::ic::GY { n: 1 }; ver 0; }
+işlev b5() -> tam32 { değişken e = g::E::A(1); ver 0; }
+işlev c1(k: K) -> tam32 { ver 0; }
+işlev c2() -> tam32 { değişken k = K { n: 1 }; ver 0; }
+modül m { kullan ic_gizli olarak z; genel işlev d() -> tam32 { ver z::ic::GS; } }
+işlev main() -> tam32 { ver 0; }
