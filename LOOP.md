@@ -6249,3 +6249,10 @@
   (`metot_arg_kontrol`deki ikinci gizli alıcı sorusu) hiçbir şekilde görünmüyordu, silindi. Bozma taramasında 47 yeni sapma, hepsi
   gerekçeli satır. Paylaşım geçişi (D-1039) çekirdekte `--check`i 6,7 → 40 milyar talimata çıkarmıştı (yorumdaki `görev_başlat` açıyordu):
   artık ağaca bakar ve yalnız görev/kanal geçen gövdeyi yürür → 7,1 milyar.
+- 2026-12-25 D-1070 (H4): ARM64 çekirdeği de `--tahliye` ile derleniyor (`runtime/kem_tahliye.kem` birleşik birimde; x86 kabuğu D-847'den beri öyleydi). Kapı
+  `calistir_arm_kabuk_tahliye`: 120 tur × 10 kabuk komutu; ısınma 656 KB, ikinci yarı 0 bayt, 30 tahliye. Tahliyesiz eşi tur başına ~135 KB biriktirip 110. turda
+  belleği bitiriyordu. ARM deney çekirdekleri (`ag_arm_derle.derle`) kaynakta tahliye kodu varsa aynı bayrakla kurulur. H4'ten kalan: G6'da 24 saatlik koşu.
+- 2026-12-25 D-1071 (H3, SESSİZ YANLIŞ): bellek bitince `kdl_bolge_ayir` boş işaretçi dönüyordu; dizi oluşturma boş dönüyor, eklemeler yok sayılıyor, `metin_birlestir`
+  boş metin veriyordu. D-1070 ölçümünde ARM kabuğu geçerli dosya adına "dosya adi veya boyu" dedi (kod noktaları dizisi ayrılamamış). Artık konakta ve çekirdekte
+  `PANIK: bellek bitti`; sonucu denetleyen çağıran `kdl_bolge_ayir_dene` kullanır (dizi büyütme kendi iletisini korur, ön ayırma ipucudur). Kilit, semafor, bariyer ve
+  kanal oluşturma da panik verir: boş tutamaçta kilit işlemsiz sayılıyordu. Kapı `calistir_bellek_bitti` (18 koşu; eski çalışma zamanında 12'si kırmızı).
