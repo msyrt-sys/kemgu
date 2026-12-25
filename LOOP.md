@@ -6270,7 +6270,7 @@
 - 2026-12-25 D-1075 (G123, H0): NEGATİF SONUÇ, kod değişmedi. Yüklü çeşit IR'da her geçişte `{i8, i32, …}` diye açık yazılır, n kollu `eşleş`te metin n²:
   8 varyant 11,6 KB · 64 → 48 KB · 256 → 413 KB · 2000 → 20,6 MB · 8000 → 323 MB (45,6 sn, 3 GB). Tipi adlandırmanın (`%R = type {…}`) kazancı üretilen IR
   üstünde öykünülerek ölçüldü: 256'da 413 → 71 KB, clang -O1 0,053 → 0,061 sn; 40 varyant × 3 alan × 20 işlevde 1,8 → 0,3 MB, clang 0,25 → 0,23 sn;
-  çekirdek kabuğunda 12,77 → 12,63 MB (%1,2); json örneğinde %9. Farklar yük altındaki ölçüm oynaklığında. 256'dan çok varyant zaten yanlış çalışıyor (G150), depodaki
+  çekirdek kabuğunda 12,77 → 12,63 MB (%1,1); json örneğinde %9. Farklar yük altındaki ölçüm oynaklığında. 256'dan çok varyant zaten yanlış çalışıyor (G150), depodaki
   en geniş çeşit 8 yüklü varyant. Bu alanda derleyicinin kendi süresi en çok 0,01 sn (tek alan); ancak 256 varyant × 4 alan × 10 işlevde 54 MB IR ve 1,1 sn.
   Karşılığında tip dizgisini `{i8`den tanıyan ve `agg_alan` ile bölen bütün üretim yolları değişirdi. Maddenin öteki yarısı (`kdl_bolge_ekle`) D-1067'de kapanmıştı.
 - 2026-12-25 D-1074 (G122, H1): sözcükleyicinin "beklenmeyen karakter" tanısı L005'ten L013'e taşındı. L005 yalnız lineer tüketim tutarsızlığıdır (lineer
