@@ -47,6 +47,8 @@ def yuzey(td):
             yollar.add(Path(s.split("\t")[0]))
     yollar.update(Path("test").glob("*_korpus/**/*.kem"))
     for yol in sorted(yollar):
+        if yol.is_relative_to("test/kural_korpus"):
+            continue
         if not yol.is_file():
             raise ValueError(f"Kaynak yok {yol}")
         yield Deney(yol.as_posix(), yol)

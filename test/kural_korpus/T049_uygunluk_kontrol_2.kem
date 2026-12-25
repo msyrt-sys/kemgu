@@ -1,0 +1,4 @@
+// RET T049 4 20 2070173268
+özellik P { işlev x(kendin) -> tam32; }
+yapı S { n: tam32; }
+uygula P için S { işlev x(kendin) -> tam64 { ver 1; } }

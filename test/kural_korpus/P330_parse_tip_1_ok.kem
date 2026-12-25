@@ -1,0 +1,3 @@
+// OK 1785706958
+// Tek tüketimi ve reddin yalnız hedeflenen kuraldan geldiğini sınar.
+işlev f(a: tekkez<tam32>) { imha(a); }

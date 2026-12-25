@@ -1,0 +1,2 @@
+// RET RT004 2 58 1484134364
+gerçekzamanlı işlev f(x: metin) -> mantıksal { ver x == x; }

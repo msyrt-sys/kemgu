@@ -14,3 +14,9 @@
 - 05.29 · Altın girdiler, korpuslar, garanti tablosu, dil tanımı ve bozulmuş örnekler. 601 noktanın 563'ünde iz, 133.072 tekil deneme. 388 yakalandı, 109 gizli, 49 çıktı değişti ama karar korunuyor, 17 aynı, 38 izsiz.
 - Hüküm tanı için ret → kabul, muafiyet için kabul → ret. Üretilen denetimde ilgili IR korumasının kaybı ayrı ölçülüyor. `--checkdump` çıkış kodu tanı olsa da sıfır. Konum veya kod farkı tek başına yakalama sayılmıyor.
 - Aynı tabanla `make test_secili` geçti. Beş kapı, atlama yok. Karşılaştırma için ilk tablo bu bölümün commit’inde.
+
+## C · Yeni programlar
+
+- 05.38 · 80 ayrı nokta için 80 tek tanılı ret ve 80 kabul ikizi. Modül yolunu ayıran üç destek kaynağıyla 163 hüküm. İlk satır ret kodu, satırı, sütunu ve noktayı veya kabulü belirtiyor. Ret dosyalarının her birinde yalnız ilgili nokta kapatıldığında OK alındı.
+- 66 ek deneme önceki iz boşluklarını sınadı. 16 nokta hâlâ izsiz. Her birine üç ayrı biçim ve gerekçe kaydedildi. 71 gizli, 28 farklı çıktı ama aynı karar, 18 aynı çıktı. Bu 117 nokta erişilebilir fakat tek başına kararı değiştiren ikiz bulunamadı. Tam kapanma iddiası yok.
+- Korpus kapısı ve aynı tabanla altı hedefli seçili koşum geçti. Dil tanımı ayrıca kural korpusunu okuyor. Kitap kapısında 96 koşum ve 28 ret, QEMU belge15 kapısında 178 komut geçti.
