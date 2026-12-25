@@ -5,7 +5,12 @@ import sys
 
 from ag_arm_derle import derle as cekirdek
 from arm_ramfb_kahin import kabuk_ac
-from dalga43_arm import veri_fat
+from dalga43_arm import veri_fat, AG, EK, tus
+from bekle import bekle
+from smp_kahin import sayac, semboller
+from program103 import arm_etkilesim
+from oturum104 import disk_kur, kayit
+from arm_kabuk_parite import ISTEM
 from dalga43_masaustu import ayar_dosyasi
 from surec_elf import derle
 
@@ -44,6 +49,36 @@ def dene(w, img, veri, kod=0):
     print('Ayar ABI çıkışı', kod, flush=True)
 
 
+def ag_dene(w, img, elf, kod):
+    with kabuk_ac(w/'ag', img, dosyalar={'bin': {elf.name: elf.read_bytes()}},
+                  ag=AG, ek=('-no-reboot',)) as (c, _, _):
+        c.komut('baslat ag104 kapat', b'')
+        c.komut('sonuc', f'{kod}\n'.encode())
+    print('Soket ABI çıkışı', kod, flush=True)
+
+
+def girdi_dene(w, img, veri, ad, kod):
+    with kabuk_ac(w/ad, img, True, dosyalar=veri, ek=(*EK, '-no-reboot')) as (c, q, _):
+        if ad == 'ekranden':
+            b = arm_etkilesim(c, q, w, img, ad)
+            assert b == b'EKRAN_HAZIR\n', b
+        else:
+            c.yaz(b'baslat ayar104 meta\n')
+            sim = semboller(img.with_suffix('.elf'))
+
+            def hazir():
+                tablo = sayac(q, w, sim['ael_isler'])
+                r = tablo and sayac(q, w, tablo)
+                return r and sayac(q, w, r+72) == 55
+
+            bekle('Meta tuşu', hazir, surec=c.surec)
+            tus(q, 'meta_l')
+            tus(q, 'meta_r')
+            c.bekle(ISTEM)
+        c.komut('sonuc', f'{kod}\n'.encode())
+    print(ad, 'girdi çıkışı', kod, flush=True)
+
+
 def kos(kok, derleyici):
     elf = kok/'ayar104.elf'
     derle(derleyici, Path('tests/qemu/ayar104.kem'), elf, arm=True)
@@ -78,6 +113,7 @@ def kos(kok, derleyici):
             print('Kesinti', i, asil, flush=True)
     assert gorulen == {ESKI, YENI}
     for eski, yeni, rc in [
+            ('(*e).parlaklik=a;', '(*e).parlaklik=100;', 12),
             ('sure!=60 ve sure!=12 ve sure!=3 ve sure!=1', 'sure<0', 7),
             ('n==0 ve (p<0 veya p>1)', 'n==0 ve (p<0 veya p>2)', 4),
             ('ver kv_masa_kaydet(b,b.disk.kok,a,c,d);',
@@ -86,6 +122,47 @@ def kos(kok, derleyici):
             w = Path(td)
             dene(w, imaj(w, degistir(kod, eski, yeni), derleyici), veri, rc)
             print('Sabotaj yakalandı', eski, flush=True)
+
+    ag = kok/'ag104.elf'
+    derle(derleyici, Path('tests/qemu/ag104.kem'), ag, arm=True)
+    ag_dene(kok, ana, ag, 0)
+    for eski, yeni, rc in [
+            ('v.ag.tcp_port=c olarak tam32;', 'v.ag.tcp_port=(c+1) olarak tam32;', 8),
+            ('v.dinleyen=0; v.ag.tcp_dinle=yanlış;', 'v.ag.tcp_dinle=yanlış;', 13)]:
+        with TemporaryDirectory(dir=kok) as td:
+            w = Path(td)
+            ag_dene(w, imaj(w, degistir(kod, eski, yeni), derleyici), ag, rc)
+            print('Sabotaj yakalandı', eski, flush=True)
+
+    ekran = kok/'ekranden.elf'
+    derle(derleyici, Path('test/kullanici/ekranden.kem'), ekran, arm=True)
+    veri['bin'][ekran.name] = ekran.read_bytes()
+    for ad, eski, yeni, rc in [
+            ('meta', 'kod=kod-34;', 'kod=kod-35;', 14),
+            ('ekranden', 'tablet.son_x=(e.gen/2) olarak tam32;', 'tablet.son_x=0;', 5)]:
+        girdi_dene(kok, ana, veri, ad, 0)
+        with TemporaryDirectory(dir=kok) as td:
+            w = Path(td)
+            girdi_dene(w, imaj(w, degistir(kod, eski, yeni), derleyici), veri, ad, rc)
+            print('Sabotaj yakalandı', eski, flush=True)
+
+    # Otomatik başlangıç devre dışı kalırsa aynı disk doğrudan seri isteme döner.
+    masa = kok/'masaustu.elf'
+    derle(derleyici, Path('test/kullanici/masaustu.kem'), masa, arm=True)
+    disk = disk_kur(kok, {'bin': {masa.name: masa.read_bytes()},
+                          'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
+                          'sistem': {'kullanicilar': kayit('ada', 1000, 42, 'deneme43')}})
+    eski = 'eğer grafik ve arf_ilk_esp(d)>=0 ve av_elf_var'
+    with TemporaryDirectory(dir=kok) as td:
+        w = Path(td)
+        img = imaj(w, degistir(kod, eski, 'eğer yanlış ve arf_ilk_esp(d)>=0 ve av_elf_var'), derleyici)
+        with kabuk_ac(w/'vm', img, True, disk=disk, ek=(*EK, '-no-reboot')) as (c, _, _):
+            c.yaz(b'giris ada\n')
+            c.bekle(b'PAROLA\n')
+            c.yaz(b'deneme43\n')
+            assert b'GIRIS ada\n' in c.bekle(ISTEM)
+            c.komut('echo seri', b'seri\n')
+            print('Otomatik başlangıç sabotajı yakalandı')
 
 
 if __name__ == '__main__':

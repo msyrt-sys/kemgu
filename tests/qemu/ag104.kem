@@ -13,6 +13,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer sis_cagir(88,2,32,p)!=1 veya sis_alan(p,1)!=9124 { ver 8; }
     eğer sis_cagir(88,3,0,p)!=1 veya sis_alan(p,1)==0 { ver 9; }
     eğer sis_cagir(84,tcp,4,60001)!= -22 { ver 10; }
+    eğer argc==2 {
+        eğer sis_kapat(tcp)!=0 veya sis_kapat(udp)!=0 { ver 12; }
+        eğer sis_cagir(88,2,32,p)!=0 { ver 13; }
+        ver 0;
+    }
     kag_satir("AG104 HAZIR");
     iken doğru { sis_uyu(1000); }
     ver 11;
