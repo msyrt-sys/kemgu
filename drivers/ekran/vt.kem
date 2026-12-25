@@ -25,8 +25,12 @@ genel işlev vt_girdi_sifirla(d: &değişken VtDurumu) {
 }
 
 genel işlev vt_boyutla(d: &değişken VtDurumu,k: &değişken Konsol,gen: tam32,yuk: tam32) -> mantıksal {
+    // Son hücre doluyken imleç hâlâ o hücreyi gösterir. Genişletince
+    // yeni harfi dolu hücreden sonra yaz, son harfin üstüne yazma.
+    değişken dolu: mantıksal=d.sar ve gen>k.sutunlar;
     eğer değil konsol_genislet(k,gen,yuk) { ver yanlış; }
-    d.ust=0; d.alt=-1; d.sar=yanlış;
+    d.ust=0; d.alt=-1; d.sar=dolu ve k.x==gen-1;
+    eğer dolu ve değil d.sar { k.x=k.x+1; }
     eşleş d.ana {
         hiç=>{}
         değer(eski)=>{

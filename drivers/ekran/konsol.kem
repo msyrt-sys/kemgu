@@ -169,7 +169,7 @@ genel işlev konsol_boyutla(k: &değişken Konsol, gen: tam32, yuk: tam32) -> ma
     değişken eski_gen: tam32=k.sutunlar;
     k.sutunlar=gen; k.satirlar=yuk;
     // Kaynak artık yeni adımda. Yalnız genişlerken hedef kaynağı geçmez.
-    eğer gen>eski_gen ve k.gecmis_sinir>0 ve yuk>=ortak_yuk ve k.y<ortak_yuk {
+    eğer gen>eski_gen ve k.gecmis_sinir>0 ve k.y<ortak_yuk {
         konsol_sarilanlari_birlestir(k,eski_gen,ortak_yuk);
         konsol_tumu_kirli(k);
         ver doğru;
