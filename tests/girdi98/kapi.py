@@ -54,24 +54,21 @@ def yarim(k):
 
 
 def modul_taramasi(k):
-    # C98-020: süre üssü yükle değişiyor. Kısa kapıda iki farklı ithali
-    # çalıştır, geniş seride gözlenen önceki yolları tarama döngüsünü izle.
+    # C98-020: n → 4n modülde CPU süresi. Modül başına yük (dosya, ayrıştırma) sabit; önceki yolları ya da bölge bloklarını
+    # sırayla gezmek karesel paydır.
+    import olcek
     with tempfile.TemporaryDirectory(dir="build") as tmp:
         d = Path(tmp)
-        for ad in ("sol", "sag"):
-            (d / (ad + ".kem")).write_text(f"genel işlev {ad}98() {{}}", encoding="utf-8")
-        yol = d / "ana.kem"
-        yol.write_text("kullan sol; kullan sag; işlev f() { sol::sol98(); sag::sag98(); }",
-                       encoding="utf-8")
-        subprocess.run([KEM, "--check", yol], stdout=subprocess.DEVNULL, check=True, timeout=10)
-        liste = subprocess.check_output([KEM, "--bagimliliklar", yol], timeout=10)
-        esit("iki ithal", sorted(x.split(b"\t")[0] for x in liste.splitlines()), [b"sag", b"sol"])
-    kod = Path("selfhost/codegen.kem").read_text(encoding="utf-8")
-    govde = kod.partition("işlev modul_yukle(")[2].partition("\nişlev ")[0]
-    govde = re.sub(r"//[^\n]*|\s+", "", govde)
-    tara = ("gn:tam32=dizi_boyut(p.kullan_gorulen)" in govde and
-            "ikengi<gn{eğermetin_esit(dizi_al(p.kullan_gorulen,gi),modul_yol)" in govde)
-    k.dene("modul-tarama", "önceki-yollar" if tara else None)
+        for i in range(8000):
+            (d / f"m{i}.kem").write_text(f"genel işlev d{i}() {{}}\n", encoding="utf-8")
+        yollar = [d / "a.kem", d / "b.kem"]
+        for y, n in zip(yollar, (2000, 8000)):
+            y.write_text("".join(f"kullan m{i};\n" for i in range(n)) + "işlev f() {}\n", encoding="utf-8")
+        liste = subprocess.check_output([KEM, "--bagimliliklar", yollar[0]], timeout=60)
+        esit("ithal sayısı", len(set(liste.splitlines())), 2000)
+        oran, en = olcek.oran(KEM, "--check", yollar)
+        print(f"B · modül 2000→8000 {en[0]:.3f}→{en[1]:.3f} sn, {oran:.1f} kat", flush=True)
+        k.dene("modul-tarama", "süre" if oran >= olcek.ESIK else None)
 
 
 def boyut(k):
@@ -98,6 +95,8 @@ def boyut(k):
         esit(ad, denetle(uret(16).encode()), (0, []))
     modul_taramasi(k)
     boyut.kisa(k)
+    import olcek
+    olcek.kisa(k)
 
 
 if __name__ == "__main__":
