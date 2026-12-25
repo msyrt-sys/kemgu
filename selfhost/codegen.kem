@@ -16836,7 +16836,7 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "P015") { ver "'(' bekleniyor"; }
     eğer metin_esit(k, "P016") { ver "')' bekleniyor"; }
     eğer metin_esit(k, "P017") { ver "islev govdesi icin '{' bekleniyor"; }
-    eğer metin_esit(k, "P018") { ver "alan adi bekleniyor"; }
+    eğer metin_esit(k, "P018") { ver "sozdizimi: alan adi bekleniyor / 'gerçekzamanlı' ya da 'çıplak' sonrasi 'işlev' bekleniyor"; }
     eğer metin_esit(k, "P019") { ver "alan tipi icin ':' bekleniyor"; }
     eğer metin_esit(k, "P020") { ver "alan sonunda ';' bekleniyor"; }
     eğer metin_esit(k, "P021") { ver "yapi adi bekleniyor"; }
@@ -16923,7 +16923,7 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "P315") { ver "islev tipinde '(' bekleniyor"; }
     eğer metin_esit(k, "P316") { ver "islev tipinde ')' bekleniyor"; }
     eğer metin_esit(k, "P317") { ver "islev tipinde '->' bekleniyor"; }
-    eğer metin_esit(k, "P318") { ver "P319"; }
+    eğer metin_esit(k, "P318") { ver "tip argumani listesi bos olamaz (en az bir tip yazin)"; }
     eğer metin_esit(k, "P318b") { ver "Dizi<T> tam olarak bir tip argumani gerektirir"; }
     eğer metin_esit(k, "P319") { ver "generic tip argumanlari '>' ile kapanmali"; }
     eğer metin_esit(k, "P330") { ver "tekkez<...> icin '<' bekleniyor"; }

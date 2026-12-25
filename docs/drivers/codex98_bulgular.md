@@ -12,6 +12,8 @@ Tohum 98. `--check` ile bağımsız geçen 150 cg programı, kitapta çalıştı
 
 ### C98-002 · Orta · P318 açıklaması
 
+**Kapandı [D-????].** İleti artık “tip argumani listesi bos olamaz (en az bir tip yazin)”. `tani_metni`ndeki bütün iletiler verildikleri yerlerle karşılaştırıldı: iletisi eksik kod yok, P018 ikinci nedenini (değiştiriciden sonra `işlev` yok) söylemiyordu, eklendi. `tools/belge/tani_dizini.py` boş ya da koddan ibaret iletiyi reddeder.
+
 `işlev f(a:Dizi<>){ }` için ilk ileti boş tip listesini açıklamalı. On örnekte olduğu gibi `hata[P318]: P319` geliyor. `tani_metni` P318 dalında doğrudan P319 dizgisini döndürüyor.
 
 ### C98-003 · Orta · Eksik süslü ayraçta zincirleme tanı

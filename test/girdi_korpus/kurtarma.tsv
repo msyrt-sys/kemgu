@@ -15,5 +15,6 @@ acilmayan2	P070:3:9	işlev f(a: tam32) {\n    eğer a > 0\n        a = 1;\n    }
 deyim	P010:2:31,P082:4:5	işlev f() {\n    değişken a: tam32 = 1 + ;\n    değişken b: tam32 = a\n    f();\n    ver;\n}\n
 iki-islev	P010:2:10,P010:5:10	işlev f() {\n    f(1, / 2);\n}\nişlev g() {\n    g(1, / 3);\n}\n
 artan	P001:2:1	işlev f() { }\n}\nişlev g() { }\n
+imza	P016:1:19	işlev f(a: tam32 -> tam32 { ver a; }\nişlev g() { }\n
 yakin-ok	OK	işlev f() -> tam32 {\ndeğişken yapim: tam32 = 1;\neğer yapim == 1 {\nver 2;\n}\ndeğilse {\nver 3;\n}\n}\n  işlev g() -> tam32 { ver f(); }\nişlev main() -> tam32 { ver g(); }\n
 modul-ok	OK	modül m {\ngenel işlev f() { }\nmodül n {\ngenel işlev g() { }\n}\n}\nişlev main() { m::f(); m::n::g(); }\n
