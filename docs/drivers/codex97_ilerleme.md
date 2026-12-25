@@ -65,3 +65,15 @@ Tam takım, geniş takım, dayanıklılık ve tam takıma genişleyebilen seçic
   ad, girdi, dönüş, hata kodu ve kanıtsız sürüm maddesi olmak üzere on
   ayrı bozulmayı beklenen nedenden reddetti. Denemeler bellekte ve
   geçici dizinde, kaynak ağacına yazmadan çalıştı.
+
+## Ek havuz
+
+- 07.43 · ARM64 RAMFB'den altı PNG kesiti alındı. Üretim komutu
+  `python3 -B tools/kapi/konak.py yalniz:aarch64 tests/qemu tests/drivers/uart tools/codex tools -- tests/qemu/goruntu97.py --yaz`.
+  İkinci açılışta 1,1 sn içinde altısı da eşleşti. Görev yöneticisinde
+  çekirdek boyuyla değişen Bellek değerinin on basamağı dışarıda.
+  `calistir_kurulum_qemu` güncelliği yeni bir sanal diskle sınar.
+- `python3 -B tools/belge/durum97.py` 130 arşiv dışı Markdown belgesi,
+  13 tarihî kayıt. Güncel sınıfı tabloda belirtilen kontrolle sınırlı.
+  Başvuruları geçerli belgelere sırf çalıştırılmadıkları için silme
+  önerilmedi. Kılavuzdaki bağı olmayan davranışlar açık kalıyor.

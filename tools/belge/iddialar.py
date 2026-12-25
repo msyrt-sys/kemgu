@@ -11,6 +11,7 @@ from secenekler import BAYRAK, KISA, TAKMA, denetle
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/belge97"))
 import abi
 import iletiler
+from durum97 import rapor
 
 BELGELER = ("Kullanici_Kilavuzu", "Program_Yazma", "Syscall_ABI", "Ag", "Klavye_Duzeni", "USB_Olaylari")
 TUS = re.compile(r"\b(?:(?:Ctrl|Alt|Shift|Super)\+)*(?:[A-ZÇĞİÖŞÜ0-9](?!\w)(?<=\+.)|F\d{1,2}|"
@@ -168,6 +169,8 @@ def envanter(dizin):
     denetle()
     abi.denetle(abi.oku(abi.BELGE), dizin)
     iletiler.envanter(dizin)
+    yollar = [*Path(".").glob("*.md"), *Path("belgeler").rglob("*.md")]
+    (dizin / "durum.tsv").write_text("".join(rapor(yollar)), encoding="utf-8")
     with (dizin / "iddialar.tsv").open("w", encoding="utf-8", newline="") as f:
         yaz = csv.writer(f, delimiter="\t", lineterminator="\n")
         yaz.writerow(["belge", "başlangıç", "konu", "tür", "iddia", "kapı", "ilgili deney"])

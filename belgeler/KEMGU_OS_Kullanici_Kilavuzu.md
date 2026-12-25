@@ -330,6 +330,18 @@ Seri kabuk ayrı çalışır. x86 için hazırlanan ELF dosyalarını bu
 konukta kullanamazsın. [ARM64 seri kabuk örnekleri](kullanici/arm.md)
 için `kemgu>` istemini bekle. Bu imajda ilk notu `/ev/not.txt` yoluna yaz.
 
+Aşağıdaki pencere kesitleri ARM64 üzerinde 1024×768 çözünürlükte
+alındı. Dosyalar'da seçtiğin metin Düzenle'de, PNG dosyası
+Görüntüleyici'de açılır.
+
+| Terminal | Dosyalar |
+|---|---|
+| ![Terminalde komut çıktısı](kullanici/ekran/terminal.png) | ![Ev dizinindeki belgeler](kullanici/ekran/dosyalar.png) |
+| **Düzenle** | **Görüntüleyici** |
+| ![Metni Ctrl+S ile kaydetme](kullanici/ekran/duzenle.png) | ![Örnek PNG dosyası](kullanici/ekran/goruntuleyici.png) |
+| **Ayarlar** | **Görev yöneticisi** |
+| ![Ekran ve klavye ayarları](kullanici/ekran/ayarlar.png) | ![F2 ile ağ sayacı](kullanici/ekran/gorev.png) |
+
 ### Masaüstünde ilk ayarlar
 
 1. Alt+F1 ile KEMGU menüsünü açın ve Ayarlar'ı seçin. Tema satırına
