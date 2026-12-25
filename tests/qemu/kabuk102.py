@@ -18,7 +18,8 @@ from surec_imaj import imajlar
 from surec_kahin import SurecConsole
 
 VERI = b'ilk\nson\n'
-KAYNAK = b'hata_durdur\nayarla SIRA=$1\n'
+KAYNAK = (b'hata_durdur\nayarla SIRA=$1\nislev renk {\nyerel SIRA=$1\n'
+          b'echo $SIRA\ndon 7\necho devam\n}\n')
 AY = '2026-07\n Pzt Sal Çar Per Cum Cmt Paz\n'+'\n'.join(
     ''.join('    ' if i == 0 else '[14]' if i == 14 else f' {i:02} ' for i in hafta)
     for hafta in Calendar().monthdayscalendar(2026, 7))
@@ -48,6 +49,8 @@ OTURUM = [
     ('yankila bir iki', 'iki bir 2'), ('takma', 'yankila=echo $2 $1 $#'),
     ('takma takma=echo', 'HATA takma ad=komut'), ('echo $?', '1'),
     ('kaynak /ev/veri/tan.ks mavi', ''), ('echo $SIRA', 'mavi'),
+    ('renk sari', 'sari'), ('echo $?', '7'), ('echo $SIRA', 'mavi'),
+    ('don 9', 'HATA don yalniz islev icinde'), ('yerel S=1', 'HATA yerel yalniz islev icinde'),
     ('hata_durdur', 'HATA hata_durdur betik icinde argumansiz'),
     ('ozet sha256 /ev/son', sha256(VERI).hexdigest()+'  /ev/son'),
     ('ozet md5 /ev/son', md5(VERI).hexdigest()+'  /ev/son'),

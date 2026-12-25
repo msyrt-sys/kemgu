@@ -2201,6 +2201,39 @@ işlev kb_is_satiri(no: tam64,program: metin,ad: metin,pid: tam64) {
     s=metin_birlestir(metin_birlestir(s,ad)," pid=");
     ekran_cift_yaz(metin_birlestir(s,tam_metin(pid)));
 }
+yapı KbIslev { ad: metin; plan: Dizi<KbBetikAdimi>; bas: tam32; son: tam32; dur: mantıksal; }
+
+işlev kb_islev_bul(xs: Dizi<KbIslev>,ad: metin) -> seçimlik<KbIslev> {
+    için f: xs { eğer metin_esit(f.ad,ad) { ver değer(f); } }
+    ver hiç;
+}
+işlev kb_islev_kur(xs: Dizi<KbIslev>,plan: Dizi<KbBetikAdimi>,dur: mantıksal,eski: Dizi<KbIslev>,kaynak: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken i: tam32 = 0;
+    iken i<dizi_boyut(plan) {
+        değişken a: KbBetikAdimi = dizi_al(plan,i);
+        eğer a.tur==KB_BETIK_ISLEV {
+            eşleş kb_islev_bul(xs,a.komut) {
+                değer(f) => { ver hata("betik islev adi yinelendi"); }
+                hiç => { }
+            }
+            eğer dizi_boyut(xs)>=32 { ver hata("betik islev sayisi"); }
+            dizi_ekle(xs,KbIslev {ad:a.komut,plan:plan,bas:i+1,son:a.hedef-1,dur:dur});
+            i=a.hedef;
+        } değilse { i=i+1; }
+    }
+    eğer kaynak {
+        için f: eski {
+            eşleş kb_islev_bul(xs,f.ad) {
+                değer(y) => { }
+                hiç => {
+                    eğer dizi_boyut(xs)>=32 { ver hata("betik islev sayisi"); }
+                    dizi_ekle(xs,f);
+                }
+            }
+        }
+    }
+    ver tamam(doğru);
+}
 işlev kb_oku_dosya(d: &değişken KabukDisk,ad: metin) -> sonuç<Dizi<dtam8>,metin> {
     eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
         eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
