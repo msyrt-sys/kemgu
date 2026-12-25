@@ -12088,7 +12088,15 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
     eğer (ad_tk == TK_ERISIM) {
         değişken cb: tam32 = dizi_al(p.a_cb, idx);
         değişken alan_ad_s: metin = dizi_al(p.a_deg, idx);
-        değişken nesne: metin = ifade_uret(p, dizi_al(p.cocuk, cb));
+        // [D-1068] `x.a` (x yerel yapı): yalnız o alan okunur. Bütün yapıyı yükleyip `extractvalue` almak 795 alanlı `Ayr`da
+        // LLVM'in sabit yayma geçişini (IPSCCP) patlatıyordu: derleyicinin kendisi 11,2 GB / 180 sn, böyle 0,5 GB / 47 sn.
+        değişken yyer: metin = "";
+        eğer dizi_al(p.a_tk, dizi_al(p.cocuk, cb)) == TK_TANIMLAYICI {
+            değişken yt: metin = cg_var_tip_bul(p, dizi_al(p.a_deg, dizi_al(p.cocuk, cb)));
+            eğer metin_baslar(yt, "%") { yyer = cg_var_bul(p, dizi_al(p.a_deg, dizi_al(p.cocuk, cb))); p.son_tip = yt; p.son_ref = ""; }
+        }
+        değişken nesne: metin = yyer;
+        eğer metin_esit(yyer, "") { nesne = ifade_uret(p, dizi_al(p.cocuk, cb)); }
         değişken ntip: metin = p.son_tip;
         değişken nref: metin = p.son_ref;
         // CG7b: struct VALUE ("%..." ile başlar) → extractvalue.
@@ -12102,10 +12110,18 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             değişken ftip: metin = yapi_alan_tip(p, fbase, alan_ad_s);
             eğer mi >= 0 { ftip = agg_alan(dizi_al(p.mono_fields, mi), fidx); }
             değişken felem: metin = yapi_alan_elem(p, yad, alan_ad_s);
+            değişken yg: metin = "";
+            eğer metin_esit(yyer, "") == yanlış {
+                yg = reg_str(yeni_reg(p));
+                yaz_str("  "); yaz_str(yg); yaz_str(" = getelementptr "); yaz_str(ntip); yaz_str(", ptr "); yaz_str(yyer);
+                yaz_str(", i32 0, i32 "); yaz_str(tam64_str(fidx olarak tam64)); yb(10);
+            }
             değişken r: tam32 = yeni_reg(p);
             değişken rs: metin = reg_str(r);
-            yaz_str("  "); yaz_str(rs); yaz_str(" = extractvalue "); yaz_str(ntip); yaz_str(" "); yaz_str(nesne);
-            yaz_str(", "); yaz_str(tam64_str(fidx olarak tam64)); yb(10);
+            eğer metin_esit(yg, "") {
+                yaz_str("  "); yaz_str(rs); yaz_str(" = extractvalue "); yaz_str(ntip); yaz_str(" "); yaz_str(nesne);
+                yaz_str(", "); yaz_str(tam64_str(fidx olarak tam64)); yb(10);
+            } değilse { yaz_str("  "); yaz_str(rs); yaz_str(" = load "); yaz_str(ftip); yaz_str(", ptr "); yaz_str(yg); yb(10); }
             p.son_tip = ftip; p.son_ref = ""; p.son_elem = felem;
             p.son_elem2 = yapi_alan_elem2(p, yad, alan_ad_s);   // [D-843]
             ver rs;
