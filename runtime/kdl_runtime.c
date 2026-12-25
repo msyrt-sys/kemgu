@@ -1216,26 +1216,30 @@ __attribute__((noreturn)) void kdl_panik(const char *mesaj) {
 typedef long (__stdcall *KdlFnBCryptGenRandom)(void *, unsigned char *,
                                                unsigned long, unsigned long);
 #endif
-uint64_t kdl_os_rastgele(void) {
-    unsigned char b[8];
-    uint64_t v = 0;
-    int i;
+/* `b`ye n rastgele bayt yazar ya da panikler; cagiran basarisizligi atlayamaz. */
+static void kdl_os_rastgele_doldur(unsigned char *b, int32_t n) {
 #ifdef _WIN32
     static KdlFnBCryptGenRandom fn = NULL;
     if (!fn) {
         HMODULE m = LoadLibraryA("bcrypt.dll");
         if (m) fn = (KdlFnBCryptGenRandom)(void (*)(void))GetProcAddress(m, "BCryptGenRandom");
     }
-    if (!fn || fn(NULL, b, 8, 0x00000002UL /* SYSTEM_PREFERRED_RNG */) != 0)
+    if (!fn || fn(NULL, b, (unsigned long)n, 0x00000002UL /* SYSTEM_PREFERRED_RNG */) != 0)
         kdl_panik("os_rastgele: BCryptGenRandom basarisiz");
 #else
     FILE *f = fopen("/dev/urandom", "rb");
     size_t okunan;
     if (!f) kdl_panik("os_rastgele: /dev/urandom acilamadi");
-    okunan = fread(b, 1, 8, f);
+    okunan = fread(b, 1, (size_t)n, f);
     fclose(f);
-    if (okunan != 8) kdl_panik("os_rastgele: /dev/urandom kisa okuma");
+    if (okunan != (size_t)n) kdl_panik("os_rastgele: /dev/urandom kisa okuma");
 #endif
+}
+uint64_t kdl_os_rastgele(void) {
+    unsigned char b[8];
+    uint64_t v = 0;
+    int i;
+    kdl_os_rastgele_doldur(b, 8);
     for (i = 0; i < 8; i++) v |= (uint64_t)b[i] << (8 * i);
     return v;
 }
@@ -2444,7 +2448,7 @@ const char *kdl_dosya_oku_byte(const char *yol, int32_t *boyut_out) {
 
 /* === OTP yardimcilari (Linear Types Spec V1 ile entegre) === */
 
-/* Basit deterministic PRNG (xorshift64). TRNG sonra. Seed-able. */
+/* Deterministik PRNG (xorshift64), GIZLI DEGER URETMEZ: anahtar `kdl_os_rastgele_doldur`dan gelir. */
 static KDL_SAYAC_T kdl_prng_state = 0x123456789abcdef0ULL;   /* bütün görevler tek diziyi paylaşır */
 
 void kdl_prng_seed(uint64_t s) {
@@ -2468,21 +2472,20 @@ uint64_t kdl_prng_next64(void) {
     return x;
 }
 
-/* kdl_otp_anahtar_uret: PRNG ile N byte random key uretir, dosyaya yazar.
+/* kdl_otp_anahtar_uret: N baytlik anahtari ISLETIM SISTEMININ kaynagindan uretir, dosyaya yazar.
+ * [D-1095] Eskiden sabit tohumlu xorshift64: her kosu AYNI anahtari yaziyordu.
  * Donus: yazılan byte sayısı (hata: -1). */
 int32_t kdl_otp_anahtar_uret(const char *yol, int32_t boyut) {
     if (!yol || boyut <= 0) return -1;
     char *buf = (char *)malloc((size_t)boyut);
     if (!buf) return -1;
-    for (int32_t i = 0; i < boyut; i++) {
-        buf[i] = (char)(kdl_prng_next64() & 0xff);
-    }
+    kdl_os_rastgele_doldur((unsigned char *)buf, boyut);
     FILE *f = kdl_fopen_utf8(yol, "wb");
     if (!f) { free(buf); return -1; }
     size_t yazildi = fwrite(buf, 1, (size_t)boyut, f);
     if (fclose(f) != 0) yazildi = 0;   /* [D-1088] tampondaki yazma hatası ancak burada görünür */
-    /* Zeroize buf — anahtar artik dosyada, hafizada kalmasin. */
-    memset(buf, 0, (size_t)boyut);
+    /* Zeroize buf — anahtar artik dosyada, hafizada kalmasin. volatile: free oncesi memset'i derleyici silebilir. */
+    for (volatile char *q = buf; q < buf + boyut; q++) *q = 0;
     free(buf);
     return yazildi == (size_t)boyut ? boyut : -1;
 }

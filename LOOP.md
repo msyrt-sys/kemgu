@@ -1056,7 +1056,7 @@
 - [x] G124 (✓ D-1069) [M] (D-1067 yolunda bulundu, SESSİZ YANLIŞ) aynı modül dosyasına iki ayrı yolla ulaşılınca (`l::say` ve kardeş dosyadan `say`) modül iki kez
   yükleniyordu: işlevler ve küresel durum iki kopya, sayaç 4 yerine 2. Örnek: `test/moduller/ana_ayni_dosya_iki_yol.kem`, `ana_d1069_*.kem`,
   `test/ornekler/d1069_kok.kem`.
-- [ ] G128 [M] (sessiz yanlış avı, GÜVENLİK, SESSİZ) `otp_anahtar_uret` sabit tohumlu xorshift64 kullanıyor: iki ayrı koşu AYNI 16 baytı yazdı (`4d3bc3244c84572d…`). "Tek
+- [x] G128 [M] (D-1095) (sessiz yanlış avı, GÜVENLİK, SESSİZ) `otp_anahtar_uret` sabit tohumlu xorshift64 kullanıyor: iki ayrı koşu AYNI 16 baytı yazdı (`4d3bc3244c84572d…`). "Tek
   kullanımlık" anahtar öngörülebilir. Öneri: `os_rastgele` (`/dev/urandom`, hata → panik). Çıktıyı değiştirdiği ve `kdl_prng_seed` sözleşmesine dokunduğu için uygulanmadı.
 - [ ] G127 [S] (sessiz yanlış avı, `codegen.kem`) kesirli taşan literal `--check`ten geçip geçersiz IR üretiyor: `değişken x: kesirli64 = 1e999;` → `store double inf.0`,
   `değişken y: kesirli32 = 1e39;` → `store float 1.0e+39`; hatayı clang veriyor. Tamsayı literalindeki sığmama tanısının kesirli eşi eksik.
@@ -6267,6 +6267,9 @@
   boş metin veriyordu. D-1070 ölçümünde ARM kabuğu geçerli dosya adına "dosya adi veya boyu" dedi (kod noktaları dizisi ayrılamamış). Artık konakta ve çekirdekte
   `PANIK: bellek bitti`; sonucu denetleyen çağıran `kdl_bolge_ayir_dene` kullanır (dizi büyütme kendi iletisini korur, ön ayırma ipucudur). Kilit, semafor, bariyer ve
   kanal oluşturma da panik verir: boş tutamaçta kilit işlemsiz sayılıyordu. Kapı `calistir_bellek_bitti` (18 koşu; eski çalışma zamanında 12'si kırmızı).
+- 2026-12-25 D-1095 (G128, H3, GÜVENLİK, SESSİZ): `otp_anahtar_uret` anahtarı işletim sisteminin rastgele kaynağından alır (Linux `/dev/urandom`, Windows
+  `BCryptGenRandom`; kaynak yoksa panik). Eskiden sabit tohumlu xorshift64: her koşu AYNI anahtarı yazıyordu, "tek kullanımlık" anahtar biliniyordu. Tampon
+  `volatile` döngüyle siliniyor. Kapı `calistir_otp_cli_test`: iki AYRI sürecin anahtarı farklı olmalı (eski kodda kırmızı). `yetki` kimliği hâlâ PRNG (Capability V2).
 - 2026-12-25 D-1072 (G125, H3, SESSİZ YANLIŞ): `main` tanımlayan giriş dosyasını kendi modülü (ya da kendisi) içe aktarırsa T051. Dosya hem program hem modül olarak
   iki kez yükleniyor, küresel sayacı iki ayrı yerde sayıyordu (3 yerine 2). `Ayr.giris_dos` giriş dosyasının düzgün yolunu tutar; `main`siz kütüphane dosyalarının karşılıklı
   ithalatı serbesttir. Örnekler: `ana_d1072_giris_hata`, `_kendi_hata` (T051), `_karsilikli` (41), `d1072_x`/`_y` (tek başına OK).
