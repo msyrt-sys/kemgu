@@ -124,8 +124,7 @@ def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konu
     """Birleşik kaynağı kur, üretimdeki heap bağını uygula, derle ve bağla."""
     nesneler = BASLANGIC[ad] if baslangic is None else baslangic
     kaynak = cekirdek_kaynagi(ad)
-    # ARM üretim birimi tahliye tanımlarını zaten içerir.
-    if tahliye and 'küresel değişken kem_tahliye_sayisi:' not in kaynak:
+    if tahliye and 'küresel değişken kem_tahliye_sayisi' not in kaynak:   # [D-1070] ARM birleşik biriminde zaten var
         kaynak += (KOK / 'runtime/kem_tahliye.kem').read_text(encoding='utf-8')
     kaynak += EK[ad]
     kaynak += 'çıplak işlev gb_esik() { %s }\n' % ('kem_tahliye_esik_ayarla(0);' if tahliye else '')
