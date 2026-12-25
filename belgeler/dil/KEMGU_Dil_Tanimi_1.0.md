@@ -722,7 +722,10 @@ yazılır: `modül::Yapı { alan }`.
 
 Ayrı modüllerdeki aynı adlı yapı, çeşit ve özellikler ayrı tiplerdir.
 `kullan` adı yazıldığı dosya ya da modül gövdesinde geçerlidir; aynı
-yerde bir adı iki ayrı modüle bağlamak T024’tür.
+yerde bir adı iki ayrı modüle bağlamak T024’tür. İç modülde yazılan
+`kullan` da dosyayı yükler; getirdiği ad o modülün gövdesinde ve onun iç
+modüllerinde görünür, dışarıda görünmez (T002, T016). Düz `kullan` iç
+modüle üye katmaz: `ic::ad` yolunu yalnız `genel kullan` açar.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -755,6 +758,24 @@ işlev main() -> tam32 {
 ```kemgu
 kullan tanimsiz_dil_modulu;
 işlev main() -> tam32 { ver 0; }
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+modül ölçü {
+    kullan stdlib::temel::karsilastir::{en_buyuk_uc};
+    genel işlev tepe() -> tam32 { ver en_buyuk_uc(4, 9, 6); }
+}
+işlev main() -> tam32 { yazdir_tam(ölçü::tepe()); ver 0; }
+```
+```cikti
+9
+```
+
+<!-- ret T002 satir=2 -->
+```kemgu
+modül ölçü { kullan stdlib::temel::karsilastir::{en_buyuk_uc}; }
+işlev main() -> tam32 { ver en_buyuk_uc(4, 9, 6); }
 ```
 
 <a id="dt-mod-003"></a>

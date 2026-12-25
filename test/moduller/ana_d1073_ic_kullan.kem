@@ -1,0 +1,12 @@
+// [D-1073] Yalnız iç modülde yazılan `kullan` modülü yükler: nitelikli, seçili, `::*`, takma adlı, iç içe. Beklenen 42.
+modül a { kullan d1073::say; genel işlev f() -> tam32 { say::artir(); ver say::kat(2); } }
+modül b { kullan d1073::say::{artir, K}; genel işlev f() -> tam32 { ver artir() + K; } }
+modül c { kullan d1073::say::*; genel işlev f() -> tam32 { değişken k: Kutu = kur(4); ver k.v + kac(Renk::Say(2)) + kac(Renk::Kirmizi); } }
+modül d { kullan d1073::say olarak s; modül e { genel işlev f() -> tam32 { değişken k: s::Kutu = s::kur(3); ver k.v; } } }
+modül g { kullan d1073::alt::derin; genel işlev f() -> tam32 { ver derin::h(); } }
+işlev main() -> tam32 {
+    değişken x: tam32 = a::f();        // 4
+    x = x + b::f();                    // 2 + 7: sayaç `a` ile ortak
+    x = x + c::f() + d::e::f();        // 7 + 3
+    ver x + g::f() + 14;               // 5
+}
