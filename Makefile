@@ -1815,12 +1815,9 @@ _kem_os_x86_kos:
 	@echo "  Kanit 5: QEMU davranis (X86 PANIK YOLU OK)..."
 	@if ! grep -qxF "X86 PANIK YOLU OK" $(BUILD)/kem_os_x86.out; then \
 		echo "FAIL: 'X86 PANIK YOLU OK' satiri yok"; exit 1; fi
-	@echo "  Kanit 6: objdump kem_uart_bayt (outb + inb, .kem UART)..."
-	@if ! llvm-objdump -d --no-show-raw-insn --disassemble-symbols=kem_uart_bayt $(BUILD)/kem_os_x86.elf | grep -q 'outb'; then \
-		echo "FAIL: kem_uart_bayt icinde outb yok"; exit 1; fi
-	@if ! llvm-objdump -d --no-show-raw-insn --disassemble-symbols=kem_uart_bayt $(BUILD)/kem_os_x86.elf | grep -q 'inb'; then \
-		echo "FAIL: kem_uart_bayt icinde inb yok"; exit 1; fi
-	@llvm-objdump -d --no-show-raw-insn --disassemble-symbols=kem_uart_bayt $(BUILD)/kem_os_x86.elf | grep -E 'outb|inb'
+	@# [D-????] Port erisimi yardimci islevde kalabilir. Gomme kararindan bagimsiz, cagri grafi izlenir.
+	@echo "  Kanit 6: kem_uart_bayt -> COM1 yolu (LSR inb, THRE, outb; .kem UART)..."
+	@python3 -B -X utf8 test/x86_uart_yolu.py $(BUILD)/kem_os_x86.elf $(BUILD)/kem_os_x86.o
 	@echo "  Kanit 7: yerlesim (__heap_end < DMA tabani 0x02000000)..."
 	@he=$$(llvm-nm $(BUILD)/kem_os_x86.elf | awk '/__heap_end/ {print $$1; exit}'); \
 	if [ -z "$$he" ]; then echo "FAIL: __heap_end sembolu yok"; exit 1; fi; \
