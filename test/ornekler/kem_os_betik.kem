@@ -16,6 +16,11 @@ genel işlev kb_ortam_oku(ortam: Dizi<KbOrtamGirdisi>,ad: metin) -> metin {
     için g: ortam { eğer metin_esit(g.ad,ad) { ver g.deger; } }
     ver "";
 }
+genel işlev kb_ortam_kopya(xs: Dizi<KbOrtamGirdisi>) -> Dizi<KbOrtamGirdisi> {
+    değişken k: Dizi<KbOrtamGirdisi> = dizi_olustur(dizi_boyut(xs));
+    için g: xs { dizi_ekle(k,g); }
+    ver k;
+}
 genel işlev kb_ortam_yaz(ortam: Dizi<KbOrtamGirdisi>,arg: metin) -> sonuç<mantıksal,metin> {
     değişken n: tam32 = metin_uzunluk(arg);
     eğer n == 0 veya değil kb_ad_harfi(metin_bayt(arg,0) olarak tam32) { ver hata("ayarla AD=deger"); }

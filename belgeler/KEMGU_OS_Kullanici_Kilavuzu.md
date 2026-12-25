@@ -338,8 +338,11 @@ de program arama yoluna kurulan masaüstünü `baslat masaustu oturum` ile
 açabilirsin. ARM64 için virtio klavye ve tablet gerekir. ELF kurulmamışsa
 çekirdek kendi masaüstünü açmaz. Terminalde örneğin
 `calistir /ev/bin/deneme.ks iki` yazabilirsin. Betik ayrı bir süreçte
-çalışır. Diğer terminale Alt+Tab ile geçebilir, çalışan betiği Ctrl+C
-ile ya da Görev yöneticisinden durdurabilirsin.
+çalışır. Ön plandaki betiği Ctrl+C ile durdurabilirsin.
+`cd /ev/bin` ardından `calistir deneme.ks iki &` yazarsan aynı terminalde
+`echo` veya `pwd` kullanabilirsin. Pencere başına bir çocuk çalışır.
+İkinci iş için başka terminal aç ve Alt+Tab ile geçiş yap. Arka plandaki
+betiği Görev yöneticisinden durdurabilirsin. Bittiğinde çıkış kodu görünür.
 
 Yönetici oturumunda saat dilimi ve pencere yerleri etkin FAT32 veri
 bölümünün `/ayarlar` dizinine kaydedilir. Tema ve klavye düzeni

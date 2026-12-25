@@ -218,7 +218,7 @@ yapı MasaTerminal {
     duzen: SatirDuzenleyici;
     konsol: Konsol;
     vt: VtDurumu;
-    pid: tam64; betik: mantıksal; kesildi: mantıksal; indiriyor: mantıksal; indirme_bitti: mantıksal; coktu: mantıksal; bellek_yetmedi: mantıksal;
+    pid: tam64; betik: mantıksal; arka_betik: mantıksal; kesildi: mantıksal; indiriyor: mantıksal; indirme_bitti: mantıksal; coktu: mantıksal; bellek_yetmedi: mantıksal;
     cikti: tam64;
     girdi: tam64;
     kuyruk: tam64; kuyruk_bas: tam32; kuyruk_boy: tam32;
@@ -272,7 +272,7 @@ işlev term_yeni(cwd: metin, esnek: mantıksal) -> sonuç<MasaTerminal,metin> {
         ver tamam(MasaTerminal {olcek:1,izleme:hiç,gorev:MasaGorev{pidler:[],sec:0,onay:0,ileti:"",onceki:[],yeni:[],ms:0,uzun:hiç,on_dakika:yanlış,
             cekirdekler:[],cpu_ilk:0},
             yeniden_boyutlanir:esnek,gecmis_hazir:değil esnek,duzen_bolge:0,oturum_bolge:0,belge:belge_bos(),arsiv:arsiv_bos(),web:web_bos(),galeri:galeri_bos(),arama:arama_bos(),dosya:dosya_bos(),takvim:masa_takvim_bos(yanlış),saat:masa_saat_bos(),muzik:muzik_bos(),cwd:cwd,cwd_taban:0,tur:MENU_TERMINAL,bilimsel:yanlış,ad:[],gorunur_sutun:TERM_SUTUN,gorunur_satir:TERM_SATIR,duzen:satir_yeni(),konsol:ekran,vt:vt_yeni(TERM_ON,PNC_IC),
-            pid:0,betik:yanlış,kesildi:yanlış,indiriyor:yanlış,indirme_bitti:yanlış,coktu:yanlış,bellek_yetmedi:yanlış,
+            pid:0,betik:yanlış,arka_betik:yanlış,kesildi:yanlış,indiriyor:yanlış,indirme_bitti:yanlış,coktu:yanlış,bellek_yetmedi:yanlış,
             cikti:-1,girdi:-1,kuyruk:0,kuyruk_bas:0,kuyruk_boy:0,geri:0,sec_bas:-1,sec_son:-1,fare_basili:0,fare_x:1,fare_y:1});
     } }
 }
@@ -495,7 +495,8 @@ işlev term_parca(s: metin) -> Dizi<metin> {
 }
 kullan test::ornekler::kem_os_betik::{ KbOrtamGirdisi, kb_ortam_yaz, kb_genislet_arg, kb_betik_plan_konum,
     KbBetikAdimi, kb_betik_komut_mu, kb_betik_ilerle, kb_betik_sozcukler, kb_alinti_ac, kb_karsilastir,
-    KbDonguler, kb_donguler_yeni, KB_BETIK_KOMUT, KB_BETIK_ADIM_SINIRI };
+    KbDonguler, kb_donguler_yeni, KB_BETIK_KOMUT, KB_BETIK_ADIM_SINIRI,
+    KbIslev, kb_islev_kur, kb_islev_bul, kb_ortam_kopya, kb_kosul_sayi };
 
 // Betiğin G/Ç işlemlerini yalnız kullanıcı ABI'si üzerinden yap.
 işlev term_aktar(fd: tam64,p: tam64,n: tam64) -> mantıksal {
@@ -507,7 +508,7 @@ işlev term_aktar(fd: tam64,p: tam64,n: tam64) -> mantıksal {
     }
     ver doğru;
 }
-işlev term_betik_komut(s: metin,ortam: Dizi<KbOrtamGirdisi>,p: tam64) -> tam64 {
+işlev term_betik_komut(s: metin,ortam: Dizi<KbOrtamGirdisi>,p: tam64,fs: Dizi<KbIslev>,derinlik: tam32) -> tam64 {
     değişken n: tam32=metin_uzunluk(s);
     değişken i: tam32=0;
     iken i<n ve metin_bayt(s,i)!=32 { i=i+1; }
@@ -519,7 +520,7 @@ işlev term_betik_komut(s: metin,ortam: Dizi<KbOrtamGirdisi>,p: tam64) -> tam64 
         eğer term_aktar(1,sis_metin_adres(satir),metin_uzunluk(satir) olarak tam64) { ver 0; }
         ver 1;
     }
-    eğer metin_esit(ad,"ayarla") {
+    eğer metin_esit(ad,"ayarla") veya (derinlik>0 ve metin_esit(ad,"yerel")) {
         eşleş kb_ortam_yaz(ortam,arg) { hata(e)=>{ver 2;} tamam(v)=>{ver 0;} }
     }
     eğer metin_esit(ad,"kosul") veya metin_esit(ad,"koşul") {
@@ -550,6 +551,15 @@ işlev term_betik_komut(s: metin,ortam: Dizi<KbOrtamGirdisi>,p: tam64) -> tam64 
         eğer (fd!=0 ve sis_kapat(fd)!=0) veya boy<0 { ver 1; }
         ver 0;
     }
+    eşleş kb_islev_bul(fs,ad) {
+        hiç=>{}
+        değer(f)=>{
+            eğer derinlik>=8 { sis_metin("islev derinlik siniri"); ver 2; }
+            eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver 2;} tamam(args)=>{
+                ver term_betik_yurut(f.plan,f.bas,f.son,kb_ortam_kopya(ortam),args,p,fs,derinlik+1);
+            } }
+        }
+    }
     sis_metin(metin_birlestir("Bilinmeyen komut ",ad)); sis_bayt_yaz(1,10);
     ver 127;
 }
@@ -575,26 +585,41 @@ işlev term_betik(argc: tam64,argv: tam64) -> tam64 {
     iken j<argc { dizi_ekle(args,sis_argv(argv,j)); j=j+1; }
     eşleş kb_betik_plan_konum(b,doğru,doğru) { hata(e)=>{sis_metin(e); sis_bayt_yaz(1,10); ver 2;} tamam(plan)=>{
         değişken ortam: Dizi<KbOrtamGirdisi> = [];
-        değişken d: KbDonguler=kb_donguler_yeni();
-        değişken kod: tam64=0;
-        değişken i: tam32=0;
-        değişken adim: tam32=0;
-        değişken dur: mantıksal=yanlış;
-        iken i<dizi_boyut(plan) {
-            eğer adim==KB_BETIK_ADIM_SINIRI { sis_metin("betik adim siniri"); ver 2; }
-            adim=adim+1;
-            değişken a: KbBetikAdimi=dizi_al(plan,i);
-            eğer metin_esit(a.komut,"hata_durdur") { dur=doğru; kod=0; }
-            değilse eğer kb_betik_komut_mu(a) {
-                kod=term_betik_komut(kb_genislet_arg(a.komut,ortam,kod,args),ortam,p);
-                eğer dur ve a.tur==KB_BETIK_KOMUT ve kod!=0 { ver kod; }
-            }
-            eşleş kb_betik_ilerle(&değişken d,a,i,ortam,kod,args) {
-                hata(e)=>{sis_metin(e); ver 2;} tamam(sonraki)=>{ i=sonraki; }
-            }
-        }
-        ver kod;
+        değişken fs: Dizi<KbIslev> = [];
+        değişken eski: Dizi<KbIslev> = [];
+        eşleş kb_islev_kur(fs,plan,yanlış,eski,yanlış) { hata(e)=>{sis_metin(e); ver 2;} tamam(v)=>{} }
+        ver term_betik_yurut(plan,0,dizi_boyut(plan),ortam,args,p,fs,0);
     } }
+}
+
+işlev term_betik_yurut(plan: Dizi<KbBetikAdimi>,bas: tam32,son: tam32,ortam: Dizi<KbOrtamGirdisi>,
+    args: Dizi<metin>,p: tam64,fs: Dizi<KbIslev>,derinlik: tam32) -> tam64 {
+    değişken d: KbDonguler=kb_donguler_yeni();
+    değişken kod: tam64=0;
+    değişken i: tam32=bas;
+    değişken adim: tam32=0;
+    değişken dur: mantıksal=yanlış;
+    iken i<son {
+        eğer adim==KB_BETIK_ADIM_SINIRI { sis_metin("betik adim siniri"); ver 2; }
+        adim=adim+1;
+        değişken a: KbBetikAdimi=dizi_al(plan,i);
+        eğer metin_esit(a.komut,"hata_durdur") { dur=doğru; kod=0; }
+        değilse eğer kb_betik_komut_mu(a) {
+            değişken s: metin=kb_genislet_arg(a.komut,ortam,kod,args);
+            eğer metin_uzunluk(s)>=4 ve metin_esit(metin_kes(s,0,4),"don ") {
+                eğer derinlik==0 { ver 2; }
+                eşleş kb_kosul_sayi(metin_kes(s,4,metin_uzunluk(s)-4)) {
+                    hata(e)=>{ver 2;} tamam(v)=>{ eğer v<0 veya v>255 { ver 2; } ver v; }
+                }
+            }
+            kod=term_betik_komut(s,ortam,p,fs,derinlik);
+            eğer dur ve a.tur==KB_BETIK_KOMUT ve kod!=0 { ver kod; }
+        }
+        eşleş kb_betik_ilerle(&değişken d,a,i,ortam,kod,args) {
+            hata(e)=>{sis_metin(e); ver 2;} tamam(sonraki)=>{ i=sonraki; }
+        }
+    }
+    ver kod;
 }
 
 işlev term_baslat(t: &değişken MasaTerminal, komut: Dizi<metin>, is: tam64) {
@@ -603,6 +628,9 @@ işlev term_baslat(t: &değişken MasaTerminal, komut: Dizi<metin>, is: tam64) {
     değişken yol: metin=dizi_al(komut,1);
     değişken boy: tam32=metin_uzunluk(yol);
     değişken betik: mantıksal=boy>=3 ve metin_esit(metin_kes(yol,boy-3,3),".ks");
+    eğer t.pid!=0 { term_satir(t,"Bu terminalde bir iş çalışıyor"); ver; }
+    değişken arka: mantıksal=betik ve n>2 ve metin_esit(dizi_al(komut,n-1),"&");
+    eğer arka { n=n-1; }
     eğer betik ve n>30 { term_satir(t,"Çok argüman"); ver; }
     eğer sis_boru(is)!=0 { term_satir(t,"Boru açılamadı. Bir program kapatın."); ver; }
     değişken rd: tam64=sis_alan(is,0); değişken wr: tam64=sis_alan(is,1);
@@ -629,7 +657,8 @@ işlev term_baslat(t: &değişken MasaTerminal, komut: Dizi<metin>, is: tam64) {
         } değilse { term_satir(t,"Program acilamadi"); }
         ver;
     }
-    t.betik=betik;
+    t.betik=betik; t.arka_betik=arka;
+    eğer arka { term_satir(t,metin_birlestir("İş ",tam_metin(pid))); }
     t.pid=pid; t.cikti=rd; t.girdi=gonder;
     sis_terminal_boyutu_bildir(pid,t.gorunur_sutun olarak tam64,t.gorunur_satir olarak tam64);
 }
@@ -909,7 +938,7 @@ işlev term_is_bak(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
         değilse eğer t.betik ve sis_alan(is,0)==0 { term_satir(t,metin_birlestir("Çıkış ",tam_metin(sis_alan(is,1)))); }
         değilse eğer sis_alan(is,0)!=0 { t.coktu=doğru; }
         değilse eğer t.indiriyor ve sis_alan(is,1)==0 { t.indirme_bitti=doğru; }
-        t.indiriyor=yanlış; t.kesildi=yanlış;
+        t.indiriyor=yanlış; t.kesildi=yanlış; t.arka_betik=yanlış;
         t.pid=0; t.cikti=-1; t.girdi=-1; t.kuyruk_boy=0; t.kuyruk_bas=0;
         ver doğru;
     }
@@ -8752,7 +8781,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             sec_no=no; sec_adet=adet; t.sec_bas=hucre_no; t.sec_son=hucre_no;
                             eğer tik_adet>1 {
                                 değişken gen: tam32=t.konsol.sutunlar;
-                                eğer t.pid==0 ve t.geri==0 ve sy+term_ilk_satir(adet,t.konsol.y)==t.konsol.y {
+                                eğer (t.pid==0 veya t.arka_betik) ve t.geri==0 ve sy+term_ilk_satir(adet,t.konsol.y)==t.konsol.y {
                                     değişken bas: tam32=masa_ust(0,dizi_boyut(t.duzen.kodlar)-gen+2);
                                     satir_sec_tik(&değişken t.duzen,bas+sx-2,tik_adet);
                                     sec_no=-1;
@@ -9017,7 +9046,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                             değil masa_cubuk(&m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                     }
                 }
-            } değilse eğer t.pid!=0 {
+            } değilse eğer t.pid!=0 ve değil t.arka_betik {
                 eğer (mod==3 veya (denetimler ve mod==2 ve t.sec_bas!=t.sec_son)) ve kod==46 {
                     pano=term_pano(&t,&m,pano,pano_taban); kopyalandi=t.sec_bas!=t.sec_son;
                 }

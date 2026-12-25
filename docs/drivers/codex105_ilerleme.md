@@ -32,3 +32,11 @@
 ## E — Kurulum
 
 - Temiz kurulumun ilk denemesinde ARM64 veri bölümündeki eksik masaüstü ELF'i, ikincisinde yalıtılmış Python yolundaki eksik disk/ağ modülleri bulundu. 21.50–21.56, üçüncü `make -j1 kurulum_komutlari` temiz yerel klonda geçti (354 sn). Linux tohumdan 42, 21 ve LSP, ARM64 GPT ve 1280×800 ELF masaüstü, x86_64 USB ve sanal PXE, README'de 78 ve komutlar kılavuzunda 178 komut, iki masaüstü ve S5. Kurulu sistem paketleri yeniden kullanılmaktadır. Fiziksel diske kurulum yapılmadı.
+- 22.05, `calistir_surum105` 11 maddede gerçek make tariflerini buldu. Bölüm seçiminde yine `test_tumu` çıktı. Genel takım çalıştırılmadı.
+
+## F — Kapılar ve karşı örnekler
+
+- 21.58–22.00, `calistir_arm_sabotaj105` geçti. IS kapsamı kaldırılan TLB ikilisi yüklenmeden yakalandı. Diğer bozulmalar sekiz işte tek CPU, 25'inci soket, ilk argümanda eksik yol, koşul sonucunda yanlış sıfır ve tur başına 1.024 baytlık eğim verdi.
+- 22.01, `sftp105.py build/codegen --yerel` ısınma + 20 SFTP aktarımı geçti. Paramiko istemcisi ve Dalga 37 sunucusu konakta, TCP bağlantılarının kabulü ve bayt taşıması ARM64 konuğunda. 4.355 baytlık her dosya tam karşılaştırıldı, çekirdek canlı yığını 2.274.720 bayt, eğim 0. İlk deneme, dosya bittikten sonra karşı ucun kapatma bildirimini hata saydığı için durmuştu.
+- 22.01–22.07, `calistir_arm_sabotaj104` geçti. Dört kesinti, dört ayar, iki ağ ve iki giriş karşı örneği. `calistir_arm_sabotaj103` ilk dört bozmayı yakaladıktan sonra taşınan sayfa büyütme satırını bulamadı. `olcum104_iki_mimari` yedinci örnekten sonra ilk pencere başlığını görür görmez yollanan Esc'yi kaçırdı. Süre ölçümü kapandıktan sonra EL0 olay çağrısı bekleniyor.
+- 22.05–22.06, ilk `make -j1 -k calistir_surum105 calistir_kapi_kayit calistir_kapi_butcesi calistir_chatgpt_kopru lint` geçti. 874 kapı, 203 bellek satırı, köprüde 322 test.

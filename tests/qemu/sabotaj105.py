@@ -20,8 +20,8 @@ def sonuc(w, img, d, betik=False, boz=False):
     if boz:
         s = kaynak.read_text(encoding='utf-8')
         kaynak = w/kaynak.name
-        kaynak.write_text(degistir(s, '        ver kod;\n    } }\n}\n\nişlev term_baslat',
-                                   '        ver 0;\n    } }\n}\n\nişlev term_baslat'), encoding='utf-8')
+        kaynak.write_text(degistir(s, '    ver kod;\n}\n\nişlev term_baslat',
+                                   '    ver 0;\n}\n\nişlev term_baslat'), encoding='utf-8')
     derle(d, kaynak, elf, arm=True)
     veri = {'bin': {elf.name: elf.read_bytes(), 'a.ks': b'echo cikti\nkosul 2 = 3\n'}}
     with kabuk_ac(w/'vm', img, dosyalar=veri, ek=('-no-reboot',)) as (c, _, _):

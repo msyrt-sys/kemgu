@@ -14,7 +14,7 @@ from oturum104 import Tablet
 
 def dosyalar(elf):
     # 900 satırdan sonra açık giriş borusunu bekle. Hızlı konuk da izleyiciden önce bitmesin.
-    kaynak = {'a.ks': b'ayarla A=$1\neger kosul $A = iki\necho dogru $A\ndegilse\necho yanlis\nson\nkosul 2 = 3\n',
+    kaynak = {'a.ks': b'islev yazdir {\nyerel B=$1\necho dogru $B\ndon 0\n}\nayarla A=$1\neger kosul $A = iki\nyazdir $A\ndegilse\necho yanlis\nson\nkosul 2 = 3\n',
               'boz.ks': b'yaz /ev/boz.txt hayir\neger kosul 1 = 1\n'}
     for i, ad in enumerate(('bir', 'yuk', 'iki'), 1):
         kaynak[ad+'.ks'] = (f'yaz /ev/bas{i}.txt evet\n'.encode() + b'echo satir\n'*900
@@ -41,8 +41,11 @@ def senaryo(c, dokun):
     satir('hazir2', 88, 100)
     c.vurus('tab', 'alt')
     hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
-    c.input('calistir /ev/bin/iki.ks')
+    c.input('cd /ev/bin')
+    c.input('calistir iki.ks &')
     satir('hazir3')
+    c.input('echo serbest')
+    satir('serbest')
     c.vurus('f1', 'alt')
     for _ in range(6):
         c.vurus('down')

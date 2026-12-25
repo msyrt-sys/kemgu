@@ -1,5 +1,5 @@
 kullan test::ornekler::kem_os_betik::{
-    KbOrtamGirdisi, kb_ad_harfi, kb_ad_devami, kb_ortam_oku, kb_ortam_yaz,
+    KbOrtamGirdisi, kb_ad_harfi, kb_ad_devami, kb_ortam_oku, kb_ortam_yaz, kb_ortam_kopya,
     kb_ortam_kaydet, kb_dizi_atama_yeri, kb_dizi_ata, kb_genislet_arg, KB_BETIK_EGER,
     KB_BETIK_DEGILSE, KB_BETIK_IKEN, KB_BETIK_SON, KB_BETIK_ISLEV, KB_BETIK_ISLEV_SON,
     KB_BETIK_ICIN, KB_BETIK_ADIM_SINIRI, KbBetikAdimi, kb_betik_sozcukler, kb_betik_konum,
@@ -1902,11 +1902,6 @@ işlev kb_disa_yaz(ortam: Dizi<KbOrtamGirdisi>,disari: Dizi<metin>,arg: metin) -
     için eski: disari { eğer bm_esit(eski,ad) { ver tamam(doğru); } }
     dizi_ekle(disari,ad);
     ver tamam(doğru);
-}
-işlev kb_ortam_kopya(xs: Dizi<KbOrtamGirdisi>) -> Dizi<KbOrtamGirdisi> {
-    değişken k: Dizi<KbOrtamGirdisi> = dizi_olustur(dizi_boyut(xs));
-    için g: xs { dizi_ekle(k,g); }
-    ver k;
 }
 işlev kb_takma_ac(tanim: metin,arg: metin) -> sonuç<metin,metin> {
     değişken n: tam32=metin_uzunluk(tanim); değişken i: tam32=0;
