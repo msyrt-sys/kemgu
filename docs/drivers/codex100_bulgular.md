@@ -22,3 +22,32 @@ OVMF, 1366×768 için BILGI 5–8 alanlarında 1366, 768, 5464 ve 1 döndürdü.
 Bu makinedeki QEMU std VGA, 1366 isterken 1360 genişlik ve 5440 bayt adımla tarıyor. QMP ekran dökümü bu adımda aynı video belleğiyle eşleşti. Yerel 1366 kipinde dört özet GOP belleğini doğrular. Görünen tam 1366 alan için ek EFI deneyinde OVMF'nin gerçek 1920×1080 tamponunda ilk 1366×768 alanı kullandık. Satırın 554 piksellik kalanı dolgu. Bu deneyde hem QMP ekran dökümü hem GOP belleği modelle eşleşti. Fiziksel ekran sınanmadı.
 
 `python3 -B tools/kapi/ekran100.py --uret` bağımsız PSF çiziminden üç kipin ilk karelerini hesaplar. `--gunluk DOSYA` tek açılışın çevrimdışı seri kaydını aynı hesapla karşılaştırır. Saat, ağ, pil ve bellek göstergeleri çubuk örneğinin dışında kalır. Çizim bölgeleri ve RGB sırası `tests/qemu/masa_ozet.py` içindedir.
+
+## Uygulama kabulü
+
+Yeni kapı `make -j1 calistir_x86_masa100 D100_GORSEL=build/d100/resimler`. Her iş ayrı FAT imajıyla başlar. QMP'den gelen ham renkler ve PSF glifleri karşılaştırılır. Aşağıdaki bağlantılar 1280×800 karelere gider.
+
+| İş | Gözlem ve sınır |
+|---|---|
+| [Terminal](codex100_terminal.png) | 32 hücreye sığmayan Türkçe metin Super+Sol ile tek satır oldu. Seçim varken Ctrl+C kopyalar. Seçim yokken çalışan çocuğa desteklenen 15 numaralı sonlandırma sinyali gider. 1002 satırlık çıktıdan 994'e ve tekrar sona dönülür. Genişletme görünür satırları birleştirir. Geçmiş halkası eski adımıyla kalır. |
+| [Dosyalar](codex100_dosyalar.png) | F4 ile klasör, F5 ile kopya, F6 ile taşıma ve ad değiştirme, Delete ve E ile çöp. `Hedef zaten var` uyarısından sonra eski dosya korunur. Konak FAT okuyucusu her iki 1792 baytlık kopyayı ve ara adların yokluğunu kontrol eder. Dolu disk senaryosu mevcut `calistir_x86_ek89` içinde. |
+| [Düzenle](codex100_duzenle.png) | Ctrl+H iki değişim, Ctrl+Z, Ctrl+Y ve Alt+F4 uyarısında H. Ctrl+S sonrası konakta `xyeni yeni ğüşıöçİ` UTF-8 baytları birebir karşılaştırılır. |
+| [Görüntüleyici](codex100_resim.png) | PNG ve JPEG için 256×120 pikselin tümü sığdırılmış ve 2× görünümde karşılaştırılır. 0 ile sığdır, oklarla geçiş, bozuk PNG'den iki adım geri. JPEG örneği dört farklı gri düzey kullanır. |
+| [Ayarlar](codex100_ayarlar.png) | Dalga 43'ün iki açılışlı tema, ölçek, duvar, klavye, saat ve IPv4 turu kullanılır. `calistir_x86_ayar100` ayrıca bozuk ekran kaydı, efekt, parlaklık, boşta kalma ve tekrar ayarlarını yeniden açar. %75 parlaklıkta RGB kanalları ve gölge ölçülür. Boşta süre için ayar ve kayıt sınanır, 60 saniyelik gerçek bekleme ölçülmez. |
+| [Görev yöneticisi](codex100_izleyici.png) | Bağımsız seri kabukta `bilgi`, `ps` ve `ag istatistik` çıktıları pencereyle karşılaştırılır. Çocuk PID'si onaylanıp sonlandırıldıktan sonra liste ve boş çerçeve sayısı yeniden okunur. |
+
+### Ayar kaydı
+
+x86 grafik sürecinin mevcut ayar yazma çağrısında tür 14 yalnız `/ayarlar/ekran` dosyasına iki bayt yazar. İlk bayt 25, 50, 75 veya 100 yüzdesidir. İkincisi beş saniye biriminde 1, 3, 12 veya 60'tır. Konuk yazmadan, uygulama okurken denetler. Eksik veya bozuk kayıtta %100 ve 300 saniye kullanılır. Kayıt başarısız olursa parlaklık geri alınır. Eski erişim kaydının biçimi korunur.
+
+### Pencere ve bellek
+
+`calistir_x86_pencere100` fareyle ve tuşlarla açma, taşıma, döşeme, odak ve kapatmayı ayrı ayrı yürütür. 64×48 alt sınırı ve iki kenar pikselden denetlenir. On pencere sonrası yüz defa aynı terminal yuvası açılıp kapatılır. İlk değerle her onuncu kapanış karşılaştırılır. Bu ölçüm çekirdek çerçevelerini kapsar. Süreç içi her tahsisin ömrünü tek başına kanıtlamaz.
+
+### Kabuk ve konak
+
+`calistir_x86_kabuk100` tek ve çift tırnakta on simgeyi hem yalın hem yönlendirmeli dener. İşleç arama ve sözcük ayırma aynı tarayıcıyı kullanır. `calistir_ekran100` ayrıca site paketleri kapalı iki Python alt sürecinde eksik modül adını ve çıkış kodunu sınar. Gerçek gereksinimler `make kabul87_paketler` ve `make -f Makefile -f tests/drivers/mk/90-stdlib.mk kahin90_paketler` ile tek başına denetlenebilir.
+
+## 1.0 sonrası
+
+Bu turda H5 ve H6 dışında bir özellik eklenmedi.
