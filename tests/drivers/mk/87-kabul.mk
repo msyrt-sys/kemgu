@@ -31,7 +31,10 @@ test_dayaniklilik kabul_2s: calistir_kabul_2s
 calistir_kabul_10dk: KABUL_DAKIKA = 10
 calistir_kabul_2s: KABUL_DAKIKA = 120
 kabul_24s: KABUL_DAKIKA = 1440
-calistir_kabul_10dk calistir_kabul_2s kabul_24s: $(X86_KAHIN_ON)
+.PHONY: kabul87_paketler
+kabul87_paketler:
+	@python3 -B -X utf8 tools/kapi/python_paketleri.py kabul87
+calistir_kabul_10dk calistir_kabul_2s kabul_24s: kabul87_paketler $(X86_KAHIN_ON)
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/uart tests/drivers/disk tests/drivers/ag tools/codex tools/g6 -- tools/kosucu/kabul87_kos.py --dakika $(KABUL_DAKIKA)
 endif
 
