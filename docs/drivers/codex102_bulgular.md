@@ -278,3 +278,9 @@ Satır sayısı ilk bildirimden sütun sıfırdaki kapanışa kadar, ikisi dahil
 | Disk | NVMe ve AHCI | var, virtio-blk | farklı kuyruk, ortak FAT | x86_masa100, arm_masa100 |
 | Kesme | APIC | var, GIC | mimari | bm_x86_es101, bm_arm_es101 |
 | Bellek | x86 MMU | var, TTBR0 | ayrı adres uzayı | bm_x86_istisna, arm_yigin |
+
+## B2 · EL0 deneyi
+
+`test/kullanici/masaustu.kem` oturum yolunda önce isteğe bağlı ilk açılışı (105), sonra ekran bilgisi sorgusunu (61) yapıyor. `masa_yurut` içinde 61 başarısızsa dönüş 3. ARM64'te `kap_istisna` bu hizmeti sunmuyor. En küçük örnek `kul_kap_svc(61,KG_USER_MAX-1024,0)`. `tests/qemu/masa102_el0.kem` dört ayrı EL0 kaydında önce PID'yi doğruluyor. Konak TTBR ve çıkış kodunu okuyor. İki ve dört CPU'da sonuç -1. Bu bir derleyici kusuru değil.
+
+Yalnız 61 eklemek yetmiyor. Özel alan 16 sayfa (64 KiB), altı kod ve koruma sayfası. x86 kullanıcı çalışma zamanı, ayrı uygulama bölgeleri, olay bekleme (66), dikdörtgen sunumu (103) ve masaüstü çağrıları ARM64'te bağlı değil. Programın beş x86 asm bloğu da var. Tam ELF çalıştırılmadı. Görevin ikinci yolu uygulanıyor, RAMFB işleyicileri korunuyor.
