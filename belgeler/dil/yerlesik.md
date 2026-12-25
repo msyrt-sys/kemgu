@@ -119,14 +119,17 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `vektor_buyuk(V, V) -> M` | ayrılmış | Şeritlerde büyüklüğü sınar. |
 | `vektor_doldur(T) -> V` | ayrılmış | Her şeride aynı değeri yazar. |
 | `vektor_eleman(V, tam32) -> T` | ayrılmış | Seçilen şeridi verir. |
+| `vektor_eleman_yerlestir(V, tam32, T) -> V` | ayrılmış | Seçilen şeridi değiştirilmiş kopyayı verir. |
 | `vektor_esit(V, V) -> M` | ayrılmış | Şeritlerde eşitliği sınar. |
 | `vektor_kucuk(V, V) -> M` | ayrılmış | Şeritlerde küçüklüğü sınar. |
 | `vektor_max(V) -> T` | ayrılmış | En büyük şeridi verir. |
 | `vektor_min(V) -> T` | ayrılmış | En küçük şeridi verir. |
+| `vektor_sakla(&değişken Dizi<T>, tam32, V) -> boş` | ayrılmış | Şeritleri verilen indisten başlayarak diziye yazar. |
 | `vektor_sec(M, V, V) -> V` | ayrılmış | Maskeye göre her şerit için iki seçenekten birini alır. |
 | `vektor_topla(V) -> T` | ayrılmış | Şeritleri toplar. |
 | `vektor_ve_azalt(M) -> mantıksal` | ayrılmış | Tüm şeritler doğruysa doğru verir. |
 | `vektor_veya_azalt(M) -> mantıksal` | ayrılmış | En az bir şerit doğruysa doğru verir. |
+| `vektor_yukle(Dizi<T>, tam32) -> V` | ayrılmış | Verilen indisten başlayan elemanları okur; şerit sayısı bağlamdan gelir. |
 | `yaz_bayt(tam32) -> boş` | normal | Bir bayt yazar. |
 | `yaz_karakter(karakter) -> boş` | normal | Karakteri satır sonu eklemeden yazar. |
 | `yaz_onaltilik(dtam64) -> boş` | normal | On altı tabanında satır sonu eklemeden yazar. |

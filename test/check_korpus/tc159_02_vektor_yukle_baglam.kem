@@ -1,0 +1,14 @@
+// [D-1076] V011: şerit sayısını veren bağlam yok. Uydurma N ile üretim yerine tanı.
+işlev al<T>(v: vektör<T, 4>) -> T { ver vektor_topla(v); }
+işlev a1(d: Dizi<tam32>) { değişken v = vektor_yukle(d, 0); }                              // yazılı tip yok
+işlev a2(d: Dizi<tam32>) { vektor_yukle(d, 0); }                                           // sonuç kullanılmıyor
+işlev a3(d: Dizi<tam32>) -> tam32 { ver vektor_topla(vektor_yukle(d, 0)); }                // yerleşik argümanı
+işlev a4(d: Dizi<tam32>) { değişken v: vektör<tam32, 4> = vektor_yukle(d, 0) + vektor_yukle(d, 4); }   // işleç terimi (iki tanı)
+işlev a5(d: Dizi<tam32>) { değişken v: Dizi<tam32> = vektor_yukle(d, 0); }                 // bağlam vektör değil
+işlev a6(d: Dizi<tam32>) { değişken x = al(vektor_yukle(d, 0)); }                          // T yalnız bu argümandan çıkar
+işlev a7(d: Dizi<tam32>) { vektor_sakla(d, 0, vektor_yukle(d, 1)); }
+yapı K<T> { v: vektör<T, 2>; n: T; }
+işlev a8(d: Dizi<tam32>) { değişken k = K { v: vektor_yukle(d, 0), n: 1 }; }               // yapının T'si yazılmamış
+işlev a9<T>(d: Dizi<T>) { değişken k = K { v: vektor_yukle(d, 0), n: 1 }; }                // işlevin T'si yapınınki değildir
+işlev c1<T>(d: Dizi<T>) { değişken k: K<tam32> = K { v: vektor_yukle(d, 0), n: 1 }; }      // T001
+işlev main() -> tam32 { ver 0; }

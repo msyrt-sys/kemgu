@@ -1,0 +1,6 @@
+// [D-1076] Boş dizi: hiçbir başlangıç geçerli değil. Sonucu kullanılmayan yükleme de durur.
+işlev main() -> tam32 {
+    değişken d: Dizi<kesirli32> = [];
+    değişken v: vektör<kesirli32, 2> = vektor_yukle(d, 0);
+    ver 7;
+}

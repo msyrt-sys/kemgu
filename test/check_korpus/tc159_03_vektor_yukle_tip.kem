@@ -1,0 +1,23 @@
+// [D-1076] Dizi elemanı ile şerit tipi aynı olmalı; dizi, indis ve vektör argümanları kendi türünde olmalı.
+yapı P { x: tam32; }
+işlev b1(d: Dizi<tam32>) { değişken v: vektör<tam64, 4> = vektor_yukle(d, 0); }            // T001
+işlev b2(d: Dizi<tam32>) { değişken v: vektör<dtam32, 4> = vektor_yukle(d, 0); }           // T001: işaret
+işlev b3(d: Dizi<tam32>) -> vektör<kesirli32, 4> { ver vektor_yukle(d, 0); }               // T001
+işlev b4<T, U>(d: Dizi<U>) -> vektör<T, 4> { ver vektor_yukle(d, 0); }                     // T001: iki ayrı parametre
+işlev b5(d: Dizi<tam32>, v: vektör<tam8, 4>) { vektor_sakla(d, 0, v); }                    // T001
+işlev b6<T, U>(d: Dizi<U>, v: vektör<T, 4>) { vektor_sakla(d, 0, v); }                     // T001
+işlev b7(d: Dizi<tam32>) { değişken v: vektör<tam32, 3> = vektor_yukle(d, 0); }            // V002 (yalnız)
+işlev b8(d: Dizi<metin>) { değişken v: vektör<tam32, 4> = vektor_yukle(d, 0); }            // V001
+işlev b9(d: Dizi<P>, v: vektör<tam32, 4>) { vektor_sakla(d, 0, v); }                       // V001
+işlev c1(d: tam32) { değişken v: vektör<tam32, 4> = vektor_yukle(d, 0); }                  // V020
+işlev c2(d: vektör<tam32, 8>) { değişken v: vektör<tam32, 4> = vektor_yukle(d, 0); }       // V020
+işlev c3(d: Dizi<tam32>) { değişken v: vektör<tam32, 4> = vektor_yukle(d, 1.5); }          // V020
+işlev c4(d: Dizi<tam32>, i: tam64) { değişken v: vektör<tam32, 4> = vektor_yukle(d, i); }  // T001
+işlev c5(d: Dizi<tam32>) { değişken v: vektör<tam32, 4> = vektor_yukle(d); }               // V020
+işlev c6(d: Dizi<tam32>) { vektor_sakla(d, 0, 5); }                                        // V020
+işlev c7(d: Dizi<tam32>, v: vektör<tam32, 4>) { vektor_sakla(d, v); }                      // V020
+işlev c8(d: &Dizi<tam32>, v: vektör<tam32, 4>) { vektor_sakla(d, 0, v); }                  // T022: salt okunur
+işlev c9() { değişken v: vektör<tam32, 4> = vektor_yukle(yok_dizi, 0); }                   // T002 (yalnız)
+işlev d1(d: Dizi<tam32>) { değişken v: vektör<tam32, 4> = vektor_yukle(d, 4294967296); }   // T043
+işlev d2(d: Dizi<tam32>, v: vektör<tam32, 4>) { değişken x: tam32 = vektor_sakla(d, 0, v); }  // T001: değeri yok
+işlev main() -> tam32 { ver 0; }

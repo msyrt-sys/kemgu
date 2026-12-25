@@ -1,0 +1,2 @@
+// RET V020 2 57 80331949
+işlev f(d: Dizi<tam32>, v: tam32) { vektor_sakla(d, 0, v); }

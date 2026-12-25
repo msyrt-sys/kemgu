@@ -15,6 +15,7 @@ panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 | Dinamik dizide geçersiz indis | `dizi sınır ihlali (i=1, boyut=1)` örneğindeki gibi indis ve boyut |
 | Yığın dizisinin denetimli erişimi | `dizi sinir ihlali (stack)`. Açıklamasız [4] örneğinde C bu biçimi, KEMGU dinamik dizi iletisini verdi. |
 | Vektörün dışında şerit | `vektor lane indeksi gecersiz` |
+| Diziye sığmayan `vektor_yukle` / `vektor_sakla` | `vektor dizi siniri asildi` |
 | Dizi büyümesi | `dizi kapasitesi tasti (buyume int32 sinirini asti)` veya `dizi buyutulemedi (tahsis basarisiz)` |
 | Bellek bitti (metin, dizi, yapı, kapanış, kanal, kilit) | `bellek bitti` |
 | Metin 2^31 bayta vardı | `metin cok uzun (2^31 bayt siniri)` |
