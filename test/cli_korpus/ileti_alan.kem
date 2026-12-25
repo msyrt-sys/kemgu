@@ -1,0 +1,6 @@
+kullan ileti_mod::{Ortam, ortam};
+işlev main() -> tam32 {
+    değişken o = Ortam { adlar: [], n: 2 };
+    değişken d = ortam().adlar;
+    eşleş o { Ortam { adlar, n } => { ver n; } }
+}

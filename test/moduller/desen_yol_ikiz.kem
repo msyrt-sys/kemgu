@@ -1,0 +1,3 @@
+// [D-????] `desen_yol_mod` ile aynı adlı çeşit: varyant sırası farklı, yol hangisinin istendiğini söyler.
+genel çeşit Sekil { Dik(tam64, tam64), Kare(tam64), Nokta }
+genel işlev kare(n: tam64) -> Sekil { ver Sekil::Kare(n); }

@@ -122,9 +122,14 @@ eşleş_kolu      = desen "=>" ( blok | ifade ";" ) ;
 desen           = literal
                 | tanımlayıcı
                 | tanımlayıcı "(" [ desen_listesi ] ")"
+                | desen_yolu [ "(" [ desen_listesi ] ")" ]
+                | tanımlayıcı "{" [ tanımlayıcı { "," tanımlayıcı } ] "}"
                 | "_" ;
 
 desen_listesi   = desen { "," desen } ;
+
+(* [modül::]Çeşit::Varyant: son parça varyant, ondan önceki çeşit, kalanı modül yolu *)
+desen_yolu      = tanımlayıcı "::" tanımlayıcı { "::" tanımlayıcı } ;
 
 güvensiz_bloğu  = "güvensiz" [ "[" güvensiz_açıklama "]" ] blok ;
 
