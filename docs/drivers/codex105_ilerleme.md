@@ -13,3 +13,5 @@
 ## B — Soketler
 
 - 21.29–21.31, `calistir_ag104` ve `calistir_ag105` iki mimaride geçti. Dört dinleyici ve 16 eşzamanlı akışa beş SYN daha gönderildi. Dört çocuk beklerken 24 dolu kayıt, süreçler çıkınca sıfır kayıt okundu. Yarıda kapanan akış dışında 15 yanıt ve üç yeniden bağlama doğrulandı. ARM64'te 100 sonlandırma turu yapıldı. Seçici yine `test_tumu` seçti, çalıştırılmadı.
+- 21.32–21.34, ikinci pencereyi kapatmadan EL0 olay beklemesini, izleyiciye girmeden her betiğin farklı son çıktı işaretini bekleyen denetimlerle `calistir_betik105`, `calistir_ayar104`, `calistir_arm_masa102` geçti. Öncesinde ARM ikinci girişte Esc ve aynı metni kullanan iki betikte süreç sayısı zaman aşımı görülmüştü.
+- 21.33, işleyicileri kaldırdıktan sonra `calistir_kem_os_arm` geçti. Üretim dosyası 6.754 → 5.046 satır. İlk açılış ayarları artık pencere durumu oluşturmuyor.

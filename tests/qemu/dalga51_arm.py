@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import ramfb_eski
 import re
 import shutil
 import subprocess
@@ -159,7 +160,7 @@ def takim(kok, efi_128=False):
     efi = efi_stub_derle(kok)
     ad = "codegen"
     w = kok / ad
-    imaj = derle(w, Path("build") / ad, Path("build/kem_os_comb.kem"))
+    imaj = derle(w, Path("build") / ad, ramfb_eski.yaz(w))
     print("ARM derleyici", ad, flush=True)
     dene(w / "wfi", imaj, 8, True)
     elf = efi_elf(w)

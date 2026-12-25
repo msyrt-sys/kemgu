@@ -13,7 +13,7 @@ from dalga43_masaustu import ayar_dosyasi, tikla, KOMUT
 from masa100 import (ACILIS, CEKIRDEK, Fat, ODAK, acilis_konsolu, boot, cekirdek_derle,
                      derle, hucre, imaj, kapat, kurulu_imaj, menu, veri_yukle)
 from masa103 import Masa
-from oturum104 import disk_kur, yonetici_giris
+from oturum104 import Tablet, disk_kur, yonetici_giris
 
 AYAR = {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\n'}
 ACIK = dict(on=0x101820, arka=0xf2f5f8)
@@ -69,9 +69,10 @@ def arm(w, derleyici, cekirdek):
     for ikinci in (False, True):
         with kabuk_ac(w/('ikinci' if ikinci else 'ilk'), cekirdek, True,
                       disk=disk, ek=(*EK, '-no-reboot')) as (s, q, _):
-            c = Masa(w, s, q, cekirdek)
+            c = Tablet(w, s, q, cekirdek)
             yonetici_giris(s)
             oturum(c, ikinci)
+            c.hazir()
             c.vurus('esc')
             s.bekle(ISTEM)
             s.komut('sonuc', b'0\n')

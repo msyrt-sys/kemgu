@@ -335,7 +335,11 @@ Kurulu diskte ARM64 için derlenmiş `/ev/bin/masaustu.elf` varsa ve RAMFB
 bağlıysa `giris` başarılı olduğunda masaüstü açılır. Esc ile seri kabuğa
 dönebilirsin. RAMFB olmadan giriş doğrudan seri kabuğa döner. İki mimaride
 de program arama yoluna kurulan masaüstünü `baslat masaustu oturum` ile
-açabilirsin. ARM64 için virtio klavye ve tablet gerekir.
+açabilirsin. ARM64 için virtio klavye ve tablet gerekir. ELF kurulmamışsa
+çekirdek kendi masaüstünü açmaz. Terminalde örneğin
+`calistir /ev/bin/deneme.ks iki` yazabilirsin. Betik ayrı bir süreçte
+çalışır. Diğer terminale Alt+Tab ile geçebilir, çalışan betiği Ctrl+C
+ile ya da Görev yöneticisinden durdurabilirsin.
 
 Yönetici oturumunda saat dilimi ve pencere yerleri etkin FAT32 veri
 bölümünün `/ayarlar` dizinine kaydedilir. Tema ve klavye düzeni

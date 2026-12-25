@@ -116,7 +116,7 @@ def ekran(w, img, elf):
         print('ARM ekran ve tekrar ayarları OK', tur+1)
 
 
-def kos(w, derleyici, ad, img):
+def kos(w, derleyici, ad, img, *, sure=0):
     elf = w/'masaustu.elf'
     derle(derleyici, Path('test/kullanici/masaustu.kem'), elf, arm=True)
     if ad == 'ekran':
@@ -143,7 +143,14 @@ def kos(w, derleyici, ad, img):
         if ad == 'pencere':
             # Dalga 103 ile aynı ilk dokunma turu. Sonra dalga 100'ün
             # fare ve yüz aç-kapat ölçümünü hiç değiştirmeden yürüt.
+            from time import monotonic, sleep
+            son = monotonic()+sure
             isindir(c, 0)
+            bos = c.bos()
+            while monotonic() < son:
+                isindir(c, 10)
+                assert c.bos() == bos
+                sleep(min(10, max(0, son-monotonic())))
             pencere(c, tikla=Tablet.tikla, surukle=Tablet.surukle)
         elif ad == 'dosya':
             dosyalar(c)

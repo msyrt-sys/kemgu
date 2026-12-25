@@ -3,3 +3,5 @@ tests/qemu/betik105.py	calistir_betik105
 test/ornekler/kem_os_betik.kem	calistir_betik105 calistir_kabuk102 calistir_kem_os_arm
 docs/drivers/codex105_*	calistir_belge_kapisi
 tests/qemu/ag105.*	calistir_ag105
+tests/qemu/ramfb_eski.*	calistir_arm_masa_eslik
+tests/qemu/ramfb102.py	calistir_arm_masa102

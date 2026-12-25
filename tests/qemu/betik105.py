@@ -18,7 +18,7 @@ def dosyalar(elf):
               'boz.ks': b'yaz /ev/boz.txt hayir\neger kosul 1 = 1\n'}
     for i, ad in enumerate(('bir', 'yuk', 'iki'), 1):
         kaynak[ad+'.ks'] = (f'yaz /ev/bas{i}.txt evet\n'.encode() + b'echo satir\n'*900
-                            + f'cat\nyaz /ev/son{i}.txt hayir\n'.encode())
+                            + f'echo hazir{i}\ncat\nyaz /ev/son{i}.txt hayir\n'.encode())
     return {'bin': kaynak, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}, '': {elf.name: elf.read_bytes()}}
 
 
@@ -33,16 +33,16 @@ def senaryo(c, dokun):
     satir('Çıkış 2')
     print('Argüman, koşul, kod ve bozuk plan OK')
     c.input('calistir /ev/bin/bir.ks')
-    satir('satir')
+    satir('hazir1')
     c.vurus('c', 'ctrl')
     satir('^C')
     menu(c, 'Terminal 2', 0)
     c.input('calistir /ev/bin/yuk.ks')
-    satir('satir', 88, 100)
+    satir('hazir2', 88, 100)
     c.vurus('tab', 'alt')
     hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
     c.input('calistir /ev/bin/iki.ks')
-    satir('satir')
+    satir('hazir3')
     c.vurus('f1', 'alt')
     for _ in range(6):
         c.vurus('down')

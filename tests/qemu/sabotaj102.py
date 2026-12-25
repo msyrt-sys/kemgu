@@ -1,5 +1,6 @@
 """Yalnız geçici birleşik ARM kaynakları. Her satır ayrı bir konukta sınanır."""
 from pathlib import Path
+import ramfb_eski
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -8,7 +9,7 @@ import dalga43_arm
 from ag_arm_derle import derle
 from bekle import BeklemeAsimi, bekle
 import kabuk102
-import masa102
+import ramfb102 as masa102
 
 # Aynı imajdaki değişiklikler farklı konuklarda yürütülen bağımsız yolları hedefler.
 # Derleme hatası, ölen konuk ya da beklenmeyen bir hücrede takılma başarı sayılmaz.
@@ -95,7 +96,7 @@ def kos():
     with TemporaryDirectory(dir='build', prefix='s102-') as td:
         w = Path(td).resolve()
         programlar = kabuk102.arm_elfleri(w, 'build/codegen')
-        imaj = Path('build/kem_os.img').resolve()
+        imaj = ramfb_eski.imaj().resolve()
         kabuk102.arm(w/'kabuk', imaj, 2, programlar)
         for ad in ('terminal', 'dosya', 'pencere'):
             (w/ad).mkdir()
@@ -103,7 +104,7 @@ def kos():
     for grup in DENEYLER:
         with TemporaryDirectory(dir='build', prefix='s102-') as td:
             w = Path(td).resolve()
-            t = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
+            t = ramfb_eski.metin()
             for _, eski, yeni, _ in grup:
                 assert t.count(eski) == 1 and eski != yeni, eski
                 t = t.replace(eski, yeni)

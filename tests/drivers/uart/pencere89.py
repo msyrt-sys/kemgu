@@ -2,6 +2,7 @@
 from functools import partial
 from hashlib import sha256
 from pathlib import Path
+import ramfb_eski
 from tempfile import TemporaryDirectory
 import struct
 import zlib
@@ -27,7 +28,7 @@ def dene(w, yol):
     sonuc = bytearray()
     dosyalar = {'': {'yazi.txt': b'not', 'resim.png': duvar_ornekleri()[0][1]},
                 'ayarlar': {'sistem.cfg': b'ekran=1024x768\n'}}
-    with kabuk_ac(w/'vm', Path('build/kem_os.img').resolve(), True,
+    with kabuk_ac(w/'vm', ramfb_eski.imaj().resolve(), True,
                   dosyalar=dosyalar, ek=EK) as (c, q, _):
         c.yaz(b'baslat masaustu oturum\n')
         hazir = arm_hazir(c)[0]

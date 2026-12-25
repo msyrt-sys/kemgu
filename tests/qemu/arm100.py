@@ -1,6 +1,7 @@
 """RAMFB'de altı uygulama, kirli belge, çöp ve ikinci resim biçimi."""
 from functools import partial
 from pathlib import Path
+import ramfb_eski
 from tempfile import TemporaryDirectory
 
 from arm_kabuk_parite import ISTEM
@@ -18,7 +19,7 @@ def kos(w):
     dosyalar = fikstur(*boy)
     veri, gri = jpeg()
     dosyalar['ek'] = {'ton.jpeg': veri, 'not.txt': b'eski'}
-    with kabuk_ac(w/'vm', Path('build/kem_os.img').resolve(), True,
+    with kabuk_ac(w/'vm', ramfb_eski.imaj().resolve(), True,
                   dosyalar=dosyalar, ek=EK) as (c, q, _):
         c.yaz(b'baslat masaustu oturum\n')
         assert arm_hazir(c)[0] == b'MASAUSTU HAZIR 1024x768'
@@ -108,7 +109,7 @@ def kos(w):
     assert fat.get('/EK/ton.jpeg') == veri
     assert fat.get('/AYARLAR/erisim') == b'20\n'
     print('RAMFB iki kayıt, uyarı, çöp, kurtarma ve JPEG OK')
-    with kabuk_ac(w/'ikinci', Path('build/kem_os.img').resolve(), True,
+    with kabuk_ac(w/'ikinci', ramfb_eski.imaj().resolve(), True,
                   disk=disk, ek=EK) as (c, q, _):
         c.yaz(b'baslat masaustu oturum\n')
         assert arm_hazir(c)[0] == b'MASAUSTU HAZIR 1024x768'
