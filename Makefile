@@ -5752,7 +5752,7 @@ calistir_tahliye_uret: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 # bellek turla sınırlı (bayraksızda büyür), ASan altında her turda tahliye temiz.
 .PHONY: calistir_tahliye_dongu
 test_tumu: calistir_tahliye_dongu
-calistir_tahliye_dongu: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
+calistir_tahliye_dongu: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@CC_ASAN="$(CC_ASAN)" ASAN_FLAGS="$(ASAN_FLAGS)" ASAN_RUN="$(ASAN_RUN)" bash test/tahliye_dongu_harness.sh
 
 .PHONY: calistir_x86_usb_cok_uc

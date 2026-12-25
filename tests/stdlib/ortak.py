@@ -26,7 +26,7 @@ def derle(dizin, kaynak, tahliye=False, asan=False):
     kem.write_text(kaynak, encoding="utf-8")
     with ir.open("wb") as cikti:
         sp.run(
-            ["build/kemgu", "--llvm", *(["--tahliye"] if tahliye else []), kem],
+            ["build/kemgu", "--llvm", "--tahliye" if tahliye else "--tahliye-yok", kem],
             stdout=cikti,
             check=True,
             timeout=60,

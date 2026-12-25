@@ -229,6 +229,57 @@ static void test_tahliye(void) {
     kdl_bolge_serbest(dis);
 }
 
+/* === [D-1066] çok bloklu bölge: kullanım sayacı, tahliyenin blok tablosu ve ekleme, listeyi baştan yürüyen
+ * tanımla aynı yanıtı verir === */
+#define COK 40
+static uint64_t blok_doldur(KdlBolge *b, unsigned char **p, int n, uint64_t boy) {
+    uint64_t top = 0;
+    for (int i = 0; i < n; i++) {
+        uint64_t once = kdl_bolge_kullanim(b);
+        p[i] = (unsigned char *)kdl_bolge_ayir(b, boy);
+        uint64_t art = kdl_bolge_kullanim(b) - once;
+        if (!p[i] || art < boy || art > boy + 32) return 0;   /* artış = tahsis + hiza payı */
+        top += art;
+    }
+    return top;
+}
+static void test_cok_blok(void) {
+    printf("\n[T9] cok bloklu bolge\n");
+    KdlBolge *r = kdl_bolge_olustur(), *dis = kdl_bolge_olustur(), *r2 = kdl_bolge_olustur();
+    unsigned char *p[COK], *q[COK], *z[3];
+    uint64_t tp = blok_doldur(r, p, COK, 60000), tq = blok_doldur(dis, q, COK, 60000);
+    onayla("40 blok: kullanim her tahsiste dogru artar", tp && tp == kdl_bolge_kullanim(r));
+    KdlTahliye *t = kdl_tahliye_basla(r, r2);
+    int ayni = 1, ic = 0;
+    for (int i = 0; i < COK; i++) {
+        const unsigned char *s[] = { p[i], p[i] + 59999, p[i] + 60064, p[i] - 64, q[i], q[i] + 59999 };
+        for (int k = 0; k < 6; k++) {
+            if (kdl_tahliye_icerir(t, s[k]) != kdl_bolge_icerir(r, s[k])) ayni = 0;
+            ic += kdl_tahliye_icerir(t, s[k]);
+        }
+    }
+    onayla("tahliye tablosu listeyle ayni yanit", ayni && ic == 2 * COK);
+    onayla("tahliye tablosu NULL", !kdl_tahliye_icerir(t, NULL) && !kdl_tahliye_icerir(NULL, p[0]));
+    kdl_tahliye_bitir(t);
+
+    uint64_t tz = blok_doldur(r2, z, 3, 60000);
+    unsigned char *son = (unsigned char *)kdl_bolge_ayir(r2, 16);
+    tz = kdl_bolge_kullanim(r2);
+    kdl_bolge_ekle(r2, r);                                  /* dolu üste */
+    onayla("ekle: kullanim toplanir", kdl_bolge_kullanim(r2) == tz + tp);
+    onayla("ekle: blok sayisi toplanir", kdl_bolge_blok_sayisi(r2) == 3 + COK);
+    onayla("ekle: ustun etkin blogu degismez", (unsigned char *)kdl_bolge_ayir(r2, 16) == son + 16);
+    KdlBolge *bos = kdl_bolge_olustur();
+    kdl_bolge_ekle(bos, dis);                               /* boş üste */
+    onayla("ekle: bos uste kullanim", tq && kdl_bolge_kullanim(bos) == tq);
+    int hep = 1;
+    for (int i = 0; i < COK; i++) if (!kdl_bolge_icerir(r2, p[i]) || !kdl_bolge_icerir(bos, q[i])) hep = 0;
+    for (int i = 0; i < 3; i++) if (!kdl_bolge_icerir(r2, z[i])) hep = 0;
+    onayla("ekle: hicbir blok kaybolmaz", hep);
+    kdl_bolge_serbest(r2);
+    kdl_bolge_serbest(bos);
+}
+
 /* [D-1064] kdl_bolge_ekle son blogu saklar: hicbir blok kaybolmaz, ust'un etkin blogu degismez ve n ekleme n^2 blok
  * gezmez. */
 static void test_ekle(void) {
@@ -274,6 +325,7 @@ int main(void) {
     test_kenar();
     test_uzat();
     test_tahliye();   /* [D-828] */
+    test_cok_blok();
     test_ekle();
     printf("------------------------------------------------\n");
     printf("Toplam: %d | Basarili: %d | Basarisiz: %d\n", toplam, basarili, basarisiz);

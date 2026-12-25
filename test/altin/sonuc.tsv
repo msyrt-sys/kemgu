@@ -2788,6 +2788,7 @@ test/moduller/ana_secili_cakisma_hata.kem	964bfb57d55101a480c70a050cef5906ad0364
 test/moduller/ana_secili_sabit.kem	de788d82c59b86fb83b068c39e19cd161ed43be6c2bc437dac2a2410663779d5	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["sbt_mod"]}
 test/moduller/ana_son_parca.kem	a205e4987a392bac1a4f52684aa805bd12d9ffc92cf9c59cded3180fe5b02922	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["K$ad2$bir","ad2"]}
 test/moduller/ana_son_parca_hata.kem	be77339f186e9a9e920a0d039e9cbbeb21ac64566c32d986dbd1c257f601affb	ret	1	-	["T042:4:42"]	-
+test/moduller/ana_tahliye_birim.kem	4ad2b238c87f10f428abeee06af81c97f51fc7025e4b85fff980d3d8c8d85fac	çalışma	42	8dcaefb362590a4e5d48f135cab6959852ee7e25f3ddcaaf0cb6415e6ea25735	["b499b490500","a90","z499"]	{"tanı":["OK"],"önek":["kdl","tahliye_bir","tahliye_iki"]}
 test/moduller/ana_takma_ayri.kem	525c694a79b2164f29b6e4884590b53b458f60578e6e645ddb744c6a4d73d092	ret	1	-	["T040:1:1"]	-
 test/moduller/ana_takma_hata.kem	60d0aecdb26c8dfa49a6999aa01c92679904845585c9b05ef3e96f2ebe4da8df	ret	1	-	["T040:1:1","T024:3:1","T024:4:1","T024:6:1"]	-
 test/moduller/ana_tek_tip.kem	e0e95fd51f557d33e660adb01618d37fc6e110ae62de5a1847e9acaa09c625a6	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["tek_tip"]}
@@ -2889,6 +2890,8 @@ test/moduller/sayi.kem	343009e7f03a7909268ad87a529ebd7ce7abea3d5b427329af4132397
 test/moduller/sbt_mod.kem	b30000d248fadfaf3d1f394328f8143c51613a26f5d7dbd5660e2df458ffa924	modül	-	-	["OK"]	-
 test/moduller/sekil.kem	d3896745d427f9544db564ce49c486f15152d847682aadeadb507cf9ca18181c	modül	-	-	["OK"]	-
 test/moduller/sekil_kullan.kem	20b70f3efc8fe54787a087559f9e5caea0834b85d8c13871fbc43b1a7c9e21e9	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["sekil"]}
+test/moduller/tahliye_bir.kem	8465c57e1f4af7fa0dc76edfe52a3640726bbca0cc75eb27087a02ca596e68b3	modül	-	-	["OK"]	-
+test/moduller/tahliye_iki.kem	caf27ffc010e83324d6f403559636829a2679cf54282e223f24e47eeeebfd4a3	modül	-	-	["OK"]	-
 test/moduller/tek_tip.kem	651297272d054e3a1d21eb9c0e73dd4653eb74e99ae3210e360214fad218f251	modül	-	-	["OK"]	-
 test/moduller/uy_mod.kem	8dd77af50dbd5396980d63ee38b2cd4b08a82ee55b010c352bbdffbdded76f95	modül	-	-	["OK"]	-
 test/moduller/ye2/ara_jen.kem	4f0f0d4bea02fb1015916dea659d7cbef94fead9d0f8ec261da7db9501e785b9	modül	-	-	["OK"]	-

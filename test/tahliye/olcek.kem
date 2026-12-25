@@ -1,0 +1,56 @@
+// [D-1066] Tahliyenin ÖLÇEĞİ: iş ve bellek canlı durumla doğrusal kalmalı. Kip: arg 1. Beklenen çıktı betikte.
+//   c: çok çağrılan, içinde ömür boyu döngü olan yardımcı. Her çağrının döngü bölgesi `ver`de çağıranınkine eklenir.
+//   y: canlı durum büyür (tahliyede nesne başına bölge üyeliği sorulur).
+//   k: büyük canlı durum, kısa tur (her turda bölge kullanımı sorulur).
+//   s: tahsissiz ömür boyu döngü (bölge açılmaz; betik IR'a bakar).
+işlev adla(n: tam32) -> metin {
+    değişken i: tam32 = 0;
+    değişken son: metin = "";
+    iken doğru {
+        eğer i == 2 { ver son; }
+        son = tam_metin((n + i) olarak tam64);
+        i = i + 1;
+    }
+    ver son;
+}
+işlev bosluk(xs: Dizi<tam32>, b: tam32) -> tam32 {
+    değişken i: tam32 = b;
+    iken doğru {
+        eğer xs[i] != 32 { ver i; }
+        i = i + 1;
+    }
+    ver i;
+}
+işlev doldur(h: Dizi<metin>, n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < n { dizi_ekle(h, metin_birlestir("satir ", tam_metin(i olarak tam64))); i = i + 1; }
+    ver n;
+}
+işlev canli(n: tam32, ilk: tam32) -> tam64 {
+    değişken h: Dizi<metin> = [];
+    değişken i: tam32 = 0;
+    değişken t: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver t + (dizi_boyut(h) olarak tam64); }
+        eğer (i == 0) ve (ilk > 0) { doldur(h, ilk); }
+        değişken a: metin = tam_metin(i olarak tam64);
+        eğer ilk == 0 { dizi_ekle(h, a); }
+        t = t + (metin_uzunluk(a) olarak tam64);
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken kip: metin = arg_al(1);
+    eğer kip == "c" {
+        değişken h: Dizi<metin> = [];
+        değişken k: tam32 = 0;
+        iken k < 200000 { dizi_ekle(h, adla(k)); k = k + 1; }
+        yazdir(h[199999]);
+        ver 0;
+    }
+    eğer kip == "y" { yazdir(tam_metin(canli(3000000, 0))); ver 0; }
+    eğer kip == "k" { yazdir(tam_metin(canli(8000000, 1000000))); ver 0; }
+    yazdir(tam_metin(bosluk([32, 32, 65], 0) olarak tam64));
+    ver 0;
+}

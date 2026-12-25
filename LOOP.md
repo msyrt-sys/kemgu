@@ -6138,11 +6138,18 @@
   - D-1064 (H0, C98-006…011, 020): derleyicinin sona eklenen koşut dizileri (yerel, alan, varyant, metot, `uygula`, generic örnek, modül yolu)
     `Dzn` karma dizininden aranır, ilk/son sıra ve gölge kuralı aynı, IR birebir. n = 8000 yerelde `--llvm` 52,9 → 0,4 sn, bellek 961 → 44 MB.
     `kdl_bolge_ekle` son bloğu saklar. Kapı: `calistir_girdi98` içindeki ölçek ölçümü, 30 şekilde n → 4n CPU oranı en çok 9.
+  - D-1068 (H0/H1): yerel yapının tek alanını okumak (`x.a`) artık yalnız o alanı yükler. Bütün yapıyı yükleyip `extractvalue` almak 795 alanlı
+    `Ayr`da LLVM'in IPSCCP geçişini patlatıyordu: derleyiciyi derlemek 11,2 GB / 180 sn → 0,5 GB / 47 sn, makine kodu aynı boy. #557/#558'in Linux
+    CI'ı bu yüzden beş kez ~4. dakikada makineyle birlikte düştü (16 GB'ta iki 11 GB'lık clang yan yana). Tohum yenilendi. Denetim: `derleme_olcum`.
   - D-1065 (H5/H3, C101-001): çekirdeğin dil kanalında (`kdl_kanal_gonder/al`, `runtime/kem_heap.kem`) ikinci gönderen ya da ikinci alan
     varken program duruyordu: dolu/boş sınaması, hücre erişimi ve indis yayını ayrı adımlardı, araya kesmeyle giren görev aynı indisi okuyordu.
     Artık tek deneme (`kem_kanal_dene_yaz/oku`) bölünmezdir; `test/x86_heap_bagla.py` onu malloc/free gibi `smp_kanal_yaz/oku`ya bağlar (tek CPU'da
     kesme maskesi, çok CPU'da heap kilidi). Beklerken maske açıktır. Kapı: `calistir_bm_{arm,x86}_es101` 1/1, 1/2, 2/1, 2/2 (200.000 ileti, kayıp/çift/sıra 0);
     sabotaj (sarmalı atla) iki mimaride "12000 kesmede bitmedi". Dalga 101'den: kesmede FP/NEON/SSE saklama, biten görev yuvasının geri verilmesi, yığın sınırı denetimi.
+  - D-1066 (H4, D-1047'nin ölçek yarısı): tahliye açıkken iş ve bellek canlı durumla doğrusal. Döngü bölgesinin ilk bloğu 1 KB, sonrakiler 64 KB
+    (iki katına çıkan boylar te99'da kabuk derlemesinin tepe belleğini 111 → 123 MB yaptı: ara boylar ayırıcıda boşluk bırakıyor),
+    kullanım sayacı O(1), kaynak blok aranması sıralı tablodan, bölge ekleme liste yürümez; tahsissiz döngü bölge açmaz; yürüyücüler birime özeldir.
+    Artımlı sürücü `--tahliye-yok`u girdi karmasına katar. Kapılar: `tahliye_dongu`, `tahliye_uret`, `birim96`, `artimli`, `test/tahliye/olcek.kem`.
   - te97 (25.12) kırmızılarının kökü D-1063'tü: `dosya_metni` beş dosya işlevi daha çağırıyor, KEMGU-OS'un kullanıcı kütüphanesinde yoktular → konuktaki
     derleyici bağlanmıyordu (hedefli kapılar konakta yeşildi; bu bağı yalnız tam takım ölçüyor). x86 ve ARM64 karşılıkları yazıldı.
   - `kabuk_check` bellek tavanı 85 → 90 MB: girdi büyüdü (dalga 100/101 kabuk kodu); aynı girdide tohum 80,5, yeni derleyici 85,5 MB. Oran kuralı
@@ -6152,7 +6159,7 @@
 - 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün
   programda susuyordu (`oz_eksik`). Özellik ya da `uygula` içeren modül artık kaynaktan okunur, bayrak silindi. 3.250 geçersiz programda kaynak =
   arayüz. D-1049 (C96-002): artımlı araç nesne ile karma yazımı arasında kesilip kaynak geri alınırsa bayat nesneyi koşuyordu; kayıt nesnenin
-  karmasını da tutar. Kapı `calistir_birim96` (24 sn), geniş hâli `birim96_genis`. D-1047 = `h4/varsayilan` dalı (sahibinin onayını bekler).
+  karmasını da tutar. Kapı `calistir_birim96` (24 sn), geniş hâli `birim96_genis`. D-1047 = `h4/varsayilan` dalı (2026-12-25'te onaylandı).
   D-1050: Windows konağında `\` da dizin ayracıdır; `build\x\ana.kem` yandaki modülü bulamıyordu (T040, CI'da çıktı).
   D-1052: Windows'ta `dosya_yeniden_adlandir` var olan hedefin yerine geçmiyor, `dosya_sil` ile birlikte yolu ANSI sayıyordu;
   günlük daraltma (kitap, `depo`) orada çalışmıyordu (CI). te94 (5d204a1c): tek kırmızı `bm_x86_guc`, seri işareti yarım okuyan test; kapandı.

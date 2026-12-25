@@ -30,7 +30,7 @@ def yaz(dizin, dosya):
 
 def gozle(dizin, yol, kip, asan=False, der=DER):
     """Tek derleme. Tahliye ikilisi hem normal hem sıfır eşikte koşar."""
-    bayrak = ['--tahliye'] if kip == 'tahliye' else []
+    bayrak = ['--tahliye' if kip == 'tahliye' else '--tahliye-yok']
     try:
         r = komut([der, '--llvm', *bayrak, yol])
     except subprocess.TimeoutExpired:

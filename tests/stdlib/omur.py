@@ -12,7 +12,7 @@ def olc(td, tah):
     kem.write_text(kutuphane("metin") + "\n" + oku("tests/stdlib/omur.kem"), encoding="utf-8")
     with ir.open("wb") as cikti:
         sp.run(
-            ["build/kemgu", "--llvm", *(["--tahliye"] if tah else []), kem],
+            ["build/kemgu", "--llvm", "--tahliye" if tah else "--tahliye-yok", kem],
             check=True,
             timeout=30,
             stdout=cikti,

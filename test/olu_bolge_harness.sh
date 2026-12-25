@@ -21,8 +21,8 @@ for bek in "topla 0" "dongulu 0" "uzun 0" "dizili 1" "main 1"; do
 done
 clang -O0 -w "$W/f.ll" "$RT" -o "$W/f$EXE" || { echo "🔴 bağlanamadı"; exit 2; }
 # [D-1031] Skaler çağrı: çağrılan (geçişli) `%rho` okumuyorsa çağıran bölge açmaz; okuyorsa açar. İki kipte de.
-for kip in "" --tahliye; do
-    m=0; [ -n "$kip" ] && m=1   # metin yerleşikleri `%rho`dan yalnız tahliye kipinde ayırır
+for kip in --tahliye-yok --tahliye; do
+    m=0; [ "$kip" = --tahliye ] && m=1   # metin yerleşikleri `%rho`dan yalnız tahliye kipinde ayırır
     "$KEMGU" --llvm $kip test/olu_bolge/cagri_skaler.kem > "$W/c.ll" || { echo "🔴 cagri_skaler derlenemedi ($kip)"; exit 2; }
     tr -d '\r' < "$W/c.ll" | awk '/^define/{ad=$0; sub(/\(.*/, "", ad); sub(/.*@/, "", ad); n[ad]=0} /call ptr @kdl_bolge_olustur\(\)/{n[ad]++} END{for (a in n) print a, n[a]}' > "$W/sayimc"
     for bek in "kare 0" "zincir 0" "oku 0" "dongude 0" "ic.ikiz 0" "modulde 0" "uret 1" "uretici 1" "ic.kopya 1" "modul_uretici 1" "lit_c 1" "uzn_c $m" "main 1"; do
