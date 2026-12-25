@@ -515,6 +515,26 @@ işlev test_kod_noktalari() -> mantıksal {
     ver doğru;
 }
 
+// [D-1091] Aşırı uzun (C0 80, E0 80 80, F0 80 80 80), vekil (ED A0 80) ve U+10FFFF üstü (F4 90 80 80, F7 BF BF BF):
+// her bayt U+FFFD. Sınırların hemen içi geçerli kalır.
+işlev hepsi_gecersiz(b: Dizi<tam8>) -> mantıksal {
+    değişken d: Dizi<tam32> = kod_noktalari(metin_baytlardan(b, 0, dizi_boyut(b)));
+    eğer dizi_boyut(d) != dizi_boyut(b) { ver yanlış; }
+    için k: d { eğer k != 65533 { ver yanlış; } }
+    ver doğru;
+}
+işlev tek_nokta(k: tam32) -> mantıksal {
+    değişken d: Dizi<tam32> = kod_noktalari(kod_metin(k));
+    eğer dizi_boyut(d) != 1 { ver yanlış; }
+    ver d[0] == k;
+}
+işlev test_kod_noktalari_gecersiz() -> mantıksal {
+    ver hepsi_gecersiz([-64, -128]) ve hepsi_gecersiz([-32, -128, -128]) ve hepsi_gecersiz([-16, -128, -128, -128])
+        ve hepsi_gecersiz([-19, -96, -128]) ve hepsi_gecersiz([-12, -112, -128, -128]) ve hepsi_gecersiz([-9, -65, -65, -65])
+        ve tek_nokta(128) ve tek_nokta(2047) ve tek_nokta(2048) ve tek_nokta(55295) ve tek_nokta(57344)
+        ve tek_nokta(65535) ve tek_nokta(65536) ve tek_nokta(1114111);
+}
+
 işlev main() -> tam32 {
     değişken h: tam32 = 0;
     eğer değil test_son_indeks_var() { yazdir_metin("BASARISIZ (yanlış döndü): test_son_indeks_var"); h = h + 1; }
@@ -524,6 +544,7 @@ işlev main() -> tam32 {
     eğer değil test_kirp_sag() { yazdir_metin("BASARISIZ (yanlış döndü): test_kirp_sag"); h = h + 1; }
     eğer değil test_sozluk() { yazdir_metin("BASARISIZ (yanlış döndü): test_sozluk"); h = h + 1; }
     eğer değil test_kod_noktalari() { yazdir_metin("BASARISIZ (yanlış döndü): test_kod_noktalari"); h = h + 1; }
+    eğer değil test_kod_noktalari_gecersiz() { yazdir_metin("BASARISIZ (yanlış döndü): test_kod_noktalari_gecersiz"); h = h + 1; }
     eğer değil test_esit_evet() { yazdir_metin("BASARISIZ (yanlış döndü): test_esit_evet"); h = h + 1; }
     eğer test_esit_hayir() { yazdir_metin("BASARISIZ (doğru döndü): test_esit_hayir"); h = h + 1; }
     eğer değil test_farkli_evet() { yazdir_metin("BASARISIZ (yanlış döndü): test_farkli_evet"); h = h + 1; }

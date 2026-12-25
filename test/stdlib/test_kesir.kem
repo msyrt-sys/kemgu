@@ -201,5 +201,14 @@ işlev main() -> tam32 {
     eğer test_tam_kisim_negatif() != 0 - 3 { ver 30; }
     eğer test_tam_kisim_zehir() != 0 { ver 31; }
     eğer değil test_bilesik_toplam_bir() { ver 32; }
+    // [D-1092] Ara çarpım tam32'de sarıyordu.
+    değişken kucuk: Dizi<tam32> = kesir_olustur(1, 50000);
+    eğer değil kesir_esit_mi(kesir_topla(kucuk, kucuk), kesir_olustur(1, 25000)) { ver 33; }
+    eğer değil kesir_esit_mi(kesir_carp(kesir_olustur(50000, 3), kesir_olustur(3, 50000)), kesir_olustur(1, 1)) { ver 34; }
+    eğer değil kesir_esit_mi(kesir_bol(kucuk, kucuk), kesir_olustur(1, 1)) { ver 35; }
+    eğer değil kesir_esit_mi(kesir_cikar(kucuk, kucuk), kesir_olustur(0, 1)) { ver 36; }
+    eğer değil kesir_kucuk_mu(kesir_olustur(1, 2000000000), kesir_olustur(2, 3)) { ver 37; }
+    eğer kesir_gecerli_mi(kesir_carp(kucuk, kucuk)) { ver 38; }   // 1/2500000000 tam32'ye sığmaz
+    eğer kesir_gecerli_mi(kesir_olustur(0 - 2147483647 - 1, 0 - 1)) { ver 39; }
     ver 42;
 }

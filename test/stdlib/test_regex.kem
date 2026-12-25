@@ -251,6 +251,8 @@ işlev main() -> tam32 {
     h = h + rx_bozuk("a{,}", 1800000);
     h = h + rx_bozuk("a{4,2}", 1900000);
     h = h + rx_bozuk("a{99999}", 2000000);   // ust sinir: acik hata
+    h = h + rx_bozuk("a{4294967297}", 4000000);      // [D-1093] tam32'de sarıp `a{1}` oluyordu
+    h = h + rx_bozuk("a{1,4294967298}", 8000000);
 
 
     eğer h == 0 { yazdir_metin("regex: TUM TESTLER GECTI"); ver 0; }

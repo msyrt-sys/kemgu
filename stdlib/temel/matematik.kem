@@ -77,6 +77,7 @@ genel işlev kuvvet<T>(x: T, n: tam32) -> T {
 
 // Kök — tamsayı karekök (Newton-Raphson). n < 0 için 0 döner.
 genel işlev kok_tam(n: tam32) -> tam32 {
+    eğer n < 0 { ver 0; }   // [D-1089] eksi n'i olduğu gibi döndürüyordu
     eğer n < 2 { ver n; }
     değişken x: tam32 = n;
     değişken y: tam32 = x / 2 + x % 2;
@@ -240,6 +241,7 @@ genel işlev us_mod(taban: tam32, us: tam32, m: tam32) -> tam32 {
 // Kombinasyon — C(n, k) binom katsayısı. Çarpımsal formül (her adımda tam
 // bölünme garantili) + tam64 ara değer. k < 0 veya k > n -> 0; simetri ile
 // k = min(k, n-k) alınarak iterasyon azaltılır.
+// [D-1089] Önce bölen sadeleşir: sonuç tam64'e sığıyorsa ara değer de sığar (eskiden C(62, 31) taşıyordu).
 genel işlev kombinasyon(n: tam32, k: tam32) -> tam64 {
     eğer k < 0 { ver 0; }
     eğer k > n { ver 0; }
@@ -248,8 +250,15 @@ genel işlev kombinasyon(n: tam32, k: tam32) -> tam64 {
     değişken sonuc: tam64 = 1;
     değişken i: tam32 = 0;
     iken i < kk {
-        sonuc = sonuc * ((n - i) olarak tam64);
-        sonuc = sonuc / ((i + 1) olarak tam64);
+        değişken bol: tam64 = (i + 1) olarak tam64;
+        değişken g: tam64 = sonuc;
+        değişken r: tam64 = bol;
+        iken r != 0 {
+            değişken t: tam64 = g % r;
+            g = r;
+            r = t;
+        }
+        sonuc = (sonuc / g) * (((n - i) olarak tam64) / (bol / g));
         i = i + 1;
     }
     ver sonuc;

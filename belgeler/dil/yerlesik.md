@@ -37,7 +37,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dosya_ac(metin, metin) -> metin` | normal | Yol ve kipten dosya tutamacı alır. |
 | `dosya_bayt_oku(metin) -> tam32` | normal | Tutamaçtan bir bayt okur. |
 | `dosya_bayt_yaz(metin, tam32) -> tam32` | normal | Tutamaca bir bayt yazar. |
-| `dosya_boyut(metin) -> tam64` | normal | Dosya boyutunu bayt olarak bildirir. |
+| `dosya_boyut(metin) -> tam64` | normal | Dosya boyutunu bayt olarak bildirir; okunamazsa -1 döner. |
 | `dosya_dizin_listele(metin) -> metin` | normal | Dizin girdilerini metinde listeler. |
 | `dosya_dizin_olustur(metin) -> tam32` | normal | Dizin oluşturma sonucunu verir. |
 | `dosya_dizin_sil(metin) -> tam32` | normal | Dizin silme sonucunu verir. |
@@ -45,10 +45,10 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dosya_gecerli(metin) -> mantıksal` | normal | Dosya tutamacının geçerliliğini sınar. |
 | `dosya_gecersiz() -> metin` | normal | Geçersiz dosya tutamacı üretir. |
 | `dosya_kapat(metin) -> boş` | normal | Dosya tutamacını kapatır. |
-| `dosya_oku(metin) -> metin` | normal | Yoldaki dosyanın tamamını metin olarak okur. |
+| `dosya_oku(metin) -> metin` | normal | Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `dosya_gecerli` ile geçersizdir. |
 | `dosya_sil(metin) -> tam32` | normal | Dosyayı silme sonucunu verir. |
 | `dosya_var_mi(metin) -> mantıksal` | normal | Yoldaki dosyanın varlığını sınar. |
-| `dosya_yaz(metin, metin) -> tam32` | normal | Tutamaca metin yazıp sonucu bildirir. |
+| `dosya_yaz(metin, metin) -> tam32` | normal | Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner. |
 | `dosya_yeniden_adlandir(metin, metin) -> tam32` | normal | Eski yolu yeni ada taşır. |
 | `geri_al(yetki<R>) -> boş` | anahtar | Yetkiyi iptal edip tüketir. |
 | `gönderen(kanal<T>) -> gönderen<T>` | bağlamsal | Kanalın gönderici ucunu seçer. |
@@ -78,14 +78,14 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `metin_buyuk_tr(metin) -> metin` | normal | Türkçe büyük harf dönüşümünü açıkça seçer. |
 | `metin_esit(metin, metin) -> mantıksal` | normal | İçerikleri karşılaştırır. |
 | `metin_icerir(metin, metin) -> mantıksal` | normal | Alt metin varlığını sınar. |
-| `metin_kes(metin, tam32, tam32) -> metin` | normal | Başlangıç ve uzunlukla bir bayt dilimi seçer. |
+| `metin_kes(metin, tam32, tam32) -> metin` | normal | Başlangıç ve uzunlukla bir bayt dilimi seçer; eksi başlangıç 0, eksi uzunluk metnin kalanıdır. |
 | `metin_kesirli(metin) -> kesirli64` | normal | Metni kesirli sayı olarak ayrıştırır. |
-| `metin_kesirli_gecerli(metin) -> mantıksal` | normal | Kesirli sayıya çevrilebilirliği sınar. |
+| `metin_kesirli_gecerli(metin) -> mantıksal` | normal | Metnin sonlu bir `kesirli64` olduğunu sınar. |
 | `metin_kirp(metin) -> metin` | normal | Baştaki ve sondaki boşlukları kırpar. |
 | `metin_kucuk(metin) -> metin` | normal | Türkçe harfleri de gözeterek küçük harfe çevirir. |
 | `metin_kucuk_ascii(metin) -> metin` | normal | Yalnız ASCII büyük harflerini küçültür. |
 | `metin_kucuk_tr(metin) -> metin` | normal | Türkçe küçük harf dönüşümünü açıkça seçer. |
-| `metin_tam(metin) -> tam64` | normal | Metni tamsayı olarak ayrıştırır. |
+| `metin_tam(metin) -> tam64` | normal | Metni tamsayı olarak ayrıştırır; geçersiz metinde 0 döner. |
 | `metin_tam_gecerli(metin) -> mantıksal` | normal | Metnin `tam64`e sığan bir tamsayı olduğunu sınar. |
 | `metin_uzunluk(metin) -> tam32` | normal | Son NUL öncesindeki bayt sayısını verir. |
 | `metin_yer_degistir(metin, metin, metin) -> metin` | normal | Aranan alt metnin yerine verilen metni koyar. |

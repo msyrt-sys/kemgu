@@ -135,6 +135,11 @@ işlev main() -> tam32 {
     eğer test_medyan_bos()        != 7  { yazdir_metin("S: medyan_bos"); h = h + 1; }
     eğer test_en_sik()            != 2  { yazdir_metin("S: en_sik"); h = h + 1; }
     eğer test_en_sik_bos()        != 7  { yazdir_metin("S: en_sik_bos"); h = h + 1; }
+    // [D-1089] Sonuç sığarken ara değer taşıyordu (14100 · -147483648 · -173741824 · 0).
+    eğer ekok(100000, 100000) != 100000 { yazdir_metin("S: ekok_buyuk"); h = h + 1; }
+    eğer dizi_ortalama([2000000000, 2000000000]) != 2000000000 { yazdir_metin("S: ortalama_buyuk"); h = h + 1; }
+    eğer varyans([0, 60000, 0, 60000]) != 900000000 { yazdir_metin("S: varyans_buyuk"); h = h + 1; }
+    eğer std_sapma([0 - 2000000000, 2000000000]) != 2000000000 { yazdir_metin("S: std_sapma_buyuk"); h = h + 1; }
     eğer h == 0 { yazdir_metin("sayisal: TUM TESTLER GECTI"); ver 0; }
     yazdir_metin("sayisal: BASARISIZ");
     ver 1;

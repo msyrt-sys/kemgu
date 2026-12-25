@@ -886,7 +886,7 @@ test/cg_korpus/cg_metin_esitlik.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_metin_esitlik_generic.kem	29675761a77bb3c4862eddda0e8b9c7656e84b56dccd2c652aad9fcc60e8d2e5	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_metin_esitlik_generic.kem	=	yapı	-	-	-	{"imza":["es_gen$i32:i32","es_gen$ptr:i32","es_gen:i32","main:i32"],"volatile":0}
 test/cg_korpus/cg_metin_esitlik_generic.kem	=	çalışma	42	boş	[]	-
-test/cg_korpus/cg_metin_kesirli.kem	6e260e76259861602ff765980670de018f85df2db49b17a5f1919240e08ef084	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_metin_kesirli.kem	d2c8c86b24f5af9447ee1f215c61d3718aa4fbc57d106a492e777b2b351c7416	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_metin_kesirli.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_metin_kesirli.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_metin_literal_konumlar.kem	65c9d5881ea881109431fce6c94d359e237786599f0bd4c36104126fdf0e79a0	bölge	-	-	-	{"dizi":"","ortam":""}

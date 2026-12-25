@@ -1,0 +1,15 @@
+// [D-1083] Karşı taraf kapattıktan sonra gönderim -1 olmalı; eskiden SIGPIPE süreci tanısız öldürüyordu (141).
+işlev main() -> tam32 {
+    değişken y: yetki<Soket> = yetki_olustur(2, 3);
+    değişken h: metin = soket_baglan(y, "127.0.0.1", metin_tam(arg_al(1)) olarak tam32);
+    geri_al(y);
+    eğer soket_gecerli(h) == yanlış { ver 2; }
+    soket_al(h, 8);
+    değişken i: tam32 = 0;
+    değişken r: tam32 = 0;
+    iken (i < 1000) ve (r >= 0) { r = soket_gonder(h, "veri"); i = i + 1; }
+    eğer r != 0 - 1 { ver 3; }
+    eğer soket_gonder(h, "veri") != 0 - 1 { ver 4; }
+    soket_kapat(h);
+    ver 0;
+}

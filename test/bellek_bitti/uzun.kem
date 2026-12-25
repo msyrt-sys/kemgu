@@ -1,0 +1,11 @@
+// [D-1080] 2^31 bayta varan metin PANİK olmalı: `metin_uzunluk` tam32'dir, eskiden eksi uzunluk dönüyordu (3).
+işlev main() -> tam32 {
+    değişken s: metin = "0123456789abcdef";
+    değişken i: tam32 = 0;
+    iken i < 27 {
+        s = metin_birlestir(s, s);
+        eğer metin_uzunluk(s) < 0 { ver 3; }
+        i = i + 1;
+    }
+    ver 0;
+}

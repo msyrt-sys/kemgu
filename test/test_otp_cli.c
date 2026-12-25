@@ -139,6 +139,18 @@ static void test_uret_buyuk(void) {
     test_sonuc("uret 128 -> 128 byte dosya", rc == 0 && boyut == 128);
 }
 
+/* [D-1095] Iki AYRI kosunun anahtari farkli olmali: sabit tohumlu uretec tek surec icinde
+ * farkli bayt verdigi icin kusuru yalniz iki surec gosterir. */
+static void test_uret_tekrarsiz(void) {
+    remove("build/test_otp_t1.bin");
+    remove("build/test_otp_t2.bin");
+    int rc1 = otp_cagir("uret build/test_otp_t1.bin 32");
+    int rc2 = otp_cagir("uret build/test_otp_t2.bin 32");
+    test_sonuc("iki kosu iki ayri anahtar uretir",
+               rc1 == 0 && rc2 == 0 && dosya_boyut("build/test_otp_t2.bin") == 32
+               && !dosyalar_esit("build/test_otp_t1.bin", "build/test_otp_t2.bin"));
+}
+
 /* === Integration testler (3) === */
 
 static void test_roundtrip_kucuk(void) {
@@ -219,6 +231,7 @@ int main(void) {
     test_kullanim_yazdirma();
     test_uret_temel();
     test_uret_buyuk();
+    test_uret_tekrarsiz();
 
     printf("\n--- Integration testler ---\n");
     test_roundtrip_kucuk();
