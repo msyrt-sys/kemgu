@@ -1,0 +1,7 @@
+// [D-????] Tanımsız çağrının deseni `y`yi tipsiz bağlar, ad sonra tam32 bildirilir: tek tanı T002 olmalı,
+// denetim son bağlamanın tipini alıp `dizi_ekle` için ikinci bir T001 üretmemeli.
+işlev topla(sayilar: Dizi<tam64>) -> sonuç<tam32, metin> {
+    eşleş tanimsiz_al(2) { hata(e) => { ver hata("yok"); } tamam(y) => { dizi_ekle(sayilar, y); } }
+    değişken y: tam32 = 3;
+    ver tamam(y);
+}
