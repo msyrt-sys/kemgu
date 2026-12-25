@@ -8,8 +8,12 @@ yaşaması gerekir. Bu yüzden her öğe için `free` yazmazsın. Canlı
 nesneleri bulmak için arka planda çalışan bir çöp toplayıcı gerekmez.
 
 Bunun bir bedeli var. Aynı bölgede sürekli yeni dizi üreten uzun bir
-döngü bellek biriktirebilir. Arka plan tahliyesi henüz yok (D-780).
-Mümkünse mevcut diziyi güncelle.
+döngü bellek biriktirebilir. En dıştaki `iken doğru` döngüsünde derleyici
+bunu kendisi çözer: bölge yeterince büyüyünce, tur başında yaşayan
+değerleri yeni bir bölgeye taşır ve eskisini kapatır. Duraklama yaşayan
+verinin boyuyla orantılıdır, döngü boştayken hiç olmaz. Kapanış tutan bir
+döngüde ve koşullu döngülerde (`iken i < n`) taşıma yapılmaz; oralarda
+mümkünse mevcut diziyi güncelle. `--tahliye-yok` taşımayı kapatır.
 
 ## Ödünç alma ve sınır
 

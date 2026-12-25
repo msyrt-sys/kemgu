@@ -2,11 +2,11 @@
 # [D-834] E4k-A2b kapısı — `iken doğru` döngü bölgesi R + geri dönüş kenarında eşik tetikli tahliye
 # (belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md §9.1-9.2). test/tahliye/dongu.kem kabuk benzeri bir
 # döngüdür: her tur çöp üretir, küçük bir kalıcı durum günceller, `ver` ile çıkar.
-#   1. SONUÇ: bayraksız ve `--tahliye` derleme aynı sonucu verir (n = 1000, 4000).
+#   1. SONUÇ: `--tahliye-yok` ve bayraksız derleme aynı sonucu verir (n = 1000, 4000).
 #   2. BELLEK: bayraksızda bölge baytı turla BÜYÜR (n=4000 ≥ 3 × n=1000 — ölçümün ayırt ediciliği);
-#      `--tahliye`de SINIRLI kalır (n=4000 ≤ 1,5 × n=1000) ve tahliye gerçekten olur (> 0).
-#   3. ASan: `--tahliye` + KEMGU_TAHLIYE_ESIK=0 (her turda tahliye) → aynı sonuç, UAF yok.
-#   4. Bayraksız IR'da döngü bölgesi izi yok; `--tahliye` IR'da 3 döngü bölgesi + kapanışlı döngü notlu.
+#      bayraksız derlemede SINIRLI kalır (n=4000 ≤ 1,5 × n=1000) ve tahliye gerçekten olur (> 0).
+#   3. ASan: bayraksız + KEMGU_TAHLIYE_ESIK=0 (her turda tahliye) → aynı sonuç, UAF yok.
+#   4. `--tahliye-yok` IR'da döngü bölgesi izi yok; bayraksız IR'da 3 döngü bölgesi + kapanışlı döngü notlu.
 #   Ayrıca kök `&değişken` parametresi (dolaylı) ve `ver` ile R'deki metni döndüren döngü ölçülür.
 set -u
 EXE="${EXE=}"
@@ -24,7 +24,7 @@ kirmizi() { echo "🔴 $*"; hata=1; }
 deger() { sed -n "s/.*n=$2 .*$3=\([0-9]*\).*/\1/p" "$1"; }
 
 for v in duz tah; do
-    f=""; [ "$v" = tah ] && f=--tahliye
+    f=--tahliye-yok; [ "$v" = tah ] && f=""   # [D-1047] konakta varsayılan açık
     "$KEMGU" --llvm $f "$FIX" > "$W/$v.ll" 2> "$W/$v.err" || { kirmizi "$v derlenemedi: $(head -3 "$W/$v.err")"; continue; }
     $CC -O0 -w -c "$W/$v.ll" -o "$W/$v.o" 2> "$W/$v.cc" || { kirmizi "$v IR derlenemedi: $(head -3 "$W/$v.cc")"; continue; }
     $CC -std=c11 -Wall -Wextra -Wpedantic -Iruntime test/test_tahliye_dongu.c "$W/$v.o" -o "$W/$v${EXE}" -lpthread 2> "$W/$v.cc" \
@@ -36,15 +36,15 @@ if [ ! -s "$W/duz.out" ] || [ ! -s "$W/tah.out" ]; then
     echo "🔴 tahliye_dongu BAŞARISIZ: derleme/koşum (çalışma dizini $W)"; exit 1
 fi
 if grep -q 'kdl_tahliye\|kdl_bolge_ekle\|kdl_bolge_kullanim' "$W/duz.ll" 2>/dev/null; then
-    kirmizi "bayraksız IR'da döngü bölgesi izi var"
+    kirmizi "kapalı IR'da döngü bölgesi izi var"
 fi
 for n in 1000 4000; do
     for alan in sonuc ref dizi ham ic; do
         a=$(deger "$W/duz.out" $n $alan); b=$(deger "$W/tah.out" $n $alan)
-        [ -n "$a" ] && [ "$a" = "$b" ] || kirmizi "n=$n $alan farklı (bayraksız $a, tahliye $b)"
+        [ -n "$a" ] && [ "$a" = "$b" ] || kirmizi "n=$n $alan farklı (kapalı $a, tahliye $b)"
     done
     a=$(sed -n "s/.*n=$n .*son=\(.*\)$/\1/p" "$W/duz.out"); b=$(sed -n "s/.*n=$n .*son=\(.*\)$/\1/p" "$W/tah.out")
-    [ -n "$a" ] && [ "$a" = "$b" ] || kirmizi "n=$n son farklı (bayraksız '$a', tahliye '$b')"
+    [ -n "$a" ] && [ "$a" = "$b" ] || kirmizi "n=$n son farklı (kapalı '$a', tahliye '$b')"
 done
 # yapı: 3 döngü bölgesi (calis, dongu_ref, calis_son) + kapanışlı döngü notlu
 nd=$(grep -c 'call i64 @kdl_tahliye_esik_ilk()' "$W/tah.ll"); nk=$(grep -c '; \[D-834\] tahliye: dongu kapali (f: desteksiz tip)' "$W/tah.ll")
@@ -54,21 +54,21 @@ ne=$(grep -c 'call void @kdl_tahliye_etkinlestir()' "$W/tah.ll")
 [ "$ne" = 7 ] || kirmizi "kdl_tahliye_etkinlestir çağrısı $ne (beklenen 7: her döngü bölgesinde bir)"
 [ "$nd" = 3 ] && [ "$nk" = 1 ] && echo "✓ yapı: 3 döngü bölgesi + kapanışlı döngü kapalı (notlu)" \
     || kirmizi "yapı: döngü bölgesi $nd (beklenen 3), kapalı notu $nk (beklenen 1)"
-# [D-840] ham yazımda yükseltme: tahliyede her turda TAM bir (yığın dışı yazım), yığın yazımı sayılmaz; bayraksızda 0
+# [D-840] ham yazımda yükseltme: tahliyede her turda TAM bir (yığın dışı yazım), yığın yazımı sayılmaz; kapalıda 0
 for n in 1000 4000; do
     ty=$(deger "$W/tah.out" $n yukselt); dy=$(deger "$W/duz.out" $n yukselt)
-    [ "$ty" = "$n" ] && [ "$dy" = 0 ] || kirmizi "n=$n yükseltme sayısı: tahliye $ty (beklenen $n), bayraksız $dy (beklenen 0)"
+    [ "$ty" = "$n" ] && [ "$dy" = 0 ] || kirmizi "n=$n yükseltme sayısı: tahliye $ty (beklenen $n), kapalı $dy (beklenen 0)"
 done
 # Ölçüt TEPE canlı blok baytı (bitişte ölçülen bayt, dönüşte serbest kalan ρ_yerel büyümesini görmez)
 d1=$(deger "$W/duz.out" 1000 tepe); d4=$(deger "$W/duz.out" 4000 tepe)
 t1=$(deger "$W/tah.out" 1000 tepe); t4=$(deger "$W/tah.out" 4000 tepe)
 tk=$(deger "$W/tah.out" 4000 tahliye); dk=$(deger "$W/duz.out" 4000 tahliye)
 if [ -n "$d1" ] && [ -n "$d4" ] && [ -n "$t1" ] && [ -n "$t4" ]; then
-    [ "$d4" -ge $((3 * d1)) ] || kirmizi "bayraksız bölge büyümüyor ($d1 → $d4) — ölçüm ayırt edici değil"
+    [ "$d4" -ge $((3 * d1)) ] || kirmizi "kapalı bölge büyümüyor ($d1 → $d4) — ölçüm ayırt edici değil"
     [ $((2 * t4)) -le $((3 * t1)) ] || kirmizi "tahliye ile bölge SINIRLI değil ($t1 → $t4)"
     [ "${tk:-0}" -gt 0 ] || kirmizi "tahliye hiç olmadı"
-    [ "${dk:-1}" = 0 ] || kirmizi "bayraksız derlemede tahliye oldu ($dk)"
-    [ "$hata" = 0 ] && echo "✓ bellek (tepe): bayraksız $d1 → $d4 bayt (büyür) · tahliye $t1 → $t4 bayt (sınırlı, $tk tahliye)"
+    [ "${dk:-1}" = 0 ] || kirmizi "kapalı derlemede tahliye oldu ($dk)"
+    [ "$hata" = 0 ] && echo "✓ bellek (tepe): kapalı $d1 → $d4 bayt (büyür) · tahliye $t1 → $t4 bayt (sınırlı, $tk tahliye)"
 else
     kirmizi "ölçüm okunamadı"
 fi
@@ -84,7 +84,7 @@ if $CC $ASAN_FLAGS -g -w -c "$W/tah.ll" -o "$W/tah_a.o" 2> "$W/a.cc" && \
         ao=$(sed 's/ bayt=[0-9]* tepe=[0-9]* tahliye=[0-9]*//; s/ yukselt=[0-9]*//' "$W/a.out")
         do_=$(grep 'n=1000 ' "$W/duz.out" | sed 's/ bayt=[0-9]* tepe=[0-9]* tahliye=[0-9]*//; s/ yukselt=[0-9]*//')
         if [ "$ao" = "$do_" ]; then echo "✓ ASan: her turda tahliye ($ak), sonuç/ref/dizi/son aynı, UAF yok"
-        else kirmizi "ASan (eşik 0) sonuçları farklı: '$ao' / bayraksız '$do_'"; fi
+        else kirmizi "ASan (eşik 0) sonuçları farklı: '$ao' / kapalı '$do_'"; fi
     fi
 else
     kirmizi "ASan derlemesi başarısız: $(head -3 "$W/a.cc")"

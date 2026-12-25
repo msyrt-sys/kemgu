@@ -175,6 +175,9 @@ Her tahsisi "duruma ulaşır → sahibin bölgesi / ulaşmaz → ρ_tur" diye ay
    bayraksız program bugünkü IR'ı birebir üretir. İlk kullanıcı çekirdektir (`kem_os`). Mekanizma
    host'ta da derlenir ve çalışır; kopyalayıcı ile tahliye host'ta **ASan altında** sınanır
    (çekirdekte ASan yok).
+   - **[D-1047] Öneri, Mehmet'in onayını bekler:** konak hedefinde varsayılan AÇIK, `--tahliye-yok` kapatır.
+     Çıplak hedefte (`-none` üçlüsü) varsayılan kapalı kalır, çünkü çalışma zamanı programa göre bağlanır.
+     Ölçüm: 590 programda davranış farkı 0, komut sayısı en çok %1,6 fazla, tepe bellek aynı.
 3. **D.** Codex dalga 19'a yalnız **D(1) dizin önbelleği** gider.
    - Geçersizleme mevcut `kd_icerik_surumu` sayacıyla (`test/ornekler/kem_os_x86_kabuk.kem:536`).
      Sayaç bugün FAT yazma planında, ramfs yaz/taşı yollarında ve süreç dosya kapatmada
