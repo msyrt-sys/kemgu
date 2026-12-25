@@ -53,3 +53,5 @@ endif
 $(D84_BIRIM):
 	@bash otomasyon/chatgpt/dogrula.sh $(D84_$@)
 endif
+
+include tests/drivers/mk/99-metin.mk

@@ -1,5 +1,22 @@
 # Dalga 99 · Dosya envanteri ve bulgular
 
+## B99-01 · Türkçe sütun hizası · orta · onarıldı
+
+H5 kabuğunda `bicimle --metin` sağa ve sola hizalanan Türkçe alanları kısa
+yazıyordu. `İş` iki hücre ve dört bayt tutar. `%5s` eski hesapta bir boşluk,
+yeni hesapta üç boşluk ekliyor. `drivers/uygulama/bicim.kem` sıfır genişlikte
+metni doğrudan döndürüyor. Diğer genişliklerde konsolla aynı UTF-8 çözücüsünü
+kullanıyor. Genişlik metni kesmez. Ölçü birimi kod noktasıdır.
+
+Aynı kalıp için tabanda `git grep -nE -- '-[[:space:]]*metin_uzunluk\(' 5638dc5e -- drivers runtime test/kullanici 'test/ornekler/kem_os*.kem'`
+kullanıldı. Düzenleyicideki satır numarası ASCII rakamlarından oluşuyor.
+Konsolun hata etiketleri ile sistem izleyicisinin sabit etiketleri de ASCII.
+Bunlarda Türkçe hizalama sorunu gösterilemedi.
+
+[Konak sınaması](../../tests/drivers/dalga99/bicim_test.kem) ve
+[ölçümler](codex99_ilerleme.md) sağ ve sol hizayı, alanı dolduran veya aşan
+değeri, üç ve dört baytlı kod noktalarını, boş metni ve genişlik reddini kapsar.
+
 ## Envanterin kapsamı
 
 Taban `5638dc5e`. Tablolar o sürümdeki 391 ana dosyayı ve ek havuzdaki 538 dosyayı gösterir.
@@ -390,7 +407,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `drivers/ps2/klavye_tr.kem` | 282 | 14 | — | 1 / 0 / 0 | tarama |
 | `drivers/sim/kabuk.kem` | 48 | 3 | — | 3 / 2 / 2 | tarama |
 | `drivers/uygulama/ayarlar.kem` | 351 | 23 | — | 13 / 9 / 0 | tarama |
-| `drivers/uygulama/bicim.kem` | 139 | 9 | — | 8 / 5 / 0 | alan genişliği |
+| `drivers/uygulama/bicim.kem` | 139 | 9 | — | 8 / 5 / 0 | B99-01 |
 | `drivers/uygulama/bul.kem` | 104 | 9 | — | 3 / 0 / 3 | tarama |
 | `drivers/uygulama/degistir.kem` | 161 | 9 | [90 · 2026-12-25](codex90_bulgular.md#L6) | 10 / 9 / 0 | tarama |
 | `drivers/uygulama/durum.kem` | 74 | 5 | — | 7 / 1 / 0 | tarama |
