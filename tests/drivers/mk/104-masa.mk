@@ -12,9 +12,9 @@ calistir_arm_oturum104 calistir_ayar104 calistir_ag104 calistir_arm_sabotaj104 o
 calistir_arm_oturum104:
 	@$(D102_ARM) tests/qemu/oturum104.py build/codegen$(EXE)
 calistir_ayar104: $(X86_KAHIN_ON)
-	@$(D102_KONAK) konak $(D102_YOLLAR) -- tests/qemu/masa104.py build/codegen$(EXE)
+	@$(D102_KONAK) yalniz:x86_64 $(D102_YOLLAR) -- tests/qemu/masa104.py build/codegen$(EXE)
 calistir_ag104: $(X86_KAHIN_ON) tests/qemu/ag104.kem
-	@$(D102_KONAK) konak $(D102_YOLLAR) -- tests/qemu/ag104.py build/codegen$(EXE)
+	@$(D102_KONAK) yalniz:x86_64 $(D102_YOLLAR) -- tests/qemu/ag104.py build/codegen$(EXE)
 calistir_arm_sabotaj104: tests/qemu/ayar104.kem
 	@$(D102_ARM) tests/qemu/sabotaj104.py build/codegen$(EXE)
 olcum104_iki_mimari: $(X86_KAHIN_ON)
