@@ -16,6 +16,7 @@ panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 | Yığın dizisinin denetimli erişimi | `dizi sinir ihlali (stack)`. Açıklamasız [4] örneğinde C bu biçimi, KEMGU dinamik dizi iletisini verdi. |
 | Vektörün dışında şerit | `vektor lane indeksi gecersiz` |
 | Dizi büyümesi | `dizi kapasitesi tasti (buyume int32 sinirini asti)` veya `dizi buyutulemedi (tahsis basarisiz)` |
+| Bellek bitti (metin, dizi, yapı, kapanış, kanal, kilit) | `bellek bitti` |
 | Geçersiz görev | `gorev_birlestir: gecersiz (NULL) gorev tutamagi — gorev_baslat bellek yetersizliginden basarisiz olmus olabilir (D-296).` |
 | Rastgelelik kaynağı | `os_rastgele: BCryptGenRandom basarisiz`, `os_rastgele: /dev/urandom acilamadi` veya `os_rastgele: /dev/urandom kisa okuma` |
 | Bölge tahliyesi | `tahliye: ` ardından `metin kopyalanamadi`, `dizi basligi kopyalanamadi`, `dizi tamponu kopyalanamadi`, `is listesi buyutulemedi` veya `yukseltme baslatilamadi` |

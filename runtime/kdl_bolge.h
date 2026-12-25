@@ -38,9 +38,14 @@ KdlBolge *kdl_bolge_olustur(void);
 
 /* Bölgeden n bayt ayır (16-bayt hizalı bump-tahsis). Aktif blokta yer yoksa
  * yeni blok malloc'lanır (boyut = max(64KB, n) → oversized'a adanmış blok).
- * Hizalı işaretçi döner; bellek/taşma hatasında NULL. Bölge serbest edilene
- * kadar geçerli — TEK TEK serbest EDİLMEZ (bölge kapanışında topluca). */
+ * Hizalı işaretçi döner. Bölge serbest edilene kadar geçerli — TEK TEK serbest
+ * EDİLMEZ (bölge kapanışında topluca).
+ * [D-1071] Bellek bitince (ya da bölge hiç açılamadıysa) PANİK: NULL dönüşü dilde
+ * görünmüyordu, dizi ve metin sessizce boş kalıyordu. */
 void *kdl_bolge_ayir(KdlBolge *b, uint64_t n);
+
+/* Aynısı, ama ayıramazsa NULL: sonucu denetleyen çağıran için. */
+void *kdl_bolge_ayir_dene(KdlBolge *b, uint64_t n);
 
 /* Bölgenin TÜM bloklarını + handle'ı free et (O(blok)). NULL güvenli. */
 void kdl_bolge_serbest(KdlBolge *b);

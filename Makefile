@@ -1178,7 +1178,7 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@# yalnız `özellik` gövdesinde geçerli. Dolayısıyla tek-birim
 	@# birleştirme, dil değişikliği GEREKTİRMEYEN tek çözüm. Falsifiye-kanıt gate'leri
 	@# (SAF-.kem allocator/metin/mmio/yetki) bm_a64_kem_heap.o yerine kem_os.o'ya bakar.
-	@cat runtime/kem_heap.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_smp_hw.kem runtime/mimari/arm64/kem_kilit_hw.kem runtime/mimari/arm64/kem_ipi_hw.kem runtime/mimari/arm64/kem_cerceve_hw.kem runtime/mimari/arm64/kem_surec_hw.kem runtime/mimari/arm64/kem_panik_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/mimari/arm64/kem_blok_hw.kem test/ornekler/kem_os_vfs_ortak.kem runtime/mimari/arm64/kem_vfs_hw.kem runtime/mimari/arm64/kem_fd_hw.kem runtime/mimari/arm64/kem_dosya_abi.kem runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem > $(BUILD)/kem_os_comb.kem
+	@cat runtime/kem_heap.kem runtime/kem_tahliye.kem runtime/mimari/arm64/kem_uart.kem runtime/kem_mmu.kem runtime/kem_gorev.kem runtime/kem_gorev_cekirdek.kem runtime/mimari/arm64/kem_gorev_hw.kem runtime/kem_zaman.kem runtime/mimari/arm64/kem_tlb_hw.kem runtime/mimari/arm64/kem_gic_hw.kem runtime/mimari/arm64/kem_smp_hw.kem runtime/mimari/arm64/kem_kilit_hw.kem runtime/mimari/arm64/kem_ipi_hw.kem runtime/mimari/arm64/kem_cerceve_hw.kem runtime/mimari/arm64/kem_surec_hw.kem runtime/mimari/arm64/kem_panik_hw.kem runtime/mimari/arm64/kem_zaman_hw.kem runtime/mimari/arm64/kem_bariyer.kem runtime/mimari/arm64/kem_platform.kem runtime/kem_virtio_blk.kem runtime/mimari/arm64/kem_blok_hw.kem test/ornekler/kem_os_vfs_ortak.kem runtime/mimari/arm64/kem_vfs_hw.kem runtime/mimari/arm64/kem_fd_hw.kem runtime/mimari/arm64/kem_dosya_abi.kem runtime/kem_minifs.kem runtime/kem_dizi_genis.kem runtime/kem_virtio_net.kem runtime/kem_ag_arm.kem runtime/kem_elf.kem runtime/mimari/arm64/kem_kesif.kem runtime/kem_dtb.kem test/ornekler/kem_os_algoritma.kem test/ornekler/kem_os_cekirdek_ortak.kem test/ornekler/kem_os.kem > $(BUILD)/kem_os_comb.kem
 	@python3 test/x86_heap_bagla.py --arm $(BUILD)/kem_os_comb.kem
 	@# D-337 TİP BORCU KAPANDI: `--tip-atla` KALDIRILDI. kem_os birleşik kaynağı
 	@# artık dilin kendi tip kapısından geçer (0 hata). Bayrağı geri EKLEME —
@@ -1187,7 +1187,7 @@ calistir_kem_os_arm: $(BUILD)/kemgu$(EXE) $(KEM_OS_A64_OBJS) $(BUILD)/bm_a64_mmi
 	@# tip hatasi (rc=1, bos IR — olculdu) MASKELENIYOR, hata gec 'undefined symbol
 	@# main' bag hatasi olarak goruluyordu (D-606 yan bulgusu). Ayri satirda kemgu
 	@# rc!=0 make'i DOGRUDAN durdurur; awk yalnizca kemgu basariliysa kosar.
-	./$(BUILD)/kemgu$(EXE) --llvm --mimari arm64 $(BUILD)/kem_os_comb.kem > $(BUILD)/kem_os_ham.ll
+	./$(BUILD)/kemgu$(EXE) --llvm --tahliye --mimari arm64 $(BUILD)/kem_os_comb.kem > $(BUILD)/kem_os_ham.ll
 	awk -f test/strip_defined_declares.awk $(BUILD)/kem_os_ham.ll > $(BUILD)/kem_os.ll
 	$(BM_A64) -O2 -Wno-override-module -ffunction-sections -fdata-sections -x ir $(BUILD)/kem_os.ll -c -o $(BUILD)/kem_os.o
 	@# LINCHPIN (USERLAND_ROADMAP ADIM 1, D-286): 'kul_' önekli .kem sembolleri EL0-userland
@@ -2446,6 +2446,13 @@ calistir_arm_bag_nesli: calistir_kem_os_arm
 test_tumu: calistir_arm_fat_kabuk
 calistir_arm_fat_kabuk: calistir_kem_os_arm
 	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kabuk_kahin.py; else echo "QEMU ARM yok: FAT kabuk kapısı atlandı"; fi
+
+.PHONY: calistir_arm_kabuk_tahliye
+# [D-1070] H4: ARM64 kabuğunun yığını uzun oturumda sınırlı; tahliyesiz eşi belleği bitirip panikle durur (D-1071).
+kapi_sinifi_arm-qemu: calistir_arm_kabuk_tahliye
+test_tumu: calistir_arm_kabuk_tahliye
+calistir_arm_kabuk_tahliye: calistir_kem_os_arm
+	@if command -v qemu-system-aarch64 >/dev/null 2>&1; then python3 tests/qemu/arm_kabuk_tahliye.py; else echo "ATLANDI (qemu-system-aarch64 yok): ARM kabuk tahliye"; fi
 
 .PHONY: calistir_arm_fd_yalitim
 test_tumu: calistir_arm_fd_yalitim
@@ -5071,6 +5078,13 @@ calistir_artimli: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runti
 	@bash test/artimli_harness.sh
 
 # [D-827] E4e olu bolge (C): tahsis etmeyen islev cagri basina bolge acip kapatmaz.
+.PHONY: calistir_bellek_bitti
+# [D-1071] Bellek bitince dil PANİK verir; dizi ve metin sessizce boş kalmaz.
+kapi_sinifi_derleyici: calistir_bellek_bitti
+test_tumu: calistir_bellek_bitti
+calistir_bellek_bitti: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
+	@bash test/bellek_bitti_harness.sh
+
 .PHONY: calistir_olu_bolge
 test_tumu: calistir_olu_bolge
 calistir_olu_bolge: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o

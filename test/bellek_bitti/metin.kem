@@ -1,0 +1,12 @@
+// Bellek sınırı altında metin ikiye katlanır. Bellek bitince PANİK beklenir; boş ya da kısa metinle sürerse 3.
+işlev main() -> tam32 {
+    değişken s: metin = "0123456789abcdef";
+    değişken i: tam32 = 0;
+    iken i < 26 {
+        değişken once: tam32 = metin_uzunluk(s);
+        s = metin_birlestir(s, s);
+        eğer metin_uzunluk(s) != once * 2 { ver 3; }
+        i = i + 1;
+    }
+    ver 0;
+}
