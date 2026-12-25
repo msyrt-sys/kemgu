@@ -1,0 +1,16 @@
+ifndef DALGA105_DAHIL
+DALGA105_DAHIL := 1
+
+.PHONY: calistir_betik105 lint105
+test_tumu: calistir_betik105
+kapi_sinifi_x86-qemu: calistir_betik105
+D105_PY := $(D102_KONAK) konak $(D102_YOLLAR) --
+calistir_betik105: export KEMGU_ELF_ONBELLEK := 1
+calistir_betik105: calistir_kem_os_arm $(X86_KAHIN_ON) $(BUILD)/codegen$(EXE)
+	@$(D105_PY) tests/qemu/betik105.py build/codegen$(EXE)
+
+lint: lint105
+lint105:
+	@git diff --check origin/main -- tests/qemu/*105* tests/drivers/mk/105-* test/kapi_haritasi.d/105-* docs/drivers/codex105_*
+	@python3 -B -Werror -c 'import sys, pathlib; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*105.py
+endif

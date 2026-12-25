@@ -688,18 +688,14 @@ işlev av_betik_adim(d: &değişken KabukDisk,p: &değişken AvKabuk,b: &değiş
     }
     eğer a.tur==KB_BETIK_EGER veya a.tur==KB_BETIK_IKEN {
         eşleş av_komut(d,p,a.komut) { hata(e)=>{} tamam(v)=>{} }
-        eğer p.son_kod!=0 { b.konum=a.hedef; }
-    } değilse eğer a.tur==KB_BETIK_ICIN {
-        eşleş kb_dongu_adim(&değişken b.donguler,a,b.konum-1,p.ortam,p.son_kod,p.betik_args) {
-            hata(e) => { ver hata(e); } tamam(sonraki) => { b.konum=sonraki; }
-        }
-    } değilse eğer a.tur==KB_BETIK_DEGILSE veya a.tur==KB_BETIK_SON veya a.tur==KB_BETIK_ISLEV veya a.tur==KB_BETIK_ISLEV_SON {
-        eğer a.hedef>=0 { b.konum=a.hedef; }
-    } değilse {
+    } değilse eğer kb_betik_komut_mu(a) {
         eşleş av_komut(d,p,a.komut) {
             hata(e) => { eğer b.ilk_hata { ver hata(e); } ekran_cift_yaz(metin_birlestir("HATA ",e)); }
             tamam(v) => { eğer b.ilk_hata ve p.son_kod!=0 { ver hata(kd_tamsayi("betik cikis",p.son_kod)); } }
         }
+    }
+    eşleş kb_betik_ilerle(&değişken b.donguler,a,b.konum-1,p.ortam,p.son_kod,p.betik_args) {
+        hata(e)=>{ ver hata(e); } tamam(i)=>{ b.konum=i; }
     }
     ver tamam(doğru);
 }

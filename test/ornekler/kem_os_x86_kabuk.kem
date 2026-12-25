@@ -7957,15 +7957,9 @@ işlev kb_betik_aralik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,pla
             kb_betik_izle(p,a.satir,a.komut);
             eşleş komut(d,p,a.komut,x,xb,indeks,h,tr) { hata(e) => {} tamam(v) => {} }
             eğer p.donuyor { ver tamam(doğru); }
-            eğer p.son_kod!=0 { i=a.hedef; }
         } değilse eğer a.tur==KB_BETIK_ICIN {
             kb_betik_izle(p,a.satir,a.komut);
-            eşleş kb_dongu_adim(&değişken donguler,a,i-1,p.ortam,p.son_kod,p.betik_args) {
-                hata(e) => { ver hata(kb_betik_konum(a.satir,e)); } tamam(sonraki) => { i=sonraki; }
-            }
-        } değilse eğer a.tur==KB_BETIK_DEGILSE veya a.tur==KB_BETIK_SON veya a.tur==KB_BETIK_ISLEV veya a.tur==KB_BETIK_ISLEV_SON {
-            eğer a.hedef>=0 { i=a.hedef; }
-        } değilse {
+        } değilse eğer kb_betik_komut_mu(a) {
             değişken r: sonuç<mantıksal,metin> = tamam(doğru);
             eğer a.burada {
                 kb_betik_izle(p,a.satir,a.komut);
@@ -7975,6 +7969,9 @@ işlev kb_betik_aralik(d: &değişken KabukDisk,p: &değişken KsKabukSureci,pla
             } değilse { r=kb_zincir_yurut(d,p,a.komut,a.satir,dur,x,xb,indeks,h,tr); }
             eğer p.donuyor { ver tamam(doğru); }
             eşleş kb_betik_sonuc(p,a.satir,dur,r) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        }
+        eşleş kb_betik_ilerle(&değişken donguler,a,i-1,p.ortam,p.son_kod,p.betik_args) {
+            hata(e)=>{ver hata(kb_betik_konum(a.satir,e));} tamam(sonraki)=>{ i=sonraki; }
         }
     }
     ver tamam(doğru);
