@@ -13,7 +13,7 @@ from dalga42_masaustu_kahin import git, dugme_bekle, uygulama_hucre, tus_vur, uy
 from surec_elf import derle as elf
 from surec_imaj import imajlar
 from surec_kahin import SurecConsole
-from yardim_kayit import yardim_satirlari
+from yardim_kayit import imaj_konulari
 
 
 def yardimi_ac(c, metin):
@@ -58,11 +58,17 @@ def kos(w):
 
         def adlar(veri):
             gelen = sorted(veri.decode().split())
-            beklenen = sorted(ad for ad, _ in yardim_satirlari())
+            beklenen = sorted(imaj_konulari([masa.name]))
+            assert 'masaustu' in beklenen and 'echo' in beklenen
+            assert not {'wc', 'head', 'bas', 'ara', 'grep'} & set(beklenen)
             if gelen != beklenen:
                 raise ValueError(f"Yardım komutları farklı: {gelen}")
 
         kabuk.run("yardim", adlar)
+        for satir in ('yardim wc', 'wc -l /veri/yardim.txt', 'yardim bas', 'bas /veri/yardim.txt'):
+            kabuk.run(satir, b'HATA bu imajda yok\n')
+        kabuk.run('yanlis93', b'HATA bilinmeyen komut\n')
+        kabuk.run('yardim yanlis93', b'HATA yardim konusu bulunamadi\n')
         for komut, cikti in komutlar:
             kabuk.run(komut, cikti.encode())
         yardimi_ac(kabuk, yardim)

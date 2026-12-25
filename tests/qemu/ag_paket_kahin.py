@@ -130,6 +130,7 @@ def kos(w):
             assert b'hesapla 1\n' in komut(c,'paket liste')
             s=komut(c,'paket kur hesapla',70)
             assert b'paket kuruldu hesapla' in s,s
+            assert b'hesapla ' in komut(c,'yardim hesapla')
             assert b'42\n' in komut(c,'hesapla 44-2')
             kapat(c,once)
         fsck(w,usb[1],'paket-kuruldu')
@@ -147,12 +148,13 @@ def kos(w):
             assert 'bozuk.elf' not in fat_oku(fat,'bin')
             assert 'yuk.tmp' not in fat_oku(fat,'paket'), 'bozuk paketin gecici dosyasi kaldi'
             assert b'paket kaldirildi hesapla' in komut(c,'paket kaldir hesapla')
-            # Hata satırı ve sonraki istem ayrı UART yazılarıdır. Kapanışın
-            # beklenen çıktısını ikisi de tamamlanmadan örnekleme.
-            ilk = seri.stat().st_size
-            c.input('hesapla 44-2')
-            beklenen = b'HATA bilinmeyen komut\nKABUK_HAZIR\n'
-            wait_for(p, lambda: seri.read_bytes()[ilk:] == beklenen, seconds=5)
+            # Hem kaldırılan program hem konusu kaybolmalı. Sonraki
+            # istemi bekle, UART hata ve istemi ayrı yazar.
+            for satir in ('yardim hesapla', 'hesapla 44-2'):
+                ilk = seri.stat().st_size
+                c.input(satir)
+                beklenen = b'HATA bu imajda yok\nKABUK_HAZIR\n'
+                wait_for(p, lambda: seri.read_bytes()[ilk:] == beklenen, seconds=5)
             kapat(c,once)
     fat = Fat(usb[1].read())
     assert fat_oku(fat,'paket/kurulu.txt') == b''

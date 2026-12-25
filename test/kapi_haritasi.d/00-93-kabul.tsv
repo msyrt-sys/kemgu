@@ -13,3 +13,4 @@ drivers/fs/fat32_dizin.kem	calistir_chatgpt_kopru calistir_bm_x86_surec calistir
 drivers/fs/fat32_sektor.kem	calistir_chatgpt_kopru calistir_bm_x86_surec calistir_x86_akicilik89 calistir_x86_bolum_kesinti
 tests/drivers/fs/fat32_sektor_test.kem	calistir_chatgpt_kopru calistir_bm_x86_surec calistir_x86_akicilik89 calistir_x86_bolum_kesinti
 tests/qemu/dalga48_duzenle.py	calistir_x86_akicilik89
+tests/qemu/yardim_kayit.py	calistir_kilavuz calistir_bm_x86_belge15 calistir_bm_x86_kabuk14

@@ -176,3 +176,24 @@ yoksa harf katlama için tüm kayıtlar işleniyor.
 girdi bu geçişi bekler. Süre ölçütü ilk görünür kareye aittir.
 İlk satırı ve yükleme iletisini pikselden, 65.536 aramasını seçimin
 renginden ve Bulundu satırından, başa ve sona gitmeyi görüntüden sınadım.
+
+## D · C92-001 ve kılavuz
+
+`kd_programlar` etkin ESP yuvası ve program dizinlerini bir sorguda bir
+kez okuyor. `kd_konu_var` beş takma adı ve masaüstünün özel kaynağını
+da denetliyor. Dizini kalıcı önbelleğe almıyorum. Paket kaldırılınca
+hem liste hem yardım konusu hem tamamlama yeni içeriği görüyor.
+Bir ELF'in bulunması çalıştırma izni veya sağlamlık güvencesi vermez.
+Altı komutun kabukta yerleşik sürümü bulunduğundan ELF olmadan da
+listelenir. Bilinen eksik program ve konusu için `bu imajda yok`,
+bilinmeyen yardım konusu için `yardim konusu bulunamadi` dönüyor.
+
+Kılavuzdan üretilen başvuru ile kabuk yardım kaynağı bayt bayt aynı.
+44 harici konu ve beş takma adın envanterinde eksik yok. Ayrı bir
+kopyada wc kaydını çıkarınca denetleyici rc 1 verdi. Yalnız masaüstü
+ELF'i yüklü kılavuz oturumunda beklenen konu sayısı 130.
+
+Gerçek ELF'lerle dolu OVMF imajında listedeki 178 adın kümesi,
+tekilliği ve her `yardim AD` cevabı (satır sonu dahil) kılavuzdaki
+HTML kaçışları açılmış karşılığıyla eşleşti. Ayrışan satır sayısı 0.
+29 konu gövdesinin araması ve doğrudan konu atlama da geçti.

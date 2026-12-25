@@ -2564,12 +2564,42 @@ işlev ks_program_adi(d: &değişken KabukDisk,ad: metin) -> sonuç<metin,metin>
             } } }
         }
     }
-    eğer bm_esit(ad,"sirala") { ver ks_program_adi(d,"sort"); }
-    eğer bm_esit(ad,"tekil") { ver ks_program_adi(d,"uniq"); }
-    eğer bm_esit(ad,"bas") { ver ks_program_adi(d,"head"); }
-    eğer bm_esit(ad,"son") { ver ks_program_adi(d,"tail"); }
-    eğer bm_esit(ad,"ara") { ver ks_program_adi(d,"grep"); }
+    değişken asil: metin=ks_program_takma(ad);
+    eğer değil bm_esit(asil,ad) { ver ks_program_adi(d,asil); }
+    eğer kd_harici(ad) { ver hata("bu imajda yok"); }
     ver hata("bilinmeyen komut");
+}
+işlev ks_program_takma(ad: metin) -> metin {
+    eğer bm_esit(ad,"sirala") { ver "sort"; }
+    eğer bm_esit(ad,"tekil") { ver "uniq"; }
+    eğer bm_esit(ad,"bas") { ver "head"; }
+    eğer bm_esit(ad,"son") { ver "tail"; }
+    eğer bm_esit(ad,"ara") { ver "grep"; }
+    ver ad;
+}
+// Kılavuzun yalnız ELF gerektiren konuları. echo, saat, ag, cozumle,
+// bicimle ve bul kullanıcı programı olmadan da kabukta çalışır.
+işlev kd_harici(ad: metin) -> mantıksal {
+    için konu: ["daha","kelime_avi","tablo","masaustu","kemgu","ciz","resim","goster",
+                "hesapla","duzenle","yilan","dosyalar","kilitle","ping","nc","indir",
+                "sunucu","guven","tls","tftp","paket","notlar","hesap","kedi","say",
+                "wc","head","tail","kes","cevir","sort","uniq","tee","herbiri",
+                "degistir","alanla","grep","diff","fark","teshis","merhaba","sohbet",
+                "ssh","ssh-anahtar"] {
+        eğer bm_esit(ad,konu) { ver doğru; }
+    }
+    ver yanlış;
+}
+işlev kd_konu_var(d: &değişken KabukDisk,programlar: Dizi<metin>,ad: metin) -> mantıksal {
+    değişken asil: metin=ks_program_takma(ad);
+    eğer değil kd_harici(asil) { ver doğru; }
+    için dosya: programlar {
+        eğer yol_bilesen_esit(dosya,asil) veya yol_bilesen_esit(dosya,ad) { ver doğru; }
+    }
+    eğer bm_esit(ad,"masaustu") {
+        eşleş ks_masa_kaynak(d,doğru) { hata(e)=>{} tamam(y)=>{ eğer metin_uzunluk(y)>0 { ver doğru; } } }
+    }
+    ver yanlış;
 }
 yapı KbYardimKaydi { ad: metin; aciklama: metin; }
 çıplak işlev kd_yardim_taban() -> tam64 {
@@ -2603,17 +2633,38 @@ işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
     }
     ver xs;
 }
-işlev kd_komut_satirlari() -> Dizi<metin> {
-    değişken tablo: Dizi<KbYardimKaydi> = kb_yardim_tablosu();
+// Her başvuru güncel dizinleri bir kez okur. Kurma, kaldırma ve
+// aygıt değişiminden sonra eski bir yardım listesi kalmaz.
+işlev kd_programlar(d: &değişken KabukDisk) -> Dizi<metin> {
+    değişken xs: Dizi<metin> = [];
+    değişken yuva: tam32=uefi_esp_yuva();
+    için ad: ks_yuva_adlari(d,yuva) { kd_program_ekle(xs,ad); }
+    için yol: ks_program_dizinleri(d) {
+        eşleş kd_adaylar(d,yol) { hata(e)=>{} tamam(gs)=>{
+            için g: gs { eğer değil g.dizin_mi { kd_program_ekle(xs,g.ad); } }
+        } }
+    }
+    ver xs;
+}
+işlev kd_program_ekle(xs: Dizi<metin>,dosya: metin) {
+    değişken n: tam32=metin_uzunluk(dosya);
+    eğer n>4 ve yol_bilesen_esit(metin_kes(dosya,n-4,4),".elf") {
+        kd_tab_ekle(xs,metin_kes(dosya,0,n-4));
+    }
+}
+işlev kd_komut_satirlari(d: &değişken KabukDisk) -> Dizi<metin> {
+    değişken programlar: Dizi<metin> = kd_programlar(d);
     değişken xs: Dizi<metin> = [];
     değişken satir: metin = "";
     değişken i: tam32 = 0;
-    için kayit: tablo {
-        eğer i%8==0 {
-            eğer i>0 { dizi_ekle(xs,satir); }
-            satir=kayit.ad;
-        } değilse { satir=metin_birlestir(metin_birlestir(satir," "),kayit.ad); }
-        i=i+1;
+    için kayit: kb_yardim_tablosu() {
+        eğer kd_konu_var(d,programlar,kayit.ad) {
+            eğer i%8==0 {
+                eğer i>0 { dizi_ekle(xs,satir); }
+                satir=kayit.ad;
+            } değilse { satir=metin_birlestir(metin_birlestir(satir," "),kayit.ad); }
+            i=i+1;
+        }
     }
     eğer i>0 { dizi_ekle(xs,satir); }
     ver xs;
@@ -2624,19 +2675,11 @@ işlev kd_tab_ekle(xs: Dizi<metin>,ad: metin) {
 }
 işlev kd_tab_komut(d: &değişken KabukDisk,p: &KsKabukSureci) -> Dizi<metin> {
     değişken xs: Dizi<metin> = [];
-    için k: kb_yardim_tablosu() { kd_tab_ekle(xs,k.ad); }
+    değişken programlar: Dizi<metin> = kd_programlar(d);
+    için k: kb_yardim_tablosu() { eğer kd_konu_var(d,programlar,k.ad) { kd_tab_ekle(xs,k.ad); } }
     için k: p.takmalar { kd_tab_ekle(xs,k.ad); }
     için k: p.islevler { kd_tab_ekle(xs,k.ad); }
-    için yol: ks_program_dizinleri(d) {
-        eşleş kd_adaylar(d,yol) { hata(e) => { } tamam(gs) => {
-            için g: gs {
-                değişken n: tam32 = metin_uzunluk(g.ad);
-                eğer değil g.dizin_mi ve n>4 ve bm_esit(metin_kes(g.ad,n-4,4),".elf") {
-                    kd_tab_ekle(xs,metin_kes(g.ad,0,n-4));
-                }
-            }
-        } }
-    }
+    için ad: programlar { kd_tab_ekle(xs,ad); }
     ver xs;
 }
 işlev kd_tab_baglar(d: &değişken KabukDisk,dir: metin) -> Dizi<metin> {
@@ -7917,10 +7960,16 @@ işlev ag_arac_var(d: &değişken KabukDisk,bit: tam32) -> mantıksal {
         ver (ag_arac_maske&bit)!=0;
     }
 }
-işlev kd_yardim(ad: metin) -> sonuç<mantıksal,metin> {
+işlev kd_yardim(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> {
     değişken tablo: Dizi<KbYardimKaydi> = kb_yardim_tablosu();
     için kayit: tablo {
-        eğer bm_esit(kayit.ad,ad) { ekran_cift_yaz(kayit.aciklama); ver tamam(doğru); }
+        eğer bm_esit(kayit.ad,ad) {
+            eğer kd_harici(ks_program_takma(ad)) {
+                değişken programlar: Dizi<metin> = kd_programlar(d);
+                eğer değil kd_konu_var(d,programlar,ad) { ver hata("bu imajda yok"); }
+            }
+            ekran_cift_yaz(kayit.aciklama); ver tamam(doğru);
+        }
     }
     ver hata("yardim konusu bulunamadi");
 }
@@ -11450,6 +11499,22 @@ işlev kd_esp_yuva_programlari(i: tam32) -> metin {
 }
 
 // Sistem yolu çözülürken yalnız bu oturumda açılan yuvanın uygulamaları aranır.
+işlev ks_yuva_adlari(d: &değişken KabukDisk,yuva: tam32) -> Dizi<metin> {
+    değişken adlar: Dizi<metin> = [];
+    eğer yuva==0 veya d.kok<0 { ver adlar; }
+    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:kd_esp_yuva_programlari(yuva)};
+    eşleş kv_tum(d,y,256) { hata(e)=>{} tamam(b)=>{
+        değişken bas: tam32=0; değişken son: tam32=0;
+        iken son<dizi_boyut(b) {
+            eğer oku_u8(b,son)==10 {
+                dizi_ekle(adlar,utf8_kodla(utf8_bayt_coz(b,bas,son-bas)));
+                bas=son+1;
+            }
+            son=son+1;
+        }
+    } }
+    ver adlar;
+}
 işlev ks_esp_program(d: &değişken KabukDisk,yol: metin) -> metin {
     değişken yuva: tam32=uefi_esp_yuva();
     değişken n: tam32=metin_uzunluk(yol);
@@ -11457,20 +11522,11 @@ işlev ks_esp_program(d: &değişken KabukDisk,yol: metin) -> metin {
     değişken ad: metin=metin_kes(yol,7,n-7);
     değişken i: tam32=0;
     iken i<n-7 { eğer metin_bayt(ad,i)==47 { ver yol; } i=i+1; }
-    değişken y: KabukYol=KabukYol {indeks:d.kok,yol:kd_esp_yuva_programlari(yuva)};
-    eşleş kv_tum(d,y,256) { hata(e)=>{} tamam(b)=>{
-        değişken bas: tam32=0; değişken son: tam32=0;
-        iken son<dizi_boyut(b) {
-            eğer oku_u8(b,son)==10 {
-                değişken kayit: metin=utf8_kodla(utf8_bayt_coz(b,bas,son-bas));
-                eğer yol_bilesen_esit(kayit,ad) {
-                    ver metin_birlestir(metin_birlestir(kd_esp_yuva_dizin(yuva),"/"),kayit);
-                }
-                bas=son+1;
-            }
-            son=son+1;
+    için kayit: ks_yuva_adlari(d,yuva) {
+        eğer yol_bilesen_esit(kayit,ad) {
+            ver metin_birlestir(metin_birlestir(kd_esp_yuva_dizin(yuva),"/"),kayit);
         }
-    } }
+    }
     ver yol;
 }
 
@@ -12787,8 +12843,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer bm_esit(cmd,"sonuc") { ekran_cift_yaz(tam_metin(p.son_kod)); ver tamam(doğru); }
     eğer bm_esit(cmd,"kilavuz") { ver kd_kilavuz(arg); }
     eğer bm_esit(cmd,"yardim") {
-        eğer metin_uzunluk(arg) > 0 { ver kd_yardim(arg); }
-        için sat: kd_komut_satirlari() { ekran_cift_yaz(sat); }
+        eğer metin_uzunluk(arg) > 0 { ver kd_yardim(d,arg); }
+        için sat: kd_komut_satirlari(d) { ekran_cift_yaz(sat); }
         ver tamam(doğru);
     }
     eğer bm_esit(cmd,"rota") { ver ag_rota_komut(arg); }

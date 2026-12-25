@@ -84,6 +84,15 @@ def x86(w):
                 raise ValueError(f"x86 açılış hatası {acilis[-250:]!r}")
             if b"\nmerhaba\n" not in kabuk.komut("echo merhaba").replace(b"\r\n", b"\n"):
                 raise ValueError("x86 kabuk yanıtı eksik")
+            # C92-001'in kurulum USB'sinde listeyi ve doğrudan çağrıyı karşılaştır.
+            liste = kabuk.komut("yardim").split()
+            if not {b"echo", b"masaustu", b"yardim"} <= set(liste) or {b"wc", b"bas", b"head"} & set(liste):
+                raise ValueError(f"USB yardım listesi {liste}")
+            for satir in ("yardim wc", "wc -l /veri/yardim.txt"):
+                yanit = kabuk.komut(satir).replace(b"\r\n", b"\n")
+                if yanit.count(b"HATA bu imajda yok\n") != 1:
+                    raise ValueError(f"USB {satir} {yanit}")
+            print("C92-001 USB yardim OK", flush=True)
     print("x86_64 USB KABUK_HAZIR merhaba", flush=True)
     masaustu(w, agac)
 

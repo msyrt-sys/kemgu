@@ -84,3 +84,17 @@ göre tam takımlar entegrasyonda. Saatler İstanbul saatidir.
   yalın QEMU, tek işçi, rc 0. İki tohum, 20 kesinti, 11 FLUSH grubu.
   `make -j1 test_secili TABAN=origin/entegre/86-90` açılışın üç kesinti
   noktasını geçti, ölçümde çekişme=5, harita önkoşulunda rc 2.
+
+## D · C92-001
+
+- 13.38–13.56 · `kurulum_imajlari` küçük x86_64 USB'de C92-001
+  geçti. ARM64 kurulum imajı ve yalıtılmış PXE denemesi geçti.
+  `calistir_bm_x86_paket` kurma ve kaldırma, `calistir_bm_x86_kabuk14`
+  on oturum, `calistir_kilavuz` 35 komut ve USB belgesi rc 0.
+  Takma adlar ortak işleve geçince ilk kılavuz koşusu bunları
+  bulamadı. Denetleyici artık bu işlevi ve ELF listesini denetliyor.
+- 13.56 · `calistir_bm_x86_belge15` üretilen harita önkoşulunda
+  durdu. `SUREC_KAHIN=belge15_kahin bash test/bm_x86_surec_harness.sh`
+  ile konu karşılaştırmalarını doğrudan çalıştırdım.
+- 13.58 · BELGE15 OK, 8 örnek, 178 komut, 29 kılavuz konusu.
+  Bölüm seçicisi aynı tabanla yeniden başlatıldı.
