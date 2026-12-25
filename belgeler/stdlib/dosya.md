@@ -7,7 +7,7 @@ Tasarım felsefesi: Java `FileInputStream` + checked exception tuzağına düşm
 **Genel v1 sınırlamaları:**
 - Handle ABI henüz hazır olmadığından dosya handle'ları **metin** olarak temsil edilir; geçersiz handle boş metin (`""`) ile gösterilir (sentinel).
 - Dosya modları string tabanlıdır (`"okuma"`, `"yazma"`, `"ekleme"`) — runtime'ın beklediği biçim.
-- `oku_satirlar` henüz gerçek satır ayrıştırması yapmaz (codepoint-aware split runtime gerektirir); v1'de boş dizi döner.
+- `oku_satirlar` satırları LF veya CRLF sonlarında ayırır.
 
 ---
 
@@ -167,19 +167,23 @@ eşleş oku_metin("ayar.txt") {
 işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin>
 ```
 
-Amaç: dosyayı satır satır okuyup `Dizi<metin>` döndürmek.
+Her satırın sonundaki LF veya CRLF ayracını çıkarır. Aradaki boş
+satırları korur. Sondaki LF yeni bir boş satır oluşturmaz.
 
-**SINIR (v1):** Codepoint-aware satır ayırma runtime desteği henüz olmadığından bu fonksiyon gerçek ayrıştırma yapmaz; v1'de **boş dizi** (`tamam([])`) döner. Kullanıcı içeriği `oku_metin` ile alıp `metin_kes` gibi araçlarla elle ayrıştırabilir.
+**Örnek**
 
-**Örnek:**
+`liste.txt` içinde sırasıyla elma, boş satır ve armut varsa sonuç
+`["elma", "", "armut"]` olur. Son satırın ayraçla bitmesi gerekmez.
+
 ```kemgu
 eşleş oku_satirlar("liste.txt") {
-    tamam(satirlar) => { /* v1: satirlar boş dizi */ }
-    hata(e)         => { /* boş yol durumu */ }
+    tamam(satirlar) => { yazdir_tam(dizi_boyut(satirlar)); }
+    hata(e) => { yazdir_metin(e); }
 }
 ```
 
-**Kenar durum:** Boş yol → `hata("bos yol")`. (Diğer durumlarda her zaman boş dizi döner — v1 davranışı.)
+Boş dosya için `tamam([])`, boş yol için `hata("bos yol")`,
+bulunamayan dosya için `hata("dosya yok")` döner.
 
 ---
 

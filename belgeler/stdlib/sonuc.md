@@ -1,12 +1,41 @@
 # Stdlib — `sonuc.kem`
 
-`sonuc` modülü, KEMGU'nun yerleşik `sonuç<T, E>` tipinin etrafına saran çözümleme, dönüştürme ve birleştirme yardımcıları sağlar. Modül exception/`Optional.get()` tuzağından kaçınmak için tasarlanmıştır: her hata durumu açık ve ertelenmiş (deferred) biçimde ele alınır, C++ exception unwinding maliyeti yoktur. API iki paralel katmandan oluşur: yerleşik `sonuç<T, E>` üzerine kurulu **native API** (Madde C/D parser fix ve generic callback inference ile çalışır) ve parser fix gelene kadar geçici olarak korunan, `seçimlik` çiftine dayalı yapı tabanlı **`KSonuc<T, E>` API**'si. Tüm çözümleme `eşleş` ile `tamam(v)` / `hata(e)` (ya da `değer(v)` / `hiç`) desenleri üzerinden yapılır.
+`sonuc` modülü, yerleşik `sonuç<T, E>` değerlerini dönüştürür ve
+birbirine bağlar. `eşleş` ile `tamam(v)` ve `hata(e)` kollarını ayır.
+Yapı kullanan eski kodlar için aşağıda `KSonuc<T, E>` yardımcıları da var.
 
-## Genel v1 Sınırlamaları
+## Hata tipi seçimi
 
-- **CODEGEN KISITI (native API):** `sonuç<T, E>` DÖNDÜREN generic fonksiyonlar (`tamam_yap`, `hata_yap`, `harita`, `harita_hata`, `bagla`, `opsiyonel_to_sonuc`), `E` tipi `i32`'ye inmeyen bir tiple (ör. `metin` → `ptr`) instantiate edilince `--llvm` codegen'inde yanlış IR üretir (dönüş struct'ında `E` `i32` varsayılır). Tip kontrolünden geçer ama codegen bozulur. `E` tamsayı olduğunda doğru çalışır.
-  - **Geçici çözüm:** Hata tipi olarak tamsayı kod kullanın; ya da doğrudan `tamam(v)` / `hata(m)` yazıp sonucu hemen `eşleş` ile tüketin (struct'ı fonksiyon sınırından geçirmeyin). Bu codegen sınırı stdlib dışıdır.
-- **`KSonuc<T, E>` (geçici yapı tabanlı API):** Parser fix gelene kadar korunan paralel API. `seçimlik<T>` + `seçimlik<E>` çiftiyle temsil edilir. `harita` / `harita_hata` / `bagla` / `dene` muadilleri yalnızca somut `tam32`/`metin` tipleri için sağlanır (generic callback v2'de gelecek). Yeni kod native `sonuç<T, E>` tercih etmelidir.
+Sayı veya metin kullanabilirsin. Aşağıdaki örneği `sonuc` modülünün
+işlevleriyle derlediğinde ilk satıra `42`, ikinci satıra `dosya yok` yazar.
+Başarısız sonuçta `harita` ve `bagla` değeri değiştirmeden iletir.
+
+```kem
+işlev iki_kati(x: tam32) -> sonuç<tam32, metin> {
+    ver tamam(x * 2);
+}
+işlev main() -> tam32 {
+    değişken a: sonuç<tam32, metin> = tamam_yap(21);
+    değişken b: sonuç<tam32, metin> = hata_yap("yok");
+    değişken c: sonuç<tam32, metin> = harita(b, |x: tam32| x + 1);
+    değişken d: sonuç<tam32, metin> = bagla(c, iki_kati);
+    değişken e: sonuç<tam32, metin> = harita_hata(d, |s: metin| metin_birlestir("dosya ", s));
+    değişken f: sonuç<tam32, metin> = opsiyonel_to_sonuc(hiç, "dosya yok");
+    eşleş bagla(a, iki_kati) {
+        tamam(x) => { yazdir_tam(x); }
+        hata(h) => { ver 1; }
+    }
+    eşleş e {
+        hata(h) => { yazdir(h); }
+        tamam(x) => { ver 2; }
+    }
+    eşleş f {
+        hata(h) => { eğer değil metin_esit(h, "dosya yok") { ver 3; } }
+        tamam(x) => { ver 4; }
+    }
+    ver 0;
+}
+```
 
 ---
 
@@ -26,7 +55,7 @@ Verilen değeri başarılı bir `sonuç` (`tamam`) olarak sarar. Generic context
 değişken r: sonuç<tam32, tam32> = tamam_yap(42);  // tamam(42)
 ```
 
-Kenar durum: `sonuç<T, E>` döndürdüğü için yukarıdaki CODEGEN KISITI geçerlidir — `E` tamsayı olmayan bir tiple instantiate edilirse codegen bozulur. Doğrudan `tamam(d)` yazmakla aynı semantiğe sahiptir.
+Bu örnekte sonuç, doğrudan `tamam(42)` yazmakla aynıdır.
 
 ### hata_yap
 
@@ -42,7 +71,7 @@ Verilen hata değerini başarısız bir `sonuç` (`hata`) olarak sarar. Generic 
 değişken r: sonuç<tam32, tam32> = hata_yap(404);  // hata(404)
 ```
 
-Kenar durum: CODEGEN KISITI gereği `E` tamsayı olmalı; doğrudan `hata(h)` ile eşdeğerdir.
+Bu örnekte sonuç, doğrudan `hata(404)` yazmakla aynıdır.
 
 ### basarili_mi
 
@@ -110,7 +139,7 @@ harita(tamam(21), |x: tam32| x * 2)   // tamam(42)
 harita(hata(1),   |x: tam32| x * 2)   // hata(1) (f çağrılmaz)
 ```
 
-Kenar durum: `hata` kolunda `f` hiç çağrılmaz, hata değeri korunur. `sonuç<U, E>` döndürdüğünden CODEGEN KISITI geçerli (`E` tamsayı olmalı). Tüm `eşleş` kolları `ver` ile bittiği için açık varsayılan dönüş gerekmez.
+`hata` kolunda `f` çağrılmaz. Hata değeri korunur.
 
 ### harita_hata
 
@@ -127,7 +156,7 @@ harita_hata(hata(404), |e: tam32| e + 1000)  // hata(1404)
 harita_hata(tamam(7),  |e: tam32| e + 1000)  // tamam(7) (f çağrılmaz)
 ```
 
-Kenar durum: `tamam` kolunda `f` çağrılmaz. CODEGEN KISITI: hem `E` hem `F` tamsayı değilse codegen bozulabilir.
+`tamam` kolunda `f` çağrılmaz. Başarı değeri korunur.
 
 ### bagla
 
@@ -149,7 +178,7 @@ bagla(tamam(0), böl)   // hata(1)  (f sıfır kontrolüyle hata döndürdü)
 bagla(hata(9), böl)    // hata(9)  (f çağrılmaz, önceki hata geçer)
 ```
 
-Kenar durum: `harita`'dan farkı `f`'in kendisinin bir `sonuç` döndürmesidir, böylece iç içe sarmalama (`sonuç<sonuç<...>>`) oluşmaz. CODEGEN KISITI geçerli.
+`f` bir sonuç döndürür. `bagla` bu sonucu yeniden `tamam` içine sarmaz.
 
 ### sonuc_to_opsiyonel
 
@@ -200,13 +229,13 @@ opsiyonel_to_sonuc(değer(7), 404)  // tamam(7)
 opsiyonel_to_sonuc(hiç, 404)       // hata(404)
 ```
 
-Kenar durum: `sonuç<T, E>` döndürdüğünden CODEGEN KISITI burada da geçerlidir — `E` tamsayı olmalı, metin hata kodu için şimdilik tamsayı kullanın. Gövde sonundaki `ver hata(hata_degeri);` ulaşılamaz varsayılandır.
+`hiç` girdisinde ikinci argüman hata değeri olur. Metin kullanan örnek için [hata tipi seçimine](#hata-tipi-seçimi) bak.
 
 ---
 
 ## `KSonuc<T, E>` — Geçici yapı tabanlı API
 
-`KSonuc<T, E>`, parser fix gelene kadar korunan yapı tabanlı sonuç temsilidir. İki opsiyonel alandan oluşur:
+`KSonuc<T, E>` iki seçimlik alandan oluşur.
 
 ```
 yapı KSonuc<T, E> {
@@ -215,7 +244,7 @@ yapı KSonuc<T, E> {
 }
 ```
 
-Native API'den farkı, codegen kısıtından etkilenmeden `metin` gibi tamsayı olmayan hata tiplerini de struct alanı olarak taşıyabilmesidir. Yeni kod native `sonuç<T, E>`'yi tercih etmelidir.
+Yeni kodda iki alanı ayrı ayrı denetlemek yerine yerleşik `sonuç<T, E>` üzerinde `eşleş` kullanabilirsin.
 
 ### k_tamam
 

@@ -9,7 +9,7 @@ işlev cevir_oku(s: metin) -> sonuç<Dizi<CevirBayt>,metin> {
         i=i+1;
         değişken k: mantıksal=b==92;
         eğer k {
-            eğer i==n { ver hata("HATA cevir yarim kacis"); }
+            eğer i==n { ver hata("HATA cevir Kaçış yarım kaldı. Ters eğik çizgiden sonra karakter girin."); }
             b=(metin_bayt(s,i) olarak tam32)&255; i=i+1;
             eğer b==110 { b=10; }
             değilse eğer b==114 { b=13; }
@@ -32,7 +32,7 @@ işlev cevir_genislet(ham: Dizi<CevirBayt>) -> sonuç<Dizi<tam32>,metin> {
             değişken ara: CevirBayt=dizi_al(ham,i+1);
             eğer ara.bayt==45 ve değil ara.kacis {
                 değişken son: CevirBayt=dizi_al(ham,i+2);
-                eğer son.bayt<b { ver hata("HATA cevir ters aralik"); }
+                eğer son.bayt<b { ver hata("HATA cevir Aralık ters. Küçük değeri önce yazın."); }
                 iken b<son.bayt { dizi_ekle(s,b); b=b+1; }
                 i=i+2;
             }
@@ -55,7 +55,7 @@ işlev cevir_uygula(a: Dizi<tam32>,b: Dizi<tam32>) -> tam64 {
     değişken i: tam32=0;
     iken i<256 { dizi_ekle(tablo,i); i=i+1; }
     değişken son: tam32=dizi_boyut(b)-1;
-    eğer son<0 ve dizi_boyut(a)>0 { ver mt_hata("HATA cevir hedef kume bos"); }
+    eğer son<0 ve dizi_boyut(a)>0 { ver mt_hata("HATA cevir Hedef küme boş. En az bir karakter yazın."); }
     i=0;
     iken i<dizi_boyut(a) {
         değişken k: tam32=i;
@@ -64,7 +64,7 @@ işlev cevir_uygula(a: Dizi<tam32>,b: Dizi<tam32>) -> tam64 {
         i=i+1;
     }
     değişken p: tam64=mt_ayir(MT_BLOK);
-    eğer p==0 { ver mt_hata("HATA cevir bellek"); }
+    eğer p==0 { ver mt_hata("HATA cevir Bellek yetmedi. Kullanmadığınız programları kapatın."); }
     değişken n: tam64=sis_oku(0,p,MT_BLOK);
     iken n>0 {
         değişken j: tam64=0;
@@ -72,17 +72,17 @@ işlev cevir_uygula(a: Dizi<tam32>,b: Dizi<tam32>) -> tam64 {
             sis_bayt_koy(p+j,dizi_al(tablo,sis_bayt_al(p+j)));
             j=j+1;
         }
-        eğer değil mt_aktar(p,n) { ver mt_hata("HATA cevir yazma"); }
+        eğer değil mt_aktar(p,n) { ver mt_hata("HATA cevir Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
         n=sis_oku(0,p,MT_BLOK);
     }
-    eğer n<0 { ver mt_hata("HATA cevir okuma"); }
+    eğer n<0 { ver mt_hata("HATA cevir Girdi okunamadı. Dosyayı veya boruyu denetleyin."); }
     ver mt_bitir(0);
 }
 
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken i: tam64=1;
     eğer argc>1 ve mt_arg_esit(sis_argv(argv,1),"--") { i=2; }
-    eğer argc!=i+2 { ver mt_hata("HATA cevir kaynak hedef"); }
+    eğer argc!=i+2 { ver mt_hata("HATA cevir Küme sayısı yanlış. Kaynak ve hedef kümelerini yazın."); }
     eşleş cevir_kume(sis_argv(argv,i)) {
         hata(e) => { ver mt_hata(e); }
         tamam(a) => {

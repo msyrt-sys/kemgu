@@ -12491,7 +12491,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     }
     eğer bm_esit(cmd,"giris") veya bm_esit(cmd,"cikis") { ver hata("etkilesimli oturum komutu"); }
     eğer bm_esit(cmd,"kimlik") {
-        eğer metin_uzunluk(arg)>0 { ver hata("kimlik arguman almaz"); }
+        eğer metin_uzunluk(arg)>0 { ver hata("kimlik ek değer almaz. Yalnız kimlik yazın."); }
         ekran_cift_yaz(kd_tamsayi(kd_tamsayi(d.hesap,d.uid olarak tam64),d.gid olarak tam64));
         ver tamam(doğru);
     }
@@ -12599,7 +12599,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         hiç => { }
     }
     eğer bm_esit(cmd,"ortam") {
-        eğer metin_uzunluk(arg)>0 { ver hata("ortam arguman almaz"); }
+        eğer metin_uzunluk(arg)>0 { ver hata("ortam ek değer almaz. Yalnız ortam yazın."); }
         için g: p.ortam { ekran_cift_yaz(metin_birlestir(metin_birlestir(g.ad,"="),g.deger)); }
         ver tamam(doğru);
     }
@@ -12786,7 +12786,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         ver tamam(doğru);
     }
     eğer bm_esit(cmd,"isler") {
-        eğer metin_uzunluk(arg)>0 { ver hata("isler arguman almaz"); }
+        eğer metin_uzunluk(arg)>0 { ver hata("isler ek değer almaz. Yalnız isler yazın."); }
         ks_isleri_yaz(p); ver tamam(doğru);
     }
     eğer bm_esit(cmd,"oldur") { ver ks_sinyal_komut(p,arg); }
@@ -12957,9 +12957,9 @@ işlev kb_ikame_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: m
     değişken eski_n: tam32 = 0;
     değişken bellek: tam64 = 0;
     güvensiz {
-        eğer ekran_ikame_derinlik>=8 { ver hata("komut ikame derinlik siniri"); }
+        eğer ekran_ikame_derinlik>=8 { ver hata("İç içe çok fazla komut var. Komutları ayrı çalıştırın."); }
         bellek=malloc(EKRAN_IKAME_BOY olarak tam64) olarak tam64;
-        eğer bellek==0 { ver hata("komut ikame bellegi"); }
+        eğer bellek==0 { ver hata("Komut için bellek yetmedi. Kullanmadığınız programları kapatın."); }
         eski=ekran_ikame_taban;
         eski_n=ekran_ikame_n;
         ekran_ikame_taban=bellek;
@@ -12998,7 +12998,7 @@ işlev kb_ikame_yurut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: m
     güvensiz { free(bellek olarak *tam8); }
     eşleş r { hata(e) => { ver hata(e); } tamam(v) => { } }
     eğer cikis!=0 { ver hata(metin_birlestir("komut ikame cikis ",tam_metin(cikis))); }
-    eğer n<0 veya n>EKRAN_IKAME_BOY { ver hata("komut ikame cikti siniri veya NUL"); }
+    eğer n<0 veya n>EKRAN_IKAME_BOY { ver hata("Çıktı uzun veya NUL içeriyor. Kısa bir metin çıktısı kullanın."); }
     iken n>0 ve oku_u8(b,n-1)==10 { n=n-1; }
     ver tamam(utf8_kodla(utf8_bayt_coz(b,0,n)));
 }
@@ -13027,7 +13027,7 @@ işlev kb_genislet(d: &değişken KabukDisk,p: &değişken KsKabukSureci,s: meti
                 } }
             } değilse {
                 değişken kom: metin = kb_yazi_kirp(metin_kes(s,i+2,son-i-3));
-                eğer metin_uzunluk(kom)==0 { ver hata("komut ikame bos"); }
+                eğer metin_uzunluk(kom)==0 { ver hata("Komut ikamesi boş. Parantez içine bir komut yazın."); }
                 eşleş kb_ikame_yurut(d,p,kom,x,xb,indeks,h,tr) { hata(e) => { ver hata(e); } tamam(v) => {
                     sonuc=metin_birlestir(sonuc,v);
                 } }
@@ -13626,7 +13626,7 @@ işlev ks_oturum_coz(b: Dizi<dtam8>) -> sonuç<KsOturumKaydi,metin> {
         eğer c==10 {
             eğer i-bas>1024 veya dizi_boyut(satirlar)>=6 { ver hata("oturum satir siniri"); }
             dizi_ekle(satirlar,utf8_kodla(utf8_bayt_coz(b,bas,i-bas)));bas=i+1;
-        } değilse eğer c<32 veya c==127 { ver hata("oturum gecersiz karakter"); }
+        } değilse eğer c<32 veya c==127 { ver hata("Oturum kaydında denetim karakteri var. Oturumu yeniden kaydedin."); }
         i=i+1;
     }
     eğer bas!=i veya dizi_boyut(satirlar)!=6 veya değil bm_esit(dizi_al(satirlar,0),"KEMOT41") {

@@ -72,7 +72,7 @@ işlev grep_duyarsiz(s: metin) -> metin {
 
 işlev grep_oku(r: &değişken Regex,fd: tam64,ayar: GrepAyar) -> tam64 {
     değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI+1);
-    eğer p==0 { ver mt_hata("HATA grep bellek"); }
+    eğer p==0 { ver mt_hata("HATA grep Bellek yetmedi. Kullanmadığınız programları kapatın."); }
     değişken o: MtOkuyucu=mt_okuyucu(fd,p);
     değişken satir: tam64=p+MT_BLOK;
     değişken bulundu: mantıksal=yanlış;
@@ -82,16 +82,16 @@ işlev grep_oku(r: &değişken Regex,fd: tam64,ayar: GrepAyar) -> tam64 {
         değişken boy: tam64=mt_icerik_boyu(satir,n);
         sis_bayt_koy(satir+boy,0);
         değişken metin_degeri: metin=sis_dize(satir);
-        eğer (metin_uzunluk(metin_degeri) olarak tam64)!=boy { ver mt_hata("HATA grep NUL bayti"); }
+        eğer (metin_uzunluk(metin_degeri) olarak tam64)!=boy { ver mt_hata("HATA grep Girdide NUL var. Arama için metin dosyası seçin."); }
         eğer eslesir(r,metin_degeri)!=ayar.ters {
             bulundu=doğru;
-            eğer ayar.numara ve (değil mt_yaz(tam_metin(sira)) veya değil mt_bayt_yaz(58)) { ver mt_hata("HATA grep yazma"); }
-            eğer değil mt_satir_yaz(satir,boy) { ver mt_hata("HATA grep yazma"); }
+            eğer ayar.numara ve (değil mt_yaz(tam_metin(sira)) veya değil mt_bayt_yaz(58)) { ver mt_hata("HATA grep Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
+            eğer değil mt_satir_yaz(satir,boy) { ver mt_hata("HATA grep Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
         }
         sira=sira+1;
         n=mt_siradaki(&değişken o,satir);
     }
-    eğer n<0 { ver mt_hata("HATA grep okuma veya satir siniri"); }
+    eğer n<0 { ver mt_hata("HATA grep Okuma başarısız. Dosyayı ve satır uzunluğunu denetleyin."); }
     eğer bulundu { ver mt_bitir(0); }
     ver mt_bitir(1);
 }
@@ -121,11 +121,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     }
     eğer argc<i+1 veya argc>i+2 { ver mt_hata("HATA ara [-niv] desen [dosya]"); }
     değişken desen: metin=sis_argv(argv,i);
-    eğer metin_uzunluk(desen)>128 { ver mt_hata("HATA grep desen siniri"); }
+    eğer metin_uzunluk(desen)>128 { ver mt_hata("HATA grep Desen çok uzun. En çok 128 bayt kullanın."); }
     eğer a.duyarsiz { desen=grep_duyarsiz(desen); }
     değişken fd: tam64=0;
     eğer argc==i+2 { fd=mt_fd(sis_argv(argv,i+1)); }
-    eğer fd<0 { ver mt_hata("HATA grep dosya"); }
+    eğer fd<0 { ver mt_hata("HATA grep Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin."); }
     eşleş derle(desen) {
         hata(e) => { ver mt_hata("HATA grep desen"); }
         tamam(r) => { değişken gecici: Regex=r; ver grep_oku(&değişken gecici,fd,a); }

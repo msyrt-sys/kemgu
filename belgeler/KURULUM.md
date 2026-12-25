@@ -1,6 +1,7 @@
 # Kurulum paketlerinin kaynakları
 
-[Kurulum ve ilk açılış](KEMGU_Kurulum.md) ile başla.
+Kurulum için [derleyici paketlerini](kurulum/README.md) ve gerekiyorsa
+[QEMU paketlerini](kurulum/qemu.md) kullan.
 Bu tablo bakım içindir. CI ile yerel geliştirme ortamında açıkça
 istenen paketleri gösterir. Temel sistem araçları ayrıca gerekir.
 

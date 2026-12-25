@@ -158,7 +158,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
                 eğer metin_bayt(s,1)==116 {
                     eğer metin_uzunluk(deger)!=1 { ver mt_hata("HATA sort ayrac bir bayt olmali"); }
                     değişken ayrac: tam32=(metin_bayt(deger,0) olarak tam32)&255;
-                    eğer ayar.ayrac>=0 ve ayar.ayrac!=ayrac { ver mt_hata("HATA sort bir ayrac bekliyor"); }
+                    eğer ayar.ayrac>=0 ve ayar.ayrac!=ayrac { ver mt_hata("HATA sort Ayıraçlar farklı. -t ile yalnız bir ayıraç belirtin."); }
                     ayar.ayrac=ayrac;
                 } değilse eğer değil sort_anahtar(deger,&değişken ayar) { ver mt_hata("HATA sort anahtar"); }
             } değilse {
@@ -174,7 +174,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             }
         }
     }
-    eğer argc>i+1 { ver mt_hata("HATA sort bir dosya bekliyor"); }
+    eğer argc>i+1 { ver mt_hata("HATA sort Fazla girdi var. Tek bir dosya belirtin."); }
     değişken fd: tam64=0;
     eğer i<argc { fd=mt_fd(sis_argv(argv,i)); }
     eğer fd<0 { ver mt_hata("HATA sort dosya"); }
