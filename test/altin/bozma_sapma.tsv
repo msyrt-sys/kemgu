@@ -49,14 +49,14 @@
 1753,1755,1756,4496	T014	tipi belirlenemeyen annotasyonsuz `tamam(..)`/`hata(..)`/`hiç` bağlaması; C kabul ediyor, IR geçersizdi (D-1036)
 14175	OK	blok kapanışta `ver 7` bildirilen dönüşü (dtam32) alır; C bağlamı yok sayıp reddediyordu (D-1036)
 1480,2790,3862,3890,7931,15753	OK	annotasyonsuz generic yapı literali tipini alanlarından alır (D-1037); C `K<>` bırakıp okumayı reddediyordu
-10553	T048	tip argümansız generic ad (`x: K`) boyutsuz tip üretiyordu; C kabul ediyordu (D-1037)
+10553	T048,T050	tip argümansız generic ad (`x: K`) boyutsuz tip üretiyordu; C kabul ediyordu (D-1037)
 569,751	CP005	geri alınmış yetkiden `delege` edilemez (D-1040); C akışı izlemiyordu
 10877,16925,16927,17053	E012	sabit kendi değerine dayanamaz; C yalnız doğrudan adı değil ifadeyi de geçiriyordu
 7136,12064,12066,14593	T001	küresel değişkenin değeri bildirilen tiple karşılaştırılır (D-1040); C atlıyordu
 12068,12071	T001,T047	küresel değişkenin tipi (D-1040) ile silinmiş `ver` (D-1020) birlikte
 16621,16623,16624	T030	generic sınır her argümanda sorulur (D-1040); C yapı olmayan argümanı atlıyordu
 16627	T030,T047	generic sınır (D-1040) ile silinmiş `ver` (D-1020) birlikte
-10690,10692,10804,10951,10952,16632,17257	T031	bilinmeyen özellik bildirimde de tanıdır (D-1040); C yalnız çağrıda bakıyordu
+10690,10692,10951,10952,16632,17257	T031	bilinmeyen özellik bildirimde de tanıdır (D-1040); C yalnız çağrıda bakıyordu
 9563	T022	`&T` üstünden dizi alanı değişmez (D-1039); C yerleşiklerde `&`yi yazılabilir sayıyordu
 4576,8444	T014	çıkarılamayan tip parametresi (D-1040); C tam32 varsayıyordu
 971	T043	işaretsiz bağlamda eksi literal (D-1040); C sarıyordu
@@ -64,3 +64,5 @@
 6106,6398,6407,6408,6618,6905,6927	OK	`tekkez_olustur(5)` beklenen `tekkez<T>`den bağlam alır (D-1040); C tam32 sayıyordu
 7090,8103,8643,8883,9550,9555,9824,10015,16842,17464	OK	bit işleçlerinde literal beklenen tipi alır (D-1040); C tam32 sayıyordu
 4253,11536	T043	yerleşiğin `tam32` argümanında sığmayan literal (D-1042); C kabul edip geçersiz IR üretiyordu
+10804	T011,T031	bilinmeyen `T` ve bilinmeyen özellik `A`; `<A: A>` parametresi kendi sınırını tanımlamaz
+15956,16436,16437	T050	kendini doğrudan içeren yapı (D-1044); C kabul ediyordu

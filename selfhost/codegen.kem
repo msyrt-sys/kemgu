@@ -22294,12 +22294,12 @@ işlev tip_adi_bilinir_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     eğer bilinen_skaler_mi(ad) { ver doğru; }
     eğer yetki_kaynak_tipi_mi(ad) { ver doğru; }   // D-370
     eğer yapi_var_mi(p, ad) { ver doğru; }
-    eğer cesit_var_mi(p, ad) { ver cesit_gorunur(p, ad); }
     // [D-1006] tip parametresi yalnız KENDİ bildiriminde görünür (başka işlevin `T`si self'te kabul ediliyordu).
     eğer p.tpg_acik == 1 {
         değişken i: tam32 = 0;
         iken i < dizi_boyut(p.tpg) { eğer metin_esit(dizi_al(p.tpg, i), ad) { ver doğru; } i = i + 1; }
     } değilse eğer generic_param_adi_mi(p, ad) { ver doğru; }
+    eğer cesit_var_mi(p, ad) { ver cesit_gorunur(p, ad); }   // parametreden SONRA: başka dosyanın özel `E`si `f<E>`yi örtmez
     // Küresel ad tablosu: çapraz-dosya `dışa` yapı/çeşit adları burada.
     eğer (fn_idx(p, ad) >= 0) veya ayrilmis_yerlesik_mi(ad) veya (metin_esit(sabit_tipi(p, ad), "?") == yanlış) { ver yanlış; }   // [D-999]
     // (İşlev/sabit adlarını da içerir → aynı adlı bir tip için tanı KAÇAR;
@@ -29728,6 +29728,71 @@ işlev uye_var_mi(p: &değişken Ayr, mad: metin, uad: metin) -> mantıksal {   
     }
     ver yanlış;
 }
+işlev ozel_kaydet(p: &değişken Ayr, mod: metin, ad: metin) -> tam32 {
+    dizi_ekle(p.priv_mod, mod); dizi_ekle(p.priv_ad, ad);
+    değişken y: metin = yazilan_ad(ad);
+    eğer metin_esit(y, ad) == yanlış { dizi_ekle(p.priv_mod, mod); dizi_ekle(p.priv_ad, y); }
+    ver 0;
+}
+// İçe aktarılan dosyadaki iç modülün (`yol` = `dosya.ic`) `genel` olmayan üyeleri. Aynı dosyanın içinden erişim serbesttir.
+işlev ozel_ic_kaydet(p: &değişken Ayr, mp: &değişken Ayr, m: tam32, yol: metin) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_al(mp.a_cs, m) {
+        değişken c: tam32 = dizi_al(mp.cocuk, dizi_al(mp.a_cb, m) + i);
+        eğer dizi_al(mp.a_tk, c) == TK_MODUL { ozel_ic_kaydet(p, mp, c, mangle(yol, dizi_al(mp.a_deg, c))); }
+        değilse eğer (tanim_kind_mi(dizi_al(mp.a_ad, c)) veya (dizi_al(mp.a_tk, c) == TK_KURESEL)) ve (dizi_al(mp.a_tk, c) != TK_OZELLIK) {
+            eğer gen_isaretli_mi(mp, c) == yanlış { ozel_kaydet(p, yol, dizi_al(mp.a_deg, c)); }
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev nitelikli_literal_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.yo_lit) { eğer dizi_al(p.yo_lit, i) == n { ver doğru; } i = i + 1; }
+    ver yanlış;
+}
+// Yalın tip adı `ad` yalnız başka dosyaların özel tipi mi? (`kullan lib;` sonrası `K`)
+işlev yalin_ozel_tip_mi(p: &değişken Ayr, n: tam32, ad: metin) -> mantıksal {
+    eğer (oh_ilk(p, ad) < 0) veya (si_ilk(p, ad) >= 0) veya tn_gp_mi(p, n, ad) { ver yanlış; }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.uye_ad) {
+        eğer metin_esit(dizi_al(p.uye_ad, i), ad) { eğer ozel_uye_mi(p, dizi_al(p.uye_mod, i), ad) == yanlış { ver yanlış; } }
+        i = i + 1;
+    }
+    i = 0;
+    iken i < dizi_boyut(p.a_tk) {   // bu dosyanın kendi tanımı
+        eğer tanim_kind_mi(dizi_al(p.a_ad, i)) { eğer metin_esit(dizi_al(p.a_deg, i), ad) { ver yanlış; } }
+        i = i + 1;
+    }
+    ver doğru;
+}
+// T041, nitelikli adın bütün yerlerinde: tip konumu, yapı literali, iç modül üyesi (`lib::K`, `lib::ic::f`).
+// `m002_yol_kontrol` yalnız `dosya::üye` biçimindeki değeri görür; aynı yerde ikinci tanı basılmaz.
+işlev yol_gizliligi(p: &değişken Ayr, son: tam32) -> tam32 {   // `son`: kök düğüm; içe aktarılan imzaların kopyaları ondan sonradır
+    eğer dizi_boyut(p.priv_ad) == 0 { ver 0; }
+    değişken n: tam32 = 0;
+    iken n < son {
+        eğer (dizi_al(p.a_tk, n) == TK_YOL) ve (dizi_al(p.a_cs, n) > 0) ve (oh_ilk(p, dizi_al(p.a_deg, n)) >= 0) {
+            değişken sol: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
+            değişken m: metin = modul_anahtari(yol_metni(p, sol));
+            değişken ilk: tam32 = sol;
+            iken (dizi_al(p.a_tk, ilk) == TK_YOL) ve (dizi_al(p.a_cs, ilk) > 0) { ilk = dizi_al(p.cocuk, dizi_al(p.a_cb, ilk)); }
+            değişken b: metin = dizi_al(p.a_deg, ilk);
+            değişken r: tam32 = 0;
+            iken (r < dizi_boyut(p.kr_bas)) ve ((n < dizi_al(p.kr_bas, r)) veya (n >= dizi_al(p.kr_son, r))) { r = r + 1; }
+            değişken yer: metin = p.kim;
+            eğer r < dizi_boyut(p.kr_bas) { yer = dizi_al(p.kr_kim, r); }
+            değişken bm: metin = bag_modulu(p, b, yer);
+            eğer metin_uzunluk(bm) > 0 { m = metin_birlestir(bm, metin_kes(m, metin_uzunluk(b), metin_uzunluk(m) - metin_uzunluk(b))); }
+            eğer ozel_uye_mi(p, m, dizi_al(p.a_deg, n)) ve (dugumde_hata_var(p, n, "T041") == yanlış) { sekil_hata(p, n, "T041"); }
+        } değilse eğer (dizi_al(p.a_tk, n) == TK_TIP_BASIT) veya ((dizi_al(p.a_tk, n) == TK_YAPI_OLUSTUR) ve (nitelikli_literal_mi(p, n) == yanlış)) {
+            eğer yalin_ozel_tip_mi(p, n, dizi_al(p.a_deg, n)) ve (dugumde_hata_var(p, n, "T011") == yanlış) { sekil_hata(p, n, "T041"); }
+        }
+        n = n + 1;
+    }
+    ver 0;
+}
 işlev ozel_uye_mi(p: &değişken Ayr, mad: metin, uad: metin) -> mantıksal {
     değişken i: tam32 = oh_ilk(p, uad);   // [H0] priv_ad karma zinciri
     iken i >= 0 {
@@ -30520,17 +30585,15 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, importer_dizin: metin, 
             }
         }
         // D-363 T041 (private-by-default): DOSYA-modülünün `genel` İŞARETSİZ
-        // üyeleri dışarıdan erişilemez. `dışa` sarmalı ve `genel` işaretlisi muaf;
-        // dosya-içi `modül m { }` blokları bu yola girmediği için doğal olarak muaf.
+        // üyeleri dışarıdan erişilemez. `dışa` sarmalı ve `genel` işaretlisi muaf.
         // [D-590] Legacy düzleştirme SİLİNDİ: her `kullan` yeni biçimdir,
         // `genel` işaretsiz üye DAİMA özel (T041).
         eğer tanim_kind_mi(cad) ve (dizi_al(mp.a_tk, c) != TK_OZELLIK) {   // `genel özellik` yazılamaz: özellik her zaman açıktır
             eğer gen_isaretli_mi(&değişken mp, c) == yanlış {
-                dizi_ekle(p.priv_mod, mky);
-                dizi_ekle(p.priv_ad, dizi_al(mp.a_deg, c));
-                eğer metin_esit(yazilan_ad(dizi_al(mp.a_deg, c)), dizi_al(mp.a_deg, c)) == yanlış { dizi_ekle(p.priv_mod, mky); dizi_ekle(p.priv_ad, yazilan_ad(dizi_al(mp.a_deg, c))); }
+                ozel_kaydet(p, mky, dizi_al(mp.a_deg, c));
             }
         }
+        eğer metin_esit(cad, "MODUL") { ozel_ic_kaydet(p, &değişken mp, c, mangle(mky, dizi_al(mp.a_deg, c))); }
         eğer metin_esit(cad, "KULLAN") {
             // [D-819] D7d: modülün kendi ithalatı. `genel kullan` adları bu modülden
             // YENİDEN dışa verilir (ye_*); sade `kullan` adları bu modülün ÖZEL üyesidir
@@ -31543,6 +31606,7 @@ işlev kontrol_program(p: &değişken Ayr, kok: tam32) -> tam32 {
     py_baslatan_topla(p);
     sonsuz_tip_kontrol(p);
     kontrol_ust(p, kok);
+    yol_gizliligi(p, kok);
     bildirim_sinirlari(p);
     py_pas(p);   // [D-1039]
     eğer dizi_boyut(p.rt_node) > 0 { rt_topla(p, kok, ""); rt_pas(p, kok); }
