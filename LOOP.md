@@ -1056,7 +1056,8 @@
 - [x] G124 (✓ D-1069) [M] (D-1067 yolunda bulundu, SESSİZ YANLIŞ) aynı modül dosyasına iki ayrı yolla ulaşılınca (`l::say` ve kardeş dosyadan `say`) modül iki kez
   yükleniyordu: işlevler ve küresel durum iki kopya, sayaç 4 yerine 2. Örnek: `test/moduller/ana_ayni_dosya_iki_yol.kem`, `ana_d1069_*.kem`,
   `test/ornekler/d1069_kok.kem`.
-- [ ] G126 [S] (D-1069 sırasında görüldü, eski) yalnız İÇ modülde (`modül m { kullan … }`) yazılan `kullan` `--check`ten geçip IR üretiminde düşebiliyor.
+- [ ] G139 [S] (D-1073 sırasında ölçüldü) dönüşü olan kısa `iken doğru` döngüsü her çağrıda tahliye bölgesi açıyor: kabukta +51 MB. Ömür boyu döngüden ayrılmalı.
+- [x] G126 [S] (D-1073) (D-1069 sırasında görüldü, eski) yalnız İÇ modülde (`modül m { kullan … }`) yazılan `kullan` `--check`ten geçip IR üretiminde düşebiliyor.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [ ] G122 [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyor.
 - [ ] G123 [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
@@ -6254,6 +6255,13 @@
   boş metin veriyordu. D-1070 ölçümünde ARM kabuğu geçerli dosya adına "dosya adi veya boyu" dedi (kod noktaları dizisi ayrılamamış). Artık konakta ve çekirdekte
   `PANIK: bellek bitti`; sonucu denetleyen çağıran `kdl_bolge_ayir_dene` kullanır (dizi büyütme kendi iletisini korur, ön ayırma ipucudur). Kilit, semafor, bariyer ve
   kanal oluşturma da panik verir: boş tutamaçta kilit işlemsiz sayılıyordu. Kapı `calistir_bellek_bitti` (18 koşu; eski çalışma zamanında 12'si kırmızı).
+- 2026-12-25 D-1073 (G126, H3): İÇ MODÜLDE `kullan`. DT-MOD-002 `kullan`ı modül gövdesinde de sayar; derleyici yalnız dosya düzeyindekini yüklüyordu.
+  Artık denetim, IR, `--bagimliliklar` ve `--birim` iç modüldekini de yükler; ad o modülde ve onun iç modüllerinde görünür. `genel kullan` iç modülden
+  yeniden yayımlar ve gelen işlevin imzası denetlenir. SESSİZ YANLIŞ da kapandı: iç modülün seçtiği `kat`, üst düzeydeki aynı adlı işleve bağlanıyordu
+  (42 yerine 23). Var olan programların kararı değişmedi; `ana_takma_ayri`nın bağımlılık çıktısında sahte T040 kalktı. İlk biçim kabukta `--llvm`
+  belleğini 117'den 168 MB'a çıkardı (`calistir_derleme_olcum` yakaladı): `fn_coz`/`sabit_coz`daki `iken doğru` her çağrıda tahliye bölgesi açıyordu.
+  AÇIK (gevşek, sonuç doğru): iç modülün seçtiği YAPI adı dışarıda da kabul edilir. G139: sık çağrılan küçük işlevde `iken doğru` çağrı başına
+  bölge açar ve çağırana bağlar; derleyici bunu ömür boyu döngüden ayırmıyor.
 - 2026-12-25 D-1072 (G125, H3, SESSİZ YANLIŞ): `main` tanımlayan giriş dosyasını kendi modülü (ya da kendisi) içe aktarırsa T051. Dosya hem program hem modül olarak
   iki kez yükleniyor, küresel sayacı iki ayrı yerde sayıyordu (3 yerine 2). `Ayr.giris_dos` giriş dosyasının düzgün yolunu tutar; `main`siz kütüphane dosyalarının karşılıklı
   ithalatı serbesttir. Örnekler: `ana_d1072_giris_hata`, `_kendi_hata` (T051), `_karsilikli` (41), `d1072_x`/`_y` (tek başına OK).

@@ -1,0 +1,4 @@
+// [D-1073] Dosya düzeyindeki seçili ad iç modülde de geçerlidir (eskiden denetimden geçip geçersiz IR veriyordu). Beklenen 42.
+kullan d1073::say::{kat, K, Kutu, kur};
+modül a { genel işlev f() -> tam32 { değişken k: Kutu = kur(5); ver kat(15) + K + k.v; } }
+işlev main() -> tam32 { ver a::f(); }

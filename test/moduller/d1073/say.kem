@@ -1,0 +1,9 @@
+// [D-1073] İç modüllerden alınan modül. Sayaç tek kopyadır.
+küresel değişken sayac: tam32 = 0;
+genel yapı Kutu { genel v: tam32; }
+genel çeşit Renk { Kirmizi, Say(tam32) }
+genel sabit K: tam32 = 7;
+genel işlev artir() -> tam32 { güvensiz { sayac = sayac + 1; ver sayac; } }
+genel işlev kat(x: tam32) -> tam32 { ver x * 2; }
+genel işlev kur(v: tam32) -> Kutu { ver Kutu { v: v }; }
+genel işlev kac(r: Renk) -> tam32 { eşleş r { Renk::Kirmizi => { ver 1; } Renk::Say(n) => { ver n; } } }
