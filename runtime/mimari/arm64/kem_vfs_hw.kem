@@ -2103,6 +2103,8 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eşleş kb_islev_bul(p.islevler,cmd) {
         hiç=>{} değer(f)=>{ver av_islev_cagir(d,p,f,arg);}
     }
+    // Tanımın tamamını yalnız çok satırlı betik planlayıcısı okuyabilir.
+    eğer bm_esit(cmd,"islev") { ver hata("islev tanimini betik icinde yazin"); }
     eğer bm_esit(cmd,"disa") veya bm_esit(cmd,"dışa") { ver kb_disa_yaz(p.ortam,p.disari,arg); }
     eğer bm_esit(cmd,"ozet") { ver kd_ozet_komut(d,arg,yanlış); }
     eğer bm_esit(cmd,"base64") { ver kd_ozet_komut(d,arg,doğru); }

@@ -19,6 +19,8 @@ calistir_ag105: calistir_kem_os_arm $(X86_KAHIN_ON) $(BUILD)/codegen$(EXE) tests
 calistir_arm_masa102 masa102_8s: export KEMGU_ELF_ONBELLEK := 1
 masa102_8s calistir_arm_masa_eslik arm93_kisa: $(BUILD)/codegen$(EXE)
 
+calistir_x86_masaustu_pxe: $(BUILD)/kdl_runtime.o
+
 lint: lint105
 lint105:
 	@git diff --check origin/main -- tests/qemu/*105* tests/drivers/mk/105-* test/kapi_haritasi.d/105-* docs/drivers/codex105_*
