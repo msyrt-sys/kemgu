@@ -368,7 +368,7 @@ def programlar():
     """ad -> (dosya adı, metin); modül satırlarının adı biçimle biter."""
     r = {'ihlal\t' + a: s for a, s in P.items()}
     for i, (x, ust) in enumerate([(x, 0) for x in T] + [(x, 1) for x in U]):
-        nit = re.sub(ISLEVLER, r'lib::\1(', x)
+        nit = re.sub(r'\b(Ck|Cr|Cd|Ci)::', r'lib::\1::', re.sub(ISLEVLER, r'lib::\1(', x))   # yapıcı ve desen yolu
         for bicim, bas, govde in (('tek', LIB, x), ('secili', K, x), ('nitelikli', 'kullan lib;\n' + K, nit)):
             r['modul\t%02d %s' % (i, bicim)] = (bas + (govde if ust else '') + '\nişlev main() -> tam32 {\n' + B
                                               + ('' if ust else govde) + '\nver 0;\n}\n')
