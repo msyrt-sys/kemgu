@@ -1,6 +1,7 @@
 # kapi	bir_konuk_MiB	eszamanli_konuk_ust_siniri
 # 512 MiB / iki konuk genel tavanı. Konuk matrisleri ve 2 GiB kabuk ayrıca yazılır.
 # Büyük hücre kaynakları: pc21_matris.py, pc_matris.py, bm_x86_nic_harness.sh ve bm_uefi.py.
+# İki derleyici aynı anda üçer kesinti konuğu açabilir.
 calistir_ag_es	512	2
 calistir_arm_ag_yalitim	512	2
 calistir_arm_bag_nesli	512	2
@@ -45,7 +46,6 @@ calistir_bm_x86_cok_surec_cocuk	512	2
 calistir_bm_x86_cok_surec_cocuk_bolum_1	512	1
 calistir_bm_x86_cok_surec_cocuk_bolum_6	512	1
 calistir_bm_x86_cok_surec_hesap	512	2
-# İki derleyici aynı anda üçer kesinti konuğu açabilir.
 calistir_bm_x86_disk	384	6
 calistir_bm_x86_disk_hata	512	2
 calistir_bm_x86_donanim	512	2
@@ -183,3 +183,5 @@ calistir_arm_kabul89	1024	2
 calistir_x86_akicilik89	1024	2
 calistir_x86_ek89	1024	2
 calistir_x86_kabul89	1024	2
+calistir_bm_arm_gorev_bellek	512	2
+calistir_bm_x86_gorev_bellek	512	2
