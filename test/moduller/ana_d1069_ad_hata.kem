@@ -1,5 +1,5 @@
 // D-1069: `test::ornekler::d1069_kok_say` adına iki dosya varıyor (yanındaki ve depo kökündeki). İçerikleri aynı olsa da
 // iki modüldürler ve tek ada sığmazlar: T046, sessizce birleştirilmezler.
 kullan test::ornekler::yan;
-kullan d::uzak;
+kullan d1069::uzak;
 işlev main() -> tam32 { ver yan::f() * 10 + uzak::f(); }
