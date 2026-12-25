@@ -1,0 +1,6 @@
+// [D-1069] İçeriği aynı iki AYRI dosya iki modüldür (komşuları da `kullan sayac;` yazar): iki sayaç. Çıkış 32.
+kullan d1069::sol::sayac olarak sol;
+kullan d1069::sag::sayac olarak sag;
+kullan d1069::sol::uc::{sol_say};
+kullan d1069::sag::uc::{sag_say};
+işlev main() -> tam32 { sol::say(); sol_say(); sag::say(); ver sol::say() * 10 + sag_say(); }

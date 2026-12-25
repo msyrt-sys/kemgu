@@ -1,0 +1,5 @@
+// [D-1069] `modül::ad`, tam yol ve takma ad aynı modülü gösterir; komşu önce yüklenir. 2, 3, 4, 5 → çıkış 14.
+kullan d1069::ust;
+kullan d1069::say;
+kullan d1069::say olarak s;
+işlev main() -> tam32 { ver ust::iki() + say::art() + d1069::say::art() + s::art(); }

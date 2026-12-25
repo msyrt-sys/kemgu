@@ -1,0 +1,2 @@
+kullan sayac;
+genel işlev sol_say() -> tam32 { ver sayac::say(); }

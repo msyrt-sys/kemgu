@@ -1,4 +1,4 @@
-// [G124] `say` iki yoldan geliyor: buradan `d1068::say`, `ust`ten `say`. Tek modül, tek sayaç: 4.
-kullan d1068::say::{art};
-kullan d1068::ust::{iki};
+// [G124] `say` iki yoldan geliyor: buradan `d1069::say`, `ust`ten `say`. Tek modül, tek sayaç: 4.
+kullan d1069::say::{art};
+kullan d1069::ust::{iki};
 işlev main() -> tam32 { art(); iki(); ver art(); }

@@ -1,0 +1,2 @@
+kullan dip::{dip_art};
+genel işlev yan_art() -> tam32 { ver dip_art(); }

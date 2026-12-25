@@ -1,0 +1,15 @@
+// [D-1069] Giriş dosyası `d1069::tur`, komşusu `tur` yoluyla alır.
+küresel değişken uretilen: tam32 = 0;
+genel yapı Kutu { genel n: tam32; }
+genel çeşit Renk { Sade, Tonlu(tam32) }
+genel yapı Cift<T> { genel a: T; genel b: T; }
+özellik Olcu { işlev olc(&kendin) -> tam32; }
+uygula Kutu { işlev iki_kat(&kendin) -> tam32 { ver kendin.n * 2; } }
+uygula Olcu için Kutu { işlev olc(&kendin) -> tam32 { ver kendin.n + 100; } }
+uygula<T> Cift<T> { işlev ikinci(&kendin) -> T { ver kendin.b; } }
+genel işlev kutu(n: tam32) -> Kutu { güvensiz { uretilen = uretilen + 1; } ver Kutu { n: n }; }
+genel işlev adet() -> tam32 { güvensiz { ver uretilen; } }
+genel işlev ac(k: Kutu) -> tam32 { ver k.n; }
+genel işlev ton(r: Renk) -> tam32 { eşleş r { Renk::Sade => { ver 1; } Renk::Tonlu(t) => { ver t; } } }
+genel işlev cift<T>(a: T, b: T) -> Cift<T> { ver Cift { a: a, b: b }; }
+genel işlev olcum<T: Olcu>(x: T) -> tam32 { ver x.olc(); }

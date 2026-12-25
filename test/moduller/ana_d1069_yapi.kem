@@ -1,0 +1,7 @@
+// [D-1069] İki yoldan gelen aynı yapı birbirinin yerine geçer, metodu tektir, üretim sayacı ortaktır. Çıkış 38.
+kullan d1069::tur::{Kutu, kutu, ac, adet};
+kullan d1069::komsu::{komsu_kutu, komsu_ac};
+işlev main() -> tam32 {
+    değişken a: Kutu = komsu_kutu(4);
+    ver ac(a) + komsu_ac(kutu(7)) + a.iki_kat() + adet();
+}

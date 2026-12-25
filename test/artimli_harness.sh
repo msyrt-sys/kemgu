@@ -60,6 +60,14 @@ adim "orta gövdesi (K3)" "orta" 46
 EK=--tahliye-yok
 adim "--tahliye-yok (bayrak girdi karmasında)" "__giris__ alt jen orta" 46
 adim "--tahliye-yok, değişiklik yok" "" 46
+# [D-1069] Modülün kimliği dosyasıdır: iki yoldan alınan modül tek birimdir; ayrı derlemede iki ad gerektiren karışım sessiz kopya değil hatadır.
+artimli() { "$PY" tools/kemgu_artimli.py --derleyici "$CODEGEN" --kemgu "$CODEGEN" --runtime "$RT" --onbellek "$W/ob_$1" --cikti "$W/$1$EXE" "$2" > "$W/surucu.out" 2> "$W/surucu.err"; }
+r=-1; if artimli ucyol test/moduller/ana_d1069_uc_yol.kem; then timeout 20 "$W/ucyol$EXE" > /dev/null 2>&1; r=$?; fi
+olcum=$((olcum+1)); [ "$r" -eq 75 ] || { echo "  🔴 iki yoldan alınan modül: çıkış $r, beklenen 75"; hata=1; }
+if artimli kok test/ornekler/d1069_kok.kem || ! command grep -q "iki ayri yolla aliniyor" "$W/surucu.err"; then
+    echo "  🔴 komşu ve kök yolu karışımı ayrı derlemede söylenmedi"; hata=1
+fi
+olcum=$((olcum+1))
 if [ "$hata" -eq 0 ]; then
     echo "=== artımlı derleme: $olcum adım · gövde değişikliği bağımlıları yeniden derletmiyor (K3) ==="
     exit 0

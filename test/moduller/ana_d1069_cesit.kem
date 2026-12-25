@@ -1,0 +1,8 @@
+// [D-1069] Çeşit iki yönde de eşleşir. Çıkış 41.
+kullan d1069::komsu::{komsu_renk, komsu_ton};
+kullan d1069::tur::{Renk, ton};
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    eşleş komsu_renk(20) { Renk::Sade => { ver 90; } Renk::Tonlu(n) => { t = n; } }
+    ver t + ton(komsu_renk(3)) + komsu_ton(Renk::Sade) + komsu_ton(Renk::Tonlu(10));
+}

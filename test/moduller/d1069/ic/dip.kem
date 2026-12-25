@@ -1,0 +1,3 @@
+// [D-1069] Üç yoldan alınır: `d1069::ic::dip` (giriş), `ic::dip` (orta), `dip` (yan).
+küresel değişken n: tam32 = 0;
+genel işlev dip_art() -> tam32 { güvensiz { n = n + 1; ver n; } }

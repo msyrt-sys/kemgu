@@ -1053,8 +1053,9 @@
 - [x] G118 (✓ 25.12 kuruldu) [S] G6 koşucusunda `qemu-system-aarch64` yok: `test_surucu_genis` orada başlamıyor (ortak ön koşul ARM ister).
 - [x] G119 (✓ bilinçli davranış; gerekçe `test/garanti/modul_farki.tsv`: metotsuz özellikte zararsız, metotluda T024 çıkıyor) [S] (D-1062) seçilerek alınan yinelenmiş `uygula`da T024 eksik (`T024_uygunluk_kontrol_2.kem`, `calistir_modul_cifti`nin tek bilinen farkı).
 - [x] G120 (✓ D-1065, dalga 101) [S] (D-1060) çekirdek `kanal`ında iki gönderen/iki alan; kesme girişinde FP/NEON saklama.
-- [ ] G124 [M] (D-1067 yolunda bulundu, SESSİZ YANLIŞ) aynı modül dosyasına iki ayrı yolla ulaşılınca (`l::say` ve kardeş dosyadan `say`) modül iki kez
-  yükleniyor: işlevler ve küresel durum iki kopya, sayaç 4 yerine 2. Metotlu modülde bugün T024. Örnek: `test/moduller/ana_ayni_dosya_iki_yol.kem`.
+- [x] G124 (✓ D-1069) [M] (D-1067 yolunda bulundu, SESSİZ YANLIŞ) aynı modül dosyasına iki ayrı yolla ulaşılınca (`l::say` ve kardeş dosyadan `say`) modül iki kez
+  yükleniyordu: işlevler ve küresel durum iki kopya, sayaç 4 yerine 2. Örnek: `test/moduller/ana_ayni_dosya_iki_yol.kem`, `ana_d1069_*.kem`,
+  `test/ornekler/d1069_kok.kem`.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [ ] G122 [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyor.
 - [ ] G123 [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
@@ -6150,6 +6151,14 @@
     Artımlı sürücü `--tahliye-yok`u girdi karmasına katar. Kapılar: `tahliye_dongu`, `tahliye_uret`, `birim96`, `artimli`, `test/tahliye/olcek.kem`.
   - D-1067 (H3/H1, G116, G123): iki modül aynı tipe aynı adlı metodu yazarsa içe aktaran `kullan` satırında T024 (eskiden denetim geçiyor, clang
     "invalid redefinition" veriyordu). Çekirdeğin `kdl_bolge_ekle`si blok listesini artık baştan yürümüyor (alt'ın blokları etkin bloğun ardına).
+  - D-1069 (H1/H3, G124, sessiz yanlış): modülün kimliği dosyasıdır. Aynı dosyaya hangi yolla gidilirse gidilsin tek modül yüklenir; işlevleri,
+    küreselleri, tipleri, metotları tektir. Ad içe aktaranın yolundan kurulur (`a::b` içindeki `kullan c` → `a::c`), yollar ayrıştırmadan önce sözcüklerde
+    o ada çevrilir (`ithal_coz`, `yollari_cevir`; IR yolunda `yollari_cevir_metin`). Ayrı derlenen birim aynı adı kendi yolundan bulur; `--bagimliliklar`
+    dosyayı bir kez listeler, `--birim-modul` ile birlikte komşuları programdaki adlarıyla verir. İç içe `kullan` modül dosyasının dizininden aranır.
+    Döngüsel içe aktaran modüller artık ayrı birim olarak da derleniyor (eskiden clang "redefinition"). İçeriği aynı iki dosya iki modüldür; ikisi tek ada
+    varıyorsa artık T046 (eskiden sessizce birleşiyordu).
+    Sınır: bir dosyaya hem komşu (`komsu`) hem kökten (`sub::komsu`) yolla gidilirse tek parça derleme doğru, ayrı derleme `--bagimliliklar`da hata verir.
+    `ay_bol` uzun metinde kareseldi (her baytta dizginin sonu aranıyordu), doğrusal oldu.
   - te97 (25.12) kırmızılarının kökü D-1063'tü: `dosya_metni` beş dosya işlevi daha çağırıyor, KEMGU-OS'un kullanıcı kütüphanesinde yoktular → konuktaki
     derleyici bağlanmıyordu (hedefli kapılar konakta yeşildi; bu bağı yalnız tam takım ölçüyor). x86 ve ARM64 karşılıkları yazıldı.
   - `kabuk_check` bellek tavanı 85 → 90 MB: girdi büyüdü (dalga 100/101 kabuk kodu); aynı girdide tohum 80,5, yeni derleyici 85,5 MB. Oran kuralı
