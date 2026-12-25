@@ -141,3 +141,38 @@ kullanıcı uygulamalarını derlerken clang 18, x86_64-none, genel
 yazmaçlarla `kes_float_yuvarla` için `__unorddf2` istedi. Bağlayıcı
 bu simgeyi bulamadı. `origin/main` içindeki 0dec1d4d düzeltmesi
 birleştirmeyle alındı. Dalga 93 derleyici değişikliği içermiyor.
+
+## C · İlk sunum ve sayfa tuşları
+
+ARM64 konak, x86_64 QEMU TCG. `make -j1 calistir_x86_akicilik89 ORNEK89=20`.
+4 MiB, 65.536 satır, aynı dizinde 399 başka dosya. Süreler konuk TSC
+farkından ms. Son sürümde Dalga 46 ile aynı CPU sınıfı seçiliyor.
+
+| Yol | İlk p50 / p95 / en kötü | Son p50 / p95 / en kötü |
+|---|---:|---:|
+| Belge ilk ekran | 1022,31 / 1307,75 / 1379,15 | 99,43 / 108,50 / 111,50 |
+| Page Down / Page Up | 17,53 / 23,90 / 24,93 | 6,84 / 7,72 / 7,72 |
+| Klasör | 266,35 / 325,77 / 357,23 | 97,48 / 115,42 / 117,26 |
+| Sürükleme | 11,50 / 12,32 / 58,92 | 10,20 / 11,45 / 12,04 |
+
+Önceki sayfa yolu tüm pencereyi çiziyordu. Aynı kapasite sınıfında
+yalnız dar çizimi kapatan kontrolün p95'i 12,87 ms, bunun çizim
+p95'i 11,77 ms, sunum 0,63 ms. Dar çizim açıkken aynı kopyada
+7,15 / 6,27 / 0,19 ms. Bu denetim çizim maliyetini ayırıyor.
+Dalga 89'daki 21,76 ms'nin tamamını tek bir değişikliğe bağlamıyor.
+Eski pencere gövdesiyle yeni glif, ön ve arka renkler karşılaştırılıp
+satırdaki ilk ve son fark arasındaki alan yeniden çiziliyor. Bütün
+satırların farklı olduğu belgede kazanç daha düşük olabilir.
+
+Önceki dosya akışı ilk çizimden önce bütün veriyi okuyor ve satırları
+dizinliyordu. Şimdi 64 KiB üstünde, boyut kontrolü geçince ilk 16 KiB
+içinden UTF-8 sınırında bir önizleme ve Yükleniyor iletisi çiziliyor.
+Dizin zincirinin tümü doğrulanıyor. Eksik sektör dönüşlerinde önceki
+baytlar yeniden kopyalanmıyor. Büyük dizinde son bileşenin tam adı
+bulunduğunda arama duruyor. Kısmi liste önbelleğe girmiyor. Tam ad
+yoksa harf katlama için tüm kayıtlar işleniyor.
+
+İkinci geçişte dosya yeniden açılıp tüm içerik denetleniyor. Yeni
+girdi bu geçişi bekler. Süre ölçütü ilk görünür kareye aittir.
+İlk satırı ve yükleme iletisini pikselden, 65.536 aramasını seçimin
+renginden ve Bulundu satırından, başa ve sona gitmeyi görüntüden sınadım.

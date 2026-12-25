@@ -57,3 +57,30 @@ göre tam takımlar entegrasyonda. Saatler İstanbul saatidir.
   12.51'de aynı işlemci sınıfında arşivlenen ilk ELF ile geri deneme
   %6,865, rc 1. A ve B için seçili kapılarda güncel çekirdeğin üç
   kesinti noktası da geçti, kullanıcı aracı bağlanırken C93-001 çıktı.
+- 12.52 · `git merge origin/main` (5638dc5e), köprü tabanı artık
+  96afec77. `make -j1 test_secili TABAN=origin/entegre/86-90` için
+  yerel make sarmalayıcısı aynı sınırla devam ediyor. Konuk araç
+  bağlandı. 13.10'da açılış medyanı 505,6 / 421 ms, beş çekişmeli
+  örnek nedeniyle kapı ÖLÇÜLEMEDİ. Seçici üretilen haritada durdu.
+
+## C · H6
+
+- 12.53 · İlk dört önizlemede belge p95 720,93 ms, kaydırma
+  5,60 ms. Zinciri tek geçişte kopyalama ile belge 233,40 ms.
+  Son bileşen için tam ad eşleşmesini kullanan kopyada 106,06 ms.
+- 13.14 · Aynı çekirdek ELF dosyasıyla 20 tam pencere ve 20 hücre farkı
+  örneği. Kaydırma 12,87 → 7,15 ms. Hücre farkını kapatan kopya
+  `atir 00009` pikselinde rc 1. FAT eşitliğini tersine çevirmek
+  yeni testte çalıştırma çıkışı 2 verdi. Dizin, sektör, sektör yazma
+  testleri geri alınca geçti.
+- 13.20 · `make -j1 calistir_x86_akicilik89 ORNEK89=20` ile
+  `make -j1 -f Makefile -f tests/drivers/Makefile.drivers dalga48-duzenle`
+  rc 0. İlk ekran en kötü 111,50 ms, sayfa p95 7,72 ms. Boşta
+  60,868 sn, 52 örneğin 49'u HLT, kesme vektörü yalnız 0x30.
+  İlk kesinti80 çağrısında QEMU seri soket aktarılamadan rc 1 ile
+  kapandı. Yerel kilit için kullanılan sabit 9 numaralı tanıtıcı
+  dinamik hale getirildi. İkinci deneme yalın QEMU ile.
+- 13.36 · 321 köprü testi rc 0. `make -j1 calistir_x86_bolum_kesinti`
+  yalın QEMU, tek işçi, rc 0. İki tohum, 20 kesinti, 11 FLUSH grubu.
+  `make -j1 test_secili TABAN=origin/entegre/86-90` açılışın üç kesinti
+  noktasını geçti, ölçümde çekişme=5, harita önkoşulunda rc 2.

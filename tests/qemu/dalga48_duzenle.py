@@ -20,11 +20,12 @@ from surec_kahin import kullanici_bellek
 
 def profil_kaynagi(kaynak, w, *, tum_tuslar=False):
     s = kaynak.read_text(encoding='utf-8')
-    bas = '                eğer t.tur==MENU_DUZENLE ve '
-    satir = next(l for l in s.splitlines() if l.startswith(bas) and 'kod==46' in l)
-    son = '                eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }\n'
-    i = s.index(satir)
+    bas = '                değişken sayfa: mantıksal=t.tur==MENU_DUZENLE'
+    son = '                } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }\n'
+    assert s.count(bas) == 1
+    i = s.index(bas)
     j = s.index(son, i) + len(son)
+    assert 'belge_hucreleri_al(' in s[i:j] and 'belge_hucre_farki(' in s[i:j]
     if tum_tuslar:
         i = s.index('            değişken kod: tam64=sis_alan(olay,1);', s.index('girdi_basi=masa_profil_saat();'))
         j = s.index('            eğer kopyalandi {', i)
@@ -33,20 +34,24 @@ def profil_kaynagi(kaynak, w, *, tum_tuslar=False):
          + s[i:j] + '                güvensiz {\n'
          '                    değişken adres: tam64=(&dalga48_kare_sure) olarak *tam64 olarak tam64;\n'
          '                    term_sayi_koy(adres,0,masa_profil_saat()-dalga48_bas);\n'
+         '                    term_sayi_koy((&dalga93_cizim) olarak *tam64 olarak tam64,0,masa_profil_cizim);\n'
+         '                    term_sayi_koy((&dalga93_sunum) olarak *tam64 olarak tam64,0,masa_profil_sunum);\n'
          '                    dalga48_kare_adet=dalga48_kare_adet+1;\n'
          '                }\n' + s[j:])
     p = w / 'masaustu.kem'
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(s + '\nküresel değişken dalga48_kare_sure: tam64=0;\n'
+                 'küresel değişken dalga93_cizim: tam64=0;\n'
+                 'küresel değişken dalga93_sunum: tam64=0;\n'
                  'küresel değişken dalga48_kare_adet: tam64=0;\n', encoding='utf-8')
     return p
 
 
-def kare_oku(c, elf, *, sure=3):
+def kare_oku(c, elf, *, sure=3, asamalar=None):
     semboller = subprocess.check_output(['llvm-nm', '--defined-only', elf], text=True)
     adresler = {l.split()[-1]: int(l.split()[0], 16) for l in semboller.splitlines()
-                if l.endswith((' dalga48_kare_sure', ' dalga48_kare_adet'))}
-    assert adresler.keys() == {'dalga48_kare_sure', 'dalga48_kare_adet'}
+                if l.endswith((' dalga48_kare_sure', ' dalga48_kare_adet', ' dalga93_cizim', ' dalga93_sunum'))}
+    assert adresler.keys() == {'dalga48_kare_sure', 'dalga48_kare_adet', 'dalga93_cizim', 'dalga93_sunum'}
     pid = c.sayi('ksv_ekran_sahibi')
     cr3, = [k for p, _, k in surec_sayfalari(c) if p == pid]
 
@@ -61,6 +66,8 @@ def kare_oku(c, elf, *, sure=3):
         assert sayi('dalga48_kare_adet') == once + 1
         cevrim = sayi('dalga48_kare_sure')
         assert cevrim > 0
+        if asamalar is not None:
+            asamalar.append((sayi('dalga93_cizim'), sayi('dalga93_sunum')))
         return cevrim
 
     return kare
