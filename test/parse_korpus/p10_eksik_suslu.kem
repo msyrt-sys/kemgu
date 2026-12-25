@@ -1,0 +1,14 @@
+// Kapanmamış gövde sonraki bildirimin satırında biter; girintideki bildirimler ait oldukları yerde kalır.
+yapı S {
+    a: tam32;
+işlev f(s: S) -> tam32 {
+    eğer s.a == 1 {
+        ver 1;
+uygula S {
+    işlev g(&kendin) -> tam32 {
+        ver kendin.a;
+    }
+}
+işlev main() -> tam32 {
+    ver f(S { a: 1 });
+}

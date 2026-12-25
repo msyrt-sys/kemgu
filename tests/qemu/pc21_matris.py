@@ -1,4 +1,5 @@
 """Seri kablo olmasa da kgun, bellek haritası ve GOP bağımsız QMP gözlemleridir."""
+from tus import gonder as tus_gonder
 import os
 from pathlib import Path
 import struct
@@ -64,7 +65,7 @@ def hucre(w,i):
         assert oku('kl_hid_indeksi',4)<0x80000000
         for key in ('p','w','d','ret'):
             once=oku('kl_rapor_sayisi')
-            q.call('send-key',{'keys':[dict(type='qcode',data=key)],'hold-time':12})
+            tus_gonder(q.call, [key], 12)
             adet=1 if key=='ret' else 2
             wait_for(p,lambda:oku('kl_rapor_sayisi')>=once+adet)
         wait_for(p,lambda:b'\n/ev\nKABUK_HAZIR\n' in gunluk())

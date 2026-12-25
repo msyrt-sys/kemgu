@@ -42,7 +42,7 @@
   "bilinmeyen": [
     2,
     "",
-    "Bilinmeyen bayrak: --bilinmeyen\nKullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)\n  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1\n  --llvm        LLVM IR\n  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0\n  --token --parse --ast   ara gosterimler\n  --arayuz      modul arayuzu (genel ogelerin imzalari)\n  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)\n  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)\n  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme\n  --tahliye  --tahliye-uret   bolge tahliyesi yuruyuculeri\n  --mimari arm64|x86_64|x86_64-none\n  --tip-atla    tip hatalarina ragmen IR uret\n  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)\n  --help, -h    bu yardim\n"
+    "Bilinmeyen bayrak: --bilinmeyen\nKullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)\n  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1\n  --llvm        LLVM IR\n  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0\n  --token --parse --ast   ara gosterimler\n  --arayuz      modul arayuzu (genel ogelerin imzalari)\n  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)\n  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)\n  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme\n  --tahliye  --tahliye-yok   omur boyu dongude bellek tahliyesi (konakta varsayilan acik, ciplak hedefte kapali)\n  --mimari arm64|x86_64|x86_64-none\n  --tip-atla    tip hatalarina ragmen IR uret\n  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)\n  --help, -h    bu yardim\n"
   ],
   "check_hata": [
     1,
@@ -77,12 +77,12 @@
   "tek_help": [
     0,
     "",
-    "Kullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)\n  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1\n  --llvm        LLVM IR\n  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0\n  --token --parse --ast   ara gosterimler\n  --arayuz      modul arayuzu (genel ogelerin imzalari)\n  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)\n  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)\n  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme\n  --tahliye  --tahliye-uret   bolge tahliyesi yuruyuculeri\n  --mimari arm64|x86_64|x86_64-none\n  --tip-atla    tip hatalarina ragmen IR uret\n  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)\n  --help, -h    bu yardim\n"
+    "Kullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)\n  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1\n  --llvm        LLVM IR\n  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0\n  --token --parse --ast   ara gosterimler\n  --arayuz      modul arayuzu (genel ogelerin imzalari)\n  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)\n  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)\n  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme\n  --tahliye  --tahliye-yok   omur boyu dongude bellek tahliyesi (konakta varsayilan acik, ciplak hedefte kapali)\n  --mimari arm64|x86_64|x86_64-none\n  --tip-atla    tip hatalarina ragmen IR uret\n  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)\n  --help, -h    bu yardim\n"
   ],
   "tek_h": [
     0,
     "",
-    "Kullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)\n  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1\n  --llvm        LLVM IR\n  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0\n  --token --parse --ast   ara gosterimler\n  --arayuz      modul arayuzu (genel ogelerin imzalari)\n  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)\n  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)\n  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme\n  --tahliye  --tahliye-uret   bolge tahliyesi yuruyuculeri\n  --mimari arm64|x86_64|x86_64-none\n  --tip-atla    tip hatalarina ragmen IR uret\n  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)\n  --help, -h    bu yardim\n"
+    "Kullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)\n  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1\n  --llvm        LLVM IR\n  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0\n  --token --parse --ast   ara gosterimler\n  --arayuz      modul arayuzu (genel ogelerin imzalari)\n  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)\n  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)\n  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme\n  --tahliye  --tahliye-yok   omur boyu dongude bellek tahliyesi (konakta varsayilan acik, ciplak hedefte kapali)\n  --mimari arm64|x86_64|x86_64-none\n  --tip-atla    tip hatalarina ragmen IR uret\n  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)\n  --help, -h    bu yardim\n"
   ],
   "tek_mimari": [
     2,
@@ -102,7 +102,7 @@
   "tek_yok": [
     2,
     "",
-    "Bilinmeyen bayrak: --yok\nKullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)\n  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1\n  --llvm        LLVM IR\n  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0\n  --token --parse --ast   ara gosterimler\n  --arayuz      modul arayuzu (genel ogelerin imzalari)\n  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)\n  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)\n  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme\n  --tahliye  --tahliye-uret   bolge tahliyesi yuruyuculeri\n  --mimari arm64|x86_64|x86_64-none\n  --tip-atla    tip hatalarina ragmen IR uret\n  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)\n  --help, -h    bu yardim\n"
+    "Bilinmeyen bayrak: --yok\nKullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)\n  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1\n  --llvm        LLVM IR\n  --checkdump   duz tani dokumu: kod<TAB>satir<TAB>sutun, cikis 0\n  --token --parse --ast   ara gosterimler\n  --arayuz      modul arayuzu (genel ogelerin imzalari)\n  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)\n  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)\n  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme\n  --tahliye  --tahliye-yok   omur boyu dongude bellek tahliyesi (konakta varsayilan acik, ciplak hedefte kapali)\n  --mimari arm64|x86_64|x86_64-none\n  --tip-atla    tip hatalarina ragmen IR uret\n  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)\n  --help, -h    bu yardim\n"
   ],
   "tek_lsp": [
     0,
@@ -141,7 +141,7 @@
   ],
   "ir_tahliye": [
     0,
-    "target triple = \"aarch64-unknown-none-elf\"\ndefine ptr @ad\ndefine internal void @\"kdl.tasi.isle\"",
+    "target triple = \"aarch64-unknown-none-elf\"\ndefine ptr @ad",
     ""
   ],
   "ir_tahliye-uret": [
@@ -207,7 +207,7 @@
   "dizin": [
     1,
     "",
-    "Kaynak okunamadi\n"
+    "Kaynak okunamadi: '.' bir dizin. Icindeki bir .kem dosyasinin yolunu verin.\n"
   ],
   "yol": [
     0,
@@ -217,7 +217,7 @@
   "olmayan": [
     1,
     "",
-    "Dosya acilamadi: yok.kem\nKaynak okunamadi\n"
+    "Kaynak okunamadi: 'yok.kem' yok. Adi ve calisma dizinini denetleyin.\n"
   ],
   "bos": [
     0,

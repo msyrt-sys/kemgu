@@ -8,7 +8,7 @@ Aşağıdaki Bash komutlarını depo kökünde çalıştır. `kur` örneği derl
 ```sh
 make -j2 build/kemgu build/kdl_runtime.o
 kur() {
-    build/kemgu --llvm --tahliye "test/ornekler/programlar/$1/ana.kem" > "build/$1.ll" &&
+    build/kemgu --llvm "test/ornekler/programlar/$1/ana.kem" > "build/$1.ll" &&
     clang -O1 "build/$1.ll" build/kdl_runtime.o -pthread -lm -o "build/$1"
 }
 dene() {

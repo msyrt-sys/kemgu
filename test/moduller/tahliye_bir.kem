@@ -1,0 +1,15 @@
+// ana_tahliye_birim.kem'in modülü: kendi ömür boyu döngüsü, dışa açık `Kutu` ve özel `Durum`.
+genel yapı Kutu { genel ad: metin; genel xs: Dizi<metin>; }
+yapı Durum { ad: metin; }
+genel işlev calis(k: &değişken Kutu, n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    değişken d: Durum = Durum { ad: "" };
+    iken doğru {
+        eğer i == n { ver metin_uzunluk(d.ad); }
+        d.ad = metin_birlestir("a", tam_metin(i olarak tam64));
+        k.ad = d.ad;
+        eğer i % 10 == 0 { dizi_ekle(k.xs, d.ad); }
+        i = i + 1;
+    }
+    ver 0;
+}

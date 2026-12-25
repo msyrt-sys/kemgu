@@ -19,6 +19,7 @@ from fat_yazici import MERHABA
 from hizlandirici import ayarla
 from psf_kahin import screendump, kabuk_goruntu, karsilastir
 from uefi_kabuk_kahin import keys
+from tus import kabuk_vur
 
 RTC = datetime(2026,7,14,9,42)
 
@@ -212,16 +213,38 @@ def sha(path):
 
 
 def ovmf_yeniden_esle(w, veri):
-    """Hub arkasındaki disk OVMF kabuğundan SONRA sayılırsa `startup.nsh` bulunmaz ve kabuk istemde kalır (KVM'de ölçüldü: 0/8).
-    İstemdeki kabuğa haritayı yenilet ve aynı betiği çalıştır. Soket hemen kapanır: okunmayan dolu soket konuğu durdurur."""
+    """Firmware kabuğunda her harfin yankısını, map sonrasında yeni istemi bekle."""
     if not veri.rstrip().endswith((b'Shell>', b'Shell> \x1b[0m\x1b[37m\x1b[40m')):
         return False
     with socket.socket(socket.AF_UNIX) as uart:
         uart.settimeout(5)
         uart.connect(str(w/'dalga12-uart.sock'))
-        for harf in b'map -r\rfs0:\\startup.nsh\r':
-            uart.sendall(bytes([harf]))
-            time.sleep(0.02)
+        uart.settimeout(.01)
+        # Bir recv çağrısı imleç dizisini bölebilir. ANSI renk ve imleç
+        # komutundaki rakamlar fs0: komutundaki sıfırın yankısı değildir.
+        def yankila(hedef):
+            ham = bytearray()
+
+            def al():
+                try:
+                    parca = uart.recv(4096)
+                except (BlockingIOError, socket.timeout):
+                    return b''
+                if not parca:
+                    raise EOFError('OVMF seri soketi kapandı')
+                ham.extend(parca)
+                return re.sub(rb'\x1b\[[0-9;?]*[a-zA-Z]?', b'', ham)
+
+            bekle(f'OVMF yankısı {hedef!r}', al, lambda s: hedef in s, sure=5, aralik=.002)
+
+        for satir in (b'map -r', b'fs0:\\startup.nsh'):
+            for c in satir:
+                harf = bytes([c])
+                uart.sendall(harf)
+                yankila(harf)
+            uart.sendall(b'\r')
+            if satir == b'map -r':
+                yankila(b'Shell>')
     return True
 
 
@@ -294,44 +317,7 @@ class Console:
             down=bas, key=dict(type='qcode', data=ad)))]})
 
     def vurus(self, ad, *degistiriciler):
-        # Birleşik tuşlarda bırakmayı QEMU sanal saatine kur. Yüklü konakta
-        # iki QMP çağrısı arasındaki gecikme tekrarı tetikleyebiliyor.
-        tuslar=[t for t in degistiriciler if t]+[ad]
-        assert all(t in self.qcodes for t in tuslar)
-        def say(ad,n=8):
-            return int.from_bytes(self.mem(self.symbols[ad],n),'little')
-        usb=say('kl_hid_indeksi',4)<0x80000000
-        if usb:
-            kayit=say('bh_kayitlar')
-            def baslangic_raporu():
-                rapor=self.mem(kayit+56,8)
-                # Boot klavyesinin 0x28 kullanımı Enter. Önceki komutun
-                # bırakmasını beklerken elle basılı tutulan AltGr vb. korunur.
-                return rapor if 0x28 not in rapor[2:] else None
-            once=bekle('Önceki Enter bırakıldı',baslangic_raporu,sure=8,surec=self.p,aralik=.002)
-            sayac=say('kl_rapor_sayisi')
-            def alindi():
-                # Ön planda uzun CPU işi başlatan Enter'ın bırakma raporunu
-                # kabuk ancak işi tamamladıktan sonra tüketebilir.
-                artis=say('kl_rapor_sayisi')-sayac
-                return artis>=1 if ad=='ret' else artis>=2 and self.mem(kayit+56,8)==once
-        else:
-            halka=say('ps2_irq_klavye')
-            def konum():
-                return struct.unpack('<QQ',self.mem(halka,16))
-            ilk=konum()[1]
-            def alindi():
-                r,w=konum()
-                # Enter komutu başlattıktan sonra tüketici bilerek bekleyebilir
-                # (girdisay). Donanımın bırakma baytını yayımlaması yeterlidir.
-                return (ad=='ret' or r==w) and (w-ilk)%1024>=2*len(tuslar)
-        # Bırakmayı konak iki QMP isteği arasında beklerken de QEMU yapsın.
-        # Tek HID karakterinde kısa darbe yeterli. Başarı için yine konukta
-        # hem basma hem bırakma raporu ve ilk durumun dönüşü gerekli.
-        sade = usb and len(tuslar)==1 and len(ad)==1 and once==bytes(8)
-        self.q.call('send-key', {'keys': [dict(type='qcode', data=t) for t in tuslar],
-                                 'hold-time': 2 if sade else 12})
-        bekle('Tüketilen tuş '+ad,alindi,sure=8,surec=self.p,aralik=.002,saat=self.acilis_saati)
+        kabuk_vur(self, ad, *degistiriciler)
 
     def tik(self):
         return int.from_bytes(self.mem(self.symbols['kap_lapic_tik'], 8), 'little')

@@ -1,4 +1,4 @@
-kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, BlokParcasi, onbellek_yeni, onbellek_koy, onbellek_oku, onbellek_oku_yaz, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil, blok_bol };
+kullan drivers::blok::onbellek::{ Onbellek, OnbellekKaydi, BlokParcasi, onbellek_yeni, onbellek_koy, onbellek_oku, onbellek_oku_yaz, onbellek_plan, onbellek_onay, onbellek_gecersiz_kil, onbellek_ham_yazildi, blok_bol };
 kullan drivers::ortak::bayt::{ bayt_sifir, oku_u8, yaz_u8 };
 işlev kabul(r: sonuç<mantıksal,metin>) -> mantıksal { eşleş r { tamam(v) => { ver v; } hata(e) => { ver yanlış; } } }
 işlev test_lru() -> mantıksal {
@@ -63,4 +63,33 @@ işlev test_oku_yaz() -> mantıksal {
         eşleş onbellek_oku(&değişken c,1) { hata(e)=>{ver yanlış;} tamam(v)=>{ver oku_u8(v,511)==193;} }
     } }
 }
-işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_lru() { h=h+1; } eğer değil test_bol() { h=h+1; } eğer değil test_gecersiz_kil() { h=h+1; } eğer değil test_oku_yaz() { h=h+1; } ver h; }
+işlev test_ham_yazildi() -> mantıksal {
+    eşleş onbellek_yeni(512,4) { hata(e)=>{ ver yanlış; } tamam(d)=>{
+        değişken c: Onbellek=d;
+        değişken b: Dizi<dtam8> = bayt_sifir(512);
+        yaz_u8(b,511,17);
+        için lba: [6,7,8,9] {
+            eğer değil kabul(onbellek_koy(&değişken c,lba olarak tam64,b,lba==8)) { ver yanlış; }
+        }
+        // Python: üç sektörde son baytlar [512*i-1 for i in (1,2,3)].
+        değişken ham: Dizi<dtam8> = bayt_sifir(1536);
+        yaz_u8(ham,511,23); yaz_u8(ham,1023,27); yaz_u8(ham,1535,31);
+        onbellek_ham_yazildi(&değişken c,7,ham);
+        yaz_u8(ham,511,99);
+        değişken no: tam64=6;
+        için beklenen: [17,23,17,31] {
+            eşleş onbellek_oku(&değişken c,no) {
+                hata(e)=>{ ver yanlış; }
+                tamam(v)=>{ eğer oku_u8(v,511)!=beklenen { ver yanlış; } }
+            }
+            no=no+1;
+        }
+        değişken plan: Dizi<OnbellekKaydi> = onbellek_plan(c);
+        eğer dizi_boyut(plan)!=1 veya dizi_al(plan,0).lba!=8 { ver yanlış; }
+        // Yarım sektörün hangi baytları değiştiği bilinmiyor.
+        onbellek_ham_yazildi(&değişken c,7,bayt_sifir(511));
+        eşleş onbellek_oku(&değişken c,7) { tamam(v)=>{ ver yanlış; } hata(e)=>{} }
+        eşleş onbellek_oku(&değişken c,8) { hata(e)=>{ver yanlış;} tamam(v)=>{ver oku_u8(v,511)==17;} }
+    } }
+}
+işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_ham_yazildi() { h=h+1; } eğer değil test_lru() { h=h+1; } eğer değil test_bol() { h=h+1; } eğer değil test_gecersiz_kil() { h=h+1; } eğer değil test_oku_yaz() { h=h+1; } ver h; }

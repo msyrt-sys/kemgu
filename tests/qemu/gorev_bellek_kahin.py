@@ -60,7 +60,7 @@ SABOTAJ = {
     'heap-x86': ('HEAP', [("smp_bellek_kilitleri==0 { ver kilit_kesme_kapat(); }", "smp_bellek_kilitleri==0 { ver -1; }"),
                           ("smp_bellek_kilitleri==0 { kilit_kesme_geri(f); }", "smp_bellek_kilitleri==0 { ver; }")]),
     # Çağıranın kesme durumunu geri yüklemek yerine körlemesine açmak.
-    'geri-arm': ('HEAP', [("        kak_irq_geri(eski);\n        ver tek;", "        kak_irq_geri(0);\n        ver tek;"),
+    'geri-arm': ('HEAP', [("*tam8 = kem_heap_ayir(n);\n        kak_irq_geri(eski);", "*tam8 = kem_heap_ayir(n);\n        kak_irq_geri(0);"),
                           ("        kem_heap_iade(p);\n        kak_irq_geri(eski);", "        kem_heap_iade(p);\n        kak_irq_geri(0);")]),
     'geri-x86': ('HEAP', [("smp_bellek_kilitleri==0 { kilit_kesme_geri(f); }", "smp_bellek_kilitleri==0 { kz_irq_ac(); }")]),
     # Görev geçişinde genel bölgenin takası.
@@ -119,8 +119,10 @@ def kucult(w, ad):
             return
 
 
-def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konuk='gorev_bellek_konuk.kem'):
+def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konuk='gorev_bellek_konuk.kem',
+          baslangic=None, duzenle=None):
     """Birleşik kaynağı kur, üretimdeki heap bağını uygula, derle ve bağla."""
+    nesneler = BASLANGIC[ad] if baslangic is None else baslangic
     kaynak = cekirdek_kaynagi(ad)
     if tahliye:
         kaynak += (KOK / 'runtime/kem_tahliye.kem').read_text(encoding='utf-8')
@@ -129,6 +131,8 @@ def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konu
     for sabit, deger in {**ADET, 'GB_DONGU_N': DONGU_N if tahliye else 0}.items():
         kaynak += f'sabit {sabit}: tam64 = {deger};\n'
     kaynak += (KOK / 'tests/qemu' / konuk).read_text(encoding='utf-8')
+    if duzenle:
+        kaynak = duzenle(kaynak)
     comb = w / 'comb.kem'
     comb.write_text(kaynak, encoding='utf-8')
     kos(sys.executable, KOK / 'test/x86_heap_bagla.py', *(['--arm'] if ad == 'arm' else []), comb)
@@ -148,13 +152,13 @@ def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konu
         kos(arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib', '-O2',
             '-Wno-override-module', '-ffunction-sections', '-fdata-sections', '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
         kos(arac('ld.lld'), '-m', 'aarch64linux', '-T', 'linker/bare-metal-aarch64.ld',
-            '--defsym=__kem_yukleme_tabani=0x40080000', '--gc-sections', '-o', elf, w / 'k.o', *BASLANGIC[ad])
+            '--defsym=__kem_yukleme_tabani=0x40080000', '--gc-sections', '-o', elf, w / 'k.o', *nesneler)
         kos(arac('llvm-objcopy'), '-O', 'binary', elf, w / 'k.img')
         return w / 'k.img'
     kos(arac('clang'), '-target', 'x86_64-unknown-none', '-ffreestanding', '-nostdlib', '-mgeneral-regs-only', '-O2',
         '-Wno-override-module', '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
     kos(arac('ld.lld'), '-m', 'elf_x86_64', '-T', 'linker/bare-metal-x86_64.ld', '-o', elf, w / 'k.o',
-        *BASLANGIC[ad])
+        *nesneler)
     return elf
 
 
@@ -176,7 +180,7 @@ def liste_tanisi(q, w, sim):
     return f'serbest liste biçimli ({len(sira)} blok)'
 
 
-def calistir(w, ad, imaj, *, shift=0, sure=240):
+def calistir(w, ad, imaj, *, shift=0, sure=240, tik_ust=TIK_UST):
     """shift: icount ölçeği; None → KVM. Kilitlenme duvar saatiyle değil konuğun kesme sayacıyla anlaşılır."""
     sim = semboller(w / 'k.elf')
     seri = w / 'seri'
@@ -200,8 +204,8 @@ def calistir(w, ad, imaj, *, shift=0, sure=240):
                 while b'GB SON\n' not in (cikti := seri.read_bytes()):
                     if re.search(rb'ISTISNA|PANIK', cikti):
                         tani = 'çekirdek durdu; '
-                    elif sayac(q, w, sim['kem_tik']) > TIK_UST:
-                        tani = f'{TIK_UST} kesmede bitmedi; '
+                    elif sayac(q, w, sim['kem_tik']) > tik_ust:
+                        tani = f'{tik_ust} kesmede bitmedi; '
                     elif monotonic() - bas > sure:
                         tani = f'{sure} sn içinde bitmedi; '
                     if tani:

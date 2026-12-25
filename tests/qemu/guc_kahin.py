@@ -1,4 +1,5 @@
 """FADT ham RAM karşılaştırması + gerçek reset/kapanış; -no-reboot zorunlu."""
+from tus import gonder as tus_gonder
 import os,re,struct,hashlib
 from subprocess import TimeoutExpired
 from types import SimpleNamespace
@@ -49,7 +50,7 @@ def denetle(command,dump,w,descriptors,text,serial,p):
         else:
             # Enter reseti başlatır. Ardından PS/2 halkası için QMP okumak
             # yerine işlemin sona ermesini ve seri kaydını denetle.
-            command('send-key', {'keys': [{'type': 'qcode', 'data': 'ret'}], 'hold-time': 12})
+            tus_gonder(command, ['ret'], 12)
     except (AssertionError,BrokenPipeError,ConnectionResetError,TimeoutError):
         # Son tuşun QMP yanıtı resetle yarışabilir. Çıkış kodu, tek
         # açılış ve beklenen seri kaydı aşağıda birlikte doğrulanır.

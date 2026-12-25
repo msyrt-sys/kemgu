@@ -159,7 +159,7 @@ ihlal	S kendin yaz	T022
 ihlal	S ref generic	T001,T022
 ihlal	S ref kutu	T001,T022
 ihlal	S ref dizi oge	T013,T022
-ihlal	N basliksiz	P010,P081
+ihlal	N basliksiz	P081
 ihlal	N eksik alan	T012
 ihlal	N secimlik dogrudan	T001
 ihlal	N secimlik alan	T007

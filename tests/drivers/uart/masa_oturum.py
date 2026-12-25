@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import os
 import secrets
+import random
 from typing import NamedTuple
 import re
 import struct
@@ -13,7 +14,7 @@ from dalga42_saglam_kahin import bolge_kullanimi
 from masa_dayanim import durgun, canli, masa_adresi
 from masa_olay import yanit
 from masa_temel import temel
-from omur86 import Egri
+from omur86 import Egri, olc
 from masaustu_denetle import incele
 from surec_kahin import fiziksel_cerceve_haritasi
 
@@ -97,6 +98,12 @@ def oturum_olc(s, oku, m, elf, govde, dakika):
         yol.touch(exist_ok=False)
         print('BAŞTAN başlıyor, önceki kayıtlar korunuyor', yol, flush=True)
         komut(s, 'yaz /ram/'+kimlik+' '+kimlik)
+    tohum = os.environ.get('H6_TOHUM')
+    rastgele = None
+    if tohum is not None:
+        tohum = int(tohum)
+        rastgele = random.Random(tohum)
+        print('H6 TOHUM', tohum, flush=True)
     bas = monotonic()
     tur = 0
     ikinci = None
@@ -112,7 +119,7 @@ def oturum_olc(s, oku, m, elf, govde, dakika):
     while (tur < 1+4*egri.n or monotonic()-bas < dakika*60 or
            (yol and len(kayit) < dakika)):
         tur += 1
-        temel(s, oku, govde, lambda ad: egri.kaydet(ad, tur-1))
+        temel(s, oku, govde, lambda ad: egri.kaydet(ad, tur-1), rastgele)
         v = oku()
         ozet = sha256(v[:len(govde)]).hexdigest()
         assert ozet == hedef and v.startswith(govde), (tur, ozet, hedef)
@@ -132,9 +139,13 @@ def oturum_olc(s, oku, m, elf, govde, dakika):
         # Bir dakika kaçarsa sureklilik eksikliği yakalar, ara değer uydurulmaz.
         if yol and len(kayit) < dakika and monotonic()-bas >= 60*(len(kayit)+1):
             satir = ornek(s, kimlik, len(kayit)+1)
+            olc(s, m, elf).kaydet(satir)
+            assert o.kullanici == satir['kullanici_heap']
             assert (o.pid, o.bos, o.fd) == (satir['pid'], satir['bos_cerceve'], satir['acik_fd'])
             satir.update(gecen_sn=round(monotonic()-bas, 3), zaman=time(),
-                         masa_tur=tur, kullanici_heap=o.kullanici, kare_tsc=tsc, kare_sira=sira)
+                         masa_tur=tur, kare_tsc=tsc, kare_sira=sira)
+            if tohum is not None:
+                satir['tohum'] = tohum
             sureklilik(kayit[-1] if kayit else None, satir)
             kayit.append(satir)
             with yol.open('a', encoding='utf-8') as f:

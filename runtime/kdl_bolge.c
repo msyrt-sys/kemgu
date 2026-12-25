@@ -63,10 +63,13 @@ static _Thread_local char kdl_bolge_ip_isaret;
 #endif
 struct KdlBolge {
     KdlBolgeBlok *bas;             /* aktif blok = en yeni (liste başı) */
-    int blok_sayisi;              /* teşhis/test için blok adedi */
+    int32_t blok_sayisi;          /* teşhis/test için blok adedi */
+    uint32_t ilk_kap;              /* [D-1066] 0 = 64 KB; döngü bölgesinin YALNIZ ilk bloğu bundan küçük olabilir */
     KDL_IP_IMI sahip_ip;           /* [D-770] olusturan is parcacigi (SONDA: kem_os ofsetleri korunur) */
     KdlBolge *devir;               /* blokları bu bölgeye eklendi (kdl_bolge_ekle); içindeki diziler artık orada büyür */
     KdlBolge *kabuk;               /* buna eklenmiş bölgelerin kabukları; dizi başlıkları onları gösterebilir */
+    uint64_t eski_kul;             /* [D-1066] etkin OLMAYAN blokların kullanılan baytı: kdl_bolge_kullanim her turda O(1) */
+    KdlBolgeBlok *son;             /* liste sonu; bas == NULL iken anlamsız */
 };
 
 /* === Sızıntı-tanığı sayaçları === */
@@ -253,6 +256,7 @@ KdlBolge *kdl_bolge_olustur(void) {
     b->bas = NULL;
     b->blok_sayisi = 0;
     b->devir = b->kabuk = NULL;
+    b->eski_kul = 0; b->ilk_kap = 0;
 #ifdef KDL_SAYAC_IP
     atomic_init(&b->sahip_ip, KDL_BOLGE_IP_ISARET);   /* [D-770] */
 #else
@@ -285,10 +289,14 @@ void *kdl_bolge_ayir(KdlBolge *b, uint64_t n) {
     /* 2) Yeni blok: hn + en kötü hizalama payı (16) garantili sığsın. */
     uint64_t kap = hn + KDL_BOLGE_HIZA;
     if (kap < hn) return NULL;                /* taşma */
-    if (kap < KDL_BOLGE_VARSAYILAN) kap = KDL_BOLGE_VARSAYILAN;
+    uint64_t en_az = b->ilk_kap ? b->ilk_kap : KDL_BOLGE_VARSAYILAN;
+    b->ilk_kap = 0;
+    if (kap < en_az) kap = en_az;
     KdlBolgeBlok *yeni = blok_olustur(kap);
     if (!yeni) return NULL;
+    if (blok) b->eski_kul += blok->kullanilan;
     yeni->sonraki = b->bas;
+    if (!b->bas) b->son = yeni;
     b->bas = yeni;
     b->blok_sayisi++;
 
@@ -360,6 +368,9 @@ struct KdlTahliye {
     KdlTahliyeYuruyucu *is_f;      /* [D-829] iş listesi (yığın): (yürüyücü, nesne) çiftleri */
     void **is_n;
     uint64_t is_kap, is_say;
+    const KdlBolgeBlok **blk;      /* [D-1066] kaynağın blokları, adrese göre sıralı (kaynağa tahliye boyunca tahsis yok) */
+    uint64_t blk_say;
+    const KdlBolgeBlok *son_blk;   /* son isabet: komşu nesneler çoğunlukla aynı bloktadır */
 };
 
 int kdl_bolge_icerir(const KdlBolge *b, const void *p) {
@@ -402,6 +413,40 @@ static int tahliye_buyut(void ***a, void ***b, uint64_t *kap, uint64_t say) {
     return 1;
 }
 
+/* [D-1066] Kabuk sıralaması (qsort freestanding'de yok). */
+static void tahliye_blok_sirala(const KdlBolgeBlok **a, uint64_t n) {
+    uint64_t h = 1;
+    while (h < n / 3) h = 3 * h + 1;
+    for (; h > 0; h /= 3) {
+        for (uint64_t i = h; i < n; i++) {
+            const KdlBolgeBlok *x = a[i];
+            uint64_t j = i;
+            while (j >= h && (uintptr_t)a[j - h] > (uintptr_t)x) { a[j] = a[j - h]; j -= h; }
+            a[j] = x;
+        }
+    }
+}
+
+/* [D-1066] p kaynak bölgede mi? `kdl_bolge_icerir` blok listesini baştan yürür: nesne × blok işi canlı durumla KARESEL
+ * büyüyordu (800 bin metinde 2 sn). Burada ikili arama. */
+int kdl_tahliye_icerir(KdlTahliye *t, const void *p) {
+    if (!t || !p) return 0;
+    if (!t->blk) return kdl_bolge_icerir(t->kaynak, p);
+    uintptr_t q = (uintptr_t)p;
+    const KdlBolgeBlok *k = t->son_blk;
+    if (k && q >= (uintptr_t)k->veri && q < (uintptr_t)k->veri + k->kullanilan) return 1;
+    uint64_t a = 0, z = t->blk_say;            /* başlangıcı q'dan büyük ilk blok */
+    while (a < z) {
+        uint64_t m = a + (z - a) / 2;
+        if ((uintptr_t)t->blk[m]->veri <= q) a = m + 1; else z = m;
+    }
+    if (a == 0) return 0;
+    k = t->blk[a - 1];
+    if (q >= (uintptr_t)k->veri + k->kullanilan) return 0;
+    t->son_blk = k;
+    return 1;
+}
+
 KDL_SAYAC_T kdl_tahliye_sayisi = 0;   /* [D-834] teşhis/test: başlatılan tahliye sayısı */
 KdlTahliye *kdl_tahliye_basla(KdlBolge *kaynak, KdlBolge *hedef) {
     KDL_SAYAC_ART(kdl_tahliye_sayisi);
@@ -409,12 +454,19 @@ KdlTahliye *kdl_tahliye_basla(KdlBolge *kaynak, KdlBolge *hedef) {
     if (!t) return NULL;
     t->kaynak = kaynak;
     t->hedef = hedef;
+    if (kaynak && kaynak->blok_sayisi > 4) {   /* az blokta liste yürümek yeter; tablo kurulamazsa da öyle */
+        t->blk = (const KdlBolgeBlok **)malloc((size_t)kaynak->blok_sayisi * sizeof(*t->blk));
+        if (t->blk) {
+            for (const KdlBolgeBlok *k = kaynak->bas; k; k = k->sonraki) t->blk[t->blk_say++] = k;
+            tahliye_blok_sirala(t->blk, t->blk_say);
+        }
+    }
     return t;
 }
 
 void *kdl_tahliye_tasi(KdlTahliye *t, void *p, uint64_t n, int *yeni_mi) {
     if (yeni_mi) *yeni_mi = 0;
-    if (!t || !p || !kdl_bolge_icerir(t->kaynak, p)) return p;   /* R dışı: dokunma */
+    if (!t || !p || !kdl_tahliye_icerir(t, p)) return p;   /* R dışı: dokunma */
     if (t->kap) {
         uint64_t j = tahliye_karma(p) & (t->kap - 1);
         while (t->eski[j]) {
@@ -455,13 +507,11 @@ uint64_t kdl_tahliye_tasinan(const KdlTahliye *t) { return t ? t->say : 0; }
  *   - kdl_bolge_kullanim(b): blokların KULLANILAN bayt toplamı (tahliye eşiği bununla ölçülür).
  *   - kdl_bolge_bayt(b): blokların KAPASİTE toplamı (testte "ana bölge sınırlı mı" ölçümü).
  *   - kdl_bolge_ekle(ust, alt): `ver` ile döngüden çıkışta R topluca serbest BIRAKILMAZ — dönen değer
- *     R'yi gösterebilir. Alt'ın blok listesi kopyalamadan ust'un listesinin SONUNA eklenir (ust'un
- *     etkin bloğu değişmez). Alt'ın kabuğu ust ile birlikte bırakılır: taşınan dizi başlıkları onu
+ *     R'yi gösterebilir. Alt'ın blok listesi kopyalamadan ust'un listesine, etkin bloğun ARDINA
+ *     eklenir (etkin blok değişmez). Alt'ın kabuğu ust ile birlikte bırakılır: taşınan dizi başlıkları onu
  *     gösterir (kdl_bolge_asil). Sayaç dengesi: serbest_sayisi++. */
 uint64_t kdl_bolge_kullanim(const KdlBolge *b) {
-    uint64_t n = 0;
-    for (const KdlBolgeBlok *k = b ? b->bas : NULL; k; k = k->sonraki) n += k->kullanilan;
-    return n;
+    return b && b->bas ? b->eski_kul + b->bas->kullanilan : 0;
 }
 
 uint64_t kdl_bolge_bayt(const KdlBolge *b) {
@@ -473,12 +523,11 @@ uint64_t kdl_bolge_bayt(const KdlBolge *b) {
 void kdl_bolge_ekle(KdlBolge *ust, KdlBolge *alt) {
     if (!alt || alt == ust) return;
     if (!ust || !alt->bas) { kdl_bolge_serbest(alt); return; }   /* üst yok: dönen değer de yok sayılır; boş bölgeyi gösteren yok */
-    KdlBolgeBlok *son = ust->bas;
-    if (!son) { ust->bas = alt->bas; }
-    else {
-        while (son->sonraki) son = son->sonraki;
-        son->sonraki = alt->bas;
-    }
+    /* [D-1064] Son blok saklanır: listeyi her eklemede yürümek n eklemede n² idi (n modüllü derlemede sürenin yarısı).
+     * Sıra korunur; alt'ın blokları öne alınınca derleyicinin tepe belleği 4 MB arttı. */
+    if (ust->bas) { ust->son->sonraki = alt->bas; ust->eski_kul += alt->eski_kul + alt->bas->kullanilan; }
+    else { ust->bas = alt->bas; ust->eski_kul = alt->eski_kul; }
+    ust->son = alt->son;
     ust->blok_sayisi += alt->blok_sayisi;
     KdlBolge *son_k = alt;
     for (KdlBolge *k = alt; k; k = k->kabuk) { k->devir = ust; son_k = k; }
@@ -529,7 +578,7 @@ int kdl_tahliye_is_al(KdlTahliye *t, KdlTahliyeYuruyucu *f, void **nesne) {
 
 void kdl_tahliye_bitir(KdlTahliye *t) {
     if (!t) return;
-    free(t->eski); free(t->yeni); free(t->ziy); free(t->is_f); free(t->is_n); free(t);
+    free(t->eski); free(t->yeni); free(t->ziy); free(t->is_f); free(t->is_n); free((void *)t->blk); free(t);
 }
 
 #else

@@ -86,6 +86,7 @@ def main():
     ap.add_argument("--onbellek", required=True, help="önbellek dizini")
     ap.add_argument("--cikti", required=True, help="bağlanan ikili")
     ap.add_argument("--clang", default="clang")
+    ap.add_argument("--tahliye-yok", action="store_true", help="birimleri bellek tahliyesi olmadan derle")
     ap.add_argument("giris", help="giriş .kem dosyası")
     a = ap.parse_args()
 
@@ -115,6 +116,8 @@ def main():
         temel = os.path.join(ob, "birim", ad.replace("::", "/"))
         okunan = bagimliliklar(a.kemgu, dosya, ay)
         parcalar = [derleyici_karmasi, dosya_karmasi(dosya), yol or "-"]
+        if a.tahliye_yok:
+            parcalar.append("--tahliye-yok")
         for dy, _, kip in sorted(okunan):
             if dy not in kaynak_k:
                 raise SystemExit(f"{ad}: bağımlılık '{dy}' giriş listesinde yok")
@@ -128,7 +131,7 @@ def main():
         if guncel:
             print(f"ATLANDI {ad}")
         else:
-            komut = [a.derleyici, "--llvm"]
+            komut = [a.derleyici, "--llvm"] + (["--tahliye-yok"] if a.tahliye_yok else [])
             komut += (["--birim-modul", yol] if yol else ["--birim"])
             komut += ["--arayuz-dizini", ay, dosya]
             rc, out, err = kos(komut)

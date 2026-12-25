@@ -131,3 +131,14 @@ küresel değişken smp_bellek_kilitleri:tam64=0;
     değişken f:tam64=smp_bellek_kilit_al(64);
     kem_heap_iade(p); smp_bellek_kilit_birak(64,f);
 }
+// [D-1065] Dil kanalının tek denemesi, aynı kilitle (tek CPU'da yalnız kesme maskesi).
+çıplak işlev smp_kanal_yaz(taban:tam64, deger:tam64) -> tam64 {
+    değişken f:tam64=smp_bellek_kilit_al(64);
+    değişken r:tam64=kem_kanal_dene_yaz(taban,deger);
+    smp_bellek_kilit_birak(64,f); ver r;
+}
+çıplak işlev smp_kanal_oku(taban:tam64, hedef:*tam64) -> tam64 {
+    değişken f:tam64=smp_bellek_kilit_al(64);
+    değişken r:tam64=kem_kanal_dene_oku(taban,hedef);
+    smp_bellek_kilit_birak(64,f); ver r;
+}

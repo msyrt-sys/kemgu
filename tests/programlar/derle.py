@@ -18,7 +18,7 @@ def derle(d, ad, kip="duz", kaynak=None, seviye="-O1", runtime=None):
     ikili = d / (ad + os.getenv("EXE", ""))
     ikili.unlink(missing_ok=True)
     with ir.open("wb") as f:
-        kos(DERLEYICI, "--llvm", *([] if kip == "duz" else ["--tahliye"]), kem, stdout=f)
+        kos(DERLEYICI, "--llvm", "--tahliye-yok" if kip == "duz" else "--tahliye", kem, stdout=f)
     # Sadece bayrağın varlığı yetmez. İstek döngüsü gerçekten tahliye edilmeli.
     etkin = "call i64 @kdl_tahliye_esik_ilk()" in ir.read_text(encoding="utf-8")
     if etkin != (kip != "duz"):

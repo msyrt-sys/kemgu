@@ -579,7 +579,7 @@ küresel değişken kem_yetki_sayac: tam64 = 1;   // id sayacı (0 değil yeter 
 // Bloklama = busy-wait (C sürümüyle aynı). Çıplak deref VOLATILE (D-248) → indeks
 // okumaları döngüde elenmez. ⚠ Tek görevli bağlamda dolu kanala gönder / boş
 // kanaldan al KALICI BEKLER (karşı taraf yok) — liveness, karşı görevin varlığına
-// bağlıdır (D-296'nın dersi); çok-görevli kanal ayrı adım.
+// bağlıdır (D-296'nın dersi). Çok gönderen ve çok alan D-1065'ten beri doğrudur.
 // ============================================================================
 // Halka indeksini bir ilerlet. `%` BİLEREK YOK: değişken bölenli `%` sıfıra-bölme
 // kontrolü (D-502) → @kdl_panik ister ve kem_os'ta o sembol YOK (D-592). n >= 2 daima.
@@ -630,30 +630,43 @@ küresel değişken kem_yetki_sayac: tam64 = 1;   // id sayacı (0 değil yeter 
     ver p;
 }
 
-çıplak işlev kdl_kanal_gonder(k: *tam8, deger: tam64) {
-    değişken taban: tam64 = k olarak tam64;
+// [D-1065] Tek deneme: dolu/boş sınaması, hücre erişimi ve indis yayını AYNI bölünmez parçadadır. Eskiden sınama bekleme
+// döngüsünde, yayın ondan ayrıydı: araya kesmeyle giren ikinci gönderen (ya da alan) aynı indisi okuyor, ileti eziliyor,
+// sayılar tutmadığı için karşı uç sonsuza kadar bekliyordu (C101-001). 1 = oldu, 0 = dolu/boş.
+çıplak işlev kem_kanal_dene_yaz(taban: tam64, deger: tam64) -> tam64 {
     değişken pbas: *tam64 = taban olarak *tam64;
     değişken pson: *tam64 = (taban + 8) olarak *tam64;
     değişken pn: *tam64 = (taban + 16) olarak *tam64;
-    değişken n: tam64 = *pn;
-    iken kem_kanal_ileri(*pson, n) == *pbas { }              // dolu → bekle
     değişken son: tam64 = *pson;
-    değişken hucre: *tam64 = kem_kanal_hucre(taban, son, n);
+    değişken ileri: tam64 = kem_kanal_ileri(son, *pn);
+    eğer ileri == *pbas { ver 0; }
+    değişken hucre: *tam64 = kem_kanal_hucre(taban, son, *pn);
     *hucre = deger;
-    *pson = kem_kanal_ileri(son, n);
+    *pson = ileri;
+    ver 1;
+}
+çıplak işlev kem_kanal_dene_oku(taban: tam64, hedef: *tam64) -> tam64 {
+    değişken pbas: *tam64 = taban olarak *tam64;
+    değişken pson: *tam64 = (taban + 8) olarak *tam64;
+    değişken pn: *tam64 = (taban + 16) olarak *tam64;
+    değişken bas: tam64 = *pbas;
+    eğer *pson == bas { ver 0; }
+    değişken hucre: *tam64 = kem_kanal_hucre(taban, bas, *pn);
+    *hedef = *hucre;
+    *pbas = kem_kanal_ileri(bas, *pn);
+    ver 1;
+}
+// malloc/free gibi KİLİTSİZDİR; dil görevi koşturan çekirdek test/x86_heap_bagla.py ile smp_kanal_yaz/oku'ya bağlanır.
+çıplak işlev kem_kanal_yaz(taban: tam64, deger: tam64) -> tam64 { ver kem_kanal_dene_yaz(taban, deger); }
+çıplak işlev kem_kanal_oku(taban: tam64, hedef: *tam64) -> tam64 { ver kem_kanal_dene_oku(taban, hedef); }
+
+çıplak işlev kdl_kanal_gonder(k: *tam8, deger: tam64) {
+    iken kem_kanal_yaz(k olarak tam64, deger) == 0 { }       // dolu → bekle (denemeler arasında kesme açık)
 }
 
 çıplak işlev kdl_kanal_al(k: *tam8) -> tam64 {
-    değişken taban: tam64 = k olarak tam64;
-    değişken pbas: *tam64 = taban olarak *tam64;
-    değişken pson: *tam64 = (taban + 8) olarak *tam64;
-    değişken pn: *tam64 = (taban + 16) olarak *tam64;
-    değişken n: tam64 = *pn;
-    iken *pson == *pbas { }                                  // boş → bekle
-    değişken bas: tam64 = *pbas;
-    değişken hucre: *tam64 = kem_kanal_hucre(taban, bas, n);
-    değişken v: tam64 = *hucre;
-    *pbas = kem_kanal_ileri(bas, n);
+    değişken v: tam64 = 0;
+    iken kem_kanal_oku(k olarak tam64, (&değişken v) olarak *tam64) == 0 { } // boş → bekle
     ver v;
 }
 

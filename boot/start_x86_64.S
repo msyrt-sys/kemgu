@@ -100,7 +100,7 @@ pvh_entry:
 
     /* 2e. CR4.PAE (bit 5) */
     movl    %cr4, %eax
-    orl     $0x20, %eax
+    orl     $0x620, %eax           /* PAE, OSFXSR, OSXMMEXCPT */
     movl    %eax, %cr4
 
     /* 2f. EFER.LME (MSR 0xC0000080, bit 8) */
@@ -111,6 +111,7 @@ pvh_entry:
 
     /* 2g. CR0: PG(31) | PE(0) → paging + long mode aktif */
     movl    %cr0, %eax
+    andl    $-13, %eax             /* EM ve TS kapalı */
     orl     $0x80000001, %eax
     movl    %eax, %cr0
 
@@ -349,6 +350,19 @@ kdl_profil_tablo:
 .Lprofil_son\@:
 .endm
 
+/* FXSAVE64 alanı genel çerçevenin altında ve 16 bayta hizalı.
+ * Kesme kodu görevin kayan nokta istisna maskesini devralmaz. */
+.macro FP_SAKLA
+    subq $512, %rsp
+    fxsave64 (%rsp)
+    ldmxcsr .Lmxcsr(%rip)
+.endm
+.macro FP_GERI
+    fxrstor64 (%rsp)
+    addq $512, %rsp
+.endm
+.balign 4
+.Lmxcsr: .long 0x1f80
 .global kdl_irq0_stub
 kdl_irq0_stub:
     pushq   %rax
@@ -369,17 +383,21 @@ kdl_irq0_stub:
     /* UEFI PIT kalibrasyonu: PIC yolu ve görev çerçevesi PVH'de aynen kalır. */
     cmpq    $0, kdl_lapic_taban(%rip)
     je      8f
+    FP_SAKLA
     call    kdl_apic_pit_irq
+    FP_GERI
     movq    kdl_lapic_taban(%rip), %rax
     movl    $0, 0xb0(%rax)
     jmp     9f
 8:
     PROFIL_RIP
     movq    $0, %rdi          /* IRQ no = 0 (timer) */
+    FP_SAKLA
     call    kdl_kesme_isle
-    movq    %rsp, %rdi        /* kesilen görevin çerçeve SP'si */
+    leaq    512(%rsp), %rdi        /* kesilen görevin çerçeve SP'si */
     call    kdl_irq_isle
-    movq    %rax, %rsp        /* seçilen görevin çerçeve SP'si */
+    leaq    -512(%rax), %rsp  /* seçilen görevin FP alanı */
+    FP_GERI
     movb    $0x20, %al        /* PIC EOI (master) */
     outb    %al, $0x20
 9:
@@ -431,7 +449,9 @@ kdl_syscall_stub:
     andq    $-16, %rsp
     subq    $16, %rsp
     movq    %r11, (%rsp)
+    FP_SAKLA
     call    kdl_syscall_isle
+    FP_GERI
     /* Senkron süreç çıkışı yalnız kullanıcı çağrısından işaretlenebilir. */
     testb   $3, kdl_x86_r3_blok+72(%rip)
     jz      1f
@@ -653,6 +673,12 @@ uefi_entry:
     movq %rax,%cr3
     movl $4,%edi
     call erken_adim
+    movq %cr0, %rax
+    andq $-13, %rax
+    movq %rax, %cr0
+    movq %cr4, %rax
+    orq $0x600, %rax
+    movq %rax, %cr4
     call kdl_idt_kur
     movq $__heap_start, %rdi
     movq $__heap_end, %rsi
@@ -714,7 +740,9 @@ kdl_irq1_stub:
     pushq %r14
     pushq %r15
     movq $1, %rdi
+    FP_SAKLA
     call kdl_ps2_irq
+    FP_GERI
     movq kdl_lapic_taban(%rip), %rax
     testq %rax, %rax
     jz 1f
@@ -754,7 +782,9 @@ kdl_irq12_stub:
     pushq %r14
     pushq %r15
     movq $12, %rdi
+    FP_SAKLA
     call kdl_ps2_irq
+    FP_GERI
     movq kdl_lapic_taban(%rip), %rax
     testq %rax, %rax
     jz 1f
@@ -797,7 +827,9 @@ kdl_lapic_timer_stub:
     cld
     movq %rsp, %rbp
     andq $-16, %rsp
+    FP_SAKLA
     call kdl_apic_timer_irq
+    FP_GERI
     movq %rbp, %rsp
     movq kdl_lapic_taban(%rip), %rax
     testq %rax, %rax
@@ -934,7 +966,9 @@ kdl_msi_stub_\n:
     movq 80(%rbp),%rdi
     andq $-16,%rsp
     cld
+    FP_SAKLA
     call kdl_disk_irq
+    FP_GERI
     movq kdl_lapic_taban(%rip),%rax
     testq %rax,%rax
     jz 1f
@@ -1027,7 +1061,9 @@ kdl_ipi_\n:
     movq 80(%rbp),%rdi
     andq $-16,%rsp
     cld
+    FP_SAKLA
     call kem_ipi_isle
+    FP_GERI
     movq kdl_lapic_taban(%rip),%rcx
     movl $0,176(%rcx)
     testl %eax,%eax

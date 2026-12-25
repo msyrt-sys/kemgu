@@ -19,6 +19,47 @@ küresel değişken kat_cikis_adresi: tam64=0;
     kat_okuma_hatasi=once;
     ver varmi;
 }
+// [D-1063] Kaynak okuyucunun boy ve bayt yolu; x86 karşılığı kem_kullanici_arac.kem.
+çıplak işlev kdl_dosya_boyut(yol: metin) -> tam64 {
+    eğer metin_uzunluk(yol)!=4 { ver 0-1; }
+    değişken ad: tam64=kat_svc_bellek+2050;
+    memcpy(ad olarak *tam8,sis_metin_adres(yol) olarak *tam8,5);
+    ver kul_afd_svc(18,ad,kat_svc_bellek+2066,0);
+}
+// Açık dosya kaydı: içerik, boy, konum. Yalnız okuma kipi vardır; öteki kipler geçersiz döner.
+çıplak işlev kem_arac_kayit(veri: tam64,boy: tam64) -> *tam8 {
+    değişken k: *tam8 = malloc(24);
+    eğer (k olarak tam64) == 0 { ver k; }
+    değişken p: *tam64 = (k olarak tam64) olarak *tam64;
+    *p = veri;
+    p = ((k olarak tam64)+8) olarak *tam64;
+    *p = boy;
+    p = ((k olarak tam64)+16) olarak *tam64;
+    *p = 0;
+    ver k;
+}
+çıplak işlev kdl_dosya_gecerli(k: *tam8) -> mantıksal { ver (k olarak tam64) != 0; }
+çıplak işlev kdl_dosya_bayt_oku(k: *tam8) -> tam32 {
+    eğer (k olarak tam64) == 0 { ver 0-2; }
+    değişken veri: *tam64 = (k olarak tam64) olarak *tam64;
+    değişken boy: *tam64 = ((k olarak tam64)+8) olarak *tam64;
+    değişken konum: *tam64 = ((k olarak tam64)+16) olarak *tam64;
+    değişken i: tam64 = *konum;
+    eğer i >= *boy { ver 0-1; }
+    değişken b: *dtam8 = (*veri+i) olarak *dtam8;
+    *konum = i+1;
+    ver (*b) olarak tam32;
+}
+çıplak işlev kdl_dosya_kapat(k: *tam8) { eğer (k olarak tam64) != 0 { free(k); } }
+çıplak işlev kdl_dosya_ac(yol: metin,kip: metin) -> *tam8 {
+    eğer kip != "okuma" { ver 0 olarak *tam8; }
+    değişken boy: tam64=kdl_dosya_boyut(yol);
+    eğer boy<0 veya boy>=512 { ver 0 olarak *tam8; }
+    değişken kopya: *tam8=malloc(boy+1);
+    eğer (kopya olarak tam64)==0 { ver kopya; }
+    memcpy(kopya,(kat_svc_bellek+2066) olarak *tam8,boy);
+    ver kem_arac_kayit(kopya olarak tam64,boy);
+}
 çıplak işlev kdl_yazdir_hata(m: metin) { kat_bosalt(); kat_satir(m); }
 çıplak işlev kem_arac_yaz_hata(m: metin) { kdl_yazdir_hata(m); }
 çıplak işlev sis_cik(durum: tam64) { kat_cik(durum,kat_cikis_adresi); }

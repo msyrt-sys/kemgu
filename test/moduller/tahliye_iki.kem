@@ -1,0 +1,14 @@
+// ana_tahliye_birim.kem'in modülü: `Durum` adı tahliye_bir'inkiyle aynı, düzeni FARKLI (metin başka ofsette).
+yapı Durum { say: tam64; ek: tam64; ad: metin; xs: Dizi<metin>; }
+genel işlev calis(n: tam32) -> metin {
+    değişken i: tam32 = 0;
+    değişken d: Durum = Durum { say: 0, ek: 5, ad: "", xs: [] };
+    iken doğru {
+        eğer i == n { ver metin_birlestir(d.ad, metin_birlestir(d.xs[dizi_boyut(d.xs) - 1], tam_metin(d.say))); }
+        d.ad = metin_birlestir("b", tam_metin(i olarak tam64));
+        d.say = d.say + 1;
+        eğer i % 10 == 0 { dizi_ekle(d.xs, d.ad); }
+        i = i + 1;
+    }
+    ver "";
+}

@@ -1,5 +1,6 @@
 """Bağlı dizin ve imaj tanı özetini QEMU'nun yazdığı dosyalardan karşılaştır."""
 
+from tus import gonder as tus_gonder
 from pathlib import Path
 import subprocess
 import sys
@@ -40,7 +41,7 @@ def dene(kok, kip):
     with boot(w, esp, nvme, sata, ag_aygitlari=ag, smp=2) as (q, p, seri):
         if kip != "kara":
             wait_for(p, lambda: seri.exists() and b"KEMGU ACILIS MENUSU" in seri.read_bytes(), seconds=35)
-            q.call("send-key", {"keys": [{"type": "qcode", "data": "2" if kip == "guvenli" else "1"}]})
+            tus_gonder(q.call, ['2' if kip == 'guvenli' else '1'])
         if kip == "asili":
             wait_for(p, lambda: "Son kayıtlı aşama HDA/AC97" in rapor(imaj), seconds=40)
             assert b"KABUK_HAZIR\n" not in seri.read_bytes()

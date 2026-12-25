@@ -1,0 +1,19 @@
+// [D-1066] Üç birimde de ömür boyu döngü: her birim kendi yürüyücüsünü taşır. Yürüyücü dış simge iken `Kutu`/`Durum` iki
+// birimde tanımlanıyor, ayrı derlenen program BAĞLANMIYORDU. Exit: 42
+kullan tahliye_bir;
+kullan tahliye_iki;
+işlev main() -> tam32 {
+    değişken k: tahliye_bir::Kutu = tahliye_bir::Kutu { ad: "", xs: [] };
+    değişken t: tam32 = tahliye_bir::calis(&değişken k, 500);
+    değişken i: tam32 = 0;
+    iken doğru {
+        eğer i == 500 {
+            yazdir(tahliye_iki::calis(500)); yazdir(k.xs[9]); yazdir(k.ad);
+            eğer t + dizi_boyut(k.xs) == 54 { ver 42; }
+            ver 1;
+        }
+        k.ad = metin_birlestir("z", tam_metin(i olarak tam64));
+        i = i + 1;
+    }
+    ver 0;
+}

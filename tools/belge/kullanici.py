@@ -43,7 +43,7 @@ def komutlar():
                 "Adı sayfada ara. Her başlığın altında önce x86_64 seri kabuğuna",
                 "yazacağın yardım sorgusu, sonra konuğun verdiği yanıt var.",
                 "Bu sorgular diske yazmaz, bağlantı açmaz ve program başlatmaz.",
-                "Bir adın yardımda olması uygulamanın her imajda bulunduğunu göstermez.",
+                "İmajda bulunmayan bir programın sorgusu `HATA bu imajda yok` yanıtını verir.",
                 "İşlem yapan örnekler için [ilk oturumu](README.md) izle.", "",
                 "## Kısa yazımlar", ""]
     for takma, asil in kisa.items():
@@ -120,10 +120,15 @@ def karsilastir(komut, beklenen, gelen):
 
 def konuk(c, dizin=DIZIN):
     # Örnekler ve yardım sorguları aynı seri oturumda, beklenen çıktı belgeden.
+    # Kurulum imajında kullanıcı programı olarak yalnız masaüstü var; ötekilerin yardımı gösterilmez.
+    from yardim_kayit import imaj_konulari
     uret(dizin)
+    var = {f"yardim {ad}" for ad in imaj_konulari(["masaustu.elf"])}
     for yol in (DIZIN / "README.md", dizin / "komutlar.md"):
         girdiler = list(oturum(yol))
         for komut, yanit in girdiler:
+            if yol.name == "komutlar.md" and komut not in var:
+                yanit = "HATA bu imajda yok\n"
             veri = c.komut(komut)
             _, yanki, cikti = veri.rpartition(b"> " + komut.encode() + b"\n")
             if not yanki or not cikti.endswith(b"KABUK_HAZIR\n"):

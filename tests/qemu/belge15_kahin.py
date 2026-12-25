@@ -15,7 +15,7 @@ from surec_imaj import GUNLUK, imajlar
 from surec_kahin import SurecConsole
 
 
-from yardim_kayit import yardim_satirlari
+from yardim_kayit import program_konulari, yardim_satirlari
 from program_kilavuzu import denetle
 from dalga33_pencere_kahin import kare
 from psf_kahin import screendump
@@ -46,7 +46,10 @@ def kos(w):
     assert set(ornekler) == {'ilk', 'okuornek', 'olayornek', 'aktarornek',
                              'yankiornek', 'bekleornek', 'yakornek', 'pencere'}
     programlar={}
-    for ad, p in [*ornekler.items(), ('duzenle', Path('test/kullanici/duzenle.kem'))]:
+    # Kılavuzun tüm konularını sınamak için gerçek programları da yükle.
+    konular = sorted(program_konulari())
+    assert 'duzenle' in konular and 'wc' in konular
+    for ad, p in [*ornekler.items(), *((ad, Path('test/kullanici', ad+'.kem')) for ad in konular)]:
         elf=w/(ad+'.elf')
         subprocess.run(['python3','tests/qemu/surec_elf.py',elf,'--kaynak',p,'--derleyici',
                         CODEGEN],check=True)

@@ -63,7 +63,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | MM002 | <code>ag islemi ilk argumani yetki&lt;Soket&gt; olmali</code><br><code>mmio islemi ilk argumani yetki&lt;MMIO&gt; olmali</code> | — |
 | MM003 | <code>mmio_oku16 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_oku32 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_oku64 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_yaz16 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_yaz16 deger argumani tamsayi (tam16) olmali</code><br><code>mmio_yaz32 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_yaz32 deger argumani tamsayi (tam32) olmali</code><br><code>mmio_yaz64 adres argumani tamsayi (tam64) olmali</code><br><code>mmio_yaz64 deger argumani tamsayi (tam64) olmali</code><br><code>soket_baglan host argumani metin olmali</code><br><code>soket_baglan port argumani tamsayi olmali</code> | — |
 | P000 | <code>sozdizimi hatasi</code> | — |
-| P001 | <code>ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)</code> | [15-hatalar](15-hatalar.md) |
+| P001 | <code>ust duzey tanim bekleniyor (islev/yapi/cesit/ozellik/uygula/kullan/disa/modul/sabit)</code> | — |
 | P010 | <code>ifade bekleniyor</code> | — |
 | P011 | <code>tip bekleniyor</code> | — |
 | P012 | <code>&amp; sonrasi 'kendin' veya 'değişken kendin' bekleniyor</code><br><code>parametre adi bekleniyor</code> | — |
@@ -193,7 +193,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T008 | <code>indeksleme dizi tipi gerek</code> | — |
 | T009 | <code>alan bulunamadi</code><br><code>yapi deseninde bilinmeyen alan</code> | — |
 | T010 | <code>bir() arguman almaz</code><br><code>cagri arguman sayisi uyumsuz</code><br><code>dizi_al iki arguman gerektirir (d, i)</code><br><code>dizi_boyut bir arguman gerektirir</code><br><code>dizi_ekle iki arguman gerektirir (d, e)</code><br><code>dizi_kapasite bir arguman gerektirir</code><br><code>dizi_kapasite_ayarla iki arguman gerektirir</code><br><code>dizi_olustur tam olarak bir arguman gerektirir</code><br><code>dizi_yaz uc arguman gerektirir (d, i, e)</code><br><code>method cagri arguman sayisi uyumsuz</code><br><code>sifir() arguman almaz</code> | — |
-| T011 | <code>bilinmeyen kullanici tipi</code><br><code>bilinmeyen tip</code><br><code>tip dugumu beklenirken farkli dugum</code> | — |
+| T011 | <code>bilinmeyen kullanici tipi</code><br><code>bilinmeyen tip</code><br><code>tip dugumu beklenirken farkli dugum</code> | [15-hatalar](15-hatalar.md) |
 | T012 | <code>yapi deseni TUM alanlari listelemeli (eksik alan sizabilir; &#96;..&#96; V1'de yok)</code><br><code>yapi olusturmada eksik alan</code> | — |
 | T013 | <code>dizi elemani beklenen tip ile uyumsuz</code><br><code>dizi elemanlari farkli tipte</code> | [15-hatalar](15-hatalar.md) |
 | T014 | <code>bos dizi tipi cikarsanamaz (context lazim)</code> | [15-hatalar](15-hatalar.md) |
