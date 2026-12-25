@@ -1,0 +1,38 @@
+// [D-1085…D-1088] Linux dosya uçları: eskiden hepsi başarı ya da boş içerik bildiriyordu. Her uç kendi satırını yazar.
+// arg 1: yazılabilir çalışma dizini.
+kullan stdlib::dosya::{ oku_metin, oku_satirlar, yaz_metin, ekle, ekle_satir, ikili_yaz, kopyala, boyut };
+
+işlev denetle(ad: metin, iyi: mantıksal) -> tam32 {
+    eğer iyi { ver 0; }
+    yazdir_metin(metin_birlestir("YANLIŞ: ", ad));
+    ver 1;
+}
+işlev hata_mi<T>(s: sonuç<T, metin>) -> mantıksal {
+    eşleş s {
+        tamam(x) => { ver yanlış; }
+        hata(e) => { ver doğru; }
+    }
+    ver yanlış;
+}
+işlev main() -> tam32 {
+    değişken h: tam32 = 0;
+    değişken w: metin = arg_al(1);
+    değişken dolu: metin = "/dev/full";
+    h = h + denetle("dizin oku_metin", hata_mi(oku_metin(w)));
+    h = h + denetle("dizin oku_satirlar", hata_mi(oku_satirlar(w)));
+    h = h + denetle("dizin dosya_oku", dosya_gecerli(dosya_oku(w)) == yanlış);
+    h = h + denetle("dizin boyut", hata_mi(boyut(w)));
+    h = h + denetle("/proc içeriği", metin_uzunluk(dosya_oku("/proc/self/status")) > 100);
+    h = h + denetle("boş dosya geçerli", dosya_gecerli(dosya_oku("/dev/null")));
+    h = h + denetle("dolu disk yaz_metin", hata_mi(yaz_metin(dolu, "abcd")));
+    h = h + denetle("dolu disk ekle", hata_mi(ekle(dolu, "abcd")));
+    h = h + denetle("dolu disk ekle_satir", hata_mi(ekle_satir(dolu, "abcd")));
+    h = h + denetle("dolu disk ikili_yaz", hata_mi(ikili_yaz(dolu, [1, 2, 3])));
+    değişken kucuk: metin = metin_birlestir(w, "/kucuk");
+    h = h + denetle("yaz_metin", hata_mi(yaz_metin(kucuk, "abcd")) == yanlış);
+    h = h + denetle("dolu disk kopyala", hata_mi(kopyala(kucuk, dolu)));
+    h = h + denetle("otp anahtarı", otp_anahtar_uret(metin_birlestir(w, "/anahtar"), 4) == 4);
+    h = h + denetle("dolu disk otp anahtarı", otp_anahtar_uret(dolu, 4) == 0 - 1);
+    h = h + denetle("dolu disk otp xor", otp_xor_uygula(kucuk, metin_birlestir(w, "/anahtar"), dolu) == 0 - 1);
+    ver h;
+}

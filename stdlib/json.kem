@@ -452,9 +452,7 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
         // Yüklem ZORUNLU: `metin_kesirli` geçersizde 0 döner ve bu gerçek bir
         // 0'dan ayırt edilemezdi (D-459'un aynı gerekçesi).
         eğer metin_kesirli_gecerli(ham) == yanlış { ver hata("gecersiz ondalik sayi"); }
-        değişken v: kesirli64 = metin_kesirli(ham);
-        eğer değil metin_kesirli_gecerli(kesirli_metin(v)) { ver hata("sonlu olmayan sayı"); }
-        ver tamam(JsonDeger::Ondalik(v));
+        ver tamam(JsonDeger::Ondalik(metin_kesirli(ham)));
     }
     // strtoll sınırda doyurur. Kanonik metne dönerek taşmayı ayır.
     değişken sayi: metin = metin_kes(a.girdi, bas, a.poz - bas);

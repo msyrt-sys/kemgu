@@ -33,20 +33,28 @@ genel işlev mat_eleman_sayisi(m: Dizi<tam32>) -> tam32 {
 genel işlev mat_gecerli_mi(m: Dizi<tam32>, satir: tam32, sutun: tam32) -> mantıksal {
     eğer satir < 0 { ver yanlış; }
     eğer sutun < 0 { ver yanlış; }
-    ver mat_eleman_sayisi(m) == satir * sutun;
+    ver (mat_eleman_sayisi(m) olarak tam64) == (satir olarak tam64) * (sutun olarak tam64);
 }
 
 // --- Erişim ---
 
+// (İç yardımcı) (i, j)nin düz indeksi. [D-1090] `j` sütun sayısını aşınca `i * sutun + j` dizinin İÇİNDE kalıyor,
+// sınır denetimi görmüyor ve komşu satırın elemanı dönüyordu. Geçersiz konum -1'dir: dizi erişimi panikler.
+işlev mat_konum(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32) -> tam32 {
+    eğer (j < 0) veya (j >= sutun) { ver 0 - 1; }
+    eğer (i < 0) veya (i > dizi_boyut(m) / sutun) { ver 0 - 1; }
+    ver i * sutun + j;
+}
+
 // Eleman oku — (i, j), satır-öncelikli. Sözleşme: 0<=i<satir,
-// 0<=j<sutun (aşımda runtime sınır kontrolü devreye girer).
+// 0<=j<sutun (aşımda dizi sınır denetimi paniğe düşer).
 genel işlev mat_al(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32) -> tam32 {
-    ver m[i * sutun + j];
+    ver m[mat_konum(m, sutun, i, j)];
 }
 
 // Eleman yaz — YERİNDE (dizi_yaz).
 genel işlev mat_yaz(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32, deger: tam32) -> Dizi<tam32> {
-    dizi_yaz(m, i * sutun + j, deger);
+    dizi_yaz(m, mat_konum(m, sutun, i, j), deger);
     ver m;
 }
 

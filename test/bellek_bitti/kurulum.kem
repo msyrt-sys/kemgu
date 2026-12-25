@@ -1,0 +1,13 @@
+// [D-1084] Eşzamanlılık nesnesi kurulamıyorsa (ariza.c) PANİK. Eskiden boş tutamaç dönüyor, kilitsiz sürüyordu (3).
+işlev main() -> tam32 {
+    değişken ne: metin = arg_al(1);
+    eğer metin_esit(ne, "kilit") { değişken k: metin = kilit_olustur(); kilit_al(k); kilit_birak(k); }
+    eğer metin_esit(ne, "semafor") { değişken s: metin = semafor_olustur(1); }
+    eğer metin_esit(ne, "bariyer") { değişken b: metin = bariyer_olustur(1); }
+    eğer metin_esit(ne, "kanal") { değişken c: kanal<tam32> = kanal_oluştur(4); }
+    eğer metin_esit(ne, "dizin") {   // [D-1087] yarıda kalan liste tam sanılmasın
+        eğer dosya_gecerli(dosya_dizin_listele(".")) { ver 3; }
+        ver 0;
+    }
+    ver 3;
+}

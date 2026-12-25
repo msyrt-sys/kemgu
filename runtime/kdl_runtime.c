@@ -49,6 +49,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
+#include <limits.h>
 #include <errno.h>       /* ERANGE — strtoll tasmasi (her platformda) */
 #include <locale.h>      /* [D-457] localeconv() — ondalik ayiracini olcmek icin */
 #ifdef _WIN32
@@ -76,6 +77,13 @@ KdlBolge *kdl_global_bolge_al(void) {
     return kdl_global_bolge;
 }
 #endif
+/* [D-1080] `metin_uzunluk` tam32'dir: 2^31 bayta varan metin eksi uzunluk bildiriyor, `metin_kes` boş metin veriyordu.
+ * Metni büyüten her işlem sonucun boyunu buradan geçirir. */
+__attribute__((noreturn)) void kdl_panik(const char *mesaj);
+static size_t kdl_metin_boyu(size_t n) {
+    if (n >= (size_t)INT32_MAX) kdl_panik("metin cok uzun (2^31 bayt siniri)");
+    return n;
+}
 /* Sızan tahsis kısayolu (global bölgeden n bayt). */
 static void *kdl_sizan_al(uint64_t n) {
     return kdl_bolge_ayir(kdl_global_bolge_al(), n);
@@ -172,7 +180,7 @@ void kdl_yazdir_mantiksal(_Bool b) {
 /* karakter -> UTF-8 byte dizisine cevirip yazdir.
  * KEMGU 'karakter' tipi i32 (Unicode code point). */
 void kdl_yazdir_karakter(int32_t cp) {
-    unsigned char buf[5];
+    unsigned char buf[4];
     int n = 0;
     uint32_t c = (uint32_t)cp;
     if (c < 0x80u) {
@@ -190,8 +198,7 @@ void kdl_yazdir_karakter(int32_t cp) {
         buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
         buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
     }
-    buf[n] = 0;
-    fputs((const char *)buf, stdout);
+    fwrite(buf, 1, (size_t)n, stdout);   /* [D-1081] fputs 0 baytını düşürüyordu */
     fputc('\n', stdout);
 }
 
@@ -298,7 +305,7 @@ const char *kdl_ondalik_bicimle(const char *lex) {
 }
 
 void kdl_yaz_karakter(int32_t cp) {
-    unsigned char buf[5];
+    unsigned char buf[4];
     int n = 0;
     uint32_t c = (uint32_t)cp;
     if (c < 0x80u) {
@@ -316,8 +323,7 @@ void kdl_yaz_karakter(int32_t cp) {
         buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
         buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
     }
-    buf[n] = 0;
-    fputs((const char *)buf, stdout);
+    fwrite(buf, 1, (size_t)n, stdout);
 }
 
 /* === D.3 Metin === */
@@ -378,7 +384,7 @@ static const char *kdl_metin_birlestir_b(KdlBolge *kdl_b, const char *a, const c
     if (!b) b = "";
     size_t na = strlen(a);
     size_t nb = strlen(b);
-    char *yeni = (char *)kdl_bolge_ayir(kdl_b, na + nb + 1);  /* V2-F4.1: sızan → bölge */
+    char *yeni = (char *)kdl_bolge_ayir(kdl_b, kdl_metin_boyu(na + nb) + 1);  /* V2-F4.1: sızan → bölge */
     if (!yeni) return NULL;
     memcpy(yeni, a, na);
     memcpy(yeni + na, b, nb);
@@ -452,7 +458,7 @@ int64_t kdl_metin_tam(const char *s) {
  * Gecerlilik JSON sayi dilbilgisidir: [-]rakam+[.rakam+][(e|E)[+|-]rakam+]
  * ve bastan sona TAMAMEN tuketilmis olmali. `strtod` tek basina "0x10", "inf",
  * "nan" ve bastaki boslugu KABUL EDERDI -- JSON bunlari kabul ETMEZ. */
-int32_t kdl_metin_kesirli_gecerli(const char *s) {
+static int kdl_kesirli_yazimi(const char *s) {
     const char *p = s;
     if (!s) return 0;
     if (*p == '-') p++;                       /* JSON: `+` YOK, yalniz `-` */
@@ -471,9 +477,15 @@ int32_t kdl_metin_kesirli_gecerli(const char *s) {
     }
     return (*p == '\0') ? 1 : 0;
 }
+int32_t kdl_metin_kesirli_gecerli(const char *s) {
+    double v;
+    if (!kdl_kesirli_yazimi(s)) return 0;
+    v = strtod(s, NULL);   /* [D-1082] "1e999" sonsuza yuvarlanıyordu; `metin_tam_gecerli`nin taşma kuralı */
+    return v >= -1.7976931348623157e308 && v <= 1.7976931348623157e308;
+}
 
 double kdl_metin_kesirli(const char *s) {
-    if (!kdl_metin_kesirli_gecerli(s)) return 0.0;
+    if (!kdl_kesirli_yazimi(s)) return 0.0;
     return strtod(s, NULL);
 }
 
@@ -606,6 +618,9 @@ static int kdl_wsa_baslat(void) {
 #define KDL_SOCKET        socket
 #define KDL_CONNECT       connect
 #define KDL_SEND          send
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0
+#endif
 #define KDL_RECV          recv
 #define KDL_KAPAT_SOKET   close
 #define KDL_SETSOCKOPT    setsockopt
@@ -730,7 +745,8 @@ int32_t kdl_soket_gonder(void *p, const char *veri) {
         int r = KDL_SEND(k->s, veri + yazilan, (int)(n - yazilan), 0);
         if (r == SOCKET_ERROR) return -1;
 #else
-        ssize_t r = KDL_SEND(k->s, veri + yazilan, n - yazilan, 0);
+        /* [D-1083] Karşı taraf kapattıysa SIGPIPE süreci tanısız öldürüyordu; sözleşme -1'dir. */
+        ssize_t r = KDL_SEND(k->s, veri + yazilan, n - yazilan, MSG_NOSIGNAL);
         if (r < 0) return -1;
 #endif
         if (r == 0) return -1;
@@ -978,7 +994,7 @@ static const char *kdl_metin_kucuk_b(KdlBolge *kdl_b, const char *s) {
             r[w++] = (char)c;
         }
     }
-    r[w] = '\0';
+    r[kdl_metin_boyu(w)] = '\0';
     return r;
 }
 /* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
@@ -1010,7 +1026,7 @@ static const char *kdl_metin_buyuk_b(KdlBolge *kdl_b, const char *s) {
             r[w++] = (char)c;
         }
     }
-    r[w] = '\0';
+    r[kdl_metin_boyu(w)] = '\0';
     return r;
 }
 /* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
@@ -1135,7 +1151,7 @@ static const char *kdl_metin_yer_degistir_b(KdlBolge *kdl_b, const char *s, cons
     size_t nr = (ny >= ne)
               ? ns + sayi * (ny - ne)
               : ns - sayi * (ne - ny);
-    char *r = (char *)kdl_bolge_ayir(kdl_b, nr + 1);  /* V2-F4.1: sızan → bölge */
+    char *r = (char *)kdl_bolge_ayir(kdl_b, kdl_metin_boyu(nr) + 1);  /* V2-F4.1: sızan → bölge */
     if (!r) return NULL;
     char *dst = r;
     const char *src = s;
@@ -1524,7 +1540,7 @@ void *kdl_kilit_olustur(void) {
     InitializeCriticalSection(&k->cs);
     k->aktif = 1;
 #elif defined(KDL_THREAD_POSIX)
-    if (pthread_mutex_init(&k->mtx, NULL) != 0) { free(k); return NULL; }
+    if (pthread_mutex_init(&k->mtx, NULL) != 0) kdl_panik("kilit kurulamadi");   /* [D-1084] boş tutamaç = kilitsiz */
     k->aktif = 1;
 #else
     k->aktif = 0;   /* thread yok → no-op kilit */
@@ -1600,10 +1616,8 @@ void *kdl_semafor_olustur(int32_t baslangic) {
     InitializeConditionVariable(&s->musait);
     s->aktif = 1;
 #elif defined(KDL_THREAD_POSIX)
-    if (pthread_mutex_init(&s->mtx, NULL) != 0) { free(s); return NULL; }
-    if (pthread_cond_init(&s->musait, NULL) != 0) {
-        pthread_mutex_destroy(&s->mtx); free(s); return NULL;
-    }
+    if (pthread_mutex_init(&s->mtx, NULL) != 0 || pthread_cond_init(&s->musait, NULL) != 0)
+        kdl_panik("semafor kurulamadi");   /* [D-1084] */
     s->aktif = 1;
 #else
     s->aktif = 0;   /* thread yok -> no-op */
@@ -1689,10 +1703,8 @@ void *kdl_bariyer_olustur(int32_t hedef) {
     InitializeConditionVariable(&b->gecti);
     b->aktif = 1;
 #elif defined(KDL_THREAD_POSIX)
-    if (pthread_mutex_init(&b->mtx, NULL) != 0) { free(b); return NULL; }
-    if (pthread_cond_init(&b->gecti, NULL) != 0) {
-        pthread_mutex_destroy(&b->mtx); free(b); return NULL;
-    }
+    if (pthread_mutex_init(&b->mtx, NULL) != 0 || pthread_cond_init(&b->gecti, NULL) != 0)
+        kdl_panik("bariyer kurulamadi");   /* [D-1084] */
     b->aktif = 1;
 #else
     b->aktif = 0;   /* thread yok -> tek katilimci, bekleme anlamsiz */
@@ -1757,9 +1769,8 @@ static void kdl_kilit_init(KdlKanal *k) {
     InitializeConditionVariable(&k->dolu_degil);
     k->kilit_aktif = 1;
 #elif defined(KDL_THREAD_POSIX)
-    pthread_mutex_init(&k->kilit, NULL);
-    pthread_cond_init(&k->bos_degil, NULL);
-    pthread_cond_init(&k->dolu_degil, NULL);
+    if (pthread_mutex_init(&k->kilit, NULL) != 0 || pthread_cond_init(&k->bos_degil, NULL) != 0 ||
+        pthread_cond_init(&k->dolu_degil, NULL) != 0) kdl_panik("kanal kurulamadi");   /* [D-1084] */
     k->kilit_aktif = 1;
 #else
     (void)k;
@@ -1972,11 +1983,12 @@ const char *kdl_dosya_satir_oku(void *f) {
     return buf;
 }
 
-/* Dosyaya metin yaz (newline eklenmez). [D-1063] C98-017: standart ciktiya BOS metin yazmak tamponu bosaltir ve o ana
- * kadarki butun yazmalarin sonucunu bildirir: hepsi basariliysa 0, biri bile basarisizsa -1 (dolu disk, kapali stdout). */
+/* Dosyaya metin yaz (newline eklenmez). [D-1063] C98-017: BOS metin yazmak tamponu bosaltir ve o ana
+ * kadarki butun yazmalarin sonucunu bildirir: hepsi basariliysa 0, biri bile basarisizsa -1 (dolu disk, kapali stdout).
+ * [D-1085] Yalniz stdout icindi; dosyada tampondaki yazma hatasi `dosya_kapat`ta kayboluyordu (`-> boş`). */
 int32_t kdl_dosya_yaz(void *f, const char *s) {
     if (!f || !s) return 0;
-    if (f == (void *)stdout && s[0] == '\0') return (fflush(stdout) != 0 || ferror(stdout)) ? -1 : 0;
+    if (s[0] == '\0') return (fflush((FILE *)f) != 0 || ferror((FILE *)f)) ? -1 : 0;
     return (int32_t)fwrite(s, 1, strlen(s), (FILE *)f);
 }
 
@@ -2000,35 +2012,45 @@ int32_t kdl_dosya_bitti_mi(void *f) {
     return f ? feof((FILE *)f) : 1;
 }
 
-/* Tum dosyayi oku (heap) */
-const char *kdl_dosya_tumu_oku(const char *yol) {
-    if (yol && strcmp(yol, "-") == 0) {   /* [D-1008] stdin sonuna kadar (boyu onceden bilinmez) */
-        FILE *g = kdl_standart_akis(0);
-        size_t kap = 65536, say = 0;
-        char *t = (char *)malloc(kap + 1);
-        while (t) {
-            size_t k = fread(t + say, 1, kap - say, g);
-            say += k;
-            if (k == 0) break;
-            if (say == kap) {
-                char *y = (char *)realloc(t, kap * 2 + 1);
-                if (!y) { free(t); return NULL; }
-                t = y; kap *= 2;
-            }
+/* Akisi sonuna kadar oku (boyu onceden bilinmez). Okuma hatasi, bellek yoklugu ya da tam32'yi asan boy: NULL. */
+static char *kdl_akis_sonuna_oku(FILE *g) {
+    size_t kap = 65536, say = 0;
+    char *t = (char *)malloc(kap + 1);
+    while (t) {
+        size_t k = fread(t + say, 1, kap - say, g);
+        say += k;
+        if (k == 0) break;
+        if (say == kap) {
+            char *y = say < INT32_MAX / 2 ? (char *)realloc(t, kap * 2 + 1) : NULL;
+            if (!y) { free(t); return NULL; }
+            t = y; kap *= 2;
         }
-        if (t) t[say] = '\0';
-        return t;
     }
-    FILE *f = kdl_fopen_utf8(yol, "rb");
-    if (!f) return NULL;
+    if (t && ferror(g)) { free(t); return NULL; }
+    if (t) t[say] = '\0';
+    return t;
+}
+/* Acik dosyanin boyu; okunamazsa -1. Metin uzunlugu tam32; Linux'ta dizinin "boyu" LONG_MAX cikar. */
+static long kdl_metin_dosya_boyu(FILE *f) {
     fseek(f, 0, SEEK_END);
     long n = ftell(f);
     fseek(f, 0, SEEK_SET);
-    if (n < 0) { fclose(f); return NULL; }
-    char *buf = (char *)malloc((size_t)n + 1);
-    if (!buf) { fclose(f); return NULL; }
-    size_t r = fread(buf, 1, (size_t)n, f);
-    buf[r] = '\0';
+    return (n < 0 || (int64_t)n >= INT32_MAX) ? -1 : n;
+}
+
+/* Tum dosyayi oku (heap). [D-1086] Boyu 0 gorunen dosya (/proc, /sys) sonuna kadar okunur: eskiden bos metindi.
+ * Yarida kalan okuma NULL'dur: eskiden okunan kadari butun dosya gibi donuyordu. */
+const char *kdl_dosya_tumu_oku(const char *yol) {
+    if (!yol) return NULL;
+    if (strcmp(yol, "-") == 0) return kdl_akis_sonuna_oku(kdl_standart_akis(0));   /* [D-1008] */
+    FILE *f = kdl_fopen_utf8(yol, "rb");
+    if (!f) return NULL;
+    long n = kdl_metin_dosya_boyu(f);
+    char *buf = n < 0 ? NULL : n == 0 ? kdl_akis_sonuna_oku(f) : (char *)malloc((size_t)n + 1);
+    if (buf && n > 0) {
+        buf[fread(buf, 1, (size_t)n, f)] = '\0';
+        if (ferror(f)) { free(buf); buf = NULL; }
+    }
     fclose(f);
     return buf;
 }
@@ -2044,25 +2066,25 @@ const char *kdl_dosya_oku(const char *yol) {
  * ithal edilen modullerin butun metnini biriktiriyordu). */
 const char *kdl_dosya_oku_r(KdlBolge *rho, const char *yol) {
     KdlBolge *b = rho ? rho : kdl_global_bolge_al();
-    if (yol && strcmp(yol, "-") == 0) {   /* boyu onceden bilinmez */
-        char *t = (char *)kdl_dosya_tumu_oku(yol);
-        if (!t) return NULL;
-        size_t n = strlen(t) + 1;
-        char *k = (char *)kdl_bolge_ayir(b, n);
-        memcpy(k, t, n);
-        free(t);
-        return k;
+    if (!yol) return NULL;
+    FILE *f = strcmp(yol, "-") == 0 ? NULL : kdl_fopen_utf8(yol, "rb");
+    long n = f ? kdl_metin_dosya_boyu(f) : 0;
+    char *k = NULL;
+    if (n > 0) {
+        k = (char *)kdl_bolge_ayir(b, (size_t)n + 1);
+        k[fread(k, 1, (size_t)n, f)] = '\0';
+        if (ferror(f)) k = NULL;
     }
-    FILE *f = kdl_fopen_utf8(yol, "rb");
-    if (!f) return NULL;
-    fseek(f, 0, SEEK_END);
-    long n = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    /* metin uzunlugu tam32; Linux'ta dizinin "boyu" LONG_MAX cikar */
-    if (n < 0 || (int64_t)n >= INT32_MAX) { fclose(f); return NULL; }
-    char *k = (char *)kdl_bolge_ayir(b, (size_t)n + 1);
-    k[fread(k, 1, (size_t)n, f)] = '\0';
-    fclose(f);
+    if (f) fclose(f);
+    if (n == 0) {   /* standart girdi, acilamayan dosya ya da boyu onceden bilinmeyen dosya */
+        char *t = (char *)kdl_dosya_tumu_oku(yol);
+        if (t) {
+            size_t u = strlen(t) + 1;
+            k = (char *)kdl_bolge_ayir(b, u);
+            memcpy(k, t, u);
+            free(t);
+        }
+    }
     return k;
 }
 
@@ -2130,7 +2152,7 @@ int64_t kdl_dosya_boyut(const char *yol) {
     fseek(f, 0, SEEK_END);
     long n = ftell(f);
     fclose(f);
-    return n < 0 ? -1 : (int64_t)n;
+    return n < 0 || n == LONG_MAX ? -1 : (int64_t)n;   /* [D-1087] Linux'ta dizin LONG_MAX bildiriyordu */
 }
 
 /* === [D-804] D5g: ikili (bayt) G/C + dizin yerlesikleri ===
@@ -2265,11 +2287,12 @@ const char *kdl_dosya_dizin_listele(const char *yol) {
     DIR *dz = opendir(yol);
     if (!dz) return NULL;
     struct dirent *e;
-    while ((e = readdir(dz)) != NULL) {
+    while (errno = 0, (e = readdir(dz)) != NULL) {
         const char *a = e->d_name;
         if (a[0] == '.' && (a[1] == 0 || (a[1] == '.' && a[2] == 0))) continue;
         if (kdl_dizin_ad_ekle(&adlar, &n, &kap, a, strlen(a)) != 0) { hata = 1; break; }
     }
+    if (!e && errno != 0) hata = 1;   /* [D-1087] yarıda kalan liste tam sanılmasın */
     closedir(dz);
 #endif
     char *sonuc = NULL;
@@ -2394,7 +2417,7 @@ int32_t kdl_dosya_yaz_byte(const char *yol, const char *byteler, int32_t boyut) 
     FILE *f = kdl_fopen_utf8(yol, "wb");
     if (!f) return -1;
     size_t yazildi = fwrite(byteler, 1, (size_t)boyut, f);
-    fclose(f);
+    if (fclose(f) != 0) return -1;
     return (int32_t)yazildi;
 }
 
@@ -2407,11 +2430,13 @@ const char *kdl_dosya_oku_byte(const char *yol, int32_t *boyut_out) {
     fseek(f, 0, SEEK_END);
     long n = ftell(f);
     fseek(f, 0, SEEK_SET);
-    if (n < 0) { fclose(f); if (boyut_out) *boyut_out = -1; return NULL; }
+    if (n < 0 || (int64_t)n >= INT32_MAX) { fclose(f); if (boyut_out) *boyut_out = -1; return NULL; }   /* [D-1088] boy tam32 */
     char *buf = (char *)malloc((size_t)n + 1);
     if (!buf) { fclose(f); if (boyut_out) *boyut_out = -1; return NULL; }
     size_t got = fread(buf, 1, (size_t)n, f);
+    int yarim = ferror(f);
     fclose(f);
+    if (yarim) { free(buf); if (boyut_out) *boyut_out = -1; return NULL; }
     buf[got] = '\0';
     if (boyut_out) *boyut_out = (int32_t)got;
     return buf;
@@ -2455,11 +2480,11 @@ int32_t kdl_otp_anahtar_uret(const char *yol, int32_t boyut) {
     FILE *f = kdl_fopen_utf8(yol, "wb");
     if (!f) { free(buf); return -1; }
     size_t yazildi = fwrite(buf, 1, (size_t)boyut, f);
-    fclose(f);
+    if (fclose(f) != 0) yazildi = 0;   /* [D-1088] tampondaki yazma hatası ancak burada görünür */
     /* Zeroize buf — anahtar artik dosyada, hafizada kalmasin. */
     memset(buf, 0, (size_t)boyut);
     free(buf);
-    return (int32_t)yazildi;
+    return yazildi == (size_t)boyut ? boyut : -1;
 }
 
 /* === Capability Spec V1 — yetki<R> object-capability runtime === *
@@ -2690,7 +2715,7 @@ int32_t kdl_otp_xor_uygula(const char *msg_yol,
     for (int32_t i = 0; i < msg_n; i++) {
         cikti[i] = (char)(msg_buf[i] ^ anahtar_buf[i]);
     }
-    FILE *f = fopen(cikti_yol, "wb");
+    FILE *f = kdl_fopen_utf8(cikti_yol, "wb");
     if (!f) {
         memset(cikti, 0, (size_t)msg_n);
         memset((void *)msg_buf, 0, (size_t)msg_n);
@@ -2701,7 +2726,7 @@ int32_t kdl_otp_xor_uygula(const char *msg_yol,
         return -1;
     }
     size_t yazildi = fwrite(cikti, 1, (size_t)msg_n, f);
-    fclose(f);
+    if (fclose(f) != 0) yazildi = (size_t)msg_n + 1;   /* [D-1088] */
     /* Zeroize tum bufferlari — Linear Types prensibi */
     memset(cikti, 0, (size_t)msg_n);
     memset((void *)msg_buf, 0, (size_t)msg_n);
@@ -2709,7 +2734,7 @@ int32_t kdl_otp_xor_uygula(const char *msg_yol,
     free(cikti);
     free((void *)msg_buf);
     free((void *)anahtar_buf);
-    return (int32_t)yazildi;
+    return yazildi == (size_t)msg_n ? msg_n : -1;
 }
 
 /* === D.7 SIMD Spec V1 — Hizali Bellek === */

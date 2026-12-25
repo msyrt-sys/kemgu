@@ -113,6 +113,7 @@ genel işlev oku_metin(yol: metin) -> sonuç<metin, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     eğer değil dosya_var_mi(yol) { ver hata("dosya yok"); }
     değişken icerik: metin = dosya_oku(yol);
+    eğer değil dosya_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
     ver tamam(icerik);
 }
 
@@ -124,6 +125,7 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     eğer değil dosya_var_mi(yol) { ver hata("dosya yok"); }
     değişken icerik: metin = dosya_oku(yol);
+    eğer değil dosya_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
     değişken satirlar: Dizi<metin> = [];
     değişken n: tam32 = metin_uzunluk(icerik);
     değişken bas: tam32 = 0;
@@ -146,13 +148,21 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
 // Yazma
 // =============================================================================
 
+// [D-1085] Bu tutamaca o ana kadarki bütün yazmalar diske verilebildi mi, sonra kapat (iç yardımcı). `dosya_yaz` yalnız
+// tampona yazar; dolu diskte hata ancak tampon boşalırken çıkar. BOŞ metin yazmak tamponu boşaltıp sonucu bildirir.
+işlev bosalt_kapat(h: metin) -> mantıksal {
+    değişken r: tam32 = dosya_yaz(h, "");
+    dosya_kapat(h);
+    ver r >= 0;
+}
+
 // Dosyayi **uzerine yaz** (truncate + write).
 genel işlev yaz_metin(yol: metin, icerik: metin) -> sonuç<tam32, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     değişken h: metin = dosya_ac(yol, "yazma");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken n: tam32 = dosya_yaz(h, icerik);
-    dosya_kapat(h);
+    eğer değil bosalt_kapat(h) { ver hata("yazma hatasi"); }
     ver tamam(n);
 }
 
@@ -162,7 +172,7 @@ genel işlev ekle(yol: metin, icerik: metin) -> sonuç<tam32, metin> {
     değişken h: metin = dosya_ac(yol, "ekleme");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken n: tam32 = dosya_yaz(h, icerik);
-    dosya_kapat(h);
+    eğer değil bosalt_kapat(h) { ver hata("yazma hatasi"); }
     ver tamam(n);
 }
 
@@ -175,7 +185,7 @@ genel işlev ekle_satir(yol: metin, satir: metin) -> sonuç<tam32, metin> {
     // [D-874] G19: KEMGU dizgisinde kaçış YOK (D-400/D-458) — `"\n"` iki karakterdir (`\` + `n`). Satır sonu baytı
     // `kod_metin(10)` ile kurulur (ölçüldü: önceki sürüm `a b \ n` yazıp `tamam(3)` dönüyordu).
     dosya_yaz(h, kod_metin(10));
-    dosya_kapat(h);
+    eğer değil bosalt_kapat(h) { ver hata("yazma hatasi"); }
     ver tamam(n + 1);
 }
 
@@ -232,8 +242,8 @@ genel işlev kopyala(kaynak: metin, hedef: metin) -> sonuç<tam32, metin> {
     değişken h: metin = dosya_ac(hedef, "yazma");
     eğer değil handle_gecerli_mi(h) { ver hata("hedef acilamadi"); }
     değişken yazildi: mantıksal = bayt_yaz_hepsi(h, veri);
-    dosya_kapat(h);
-    eğer değil yazildi { ver hata("yazma hatasi"); }
+    değişken bosaldi: mantıksal = bosalt_kapat(h);
+    eğer (değil yazildi) veya (değil bosaldi) { ver hata("yazma hatasi"); }
     ver tamam(dizi_boyut(veri));
 }
 
@@ -284,8 +294,8 @@ genel işlev ikili_yaz(yol: metin, veri: Dizi<dtam8>) -> sonuç<tam32, metin> {
     değişken h: metin = dosya_ac(yol, "yazma");
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     değişken yazildi: mantıksal = bayt_yaz_hepsi(h, veri);
-    dosya_kapat(h);
-    eğer değil yazildi { ver hata("yazma hatasi"); }
+    değişken bosaldi: mantıksal = bosalt_kapat(h);
+    eğer (değil yazildi) veya (değil bosaldi) { ver hata("yazma hatasi"); }
     ver tamam(dizi_boyut(veri));
 }
 

@@ -29,6 +29,8 @@ işlev main() -> tam32 {
     eğer metin_kesirli_gecerli("+1") { h = h + 1; }   // JSON'da `+` YOK
     eğer metin_kesirli_gecerli("") { h = h + 1; }
     eğer metin_kesirli_gecerli("1.5x") { h = h + 1; }
+    eğer metin_kesirli_gecerli("1e999") { h = h + 1; }   // [D-1082] kesirli64'e sigmaz (metin_tam_gecerli gibi)
+    eğer metin_kesirli_gecerli("-1e999") { h = h + 1; }
 
     // GECERLI olmasi gerekenler
     eğer metin_kesirli_gecerli("1.5") == yanlış { h = h + 1; }
@@ -36,6 +38,8 @@ işlev main() -> tam32 {
     eğer metin_kesirli_gecerli("2.5e3") == yanlış { h = h + 1; }
     eğer metin_kesirli_gecerli("1E+2") == yanlış { h = h + 1; }
     eğer metin_kesirli_gecerli("0") == yanlış { h = h + 1; }
+    eğer metin_kesirli_gecerli("1.7976931348623157e308") == yanlış { h = h + 1; }
+    eğer metin_kesirli_gecerli("1e-999") == yanlış { h = h + 1; }   // sifira yuvarlanir, sonludur
 
     eğer h == 0 { ver 42; }
     ver 7;
