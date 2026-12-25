@@ -1069,7 +1069,10 @@
   Konakta bölge görev başına oldu (D-1042). Çekirdekte iki görev aynı anda `metin_kes` ya da `malloc` çağırırsa aynı bayta yazabilir;
   bugünkü çekirdek görevleri metin üretmediği için ölçülmedi. Seçenek: ayırmada kesme kapatma ya da görev başına bölge.
 - [x] G106 (✓ D-1061) [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
-- [ ] G104 [M] (D-1038, H2) şeritleri FARKLI vektör dilden kurulamıyor (yalnız `vektor_doldur`; `vektör_yükle`/`sakla` SIMD belgesinde var,
+- [ ] G127 [S] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
+      metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
+      değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
+- [x] (KAPANDI D-1076) G104 [M] (D-1038, H2) şeritleri FARKLI vektör dilden kurulamıyor (yalnız `vektor_doldur`; `vektör_yükle`/`sakla` SIMD belgesinde var,
       gerçeklenmedi) → şerit işlemleri uygulamada sınırlı. Yükle/sakla ekle ya da 1.0 dışına yaz. `>>`/`<<` vektörde T028.
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
   `yapı Y<T> { a: Dizi<T>; } işlev ilk<T>(y: &Y<T>) -> T { ver y.a[0]; }` + `Y<tam64> = Y { a: [8589934592] }` → 8 yerine 0
@@ -6257,3 +6260,11 @@
 - 2026-12-25 D-1072 (G125, H3, SESSİZ YANLIŞ): `main` tanımlayan giriş dosyasını kendi modülü (ya da kendisi) içe aktarırsa T051. Dosya hem program hem modül olarak
   iki kez yükleniyor, küresel sayacı iki ayrı yerde sayıyordu (3 yerine 2). `Ayr.giris_dos` giriş dosyasının düzgün yolunu tutar; `main`siz kütüphane dosyalarının karşılıklı
   ithalatı serbesttir. Örnekler: `ana_d1072_giris_hata`, `_kendi_hata` (T051), `_karsilikli` (41), `d1072_x`/`_y` (tek başına OK).
+- 2026-12-25 D-1076 (G104, H2): şeritleri farklı vektör dilden kurulabiliyor. Üç yeni ayrılmış yerleşik (toplam 41): `vektor_yukle(Dizi<T>, tam32) -> vektör<T, N>`,
+  `vektor_sakla(&değişken Dizi<T>, tam32, vektör<T, N>)`, `vektor_eleman_yerlestir(vektör<T, N>, tam32, T) -> vektör<T, N>`. Belgeden sapma: SIMD taslağı sınırı
+  kullanıcıya bırakıyordu; artık `i < 0` ya da `i + N > boyut` paniktir (`vektor dizi siniri asildi`), kısmi erişim yok. Sınır 64 bitte tek karşılaştırma; satır içi IR,
+  yeni çalışma zamanı sembolü yok (`kdl_dizi_boyut` çekirdekte ve kullanıcı ELF'inde vardı). N yalnız bağlamdan gelir, bağlam yoksa V011 (uydurma N yok).
+  Eleman/şerit uyuşmazlığı T001, dizi/vektör/indis türü V020, eleman tipi V001, salt okunur hedef T022, gizli indis CT002, gerçekzamanlı işlevde RT005 (`dizi_al` gibi).
+  Göze genişliği tipten bilindiği için dizinin kurulduğu her yolda başlıktaki genişlikle eşit olduğu ayrıca sınandı (cg_vektor_yukle_adim).
+  Sınır taraması: 5 eleman tipi × N = 2, 4, 8 × 6 boy × 14 indis, -O0/-O2: 720 geçerli erişim doğru, 4320 geçersiz erişim panik. İlk sürüm generic işlevde
+  `vektor_sakla(d, 0, v + v)`yi yanlış reddediyordu (korpusta o şekil yoktu); sabotaj turunda sessiz kalan sekiz dal gereksiz çıktı ve silindi.

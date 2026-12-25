@@ -1,0 +1,7 @@
+// [D-1076] Negatif başlangıçla saklama.
+işlev main() -> tam32 {
+    değişken d: Dizi<mantıksal> = [doğru, doğru, yanlış, doğru];
+    değişken v: vektör<mantıksal, 2> = vektor_doldur(yanlış);
+    vektor_sakla(d, 0 - 2, v);
+    ver dizi_boyut(d);
+}

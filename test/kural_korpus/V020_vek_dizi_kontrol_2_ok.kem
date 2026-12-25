@@ -1,0 +1,2 @@
+// OK 80331949
+işlev f(d: Dizi<tam32>, v: vektör<tam32, 2>) { vektor_sakla(d, 0, v); }

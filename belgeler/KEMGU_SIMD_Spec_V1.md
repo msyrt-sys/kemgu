@@ -120,9 +120,14 @@ vektör_yükle<T, N>(p: &Dizi<T>, ofs: tam32) -> vektör<T, N>
 vektör_sakla<T, N>(p: &değişken Dizi<T>, ofs: tam32, v: vektör<T, N>)
 ```
 
-`p[ofs..ofs+N]` aralığını **vektör register'a** yükler. `ofs + N <= uzunluk(p)`
-runtime kontrol değil — kullanıcının sorumluluğu (`güvensiz` bloktan çıkmayan
-KEMGU kontrolü ile, V2'de length-aware Dizi tipi).
+`p[ofs..ofs+N]` aralığını **vektör register'a** yükler.
+
+**Uygulandı (D-1076):** adlar `vektor_yukle(d, i)` ve `vektor_sakla(d, i, v)`.
+`0 <= i` ve `i + N <= uzunluk(d)` çalışma zamanında denetlenir, değilse
+`PANIK: vektor dizi siniri asildi`; kısmi erişim yoktur. (Taslakta sınır
+"kullanıcının sorumluluğu" idi: dizi erişiminin hiçbir yolu denetimsiz
+olamayacağından değişti.) `vektor_yukle` N'yi bağlamdan alır, bağlam yoksa
+V011.
 
 Hizalama: `vektör_yükle_hizalı` (aligned) ve `vektör_yükle` (unaligned) iki form.
 V1'de tek form (unaligned, taşınabilir).
@@ -229,6 +234,8 @@ vektör_eleman_yerleştir<T, N>(v: vektör<T, N>, i: tam32, s: T) -> vektör<T, 
 ```
 
 LLVM `extractelement`, `insertelement`. `i` runtime olabilir (V1).
+Uygulanan adlar `vektor_eleman` ve `vektor_eleman_yerlestir` (D-1076); aralık
+dışı `i` paniktir.
 
 ### SD.2.10 Tip Dönüşümleri (Vektör Boyutu Sabit, Element Tipi Değişir)
 
@@ -487,7 +494,7 @@ işlev matris_carp_simd(A, B: &Dizi<kesirli32>, C: &değişken Dizi<kesirli32>,
 - **Tip alias / generic aliases** (`v4tam32 = vektör<tam32, 4>`) — KEMGU
   type alias özelliği gerekirse.
 - **FMA (fused multiply-add)** intrinsic — `vektör_fma(a, b, c) = a*b + c`.
-- **Vektör length-aware Dizi** — `DiziN<T, N>` ile yükle/sakla bounds check.
+- **Vektör length-aware Dizi** — `DiziN<T, N>` ile yükle/sakla sınırının derlemede kanıtlanması.
 - **Auto-vectorize hint** — `#[vektorize]` annotation.
 
 ---

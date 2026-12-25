@@ -512,6 +512,53 @@ işlev main() -> tam32 {
 }
 ```
 
+`vektor_yukle(d, i)`, `Dizi<T>` türünden `d`nin `i`den başlayan ardışık N
+elemanını bir vektöre okur. `vektor_sakla(d, i, v)` aynı yere yazar; dizi
+yazılabilir olmalıdır ve boyu değişmez. Dizi elemanı ile şerit tipi aynıdır,
+dönüşüm yapılmaz. `i` bir tam32'dir. `i` negatifse ya da `i + N` dizi boyunu
+aşarsa program panikler; kısmi okuma ve yazma yoktur.
+`vektor_eleman_yerlestir(v, i, s)`, `v`nin `i`. şeridi `s` olan kopyasını
+verir; `v` değişmez. Şeridin dışında indis paniktir.
+
+`vektor_yukle` N'yi bağlamdan alır: hedefin tipi `vektör<T, N>` olarak bilinen
+bildirim, atama, argüman, alan, dizi elemanı, yapıcı yükü ya da `ver`. Bağlam
+yoksa V011 verilir. İndis `sabitsüre<T>` olamaz (CT002).
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4, 5, 6];
+    değişken v: vektör<tam32, 4> = vektor_yukle(d, 2);
+    v = vektor_eleman_yerlestir(v, 0, 10);
+    vektor_sakla(d, 0, v);
+    yazdir_tam(vektor_topla(v));
+    yazdir_tam(d[0]);
+    ver 0;
+}
+```
+```cikti
+25
+10
+```
+
+<!-- ret V011 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4];
+    değişken v = vektor_yukle(d, 0);
+    ver 0;
+}
+```
+
+<!-- ret T001 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4];
+    değişken v: vektör<tam64, 4> = vektor_yukle(d, 0);
+    ver 0;
+}
+```
+
 <a id="dt-tip-009"></a>
 
 ### DT-TIP-009 Tip eşitliği

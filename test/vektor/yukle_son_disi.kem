@@ -1,0 +1,6 @@
+// [D-1076] i + N dizinin bir ötesine taşıyor: kısmi yükleme yok.
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4, 5];
+    değişken v: vektör<tam32, 4> = vektor_yukle(d, 2);
+    ver vektor_eleman(v, 0);
+}

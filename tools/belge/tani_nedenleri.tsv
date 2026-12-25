@@ -429,9 +429,13 @@ V009	vektor_veya_azalt operandi vektor<mantiksal, N> olmali
 V010	vektor_sec a/b ayni vektor tipi, N mask ile esit olmali
 V010	vektor_sec mask vektor<mantiksal, N> olmali
 V010	vektor_sec(mask, a, b) 3 arguman alir
+V011	vektor_yukle serit sayisini baglamdan alir: hedefin tipi vektor<T, N> olarak yazili olmali
 V020	vektor_doldur tam olarak 1 arguman alir
 V020	vektor_eleman ikinci arguman tamsayi olmali
 V020	vektor_eleman ilk arguman vektor olmali
 V020	vektor_eleman(v, i) 2 arguman alir
+V020	vektor_eleman_yerlestir(v, i, s) 3 arguman alir
 V020	vektor_esit 2 arguman alir
 V020	vektor_kucuk/buyuk 2 arguman alir
+V020	vektor_sakla(d, i, v) 3 arguman alir; d dizi, v vektor olmali
+V020	vektor_yukle(d, i) 2 arguman alir; d dizi olmali

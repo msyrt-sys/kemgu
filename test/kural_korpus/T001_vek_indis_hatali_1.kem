@@ -1,0 +1,2 @@
+// RET T001 2 53 921346214
+işlev f(a: vektör<tam32, 4>) { vektor_eleman(a, 0 olarak dtam8); }
