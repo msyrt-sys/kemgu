@@ -46,6 +46,14 @@ Bir istemci gönderimini yarıda kapatır. Öteki 15 akışta ikinci bayt da
 bire bir dönmelidir. Çocuklar çıkınca portlar yeniden bağlanır ve son
 süreçten sonra açık kayıt sayısı sıfıra iner.
 
+x86_64'te kullanıcıya açık bağlantı listesi ilk 16 soketi 32–47'de,
+çekirdeğin UDP ve TCP dinleyicilerini 48 ve 49'da göstermeyi sürdürür.
+Ek 16 kayıt 50–65 arasındadır. İlk genişletmede UDP yankı kaydının
+görünmediğini `calistir_bm_x86_ag_arac` yakaladı. `calistir_ag105`
+iki mimaride de yirmi dolu kayıt varken beşinci bir dinleyici açar.
+Listenin ikinci yarısında tek bir eşleşme bekler, ardından bu dinleyiciyi
+kapatır ve kalan dört dinleyicinin kuyruklarını sınar.
+
 `calistir_sftp105` iki QEMU konuğu ile Dalga 37'nin değişmeyen
 `dalga37_sftp_qemu.aktar` ve `sunucu` yordamlarını çalıştırır.
 x86_64 konuğundaki `ssh.elf` dosyayı gönderir. ARM64'te `sftp105.elf`

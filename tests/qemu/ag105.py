@@ -21,16 +21,20 @@ def istemciler(q, say):
     assert len(portlar) == 4, bilgi
     with ExitStack() as kaynak:
         akis = []
-        for i in range(16):
+        def ac(i):
             s = kaynak.enter_context(socket.create_connection(
                 ('127.0.0.1', portlar[9100+i%4]), timeout=15))
-            if i < 15:
-                s.sendall(bytes([65+i]))
+            s.sendall(bytes([65+i]))
             akis.append(s)
-        for i, s in enumerate(akis[:15]):
-            assert s.recv(1) == bytes([65+i]), i
-        # Son konuk ancak bütün bağlantılar canlıyken ek kayıt yoklaması yapar.
-        akis[-1].sendall(b'P')
+
+        for i in range(15):
+            ac(i)
+        for i, s in enumerate(akis):
+            cevap = s.recv(1)
+            assert cevap == bytes([65+i]), (i, cevap)
+        # QEMU farklı soketlerin SYN paketlerini sırayla göndermek zorunda değil.
+        # Son bağlantı, aynı dinleyicinin önceki üç kabulünün önüne geçmesin.
+        ac(15)
         cevap = akis[-1].recv(1)
         assert cevap == b'P', ('ek kayıt', cevap)
         print('İkinci yarıda açılan dinleyici kayıt listesinde bir kez görüldü')
@@ -70,8 +74,9 @@ def kos(w, derleyici, arm, img):
             def say():
                 return sum(bool(sayac(q, w, adres+i*1024)) for i in range(32))
             istemciler(q, say)
-            c.bekle(b'AG105 IADE\n')
-            c.bekle(ISTEM)
+            # İade satırı ve kabuk istemi aynı seri okumada gelebilir.
+            son = c.bekle(ISTEM)
+            assert son == b'AG105 IADE\n'+ISTEM, son
             c.komut('sonuc', b'0\n')
             assert say() == 0
     else:
