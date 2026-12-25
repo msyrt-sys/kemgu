@@ -12,7 +12,7 @@ yaprak yaprak beklenenle karşılaştırılır. Çıkış 42 = doğru; 1..41 = k
 Ret (geçerli program reddedildi), IR (LLVM reddetti), YANLIŞ (değer bozuldu), ÇÖKME ve ZAMAN ayrı sayılır; hepsi kırmızıdır."""
 import argparse
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 import random
 import subprocess
@@ -394,6 +394,33 @@ def kos(a, tohum):
         return tohum, 'ZAMAN', e.cmd[0]
 
 
+def karma(a):
+    import uretken_karma as k
+    a.kacin = () if a.acik else k.ACIK
+    if a.goster:
+        for ad, s in k.demet([k.uret(a.tohum, a.red, a.kacin)[0]], f'u{a.tohum}').items():
+            sys.stdout.write(f'// --- {ad or "ana"}\n{s}')
+        return 0
+    Path(a.cikti).mkdir(parents=True, exist_ok=True)
+    say, kap, n, kusurlu = Counter(), Counter(), 0, set()
+    a.derleyici, a.runtime = (str(Path(x).resolve()) for x in (a.derleyici, a.runtime))
+    with ProcessPoolExecutor(a.isler) as h:
+        for m, r, c, yol in h.map(k.karma_kos, [(a, t) for t in range(a.tohum, a.tohum+a.adet, a.demet)]):
+            n += m
+            kap.update(c)
+            for y in yol:
+                say[y] += m
+            for tohum, y, sinif, ek in r:
+                kusurlu.add(tohum)
+                say[sinif] += 1
+                print(f'{sinif:7} u{tohum} [{y}]  {ek}', flush=True)
+    if a.kapsama:
+        for x, y in sorted(kap.items(), key=lambda z: str(z[0])):
+            print('KAPSAMA', x if isinstance(x, str) else ' > '.join(x), y)
+    print(f'üretken karma{" --red" if a.red else ""}: {n} program (tohum {a.tohum}), {len(kusurlu)} kusurlu, {len(kap)} biçim çifti: {dict(say)}')
+    return int(bool(kusurlu))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--derleyici', default='build/codegen')
@@ -405,7 +432,15 @@ def main():
     p.add_argument('--red', action='store_true')
     p.add_argument('--cikti', default='build/uretken')
     p.add_argument('--goster', action='store_true', help='yalnız --tohum programını yaz')
+    p.add_argument('--karma', action='store_true', help='birleşim üreticisi (uretken_karma.py)')
+    p.add_argument('--demet', type=int, default=6, help='karma: tek ana dosyadaki program sayısı')
+    p.add_argument('--yol', nargs='*', choices=['O0', 'O2', 'yok', 'birim', 'asan'], help='karma: koşum yolları (varsayılan: O0 + tohuma göre biri)')
+    p.add_argument('--sakla', action='store_true', help='kusurlu programın dosyalarını bırak')
+    p.add_argument('--kapsama', action='store_true', help='karma: biçim çiftlerinin sayımını yaz')
+    p.add_argument('--acik', action='store_true', help='karma: açık kusurların biçimlerini de üret')
     a = p.parse_args()
+    if a.karma:
+        return karma(a)
     if a.goster:
         sys.stdout.write(Uret(a.tohum).program(a.red))
         return 0
