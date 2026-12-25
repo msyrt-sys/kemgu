@@ -10,6 +10,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from bekle import bekle
 from ag104 import IP, CEKIRDEK, cekirdek_derle
 from arm_kabuk_parite import ISTEM
 from arm_ramfb_kahin import kabuk_ac
@@ -94,8 +95,15 @@ def kos(w, d, yerel=False):
                 if b.endswith(ISTEM):
                     raise AssertionError((b, c.komut('sonuc')))
                 if i:
+                    # Seri yazma ile kabul arasında örnek alınırsa komutun
+                    # geçici bölgesi henüz iade edilmemiş olabilir.
+                    r = sayac(q, w, sayac(q, w, sim['ael_isler']))
+                    assert r
+                    bekle('Sıradaki kabul', lambda: sayac(q, w, r+72),
+                          lambda n: n == 77, surec=c.surec)
                     q.call('stop')
                     try:
+                        assert sum(sayac(q, w, r+160+16+j*48) == 1 for j in range(3, 16)) == 2
                         alan = sayac(q, w, sim['sk_alan'])
                         assert sum(bool(sayac(q, w, alan+j*1024)) for j in range(32)) == 2
                         olcum.append(canli(q, w, sim))
