@@ -144,7 +144,7 @@ def ozet(dizin98, tum):
     for ad in ("asim", "kalici"):
         print(ad, Counter(k for r in tum for k in r[ad]))
     for r in tum:
-        if r["kalici"] or (r in erken and (r["islem"], r["tur"], r["ilk"][0]) != ("sil", "VER", "T047")):
+        if r["kalici"] or r in erken:
             raise ValueError(("Yeni aykırılık", r))
     if len(tum) != 2100 or len({r["ad"] for r in tum}) != 300:
         raise ValueError("Eksik korpus")

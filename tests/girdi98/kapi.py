@@ -43,6 +43,7 @@ def yarim(k):
         esit(ad, (rc, t[0][0] if t else "OK"), (int(kod != "OK"), kod))
     rc, t = denetle("işlev f()->tam32{\n0;}".encode())
     esit("ver", (rc, t[0][0]), (1, "T047"))
+    esit("ver adı", t[0][3].endswith(": f"), True)
     k.dene("ver-satiri", f"T047@{t[0][1]}" if t[0][1] < 2 else None)
     rc, t = denetle("işlev f(a:Dizi<>){ }".encode())
     esit("tip", (rc, t[0][0]), (1, "P318"))

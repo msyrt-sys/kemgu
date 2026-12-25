@@ -16,5 +16,9 @@ deyim	P010:2:31,P082:4:5	işlev f() {\n    değişken a: tam32 = 1 + ;\n    değ
 iki-islev	P010:2:10,P010:5:10	işlev f() {\n    f(1, / 2);\n}\nişlev g() {\n    g(1, / 3);\n}\n
 artan	P001:2:1	işlev f() { }\n}\nişlev g() { }\n
 imza	P016:1:19	işlev f(a: tam32 -> tam32 { ver a; }\nişlev g() { }\n
+ayni-yer	P010:1:17,P010:1:21,P012:2:11,P010:3:18,P010:3:24	işlev f() { g( ; h(; }\nişlev k( { }\nişlev z() { x = ; y + ; }\n
+son	T047:4:1	işlev uzun(a: tam32) -> tam32 {\n    iken a > 0 { a = a - 1; }\n    // eksik ver\n}\nişlev g() { uzun(1); }\n
+son-metot	T047:4:5	yapı S { a: tam32; }\nuygula S {\n    işlev m(&kendin) -> tam32 { güvensiz { }\n    }\n}\n
+son-kapanis	T047:5:5	işlev g(x: işlev() -> tam32) {}\nişlev f() {\n    g(|| {\n        eğer doğru { ver 1; }\n    });\n}\n
 yakin-ok	OK	işlev f() -> tam32 {\ndeğişken yapim: tam32 = 1;\neğer yapim == 1 {\nver 2;\n}\ndeğilse {\nver 3;\n}\n}\n  işlev g() -> tam32 { ver f(); }\nişlev main() -> tam32 { ver g(); }\n
 modul-ok	OK	modül m {\ngenel işlev f() { }\nmodül n {\ngenel işlev g() { }\n}\n}\nişlev main() { m::f(); m::n::g(); }\n

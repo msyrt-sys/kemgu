@@ -8,6 +8,8 @@ Tohum 98. `--check` ile bağımsız geçen 150 cg programı, kitapta çalıştı
 
 ### C98-001 · Orta · Silinen dönüşten önce T047
 
+**Kapandı [D-????].** Karar: T047 gövdeyi kapatan `}`ya bağlanır, ileti işlevin adını söyler (`… ulasilabiliyor: f`). Gerekçe: tanı “sonuna ulaşılıyor” diyor ve eksik `ver` oraya yazılıyor; dil sunucusunda uzun gövdede dönüş tipinin altı çizili satırı ekranda değil. Karşı görüş (dönüş tipi satırı işlevi tanıtır) adın iletiye eklenmesiyle karşılanıyor. Kapanış belirteci bulunamazsa eski yer kalır. Kapanışlarda (`|x| { … }`) da aynı.
+
 `işlev f()->tam32{` satırından sonra `0;}` geliyor. İkinci satırdan `ver` silindiğinde beklenen konum ikinci satır veya sonrası. `--check` ilk satır 13. baytı veriyor. Üç örnekte fark −4, −2 ve −30 satır. `sonuna_ulasir` doğru sonuca varıyor ama `sekil_hata(p, rtn, "T047")` dönüş tipine bağlanıyor. Dil tanımındaki ret doğru, dalganın konum ölçütü sağlanmıyor.
 
 ### C98-002 · Orta · P318 açıklaması

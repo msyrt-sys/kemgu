@@ -22494,6 +22494,39 @@ işlev sekil_hata(p: &değişken Ayr, idx: tam32, kod: metin) -> tam32 {
     dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
     ver 0;
 }
+// [D-????] C98-001: T047 (`ver`siz son) gövdeyi kapatan `}`ya bağlanır: eksik `ver` oraya yazılır, uzun gövdede dönüş
+// tipi ekranın dışında kalır. Hangi işlev olduğunu iletideki ad söyler. Belirteç bulunamazsa eski yer (dönüş tipi) kalır.
+işlev t047_yeri(p: &değişken Ayr, blok: tam32, ad: metin) -> tam32 {
+    değişken son: tam32 = dizi_boyut(p.th_kod) - 1;
+    eğer son < 0 { ver 0; }
+    eğer metin_esit(dizi_al(p.th_kod, son), "T047") == yanlış { ver 0; }
+    eğer metin_uzunluk(ad) > 0 { dizi_ekle(p.ek_i, son); dizi_ekle(p.ek_ad, yazilan_ad(ad)); }
+    değişken sat: tam32 = dizi_al(p.a_sat, blok);
+    değişken sut: tam32 = dizi_al(p.a_sut, blok);
+    değişken a: tam32 = 0;
+    değişken b: tam32 = dizi_boyut(p.t_ad);
+    iken a < b {   // belirteçler konum sırasında
+        değişken o: tam32 = a + (b - a) / 2;
+        değişken os: tam32 = dizi_al(p.t_sat, o);
+        eğer (os < sat) veya ((os == sat) ve (dizi_al(p.t_sut, o) < sut)) { a = o + 1; } değilse { b = o; }
+    }
+    eğer a >= dizi_boyut(p.t_ad) { ver 0; }
+    eğer (dizi_al(p.t_sat, a) != sat) veya (dizi_al(p.t_sut, a) != sut) veya (metin_esit(tip_i(p, a), "SOL_SUSLU") == yanlış) { ver 0; }
+    değişken derin: tam32 = 0;
+    iken a < dizi_boyut(p.t_ad) {
+        değişken t: metin = tip_i(p, a);
+        eğer metin_esit(t, "SOL_SUSLU") { derin = derin + 1; }
+        eğer metin_esit(t, "SAG_SUSLU") {
+            derin = derin - 1;
+            eğer derin == 0 {
+                dizi_yaz(p.th_sat, son, dizi_al(p.t_sat, a)); dizi_yaz(p.th_sut, son, dizi_al(p.t_sut, a));
+                ver 1;
+            }
+        }
+        a = a + 1;
+    }
+    ver 0;
+}
 // Bağlama KESİN olarak Dizi<T> mi? (yerel_dizi, yerel ile paralel.)
 işlev bag_dizi_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     değişken i: tam32 = gorunen_bas(p, ad);   // [D-967] önce GÖRÜNEN bağlama
@@ -28392,7 +28425,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken lgv: tam32 = dizi_al(p.cocuk, cb + cs - 1);
         eğer dizi_al(p.a_tk, lgv) == TK_BLOK {
             değişken liv: tam32 = lam_ilk_ver(p, lgv);
-            eğer liv >= 0 { eğer (dizi_al(p.a_cs, liv) > 0) ve sonuna_ulasir(p, lgv) { sekil_hata(p, idx, "T047"); } }
+            eğer liv >= 0 { eğer (dizi_al(p.a_cs, liv) > 0) ve sonuna_ulasir(p, lgv) { sekil_hata(p, idx, "T047"); t047_yeri(p, lgv, ""); } }
         }
     }
     p.aktif_donus = eski_ad_d627;
@@ -29407,7 +29440,7 @@ işlev kontrol_govde_ic(p: &değişken Ayr, fn: tam32) -> tam32 {
         eğer (dizi_al(p.a_tk, c) == TK_BLOK) {
             kontrol_dugum(p, c);
             değişken rtn: tam32 = donus_tip_node(p, fn);
-            eğer (rtn >= 0) ve (tip_bos_mu(dizi_al(p.a_deg, rtn)) == yanlış) ve sonuna_ulasir(p, c) { sekil_hata(p, rtn, "T047"); }   // [D-1020]
+            eğer (rtn >= 0) ve (tip_bos_mu(dizi_al(p.a_deg, rtn)) == yanlış) ve sonuna_ulasir(p, c) { sekil_hata(p, rtn, "T047"); t047_yeri(p, c, dizi_al(p.a_deg, fn)); }   // [D-1020]
             eğer dizi_boyut(p.lin_ad) > p.lin_basla { eğer sonuna_ulasir(p, c) { lin_cikis(p); } }   // [D-1027]
         }
         i = i + 1;
