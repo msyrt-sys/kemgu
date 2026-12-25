@@ -659,9 +659,9 @@ işlev ksv_saat(p: tam64) -> tam64 {
     }
 }
 işlev ksv_uyu(ms: tam64) -> tam64 {
-    eğer ms < 0 veya ms > 60000 { ver 0-KX_HATA_INVAL; }
-    eğer ms == 0 { ver 0; }
-    ver kxs_beklet(KXS_UYUYOR,kem_tik_oku()+(ms+9)/10,-1);
+    değişken son: tam64=kg_uyku_sonu(ms,kem_tik_oku());
+    eğer son<=0 { ver son; }
+    ver kxs_beklet(KXS_UYUYOR,son,-1);
 }
 işlev ksv_baslat(b: &değişken KsvBaglam,yol: tam64,adresler: tam64,onplan: mantıksal,esleme: tam64) -> tam64 {
     güvensiz { eğer onplan ve kxs_pid != kxs_on_pid { ver -13; } }
@@ -759,11 +759,9 @@ işlev ksv_surec_listesi(out: tam64,kapasite: tam64) -> tam64 {
     // Ayrıntılı kipte 9. bit, anlık kullanım yerine sürece ayrılan
     // çerçeve sayısını ister. Kısa ömürlü çocuk beklenene dek ölçülebilir.
     değişken ayrilan: mantıksal=kapasite>=768 ve kapasite<=776;
-    eğer kapasite<0 veya (kapasite>264 ve değil ayrilan) veya n>8 { ver -22; }
-    // Kapasitenin 8. biti, 96 baytlık kayda iki u64 ekleyen ayrıntılı kipi seçer.
-    değişken ayrinti: mantıksal=(kapasite&256)!=0;
-    değişken kayit_boyu: tam64=96;
-    eğer ayrinti { kayit_boyu=112; }
+    değişken kayit_boyu: tam64=kg_surec_boyu(kapasite);
+    eğer kayit_boyu<0 { ver kayit_boyu; }
+    değişken ayrinti: mantıksal=kayit_boyu==112;
     eğer değil kxs_aralik(out,n*kayit_boyu,doğru) { ver -14; }
     değişken adet: tam64 = 0;
     değişken y: tam64 = 0;
@@ -864,9 +862,7 @@ işlev ksv_ekran_isle(num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
         değişken sat: tam64 = (ke.e.yuk/16) olarak tam64;
         eğer num == 61 {
             eğer değil kxs_aralik(a,32,doğru) { ver -14; }
-            kxm_y64(a,sut); kxm_y64(a+8,sat);
-            kxm_y64(a+16,ke.e.gen olarak tam64); kxm_y64(a+24,ke.e.yuk olarak tam64);
-            ver 0;
+            ver kg_ekran_bilgisi(a,ke.e.gen olarak tam64,ke.e.yuk olarak tam64);
         }
         eğer num == 68 {
             eğer a < 0 veya a >= (ke.e.yuk olarak tam64) veya d < 1 veya d > (ke.e.gen olarak tam64) { ver -22; }
@@ -1554,15 +1550,8 @@ işlev ksv_masa_durum(b: &KsvBaglam) -> tam64 {
     ver durum;
 }
 işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
-    eğer n<48 { ver -22; }
-    değişken boy: tam64=48;
-    eğer n>=64 { boy=64; }
-    eğer n>=72 { boy=72; }
-    eğer n>=80 { boy=80; }
-    eğer n>=88 { boy=88; }
-    eğer n>=96 { boy=96; }
-    eğer n>=216 { boy=216; }
-    eğer n>=472 { boy=472; }
+    değişken boy: tam64=kg_olcum_boyu(n);
+    eğer boy<0 { ver boy; }
     eğer değil kxs_aralik(p,boy,doğru) { ver -14; }
     güvensiz {
         eğer uefi_surec_ayirici==0 { ver -38; }

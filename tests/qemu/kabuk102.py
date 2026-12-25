@@ -94,6 +94,15 @@ def oturum(komut, uzanti):
     return satirlar
 
 
+def arm_elfleri(w, derleyici):
+    programlar = {}
+    for ad in ('echo', 'wc', 'hesap'):
+        elf = w/f'arm-{ad}.elf'
+        derle(derleyici, Path(f'test/kullanici/{ad}.kem'), elf, arm=True)
+        programlar[ad+'.elf'] = elf.read_bytes()
+    return programlar
+
+
 def arm(w, imaj, n, programlar):
     disk = {'bin': programlar, 'veri': {'tan.ks': KAYNAK}}
     ek = ('-smp', str(n), '-no-reboot', '-rtc', f'base={RTC.isoformat()},clock=vm')
@@ -143,11 +152,7 @@ def kos(w, derleyici):
         elf = w/f'{ad}.elf'
         derle(derleyici, Path(f'test/kullanici/{ad}.kem'), elf)
         programlar[elf.name] = elf.read_bytes()
-    arm_programlar = {}
-    for ad in ('echo', 'wc', 'hesap'):
-        elf = w/f'arm-{ad}.elf'
-        derle(derleyici, Path(f'test/kullanici/{ad}.kem'), elf, arm=True)
-        arm_programlar[ad+'.elf'] = elf.read_bytes()
+    arm_programlar = arm_elfleri(w, derleyici)
     for n in (2, 4):
         a = arm(w/f'arm{n}', Path('build/kem_os.img').resolve(), n, arm_programlar)
         x = x86(w, programlar, n)

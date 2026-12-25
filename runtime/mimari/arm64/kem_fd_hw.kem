@@ -22,7 +22,7 @@ küresel değişken av_bagli_disk: tam64 = 0;
 çıplak işlev afd_yuva(t: tam64,fd: tam64) -> tam64 {
     eğer fd<3 veya fd>=16 { ver 0; }
     değişken s: tam64=t+8+fd*AFD_YUVA;
-    eğer kg_oku64(s+8)==0 { ver 0; }
+    eğer kg_oku64(s+8)!=1 { ver 0; }
     ver s;
 }
 çıplak işlev afd_metin(p: tam64) -> metin {
@@ -122,7 +122,7 @@ işlev afd_ac(d: &değişken KabukDisk,t: tam64,y: KabukYol,kip: tam64) -> tam64
         değişken k: KabukBag=dizi_al(d.baglar,y.indeks);
         eşleş yazma_izni(k.kayit,k.yazilabilir) { hata(e) => { ver ksv_hata(e); } tamam(v) => {} }
     }
-    değişken fd: tam64=3; iken fd<16 ve afd_yuva(t,fd)!=0 { fd=fd+1; }
+    değişken fd: tam64=3; iken fd<16 ve kg_oku64(t+16+fd*AFD_YUVA)!=0 { fd=fd+1; }
     eğer fd==16 { ver -24; }
     değişken boy: tam64=0;
     değişken bos: Dizi<dtam8> =[];
@@ -255,7 +255,7 @@ işlev afd_boru_ac(t: tam64,p: tam64) -> tam64 {
     eğer değil afd_aralik(p,16,doğru) { ver -14; }
     değişken oku: tam64=0; değişken fd: tam64=3;
     iken fd<16 {
-        eğer afd_yuva(t,fd)==0 {
+        eğer kg_oku64(t+16+fd*AFD_YUVA)==0 {
             eğer oku==0 { oku=fd; }
             değilse {
                 değişken r: tam64=t+8+oku*AFD_YUVA; değişken w: tam64=t+8+fd*AFD_YUVA;
@@ -267,6 +267,25 @@ işlev afd_boru_ac(t: tam64,p: tam64) -> tam64 {
         fd=fd+1;
     }
     ver -24;
+}
+// Boru yuvasının ilk sözcüğü çocukların başvuru sayısıdır. Üst süreç
+// kendi ucunu kapatırsa son çocuk bırakana kadar yuva yeniden verilmez.
+çıplak işlev afd_uc_kapat(s: tam64) {
+    eğer kg_oku64(s)>0 { kg_yaz64(s+8,2); ver; }
+    değişken es: tam64=kg_oku64(s+24);
+    eğer es!=0 { kg_yaz64(es+24,0); }
+    kap_sifir(s,AFD_YUVA);
+}
+çıplak işlev afd_uc_birak(adres: tam64) {
+    değişken s: tam64=kg_oku64(adres);
+    eğer s==0 { ver; }
+    kg_yaz64(adres,0);
+    kg_yaz64(s,kg_oku64(s)-1);
+    eğer kg_oku64(s+8)==2 { afd_uc_kapat(s); }
+}
+çıplak işlev afd_uclari_birak(r: tam64) {
+    değişken d: tam64=kg_oku64(r+144);
+    afd_uc_birak(d+216); afd_uc_birak(d+224);
 }
 işlev afd_boru_bayt(t: tam64,s: tam64,p: tam64,n: tam64,yaz: mantıksal) -> tam64 {
     eğer n<0 veya n>16384 { ver -22; }
@@ -309,7 +328,7 @@ sabit AFD_UDP_ADIM: tam64=1016;
 işlev afd_udp_yeni(t: tam64,tur: tam64) -> tam64 {
     eğer tur!=2 { ver -93; }
     değişken fd: tam64=3;
-    iken fd<16 ve afd_yuva(t,fd)!=0 { fd=fd+1; }
+    iken fd<16 ve kg_oku64(t+16+fd*AFD_YUVA)!=0 { fd=fd+1; }
     eğer fd==16 { ver -24; }
     değişken s: tam64=t+8+fd*AFD_YUVA;
     kg_yaz64(s,t+8+AFD_META+(fd+1)*4096);
@@ -498,6 +517,19 @@ işlev afd_dagit(d: &değişken KabukDisk,r: tam64) -> tam64 {
         ver 0;
     }
     eğer kg_oku64(kg_oku64(r+144)+120)!=0 {
+        eğer (a==0 veya a==1) ve (num==42 veya num==43 veya num==44) {
+            değişken kayit: tam64=kg_oku64(r+144);
+            değişken yer: tam64=kayit+216+a*8;
+            değişken s: tam64=kg_oku64(yer);
+            eğer s!=0 {
+                eğer num==42 { afd_uc_birak(yer); ver 0; }
+                değişken ana: tam64=kg_oku64(kayit+200);
+                değişken n: tam64=afd_boru_bayt(afd_tablo(ana),s,b,c,num==44);
+                eğer n== -11 { ver AFD_BEKLIYOR; }
+                ver n;
+            }
+            eğer kg_oku64(kayit+232+a*8)!=0 { ver -9; }
+        }
         eğer kg_oku64(r+96)!=0 ve ((num==43 ve a==0) veya (num==44 ve a==1)) {
             ver ael_akis(kg_oku64(r+96),b,c,num==43);
         }
@@ -543,15 +575,18 @@ işlev afd_dagit(d: &değişken KabukDisk,r: tam64) -> tam64 {
         değişken boru: mantıksal=tur==AFD_BORU_OKU veya tur==AFD_BORU_YAZ;
         eğer num==42 {
             eğer boru {
-                değişken es: tam64=kg_oku64(s+24);
-                eğer es!=0 { kg_yaz64(es+24,0); }
+                afd_uc_kapat(s); ver 0;
             }
             dosya_kilit_birak(d.kilitler,kg_oku64(t),a);
             kap_sifir(s,AFD_YUVA); ver 0;
         }
         eğer tur==AFD_UDP { ver -88; }
         eğer boru {
-            eğer num==43 veya num==44 { ver afd_boru_bayt(t,s,b,c,num==44); }
+            eğer num==43 veya num==44 {
+                değişken sonuc: tam64=afd_boru_bayt(t,s,b,c,num==44);
+                eğer sonuc== -11 ve kg_oku64(s+24)!=0 ve kg_oku64(kg_oku64(s+24))>0 { ver AFD_BEKLIYOR; }
+                ver sonuc;
+            }
             eğer num==45 { ver -29; }
             ver -20;
         }
@@ -614,7 +649,7 @@ işlev av_aktar(d: &değişken KabukDisk,src: KabukYol,dst: KabukYol,tasi: mant�
     değişken eski: tam64=0;
     // BSP bu çağrıyı kesmeler kapalıyken yürütür. Bölgesiz FAT ve yol
     // yerleşikleri de geçici alanı kullanır. FD ve çalışma dizini ham alandadır.
-    değişken dosya: mantıksal=(num>=41 ve num<=53) veya av_elf_yol_mu(num);
+    değişken dosya: mantıksal=(num>=41 ve num<=53) veya av_elf_cocuk_mu(num) veya av_elf_yol_mu(num);
     güvensiz {
         eski=kem_global_bolge;
         eğer dosya { kem_global_bolge=bolge olarak tam64; }

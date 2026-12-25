@@ -476,3 +476,43 @@ işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>
     kg_yaz64(bas,adet);
     ver doğru;
 }
+
+// PID sırasından başlayarak boş yuva seç. Başarısız yükleme PID tüketmez.
+çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
+    değişken n: tam64=0;
+    iken n<8 {
+        değişken i: tam64=(son+n)&7;
+        eğer (dolu&(1<<i))==0 { ver i; }
+        n=n+1;
+    }
+    ver -1;
+}
+çıplak işlev kg_sonraki_pid(son: tam64) -> tam64 {
+    eğer son<0 veya son==9223372036854775807 { ver -1; }
+    ver son+1;
+}
+
+// ABI sürümüne göre çağrının gerçekten yazacağı uzunluğu hesapla.
+çıplak işlev kg_olcum_boyu(n: tam64) -> tam64 {
+    eğer n<48 { ver -22; }
+    eğer n>=472 { ver 472; }
+    eğer n>=216 { ver 216; }
+    eğer n>=96 { ver 96; }
+    eğer n>=64 { ver n&(~7); }
+    ver 48;
+}
+çıplak işlev kg_surec_boyu(k: tam64) -> tam64 {
+    eğer k<0 veya (k>264 ve (k<768 veya k>776)) veya (k&255)>8 { ver -22; }
+    eğer (k&256)!=0 { ver 112; }
+    ver 96;
+}
+çıplak işlev kg_uyku_sonu(ms: tam64,tik: tam64) -> tam64 {
+    eğer ms<0 veya ms>60000 { ver -22; }
+    eğer ms==0 { ver 0; }
+    ver tik+(ms+9)/10;
+}
+çıplak işlev kg_ekran_bilgisi(p: tam64,gen: tam64,yuk: tam64) -> tam64 {
+    kg_yaz64(p,gen/8); kg_yaz64(p+8,yuk/16);
+    kg_yaz64(p+16,gen); kg_yaz64(p+24,yuk);
+    ver 0;
+}

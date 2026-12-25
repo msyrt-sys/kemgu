@@ -1,0 +1,27 @@
+// Bozuk, üst sınırı kesen ve gereğinden büyük tamponlar kullanıcıya hata döndürür.
+işlev abi_adres(p: tam64) -> tam64 {
+    eğer sis_yaz(1,p,16)!= -14 veya sis_oku(0,p,16)!= -14 { ver 1; }
+    eğer sis_cagir(52,p,64,0)!= -14 veya sis_cagir(56,p,0,0)!= -14 { ver 2; }
+    eğer sis_cagir(59,1,p,0)!= -14 veya sis_cagir(60,p,8,0)!= -14 { ver 3; }
+    eğer sis_cagir(61,p,0,0)!= -14 veya sis_cagir(62,0,0,p)!= -14 { ver 4; }
+    eğer sis_cagir(55,p,0,0)!= -14 veya sis_cagir(65,p,0,0)!= -14 veya sis_cagir(66,p,3,0)!= -14 { ver 5; }
+    eğer sis_cagir(68,0,p,16)!= -14 veya sis_cagir(69,p,0,0)!= -14 { ver 6; }
+    eğer sis_cagir(94,0,p,80)!= -14 veya sis_cagir(100,p,472,0)!= -14 { ver 7; }
+    eğer sis_cagir(103,p,0,0)!= -14 veya sis_cagir(104,0,p,16)!= -14 { ver 8; }
+    eğer sis_cagir(85,p,1,0)!= -14 veya sis_cagir(96,10,p,p)!= -14 { ver 9; }
+    ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken n: tam64=abi_adres(1);
+    eğer n!=0 { ver n; }
+    n=abi_adres(0x54fffffc);
+    eğer n!=0 { ver 10+n; }
+    değişken p: tam64=kag_ayir(8192);
+    eğer p==0 veya sis_cagir(61,p,0,0)!=0 { ver 21; }
+    değişken buyuk: tam64=9223372036854775807;
+    eğer sis_yaz(1,p,buyuk)!= -22 veya sis_oku(0,p,buyuk)!= -22 { ver 22; }
+    eğer sis_cagir(60,p,buyuk,0)!= -22 veya sis_cagir(57,buyuk,0,0)!= -22 { ver 23; }
+    eğer sis_cagir(68,0,p,buyuk)!= -22 veya sis_cagir(104,0,p,buyuk)!= -22 { ver 24; }
+    eğer sis_cagir(100,p+4092,472,0)!=0 veya sis_pid()<1 { ver 25; }
+    ver 0;
+}

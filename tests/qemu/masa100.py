@@ -101,7 +101,10 @@ def terminal(c):
 def sec(c, ad, dizin=False):
     renk = 0x55ffff if dizin else 0xe6eef5
     y, _ = hucre(c, 168, 116, ad, satirlar=6, on=renk)
-    tikla(c, 180, y+6)
+    if hasattr(c, "tikla"):
+        c.tikla(180, y+6)
+    else:
+        tikla(c, 180, y+6)
     hucre(c, 168, y, ad, arka=ODAK, on=renk)
 
 
@@ -129,7 +132,7 @@ def dosya_adimlari(islem, sec, ac_yeni, goruntu_al):
     sec('sil.bin')
 
 
-def dosyalar(c):
+def dosyalar(c, kurulu=True):
     menu(c, 'Dosyalar', 1)
     ac(c, 'IS/', True)
 
@@ -141,11 +144,11 @@ def dosyalar(c):
 
     dosya_adimlari(islem, partial(sec, c), lambda: ac(c, 'yeni/', True), lambda: goruntu(c, 'dosyalar'))
     c.vurus('delete')
-    hucre(c, 88, 212, 'Çöpe taşınsın mı? E/H', arka=ALT)
+    hucre(c, 88, 212, 'Çöpe taşınsın mı? E/H' if kurulu else 'Silinsin mi? E/H', arka=ALT)
     c.vurus('e')
-    hucre(c, 88, 212, 'Çöpe taşındı', arka=ALT)
+    hucre(c, 88, 212, 'Çöpe taşındı' if kurulu else 'İşlem tamamlandı', arka=ALT)
     c.vurus('backspace')
-    hucre(c, 168, 100, '/ev/IS ', arka=ALT)
+    hucre(c, 168, 100, '/ev/IS ' if kurulu else '/IS ', arka=ALT)
 
 
 def degistir(vurus, gir, denetle):
