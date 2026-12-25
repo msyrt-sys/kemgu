@@ -19,14 +19,15 @@ VERI = bytes((i*37+i//251)&255 for i in range(1<<20))
 YANIT = bytes(b^165 for b in VERI)
 
 
-def komut(c, metin, sure=35, es=None):
+def komut(c, metin, sure=35, es=None, arka=False):
+    # arka: arka plandaki iş, kabuk hazır satırından sonra da yazabilir; çıktının o satırla BİTMESİ beklenmez.
     ilk = c.ser.stat().st_size
     c.input(metin)
     def bitti():
         if es is not None and es.done():
             es.result()
         s = c.ser.read_bytes()[ilk:]
-        return s if s.endswith(b'KABUK_HAZIR\n') else None
+        return s if s.endswith(b'KABUK_HAZIR\n') or (arka and b'KABUK_HAZIR\n' in s) else None
     s = wait_for(c.p, bitti, seconds=sure)
     assert b'HATA' not in s and b'nc:' not in s, (metin,s)
     return s
@@ -130,7 +131,7 @@ def kos(w):
             wait_for(p,lambda:b'KABUK_HAZIR\n' in seri.read_bytes()[ilk:])
             dinleyici_bekle(c, 9123)
             ilk = seri.stat().st_size
-            komut(c,'echo yerelveri | nc -z 6000 127.0.0.1 9123')
+            komut(c,'echo yerelveri | nc -z 6000 127.0.0.1 9123',arka=True)
             # Ön plan istemcisinin dönüşü ve arka plan dinleyicisinin stdout'u ayrı olaylardır.
             wait_for(p, lambda: b'yerelveri\n' in seri.read_bytes()[ilk:], seconds=5)
             # Çerçeveler geri verilse de arka işin seri bildirimi yazılıyor olabilir.
