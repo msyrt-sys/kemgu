@@ -2507,6 +2507,18 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
     dizi_yaz(p.isler,i,y);
 }
 işlev av_is_adim(d: &değişken KabukDisk,p: &değişken AvKabuk) -> mantıksal {
+    // Aynı turda hazır ELF köklerini birlikte gönder. Betik ve disk
+    // hizmetleri aşağıdaki döngüde kendi kullanıcısıyla sırayla yürür.
+    güvensiz {
+        eğer kas_adet>1 {
+            değişken hazir: tam64=0;
+            değişken simdi: tam64=kgic_sayac();
+            için is: p.isler {
+                eğer is.durum==1 ve is.surec!=0 ve simdi>=is.sonraki { hazir=hazir|ael_bit(is.surec); }
+            }
+            eğer hazir!=0 { ael_dilimler(hazir); }
+        }
+    }
     değişken i: tam32=0;
     değişken ilerledi: mantıksal=yanlış;
     iken i<dizi_boyut(p.isler) {

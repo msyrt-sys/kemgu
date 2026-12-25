@@ -21,6 +21,13 @@ masa102_8s calistir_arm_masa_eslik arm93_kisa: $(BUILD)/codegen$(EXE)
 
 calistir_x86_masaustu_pxe: $(BUILD)/kdl_runtime.o
 
+.PHONY: calistir_arm_smp105
+test_tumu: calistir_arm_smp105
+kapi_sinifi_arm-qemu: calistir_arm_smp105
+calistir_arm_smp105: export KEMGU_ELF_ONBELLEK := 1
+calistir_arm_smp105: calistir_kem_os_arm $(BUILD)/codegen$(EXE) tests/qemu/smp105.kem
+	@$(D102_ARM) tests/qemu/smp105.py build/codegen$(EXE)
+
 lint: lint105
 lint105:
 	@git diff --check origin/main -- tests/qemu/*105* tests/drivers/mk/105-* test/kapi_haritasi.d/105-* docs/drivers/codex105_*
