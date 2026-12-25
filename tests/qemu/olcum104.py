@@ -12,7 +12,7 @@ from bekle import bekle
 from dalga43_arm import EK
 from dalga43_profil import surec_sayfalari
 from masa100 import ODAK, CEKIRDEK, boot, cekirdek_derle, derle, hucre, SurecConsole, SeriAkis
-from masa103 import Masa
+from oturum104 import Tablet
 from kabuk100 import seri_komut
 from smp_kahin import bellek, sayac
 from surec_imaj import imajlar
@@ -48,7 +48,7 @@ def arm(w, elf):
     with kabuk_ac(w/'vm', img, True, dosyalar={'bin': elf}, ek=(*EK, '-no-reboot')) as (s, q, _):
         # Fiziksel çerçeve havuzu ilk ELF ile kuruluyor.
         s.komut('baslat echo hazir', b'hazir\n')
-        c = Masa(w, s, q, img)
+        c = Tablet(w, s, q, img)
         assert c.bos() == 3584
 
         def canli():
@@ -63,6 +63,8 @@ def arm(w, elf):
                 s.yaz(b'\n')
 
         def kapat():
+            # Başlık süresi kaydedildi. İlk çizim sürerken Esc yollama.
+            c.hazir()
             c.vurus('esc')
             s.bekle(ISTEM)
             s.komut('sonuc', b'0\n')
