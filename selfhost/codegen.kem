@@ -32993,8 +32993,8 @@ işlev ls_baslat(y: &değişken LsY) -> tam32 {
     ls_yaz(y, ",'result':{'capabilities':{'textDocumentSync':2,'hoverProvider':true,'definitionProvider':true,");
     ls_yaz(y, "'completionProvider':{'triggerCharacters':['.']},'documentSymbolProvider':true,'referencesProvider':true,");
     ls_yaz(y, "'renameProvider':true,'workspaceSymbolProvider':true,'semanticTokensProvider':{'legend':{");
-    ls_yaz(y, "'tokenTypes':['keyword','string','number','operator','variable'],'tokenModifiers':[]},'full':true},");
-    ls_yaz(y, "'diagnosticProvider':{'interFileDependencies':false,'workspaceDiagnostics':false}");
+    // Tanılar `publishDiagnostics` ile gider; çekme (`textDocument/diagnostic`) yok, ilan da edilmez.
+    ls_yaz(y, "'tokenTypes':['keyword','string','number','operator','variable'],'tokenModifiers':[]},'full':true}");
     ver ls_yaz(y, "},'serverInfo':{'name':'kemgu-lsp','version':'0.2'}}}");
 }
 işlev ls_tur_aciklama(t: tam32) -> metin {
@@ -33312,8 +33312,26 @@ işlev ls_oku() -> metin {
     }
     ver metin_baytlardan(g, 0, dizi_boyut(g));
 }
-// Tek ileti. Dönüş: 0 sürer · 1 `shutdown` · 2 `exit`. `du` yuva dolu mu, `ur`/`ic` belge adı ve metni.
-işlev ls_isle(govde: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) -> tam32 {
+// Kimlikli isteğe hata yanıtı.
+işlev ls_hata(j: &değişken LsJ, kok: tam32, kod: tam64, m: metin) -> tam32 {
+    değişken y: LsY = LsY { b: [] };
+    ls_kimlik(&değişken y, j, kok);
+    ls_yaz(&değişken y, ",'error':{'code':"); ls_sayi(&değişken y, kod);
+    ls_yaz(&değişken y, ",'message':"); ls_dize(&değişken y, m); ls_yaz(&değişken y, "}}");
+    ver ls_gonder(&değişken y);
+}
+işlev ls_belge_bildirimi_mi(y: metin) -> mantıksal {
+    ver metin_esit(y, "textDocument/didOpen") veya metin_esit(y, "textDocument/didChange") veya metin_esit(y, "textDocument/didClose");
+}
+işlev ls_belge_istegi_mi(y: metin) -> mantıksal {
+    ver metin_esit(y, "textDocument/hover") veya metin_esit(y, "textDocument/definition") veya metin_esit(y, "textDocument/references")
+      veya metin_esit(y, "textDocument/rename") veya metin_esit(y, "textDocument/completion")
+      veya metin_esit(y, "textDocument/semanticTokens/full") veya metin_esit(y, "textDocument/documentSymbol");
+}
+// Tek ileti. Dönüş: 0 sürer · 1 kapanıştan sonra `exit` · 2 kapanışsız `exit`. `du` yuva dolu mu, `ur`/`ic` belge adı ve metni.
+// [D-????] C98-012…014: `ev[0]` oturum evresi: 0 başlatılmadı · 1 açık · 2 `shutdown` alındı. Kimlikli her istek yanıt alır
+// (yanıtsız istekte istemci bekler); kimliksiz iletiye yanıt verilmez.
+işlev ls_isle(govde: metin, ev: Dizi<tam32>, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) -> tam32 {
     değişken j: LsJ = LsJ { b: metin_baytlari(govde), i: 1, hm: "", tur: [], ad: [], s: [], n: [], ilk: [], son: [] };
     değişken kok: tam32 = lj_deger(&değişken j);
     eğer kok < 0 { yazdir_hata(metin_birlestir("LSP: json parse hatasi: ", j.hm)); ver 0; }
@@ -33322,13 +33340,18 @@ işlev ls_isle(govde: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) 
     değişken yontem: metin = lj_metin(&değişken j, yn);
     değişken y: LsY = LsY { b: [] };
     değişken prm: tam32 = lj_alan(&değişken j, kok, "params");
-    eğer metin_esit(yontem, "exit") { ver 2; }
+    değişken evre: tam32 = dizi_al(ev, 0);
+    eğer metin_esit(yontem, "exit") { eğer evre == 2 { ver 1; } ver 2; }
+    değişken kimlikli: mantıksal = lj_alan(&değişken j, kok, "id") >= 0;
+    eğer (kimlikli == yanlış) ve ((evre != 1) veya (ls_belge_bildirimi_mi(yontem) == yanlış)) { ver 0; }
+    eğer evre == 2 { ver ls_hata(&değişken j, kok, -32600, "sunucu kapatildi, yalniz 'exit' beklenir"); }
+    eğer (evre == 0) ve (metin_esit(yontem, "initialize") == yanlış) { ver ls_hata(&değişken j, kok, -32002, "sunucu baslatilmadi, once 'initialize' gonderin"); }
     eğer metin_esit(yontem, "initialize") veya metin_esit(yontem, "shutdown") {
         ls_kimlik(&değişken y, &değişken j, kok);
-        eğer metin_esit(yontem, "initialize") { ls_baslat(&değişken y); ls_gonder(&değişken y); ver 0; }
+        eğer metin_esit(yontem, "initialize") { dizi_yaz(ev, 0, 1); ls_baslat(&değişken y); ver ls_gonder(&değişken y); }
+        dizi_yaz(ev, 0, 2);
         ls_yaz(&değişken y, ",'result':null}");
-        ls_gonder(&değişken y);
-        ver 1;
+        ver ls_gonder(&değişken y);
     }
     değişken i: tam32 = 0;
     eğer metin_esit(yontem, "workspace/symbol") {
@@ -33344,11 +33367,16 @@ işlev ls_isle(govde: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) 
         ls_yaz(&değişken y, "]}");
         ver ls_gonder(&değişken y);
     }
-    eğer metin_baslar(yontem, "textDocument/") == yanlış { ver 0; }
+    eğer (ls_belge_bildirimi_mi(yontem) == yanlış) ve (ls_belge_istegi_mi(yontem) == yanlış) {
+        ver ls_hata(&değişken j, kok, -32601, metin_birlestir("bilinmeyen yontem: ", yontem));
+    }
     değişken istek: metin = metin_kes(yontem, 13, metin_uzunluk(yontem) - 13);
     değişken td: tam32 = lj_alan(&değişken j, prm, "textDocument");
     değişken un: tam32 = lj_alan(&değişken j, td, "uri");
-    eğer lj_tur(&değişken j, un) != 3 { ver 0; }
+    eğer lj_tur(&değişken j, un) != 3 {
+        eğer ls_belge_bildirimi_mi(yontem) { ver 0; }
+        ver ls_hata(&değişken j, kok, -32602, "params.textDocument.uri gerekli");
+    }
     değişken uri: metin = lj_metin(&değişken j, un);
     değişken yuva: tam32 = 0 - 1;
     değişken bosu: tam32 = 0 - 1;
@@ -33370,7 +33398,10 @@ işlev ls_isle(govde: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) 
             dizi_yaz(ic, yuva, "");
         }
     }
-    eğer yuva < 0 { ver 0; }
+    eğer yuva < 0 {
+        eğer ls_belge_bildirimi_mi(yontem) { ver 0; }
+        ver ls_hata(&değişken j, kok, -32602, metin_birlestir("belge acik degil: ", uri));
+    }
     eğer metin_esit(istek, "didChange") { yeni = ls_degistir(&değişken j, prm, dizi_al(ic, yuva)); }
     eğer metin_baslar(yeni, "+") {
         değişken icerik: metin = metin_kes(yeni, 1, metin_uzunluk(yeni) - 1);
@@ -33384,6 +33415,7 @@ işlev ls_isle(govde: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) 
         ls_yaz(&değişken y, ",'diagnostics':[]}}");
         ver ls_gonder(&değişken y);
     }
+    eğer ls_belge_bildirimi_mi(yontem) { ver 0; }   // değişikliği olmayan `didChange`
     değişken metni: metin = dizi_al(ic, yuva);
     ls_kimlik(&değişken y, &değişken j, kok);
     eğer metin_esit(istek, "hover") veya metin_esit(istek, "definition") veya metin_esit(istek, "references") veya metin_esit(istek, "rename") {
@@ -33412,18 +33444,18 @@ işlev ls_isle(govde: metin, du: Dizi<tam32>, ur: Dizi<metin>, ic: Dizi<metin>) 
         }
         ls_yaz(&değişken y, "]}");
     }
-    değilse { ver 0; }   // bilinmeyen yöntem: yanıt yok
     ver ls_gonder(&değişken y);
 }
 işlev lsp_calistir() -> tam32 {
     dosya_ac("-", "yazma");   // standart çıktı ikili kipte
+    değişken ev: Dizi<tam32> = [0];
     değişken du: Dizi<tam32> = [];
     değişken ur: Dizi<metin> = [];
     değişken ic: Dizi<metin> = [];
-    iken doğru {   // tahliye döngüsü: turlar arasında yalnız du/ur/ic yaşar
+    iken doğru {   // tahliye döngüsü: turlar arasında yalnız ev/du/ur/ic yaşar
         değişken g: metin = ls_oku();
         eğer metin_baslar(g, "+") == yanlış { ver 0; }
-        değişken r: tam32 = ls_isle(g, du, ur, ic);
+        değişken r: tam32 = ls_isle(g, ev, du, ur, ic);
         eğer r == 1 { ver 0; }
         eğer r == 2 { ver 1; }   // `shutdown`suz `exit`
     }

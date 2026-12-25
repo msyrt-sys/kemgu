@@ -112,6 +112,8 @@ Her turda yardımcı modülü ve onu kullanan dosyayı açtım. Tek tuş, iki ha
 
 Dört saat modeli saniyede bir adım ve beklemeler kaldırılmış halde. Gerçek zamanlı dört saat ölçülmedi. Oturumlardaki RSS açıklığı 1.264 KiB, eski LSP kapısındaki 2 MiB sınırının altında. İptal bildirimi, ardından normal kapanış, yarım başlık, sıfır ve eksik uzunluk, kısa gövde ve bozuk JSON örneklerinde beklenmeyen çıkış olmadı. Önceki kâhin bazı yanıtsızlıkları donduruyor. Aşağıdaki üç kayıt aynı davranışı istemci açısından değerlendiriyor.
 
+**C98-012, C98-013, C98-014 kapandı [D-????].** Sunucu oturum evresini tutar. Başlatmadan önce kimlikli istek −32002, kapanıştan sonra −32600, bilinmeyen yöntem −32601. Aynı ilkeyle (kimlikli her istek yanıt alır) açılmamış belge ya da eksik `uri` −32602. Kimliksiz iletiye yanıt yok. Süreç `shutdown`dan sonra `exit` ya da girdi sonuna kadar yaşar, çıkış 0; kapanışsız `exit` 1. İlan edilip yanıtlanmayan `diagnosticProvider` yeteneği kaldırıldı (tanılar `publishDiagnostics` ile gidiyor).
+
 - **C98-012 · Orta** — Başlatmadan önce boş `workspace/symbol` sorgusu. Başlatılmadı hatası (−32002) yerine sonuç [] geliyor. `ls_isle` oturum evresini tutmuyor.
 - **C98-013 · Orta** — Başlatmadan sonra kimlikli `kemgu/bilinmeyen` isteği. Yöntem bulunamadı (−32601) beklenirken yanıt yok. `ls_isle` bilinmeyen yöntemde doğrudan dönüyor.
 - **C98-014 · Orta** — `shutdown`, kimlikli sembol sorgusu, `exit`. Aradaki istek için geçersiz istek (−32600) beklenirken yalnız kapanış yanıtı geliyor. `lsp_calistir` ilk yanıttan sonra bitiyor.
