@@ -128,11 +128,11 @@ lexer:238	test/c_mirasi/lexer_238_satir_takibi.kem	a7f11f7b6fe31c1e2189fa0c9fc0e
 linear:505	test/gomulu_korpus/linear_7bf5bdec0b.kem	7bf5bdec0b9f6d20368718197bba8f04578bc15597f0aaad581b6ad40b93082f	tanı	["LR002:2:20","L007:3:5"]	["LR002:2:20"]
 linear:1009	test/gomulu_korpus/linear_9f8de32eb3.kem	9f8de32eb309d30760dbfa9cd3979115ecdc8f7c4345cff792aa4c8fef13dbbd	tanı	["OK"]	-
 linear:1033	test/gomulu_korpus/linear_e8782eeb13.kem	e8782eeb1376e76c6574104cd0d30593f0bb0cb14ce1f6c34d9751cbca3dfa9b	tanı	["L002:5:39"]	-
-lsp:626	test/c_mirasi/lsp_626_test_rename_islev.json	4bf1bcf0290fd3cd2b81e690ebcdd900ff2fedb8f653230c4e2b7ae7ed810b47	lsp	"oturum"	-
-lsp:680	test/c_mirasi/lsp_680_test_rename_red.json	8227dc9b0ff376449ed203cb5d0c88e8f0061faab5020e7fcc94f40c60a45cf1	lsp	"oturum"	-
-lsp:774	test/c_mirasi/lsp_774_test_incremental_aralik_degisimi.json	892f83f9c68eb7adf68dd449ceb7b3f5b203162ef0a76118563a2619ebd5049c	lsp	"oturum"	-
-lsp:817	test/c_mirasi/lsp_817_test_incremental_ekleme.json	157d4906726aa1e166d97607a233527ff0891bdf8ae3f82679c56069a61fb1a3	lsp	"oturum"	-
-lsp:1063	test/c_mirasi/lsp_1063_test_utf16_diagnostic_turkce.json	df7ce579442d85435c0f55eb0e305950f28245825bf9c7d5185bc66d7ecbd0c7	lsp	"oturum"	-
+lsp:626	test/c_mirasi/lsp_626_test_rename_islev.json	4adf276c76dbda5c4d143c8a2315233ee20819fc36410f4bd2591dbf4299a029	lsp	"oturum"	-
+lsp:680	test/c_mirasi/lsp_680_test_rename_red.json	6b84311942b0f4ec52f7d2f16388191da627e46f4fa7a555baa5ecede1162926	lsp	"oturum"	-
+lsp:774	test/c_mirasi/lsp_774_test_incremental_aralik_degisimi.json	d376633d34b2e1c6325e4b6e6614ca03d5567f626a127207803d7aa6d0b905a8	lsp	"oturum"	-
+lsp:817	test/c_mirasi/lsp_817_test_incremental_ekleme.json	92d22738ace3f16c1cab068c86718f4f105caea86c34a458efee4f95e7425ca3	lsp	"oturum"	-
+lsp:1063	test/c_mirasi/lsp_1063_test_utf16_diagnostic_turkce.json	4ca60380228a32917fd856de66d1a438addf7542c6cd6cb4a01debef96f6b7d0	lsp	"oturum"	-
 parser:50	test/c_mirasi/parser_50_bos_program.kem	01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b	ast	[["0","PROGRAM","","2","1"]]	-
 parser:71	test/gomulu_korpus/parser_62a8749433.kem	3066603e86060caed7c7e24eb19af129132839cabab15a817d3b2ad8c35af4a8	ast	[["0","PROGRAM","","1","1"],["1","ISLEV","f","1","1"],["2","BLOK","","1","12"]]	-
 parser:92	test/gomulu_korpus/parser_40b8dd3a95.kem	e5343fad18d6ceed3faa5ba1a2493f89be555f3fa3aaf978665a3c058f73e3a1	ast	[["0","PROGRAM","","1","1"],["1","ISLEV","topla","1","1"],["2","PARAMETRE","a","1","14"],["3","TIP_BASIT","tam32","1","17"],["2","PARAMETRE","b","1","24"],["3","TIP_BASIT","tam32","1","27"],["2","TIP_BASIT","tam32","1","37"],["2","BLOK","","1","43"],["3","VER","","1","45"],["4","TAM","0","1","49"]]	-

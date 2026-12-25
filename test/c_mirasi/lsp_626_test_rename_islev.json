@@ -75,10 +75,6 @@
                   "tokenModifiers": []
                 },
                 "full": true
-              },
-              "diagnosticProvider": {
-                "interFileDependencies": false,
-                "workspaceDiagnostics": false
               }
             },
             "serverInfo": {
