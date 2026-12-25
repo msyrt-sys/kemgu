@@ -3,6 +3,7 @@ from functools import cache
 from pathlib import Path
 import re
 import subprocess
+import sys
 from urllib.parse import unquote, urlsplit
 
 from make_tarifleri import tarifleri_oku
@@ -223,3 +224,4 @@ def denetle():
 
 if __name__ == "__main__":
     denetle()
+    subprocess.run([sys.executable, "-B", "-X", "utf8", "tools/belge/iddialar.py"], check=True)

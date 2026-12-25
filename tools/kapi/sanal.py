@@ -95,7 +95,7 @@ def komut(kod, ad, w):
 def arm(kod, w):
     from arm_kabuk_parite import ArmKabuk, ISTEM
     from masa_ozet import arm_hazir
-    from kullanici import DIZIN, oturum
+    from ilk_arm97 import kos as ilk_oturum
     from qemu_arm import qemu_ac
     ac, tus, kapat = kod["konuk", "arm"].splitlines()
     seri = w / "masa-arm.log"
@@ -104,10 +104,7 @@ def arm(kod, w):
         c = ArmKabuk(seri, p)
         if c.bekle(ISTEM, sure=60).count(ISTEM) != 1:
             raise ValueError("ARM64 açılışı yinelendi")
-        girdiler = list(oturum(DIZIN / "arm.md"))
-        for satir, yanit in girdiler:
-            c.komut(satir, yanit.encode())
-        print(f"Tek ARM64 oturumu: {len(girdiler)} komut ve yanıt", flush=True)
+        ilk_oturum(c)
         c.yaz(ac.encode()+b"\n")
         hazir, alanlar = arm_hazir(c)
         if hazir != b"MASAUSTU HAZIR 640x400" or len(alanlar) != 4:
