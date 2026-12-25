@@ -54,6 +54,9 @@ def kanal(ad, u, t, *, yerlesik=False, sabotaj=False):
     güvensiz { k=kg_kanal_ac(257); eğer k==0 { ver 0; } }""",
                     'değişken k: kanal<tam64> = kanal_oluştur(257);')
             s = tek(s, 'güvensiz { kg_kanal_kapat(k); free(k olarak *tam8); }', '')
+            if sabotaj == 'maske':   # [D-1065] çekirdek sarmalı atlanır
+                for eski in ('kem_kanal_yaz', 'kem_kanal_oku'):
+                    s = tek(s, f'iken {eski}(k olarak', f'iken {eski.replace("kanal_", "kanal_dene_")}(k olarak')
         # İki alıcıda da tek FIFO sırasını denetle. Başarıyla alınan değeri
         # kesme maskesi geri verilmeden önce gözle. Yalnız deney imajında.
         if not yerlesik and sabotaj in (False, 'sira'):
@@ -75,13 +78,13 @@ def kanal(ad, u, t, *, yerlesik=False, sabotaj=False):
             s = tek(s, 'kdl_kanal_gonder((k + 8) olarak *tam8, v);',
                     """eğer kg_oku64(k + 24) > 2 { v = v + 1 - 2*(v%2); }
         kdl_kanal_gonder((k + 8) olarak *tam8, v);""")
-        elif sabotaj == 'maske':
+        elif sabotaj == 'maske' and not yerlesik:
             for imza in ('kg_kanal_yaz(', 'kg_kanal_oku('):
                 i = s.index('çıplak işlev '+imza)
                 j = s.index('\n}', i)
                 parca = tek(s[i:j], 'kg_kesme_sakla()', '0')
                 s = s[:i] + tek(parca, 'kg_kesme_geri(f);', '') + s[j:]
-        elif sabotaj:
+        elif sabotaj and sabotaj != 'maske':
             # Kapasite bir testindeki işaret değişmez. Yalnız çok uçlu akış bozulur.
             s = tek(s, 'kdl_kanal_gonder((k + 8) olarak *tam8, v);',
                     '''eğer kg_oku64(k + 24) > 2 { v = v - v % 2; }
@@ -158,9 +161,9 @@ def kisa(ad):
     fp(ad)
     gecikme(ad)
     yigin(ad)
-    kanal(ad, 1, 1, yerlesik=True)
     for u in (1, 2):
         for t in (1, 2):
+            kanal(ad, u, t, yerlesik=True)   # [D-1065] dilin kendi kanalı
             kanal(ad, u, t)
     omur(ad)
 

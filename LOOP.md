@@ -1052,7 +1052,7 @@
   Kayıtlar `docs/drivers/codex98_bulgular.md`, açık liste `tests/girdi98/acik.tsv`.
 - [x] G118 (✓ 25.12 kuruldu) [S] G6 koşucusunda `qemu-system-aarch64` yok: `test_surucu_genis` orada başlamıyor (ortak ön koşul ARM ister).
 - [ ] G119 [S] (D-1062) seçilerek alınan yinelenmiş `uygula`da T024 eksik (`T024_uygunluk_kontrol_2.kem`, `calistir_modul_cifti`nin tek bilinen farkı).
-- [ ] G120 [S] (D-1060) çekirdek `kanal`ında iki gönderen sınanmadı (tasarım SPSC, ileti kaybı olası); kesme girişinde FP/NEON saklanmıyor.
+- [x] G120 (✓ D-1065, dalga 101) [S] (D-1060) çekirdek `kanal`ında iki gönderen/iki alan; kesme girişinde FP/NEON saklama.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [ ] G122 [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyor.
 - [ ] G123 [S] (D-1064) çeşit yükünün IR metni n² büyüyor; bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
@@ -6217,3 +6217,10 @@
   (`metot_arg_kontrol`deki ikinci gizli alıcı sorusu) hiçbir şekilde görünmüyordu, silindi. Bozma taramasında 47 yeni sapma, hepsi
   gerekçeli satır. Paylaşım geçişi (D-1039) çekirdekte `--check`i 6,7 → 40 milyar talimata çıkarmıştı (yorumdaki `görev_başlat` açıyordu):
   artık ağaca bakar ve yalnız görev/kanal geçen gövdeyi yürür → 7,1 milyar.
+  - D-1065 (H5/H3, C101-001): çekirdeğin dil kanalında (`kdl_kanal_gonder/al`, `runtime/kem_heap.kem`) ikinci gönderen ya da ikinci alan
+    varken program duruyordu: dolu/boş sınaması, hücre erişimi ve indis yayını ayrı adımlardı, araya kesmeyle giren görev aynı indisi okuyordu.
+    Artık tek deneme (`kem_kanal_dene_yaz/oku`) bölünmezdir; `test/x86_heap_bagla.py` onu malloc/free gibi `smp_kanal_yaz/oku`ya bağlar (tek CPU'da
+    kesme maskesi, çok CPU'da heap kilidi). Beklerken maske açıktır. Kapı: `calistir_bm_{arm,x86}_es101` 1/1, 1/2, 2/1, 2/2 (200.000 ileti, kayıp/çift/sıra 0);
+    sabotaj (sarmalı atla) iki mimaride "12000 kesmede bitmedi". Dalga 101'den: kesmede FP/NEON/SSE saklama, biten görev yuvasının geri verilmesi, yığın sınırı denetimi.
+  - te97 (25.12) kırmızılarının kökü D-1063'tü: `dosya_metni` beş dosya işlevi daha çağırıyor, KEMGU-OS'un kullanıcı kütüphanesinde yoktular → konuktaki
+    derleyici bağlanmıyordu (hedefli kapılar konakta yeşildi; bu bağı yalnız tam takım ölçüyor). x86 ve ARM64 karşılıkları yazıldı.
