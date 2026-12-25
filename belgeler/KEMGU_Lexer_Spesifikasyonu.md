@@ -29,7 +29,7 @@
 | Satır sonu | U+000A | Line Feed (LF) |
 | Satır başı | U+000D | Carriage Return (CR) |
 
-`\r\n` dizisi tek bir satır sonu olarak sayılır (satır numarası takibi için).
+`\n`, `\r\n` dizisi ve ardından `\n` gelmeyen `\r` birer satır sonudur: satır numarasını artırır, `//` yorumunu bitirir, metin literalinin içinde bulunamaz.
 
 Diğer Unicode whitespace karakterleri (U+00A0 no-break space, U+2003 em space vb.) beyaz boşluk olarak **kabul edilmez** — tanımlayıcıda kullanılamazlar, metin literali dışında hatadır.
 

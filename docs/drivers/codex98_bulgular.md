@@ -8,13 +8,28 @@ Tohum 98. `--check` ile bağımsız geçen 150 cg programı, kitapta çalıştı
 
 ### C98-001 · Orta · Silinen dönüşten önce T047
 
+**Kapandı [D-1063].** Karar: T047 gövdeyi kapatan `}`ya bağlanır, ileti işlevin adını söyler (`… ulasilabiliyor: f`). Gerekçe: tanı “sonuna ulaşılıyor” diyor ve eksik `ver` oraya yazılıyor; dil sunucusunda uzun gövdede dönüş tipinin altı çizili satırı ekranda değil. Karşı görüş (dönüş tipi satırı işlevi tanıtır) adın iletiye eklenmesiyle karşılanıyor. Kapanış belirteci bulunamazsa eski yer kalır. Kapanışlarda (`|x| { … }`) da aynı.
+
 `işlev f()->tam32{` satırından sonra `0;}` geliyor. İkinci satırdan `ver` silindiğinde beklenen konum ikinci satır veya sonrası. `--check` ilk satır 13. baytı veriyor. Üç örnekte fark −4, −2 ve −30 satır. `sonuna_ulasir` doğru sonuca varıyor ama `sekil_hata(p, rtn, "T047")` dönüş tipine bağlanıyor. Dil tanımındaki ret doğru, dalganın konum ölçütü sağlanmıyor.
 
 ### C98-002 · Orta · P318 açıklaması
 
+**Kapandı [D-1063].** İleti artık “tip argumani listesi bos olamaz (en az bir tip yazin)”. `tani_metni`ndeki bütün iletiler verildikleri yerlerle karşılaştırıldı: iletisi eksik kod yok, P018 ikinci nedenini (değiştiriciden sonra `işlev` yok) söylemiyordu, eklendi. `tools/belge/tani_dizini.py` boş ya da koddan ibaret iletiyi reddeder.
+
 `işlev f(a:Dizi<>){ }` için ilk ileti boş tip listesini açıklamalı. On örnekte olduğu gibi `hata[P318]: P319` geliyor. `tani_metni` P318 dalında doğrudan P319 dizgisini döndürüyor.
 
 ### C98-003 · Orta · Eksik süslü ayraçta zincirleme tanı
+
+**Kapandı [D-1063].** Gövde ya da üye listesi içinde, onu içeren bildirimin girintisinde (ya da daha solunda) yeni bir bildirim görülünce kapanış bir kez istenir ve bildirim üst düzeyde okunur. Hatalı deyimden sonra deyim sınırına atlanır, aynı belirtece ikinci tanı verilmez. Aynı 2.100 düzenleme, tohum 98 (tanı sayısına göre girdi adedi):
+
+| | 0 | 1 | 2 | 3–5 | 6–20 | 21+ | Toplam tanı | En çok |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Önce | 12 | 1.051 | 271 | 436 | 283 | 47 | 7.761 | 84 |
+| Sonra | 12 | 1.838 | 218 | 32 | 0 | 0 | 2.373 | 4 |
+| Önce, yalnız eksik `}` (300) | 0 | 148 | 1 | 24 | 100 | 27 | — | 83 |
+| Sonra, yalnız eksik `}` (300) | 0 | 289 | 7 | 4 | 0 | 0 | — | 4 |
+
+Ret/kabul kararı hiçbirinde değişmedi, ilk tanının konumu 2.098 girdide aynı. 149 girdide kodu daha doğru (çoğu P010 yerine P071). Örnekler `test/girdi_korpus/kurtarma.tsv`.
 
 `işlev f(){` ardından `işlev g(){}`. İkinci bildirime gelince eksik kapatma için bir tanı beklenir. Gözlenen P010, P101, P101, P071. `parse_blok` ilerleme olmadığında bir belirteç atlıyor. Sonraki işlevi üst düzeye geri vermeyince `parse_ifade_veya_atama` yeni bildirimi deyim gibi okuyor. Üst düzeyde `panik_senkron` noktalı virgül ve kapanış ayraçlarında ilerliyor. Tabloda ilk kodlara göre olası toparlanma noktası yer alıyor. Fazlalık ilk tanıdan sonraki sayı.
 
@@ -81,6 +96,10 @@ VARSAYIM · Yakın doğrusal sınırı 1,25. Kısa kapı 4 noktada üçer tekrar
 | C98-010 | Orta | Parametrede n kat `Dizi<T>` | Aynı ölçümde 1,87 | `tam_tip` ve iç tip metinlerinin kopyaları |
 | C98-011 | Orta | 1 çevresinde n çift köşeli ayraç | Aynı ölçümde 2,18 | `ifade_tip_ic`, `dizi_eleman_kontrol`, metin birleştirme |
 
+**C98-004 kapandı [D-1063].** NUL baytı ilk görüldüğü yerde L005 (yorumda ve metin literalinde de; tek tanı). Ana dosya, standart girdi, boru, `kullan` ile gelen modül ve dil sunucusunun belleğindeki metin ayrı ölçülür. NUL'lu `.kemi` geçersiz sayılır, modülün kaynağına düşülür. Okuyucu dosyanın boyunu okunan metinle karşılaştırır; tutmazsa (NUL ya da boyu bilinmeyen boru) bayt bayt okur. Ham `C0 80` (NUL'un geçersiz UTF-8 yazımı) da aynı tanıyı alır.
+
+**C98-005 kapandı [D-1063].** `\n`, `\r\n` ve yalnız `\r` birer satır sonudur (sözcükleyici, komut satırındaki kaynak satırı, dil sunucusunun satır tablosu). Yalnız CR'li dosyada `//` artık dosyanın sonuna kadar yutmuyor. Metin literali içindeki yalnız `\r`, `\n` gibi L001.
+
 ## C · Dil sunucusu
 
 Her turda yardımcı modülü ve onu kullanan dosyayı açtım. Tek tuş, iki hatalı çağrı yapıştırma, geri alma, kaydetme, tanım, tamamlama, yeniden adlandırma ve düzenlemeleri uygulama, modülü değiştirip kaydetme, noktalı virgül silip geri alma ve iki kapatma toplam 20 adım. Açma ve değişiklikte yeni yayını, diğer adımlarda son tanı durumunu aynı dizindeki ikizin taze `--check` çıktısıyla karşılaştırdım. Kod, ileti, sıra, önem ve aralığın iki ucu karşılaştırılıyor. Bayt sütunu satır önekinin UTF-16 LE uzunluğunun yarısıyla çevriliyor. Kaydetme bildirimi yanıtsız olduğu için ardından bir sembol sorgusu gidiyor. Süre CLI kontrolü hariç. İlk 20 adım bellek ısınması.
@@ -92,6 +111,8 @@ Her turda yardımcı modülü ve onu kullanan dosyayı açtım. Tek tuş, iki ha
 | 14.400 | İğde🌍 | 139 | 355 | 158.671 | 4.284 / 5.548 | 0 |
 
 Dört saat modeli saniyede bir adım ve beklemeler kaldırılmış halde. Gerçek zamanlı dört saat ölçülmedi. Oturumlardaki RSS açıklığı 1.264 KiB, eski LSP kapısındaki 2 MiB sınırının altında. İptal bildirimi, ardından normal kapanış, yarım başlık, sıfır ve eksik uzunluk, kısa gövde ve bozuk JSON örneklerinde beklenmeyen çıkış olmadı. Önceki kâhin bazı yanıtsızlıkları donduruyor. Aşağıdaki üç kayıt aynı davranışı istemci açısından değerlendiriyor.
+
+**C98-012, C98-013, C98-014 kapandı [D-1063].** Sunucu oturum evresini tutar. Başlatmadan önce kimlikli istek −32002, kapanıştan sonra −32600, bilinmeyen yöntem −32601. Aynı ilkeyle (kimlikli her istek yanıt alır) açılmamış belge ya da eksik `uri` −32602. Kimliksiz iletiye yanıt yok. Süreç `shutdown`dan sonra `exit` ya da girdi sonuna kadar yaşar, çıkış 0; kapanışsız `exit` 1. İlan edilip yanıtlanmayan `diagnosticProvider` yeteneği kaldırıldı (tanılar `publishDiagnostics` ile gidiyor).
 
 - **C98-012 · Orta** — Başlatmadan önce boş `workspace/symbol` sorgusu. Başlatılmadı hatası (−32002) yerine sonuç [] geliyor. `ls_isle` oturum evresini tutmuyor.
 - **C98-013 · Orta** — Başlatmadan sonra kimlikli `kemgu/bilinmeyen` isteği. Yöntem bulunamadı (−32601) beklenirken yanıt yok. `ls_isle` bilinmeyen yöntemde doğrudan dönüyor.
@@ -108,6 +129,12 @@ Dört saat modeli saniyede bir adım ve beklemeler kaldırılmış halde. Gerçe
 | C98-017 | Yüksek | `--llvm ornek.kem > /dev/full` | Yazma hatası ve boş alanı denetleme önerisi | 0 ve boş stderr. `kdl_yazdir_metin` ve son tampon boşaltma |
 | C98-018 | Yüksek | `--llvm ornek.kem >&-` | Başarısızlık ve stdout yönlendirmesi için öneri | 0 ve boş stderr. Aynı çıkış yolu |
 | C98-019 | Düşük | `--llvm ornek.kem`, okuru önceden kapanmış boru | Görev ölçütüne göre yazma tanısı | SIGPIPE (−13), boş stderr. İşletim sisteminin olağan davranışı. Derleyici sözleşmesinde açık hüküm yok |
+
+**C98-015 kapandı [D-1063].** Tek satırda neden (dizin, uzun ad, izin, yok, üst dizin yok), yol ve yapılacak iş; çıkış 1. Uzantısı unutulan dosyada `.kem`li ad önerilir.
+
+**C98-016 kapandı [D-1063].** İkinci kaynak yolu iki adı da söyleyen kullanım hatasıdır (çıkış 2).
+
+**C98-017 ve C98-018 kapandı [D-1063].** `main` çıkışta standart çıktıyı boşaltır; herhangi bir yazma başarısızsa stderr'e nedeni ve ne yapılacağını yazar, çıkış 1. Derleyicinin tek çıktı yolu budur (`-o` yok, `--birim` ve `--arayuz` da stdout'a yazar), sekiz kip ve `--lsp` ayrı ölçülür. Kullanıcı programlarındaki `yazdir` değişmedi. **C98-019** kusur değil: okuru kapanmış boruda SIGPIPE ile bitmek (`kemgu --llvm a.kem | head`) olağan Unix davranışıdır; `tests/girdi98/acik.tsv` satırı bu davranışı sabitler.
 
 Komutlar depo kökünde `build/kemgu` ile, örnekler `test/cli_korpus/` altındaki dosyalarla tekrarlanır. `--llvm` hata kodu ve konumu kısa biçimde yazıyor. İnsan için açıklama `--check` kipinde.
 

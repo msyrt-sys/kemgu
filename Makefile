@@ -356,7 +356,7 @@ test_tumu: calistir_garanti
 calistir_garanti: $(BUILD)/codegen$(EXE)
 	@python3 -B -X utf8 tools/derleme/garanti.py --derleyici $(BUILD)/codegen$(EXE) --sargi-tam --is 8
 
-# [D-????] Aynı kaynak tek dosyada ve iki dosyaya bölünmüş (kaynak modül, arayüz) aynı tanıları verir. Geniş küme: MODUL_CIFTI=--genis
+# [D-1063] Aynı kaynak tek dosyada ve iki dosyaya bölünmüş (kaynak modül, arayüz) aynı tanıları verir. Geniş küme: MODUL_CIFTI=--genis
 .PHONY: calistir_modul_cifti
 test_tumu: calistir_modul_cifti
 calistir_modul_cifti: $(BUILD)/codegen$(EXE)
@@ -1821,7 +1821,7 @@ _kem_os_x86_kos:
 	@echo "  Kanit 5: QEMU davranis (X86 PANIK YOLU OK)..."
 	@if ! grep -qxF "X86 PANIK YOLU OK" $(BUILD)/kem_os_x86.out; then \
 		echo "FAIL: 'X86 PANIK YOLU OK' satiri yok"; exit 1; fi
-	@# [D-????] Port erisimi yardimci islevde kalabilir. Gomme kararindan bagimsiz, cagri grafi izlenir.
+	@# [D-1063] Port erisimi yardimci islevde kalabilir. Gomme kararindan bagimsiz, cagri grafi izlenir.
 	@echo "  Kanit 6: kem_uart_bayt -> COM1 yolu (LSR inb, THRE, outb; .kem UART)..."
 	@python3 -B -X utf8 test/x86_uart_yolu.py $(BUILD)/kem_os_x86.elf $(BUILD)/kem_os_x86.o
 	@echo "  Kanit 7: yerlesim (__heap_end < DMA tabani 0x02000000)..."

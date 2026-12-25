@@ -40,10 +40,18 @@ def resim_denetle(veri, mimari, adim=1024):
     dogrula('resim.png', alan(veri, x, y, gen, yuk, adim), beklenen)
 
 
-def temel(s, oku, ilk, kapanis):
+def temel(s, oku, ilk, kapanis, rastgele=None):
+    # Tarama kodları ve görünen karakterler ayrı kanallardan sınanır.
+    kodlar = {'a': 30, 'b': 48, 'c': 46, 'd': 32}
+    def yaz(varsayilan):
+        metin = ''.join(rastgele.choice('abcd') for _ in varsayilan) if rastgele else varsayilan
+        for harf in metin:
+            tus(s, kodlar[harf], harf=ord(harf))
+        return metin
+
     assert oku().startswith(ilk)
-    tus(s, 30, harf=97)
-    satir = kare([ILK], 1, (0, 0), {1: ['> a']}, gen=1024, yuk=744, denetimler=True, duvar=True)
+    ilk_harf = yaz('a')
+    satir = kare([ILK], 1, (0, 0), {1: ['> '+ilk_harf]}, gen=1024, yuk=744, denetimler=True, duvar=True)
     dogrula('Terminal 1', oku()[:len(satir)], satir)
     tus(s, 14)
     assert oku().startswith(ilk)
@@ -83,9 +91,8 @@ def temel(s, oku, ilk, kapanis):
     kapanis('Görüntüleyici')
     kapat('Dosyalar')
     ac(1, 'Düzenle')
-    tus(s, 30, harf=97)
-    tus(s, 48, harf=98)
-    yazi_denetle(oku(), 88, 100, 'ab')
+    belge = yaz('ab')
+    yazi_denetle(oku(), 88, 100, belge)
     tus(s, 14)
     tus(s, 14)
     print('Düzenle OK')
@@ -117,6 +124,6 @@ def temel(s, oku, ilk, kapanis):
     tus(s, 336)
     tus(s, 336)
     tus(s, 28)
-    tus(s, 30, harf=97)
-    yazi_denetle(oku(), 88, 100, '> a')
+    son_harf = yaz('a')
+    yazi_denetle(oku(), 88, 100, '> '+son_harf)
     kapat('Terminal')

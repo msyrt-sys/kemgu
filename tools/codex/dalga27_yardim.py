@@ -23,7 +23,9 @@ def tablo():
     # Yardım tablosu da kabuğa gömülür. Yalnız seri çıktıyla karşılaştırmak
     # yanlış yazılmış bir komut adını her iki tarafta da doğru sayardı.
     ortak = (KOK/'test/ornekler/kem_os_vfs_ortak.kem').read_text(encoding='utf-8')
-    komutlar.update(re.findall(r'bm_esit\(ad,"([^"]+)"\) \{ ver ks_program_adi', kabuk))
+    takma = kabuk.split('işlev ks_program_takma(', 1)[1].split('\n}', 1)[0]
+    baglar = re.findall(r'bm_esit\(ad,"([^"]+)"\) \{ ver "([^"]+)";', takma)
+    komutlar.update(ad for ad, _ in baglar)
     once = kabuk.split('işlev kb_komut_tek(', 1)[1].split('çıplak işlev ks_sanal_no', 1)[0]
     komutlar.update(re.findall(r'bm_esit\(ad,"([^"]+)"\)', once))
     oturum = re.findall(r'bm_esit\((?:oturum_cmd|emir),"([^"]+)"\)', kabuk)
@@ -34,6 +36,15 @@ def tablo():
     eksik = komutlar - adlar
     fazla = adlar - komutlar - programlar
     hatalar = []
+    # Dış komut sınıflandırması da gerçek kaynaklarla birlikte güncel kalmalı.
+    harici = kabuk.split('işlev kd_harici(', 1)[1].split('] {', 1)[0]
+    konular = set(re.findall(r'"([\w-]+)"', harici))
+    beklenen = (programlar & adlar) - {'ag', 'cozumle', 'echo', 'saat', 'bicimle', 'bul'}
+    if beklenen != konular:
+        hatalar.append(f'ELF gerektiren komutlar farklı: {sorted(beklenen ^ konular)}')
+    for ad, hedef in baglar:
+        if hedef not in konular:
+            hatalar.append(f'Geçersiz takma ad hedefi: {ad} → {hedef}')
     if eksik:
         hatalar.append(f'Yardım metni eksik: {", ".join(sorted(eksik))}')
     if fazla:

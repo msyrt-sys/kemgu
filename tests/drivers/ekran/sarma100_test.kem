@@ -1,0 +1,28 @@
+// Python: print(list(map(ord, "ğİı12345")))
+// Satır sonu açıkça verilirse ayır, kendiliğinden sarılırsa birleştir.
+kullan drivers::ekran::konsol::{ Konsol, konsol_yeni, konsol_gecmis_ac };
+kullan drivers::ekran::vt::{ VtDurumu, vt_yeni, vt_metin, vt_bayt, vt_boyutla };
+
+işlev main() -> tam32 {
+    eşleş konsol_yeni(4,5,123,456) {
+        hata(e)=>{ver 1;}
+        tamam(v)=>{
+            değişken k: Konsol=v;
+            değişken d: VtDurumu=vt_yeni(123,456);
+            konsol_gecmis_ac(&değişken k,8);
+            vt_metin(&değişken d,&değişken k,"aşçğ");
+            vt_bayt(&değişken d,&değişken k,27);
+            vt_metin(&değişken d,&değişken k,"[31mİı");
+            vt_bayt(&değişken d,&değişken k,13);
+            vt_bayt(&değişken d,&değişken k,10);
+            vt_metin(&değişken d,&değişken k,"1234");
+            eğer değil vt_boyutla(&değişken d,&değişken k,9,6) { ver 2; }
+            eğer k.kodlar[3]!=287 veya k.kodlar[4]!=304 veya k.kodlar[5]!=305 { ver 3; }
+            eğer k.renkler[4]==123 veya k.renkler[3]!=123 veya k.arkalar[4]!=456 { ver 4; }
+            eğer k.kodlar[6]!=32 veya k.kodlar[9]!=49 veya k.kodlar[12]!=52 { ver 5; }
+            vt_metin(&değişken d,&değişken k,"5");
+            eğer k.y!=1 veya k.x!=5 veya k.kodlar[13]!=53 { ver 6; }
+            ver 0;
+        }
+    }
+}
