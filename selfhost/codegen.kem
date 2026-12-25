@@ -33016,7 +33016,7 @@ işlev kullanim_yaz() -> tam32 {
     yazdir_hata("  --bagimliliklar   gecisli modul listesi (yol<TAB>dosya<TAB>kaynak|arayuz)");
     yazdir_hata("  --lsp         dil sunucusu (standart girdi/cikti, JSON-RPC)");
     yazdir_hata("  --birim  --birim-modul <ad>  --arayuz-dizini <dizin>   ayri derleme");
-    yazdir_hata("  --tahliye  --tahliye-uret   bolge tahliyesi yuruyuculeri");
+    yazdir_hata("  --tahliye  --tahliye-yok   omur boyu dongude bellek tahliyesi (konakta varsayilan acik, ciplak hedefte kapali)");
     yazdir_hata("  --mimari arm64|x86_64|x86_64-none");
     yazdir_hata("  --tip-atla    tip hatalarina ragmen IR uret");
     yazdir_hata("  --no-verify   kabul edilir, etkisizdir (IR'i clang/opt dogrular)");
@@ -33055,6 +33055,7 @@ işlev main() -> tam32 {
     değişken birim: tam32 = 0;            // [D-821]
     değişken tahliye: tam32 = 0;          // [D-832] --tahliye-uret
     değişken tahliye_bolge: tam32 = 0;    // [D-833] --tahliye
+    değişken tah_secildi: tam32 = 0;      // [D-1047] bayrakla seçildi mi; seçilmediyse konakta açık, çıplak hedefte kapalı
     değişken ay_dizin: metin = "";        // [D-824]
     değişken birim_modul: metin = "";     // [D-821]
     değişken ai: tam32 = 1;
@@ -33089,8 +33090,9 @@ işlev main() -> tam32 {
             // D-424: `--tip-atla` bir MOD değil bayraktır — `mod`u ezmemeli.
             eğer metin_esit(a, "--tip-atla") { tip_atla = 1; ai = ai + 1; }
             değilse eğer metin_esit(a, "--birim") { birim = 1; ai = ai + 1; }   // [D-821]
-            değilse eğer metin_esit(a, "--tahliye-uret") { tahliye = 1; ai = ai + 1; }   // [D-832]
-            değilse eğer metin_esit(a, "--tahliye") { tahliye = 1; tahliye_bolge = 1; ai = ai + 1; }   // [D-833]
+            değilse eğer metin_esit(a, "--tahliye-uret") { tahliye = 1; tah_secildi = 1; ai = ai + 1; }   // [D-832]
+            değilse eğer metin_esit(a, "--tahliye") { tahliye = 1; tahliye_bolge = 1; tah_secildi = 1; ai = ai + 1; }   // [D-833]
+            değilse eğer metin_esit(a, "--tahliye-yok") { tahliye = 0; tahliye_bolge = 0; tah_secildi = 1; ai = ai + 1; }   // [D-1047]
             değilse eğer metin_esit(a, "--arayuz-dizini") {   // [D-824]
                 eğer ai + 1 >= arg_sayi() { yazdir_hata("--arayuz-dizini: dizin gerekli"); ver 2; }
                 ay_dizin = arg_al(ai + 1); ai = ai + 2;
@@ -33115,6 +33117,9 @@ işlev main() -> tam32 {
             }
         }
     }
+    // [D-1047] Ömür boyu döngünün belleği konakta bayraksız da sınırlıdır. Çıplak hedefte (`…-none…`) tahliye simgelerini
+    // çekirdeğin kendi çalışma zamanı sağlar; orada istenerek açılır.
+    eğer (tah_secildi == 0) ve (metin_icerir(trp, "-none") == yanlış) { tahliye = 1; tahliye_bolge = 1; }
     // [D-1008] Dosya verilmediyse (ya da "-") standart girdi. Açılamayan dosya HATADIR: önce boş kaynak sayılıp
     // `--check` OK, `--llvm` boş modül veriyordu (çıkış 0).
     değişken kaynak: metin = "";
