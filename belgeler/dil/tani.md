@@ -75,7 +75,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | P015 | <code>'(' bekleniyor</code> | <code>'(' bekleniyor</code> | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
 | P016 | <code>')' bekleniyor</code> | <code>')' bekleniyor</code> | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
 | P017 | <code>islev govdesi icin '{' bekleniyor</code> | <code>islev govdesi icin '{' bekleniyor</code> | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
-| P018 | <code>alan adi bekleniyor</code> | <code>alan adi bekleniyor</code><br><code>değiştirici (çıplak/gerçekzamanlı) sonrası 'işlev' bekleniyor</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
+| P018 | <code>sozdizimi: alan adi bekleniyor / 'gerçekzamanlı' ya da 'çıplak' sonrasi 'işlev' bekleniyor</code> | <code>alan adi bekleniyor</code><br><code>değiştirici (çıplak/gerçekzamanlı) sonrası 'işlev' bekleniyor</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
 | P019 | <code>alan tipi icin ':' bekleniyor</code> | <code>alan tipi icin ':' bekleniyor</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
 | P020 | <code>alan sonunda ';' bekleniyor</code> | <code>alan sonunda ';' bekleniyor</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
 | P021 | <code>yapi adi bekleniyor</code> | <code>yapi adi bekleniyor</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
@@ -162,7 +162,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | P315 | <code>islev tipinde '(' bekleniyor</code> | <code>islev tipinde '(' bekleniyor</code> | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
 | P316 | <code>islev tipinde ')' bekleniyor</code> | <code>islev tipinde ')' bekleniyor</code> | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
 | P317 | <code>islev tipinde '-&gt;' bekleniyor</code> | <code>islev tipinde '-&gt;' bekleniyor</code> | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
-| P318 | <code>P319</code> | <code>'&lt;' bekleniyor (generic)</code><br><code>generic argumanlari bos olamaz</code> | [DT-TIP-006](KEMGU_Dil_Tanimi_1.0.md#dt-tip-006) |
+| P318 | <code>tip argumani listesi bos olamaz (en az bir tip yazin)</code> | <code>'&lt;' bekleniyor (generic)</code><br><code>generic argumanlari bos olamaz</code> | [DT-TIP-006](KEMGU_Dil_Tanimi_1.0.md#dt-tip-006) |
 | P318b | <code>Dizi&lt;T&gt; tam olarak bir tip argumani gerektirir</code> | <code>Dizi&lt;T&gt; tam olarak bir tip argumani gerektirir</code> | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004) |
 | P319 | <code>generic tip argumanlari '&gt;' ile kapanmali</code> | <code>'&gt;' bekleniyor (generic)</code> | [DT-TIP-006](KEMGU_Dil_Tanimi_1.0.md#dt-tip-006) |
 | P330 | <code>tekkez&lt;...&gt; icin '&lt;' bekleniyor</code> | <code>tekkez&lt;...&gt; icin '&lt;' bekleniyor</code> | [DT-BEL-002](KEMGU_Dil_Tanimi_1.0.md#dt-bel-002) |

@@ -1971,9 +1971,11 @@ const char *kdl_dosya_satir_oku(void *f) {
     return buf;
 }
 
-/* Dosyaya metin yaz (newline eklenmez) */
+/* Dosyaya metin yaz (newline eklenmez). [D-1063] C98-017: standart ciktiya BOS metin yazmak tamponu bosaltir ve o ana
+ * kadarki butun yazmalarin sonucunu bildirir: hepsi basariliysa 0, biri bile basarisizsa -1 (dolu disk, kapali stdout). */
 int32_t kdl_dosya_yaz(void *f, const char *s) {
     if (!f || !s) return 0;
+    if (f == (void *)stdout && s[0] == '\0') return (fflush(stdout) != 0 || ferror(stdout)) ? -1 : 0;
     return (int32_t)fwrite(s, 1, strlen(s), (FILE *)f);
 }
 

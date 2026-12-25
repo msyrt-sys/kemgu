@@ -87,17 +87,18 @@ def dosyalar(d, k):
                 ek.update(user=65534, group=65534, extra_groups=[])
             p = calistir(d, ["--llvm", ad], **ek)
             dogru((etiket, p), p.returncode == 1 and not p.stdout and p.stderr)
-            eski = (b"Dosya acilamadi: " + ad.encode() + b"\n" if ad != "." else b"")
-            eski += b"Kaynak okunamadi\n"
-            k.dene(etiket, "önerisiz" if p.stderr == eski else None)
+            tur = {"eksik": "'eksik.kem' yok. Adi", "dizin": "'.' bir dizin. Icindeki", "izin": "'kapali.kem' var ama acilamadi. Okuma iznini",
+                   "uzun": "cok uzun (5004 bayt). Dosya adi en cok 255"}[etiket]
+            dogru((etiket, p.stderr), p.stderr.count(b"\n") == 1 and tur.encode() in p.stderr)
     finally:
         dosya.chmod(0o600)
-    p = calistir(d, ["--check", "eksik.kem", "ornek.kem"])
-    if p.returncode == 0:
-        dogru("iki kaynak", b"OK: ornek.kem" in p.stdout)
-    else:
-        dogru("iki kaynak", p.returncode == 2 and p.stderr)
-    k.dene("iki-kaynak", "sonuncu" if p.returncode == 0 else None)
+    for ad, tur in (("ornek", "'ornek' yok. 'ornek.kem' mi demek istediniz?"), ("yok/a.kem", "('yok' dizini bulunamadi)"),
+                    ("ş"*300, "'" + "ş"*20 + "...' cok uzun (600 bayt)")):
+        p = calistir(d, ["--check", ad])
+        dogru((ad[:20], p.stderr), (p.returncode, p.stdout) == (1, b"") and tur.encode() in p.stderr)
+    for args in (["eksik.kem", "ornek.kem"], ["ornek.kem", "--llvm", "ornek.kem"], ["-", "ornek.kem"], ["ornek.kem", "-"]):
+        p = calistir(d, args)
+        dogru((args, p), p.returncode == 2 and not p.stdout and f"'{args[0]}' ve '{args[-1]}'".encode() in p.stderr)
     # IR için başarısız çağrı, kabuğun oluşturduğu dosyada tek bayt bırakmamalı.
     urun = d / "sonuc.ll"
     with urun.open("wb") as f:
@@ -115,6 +116,15 @@ def yazma(d, k):
     os.close(oku)
     with os.fdopen(yaz, "wb", buffering=0) as f:
         boru = calistir(d, args, stdout=f)
+    # Her çıktı kipi, küçük çıktıda da (tampon ancak çıkışta boşalır) ve dil sunucusunda.
+    for kip in KIP + ["--lsp"]:
+        for ad, yon in (("dolu", ">/dev/full"), ("kapali", ">&-")):
+            p = subprocess.run(["sh", "-c", 'exec "$@" ' + yon, "sh", KEM, kip, "ana.kem"], cwd=d, timeout=15,
+                               input=paket("initialize", {}, 1) + paket("shutdown", no=2) + paket("exit"),
+                               stderr=subprocess.PIPE)
+            dogru((kip, ad, p.returncode, p.stderr), p.returncode == 1 and b"Cikti yazilamadi" in p.stderr)
+        p = calistir(d, [kip, "ana.kem"])
+        dogru((kip, "yazılabilir", p.stderr), p.returncode == 0 and p.stdout and b"yazilamadi" not in p.stderr)
     for ad, p in [("dolu", dolu), ("stdout", kapali), ("boru", boru)]:
         dogru(ad, p.returncode in (0, 1, 2, -signal.SIGPIPE))
         belirti = None

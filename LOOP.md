@@ -1054,6 +1054,7 @@
 - [ ] G119 [S] (D-1062) seçilerek alınan yinelenmiş `uygula`da T024 eksik (`T024_uygunluk_kontrol_2.kem`, `calistir_modul_cifti`nin tek bilinen farkı).
 - [ ] G120 [S] (D-1060) çekirdek `kanal`ında iki gönderen sınanmadı (tasarım SPSC, ileti kaybı olası); kesme girişinde FP/NEON saklanmıyor.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
+- [ ] G122 [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyor.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
   FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
 - [x] G113 (✓ D-1051) [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
@@ -6130,6 +6131,9 @@
   - D-1062 (H2, H3): içe aktarılan `uygula`, özellik ve `sabit`in AST düğümü yoktu, kurallar modül sınırında susuyordu (yanlış türde argüman ASan'da
     SEGV; `görev_başlat(m::f)`; CT003, RT001). Gövdesiz kopyalar taşınır, `m::K` baştan yalın ada iner. Kapı `calistir_modul_cifti`: tek dosya =
     modül (kaynak ve arayüz), geniş hâlinde 20.720 program.
+  - D-1063 (H2, C98-001…005, 012…018): eksik ayraç tek tanı verir. Hatadan sonra yeni deyimin ya da bildirimin başına atlanır; 2.100 düzenlemede
+    toplam tanı 7.761 → 2.373, en çok 84 → 4, ret/kabul aynı. T047 gövdeyi kapatan `}`da. Tek başına CR satır sonudur, NUL yerinde L005'tir.
+    Yazılamayan çıktı stderr iletisi + çıkış 1. LSP evreleri (−32002, −32601, −32600). Kapı `calistir_girdi98`, 12 sabotaj.
   - Dalga 99 (çekirdek ve sürücü okuması) alındı: `bicimle --metin` ve iki panelli dosya yöneticisinde Türkçe ad hizası. Kapsam dar:
     35 dosya elle, 894 dosya yalnız otomatik tarandı.
 - 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün
