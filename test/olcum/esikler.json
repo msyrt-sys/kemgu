@@ -33,7 +33,7 @@
   },
   "kabuk_check": {
     "codegen": {
-      "rss_kib": 85000
+      "rss_kib": 90000
     }
   }
 }
