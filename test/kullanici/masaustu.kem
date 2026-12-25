@@ -2631,6 +2631,18 @@ işlev masa_erisim_oku(is: tam64) -> MasaErisim {
             eğer ayar>=0 { a.ses=ayar; }
         }
     }
+    fd=sis_ac("/ayarlar/ekran",0);
+    eğer fd>=0 {
+        değişken n: tam64=sis_oku(fd,is,3);
+        sis_kapat(fd);
+        eğer n==2 {
+            değişken oran: tam32=sis_bayt_al(is);
+            değişken sn: tam32=sis_bayt_al(is+1)*5;
+            eğer oran>=25 ve oran<=100 ve oran%25==0 ve (sn==5 veya sn==15 veya sn==60 veya sn==300) {
+                a.parlaklik=oran; a.bos_sn=sn;
+            }
+        }
+    }
     fd=sis_ac("/ayarlar/erisim",0);
     eğer fd<0 { ver a; }
     değişken n: tam64=sis_oku(fd,is,260);
@@ -3027,6 +3039,19 @@ işlev masa_ayar_gorunum(a: &değişken MasaErisim,yeni: MasaErisim,is: tam64) -
     eğer a.kurulu { a.ileti="Ayar kaydedildi"; }
     ver doğru;
 }
+işlev masa_ayar_ekran(a: &değişken MasaErisim,oran: tam32,sn: tam32,is: tam64) {
+    eğer oran!=a.parlaklik ve sis_gop_parlaklik(oran olarak tam64)!=0 { a.ileti="Parlaklık uygulanamadı"; ver; }
+    a.ileti="Bu oturum için uygulandı";
+    eğer a.kurulu {
+        sis_bayt_koy(is,oran); sis_bayt_koy(is+1,sn/5);
+        eğer sis_masa_ayar_yaz(14,is,2)!=0 {
+            eğer oran!=a.parlaklik { sis_gop_parlaklik(a.parlaklik olarak tam64); }
+            a.ileti="Ayar kaydedilemedi"; ver;
+        }
+        a.ileti="Ayar kaydedildi";
+    }
+    a.parlaklik=oran; a.bos_sn=sn;
+}
 işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
     eğer a.ag_sekme {
         eşleş sec {
@@ -3058,15 +3083,18 @@ işlev masa_ayar_sec(a: &değişken MasaErisim,sec: tam32,is: tam64) {
         }
         6=>{ a.duzen=6; a.girdi=""; }
         7=>{ masa_ekran_sec(a); }
+        10=>{yeni.etkiler=değil a.etkiler; masa_ayar_gorunum(a,yeni,is);}
         11=>{
             değişken n: tam32=a.parlaklik-25;
             eğer n<25 { n=100; }
-            eğer sis_gop_parlaklik(n olarak tam64)==0 { a.parlaklik=n; }
+            masa_ayar_ekran(a,n,a.bos_sn,is);
         }
         12=>{
+            değişken sn: tam32=300;
             eşleş a.bos_sn {
-                300=>{a.bos_sn=60;} 60=>{a.bos_sn=15;} 15=>{a.bos_sn=5;} _=>{a.bos_sn=300;}
+                300=>{sn=60;} 60=>{sn=15;} 15=>{sn=5;} _=>{}
             }
+            masa_ayar_ekran(a,a.parlaklik,sn,is);
         }
         13=>{
             değişken n: tam32=200;
@@ -3178,9 +3206,7 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
         eğer a.tema!=1 { tema=1; }
         masa_ayar_tema(a,tema,is);
     } değilse eğer kod==62 {
-        değişken yeni: MasaErisim=*a;
-        yeni.etkiler=değil a.etkiler;
-        masa_ayar_gorunum(a,yeni,is);
+        masa_ayar_sec(a,10,is);
     } değilse eğer kod==63 { masa_ayar_sec(a,11,is); }
     değilse eğer kod==64 { masa_ayar_sec(a,12,is); }
     değilse eğer kod==65 { masa_ayar_sec(a,13,is); }
@@ -3200,7 +3226,7 @@ işlev masa_ayar_tus(a: &değişken MasaErisim,m: &değişken PencereMasa,kod: t
     } değilse eğer kod==15 {
         değişken son: tam32=6;
         eğer a.kipler>0 { son=7; }
-        eğer a.sec==son { a.sec=11; }
+        eğer a.sec==son { a.sec=10; }
         değilse eğer a.sec==17 veya (a.sec==16 ve değil a.kurulu) { a.sec=0; }
         değilse { a.sec=a.sec+1; }
     } değilse eğer kod==328 veya kod==336 {
@@ -4168,6 +4194,10 @@ işlev masa_uygulama_bolge(ham: tam64,bolge: tam64,tur: tam64) {
                 değişken oturum: MasaTerminal=*t;
                 eğer (*p).birak { belge_birak_icerik(&değişken oturum,(*p).yol,(*p).is); }
                 değilse eğer (*p).ac { belge_ac_icerik(&değişken oturum,(*p).yol,(*p).is); }
+                // Komşu resim adları pencere kapanınca oturum bölgesiyle bırakılır.
+                değilse eğer oturum.tur==MENU_GORUNTULEYICI ve resim_mi(oturum.belge.yol) {
+                    resim_tus(&değişken oturum,(*p).kod,(*p).unicode,(*p).is);
+                }
                 değilse eğer (*p).kod==47 ve (*p).mod==2 {
                     eğer oturum.belge.girdi==0 { belge_yapistir(&değişken oturum.belge,(*p).yol); }
                     değilse { satir_yapistir(&değişken oturum.duzen,(*p).yol); }
@@ -4879,7 +4909,7 @@ işlev resim_tus(t: &değişken MasaTerminal,kod: tam64,u: tam64,is: tam64) {
     eğer s<0 veya s>=dizi_boyut(t.galeri.adlar) { ver; }
     galeri_resim_birak(&değişken t.galeri);
     t.galeri.sec=s;
-    belge_ac(t,dizi_al(t.galeri.adlar,s),is);
+    belge_ac_icerik(t,dizi_al(t.galeri.adlar,s),is);
 }
 işlev galeri_dizin(t: &değişken MasaTerminal,yol: metin,is: tam64) {
     eğer metin_uzunluk(yol)==0 veya metin_uzunluk(yol)>1024 { t.galeri.ileti="Dizin açılamadı"; ver; }
@@ -7587,6 +7617,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
     eğer oturum {
         masa_cwd=dizi_al(oturumlar,0).cwd;
         erisim=masa_erisim_oku(is);
+        eğer erisim.parlaklik!=100 ve sis_gop_parlaklik(erisim.parlaklik olarak tam64)!=0 { erisim.parlaklik=100; }
         masa_kisisel_oku(&değişken erisim,is);
         erisim.kurulu=masa_olcum(is,0).kurulu;
         erisim.kip=kip;
@@ -8537,7 +8568,7 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     değişken ayar_secim: tam32=sy;
                     eğer değil erisim.ag_sekme ve erisim.kurulu ve erisim.olcek==2 ve sy==9 { ayar_secim=17; }
                     değişken ayar_satiri: mantıksal=sy>=0 ve (sy<7 veya (sy==7 ve erisim.kipler>0) veya
-                        (sy>=11 ve sy<=16) veya (ayar_secim==17 ve erisim.kurulu));
+                        (sy>=10 ve sy<=16) veya (ayar_secim==17 ve erisim.kurulu));
                     eğer erisim.ag_sekme { ayar_satiri=sy==0 veya sy==3 veya sy==4 veya sy==10 veya ((sy==11 veya sy==12) ve erisim.kurulu); }
                     eğer t.tur==MENU_AYARLAR ve tiklandi ve x-p.x<224 ve ayar_satiri ve erisim.duzen<0 {
                         değişken once: MasaErisim=erisim;
@@ -8860,8 +8891,6 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     kopyalandi=t.belge.sec>=0 ve t.belge.sec!=t.belge.t.yer;
                 } değilse eğer t.tur==MENU_DUZENLE ve mod==2 ve kod==47 {
                     belge_pano(&değişken t,pano,is);
-                } değilse eğer t.tur==MENU_GORUNTULEYICI ve resim_mi(t.belge.yol) {
-                    resim_tus(&değişken t,kod,sis_alan(olay,2),is);
                 } değilse { belge_tus(&değişken t,kod,mod,sis_alan(olay,2),is); }
                 dizi_yaz(oturumlar,no,t);
                 eğer t.tur==MENU_DUZENLE ve mod==1 ve kod==63 ve kag_esit(t.belge.ileti,"Masaüstüne eklendi") {

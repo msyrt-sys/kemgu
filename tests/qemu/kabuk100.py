@@ -42,8 +42,8 @@ def tablo(seri):
     print('Tırnak × simge OK', n, flush=True)
 
 
-def kos(w, derleyici):
-    cekirdek_derle(w, derleyici, CEKIRDEK)
+def kos(w, derleyici, kaynak=CEKIRDEK):
+    cekirdek_derle(w, derleyici, kaynak)
     derle(derleyici, Path('test/kullanici/echo.kem'), w/'echo.elf')
     usb, nvme, sata = imajlar(w, {'echo.elf': (w/'echo.elf').read_bytes()})
     with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True,

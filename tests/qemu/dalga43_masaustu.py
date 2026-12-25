@@ -153,7 +153,9 @@ def ayar_kos(w, nvme, sata, veri, elf, ornek):
         satir(c, 8, '> [', on=0x101820, arka=0xf2f5f8)
         tus_vur(c, 'esc')
         tus_vur(c, 'f2')
-        _, yol = satir(c, 0, 'Yazı 2x  F2', olcek=2, on=0x101820, arka=0xf2f5f8)
+        satir(c, 0, 'Yazı 2x  F2', olcek=2, on=0x101820, arka=0xf2f5f8)
+        # İlk satır yenilendiğinde alt satırlar hâlâ eski ölçekte olabilir.
+        _, yol = satir(c, 10, 'Gölge ve animasyon kapalı F4', olcek=2, on=0x101820, arka=0xf2f5f8)
         ornek.write_bytes(yol.read_bytes())
         tikla(c, 630, 83)
         kapat(c, konum)

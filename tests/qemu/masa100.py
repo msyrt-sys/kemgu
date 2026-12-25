@@ -324,6 +324,55 @@ def pencere(c):
             assert son == ilk, (i+1, ilk, son)
 
 
+def ekran_ayari(w, nvme, sata, veri):
+    from dalga43_masaustu import KOMUT, ayar_dosyasi, ayarlar_ac, piksel_kontrol
+
+    def kis(renk):
+        return int.from_bytes(bytes(x*75//100 for x in renk.to_bytes(3, 'big')), 'big')
+
+    veri_yukle(w, veri, {
+        'ayarlar': {'sistem.cfg': b'ekran=1280x800\ntekrar_gecikme=200\n',
+                    'ekran': bytes([75, 0])},
+        '': {'masaustu.elf': (w/'masaustu.elf').read_bytes()}})
+    for tur in range(2):
+        with boot(w, nvme, nvme, sata, **{**ACILIS, 'ag_aygitlari': ('-nic', 'none')},
+                  gop_coz=(1280, 800)) as (q, p, ser):
+            c = acilis_konsolu(w, q, p, ser)
+            renk = dict(on=kis(0xe6eef5), arka=kis(0x17283b))
+            if not tur:
+                konum = baslat(c)
+                ayarlar_ac(c)
+                # Geçersiz süre bütün kaydı reddettirmeli.
+                hucre(c, 88, 276, 'Parlaklık %100 F5')
+                hucre(c, 88, 292, 'Boşta ekran (sn): 300 F6')
+                tikla(c, 144, 265)
+                hucre(c, 88, 260, 'Gölge ve animasyon açık F4', arka=ODAK)
+                c.vurus('f7')
+                hucre(c, 88, 308, 'Tekrar: 350 ms F7')
+                c.vurus('f8')
+                hucre(c, 88, 324, 'Tekrar: 25 Hz F8')
+                c.vurus('f6')
+                hucre(c, 88, 292, 'Boşta ekran (sn): 60 F6')
+                c.vurus('f5')
+            else:
+                konum = len(c.output())
+                c.input(KOMUT)
+                # Oturum kaydı açık Ayarlar penceresini de geri getirir.
+                hucre(c, 88, 76, 'Ayarlar', on=renk['on'], arka=kis(ODAK))
+            for y, metin in [(260, 'Gölge ve animasyon açık F4'), (276, 'Parlaklık %75 F5'),
+                             (292, 'Boşta ekran (sn): 60 F6'), (308, 'Tekrar: 350 ms F7'),
+                             (324, 'Tekrar: 25 Hz F8')]:
+                hucre(c, 88, y, metin, **({**renk, 'arka': kis(ODAK)} if y == 260 and not tur else renk))
+            zemin = 0x101e30 + (160//24)*257
+            piksel_kontrol(c, [(642, 160, kis((zemin & 0xfefefe) >> 1)), (646, 160, kis(zemin))])
+            kapat(c, konum)
+            c.shutdown()
+        fat = Fat(veri.read())
+        assert ayar_dosyasi(fat, 'ekran') == bytes([75, 12])
+        assert b'tekrar_hizi=25\n' in ayar_dosyasi(fat, 'sistem.cfg')
+        print('Ekran ve tekrar ayarları OK', tur+1, flush=True)
+
+
 def hazirla(w, derleyici):
     cekirdek_derle(w, derleyici, CEKIRDEK)
     shutil.copyfile('tests/drivers/ekran/dalga36_terminal_konuk.kem.in', w/'tarih.kem')
@@ -332,11 +381,13 @@ def hazirla(w, derleyici):
         derle(derleyici, Path(f'test/kullanici/{kaynak}.kem'), w/f'{ad}.elf')
 
 
-def kos(w, secim):
+def kos(w, secim, *, yalniz_resim=False):
     if secim == 'izle':
         return izleyici(w)
     nvme, veri = kurulu_imaj(w)
     sata = imaj(w, 'kucuk.img', 32*2048)
+    if secim == 'ekran':
+        return ekran_ayari(w, nvme, sata, veri)
     if secim == 'ayar':
         yol = w/'ayar.ppm'
         ayar_kos(w, nvme, sata, veri, w/'masaustu.elf', yol)
@@ -364,12 +415,16 @@ def kos(w, secim):
         elif secim == 'terminal':
             terminal(c)
         elif secim == 'dosya':
-            dosyalar(c)
-            duzenle(c)
+            if yalniz_resim:
+                menu(c, 'Dosyalar', 1)
+                ac(c, 'IS/', True)
+            else:
+                dosyalar(c)
+                duzenle(c)
             resim(c)
         kapat(c, konum)
         c.shutdown()
-    if secim == 'dosya':
+    if secim == 'dosya' and not yalniz_resim:
         dogrula(Fat(veri.read()))
 
 
@@ -393,7 +448,7 @@ def main():
         kok = Path(tmp).resolve()
         hazirla(kok, a.derleyici)
         for islem in a.isler:
-            if islem not in ('terminal', 'dosya', 'ayar', 'izle', 'pencere'):
+            if islem not in ('terminal', 'dosya', 'ayar', 'izle', 'pencere', 'ekran'):
                 p.error(islem)
             w = katman(kok, islem)
             kos(w, islem)

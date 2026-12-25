@@ -1905,8 +1905,8 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
             ver 0;
         }
     }
-    eğer tur<0 veya tur>5 veya n<1 veya n>34592 { ver -22; }
-    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) veya (tur==5 ve n>255) { ver -22; }
+    eğer tur<0 veya (tur>5 ve tur!=14) veya n<1 veya n>34592 { ver -22; }
+    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) veya (tur==5 ve n>255) veya (tur==14 ve n!=2) { ver -22; }
     eğer değil kxs_aralik(p,n,yanlış) { ver -14; }
     değişken x: Dizi<dtam8> = bayt_sifir(n olarak tam32);
     değişken i: tam32=0;
@@ -1947,6 +1947,13 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
     } değilse eğer tur==4 {
         eğer ses_ayar_coz(oku_u8(x,0),oku_u8(x,1),oku_u8(x,2))<0 { ver -22; }
         yol="/ayarlar/ses";
+    } değilse eğer tur==14 {
+        // Parlaklık yüzdesi ve beş saniyelik boşta kalma dilimleri.
+        değişken oran: tam32=oku_u8(x,0);
+        değişken sure: tam32=oku_u8(x,1);
+        eğer oran<25 veya oran>100 veya oran%25!=0 { ver -22; }
+        eğer sure!=60 ve sure!=12 ve sure!=3 ve sure!=1 { ver -22; }
+        yol="/ayarlar/ekran";
     }
     değişken y: KabukYol=KabukYol {indeks:b.disk.veri,yol:yol};
     b.degisti=doğru;
