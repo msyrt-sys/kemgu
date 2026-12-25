@@ -1689,6 +1689,7 @@ işlev ksv_gop_kipler() -> tam64 {
             eğer g==1920 ve h==1080 { kipler=kipler|4; }
             eğer g==640 ve h==480 { kipler=kipler|8; }
             eğer g==800 ve h==600 { kipler=kipler|16; }
+            eğer g==2560 ve h==1440 { kipler=kipler|32; }
         }
         i=i+1;
     }
@@ -1697,7 +1698,7 @@ işlev ksv_gop_kipler() -> tam64 {
 işlev ksv_masa_gop(b: &değişken KsvBaglam,no: tam64) -> tam64 {
     değişken kipler: tam64=ksv_gop_kipler();
     eğer no==0 { ver kipler; }
-    eğer no< -5 veya no>5 { ver -22; }
+    eğer no< -6 veya no>6 { ver -22; }
     eğer no>0 ve (kipler&(1<<(no-1)))==0 { ver -22; }
     değişken kip: tam64=no;
     eğer no<0 { kip= -no; }
@@ -1712,6 +1713,7 @@ işlev ksv_masa_gop(b: &değişken KsvBaglam,no: tam64) -> tam64 {
         eğer kip==3 { g=1920; h=1080; }
         eğer kip==4 { g=640; h=480; }
         eğer kip==5 { g=800; h=600; }
+        eğer kip==6 { g=2560; h=1440; }
         // Eksi kip yalnız ekranı değiştirir. Olumlu seçim onaydan sonra yazılır.
         eğer no>0 {
             değişken a: SistemAyarlari=ayar_varsayilan();
@@ -1903,7 +1905,7 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
             ver 0;
         }
     }
-    eğer tur<0 veya tur>5 veya n<1 veya n>17312 { ver -22; }
+    eğer tur<0 veya tur>5 veya n<1 veya n>34592 { ver -22; }
     eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) veya (tur==5 ve n>255) { ver -22; }
     eğer değil kxs_aralik(p,n,yanlış) { ver -14; }
     değişken x: Dizi<dtam8> = bayt_sifir(n olarak tam32);

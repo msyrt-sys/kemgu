@@ -222,7 +222,7 @@ işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -
             } }
         }
         eşleş bm_pci_bul(3,0,0) { hata(e) => { } tamam(bdf) => {
-            eğer kem_pci_oku32(bdf,0)==286331444 { ekran_cift_yaz("BGA 640x480 800x600 1024x768 1280x800 1920x1080"); }
+            eğer kem_pci_oku32(bdf,0)==286331444 { ekran_cift_yaz("BGA 640x480 800x600 1024x768 1280x800 1920x1080 2560x1440"); }
         } }
         ver tamam(doğru);
     }
@@ -232,6 +232,7 @@ işlev ke_kip(ke: &değişken KabukEkran,im: &değişken EkranFare,kip: metin) -
     değilse eğer bm_esit(kip,"1024x768") { gen=1024; yuk=768; }
     değilse eğer bm_esit(kip,"1280x800") { gen=1280; yuk=800; }
     değilse eğer bm_esit(kip,"1920x1080") { gen=1920; yuk=1080; }
+    değilse eğer bm_esit(kip,"2560x1440") { gen=2560; yuk=1440; }
     değilse { ver hata("ekran kipi desteklenmiyor"); }
     eğer ke.e.gen==gen ve ke.e.yuk==yuk { ver tamam(doğru); }
     eşleş konsol_yeni((gen-16)/ke.f.genislik,(yuk-16)/ke.f.yukseklik,KE_ON,KE_ARKA olarak tam32) {
@@ -13451,6 +13452,37 @@ işlev kd_ayar_oku(d: &değişken KabukDisk) -> sonuç<SistemAyarlari,metin> {
     }
 }
 
+// Yalnız kurulu birimin ilk açılışında ve okuma başarılıysa kurtar.
+// Daha önce bırakılmış yedeğe veya okunamayan bir dosyaya yazma.
+işlev kd_ayar_yedekle(d: &değişken KabukDisk,a: SistemAyarlari) -> sonuç<metin,metin> {
+    değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
+    eşleş kv_tum(d,y,65536) {
+        hata(e)=>{ver hata(e);}
+        tamam(b)=>{
+            eşleş ayar_coz_baslangic(b,a) { tamam(v)=>{ver hata("ayar degisti");} hata(e)=>{} }
+            değişken i: tam32=0;
+            iken i<16 {
+                değişken ad: metin=metin_birlestir(metin_birlestir("/ayarlar/ayar",tam_metin(i olarak tam64)),".bak");
+                değişken k: KabukYol=KabukYol {indeks:d.veri,yol:ad};
+                eşleş kd_kayit_var(d,k) { hata(e)=>{ver hata(e);} tamam(varmi)=>{
+                    eğer değil varmi {
+                        eşleş kd_mutasyon(d,k,FatYazIslem::Yaz(b)) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                        eşleş kd_sync(d) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                        eşleş kd_satir_baytlari(ayar_satirlar(a),1024,"ayar dosyasi boyut siniri") {
+                            hata(e)=>{ver hata(e);}
+                            tamam(temiz)=>{
+                                eşleş kd_kayit_yaz(d,y,temiz) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+                                eşleş kd_sync(d) { hata(e)=>{ver hata(e);} tamam(v)=>{ver tamam(ad);} }
+                            }
+                        }
+                    }
+                } }
+                i=i+1;
+            }
+            ver hata("yedek yeri dolu");
+        }
+    }
+}
 işlev kd_ayar_kaydet(d: &değişken KabukDisk,a: SistemAyarlari) -> sonuç<mantıksal,metin> {
     değişken y: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
     eşleş kd_satir_baytlari(ayar_satirlar(a),1024,"ayar dosyasi boyut siniri") {
@@ -13839,8 +13871,23 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     eşleş kd_ayar_dizin(d) {
         hata(e)=>{bm_yaz(metin_birlestir("UYARI ayarlar: ",e));}
         tamam(kurulu)=>{eğer kurulu {
+            // Eksik yapılandırma ilk kurulumda olağan. Diske boş dosya yazma.
+            değişken ayar_yolu: KabukYol=KabukYol {indeks:d.veri,yol:"/ayarlar/sistem.cfg"};
+            eşleş kd_kayit_var(d,ayar_yolu) {
+                tamam(varmi)=>{eğer değil varmi { bm_yaz("BILGI ayarlar varsayilan, sistem.cfg yok"); }}
+                hata(e)=>{}
+            }
             eşleş kd_ayar_oku(d) {
-                hata(e)=>{bm_yaz(metin_birlestir("UYARI ayarlar varsayilan: ",e));}
+                hata(e)=>{
+                    değişken a: SistemAyarlari=ayar_varsayilan();
+                    güvensiz { a.saat_dakika=kd_efi_saat_dakika; }
+                    a=kd_ayar_efi_ag(a);
+                    eşleş kd_ayar_yedekle(d,a) {
+                        hata(neden)=>{bm_yaz(metin_birlestir("UYARI ayarlar varsayilan, kurtarma basarisiz ",neden));}
+                        tamam(ad)=>{bm_yaz(metin_birlestir("UYARI ayarlar varsayilan, yedek ",ad));}
+                    }
+                    kd_ayar_uygula(a,ke,&değişken im,&değişken tr);
+                }
                 tamam(a)=>{kd_ayar_uygula(a,ke,&değişken im,&değişken tr);}
             }
         }}
