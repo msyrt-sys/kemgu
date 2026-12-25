@@ -136,6 +136,7 @@ calistir_kem_os_ayristirici	512	2
 calistir_kem_os_pc_matris	512	2
 calistir_kem_os_pc_matris_gpt	4096	2
 calistir_kem_os_pc_matris_mbr	4096	2
+calistir_kem_os_x86	512	1
 calistir_qemu_smoke	512	2
 calistir_qtest	512	2
 calistir_ring3_page_test_x86	512	2
