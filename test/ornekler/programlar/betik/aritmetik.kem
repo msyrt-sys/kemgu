@@ -1,0 +1,29 @@
+kullan test::ornekler::programlar::ortak::*;
+
+genel işlev hesap(op: metin, a: tam64, b: tam64) -> sonuç<tam64, metin> {
+    eğer op == "+" {
+        ver tamam(a + b);
+    }
+    eğer op == "-" {
+        ver tamam(a - b);
+    }
+    eğer op == "*" {
+        ver tamam(a * b);
+    }
+    eğer op == "/" {
+        eğer b == 0 {
+            ver hata("sıfır bölen");
+        }
+        eğer a == (-9223372036854775807 - 1) ve b == -1 {
+            ver hata("bölme taştı");
+        }
+        ver tamam(a / b);
+    }
+    eğer op == "<" {
+        eğer a < b {
+            ver tamam(1);
+        }
+        ver tamam(0);
+    }
+    ver hata(ek("komut ", op));
+}

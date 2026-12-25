@@ -1,0 +1,227 @@
+// Her araç bir metni işler. Etkileşimli kullanımda tek argüman,
+// dosya okurken --dosya YOL, kalıcı süreçte --akis kullanılır.
+// Akışta her istek "bayt sayısı LF veri" biçimindedir.
+// Yanıt "durum boşluk bayt sayısı LF veri" biçimindedir.
+// Böylece boş yanıt, satır sonu ve metnin içindeki ayraçlar karışmaz.
+genel işlev ek(a: metin, b: metin) -> metin {
+    ver metin_birlestir(a, b);
+}
+
+genel işlev uc(a: metin, b: metin, c: metin) -> metin {
+    ver ek(ek(a, b), c);
+}
+
+genel işlev say(x: tam32) -> metin {
+    ver tam_metin(x olarak tam64);
+}
+
+genel işlev satir() -> metin {
+    ver kod_metin(10);
+}
+
+genel işlev bayt(s: metin, i: tam32) -> tam32 {
+    eğer i < 0 veya i >= metin_uzunluk(s) {
+        ver -1;
+    }
+    ver (metin_bayt(s, i) olarak tam32) & 255;
+}
+
+genel işlev kalan(s: metin, i: tam32) -> metin {
+    ver metin_kes(s, i, metin_uzunluk(s) - i);
+}
+
+// Boş alanı da koru. Örneğin sonu ayraçlı bir satırın son alanı boştur.
+genel işlev ayir(s: metin, ayirac: tam32) -> Dizi<metin> {
+    değişken d: Dizi<metin> = [];
+    değişken ilk: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken b = metin_baytlari(s);
+    iken i < dizi_boyut(b) {
+        eğer ((b[i] olarak tam32) & 255) == ayirac {
+            dizi_ekle(d, metin_kes(s, ilk, i - ilk));
+            ilk = i + 1;
+        }
+        i = i + 1;
+    }
+    dizi_ekle(d, kalan(s, ilk));
+    ver d;
+}
+
+// Ondalık boyutlar için işaret ve çevre boşluğu kabul etme.
+// Biriktirici en çok bir basamak boyunca tam32 sınırını aşar.
+genel işlev dogal(s: metin, tavan: tam32) -> tam32 {
+    eğer metin_uzunluk(s) == 0 {
+        ver -1;
+    }
+    değişken n: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = bayt(s, i) - 48;
+        eğer b < 0 veya b > 9 {
+            ver -1;
+        }
+        n = n * 10 + (b olarak tam64);
+        eğer n > (tavan olarak tam64) {
+            ver -1;
+        }
+        i = i + 1;
+    }
+    ver n olarak tam32;
+}
+
+// Metin yerleşikleri ilk NUL'da durur. Dönüşümden önce NUL'u ve
+// eksik, aşırı uzun ya da vekil kod noktası üreten dizileri reddet.
+genel işlev metne(b: Dizi<tam8>) -> sonuç<metin, metin> {
+    değişken i: tam32 = 0;
+    değişken n = dizi_boyut(b);
+    iken i < n {
+        değişken x = (b[i] olarak tam32) & 255;
+        i = i + 1;
+        eğer x == 0 {
+            ver hata("NUL");
+        }
+        eğer x >= 128 {
+            eğer x < 194 veya x > 244 {
+                ver hata("UTF-8");
+            }
+            değişken ekler: tam32 = 1;
+            eğer x >= 224 {
+                ekler = 2;
+            }
+            eğer x >= 240 {
+                ekler = 3;
+            }
+            eğer n - i < ekler {
+                ver hata("kısa UTF-8");
+            }
+            değişken y = (b[i] olarak tam32) & 255;
+            eğer (x == 224 ve y < 160) veya (x == 237 ve y >= 160) {
+                ver hata("UTF-8");
+            }
+            eğer (x == 240 ve y < 144) veya (x == 244 ve y >= 144) {
+                ver hata("UTF-8");
+            }
+            iken ekler > 0 {
+                değişken z = (b[i] olarak tam32) & 255;
+                eğer z < 128 veya z >= 192 {
+                    ver hata("UTF-8");
+                }
+                ekler = ekler - 1;
+                i = i + 1;
+            }
+        }
+    }
+    ver tamam(metin_baytlardan(b, 0, n));
+}
+
+// -1 boyu sona kadar oku demektir. Başlık varsa kısa okumayı bildir.
+işlev oku(h: metin, boy: tam32) -> sonuç<metin, metin> {
+    değişken b: Dizi<tam8> = [];
+    iken dizi_boyut(b) != boy {
+        değişken x = dosya_bayt_oku(h);
+        eğer x == -1 ve boy == -1 {
+            ver metne(b);
+        }
+        eğer x < 0 {
+            ver hata("kısa okuma");
+        }
+        eğer dizi_boyut(b) >= 1048576 {
+            ver hata("girdi büyük");
+        }
+        dizi_ekle(b, x olarak tam8);
+    }
+    ver metne(b);
+}
+
+genel işlev dosyadan(yol: metin) -> sonuç<metin, metin> {
+    değişken h = dosya_ac(yol, "okuma");
+    eğer değil dosya_gecerli(h) {
+        ver hata("dosya açılamadı");
+    }
+    // Açılan dosyanın kapatma hakkını okuma hatasında da bir kez tüket.
+    değişken sahip: tekkez<metin> = tekkez_olustur(h);
+    değişken r = oku(h, -1);
+    dosya_kapat(kullan(sahip));
+    ver r;
+}
+
+genel işlev girdi() -> sonuç<metin, metin> {
+    eğer arg_sayi() == 2 {
+        ver tamam(arg_al(1));
+    }
+    eğer arg_sayi() == 3 ve arg_al(1) == "--dosya" {
+        ver dosyadan(arg_al(2));
+    }
+    ver hata("metin | --dosya YOL | --akis");
+}
+
+işlev cerceve(h: metin) -> sonuç<metin, metin> {
+    değişken b = dosya_bayt_oku(h);
+    eğer b == -1 {
+        ver hata("son");
+    }
+    değişken boy: tam32 = 0;
+    değişken basamak: tam32 = 0;
+    iken b != 10 {
+        eğer b < 48 veya b > 57 veya basamak == 7 {
+            ver hata("uzunluk");
+        }
+        boy = boy * 10 + b - 48;
+        basamak = basamak + 1;
+        b = dosya_bayt_oku(h);
+    }
+    eğer basamak == 0 veya boy > 1048576 {
+        ver hata("uzunluk");
+    }
+    ver oku(h, boy);
+}
+
+genel işlev siradaki() -> sonuç<metin, metin> {
+    değişken h = dosya_ac("-", "okuma");
+    değişken r = cerceve(h);
+    dosya_kapat(h);
+    ver r;
+}
+
+genel işlev akis_sonu(m: metin) -> tam32 {
+    eğer m == "son" {
+        ver 0;
+    }
+    ver 2;
+}
+
+işlev gonder(durum: metin, s: metin) -> mantıksal {
+    değişken bas = uc(durum, say(metin_uzunluk(s)), satir());
+    değişken h = dosya_ac("-", "yazma");
+    değişken a = dosya_yaz(h, bas);
+    değişken b = dosya_yaz(h, s);
+    // Standart çıktıda kapatma yalnız tamponu boşaltır.
+    dosya_kapat(h);
+    ver a == metin_uzunluk(bas) ve b == metin_uzunluk(s);
+}
+
+genel işlev cevapla(r: sonuç<metin, metin>) -> mantıksal {
+    eşleş r {
+        tamam(s) => {
+            ver gonder("0 ", s);
+        }
+        hata(m) => {
+            ver gonder("1 ", m);
+        }
+    }
+    ver yanlış;
+}
+
+genel işlev bildir(r: sonuç<metin, metin>) -> tam32 {
+    eşleş r {
+        tamam(s) => {
+            yazdir_metin(s);
+            ver 0;
+        }
+        hata(m) => {
+            yazdir_metin(m);
+            ver 1;
+        }
+    }
+    ver 2;
+}

@@ -1,0 +1,65 @@
+kullan test::ornekler::programlar::ortak::*;
+// Dik izdüşüm. Kamera negatif z yönünden bakar. Tüm koordinatlar
+// piksel merkezleri için iki kat ölçekle tutulur.
+genel yapı Kure {
+    genel x: tam32;
+    genel y: tam32;
+    genel z: tam32;
+    genel r: tam32;
+}
+
+işlev kok(n: tam32) -> tam32 {
+    değişken alt: tam32 = 0;
+    değişken ust: tam32 = 1024;
+    iken ust - alt > 1 {
+        değişken orta = (alt + ust) / 2;
+        eğer orta * orta <= n {
+            alt = orta;
+        }
+        değilse {
+            ust = orta;
+        }
+    }
+    ver alt;
+}
+
+işlev kesim(k: Kure, x: tam32, y: tam32) -> tam32 {
+    değişken a = x - k.x;
+    değişken b = y - k.y;
+    değişken d = k.r * k.r - a * a - b * b;
+    eğer d < 0 {
+        ver 9999;
+    }
+    ver k.z - kok(d);
+}
+
+// Işık yönü (-1,-2,-2). Norm uzunluğu 3. Yüzey normalini yarıçapla böl.
+işlev aydinlik(k: Kure, x: tam32, y: tam32, z: tam32) -> tam32 {
+    değişken nokta = k.x - x + 2 * (k.y - y) + 2 * (k.z - z);
+    eğer nokta <= 0 {
+        ver 24;
+    }
+    ver 24 + 231 * nokta / (3 * k.r);
+}
+
+işlev rgb(r: tam32, g: tam32, b: tam32) -> tam32 {
+    ver (r << 16) | (g << 8) | b;
+}
+
+genel işlev piksel(n: tam32, kay: tam32, i: tam32) -> tam32 {
+    değişken x = 2 * (i % n) + 1 - n;
+    değişken y = 2 * (i / n) + 1 - n;
+    değişken a = Kure { x: kay, y: 0, z: n, r: n / 2 };
+    değişken b = Kure { x: n / 3, y: n / 4, z: n + n / 3, r: n / 2 };
+    değişken u = kesim(a, x, y);
+    değişken v = kesim(b, x, y);
+    eğer u == 9999 ve v == 9999 {
+        ver rgb(12, 22, 40 + i / n * 80 / n);
+    }
+    eğer u <= v {
+        değişken l = aydinlik(a, x, y, u);
+        ver rgb(l, l / 2, l / 4);
+    }
+    değişken l = aydinlik(b, x, y, v);
+    ver rgb(l / 4, l / 2, l);
+}

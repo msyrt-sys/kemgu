@@ -1,0 +1,101 @@
+kullan test::ornekler::programlar::ortak::*;
+// İki geçiş. Etiket satırları yer kaplamaz. Her komut iki
+// tam64 sözcüktür. Sıçrama adresi bayt değil komut indisidir.
+yapı Etiketler {
+    adlar: Dizi<metin>;
+    hedef: Dizi<tam32>;
+}
+
+işlev adres(e: &Etiketler, ad: metin) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(e.adlar) {
+        eğer dizi_al(e.adlar, i) == ad {
+            ver dizi_al(e.hedef, i);
+        }
+        i = i + 1;
+    }
+    ver -1;
+}
+
+işlev numara(s: metin) -> tam32 {
+    değişken komut: Dizi<metin> = ["dur", "it", "al", "koy", "topla", "çıkar", "çarp", "böl", "git", "sıfır", "yaz"];
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(komut) {
+        eğer s == komut[i] {
+            ver i;
+        }
+        i = i + 1;
+    }
+    ver -1;
+}
+
+işlev cevir(s: metin, e: &Etiketler, n: tam32, d: Dizi<tam64>) -> mantıksal {
+    değişken p = ayir(s, 32);
+    değişken op = numara(p[0]);
+    eğer op < 0 {
+        ver yanlış;
+    }
+    değişken x: tam64 = 0;
+    eğer (op >= 1 ve op <= 3) veya op == 8 veya op == 9 {
+        eğer dizi_boyut(p) != 2 {
+            ver yanlış;
+        }
+        eğer op >= 8 {
+            değişken i = adres(e, p[1]);
+            eğer i < 0 veya i >= n {
+                ver yanlış;
+            }
+            x = i olarak tam64;
+        }
+        değilse eğer op == 1 {
+            eğer değil metin_tam_gecerli(p[1]) {
+                ver yanlış;
+            }
+            x = metin_tam(p[1]);
+        }
+        değilse {
+            değişken i = dogal(p[1], 15);
+            eğer i < 0 {
+                ver yanlış;
+            }
+            x = i olarak tam64;
+        }
+    }
+    değilse eğer dizi_boyut(p) != 1 {
+        ver yanlış;
+    }
+    dizi_ekle(d, op olarak tam64);
+    dizi_ekle(d, x);
+    ver doğru;
+}
+
+genel işlev birlestir(s: metin) -> sonuç<Dizi<tam64>, metin> {
+    değişken adlar: Dizi<metin> = [];
+    değişken hedef: Dizi<tam32> = [];
+    değişken e = Etiketler { adlar: adlar, hedef: hedef };
+    değişken kod: Dizi<metin> = [];
+    değişken sat = ayir(s, 10);
+    eğer dizi_boyut(sat) > 4096 {
+        ver hata("program büyük");
+    }
+    için t: sat {
+        eğer bayt(t, 0) == 58 {
+            değişken ad = kalan(t, 1);
+            eğer ad == "" veya adres(&e, ad) >= 0 {
+                ver hata("etiket");
+            }
+            dizi_ekle(e.adlar, ad);
+            dizi_ekle(e.hedef, dizi_boyut(kod));
+        }
+        değilse eğer t != "" {
+            dizi_ekle(kod, t);
+        }
+    }
+    değişken d: Dizi<tam64> = [];
+    için k: kod {
+        eğer değil cevir(k, &e, dizi_boyut(kod), d) {
+            ver hata(ek("komut ", k));
+        }
+    }
+    ver tamam(d);
+}

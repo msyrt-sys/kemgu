@@ -1,0 +1,111 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::isin::sahne::*;
+// Çift indisler ana görevde, tekler üreticide. Kanal dolduğunda
+// üretici durur. Bir pikselin üç bileşeni tek iletiye sığar.
+işlev uret(n: tam32, kay: tam32, k: kanal<tam32>) -> tam32 {
+    değişken i: tam32 = 1;
+    iken i < n * n {
+        kanal_gönder(k, piksel(n, kay, i));
+        i = i + 2;
+    }
+    ver i / 2;
+}
+
+işlev ekle(b: Dizi<tam8>, s: metin) {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        dizi_ekle(b, metin_bayt(s, i));
+        i = i + 1;
+    }
+}
+
+işlev renk(b: Dizi<tam8>, x: tam32) {
+    eğer x >= 100 {
+        dizi_ekle(b, (48 + x / 100) olarak tam8);
+    }
+    eğer x >= 10 {
+        dizi_ekle(b, (48 + (x / 10) % 10) olarak tam8);
+    }
+    dizi_ekle(b, (48 + x % 10) olarak tam8);
+}
+
+işlev yaz(b: Dizi<tam8>, x: tam32) {
+    renk(b, x >> 16);
+    dizi_ekle(b, 32);
+    renk(b, (x >> 8) & 255);
+    dizi_ekle(b, 32);
+    renk(b, x & 255);
+}
+
+işlev birlestir(n: tam32, kay: tam32, k: kanal<tam32>) -> metin {
+    değişken b: Dizi<tam8> = [];
+    ekle(b, ek("P3", satir()));
+    ekle(b, uc(say(n), " ", say(n)));
+    ekle(b, ek(satir(), "255"));
+    değişken i: tam32 = 0;
+    iken i < n * n {
+        dizi_ekle(b, 10);
+        eğer i % 2 == 0 {
+            yaz(b, piksel(n, kay, i));
+        }
+        değilse {
+            yaz(b, kanal_al(k));
+        }
+        i = i + 1;
+    }
+    ver metin_baytlardan(b, 0, dizi_boyut(b));
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    değişken p = ayir(s, 32);
+    eğer dizi_boyut(p) != 2 veya değil metin_tam_gecerli(p[1]) {
+        ver hata("boy kayma");
+    }
+    değişken n = dogal(p[0], 512);
+    değişken x = metin_tam(p[1]);
+    eğer n < 2 veya x < -512 veya x > 512 {
+        ver hata("sınır");
+    }
+    değişken kay = x olarak tam32;
+    değişken k: kanal<tam32> = kanal_oluştur(64);
+    eşleş görev_başlat(|| uret(n, kay, k)) {
+        hata(m) => {
+            ver hata("görev");
+        }
+        tamam(g) => {
+            değişken t = birlestir(n, kay, k);
+            değişken adet = görev_birleştir(g);
+            eğer adet != n * n / 2 {
+                ver hata("piksel sayısı");
+            }
+            ver tamam(t);
+        }
+    }
+    ver hata("resim");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

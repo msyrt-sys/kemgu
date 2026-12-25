@@ -1,0 +1,86 @@
+kullan test::ornekler::programlar::ortak::*;
+// A1=2+B2*3 biçiminden son ekli komutlara. Bir hücre adı bir
+// sütun harfi ve sıfırdan büyük satır numarası taşır.
+genel işlev hucre(s: metin) -> mantıksal {
+    değişken b = bayt(s, 0);
+    ver b >= 65 ve b <= 90 ve bayt(s, 1) != 48 ve dogal(kalan(s, 1), 999999) > 0;
+}
+
+işlev derece(b: tam32) -> tam32 {
+    eğer b == 43 veya b == 45 {
+        ver 1;
+    }
+    eğer b == 42 veya b == 47 {
+        ver 2;
+    }
+    ver 0;
+}
+
+genel işlev cevir(s: metin) -> sonuç<Dizi<metin>, metin> {
+    değişken d: Dizi<metin> = [];
+    değişken op: Dizi<tam32> = [];
+    değişken n: tam32 = 0;
+    değişken i: tam32 = 0;
+    değişken gerekli = doğru;
+    iken i < metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        eğer b == 32 {
+            i = i + 1;
+        }
+        değilse eğer derece(b) != 0 veya b == 40 veya b == 41 {
+            eğer gerekli != (b == 40) {
+                ver hata("işleç");
+            }
+            iken b != 40 ve n > 0 ve op[n - 1] != 40 ve derece(op[n - 1]) >= derece(b) {
+                n = n - 1;
+                dizi_ekle(d, kod_metin(op[n]));
+            }
+            eğer b == 41 {
+                eğer n == 0 {
+                    ver hata("parantez");
+                }
+                n = n - 1;
+            }
+            değilse {
+                eğer n == dizi_boyut(op) {
+                    dizi_ekle(op, b);
+                }
+                değilse {
+                    dizi_yaz(op, n, b);
+                }
+                n = n + 1;
+            }
+            gerekli = b != 41;
+            i = i + 1;
+        }
+        değilse {
+            eğer değil gerekli {
+                ver hata("bitişik");
+            }
+            değişken ilk = i;
+            eğer b >= 65 ve b <= 90 {
+                i = i + 1;
+            }
+            iken bayt(s, i) >= 48 ve bayt(s, i) <= 57 {
+                i = i + 1;
+            }
+            değişken t = metin_kes(s, ilk, i - ilk);
+            eğer değil hucre(t) ve dogal(t, 2147483647) < 0 {
+                ver hata("terim");
+            }
+            dizi_ekle(d, t);
+            gerekli = yanlış;
+        }
+    }
+    eğer gerekli {
+        ver hata("eksik");
+    }
+    iken n > 0 {
+        n = n - 1;
+        eğer op[n] == 40 {
+            ver hata("parantez");
+        }
+        dizi_ekle(d, kod_metin(op[n]));
+    }
+    ver tamam(d);
+}

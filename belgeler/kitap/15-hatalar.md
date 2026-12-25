@@ -397,4 +397,4 @@ G006 almadan işlevin yerel ölçümünü çağırana aktar.
 
 [Çözümü aç](cozumler.md#ders-15-3)
 
-[İlk bölüme dön](01-baslangic.md)
+[Sonraki bölüm · Okunacak programlar](16-programlar.md)
