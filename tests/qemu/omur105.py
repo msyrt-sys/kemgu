@@ -22,13 +22,6 @@ from seri105 import SeriMasa
 from yigin105 import tek_is, acik_fd, kullanici_canli
 
 
-class OturumTableti(Tablet):
-    def vurus(self, ad, *ek):
-        # Virtio klavye halkası, ilk çizim ve dosya G/Ç sırasında taşmasın.
-        sleep(.02)
-        super().vurus(ad, *ek)
-
-
 def arm_olc(c, sim):
     c.hazir()
     q, w = c.q, c.w
@@ -187,7 +180,7 @@ küresel değişken omur105_fd: tam64=0;
         if arm:
             img = Path('build/kem_os.img').resolve()
             with kabuk_ac(w/'vm', img, True, disk=disk, ek=(*EK, '-no-reboot'), ag=ag) as (s, q, _):
-                c = OturumTableti(w, s, q, img)
+                c = Tablet(w, s, q, img)
                 yonetici_giris(s)
                 oturum(c, elf, http, sure, aralik)
                 c.vurus('esc')

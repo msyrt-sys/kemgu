@@ -2,6 +2,7 @@
 from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import sleep
 import shutil
 import sys
 
@@ -26,6 +27,11 @@ from surec_imaj import kurulu_esp, dosyali_fat
 
 
 class Tablet(Masa):
+    def vurus(self, ad, *ek):
+        # Virtio klavye halkası, ilk çizim ve dosya G/Ç sırasında taşmasın.
+        sleep(.02)
+        super().vurus(ad, *ek)
+
     def hazir(self):
         assert self.bos() < 3584
         # PID ile dönen yuvayı bul. Önceki ELF kapandıktan sonra ilk
@@ -149,7 +155,7 @@ def kos(w, derleyici, ad, img, *, sure=0):
         if ad == 'pencere':
             # Dalga 103 ile aynı ilk dokunma turu. Sonra dalga 100'ün
             # fare ve yüz aç-kapat ölçümünü hiç değiştirmeden yürüt.
-            from time import monotonic, sleep
+            from time import monotonic
             son = monotonic()+sure
             isindir(c, 0)
             bos = c.bos()

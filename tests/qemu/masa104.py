@@ -35,6 +35,7 @@ def oturum(c, ikinci):
         sec(1)
         hucre(c, 88, 116, 'Açık tema F3', **SEC)
         sec(4)
+        hucre(c, 88, 212, 'UTC veya +SS:DD', **ACIK)
         c.vurus('4', 'shift')
         c.input('03:00')
         hucre(c, 88, 164, 'UTC farkı (dk): 180', **SEC)

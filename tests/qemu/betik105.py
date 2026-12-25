@@ -31,6 +31,8 @@ def senaryo(c, dokun):
     satir('Çıkış 1')
     c.input('calistir /ev/bin/boz.ks')
     satir('Çıkış 2')
+    if isinstance(c, Tablet):
+        c.hazir()
     print('Argüman, koşul, kod ve bozuk plan OK')
     c.input('calistir /ev/bin/bir.ks')
     satir('hazir1')
