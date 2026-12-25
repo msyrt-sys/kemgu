@@ -30153,7 +30153,7 @@ işlev glob_yerlestir(p: &değişken Ayr, yol: metin, adlar: Dizi<metin>) -> tam
             değişken j: tam32 = 0;
             iken j < dizi_boyut(adlar) {
                 dizi_ekle(na, dizi_al(adlar, j));
-                dizi_ekle(ny, yol);
+                dizi_ekle(ny, yol); dizi_ekle(nk, dizi_al(p.si_nok, i));
                 dizi_ekle(nsat, dizi_al(p.si_sat, i));
                 dizi_ekle(nsut, dizi_al(p.si_sut, i));
                 dizi_ekle(nmo, dizi_al(p.si_mo, i));
