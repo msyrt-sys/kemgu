@@ -1,0 +1,5 @@
+// ana_g107_adas.kem için: g107_a'daki `S` ile adaş, alanları farklı.
+genel yapı S { genel a: metin; genel b: tam64; }
+uygula S { işlev oku(&kendin) -> tam64 { ver kendin.b; } işlev ad(&kendin) -> metin { ver kendin.a; } }
+genel işlev yap(n: tam64) -> S { ver S { a: "iki", b: n }; }
+genel işlev lib_oku(s: &S) -> tam64 { ver s.oku(); }

@@ -1,0 +1,13 @@
+// [D-????] G107: metot, hedefinin örneğine aittir. T024 yalnız örtüşen hedeflerde: `K<T>`/`K<tam64>`, aynı örnek iki kez, iki generic
+// `C<T, ..>` (aynı anahtar). `C<tam32, metin>` ile `C<tam32, tam32>` ayrıdır; `C<metin, metin>`de `m` yoktur (T009).
+yapı K<T> { v: T; }
+yapı C<A, B> { a: A; b: B; }
+uygula<T> K<T> { işlev alt(&kendin) -> tam32 { ver 1; } }
+uygula K<tam64> { işlev alt(&kendin) -> tam32 { ver 2; } }
+uygula C<tam32, metin> { işlev m(&kendin) -> tam32 { ver 1; } }
+uygula C<tam32, metin> { işlev m(&kendin) -> tam32 { ver 2; } }
+uygula<T> C<T, tam64> { işlev z(&kendin) -> tam32 { ver 1; } }
+uygula<T> C<T, metin> { işlev z(&kendin) -> tam32 { ver 2; } }
+uygula C<tam32, tam32> { işlev m(&kendin) -> tam32 { ver 1; } }
+işlev f() { değişken c: C<metin, metin> = C { a: "a", b: "b" }; yazdir_tam64(c.m() olarak tam64); }
+işlev main() -> tam32 { ver 0; }
