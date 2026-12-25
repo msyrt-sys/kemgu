@@ -792,8 +792,27 @@ işlev ir_kesir_kod(r: &değişken IrOkur,t: tam64,op: tam64,iki: mantıksal) {
         ir_ekle(r,232,1); ir_ekle(r,r.calisma+IR_KESIR-r.kod-4,4);
     }
 }
+// `call iN @llvm.fpto{s,u}i.sat.iN.f{32,64}(...)`: "@llvm.fpto" okundu, h = iN
+işlev ir_doyur(r: &değişken IrOkur,h: tam64) -> tam64 {
+    değişken op: tam64=1024+4*h;
+    eğer ir_al(r,"u") { op=op+1; } değilse eğer değil ir_al(r,"s") { ver 0; }
+    eğer değil ir_al(r,"i.sat.") veya h<8 veya h>64 veya ir_tip(r)!=h { ver 0; }
+    değişken t: tam64=63;
+    eğer ir_al(r,".f32(float ") { t=33; op=op+2; } değilse eğer değil ir_al(r,".f64(double ") { ver 0; }
+    eğer değil ir_deger(r,t,yanlış) veya değil ir_al(r,")") { ver 0; }
+    ir_kesir_kod(r,t,op,yanlış);
+    ver h;
+}
 işlev ir_kesir(r: &değişken IrOkur) -> tam64 {
     değişken op: tam64=0;
+    eğer ir_al(r,"fneg ") {
+        değişken nt: tam64=ir_tip(r);
+        eğer değil ir_fp(nt) veya değil ir_al(r," ") veya değil ir_deger(r,nt,yanlış) { ver 0; }
+        op=22;
+        eğer nt==33 { op=23; }
+        ir_kesir_kod(r,nt,op,yanlış);
+        ver nt;
+    }
     eğer ir_al(r,"fadd ") { op=1; }
     değilse eğer ir_al(r,"fsub ") { op=2; }
     değilse eğer ir_al(r,"fmul ") { op=3; }
@@ -983,6 +1002,7 @@ işlev ir_ifade(r: &değişken IrOkur) -> tam64 {
     eğer ir_al(r,"call ptr @llvm.stacksave.p0()") { ver 100; }
     eğer ir_al(r,"call ") {
         değişken t: tam64=ir_tip(r);
+        eğer ir_al(r," @llvm.fpto") { ver ir_doyur(r,t); }
         eğer t>0 ve ir_cagir(r,t) {
             eğer r.bolge==1 { ver 98; }
             eğer r.bolge==2 { ver 99; }

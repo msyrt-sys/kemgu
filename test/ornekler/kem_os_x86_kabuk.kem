@@ -2322,12 +2322,13 @@ işlev ks_adim(p: &değişken KsKabukSureci,x: &değişken XhciDurum,h: &değiş
                 eğer cok ve ks_durum(y)==KXS_HAZIR { kzs_hazirla(y); }
                 eğer (değil cok ve ks_durum(y)==KXS_HAZIR) veya (cok ve ipi_oku(kzs_is(y))==3) {
                     b.x=*x; b.h=*h; b.tr=*tr;
-                    // Vekil, komutun sistem çağrısı bölgesinden bağımsız süreç yuvasına yazar.
+                    // Vekil, komutun sistem çağrısı bölgesinden bağımsız süreç yuvasına yazar. Yuvaya önce dizi_yaz ile yazılır:
+                    // ham işaretçiyle yazım, b'nin tur bölgesindeki dizilerini her programda genel bölgeye kopyalar (sızıntı).
+                    dizi_yaz(p.baglamlar,i,b);
                     değişken tablo: Dizi<KsvBaglam> = p.baglamlar;
                     değişken baslik: *tam64 = (&tablo) olarak *tam64;
                     değişken yuvalar: *KsvBaglam = kem_dizi_veri((*baslik) olarak *tam8) olarak *KsvBaglam;
                     değişken isaret: *KsvBaglam = (&yuvalar[i]) olarak *KsvBaglam;
-                    *isaret=b;
                     ksv_baglam_adresi=isaret olarak tam64;
                     ksv_bolge_adresi=bölge_bu() olarak tam64;   // [D-938] C26-011
                     değişken yonetim: *KsKabukSureci = p olarak *KsKabukSureci;

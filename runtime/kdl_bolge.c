@@ -75,6 +75,7 @@ typedef struct KdlSayacBlok {
     _Atomic uint64_t olustur, serbest;   /* tek yazar (sahip iş parçacığı); okuyan toplar */
     _Atomic int dolu;
     KdlBolge *genel;                     /* yalnız sahibi dokunur; `dolu` el değiştirmeyi sıralar */
+    KdlBolge *havuz;                     /* boş kabuklar (aynı sahiplik) */
     struct KdlSayacBlok *sonraki;        /* yayımlandıktan sonra değişmez */
 } KdlSayacBlok;
 static _Atomic(KdlSayacBlok *) kdl_sayac_bas;
@@ -93,7 +94,7 @@ static KdlSayacBlok *sayac_kur(void) {   /* iş parçacığının ilk bölgesi *
     KdlSayacBlok *y = (KdlSayacBlok *)malloc(sizeof(KdlSayacBlok));
     if (!y) return kdl_sayac_ip = &kdl_sayac_yedek;
     atomic_init(&y->olustur, 0); atomic_init(&y->serbest, 0); atomic_init(&y->dolu, 1);
-    y->genel = NULL;
+    y->genel = y->havuz = NULL;
     y->sonraki = atomic_load(&kdl_sayac_bas);
     while (!atomic_compare_exchange_weak(&kdl_sayac_bas, &y->sonraki, y)) { }
     return kdl_sayac_ip = y;
@@ -205,11 +206,47 @@ static KdlBolgeBlok *blok_olustur(uint64_t kap) {
     return blk;
 }
 
+/* Bölge başlıkları iş parçacığına özgü havuzdan gelir. `kdl_bolge_ekle` başlığı saklar; malloc'tan gelen başlık 64 KB'lık
+ * blokların arasında kalıp boşluğu böler (ölçüldü: derleyicinin tepesi 114 → 141 MB, canlı bayt aynı). Dilim 128 KB'ı
+ * aşar → mmap, blok alanına girmez. ASan'da malloc: bırakılmış başlığa erişim görünür kalsın. */
+#if defined(__has_feature)
+#  if __has_feature(address_sanitizer)
+#    define KDL_ASAN 1
+#  endif
+#elif defined(__SANITIZE_ADDRESS__)
+#  define KDL_ASAN 1
+#endif
+#if defined(KDL_SAYAC_IP) && !defined(KDL_ASAN)
+static KdlBolge *kabuk_dilimi_ac(KdlSayacBlok *k) {
+    enum { N = 4096 };
+    KdlBolge *t = k == &kdl_sayac_yedek ? NULL : (KdlBolge *)malloc(N * sizeof *t);   /* yedek blok ortaktır: havuzu olamaz */
+    if (!t) return NULL;
+    for (int i = 0; i < N; i++) t[i].kabuk = i + 1 < N ? &t[i + 1] : NULL;
+    return k->havuz = t;
+}
+static KdlBolge *(*const volatile kabuk_dilimi_yolu)(KdlSayacBlok *) = kabuk_dilimi_ac;   /* soğuk yol gömülmesin */
+static KdlBolge *kabuk_al(void) {
+    KdlSayacBlok *k = sayac_blok();
+    KdlBolge *b = k->havuz ? k->havuz : kabuk_dilimi_yolu(k);
+    if (b) k->havuz = b->kabuk;
+    return b;
+}
+static void kabuk_ver(KdlBolge *b) {
+    KdlSayacBlok *k = sayac_blok();
+    if (k == &kdl_sayac_yedek) return;
+    b->kabuk = k->havuz;
+    k->havuz = b;
+}
+#else
+static KdlBolge *kabuk_al(void) { return (KdlBolge *)malloc(sizeof(KdlBolge)); }
+static void kabuk_ver(KdlBolge *b) { free(b); }
+#endif
+
 KdlBolge *kdl_bolge_olustur(void) {
 #ifndef KDL_SAYAC_IP
     kdl_ayirici_ayarla();   /* [D-783] */
 #endif
-    KdlBolge *b = (KdlBolge *)malloc(sizeof(KdlBolge));
+    KdlBolge *b = kabuk_al();
     if (!b) return NULL;
     /* [D-910] E4e-s (b): TEMBEL blok — ilk kdl_bolge_ayir'da alınır (o yol bas == NULL'u zaten
      * ele alıyor). Tahsis etmeyen işlev/döngü turu artık 64 KB blok malloc/free ödemez. */
@@ -275,7 +312,7 @@ void kdl_bolge_serbest(KdlBolge *b) {
         free(blok);
         blok = eski;
     }
-    while (b) { KdlBolge *k = b->kabuk; free(b); b = k; }
+    while (b) { KdlBolge *k = b->kabuk; kabuk_ver(b); b = k; }
     SAYAC_SERBEST();
 }
 
@@ -435,7 +472,7 @@ uint64_t kdl_bolge_bayt(const KdlBolge *b) {
 
 void kdl_bolge_ekle(KdlBolge *ust, KdlBolge *alt) {
     if (!alt || alt == ust) return;
-    if (!ust) { kdl_bolge_serbest(alt); return; }   /* üst yok: dönen değer de yok sayılır */
+    if (!ust || !alt->bas) { kdl_bolge_serbest(alt); return; }   /* üst yok: dönen değer de yok sayılır; boş bölgeyi gösteren yok */
     KdlBolgeBlok *son = ust->bas;
     if (!son) { ust->bas = alt->bas; }
     else {
