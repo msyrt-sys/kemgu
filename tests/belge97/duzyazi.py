@@ -83,7 +83,7 @@ def panikler():
         with tempfile.TemporaryDirectory(dir="build") as td:
             ikili = derle(Path(td), "işlev main() -> tam32 { " + kaynak + " }")
             r = subprocess.run([ikili], cwd=td, capture_output=True, timeout=10)
-            if r.returncode != (127 if os.name == "nt" else -signal.SIGABRT) or (
+            if r.returncode not in ((127, 0xC0000409) if os.name == "nt" else (-signal.SIGABRT,)) or (   # Windows: abort'un NTSTATUS'u, bash altında 127
                     b"PANIK" not in r.stderr or iz.encode() not in r.stderr):
                 raise ValueError((kaynak, r.returncode, r.stderr))
     print("Panik: sıfıra bölme, kaydırma ve dizi sınırı")
