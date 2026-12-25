@@ -2611,7 +2611,7 @@ işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,ar
                 }
                 ver tamam(doğru);
             }
-            eğer sinyal ve bm_esit(secenek,"-KUL1") ve y.surec!=0 {
+            eğer sinyal ve bm_esit(secenek,"-KULLANICI1") ve y.surec!=0 {
                 av_elf_sinyal(y.surec,10); ver tamam(doğru);
             }
             eğer sinyal ve değil bm_esit(secenek,"-SONLANDIR") { ver hata("oldur sinyal <pid>"); }
