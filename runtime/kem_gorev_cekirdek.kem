@@ -509,6 +509,12 @@ işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>
     }
     ver -1;
 }
+// Çağıran kesmeleri kapatıp kuyruk kilidini almıştır. Kayıt, kilit
+// bırakıldığında yayımlanır. ARM'da sıfır sahipsiz, x86'da ilk CPU'dur.
+çıplak işlev kg_is_sahiplen(durum: tam64,son_cpu: tam64,sahip: tam64) {
+    kg_yaz64(son_cpu,sahip);
+    kg_yaz64(durum,2);
+}
 çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
     ver kg_hazir_sec((~dolu)&255,son&7,8);
 }
