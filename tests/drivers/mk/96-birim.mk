@@ -8,16 +8,14 @@ D96 := python3 -B -X utf8 tests/birim96
 test_tumu: calistir_birim96
 kapi_sinifi_diger: calistir_birim96
 calistir_birim96: $(D96_ON)
-ifeq ($(OS),Windows_NT)
-	@echo "ATLANDI (Windows: bash sarmalayıcı, SIGKILL): birim96"
-else
-	@$(D96)/kapsam.py
-	@$(D96)/ret.py --is 4
-	@$(D96)/eslik.py --is 4 --kip normal
-	@$(D96)/duzenle.py
-	@$(D96)/kesinti.py
-	@$(D96)/sabotaj.py
-endif
+# Atlama tarifin İÇİNDE: `ifeq` ile kaldırılan satırları kapsam denetimi (kapi_yuzey) Windows'ta göremiyordu.
+	@if [ "$(OS)" = Windows_NT ]; then echo "ATLANDI (Windows: bash sarmalayıcı, SIGKILL): birim96"; exit 0; fi; set -e; \
+	$(D96)/kapsam.py; \
+	$(D96)/ret.py --is 4; \
+	$(D96)/eslik.py --is 4 --kip normal; \
+	$(D96)/duzenle.py; \
+	$(D96)/kesinti.py; \
+	$(D96)/sabotaj.py
 
 # 3.250 geçerli ve 3.250 geçersiz program; ASan ve tahliye ile.
 .PHONY: birim96_genis
