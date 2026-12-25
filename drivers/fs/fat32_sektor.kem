@@ -1,7 +1,7 @@
 // İsteğe bağlı FAT32 okuma. Eksik sektör gerekli alanında döner; çağıran yükleyip tekrarlar.
 // Dosya/dizin başına 64 KiB. Tahsis taramasının bütçesi FAT boyuna göre büyür.
 kullan drivers::fs::fat32_bpb::{ Fat32Bpb, kume_sektoru };
-kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz };
+kullan drivers::fs::fat32_dizin::{ DizinGirdisi, dizin_coz, dizin_hedefe_kadar };
 kullan drivers::fs::fat32_imaj::{ FatKayit, imaj_girdi_kayitlari, imaj_ad_sec };
 kullan drivers::fs::yol::{ yol_bol };
 kullan drivers::ortak::bayt::{ oku_le32, oku_u8 };
@@ -47,6 +47,9 @@ işlev sonraki(s: &değişken FatSektor, c: tam64) -> sonuç<tam64,metin> {
 }
 işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
     değişken out: Dizi<dtam8> = []; değişken gezilen: Dizi<tam64> = [];
+    // Dizin okuması her eksik sektör için baştan çağrılır. Zincir
+    // tamamlanmadan baytları kopyalama, yalnız sektörleri sırala.
+    değişken parcalar: Dizi<Dizi<dtam8>> = [];
     eğer boy > 65536 { ver hata("dosya siniri"); }
     eğer değil dizin ve boy == 0 { ver tamam(out); }
     değişken c: tam64 = ilk;
@@ -58,19 +61,29 @@ işlev veri(s: &değişken FatSektor, ilk: tam64, boy: tam64, dizin: mantıksal)
         iken i < s.bpb.kume_sektor {
             değişken lba: tam64 = kume_sektoru(s.bpb,c)+(i olarak tam64);
             eşleş fat_sektor_al(s,lba) { hata(e) => { ver hata(e); } tamam(b) => {
-                değişken j: tam32 = 0;
-                iken j < 512 {
-                    eğer değil dizin ve (dizi_boyut(out) olarak tam64) == boy { ver tamam(out); }
-                    eğer dizi_boyut(out) >= 65536 { ver hata("dizin siniri"); }
-                    // C8-003: sonuç dalındaki baytın self işaret genişletmesini maskele.
-                    dizi_ekle(out,(oku_u8(b,j)&255) olarak dtam8); j=j+1;
+                eğer dizin {
+                    eğer dizi_boyut(parcalar)>=128 { ver hata("dizin siniri"); }
+                    dizi_ekle(parcalar,b);
+                } değilse {
+                    değişken j: tam32 = 0;
+                    iken j < 512 {
+                        eğer (dizi_boyut(out) olarak tam64) == boy { ver tamam(out); }
+                        // C8-003: sonuç dalındaki baytın self işaret genişletmesini maskele.
+                        dizi_ekle(out,(oku_u8(b,j)&255) olarak dtam8); j=j+1;
+                    }
                 }
             } }
             i=i+1;
             eğer değil dizin ve (dizi_boyut(out) olarak tam64) == boy { ver tamam(out); }
         }
         eşleş sonraki(s,c) { hata(e) => { ver hata(e); } tamam(n) => {
-            eğer n >= 268435448 { eğer dizin { ver tamam(out); } ver hata("kisa zincir"); } c=n;
+            eğer n >= 268435448 {
+                eğer değil dizin { ver hata("kisa zincir"); }
+                out=dizi_olustur(dizi_boyut(parcalar)*512);
+                için parca: parcalar { için bayt: parca { dizi_ekle(out,bayt); } }
+                ver tamam(out);
+            }
+            c=n;
         } }
     } ver hata("zincir siniri");
 }
@@ -83,12 +96,13 @@ işlev fat_dizin_indisi(s: &değişken FatSektor, c: tam64) -> tam32 {
 genel işlev fat_sektor_dizin_coz(s: &değişken FatSektor, c: tam64, b: Dizi<dtam8>) -> sonuç<FatDizinKaydi,metin> {
     değişken i: tam32 = fat_dizin_indisi(s,c);
     eğer i >= 0 { ver tamam(dizi_al(s.dizinler,i)); }
+    eşleş dizin_coz(b) { hata(e)=>{ver hata(e);} tamam(g)=>{ver fat_dizin_ekle(s,c,b,g);} }
+}
+işlev fat_dizin_ekle(s: &değişken FatSektor,c: tam64,b: Dizi<dtam8>,g: Dizi<DizinGirdisi>) -> sonuç<FatDizinKaydi,metin> {
     s.cozum_sayisi=s.cozum_sayisi+1;
-    eşleş dizin_coz(b) { hata(e)=>{ver hata(e);} tamam(g)=>{
-        eşleş imaj_girdi_kayitlari(b,dizi_boyut(b)/32,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
-            değişken k: FatDizinKaydi=FatDizinKaydi { kume:c, girdiler:g, kayitlar:xs, ayrili:dizi_boyut(b) olarak tam64 };
-            dizi_ekle(s.dizinler,k); ver tamam(k);
-        } }
+    eşleş imaj_girdi_kayitlari(b,dizi_boyut(b)/32,g) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+        değişken k: FatDizinKaydi=FatDizinKaydi { kume:c, girdiler:g, kayitlar:xs, ayrili:dizi_boyut(b) olarak tam64 };
+        dizi_ekle(s.dizinler,k); ver tamam(k);
     } }
 }
 // Listeleme zinciri zaten okuduğunda ayrılmış dizin boyu yeniden I/O gerektirmez.
@@ -105,17 +119,38 @@ işlev liste(s: &değişken FatSektor, c: tam64) -> sonuç<Dizi<DizinGirdisi>,me
         eşleş fat_sektor_dizin_coz(s,c,b) { hata(e)=>{ver hata(e);} tamam(k)=>{ver tamam(k.girdiler);} }
     } }
 }
+işlev fat_bilesen(s: &değişken FatSektor,c: tam64,ad: metin,son: mantıksal) -> sonuç<DizinGirdisi,metin> {
+    eğer fat_dizin_indisi(s,c)<0 {
+        // Zincir ve sınırlar her durumda doğrulanır. Son bileşende tek
+        // kayıt yeterliyse yarım listeyi önbelleğe koyma.
+        eşleş veri(s,c,0,doğru) { hata(e)=>{ver hata(e);} tamam(b)=>{
+            değişken hedef: metin="";
+            eğer son ve dizi_boyut(b)>4096 { hedef=ad; }
+            eşleş dizin_hedefe_kadar(b,hedef) { hata(e)=>{ver hata(e);} tamam(g)=>{
+                değişken n: tam32=dizi_boyut(g);
+                eğer n>0 ve metin_uzunluk(hedef)>0 ve metin_esit(dizi_al(g,n-1).ad,hedef) {
+                    ver tamam(dizi_al(g,n-1));
+                }
+                eşleş fat_dizin_ekle(s,c,b,g) { hata(e)=>{ver hata(e);} tamam(k)=>{} }
+            } }
+        } }
+    }
+    değişken dizin: FatDizinKaydi=dizi_al(s.dizinler,fat_dizin_indisi(s,c));
+    değişken i: tam32=imaj_ad_sec(dizin.kayitlar,ad);
+    eğer i<0 { ver hata("bulunamadi"); }
+    ver tamam(dizi_al(dizin.girdiler,i));
+}
 işlev bul(s: &değişken FatSektor, yol: metin) -> sonuç<DizinGirdisi,metin> {
     değişken sonuc: DizinGirdisi = DizinGirdisi { ad: "/", ozellik: 16, ilk_kume: s.bpb.kok_kume, boyut: 0, dizin_mi: doğru, tarih: 0, saat: 0 };
     eşleş yol_bol(yol) { hata(e) => { ver hata(e); } tamam(xs) => {
+        değişken kalan: tam32=dizi_boyut(xs);
         için ad: xs {
             eğer değil sonuc.dizin_mi { ver hata("dizin degil"); }
-            eşleş liste(s,sonuc.ilk_kume) { hata(e) => { ver hata(e); } tamam(kayitlar) => {
-                değişken dizin: FatDizinKaydi=dizi_al(s.dizinler,fat_dizin_indisi(s,sonuc.ilk_kume));
-                değişken i: tam32=imaj_ad_sec(dizin.kayitlar,ad);
-                eğer i<0 { ver hata("bulunamadi"); }
-                sonuc=dizi_al(kayitlar,i);
-            } }
+            kalan=kalan-1;
+            eşleş fat_bilesen(s,sonuc.ilk_kume,ad,kalan==0) {
+                hata(e)=>{ ver hata(e); }
+                tamam(g)=>{ sonuc=g; }
+            }
         }
     } }
     ver tamam(sonuc);

@@ -77,6 +77,19 @@ genel işlev onbellek_onay(c: &değişken Onbellek, lba: tam64, surum: tam64) ->
     değişken i: tam32 = bul(c,lba); eğer i < 0 { ver hata("onbellek onay kaydi yok"); } değişken k: OnbellekKaydi = dizi_al(c.kayitlar,i);
     eğer k.surum != surum veya değil k.kirli { ver hata("onbellek eski onay"); } k.kirli=yanlış; dizi_yaz(c.kayitlar,i,k); ver tamam(doğru);
 }
+// Başarılı doğrudan yazının değdiği temiz sektörleri yerinde yenile.
+// LRU sırasını, sürümleri ve geri yazılacak kirli kayıtları koru.
+genel işlev onbellek_ham_yazildi(c: &değişken Onbellek,lba: tam64,b: Dizi<dtam8>) {
+    değişken n: tam32=dizi_boyut(b);
+    eğer lba<0 veya n%c.sektor!=0 { onbellek_gecersiz_kil(c); ver; }
+    için k: c.kayitlar {
+        eğer değil k.kirli ve k.lba>=lba ve k.lba-lba<((n/c.sektor) olarak tam64) {
+            değişken bas: tam32=((k.lba-lba) olarak tam32)*c.sektor;
+            değişken j: tam32=0;
+            iken j<c.sektor { dizi_yaz(k.veri,j,dizi_al(b,bas+j)); j=j+1; }
+        }
+    }
+}
 // Ham disk yazısından sonra temiz kayıtları geçersiz kıl, tamponları koru.
 genel işlev onbellek_gecersiz_kil(c: &değişken Onbellek) {
     değişken i: tam32 = 0;

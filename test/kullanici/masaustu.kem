@@ -142,6 +142,7 @@ yapı MasaArsivUye { ad: metin; dizin: mantıksal; zip: seçimlik<ZipGirdi>; tar
 yapı MasaArsiv { yol: metin; veri: Dizi<dtam8>; uyeler: Dizi<MasaArsivUye>; sec: tam32; ilk: tam32; ileti: metin; }
 yapı MasaTani { tur: tam32; kod: tam32; satir: tam32; sutun: tam32; }
 yapı MasaBelge {
+    onizleme: mantıksal;
     t: DuTampon; gecmis: DuGecmis; yol: metin; ileti: metin; sec: tam32; resim: seçimlik<Tarama>;
     girdi: tam32; numara: mantıksal; katla: mantıksal; kapat_onay: mantıksal; aranan: metin; yerine: metin;
     renk_bas: tam32; renk_sur: tam64; renk_dur: DuRenkDurumu;
@@ -267,6 +268,7 @@ yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: ta
 yapı MasaCpuOlcum {adet: tam64; sure: tam64; bos: tam64; grafik: tam64;}
 yapı MasaMenu { sira: Dizi<tam32>; adlar: Dizi<metin>; acik: mantıksal; secim: tam32; guc: mantıksal; }
 yapı MasaHasar {
+    hucreler: Dizi<KonsolHucre>;
     taban: tam64;
     kapasite: tam64;
     istek: tam64;
@@ -988,7 +990,7 @@ işlev masa_hasar_kur(m: &PencereMasa, istek: tam64, ayir_gen: tam32) -> MasaHas
     eğer m.denetimler {
         bellek=kag_ayir((ayir_gen olarak tam64)*(MASA_SUNUM_SATIR olarak tam64)*4);
     }
-    ver MasaHasar {taban:bellek,kapasite:(ayir_gen*MASA_SUNUM_SATIR) olarak tam64,istek:istek,kirli:[],adet:0,once:[],once_adet:0,
+    ver MasaHasar {hucreler:[],taban:bellek,kapasite:(ayir_gen*MASA_SUNUM_SATIR) olarak tam64,istek:istek,kirli:[],adet:0,once:[],once_adet:0,
         odak:-1,fare_x:0,fare_y:0};
 }
 işlev masa_dikdortgen(x: tam32, y: tam32, gen: tam32, yuk: tam32) -> PencereAlan {
@@ -1739,6 +1741,43 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
     masa_klip_ayarla(baglam,0,m.gen,-1);
     h.adet=0;
     ver doğru;
+}
+// Sayfa tuşunda pencere çerçevesi sabit. Önceki görünümü en büyük
+// ızgara kadar sakla, sonraki tuşlarda aynı alanı yeniden kullan.
+işlev belge_hucreleri_al(h: &değişken MasaHasar,k: &Konsol) {
+    değişken i: tam32=0;
+    iken i<k.satirlar*k.sutunlar {
+        değişken a: KonsolHucre=konsol_gecmis_hucre(k,0,i/k.sutunlar,i%k.sutunlar);
+        eğer i==dizi_boyut(h.hucreler) { dizi_ekle(h.hucreler,a); }
+        değilse { dizi_yaz(h.hucreler,i,a); }
+        i=i+1;
+    }
+}
+işlev belge_hucre_farki(h: &değişken MasaHasar,m: &PencereMasa,k: &Konsol,olcek: tam32) {
+    değişken y: tam32=0;
+    iken y<k.satirlar {
+        değişken sol: tam32=k.sutunlar;
+        değişken sag: tam32=0;
+        değişken x: tam32=0;
+        iken x<k.sutunlar {
+            değişken a: KonsolHucre=dizi_al(h.hucreler,y*k.sutunlar+x);
+            değişken b: KonsolHucre=konsol_gecmis_hucre(k,0,y,x);
+            eğer a.kod!=b.kod veya a.on!=b.on veya a.arka!=b.arka {
+                eğer x<sol { sol=x; }
+                sag=x+1;
+            }
+            x=x+1;
+        }
+        eğer sag>sol {
+            için p: m.pencereler {
+                eğer p.kimlik==m.odak {
+                    masa_hasar_ekle(h,m,masa_dikdortgen(p.x+8+sol*8*olcek,p.y+28+y*16*olcek,
+                        (sag-sol)*8*olcek,16*olcek));
+                }
+            }
+        }
+        y=y+1;
+    }
 }
 işlev masa_odak_ciz(h: &değişken MasaHasar, m: &PencereMasa, taban: tam64, baglam: tam64) -> mantıksal {
     eğer h.taban==0 { ver masa_ciz(m,taban,baglam); }
@@ -5536,7 +5575,7 @@ işlev arsiv_tus(t: &değişken MasaTerminal,kod: tam64,is: tam64) {
 }
 
 işlev belge_bos() -> MasaBelge {
-    ver MasaBelge {t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",sec:-1,resim:hiç,
+    ver MasaBelge {onizleme:yanlış,t:du_bos(),gecmis:du_gecmis(),yol:"",ileti:"",sec:-1,resim:hiç,
         girdi:0,numara:yanlış,katla:doğru,kapat_onay:yanlış,aranan:"",yerine:"",
         renk_bas:0,renk_sur:0,renk_dur:du_renk_durumu(),tanilar:[],tani_adet:0,cikti:[]};
 }
@@ -5552,7 +5591,11 @@ işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,meti
     eğer boy<0 { sis_kapat(fd); ver boy; }
     eğer boy>sinir { sis_kapat(fd); ver -27; }
     eğer sis_konumla(fd,0,0)!=0 { sis_kapat(fd); ver -5; }
-    eğer boy>65536 {
+    // Akış kurmak FAT zincirinin tamamını okur. İlk sunuma yalnız bir
+    // okuma sığdır. İkinci turda dosyayı baştan tutarlı olarak yükle.
+    b.onizleme=b.onizleme ve boy>65536;
+    eğer b.onizleme { boy=16384; }
+    değilse eğer boy>65536 {
         değişken r: tam64=sis_dosya_akis(fd,1,boy);
         eğer r!=0 { sis_kapat(fd); ver r; }
     }
@@ -5576,6 +5619,14 @@ işlev belge_oku(b: &değişken MasaBelge,yol: metin,is: tam64,sinir: tam64,meti
         }
         b.t.boy=b.t.boy+(n olarak tam32);
         kalan=kalan-n;
+    }
+    eğer b.onizleme {
+        // Tam satır kalmadığında da kesik UTF-8 sonunu göstermemek için
+        // son kod noktasının başlangıcında dur.
+        değişken son: tam32=b.t.boy-1;
+        iken son>0 ve (du_bayt(&değişken b.t,son)&192)==128 { son=son-1; }
+        b.t.boy=son;
+        b.ileti="Yükleniyor...";
     }
     eğer indeks { du_indeks_kur(&değişken b.t,baslar); }
     ver sis_kapat(fd);
@@ -6077,9 +6128,10 @@ işlev belge_ac_icerik(t: &değişken MasaTerminal,yol: metin,is: tam64) {
             b.resim=masa_resim_oku(sis_ac(yol,0),is);
             eşleş b.resim { hiç=>{b.ileti="Resim açılamadı";} değer(v)=>{} }
         } değilse {
+            b.onizleme=t.tur==MENU_DUZENLE ve değil t.belge.onizleme;
             değişken r: tam64=belge_yukle(&değişken b,yol,is,t.tur==MENU_DUZENLE);
             eğer r<0 {
-                b.t=du_bos(); b.yol=""; b.ileti="Belge açılamadı";
+                b.onizleme=yanlış; b.t=du_bos(); b.yol=""; b.ileti="Belge açılamadı";
                 eğer t.tur==MENU_GUNCEL_GECMIS ve r== -2 { b.ileti="Henüz güncelleme kaydı yok"; }
                 eğer r== -27 { b.ileti="Belge çok büyük"; }
             } değilse eğer t.tur==MENU_GORUNTULEYICI ve (belge_uzanti(yol,"html") veya belge_uzanti(yol,"htm")) {
@@ -7691,6 +7743,14 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
             değişken t: MasaTerminal=dizi_al(oturumlar,i);
             için p: m.pencereler {
                 eğer p.kimlik==i+1 ve p.acik {
+                    // İlk kare sunuldu. Bir sonraki girdiyi almadan önce
+                    // tüm metni denetle ve dizinle. Önizleme düzenlenemez.
+                    eğer t.tur==MENU_DUZENLE ve t.belge.onizleme {
+                        belge_ac(&değişken t,t.belge.yol,is);
+                        dizi_yaz(oturumlar,i,t);
+                        eğer h.taban!=0 { masa_hasar_pencere(&değişken h,&m,p); }
+                        yenile=doğru;
+                    }
                     değişken sutun: tam32=(p.gen-16)/(8*t.olcek);
                     değişken azami_gen: tam32=TERM_SUTUN;
                     değişken azami_yuk: tam32=TERM_SATIR;
@@ -8804,6 +8864,9 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                         değil masa_cubuk(&değişken m,olay+64,is,saat,durum,olcum,oturumlar,erisim.ses) { ver 3; }
                 } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
             } değilse eğer t.tur==MENU_DUZENLE veya t.tur==MENU_GORUNTULEYICI veya t.tur==MENU_SISTEM veya t.tur==MENU_YARDIM veya t.tur==MENU_GUNLUK veya t.tur==MENU_GUNCEL_GECMIS veya t.tur==MENU_ARSIV veya t.tur==MENU_LLVM {
+                değişken sayfa: mantıksal=t.tur==MENU_DUZENLE ve (kod==329 veya kod==337) ve mod==0 ve
+                    t.belge.girdi==0 ve t.geri==0 ve t.konsol.y==0 ve h.taban!=0;
+                eğer sayfa { belge_hucreleri_al(&değişken h,&t.konsol); }
                 eğer t.tur==MENU_DUZENLE ve t.belge.girdi==0 ve mod==2 ve kod==46 {
                     pano=belge_kopyala(&değişken t.belge,pano,pano_taban);
                     kopyalandi=t.belge.sec>=0 ve t.belge.sec!=t.belge.t.yer;
@@ -8816,7 +8879,10 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
                     masa_hasar_ekle(&değişken h,&m,masa_dikdortgen(0,0,m.gen,m.yuk));
                     eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
                 }
-                eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
+                eğer sayfa {
+                    belge_hucre_farki(&değişken h,&m,&t.konsol,t.olcek);
+                    eğer değil masa_arka_ciz(&değişken h,&m,baglam) { ver 3; }
+                } değilse eğer değil masa_odak_ciz(&değişken h,&m,olay+64,baglam) { ver 3; }
             } değilse eğer t.tur==MENU_DOSYALAR ve mod==2 ve kod==33 ve değil t.dosya.cop {
                 masa_hasar_izle(&değişken h,&m);
                 eğer masa_uygulama_ac(&değişken m,oturumlar,MENU_ARAMA,t.cwd,t.dosya.yol,is,erisim) {

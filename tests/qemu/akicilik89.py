@@ -14,6 +14,7 @@ from dalga43_masaustu import ACILIS, baslat, kapat
 from dalga43_profil import kare_profili, olcum_kaynagi
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from dalga48_duzenle import kare_oku, profil_kaynagi, satir, satira_git
+from duzenle_kahin import yaz
 from surec_elf import derle
 from surec_imaj import kurulu_imaj
 
@@ -52,7 +53,8 @@ def kos(w, n):
         dugme_bekle(c, False)
         git(c, 1180, 640)
         rapor('sürükle', sure)
-        tus = kare_oku(c, elf, sure=60)
+        asamalar = []
+        tus = kare_oku(c, elf, sure=60, asamalar=asamalar)
         c.vurus('f1', 'alt')
         c.vurus('ret')
         uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
@@ -79,21 +81,38 @@ def kos(w, n):
                 sec('buyuk.txt')
             sure.append(tus('ret'))
             print('Açılış', i, sure[-1], flush=True)
+            # İlk sunumun boş çerçeve veya daha önceki belge olmadığını kanıtla.
+            if i == 0:
+                uygulama_hucre(c, 104, 108, 'Yükleniyor...', satirlar=8, arka=0x223249)
             uygulama_hucre(c, 112, 108, 'atir 00001', satirlar=8)
             if i+1 < n:
                 c.vurus('f4', 'alt')
                 uygulama_hucre(c, 88, 76, 'Dosyalar', arka=0x326fb2)
         rapor('belge', sure)
+        acilis = sorted(sure)[ceil(.95*n)-1]/saat
         sure = []
         for i in range(n):
             sure.append(tus('pgdn' if i % 2 == 0 else 'pgup'))
             uygulama_hucre(c, 112, 108, 'atir 00009' if i % 2 == 0 else 'atir 00001', satirlar=8)
         rapor('kaydır', sure)
+        cizim, sunum = zip(*asamalar[-n:])
+        rapor('kaydır-çizim', cizim)
+        rapor('kaydır-sunum', sunum)
+        rapor('kaydır-diğer', [a-b-d for a, b, d in zip(sure, cizim, sunum, strict=True)])
+        c.vurus('f', 'ctrl')
+        yaz(c, '65536')
+        c.vurus('ret')
+        uygulama_hucre(c, 152, 108, '65536', satirlar=8, arka=0x326fb2, sure=60)
+        uygulama_hucre(c, 104, 108, 'Bulundu', satirlar=8, arka=0x223249)
+        satira_git(c, 1)
+        uygulama_hucre(c, 112, 108, 'atir 00001', satirlar=8)
         satira_git(c, 65536)
         uygulama_hucre(c, 112, 108, 'atir 65536', satirlar=8)
         c.vurus('esc', 'ctrl', 'shift')
         kapat(c, konum, esc=False)
         c.shutdown()
+        if n >= 20:
+            assert acilis < 200, f'İlk ekran p95 {acilis:.3f} ms'
 
 
 if __name__ == '__main__':
@@ -104,7 +123,9 @@ if __name__ == '__main__':
         derle(sys.argv[1], profil_kaynagi(kaynak, w, tum_tuslar=True), w/'masaustu.elf')
         n = int(sys.argv[2])
         assert n >= 2 and n % 2 == 0
-        kos(w, n)
+        from acilis_suresi import olcum_yerlesimi
+        with olcum_yerlesimi():
+            kos(w, n)
         if os.name == 'posix' and Path('/proc/self/stat').exists():
             from dalga51_bos import dene
             # Kesme dökümünü (`log int`) yalnız TCG yazar; KVM'de sayım boş kalır.

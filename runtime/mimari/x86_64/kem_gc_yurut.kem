@@ -50,6 +50,11 @@ işlev bm_bellek_oku(a: tam64, n: tam32) -> Dizi<dtam8> {
 }
 
 işlev bm_gc_bekle(us: tam32) -> mantıksal {
+    ver bm_gc_olay_bekle(us,0,0);
+}
+// Olay adresi sıfırsa donanımın asgari bekleme süresini koru.
+// Diğer durumda süre yalnız bir sonraki halka yoklamasının üst sınırı.
+işlev bm_gc_olay_bekle(us: tam32,olay: tam64,dongu: tam64) -> mantıksal {
     eğer us == 0 { ver doğru; }
     eğer us < 0 veya us > 1000000 { bm_yaz("KABUK HATA GC bekleme araligi"); ver yanlış; }
     güvensiz {
@@ -65,6 +70,7 @@ işlev bm_gc_bekle(us: tam32) -> mantıksal {
         iken durgun<1000000 {
             değişken simdi: tam64=bm_tsc_oku();
             eğer simdi-bas>=hedef { ver doğru; }
+            eğer olay!=0 ve (kem_mmio_oku32(olay)&1)==dongu { ver doğru; }
             eğer simdi==son { durgun=durgun+1; } değilse { durgun=0; son=simdi; }
             dma_soluklan();
         }

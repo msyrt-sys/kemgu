@@ -36,13 +36,17 @@ def ornek(w, usb, nvme, sata, tani):
         satirlar = re.search(rb'KEMGU-OS kabuk v0\nDISK USB\n'
                              rb'((?:ACILIS_TSC d46_\w+ \d+\n){2}(?:D88_\w+ \d+ \d+ \d+\n){3})KABUK_HAZIR\n$', ham)
         assert satirlar, ham[-1500:]
-        asamalar = re.search(rb'D88_PLAN (\d+) (\d+) (\d+)\nD88_YAZ (\d+) (\d+) (\d+)\nD88_FLUSH (\d+) 0 0\n', ham)
+        asamalar = re.search(rb'D88_PLAN (\d+) (\d+) (\d+)\nD88_YAZ (\d+) (\d+) (\d+)\nD88_FLUSH (\d+) (\d+) (\d+)\n', ham)
         assert asamalar
         olcum = list(map(int, asamalar.groups()))
         if tani:
-            assert all(n > 0 for n in olcum), olcum
+            assert all(n > 0 for n in olcum[:7]), olcum
         else:
             assert not any(olcum), olcum
+        assert olcum[7] <= olcum[3] and olcum[8] <= olcum[4], olcum
+        print('D93', f'yaz_bekle={olcum[7]/carpan:.3f}ms flush_bekle={olcum[8]/carpan:.3f}ms',
+              f'net_yaz={(olcum[3]-olcum[7])/carpan:.3f}ms net_flush={(olcum[4]-olcum[8])/carpan:.3f}ms',
+              flush=True)
         print('D88', ' '.join(f'{ad}={n/carpan:.3f}ms' for ad,n in zip(
             ('açma','biriktirme','FAT','yazma','FLUSH'), olcum[:5], strict=True)),
             f'yazma_adedi={olcum[5]} FLUSH_adedi={olcum[6]}', flush=True)
@@ -68,7 +72,7 @@ def acilis_etkisi(kapali, acik):
     return firmware, median(ham), median(tani), median(gunluk)
 
 
-def kos(w, cift):
+def kos(w, cift, masa=False):
     usb, nvme, sata = imajlar(w, {})
     efi = w / 'esp/EFI/BOOT/BOOTX64.EFI'
     elf = w / 'k.elf'
@@ -77,13 +81,19 @@ def kos(w, cift):
         esp[tani] = w / f'esp-{int(tani)}.img'
         # Üretici, iki imajdan da aynı EFI ve ELF baytlarını geri okur.
         hazirla_uefi(esp[tani], efi, elf, tani=tani)
+    if masa:
+        from acilis93 import soguk
+        soguk(w)
     degerler = {False: [], True: []}
     for i in range(cift):
         for tani in (bool(i%2), not bool(i%2)):
             bolum, _ = gpt(w/'olcum.img', [(esp[tani], 2048, ESP), (usb[1].disk, usb[1].start, DATA)])
             deger = ornek(w, bolum, nvme, sata, tani)
             fat = Fat(bolum.read())
-            assert ('GUNLUK.TXT' in fat.get('/EFI/KEMGU'))==tani
+            for ad in ('GUNLUK.TXT', 'DONANIM.TXT'):
+                assert (ad in fat.get('/EFI/KEMGU')) == tani
+                if tani:
+                    assert fat.get('/EFI/KEMGU/'+ad)
             degerler[tani].append(deger)
             print(f'DALGA46 {i+1} tani={int(tani)} QEMU={deger[0]:.3f} ms '
                   f'devir={deger[1]:.3f} ms ESP günlük={deger[2]:.3f} ms', flush=True)
@@ -104,7 +114,11 @@ if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('dizin', type=Path)
     p.add_argument('--cift', type=int, default=7)
+    p.add_argument('--masa', action='store_true')
     a = p.parse_args()
     if a.cift < 3:
         p.error('en az üç ölçüm çifti gerekli')
-    kos(a.dizin.resolve(), a.cift)
+    # OVMF ve çekirdek bir çift içinde farklı CPU sınıflarına taşınmasın.
+    from acilis_suresi import olcum_yerlesimi
+    with olcum_yerlesimi():
+        kos(a.dizin.resolve(), a.cift, a.masa)
