@@ -138,3 +138,63 @@ Dil görevlerinde kesme aynı yığını kullanır. Desen taraması ilk çerçev
 ve kesmeyi kapsar. Alt sözcük nöbetçisi kontrol noktalarında bozulmayı
 saptar. Üzerinden atlanan yazıları ya da donanımın çerçeve kuramamasını
 önleyemez. AP, istisna IST ve EL0 yığınlarının tümüne boyama uygulanmadı.
+
+## C · Kanallar ve görevler
+
+### C101-001 · Yerleşik kanal çok uçlu kullanımda duruyor (açık)
+
+DT-ES-001 gönderirken yer, alırken öğe beklemeyi tanımlar. DT-ES-004 uç
+yönünü denetler. İkinci üretici veya tüketici yasaklanmıyor. Çekirdek
+uygulaması `runtime/kem_heap.kem` içindeki kdl_kanal_gonder/al ise sınama,
+hücre erişimi ve indis yayınını ayrı ayrı yapıyor. Araya giren ikinci
+görev aynı indisi görebilir. Doğrudan dil yerleşikleriyle 1/1 temiz,
+1/2, 2/1 ve 2/2 her iki mimaride 12.000 kesme boyunca tamamlanmadı.
+Bu sınırdaki duruş tek başına kesin kayıp sayısı vermez.
+
+Tekrar için `python3 -B tests/qemu/dalga101.py arm --yerlesik 2 1`.
+İkinci göndereni gösteren küçük program aşağıda. Ölçülen koşum,
+[aynı çağrıları kullanan konuk](../../tests/qemu/dalga101_yerlesik.kem)
+ile sık kesme, ayrı kayıt alanları ve gözlem sınırını da kurar.
+
+```kemgu
+işlev yol(k: kanal<tam64>, v: tam64) -> tam64 {
+    değişken i: tam64=0;
+    iken i<50000 { kanal_gönder(k,v+i); i=i+1; }
+    ver i;
+}
+işlev main() -> tam32 {
+    değişken k: kanal<tam64> = kanal_oluştur(257);
+    eşleş görev_başlat(|| yol(k,0)) {
+        tamam(a) => { eşleş görev_başlat(|| yol(k,50000)) {
+            tamam(b) => { değişken i: tam64=0; iken i<100000 { kanal_al(k); i=i+1; } görev_birleştir(b); }
+            hata(e) => { }
+        } görev_birleştir(a); }
+        hata(e) => { ver 1; }
+    } ver 0;
+}
+```
+
+Görev kapsamı heap kaynağını ve derleyiciyi hariç tutuyor. Çekirdekteki
+`kg_kanal_*` işlevleri aynı halka işlemlerini kesme maskesi altında
+çağırır. Tek BSP'de zamanlanan görevlerle sınırlıdır. Dil yerleşiklerine
+otomatik bağlanmaz. Doluluk ve boşlukta yeniden deneme dışarıda yapılır.
+Kapanış sonrası yeni gönderim reddedilir, kalan öğeler alınabilir. Dil
+belgesinde ayrı bir kapatma işlemi yok. Her üreticinin iletileri her
+tüketicide artan sırada olmalı. İki tüketicide birleşik gözlem sırası
+ölçülmüyor. Her kimlik iki kayıt alanının toplamında tam bir kez aranır.
+
+### Görev yuvası ve SMP
+
+Önce 15 görev tutuldu. On altıncı başlatma reddedildi. Biri birleştirilince
+yeni görev kurulamadı (`YENIDEN HATA`). Şimdi yalnız birleştirme PSP'yi
+sıfırlar, bitmiş ama birleştirilmemiş görev yuvasını korur. Son birleştirme
+sonrası tablo ana göreve döner. -7 olağan hata dönüşü olarak doğrulanır.
+Panikten kurtarma ve birleştirmeden görev terk etme sınanmadı. Bölge ve
+yığın için toplu ölçüm canlı ayırıcı bloklarıdır. Tek tek bölge nesneleri
+sayılmadı.
+
+ARM64'te bilet kilidi altında tek izinli semafor ve her işçinin yayımladığı
+nesli bekleyen bariyer sınandı. Bilet sayıları QMP ile işçi kayıtlarının
+toplamına, topoloji DTB ile QMP'ye karşı denetlenir. On saniye ilerleme
+yoksa işçi numarası, beklediği kaynak ve tur raporlanır. Bu semafor ve
+bariyer test konuğuna aittir. x86 SMP için aynı deney henüz yapılmadı.

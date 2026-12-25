@@ -110,3 +110,7 @@ sabit KG_USER_BOY: tam64  = 2097152;       // 0x00200000: pencere boyu (2 MiB, y
 çıplak işlev kg_kul_min() -> tam64 { ver KG_USER_MIN; }
 çıplak işlev kg_kul_max() -> tam64 { ver KG_USER_MAX; }
 çıplak işlev kg_kul_boy() -> tam64 { ver KG_USER_BOY; }
+
+// İç içe kritik bölümde çağıranın kesme durumunu koru.
+çıplak işlev kg_kesme_sakla() -> tam64 { ver kak_irq_kapat(); }
+çıplak işlev kg_kesme_geri(f: tam64) { kak_irq_geri(f); }

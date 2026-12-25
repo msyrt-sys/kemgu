@@ -202,3 +202,14 @@ movq %rax, $0"#
 // Trampolinin ilk argümanı (rdi) 160 B çerçevede @72 (koçan itme sırası rax..r15:
 // r15@0 r14@8 r13@16 r12@24 r11@32 r10@40 r9@48 r8@56 rbp@64 rdi@72).
 çıplak işlev kg_cerceve_arg0() -> tam64 { ver 72; }
+
+// İç içe kritik bölümde çağıranın kesme durumunu koru.
+// Küçük PVH çekirdekleri SMP kilit modülünü bağlamaz.
+çıplak işlev kg_kesme_sakla() -> tam64 {
+    değişken f: tam64 = 0;
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"pushfq
+popq $0
+cli"# çıktı("=r",&f) bozulan("~{memory}") } }
+    ver f;
+}
+çıplak işlev kg_kesme_geri(f: tam64) { eğer (f & 512) != 0 { kg_irq_ac2(); } }

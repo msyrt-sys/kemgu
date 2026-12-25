@@ -1,0 +1,20 @@
+// Aynı denetimin doğrudan dil yerleşiklerini kullanan sürümü.
+işlev d101_gonder(k: kanal<tam64>, kim: tam64, n: tam64) -> tam64 {
+    değişken i: tam64=0;
+    iken i<n {
+        kanal_gönder(k, kim*n+i);
+        i=i+1;
+    }
+    ver i;
+}
+
+işlev d101_al(k: kanal<tam64>, a: tam64, n: tam64) -> tam64 {
+    değişken i: tam64=0;
+    iken i<n {
+        değişken v: tam64=kanal_al(k);
+        güvensiz { kg_yaz64(a+i*8,v); }
+        i=i+1;
+    }
+    ver i;
+}
+

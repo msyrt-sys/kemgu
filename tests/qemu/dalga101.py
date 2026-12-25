@@ -43,7 +43,96 @@ def yigin(ad, sabotaj=False):
         assert 'çekirdek durdu' in tani and 'PANIK: gorev yigini tasti' in metin
 
 
+def kanal(ad, u, t, *, yerlesik=False, sabotaj=False):
+    def ayarla(s):
+        if yerlesik:
+            bas = s.index('işlev d101_gonder(')
+            son = s.index('işlev d101_aktar(')
+            s = s[:bas]+Path(__file__).with_name('dalga101_yerlesik.kem').read_text(encoding='utf-8')+s[son:]
+            s = tek(s, """değişken k: tam64=0;
+    güvensiz { k=kg_kanal_ac(257); eğer k==0 { ver 0; } }""",
+                    'değişken k: kanal<tam64> = kanal_oluştur(257);')
+            s = tek(s, 'güvensiz { kg_kanal_kapat(k); free(k olarak *tam8); }', '')
+        if sabotaj == 'maske':
+            for imza in ('kg_kanal_yaz(', 'kg_kanal_oku('):
+                i = s.index('çıplak işlev '+imza)
+                j = s.index('\n}', i)
+                parca = tek(s[i:j], 'kg_kesme_sakla()', '0')
+                s = s[:i] + tek(parca, 'kg_kesme_geri(f);', '') + s[j:]
+        elif sabotaj:
+            # Kapasite bir testindeki işaret değişmez. Yalnız çok uçlu akış bozulur.
+            s = tek(s, 'kdl_kanal_gonder((k + 8) olarak *tam8, v);',
+                    '''eğer kg_oku64(k + 24) > 2 { v = v - v % 2; }
+        kdl_kanal_gonder((k + 8) olarak *tam8, v);''')
+        return f'sabit D101_U: tam64={u};\nsabit D101_T: tam64={t};\n'+s
+    metin, tani = deney(ad, 'kanal', ayarla, tik=12000)
+    if sabotaj == 'maske':
+        assert metin.startswith(f'URETEN {u} ALAN {t}\n')
+        assert tani.startswith('12000 kesmede bitmedi') or re.search(r'kayip=[1-9]', metin)
+        return
+    if sabotaj:
+        assert not tani and 'kayip=50000 cift=50000' in metin
+        return
+    if tani or metin != f'URETEN {u} ALAN {t}\nISLEM 200000 kayip=0 cift=0 sira=0\nGB SON\n':
+        raise AssertionError(f'{ad} kanal {u}/{t}')
+
+
+def kapasite():
+    """15 gerçek görev kimliğini elde tut. Biten görev de birleşene dek yer tutar."""
+    n = 15
+
+    def ac(i):
+        if i == n+1:
+            return '''
+            eğer d101_tur()!=1 { gb_yaz("DOLU HATA"); }
+            eğer görev_birleştir(g15)!=-7 { gb_yaz("SONUC HATA"); }
+            eğer d101_tur()!=-7 { gb_yaz("YENIDEN HATA"); }
+            '''
+        birlestir = f'eğer görev_birleştir(g{i})!=-7 {{ gb_yaz("SONUC HATA"); }}' if i < n else ''
+        return f'''
+        eşleş görev_başlat(|| d101_bos()) {{
+            tamam(g{i}) => {{
+                {ac(i+1)}
+                {birlestir}
+            }}
+            hata(e{i}) => {{ gb_yaz("ERKEN HATA"); }}
+        }}
+        '''
+    return ac(1)
+
+
+def omur(ad, n=100000, sabotaj=False):
+    def ayarla(s):
+        s = tek(s, '    değişken once: tam64=0;\n    değişken sonra: tam64=0;',
+                kapasite()+'\n    değişken once: tam64=0;\n    değişken sonra: tam64=0;')
+        if sabotaj:
+            s = tek(s, 'iken id < kem_psayi ve kg_psp_oku(id) != 0', 'iken id < kem_psayi')
+        return f'sabit D101_TUR: tam64={n};\n'+s
+    metin, tani = deney(ad, 'omur', ayarla, tik=3*n+500)
+    if sabotaj:
+        assert metin.startswith('YENIDEN HATAOMUR ') and not tani
+        return
+    m = re.fullmatch(r'OMUR (\d+) once=(\d+) sonra=(\d+) canli=0 yuva=1 tik=(\d+)\nGB SON\n',metin)
+    assert not tani and m and int(m[1]) == n and m[2] == m[3] and int(m[4]) >= n
+
+
+def kisa(ad):
+    fp(ad)
+    yigin(ad)
+    kanal(ad, 1, 1, yerlesik=True)
+    for u in (1, 2):
+        for t in (1, 2):
+            kanal(ad, u, t)
+    omur(ad)
+
+
 if __name__ == '__main__':
-    for mimari in ('arm', 'x86'):
-        fp(mimari)
-        yigin(mimari)
+    import argparse
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('mimari', choices=['arm','x86'])
+    p.add_argument('--yerlesik', nargs=2, type=int, choices=(1,2))
+    a = p.parse_args()
+    if a.yerlesik:
+        kanal(a.mimari, *a.yerlesik, yerlesik=True)
+    else:
+        kisa(a.mimari)

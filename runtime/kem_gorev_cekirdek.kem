@@ -172,6 +172,48 @@ sabit KG_GOREV_AZAMI: tam64 = 16;
 sabit KG_DIL_YIGIN: tam64 = 65536;          // görev başına yığın (malloc)
 küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi sayısı
 
+// Tek BSP'de zamanlanan dil görevleri için çok uçlu çekirdek kanalı.
+// Birikmiş öğeler kapanıştan sonra da alınır. Görevler birleştirilince
+// sahibi free ile tek bloğu geri verir. AP'lerle paylaşılmaz.
+// İlk sözcük kapalı bayrağı, devamı kdl_kanal halkasıdır.
+çıplak işlev kg_kanal_ac(kapasite: tam32) -> tam64 {
+    eğer kapasite < 1 { ver 0; }
+    değişken n: tam64 = (kapasite olarak tam64) + 1;
+    değişken k: tam64 = malloc(32 + n * 8) olarak tam64;
+    eğer k != 0 {
+        kg_yaz64(k, 0); kg_yaz64(k + 8, 0); kg_yaz64(k + 16, 0); kg_yaz64(k + 24, n);
+    }
+    ver k;
+}
+çıplak işlev kg_kanal_kapat(k: tam64) {
+    kg_yaz64(k, 1);
+}
+
+// Kesme maskesi yalnız sınama ve halka işlemi boyunca tutulur. Dolu/boş
+// durumunda zamanlayıcı karşı uca geçebilmeli. Kesmesi kapalı çağıran
+// beklemez. 1 başarı, 0 yeniden dene, -1 kapalı.
+çıplak işlev kg_kanal_yaz(k: tam64, v: tam64) -> tam64 {
+    değişken f: tam64 = kg_kesme_sakla();
+    değişken durum: tam64 = 0;
+    eğer kg_oku64(k) != 0 { durum = -1; }
+    değilse eğer kem_kanal_ileri(kg_oku64(k + 16), kg_oku64(k + 24)) != kg_oku64(k + 8) {
+        kdl_kanal_gonder((k + 8) olarak *tam8, v);
+        durum = 1;
+    }
+    kg_kesme_geri(f);
+    ver durum;
+}
+çıplak işlev kg_kanal_oku(k: tam64, hedef: tam64) -> tam64 {
+    değişken f: tam64 = kg_kesme_sakla();
+    değişken durum: tam64 = 0;
+    eğer kg_oku64(k + 16) != kg_oku64(k + 8) {
+        kg_yaz64(hedef, kdl_kanal_al((k + 8) olarak *tam8));
+        durum = 1;
+    } değilse eğer kg_oku64(k) != 0 { durum = -1; }
+    kg_kesme_geri(f);
+    ver durum;
+}
+
 // Görev gövdesi. eret ile girilir (x30=0) → ASLA dönmez.
 çıplak işlev kem_dil_trampolin(g: *tam8) {
     değişken kayit: tam64 = g olarak tam64;
@@ -196,7 +238,7 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
 }
 
 çıplak işlev kdl_gorev_basla_kapanis(fn_bare: *tam8, fn_kapanis: *tam8, env: *tam8, rho_serbest: tam32) -> *tam8 {
-    değişken rec: *tam8 = malloc(56);
+    değişken rec: *tam8 = malloc(64);
     değişken kayit: tam64 = rec olarak tam64;
     eğer kayit == 0 { ver rec; }                          // OOM → null → sonuç::hata
     değişken rho: *tam8 = kdl_bolge_olustur();
@@ -213,21 +255,33 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
     kg_yaz64(kayit + 48, yb);
     // İlk canlı dil görevi: zamanlayıcıyı temiz kur (önceki fazların sonsuz test
     // görevleri düşer; main = görev 0). Canlı görev varken ASLA sıfırlanmaz.
+    değişken f: tam64 = kg_kesme_sakla();
     eğer kem_dil_canli == 0 { kem_preempt_baslat(); }
-    kg_irq_kapat();                                        // frame kurulurken seçilmesin
-    değişken id: tam64 = kem_gorev_olustur(kg_dil_trampolin_adr(), yb + KG_DIL_YIGIN);
-    eğer id < 0 {
-        kg_irq_ac2();
-        free(yigin); kdl_bolge_serbest(rho); free(rec);
-        ver 0 olarak *tam8;                                // tablo dolu → sonuç::hata
+    // Yalnız birleştirme PSP'yi sıfırlar. Bitmiş ancak henüz birleştirilmemiş
+    // görev kendi yuvasını ve sonuç bölgesini korur.
+    değişken id: tam64 = 1;
+    iken id < kem_psayi ve kg_psp_oku(id) != 0 { id = id + 1; }
+    eğer id == kem_psayi {
+        id = kem_gorev_olustur(kg_dil_trampolin_adr(), yb + KG_DIL_YIGIN);
+    } değilse {
+        kg_psp_yaz(id, kg_cerceve_kur(yb + KG_DIL_YIGIN, kg_dil_trampolin_adr()));
+        değişken a: tam64 = kg_baglam_adr(id);
+        kg_yaz64(a + 8, 0); kg_yaz64(a + 16, 0); kg_yaz64(a + 24, 0);
+        kg_yaz64(KG_OLU + id * 8, 0);
     }
+    eğer id < 0 {
+        kg_kesme_geri(f);
+        free(yigin); kdl_bolge_serbest(rho); free(rec);
+        ver 0 olarak *tam8;
+    }
+    kg_yaz64(kayit + 56, id);
     kg_yaz64(yb, yb);
     kg_yaz64(kg_yigin_yuvasi(id), yb);
     kg_yaz64(kg_psp_oku(id) + kg_cerceve_arg0(), kayit);   // ilk argüman yuvası = kayıt (D-694)
     kem_bolge_sahiplen(rho olarak tam64, id);              // ρ'dan artık yalnız görev ayırır
     kem_dil_canli = kem_dil_canli + 1;
     kem_preempt_ac();
-    kg_irq_ac2();
+    kg_kesme_geri(f);
     ver rec;
 }
 
@@ -238,10 +292,18 @@ küresel değişken kem_dil_canli: tam64 = 0;  // birleştirilmemiş dil görevi
     değişken r: tam64 = kg_oku64(kayit + 32);
     eğer kg_oku64(kayit + 24) != 0 { kdl_bolge_serbest(kg_oku64(kayit + 16) olarak *tam8); }
     değilse { kem_bolge_sahiplen(kg_oku64(kayit + 16), kem_gorev_no); }   // görev bitti: ρ birleştirene geçer
-    free(kg_oku64(kayit + 48) olarak *tam8);              // ölü görevin yığını (bkz. trampolin)
-    free(g);
+    değişken id: tam64 = kg_oku64(kayit + 56);
+    değişken f: tam64 = kg_kesme_sakla();
+    kg_yaz64(kg_yigin_yuvasi(id), 0);
+    kg_psp_yaz(id, 0);
     kem_dil_canli = kem_dil_canli - 1;
-    eğer kem_dil_canli == 0 { kg_yaz64(KG_AKTIF, 0); }     // main tek başına: eski durum
+    eğer kem_dil_canli == 0 {
+        kg_yaz64(KG_AKTIF, 0);
+        kem_psayi = 1;
+    }
+    kg_kesme_geri(f);
+    free(kg_oku64(kayit + 48) olarak *tam8);
+    free(g);
     ver r;
 }
 

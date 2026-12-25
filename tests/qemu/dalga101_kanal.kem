@@ -1,0 +1,113 @@
+// Her üreticinin ayrı sıra aralığı, her tüketicinin ayrı kayıt alanı var.
+// Denetim ancak görevler birleştirilince yapılır. Kayıt için ikinci bir
+// paylaşılan kuyruk kullanmak sınamadaki yarışı gizleyebilir.
+sabit D101_N: tam64=100000;
+
+işlev d101_gonder(k: tam64, kim: tam64, n: tam64) -> tam64 {
+    değişken i: tam64=0;
+    iken i<n {
+        güvensiz {
+            değişken d: tam64=kg_kanal_yaz(k,kim*n+i);
+            iken d==0 { d=kg_kanal_yaz(k,kim*n+i); }
+            eğer d!=1 { ver 0; }
+        }
+        i=i+1;
+    }
+    ver i;
+}
+
+işlev d101_al(k: tam64, a: tam64, n: tam64) -> tam64 {
+    değişken i: tam64=0;
+    iken i<n {
+        güvensiz {
+            değişken d: tam64=kg_kanal_oku(k,a+i*8);
+            iken d==0 { d=kg_kanal_oku(k,a+i*8); }
+            eğer d!=1 { ver 0; }
+        }
+        i=i+1;
+    }
+    ver i;
+}
+
+işlev d101_aktar(a: tam64, u: tam64, t: tam64) -> tam64 {
+    değişken k: tam64=0;
+    güvensiz { k=kg_kanal_ac(257); eğer k==0 { ver 0; } }
+    değişken n: tam64=D101_N/u;
+    değişken m: tam64=D101_N/t;
+    // İlk tüketici boş halkayı bekler. Üreticiler tek dilimde kapasiteyi aşar.
+    eşleş görev_başlat(|| d101_al(k,a,m)) {
+        tamam(g1) => {
+            eşleş görev_başlat(|| d101_gonder(k,0,n)) {
+                tamam(g2) => {
+                    eşleş görev_başlat(|| d101_gonder(k,1,D101_N-n)) {
+                        tamam(g3) => {
+                            değişken say: tam64=d101_al(k,a+8*m,D101_N-m);
+                            say=say+görev_birleştir(g1);
+                            say=say+görev_birleştir(g2);
+                            say=say+görev_birleştir(g3);
+                            güvensiz { kg_kanal_kapat(k); free(k olarak *tam8); }
+                            ver say;
+                        }
+                        hata(e) => { ver görev_birleştir(g1)+görev_birleştir(g2); }
+                    }
+                }
+                hata(e) => { ver görev_birleştir(g1); }
+            }
+        }
+        hata(e) => { ver 0; }
+    }
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    değişken a: tam64=0;
+    değişken b: tam64=0;
+    güvensiz {
+        kdl_kesme_kur(); kdl_timer_baslat(); gb_aralik();
+        a=malloc(8*D101_N) olarak tam64;
+        b=malloc(8*D101_N) olarak tam64;
+        eğer a==0 veya b==0 { ver 1; }
+        değişken q: tam64=kg_kanal_ac(1);
+        eğer q==0 veya kg_kanal_ac(0)!=0 { ver 1; }
+        eğer kg_kanal_oku(q,a)!=0 veya kg_kanal_yaz(q,77)!=1 veya kg_kanal_yaz(q,78)!=0 { ver 1; }
+        kg_kanal_kapat(q);
+        eğer kg_kanal_yaz(q,79)!=-1 veya kg_kanal_oku(q,a)!=1 veya kg_oku64(a)!=77 { ver 1; }
+        eğer kg_kanal_oku(q,a)!=-1 { ver 1; }
+        free(q olarak *tam8);
+        memset(b olarak *tam8,0,8*D101_N);
+    }
+    gb_alan("URETEN ",D101_U); gb_alan(" ALAN ",D101_T); gb_bayt(10);
+    değişken say: tam64=d101_aktar(a,D101_U,D101_T);
+    değişken i: tam64=0;
+    değişken kayip: tam64=0;
+    değişken cift: tam64=0;
+    değişken sira: tam64=0;
+    değişken once: tam64=0-1;
+    değişken diger: tam64=0-1;
+    güvensiz {
+        iken i<D101_N {
+            eğer i==D101_N/D101_T { once=0-1; diger=0-1; }
+            değişken v: tam64=kg_oku64(a+i*8);
+            eğer v<0 veya v>=D101_N { ver 1; }
+            eğer kg_oku64(b+v*8)!=0 { cift=cift+1; }
+            kg_yaz64(b+v*8,1);
+            eğer v<D101_N/D101_U {
+                eğer v<=once { sira=sira+1; }
+                once=v;
+            } değilse {
+                eğer v<=diger { sira=sira+1; }
+                diger=v;
+            }
+            i=i+1;
+        }
+        i=0;
+        iken i<D101_N {
+            eğer kg_oku64(b+i*8)==0 { kayip=kayip+1; }
+            i=i+1;
+        }
+        free(a olarak *tam8); free(b olarak *tam8);
+    }
+    gb_alan("ISLEM ",say); gb_alan(" kayip=",kayip); gb_alan(" cift=",cift);
+    gb_alan(" sira=",sira); gb_bayt(10); gb_yaz("GB SON"); gb_bayt(10);
+    ver 0;
+}
