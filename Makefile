@@ -353,7 +353,7 @@ calistir_esdeger: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 .PHONY: calistir_garanti
 test_tumu: calistir_garanti
 calistir_garanti: $(BUILD)/codegen$(EXE)
-	@python3 -B -X utf8 tools/derleme/garanti.py --derleyici $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/derleme/garanti.py --derleyici $(BUILD)/codegen$(EXE) --sargi-tam --is 8
 
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
