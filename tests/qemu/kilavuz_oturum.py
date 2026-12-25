@@ -62,9 +62,9 @@ def kos(w):
 
         def adlar(veri):
             gelen = sorted(veri.decode().split())
-            beklenen = sorted(imaj_konulari([masa.name]))
+            beklenen = sorted(imaj_konulari(programlar))
             assert 'masaustu' in beklenen and 'echo' in beklenen
-            assert not {'wc', 'head', 'bas', 'ara', 'grep'} & set(beklenen)
+            assert not {'wc', 'head', 'bas'} & set(beklenen)
             if gelen != beklenen:
                 raise ValueError(f"Yardım komutları farklı: {gelen}")
 

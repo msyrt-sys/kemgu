@@ -63,6 +63,47 @@ küresel değişken kem_arac_uz: tam64 = 0;
 
 // [D-1010] `--tahliye` varyantı: araç kısa ömürlüdür, bölge kullanılmaz.
 çıplak işlev kdl_dosya_oku_r(rho: *tam8, yol: metin) -> metin { ver kdl_dosya_oku(yol); }
+// [D-1063] Kaynak okuyucu (selfhost/codegen.kem dosya_metni) boyu dosya_oku sonucuyla karşılaştırır; NUL'lu dosyayı bayt bayt okur.
+çıplak işlev kdl_dosya_boyut(yol: metin) -> tam64 {
+    değişken kayit: *tam8 = malloc(64);
+    eğer (kayit olarak tam64) == 0 { ver 0-1; }
+    değişken boy: tam64 = 0-1;
+    eğer sis_bilgi(yol,kayit olarak tam64) >= 0 { boy = sis_alan(kayit olarak tam64,0); }
+    free(kayit);
+    ver boy;
+}
+// Açık dosya kaydı: içerik, boy, konum. Yalnız okuma kipi vardır; öteki kipler geçersiz döner.
+çıplak işlev kem_arac_kayit(veri: tam64,boy: tam64) -> *tam8 {
+    değişken k: *tam8 = malloc(24);
+    eğer (k olarak tam64) == 0 { ver k; }
+    değişken p: *tam64 = (k olarak tam64) olarak *tam64;
+    *p = veri;
+    p = ((k olarak tam64)+8) olarak *tam64;
+    *p = boy;
+    p = ((k olarak tam64)+16) olarak *tam64;
+    *p = 0;
+    ver k;
+}
+çıplak işlev kdl_dosya_gecerli(k: *tam8) -> mantıksal { ver (k olarak tam64) != 0; }
+çıplak işlev kdl_dosya_bayt_oku(k: *tam8) -> tam32 {
+    eğer (k olarak tam64) == 0 { ver 0-2; }
+    değişken veri: *tam64 = (k olarak tam64) olarak *tam64;
+    değişken boy: *tam64 = ((k olarak tam64)+8) olarak *tam64;
+    değişken konum: *tam64 = ((k olarak tam64)+16) olarak *tam64;
+    değişken i: tam64 = *konum;
+    eğer i >= *boy { ver 0-1; }
+    değişken b: *dtam8 = (*veri+i) olarak *dtam8;
+    *konum = i+1;
+    ver (*b) olarak tam32;
+}
+çıplak işlev kdl_dosya_kapat(k: *tam8) { eğer (k olarak tam64) != 0 { free(k); } }
+çıplak işlev kdl_dosya_ac(yol: metin,kip: metin) -> *tam8 {
+    eğer kip != "okuma" { ver 0 olarak *tam8; }
+    değişken veri: tam64 = kem_arac_dosya(yol);
+    eğer veri == 0 { ver 0 olarak *tam8; }
+    ver kem_arac_kayit(veri,kdl_dosya_boyut(yol));
+}
+
 çıplak işlev kem_arac_yaz_hata(m: metin) {
     sis_yaz(2,sis_metin_adres(m),metin_uzunluk(m) olarak tam64);
     sis_bayt_yaz(2,10);

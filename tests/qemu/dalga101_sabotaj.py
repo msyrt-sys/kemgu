@@ -42,3 +42,4 @@ if __name__ == '__main__':
         kanal(ad, 2, 2, sabotaj='sira')
         kanal(ad, 2, 2, sabotaj=True)
         kanal(ad, 2, 2, sabotaj='maske')
+        kanal(ad, 2, 2, yerlesik=True, sabotaj='maske')

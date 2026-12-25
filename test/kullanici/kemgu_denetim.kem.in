@@ -2,7 +2,7 @@
 // Konuk komut satırını mevcut birleşik sürücünün girişlerine bağlar.
 işlev kemgu_denetim_main() -> tam32 {
     değişken yol: metin = arg_al(1);
-    değişken kaynak: metin = dosya_oku(yol);
+    değişken kaynak: metin = kaynak_oku(yol);
     ver kemgu_denetim_calistir(kaynak,yol,arg_al(2));
 }
 

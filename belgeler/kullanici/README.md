@@ -193,7 +193,7 @@ HATA yedek: kurulu veri bolumu gerekli
 > ayarlar
 HATA ayarlar: kurulu sistem ve veri bolumu gerekli
 > wc -l a
-HATA bilinmeyen komut
+HATA bu imajda yok
 ```
 
 Önce bağlama noktasını denetle. 9P konakla paylaşılan klasördür.

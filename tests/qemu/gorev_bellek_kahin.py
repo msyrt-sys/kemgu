@@ -60,7 +60,7 @@ SABOTAJ = {
     'heap-x86': ('HEAP', [("smp_bellek_kilitleri==0 { ver kilit_kesme_kapat(); }", "smp_bellek_kilitleri==0 { ver -1; }"),
                           ("smp_bellek_kilitleri==0 { kilit_kesme_geri(f); }", "smp_bellek_kilitleri==0 { ver; }")]),
     # Çağıranın kesme durumunu geri yüklemek yerine körlemesine açmak.
-    'geri-arm': ('HEAP', [("        kak_irq_geri(eski);\n        ver tek;", "        kak_irq_geri(0);\n        ver tek;"),
+    'geri-arm': ('HEAP', [("*tam8 = kem_heap_ayir(n);\n        kak_irq_geri(eski);", "*tam8 = kem_heap_ayir(n);\n        kak_irq_geri(0);"),
                           ("        kem_heap_iade(p);\n        kak_irq_geri(eski);", "        kem_heap_iade(p);\n        kak_irq_geri(0);")]),
     'geri-x86': ('HEAP', [("smp_bellek_kilitleri==0 { kilit_kesme_geri(f); }", "smp_bellek_kilitleri==0 { kz_irq_ac(); }")]),
     # Görev geçişinde genel bölgenin takası.

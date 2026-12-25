@@ -13,7 +13,9 @@ acilis93: $(X86_KAHIN_ON)
 .PHONY: kesinti93
 calistir_bm_x86_acilis_suresi: kesinti93
 kesinti93: $(X86_KAHIN_ON)
-	@python3 -B -X utf8 tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/kesinti93.py
+	@if command -v qemu-system-x86_64 >/dev/null && test -r /usr/share/OVMF/OVMF_CODE_4M.fd; then \
+		python3 -B -X utf8 tools/kapi/konak.py x86_64 tests/qemu tests/drivers/disk tests/drivers/ag tools -- tests/qemu/kesinti93.py; \
+	else echo 'ATLANDI (QEMU veya OVMF yok): kesinti93'; fi
 
 .PHONY: masa93_tohum
 test_dayaniklilik: masa93_tohum
