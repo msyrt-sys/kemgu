@@ -12846,7 +12846,7 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat")) ve kb_yildiz_var(arg) {
         ver kb_joker_dogrudan(d,cmd,arg);
     }
-    eğer bm_esit(cmd,"echo") { ekran_cift_yaz(arg); ver tamam(doğru); }
+    eğer bm_esit(cmd,"echo") { ekran_cift_yaz(kb_alinti_ac(arg)); ver tamam(doğru); }
     eğer bm_esit(cmd,"kesme") ve bm_esit(arg,"sina") { ver kd_kesme_sina(); }
     eğer bm_esit(cmd,"pci") { kd_pci_tani(); ver tamam(doğru); }
     eğer bm_esit(cmd,"diskler") { kd_diskler(d); ver tamam(doğru); }

@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 from bekle import bekle
 from dalga12_fat import Fat
+from kabuk100 import seri_komut
 from seri_akis import SeriAkis
 from dalga43_masaustu import (ACILIS, CEKIRDEK, acilis_konsolu, ayar_kos, baslat, boot,
                               cekirdek_derle, derle, duvar_ornekleri, imaj, kapat,
@@ -221,12 +222,7 @@ def izleyici(w):
             seri = SeriAkis(p, f)
 
             def komut(satir, isaret):
-                for i, b in enumerate(satir.encode(), 1):
-                    seri.gonder(bytes([b]))
-                    seri.bekle(b'> '+satir[:i].encode(), 5)
-                seri.gonder(b'\r')
-                # Kapanışta komutun ve biten sürecin ayrı istemleri olabilir.
-                return seri.bekle(isaret, 20)+seri.bekle(b'KABUK_HAZIR\n', 20)
+                return seri_komut(seri, satir, isaret)
 
             def sayac(adet):
                 bilgi = komut('bilgi', b'CERCEVE bos toplam')
