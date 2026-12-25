@@ -65,7 +65,8 @@ def imaj(depo):
         raise ValueError("İmaj dizini build dışında")
     print("Temiz kopyada imajlar ve sanal PXE hazır", flush=True)
     subprocess.run([sys.executable, "-B", KOK / "tools/kapi/konak.py", "x86_64",
-                    "tests/qemu", "tests/drivers/uart", "tools/codex", "tools/kapi", "tools/belge",
+                    "tests/qemu", "tests/drivers/uart", "tests/drivers/disk", "tests/drivers/ag",
+                    "tools/codex", "tools/kapi", "tools/belge",
                     "--", Path(__file__).resolve(), d], cwd=depo, env=ortam, check=True)
 
 
