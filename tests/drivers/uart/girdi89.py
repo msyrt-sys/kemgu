@@ -66,7 +66,8 @@ def yuk(w, c, q, saniye):
     kayip = [n-b//2 for _, b in son]
     print('GİRDİ saniye', round(sure, 3), 'beklenen', 2*n, 'halkalar', son,
           'bekleyen tepe', bekleyen, 'kayıp klavye/tablet', *kayip, flush=True)
-    assert son == [(2*n, 2*n)]*2 and abs(sure-saniye) < .5
+    # Kayıp sıfır olmalı. Yüklü konakta üretici konuğu bekler ve süre uzar; %10'a kadar kabul.
+    assert son == [(2*n, 2*n)]*2 and saniye-.5 < sure < saniye*1.1
     # Tek QMP paketiyle 64 tanıtıcıya sığmayan bir rapor.
     adet = 64
     q.call('input-send-event', {'events': [

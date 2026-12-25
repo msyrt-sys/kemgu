@@ -101,6 +101,7 @@ ALAN     yapı  ad  genel(0|1)  tip
 CESIT    ad  varyant_sayısı
 VARYANT  çeşit  ad  yük_sayısı  yük_tipi...
 JENERIK  ISLEV|YAPI|CESIT  ad
+JENERIK  OZELLIK  -                      ([D-1048] modülde özellik ya da `uygula` var → bütün modül kaynaktan okunur)
 YENIDEN  modül_yolu  ad               ([D-819] `genel kullan m::{a}`; ad başına, glob `*`)
 OZEL  ad                                 ([D-1046] sıradaki YAPI/CESIT `genel` değil ama `genel` bir imzadan ulaşılıyor)
 MODUL  ad … MODUL_SON  ad                ([D-1046] iç modül; arasındaki kayıtlar onun `genel` üyeleri, iç içe olabilir)
