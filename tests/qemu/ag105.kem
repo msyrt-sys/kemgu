@@ -8,6 +8,21 @@ işlev ag105_dinle(no: tam64) -> tam64 {
     eğer sis_soket_secenek(l,2,0)!=0 veya sis_soket_secenek(l,3,5000)!=0 veya sis_soket_secenek(l,4,30000)!=0 { ver -4; }
     ver l;
 }
+// İlk yirmi kayıt doluyken yeni dinleyici ikinci yarıya düşmeli.
+// Komutun kullandığı ABI'de tam bir kere görünmesi gerekir.
+işlev ag105_ek_kayit(p: tam64) -> mantıksal {
+    değişken l: tam64=kag_dinle(9104,1,1);
+    eğer l<3 { ver yanlış; }
+    değişken i: tam64=48;
+    değişken adet: tam64=0;
+    iken i<66 {
+        eğer sis_ag_kayit(2,i,p)==1 ve sis_alan(p,1)==9104 ve sis_alan(p,4)==1 ve sis_alan(p,7)==1 {
+            adet=adet+1;
+        }
+        i=i+1;
+    }
+    ver sis_kapat(l)==0 ve adet==1;
+}
 işlev ag105_yanit(l: tam64,p: tam64) -> tam64 {
     değişken akis: Dizi<tam64> = [];
     değişken i: tam32=0;
@@ -15,7 +30,9 @@ işlev ag105_yanit(l: tam64,p: tam64) -> tam64 {
         değişken a: tam64=sis_kabul(l);
         eğer a<3 { ver 11; }
         eğer sis_soket_secenek(a,5,0)<=0 { ver 12; }
-        eğer sis_al(a,p,1)!=1 veya sis_gonder(a,p,1)!=1 { ver 13; }
+        eğer sis_al(a,p,1)!=1 { ver 13; }
+        eğer sis_bayt_al(p)==80 ve değil ag105_ek_kayit(p+64) { kag_koy(p,0,33); }
+        eğer sis_gonder(a,p,1)!=1 { ver 13; }
         dizi_ekle(akis,a); i=i+1;
     }
     için a: akis {

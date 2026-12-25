@@ -24,10 +24,16 @@ def istemciler(q, say):
         for i in range(16):
             s = kaynak.enter_context(socket.create_connection(
                 ('127.0.0.1', portlar[9100+i%4]), timeout=15))
-            s.sendall(bytes([65+i]))
+            if i < 15:
+                s.sendall(bytes([65+i]))
             akis.append(s)
-        for i, s in enumerate(akis):
+        for i, s in enumerate(akis[:15]):
             assert s.recv(1) == bytes([65+i]), i
+        # Son konuk ancak bütün bağlantılar canlıyken ek kayıt yoklaması yapar.
+        akis[-1].sendall(b'P')
+        cevap = akis[-1].recv(1)
+        assert cevap == b'P', ('ek kayıt', cevap)
+        print('İkinci yarıda açılan dinleyici kayıt listesinde bir kez görüldü')
         print('4 dinleyici, 16 açık TCP akışı')
         assert say() == 20
         # Dört kabulden sonra süreçler ikinci baytı bekliyor. Kuyruktan

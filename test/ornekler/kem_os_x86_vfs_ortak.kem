@@ -1301,9 +1301,13 @@ işlev sk_ag_kayit(tur: tam64,i: tam64,out: tam64) -> tam64 {
             kxm_y64(out+40,(*b).tx_boy olarak tam64); kxm_y64(out+48,(*b).rx_boy olarak tam64);
             kxm_y64(out+56,1); ver 1;
         }
-        eğer i<32+(SK_ADET olarak tam64) {
+        // Eski istemciler 48 ve 49'da çekirdek dinleyicilerini okur.
+        // İlk 16 soket 32..47, ek soketler 50..65 aralığındadır.
+        eğer i<48 veya (i>=50 ve i<34+(SK_ADET olarak tam64)) {
             eğer sk_alan==0 { ver 0; }
-            değişken k: *SkKayit = (sk_alan+SK_ADIM*(i-32)) olarak *SkKayit;
+            değişken sira: tam64=i-32;
+            eğer i>=50 { sira=sira-2; }
+            değişken k: *SkKayit = (sk_alan+SK_ADIM*sira) olarak *SkKayit;
             değişken s: SkKayit = *k;
             eğer s.ref==0 veya s.port==0 { ver 0; }
             eğer s.tur==1 ve s.durum==3 {

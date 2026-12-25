@@ -48,6 +48,7 @@ def kos(d):
         ('TLB', 'tlbi aside1is, $0', 'tlbi aside1, $0'),
         ('CPU', 'cpu: tam64=(kg_oku64(r+64)-1)%adet;', 'cpu: tam64=0;'),
         ('kuyruk', 'n>=(*l).kuyruk', 'n>(*l).kuyruk'),
+        ('kayıt', 'i>=64 veya sk_alan==0', 'i>=48 veya sk_alan==0'),
         ('argv', 'argv: Dizi<metin> = [ad];', 'argv: Dizi<metin> = [metin_kes(ad,8,metin_uzunluk(ad)-8)];'),
     ):
         with TemporaryDirectory(dir='build', prefix='s105-') as td:
@@ -59,6 +60,8 @@ def kos(d):
                        lambda e: e[0] == 'yayın kapsamı' and e[1].startswith('tlbi aside1,'))
             elif ad == 'CPU':
                 yakala(ad, lambda: smp105.kos(w, img, d, tur=1), lambda e: e == ('işlemciler', [1]*8))
+            elif ad == 'kayıt':
+                yakala(ad, lambda: ag105.kos(w, d, True, img), lambda e: e == ('ek kayıt', b'!'))
             elif ad == 'kuyruk':
                 yakala(ad, lambda: ag105.kos(w, d, True, img), lambda e: e == ('kuyruk', 25))
             else:
