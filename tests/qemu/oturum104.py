@@ -8,10 +8,14 @@ import sys
 from arm_ramfb_kahin import kabuk_ac
 from arm_kabuk_parite import ISTEM
 from dalga12_imaj import DATA, ESP, gpt
+from dalga51_arm import efi_stub_derle
+from fat_yazici import bolum
+from uefi_imaj import hazirla_uefi
 from dalga31_arm_kullanici_kahin import kayit, parola_yurut
 from dalga43_arm import EK, git, sol, veri_fat
 from dalga43_masaustu import ayar_dosyasi
-from masa100 import hucre, ODAK, pencere, terminal, ekran_denetle, menu
+from masa100 import (hucre, ODAK, pencere, terminal, ekran_denetle, menu, dosyalar, duzenle,
+                     resim, dogrula, KAYNAK, TR, PNG, BOZUK, jpeg)
 from masa103 import Masa, pencere as isindir
 from smp_kahin import sayac
 from bekle import bekle
@@ -37,13 +41,27 @@ class Tablet(Masa):
         return self.bos()
 
 
-def disk_kur(w, dosya):
+def disk_kur(w, dosya, *, yonetici=False):
     esp, veri, disk = (w/ad for ad in ('esp.fat', 'veri.fat', 'disk.img'))
-    dosyali_fat(esp, {})
+    if yonetici:
+        # Tamamlanmış kurulumun EFI ayarı ve gerçek giriş kaydı.
+        ham = w/'efi.img'
+        hazirla_uefi(ham, efi_stub_derle(w), Path('build/kem_os.elf'),
+                     tani_ayar=b'cekirdek_yuvasi=otomatik\n')
+        esp.write_bytes(bolum(ham))
+        dosya = {**dosya, 'sistem': {'kullanicilar': kayit('yon', 0, 0, 'deneme43')}}
+    else:
+        dosyali_fat(esp, {})
     dosyali_fat(veri, dosya)
     e, _ = gpt(disk, [(esp, 0, ESP), (veri, 0, DATA)])
     kurulu_esp(e)
     return disk
+
+
+def yonetici_giris(s):
+    s.yaz(b'giris yon\n')
+    s.bekle(b'PAROLA\n')
+    s.yaz(b'deneme43\n')
 
 
 def giris(w, img, elf):
@@ -77,12 +95,12 @@ def ekran(w, img, elf):
     veri = {'bin': {elf.name: elf.read_bytes()},
             'ayarlar': {'sistem.cfg': b'ekran=1280x800\ntekrar_gecikme=200\n',
                         'ekran': bytes([75, 0])}}
-    disk = w/'ilk/disk.img'
+    disk = disk_kur(w, veri, yonetici=True)
     for tur in range(2):
         with kabuk_ac(w/('ikinci' if tur else 'ilk'), img, True, dosyalar=veri,
-                      disk=disk if tur else None, ek=(*EK, '-no-reboot')) as (s, q, _):
+                      disk=disk, ek=(*EK, '-no-reboot')) as (s, q, _):
             c = Tablet(w, s, q, img)
-            s.yaz(b'baslat masaustu oturum\n')
+            yonetici_giris(s)
             if not tur:
                 hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
                 c.hazir()
@@ -106,15 +124,20 @@ def kos(w, derleyici, ad, img):
     if ad == 'giris':
         return giris(w, img, elf)
     veri = {'bin': {elf.name: elf.read_bytes()}, 'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}}
+    if ad == 'dosya':
+        veri['is'] = {'asli.bin': KAYNAK, 'dolu.bin': b'dokunma', 'not.txt': ('eski eski '+TR).encode()}
+        veri['foto'] = {'a.png': PNG[1], 'b.jpeg': jpeg()[0], 'c.png': BOZUK[1]}
+        veri['bin'] = veri.pop('bin')
     if ad == 'terminal':
         shutil.copyfile('tests/drivers/ekran/dalga36_terminal_konuk.kem.in', w/'tarih.kem')
         veri[''] = {}
         for kaynak, hedef in [(w/'tarih.kem', 'tarih.elf'), (Path('test/kullanici/dalga43_gorev_yuku.kem'), 'yuk.elf')]:
             derle(derleyici, kaynak, w/hedef, arm=True)
             veri[''][hedef] = (w/hedef).read_bytes()
-    with kabuk_ac(w/'vm', img, True, dosyalar=veri, ek=(*EK, '-no-reboot')) as (s, q, _):
+    disk = disk_kur(w, veri, yonetici=True)
+    with kabuk_ac(w/'vm', img, True, disk=disk, ek=(*EK, '-no-reboot')) as (s, q, _):
         c = Tablet(w, s, q, img)
-        s.yaz(b'baslat masaustu oturum\n')
+        yonetici_giris(s)
         hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
         c.hazir()
         if ad == 'pencere':
@@ -122,16 +145,22 @@ def kos(w, derleyici, ad, img):
             # fare ve yüz aç-kapat ölçümünü hiç değiştirmeden yürüt.
             isindir(c, 0)
             pencere(c, tikla=Tablet.tikla, surukle=Tablet.surukle)
+        elif ad == 'dosya':
+            dosyalar(c)
+            duzenle(c)
+            resim(c)
         else:
             terminal(c, surukle=Tablet.surukle, mimari='ARM64')
         c.vurus('esc')
         s.bekle(ISTEM)
         s.komut('sonuc', b'0\n')
         assert c.bos() == 3584
+    if ad == 'dosya':
+        dogrula(veri_fat(disk))
     print('EL0', ad, 'OK')
 
 
 if __name__ == '__main__':
-    for ad in sys.argv[2:] or ('giris', 'pencere', 'terminal', 'ekran'):
+    for ad in sys.argv[2:] or ('giris', 'pencere', 'terminal', 'ekran', 'dosya'):
         with TemporaryDirectory(dir='build', prefix='o104-') as tmp:
             kos(Path(tmp).resolve(), sys.argv[1], ad, Path('build/kem_os.img').resolve())

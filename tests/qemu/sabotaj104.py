@@ -37,12 +37,13 @@ def imaj(w, kod, derleyici):
 
 
 def dene(w, img, veri, kod=0):
-    with kabuk_ac(w/'vm', img, True, dosyalar=veri, ek=('-no-reboot',)) as (c, _, _):
+    disk = disk_kur(w, veri)
+    with kabuk_ac(w/'vm', img, True, disk=disk, ek=('-no-reboot',)) as (c, _, _):
         c.komut('baslat ayar104', b'')
         durum = c.komut('sonuc')
         assert durum == f'{kod}\n'.encode(), (durum, kod)
     if kod == 0:
-        fat = veri_fat(w/'vm/disk.img')
+        fat = veri_fat(disk)
         fat.verify_info()
         assert ayar_dosyasi(fat, 'erisim') == YENI
         assert ayar_dosyasi(fat, 'ekran') == bytes([75, 12])
@@ -95,13 +96,13 @@ def kos(kok, derleyici):
     for i in range(4):
         with TemporaryDirectory(dir=kok) as td:
             w = Path(td)
-            with kabuk_ac(w/'ilk', kes, True, dosyalar=veri, ek=('-no-reboot',)) as (c, _, _):
+            disk = disk_kur(w, veri)
+            with kabuk_ac(w/'ilk', kes, True, disk=disk, ek=('-no-reboot',)) as (c, _, _):
                 c.yaz(b'baslat ayar104\n')
                 for adim in range(i+1):
                     c.bekle(f'KES104 {adim}\n'.encode())
                     if adim < i:
                         c.yaz(b' ')
-            disk = w/'ilk/disk.img'
             with kabuk_ac(w/'son', ana, disk=disk, ek=('-no-reboot',)) as (c, _, _):
                 ham = c.komut('cat /ayarlar/erisim')
                 assert b'ARM FSCK onarilan' in c.seri.read_bytes()
@@ -149,7 +150,9 @@ def kos(kok, derleyici):
     # Otomatik başlangıç devre dışı kalırsa aynı disk doğrudan seri isteme döner.
     masa = kok/'masaustu.elf'
     derle(derleyici, Path('test/kullanici/masaustu.kem'), masa, arm=True)
-    disk = disk_kur(kok, {'bin': {masa.name: masa.read_bytes()},
+    giris = kok/'giris'
+    giris.mkdir()
+    disk = disk_kur(giris, {'bin': {masa.name: masa.read_bytes()},
                           'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'},
                           'sistem': {'kullanicilar': kayit('ada', 1000, 42, 'deneme43')}})
     eski = 'eğer grafik ve arf_ilk_esp(d)>=0 ve av_elf_var'

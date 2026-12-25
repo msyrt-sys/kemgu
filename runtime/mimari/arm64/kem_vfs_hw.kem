@@ -5386,7 +5386,8 @@ işlev av_kok_sec(d: &değişken KabukDisk,no: tam32) -> mantıksal {
     dizi_yaz(d.baglar,no,yeni);
     güvensiz { kv_ev_sira=no+1; kv_ayar_sira=0; }
     d.cwd="/"; kd_bag_degisti();
-    // Yeni kökün ayar dizinini bağla. Başka bölümde kalan takma adı devralma.
+    // Taşınabilir FAT'taki aynı adlı dizin kurulum ve çöp kutusu anlamına gelmez.
+    eğer arf_ilk_esp(d)<0 { ver doğru; }
     değişken y: KabukYol=KabukYol {indeks:no,yol:"/ayarlar"};
     eşleş kd_yol_bilgisi(d,y) {
         hata(e)=>{}

@@ -7,10 +7,13 @@ from tempfile import TemporaryDirectory
 from arm_ramfb_kahin import kabuk_ac
 from arm_kabuk_parite import ISTEM
 from dalga43_arm import EK, veri_fat
+from dalga31_kullanici_kahin import parola_komut
+from dalga31_arm_kullanici_kahin import kayit
 from dalga43_masaustu import ayar_dosyasi, tikla, KOMUT
 from masa100 import (ACILIS, CEKIRDEK, Fat, ODAK, acilis_konsolu, boot, cekirdek_derle,
                      derle, hucre, imaj, kapat, kurulu_imaj, menu, veri_yukle)
 from masa103 import Masa
+from oturum104 import disk_kur, yonetici_giris
 
 AYAR = {'sistem.cfg': b'ekran=1280x800\nklavye=tr-q\n'}
 ACIK = dict(on=0x101820, arka=0xf2f5f8)
@@ -48,8 +51,12 @@ def oturum(c, ikinci):
 def disk_denetle(fat):
     fat.verify_info()
     cfg = ayar_dosyasi(fat, 'sistem.cfg')
-    assert b'klavye=us\n' in cfg and b'saat_dilimi=+03:00\n' in cfg, cfg
-    assert ayar_dosyasi(fat, 'erisim') == b'13\n'
+    assert b'klavye=tr-q\n' in cfg and b'saat_dilimi=+03:00\n' in cfg, cfg
+    # Oturum açılınca ortak klavye korunur. Tema ve US hesap kaydında.
+    kok = next(ad for ad in fat.directory(fat.root) if ad.casefold() == 'sistem')
+    ad = next(ad for ad in fat.get('/'+kok) if ad.casefold() == 'masa-0')
+    kisisel = fat.get('/'+kok+'/'+ad)
+    assert kisisel == bytes([3, 1]), kisisel
     assert len(ayar_dosyasi(fat, 'masa.dat')) >= 32
     return cfg
 
@@ -58,12 +65,12 @@ def arm(w, derleyici, cekirdek):
     elf = w/'masaustu.elf'
     derle(derleyici, Path('test/kullanici/masaustu.kem'), elf, arm=True)
     veri = {'bin': {elf.name: elf.read_bytes()}, 'ayarlar': AYAR}
-    disk = w/'ilk/disk.img'
+    disk = disk_kur(w, veri, yonetici=True)
     for ikinci in (False, True):
         with kabuk_ac(w/('ikinci' if ikinci else 'ilk'), cekirdek, True,
-                      dosyalar=veri, disk=disk if ikinci else None, ek=(*EK, '-no-reboot')) as (s, q, _):
+                      disk=disk, ek=(*EK, '-no-reboot')) as (s, q, _):
             c = Masa(w, s, q, cekirdek)
-            s.yaz(b'baslat masaustu oturum\n')
+            yonetici_giris(s)
             oturum(c, ikinci)
             c.vurus('esc')
             s.bekle(ISTEM)
@@ -80,17 +87,15 @@ def x86(w, derleyici):
     derle(derleyici, Path('test/kullanici/masaustu.kem'), elf)
     nvme, veri = kurulu_imaj(w)
     sata = imaj(w, 'kucuk.img', 32*2048)
-    veri_yukle(w, veri, {'ayarlar': AYAR, '': {elf.name: elf.read_bytes()}})
+    veri_yukle(w, veri, {'ayarlar': AYAR, '': {elf.name: elf.read_bytes()},
+                         'sistem': {'kullanicilar': kayit('yon', 0, 0, 'deneme43')}})
     for ikinci in (False, True):
         with boot(w, nvme, nvme, sata, **{**ACILIS, 'ag_aygitlari': ('-nic', 'none')},
                   gop_coz=(1280, 800)) as (q, p, ser):
             c = acilis_konsolu(w, q, p, ser)
+            parola_komut(c, 'giris yon', 'deneme43', b'GIRIS yon\n')
             konum = len(c.output())
-            if ikinci:
-                for tus in KOMUT+'\n':
-                    c.vurus({'/': 'slash', '.': 'dot', ' ': 'spc', '\n': 'ret'}.get(tus, tus))
-            else:
-                c.input(KOMUT)
+            c.input(KOMUT)
             oturum(c, ikinci)
             kapat(c, konum)
             c.shutdown()
