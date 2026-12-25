@@ -118,3 +118,7 @@ ve eksik UTF-8 karakteriyle de sınandı. Komut satırı, dosya, standart
 girdi ve çerçeveli kipte birer aynı istek, ayrıca kısa veri, bozuk boyut,
 NUL ve iki kusurlu UTF-8 örneği 15/15 programda beklendiği gibi.
 Ek havuzun seçili koşumunda köprü kart + 321/321, kayıt 834 kapı. Yalnız yüzey haritası bayat (rc 2).
+
+Ortak girdi doğrulaması geniş kapıya eklendi. 04.38 koşumunda
+`programlar94-genis` 60/60, 16,30 sn. Ana senaryolar dışında
+her program ve kipte dört çağrı biçimi ve beş olumsuz çerçeve sınandı.

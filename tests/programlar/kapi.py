@@ -8,6 +8,7 @@ import time
 from derle import ADLAR, derle
 from dinle import dinle, sor, surec
 from kahin import ornekler
+from girdi import dene
 
 
 def denetle(girdi, gelen, beklenen):
@@ -104,6 +105,8 @@ def sina(d, ad, n, genis):
             ikili = derle(d, ad, kip)
         if kip in ("sifir", "asan"):
             os.environ["KEMGU_TAHLIYE_ESIK"] = "0"
+        if genis:
+            dene(ikili, ad)
         kayit = calistir(ikili, ad, n)
         if taban is not None and kayit != taban:
             raise ValueError((ad, kip, "kip farkı"))
