@@ -1,0 +1,38 @@
+// C90-003: iki görev aynı anda metin üretir; her birinin metni kendi genel bölgesinden gelir.
+// Görevin ürettiği metin ve dizi, görev bittikten sonra da (bölgesi yeni göreve geçince) geçerlidir.
+işlev dene(n: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken a: metin = metin_kes("abc", 0, 2);
+        değişken b: metin = metin_birlestir(metin_kes("xyz", 0, 1), tam_metin(i olarak tam64));
+        eğer değil metin_esit(a, "ab") veya metin_uzunluk(b) < 2 veya değil metin_esit(metin_kes(b, 0, 1), "x") { ver 1; }
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev uret(k: tam32) -> Dizi<metin> {
+    değişken d: Dizi<metin> = [];
+    için i: [0, 1, 2, 3, 4, 5, 6, 7] { dizi_ekle(d, metin_birlestir("g", tam_metin((k * 100 + i) olarak tam64))); }
+    ver d;
+}
+işlev main() -> tam32 {
+    değişken hata_say: tam32 = 0;
+    eşleş görev_başlat(|| dene(5000)) {
+        hata(h) => { ver 2; }
+        tamam(g) => { hata_say = dene(5000); hata_say = hata_say + görev_birleştir(g); }
+    }
+    değişken hep: Dizi<Dizi<metin>> = [];
+    değişken k: tam32 = 0;
+    iken k < 40 {
+        eşleş görev_başlat(|| uret(k)) { hata(h) => { ver 3; } tamam(g) => { dizi_ekle(hep, görev_birleştir(g)); } }
+        k = k + 1;
+    }
+    k = 0;
+    iken k < 40 {
+        değişken s: Dizi<metin> = hep[k];
+        dizi_ekle(s, "son");
+        eğer s[7] != metin_birlestir("g", tam_metin((k * 100 + 7) olarak tam64)) veya s[0] != metin_birlestir("g", tam_metin((k * 100) olarak tam64)) { ver 4; }
+        k = k + 1;
+    }
+    ver 42 + hata_say;
+}

@@ -1,0 +1,12 @@
+// Takma ad yazıldığı dosyanındır: `q` üç dosyada üç ayrı modül. Birleşik ağaçta ilki hepsine geçiyordu.
+kullan ad2::takma_a;
+kullan ad2::takma_b;
+kullan ad2::takma_a olarak q;
+modül ic { kullan ad2::iki olarak q; genel işlev c() -> tam64 { ver q::ad(); } }
+işlev main() -> tam32 {
+    eğer takma_a::a() != 1 { ver 1; }
+    eğer takma_b::b() != 2 { ver 2; }
+    eğer q::a() != 1 { ver 3; }
+    eğer ic::c() != 2 { ver 4; }
+    ver 42;
+}

@@ -1,0 +1,21 @@
+// `Dizi<kesirli64>` gözesi 8 bayttır (kapasite ayırınca da); `-x` eksi sıfırı korur.
+işlev doldur(d: Dizi<kesirli64>, n: tam32) { değişken i: tam32 = 0; iken i < n { dizi_ekle(d, 1.5); i = i + 1; } }
+işlev main() -> tam32 {
+    değişken d: Dizi<kesirli64> = [];
+    dizi_kapasite_ayarla(d, 20000);
+    doldur(d, 20000);
+    değişken e: Dizi<kesirli64> = dizi_olustur(3000);
+    doldur(e, 3000);
+    değişken k: Dizi<kesirli32> = dizi_olustur(3000);
+    dizi_ekle(k, 2.5);
+    değişken t: tam32 = 0;
+    iken doğru {
+        t = t + 1;
+        değişken m = metin_birlestir("yer kaplayan metin", tam_metin(t olarak tam64));
+        eğer t > 40000 { eğer metin_uzunluk(m) < 5 { ver 1; } eğer d[19999] != 1.5 veya e[2999] != 1.5 veya k[0] != 2.5 { ver 2; }
+            değişken s: kesirli64 = 0.0;
+            değişken q: kesirli32 = 0.0;
+            eğer 1.0 / (-s) > 0.0 veya 1.0 / (-q) > 0.0 veya -(1.5) != 0.0 - 1.5 { ver 3; }
+            ver 42; }
+    }
+}

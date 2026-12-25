@@ -1,0 +1,4 @@
+// RET L001 4 58 845935354
+// Tek tüketimi ve reddin yalnız hedeflenen kuraldan geldiğini sınar.
+yapı tekkez Y { b: tekkez<tam32>; }
+işlev f() { değişken y = Y { b: tekkez_olustur(1) }; y.b = tekkez_olustur(2); imha(y); }

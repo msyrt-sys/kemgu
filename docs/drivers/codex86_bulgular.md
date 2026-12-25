@@ -51,6 +51,15 @@ Bu deneme geri alındı. Doğrudan değişken alan referansı korundu.
   görülmedi. H5'te panik görülmedi. C86-001 dışında yeni bir derleyici
   veya çalışma zamanı kusuru saptanmadı.
 
+## Ek havuz
+
+G73 için x86_64 KVM karşılaştırması eksik. Bu ARM64 konakta x86_64
+TCG kullanılabiliyor. Yerel koşucuya iki bağlantı denemesi de zaman
+aşımına uğradı. 21 NBD kilidinde eski 50 ms yoklamanın nominal gecikmesi
+LOOP'taki 70 sn farkı açıklamıyor. KVM'de açılış, NBD ve sync sayaçları
+yeniden ölçülmeli. Beş uzun kapıdaki uyku ve olay süreleri ilerleme
+günlüğünde. Klavye testinde toplam süre yaklaşık aynı kaldı.
+
 ## 1.0 sonrası
 
 Kapsam dışı fikir uygulanmadı. Birden çok fiziksel ekran ve kullanıcılar
@@ -61,5 +70,6 @@ arasında pencere taşıma bu dalganın konusu değil.
 Dalga 86 — H3 imza taraması 1.019 dosyada sıfır, 74 kullanıcı ELF'i eşit.
 UEFI alan referansları için C86-001 açık. H6 RAMFB altı uygulama, kilit,
 ad araması ve bozuk PNG sonrası geçerli resim. H4 x86_64 TCG aynı konukta
-6 pencere ve 17 kabuk uygulaması, 3→12 tur net fark sıfır. H5 /ev 14 biçim
+6 pencere ve 17 kabuk uygulaması, ayrı /ev konuğunda 34 ek uygulama.
+3→12 tur net fark sıfır. 11 programda yalnız kullanım veya hata yolu. H5 /ev 14 biçim
 ve 56 bozuk örnek. Geniş takım ve tam takım entegrasyona bırakıldı.

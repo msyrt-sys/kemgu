@@ -81,24 +81,34 @@ genel işlev kes(s: metin, baslangic: tam32, uzunluk: tam32) -> metin {
     ver metin_kes(s, baslangic, uzunluk);
 }
 
-// Bol (split) — ayirac KARAKTERine gore.
-// SINIRLAMA: `karakter` tipi tamsayi ile karsilastirilamaz (T001) ve metinden
-//   karakter cikaran primitif yok; bu yuzden byte-tabanli gercek bolme bu imzayla
-//   yapilamaz. v1: tek elemanli dizi (kendisi) doner. GERCEK bolme icin metin
-//   ayirac alan `bol_metin` kullan (asagida) — tam islevsel.
+// Tek baytlı karakter ayraçlarını metne çevir. Çok baytlı harfler için
+// doğrudan bol_metin kullan (DT-SOZ-003).
 genel işlev bol(s: metin, ayirac: karakter) -> Dizi<metin> {
-    eğer bos_mu(s) { ver []; }
-    ver [s];   // STUB: karakter ayirac ile bayt karsilastirma mumkun degil
+    ver bol_metin(s, kod_metin(ayirac olarak tam32));
 }
 
 // Kucuk harfe donustur — Turkce I->ı, İ->i (ASCII + UTF-8 farkindali).
 genel işlev kucukharf(s: metin) -> metin {
-    ver metin_kucuk(s);
+    // C90-004: yerleşik yalnız ASCII ve I/İ çiftlerini dönüştürür.
+    değişken t: metin = metin_kucuk(s);
+    t = metin_yer_degistir(t, "Ç", "ç");
+    t = metin_yer_degistir(t, "Ğ", "ğ");
+    t = metin_yer_degistir(t, "Ö", "ö");
+    t = metin_yer_degistir(t, "Ş", "ş");
+    t = metin_yer_degistir(t, "Ü", "ü");
+    ver t;
 }
 
 // Buyuk harfe donustur — Turkce i->İ, ı->I.
 genel işlev buyukharf(s: metin) -> metin {
-    ver metin_buyuk(s);
+    // C90-004: yerleşik yalnız ASCII ve I/İ çiftlerini dönüştürür.
+    değişken t: metin = metin_buyuk(s);
+    t = metin_yer_degistir(t, "ç", "Ç");
+    t = metin_yer_degistir(t, "ğ", "Ğ");
+    t = metin_yer_degistir(t, "ö", "Ö");
+    t = metin_yer_degistir(t, "ş", "Ş");
+    t = metin_yer_degistir(t, "ü", "Ü");
+    ver t;
 }
 
 // Icerir — alt metni iceriyor mu (byte tabanli, UTF-8 prefix-safe).
@@ -129,11 +139,14 @@ genel işlev yer_degistir(s: metin, hedef: metin, yeni: metin) -> metin {
 // Tekrarla — metni n kez yan yana ver.
 genel işlev tekrarla(s: metin, n: tam32) -> metin {
     eğer n <= 0 { ver ""; }
-    değişken r: metin = s;
-    değişken i: tam32 = 1;
-    iken i < n {
-        r = birlestir(r, s);
-        i = i + 1;
+    // Blokları ikiye katla. Kopyalanan toplam bayt çıktı boyuyla orantılıdır.
+    değişken r: metin = "";
+    değişken blok: metin = s;
+    değişken kalan: tam32 = n;
+    iken kalan > 0 {
+        eğer kalan % 2 == 1 { r = birlestir(r, blok); }
+        kalan = kalan / 2;
+        eğer kalan > 0 { blok = birlestir(blok, blok); }
     }
     ver r;
 }

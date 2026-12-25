@@ -1,0 +1,14 @@
+işlev al() -> tekkez<tam64> { ver tekkez_olustur(8589934592); }
+işlev kucuk() -> tekkez<dtam8> { ver tekkez_olustur(200); }
+yapı tekkez Sahip { x: tekkez<tam64>; }
+işlev main() -> tam32 {
+    değişken k = al();
+    eğer kullan(k) != 8589934592 { ver 1; }
+    değişken b = kucuk();
+    eğer kullan(b) != 200 { ver 2; }
+    değişken s: Sahip = Sahip { x: tekkez_olustur(8589934593) };
+    değişken f = s.x;
+    imha(s);
+    eğer kullan(f) != 8589934593 { ver 3; }
+    ver 42;
+}

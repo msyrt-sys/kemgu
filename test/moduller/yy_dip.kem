@@ -1,0 +1,3 @@
+genel kullan mat::*;
+genel yapı Nokta2 { genel x: tam64; }
+genel sabit YY: tam64 = 8589934592;

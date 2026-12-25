@@ -1,0 +1,11 @@
+// Python: "çğıiöşü".replace("i", "İ").upper()
+işlev main() -> tam32 {
+    eğer değil metin_esit(buyukharf("çğıiöşü"), "ÇĞIİÖŞÜ") { ver 1; }
+    eğer değil metin_esit(kucukharf("ÇĞIİÖŞÜ"), "çğıiöşü") { ver 2; }
+    eğer değil metin_esit(kucukharf("İzmir 42"), "izmir 42") { ver 3; }
+    // Python: "|".join("ç,,a,".split(",")), "ş"*5
+    eğer değil metin_esit(birlestir_liste(bol("ç,,a,", ','), "|"), "ç||a|") { ver 4; }
+    eğer değil metin_esit(tekrarla("ş", 5), "şşşşş") { ver 5; }
+    eğer değil metin_esit(tekrarla("ab", -2), "") { ver 6; }
+    ver 0;
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Garanti envanteri (H3): dilin ilan ettiği her garanti, değeri taşıyan her yoldan ihlal edilir; hepsi REDDEDİLMELİDİR.
 
-Üç bölüm:
+Üç bölüm ve ihlal/gecerli programlarının sargılı biçimleri (modül, metot, generic, kapanış, döngü, desen ... içinde):
   ihlal   bir garanti (L lineer, G ömür, B göze adresi, C sabit süre, Y yetki, U güvensiz, S değişmezlik, N null/başlangıç,
           D paylaşım) x taşıyıcı (yerel, alan, dizi, seçimlik, çeşit, generic, kapanış, çağrı ...)
   modul   aynı yanlış program üç biçimde: tek dosya, seçili içe aktarma, nitelikli çağrı; üçü de aynı kodu vermeli
@@ -295,6 +295,48 @@ D['modul gecerli']='kullan lib;\n'+K+'''işlev main() -> tam32 {
 }
 '''
 
+# --- sargılar: ihlal hangi bağlamın içinde olursa olsun ret aynı kodla sürer, geçerli program geçerli kalır.
+AC = 'işlev main() -> tam32 {'
+def bol(s):
+    i=s.rindex(AC); return s[:i], s[i+len(AC):s.rindex('}')]
+def modul(s):
+    u,b=bol(s); return 'modül dis {\n'+u+'genel işlev sar_ic() -> tam32 {'+b+'}\n}\n'+AC+' ver dis::sar_ic(); }\n'
+def metot(s):
+    u,b=bol(s); return u+'yapı Sar { sar_n: tam32; }\nuygula Sar { işlev govde(&kendin) -> tam32 {'+b+'} }\n'+AC+' değişken sr = Sar { sar_n: 1 }; ver sr.govde(); }\n'
+def gen(s):
+    u,b=bol(s); return u+'işlev govde<Q>(sar_q: Q) -> tam32 {'+b+'}\n'+AC+' ver govde(1); }\n'
+def genmetot(s):
+    u,b=bol(s); return u+'yapı Sar<Q> { sar_n: Q; }\nuygula<Q> Sar<Q> { işlev govde(&kendin) -> tam32 {'+b+'} }\n'+AC+' değişken sr = Sar { sar_n: 1 }; ver sr.govde(); }\n'
+def dongu(s):
+    u,b=bol(s); return u+AC+' iken doğru {'+b+'} ver 0; }\n'
+def dal(s):
+    u,b=bol(s); return u+AC+' değişken sar_k = 1; eğer sar_k == 1 {'+b+'} değilse { ver 1; } }\n'
+def esles(s):
+    u,b=bol(s); return u+AC+' değişken sar_k: seçimlik<tam32> = değer(1); eşleş sar_k { değer(sar_z) => {'+b+'} hiç => { ver 1; } } }\n'
+def cesit(s):
+    u,b=bol(s); return u+'çeşit SarC { Bir(tam32), Iki }\n'+AC+' eşleş SarC::Bir(1) { SarC::Bir(sar_z) => {'+b+'} SarC::Iki => { ver 1; } } }\n'
+def kapanis(s):
+    u,b=bol(s); return u+AC+' değişken sar_f = |sar_q: tam32| {'+b+'}; ver sar_f(1); }\n'
+def kapali(s):
+    u,b=bol(s); return u+'işlev sar_u(f: işlev() -> tam32) -> tam32 { ver f(); }\n'+AC+' ver sar_u(|| {'+b+'}); }\n'
+def icin(s):
+    u,b=bol(s); return u+AC+' için sar_i: [1, 2] {'+b+'} ver 0; }\n'
+SAR = [modul,metot,gen,genmetot,dongu,dal,esles,cesit,kapanis,kapali,icin]
+
+def sargili(pr, tam):
+    """(asıl ad, sargı) -> metin. Varsayılan: programa ad sırasından gelen iki sargı; tam=True: hepsi ve ikişerli birleşimleri."""
+    r = {}
+    for i, (ad, s) in enumerate(pr.items()):
+        if ad.startswith('modul') or 'kullan lib' in s: continue
+        if tam:
+            for f in SAR:
+                r[ad, f.__name__] = f(s)
+                for h in SAR:
+                    if h is not f: r[ad, f.__name__ + '+' + h.__name__] = h(f(s).replace('govde', 'govde2').replace('Sar', 'Sbr').replace('sar_', 'sbr_').replace('dis', 'dys'))
+        else:
+            for k in (i % len(SAR), (i // len(SAR) + i + 5) % len(SAR)): r[ad, SAR[k].__name__] = SAR[k](s)
+    return r
+
 def programlar():
     """ad -> (dosya adı, metin); modül satırlarının adı biçimle biter."""
     r = {'ihlal\t' + a: s for a, s in P.items()}
@@ -311,6 +353,7 @@ def main():
     ap.add_argument('--derleyici', required=True)
     ap.add_argument('--yenile', action='store_true')
     ap.add_argument('--ayrinti', action='store_true')
+    ap.add_argument('--sargi-tam', action='store_true', help='her program bütün sargılarda ve ikişerli birleşimlerinde')
     ap.add_argument('--is', dest='isci', type=int, default=os.cpu_count() or 4)
     a = ap.parse_args()
     der = str(pathlib.Path(a.derleyici).resolve())
@@ -329,6 +372,8 @@ def main():
             return ad, ','.join(kod) or 'BOS'
         with concurrent.futures.ThreadPoolExecutor(a.isci) as h:
             olcum = dict(h.map(kos, enumerate(pr.items())))
+            sarg = sargili(pr, a.sargi_tam)
+            sarili = dict(h.map(kos, enumerate(sarg.items(), len(pr))))
         f = td / 'dal.kem'
         f.write_text(D['gizli ve dallanmasiz'], encoding='utf-8', newline='')
         ir = subprocess.run([der, '--llvm', f.name], capture_output=True, cwd=td, timeout=120).stdout.decode('utf-8', 'replace')
@@ -357,9 +402,11 @@ def main():
     for i in range(len(T) + len(U)):
         u = {olcum['modul\t%02d %s' % (i, b)] for b in ('tek', 'secili', 'nitelikli')}
         if len(u) != 1: kotu += 1; print('HATA modul %02d bicimleri ayrisiyor: %s' % (i, sorted(u)))
+    for (ad, f), o in sarili.items():
+        if o != olcum[ad]: kotu += 1; print('HATA', ad.replace('\t', ' / '), '[%s]' % f, ': sarilinca', o, 'asli', olcum[ad])
     if len(gz) != 3 or dalli: kotu += 1; print('HATA gizli ve/veya IR: %d islev, dallanan %s' % (len(gz), dalli))
-    print('GARANTI %s: %d program (%d ihlal, %d modul, %d gecerli), %d bilinen acik, %d hata' % (
-        'HATA' if kotu else 'OK', len(pr), len(P), 3 * (len(T) + len(U)), len(D), len(acik), kotu))
+    print('GARANTI %s: %d program (%d ihlal, %d modul, %d gecerli), %d sargili, %d bilinen acik, %d hata' % (
+        'HATA' if kotu else 'OK', len(pr), len(P), 3 * (len(T) + len(U)), len(D), len(sarili), len(acik), kotu))
     return 1 if kotu else 0
 
 if __name__ == '__main__':

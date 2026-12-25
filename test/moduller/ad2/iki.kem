@@ -1,0 +1,11 @@
+// Aynı adlı tipler: `ad2::bir`in ikizi.
+genel çeşit E { Y, X(metin) }
+genel yapı K { genel a: metin; genel n: tam8; }
+genel yapı G<T> { genel w: Dizi<T>; genel v: T; }
+özellik Oku { işlev oku(&kendin) -> metin; }
+uygula Oku için K { işlev oku(&kendin) -> metin { ver kendin.a; } }
+genel işlev f() -> E { ver E::X("abc"); }
+genel işlev k() -> K { ver K { a: "abcd", n: -5 }; }
+genel işlev s(e: E) -> tam32 { eşleş e { E::X(n) => { ver metin_uzunluk(n); } E::Y => { ver 2; } } }
+genel işlev boy<T: Oku>(x: T) -> tam32 { ver metin_uzunluk(x.oku()); }
+genel işlev ad() -> tam64 { ver 2; }

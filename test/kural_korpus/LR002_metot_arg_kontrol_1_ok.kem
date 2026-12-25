@@ -1,0 +1,5 @@
+// OK 815951849
+// Tek tüketimi ve reddin yalnız hedeflenen kuraldan geldiğini sınar.
+yapı tekkez Y { b: tekkez<tam32>; }
+uygula Y { işlev son(kendin) { imha(kendin); } }
+işlev f(x: &Y) {}

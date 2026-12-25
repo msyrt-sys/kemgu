@@ -49,29 +49,6 @@ işlev bm_bellek_oku(a: tam64, n: tam32) -> Dizi<dtam8> {
     ver b;
 }
 
-// PIT kanal 2 tek atım. BIOS kesmelerini ve LAPIC kalibrasyonunun kanal 0'ını kullanmaz.
-// 1.193.182 Hz * 0,010 s = 11.932 sayaç. Hoparlör çıkışı ölçüm boyunca kapalı.
-küresel değişken bm_cevrim_us: tam64 = 0;
-çıplak işlev bm_pit_olc() -> tam64 {
-    değişken ilk: tam32 = kem_port_oku8(97 olarak dtam16) olarak tam32;
-    kem_port_yaz8(97 olarak dtam16, (ilk&252) olarak dtam8);
-    kem_port_yaz8(67 olarak dtam16, 176 olarak dtam8);
-    kem_port_yaz8(66 olarak dtam16, 156 olarak dtam8);
-    kem_port_yaz8(66 olarak dtam16, 46 olarak dtam8);
-    eğer ((kem_port_oku8(97 olarak dtam16) olarak tam32)&32) != 0 {
-        kem_port_yaz8(97 olarak dtam16, ilk olarak dtam8); ver -1;
-    }
-    değişken bas: tam64 = bm_tsc_oku();
-    kem_port_yaz8(97 olarak dtam16, ((ilk&252)|1) olarak dtam8);
-    değişken tur: tam32 = 0;
-    iken tur < 1000000 ve ((kem_port_oku8(97 olarak dtam16) olarak tam32)&32) == 0 {
-        tur=tur+1;
-    }
-    değişken sure: tam64 = (bm_tsc_oku()-bas)/10000;
-    kem_port_yaz8(97 olarak dtam16, ilk olarak dtam8);
-    eğer tur == 1000000 veya sure <= 0 { ver -1; }
-    ver sure;
-}
 işlev bm_gc_bekle(us: tam32) -> mantıksal {
     eğer us == 0 { ver doğru; }
     eğer us < 0 veya us > 1000000 { bm_yaz("KABUK HATA GC bekleme araligi"); ver yanlış; }
@@ -83,10 +60,13 @@ işlev bm_gc_bekle(us: tam32) -> mantıksal {
         eğer bm_cevrim_us < 0 { ver yanlış; }
         değişken bas: tam64 = bm_tsc_oku();
         değişken hedef: tam64 = bm_cevrim_us*(us olarak tam64);
-        değişken tur: tam64 = 0;
-        iken tur < 1000000+(us olarak tam64)*1000 {
-            eğer bm_tsc_oku()-bas >= hedef { ver doğru; }
-            tur=tur+1;
+        değişken son: tam64=bas;
+        değişken durgun: tam32=0;
+        iken durgun<1000000 {
+            değişken simdi: tam64=bm_tsc_oku();
+            eğer simdi-bas>=hedef { ver doğru; }
+            eğer simdi==son { durgun=durgun+1; } değilse { durgun=0; son=simdi; }
+            dma_soluklan();
         }
         bm_yaz("KABUK HATA TSC bekleme zaman asimi"); ver yanlış;
     }

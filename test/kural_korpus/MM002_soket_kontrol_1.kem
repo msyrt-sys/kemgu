@@ -1,0 +1,3 @@
+// RET MM002 3 57 2018317683
+// Kaynak yetkisi ve geri alma denetimini ayrı sınar.
+işlev f(y: yetki<Dosya>) { değişken h = soket_baglan(y, "127.0.0.1", 80); soket_kapat(h); geri_al(y); }

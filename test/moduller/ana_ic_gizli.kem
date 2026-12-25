@@ -1,0 +1,9 @@
+// Özel tipin adı yazılamaz ama değeri kullanılır; başka dosyanın özel `E`si buradaki `f<E>`yi örtmez. Çıkış 42.
+kullan ic_gizli;
+kullan ic_gizli olarak g;
+işlev f<E>(x: E) -> E { ver x; }
+işlev main() -> tam32 {
+    değişken k = ic_gizli::kur(38);
+    eğer ic_gizli::ic::acik() != 8589934592 { ver 1; }
+    ver f(g::oku(k)) + k.n - 36 + g::ic::derin::acik2();
+}

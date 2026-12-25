@@ -1,8 +1,12 @@
 # Denetim akışı ve işlevler
 
-Bir sensörden gelen ölçümlerin yalnız eşiği aşanlarını toplayalım.
-`için` dizinin öğelerini sırayla verir. `eğer` koşulu doğruysa
-gövdeyi çalıştırır. `iken` her turdan önce koşulu yeniden sınar.
+[İlk bölümdeki](01-baslangic.md) dosyayı aç. Her örneği tek başına
+kaydet ve aynı dört komutla çalıştır. Hata örneğinde ilk komutta dur.
+
+## Eşiği aşanları topla
+
+Bir sensör 2, 5 ve 8 ölçtü. Eşik 2 olduğunda hangi değerler toplanır?
+Önce tahmin et. Ardından programı çalıştır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -29,6 +33,16 @@ işlev main() -> tam32 {
 8
 ```
 
+| Eşik | Eşiği aşanlar | Toplam |
+|---|---|---|
+| 2 | 5 ve 8 | 13 |
+| 5 | 8 | 8 |
+
+`main` ölçümleri bir dizide tutar. `iken` her turdan önce eşiği
+sınar. `toplam` her çağrıda sıfırdan başlar. `için` diziyi sırayla
+gezer. `eğer n > esik` eşit olanı atlar. Son turdan sonra eşik 8
+olur ve döngü biter.
+
 ## Kapanış
 
 `|n: tam32|` parametreyi belirler. Kapanış dışarıdaki `ek` değerini
@@ -47,6 +61,9 @@ işlev main() -> tam32 {
 11
 ```
 
+Burada `duzelt(8)` dışarıdaki 3 değerini ekledi. Kapanış,
+oluşturulduğu yerdeki bir değeri kullanabilen işlevdir.
+
 ## Bütün durumları ele al
 
 `eşleş` değere uyan dalı seçer. Kapalı bir `çeşit` için tüm seçenekler
@@ -64,60 +81,44 @@ işlev kod(d: Durum) -> tam32 {
 işlev main() -> tam32 { ver 0; }
 ```
 
-## Alıştırma 1
+İkinci dal olarak `Durum::Durdu => { ver 0; }` ekleyip yeniden
+denetle. İki durum da karşılanınca eksik dal hatası kalkar.
 
-Bir dizideki çift sayıların adedini döndüren bir işlev yaz.
-
-<details>
-<summary>Çözümü göster</summary>
+## Öncelik ve atama
 
 <!-- kos cikis=0 -->
 ```kemgu
-işlev say(xs: Dizi<tam32>) -> tam32 {
-    değişken adet: tam32 = 0;
-    için x: xs {
-        eğer x % 2 == 0 { adet = adet + 1; }
-    }
-    ver adet;
-}
 işlev main() -> tam32 {
-    değişken d: Dizi<tam32> = [3, 6, 8, 11];
-    yazdir_tam(say(d));
+    değişken kalan = 20;
+    kalan = kalan - 2 * 3 - 4;
+    yazdir_tam(kalan);
     ver 0;
 }
 ```
 ```cikti
-2
+10
 ```
 
-</details>
+Çarpma önce yapılır. İki çıkarma soldan sağa gruplanır. Atama yeni
+değeri yazılabilir bir yere koyar. Artırma için `kalan = kalan + 1;`
+yaz. `+=` bir atama biçimi değildir.
+
+## Alıştırma 1
+
+Bir dizideki çift sayıların adedini döndüren bir işlev yaz.
+
+[Çözümü aç](cozumler.md#ders-02-1)
 
 ## Alıştırma 2
 
 İki katını alan bir kapanışı 3 sayısına art arda üç kez uygula.
 
-<details>
-<summary>Çözümü göster</summary>
+[Çözümü aç](cozumler.md#ders-02-2)
 
-<!-- kos cikis=0 -->
-```kemgu
-işlev main() -> tam32 {
-    değişken kat: tam32 = 2;
-    değişken carp = |n: tam32| n * kat;
-    değişken x: tam32 = 3;
-    değişken i: tam32 = 0;
-    iken i < 3 {
-        x = carp(x);
-        i = i + 1;
-    }
-    yazdir_tam(x);
-    ver 0;
-}
-```
-```cikti
-24
-```
+## Alıştırma 3
 
-</details>
+`iken` ile 1, 2, 3 ve 4 sayılarının çarpımını hesapla.
+
+[Çözümü aç](cozumler.md#ders-02-3)
 
 [Sonraki bölüm · Veri](03-veri.md)

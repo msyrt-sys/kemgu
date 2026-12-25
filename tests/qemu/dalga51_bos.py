@@ -24,13 +24,15 @@ def cpu_saniye(pid, tid=None):
     return (int(alanlar[11]) + int(alanlar[12])) / os.sysconf("SC_CLK_TCK")
 
 
-def dene(w, cekirdek, masaustu, sure, klavye, smp, tik_kipi):
+def dene(w, cekirdek, masaustu, sure, klavye, smp, tik_kipi, *, kesme=False):
     w.mkdir()
     (w / "k.elf").symlink_to(cekirdek / "k.elf")
     (w / "esp").symlink_to(cekirdek / "esp", target_is_directory=True)
     usb, nvme, sata = imajlar(w, {}, masaustu=masaustu.read_bytes())
+    iz = w/"kesme.log"
+    ek = ("-D", str(iz)) if kesme else ()
     with boot(w, usb[0], nvme, sata, klavye=klavye, smp=smp, fare="usb" if klavye=="usb" else "ps2",
-              gop_coz=(1280, 800), ag_aygitlari=("-nic", "none")) as (q, p, seri):
+              gop_coz=(1280, 800), qemu_ek=ek, ag_aygitlari=("-nic", "none")) as (q, p, seri):
         c = acilis_konsolu(w, q, p, seri)
         uygulama_hucre(c, 72, 92, "> ")
         cpular = sorted(q.call("query-cpus-fast"), key=lambda cpu: cpu["cpu-index"])
@@ -56,10 +58,23 @@ def dene(w, cekirdek, masaustu, sure, klavye, smp, tik_kipi):
         tik_adresleri = [sim["kdl_cekirdek_bsp"] + 16]
         tik_adresleri += [sayac(q, w, ap + no * 64 + 48) + 16 for no in range(1, smp)]
         tik_ilk = [sayac(q, w, a) for a in tik_adresleri]
+        if kesme:
+            assert not q.call("human-monitor-command", {"command-line": "log int"})
         # 15 saniyede 14 örnekte iki uyanış bile %90 eşiğini aşıyordu.
         # Aynı pencerede yaklaşık 100 örnek al, 10 ms'lik tike kilitlenme.
         gozle("Boşta masaüstü", sure, ornekle, surec=p, aralik=.137 if tik_kipi else 1.19)
+        if kesme:
+            assert not q.call("human-monitor-command", {"command-line": "log none"})
+            from collections import Counter
+            sayim = Counter(re.findall(rb"Servicing hardware INT=(0x[0-9a-fA-F]+)", iz.read_bytes()))
+            print("Boşta donanım kesmeleri", sayim, flush=True)
         tik_son = [sayac(q, w, a) for a in tik_adresleri]
+        if kesme:
+            # kem_apic_hw.kem, kesme_kaydet(48,3). QMP çağrıları sınırda
+            # farklı tike rastlayabilir. Başka bir donanım vektörü kabul etme.
+            assert smp == 1 and set(sayim) == {b'0x30'}, sayim
+            tik = tik_son[0]-tik_ilk[0]
+            assert tik > 0 and abs(sayim[b'0x30']-tik) <= max(2, tik//100), (sayim, tik)
         son = [cpu_saniye(p.pid), *(cpu_saniye(p.pid, tid) for tid in tidler)]
         gecen = monotonic() - bas
         yuzde = [round(100 * (b-a) / gecen, 3) for a, b in zip(ilk, son, strict=True)]

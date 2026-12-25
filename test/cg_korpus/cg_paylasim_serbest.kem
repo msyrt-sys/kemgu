@@ -1,0 +1,51 @@
+// [D-1039] Paylaşım denetiminin serbest bıraktıkları: birleştirilen görevin aldığı dizi geri gelir; yeni dizi alan ad, kopya, başka dal,
+// başka kapsam ve parçaları ayrı görevlere dağıtma etkilenmez.
+yapı P { v: Dizi<tam32>; n: tam32; }
+işlev topla(d: Dizi<tam32>) -> tam32 { değişken t = 0; için x: d { t = t + x; } ver t; }
+işlev kopyala(d: Dizi<tam32>) -> Dizi<tam32> { değişken r: Dizi<tam32> = []; için x: d { dizi_ekle(r, x); } ver r; }
+işlev doldur(d: Dizi<tam32>, n: tam32) -> tam32 { değişken i = 0; iken i < n { dizi_ekle(d, i); i = i + 1; } ver n; }
+işlev bekle(g: görev<tam32>) -> tam32 { ver görev_birleştir(g); }
+işlev geri_gelir() -> tam32 {
+    değişken d: Dizi<tam32> = [1];
+    değişken e = d;
+    değişken t = 0;
+    değişken i = 0;
+    iken i < 3 {
+        eşleş görev_başlat(|| doldur(d, 100)) { tamam(g) => { t = t + görev_birleştir(g); dizi_ekle(e, 5); } hata(x) => { ver 0; } }
+        i = i + 1;
+    }
+    eşleş görev_başlat(|| topla(e)) { tamam(g) => { t = t + bekle(g); } hata(x) => { ver 0; } }
+    ver t + dizi_boyut(d);   // 300 + (1 + 14850 + 15) + 304
+}
+işlev iki_parca() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3];
+    değişken e = kopyala(d);
+    değişken p = P { v: [10], n: 4 };
+    eşleş görev_başlat(|| topla(d)) {
+        tamam(g) => {
+            değişken t = topla(e);
+            eşleş görev_başlat(|| topla(p.v) + p.n) { tamam(h) => { t = t + görev_birleştir(h); } hata(x) => { } }
+            ver t + görev_birleştir(g);   // 6 + 14 + 6
+        }
+        hata(x) => { ver topla(d); }
+    }
+    ver 0;
+}
+işlev yeni_dizi() -> tam32 {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(4);
+    değişken d: Dizi<tam32> = [1];
+    değişken i = 0;
+    iken i < 3 { d = [i]; dizi_ekle(d, 1); kanal_gönder(k, d); i = i + 1; }
+    d = [7];
+    { değişken d: Dizi<tam32> = [9]; dizi_ekle(d, 1); }
+    değişken t = dizi_al(d, 0);
+    i = 0;
+    iken i < 3 { değişken a: Dizi<tam32> = kanal_al(k); t = t + topla(a); i = i + 1; }
+    ver t;   // 7 + (0+1) + (1+1) + (2+1)
+}
+işlev main() -> tam32 {
+    eğer geri_gelir() != 15470 { ver 1; }
+    eğer iki_parca() != 26 { ver 2; }
+    eğer yeni_dizi() != 13 { ver 3; }
+    ver 42;
+}

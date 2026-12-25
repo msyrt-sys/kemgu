@@ -1,0 +1,18 @@
+// İçe aktarılan generic metodun dönüşü ve argüman bağlamı (`[]`, kapanış, literal) alıcının tip argümanından gelir.
+kullan generic_metot_mod;
+yapı K2<T> { v: T; w: metin; }
+işlev main() -> tam32 {
+    değişken z: tam64 = 8589934592;
+    değişken a = generic_metot_mod::mk(z, || z);
+    a.uy(|x: tam64| { ver x + 1; });
+    a.koy(a.al() + 1);
+    değişken d = generic_metot_mod::mk([z], || [z]);
+    d.koy([1, z]);
+    eğer dizi_boyut(d.al()) != 2 { ver 1; }
+    d.koy([]);
+    değişken u = K2 { v: generic_metot_mod::mk(z, || z).al(), w: "a" };
+    eğer u.v != z { ver 2; }
+    eğer a.al() != z + 2 { ver 3; }
+    eğer dizi_boyut(d.al()) != 0 { ver 4; }
+    ver 42;
+}

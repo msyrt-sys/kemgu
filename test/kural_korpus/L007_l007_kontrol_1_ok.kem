@@ -1,0 +1,2 @@
+// OK 754259273
+yapı tekkez S { x: tam32; } işlev f(s: S) { imha(s); }

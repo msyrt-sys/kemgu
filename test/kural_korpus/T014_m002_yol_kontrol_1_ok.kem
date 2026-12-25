@@ -1,0 +1,3 @@
+// OK 1243763146
+modül m { genel işlev a<T>(x: T) -> T { ver x; } }
+işlev f() { değişken d = m::a(1); }

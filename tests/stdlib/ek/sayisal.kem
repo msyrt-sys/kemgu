@@ -1,0 +1,4 @@
+işlev main() -> tam32 {
+    eğer us(0, 0) != 1 veya us(2, 5) != 32 { ver 1; }
+    ver 0;
+}

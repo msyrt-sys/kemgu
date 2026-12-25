@@ -1,0 +1,17 @@
+// Her satırın kuralı dosya içinde de aynıdır; modül sınırından geçince sorulmuyordu.
+kullan ithal_kural olarak m;
+kullan ithal_kural::{K, Giz, giz, Çift};
+yapı P { n: tam32; }
+uygula m::Kutu<tam64> { işlev art(&kendin) -> tam64 { ver 7; } }
+uygula m::Boy için m::Yön { işlev boy(&kendin) -> tam32 { ver 4; } }
+işlev iki_kez() -> tam64 { eşleş m::dene(3) { tamam(b) => { yazdir_tam64(m::kapat(b)); ver m::kapat(b); } hata(e) => { ver 0; } } }
+işlev sızdır() -> tam32 { değişken b = m::aç(1); ver 0; }
+işlev yük_sızdır() -> tam32 { eşleş m::iş(1) { İş::Var(b) => { ver 1; } İş::Yok => { ver 0; } } }
+işlev kısmi(c: Çift) -> tam64 { değişken b = c.b; ver m::kapat(b); }
+işlev eksik(y: m::Yön) -> tam32 { eşleş y { Yön::Sol => { ver 1; } Yön::Sağ => { ver 2; } } }
+işlev varyant() -> m::Yön { değişken y = m::Yön::Yok; ver m::Yön::Sol(1); }
+işlev gizli() -> tam32 { eşleş giz() { Giz::V(s) => { ver s; } Giz::B => { ver 1; } } }
+işlev sınır() -> tam32 { değişken k = m::Kap { v: P { n: 1 } }; ver 0; }
+işlev örnek() -> tam64 { değişken k: m::Kutu<metin> = m::Kutu { v: "a" }; ver k.art(); }
+işlev sabite() { m::D[0] = 5; K.n = 3; m::K.n = 3; dizi_ekle(m::D, 3); }
+işlev main() -> tam32 { ver 42; }

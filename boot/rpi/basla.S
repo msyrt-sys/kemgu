@@ -35,6 +35,8 @@ _start:
     ldr x2, =0x200100
     str x19, [x2, x19, lsl #3]
     dsb sy
+    mov x0, x19
+    bl pi_ikincil
     b 4f
 5:
     ldr x2, =0x200100

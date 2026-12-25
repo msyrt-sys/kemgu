@@ -1,0 +1,156 @@
+// JSON nesnesinde üst düzey alanı oku, ekle, değiştir veya sil.
+// Örnek çağrı: json90 koy '{"ad":"Ada"}' puan 42
+// Anahtar sırası korunur. Aynı ada iki değer verilmişse işlem reddedilir.
+kullan stdlib::json::{JsonDeger, json_ayristir, json_alan, json_indeks, yaz};
+
+işlev getir(d: JsonDeger, ad: metin) -> sonuç<metin, metin> {
+    eşleş json_alan(d, ad) {
+        hiç => {
+            ver hata("alan yok");
+        }
+        değer(v) => {
+            ver tamam(yaz(v));
+        }
+    }
+    ver hata("okunamadı");
+}
+
+işlev oge(d: JsonDeger, ad: metin) -> sonuç<metin, metin> {
+    eğer değil metin_tam_gecerli(ad) {
+        ver hata("indis gerekli");
+    }
+    değişken i: tam64 = metin_tam(ad);
+    eğer i < 0 veya i > 2147483647 {
+        ver hata("indis dışarıda");
+    }
+    eşleş json_indeks(d, i olarak tam32) {
+        hiç => {
+            ver hata("öğe yok");
+        }
+        değer(v) => {
+            ver tamam(yaz(v));
+        }
+    }
+    ver hata("okunamadı");
+}
+
+// İki ayrı dizinin boyunu, herhangi bir çıktı üretmeden önce denetle.
+işlev guncelle(adlar: Dizi<metin>, degerler: Dizi<JsonDeger>,
+               ad: metin, yeni: metin, sil: mantıksal) -> sonuç<metin, metin> {
+    değişken n: tam32 = dizi_boyut(adlar);
+    eğer n != dizi_boyut(degerler) {
+        ver hata("alan sayısı uyuşmuyor");
+    }
+    değişken parcalar: Dizi<metin> = [];
+    değişken bulundu: mantıksal = yanlış;
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken anahtar: metin = adlar[i];
+        değişken tut: mantıksal = doğru;
+        değişken icerik: metin = "";
+        eğer metin_esit(anahtar, ad) {
+            eğer bulundu {
+                ver hata("yinelenen alan");
+            }
+            bulundu = doğru;
+            tut = değil sil;
+            icerik = yeni;
+        } değilse {
+            icerik = yaz(dizi_al(degerler, i));
+        }
+        eğer tut {
+            dizi_ekle(parcalar, alan_yaz(anahtar, icerik));
+        }
+        i = i + 1;
+    }
+    eğer değil bulundu {
+        eğer sil {
+            ver hata("alan yok");
+        }
+        dizi_ekle(parcalar, alan_yaz(ad, yeni));
+    }
+    ver tamam(nesne_yazdir(parcalar));
+}
+
+// Tırnak ve kontrol baytlarını daima kitaplığın yazıcısına bırak.
+işlev alan_yaz(ad: metin, icerik: metin) -> metin {
+    değişken bas: metin = yaz(JsonDeger::Metin(ad));
+    ver metin_birlestir(bas, metin_birlestir(":", icerik));
+}
+
+işlev nesne_yazdir(parcalar: Dizi<metin>) -> metin {
+    değişken s: metin = "{";
+    değişken ilk: mantıksal = doğru;
+    için p: parcalar {
+        eğer değil ilk {
+            s = metin_birlestir(s, ",");
+        }
+        s = metin_birlestir(s, p);
+        ilk = yanlış;
+    }
+    ver metin_birlestir(s, "}");
+}
+
+işlev duzenle(d: JsonDeger, kip: metin, ad: metin, ham: metin) -> sonuç<metin, metin> {
+    eğer metin_esit(kip, "al") {
+        ver getir(d, ad);
+    }
+    eğer metin_esit(kip, "öğe") {
+        ver oge(d, ad);
+    }
+    değişken sil: mantıksal = metin_esit(kip, "sil");
+    değişken yeni: metin = "";
+    eğer değil sil {
+        eğer değil metin_esit(kip, "koy") {
+            ver hata("geçersiz işlem");
+        }
+        eşleş json_ayristir(ham) {
+            hata(h) => { ver hata("geçersiz değer"); }
+            tamam(v) => { yeni = yaz(v); }
+        }
+    }
+    eşleş d {
+        JsonDeger::Nesne(k, v) => { ver guncelle(k, v, ad, yeni, sil); }
+        JsonDeger::Dizi(xs) => { ver hata("dizi"); }
+        JsonDeger::Bos => { ver hata("boş değer"); }
+        JsonDeger::Metin(s) => { ver hata("metin"); }
+        JsonDeger::Sayi(i) => { ver hata("sayı"); }
+        JsonDeger::Ondalik(x) => { ver hata("ondalık"); }
+        JsonDeger::Mantik(b) => { ver hata("mantıksal"); }
+    }
+    ver hata("nesne gerekli");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() < 4 {
+        yazdir_metin("json90 <al|öğe|koy|sil> <belge> <alan> [değer]");
+        ver 2;
+    }
+    değişken kip: metin = arg_al(1);
+    değişken deger: metin = "";
+    eğer metin_esit(kip, "koy") {
+        eğer arg_sayi() != 5 { ver 2; }
+        deger = arg_al(4);
+    } değilse {
+        eğer arg_sayi() != 4 { ver 2; }
+    }
+    eşleş json_ayristir(arg_al(2)) {
+        hata(h) => {
+            yazdir_metin("geçersiz belge");
+            ver 1;
+        }
+        tamam(d) => {
+            eşleş duzenle(d, kip, arg_al(3), deger) {
+                hata(m) => {
+                    yazdir_metin(m);
+                    ver 1;
+                }
+                tamam(s) => {
+                    yazdir_metin(s);
+                    ver 0;
+                }
+            }
+        }
+    }
+    ver 2;
+}

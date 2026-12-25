@@ -1,0 +1,8 @@
+// T050: kendini arada dolaylama olmadan içeren tipin boyu sonsuzdur (yapı, çeşit yükü, `seçimlik`, `sonuç`, vektörle, generic argüman üzerinden).
+çeşit A { X, Y(B) }                       // T050: A → B → A
+yapı B { a: A; n: tam32; }
+yapı C { c: sonuç<tam32, C>; }            // T050
+yapı D<T> { t: T; }
+yapı E { d: D<E>; }                       // T050: D<T> T'yi değer olarak taşır
+yapı S { n: tam32; s: seçimlik<S>; }      // T050
+çeşit K<T> { Y(T), D(K<T>) }              // T050

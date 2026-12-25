@@ -1,0 +1,4 @@
+// Özellik imzasındaki tipler de denetlenir.
+özellik A { işlev f(kendin, o: Olmayan) -> Yok; }             // T011, T011
+özellik B<T> { işlev g(kendin, x: T) -> Dizi<T>; }
+işlev main() -> tam32 { ver 0; }

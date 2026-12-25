@@ -1,0 +1,14 @@
+işlev artir(x: tam32) -> tam32 { ver x + 1; }
+işlev tek(x: tam32) -> mantıksal { ver x % 2 == 1; }
+işlev iki(x: tam32) -> seçimlik<tam32> { ver değer(x * 2); }
+işlev yedek() -> tam32 { ver 7; }
+
+işlev main() -> tam32 {
+    değişken a: seçimlik<tam32> = değer(2);
+    değişken b: seçimlik<tam32> = harita(a, artir);
+    değişken c: seçimlik<tam32> = bagla(filtre(b, tek), iki);
+    eğer ya_da_cagir(c, yedek) != 6 { ver 1; }
+    değişken d: seçimlik<tam32> = bos_olustur(1);
+    eğer ya_da_cagir(d, yedek) != 7 veya var_mi(filtre(a, tek)) { ver 2; }
+    ver 0;
+}

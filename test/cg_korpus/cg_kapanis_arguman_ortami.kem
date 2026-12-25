@@ -1,0 +1,36 @@
+// G89: doğrudan argüman verilen yakalayan kapanışın ortamı, çağrılan onu saklamıyorsa bölgededir.
+yapı Kutu { f: işlev(tam64) -> tam64; }
+işlev topla(d: Dizi<tam64>, f: işlev(tam64) -> tam64) -> tam64 {
+    değişken t: tam64 = 0;
+    için x: d { t = t + f(x); }
+    ver t;
+}
+işlev devret(d: Dizi<tam64>, f: işlev(tam64) -> tam64) -> tam64 { ver topla(d, f); }
+işlev bir_kez(f: tekkez<işlev() -> metin>) -> metin { ver kullan(f)(); }
+işlev sakla(f: işlev(tam64) -> tam64) -> Kutu { ver Kutu { f: f }; }
+işlev geri(f: işlev(tam64) -> tam64) -> işlev(tam64) -> tam64 { ver f; }
+işlev hangi(b: mantıksal, f: işlev(tam64) -> tam64, g: işlev(tam64) -> tam64) -> işlev(tam64) -> tam64 { eğer b { ver f; } ver g; }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam64> = [1, 2, 3];
+    değişken i: tam64 = 0;
+    değişken t: tam64 = 0;
+    değişken son: Dizi<Kutu> = [];
+    iken i < 1000 {
+        değişken k: tam64 = 8589934592 + i;
+        değişken ad: metin = metin_birlestir("k", tam_metin(i));
+        eğer topla(d, |x: tam64| x + k) != 3 * k + 6 { ver 1; }
+        eğer devret(d, |x: tam64| x * k) != 6 * k { ver 2; }
+        eğer bir_kez(tekkez_olustur(|| ad)) != ad { ver 3; }
+        değişken yerel = |x: tam64| x - k;
+        t = t + yerel(k + 1);
+        eğer i % 100 == 0 { dizi_ekle(son, sakla(|x: tam64| x + k)); }
+        eğer geri(|x: tam64| x + k)(1) != k + 1 { ver 4; }
+        i = i + 1;
+    }
+    eğer t != 1000 { ver 5; }
+    i = 0;
+    için s: son { değişken f = s.f; eğer f(1) != 8589934593 + i * 100 { ver 6; } i = i + 1; }
+    değişken a: tam64 = 40;
+    değişken h = hangi(doğru, |x: tam64| x + a, |x: tam64| x - a);
+    ver h(2) olarak tam32;
+}

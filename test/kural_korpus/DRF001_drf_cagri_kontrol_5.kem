@@ -1,0 +1,4 @@
+// RET DRF001 4 37 1691285128
+yapı S { n: tam32; }
+işlev a() -> S { ver S { n: 1 }; }
+işlev f() { eşleş görev_başlat(a) { tamam(g) => { görev_birleştir(g); } hata(e) => {} } }

@@ -1,0 +1,13 @@
+drivers/disk/ortak_kur.kem	calistir_ortak_kur calistir_chatgpt_kopru
+tests/drivers/disk/ortak_kur_test.kem	calistir_chatgpt_kopru
+tests/drivers/uart/kur87.py	calistir_ortak_kur
+tests/drivers/uart/sinir87.kem	calistir_ortak_kur
+docs/drivers/codex87_*.md	calistir_belge_kapisi
+belgeler/ARM64_Fiziksel_Donanim_Kontrol_Listesi.md	calistir_pi_kuyruk calistir_belge_kapisi
+tools/yuk/kabul_egilim.py	calistir_kabul_egilim calistir_kabul_10dk
+tools/yuk/kabul_turu.py	calistir_kabul_10dk
+tools/kosucu/kabul87_kos.py	calistir_kabul_10dk
+tests/qemu/kabul87.py	calistir_kabul_10dk
+tests/kosucu/kabul87_yapay.py	calistir_kabul_egilim
+tools/kapi/surucu_envanteri.py	calistir_kapi_kayit calistir_kapi_secici
+docs/drivers/codex87/*	calistir_belge_kapisi

@@ -1,8 +1,13 @@
 # Veriyi modelleme
 
-Bir `yapı` alanları bir araya getirir. `çeşit` olası durumlardan
-birini seçer. Ölçüm varsa `Oku` içinde taşınır. Bağlantı kesilirse
-`Kesik` için bir sayı uydurmaya gerek kalmaz.
+[Önceki derste](02-akis.md) elimizde hep ölçüm vardı. Peki sensör
+bağlantısı kesilirse ne yazdıracağız? Sıfır geçerli bir sıcaklık
+olabilir. Eksik ölçümü ayrı bir durumla gösterelim.
+
+## Bir ölçümü ve bir kesintiyi göster
+
+[İlk dersteki](01-baslangic.md) gibi programı kaydet ve çalıştır.
+İki `goster` çağrısının çıktısını karşılaştır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -27,9 +32,14 @@ mutfak
 bağlantı yok
 ```
 
-## Metin ve dizi
+İlk çağrı oda adını ve sıcaklığı ayrı satırlara yazdı. İkinci çağrı
+yalnız bağlantı durumunu bildirdi. `yapı` ad ve sıcaklığı bir araya
+getirir. `çeşit` iki seçenek sunar. `Oku` bir ölçüm taşır, `Kesik`
+taşımaz. `eşleş` hangi alanlara erişebileceğini belirler.
 
-Dizgide kaçış yoktur (D-400). `\n` iki karakterdir. Satır sonu
+## Bir harf kaç bayt?
+
+Dizgide kaçış yoktur. `\n` iki karakterdir. Satır sonu
 üretmek için `kod_metin(10)` kullan. `metin_uzunluk` UTF-8 baytlarını
 sayar. `ç` tek harftir ama iki bayt tutar.
 
@@ -48,10 +58,8 @@ a\nb
 
 ## Yokluk ve hata
 
-Null yoktur. `seçimlik<T>` ya `değer` ya `hiç` taşır. İlk öğenin
-bulunmaması bazen olağandır. Nedenini bildirmek istediğinde
-`sonuç<T, H>` kullan. Exception yoktur. Çağıran `tamam` ve `hata`
-dallarını kendisi açar.
+Boş bir diziden ilk ölçümü iste. Ardından diziye 18 ekle ve yeniden
+oku. Hangi çağrı hata metnini yazdırır?
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -84,54 +92,63 @@ işlev main() -> tam32 {
 18
 ```
 
-## Alıştırma 1
+İlk okumada dizi boştur. `ilk` işlevi `hiç` verir. `oku` bunu
+bir açıklamayla birlikte `hata` dalına taşır. İkinci okumada
+`değer(18)` gelir ve çağıran `tamam` dalında sayıyı yazdırır.
 
-`ağ` sözcüğünün UTF-8 uzunluğunu ve sonuna `!` eklenmiş biçimini yaz.
+Yalnız varlığı bilmek için `seçimlik<T>`, yokluğun nedenini de
+taşımak için `sonuç<T, H>` kullan. Burada `T` sayı, `H` metindir.
 
-<details>
-<summary>Çözümü göster</summary>
+## Kendini içeren veri
+
+Bir toplama işleminin terimleri yine toplama olabilir. Böyle bir çeşit
+kendini `Dizi<T>` üzerinden içerir.
 
 <!-- kos cikis=0 -->
 ```kemgu
+çeşit Ifade { Sayi(tam32), Topla(Dizi<Ifade>) }
+
+işlev hesapla(e: Ifade) -> tam32 {
+    eşleş e {
+        Ifade::Sayi(n) => { ver n; }
+        Ifade::Topla(terimler) => {
+            değişken toplam: tam32 = 0;
+            için t: terimler { toplam = toplam + hesapla(t); }
+            ver toplam;
+        }
+    }
+}
+
 işlev main() -> tam32 {
-    değişken ad: metin = "ağ";
-    yazdir_tam(metin_uzunluk(ad));
-    yazdir_metin(metin_birlestir(ad, "!"));
+    değişken ic = Ifade::Topla([Ifade::Sayi(2), Ifade::Sayi(3)]);
+    yazdir_tam(hesapla(Ifade::Topla([ic, Ifade::Sayi(4)])));
     ver 0;
 }
 ```
 ```cikti
-3
-ağ!
+9
 ```
 
-</details>
+Dizi elemanlarını ayrı bir yerde tutar, bu yüzden `Ifade` değerinin boyu
+sonludur. Varyantın içine doğrudan `Ifade` yazarsan boy sonsuz olur ve
+derleyici T050 verir.
+
+## Alıştırma 1
+
+`ağ` sözcüğünün UTF-8 uzunluğunu ve sonuna `!` eklenmiş biçimini yaz.
+
+[Çözümü aç](cozumler.md#ders-03-1)
 
 ## Alıştırma 2
 
 Sıfıra bölmeyi denemeden hata döndür. Çağıran işlevde hatayı yazdır.
 
-<details>
-<summary>Çözümü göster</summary>
+[Çözümü aç](cozumler.md#ders-03-2)
 
-<!-- kos cikis=0 -->
-```kemgu
-işlev bol(a: tam32, b: tam32) -> sonuç<tam32, metin> {
-    eğer b == 0 { ver hata("bölen sıfır"); }
-    ver tamam(a / b);
-}
-işlev main() -> tam32 {
-    eşleş bol(12, 0) {
-        tamam(n) => { yazdir_tam(n); }
-        hata(m) => { yazdir_metin(m); }
-    }
-    ver 0;
-}
-```
-```cikti
-bölen sıfır
-```
+## Alıştırma 3
 
-</details>
+İki kenarı 6 ve 7 olan bir dikdörtgeni yapıda tut. Alanını yaz.
+
+[Çözümü aç](cozumler.md#ders-03-3)
 
 [Sonraki bölüm · Bellek](04-bellek.md)

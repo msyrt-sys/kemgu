@@ -1,0 +1,10 @@
+// Desenle bağlanan işlev değeri aynı adlı üst düzey işlevi denetleyicide de gölgeler; dönüş tipi üst düzeyden alınıyordu (sahte T020).
+işlev oku(xs: Dizi<tam32>) -> tam32 { ver xs[0]; }
+işlev ayni(xs: Dizi<tam32>) -> Dizi<tam32> { ver xs; }
+işlev f(o: seçimlik<işlev(Dizi<tam32>) -> Dizi<tam32>>) -> Dizi<tam32> { değişken a: Dizi<tam32> = [42]; eşleş o { değer(oku) => { ver oku(a); } hiç => { ver [1]; } } }
+işlev g(o: seçimlik<işlev(tam64) -> tam64>) -> tam64 { eşleş o { değer(oku) => { değişken t = oku(8589934592); ver t; } hiç => { ver 1; } } }
+yapı S { a: tam64; }
+işlev h(o: seçimlik<işlev(tam64) -> S>) -> S { eşleş o { değer(oku) => { ver oku(8589934592); } hiç => { ver S { a: 1 }; } } }
+işlev kur(x: tam64) -> S { ver S { a: x }; }
+işlev ay(x: tam64) -> tam64 { ver x; }
+işlev main() -> tam32 { eğer g(değer(ay)) != 8589934592 { ver 1; } değişken s = h(değer(kur)); eğer s.a != 8589934592 { ver 2; } ver dizi_al(f(değer(ayni)), 0) + oku([0]); }

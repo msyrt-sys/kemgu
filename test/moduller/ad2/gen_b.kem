@@ -1,0 +1,4 @@
+genel işlev yap<T, U>(t: T, u: U) -> T { ver t; }
+genel işlev düz<T>(a: T) -> T { ver a; }
+genel işlev ilk<T>(d: Dizi<T>) -> T { ver d[0]; }
+genel işlev kap<T>(x: T) -> T { ver x; }

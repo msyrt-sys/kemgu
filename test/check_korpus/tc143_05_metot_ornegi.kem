@@ -1,0 +1,16 @@
+// Yalnız `K<tam64>` için yazılan metot `K<metin>`de yoktur (T009); aynı adlı metot ikinci somut örnekte T024
+// (metot simgesi yalın tip adıyla kurulur). `a::S` ile `b::S` ayrı tiptir: ikisinin de `m`si olabilir.
+yapı K<T> { v: T; }
+yapı L<T> { v: T; }
+uygula K<tam64> { işlev alt(&kendin) -> tam64 { ver kendin.v + 1; } }
+uygula<T> K<T> { işlev al(&kendin) -> T { ver kendin.v; } }
+uygula L<tam64> { işlev alt(&kendin) -> tam64 { ver kendin.v; } }
+uygula L<metin> { işlev alt(&kendin) -> metin { ver kendin.v; } işlev ust(&kendin) -> metin { ver kendin.v; } }
+modül a { genel yapı S { genel v: tam32; } genel işlev y() -> S { ver S { v: 1 }; } }
+modül b { genel yapı S { genel v: tam32; } uygula S { işlev m(&kendin) -> tam32 { ver 2; } } }
+uygula a::S { işlev m(&kendin) -> tam32 { ver 42; } }
+işlev k1() { değişken k: K<metin> = K { v: "a" }; yazdir_tam64(k.alt()); }
+işlev k2() { değişken k = K { v: "a" }; yazdir_tam64(k.alt()); }
+işlev k3() { değişken l: L<tam64> = L { v: 1 }; yazdir_metin(l.ust()); }
+işlev iyi() { değişken k: K<tam64> = K { v: 1 }; yazdir_tam64(k.alt()); yazdir_tam64(k.al()); değişken m = K { v: "a" }; yazdir_metin(m.al()); }
+işlev main() -> tam32 { ver 0; }

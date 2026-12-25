@@ -1,0 +1,45 @@
+// Sınır (T030/T031) somut tipin geçtiği her yerde sorulur: ilkel, metin, çeşit, dizi, referans, dış `T`, turbofish, literal.
+özellik P { işlev p(&kendin) -> metin; }
+özellik Q { }
+yapı S { s: metin; }
+yapı U { u: tam32; }
+çeşit C { A, B }
+çeşit E<T: P> { D(T), Y }
+yapı H<T: P> { h: T; }
+yapı K<T> { v: T; }
+uygula P için S { işlev p(&kendin) -> metin { ver kendin.s; } }
+uygula<T: P> K<T> { işlev m(&kendin) -> metin { ver "m"; } işlev z<V: P>(&kendin, x: V) -> metin { ver x.p(); } }
+uygula<T: Q> P için K<T> { işlev p(&kendin) -> metin { ver "k"; } }
+uygula Q için U { }
+işlev f<T: P>(x: T) -> metin { ver x.p(); }
+işlev r<T: P>(x: &T) -> metin { ver x.p(); }
+işlev d<T: P>(x: Dizi<T>) -> metin { ver "d"; }
+işlev k<T: P>(x: K<T>) -> metin { ver "k"; }
+işlev o<T: P>(x: seçimlik<T>) -> metin { ver "o"; }
+işlev dis<T>(x: T) -> metin { ver f(x); }          // T030
+işlev ic<T: P>(x: T) -> metin { ver f(x); }        // geçerli
+işlev ilkel() { değişken q: tam64 = 77; f(q); }    // T030
+işlev literal() { f(5); }                          // T030
+işlev yazi() { f("a"); }                           // T030
+işlev cesit() { f(C::A); }                         // T030
+işlev turbo() { f::<tam32>(5); }                   // T030
+işlev adres() { değişken q: tam64 = 1; r(&q); }    // T030
+işlev dizi() { f([S { s: "a" }]); }                // T030
+işlev secim() { f(değer(S { s: "a" })); }          // T030
+işlev dizi_ici() { d([1, 2]); }                    // T030
+işlev yapi_ici() { k(K { v: U { u: 1 } }); }       // T030
+işlev secim_ici() { o(değer("a")); }               // T030
+işlev lit_yapi() { değişken h = H { h: 5 }; }      // T030
+işlev lit_cesit() { değişken e = E::D(5); }        // T030
+işlev tip_dizi(h: H<Dizi<S>>) { }                  // T030
+işlev tip_cesit(e: E<metin>) { }                   // T030
+işlev metot(a: K<tam64>) { a.m(); }                // T030
+işlev metot_oz(a: K<S>) { a.z(5); }                // T030
+işlev kosullu(a: K<S>) { f(a); }                   // T030: `uygula<T: Q> P için K<T>`
+işlev gecerli(a: K<S>, b: K<U>, s: S) {
+    f(s); f(b); r(&s); d([s]); k(a); o(değer(s)); a.m(); a.z(s); f::<S>(s);
+    değişken h = H { h: s };
+    değişken e: E<S> = E::D(s);
+    değişken y: E<S> = E::Y;
+}
+işlev main() -> tam32 { ver 0; }

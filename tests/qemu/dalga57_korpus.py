@@ -9,7 +9,7 @@ YENI = ['cg_yetki', 'cg_bitop_kaydirma', 'cg6_tam16', 'cg_metin_esitlik',
         'cg_kapanis_temel', 'cg_islev_deger_ic_ice', 'cg_kapanis_env_bolge',
         'cg_kapanis_yakalanan_dizi', 'cg_kapanis_yapi_alani', 'cg_kapanis_dizi', 'cg_kapanis_metin',
         'cg_kesirli_double', 'cg_kesirli32_negatif_literal', 'cg_kesirli_dizi',
-        'cg_kesirli_metin', 'cg_kesirli_ustel']
+        'cg_kesirli_metin', 'cg_kesirli_ustel', 'cg_kesirli_tam_doyar']
 EK = {
     'yalin': '''çıplak işlev fark(a: tam64, b: tam64) -> tam64 { ver a-b; }
 işlev main() -> tam32 {

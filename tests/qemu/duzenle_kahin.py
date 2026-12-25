@@ -43,7 +43,7 @@ def du_ekran(c,yol,lines,row,col,dirty=False,msg=""):
 def tamam(c,exe,pid):
     s=f"[{exe}.elf pid={pid} cikis=0]\nKABUK_HAZIR\n"
     c.expected+=s.encode(); c.akis+=s
-    wait_for(c.p,lambda:c.output()==c.expected)
+    wait_for(c.p,lambda:c.output()==c.expected,bildirim=c.ser)
 
 def duzenle_kos(c,part,yalniz_icerik=False):
     cmd="calistir /diskler/usb0p2/bin/duzenle.elf /diskler/usb0p2/notlar/deneme.txt"

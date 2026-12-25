@@ -1,0 +1,2 @@
+kullan ad2::bir olarak q;
+genel işlev a() -> tam64 { ver q::ad(); }

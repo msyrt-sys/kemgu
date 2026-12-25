@@ -1,0 +1,4 @@
+özellik Boy { işlev boy(&kendin) -> tam32; }
+genel yapı K { genel n: tam32; }
+uygula Boy için K { işlev boy(&kendin) -> tam32 { ver kendin.n; } }
+genel işlev iki<T: Boy>(x: T) -> tam32 { ver x.boy() * 2; }

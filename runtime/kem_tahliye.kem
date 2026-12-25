@@ -264,7 +264,7 @@ küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (
     ver n;
 }
 // `ver` ile döngüden çıkış: alt'ın blok listesi kopyalanmadan ust'un listesinin SONUNA eklenir
-// (ust'un etkin bloğu değişmez), alt'ın kabuğu serbest bırakılır.
+// (ust'un etkin bloğu değişmez). Taşınan dizi başlıkları alt'ı gösterdiği için kabuğu ust ile birlikte bırakılır.
 çıplak işlev kdl_bolge_ekle(ust: *tam8, alt: *tam8) {
     değişken a: tam64 = alt olarak tam64;
     değişken u: tam64 = ust olarak tam64;
@@ -278,7 +278,11 @@ küresel değişken kem_tahliye_yukseltme_sayisi: tam64 = 0;   // teşhis/test (
     }
     değişken bs: *tam32 = (u + 8) olarak *tam32;
     *bs = *bs + kt_oku32(a + 8);
-    free(alt);
+    değişken k: tam64 = a;
+    kt_yaz(k + 16, u);
+    iken kt_oku(k + 24) != 0 { k = kt_oku(k + 24); kt_yaz(k + 16, u); }
+    kt_yaz(k + 24, kt_oku(u + 24));
+    kt_yaz(u + 24, a);
 }
 
 // eşik: ilk = kem_tah_esik_taban; sonra max(ilk, 2 × hayatta kalan) (§9.1)

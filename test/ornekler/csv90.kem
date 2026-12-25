@@ -1,0 +1,158 @@
+// İlk sütun etiket, ikinci sütun tam32. İlk kayıt başlıktır.
+// Virgül, çift tırnak, satır sonu içeren etiketleri de kabul eder.
+// Başarılı çıktı sırası: satır sayısı, toplam, en az, en çok, ortanca.
+kullan stdlib::istatistik::{ist_medyan};
+kullan stdlib::metin::{kirp};
+
+yapı Okuyucu {
+    s: metin;
+    i: tam32;
+    boy: tam32;
+}
+
+işlev bak(o: &Okuyucu) -> tam32 {
+    eğer o.i >= o.boy {
+        ver -1;
+    }
+    ver (metin_bayt(o.s, o.i) olarak tam32) & 255;
+}
+
+// Tırnak kapanınca aynı bayt bir kez daha gelirse değere tek tırnak ekle.
+işlev tirnakli(o: &değişken Okuyucu) -> sonuç<metin, metin> {
+    o.i = o.i + 1;
+    değişken bas: tam32 = o.i;
+    değişken s: metin = "";
+    iken o.i < o.boy {
+        eğer bak(o) == 34 {
+            değişken bolum: metin = metin_kes(o.s, bas, o.i - bas);
+            s = metin_birlestir(s, bolum);
+            o.i = o.i + 1;
+            eğer bak(o) != 34 {
+                ver tamam(s);
+            }
+            s = metin_birlestir(s, kod_metin(34));
+            bas = o.i + 1;
+        }
+        o.i = o.i + 1;
+    }
+    ver hata("tırnak kapanmadı");
+}
+
+işlev alan(o: &değişken Okuyucu) -> sonuç<metin, metin> {
+    eğer bak(o) == 34 {
+        ver tirnakli(o);
+    }
+    değişken bas: tam32 = o.i;
+    iken o.i < o.boy {
+        değişken b: tam32 = bak(o);
+        eğer b == 34 {
+            ver hata("beklenmeyen tırnak");
+        }
+        eğer b == 44 veya b == 13 veya b == 10 {
+            ver tamam(metin_kes(o.s, bas, o.i - bas));
+        }
+        o.i = o.i + 1;
+    }
+    ver tamam(metin_kes(o.s, bas, o.i - bas));
+}
+
+işlev kayit(o: &değişken Okuyucu) -> sonuç<metin, metin> {
+    eşleş alan(o) {
+        hata(h) => { ver hata(h); }
+        tamam(ad) => {
+            eğer metin_uzunluk(kirp(ad)) == 0 {
+                ver hata("boş ad");
+            }
+        }
+    }
+    eğer bak(o) != 44 {
+        ver hata("ikinci sütun yok");
+    }
+    o.i = o.i + 1;
+    eşleş alan(o) {
+        hata(h) => { ver hata(h); }
+        tamam(v) => {
+            değişken b: tam32 = bak(o);
+            eğer b == 13 {
+                o.i = o.i + 1;
+                eğer bak(o) == 10 {
+                    o.i = o.i + 1;
+                }
+            } değilse eğer b == 10 {
+                o.i = o.i + 1;
+            } değilse eğer b != -1 {
+                ver hata("iki sütun gerekli");
+            }
+            ver tamam(kirp(v));
+        }
+    }
+    ver hata("eksik kayıt");
+}
+
+işlev topla(s: metin) -> sonuç<Dizi<tam32>, metin> {
+    değişken o: Okuyucu = Okuyucu { s: s, i: 0, boy: metin_uzunluk(s) };
+    değişken d: Dizi<tam32> = [];
+    eşleş kayit(&değişken o) {
+        hata(h) => { ver hata(h); }
+        tamam(ad) => {
+            eğer metin_uzunluk(ad) == 0 { ver hata("boş başlık"); }
+        }
+    }
+    iken o.i < o.boy {
+        eşleş kayit(&değişken o) {
+            hata(m) => { ver hata(m); }
+            tamam(v) => {
+                eğer değil metin_tam_gecerli(v) {
+                    ver hata("sayı gerekli");
+                }
+                değişken x: tam64 = metin_tam(v);
+                eğer x < -2147483648 veya x > 2147483647 {
+                    ver hata("tam32 sınırı");
+                }
+                dizi_ekle(d, x olarak tam32);
+            }
+        }
+    }
+    ver tamam(d);
+}
+
+işlev ozet(d: Dizi<tam32>) {
+    yazdir_tam(dizi_boyut(d));
+    eğer dizi_boyut(d) == 0 {
+        yazdir_metin("boş");
+    } değilse {
+        değişken alt: tam32 = d[0];
+        değişken ust: tam32 = d[0];
+        değişken toplam: tam64 = 0;
+        için x: d {
+            toplam = toplam + (x olarak tam64);
+            eğer x < alt { alt = x; }
+            eğer x > ust { ust = x; }
+        }
+        yazdir_tam64(toplam);
+        yazdir_tam(alt);
+        yazdir_tam(ust);
+        eşleş ist_medyan(d) {
+            hiç => { yazdir_metin("boş"); }
+            değer(m) => { yazdir_tam(m); }
+        }
+    }
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yazdir_metin("csv90 <başlıklı CSV metni>");
+        ver 2;
+    }
+    eşleş topla(arg_al(1)) {
+        hata(h) => {
+            yazdir_metin(h);
+            ver 1;
+        }
+        tamam(d) => {
+            ozet(d);
+            ver 0;
+        }
+    }
+    ver 2;
+}

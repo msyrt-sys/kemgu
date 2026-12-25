@@ -48,7 +48,11 @@ tur() (
                 # Make imajı ve ayrı bağlama yoluyla üretilen imaj.
                 python3 tests/qemu/ag_iki_konuk.py "$w" build/kem_os.img
                 PYTHONPATH=tests/qemu python3 -c 'from pathlib import Path; from ag_arm_derle import derle; import sys; derle(Path(sys.argv[1]),Path("build/codegen"),Path("build/kem_os_comb.kem"))' "$w/arm-self"
-                python3 tests/qemu/ag_iki_konuk.py "$w" "$w/arm-self/kem_os.img"
+                if ! cmp -s build/kem_os.img "$w/arm-self/kem_os.img"; then
+                    python3 tests/qemu/ag_iki_konuk.py "$w" "$w/arm-self/kem_os.img"
+                else
+                    echo 'ARM TCP iki bağlama yolu bayt bayt aynı'
+                fi
             else
                 echo 'ATLANDI (qemu-system-aarch64 yok): x86 ile ARM arasındaki TCP aktarımı'
             fi

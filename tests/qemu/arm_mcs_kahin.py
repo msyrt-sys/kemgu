@@ -64,7 +64,7 @@ def dene(elf, sim, hiz, dizin, sure, ilk_ornek, ilerlemeyi_izle=False):
             if bitti:
                 break
             if sn >= bitis:
-                # Tek host CPU'ya sabit MTTCG'de tam takım altında kuyruk
+                # Tek host CPU üzerinde KVM ve MTTCG'de tam takım altında kuyruk
                 # ilerleyebilir. Yeni süre ancak sayısal ilerlemeyle kazanılır.
                 # Donmuş sayaç ilk denetimde reddedilir. Mutlak üst sınır 3 dönem.
                 sayac = iz[-1]['toplam']
@@ -110,7 +110,7 @@ def main():
     hata = 0
     for h in ['tcg'] + (['kvm'] if hiz == 'kvm' else []):
         print(f'{h} serbest yerleşim', flush=True)
-        hata |= grup(a, h, sim)
+        hata |= grup(a, h, sim, ilerlemeyi_izle=True)
         if not hasattr(os, 'sched_setaffinity'):
             print('Bu konakta tek host CPU yerleşimi ölçülemiyor.', flush=True)
             continue
@@ -119,7 +119,7 @@ def main():
         try:
             os.sched_setaffinity(0, {cpu})
             print(f'{h} iki vCPU host işlemci {cpu} üzerinde', flush=True)
-            hata |= grup(a, h, sim, ilerlemeyi_izle=h == 'tcg')
+            hata |= grup(a, h, sim, ilerlemeyi_izle=True)
         finally:
             os.sched_setaffinity(0, izin)
     return hata

@@ -1,0 +1,6 @@
+// Ayrılmış sözcük ad yerine yazılınca ad başına tek tanı (P046) çıkar.
+işlev uygula(görev: tam32) -> tam32 {
+    değişken kanal: tam32 = 1;
+    ver 1;
+}
+işlev main() -> tam32 { ver uygula(5); }

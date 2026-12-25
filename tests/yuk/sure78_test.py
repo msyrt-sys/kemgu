@@ -4,12 +4,13 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tests/qemu'))
 from acilis_suresi import acilis_olc
 from arm_paralel_kahin import hizlanma
 from bekle import BeklemeAsimi, bekle
+from dalga12_kahin import Console
 from cpu_cekisme import OlcumDisi
 from sure_takimi import ayir, kaydet, ozet
 
@@ -27,6 +28,31 @@ class Sure(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         os.environ.pop('KEMGU_ACILIS_RAPORU', None)
+
+    def test_hid_birakma(self):
+        # QMP yanıtı gecikse de bırakma için ikinci bir konak komutu gerekmemeli.
+        c = Console.__new__(Console)
+        c.qcodes = {'9'}
+        c.q, c.p = Mock(), Mock()
+        c.p.poll.return_value = None
+        c.symbols = {'kl_hid_indeksi': 8, 'bh_kayitlar': 16, 'kl_rapor_sayisi': 24}
+        c.acilis_saati = lambda: 0
+        raporlar = iter((0, 1, 2))
+        def oku(adres, boy):
+            if adres == 24:
+                return next(raporlar).to_bytes(8, 'little')
+            if adres == 16:
+                return (100).to_bytes(8, 'little')
+            self.assertIn(adres, (8, 156))
+            return bytes(boy)
+        c.mem = oku
+        c.vurus('9')
+        c.q.call.assert_called_once()
+        ad, arg = c.q.call.call_args.args
+        self.assertEqual(ad, 'send-key')
+        self.assertEqual(arg['keys'], [{'type': 'qcode', 'data': '9'}])
+        self.assertTrue(0 < arg['hold-time'] <= 12)
+        self.assertIsNone(next(raporlar, None))
 
     def test_sessiz(self):
         hizlanma(3.01, 2, 0)
@@ -89,3 +115,18 @@ class Sure(unittest.TestCase):
             with self.assertRaises(BeklemeAsimi):
                 kos(1, 30)
             self.assertEqual(saat(), 12)
+
+    def test_vcpu_saati(self):
+        # Duvar saati 3 sn'yi geçse de vCPU henüz 1 sn çalışmış olabilir.
+        with patch('bekle.time.monotonic', return_value=0) as saat, patch('bekle.time.sleep'):
+            def oku():
+                saat.return_value += 1
+                return saat.return_value
+            self.assertEqual(bekle('ilk bayt', oku, lambda n: n == 6, sure=3,
+                                   saat=lambda: saat() / 6), 6)
+            with self.assertRaises(BeklemeAsimi):
+                bekle('sabit vCPU', oku, lambda _: False, sure=3, saat=lambda: 0)
+            self.assertEqual(saat(), 18)
+            with self.assertRaises(BeklemeAsimi):
+                bekle('çalışan vCPU', oku, lambda _: False, sure=3, saat=lambda: saat())
+            self.assertEqual(saat(), 21)

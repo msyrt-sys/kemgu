@@ -1,0 +1,36 @@
+// `uygula` hedefi yapı olmayan tipler: skaler, `Dizi<T>`, `seçimlik<T>`, modülün yapısı ve çeşidi. Metot adı hedefin adını taşır.
+özellik O { işlev boy(kendin) -> tam64; }
+uygula O için tam32 { işlev boy(kendin) -> tam64 { ver (kendin olarak tam64) * 2; } }
+uygula O için tam64 { işlev boy(kendin) -> tam64 { ver kendin * 3; } }
+uygula O için dtam8 { işlev boy(kendin) -> tam64 { ver (kendin olarak tam64) + 1; } }
+uygula<T> O için Dizi<T> { işlev boy(kendin) -> tam64 { ver (dizi_boyut(kendin) olarak tam64) + 1000; } }
+uygula<T> O için seçimlik<T> { işlev boy(kendin) -> tam64 { eşleş kendin { değer(_) => { ver 1; } hiç => { ver 0; } } } }
+uygula tam32 { işlev uc(kendin) -> tam32 { ver kendin * 3; } }
+modül m {
+    genel yapı Z { genel n: tam64; }
+    genel çeşit E { X(tam64), Y }
+}
+uygula m::Z { işlev yeni(&kendin) -> tam64 { ver kendin.n; } }
+uygula m::E { işlev al(&kendin) -> tam64 { eşleş kendin { E::X(n) => { ver n; } E::Y => { ver 0; } } } }
+işlev f<T: O>(x: T) -> tam64 { ver x.boy(); }
+işlev main() -> tam32 {
+    eğer f(4) != 8 { ver 1; }
+    eğer f(8589934592) != 25769803776 { ver 2; }
+    eğer f(200 olarak dtam8) != 201 { ver 3; }
+    değişken d: Dizi<metin> = ["x", "y"];
+    eğer f(d) != 1002 { ver 4; }
+    eğer d.boy() != 1002 { ver 5; }
+    değişken s: seçimlik<tam64> = değer(4);
+    eğer f(s) != 1 { ver 6; }
+    s = hiç;
+    eğer s.boy() != 0 { ver 7; }
+    değişken x: tam32 = 4;
+    değişken y = 5;
+    eğer x.uc() + y.uc() != 27 { ver 8; }
+    eğer x.boy() != 8 { ver 9; }
+    değişken z = m::Z { n: 8589934592 };
+    eğer z.yeni() != 8589934592 { ver 10; }
+    değişken e = m::E::X(8589934592);
+    eğer e.al() != 8589934592 { ver 11; }
+    ver 42;
+}

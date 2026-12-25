@@ -79,7 +79,7 @@ genel işlev kuvvet<T>(x: T, n: tam32) -> T {
 genel işlev kok_tam(n: tam32) -> tam32 {
     eğer n < 2 { ver n; }
     değişken x: tam32 = n;
-    değişken y: tam32 = (x + 1) / 2;
+    değişken y: tam32 = x / 2 + x % 2;
     iken y < x {
         x = y;
         y = (x + n / x) / 2;
@@ -98,7 +98,7 @@ genel işlev asal_mi(n: tam32) -> mantıksal {
     eğer n == 2 { ver doğru; }
     eğer n % 2 == 0 { ver yanlış; }
     değişken i: tam32 = 3;
-    iken i * i <= n {
+    iken i <= n / i {
         eğer n % i == 0 { ver yanlış; }
         i = i + 2;
     }

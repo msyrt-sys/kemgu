@@ -118,7 +118,7 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
 // dosyada (yukarıda, çıplak) → çıplak→çıplak call resolve (islev_bul). Region
 // memcpy GEREKMEZ. Sızıntı-sayaçları YOK (kem_os leak-check etmez; C tarafı
 // tests için tutar). Struct düzenleri (C kdl_bolge.c ile birebir):
-//   KdlBolge     { bas@0(ptr), blok_sayisi@8(i32) }        malloc 16
+//   KdlBolge     { bas@0(ptr), blok_sayisi@8(i32), devir@16, kabuk@24 }  malloc 32
 //   KdlBolgeBlok { sonraki@0, kapasite@8, kullanilan@16, veri@24 }  malloc 24+kap
 // Hizalama ÇALIŞMA-ZAMANI adresine göre (((x+15)/16)*16), bitwise gerekmez.
 
@@ -141,13 +141,15 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
 // `bm_x86_kabuk_tahliye` hâlâ büyüyor (150 turda +5, 300 turda +7 blok; bölme + birleştirme eklemek de
 // değiştirmedi → kök parçalanma DEĞİL). Ölçülmeden açıklanamayan büyüme göndermiyoruz → blok yine HEMEN alınır.
 çıplak işlev kdl_bolge_olustur() -> *tam8 {
-    değişken b: *tam8 = malloc(16);
+    değişken b: *tam8 = malloc(32);                // [16] devir, [24] kabuk (kdl_bolge_ekle)
     eğer (b olarak tam64) == 0 { ver 0 olarak *tam8; }
     değişken blk: *tam8 = kem_blok_olustur(65536);
     eğer (blk olarak tam64) == 0 { free(b); ver 0 olarak *tam8; }
     değişken ba: tam64 = b olarak tam64;
     değişken basp: *tam64 = ba olarak *tam64;
     *basp = blk olarak tam64;                      // bas = ilk blok
+    değişken dvp: *tam64 = (ba + 16) olarak *tam64;  *dvp = 0;
+    değişken kbp: *tam64 = (ba + 24) olarak *tam64;  *kbp = 0;
     değişken bsp: *tam32 = (ba + 8) olarak *tam32;
     *bsp = 1;                                      // blok_sayisi = 1
     ver b;
@@ -220,7 +222,24 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
         free(blok olarak *tam8);
         blok = eski;
     }
-    free(b);
+    iken ba != 0 {                                 // kendisi + eklenmiş bölgelerin kabukları
+        değişken kp: *tam64 = (ba + 24) olarak *tam64;
+        değişken sonraki: tam64 = *kp;
+        free(ba olarak *tam8);
+        ba = sonraki;
+    }
+}
+// Blokları başka bölgeye eklenmişse o bölge, değilse kendisi (dizi başlığındaki bölge için).
+çıplak işlev kem_bolge_asil(b: tam64) -> tam64 {
+    değişken a: tam64 = b;
+    iken doğru {
+        eğer a == 0 { ver 0; }
+        değişken dp: *tam64 = (a + 16) olarak *tam64;
+        değişken d: tam64 = *dp;
+        eğer d == 0 { ver a; }
+        a = d;
+    }
+    ver a;
 }
 
 // ============================================================================
@@ -285,7 +304,7 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     // [D-770] dizinin kendi bölgesi (ofset 24); yoksa çağıranınki (geriye uyum).
     değişken gp: *tam64 = (da + 24) olarak *tam64;
     değişken hb: *tam8 = bolge;
-    değişken gv: tam64 = *gp;
+    değişken gv: tam64 = kem_bolge_asil(*gp);
     eğer gv != 0 { hb = gv olarak *tam8; }
     // [D-845] E4k-A4b (§10.2-6, host D-838 eşi): ELLE kurulmuş başlık (bolge = 0; ör. fiziksel sayfadaki ağ
     // tabloları) izlenmeyen bellekte durur. Tahliye etkinken çağıranın bölgesinden (= döngü bölgesi R) büyürse
@@ -430,7 +449,7 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     // istenmez: rezervasyon bir ipucudur, gerekirse ekleme yolu kendi büyür.
     değişken gp2: *tam64 = (da + 24) olarak *tam64;
     değişken hb2: *tam8 = bolge;
-    değişken gv2: tam64 = *gp2;
+    değişken gv2: tam64 = kem_bolge_asil(*gp2);
     eğer gv2 != 0 { hb2 = gv2 olarak *tam8; }
     değişken yeni: *tam8 = kdl_bolge_ayir(hb2, (yeni_kapasite olarak tam64) * (eb olarak tam64));
     eğer (yeni olarak tam64) == 0 { ver; }

@@ -77,13 +77,14 @@ def metin_uret(tuketici):
         if len(ks) > GOSTER:
             goster += f" (+{len(ks) - GOSTER})"
         satirlar.append(f"| `{d}` | {len(ks)} | {goster} |")
-    # Seçiciye yalnız tam takım girer. Ayrı deneylerin kapsamını da aynı
+    # Ayrı deneylerin kapsamını da aynı
     # kayıt grafından üret, ortak önkoşulları ilgili her takımda say.
     gruplar = takimlar(tarifleri_oku(KOK), tarifleri_oku(KOK, "Makefile", SURUCU_MK))
     gruplar["Gerekçeli istisna"] = disarida_oku().keys()
     satirlar.extend([
         "", "## Bağımsız takımlar", "",
-        "Seçici yalnız `test_tumu` kapılarını kullanır. Ortak önkoşullar her ilgili satırda sayılır.",
+        "Seçici, `test_tumu` kapılarını ve `kapi_secili_ek` altında kayıtlı istisnaları kullanır.",
+        "Ortak önkoşullar her ilgili satırda sayılır.",
         "İstisnaların gerekçeleri [kayıt listesinde](../test/olcum/kapi_disarida.tsv) yer alır.",
         "", "| takım | kapı | dalga hedefi |", "|---|---:|---:|",
     ])

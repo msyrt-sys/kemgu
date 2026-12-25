@@ -3,12 +3,13 @@
 // XLATE=64; RCTR=0x20, WCTR=0x60, KBD_DISABLE=0xad, ENABLE=0xae, AUX_DISABLE=0xa7.
 // Portlar Python int('60',16)=96 ve int('64',16)=100; gerçek QEMU kapısı ölçer.
 çıplak işlev ps2_yaz(port: tam32, v: tam32) -> mantıksal {
-    değişken i: tam32 = 0;
-    iken i < 10000 {
+    değişken hz: tam64=dma_frekans(); değişken bas: tam64=bm_tsc_oku();
+    iken doğru {
         eğer ((kem_port_oku8(100 olarak dtam16) olarak tam32)&2) == 0 {
             kem_port_yaz8(port olarak dtam16,v olarak dtam8); ver doğru;
         }
-        kem_bekle_us(50); i=i+1;
+        eğer hz<=0 veya bm_tsc_oku()-bas>=hz/2 { ver yanlış; }
+        dma_soluklan();
     } ver yanlış;
 }
 çıplak işlev ps2_oku() -> tam32 {
@@ -20,10 +21,11 @@
     ver b;
 }
 çıplak işlev ps2_yanit() -> tam32 {
-    değişken i: tam32 = 0;
-    iken i < 10000 {
+    değişken hz: tam64=dma_frekans(); değişken bas: tam64=bm_tsc_oku();
+    iken doğru {
         değişken b: tam32 = ps2_oku(); eğer b >= 0 { ver b; }
-        kem_bekle_us(50); i=i+1;
+        eğer hz<=0 veya bm_tsc_oku()-bas>=hz/2 { ver -1; }
+        dma_soluklan();
     } ver -1;
 }
 çıplak işlev ps2_komut(v: tam32) -> mantıksal {
@@ -104,9 +106,9 @@ gerçekzamanlı çıplak işlev ps2_halka_koy(s: dtam8,b: dtam8) {
     değişken tekrar: tam32 = 0;
     iken tekrar < 3 {
         eğer değil ps2_yaz(96,v) { ver yanlış; }
-        değişken i: tam32 = 0;
+        değişken hz: tam64=dma_frekans(); değişken bas: tam64=bm_tsc_oku();
         değişken yeniden: mantıksal = yanlış;
-        iken i < 200 ve değil yeniden {
+        iken değil yeniden {
             değişken s: dtam8 = kem_port_oku8(100 olarak dtam16);
             eğer ((s olarak tam32)&1) != 0 {
                 değişken b: dtam8 = kem_port_oku8(96 olarak dtam16);
@@ -116,9 +118,9 @@ gerçekzamanlı çıplak işlev ps2_halka_koy(s: dtam8,b: dtam8) {
                 }
                 eğer değil yeniden { ps2_halka_koy(s,b); }
             }
-            kem_bekle_us(50); i=i+1;
+            eğer değil yeniden ve (hz<=0 veya bm_tsc_oku()-bas>=hz/100) { ver yanlış; }
+            dma_soluklan();
         }
-        eğer i >= 200 { ver yanlış; }
         tekrar=tekrar+1;
     }
     ver yanlış;
@@ -165,15 +167,16 @@ hlt"# bozulan("~{memory}") } }
  }
 }
 çıplak işlev ps2_aux_yanit() -> tam32 {
- değişken i: tam32 = 0;
- iken i < 10000 {
+ değişken hz: tam64=dma_frekans(); değişken bas: tam64=bm_tsc_oku();
+ iken doğru {
   değişken s: tam32 = kem_port_oku8(100 olarak dtam16) olarak tam32;
   eğer (s&1) != 0 {
    değişken b: tam32 = kem_port_oku8(96 olarak dtam16) olarak tam32;
    eğer (s&224) == 32 { ver b; }
    ps2_irq_hata=ps2_irq_hata+1;ver -1;
   }
-  kem_bekle_us(50);i=i+1;
+  eğer hz<=0 veya bm_tsc_oku()-bas>=hz/2 { ver -1; }
+  dma_soluklan();
  }
  ver -1;
 }

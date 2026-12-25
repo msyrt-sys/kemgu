@@ -1,0 +1,8 @@
+// Son parçaları aynı iki yol birlikte alınabilir; seçili adlar ve tam yol belirsiz değildir.
+kullan ad2::bir::{f};
+kullan ad2::alt::bir;
+işlev main() -> tam32 {
+    eğer bir::ad() != 3 { ver 1; }
+    eğer ad2::bir::ad() != 1 { ver 2; }
+    ver 42;
+}

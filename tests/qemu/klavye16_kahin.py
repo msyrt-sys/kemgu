@@ -13,7 +13,7 @@ from surec_kahin import SurecConsole
 
 def satir(c, metin):
     beklenen = (metin + '\n').encode()
-    wait_for(c.p, lambda: beklenen in c.ser.read_bytes())
+    wait_for(c.p, lambda: beklenen in c.ser.read_bytes(), bildirim=c.ser)
 
 
 def pcap_led(dosya):

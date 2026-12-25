@@ -1,0 +1,163 @@
+// Küçük bir LRU önbelleği. Anahtar ve değerler tam32.
+// Her argüman satır başına bir komut taşır. Örnek
+// lru90 2 "koy 1 10" "koy 2 20" "al 1" "koy 3 30" "liste"
+// Sıra dizisinde en eski anahtar başta yer alır.
+kullan stdlib::tablo::{tablo_olustur, tablo_bul, tablo_koy, tablo_sil, tablo_boyut};
+kullan stdlib::metin::{bol_metin, kirp};
+
+yapı Onbellek {
+    yer: Dizi<tam32>;
+    sira: Dizi<tam32>;
+    kapasite: tam32;
+    isabet: tam32;
+    kayip: tam32;
+}
+
+işlev sayi(s: metin) -> seçimlik<tam32> {
+    eğer değil metin_tam_gecerli(s) {
+        ver hiç;
+    }
+    değişken n: tam64 = metin_tam(s);
+    eğer n < -2147483648 veya n > 2147483647 {
+        ver hiç;
+    }
+    ver değer(n olarak tam32);
+}
+
+// Dizi küçültme işlemi yeni bir dizi döndürür.
+// Aynı anahtarı güncellemek fazladan yuva tüketmemeli.
+işlev cikar(d: Dizi<tam32>, k: tam32) -> Dizi<tam32> {
+    değişken kalan: Dizi<tam32> = [];
+    için x: d {
+        eğer x != k {
+            dizi_ekle(kalan, x);
+        }
+    }
+    ver kalan;
+}
+
+işlev dokun(o: &değişken Onbellek, k: tam32) {
+    o.sira = cikar(o.sira, k);
+    dizi_ekle(o.sira, k);
+}
+
+işlev al(o: &değişken Onbellek, k: tam32) {
+    eşleş tablo_bul(o.yer, k) {
+        hiç => {
+            o.kayip = o.kayip + 1;
+            yazdir_metin("yok");
+        }
+        değer(v) => {
+            o.isabet = o.isabet + 1;
+            dokun(o, k);
+            yazdir_tam(v);
+        }
+    }
+}
+
+işlev sil(o: &değişken Onbellek, k: tam32) {
+    eğer tablo_sil(o.yer, k) {
+        o.sira = cikar(o.sira, k);
+    }
+}
+
+işlev koy(o: &değişken Onbellek, k: tam32, v: tam32) -> mantıksal {
+    eşleş tablo_bul(o.yer, k) {
+        hiç => {
+            eğer dizi_boyut(o.sira) == o.kapasite {
+                değişken eski: tam32 = dizi_al(o.sira, 0);
+                sil(o, eski);
+            }
+        }
+        değer(onceki) => {
+            // Aynı değerle yazmak da son kullanım zamanını günceller.
+            eğer onceki == v {
+                dokun(o, k);
+                ver doğru;
+            }
+        }
+    }
+    eğer tablo_koy(o.yer, k, v) < 0 {
+        ver yanlış;
+    }
+    dokun(o, k);
+    ver doğru;
+}
+
+işlev liste(o: &Onbellek) {
+    değişken d: Dizi<tam32> = o.sira;
+    için k: d {
+        yaz_tam(k);
+        yaz_bayt(32);
+    }
+    yazdir_satir();
+}
+
+işlev komut(o: &değişken Onbellek, s: metin) -> mantıksal {
+    değişken parca: Dizi<metin> = bol_metin(kirp(s), " ");
+    değişken n: tam32 = dizi_boyut(parca);
+    eğer n == 0 { ver yanlış; }
+    değişken ad: metin = parca[0];
+    eğer n == 1 ve metin_esit(ad, "liste") {
+        liste(o);
+        ver doğru;
+    }
+    eğer n < 2 { ver yanlış; }
+    eşleş sayi(parca[1]) {
+        hiç => { ver yanlış; }
+        değer(k) => {
+            eğer n == 2 ve metin_esit(ad, "al") {
+                al(o, k);
+                ver doğru;
+            }
+            eğer n == 2 ve metin_esit(ad, "sil") {
+                sil(o, k);
+                ver doğru;
+            }
+            eğer n == 3 ve metin_esit(ad, "koy") {
+                eşleş sayi(parca[2]) {
+                    hiç => { ver yanlış; }
+                    değer(v) => { ver koy(o, k, v); }
+                }
+            }
+        }
+    }
+    ver yanlış;
+}
+
+işlev calistir(n: tam32) -> tam32 {
+    eğer n <= 0 veya n > 4096 { ver 2; }
+    değişken bos: Dizi<tam32> = [];
+    değişken o: Onbellek = Onbellek {
+        yer: tablo_olustur(n), sira: bos,
+        kapasite: n, isabet: 0, kayip: 0
+    };
+    değişken i: tam32 = 2;
+    iken i < arg_sayi() {
+        değişken satirlar: Dizi<metin> = bol_metin(arg_al(i), kod_metin(10));
+        için satir: satirlar {
+            eğer değil komut(&değişken o, satir) {
+                yazdir_metin("komut hatası");
+                ver 1;
+            }
+            eğer tablo_boyut(o.yer) != dizi_boyut(o.sira) {
+                yazdir_metin("sıra bozuldu");
+                ver 3;
+            }
+        }
+        i = i + 1;
+    }
+    yaz_tam(o.isabet);
+    yaz_bayt(47);
+    yazdir_tam(o.kayip);
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() < 2 { ver 2; }
+    eşleş sayi(arg_al(1)) {
+        hiç => { ver 2; }
+        değer(n) => { ver calistir(n); }
+    }
+    ver 2;
+}

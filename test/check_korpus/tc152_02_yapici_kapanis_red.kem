@@ -1,0 +1,9 @@
+// Çeşit yükündeki kapanışın dönüş tipi gövde gezildikten sonra denetlenir: M004 (satır 4), T013 (6), T020 (7).
+çeşit F { K(işlev(tam32) -> tam64), M(işlev(tam32) -> Dizi<tam64>) }
+işlev main() -> tam32 {
+    değişken a = F::K(|x: tam32| "a");
+    değişken b = F::M(|x: tam32| []);
+    değişken c = F::M(|x: tam32| ["a"]);
+    değişken d = F::K(|x: tam32| { ver yanlış; });
+    ver 42;
+}

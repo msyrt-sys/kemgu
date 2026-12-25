@@ -1,0 +1,16 @@
+// Bit işleçlerinde sayı literali beklenen tipi alır: `1 << 40` tam64 bağlamında 64 bitte kaydırılır.
+sabit A: tam64 = 1 << 40;
+sabit M: dtam8 = 40 | 2;
+işlev f() -> tam64 { ver 1 << 33 | 5; }
+işlev g() -> dtam32 { ver 1 << 31; }
+işlev h() -> dtam64 { ver 255 << 56 ^ 0; }
+işlev main() -> tam32 {
+    eğer A != 1099511627776 { ver 1; }
+    eğer f() != 8589934597 { ver 2; }
+    eğer g() != 2147483648 { ver 3; }
+    eğer h() >> 56 != 255 { ver 4; }
+    eğer h() < 1 { ver 5; }
+    değişken k: tam64 = 84 >> 1 & 63;
+    eğer k != 42 { ver 6; }
+    ver M olarak tam32;
+}

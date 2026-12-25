@@ -61,4 +61,9 @@ tests/drivers/bulanik/veri/fikstur.kem	python3 tools/codex/e2.py	tools/codex/yar
 tools/kapi/guvensiz.tsv	python3 tools/kapi/guvensiz.py --yaz	test/kullanici/**/*.kem test/kullanici/**/*.kem.in
 tools/kapi/surucu_kapilari.tsv	python3 tools/kapi/kapi_haritasi.py --yaz	Makefile test/kapi_haritasi.d/*.tsv tools/kapi/make_tarifleri.py test/cekirdek_modulleri.py **/*.kem tests/**/*.py test/*.sh
 belgeler/KAPI_YUZEY_HARITASI.md	python3 tools/kapi/yuzey_haritasi.py --yaz	Makefile tests/drivers/Makefile.drivers tests/drivers/mk/*.mk tools/kapi/kayit_denetimi.py test/olcum/kapi_disarida.tsv tools/kapi/kapi_haritasi.py tools/kapi/make_tarifleri.py test/cekirdek_modulleri.py **/*.kem tests/**/*.py test/*.sh
-belgeler/kitap/tani-dizini.md	python3 tools/belge/tani_dizini.py	selfhost/codegen.kem tools/belge/tani_nedenleri.tsv belgeler/kitap/[0-9]*.md
+belgeler/kitap/tani-dizini.md	python3 tools/belge/tani_dizini.py	selfhost/codegen.kem tools/belge/tani_nedenleri.tsv belgeler/kitap/[0-9]*.md belgeler/kitap/cozumler.md
+belgeler/stdlib/README.md	python3 tools/belge/stdlib.py --yaz	tools/belge/sozlesme.tsv stdlib/**/*.kem test/stdlib/*.kem tests/stdlib/ek/*.kem
+belgeler/kitap/dizin/kurallar.md	python3 tools/belge/kitap_kapsami.py	belgeler/dil/KEMGU_Dil_Tanimi_1.0.md belgeler/kitap/[0-9]*.md
+docs/drivers/codex91_kapsam.tsv	python3 tools/donusum/kapsam.py	tools/donusum/uret.py
+belgeler/kullanici/komutlar.md	python3 tools/belge/kullanici.py --yaz	tools/codex/dalga27_yardim.py tools/codex/dalga32_kilavuz_indeks.py belgeler/KEMGU_OS_Kullanici_Kilavuzu.md test/ornekler/kem_os_x86_kabuk.kem test/ornekler/kem_os_vfs_ortak.kem runtime/mimari/arm64/kem_vfs_hw.kem test/kullanici/*.kem
+belgeler/kullanici/kisayollar.md	python3 tools/belge/kullanici.py --yaz	tools/codex/dalga27_yardim.py tools/codex/dalga32_kilavuz_indeks.py belgeler/KEMGU_OS_Kullanici_Kilavuzu.md test/ornekler/kem_os_x86_kabuk.kem test/ornekler/kem_os_vfs_ortak.kem runtime/mimari/arm64/kem_vfs_hw.kem test/kullanici/*.kem

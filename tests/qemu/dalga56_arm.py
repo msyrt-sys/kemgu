@@ -81,7 +81,7 @@ def calistir_elf(w, cekirdek, hiz, veri, uret=False, kip=b'ir', olc=None):
         saat = vcpu_saati(q)
         bas = saat()
         ham = bekle(w.name, seri.read_bytes, lambda b: bitis.search(b) or b'ARM TOKEN HATA' in b,
-                    sure=18, surec=p, ilerleme=len, saat=saat)
+                    sure=18, surec=p, ilerleme=len, saat=saat, bildirim=seri)
         if w.name == 'panik37-llvm':
             print(f'{w.name} vCPU={saat()-bas:.3f} sn seri={len(ham)}', flush=True)
         assert bitis.search(ham) and ham.count(BAS) == 1, (w, ham[-250:])

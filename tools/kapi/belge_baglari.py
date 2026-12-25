@@ -2,12 +2,14 @@
 from functools import cache
 from pathlib import Path
 import re
+import subprocess
 from urllib.parse import unquote, urlsplit
 
 from make_tarifleri import tarifleri_oku
 
 KOK = Path.cwd()
 KAYNAK = re.compile(r"(?:[\w.-]+/)*[\w.-]+\.(?:kem|py|sh|md|c|h|mk|tsv|lean|ld|S)$")
+EK_YOL = re.compile(r"(?:[\w.-]+/)+[\w.-]+\.(?:json|toml|yaml|yml|inc|pyi|asm|csv|dat|gz|png|svg|ps1|lua|js|conf|txt)$")
 BAG = re.compile(r"\]\(<?([^\s)>]+)>?(?: [\"'][^)]*)?\)|^\s{0,3}\[[^]]+\]:\s*<?([^\s>]+)")
 KOD = re.compile(r"`([^`\n]+)`")
 MAKE = re.compile(r"^(?:mingw32-)?make\s+(.+)$")
@@ -60,20 +62,23 @@ def baglanti(p, ham):
 
 def komutlar(satir, hedefler):
     satir = re.sub(r"^(?:[A-Z_0-9]+=\S+ +)+", "", satir.split("#", 1)[0])
-    if re.fullmatch(r"calistir_\w+|dalga\d+-[\w-]+", satir):
+    if re.fullmatch(r"(?:calistir|test|kapi)_\w+|dalga\d+-[\w-]+", satir):
         if not any(satir in grup for grup in hedefler):
             yield "hedef", satir
     m = MAKE.match(satir)
     if m:
         parca = m[1].split()
         surucu = "tests/drivers/Makefile.drivers" in parca
+        # Komutta adı geçen bölüm makefile'ının kendi hedefleri de geçerlidir.
+        ek = {h for f in parca if f.startswith("tests/drivers/mk/") and Path(f).is_file()
+              for h in re.findall(r"^([\w.-]+)(?: [\w. -]+)?:(?!=)", Path(f).read_text(encoding="utf-8"), re.M)}
         for i, ad in enumerate(parca):
             if i and parca[i-1] == "-f":
                 if not Path(ad).is_file():
                     yield "makefile", ad
                 continue
             if re.fullmatch(r"[\w.-]+", ad) and not ad.startswith("-") and not ad.isdigit():
-                if ad not in hedefler[surucu]:
+                if ad not in hedefler[surucu] and ad not in ek:
                     yield "hedef", ad
     elif re.match(r"^(?:python3?|bash|sh) ", satir):
         for ad in satir.split()[1:]:
@@ -93,11 +98,36 @@ qemu-system-aarch64 qemu-system-x86_64 python sh ./build/kemgu build/kemgu ./bui
 build/merhaba.exe""".split())
 
 
+@cache
+def dosya_adlari():
+    # build/ içindeki eski ürünler ölü bir kaynak adını gizlememeli.
+    veri = subprocess.check_output(["git", "ls-files", "--cached", "--others",
+                                    "--exclude-standard", "-z"])
+    return {Path(ad).name for ad in veri.decode("utf-8").split("\0") if ad}
+
+
+def kisa_adlar():
+    istisna = set()
+    for satir in Path("tools/belge/kisa_adlar.tsv").read_text(encoding="utf-8").splitlines():
+        belge, adlar, neden = satir.split("\t")
+        metin = Path(belge).read_text(encoding="utf-8")
+        for ad in adlar.split():
+            if (not neden or "/" in ad or not KAYNAK.fullmatch(ad) or ad in dosya_adlari()
+                    or f"`{ad}`" not in metin or (belge, ad) in istisna):
+                raise ValueError(f"Bayat kısa ad kaydı: {belge} {ad}")
+            istisna.add((belge, ad))
+    return istisna
+
+
 def sorunlar(p, hedefler, tarih):
     canli = p.name not in KAYIT and p.parent.name != "arsiv"
     betik = None
     kod = None
-    for no, s in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+    metin = p.read_text(encoding="utf-8")
+    islevler = set(re.findall(r"^(\w+)\(\) \{$", metin, re.M))  # belgede tanımlanan kabuk işlevleri
+    uretilen = set(re.findall(r"(?:-o|--cikti)\s+\"?(build/[\w./-]+)", metin))  # belgedeki komutun ürettiği ikili
+    ornekler = set(re.findall(r"^// dosya: ([a-z0-9_]+\.kem)$", metin, re.M))
+    for no, s in enumerate(metin.splitlines(), 1):
         if s.startswith(("```", "~~~")):
             kod = s[3:].strip() if kod is None else None
             continue
@@ -113,14 +143,20 @@ def sorunlar(p, hedefler, tarih):
                 if son:
                     betik = son[1]
                 ilk = s.strip().removeprefix("$ ").split()
-                if (ilk and not s.startswith((" ", "#")) and ilk[0] not in ARACLAR
+                if (ilk and not s.startswith((" ", "#", "}")) and ilk[0] not in ARACLAR
+                        and ilk[0].removesuffix("()") not in islevler and ilk[0] not in uretilen
                         and "=" not in ilk[0] and not Path(ilk[0]).is_file()):
                     yield no, "komut", ilk[0]
             if kod in ("", "bash", "sh", "shell", "console", "powershell", "text"):
                 for tur, ad in komutlar(s.strip().removeprefix("$ "), hedefler):
                     yield no, tur, ad
             continue
-        for m in BAG.finditer(KOD.sub("", s)):
+        duz = KOD.sub("", s)
+        for ad in re.findall(r"""<(?:a|img)\s+[^>]*?(?:href|src)=["']([^"']+)["']""", duz, re.I):
+            tur = baglanti(p, ad)
+            if tur:
+                yield no, tur, ad
+        for m in BAG.finditer(duz):
             ad = m[1] or m[2]
             tur = baglanti(p, ad)
             if tur:
@@ -130,18 +166,37 @@ def sorunlar(p, hedefler, tarih):
         for ad in KOD.findall(s):
             for tur, yol in komutlar(ad, hedefler):
                 yield no, tur, yol
-            if (KAYNAK.fullmatch(ad) and "/" in ad and not ad.startswith("build/") and
+            if (p.is_relative_to("belgeler") and KAYNAK.fullmatch(ad) and "/" not in ad
+                    and ad not in dosya_adlari() and ad not in ornekler
+                    and (p.as_posix(), ad) not in tarih):
+                yield no, "kısa dosya adı", ad
+            if ((KAYNAK.fullmatch(ad) or EK_YOL.fullmatch(ad)) and "/" in ad and not ad.startswith("build/") and
                     not Path(ad).is_file() and not (p.parent / ad).is_file()):
                 if (p.as_posix(), ad) not in tarih:
                     yield no, "dosya", ad
 
 
+def ceviri():
+    # İngilizce derleme satırları ve kaynak da temiz kopyada koşan örnekle aynı kalmalı.
+    beni = Path("README.md").read_text(encoding="utf-8")
+    for ad, turler in (("install", ("bash",)), ("tour", ("kemgu", "cikti"))):
+        belge = Path(f"belgeler/kullanici/en/{ad}.md").read_text(encoding="utf-8")
+        for tur in turler:
+            blok = re.compile(rf"^```{tur}\n(.*?)^```$", re.M | re.S)
+            ornek, = blok.findall(beni)
+            if blok.findall(belge) != [ornek]:
+                raise ValueError(f"İngilizce {ad} örneği README ile farklı: {tur}")
+
+
 def denetle():
+    ceviri()
     hedefler = [tarifleri_oku(KOK, f) for f in ("Makefile", "tests/drivers/Makefile.drivers")]
-    liste = Path("docs/drivers/codex85_belgeler.tsv")
-    baslik, *satirlar = liste.read_text(encoding="utf-8").splitlines()
-    if baslik.split("\t") != ["yol", "okur", "durum ve ölçüm", "karar", "tarihsel veya dış adlar"]:
-        raise ValueError("Belge envanterinin başlığı yanlış")
+    satirlar = []
+    for liste in sorted(Path("docs/drivers").glob("codex[0-9]*_belgeler.tsv")):
+        baslik, *ek = liste.read_text(encoding="utf-8").splitlines()
+        if baslik.split("\t") != ["yol", "okur", "durum ve ölçüm", "karar", "tarihsel veya dış adlar"]:
+            raise ValueError(f"Belge envanterinin başlığı yanlış {liste}")
+        satirlar.extend(ek)
     tarih, yollar = set(), set()
     for satir in satirlar:
         ad, okur, olcum, karar, eski = satir.split("\t")
@@ -158,10 +213,11 @@ def denetle():
     for ad, yol in sorted(tarih):
         if f"`{yol}`" not in Path(ad).read_text(encoding="utf-8") or Path(yol).is_file():
             hatalar.append(f"Geçersiz tarihsel kayıt: {ad} {yol}")
+    kisa = kisa_adlar()
     for p in dosyalar():
-        for no, tur, ad in sorunlar(p, hedefler, tarih):
+        for no, tur, ad in sorunlar(p, hedefler, tarih | kisa):
             hatalar.append(f"{p}:{no}\t{tur}\t{ad}")
-    print(f"Belge envanteri: {len(yollar)} belge, {len(tarih)} tarihsel/dış ad")
+    print(f"Belge envanteri: {len(yollar)} belge, {len(tarih)} tarihsel/dış ad, {len(kisa)} açıklanmış kısa ad")
     if hatalar:
         raise SystemExit("\n".join(hatalar))
 

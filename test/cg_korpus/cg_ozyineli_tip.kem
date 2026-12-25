@@ -1,0 +1,41 @@
+// Özyineli çeşit ve yapı: kendini `Dizi<..>`, generic yapı, kapanış üzerinden içeren tipin boyu sonludur.
+yapı Kutu<T> { ic: Dizi<T>; }
+yapı Dal { ad: metin; cocuk: Dizi<Dal>; deger: Dizi<seçimlik<Json>>; }
+çeşit Json { Yok, Sayi(tam64), Metin(metin), Dizin(Kutu<Json>), Nesne(Dizi<Cift>), Belki(Dizi<seçimlik<Json>>), F(işlev(Dizi<Json>) -> tam64) }
+yapı Cift { ad: metin; deger: Json; }
+çeşit Agac<T> { Yaprak(T), Dugum(Dizi<Agac<T>>) }
+çeşit Ifade { Lit(tam64), Topla(Dizi<Ifade>), Kosul(Dizi<Dal2>) }
+yapı Dal2 { kos: Ifade; ise: Ifade; }
+işlev top<T>(a: Agac<T>, f: işlev(T) -> tam64) -> tam64 {
+    eşleş a { Agac::Yaprak(x) => { ver f(x); } Agac::Dugum(d) => { değişken t: tam64 = 0; için c: d { t = t + top(c, f); } ver t; } }
+}
+işlev jt(j: Json) -> tam64 {
+    eşleş j {
+        Json::Yok => { ver 0; }
+        Json::Sayi(n) => { ver n; }
+        Json::Metin(m) => { ver metin_uzunluk(m) olarak tam64; }
+        Json::Dizin(k) => { değişken t: tam64 = 0; için e: k.ic { t = t + jt(e); } ver t; }
+        Json::Nesne(k) => { değişken t: tam64 = 0; için e: k { t = t + jt(e.deger); } ver t; }
+        Json::Belki(k) => { değişken t: tam64 = 0; için e: k { eşleş e { değer(q) => { t = t + jt(q); } hiç => { t = t + 1; } } } ver t; }
+        Json::F(f) => { ver f([Json::Sayi(5)]); }
+    }
+}
+işlev id(e: Ifade) -> tam64 { eşleş e { Ifade::Lit(n) => { ver n; } Ifade::Topla(d) => { değişken t: tam64 = 0; için x: d { t = t + id(x); } ver t; } Ifade::Kosul(d) => { eğer id(d[0].kos) != 0 { ver id(d[0].ise); } ver 0; } } }
+işlev uret(n: tam32) -> Json { eğer n == 0 { ver Json::Metin(metin_birlestir("a", "bc")); } ver Json::Dizin(Kutu { ic: [uret(n - 1), uret(n - 1)] }); }
+işlev main() -> tam32 {
+    değişken b: tam64 = 8589934592;
+    değişken a: Agac<tam64> = Agac::Dugum([Agac::Yaprak(b), Agac::Dugum([Agac::Yaprak(b), Agac::Dugum([])])]);
+    eğer top(a, |x: tam64| x) != 2 * b { ver 1; }
+    değişken m = Agac::Dugum([Agac::Yaprak("abc")]);
+    eğer top(m, |x: metin| metin_uzunluk(x) olarak tam64) != 3 { ver 2; }
+    değişken j = Json::Dizin(Kutu { ic: [Json::Sayi(b), Json::Yok, Json::Nesne([Cift { ad: "k", deger: Json::Metin("on") }]), Json::Belki([değer(Json::Sayi(3)), hiç]), Json::F(|d: Dizi<Json>| jt(d[0]))] });
+    eğer jt(j) != b + 11 { ver 3; }
+    değişken t: tam64 = 0; değişken i = 0;
+    iken i < 300 { t = t + jt(uret(5)); i = i + 1; }
+    eğer t != 28800 { ver 4; }
+    değişken d = Dal { ad: "x", cocuk: [Dal { ad: "y", cocuk: [], deger: [] }], deger: [değer(j)] };
+    eğer dizi_boyut(d.cocuk[0].cocuk) != 0 { ver 5; }
+    eşleş d.deger[0] { değer(q) => { eğer jt(q) != b + 11 { ver 6; } } hiç => { ver 7; } }
+    eğer id(Ifade::Kosul([Dal2 { kos: Ifade::Lit(b), ise: Ifade::Topla([Ifade::Lit(b), Ifade::Lit(1)]) }])) != b + 1 { ver 8; }
+    ver 42;
+}

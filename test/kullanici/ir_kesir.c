@@ -48,8 +48,23 @@ void ir_kesir_yaz(uint64_t bit)
     default: __builtin_trap(); \
     }
 
+/* `llvm.fpto{s,u}i.sat`: sınıra doyar, NaN 0. Sonuç hedef genişliğe kırpılmış ham bittir. */
+static uint64_t doyur(double x, int bit, int isaretsiz)
+{
+    uint64_t hepsi = ~(uint64_t)0 >> (64 - bit), ust = hepsi >> !isaretsiz;
+    double sinir = 2.0 * (double)((ust >> 1) + 1);      /* ust + 1, tam gösterilir */
+    if (x != x) return 0;
+    if (x >= sinir) return ust;
+    if (isaretsiz) return x > 0 ? (uint64_t)x : 0;
+    return x < -sinir ? ust + 1 : (uint64_t)(int64_t)x & hepsi;
+}
+
 uint64_t ir_kesir_islem(uint64_t a, uint64_t b, int op)
 {
+    if (op == 22) return a ^ (uint64_t)1 << 63;
+    if (op == 23) return (uint32_t)a ^ (uint32_t)1 << 31;
+    if (op >= 1024)                                     /* 1024 + 4 * hedef bit + 2 * dar kaynak + işaretsiz */
+        return doyur(op & 2 ? (Dar){.bit = (uint32_t)a}.x : (Genis){.bit = a}.x, (op - 1024) >> 2, op & 1);
     Dar x = {.bit = (uint32_t)a}, y = {.bit = (uint32_t)b};
     Genis u = {.bit = a}, v = {.bit = b};
     if (op == 19) return (Genis){.x = x.x}.bit;

@@ -17,7 +17,7 @@
 | Görev | İşi başka bir yürütme akışında başlatan çağrının beklenebilir sonucu. | [DT-ES-001](KEMGU_Dil_Tanimi_1.0.md#dt-es-001) |
 | Kanal | Görevler arasında öğe taşıyan kuyruk. | [DT-ES-004](KEMGU_Dil_Tanimi_1.0.md#dt-es-004) |
 | Kapanış | Kullanacağı çevre değerlerini de taşıyan işlev. | [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005) |
-| Kapsayıcılık | Kapalı tipin bütün üst düzey varyantlarının karşılanması. | [DT-TIP-007](KEMGU_Dil_Tanimi_1.0.md#dt-tip-007) |
+| Kapsayıcılık | Kapalı tipin bütün değerlerinin kollarca karşılanması. | [DT-TIP-007](KEMGU_Dil_Tanimi_1.0.md#dt-tip-007) |
 | Lineer değer | Bir çıkış yolunda yalnız bir kez tüketilen değer. | [DT-BEL-002](KEMGU_Dil_Tanimi_1.0.md#dt-bel-002) |
 | Literal | Değerin doğrudan kaynakta yazılmış biçimi. | [DT-SOZ-002](KEMGU_Dil_Tanimi_1.0.md#dt-soz-002) |
 | Özellik | Bir tipten beklenen yöntemlerin bildirimi. | [DT-TIP-006](KEMGU_Dil_Tanimi_1.0.md#dt-tip-006) |
@@ -49,6 +49,7 @@
 | [DT-TIP-009](KEMGU_Dil_Tanimi_1.0.md#dt-tip-009) | Tip eşitliği |
 | [DT-TIP-010](KEMGU_Dil_Tanimi_1.0.md#dt-tip-010) | Özellik sınırı |
 | [DT-TIP-011](KEMGU_Dil_Tanimi_1.0.md#dt-tip-011) | Varyant yükü |
+| [DT-TIP-012](KEMGU_Dil_Tanimi_1.0.md#dt-tip-012) | Özyineli tipler |
 | [DT-MOD-001](KEMGU_Dil_Tanimi_1.0.md#dt-mod-001) | Ad çözümü ve gölgeleme |
 | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) | Modül yolları ve görünürlük |
 | [DT-MOD-003](KEMGU_Dil_Tanimi_1.0.md#dt-mod-003) | Dosya sınırında erişim |
@@ -79,7 +80,7 @@ Kitap dosyaları değişmedi.
 |---|---|
 | [İlk program](../kitap/01-baslangic.md) | [DT-SOZ-001](KEMGU_Dil_Tanimi_1.0.md#dt-soz-001), [DT-SOZ-003](KEMGU_Dil_Tanimi_1.0.md#dt-soz-003), [DT-TIP-001](KEMGU_Dil_Tanimi_1.0.md#dt-tip-001), [DT-TIP-002](KEMGU_Dil_Tanimi_1.0.md#dt-tip-002), [DT-TIP-003](KEMGU_Dil_Tanimi_1.0.md#dt-tip-003), [DT-CAL-001](KEMGU_Dil_Tanimi_1.0.md#dt-cal-001) |
 | [Denetim akışı ve işlevler](../kitap/02-akis.md) | [DT-SOZDIZIM-001](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-001), [DT-SOZDIZIM-002](KEMGU_Dil_Tanimi_1.0.md#dt-sozdizim-002), [DT-TIP-005](KEMGU_Dil_Tanimi_1.0.md#dt-tip-005), [DT-MOD-001](KEMGU_Dil_Tanimi_1.0.md#dt-mod-001) |
-| [Veriyi modelleme](../kitap/03-veri.md) | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004), [DT-TIP-007](KEMGU_Dil_Tanimi_1.0.md#dt-tip-007), [DT-TIP-011](KEMGU_Dil_Tanimi_1.0.md#dt-tip-011) |
+| [Veriyi modelleme](../kitap/03-veri.md) | [DT-TIP-004](KEMGU_Dil_Tanimi_1.0.md#dt-tip-004), [DT-TIP-007](KEMGU_Dil_Tanimi_1.0.md#dt-tip-007), [DT-TIP-011](KEMGU_Dil_Tanimi_1.0.md#dt-tip-011), [DT-TIP-012](KEMGU_Dil_Tanimi_1.0.md#dt-tip-012) |
 | [Bellek ve yaşam süresi](../kitap/04-bellek.md) | [DT-BEL-001](KEMGU_Dil_Tanimi_1.0.md#dt-bel-001), [DT-BEL-005](KEMGU_Dil_Tanimi_1.0.md#dt-bel-005), [DT-BEL-007](KEMGU_Dil_Tanimi_1.0.md#dt-bel-007), [DT-CAL-002](KEMGU_Dil_Tanimi_1.0.md#dt-cal-002) |
 | [Tek kullanımlık değerler](../kitap/05-tekkez.md) | [DT-BEL-002](KEMGU_Dil_Tanimi_1.0.md#dt-bel-002), [DT-BEL-006](KEMGU_Dil_Tanimi_1.0.md#dt-bel-006) |
 | [Genel işlevler ve modüller](../kitap/06-moduller.md) | [DT-TIP-006](KEMGU_Dil_Tanimi_1.0.md#dt-tip-006), [DT-TIP-010](KEMGU_Dil_Tanimi_1.0.md#dt-tip-010), [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002), [DT-MOD-003](KEMGU_Dil_Tanimi_1.0.md#dt-mod-003) |

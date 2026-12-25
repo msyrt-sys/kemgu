@@ -24,18 +24,14 @@
 //   - T, `<` destekli olmalı (sayısal tipler). Karşılaştırma işlevi
 //     parametresi (özel öncelik) constraint sistemi oturunca V2.
 //
-// Karmaşıklık: ekle/cek O(log n), kur O(n), tepe O(1) (boyut O(n) —
-// uzunluk primitifi olmadığı için sayım; bkz. yigin.kem).
+// Ekleme amorti O(log n), kurma O(n), tepe ve boyut O(1).
+// Çıkarma yeni diziye kopyalama nedeniyle O(n).
 
 // --- Sorgular ---
 
 // Eleman sayısı.
 genel işlev obek_boyut<T>(o: Dizi<T>) -> tam32 {
-    değişken n: tam32 = 0;
-    için x: o {
-        n = n + 1;
-    }
-    ver n;
+    ver dizi_boyut(o);
 }
 
 // Boş mu?

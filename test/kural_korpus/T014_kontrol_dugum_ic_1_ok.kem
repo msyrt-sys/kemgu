@@ -1,0 +1,3 @@
+// OK 573668719
+işlev f<T>(x: T) -> T { ver x; }
+işlev g() { değişken y = f(1); }

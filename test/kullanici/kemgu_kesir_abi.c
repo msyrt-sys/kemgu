@@ -62,6 +62,9 @@ KIYAS(__gtdf2)
 KIYAS(__ltdf2)
 KIYAS(__ledf2)
 
+/* Doyan tamsayı dönüşümü NaN'ı bununla ayırır. */
+int __unorddf2(uint64_t a, uint64_t b) { return (a & ~EKSI) > SON || (b & ~EKSI) > SON; }
+
 /* m * 2^us tam temsil edilemiyorsa sessizce bit atma. */
 static uint64_t kur(uint64_t m, int us)
 {

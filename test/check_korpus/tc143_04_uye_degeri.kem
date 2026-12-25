@@ -1,0 +1,17 @@
+// Değer konumunda generic işlev T014, olmayan modül üyesi T002, modül üyesinin tipi bilinir (T001).
+işlev kim<T>(x: T) -> T { ver x; }
+modül m {
+    genel sabit A: tam32 = 1;
+    genel işlev g<T>(x: T) -> T { ver x; }
+    genel işlev f() -> tam32 { ver 1; }
+}
+işlev uy(g: işlev() -> metin) -> metin { ver g(); }
+işlev ui(g: işlev() -> tam32) -> tam32 { ver g(); }
+işlev a1() { değişken f = kim; }
+işlev a2() { değişken f = m::g; }
+işlev a3() -> tam32 { ver m::B; }
+işlev a4() { yazdir_metin(m::A); }
+işlev a5() { uy(m::f); }
+işlev a6() -> metin { ver m::A; }
+işlev iyi() -> tam32 { değişken f = m::f; değişken a: tam32 = m::A; ver ui(m::f) + f() + a + m::g(1) + kim(2); }
+işlev main() -> tam32 { ver 0; }

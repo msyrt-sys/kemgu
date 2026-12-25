@@ -95,6 +95,10 @@ genel işlev du_satir_bas(t: &değişken DuTampon,no: tam32) -> tam32 {
     }
     ver p;
 }
+// Yükleyici satır başlangıçlarını kopyayla aynı geçişte elde edebilir.
+genel işlev du_indeks_kur(t: &değişken DuTampon,baslar: Dizi<tam32>) {
+    t.satirlar=baslar; t.satir_adet=dizi_boyut(baslar);
+}
 genel işlev du_indeksle(t: &değişken DuTampon) {
     t.satirlar=dizi_olustur(t.boy/32+1);
     dizi_ekle(t.satirlar,0);

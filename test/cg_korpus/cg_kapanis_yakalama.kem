@@ -1,0 +1,58 @@
+// Yakalama ada değil bağlamaya bakar; çağrıya verilen kapanış kaçmaz; opak `T` taşıyan kap ve sonuç yerelin adresini tutamaz.
+çeşit H { D, I(tam32) }
+yapı N { s: tam32; }
+yapı M<T> { n: tam32; v: Dizi<T>; }
+yapı O<D> { d: Dizi<D>; n: tam32; }
+özellik Olcu { işlev z(&kendin) -> tam64; işlev k(&kendin) -> tam64 { değişken a = kendin.z(); değişken g = |x: tam64| x + a; ver g(2); } }
+yapı K { e: tam64; }
+uygula Olcu için K { işlev z(&kendin) -> tam64 { ver kendin.e; } }
+uygula<D> O<D> {
+    işlev yer(&değişken kendin, a: &K) -> tam64 { ver a.e; }
+    işlev al(&değişken kendin, a: K) -> tam64 { ver kendin.yer(&a); }
+    işlev koy(&değişken kendin, x: D) { dizi_ekle(kendin.d, x); }
+    işlev aktar(&değişken kendin, s: &O<D>) { değişken x: D = s.d[0]; kendin.koy(x); kendin.koy(s.d[1]); }
+}
+işlev uy(f: işlev(H) -> metin) -> metin { ver f(H::I(4)); }
+işlev uyi(f: işlev(tam32) -> tam64) -> tam64 { ver f(1); }
+işlev bir_kez<T>(x: T) -> T { değişken h = || x; ver h(); }
+işlev iki_kez<A, B>(f: işlev(A) -> B, a: A) -> B { değişken h = || f(a); ver h(); }
+işlev doldur<T>(n: tam32, f: işlev(tam32) -> T) -> M<T> {
+    değişken v: Dizi<T> = [];
+    değişken i = 0;
+    iken i < n { dizi_ekle(v, f(i)); i = i + 1; }
+    ver M { n: n, v: v };
+}
+işlev ters<T>(m: &M<T>) -> M<T> { ver doldur(m.n, |i: tam32| m.v[m.n - 1 - i]); }
+işlev yerelden<T>(x: T, y: T) -> M<T> { değişken yv = [x, y]; değişken f = |i: tam32| yv[1 - i]; ver doldur(2, f); }
+işlev kirlet() -> tam32 { değişken i = 0; değişken s = ""; iken i < 200 { s = metin_birlestir(s, "zz"); i = i + 1; } ver metin_uzunluk(s); }
+işlev main() -> tam32 {
+    değişken c = |x: H| { eşleş x { H::D => { ver "#"; } H::I(n) => { ver tam_metin(n olarak tam64); } } };
+    eğer değil metin_esit(uy(c), "4") { ver 1; }
+    için n: [N { s: 1 }] { eğer n.s != 1 { ver 2; } }
+    değişken d: Dizi<tam64> = [4, 8589934592];
+    değişken f = |i: tam32| d[i];
+    değişken g = |i: tam32| f(i) + 1;
+    eğer uyi(f) != 8589934592 { ver 3; }
+    eğer uyi(g) != 8589934593 { ver 4; }
+    değişken z = "abc";
+    { değişken u = z; eğer metin_uzunluk(u) != 3 { ver 5; } }
+    { değişken u = || z; değişken r = u(); eğer metin_uzunluk(r) != 3 { ver 6; } }
+    eğer bir_kez(8589934592) != 8589934592 { ver 7; }
+    eğer iki_kez(|x: tam64| x + 2, 8589934592) != 8589934594 { ver 8; }
+    değişken a = doldur(3, |i: tam32| tam_metin(i olarak tam64 + 10));
+    değişken b = ters(&a);
+    değişken y = yerelden(metin_birlestir("p", "q"), metin_birlestir("r", "st"));
+    kirlet();
+    eğer değil metin_esit(b.v[0], "12") { ver 9; }
+    eğer değil metin_esit(b.v[2], "10") { ver 10; }
+    eğer değil metin_esit(y.v[0], "rst") { ver 11; }
+    eğer değil metin_esit(y.v[1], "pq") { ver 12; }
+    değişken o: O<metin> = O { d: [], n: 0 };
+    eğer o.al(K { e: 8589934592 }) != 8589934592 { ver 13; }
+    değişken o2: O<metin> = O { d: a.v, n: 0 };
+    o.aktar(&o2);
+    eğer değil metin_esit(o.d[1], "11") { ver 14; }
+    değişken k = K { e: 8589934592 };
+    eğer k.k() != 8589934594 { ver 15; }
+    ver 42;
+}

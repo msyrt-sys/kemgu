@@ -120,7 +120,7 @@ ihlal	C sekil icin	CT001
 ihlal	C metin	CT003
 ihlal	Y iki	CP005
 ihlal	Y sonra	CP005
-ihlal	Y generic iki	CP004,LR002
+ihlal	Y generic iki	LR002
 ihlal	Y kutu	LR002
 ihlal	Y secimlik	L001
 ihlal	Y dal	L005
@@ -153,7 +153,7 @@ ihlal	S ref alan yaz	T022
 ihlal	S ref yukselt	T001,T022
 ihlal	S ref yukselt cagri	T001,T022
 ihlal	S ref yukselt &degisken *	T022
-ihlal	S ref dizi	ACIK
+ihlal	S ref dizi	T022
 ihlal	S ref dizi yaz	T022
 ihlal	S kendin yaz	T022
 ihlal	S ref generic	T001,T022
@@ -169,18 +169,18 @@ ihlal	N bos ref	T001
 ihlal	N sifir ref	T001
 ihlal	N esles eksik	M001
 ihlal	D dizi sonra	L002
-ihlal	D dizi kapanis degisken	G005
+ihlal	D dizi kapanis degisken	L002
 ihlal	D yapi sonra	L002
-ihlal	D takma ad	ACIK
+ihlal	D takma ad	L002
 ihlal	D iki gorev	L002
 ihlal	D ref	DRF008
-ihlal	D ref yapi	ACIK
-ihlal	D ref dizi	ACIK
-ihlal	D ref kapanis	ACIK
+ihlal	D ref yapi	DRF008
+ihlal	D ref dizi	DRF008
+ihlal	D ref kapanis	DRF008
 ihlal	D kanal sonra	L002
-ihlal	D kanal takma ad	ACIK
-ihlal	D kanal yapi	ACIK
-ihlal	D kanal ref	ACIK
+ihlal	D kanal takma ad	L002
+ihlal	D kanal yapi	DRF006,L002
+ihlal	D kanal ref	DRF008
 ihlal	D gorev iki birlestir	L002
 ihlal	D gorev sizinti	L001
 ihlal	D kuresel	E010

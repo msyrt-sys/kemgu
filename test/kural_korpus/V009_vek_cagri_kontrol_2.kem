@@ -1,0 +1,2 @@
+// RET V009 2 49 2103907961
+işlev f(a: vektör<tam32, 4>) { vektor_ve_azalt(a); }

@@ -1,0 +1,31 @@
+// python3 -c 'print(36*2048, 4096+36*2048-1)'
+kullan drivers::disk::bolum_kimlik::{ GptYeniBolum, gpt_olustur, gpt_konum, gpt_kimlikli };
+kullan drivers::disk::ortak_kur::{ ortak_plan };
+kullan drivers::disk::kemgu_kimlik::{ kemgu_kimlik };
+kullan drivers::ortak::bayt::{ bayt_sifir, yaz_le32 };
+işlev main() -> tam32 {
+    değişken id: Dizi<dtam8> = bayt_sifir(16);
+    yaz_le32(id,0,123);
+    değişken ps: Dizi<GptYeniBolum> = [GptYeniBolum {bas:80000,adet:16000},GptYeniBolum {bas:2048,adet:2048}];
+    eşleş gpt_olustur(100000,ps,id) {
+        hata(e)=>{ver 1;} tamam(g)=>{
+            eşleş ortak_plan(100000,g.mbr,[],g.yedek,g.girdiler,g.girdiler,id) { hata(e)=>{} tamam(v)=>{ver 2;} }
+            eşleş ortak_plan(100000,g.mbr,g.ana,g.yedek,g.girdiler,g.girdiler,id) {
+                hata(e)=>{ver 3;} tamam(v)=>{
+                    eğer v.veri.bas!=4097 veya v.veri.adet!=73727 { ver 4; }
+                    eşleş gpt_konum(v.gpt.ana,100000) { hata(e)=>{ver 5;} tamam(k)=>{
+                        eşleş gpt_kimlikli(k,v.gpt.girdiler) { hata(e)=>{ver 6;} tamam(xs)=>{
+                            eşleş kemgu_kimlik(v.gpt.ana,xs,v.imza,dizi_al(xs,2)) {
+                                hata(e)=>{ver 7;} tamam(p)=>{eğer p.bas+p.adet-1!=77823 { ver 8; }}
+                            }
+                        } }
+                    } }
+                    eşleş ortak_plan(100000,v.gpt.mbr,v.gpt.ana,v.gpt.yedek,v.gpt.girdiler,v.gpt.girdiler,id) {
+                        hata(e)=>{} tamam(b)=>{ver 9;}
+                    }
+                }
+            }
+        }
+    }
+    ver 0;
+}

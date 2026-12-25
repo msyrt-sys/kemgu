@@ -1,0 +1,141 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::depo::gunluk::*;
+// Tek yazıcı. Her istek diskteki son kesinleşmiş kaydı görür.
+// K anahtar değer, S anahtar, A anahtar ve D (daralt).
+yapı Dizin {
+    ad: Dizi<metin>;
+    veri: Dizi<metin>;
+}
+
+işlev komut_isle(d: &değişken Dizin, s: metin, eski: mantıksal) -> sonuç<metin, metin> {
+    değişken p = ayir(s, 32);
+    değişken n = dizi_boyut(p);
+    eğer n < 2 veya p[1] == "" {
+        ver hata("anahtar");
+    }
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d.ad) ve dizi_al(d.ad, i) != p[1] {
+        i = i + 1;
+    }
+    değişken varmi = i < dizi_boyut(d.ad);
+    eğer n == 2 ve p[0] == "A" ve değil eski {
+        eğer değil varmi veya dizi_al(d.veri, i) == "" {
+            ver hata("yok");
+        }
+        ver tamam(dizi_al(d.veri, i));
+    }
+    değişken v: metin = "";
+    eğer n == 3 ve p[0] == "K" ve p[2] != "" {
+        v = p[2];
+    }
+    değilse eğer n != 2 veya p[0] != "S" {
+        ver hata("komut");
+    }
+    eğer varmi {
+        dizi_yaz(d.veri, i, v);
+    }
+    değilse {
+        dizi_ekle(d.ad, p[1]);
+        dizi_ekle(d.veri, v);
+    }
+    ver tamam("ok");
+}
+
+işlev daralt(d: &Dizin, yol: metin) -> mantıksal {
+    değişken b: Dizi<tam8> = [];
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(d.ad) {
+        değişken v = dizi_al(d.veri, i);
+        eğer v != "" {
+            değişken k = kayit(uc("K ", dizi_al(d.ad, i), ek(" ", v)));
+            için x: metin_baytlari(k) {
+                dizi_ekle(b, x);
+            }
+        }
+        i = i + 1;
+    }
+    değişken s = metin_baytlardan(b, 0, dizi_boyut(b));
+    değişken gecici = ek(yol, ".yeni");
+    eğer değil kaydet(gecici, "yazma", s) {
+        ver yanlış;
+    }
+    ver dosya_yeniden_adlandir(gecici, yol) == 0;
+}
+
+işlev calis(g: Gunluk, yol: metin, s: metin) -> sonuç<metin, metin> {
+    değişken a: Dizi<metin> = [];
+    değişken v: Dizi<metin> = [];
+    değişken d = Dizin { ad: a, veri: v };
+    için k: g.satirlar {
+        eşleş komut_isle(&değişken d, k, doğru) {
+            hata(m) => {
+                ver hata(ek("günlük ", m));
+            }
+            tamam(t) => {
+            }
+        }
+    }
+    // Bozuk bir tam kayıt varsa buraya gelmeden dururuz.
+    eğer g.yarim veya s == "D" {
+        eğer değil daralt(&d, yol) {
+            ver hata("daraltma");
+        }
+        eğer s == "D" {
+            ver tamam("ok");
+        }
+    }
+    eşleş komut_isle(&değişken d, s, yanlış) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(t) => {
+            eğer bayt(s, 0) != 65 ve değil kaydet(yol, "ekleme", kayit(s)) {
+                ver hata("yazma");
+            }
+            ver tamam(t);
+        }
+    }
+    ver hata("işlem");
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    eğer dizi_boyut(ayir(s, 10)) != 1 {
+        ver hata("satır");
+    }
+    değişken yol = "depo94.log";
+    eşleş ac(yol) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(g) => {
+            ver calis(g, yol, s);
+        }
+    }
+    ver hata("açma");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

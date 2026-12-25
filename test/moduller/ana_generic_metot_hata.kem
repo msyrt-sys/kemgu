@@ -1,0 +1,10 @@
+// Aynı metotların argümanı ve dönüşü başka modülden de denetlenir: T001 (satır 6, 8), T020 (satır 7).
+kullan generic_metot_mod;
+işlev main() -> tam32 {
+    değişken z: tam64 = 5;
+    değişken a = generic_metot_mod::mk(z, || z);
+    a.koy("x");
+    a.uy(|x: tam64| { ver "a"; });
+    değişken y: metin = a.al();
+    ver 42;
+}

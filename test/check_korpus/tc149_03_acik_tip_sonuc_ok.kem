@@ -1,0 +1,11 @@
+yapı K<T> { v: T; }
+işlev id<T>(v: T) -> T { ver v; }
+işlev ilk<A, B>(a: K<A>, b: B) -> K<A> { ver a; }
+işlev sar<U>(x: U) -> K<U> { ver K { v: id::<U>(x) }; }
+işlev main() -> tam32 {
+    değişken k: K<Dizi<tam32>> = K { v: [1, 2, 3] };
+    değişken s: K<Dizi<tam32>> = id::<K<Dizi<tam32>>>(k);
+    değişken t: K<K<metin>> = ilk::<K<metin>, tam64>(K { v: K { v: "a" } }, 5);
+    değişken u: K<tam64> = sar::<tam64>(5);
+    ver s.v[0] + metin_uzunluk(t.v.v) + (u.v olarak tam32);
+}

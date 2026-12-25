@@ -1,0 +1,2 @@
+genel çeşit H { A(tam64), B }
+genel işlev f(x: tam64) -> sonuç<tam64, H> { eğer x > 0 { ver tamam(x); } ver hata(H::A(x)); }

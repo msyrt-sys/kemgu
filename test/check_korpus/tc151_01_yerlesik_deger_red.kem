@@ -1,0 +1,8 @@
+// Tek bir işlev tipi olmayan ya da `güvensiz` isteyen yerleşik değer olamaz (T002); ötekilerde imza uymalı (T001).
+işlev main() -> tam32 {
+    değişken a = dizi_boyut;                                  // T002
+    değişken b = bellek_al;                                   // T002
+    değişken c = dur;                                         // T002
+    değişken e: işlev(tam32) -> tam32 = metin_uzunluk;        // T001
+    ver 42;
+}

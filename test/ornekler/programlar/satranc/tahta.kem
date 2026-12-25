@@ -1,0 +1,170 @@
+kullan test::ornekler::programlar::ortak::*;
+// a8 = 0, h1 = 63. Beyaz taşların işareti pozitif.
+// Piyon 1, at 2, fil 3, kale 4, vezir 5, şah 6.
+genel yapı Konum {
+    genel kare: Dizi<tam32>;
+    genel taraf: tam32;
+    genel rok: tam32;
+    genel gecis: tam32;
+}
+
+genel işlev mutlak(x: tam32) -> tam32 {
+    eğer x < 0 {
+        ver -x;
+    }
+    ver x;
+}
+
+işlev tas(b: tam32) -> tam32 {
+    değişken i: tam32 = 0;
+    iken i < 6 {
+        eğer b == bayt("PNBRQK", i) {
+            ver i + 1;
+        }
+        eğer b == bayt("pnbrqk", i) {
+            ver -1 - i;
+        }
+        i = i + 1;
+    }
+    ver 0;
+}
+
+genel işlev fen(s: metin) -> sonuç<Konum, metin> {
+    değişken p = ayir(s, 32);
+    eğer dizi_boyut(p) != 4 ve dizi_boyut(p) != 6 {
+        ver hata("FEN");
+    }
+    değişken satirlar = ayir(p[0], 47);
+    eğer dizi_boyut(satirlar) != 8 {
+        ver hata("tahta");
+    }
+    değişken d: Dizi<tam32> = [];
+    değişken beyaz: tam32 = 0;
+    değişken siyah: tam32 = 0;
+    için sat: satirlar {
+        değişken bas = dizi_boyut(d);
+        değişken i: tam32 = 0;
+        iken i < metin_uzunluk(sat) {
+            değişken b = bayt(sat, i);
+            eğer b > 48 ve b <= 56 {
+                iken b > 48 {
+                    dizi_ekle(d, 0);
+                    b = b - 1;
+                }
+            }
+            değilse {
+                değişken t = tas(b);
+                eğer t == 0 {
+                    ver hata("taş");
+                }
+                eğer t == 6 {
+                    beyaz = beyaz + 1;
+                }
+                eğer t == -6 {
+                    siyah = siyah + 1;
+                }
+                dizi_ekle(d, t);
+            }
+            i = i + 1;
+        }
+        eğer dizi_boyut(d) != bas + 8 {
+            ver hata("satır");
+        }
+    }
+    eğer beyaz != 1 veya siyah != 1 {
+        ver hata("şah");
+    }
+    değişken taraf: tam32 = 1;
+    eğer p[1] == "b" {
+        taraf = -1;
+    }
+    değilse eğer p[1] != "w" {
+        ver hata("taraf");
+    }
+    değişken hak: tam32 = 0;
+    eğer p[2] != "-" {
+        değişken i: tam32 = 0;
+        iken i < metin_uzunluk(p[2]) {
+            değişken j: tam32 = 0;
+            iken j < 4 ve bayt("KQkq", j) != bayt(p[2], i) {
+                j = j + 1;
+            }
+            eğer j == 4 {
+                ver hata("rok");
+            }
+            hak = hak | (1 << j);
+            i = i + 1;
+        }
+    }
+    değişken g: tam32 = -1;
+    eğer p[3] != "-" {
+        değişken x = bayt(p[3], 0) - 97;
+        değişken y = 56 - bayt(p[3], 1);
+        eğer metin_uzunluk(p[3]) != 2 veya x < 0 veya x > 7 veya (y != 2 ve y != 5) {
+            ver hata("geçiş");
+        }
+        g = y * 8 + x;
+    }
+    ver tamam(Konum { kare: d, taraf: taraf, rok: hak, gecis: g });
+}
+
+genel işlev ad(i: tam32) -> metin {
+    ver ek(kod_metin(97 + i % 8), say(8 - i / 8));
+}
+
+işlev yon(x: tam32) -> tam32 {
+    eğer x < 0 {
+        ver -1;
+    }
+    eğer x > 0 {
+        ver 1;
+    }
+    ver 0;
+}
+
+// Şah güvenliğini sınarken piyonun ilerleyişi değil çaprazı önemlidir.
+genel işlev vurur(d: Dizi<tam32>, a: tam32, b: tam32) -> mantıksal {
+    eğer a == b {
+        ver yanlış;
+    }
+    değişken dx = b % 8 - a % 8;
+    değişken dy = b / 8 - a / 8;
+    değişken x = mutlak(dx);
+    değişken y = mutlak(dy);
+    değişken t = mutlak(d[a]);
+    eğer t == 1 {
+        ver x == 1 ve dy == -d[a];
+    }
+    eğer t == 2 {
+        ver x * y == 2;
+    }
+    eğer t == 6 {
+        ver x <= 1 ve y <= 1;
+    }
+    eğer t == 0 veya (x != y ve x * y != 0) {
+        ver yanlış;
+    }
+    eğer (t == 3 ve x != y) veya (t == 4 ve x == y) {
+        ver yanlış;
+    }
+    değişken adim = yon(dx) + 8 * yon(dy);
+    değişken i = a + adim;
+    iken i != b {
+        eğer d[i] != 0 {
+            ver yanlış;
+        }
+        i = i + adim;
+    }
+    ver doğru;
+}
+
+genel işlev tehdit(d: Dizi<tam32>, b: tam32, taraf: tam32) -> mantıksal {
+    değişken i: tam32 = 0;
+    iken i < 64 {
+        eğer d[i] * taraf < 0 ve vurur(d, i, b) {
+            ver doğru;
+        }
+        i = i + 1;
+    }
+    ver yanlış;
+}

@@ -75,7 +75,10 @@ void kdl_bolge_serbest(KdlBolge *b);
 #  define KDL_SAYAC_IP 1
 uint64_t kdl_bolge_olustur_toplam(void);
 uint64_t kdl_bolge_serbest_toplam(void);
-void kdl_bolge_ip_bitti(void);   /* iş parçacığı biterken: sayaç bloğu sonraki iş parçacığına kalır */
+void kdl_bolge_ip_bitti(void);   /* iş parçacığı biterken: sayaç bloğu (ve genel bölgesi) sonraki iş parçacığına kalır */
+/* İş parçacığının GENEL bölgesi (hiç serbest bırakılmaz). Tek ortak bölge kilitsizdi: iki görev aynı anda `metin_kes`
+ * çağırınca aynı baytları alıyordu (C90-003, sessiz yanlış metin). */
+KdlBolge *kdl_ip_genel_bolge(void);
 #  define kdl_bolge_olustur_sayisi kdl_bolge_olustur_toplam()
 #  define kdl_bolge_serbest_sayisi kdl_bolge_serbest_toplam()
 #else
@@ -107,7 +110,7 @@ KdlBolge *kdl_tahliye_hedef(const KdlTahliye *t);
 int kdl_tahliye_is_ekle(KdlTahliye *t, KdlTahliyeYuruyucu f, void *nesne);
 int kdl_tahliye_is_al(KdlTahliye *t, KdlTahliyeYuruyucu *f, void **nesne);
 /* [D-834] E4k-A2b döngü bölgesi (kdl_bolge.c C bölge dalı) */
-extern uint64_t kdl_tahliye_sayisi;   /* teşhis/test: başlatılan tahliye sayısı */
+extern KDL_SAYAC_T kdl_tahliye_sayisi;   /* teşhis/test: başlatılan tahliye sayısı */
 extern KDL_SAYAC_T kdl_bolge_canli_bayt;   /* [D-834] canlı blok kapasitesi toplamı */
 extern KDL_SAYAC_T kdl_bolge_tepe_bayt;    /* [D-834] onun tepesi */
 uint64_t kdl_bolge_kullanim(const KdlBolge *b);
@@ -125,13 +128,15 @@ KdlBolge *kdl_tahliye_aktif_al(void);
 void *kdl_tahliye_ust_al(void);
 KdlTahliye *kdl_tahliye_yukselt_basla(void *hedef, void *sp);
 void kdl_tahliye_yukselt_bitir(KdlTahliye *t);
-extern uint64_t kdl_tahliye_yukseltme_sayisi;
+extern KDL_SAYAC_T kdl_tahliye_yukseltme_sayisi;
 void kdl_tahliye_metin(KdlTahliye *t, void *yer);
 void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f);
 void kdl_tahliye_isle(KdlTahliye *t);
 void *kdl_tahliye_dizi_eleman(void *d, int32_t i);   /* [D-841] */
 /* [D-770] b bu is parcacigi tarafindan mi olusturuldu? (dizi buyumesi icin) */
 int kdl_bolge_bu_is_parcacigi(const KdlBolge *b);
+/* Blokları başka bölgeye eklenmişse (kdl_bolge_ekle) o bölge, değilse kendisi. */
+KdlBolge *kdl_bolge_asil(KdlBolge *b);
 /* [D-777] p aktif blogun en son tahsisiyse yerinde yeni_n bayta uzat (1) yoksa 0. */
 int kdl_bolge_uzat(KdlBolge *b, void *p, uint64_t eski_n, uint64_t yeni_n);
 

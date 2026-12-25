@@ -1,0 +1,2 @@
+// RET V010 2 98 594145190
+işlev f(a: vektör<mantıksal, 4>, b: vektör<tam32, 8>, m: vektör<mantıksal, 8>) { vektor_sec(a,b,b); }

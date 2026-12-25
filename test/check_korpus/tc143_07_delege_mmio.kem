@@ -1,0 +1,13 @@
+// `delege` kaynağın yetki türünü verir (T020/T001); `mmio_yaz32/16` daha geniş değeri sessizce kırpmaz (MM003).
+işlev c1(y: yetki<Dosya>) -> yetki<Soket> { değişken a = delege(y, 1); geri_al(y); ver a; }
+işlev c2(y: yetki<Dosya>) { değişken a: yetki<Soket> = delege(y, 1); geri_al(a); geri_al(y); }
+işlev c3(y: yetki<MMIO>, v: tam64) { mmio_yaz32(y, 0, v); geri_al(y); }
+işlev c4(y: yetki<MMIO>, v: tam32) { mmio_yaz16(y, 0, v); geri_al(y); }
+işlev c5(y: yetki<MMIO>) { mmio_yaz16(y, 0, 65536); geri_al(y); }   // T043
+işlev iyi1(y: yetki<Dosya>) -> yetki<Dosya> { değişken a = delege(y, 1); geri_al(y); ver a; }
+işlev iyi2(y: yetki<MMIO>, v: tam32, w: dtam16, u: dtam32, b: dtam8) {
+    mmio_yaz32(y, 0, v); mmio_yaz32(y, 0, u); mmio_yaz32(y, 0, w); mmio_yaz32(y, 0, 0 - 1);
+    mmio_yaz16(y, 0, w); mmio_yaz16(y, 0, b); mmio_yaz16(y, 0, 65535); mmio_yaz64(y, 0, 1); mmio_yaz64(y, 0, v);
+    geri_al(y);
+}
+işlev main() -> tam32 { ver 0; }

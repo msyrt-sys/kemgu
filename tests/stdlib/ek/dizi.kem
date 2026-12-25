@@ -1,0 +1,12 @@
+işlev artir(x: tam32) -> tam32 { ver x + 1; }
+işlev tek(x: tam32) -> mantıksal { ver x % 2 == 1; }
+işlev topla(a: tam32, b: tam32) -> tam32 { ver a + b; }
+
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3];
+    değişken a: Dizi<tam32> = harita(d, artir);
+    değişken b: Dizi<tam32> = filtre(a, tek);
+    // sum(filter(lambda i:i%2, range(2,5)), 10)
+    eğer uzunluk(b) != 1 veya indirgeme(b, 10, topla) != 13 { ver 1; }
+    ver 0;
+}

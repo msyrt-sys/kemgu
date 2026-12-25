@@ -1,0 +1,17 @@
+nokta	gerekçe
+1601475966	ham_basi_mi açılış tırnağını arıyor. Üç eksik başlangıç da ham_emit çağrılmadan ayrıştı.
+381481224	bekle tanımlı ama çağrısı yok. Bozuk imzalar ve eksik noktalı virgül, kodlu bekle_k yoluna gitti.
+888915558	parse_generic_args iki yerde de açılış işaretine bakıldıktan sonra çağrılıyor. Boş tür listesinde aynı kodu üreten sonraki dal çalıştı.
+2053744356	Şablon, çıktı ve girdi ayrıştırıcıları metin olmayan belirteci asm_kisit_al öncesinde reddetti.
+244295270	Üç bağlamada da T001 daha önce kaydedildi. yon_ters_ekle aynı konum ve kodu görünce ikinci kaydı atlıyor.
+823599072	Üç vektör doldurma uyuşmazlığında T001 başka noktadan geldi. Bu dal hem bilinmeyen ifade tipi hem bilinen uyumsuz öğe istiyor.
+824075424	Bilinmeyen dönüş tipi yolu ve yön uyuşmazlığı birlikte gerekli. Üç başvuru dönüşünde de T020 başka noktadan geldi.
+796586243	Opak dönüşe skaler verilince tam tür karşılaştırması T020 kaydetti. Sonraki dugumde_hata_var aynı tanıyı önlüyor.
+1484636565	Üç dönüşte de T020 zaten var. yon_ters_ekle aynı kodu aynı konuma ikinci kez eklemiyor.
+155220666	İşlev değerleri için tam imza ve bilinmeyen tip dönüşleri ad denetiminden önce. Üç adla da bu son muafiyet görülmedi.
+1942337954	Bağlamlı dizide beklenen öğe türü biliniyorsa ilk döngüden dönülüyor. Üç ikinci öğe de daha önce T013 aldı.
+1983465622	t006_kontrol yalnız tanımlayıcı hedefe çağrılıyor. İndisli çağrılar islev_degeri_cagrisi tarafından reddedildi.
+1783508349	Yerel işlev, seçimlik ve dizi çağrılarında önceki işlev muafiyeti veya bilinen bileşik tür yolu çalıştı. Başka türler için erişim kanıtlanmadı.
+1958842541	İç çağrı çevriminde rt_sessiz açıkken RT003 bilgisi rt_dongu ile üst çağrıya aktarılıyor. İki, üç ve dört işlevli çevrimde asıl kayıt dışarıda.
+122412169	İşlev çağrısı derinlik sınırına iç gezintide ulaşılıyor. rt_sessiz açıkken RT005 kayda geçmiyor. 32, 33 ve 34 çağrıda dış sonuç OK.
+2023447689	Yedek P000 için pozitif hata sayacı ve boş ph_kod birlikte gerekli. ph_ekle sayacı ve kaydı birlikte artırıyor. Üç bozuk girişte de kodlu tanı var.

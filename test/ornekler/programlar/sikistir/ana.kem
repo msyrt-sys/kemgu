@@ -1,0 +1,135 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::sikistir::huffman::*;
+kullan test::ornekler::programlar::sikistir::lz::*;
+yapı Okur {
+    h: Dizi<tam32>;
+    i: tam32;
+    sol: Dizi<tam32>;
+    sag: Dizi<tam32>;
+}
+
+işlev al(p: &değişken Okur, adet: tam32) -> tam32 {
+    eğer p.i + adet > dizi_boyut(p.h) * 4 {
+        ver -1;
+    }
+    değişken x: tam32 = 0;
+    değişken j: tam32 = 0;
+    iken j < adet {
+        değişken h = dizi_al(p.h, p.i / 4);
+        x = x * 2 + ((h >> (3 - p.i % 4)) & 1);
+        p.i = p.i + 1;
+        j = j + 1;
+    }
+    ver x;
+}
+
+işlev dal(p: &değişken Okur, derin: tam32) -> tam32 {
+    değişken b = al(p, 1);
+    eğer b < 0 veya derin > 32 {
+        ver -1;
+    }
+    eğer b == 1 {
+        ver al(p, 8);
+    }
+    değişken a = dal(p, derin + 1);
+    eğer a < 0 {
+        ver -1;
+    }
+    değişken c = dal(p, derin + 1);
+    eğer c < 0 veya dizi_boyut(p.sol) >= 255 {
+        ver -1;
+    }
+    dizi_ekle(p.sol, a);
+    dizi_ekle(p.sag, c);
+    ver 255 + dizi_boyut(p.sol);
+}
+
+işlev coz(s: metin) -> sonuç<metin, metin> {
+    eğer s == "0" {
+        ver tamam("");
+    }
+    değişken h: Dizi<tam32> = [];
+    değişken sol: Dizi<tam32> = [];
+    değişken sag: Dizi<tam32> = [];
+    değişken b = metin_baytlari(s);
+    için x: b {
+        değişken v = x olarak tam32;
+        eğer v >= 97 ve v <= 102 {
+            v = v - 87;
+        }
+        değilse eğer v >= 48 ve v <= 57 {
+            v = v - 48;
+        }
+        değilse {
+            ver hata("onaltılık");
+        }
+        dizi_ekle(h, v);
+    }
+    değişken p = Okur { h: h, i: 0, sol: sol, sag: sag };
+    değişken n = al(&değişken p, 17);
+    değişken kok = dal(&değişken p, 0);
+    eğer n < 1 veya n > 65536 veya kok < 0 {
+        ver hata("başlık");
+    }
+    değişken d: Dizi<tam32> = [];
+    iken dizi_boyut(d) < n {
+        değişken j = kok;
+        iken j >= 256 {
+            değişken bit = al(&değişken p, 1);
+            eğer bit < 0 {
+                ver hata("eksik bit");
+            }
+            eğer bit == 0 {
+                j = dizi_al(p.sol, j - 256);
+            }
+            değilse {
+                j = dizi_al(p.sag, j - 256);
+            }
+        }
+        dizi_ekle(d, j);
+    }
+    değişken artan = dizi_boyut(h) * 4 - p.i;
+    eğer artan >= 4 veya al(&değişken p, artan) != 0 {
+        ver hata("dolgu");
+    }
+    ver ac(d);
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    eğer bayt(s, 0) == 43 {
+        eğer metin_uzunluk(s) > 65537 {
+            ver hata("boyut");
+        }
+        ver tamam(sik(paketle(kalan(s, 1))));
+    }
+    eğer bayt(s, 0) == 45 {
+        ver coz(kalan(s, 1));
+    }
+    ver hata("kip");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

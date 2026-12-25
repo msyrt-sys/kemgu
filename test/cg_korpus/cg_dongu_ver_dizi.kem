@@ -1,0 +1,28 @@
+// Sonsuz döngüde kurulup `ver` ile dönen dizi çağıranda büyüyebilir (iç içe iki döngüden de).
+işlev topla(n: tam64) -> Dizi<tam64> {
+    değişken t: tam64 = 0;
+    iken doğru {
+        değişken d: Dizi<tam64> = [t + 8589934592];
+        t = t + 1;
+        eğer t > n { ver d; }
+    }
+}
+işlev ic_ice(n: tam64) -> Dizi<Dizi<tam64>> {
+    iken doğru {
+        değişken h: Dizi<Dizi<tam64>> = [];
+        iken doğru {
+            dizi_ekle(h, topla(n));
+            eğer dizi_boyut(h) == 3 { ver h; }
+        }
+    }
+}
+işlev main() -> tam32 {
+    değişken a = topla(3);
+    değişken b = ic_ice(5);
+    değişken i: tam64 = 0;
+    iken i < 5000 { dizi_ekle(a, i); dizi_ekle(b[1], i * 2); i = i + 1; }
+    dizi_ekle(b, topla(1));
+    eğer a[0] != 8589934595 veya a[5000] != 4999 veya dizi_boyut(a) != 5001 { ver 1; }
+    eğer b[1][0] != 8589934597 veya b[1][5000] != 9998 veya b[2][0] != 8589934597 veya b[3][0] != 8589934593 { ver 2; }
+    ver 42;
+}

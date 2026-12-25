@@ -1,0 +1,2 @@
+// RET V010 2 44 1392712489
+işlev f(a: vektör<tam32, 4>) { vektor_sec(1, a, a); }

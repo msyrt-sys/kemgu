@@ -45,7 +45,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dosya_gecerli(metin) -> mantıksal` | normal | Dosya tutamacının geçerliliğini sınar. |
 | `dosya_gecersiz() -> metin` | normal | Geçersiz dosya tutamacı üretir. |
 | `dosya_kapat(metin) -> boş` | normal | Dosya tutamacını kapatır. |
-| `dosya_oku(metin) -> metin` | normal | Tutamaçtan metin okur. |
+| `dosya_oku(metin) -> metin` | normal | Yoldaki dosyanın tamamını metin olarak okur. |
 | `dosya_sil(metin) -> tam32` | normal | Dosyayı silme sonucunu verir. |
 | `dosya_var_mi(metin) -> mantıksal` | normal | Yoldaki dosyanın varlığını sınar. |
 | `dosya_yaz(metin, metin) -> tam32` | normal | Tutamaca metin yazıp sonucu bildirir. |
@@ -86,7 +86,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `metin_kucuk_ascii(metin) -> metin` | normal | Yalnız ASCII büyük harflerini küçültür. |
 | `metin_kucuk_tr(metin) -> metin` | normal | Türkçe küçük harf dönüşümünü açıkça seçer. |
 | `metin_tam(metin) -> tam64` | normal | Metni tamsayı olarak ayrıştırır. |
-| `metin_tam_gecerli(metin) -> mantıksal` | normal | Tamsayıya çevrilebilirliği sınar. |
+| `metin_tam_gecerli(metin) -> mantıksal` | normal | Metnin `tam64`e sığan bir tamsayı olduğunu sınar. |
 | `metin_uzunluk(metin) -> tam32` | normal | Son NUL öncesindeki bayt sayısını verir. |
 | `metin_yer_degistir(metin, metin, metin) -> metin` | normal | Aranan alt metnin yerine verilen metni koyar. |
 | `mmio_oku16(yetki<MMIO>, tam64) -> tam16` | ayrılmış | Adresten 16 bit okur. |

@@ -1,0 +1,25 @@
+// Lineer değer tüketilmeden önce alanı, `&kendin` ve `&değişken kendin` metotları serbesttir; geçici değer `kendin` alan metotla
+// tüketilir; yeniden atanan ad yeniden kullanılır.
+yapı tekkez B { n: tam32; }
+yapı tekkez C { b: B; m: tam32; }
+işlev yap(n: tam32) -> B { ver B { n: n }; }
+işlev ye(b: B) -> tam32 { değişken n = b.n; imha(b); ver n; }
+uygula B {
+    işlev oku(&kendin) -> tam32 { ver kendin.n; }
+    işlev art(&değişken kendin) { kendin.n = kendin.n + 1; }
+    işlev bitir(kendin) -> tam32 { değişken n = kendin.n; imha(kendin); ver n; }
+}
+işlev main() -> tam32 {
+    değişken b = yap(10);
+    b.art();
+    b.n = b.n + 1;
+    değişken t = b.oku() + b.n - 24 + ye(b);
+    b = yap(20);
+    t = t + b.n + ye(b);          // 12 + 20 + 20
+    değişken c = C { b: yap(3), m: 4 };
+    değişken x = c.b;
+    t = t + c.m + ye(x);          // + 7
+    imha(c);
+    eğer t != 59 { ver 2; }
+    ver yap(42).bitir();
+}

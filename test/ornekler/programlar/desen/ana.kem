@@ -1,0 +1,104 @@
+kullan test::ornekler::programlar::ortak::*;
+kullan test::ornekler::programlar::desen::derle::*;
+// Tam eşleşme. önce[j] ilk j atomun işlenen öneki kabul edip
+// etmediğini söyler. İki satır yeterli, geri izleme yok.
+işlev tara(d: Dizi<Atom>, s: metin) -> mantıksal {
+    değişken once: Dizi<tam32> = [1];
+    değişken simdi: Dizi<tam32> = [0];
+    değişken j: tam32 = 0;
+    iken j < dizi_boyut(d) {
+        değişken a = d[j];
+        değişken v: tam32 = 0;
+        eğer a.tekrar == 42 veya a.tekrar == 63 {
+            v = once[j];
+        }
+        dizi_ekle(once, v);
+        dizi_ekle(simdi, 0);
+        j = j + 1;
+    }
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        değişken b = bayt(s, i);
+        dizi_yaz(simdi, 0, 0);
+        j = 0;
+        iken j < dizi_boyut(d) {
+            değişken a = d[j];
+            değişken k = a.tekrar;
+            değişken v: tam32 = 0;
+            // Hiç tüketmeyen geçiş yalnız yıldız ve soruda var.
+            eğer k == 42 veya k == 63 {
+                v = simdi[j];
+            }
+            eğer kabul(a.tur, b) {
+                eğer once[j] == 1 {
+                    v = 1;
+                }
+                eğer (k == 42 veya k == 43) ve once[j + 1] == 1 {
+                    v = 1;
+                }
+            }
+            dizi_yaz(simdi, j + 1, v);
+            j = j + 1;
+        }
+        değişken ara = once;
+        once = simdi;
+        simdi = ara;
+        i = i + 1;
+    }
+    ver once[dizi_boyut(d)] == 1;
+}
+
+işlev isle(s: metin) -> sonuç<metin, metin> {
+    değişken d = ayir(s, 10);
+    eğer dizi_boyut(d) != 2 {
+        ver hata("iki satır");
+    }
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) {
+        eğer bayt(s, i) > 127 {
+            ver hata("ASCII");
+        }
+        i = i + 1;
+    }
+    eğer metin_uzunluk(d[0]) > 1024 veya metin_uzunluk(d[1]) > 65536 {
+        ver hata("boyut");
+    }
+    eşleş derle(d[0]) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(a) => {
+            eğer tara(a, d[1]) {
+                ver tamam("1");
+            }
+            ver tamam("0");
+        }
+    }
+    ver hata("desen");
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() == 2 ve arg_al(1) == "--akis" {
+        iken doğru {
+            eşleş siradaki() {
+                hata(m) => {
+                    ver akis_sonu(m);
+                }
+                tamam(s) => {
+                    eğer değil cevapla(isle(s)) {
+                        ver 3;
+                    }
+                }
+            }
+        }
+    }
+    eşleş girdi() {
+        hata(m) => {
+            ver bildir(hata(m));
+        }
+        tamam(s) => {
+            ver bildir(isle(s));
+        }
+    }
+    ver 2;
+}

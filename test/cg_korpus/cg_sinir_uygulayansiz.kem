@@ -1,0 +1,4 @@
+// Sınırdaki özelliği hiçbir tip uygulamasa da generic gövdedeki çağrı metottur.
+özellik Boy { işlev boy(&kendin) -> tam32; }
+işlev boyu<T: Boy>(x: T) -> tam32 { ver x.boy(); }
+işlev main() -> tam32 { ver 42; }

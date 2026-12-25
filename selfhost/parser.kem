@@ -1283,7 +1283,11 @@ işlev parse_esles_kolu(p: &değişken Ayr) -> tam32 {
     bekle(p, "KALIN_OK");
     değişken govde: tam32 = 0;
     eğer sim_mi(p, "SOL_SUSLU") { govde = parse_blok(p); }
-    değilse { govde = parse_ifade(p); bekle(p, "NOKTALI_VIRGUL"); }
+    değilse {
+        değişken gs: tam32 = sim_sat(p);  değişken gu: tam32 = sim_sut(p);
+        govde = parse_ifade(p); bekle(p, "NOKTALI_VIRGUL");
+        govde = dugum1(p, "BLOK", "", gs, gu, dugum1(p, "IFADE_DEYIMI", "", gs, gu, govde));
+    }
     ver dugum2(p, "ESLES_KOLU", "", s, u, desen, govde);
 }
 işlev parse_esles(p: &değişken Ayr) -> tam32 {

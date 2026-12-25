@@ -1,0 +1,10 @@
+modül a {
+    sabit TABAN: tam64 = 8589934592;
+    dışa sabit TOPLAM: tam64 = TABAN + 42;
+}
+sabit TABAN: tam64 = 5;
+işlev main() -> tam32 {
+    değişken TABAN2: tam64 = 1;
+    eğer a::TOPLAM == 8589934634 { ver 42; }
+    ver 1;
+}

@@ -1,0 +1,133 @@
+// [D-1039] Görevler arası gizli paylaşım: aynı kaba başka bir adla, yapı, çeşit, kapanış, yardımcı işlev ya da döngü turuyla ulaşmak L002; başvuru taşıyan değer DRF008.
+işlev takma_ad() {
+    değişken d: Dizi<tam32> = [1];
+    değişken e = d;
+    eşleş görev_başlat(|| dizi_al(d, 0)) { tamam(g) => { dizi_ekle(e, 2); görev_birleştir(g); } hata(x) => { } }
+}
+işlev oku(s: seçimlik<Dizi<tam32>>) -> tam32 { eşleş s { değer(z) => { ver dizi_al(z, 0); } hiç => { ver 0; } } }
+işlev secimlik_yuku() {
+    değişken d: Dizi<tam32> = [1];
+    değişken s = değer(d);
+    eşleş görev_başlat(|| oku(s)) { tamam(g) => { dizi_ekle(d, 2); görev_birleştir(g); } hata(x) => { } }
+}
+çeşit C { A(Dizi<tam32>), B }
+işlev oku_c(s: C) -> tam32 { eşleş s { C::A(z) => { ver dizi_al(z, 0); } C::B => { ver 0; } } }
+işlev cesit_yuku() {
+    değişken d: Dizi<tam32> = [1];
+    değişken s = C::A(d);
+    eşleş görev_başlat(|| oku_c(s)) { tamam(g) => { değişken q = s; görev_birleştir(g); } hata(x) => { } }
+}
+yapı K<T> { v: T; }
+işlev generic_yapi() {
+    değişken s: K<Dizi<tam32>> = K { v: [1] };
+    eşleş görev_başlat(|| dizi_al(s.v, 0)) { tamam(g) => { dizi_ekle(s.v, 2); görev_birleştir(g); } hata(x) => { } }
+}
+işlev atama_ile() {
+    değişken d: Dizi<tam32> = [1];
+    değişken e: Dizi<tam32> = [2];
+    eğer d[0] == 1 { e = d; }
+    eşleş görev_başlat(|| dizi_al(d, 0)) { tamam(g) => { dizi_ekle(e, 2); görev_birleştir(g); } hata(x) => { } }
+}
+işlev dizi_icinde() {
+    değişken d: Dizi<tam32> = [1];
+    değişken k: Dizi<Dizi<tam32>> = [[2]];
+    dizi_ekle(k, d);
+    eşleş görev_başlat(|| dizi_al(d, 0)) { tamam(g) => { değişken y = k[1]; görev_birleştir(g); } hata(x) => { } }
+}
+işlev bas(d: Dizi<tam32>) -> sonuç<görev<tam32>, metin> { ver görev_başlat(|| 1 + 1); }
+işlev gorev_donen() {
+    değişken d: Dizi<tam32> = [1];
+    eşleş bas(d) { tamam(g) => { dizi_ekle(d, 2); görev_birleştir(g); } hata(x) => { } }
+}
+işlev iki_kosu(f: işlev() -> tam32) {
+    eşleş görev_başlat(|| f()) { tamam(g) => { eşleş görev_başlat(|| f()) { tamam(h) => { görev_birleştir(h); } hata(x) => { } } görev_birleştir(g); } hata(x) => { } }
+}
+işlev paylasan_kapanis() {
+    değişken d: Dizi<tam32> = [1];
+    iki_kosu(|| dizi_al(d, 0));
+}
+işlev ikili(a: Dizi<tam32>, b: Dizi<tam32>) {
+    eşleş görev_başlat(|| dizi_al(a, 0)) { tamam(g) => { dizi_ekle(b, 1); görev_birleştir(g); } hata(x) => { } }
+}
+işlev ayni_dizi_iki_arg() {
+    değişken d: Dizi<tam32> = [1];
+    değişken e = d;
+    ikili(d, e);
+}
+işlev kanal_takma_ad() {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    değişken d: Dizi<tam32> = [1];
+    değişken e = d;
+    kanal_gönder(k, d);
+    dizi_ekle(e, 2);
+}
+yapı P { v: Dizi<tam32>; }
+işlev kanal_yapi() {
+    değişken k: kanal<P> = kanal_oluştur(1);
+    değişken d: Dizi<tam32> = [1];
+    kanal_gönder(k, P { v: d });
+    dizi_ekle(d, 2);
+}
+işlev kanal_dongu() {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(2);
+    değişken d: Dizi<tam32> = [1];
+    için i: [1, 2] { kanal_gönder(k, d); }
+}
+işlev yolla(k: kanal<Dizi<tam32>>, v: Dizi<tam32>) { kanal_gönder(k, v); }
+işlev kanal_yardimci() {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(2);
+    değişken d: Dizi<tam32> = [1];
+    yolla(k, d);
+    dizi_ekle(d, 2);
+}
+işlev kanal_gorev_icinde() {
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    değişken d: Dizi<tam32> = [1];
+    eşleş görev_başlat(|| { kanal_gönder(k, d); ver 0; }) { tamam(g) => { görev_birleştir(g); } hata(x) => { } }
+    dizi_ekle(d, 2);
+}
+işlev koy(s: &değişken P, y: Dizi<tam32>) { s.v = y; }
+işlev adresten() {
+    değişken s = P { v: [] };
+    değişken y: Dizi<tam32> = [1];
+    koy(&değişken s, y);
+    eşleş görev_başlat(|| dizi_al(s.v, 0)) { tamam(g) => { dizi_ekle(y, 2); görev_birleştir(g); } hata(x) => { } }
+}
+yapı R { p: &tam32; }
+işlev ref_yapi() {
+    değişken n = 1;
+    değişken p = R { p: &n };
+    eşleş görev_başlat(|| *p.p) { tamam(g) => { görev_birleştir(g); } hata(x) => { } }
+}
+işlev ref_dizi() {
+    değişken n = 1;
+    değişken p: Dizi<&tam32> = [&n];
+    eşleş görev_başlat(|| *p[0]) { tamam(g) => { görev_birleştir(g); } hata(x) => { } }
+}
+işlev ref_kapanis() {
+    değişken n = 1;
+    değişken p = &n;
+    değişken f = || *p;
+    eşleş görev_başlat(|| f()) { tamam(g) => { görev_birleştir(g); } hata(x) => { } }
+}
+işlev tek_kosu(f: işlev() -> tam32) {
+    eşleş görev_başlat(|| f()) { tamam(g) => { görev_birleştir(g); } hata(x) => { } }
+}
+işlev ref_kapanis_arg() {
+    değişken n = 1;
+    değişken p = &n;
+    tek_kosu(|| *p);
+}
+işlev ref_kanal() {
+    değişken n = 1;
+    değişken k: kanal<&tam32> = kanal_oluştur(1);
+    kanal_gönder(k, &n);
+}
+işlev basvuruyla_atama() {
+    değişken d: Dizi<tam32> = [1];
+    değişken s: K<Dizi<tam32>> = K { v: [2] };
+    değişken r = &değişken s;
+    r.v = d;
+    eşleş görev_başlat(|| dizi_al(d, 0)) { tamam(g) => { dizi_ekle(s.v, 2); görev_birleştir(g); } hata(x) => { } }
+}
+işlev main() -> tam32 { ver 42; }

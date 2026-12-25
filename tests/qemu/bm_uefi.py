@@ -58,11 +58,11 @@ def boot(n=1,negative=False,ram='256M',mode='nvme',W=W):
                 f.write(json.dumps(d).encode()+b'\n');return response()
             command('qmp_capabilities')
             target=('EFI HATA '+negative).encode() if negative else (b'KABUK_HAZIR' if KABUK else b'UEFI_HAZIR')
-            if os.environ.get('UEFI_GUC_DOGRUDAN')=='1':target=b'GUC_HAZIR'
+            if os.environ.get('UEFI_GUC_DOGRUDAN')=='1':target=b'GUC_HAZIR\n'
             def seri_hazir(data):
                 if not negative and b'EFI HATA' in data:raise AssertionError(data)
                 return target in data
-            data=bekle(repr(target),lambda:seri_oku(ser),seri_hazir,sure=limit-time.monotonic(),surec=p)
+            data=bekle(repr(target),lambda:seri_oku(ser),seri_hazir,sure=limit-time.monotonic(),surec=p,bildirim=ser)
             if negative:
                 assert b'KEMGU-OS UEFI' not in data
                 print(f'✓ UEFI negatif: {negative}',flush=True);return

@@ -34,7 +34,8 @@ def elf_derle(w, derleyici, giris, *, girdi=None):
             f.write(Path('test/kullanici/parcalar/ir_arm_kaynak.kem').read_bytes())
     derleyici_kaynak = w / 'llvm-surucu.kem'
     derleyici_kaynak.write_bytes(KEMGU_SURUCU.read_bytes() + giris.read_bytes())
-    ek = ('-mgeneral-regs-only',)
+    # Derleyici 2 MB'lık süreç penceresinde yığının (0x54100000) altına sığmalı: hız değil boyut.
+    ek = ('-mgeneral-regs-only', '-Os')
     arac_nesne = nesne(w, derleyici, arac_kaynak, 'arac', ek=ek)
     surucu_nesne = nesne(w, derleyici, derleyici_kaynak, 'surucu', ek=ek)
     subprocess.run([arac('llvm-objcopy'), '--keep-global-symbol', 'kemgu_arm_llvm_main', surucu_nesne], check=True)
@@ -94,11 +95,11 @@ def kos(w, derleyici, giris, ir=False):
         with makine(tur, cekirdek, elf, 1, bicim, 3, disk=disk, netdev=None) as (q, p, seri):
             bitis = SON + b'\n' + str(kod).encode() + b'\n'
             ham = bekle(ad, seri.read_bytes, lambda b: SON + b'\n' in b or b'ARM TOKEN HATA' in b,
-                        sure=20, surec=p)
+                        sure=20, surec=p, bildirim=seri)
             assert SON + b'\n' in ham, (ad, ham[-600:])
             veri = ham.split(BAS + b'\n', 1)[1].split(SON + b'\n', 1)[0]
             assert veri == beklenen, (ad, len(veri), len(beklenen), veri[:160], beklenen[:160])
-            bekle(ad + ' çıkış kodu', seri.read_bytes, lambda b: bitis in b, sure=3, surec=p)
+            bekle(ad + ' çıkış kodu', seri.read_bytes, lambda b: bitis in b, sure=3, surec=p, bildirim=seri)
     print(f'DALGA53 ARM LLVM OK {derleyici} {bicim}', flush=True)
     if ir:
         from dalga56_arm import kos as ir_kos

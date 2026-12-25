@@ -192,3 +192,37 @@ gerçekzamanlı çıplak işlev kdl_disk_irq(v: tam64) {
         eğer *icr != 0 { değişken neden: *dtam32 = (*icr) olarak *dtam32; değişken okunan: dtam32 = *neden; }
     } değilse eğer değil kesme_geldi(v,5) { kesme_geldi(v,6); } }
 }
+
+// PIT kanal 2 tek atım. BIOS kesmelerini ve LAPIC kalibrasyonunun kanal 0'ını kullanmaz.
+// 1.193.182 Hz * 0,010 s = 11.932 sayaç. Hoparlör çıkışı ölçüm boyunca kapalı.
+küresel değişken bm_cevrim_us: tam64 = 0;
+çıplak işlev bm_pit_olc() -> tam64 {
+    değişken ilk: tam32 = kem_port_oku8(97 olarak dtam16) olarak tam32;
+    kem_port_yaz8(97 olarak dtam16, (ilk&252) olarak dtam8);
+    kem_port_yaz8(67 olarak dtam16, 176 olarak dtam8);
+    kem_port_yaz8(66 olarak dtam16, 156 olarak dtam8);
+    kem_port_yaz8(66 olarak dtam16, 46 olarak dtam8);
+    eğer ((kem_port_oku8(97 olarak dtam16) olarak tam32)&32) != 0 {
+        kem_port_yaz8(97 olarak dtam16, ilk olarak dtam8); ver -1;
+    }
+    değişken bas: tam64 = bm_tsc_oku();
+    kem_port_yaz8(97 olarak dtam16, ((ilk&252)|1) olarak dtam8);
+    değişken tur: tam32 = 0;
+    iken tur < 1000000 ve ((kem_port_oku8(97 olarak dtam16) olarak tam32)&32) == 0 {
+        tur=tur+1;
+    }
+    değişken sure: tam64 = (bm_tsc_oku()-bas)/10000;
+    kem_port_yaz8(97 olarak dtam16, ilk olarak dtam8);
+    eğer tur == 1000000 veya sure <= 0 { ver -1; }
+    ver sure;
+}
+
+// Erken VirtIO yolunda henüz LAPIC kurulmamış olabilir.
+çıplak işlev dma_sayac() -> tam64 { ver bm_tsc_oku(); }
+çıplak işlev dma_frekans() -> tam64 {
+    eğer bm_cevrim_us==0 { bm_cevrim_us=bm_pit_olc(); }
+    ver bm_cevrim_us*1000000;
+}
+çıplak işlev dma_soluklan() {
+    güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"pause"# bozulan("~{memory}") } }
+}

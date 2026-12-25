@@ -54,7 +54,7 @@ deyim = blok | "değişken" ad [ ":" tip ] "=" ifade ";" | "ver" [ ifade ] ";"
       | "için" ad ":" koşul blok | "eşleş" koşul "{" { kol } "}"
       | "güvensiz" [ "[" ad ":" normal "]" ] blok | asm ;
 koşullu = "eğer" koşul blok [ "değilse" ( blok | koşullu ) ] ;
-koşul = ? yapı oluşturma soneki kapatılmış ifade ? ;
+koşul = ? yapı oluşturma soneki kapatılmış ifade; ayraç içinde yeniden açılır ? ;
 kol = desen "=>" ( blok | ifade ";" ) ;
 desen = "_" | ad "{" [ ad { "," ad } [ "," ] ] "}"
       | ( ad [ "::" ad ] | "hiç" | "değer" | "tamam" | "hata" )

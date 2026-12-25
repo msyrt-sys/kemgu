@@ -1,0 +1,4 @@
+// `hiç`in yükü bilinmez: `eşleş hiç` tip ister.
+işlev main() -> tam32 {
+    eşleş hiç { değer(x) => { ver 1; } hiç => { ver 2; } }
+}

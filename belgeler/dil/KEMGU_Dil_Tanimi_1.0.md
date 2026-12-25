@@ -55,7 +55,7 @@ işlev main() -> tam32 {
 7
 ```
 
-<!-- ret P080 satir=2 -->
+<!-- ret P046 satir=2 -->
 ```kemgu
 işlev main() -> tam32 {
     değişken için = 7;
@@ -206,7 +206,10 @@ işlev main() -> tam32 {
 
 Üst düzey `sabit` bildiriminde hem tip hem değer zorunludur.
 Sabit bir ifadede adıyla okunur. Sabite, elemanına ya da alanına atama
-ve sabite `&değişken` alma T022 ile reddedilir.
+ve sabite `&değişken` alma T022 ile reddedilir; `&değişken kendin`
+metodu da çağrılamaz. Değer her okumada aynı olmalıdır: işlev çağrısı
+içeremez ve kendisine dayanamaz (E012). Varyant kurma, dizi, yapı ve
+kapanış serbesttir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -271,7 +274,8 @@ işlev main() -> tam32 {
 Açıklamasız bağlama sağ tarafın tipini alır. Bağlamsız pozitif
 tamsayı ilk sığdığı `tam32`, `tam64`, `dtam64` tipini, kesir `kesirli64`
 tipini alır. Beklenen sayısal tip, aynı aileden yalın literale ve salt
-literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır.
+literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır; işaretsiz tipe eksi literal de
+sığmaz (T043). Sarma istenirse `0 - 1` yazılır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -305,6 +309,26 @@ Tipi belli iki farklı genişlik kendiliğinden eşitlenmez.
 daraltması üst bitleri atar. İşaretli genişletme işareti korur.
 64 bitlik tamsayıdan doğrudan 8 veya 16 bite ve `kesirli64`ten
 `kesirli32`ye kayıplı dönüşüm E004 verir. `metin` için ayrıştırma gerekir.
+Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır. Sonuç hedefe
+sığmıyorsa hedefin en yakın sınırıdır; sayı olmayan değer (NaN) 0 verir.
+Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(300.7 olarak dtam8 olarak tam32);
+    yazdir_tam((-5.5) olarak dtam32 olarak tam32);
+    yazdir_tam(1.0e30 olarak tam32);
+    yazdir_tam((-5.5) olarak tam32);
+    ver 0;
+}
+```
+```cikti
+255
+0
+2147483647
+-5
+```
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -365,6 +389,10 @@ işlev main() -> tam32 {
 İşlev tipi parametreleri ve sonucu taşır. Lambda parametrelerinin
 tipi yazılır. Lambda bir ifade veya blok döndürür. Çevreden değer
 yakalayabilir. İşlev ya da lambda bağlaması yeniden atanamaz.
+Metin, dizi ya da yapı yakalayan lambda işlevden döndürülemez (G005) ve
+çerçeveden uzun yaşayan bir yere konamaz (G006); çağrıya argüman
+olarak verilebilir. Normal yerleşiğin adı da değerdir; tek bir işlev
+tipi olmayan ya da `güvensiz` isteyen yerleşik değer olamaz (T002).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -395,8 +423,10 @@ işlev main() -> tam32 {
 İşlev ve yapı tip parametreleri alabilir. İşlev çağrısında tip
 argümanı çıkarılır veya `::<T>` ile verilir. Açık sayı bildirimle
 eşleşmelidir. `T: A + B` her iki özelliği ister. `uygula` özellik
-ile alıcıyı bağlar. `kendin` alıcıdır. Sınırdaki yöntem çağrısı somut
-tipe göre çözülür.
+ile alıcıyı bağlar. `kendin` alıcıdır: `kendin` değeri, `&kendin` ve
+`&değişken kendin` alıcının başvurusunu alır. Başvuru biçiminde
+`kendin`in tipi `&S`’dir; kopyası `*kendin` ile alınır. Sınırdaki
+yöntem çağrısı somut tipe göre çözülür.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -427,9 +457,10 @@ işlev main() -> tam32 { ver al::<tam32, tam8>(3); }
 Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır.
 `seçimlik<T>` için `değer(x)` veya `hiç`, `sonuç<T,H>` için `tamam(x)`
 veya `hata(e)` kullanılır. `eşleş` kolları sırayla dener. Bir ad yükü
-bağlar. `_` kalanları kabul eder. Bu üç ailede üst düzey varyant
-eksikse M001 verilir. Bu denetim iç desenlerin bütün birleşimlerini
-ispatlamaz.
+bağlar. `_` kalanları kabul eder. Desenler iç içe yazılabilir ve
+içteki ad da bağlanır. Bu üç ailede hiçbir kola uymayan bir değer
+varsa M001 verilir. Denetim iç desenleri de sayar: `değer(5)` yalnız
+5'i karşılar, kalanlar için `değer(n)` ya da `_` gerekir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -519,7 +550,15 @@ işlev main() -> tam32 {
 
 Bir özellik sınırı, yalnız aynı adlı bir yöntem bulunmasıyla
 sağlanmaz. Somut tip için ilgili `uygula` kaydı gerekir. Eksik kayıt
-T030, bilinmeyen özellik T031 verir.
+T030, bilinmeyen özellik T031 verir. Sınır her kullanımda sorulur: işlev
+ve metot çağrısı, yapı tipi, yapı literali ve generic gövde içindeki çağrı.
+
+`uygula P için S`, `P`nin her yöntemini aynı alıcı, parametre ve dönüş
+tipiyle tanımlar; eksik ya da farklı yöntem T049’dur. Özellikte gövdesi
+yazılmış yöntem varsayılandır, `uygula` içinde yazılmayınca o koşar. Bir
+tipte aynı adlı iki yöntem T024’tür; `uygula K<tam64>` ile `uygula
+K<metin>` de aynı tipi paylaşır. `K<tam64>` için tanımlanan yöntem başka
+`K<..>` değerinde çağrılamaz (T009).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -575,6 +614,44 @@ işlev main() -> tam32 {
 }
 ```
 
+<a id="dt-tip-012"></a>
+
+### DT-TIP-012 Özyineli tipler
+
+Yapı ya da çeşit kendini `Dizi<T>`, `&T`, `*T`, işlev tipi ya da kanal
+üzerinden içerebilir; değerin boyu sonludur. Kendini doğrudan, başka bir
+yapının alanında, varyant yükünde, `seçimlik` ya da `sonuç` içinde
+taşıyan tipin boyu sonsuzdur ve reddedilir (T050). Generic tipte
+argüman ancak alanlarda değer olarak geçiyorsa taşınmış sayılır.
+
+<!-- kos cikis=0 -->
+```kemgu
+çeşit Ifade { Sayi(tam32), Topla(Dizi<Ifade>) }
+işlev hesapla(e: Ifade) -> tam32 {
+    eşleş e {
+        Ifade::Sayi(n) => { ver n; }
+        Ifade::Topla(d) => {
+            değişken t = 0;
+            için x: d { t = t + hesapla(x); }
+            ver t;
+        }
+    }
+}
+işlev main() -> tam32 {
+    yazdir_tam(hesapla(Ifade::Topla([Ifade::Sayi(2), Ifade::Topla([Ifade::Sayi(3)])])));
+    ver 0;
+}
+```
+```cikti
+5
+```
+
+<!-- ret T050 satir=1 -->
+```kemgu
+yapı Dugum { n: tam32; sonraki: seçimlik<Dugum>; }
+işlev main() -> tam32 { ver 0; }
+```
+
 ## Adlar ve modüller
 
 <a id="dt-mod-001"></a>
@@ -617,9 +694,21 @@ işlev main() -> tam32 {
 Yol parçalarını `::` ayırır. `kullan` dosya modülünü yükler.
 `olarak` takma ad verir. `::{a,b}` seçili adları, `::*` açık üyeleri
 getirir. Belirsiz adı modül yoluyla belirtmek gerekir. Dosya üyeleri
-varsayılan olarak özeldir. `genel` üyeyi açar. `genel kullan` yeniden
-yayımlar. `opak` yapıda alan görünürlüğü ayrıca denetlenir.
+varsayılan olarak özeldir. `genel` üyeyi açar. `özellik` her zaman
+açıktır. `genel kullan` yeniden yayımlar; `::*` bunları da getirir.
+`genel` yazılmayan yapı alanı modülünün dışında okunamaz, yazılamaz,
+yapı literalinde verilemez (T045); yapının `opak` olması gerekmez.
 `dışa` üst öğe sarmalayıcısıdır.
+
+Gizlilik sınırı dosyadır. Bir dosyanın iç modülündeki `genel` olmayan
+üye aynı dosyada açık, başka dosyada kapalıdır (T041). Özel tipin adı
+da dışarıda yazılamaz: ne `m::K`, ne `K`, ne `m::K { .. }`. Açık bir
+işlevin döndürdüğü özel tipli değer adı yazılmadan tutulabilir, açık
+işlevlere verilebilir, `genel` alanları okunabilir.
+
+Ayrı modüllerdeki aynı adlı yapı, çeşit ve özellikler ayrı tiplerdir.
+`kullan` adı yazıldığı dosya ya da modül gövdesinde geçerlidir; aynı
+yerde bir adı iki ayrı modüle bağlamak T024’tür.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -672,10 +761,16 @@ işlev main() -> tam32 {
 ### DT-BEL-001 Değer, başvuru ve bölge
 
 Skaler argüman değeri kopyalar. `&T` okuma, `&değişken T`
-değiştirme için aynı yere başvurur. `*` başvuruyu açar. Dinamik dizi
+değiştirme için aynı yere başvurur. `&Dizi<T>` üzerinden
+`dizi_ekle`, `dizi_yaz` ve `dizi_kapasite_ayarla` da yazmadır (T022). `*` başvuruyu açar. Dinamik dizi
 başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
 birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
-yaşamalıdır. Yerel hücrenin adresi döndürülemez. Bölge ataması ve
+yaşamalıdır. Yerel hücrenin ve geçici değerin adresi döndürülemez.
+`&x`, `&x.alan` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
+Dizide `&d[i]` öğenin o anki değerini gösterir; dizi sonra değişirse
+başvuru eski değeri okur. Öğeyi değiştirmek için `d[i] = v` yazılır.
+Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba
+koyamaz (G006). Bölge ataması ve
 gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
 `bölge` ayrılmış bir sözcüktür.
 
@@ -707,7 +802,9 @@ işlev yerel() -> &tam32 {
 
 Bir lineer bağlama her çıkış yolunda bir kez tüketilir.
 `kullan` iç değeri alır. `imha` değeri bırakır. Taşıma eski adı
-geçersiz kılar. Dış bağlama döngü içinde tüketilemez. `yapı tekkez`
+geçersiz kılar; eski adın alanı okunamaz, metodu çağrılamaz (L002).
+Ada bağlanmayan lineer değerin yalnız bir parçasını okumak onu düşürür
+(L001). Dış bağlama döngü içinde tüketilemez. `yapı tekkez`
 yapının kendisini lineer yapar.
 Lineer öğe diziye konamaz. Lineer alan için `yapı tekkez` gerekir.
 
@@ -778,7 +875,7 @@ Ham `*T` işaretçisini açmak, başvurudan ham işaretçiye veya
 tamsayı ile işaretçi arasında dönüşüm yapmak, `satıriçi_asm` kullanmak
 ve küresel değişkene erişmek `güvensiz` blok gerektirir. Adresin ömrü,
 hizası ve erişim sınırı çağıranın sorumluluğundadır. Küresel değişken
-skaler veya ham işaretçi taşır. Başlangıcı sabit literal olmalıdır.
+skaler veya ham işaretçi taşır. Başlangıcı kendi tipinde bir literal olmalıdır.
 `çıplak` işlevin çağrıları çıplak veya dış işlevlerle sınırlıdır.
 
 <!-- kos cikis=0 -->
@@ -892,12 +989,20 @@ işlev oku(p: *tam32) -> tam32 { ver *p; }
 ### DT-ES-001 Görev ve kanal
 
 Başlatma sonucu başarıda bir görev, hatada metin taşır.
-Birleştirme görevin bitmesini bekler. Sayılar kopyalanır. Yakalanan
-değişebilir dizi taşınır. Görev kapanışı başvuru yakalayamaz.
-Gönderilen değişebilir dizi de gönderenden taşınır.
+Birleştirme görevin bitmesini bekler. Sayılar kopyalanır.
+
+Yakalanan değişebilir dizi görev sürerken yalnız görevindir. Dizinin
+kendisine, ona ulaşan başka bir ada, yapıya, varyanta ya da kapanışa
+dokunmak L002’dir; yardımcı işlev ve döngü turu ayrıcalık getirmez.
+Görev birleştirilince dizi geri gelir. Kanala gönderilen dizi geri gelmez.
+Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
+kapanış içindeki başvuru da sayılır (DRF008).
+Ada yeni bir dizi atanınca ad yeniden kullanılabilir.
 Kanal paylaşılan bir kuyruğa erişir. Gönderme yer, alma öğe bekler.
 Yönlü uçların sınırları DT-ES-004’te açıklanır.
-Görev sonucu ve kanal öğesi olarak kayan nokta desteklenmez.
+Görev sonucu ve kanal öğesi tamsayı, `mantıksal`, `karakter`, `metin`,
+yüksüz çeşit ya da dizidir. Kayan nokta, yapı, yüklü çeşit, `seçimlik` ve `sonuç` taşınmaz
+(görevde DRF001, kanalda DRF006).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -929,6 +1034,8 @@ işlev main() -> tam32 {
 Sarıcı tamsayı ve mantıksal işlemlerde etiketi taşır.
 Etiketli değer doğrudan dal koşulu, dizi indisi veya kaydırma miktarı
 olamaz. Bölme ve kalan yasaktır. Normal değeri açıkça `ifşa` ile al.
+Etiketli değer düz tipli bir yere kendiliğinden geçmez: işlev ve kapanış
+argümanı, metot alıcısı, dizi boyutu ve vektör şeridi de buna girer.
 Bu kurallar kaynak düzeyinde denetlenir.
 
 <!-- kos cikis=0 -->
@@ -958,7 +1065,8 @@ işlev main() -> tam32 {
 
 Niteleyici işlevin en kötü durum maliyetinin hesaplanmasını
 ister. Dinamik tahsis, döngü, özyineleme ve sıradan işlev çağrısı
-reddedilir. İç assembly için çevrim maliyeti gerekir. Hesap hedefe
+reddedilir. Yerel bir adla çağrılan işlev, metin karşılaştırması ve
+değeri tahsis isteyen `sabit` de reddedilir. İç assembly için çevrim maliyeti gerekir. Hesap hedefe
 bağlıdır. Bir işlemcide geçen duvar saatini belirtmez.
 
 <!-- kos cikis=0 -->

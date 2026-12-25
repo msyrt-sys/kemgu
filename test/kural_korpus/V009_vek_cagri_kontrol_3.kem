@@ -1,0 +1,2 @@
+// RET V009 2 51 174073583
+işlev f(a: vektör<mantıksal, 4>) { vektor_topla(a); }

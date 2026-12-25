@@ -1,0 +1,25 @@
+// Görev sonucu ve kanal yükü 64 bitlik taşıyıcıya sığmalı: yapı, yüklü çeşit, seçimlik, kesirli DRF001/DRF006; dizi, başvuru, yüksüz çeşit geçer.
+yapı S { a: tam32; }
+çeşit R { Kirmizi, Mavi }
+çeşit Y { Var(tam32), Yok }
+işlev yap() -> S { ver S { a: 42 }; }
+işlev sec() -> seçimlik<tam32> { ver değer(1); }
+işlev a1() { eşleş görev_başlat(|| yap()) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev a2() { eşleş görev_başlat(|| { ver yap(); }) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev a3() { eşleş görev_başlat(|| { ver sec(); }) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev a4() { eşleş görev_başlat(yap) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev a5() { değişken k = || yap(); eşleş görev_başlat(k) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev a6() { eşleş görev_başlat(|| { ver 1.5; }) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev a7() { eşleş görev_başlat(|| 1.5) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev a8() { eşleş görev_başlat(|| Y::Var(1)) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev a9(g: görev<S>) { görev_birleştir(g); }
+işlev b1(k: kanal<S>) { }
+işlev b2(k: kanal<Y>) { }
+işlev b3(k: kanal<seçimlik<tam32>>) { }
+işlev b5() { değişken k: kanal<S> = kanal_oluştur(1); }
+işlev b6(k: kanal<R>) { }
+işlev b7(k: kanal<&S>) { }
+işlev b8(k: kanal<mantıksal>) { }
+işlev b9(k: kanal<Dizi<S>>) { }
+işlev c1() { eşleş görev_başlat(|| R::Mavi) { tamam(g) => { görev_birleştir(g); } hata(e) => { } } }
+işlev main() -> tam32 { ver 0; }

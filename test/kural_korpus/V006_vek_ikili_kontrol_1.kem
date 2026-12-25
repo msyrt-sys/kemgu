@@ -1,0 +1,2 @@
+// RET V006 2 40 174770390
+işlev f(a: vektör<kesirli64, 4>) { a ^ a; }

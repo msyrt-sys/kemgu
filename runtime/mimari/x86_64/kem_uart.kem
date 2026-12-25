@@ -5,8 +5,8 @@
 // runtime/mimari/arm64/kem_uart.kem (PL011 MMIO). Ayrı dosya: AS001 gereği bir
 // dosyada yalnız TEK mimarinin satıriçi_asm'i olabilir; Makefile CAT listesi
 // mimariye göre seçer (D2b kararı). LSR yoklaması SINIRLI: UART yoksa (ya da
-// THRE donmuşsa) panik yolu ASILMASIN diye en çok 100000 deneme; sonra veri
-// yine yazılır (mesaj kaybolabilir ama çekirdek ilerler).
+// THRE donmuşsa) panik yolunu kilitlememek için kalibrasyon sonrası
+// en çok 2 ms beklenir. COM1 son bir yazma dener, PCI baytı atlar.
 çıplak işlev kem_port_yaz8(port: dtam16, deger: dtam8) {
     güvensiz {
         satıriçi_asm { mimari: x86_64 şablon: r#"outb $1, $0"# girdi("{dx}", port) girdi("{al}", deger) bozulan("~{memory}") }
@@ -179,25 +179,41 @@ addq $$128,%rsp"#
     }
     eğer kem_uart_crlf ve b==10 ve değil kem_uart_once_cr { kem_uart_ham_yaz(13); }
     kem_uart_once_cr=b==13;
-    kem_uart_ham_yaz(b);
+    eğer kem_uart_var() { kem_uart_port_yaz(kem_uart_port,b); }
+    kem_uart_pci_yaz(b);
 }
 çıplak işlev kem_uart_ham_yaz(b: tam32) {
     eğer kem_uart_var() { kem_uart_port_yaz(kem_uart_port,b); }
     kem_uart_pci_yaz(b);
 }
+// İlk okumada hazır olmayan UART için. Panik yolunda PIT'i programlama.
+// Yalnız erken açılışta veya durmuş TSC'de sonlu tur koruması gerekir.
+çıplak işlev kem_uart_bos_bekle(port: tam64) -> mantıksal {
+    değişken oran: tam64=bm_cevrim_us;
+    değişken bas: tam64=bm_tsc_oku();
+    değişken son: tam64=bas;
+    değişken durgun: tam32=0;
+    iken durgun<100000 {
+        dma_soluklan();
+        eğer (kem_uart_oku(port+5)&32)!=0 { ver doğru; }
+        değişken simdi: tam64=bm_tsc_oku();
+        eğer oran>0 ve simdi-bas>=2000*oran { ver yanlış; }
+        eğer oran<=0 veya simdi==son { durgun=durgun+1; }
+        değilse { durgun=0; }
+        son=simdi;
+    }
+    ver yanlış;
+}
 çıplak işlev kem_uart_port_yaz(port: tam32,b: tam32) {
-    değişken n: tam32=0;
-    iken n<100000 ve ((kem_port_oku8((port+5) olarak dtam16) olarak tam32)&32)==0 { n=n+1; }
+    eğer ((kem_port_oku8((port+5) olarak dtam16) olarak tam32)&32)==0 {
+        kem_uart_bos_bekle(port olarak tam64);
+    }
     kem_port_yaz8(port olarak dtam16,b olarak dtam8);
 }
 çıplak işlev kem_uart_pci_yaz(b: tam32) {
     değişken port: tam64=kem_uart_pci_port;
     eğer port==0 { ver; }
-    değişken n: tam32=0;
-    iken n<100000 {
-        eğer (kem_uart_oku(port+5)&32)!=0 { kem_uart_yaz(port,b); ver; }
-        n=n+1;
-    }
+    eğer (kem_uart_oku(port+5)&32)!=0 veya kem_uart_bos_bekle(port) { kem_uart_yaz(port,b); }
 }
 çıplak işlev kem_uart_pci_kur(port: tam64) -> mantıksal {
     eğer port==kem_uart_port olarak tam64 veya değil kem_uart_karalama(port) { ver yanlış; }

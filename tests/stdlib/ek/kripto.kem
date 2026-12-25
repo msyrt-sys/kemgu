@@ -1,0 +1,40 @@
+// Kısa girdiler hata dönmeli. Sıfır uzunluklu ileti ise geçerlidir.
+işlev boy_hatasi(r: sonuç<Dizi<sabitsüre<dtam8>>, metin>) -> mantıksal {
+    eşleş r {
+        hata(h) => { ver metin_uzunluk(h) > 0; }
+        tamam(b) => { ver yanlış; }
+    }
+    ver yanlış;
+}
+
+işlev main() -> tam32 {
+    değişken bos: Dizi<sabitsüre<dtam8>> = [];
+    eğer değil boy_hatasi(x25519(bos, bos)) { ver 1; }
+    eğer değil boy_hatasi(ed25519_acik_anahtar(sha512_ozet, bos)) { ver 2; }
+    eğer değil boy_hatasi(ed25519_imzala(sha512_ozet, bos, bos)) { ver 3; }
+    eğer ed25519_dogrula(sha512_ozet, bos, bos, bos) { ver 4; }
+    değişken prk: Dizi<sabitsüre<dtam8>> = hkdf_sha256_cikar(hmac_sha256, bos, bos);
+    eğer değil boy_hatasi(hkdf_sha256_genislet(hmac_sha256, prk, bos, 8161)) { ver 5; }
+    // Python hashlib.sha384(b'').digest_size, hashlib.sha512(b'').digest_size
+    eğer dizi_boyut(sha384_ozet(bos)) != 48 veya dizi_boyut(hmac_sha512(bos, bos)) != 64 { ver 6; }
+    eşleş rastgele_aygit_ac(prk, sha256_bayt, chacha20_blok) {
+        hata(h) => { ver 7; }
+        tamam(d) => {
+            eğer değil boy_hatasi(rastgele_aygit_oku(&değişken d, 0)) { ver 8; }
+        }
+    }
+    değişken k: Dizi<sabitsüre<dtam32>> = sifre_sifir32(8);
+    değişken n: Dizi<sabitsüre<dtam32>> = sifre_sifir32(3);
+    değişken t: Dizi<sabitsüre<dtam32>> = poly1305_etiket(k, bos);
+    eğer değil ifşa(poly1305_esit(t, k)) { ver 9; }
+    eğer chacha20_akis(k, n, 0, bos, bos) != 0 { ver 10; }
+    eğer aead_chacha20_poly1305_bayt_sifrele(k, n, bos, bos, bos, t) != 0 { ver 11; }
+    eğer değil ifşa(aead_chacha20_poly1305_bayt_dogrula(k, n, bos, bos, t, bos)) { ver 12; }
+    değişken b: Dizi<sabitsüre<dtam8>> = sifre_cekirdek::sifre_baytlara(t, 4);
+    eğer ifşa(sifre_le32(b, 0)) != ifşa(t[0]) { ver 13; }
+    eğer dizi_boyut(sha512_ozet(bos)) != 64 { ver 14; }
+    eğer ifşa(sifre_cekirdek::poly1305_esitlik(t, t)) != 1 { ver 15; }
+    eğer sifre_cekirdek::sifre_sozcuk_sinir(t, 5) { ver 16; }
+    eğer sifre_cekirdek::aead_chacha20_poly1305_bayt_ac(k, n, bos, bos, t, bos) != 0 { ver 17; }
+    ver 0;
+}

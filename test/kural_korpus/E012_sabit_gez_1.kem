@@ -1,0 +1,2 @@
+// RET E012 2 50 984313877
+işlev f() -> tam32 { ver 0; } sabit a: tam32 = f();

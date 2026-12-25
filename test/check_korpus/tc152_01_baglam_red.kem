@@ -1,0 +1,26 @@
+// Beklenen tip literal argümana ulaşır ama yanlış tipi kabul ettirmez; tipi hiçbir yerden gelmeyen `[]` T014 kalır.
+yapı G<T> { x: T; }
+uygula<T> G<T> { işlev koy(&değişken kendin, x: T) { kendin.x = x; } işlev des(&kendin, f: işlev(T) -> T) {} }
+işlev ikinci<T>(a: T, b: T) -> T { ver b; }
+işlev uz<T>(a: Dizi<T>) -> tam32 { ver 0; }
+işlev kat<T>(x: T, f: işlev(T) -> T) -> T { ver f(x); }
+işlev u2<T>(n: tam32, f: işlev(tam32) -> T) -> T { ver f(n); }
+işlev h(f: işlev() -> tam64) -> tam64 { ver f(); }
+çeşit A<X> { Y(X), D(Dizi<X>) }
+işlev gg<T>(a: T, b: Dizi<T>) { değişken f: işlev() -> T = || { ver 5; }; değişken e: işlev() -> T = || a; }
+işlev main() -> tam32 {
+    değişken q: G<Dizi<tam64>> = G { x: [] };
+    q.koy(["a"]);
+    uz([]);
+    ikinci([], []);
+    kat(5, |o: tam32| { ver "a"; });
+    q.des(|d: Dizi<tam64>| { ver "a"; });
+    u2(1, |i: tam32| { eğer i == 0 { ver "a"; } ver 1; });
+    değişken t: Dizi<A<tam64>> = [A::Y("a"), A::D(["b"])];
+    h(|| "a"); h(|| 5.0); h(|| { ver yanlış; });
+    değişken m: tam32 = 3; h(|| m);
+    değişken f = |d: Dizi<tam64>| 1; f(["a"]); f(5);
+    değişken a: Dizi<tam64> = []; ikinci(a, ["x"]);
+    dizi_ekle(a, []);
+    ver 42;
+}

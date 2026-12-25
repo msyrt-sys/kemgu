@@ -1,0 +1,17 @@
+işlev dene(r: Regex) -> tam32 {
+    eğer grup_sayisi(&değişken r) != 1 { ver 1; }
+    eşleş ara(&değişken r, "baa") {
+        hiç => { ver 2; }
+        değer(e) => {
+            eğer e.baslangic != 1 veya e.uzunluk != 2 { ver 3; }
+        }
+    }
+    ver 0;
+}
+işlev main() -> tam32 {
+    eşleş derle("(a+)") {
+        hata(h) => { ver 4; }
+        tamam(r) => { ver dene(r); }
+    }
+    ver 5;
+}

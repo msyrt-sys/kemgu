@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from urllib.parse import unquote
 
@@ -186,5 +187,7 @@ def denetle():
 if __name__ == "__main__":
     try:
         denetle()
+        # H2'nin tek tanılı retleri ve kabul ikizleri de kısa dil kapısında koşar.
+        subprocess.run([sys.executable, "-B", "-X", "utf8", "tests/kural/korpus.py"], check=True)
     except (ValueError, OSError, subprocess.SubprocessError) as hata:
         raise SystemExit(str(hata))
