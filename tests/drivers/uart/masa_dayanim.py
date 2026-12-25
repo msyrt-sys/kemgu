@@ -48,6 +48,9 @@ def durgun(m, oku, *, masa=True):
             assert len(etkin) == int(masa), etkin
             if masa and struct.unpack_from('<Q', tablo, etkin[0]+160)[0] != 7:
                 return None
+            # Metin kabuğu: ekrana yazma sürerken çizimin geçici bölgesi canlıdır. Boşta işlemci HLT'de durur.
+            if not masa and 'HLT=1' not in m.q.call('human-monitor-command', {'command-line': 'info registers'}):
+                return None
             return oku(tablo, etkin)
         finally:
             m.q.call('cont')

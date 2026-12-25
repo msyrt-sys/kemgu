@@ -23628,6 +23628,8 @@ işlev yo_modul_disi_mi(p: &değişken Ayr, idx: tam32) -> mantıksal {
 }
 // [D-1019] Yol öneki (`a::b`) hiçbir modülü göstermiyor mu? Yüklenen dosya yolu tam yazımıyla da kayıtlıdır (`a::b`).
 işlev yol_modulu_yok_mi(p: &değişken Ayr, n: tam32) -> mantıksal {
+    değişken mi: tam32 = nu_idx(p, yol_imza_anahtari(p, n));   // iç içe modül (`lib::ic::derin`)
+    eğer mi >= 0 { eğer dizi_al(p.nu_tk, mi) == TK_MODUL { ver yanlış; } }
     eğer (dizi_al(p.a_tk, n) == TK_YOL) ve (dizi_al(p.a_cs, n) > 0) {   // yüklenen dosya modülünün üyesi (çeşit ya da iç modül)
         değişken us: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
         değişken um: metin = alias_coz(p, dizi_al(p.a_deg, us));

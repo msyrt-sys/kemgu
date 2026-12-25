@@ -700,6 +700,12 @@ açıktır. `genel kullan` yeniden yayımlar; `::*` bunları da getirir.
 yapı literalinde verilemez (T045); yapının `opak` olması gerekmez.
 `dışa` üst öğe sarmalayıcısıdır.
 
+Gizlilik sınırı dosyadır. Bir dosyanın iç modülündeki `genel` olmayan
+üye aynı dosyada açık, başka dosyada kapalıdır (T041). Özel tipin adı
+da dışarıda yazılamaz: ne `m::K`, ne `K`, ne `m::K { .. }`. Açık bir
+işlevin döndürdüğü özel tipli değer adı yazılmadan tutulabilir, açık
+işlevlere verilebilir, `genel` alanları okunabilir.
+
 Ayrı modüllerdeki aynı adlı yapı, çeşit ve özellikler ayrı tiplerdir.
 `kullan` adı yazıldığı dosya ya da modül gövdesinde geçerlidir; aynı
 yerde bir adı iki ayrı modüle bağlamak T024’tür.
