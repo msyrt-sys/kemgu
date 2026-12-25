@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from arm_ramfb_kahin import kabuk_ac
 from dalga12_kahin import RTC, boot
 from dalga43_arm import veri_fat
+from dalga32_kilavuz_indeks import konular
 from dalga43_surec import CEKIRDEK, cekirdek_derle
 from kabuk100 import seri_komut
 from seri_akis import SeriAkis
@@ -65,7 +66,11 @@ OTURUM = [
     ('durum z { a) echo yanlis; }', ''),
     ('wc /ev/yok 2> /ev/hata', ''), ('echo $?', '2'), ('cat /ev/hata', 'HATA wc dosya'),
     ('wc /ev/yok > /ev/hata2 2>&1', ''), ('cat /ev/hata2', 'HATA wc dosya'),
-    ('echo normal 2> /ev/bos', 'normal'), ('oku AD < /ev/bos', 'HATA oku girdi sonu')
+    ('echo normal 2> /ev/bos', 'normal'), ('oku AD < /ev/bos', 'HATA oku girdi sonu'),
+    ('yardim pwd', 'pwd çalışma dizinini gösterir.'),
+    ('yardim bilinmeyen102', 'HATA yardim konusu bulunamadi'),
+    ('kilavuz konular', '\n'.join(ad+' '+baslik for ad, baslik, _ in konular())),
+    ('klavye tr-f', ''), ('duzen tr-q', ''), ('duzen x', 'HATA duzen tr-q|tr-f|us'), ('temizle', '')
 ]
 
 

@@ -14,6 +14,10 @@ import masa102
 # Derleme hatası, ölen konuk ya da beklenmeyen bir hücrede takılma başarı sayılmaz.
 DENEYLER = [
     [
+        ('kabuk', 'ekran_cift_yaz(k.aciklama); ver tamam(doğru);',
+         'ekran_cift_yaz(k.ad); ver tamam(doğru);', 'yardim pwd'),
+    ],
+    [
         ('terminal', 'h.geri=h.geri+8;', 'h.geri=h.geri+7;', "'echo "+masa102.TR+"' (200, 188)"),
         ('dosya', 'ver arf_masa_dosya_islem(d,hedef,FatYazIslem::DizinOlustur);',
          'ver hata("klasor");', "'İşlem tamamlandı' (104, 108)"),

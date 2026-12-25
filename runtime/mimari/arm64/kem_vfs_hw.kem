@@ -48,7 +48,8 @@ kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni }
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, yaz_u8, imza_esit } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, TusOlayi, klavye_yeni, klavye_duzen_ayarla, klavye_ham_bayt, OZEL_ENTER, OZEL_GERI };
-kullan drivers::uygulama::bul::{ satirda_bul };
+kullan drivers::uygulama::bul::{ satirda_bul, bul_harf, BulAkis, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi };
+kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
 kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_iptal, satir_yapistir };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
@@ -603,14 +604,14 @@ yapı AvIs {
 }
 yapı AvKonsol { islevler: Dizi<KbIslev>; disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>; cwd: metin; ortam: Dizi<KbOrtamGirdisi>; kod: tam64; son_is: tam32; kare: tam64; x: tam64; y: tam64; olcek: tam64; }
 yapı AvKabuk {
-    islevler: Dizi<KbIslev>; islev_derinligi: tam32; donuyor: mantıksal;
+    duzen: metin; islevler: Dizi<KbIslev>; islev_derinligi: tam32; donuyor: mantıksal;
     disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>;
     ortam: Dizi<KbOrtamGirdisi>; son_kod: tam64; derinlik: tam32;
     betik_args: Dizi<metin>; isler: Dizi<AvIs>; son_is: tam32; is_sira: tam32; arka: mantıksal; ag: seçimlik<ArmAg>; lo: seçimlik<ArmAg>;
     konsollar: Dizi<AvKonsol>; etkin_konsol: tam32; cr: mantıksal;
 }
 işlev av_kabuk_yeni(arka: mantıksal) -> AvKabuk {
-    ver AvKabuk {islevler:[],islev_derinligi:0,donuyor:yanlış,disari:[],takmalar:[],ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,is_sira:0,arka:arka,
+    ver AvKabuk {duzen:"",islevler:[],islev_derinligi:0,donuyor:yanlış,disari:[],takmalar:[],ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,is_sira:0,arka:arka,
         ag:hiç,lo:hiç,konsollar:[],etkin_konsol:0,cr:yanlış};
 }
 işlev av_konsol_bos(cwd: metin) -> AvKonsol {
@@ -828,7 +829,7 @@ işlev av_giris(d: &değişken KabukDisk,p: &değişken AvKabuk,ad: metin) -> so
 }
 işlev av_oturum_temizle(p: &değişken AvKabuk) {
     av_konsol_temizle(p); arf_oturum_temizle();
-    p.islevler=[]; p.takmalar=[]; p.disari=[]; p.ortam=[]; p.isler=[]; p.betik_args=[]; p.son_kod=0; p.son_is=0; p.is_sira=0;
+    p.duzen=""; p.islevler=[]; p.takmalar=[]; p.disari=[]; p.ortam=[]; p.isler=[]; p.betik_args=[]; p.son_kod=0; p.son_is=0; p.is_sira=0;
 }
 işlev av_yonetici(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
     eğer p.arka veya p.derinlik>0 veya değil kd_yonetici_mi(d) { ver hata("EACCES"); }
@@ -1875,6 +1876,64 @@ işlev ap9_komut(d: &değişken KabukDisk,cmd: metin,yol: metin,son: metin) -> s
     }
 }
 
+çıplak işlev kd_yardim_taban() -> tam64 {
+    değişken adres: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari:arm64 şablon:r#"
+.pushsection .rodata
+.ifndef .Lkd_yardim_veri
+.Lkd_yardim_veri:
+.incbin "boot/kabuk_yardim.dat"
+.endif
+.popsection
+adrp $0, .Lkd_yardim_veri
+add $0, $0, :lo12:.Lkd_yardim_veri"# çıktı("=r",&adres) }
+    }
+    ver adres;
+}
+çıplak işlev kd_kilavuz_taban() -> tam64 {
+    değişken adres: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari:arm64 şablon:r#"
+.pushsection .rodata
+.ifndef .Lkd_kilavuz_veri
+.Lkd_kilavuz_veri:
+.incbin "boot/kilavuz.dat"
+.endif
+.popsection
+adrp $0, .Lkd_kilavuz_veri
+add $0, $0, :lo12:.Lkd_kilavuz_veri"# çıktı("=r",&adres) }
+    }
+    ver adres;
+}
+// Kılavuzun tamamı okunabilir. Yardımda yalnız ARM kabuğunun çalıştırdığı konular yer alır.
+işlev kd_programlar(d: &değişken KabukDisk) -> Dizi<metin> {
+    ver ["ag","arka","arsiv","ayarla","ayir","bag","bagla","base64","baslat","bekle","bul","cal","calistir",
+        "cat","cd","cikis","cozumle","cp","df","diff","disa","dokun","don","durum","du","duzen","duzenle",
+        "echo","ekran","find","giris","gizli","goster","grep","gzip","gzip_ac","hata_durdur","head","indir","isler",
+        "kapat","kaynak","kedi","kilavuz","kimlik","kip","klavye","konsol","kopyala","kosul","kullanici","ls",
+        "mavlink","mkdir","mv","oku","okubag","oldur","on","onplan","ortam","ozet","parola",
+        "ping","ping6","profil","ps","pwd","rm","rmdir","saat","sahiplik","sil","sonlandir","sonuc","sort",
+        "stat","sunucu","sync","tail","takma","takvim","tarih","tasi","temizle","ton","top","uniq","unzip","wc",
+        "yardim","yaz","yerel","yilan","yonetici","zip"];
+}
+işlev kd_konu_var(d: &değişken KabukDisk,programlar: Dizi<metin>,ad: metin) -> mantıksal {
+    için konu: programlar { eğer bm_esit(konu,ad) { ver doğru; } }
+    ver yanlış;
+}
+işlev av_yardim(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(ad)==0 {
+        için s: kd_komut_satirlari(d) { ekran_cift_yaz(s); }
+        ver tamam(doğru);
+    }
+    için k: kb_yardim_tablosu() {
+        eğer bm_esit(k.ad,ad) {
+            eğer değil kd_konu_var(d,kd_programlar(d),ad) { ver hata("bu imajda yok"); }
+            ekran_cift_yaz(k.aciklama); ver tamam(doğru);
+        }
+    }
+    ver hata("yardim konusu bulunamadi");
+}
 // PL031 saniyelerini takvim biçimine çevir. Burada ağ isteği yapılmaz.
 işlev kd_yerel_rtc() -> sonuç<RtcAn,metin> {
     ver ntp_takvim((vblk_o32(arm_rtc_pl031) olarak tam64)&0xffffffff);
@@ -2023,6 +2082,18 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"ag") ve (metin_uzunluk(arg)==0 veya bm_esit(arg,"arayuzler")) { ver av_ag_arayuzler(); }
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat") veya bm_esit(cmd,"kedi")) ve kb_yildiz_var(arg) {
         ver kb_joker_dogrudan(d,cmd,arg);
+    }
+    eğer bm_esit(cmd,"yardim") { ver av_yardim(d,arg); }
+    eğer bm_esit(cmd,"kilavuz") { ver kd_kilavuz(arg); }
+    eğer bm_esit(cmd,"temizle") {
+        eğer değil p.arka { güvensiz { eğer arf_adres!=0 { arf_grafik_temizle(); } } }
+        ver tamam(doğru);
+    }
+    eğer bm_esit(cmd,"duzen") veya bm_esit(cmd,"klavye") {
+        eğer değil bm_esit(arg,"us") ve değil bm_esit(arg,"tr") ve değil bm_esit(arg,"tr-q") ve değil bm_esit(arg,"tr-f") {
+            ver hata(metin_birlestir(cmd," tr-q|tr-f|us"));
+        }
+        p.duzen=arg; ver tamam(doğru);
     }
     eğer bm_esit(cmd,"don") veya bm_esit(cmd,"dön") {
         eğer p.islev_derinligi==0 { ver hata("don yalniz islev icinde"); }
@@ -4721,6 +4792,10 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
     değişken k: AvTablet=*t; k.aygit=0;
     eğer denetimler {
         arf_masa_ayar_oku(d,&değişken m,&değişken a);
+        eğer metin_uzunluk(p.duzen)>0 {
+            a.ayar.us=bm_esit(p.duzen,"us"); a.ayar.f=bm_esit(p.duzen,"tr-f");
+            klavye_duzen_ayarla(&değişken a.tus,a.ayar.us,a.ayar.f);
+        }
         eğer a.etkin { arf_masa_ag(p,a.ayar); arf_masa_oturum_oku(d,&değişken m,&değişken a); arf_masa_dosya_yukle(d,&değişken a); }
         eğer ayarlar { a.etkin=doğru; arf_masa_arac(&değişken m,&değişken a,5); }
         arf_masa_ayar_satirlari(&m,&değişken a);

@@ -2234,6 +2234,129 @@ işlev kb_islev_kur(xs: Dizi<KbIslev>,plan: Dizi<KbBetikAdimi>,dur: mantıksal,e
     }
     ver tamam(doğru);
 }
+yapı KbYardimKaydi { ad: metin; aciklama: metin; }
+işlev kd_veri_metin(adres: &değişken tam64) -> metin {
+    güvensiz {
+        değişken a: *metin=adres olarak *metin;
+        değişken s: metin=*a;
+        *adres=*adres+(metin_uzunluk(s) olarak tam64)+1;
+        ver s;
+    }
+}
+işlev kb_yardim_tablosu() -> Dizi<KbYardimKaydi> {
+    değişken xs: Dizi<KbYardimKaydi> = [];
+    değişken adres: tam64=kd_yardim_taban();
+    iken kis_buf_oku8(adres,0)!=0 {
+        değişken ad: metin=kd_veri_metin(&değişken adres);
+        değişken aciklama: metin=kd_veri_metin(&değişken adres);
+        dizi_ekle(xs,KbYardimKaydi {ad:ad,aciklama:aciklama});
+    }
+    ver xs;
+}
+işlev kd_komut_satirlari(d: &değişken KabukDisk) -> Dizi<metin> {
+    değişken programlar: Dizi<metin> = kd_programlar(d);
+    değişken xs: Dizi<metin> = [];
+    değişken satir: metin = "";
+    değişken i: tam32 = 0;
+    için kayit: kb_yardim_tablosu() {
+        eğer kd_konu_var(d,programlar,kayit.ad) {
+            eğer i%8==0 {
+                eğer i>0 { dizi_ekle(xs,satir); }
+                satir=kayit.ad;
+            } değilse { satir=metin_birlestir(metin_birlestir(satir," "),kayit.ad); }
+            i=i+1;
+        }
+    }
+    eğer i>0 { dizi_ekle(xs,satir); }
+    ver xs;
+}
+işlev kd_kilavuz_kok(soz: metin,ekler: tam64) -> metin {
+    değişken kodlar: Dizi<tam32> = utf8_coz(soz);
+    değişken i: tam32=0;
+    için harf: kodlar {
+        değişken k: tam32=bul_harf(harf);
+        eğer (k<97 veya k>122) ve k!=231 ve k!=287 ve k!=305 ve k!=246 ve k!=351 ve k!=252 { ver ""; }
+        dizi_yaz(kodlar,i,k); i=i+1;
+    }
+    değişken sonuc: metin=utf8_kodla(kodlar);
+    değişken tur: tam32=0;
+    iken tur<2 {
+        değişken adres: tam64=ekler;
+        değişken j: tam32=0;
+        iken j<KILAVUZ_EK_ADEDI {
+            değişken ek: metin=kd_veri_metin(&değişken adres);
+            değişken n: tam32=metin_uzunluk(ek);
+            değişken bas: tam32=metin_uzunluk(sonuc)-n;
+            eğer bas>=3 ve bm_esit(metin_kes(sonuc,bas,n),ek) {
+                değişken aday: metin=metin_kes(sonuc,0,bas);
+                eğer dizi_boyut(utf8_coz(aday))>=3 { sonuc=aday; j=KILAVUZ_EK_ADEDI; }
+            }
+            j=j+1;
+        }
+        tur=tur+1;
+    }
+    ver sonuc;
+}
+// Gömülü UTF-8 kaydını tek geçişte tara. Son adres, kd_veri_metin
+// tarafından ilerletilen ilk sonraki kayıttır. Sonlandırıcıyı tarama.
+işlev kd_kilavuz_bul(bas: tam64,son: tam64,kodlar: Dizi<tam32>,on_ek: Dizi<tam32>) -> mantıksal {
+    değişken taban: tam64=kd_kilavuz_taban();
+    eğer bas<taban veya son<=bas veya son>taban+KILAVUZ_EK_OFSET { ver yanlış; }
+    değişken akis: BulAkis=BulAkis { kod:0, eksik:0, enaz:0, eslesme:0 };
+    iken bas<son-1 {
+        eğer bul_akis_adimi(&değişken akis,kodlar,on_ek,kis_buf_oku8(bas,0)) { ver doğru; }
+        bas=bas+1;
+    }
+    ver yanlış;
+}
+işlev kd_kilavuz(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken p: tam32=kd_bosluk(arg);
+    değişken secim: metin=kd_bas(arg,p);
+    değişken aranan: metin=kd_kalan(arg,p);
+    değişken liste: mantıksal=(metin_uzunluk(arg)==0 veya bm_esit(secim,"konular"))
+        ve metin_uzunluk(aranan)==0;
+    değişken ara: mantıksal=bm_esit(secim,"ara") ve metin_uzunluk(aranan)>0;
+    değişken konu: mantıksal=bm_esit(secim,"konu") ve metin_uzunluk(aranan)>0;
+    eğer değil liste ve değil ara ve değil konu { ver hata("kilavuz konular, ara <metin>, konu <ad>"); }
+    değişken bulundu: mantıksal=yanlış;
+    değişken adres: tam64=kd_kilavuz_taban();
+    değişken i: tam32=0;
+    değişken secenek: tam32=kd_bosluk(aranan);
+    değişken kok: mantıksal=ara ve bm_esit(kd_bas(aranan,secenek),"--kok");
+    eğer kok {
+        aranan=kd_kilavuz_kok(kd_kalan(aranan,secenek),adres+KILAVUZ_EK_OFSET);
+        eğer metin_uzunluk(aranan)==0 { ver hata("kilavuz ara --kok <sozcuk>"); }
+        aranan=metin_birlestir(metin_birlestir(" ",aranan)," ");
+    }
+    // Üretilmiş kök dizini de Türkçe küçük harflerden oluşur.
+    değişken kodlar: Dizi<tam32> = bul_katli_kodlar(aranan);
+    değişken on_ek: Dizi<tam32> = bul_kod_on_ek(kodlar);
+    iken i<KILAVUZ_KONU_ADEDI {
+        // Her konuda sıfırla sonlanan ad, başlık, gövde ve kök dizini vardır.
+        değişken ad: metin=kd_veri_metin(&değişken adres);
+        değişken b: tam64=adres;
+        değişken baslik: metin=kd_veri_metin(&değişken adres);
+        değişken g: tam64=adres;
+        değişken govde: metin=kd_veri_metin(&değişken adres);
+        değişken k: tam64=adres;
+        kd_veri_metin(&değişken adres);
+        eğer konu ve bm_esit(ad,aranan) {
+            ekran_cift_yaz(baslik);
+            eğer metin_uzunluk(govde)>0 { ekran_cift_yaz(govde); }
+            ver tamam(doğru);
+        }
+        değişken eslesir: mantıksal=liste;
+        eğer kok { eslesir=kd_kilavuz_bul(k,adres,kodlar,on_ek); }
+        değilse eğer ara { eslesir=kd_kilavuz_bul(b,g,kodlar,on_ek) veya kd_kilavuz_bul(g,k,kodlar,on_ek); }
+        eğer eslesir {
+            ekran_cift_yaz(metin_birlestir(metin_birlestir(ad," "),baslik));
+            bulundu=doğru;
+        }
+        i=i+1;
+    }
+    eğer değil bulundu { ver hata("kilavuz eslesmesi bulunamadi"); }
+    ver tamam(doğru);
+}
 işlev kb_oku_dosya(d: &değişken KabukDisk,ad: metin) -> sonuç<Dizi<dtam8>,metin> {
     eşleş kd_mutlak(d.cwd,ad) { hata(e) => { ver hata(e); } tamam(m) => {
         eşleş kd_yol(d,m) { hata(e) => { ver hata(e); } tamam(y) => {
