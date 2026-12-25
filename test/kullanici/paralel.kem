@@ -67,7 +67,7 @@ işlev par_baslat(yol:metin,p:tam64,n:tam64,i:tam64) -> tam64 {
 }
 // D-1097: bitmiş ama beklenmemiş çocuğun çıkış kodu, sonradan başlayan süreçlerin altında kalmamalı.
 // Sekiz yeni süreç yuva sırasını tam dolaştırır: zamanlamaya bağlı değildir, tek çekirdekte de ayırt eder.
-işlev par_bekleyen(yol:metin,p:tam64) -> tam64 { güvensiz {
+işlev par_bekleyen(yol:metin,p:tam64) -> tam64 {
     değişken ilk:tam64=par_baslat(yol,p,9,0);
     eğer ilk<1 { ver 12; }
     sis_uyu(300);
@@ -81,7 +81,7 @@ işlev par_bekleyen(yol:metin,p:tam64) -> tam64 { güvensiz {
     değişken bek:tam64=sis_bekle(ilk,p+160);
     par_satir("BEKLEYEN ",bek,sis_alan(p+168,0));
     ver 0;
-} }
+}
 işlev par_satir(on:metin,a:tam64,b:tam64) {
     değişken s:metin=metin_birlestir(on,tam_metin(a));
     sis_metin(metin_birlestir(metin_birlestir(s," "),tam_metin(b)));

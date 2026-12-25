@@ -137,6 +137,7 @@ test/check_korpus/tc143_04_uye_degeri.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc143_05_metot_ornegi.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc143_06_baglam_tipi.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc143_07_delege_mmio.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc144_01_kesirli_tasan_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc145_01_ic_modul_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc149_01_sozcuk_ad_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc149_02_acik_tip_sonuc_red.kem	insan,sonuç	insan,sonuç
