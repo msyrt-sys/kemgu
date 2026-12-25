@@ -57,3 +57,11 @@ Tam takım, geniş takım, dayanıklılık ve tam takıma genişleyebilen seçic
   hatası ile iki başarılı komut QEMU seri hattında birebir doğrulandı.
   Aynı deney kılavuzun açılışını paylaşır. Tüm 60 metin kaynakta ayrıca
   denetlenir. Bellek yetersizliği gibi her hata konukta tetiklenmedi.
+
+## E · Geçişli denetimler
+
+- 07.40 · `calistir_belge_baglari` önce sağlam dosyaları kabul etti.
+  Ardından eksik ve fazla komut, seçenek, program iletisi, çağrı numarası,
+  ad, girdi, dönüş, hata kodu ve kanıtsız sürüm maddesi olmak üzere on
+  ayrı bozulmayı beklenen nedenden reddetti. Denemeler bellekte ve
+  geçici dizinde, kaynak ağacına yazmadan çalıştı.

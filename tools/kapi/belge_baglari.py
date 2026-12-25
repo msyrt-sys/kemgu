@@ -243,3 +243,4 @@ def denetle():
 if __name__ == "__main__":
     denetle()
     subprocess.run([sys.executable, "-B", "-X", "utf8", "tools/belge/iddialar.py"], check=True)
+    subprocess.run([sys.executable, "-B", "-X", "utf8", "tests/belge97/sabotaj.py"], check=True)
