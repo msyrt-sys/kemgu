@@ -1,0 +1,8 @@
+tests/qemu/masa100.py	calistir_x86_masa100
+tests/qemu/kabuk100.py	calistir_x86_kabuk100 calistir_x86_masa100
+tests/qemu/sabotaj100.py	calistir_ekran100 calistir_x86_masa100
+tests/qemu/gop100.*	calistir_ekran100 calistir_x86_masa100
+tools/kapi/ekran100.py	calistir_ekran100
+tools/kapi/python_paketleri.py	calistir_ekran100
+tests/drivers/ekran/sarma100_test.kem	calistir_chatgpt_kopru
+docs/drivers/codex100_*	calistir_belge_kapisi
