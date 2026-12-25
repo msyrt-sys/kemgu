@@ -1,0 +1,88 @@
+ad	parametreler	girdiler	dönüş ve hata
+eski_yaz		NUL sonlu kullanıcı metni	0 veya eski hata
+eski_satir		Geri döndürülecek değer	Argüman
+tik			Zamanlayıcı tik sayısı
+pid			Geçerli görev kimliği
+eski_spawn		EL0 giriş adresi	Görev kimliği
+cik	kod	Çıkış kodu, eski görev kipinde yok sayılır	C1 süreç kipinde dönmez
+durum	pid	Görev kimliği	0 canlı, 1 bitmiş veya yok
+eski_dosya_yaz		NUL sonlu ad ve içerik	Yazılan bayt veya eski hata
+eski_dosya_oku		NUL sonlu ad ve 512 baytlık tampon	Okunan bayt veya eski hata
+eski_ag_yolla		Ethernet çerçevesi ve bayt sayısı	Yollanan bayt veya eski hata
+eski_ag_oku		Tampon, bayt kapasitesi	Alınan bayt veya eski hata
+eski_satir_oku		Tampon, bayt kapasitesi	Okunan bayt veya eski hata
+eski_saat			RTC Unix saniyesi veya eski hata
+abi_surumu			2
+ac	yol,kip	Yol, kip	Dosya tanımlayıcısı
+kapat	fd	fd	0
+oku	fd,buf,n	fd, tampon, bayt kapasitesi	Okunan bayt, 0 dosya sonu
+yaz	fd,buf,n	fd, tampon, bayt sayısı	Yazılan bayt
+konumla	fd,ofs,nereden	fd, işaretli ofset, kaynak 0 baş / 1 konum / 2 son	Yeni konum
+bilgi	yol,buf	Yol, 32 baytlık Bilgi tamponu	0
+dizin_oku	fd,buf,n	Dizin fd'si, tampon, bayt kapasitesi	Yazılan bayt, 0 dizin sonu
+olustur_dizin	yol	Yol	0
+sil	yol	Dosya yolu	0
+sil_dizin	yol	Boş dizin yolu	0
+yeniden_adlandir	eski,yeni	Eski ve yeni dosya yolu	0
+calisma_dizini_al	buf,n	Tampon, bayt kapasitesi	NUL hariç bayt sayısı
+calisma_dizini_degistir	yol	Dizin yolu	0
+esitle			0
+tus_bekle	buf	32 baytlık TuşOlayı tamponu	0
+saat	buf	48 baytlık Saat tamponu	0
+uyu	ms	Milisaniye (0–60.000)	0
+baslat	yol,argv	Program yolu, NUL işaretçiyle biten en çok 31 ek argüman veya 0	Çocuk PID
+bekle	pid,sonuc	Çocuk PID, 16 baytlık sonuç	0
+surec_listesi	tampon,n	Tampon, kayıt kapasitesi (0–8), ayrıntı için kapasiteye 256 eklenir	Kayıt sayısı
+ekran_bilgi	p	p	0
+ekran_yaz	sat,sut,p	sat,sut,p	0
+ekran_temizle	renk	renk	0
+imlec	sat,sut,gorunur	sat,sut,gorunur	0
+fare_bekle	p	48 baytlık fare tamponu	0
+olay_bekle	p,maske,ms	56 baytlık olay tamponu, maske, ms	0
+onplan_baslat	yol,argv	Program yolu ve baslat ile aynı argv	Çocuk PID, -13 ön plan gerekli
+piksel_satiri	y,renkler,adet	Piksel y, u32 RGB dizi adresi, piksel sayısı	0, -22 sınır, -14 adres, -13 ön plan
+boru	cift	Yazılabilir iki i64 adresi (okuma fd, yazma fd)	0, -23 boru havuzu dolu, -24 fd yok
+baslat_eslemeli	yol,argv,cift	Program yolu, argv adresi, iki i64 (giriş ve çıkış boru veya soket fd, -1 varsayılan)	Çocuk PID veya negatif hata
+kopyala	eski,yeni	Kaynak ve hedef UTF-8 yol adresleri	0 veya negatif hata
+tasi	eski,yeni	Kaynak ve hedef UTF-8 yol adresleri	Hedef yazıldıktan sonra kaynağı siler, 0 veya negatif hata
+ping	ip,sira,ms	IPv4 adresi, sıra, zaman aşımı (ms)	İlk ping ELF sürümünün uyumluluk çağrısı. Başarıda RTT (µs), zaman aşımında -110.
+soket	tur	tur	1 TCP, 2 UDP, 3 ICMP. Yeni süreç fd değeri
+bagla	fd,ip,port	fd, ip, port	Uzak IPv4 ve port. Portun 16. biti açıksa IPv6 TCP. Bloksuz bağlantıda -11
+baglan_dinle	fd,port,kuyruk	fd, port, kuyruk	TCP için kuyruk 1–8, UDP için yerel porta bağlar. x86_64 TCP’de portun 16. biti yalnız 127.0.0.1 dinleyicisini seçer
+kabul	fd	fd	Kabul edilen bağlantının fd değeri
+gonder	fd,adres,boy	fd, adres, boy	Gönderim halkasına alınan bayt sayısı
+al	fd,adres,boy	fd, adres, boy	Alınan bayt veya akış sonunda sıfır
+udp_gonder_hedef	fd,io,uc	fd, io, uc	io iki i64 adres ve boy, uç iki i64 IPv4 ve port
+udp_al_kaynak	fd,io,uc	fd, io, uc	Bir datagram alınır, yazılabilir uca kaynak döner
+dns_coz	ad,out	ad, out	NUL ile biten ad, 8 baytlık IPv4 çıktısı
+ag_bilgi	out,boy	out, boy	96 baytlık ağ bilgisi kaydının dolu uzunluğu
+soket_secenek	fd,ad,deger	fd, ad, deger	1 bloksuz, 2 Nagle, 3 keepalive ms, 4 alım zaman aşımı ms, 5 (değer 0) bağlı TCP eşinin portunu döndürür
+bekle_coklu	liste,adet,ms	liste, adet, ms	En çok 16 kayıt. Her 24 baytlık kayıtta i64 fd, istek maskesi ve sonuç maskesi yer alır. 1 okuma, 2 yazma ve sonuçta 4 hata anlamına gelir. Aynı listede soket, boru ve ön plan klavyesi fd 0 beklenebilir. Hazır kayıt sayısı veya sürede sıfır döner. Geçersiz istek maskesinde −22 döner ve sonuç alanlarını korur.
+icmp_yanki	fd,ip,istek	fd, ip, istek	ICMP soketi. İki i64 sıra ve süre (ms). RTT mikrosaniye
+yazmayi_kapat	fd	fd	TCP yazma yarısını sonlandırır, okuma devam eder
+ag_kayit	tur,i,out	tür, indeks, 64 bayt çıktı	1 ARP, 2 TCP/UDP (dinleyiciler dahil), 3 arayüz, 4 DHCP süreleri. Dolu 1, boş 0
+dosya_akis	fd,islem,sinir	fd, işlem, üst sınır	1 dosyanın okumalık kopyasını açar. 2 yazılacak içeriği fiziksel çerçevelerde biriktirir. 3 ve sıfır sınır dosyayı yayımlar. Yayımlamadan kapatma veya süreç çıkışı birikimi bırakır. Üst sınır 64 MiB.
+paket_hedef	p,n	Çıktı adresi ve tampon boyu	Yazılabilir veri bölümünü seçer, yolunu sıfır sonlandırmalı yazar. Paket işlem kilidi süreç çıkışında bırakılır. Meşgulken -16, uygun bölüm yoksa -30 döner.
+islemci_sayisi		—	Çevrimiçi mantıksal işlemci sayısı.
+islemci_no		—	Çağrının kullanıcı kipinden geldiği anda işlemcinin sıfır tabanlı sıra numarası.
+yakinlik_ayarla	no	İşlemci numarası	Çağıran sürecin sonraki dilimini bu işlemciye bağlar. −1 bağı kaldırır. Başarıda 0, aralık dışı numarada −22.
+islemci_kayit	no,p,n	İşlemci, tampon, boy	64 bayt yazar ve 0 döner. Boy 64'ten küçükse veya işlemci geçersizse −22, aralık yazılamıyorsa −14.
+kilitle	fd,kip	Dosya tanıtıcısı, kip	0 bırakır, 1 paylaşımlı kilit alır, 2 özel kilit alır. Başarıda 0, başka bir süreçle çakışmada −11 döner.
+sinyal_kaydet	kod,isleyici,kosucu	Sinyal, işleyici, koşucu	10 (KULLANICI1) veya 15 (SONLANDIR) için işleyici kaydeder. İki sıfır varsayılan davranışı geri yükler.
+sinyal_don		—	İşleyiciden kesilen kullanıcı bağlamına döner. İşleyici dışında −22 döner.
+sinyal_gonder	pid,kod	PID, sinyal	ARM64 işlem grubu içinde 10, 15, 18 ve 19'u destekler. x86_64 grafik sahibi 15 ile kendi kullanıcısının başka bir sürecini sonlandırabilir. Yönetici diğer kullanıcılara da erişir. Geçersiz PID −3, yetki hatası −13, kabul edilen istek 0.
+masa_durum		—	Bit 0 ağ bağlantısı, bit 1 ACPI sabit güç düğmesi desteği, bit 2 bekleyen güç düğmesi olayı. Masaüstü oturumu için bit 3 kabuktan kapanış isteği. Bit 4 ABD, bit 5 Türkçe F klavye düzenidir. İkisi de sıfırken Türkçe Q etkindir. Bit 6 Caps Lock, bit 7 Num Lock durumudur. Bitler 8–23 USB olay sayacı, 24–39 güncelleme sayacı, 40 ses aygıtı, 41 WAV hata değişimi ve 42 ağ aygıtıdır. Bit 43 sabit güç düğmesiyle başlatılan sistem kapanışı, bit 44 ACPI S3 seçeneğidir. Bitler 45–52 USB ayırma sayacıdır. Bit 53 pil verisi, 54–60 yüzde, 61 şarj ve 62 kritik güç durumudur.
+sistem_olcum	p,n	Tampon, boyut	48 baytta altı 64 bit değer. Çalışma süresi ms, toplam CPU tiki, boşta tik, toplam ve serbest çerçeve, toplam ağ baytı. 80 baytlık tamponda ofset 72 açılış bayraklarını içerir. Bit 0 önceki paniği, bit 1 otomatik güvenli kipi gösterir. 96 baytlık tamponun ofset 88 alanı tamamlanan zamanlanmış yedeklerin oturum sayacıdır. 216 baytlık tamponda aynı kullanıcıya ait son betik bildiriminin sıra numarası ve UTF-8 bayt sayısı 96 ve 104'te, sıfır sonlu metni 112'de bulunur.
+terminal_boyutu		—	Sütun üst 16 bit, satır alt 16 bit. Kayıt yoksa sıfır.
+terminal_boyutu_bildir	pid,sutun,satir	Alt süreç PID, sütun, satır	0 veya hata
+piksel_dikdortgeni	alan,renkler,adim	Dikdörtgen tanımı, renk tamponu, piksel cinsinden satır adımı	Ön plan sürecinin GOP dikdörtgenini aktarır. Tanım sırasıyla dört 64 bit x, y, genişlik ve yükseklik alanı taşır. Renkler 32 bit RGB'dir.
+piksel_satiri_oku	y,rgb,adet	Satır, RGB bayt tamponu, piksel adedi	Ön plandaki grafik sahibine mevcut GOP satırını verir. Sonuç 0, sınır hatası -22, adres hatası -14, ön plan hatası -13.
+masa_ayar_yaz	tur,tampon,boy	Kayıt türü, bayt tamponu, bayt adedi	Kurulu diskte tür 0 görünümü, tür 1 sistem ayarlarını, tür 2 grafik oturumunu, tür 3 kısayolları ve tür 4 ses ayarını saklar. Tür 4 üç bayttır (sürüm 1, düzey 0–100 ve sessiz/bildirim sesi kapalı bayrakları). Tür 3 için bir sürüm ve üç tuş/değiştirici çifti olmak üzere yedi bayt beklenir. Grafik sahibi olan yöneticiye açılır. Tür 6 ve 7, oturum sahibinin iki baytlık tema ve klavye kaydını sırasıyla yazar ve okur. Okumada kayıt yoksa 1 döner. Tür 8, en fazla 255 ASCII baytlık imzalı güncelleme adresini sıraya alır. Tür 9, güncelleme durumunu döndürür (0 boş, 1 sürüyor, 2 hazır, 3 hata). Yazma başarısı 0, hata negatif değer.
+masa_gop	kip	Kip numarası	Sıfır desteklenen kiplerin bit maskesini döndürür. 1, 2 ve 3 sırasıyla 1024×768, 1280×800 ve 1920×1080 seçer. Değişiklik hemen uygulanırsa 0, açılışa bırakılırsa 1, hata varsa negatif değer döner.
+masa_kilit	p,n	Parola tamponu, bayt adedi	Grafik sahibinin kullanıcı kaydını doğrular. İki sıfır kayıt olup olmadığını sorgular. Tampon 1 ve adet 0, açılış masaüstünü beklemeye alıp yerel giriş paneline döner. Parola en çok 128 bayttır. Başarı 0, kayıtsız kullanıcı -2, erişim veya parola hatası -13, deneme beklemesi -11.
+masa_ses	p,duzey,kip	NUL sonlu WAV yolu veya 0, ses düzeyi, kip	Grafik sahibi kip 0 ile WAV veya bildirim tonunu kuyruğa alır. Kip 1 durumu okur, 2 izlenen WAV'ı başlatır, 3 duraklatır veya sürdürür, 4 durdurur ve 5 ses düzeyini günceller. Başarı 0, kuyruk dolu -11, erişim hatası -13, aygıt yok -19.
+masa_guc	eylem	Güç eylemi	Yönetici olan grafik sahibi eylem 1 ile yeniden başlatır, eylem 2 ile ACPI S3 ister. Başarı 0, erişim hatası -13, bilinmeyen eylem -22, S3 kullanılamıyorsa -38.
+masa_donanim	p,n	Yazılabilir tampon, kapasite	Grafik sahibi en çok 65536 baytlık UTF-8 donanım raporunu alır. Başarıda bayt adedi, erişim hatası -13, adres hatası -14, dar tampon -28.
+usb_cikar	p	Bağ üzerindeki yol	Yönetici grafik oturumunun USB diskini eşitleyip ayırır. Başarı 0, etkin sistem diski -16, USB dışındaki hedef -22, aygıt veya G/Ç hatası -5.
+gop_parlaklik	n	Yüzde	Grafik sahibi oturumun GOP çizim parlaklığını yüzde 25–100 arasında değiştirir. Başarı 0, geçersiz yüzde -22, erişim hatası -13.
+dosya_kipi	yol	NUL sonlu yol	Ext2 dosyasının dokuz okuma, yazma ve çalıştırma biti. Dosya sistemi desteklemiyorsa -95.

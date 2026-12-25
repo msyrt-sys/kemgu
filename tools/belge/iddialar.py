@@ -3,9 +3,13 @@ from collections import Counter
 import csv
 from pathlib import Path
 import re
+import sys
 from tempfile import mkdtemp
 
-from secenekler import BAYRAK, denetle
+from secenekler import BAYRAK, KISA, TAKMA, denetle
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests/belge97"))
+import abi
 
 BELGELER = ("Kullanici_Kilavuzu", "Program_Yazma", "Syscall_ABI", "Ag", "Klavye_Duzeni", "USB_Olaylari")
 TUS = re.compile(r"\b(?:(?:Ctrl|Alt|Shift|Super)\+)*(?:[A-ZÇĞİÖŞÜ0-9](?!\w)(?<=\+.)|F\d{1,2}|"
@@ -13,6 +17,55 @@ TUS = re.compile(r"\b(?:(?:Ctrl|Alt|Shift|Super)\+)*(?:[A-ZÇĞİÖŞÜ0-9](?!\w
                  r"Boşluk|Caps Lock|Num Lock|Sol|Sağ|Yukarı|Aşağı|Ok)\b")
 YOL = re.compile(r"(?<![\w.:/])/(?:[\w.-]+/?)+|\b[\w-]+\.(?:txt|elf|kem|dat|png|cfg|ks|ll)\b")
 YOK = "ölçülmüyor"
+
+
+# Hangi deneyi yinelemeli? Konu yakınlığı cümleye kanıt sayılmaz.
+ILGILI = {
+    "Ag": {
+        "IPv4 ve komşu çözümü": "calistir_bm_x86_ag_l3",
+        "UDP, DHCP ve DNS": "calistir_bm_x86_ag_udp",
+        "IPv4 parçaları": "calistir_bm_x86_ag_parca",
+        "TCP bağlantıları": "calistir_bm_x86_tcp_temel",
+        "TCP yeniden iletimi": "calistir_bm_x86_tcp_kayip",
+        "TCP seçenekleri ve verim": "calistir_bm_x86_tcp_secenek",
+        "Kullanıcı soketleri": "calistir_bm_x86_soket",
+        "Kullanıcı araçları": "calistir_bm_x86_ag_arac",
+        "HTTP": "calistir_bm_x86_http",
+        "TFTP ve teşhis": "calistir_bm_x86_tftp_teshis",
+        "USB Ethernet": "calistir_bm_x86_usb_ag",
+        "ARM virtio-mmio": "calistir_kem_os_arm_ag",
+    },
+    "Kullanici_Kilavuzu": {
+        "ARM64 RAMFB masaüstü": "calistir_arm_masa_eslik",
+        "Seri konsol": "calistir_kurulum",
+        "Ağdan açılış": "calistir_kurulum_qemu",
+        "Türkçe klavye düzenleri": "calistir_bm_x86_klavye16",
+        "Yerel ağ ve HTTP": "calistir_bm_x86_http",
+    },
+    "USB_Olaylari": {"Uç halkaları ve bağımsız ölçümler": "calistir_x86_usb_cok_uc"},
+}
+# Tam metin eşleşir. Deneydeki komut, sayaç veya teldeki ölçü değişirse
+# doğrudan eşlemenin geçerliliğini yeniden incele.
+KANIT = {
+    "Ag": {
+        "`ag ayarla 192.0.2.2/24 192.0.2.1` statik adresi kurar ve gratuitous ARP yollar.": "calistir_bm_x86_ag_l3",
+        "Bir kayıt 30 saniye yaşar.": "calistir_bm_x86_ag_l3",
+        "Yerel echo istek ve yanıtları fiziksel NIC'e verilmeden IP ve ICMP katmanlarından geçer.": "calistir_bm_x86_ag_l3",
+        "`ag yanki` 9000 numaralı portta yankıyı açar.": "calistir_bm_x86_ag_udp",
+        "`ag durum` kira evresi, adres, DNS ve NTP sunucusunu gösterir.": "calistir_bm_x86_ag_udp",
+        "Yerel UDP çıkışında MTU 1500’dür.": "calistir_bm_x86_ag_parca",
+        "Giden son parça dışında yük uzunluğu sekizin katıdır.": "calistir_bm_x86_ag_parca",
+        "Aynı datagramın bütün parçalarında kimlik ortaktır ve başlık sağlaması ayrı hesaplanır.": "calistir_bm_x86_ag_parca",
+    },
+    "USB_Olaylari": {
+        "`calistir_x86_usb_cok_uc` QMP ile bu adresleri ölçer.": "calistir_x86_usb_cok_uc",
+        "Klavyeyi ve depoyu aynı hub arkasında kullanırken CCID'nin bulk-IN ve interrupt-IN uçlarının ayrı halka kullandığını sınar.": "calistir_x86_usb_cok_uc",
+        "`calistir_x86_usb_matris` iki xHCI modeli, USB sınıfları ve hub derinlikleriyle 12 topoloji çalıştırır.": "calistir_x86_usb_matris",
+        "İkisinde ikinci hub altında dört aygıt bulunur.": "calistir_x86_usb_matris",
+        "`calistir_x86_usb_cikar_tak` çalışan konuktan USB aygıtlarını çıkarır.": "calistir_x86_usb_cikar_tak",
+        "Çıkarılan disk nesli eski bağın başka bir diske yazmasını engeller.": "calistir_x86_usb_cikar_tak",
+    },
+}
 
 
 def birimler(s):
@@ -74,12 +127,14 @@ def ayir(ad, metin):
             if kilavuz and konu == "Kabuk komut başvurusu" and sutun[0].startswith("`"):
                 yield no, konu, "komut", ilk, "calistir_bm_x86_belge15"
                 for b in sorted(set(re.findall(r"(?<![\w!-])" + BAYRAK, sutun[1]))):
-                    yield no, konu, "seçenek", ilk + " " + b, "calistir_belge_baglari"
+                    bayraklar = ["-" + h for h in b[1:]] if TAKMA.get(ilk, ilk) in KISA else [b]
+                    for bayrak in bayraklar:
+                        yield no, konu, "seçenek", ilk + " " + bayrak, "calistir_belge_baglari"
                 konu_satir = konu + " / " + ilk
             elif kilavuz and konu == "Uygulamalar" and ilk != "Uygulama":
                 yield no, konu, "menü", ilk, "calistir_kilavuz"
                 konu_satir = konu + " / " + ilk
-            elif ad == "Syscall_ABI" and ilk.lstrip("-").isdigit():
+            elif ad == "Syscall_ABI" and len(sutun) in (3, 6) and ilk.lstrip("-").isdigit():
                 yield no, konu, "ABI", s, "calistir_belge_baglari"
                 continue
             elif ad == "Klavye_Duzeni" and re.fullmatch("[0-9A-F]{2}", ilk):
@@ -91,12 +146,14 @@ def ayir(ad, metin):
                     kapi = "calistir_kilavuz"
                 if kilavuz and konu == "Masaüstü":
                     yield no, konu, "girdi", ilk, kapi
-            s = " ".join(sutun[1:])
+            s = " ".join(sutun[1:] if kilavuz and konu in ("Kabuk komut başvurusu", "Uygulamalar") else sutun)
         else:
             konu_satir = konu
+        temel = kapi
         for parca in re.split(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9`])", s):
             if not parca:
                 continue
+            kapi = KANIT.get(ad, {}).get(parca, temel)
             yield no, konu_satir, "ifade", parca, kapi
             for deger in re.findall(r"`([^`]+)`|\*\*([^*]+)\*\*", parca):
                 x = "".join(deger)
@@ -108,15 +165,22 @@ def ayir(ad, metin):
 
 def envanter(dizin):
     denetle()
+    abi.denetle(abi.oku(abi.BELGE), dizin)
     with (dizin / "iddialar.tsv").open("w", encoding="utf-8", newline="") as f:
         yaz = csv.writer(f, delimiter="\t", lineterminator="\n")
-        yaz.writerow(["belge", "başlangıç", "konu", "tür", "iddia", "kapı"])
+        yaz.writerow(["belge", "başlangıç", "konu", "tür", "iddia", "kapı", "ilgili deney"])
         for ad in BELGELER:
             p = Path("belgeler", "KEMGU_OS_" + ad + ".md")
             say = Counter()
+            eksik = set(KANIT.get(ad, {}))
             for satir in ayir(ad, p.read_text(encoding="utf-8")):
-                yaz.writerow([p, *satir])
+                if satir[2] == "ifade":
+                    eksik.discard(satir[3])
+                deney = ILGILI.get(ad, {}).get(satir[1].split(" / ")[0], "")
+                yaz.writerow([p, *satir, deney])
                 say[satir[-1]] += 1
+            if eksik:
+                raise ValueError(f"{p}: deneyle eşleşmeyen cümleler {eksik}")
             if not say:
                 raise ValueError(f"{p} boş")
             print(ad, sum(say.values()), dict(say))

@@ -22,3 +22,16 @@ Tam takım, geniş takım, dayanıklılık ve tam takıma genişleyebilen seçic
   `calistir_arm_masa_eslik` 35,2 sn, altı uygulama, arama, kilit ve kayıt.
   İki mimaride de FAT32'de ikinci yazma HATA var döndü, eski metin
   korundu. Belgede ve başvuru tablosunda düzeltildi.
+
+## B · Program ve sistem belgeleri
+
+- 07.35 · `calistir_bm_x86_klavye16` 376 sn, PS/2, USB ve seri.
+  `calistir_x86_usb_cok_uc` 22 sn, `calistir_x86_usb_matris` 62 sn ve
+  belgeyi denetleyen tekrarı 68 sn, `calistir_x86_usb_cikar_tak` 25 sn.
+  Topoloji sayısı 10'dan 12'ye düzeltildi.
+- `calistir_bm_x86_surec_abi` 4 sn. Genişletilmiş tablo 87 çağrı ve
+  24 hata. `calistir_bm_x86_ag_l3` 47 sn ve `calistir_bm_x86_ag_udp`
+  46 sn. Sanal eş ve QEMU ağ geçidi, 0 atlama.
+- `python3 -B tools/belge/ornek_denetle.py belgeler/kitap/{0*,1[0-5]*}.md README.md`
+  ile 47 çalıştırma, 28 beklenen ret. Ayrıca 7 tanı örneği, 3 panik,
+  6 modülde 141 sabit girdili örnek ve dosya satırları geçti.

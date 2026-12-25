@@ -83,7 +83,7 @@ def dagitici():
     return out
 
 
-def arm_dosya(belgelenen):
+def arm_dosya(belgelenen=None):
     s = Path("runtime/mimari/arm64/kem_dosya_abi.kem").read_text(encoding="utf-8")
     sonuc = {}
     for ad, arg, no, gecen in re.findall(
@@ -105,11 +105,13 @@ def arm_dosya(belgelenen):
         yonlendirilen.update(range(int(bas), int(son) + 1))
     istisna = re.search(r"^çıplak işlev kap_istisna\([^\n]+\{\n(.*?)^}", surec, re.M | re.S)[1]
     dogrudan = numaralar(istisna)
-    beklenen = {no: tanim for no, tanim in belgelenen.items() if no >= 40}
-    assert sonuc == beklenen, (sonuc, beklenen)
+    if belgelenen is not None:
+        beklenen = {no: tanim for no, tanim in belgelenen.items() if no >= 40}
+        assert sonuc == beklenen, (sonuc, beklenen)
     assert yonlendirilen == numaralar(fd), (yonlendirilen, numaralar(fd))
     assert yonlendirilen.isdisjoint(dogrudan) and yonlendirilen | dogrudan == set(sonuc)
     print(f"ARM SVC v2: {len(sonuc)} çağrının numarası, x0–x2 argümanları ve çekirdek dalları eşleşti")
+    return sonuc
 
 
 if __name__ == "__main__":

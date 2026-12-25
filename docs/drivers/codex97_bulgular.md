@@ -17,3 +17,19 @@
 ## 1.0 sonrası
 
 Bu koşumda ölçüt dışı bir özellik eklenmedi.
+
+## Sistem belgeleri
+
+- USB matrisi iki denetleyiciyle toplam 12 topoloji çalıştırıyor.
+  Sayı ve benzersizlik aynı kapıda denetleniyor.
+- `oku_satirlar` boş diziye sabitlenmiş değil. LF ve CRLF ile boş satır
+  korunuyor, sonda satır ayracı fazladan satır üretmiyor. Yol hatalarını
+  ve satırları geçici dosyalardan okuyan örnekle belge düzeltildi.
+- ABI numaraları, imzalar, yazmaç sırası, dağıtıcı dalları ve adlandırılmış
+  hata kodları kaynaklardan gelir. Serbest Türkçe girdi, dönüş ve hata
+  açıklamalarını iki TSV sözlüğü tutar. Bu karşılaştırma bir işlevin
+  her dönüş yolunun sözlükteki anlama uyduğunu ispatlamaz.
+- Envanterin “ilgili deney” sütunu aynı konuya bakan kapıyı gösterir.
+  Cümleyle bire bir ilişki yoksa “kapı” sütunu yine ölçülmüyor der.
+  Standart kütüphanede her düz yazı satırını veya değişken girdili her
+  parçayı çalıştıran genel bir yorumlayıcı yok.
