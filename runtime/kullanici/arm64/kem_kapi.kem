@@ -1,0 +1,15 @@
+// AArch64 SVC ABI. x8 çağrı numarası, x0–x2 argümanlar, x0 sonuç.
+çıplak işlev sis_cagir(no: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
+    değişken v: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x8, $1
+mov x0, $2
+mov x1, $3
+mov x2, $4
+svc #0
+mov $0, x0"# çıktı("=&r",&v) girdi("r",no) girdi("r",a) girdi("r",b) girdi("r",c)
+bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x8}") bozulan("~{cc}") bozulan("~{memory}") } }
+    ver v;
+}
+çıplak işlev sis_dur() {
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"brk #0"# } }
+}

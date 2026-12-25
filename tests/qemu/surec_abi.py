@@ -47,7 +47,7 @@ def dagitici(dallar_icin=None):
     dosyalar = {
         "runtime/mimari/x86_64/kem_gorev_hw.kem": ("kdl_syscall_isle", {"arg", "arg2", "arg3"}),
         "runtime/mimari/x86_64/kem_surec_hw.kem": ("kxs_hizmet", {"a", "b", "c"}),
-        "test/ornekler/kem_os_x86_vfs_ortak.kem": ("ksv_dagit", {"a", "c", "d"}),
+        "test/ornekler/kem_os_vfs_ortak.kem": ("ksv_dagit", {"a", "c", "d"}),
     }
     kaynaklar = {yol: Path(yol).read_text(encoding="utf-8") for yol in dosyalar}
     sabitler = dict(re.findall(
@@ -116,7 +116,33 @@ def arm_dosya(belgelenen=None):
     return sonuc
 
 
+def elf_parcalari():
+    # Eski derleme yolları aynı kaynağı okumalı. İki kapıda da kullanılan
+    # mimari parçaların karşılığını ve dışarı verdikleri işlevleri denetle.
+    ortak = {p.name: p.read_bytes() for p in Path("runtime/kullanici/ortak").glob("*.kem")}
+    x86 = {p.name: p.read_bytes() for p in Path("runtime/kullanici/x86_64").glob("*.kem")}
+    arm = {p.name: p.read_bytes() for p in Path("runtime/kullanici/arm64").glob("*.kem")}
+    for ad in ortak.keys() - {"kem_basla.kem"}:
+        assert x86.pop(ad) == ortak[ad], ad
+    for p in Path("runtime/kullanici/arm64/parcalar").glob("*.kem"):
+        arm["parcalar/" + p.name] = p.read_bytes()
+    for p in Path("runtime/kullanici/x86_64/parcalar").glob("*.kem"):
+        x86["parcalar/" + p.name] = p.read_bytes()
+    assert arm.keys() == x86.keys(), arm.keys() ^ x86.keys()
+
+    def islevler_ve_mimari(ad, metin, mimari):
+        s = metin.decode("utf-8")
+        assert set(re.findall(r"mimari\s*:\s*(\w+)", s)) <= {mimari}, ad
+        return sorted(re.findall(r"^(?:çıplak )?işlev (\w+)\(", s, re.M))
+
+    for ad in arm:
+        a = islevler_ve_mimari(ad, arm[ad], "arm64")
+        b = islevler_ve_mimari(ad, x86[ad], "x86_64")
+        assert a and a == b, (ad, a, b)
+
+
 if __name__ == "__main__":
+    elf_parcalari()
     a, b, c = belge("x86_64"), sarma(), dagitici()
     arm_dosya(belge("arm64"))
     if set(range(73, 91)) - a.keys():

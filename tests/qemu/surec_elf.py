@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bağımsız x86_64 kullanıcı ELF derlemesi ve program başlığı denetimi."""
+"""Bağımsız ARM64 ve x86_64 kullanıcı ELF derlemesi ve program başlığı denetimi."""
 
 import argparse
 import hashlib
@@ -28,10 +28,12 @@ ORTAK = (
     "runtime/kem_heap.kem",
     "runtime/kem_dizi_genis.kem",
     "runtime/mimari/x86_64/kullanici/kem_metin_elf.kem",
-    "runtime/kullanici/x86_64/kem_sis.kem",
-    "runtime/mimari/x86_64/kullanici/kem_surec_abi.kem",
-    "runtime/kullanici/x86_64/kem_ag.kem",
+    "runtime/kullanici/ortak/kem_sis.kem",
+    "runtime/kullanici/x86_64/kem_kapi.kem",
     "runtime/kullanici/x86_64/kem_basla.kem",
+    "runtime/mimari/x86_64/kullanici/kem_surec_abi.kem",
+    "runtime/kullanici/ortak/kem_ag.kem",
+    "runtime/kullanici/ortak/kem_basla.kem",
 )
 KEMGU_LEXER = Path("selfhost/lexer.kem")
 KEMGU_SURUCU = Path("selfhost/codegen.kem")
@@ -89,7 +91,7 @@ def cekirdek_sembolleri():
     return adlar
 
 
-def yuklemeyi_denetle(elf):
+def yuklemeyi_denetle(elf, arm=False):
     veri = elf.read_bytes()
     if len(veri) < 64:
         raise ValueError("ELF başlığı eksik")
@@ -98,9 +100,9 @@ def yuklemeyi_denetle(elf):
     )
     alt, heap = (0x54000000, 0x54100000) if giris == 0x54000000 else (PENCERE, HEAP)
     if (imza[:7], tur, mimari, giris, eb, pb) != (
-        b"\x7fELF\x02\x01\x01", 2, 62, alt, 64, 56
+        b"\x7fELF\x02\x01\x01", 2, 183 if arm else 62, alt, 64, 56
     ) or ph < eb or ph + pb * adet > len(veri):
-        raise ValueError("ET_EXEC, EM_X86_64, giriş veya başlık boyutu geçersiz")
+        raise ValueError("ET_EXEC, makine, giriş veya başlık boyutu geçersiz")
     bolgeler = []
     giris_segmenti = False
     for i in range(adet):
@@ -124,8 +126,8 @@ def yuklemeyi_denetle(elf):
     return len(veri), len(bolgeler)
 
 
-def denetle(elf):
-    boy, adet = yuklemeyi_denetle(elf)
+def denetle(elf, arm=False):
+    boy, adet = yuklemeyi_denetle(elf, arm)
     tanimli = subprocess.check_output(
         [arac("llvm-nm"), "--defined-only", elf], text=True
     )
@@ -134,7 +136,7 @@ def denetle(elf):
     yabanci = {s for s in semboller - KULLANICI_SEMBOLLERI if s in cekirdek or s.startswith("kdl_")}
     if yabanci:
         raise ValueError(f"Kullanıcı ELF'inde dış semboller var: {sorted(yabanci)}")
-    print(f"✓ {elf.name}: ET_EXEC x86_64, {boy} bayt, {adet} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
+    print(f"✓ {elf.name}: ET_EXEC {'arm64' if arm else 'x86_64'}, {boy} bayt, {adet} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
 
 
 def ir_parcalari(w, derleyici, kaynak, birlesik):
@@ -188,39 +190,47 @@ def derleme_kaydet(elf, kayit):
             ara.unlink(missing_ok=True)
 
 
-def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None, ssh_sftp=None, ssh_kimlik=None, ssh_yon=None, tls=None, kemgu_arac_rt=KEMGU_ARAC_RT):
+def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, ssh_kanal=None, ssh_terminal=None, ssh_sftp=None, ssh_kimlik=None, ssh_yon=None, tls=None, kemgu_arac_rt=KEMGU_ARAC_RT):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     hedef.unlink(missing_ok=True)
     with calisma_dizini(prefix="elf-", dir=hedef.parent, soket=False) as tmp:
         w = Path(tmp)
         birlesik, ham, ir, nesne, elf = (w / f"u.{uzanti}" for uzanti in ("kem", "ham.ll", "ll", "o", "elf"))
-        ek = ("runtime/kullanici/x86_64/kem_http.kem",) if Path(kaynak).stem in {"indir", "sunucu", "paket"} else ()
+        ek = ("runtime/kullanici/ortak/kem_http.kem",) if Path(kaynak).stem in {"indir", "sunucu", "paket"} else ()
         if Path(kaynak).stem in {"guven", "tls", "tls_probe", "indir", "sunucu", "paket"}:
-            ek += ("runtime/kullanici/x86_64/kem_guven.kem",)
+            ek += ("runtime/kullanici/ortak/kem_guven.kem",)
         if Path(kaynak).stem in {"tls", "tls_probe", "indir", "sunucu", "paket"}:
-            ek += (tls or "runtime/kullanici/x86_64/kem_tls.kem",)
+            ek += (tls or "runtime/kullanici/ortak/kem_tls.kem",)
+        if Path(kaynak).stem in {"paket", "ssh_kex", "ssh", "ssh-anahtar", "tls", "tls_probe", "indir", "sunucu"}:
+            ek += (Path("runtime/kullanici", "arm64" if arm else "x86_64", "kem_rastgele.kem"),)
         if Path(kaynak).stem == "paket":
             ek += ("stdlib/kripto/karma.kem",)
         if Path(kaynak).stem in {"ssh", "ssh_kex", "ssh-anahtar"}:
-            ek += (ssh_ulasim or "runtime/kullanici/x86_64/kem_ssh_ulasim.kem",
-                   "runtime/kullanici/x86_64/kem_ssh_konak.kem",
-                   ssh_kimlik or "runtime/kullanici/x86_64/kem_ssh_kimlik.kem")
+            ek += (ssh_ulasim or "runtime/kullanici/ortak/kem_ssh_ulasim.kem",
+                   "runtime/kullanici/ortak/kem_ssh_konak.kem",
+                   ssh_kimlik or "runtime/kullanici/ortak/kem_ssh_kimlik.kem")
         if Path(kaynak).stem == "ssh":
-            ek += (ssh_kanal or "runtime/kullanici/x86_64/kem_ssh_kanal.kem",
-                   ssh_terminal or "runtime/kullanici/x86_64/kem_ssh_terminal.kem",
-                   ssh_sftp or "runtime/kullanici/x86_64/kem_ssh_sftp.kem",
-                   ssh_yon or "runtime/kullanici/x86_64/kem_ssh_yon.kem")
+            ek += (ssh_kanal or "runtime/kullanici/ortak/kem_ssh_kanal.kem",
+                   ssh_terminal or "runtime/kullanici/ortak/kem_ssh_terminal.kem",
+                   ssh_sftp or "runtime/kullanici/ortak/kem_ssh_sftp.kem",
+                   ssh_yon or "runtime/kullanici/ortak/kem_ssh_yon.kem")
         if Path(kaynak).stem in METIN_ARACLARI:
-            ek += ("runtime/kullanici/x86_64/kem_metin_arac.kem",)
+            ek += ("runtime/kullanici/ortak/kem_metin_arac.kem",)
         if Path(kaynak).stem in {"diff", "fark"}:
             ek += ("runtime/mimari/x86_64/kullanici/kem_fark.kem",)
         kemgu_araci = Path(kaynak).stem == "kemgu"
         if kemgu_araci:
             ek += (kemgu_arac_rt, KEMGU_METIN_ABI)
-        birlesik.write_bytes(b"".join(Path(p).read_bytes() for p in (*ORTAK, *ek, kaynak)))
+        ortak = tuple(p.replace("kullanici/x86_64/", "kullanici/arm64/") for p in ORTAK) if arm else ORTAK
+        ek_asm = Path("runtime/kullanici", "arm64" if arm else "x86_64", "parcalar", Path(kaynak).name)
+        if ek_asm.is_file():
+            ek += (ek_asm,)
+        birlesik.write_bytes(b"\n".join(Path(p).read_bytes() for p in (*ortak, *ek, kaynak)))
         if Path(kaynak).stem == "ir_elf":
             ir_parcalari(w, derleyici, Path(kaynak), birlesik)
         linker = Path("linker/user-x86_64.ld")
+        if arm and (eski or Path(kaynak).stem == "ir_elf"):
+            raise ValueError("Bu eski ELF yolu yalnız x86 içindir")
         if eski:
             # Dalga 13'ün sabit giriş, heap ve argc adresleriyle bir ET_EXEC üret.
             kod = birlesik.read_text().replace("KUL_ARGC_ADRESI: tam64 = 1426059264", "KUL_ARGC_ADRESI: tam64 = 1411379200")
@@ -238,83 +248,86 @@ def derle(derleyici, kaynak, hedef, eski=False, *, ssh_ulasim=None, ssh_kanal=No
                 if kayit.exists():
                     shutil.copyfile(kayit, elf)
                     print(f"KULLANICI_ELF_ONBELLEK isabet {anahtar[:12]} ({derleyici})")
-                    denetle(elf)
+                    denetle(elf, arm)
                 else:
-                    derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci)
+                    derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci, arm)
                     derleme_kaydet(elf, kayit)
                     print(f"KULLANICI_ELF_ONBELLEK derlendi {anahtar[:12]} ({derleyici})")
         else:
-            derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci)
+            derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci, arm)
         elf.replace(hedef)
 
 
-def ir_nesne(ir, nesne):
+def ir_nesne(ir, nesne, arm=False):
     subprocess.run([
-        arac("clang"), "-target", "x86_64-unknown-none", "-ffreestanding", "-nostdlib",
+        arac("clang"), "-target", "aarch64-unknown-none" if arm else "x86_64-unknown-none", "-ffreestanding", "-nostdlib",
         "-mgeneral-regs-only", "-O2", "-Wno-override-module", "-ffunction-sections",
         "-fdata-sections", "-x", "ir", ir, "-c", "-o", nesne,
     ], check=True)
 
 
-def kemgu_arac_nesneleri(derleyici, w):
+def kemgu_arac_nesneleri(derleyici, w, arm=False):
+    mim = "arm64" if arm else "x86_64-none"
     denetim = w / "kemgu-denetim.kem"
     denetim.write_bytes(KEMGU_SURUCU.read_bytes() + KEMGU_DENETIM.read_bytes())
     for ad, kaynak, giris in (("lexer", KEMGU_LEXER, "kemgu_lexer_main"),
                               ("denetim", denetim, "kemgu_denetim_main")):
         ir, nesne = w / f"{ad}.ll", w / f"{ad}.o"
         with ir.open("wb") as cikti:
-            subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", kaynak],
+            subprocess.run([derleyici, "--llvm", "--mimari", mim, kaynak],
                            stdout=cikti, check=True)
-        ir_nesne(ir, nesne)
+        ir_nesne(ir, nesne, arm)
         if ad == "lexer":
             subprocess.run([arac("llvm-objcopy"), "--redefine-sym", f"main={giris}", nesne], check=True)
         subprocess.run([arac("llvm-objcopy"), "--keep-global-symbol", giris, nesne], check=True)
         yield nesne
     for kaynak in (KEMGU_KESIR_ABI, KEMGU_ONDALIK):
         nesne = w / kaynak.with_suffix(".o").name
-        subprocess.run([arac("clang"), "-target", "x86_64-unknown-none", "-ffreestanding",
+        subprocess.run([arac("clang"), "-target", "aarch64-unknown-none" if arm else "x86_64-unknown-none", "-ffreestanding",
                         "-mgeneral-regs-only", "-Wall", "-Wextra", "-Werror", "-O2",
                         "-ffunction-sections", "-fdata-sections", "-c", kaynak, "-o", nesne],
                        check=True)
         yield nesne
 
 
-def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci=False):
-    subprocess.run([derleyici, "--check", "--mimari", "x86_64-none", birlesik], check=True)
+def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, kemgu_araci=False, arm=False):
+    mim = "arm64" if arm else "x86_64-none"
+    subprocess.run([derleyici, "--check", "--mimari", mim, birlesik], check=True)
     with ham.open("wb") as cikti:
-        subprocess.run([derleyici, "--llvm", "--mimari", "x86_64-none", birlesik], stdout=cikti, check=True)
+        subprocess.run([derleyici, "--llvm", "--mimari", mim, birlesik], stdout=cikti, check=True)
     with ir.open("wb") as cikti:
         subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", ham], stdout=cikti, check=True)
-    if Path(kaynak).stem in {"paket", "ssh_kex", "ssh", "ssh-anahtar", "tls", "tls_probe", "indir", "sunucu"}:
+    if not arm and Path(kaynak).stem in {"paket", "ssh_kex", "ssh", "ssh-anahtar", "tls", "tls_probe", "indir", "sunucu"}:
         # LFENCE genel yazmaçlarla çalışır. LLVM SSE2 içseli -mgeneral-regs-only
         # hedefinde seçilemez, aynı donanım çitini bu hedefte açıkça kodla.
         kod = ir.read_bytes().replace(b"call void @llvm.x86.sse2.lfence()",
                                       b'call void asm sideeffect "lfence", "~{memory}"()')
         ir.write_bytes(kod)
-    ir_nesne(ir, nesne)
+    ir_nesne(ir, nesne, arm)
     nesneler = [nesne]
     if Path(kaynak).stem == "ir_elf":
         nesneler.append(ir.parent / "paket.o")
     if kemgu_araci:
-        nesneler.extend(kemgu_arac_nesneleri(derleyici, ir.parent))
+        nesneler.extend(kemgu_arac_nesneleri(derleyici, ir.parent, arm))
     subprocess.run([
-        arac("ld.lld"), "-m", "elf_x86_64", "--gc-sections", "-T", linker,
+        arac("ld.lld"), "-m", "aarch64linux" if arm else "elf_x86_64", "--gc-sections", "-T", linker,
         "-z", "max-page-size=4096", "-o", elf, *nesneler,
     ], check=True)
-    denetle(elf)
+    denetle(elf, arm)
 
 
 if __name__ == "__main__":
     ayr = argparse.ArgumentParser(description=__doc__)
     ayr.add_argument("elf", type=Path)
+    ayr.add_argument("--arm", action="store_true")
     ayr.add_argument("--eski", action="store_true")
     ayr.add_argument("--kaynak", type=Path)
     ayr.add_argument("--derleyici", default=CODEGEN)
     args = ayr.parse_args()
     try:
         if args.kaynak:
-            derle(args.derleyici, args.kaynak, args.elf, args.eski)
+            derle(args.derleyici, args.kaynak, args.elf, args.eski, arm=args.arm)
         else:
-            denetle(args.elf)
+            denetle(args.elf, args.arm)
     except (OSError, ValueError, subprocess.CalledProcessError) as e:
         ayr.exit(1, f"ELF denetimi: {e}\n")

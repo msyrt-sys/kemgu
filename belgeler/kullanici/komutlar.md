@@ -788,7 +788,7 @@ okubag <ad> ext2 sembolik bağının sakladığı hedefi yazdırır.
 
 ```oturum
 > yardim oldur
-oldur -SONLANDIR <pid> kabuk çocuğunu sonlandırır. Diğer sinyaller -DURDUR, -SURDUR ve -KULLANICI1 (x86).
+oldur -SONLANDIR <pid> kabuk çocuğunu sonlandırır. Diğer sinyaller -DURDUR, -SURDUR ve -KULLANICI1.
 ```
 
 ## on

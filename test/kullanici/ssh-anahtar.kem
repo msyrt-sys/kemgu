@@ -10,15 +10,15 @@ işlev ssh_dosya_yeni(p: tam64,yol: metin,veri: Dizi<dtam8>) -> mantıksal {
     ver doğru;
 }
 işlev ssh_anahtar_uret(p: tam64,yol: metin) -> sonuç<mantıksal,metin> {
-    eğer rastgele_x86_kaynak()==0 { ver hata("SSH donanım rastgelelik kaynağı yok"); }
+    eğer kul_rastgele_kaynak()==0 { ver hata("SSH donanım rastgelelik kaynağı yok"); }
     değişken ham: Dizi<dtam8> =[];
-    eşleş rastgele_x86_tohum() {hata(e)=>{ver hata(e);} tamam(b)=>{ham=b;}}
+    eşleş kul_rastgele_tohum() {hata(e)=>{ver hata(e);} tamam(b)=>{ham=b;}}
     değişken entropi: Dizi<sabitsüre<dtam8>> =ssh_gizle(ham);
     ssh_baytlari_sil(ham);
     değişken tohum: Dizi<sabitsüre<dtam8>> =ssh_ozet(entropi);
     ssh_gizli_sifirla(entropi);
     değişken kontrol: Dizi<dtam8> =[];
-    eşleş rastgele_x86_tohum() {hata(e)=>{ssh_gizli_sifirla(tohum); ver hata(e);} tamam(b)=>{kontrol=b;}}
+    eşleş kul_rastgele_tohum() {hata(e)=>{ssh_gizli_sifirla(tohum); ver hata(e);} tamam(b)=>{kontrol=b;}}
     değişken acik: Dizi<dtam8> =[];
     eşleş ed25519_acik_anahtar(sha512_ozet,tohum) {
         hata(e)=>{ssh_gizli_sifirla(tohum); ver hata(e);} tamam(b)=>{acik=ssh_ifsa_bayt(b);}

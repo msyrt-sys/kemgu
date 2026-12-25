@@ -19,7 +19,7 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     kag_satir("SINYAL HAZIR");
     // Kâhin sinyali, süreç bir sistem çağrısı yapmadan işlemciyi kullanırken yollar.
     güvensiz {
-        iken kullanici_sinyali==0 { satıriçi_asm { mimari:x86_64 şablon:r#"pause"# bozulan("~{memory}") } }
+        iken kullanici_sinyali==0 { sinyal_bekle(); }
     }
     kag_satir("SINYAL DONDU");
     eğer kod==15 { ver 0; }

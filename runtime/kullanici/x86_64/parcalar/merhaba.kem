@@ -1,0 +1,19 @@
+çıplak işlev veri_nobet() -> tam64 {
+    güvensiz {
+        // Bağlayıcının ilk değerli RW segmenti, her açılışta yeniden yüklenmeli.
+        değişken nobet: tam64 = 0;
+        satıriçi_asm {
+            mimari: x86_64
+            şablon: r#".pushsection .data
+.ifndef .Lkul_veri_nobet
+.balign 8
+.Lkul_veri_nobet: .quad 349
+.endif
+.popsection
+movq .Lkul_veri_nobet(%rip), $0
+movq $$711, .Lkul_veri_nobet(%rip)"#
+            çıktı("=r", &nobet) bozulan("~{memory}")
+        }
+        ver nobet;
+    }
+}

@@ -2,21 +2,6 @@
 kullan drivers::uygulama::hesapla::{ ifade_ondalik };
 kullan drivers::uygulama::kayan::{ kayan_hesap };
 
-çıplak işlev hesap_toplam() -> tam64 {
-    değişken kalan: tam64 = 120000000;
-    değişken toplam: tam64 = 0;
-    güvensiz {
-        satıriçi_asm {
-            mimari: x86_64
-            şablon: r#"1: addq %rcx, %rax
-decq %rcx
-jnz 1b"#
-            çıktı("={rax}",&toplam) çıktı("={rcx}",&kalan)
-            girdi("0",toplam) girdi("1",kalan) bozulan("~{cc}")
-        }
-    }
-    ver toplam;
-}
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer argc>1 ve değil kag_esit(sis_argv(argv,1),"uzun") { ver hesap_ifade(argc,argv); }
     // Pay ölçümünde iki iş aynı mantıksal işlemciyi kullanır.

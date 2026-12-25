@@ -1,0 +1,3 @@
+kullan drivers::kripto::rastgele_x86::{ rastgele_x86_tohum, rastgele_x86_kaynak };
+işlev kul_rastgele_kaynak() -> tam32 { ver rastgele_x86_kaynak(); }
+işlev kul_rastgele_tohum() -> sonuç<Dizi<dtam8>,metin> { ver rastgele_x86_tohum(); }

@@ -1,0 +1,12 @@
+çıplak işlev od_topla(n: tam64) -> tam64 {
+    değişken t: tam64=0;
+    güvensiz { satıriçi_asm {
+        mimari: x86_64 şablon:r#"movq $1,%rcx
+xorq $0,$0
+1: addq %rcx,$0
+decq %rcx
+jnz 1b"#
+        çıktı("=r",&t) girdi("r",n) bozulan("~{rcx}") bozulan("~{cc}")
+    } }
+    ver t;
+}

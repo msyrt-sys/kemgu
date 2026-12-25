@@ -1,0 +1,18 @@
+çıplak işlev kemgu_arac_cagir(rho: *tam8, token: tam64) -> tam32 {
+    değişken sonuc: tam32 = 0;
+    güvensiz {
+        satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
+mov x1, $2
+cbz x1, 1f
+bl kemgu_lexer_main
+b 2f
+1: bl kemgu_denetim_main
+2:
+mov ${0:w}, w0"#
+            çıktı("=&r", &sonuc)
+            girdi("r", rho) girdi("r", token)
+            bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}") bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}") bozulan("~{x18}") bozulan("~{x30}")
+        bozulan("~{memory}") bozulan("~{cc}") }
+    }
+    ver sonuc;
+}

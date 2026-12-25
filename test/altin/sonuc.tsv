@@ -2659,7 +2659,7 @@ test/gomulu_korpus/wcet_db8b0d910a.kem	db8b0d910a6cab5c69a066ab53454cee92fba5bab
 test/gomulu_korpus/wcet_dba230d852.kem	dba230d85201a711d766b838f71d14effed15e5880e24202442557ad12426d71	tanı	-	-	["RT002:3:3"]	-
 test/gomulu_korpus/wcet_e9d7f96b70.kem	e9d7f96b70483cca4084b0a7041c16d89a89f8faf360c1e4138397eb7efd99f1	tanı	-	-	["RT002:2:3"]	-
 test/gomulu_korpus/wcet_f7d10b233a.kem	f7d10b233a60784e0bf8cf6f076b3f385aef562a4237150ec1f48fb9c58c182b	tanı	-	-	["OK"]	-
-test/kullanici/paket.kem	9de943bc7384b7719c31f1b701380a22507a44f5d1efc34d8912760f73c70248	bariyer	-	-	-	"ret"
+test/kullanici/paket.kem	cbe746d64dad88583f96ca044019b421fc5a5b74424542c0397a2af4fd0f1b55	bariyer	-	-	-	"ret"
 test/moduller/ad2/alt/bir.kem	411c42afa31563bf3e7a034489fcf027de913bb664a13723fad7ce088278511c	modül	-	-	["OK"]	-
 test/moduller/ad2/bir.kem	f1d23401edfcf08c5856901475de9a26165316e545d5505eda489dd104a28f83	modül	-	-	["OK"]	-
 test/moduller/ad2/gen_a.kem	a537c7aaf37d302599e409ea07447154c67cf463188bbd1ec96e1c5981878028	modül	-	-	["OK"]	-
@@ -2996,7 +2996,7 @@ test/ornekler/kem_os_x86_ekran.kem	667acee3c357fe5183d7d16964b3dc74f950ef1b7e662
 test/ornekler/kem_os_x86_guc.kem	f2bd2e32841dd1a7eb090cc3726a152e13d6cded44e51b381f9890f66c8eed90	ret	1	-	-	-
 test/ornekler/kem_os_x86_heap_uzat.kem	162896851eeace9f1cfc6f8a7d224d13583fb6c5c3ada4d444c9e5ec9688bdcf	ret	1	-	-	-
 test/ornekler/kem_os_x86_istisna.kem	4d4b9a59c09b3685ad732cc44b8779d2f62d0767dd4f08ba313f65465b574505	ret	1	-	-	-
-test/ornekler/kem_os_x86_kabuk.kem	6869d71947df9698138c24b9a8c0700fea1f6dd92cf01643c036de0e3bf57475	ret	1	-	-	-
+test/ornekler/kem_os_x86_kabuk.kem	8d10acfa8d8bf441b9578654be00538ce63fa6ba61daca7ebe62e3eb84b72f5e	ret	1	-	-	-
 test/ornekler/kem_os_x86_nvme.kem	16690a1bb3856b4d74f45690ddf8335f04791579346ec033e31239e66bc5f007	ret	1	-	-	-
 test/ornekler/kem_os_x86_panik.kem	b650a0c6204cfd724cd3464e7ae3aa4b9d8de9f8aa59008345c4e4a9003a42ac	ret	1	-	-	-
 test/ornekler/kem_os_x86_ps2.kem	1bd5b60eb7a8cc87e8d5f67fc0a3697994cdf846c68b4ca7617bbb00058feb2f	ret	1	-	-	-

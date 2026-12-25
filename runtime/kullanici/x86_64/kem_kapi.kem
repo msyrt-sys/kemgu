@@ -1,0 +1,17 @@
+// x86_64 kullanıcı ABI'si. Ham adresler yalnız süreç adres alanına aittir.
+çıplak işlev sis_cagir(num: tam64, ilk: tam64, ikinci: tam64, ucuncu: tam64) -> tam64 {
+    değişken sonuc: tam64 = num;
+    güvensiz {
+        satıriçi_asm {
+            mimari: x86_64
+            şablon: r#"int $$0x80"#
+            çıktı("={rax}", &sonuc)
+            girdi("0", num) girdi("{rdi}", ilk) girdi("{rdx}", ikinci) girdi("{rsi}", ucuncu)
+            bozulan("~{memory}") bozulan("~{cc}")
+        }
+    }
+    ver sonuc;
+}
+çıplak işlev sis_dur() {
+    güvensiz { satıriçi_asm { mimari: x86_64 şablon: r#"ud2"# } }
+}
