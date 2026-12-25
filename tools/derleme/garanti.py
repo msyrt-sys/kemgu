@@ -249,6 +249,15 @@ genel işlev w() -> W { ver W { d: [], k: K { v: 1 } }; }
 genel işlev sak(p: &tam32) -> &tam32 { ver p; }
 genel işlev kim<T>(x: T) -> T { ver x; }
 genel işlev koy(r: &değişken R, p: &tam32) { r.p = p; }
+genel çeşit Ck { Kap(işlev() -> tam32), Kyok }
+genel çeşit Cr { Adr(&tam32), Ayok }
+genel çeşit Cd { Diz(Dizi<tam32>), Dyok }
+genel çeşit Ci { Ic(Cr), Iyok }
+genel yapı Cy { genel c: Cr; }
+genel işlev sar(f: işlev() -> tam32) -> Ck { ver Ck::Kap(f); }
+genel işlev sart(f: işlev() -> tam32) -> sonuç<işlev() -> tam32, metin> { ver tamam(f); }
+genel işlev cbak(c: Cr) -> tam32 { eşleş c { Cr::Adr(g) => { ver *g; } _ => { ver 0; } } }
+genel işlev cboy(c: Cd) -> tam32 { eşleş c { Cd::Diz(d) => { ver dizi_boyut(d) olarak tam32; } _ => { ver 0; } } }
 uygula S { işlev oku(&kendin) -> tam32 { ver kendin.a; } işlev adr(&kendin) -> &tam32 { ver &kendin.a; } işlev ata(&değişken kendin, n: tam32) { kendin.a = n; } }
 uygula R { işlev tut(&değişken kendin, p: &tam32) { kendin.p = p; } }
 '''
@@ -258,8 +267,18 @@ T=['değişken x: K<metin> = ks();','değişken x: Dizi<Q> = ds();','değişken 
 'değişken y = W { d: q, k: ks() };','değişken y = W { d: ds(), k: kq };','değişken y = [ks(), kq];','değişken y = [ds(), q];','değişken y = w(); değişken z: Dizi<Q> = y.d;','eşleş os() { değer(z) => { değişken e: Q = z; } hiç => { } }','için z: ds() { değişken e: Q = z; }',
 'eğer sk() == 1 { ver 2; }','alk(K { v: "a" });','al([Q { a: "" }]);','değişken x: metin = ks().v;','değişken x: K<Q> = kim(ks());','değişken x: tam32 = kim(sk());']
 U=['işlev h() -> R { değişken n = 1; değişken r = R { p: &n }; ver r; }','işlev h() -> &tam32 { değişken n = 1; ver sak(&n); }','işlev h(r: &değişken R) { değişken n = 1; r.p = &n; }','işlev h(d: Dizi<R>) { değişken n = 1; dizi_ekle(d, R { p: &n }); }','işlev h() -> K<Q> { ver ks(); }','işlev h() -> Dizi<Q> { ver ds(); }','işlev h() -> R { değişken n = 1; ver kim(R { p: &n }); }','işlev h(r: &değişken R) { değişken n = 1; koy(r, &n); }','işlev h(r: &değişken R) { değişken n = 1; r.tut(&n); }','işlev h(x: S) -> tam32 { ver x.oku(1); }','işlev h(x: &S) { x.ata(2); }','işlev h() -> &tam32 { değişken x = S { a: 1 }; ver x.adr(); }']
-K='kullan lib::{ K, R, S, Q, W, ks, ds, dds, os, sk, al, alk, alo, alf, w, sak, kim, koy };\n'
-ISLEVLER=r'\b(ks|ds|dds|os|sk|al|alk|alo|alf|w|sak|kim|koy)\('
+# [D-????] çeşidin yükü modül sınırını geçince de başvuru, kapanış ve kap taşır (G005/G006, L002/DRF008).
+Y='işlev() -> tam32'
+U+=['işlev h(n: tam32) -> %s { değişken p = &n; eşleş sar(|| *p) { Ck::Kap(g) => { ver g; } _ => { ver || 0; } } }' % Y,
+'işlev h(n: tam32) -> %s { değişken p = &n; değişken x = Ck::Kap(|| *p); eşleş x { Ck::Kap(g) => { ver g; } _ => { ver || 0; } } }' % Y,
+'işlev h(n: tam32) -> %s { değişken p = &n; eşleş sart(|| *p) { tamam(g) => { ver g; } hata(e) => { ver || 0; } } }' % Y,
+'işlev h() -> Cr { değişken n = 1; ver Cr::Adr(&n); }','işlev h(z: &tam32) -> &tam32 { değişken n = 1; eşleş Cr::Adr(&n) { Cr::Adr(g) => { ver g; } _ => { ver z; } } }',
+'işlev h() -> Ci { değişken n = 1; ver Ci::Ic(Cr::Adr(&n)); }','işlev h() -> Cy { değişken n = 1; ver Cy { c: Cr::Adr(&n) }; }',
+'işlev h() -> tam32 { değişken x = Cr::Ayok; { değişken n = 1; x = Cr::Adr(&n); } ver cbak(x); }',
+'işlev h() { değişken n = 1; değişken c = Cr::Adr(&n); eşleş görev_başlat(|| cbak(c)) { tamam(g) => { görev_birleştir(g); } hata(x) => { } } }',
+'işlev h() { değişken d: Dizi<tam32> = [1]; değişken c = Cd::Diz(d); eşleş görev_başlat(|| cboy(c)) { tamam(g) => { dizi_ekle(d, 2); görev_birleştir(g); } hata(x) => { } } }']
+K='kullan lib::{ K, R, S, Q, W, Ck, Cr, Cd, Ci, Cy, ks, ds, dds, os, sk, al, alk, alo, alf, w, sak, kim, koy, sar, sart, cbak, cboy };\n'
+ISLEVLER=r'\b(ks|ds|dds|os|sk|al|alk|alo|alf|w|sak|kim|koy|sar|sart|cbak|cboy)\('
 
 # --- geçerli komşular
 D={}
@@ -285,12 +304,20 @@ işlev es<T>(a: T) -> mantıksal { ver a == a; }
 uygula<T> K<T> { işlev al(&kendin) -> T { ver kendin.v; } işlev ayni(&kendin) -> mantıksal { ver kendin.v == kendin.v; } }
 işlev main() -> tam32 { değişken s: sabitsüre<tam32> = sabitsüre_olustur(1); değişken k: K<sabitsüre<tam32>> = K { v: kimlik(s) }; değişken m: K<tam32> = K { v: 1 };
  eğer es(5) ve m.ayni() { ver say([s, s]) + ifşa(bul([1], [s], 1, s)) + ifşa(k.al()); } değişken u = uygula1(|q: sabitsüre<tam32>| q + 1, s); ver ifşa(u); }''')
+D['modul kapanis yuku']='kullan lib;\n'+K+'''işlev h(n: tam32) -> işlev() -> tam32 { eşleş sar(|| n + 1) { Ck::Kap(g) => { ver g; } Ck::Kyok => { ver || 0; } } }
+işlev h2(x: Ck, y: işlev() -> tam32) -> işlev() -> tam32 { eşleş x { Ck::Kap(g) => { ver g; } _ => { ver y; } } }
+işlev h3(p: &tam32) -> Cr { ver Cr::Adr(p); }
+işlev main() -> tam32 { değişken n = 2; değişken f = h(n); değişken g = h2(lib::sar(|| 5), f); ver f() + g() + cbak(h3(&n)) - 10; }
+'''
 D['modul gecerli']='kullan lib;\n'+K+'''işlev main() -> tam32 {
     değişken a: K<tam64> = ks(); değişken b: K<tam64> = lib::ks(); a = lib::ks(); b = a;
     değişken c: Dizi<S> = lib::ds(); dizi_ekle(c, S { a: 1 }); değişken x = ds(); x = c; değişken e: Dizi<Dizi<S>> = dds(); dizi_ekle(e, x);
     değişken o: seçimlik<S> = os(); eşleş lib::os() { değer(z) => { o = değer(z); } hiç => { } }
     değişken s: sabitsüre<tam32> = lib::sk(); değişken n: tam64 = ks().v + lib::ks().v; değişken y = w(); y.d = c; y.k = lib::kim(b);
     değişken m = 1; değişken p = lib::sak(&m); değişken t = S { a: 1 }; t.ata(3); m = m + t.oku();
+    değişken cr = Cr::Adr(&m); eşleş cr { Cr::Adr(g) => { m = m + *g; } _ => { } } m = m + cbak(cr) + lib::cbak(cr);
+    eşleş sar(|| 4) { Ck::Kap(g) => { m = m + g(); } _ => { } } eşleş lib::sart(|| m) { tamam(g) => { m = g(); } hata(e) => { } }
+    değişken cd = Cd::Diz([1, 2]); eşleş görev_başlat(|| cboy(cd)) { tamam(g) => { m = m + görev_birleştir(g); } hata(e) => { } } m = m + cboy(cd);
     ver al(c) + lib::alk(K { v: 1 }) + alo(o) + lib::alf(|q: S| q.a) + kim(ifşa(s)) + *p;
 }
 '''

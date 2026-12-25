@@ -301,6 +301,36 @@ modul	37 nitelikli	T022
 modul	38 tek	G006
 modul	38 secili	G006
 modul	38 nitelikli	G006
+modul	39 tek	G006
+modul	39 secili	G006
+modul	39 nitelikli	G006
+modul	40 tek	G006
+modul	40 secili	G006
+modul	40 nitelikli	G006
+modul	41 tek	G006
+modul	41 secili	G006
+modul	41 nitelikli	G006
+modul	42 tek	G006
+modul	42 secili	G006
+modul	42 nitelikli	G006
+modul	43 tek	G006
+modul	43 secili	G006
+modul	43 nitelikli	G006
+modul	44 tek	G006
+modul	44 secili	G006
+modul	44 nitelikli	G006
+modul	45 tek	G006
+modul	45 secili	G006
+modul	45 nitelikli	G006
+modul	46 tek	G006
+modul	46 secili	G006
+modul	46 nitelikli	G006
+modul	47 tek	DRF008
+modul	47 secili	DRF008
+modul	47 nitelikli	DRF008
+modul	48 tek	L002
+modul	48 secili	L002
+modul	48 nitelikli	L002
 gecerli	omur parametreden	OK
 gecerli	omur ayni blok	OK
 gecerli	omur icten disa	OK
@@ -313,4 +343,5 @@ gecerli	sabit kopyasi	OK
 gecerli	gizli atama	OK
 gecerli	gizli ve dallanmasiz	OK
 gecerli	gizli generic gecis	OK
+gecerli	modul kapanis yuku	OK
 gecerli	modul gecerli	OK

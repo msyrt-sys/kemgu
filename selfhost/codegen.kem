@@ -3471,6 +3471,20 @@ işlev cesit_node_bul(p: &değişken Ayr, ad: metin) -> tam32 {
     }
     ver 0 - 1;
 }
+// [D-????] Çeşidin bütün varyant yüklerinin tip düğümleri. İçe aktarılan çeşidin CESIT düğümü yoktur (`cc_node` −1), yükleri
+// yalnız `cv_*` tablosundadır: tipin ne taşıdığını soran kural düğüme bakarsa modül sınırında sessizce "hiçbir şey" der.
+işlev cesit_yukleri(p: &değişken Ayr, ad: metin) -> Dizi<tam32> {
+    değişken r: Dizi<tam32> = [];
+    değişken v: tam32 = 0;
+    iken v < dizi_boyut(p.cv_cesit) {
+        eğer metin_esit(dizi_al(p.cv_cesit, v), ad) {
+            değişken k: tam32 = 0;
+            iken k < dizi_al(p.cv_pc, v) { dizi_ekle(r, dizi_al(p.cv_ptn, dizi_al(p.cv_pb, v) + k)); k = k + 1; }
+        }
+        v = v + 1;
+    }
+    ver r;
+}
 // payload çeşit struct: {i8, <tüm varyant payload tipleri düz>} (kids = payloadlar).
 // `s`te her `eski`nin yerine `yeni`.
 işlev ir_degistir(s: metin, eski: metin, yeni: metin) -> metin {
@@ -25835,9 +25849,9 @@ işlev py_ad_bit(p: &değişken Ayr, ad: metin, gez: Dizi<metin>) -> tam32 {
         iken i < dizi_al(p.yapi_acount, yi) { r = r | py_tn_bit(p, dizi_al(p.alan_tn, dizi_al(p.yapi_abase, yi) + i), gez); i = i + 1; }
         ver r;
     }
-    değişken cn: tam32 = cesit_node_bul(p, ad);
-    eğer cn >= 0 { ver py_tn_bit(p, cn, gez); }
-    ver 0;
+    değişken yb: tam32 = 0;
+    için yn: cesit_yukleri(p, ad) { yb = yb | py_tn_bit(p, yn, gez); }
+    ver yb;
 }
 işlev py_tn_bit(p: &değişken Ayr, tn: tam32, gez: Dizi<metin>) -> tam32 {
     eğer tn < 0 { ver 0; }
@@ -28502,8 +28516,7 @@ işlev om_ad_bayrak(p: &değişken Ayr, ad: metin, gez: Dizi<metin>) -> tam32 {
         i = 0;
         iken i < dizi_al(p.yapi_acount, yi) { r = om_ekle(r, om_tn_bayrak(p, dizi_al(p.alan_tn, dizi_al(p.yapi_abase, yi) + i), gez)); i = i + 1; }
     } değilse {
-        değişken cn: tam32 = cesit_node_bul(p, ad);
-        eğer cn >= 0 { r = om_tn_bayrak(p, cn, gez); }
+        için yn: cesit_yukleri(p, ad) { r = om_ekle(r, om_tn_bayrak(p, yn, gez)); }
     }
     eğer dis { dizi_ekle(p.om_ta, ad); dizi_ekle(p.om_tb, r); }
     ver r;
