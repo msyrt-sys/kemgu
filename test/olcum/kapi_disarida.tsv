@@ -2,7 +2,7 @@
 calistir_disk_denetimi	Make veritabanında disk_baslangic.json yokken test_tumu_olcum çağrısı var. _test_tumu_olcum denetimi takım sonunda zaten çalıştırıyor.
 calistir_drf_lean_proof	Make tarifi proofs/drf-v2-lean altında lake build çalıştırıyor. Bu ağaca yazma kapsam dışı.
 calistir_g6_kabul_uzun	Tarif tools/g6/kabul.py --uzun 24 ile fiziksel donanıma gidiyor. Bu dalgada fiziksel erişim yasak.
-calistir_kem_os_x86	16,46 sn, rc 2. QEMU panik yolu geçti, objdump kem_uart_bayt içinde outb bulamadı.
+calistir_kem_os_x86	Yerelde yeşil, 35 sn. QEMU yoksa atlamaz, sert hata verir. QEMU kurulu olmayan CI takımını kırar.
 calistir_lean_aksiyom	test/lean_aksiyom_harness.sh Lean projesinde derleme yapıyor. proofs/ kapsam dışı.
 calistir_uart_echo_bare_metal	0,52 sn, rc 2. ARM bağlayıcısı kem_heap_kur ve kdl_mmu_kur dahil tanımsız simgeler bildirdi.
 calistir_x86_dayanim_uzun	Tarifte varsayılan SURE=3600 konuk saniyesi. Kök kısa biçimi aynı dalga75.py ile en az 32 saniye.
