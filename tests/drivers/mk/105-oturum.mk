@@ -45,6 +45,18 @@ calistir_omur105 calistir_omur105_8s: $(X86_KAHIN_ON)
 	@$(D105_PY) tests/qemu/omur105.py build/codegen$(EXE) aarch64 --sure $(D105_SURE)
 	@$(D105_PY) tests/qemu/omur105.py build/codegen$(EXE) x86_64 --sure $(D105_SURE) --girdi $(D105_GIRDI)
 
+.PHONY: calistir_surum105 calistir_sftp105
+test_tumu: calistir_surum105
+kapi_sinifi_diger: calistir_surum105
+calistir_surum105:
+	@python3 -B tools/kapi/surum105.py
+
+test_surucu_genis: calistir_sftp105
+kapi_sinifi_uzun-x86-qemu: calistir_sftp105
+calistir_sftp105: export KEMGU_ELF_ONBELLEK := 1
+calistir_sftp105: calistir_kem_os_arm $(X86_KAHIN_ON) $(BUILD)/codegen$(EXE) tests/qemu/sftp105.kem
+	@$(D105_PY) tests/qemu/sftp105.py build/codegen$(EXE)
+
 lint: lint105
 lint105:
 	@git diff --check origin/main -- tests/qemu/*105* tests/drivers/mk/105-* test/kapi_haritasi.d/105-* docs/drivers/codex105_*
