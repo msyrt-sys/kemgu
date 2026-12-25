@@ -1,0 +1,8 @@
+// ana_g107_ozel.kem için: özel `N` g107_m1'inkiyle adaş.
+kullan g107_jen::{ Olc, olcum, rolcum, ayni, K, kv, son };
+genel yapı S { genel a: metin; genel v: tam64; }
+uygula Olc için S { işlev olc(&kendin) -> tam64 { ver kendin.v; } }
+yapı N { z: tam64; }
+genel işlev kos2() { değişken e: Dizi<N> = [N { z: 77 }]; yazdir_tam64(son(e).z); değişken t: Dizi<tam64> = [8589934592]; yazdir_tam64(son(t)); değişken s = S { a: "iki", v: 22 }; yazdir_tam64(olcum(s)); yazdir_tam64(rolcum(&s));
+  değişken n = ayni(N { z: 8589934625 }); yazdir_tam64(n.z);
+  değişken q = kv(K { v: N { z: 8589934658 } }); yazdir_tam64(q.z); }

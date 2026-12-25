@@ -706,6 +706,12 @@ da dışarıda yazılamaz: ne `m::K`, ne `K`, ne `m::K { .. }`. Açık bir
 işlevin döndürdüğü özel tipli değer adı yazılmadan tutulabilir, açık
 işlevlere verilebilir, `genel` alanları okunabilir.
 
+Desende varyant `Çeşit::Varyant` ya da `modül::Çeşit::Varyant` diye
+anılır; modül yerine takma ad ve iç modül yolu da yazılabilir. Yolun
+modülü yoksa T016, üyesi yoksa T002, çeşidi özelse T041 verilir. Yol
+sınanan değerin çeşidini göstermelidir (T001). Yapı deseni de yolla
+yazılır: `modül::Yapı { alan }`.
+
 Ayrı modüllerdeki aynı adlı yapı, çeşit ve özellikler ayrı tiplerdir.
 `kullan` adı yazıldığı dosya ya da modül gövdesinde geçerlidir; aynı
 yerde bir adı iki ayrı modüle bağlamak T024’tür.
@@ -720,6 +726,21 @@ işlev main() -> tam32 {
 ```
 ```cikti
 3
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan stdlib::json olarak j;
+işlev main() -> tam32 {
+    eşleş j::JsonDeger::Sayi(12) {
+        j::JsonDeger::Sayi(n) => { yazdir_tam(n olarak tam32); }
+        _ => { ver 1; }
+    }
+    ver 0;
+}
+```
+```cikti
+12
 ```
 
 <!-- ret T040 satir=1 -->

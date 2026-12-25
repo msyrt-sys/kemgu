@@ -65,7 +65,7 @@ işlev al_sayi(a: AlAlan) -> sonuç<tam64,metin> {
     değişken v: tam64=0;
     iken i<a.boy ve al_rakam(sis_bayt_al(a.bas+i)) {
         v=v*10+((sis_bayt_al(a.bas+i)-48) olarak tam64); i=i+1;
-        eğer v>=AL_UST/AL_OLCEK { ver hata("HATA alanla sayi siniri"); }
+        eğer v>=AL_UST/AL_OLCEK { ver hata("HATA alanla Sayı çok büyük. Daha küçük bir değer girin."); }
     }
     v=v*AL_OLCEK;
     eğer i<a.boy ve sis_bayt_al(a.bas+i)==46 {
@@ -94,7 +94,7 @@ işlev al_toplam_yaz(v: tam64) -> mantıksal {
 }
 işlev al_yurut(fd: tam64,is: AlEmir,ayirac: tam32) -> tam64 {
     değişken p: tam64=mt_ayir(MT_BLOK+MT_SATIR_SINIRI);
-    eğer p==0 { ver mt_hata("HATA alanla bellek"); }
+    eğer p==0 { ver mt_hata("HATA alanla Bellek yetmedi. Kullanmadığınız programları kapatın."); }
     değişken o: MtOkuyucu=mt_okuyucu(fd,p);
     değişken satir: tam64=p+MT_BLOK;
     değişken n: tam64=mt_siradaki(&değişken o,satir);
@@ -105,15 +105,15 @@ işlev al_yurut(fd: tam64,is: AlEmir,ayirac: tam32) -> tam64 {
             eşleş al_sayi(a) {
                 hata(e)=>{ ver mt_hata(e); }
                 tamam(v)=>{
-                    eğer (v>0 ve toplam>AL_UST-v) veya (v<0 ve toplam< -AL_UST-v) { ver mt_hata("HATA alanla toplam siniri"); }
+                    eğer (v>0 ve toplam>AL_UST-v) veya (v<0 ve toplam< -AL_UST-v) { ver mt_hata("HATA alanla Toplam sınırı aştı. Daha az satır toplayın."); }
                     toplam=toplam+v;
                 }
             }
-        } değilse eğer değil mt_satir_yaz(a.bas,a.boy) { ver mt_hata("HATA alanla yazma"); }
+        } değilse eğer değil mt_satir_yaz(a.bas,a.boy) { ver mt_hata("HATA alanla Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
         n=mt_siradaki(&değişken o,satir);
     }
-    eğer n<0 { ver mt_hata("HATA alanla okuma"); }
-    eğer is.toplam ve değil al_toplam_yaz(toplam) { ver mt_hata("HATA alanla yazma"); }
+    eğer n<0 { ver mt_hata("HATA alanla Girdi okunamadı. Dosyayı veya boruyu denetleyin."); }
+    eğer is.toplam ve değil al_toplam_yaz(toplam) { ver mt_hata("HATA alanla Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
     ver mt_bitir(0);
 }
 işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
@@ -121,26 +121,26 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     değişken ayr: tam32=32;
     eğer argc>2 ve kag_esit(sis_argv(argv,1),"-F") {
         değişken s: metin=sis_argv(argv,2);
-        eğer metin_uzunluk(s)!=1 { ver mt_hata("HATA alanla ayrac tek ASCII bayti olmali"); }
-        ayr=al_bayt(s,0); eğer ayr<1 veya ayr>=127 { ver mt_hata("HATA alanla ayrac"); }
+        eğer metin_uzunluk(s)!=1 { ver mt_hata("HATA alanla Ayıraç uzunluğu yanlış. Tek bir ASCII karakteri kullanın."); }
+        ayr=al_bayt(s,0); eğer ayr<1 veya ayr>=127 { ver mt_hata("HATA alanla Ayıraç geçersiz. Örneğin virgül kullanın."); }
         i=3;
     }
     eğer argc<i+1 { ver mt_hata("HATA alanla [-F ayrac] ifade veya -f ifade_dosyasi [dosya]"); }
     değişken s: metin=sis_argv(argv,i); i=i+1;
     eğer kag_esit(s,"-f") {
-        eğer argc<=i { ver mt_hata("HATA alanla ifade dosyasi"); }
+        eğer argc<=i { ver mt_hata("HATA alanla İfade dosyası eksik. -f sonrasına dosya yolunu yazın."); }
         eşleş mt_ifade_dosyasi(sis_argv(argv,i)) {
             hata(e)=>{ ver mt_hata(metin_birlestir("HATA alanla ",e)); }
             tamam(v)=>{ s=v; i=i+1; }
         }
     }
-    eğer argc>i+1 { ver mt_hata("HATA alanla arguman sayisi"); }
+    eğer argc>i+1 { ver mt_hata("HATA alanla Fazla girdi var. En çok bir girdi dosyası belirtin."); }
     eşleş al_is(s) {
-        hiç=>{ ver mt_hata("HATA alanla ifade"); }
+        hiç=>{ ver mt_hata("HATA alanla İfade geçersiz. Alan numarasını ve işlemi denetleyin."); }
         değer(is)=>{
             değişken fd: tam64=0;
             eğer argc==i+1 { fd=mt_fd(sis_argv(argv,i)); }
-            eğer fd<0 { ver mt_hata("HATA alanla dosya"); }
+            eğer fd<0 { ver mt_hata("HATA alanla Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin."); }
             ver al_yurut(fd,is,ayr);
         }
     }

@@ -238,5 +238,20 @@
     0,
     "OK: buyuk.kem — tip kontrolu basarili.\n",
     ""
+  ],
+  "ileti_ad": [
+    1,
+    "HATA: ileti_ad.kem — toplam 3 hata.\n",
+    "hata[P046]: ayrılmış sözcük ad olarak kullanılamaz: uygula\n  --> ileti_ad.kem:1:8\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |        ^\n\nhata[P046]: ayrılmış sözcük ad olarak kullanılamaz: görev\n  --> ileti_ad.kem:1:15\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |               ^\n\nhata[P046]: ayrılmış sözcük ad olarak kullanılamaz: uygula\n  --> ileti_ad.kem:2:30\n  |\n2 | işlev main() -> tam32 { ver uygula(5); }\n  |                              ^\n\n"
+  ],
+  "ileti_alan": [
+    1,
+    "HATA: ileti_alan.kem — toplam 3 hata.\n",
+    "hata[T045]: alan disariya kapali (genel degil): Ortam.adlar\n  --> ileti_alan.kem:3:28\n  |\n3 |     değişken o = Ortam { adlar: [], n: 2 };\n  |                            ^\n\nhata[T045]: alan disariya kapali (genel degil): Ortam.adlar\n  --> ileti_alan.kem:4:27\n  |\n4 |     değişken d = ortam().adlar;\n  |                           ^\n\nhata[T045]: alan disariya kapali (genel degil): Ortam.adlar\n  --> ileti_alan.kem:5:17\n  |\n5 |     eşleş o { Ortam { adlar, n } => { ver n; } }\n  |                 ^\n\n"
+  ],
+  "ileti_modul": [
+    1,
+    "HATA: ileti_modul.kem — toplam 5 hata.\n",
+    "hata[P046]: ayrılmış sözcük ad olarak kullanılamaz: uygula\n  --> ileti_ad.kem:1:8\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |        ^\n\nhata[P046]: ayrılmış sözcük ad olarak kullanılamaz: görev\n  --> ileti_ad.kem:1:15\n  |\n1 | işlev uygula(görev: tam32) -> tam32 { ver 1; }\n  |               ^\n\nhata[P046]: ayrılmış sözcük ad olarak kullanılamaz: uygula\n  --> ileti_ad.kem:2:30\n  |\n2 | işlev main() -> tam32 { ver uygula(5); }\n  |                              ^\n\nhata[T045]: alan disariya kapali (genel degil): Ortam.adlar\n  --> ileti_ara.kem:2:53\n  |\n2 | genel işlev say() -> tam32 { ver dizi_boyut(ortam().adlar) olarak tam32; }\n  |                                                     ^\n\nhata[T040]: kullan: modul yuklenemedi\n  --> ileti_modul.kem:2:1\n  |\n2 | kullan ileti_ad;\n  | ^\n\n"
   ]
 }

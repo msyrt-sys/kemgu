@@ -56,8 +56,8 @@ deyim = blok | "değişken" ad [ ":" tip ] "=" ifade ";" | "ver" [ ifade ] ";"
 koşullu = "eğer" koşul blok [ "değilse" ( blok | koşullu ) ] ;
 koşul = ? yapı oluşturma soneki kapatılmış ifade; ayraç içinde yeniden açılır ? ;
 kol = desen "=>" ( blok | ifade ";" ) ;
-desen = "_" | ad "{" [ ad { "," ad } [ "," ] ] "}"
-      | ( ad [ "::" ad ] | "hiç" | "değer" | "tamam" | "hata" )
+desen = "_" | ad { "::" ad } "{" [ ad { "," ad } [ "," ] ] "}"
+      | ( ad { "::" ad } | "hiç" | "değer" | "tamam" | "hata" )
         [ "(" [ desen { "," desen } [ "," ] ] ")" ]
       | ? literal ile başlayan ifade ? ;
 asm = "satıriçi_asm" "{" { madde } "}" ;
@@ -67,7 +67,8 @@ madde = "mimari" ":" ad | "şablon" ":" yazı | "çevrim" ":" tam
 ```
 
 Koşulun ardından gelen ilk blok gövdedir. `eşleş` bir deyimdir.
-Kolların arasına virgül konmaz. Assembly mimari etiketi hedefle
+Kolların arasına virgül konmaz. Desen yolunun son parçası varyant,
+ondan önceki çeşit, kalanı modüldür. Assembly mimari etiketi hedefle
 uyuşur. Şablon ve kısıtlar normal ya da ham metin olabilir.
 
 ## İfade

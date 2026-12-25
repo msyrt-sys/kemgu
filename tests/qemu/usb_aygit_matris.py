@@ -93,6 +93,10 @@ def hucre(kok,i):
 
 
 if __name__=='__main__':
+    belge = Path("belgeler/KEMGU_OS_USB_Olaylari.md").read_text(encoding="utf-8")
+    adet, = re.findall(r"`calistir_x86_usb_matris`[^.]+ (\d+) topoloji çalıştırır", belge)
+    if int(adet) != len(HUCRELER) or len(set(HUCRELER)) != len(HUCRELER):
+        raise ValueError("USB topoloji sayısı veya benzersizliği değişti")
     secim=os.getenv('KEMGU_USB_HUCRE')
     with ThreadPoolExecutor(max_workers=2) as havuz:
         list(havuz.map(lambda i:hucre(Path(sys.argv[1]).resolve(),i),[int(secim)] if secim is not None else range(len(HUCRELER))))

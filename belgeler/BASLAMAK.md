@@ -1,6 +1,6 @@
 # KEMGU ile geliştirmeye başla
 
-[Konak araçlarını hazırla](KEMGU_Kurulum.md) ve [ilk programı](../README.md)
+[Konak araçlarını hazırla](kurulum/README.md) ve [ilk programı](../README.md#ilk-program)
 çalıştır. Dil için [kitap](kitap/01-baslangic.md), derleyici için
 [mimari](MIMARI.md), işletim sistemi için [kullanıcı programları](KEMGU_OS_Program_Yazma.md)
 ile devam et.

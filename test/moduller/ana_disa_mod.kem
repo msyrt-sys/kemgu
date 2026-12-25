@@ -1,0 +1,12 @@
+// [D-1062] Başka dosyanın `dışa` işlevi ve yapısı: seçilerek ve yolla, kaynaktan ve arayüzden.
+kullan disa_mod;
+kullan disa_mod::{ kare, DNokta };
+işlev main() -> tam32 {
+    değişken t: tam64 = 65536;
+    değişken n: DNokta = DNokta { a: t, b: 2 };
+    eğer kare(n.a) != t * t { ver 1; }
+    eğer disa_mod::kare(n.b) != 4 { ver 2; }
+    değişken m: disa_mod::DNokta = disa_mod::DNokta { a: t * t, b: 1 };
+    eğer disa_mod::topla(m) != t * t + 1 { ver 3; }
+    ver 0;
+}

@@ -19,7 +19,7 @@ Bildirimlerin beklenmeyen tamamlanma kodları hata üretir. Tür 32 ve 33’ün 
 
 Aynı USB yuvasında birden fazla IN ucu bulunabilir. DCBAA üzerinden okunan Slot Context ve her DCI için Endpoint Context, aktarım halkasının fiziksel adresini verir. `calistir_x86_usb_cok_uc` QMP ile bu adresleri ölçer. Klavyeyi ve depoyu aynı hub arkasında kullanırken CCID'nin bulk-IN ve interrupt-IN uçlarının ayrı halka kullandığını sınar.
 
-`calistir_x86_usb_matris` iki xHCI modeli, USB sınıfları ve hub derinlikleriyle on topoloji çalıştırır. `calistir_x86_usb_cikar_tak` çalışan konuktan USB aygıtlarını çıkarır. Çıkarılan disk nesli eski bağın başka bir diske yazmasını engeller. Sabotajların somut sonuçları [envanterde](KEMGU_OS_Sabotaj_Envanteri.md) yer alır.
+`calistir_x86_usb_matris` iki xHCI modeli, USB sınıfları ve hub derinlikleriyle 12 topoloji çalıştırır. İkisinde ikinci hub altında dört aygıt bulunur. `calistir_x86_usb_cikar_tak` çalışan konuktan USB aygıtlarını çıkarır. Çıkarılan disk nesli eski bağın başka bir diske yazmasını engeller. Sabotajların somut sonuçları [envanterde](KEMGU_OS_Sabotaj_Envanteri.md) yer alır.
 
 ## H5 klavye ve fare
 

@@ -117,5 +117,7 @@ if __name__ == "__main__":
         x86(dizin)
     else:
         with tempfile.TemporaryDirectory(prefix="kurulum-", dir="build") as td:
+            from goruntu97 import kos as pencere_kesitleri
+            pencere_kesitleri(Path(td))
             arm(Path(td))
             x86(Path(td))

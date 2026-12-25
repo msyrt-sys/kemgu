@@ -1,0 +1,11 @@
+// Yapı deseni yalın ve modül yoluyla (`modül::Yapı { alan }`), iç içe, boş.
+işlev f(e: tam32) -> tam32 {
+    eşleş e {
+        K { a, b } => { ver a; }
+        lib::K { a } => { ver a; }
+        a::b::K { x, y } => { ver x; }
+        değer(m::K { z }) => { ver z; }
+        lib::K { } => 4;
+        _ => { ver 0; }
+    }
+}

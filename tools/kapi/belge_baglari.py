@@ -3,6 +3,7 @@ from functools import cache
 from pathlib import Path
 import re
 import subprocess
+import sys
 from urllib.parse import unquote, urlsplit
 
 from make_tarifleri import tarifleri_oku
@@ -188,9 +189,27 @@ def ceviri():
                 raise ValueError(f"İngilizce {ad} örneği README ile farklı: {tur}")
 
 
+def surum(metin, hedefler):
+    bolumler = re.split(r"^## ", metin, flags=re.M)[1:]
+    if [b.splitlines()[0] for b in bolumler] != ["Denenebilen özellikler", "Bilinen sınırlar"]:
+        raise ValueError("Sürüm bölümleri eksik")
+    for bolum in bolumler:
+        maddeler = re.split(r"^- ", bolum, flags=re.M)[1:]
+        if not maddeler:
+            raise ValueError("Boş sürüm bölümü")
+        for madde in maddeler:
+            kanit = re.findall(r"`make (calistir_\w+)`", madde)
+            if not kanit or set(kanit) - hedefler.keys():
+                raise ValueError(f"Kapısı olmayan sürüm maddesi: {madde.strip()}")
+            if bolum.startswith("Bilinen sınırlar") and not re.search(
+                    r"\]\(\.\./docs/drivers/codex\d+_bulgular\.md\)", madde):
+                raise ValueError(f"Kaydı olmayan sınır: {madde.strip()}")
+
+
 def denetle():
     ceviri()
     hedefler = [tarifleri_oku(KOK, f) for f in ("Makefile", "tests/drivers/Makefile.drivers")]
+    surum(Path("belgeler/Surum_Notlari_1.0.md").read_text(encoding="utf-8"), hedefler[0])
     satirlar = []
     for liste in sorted(Path("docs/drivers").glob("codex[0-9]*_belgeler.tsv")):
         baslik, *ek = liste.read_text(encoding="utf-8").splitlines()
@@ -224,3 +243,5 @@ def denetle():
 
 if __name__ == "__main__":
     denetle()
+    subprocess.run([sys.executable, "-B", "-X", "utf8", "tools/belge/iddialar.py"], check=True)
+    subprocess.run([sys.executable, "-B", "-X", "utf8", "tests/belge97/sabotaj.py"], check=True)

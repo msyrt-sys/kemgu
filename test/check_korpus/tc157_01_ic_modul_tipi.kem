@@ -1,0 +1,27 @@
+// [D-1059] İç modülün tipi yalın adla yalnız o modülde ve içindeki modüllerde görünür. Kardeş modülün ve üst düzeyin yalın yazımı
+// (özel olsa bile) kabul ediliyor, imza `i32` sayılıp geçersiz IR çıkıyordu. Beklenen: T011 6 · T002 1 · T001 1.
+modül a {
+    genel yapı K { genel v: tam32; }
+    yapı O { v: tam32; }
+    genel yapı G<T> { genel v: T; }
+    genel çeşit C { X, Y(tam32) }
+    modül ic {
+        genel yapı L { genel v: tam32; }
+        işlev ust(x: K, y: G<tam64>, z: C) -> tam32 { değişken k = K { v: x.v }; ver k.v; }
+    }
+    işlev kendi(x: O, y: ic::L) -> tam32 { ver x.v + y.v; }
+    genel işlev yap() -> K { ver K { v: 1 }; }
+}
+modül b { işlev kardes(x: K) -> tam32 { ver 1; } }
+işlev p1(x: K) -> tam32 { ver 1; }
+işlev p2(x: O) -> tam32 { ver 1; }
+işlev p3(x: G<tam64>) -> tam32 { ver 1; }
+işlev p4(x: C) -> tam32 { ver 1; }
+işlev p5(x: Dizi<L>) -> tam32 { ver 1; }
+işlev p6(x: a::K, y: a::G<tam64>, z: a::C, t: a::ic::L) -> tam32 { ver x.v; }
+işlev main() -> tam32 {
+    değişken k = K { v: 1 };
+    değişken n = a::K { v: 2 };
+    eşleş a::yap() { K { v } => { yazdir_tam(v); } }
+    ver p6(n, a::G { v: 1 }, a::C::X, a::ic::L { v: 1 });
+}

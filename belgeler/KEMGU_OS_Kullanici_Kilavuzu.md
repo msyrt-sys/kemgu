@@ -52,6 +52,21 @@ pwd çalışma dizinini gösterir.
 merhaba
 ```
 
+### Yedi adımda ilk oturum
+
+Bu alıştırma x86_64 QEMU'da, yazılabilir USB veri bölümünde boş bir
+`/ev/veri` dizini, masaustu, echo, duzenle, indir, kemgu ve ir programlarıyla çalışır.
+Sınama eşi yalnız bu sanal ağda bir metin sayfası sunar. Her komutu
+ayrı satırda yaz. Dosyaları korumak için anlık görüntü kipini kapat.
+
+1. Seri konsolda `KABUK_HAZIR` satırını bekle.
+2. `cd /ev/veri` yaz. `yaz not.txt ilk`, `cat not.txt`, `yaz not.txt son` (var olan dosya için HATA var), `cat not.txt`, `echo son > not.txt`, `cat not.txt` ile önce iki kez ilk, sonra son yazdığını gör.
+3. `baslat masaustu terminal 2` ile iki pencere aç. `Sol` tek başına pencereyi taşımaz. `Super+Sol` ve `Super+Sağ` ile ikinci pencereyi ekranın iki yarısına sırayla yerleştir. `Esc` ile çık.
+4. `ag ayarla 192.0.2.2/24 192.0.2.1` yaz. `indir http://192.0.2.1:8016/veri.bin sayfa.txt` ardından `cat sayfa.txt` ile Merhaba KEMGU satırını oku.
+5. `baslat duzenle /ev/veri/ilk.kem` yaz. Düzenleyicide `işlev main() -> tam32 { ver 42; }` yazıp `Enter`, `Ctrl+S` ve `Ctrl+Q` tuşlarına bas. `cat ilk.kem` ile kaynak satırını denetle. `kemgu derle ilk.kem` ardından `calistir /ev/veri/ilk.elf` yaz. Çıkış kodu 42 olmalı.
+6. Sorun yaşarsan `log kaydet /ev/veri/log.txt` ile günlüğü USB veri bölümüne kaydet.
+7. `kapat` yaz ve QEMU'nun kapanmasını bekle.
+
 ### Kılavuzda arama
 
 `kilavuz konular` başlıkları listeler. `kilavuz ara pencere` ile metinde
@@ -60,8 +75,9 @@ yaz. Kısa adı `kilavuz konu yerel-ag-ve-http` gibi kullan.
 
 ## Dosyalar
 
-İlk denemeyi geçici `/ram` dizininde yap. `yaz` aynı adlı dosyanın
-içeriğini değiştirir. Bu örnek için yeni bir oturum kullan.
+İlk denemeyi geçici `/ram` dizininde yap. `yaz` yeni dosya oluşturur.
+FAT32 üzerinde aynı ad varsa `HATA var` ile durur. İçeriği değiştirmek
+için `echo son > not.txt` kullan. Bu komut satır sonu da ekler. Bu örnek için yeni bir oturum kullan.
 
 ```oturum
 > yaz /ram/not.txt ilk
@@ -311,7 +327,20 @@ geç. Kaydetmeden önce pencereyi kapatma.
 
 RAMFB sağlanan ARM64 imajında görüntü için QEMU penceresini aç.
 Seri kabuk ayrı çalışır. x86 için hazırlanan ELF dosyalarını bu
-konukta kullanamazsın.
+konukta kullanamazsın. [ARM64 seri kabuk örnekleri](kullanici/arm.md)
+için `kemgu>` istemini bekle. Bu imajda ilk notu `/ev/not.txt` yoluna yaz.
+
+Aşağıdaki pencere kesitleri ARM64 üzerinde 1024×768 çözünürlükte
+alındı. Dosyalar'da seçtiğin metin Düzenle'de, PNG dosyası
+Görüntüleyici'de açılır.
+
+| Terminal | Dosyalar |
+|---|---|
+| ![Terminalde komut çıktısı](kullanici/ekran/terminal.png) | ![Ev dizinindeki belgeler](kullanici/ekran/dosyalar.png) |
+| **Düzenle** | **Görüntüleyici** |
+| ![Metni Ctrl+S ile kaydetme](kullanici/ekran/duzenle.png) | ![Örnek PNG dosyası](kullanici/ekran/goruntuleyici.png) |
+| **Ayarlar** | **Görev yöneticisi** |
+| ![Ekran ve klavye ayarları](kullanici/ekran/ayarlar.png) | ![F2 ile ağ sayacı](kullanici/ekran/gorev.png) |
 
 ### Masaüstünde ilk ayarlar
 
@@ -471,7 +500,7 @@ başlıklarına bak.
 
 | Komut | Kabukta gösterilen açıklama |
 |---|---|
-| `ls` | ls [yol] dizindeki adları gösterir. x86 ekranında ls --renk [yol] tür ve izinleri renklendirir. |
+| `ls` | ls [yol] adları, ls -l [yol] ayrıntıları gösterir. x86 ekranında ls --renk [yol] tür ve izinleri renklendirir. |
 | `cd` | cd [yol] çalışma dizinini değiştirir. |
 | `pwd` | pwd çalışma dizinini gösterir. |
 | `daha` | daha dosya metni sayfalar. Boşluk ileri, b geri, / arama, n sonraki eşleşme, q çıkış. |
@@ -479,15 +508,15 @@ başlıklarına bak.
 | `tablo` | tablo dosya.csv CSV sütunlarını hizalar. --hesapla formülleri değerlendirir, --kaydet yeni.csv formülleri CSV olarak korur. --sirala N sıralar. --suz N değer satırları süzer, --toplam N sayısal sütunu toplar. --grafik N sütun grafiğini açar. |
 | `gzip` | gzip dosya [hedef] sabit Huffman ile yazar. Hedef verilmezse dosya.gz kullanılır. |
 | `gzip_ac` | gzip_ac dosya.gz [hedef] sıkıştırmayı açar ve CRC32 değerini doğrular. |
-| `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar. |
+| `arsiv` | arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile --sakli veya --deflate ile sabit Huffman ZIP yazar. |
 | `zip` | zip [--deflate] &lt;arsiv.zip&gt; &lt;kaynak&gt; ... x86_64 ve ARM64'te dosyaları ZIP arşivine yazar. --deflate sabit Huffman ile sıkıştırır. |
 | `unzip` | unzip &lt;arsiv.zip&gt; x86_64 ve ARM64'te saklı veya deflate üyeleri CRC-32 kontrolüyle geçerli dizine çıkarır. |
 | `cat` | cat &lt;dosya&gt; içeriği ekrana yazar. |
 | `echo` | echo &lt;metin&gt; satırı yazar. |
-| `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; dosya içeriğini değiştirir. |
-| `cp` | cp [-r] &lt;kaynak&gt; &lt;hedef&gt; dosyayı veya -r ile dizini kopyalar. |
+| `yaz` | yaz &lt;dosya&gt; &lt;metin&gt; yeni dosya oluşturur. FAT32 üzerinde aynı ad varsa HATA var döner. |
+| `cp` | cp [-r [--ilerleme]] &lt;kaynak&gt; &lt;hedef&gt; dosyayı veya -r ile dizini kopyalar. |
 | `rm` | rm -r &lt;yol&gt; açılış verisi veya /ram altında bir ağacı siler. |
-| `find` | find [yol] [-name desen] bir ağaçta ada göre arar. |
+| `find` | find [yol] [-name desen] bir ağaçta ada göre arar. -ad, -tip, -tur, -boyut ve -yeni süzgeçlerini de kabul eder. |
 | `df` | df [yol] toplam, dolu ve boş küme ile küme bayt boyunu gösterir. |
 | `du` | du [yol] bir ağacın ayrılmış baytlarını gösterir. |
 | `stat` | stat &lt;yol&gt; 9P paylaşımında sekizlik kip, UID, GID, boyut ve üç zaman damgasını gösterir. |
@@ -497,7 +526,7 @@ başlıklarına bak.
 | `mkdir` | mkdir &lt;yol&gt; dizin oluşturur. |
 | `rmdir` | rmdir &lt;yol&gt; boş dizini kaldırır. |
 | `diskler` | diskler aygıtları ve bölümleri listeler. |
-| `bagla` | bagla yaz &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
+| `bagla` | bagla yaz &lt;bölüm&gt; veya bagla --yazilabilir &lt;bölüm&gt; veri bölümünü yazmaya açar. bagla ext2 &lt;bölüm&gt; /mnt/&lt;ad&gt; salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 &lt;bölüm&gt; /mnt/&lt;ad&gt; FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p &lt;etiket&gt; /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır. |
 | `bag` | bag -s &lt;hedef&gt; &lt;ad&gt; yazılabilir ext2 bölümünde sembolik bağ oluşturur. |
 | `okubag` | okubag &lt;ad&gt; ext2 sembolik bağının sakladığı hedefi yazdırır. |
 | `izle` | izle &lt;yol&gt; dosyayı veya dizinin doğrudan girişlerini izler. izle -r &lt;dizin&gt; alt dizinleri de izler. izle oku olay kuyruğunu boşaltır, izle durdur izlemeyi bitirir (x86). |
@@ -516,8 +545,8 @@ başlıklarına bak.
 | `masa` | masa kayit ac veya kapat ile seri yönetici oturumunda oynatmayı yönetin. masa tus kod unicode durum degistirici ve masa fare x y dugme ile olay gönderin. |
 | `ekran` | ekran ozet komutuyla çalışan masaüstünün GOP bölgelerini seri hatta ölçün. Yönetici gerekir. |
 | `masaustu` | masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu kapat grafik kabuğa döner. Alt+F1 uygulama menüsünü, tek başına Super masaüstü aramasını açar. Dosyalar ve Düzenle içinde Ctrl+Shift+O son dosyaları listeler. Super+F1 Masaüstü Yardım penceresini, Super+V son 20 pano kaydını açar. PrintScreen tam ekranı, Alt+PrintScreen etkin pencereyi kaydeder. Shift+PrintScreen fareyle alan seçer. PNG dosyaları /ev/Resimler altında oluşur. Son PNG panoya alınır ve Dosyalar içinde Ctrl+V ile yapıştırılır. Hesap makinesi ve Görev yöneticisi menüden açılır. Tanı açıkken Günlükler, ESP açılış kayıtlarını ve UDP durumunu gösterir. Görev çubuğundaki saate tıklayarak aylık takvimi açın. Super+Ok, odaktaki pencereyi yarım ekrana döşer. Yatay ve dikey okları birleştirince pencere çeyreğe yerleşir. Dosyalar içinde USB dizininde F3 diski güvenle çıkarır. Ayarlar'da F5 parlaklığı, F6 boşta ekran süresini değiştirir. |
-| `kemgu` | kemgu derle [--ayikla] x.kem aynı dizine x.elf yazar. --ayikla işlev adlarını ekler. Var olan x.elf ve x.ll korunur. kemgu --ornekler dizin örnek kaynakları kurar. |
-| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
+| `kemgu` | kemgu derle [--ayikla] x.kem aynı dizine x.elf yazar. --ayikla işlev adlarını ekler. Var olan x.elf ve x.ll korunur. kemgu --ornekler dizin örnek kaynakları kurar. Bir kaynakla --token, --parse, --check veya --llvm kullanarak ara sonuçları incele. |
+| `baslat` | baslat &lt;ad&gt; [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar. |
 | `oncelik` | oncelik &lt;1-16&gt; &lt;program&gt; [argüman] zaman dilimi ağırlığını ayarlar (x86). |
 | `bekle` | bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle &lt;pid&gt; biçimini de kabul eder. |
 | `zaman` | zaman &lt;komut&gt; geçen süreyi ve komutun beklediği yeni süreç ağaçlarının kullanıcı süresini mikrosaniye olarak yazar (x86). |
@@ -532,7 +561,7 @@ başlıklarına bak.
 | `dayanim` | x86 seri sayacını dayanim <sn> ile başlatın (1–86400 saniye), dayanim dur ile durdurun. |
 | `top` | top yaklaşık 100 ms boyunca süreç başına CPU payını ve ayrılmış bellek baytını ölçer. ARM iş başına CPU payı ve çıktı baytı gösterir. |
 | `sonlandir` | sonlandir &lt;pid&#124;%N&gt; süreci veya arka plan işini durdurur. |
-| `oldur` | oldur -&lt;sinyal&gt; &lt;pid&gt; kabuk çocuğuna SONLANDIR, DURDUR, SURDUR veya KULLANICI1 gönderir (x86). |
+| `oldur` | oldur -SONLANDIR &lt;pid&gt; kabuk çocuğunu sonlandırır. Diğer sinyaller -DURDUR, -SURDUR ve -KULLANICI1 (x86). |
 | `sonuc` | sonuc en son toplanan çıkış kodunu gösterir. |
 | `temizle` | temizle konsol ekranını siler. |
 | `yardim` | yardim &lt;komut&gt; komutun kullanımını gösterir. |
@@ -548,11 +577,11 @@ başlıklarına bak.
 | `ciz` | baslat ciz çizgi, dikdörtgen, daire ve örnek metni çizer. Q ile çıkın. |
 | `resim` | resim kucult, kirp, dondur ve aynala görüntüyü .bmp veya .png hedefe yazar. resim kaydet png kaynağı tam boyutlu PNG olarak kaydeder. |
 | `goster` | goster &lt;BMP, PNG, GIF veya JPEG&gt; x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF karesi ve temel JPEG gösterir. BMP oklarla kaydırılır. x86 goster --pencere PNG, GIF ve JPEG için boyutlandırılabilir pencere açar. ARM RAMFB PNG, GIF ilk karesi ve temel JPEG gösterir. Q ile çıkılır. `goster --metin` düz metni, `goster --html` etiketleri ayıklanmış HTML metnini bir pencerede açar. |
-| `bul` | bul &lt;yol&gt; -ad, -tur, -boyut ve -yeni ile girdileri süzer. baslat bul [-i veya -E] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
+| `bul` | bul &lt;yol&gt; -ad, -tip, -tur, -boyut ve -yeni ile girdileri süzer. baslat bul [--sinir sayı] [-i veya -E veya --regex] &lt;desen&gt; [dosya...] eşleşen satırları numaralandırır. |
 | `hesapla` | baslat hesapla &lt;ifade&gt; parantez ve işlem önceliğiyle tam sayı hesaplar. |
-| `duzenle` | .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
+| `duzenle` | duzenle --satir dosya satır numaralarıyla açar. .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık. |
 | `yilan` | Yılan oyununu x86 ve ARM RAMFB üzerinde açar, rekoru kullanıcı evinde saklar. Enter başlatır, oklar yönü değiştirir, Q veya Esc çıkar. |
-| `dosyalar` | dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
+| `dosyalar` | baslat dosyalar --pencere [yol] dosya yöneticisini açar. dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık. |
 | `bilgi` | bilgi süreyi, boş belleği, süreçleri, diskleri, kesmeleri ve giriş durumunu gösterir. |
 | `kopyala` | kopyala &lt;kaynak&gt; &lt;hedef&gt; dosyayı aynı veya farklı bağlama noktasına kopyalar. |
 | `kilitle` | x86 kilitle.elf programı kilitle paylasimli&#124;ozel &lt;yol&gt; &lt;ms&gt; ile dosya kilidini alır, verilen süre tutar ve çıkınca bırakır. Çakışmada çıkış kodu 1 olur. |
@@ -565,8 +594,8 @@ başlıklarına bak.
 | `ping` | ping &lt;adres&gt; [adet [aralik_ms [zaman_asimi_ms]]] ICMP yanıtlarını ve RTT değerlerini ölçer. |
 | `cozumle6` | cozumle6 &lt;ad&gt; &lt;DNS-IPv6&gt; bağlantı-yerel DNS eşinden AAAA kaydı okur. |
 | `cozumle` | cozumle &lt;ad&gt; IPv4 adresini çözer ve yanıtı TTL süresince saklar. ag dns tcp &lt;IPv4&gt; çözümleyiciyi seçer, ag dns tcp kapat DHCP çözümleyicisine döner. cozumle --aaaa &lt;ad&gt; ve cozumle --ters &lt;IP&gt; seçilen TCP çözümleyicisinden AAAA ve PTR kaydı alır. |
-| `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. |
-| `indir` | indir [--devam] [-k] &lt;url&gt; &lt;dosya&gt; HTTP gövdesini dosyaya yazar. x86_64 ve ARM64 HTTPS ile sertifika doğrulaması yapar. x86_64 aynı kökende kalıcı bağlantı kullanır. -k sertifika doğrulamasını kapatır ve uyarı verir. |
+| `nc` | nc &lt;adres&gt; &lt;port&gt; akışı standart girdiye ve çıktıya bağlar. nc -d &lt;port&gt; dinler. -u UDP seçer, -z milisaniye beklemeyi sınırlar. |
+| `indir` | Masaüstünün kullandığı --sayfa, --okuyucu, --okuyucu-etiket ve --okuyucu-post kipleri sayfa verisi döndürür. --bildirim boyutu sınırlar. indir [--devam] [-k] &lt;url&gt; &lt;dosya&gt; HTTP gövdesini dosyaya yazar. x86_64 ve ARM64 HTTPS ile sertifika doğrulaması yapar. x86_64 aynı kökende kalıcı bağlantı kullanır. -k sertifika doğrulamasını kapatır ve uyarı verir. |
 | `sunucu` | sunucu http &lt;dizin&gt; 8080 portunu, sunucu &lt;port&gt; &lt;dizin&gt; seçilen portu kullanır. HTTP/1.1 bağlantısı sonraki isteğe açık kalabilir. HTTP PUT üst sınırı 256 KiB. --cgi &lt;dizin&gt; kısıtlı betik uçlarını açar. Ctrl+C ile kapanır. |
 | `guven` | guven ekle &lt;ca.pem&gt; kullanıcı güven deposuna CA sertifikası ekler. guven listele güvenilen CA kayıtlarının SHA-256 parmak izlerini yazar. |
 | `tls` | tls dene &lt;ana_makine[:port]&gt; Doğrulanmış TLS sürümünü, şifre takımını, ALPN'yi ve sunucunun sunduğu sertifikaların ayrıntılarını gösterir. |
@@ -576,7 +605,7 @@ başlıklarına bak.
 | `takma` | takma ad=komut bir komut kısaltması tanımlar. $1–$9 argümanlara, $# argüman sayısına açılır. Argümansız çağrı kısaltmaları listeler. |
 | `klavye` | klavye tr-q&#124;tr-f&#124;us düzeni seçer. Kurulu masaüstünde Ctrl+Alt+Boşluk düzeni değiştirir. |
 | `profil` | profil baslat örneklemeyi açar. profil durdur ve profil oku örnekleri raporlar. |
-| `geçmiş` | geçmiş komut geçmişini listeler. geçmiş ara metin eşleşen kayıtları gösterir. !n baştan, !-n sondan n. komutu yürütür. |
+| `geçmiş` | geçmiş veya gecmis komut geçmişini listeler. geçmiş ara metin eşleşen kayıtları gösterir. !n baştan, !-n sondan n. komutu yürütür. |
 | `islev` | islev ad { ile işlevi tanımlayın. Ayrı satırdaki } gövdeyi kapatır. |
 | `durum` | durum $x { a&#124;b) komut; *) komut; } ilk eşleşen kolu çalıştırır. |
 | `eşleş` | durum komutunun diğer yazımı. |
@@ -588,12 +617,12 @@ başlıklarına bak.
 | `kedi` | kedi [dosya] dosyayı veya standart girdiyi standart çıktıya kopyalar. |
 | `say` | say [-lwc] [dosya] satır, kelime ve bayt sayılarını gösterir. |
 | `ping6` | ping6 &lt;IPv6-adresi&gt; bağlantı-yerel eşi sınar. |
-| `mavlink` | mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. x86 üzerinde mavlink izle, mavlink komut 512 30 veya mavlink komut param kullanın. Hedef için --hedef 2 42 eklenebilir. mavlink izle --kaydet ayrı OTP defteriyle ucus.kgl yazar. |
+| `mavlink` | mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. x86 üzerinde mavlink izle, mavlink komut 512 30 veya mavlink komut param kullanın. Hedef için --hedef 2 42 eklenebilir. mavlink izle --ham ham veriyi gösterir. mavlink izle --kaydet ayrı OTP defteriyle ucus.kgl yazar. |
 | `gizli` | gizli kok /ram/gizli geçici diski, gizli kok usb varsayılanı seçer. gizli rastgele rapor ile güçlü kaynağı denetler. x86 üzerinde RDSEED veya RDRAND, ARM üzerinde RNDR veya virtio-rng kullanılır. Kaynak yoksa anahtar üretilmez. x86 üzerinde gizli defter uret &lt;MiB&gt; yeni USB veri dizininde /gizli/A.kgd ve B.kgd oluşturur. 1..63 MiB iki yön toplamıdır. Eksik çifti kullanmayın. gizli guven ekle &lt;ad&gt; &lt;pk-dosya&gt; tek eş kaydını değiştirir ve SHA-256 izini gösterir. gizli --kip hibrit a, gizli sec otp a veya gizli sec psk b ile kip ve taraf seçin. gizli dinle &lt;port&gt;, gizli gonder &lt;ip&gt; &lt;port&gt; &lt;metin&gt;, gizli dosya &lt;ip&gt; &lt;port&gt; &lt;yol&gt; ve gizli durum desteklenir. PSK ile tek sorgu için gizli kabuk dinle &lt;port&gt; durum ve gizli kabuk &lt;ip&gt; &lt;port&gt; durum kullanılır. |
 | `ses` | ses cal &lt;wav&gt; ve ses ton &lt;hz&gt; &lt;ms&gt; HDA çıkışına çalar. ses dur seri konsoldan durdurur. ses seviye 0..100 düzeyi seçer. ses rapor her HDA kodeğinin adresini, yanıt durumunu, varsa satıcı ve ürün kimliğini ve seçilen çıkışı gösterir. ses dene AC97 veya HDA aygıtında 1 kHz sınama tonu çalar. ses kaydet &lt;dosya.wav&gt; &lt;100..2000 ms&gt; HDA girişini WAV olarak kaydeder. |
 | `cal` | cal &lt;dosya.wav&gt; [0..100] bir PCM WAV dosyasını çalar. |
 | `ton` | ton frekans süre, frekansı Hz, süreyi milisaniye olarak alır ve x86 AC97/HDA veya ARM virtio-sound çıkışında çalar. |
-| `wc` | wc [-lwc] satır, kelime veya bayt sayar. |
+| `wc` | wc [-l veya -w veya -c] satır, kelime veya bayt sayar. |
 | `head` | head [-n sayı] girdinin başındaki satırları gösterir. |
 | `tail` | tail [-n sayı] girdinin sonundaki satırları gösterir. |
 | `bas` | bas [-n sayı] [dosya] girdinin başındaki satırları gösterir. |
@@ -609,9 +638,9 @@ başlıklarına bak.
 | `degistir` | degistir ifade veya degistir -f ifade_dosyasi [dosya] düzenli ifadeyle satır içi değiştirme yapar. Yedekte yakalama grubu numaralarını açar. |
 | `alanla` | alanla [-F ayırıcı] -f ifade_dosyasi [dosya] bir alanı yazdırır veya sütunu toplar. |
 | `iz` | iz [-c] komut [argüman...] x86_64 ön plan programının biten sistem çağrılarını, argümanlarını ve dönüş değerlerini yazar. |
-| `grep` | grep &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
-| `diff` | diff [-u] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
-| `fark` | fark [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |
+| `grep` | grep [-niv] &lt;desen&gt; düzenli ifadeyle eşleşen satırları gösterir. |
+| `diff` | diff [-u] [-r] &lt;ilk&gt; &lt;ikinci&gt; iki dosyadaki satır farklarını gösterir. |
+| `fark` | fark [-u] [-r] &lt;ilk&gt; &lt;ikinci&gt; birleşik farkı, -r ile alt dizinleri gösterir. |
 | `ara` | ara [-niv] &lt;desen&gt; [dosya] eşleşen satırları gösterir. |
 | `teshis` | teshis kabuk ve aygıt tanı bilgilerini işler. |
 | `merhaba` | merhaba uygulaması ELF yürütme örneğidir. |
@@ -630,12 +659,12 @@ başlıklarına bak.
 | `kip` | kip &lt;000-777&gt; &lt;yol&gt; yazılabilir ext2, ext3-meta veya 9P yolunun sekizlik erişim kipini değiştirir. |
 | `yonetici` | Grup 0 üyeleri için tek yerleşik komutu yükseltir ve /sistem/yonetici.log dosyasına kaydeder. |
 | `ayna` | İki PCI VirtIO diskinde ayna kurar. ayna durum etkin üyeleri ve arka plan ilerlemesini gösterir. ayna esitle numara arka, üyeyi arka planda günceller. |
-| `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
+| `bicimle` | bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. baslat bicimle --ham kabuğun biçimlendirme girdisini işler. bicimle --metin &lt;biçim&gt; [değer...] metin ve sayıları biçimler. |
 | `bolum` | bolum durum doğrulanmış KEMGU bölümünün yolunu, GUID değerini, boş ve dolu küme sayılarını gösterir. İç disklerde yalnız bu bölümün veri alanına yazılır. Kabul ve ret sayaçları tüm iç diskler içindir. Son boşaltma başarılı olduğunda o andaki kabul sayısını, hata durumunda -1 gösterir. |
 | `bolumle` | bolumle listele &lt;aygıt&gt; GPT kopyalarını doğrular. bolumle olustur &lt;aygıt&gt; &lt;ilk LBA&gt; &lt;sektör&gt; çiftleriyle yeni GPT yazar. bolumle buyut &lt;aygıt&gt; &lt;no&gt; &lt;sektör&gt; bağlı olmayan veri bölümünün toplam uzunluğunu artırır. |
 | `sistem` | sistem durum çalışma süresini, boş ve kullanılan 4 KiB sayfaları, komut sınırlarında görülen tepeyi, süreç, dosya tanıtıcısı, soket, ağ ve son çökme bilgilerini gösterir. sistem saat ilk örnekten beri TSC, HPET ve RTC sürelerini ve RTC’ye göre önerilen düzeltmeyi ms olarak verir. Saati değiştirmez. |
 | `cokme` | cokme rapor tanı ESP’sinde saklanan son panik nedenini, yazmaçları ve günlük sonunu yöneticiye gösterir. |
-| `kur` | kur dogrula kurulu EFI, ayar ve çekirdek imzalarını denetler. kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. kur [--sifreli] &lt;nvmeN veya sataN&gt; --evet USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
+| `kur` | kur dogrula kurulu EFI, ayar ve çekirdek imzalarını denetler. kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. Boş diskte --onayla seçeneği sondaki onayın yerine geçer. kur [--sifreli] &lt;nvmeN veya sataN&gt; --evet USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister. |
 | `yedekle` | yedekle [--deflate] [--artimli USB-taban.zip] USB-yeni.zip [/ev/dizin ...] ile yedekler. --deflate sıkıştırma oranını ve süreyi bildirir. |
 | `yedek_liste` | yedek_liste USB-yedek.zip arşivin CRC'sini denetler ve üyeleri gösterir. |
 | `yedek_zamanla` | yedek_zamanla gunluk veya haftalik USB-dizini YYYY-AA-GG SS:DD:SN ya da iptal. |
@@ -647,5 +676,5 @@ başlıklarına bak.
 | `base64` | base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür. |
 | `takvim` | takvim [ay yıl] bir ayı gösterir. takvim etkinlik ekle YYYY-AA-GG SS:DD:SN &lt;başlık&gt; hatırlatma kurar. takvim etkinlik listele bekleyenleri gösterir. |
 | `tarih` | tarih -I ISO tarih, tarih +biçim özel tarih gösterir. |
-| `ssh` | ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut] SSH oturumu açar. ssh kopyala [-i özel_anahtar] al veya gonder ile SFTP üzerinden tek dosya aktarır. --yeniden kopan etkileşimli oturumu bir kez yeniden açar. -L yerel_port:uzak_ad:uzak_port tek TCP bağlantısını döngü arayüzünden yönlendirir. |
-| `ssh-anahtar` | ssh-anahtar uret [dosya] parolasız Ed25519 anahtarı ve .pub dosyasını oluşturur. |
+| `ssh` | ssh --yardim kullanımı gösterir. --dogrula kimlik doğrulamasıyla yetinir. ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut] SSH oturumu açar. ssh kopyala [-i özel_anahtar] al veya gonder ile SFTP üzerinden tek dosya aktarır. --yeniden kopan etkileşimli oturumu bir kez yeniden açar. -L yerel_port:uzak_ad:uzak_port tek TCP bağlantısını döngü arayüzünden yönlendirir. |
+| `ssh-anahtar` | ssh-anahtar --yardim kullanımı gösterir. ssh-anahtar uret [dosya] parolasız Ed25519 anahtarı ve .pub dosyasını oluşturur. |

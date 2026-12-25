@@ -15,6 +15,7 @@ from dalga12_imaj import DATA, gpt
 from ramdisk import oku
 from kapi_denetle import denetle as kapi_denetle
 from bekle import bekle
+from tus import Vurucu
 from usb_hub_kahin import hmp_agaci
 from dayanim_ag import istemci
 from dayanim_olcut import KISA, cozumle, denetle
@@ -154,12 +155,9 @@ def klavye_turu(s, m):
     secim(True)
     # Yeni aygıttan gelen basma ve bırakma raporları tüketilmeden
     # sonraki tuşu gönderme. Seri komut yolunu burada kullanma.
+    vurucu = Vurucu(q.call, lambda: m.sayi('kl_rapor_sayisi'))
     for ad in ('e', 'c', 'h', 'o', 'spc', 'u', 's', 'b', 'ret'):
-        for bas in (True, False):
-            once = m.sayi('kl_rapor_sayisi')
-            q.call('input-send-event', {'events': [dict(type='key', data=dict(
-                down=bas, key=dict(type='qcode', data=ad)))]})
-            bekle('USB raporu '+ad, lambda: m.sayi('kl_rapor_sayisi') > once, aralik=.002)
+        vurucu.vur(ad)
     veri = s.bekle(sure=15)
     assert b'usb' in veri.splitlines() and b'HATA' not in veri, veri[-240:]
     print('H5 USB çıkar-tak ve ilk yankı OK', flush=True)

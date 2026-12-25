@@ -1146,8 +1146,11 @@ def sanal_masa_kos(w, nvme, sata, veri, elf, ornek):
         c = acilis_konsolu(w, q, p, ser)
         konum = baslat(c)
         gosterge(c, 0)
+        # Alt+Sağ pencereyi sekiz piksel taşır. Masa değişmeden geri getir.
         tus_vur(c, 'right', 'alt')
+        uygulama_hucre(c, 80, 68, 'Terminal 1', arka=0x326fb2)
         gosterge(c, 0)
+        tus_vur(c, 'left', 'alt')
         uygulama_hucre(c, 72, 68, 'Terminal 1', arka=0x326fb2)
         tus_vur(c, 'left', 'ctrl', 'alt')
         gosterge(c, 3)

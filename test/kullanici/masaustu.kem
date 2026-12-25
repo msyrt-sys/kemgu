@@ -303,7 +303,7 @@ işlev term_kur(cwd: metin, adet: tam32, denetimler: mantıksal) -> sonuç<MasaI
         değişken i: tam32=0;
         iken i<128 { dizi_ekle(ascii,term_glif(f,i)); i=i+1; }
         değişken glifler: tam64=kag_ayir((f.glif_sayisi olarak tam64)*16);
-        eğer glifler==0 { ver hata("Glif tamponu acilamadi"); }
+        eğer glifler==0 { ver hata("Bellek az. Bir pencere kapatın."); }
         i=0;
         iken i<f.glif_sayisi {
             değişken satir: tam32=0;
@@ -511,9 +511,9 @@ işlev term_parca(s: metin) -> Dizi<metin> {
 işlev term_baslat(t: &değişken MasaTerminal, komut: Dizi<metin>, is: tam64) {
     değişken n: tam32=dizi_boyut(komut);
     eğer n<2 veya n>32 { term_satir(t,"calistir <yol> [arguman]"); ver; }
-    eğer sis_boru(is)!=0 { term_satir(t,"Boru acilamadi"); ver; }
+    eğer sis_boru(is)!=0 { term_satir(t,"Boru açılamadı. Bir program kapatın."); ver; }
     değişken rd: tam64=sis_alan(is,0); değişken wr: tam64=sis_alan(is,1);
-    eğer sis_boru(is)!=0 { sis_kapat(rd); sis_kapat(wr); term_satir(t,"Boru acilamadi"); ver; }
+    eğer sis_boru(is)!=0 { sis_kapat(rd); sis_kapat(wr); term_satir(t,"Boru açılamadı. Bir program kapatın."); ver; }
     değişken gir: tam64=sis_alan(is,0); değişken gonder: tam64=sis_alan(is,1);
     term_sayi_koy(is,0,gir); term_sayi_koy(is,1,wr);
     değişken i: tam32=2;
@@ -752,7 +752,7 @@ işlev term_komut(t: &değişken MasaTerminal, s: metin, is: tam64) {
     // Pencereler aynı dizindeyse çekirdekte yol çözümlemesi ve kopyası gerekmez.
     değişken n: tam64=sis_calisma_dizini_al(is,1024);
     eğer n<0 veya değil kag_esit(sis_dize(is),t.cwd) {
-        eğer sis_calisma_dizini_degistir(t.cwd)!=0 { term_satir(t,"Calisma dizini acilamadi"); ver; }
+        eğer sis_calisma_dizini_degistir(t.cwd)!=0 { term_satir(t,"Dizin açılamadı. cd ile değiştirin."); ver; }
     }
     eğer kag_esit(ad,"cd") {
         eğer dizi_boyut(xs)!=2 veya sis_calisma_dizini_degistir(dizi_al(xs,1))!=0 { term_satir(t,"Dizin acilamadi"); ver; }
@@ -820,7 +820,7 @@ işlev term_is_bak(t: &değişken MasaTerminal, is: tam64) -> mantıksal {
         eğer t.konsol.x!=0 { term_bayt(t,10); }
         sis_kapat(t.cikti);
         eğer t.girdi>=0 { sis_kapat(t.girdi); }
-        eğer sis_bekle(t.pid,is)<0 { term_satir(t,"Surec sonucu okunamadi"); }
+        eğer sis_bekle(t.pid,is)<0 { term_satir(t,"Sonuç yok. Süreçleri kontrol edin."); }
         değilse eğer sis_alan(is,0)!=0 { t.coktu=doğru; }
         değilse eğer t.indiriyor ve sis_alan(is,1)==0 { t.indirme_bitti=doğru; }
         t.indiriyor=yanlış;
@@ -3866,7 +3866,7 @@ işlev web_ciz(t: &değişken MasaTerminal) {
                 eğer metin_uzunluk(id)>0 {
                     değişken y: tam32=hedef_y(belge(t.web.kaynak),o.plan,id);
                     eğer y>=0 { t.web.kaydir=y; }
-                    değilse { t.web.ileti="Hedef bulunamadı"; }
+                    değilse { t.web.ileti="Hedef yok. Adresi denetleyin."; }
                 }
             }
             t.web.sol_kay=yatay(o.plan,t.web.plan_gen,t.web.sol_kay);

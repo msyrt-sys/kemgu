@@ -1,0 +1,23 @@
+// [D-1054] Desen yolunda gizlilik ve varlık: özel çeşit T041, olmayan modül T016, olmayan üye T002, başka modülün aynı adlı
+// çeşidi ve modül önekli yanlış çeşit T001, olmayan varyant M002; hepsi iç desende ve takma adla da.
+kullan desen_yol_mod;
+kullan desen_yol_mod olarak m;
+kullan desen_yol_ikiz olarak z;
+işlev a1() { eşleş m::gizle(1) { desen_yol_mod::Gizli::A(n) => { } _ => { } } }
+işlev a2() { eşleş m::gizle(1) { m::Gizli::A(n) => { } _ => { } } }
+işlev a3() { eşleş m::ic::sakla(1) { m::ic::Sakli::C(n) => { } _ => { } } }
+işlev a4() { eşleş değer(m::gizle(1)) { değer(m::Gizli::A(n)) => { } _ => { } } }
+işlev b1(s: m::Sekil) { eşleş s { yok::Sekil::Kare(n) => { } _ => { } } }
+işlev b2(s: m::Sekil) { eşleş s { m::Yok::Kare(n) => { } _ => { } } }
+işlev b3(s: m::Sekil) { eşleş s { m::yok::Sekil::Kare(n) => { } _ => { } } }
+işlev c1(s: m::Sekil) { eşleş s { z::Sekil::Kare(n) => { } _ => { } } }
+işlev c2(s: m::Sekil) { eşleş s { m::ic::Renk::Mavi => { } _ => { } } }
+işlev c3(s: m::Sekil) { eşleş s { m::ic::Sekil::Kare(n) => { } _ => { } } }
+işlev d1(s: m::Sekil) { eşleş s { m::Sekil::Ucgen(n) => { } _ => { } } }
+işlev d2(s: m::Sekil) { eşleş s { m::Sekil::Kare(n) => { } } }
+işlev e1() { eşleş m::ozel(1) { m::Ozel { x } => { } } }
+işlev e2(n: m::Nokta) { eşleş n { yok::Nokta { x } => { } } }
+işlev e3(n: m::Nokta) { eşleş n { m::Yok { x } => { } } }
+işlev e4(n: m::Nokta) { eşleş n { m::Nokta { z } => { } } }
+işlev e5(n: m::Nokta) { eşleş n { m::Cift { a } => { } } }
+işlev main() -> tam32 { ver 0; }
