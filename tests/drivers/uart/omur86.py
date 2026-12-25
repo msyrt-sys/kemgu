@@ -23,6 +23,12 @@ class Kaynak(NamedTuple):
     def net(self):
         return self.canli - self.tur_blok
 
+    def kaydet(self, satir):
+        # DAYANIM ham sayısını sakla. Bu üç alan aynı QMP durağına aittir.
+        assert (self.bos, self.fd) == (satir['bos_cerceve'], satir['acik_fd'])
+        satir.update(kullanici_heap=self.kullanici, cekirdek_qmp=self.canli,
+                     tur_blok=self.tur_blok, cekirdek_net=self.net)
+
 
 def kapasite(m):
     # kem_heap.kem: bölgenin bağlı listesindeki her bloktan önce 16 baytlık
@@ -50,6 +56,10 @@ def olc(s, m, elf=None):
     assert surec == int(masa) and not fd, (surec, fd)
 
     def oku(tablo, etkin):
+        # Kullanıcı olay beklerken çekirdek hâlâ komut bölgesini boşaltabilir.
+        # Aynı QMP durağında kabuğun da boşta olmasını bekle.
+        if masa and 'HLT=1' not in m.q.call('human-monitor-command', {'command-line': 'info registers'}):
+            return None
         _, sayi = fiziksel_cerceve_haritasi(m.oku, m.sayi('uefi_surec_ayirici'))
         assert sayi == bos, (sayi, bos)
         return Kaynak(canli(m, m.adres), kapasite(m),

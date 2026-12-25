@@ -13,7 +13,7 @@ from dalga42_saglam_kahin import bolge_kullanimi
 from masa_dayanim import durgun, canli, masa_adresi
 from masa_olay import yanit
 from masa_temel import temel
-from omur86 import Egri
+from omur86 import Egri, olc
 from masaustu_denetle import incele
 from surec_kahin import fiziksel_cerceve_haritasi
 
@@ -132,9 +132,11 @@ def oturum_olc(s, oku, m, elf, govde, dakika):
         # Bir dakika kaçarsa sureklilik eksikliği yakalar, ara değer uydurulmaz.
         if yol and len(kayit) < dakika and monotonic()-bas >= 60*(len(kayit)+1):
             satir = ornek(s, kimlik, len(kayit)+1)
+            olc(s, m, elf).kaydet(satir)
+            assert o.kullanici == satir['kullanici_heap']
             assert (o.pid, o.bos, o.fd) == (satir['pid'], satir['bos_cerceve'], satir['acik_fd'])
             satir.update(gecen_sn=round(monotonic()-bas, 3), zaman=time(),
-                         masa_tur=tur, kullanici_heap=o.kullanici, kare_tsc=tsc, kare_sira=sira)
+                         masa_tur=tur, kare_tsc=tsc, kare_sira=sira)
             sureklilik(kayit[-1] if kayit else None, satir)
             kayit.append(satir)
             with yol.open('a', encoding='utf-8') as f:

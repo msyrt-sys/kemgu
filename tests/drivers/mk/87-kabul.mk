@@ -34,3 +34,5 @@ kabul_24s: KABUL_DAKIKA = 1440
 calistir_kabul_10dk calistir_kabul_2s kabul_24s: $(X86_KAHIN_ON)
 	@python3 -B tools/kapi/konak.py x86_64 tests/qemu tests/drivers/uart tests/drivers/disk tests/drivers/ag tools/codex tools/g6 -- tools/kosucu/kabul87_kos.py --dakika $(KABUL_DAKIKA)
 endif
+
+include tests/drivers/mk/93-kabul.mk

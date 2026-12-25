@@ -15,19 +15,25 @@ from kabul_turu import komut, ornek, yuk
 from masaustu_oyna import baglan
 
 
-def kos(s, f, dakika, ssh, https, es=nullcontext):
+def kos(s, f, dakika, ssh, https, es=nullcontext, kaynak=None, *, masa=False):
     kimlik = 'k87'+secrets.token_hex(6)
     komut(s, 'yaz /ram/'+kimlik+' '+kimlik)
     bas = monotonic()
     kayit = []
     for tur in range(1, dakika+1):
-        yuk(s, tur, kimlik, ssh, https, es)
+        if masa:
+            from masaustu_oyna import oyna
+            oyna(s)
+        else:
+            yuk(s, tur, kimlik, ssh, https, es)
         son = bas+tur*60
         # Konuk dayanim sayacının bir saniyelik örneğini her dakika aynı evrede al.
         if monotonic() >= son:
             raise TimeoutError(f'{tur}. tur dakika sınırını geçti')
         sleep(max(0, son-1-monotonic()))
         satir = ornek(s, kimlik, tur)
+        if kaynak:
+            kaynak(satir)
         sleep(max(0, son-monotonic()))
         satir.update(gecen_sn=round(monotonic()-bas, 3), zaman=time())
         sureklilik(kayit[-1] if kayit else None, satir)
@@ -59,10 +65,11 @@ def main():
                     sonuc = kos(s, f, a.dakika, a.ssh, a.indir)
             else:
                 from kabul87 import qemu
-                with qemu() as (s, es):
+                with qemu() as (s, es, kaynak):
                     sonuc = kos(s, f, a.dakika,
                                 'baslat /diskler/usb0p2/bin/ssh.elf -i /diskler/usb0p2/veri/client deney@10.0.2.100:2222 cikti',
-                                'baslat /diskler/usb0p2/bin/indir.elf https://dalga39.test/olcum /ram/indir87.bin', es)
+                                'baslat /diskler/usb0p2/bin/indir.elf https://dalga39.test/olcum /ram/indir87.bin',
+                                es, kaynak)
     except Exception:
         print('KIRMIZI koşu tamamlanmadı', kayit, file=sys.stderr)
         raise
