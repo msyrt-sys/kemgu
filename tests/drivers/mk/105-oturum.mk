@@ -4,17 +4,19 @@ DALGA105_DAHIL := 1
 .PHONY: calistir_betik105 lint105
 test_tumu: calistir_betik105
 kapi_sinifi_x86-qemu: calistir_betik105
-D105_PY := $(D102_KONAK) konak $(D102_YOLLAR) --
+D105_PY := $(D102_KONAK) yalniz:x86_64 $(D102_YOLLAR) --
 calistir_betik105: export KEMGU_ELF_ONBELLEK := 1
 calistir_betik105: calistir_kem_os_arm $(X86_KAHIN_ON) $(BUILD)/codegen$(EXE)
-	@$(D105_PY) tests/qemu/betik105.py build/codegen$(EXE)
+	@$(D102_ARM) tests/qemu/betik105.py build/codegen$(EXE) aarch64
+	@$(D105_PY) tests/qemu/betik105.py build/codegen$(EXE) x86_64
 
 .PHONY: calistir_ag105
 test_tumu: calistir_ag105
 kapi_sinifi_x86-qemu: calistir_ag105
 calistir_ag105: export KEMGU_ELF_ONBELLEK := 1
 calistir_ag105: calistir_kem_os_arm $(X86_KAHIN_ON) $(BUILD)/codegen$(EXE) tests/qemu/ag105.kem
-	@$(D105_PY) tests/qemu/ag105.py build/codegen$(EXE)
+	@$(D102_ARM) tests/qemu/ag105.py build/codegen$(EXE) aarch64
+	@$(D105_PY) tests/qemu/ag105.py build/codegen$(EXE) x86_64
 
 calistir_arm_masa102 masa102_8s: export KEMGU_ELF_ONBELLEK := 1
 masa102_8s calistir_arm_masa_eslik arm93_kisa: $(BUILD)/codegen$(EXE)
@@ -46,7 +48,7 @@ D105_GIRDI ?= qmp
 D105_SURE ?= 7200
 calistir_omur105_8s: D105_SURE := 28800
 calistir_omur105 calistir_omur105_8s: $(X86_KAHIN_ON)
-	@$(D105_PY) tests/qemu/omur105.py build/codegen$(EXE) aarch64 --sure $(D105_SURE)
+	@$(D102_ARM) tests/qemu/omur105.py build/codegen$(EXE) aarch64 --sure $(D105_SURE)
 	@$(D105_PY) tests/qemu/omur105.py build/codegen$(EXE) x86_64 --sure $(D105_SURE) --girdi $(D105_GIRDI)
 
 .PHONY: calistir_surum105 calistir_sftp105
