@@ -12803,7 +12803,8 @@ işlev kb_tek_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,satir:
         eğer (değil bm_esit(kd_bas(arg,n),"--yazilabilir") ve değil bm_esit(kd_bas(arg,n),"yaz")) veya n+1 >= metin_uzunluk(arg) { ver hata("bagla --yazilabilir <ad>"); }
         ver kd_yazilabilir(d,kd_kalan(arg,n));
     }
-    cmd=kb_dosya_adi(cmd);
+    // Yardım tablosu desteklenen komut adlarını bu dağıtıcıdan okur.
+    eğer bm_esit(cmd,"kopyala") veya bm_esit(cmd,"tasi") { cmd=kb_dosya_adi(cmd); }
     eğer bm_esit(cmd,"cp") {
         değişken bos: tam32 = kd_bosluk(arg);
         eğer bm_esit(kd_bas(arg,bos),"-r") { ver kd_cp_r(d,kd_kalan(arg,bos)); }
