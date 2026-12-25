@@ -1,0 +1,114 @@
+# Okunacak programlar
+
+Bir örneğin girişini [programlar](../../test/ornekler/programlar)
+altındaki `ana.kem` dosyasında bulabilirsin. Önce `isle` işlevine bak.
+Aşağıdaki Bash komutlarını depo kökünde çalıştır. `kur` örneği derler,
+`dene` ise hem derler hem de tek bir metin verir.
+
+```sh
+make -j2 build/kemgu build/kdl_runtime.o
+kur() {
+    build/kemgu --llvm --tahliye "test/ornekler/programlar/$1/ana.kem" > "build/$1.ll" &&
+    clang -O1 "build/$1.ll" build/kdl_runtime.o -pthread -lm -o "build/$1"
+}
+dene() {
+    kur "$1" && "build/$1" "$2"
+}
+```
+
+Her aracın `--dosya YOL` seçeneği de var. `--dosya -` standart girdiyi
+sonuna kadar okur. `--akis` ile aynı sürece birden çok istek yollayabilirsin.
+Her istekte ondalık bayt sayısı, LF ve o kadar UTF-8 baytı gönder.
+Cevapta önce durum kodu, bir boşluk ve aynı biçimde çerçevelenmiş metin
+gelir. Örneğin bu tek satırın neden 4 verdiğini 09. ders anlatıyor.
+
+<!-- kos cikis=0 -->
+```kemgu
+kullan test::ornekler::programlar::ortak::{say};
+işlev main() -> tam32 {
+    yazdir_metin(say(metin_uzunluk("çay")));
+    ver 0;
+}
+```
+```cikti
+4
+```
+
+## Metin ve dil
+
+**JSON** · 09 ve 10. derslerdeki bayt konumlarıyla hata taşımayı birlikte izle.
+`dene json $'al /kent/0\n{"kent":["Van"]}'` ilk öğeyi döndürür. İlk satıra
+`girinti` veya `yaz` koyarak belgeyi biçimlendir. Sayı yazımı korunur.
+Dizgi kaçışlarını standart kitaplık okur. İç içe geçme sınırı 64’tür.
+
+**Markdown** · 02. dersteki dallanmaları önce bloklarda sonra satır içinde izle.
+`dene markdown $'# Not\n- **önemli**\n- <etiket>'` başlık ve liste üretir.
+Bu alt küme paragraf, alıntı, kod çiti ve basit bağlantıları da tanır.
+İç içe vurguyu ve iç içe listeleri desteklemez.
+
+**Desen** · 03. dersteki çeşitler ve eşleşme bir karakteri, iki satırlı
+tablo ise metnin tamamını sınar. `dene desen $'a[b-d]+.?\nabcc'` 1 verir.
+İlk satır ASCII desenidir. Nokta, tek aralık, ters aralık, kaçış,
+`?`, `+` ve `*` kullanabilirsin. Gruplama yoktur.
+
+**Hesap tablosu** · 04. dersteki değiştirilebilir başvuru üzerinden
+ziyaret durumunu izle. `dene tablo $'A1=2+B2*3\nB2=(9-5)/2'` önce B2’yi
+hesaplar. Başvuruyu A1’e çevirerek döngü tanısını gör. Hücre adları
+bir büyük Latin harfi ve pozitif sayıdır. Dört işlem tamsayılarla yapılır.
+
+**Betik** · 02 ve 10. dersler için `dene betik '0 !s 4 [ kopya $s + !s 1 - ] at $s'`
+komutunu dene. `!s` tepeyi saklar, `$s` değeri geri yükler. Köşeli
+parantezler tepe sıfır olana kadar yineler. Sonuç 10’dur. Sözcükler
+boşlukla ayrılır. 100.000 adım dolunca işlem durur.
+
+## Veri ve kurallar
+
+**Sıkıştırma** · 09. dersteki baytları önce 255 baytlık LZ penceresinde,
+sonra Huffman ağacında izle. `kur sikistir` sonrasında
+`kod=$(build/sikistir +abcabcabcabc)` ve `build/sikistir "-$kod"` ile
+metni geri al. Onaltılık gösterim taşıma içindir. Girdi sınırı 65.536 bayt.
+
+**Depo** · 05 ve 10. derslerdeki kaynak kapatma ve hatadan dönme yollarını
+incele. `kur depo` sonrasında `(cd build && ./depo 'K ad Ece' && ./depo 'A ad')`
+iki süreçte aynı günlüğü kullanır. `S ad` siler, `D` daraltır. Boşluksuz
+anahtar ve değer kullan. Tek yazıcı ve 1 MiB günlük sınırı vardır.
+Son LF’si eksik kaydı yok saymak güç kesintisinde kalıcılık garantisi vermez.
+
+**Satranç** · 03 ve 06. derslerden sonra
+`dene satranc $'3\nrnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -'`
+ile 8.902 yaprağı say. İkinci satır FEN konumudur. İlk satıra `a2`
+yazarsan iki yarım hamlelik malzeme araması çalışır. Rok, geçerken alma
+ve terfi hesaba katılır. Tekrar geçmişi ve elli hamle beraberliği izlenmez.
+
+**Satır farkı** · 04. dersteki dizileri kullanarak en uzun ortak alt diziyi
+bul. `dene fark $'a\nb\036c\nb\036a\nd'` taban, sol ve sağ belgesini
+birleştirir. İki belge verirsen değişiklikleri görürsün. Ayırıcı 30.
+bayttır. Kesişen farklı değişiklikler ilk çakışma satırını bildirir.
+
+## Eşzamanlılık ve iletişim
+
+**Işın izleyici** · 07. dersteki kanalla tek indisli pikselleri taşı.
+`kur isin && build/isin '256 -50' > build/kure.ppm` iki küreyi P3 olarak
+yazar. İlk sayı kare görüntünün kenarı, ikincisi ilk kürenin yatay kaymasıdır.
+İki görev aynı diziyi değiştirmeden çıktı sırasını korur.
+
+**HTTP** · 05 ve 08. dersler için yerel bir test dizini kur.
+`kur http && mkdir -p build/www && echo merhaba > build/www/a.txt`
+sonrasında `(cd build && python3 -B ../tests/programlar/dinle.py ./http)`
+çalıştır. Başka bir terminalde `build/http 'al PORT a.txt'` yazarken PORT
+yerine basılan sayıyı koy. Python yalnız 127.0.0.1’de bağlantıyı kabul eder.
+KEMGU GET ve HEAD isteklerini yanıtlar. Sadece kendi düz metin dosyalarını
+içeren, sembolik bağ olmayan bir www dizini kullan.
+
+**Zamanlayıcı** · 11. dersteki özellik sınırını öbek sıralamasında bul.
+`dene zaman '7 100'` tohum 7 ile 100 iş üretir. Çıktı sırayla bitiş
+zamanı, meşgul süre, toplam bekleme, en uzun bekleme, en kalabalık
+kuyruğun boyu ve yürütme sırasının sayısal özetidir.
+
+## Denetleme
+
+`make -f Makefile -f tests/drivers/mk/94-programlar.mk calistir_programlar`
+kısa kâhini çalıştırır. Aynı komutta son hedefi `programlar94-genis`
+yaparak her aracı dört kipte dene.
+
+[İlk bölüme dön](01-baslangic.md)

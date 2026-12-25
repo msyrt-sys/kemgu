@@ -62,3 +62,33 @@ rc 1. Seçili koşumda kayıt geçti, yüzey haritası bayat (rc 2).
 04.29 · `python3 -B tests/programlar/basarim.py` 5/5 tam çıktı eşit.
 Yedişer zaman/RSS çifti ve dört perf profili bulgulara işlendi.
 Seçili koşumda belge ve kayıt geçti, yüzey haritası bayat (rc 2).
+
+## E · Kitap ve kapı
+
+04.31 · `make -j2 -f Makefile -f tests/drivers/mk/94-programlar.mk calistir_programlar`
+12/12, 2,72 sn. Kitap 16 örneği 1/1 ve aynı kapı 2,66 sn.
+Kök Makefile değişmedi. Kısa koşum kitap kapısında, ayrı hedef ayrıca
+geniş derlemede, on dakikalık koşum yalnız dayanıklılık tarafında.
+Her bozma tek eşleşme ile uygulandı. Derleme başarılı olduktan sonra
+aşağıdaki çıktı farklarıyla kırmızı görüldü. Her deney sonunda kaynak
+birebir geri alındı, ikililer geçici dizinle silindi.
+
+| Bozulan | Gözlenen fark |
+|---|---|
+| JSON virgülünü noktaya çevir | İlk dizide virgül yerine nokta, make rc 2 |
+| Markdown liste öğesi | li yerine ul |
+| Desen olumlu sonucu | a.* ve abbccbx için 1 yerine 0 |
+| Tablo çarpımı | A1=184, B1=741 ile C1 değeri 549634’ten saptı |
+| LZ açma | ğğcğcca🐈ğaba yerine boş |
+| Betik toplama | 9136 yerine -9064 |
+| Depo okuma | 942386 yerine boş |
+| Perft yaprağı | 40 yerine 80 |
+| Işın başlığı | P3 yerine P6 |
+| Fark ekleme işareti | +sol yerine -sol |
+| HTTP gövdesi | çay satırları yerine bozuk |
+| Zamanlayıcı iz çarpanı | 53758982 yerine 187198670 |
+| Betik kâhininde toplamı çıkar | beklenen 9004, gelen 9136, make rc 2 |
+
+İki uçtan uca bozma aynı make hedefini, diğer on bir bozma doğrudan
+`python3 -B tests/programlar/kapi.py AD` yolunu kullandı (rc 1).
+Seçili altı kapıda köprü kart + 321/321, kayıt 834 kapı. Üretilenler yalnız yüzey haritasında kırmızı (rc 2).

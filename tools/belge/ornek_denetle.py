@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 KOD = r"[A-Z]+[0-9]{3}[a-z]?"
@@ -137,6 +138,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("dosyalar", type=Path, nargs="+")
     try:
-        denetle(p.parse_args().dosyalar)
+        dosyalar = p.parse_args().dosyalar
+        denetle(dosyalar)
+        if Path("belgeler/kitap/16-programlar.md") in dosyalar:
+            # Bölümdeki komutları gerçek giriş dosyalarıyla da sına.
+            subprocess.run([sys.executable, "-B", "-X", "utf8", "tests/programlar/kapi.py"],
+                           check=True, timeout=180)
     except (OSError, ValueError) as hata:
         raise SystemExit(str(hata))
