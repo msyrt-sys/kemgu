@@ -13,3 +13,5 @@ calistir_bm_arm_gorev_bellek: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUIL
 calistir_bm_x86_gorev_bellek: $(X86_KAHIN_ON)
 	@python3 -B tools/kapi/konak.py yalniz:x86_64 tests/qemu tools -- tests/qemu/gorev_bellek_kahin.py x86
 endif
+
+include tests/drivers/mk/101-eszaman.mk

@@ -1,4 +1,5 @@
 """Her iki klavyede kalıcı geçmiş, komut/yol tamamlama ve CPU döngüsünü kesme."""
+from tus import gonder as tus_gonder
 from surec_elf import CODEGEN
 from pathlib import Path
 import subprocess
@@ -102,8 +103,7 @@ def kos(w,klavye):
                 c.run('yardim pwd','pwd çalışma dizinini gösterir.\n'.encode())
                 c.input('calistir /ev/bin/sonsuz.elf')
                 wait_for(p,lambda:int.from_bytes(c.mem(c.symbols['kxs_on_pid'],8),'little')>0)
-                c.q.call('send-key',{'keys':[{'type':'qcode','data':k} for k in ('ctrl','c')],
-                                     'hold-time':12})
+                tus_gonder(c.q.call, ['ctrl', 'c'], 12)
                 wait_for(p,lambda:b'^C\n' in c.output() and c.output().endswith(b'KABUK_HAZIR\n'),seconds=6)
                 if klavye=='usb':
                     kayit=int.from_bytes(c.mem(c.symbols['bh_kayitlar'],8),'little')

@@ -1,4 +1,5 @@
 """Yalnız sanal PCI UART girişinden UEFI menüsünü yönet."""
+from tus import gonder as tus_gonder
 from pathlib import Path
 import select
 import sys
@@ -38,7 +39,7 @@ def dene(kok, ad, kip, tus, arayuz=2, kara=False):
                 wait_for(p, lambda: b'5 SERI KONSOL COM1' in pci())
             sol.sendall(tus)
             if ad == 'yerel':
-                q.call('send-key', {'keys': [{'type': 'qcode', 'data': '2'}]})
+                tus_gonder(q.call, ['2'])
             son = pci if ad == 'tek' else lambda: seri_oku(ser)
             wait_for(p, lambda: b'KABUK_HAZIR\n' in son(), seconds=45)
             assert b'KEMGU EFI KIP ' + kip + b'\r\n' in cikti(), ad

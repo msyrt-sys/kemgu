@@ -1,0 +1,3 @@
+tests/qemu/dalga101*	calistir_bm_arm_es101 calistir_bm_x86_es101
+tests/drivers/mk/101-eszaman.mk	calistir_bm_arm_es101 calistir_bm_x86_es101 calistir_kapi_kayit calistir_kapi_butcesi
+docs/drivers/codex101_*.md	calistir_belge_kapisi

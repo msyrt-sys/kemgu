@@ -172,7 +172,7 @@ isb"#
     değişken sp: tam64 = kernel_tepe - 272;
     sp = (sp / 16) * 16;
     değişken k: tam64 = 0;
-    iken k < 34 { kg_yaz64(sp + k * 8, 0); k = k + 1; }
+    iken k < 100 { kg_yaz64(sp - 528 + k * 8, 0); k = k + 1; }
     kg_yaz64(sp + 248, giris);                    // ELR_EL1 @248 = EL0 giriş
     kg_yaz64(sp + 256, 0);                        // SPSR @256 = 0x0 (EL0t, IRQ açık)
     kg_yaz64(sp + 264, user_tepe);                // SP_EL0 @264 = user yığını

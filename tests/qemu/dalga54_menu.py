@@ -1,4 +1,5 @@
 """Seri menü tercihi, kapalı konsolda bile RAM'den gözlenen kabuk ve kalıcılık."""
+from tus import gonder as tus_gonder
 import os
 from pathlib import Path
 import sys
@@ -37,10 +38,10 @@ def dene(w, derleyici):
         with boot(w, usb[0], nvme, sata, ag_aygitlari=ek) as (q, p, ser):
             wait_for(p, lambda: b'5 Seri konsol' in seri_oku(ser), seconds=45)
             menu(q, w, tur, derleyici)
-            q.call('send-key', {'keys': [{'type': 'qcode', 'data': '5'}]})
+            tus_gonder(q.call, ['5'])
             wait_for(p, lambda: b'5 SERI KONSOL ' in seri_oku(ser))
             menu(q, w, no, derleyici)
-            q.call('send-key', {'keys': [{'type': 'qcode', 'data': 'ret'}]})
+            tus_gonder(q.call, ['ret'])
             hazir = b'KABUK_HAZIR\n'
 
             def basladi():
