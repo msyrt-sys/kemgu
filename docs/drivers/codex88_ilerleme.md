@@ -211,3 +211,13 @@ imajının Make önkoşulu yeniden çalıştırılmadı.
 Kapanışta origin/main, origin/codex/dalga86 ve origin/codex/dalga87
 tekrar birleştirildi. Üçü de günceldi. Tam takım ve iki toplu sürücü
 takımı paralel koşum eki gereği entegrasyona kaldı.
+
+### Teslim kapıları
+
+`make -j1 uretilenler_yenile` 60 dosyayı güncel buldu ve 0 dosya
+yeniledi. Ayrı bir üretilen dosya değişikliği yok.
+`make -j1 -f Makefile -f tests/drivers/Makefile.drivers calistir_kapi_kayit calistir_uretilenler calistir_chatgpt_kopru lint`
+81 sn içinde rc=0 verdi. Atlama yok. Kayıt 827, dil kartı ve 320 test
+geçti. `git diff --check origin/main` temiz. 89 yolun ikisi Dalga 87
+B.8'in iki kart belgesi. İkisi de b8e975b3 ile aynı. DOKUNMA listesinde
+fark yok. Taslakta %5 açılış hedefi ve ölçülemeyen tarihsel nedenler açık.
