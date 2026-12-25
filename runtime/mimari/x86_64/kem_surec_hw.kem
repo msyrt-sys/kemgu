@@ -77,8 +77,22 @@ küresel değişken kxs_terminal_boyutlari: tam64 = 0;
     ver kg_pid_yuva(kxs_baglam(0),KXS_KAYIT_BOYU,KXS_DURUM_OFS,KXS_PID_OFS,pid);
 }
 küresel değişken kxs_havuz_dolu: tam64 = 0;
+// D-1097: sayfaları geri verilen sürecin kaydı, çıkış kodu alınana kadar yuvada yaşar; yalnız havuza bakmak bitmiş kardeşin
+// üstüne yazıyor, ebeveynin beklemesi -10 alıyordu. Önce kayıtsız yuva; yoksa ebeveyni kalmamış bitmiş kayıt yeniden kullanılır.
 çıplak işlev kxs_yuva_ayir() -> tam64 {
-    değişken i: tam64=kg_surec_yuvasi(kxs_pid_son,kxs_havuz_dolu);
+    değişken kayitli: tam64=kxs_havuz_dolu;
+    değişken beklenen: tam64=kxs_havuz_dolu;
+    değişken y: tam64=0;
+    iken y<KXS_YUVA_ADEDI {
+        değişken r: tam64=kxs_baglam(y);
+        eğer kxm_o64(r+KXS_DURUM_OFS)!=KXS_BOS {
+            kayitli=kayitli|(1<<y);
+            eğer kxm_o64(r+KXS_EBEVEYN_OFS)!=0 { beklenen=beklenen|(1<<y); }
+        }
+        y=y+1;
+    }
+    değişken i: tam64=kg_surec_yuvasi(kxs_pid_son,kayitli);
+    eğer i<0 { i=kg_surec_yuvasi(kxs_pid_son,beklenen); }
     eğer i<0 { ver -1; }
     kxs_havuz_dolu=kxs_havuz_dolu | (1 << i);
     eğer kxs_terminal_boyutlari!=0 { kxm_y64(kxs_terminal_boyutlari+i*8,0); }

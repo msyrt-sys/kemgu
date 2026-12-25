@@ -66,6 +66,17 @@ def olc(c, cpular, n, parcalar):
     )
 
 
+def bekleyen(c, cpular):
+    """D-1097: beklenmemiş çocuğun kodu, sonradan başlayan sekiz sürecin altında kalmaz."""
+    once = c.output()
+    c.input("calistir /diskler/usb0p2/bin/paralel.elf 9")
+    veri = bekle("bekleyen çocuk", lambda: c.output()[len(once) :],
+                 lambda s: s.endswith(b"KABUK_HAZIR\n") and b"paralel.elf pid=" in s, sure=60, surec=c.p)
+    assert re.search(rb"^BEKLEYEN 0 20$", veri, re.M) and re.search(rb"cikis=0\]\n", veri), veri
+    c.expected += veri
+    print(f"BEKLEYEN vCPU={cpular} çıkış kodu korundu", flush=True)
+
+
 def tur(w, cpular, adetler, parcalar):
     usb, nvme, sata = imajlar(
         w, {"paralel.elf": (w / "kullanici/paralel.elf").read_bytes()}
@@ -73,6 +84,7 @@ def tur(w, cpular, adetler, parcalar):
     with boot(w, usb[0], nvme, sata, smp=cpular) as (q, p, ser):
         cpu_listesi(q, cpular)
         c = SurecConsole(w, q, p, ser)
+        bekleyen(c, cpular)
         for n in adetler:
             olc(c, cpular, n, parcalar)
         c.shutdown()

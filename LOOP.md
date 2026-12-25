@@ -6275,6 +6275,11 @@
   belleğini 117'den 168 MB'a çıkardı (`calistir_derleme_olcum` yakaladı): `fn_coz`/`sabit_coz`daki `iken doğru` her çağrıda tahliye bölgesi açıyordu.
   AÇIK (gevşek, sonuç doğru): iç modülün seçtiği YAPI adı dışarıda da kabul edilir. G139: sık çağrılan küçük işlevde `iken doğru` çağrı başına
   bölge açar ve çağırana bağlar; derleyici bunu ömür boyu döngüden ayırmıyor.
+- 2026-12-25 D-1097 (H5, SESSİZ, çekirdek): x86'da BEKLENMEMİŞ ÇOCUĞUN ÇIKIŞ KODU KAYBOLUYORDU. Süreç bitince yuvası havuza dönüyor, çıkış kodu ise ebeveyn
+  `sis_bekle` diyene kadar aynı yuvada duruyor. Araya giren `ks_baslat` o yuvayı seçip kaydın üstüne yazıyor, ebeveyn -10 alıyordu. `kxs_yuva_ayir` artık önce
+  kayıtsız yuvayı seçer; ebeveyni yaşayan bitmiş kayıt hep doludur. Kapı `calistir_bm_x86_smp_paralel` Spark'ta (TCG) 8 koşuda 3 kez düşüyordu; G6'da KVM ile
+  koştuğu için takımlarda görünmemişti. Yarışa bağlı olmayan sınama `paralel.elf 9`: eski çekirdekte tek çekirdekte de kırmızı. ARM64 yuvayı kayda göre seçer, etkilenmez.
+  Kalan dar durum: tablo tümüyle doluyken kabuğun kendi bitmiş ön plan süreci yeniden kullanılabilir (eski davranış).
 - 2026-12-25 D-1096 (G127, H2): hedef tipte sonsuza taşan kesirli literal T043. `1e999` ve `kesirli32 = 1e39` denetimden geçip geçersiz IR üretiyor, hatayı clang
   veriyordu. Sınır kesirli32'de 2^128 - 2^103 (yarım ulp), kesirli64'te metnin geçerliliği (D-1082). Örnekler `tc144_01_kesirli_tasan_red` (11 konum: sabit, dönüş,
   bildirim, eksi, dizi, yapı alanı, argüman, işlem, atama) ve `tc144_02_kesirli_sinir`. Var olan programların kararı değişmedi.
