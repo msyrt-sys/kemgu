@@ -80,3 +80,19 @@ VARSAYIM · Yakın doğrusal sınırı 1,25. Kısa kapı 4 noktada üçer tekrar
 | C98-009 | Orta | Parametrede n kat `işlev(T)->tam32` | Son dört noktada belleğin üssü 2,65 | `tam_tip` ile alt tiplerin metne çevrilmesi |
 | C98-010 | Orta | Parametrede n kat `Dizi<T>` | Aynı ölçümde 1,87 | `tam_tip` ve iç tip metinlerinin kopyaları |
 | C98-011 | Orta | 1 çevresinde n çift köşeli ayraç | Aynı ölçümde 2,18 | `ifade_tip_ic`, `dizi_eleman_kontrol`, metin birleştirme |
+
+## C · Dil sunucusu
+
+Her turda yardımcı modülü ve onu kullanan dosyayı açtım. Tek tuş, iki hatalı çağrı yapıştırma, geri alma, kaydetme, tanım, tamamlama, yeniden adlandırma ve düzenlemeleri uygulama, modülü değiştirip kaydetme, noktalı virgül silip geri alma ve iki kapatma toplam 20 adım. Açma ve değişiklikte yeni yayını, diğer adımlarda son tanı durumunu aynı dizindeki ikizin taze `--check` çıktısıyla karşılaştırdım. Kod, ileti, sıra, önem ve aralığın iki ucu karşılaştırılıyor. Bayt sütunu satır önekinin UTF-16 LE uzunluğunun yarısıyla çevriliyor. Kaydetme bildirimi yanıtsız olduğu için ardından bir sembol sorgusu gidiyor. Süre CLI kontrolü hariç. İlk 20 adım bellek ısınması.
+
+| Adım | Metin | p50 µs | p95 µs | En çok µs | İlk / son KiB | Tanı farkı |
+|---:|---|---:|---:|---:|---|---:|
+| 2.000 | İğde😀 | 146 | 354 | 4.221 | 4.288 / 5.552 | 0 |
+| 2.000 | İğde🚀🌍 | 129 | 340 | 32.180 | 4.284 / 5.548 | 0 |
+| 14.400 | İğde🌍 | 139 | 355 | 158.671 | 4.284 / 5.548 | 0 |
+
+Dört saat modeli saniyede bir adım ve beklemeler kaldırılmış halde. Gerçek zamanlı dört saat ölçülmedi. Oturumlardaki RSS açıklığı 1.264 KiB, eski LSP kapısındaki 2 MiB sınırının altında. İptal bildirimi, ardından normal kapanış, yarım başlık, sıfır ve eksik uzunluk, kısa gövde ve bozuk JSON örneklerinde beklenmeyen çıkış olmadı. Önceki kâhin bazı yanıtsızlıkları donduruyor. Aşağıdaki üç kayıt aynı davranışı istemci açısından değerlendiriyor.
+
+- **C98-012 · Orta** — Başlatmadan önce boş `workspace/symbol` sorgusu. Başlatılmadı hatası (−32002) yerine sonuç [] geliyor. `ls_isle` oturum evresini tutmuyor.
+- **C98-013 · Orta** — Başlatmadan sonra kimlikli `kemgu/bilinmeyen` isteği. Yöntem bulunamadı (−32601) beklenirken yanıt yok. `ls_isle` bilinmeyen yöntemde doğrudan dönüyor.
+- **C98-014 · Orta** — `shutdown`, kimlikli sembol sorgusu, `exit`. Aradaki istek için geçersiz istek (−32600) beklenirken yalnız kapanış yanıtı geliyor. `lsp_calistir` ilk yanıttan sonra bitiyor.

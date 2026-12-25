@@ -16,6 +16,7 @@ calistir_girdi98:
 girdi98_genis:
 	@python3 -B -X utf8 tests/girdi98/yarim.py
 	@python3 -B -X utf8 tests/girdi98/boyut.py
+	@python3 -B -X utf8 tests/girdi98/oturum.py
 else
 calistir_girdi98 girdi98_genis:
 	@echo "ATLANDI (Linux RSS ve GNU time gerekli): $@"

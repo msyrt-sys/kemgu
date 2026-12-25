@@ -17,3 +17,8 @@
 
 - 08.46 · Sekiz derinlik ve yedi boyut serisinde altışar nokta. İlk 8–128 taramasından sonra başlangıç maliyetini ayırmak için derinlik aralığını 32–192 yaptım. 10.000 modülün tamamı listelendi. En uzun tek çağrı 100.000 yerel için 142,47 s. 16 bayt örneği ve iki satır sonu denetimi. CRLF konumu 2 → 3 sabotajı make 2, geri dönüş 0.
 - A ve B seçimleri 74,7 ve 84,0 s. İkisinde de 321 köprü testi geçti, tek hata yenilenmeyi bekleyen yüzey haritası. Make seçimin kalan bağımlılıklarını bu hatadan sonra durdurdu.
+
+## C · Düzenleyici
+
+- 08.47 · 18.400 adımda her adım için taze CLI ve UTF-16 karşılaştırması. İlk denemede sayı değiştiren betik `tam32` içindeki 2'yi de değiştiriyordu. Değişikliği dönüş ifadesine sınırlayıp tüm oturumları baştan çalıştırdım. Dokuz protokol dizisi ve kısa 80 adım geçti. Tamamlama türü 3 → 4 sabotajı make 2, geri dönüş 0.
+- Seçim 73,1 s. Köprü 321/321. Kayıt geçti, harita önceki bölümlerle aynı nedenle kırmızı.

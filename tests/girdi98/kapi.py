@@ -79,4 +79,8 @@ if __name__ == "__main__":
     k = Kayit()
     yarim(k)
     boyut(k)
+    import ileti
+    import oturum
+    ileti.dene(k)
+    oturum.oturum(80)
     k.bitir()
