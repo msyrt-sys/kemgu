@@ -34,3 +34,18 @@ Tekil `make -j2 calistir_chatgpt_kopru_bolum_99` 0,99 sn, atlama yok.
   `bicimle --metin "%5s:%-5s:\n" İş ağaç` için Python'un hesapladığı
   `'   İş:ağaç :\n'` seri çıktı, PID ve başarı koduyla eşleşti. 10 sn.
   İki koşum sıralı, ağ kapalı. Bu ek ölçüm kalıcı QEMU kâhinini değiştirmedi.
+
+## Ek havuz · Kullanıcı programları
+
+09.39–09.44. B99-02 için `ge_panel` ve `ge_ad` kaynaklarını konak
+şablonuna aldım. İlk ölçümde küresel sayaç E010 ile reddedildi. Sayaç
+yerine hücre çıktısı karşılaştırıldı. Eski sürümde altı metnin üçü yanlış,
+düzeltilmiş sürümde altısı da doğru. Aynı betikteki iki sabotaj da yakalandı.
+
+- `make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_dalga26_uygulama DALGA26_UYGULAMA=dosyalar`
+  ile iki panelin kopyala, taşı, sil ve vazgeç adımları geçti. FAT32 denetimi 0.
+- Aynı düzenekte ek QEMU ölçümü, 79 hücreye sığan 45 harflik başlık (86 bayt)
+  ve 48 harflik etiket (89 bayt) için bütün kareyi karşılaştırdı.
+  Başlık `/ev/` ve 41 adet ş, etiket 41 adet ç ve `.txt  3` idi.
+  `PANEL99 QEMU OK`. Başlığı iki kere çözmemek için ikinci karşılaştırmayı
+  kısaltma dalına aldıktan sonra iki QEMU ölçümünü de yineledim (15 ve 20 sn).

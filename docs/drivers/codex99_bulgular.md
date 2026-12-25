@@ -17,6 +17,20 @@ Bunlarda Türkçe hizalama sorunu gösterilemedi.
 [ölçümler](codex99_ilerleme.md) sağ ve sol hizayı, alanı dolduran veya aşan
 değeri, üç ve dört baytlı kod noktalarını, boş metni ve genişlik reddini kapsar.
 
+## B99-02 · İki panelli dosya yöneticisi · orta · onarıldı
+
+H6 dosya yöneticisi, 11 sütuna tam sığan `/ev/İşlerim` başlığı ve
+`ağaç.txt  3` etiketi için uzunluk uyarısı gösteriyordu. İkisi de 13 bayt.
+Ekran çağrısı `ksv_ekran_isle` UTF-8'i çözüp sütunları kod noktalarıyla
+karşılaştırıyor. Artık `ge_panel` başlık, kısaltılmış başlık ve etiket
+için aynı ölçüyü kullanıyor. Bayt sayısı zaten sığıyorsa çözümleme gerekmiyor.
+
+`git grep -nE 'metin_uzunluk\(.*\) *(>|>=|<=|<) *(gen|sutun|alan|en)([^a-z]|$)' 5638dc5e -- test/kullanici drivers`
+üç yeri de buldu. [Konak sınaması](../../tests/drivers/dalga99/panel.kem.in)
+gerçek panel işlevine girdi veriyor. Sistem çağrısına gönderilen altı metnin
+ilk üçü düzeldi, diğerleri korundu. ASCII, uzun yol ve sınırı bir hücre aşan
+etiket de sınandı. QEMU'da aynı hesap gerçek ekran pikselleriyle karşılaştırıldı.
+
 ## Envanterin kapsamı
 
 Taban `5638dc5e`. Tablolar o sürümdeki 391 ana dosyayı ve ek havuzdaki 538 dosyayı gösterir.
@@ -408,9 +422,9 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `drivers/sim/kabuk.kem` | 48 | 3 | — | 3 / 2 / 2 | tarama |
 | `drivers/uygulama/ayarlar.kem` | 351 | 23 | — | 13 / 9 / 0 | tarama |
 | `drivers/uygulama/bicim.kem` | 139 | 9 | — | 8 / 5 / 0 | B99-01 |
-| `drivers/uygulama/bul.kem` | 104 | 9 | — | 3 / 0 / 3 | tarama |
+| `drivers/uygulama/bul.kem` | 104 | 9 | — | 3 / 0 / 3 | harf katlama |
 | `drivers/uygulama/degistir.kem` | 161 | 9 | [90 · 2026-12-25](codex90_bulgular.md#L6) | 10 / 9 / 0 | tarama |
-| `drivers/uygulama/durum.kem` | 74 | 5 | — | 7 / 1 / 0 | tarama |
+| `drivers/uygulama/durum.kem` | 74 | 5 | — | 7 / 1 / 0 | desen adımı |
 | `drivers/uygulama/gezgin.kem` | 14 | 2 | — | 2 / 0 / 0 | ad ve kip |
 | `drivers/uygulama/hesap_tablo.kem` | 148 | 13 | — | 1— | tarama |
 | `drivers/uygulama/hesapla.kem` | 5 | 3 | — | — | tarama |
@@ -421,7 +435,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `drivers/uygulama/kullanici.kem` | 181 | 13 | — | 12 / 2 / 2 | tarama |
 | `drivers/uygulama/masa_menu.kem` | 110 | 5 | — | 3 / 1 / 0 | tarama |
 | `drivers/uygulama/metin_arac.kem` | 196 | 15 | — | 6 / 0 / 2 | tarama |
-| `drivers/uygulama/notlar.kem` | 122 | 12 | — | 7 / 3 / 3 | tarama |
+| `drivers/uygulama/notlar.kem` | 122 | 12 | — | 7 / 3 / 3 | satır ve arama |
 | `drivers/uygulama/ozet.kem` | 227 | 14 | — | 0 / 2 / 0 | tarama |
 | `drivers/uygulama/yilan.kem` | 69 | 6 | — | — | tarama |
 | `test/ornekler/kem_os.kem` | 1002 | 30 | — | 1 / 0 / 0 | tarama |
@@ -448,7 +462,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `test/ornekler/kem_os_x86_tahliye.kem` | 126 | 11 | — | 1 / 0 / 0 | tarama |
 | `test/ornekler/kem_os_x86_uefi.kem` | 71 | 4 | — | — | tarama |
 | `test/ornekler/kem_os_x86_usb.kem` | 109 | 10 | — | 3 / 0 / 0 | tarama |
-| `test/ornekler/kem_os_x86_vfs_ortak.kem` | 2654 | 133 | — | 14 / 3 / 3 | tarama |
+| `test/ornekler/kem_os_x86_vfs_ortak.kem` | 2654 | 133 | — | 14 / 3 / 3 | ekran çağrısı |
 
 ### Ek havuz · kullanıcı programları
 
@@ -460,7 +474,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `test/kullanici/agacden.kem` | 62 | 4 | — | — | tarama |
 | `test/kullanici/agakim.kem` | 24 | 1 | — | — | tarama |
 | `test/kullanici/alanla.kem` | 147 | 11 | — | 4 / 6 / 0 | tarama |
-| `test/kullanici/bicimle.kem` | 30 | 4 | — | 1 / 0 / 0 | tarama |
+| `test/kullanici/bicimle.kem` | 30 | 4 | — | 1 / 0 / 0 | B99-01 çağrısı |
 | `test/kullanici/bolme.kem` | 5 | 1 | — | — | tarama |
 | `test/kullanici/boruden.kem` | 15 | 1 | — | — | tarama |
 | `test/kullanici/bul.kem` | 76 | 3 | — | 1 / 0 / 0 | tarama |
@@ -468,14 +482,14 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `test/kullanici/cevir.kem` | 95 | 5 | — | 1 / 0 / 0 | tarama |
 | `test/kullanici/ciz.kem` | 72 | 4 | — | — | tarama |
 | `test/kullanici/cozumle.kem` | 5 | 1 | — | — | tarama |
-| `test/kullanici/daha.kem` | 133 | 9 | — | 1 / 0 / 0 | tarama |
+| `test/kullanici/daha.kem` | 133 | 9 | — | 1 / 0 / 0 | arama girişi |
 | `test/kullanici/dalga43_gorev_yuku.kem` | 7 | 1 | — | — | tarama |
 | `test/kullanici/dalga50_izin_olcum.kem` | 36 | 2 | — | — | tarama |
 | `test/kullanici/dalga50_oturum_tanik.kem` | 29 | 1 | — | 2 / 1 / 0 | tarama |
 | `test/kullanici/degistir.kem` | 51 | 1 | — | — | tarama |
 | `test/kullanici/diff.kem` | 3 | 1 | — | — | tarama |
-| `test/kullanici/dosyalar.kem` | 460 | 24 | — | 12 / 0 / 1 | tarama |
-| `test/kullanici/duzenle.kem` | 308 | 10 | — | 6 / 3 / 1 | tarama |
+| `test/kullanici/dosyalar.kem` | 460 | 24 | — | 12 / 0 / 1 | B99-02 |
+| `test/kullanici/duzenle.kem` | 308 | 10 | — | 6 / 3 / 1 | satır numarası |
 | `test/kullanici/echo.kem` | 9 | 1 | — | — | tarama |
 | `test/kullanici/ekranden.kem` | 16 | 1 | — | — | tarama |
 | `test/kullanici/ext2_dolu_deney.kem` | 11 | 1 | — | — | tarama |
@@ -501,7 +515,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `test/kullanici/kemgu_denetim.kem.in` | 30 | 2 | — | — | tarama |
 | `test/kullanici/kemgu_kesir_abi.c` | 128 | 13 | — | — | tarama |
 | `test/kullanici/kemgu_ondalik.c` | 283 | 16 | — | — | tarama |
-| `test/kullanici/kes.kem` | 117 | 6 | — | 4 / 4 / 0 | tarama |
+| `test/kullanici/kes.kem` | 117 | 6 | — | 4 / 4 / 0 | alanlar |
 | `test/kullanici/kilavuz/aktarornek.kem` | 6 | 1 | — | — | tarama |
 | `test/kullanici/kilavuz/bekleornek.kem` | 28 | 2 | — | — | tarama |
 | `test/kullanici/kilavuz/ilk.kem` | 4 | 1 | — | — | tarama |
@@ -666,7 +680,7 @@ iki README ile salt okunur kaynaklar da sayıldı. Ek havuzda `test/kullanici/` 
 | `tests/qemu/dalga12_fat.py` | 98 | 6 | — | 0 / 10 | tarama |
 | `tests/qemu/dalga12_imaj.py` | 228 | 11 | — | 0 / 4 | tarama |
 | `tests/qemu/dalga12_kahin.py` | 713 | 43 | [88 · 2026-12-25](codex88_bulgular.md#L30) | 1 / 55 | tarama |
-| `tests/qemu/dalga26_uygulama.py` | 188 | 12 | — | 0 / 15 | tarama |
+| `tests/qemu/dalga26_uygulama.py` | 188 | 12 | — | 0 / 15 | panel pikselleri |
 | `tests/qemu/dalga27_acilis.py` | 27 | 1 | — | 0 / 1 | tarama |
 | `tests/qemu/dalga27_acilis_ekran.py` | 61 | 4 | — | 0 / 8 | tarama |
 | `tests/qemu/dalga27_arm_ag_kahin.py` | 163 | 5 | — | 0 / 8 | tarama |

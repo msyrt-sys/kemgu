@@ -1,0 +1,24 @@
+kullan drivers::ortak::utf8::{ utf8_coz };
+// PANEL_KAYNAGI
+
+// Konakta dosya adı dilimini normal metinle al, hücreye giden metni kaydet.
+işlev ge_kes(s: metin,bas: tam32,n: tam32) -> metin { ver metin_kes(s,bas,n); }
+işlev sis_hucre(sat: tam64,sut: tam64,m: metin,on: tam64,arka: tam64) -> tam64 {
+    yazdir_metin(m);
+    ver 0;
+}
+işlev main() -> tam32 {
+    // python3 -c "print([(len(s),len(s.encode())) for s in ('/ev/İşlerim','ağaç.txt  3')])"
+    değişken k: GeGirdi=GeGirdi {ad:"ağaç.txt",etiket:"ağaç.txt  3",dizin:yanlış,kip:0};
+    değişken g: GeDurum=GeDurum {yol:"/ev/İşlerim",girdiler:[k],sec:0,ust:0,ileti:""};
+    ge_panel(&değişken g,4,0,11,doğru);
+    g.yol="/ev/İşlerim/İşlerim";
+    k.etiket="ağaç.txt  38";
+    dizi_yaz(g.girdiler,0,k);
+    ge_panel(&değişken g,4,0,11,yanlış);
+    g.yol="/ev/123456789012";
+    k.etiket="abc";
+    dizi_yaz(g.girdiler,0,k);
+    ge_panel(&değişken g,4,0,11,doğru);
+    ver 0;
+}
