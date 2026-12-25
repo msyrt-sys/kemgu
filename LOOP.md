@@ -1081,8 +1081,10 @@
   kapatılmamış ham metin), gerisi lineer tüketim ve taşıma; kapatılmamış tırnak yazan kullanıcı "lineer deger tuketilmedi (kapsam sonunda sizar) ya da
   kapatilmamis metin" okuyor. L005'te izlenen yol: sözcük anlamı boş koda (L014, L015) taşınır, lineer anlam yerinde kalır.
 - [ ] G152 [S] (D-1074 sırasında görüldü) tanı dizininde L012 (kapatılmamış yorum) DT-SOZ-003'e bağlı, kuralı DT-SOZ-001'de yazılı (`dil_uret.py` `ilgili`).
-- [ ] G153 [S] (D-1074 sırasında ölçüldü, D-1069…D-1072 arasında geldi) modül sayısına göre denetim yeniden karesele yakın: 2000 → 8000 `kullan`da CPU
+- [x] G153 (✓ D-1099) [S] (D-1074 sırasında ölçüldü, D-1069 getirdi) modül sayısına göre denetim yeniden karesele yakındı: 2000 → 8000 `kullan`da CPU
   0,063 → 0,556 sn (8,9 kat); dalga 102 ağacının (`kc102`) derleyicisinde 0,048 → 0,203 (4,2 kat). `calistir_girdi98`in eşiği 9: kapı yük altında kırmızı/yeşil oynuyor.
+- [ ] G155 [S] (D-1099 sırasında ölçüldü, eski: D-1067'de de aynı) `fh_ozet` 8 bayttan uzun adda baş, orta, son üç bayt ve boya bakar. Sonu aynı olan adlar tek
+  kovaya düşer: her biri `oku_deger` dışa veren 2000 → 8000 modülde denetim 0,084 → 0,962 sn (11,5 kat). Bütün metni karıştıran özet her aramayı pahalılaştırır; önce ölç.
 - [ ] G154 [S] (D-1074 sırasında ölçüldü, eski) `generic` şekli `--llvm` n = 2000 → 8000'de 7,7 kat (0,032 → 0,249 sn, hızlı çekirdekte en az): eşik 9'a yakın,
   yük altında aynı kapıyı düşürebiliyor (10,1 ölçüldü).
 - [x] G123 (✓ D-1075, ölçüldü, değişiklik yok) [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
@@ -6280,6 +6282,10 @@
   boş metin veriyordu. D-1070 ölçümünde ARM kabuğu geçerli dosya adına "dosya adi veya boyu" dedi (kod noktaları dizisi ayrılamamış). Artık konakta ve çekirdekte
   `PANIK: bellek bitti`; sonucu denetleyen çağıran `kdl_bolge_ayir_dene` kullanır (dizi büyütme kendi iletisini korur, ön ayırma ipucudur). Kilit, semafor, bariyer ve
   kanal oluşturma da panik verir: boş tutamaçta kilit işlemsiz sayılıyordu. Kapı `calistir_bellek_bitti` (18 koşu; eski çalışma zamanında 12'si kırmızı).
+- 2026-12-25 D-1099 (G153, H0): `kullan` sayısıyla denetim süresi yeniden doğrusala yakın. Commit commit ölçüldü (2000 → 8000 modül, hızlı çekirdek, CPU süresi, 7
+  yinelemenin en azı): D-1066 0,052 → 0,217 sn (4,2 kat), D-1067 4,2, D-1069 0,071 → 0,661 (9,3), D-1072 ve D-1073 9,3. Kök D-1069'un dosya → modül adı
+  dizini: anahtar dosya yolu, karma özeti ise uzun metnin son üç baytına bakıyor; hepsi `.kem` ile bitince bütün yollar aynı kovaya düşüyordu (arama başına
+  ~3458 yoklama). Anahtarda uzantı artık başta (`dosya_anahtari`). Şimdi 0,055 → 0,231 sn (4,2 kat). Hiçbir tanı ve çıktı değişmedi.
 - 2026-12-25 D-1098 (G150, H3, SESSİZ YANLIŞ): 256'dan çok varyantlı `çeşit` bildirimi T052 ile reddedilir. Etiket `i8`; 257. varyantın sırası 0'a sarıyor, `--check`
   susuyor, program yanlış kola giriyordu. Tanı bildirim başına bir kez, 257. varyantın yerinde; generic, iç modül ve içe aktarılan modülde de (modülün kendi dosya
   konumuyla). 256 geçerli kalır: `cg_cesit_256` 255. sırayı yüklü ve yüksüz doğru okur. Örnekler: `tc159_01_cesit_257_red`, `ana_d1098_hata`; kural DT-TIP-007'de.
