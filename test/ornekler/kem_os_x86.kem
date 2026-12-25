@@ -392,6 +392,26 @@ sabit KXR_RX_DOLGU: tam32 = 170;         // tampon nöbetçisi 0xAA (sonlandır�
     ver 0;
 }
 
+// microvm'de kanal 2'nin hoparlör kapısı yok. IRQ0 kurulmadan önce
+// yalnız bu imajda kanal 0'ı 11932 darbelik tek atımla ölç. Timer testi
+// daha sonra kanal 0'ı sürekli moda geri kurar.
+çıplak işlev microvm_tsc_olc() -> tam64 {
+    kem_port_yaz8(67 olarak dtam16,48 olarak dtam8);
+    kem_port_yaz8(64 olarak dtam16,156 olarak dtam8);
+    değişken ilk: tam64=bm_tsc_oku();
+    kem_port_yaz8(64 olarak dtam16,46 olarak dtam8);
+    değişken tur: tam32=0;
+    iken tur<1000000 {
+        // 8254 durum mandalı, yalnız kanal 0. OUT yükselince atım bitti.
+        kem_port_yaz8(67 olarak dtam16,226 olarak dtam8);
+        değişken durum: tam32=kem_port_oku8(64 olarak dtam16) olarak tam32;
+        eğer (durum&192)==128 { ver (bm_tsc_oku()-ilk)/10000; }
+        dma_soluklan();
+        tur=tur+1;
+    }
+    ver -1;
+}
+
 işlev main() -> tam32 {
     kem_dma_bariyeri();
     yazdir_metin("X86 DMA BARIYER OK");
@@ -504,6 +524,7 @@ işlev main() -> tam32 {
         yazdir_metin("X86 DISK YOK");
     }
     değilse {
+        güvensiz { bm_cevrim_us=microvm_tsc_olc(); }
         değişken vbk: tam32 = vblk_kur(vb);
         eğer vbk != 0 {
             yazdir_metin("X86 DISK KUR HATA");

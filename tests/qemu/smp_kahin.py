@@ -314,7 +314,9 @@ def kilit(q, p, seri, w, sim, adet, tekrar, sure):
     try:
         veri, _ = bekle("bütün çekirdeklerin bilet stresi", durum,
                         lambda v: re.search(desen, v[0], re.MULTILINE) or b"KILIT TERS SIRA" in v[0] or b"\nPANIK " in v[0] or b"\nISTISNA tip=" in v[0],
-                        sure=sure, aralik=.5, surec=p)
+                        sure=sure, aralik=.5, surec=p,
+                        # Bilet dağıtımı tek başına kritik bölümün bittiğini göstermez.
+                        ilerleme=lambda v: v[1][1][0] if v[1] else -1)
     except BeklemeAsimi as hata:
         if not yuk_taramasi() or hata.kod is not None:
             raise

@@ -33,6 +33,7 @@ DALGALAR = {
          r"(?:stdlib|kütüphane|test/(?:stdlib|ornekler|kapi_haritasi\.d)|tests/stdlib|"
          r"belgeler/(?:kitap|stdlib)|tools/(?:belge|kapi)|otomasyon/chatgpt)/.+|"
          r"tests/drivers/mk/90-[^/]+\.mk|docs/drivers/codex90_[^/]+|belgeler/KAPI_YUZEY_HARITASI\.md"),
+    88: ("1c0279f615b8a20ca87826434b54630e28e980a1", SURUCU + "|" + KOK_DOSYA),
 }
 
 

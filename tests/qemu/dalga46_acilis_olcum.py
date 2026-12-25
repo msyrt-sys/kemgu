@@ -13,7 +13,7 @@ from surec_imaj import imajlar
 from uefi_imaj import hazirla_uefi
 
 
-def ornek(w, usb, nvme, sata):
+def ornek(w, usb, nvme, sata, tani):
     bas = []
     ilk = None
     with boot(w, usb, nvme, sata, ag_aygitlari=('-nic', 'none'), baslatma=lambda: bas.append(monotonic_ns())) as (q, p, seri):
@@ -34,8 +34,18 @@ def ornek(w, usb, nvme, sata):
         disk = (tsc[b'd46_son'] - tsc[b'd46_once']) / carpan
         assert disk > 0
         satirlar = re.search(rb'KEMGU-OS kabuk v0\nDISK USB\n'
-                             rb'((?:ACILIS_TSC d46_\w+ \d+\n){2})KABUK_HAZIR\n$', ham)
+                             rb'((?:ACILIS_TSC d46_\w+ \d+\n){2}(?:D88_\w+ \d+ \d+ \d+\n){3})KABUK_HAZIR\n$', ham)
         assert satirlar, ham[-1500:]
+        asamalar = re.search(rb'D88_PLAN (\d+) (\d+) (\d+)\nD88_YAZ (\d+) (\d+) (\d+)\nD88_FLUSH (\d+) 0 0\n', ham)
+        assert asamalar
+        olcum = list(map(int, asamalar.groups()))
+        if tani:
+            assert all(n > 0 for n in olcum), olcum
+        else:
+            assert not any(olcum), olcum
+        print('D88', ' '.join(f'{ad}={n/carpan:.3f}ms' for ad,n in zip(
+            ('açma','biriktirme','FAT','yazma','FLUSH'), olcum[:5], strict=True)),
+            f'yazma_adedi={olcum[5]} FLUSH_adedi={olcum[6]}', flush=True)
         c = Console(w, q, p, seri, acilis_cikti=satirlar[1])
         c.shutdown()
     return (son-bas[0])/1e6, (son-ilk)/1e6, disk
@@ -71,7 +81,7 @@ def kos(w, cift):
     for i in range(cift):
         for tani in (bool(i%2), not bool(i%2)):
             bolum, _ = gpt(w/'olcum.img', [(esp[tani], 2048, ESP), (usb[1].disk, usb[1].start, DATA)])
-            deger = ornek(w, bolum, nvme, sata)
+            deger = ornek(w, bolum, nvme, sata, tani)
             fat = Fat(bolum.read())
             assert ('GUNLUK.TXT' in fat.get('/EFI/KEMGU'))==tani
             degerler[tani].append(deger)

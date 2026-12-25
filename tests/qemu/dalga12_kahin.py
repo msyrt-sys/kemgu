@@ -1,5 +1,5 @@
 """OVMF + üç disk. ELF, bölüm kimliği, seri/GOP ve host disk baytları ölçülür."""
-from bekle import bekle, qmp_baglan, tik_bekle
+from bekle import bekle, qmp_baglan, tik_bekle, vcpu_saati
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from hashlib import file_digest, sha256
@@ -229,25 +229,29 @@ class Console:
     def __init__(self, w, q, p, ser, *, disk="USB", acilis_cikti=b""):
         self.w, self.q, self.p, self.ser = w,q,p,ser
         try:
+            self.acilis_saati = vcpu_saati(q)
+            bas = time.monotonic()
+            ilk_cpu = self.acilis_saati()
             boy=-1
-            son=time.monotonic()
+            son=ilk_cpu
             esleme=-1
             def kabuk_hazir():
                 nonlocal boy,son,esleme
                 veri=ser.read_bytes() if ser.exists() else b''
                 if len(veri)!=boy:
                     boy=len(veri)
-                    son=time.monotonic()
-                elif boy!=esleme and time.monotonic()-son>0.5 and (w/'dalga12-uart.sock').exists():
+                    son=self.acilis_saati()
+                elif boy!=esleme and self.acilis_saati()-son>0.5 and (w/'dalga12-uart.sock').exists():
                     if ovmf_yeniden_esle(w,veri):
                         esleme=boy
                 # [D-906] G37b: durma dedektörü seri BAŞLADIKTAN sonra işler (çekirdek koşuyor). İlk bayttan
                 # önceki evre firmware'dir (OVMF seriye yazmaz); ölçüldü: yüksüz ilk bayt ~2,4 sn, 60 süreç/20
                 # çekirdekte 7-12 sn → 15 sn penceresi boş evreyi de sayınca SAHTE kırmızı (`AssertionError('')`).
-                # Hiç bayt gelmezse aşağıdaki 45 sn toplam sınırı yine kırmızı verir (gizleme yok).
-                assert boy==0 or time.monotonic()-son<15, 'Açılışta seri 15 sn ilerlemedi'
+                # Duraklama vCPU süresidir. Duran VM için bekle ayrıca duvar saatini sınırlar.
+                assert boy==0 or self.acilis_saati()-son<15, 'Açılışta seri 15 sn ilerlemedi'
                 return b'KABUK_HAZIR\n' in veri
-            start=wait_for(p,kabuk_hazir,45,bildirim=ser)
+            start=wait_for(p,kabuk_hazir,45,saat=self.acilis_saati,bildirim=ser)
+            print(f'KABUK_HAZIR konak={time.monotonic()-bas:.3f} vCPU={self.acilis_saati()-ilk_cpu:.3f} sn', flush=True)
         except AssertionError as exc:
             metin=ser.read_text(encoding='utf-8',errors='replace') if ser.exists() else ''
             # [D-906] boş seri = firmware/EFI evresi (çekirdek hiç yazmadı); eskiden `AssertionError('')` idi.
@@ -321,18 +325,13 @@ class Console:
                 # Enter komutu başlattıktan sonra tüketici bilerek bekleyebilir
                 # (girdisay). Donanımın bırakma baytını yayımlaması yeterlidir.
                 return (ad=='ret' or r==w) and (w-ilk)%1024>=2*len(tuslar)
-        if usb and len(tuslar)==1 and len(ad)==1 and once==bytes(8):
-            # Sade karakteri konuk tüketince bırak. Kısayol, Enter ve
-            # PS/2 için QEMU'nun sanal saatle bırakma kuralını koru.
-            self.tus_gonder(ad,True)
-            try:
-                bekle('HID basıldı '+ad,lambda: say('kl_rapor_sayisi')>sayac,
-                      sure=8,surec=self.p,aralik=.002)
-            finally:
-                self.tus_gonder(ad,False)
-        else:
-            self.q.call('send-key',{'keys':[dict(type='qcode',data=t) for t in tuslar],'hold-time':12})
-        bekle('Tüketilen tuş '+ad,alindi,sure=8,surec=self.p,aralik=.002)
+        # Bırakmayı konak iki QMP isteği arasında beklerken de QEMU yapsın.
+        # Tek HID karakterinde kısa darbe yeterli. Başarı için yine konukta
+        # hem basma hem bırakma raporu ve ilk durumun dönüşü gerekli.
+        sade = usb and len(tuslar)==1 and len(ad)==1 and once==bytes(8)
+        self.q.call('send-key', {'keys': [dict(type='qcode', data=t) for t in tuslar],
+                                 'hold-time': 2 if sade else 12})
+        bekle('Tüketilen tuş '+ad,alindi,sure=8,surec=self.p,aralik=.002,saat=self.acilis_saati)
 
     def tik(self):
         return int.from_bytes(self.mem(self.symbols['kap_lapic_tik'], 8), 'little')
@@ -363,6 +362,12 @@ class Console:
         return wait_for(self.p, dene, bildirim=self.ser, ilerleme=lambda _: self.ser.stat().st_size,
                         saat=getattr(self, 'komut_saati', time.monotonic))
 
+    def ayna_kaydet(self):
+        taban=int.from_bytes(self.mem(self.symbols['EKRAN_AYNA_TABAN'],8),'little')
+        ayna=self.mem(taban,4096).rstrip(b'\0')
+        (self.w/'komut-ayna.bin').write_bytes(ayna)
+        return ayna
+
     def run(self,text,out=b''):
         before = self.heap()
         self.input(text)
@@ -372,7 +377,15 @@ class Console:
                 tail=self.output()[len(self.expected):]
                 return tail if tail.endswith(prompt) else None
             tail=self.komut_bekle(measured)
-            out(tail[:-len(prompt)])
+            try:
+                out(tail[:-len(prompt)])
+            except AssertionError as hata:
+                # Seri çıktı kabuğa gerçekten ulaşan komutu içermiyor.
+                try:
+                    self.ayna_kaydet()
+                except (KeyError, OSError, EOFError, AssertionError) as neden:
+                    hata.add_note(f'Komut aynası alınamadı: {neden}')
+                raise
         else:
             tail=out+prompt
         self.expected += tail
@@ -380,9 +393,7 @@ class Console:
         def matches():
             actual=self.output()
             if not self.expected.startswith(actual):
-                taban=int.from_bytes(self.mem(self.symbols['EKRAN_AYNA_TABAN'],8),'little')
-                ayna=self.mem(taban,4096).rstrip(b'\0')
-                (self.w/'komut-ayna.bin').write_bytes(ayna)
+                ayna=self.ayna_kaydet()
                 raise AssertionError((text, actual[-320:], self.expected[-320:], ayna[-320:]))
             return actual==self.expected
         self.komut_bekle(matches)

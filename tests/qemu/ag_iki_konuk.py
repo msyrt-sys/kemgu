@@ -7,7 +7,7 @@ import subprocess
 import sys
 from calisma_dizini import calisma_dizini
 
-from ag_arac_kahin import komut, pcap_akim
+from ag_arac_kahin import dinleyici_bekle, komut, pcap_akim
 from ag_arm_kahin import TCP, arm_ac
 from ag_http_kahin import HttpKonsol
 from ag_paket_kahin import fat_oku
@@ -173,6 +173,7 @@ def x86(kok,arp_kapali=False):
                 isaret(c,i,b'KABUK_HAZIR\n')
                 i=c.ser.stat().st_size
                 c.input('nc -d -z 10000 9121 > gelen.bin')
+                dinleyici_bekle(c, 9121)
                 assert b'nc:' not in komut(d,'nc -z 10000 192.0.2.1 9121 < iz.bin')
                 isaret(c,i,b'KABUK_HAZIR\n')
                 assert b'nc:' not in c.ser.read_bytes()[i:]
