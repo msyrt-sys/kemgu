@@ -11,7 +11,7 @@ from ortak import KEM
 from oturum import paket
 
 KIP = "--check --checkdump --llvm --parse --ast --token --arayuz --bagimliliklar".split()
-BAYRAK = "--tip-atla --no-verify --birim --tahliye --tahliye-yok --tahliye-uret".split()
+BAYRAK = "--tip-atla --no-verify --birim --tahliye --tahliye-yok".split()
 DEGER = {"--mimari": "arm64", "--birim-modul": "dene", "--arayuz-dizini": "."}
 ANINDA = ["--help", "-h", "--lsp"]
 SECENEK = KIP + BAYRAK + list(DEGER) + ANINDA
