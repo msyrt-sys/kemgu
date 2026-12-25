@@ -2490,12 +2490,13 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
         // `hiç { a } => 1;` gibi bir kolu yapı deseni sayıp SESSİZCE kabul ediyordu (C P220+P101+P211).
         değişken ad_tan: mantıksal = sim_mi(p, "TANIMLAYICI");
         ilerle(p);
+        değişken yn: tam32 = 0 - 1;   // [D-????] `modül::Çeşit` ya da `modül::Yapı` yolu; düğümün değeri yine `Çeşit::Varyant`
         eğer sim_mi(p, "CIFT_IKI_NOKTA") {        // [modül::]Çeşit::Varyant [(payload)]
             değişken vad: metin = "";
-            değişken yn: tam32 = 0 - 1;   // [D-????] `modül::Çeşit` yolu; düğümün değeri yine `Çeşit::Varyant`
+            değişken ys: tam32 = s;  değişken yu: tam32 = u;
             değişken yol: mantıksal = doğru;
             iken yol {
-                değişken ys: tam32 = sim_sat(p);  değişken yu: tam32 = sim_sut(p);
+                ys = sim_sat(p);  yu = sim_sut(p);
                 ilerle(p);
                 vad = sim_lex(p);
                 bekle_k(p, "TANIMLAYICI", "P212");   // [D-799] C parser.c:1367
@@ -2506,23 +2507,29 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
                     ad = vad;
                 }
             }
-            değişken kids: Dizi<tam32> = [];
-            eğer sim_mi(p, "SOL_PAREN") {
-                ilerle(p);
-                değişken devam: mantıksal = doğru;
-                iken devam {
-                    eğer sim_mi(p, "SAG_PAREN") { devam = yanlış; }
-                    değilse {
-                        dizi_ekle(kids, parse_desen(p));
-                        eğer sim_mi(p, "VIRGUL") { ilerle(p); }
-                        değilse { devam = yanlış; }
+            eğer ad_tan ve sim_mi(p, "SOL_SUSLU") {   // `modül::Yapı { alan }`: aşağıdaki yapı deseni
+                eğer yn < 0 { yn = dugum0(p, "TANIMLAYICI", ad, s, u); }
+                yn = dugum1(p, "YOL", vad, ys, yu, yn);
+                ad = vad;
+            } değilse {
+                değişken kids: Dizi<tam32> = [];
+                eğer sim_mi(p, "SOL_PAREN") {
+                    ilerle(p);
+                    değişken devam: mantıksal = doğru;
+                    iken devam {
+                        eğer sim_mi(p, "SAG_PAREN") { devam = yanlış; }
+                        değilse {
+                            dizi_ekle(kids, parse_desen(p));
+                            eğer sim_mi(p, "VIRGUL") { ilerle(p); }
+                            değilse { devam = yanlış; }
+                        }
                     }
+                    bekle_k(p, "SAG_PAREN", "P213");   // [D-799] C parser.c:1389
                 }
-                bekle_k(p, "SAG_PAREN", "P213");   // [D-799] C parser.c:1389
+                değişken dyn: tam32 = dugum_n(p, "DESEN_YOL", metin_birlestir(metin_birlestir(ad, "::"), vad), s, u, kids);
+                eğer yn >= 0 { dizi_ekle(p.dsy_des, dyn); dizi_ekle(p.dsy_yol, yn); }
+                ver dyn;
             }
-            değişken dyn: tam32 = dugum_n(p, "DESEN_YOL", metin_birlestir(metin_birlestir(ad, "::"), vad), s, u, kids);
-            eğer yn >= 0 { dizi_ekle(p.dsy_des, dyn); dizi_ekle(p.dsy_yol, yn); }
-            ver dyn;
         }
         // D-318: `YapiAdi { alan1, alan2 }` — yapı destructuring deseni.
         // Desen POZİSYONUNDA `{` belirsiz DEĞİLDİR (kol gövdesi `=>` sonrası).
@@ -2545,6 +2552,7 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
             değişken dn: tam32 = dugum0(p, "DESEN_YAPI", "", s, u);
             dizi_ekle(p.dy_node, dn);
             dizi_ekle(p.dy_yapi, ad);
+            eğer yn >= 0 { dizi_ekle(p.dsy_des, dn); dizi_ekle(p.dsy_yol, yn); }
             değişken fi: tam32 = 0;
             iken fi < dizi_boyut(alanlar) {
                 dizi_ekle(p.dyf_node, dn);
@@ -30586,7 +30594,10 @@ işlev dugum_bagla(p: &değişken Ayr, n: tam32, yer: metin, dos: metin) -> tam3
     eğer k == TK_DESEN_YAPI {
         değişken i: tam32 = 0;
         iken i < dizi_boyut(p.dy_node) {
-            eğer dizi_al(p.dy_node, i) == n { dizi_yaz(p.dy_yapi, i, tip_adi_bagla(p, dizi_al(p.dy_yapi, i), yer, dos)); }
+            eğer dizi_al(p.dy_node, i) == n {
+                değişken yn: tam32 = desen_yol_dugumu(p, n);
+                eğer yn >= 0 { dizi_yaz(p.dy_yapi, i, dizi_al(p.a_deg, yn)); } değilse { dizi_yaz(p.dy_yapi, i, tip_adi_bagla(p, dizi_al(p.dy_yapi, i), yer, dos)); }
+            }
             i = i + 1;
         }
     }

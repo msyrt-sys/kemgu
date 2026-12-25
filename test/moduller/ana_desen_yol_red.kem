@@ -15,4 +15,9 @@ işlev c2(s: m::Sekil) { eşleş s { m::ic::Renk::Mavi => { } _ => { } } }
 işlev c3(s: m::Sekil) { eşleş s { m::ic::Sekil::Kare(n) => { } _ => { } } }
 işlev d1(s: m::Sekil) { eşleş s { m::Sekil::Ucgen(n) => { } _ => { } } }
 işlev d2(s: m::Sekil) { eşleş s { m::Sekil::Kare(n) => { } } }
+işlev e1() { eşleş m::ozel(1) { m::Ozel { x } => { } } }
+işlev e2(n: m::Nokta) { eşleş n { yok::Nokta { x } => { } } }
+işlev e3(n: m::Nokta) { eşleş n { m::Yok { x } => { } } }
+işlev e4(n: m::Nokta) { eşleş n { m::Nokta { z } => { } } }
+işlev e5(n: m::Nokta) { eşleş n { m::Cift { a } => { } } }
 işlev main() -> tam32 { ver 0; }

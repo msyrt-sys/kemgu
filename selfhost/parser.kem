@@ -1221,6 +1221,18 @@ işlev parse_guvensiz(p: &değişken Ayr) -> tam32 {
     ver dugum1(p, "GUVENSIZ", "", s, u, parse_blok(p));
 }
 // Desen (eşleş kolları için).
+// `[modül::]Yapı { alan1, alan2 }`: düğüm boş değerli ve çocuksuzdur.
+işlev parse_yapi_deseni(p: &değişken Ayr, s: tam32, u: tam32) -> tam32 {
+    ilerle(p);
+    değişken devam: mantıksal = sim_mi(p, "SAG_SUSLU") == yanlış;
+    iken devam {
+        bekle(p, "TANIMLAYICI");
+        devam = sim_mi(p, "VIRGUL");
+        eğer devam { ilerle(p); devam = sim_mi(p, "SAG_SUSLU") == yanlış; }
+    }
+    bekle(p, "SAG_SUSLU");
+    ver dugum0(p, "DESEN_YAPI", "", s, u);
+}
 işlev parse_desen(p: &değişken Ayr) -> tam32 {
     değişken s: tam32 = sim_sat(p);  değişken u: tam32 = sim_sut(p);
     eğer sim_mi(p, "TANIMLAYICI") ve metin_esit(sim_lex(p), "_") {
@@ -1230,6 +1242,7 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
     eğer sim_mi(p, "TANIMLAYICI") veya sim_mi(p, "HIC") veya sim_mi(p, "DEGER")
       veya sim_mi(p, "TAMAM") veya sim_mi(p, "HATA") {
         değişken ad: metin = sim_lex(p);
+        değişken ad_tan: mantıksal = sim_mi(p, "TANIMLAYICI");
         ilerle(p);
         eğer sim_mi(p, "CIFT_IKI_NOKTA") {        // [modül::]Çeşit::Varyant [(payload)]; düğüme son iki parça yazılır
             değişken vad: metin = "";
@@ -1241,6 +1254,7 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
                 yol = sim_mi(p, "CIFT_IKI_NOKTA");
                 eğer yol { ad = vad; }
             }
+            eğer ad_tan ve sim_mi(p, "SOL_SUSLU") { ver parse_yapi_deseni(p, s, u); }
             değişken kids: Dizi<tam32> = [];
             eğer sim_mi(p, "SOL_PAREN") {
                 ilerle(p);
@@ -1257,6 +1271,7 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
             }
             ver dugum_n(p, "DESEN_YOL", metin_birlestir(metin_birlestir(ad, "::"), vad), s, u, kids);
         }
+        eğer ad_tan ve sim_mi(p, "SOL_SUSLU") { ver parse_yapi_deseni(p, s, u); }
         eğer sim_mi(p, "SOL_PAREN") {             // Yapıcı(alt, ...)
             ilerle(p);
             değişken kids: Dizi<tam32> = [];

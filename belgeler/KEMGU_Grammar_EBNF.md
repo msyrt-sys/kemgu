@@ -123,7 +123,7 @@ desen           = literal
                 | tanımlayıcı
                 | tanımlayıcı "(" [ desen_listesi ] ")"
                 | desen_yolu [ "(" [ desen_listesi ] ")" ]
-                | tanımlayıcı "{" [ tanımlayıcı { "," tanımlayıcı } ] "}"
+                | [ modül_yolu "::" ] tanımlayıcı "{" [ tanımlayıcı { "," tanımlayıcı } ] "}"
                 | "_" ;
 
 desen_listesi   = desen { "," desen } ;

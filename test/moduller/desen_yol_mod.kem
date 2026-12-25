@@ -8,5 +8,9 @@ modül ic {
     genel işlev boya(n: tam64) -> Renk { ver Renk::Kirmizi(n); }
     genel işlev sakla(n: tam32) -> Sakli { ver Sakli::C(n); }
 }
+genel yapı Nokta { genel x: tam64; genel y: tam64; }
+genel yapı Cift<T> { genel a: T; genel b: T; }
+yapı Ozel { x: tam64; }
 genel işlev kare(n: tam64) -> Sekil { ver Sekil::Kare(n); }
+genel işlev ozel(n: tam64) -> Ozel { ver Ozel { x: n }; }
 genel işlev gizle(n: tam32) -> Gizli { ver Gizli::A(n); }

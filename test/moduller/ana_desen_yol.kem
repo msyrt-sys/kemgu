@@ -27,6 +27,9 @@ işlev icice(x: seçimlik<sonuç<m::Sekil, metin>>) -> tam64 {
 işlev kutu(k: Kutu<m::Sekil>) -> tam64 {
     eşleş k { m::Kutu::Dolu(desen_yol_mod::Sekil::Dik(a, _)) => { ver a; } Kutu::Dolu(_) => { ver 8; } m::Kutu::Bos => { ver 9; } }
 }
+işlev nokta(n: m::Nokta) -> tam64 { eşleş n { m::Nokta { x, y } => { ver x - y; } } }
+işlev noktalar(o: seçimlik<m::Nokta>) -> tam64 { eşleş o { değer(desen_yol_mod::Nokta { y, x }) => { ver x * y; } hiç => { ver 0; } } }
+işlev cift(c: m::Cift<tam64>) -> tam64 { eşleş c { m::Cift { a, b } => { ver a + b; } } }
 işlev main() -> tam32 {
     değişken t: tam64 = 8589934592;   // 2^33: dar taşıyıcı görünür
     eğer olcu(m::kare(100000)) != 10000000000 { ver 1; }
@@ -36,5 +39,7 @@ işlev main() -> tam32 {
     eğer (icice(değer(tamam(m::kare(7)))) != 70) veya (icice(değer(tamam(m::kare(t)))) != t) { ver 5; }
     eğer (icice(değer(tamam(m::Sekil::Nokta))) != 5) veya (icice(hiç) != 6) { ver 6; }
     eğer (kutu(Kutu::Dolu(m::Sekil::Dik(t, 1))) != t) veya (kutu(Kutu::Dolu(m::Sekil::Nokta)) != 8) veya (kutu(Kutu::Bos) != 9) { ver 7; }
+    eğer (nokta(m::Nokta { x: t, y: 1 }) != t - 1) veya (noktalar(değer(m::Nokta { x: t, y: 2 })) != t * 2) { ver 8; }
+    eğer cift(m::Cift { a: t, b: t }) != t * 2 { ver 9; }
     ver 0;
 }
