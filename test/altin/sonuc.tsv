@@ -2707,7 +2707,7 @@ test/moduller/ana_d1069_yapi.kem	1edbcd2b1913d974f11449f370488bc0ccfc98f2fcbb533
 test/moduller/ana_d1069_yayim.kem	a6b43de80f1f74bdcd727f1a5eba4328d249798b761a2c4feadb5db84196a909	çalışma	59	boş	[]	{"tanı":["OK"],"önek":["Cift$d1069$tur","Kutu$d1069$tur","d1069"]}
 test/moduller/ana_d1072_giris_hata.kem	1798dced69a47db6b15cda03fc24a19ec82c37efceb7d54a1dcffcbe104bfe64	ret	1	-	["T051:1:1"]	-
 test/moduller/ana_d1072_karsilikli.kem	09a771f915cccd361f5eba5827cb55d102a39439b14213887365e5db82ad215d	çalışma	41	boş	[]	{"tanı":["OK"],"önek":["d1072_x","d1072_y"]}
-test/moduller/ana_d1072_kendi_hata.kem	7325d62d12ff12efa0ca6e7f6a9b2a41b925490a613499241ebf291a881c06f7	ret	1	-	["T051:2:1","T016:4:50"]	-
+test/moduller/ana_d1072_kendi_hata.kem	dfd265c73eb3a3456e24309d3add91eed78b36a290511d44a7eefc14d8cb8167	ret	1	-	["T051:2:1"]	-
 test/moduller/ana_d3_c001_alias.kem	6bab1504da0f8683a517cad6d6b5b7194fa957e6f65fd78a823859511a290b7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_alias_ayri.kem	5785bfb0c5dd78d7614400807552c453ca93c989254708651e76eeb1f94b0e8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_nitelikli.kem	498fee0fe87edc108dd01564221191734b135183bfb80c4fbce1b3fa8cfe9691	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
