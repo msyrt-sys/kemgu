@@ -208,7 +208,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T026 | <code>tip tanimi cakismasi (cesit)</code><br><code>yapi tanimi cakismasi</code> | — |
 | T027 | <code>icin koleksiyonu Dizi&lt;T&gt; olmali</code> | — |
 | T028 | <code>bit DEGIL (~) tamsayi tipi ister</code><br><code>bit operatoru (&amp; &#124; ^) tamsayi tipi ister</code><br><code>dizi_al indeks tamsayi olmali</code><br><code>dizi_kapasite_ayarla yeni kapasite tamsayi olmali</code><br><code>dizi_olustur kapasite tamsayi olmali</code><br><code>dizi_yaz indeks tamsayi olmali</code><br><code>kaydirma miktari tamsayi olmali</code><br><code>kaydirma operatoru sol taraf tamsayi ister</code> | — |
-| T030 | <code>tip argumani bound karsilamiyor (uygula bildirimi yok)</code><br><code>tip argumani islev bound'unu karsilamiyor (uygula bildirimi yok)</code> | [11-generic](11-generic.md) |
+| T030 | <code>tip argumani bound karsilamiyor (uygula bildirimi yok)</code><br><code>tip argumani islev bound'unu karsilamiyor (uygula bildirimi yok)</code> | [11-generic](11-generic.md), [13-araclar](13-araclar.md) |
 | T031 | <code>bilinmeyen ozellik (bound olarak)</code><br><code>bilinmeyen ozellik (islev generic bound)</code> | — |
 | T040 | <code>kullan: modül dosyası bulunamadı</code><br><code>kullan: modül yüklenemedi (dosya bulunamadı ya da yükleyici koşmadı)</code> | — |
 | T041 | <code>modul uyesi 'genel' degil (private-by-default: disari acmak icin 'genel' isareti gerekir)</code><br><code>secili import: uye 'genel' degil (private-by-default)</code> | [14-proje](14-proje.md) |

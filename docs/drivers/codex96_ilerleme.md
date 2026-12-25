@@ -17,3 +17,8 @@ Tam takımlar paralel koşum eki gereği entegrasyona bırakıldı.
 - Seçili altı kapı geçti. K5 66 program ve 198 bağlama, artımlı 6 adım,
   belge 9/9, QEMU belge15 178 komut, kayıt 836 kapı ve seçici.
   Artımlı aracın ATLANDI satırları önbellek isabetidir.
+
+## Devir
+
+Codex oturumu iki kez içerik filtresinde kesildi. Betikleri Claude tamamladı, bulguları düzeltti ve kapıya bağladı
+(`calistir_birim96`, geniş hâli `birim96_genis`).

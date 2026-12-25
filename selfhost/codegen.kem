@@ -29557,7 +29557,12 @@ işlev dizin_al(yol: metin) -> metin {
     değişken n: tam32 = metin_uzunluk(yol);
     değişken son: tam32 = 0 - 1;
     değişken i: tam32 = 0;
-    iken i < n { eğer metin_bayt(yol, i) == 47 { son = i; } i = i + 1; }   // 47 = '/'
+    değişken win: mantıksal = metin_icerir(konak_triple(), "windows");   // [D-1050] orada `\` de ayraçtır
+    iken i < n {
+        değişken c: tam32 = bayt(yol, i);
+        eğer (c == 47) veya (win ve (c == 92)) { son = i; }   // 47 = '/', 92 = '\'
+        i = i + 1;
+    }
     eğer son < 0 { ver ""; }
     ver metin_kes(yol, 0, son);
 }

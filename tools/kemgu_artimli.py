@@ -11,7 +11,9 @@ yalnız GİRDİSİ değişen birimleri yeniden derler:
   * Birimin GİRDİ KARMASI = kendi kaynağı + okuduğu her modülün girdisi: arayüzden okunduysa
     ARAYÜZ karması, kaynaktan okunduysa KAYNAK karması (+ derleyici ikilisinin karması).
     Gövdesi değişen modülün arayüzü değişmez (K3) → onu içe aktaranlar yeniden DERLENMEZ.
-  * Önbellek dizini: `<yol>.kemi` (arayüz), `<birim>.ll/.o`, `<birim>.karma`.
+  * Önbellek dizini: `<yol>.kemi` (arayüz), `<birim>.ll/.o`, `<birim>.karma` (girdi karması + nesnenin
+    kendi karması). Her dosya geçici adla yazılıp tek adımda yerine geçer. Araç nerede kesilirse kesilsin ya da
+    iki araç aynı önbellekte koşsun, kaydıyla uyuşmayan nesne kullanılmaz ([D-1049], C96-002).
 
 Çıktı (stdout, kapı okur): her birim için `DERLENDI <birim>` ya da `ATLANDI <birim>`,
 sonda `BAGLANDI <ikili>`. Hata → çıkış 1.
@@ -64,9 +66,16 @@ def yaz_degisirse(yol, veri):
         with open(yol, "rb") as f:
             if f.read() == veri:
                 return
+    yaz(yol, veri)
+
+
+def yaz(yol, veri):
+    """Okuyan ya eski ya yeni içeriği görür; yarım dosya görünmez."""
     os.makedirs(os.path.dirname(yol) or ".", exist_ok=True)
-    with open(yol, "wb") as f:
+    gecici = f"{yol}.{os.getpid()}"
+    with open(gecici, "wb") as f:
         f.write(veri)
+    os.replace(gecici, yol)
 
 
 def main():
@@ -112,11 +121,11 @@ def main():
             parcalar.append(f"{dy}={kip}:{arayuz_k[dy] if kip == 'arayuz' else kaynak_k[dy]}")
         girdi = karma("\n".join(parcalar).encode("utf-8"))
         karma_yol, ll, o = temel + ".karma", temel + ".ll", temel + ".o"
-        eski = None
+        guncel = False
         if os.path.exists(karma_yol) and os.path.exists(o):
             with open(karma_yol, "r", encoding="utf-8") as f:
-                eski = f.read().strip()
-        if eski == girdi:
+                guncel = f.read().split() == [girdi, dosya_karmasi(o)]
+        if guncel:
             print(f"ATLANDI {ad}")
         else:
             komut = [a.derleyici, "--llvm"]
@@ -125,14 +134,16 @@ def main():
             rc, out, err = kos(komut)
             if rc != 0:
                 raise SystemExit(f"{ad}: derlenemedi: {(err or out).decode('utf-8', 'replace')[:400]}")
-            os.makedirs(os.path.dirname(ll), exist_ok=True)
-            with open(ll, "wb") as f:
-                f.write(out)
-            rc, _, err = kos([a.clang, "-O0", "-w", "-c", ll, "-o", o])
+            # Uzantı `.ll` kalmalı: clang girdinin türünü ondan anlar.
+            g_ll, g_o = f"{temel}.{os.getpid()}.ll", f"{temel}.{os.getpid()}.o"
+            yaz(g_ll, out)
+            rc, _, err = kos([a.clang, "-O0", "-w", "-c", g_ll, "-o", g_o])
             if rc != 0:
                 raise SystemExit(f"{ad}: clang -c başarısız: {err.decode('utf-8', 'replace')[:400]}")
-            with open(karma_yol, "w", encoding="utf-8") as f:
-                f.write(girdi + "\n")
+            nesne = dosya_karmasi(g_o)
+            os.replace(g_ll, ll)
+            os.replace(g_o, o)
+            yaz(karma_yol, f"{girdi} {nesne}\n".encode("ascii"))
             print(f"DERLENDI {ad}")
         nesneler.append(o)
 

@@ -18,9 +18,13 @@ def kirmizi(ad, dene, d, bozuk):
 
 
 def alan(d):
-    (d / "m.kem").write_text("""genel yapı Veri { genel a: tam32; genel b: tam32; genel c: tam32; }
-genel işlev oku() -> Veri { ver Veri { a: 11, b: 22, c: 33 }; }
-""", encoding="utf-8")
+    # On alan: dönüş yazmaçlara sığmaz, bellekten geçer. Yanlış tip komşu alanı okutur.
+    adlar = "abcdefghij"
+    alanlar = " ".join(f"genel {ad}: tam32;" for ad in adlar)
+    degerler = ", ".join(f"{ad}: {11*i}" for i, ad in enumerate(adlar, 1))
+    (d / "m.kem").write_text(f"genel yapı Veri {{ {alanlar} }}\n"
+                             f"genel işlev oku() -> Veri {{ ver Veri {{ {degerler} }}; }}\n",
+                             encoding="utf-8")
     (d / "ana.kem").write_text("""kullan m;
 işlev main() -> tam32 { değişken v = m::oku(); yazdir_tam(v.b); ver v.b; }
 """, encoding="utf-8")
@@ -54,11 +58,11 @@ def karar(d):
     artimli(d, eski)
     bek = kaynak(d, 42)
     metin = ARAC.read_text(encoding="utf-8")
-    karar = "if eski == girdi:"
+    karar = "guncel = f.read().split() == [girdi, dosya_karmasi(o)]"
     if metin.count(karar) != 1:
         raise ValueError("Tek karar satırı bulunamadı")
     kopya = d / "bozuk.py"
-    kopya.write_text(metin.replace(karar, "if eski is not None:"), encoding="utf-8")
+    kopya.write_text(metin.replace(karar, "guncel = True"), encoding="utf-8")
     kirmizi("değişmedi", lambda: artimli(d, bek, arac=kopya), d, eski)
     artimli(d, bek)
 
