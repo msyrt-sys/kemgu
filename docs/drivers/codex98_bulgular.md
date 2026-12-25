@@ -128,6 +128,8 @@ Dört saat modeli saniyede bir adım ve beklemeler kaldırılmış halde. Gerçe
 | C98-018 | Yüksek | `--llvm ornek.kem >&-` | Başarısızlık ve stdout yönlendirmesi için öneri | 0 ve boş stderr. Aynı çıkış yolu |
 | C98-019 | Düşük | `--llvm ornek.kem`, okuru önceden kapanmış boru | Görev ölçütüne göre yazma tanısı | SIGPIPE (−13), boş stderr. İşletim sisteminin olağan davranışı. Derleyici sözleşmesinde açık hüküm yok |
 
+**C98-015 kapandı [D-????].** Tek satırda neden (dizin, uzun ad, izin, yok, üst dizin yok), yol ve yapılacak iş; çıkış 1. Uzantısı unutulan dosyada `.kem`li ad önerilir.
+
 **C98-017 ve C98-018 kapandı [D-????].** `main` çıkışta standart çıktıyı boşaltır; herhangi bir yazma başarısızsa stderr'e nedeni ve ne yapılacağını yazar, çıkış 1. Derleyicinin tek çıktı yolu budur (`-o` yok, `--birim` ve `--arayuz` da stdout'a yazar), sekiz kip ve `--lsp` ayrı ölçülür. Kullanıcı programlarındaki `yazdir` değişmedi. **C98-019** kusur değil: okuru kapanmış boruda SIGPIPE ile bitmek (`kemgu --llvm a.kem | head`) olağan Unix davranışıdır; `tests/girdi98/acik.tsv` satırı bu davranışı sabitler.
 
 Komutlar depo kökünde `build/kemgu` ile, örnekler `test/cli_korpus/` altındaki dosyalarla tekrarlanır. `--llvm` hata kodu ve konumu kısa biçimde yazıyor. İnsan için açıklama `--check` kipinde.

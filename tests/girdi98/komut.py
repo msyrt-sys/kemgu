@@ -87,11 +87,15 @@ def dosyalar(d, k):
                 ek.update(user=65534, group=65534, extra_groups=[])
             p = calistir(d, ["--llvm", ad], **ek)
             dogru((etiket, p), p.returncode == 1 and not p.stdout and p.stderr)
-            eski = (b"Dosya acilamadi: " + ad.encode() + b"\n" if ad != "." else b"")
-            eski += b"Kaynak okunamadi\n"
-            k.dene(etiket, "önerisiz" if p.stderr == eski else None)
+            tur = {"eksik": "'eksik.kem' yok. Adi", "dizin": "'.' bir dizin. Icindeki", "izin": "'kapali.kem' var ama acilamadi. Okuma iznini",
+                   "uzun": "cok uzun (5004 bayt). Dosya adi en cok 255"}[etiket]
+            dogru((etiket, p.stderr), p.stderr.count(b"\n") == 1 and tur.encode() in p.stderr)
     finally:
         dosya.chmod(0o600)
+    for ad, tur in (("ornek", "'ornek' yok. 'ornek.kem' mi demek istediniz?"), ("yok/a.kem", "('yok' dizini bulunamadi)"),
+                    ("ş"*300, "'" + "ş"*20 + "...' cok uzun (600 bayt)")):
+        p = calistir(d, ["--check", ad])
+        dogru((ad[:20], p.stderr), (p.returncode, p.stdout) == (1, b"") and tur.encode() in p.stderr)
     p = calistir(d, ["--check", "eksik.kem", "ornek.kem"])
     if p.returncode == 0:
         dogru("iki kaynak", b"OK: ornek.kem" in p.stdout)

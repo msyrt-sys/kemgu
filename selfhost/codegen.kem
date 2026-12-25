@@ -33434,6 +33434,39 @@ işlev kip_mi(a: metin) -> mantıksal {
     ver metin_esit(a, "--llvm") veya metin_esit(a, "--check") veya metin_esit(a, "--checkdump") veya metin_esit(a, "--token")
       veya metin_esit(a, "--parse") veya metin_esit(a, "--ast") veya metin_esit(a, "--arayuz") veya metin_esit(a, "--bagimliliklar");
 }
+// [D-????] C98-015: açılamayan kaynağın nedeni (dizin · uzun ad · izin · yok), yolu ve yapılacak iş. Çıkış 1.
+işlev kaynak_yok(yol: metin) -> tam32 {
+    değişken m: metin = metin_birlestir(metin_birlestir("Kaynak okunamadi: '", yol), "'");
+    değişken diz: metin = dizin_al(yol);
+    değişken n: tam32 = metin_uzunluk(yol);
+    değişken bas: tam32 = 0;
+    eğer metin_uzunluk(diz) > 0 { bas = metin_uzunluk(diz) + 1; }
+    değişken ad: metin = metin_kes(yol, bas, n - bas);
+    eğer dosya_dizin_var_mi(yol) { m = metin_birlestir(m, " bir dizin. Icindeki bir .kem dosyasinin yolunu verin."); }
+    değilse eğer (metin_uzunluk(ad) > 255) veya (n > 4095) {
+        değişken k: tam32 = 40;
+        iken (bayt(yol, k) >= 128) ve (bayt(yol, k) < 192) { k = k - 1; }   // harfi bölme
+        m = metin_birlestir(metin_birlestir("Kaynak okunamadi: '", metin_kes(yol, 0, k)), "...' cok uzun (");
+        m = metin_birlestir(metin_birlestir(m, tam64_str(n olarak tam64)), " bayt). Dosya adi en cok 255, yol en cok 4095 bayt olabilir.");
+    }
+    değilse {
+        eğer metin_uzunluk(diz) == 0 { diz = "."; }
+        değişken l: metin = dosya_dizin_listele(diz);
+        eğer dosya_dizin_var_mi(diz) == yanlış {
+            m = metin_birlestir(m, metin_birlestir(metin_birlestir(" yok ('", diz), "' dizini bulunamadi). Yolu ve calisma dizinini denetleyin."));
+        }
+        değilse eğer dosya_gecerli(l) == yanlış { m = metin_birlestir(m, " acilamadi. Dizinin ve dosyanin okuma iznini denetleyin."); }
+        değilse eğer metin_icerir(metin_birlestir(metin_birlestir("/", l), "/"), metin_birlestir(metin_birlestir("/", ad), "/")) {
+            m = metin_birlestir(m, " var ama acilamadi. Okuma iznini denetleyin.");
+        }
+        değilse eğer dosya_var_mi(metin_birlestir(yol, ".kem")) {
+            m = metin_birlestir(m, metin_birlestir(metin_birlestir(" yok. '", yol), ".kem' mi demek istediniz?"));
+        }
+        değilse { m = metin_birlestir(m, " yok. Adi ve calisma dizinini denetleyin."); }
+    }
+    yazdir_hata(m);
+    ver 1;
+}
 işlev kullanim_yaz() -> tam32 {
     yazdir_hata("Kullanim: kemgu [kip] [bayraklar] [dosya | -]   (dosya yoksa standart girdi)");
     yazdir_hata("  --check       tip denetimi (varsayilan kip), okunur tanilar, hata varsa cikis 1");
@@ -33559,12 +33592,7 @@ işlev derleyici_ana() -> tam32 {
     değişken kaynak: metin = "";
     eğer metin_esit(yol, "") veya metin_esit(yol, "-") { kaynak = kaynak_oku("-"); yol = "<stdin>"; }
     değilse {
-        değişken dizin: mantıksal = dosya_dizin_var_mi(yol);
-        eğer dizin veya (dosya_var_mi(yol) == yanlış) {
-            eğer dizin == yanlış { yazdir_hata(metin_birlestir("Dosya acilamadi: ", yol)); }
-            yazdir_hata("Kaynak okunamadi");
-            ver 1;
-        }
+        eğer dosya_dizin_var_mi(yol) veya (dosya_var_mi(yol) == yanlış) { ver kaynak_yok(yol); }
         kaynak = kaynak_oku(yol);
     }
     // [D-971] G52: `--llvm` yolu ilk ayrıştırmayı (yalnız parse kapısı + `kullan` listesi için) BÖLGE-KAPALI
