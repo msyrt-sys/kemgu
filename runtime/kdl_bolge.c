@@ -455,8 +455,8 @@ uint64_t kdl_tahliye_tasinan(const KdlTahliye *t) { return t ? t->say : 0; }
  *   - kdl_bolge_kullanim(b): blokların KULLANILAN bayt toplamı (tahliye eşiği bununla ölçülür).
  *   - kdl_bolge_bayt(b): blokların KAPASİTE toplamı (testte "ana bölge sınırlı mı" ölçümü).
  *   - kdl_bolge_ekle(ust, alt): `ver` ile döngüden çıkışta R topluca serbest BIRAKILMAZ — dönen değer
- *     R'yi gösterebilir. Alt'ın blok listesi kopyalamadan ust'un listesinin SONUNA eklenir (ust'un
- *     etkin bloğu değişmez). Alt'ın kabuğu ust ile birlikte bırakılır: taşınan dizi başlıkları onu
+ *     R'yi gösterebilir. Alt'ın blok listesi kopyalamadan ust'un listesine, etkin bloğun ARDINA
+ *     eklenir (etkin blok değişmez). Alt'ın kabuğu ust ile birlikte bırakılır: taşınan dizi başlıkları onu
  *     gösterir (kdl_bolge_asil). Sayaç dengesi: serbest_sayisi++. */
 uint64_t kdl_bolge_kullanim(const KdlBolge *b) {
     uint64_t n = 0;
@@ -476,8 +476,12 @@ void kdl_bolge_ekle(KdlBolge *ust, KdlBolge *alt) {
     KdlBolgeBlok *son = ust->bas;
     if (!son) { ust->bas = alt->bas; }
     else {
-        while (son->sonraki) son = son->sonraki;
-        son->sonraki = alt->bas;
+        /* [D-????] Liste sırası önemsiz, yalnız baş (etkin blok) sabittir: hangi listenin sonu önce bulunursa oradan
+         * bağlanır. Yalnız ust yürünürse n eklemede n² blok gezilir (n modüllü derlemede sürenin yarısıydı). */
+        KdlBolgeBlok *as = alt->bas;
+        while (son->sonraki && as->sonraki) { son = son->sonraki; as = as->sonraki; }
+        if (son->sonraki) { as->sonraki = ust->bas->sonraki; ust->bas->sonraki = alt->bas; }
+        else son->sonraki = alt->bas;
     }
     ust->blok_sayisi += alt->blok_sayisi;
     KdlBolge *son_k = alt;
