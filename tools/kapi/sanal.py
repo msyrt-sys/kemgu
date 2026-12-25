@@ -79,7 +79,7 @@ def komut(kod, ad, w):
                     "-m", "512M", "-nic", "none", "-global", "virtio-mmio.force-legacy=false",
                     "-drive", f"file={w}/gpt.img,format=raw,if=none,id=d0,snapshot=on",
                     "-device", "virtio-blk-device,drive=d0", "-device", "ramfb",
-                    "-device", "virtio-tablet-device"]
+                    "-device", "virtio-tablet-device", "-device", "virtio-keyboard-device"]
     else:
         beklenen = ["qemu-system-x86_64", "-M", "q35", "-accel", "tcg", "-m", "512M", "-vga", "std",
                     "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
@@ -94,28 +94,34 @@ def komut(kod, ad, w):
 
 def arm(kod, w):
     from arm_kabuk_parite import ArmKabuk, ISTEM
-    from masa_ozet import arm_hazir
+    from arm_ramfb_kahin import Qmp, qmp_baglan
+    from oturum104 import Tablet, ODAK, hucre
     from ilk_arm97 import kos as ilk_oturum
     from qemu_arm import qemu_ac
     ac, tus, kapat = kod["konuk", "arm"].splitlines()
     seri = w / "masa-arm.log"
-    with seri.open("wb") as f, qemu_ac(komut(kod, "arm", w) + ["-display", "none"],
+    soket = w / "qmp105"
+    ek = ["-display", "none", "-qmp", f"unix:{soket},server=on,wait=off"]
+    with seri.open("wb") as f, qemu_ac(komut(kod, "arm", w) + ek,
                                       stdin=subprocess.PIPE, stdout=f) as p:
         c = ArmKabuk(seri, p)
         if c.bekle(ISTEM, sure=60).count(ISTEM) != 1:
             raise ValueError("ARM64 açılışı yinelendi")
         ilk_oturum(c)
         c.yaz(ac.encode()+b"\n")
-        hazir, alanlar = arm_hazir(c)
-        if hazir != b"MASAUSTU HAZIR 640x400" or len(alanlar) != 4:
-            raise ValueError("RAMFB masaüstü eksik")
-        c.yaz(tus.encode())
-        if c.bekle(ISTEM) != ISTEM:
-            raise ValueError("ARM64 kabuğa dönmedi")
+        if tus != "Esc":
+            raise ValueError("ARM64 masaüstünden çıkış tuşu farklı")
+        with qmp_baglan(soket, p) as sock, sock.makefile("wb", buffering=0) as fw, sock.makefile("rb") as fr:
+            masa = Tablet(w, c, Qmp(fw, fr), Path("build/kem_os.img"))
+            hucre(masa, 72, 68, "Terminal 1", arka=ODAK, sure=60)
+            masa.hazir()
+            masa.vurus("esc")
+            if c.bekle(ISTEM) != ac.encode()+b"\n"+ISTEM or masa.bos() != 3584:
+                raise ValueError("ARM64 kabuğa dönmedi")
         c.yaz(kapat.encode()+b"\n")
         if p.wait(timeout=15) or not seri.read_bytes().endswith(b"ARM PSCI SYSTEM_OFF\n"):
             raise ValueError("ARM64 kapanmadı")
-    print("ARM64 640×400, kabuk ve PSCI kapanışı", flush=True)
+    print("ARM64 ELF 1280×800, kabuk ve PSCI kapanışı", flush=True)
 
 
 def x86(kod, w):
