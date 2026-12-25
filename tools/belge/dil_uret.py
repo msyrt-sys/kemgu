@@ -118,7 +118,7 @@ def ilgili(kod):
     if onek == "G":
         return {1: "BEL-004", 2: "BEL-004", 3: "TIP-004", 4: "TIP-005"}.get(n, "BEL-001")
     if onek == "L":
-        return "SOZ-003" if n >= 9 else "BEL-002"
+        return "SOZ-001" if n == 13 else "SOZ-003" if n >= 9 else "BEL-002"
     return {"AS": "BEL-004", "BL": "BEL-003", "CP": "BEL-003", "CT": "ES-002",
             "DRF": "ES-001", "LC": "BEL-002", "LR": "BEL-002", "M": "TIP-007", "MM": "BEL-003",
             "RT": "ES-003", "V": "TIP-008"}[onek]
@@ -139,8 +139,8 @@ def tanilar():
     }
     for kod in sorted(neden):
         kurallar = [ilgili(kod)]
-        if kod in ("L001", "L002", "L005"):
-            kurallar.append("SOZ-003" if kod != "L005" else "SOZDIZIM-001")
+        if kod in ("L001", "L002"):
+            kurallar.append("SOZ-003")
         if kod in diger_kural:
             kurallar.append(diger_kural[kod])
         if re.fullmatch(r"P35[0-5]", kod):

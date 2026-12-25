@@ -1059,7 +1059,15 @@
 - [ ] G139 [S] (D-1073 sırasında ölçüldü) dönüşü olan kısa `iken doğru` döngüsü her çağrıda tahliye bölgesi açıyor: kabukta +51 MB. Ömür boyu döngüden ayrılmalı.
 - [x] G126 [S] (D-1073) (D-1069 sırasında görüldü, eski) yalnız İÇ modülde (`modül m { kullan … }`) yazılan `kullan` `--check`ten geçip IR üretiminde düşebiliyor.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
-- [ ] G122 [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyor.
+- [x] G122 (✓ D-1074) [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyordu; beklenmeyen karakter artık L013.
+- [ ] G151 [S] (D-1074 sırasında ölçüldü) L001 ve L002 de iki kuralı topluyor. Sözcükleyicide birer yer (`metin_emit` kapatılmamış metin, `ham_emit`
+  kapatılmamış ham metin), gerisi lineer tüketim ve taşıma; kapatılmamış tırnak yazan kullanıcı "lineer deger tuketilmedi (kapsam sonunda sizar) ya da
+  kapatilmamis metin" okuyor. L005'te izlenen yol: sözcük anlamı boş koda (L014, L015) taşınır, lineer anlam yerinde kalır.
+- [ ] G152 [S] (D-1074 sırasında görüldü) tanı dizininde L012 (kapatılmamış yorum) DT-SOZ-003'e bağlı, kuralı DT-SOZ-001'de yazılı (`dil_uret.py` `ilgili`).
+- [ ] G153 [S] (D-1074 sırasında ölçüldü, D-1069…D-1072 arasında geldi) modül sayısına göre denetim yeniden karesele yakın: 2000 → 8000 `kullan`da CPU
+  0,063 → 0,556 sn (8,9 kat); te102'nin derleyicisinde 0,048 → 0,203 (4,2 kat). `calistir_girdi98`in eşiği 9: kapı yük altında kırmızı/yeşil oynuyor.
+- [ ] G154 [S] (D-1074 sırasında ölçüldü, eski) `generic` şekli `--llvm` n = 2000 → 8000'de 7,7 kat (0,032 → 0,249 sn, hızlı çekirdekte en az): eşik 9'a yakın,
+  yük altında aynı kapıyı düşürebiliyor (10,1 ölçüldü).
 - [ ] G123 [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
   FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
@@ -6255,6 +6263,11 @@
   boş metin veriyordu. D-1070 ölçümünde ARM kabuğu geçerli dosya adına "dosya adi veya boyu" dedi (kod noktaları dizisi ayrılamamış). Artık konakta ve çekirdekte
   `PANIK: bellek bitti`; sonucu denetleyen çağıran `kdl_bolge_ayir_dene` kullanır (dizi büyütme kendi iletisini korur, ön ayırma ipucudur). Kilit, semafor, bariyer ve
   kanal oluşturma da panik verir: boş tutamaçta kilit işlemsiz sayılıyordu. Kapı `calistir_bellek_bitti` (18 koşu; eski çalışma zamanında 12'si kırmızı).
+- 2026-12-25 D-1074 (G122, H1): sözcükleyicinin "beklenmeyen karakter" tanısı L005'ten L013'e taşındı. L005 yalnız lineer tüketim tutarsızlığıdır (lineer
+  belge, kitap, garanti tablosu ve korpus onu bu anlamda kullanıyor); `1 @ 2` yazan kullanıcı "lineer tuketim dallar arasinda tutarsiz ya da beklenmeyen
+  karakter" okuyordu, şimdi "beklenmeyen karakter". NUL baytı da L013. Kod seçimi: L003, L006, L013, L014 boştu; L013 sözcük kodlarının (L009–L012) devamı,
+  L003 lineer belgede ayrılı. Eski sözcük belgesinin hiç uygulanmamış kod tablosu derleyicininkiyle değişti. Kural DT-SOZ-001'e yazıldı (`ret L013` örneği).
+  Kabul/ret değişmedi, yalnız kod: altında 2 program, C mirasında 1 beklenti (30 tanı).
 - 2026-12-25 D-1073 (G126, H3): İÇ MODÜLDE `kullan`. DT-MOD-002 `kullan`ı modül gövdesinde de sayar; derleyici yalnız dosya düzeyindekini yüklüyordu.
   Artık denetim, IR, `--bagimliliklar` ve `--birim` iç modüldekini de yükler; ad o modülde ve onun iç modüllerinde görünür. `genel kullan` iç modülden
   yeniden yayımlar ve gelen işlevin imzası denetlenir. SESSİZ YANLIŞ da kapandı: iç modülün seçtiği `kat`, üst düzeydeki aynı adlı işleve bağlanıyordu

@@ -565,22 +565,21 @@ hata[L001]: kapatılmamış metin literali
 
 ### 7.2 Hata Kodları
 
+Derleyicinin sözcükleyicide verdiği kodlar [D-1074]:
+
 | Kod | Açıklama |
 |-----|----------|
 | L001 | Kapatılmamış metin literali |
-| L002 | Kapatılmamış karakter literali |
-| L003 | Kapatılmamış blok yorumu |
-| L004 | Kapatılmamış raw metin literali |
-| L005 | Geçersiz kaçış dizisi |
-| L006 | Geçersiz sayı formatı |
-| L007 | Geçersiz UTF-8 byte dizisi |
-| L008 | Beklenmeyen karakter |
+| L002 | Kapatılmamış raw metin literali |
 | L009 | Boş karakter literali |
-| L010 | Karakter literalinde birden fazla karakter |
-| L011 | Sayıda geçersiz underscore konumu |
-| L012 | Hex/binary/octal literalde geçersiz rakam |
-| L013 | Unicode kaçışında geçersiz kod noktası |
-| L014 | Tanımlayıcı çok uzun (>255 byte) |
+| L010 | Karakter literalinde birden fazla karakter (ya da kapatılmamış karakter literali) |
+| L011 | Geçersiz raw metin başlangıcı |
+| L012 | Kapatılmamış blok yorumu |
+| L013 | Beklenmeyen karakter (NUL baytı dahil) |
+
+L001 ve L002 lineer tiplerde de kullanılır; L004, L005, L007 ve L008 yalnız
+[lineer tip](KEMGU_Linear_Types_Spec_V1.md) kodlarıdır. Bu tablonun ilk sürümündeki geçersiz kaçış, sayı biçimi, UTF-8,
+alt çizgi konumu, taban dışı rakam, kod noktası ve ad uzunluğu kodları hiç uygulanmadı.
 
 ### 7.3 Satır/Sütun Takibi
 
@@ -745,9 +744,9 @@ Her token tipi için en az:
 
 // Underscore sayılar
 "1_000"      → TOK_TAMSAYI, değer = 1000
-"1__000"     → TOK_HATALI, L011
+"1__000"     → TOK_TAMSAYI (alt çizgi konumu denetlenmez)
 "_değer"     → TOK_TANIMLAYICI (underscore ile başlayan = tanımlayıcı)
-"1_"         → TOK_HATALI, L011
+"1_"         → TOK_TAMSAYI
 
 // Raw metin
 r"basit"             → TOK_HAM_METIN
@@ -764,7 +763,7 @@ r##"r#"iç"#"##       → TOK_HAM_METIN
 
 // İç içe yorum
 "/* /* iç */ dış */"  → yorum (tamamen atlanır)
-"/* kapatılmamış"     → TOK_HATALI, L003
+"/* kapatılmamış"     → TOK_HATALI, L012
 ```
 
 ---
