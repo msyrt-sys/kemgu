@@ -6138,6 +6138,9 @@
   - D-1064 (H0, C98-006…011, 020): derleyicinin sona eklenen koşut dizileri (yerel, alan, varyant, metot, `uygula`, generic örnek, modül yolu)
     `Dzn` karma dizininden aranır, ilk/son sıra ve gölge kuralı aynı, IR birebir. n = 8000 yerelde `--llvm` 52,9 → 0,4 sn, bellek 961 → 44 MB.
     `kdl_bolge_ekle` son bloğu saklar. Kapı: `calistir_girdi98` içindeki ölçek ölçümü, 30 şekilde n → 4n CPU oranı en çok 9.
+  - D-1068 (H0/H1): yerel yapının tek alanını okumak (`x.a`) artık yalnız o alanı yükler. Bütün yapıyı yükleyip `extractvalue` almak 795 alanlı
+    `Ayr`da LLVM'in IPSCCP geçişini patlatıyordu: derleyiciyi derlemek 11,2 GB / 180 sn → 0,5 GB / 47 sn, makine kodu aynı boy. #557/#558'in Linux
+    CI'ı bu yüzden beş kez ~4. dakikada makineyle birlikte düştü (16 GB'ta iki 11 GB'lık clang yan yana). Tohum yenilendi. Denetim: `derleme_olcum`.
   - D-1065 (H5/H3, C101-001): çekirdeğin dil kanalında (`kdl_kanal_gonder/al`, `runtime/kem_heap.kem`) ikinci gönderen ya da ikinci alan
     varken program duruyordu: dolu/boş sınaması, hücre erişimi ve indis yayını ayrı adımlardı, araya kesmeyle giren görev aynı indisi okuyordu.
     Artık tek deneme (`kem_kanal_dene_yaz/oku`) bölünmezdir; `test/x86_heap_bagla.py` onu malloc/free gibi `smp_kanal_yaz/oku`ya bağlar (tek CPU'da
