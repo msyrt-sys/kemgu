@@ -7,7 +7,6 @@ from io import BytesIO
 from tempfile import TemporaryDirectory
 
 from PIL import Image
-from bekle import bekle
 from dalga12_fat import Fat
 from kabuk100 import seri_komut
 from seri_akis import SeriAkis
@@ -115,6 +114,9 @@ def dosyalar(c):
 
     islem('f4', 'Yeni klasör:', 'yeni')
     sec(c, 'asli.bin')
+    # FAT ayrı bir dosyanın üstüne yazmayı zaten reddeder. Aynı yol ise
+    # alt katmanda farklı hata verir. Her iki durumda da açık bir uyarı iste.
+    islem('f6', 'Taşı hedefi:', 'asli.bin', 'Hedef zaten var')
     islem('f5', 'Kopyala hedefi:', 'dolu.bin', 'Hedef zaten var')
     goruntu(c, 'dosyalar')
     islem('f5', 'Kopyala hedefi:', 'ara.bin')
