@@ -464,7 +464,8 @@ işlev main() -> tam32 { ver al::<tam32, tam8>(3); }
 
 ### DT-TIP-007 Kapalı tipler ve eşleşme
 
-Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır.
+Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır. Bir çeşit en çok
+256 varyant bildirir; fazlası T052 ile reddedilir.
 `seçimlik<T>` için `değer(x)` veya `hiç`, `sonuç<T,H>` için `tamam(x)`
 veya `hata(e)` kullanılır. `eşleş` kolları sırayla dener. Bir ad yükü
 bağlar. `_` kalanları kabul eder. Desenler iç içe yazılabilir ve
