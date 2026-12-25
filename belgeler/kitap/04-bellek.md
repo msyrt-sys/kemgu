@@ -11,8 +11,9 @@ Bunun bir bedeli var. Aynı bölgede sürekli yeni dizi üreten uzun bir
 döngü bellek biriktirebilir. En dıştaki `iken doğru` döngüsünde derleyici
 bunu kendisi çözer: bölge yeterince büyüyünce, tur başında yaşayan
 değerleri yeni bir bölgeye taşır ve eskisini kapatır. Duraklama yaşayan
-verinin boyuyla orantılıdır, döngü boştayken hiç olmaz. Kapanış tutan bir
-döngüde ve koşullu döngülerde (`iken i < n`) taşıma yapılmaz; oralarda
+verinin boyuyla orantılıdır, döngü boştayken hiç olmaz. Döngü başlarken
+kapsamda bir kapanış, kanal, görev ya da generic tipli değer varsa taşıma
+yapılmaz. Koşullu döngülerde de (`iken i < n`) yapılmaz. Oralarda
 mümkünse mevcut diziyi güncelle. `--tahliye-yok` taşımayı kapatır.
 
 ## Ödünç alma ve sınır
