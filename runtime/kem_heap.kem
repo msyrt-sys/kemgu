@@ -21,7 +21,7 @@ küresel değişken kem_global_bolge: tam64 = 0;   // K4b: lazy tek global bölg
 // runtime'ını içermeyen çekirdekler de kem_dizi_buyut'u bağlayabilsin.
 küresel değişken kem_tahliye_etkin: tam64 = 0;
 
-// [D-????] G110: GÖREVE ÖZGÜ durum (konakta _Thread_local, D-1042). Koşan görevin değeri bu küresellerdedir;
+// [D-1060] G110: GÖREVE ÖZGÜ durum (konakta _Thread_local, D-1042). Koşan görevin değeri bu küresellerdedir;
 // kem_preempt (kem_gorev_cekirdek.kem) geçişte eskisini saklar, yenisini yükler → kdl_global_bolge_al ve
 // kdl_bolge_ayir'in hızlı yolu kilit ya da maske ÖDEMEZ. Görevsiz programlarda hep 0. Tahliye üçlüsü
 // kem_tahliye.kem'indir; tahliyesiz çekirdekler de kem_preempt'i bağlayabilsin diye burada durur.
@@ -38,7 +38,7 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
 }
 
 // C-ABI malloc: void* malloc(size_t) → @malloc(i64)->ptr.
-// [D-????] Bu iki giriş KİLİTSİZDİR (kullanıcı programı da bu dosyayı bağlar, orada kesme maskelenemez).
+// [D-1060] Bu iki giriş KİLİTSİZDİR (kullanıcı programı da bu dosyayı bağlar, orada kesme maskelenemez).
 // Dil görevi ya da ikinci çekirdek koşturan çekirdek test/x86_heap_bagla.py ile smp_heap_ayir/iade'ye bağlanır.
 çıplak işlev malloc(n: tam64) -> *tam8 { ver kem_heap_ayir(n); }
 çıplak işlev kem_heap_ayir(n: tam64) -> *tam8 {
@@ -147,7 +147,7 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
     ver blk;
 }
 
-// [D-????] Bölgeden ayıran tek görev sahibidir: bump ilerletmesi kilitsizdir.
+// [D-1060] Bölgeden ayıran tek görev sahibidir: bump ilerletmesi kilitsizdir.
 çıplak işlev kem_bolge_sahiplen(b: tam64, gorev: tam64) {
     değişken p: *tam32 = (b + 12) olarak *tam32;
     *p = gorev olarak tam32;
@@ -327,7 +327,7 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
     değişken gp: *tam64 = (da + 24) olarak *tam64;
     değişken gv: tam64 = kem_bolge_asil(*gp);
     eğer gv != 0 {
-        // [D-????] Kanaldan gelen dizinin bölgesinden göndericisi hâlâ ayırıyor olabilir → çağıranınki.
+        // [D-1060] Kanaldan gelen dizinin bölgesinden göndericisi hâlâ ayırıyor olabilir → çağıranınki.
         eğer kem_bolge_benim(gv) { ver gv olarak *tam8; }
         eğer (bolge olarak tam64) == 0 { ver kdl_global_bolge_al(); }
         ver bolge;

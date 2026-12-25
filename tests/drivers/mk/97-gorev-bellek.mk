@@ -1,4 +1,4 @@
-# [D-????] G110 · dil görevlerinde ayırıcı, genel bölge ve görev bölgesi: üretim çekirdeği + sık kesme + sabotaj.
+# [D-1060] G110 · dil görevlerinde ayırıcı, genel bölge ve görev bölgesi: üretim çekirdeği + sık kesme + sabotaj.
 ifndef GOREV_BELLEK_DAHIL
 GOREV_BELLEK_DAHIL := 1
 

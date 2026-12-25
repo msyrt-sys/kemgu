@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[D-????] kem_uart_bayt'tan COM1'e giden yolu çağrı grafı üzerinde doğrula.
+"""[D-1061] kem_uart_bayt'tan COM1'e giden yolu çağrı grafı üzerinde doğrula.
 
 İşlevin kendi gövdesinde `outb` aramak iki yönde de yanılıyordu. Port erişimi yardımcıda
 kalınca kapı kırmızı oluyor, yalnız karalama yazmacı sınaması gömülünce veri yazımı

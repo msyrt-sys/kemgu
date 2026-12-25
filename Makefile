@@ -356,6 +356,12 @@ test_tumu: calistir_garanti
 calistir_garanti: $(BUILD)/codegen$(EXE)
 	@python3 -B -X utf8 tools/derleme/garanti.py --derleyici $(BUILD)/codegen$(EXE) --sargi-tam --is 8
 
+# [D-????] Aynı kaynak tek dosyada ve iki dosyaya bölünmüş (kaynak modül, arayüz) aynı tanıları verir. Geniş küme: MODUL_CIFTI=--genis
+.PHONY: calistir_modul_cifti
+test_tumu: calistir_modul_cifti
+calistir_modul_cifti: $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/derleme/modul_cifti.py --derleyici $(BUILD)/codegen$(EXE) --is 8 $(MODUL_CIFTI)
+
 # Dizi sınır-güvenliği (D-069): OOB → panic invaryantı (segfault/sessiz-0 değil).
 calistir_dizi_sinir_test: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/dizi_sinir_harness.sh
@@ -4825,7 +4831,7 @@ kapi_sinifi_derleyici: \
 	calistir_artimli calistir_birim \
 	calistir_kullanici_metin \
 	calistir_bolge_tembel calistir_bolge_yonlendirme \
-	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_anotasyon calistir_esdeger calistir_check_kapisi \
+	calistir_cekirdek_onbellek calistir_bozma_taramasi calistir_uretken calistir_garanti calistir_modul_cifti calistir_anotasyon calistir_esdeger calistir_check_kapisi \
 	calistir_codegen_bootstrap \
 	calistir_derleme_olcum calistir_dizi_sinir_test calistir_drf_gorunurluk \
 	calistir_kanal_omru calistir_kripto_check \

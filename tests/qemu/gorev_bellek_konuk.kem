@@ -1,4 +1,4 @@
-// [D-????] G110: dil görevleri kesmeyle geçerken ayırıcı, genel bölge ve görev bölgesi sağlam mı.
+// [D-1060] G110: dil görevleri kesmeyle geçerken ayırıcı, genel bölge ve görev bölgesi sağlam mı.
 // tests/qemu/gorev_bellek_kahin.py bu dosyayı üretim çekirdeğinin (ARM64 ve x86_64) birleşik kaynağına ekler,
 // özgün main'i yeniden adlandırır, `gb_aralik` ile zamanlayıcıyı sıklaştırır. Her evre 3 görev + main koşar.
 //   HEAP   malloc/free: blok desenleri (çakışma), yığın döşemesi ve serbest liste (bozuk), canlı blok adedi (kayıp)

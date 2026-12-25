@@ -1,0 +1,31 @@
+// [D-1062] Başka dosyadan alınan `sabit`: gizlilik, tip, değişmezlik ve gerçekzamanlı maliyeti. Tek dosyada verilen her tanı
+// modülden (seçili, `m::ad`; kaynak ve arayüz) de aynı satırda verilir: ölçen tools/derleme/modul_cifti.py bu dosyayı kendisi böler.
+işlev c1(d: Dizi<tam32>) -> tam32 { ver d[GK]; }
+işlev c2() -> tam32 { eğer GK == 5 { ver 1; } ver 0; }
+işlev c3() -> tam32 { ver GK; }
+işlev c4() -> tam32 { ver GK / 2; }
+işlev c5() -> tam32 { değişken x = GK; eğer x == 5 { ver 1; } ver 0; }
+gerçekzamanlı işlev t1() -> tam32 { ver DZ[0]; }
+gerçekzamanlı işlev t2() -> tam32 { ver YK.v; }
+gerçekzamanlı işlev t3() -> metin { ver MB; }
+gerçekzamanlı işlev t4() -> tam32 { ver FN(2); }
+gerçekzamanlı işlev t5() -> tam32 { ver yavas(); }
+gerçekzamanlı işlev t6() { değişken x = OP; }
+işlev n1() { DZ[0] = 5; }
+işlev n2() { dizi_ekle(DZ, 5); }
+işlev n3() { YK.v = 3; değişken p = &değişken YK; }
+işlev n4() -> metin { ver YK.v; }
+işlev n5() -> metin { ver DZ[0]; }
+işlev n6() { FN = |x: tam32| x; MB = "b"; }
+işlev n7() -> &K { ver &YK; }
+işlev n8() -> metin { eşleş OP { değer(x) => { ver x; } hiç => { ver ""; } } }
+işlev n9(k: K) { için x: YK { } YK.yok(); YK.q; }
+işlev main() -> tam32 { ver 0; }
+yapı K { v: tam32; w: tam32; }
+sabit GK: sabitsüre<tam32> = sabitsüre_olustur(5);
+sabit DZ: Dizi<tam32> = [1, 2, 3];
+sabit YK: K = K { v: 1, w: 2 };
+sabit MB: metin = "a";
+sabit FN: işlev(tam32) -> tam32 = |x: tam32| x + 1;
+sabit OP: seçimlik<tam32> = değer(3);
+işlev yavas() -> tam32 { değişken d = [1, 2]; ver d[0]; }

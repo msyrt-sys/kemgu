@@ -709,7 +709,8 @@ işlevlere verilebilir, `genel` alanları okunabilir.
 Desende varyant `Çeşit::Varyant` ya da `modül::Çeşit::Varyant` diye
 anılır; modül yerine takma ad ve iç modül yolu da yazılabilir. Yolun
 modülü yoksa T016, üyesi yoksa T002, çeşidi özelse T041 verilir. Yol
-sınanan değerin çeşidini göstermelidir (T001).
+sınanan değerin çeşidini göstermelidir (T001). Yapı deseni de yolla
+yazılır: `modül::Yapı { alan }`.
 
 Ayrı modüllerdeki aynı adlı yapı, çeşit ve özellikler ayrı tiplerdir.
 `kullan` adı yazıldığı dosya ya da modül gövdesinde geçerlidir; aynı

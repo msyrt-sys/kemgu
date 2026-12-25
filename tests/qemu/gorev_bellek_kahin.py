@@ -1,4 +1,4 @@
-"""[D-????] G110: kesmeyle geçiş yapan dil görevlerinde çekirdek ayırıcısı, genel bölge ve görev bölgesi.
+"""[D-1060] G110: kesmeyle geçiş yapan dil görevlerinde çekirdek ayırıcısı, genel bölge ve görev bölgesi.
 
 Üretim çekirdeğinin Makefile'daki birleşik kaynağına `gorev_bellek_konuk.kem` eklenir, zamanlayıcı sıklaştırılır.
 QEMU `-icount` ile koşar: kesme talimat sayısına bağlıdır, sonuç konak yükünden bağımsız ve yinelenebilirdir.

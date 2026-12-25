@@ -112,7 +112,7 @@ cli"# çıktı("=r",&bayrak) bozulan("~{memory}") } }
 
 // SMP açılışında önce kilitler kurulur, sonra AP'ler başlatılır. Tek CPU'da taban sıfırdır.
 küresel değişken smp_bellek_kilitleri:tam64=0;
-// [D-????] G110: tek CPU'da da dil görevleri zamanlayıcı kesmesiyle geçer → kilit yerine yalnız IF kapanır,
+// [D-1060] G110: tek CPU'da da dil görevleri zamanlayıcı kesmesiyle geçer → kilit yerine yalnız IF kapanır,
 // çağıranın RFLAGS.IF'i geri yüklenir. Bariyer gerekmez: kesme aynı CPU'nun yazımlarını sırayla görür.
 çıplak işlev smp_bellek_kilit_al(ofs:tam64) -> tam64 {
     eğer smp_bellek_kilitleri==0 { ver kilit_kesme_kapat(); }

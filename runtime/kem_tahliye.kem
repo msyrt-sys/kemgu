@@ -8,7 +8,7 @@
 // (dilde ham işlev işaretçisinden çağrı yolu yok).
 // Bağımlılık: kem_heap.kem (malloc/free/memcpy/memset, kdl_bolge_* , kdl_global_bolge_al, kem_panik).
 // TEK ÇEKİRDEK (§9.6 A4): çok çekirdekli kabukta döngü bölgesi tek çekirdeğe aittir.
-// [D-????] Etkin döngü durumu (kem_tah_aktif_R, kem_tah_yigin_ust, kem_tah_son_yeni) göreve özgüdür: kem_heap.kem'de
+// [D-1060] Etkin döngü durumu (kem_tah_aktif_R, kem_tah_yigin_ust, kem_tah_son_yeni) göreve özgüdür: kem_heap.kem'de
 // tanımlı, kem_preempt görev geçişinde takas eder.
 // Düzenler (kem_heap.kem ile birebir):
 //   KdlBolge     { bas@0, blok_sayisi@8(i32) }

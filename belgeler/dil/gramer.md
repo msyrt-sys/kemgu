@@ -56,7 +56,7 @@ deyim = blok | "değişken" ad [ ":" tip ] "=" ifade ";" | "ver" [ ifade ] ";"
 koşullu = "eğer" koşul blok [ "değilse" ( blok | koşullu ) ] ;
 koşul = ? yapı oluşturma soneki kapatılmış ifade; ayraç içinde yeniden açılır ? ;
 kol = desen "=>" ( blok | ifade ";" ) ;
-desen = "_" | ad "{" [ ad { "," ad } [ "," ] ] "}"
+desen = "_" | ad { "::" ad } "{" [ ad { "," ad } [ "," ] ] "}"
       | ( ad { "::" ad } | "hiç" | "değer" | "tamam" | "hata" )
         [ "(" [ desen { "," desen } [ "," ] ] ")" ]
       | ? literal ile başlayan ifade ? ;

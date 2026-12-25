@@ -17,7 +17,7 @@ küresel değişken kem_psayi: tam64 = 0;     // görev sayısı (0=main dahil k
 çıplak işlev kg_yaz64(adr: tam64, v: tam64) { değişken p: *tam64 = adr olarak *tam64; *p = v; }
 çıplak işlev kg_oku64(adr: tam64) -> tam64 { değişken p: *tam64 = adr olarak *tam64; ver *p; }
 
-// [D-????] G110: göreve özgü çalışma zamanı durumu (konakta _Thread_local, D-1042). KG_PSP'nin aynı sabit
+// [D-1060] G110: göreve özgü çalışma zamanı durumu (konakta _Thread_local, D-1042). KG_PSP'nin aynı sabit
 // sayfasında, 16 görev × 4 sözcük: genel bölge, tahliye döngü bölgesi, çerçeve üstü, son taşıma yanıtı.
 // Genel bölge görev bitince SİLİNMEZ: görevin döndürdüğü metin onun içindedir; aynı numaralı sonraki görev sürdürür.
 küresel değişken kg_baglam_kuruldu: tam64 = 0;
