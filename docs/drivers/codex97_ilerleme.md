@@ -109,3 +109,101 @@ Tam takım, geniş takım, dayanıklılık ve tam takıma genişleyebilen seçic
   dağıtıcıda da var. 19 sayısal dönüş doğrudan veya en çok iki hizmet
   çağrısından çıkarılıyor. `kapat` dalının dönüşünü yalnız bellekte
   0'dan 5'e çeviren on ikinci sabotaj reddedildi.
+
+## Kapanış
+
+- `calistir_kurulum_qemu` ARM64 canlı görüntü karşılaştırmalarını, x86 USB
+  açılışını ve yalıtılmış PXE açılışını geçti. Beş küçük RAM açılışında
+  1 GiB üstü bellek sınaması atlandı. Ana hedefler atlanmadı.
+- `yedi97` 7/7, 81,2 sn. `calistir_bm_x86_log` dosyaya 8.183 bayt yazdı,
+  FAT denetimi geçti. `calistir_bm_x86_duzenle` on açılışı geçti.
+  `calistir_x86_masaustu_temel` boş çerçeve sayıları 94.140 → 90.546 → 94.140.
+- `dalga45-sanal-masa` ilk denemede 25 sn sonra konum beklentisinden
+  kaldı. Başlığın gidiş ve dönüşünü sınayan düzeltme ile 18 sn'de geçti.
+  Klavye, masaüstü ve ağ kanıtlarının eklenmesinden sonra 2862 satırın
+  971 tanesinde kapı bağı var. Kalan 1891 satır için doğrudan ölçüm yok.
+- `git fetch origin` sonrası `origin/main` (2b0a4ccd)
+  dalın atasıydı. `origin/entegre/86-90` (e20d6670)
+  birleştirildi. Görev dosyasının içeriği 4232759d ile aynı.
+  `origin/main` farkında 794 yol,
+  entegrasyon tabanında önceden 746 yol var.
+  Dalga 97'nin değiştirdiği 59 yol kapsam denetiminden geçti.
+  Üretilen tabloların tek yenilemesi 6b0d4664. Son denetim 65 dosyayı
+  yeniden yazmadan doğruladı.
+
+### Son başarılı koşular
+
+Linux ARM64 konakta `make -j2 <hedef>`, `dalga*` ve `lint` için
+`make -j2 -f tests/drivers/Makefile.drivers <hedef>` kullanıldı.
+`yedi97` için komut A bölümünde. Aynı anda en çok iki QEMU çalıştı.
+Tablodaki 66 hedefin son çıkış kodu sıfırdır. Süreler paylaşımlı konakta
+derleme ve önbellek beklemesini içerir. Tam takım entegrasyona bırakıldı.
+
+| Hedef | Saniye |
+|---|---:|
+| `calistir_belge_baglari` | 1 |
+| `calistir_bm_x86_ag_arac` | 42 |
+| `calistir_bm_x86_ag_l3` | 47 |
+| `calistir_bm_x86_ag_parca` | 23 |
+| `calistir_bm_x86_ag_udp` | 46 |
+| `calistir_bm_x86_belge15` | 133 |
+| `calistir_bm_x86_duzenle` | 224 |
+| `calistir_bm_x86_http` | 143 |
+| `calistir_bm_x86_klavye16` | 376 |
+| `calistir_bm_x86_log` | 383 |
+| `calistir_bm_x86_soket` | 15 |
+| `calistir_bm_x86_surec_abi` | 4 |
+| `calistir_bm_x86_tcp_kayip` | 126 |
+| `calistir_bm_x86_tcp_secenek` | 102 |
+| `calistir_bm_x86_tcp_temel` | 33 |
+| `calistir_bm_x86_tftp_teshis` | 197 |
+| `calistir_chatgpt_kopru` | 97 |
+| `calistir_kapi_kayit` | 1 |
+| `calistir_kilavuz` | 77 |
+| `calistir_kitap` | 35 |
+| `calistir_kurulum` | 574 |
+| `calistir_kurulum_qemu` | 78 |
+| `calistir_uretilenler` | 6 |
+| `calistir_x86_masaustu_temel` | 52 |
+| `calistir_x86_usb_cikar_tak` | 25 |
+| `calistir_x86_usb_cok_uc` | 22 |
+| `calistir_x86_usb_matris` | 68 |
+| `dalga42-belgeler` | 19 |
+| `dalga42-cubuk` | 14 |
+| `dalga42-dose` | 11 |
+| `dalga42-dosyalar` | 12 |
+| `dalga42-duvar` | 23 |
+| `dalga42-ekran-goruntusu` | 18 |
+| `dalga42-erisim` | 11 |
+| `dalga42-islemler` | 10 |
+| `dalga42-menu` | 8 |
+| `dalga42-odak` | 9 |
+| `dalga42-pano` | 9 |
+| `dalga42-surukle` | 13 |
+| `dalga42-takvim` | 8 |
+| `dalga42-uygulamalar` | 11 |
+| `dalga43-arama` | 13 |
+| `dalga43-ayarlar` | 31 |
+| `dalga43-bildirim` | 21 |
+| `dalga43-cop` | 28 |
+| `dalga43-galeri` | 11 |
+| `dalga43-kilit` | 52 |
+| `dalga43-kisayol` | 18 |
+| `dalga43-oturum` | 28 |
+| `dalga45-bilimsel-hesap` | 11 |
+| `dalga45-doseme` | 11 |
+| `dalga45-goruntu-alma` | 23 |
+| `dalga45-masa-yardim` | 28 |
+| `dalga45-otomatik-tema` | 46 |
+| `dalga45-pano-gecmis` | 18 |
+| `dalga45-pencere-gecisi` | 11 |
+| `dalga45-sanal-masa` | 18 |
+| `dalga45-simge-dose` | 18 |
+| `dalga45-takvim-not` | 18 |
+| `dalga49-arama` | 12 |
+| `dalga49-arsiv` | 12 |
+| `dalga49-ayarlar` | 17 |
+| `dalga49-giris` | 11 |
+| `dalga49-zip-yaz` | 11 |
+| `lint` | 5 |
+| `yedi97` | 81 |

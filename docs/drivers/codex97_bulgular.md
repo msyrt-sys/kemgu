@@ -46,3 +46,36 @@ garanti vermez. Derleyicide doğrulanmış bir C97 kusuru çıkmadı.
 07.43 durum dökümünden sonra `sonuc.md` için de çalıştırma denetimi
 eklendi. “Güncel” yalnız ilgili sütundaki denetimi ifade eder. Donanım
 yönergeleri için bu, yerel başvurularla sınırlıdır.
+
+## Kanıt dökümü
+
+Depo kökünde `python3 -B tools/belge/iddialar.py` komutunun son satırı
+yeni `build/belge97-*` dizinini verir. `iddialar.tsv` belge, başlangıç
+satırı, konu, tür, ifade, kapı ve ilgili deneyi içerir. `iletiler.tsv`
+kaynak konumlarını, `cagri.tsv` ve `hata.tsv` ABI karşılaştırmasını,
+`donusler.tsv` dönüş adaylarını, `durum.tsv` belge kapsamını kaydeder.
+
+| KEMGU_OS belgesi | Satır | Kapıya bağlı | Ölçülmüyor |
+|---|---:|---:|---:|
+| Kullanici_Kilavuzu | 1588 | 592 | 996 |
+| Program_Yazma | 202 | 146 | 56 |
+| Syscall_ABI | 363 | 111 | 252 |
+| Ag | 433 | 36 | 397 |
+| Klavye_Duzeni | 226 | 77 | 149 |
+| USB_Olaylari | 50 | 9 | 41 |
+| Toplam | 2862 | 971 | 1891 |
+
+Birimler davranış cümleleri, kod satırları, tablo girdileri ve bunlardaki
+adlar, yollar ve tuşlardır. Örneğin aynı seçenek birkaç yerde geçebildiği
+için 147 seçenek satırı 143 farklı komut ve seçenek çiftidir. Kapı bağı
+kaynak, tablo veya konuk denetimi olabilir. Bu sayılar davranış kapsamı
+yüzdesi vermez. Her komutun yardımı sınandı. Her komutun tüm davranışları
+ve seçenek birleşimleri konukta çalıştırılmadı.
+
+## Masaüstü başlığı
+
+`dalga45-sanal-masa` ilk koşuda Alt+Sağ sonrasında terminal başlığını
+eski konumunda bekledi. Pencere sürücüsündeki `pnc_adim` yatayda 8 piksel
+ilerler. Ekran kaydı da başlığın x=72'den x=80'e gittiğini gösterdi.
+Deney önce x=80 konumunu ve etkin masayı, ardından Alt+Sol ile x=72'ye
+dönüşü kontrol ediyor. Dört masa, odak ve yeniden açılış denetimleri geçti.
