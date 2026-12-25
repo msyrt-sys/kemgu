@@ -33451,7 +33451,18 @@ işlev kullanim_yaz() -> tam32 {
     yazdir_hata("  --help, -h    bu yardim");
     ver 0;
 }
+// [D-????] C98-017/018: derleyicinin bütün çıktısı standart çıktıya gider. Dolu diskte ya da kapalı çıktıda yazma sessizce
+// başarısız oluyor, çıkış 0 kalıyordu (kabukta yarım IR dosyası başarı sayılıyordu).
 işlev main() -> tam32 {
+    değişken rc: tam32 = derleyici_ana();
+    eğer dosya_yaz(dosya_ac("-", "yazma"), "") < 0 {
+        yazdir_hata("Cikti yazilamadi: standart ciktiya yazma basarisiz, uretilen cikti eksik.");
+        yazdir_hata("  Diskte bos yer oldugunu ve ciktinin acik bir dosyaya ya da boruya yonlendirildigini denetleyin (kemgu --llvm a.kem > a.ll).");
+        eğer rc == 0 { ver 1; }
+    }
+    ver rc;
+}
+işlev derleyici_ana() -> tam32 {
     // D-418: `--mimari <M>` bayrağı. Öncesinde SIRALI ayrıştırma vardı
     // (`arg_al(1)`=mod, `arg_al(2)`=yol) ve `--llvm --mimari aarch64 dosya.kem`
     // çağrısında `aarch64` DOSYA YOLU sanılıyordu → boş girdi, yalnız başlık

@@ -115,6 +115,15 @@ def yazma(d, k):
     os.close(oku)
     with os.fdopen(yaz, "wb", buffering=0) as f:
         boru = calistir(d, args, stdout=f)
+    # Her çıktı kipi, küçük çıktıda da (tampon ancak çıkışta boşalır) ve dil sunucusunda.
+    for kip in KIP + ["--lsp"]:
+        for ad, yon in (("dolu", ">/dev/full"), ("kapali", ">&-")):
+            p = subprocess.run(["sh", "-c", 'exec "$@" ' + yon, "sh", KEM, kip, "ana.kem"], cwd=d, timeout=15,
+                               input=paket("initialize", {}, 1) + paket("shutdown", no=2) + paket("exit"),
+                               stderr=subprocess.PIPE)
+            dogru((kip, ad, p.returncode, p.stderr), p.returncode == 1 and b"Cikti yazilamadi" in p.stderr)
+        p = calistir(d, [kip, "ana.kem"])
+        dogru((kip, "yazılabilir", p.stderr), p.returncode == 0 and p.stdout and b"yazilamadi" not in p.stderr)
     for ad, p in [("dolu", dolu), ("stdout", kapali), ("boru", boru)]:
         dogru(ad, p.returncode in (0, 1, 2, -signal.SIGPIPE))
         belirti = None

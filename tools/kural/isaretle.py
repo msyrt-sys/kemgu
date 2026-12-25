@@ -186,7 +186,7 @@ def isaretle(s):
             n = nokta(m.start(), "DIZI_" + m[3].upper(), "çalışma")
             ek(m.start(), f'eğer k95acik({n}) {{ ')
             ek(m.end(), f' }} değilse {{ yaz_str("{m[1]}k95_{m[2]}{"(ptr " if m[2].endswith("yapi") else ""}"); }}')
-        if f == "main":
+        if f == "derleyici_ana":
             a = s.index('eğer (np == 0) ve (p.hata_say > 0) {', im.end(), son)
             ek(s.index("{", a), f"ve k95acik({nokta(a, 'P000')}) ")
             ek(s.index("iken ai < arg_sayi()", im.end(), son),
