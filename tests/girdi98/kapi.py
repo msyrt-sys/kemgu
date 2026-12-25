@@ -1,4 +1,5 @@
 """Kısa kapı. Açık kusur yalnız ölçülen belirti birebir aynıysa tanınır."""
+import re
 from pathlib import Path
 
 from ortak import KORPUS, denetle
@@ -14,7 +15,7 @@ class Kayit:
         self.acik = {}
         for satir in Path(__file__).with_name("acik.tsv").read_text(encoding="utf-8").splitlines():
             no, ad, deger = satir.split("\t")
-            if ad in self.acik:
+            if ad in self.acik or not re.fullmatch(r"C98-[0-9]{3}", no) or not deger:
                 raise ValueError(ad)
             self.acik[ad] = (no, deger)
         self.say = 0
