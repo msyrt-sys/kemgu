@@ -19855,7 +19855,10 @@ işlev ikili_sag(s: metin) -> metin {
 // [D-1001] Dizgi çıkarsaması bilmiyorsa tam tip yolu denenir (generic alan/çağrı, işlev değeri çağrısı, `d.ic.v`).
 işlev ifade_tip(p: &değişken Ayr, idx: tam32, beklenen: metin) -> metin {
     değişken kk: tam32 = dizi_al(p.a_tk, idx);
-    eğer ((kk == TK_ERISIM) veya (kk == TK_CAGRI) veya (kk == TK_INDEKS) veya ((kk == TK_IKILI) ve (p.neg_lit == 0))) == yanlış {
+    değişken onb: mantıksal = (kk == TK_ERISIM) veya (kk == TK_CAGRI) veya (kk == TK_INDEKS) veya ((kk == TK_IKILI) ve (p.neg_lit == 0));
+    // [D-????] iç içe dizi literali: her düzey bütün iç tipi yeniden kuruyordu
+    eğer (kk == TK_DIZI_OLUSTUR) ve (dizi_al(p.a_cs, idx) > 0) { onb = dizi_al(p.a_tk, dizi_al(p.cocuk, dizi_al(p.a_cb, idx))) == TK_DIZI_OLUSTUR; }
+    eğer onb == yanlış {
         ver ifade_tip_ic(p, idx, beklenen);
     }
     eğer dizi_boyut(p.itb_a) == 0 {
@@ -23323,10 +23326,11 @@ işlev yuk_tasinmaz_mi(p: &değişken Ayr, tip: metin) -> mantıksal {
     ver yapi_var_mi(p, t) veya (cesit_var_mi(p, t) ve (cesit_enum_mi(p, t) == yanlış));
 }
 işlev drf_tip_kontrol(p: &değişken Ayr, tn: tam32) -> tam32 {
+    // [D-????] Yük yalnız iki kurucuda sorulur: her iç içe tipte iç tipi metne çevirmek d derinlikte d³ bayttı.
+    eğer (dizi_al(p.a_tk, tn) != TK_TIP_GOREV) ve (dizi_al(p.a_tk, tn) != TK_TIP_KANAL) { ver 0; }
     eğer tip_kesirli_arg_mi(p, tn) == yanlış { ver 0; }
     eğer (dizi_al(p.a_tk, tn) == TK_TIP_GOREV) { ver sekil_hata(p, tn, "DRF001"); }
-    eğer (dizi_al(p.a_tk, tn) == TK_TIP_KANAL) { ver sekil_hata(p, tn, "DRF006"); }
-    ver 0;
+    ver sekil_hata(p, tn, "DRF006");
 }
 // Değer bir kanal UCU projeksiyonu mu? `alan(k)` / `gönderen(k)` → yön adı.
 // Tipten okunamıyor: `alan<T>` annotasyonu TIP_KULLANICI'ya düşüyor ve ADI
