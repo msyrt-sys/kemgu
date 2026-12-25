@@ -1,0 +1,3 @@
+kullan ileti_ara;
+kullan ileti_ad;
+işlev main() -> tam32 { ver ileti_ara::say(); }

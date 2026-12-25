@@ -338,5 +338,29 @@
       "--check",
       "buyuk.kem"
     ]
+  },
+  "ileti_ad": {
+    "argv": [
+      "--check",
+      "--mimari",
+      "arm64",
+      "ileti_ad.kem"
+    ]
+  },
+  "ileti_alan": {
+    "argv": [
+      "--check",
+      "--mimari",
+      "arm64",
+      "ileti_alan.kem"
+    ]
+  },
+  "ileti_modul": {
+    "argv": [
+      "--check",
+      "--mimari",
+      "arm64",
+      "ileti_modul.kem"
+    ]
   }
 }
