@@ -1,0 +1,9 @@
+// ana_g107_ozel.kem için: iki modülün kendi tipleriyle örneklediği generic işlevler.
+özellik Olc { işlev olc(&kendin) -> tam64; }
+genel işlev olcum<T: Olc>(x: T) -> tam64 { ver x.olc(); }
+genel işlev rolcum<T: Olc>(x: &T) -> tam64 { ver x.olc(); }
+genel işlev ilk<T>(d: Dizi<T>) -> T { ver d[0]; }
+genel yapı K<T> { genel v: T; }
+genel işlev kv<T>(k: K<T>) -> T { ver k.v; }
+genel işlev ayni<T>(x: T) -> T { değişken d: Dizi<T> = [x]; ver d[0]; }
+genel işlev son<T>(d: Dizi<T>) -> T { ver d[dizi_boyut(d) - 1]; }

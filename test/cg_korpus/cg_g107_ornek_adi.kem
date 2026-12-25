@@ -1,0 +1,38 @@
+// [D-????] G107: IR'ı aynı olan ayrı tipler (`metin`/`Dizi<tam32>`, yükü aynı iki çeşit, `karakter`/`tam32`/`dtam32`/`mantıksal`) ve
+// ASCII dışı harfi atılınca adaş kalan yapılar (`Aş`/`Aç`, `Nx`/`N$x`) ayrı örnek alır. Önce ilk gelenin gövdesi/yerleşimi
+// paylaşılıyordu. Beklenen: 103 202 | 1 2 1 2 1 2 | 1 2 3 4 | 5 8589934592 2 5 8589934592 9 8 | 8589934592 2 3.
+özellik Olc { işlev olc(kendin) -> tam64; }
+işlev olcum<T: Olc>(x: T) -> tam64 { ver x.olc(); }
+uygula Olc için metin { işlev olc(kendin) -> tam64 { ver 100 + (metin_uzunluk(kendin) olarak tam64); } }
+uygula Olc için Dizi<tam32> { işlev olc(kendin) -> tam64 { ver 200 + (dizi_boyut(kendin) olarak tam64); } }
+çeşit E1 { A(tam32), B }
+çeşit E2 { C(tam32), D }
+uygula Olc için E1 { işlev olc(kendin) -> tam64 { ver 1; } }
+uygula Olc için E2 { işlev olc(kendin) -> tam64 { ver 2; } }
+uygula Olc için karakter { işlev olc(kendin) -> tam64 { ver 1; } }
+uygula Olc için tam32 { işlev olc(kendin) -> tam64 { ver 2; } }
+uygula Olc için dtam32 { işlev olc(kendin) -> tam64 { ver 3; } }
+uygula Olc için mantıksal { işlev olc(kendin) -> tam64 { ver 4; } }
+modül x { genel yapı N { genel a: tam64; genel b: tam64; } genel işlev y() -> N { ver N { a: 8589934592, b: 2 }; } }
+yapı N { a: tam32; }
+yapı Nx { a: tam32; }
+yapı Aş { v: tam32; }
+yapı Aç { a: tam64; b: tam64; }
+yapı K<T> { v: T; n: tam64; }
+işlev al<T>(k: K<T>) -> T { ver k.v; }
+işlev ay<T>(k: T) -> T { ver k; }
+işlev main() -> tam32 {
+  yazdir_tam64(olcum("abc")); değişken d: Dizi<tam32> = [1, 2]; yazdir_tam64(olcum(d));
+  yazdir_tam64(olcum(E1::A(5))); yazdir_tam64(olcum(E2::C(5)));
+  değişken e1: E1 = E1::B; değişken e2: E2 = E2::D;
+  yazdir_tam64(olcum(e1)); yazdir_tam64(olcum(e2)); yazdir_tam64(e1.olc()); yazdir_tam64(e2.olc());
+  yazdir_tam64(olcum('a')); yazdir_tam64(olcum(5)); yazdir_tam64(olcum(5 olarak dtam32)); yazdir_tam64(olcum(doğru));
+  değişken a: K<Aş> = K { v: Aş { v: 5 }, n: 1 };
+  değişken b: K<Aç> = K { v: Aç { a: 8589934592, b: 7 }, n: 2 };
+  yazdir_tam64(a.v.v olarak tam64); yazdir_tam64(b.v.a); yazdir_tam64(b.n);
+  yazdir_tam64(al(a).v olarak tam64); yazdir_tam64(al(b).a);
+  yazdir_tam64(ay(Aş { v: 9 }).v olarak tam64); yazdir_tam64(ay(Aç { a: 8589934592, b: 8 }).b);
+  değişken q = K { v: Nx { a: 3 }, n: 1 };
+  değişken p = K { v: x::y(), n: 2 };
+  yazdir_tam64(p.v.a); yazdir_tam64(p.v.b); yazdir_tam64(q.v.a olarak tam64);
+  ver 42; }

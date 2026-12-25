@@ -1,0 +1,5 @@
+// [D-????] Özelliği `K<tam64>` uygular; varsayılan metodu `K<metin>` alıcısında yoktur (T009). Önce sessizce kabul ediliyordu.
+özellik P { işlev iki(&kendin) -> tam64 { ver 2; } }
+yapı K<T> { v: T; }
+uygula P için K<tam64> { }
+işlev main() -> tam32 { değişken b: K<metin> = K { v: "abc" }; yazdir_tam64(b.iki()); değişken a: K<tam64> = K { v: 1 }; yazdir_tam64(a.iki()); ver 0; }

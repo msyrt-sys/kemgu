@@ -1,0 +1,25 @@
+// [D-????] G107: aynı adlı metot iki somut örnekte (`uygula K<tam64>`, `uygula K<metin>`), özelliğin varsayılan metoduyla, kapanışta,
+// görevde ve desende. Beklenen: 17179869184 6 17179869184 6 14 16 14 16 8589934593 mer! 8589934602 3006 abc!.
+özellik P { işlev temel(&kendin) -> tam64; işlev iki(&kendin) -> tam64 { ver kendin.temel() * 2; } }
+yapı K<T> { v: T; }
+uygula P için K<tam64> { işlev temel(&kendin) -> tam64 { ver kendin.v; } }
+uygula P için K<metin> { işlev temel(&kendin) -> tam64 { ver metin_uzunluk(kendin.v) olarak tam64; } }
+uygula P için Dizi<tam32> { işlev temel(&kendin) -> tam64 { ver 7; } }
+uygula P için Dizi<metin> { işlev temel(&kendin) -> tam64 { ver 8; } }
+uygula K<tam64> { işlev alt(&kendin) -> tam64 { ver kendin.v + 1; } }
+uygula K<metin> { işlev alt(&kendin) -> metin { ver metin_birlestir(kendin.v, "!"); } }
+işlev g<T: P>(x: &T) -> tam64 { ver x.iki(); }
+işlev main() -> tam32 {
+  değişken a: K<tam64> = K { v: 8589934592 }; değişken b: K<metin> = K { v: "abc" };
+  yazdir_tam64(a.iki()); yazdir_tam64(b.iki()); yazdir_tam64(g(&a)); yazdir_tam64(g(&b));
+  değişken c: Dizi<tam32> = [1]; değişken d: Dizi<metin> = ["a"];
+  yazdir_tam64(c.iki()); yazdir_tam64(d.iki()); yazdir_tam64(g(&c)); yazdir_tam64(g(&d));
+  yazdir_tam64(a.alt()); değişken m: K<metin> = K { v: "mer" }; yazdir_metin(m.alt());
+  değişken f = |x: tam64| a.alt() + x; yazdir_tam64(f(9));
+  eşleş görev_başlat(|| { değişken u: K<tam64> = K { v: 2 }; değişken w: K<metin> = K { v: "12345" }; ver u.alt() * 1000 + (metin_uzunluk(w.alt()) olarak tam64); }) {
+    tamam(t) => { yazdir_tam64(görev_birleştir(t)); }
+    hata(_h) => { ver 1; }
+  }
+  değişken s: seçimlik<K<metin>> = değer(b);
+  eşleş s { değer(q) => { yazdir_metin(q.alt()); } hiç => {} }
+  ver 42; }
