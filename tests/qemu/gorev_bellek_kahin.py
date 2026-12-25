@@ -87,7 +87,7 @@ def kos(*komut, **ayar):
 
 
 def cekirdek_kaynagi(ad):
-    """Makefile'ın üretim çekirdeği için birleştirdiği dosyalar (tek kaynak; tools/altin/yapi.py gibi)."""
+    """Makefile'ın üretim çekirdeği için birleştirdiği dosyalar (tek kaynak)."""
     cikti, _, giris = HEDEF[ad]
     satir, = re.findall(r'cat (runtime/kem_heap\.kem .*) > \$\(BUILD\)/' + re.escape(cikti),
                         (KOK / 'Makefile').read_text(encoding='utf-8'))
