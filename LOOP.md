@@ -6267,4 +6267,5 @@
   Eleman/şerit uyuşmazlığı T001, dizi/vektör/indis türü V020, eleman tipi V001, salt okunur hedef T022, gizli indis CT002, gerçekzamanlı işlevde RT005 (`dizi_al` gibi).
   Göze genişliği tipten bilindiği için dizinin kurulduğu her yolda başlıktaki genişlikle eşit olduğu ayrıca sınandı (cg_vektor_yukle_adim).
   Sınır taraması: 5 eleman tipi × N = 2, 4, 8 × 6 boy × 14 indis, -O0/-O2: 720 geçerli erişim doğru, 4320 geçersiz erişim panik. İlk sürüm generic işlevde
-  `vektor_sakla(d, 0, v + v)`yi yanlış reddediyordu (korpusta o şekil yoktu); sabotaj turunda sessiz kalan sekiz dal gereksiz çıktı ve silindi.
+  `vektor_sakla(d, 0, v + v)`yi yanlış reddediyordu (korpusta o şekil yoktu); sabotaj turunda sessiz kalan on bir daldan dokuzu gereksiz
+  çıktı ve silindi, ikisine örnek eklendi (cg_vektor_yukle_baglam, tc159_03).
