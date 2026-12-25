@@ -89,6 +89,13 @@ KANIT = {
 GIRDI = {
     "Alt+F1, oklar, Enter": "calistir_kilavuz",
     "Alt+F4": "calistir_kilavuz",
+    "Alt+Tab": "dalga42-odak",
+    "Başlığı çift tıklama": "dalga42-islemler",
+    "Başlıktaki çizgi, görev çubuğundaki düğme": "dalga42-islemler",
+    "Dosyalar'da F2, F5, F6": "dalga42-dosyalar",
+    "Ayarlar'da F2 ve F3": "dalga42-erisim",
+    "Görev çubuğundaki saate sol tıklama": "dalga42-takvim",
+    "Hesap makinesinde Enter": "dalga42-uygulamalar",
     "Düzenle'de Ctrl+S": "calistir_arm_masa_eslik",
     "Dosyalar'da Ctrl+F": "calistir_arm_masa_eslik",
     "Dosyalar'dan Düzenle'ye sürükleme": "dalga42-surukle",
@@ -96,6 +103,21 @@ GIRDI = {
     "Dosyalar'da Delete, F7, F8, F9": "dalga43-cop",
     "Super+Ok": "yedi97",
     "Esc": "yedi97",
+}
+# Aynı tuşa başka anlam verilirse eski kanıtı yeni açıklamaya taşıma.
+ISLEM = {
+    "Alt+F1, oklar, Enter": "Uygulama menüsünü açar ve uygulamayı seçer",
+    "Alt+F4": "Odaktaki pencereyi kapatır.",
+    "Başlığı çift tıklama": "Büyütür veya önceki boyuta döner",
+    "Başlıktaki çizgi, görev çubuğundaki düğme": "Küçültür veya geri açar",
+    "Dosyalar'da F2, F5, F6": "Görünümü değiştirir, kopyalar ya da taşır",
+    "Dosyalar'da Delete, F7, F8, F9": "Çöpe taşır, çöpü açar, geri alır veya boşaltır",
+    "Düzenle'de Ctrl+S": "Belgeyi kaydeder",
+    "Ctrl+C, Ctrl+V": "Terminal ve Düzenle arasında seçili metni aktarır",
+    "Dosyalar'dan Düzenle'ye sürükleme": "Metin dosyasını açar",
+    "Ayarlar'da F2 ve F3": "İçerik yazısını büyütür ve yüksek karşıtlığı açar",
+    "Görev çubuğundaki saate sol tıklama": "Aylık takvimi açar veya kapatır.",
+    "Hesap makinesinde Enter": "İfadeyi değerlendirir",
 }
 DENENEN = {
     "grep": "-n -i -v", "sort": "-n -r -u -t -k", "kes": "-d -f", "say": "-l -w -c",
@@ -140,6 +162,7 @@ def birimler(s):
 def ayir(ad, metin):
     kilavuz = ad == "Kullanici_Kilavuzu"
     konu = ""
+    girdiler = set()
     for no, tur, s in birimler(metin):
         if tur == "başlık":
             konu = s
@@ -184,8 +207,19 @@ def ayir(ad, metin):
                 konu_satir = konu + " / " + ilk
                 if kilavuz and konu == "Dosya komutlarında ortak hatalar":
                     kapi = "calistir_kilavuz"
-                if kilavuz and konu == "Masaüstü" and ilk != "Girdi":
+                if kilavuz and konu == "Masaüstü":
+                    if ilk == "Girdi":
+                        continue
+                    girdiler.add(ilk)
+                    if ilk in ISLEM:
+                        if ISLEM[ilk] != sutun[1]:
+                            raise ValueError(f"{ilk} işlevini {GIRDI[ilk]} ile yeniden karşılaştır")
+                        kapi = GIRDI[ilk]
                     yield no, konu, "girdi", ilk, GIRDI.get(ilk, kapi)
+                    for tus in TUS.findall(ilk):
+                        yield no, konu_satir, "tuş", tus, GIRDI.get(ilk, kapi)
+                    # Üçüncü sütun sınıflandırmadır, bir davranış değildir.
+                    sutun = [sutun[1]]
             s = " ".join(sutun[1:] if kilavuz and konu in ("Kabuk komut başvurusu", "Uygulamalar") else sutun)
         else:
             konu_satir = konu
@@ -203,10 +237,9 @@ def ayir(ad, metin):
                 yield no, konu_satir, "ileti" if x.startswith("HATA ") else "ad / örnek", x, kanit
             for desen, tip in [(TUS, "tuş"), (YOL, "yol")]:
                 for x in desen.findall(parca):
-                    kanit = kapi
-                    if tip == "tuş" and tur == "tablo" and kilavuz and konu == "Masaüstü" and x in ilk:
-                        kanit = GIRDI.get(ilk, kapi)
-                    yield no, konu_satir, tip, x, kanit
+                    yield no, konu_satir, tip, x, kapi
+    if kilavuz and GIRDI.keys() - girdiler:
+        raise ValueError(f"Eksik masaüstü girdileri: {GIRDI.keys()-girdiler}")
 
 
 def envanter(dizin):
