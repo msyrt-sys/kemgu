@@ -1051,15 +1051,18 @@
 - [ ] G117 [M] (dalga 98) C98-001…020: yarım/bozuk/dev girdide derleyici (NUL sonrası, yazma hatası, tanı yağmuru, karesel süreler, LSP evreleri).
   Kayıtlar `docs/drivers/codex98_bulgular.md`, açık liste `tests/girdi98/acik.tsv`.
 - [ ] G118 [S] G6 koşucusunda `qemu-system-aarch64` yok: `test_surucu_genis` orada başlamıyor (ortak ön koşul ARM ister).
-- [ ] G114 [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
+- [ ] G119 [S] (D-1062) seçilerek alınan yinelenmiş `uygula`da T024 eksik (`T024_uygunluk_kontrol_2.kem`, `calistir_modul_cifti`nin tek bilinen farkı).
+- [ ] G120 [S] (D-1060) çekirdek `kanal`ında iki gönderen sınanmadı (tasarım SPSC, ileti kaybı olası); kesme girişinde FP/NEON saklanmıyor.
+- [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
+- [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
   FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
 - [x] G113 (✓ D-1051) [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
       katı). Seçenekler: döngüde değişmeyen `metin` için boyu bir kez almak; metin değerine boy eklemek (temsil değişikliği). Bugünkü yol
       `metin_baytlari` ile diziye almak; kitapta yazmalı.
-- [ ] G110 [M] (D-1042, H3) çekirdekte dil görevleri kesmeyle geçiş yapar, ama `kem_heap.kem` ayırıcısı ve tek genel bölge kilitsizdir.
+- [x] G110 (✓ D-1060) [M] (D-1042, H3) çekirdekte dil görevleri kesmeyle geçiş yapar, ama `kem_heap.kem` ayırıcısı ve tek genel bölge kilitsizdir.
   Konakta bölge görev başına oldu (D-1042). Çekirdekte iki görev aynı anda `metin_kes` ya da `malloc` çağırırsa aynı bayta yazabilir;
   bugünkü çekirdek görevleri metin üretmediği için ölçülmedi. Seçenek: ayırmada kesme kapatma ya da görev başına bölge.
-- [ ] G106 [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
+- [x] G106 (✓ D-1061) [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
 - [ ] G104 [M] (D-1038, H2) şeritleri FARKLI vektör dilden kurulamıyor (yalnız `vektor_doldur`; `vektör_yükle`/`sakla` SIMD belgesinde var,
       gerçeklenmedi) → şerit işlemleri uygulamada sınırlı. Yükle/sakla ekle ya da 1.0 dışına yaz. `>>`/`<<` vektörde T028.
 - [x] (KAPANDI D-1022) **G85 [L] (D-1021, H2/H3, SESSIZ YANLIS, C de ayniydi) generic yapinin `Dizi<T>` alani tam32 disi T ile bozuk.**
@@ -6118,6 +6121,15 @@
   - D-1057 (G98): dönüş-saf ve bölge-kapalı çözümleme çağrılanı tam adıyla arar; `ic::yeni(n)`, `x.dilim(n)` ve generic çağrıda 208 MB → 1,6 MB.
   - D-1058 (C70-003): kapanış içeren işlevde yalnız yakalanan dizi çağıranın bölgesine gider.
   - Dalga 97 (belge iddiaları) ve 98 (bozuk girdi; G117) alındı.
+  - D-1059: iç modülün tipi yalın adla dışarıdan (kardeş modül, üst düzey; özel olsa bile) kabul ediliyor, geçersiz IR çıkıyordu → T011/T002.
+    Yüksüz varyantla başlatılan tipsiz bağlama (`değişken e = E2::D`) generic çağrıda ilk çeşidin örneğini koşuyordu. İkisini CI buldu.
+  - D-1060 (G110, H3): tek CPU'da çekirdek ayırıcısı kesmeyle geçişe karşı korumasızdı (serbest liste döngüye girip çekirdeği kilitliyordu).
+    Ayırıcı girişi kesme maskeli, genel bölge ve tahliye durumu göreve özgü. Kapı `calistir_bm_{arm,x86}_gorev_bellek`, beş sabotaj.
+  - D-1061 (G114, G106): tuş kaybı test hatasıydı: kâhin tuşları tike göre yolluyor, QEMU'nun 16 olaylık USB HID kuyruğu taşıyordu. `tus.py`
+    tüketimi bekler (aç vCPU'da 3/12 → 12/12). x86 UART denetimi çağrı grafı üzerinde (`test/x86_uart_yolu.py`).
+  - D-1062 (H2, H3): içe aktarılan `uygula`, özellik ve `sabit`in AST düğümü yoktu, kurallar modül sınırında susuyordu (yanlış türde argüman ASan'da
+    SEGV; `görev_başlat(m::f)`; CT003, RT001). Gövdesiz kopyalar taşınır, `m::K` baştan yalın ada iner. Kapı `calistir_modul_cifti`: tek dosya =
+    modül (kaynak ve arayüz), geniş hâlinde 20.720 program.
   - Dalga 99 (çekirdek ve sürücü okuması) alındı: `bicimle --metin` ve iki panelli dosya yöneticisinde Türkçe ad hizası. Kapsam dar:
     35 dosya elle, 894 dosya yalnız otomatik tarandı.
 - 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün
