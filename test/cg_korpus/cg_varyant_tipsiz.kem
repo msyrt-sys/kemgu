@@ -1,0 +1,17 @@
+// [D-1059] Yüksüz varyantla başlatılan tipsiz bağlama da çeşidinin adını taşır. `olcum(e2)` ilk çeşidin örneğini koşuyordu (yükleri aynı).
+özellik Olc { işlev olc(kendin) -> tam64; }
+işlev olcum<T: Olc>(x: T) -> tam64 { ver x.olc(); }
+çeşit E1 { A(tam32), B }
+çeşit E2 { C(tam32), D }
+modül m { genel çeşit E3 { F(tam32), H } }
+uygula Olc için E1 { işlev olc(kendin) -> tam64 { ver 1; } }
+uygula Olc için E2 { işlev olc(kendin) -> tam64 { ver 2; } }
+uygula Olc için m::E3 { işlev olc(kendin) -> tam64 { ver 3; } }
+işlev main() -> tam32 {
+    değişken a = E1::B; değişken b = E2::D; değişken c = m::E3::H;
+    değişken d = [E2::D];
+    eğer (olcum(a) != 1) veya (olcum(b) != 2) veya (olcum(c) != 3) { ver 1; }
+    eğer (olcum(E1::B) != 1) veya (olcum(E2::D) != 2) veya (olcum(m::E3::H) != 3) { ver 2; }
+    eğer (olcum(d[0]) != 2) veya (b.olc() != 2) { ver 3; }
+    ver 42;
+}

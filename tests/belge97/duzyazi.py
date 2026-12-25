@@ -57,7 +57,7 @@ def dersler():
             bol = f"işlev main() -> tam32 {{ yazdir_tam({x} / {y}); ver 0; }}".replace("−", "-")
             with tempfile.TemporaryDirectory(dir="build") as td:
                 ikili = derle(Path(td), bol)
-                if subprocess.check_output([ikili], timeout=10) != (z.replace("−", "-")+"\n").encode():
+                if subprocess.check_output([ikili], timeout=10).replace(b"\r\n", b"\n") != (z.replace("−", "-")+"\n").encode():
                     raise ValueError("Ders 10 bölüm farklı")
         if no == 2:
             toplam = re.findall(r"^\| \d+ \| [^|]+ \| (\d+) \|$", yazi, re.M)

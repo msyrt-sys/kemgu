@@ -7,13 +7,15 @@ import tempfile
 
 EK = ".exe" if os.name == "nt" else ""
 KOK = Path(__file__).resolve().parents[3]
+# Windows CreateProcess çıplak "bash"te önce System32'deki WSL'i bulur; PATH sırası (MSYS2) geçerli olsun.
+BASH = shutil.which("bash") or "bash"
 SINAMA = Path("tests/drivers/dalga99/bicim_test.kem")
 KAYNAK = Path("drivers/uygulama/bicim.kem")
 
 
 def dogrula(dizin):
     return subprocess.run(
-        ["bash", "otomasyon/chatgpt/dogrula.sh", SINAMA.as_posix()],
+        [BASH, "otomasyon/chatgpt/dogrula.sh", SINAMA.as_posix()],
         cwd=dizin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
     )
 

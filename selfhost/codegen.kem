@@ -8484,7 +8484,13 @@ işlev alici_tn(p: &değişken Ayr, n: tam32) -> tam32 {
         eğer t < 0 { t = ust_duzey_tn(p, dizi_al(p.a_deg, n)); }
         ver t;
     }
-    eğer a_tk == TK_YOL { ver sabit_tn(p, sabit_yol_ara(p, n)); }
+    eğer a_tk == TK_YOL {
+        eğer dizi_al(p.a_cs, n) > 0 {   // [D-1059] yüksüz varyant `E::B` (yüklüsü aşağıda, çağrı dalında)
+            değişken yc: metin = dizi_al(p.a_deg, dizi_al(p.cocuk, dizi_al(p.a_cb, n)));
+            eğer cesit_var_mi(p, yc) ve (cesit_varyant_pc(p, yc, dizi_al(p.a_deg, n)) == 0) ve (tip_param_say(p, yc) == 0) { ver tn_basit(p, yc); }
+        }
+        ver sabit_tn(p, sabit_yol_ara(p, n));
+    }
     eğer (a_tk == TK_KULLAN_IFADE) ve (dizi_al(p.a_cs, n) > 0) {   // `kullan(t)`: içteki değer
         değişken kt: tam32 = tip_ref_soy(p, deger_tn(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n))));
         eğer kt < 0 { ver 0 - 1; }
@@ -22748,7 +22754,7 @@ işlev yetki_kaynak_tipi_mi(ad: metin) -> mantıksal {
 işlev tip_adi_bilinir_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
     eğer bilinen_skaler_mi(ad) { ver doğru; }
     eğer yetki_kaynak_tipi_mi(ad) { ver doğru; }   // D-370
-    eğer yapi_var_mi(p, ad) { ver doğru; }
+    eğer yapi_var_mi(p, ad) { ver ic_tip_kapali_mi(p, ad) == yanlış; }
     // [D-1006] tip parametresi yalnız KENDİ bildiriminde görünür (başka işlevin `T`si self'te kabul ediliyordu).
     eğer p.tpg_acik == 1 {
         değişken i: tam32 = 0;
@@ -22767,7 +22773,7 @@ işlev t011_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken kb: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
         eğer (dizi_al(p.a_tk, kb) == TK_TANIMLAYICI) {
             değişken ka: metin = dizi_al(p.a_deg, kb);
-            eğer (yapi_var_mi(p, ka) veya (cesit_var_mi(p, ka) ve cesit_gorunur(p, ka)) veya metin_esit(ka, "alan") veya metin_esit(ka, "gönderen")) == yanlış {
+            eğer ((yapi_var_mi(p, ka) ve (ic_tip_kapali_mi(p, ka) == yanlış)) veya (cesit_var_mi(p, ka) ve cesit_gorunur(p, ka)) veya metin_esit(ka, "alan") veya metin_esit(ka, "gönderen")) == yanlış {
                 sekil_hata(p, idx, "T011");
             } değilse eğer (yapi_var_mi(p, ka) veya cesit_var_mi(p, ka)) ve (tip_param_say(p, ka) != dizi_al(p.a_cs, idx) - 1) {
                 sekil_hata(p, idx, "T048");   // [D-1037] `K<tam32, tam64>`, `N<tam32>`
@@ -25147,7 +25153,7 @@ işlev desen_tur_denetle(p: &değişken Ayr, des: tam32, t0: metin) -> tam32 {
         değişken yad: metin = "";
         değişken i: tam32 = 0;
         iken i < dizi_boyut(p.dy_node) { eğer dizi_al(p.dy_node, i) == des { yad = dizi_al(p.dy_yapi, i); } i = i + 1; }
-        uygun = metin_esit(yad, tam_ad(t));
+        uygun = metin_esit(yad, tam_ad(t)) ve (ic_tip_kapali_mi(p, yad) == yanlış);
         i = p.yerel_basla;
         iken uygun ve (i < dizi_boyut(p.yerel_dn)) {
             eğer dizi_al(p.yerel_dn, i) == des {
@@ -28207,7 +28213,7 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
     // T001] → eksik alan T012. C kontrol_yapi_olustur_ic sırası + konum birebir.
     eğer (ad_tk == TK_YAPI_OLUSTUR) {
         değişken tad: metin = dizi_al(p.a_deg, idx);
-        eğer (yapi_var_mi(p, tad) == yanlış) veya yo_modul_disi_mi(p, idx) {   // [D-917]
+        eğer (yapi_var_mi(p, tad) == yanlış) veya yo_modul_disi_mi(p, idx) veya ((nitelikli_literal_mi(p, idx) == yanlış) ve ic_tip_kapali_mi(p, tad)) {   // [D-917] [D-1059]
             dizi_ekle(p.th_kod, "T002");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
             dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));
@@ -30581,7 +30587,34 @@ işlev capraz_param_tasi(p: &değişken Ayr, mp: &değişken Ayr, ad: metin) -> 
     ver 0;
 }
 // Yalın yazılan çeşit adı (`E::V`, `x: E`) burada geçerli mi: bu dosyanın çeşidi ya da kapsamda (içten dışa) tek modülden seçili alınmış `genel` üye.
+// [D-1059] `ad` yalnız bu dosyanın bulunulan kapsamı SARMAYAN iç modüllerinde mi tanımlı? Tip tabloları düzdür: kardeş modülün ya da
+// üst düzeyin yalın `K` yazımı (özel olsa bile) kabul ediliyor, imza `i32` sayılıp geçersiz IR çıkıyordu.
+işlev ic_tip_kapali_mi(p: &değişken Ayr, ad: metin) -> mantıksal {
+    satirici_modul_mi(p, ad);   // ad listesini kurar
+    eğer dizi_boyut(p.sim_ad) == 0 { ver yanlış; }
+    değişken y: metin = p.kim_dosya;
+    eğer metin_uzunluk(p.kps_yol) > 0 { y = mangle(y, p.kps_yol); }
+    değişken var: mantıksal = yanlış;
+    değişken i: tam32 = 0;
+    iken i < dizi_boyut(p.tn_ad) {
+        eğer metin_esit(dizi_al(p.tn_ad, i), ad) {
+            değişken t: metin = dizi_al(p.tn_yer, i);
+            eğer (metin_uzunluk(t) == 0) veya metin_esit(t, y) veya metin_baslar(y, metin_birlestir(t, ".")) { ver yanlış; }
+            değişken d: metin = t;   // en dış parça bu dosyanın iç modülü değilse karar `kullan` denetimindedir
+            iken metin_uzunluk(saran_modul(d)) > metin_uzunluk(p.kim_dosya) { d = saran_modul(d); }
+            eğer metin_uzunluk(p.kim_dosya) > 0 {
+                eğer metin_baslar(d, metin_birlestir(p.kim_dosya, ".")) == yanlış { ver yanlış; }
+                d = metin_kes(d, metin_uzunluk(p.kim_dosya) + 1, metin_uzunluk(d) - metin_uzunluk(p.kim_dosya) - 1);
+            }
+            eğer satirici_modul_mi(p, d) == yanlış { ver yanlış; }
+            var = doğru;
+        }
+        i = i + 1;
+    }
+    ver var ve (si_ilk(p, ad) < 0);
+}
 işlev cesit_gorunur(p: &değişken Ayr, ad: metin) -> mantıksal {
+    eğer ic_tip_kapali_mi(p, ad) { ver yanlış; }
     eğer ay_metin_listede(p.cc_dis, ad) == yanlış { ver doğru; }
     değişken y: metin = p.kim_dosya;
     eğer metin_uzunluk(p.kps_yol) > 0 { y = mangle(y, p.kps_yol); }
