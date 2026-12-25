@@ -45,7 +45,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/x86_64` | 157 | altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+151) |
 | `runtime/mimari/x86_64/kullanici` | 119 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+113) |
 | `selfhost` | 222 | ag_kosum, alan_uyari, altin_cikti, altin_sonuc, anotasyon, arayuz (+216) |
-| `stdlib` | 161 | altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+155) |
+| `stdlib` | 162 | altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+156) |
 | `stdlib/kripto` | 158 | altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+152) |
 | `stdlib/kripto/cekirdek` | 158 | altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+152) |
 | `stdlib/temel` | 5 | check_kapisi, kitap, stdlib_check, stdlib_ithal, u045_tavan |
@@ -84,6 +84,22 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/olu_bolge` | 2 | olu_bolge, u045_tavan |
 | `test/ornekler` | 167 | altin_sonuc, anotasyon, arm64_test, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+161) |
 | `test/ornekler/eski` | 2 | altin_cikti, u045_tavan |
+| `test/ornekler/programlar` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/betik` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/depo` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/desen` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/fark` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/http` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/isin` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/json` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/markdown` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/oyun` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/sanal` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/satranc` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/sikistir` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/tablo` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/takvim` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/zaman` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/parse_korpus` | 3 | altin_cikti, parser_diff, u045_tavan |
 | `test/perf` | 4 | altin_sonuc, bolge_tembel, perf_bellek, u045_tavan |
 | `test/rt_korpus` | 2 | rt_kahin, u045_tavan |
@@ -139,6 +155,6 @@ Ortak önkoşullar her ilgili satırda sayılır.
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
 | test_tumu | 286 | 0 |
-| test_surucu_genis | 438 | 280 |
+| test_surucu_genis | 439 | 280 |
 | test_dayaniklilik | 10 | 8 |
 | Gerekçeli istisna | 104 | 11 |
