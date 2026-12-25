@@ -1,0 +1,2 @@
+kullan ileti_mod::{ortam};
+genel işlev say() -> tam32 { ver dizi_boyut(ortam().adlar) olarak tam32; }

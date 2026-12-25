@@ -1,0 +1,25 @@
+ad	sabitsiz değer	anlam
+ESRCH	-3	Sinyalin hedef süreci bulunamadı
+EINTR	-4	ARM çoklu beklemesi sinyalle kesildi
+E2BIG	-7	Argüman sayısı veya toplam uzunluğu sınırı aştı
+ECHILD	-10	Beklenebilecek çocuk bulunamadı
+EAGAIN	-11	Süreç tablosu dolu
+ENOMEM	-12	Süreç için fiziksel çerçeve bulunamadı
+EACCES	-13	Girdi ön plana ait
+NOENT		Yol bulunamadı
+IO		Aygıt, FAT32 veya RTC hatası
+BADF		Tanımlayıcı kapalı, aralık dışı veya işlem için geçersiz
+FAULT		Tampon aralığı veya sayfa izni geçersiz
+EXIST		Hedef dosya veya dizin var
+XDEV		Adlandırma kaynakla aynı bağlamada olmalı
+NOTDIR		Dizin gerekli
+ISDIR		Dosya gerekli
+INVAL		Kip, boyut, konum veya süre geçersiz
+MFILE		Sürecin fd tablosu dolu
+FBIG		Yazılacak dosya FAT32 yazıcı sınırını aşıyor
+NOSPC		Diskte uygun küme yok
+ROFS		ESP veya salt okunur bağlı bölüm
+RANGE		Dizin girdisi veya çalışma dizini tampona sığmadı
+NAMETOOLONG	-36	Yol veya bileşen sınırı aşıldı
+NOSYS		Çağrı numarası tanımlı değil veya eski servis bağlanmamış
+NOTEMPTY		Dizin boş değil

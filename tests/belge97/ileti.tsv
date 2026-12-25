@@ -1,0 +1,61 @@
+yol	eski	yeni
+test/ornekler/kem_os_x86_kabuk.kem	isler arguman almaz	isler ek değer almaz. Yalnız isler yazın.
+test/ornekler/kem_os_x86_kabuk.kem	kimlik arguman almaz	kimlik ek değer almaz. Yalnız kimlik yazın.
+test/ornekler/kem_os_x86_kabuk.kem	ortam arguman almaz	ortam ek değer almaz. Yalnız ortam yazın.
+test/ornekler/kem_os_x86_kabuk.kem	oturum gecersiz karakter	Oturum kaydında denetim karakteri var. Oturumu yeniden kaydedin.
+test/ornekler/kem_os_x86_kabuk.kem	komut ikame bos	Komut ikamesi boş. Parantez içine bir komut yazın.
+test/ornekler/kem_os_x86_kabuk.kem	komut ikame derinlik siniri	İç içe çok fazla komut var. Komutları ayrı çalıştırın.
+test/ornekler/kem_os_x86_kabuk.kem	komut ikame bellegi	Komut için bellek yetmedi. Kullanmadığınız programları kapatın.
+test/ornekler/kem_os_x86_kabuk.kem	komut ikame cikti siniri veya NUL	Çıktı uzun veya NUL içeriyor. Kısa bir metin çıktısı kullanın.
+test/kullanici/masaustu.kem	Glif tamponu acilamadi	Bellek az. Bir pencere kapatın.
+test/kullanici/masaustu.kem	Boru acilamadi	Boru açılamadı. Bir program kapatın.
+test/kullanici/masaustu.kem	Calisma dizini acilamadi	Dizin açılamadı. cd ile değiştirin.
+test/kullanici/masaustu.kem	Surec sonucu okunamadi	Sonuç yok. Süreçleri kontrol edin.
+test/kullanici/masaustu.kem	Hedef bulunamadı	Hedef yok. Adresi denetleyin.
+test/kullanici/alanla.kem	HATA alanla sayi siniri	HATA alanla Sayı çok büyük. Daha küçük bir değer girin.
+test/kullanici/alanla.kem	HATA alanla toplam siniri	HATA alanla Toplam sınırı aştı. Daha az satır toplayın.
+test/kullanici/alanla.kem	HATA alanla ayrac tek ASCII bayti olmali	HATA alanla Ayıraç uzunluğu yanlış. Tek bir ASCII karakteri kullanın.
+test/kullanici/alanla.kem	HATA alanla ayrac	HATA alanla Ayıraç geçersiz. Örneğin virgül kullanın.
+test/kullanici/alanla.kem	HATA alanla ifade dosyasi	HATA alanla İfade dosyası eksik. -f sonrasına dosya yolunu yazın.
+test/kullanici/alanla.kem	HATA alanla arguman sayisi	HATA alanla Fazla girdi var. En çok bir girdi dosyası belirtin.
+test/kullanici/alanla.kem	HATA alanla ifade	HATA alanla İfade geçersiz. Alan numarasını ve işlemi denetleyin.
+test/kullanici/alanla.kem	HATA alanla dosya	HATA alanla Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.
+test/kullanici/cevir.kem	HATA cevir yarim kacis	HATA cevir Kaçış yarım kaldı. Ters eğik çizgiden sonra karakter girin.
+test/kullanici/cevir.kem	HATA cevir ters aralik	HATA cevir Aralık ters. Küçük değeri önce yazın.
+test/kullanici/cevir.kem	HATA cevir hedef kume bos	HATA cevir Hedef küme boş. En az bir karakter yazın.
+test/kullanici/cevir.kem	HATA cevir kaynak hedef	HATA cevir Küme sayısı yanlış. Kaynak ve hedef kümelerini yazın.
+test/kullanici/degistir.kem	HATA degistir ifade dosyasi	HATA degistir İfade dosyası eksik. -f sonrasına dosya yolunu yazın.
+test/kullanici/degistir.kem	HATA degistir arguman sayisi	HATA degistir Fazla girdi var. Tek bir dosya belirtin.
+test/kullanici/degistir.kem	HATA degistir dosya	HATA degistir Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.
+test/kullanici/degistir.kem	HATA degistir NUL	HATA degistir Girdide NUL var. İkili dosya yerine metin kullanın.
+test/kullanici/grep.kem	HATA grep NUL bayti	HATA grep Girdide NUL var. Arama için metin dosyası seçin.
+test/kullanici/grep.kem	HATA grep desen siniri	HATA grep Desen çok uzun. En çok 128 bayt kullanın.
+test/kullanici/grep.kem	HATA grep dosya	HATA grep Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.
+test/kullanici/kes.kem	HATA kes alan listesi	HATA kes Alan listesi geçersiz. -f ile örneğin 1,3 yazın.
+test/kullanici/kes.kem	HATA kes secenek degeri	HATA kes Seçenek değeri eksik. -d için ayıraç, -f için alan girin.
+test/kullanici/kes.kem	HATA kes bir dosya bekliyor	HATA kes Fazla girdi var. Tek bir dosya belirtin.
+test/kullanici/kes.kem	HATA kes dosya	HATA kes Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.
+test/kullanici/say.kem	HATA say bir dosya bekliyor	HATA say Fazla girdi var. Tek bir dosya belirtin.
+test/kullanici/say.kem	HATA say dosya	HATA say Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin.
+test/kullanici/sort.kem	HATA sort bir ayrac bekliyor	HATA sort Ayıraçlar farklı. -t ile yalnız bir ayıraç belirtin.
+test/kullanici/sort.kem	HATA sort bir dosya bekliyor	HATA sort Fazla girdi var. Tek bir dosya belirtin.
+test/kullanici/tail.kem	HATA tail girdi siniri	HATA tail Girdi sınırı aşıldı. Daha küçük bir dosya seçin.
+test/kullanici/alanla.kem	HATA alanla bellek	HATA alanla Bellek yetmedi. Kullanmadığınız programları kapatın.
+test/kullanici/alanla.kem	HATA alanla okuma	HATA alanla Girdi okunamadı. Dosyayı veya boruyu denetleyin.
+test/kullanici/alanla.kem	HATA alanla yazma	HATA alanla Çıktı yazılamadı. Hedefi ve boş alanı denetleyin.
+test/kullanici/cevir.kem	HATA cevir bellek	HATA cevir Bellek yetmedi. Kullanmadığınız programları kapatın.
+test/kullanici/cevir.kem	HATA cevir okuma	HATA cevir Girdi okunamadı. Dosyayı veya boruyu denetleyin.
+test/kullanici/cevir.kem	HATA cevir yazma	HATA cevir Çıktı yazılamadı. Hedefi ve boş alanı denetleyin.
+test/kullanici/degistir.kem	HATA degistir bellek	HATA degistir Bellek yetmedi. Kullanmadığınız programları kapatın.
+test/kullanici/degistir.kem	HATA degistir okuma	HATA degistir Girdi okunamadı. Dosyayı veya boruyu denetleyin.
+test/kullanici/degistir.kem	HATA degistir yazma	HATA degistir Çıktı yazılamadı. Hedefi ve boş alanı denetleyin.
+test/kullanici/grep.kem	HATA grep bellek	HATA grep Bellek yetmedi. Kullanmadığınız programları kapatın.
+test/kullanici/grep.kem	HATA grep okuma veya satir siniri	HATA grep Okuma başarısız. Dosyayı ve satır uzunluğunu denetleyin.
+test/kullanici/grep.kem	HATA grep yazma	HATA grep Çıktı yazılamadı. Hedefi ve boş alanı denetleyin.
+test/kullanici/kes.kem	HATA kes bellek	HATA kes Bellek yetmedi. Kullanmadığınız programları kapatın.
+test/kullanici/kes.kem	HATA kes okuma veya satir siniri	HATA kes Okuma başarısız. Dosyayı ve satır uzunluğunu denetleyin.
+test/kullanici/kes.kem	HATA kes yazma	HATA kes Çıktı yazılamadı. Hedefi ve boş alanı denetleyin.
+test/kullanici/tail.kem	HATA tail bellek	HATA tail Bellek yetmedi. Kullanmadığınız programları kapatın.
+test/kullanici/tail.kem	HATA tail okuma veya satir siniri	HATA tail Okuma başarısız. Dosyayı ve satır uzunluğunu denetleyin.
+test/kullanici/tail.kem	HATA tail yazma	HATA tail Çıktı yazılamadı. Hedefi ve boş alanı denetleyin.
+test/kullanici/say.kem	HATA say yazma	HATA say Çıktı yazılamadı. Hedefi ve boş alanı denetleyin.

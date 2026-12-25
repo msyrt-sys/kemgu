@@ -29,9 +29,7 @@ BLOK = re.compile(r"^<!-- kurulum (\w+) (\w+) -->\n```bash\n(.+?)\n```$", re.M |
 def oku(yol=GIRIS):
     metin = yol.read_text(encoding="utf-8")
     bloklar = BLOK.findall(metin)
-    sira = [(a, b) for a in PAKET for b in ("paket", "derle")] + [("ortak", "çalıştır")]
-    if yol == GIRIS:
-        sira.append(("ortak", "sunucu"))
+    sira = [(a, b) for a in PAKET for b in ("paket", "derle")] + [("ortak", "sunucu")]
     if ([(a, b) for a, b, _ in bloklar] != sira
             or metin.count("```bash") != len(bloklar) or metin.count("<!-- kurulum ") != len(bloklar)):
         raise ValueError(f"{yol}: kurulum blokları eksik, işaretsiz veya yinelenmiş")
@@ -40,18 +38,25 @@ def oku(yol=GIRIS):
     for ad, paketler in PAKET.items():
         komut = kod[ad, "paket"]
         beklenen = set(paketler)
-        if yol == GIRIS:
-            desen = (r"^ +sudo apt-get install -y (.+)$" if ad == "linux" else
-                     r"^ +install: >-\n((?: +[\w.-]+\n)+)")
-            liste, = re.findall(desen, ci.replace("\\\n", " "), re.M)
-            beklenen.update(liste.split())
+        desen = (r"^ +sudo apt-get install -y (.+)$" if ad == "linux" else
+                 r"^ +install: >-\n((?: +[\w.-]+\n)+)")
+        liste, = re.findall(desen, ci.replace("\\\n", " "), re.M)
+        beklenen.update(liste.split())
         if not komut.startswith(KUR[ad]) or sorted(komut[len(KUR[ad]):].split()) != sorted(beklenen):
             raise ValueError(f"{yol}: {ad} paketleri araç listesiyle uyuşmuyor")
     beni = Path("README.md").read_text(encoding="utf-8")
     derle, = re.findall(r"^```bash\n(.*?)\n```$", beni, re.M | re.S)
-    ortak = kod["ortak", "çalıştır"]
-    if (ortak if yol == GIRIS else ortak.split("\n", 1)[1]) != derle:
-        raise ValueError("README derleme adımları kılavuzdan farklı")
+    if ("(../../README.md#ilk-program)" not in metin or "`--llvm`" not in metin
+            or derle.splitlines() != ["./build/kemgu --llvm ilk.kem > build/ilk.ll",
+                                      "clang -O2 build/ilk.ll build/kdl_runtime.o -o build/ilk.exe",
+                                      "./build/ilk.exe"]):
+        raise ValueError("İlk program bağlantısı veya çalıştırma komutları farklı")
+    kod["ortak", "çalıştır"] = derle
+    for dosya in [KILAVUZ, Path("belgeler/KURULUM.md"), Path("belgeler/BASLAMAK.md")]:
+        sayfa = dosya.read_text(encoding="utf-8")
+        if "(kurulum/README.md)" not in sayfa or re.search(
+                r"<!-- kurulum |^(?:sudo apt-get install |pacman -S |.*--llvm ilk[.]kem)", sayfa, re.M):
+            raise ValueError(f"{dosya}: kurulum bağı eksik veya tarif yinelenmiş")
     return kod
 
 
@@ -85,7 +90,6 @@ def sunucu(komut, depo, ortam):
 
 def sinama():
     kod = oku()
-    eski = oku(KILAVUZ)
     ad = "windows" if os.name == "nt" else "linux"
     Path("build").mkdir(exist_ok=True)
     # QMP için 107 bayt var. İç içe klon/araç dizinleri yerine iki kardeş kullan.
@@ -118,11 +122,7 @@ def sinama():
                                   timeout=1800).stdout.replace(b"\r\n", b"\n")
 
         # Paket ve fiziksel kurulum blokları yürütme yoluna girmez.
-        if kod[ad, "derle"] != eski[ad, "derle"]:
-            raise ValueError("İki kurulum tarifindeki derleme komutları ayrıştı")
         kos(kod[ad, "derle"])
-        if kos(eski["ortak", "çalıştır"]) != b"42\n":
-            raise ValueError("Önceki kılavuz örneği farklı")
         beni = Path("README.md").read_text(encoding="utf-8")
         kaynak, = re.findall(r"^```kemgu\n(.*?)^```$", beni, re.M | re.S)
         if len(kaynak.splitlines()) != 5 or "```cikti\n42\n```" not in beni:

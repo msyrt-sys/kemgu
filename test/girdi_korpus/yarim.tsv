@@ -1,0 +1,7 @@
+tam	OK	işlev f() -> tam32 { ver 0; }
+kes	P071	işlev f() -> tam32 { ver 0;\n
+sil	P090	işlev f() { ver 1 }
+yinele	P010	işlev f() { ver ver 0; }
+takas	P010	işlev f() -> tam32 { ver 1 + ; 2 }
+yay	P012	işlev f( { ver 0; }
+kose	P150	işlev f() { değişken a = [1,2; }

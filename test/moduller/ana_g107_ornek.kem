@@ -1,0 +1,27 @@
+// [D-1056] G107: `uygula K<tam64>` ile `uygula K<metin>`in aynı adlı metotları (`K<tam64>.alt`, `K<metin>.alt`); biri modülden, biri buradan.
+// Beklenen: 8589934593 17179869186 merhaba! 5 8589934592 u 77 8589935592 3 77 8589935592 3 16 5 10 8589934593 5.
+kullan g107_ornek::{ K, Olc, olcum };
+kullan g107_ornek;
+yapı S { a: metin; v: tam64; }
+uygula Olc için K<S> { işlev olc(&kendin) -> tam64 { ver kendin.v.v + 1000; } }
+uygula K<tam32> { işlev alt(&kendin) -> tam32 { ver kendin.v - 1; } işlev esle<U>(&kendin, u: U) -> U { ver u; } }
+işlev main() -> tam32 {
+  değişken a = g107_ornek::ky(8589934592);
+  değişken b: K<metin> = K { v: "mer", n: 2 };
+  değişken c: K<tam32> = K { v: 6, n: 3 };
+  değişken d = g107_ornek::ks(77);
+  değişken e: K<S> = K { v: S { a: "x", v: 8589934592 }, n: 4 };
+  değişken f: K<Dizi<tam32>> = K { v: [1, 2, 3], n: 5 };
+  yazdir_tam64(a.alt()); yazdir_tam64(a.iki());
+  b.artir("haba"); yazdir_metin(b.alt());
+  yazdir_tam64(c.alt() olarak tam64); yazdir_tam64(c.esle(8589934592 olarak tam64)); yazdir_metin(c.esle("u"));
+  yazdir_tam64(d.olc()); yazdir_tam64(e.olc()); yazdir_tam64(f.olc());
+  yazdir_tam64(olcum(&d)); yazdir_tam64(olcum(&e)); yazdir_tam64(olcum(&f));
+  yazdir_tam64(a.adet() + b.adet() + c.adet() + d.adet() + e.adet() + f.adet());
+  değişken l: Dizi<K<tam64>> = [a, g107_ornek::ky(4)];
+  yazdir_tam64(l[1].alt());
+  değişken g = |x: tam64| g107_ornek::ky(x).alt();
+  yazdir_tam64(g(9));
+  için q: l { yazdir_tam64(q.alt()); }
+  ver 42;
+}

@@ -1,0 +1,22 @@
+// [D-1056] G107: kökteki `S`, g107_a::S ve g107_b::S adaştır, alanları farklıdır. Değer alıcıda (`a.oku()`) metot adı IR tipinin
+// ilk `$`ına kadar kesiliyordu: `%S$g107_a` → `S` → KÖKTEKİ `S.oku`, başka yerleşimle (sessiz yanlış: 1003 1001 42 1000 .. 1005 1005).
+// Beklenen: 1003 42 42 8589934592 8589934592 iki 10 100.
+kullan g107_a;
+kullan g107_b;
+yapı S { x: tam32; y: tam32; z: tam32; }
+uygula S { işlev oku(&kendin) -> tam32 { ver 1000 + kendin.z; } }
+işlev main() -> tam32 {
+    değişken k: S = S { x: 1, y: 2, z: 3 };
+    değişken a = g107_a::yap(21);
+    değişken b = g107_b::yap(8589934592);
+    yazdir_tam64((k.oku()) olarak tam64);
+    yazdir_tam64((a.oku()) olarak tam64);
+    yazdir_tam64((g107_a::lib_oku(&a)) olarak tam64);
+    yazdir_tam64(b.oku());
+    yazdir_tam64(g107_b::lib_oku(&b));
+    yazdir_metin(b.ad());
+    değişken d: Dizi<g107_a::S> = [g107_a::yap(4), g107_a::yap(5)];
+    yazdir_tam64((d[1].oku()) olarak tam64);
+    yazdir_tam64((g107_a::yap(50).oku()) olarak tam64);
+    ver 42;
+}

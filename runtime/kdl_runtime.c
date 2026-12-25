@@ -825,7 +825,7 @@ int32_t kdl_soket_gecerli(void *p) { return p != NULL ? 1 : 0; }
  * ⚠ KOD 0 (NUL) GECERSIZ SAYILIR -- ve bu OLCULMUS bir karardir, keyfi degil:
  * KEMGU `metin`i NUL-SONLANDIRMALI C dizgisidir (`kdl_metin_uzunluk` -> strlen,
  * `kdl_metin_birlestir` -> strlen). Yani GOMULU NUL TEMSIL EDILEMEZ; gecerli
- * saysaydik ` ` SESSIZCE DUSERDI. Loud > silent: cagiran acik hata versin.
+ * saysaydik `\x00` SESSIZCE DUSERDI. Loud > silent: cagiran acik hata versin.
  * ========================================================================= */
 int32_t kdl_kod_gecerli(int32_t kod) {
     uint32_t c = (uint32_t)kod;
@@ -2087,16 +2087,36 @@ int kdl_dosya_var_mi(const char *yol) {
     return 1;
 }
 
+#ifdef _WIN32
+/* UTF-8 yol -> UTF-16 (kdl_fopen_utf8 ile ayni gerekce, D-362). */
+static int kdl_yol_genis(const char *yol, wchar_t *w, int n) {
+    return MultiByteToWideChar(CP_UTF8, 0, yol, -1, w, n) > 0;
+}
+#endif
+
 /* dosya_sil — remove(yol). Basari 0, hata !=0 */
 int32_t kdl_dosya_sil(const char *yol) {
     if (!yol) return -1;
+#ifdef _WIN32
+    wchar_t w[1024];
+    if (!kdl_yol_genis(yol, w, 1024)) return -1;
+    return (int32_t)_wremove(w);
+#else
     return (int32_t)remove(yol);
+#endif
 }
 
-/* dosya_yeniden_adlandir — rename(eski, yeni) */
+/* dosya_yeniden_adlandir — var olan hedefin YERINE gecer. [D-1052] Windows'ta C `rename` hedef varsa basarisizdir
+ * ve yolu ANSI sayar: gunluk daraltma (gecici yaz + ustune tasi) orada hic calismiyordu. */
 int32_t kdl_dosya_yeniden_adlandir(const char *eski, const char *yeni) {
     if (!eski || !yeni) return -1;
+#ifdef _WIN32
+    wchar_t we[1024], wy[1024];
+    if (!kdl_yol_genis(eski, we, 1024) || !kdl_yol_genis(yeni, wy, 1024)) return -1;
+    return MoveFileExW(we, wy, MOVEFILE_REPLACE_EXISTING) ? 0 : -1;
+#else
     return (int32_t)rename(eski, yeni);
+#endif
 }
 
 /* dosya_boyut — fseek/ftell ile byte sayisi (yoksa -1) */
@@ -2143,13 +2163,6 @@ int32_t kdl_dosya_bayt_yaz(void *f, int32_t b) {
     if (!f || b < 0 || b > 255) return 0;
     return fputc(b, (FILE *)f) == EOF ? 0 : 1;
 }
-
-#ifdef _WIN32
-/* UTF-8 yol -> UTF-16 (kdl_fopen_utf8 ile ayni gerekce, D-362). */
-static int kdl_yol_genis(const char *yol, wchar_t *w, int n) {
-    return MultiByteToWideChar(CP_UTF8, 0, yol, -1, w, n) > 0;
-}
-#endif
 
 /* dosya_dizin_olustur: 0 basari, -1 hata (zaten varsa da -1). */
 int32_t kdl_dosya_dizin_olustur(const char *yol) {

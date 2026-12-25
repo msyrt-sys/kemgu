@@ -140,6 +140,9 @@ if __name__ == "__main__":
     try:
         dosyalar = p.parse_args().dosyalar
         denetle(dosyalar)
+        if Path("belgeler/kitap/15-hatalar.md") in dosyalar:
+            subprocess.run([sys.executable, "-B", "-X", "utf8", "tests/belge97/duzyazi.py"],
+                           check=True, timeout=180)
         if Path("belgeler/kitap/16-programlar.md") in dosyalar:
             # Bölümdeki komutları gerçek giriş dosyalarıyla da sına.
             subprocess.run([sys.executable, "-B", "-X", "utf8", "tests/programlar/kapi.py"],

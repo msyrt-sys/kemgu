@@ -1231,10 +1231,16 @@ işlev parse_desen(p: &değişken Ayr) -> tam32 {
       veya sim_mi(p, "TAMAM") veya sim_mi(p, "HATA") {
         değişken ad: metin = sim_lex(p);
         ilerle(p);
-        eğer sim_mi(p, "CIFT_IKI_NOKTA") {        // Çeşit::Varyant [(payload)]
-            ilerle(p);
-            değişken vad: metin = sim_lex(p);
-            bekle(p, "TANIMLAYICI");
+        eğer sim_mi(p, "CIFT_IKI_NOKTA") {        // [modül::]Çeşit::Varyant [(payload)]; düğüme son iki parça yazılır
+            değişken vad: metin = "";
+            değişken yol: mantıksal = doğru;
+            iken yol {
+                ilerle(p);
+                vad = sim_lex(p);
+                bekle(p, "TANIMLAYICI");
+                yol = sim_mi(p, "CIFT_IKI_NOKTA");
+                eğer yol { ad = vad; }
+            }
             değişken kids: Dizi<tam32> = [];
             eğer sim_mi(p, "SOL_PAREN") {
                 ilerle(p);

@@ -23,11 +23,11 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
             }
         }
     }
-    eğer argc>i+1 { ver mt_hata("HATA say bir dosya bekliyor"); }
+    eğer argc>i+1 { ver mt_hata("HATA say Fazla girdi var. Tek bir dosya belirtin."); }
     değişken yol: metin="";
     değişken fd: tam64=0;
     eğer i<argc { yol=sis_argv(argv,i); fd=mt_fd(yol); }
-    eğer fd<0 { ver mt_hata("HATA say dosya"); }
+    eğer fd<0 { ver mt_hata("HATA say Dosya açılamadı. Girdi yolunu ve okuma iznini denetleyin."); }
     güvensiz {
         değişken buf: *tam8 = malloc(16384);
         değişken p: tam64 = buf olarak tam64;
@@ -72,18 +72,18 @@ işlev say_sonuc(kip: tam32,satir: tam64,kelime: tam64,bayt: tam64,yol: metin) -
     değişken ayrac: mantıksal=yanlış;
     iken maske<=4 {
         eğer (kip&maske)!=0 {
-            eğer ayrac ve değil mt_bayt_yaz(32) { ver mt_hata("HATA say yazma"); }
+            eğer ayrac ve değil mt_bayt_yaz(32) { ver mt_hata("HATA say Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
             değişken n: tam64=bayt;
             eğer maske==1 { n=satir; } değilse eğer maske==2 { n=kelime; }
             değişken s: metin=tam_metin(n);
             değişken i: tam32=metin_uzunluk(s);
-            iken i<gen { eğer değil mt_bayt_yaz(32) { ver mt_hata("HATA say yazma"); } i=i+1; }
-            eğer değil mt_yaz(s) { ver mt_hata("HATA say yazma"); }
+            iken i<gen { eğer değil mt_bayt_yaz(32) { ver mt_hata("HATA say Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); } i=i+1; }
+            eğer değil mt_yaz(s) { ver mt_hata("HATA say Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
             ayrac=doğru;
         }
         maske=maske<<1;
     }
-    eğer metin_uzunluk(yol)>0 ve (değil mt_bayt_yaz(32) veya değil mt_yaz(yol)) { ver mt_hata("HATA say yazma"); }
-    eğer değil mt_bayt_yaz(10) { ver mt_hata("HATA say yazma"); }
+    eğer metin_uzunluk(yol)>0 ve (değil mt_bayt_yaz(32) veya değil mt_yaz(yol)) { ver mt_hata("HATA say Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
+    eğer değil mt_bayt_yaz(10) { ver mt_hata("HATA say Çıktı yazılamadı. Hedefi ve boş alanı denetleyin."); }
     ver mt_bitir(0);
 }

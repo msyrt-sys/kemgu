@@ -53,7 +53,7 @@ arka N duraklatılan işi arka planda sürdürür.
 
 ```oturum
 > yardim arsiv
-arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile saklı veya --deflate ile sabit Huffman ZIP yazar.
+arsiv liste ve arsiv ac tar, tar.gz ve ZIP okur. arsiv olustur hedef.tar kaynak... USTAR, hedef.zip ile --sakli veya --deflate ile sabit Huffman ZIP yazar.
 ```
 
 ## ayarla
@@ -88,7 +88,7 @@ bag -s <hedef> <ad> yazılabilir ext2 bölümünde sembolik bağ oluşturur.
 
 ```oturum
 > yardim bagla
-bagla yaz <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 <bölüm> /mnt/<ad> FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p <etiket> /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır.
+bagla yaz <bölüm> veya bagla --yazilabilir <bölüm> veri bölümünü yazmaya açar. bagla ext2 <bölüm> /mnt/<ad> salt okunur bağlar. ext2-rw x86 ve ARM’da yazar. x86'da bagla fat32 <bölüm> /mnt/<ad> FAT32'yi salt okunur bağlar. x86 ve ARM'da bagla ext3 iç günlüğü oynatıp salt okunur bağlar. ext3-meta, temiz iç JBD günlüğüne kip ve sahiplik değişikliklerini yazar. ext4 ve FAT12/16 x86’da okunur. bagla iso, ISO9660 ve Joliet'i x86'da ATAPI portundan, ARM'da VirtIO bölümünden okur. bagla 9p <etiket> /paylasim x86 UEFI ve ARM virtio-mmio üzerinde paylaşım bağlar. x86 bagla 9p-ayir /paylasim, ARM ayir /paylasim ile ayırır. Konakta yazma açıksa paylaşımda yaz, mv ve sil çalışır.
 ```
 
 ## bas
@@ -109,7 +109,7 @@ base64 kodla veya base64 coz bir dosyayı Base64 ile dönüştürür.
 
 ```oturum
 > yardim baslat
-baslat <ad> [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. baslat dosyalar --pencere [yol] dosya yöneticisini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar.
+baslat <ad> [argüman] program arar. Sona & eklenirse arka planda çalışır. baslat masaustu pencereleri, baslat masaustu terminal [1–16] terminal oturumlarını (Alt+Tab ile geçiş, başlığı çift tıklayarak büyütme), baslat masaustu terminal [1–8] --tam-ekran 1280×800 masaüstünü açar, baslat masaustu izleyici sistem grafiğini açar. Dosyayı dizin satırına sürüklemek taşır. Pencerenin sağ alt köşesi boyutlandırır. x86 görev çubuğu saat, ağ ve ACPI güç durumunu gösterir. ARM’da baslat masaustu oturum, RAMFB ve virtio-tablet ile masaüstünü açar. baslat masaustu ayarlar, RAMFB üzerinde Ayarlar panelini açar.
 ```
 
 ## bekle
@@ -123,7 +123,7 @@ bekle %N işin çıkış kodunu $? içine koyar. x86 kabuğu bekle <pid> biçimi
 
 ```oturum
 > yardim bicimle
-bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. bicimle --metin <biçim> [değer...] metin ve sayıları biçimler.
+bicimle fat32 veya ext2, bağlı olmayan veri bölümüne yeni dosya sistemi yazar. 4 KiB bloklu ext2 üst sınırı 128 MiB'dır. baslat bicimle --ham kabuğun biçimlendirme girdisini işler. bicimle --metin <biçim> [değer...] metin ve sayıları biçimler.
 ```
 
 ## bildir
@@ -158,7 +158,7 @@ bolumle listele <aygıt> GPT kopyalarını doğrular. bolumle olustur <aygıt> <
 
 ```oturum
 > yardim bul
-bul <yol> -ad, -tur, -boyut ve -yeni ile girdileri süzer. baslat bul [-i veya -E] <desen> [dosya...] eşleşen satırları numaralandırır.
+bul <yol> -ad, -tip, -tur, -boyut ve -yeni ile girdileri süzer. baslat bul [--sinir sayı] [-i veya -E veya --regex] <desen> [dosya...] eşleşen satırları numaralandırır.
 ```
 
 ## cal
@@ -235,7 +235,7 @@ cozumle6 <ad> <DNS-IPv6> bağlantı-yerel DNS eşinden AAAA kaydı okur.
 
 ```oturum
 > yardim cp
-cp [-r] <kaynak> <hedef> dosyayı veya -r ile dizini kopyalar.
+cp [-r [--ilerleme]] <kaynak> <hedef> dosyayı veya -r ile dizini kopyalar.
 ```
 
 ## daha
@@ -270,7 +270,7 @@ df [yol] toplam, dolu ve boş küme ile küme bayt boyunu gösterir.
 
 ```oturum
 > yardim diff
-diff [-u] <ilk> <ikinci> iki dosyadaki satır farklarını gösterir.
+diff [-u] [-r] <ilk> <ikinci> iki dosyadaki satır farklarını gösterir.
 ```
 
 ## disa
@@ -312,7 +312,7 @@ donanim rapor --json NVMe, AHCI, HDA ve I219 durumunu gösterir. donanim rapor a
 
 ```oturum
 > yardim dosyalar
-dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık.
+baslat dosyalar --pencere [yol] dosya yöneticisini açar. dosyalar: F5 kopyala, F6 taşı, F7 dizin oluştur, Delete sil, Q çık.
 ```
 
 ## du
@@ -340,7 +340,7 @@ duzen tr|us düzeni seçer. Ctrl+Boşluk düzeni değiştirir.
 
 ```oturum
 > yardim duzenle
-.kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık.
+duzenle --satir dosya satır numaralarıyla açar. .kem ve .ks sözdizimi renkleri. Ctrl+L satır numaraları, Esc ve n ile satıra git, Ctrl+F/B ara, Ctrl+I harf duyarlılığı, Ctrl+H tek/tümü/onaylı değiştir, Ctrl+G satır, Ctrl+Z/Y geri al/yinele, Esc u/y ile çoklu adım, Ctrl+Insert satırı kopyala, Ctrl+V yapıştır, Ctrl+O belge aç, Ctrl+T belge değiştir, Ctrl+S kaydet, Ctrl+Q çık.
 ```
 
 ## dön
@@ -389,14 +389,14 @@ durum komutunun diğer yazımı.
 
 ```oturum
 > yardim fark
-fark [-r] <ilk> <ikinci> birleşik farkı, -r ile alt dizinleri gösterir.
+fark [-u] [-r] <ilk> <ikinci> birleşik farkı, -r ile alt dizinleri gösterir.
 ```
 
 ## find
 
 ```oturum
 > yardim find
-find [yol] [-name desen] bir ağaçta ada göre arar.
+find [yol] [-name desen] bir ağaçta ada göre arar. -ad, -tip, -tur, -boyut ve -yeni süzgeçlerini de kabul eder.
 ```
 
 ## fsck
@@ -417,7 +417,7 @@ geri_yukle [--degistir] USB-yedek.zip [/ev/dosya ...] seçilen veya tüm arşiv 
 
 ```oturum
 > yardim geçmiş
-geçmiş komut geçmişini listeler. geçmiş ara metin eşleşen kayıtları gösterir. !n baştan, !-n sondan n. komutu yürütür.
+geçmiş veya gecmis komut geçmişini listeler. geçmiş ara metin eşleşen kayıtları gösterir. !n baştan, !-n sondan n. komutu yürütür.
 ```
 
 ## girdisay
@@ -452,7 +452,7 @@ goster <BMP, PNG, GIF veya JPEG> x86_64 üzerinde 24/32 bit BMP, PNG, ilk GIF ka
 
 ```oturum
 > yardim grep
-grep <desen> düzenli ifadeyle eşleşen satırları gösterir.
+grep [-niv] <desen> düzenli ifadeyle eşleşen satırları gösterir.
 ```
 
 ## guncelle
@@ -536,7 +536,7 @@ baslat hesapla <ifade> parantez ve işlem önceliğiyle tam sayı hesaplar.
 
 ```oturum
 > yardim indir
-indir [--devam] [-k] <url> <dosya> HTTP gövdesini dosyaya yazar. x86_64 ve ARM64 HTTPS ile sertifika doğrulaması yapar. x86_64 aynı kökende kalıcı bağlantı kullanır. -k sertifika doğrulamasını kapatır ve uyarı verir.
+Masaüstünün kullandığı --sayfa, --okuyucu, --okuyucu-etiket ve --okuyucu-post kipleri sayfa verisi döndürür. --bildirim boyutu sınırlar. indir [--devam] [-k] <url> <dosya> HTTP gövdesini dosyaya yazar. x86_64 ve ARM64 HTTPS ile sertifika doğrulaması yapar. x86_64 aynı kökende kalıcı bağlantı kullanır. -k sertifika doğrulamasını kapatır ve uyarı verir.
 ```
 
 ## islemci
@@ -606,7 +606,7 @@ kelime_avi [tohum] harf ızgarasını açar. Oklar gezinir, boşluk iki ucu seç
 
 ```oturum
 > yardim kemgu
-kemgu derle [--ayikla] x.kem aynı dizine x.elf yazar. --ayikla işlev adlarını ekler. Var olan x.elf ve x.ll korunur. kemgu --ornekler dizin örnek kaynakları kurar.
+kemgu derle [--ayikla] x.kem aynı dizine x.elf yazar. --ayikla işlev adlarını ekler. Var olan x.elf ve x.ll korunur. kemgu --ornekler dizin örnek kaynakları kurar. Bir kaynakla --token, --parse, --check veya --llvm kullanarak ara sonuçları incele.
 ```
 
 ## kes
@@ -697,7 +697,7 @@ kullanici ekle <ad> <uid> <gid> <ev>, kullanici sil <ad> ve kullanici listele. P
 
 ```oturum
 > yardim kur
-kur dogrula kurulu EFI, ayar ve çekirdek imzalarını denetler. kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. kur [--sifreli] <nvmeN veya sataN> --evet USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister.
+kur dogrula kurulu EFI, ayar ve çekirdek imzalarını denetler. kur --liste iç disk adlarını ve 512 baytlık sektör sayılarını gösterir. Boş diskte --onayla seçeneği sondaki onayın yerine geçer. kur [--sifreli] <nvmeN veya sataN> --evet USB veya ağ kurulum ortamından iç diske kurar. --sil mevcut bölümleri kaldırmadan önce SIL ve diskin adını girmenizi ister. --sifreli veri bölümü için parola ister.
 ```
 
 ## log
@@ -711,7 +711,7 @@ log [sayfa] günlük halkasını gösterir. log kaydet <yol> dosyaya yazar. log 
 
 ```oturum
 > yardim ls
-ls [yol] dizindeki adları gösterir. x86 ekranında ls --renk [yol] tür ve izinleri renklendirir.
+ls [yol] adları, ls -l [yol] ayrıntıları gösterir. x86 ekranında ls --renk [yol] tür ve izinleri renklendirir.
 ```
 
 ## masa
@@ -732,7 +732,7 @@ masaustu ac grafik oturumunu başlatır. Terminalde veya seri kabukta masaustu k
 
 ```oturum
 > yardim mavlink
-mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. x86 üzerinde mavlink izle, mavlink komut 512 30 veya mavlink komut param kullanın. Hedef için --hedef 2 42 eklenebilir. mavlink izle --kaydet ayrı OTP defteriyle ucus.kgl yazar.
+mavlink kopru 1 2 --kip psk veya otp ile ARM yardımcı bilgisayarını başlatır. Uçuş ve telsiz için farklı UART seçin. x86 üzerinde mavlink izle, mavlink komut 512 30 veya mavlink komut param kullanın. Hedef için --hedef 2 42 eklenebilir. mavlink izle --ham ham veriyi gösterir. mavlink izle --kaydet ayrı OTP defteriyle ucus.kgl yazar.
 ```
 
 ## merhaba
@@ -760,7 +760,7 @@ mv <kaynak> <hedef> dosyayı taşır.
 
 ```oturum
 > yardim nc
-nc <adres> <port> akışı standart girdiye ve çıktıya bağlar. nc -d <port> dinler.
+nc <adres> <port> akışı standart girdiye ve çıktıya bağlar. nc -d <port> dinler. -u UDP seçer, -z milisaniye beklemeyi sınırlar.
 ```
 
 ## notlar
@@ -788,7 +788,7 @@ okubag <ad> ext2 sembolik bağının sakladığı hedefi yazdırır.
 
 ```oturum
 > yardim oldur
-oldur -<sinyal> <pid> kabuk çocuğuna SONLANDIR, DURDUR, SURDUR veya KULLANICI1 gönderir (x86).
+oldur -SONLANDIR <pid> kabuk çocuğunu sonlandırır. Diğer sinyaller -DURDUR, -SURDUR ve -KULLANICI1 (x86).
 ```
 
 ## on
@@ -1012,14 +1012,14 @@ sort (sirala) [-nru] [-k ilk[,son]] [-t ayıraç] [dosya] satırları sıralar. 
 
 ```oturum
 > yardim ssh
-ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut] SSH oturumu açar. ssh kopyala [-i özel_anahtar] al veya gonder ile SFTP üzerinden tek dosya aktarır. --yeniden kopan etkileşimli oturumu bir kez yeniden açar. -L yerel_port:uzak_ad:uzak_port tek TCP bağlantısını döngü arayüzünden yönlendirir.
+ssh --yardim kullanımı gösterir. --dogrula kimlik doğrulamasıyla yetinir. ssh [-i özel_anahtar] [-e AD=değer] kullanici@ana_makine[:port] [komut] SSH oturumu açar. ssh kopyala [-i özel_anahtar] al veya gonder ile SFTP üzerinden tek dosya aktarır. --yeniden kopan etkileşimli oturumu bir kez yeniden açar. -L yerel_port:uzak_ad:uzak_port tek TCP bağlantısını döngü arayüzünden yönlendirir.
 ```
 
 ## ssh-anahtar
 
 ```oturum
 > yardim ssh-anahtar
-ssh-anahtar uret [dosya] parolasız Ed25519 anahtarı ve .pub dosyasını oluşturur.
+ssh-anahtar --yardim kullanımı gösterir. ssh-anahtar uret [dosya] parolasız Ed25519 anahtarı ve .pub dosyasını oluşturur.
 ```
 
 ## stat
@@ -1166,7 +1166,7 @@ unzip <arsiv.zip> x86_64 ve ARM64'te saklı veya deflate üyeleri CRC-32 kontrol
 
 ```oturum
 > yardim wc
-wc [-lwc] satır, kelime veya bayt sayar.
+wc [-l veya -w veya -c] satır, kelime veya bayt sayar.
 ```
 
 ## yardim
@@ -1180,7 +1180,7 @@ yardim <komut> komutun kullanımını gösterir.
 
 ```oturum
 > yardim yaz
-yaz <dosya> <metin> dosya içeriğini değiştirir.
+yaz <dosya> <metin> yeni dosya oluşturur. FAT32 üzerinde aynı ad varsa HATA var döner.
 ```
 
 ## yedek_liste

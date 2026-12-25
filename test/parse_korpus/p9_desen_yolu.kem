@@ -1,0 +1,10 @@
+// Desen yolu iki ve daha çok parçalı (`modül::Çeşit::Varyant`), yüklü ve yüksüz, iç içe.
+işlev f(e: tam32) -> tam32 {
+    eşleş e {
+        E::A => { ver 1; }
+        lib::E::B(n) => { ver n; }
+        a::b::E::C(lib::E::A, değer(m::F::D(x, _))) => { ver x; }
+        lib::E::D => 4;
+        _ => { ver 0; }
+    }
+}

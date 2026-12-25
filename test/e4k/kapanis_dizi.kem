@@ -1,0 +1,24 @@
+// [D-1058] C70-003: kapanış içeren işlevde yalnız kapanışın YAKALADIĞI dizi çağıranın bölgesine gider; ötekiler `yerel`/`tur`.
+// `geri` ve `koyan` olumsuzdur: kapanış yakaladığı diziyi döndürür / çağıranın kabına koyar (yerel olsaydı UAF).
+işlev saf_yap(n: tam64) -> Dizi<tam64> { değişken d: Dizi<tam64> = [n, 40]; ver d; }
+işlev uyg(f: işlev(tam64) -> tam64, x: tam64) -> tam64 { ver f(x); }
+işlev cop() { değişken i: tam32 = 0; iken i < 20 { değişken z: Dizi<tam64> = [0 - 1, 0 - 1, 0 - 1, 0 - 1]; i = i + 1; } }
+işlev yakalanmayan(n: tam64) -> tam64 { değişken d: Dizi<tam64> = saf_yap(n); değişken f = |x: tam64| x + 1; ver f(d[0]) + d[1]; }
+işlev yakalanan(n: tam64) -> tam64 { değişken d: Dizi<tam64> = saf_yap(n); değişken f = |x: tam64| x + d[1]; cop(); ver f(d[0]) + uyg(|x: tam64| x + d[1], 1); }
+işlev dongu(n: tam64) -> tam64 { değişken i: tam64 = 0; değişken t: tam64 = 0;
+  iken i < 3 { değişken d: Dizi<tam64> = saf_yap(n + i); değişken f = |x: tam64| x * 2; t = t + f(d[0]); i = i + 1; } ver t; }
+işlev gorevde(n: tam64) -> tam64 { değişken d: Dizi<tam64> = saf_yap(n); değişken y: Dizi<tam64> = saf_yap(5);
+  eşleş görev_başlat(|| { ver d[0] + d[1]; }) { tamam(t) => { ver görev_birleştir(t) + y[0]; } hata(_h) => { ver 0; } } }
+işlev geri(n: tam64) -> Dizi<tam64> { değişken d: Dizi<tam64> = saf_yap(n); değişken y: Dizi<tam64> = saf_yap(5); değişken f = || d; y[0] = 6; ver f(); }
+işlev koyan(h: Dizi<Dizi<tam64>>, n: tam64) { değişken d: Dizi<tam64> = saf_yap(n); değişken f = |k: Dizi<Dizi<tam64>>| { dizi_ekle(k, d); }; f(h); }
+işlev main() -> tam32 {
+  değişken h: Dizi<Dizi<tam64>> = []; koyan(h, 3); değişken r = geri(2); cop();
+  eğer (r[0] != 2) veya (r[1] != 40) veya (h[0][0] != 3) veya (h[0][1] != 40) { ver 1; }
+  eğer yakalanmayan(10) != 51 { ver 2; }
+  eğer yakalanan(10) != 91 { ver 3; }
+  eğer dongu(50) != 306 { ver 4; }
+  eğer icinde(3) != 18 { ver 5; }
+  eğer gorevde(30) != 75 { ver 6; }
+  ver 42; }
+// Kapanış gövdesinin kendi dizisi: gövde ρ_yerel almaz (`caller`).
+işlev icinde(n: tam64) -> tam64 { değişken f = |x: tam64| { değişken t: tam64 = 0; değişken i: tam64 = 0; iken i < x { değişken y: Dizi<tam64> = saf_yap(i); t = t + y[0] + n; i = i + 1; } ver t; }; ver f(4); }

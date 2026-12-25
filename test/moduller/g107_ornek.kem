@@ -1,0 +1,13 @@
+// ana_g107_ornek.kem için.
+// somut örnek metotları modülde
+genel yapı S { genel v: tam32; }
+genel yapı K<T> { genel v: T; genel n: tam64; }
+özellik Olc { işlev olc(&kendin) -> tam64; }
+uygula K<tam64> { işlev alt(&kendin) -> tam64 { ver kendin.v + kendin.n; } işlev iki(&kendin) -> tam64 { ver kendin.alt() * 2; } }
+uygula K<metin> { işlev alt(&kendin) -> metin { ver metin_birlestir(kendin.v, "!"); } işlev artir(&değişken kendin, m: metin) { kendin.v = metin_birlestir(kendin.v, m); } }
+uygula Olc için K<S> { işlev olc(&kendin) -> tam64 { ver kendin.v.v olarak tam64; } }
+uygula Olc için K<Dizi<tam32>> { işlev olc(&kendin) -> tam64 { ver dizi_boyut(kendin.v) olarak tam64; } }
+uygula<T> K<T> { işlev adet(&kendin) -> tam64 { ver kendin.n; } }
+genel işlev olcum<T: Olc>(x: &T) -> tam64 { ver x.olc(); }
+genel işlev ky(n: tam64) -> K<tam64> { ver K { v: n, n: 1 }; }
+genel işlev ks(n: tam32) -> K<S> { ver K { v: S { v: n }, n: 1 }; }

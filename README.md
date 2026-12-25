@@ -5,6 +5,8 @@ de KEMGU ile yazıldı. Aynı depoda bu dille geliştirilen araştırma işletim
 sistemi KEMGU-OS var. İlk programın kendi bilgisayarında çalışır.
 İşletim sistemini ayrıca QEMU'da açabilirsin.
 
+<a id="ilk-program"></a>
+
 ## On dakikada ilk program
 
 1. [Kurulumdan](belgeler/kurulum/README.md) kendi sistemini seç.
@@ -42,5 +44,5 @@ Bu kez `21` görmelisin.
 - [Dil kitabı](belgeler/kitap/01-baslangic.md) ile örnekleri değiştir veya [dil tanımında](belgeler/dil/KEMGU_Dil_Tanimi_1.0.md) bir kuralı ara.
 - [Sanal makineyi aç](belgeler/kurulum/qemu.md) ve [kullanıcı kılavuzuyla](belgeler/kullanici/README.md) ilk dosyanı oluştur.
 - [KEMGU-OS için program yaz](belgeler/KEMGU_OS_Program_Yazma.md).
-- [1.0 taslağında](belgeler/surum/1.0.md) uyumluluk sözünü ve sınırları incele.
+- [1.0 taslağında](belgeler/surum/1.0.md) uyumluluk sözünü ve [sürüm notlarında](belgeler/Surum_Notlari_1.0.md) sınanan özellikleri incele.
 - [Katkı rehberini](CONTRIBUTING.md) oku.

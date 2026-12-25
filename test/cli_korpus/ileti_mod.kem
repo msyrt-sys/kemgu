@@ -1,0 +1,2 @@
+genel yapı Ortam { adlar: Dizi<metin>; genel n: tam32; }
+genel işlev ortam() -> Ortam { ver Ortam { adlar: [], n: 1 }; }

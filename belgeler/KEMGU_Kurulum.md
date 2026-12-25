@@ -1,69 +1,11 @@
 # KEMGU kurulumu
 
-Kaynak deposunun kökünde çalış. Konak işlemcine uygun LLVM ara kodu
-`tohum/` altında sıkıştırılmış olarak gelir. Derleme önce
-`tohum/SHA256` kaydını doğrular. Clang ile ilk derleyiciyi bağlar.
-Bu derleyici `selfhost/codegen.kem` dosyasını derler. Sonuç Linux'ta
-`build/kemgu`, Windows'ta `build/kemgu.exe` olur.
-
-## Linux ARM64 ve x86_64
-
-Ubuntu'da aşağıdaki paketleri hazırla. Python 3.11 veya üstünü kullan.
-GCC, C çalışma zamanının nesne dosyasını üretir.
-
-<!-- kurulum linux paket -->
-```bash
-sudo apt-get install bash coreutils diffutils grep sed git make python3 clang gcc binutils libc6-dev
-```
-
-<!-- kurulum linux derle -->
-```bash
-make all build/kdl_runtime.o
-```
-
-## Windows x86_64
-
-MSYS2 UCRT64 kabuğunu aç. Windows için Python 3.11 veya üstünü
-`python3` adıyla erişilebilir tut. Clang64 araçlarını öne al.
-
-<!-- kurulum windows paket -->
-```bash
-pacman -S --needed bash coreutils diffutils grep sed git mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-gcc mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-compiler-rt mingw-w64-ucrt-x86_64-python
-```
-
-<!-- kurulum windows derle -->
-```bash
-export PATH=/clang64/bin:/ucrt64/bin:$PATH
-export PYTHONUTF8=1
-mingw32-make all build/kdl_runtime.o
-```
-
-## İlk deneme
-
-Seçtiğin kabukta devam et. Aşağıdaki komut yeni bir `ilk.kem` dosyası
-yazar. Aynı adlı dosyan varsa önce yedekle. Son satırın çıktısı `42` olmalı.
-
-<!-- kurulum ortak çalıştır -->
-```bash
-printf '%s\n' 'işlev main() -> tam32 {' '    yazdir_tam(6 * 7);' '    ver 0;' '}' > ilk.kem
-./build/kemgu --llvm ilk.kem > build/ilk.ll
-clang -O2 build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
-./build/ilk.exe
-```
-
-Derleme kesilirse ilk hataya bak. Tohum bulunamadıysa konak mimarisini
-kontrol et. Karma uyuşmadıysa güvenilir depo kopyasını geri yükle.
-Programı değiştirmek için [dil kitabını](kitap/01-baslangic.md) aç.
-
-## QEMU hazırlığı
-
-Linux'ta Clang sürümüyle eşleşen `libclang-rt-dev` gerekir. `llvm`
-paketindeki `opt` ve `llvm-objcopy` PATH'te bulunmalı. QEMU deneyleri
-için `/usr/share/OVMF/OVMF_CODE_4M.fd` ve `OVMF_VARS_4M.fd` dosyalarını
-kontrol et. Python 3.11 veya üstünü kullan. İmaj üretimi için
-`python3-cryptography`, ekran denetimleri için `python3-pil`,
-aygıt ağacı ve disk denetimleri için `device-tree-compiler`,
-`dosfstools`, `mtools` ve `gdisk` kur. Ayrıca [paket tablosundaki](KURULUM.md) iki Linux satırının birleşimini kur.
+1. [Linux veya Windows için derleyiciyi kur](kurulum/README.md).
+2. [İlk programı çalıştır](../README.md#ilk-program) ve önce `42`,
+   sonra değeri değiştirerek `21` çıktısını doğrula.
+3. İşletim sistemini denemek için Linux'ta [QEMU paketlerini
+   hazırla](kurulum/qemu.md). Grafik oturumu için aynı sayfada kal.
+   Seri konsol, USB ve ağdan açılış ayrıntıları aşağıda.
 
 ## KEMGU-OS'u dene
 
