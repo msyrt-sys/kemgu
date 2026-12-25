@@ -122,3 +122,35 @@ Ek havuzun seçili koşumunda köprü kart + 321/321, kayıt 834 kapı. Yalnız 
 Ortak girdi doğrulaması geniş kapıya eklendi. 04.38 koşumunda
 `programlar94-genis` 60/60, 16,30 sn. Ana senaryolar dışında
 her program ve kipte dört çağrı biçimi ve beş olumsuz çerçeve sınandı.
+
+## F · Teslim
+
+- `git fetch origin main entegre/86-90`, `git merge origin/main` ve
+  `git merge origin/entegre/86-90` çalıştı. İkisi de günceldi.
+  Rebase yapılmadı. Yüzey haritası bir kez, ayrı `28ccf8b7` commit’inde
+  yenilendi. Sonrasında 65 üretim çıktısı geçerli.
+- İlk harita sonrası kitap koşumunda 16. dersin üç alıştırma bağı
+  eksikti. Alıştırmalar ve çalışan çözümler eklendi. Koşum tekrarlandı.
+- 04.41–04.44 · `make -j2 test_secili TABAN=origin/entegre/86-90`
+  rc 0, 6/6. `calistir_belge_kapisi` 9/9, `calistir_bm_x86_belge15`
+  x86_64 QEMU 8 kaynak ve 178 komut, `calistir_chatgpt_kopru` kart + 321,
+  `calistir_kapi_kayit` 834 kapı, `calistir_kapi_secici` geçti,
+  `calistir_kitap` 13 test, 96 koşum, 28 ret, 0 parça.
+  Kitap içindeki 15 program 3,46 sn. `calistir_uretilenler` önkoşul olarak geçti.
+- `make -j2 -f tests/drivers/Makefile.drivers lint` rc 0.
+  `make -j2 calistir_kapi_yuzey calistir_tarif_tasinabilir` rc 0.
+  Kapanış günlüklerinde atlama veya uyarı yok.
+  Paralel koşum kuralıyla tam, geniş sürücü ve dayanıklılık takımları
+  çalıştırılmadı. Yalnız görevin kendi uzun ölçümü çalıştırıldı.
+- Kapsam denetimi `6a15323e..HEAD` 52 izinli yol, dalga tabanına
+  göre görev dosyası dahil 53. Görev metni aynı. `origin/main` henüz
+  150 commit geride. 401 devralınan yolun dördü bu dalgayla örtüştüğü
+  için GitHub’ın main karşılaştırması toplam 450 yol içeriyor.
+  Kapsamı değerlendirirken görev tabanını kullan. `git diff --check`
+  dalga tabanına göre temiz.
+- Son ikililerle `make -j2 -f Makefile -f tests/drivers/mk/94-programlar.mk programlar94-uzun`
+  04.35–04.45, 600,00 sn, 60.001 tur, rc 0. Linux VmHWM ilk turda
+  1660/1668/1668 KiB. Dakika 1–10 örneklerinin onunda da betik
+  2232 KiB, depo 2240 KiB ve sunucu 2180 KiB. Büyüme 0 KiB.
+  Toplam çalışma yaklaşık 41 dakika. 15 program ve bir kâhinde
+  16 gerçek bozma yakalandı. Taslak PR hedefi main, otomatik birleştirme yok.
