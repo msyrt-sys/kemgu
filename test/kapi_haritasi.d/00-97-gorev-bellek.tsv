@@ -1,0 +1,3 @@
+tests/qemu/gorev_bellek_kahin.py	calistir_bm_arm_gorev_bellek calistir_bm_x86_gorev_bellek
+tests/qemu/gorev_bellek_konuk.kem	calistir_bm_arm_gorev_bellek calistir_bm_x86_gorev_bellek
+tests/drivers/mk/97-gorev-bellek.mk	calistir_bm_arm_gorev_bellek calistir_bm_x86_gorev_bellek calistir_kapi_kayit calistir_kapi_secici
