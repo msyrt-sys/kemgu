@@ -1046,6 +1046,8 @@
 - [ ] G111 [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
       yol kabul edilsin mi, dil 1.0 donmadan karar.
 - [ ] G112 [S] (D-1044, H2) `tamam(g) => { ver g; }` ile dönen yakalamalı kapanış G006 akışında izlenmiyor (av e kalıntısı); G42 ile birlikte.
+- [ ] G114 [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
+  FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
 - [ ] G113 [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
       katı). Seçenekler: döngüde değişmeyen `metin` için boyu bir kez almak; metin değerine boy eklemek (temsil değişikliği). Bugünkü yol
       `metin_baytlari` ile diziye almak; kitapta yazmalı.
@@ -6100,6 +6102,14 @@
   çeşit, kapanış, yardımcı işlev, döngü turu ve `&değişken` ardındaki kap üzerinden süren göreve dokunulabiliyordu. Yeni geçiş (`py_*`)
   her değerin ulaştığı kapları işlev özetleriyle taşır: L002 (birleştirince geri gelir, kanala verilen gelmez), DRF008 (başvuru taşıyan
   yapı/dizi/kapanış/kanal öğesi). Garantide 8 satır kapandı.
+- 2026-12-25 D-1048 (H1, H3): ARAYÜZDEN OKUNAN MODÜL SINIR DENETİMLERİNİ SUSTURUYORDU (C96-001). Tek modül `.kemi`den okununca T030/T031 bütün
+  programda susuyordu (`oz_eksik`). Özellik ya da `uygula` içeren modül artık kaynaktan okunur, bayrak silindi. 3.250 geçersiz programda kaynak =
+  arayüz. D-1049 (C96-002): artımlı araç nesne ile karma yazımı arasında kesilip kaynak geri alınırsa bayat nesneyi koşuyordu; kayıt nesnenin
+  karmasını da tutar. Kapı `calistir_birim96` (24 sn), geniş hâli `birim96_genis`. D-1047 = `h4/varsayilan` dalı (sahibinin onayını bekler).
+  D-1050: Windows konağında `\` da dizin ayracıdır; `build\x\ana.kem` yandaki modülü bulamıyordu (T040, CI'da çıktı).
+  - Ders: "emin değilsem sus" bayrağı bir kör nokta üretir; eksik bilgi ya taşınır ya da kaynağa dönülür.
+  - te93: dört kırmızı. Üçü sınamanın kendisi (T045 taraması bilerek hatalı korpusu sayıyordu; bellek örneği çekirdek meşgulken alınıyordu; girdi
+    süresi yüklü konakta aşılıyordu). Dördüncüsü G114.
 - 2026-12-25 D-1046 (H1, H2): AYRI DERLEMEDE İÇ MODÜLLER. `--arayuz` çıktısı iç modülleri ve `genel` imzadan ulaşılan özel tipleri hiç yazmıyordu;
   arayüzden okunan `m::ic::derin::f` T016, özel dönüş tipinin alanı codegen hatası veriyordu. Yeni kayıtlar `MODUL … MODUL_SON` ve `OZEL`; modül üye
   tablosu arayüzden de taşınır. `calistir_birim`: 66 programda tek dosya = birim = arayüz.

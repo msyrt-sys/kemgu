@@ -126,6 +126,7 @@ def sorunlar(p, hedefler, tarih):
     kod = None
     metin = p.read_text(encoding="utf-8")
     islevler = set(re.findall(r"^(\w+)\(\) \{$", metin, re.M))  # belgede tanımlanan kabuk işlevleri
+    uretilen = set(re.findall(r"(?:-o|--cikti)\s+\"?(build/[\w./-]+)", metin))  # belgedeki komutun ürettiği ikili
     ornekler = set(re.findall(r"^// dosya: ([a-z0-9_]+\.kem)$", metin, re.M))
     for no, s in enumerate(metin.splitlines(), 1):
         if s.startswith(("```", "~~~")):
@@ -144,7 +145,7 @@ def sorunlar(p, hedefler, tarih):
                     betik = son[1]
                 ilk = s.strip().removeprefix("$ ").split()
                 if (ilk and not s.startswith((" ", "#", "}")) and ilk[0] not in ARACLAR
-                        and ilk[0].removesuffix("()") not in islevler
+                        and ilk[0].removesuffix("()") not in islevler and ilk[0] not in uretilen
                         and "=" not in ilk[0] and not Path(ilk[0]).is_file()):
                     yield no, "komut", ilk[0]
             if kod in ("", "bash", "sh", "shell", "console", "powershell", "text"):
