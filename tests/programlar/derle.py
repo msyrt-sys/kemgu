@@ -4,7 +4,7 @@ import os
 import re
 import subprocess as sp
 
-ADLAR = "json markdown desen tablo sikistir betik depo satranc isin fark http zaman".split()
+ADLAR = "json markdown desen tablo sikistir betik depo satranc isin fark http zaman takvim oyun sanal".split()
 DERLEYICI = Path("build/kemgu" + os.getenv("EXE", ""))
 
 
@@ -19,6 +19,10 @@ def derle(d, ad, kip="duz", kaynak=None, seviye="-O1", runtime=None):
     ikili.unlink(missing_ok=True)
     with ir.open("wb") as f:
         kos(DERLEYICI, "--llvm", *([] if kip == "duz" else ["--tahliye"]), kem, stdout=f)
+    # Sadece bayrağın varlığı yetmez. İstek döngüsü gerçekten tahliye edilmeli.
+    etkin = "call i64 @kdl_tahliye_esik_ilk()" in ir.read_text(encoding="utf-8")
+    if etkin != (kip != "duz"):
+        raise ValueError((ad, kip, "döngü tahliye izi"))
     rt = runtime or Path("build/kdl_runtime.o")
     bayrak = []
     if kip == "asan":

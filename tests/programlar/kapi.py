@@ -21,7 +21,7 @@ def denetle(girdi, gelen, beklenen):
 def ag(ikili, d, p, ornek, kayit):
     www = d / "www"
     www.mkdir()
-    with dinle(p) as adres, surec(ikili, d) as istemci:
+    with dinle(p) as adres, surec(ikili, d, 40) as istemci:
         for ad, s in ornek:
             (www / ad).write_text(s, encoding="utf-8", newline="")
             for yontem in ["GET", "HEAD"]:
@@ -54,7 +54,7 @@ def calistir(ikili, ad, n):
     kayit = []
     with tempfile.TemporaryDirectory(dir="build") as td:
         d = Path(td)
-        with surec(ikili, d) as p:
+        with surec(ikili, d, 40) as p:
             if ad == "http":
                 ag(ikili, d, p, ornek, kayit)
             else:
@@ -76,15 +76,22 @@ def calistir(ikili, ad, n):
             parca = "9:K x Çorum\n".encode()
             for i in range(1, len(parca)):
                 yol.write_bytes(ham + parca[:i])
-                with surec(ikili, d) as p:
+                with surec(ikili, d, 40) as p:
                     gelen = sor(p, b"A x")
                     denetle(i, gelen, "İzmir")
                     kayit.append(gelen)
                     denetle(i, sor(p, b"K x yeni"), "ok")
-                with surec(ikili, d) as p:
+                with surec(ikili, d, 40) as p:
                     denetle(i, sor(p, b"A x"), "yeni")
+            # Sınırda kabul edilen günlüğün sonuna kısmen bile yazılmamalı.
+            dolu = b"1048567:K x " + b"a" * (1048567 - 4) + b"\n"
+            yol.write_bytes(dolu)
+            with surec(ikili, d, 40) as p:
+                denetle("dolu", sor(p, b"K k v"), (1, "yazma"))
+            if yol.read_bytes() != dolu:
+                raise ValueError("dolu günlük değişti")
             yol.write_bytes(ham + b"8:K x v\n")
-            with surec(ikili, d) as p:
+            with surec(ikili, d, 40) as p:
                 denetle("bozuk", sor(p, b"A x"), (1, "kayıt boyu"))
     return kayit
 

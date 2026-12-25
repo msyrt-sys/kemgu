@@ -22,12 +22,17 @@ def sor(p, istek):
 
 
 @contextmanager
-def surec(ikili, dizin):
+def surec(ikili, dizin, sinir=None):
     with subprocess.Popen([Path(ikili).resolve(), "--akis"], cwd=dizin,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
+        zaman = threading.Timer(sinir, p.kill) if sinir else None
+        if zaman:
+            zaman.start()
         try:
             yield p
         finally:
+            if zaman:
+                zaman.cancel()
             p.stdin.close()
             try:
                 p.wait(timeout=5)

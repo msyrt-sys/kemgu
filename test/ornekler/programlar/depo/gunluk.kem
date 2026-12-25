@@ -2,13 +2,21 @@ kullan test::ornekler::programlar::ortak::*;
 // Kayıtlar "uzunluk:komut LF". LF gelmeden komut görünür olmaz.
 // Çökmüş yazıcının yarım UTF-8 karakteri bile geçerli öneki bozmaz.
 genel işlev kaydet(yol: metin, kip: metin, s: metin) -> mantıksal {
+    // Sonraki açılışta okunamayacak bir kayda başarı bildirme.
+    değişken eski: tam64 = 0;
+    eğer kip == "ekleme" {
+        eski = dosya_boyut(yol);
+    }
+    eğer eski < 0 veya eski + (metin_uzunluk(s) olarak tam64) > 1048576 {
+        ver yanlış;
+    }
     değişken h = dosya_ac(yol, kip);
     eğer değil dosya_gecerli(h) {
         ver yanlış;
     }
     değişken n = dosya_yaz(h, s);
     dosya_kapat(h);
-    ver n == metin_uzunluk(s);
+    ver n == metin_uzunluk(s) ve dosya_boyut(yol) == eski + (n olarak tam64);
 }
 
 genel işlev kayit(s: metin) -> metin {

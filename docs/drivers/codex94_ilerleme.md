@@ -92,3 +92,29 @@ birebir geri alındı, ikililer geçici dizinle silindi.
 İki uçtan uca bozma aynı make hedefini, diğer on bir bozma doğrudan
 `python3 -B tests/programlar/kapi.py AD` yolunu kullandı (rc 1).
 Seçili altı kapıda köprü kart + 321/321, kayıt 834 kapı. Üretilenler yalnız yüzey haritasında kırmızı (rc 2).
+
+## Ek havuz
+
+Dört program başka bir programın modülünü kullanıyor. Hesap tablosu ve
+sanal makine `betik/aritmetik`, oyun `zaman/rastgele`, takvim
+`markdown/satirici` alıyor. Ortak G/Ç modülü bu dört kullanıma dahil değil.
+`kullan` ile erişilen proje modülleri birer kez sayılınca program başına
+400–649 satır. Bunların 227 satırı paylaşılan `ortak.kem`.
+Akış döngüsü her girişte görünür, böylece tahliye izini doğrudan o
+girişin LLVM çıktısında kontrol edebiliyoruz.
+
+- Takvim 227 kayıt. Python date ve calendar ay matrisi. Haftanın gününü
+  bir gün ötelemek 2945-12-19 için Paz yerine Pzt verdi.
+- Oyun 203 kayıt. Aynı tohumla sıra ve yasal hamle modeli. Alınan taşı
+  çıkarmak yerine eklemek 14 taşta ilk hamleden itibaren farklı sonuç verdi.
+- Assembler ve sanal makine 205 kayıt. Etiketli döngü üçgensel toplam
+  formülüne karşı. Dur komutunun çıktısını sıfırlamak 4601 yerine 0 verdi.
+
+Üç bozma da derlendi, kâhin rc 1 oldu, kaynaklar geri alındı.
+04.36 · Dört kip × 15 program, 4.380 kayıt/kip, 14,25 sn.
+Kip denetimi LLVM’de çağrı izini de arıyor. Depo doluyken yazma
+reddedildi ve eski içeriğin baytları değişmedi. Yarım kayıt yeni değer
+ve eksik UTF-8 karakteriyle de sınandı. Komut satırı, dosya, standart
+girdi ve çerçeveli kipte birer aynı istek, ayrıca kısa veri, bozuk boyut,
+NUL ve iki kusurlu UTF-8 örneği 15/15 programda beklendiği gibi.
+Ek havuzun seçili koşumunda köprü kart + 321/321, kayıt 834 kapı. Yalnız yüzey haritası bayat (rc 2).

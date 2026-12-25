@@ -1,36 +1,9 @@
+kullan test::ornekler::programlar::betik::aritmetik::*;
 kullan test::ornekler::programlar::ortak::*;
 kullan test::ornekler::programlar::betik::sozluk::*;
 // Art ekli betik. !ad tepeyi saklar, $ad geri yükler.
 // [ tepe sıfırsa bloğu atlar, ] yeniden sınar. İkisi de tepeyi korur.
 // Örnek: 0 !s 4 [ kopya $s + !s 1 - ] at $s
-işlev hesap(op: metin, a: tam64, b: tam64) -> sonuç<tam64, metin> {
-    eğer op == "+" {
-        ver tamam(a + b);
-    }
-    eğer op == "-" {
-        ver tamam(a - b);
-    }
-    eğer op == "*" {
-        ver tamam(a * b);
-    }
-    eğer op == "/" {
-        eğer b == 0 {
-            ver hata("sıfır bölen");
-        }
-        eğer a == (-9223372036854775807 - 1) ve b == -1 {
-            ver hata("bölme taştı");
-        }
-        ver tamam(a / b);
-    }
-    eğer op == "<" {
-        eğer a < b {
-            ver tamam(1);
-        }
-        ver tamam(0);
-    }
-    ver hata(ek("komut ", op));
-}
-
 işlev yurut(kod: Dizi<metin>, es: Dizi<tam32>) -> sonuç<metin, metin> {
     değişken adlar: Dizi<metin> = [];
     değişken sayilar: Dizi<tam64> = [];

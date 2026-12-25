@@ -1,3 +1,4 @@
+kullan test::ornekler::programlar::betik::aritmetik::*;
 kullan test::ornekler::programlar::ortak::*;
 kullan test::ornekler::programlar::tablo::formul::*;
 // Beyaz, gri, siyah durumları sırasıyla 0, 1, 2. Griye geri
@@ -64,23 +65,13 @@ işlev hesapla(t: &değişken Sayfa, i: tam32) -> sonuç<tam64, metin> {
                     n = n - 2;
                     değişken a = y[n];
                     değişken b = y[n + 1];
-                    eğer k == "+" {
-                        v = a + b;
-                    }
-                    eğer k == "-" {
-                        v = a - b;
-                    }
-                    eğer k == "*" {
-                        v = a * b;
-                    }
-                    eğer k == "/" {
-                        eğer b == 0 {
-                            ver hata("sıfır bölen");
+                    eşleş hesap(k, a, b) {
+                        hata(m) => {
+                            ver hata(m);
                         }
-                        eğer a == (-9223372036854775807 - 1) ve b == -1 {
-                            ver hata("bölme taştı");
+                        tamam(x) => {
+                            v = x;
                         }
-                        v = a / b;
                     }
                 }
                 eğer n == dizi_boyut(y) {

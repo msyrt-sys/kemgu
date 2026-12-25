@@ -105,6 +105,23 @@ içeren, sembolik bağ olmayan bir www dizini kullan.
 zamanı, meşgul süre, toplam bekleme, en uzun bekleme, en kalabalık
 kuyruğun boyu ve yürütme sırasının sayısal özetidir.
 
+## Üç ek okuma
+
+**Takvim** · 06. dersteki modül sınırını takip et. `dene takvim '2024 2 29'`
+Per verir. Günü çıkarınca ayı HTML tablosu olarak görürsün. Hücrelerin
+etiketlerini Markdown aracının `sar` işlevi oluşturur.
+
+**Taş alma oyunu** · 02. dersteki döngüyü izleyerek `dene oyun '10 7 2 3'`
+ile 10 taştan önce 2, sonra 3 al. İkinci sayı bilgisayarın tohumudur.
+Son taşı alan kazanır. Sıra sendeyse komuta bir hamle daha ekle.
+`dene oyun 'incele 8 1 2 3'` her konumda kazandıran en küçük hamleyi
+veya 0 gösterir. Rastgele seçim işlevi zamanlayıcıdan gelir.
+
+**Assembler ve sanal makine** · 03 ve 06. dersleri birlikte okumak için
+`dene sanal $'it 3\nit 7\nçarp\nyaz\ndur'` ile 21 üret. `:ad` etiketine
+`git ad` ile koşulsuz, `sıfır ad` ile tepeden sıfır çekince atla.
+`koy 0` ve `al 0` ilk yazmaca erişir. Aritmetiği tablo ve betikle paylaşır.
+
 ## Denetleme
 
 `make -f Makefile -f tests/drivers/mk/94-programlar.mk calistir_programlar`

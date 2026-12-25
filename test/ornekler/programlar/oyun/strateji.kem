@@ -1,0 +1,77 @@
+kullan test::ornekler::programlar::ortak::*;
+// Kuralları değiştirerek çalışmak için küçük bir çözümleyici.
+// "incele 10 1 3 4" komutunda yasal hamleler 1, 3 ve 4 taştır.
+// Kaybedilen konuma geçebilen oyuncu kazanır. Taş sayısı azaldığı
+// için bütün alt konumlar önceki satırlarda yer alır.
+işlev secimler(p: Dizi<metin>) -> sonuç<Dizi<tam32>, metin> {
+    değişken d: Dizi<tam32> = [];
+    değişken i: tam32 = 2;
+    iken i < dizi_boyut(p) {
+        değişken x = dogal(p[i], 1000);
+        eğer x < 1 {
+            ver hata("adım");
+        }
+        değişken j: tam32 = 0;
+        iken j < dizi_boyut(d) {
+            eğer d[j] == x {
+                ver hata("tekrar");
+            }
+            j = j + 1;
+        }
+        dizi_ekle(d, x);
+        i = i + 1;
+    }
+    ver tamam(d);
+}
+
+işlev cozum(n: tam32, d: Dizi<tam32>) -> Dizi<tam32> {
+    değişken oner: Dizi<tam32> = [0];
+    değişken i: tam32 = 1;
+    iken i <= n {
+        değişken sec: tam32 = 0;
+        için adim: d {
+            eğer adim <= i ve oner[i - adim] == 0 {
+                eğer sec == 0 veya adim < sec {
+                    sec = adim;
+                }
+            }
+        }
+        dizi_ekle(oner, sec);
+        i = i + 1;
+    }
+    ver oner;
+}
+
+// Her sayı için zorunlu galibiyete giden en küçük hamleyi göster.
+// Kaybedilen durumda sıfır yazılır.
+işlev ciz(oner: Dizi<tam32>) -> metin {
+    değişken i: tam32 = 1;
+    değişken s: metin = "";
+    iken i < dizi_boyut(oner) {
+        eğer i > 1 {
+            s = ek(s, satir());
+        }
+        s = ek(s, uc(say(i), " ", say(oner[i])));
+        i = i + 1;
+    }
+    ver s;
+}
+
+genel işlev incele(p: Dizi<metin>) -> sonuç<metin, metin> {
+    eğer dizi_boyut(p) < 3 veya dizi_boyut(p) > 34 {
+        ver hata("seçimler");
+    }
+    değişken n = dogal(p[1], 1000);
+    eğer n < 1 {
+        ver hata("taş");
+    }
+    eşleş secimler(p) {
+        hata(m) => {
+            ver hata(m);
+        }
+        tamam(d) => {
+            ver tamam(ciz(cozum(n, d)));
+        }
+    }
+    ver hata("inceleme");
+}

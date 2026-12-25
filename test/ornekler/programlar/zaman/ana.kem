@@ -1,16 +1,8 @@
+kullan test::ornekler::programlar::zaman::rastgele::*;
 kullan test::ornekler::programlar::ortak::*;
 kullan test::ornekler::programlar::zaman::obek::*;
 // Kesmesiz, tek işlemcili benzetim. Olaylar arasında boş geçen
 // zamanı tek adımda atla. Aynı andaki bütün gelişleri önce kaydet.
-yapı Uretec {
-    durum: tam64;
-}
-
-işlev cek(r: &değişken Uretec, tavan: tam32) -> tam32 {
-    r.durum = (r.durum * 48271) % 2147483647;
-    ver (r.durum olarak tam32) % tavan;
-}
-
 işlev uret(tohum: tam32, adet: tam32) -> Dizi<Is> {
     değişken r = Uretec { durum: tohum olarak tam64 };
     değişken d: Dizi<Is> = [];

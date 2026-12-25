@@ -42,15 +42,19 @@ işlev komut_isle(d: &değişken Dizin, s: metin, eski: mantıksal) -> sonuç<me
 }
 
 işlev daralt(d: &Dizin, yol: metin) -> mantıksal {
-    değişken s: metin = "";
+    değişken b: Dizi<tam8> = [];
     değişken i: tam32 = 0;
     iken i < dizi_boyut(d.ad) {
         değişken v = dizi_al(d.veri, i);
         eğer v != "" {
-            s = ek(s, kayit(uc("K ", dizi_al(d.ad, i), ek(" ", v))));
+            değişken k = kayit(uc("K ", dizi_al(d.ad, i), ek(" ", v)));
+            için x: metin_baytlari(k) {
+                dizi_ekle(b, x);
+            }
         }
         i = i + 1;
     }
+    değişken s = metin_baytlardan(b, 0, dizi_boyut(b));
     değişken gecici = ek(yol, ".yeni");
     eğer değil kaydet(gecici, "yazma", s) {
         ver yanlış;

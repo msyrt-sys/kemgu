@@ -192,7 +192,8 @@ def satranc(r, n):
 def ornekler(ad, n):
     r = random.Random(9400)
     modeller = dict(json=belge, markdown=markdown, desen=desen, tablo=tablo,
-                    betik=betik, depo=depo, zaman=zaman, isin=isin, fark=fark, satranc=satranc)
+                    betik=betik, depo=depo, zaman=zaman, isin=isin, fark=fark, satranc=satranc,
+                    takvim=takvim, oyun=oyun, sanal=sanal)
     if ad == "sikistir":
         for i in range(n):
             s = "".join(r.choices("aaabcğ🐈\n", k=r.randint(1, 48))) * (1 + i % 8)
@@ -207,3 +208,65 @@ def ornekler(ad, n):
             yield ad, f"çay {i}\n" * (1 + 2500 * (i % 50 == 0))
     else:
         yield from modeller[ad](r, n)
+
+
+def takvim(r, n):
+    import calendar
+    from datetime import date
+
+    gunler = "Pzt Sal Çar Per Cum Cmt Paz".split()
+    for i in range(n):
+        y, a = r.randint(1, 9999), r.randint(1, 12)
+        g = r.randint(1, calendar.monthrange(y, a)[1])
+        yield f"{y} {a} {g}", gunler[date(y, a, g).weekday()]
+        if i % 8 == 0:
+            bas = "".join(f"<th>{ad}</th>" for ad in gunler)
+            satirlar = []
+            for hafta in calendar.monthcalendar(y, a):
+                satirlar.append("<tr>" + "".join(f"<td>{x or ''}</td>" for x in hafta) + "</tr>")
+            yield (f"{y} {a}", f"<table><caption>{y}-{a}</caption><thead><tr>{bas}</tr></thead>"
+                   f"<tbody>{''.join(satirlar)}</tbody></table>")
+    yield "2000 2 29", "Sal"
+    yield "1900 2 29", (1, "gün")
+
+
+def oyun(r, n):
+    for i in range(n):
+        tas, x = r.randint(3, 60), r.randint(1, 10000)
+        komut, s = f"{tas} {x}", []
+        for _ in range(r.randrange(1, 10)):
+            hamle = r.randint(1, min(tas, 3))
+            komut += f" {hamle}"
+            tas -= hamle
+            s.append(f"sen {hamle} {tas}")
+            if not tas:
+                s.append("kazandın")
+                break
+            aday = [j for j in range(1, 4) if (tas-j) % 4 == 0]
+            if not aday:
+                x = x * 48271 % 2147483647
+                aday = [1 + x % 3]
+            tas -= aday[0]
+            s.append(f"ben {aday[0]} {tas}")
+            if not tas:
+                s.append("kaybettin")
+                break
+        else:
+            s.append(f"sıra sende {tas}")
+        yield komut, "\n".join(s)
+    yield "incele 8 1 2 3", "\n".join(f"{j} {j%4}" for j in range(1, 9))
+    yield "incele 4 1 1", (1, "tekrar")
+    yield "5 7 4", (1, "hamle 1")
+
+
+def sanal(r, n):
+    for i in range(n):
+        a, b = r.randint(0, 60), r.randint(-5000, 5000)
+        yield (f"it {a}\nkoy 0\nit {b}\nkoy 1\n:dön\nal 0\nsıfır son\nal 1\nal 0\n"
+               "topla\nkoy 1\nal 0\nit 1\nçıkar\nkoy 0\ngit dön\n:son\nal 1\nyaz\ndur",
+               str(b + a * (a+1)//2))
+    yield "git yok", (1, "komut git yok")
+    yield ":dön\ngit dön", (1, "adım sınırı")
+    yield "it 3\nit 7\nçarp\nyaz\ndur", "21"
+    yield "yaz", (1, "boş yığın")
+    yield "it 5", (1, "dur eksik")
