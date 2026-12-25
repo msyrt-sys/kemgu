@@ -2912,15 +2912,15 @@ test/ornekler/kem_heap.kem	b1305799b9882acb4b3752533b42b6916eb4eef6e0068f2a38a5c
 test/ornekler/kem_hesap_kernel.kem	9edbaf35da62191850d6c63017febaf462fd9d2cc366053b17150c566fe233c0	çalışma	0	ecc7ead261cebca30c48a4ddf6484aed80ece68a1d9ef4efc74283cdb08a3acf	["KEM HESAP OK","230","3"]	-
 test/ornekler/kem_mmio_ham.kem	ed56365c5f88d9fbcebb03138eff22c3e35705ddff40de625b066936faefb1a5	çalışma	eşlenmemiş-MMIO	boş	[]	-
 test/ornekler/kem_mmio_kernel.kem	796596615101d6906073a5a35260601b871dfd0177bc0f3454ab454415b034d0	çalışma	MMIO	boş	[]	-
-test/ornekler/kem_os.kem	a68b6fe706b37b9a8409a5540d067086b76b7a5b69a4aca3379df8423ae30f7b	ret	1	-	-	-
-test/ornekler/kem_os_x86.kem	440da6730a9cc8f7041ecc8b03be26ebce46ddb9d82fd1e099c44fb6fc4da2e8	ret	1	-	-	-
+test/ornekler/kem_os.kem	8964527b87521f739cee5c419b13d8e394e9951e02352dc70155dc16d60b0b89	ret	1	-	-	-
+test/ornekler/kem_os_x86.kem	15e8b8aad985fc81ea965f65c5115c80b6c90dbeae21e361f4021fb8761ea627	ret	1	-	-	-
 test/ornekler/kem_os_x86_ahci.kem	1a18390ea7e2eb1ae8272d7052940084d33e46225298aac6eae2dd04a2e343bc	ret	1	-	-	-
 test/ornekler/kem_os_x86_blok.kem	8c194f7ae14724119467c70679afdf4f32ba202ce4d946920ea51bcda0088572	ret	1	-	-	-
 test/ornekler/kem_os_x86_ekran.kem	667acee3c357fe5183d7d16964b3dc74f950ef1b7e6625ddda6d36d04efc0e93	ret	1	-	-	-
 test/ornekler/kem_os_x86_guc.kem	f2bd2e32841dd1a7eb090cc3726a152e13d6cded44e51b381f9890f66c8eed90	ret	1	-	-	-
 test/ornekler/kem_os_x86_heap_uzat.kem	162896851eeace9f1cfc6f8a7d224d13583fb6c5c3ada4d444c9e5ec9688bdcf	ret	1	-	-	-
 test/ornekler/kem_os_x86_istisna.kem	4d4b9a59c09b3685ad732cc44b8779d2f62d0767dd4f08ba313f65465b574505	ret	1	-	-	-
-test/ornekler/kem_os_x86_kabuk.kem	580fd1bbbe30238d4471d9478498c7f67836e5c307de94e9c7f41df66c2958fa	ret	1	-	-	-
+test/ornekler/kem_os_x86_kabuk.kem	031814405c4710e1b6aa6305051f8e27f015fed95515b90f489351fd92b8e2f0	ret	1	-	-	-
 test/ornekler/kem_os_x86_nvme.kem	16690a1bb3856b4d74f45690ddf8335f04791579346ec033e31239e66bc5f007	ret	1	-	-	-
 test/ornekler/kem_os_x86_panik.kem	b650a0c6204cfd724cd3464e7ae3aa4b9d8de9f8aa59008345c4e4a9003a42ac	ret	1	-	-	-
 test/ornekler/kem_os_x86_ps2.kem	1bd5b60eb7a8cc87e8d5f67fc0a3697994cdf846c68b4ca7617bbb00058feb2f	ret	1	-	-	-

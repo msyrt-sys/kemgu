@@ -220,7 +220,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T047 | <code>donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor</code> | — |
 | T048 | <code>tip argumani sayisi bildirimle uyusmuyor</code> | — |
 | T049 | <code>uygula ozelligin imzasina uymuyor (eksik metot ya da farkli alici, parametre, donus)</code> | — |
-| T050 | <code>tip kendini deger olarak iceriyor, boyu sonsuz (arada Dizi&lt;..&gt; ya da &amp; olmali)</code> | — |
+| T050 | <code>tip kendini deger olarak iceriyor, boyu sonsuz (arada Dizi&lt;..&gt; ya da &amp; olmali)</code> | [03-veri](03-veri.md) |
 | V001 | <code>vektor&lt;T, N&gt; tipinde T vektor-yetenekli skaler olmali (tam/dtam/kesirli/mantiksal)</code><br><code>vektor_doldur argumani vektor-yetenekli skaler olmali</code> | — |
 | V002 | <code>vektor&lt;T, N&gt; tipinde N {2,4,8,16,32,64} setinde olmali</code> | — |
 | V003 | <code>vektor operandlarinin element tipleri (T) esit olmali</code><br><code>vektor operandlarinin lane sayilari (N) esit olmali</code><br><code>vektor_esit her iki argumani vektor olmali</code><br><code>vektor_esit operandlari ayni T, N olmali</code><br><code>vektor_kucuk/buyuk operandlari ayni T, N vektor olmali</code> | — |

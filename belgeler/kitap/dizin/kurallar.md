@@ -1,6 +1,6 @@
 # Dil tanımından derse
 
-İlk sekiz bölümde 37 kuralın 15 tanesi için ayrı bir açıklama eksikti. Çizgi o boşluğu gösterir. Son sütun güncel dersin bağlantısıdır. Eşleme editör değerlendirmesidir. Kapı kural listesini ve dersteki işareti doğrular.
+İlk sekiz bölümde 38 kuralın 16 tanesi için ayrı bir açıklama eksikti. Çizgi o boşluğu gösterir. Son sütun güncel dersin bağlantısıdır. Eşleme editör değerlendirmesidir. Kapı kural listesini ve dersteki işareti doğrular.
 
 Kural | Konu | Önce | Şimdi
 ---|---|---|---
@@ -21,6 +21,7 @@ Kural | Konu | Önce | Şimdi
 [DT-TIP-009](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-tip-009) | Tip eşitliği | — | [11-generic](../11-generic.md)
 [DT-TIP-010](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-tip-010) | Özellik sınırı | — | [11-generic](../11-generic.md)
 [DT-TIP-011](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-tip-011) | Varyant yükü | 3 | [03-veri](../03-veri.md)
+[DT-TIP-012](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-tip-012) | Özyineli tipler | — | [03-veri](../03-veri.md)
 [DT-MOD-001](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-mod-001) | Ad çözümü ve gölgeleme | — | [14-proje](../14-proje.md)
 [DT-MOD-002](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) | Modül yolları ve görünürlük | 6 | [06-moduller](../06-moduller.md)
 [DT-MOD-003](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-mod-003) | Dosya sınırında erişim | — | [14-proje](../14-proje.md)
