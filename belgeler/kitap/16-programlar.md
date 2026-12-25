@@ -128,4 +128,25 @@ veya 0 gösterir. Rastgele seçim işlevi zamanlayıcıdan gelir.
 kısa kâhini çalıştırır. Aynı komutta son hedefi `programlar94-genis`
 yaparak her aracı dört kipte dene.
 
+## Alıştırma 1
+
+Takvim modülünden yararlan. 1900 ve 2000 yıllarının şubat ayları
+kaç gün sürer? Yüzyıllar arasındaki farkı artık yıl kuralıyla açıkla.
+
+[Çözümü aç](cozumler.md#ders-16-1)
+
+## Alıştırma 2
+
+Betik modülünün aritmetik işlevine 8 ve 0 ver. Bölme hatasını
+programı durdurmadan nasıl gösterebilirsin?
+
+[Çözümü aç](cozumler.md#ders-16-2)
+
+## Alıştırma 3
+
+Markdown modülüne `**a & b**` ver. Etiketi üretirken hangi karakter
+kaçırılır? Çıktının tamamını yazdır.
+
+[Çözümü aç](cozumler.md#ders-16-3)
+
 [İlk bölüme dön](01-baslangic.md)
