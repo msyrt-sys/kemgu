@@ -51,7 +51,7 @@ KULLANICI_SEMBOLLERI = {
     "_start", "__heap_start", "__heap_end", "memset", "memcpy", "malloc", "free",
     "kullanici_main", "kem_heap_kur", "kem_panik", "kem_uart_bayt",
     "kdl_panik", "kdl_dizi_oob", "kdl_mimari_dizi_oob",
-    "kdl_bolge_olustur", "kdl_bolge_ayir", "kdl_bolge_serbest", "kdl_global_bolge_al",
+    "kdl_bolge_olustur", "kdl_bolge_ayir", "kdl_bolge_ayir_dene", "kdl_bolge_serbest", "kdl_global_bolge_al",
     "kdl_dizi_olustur", "kdl_dizi_ekle_tam", "kdl_dizi_al_tam", "kdl_dizi_yaz_tam",
     "kdl_dizi_boyut", "kdl_dizi_kapasite_ayarla", "kdl_metin_uzunluk", "kdl_metin_bayt",
     "kdl_metin_kes", "kdl_metin_kes_r",
