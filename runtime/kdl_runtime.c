@@ -2754,7 +2754,7 @@ void kdl_bellek_hizali_serbest(void *p) {
 void kdl_tahliye_metin(KdlTahliye *t, void *yer) {
     char **y = (char **)yer;
     char *s = y ? *y : NULL;
-    if (!s || !kdl_bolge_icerir(kdl_tahliye_kaynak(t), s)) return;
+    if (!s || !kdl_tahliye_icerir(t, s)) return;
     int yeni = 0;
     char *k = (char *)kdl_tahliye_tasi(t, s, (uint64_t)strlen(s) + 1u, &yeni);
     if (!k) kdl_panik("tahliye: metin kopyalanamadi");
@@ -2765,8 +2765,7 @@ void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f) {
     KdlDizi **y = (KdlDizi **)yer;
     KdlDizi *d = y ? *y : NULL;
     if (!d) return;
-    KdlBolge *R = kdl_tahliye_kaynak(t);
-    if (kdl_bolge_icerir(R, d)) {
+    if (kdl_tahliye_icerir(t, d)) {
         int yeni = 0;
         KdlDizi *n = (KdlDizi *)kdl_tahliye_tasi(t, d, (uint64_t)sizeof(KdlDizi), &yeni);
         if (!n) kdl_panik("tahliye: dizi basligi kopyalanamadi");
@@ -2777,7 +2776,7 @@ void kdl_tahliye_dizi(KdlTahliye *t, void *yer, KdlTahliyeYuruyucu f) {
     } else if (!kdl_tahliye_ziyaret(t, d)) {
         return;                                  /* R dışı, zaten ziyaret edildi */
     }
-    if (d->veri && kdl_bolge_icerir(R, d->veri)) {
+    if (d->veri && kdl_tahliye_icerir(t, d->veri)) {
         int yeni = 0;
         void *v = kdl_tahliye_tasi(t, d->veri,
                                    (uint64_t)d->kapasite * (uint64_t)d->eleman_byte, &yeni);
@@ -2834,6 +2833,9 @@ static KDL_IP KdlBolge *kdl_tahliye_aktif_R = NULL;   /* döngü kendi görevini
 static KDL_IP uintptr_t kdl_tahliye_yigin_ust = 0;
 KDL_SAYAC_T kdl_tahliye_yukseltme_sayisi = 0;   /* teşhis/test */
 void kdl_tahliye_dongu_gir(KdlBolge *R, void *cerceve) {
+    /* [D-????] Çağrı başına bir döngü bölgesi `ver`de üst bölgeye eklenir; ilk bloğu 64 KB olursa kısa metin döndüren her
+     * çağrı 64 KB ayırır. Küçük başlar, her blokta iki katına çıkar. */
+    if (R && !R->bas && !R->sonraki_kap) R->sonraki_kap = 64;
     kdl_tahliye_aktif_R = R;
     kdl_tahliye_yigin_ust = (uintptr_t)cerceve;
 }

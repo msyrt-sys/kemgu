@@ -89,5 +89,20 @@ if $CC $ASAN_FLAGS -g -w -c "$W/tah.ll" -o "$W/tah_a.o" 2> "$W/a.cc" && \
 else
     kirmizi "ASan derlemesi başarısız: $(head -3 "$W/a.cc")"
 fi
+# [D-????] Ölçek: üç yol da doğrusal olmalı. Sınır İŞLEMCİ saniyesidir (`ulimit -t`, makine yükünden bağımsız); doğrusal
+# hâlleri 0,1-2 sn sürer, karesel hâlleri 14 sn'yi geçiyordu. `c` kipinde sanal bellek de sınırlı: 200 bin çağrı × 64 KB = 13 GB.
+if "$KEMGU" --llvm test/tahliye/olcek.kem > "$W/o.ll" 2> "$W/o.err" && $CC -O1 -w "$W/o.ll" build/kdl_runtime.o -o "$W/o${EXE}" -lpthread -lm 2>> "$W/o.err"; then
+    for ks in c:200000 y:22888890 k:55888890; do
+        k=${ks%%:*}; b=${ks#*:}
+        g=$( ulimit -t 8 2>/dev/null; [ "$k" = c ] && ulimit -v 2000000 2>/dev/null; "$W/o${EXE}" $k 2>/dev/null ); rc=$?
+        if [ "$rc" = 0 ] && [ "$g" = "$b" ]; then echo "✓ ölçek ($k): 8 işlemci saniyesi içinde, sonuç doğru"
+        else kirmizi "ölçek ($k): çıkış $rc, sonuç '$g' (beklenen $b)"; fi
+    done
+    # Tahsissiz döngüde bölge açılmaz (döngü başına çağrı bedeli); aynı dosyadaki tahsisli döngüler açar.
+    awk '/^define/{ad=$0; sub(/\(.*/, "", ad); sub(/.*@/, "", ad); n[ad]=0} /@kdl_tahliye_esik_ilk\(\)/{n[ad]++} END{print n["bosluk"], n["adla"], n["canli"]}' "$W/o.ll" > "$W/o.say"
+    [ "$(cat "$W/o.say")" = "0 1 1" ] && echo "✓ tahsissiz döngüde bölge yok" || kirmizi "döngü bölgesi sayısı (bosluk adla canli): $(cat "$W/o.say") (beklenen 0 1 1)"
+else
+    kirmizi "olcek.kem derlenemedi: $(head -3 "$W/o.err")"
+fi
 if [ "$hata" = 0 ]; then rm -rf "$W"; echo "✓ tahliye_dongu geçti"; exit 0; fi
 echo "🔴 tahliye_dongu BAŞARISIZ (çalışma dizini $W)"; exit 1

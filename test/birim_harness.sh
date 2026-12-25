@@ -8,7 +8,8 @@
 # kümesi TEK'inkiyle aynı, hiçbir güçlü tanım iki birimde yok (lambda adları birim başına numaralanır, dışarıda) ·
 # (4) ana birimde modülün `declare`'ı var (yoksa bayrak ateşlenmemiştir ve (2)-(3) kanıt değildir) · (5) arayüzü
 # çevrilebilen modül kaynağa düşmez (yalnız JENERIK ya da `?` sabit taşıyan düşebilir) · (6) NEGATİF: kaynak yolda
-# reddedilen program arayüz yolunda da reddedilir (arayüz `opak`/gizli olanı açamaz).
+# reddedilen program arayüz yolunda da reddedilir (arayüz `opak`/gizli olanı açamaz) · (7) [D-????] tahliyeli program
+# modüller `--tahliye-yok`, ana birim bayraksız (ve tersi) derlenince de TEK ile aynı davranır.
 set -u
 CODEGEN="${CODEGEN:-build/codegen${EXE=}}"
 [ -x "$CODEGEN" ] || CODEGEN="build/codegen"
@@ -18,9 +19,9 @@ KOK=$(pwd); K="$KOK/$CODEGEN"
 source test/calisma_dizini.sh
 W=$(calisma_ac "$KOK/build/birim") || exit 1
 calisma_izle "$W"
-hata=0; n=0; baglama=0; modullu=0; arayuzden=0; ayprog=0; negatif=0
+hata=0; n=0; baglama=0; modullu=0; arayuzden=0; ayprog=0; negatif=0; karisik=0
 kirmizi() { echo "  🔴 $b: $*"; hata=1; }
-adlar() { command grep -hoE '^define [^@]*@[^ (]+' "$@" | sed -E 's/.*@//' | command grep -v '^lambda'; }
+adlar() { command grep -hE '^define ' "$@" | command grep -v '^define internal ' | command grep -oE '^define [^@]*@[^ (]+' | sed -E 's/.*@//' | command grep -v '^lambda'; }
 arayuzleri_yaz() {   # $1 bağımlılık listesi  $2 hedef dizin
     local yol dosya _k yf
     mkdir -p "$2"
@@ -78,9 +79,21 @@ for f in *.kem; do
     bagla_kos birim "${mll[@]}" "$W/$b.ana.ll"
     adlar "$W/$b.tek.ll" | sort -u > "$W/$b.tek.ad"; adlar "${mll[@]}" "$W/$b.ana.ll" | sort -u > "$W/$b.birim.ad"
     cmp -s "$W/$b.tek.ad" "$W/$b.birim.ad" || { kirmizi "define ad kümesi TEK ↔ BİRİM FARKLI"; diff "$W/$b.tek.ad" "$W/$b.birim.ad" | head -6; }
-    cift=$(command grep -hE '^define ' "${mll[@]}" "$W/$b.ana.ll" | command grep -v 'linkonce_odr' | sed -E 's/^define [^@]*@([^ (]+).*/\1/' \
+    cift=$(command grep -hE '^define ' "${mll[@]}" "$W/$b.ana.ll" | command grep -vE 'linkonce_odr|^define internal ' | sed -E 's/^define [^@]*@([^ (]+).*/\1/' \
            | command grep -v '^lambda' | sort | uniq -d | tr '\n' ' ')
     [ -z "$cift" ] || kirmizi "'$cift' iki birimde güçlü tanımlı"
+    if [ "$i" -gt 0 ] && command grep -q '^define internal void @"kdl.tasi.y' "${mll[@]}" && command grep -q 'kdl_tahliye_esik_ilk()$' "$W/$b.ana.ll"; then
+        yok=(); j=0
+        while IFS=$'\t' read -r yol dosya _k; do
+            [ -n "$yol" ] || continue
+            j=$((j+1)); yok+=("$W/$b.y$j.ll")
+            "$K" --llvm --tahliye-yok --birim-modul "$yol" "$dosya" > "$W/$b.y$j.ll" 2> /dev/null || kirmizi "--tahliye-yok modül birimi derlenemedi ($yol)"
+        done < "$W/$b.dep"
+        "$K" --llvm --tahliye-yok --birim "$f" > "$W/$b.yana.ll" 2> /dev/null || kirmizi "--tahliye-yok ana birim derlenemedi"
+        bagla_kos modulyok "${yok[@]}" "$W/$b.ana.ll"
+        bagla_kos anayok "${mll[@]}" "$W/$b.yana.ll"
+        karisik=$((karisik+1))
+    fi
     [ "$i" -gt 0 ] || continue
     arayuzleri_yaz "$W/$b.dep" "$AY"
     "$K" --bagimliliklar --arayuz-dizini "$AY" "$f" 2>/dev/null | tr -d '\r' > "$W/$b.aydep"
@@ -103,11 +116,11 @@ KT=test/arayuz_tuketim; b=kaynaksız
 "$K" --check --arayuz-dizini "$KT" "$KT/ana_hata.kem" 2>&1 | command grep -q T045 || kirmizi "opak alan erişimi T045 VERMEDİ"
 "$K" --check "$KT/ana.kem" 2>&1 | command grep -q T040 || kirmizi "bayraksız T040 vermedi (fikstür kaynağı sızmış)"
 "$K" --llvm --birim --arayuz-dizini "$KT" "$KT/ana.kem" 2>/dev/null | command grep -q '^declare [^@]*@kaynaksiz\.kasa_ac' || kirmizi "'declare @kaynaksiz.kasa_ac' yok"
-for s in "$n:program" "$modullu:modüllü program" "$arayuzden:arayüzden okunan modül" "$negatif:reddedilen program"; do
+for s in "$n:program" "$modullu:modüllü program" "$arayuzden:arayüzden okunan modül" "$negatif:reddedilen program" "$karisik:karışık tahliye kipi"; do
     [ "${s%%:*}" -gt 0 ] || { echo "🔴 hiç ${s#*:} ölçülmedi — kapı kanıt değil"; hata=1; }
 done
 if [ "$hata" -eq 0 ]; then
-    echo "=== ayrı birim (K5): $n program · TEK = BİRİM = BİRİM+ARAYÜZ · $baglama bağlama · $modullu modüllü · $ayprog programda $arayuzden modül arayüzden · $negatif negatif ==="
+    echo "=== ayrı birim (K5): $n program · TEK = BİRİM = BİRİM+ARAYÜZ · $baglama bağlama · $modullu modüllü · $ayprog programda $arayuzden modül arayüzden · $negatif negatif · $karisik karışık tahliye kipi ==="
     exit 0
 fi
 echo "=== ayrı birim (K5): BAŞARISIZ ==="; exit 2

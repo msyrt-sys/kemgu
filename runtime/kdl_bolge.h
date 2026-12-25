@@ -100,6 +100,7 @@ typedef void (*KdlTahliyeYuruyucu)(KdlTahliye *t, void *yer);
 int kdl_bolge_icerir(const KdlBolge *b, const void *p);
 KdlTahliye *kdl_tahliye_basla(KdlBolge *kaynak, KdlBolge *hedef);
 void *kdl_tahliye_tasi(KdlTahliye *t, void *p, uint64_t n, int *yeni_mi);
+int kdl_tahliye_icerir(KdlTahliye *t, const void *p);   /* p kaynak bölgede mi (blok sayısında O(log)) */
 int kdl_tahliye_ziyaret(KdlTahliye *t, const void *p);
 uint64_t kdl_tahliye_tasinan(const KdlTahliye *t);
 void kdl_tahliye_bitir(KdlTahliye *t);

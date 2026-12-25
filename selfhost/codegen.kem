@@ -12173,7 +12173,8 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken kn0: tam32 = dizi_al(p.cocuk, cb);
         eğer (p.tahliye_bolge == 1) ve (p.dongu_d == 0) ve (p.ciplak_aktif == 0)
              ve (metin_uzunluk(p.rho_yerel) > 0) ve (metin_uzunluk(p.tahliye_R) == 0)
-             ve (dizi_al(p.a_tk, kn0) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, kn0), "1") {
+             ve (dizi_al(p.a_tk, kn0) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, kn0), "1")
+             ve (bolgesiz_dugum(p, idx) == yanlış) {
             eğer tah_iken_uret(p, idx) == 1 { ver 0; }
         }
         değişken Lhead: metin = yeni_label(p);
@@ -14973,7 +14974,7 @@ işlev rho_yerel_gerek_dugum(p: &değişken Ayr, n: tam32, bk: mantıksal) -> ma
     değişken ad_tk: tam32 = dizi_al(p.a_tk, n);   // [H0] tür kodu
     eğer (ad_tk == TK_IKEN) ve (p.tahliye_bolge == 1) {   // [D-1031] tahliye yalnız `iken doğru` döngüsünde ρ_yerel ister (D-835)
         değişken kn: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
-        eğer (dizi_al(p.a_tk, kn) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, kn), "1") { ver doğru; }
+        eğer (dizi_al(p.a_tk, kn) == TK_MANTIKSAL) ve metin_esit(dizi_al(p.a_deg, kn), "1") ve (bolgesiz_dugum(p, n) == yanlış) { ver doğru; }   // [D-????] tahsissiz döngüde taşınacak şey yok
     }
     eğer bk ve ((ad_tk == TK_DIZI_OLUSTUR) veya (ad_tk == TK_LAMBDA)) { ver doğru; }
     eğer (ad_tk == TK_CAGRI) ve (dizi_al(p.a_cs, n) >= 1) {
@@ -15936,7 +15937,9 @@ işlev tah_isle_emit(p: &değişken Ayr) -> tam32 {
     ver 0;
 }
 
-işlev tahliye_yuruyuculeri_emit(p: &değişken Ayr) -> tam32 {
+// [D-????] `bag` = "internal ": yürüyücü birime özeldir. Dış simge iken aynı yapıyı taşıyan iki birim bağlanamıyordu, farklı
+// modüllerin aynı adlı özel yapıları da birbirinin yürüyücüsünü alırdı. "" yalnız `--tahliye-uret` (C sınaması çağırır).
+işlev tahliye_yuruyuculeri_emit(p: &değişken Ayr, bag: metin) -> tam32 {
     tah_hazirla(p);
     değişken d: TahDurum = p.tah;
     değişken n: tam32 = dizi_boyut(d.ad);
@@ -15961,7 +15964,7 @@ işlev tahliye_yuruyuculeri_emit(p: &değişken Ayr) -> tam32 {
             değişken mi: Dizi<tam32> = [];
             değişken mv: Dizi<tam32> = [];
             th_uyeler(p, d, i, mt, mi, mv);
-            yaz_str("define void @"); yb(34); yaz_str("kdl.tasi.");
+            yaz_str("define "); yaz_str(bag); yaz_str("void @"); yb(34); yaz_str("kdl.tasi.");
             eğer cesit { yaz_str("c."); } değilse { yaz_str("y."); }
             yaz_str(ad); yb(34); yaz_str("(ptr %t, ptr %yer)"); yaz_str(fn_oznitelik_eki(p)); yaz_str(" {"); yb(10);   // [D-862]
             yaz_str("giris:"); yb(10);
@@ -16031,7 +16034,7 @@ işlev tahliye_yuruyuculeri_emit(p: &değişken Ayr) -> tam32 {
                 degisti = doğru;
                 değişken t: tam32 = dizi_al(d.ktn, r);
                 değişken s: tam32 = th_sinif(p, t);
-                yaz_str("define void @"); yb(34); yaz_str("kdl.tasi."); yaz_str(dizi_al(d.kan, r)); yb(34);
+                yaz_str("define "); yaz_str(bag); yaz_str("void @"); yb(34); yaz_str("kdl.tasi."); yaz_str(dizi_al(d.kan, r)); yb(34);
                 yaz_str("(ptr %t, ptr %yer)"); yaz_str(fn_oznitelik_eki(p)); yaz_str(" {"); yb(10); yaz_str("giris:"); yb(10);   // [D-862]
                 eğer s == 2 {
                     yaz_str("  call void @kdl_tahliye_dizi(ptr %t, ptr %yer, ptr ");
@@ -31986,7 +31989,8 @@ işlev llvm_ana(kaynak: metin, yol: metin, mim: metin, trp: metin, ay_dizin: met
     eğer generic_uygula_kapisi(&değişken p) > 0 { ver 1; }   // [D-897]
     program_uret(&değişken p, kok);
     // [D-832] E4k-A1c. Yürüyücüler yalnız başvurulmuşsa yazılır ([D-1047]); `--tahliye-uret` hepsini ister.
-    eğer (tahliye == 2) veya ((tahliye == 1) ve (p.tah_gerek == 1)) { tahliye_yuruyuculeri_emit(&değişken p); }
+    eğer tahliye == 2 { tahliye_yuruyuculeri_emit(&değişken p, ""); }
+    değilse eğer (tahliye == 1) ve (p.tah_gerek == 1) { tahliye_yuruyuculeri_emit(&değişken p, "internal "); }
     eğer p.cg_olumcul > 0 { ver 1; }   // [D-900]
     ver 0;
 }
