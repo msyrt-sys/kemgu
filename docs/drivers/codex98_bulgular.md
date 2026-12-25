@@ -96,6 +96,8 @@ VARSAYIM · Yakın doğrusal sınırı 1,25. Kısa kapı 4 noktada üçer tekrar
 | C98-010 | Orta | Parametrede n kat `Dizi<T>` | Aynı ölçümde 1,87 | `tam_tip` ve iç tip metinlerinin kopyaları |
 | C98-011 | Orta | 1 çevresinde n çift köşeli ayraç | Aynı ölçümde 2,18 | `ifade_tip_ic`, `dizi_eleman_kontrol`, metin birleştirme |
 
+**C98-004 kapandı [D-????].** NUL baytı ilk görüldüğü yerde L005 (yorumda ve metin literalinde de; tek tanı). Ana dosya, standart girdi, boru, `kullan` ile gelen modül ve dil sunucusunun belleğindeki metin ayrı ölçülür. NUL'lu `.kemi` geçersiz sayılır, modülün kaynağına düşülür. Okuyucu dosyanın boyunu okunan metinle karşılaştırır; tutmazsa (NUL ya da boyu bilinmeyen boru) bayt bayt okur. Ham `C0 80` (NUL'un geçersiz UTF-8 yazımı) da aynı tanıyı alır.
+
 **C98-005 kapandı [D-????].** `\n`, `\r\n` ve yalnız `\r` birer satır sonudur (sözcükleyici, komut satırındaki kaynak satırı, dil sunucusunun satır tablosu). Yalnız CR'li dosyada `//` artık dosyanın sonuna kadar yutmuyor. Metin literali içindeki yalnız `\r`, `\n` gibi L001.
 
 ## C · Dil sunucusu

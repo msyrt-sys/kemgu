@@ -918,7 +918,12 @@ işlev hatali_ekle(p: &değişken Ayr, kod: metin, satir: tam32, sutun: tam32, p
 işlev hatali_bildir(p: &değişken Ayr) -> tam32 {
     iken (p.lh_i < dizi_boyut(p.lh_tok)) ve (dizi_al(p.lh_tok, p.lh_i) <= p.imlec) {
         değişken t: tam32 = dizi_al(p.lh_tok, p.lh_i);
+        değişken n: tam32 = dizi_boyut(p.ph_kod);
         parse_hata_konum(p, dizi_al(p.lh_kod, p.lh_i), dizi_al(p.t_sat, t), dizi_al(p.t_sut, t));
+        değişken o: tam32 = dizi_al(p.t_off, t);
+        eğer (dizi_boyut(p.ph_kod) > n) ve (kb(p.kbayt, o) == 192) ve (kb(p.kbayt, o + 1) == 128) {
+            dizi_ekle(p.ek_i, n); dizi_ekle(p.ek_ad, "NUL bayti (dosya bozuk ya da UTF-8 metin degil)");
+        }
         p.lh_i = p.lh_i + 1;
     }
     ver 0;
@@ -1174,6 +1179,14 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
     değişken pos: tam32 = 0;
     değişken satir: tam32 = 1;
     değişken sutun: tam32 = 1;
+    eğer metin_icerir(p.kaynak, nul_isareti()) {   // [D-????] C98-004: NUL yorumda ve metinde de geçersizdir; tek tanı, ilkinin yeri
+        iken (kb(kaynak, pos) != 192) veya (kb(kaynak, pos + 1) != 128) {
+            eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; } değilse { sutun = sutun + 1; }
+            pos = pos + 1;
+        }
+        hatali_ekle(p, "L005", satir, sutun, pos, 2);
+        ver tok_ekle(p, "DOSYA_SONU", satir, sutun, pos, 0);
+    }
     değişken gd: tam32 = 0;   // [D-987] 0 dışarıda · 1 `işlev` görüldü · 2 adlı işlevin imzasında (sonraki `{` gövdedir)
     iken doğru {
         değişken trivia: mantıksal = doğru;
@@ -17032,7 +17045,7 @@ işlev kaynak_satiri(b: Dizi<tam8>, n: tam32) -> metin {
     değişken uz: tam32 = dizi_boyut(b);
     iken (s < n) ve (i < uz) { eğer satir_sonu_mu(b, i) { s = s + 1; } i = i + 1; }
     değişken j: tam32 = i;
-    iken (j < uz) ve (kb(b, j) != 10) ve (kb(b, j) != 13) { j = j + 1; }
+    iken (j < uz) ve (kb(b, j) != 10) ve (kb(b, j) != 13) ve (kb(b, j) != 192) { j = j + 1; }   // 192: geçersiz UTF-8, C98-004
     ver metin_baytlardan(b, i, j - i);
 }
 işlev bosluk_metni(n: tam32) -> metin {
@@ -29923,8 +29936,32 @@ işlev lr002_kontrol(p: &değişken Ayr, kok: tam32) -> tam32 {
 // ---- TC8a: cross-file/modül import — `kullan` ile dışa sembol toplama ----
 // Bir yolun dizin kısmı (son '/' öncesi); '/' yoksa "".
 // [D-1012] Kaynak dosya: baştaki UTF-8 BOM atılır (C `bom_soy`).
+// [D-????] C98-004: `metin` NUL ile biter; `dosya_oku` NUL'dan sonrasını sessizce atıyordu (gerisi denetlenmeden "OK").
+// Boyu tutmayan (NUL'lu), boyu bilinmeyen (boru) dosya ve standart girdi bayt bayt okunur; NUL, UTF-8'de geçersiz olan
+// C0 80 çiftine çevrilir ve sözcükleyici onu yerinde L005 ile reddeder. Yarıda kesilen okuma da aynı yoldan ret olur.
+işlev nul_isareti() -> metin { ver metin_baytlardan([192 olarak tam8, 128 olarak tam8], 0, 2); }
+işlev bayt_ekle_nul(o: Dizi<tam8>, c: tam32) -> tam32 {
+    eğer c != 0 { dizi_ekle(o, c olarak tam8); ver 0; }
+    dizi_ekle(o, 192 olarak tam8);
+    dizi_ekle(o, 128 olarak tam8);
+    ver 0;
+}
+işlev dosya_metni(yol: metin) -> metin {
+    eğer metin_esit(yol, "-") == yanlış {
+        değişken s: metin = dosya_oku(yol);
+        eğer dosya_boyut(yol) == (metin_uzunluk(s) olarak tam64) { ver s; }
+    }
+    değişken h: metin = dosya_ac(yol, "okuma");
+    eğer dosya_gecerli(h) == yanlış { ver ""; }
+    değişken o: Dizi<tam8> = [];
+    değişken c: tam32 = dosya_bayt_oku(h);
+    iken c >= 0 { bayt_ekle_nul(o, c); c = dosya_bayt_oku(h); }
+    eğer c < 0 - 1 { yazdir_hata(metin_birlestir("Kaynak sonuna kadar okunamadi: ", yol)); bayt_ekle_nul(o, 0); }
+    eğer metin_esit(yol, "-") == yanlış { dosya_kapat(h); }
+    ver metin_baytlardan(o, 0, dizi_boyut(o));
+}
 işlev kaynak_oku(yol: metin) -> metin {
-    değişken s: metin = dosya_oku(yol);
+    değişken s: metin = dosya_metni(yol);
     eğer (bayt(s, 0) == 239) ve (bayt(s, 1) == 187) ve (bayt(s, 2) == 191) { ver metin_kes(s, 3, metin_uzunluk(s) - 3); }
     ver s;
 }
@@ -29968,7 +30005,9 @@ işlev arayuz_icerik(p: &değişken Ayr, yol: metin, govdeli: tam32) -> metin {
     değişken kemi: metin = metin_birlestir(metin_birlestir(metin_birlestir(p.ay_dizin, "/"),
         metin_yer_degistir(yol, "::", "/")), ".kemi");
     eğer dosya_var_mi(kemi) == yanlış { ver "@"; }
-    ver arayuz_kaynaga_kem(kaynak_oku(kemi), govdeli);
+    değişken ay: metin = kaynak_oku(kemi);
+    eğer metin_icerir(ay, nul_isareti()) { ver "@"; }   // [D-????] C98-004: bozuk arayüz, kaynağa düşülür
+    ver arayuz_kaynaga_kem(ay, govdeli);
 }
 işlev ay_yapi_baslik(t: metin, ad: metin, lin: mantıksal, opak: mantıksal, ozel: mantıksal) -> metin {
     değişken r: metin = t;
@@ -32559,7 +32598,7 @@ işlev lj_u4(b: Dizi<tam8>, i: tam32, son: tam32) -> tam32 {
     ver v;
 }
 işlev lj_utf8(o: Dizi<tam8>, k: tam32) -> tam32 {
-    eğer k < 128 { dizi_ekle(o, k olarak tam8); ver 0; }
+    eğer k < 128 { bayt_ekle_nul(o, k); ver 0; }   // `\u0000`: C98-004
     eğer k < 2048 { dizi_ekle(o, (192 + k / 64) olarak tam8); }
     değilse {
         eğer k < 65536 { dizi_ekle(o, (224 + k / 4096) olarak tam8); }
@@ -33266,9 +33305,10 @@ işlev ls_oku() -> metin {
     eğer uz <= 0 { ver "-"; }
     değişken g: Dizi<tam8> = [43];
     değişken c: tam32 = 0;
-    iken (c >= 0) ve (dizi_boyut(g) <= uz) {
+    iken (c >= 0) ve (uz > 0) {
         c = dosya_bayt_oku(h);
-        eğer c >= 0 { dizi_ekle(g, c olarak tam8); }
+        uz = uz - 1;
+        eğer c >= 0 { bayt_ekle_nul(g, c); }
     }
     ver metin_baytlardan(g, 0, dizi_boyut(g));
 }
