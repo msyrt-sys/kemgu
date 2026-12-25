@@ -49,17 +49,10 @@ MSYS2 çalıştırılabilir dosyanın uzantısını kendisi bulur.
 
 ## İlk program
 
-Boş bir dizin yerine depo kökünde kal. [Girişteki beş satırı](../../README.md)
-`ilk.kem` adıyla UTF-8 olarak kaydet. Bu ad kullanılıyorsa önce dosyanı yedekle.
-
-<!-- kurulum ortak çalıştır -->
-```bash
-./build/kemgu --llvm ilk.kem > build/ilk.ll
-clang -O2 build/ilk.ll build/kdl_runtime.o -o build/ilk.exe
-./build/ilk.exe
-```
-
-Son komut `42` yazmalı. Artık [dil kitabına](../kitap/01-baslangic.md)
+Depo kökünde kal. [İlk programın kaynağını ve üç komutu](../../README.md#ilk-program)
+sırayla uygula. `ilk.kem` adında bir dosyan varsa önce yedekle.
+`--llvm` ara kodu üretir. Son komut önce `42`, örnekteki değişiklikten
+sonra `21` yazmalı. Ardından [dil kitabına](../kitap/01-baslangic.md)
 geçebilir veya Linux'ta [işletim sistemini açabilirsin](qemu.md).
 
 ## VS Code ve dil sunucusu

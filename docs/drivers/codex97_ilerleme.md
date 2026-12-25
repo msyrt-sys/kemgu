@@ -35,3 +35,13 @@ Tam takım, geniş takım, dayanıklılık ve tam takıma genişleyebilen seçic
 - `python3 -B tools/belge/ornek_denetle.py belgeler/kitap/{0*,1[0-5]*}.md README.md`
   ile 47 çalıştırma, 28 beklenen ret. Ayrıca 7 tanı örneği, 3 panik,
   6 modülde 141 sabit girdili örnek ve dosya satırları geçti.
+- IPv4 parça kapısı 23 sn, dört yuva ve 12.288 bayt sınırı geçti.
+
+## C · Kurulum ve sürüm
+
+- Konak paketleri ve derleme `belgeler/kurulum/README.md`, tek ilk program
+  ve üç komutu kök README, sanal paketler `belgeler/kurulum/qemu.md`.
+  Dört kurulum testi, paket eşlemesi ve 134 belgenin bağ kapısı geçti.
+  Sürüm notlarında beş deney ve üç sınır kendi kapısına bağlandı.
+  Temiz kopya kapısı Git'ten klonladığı için imaj tabloları teslim
+  öncesi yenilendikten sonra koşulacak.
