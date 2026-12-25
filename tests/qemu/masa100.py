@@ -266,7 +266,9 @@ def dogrula(fat):
     assert al('is', 'asli.bin') == al('is', 'yeni', 'son.bin') == KAYNAK
     assert al('is', 'dolu.bin') == b'dokunma'
     for dizin in (al('is'), al('is', 'yeni')):
-        assert not {'ara.bin', 'sil.bin'}.intersection(a.casefold() for a in dizin)
+        kalan = {a.casefold() for a in dizin}
+        assert 'ara.bin' not in kalan, ('taşıma', kalan)
+        assert 'sil.bin' not in kalan, ('silme', kalan)
     assert al('is', 'not.txt') == ('xyeni yeni '+TR).encode(), al('is', 'not.txt')
     print('FAT kopya, taşıma, silme ve UTF-8 kayıt OK', flush=True)
 

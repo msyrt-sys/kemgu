@@ -67,4 +67,5 @@ lint100: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o $(BUILD)/kdl_runtime_mmio.o
 	@bash otomasyon/chatgpt/dogrula.sh tests/drivers/ekran/sarma100_test.kem
 	@$(D100_BETIK) konak $(D100_YOLLAR) -- tests/qemu/sabotaj100.py --imlec
 endif
+include tests/drivers/mk/102-masaustu.mk
 endif

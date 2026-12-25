@@ -1,0 +1,7 @@
+tests/qemu/masa102.py	calistir_arm_masa102
+tests/qemu/masa102_el0.kem	calistir_arm_yigin102
+tests/qemu/yigin102.py	calistir_arm_yigin102
+tests/qemu/kabuk102.py	calistir_kabuk102
+tests/qemu/sabotaj102.py	calistir_arm_masa102 calistir_kabuk102
+tests/drivers/mk/102-masaustu.mk	calistir_arm_masa102 calistir_arm_yigin102 calistir_kabuk102 calistir_kapi_kayit calistir_kapi_butcesi
+docs/drivers/codex102_*	calistir_belge_kapisi
