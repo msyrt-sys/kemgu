@@ -17046,9 +17046,11 @@ işlev arayuz_acik_gez(p: &değişken Ayr, kok: tam32, l: Dizi<metin>, tanim: Di
     değişken i: tam32 = 0;
     iken i < dizi_al(p.a_cs, kok) {
         değişken u: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, kok) + i);
+        değişken disa: mantıksal = (dizi_al(p.a_tk, u) == TK_DISA) ve (dizi_al(p.a_cs, u) > 0);
+        eğer disa { u = dizi_al(p.cocuk, dizi_al(p.a_cb, u)); }
         değişken a: metin = dizi_al(p.a_ad, u);
         eğer metin_esit(a, "MODUL") { arayuz_acik_gez(p, u, l, tanim); }
-        değilse eğer ay_listede(p.gen_node, u) { eğer metin_esit(a, "KULLAN") == yanlış { arayuz_tip_gez(p, u, l); } }
+        değilse eğer disa veya ay_listede(p.gen_node, u) { eğer metin_esit(a, "KULLAN") == yanlış { arayuz_tip_gez(p, u, l); } }
         değilse eğer metin_esit(a, "YAPI") veya metin_esit(a, "CESIT") { dizi_ekle(tanim, u); }
         i = i + 1;
     }
@@ -17073,6 +17075,9 @@ işlev arayuz_uyeleri_yaz(p: &değişken Ayr, kok: tam32, tipler: Dizi<metin>) -
     değişken i: tam32 = 0;
     iken i < cs {
         değişken u: tam32 = dizi_al(p.cocuk, cb + i);
+        // [D-????] `dışa` öğe kaynaktan içe aktarılabiliyor, arayüzde yoktu (T002/T011).
+        değişken acik: mantıksal = (dizi_al(p.a_tk, u) == TK_DISA) ve (dizi_al(p.a_cs, u) > 0);
+        eğer acik { u = dizi_al(p.cocuk, dizi_al(p.a_cb, u)); } değilse { acik = ay_listede(p.gen_node, u); }
         değişken a: metin = dizi_al(p.a_ad, u);
         değişken ad: metin = dizi_al(p.a_deg, u);
         değişken ucb: tam32 = dizi_al(p.a_cb, u);
@@ -17084,9 +17089,9 @@ işlev arayuz_uyeleri_yaz(p: &değişken Ayr, kok: tam32, tipler: Dizi<metin>) -
         // İç modül: `genel` üyeleri dışarıdan `m::ic::f` ile kullanılır.
         eğer metin_esit(a, "MODUL") { ay_satir(ay_t("MODUL", ad)); arayuz_uyeleri_yaz(p, u, tipler); ay_satir(ay_t("MODUL_SON", ad)); }
         değişken oz: mantıksal = yanlış;
-        eğer (metin_esit(a, "YAPI") veya metin_esit(a, "CESIT")) ve (ay_listede(p.gen_node, u) == yanlış) { oz = ay_metin_listede(tipler, ad); }
+        eğer (metin_esit(a, "YAPI") veya metin_esit(a, "CESIT")) ve (acik == yanlış) { oz = ay_metin_listede(tipler, ad); }
         eğer oz { ay_satir(ay_t("OZEL", ad)); }
-        eğer oz veya ay_listede(p.gen_node, u) {
+        eğer oz veya acik {
             // [D-819] D7d: `genel kullan m::{a}` → `YENIDEN\tm\ta` (ad başına; glob `*`).
             eğer metin_esit(a, "KULLAN") {   // [D-819] YENIDEN
                 değişken yk: tam32 = 0;

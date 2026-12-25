@@ -1,0 +1,4 @@
+// [D-????] `dışa` öğeleri içe aktarılabilir; arayüzden de (öncesinde arayüze yazılmıyordu: T002/T011).
+dışa işlev kare(x: tam64) -> tam64 { ver x * x; }
+dışa yapı DNokta { genel a: tam64; genel b: tam64; }
+genel işlev topla(n: DNokta) -> tam64 { ver n.a + n.b; }
