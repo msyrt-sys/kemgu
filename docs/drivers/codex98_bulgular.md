@@ -96,6 +96,8 @@ VARSAYIM · Yakın doğrusal sınırı 1,25. Kısa kapı 4 noktada üçer tekrar
 | C98-010 | Orta | Parametrede n kat `Dizi<T>` | Aynı ölçümde 1,87 | `tam_tip` ve iç tip metinlerinin kopyaları |
 | C98-011 | Orta | 1 çevresinde n çift köşeli ayraç | Aynı ölçümde 2,18 | `ifade_tip_ic`, `dizi_eleman_kontrol`, metin birleştirme |
 
+**C98-005 kapandı [D-????].** `\n`, `\r\n` ve yalnız `\r` birer satır sonudur (sözcükleyici, komut satırındaki kaynak satırı, dil sunucusunun satır tablosu). Yalnız CR'li dosyada `//` artık dosyanın sonuna kadar yutmuyor. Metin literali içindeki yalnız `\r`, `\n` gibi L001.
+
 ## C · Dil sunucusu
 
 Her turda yardımcı modülü ve onu kullanan dosyayı açtım. Tek tuş, iki hatalı çağrı yapıştırma, geri alma, kaydetme, tanım, tamamlama, yeniden adlandırma ve düzenlemeleri uygulama, modülü değiştirip kaydetme, noktalı virgül silip geri alma ve iki kapatma toplam 20 adım. Açma ve değişiklikte yeni yayını, diğer adımlarda son tanı durumunu aynı dizindeki ikizin taze `--check` çıktısıyla karşılaştırdım. Kod, ileti, sıra, önem ve aralığın iki ucu karşılaştırılıyor. Bayt sütunu satır önekinin UTF-16 LE uzunluğunun yarısıyla çevriliyor. Kaydetme bildirimi yanıtsız olduğu için ardından bir sembol sorgusu gidiyor. Süre CLI kontrolü hariç. İlk 20 adım bellek ısınması.

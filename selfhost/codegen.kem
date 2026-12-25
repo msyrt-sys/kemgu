@@ -761,6 +761,11 @@ işlev rakam_mi(b: tam32) -> mantıksal { ver b >= 48 ve b <= 57; }
 işlev harf_mi(b: tam32) -> mantıksal {
     ver (b >= 97 ve b <= 122) veya (b >= 65 ve b <= 90);
 }
+// [D-????] C98-005: LF, CRLF'nin LF'si ya da yalnız CR. Yalnız CR'li dosyada her tanı 1. satırda çıkıyor, `//` dosyanın
+// sonuna kadar yutuyordu.
+işlev satir_sonu_mu(b: Dizi<tam8>, i: tam32) -> mantıksal {
+    ver (kb(b, i) == 10) veya ((kb(b, i) == 13) ve (kb(b, i + 1) != 10));
+}
 işlev bosluk_mu(b: tam32) -> mantıksal {
     ver (b == 32) veya (b == 9) veya (b == 13) veya (b == 10);
 }
@@ -1035,7 +1040,7 @@ işlev dize_emit(p: &değişken Ayr, kaynak: Dizi<tam8>, pos: tam32, uz: tam32, 
         değilse {
             eğer c == 92 { pp = pp + 1; eğer pp < uz { pp = pp + 1; } }
             değilse {
-                eğer c == 10 { durum = 2; }
+                eğer satir_sonu_mu(kaynak, pp) { durum = 2; }
                 değilse { pp = pp + 1; }
             }
         }
@@ -1059,7 +1064,7 @@ işlev karakter_emit(p: &değişken Ayr, kaynak: Dizi<tam8>, pos: tam32, uz: tam
         iken i < cl { eğer pp < uz { pp = pp + 1; } i = i + 1; }
     }
     eğer (pp >= uz) veya (kb(kaynak, pp) != 39) {
-        iken (pp < uz) ve (kb(kaynak, pp) != 39) ve (kb(kaynak, pp) != 10) { pp = pp + 1; }
+        iken (pp < uz) ve (kb(kaynak, pp) != 39) ve (satir_sonu_mu(kaynak, pp) == yanlış) { pp = pp + 1; }
         eğer (pp < uz) ve (kb(kaynak, pp) == 39) { pp = pp + 1; }
         hatali_ekle(p, "L010", satir, sutun, pos, pp - pos); ver pp - pos;
     }
@@ -1120,7 +1125,7 @@ işlev govde_sonu(kaynak: Dizi<tam8>, pos: tam32, uz: tam32) -> tam32 {
             pp = pp + 1;
         }
         değilse eğer (c == 47) ve (ikinci_bayt(kaynak, pp + 1, uz) == 47) {
-            iken (pp < uz) ve (kb(kaynak, pp) != 10) { pp = pp + 1; }
+            iken (pp < uz) ve (satir_sonu_mu(kaynak, pp) == yanlış) { pp = pp + 1; }
         }
         değilse eğer (c == 47) ve (ikinci_bayt(kaynak, pp + 1, uz) == 42) {
             değişken yd: tam32 = 1;
@@ -1174,13 +1179,13 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
         değişken trivia: mantıksal = doğru;
         iken trivia {
             eğer (pos < uz) ve bosluk_mu(kb(kaynak, pos)) {
-                eğer kb(kaynak, pos) == 10 { satir = satir + 1; sutun = 1; }
+                eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; }
                 değilse { sutun = sutun + 1; }
                 pos = pos + 1;
             } değilse {
                 eğer (pos < uz) ve (kb(kaynak, pos) == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 47) {
                     pos = pos + 2; sutun = sutun + 2;
-                    iken (pos < uz) ve (kb(kaynak, pos) != 10) { pos = pos + 1; sutun = sutun + 1; }
+                    iken (pos < uz) ve (satir_sonu_mu(kaynak, pos) == yanlış) { pos = pos + 1; sutun = sutun + 1; }
                 } değilse {
                     eğer (pos < uz) ve (kb(kaynak, pos) == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 42) {
                         değişken yp: tam32 = pos; değişken ys: tam32 = satir; değişken yk: tam32 = sutun;
@@ -1193,7 +1198,7 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
                                 eğer (kb(kaynak, pos) == 42) ve (ikinci_bayt(kaynak, pos + 1, uz) == 47) {
                                     pos = pos + 2; sutun = sutun + 2; derinlik = derinlik - 1;
                                 } değilse {
-                                    eğer kb(kaynak, pos) == 10 { satir = satir + 1; sutun = 1; }
+                                    eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; }
                                     değilse { sutun = sutun + 1; }
                                     pos = pos + 1;
                                 }
@@ -1223,7 +1228,7 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
                     değişken hlen: tam32 = ham_emit(p, kaynak, pos, uz, t_sat, t_sut);
                     değişken k: tam32 = 0;
                     iken k < hlen {
-                        eğer kb(kaynak, pos + k) == 10 { satir = satir + 1; sutun = 1; }
+                        eğer satir_sonu_mu(kaynak, pos + k) { satir = satir + 1; sutun = 1; }
                         değilse { sutun = sutun + 1; }
                         k = k + 1;
                     }
@@ -1260,7 +1265,7 @@ işlev lex_et(p: &değişken Ayr) -> tam32 {
                         değilse eğer (gd == 2) ve (tb == 123) { gd = 0; gson = govde_sonu(kaynak, pos, uz); }
                         pos = pos + olen; sutun = sutun + olen;
                         iken pos < gson - 1 {
-                            eğer kb(kaynak, pos) == 10 { satir = satir + 1; sutun = 1; }
+                            eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; }
                             değilse { sutun = sutun + 1; }
                             pos = pos + 1;
                         }
@@ -17025,7 +17030,7 @@ işlev kaynak_satiri(b: Dizi<tam8>, n: tam32) -> metin {
     değişken i: tam32 = 0;
     değişken s: tam32 = 1;
     değişken uz: tam32 = dizi_boyut(b);
-    iken (s < n) ve (i < uz) { eğer kb(b, i) == 10 { s = s + 1; } i = i + 1; }
+    iken (s < n) ve (i < uz) { eğer satir_sonu_mu(b, i) { s = s + 1; } i = i + 1; }
     değişken j: tam32 = i;
     iken (j < uz) ve (kb(b, j) != 10) ve (kb(b, j) != 13) { j = j + 1; }
     ver metin_baytlardan(b, i, j - i);
@@ -32712,7 +32717,7 @@ işlev ls_belge(s: metin) -> LsB {
     değişken b: Dizi<tam8> = metin_baytlari(s);
     değişken sb: Dizi<tam32> = [0];
     değişken i: tam32 = 0;
-    iken i < dizi_boyut(b) { eğer dizi_al(b, i) == 10 { dizi_ekle(sb, i + 1); } i = i + 1; }
+    iken i < dizi_boyut(b) { eğer satir_sonu_mu(b, i) { dizi_ekle(sb, i + 1); } i = i + 1; }
     ver LsB { b: b, sb: sb };
 }
 işlev ls_satir_basi(d: &LsB, s0: tam32) -> tam32 {
@@ -32742,7 +32747,7 @@ işlev ls_ofset(d: &LsB, s0: tam32, k0: tam32) -> tam32 {
     değişken uz: tam32 = dizi_boyut(d.b);
     değişken i: tam32 = ls_satir_basi(d, s0);
     değişken n: tam32 = 0;
-    iken (i < uz) ve (n < k0) ve (kb(d.b, i) != 10) {
+    iken (i < uz) ve (n < k0) ve (satir_sonu_mu(d.b, i) == yanlış) {
         değişken u: tam32 = ls_harf_uz(kb(d.b, i));
         eğer i + u > uz { u = uz - i; }
         i = i + u;

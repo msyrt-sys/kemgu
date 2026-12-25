@@ -59,6 +59,11 @@ işlev rakam_mi(b: tam32) -> mantıksal { ver b >= 48 ve b <= 57; }
 işlev harf_mi(b: tam32) -> mantıksal {
     ver (b >= 97 ve b <= 122) veya (b >= 65 ve b <= 90);
 }
+// [D-????] C98-005: LF, CRLF'nin LF'si ya da yalnız CR. Yalnız CR'li dosyada her tanı 1. satırda çıkıyor, `//` dosyanın
+// sonuna kadar yutuyordu.
+işlev satir_sonu_mu(b: metin, i: tam32) -> mantıksal {
+    ver (bayt(b, i) == 10) veya ((bayt(b, i) == 13) ve (bayt(b, i + 1) != 10));
+}
 işlev bosluk_mu(b: tam32) -> mantıksal {
     ver (b == 32) veya (b == 9) veya (b == 13) veya (b == 10);
 }
@@ -295,7 +300,7 @@ işlev dize_emit(kaynak: metin, pos: tam32, uz: tam32, satir: tam32, sutun: tam3
                 p = p + 1;
                 eğer p < uz { p = p + 1; }
             } değilse {
-                eğer c == 10 { durum = 2; }                // \n → L001
+                eğer satir_sonu_mu(kaynak, p) { durum = 2; }                // \n → L001
                 değilse { p = p + 1; }
             }
         }
@@ -321,7 +326,7 @@ işlev karakter_emit(kaynak: metin, pos: tam32, uz: tam32, satir: tam32, sutun: 
         iken i < cl { eğer p < uz { p = p + 1; } i = i + 1; }
     }
     eğer (p >= uz) veya (bayt(kaynak, p) != 39) {           // kapanış ' yok → L010
-        iken (p < uz) ve (bayt(kaynak, p) != 39) ve (bayt(kaynak, p) != 10) { p = p + 1; }
+        iken (p < uz) ve (bayt(kaynak, p) != 39) ve (satir_sonu_mu(kaynak, p) == yanlış) { p = p + 1; }
         eğer (p < uz) ve (bayt(kaynak, p) == 39) { p = p + 1; }
         emit("HATALI", satir, sutun, pos, p - pos); ver p - pos;
     }
@@ -379,13 +384,13 @@ işlev lex_dosya(kaynak: metin) -> tam32 {
         değişken trivia: mantıksal = doğru;
         iken trivia {
             eğer (pos < uz) ve bosluk_mu(bayt(kaynak, pos)) {
-                eğer bayt(kaynak, pos) == 10 { satir = satir + 1; sutun = 1; }
+                eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; }
                 değilse { sutun = sutun + 1; }
                 pos = pos + 1;
             } değilse {
                 eğer (pos < uz) ve (bayt(kaynak, pos) == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 47) {
                     pos = pos + 2; sutun = sutun + 2;        // // satır yorumu (\n tüketme)
-                    iken (pos < uz) ve (bayt(kaynak, pos) != 10) { pos = pos + 1; sutun = sutun + 1; }
+                    iken (pos < uz) ve (satir_sonu_mu(kaynak, pos) == yanlış) { pos = pos + 1; sutun = sutun + 1; }
                 } değilse {
                     eğer (pos < uz) ve (bayt(kaynak, pos) == 47) ve (ikinci_bayt(kaynak, pos + 1, uz) == 42) {
                         değişken yp: tam32 = pos; değişken ys: tam32 = satir; değişken yk: tam32 = sutun;
@@ -398,7 +403,7 @@ işlev lex_dosya(kaynak: metin) -> tam32 {
                                 eğer (bayt(kaynak, pos) == 42) ve (ikinci_bayt(kaynak, pos + 1, uz) == 47) {
                                     pos = pos + 2; sutun = sutun + 2; derinlik = derinlik - 1;
                                 } değilse {
-                                    eğer bayt(kaynak, pos) == 10 { satir = satir + 1; sutun = 1; }
+                                    eğer satir_sonu_mu(kaynak, pos) { satir = satir + 1; sutun = 1; }
                                     değilse { sutun = sutun + 1; }
                                     pos = pos + 1;
                                 }
@@ -428,7 +433,7 @@ işlev lex_dosya(kaynak: metin) -> tam32 {
                     değişken hlen: tam32 = ham_emit(kaynak, pos, uz, t_sat, t_sut);
                     değişken k: tam32 = 0;                 // ÇOK-SATIRLI → satir/sutun re-scan
                     iken k < hlen {
-                        eğer bayt(kaynak, pos + k) == 10 { satir = satir + 1; sutun = 1; }
+                        eğer satir_sonu_mu(kaynak, pos + k) { satir = satir + 1; sutun = 1; }
                         değilse { sutun = sutun + 1; }
                         k = k + 1;
                     }

@@ -106,6 +106,12 @@ def boyut(k):
             k.dene("cr-konum", str(t[0][1]) if t[0][1] != 2 else None)
         else:
             esit("CRLF", t[0][1], 2)
+    # Satır sonu biçimi tanının yerini değiştirmez: yorum, blok yorum, kapanmamış metin, üç satır arası.
+    duz = "// a\nişlev f() -> tam32 {\n/* b\n */ ver 0; // c\n}\nişlev g() { f(; }\nişlev h() { \"x\n}\n"
+    bek = denetle(duz.encode())
+    esit("LF tanıları", (bek[0], [x[1] for x in bek[1]][:2]), (1, [6, 7]))
+    for ayrac in ("\r", "\r\n"):
+        esit(repr(ayrac), denetle(duz.replace("\n", ayrac).encode()), bek)
     for ad, uret in boyut.DERIN.items():
         esit(ad, denetle(uret(16).encode()), (0, []))
     modul_taramasi(k)
