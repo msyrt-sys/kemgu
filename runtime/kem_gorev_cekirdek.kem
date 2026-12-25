@@ -497,14 +497,20 @@ işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>
     }
     ver -1;
 }
-çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
+// Hazır maskesinde başlangıçtan itibaren ilk uygun işi seç.
+// Yakınlık nedeniyle atlanan bitler yalnız çağıranın yerel maskesinden düşer.
+çıplak işlev kg_hazir_sec(maske: tam64,bas: tam64,adet: tam64) -> tam64 {
+    eğer maske==0 veya adet<=0 veya adet>64 veya bas<0 veya bas>=adet { ver -1; }
+    değişken i: tam64=bas;
     değişken n: tam64=0;
-    iken n<8 {
-        değişken i: tam64=(son+n)&7;
-        eğer (dolu&(1<<i))==0 { ver i; }
-        n=n+1;
+    iken n<adet {
+        eğer (maske&((1 olarak tam64)<<i))!=0 { ver i; }
+        i=(i+1)%adet; n=n+1;
     }
     ver -1;
+}
+çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
+    ver kg_hazir_sec((~dolu)&255,son&7,8);
 }
 çıplak işlev kg_sonraki_pid(son: tam64) -> tam64 {
     eğer son<0 veya son==9223372036854775807 { ver -1; }

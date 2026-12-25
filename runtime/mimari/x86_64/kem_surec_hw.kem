@@ -677,23 +677,22 @@ sabit SMP_IS_CAL: mantıksal = doğru;
         değişken maske:tam64=ipi_oku(q);
         eğer maske!=0 {
             değişken bas:tam64=ipi_oku(q+8);
-            değişken j:tam64=0;
-            iken j<KXS_YUVA_ADEDI {
-                değişken y:tam64=(bas+j)%KXS_YUVA_ADEDI;
-                eğer (maske&(1<<y))!=0 {
-                    değişken m:tam64=kzs_is(y);
-                    değişken bag:tam64=ipi_oku(m+KZS_YAKINLIK);
-                    eğer bag==0 veya bag==no+1 {
-                        ipi_yaz(q,maske^(1<<y)); ipi_yaz(q+8,kxs_pay_sonraki(y));
-                        ipi_yaz(m,2); ipi_yaz(m+KZS_SON_CPU,no);
-                        ipi_yaz(kzs_kilit()+32,ipi_oku(kzs_kilit()+32)-1);
-                        değişken yerel:tam64=kzs_kuyruk(no);
-                        ipi_yaz(yerel+16,ipi_oku(yerel+16)+1);
-                        eğer k>0 { ipi_yaz(yerel+24,ipi_oku(yerel+24)+1); }
-                        ver y;
-                    }
+            değişken aday:tam64=maske;
+            değişken y:tam64=kg_hazir_sec(aday,bas,KXS_YUVA_ADEDI);
+            iken y>=0 {
+                değişken m:tam64=kzs_is(y);
+                değişken bag:tam64=ipi_oku(m+KZS_YAKINLIK);
+                eğer bag==0 veya bag==no+1 {
+                    ipi_yaz(q,maske^(1<<y)); ipi_yaz(q+8,kxs_pay_sonraki(y));
+                    ipi_yaz(m,2); ipi_yaz(m+KZS_SON_CPU,no);
+                    ipi_yaz(kzs_kilit()+32,ipi_oku(kzs_kilit()+32)-1);
+                    değişken yerel:tam64=kzs_kuyruk(no);
+                    ipi_yaz(yerel+16,ipi_oku(yerel+16)+1);
+                    eğer k>0 { ipi_yaz(yerel+24,ipi_oku(yerel+24)+1); }
+                    ver y;
                 }
-                j=j+1;
+                aday=aday^(1<<y);
+                y=kg_hazir_sec(aday,bas,KXS_YUVA_ADEDI);
             }
         }
         eğer değil SMP_IS_CAL { ver -1; }
