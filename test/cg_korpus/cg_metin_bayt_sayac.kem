@@ -1,0 +1,71 @@
+// [D-1051] G113: döngüde bayt bayt okunan `metin` okuma sayacı taşır. Sonuç, sayaçsız okumayla aynı olmalı:
+// eksi/taşan sıra, geri tarama, boş metin, çok baytlı harf, gölgeleme, yeniden atanan ve adresi alınan metin.
+// 1 MB'lık tarama karesel olsaydı kapının süre sınırını aşardı.
+işlev topla(s: metin) -> tam32 {
+    değişken t: tam32 = 0;
+    değişken i: tam32 = -2;
+    iken i < 20 { t = (t * 3 + (metin_bayt(s, i) olarak tam32)) % 1000003; i = i + 1; }
+    iken i >= -2 { t = (t * 3 + (metin_bayt(s, i) olarak tam32)) % 1000003; i = i - 1; }
+    ver t;
+}
+// Aynı hesap, sayaç alamayan biçimde: her turda yeni yerel.
+işlev topla_yalin(s: metin) -> tam32 {
+    değişken t: tam32 = 0;
+    değişken i: tam32 = -2;
+    iken i < 20 { t = (t * 3 + (metin_bayt(metin_kes(s, 0, metin_uzunluk(s)), i) olarak tam32)) % 1000003; i = i + 1; }
+    iken i >= -2 { t = (t * 3 + (metin_bayt(metin_kes(s, 0, metin_uzunluk(s)), i) olarak tam32)) % 1000003; i = i - 1; }
+    ver t;
+}
+işlev kisalan(a: metin) -> tam32 {
+    değişken s: metin = a;
+    değişken n: tam32 = 0;
+    değişken j: tam32 = 0;
+    iken j < 3 {
+        değişken i: tam32 = 0;
+        iken i < 6 { eğer metin_bayt(s, i) != 0 { n = n + 1; } i = i + 1; }
+        s = metin_kes(s, 0, metin_uzunluk(s) - 2);
+        j = j + 1;
+    }
+    ver n;   // 6 + 4 + 2
+}
+işlev kes_yerinde(r: &değişken metin) -> tam32 { güvensiz { *r = "ab"; } ver 0; }
+işlev adresli() -> tam32 {
+    değişken s: metin = "abcdef";
+    değişken n: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < 6 {
+        eğer i == 3 { kes_yerinde(&değişken s); }
+        eğer metin_bayt(s, i) != 0 { n = n + 1; }
+        i = i + 1;
+    }
+    ver n;   // a b c; sonra s = "ab"
+}
+işlev golge(s: metin) -> tam32 {
+    değişken n: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < 5 {
+        eğer metin_bayt(s, i) != 0 { n = n + 1; }
+        eğer i == 1 { değişken s: metin = "xyzwv"; eğer metin_bayt(s, 4) != 0 { n = n + 10; } }
+        i = i + 1;
+    }
+    ver n;
+}
+işlev say(s: metin, k: tam8) -> tam32 {
+    değişken n: tam32 = 0;
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) { eğer metin_bayt(s, i) == k { n = n + 1; } i = i + 1; }
+    ver n;
+}
+işlev main() -> tam32 {
+    için m: ["", "a", "abcdefg", "abcdefgh", "abcdefghi", "0123456789abcdef", "çşğüöıİ", "0123456789012345678"] {
+        eğer topla(m) != topla_yalin(m) { yazdir(m); ver 1; }
+    }
+    eğer kisalan("abcdef") != 12 { ver 2; }
+    eğer adresli() != 3 { ver 3; }
+    eğer golge("abc") != 13 { ver 4; }
+    değişken b: metin = "0123456789abcdef";
+    değişken k: tam32 = 0;
+    iken k < 16 { b = metin_birlestir(b, b); k = k + 1; }
+    eğer say(b, 97) != 65536 { ver 5; }
+    ver 42;
+}
