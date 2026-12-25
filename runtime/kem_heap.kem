@@ -178,8 +178,16 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
     ver b;
 }
 
-// kdl_bolge_ayir(b, n) -> void* : aktif bloktan 16-hizalı bump; taşarsa yeni blok.
+// [D-1071] Bellek bitince (ya da bölge hiç açılamadıysa) PANİK. Boş işaretçi dilde görünmüyordu: dizi oluşturma boş dönüyor,
+// eklemeler yok sayılıyor, metin boş kalıyordu. Sonucu denetleyen çağıran `kdl_bolge_ayir_dene`yi kullanır.
 çıplak işlev kdl_bolge_ayir(b: *tam8, n: tam64) -> *tam8 {
+    değişken p: *tam8 = kdl_bolge_ayir_dene(b, n);
+    eğer (p olarak tam64) == 0 { kem_panik("PANIK: bellek bitti"); }
+    ver p;
+}
+
+// kdl_bolge_ayir_dene(b, n) -> void* (yer yoksa 0) : aktif bloktan 16-hizalı bump; taşarsa yeni blok.
+çıplak işlev kdl_bolge_ayir_dene(b: *tam8, n: tam64) -> *tam8 {
     eğer (b olarak tam64) == 0 { ver 0 olarak *tam8; }
     değişken nn: tam64 = n;
     eğer nn == 0 { nn = 1; }
@@ -371,7 +379,7 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
             }
         }
     }
-    değişken yeni: *tam8 = kdl_bolge_ayir(hb, (yeni_kap olarak tam64) * eb);
+    değişken yeni: *tam8 = kdl_bolge_ayir_dene(hb, (yeni_kap olarak tam64) * eb);
     eğer (yeni olarak tam64) == 0 { kem_panik("PANIK: dizi buyutulemedi (tahsis basarisiz)"); }
     değişken vp: *tam64 = da olarak *tam64;
     değişken eski_veri: tam64 = *vp;
@@ -481,7 +489,7 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
     // DOKUNMA (çağıran yazmaz → sessiz dönüş doğru). Büyütme yolunun paniği burada
     // istenmez: rezervasyon bir ipucudur, gerekirse ekleme yolu kendi büyür.
     değişken hb2: *tam8 = kem_dizi_buyume_bolgesi(bolge, da);
-    değişken yeni: *tam8 = kdl_bolge_ayir(hb2, (yeni_kapasite olarak tam64) * (eb olarak tam64));
+    değişken yeni: *tam8 = kdl_bolge_ayir_dene(hb2, (yeni_kapasite olarak tam64) * (eb olarak tam64));
     eğer (yeni olarak tam64) == 0 { ver; }
     değişken vp: *tam64 = da olarak *tam64;
     değişken eski_veri: tam64 = *vp;
@@ -620,7 +628,7 @@ küresel değişken kem_yetki_sayac: tam64 = 1;   // id sayacı (0 değil yeter 
     eğer kapasite > 0 { n = (kapasite olarak tam64) + 1; }
     değişken p: *tam8 = malloc((n + 3) * 8);
     değişken taban: tam64 = p olarak tam64;
-    eğer taban == 0 { ver p; }                               // OOM → null (C ile aynı)
+    eğer taban == 0 { kem_panik("PANIK: bellek bitti"); }    // [D-1071]
     değişken pbas: *tam64 = taban olarak *tam64;
     *pbas = 0;
     değişken pson: *tam64 = (taban + 8) olarak *tam64;

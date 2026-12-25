@@ -1,0 +1,2 @@
+küresel değişken n: tam32 = 0;
+dışa işlev art() -> tam32 { güvensiz { n = n + 1; ver n; } }

@@ -1,0 +1,4 @@
+// [D-1069] Aynı dosya üç yazılışla: tek sayaç. 1; sonra orta 2, 3, 4 → 7; son 5. Çıkış 75.
+kullan d1069::ic::dip::{dip_art};
+kullan d1069::orta::{orta_art};
+işlev main() -> tam32 { dip_art(); ver orta_art() * 10 + dip_art(); }

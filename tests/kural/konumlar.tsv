@@ -966,6 +966,8 @@ test/moduller/ana_c010_secimsiz.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_c010_yanlis.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_c14_ciplak_ithal.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_c27_turbofish_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1067_metot_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1069_ad_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_nitelikli_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_ozel_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_secili_hata.kem	insan,sonuç	insan,sonuç

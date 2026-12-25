@@ -1,0 +1,2 @@
+kullan d1069_kok_say;
+genel işlev f() -> tam32 { ver d1069_kok_say::artir(); }

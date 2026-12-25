@@ -16,7 +16,10 @@ def arac(ad):
     `.exe` eklemez (`ld.lld` → WinError 2, CI); shutil.which PATHEXT'i uygular."""
     return shutil.which(ad) or ad
 
-def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o'):
+def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o',tahliye=None):
+    # [D-1070] Üretim çekirdeği tahliyelidir; aynı kaynaktan kurulan deney de öyle derlenir.
+    if tahliye is None:
+        tahliye='küresel değişken kem_tahliye_sayisi' in Path(kaynak).read_text(encoding='utf-8')
     w.mkdir(exist_ok=True,parents=True)
     ham=w/'ham.ll'
     ir=w/'cekirdek.ll'
@@ -27,7 +30,7 @@ def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o'):
     for p in (ham,ir,nesne,hedef,elf,imaj):
         p.unlink(missing_ok=True)
     with ham.open('wb') as f:
-        subprocess.run([derleyici,'--llvm','--mimari','arm64',kaynak],stdout=f,check=True)
+        subprocess.run([derleyici,'--llvm',*(['--tahliye'] if tahliye else []),'--mimari','arm64',kaynak],stdout=f,check=True)
     with ir.open('wb') as f:
         subprocess.run([arac('awk'),'-f','test/strip_defined_declares.awk',ham],stdout=f,check=True)
     subprocess.run([arac('clang'),'-target','aarch64-unknown-none','-ffreestanding','-nostdlib','-O2',

@@ -10,6 +10,7 @@ calistir_arm_fat32	512	2
 calistir_arm_fat_kabuk	512	2
 calistir_arm_fd	512	2
 calistir_arm_fd_yalitim	512	2
+calistir_arm_kabuk_tahliye	512	1
 calistir_arm_mcs_ilerleme	512	2
 calistir_arm_smp	512	2
 calistir_arm_smp_asiri	512	2

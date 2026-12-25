@@ -102,16 +102,16 @@ static void test_bakiye(void) {
 static void test_kenar(void) {
     /* NULL handle güvenli: ayir(NULL,..) -> NULL; serbest(NULL) -> no-op
      * (sayacı ARTIRMAZ — NULL guard, sayaç artışından önce döner). */
-    onayla("ayir(NULL, 16) -> NULL", kdl_bolge_ayir(NULL, 16) == NULL);
+    onayla("ayir_dene(NULL, 16) -> NULL", kdl_bolge_ayir_dene(NULL, 16) == NULL);
     int taban = kdl_bolge_bakiye();
     kdl_bolge_serbest(NULL);
     onayla("serbest(NULL) -> no-op (bakiye degismez)", kdl_bolge_bakiye() == taban);
     /* Taşma reddi: hizalama/boyut sarması malloc'tan ÖNCE NULL döner (under-alloc YOK). */
     KdlBolge *b = kdl_bolge_olustur();
     onayla("ayir(b, UINT64_MAX) -> NULL (tasma reddi)",
-           kdl_bolge_ayir(b, UINT64_MAX) == NULL);
+           kdl_bolge_ayir_dene(b, UINT64_MAX) == NULL);
     onayla("ayir(b, UINT64_MAX-8) -> NULL (hiza tasmasi)",
-           kdl_bolge_ayir(b, UINT64_MAX - 8) == NULL);
+           kdl_bolge_ayir_dene(b, UINT64_MAX - 8) == NULL);
     /* Taşma reddinden sonra bölge hâlâ kullanılabilir (durum bozulmadı). */
     void *p = kdl_bolge_ayir(b, 16);
     onayla("tasma reddi sonrasi normal tahsis calisir", p != NULL && hizali16(p));

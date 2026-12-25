@@ -1,0 +1,3 @@
+kullan ic::dip;
+kullan ic::yan::{yan_art};
+genel işlev orta_art() -> tam32 { yan_art(); ver ic::dip::dip_art() + dip::dip_art(); }

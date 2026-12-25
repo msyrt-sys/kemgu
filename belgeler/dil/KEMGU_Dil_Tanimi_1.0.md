@@ -700,6 +700,13 @@ açıktır. `genel kullan` yeniden yayımlar; `::*` bunları da getirir.
 yapı literalinde verilemez (T045); yapının `opak` olması gerekmez.
 `dışa` üst öğe sarmalayıcısıdır.
 
+Yol önce içe aktaran dosyanın dizininde, sonra çalışma dizininde, en son
+`kütüphane/` altında aranır. Modülün kimliği dosyasıdır: aynı dosyaya
+hangi yolla gidilirse gidilsin tek modül yüklenir; işlevleri, küresel
+değişkenleri ve tipleri tektir. Aynı yazılı yol programın iki yerinde
+içeriği farklı iki dosyaya çözülürse ya da iki dosya aynı modül adına
+varırsa T046 verilir.
+
 Gizlilik sınırı dosyadır. Bir dosyanın iç modülündeki `genel` olmayan
 üye aynı dosyada açık, başka dosyada kapalıdır (T041). Özel tipin adı
 da dışarıda yazılamaz: ne `m::K`, ne `K`, ne `m::K { .. }`. Açık bir

@@ -1,0 +1,3 @@
+// D-1069: durumlu modül; `d1069_kok.kem` ona hem komşu hem kök yoluyla ulaşır.
+küresel değişken n: tam32 = 0;
+genel işlev artir() -> tam32 { güvensiz { n = n + 1; ver n; } ver 0; }

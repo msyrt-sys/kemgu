@@ -1,0 +1,3 @@
+kullan tip::{Sayi};
+uygula Sayi { işlev al(&kendin) -> tam32 { ver kendin.n + 1; } }
+dışa işlev iki_al() -> tam32 { değişken s: Sayi = Sayi { n: 1 }; ver s.al(); }

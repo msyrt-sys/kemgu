@@ -123,7 +123,7 @@ düşmanca korpus + kural başına sabotaj + pozitif şekil (CLAUDE.md "Değişm
 açık; CLAUDE.md "Hız" ilkesi D-780 metnine güncellenir; G6'da 24 saat koşan bir hizmette
 çekirdek ve kullanıcı yığını sınırlı kalır (ölçüm kapısı, eğilim sıfır).
 
-**Bugün:** A1 ve A2a tamam, A1b-3 (generic) ertelendi, kalan adımlar açık.
+**Bugün (25.12):** tahliye konakta varsayılan, iki çekirdekte açık. Kalan tek ölçüt G6’da 24 saatlik koşu.
 
 ### H5 — KEMGU-OS gerçek x86 donanımında (G6) günlük kullanılabilir
 
@@ -182,7 +182,7 @@ D8e dinamik çağrı.
 | H1 Tek derleyici | Claude | C derleyicisi kaldırıldı (`c-kahin-son`), kurulum depodaki tohumdan; C çıktıları altın tablolarda donuk; 42 sessiz kabul (G79) kapandı | altin_sonuc, altin_cikti, c_mirasi, bozma_taramasi, codegen_bootstrap, rt/cli/lsp kâhinleri | D-991, D-995, D-998…D-1018 |
 | H2 Dil 1.0 | Claude | dil tanımı yazılı ve örnekleri koşuluyor; ilk av turunun 61 kusuru kapalı; ikinci turun 55 kusuru kapalı | dil_tanimi, anotasyon, esdeger, uretken | D-1032…D-1044 |
 | H3 Garantiler | Claude | 346 programın (185 ihlal, 147 modül sınırı, 14 geçerli) 345’i beklendiği gibi, 1’i açık ve dil tanımında yazılı (LOOP G109); görevler arası paylaşım değerle izleniyor; ihlaller 11 bağlamda ve ikişerli birleşimlerinde (23.837 program) reddini koruyor | garanti, uretken | D-1023…D-1044 |
-| H4 Bellek ilkesi | Claude | yarıda | kısmi | — |
+| H4 Bellek ilkesi | Claude | tahliye konakta varsayılan açık, x86_64 ve ARM64 çekirdeğinde açık; uzun kabuk oturumunda yığın büyümesi 0; bellek bitince panik. Kalan: G6’da 24 saatlik koşu | bm_x86_kabuk_tahliye, arm_kabuk_tahliye, bellek_bitti, derleme_olcum | D-780, D-1047, D-1070, D-1071 |
 | H5 G6 günlük kullanım | Codex | yarıda (dalga 73) | KABUK_HAZIR | — |
 | H6 Masaüstü (G6) | Codex | QEMU'da var | — | — |
 | H7 ARM64 gerçek kart | Codex + fiziksel | açık | — | — |
