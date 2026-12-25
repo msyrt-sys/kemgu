@@ -62,7 +62,7 @@ def kos(w):
 
         def adlar(veri):
             gelen = sorted(veri.decode().split())
-            beklenen = sorted(imaj_konulari(programlar))
+            beklenen = sorted(imaj_konulari({masa.name: programlar[masa.name]}))   # ilk imajda yalnız masaüstü kurulu
             assert 'masaustu' in beklenen and 'echo' in beklenen
             assert not {'wc', 'head', 'bas'} & set(beklenen)
             if gelen != beklenen:
