@@ -30,7 +30,7 @@ küresel değişken kat_cikis_adresi: tam64=0;
 çıplak işlev kem_arac_kayit(veri: tam64,boy: tam64) -> *tam8 {
     değişken k: *tam8 = malloc(24);
     eğer (k olarak tam64) == 0 { ver k; }
-    değişken p: *tam64 = k olarak *tam64;
+    değişken p: *tam64 = (k olarak tam64) olarak *tam64;
     *p = veri;
     p = ((k olarak tam64)+8) olarak *tam64;
     *p = boy;
@@ -41,7 +41,7 @@ küresel değişken kat_cikis_adresi: tam64=0;
 çıplak işlev kdl_dosya_gecerli(k: *tam8) -> mantıksal { ver (k olarak tam64) != 0; }
 çıplak işlev kdl_dosya_bayt_oku(k: *tam8) -> tam32 {
     eğer (k olarak tam64) == 0 { ver 0-2; }
-    değişken veri: *tam64 = k olarak *tam64;
+    değişken veri: *tam64 = (k olarak tam64) olarak *tam64;
     değişken boy: *tam64 = ((k olarak tam64)+8) olarak *tam64;
     değişken konum: *tam64 = ((k olarak tam64)+16) olarak *tam64;
     değişken i: tam64 = *konum;
