@@ -2705,6 +2705,9 @@ test/moduller/ana_d1069_ozellik.kem	fe546b15fd7833779e17ce914b7b392b129b0b551cc6
 test/moduller/ana_d1069_uc_yol.kem	3fed2e63fc35267b0e5e471351b08a9ef6d83ad4ad2d7cc1eb1e7ee37e464b41	çalışma	75	boş	[]	{"tanı":["OK"],"önek":["d1069"]}
 test/moduller/ana_d1069_yapi.kem	1edbcd2b1913d974f11449f370488bc0ccfc98f2fcbb53300e815d2405c75ef9	çalışma	38	boş	[]	{"tanı":["OK"],"önek":["Cift$d1069$tur","Kutu$d1069$tur","d1069"]}
 test/moduller/ana_d1069_yayim.kem	a6b43de80f1f74bdcd727f1a5eba4328d249798b761a2c4feadb5db84196a909	çalışma	59	boş	[]	{"tanı":["OK"],"önek":["Cift$d1069$tur","Kutu$d1069$tur","d1069"]}
+test/moduller/ana_d1072_giris_hata.kem	1798dced69a47db6b15cda03fc24a19ec82c37efceb7d54a1dcffcbe104bfe64	ret	1	-	["T051:1:1"]	-
+test/moduller/ana_d1072_karsilikli.kem	09a771f915cccd361f5eba5827cb55d102a39439b14213887365e5db82ad215d	çalışma	41	boş	[]	{"tanı":["OK"],"önek":["d1072_x","d1072_y"]}
+test/moduller/ana_d1072_kendi_hata.kem	7325d62d12ff12efa0ca6e7f6a9b2a41b925490a613499241ebf291a881c06f7	ret	1	-	["T051:2:1","T016:4:50"]	-
 test/moduller/ana_d3_c001_alias.kem	6bab1504da0f8683a517cad6d6b5b7194fa957e6f65fd78a823859511a290b7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_alias_ayri.kem	5785bfb0c5dd78d7614400807552c453ca93c989254708651e76eeb1f94b0e8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_nitelikli.kem	498fee0fe87edc108dd01564221191734b135183bfb80c4fbce1b3fa8cfe9691	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
@@ -2844,6 +2847,9 @@ test/moduller/d1069/tur.kem	551bcb4f1a1d066743106682e2a573a2e95f8fe4606817f4e93b
 test/moduller/d1069/ust.kem	cfc46218d117d5d6ac83c6ea396251eb045199db83eebc3cc08753a2bb4e4803	modül	-	-	["OK"]	-
 test/moduller/d1069/uzak.kem	85799261e499b154f53a88d17e4fec51c23bf61029e0ac5bf6bef922e911feed	modül	-	-	["OK"]	-
 test/moduller/d1069/yayim.kem	c780bd43bcf4560045a3d8ba00c63ee293d9b41767455269c4422c6319a7770e	modül	-	-	["OK"]	-
+test/moduller/d1072_es.kem	970449fb29e0c9bca0ee1e23fca75a26e845fb646826317f94b90ab6f9c26110	modül	-	-	["OK"]	-
+test/moduller/d1072_x.kem	fbc0bfe7287d894c9d7e7ab15afc07acd684bbf02fe2da7729f337636b369f4f	modül	-	-	["OK"]	-
+test/moduller/d1072_y.kem	63de8192cb04e36d2ef1ac074ae62e953d918e73d731e5251b1dab44734e0467	modül	-	-	["OK"]	-
 test/moduller/d3_asli_surucu_api.kem	65c6e4feb4d3be93764198a10612d5339e7ff45bc84424cce56b977f0e7a86eb	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["drivers","kdl"]}
 test/moduller/d3_c007_api.kem	e5f51fae60807ceb0477ebf516f6aaacc74d3552833534d940c374b915e174ae	modül	-	-	["OK"]	-
 test/moduller/d3_c007_tipler.kem	a08650acdb6b0f89245adac94b9856040ea4bacdaaecf984204885fadd408fab	modül	-	-	["OK"]	-

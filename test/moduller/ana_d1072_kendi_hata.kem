@@ -1,0 +1,4 @@
+// [D-1072] Giriş dosyası kendini içe aktarır → T051 (iki kopya oluşurdu).
+kullan ana_d1072_kendi_hata;
+genel işlev iki() -> tam32 { ver 2; }
+işlev main() -> tam32 { ver ana_d1072_kendi_hata::iki(); }

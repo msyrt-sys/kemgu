@@ -705,7 +705,8 @@ Yol önce içe aktaran dosyanın dizininde, sonra çalışma dizininde, en son
 hangi yolla gidilirse gidilsin tek modül yüklenir; işlevleri, küresel
 değişkenleri ve tipleri tektir. Aynı yazılı yol programın iki yerinde
 içeriği farklı iki dosyaya çözülürse ya da iki dosya aynı modül adına
-varırsa T046 verilir.
+varırsa T046 verilir. `main` tanımlayan giriş dosyasını kendi modülü içe
+aktaramaz (T051): dosya hem program hem modül olarak iki kez yüklenirdi.
 
 Gizlilik sınırı dosyadır. Bir dosyanın iç modülündeki `genel` olmayan
 üye aynı dosyada açık, başka dosyada kapalıdır (T041). Özel tipin adı
