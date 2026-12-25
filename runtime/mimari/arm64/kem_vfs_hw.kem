@@ -2374,7 +2374,7 @@ işlev av_elf_var(d: &değişken KabukDisk,ad: metin) -> mantıksal {
 }
 işlev av_elf_baslat(d: &değişken KabukDisk,p: &değişken AvKabuk,ad: metin,args: Dizi<metin>,boru: mantıksal,girdi: Dizi<dtam8>) -> sonuç<tam64,metin> {
     eşleş kd_yol(d,ad) { hata(e)=>{ver hata(e);} tamam(y)=>{
-        değişken argv: Dizi<metin> = [metin_kes(ad,8,metin_uzunluk(ad)-8)];
+        değişken argv: Dizi<metin> = [ad];
         için a: args { dizi_ekle(argv,a); }
         değişken env: Dizi<metin> = [];
         için k: av_dis_ortam(p) { dizi_ekle(env,metin_birlestir(metin_birlestir(k.ad,"="),k.deger)); }

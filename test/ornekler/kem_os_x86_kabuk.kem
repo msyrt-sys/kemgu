@@ -2764,7 +2764,16 @@ işlev ks_argv_komut(d: &değişken KabukDisk,p: &değişken KsKabukSureci,argv:
     x: &değişken XhciDurum,xb: tam64,indeks: tam32,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu,
     arka: mantıksal,ara: mantıksal,agirlik: tam64) -> sonuç<mantıksal,metin> {
     değişken ad: metin = dizi_al(argv,0);
-    eğer ara ve metin_bayt(ad,0) != 47 { eşleş ks_program_adi(d,ad) { hata(e) => { ver hata(e); } tamam(yol) => { dizi_yaz(argv,0,yol); } } }
+    eğer ara ve metin_bayt(ad,0) != 47 {
+        eşleş ks_program_adi(d,ad) { hata(e) => { ver hata(e); } tamam(yol) => {
+            // Veri bölümünde bulunan programı yeniden açılabilir ortak adıyla geçir.
+            değişken secilen: metin=yol;
+            eşleş kd_yol(d,yol) { hata(e)=>{} tamam(y)=>{
+                güvensiz { eğer kv_ev_sira>0 ve y.indeks==kv_ev_sira-1 { secilen=ki_yol(d,y); } }
+            } }
+            dizi_yaz(argv,0,secilen);
+        } }
+    }
     değişken b: KsvBaglam = dizi_al(p.baglamlar,0);
     güvensiz { b.disk=*d; b.x=*x; b.h=*h; b.tr=*tr; }
     eşleş ks_baslat(p,&değişken b,argv,0,agirlik) { hata(e) => { ver hata(e); } tamam(y) => {
