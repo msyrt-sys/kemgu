@@ -2749,6 +2749,12 @@ işlev av_etkilesimli_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: m
         eşleş av_giris(d,p,kd_kalan(s,ayr)) { hata(e)=>{ver hata(e);} tamam(v)=>{
             av_oturum_temizle(p); ekran_cift_yaz(metin_birlestir("GIRIS ",d.hesap));
             eğer d.uid==0 { arf_ilk_acilis(d,yanlış); }
+            // Kimlik doğrulaması bitmeden ve seri konsolda grafik süreci başlatma.
+            değişken grafik: mantıksal=yanlış;
+            güvensiz { grafik=arf_adres!=0; }
+            eğer grafik ve arf_ilk_esp(d)>=0 ve av_elf_var(d,"/ev/bin/masaustu.elf") {
+                ver av_tek_komut(d,p,"baslat masaustu oturum");
+            }
             ver tamam(doğru);
         } }
     }
@@ -3899,7 +3905,11 @@ işlev avk_tus(t: &değişken AvTablet,k: &değişken KlavyeDurumu) -> seçimlik
                 değişken e0: Dizi<tam32> = [71,72,73,75,77,79,80,81,82,83];
                 kod=dizi_al(e0,kod-102); klavye_ham_bayt(k,224);
             } değilse eğer kod==100 { kod=56; klavye_ham_bayt(k,224); }
-            eğer kod>0 ve kod<=88 {
+            değilse eğer kod==125 veya kod==126 {
+                // Linux KEY_LEFTMETA ve KEY_RIGHTMETA, Set 1 E0 5B ve E0 5C.
+                kod=kod-34; klavye_ham_bayt(k,224);
+            }
+            eğer kod>0 ve kod<=92 {
                 eğer bas==0 { kod=kod|128; }
                 eşleş klavye_ham_bayt(k,kod) { hiç=>{} değer(tus)=>{ver değer(tus);} }
             }

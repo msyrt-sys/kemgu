@@ -54,7 +54,7 @@ def kaydirma_olc(mimari, bas, denetle):
     print(mimari, '1002 → 994 ms', (monotonic_ns()-baslangic)/1e6, flush=True)
 
 
-def terminal(c):
+def terminal(c, *, surukle=surukle, mimari='x86'):
     # 32 hücreye tek satırda sığmaz. Türkçe harf başına tek PSF hücresi.
     yazi = TR + '1234567890'*3 + TR
     c.input('echo '+yazi)
@@ -82,7 +82,7 @@ def terminal(c):
     c.input('calistir /ev/tarih.elf')
     hucre(c, 88, 196, 'gecmis 1002')
     hucre(c, 88, 212, '> ')
-    kaydirma_olc('x86', c.vurus, lambda s: hucre(c, 88, 196, s))
+    kaydirma_olc(mimari, c.vurus, lambda s: hucre(c, 88, 196, s))
     c.vurus('pgdn')
     hucre(c, 88, 196, 'gecmis 1002')
     bos = c.bos_cerceve()
@@ -331,7 +331,7 @@ def izleyici(w):
         c.shutdown()
 
 
-def pencere(c):
+def pencere(c, *, tikla=tikla, surukle=surukle):
     def odak(no, x=None, y=None):
         if x is None:
             x, y = 64+16*(no-1), 64+8*(no-1)

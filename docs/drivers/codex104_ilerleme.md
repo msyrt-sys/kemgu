@@ -13,3 +13,9 @@
 ## Kapı seçimi
 
 `python3 -B tools/kapi/kapi_secici.py --taban origin/codex/dalga103` sonucu `test_tumu`. Son paralel koşum talimatı gereği bu seçimi yürüten `test_secili` ve bütün toplu takımlar kapalı. Teslim takımı entegrasyonda.
+
+## B — Masaüstü
+
+- KEMINST işaretli ESP ve RAMFB ile girişten sonra ELF kendiliğinden başladı. Kilit, yanlış parola, doğru parola ve Esc ile seri kabuk, aynı diskte RAMFB olmadan giriş geçti. Dalga 100 terminal ve pencere yordamları ARM virtio girdisiyle geçti. Meta tuşlarına Set 1 dönüşümü eklendi.
+- İlk denemede tuş, olay kuyruğu açılmadan gitti. SVC 66 bekleniyor. İlk kullanımda bir sayfa daha ayrıldığı için dalga 103'teki on ısınma turundan sonra ölçüldü. `oturum104.py` üç senaryoda 7 sn, 100 tur boyunca 2.633 boş çerçeve. Her çıkıştan sonra 3.584.
+- RAMFB'ye özgü uygulama kodundan silinen satır 0. Dalga 100 parlaklık ve dalga 102 kabuk betiği eşliği açık. Kurulum komutları hedefinin depodaki adı `kurulum_komutlari`.
