@@ -144,7 +144,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `tests/editor/ornekler` | 2 | editor_gramer, u045_tavan |
 | `tests/qemu` | 140 | altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_fat32, arm_fat_kabuk, arm_fd (+134) |
 | `tests/qemu/uygulama` | 117 | arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk, arm_fd (+111) |
-| `tests/stdlib` | 2 | kitap, u045_tavan |
+| `tests/stdlib` | 3 | dil_tanimi, kitap, u045_tavan |
 | `tests/stdlib/ek` | 2 | kitap, u045_tavan |
 | `tools/codex` | 3 | bm_x86_arac16, bm_x86_duzenle, u045_tavan |
 | `tools/linguist/samples/KEMGU` | 2 | editor_gramer, u045_tavan |

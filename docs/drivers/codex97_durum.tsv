@@ -1,0 +1,131 @@
+belge	durum	doğrulama kapsamı (tümünde calistir_belge_baglari)
+AGENTS.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+BADGES.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+BARE_METAL_DESTEK.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+CLAUDE.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+CONTRIBUTING.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+DECISIONS_LOG.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+KIRMIZI_QUEUE.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+LOOP.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+NOTES_TRACK_B.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+PROGRESS.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+README.md	güncel	İlk program ve derleme komutları, calistir_kurulum
+belgeler/ARM64_Fiziksel_Donanim_Kontrol_Listesi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/BASLAMAK.md	güncel	Tek kurulum bağlantısı, calistir_kurulum
+belgeler/D3_Selfhost_Parite_Denetimi.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Dosya_Sistemi_Yazma_Sirasi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/F4.2b_Direktif.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/G6_Ag_Acilis.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/G6_Mini_Donanim.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/G6_Mini_Ilk_Acilis.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Gercek_Donanim_Seri_Dongu.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Gizli_Hat.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/HDA_cAVS.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KAPI_YUZEY_HARITASI.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU-novelty-pozisyon.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_1.0_Hedefi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Ayrik_Derleme_Tasarimi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Bellek_Modeli.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Capability_Spec_V1.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_DRF_Genisletme_Plan.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_DRF_Lemmalar.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_DRF_Mekanize_Spec.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_DRF_Teoremi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Dalga26_Karisik_Yuk.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Direktif_Ek_v1.1.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Drone_Baglantisi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_E4k_Uzun_Omur_Tasarimi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Grammar_EBNF.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Kurulum.md	güncel	Seri konsol komutları, calistir_kurulum_qemu
+belgeler/KEMGU_Lexer_Spesifikasyonu.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Linear_Types_Spec_V1.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Mekanize_Onarim_Plan.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Metateorem_V3.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_OS_ARM_SMP.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_OS_Ag.md	güncel	Sanal Ethernet ve yerel HTTP, fiziksel aygıtlar sınanmadı
+belgeler/KEMGU_OS_Donanim_Baslatma_Bekcisi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_OS_Donanim_Yol_Haritasi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_OS_Gercek_Donanim_Kilavuzu.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_OS_Klavye_Duzeni.md	güncel	PS/2, USB ve seri, calistir_bm_x86_klavye16
+belgeler/KEMGU_OS_Kullanici_Kilavuzu.md	güncel	Komut, seçenek ve örnek oturumlar, ayrıntı iddialar.tsv
+belgeler/KEMGU_OS_Mimari.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_OS_Program_Yazma.md	güncel	Konuk örnekleri, calistir_bm_x86_belge15
+belgeler/KEMGU_OS_SMP.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_OS_Sabotaj_Envanteri.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_OS_Syscall_ABI.md	güncel	Çekirdek ve açıklama sözlükleri, calistir_belge_baglari
+belgeler/KEMGU_OS_USB_Olaylari.md	güncel	QEMU topolojileri, calistir_x86_usb_matris
+belgeler/KEMGU_Operasyonel_Semantik.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Raspberry_Pi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Realtime_Spec_V1.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_SIMD_Spec_V1.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Sabitsure_Spec_V1.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Test_Altyapisi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KEMGU_Yetki_Odunc_Tasarim.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KILAVUZ.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/KURULUM.md	güncel	CI ve yerel paket kümeleri, calistir_kurulum
+belgeler/Kanal_Omru_Arastirma_Notu.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Kararlilik.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Linguist_Basvurusu.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/M900_Tiny_Ilk_Acilis.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/MAVLink_Seri.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/MIMARI.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Surum_Notlari_1.0.md	güncel	Maddelerde kapı ve sınırlarda bulgu bağı
+belgeler/TaggedUnion_Codegen_Direktif.md	tarihî	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Tarayici_T1.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Tarayici_T2.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Tarayici_T3.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Tarayici_T4.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Tarayici_T5.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Tarayici_T6.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Test_Kosucu.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/X86_Fiziksel_Donanim_Kontrol_Listesi.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/Yuk_Altinda_Kararlilik.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/dil/KEMGU_Dil_Tanimi_1.0.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/dil/anahtar.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/dil/dizin.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/dil/editor.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/dil/gramer.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/dil/panik.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/dil/tani.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/dil/yerlesik.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kitap/01-baslangic.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/02-akis.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/03-veri.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/04-bellek.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/05-tekkez.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/06-moduller.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/07-gorev.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/08-yetki.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/09-metin.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/10-hata.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/11-generic.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/12-stdlib.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/13-araclar.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/14-proje.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/15-hatalar.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/16-programlar.md	güncel	Etiketli kod blokları, calistir_kitap
+belgeler/kitap/cozumler.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kitap/dizin/kurallar.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kitap/tani-dizini.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kullanici/README.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kullanici/arm.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kullanici/en/README.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kullanici/en/install.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kullanici/en/tour.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kullanici/kisayollar.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kullanici/komutlar.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kurulum/README.md	güncel	Temiz klonda konak ve LSP, calistir_kurulum
+belgeler/kurulum/donanim.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/kurulum/qemu.md	güncel	İki QEMU komutu ve konuk yanıtları, calistir_kurulum
+belgeler/stdlib/README.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/stdlib/dizi.md	güncel	Seçili örnek çıktıları, calistir_kitap
+belgeler/stdlib/dosya.md	güncel	Seçili örnek çıktıları, calistir_kitap
+belgeler/stdlib/karsilastir.md	güncel	Seçili örnek çıktıları, calistir_kitap
+belgeler/stdlib/kripto.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/stdlib/matematik.md	güncel	Seçili örnek çıktıları, calistir_kitap
+belgeler/stdlib/metin.md	güncel	Seçili örnek çıktıları, calistir_kitap
+belgeler/stdlib/opsiyonel.md	güncel	Seçili örnek çıktıları, calistir_kitap
+belgeler/stdlib/sayisal.md	güncel	Seçili örnek çıktıları, calistir_kitap
+belgeler/stdlib/sonuc.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/surum/1.0.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
+belgeler/surum/tarihce.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
