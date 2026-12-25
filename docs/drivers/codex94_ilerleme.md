@@ -50,3 +50,9 @@ Linux VmHWM (KiB), sırasıyla betik, depo, sunucu. Başlangıç 1664/1668/1656,
 60, 120, 180, 240, 300, 360, 420, 480, 540 ve 600. saniyelerin her birinde
 2236/2240/2168. Sunucunun sayısı KEMGU sürecine ait, Python dinleyicisi hariç.
 Seçili beş kapıdan kayıt geçti, üretilenler rc 2 (yalnız yüzey haritası).
+
+## C · Dil günlüğü
+
+04.27 · `codex94_dil.md` içinde 13 gözlem, ilk on için öneriler.
+P046 ve T045 küçük örneklerle yeniden üretildi. Beklenen iki ret de
+rc 1. Seçili koşumda kayıt geçti, yüzey haritası bayat (rc 2).
