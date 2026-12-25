@@ -238,7 +238,7 @@ işlev vt_kod(d: &değişken VtDurumu,k: &değişken Konsol,b: tam32) {
         konsol_imlec(k,x,k.y); d.sar=yanlış; ver;
     }
     eğer b<32 veya b==127 { ver; }
-    eğer d.sar { vt_asagi(d,k); konsol_imlec(k,0,k.y); }
+    eğer d.sar { dizi_yaz(k.devam,k.y,1); vt_asagi(d,k); konsol_imlec(k,0,k.y); }
     konsol_imlece_yaz(k,b);
     eğer k.x==k.sutunlar-1 { d.sar=doğru; }
     değilse { k.x=k.x+1; }

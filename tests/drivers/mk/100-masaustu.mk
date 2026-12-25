@@ -1,0 +1,11 @@
+ifndef DALGA100_DAHIL
+DALGA100_DAHIL := 1
+D100_KONAK := python3 -B -u -X utf8 tools/kapi/konak.py yalniz:x86_64 tests/qemu tests/drivers/uart tests/drivers/disk tests/drivers/ag tools tools/codex --
+D100_MASA := $(D100_KONAK) tests/qemu/masa100.py build/codegen$(EXE)
+
+.PHONY: calistir_x86_masa100
+test_tumu: calistir_x86_masa100
+kapi_sinifi_x86-qemu: calistir_x86_masa100
+calistir_x86_masa100: $(X86_KAHIN_ON)
+	@$(D100_MASA)
+endif

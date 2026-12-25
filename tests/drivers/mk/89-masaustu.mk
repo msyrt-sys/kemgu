@@ -44,3 +44,5 @@ kapi_sinifi_x86-qemu: calistir_x86_ek89
 calistir_x86_ek89: $(X86_KAHIN_ON)
 	@$(D89_KONAK) yalniz:x86_64 $(D89_YOLLAR) -- tests/qemu/ek89.py build/codegen$(EXE)
 endif
+
+include tests/drivers/mk/100-masaustu.mk

@@ -1,0 +1,348 @@
+"""H6 iş akışları. Gerçek PS/2 olayları, QMP kareleri ve kapalı FAT bölümü."""
+import argparse
+import shutil
+from pathlib import Path
+import re
+from io import BytesIO
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+from bekle import bekle
+from dalga12_fat import Fat
+from seri_akis import SeriAkis
+from dalga43_masaustu import (ACILIS, CEKIRDEK, acilis_konsolu, ayar_kos, baslat, boot,
+                              cekirdek_derle, derle, duvar_ornekleri, imaj, kapat,
+                              kurulu_imaj, piksel_alani, screendump, surukle, tikla,
+                              uygulama_hucre as hucre, veri_yukle)
+from surec_kahin import SurecConsole
+
+ODAK, ALT = 0x326fb2, 0x223249
+TR = 'ğüşıöçİ'
+KAYNAK = bytes(range(256))*7
+PNG, _, BOZUK = duvar_ornekleri()
+
+
+def jpeg():
+    # Dört sabit 8×8 gri blok. Tek renkli JPEG, yakınlaştırma hatasını gizler.
+    gri = (32, 96, 160, 224)
+    resim = Image.frombytes('L', (32, 8), bytes(g for g in gri for _ in range(8))*8)
+    b = BytesIO()
+    resim.save(b, 'JPEG', quality=100)
+    return b.getvalue(), [[bytes([g])*3 for g in gri]]
+
+
+def goruntu(c, ad):
+    g, y, v = screendump(c.q.f, c.w/'kare.ppm', c.q.response)
+    Image.frombytes('RGB', (g, y), v).save(c.w/f'{ad}.png')
+    print(ad, 'OK', flush=True)
+
+
+def menu(c, ad, adim):
+    c.vurus('f1', 'alt')
+    for _ in range(adim):
+        c.vurus('down')
+    c.vurus('ret')
+    hucre(c, 88, 76, ad, arka=ODAK)
+
+
+def terminal(c):
+    # 32 hücreye tek satırda sığmaz. Türkçe harf başına tek PSF hücresi.
+    yazi = TR + '1234567890'*3 + TR
+    c.input('echo '+yazi)
+    hucre(c, 72, 124, yazi[:32])
+    hucre(c, 72, 140, yazi[32:])
+    c.vurus('left', 'meta_l')
+    hucre(c, 8, 44, yazi)
+    hucre(c, 8, 60, '> ')
+    goruntu(c, 'terminal')
+    # Dar pencerede geçmişe dön, seçimi komut olarak geri yapıştır.
+    menu(c, 'Terminal', 0)
+    c.input('echo echo '+TR)
+    for i in range(5):
+        c.input('echo '+str(i))
+    hucre(c, 88, 196, '4')
+    c.vurus('pgup')
+    hucre(c, 88, 116, 'echo '+TR)
+    surukle(c, 90, 120, 90+8*(4+len(TR)), 120)
+    hucre(c, 88, 116, 'echo '+TR, on=0x17283b, arka=0xe6eef5)
+    c.vurus('c', 'ctrl')
+    c.vurus('v', 'ctrl')
+    hucre(c, 88, 212, '> echo '+TR)
+    c.vurus('ret')
+    hucre(c, 88, 196, TR)
+    c.input('calistir /ev/tarih.elf')
+    hucre(c, 88, 196, 'gecmis 1002')
+    hucre(c, 88, 212, '> ')
+    c.vurus('pgup')
+    hucre(c, 88, 196, 'gecmis 994')
+    c.vurus('pgdn')
+    hucre(c, 88, 196, 'gecmis 1002')
+    bos = c.bos_cerceve()
+    c.input('calistir /ev/yuk.elf')
+    hucre(c, 88, 196, 'Gorev yuku hazir')
+    assert c.bos_cerceve() < bos
+    c.vurus('c', 'ctrl')
+    hucre(c, 88, 196, '^C')
+    hucre(c, 88, 212, '> ')
+    assert c.bos_cerceve() == bos
+    c.vurus('f4', 'alt')
+    hucre(c, 8, 4, 'Terminal 1', arka=ODAK)
+    print('Geçmiş, pano, Ctrl+C ve çerçeveler OK', flush=True)
+
+
+def sec(c, ad, dizin=False):
+    renk = 0x55ffff if dizin else 0xe6eef5
+    y, _ = hucre(c, 168, 116, ad, satirlar=6, on=renk)
+    tikla(c, 180, y+6)
+    hucre(c, 168, y, ad, arka=ODAK, on=renk)
+
+
+def ac(c, ad, dizin=False):
+    sec(c, ad, dizin)
+    c.vurus('ret')
+
+
+def dosyalar(c):
+    menu(c, 'Dosyalar', 1)
+    ac(c, 'IS/', True)
+
+    def islem(tus, istem, yol, sonuc='İşlem tamamlandı'):
+        c.vurus(tus)
+        hucre(c, 88, 212, istem, arka=ALT)
+        c.input(yol)
+        hucre(c, 88, 212, sonuc, arka=ALT)
+
+    islem('f4', 'Yeni klasör:', 'yeni')
+    sec(c, 'asli.bin')
+    islem('f5', 'Kopyala hedefi:', 'dolu.bin', 'Hedef zaten var')
+    goruntu(c, 'dosyalar')
+    islem('f5', 'Kopyala hedefi:', 'ara.bin')
+    sec(c, 'ara.bin')
+    islem('f6', 'Taşı hedefi:', 'yeni/ara.bin')
+    ac(c, 'yeni/', True)
+    sec(c, 'ara.bin')
+    islem('f6', 'Taşı hedefi:', 'son.bin')
+    sec(c, 'son.bin')
+    islem('f5', 'Kopyala hedefi:', 'sil.bin')
+    sec(c, 'sil.bin')
+    c.vurus('delete')
+    hucre(c, 88, 212, 'Çöpe taşınsın mı? E/H', arka=ALT)
+    c.vurus('e')
+    hucre(c, 88, 212, 'Çöpe taşındı', arka=ALT)
+    c.vurus('backspace')
+    hucre(c, 168, 100, '/ev/IS ', arka=ALT)
+
+
+def duzenle(c):
+    ac(c, 'not.txt')
+    hucre(c, 112, 108, 'ski eski')
+    c.vurus('h', 'ctrl')
+    for s in ('eski', 'yeni', '2'):
+        c.input(s)
+    hucre(c, 104, 220, 'Değiştirilen 2', arka=ALT)
+    hucre(c, 112, 108, 'eni yeni')
+    c.vurus('z', 'ctrl')
+    hucre(c, 112, 108, 'ski eski')
+    c.vurus('y', 'ctrl')
+    hucre(c, 112, 108, 'eni yeni')
+    c.vurus('home')
+    c.vurus('x')
+    c.vurus('f4', 'alt')
+    hucre(c, 104, 220, 'Kaydetmeden kapat? E/H', arka=ALT)
+    goruntu(c, 'duzenle')
+    c.vurus('h')
+    c.vurus('s', 'ctrl')
+    hucre(c, 104, 220, 'Kaydedildi', arka=ALT)
+    c.vurus('f4', 'alt')
+    hucre(c, 88, 76, 'Dosyalar', arka=ODAK)
+
+
+def resim(c):
+    c.vurus('backspace')
+    ac(c, 'FOTO/', True)
+    ac(c, 'a.png')
+    hucre(c, 104, 84, 'Görüntüleyici', arka=ODAK)
+
+    def kare(veri, z):
+        def renk(x, y):
+            return veri[(y+60*(z-1))*len(veri)//(120*z)][(x+128*(z-1))*len(veri[0])//(256*z)]
+        piksel_alani(c, 104, 108, 256, 120, renk, f'{z}x resim')
+
+    for veri in (PNG[2], jpeg()[1]):
+        kare(veri, 1)
+        c.vurus('4', 'shift')
+        kare(veri, 2)
+        if veri is PNG[2]:
+            goruntu(c, 'resim')
+        c.vurus('0')
+        kare(veri, 1)
+        c.vurus('right')
+    hucre(c, 104, 108, 'Resim açılamadı: bozuk')
+    c.vurus('left')
+    kare(jpeg()[1], 1)
+    c.vurus('left')
+    kare(PNG[2], 1)
+    for ad, x, y in [('Dosyalar', 88, 76), ('Terminal', 72, 68)]:
+        c.vurus('f4', 'alt')
+        hucre(c, x, y, ad, arka=ODAK)
+    print('PNG, JPEG, bozuk dosyadan dönüş OK', flush=True)
+
+
+def dogrula(fat):
+    fat.verify_info()
+
+    def al(*yol):
+        p = ''
+        for ad in yol:
+            liste = fat.get(p) if p else fat.directory(fat.root)
+            bulunan, = [a for a in liste if a.casefold() == ad]
+            p += '/'+bulunan
+        return fat.get(p)
+
+    assert al('is', 'asli.bin') == al('is', 'yeni', 'son.bin') == KAYNAK
+    assert al('is', 'dolu.bin') == b'dokunma'
+    for dizin in (al('is'), al('is', 'yeni')):
+        assert not {'ara.bin', 'sil.bin'}.intersection(a.casefold() for a in dizin)
+    assert al('is', 'not.txt') == ('xyeni yeni '+TR).encode(), al('is', 'not.txt')
+    print('FAT kopya, taşıma, silme ve UTF-8 kayıt OK', flush=True)
+
+
+def izleyici(w):
+    from surec_imaj import imajlar
+
+    usb, nvme, sata = imajlar(w, {'yuk.elf': (w/'yuk.elf').read_bytes()},
+                              masaustu=(w/'masaustu.elf').read_bytes())
+    with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True,
+              gop_coz=(1280, 800), ag_aygitlari=ACILIS['ag_aygitlari']) as (q, p, ser):
+        c = SurecConsole(w, q, p, ser)
+        hucre(c, 72, 92, '> ')
+        with ser.open('rb') as f:
+            f.seek(0, 2)
+            seri = SeriAkis(p, f)
+
+            def komut(satir, isaret):
+                for i, b in enumerate(satir.encode(), 1):
+                    seri.gonder(bytes([b]))
+                    seri.bekle(b'> '+satir[:i].encode(), 5)
+                seri.gonder(b'\r')
+                # Kapanışta komutun ve biten sürecin ayrı istemleri olabilir.
+                return seri.bekle(isaret, 20)+seri.bekle(b'KABUK_HAZIR\n', 20)
+
+            def sayac(adet):
+                bilgi = komut('bilgi', b'CERCEVE bos toplam')
+                bos, toplam = map(int, re.search(rb'CERCEVE bos toplam (\d+) (\d+)', bilgi).groups())
+                assert bos == c.bos_cerceve()
+                assert f'SUREC etkin {adet}\n'.encode() in bilgi
+                ag = komut('ag istatistik', b'AG ISTATISTIK eth0')
+                al, ver = map(int, re.search(rb'eth0 \d+ \d+ (\d+) (\d+)', ag).groups())
+                hucre(c, 88, 116, f'Bellek {(toplam-bos)*100//toplam}%')
+                hucre(c, 176, 116, f'Süreç {adet} ')
+                hucre(c, 296, 132, f'Ağ bayt {al+ver} ')
+                print('Kabuk ve izleyici', bos, toplam, adet, al+ver, flush=True)
+                return bos
+
+            menu(c, 'Görev yöneticisi', 6)
+            ilk = sayac(1)
+            c.vurus('tab', 'alt')
+            c.input('calistir /diskler/usb0p2/bin/yuk.elf')
+            hucre(c, 72, 108, 'Gorev yuku hazir', satirlar=5)
+            c.vurus('tab', 'alt')
+            hucre(c, 240, 164, 'yuk.elf')
+            pid = c.sayi('kxs_pid_son')
+            assert sayac(2) < ilk
+            ps = komut('ps', b'yuk.elf')
+            assert re.search(fr'^{pid} \S+ yuk\.elf '.encode(), ps, re.M), ps
+            hucre(c, 88, 164, str(pid)+' ')
+            tikla(c, 120, 169)
+            c.vurus('delete')
+            hucre(c, 88, 276, f'PID {pid} sonlandırılsın mı? Enter/Esc')
+            goruntu(c, 'izleyici')
+            c.vurus('ret')
+            hucre(c, 88, 276, 'Sonlandırma istendi')
+            hucre(c, 240, 164, '       ')
+            assert sayac(1) == ilk
+            assert b'yuk.elf' not in komut('ps', b'MASAUSTU')
+            komut('masaustu kapat', b'cikis=0]')
+        c.expected = c.output()
+        c.shutdown()
+
+
+def hazirla(w, derleyici):
+    cekirdek_derle(w, derleyici, CEKIRDEK)
+    shutil.copyfile('tests/drivers/ekran/dalga36_terminal_konuk.kem.in', w/'tarih.kem')
+    derle(derleyici, w/'tarih.kem', w/'tarih.elf')
+    for ad, kaynak in [('masaustu', 'masaustu'), ('yuk', 'dalga43_gorev_yuku')]:
+        derle(derleyici, Path(f'test/kullanici/{kaynak}.kem'), w/f'{ad}.elf')
+
+
+def kos(w, secim):
+    if secim == 'izle':
+        return izleyici(w)
+    nvme, veri = kurulu_imaj(w)
+    sata = imaj(w, 'kucuk.img', 32*2048)
+    if secim == 'ayar':
+        yol = w/'ayar.ppm'
+        ayar_kos(w, nvme, sata, veri, w/'masaustu.elf', yol)
+        Image.open(yol).save(w/'ayarlar.png')
+        return
+    kok = {ad: (w/ad).read_bytes() for ad in ('masaustu.elf', 'yuk.elf')}
+    if secim == 'terminal':
+        kok['tarih.elf'] = (w/'tarih.elf').read_bytes()
+    if secim == 'dosya':
+        del kok['yuk.elf']
+    dizinler = {'ayarlar': {'sistem.cfg': b'ekran=1280x800\n'}}
+    if secim == 'dosya':
+        dizinler.update({
+            'is': {'asli.bin': KAYNAK, 'dolu.bin': b'dokunma', 'not.txt': ('eski eski '+TR).encode()},
+            'foto': {'a.png': PNG[1], 'b.jpeg': jpeg()[0], 'c.png': BOZUK[1]},
+        })
+    dizinler[''] = kok
+    veri_yukle(w, veri, dizinler)
+    with boot(w, nvme, nvme, sata, **{**ACILIS, 'ag_aygitlari': ('-nic', 'none')},
+              gop_coz=(1280, 800)) as (q, p, ser):
+        c = acilis_konsolu(w, q, p, ser)
+        konum = baslat(c)
+        if secim == 'terminal':
+            terminal(c)
+        elif secim == 'dosya':
+            dosyalar(c)
+            duzenle(c)
+            resim(c)
+        kapat(c, konum)
+        c.shutdown()
+    if secim == 'dosya':
+        dogrula(Fat(veri.read()))
+
+
+def katman(kok, ad):
+    # Derleme tek kez. Her açılışın VARS dosyası, FAT imajları ve QMP soketi ayrı.
+    w = kok/ad
+    w.mkdir()
+    shutil.copytree(kok/'esp', w/'esp')
+    for dosya in ('k.elf', 'masaustu.elf', 'yuk.elf', 'tarih.elf'):
+        shutil.copyfile(kok/dosya, w/dosya)
+    return w
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('derleyici')
+    p.add_argument('isler', nargs='*', default=['terminal', 'dosya', 'ayar', 'izle'])
+    p.add_argument('--gorsel', type=Path)
+    a = p.parse_args()
+    with TemporaryDirectory(dir='build', prefix='m100-') as tmp:
+        kok = Path(tmp).resolve()
+        hazirla(kok, a.derleyici)
+        for islem in a.isler:
+            if islem not in ('terminal', 'dosya', 'ayar', 'izle'):
+                p.error(islem)
+            w = katman(kok, islem)
+            kos(w, islem)
+            if a.gorsel:
+                a.gorsel.mkdir(exist_ok=True, parents=True)
+                for yol in w.glob('*.png'):
+                    shutil.copyfile(yol, a.gorsel/yol.name)
+
+
+if __name__ == '__main__':
+    main()

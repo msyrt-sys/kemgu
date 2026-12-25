@@ -1,3 +1,4 @@
 # Dalga 100 · H6 ve H5
 
 - A · 13.33 TSİ. Taban 5638dc5e, görev caa2f736. Boşluk tablosu koddan önce yazıldı. Seçici önizlemesi iki belge kapısı verdi. Seçici çalıştırıcısı sabit -j10 kullandığından son paralel koşum eki uyarınca yalnız kendi kapıları ve dört ortak kapı seri çalıştırılır. Tam takım entegrasyonda.
+- B · 13.45 TSİ. x86_64 QEMU/OVMF. Taban E kapısı dört durum geçti. Yeni terminal, dosya, ayar ve izleyici turları ayrı ayrı geçti. 1002 satırdan 994'e geri dönüş, Türkçe pano ve genişletme, çocuk kesme, FAT üzerinde klasör ve çakışma, taşıma ve yeniden adlandırma, silme onayı, UTF-8 kayıt, PNG ve dört tonlu JPEG, bozuk dosyadan dönüş. Dalga 43 ayar turu iki açılışta geçti. İzleyici ve seri kabuk aynı oturumda 1→2→1 süreç, 41411→37817→41411 boş çerçeve, 1924 ağ baytı verdi. İlk denemelerdeki dizi boyu, ASCII etiket ve erken istem sorunları giderildi. Seçici önizlemesi harita öncesinde test_tumu seçti, koşulmadı.
