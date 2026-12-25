@@ -6702,17 +6702,6 @@ işlev kd_donanim_satirlari(d: &değişken KabukDisk,x: &değişken XhciDurum,in
     eğer usb_fare { fare="FARE USB"; } dizi_ekle(satirlar,fare);
     ver tamam(satirlar);
 }
-işlev kd_satir_baytlari(satirlar: Dizi<metin>,azami: tam32,sinir_hatasi: metin) -> sonuç<Dizi<dtam8>,metin> {
-    değişken b: Dizi<dtam8> = [];
-    için s: satirlar {
-        değişken n: tam32 = metin_uzunluk(s) olarak tam32;
-        eğer n+1 > azami-dizi_boyut(b) { ver hata(sinir_hatasi); }
-        değişken i: tam32 = 0;
-        iken i < n { dizi_ekle(b,metin_bayt(s,i) olarak dtam8);i=i+1; }
-        dizi_ekle(b,10 olarak dtam8);
-    }
-    ver tamam(b);
-}
 işlev kd_donanim(d: &değişken KabukDisk,x: &değişken XhciDurum,indeks: tam32,usb_fare: mantıksal,yol: metin) -> sonuç<mantıksal,metin> {
     eşleş kd_donanim_satirlari(d,x,indeks,usb_fare,yanlış) { hata(e)=>{ver hata(e);} tamam(satirlar)=>{
     eğer metin_uzunluk(yol) == 0 { için s: satirlar { ekran_cift_yaz(s); } ver tamam(doğru); }

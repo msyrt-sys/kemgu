@@ -1,3 +1,4 @@
+kullan drivers::ses::ayar::{ ses_ayar_coz };
 kullan drivers::uygulama::durum::{ durum_sec };
 kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan drivers::acilis::acilis_gunluk::{ acilis_gunluk_ekle };
@@ -5371,13 +5372,20 @@ işlev av_kok_sec(d: &değişken KabukDisk,no: tam32) -> mantıksal {
         }
     }
     dizi_yaz(d.baglar,no,yeni);
-    güvensiz { kv_ev_sira=no+1; }
-    d.cwd="/"; kd_bag_degisti(); ver doğru;
+    güvensiz { kv_ev_sira=no+1; kv_ayar_sira=0; }
+    d.cwd="/"; kd_bag_degisti();
+    // Yeni kökün ayar dizinini bağla. Başka bölümde kalan takma adı devralma.
+    değişken y: KabukYol=KabukYol {indeks:no,yol:"/ayarlar"};
+    eşleş kd_yol_bilgisi(d,y) {
+        hata(e)=>{}
+        tamam(g)=>{ eğer g.dizin_mi { güvensiz { kv_ayar_sira=no+1; } } }
+    }
+    ver doğru;
 }
 işlev av_ayir(d: &değişken KabukDisk) {
     eğer d.kok>=0 {
         d.kok= -1; d.baglar=[]; d.cwd="/"; kd_bag_degisti();
-        güvensiz { kv_ev_sira=0; }
+        güvensiz { kv_ev_sira=0; kv_ayar_sira=0; }
     }
 }
 
@@ -6051,6 +6059,11 @@ işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,ma
         }
         kg_yaz64(r+112,((&e) olarak *AvElfEkran) olarak tam64);
     }
+    eğer masa ve e.fb!=0 {
+        eşleş av_yol_oku(d,"/ayarlar/sistem.cfg") { hata(h)=>{} tamam(x)=>{
+            eşleş ayar_coz(x) { hata(h)=>{} tamam(v)=>{klavye_duzen_ayarla(&değişken e.tus,v.us,v.f);} }
+        } }
+    }
     iken değil ael_adim(r) { av_is_adim(d,p); }
     av_elf_imlec(e.imlec,e.gen);
     kg_yaz64(r+112,0);
@@ -6237,7 +6250,47 @@ işlev kv_abi_ag(b: &değişken KsvBaglam,num: tam64,a: tam64,c: tam64,d: tam64)
 işlev kv_abi_surec(b: &değişken KsvBaglam,num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     ver av_elf_hizmet(&değişken b.disk,b.r,num,a,c,d);
 }
+işlev kv_masa_aralik(p: tam64,n: tam64,yaz: mantıksal) -> mantıksal { ver afd_aralik(p,n,yaz); }
+işlev kv_masa_aski(b: &değişken KsvBaglam) -> tam64 { ver -95; }
+işlev kv_masa_metin(adres: tam64) -> metin { ver afd_metin(adres); }
+işlev kv_masa_klavye(b: &değişken KsvBaglam,us: mantıksal,f: mantıksal) {
+    güvensiz {
+        değişken e: *AvElfEkran=kg_oku64(b.r+112) olarak *AvElfEkran;
+        değişken ekran: AvElfEkran=*e;
+        klavye_duzen_ayarla(&değişken ekran.tus,us,f);
+        *e=ekran;
+    }
+}
+işlev kv_masa_esitle(b: &değişken KsvBaglam) -> tam64 {
+    eşleş kd_sync(&değişken b.disk) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{ver 0;} }
+}
+işlev kv_masa_sistem(b: &değişken KsvBaglam,tur: tam64,x: Dizi<dtam8>,n: tam64) -> tam64 {
+    eğer tur==5 { ver -95; }
+    eşleş ayar_coz(x) { hata(e)=>{ver -22;} tamam(a)=>{
+        eşleş kd_satir_baytlari(ayar_satirlar(a),1024,"ayar dosyasi boyut siniri") {
+            hata(e)=>{ver -22;}
+            tamam(veri)=>{
+                değişken y: KabukYol=KabukYol {indeks:b.disk.kok,yol:"/ayarlar/sistem.cfg"};
+                eşleş kd_kayit_yaz(&değişken b.disk,y,veri) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
+                değişken r: tam64=kv_masa_esitle(b);
+                eğer r==0 { kv_masa_klavye(b,a.us,a.f); }
+                ver r;
+            }
+        }
+    } }
+}
 işlev kv_abi_masa(b: &değişken KsvBaglam,num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
+    eğer num==KX_SIS_MASA_AYAR_YAZ veya num==KX_SIS_MASA_KILIT {
+        // Ön plan kaydı kapanışta temizlenir, çocuk sürece aktarılmaz.
+        eğer kg_oku64(b.r+112)==0 { ver -13; }
+        güvensiz { eğer arf_adres==0 { ver -19; } }
+        eğer num==KX_SIS_MASA_KILIT { ver kv_masa_kilit(b,kg_oku64(b.r+64),a,c); }
+        eğer a==6 veya a==7 { ver ksv_masa_kisisel(b,a,c,d); }
+        eğer b.disk.uid!=0 { ver -13; }
+        güvensiz { eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.kok+1 { ver -19; } }
+        eğer a>=8 ve a<=13 { ver -95; }
+        ver kv_masa_kaydet(b,b.disk.kok,a,c,d);
+    }
     ver av_elf_hizmet(&değişken b.disk,b.r,num,a,c,d);
 }
 işlev kv_ekran_isle(b: &değişken KsvBaglam,num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
