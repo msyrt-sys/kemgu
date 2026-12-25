@@ -20,14 +20,17 @@ import struct
 
 
 def kos(w, imaj, ad, gorsel=None):
-    uzun = b'yaz /ev/bas.txt evet\n'+b'echo satir\n'*1800+b'yaz /ev/son.txt hayir\n'
+    def is_yuku(no):
+        return f'yaz /ev/bas{no}.txt evet\n'.encode()+b'echo satir\n'*900+f'yaz /ev/son{no}.txt hayir\n'.encode()
+
+    betikler = {ad: is_yuku(i) for i, ad in enumerate(('bir.ks', 'yuk.ks', 'iki.ks'), 1)}
     tarih = b''.join(f'gecmis {i}\n'.encode() for i in range(1, 1003))
     veri = {'ayarlar': {'sistem.cfg': b'ekran=1024x768\nklavye=tr-q\n'}}
     if ad == 'dosya':
         veri['is'] = {'asli.bin': KAYNAK, 'dolu.bin': b'dokunma', 'not.txt': ('eski eski '+TR).encode()}
         veri['foto'] = {'a.png': PNG[1], 'b.jpeg': jpeg()[0], 'c.png': BOZUK[1]}
     if ad == 'terminal':
-        veri[''] = {'yuk.ks': uzun, 'tarih.txt': tarih}
+        veri['bin'] = {**betikler, 'tarih.txt': tarih}
     with kabuk_ac(w/'vm', imaj, True, dosyalar=veri, ek=(*EK, '-smp', '2', '-no-reboot')) as (c, q, _):
         assert len(q.call('query-cpus-fast')) == 2
         sim = semboller(imaj.with_suffix('.elf'))
@@ -44,8 +47,12 @@ def kos(w, imaj, ad, gorsel=None):
                 Image.frombytes('RGB', (g, y), b).save(gorsel/f'codex102_{isim}.png')
             print('RAMFB', isim, 'OK')
 
-        def gir(s):
-            yaz(bas, s)
+        def gir(s, x=200, y=172):
+            # Virtio girdi kuyruğu dolmadan konukta işlenen ön eki gözle.
+            def ilerle(onek):
+                if ad == 'terminal' and len(onek) % 8 == 0:
+                    hucre(x, y, onek)
+            yaz(bas, s, ilerle)
             bas('ret')
 
         def kapat(x=200, y=132, ad='Terminal'):
@@ -148,32 +155,42 @@ def kos(w, imaj, ad, gorsel=None):
             hucre(200, 172, 'echo '+TR)
             bas('ret')
             hucre(200, 188, TR)
-            gir('cat /ev/tarih.txt')
+            gir('cat /ev/bin/tarih.txt')
             hucre(200, 188, 'gecmis 1002')
             bas('pgup')
             hucre(200, 188, 'gecmis 994')
             kaydet('terminal')
             bas('pgdn')
             hucre(200, 188, 'gecmis 1002')
-            gir('calistir /ev/yuk.ks')
+            gir('calistir /ev/bin/bir.ks')
             hucre(200, 188, 'İş 1')
             bas('c', 'ctrl')
             hucre(200, 188, '^C')
-            gir('calistir /ev/yuk.ks')
+            gir('calistir /ev/bin/yuk.ks')
             hucre(200, 188, 'İş 2')
+            bas('tab', 'alt')
+            hucre(72, 68, 'Terminal', arka=ODAK)
+            gir('calistir /ev/bin/iki.ks', 72, 108)
+            hucre(72, 124, 'İş 3')
             bas('f4')
-            hucre(104, 140, 'İş 2 calistir /ev/yuk.ks', arka=SEC)
+            hucre(104, 140, 'İş 2 calistir /ev/bin/yuk.ks', arka=SEC)
             bas('down')
+            hucre(104, 156, 'İş 3 calistir /ev/bin/iki.ks', arka=SEC)
             bas('delete')
-            hucre(104, 140, 'Sonlandır? Enter/Esc', arka=SEC)
+            hucre(104, 156, 'Sonlandır? Enter/Esc', arka=SEC)
             bas('esc')
-            hucre(104, 140, 'İş 2 calistir', arka=SEC)
+            hucre(104, 156, 'İş 3 calistir', arka=SEC)
             kaydet('izleyici')
             bas('delete')
-            hucre(104, 140, 'Sonlandır? Enter/Esc', arka=SEC)
+            hucre(104, 156, 'Sonlandır? Enter/Esc', arka=SEC)
             bas('ret')
-            hucre(104, 140, '    ')
-            kapat()
+            hucre(104, 140, 'İş 2 calistir', arka=SEC)
+            hucre(104, 156, '    ')
+            kapat(72, 68)
+            hucre(72, 124, '^C')
+            bas('tab', 'alt')
+            hucre(200, 188, 'İş 2')
+            bas('c', 'ctrl')
             hucre(200, 188, '^C')
         elif ad == 'ayar':
             bas('f1')
@@ -221,8 +238,11 @@ def kos(w, imaj, ad, gorsel=None):
         dogrula(fat)
         assert fat.get('/FOTO/a.png') == PNG[1] and fat.get('/FOTO/b.jpeg') == jpeg()[0]
     elif ad == 'terminal':
-        assert fat.get('/tarih.txt') == tarih and fat.get('/yuk.ks') == uzun
-        assert fat.get('/bas.txt') == b'evet' and 'son.txt' not in fat.directory(fat.root)
+        assert fat.get('/BIN/tarih.txt') == tarih
+        for i, (dosya, betik) in enumerate(betikler.items(), 1):
+            assert fat.get('/BIN/'+dosya) == betik
+            assert fat.get(f'/bas{i}.txt') == b'evet'
+            assert f'son{i}.txt' not in fat.directory(fat.root)
     elif ad == 'ayar':
         assert fat.get('/AYARLAR/erisim') == b'20\n'
         with kabuk_ac(w/'iki', imaj, True, disk=disk, ek=EK) as (c, q, _):

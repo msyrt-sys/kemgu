@@ -2189,6 +2189,137 @@ işlev kb_alinti_son(s: metin,bas: tam32) -> tam32 {
     }
     ver -1;
 }
+// Kabukta görünen ad ve iş satırının biçimi iki mimaride ortaktır.
+işlev kb_dosya_adi(cmd: metin) -> metin {
+    eğer bm_esit(cmd,"kopyala") { ver "cp"; }
+    eğer bm_esit(cmd,"tasi") { ver "mv"; }
+    ver cmd;
+}
+işlev kb_is_satiri(no: tam64,program: metin,ad: metin,pid: tam64) {
+    değişken s: metin = metin_birlestir(metin_birlestir("[",tam_metin(no)),"] ");
+    s=metin_birlestir(metin_birlestir(s,program)," ");
+    s=metin_birlestir(metin_birlestir(s,ad)," pid=");
+    ekran_cift_yaz(metin_birlestir(s,tam_metin(pid)));
+}
+işlev kb_ortam_kopya(xs: Dizi<KbOrtamGirdisi>) -> Dizi<KbOrtamGirdisi> {
+    değişken k: Dizi<KbOrtamGirdisi> = dizi_olustur(dizi_boyut(xs));
+    için g: xs { dizi_ekle(k,g); }
+    ver k;
+}
+işlev kb_takma_ac(tanim: metin,arg: metin) -> sonuç<metin,metin> {
+    değişken n: tam32=metin_uzunluk(tanim); değişken i: tam32=0;
+    değişken bas: tam32=0; değişken sonuc: metin=""; değişken args: Dizi<metin> = [];
+    iken i+1<n {
+        değişken b: tam32=metin_bayt(tanim,i+1) olarak tam32;
+        eğer metin_bayt(tanim,i)==36 ve (b==35 veya (b>=49 ve b<=57)) {
+            eğer bas==0 {
+                eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(xs)=>{args=xs;} }
+            }
+            sonuc=metin_birlestir(sonuc,metin_kes(tanim,bas,i-bas));
+            eğer b==35 { sonuc=metin_birlestir(sonuc,tam_metin(dizi_boyut(args) olarak tam64)); }
+            değilse eğer b-49<dizi_boyut(args) { sonuc=metin_birlestir(sonuc,dizi_al(args,b-49)); }
+            i=i+2; bas=i;
+        } değilse { i=i+1; }
+    }
+    eğer bas==0 { ver tamam(metin_birlestir(tanim,arg)); }
+    ver tamam(metin_birlestir(sonuc,metin_kes(tanim,bas,n-bas)));
+}
+işlev kd_ozet_komut(d: &değişken KabukDisk,arg: metin,b64: mantıksal) -> sonuç<mantıksal,metin> {
+    değişken bos: tam32=kd_bosluk(arg);
+    değişken tur: metin=kd_bas(arg,bos);
+    değişken kalan: metin=kd_kalan(arg,bos);
+    değişken ad: metin=kalan; değişken hedef: metin="";
+    eğer b64 {
+        eğer değil bm_esit(tur,"kodla") ve değil bm_esit(tur,"coz") ve değil bm_esit(tur,"çöz") { ver hata("base64 kodla|coz <dosya> [hedef]"); }
+        değişken i: tam32=kd_bosluk(kalan);
+        ad=kd_bas(kalan,i); hedef=kd_kalan(kalan,i);
+    } değilse eğer değil bm_esit(tur,"sha256") ve değil bm_esit(tur,"md5") { ver hata("ozet sha256|md5 <dosya>"); }
+    eğer metin_uzunluk(ad)==0 { ver hata("girdi dosyasi gerekli"); }
+    eşleş kd_mutlak(d.cwd,ad) { hata(e)=>{ver hata(e);} tamam(m)=>{
+        eşleş kd_yol(d,m) { hata(e)=>{ver hata(e);} tamam(src)=>{
+            eşleş kd_icerik(d,src) { hata(e)=>{ver hata(e);} tamam(veri)=>{
+                eğer değil b64 {
+                    değişken h: metin="";
+                    eğer bm_esit(tur,"sha256") { h=ozet_sha256(veri); } değilse { h=ozet_md5(veri); }
+                    ekran_cift_yaz(metin_birlestir(metin_birlestir(h,"  "),ad)); ver tamam(doğru);
+                }
+                değişken cikti: Dizi<dtam8> = [];
+                eğer bm_esit(tur,"kodla") { cikti=ozet_b64_kodla(veri); }
+                değilse { eşleş ozet_b64_coz(veri) { hata(e)=>{ver hata(e);} tamam(v)=>{cikti=v;} } }
+                eğer metin_uzunluk(hedef)==0 {
+                    için c: cikti { ekran_cift_bayt(c olarak tam32); }
+                    ver tamam(doğru);
+                }
+                eğer dizi_boyut(cikti)>65536 { ver hata("base64 cikti dosya siniri"); }
+                eşleş kd_mutlak(d.cwd,hedef) { hata(e)=>{ver hata(e);} tamam(h)=>{
+                    eşleş kd_yol(d,h) { hata(e)=>{ver hata(e);} tamam(dst)=>{
+                        eğer src.indeks==dst.indeks ve yol_bilesen_esit(src.yol,dst.yol) { ver hata("kaynak ve hedef ayni"); }
+                        ver kd_kayit_yaz(d,dst,cikti);
+                    } }
+                } }
+            } }
+        } }
+    } }
+}
+işlev kd_sayi_arg(m: metin) -> tam64 {
+    değişken i: tam32 = 0;
+    değişken n: tam64 = 0;
+    iken i < metin_uzunluk(m) {
+        değişken b: tam64 = metin_bayt(m,i) olarak tam64;
+        eğer b < 48 veya b > 57 veya n > (9223372036854775807-(b-48))/10 { ver -1; }
+        n=n*10+b-48; i=i+1;
+    }
+    ver n;
+}
+işlev kd_takvim_komut(arg: metin) -> sonuç<mantıksal,metin> {
+    eşleş kd_yerel_rtc() { hata(e)=>{ver hata(e);} tamam(a)=>{
+        değişken ay: tam64=a.ay olarak tam64; değişken yil: tam64=a.yil olarak tam64;
+        eğer metin_uzunluk(arg)>0 {
+            değişken bos: tam32=kd_bosluk(arg);
+            ay=kd_sayi_arg(kd_bas(arg,bos)); yil=kd_sayi_arg(kd_kalan(arg,bos));
+        }
+        eğer ay<1 veya ay>12 veya yil<1 veya yil>9999 { ver hata("takvim ay/yil araligi"); }
+        eşleş takvim_ay(yil olarak tam32,ay olarak tam32,a) { hata(e)=>{ver hata(e);} tamam(xs)=>{
+            değişken satirlar: Dizi<metin> = xs;
+            için satir: satirlar { ekran_cift_yaz(satir); }
+            ver tamam(doğru);
+        } }
+    } }
+}
+işlev kd_tarih_komut(arg: metin) -> sonuç<mantıksal,metin> {
+    değişken f: metin="%Y-%m-%d %H:%M:%S";
+    eğer bm_esit(arg,"-I") { f="%Y-%m-%d"; }
+    değilse eğer metin_uzunluk(arg)>0 {
+        eğer metin_bayt(arg,0)!=43 { ver hata("tarih [-I|+bicim]"); }
+        f=metin_kes(arg,1,metin_uzunluk(arg)-1);
+    }
+    eşleş kd_yerel_rtc() { hata(e)=>{ver hata(e);} tamam(a)=>{
+        eşleş tarih_bicim(a,f) { hata(e)=>{ver hata(e);} tamam(v)=>{ekran_cift_yaz(v); ver tamam(doğru);} }
+    } }
+}
+işlev kb_takma(takmalar: Dizi<KbOrtamGirdisi>,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(arg)==0 {
+        için g: takmalar { ekran_cift_yaz(metin_birlestir(metin_birlestir(g.ad,"="),g.deger)); }
+        ver tamam(doğru);
+    }
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(arg) ve metin_bayt(arg,i)!=61 { i=i+1; }
+    eğer i+1>=metin_uzunluk(arg) veya bm_esit(kd_bas(arg,i),"takma") { ver hata("takma ad=komut"); }
+    eşleş kb_ortam_yaz(takmalar,arg) {
+        hata(e) => { ver hata("takma ad=komut"); }
+        tamam(v) => { ver tamam(v); }
+    }
+}
+işlev kb_is_sonucu(ad: metin,pid: tam64,kod: tam64,bitti: mantıksal,neden: metin) {
+    değişken m: metin = metin_birlestir(metin_birlestir("[",ad)," pid=");
+    m=metin_birlestir(m,tam_metin(pid));
+    eğer bitti {
+        ekran_cift_yaz(metin_birlestir(metin_birlestir(metin_birlestir(m," cikis="),tam_metin(kod)),"]"));
+    } değilse {
+        m=metin_birlestir(metin_birlestir(m," SONLANDIRILDI: "),neden);
+        ekran_cift_yaz(metin_birlestir(m," (kullanici)]"));
+    }
+}
 işlev kb_alinti_ac(s: metin) -> metin {
     değişken n: tam32=metin_uzunluk(s);
     eğer n>=2 ve kb_alinti_son(s,0)==n { ver metin_kes(s,1,n-2); }
