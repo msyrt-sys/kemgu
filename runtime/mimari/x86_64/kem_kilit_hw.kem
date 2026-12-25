@@ -90,27 +90,37 @@ movzbl %al, $0"# çıktı("=r",&oldu) girdi("r",k) bozulan("~{rax}") bozulan("~{
     // Sunulan sayacın tek yazarı mevcut sahiptir. x86-TSO yayım sırasını korur.
     güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"incl 4($0)"# girdi("r",k) bozulan("~{memory}") bozulan("~{cc}") } }
 }
-çıplak işlev kilit_al_kesmesiz(k: tam64) -> tam64 {
+çıplak işlev kilit_kesme_kapat() -> tam64 {
     değişken bayrak: tam64=0;
     güvensiz { satıriçi_asm { mimari:x86_64 şablon:r#"pushfq
 popq $0
 cli"# çıktı("=r",&bayrak) bozulan("~{memory}") } }
+    ver bayrak;
+}
+çıplak işlev kilit_kesme_geri(bayrak: tam64) {
+    eğer (bayrak&512) != 0 { kz_irq_ac(); } değilse { kg_irq_kapat(); }
+}
+çıplak işlev kilit_al_kesmesiz(k: tam64) -> tam64 {
+    değişken bayrak: tam64=kilit_kesme_kapat();
     smp_kilit_al(k);
     ver bayrak;
 }
 çıplak işlev kilit_birak_kesmesiz(k: tam64, bayrak: tam64) {
     smp_kilit_birak(k);
-    eğer (bayrak&512) != 0 { kz_irq_ac(); } değilse { kg_irq_kapat(); }
+    kilit_kesme_geri(bayrak);
 }
 
 // SMP açılışında önce kilitler kurulur, sonra AP'ler başlatılır. Tek CPU'da taban sıfırdır.
 küresel değişken smp_bellek_kilitleri:tam64=0;
+// [D-????] G110: tek CPU'da da dil görevleri zamanlayıcı kesmesiyle geçer → kilit yerine yalnız IF kapanır,
+// çağıranın RFLAGS.IF'i geri yüklenir. Bariyer gerekmez: kesme aynı CPU'nun yazımlarını sırayla görür.
 çıplak işlev smp_bellek_kilit_al(ofs:tam64) -> tam64 {
-    eğer smp_bellek_kilitleri==0 { ver -1; }
+    eğer smp_bellek_kilitleri==0 { ver kilit_kesme_kapat(); }
     ver kilit_al_kesmesiz(smp_bellek_kilitleri+ofs);
 }
 çıplak işlev smp_bellek_kilit_birak(ofs:tam64,f:tam64) {
-    eğer f>=0 { kilit_birak_kesmesiz(smp_bellek_kilitleri+ofs,f); }
+    eğer smp_bellek_kilitleri==0 { kilit_kesme_geri(f); }
+    değilse { kilit_birak_kesmesiz(smp_bellek_kilitleri+ofs,f); }
 }
 çıplak işlev smp_heap_ayir(n:tam64) -> *tam8 {
     değişken f:tam64=smp_bellek_kilit_al(64);

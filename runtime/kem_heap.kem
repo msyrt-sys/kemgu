@@ -21,6 +21,15 @@ küresel değişken kem_global_bolge: tam64 = 0;   // K4b: lazy tek global bölg
 // runtime'ını içermeyen çekirdekler de kem_dizi_buyut'u bağlayabilsin.
 küresel değişken kem_tahliye_etkin: tam64 = 0;
 
+// [D-????] G110: GÖREVE ÖZGÜ durum (konakta _Thread_local, D-1042). Koşan görevin değeri bu küresellerdedir;
+// kem_preempt (kem_gorev_cekirdek.kem) geçişte eskisini saklar, yenisini yükler → kdl_global_bolge_al ve
+// kdl_bolge_ayir'in hızlı yolu kilit ya da maske ÖDEMEZ. Görevsiz programlarda hep 0. Tahliye üçlüsü
+// kem_tahliye.kem'indir; tahliyesiz çekirdekler de kem_preempt'i bağlayabilsin diye burada durur.
+küresel değişken kem_gorev_no: tam64 = 0;            // koşan görev; bölge başlığındaki sahip (+12)
+küresel değişken kem_tah_aktif_R: tam64 = 0;         // etkin döngü bölgesi (dongu_gir)
+küresel değişken kem_tah_yigin_ust: tam64 = 0;       // döngü işlevinin çerçeve adresi
+küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yeni kopya mı
+
 // Boot-glue çağırır (main'in ilk malloc'undan ÖNCE): heap penceresini kur.
 çıplak işlev kem_heap_kur(taban: tam64, son: tam64) {
     kem_bump = ((taban + 15) / 16) * 16;   // 16-hizala
@@ -29,6 +38,8 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
 }
 
 // C-ABI malloc: void* malloc(size_t) → @malloc(i64)->ptr.
+// [D-????] Bu iki giriş KİLİTSİZDİR (kullanıcı programı da bu dosyayı bağlar, orada kesme maskelenemez).
+// Dil görevi ya da ikinci çekirdek koşturan çekirdek test/x86_heap_bagla.py ile smp_heap_ayir/iade'ye bağlanır.
 çıplak işlev malloc(n: tam64) -> *tam8 { ver kem_heap_ayir(n); }
 çıplak işlev kem_heap_ayir(n: tam64) -> *tam8 {
     değişken istek: tam64 = n;
@@ -118,7 +129,7 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
 // dosyada (yukarıda, çıplak) → çıplak→çıplak call resolve (islev_bul). Region
 // memcpy GEREKMEZ. Sızıntı-sayaçları YOK (kem_os leak-check etmez; C tarafı
 // tests için tutar). Struct düzenleri (C kdl_bolge.c ile birebir):
-//   KdlBolge     { bas@0(ptr), blok_sayisi@8(i32), devir@16, kabuk@24 }  malloc 32
+//   KdlBolge     { bas@0(ptr), blok_sayisi@8(i32), sahip görev@12(i32), devir@16, kabuk@24 }  malloc 32
 //   KdlBolgeBlok { sonraki@0, kapasite@8, kullanilan@16, veri@24 }  malloc 24+kap
 // Hizalama ÇALIŞMA-ZAMANI adresine göre (((x+15)/16)*16), bitwise gerekmez.
 
@@ -134,6 +145,17 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     değişken up: *tam64 = (ba + 16) olarak *tam64;
     *up = 0;                                       // kullanilan
     ver blk;
+}
+
+// [D-????] Bölgeden ayıran tek görev sahibidir: bump ilerletmesi kilitsizdir.
+çıplak işlev kem_bolge_sahiplen(b: tam64, gorev: tam64) {
+    değişken p: *tam32 = (b + 12) olarak *tam32;
+    *p = gorev olarak tam32;
+}
+çıplak işlev kem_bolge_benim(b: tam64) -> mantıksal {
+    değişken p: *tam32 = (b + 12) olarak *tam32;
+    değişken s: tam32 = *p;
+    ver (s olarak tam64) == kem_gorev_no;
 }
 
 // kdl_bolge_olustur() -> KdlBolge* : yeni bölge (KdlBolge + ilk 64KB blok).
@@ -152,6 +174,7 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     değişken kbp: *tam64 = (ba + 24) olarak *tam64;  *kbp = 0;
     değişken bsp: *tam32 = (ba + 8) olarak *tam32;
     *bsp = 1;                                      // blok_sayisi = 1
+    kem_bolge_sahiplen(ba, kem_gorev_no);
     ver b;
 }
 
@@ -199,7 +222,7 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     ver ahiz2 olarak *tam8;
 }
 
-// K4b (D-263): kdl_global_bolge_al() -> KdlBolge* : lazy tek global bölge (main +
+// K4b (D-263): kdl_global_bolge_al() -> KdlBolge* : lazy global bölge, görev başına bir tane (main +
 // ρ-seed her program çağırır). C kdl_bare_heap.c kopyasının .kem çıplak eşi;
 // kdl_bolge_olustur (.kem, aynı dosya) çağırır. küresel state (WALL-1).
 çıplak işlev kdl_global_bolge_al() -> *tam8 {
@@ -298,19 +321,29 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     ver d;
 }
 
-// İç: yeni_kap*eb kapasiteli tampon (bölgeden), canlı kopyala, d->veri/kapasite güncelle.
-çıplak işlev kem_dizi_buyut(bolge: *tam8, d: *tam8, yeni_kap: tam32, eb: tam64) {
-    değişken da: tam64 = d olarak tam64;
+// Büyüme tamponunun bölgesi (host kdl_dizi_buyume_bolgesi eşi).
+çıplak işlev kem_dizi_buyume_bolgesi(bolge: *tam8, da: tam64) -> *tam8 {
     // [D-770] dizinin kendi bölgesi (ofset 24); yoksa çağıranınki (geriye uyum).
     değişken gp: *tam64 = (da + 24) olarak *tam64;
-    değişken hb: *tam8 = bolge;
     değişken gv: tam64 = kem_bolge_asil(*gp);
-    eğer gv != 0 { hb = gv olarak *tam8; }
+    eğer gv != 0 {
+        // [D-????] Kanaldan gelen dizinin bölgesinden göndericisi hâlâ ayırıyor olabilir → çağıranınki.
+        eğer kem_bolge_benim(gv) { ver gv olarak *tam8; }
+        eğer (bolge olarak tam64) == 0 { ver kdl_global_bolge_al(); }
+        ver bolge;
+    }
     // [D-845] E4k-A4b (§10.2-6, host D-838 eşi): ELLE kurulmuş başlık (bolge = 0; ör. fiziksel sayfadaki ağ
     // tabloları) izlenmeyen bellekte durur. Tahliye etkinken çağıranın bölgesinden (= döngü bölgesi R) büyürse
     // başlık R'ye GİZLİ bir işaretçi tutar → tahliye R'yi bıraktıktan sonra serbest belleği gösterir. Etkinken
     // böyle başlık KÜRESEL bölgeden büyür (küresel taşınmaz → güvenli; sızar ama UAF yok).
-    değilse eğer kem_tahliye_etkin != 0 { hb = kdl_global_bolge_al(); }
+    eğer kem_tahliye_etkin != 0 { ver kdl_global_bolge_al(); }
+    ver bolge;
+}
+
+// İç: yeni_kap*eb kapasiteli tampon (bölgeden), canlı kopyala, d->veri/kapasite güncelle.
+çıplak işlev kem_dizi_buyut(bolge: *tam8, d: *tam8, yeni_kap: tam32, eb: tam64) {
+    değişken da: tam64 = d olarak tam64;
+    değişken hb: *tam8 = kem_dizi_buyume_bolgesi(bolge, da);
     // [D-777] D-579'un ÇEKİRDEK yarısı (host kdl_dizi_buyut ile birebir). Eskiden
     // tahsis başarısızsa `veri = 0` ve büyük `kapasite` yazılıyordu; çağıran HEMEN
     // ardından yazdığı için fiziksel 0 adresinin üstüne yazılırdı (heap tükenince =
@@ -447,10 +480,7 @@ küresel değişken kem_tahliye_etkin: tam64 = 0;
     // [D-777] Host kdl_dizi_kapasite_ayarla ile aynı: tahsis başarısızsa diziye
     // DOKUNMA (çağıran yazmaz → sessiz dönüş doğru). Büyütme yolunun paniği burada
     // istenmez: rezervasyon bir ipucudur, gerekirse ekleme yolu kendi büyür.
-    değişken gp2: *tam64 = (da + 24) olarak *tam64;
-    değişken hb2: *tam8 = bolge;
-    değişken gv2: tam64 = kem_bolge_asil(*gp2);
-    eğer gv2 != 0 { hb2 = gv2 olarak *tam8; }
+    değişken hb2: *tam8 = kem_dizi_buyume_bolgesi(bolge, da);
     değişken yeni: *tam8 = kdl_bolge_ayir(hb2, (yeni_kapasite olarak tam64) * (eb olarak tam64));
     eğer (yeni olarak tam64) == 0 { ver; }
     değişken vp: *tam64 = da olarak *tam64;

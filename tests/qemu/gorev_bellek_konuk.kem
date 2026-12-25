@@ -1,0 +1,291 @@
+// [D-????] G110: dil görevleri kesmeyle geçerken ayırıcı, genel bölge ve görev bölgesi sağlam mı.
+// tests/qemu/gorev_bellek_kahin.py bu dosyayı üretim çekirdeğinin (ARM64 ve x86_64) birleşik kaynağına ekler,
+// özgün main'i yeniden adlandırır, `gb_aralik` ile zamanlayıcıyı sıklaştırır. Her evre 3 görev + main koşar.
+//   HEAP   malloc/free: blok desenleri (çakışma), yığın döşemesi ve serbest liste (bozuk), canlı blok adedi (kayıp)
+//   METIN  genel bölgeden metin: her görevin son 8 metni kendi içeriğini korumalı
+//   KANAL  görevin ρ bölgesindeki dizi kanalla main'e geçer; main büyütürken görev aynı bölgeden ayırır
+//   DONGU  (yalnız --tahliye derlemesi) dört `iken doğru` döngüsü aynı anda tahliye eder
+
+çıplak işlev gb_bayt(b: tam32) { kem_uart_bayt(b); }
+işlev gb_yaz(s: metin) {
+    değişken i: tam32 = 0;
+    iken i < metin_uzunluk(s) { gb_bayt(metin_bayt(s, i) olarak tam32); i = i + 1; }
+}
+işlev gb_sayi(n: tam64) {
+    değişken v: tam64 = n;
+    eğer v < 0 { gb_bayt(45); v = 0 - v; }
+    eğer v >= 10 { gb_sayi(v / 10); }
+    gb_bayt(((v % 10) olarak tam32) + 48);
+}
+işlev gb_alan(ad: metin, n: tam64) { gb_yaz(ad); gb_sayi(n); }
+
+// --- HEAP ---
+sabit GB_YUVA: tam64 = 16;
+çıplak işlev gb_o(a: tam64) -> tam64 { değişken p: *tam64 = a olarak *tam64; ver *p; }
+çıplak işlev gb_y(a: tam64, v: tam64) { değişken p: *tam64 = a olarak *tam64; *p = v; }
+çıplak işlev gb_birak(yuva: tam64) -> tam64 {
+    değişken a: tam64 = gb_o(yuva);
+    eğer a == 0 { ver 0; }
+    değişken boy: tam64 = gb_o(yuva + 8);
+    değişken im: tam64 = gb_o(yuva + 16);
+    değişken kotu: tam64 = 0;
+    değişken j: tam64 = 0;
+    iken j < boy { eğer gb_o(a + j) != im + j { kotu = 1; } j = j + 8; }
+    free(a olarak *tam8);
+    gb_y(yuva, 0);
+    ver kotu;
+}
+çıplak işlev gb_heap_is(kim: tam64, n: tam64) -> tam64 {
+    değişken t: tam64 = malloc(GB_YUVA * 24) olarak tam64;
+    eğer t == 0 { ver 1000000; }
+    memset(t olarak *tam8, 0, GB_YUVA * 24);
+    değişken hata_say: tam64 = 0;
+    değişken i: tam64 = 0;
+    iken i < n {
+        değişken y: tam64 = t + (i % GB_YUVA) * 24;
+        hata_say = hata_say + gb_birak(y);
+        değişken boy: tam64 = 16 + ((i * 37 + kim * 11) % 12) * 16;
+        değişken a: tam64 = malloc(boy) olarak tam64;
+        eğer a == 0 { ver hata_say + 1000000; }
+        değişken im: tam64 = kim * 4294967296 + i * 4096;
+        değişken j: tam64 = 0;
+        iken j < boy { gb_y(a + j, im + j); j = j + 8; }
+        gb_y(y, a); gb_y(y + 8, boy); gb_y(y + 16, im);
+        i = i + 1;
+    }
+    i = 0;
+    iken i < GB_YUVA { hata_say = hata_say + gb_birak(t + i * 24); i = i + 1; }
+    free(t olarak *tam8);
+    ver hata_say;
+}
+// Ayırıcı kesmeyi körlemesine açmamalı: kapalı girilen çağrıdan kapalı, açık girilenden açık çıkılır.
+çıplak işlev gb_kesme_durumu() -> tam64 {
+    değişken h: tam64 = 0;
+    değişken ilk: tam64 = gb_kesme_kapat();
+    değişken p: *tam8 = malloc(40);
+    değişken f: tam64 = gb_kesme_kapat();
+    eğer gb_kesme_acik(f) != 0 { h = h + 1; }
+    free(p);
+    f = gb_kesme_kapat();
+    eğer gb_kesme_acik(f) != 0 { h = h + 1; }
+    gb_kesme_geri(ilk);
+    eğer gb_kesme_acik(ilk) == 0 { ver h + 1; }          // evre kesmeler açıkken ölçmeli
+    p = malloc(40);
+    f = gb_kesme_kapat(); gb_kesme_geri(f);
+    eğer gb_kesme_acik(f) == 0 { h = h + 1; }
+    free(p);
+    f = gb_kesme_kapat(); gb_kesme_geri(f);
+    eğer gb_kesme_acik(f) == 0 { h = h + 1; }
+    ver h;
+}
+çıplak işlev gb_liste_boyu() -> tam64 {
+    değişken h: tam64 = kem_bos; değişken n: tam64 = 0;
+    iken h != 0 ve n < 100000 { n = n + 1; h = gb_o(h + 8); }
+    ver n;
+}
+çıplak işlev gb_serbest_mi(blok: tam64) -> tam64 {
+    değişken h: tam64 = kem_bos;
+    iken h != 0 { eğer h == blok { ver 1; } h = gb_o(h + 8); }
+    ver 0;
+}
+// Yığın [taban, bump) başlıklarla uç uca döşelidir: canlı blok adedi = döşeme - serbest liste.
+// Döşeme kopuksa, liste döngülüyse ya da bir öğesi blok başı değilse -1.
+çıplak işlev gb_canli(taban: tam64) -> tam64 {
+    değişken liste: tam64 = gb_liste_boyu();
+    eğer liste == 100000 { ver 0 - 1; }
+    değişken h: tam64 = ((taban + 15) / 16) * 16;
+    değişken blok: tam64 = 0; değişken serbest: tam64 = 0;
+    iken h < kem_bump {
+        değişken boy: tam64 = gb_o(h);
+        eğer boy < 32 veya boy % 16 != 0 veya h + boy > kem_bump { ver 0 - 1; }
+        blok = blok + 1;
+        serbest = serbest + gb_serbest_mi(h);
+        h = h + boy;
+    }
+    eğer h != kem_bump veya serbest != liste { ver 0 - 1; }
+    ver blok - liste;
+}
+
+// --- METIN ---
+işlev gb_metin_dogru(m: metin, kim: tam64, i: tam64) -> mantıksal {
+    // "G<kim>:<kim*1000000+i>" beklenir
+    değişken v: tam64 = kim * 1000000 + i;
+    değişken k: tam32 = metin_uzunluk(m) - 1;
+    iken v > 0 {
+        eğer k < 0 { ver yanlış; }
+        eğer (metin_bayt(m, k) olarak tam32) != ((v % 10) olarak tam32) + 48 { ver yanlış; }
+        v = v / 10; k = k - 1;
+    }
+    ver k == 2 ve (metin_bayt(m, 2) olarak tam32) == 58 ve (metin_bayt(m, 0) olarak tam32) == 71
+        ve (metin_bayt(m, 1) olarak tam32) == (kim olarak tam32) + 48;
+}
+işlev gb_metin_is(kim: tam64, n: tam64) -> tam64 {
+    değişken son: Dizi<metin> = [];
+    değişken hata_say: tam64 = 0;
+    değişken on: metin = metin_birlestir("G", tam_metin(kim));
+    değişken i: tam64 = 0;
+    iken i < n {
+        değişken m: metin = metin_birlestir(metin_birlestir(on, ":"), tam_metin(kim * 1000000 + i));
+        değişken y: tam32 = (i % 8) olarak tam32;
+        eğer i < 8 { dizi_ekle(son, m); }
+        değilse {
+            eğer değil gb_metin_dogru(dizi_al(son, y), kim, i - 8) { hata_say = hata_say + 1; }
+            dizi_yaz(son, y, m);
+        }
+        i = i + 1;
+    }
+    ver hata_say;
+}
+
+// --- KANAL ---
+işlev gb_kanal_is(k: kanal<Dizi<tam64>>, n: tam64) -> tam64 {
+    değişken i: tam64 = 0;
+    iken i < n {
+        değişken d: Dizi<tam64> = [];
+        değişken j: tam64 = 0;
+        iken j < 3 { dizi_ekle(d, i * 1000 + j); j = j + 1; }
+        kanal_gönder(k, d);
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev gb_kanal_al(k: kanal<Dizi<tam64>>, i: tam64) -> tam64 {
+    değişken d: Dizi<tam64> = kanal_al(k);
+    değişken j: tam64 = 3;
+    iken j < 40 { dizi_ekle(d, i * 1000 + j); j = j + 1; }
+    değişken kotu: tam64 = 0;
+    eğer dizi_boyut(d) != 40 { ver 1; }
+    j = 0;
+    iken j < 40 { eğer dizi_al(d, j olarak tam32) != i * 1000 + j { kotu = 1; } j = j + 1; }
+    ver kotu;
+}
+
+// --- DONGU (--tahliye) --- her turda tahliye: `gecmis` taşınır, `*goz` ham yazımla küresel bölgeye yükseltilir.
+işlev gb_goz() -> tam64 { güvensiz { değişken a: tam64 = malloc(8) olarak tam64; gb_y(a, 0); ver a; } ver 0; }
+işlev gb_goz_ilk(goz: tam64) -> tam64 { güvensiz { değişken p: *Dizi<tam64> = goz olarak *Dizi<tam64>; değişken d: Dizi<tam64> = *p; ver dizi_al(d, 0); } ver 0; }
+işlev gb_dongu_is(kim: tam64, n: tam64) -> tam64 {
+    değişken gecmis: Dizi<Dizi<tam64>> = [];
+    değişken goz: tam64 = gb_goz();
+    değişken hata_say: tam64 = 0;
+    değişken i: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver hata_say; }
+        değişken yeni: Dizi<tam64> = [];
+        dizi_ekle(yeni, kim * 1000000 + i);
+        dizi_ekle(yeni, i);
+        eğer i > 0 ve gb_goz_ilk(goz) != kim * 1000000 + i - 1 { hata_say = hata_say + 1; }
+        güvensiz { değişken p: *Dizi<tam64> = goz olarak *Dizi<tam64>; *p = yeni; }
+        eğer i < 12 { dizi_ekle(gecmis, yeni); }
+        değişken k: tam32 = (i % 12) olarak tam32;
+        eğer k < dizi_boyut(gecmis) {
+            değişken e: Dizi<tam64> = dizi_al(gecmis, k);
+            eğer dizi_boyut(e) != 2 { hata_say = hata_say + 1; }
+            değilse eğer dizi_al(e, 0) != kim * 1000000 + (k olarak tam64) { hata_say = hata_say + 1; }
+        }
+        i = i + 1;
+    }
+    ver hata_say;
+}
+
+işlev gb_uclu(evre: tam32, n: tam64) -> tam64 {
+    eşleş görev_başlat(|| gb_is(evre, 1, n)) {
+        tamam(g1) => {
+            eşleş görev_başlat(|| gb_is(evre, 2, n)) {
+                tamam(g2) => {
+                    eşleş görev_başlat(|| gb_is(evre, 3, n)) {
+                        tamam(g3) => {
+                            değişken h: tam64 = gb_is(evre, 4, n);
+                            h = h + görev_birleştir(g1);
+                            h = h + görev_birleştir(g2);
+                            h = h + görev_birleştir(g3);
+                            ver h;
+                        }
+                        hata(m) => { ver görev_birleştir(g1) + görev_birleştir(g2) + 2000000; }
+                    }
+                }
+                hata(m) => { ver görev_birleştir(g1) + 2000000; }
+            }
+        }
+        hata(m) => { ver 2000000; }
+    }
+    ver 2000000;
+}
+// Ayrı: gövdesi yalnız çıplak kod; ayırıcıya bölge üzerinden değil doğrudan gider.
+işlev gb_heap_uclu(n: tam64) -> tam64 {
+    eşleş görev_başlat(|| gb_heap_evre(1, n)) {
+        tamam(g1) => {
+            eşleş görev_başlat(|| gb_heap_evre(2, n)) {
+                tamam(g2) => {
+                    eşleş görev_başlat(|| gb_heap_evre(3, n)) {
+                        tamam(g3) => {
+                            değişken h: tam64 = gb_heap_evre(4, n);
+                            h = h + görev_birleştir(g1);
+                            h = h + görev_birleştir(g2);
+                            h = h + görev_birleştir(g3);
+                            ver h;
+                        }
+                        hata(m) => { ver görev_birleştir(g1) + görev_birleştir(g2) + 2000000; }
+                    }
+                }
+                hata(m) => { ver görev_birleştir(g1) + 2000000; }
+            }
+        }
+        hata(m) => { ver 2000000; }
+    }
+    ver 2000000;
+}
+işlev gb_heap_evre(kim: tam64, n: tam64) -> tam64 { güvensiz { ver gb_heap_is(kim, n); } ver 0; }
+işlev gb_is(evre: tam32, kim: tam64, n: tam64) -> tam64 {
+    eğer evre == 1 { ver gb_metin_is(kim, n); }
+    ver gb_dongu_is(kim, n);
+}
+işlev gb_tik() -> tam64 { güvensiz { ver kem_tik_oku(); } ver 0; }
+işlev gb_kanal_evre(n: tam64) -> tam64 {
+    değişken k: kanal<Dizi<tam64>> = kanal_oluştur(64);
+    değişken h: tam64 = 0;
+    eşleş görev_başlat(|| gb_kanal_is(k, n)) {
+        tamam(g) => {
+            değişken i: tam64 = 0;
+            iken i < n { h = h + gb_kanal_al(k, i); i = i + 1; }
+            h = h + görev_birleştir(g);
+        }
+        hata(m) => { h = 2000000; }
+    }
+    ver h;
+}
+
+işlev main() -> tam32 {
+    güvensiz { kdl_kesme_kur(); kdl_timer_baslat(); gb_aralik(); }
+    gb_yaz("GB BASLA"); gb_bayt(10);
+    değişken taban: tam64 = 0; değişken c0: tam64 = 0; değişken c1: tam64 = 0; değişken c2: tam64 = 0;
+    değişken h: tam64 = 0; değişken t: tam64 = 0; değişken uzun: tam64 = 0;
+    değişken tur: tam64 = 0;
+    // Boş üçlü, görev kaydının kendisinin canlı bıraktığı blokları (ρ, kapanış ortamı) ölçer.
+    güvensiz { taban = gb_heap_taban(); c0 = gb_canli(taban); }
+    h = gb_heap_uclu(0);
+    güvensiz { c1 = gb_canli(taban); }
+    t = gb_tik();
+    iken tur < GB_HEAP_TUR { h = h + gb_heap_uclu(GB_HEAP_N); tur = tur + 1; }
+    t = gb_tik() - t;
+    güvensiz { c2 = gb_canli(taban); uzun = gb_liste_boyu(); h = h + gb_kesme_durumu(); }
+    değişken saglam: mantıksal = c0 >= 0 ve c1 >= 0 ve c2 >= 0;
+    gb_alan("GB HEAP hata=", h);
+    eğer saglam { gb_alan(" bozuk=0 kayip=", (c2 - c1) - (c1 - c0) * GB_HEAP_TUR); } değilse { gb_yaz(" bozuk=1 kayip=0"); }
+    gb_alan(" tik=", t); gb_alan(" liste=", uzun); gb_alan(" canli=", c2); gb_bayt(10);
+    eğer saglam {
+        t = gb_tik();
+        h = gb_uclu(1, GB_METIN_N);
+        gb_alan("GB METIN hata=", h); gb_alan(" tik=", gb_tik() - t); gb_bayt(10);
+        t = gb_tik();
+        h = gb_kanal_evre(GB_KANAL_N);
+        gb_alan("GB KANAL hata=", h); gb_alan(" tik=", gb_tik() - t); gb_bayt(10);
+        eğer GB_DONGU_N > 0 {
+            t = gb_tik();
+            güvensiz { gb_esik(); }   // her turda tahliye
+            h = gb_uclu(2, GB_DONGU_N);
+            gb_alan("GB DONGU hata=", h); gb_alan(" tik=", gb_tik() - t); gb_bayt(10);
+        }
+    }
+    gb_yaz("GB SON"); gb_bayt(10);
+    ver 0;
+}

@@ -5874,6 +5874,7 @@ include tests/drivers/mk/84-birim.mk
 include tests/drivers/mk/84-takim.mk
 include tests/drivers/mk/86-dalga86.mk
 include tests/drivers/mk/96-birim.mk
+include tests/drivers/mk/97-gorev-bellek.mk
 
 # Yalnız bu iki bağımsız çağrının kendi zaman dosyaları var. Hata halinde de
 # tabloyu yayımla. Alt make aynı iş havuzunu kullanır, takım kilidi almaz.
