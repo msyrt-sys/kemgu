@@ -1,0 +1,56 @@
+"""Kısa kapı. Açık kusur yalnız ölçülen belirti birebir aynıysa tanınır."""
+from pathlib import Path
+
+from ortak import KORPUS, denetle
+
+
+def esit(ad, gelen, beklenen):
+    if gelen != beklenen:
+        raise ValueError(f"{ad} beklenen {beklenen!r}, gelen {gelen!r}")
+
+
+class Kayit:
+    def __init__(self):
+        self.acik = {}
+        for satir in Path(__file__).with_name("acik.tsv").read_text(encoding="utf-8").splitlines():
+            no, ad, deger = satir.split("\t")
+            if ad in self.acik:
+                raise ValueError(ad)
+            self.acik[ad] = (no, deger)
+        self.say = 0
+
+    def dene(self, ad, belirti):
+        self.say += 1
+        kayit = self.acik.pop(ad, None)
+        if kayit and belirti is None:
+            raise ValueError(f"{kayit[0]} {ad} düzeldi, listeden çıkar")
+        esit(ad, belirti, kayit[1] if kayit else None)
+
+    def bitir(self):
+        esit("ölçülmeyen kayıt", self.acik, {})
+        print(f"GİRDİ98 OK · {self.say} kusur denetimi")
+
+
+def yarim(k):
+    satirlar = (KORPUS / "yarim.tsv").read_text(encoding="utf-8").splitlines()
+    esit("A kapsam", len(satirlar), 7)
+    for satir in satirlar:
+        ad, kod, veri = satir.split("\t")
+        rc, t = denetle(veri.replace("\\n", "\n").encode())
+        esit(ad, (rc, t[0][0] if t else "OK"), (int(kod != "OK"), kod))
+    rc, t = denetle("işlev f()->tam32{\n0;}".encode())
+    esit("ver", (rc, t[0][0]), (1, "T047"))
+    k.dene("ver-satiri", f"T047@{t[0][1]}" if t[0][1] < 2 else None)
+    rc, t = denetle("işlev f(a:Dizi<>){ }".encode())
+    esit("tip", (rc, t[0][0]), (1, "P318"))
+    k.dene("bos-tip", "P318/" + t[0][3] if " " not in t[0][3] else None)
+    rc, t = denetle("işlev f(){\nişlev g(){}".encode())
+    esit("süslü", rc, 1)
+    k.dene("suslu", ",".join(x[0] for x in t) if len(t) > 1 else None)
+    print("A · 7 düzenleme ve 3 küçük örnek")
+
+
+if __name__ == "__main__":
+    k = Kayit()
+    yarim(k)
+    k.bitir()

@@ -1,0 +1,14 @@
+# Dalga 98 · H1, H2 ve H8
+
+25 Aralık 2026, ARM64 Linux. Başlangıç 08.35, taban `origin/main` (5638dc5e), görev 41577baf. Paralel koşum eki gereği tam, geniş sürücü ve dayanıklılık takımları entegrasyona bırakıldı. Bölüm seçimleri `make test_secili TABAN=origin/main` ile yapıldı. Yerel make sarmalayıcısı seçicinin sabit 10 işini iki işe indiriyor ve üç takım adını reddediyor. Hiçbir uzak test makinesi kullanılmadı.
+
+## Ön inceleme
+
+- CLI kâhini tek kipleri, hedefleri, hatalı dosyayı, BOM, CRLF ve yolları donduruyor. Burada kiplerin **sıralı** etkileşimi ve yazma hataları ölçülüyor.
+- LSP korpusu kısa ileti dizileri, 200 değişim, 5 bin satır ve tek UTF-16 örneği içeriyor. Dalga 72 editör paketini ve anlam belirteçlerini, 95 kopya derleyicide tekil kuralları ve tanı kaymalarını sınamış. Burada çalışan derleyiciye aynı metni iki kanaldan veriyoruz.
+- Ölçüm kontrolü sırasında Python çocuğunda doğrudan wait4 ile 11.024 KiB, GNU time ile 2.972 KiB görüldü. İlkinde ebeveynin belleği de tepeye giriyor. GNU time ve her çağrı için yeni ölçüm kullanıldı. P318b gibi son ekli kodların da sayıldığı stderr başlık sayısıyla sınanıyor.
+
+## A · Yazarken düzenleme
+
+- 08.39 · `python3 -B tests/girdi98/yarim.py` ile 300 farklı geçerli kaynak, 2.100 değişiklik, 2.084 tanılı ret, 16 kabul. Kısa kapı 7 satır ve 3 küçük örnek. Sabotajda kesme beklentisi P071 yerine P070 olunca make 2, geri alınınca 0.
+- Seçim 6 hedef. Kayıt 838 kapı ile geçti. Yeni kapının yüzey haritası henüz yenilenmediği için üretilenler kırmızı. Takım kuralı gereği yenileme son commit'te.
