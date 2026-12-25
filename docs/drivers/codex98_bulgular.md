@@ -153,3 +153,9 @@ Aşağıdaki metinler kaynak ve düzenleme karşılaştırılarak yazıldı. Num
 | 596 | `test/cg_korpus/cg_sabitsure_kaydirma_dtam8.kem` | 20:9 | T020 | Dönüş ifadesi boş. Hesaplanan değeri döndürmek için ver sonuc; yazın. |
 | 1332 | `belgeler/kitap/cozumler.md#31` | 3:17 | P122 | yazdir_tam çağrısında iç işlevden önce iki ( var. yazdir_tam(ilk(4, 9)); yazın. |
 | 1472 | `stdlib/obek.kem` | 71:26 | P121 | Dizin ifadesinde ikinci [ gereksiz. Öğeyi o[i] ile okuyun. |
+
+## C98-020 · Orta · Ayrı modüllerde tekrarlanan yol taraması
+
+En küçük yapısal örnek `kullan sol; kullan sag;` ve iki farklı modül. Yeni yolu yüklerken önceki yolların tamamını her seferinde yeniden taramadan yakın doğrusal toplam süre bekleniyor. `modul_yukle` içindeki `kullan_gorulen` taraması yeni ve ayrı n yol için n(n−1)/2 karşılaştırma yapıyor. Bu sayı 10.000 yol için 49.995.000.
+
+İlk seride duvar süresi üssü 1,167, ikinci seride 1,271. Aynı altı boyutta beşer tekrarlı çocuk CPU süresi medyanları 11,75, 23,23, 70,81, 106,80, 510,64 ve 1.684,59 ms verdi. Üs 1,42. `perf` örneklerinde `modul_yukle` altında süre payı %75,54, bunun içinde bölgeye ekleme de önemli. Artışın tamamını yol karşılaştırmasına yüklemek mümkün değil. Dağılım eşik çevresinde değiştiği için kısa kapı iki gerçek ithali ve tarama döngüsünün kaynak biçimini denetliyor. Bu yapısal denetim, işlev yeniden adlandırıldığında da inceleme gerektirir.

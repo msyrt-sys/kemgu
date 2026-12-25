@@ -39,3 +39,12 @@
 
 - 08.54 · Tohum 98 ile 200 tek belirteç hatası. İlk tanıda doğru konum 146, neden 88, her ikisi 64. Her iki ölçütte de yetersiz 30 örneğe kaynak bağlamında ayrı metin yazıldı. `--check` ve `--llvm` arasında 2.100 kararda sıfır fark. Ek ölçümler geniş hedefte A'nın sonuna bağlı, tek başına `python3 -B tests/girdi98/ek.py build/girdi98-a-…` ile yinelenebilir.
 - Geniş hedefte A yinelendi. Yine 2.084 ret ve 16 kabul. İlk süre aşımı 34, eşli tekrar sonrası kalıcı aşım 0. Kararlar, ilk tanı sınıfları ve en ağır örnekler değişmedi.
+
+## Kapanış
+
+- 08.54 · `git fetch origin` ve `git merge origin/main` güncel çıktı. Görevde başka birleşim dalı yok. Yüzey haritası yalnız tek satırda değişti. Tam takımın kayıt sayısı 287 → 288.
+- 08.57 · `make test_secili TABAN=origin/main` 196,89 s, altı hedef, sıfır atlama ve sıfır hata. Belge 9/9, x86_64 QEMU belge15 8 kaynak ve 178 komut, FTDI seri iki yön, köprü kart ve 321 test, kapı kayıt ve seçici geçti. 65 üretilen dosya güncel. Süre seçimin tamamına ait.
+- 08.58 · `girdi98_genis` 333,43 s ve rc 0. A'nın iki koşumundaki bütün tanı kodları ve ilk tanılar eşit. B 90 kabul, ayrıca 10.000 modülün tamamı doğrulandı. C 2.000 + 2.000 + 14.400 adımda p95 sırasıyla 337, 368 ve 361 µs, RSS açıklığı 1.264 KiB. Geniş hedefin süresi kısa kapı bütçesine dahil değil.
+- Modül süresinin ikinci serisinde 1,271 üssü görüldü. Beş tekrarlı CPU ölçümü 1,42 verdi. C98-020 için iki dosyalı işlevsel örnek ve kaynak taraması eklendi. Ek denemelerde tarama beklentisi değişince değer hatası, ilk örneğin beklenen ret kararı ters çevrilince “Ret farkı” alındı. Böylece yedi olumsuz denetim de beklenen nedenle kırmızıya döndü.
+- 08.59 · Son ekten sonra `make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_kapi_kayit calistir_uretilenler lint calistir_girdi98` 9,32 s, rc 0. 838 kapı, 104 gerekçeli istisna, 65 güncel dosya. Kısa kapı 20 numarada 23 belirti denetledi. Lint uyarısız. Son fetch ve merge güncel. `git diff --check origin/main` temiz, kapsam 17 yol, ilk görev dosyası değişmedi.
+- Toplam yaklaşık 24 dakika. Paralel koşum kuralı nedeniyle teslim takımları koşulmadı. Derleyiciye müdahale edilmedi. Bulguların bir kısmı belgede karara bağlanmamış davranışlar veya ölçüm eşikleri. Ayrıntılar [bulgu notunda](codex98_bulgular.md).

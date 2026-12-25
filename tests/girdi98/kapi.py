@@ -1,8 +1,10 @@
 """Kısa kapı. Açık kusur yalnız ölçülen belirti birebir aynıysa tanınır."""
 import re
+import subprocess
+import tempfile
 from pathlib import Path
 
-from ortak import KORPUS, denetle
+from ortak import KEM, KORPUS, denetle
 
 
 def esit(ad, gelen, beklenen):
@@ -51,6 +53,27 @@ def yarim(k):
     print("A · 7 düzenleme ve 3 küçük örnek")
 
 
+def modul_taramasi(k):
+    # C98-020: süre üssü yükle değişiyor. Kısa kapıda iki farklı ithali
+    # çalıştır, geniş seride gözlenen önceki yolları tarama döngüsünü izle.
+    with tempfile.TemporaryDirectory(dir="build") as tmp:
+        d = Path(tmp)
+        for ad in ("sol", "sag"):
+            (d / (ad + ".kem")).write_text(f"genel işlev {ad}98() {{}}", encoding="utf-8")
+        yol = d / "ana.kem"
+        yol.write_text("kullan sol; kullan sag; işlev f() { sol::sol98(); sag::sag98(); }",
+                       encoding="utf-8")
+        subprocess.run([KEM, "--check", yol], stdout=subprocess.DEVNULL, check=True, timeout=10)
+        liste = subprocess.check_output([KEM, "--bagimliliklar", yol], timeout=10)
+        esit("iki ithal", sorted(x.split(b"\t")[0] for x in liste.splitlines()), [b"sag", b"sol"])
+    kod = Path("selfhost/codegen.kem").read_text(encoding="utf-8")
+    govde = kod.partition("işlev modul_yukle(")[2].partition("\nişlev ")[0]
+    govde = re.sub(r"//[^\n]*|\s+", "", govde)
+    tara = ("gn:tam32=dizi_boyut(p.kullan_gorulen)" in govde and
+            "ikengi<gn{eğermetin_esit(dizi_al(p.kullan_gorulen,gi),modul_yol)" in govde)
+    k.dene("modul-tarama", "önceki-yollar" if tara else None)
+
+
 def boyut(k):
     import bayt
     import boyut
@@ -73,6 +96,7 @@ def boyut(k):
             esit("CRLF", t[0][1], 2)
     for ad, uret in boyut.DERIN.items():
         esit(ad, denetle(uret(16).encode()), (0, []))
+    modul_taramasi(k)
     boyut.kisa(k)
 
 
