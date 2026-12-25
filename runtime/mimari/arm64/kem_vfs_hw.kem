@@ -1,9 +1,10 @@
-kullan drivers::uygulama::ozet::{ ozet_sha256 };
+kullan drivers::uygulama::durum::{ durum_sec };
+kullan drivers::uygulama::ozet::{ ozet_sha256, ozet_md5, ozet_b64_kodla, ozet_b64_coz };
 kullan drivers::acilis::acilis_gunluk::{ acilis_gunluk_ekle };
 kullan drivers::acilis::cekirdek_yuvasi::{ cekirdek_yuvasi_oku, cekirdek_yuvasi_yaz };
 kullan drivers::ekran::gif::{ gif_imza, gif_coz };
 kullan drivers::ekran::jpeg::{ jpeg_imza, jpeg_coz };
-kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_piksel, tarama_yaz };
+kullan drivers::ekran::tarama::{ Tarama, tarama_bos, tarama_piksel, tarama_yaz, tarama_gorunum, tarama_yakinlik };
 kullan drivers::disk::crc32::{ crc32 };
 kullan drivers::uygulama::ayarlar::{ SistemAyarlari, ayar_varsayilan, ayar_coz, ayar_degistir, ayar_satirlar, ayar_klavye_sonraki, ayar_ag_profili, ayar_ag_metin };
 kullan drivers::uygulama::ilk_acilis::{ IlkAcilisPalet, ilk_acilis_adlar, ilk_acilis_aciklama, ilk_acilis_varsayilan,
@@ -11,7 +12,8 @@ kullan drivers::uygulama::ilk_acilis::{ IlkAcilisPalet, ilk_acilis_adlar, ilk_ac
 kullan drivers::ekran::izleme::{ IzlemeSayac, IzlemePencere, izleme_ornekle, izleme_pencere, izleme_ciz };
 kullan drivers::uygulama::kullanici::{ Kullanici, KULLANICI_SINIR, kullanici_ad_gecerli, kullanici_kimlik, kullanici_ev_gecerli, kullanici_parola_ozet, kullanici_parola_dogrula, kullanici_ara, kullanici_ekle, kullanici_coz, kullanici_kodla, kullanici_acik };
 kullan drivers::zaman::rtc::{ RtcAn } olarak bul_rtc;
-kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat } olarak damga;
+kullan drivers::zaman::takvim::{ takvim_unix, takvim_fat, takvim_ay, tarih_bicim } olarak damga;
+kullan drivers::ag::ntp::{ ntp_takvim };
 kullan drivers::fs::gzip::{ deflate_coz } olarak deflate;
 kullan drivers::disk::crc32::{ crc32 } olarak arsiv_saglama;
 kullan drivers::fs::ustar::{ TarGirdisi, TarYazGirdisi, tar_listele, tar_verisi, tar_yol, tar_yaz };
@@ -46,15 +48,16 @@ kullan drivers::fs::bagla::{ BagKaydi, BagBolum, bag_bolum, bag_ad, yazma_izni }
 kullan drivers::ortak::bayt::{ oku_u8, oku_le16, oku_le32, bayt_sifir, yaz_u8, imza_esit } olarak av_bayt;
 kullan drivers::ortak::utf8::{ utf8_bayt_coz, utf8_coz, utf8_kodla };
 kullan drivers::ps2::klavye_tr::{ KlavyeDurumu, TusHamOlay, TusOlayi, klavye_yeni, klavye_duzen_ayarla, klavye_ham_bayt, OZEL_ENTER, OZEL_GERI };
-kullan drivers::uygulama::bul::{ satirda_bul };
-kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay };
+kullan drivers::uygulama::bul::{ satirda_bul, bul_harf, BulAkis, bul_katli_kodlar, bul_kod_on_ek, bul_akis_adimi };
+kullan test::ornekler::kem_os_kilavuz_indeks::{ KILAVUZ_KONU_ADEDI, KILAVUZ_EK_OFSET, KILAVUZ_EK_ADEDI };
+kullan drivers::girdi::satir::{ SatirDuzenleyici, satir_yeni, satir_olay, satir_iptal, satir_yapistir };
 kullan drivers::ekran::psf::{ PsfFont, psf_coz, glif_indeksi };
 kullan drivers::ekran::font_tr16::{ font_tr16 };
 kullan drivers::ekran::yazi_gri::{ yazi_gri_kapsam, yazi_gri_renk };
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit };
 kullan drivers::uygulama::metin_arac::{ MetinAracCiktisi, ma_wc, ma_uc, ma_liste, ma_grep, ma_diff };
 kullan drivers::duzenle::tampon::{ DuTampon, du_ekle, du_sil, du_bos, du_bayt, du_geri, du_ileri, du_bas, du_son, du_satir };
-kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_belge_bul, du_belge_sec, du_belge_ekle,
+kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, DuOturum, DuBelge, du_oturum, du_belge_bul, du_belge_sec, du_belge_ekle,
     du_etkin_yaz, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_pano_boyu, du_yapistir, du_duzelt, du_bul, du_degistir_sinir, du_goto, du_geri_al };
 kullan drivers::ag::dhcp_sunucu::{ DHCP_HAVUZ };
 kullan drivers::ag::dns_sunucu::{ DNS_S_KAPASITE, dns_s_yukle };
@@ -589,26 +592,30 @@ işlev av_yol_yaz(d: &değişken KabukDisk,ad: metin,b: Dizi<dtam8>,ekle: mantı
     } }
 }
 yapı AvBetik {
+    islevler: Dizi<KbIslev>;
     plan: Dizi<KbBetikAdimi>; args: Dizi<metin>;
     konum: tam32; adim: tam32; ilk_hata: mantıksal; donguler: KbDonguler;
 }
 yapı AvIs {
-    no: tam32; komut: metin; yol: metin; ortam: Dizi<KbOrtamGirdisi>;
+    pencere: tam32; disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>;
+    no: tam32; program: metin; sonraki: tam64; komut: metin; yol: metin; ortam: Dizi<KbOrtamGirdisi>;
     durum: tam32; kod: tam64; cevrim: tam64; cikti: Dizi<dtam8>;
     betik: AvBetik; satirli: mantıksal; uid: tam32; gid: tam32;
 }
-yapı AvKonsol { cwd: metin; ortam: Dizi<KbOrtamGirdisi>; kod: tam64; son_is: tam32; kare: tam64; x: tam64; y: tam64; olcek: tam64; }
+yapı AvKonsol { islevler: Dizi<KbIslev>; disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>; cwd: metin; ortam: Dizi<KbOrtamGirdisi>; kod: tam64; son_is: tam32; kare: tam64; x: tam64; y: tam64; olcek: tam64; }
 yapı AvKabuk {
+    duzen: metin; islevler: Dizi<KbIslev>; islev_derinligi: tam32; donuyor: mantıksal;
+    disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>;
     ortam: Dizi<KbOrtamGirdisi>; son_kod: tam64; derinlik: tam32;
     betik_args: Dizi<metin>; isler: Dizi<AvIs>; son_is: tam32; is_sira: tam32; arka: mantıksal; ag: seçimlik<ArmAg>; lo: seçimlik<ArmAg>;
     konsollar: Dizi<AvKonsol>; etkin_konsol: tam32; cr: mantıksal;
 }
 işlev av_kabuk_yeni(arka: mantıksal) -> AvKabuk {
-    ver AvKabuk {ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,is_sira:0,arka:arka,
+    ver AvKabuk {duzen:"",islevler:[],islev_derinligi:0,donuyor:yanlış,disari:[],takmalar:[],ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,is_sira:0,arka:arka,
         ag:hiç,lo:hiç,konsollar:[],etkin_konsol:0,cr:yanlış};
 }
 işlev av_konsol_bos(cwd: metin) -> AvKonsol {
-    ver AvKonsol {cwd:cwd,ortam:[],kod:0,son_is:0,kare:0,x:0,y:0,olcek:1};
+    ver AvKonsol {islevler:[],disari:[],takmalar:[],cwd:cwd,ortam:[],kod:0,son_is:0,kare:0,x:0,y:0,olcek:1};
 }
 işlev av_konsol_temizle(p: &değişken AvKabuk) {
     için k: p.konsollar {
@@ -636,9 +643,9 @@ işlev av_konsol(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> 
         değişken eski: AvKonsol=dizi_al(p.konsollar,p.etkin_konsol);
         değişken yeni: AvKonsol=dizi_al(p.konsollar,hedef);
         eğer değil arf_konsol_gec(&değişken eski,yeni) { ver hata("konsol ekran bellegi"); }
-        eski.cwd=d.cwd; eski.ortam=p.ortam; eski.kod=p.son_kod; eski.son_is=p.son_is;
+        eski.islevler=p.islevler; eski.disari=p.disari; eski.takmalar=p.takmalar; eski.cwd=d.cwd; eski.ortam=p.ortam; eski.kod=p.son_kod; eski.son_is=p.son_is;
         dizi_yaz(p.konsollar,p.etkin_konsol,eski);
-        d.cwd=yeni.cwd; p.ortam=yeni.ortam; p.son_kod=yeni.kod; p.son_is=yeni.son_is;
+        p.islevler=yeni.islevler; p.disari=yeni.disari; p.takmalar=yeni.takmalar; d.cwd=yeni.cwd; p.ortam=yeni.ortam; p.son_kod=yeni.kod; p.son_is=yeni.son_is;
         p.etkin_konsol=hedef;
     }
     ekran_cift_yaz(kd_tamsayi("KONSOL etkin",no olarak tam64));
@@ -661,9 +668,11 @@ işlev av_betik_cagri(arg: metin) -> sonuç<AvBetikCagri,metin> {
         ver tamam(AvBetikCagri {yol:yol,args:args,dur:dur});
     } }
 }
-işlev av_betik_hazirla(b: Dizi<dtam8>,c: AvBetikCagri) -> sonuç<AvBetik,metin> {
-    eşleş kb_betik_plan(b,yanlış) { hata(e)=>{ver hata(e);} tamam(plan)=>{
-        ver tamam(AvBetik {plan:plan,args:c.args,konum:0,adim:0,ilk_hata:c.dur,donguler:kb_donguler_yeni()});
+işlev av_betik_hazirla(b: Dizi<dtam8>,c: AvBetikCagri,eski: Dizi<KbIslev>,kaynak: mantıksal) -> sonuç<AvBetik,metin> {
+    eşleş kb_betik_plan(b,doğru) { hata(e)=>{ver hata(e);} tamam(plan)=>{
+        değişken fs: Dizi<KbIslev> = [];
+        eşleş kb_islev_kur(fs,plan,c.dur,eski,kaynak) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+        ver tamam(AvBetik {islevler:fs,plan:plan,args:c.args,konum:0,adim:0,ilk_hata:c.dur,donguler:kb_donguler_yeni()});
     } }
 }
 // PL011 arka plan işi her adımın ardından seri döngüye dönebilir.
@@ -671,6 +680,9 @@ işlev av_betik_adim(d: &değişken KabukDisk,p: &değişken AvKabuk,b: &değiş
     eğer b.adim==KB_BETIK_ADIM_SINIRI { ver hata("betik adim siniri"); }
     değişken a: KbBetikAdimi=dizi_al(b.plan,b.konum);
     b.konum=b.konum+1; b.adim=b.adim+1;
+    eğer bm_esit(a.komut,"hata_durdur") {
+        b.ilk_hata=doğru; p.son_kod=0; ver tamam(doğru);
+    }
     eğer a.tur==KB_BETIK_EGER veya a.tur==KB_BETIK_IKEN {
         eşleş av_komut(d,p,a.komut) { hata(e)=>{} tamam(v)=>{} }
         eğer p.son_kod!=0 { b.konum=a.hedef; }
@@ -678,7 +690,7 @@ işlev av_betik_adim(d: &değişken KabukDisk,p: &değişken AvKabuk,b: &değiş
         eşleş kb_dongu_adim(&değişken b.donguler,a,b.konum-1,p.ortam,p.son_kod,p.betik_args) {
             hata(e) => { ver hata(e); } tamam(sonraki) => { b.konum=sonraki; }
         }
-    } değilse eğer a.tur==KB_BETIK_DEGILSE veya a.tur==KB_BETIK_SON veya a.tur==KB_BETIK_ISLEV_SON {
+    } değilse eğer a.tur==KB_BETIK_DEGILSE veya a.tur==KB_BETIK_SON veya a.tur==KB_BETIK_ISLEV veya a.tur==KB_BETIK_ISLEV_SON {
         eğer a.hedef>=0 { b.konum=a.hedef; }
     } değilse {
         eşleş av_komut(d,p,a.komut) {
@@ -688,11 +700,28 @@ işlev av_betik_adim(d: &değişken KabukDisk,p: &değişken AvKabuk,b: &değiş
     }
     ver tamam(doğru);
 }
-işlev av_betik_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,b: &değişken AvBetik) -> sonuç<mantıksal,metin> {
-    iken b.konum<dizi_boyut(b.plan) {
+işlev av_betik_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,b: &değişken AvBetik,son: tam32) -> sonuç<mantıksal,metin> {
+    iken b.konum<son ve değil p.donuyor {
         eşleş av_betik_adim(d,p,b) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
     }
     ver tamam(doğru);
+}
+işlev av_islev_cagir(d: &değişken KabukDisk,p: &değişken AvKabuk,f: KbIslev,arg: metin) -> sonuç<mantıksal,metin> {
+    eğer p.islev_derinligi>=8 { ver hata("islev derinlik siniri"); }
+    eşleş kb_betik_sozcukler(arg) { hata(e)=>{ver hata(e);} tamam(args)=>{
+        değişken eski: Dizi<metin> = p.betik_args;
+        değişken ortam: Dizi<KbOrtamGirdisi> = p.ortam;
+        değişken disari: Dizi<metin> = p.disari;
+        değişken b: AvBetik=AvBetik {islevler:p.islevler,plan:f.plan,args:args,konum:f.bas,
+            adim:0,ilk_hata:f.dur,donguler:kb_donguler_yeni()};
+        p.ortam=kb_ortam_kopya(ortam); p.disari=[];
+        için ad: disari { dizi_ekle(p.disari,ad); }
+        p.betik_args=args; p.islev_derinligi=p.islev_derinligi+1;
+        değişken r: sonuç<mantıksal,metin> = av_betik_kos(d,p,&değişken b,f.son);
+        p.islev_derinligi=p.islev_derinligi-1; p.donuyor=yanlış;
+        p.betik_args=eski; p.ortam=ortam; p.disari=disari;
+        ver r;
+    } }
 }
 işlev av_betik_oku(d: &değişken KabukDisk,yol: metin,acilis: mantıksal) -> sonuç<Dizi<dtam8>,metin> {
     eğer acilis { ver av_yol_oku(d,yol); }
@@ -702,18 +731,20 @@ işlev av_betik_oku(d: &değişken KabukDisk,yol: metin,acilis: mantıksal) -> s
         } }
     } }
 }
-işlev av_betik(d: &değişken KabukDisk,p: &değişken AvKabuk,c: AvBetikCagri,acilis: mantıksal) -> sonuç<mantıksal,metin> {
+işlev av_betik(d: &değişken KabukDisk,p: &değişken AvKabuk,c: AvBetikCagri,acilis: mantıksal,kaynak: mantıksal) -> sonuç<mantıksal,metin> {
     eğer p.derinlik==8 { ver hata("betik derinlik siniri"); }
     eşleş av_betik_oku(d,c.yol,acilis) { hata(e) => {
         eğer acilis ve bm_esit(e,"bulunamadi") { ver tamam(yanlış); }
         ver hata(e);
     } tamam(ham) => {
-        eşleş av_betik_hazirla(ham,c) { hata(e)=>{ver hata(e);} tamam(v)=>{
+        eşleş av_betik_hazirla(ham,c,p.islevler,kaynak) { hata(e)=>{ver hata(e);} tamam(v)=>{
             değişken b: AvBetik=v;
             değişken eski: Dizi<metin> = p.betik_args;
             p.betik_args=b.args; p.derinlik=p.derinlik+1;
-            değişken r: sonuç<mantıksal,metin> = av_betik_kos(d,p,&değişken b);
+            değişken fs: Dizi<KbIslev> = p.islevler; p.islevler=b.islevler;
+            değişken r: sonuç<mantıksal,metin> = av_betik_kos(d,p,&değişken b,dizi_boyut(b.plan));
             p.derinlik=p.derinlik-1; p.betik_args=eski;
+            eşleş r { hata(e)=>{p.islevler=fs;} tamam(ok)=>{eğer değil kaynak { p.islevler=fs; }} }
             ver r;
         } }
     } }
@@ -798,7 +829,7 @@ işlev av_giris(d: &değişken KabukDisk,p: &değişken AvKabuk,ad: metin) -> so
 }
 işlev av_oturum_temizle(p: &değişken AvKabuk) {
     av_konsol_temizle(p); arf_oturum_temizle();
-    p.ortam=[]; p.isler=[]; p.betik_args=[]; p.son_kod=0; p.son_is=0; p.is_sira=0;
+    p.duzen=""; p.islevler=[]; p.takmalar=[]; p.disari=[]; p.ortam=[]; p.isler=[]; p.betik_args=[]; p.son_kod=0; p.son_is=0; p.is_sira=0;
 }
 işlev av_yonetici(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> sonuç<mantıksal,metin> {
     eğer p.arka veya p.derinlik>0 veya değil kd_yonetici_mi(d) { ver hata("EACCES"); }
@@ -1845,6 +1876,68 @@ işlev ap9_komut(d: &değişken KabukDisk,cmd: metin,yol: metin,son: metin) -> s
     }
 }
 
+çıplak işlev kd_yardim_taban() -> tam64 {
+    değişken adres: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari:arm64 şablon:r#"
+.pushsection .rodata
+.ifndef .Lkd_yardim_veri
+.Lkd_yardim_veri:
+.incbin "boot/kabuk_yardim.dat"
+.endif
+.popsection
+adrp $0, .Lkd_yardim_veri
+add $0, $0, :lo12:.Lkd_yardim_veri"# çıktı("=r",&adres) }
+    }
+    ver adres;
+}
+çıplak işlev kd_kilavuz_taban() -> tam64 {
+    değişken adres: tam64=0;
+    güvensiz {
+        satıriçi_asm { mimari:arm64 şablon:r#"
+.pushsection .rodata
+.ifndef .Lkd_kilavuz_veri
+.Lkd_kilavuz_veri:
+.incbin "boot/kilavuz.dat"
+.endif
+.popsection
+adrp $0, .Lkd_kilavuz_veri
+add $0, $0, :lo12:.Lkd_kilavuz_veri"# çıktı("=r",&adres) }
+    }
+    ver adres;
+}
+// Kılavuzun tamamı okunabilir. Yardımda yalnız ARM kabuğunun çalıştırdığı konular yer alır.
+işlev kd_programlar(d: &değişken KabukDisk) -> Dizi<metin> {
+    ver ["ag","arka","arsiv","ayarla","ayir","bag","bagla","base64","baslat","bekle","bul","cal","calistir",
+        "cat","cd","cikis","cozumle","cp","df","diff","disa","dokun","don","durum","du","duzen","duzenle",
+        "echo","ekran","find","giris","gizli","goster","grep","gzip","gzip_ac","hata_durdur","head","indir","isler",
+        "kapat","kaynak","kedi","kilavuz","kimlik","kip","klavye","konsol","kopyala","kosul","kullanici","ls",
+        "mavlink","mkdir","mv","oku","okubag","oldur","on","onplan","ortam","ozet","parola",
+        "ping","ping6","profil","ps","pwd","rm","rmdir","saat","sahiplik","sil","sonlandir","sonuc","sort",
+        "stat","sunucu","sync","tail","takma","takvim","tarih","tasi","temizle","ton","top","uniq","unzip","wc",
+        "yardim","yaz","yerel","yilan","yonetici","zip"];
+}
+işlev kd_konu_var(d: &değişken KabukDisk,programlar: Dizi<metin>,ad: metin) -> mantıksal {
+    için konu: programlar { eğer bm_esit(konu,ad) { ver doğru; } }
+    ver yanlış;
+}
+işlev av_yardim(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> {
+    eğer metin_uzunluk(ad)==0 {
+        için s: kd_komut_satirlari(d) { ekran_cift_yaz(s); }
+        ver tamam(doğru);
+    }
+    için k: kb_yardim_tablosu() {
+        eğer bm_esit(k.ad,ad) {
+            eğer değil kd_konu_var(d,kd_programlar(d),ad) { ver hata("bu imajda yok"); }
+            ekran_cift_yaz(k.aciklama); ver tamam(doğru);
+        }
+    }
+    ver hata("yardim konusu bulunamadi");
+}
+// PL031 saniyelerini takvim biçimine çevir. Burada ağ isteği yapılmaz.
+işlev kd_yerel_rtc() -> sonuç<RtcAn,metin> {
+    ver ntp_takvim((vblk_o32(arm_rtc_pl031) olarak tam64)&0xffffffff);
+}
 işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> sonuç<mantıksal,metin> {
     değişken ayir: tam32=kd_bosluk(s);
     değişken cmd: metin=kd_bas(s,ayir);
@@ -1852,7 +1945,7 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer bm_esit(cmd,"") { ver tamam(doğru); }
     eğer bm_esit(cmd,"giris") veya bm_esit(cmd,"cikis") { ver hata("etkilesimli oturum komutu"); }
     eğer bm_esit(cmd,"kimlik") {
-        eğer metin_uzunluk(arg)>0 { ver hata("kimlik arguman almaz"); }
+        eğer metin_uzunluk(arg)>0 { ver hata("kimlik ek değer almaz. Yalnız kimlik yazın."); }
         ekran_cift_yaz(kd_tamsayi(kd_tamsayi(d.hesap,d.uid olarak tam64),d.gid olarak tam64)); ver tamam(doğru);
     }
     eğer bm_esit(cmd,"kullanici") { ver av_kullanici(d,p,arg); }
@@ -1990,7 +2083,50 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     eğer (bm_esit(cmd,"echo") veya bm_esit(cmd,"cat") veya bm_esit(cmd,"kedi")) ve kb_yildiz_var(arg) {
         ver kb_joker_dogrudan(d,cmd,arg);
     }
-    eğer bm_esit(cmd,"echo") { ekran_cift_yaz(arg); ver tamam(doğru); }
+    eğer bm_esit(cmd,"yardim") { ver av_yardim(d,arg); }
+    eğer bm_esit(cmd,"kilavuz") { ver kd_kilavuz(arg); }
+    eğer bm_esit(cmd,"temizle") {
+        eğer değil p.arka { güvensiz { eğer arf_adres!=0 { arf_grafik_temizle(); } } }
+        ver tamam(doğru);
+    }
+    eğer bm_esit(cmd,"duzen") veya bm_esit(cmd,"klavye") {
+        eğer değil bm_esit(arg,"us") ve değil bm_esit(arg,"tr") ve değil bm_esit(arg,"tr-q") ve değil bm_esit(arg,"tr-f") {
+            ver hata(metin_birlestir(cmd," tr-q|tr-f|us"));
+        }
+        p.duzen=arg; ver tamam(doğru);
+    }
+    eğer bm_esit(cmd,"don") veya bm_esit(cmd,"dön") {
+        eğer p.islev_derinligi==0 { ver hata("don yalniz islev icinde"); }
+        değişken kod: tam64=kd_sayi_arg(arg);
+        eğer metin_uzunluk(arg)==0 veya kod<0 veya kod>255 { ver hata("don 0-255"); }
+        p.donuyor=doğru; p.son_kod=kod; ver tamam(doğru);
+    }
+    eğer bm_esit(cmd,"yerel") {
+        eğer p.islev_derinligi==0 { ver hata("yerel yalniz islev icinde"); }
+        ver kb_ortam_yaz(p.ortam,arg);
+    }
+    eşleş kb_islev_bul(p.islevler,cmd) {
+        hiç=>{} değer(f)=>{ver av_islev_cagir(d,p,f,arg);}
+    }
+    eğer bm_esit(cmd,"disa") veya bm_esit(cmd,"dışa") { ver kb_disa_yaz(p.ortam,p.disari,arg); }
+    eğer bm_esit(cmd,"ozet") { ver kd_ozet_komut(d,arg,yanlış); }
+    eğer bm_esit(cmd,"base64") { ver kd_ozet_komut(d,arg,doğru); }
+    eğer bm_esit(cmd,"tarih") { ver kd_tarih_komut(arg); }
+    eğer bm_esit(cmd,"takvim") { ver kd_takvim_komut(arg); }
+    eğer bm_esit(cmd,"saat") {
+        eğer metin_uzunluk(arg)!=0 { ver hata("saat arguman almaz"); }
+        ver kd_tarih_komut("");
+    }
+    eğer bm_esit(cmd,"kaynak") {
+        eğer metin_uzunluk(arg)==0 { ver hata("kaynak <betik> [arguman...]"); }
+        eşleş av_betik_cagri(arg) { hata(e)=>{ver hata(e);} tamam(c)=>{
+            değişken b: AvBetikCagri=c;
+            eğer dizi_boyut(b.args)==0 { b.args=p.betik_args; }
+            ver av_betik(d,p,b,yanlış,doğru);
+        } }
+    }
+    eğer bm_esit(cmd,"hata_durdur") { ver hata("hata_durdur betik icinde argumansiz"); }
+    eğer bm_esit(cmd,"echo") { ekran_cift_yaz(kb_alinti_ac(arg)); ver tamam(doğru); }
     eğer bm_esit(cmd,"koşul") veya bm_esit(cmd,"kosul") {
         eşleş kb_kosul(d,arg) { hata(e) => { ver hata(e); } tamam(uydu) => {
             p.son_kod=1;
@@ -2000,12 +2136,21 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
     }
     eğer bm_esit(cmd,"ayarla") { ver kb_ortam_yaz(p.ortam,arg); }
     eğer bm_esit(cmd,"ortam") {
-        eğer metin_uzunluk(arg)>0 { ver hata("ortam arguman almaz"); }
+        eğer metin_uzunluk(arg)>0 { ver hata("ortam ek değer almaz. Yalnız ortam yazın."); }
         için g: p.ortam { ekran_cift_yaz(metin_birlestir(metin_birlestir(g.ad,"="),g.deger)); }
         ver tamam(doğru);
     }
+    eğer bm_esit(cmd,"baslat") {
+        eşleş av_program(arg) { hata(e)=>{ver hata(e);} tamam(c)=>{
+            değişken alt: AvKabuk=av_kabuk_yeni(doğru);
+            alt.ortam=av_dis_ortam(p); alt.derinlik=p.derinlik;
+            değişken yol: metin=d.cwd;
+            değişken r: sonuç<mantıksal,metin> = av_betik(d,&değişken alt,c,yanlış,yanlış);
+            p.son_kod=alt.son_kod; d.cwd=yol; ver r;
+        } }
+    }
     eğer bm_esit(cmd,"calistir") {
-        eşleş av_betik_cagri(arg) { hata(e)=>{ver hata(e);} tamam(c)=>{ver av_betik(d,p,c,yanlış);} }
+        eşleş av_betik_cagri(arg) { hata(e)=>{ver hata(e);} tamam(c)=>{ver av_betik(d,p,c,yanlış,yanlış);} }
     }
     eğer bm_esit(cmd,"find") veya (bm_esit(cmd,"bul") ve kd_bul_dosya_mi(arg)) { ver kd_find(d,arg); }
     eğer bm_esit(cmd,"df") { ver kd_df(d,arg); }
@@ -2018,10 +2163,12 @@ işlev av_tek_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) ->
         eğer p.arka { ver hata("duzenle on plan gerektirir"); }
         ver av_du_ac(d,arg);
     }
-    eğer bm_esit(cmd,"isler") veya bm_esit(cmd,"sonlandir") veya bm_esit(cmd,"onplan") veya bm_esit(cmd,"bekle") {
+    eğer bm_esit(cmd,"isler") veya bm_esit(cmd,"sonlandir") veya bm_esit(cmd,"onplan") veya bm_esit(cmd,"bekle") veya
+        bm_esit(cmd,"on") veya bm_esit(cmd,"arka") veya bm_esit(cmd,"oldur") veya bm_esit(cmd,"ps") {
         eğer p.arka { ver hata("is denetimi on plan gerektirir"); }
         ver av_is_komut(d,p,cmd,arg);
     }
+    cmd=kb_dosya_adi(cmd);
     eğer bm_esit(cmd,"rm") { ver kd_rm_r(d,arg,d.kok); }
     eğer bm_esit(cmd,"cp") {
         değişken bos: tam32=kd_bosluk(arg);
@@ -2108,7 +2255,18 @@ işlev av_yon_hat(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,oncek
         değişken akis: Dizi<dtam8> = [];
         değişken i: tam32=0;
         için a: adimlar {
-            eğer a.hata_dup veya metin_uzunluk(a.hata_yolu)>0 { ver hata("ARM stderr yonlendirmesi desteklenmiyor"); }
+            eğer bm_esit(dizi_al(a.argv,0),"oku") {
+                eğer dizi_boyut(adimlar)!=1 veya dizi_boyut(a.argv)!=2 veya metin_uzunluk(a.cik)>0 veya
+                    a.hata_dup veya metin_uzunluk(a.hata_yolu)>0 { ver hata("oku <degisken> [< dosya]"); }
+                değişken ad: metin=kb_genislet_arg(dizi_al(a.argv,1),p.ortam,onceki,p.betik_args);
+                eğer değil kb_oku_ad(ad) { ver hata("oku degisken adi"); }
+                eşleş kb_oku_dosya(d,kb_genislet_arg(a.gir,p.ortam,onceki,p.betik_args)) {
+                    hata(e)=>{ver hata(e);}
+                    tamam(b)=>{ver kb_oku_kaydet(p.ortam,ad,kb_oku_satir(b));}
+                }
+            }
+            değişken hata_yolu: metin=kb_genislet_arg(a.hata_yolu,p.ortam,onceki,p.betik_args);
+            değişken tani: Dizi<dtam8> = [];
             eğer metin_uzunluk(a.gir)>0 {
                 eşleş av_yol_oku(d,kb_genislet_arg(a.gir,p.ortam,onceki,p.betik_args)) { hata(e) => { ver hata(e); } tamam(b) => { akis=b; } }
             }
@@ -2116,9 +2274,26 @@ işlev av_yon_hat(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,oncek
             için sozcuk: a.argv { dizi_ekle(args,kb_genislet_arg(sozcuk,p.ortam,onceki,p.betik_args)); }
             eşleş kb_joker_args(d,args,1) { hata(e)=>{ver hata(e);} tamam(genis)=>{
                 eşleş av_yon_asama(d,p,genis,akis,i>0 veya metin_uzunluk(a.gir)>0) {
-                    hata(e) => { ver hata(e); } tamam(b) => { akis=b; }
+                    hata(e) => {
+                        eğer değil a.hata_dup ve metin_uzunluk(hata_yolu)==0 { ver hata(e); }
+                        değişken mesaj: metin=e;
+                        eğer bm_esit(dizi_al(genis,0),"wc") {
+                            mesaj="wc dosya";
+                            eğer bm_esit(e,"metin araci argumanlari") { mesaj="wc [-l|-w|-c] [dosya]"; }
+                        }
+                        p.son_kod=2; akis=[];
+                        tani=arf_masa_baytlar(metin_birlestir("HATA ",mesaj)); dizi_ekle(tani,10 olarak dtam8);
+                        eğer a.hata_dup {
+                            eğer a.hata_sonra veya i+1<dizi_boyut(adimlar) { akis=tani; }
+                            değilse { için b: tani { ekran_cift_bayt(b olarak tam32); } }
+                        }
+                    }
+                    tamam(b) => { akis=b; }
                 }
             } }
+            eğer metin_uzunluk(hata_yolu)>0 {
+                eşleş av_yol_yaz(d,hata_yolu,tani,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
+            }
             eğer metin_uzunluk(a.cik)>0 { ver av_yol_yaz(d,kb_genislet_arg(a.cik,p.ortam,onceki,p.betik_args),akis,a.ekle); }
             i=i+1;
         }
@@ -2156,7 +2331,25 @@ işlev av_yon_asama(d: &değişken KabukDisk,p: &değişken AvKabuk,args: Dizi<m
     eğer cikti.tasma { ver hata("boru 64 KiB siniri"); }
     ver tamam(cikti.baytlar);
 }
-işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki: tam64) -> sonuç<mantıksal,metin> {
+// Adlı program yalnız dışa aktarılan değişkenleri devralır.
+işlev av_dis_ortam(p: &AvKabuk) -> Dizi<KbOrtamGirdisi> {
+    değişken xs: Dizi<KbOrtamGirdisi> = [];
+    için ad: p.disari {
+        dizi_ekle(xs,KbOrtamGirdisi {ad:ad,deger:kb_ortam_oku(p.ortam,ad),ogeler:[]});
+    }
+    ver xs;
+}
+// ARM kabuğunda baslat, bin dizinindeki yürütülebilir KEMGU betiğini
+// seçer. Yol verilen calistir komutunun eski iş bildirimleri korunur.
+işlev av_program(arg: metin) -> sonuç<AvBetikCagri,metin> {
+    eşleş av_betik_cagri(arg) { hata(e)=>{ver hata(e);} tamam(c)=>{
+        eğer değil kd_agac_ad_gecerli(c.yol) { ver hata("gecersiz program adi"); }
+        değişken b: AvBetikCagri=c;
+        b.yol=metin_birlestir("/ev/bin/",metin_birlestir(c.yol,".ks"));
+        ver tamam(b);
+    } }
+}
+işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki: tam64,pencere: tam32) -> sonuç<mantıksal,metin> {
     eğer p.arka { ver hata("ic ice arka plan isi"); }
     eğer metin_uzunluk(s)==0 { ver hata("arka plan komutu eksik"); }
     değişken i: tam32=0;
@@ -2168,17 +2361,26 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
     }
     eğer yuva<0 { yuva=dizi_boyut(p.isler); }
     eğer yuva==8 { ver hata("arka plan is siniri"); }
-    değişken ortam: Dizi<KbOrtamGirdisi> = [];
-    için g: p.ortam { dizi_ekle(ortam,g); }
-    değişken y: AvIs=AvIs {no:p.is_sira+1,komut:s,yol:d.cwd,ortam:ortam,durum:1,kod:onceki,cevrim:0,cikti:[],
-        betik:AvBetik {plan:[],args:p.betik_args,konum:0,adim:0,ilk_hata:yanlış,donguler:kb_donguler_yeni()},satirli:yanlış,uid:d.uid,gid:d.gid};
+    değişken ortam: Dizi<KbOrtamGirdisi> = kb_ortam_kopya(p.ortam);
+    değişken disari: Dizi<metin> = [];
+    için ad: p.disari { dizi_ekle(disari,ad); }
+    değişken y: AvIs=AvIs {pencere:pencere,disari:disari,takmalar:kb_ortam_kopya(p.takmalar),no:p.is_sira+1,program:"",sonraki:0,komut:s,yol:d.cwd,ortam:ortam,durum:1,kod:onceki,cevrim:0,cikti:[],
+        betik:AvBetik {islevler:[],plan:[],args:p.betik_args,konum:0,adim:0,ilk_hata:yanlış,donguler:kb_donguler_yeni()},satirli:yanlış,uid:d.uid,gid:d.gid};
     eğer değil kb_hat_mi(s) {
         değişken acik: metin=kb_genislet_arg(s,ortam,onceki,p.betik_args);
         değişken ayir: tam32=kd_bosluk(acik);
-        eğer bm_esit(kd_bas(acik,ayir),"calistir") {
-            eşleş av_betik_cagri(kd_kalan(acik,ayir)) { hata(e)=>{ver hata(e);} tamam(c)=>{
+        değişken ara: mantıksal=bm_esit(kd_bas(acik,ayir),"baslat");
+        eğer ara veya bm_esit(kd_bas(acik,ayir),"calistir") {
+            değişken arg: metin=kd_kalan(acik,ayir);
+            değişken cagri: sonuç<AvBetikCagri,metin> = av_betik_cagri(arg);
+            eğer ara { cagri=av_program(arg); }
+            eşleş cagri { hata(e)=>{ver hata(e);} tamam(c)=>{
+                eğer ara {
+                    y.ortam=av_dis_ortam(p); y.takmalar=[];
+                    y.program=metin_kes(c.yol,8,metin_uzunluk(c.yol)-8);
+                }
                 eşleş av_betik_oku(d,c.yol,yanlış) { hata(e)=>{ver hata(e);} tamam(ham)=>{
-                    eşleş av_betik_hazirla(ham,c) { hata(e)=>{ver hata(e);} tamam(b)=>{
+                    eşleş av_betik_hazirla(ham,c,p.islevler,yanlış) { hata(e)=>{ver hata(e);} tamam(b)=>{
                         y.betik=b; y.satirli=doğru;
                     } }
                 } }
@@ -2187,7 +2389,10 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
     }
     eğer yuva==dizi_boyut(p.isler) { dizi_ekle(p.isler,y); } değilse { dizi_yaz(p.isler,yuva,y); }
     p.is_sira=y.no; p.son_is=y.no;
-    ekran_cift_yaz(metin_birlestir("IS %",tam_metin(y.no olarak tam64)));
+    eğer pencere==0 {
+        değişken onek: metin="IS %"; eğer metin_uzunluk(y.program)>0 { onek="pid="; }
+        ekran_cift_yaz(metin_birlestir(onek,tam_metin(y.no olarak tam64)));
+    }
     ver tamam(doğru);
 }
 // PL011 tek tüketicidir. Betik her satırdan sonra UART'a tekrar sıra verir.
@@ -2195,8 +2400,13 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
     değişken y: AvIs=dizi_al(p.isler,i);
     eğer y.durum!=1 { ver; }
     değişken bas: tam64=kgic_sayac();
+    // Adlı arka plan betikleri komut satırını aç bırakmadan adım atar.
+    eğer değil bitir ve metin_uzunluk(y.program)>0 {
+        eğer bas<y.sonraki { ver; }
+        y.sonraki=bas+kz_cntfrq()/100;
+    }
     değişken alt: AvKabuk=av_kabuk_yeni(doğru);
-    alt.ortam=y.ortam; alt.son_kod=y.kod; alt.betik_args=y.betik.args;
+    alt.islevler=y.betik.islevler; alt.disari=y.disari; alt.takmalar=y.takmalar; alt.ortam=y.ortam; alt.son_kod=y.kod; alt.betik_args=y.betik.args;
     değişken eski_yol: metin=d.cwd; d.cwd=y.yol;
     değişken uid: tam32=d.uid; değişken gid: tam32=d.gid;
     d.uid=y.uid; d.gid=y.gid;
@@ -2226,7 +2436,7 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
     }
     güvensiz { av_cikti_adres=0; }
     d.uid=uid; d.gid=gid;
-    y.yol=d.cwd; y.ortam=alt.ortam;
+    y.takmalar=alt.takmalar; y.yol=d.cwd; y.ortam=alt.ortam;
     d.cwd=eski_yol;
     y.kod=alt.son_kod; y.cikti=cikti.baytlar;
     y.cevrim=y.cevrim+kgic_sayac()-bas;
@@ -2237,7 +2447,7 @@ işlev av_is_adim(d: &değişken KabukDisk,p: &değişken AvKabuk) -> mantıksal
     değişken i: tam32=0;
     iken i<dizi_boyut(p.isler) {
         değişken y: AvIs=dizi_al(p.isler,i);
-        eğer y.durum==1 { av_is_kos(d,p,i,yanlış); ver doğru; }
+        eğer y.durum==1 ve kgic_sayac()>=y.sonraki { av_is_kos(d,p,i,yanlış); ver doğru; }
         i=i+1;
     }
     ver yanlış;
@@ -2264,6 +2474,7 @@ işlev av_top(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> son
             değişken durum: metin=" hazir ";
             eğer y.durum==2 { durum=" bitti "; }
             eğer y.durum==3 { durum=" sonlandirildi "; }
+            eğer y.durum==4 { durum=" durdu "; }
             değişken yuzde: tam64=(y.cevrim-dizi_al(once,i))*100/pencere;
             değişken satir: metin=kd_tamsayi(kd_tamsayi("TOP",y.no olarak tam64),yuzde);
             satir=kd_tamsayi(satir,dizi_boyut(y.cikti) olarak tam64);
@@ -2273,31 +2484,78 @@ işlev av_top(d: &değişken KabukDisk,p: &değişken AvKabuk,arg: metin) -> son
     }
     ver tamam(doğru);
 }
+işlev av_is_durumu(durum: tam32) -> metin {
+    eğer durum==2 { ver "bitti"; }
+    eğer durum==3 { ver "sonlandi"; }
+    eğer durum==4 { ver "durdu"; }
+    ver "hazir";
+}
 işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,arg: metin) -> sonuç<mantıksal,metin> {
-    eğer bm_esit(cmd,"isler") {
-        eğer metin_uzunluk(arg)>0 { ver hata("isler arguman almaz"); }
+    değişken ps: mantıksal=bm_esit(cmd,"ps");
+    eğer bm_esit(cmd,"isler") veya ps {
+        eğer metin_uzunluk(arg)>0 {
+            eğer ps { ver hata("ps [-kaynak]"); }
+            ver hata("isler arguman almaz");
+        }
         için y: p.isler {
             eğer y.durum!=0 {
-                değişken durum: metin=" hazir ";
-                eğer y.durum==2 { durum=" bitti "; }
-                eğer y.durum==3 { durum=" sonlandirildi "; }
-                ekran_cift_yaz(metin_birlestir(metin_birlestir(metin_birlestir("%",tam_metin(y.no olarak tam64)),durum),y.komut));
+                değişken ad: metin=av_is_durumu(y.durum);
+                değişken no: tam64=y.no olarak tam64;
+                eğer ps {
+                    değişken program: metin=y.program; eğer metin_uzunluk(program)==0 { program=y.komut; }
+                    değişken satir: metin=metin_birlestir(metin_birlestir(tam_metin(no)," "),ad);
+                    ekran_cift_yaz(kd_tamsayi(metin_birlestir(metin_birlestir(satir," "),program),y.betik.adim olarak tam64));
+                } değilse eğer metin_uzunluk(y.program)>0 { kb_is_satiri(no,y.program,ad,no); }
+                değilse {
+                    eğer y.durum==3 { ad="sonlandirildi"; }
+                    değişken s: metin=metin_birlestir(metin_birlestir("%",tam_metin(no))," ");
+                    ekran_cift_yaz(metin_birlestir(metin_birlestir(s,ad),metin_birlestir(" ",y.komut)));
+                }
             }
         }
         ver tamam(doğru);
     }
-    eğer metin_uzunluk(arg)<2 veya metin_bayt(arg,0)!=37 { ver hata("is numarasi %N"); }
-    değişken no: tam32=av_sayi(metin_kes(arg,1,metin_uzunluk(arg)-1),107374182);
+    değişken sinyal: mantıksal=bm_esit(cmd,"oldur");
+    değişken hedef: metin=arg; değişken secenek: metin="";
+    eğer sinyal { secenek=kd_bas(arg,kd_bosluk(arg)); hedef=kd_kalan(arg,kd_bosluk(arg)); }
+    değişken on: mantıksal=bm_esit(cmd,"on") veya bm_esit(cmd,"onplan");
+    değişken arka: mantıksal=bm_esit(cmd,"arka");
+    değişken yuzde: mantıksal=değil sinyal ve metin_uzunluk(hedef)>0 ve metin_bayt(hedef,0)==37;
+    eğer yuzde { hedef=metin_kes(hedef,1,metin_uzunluk(hedef)-1); }
+    değişken no: tam32=av_sayi(hedef,107374182);
     değişken i: tam32=0;
     iken i<dizi_boyut(p.isler) {
         değişken y: AvIs=dizi_al(p.isler,i);
         eğer y.no==no ve y.durum!=0 {
-            eğer bm_esit(cmd,"sonlandir") {
-                eğer y.durum!=1 { ver hata("is bitmis"); }
-                y.durum=3; y.kod=130; dizi_yaz(p.isler,i,y); ver tamam(doğru);
+            değişken canli: mantıksal=y.durum==1 veya y.durum==4;
+            eğer sinyal ve değil canli { ver hata("pid bulunamadi"); }
+            eğer arka veya (sinyal ve bm_esit(secenek,"-SURDUR")) {
+                eğer arka ve y.durum!=4 { ver hata("is durmuyor"); }
+                y.durum=1; dizi_yaz(p.isler,i,y); ver tamam(doğru);
+            }
+            eğer sinyal ve bm_esit(secenek,"-DURDUR") {
+                eğer y.durum!=4 {
+                    y.durum=4; dizi_yaz(p.isler,i,y);
+                    ekran_cift_yaz(metin_birlestir(metin_birlestir("[",tam_metin(no olarak tam64)),"] durdu"));
+                }
+                ver tamam(doğru);
+            }
+            eğer sinyal ve değil bm_esit(secenek,"-SONLANDIR") { ver hata("oldur sinyal <pid>"); }
+            eğer bm_esit(cmd,"sonlandir") veya sinyal {
+                eğer değil canli { ver hata("is bitmis"); }
+                y.durum=3; y.kod=130;
+                eğer metin_uzunluk(y.program)>0 veya sinyal { y.kod=143; }
+                dizi_yaz(p.isler,i,y); ver tamam(doğru);
+            }
+            eğer y.durum==4 {
+                eğer değil on { ver hata("is durdu"); }
+                y.durum=1; dizi_yaz(p.isler,i,y);
             }
             av_is_kos(d,p,i,doğru); y=dizi_al(p.isler,i);
             için b: y.cikti { ekran_cift_bayt(b olarak tam32); }
+            eğer metin_uzunluk(y.program)>0 {
+                kb_is_sonucu(y.program,no olarak tam64,y.kod,y.durum!=3,"sonlandir");
+            }
             değişken bos_cikti: Dizi<dtam8> = [];
             değişken bos_ortam: Dizi<KbOrtamGirdisi> = [];
             p.son_kod=y.kod; y.durum=0; y.cikti=bos_cikti; y.ortam=bos_ortam;
@@ -2305,11 +2563,41 @@ işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,ar
         }
         i=i+1;
     }
-    ver hata("is bulunamadi");
+    eğer on veya arka veya yuzde { ver hata("is bulunamadi"); }
+    ver hata("pid bulunamadi");
 }
 işlev av_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> sonuç<mantıksal,metin> {
     değişken ayr: tam32=kd_bosluk(s);
+    değişken ad: metin=kd_bas(s,ayr);
+    eğer bm_esit(ad,"durum") veya bm_esit(ad,"eşleş") {
+        değişken arg: metin=kd_kalan(s,ayr);
+        değişken i: tam32=0;
+        iken i<metin_uzunluk(arg) ve metin_bayt(arg,i)!=123 { i=i+1; }
+        değişken deger: metin=kb_genislet_arg(metin_kes(arg,0,i),p.ortam,p.son_kod,p.betik_args);
+        eşleş durum_sec(metin_birlestir(deger,metin_kes(arg,i,metin_uzunluk(arg)-i))) {
+            hata(e)=>{p.son_kod=1; ver hata(e);}
+            tamam(kom)=>{ver av_komut(d,p,kom);}
+        }
+    }
+    eğer bm_esit(ad,"takma") {
+        eşleş kb_takma(p.takmalar,kd_kalan(s,ayr)) {
+            hata(e)=>{p.son_kod=1; ver hata(e);}
+            tamam(v)=>{p.son_kod=0; ver tamam(v);}
+        }
+    }
+    değişken tanim: metin=kb_ortam_oku(p.takmalar,ad);
+    eğer metin_uzunluk(tanim)>0 {
+        eşleş kb_takma_ac(tanim,metin_kes(s,ayr,metin_uzunluk(s)-ayr)) {
+            hata(e)=>{p.son_kod=1; ver hata(e);}
+            tamam(v)=>{ver av_acik_komut(d,p,v);}
+        }
+    }
+    ver av_acik_komut(d,p,s);
+}
+işlev av_acik_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> sonuç<mantıksal,metin> {
+    değişken ayr: tam32=kd_bosluk(s);
     eğer bm_esit(kd_bas(s,ayr),"konsol") { ver av_konsol(d,p,kd_kalan(s,ayr)); }
+    eğer bm_esit(s,"sonuc") { ekran_cift_yaz(tam_metin(p.son_kod)); p.son_kod=0; ver tamam(doğru); }
     değişken onceki: tam64=p.son_kod; p.son_kod=0;
     değişken r: sonuç<mantıksal,metin> = tamam(doğru);
     değişken n: tam32=metin_uzunluk(s);
@@ -2317,7 +2605,7 @@ işlev av_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> son
     eğer n>0 ve metin_bayt(s,n-1)==38 {
         n=n-1;
         iken n>0 ve metin_bayt(s,n-1)==32 { n=n-1; }
-        r=av_is_al(d,p,metin_kes(s,0,n),onceki);
+        r=av_is_al(d,p,metin_kes(s,0,n),onceki,0);
     }
     değilse eğer kb_dizi_atama_yeri(kb_yazi_kirp(s))>=0 {
         değişken atama: metin=kb_yazi_kirp(s);
@@ -2342,7 +2630,7 @@ işlev av_kabuk(d: &değişken KabukDisk) {
     eğer giris { kd_kilitle(d); ekran_cift_yaz("GIRIS HAZIR"); }
     değilse {
         değişken acilis: AvBetikCagri=AvBetikCagri {yol:"/ev/.kabukrc",args:[],dur:yanlış};
-        eşleş av_betik(d,&değişken durum,acilis,doğru) {
+        eşleş av_betik(d,&değişken durum,acilis,doğru,yanlış) {
             hata(e)=>{ekran_cift_yaz(metin_birlestir("HATA ",e));} tamam(v)=>{}
         }
     }
@@ -2410,6 +2698,23 @@ küresel değişken arf_profil_duzen: tam64=0;
 küresel değişken arf_profil_girdi: tam64=0;
 küresel değişken arf_masa_alani: tam64=0;
 yapı ArfMasaSatir { kodlar: Dizi<tam32>; secili: mantıksal; }
+// Geçmişteki mantıksal satırı piksele çevirmeden sakla. Boyut değişince
+// yalnız çizimdeki sütun hesabı değişir. Son 1024 satır pencereye özeldir.
+yapı ArfAkis { satirlar: Dizi<Dizi<tam32>>; son: tam32; geri: tam32; secim: mantıksal; is_no: tam32; }
+işlev arf_akis() -> ArfAkis { ver ArfAkis {satirlar:[],son:0,geri:0,secim:yanlış,is_no:0}; }
+işlev arf_ekle(h: &değişken ArfAkis,xs: Dizi<tam32>) {
+    eğer dizi_boyut(h.satirlar)<1024 { dizi_ekle(h.satirlar,xs); }
+    değilse { dizi_yaz(h.satirlar,h.son,xs); }
+    h.son=(h.son+1)%1024; h.geri=0; h.secim=yanlış;
+}
+işlev arf_akis_yaz(h: &değişken ArfAkis,b: Dizi<dtam8>) {
+    değişken i: tam32=0; değişken bas: tam32=0;
+    iken i<dizi_boyut(b) {
+        eğer b[i]==10 { arf_ekle(h,utf8_bayt_coz(b,bas,i-bas)); bas=i+1; }
+        i=i+1;
+    }
+    eğer bas<i veya i==0 { arf_ekle(h,utf8_bayt_coz(b,bas,i-bas)); }
+}
 yapı ArfMasa {
     eylem_odak: tam32; etkin: mantıksal; fb: tam64; ayar: SistemAyarlari; tema: tam32; olcek: tam32; etkiler: mantıksal; yumusak: mantıksal;
     duvar: metin;
@@ -2418,9 +2723,10 @@ yapı ArfMasa {
     cwd: Dizi<metin>; turler: Dizi<tam32>;
     ileti: metin; dosya_yolu: metin; dosya_sec: tam32; cop: mantıksal; onay: tam32;
     liste: Dizi<ArfDosya>; dosya_ileti: metin;
+    gecmis: DuGecmis; aranan: metin; yerine: metin; yakin: tam32; resim_yolu: metin;
     belge: DuTampon; belge_yol: metin; kaydet: mantıksal; metinler: Dizi<ArfMasaSatir>;
     resim: seçimlik<Tarama>; izleme: Dizi<ArfMasaSatir>; ayrinti: mantıksal;
-    komutlar: Dizi<SatirDuzenleyici>; ciktilar: Dizi<Dizi<tam32>>;
+    komutlar: Dizi<SatirDuzenleyici>; ciktilar: Dizi<ArfAkis>; pano: metin; izle_sec: tam32; izle_onay: tam32;
     basliklar: Dizi<Dizi<tam32>>; kilit: mantıksal; parola: Dizi<tam32>; deneme: tam32; bekle_son: tam64; uyarı: metin;
 }
 yapı ArfDosya { ad: metin; yol: metin; dizin: mantıksal; }
@@ -2430,18 +2736,18 @@ işlev arf_masa_yeni(fb: tam64,yol: metin) -> ArfMasa {
     değişken turler: Dizi<tam32> = dizi_olustur(PNC_YUVA);
     değişken i: tam32=0;
     değişken komutlar: Dizi<SatirDuzenleyici> = [];
-    değişken ciktilar: Dizi<Dizi<tam32>> = [];
+    değişken ciktilar: Dizi<ArfAkis> = [];
     iken i<PNC_YUVA {
         dizi_ekle(cwd,yol); dizi_ekle(turler,1);
-        dizi_ekle(komutlar,satir_yeni()); dizi_ekle(ciktilar,utf8_coz("")); i=i+1;
+        dizi_ekle(komutlar,satir_yeni()); dizi_ekle(ciktilar,arf_akis()); i=i+1;
     }
     değişken basliklar: Dizi<Dizi<tam32>> = [];
     değişken adlar: Dizi<metin> = ["Terminal","Dosyalar","Düzenle","Görüntüleyici","Ayarlar","Görev yöneticisi"];
     için ad: adlar { dizi_ekle(basliklar,utf8_coz(ad)); }
-    ver ArfMasa {eylem_odak:0,komutlar:komutlar,ciktilar:ciktilar,basliklar:basliklar,etkin:yanlış,fb:fb,ayar:ayar_varsayilan(),tema:0,olcek:1,etkiler:yanlış,yumusak:yanlış,
+    ver ArfMasa {eylem_odak:0,komutlar:komutlar,ciktilar:ciktilar,pano:"",izle_sec:0,izle_onay:0,basliklar:basliklar,etkin:yanlış,fb:fb,ayar:ayar_varsayilan(),tema:0,olcek:1,etkiler:yanlış,yumusak:yanlış,
         duvar:"",sec:0,duzen:0,satir:satir_yeni(),tus:klavye_yeni(),
         ayarlar:[],dosyalar:[],cwd:cwd,turler:turler,ileti:"",dosya_yolu:"/ev",dosya_sec:0,
-        cop:yanlış,onay:0,liste:[],dosya_ileti:"",belge:du_bos(),belge_yol:"",kaydet:yanlış,metinler:[],
+        cop:yanlış,onay:0,liste:[],dosya_ileti:"",gecmis:du_gecmis(),aranan:"",yerine:"",yakin:1,resim_yolu:"",belge:du_bos(),belge_yol:"",kaydet:yanlış,metinler:[],
         resim:hiç,izleme:[],ayrinti:yanlış,kilit:yanlış,parola:[],deneme:0,bekle_son:0,uyarı:""};
 }
 işlev arf_masa_kip(m: &değişken PencereMasa,a: &değişken ArfMasa,kip: metin) -> mantıksal {
@@ -3008,24 +3314,95 @@ işlev arf_belge_kaydet(d: &değişken KabukDisk,a: &değişken ArfMasa) {
     iken i<a.belge.boy { dizi_ekle(b,dizi_al(a.belge.veri,i)); i=i+1; }
     eşleş av_yol_yaz(d,a.belge_yol,b,yanlış) {
         hata(e)=>{arf_belge_satir(a,e);}
-        tamam(v)=>{a.belge.kirli=yanlış; arf_belge_satir(a,"Kaydedildi");}
+        tamam(v)=>{a.gecmis.kayitli=a.gecmis.surum; a.belge.kirli=yanlış; arf_belge_satir(a,"Kaydedildi");}
     }
 }
 
 işlev arf_belge_tus(d: &değişken KabukDisk,a: &değişken ArfMasa,t: TusHamOlay) {
     değişken ileti: metin="Ctrl+S Kaydet";
-    eğer t.kod==31 ve (t.degistirici&2)!=0 { arf_belge_kaydet(d,a); ver; }
+    eğer t.kod==327 { a.belge.yer=du_bas(&değişken a.belge,a.belge.yer); }
+    değilse eğer t.kod==31 ve (t.degistirici&2)!=0 { arf_belge_kaydet(d,a); ver; }
     değilse eğer t.kod==331 { a.belge.yer=du_geri(&değişken a.belge,a.belge.yer); }
     değilse eğer t.kod==333 { a.belge.yer=du_ileri(&değişken a.belge,a.belge.yer); }
-    değilse eğer t.kod==14 { du_sil(&değişken a.belge,doğru); }
+    değilse eğer (t.degistirici&2)!=0 ve (t.kod==44 veya t.kod==21) {
+        eğer değil du_geri_al(&değişken a.belge,&değişken a.gecmis,t.kod==21) { ileti="Geçmiş boş"; }
+    }
+    değilse eğer t.kod==14 ve a.belge.yer>0 {
+        değişken bas: tam32=du_geri(&değişken a.belge,a.belge.yer);
+        değişken bos: Dizi<dtam8> = [];
+        du_duzelt(&değişken a.belge,&değişken a.gecmis,bas,a.belge.yer,bos);
+    }
     değilse eğer t.kod==28 veya t.unicode>=32 {
         değişken kod: tam32=t.unicode;
         eğer t.kod==28 { kod=10; }
-        eğer değil du_ekle(&değişken a.belge,utf8_kodla([kod])) { ileti="Belge boyutu sınırı"; }
+        eğer değil du_duzelt(&değişken a.belge,&değişken a.gecmis,a.belge.yer,a.belge.yer,arf_masa_baytlar(utf8_kodla([kod]))) { ileti="Belge boyutu sınırı"; }
     }
     arf_belge_satir(a,ileti);
 }
 
+işlev arf_resim_mi(ad: metin) -> mantıksal {
+    değişken n: tam32=metin_uzunluk(ad);
+    eğer n<4 { ver yanlış; }
+    değişken son: metin=metin_kes(ad,n-4,4);
+    ver yol_bilesen_esit(son,".png") veya yol_bilesen_esit(son,".jpg") veya
+        (n>=5 ve yol_bilesen_esit(metin_kes(ad,n-5,5),".jpeg"));
+}
+işlev arf_resim_gec(d: &değişken KabukDisk,a: &değişken ArfMasa,ileri: mantıksal) {
+    // Arama listesinden açıldığında da resmin kendi dizinini gez.
+    değişken i: tam32=metin_uzunluk(a.resim_yolu)-1;
+    iken i>0 ve metin_bayt(a.resim_yolu,i)!=47 { i=i-1; }
+    eğer i<1 { ver; }
+    değişken kok: metin=metin_kes(a.resim_yolu,0,i);
+    eşleş arf_masa_liste(d,kok) { hata(e)=>{} tamam(xs)=>{
+        değişken once: metin=""; değişken bulundu: mantıksal=yanlış;
+        için f: xs {
+            eğer değil f.dizin_mi ve arf_resim_mi(f.ad) {
+                değişken yol: metin=arf_masa_yol(kok,f.ad);
+                eğer bm_esit(yol,a.resim_yolu) { bulundu=doğru; }
+                eğer bulundu ve (değil ileri veya değil bm_esit(yol,a.resim_yolu)) {
+                    eğer değil ileri { yol=once; }
+                    eğer metin_uzunluk(yol)==0 { ver; }
+                    eşleş arf_duvar_oku(d,yol) {
+                        hiç=>{ a.dosya_ileti="Resim açılamadı"; arf_masa_dosya_satirlari(a); }
+                        değer(r)=>{ a.resim=değer(r); a.resim_yolu=yol; a.yakin=1; }
+                    }
+                    ver;
+                }
+                once=yol;
+            }
+        }
+    } }
+}
+işlev arf_ad_istem(a: &değişken ArfMasa) {
+    değişken ad: metin="Yeni klasör: ";
+    eğer a.duzen==11 { ad="Kopyala hedefi: "; }
+    eğer a.duzen==12 { ad="Taşı hedefi: "; }
+    a.dosya_ileti=metin_birlestir(ad,utf8_kodla(a.satir.kodlar));
+    arf_masa_dosya_satirlari(a);
+}
+işlev arf_ad_isle(d: &değişken KabukDisk,a: &değişken ArfMasa,ad: metin) -> sonuç<mantıksal,metin> {
+    değişken i: tam32=0; değişken bas: tam32=0;
+    iken i<=metin_uzunluk(ad) {
+        eğer i==metin_uzunluk(ad) veya metin_bayt(ad,i)==47 {
+            değişken parca: metin=metin_kes(ad,bas,i-bas);
+            eğer i==bas veya bm_esit(parca,".") veya bm_esit(parca,"..") veya yol_bilesen_esit(parca,".cop") { ver hata("Geçersiz ad"); }
+            bas=i+1;
+        } değilse eğer metin_bayt(ad,i)==92 { ver hata("Geçersiz ad"); }
+        i=i+1;
+    }
+    değişken hedef: metin=arf_masa_yol(a.dosya_yolu,ad);
+    eşleş arf_masa_bilgi(d,hedef) {
+        hata(e)=>{eğer değil bm_esit(e,"bulunamadi") { ver hata(e); }}
+        tamam(g)=>{ver hata("Hedef zaten var");}
+    }
+    eğer a.duzen==10 { ver arf_masa_dosya_islem(d,hedef,FatYazIslem::DizinOlustur); }
+    eğer a.dosya_sec>=dizi_boyut(a.liste) { ver hata("Dosya seçin"); }
+    değişken f: ArfDosya=dizi_al(a.liste,a.dosya_sec);
+    eğer f.dizin { ver hata("Dosya seçin"); }
+    eşleş kd_yol(d,f.yol) { hata(e)=>{ver hata(e);} tamam(src)=>{
+        eşleş kd_yol(d,hedef) { hata(e)=>{ver hata(e);} tamam(dst)=>{ ver kd_kopyala(d,src,dst,a.duzen==12); } }
+    } }
+}
 işlev arf_dosya_ac(d: &değişken KabukDisk,m: &değişken PencereMasa,a: &değişken ArfMasa,f: ArfDosya) {
     eğer a.belge.kirli {
         arf_masa_arac(m,a,3); arf_belge_satir(a,"Önce belgeyi kaydedin"); ver;
@@ -3033,10 +3410,10 @@ işlev arf_dosya_ac(d: &değişken KabukDisk,m: &değişken PencereMasa,a: &değ
     değişken n: tam32=metin_uzunluk(f.ad);
     değişken son: metin="";
     eğer n>=4 { son=metin_kes(f.ad,n-4,4); }
-    eğer yol_bilesen_esit(son,".png") veya yol_bilesen_esit(son,".jpg") veya yol_bilesen_esit(son,"jpeg") {
+    eğer arf_resim_mi(f.ad) {
         eşleş arf_duvar_oku(d,f.yol) {
             hiç=>{a.dosya_ileti="Resim açılamadı";}
-            değer(r)=>{a.resim=değer(r); arf_masa_arac(m,a,4);}
+            değer(r)=>{a.resim=değer(r); a.yakin=1; a.resim_yolu=f.yol; arf_masa_arac(m,a,4);}
         }
     } değilse eğer yol_bilesen_esit(son,".txt") {
         değişken ot: DuOturum=du_oturum();
@@ -3044,7 +3421,7 @@ işlev arf_dosya_ac(d: &değişken KabukDisk,m: &değişken PencereMasa,a: &değ
             hata(e)=>{a.dosya_ileti=e;}
             tamam(v)=>{
                 değişken b: DuBelge=dizi_al(ot.belgeler,ot.etkin);
-                a.belge=b.tampon; a.belge_yol=f.yol;
+                a.gecmis=b.gecmis; a.belge=b.tampon; a.belge_yol=f.yol;
                 arf_belge_satir(a,"Ctrl+S Kaydet"); arf_masa_arac(m,a,3);
             }
         }
@@ -3058,7 +3435,26 @@ işlev arf_izle(p: &AvKabuk,a: &değişken ArfMasa) {
     eğer a.ayrinti { arf_masa_satir_ekle(xs,metin_birlestir("Ağ bayt ",tam_metin(o.ag)),yanlış); }
     değilse { arf_masa_satir_ekle(xs,metin_birlestir("Serbest ",tam_metin(o.serbest)),yanlış); }
     arf_masa_satir_ekle(xs,"F2 Ayrıntı",yanlış);
+    değişken i: tam32=0;
+    için y: p.isler {
+        eğer y.durum==1 {
+            değişken satir: metin=metin_birlestir(kd_tamsayi("İş",y.no olarak tam64),metin_birlestir(" ",y.komut));
+            eğer a.izle_onay==y.no { satir="Sonlandır? Enter/Esc"; }
+            arf_masa_satir_ekle(xs,satir,i==a.izle_sec);
+        }
+        i=i+1;
+    }
     a.izleme=xs;
+}
+işlev arf_izle_sec(p: &AvKabuk,a: &değişken ArfMasa,yon: tam32) {
+    değişken n: tam32=dizi_boyut(p.isler);
+    değişken i: tam32=0; a.izle_onay=0;
+    iken i<n {
+        a.izle_sec=(a.izle_sec+yon+n)%n;
+        eğer dizi_al(p.isler,a.izle_sec).durum==1 { ver; }
+        i=i+1;
+    }
+    a.izle_sec=0;
 }
 
 işlev arf_masa_dosya_tus(m: &değişken PencereMasa,d: &değişken KabukDisk,a: &değişken ArfMasa,kod: tam32) {
@@ -3107,7 +3503,11 @@ işlev arf_masa_arac(m: &değişken PencereMasa,a: &değişken ArfMasa,tur: tam3
     eğer pnc_ac(m,no,x,y,gen,yuk) {
         dizi_yaz(a.turler,no-1,tur);
         eğer tur==1 {
-            dizi_yaz(a.komutlar,no-1,satir_yeni()); dizi_yaz(a.ciktilar,no-1,utf8_coz(""));
+            // Boş yuva için her açılışta yeni dizi ayırma.
+            değişken s: SatirDuzenleyici=dizi_al(a.komutlar,no-1);
+            değişken h: ArfAkis=dizi_al(a.ciktilar,no-1);
+            eğer dizi_boyut(s.kodlar)>0 veya dizi_boyut(s.gecmis)>0 { dizi_yaz(a.komutlar,no-1,satir_yeni()); }
+            eğer h.is_no!=0 veya dizi_boyut(h.satirlar)>0 { dizi_yaz(a.ciktilar,no-1,arf_akis()); }
         }
     }
 }
@@ -3566,7 +3966,7 @@ işlev arf_masa_aralik(baglam: tam64,taban: tam64,p: Pencere,y: tam32,sol: tam32
                     değişken x: tam32=p.x+8; eğer x<sol { x=sol; }
                     değişken g: tam32=p.gen-16; değişken h: tam32=p.yuk-40;
                     iken x<bit {
-                        arf_masa_piksel(taban,x,tarama_piksel(r,(x-p.x-8)*r.gen/g,(y-28)*r.yuk/h));
+                        arf_masa_piksel(taban,x,tarama_gorunum(r,x-p.x-8,y-28,g,h,a.yakin));
                         x=x+1;
                     }
                 } }
@@ -3588,8 +3988,22 @@ işlev arf_masa_aralik(baglam: tam64,taban: tam64,p: Pencere,y: tam32,sol: tam32
                     değişken komut: SatirDuzenleyici=dizi_al(a.komutlar,p.kimlik-1);
                     arf_masa_kodlar(taban,komut.kodlar,p.x+8,s,sol,bit,on,a.olcek,gri);
                 }
-                eğer sat==2 {
-                    arf_masa_kodlar(taban,dizi_al(a.ciktilar,p.kimlik-1),p.x+8,s,sol,bit,on,a.olcek,gri);
+                eğer sat>=2 {
+                    değişken h: ArfAkis=dizi_al(a.ciktilar,p.kimlik-1);
+                    değişken gen: tam32=(p.gen-16)/(8*a.olcek);
+                    eğer gen>0 ve dizi_boyut(h.satirlar)>0 {
+                        değişken xs: Dizi<tam32> =dizi_al(h.satirlar,(h.son+1023-h.geri)%1024);
+                        değişken bas: tam32=(sat-2)*gen;
+                        değişken j: tam32=0;
+                        eğer h.secim ve bas<dizi_boyut(xs) {
+                            değişken sol_x: tam32=p.x+8; eğer sol_x<sol { sol_x=sol; }
+                            arf_masa_doldur(taban,sol_x,bit,0x285482);
+                        }
+                        iken j<gen ve bas+j<dizi_boyut(xs) ve p.x+8+j*8*a.olcek<bit {
+                            arf_masa_glif_alan(taban,p.x+8+j*8*a.olcek,s,xs[bas+j],sol,bit,on,a.olcek,gri);
+                            j=j+1;
+                        }
+                    }
                 }
             } değilse eğer sat<dizi_boyut(xs) {
                 değişken g: ArfMasaSatir=dizi_al(xs,sat);
@@ -3750,31 +4164,82 @@ işlev arf_kilit_ciz(m: &PencereMasa,a: &ArfMasa) {
     vblk_dsb();
 }
 // Seri kabuğun dosya ve metin komutlarını etkin terminalin dizininde çalıştır.
-işlev arf_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -> Dizi<tam32> {
+işlev arf_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,h: &değişken ArfAkis,pencere: tam32) {
+    eğer bm_esit(kd_bas(s,kd_bosluk(s)),"calistir") {
+        eşleş av_is_al(d,p,s,0,pencere) {
+            hata(e)=>{arf_ekle(h,utf8_coz(e));}
+            tamam(v)=>{h.is_no=p.son_is; arf_ekle(h,utf8_coz(kd_tamsayi("İş",h.is_no olarak tam64)));}
+        }
+        ver;
+    }
     eşleş kb_bol(s) {
-        hata(e)=>{ver utf8_coz(e);}
+        hata(e)=>{arf_ekle(h,utf8_coz(e)); ver;}
         tamam(adimlar)=>{
-            eğer dizi_boyut(adimlar)!=1 { ver utf8_coz("Tek komut girin"); }
+            eğer dizi_boyut(adimlar)!=1 { arf_ekle(h,utf8_coz("Tek komut girin")); ver; }
             değişken adim=dizi_al(adimlar,0);
-            eğer dizi_boyut(adim.argv)==0 { ver utf8_coz(""); }
+            eğer dizi_boyut(adim.argv)==0 { arf_ekle(h,utf8_coz("")); ver; }
             eğer metin_uzunluk(adim.cik)>0 veya metin_uzunluk(adim.gir)>0 veya adim.hata_dup veya metin_uzunluk(adim.hata_yolu)>0 {
-                ver utf8_coz("Yönlendirme için seri kabuk");
+                arf_ekle(h,utf8_coz("Yönlendirme için seri kabuk")); ver;
             }
             değişken bos: Dizi<dtam8> = [];
             eşleş av_yon_asama(d,p,adim.argv,bos,yanlış) {
-                hata(e)=>{ver utf8_coz(e);}
-                tamam(b)=>{
-                    değişken i: tam32=0;
-                    iken i<dizi_boyut(b) ve i<256 ve b[i]!=10 { i=i+1; }
-                    ver utf8_bayt_coz(b,0,i);
-                }
+                hata(e)=>{arf_ekle(h,utf8_coz(e)); ver;}
+                tamam(b)=>{ arf_akis_yaz(h,b); }
             }
         }
     }
 }
+// Aynı iş kaydını terminal, izleyici ve seri kabuk paylaşır.
+işlev arf_betigi_ilerlet(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &PencereMasa,a: &değişken ArfMasa,kapat: mantıksal) -> mantıksal {
+    değişken i: tam32=0; değişken degisti: mantıksal=yanlış;
+    iken i<dizi_boyut(p.isler) {
+        değişken y: AvIs=dizi_al(p.isler,i);
+        eğer y.pencere==0 {
+            eğer değil kapat ve y.durum==1 { av_is_kos(d,p,i,yanlış); }
+        } değilse eğer y.durum!=0 {
+            // Kapatılıp yeniden kullanılan yuvaya önceki işin çıktısı düşmesin.
+            değişken j: tam32=y.pencere-1;
+            değişken h: ArfAkis=dizi_al(a.ciktilar,j);
+            eğer kapat veya h.is_no!=y.no veya değil pnc_acik_mi(m,y.pencere) veya dizi_al(a.turler,j)!=1 {
+                y.durum=0; dizi_yaz(p.isler,i,y); degisti=doğru;
+            } değilse {
+                eğer y.durum==1 { av_is_kos(d,p,i,yanlış); y=dizi_al(p.isler,i); }
+                eğer y.durum==2 veya y.durum==3 {
+                    eğer y.durum==3 { arf_ekle(&değişken h,utf8_coz("^C")); }
+                    değilse { arf_akis_yaz(&değişken h,y.cikti); }
+                    h.is_no=0; dizi_yaz(a.ciktilar,j,h);
+                    y.durum=0; dizi_yaz(p.isler,i,y); degisti=doğru;
+                }
+            }
+        }
+        i=i+1;
+    }
+    ver degisti;
+}
 işlev arf_terminal(d: &değişken KabukDisk,p: &değişken AvKabuk,a: &değişken ArfMasa,i: tam32,tus: TusHamOlay) {
     değişken satir: SatirDuzenleyici=dizi_al(a.komutlar,i);
     değişken olay: TusOlayi=TusOlayi::Yok;
+    değişken h: ArfAkis=dizi_al(a.ciktilar,i);
+    değişken ctrl: mantıksal=(tus.degistirici&2)!=0;
+    eğer tus.kod==329 veya tus.kod==337 {
+        eğer tus.kod==329 {
+            h.geri=h.geri+8;
+            eğer h.geri>=dizi_boyut(h.satirlar) { h.geri=dizi_boyut(h.satirlar)-1; }
+        } değilse { h.geri=h.geri-8; }
+        eğer h.geri<0 { h.geri=0; }
+        h.secim=yanlış; dizi_yaz(a.ciktilar,i,h); ver;
+    }
+    eğer ctrl ve tus.kod==30 {
+        h.secim=dizi_boyut(h.satirlar)>0; dizi_yaz(a.ciktilar,i,h); ver;
+    }
+    eğer ctrl ve tus.kod==46 {
+        eğer h.secim { a.pano=utf8_kodla(dizi_al(h.satirlar,(h.son+1023-h.geri)%1024)); h.secim=yanlış; }
+        değilse eğer h.is_no>0 { av_is_komut(d,p,"sonlandir",metin_birlestir("%",tam_metin(h.is_no olarak tam64))); }
+        değilse { satir_iptal(&değişken satir); arf_ekle(&değişken h,utf8_coz("^C")); }
+        dizi_yaz(a.ciktilar,i,h); dizi_yaz(a.komutlar,i,satir); ver;
+    }
+    eğer h.is_no>0 { ver; }
+    eğer ctrl ve tus.kod==47 { satir_yapistir(&değişken satir,a.pano); dizi_yaz(a.komutlar,i,satir); ver; }
     // Terminal yalnız satır sonundan düzenler. Silinen hücreyi yeniden
     // kullan, komut gönderirken boş kalan kuyruğu geçmişe katma.
     eğer tus.kod==28 {
@@ -3803,7 +4268,7 @@ işlev arf_terminal(d: &değişken KabukDisk,p: &değişken AvKabuk,a: &değişk
         değer(s)=>{
             değişken eski: metin=d.cwd;
             d.cwd=dizi_al(a.cwd,i);
-            dizi_yaz(a.ciktilar,i,arf_komut(d,p,s));
+            arf_komut(d,p,s,&değişken h,i+1); dizi_yaz(a.ciktilar,i,h);
             d.cwd=eski;
         }
     }
@@ -3829,7 +4294,7 @@ işlev arf_eylem(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişken 
 yapı ArfAracOmru {
     etkin: mantıksal; bas: GizliNokta; son: GizliNokta;
     yol: metin; satir: Dizi<SatirDuzenleyici>; bos: Dizi<ArfMasaSatir>;
-    liste: Dizi<ArfDosya>; belge: DuTampon;
+    liste: Dizi<ArfDosya>; belge: DuTampon; gecmis: DuGecmis;
 }
 işlev arf_arac_acik(m: &PencereMasa,a: &ArfMasa) -> mantıksal {
     için w: m.pencereler {
@@ -3877,7 +4342,7 @@ işlev arf_girdi_yurut(o: &değişken ArfAracOmru,d: &değişken KabukDisk,p: &d
             a.ayarlar=o.bos; a.dosyalar=o.bos; a.liste=o.liste;
             a.satir=dizi_al(o.satir,0);
             a.izleme=o.bos; a.resim=hiç;
-            a.belge=o.belge; a.belge_yol=""; a.kaydet=yanlış; a.metinler=o.bos;
+            a.aranan=""; a.yerine=""; a.gecmis=o.gecmis; a.resim_yolu=""; a.belge=o.belge; a.belge_yol=""; a.kaydet=yanlış; a.metinler=o.bos;
             gizli_birak(o.bas);
             o.etkin=yanlış;
         }
@@ -3935,7 +4400,8 @@ işlev arf_masa_tus(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişk
         arf_masa_ayar_degistir(d,p,a,[ayar_klavye_sonraki(a.ayar)]);
     } değilse eğer a.duzen!=0 {
         eğer kod==1 {
-            eğer a.duzen==6 { arf_belge_satir(a,"Ctrl+S Kaydet"); }
+            eğer a.duzen>=6 ve a.duzen<=9 { arf_belge_satir(a,"Ctrl+S Kaydet"); }
+            eğer a.duzen>=10 { a.dosya_ileti=""; arf_masa_dosya_satirlari(a); }
             a.duzen=0;
         }
         değilse {
@@ -3951,25 +4417,64 @@ işlev arf_masa_tus(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişk
                     değilse { arf_belge_satir(a,"Bulundu"); }
                     a.duzen=0;
                 }
-                değilse { arf_masa_ayar_girdi(d,p,m,a,s); }
+                değilse eğer a.duzen==7 {
+                    a.aranan=s; a.duzen=8; a.satir=satir_yeni();
+                } değilse eğer a.duzen==8 {
+                    a.yerine=s; a.duzen=9; a.satir=satir_yeni();
+                } değilse eğer a.duzen==9 ve (bm_esit(s,"1") veya bm_esit(s,"2")) {
+                    değişken n: tam32=du_degistir_sinir(&değişken a.belge,&değişken a.gecmis,a.aranan,a.yerine,bm_esit(s,"2"),yanlış,262144);
+                    a.duzen=0;
+                    eğer n<0 { arf_belge_satir(a,"Belge boyutu sınırı"); }
+                    değilse { arf_belge_satir(a,metin_birlestir("Değiştirilen ",tam_metin(n olarak tam64))); }
+                } değilse eğer a.duzen==9 { a.satir=satir_yeni(); }
+                değilse eğer a.duzen>=10 {
+                    eşleş arf_ad_isle(d,a,s) {
+                        hata(e)=>{a.dosya_ileti=e;}
+                        tamam(v)=>{a.dosya_ileti="İşlem tamamlandı"; arf_masa_dosya_yukle(d,a);}
+                    }
+                    a.duzen=0; arf_masa_dosya_satirlari(a);
+                } değilse { arf_masa_ayar_girdi(d,p,m,a,s); }
             } }
+            eğer a.duzen>=10 { arf_ad_istem(a); }
+            eğer a.duzen==7 { arf_belge_satir(a,metin_birlestir("Değiştir ",utf8_kodla(a.satir.kodlar))); }
+            eğer a.duzen==9 { arf_belge_satir(a,"1 Tek  2 Tümü"); }
+            eğer a.duzen==8 { arf_belge_satir(a,metin_birlestir("Yerine ",utf8_kodla(a.satir.kodlar))); }
             eğer a.duzen==6 { arf_belge_satir(a,metin_birlestir("Ara ",utf8_kodla(a.satir.kodlar))); }
             eğer a.duzen==5 {
                 a.dosya_ileti=metin_birlestir("Ara ",utf8_kodla(a.satir.kodlar));
                 arf_masa_dosya_satirlari(a);
             }
         }
+    } değilse eğer tur==2 ve kod>=62 ve kod<=64 ve değil a.cop ve a.onay==0 {
+        a.duzen=10+kod-62; a.satir=satir_yeni(); arf_ad_istem(a);
+    } değilse eğer tur==4 ve (kod==331 veya kod==333) { arf_resim_gec(d,a,kod==333); }
+    değilse eğer tur==4 ve (tus.unicode==43 veya tus.unicode==45 veya tus.unicode==48) {
+        a.yakin=tarama_yakinlik(a.yakin,tus.unicode);
+    } değilse eğer tur==3 ve kod==35 ve (tus.degistirici&2)!=0 {
+        a.duzen=7; a.satir=satir_yeni(); arf_belge_satir(a,"Değiştir ");
     } değilse eğer tur==3 ve kod==33 ve (tus.degistirici&2)!=0 {
         a.duzen=6; a.satir=satir_yeni(); arf_belge_satir(a,"Ara ");
     } değilse eğer tur==2 ve kod==33 ve (tus.degistirici&2)!=0 ve a.onay==0 {
         a.duzen=5; a.satir=satir_yeni(); a.dosya_ileti="Ara "; arf_masa_dosya_satirlari(a);
-    } değilse eğer kod==62 { a.etkin=doğru; arf_masa_arac(m,a,6); arf_izle(p,a); }
-    değilse eğer tur==6 ve kod==339 {
+    } değilse eğer kod==62 {
+        a.etkin=doğru; arf_masa_arac(m,a,6); a.izle_sec= -1; arf_izle_sec(p,a,1); arf_izle(p,a);
+    } değilse eğer tur==6 ve (kod==328 veya kod==336) {
+        değişken yon: tam32=1; eğer kod==328 { yon= -1; }
+        arf_izle_sec(p,a,yon); arf_izle(p,a);
+    } değilse eğer tur==6 ve kod==339 {
+        eğer a.izle_sec<dizi_boyut(p.isler) ve dizi_al(p.isler,a.izle_sec).durum==1 {
+            a.izle_onay=dizi_al(p.isler,a.izle_sec).no;
+        }
         arf_izle(p,a);
-        arf_masa_satir_ekle(a.izleme,"Sayaçlar salt okunur",yanlış);
+        eğer a.izle_onay==0 { arf_masa_satir_ekle(a.izleme,"Sayaçlar salt okunur",yanlış); }
+    } değilse eğer tur==6 ve a.izle_onay>0 ve (kod==28 veya kod==1) {
+        eğer kod==28 { av_is_komut(d,p,"sonlandir",metin_birlestir("%",tam_metin(a.izle_onay olarak tam64))); }
+        eğer kod==28 { arf_izle_sec(p,a,1); }
+        değilse { a.izle_onay=0; }
+        arf_izle(p,a);
     }
     değilse eğer tur==6 ve kod==60 { a.ayrinti=değil a.ayrinti; arf_izle(p,a); }
-    değilse eğer tur==3 ve (kod==331 veya kod==333 veya kod==14 veya kod==28 veya kod==31 veya tus.unicode>=32) { arf_belge_tus(d,a,tus); }
+    değilse eğer tur==3 ve (kod==327 veya kod==331 veya kod==333 veya kod==14 veya kod==28 veya kod==31 veya kod==44 veya kod==21 veya tus.unicode>=32) { arf_belge_tus(d,a,tus); }
     değilse eğer kod==59 { a.etkin=doğru; arf_masa_arac(m,a,5); }
     değilse eğer kod==60 { a.etkin=doğru; arf_masa_arac(m,a,2); arf_masa_dosya_yukle(d,a); }
     değilse eğer a.etkin ve kod==49 ve (tus.degistirici&2)!=0 { arf_masa_arac(m,a,1); }
@@ -3982,11 +4487,14 @@ işlev arf_masa_tus(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişk
     değilse eğer tur==5 ve kod==336 { a.sec=(a.sec+1)%8; }
     değilse eğer tur==5 ve kod==28 { arf_masa_ayar_sec(d,p,m,a); }
     değilse eğer kod==1 { ver -1; }
-    değilse eğer a.etkin ve tur==1 ve (kod==14 veya kod==28 veya tus.unicode>=32) {
+    değilse eğer a.etkin ve tur==1 ve (kod==14 veya kod==28 veya kod==329 veya kod==337 veya (tus.degistirici&2)!=0 veya tus.unicode>=32) {
         arf_terminal(d,p,a,m.odak-1,tus); ver 1;
     }
     değilse { ver 0; }
-    arf_masa_ayar_satirlari(m,a);
+    // Pencere açıp kapatmak ayar metinlerini değiştirmez.
+    eğer (m.odak>0 ve dizi_al(a.turler,m.odak-1)==5) veya (kod==57 ve (tus.degistirici&7)==6) {
+        arf_masa_ayar_satirlari(m,a);
+    }
     ver 1;
 }
 işlev arf_masa_tik(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişken PencereMasa,a: &değişken ArfMasa,t: &AvTablet) {
@@ -4018,7 +4526,7 @@ işlev arf_masa_tik(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &değişk
             }
         }
     }
-    arf_masa_ayar_satirlari(m,a);
+    eğer m.odak>0 ve dizi_al(a.turler,m.odak-1)==5 { arf_masa_ayar_satirlari(m,a); }
 }
 işlev arf_ilk_esp(d: &değişken KabukDisk) -> tam32 {
     değişken i: tam32=0;
@@ -4278,12 +4786,16 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
     pnc_ac(&değişken m,1,64,64,272,160); pnc_ac(&değişken m,2,192,128,272,160);
     değişken a: ArfMasa=arf_masa_yeni(fb,d.cwd);
     değişken omur: ArfAracOmru=ArfAracOmru {etkin:yanlış,bas:gizli_isaret(),son:gizli_isaret(),yol:a.dosya_yolu,satir:[a.satir],
-        bos:[],liste:[],belge:du_bos()};
+        bos:[],liste:[],belge:du_bos(),gecmis:du_gecmis()};
     değişken baglam: tam64=0;
     güvensiz { baglam=(&a) olarak *ArfMasa olarak tam64; }
     değişken k: AvTablet=*t; k.aygit=0;
     eğer denetimler {
         arf_masa_ayar_oku(d,&değişken m,&değişken a);
+        eğer metin_uzunluk(p.duzen)>0 {
+            a.ayar.us=bm_esit(p.duzen,"us"); a.ayar.f=bm_esit(p.duzen,"tr-f");
+            klavye_duzen_ayarla(&değişken a.tus,a.ayar.us,a.ayar.f);
+        }
         eğer a.etkin { arf_masa_ag(p,a.ayar); arf_masa_oturum_oku(d,&değişken m,&değişken a); arf_masa_dosya_yukle(d,&değişken a); }
         eğer ayarlar { a.etkin=doğru; arf_masa_arac(&değişken m,&değişken a,5); }
         arf_masa_ayar_satirlari(&m,&değişken a);
@@ -4339,6 +4851,9 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
                 }
             }
         }
+        eğer a.etkin ve değil a.kilit ve dizi_boyut(p.isler)>0 ve arf_betigi_ilerlet(d,p,&m,&değişken a,kapat) {
+            arf_izle(p,&değişken a); olay=1;
+        }
         eğer a.etkin { g=baglam; }
         eğer olay>0 ve değil kapat {
             eğer a.kilit { arf_kilit_ciz(&m,&a); }
@@ -4366,6 +4881,7 @@ işlev av_masa_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,t: &değiş
             satıriçi_asm { mimari:arm64 şablon:r#"wfi"# bozulan("~{memory}") }
         } }
     }
+    arf_betigi_ilerlet(d,p,&m,&değişken a,doğru);
     // Aygıt hatası kilitli oturumu açık bir seri kabuğa düşürmemeli.
     eğer a.kilit { kd_kilitle(d); av_oturum_temizle(p); }
     değilse eğer a.etkin { arf_masa_oturum_yaz(d,&m,&a); }

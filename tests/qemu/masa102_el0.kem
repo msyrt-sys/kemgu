@@ -1,0 +1,15 @@
+// Oturumun ekran sorgusu. Başarılı PID çağrısı aynı EL0 kapısını sınar.
+çıplak işlev kul_masa102(derinlik: tam64) -> tam64 {
+    eğer derinlik==0 { ver kul_kap_svc(61,KG_USER_MAX-1024,0); }
+    değişken pid: tam64=kul_kap_svc(11,0,0);
+    değişken r: tam64=kul_masa102(derinlik-1);
+    eğer kul_kap_svc(11,0,0)!=pid { ver -2; }
+    ver r;
+}
+
+işlev main() -> tam32 {
+    kdl_kesme_kur(); kdl_timer_baslat(); kas_baslat();
+    eğer kap_kos(kap_kimlik_adr(),4,1)==0 { uart_satir("KURULUM HATA"); ver 1; }
+    uart_satir("MASA102 SON");
+    ver 0;
+}

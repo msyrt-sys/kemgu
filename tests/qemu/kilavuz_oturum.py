@@ -1,4 +1,4 @@
-"""Tek açılışta kılavuzdaki bütün klavye girdilerini ve seri yanıtları sına."""
+"""Kılavuz oturumunu ve araçların yardım listesine etkisini iki imajda sına."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -53,7 +53,8 @@ def kos(w):
         programlar[masa.name] = masa.read_bytes()
         cekirdek.result()
     yardim = kisa_yardim()
-    usb, nvme, sata = imajlar(w, programlar, dosyalar={"yardim.txt": yardim, **ileti97.DOSYALAR})
+    # İlk imajdaki eksik araçlar ve takma adları, ikinci imajda kurulu olabilir.
+    usb, nvme, sata = imajlar(w, {masa.name: programlar[masa.name]}, dosyalar={"yardim.txt": yardim})
     es = EthernetEs()
     with es, boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=(
             "-netdev", es.qemu_netdev(), "-device", "e1000,netdev=n0")) as (q, p, s):
@@ -75,6 +76,19 @@ def kos(w):
         for komut, cikti in komutlar:
             kabuk.run(komut, cikti.encode())
         yardimi_ac(kabuk, yardim)
+        kabuk.shutdown()
+
+    usb, nvme, sata = imajlar(w, programlar, dosyalar={"yardim.txt": yardim, **ileti97.DOSYALAR})
+    with boot(w, usb[0], nvme, sata, klavye="ps2", ag_aygitlari=("-nic", "none")) as (q, p, s):
+        kabuk = BoruConsole(w, q, p, s)
+
+        def kurulu_adlar(veri):
+            beklenen = sorted(imaj_konulari(programlar))
+            assert {'grep', 'ara', 'tail', 'son', 'sort', 'sirala'} <= set(beklenen)
+            assert not {'wc', 'head', 'bas'} & set(beklenen)
+            assert sorted(veri.decode().split()) == beklenen, veri
+
+        kabuk.run("yardim", kurulu_adlar)
         ileti97.dene(kabuk)
         kabuk.shutdown()
     print(f"QEMU kılavuz: {len(komutlar)} komut ve çıktı eşit")

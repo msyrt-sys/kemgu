@@ -38,6 +38,12 @@ for kip in os.environ.get('ISTISNA_KIPLER','de ud gp pf df oob eksi').split():
    assert 'HLT=1' in regs,regs
    assert ser.read_text().count('K11_BOOT\n')==1,'yeniden açıldı'
    if kip=='df':
+    # Python: 4+3*8+8 = TSS.IST1, IDT kapısı 16 bayt ve IST alanı +4.
+    ist=struct.unpack('<2Q',dump(symbols['kdl_x86_tss']+36,16))
+    assert ist==(symbols['kdl_ist1_ust'],symbols['kdl_ist2_ust'])
+    assert ist[0]<=symbols['kdl_ist2_alt']<ist[1]
+    for vek,sec in ((8,1),(2,2)):
+     assert dump(symbols['kdl_idt']+16*vek+4,1)[0]&7==sec,(vek,sec)
     rsp=int(re.search(r'RSP=([0-9a-f]+)',regs)[1],16)
     base=symbols['kdl_ist1_alt'];top=symbols['kdl_ist1_ust']
     assert base+512<rsp<top,(hex(rsp),hex(base),hex(top))
