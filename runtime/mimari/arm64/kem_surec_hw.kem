@@ -110,7 +110,7 @@ sabit KAP_SIG_CERCEVE: tam64=48;
     ver a>=KG_USER_MIN ve a<kap_kod_sonu() ve (a&3)==0;
 }
 çıplak işlev kap_sinyal_kaydet(r: tam64,kod: tam64,isleyici: tam64,kosucu: tam64) -> tam64 {
-    eğer kod!=KAP_SIG_KUL1 ve kod!=KAP_SIG_TERM { ver -22; }
+    eğer değil kg_sinyal_yakalanir(kod) { ver -22; }
     eğer (isleyici!=0 veya kosucu!=0) ve (değil kap_sinyal_pc(r,isleyici) veya değil kap_sinyal_pc(r,kosucu)) { ver -14; }
     değişken a: tam64=kap_sinyal_alani(r)+16;
     eğer kod==KAP_SIG_TERM { a=a+16; }
@@ -164,10 +164,10 @@ sabit KAP_SIG_CERCEVE: tam64=48;
         kg_yaz64(a,bek^((1 olarak tam64)<<KAP_SIG_DURDUR));
         ver 5;
     }
-    eğer kg_oku64(a+8)!=0 { ver 0; }
-    değişken kod: tam64=KAP_SIG_KUL1;
+    değişken kod: tam64=kg_sinyal_sec(bek,kg_oku64(a+8)!=0);
+    eğer kod==0 { ver 0; }
     değişken isleyici: tam64=a+16;
-    eğer (bek&((1 olarak tam64)<<KAP_SIG_TERM))!=0 { kod=KAP_SIG_TERM; isleyici=a+32; }
+    eğer kod==KAP_SIG_TERM { isleyici=a+32; }
     kg_yaz64(a,bek^((1 olarak tam64)<<kod));
     değişken sp: tam64=kg_oku64(r);
     değişken yigin: tam64=kg_oku64(sp+264);
@@ -454,9 +454,33 @@ sabit AEL_TABAN: tam64=0x45200000;
 sabit AEL_ADET: tam64=3584;
 küresel değişken ael_bos: tam64=0;
 küresel değişken ael_sahip: tam64=0;
-küresel değişken ael_sira: tam64=0;
+kullan drivers::bellek::harita::{ BellekBolgesi };
+kullan drivers::bellek::cerceve::{ CerceveAyirici, cerceve_yeni, ayir_ardisik, serbest_ardisik } olarak ael_bellek;
+küresel değişken ael_ayirici: tam64=0;
+
+// UEFI ve DTB aynı bit eşlemini kullanır. Harita ve diziler kabuk
+// oturumuna aittir, geçici ELF okuma bölgesinde oluşturulmaz.
+işlev ael_havuz() {
+    güvensiz {
+        eğer ael_ayirici!=0 { ver; }
+        değişken alan: BellekBolgesi=BellekBolgesi {taban:AEL_TABAN,uzunluk:AEL_ADET*4096,tur:1};
+        eşleş ael_bellek::cerceve_yeni([alan]) {
+            hata(e)=>{ver;}
+            tamam(d)=>{
+                değişken sakla: Dizi<CerceveAyirici> = [d];
+                değişken adres: *tam64=(&sakla) olarak *tam64;
+                ael_ayirici=kg_oku64(*adres);
+            }
+        }
+    }
+}
+çıplak işlev ael_harita() -> CerceveAyirici {
+    değişken p: *CerceveAyirici=ael_ayirici olarak *CerceveAyirici;
+    ver *p;
+}
 
 çıplak işlev ael_kur() -> mantıksal {
+    eğer ael_ayirici==0 { ver yanlış; }
     eğer ael_sahip!=0 { ver doğru; }
     değişken dtb: tam64=kdtb_adres();
     değişken son: tam64=AEL_TABAN+AEL_ADET*4096;
@@ -477,9 +501,11 @@ küresel değişken ael_sira: tam64=0;
 }
 çıplak işlev ael_ayir(r: tam64) -> tam64 {
     eğer ael_bos==0 { ver 0; }
-    iken kg_oku64(ael_sahip+ael_sira*8)!=0 { ael_sira=(ael_sira+1)%AEL_ADET; }
-    değişken pa: tam64=AEL_TABAN+ael_sira*4096;
-    kg_yaz64(ael_sahip+ael_sira*8,r); ael_bos=ael_bos-1;
+    değişken d: CerceveAyirici=ael_harita();
+    değişken pa: tam64=0;
+    eşleş ayir_ardisik(&değişken d,1) { hiç=>{ver 0;} değer(t)=>{pa=t;} }
+    değişken sira: tam64=(pa-AEL_TABAN)/4096;
+    kg_yaz64(ael_sahip+sira*8,r); ael_bos=ael_bos-1;
     kap_sifir(pa, 4096);
     ver pa;
 }
@@ -487,9 +513,16 @@ küresel değişken ael_sira: tam64=0;
     değişken tt: tam64=kg_oku64(r+8);
     eğer tt!=0 { kat_asid_yayin(tt); }
     değişken i: tam64=0;
+    değişken d: CerceveAyirici=ael_harita();
     iken i<AEL_ADET {
         değişken p: tam64=ael_sahip+i*8;
-        eğer kg_oku64(p)==r { kg_yaz64(p,0); ael_bos=ael_bos+1; }
+        eğer kg_oku64(p)==r {
+            eşleş serbest_ardisik(&değişken d,AEL_TABAN+i*4096,1) {
+                // Hatalı çerçeveyi sonraki sürece devretme.
+                hata(e)=>{kg_yaz64(p,-1);}
+                tamam(v)=>{kg_yaz64(p,0); ael_bos=ael_bos+1;}
+            }
+        }
         i=i+1;
     }
     free(kg_oku64(r+144) olarak *tam8);
@@ -656,6 +689,7 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
         eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==r { ael_kapat(c); }
         i=i+1;
     }
+    eğer av_paket_sahibi==r { av_paket_sahibi=0; }
     afd_uclari_birak(r); afd_sonlandir(r);
     eğer kg_oku64(r+96)!=0 { free(kg_oku64(r+96) olarak *tam8); }
     kg_yaz64(ael_isler+(kg_oku64(d+120)-32)*8,0);

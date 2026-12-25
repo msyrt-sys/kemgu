@@ -47,7 +47,7 @@ def dagitici(dallar_icin=None):
     dosyalar = {
         "runtime/mimari/x86_64/kem_gorev_hw.kem": ("kdl_syscall_isle", {"arg", "arg2", "arg3"}),
         "runtime/mimari/x86_64/kem_surec_hw.kem": ("kxs_hizmet", {"a", "b", "c"}),
-        "test/ornekler/kem_os_x86_vfs_ortak.kem": ("ksv_dagit", {"a", "c", "d"}),
+        "test/ornekler/kem_os_vfs_ortak.kem": ("ksv_dagit", {"a", "c", "d"}),
     }
     kaynaklar = {yol: Path(yol).read_text(encoding="utf-8") for yol in dosyalar}
     sabitler = dict(re.findall(

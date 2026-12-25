@@ -492,6 +492,18 @@ işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>
     ver son+1;
 }
 
+// İki kullanıcı ABI'sinde de aynı iki sinyal yakalanabilir. İşleyicinin
+// içinden ikinci kez girme. Aynı anda gelmişse önce SONLANDIR teslim edilir.
+çıplak işlev kg_sinyal_yakalanir(kod: tam64) -> mantıksal {
+    ver kod==10 veya kod==15;
+}
+çıplak işlev kg_sinyal_sec(bek: tam64,etkin: mantıksal) -> tam64 {
+    eğer etkin { ver 0; }
+    eğer (bek&(1<<15))!=0 { ver 15; }
+    eğer (bek&(1<<10))!=0 { ver 10; }
+    ver 0;
+}
+
 // ABI sürümüne göre çağrının gerçekten yazacağı uzunluğu hesapla.
 çıplak işlev kg_olcum_boyu(n: tam64) -> tam64 {
     eğer n<48 { ver -22; }

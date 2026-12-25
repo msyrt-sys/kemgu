@@ -1,73 +1,7 @@
 // Yalnız kullanıcı komutu süresince canlıdır. Kabuk disk tablosunu paylaşır,
 // konum ve çalışma dizini süreç kopyasındadır.
-sabit KX_SIS_KILITLE: tam64 = 95;
-sabit KX_SIS_SINYAL_KAYDET: tam64 = 96;
-sabit KX_SIS_SINYAL_DON: tam64 = 97;
-sabit KX_SIS_SINYAL_GONDER: tam64 = 98;
 sabit KSV_KULLANICI1: tam64 = 10;
 sabit KSV_SONLANDIR: tam64 = 15;
-sabit KX_SIS_SOKET: tam64 = 74;
-sabit KX_SIS_BAGLA: tam64 = 75;
-sabit KX_SIS_BAGLAN_DINLE: tam64 = 76;
-sabit KX_SIS_KABUL: tam64 = 77;
-sabit KX_SIS_GONDER: tam64 = 78;
-sabit KX_SIS_AL: tam64 = 79;
-sabit KX_SIS_UDP_GONDER_HEDEF: tam64 = 80;
-sabit KX_SIS_UDP_AL_KAYNAK: tam64 = 81;
-sabit KX_SIS_DNS_COZ: tam64 = 82;
-sabit KX_SIS_AG_BILGI: tam64 = 83;
-sabit KX_SIS_SOKET_SECENEK: tam64 = 84;
-sabit KX_SIS_BEKLE_COKLU: tam64 = 85;
-sabit KX_SIS_ICMP_YANKI: tam64 = 86;
-sabit KX_SIS_DOSYA_AKIS: tam64 = 89;
-sabit KX_SIS_PAKET_HEDEF: tam64 = 90;
-sabit KX_SIS_AG_KAYIT: tam64 = 88;
-sabit KX_SIS_YAZMAYI_KAPAT: tam64 = 87;
-sabit KX_SIS_BORU: tam64 = 69;
-sabit KX_SIS_BASLAT_ESLEMELI: tam64 = 70;
-sabit KX_SIS_AC: tam64 = 41;
-sabit KX_SIS_KAPAT: tam64 = 42;
-sabit KX_SIS_OKU: tam64 = 43;
-sabit KX_SIS_KONUMLA: tam64 = 45;
-sabit KX_SIS_BILGI: tam64 = 46;
-sabit KX_SIS_DIZIN_OKU: tam64 = 47;
-sabit KX_SIS_OLUSTUR_DIZIN: tam64 = 48;
-sabit KX_SIS_SIL: tam64 = 49;
-sabit KX_SIS_SIL_DIZIN: tam64 = 50;
-sabit KX_SIS_KOPYALA: tam64 = 71;
-sabit KX_SIS_PING: tam64 = 73;
-sabit KX_SIS_TASI: tam64 = 72;
-sabit KX_SIS_YENIDEN_ADLANDIR: tam64 = 51;
-sabit KX_SIS_CALISMA_DIZINI_AL: tam64 = 52;
-sabit KX_SIS_CALISMA_DIZINI_DEGISTIR: tam64 = 53;
-sabit KX_SIS_ESITLE: tam64 = 54;
-sabit KX_SIS_TUS_BEKLE: tam64 = 55;
-sabit KX_SIS_SAAT: tam64 = 56;
-sabit KX_SIS_MASA_DURUM: tam64 = 99;
-sabit KX_SIS_SISTEM_OLCUM: tam64 = 100;
-sabit KX_SIS_UYU: tam64 = 57;
-sabit KX_SIS_BASLAT: tam64 = 58;
-sabit KX_SIS_BEKLE: tam64 = 59;
-sabit KX_SIS_SUREC_LISTESI: tam64 = 60;
-sabit KX_SIS_EKRAN_BILGI: tam64 = 61;
-sabit KX_SIS_EKRAN_YAZ: tam64 = 62;
-sabit KX_SIS_EKRAN_TEMIZLE: tam64 = 63;
-sabit KX_SIS_IMLEC: tam64 = 64;
-sabit KX_SIS_PIKSEL_SATIRI: tam64 = 68;
-sabit KX_SIS_PIKSEL_DIKDORTGENI: tam64 = 103;
-sabit KX_SIS_PIKSEL_SATIRI_OKU: tam64 = 104;
-sabit KX_SIS_MASA_AYAR_YAZ: tam64 = 105;
-sabit KX_SIS_MASA_GOP: tam64 = 106;
-sabit KX_SIS_MASA_KILIT: tam64 = 107;
-sabit KX_SIS_MASA_SES: tam64 = 108;
-sabit KX_SIS_MASA_GUC: tam64 = 109;
-sabit KX_SIS_MASA_DONANIM: tam64 = 110;
-sabit KX_SIS_USB_CIKAR: tam64 = 111;
-sabit KX_SIS_GOP_PARLAKLIK: tam64 = 112;
-sabit KX_SIS_DOSYA_KIPI: tam64 = 113;
-sabit KX_SIS_ONPLAN_BASLAT: tam64 = 67;
-sabit KX_SIS_FARE_BEKLE: tam64 = 65;
-sabit KX_SIS_OLAY_BEKLE: tam64 = 66;
 sabit KSV_STDERR_ESLE: tam32 = -8;
 sabit KSV_STDERR_KONSOL: tam32 = -9;
 sabit KSV_TUS_KAPASITE: tam32 = 256;
@@ -663,7 +597,7 @@ işlev ksv_uyu(ms: tam64) -> tam64 {
     eğer son<=0 { ver son; }
     ver kxs_beklet(KXS_UYUYOR,son,-1);
 }
-işlev ksv_baslat(b: &değişken KsvBaglam,yol: tam64,adresler: tam64,onplan: mantıksal,esleme: tam64) -> tam64 {
+işlev kv_baslat(b: &değişken KsvBaglam,yol: tam64,adresler: tam64,onplan: mantıksal,esleme: tam64) -> tam64 {
     güvensiz { eğer onplan ve kxs_pid != kxs_on_pid { ver -13; } }
     değişken gir: KsvFd = ksv_fd_bos(); değişken cik: KsvFd = ksv_fd_bos();
     eğer esleme != 0 {
@@ -1075,7 +1009,7 @@ işlev ksv_fare_al(b: &değişken KsvBaglam,p: tam64) -> tam64 {
     }
     ver 1;
 }
-işlev ksv_olay(b: &değişken KsvBaglam,p: tam64,maske: tam64,ms: tam64,num: tam64) -> tam64 {
+işlev kv_olay(b: &değişken KsvBaglam,p: tam64,maske: tam64,ms: tam64,num: tam64) -> tam64 {
     güvensiz { eğer kxs_pid!=ks_grafik_pid() { ver -13; } }
     // 4. bit Ctrl+C/Z'nin çekirdek kısayolu yerine ham klavye olayı olmasını ister.
     eğer maske < 1 veya maske > 7 veya ms < -1 veya ms > 60000 { ver -22; }
@@ -1429,20 +1363,12 @@ küresel değişken ksv_paket_sahibi: tam64=0;
 işlev ksv_paket_hedef(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
     eğer n<1 veya n>256 { ver -22; } eğer değil kxs_aralik(p,n,doğru) { ver -14; }
     güvensiz { eğer ksv_paket_sahibi!=0 ve ksv_paket_sahibi!=kxs_pid { ver -16; } }
-    değişken sec: tam32= -1; değişken aday: tam32= -1;
-    eşleş kd_yol(&değişken b.disk,b.disk.cwd) { hata(e)=>{} tamam(y)=>{aday=y.indeks;} }
-    değişken i: tam32=0;
-    iken i<dizi_boyut(b.disk.baglar) {
-        değişken k: KabukBag=dizi_al(b.disk.baglar,i);
-        eğer i!=b.disk.ram_bag ve i!=b.disk.kok ve k.yazilabilir ve değil k.kesik ve kd_hub_bagli(&değişken b.disk,k.indeks) {
-            eğer sec<0 veya i==aday { sec=i; }
-        } i=i+1;
-    }
-    eğer sec<0 { ver -30; } değişken k: KabukBag=dizi_al(b.disk.baglar,sec);
-    değişken yol: metin=k.kayit.ad; değişken boy: tam32=metin_uzunluk(yol);
-    eğer n<=boy olarak tam64 { ver -34; } i=0;
-    iken i<boy { kis_buf_yaz8(p,i,metin_bayt(yol,i) olarak tam32); i=i+1; }
-    kis_buf_yaz8(p,boy,0); güvensiz { ksv_paket_sahibi=kxs_pid; } ver 0;
+    değişken sonuc: tam64=kv_paket_hedef(&değişken b.disk,p,n);
+    eğer sonuc==0 { güvensiz { ksv_paket_sahibi=kxs_pid; } }
+    ver sonuc;
+}
+işlev kv_paket_bagli(d: &değişken KabukDisk,i: tam32) -> mantıksal {
+    ver kd_hub_bagli(d,i);
 }
 
 işlev ksv_kilit_anahtari(d: &değişken KabukDisk,y: KabukYol) -> sonuç<DosyaKilitAnahtari,metin> {
@@ -1494,7 +1420,7 @@ işlev ksv_yurutulebilir(adr: tam64) -> mantıksal {
     güvensiz { ver (kxm_o64(kxs_pt+((adr-kxs_alt)/4096)*8)>>63)==0; }
 }
 işlev ksv_sinyal_kaydet(b: &değişken KsvBaglam,kod: tam64,isleyici: tam64,kosucu: tam64) -> tam64 {
-    eğer kod!=KSV_KULLANICI1 ve kod!=KSV_SONLANDIR { ver -22; }
+    eğer değil kg_sinyal_yakalanir(kod) { ver -22; }
     eğer isleyici!=0 veya kosucu!=0 {
         eğer değil ksv_yurutulebilir(isleyici) veya değil ksv_yurutulebilir(kosucu) { ver -14; }
     }
@@ -1568,29 +1494,7 @@ işlev ksv_sistem_olcum(d: &değişken KabukDisk,p: tam64,n: tam64) -> tam64 {
         kxm_y64(p+24,uefi_ayirici_al().toplam olarak tam64);
         kxm_y64(p+32,uefi_bos_say() olarak tam64); kxm_y64(p+40,ag_rx_bayt+ag_tx_bayt);
     }
-    eğer boy>=64 {
-        değişken toplam: tam64=0;
-        değişken bos: tam64=0-1;
-        değişken kurulu: mantıksal=yanlış;
-        güvensiz { kurulu=kv_ayar_sira>0 ve kv_ayar_sira==d.veri+1; }
-        eğer kurulu ve d.veri>=0 ve d.veri<dizi_boyut(d.baglar) {
-            değişken k: KabukBag=dizi_al(d.baglar,d.veri);
-            değişken birim: tam64=(k.bpb.kume_sektor olarak tam64)*(k.bpb.sektor_bayt olarak tam64);
-            toplam=k.bpb.kume_sayisi*birim;
-            eğer k.bpb.fsinfo>0 ve k.bpb.fsinfo<k.bpb.ayrilmis {
-                eşleş kd_oku(d,k.indeks,k.bolum.bas+(k.bpb.fsinfo olarak tam64),1) {
-                    hata(e)=>{}
-                    tamam(b)=>{
-                        eğer fat32_fsinfo_imzali(b) {
-                            değişken say: tam64=oku_le32(b,488);
-                            eğer say<=k.bpb.kume_sayisi { bos=say*birim; }
-                        }
-                    }
-                }
-            }
-        }
-        kxm_y64(p+48,toplam); kxm_y64(p+56,bos);
-    }
+    kv_olcum_disk(d,p,boy,d.veri);
     eğer boy>=72 { güvensiz { kxm_y64(p+64,kd_saat_dakika olarak tam64); } }
     eğer boy>=80 {
         güvensiz {
@@ -2095,22 +1999,54 @@ işlev ksv_masa_kilit(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
     ver -2;
 }
 
-işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
-    eğer num == KX_SIS_SISTEM_OLCUM { ver ksv_sistem_olcum(&değişken b.disk,a,c); }
-    eğer num == KX_SIS_MASA_AYAR_YAZ { ver ksv_masa_ayar_yaz(b,a,c,d); }
-    eğer num == KX_SIS_MASA_GOP { ver ksv_masa_gop(b,a); }
-    eğer num == KX_SIS_MASA_KILIT { ver ksv_masa_kilit(b,a,c); }
-    eğer num == KX_SIS_MASA_SES { ver ksv_masa_ses(b,a,c,d); }
-    eğer num == KX_SIS_MASA_GUC { ver ksv_masa_guc(b,a); }
-    eğer num == KX_SIS_MASA_DONANIM { ver ksv_masa_donanim(b,a,c); }
-    eğer num == KX_SIS_USB_CIKAR { ver ksv_usb_cikar(b,a); }
-    eğer num == KX_SIS_GOP_PARLAKLIK { ver ksv_gop_parlaklik(a); }
+işlev kv_ekran_isle(b: &değişken KsvBaglam,num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
+    ver ksv_ekran_isle(num,a,c,d);
+}
+işlev kv_abi_dosya(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     eğer num == KX_SIS_KILITLE { ver ksv_kilitle(b,a,c); }
+    eğer num == KX_SIS_PAKET_HEDEF { ver ksv_paket_hedef(b,a,c); }
+    eğer num == KX_SIS_DOSYA_AKIS { ver ksa_islem(b,a,c,d); }
+    eğer num == KX_SIS_BORU { ver kb_ac(b,a); }
+    eğer num == KX_SIS_AC { ver ksv_ac(b,a,c); }
+    eğer num == KX_SIS_OKU { ver ksv_oku(b,a,c,d); }
+    eğer num == KX_SIS_YAZ { ver ksv_yaz(b,a,c,d); }
+    eğer num == KX_SIS_KONUMLA { ver ksv_konumla(b,a,c,d); }
+    eğer num == KX_SIS_BILGI { ver ksv_bilgi(b,a,c); }
+    eğer num == KX_SIS_DOSYA_KIPI { ver ksv_dosya_kipi(b,a); }
+    eğer num == KX_SIS_DIZIN_OKU { ver ksv_dizin_oku(b,a,c,d); }
+    eğer num == KX_SIS_OLUSTUR_DIZIN veya num == KX_SIS_SIL veya num == KX_SIS_SIL_DIZIN { ver ksv_yol_isle(b,num,a); }
+    eğer num == KX_SIS_YENIDEN_ADLANDIR { ver ksv_aktar(b,a,c,doğru,doğru); }
+    eğer num == KX_SIS_KOPYALA { ver ksv_aktar(b,a,c,yanlış,yanlış); }
+    eğer num == KX_SIS_TASI { ver ksv_aktar(b,a,c,doğru,yanlış); }
+    eğer num == KX_SIS_CALISMA_DIZINI_AL { ver ksv_cwd_al(b,a,c); }
+    eğer num == KX_SIS_CALISMA_DIZINI_DEGISTIR { ver ksv_cwd_degistir(b,a); }
+    eğer num == KX_SIS_ESITLE { ver ksv_esitle(b); }
+    eğer num == KX_SIS_KAPAT {
+        eğer değil ksv_fd_gecerli(b,a) { ver 0-KX_HATA_BADF; }
+        değişken f: KsvFd=dizi_al(b.fds,a olarak tam32);
+        değişken hata_ucu: KsvFd=dizi_al(b.fds,2);
+        // Aynı açık dosyayı paylaşan stderr, stdout kapandığında konumu devralır.
+        eğer a==1 ve hata_ucu.acik ve hata_ucu.yol.indeks==KSV_STDERR_ESLE {
+            dizi_yaz(b.fds,2,f);
+        } değilse { kb_birak(f); }
+        güvensiz { dosya_kilit_birak(b.kilitler,kxs_pid,a); }
+        dizi_yaz(b.fds,a olarak tam32,ksv_fd_bos());
+        ver 0;
+    }
+    ver -38;
+}
+işlev kv_abi_surec(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
+    eğer num == KX_SIS_SISTEM_OLCUM { ver ksv_sistem_olcum(&değişken b.disk,a,c); }
     eğer num == KX_SIS_SINYAL_KAYDET { ver ksv_sinyal_kaydet(b,a,c,d); }
     eğer num == KX_SIS_SINYAL_DON { ver ksv_sinyal_don(b); }
     eğer num == KX_SIS_SINYAL_GONDER { ver ksv_sinyal_gonder(b,a,c); }
-    eğer num == KX_SIS_PAKET_HEDEF { ver ksv_paket_hedef(b,a,c); }
-    eğer num == KX_SIS_DOSYA_AKIS { ver ksa_islem(b,a,c,d); }
+    eğer num == KX_SIS_BEKLE { ver ksv_bekle(a,c); }
+    eğer num == KX_SIS_SUREC_LISTESI { ver ksv_surec_listesi(a,c); }
+    eğer num == KX_SIS_SAAT { ver ksv_saat(a); }
+    eğer num == KX_SIS_UYU { ver ksv_uyu(a); }
+    ver -38;
+}
+işlev kv_abi_ag(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     eğer num == KX_SIS_AG_KAYIT { ver sk_ag_kayit(a,c,d); }
     eğer num == KX_SIS_SOKET { ver sk_soket(b,a); }
     eğer num == KX_SIS_BAGLA { ver sk_bagla(b,a,c,d); }
@@ -2126,52 +2062,20 @@ işlev ksv_dagit(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64
     eğer num == KX_SIS_BEKLE_COKLU { ver sk_coklu(b,a,c,d); }
     eğer num == KX_SIS_ICMP_YANKI { ver sk_icmp(b,a,c,d); }
     eğer num == KX_SIS_YAZMAYI_KAPAT { ver sk_yari_kapat(b,a); }
-    eğer num == KX_SIS_BORU { ver kb_ac(b,a); }
-    eğer num == KX_SIS_BASLAT_ESLEMELI { ver ksv_baslat(b,a,c,yanlış,d); }
-    eğer num == KX_SIS_BASLAT { ver ksv_baslat(b,a,c,yanlış,0); }
-    eğer num == KX_SIS_ONPLAN_BASLAT { ver ksv_baslat(b,a,c,doğru,0); }
-    eğer num == KX_SIS_BEKLE { ver ksv_bekle(a,c); }
-    eğer num == KX_SIS_SUREC_LISTESI { ver ksv_surec_listesi(a,c); }
-    eğer num == KX_SIS_EKRAN_BILGI { ver ksv_ekran_isle(num,a,0,0); }
-    eğer num == KX_SIS_EKRAN_YAZ { ver ksv_ekran_isle(num,a,c,d); }
-    eğer num == KX_SIS_EKRAN_TEMIZLE { ver ksv_ekran_isle(num,a,0,0); }
-    eğer num == KX_SIS_PIKSEL_SATIRI { ver ksv_ekran_isle(num,a,c,d); }
-    eğer num == KX_SIS_PIKSEL_DIKDORTGENI veya num == KX_SIS_PIKSEL_SATIRI_OKU { ver ksv_ekran_isle(num,a,c,d); }
-    eğer num == KX_SIS_IMLEC { ver ksv_ekran_isle(num,a,c,d); }
-    eğer num == KX_SIS_FARE_BEKLE { ver ksv_olay(b,a,2,-1,65); }
-    eğer num == KX_SIS_OLAY_BEKLE { ver ksv_olay(b,a,c,d,66); }
-    eğer num == KX_SIS_AC { ver ksv_ac(b,a,c); }
-    eğer num == KX_SIS_OKU { ver ksv_oku(b,a,c,d); }
-    eğer num == KX_SIS_YAZ { ver ksv_yaz(b,a,c,d); }
-    eğer num == KX_SIS_KONUMLA { ver ksv_konumla(b,a,c,d); }
-    eğer num == KX_SIS_BILGI { ver ksv_bilgi(b,a,c); }
-    eğer num == KX_SIS_DOSYA_KIPI { ver ksv_dosya_kipi(b,a); }
-    eğer num == KX_SIS_DIZIN_OKU { ver ksv_dizin_oku(b,a,c,d); }
-    eğer num == KX_SIS_OLUSTUR_DIZIN veya num == KX_SIS_SIL veya num == KX_SIS_SIL_DIZIN { ver ksv_yol_isle(b,num,a); }
-    eğer num == KX_SIS_YENIDEN_ADLANDIR { ver ksv_aktar(b,a,c,doğru,doğru); }
-    eğer num == KX_SIS_KOPYALA { ver ksv_aktar(b,a,c,yanlış,yanlış); }
     eğer num == KX_SIS_PING { ver ag_ping_iste(a,c,d); }
-    eğer num == KX_SIS_TASI { ver ksv_aktar(b,a,c,doğru,yanlış); }
-    eğer num == KX_SIS_CALISMA_DIZINI_AL { ver ksv_cwd_al(b,a,c); }
-    eğer num == KX_SIS_CALISMA_DIZINI_DEGISTIR { ver ksv_cwd_degistir(b,a); }
-    eğer num == KX_SIS_ESITLE { ver ksv_esitle(b); }
-    eğer num == KX_SIS_TUS_BEKLE { ver ksv_olay(b,a,1,-1,55); }
-    eğer num == KX_SIS_SAAT { ver ksv_saat(a); }
+    ver -38;
+}
+işlev kv_abi_masa(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
+    eğer num == KX_SIS_MASA_AYAR_YAZ { ver ksv_masa_ayar_yaz(b,a,c,d); }
+    eğer num == KX_SIS_MASA_GOP { ver ksv_masa_gop(b,a); }
+    eğer num == KX_SIS_MASA_KILIT { ver ksv_masa_kilit(b,a,c); }
+    eğer num == KX_SIS_MASA_SES { ver ksv_masa_ses(b,a,c,d); }
+    eğer num == KX_SIS_MASA_GUC { ver ksv_masa_guc(b,a); }
+    eğer num == KX_SIS_MASA_DONANIM { ver ksv_masa_donanim(b,a,c); }
+    eğer num == KX_SIS_USB_CIKAR { ver ksv_usb_cikar(b,a); }
+    eğer num == KX_SIS_GOP_PARLAKLIK { ver ksv_gop_parlaklik(a); }
     eğer num == KX_SIS_MASA_DURUM { ver ksv_masa_durum(b); }
-    eğer num == KX_SIS_UYU { ver ksv_uyu(a); }
-    eğer num == KX_SIS_KAPAT {
-        eğer değil ksv_fd_gecerli(b,a) { ver 0-KX_HATA_BADF; }
-        değişken f: KsvFd=dizi_al(b.fds,a olarak tam32);
-        değişken hata_ucu: KsvFd=dizi_al(b.fds,2);
-        // Aynı açık dosyayı paylaşan stderr, stdout kapandığında konumu devralır.
-        eğer a==1 ve hata_ucu.acik ve hata_ucu.yol.indeks==KSV_STDERR_ESLE {
-            dizi_yaz(b.fds,2,f);
-        } değilse { kb_birak(f); }
-        güvensiz { dosya_kilit_birak(b.kilitler,kxs_pid,a); }
-        dizi_yaz(b.fds,a olarak tam32,ksv_fd_bos());
-        ver 0;
-    }
-    ver 0-KX_HATA_NOSYS;
+    ver -38;
 }
 çıplak işlev ksv_cagir(rho: *tam8,baglam: tam64,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     değişken sonuc: tam64 = 0;
@@ -2253,18 +2157,9 @@ işlev ksa_veri(b: &değişken KsvBaglam,fd: tam64,p: tam64,n: tam64,yaz: mantı
     eğer yaz ve kxm_o64(t)!=2 { ver -9; }
     eğer n==0 { ver 0; }
     eğer değil kxs_aralik(p,n,değil yaz) { ver -14; }
-    değişken boy: tam64=kxm_o64(t+16);
-    eğer yaz {
-        eğer f.konum>kxm_o64(t+8)-n { ver -27; }
-        eğer f.konum>boy { ksa_sifir(t+4096+boy,f.konum-boy); }
-        ksa_kopya(t+4096+f.konum,p,n);
-        eğer f.konum+n>boy { kxm_y64(t+16,f.konum+n); }
-    } değilse {
-        eğer f.konum>=boy { ver 0; }
-        eğer n>boy-f.konum { n=boy-f.konum; }
-        ksa_kopya(p,t+4096+f.konum,n);
-    }
-    f.konum=f.konum+n; dizi_yaz(b.fds,fd olarak tam32,f); ver n;
+    değişken say: tam64=kv_akis_veri(t,f.konum,p,n,yaz);
+    eğer say>0 { f.konum=f.konum+say; dizi_yaz(b.fds,fd olarak tam32,f); }
+    ver say;
 }
 işlev ksa_ram(d: &değişken KabukDisk,yol: metin,adres: tam64,boy: tam64,yaz: mantıksal) -> sonuç<mantıksal,metin> {
     eşleş ramfs_yer(&d.ram,yol) { hata(e)=>{ver hata(e);} tamam(y)=>{
