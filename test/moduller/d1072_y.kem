@@ -1,0 +1,2 @@
+kullan d1072_x;
+genel işlev cift(n: tam32) -> tam32 { eğer n == 0 { ver 0; } ver d1072_x::tek(n - 1) + 1; }

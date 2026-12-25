@@ -333,16 +333,20 @@ işlev afd_udp_yeni(t: tam64,tur: tam64) -> tam64 {
     eğer fd==16 { ver -24; }
     değişken s: tam64=t+8+fd*AFD_YUVA;
     kg_yaz64(s,t+8+AFD_META+(fd+1)*4096);
+    kap_sifir(kg_oku64(s)+4*AFD_UDP_ADIM,32);
     kg_yaz64(s+8,1); kg_yaz64(s+16,AFD_UDP);
     ver fd;
 }
 işlev afd_udp_bul(r: tam64,port: tam64) -> tam64 {
     değişken d: tam64=kg_oku64(r+144);
     değişken n: tam64=kg_oku64(d+72);
+    değişken elf: mantıksal=kg_oku64(d+120)!=0;
+    eğer elf { n=8; }
     değişken i: tam64=0;
     iken i<n {
         değişken g: tam64=d+KAP_KAYIT+i*KAP_BOY;
-        eğer kas_edin(g+24)!=4 {
+        eğer elf { güvensiz { g=kg_oku64(ael_isler+i*8); } }
+        eğer g!=0 ve kas_edin(g+24)!=4 {
             değişken t: tam64=afd_tablo(g);
             değişken f: tam64=3;
             iken f<16 {
@@ -424,6 +428,7 @@ işlev afd_hazir(t: tam64,fd: tam64) -> tam64 {
         eğer kg_oku64(r+40)<AFD_BORU_BOY { ver 2; }
         ver 0;
     }
+    eğer tur==AFD_TCP { ver kg_oku64(s+40); }
     eğer tur==AFD_UDP { eğer kg_oku64(s+32)>0 { ver 3; } ver 2; }
     eğer (kg_oku64(s+32)&1)!=0 { ver 2; }
     ver 1;
@@ -532,6 +537,8 @@ işlev afd_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: tam64
     değişken t: tam64=afd_tablo(r);
     eğer kg_oku64(t)!=kg_oku64(r+64) { ver -9; }
     eğer num== -1 {
+        değişken fd: tam64=3;
+        iken fd<16 { av_ag_birak(d,afd_yuva(t,fd)); fd=fd+1; }
         dosya_kilit_birak(d.kilitler,kg_oku64(t),-1);
         ver 0;
     }
@@ -598,10 +605,11 @@ işlev afd_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: tam64
             eğer boru {
                 afd_uc_kapat(s); ver 0;
             }
+            av_ag_birak(d,s);
             dosya_kilit_birak(d.kilitler,kg_oku64(t),a);
             afd_akis_birak(s); kap_sifir(s,AFD_YUVA); ver 0;
         }
-        eğer tur==AFD_UDP { ver -88; }
+        eğer tur==AFD_UDP veya tur==AFD_TCP veya tur==AFD_ICMP { ver -88; }
         eğer boru {
             eğer num==43 veya num==44 {
                 değişken sonuc: tam64=afd_boru_bayt(t,s,b,c,num==44);

@@ -1,0 +1,10 @@
+tests/drivers/mk/104-masa.mk	calistir_arm_oturum104 calistir_ayar104 calistir_ag104 calistir_kapi_kayit calistir_kapi_butcesi
+tests/qemu/oturum104.py	calistir_arm_oturum104
+tests/qemu/masa104.py	calistir_ayar104
+tests/qemu/ayar104.kem	calistir_ayar104
+tests/qemu/sabotaj104.py	calistir_arm_oturum104 calistir_ayar104 calistir_ag104
+tests/qemu/ag104.py	calistir_ag104
+tests/qemu/ag104.kem	calistir_ag104
+tests/qemu/uyandir104.kem	calistir_ag104 calistir_arm_surec103
+tests/qemu/olcum104.py	calistir_ayar104 calistir_arm_oturum104
+docs/drivers/codex104_*	calistir_belge_kapisi

@@ -1,0 +1,5 @@
+// [D-1072] `d1072_es` bu dosyayı içe aktarıyor: giriş dosyasının ikinci kopyası oluşur, sayaç iki yerde sayardı (3 yerine 2) → T051.
+kullan d1072_es;
+küresel değişken say: tam32 = 0;
+genel işlev artir() -> tam32 { güvensiz { say = say + 1; ver say; } ver 0; }
+işlev main() -> tam32 { artir(); d1072_es::iki(); ver artir(); }

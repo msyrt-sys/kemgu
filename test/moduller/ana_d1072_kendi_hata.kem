@@ -1,0 +1,3 @@
+// [D-1072] Giriş dosyası kendini içe aktarır → T051. Ad kullanılmıyor: ret yalnız bu kuraldan gelir.
+kullan ana_d1072_kendi_hata;
+işlev main() -> tam32 { ver 2; }

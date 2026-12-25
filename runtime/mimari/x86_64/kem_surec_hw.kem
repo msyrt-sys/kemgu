@@ -74,14 +74,7 @@ küresel değişken kxs_terminal_boyutlari: tam64 = 0;
     ver 0;
 }
 çıplak işlev kxs_pid_yuva(pid: tam64) -> tam64 {
-    eğer pid <= 0 { ver -1; }
-    değişken i: tam64 = 0;
-    iken i < KXS_YUVA_ADEDI {
-        değişken r: tam64 = kxs_baglam(i);
-        eğer kxm_o64(r+KXS_DURUM_OFS) != KXS_BOS ve kxm_o64(r+KXS_PID_OFS) == pid { ver i; }
-        i=i+1;
-    }
-    ver -1;
+    ver kg_pid_yuva(kxs_baglam(0),KXS_KAYIT_BOYU,KXS_DURUM_OFS,KXS_PID_OFS,pid);
 }
 küresel değişken kxs_havuz_dolu: tam64 = 0;
 çıplak işlev kxs_yuva_ayir() -> tam64 {
@@ -684,23 +677,22 @@ sabit SMP_IS_CAL: mantıksal = doğru;
         değişken maske:tam64=ipi_oku(q);
         eğer maske!=0 {
             değişken bas:tam64=ipi_oku(q+8);
-            değişken j:tam64=0;
-            iken j<KXS_YUVA_ADEDI {
-                değişken y:tam64=(bas+j)%KXS_YUVA_ADEDI;
-                eğer (maske&(1<<y))!=0 {
-                    değişken m:tam64=kzs_is(y);
-                    değişken bag:tam64=ipi_oku(m+KZS_YAKINLIK);
-                    eğer bag==0 veya bag==no+1 {
-                        ipi_yaz(q,maske^(1<<y)); ipi_yaz(q+8,kxs_pay_sonraki(y));
-                        ipi_yaz(m,2); ipi_yaz(m+KZS_SON_CPU,no);
-                        ipi_yaz(kzs_kilit()+32,ipi_oku(kzs_kilit()+32)-1);
-                        değişken yerel:tam64=kzs_kuyruk(no);
-                        ipi_yaz(yerel+16,ipi_oku(yerel+16)+1);
-                        eğer k>0 { ipi_yaz(yerel+24,ipi_oku(yerel+24)+1); }
-                        ver y;
-                    }
+            değişken aday:tam64=maske;
+            değişken y:tam64=kg_hazir_sec(aday,bas,KXS_YUVA_ADEDI);
+            iken y>=0 {
+                değişken m:tam64=kzs_is(y);
+                değişken bag:tam64=ipi_oku(m+KZS_YAKINLIK);
+                eğer bag==0 veya bag==no+1 {
+                    ipi_yaz(q,maske^(1<<y)); ipi_yaz(q+8,kxs_pay_sonraki(y));
+                    kg_is_sahiplen(m,m+KZS_SON_CPU,no);
+                    ipi_yaz(kzs_kilit()+32,ipi_oku(kzs_kilit()+32)-1);
+                    değişken yerel:tam64=kzs_kuyruk(no);
+                    ipi_yaz(yerel+16,ipi_oku(yerel+16)+1);
+                    eğer k>0 { ipi_yaz(yerel+24,ipi_oku(yerel+24)+1); }
+                    ver y;
                 }
-                j=j+1;
+                aday=aday^(1<<y);
+                y=kg_hazir_sec(aday,bas,KXS_YUVA_ADEDI);
             }
         }
         eğer değil SMP_IS_CAL { ver -1; }
