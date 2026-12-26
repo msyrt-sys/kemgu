@@ -1077,7 +1077,7 @@
 - [x] G183 (✓ D-1141) [S] (D-1117 sırasında ölçüldü) `stdlib::ag::al` modül dışından kullanılamıyor: `AlSonuc` alanları `genel` değil, `a.veri` ve `a.b` T045 veriyor. `calistir_ag_kosum` modülü
   test dosyasıyla birleştirip derlediği için görmüyor. Öneri: iki alana `genel` (`dosya` `SatirSonuc` gibi) + `kullan` ile derlenen bir örnek.
 - [x] G184 (✓ D-1142) [S] (G131'den kalan) çekirdek `metin_birlestir`inde 2^31 bayt sınırı yok (konakta D-1080 panik); yalnız 2 GB'tan büyük yığını olan çekirdekte görünür.
-- [ ] G185 [S] (D-1118 sırasında görüldü) `runtime/kdl_kanal.c` (sabit halka) 3'ten büyük kapasitede boş işaretçi döner, `gonder`/`al` boş işaretçiyi sınamaz. Yalnız `test/bare_metal/kanal_arm.c`
+- [x] G185 (✓ D-1143) [S] (D-1118 sırasında görüldü) `runtime/kdl_kanal.c` (sabit halka) 3'ten büyük kapasitede boş işaretçi döner, `gonder`/`al` boş işaretçiyi sınamaz. Yalnız `test/bare_metal/kanal_arm.c`
   bağlıyor (kapasite 3). Çekirdek `kem_heap.kem` kullanıyor. Öneri: dosyayı ve örneğini kaldırmak.
 - [ ] G186 [S] (G182'den kalan) `fibonacci(-3)` -3, `faktoriyel(-3)` 1 dönüyor (matematikte tanımsız) → panik mi, belge mi, karar bekliyor.
 - [x] G128 [M] (D-1095) (sessiz yanlış avı, GÜVENLİK, SESSİZ) `otp_anahtar_uret` sabit tohumlu xorshift64 kullanıyor: iki ayrı koşu AYNI 16 baytı yazdı (`4d3bc3244c84572d…`). "Tek
@@ -6423,3 +6423,6 @@
 - 2026-12-26 — **D-1142 (G184): çekirdek `metin_birlestir`i konakla aynı sınırda panik verir.** Sonuç 2^31 bayta varınca `PANIK: metin cok uzun (2^31 bayt siniri)` (`runtime/kem_dizi_genis.kem`;
   iki çekirdek ve kullanıcı süreçleri bunu bağlar). Çekirdekte metni büyüten başka işlev yok. Örnek: `test/bellek_bitti/uzun.kem` çekirdek bölümüyle de bağlanıp konakta koşar; eski hâli eksi
   uzunluk veriyordu (çıkış 3). `kanal_cekirdek.py` yerine iki bölümü de kuran `test/bellek_bitti/cekirdek_bolum.py` geldi.
+- 2026-12-26 — **D-1143 (G185): `runtime/kdl_kanal.c`/`.h` kaldırıldı.** Sayım: tek kullanıcı `test/bare_metal/kanal_arm.c` (`calistir_kanal_test_arm`). Örnek artık çekirdeğin kendi kanalını
+  (`kem_heap.kem` kanal bölümü, `cekirdek_bolum.py` ile ayrılıp arm64'e derlenir) bağlıyor; iki görev, kapasite 3, 10 ileti yeşil (KVM'de gerçek ARM çekirdeği). Boş işaretçi dönen yol
+  dosyayla birlikte gitti: ortak kanal ya kurulur ya panik verir. `selfhost/codegen.kem` satır 7533'teki yorum eski dosya adını anıyor (bu dalda dokunulmadı).

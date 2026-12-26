@@ -1489,7 +1489,7 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
  *   - dolu kanalda kdl_kanal_gonder mesaji SESSIZCE DUSURUYORDU.
  * R-KANAL sahiplik transferi bunlarla bozulur (transfer edilmemis deger
  * alinmis gorunur). Artik her iki yon de kosul degiskeniyle BLOKLAR —
- * bare-metal kdl_kanal.c'nin (preemption altinda busy-wait) semantigiyle
+ * cekirdek kanalinin (kem_heap.kem, preemption altinda busy-wait) semantigiyle
  * ayni sozlesme, host'ta uygun ilkelle. */
 typedef struct {
     int64_t *veri;   /* D-295: i64 tasima (isaretci/tam64 T icin) */

@@ -1,6 +1,6 @@
 // kem_kanal_abi.kem — [D-527] `kanal` ABI'sinin BARE-METAL yüzeyi.
 // ============================================================================
-// NEDEN: `runtime/kdl_kanal.h` çekirdek-düzeyi SPSC kanalı gerçekler ve imzası
+// NEDEN: çekirdek kanalı (`runtime/kem_heap.kem`) SPSC kanalı gerçekler ve imzası
 // host sürümüyle BİLEREK AYNIDIR (`kdl_kanal_olustur(i32)` / `_gonder(ptr,i64)`
 // / `_al(ptr)`). Ama depoda `runtime/*.kem` ya da `kem_os.kem` içinde
 // `kanal_oluştur/gönder/al` KULLANAN TEK BİR SATIR YOKTU (ölçüldü) — yani
