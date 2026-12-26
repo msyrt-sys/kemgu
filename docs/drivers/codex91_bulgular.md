@@ -12,7 +12,7 @@ Tohum 91 ile 26.100 farklı türevden 3.419'u iki kipte de reddedildi. Üç tan�
 
 ## C91-001 · İki dosyanın özel yapı adları çakışıyor
 
-**Açık.** [Dil tanımında DT-MOD-001](../../belgeler/dil/KEMGU_Dil_Tanimi_1.0.md#dt-mod-001) bir dosyanın çağıranın özel adlarını devralmadığını belirtir. DT-MOD-002 uyarınca üyeler varsayılan olarak özeldir. DT-TIP-004 uyarınca seçilen alan ilgili yapıya aittir. Aşağıdaki iki dosya arasında yalnızca açık işlev ve bir tam32 değeri geçiyor.
+**Kapandı (D-1044, kapı kaydı D-1120).** [Dil tanımında DT-MOD-001](../../belgeler/dil/KEMGU_Dil_Tanimi_1.0.md#dt-mod-001) bir dosyanın çağıranın özel adlarını devralmadığını belirtir. DT-MOD-002 uyarınca üyeler varsayılan olarak özeldir. DT-TIP-004 uyarınca seçilen alan ilgili yapıya aittir. Aşağıdaki iki dosya arasında yalnızca açık işlev ve bir tam32 değeri geçiyor.
 
 `test/ornekler/01_merhaba.kem` girdisinin 42 dönüşünden küçültülen `kok.kem`
 
