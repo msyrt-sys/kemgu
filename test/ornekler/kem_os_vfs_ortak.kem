@@ -679,7 +679,10 @@ işlev kd_yol(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
                 değişken sistem: tam32=kd_sistem_bolumu(d);
                 eğer sistem>=0 { ver tamam(KabukYol {indeks:sistem,yol:yol_birlestir(xs)}); }
             }
-            eğer bm_esit(ad,"ev") { güvensiz { takma=kv_ev_sira-1; } }
+            eğer bm_esit(ad,"ev") {
+                güvensiz { takma=kv_ev_sira-1; }
+                eğer d.kok>=0 ve d.kok==kv_ag_ram(d) { takma=d.kok; }
+            }
             değişken ayar: tam32=-1;
             güvensiz { ayar=kv_ayar_sira-1; }
             eğer ayar>=0 {

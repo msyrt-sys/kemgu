@@ -903,7 +903,6 @@ işlev kd_ag_ram(d: &değişken KabukDisk,adres: tam64,boy: tam64) -> sonuç<man
                             k.yazilabilir=yanlış;
                             dizi_yaz(d.baglar,sira,k);
                             d.kok=sira;
-                            güvensiz { kv_ev_sira=sira+1; }
                             d.cwd="/ev";
                         } }
                     }
@@ -5415,11 +5414,11 @@ işlev ag_tcp_adim() {
 
 // omur86.kapasite ile aynı ölçü: geçici kabuk bölgesinin bağlı blokları.
 // Blok adresinden 16 bayt önce ayırıcının gerçek boy alanı bulunur.
-çıplak işlev kd_tur_kapasite() -> tam64 {
+işlev kd_tur_kapasite() -> tam64 {
     değişken bolge: tam64=kabuk_tur_bolge_oku();
     eğer bolge==0 { ver 0; }
     değişken blok: tam64=kxm_o64(bolge);
-    değişken kalan: tam64=kem_mmio_oku32(bolge+8);
+    değişken kalan: tam64=kxm_o64(bolge+8)&4294967295;
     değişken boy: tam64=0;
     iken kalan>0 ve blok!=0 {
         boy=boy+kxm_o64(blok-16);
