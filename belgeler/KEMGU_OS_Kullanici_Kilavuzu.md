@@ -61,7 +61,8 @@ ayrı satırda yaz. Dosyaları korumak için anlık görüntü kipini kapat.
 
 1. Seri konsolda `KABUK_HAZIR` satırını bekle.
 2. `cd /ev/veri` yaz. `yaz not.txt ilk`, `cat not.txt`, `yaz not.txt son` (var olan dosya için HATA var), `cat not.txt`, `echo son > not.txt`, `cat not.txt` ile önce iki kez ilk, sonra son yazdığını gör.
-3. `baslat masaustu terminal 2` ile iki pencere aç. `Sol` tek başına pencereyi taşımaz. `Super+Sol` ve `Super+Sağ` ile ikinci pencereyi ekranın iki yarısına sırayla yerleştir. `Esc` ile çık.
+3. İki mimaride de `baslat`, veri bölümünün bin dizininde bulduğu programın tam yolunu `argv[0]` içinde verir (örneğin `/ev/bin/merhaba.elf`).
+   `baslat masaustu terminal 2` ile iki pencere aç. `Sol` tek başına pencereyi taşımaz. `Super+Sol` ve `Super+Sağ` ile ikinci pencereyi ekranın iki yarısına sırayla yerleştir. `Esc` ile çık.
 4. `ag ayarla 192.0.2.2/24 192.0.2.1` yaz. `indir http://192.0.2.1:8016/veri.bin sayfa.txt` ardından `cat sayfa.txt` ile Merhaba KEMGU satırını oku.
 5. `baslat duzenle /ev/veri/ilk.kem` yaz. Düzenleyicide `işlev main() -> tam32 { ver 42; }` yazıp `Enter`, `Ctrl+S` ve `Ctrl+Q` tuşlarına bas. `cat ilk.kem` ile kaynak satırını denetle. `kemgu derle ilk.kem` ardından `calistir /ev/veri/ilk.elf` yaz. Çıkış kodu 42 olmalı.
 6. Sorun yaşarsan `log kaydet /ev/veri/log.txt` ile günlüğü USB veri bölümüne kaydet.
@@ -334,7 +335,14 @@ Kurulu diskte ARM64 için derlenmiş `/ev/bin/masaustu.elf` varsa ve RAMFB
 bağlıysa `giris` başarılı olduğunda masaüstü açılır. Esc ile seri kabuğa
 dönebilirsin. RAMFB olmadan giriş doğrudan seri kabuğa döner. İki mimaride
 de program arama yoluna kurulan masaüstünü `baslat masaustu oturum` ile
-açabilirsin. ARM64 için virtio klavye ve tablet gerekir.
+açabilirsin. ARM64 için virtio klavye ve tablet gerekir. ELF kurulmamışsa
+çekirdek kendi masaüstünü açmaz. Terminalde örneğin
+`calistir /ev/bin/deneme.ks iki` yazabilirsin. Betik ayrı bir süreçte
+çalışır. Ön plandaki betiği Ctrl+C ile durdurabilirsin.
+`cd /ev/bin` ardından `calistir deneme.ks iki &` yazarsan aynı terminalde
+`echo` veya `pwd` kullanabilirsin. Pencere başına bir çocuk çalışır.
+İkinci iş için başka terminal aç ve Alt+Tab ile geçiş yap. Arka plandaki
+betiği Görev yöneticisinden durdurabilirsin. Bittiğinde çıkış kodu görünür.
 
 Yönetici oturumunda saat dilimi ve pencere yerleri etkin FAT32 veri
 bölümünün `/ayarlar` dizinine kaydedilir. Tema ve klavye düzeni

@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kapi"))
 from make_tarifleri import tarifleri_oku
-from siniflar import KOK, dogrula
+from siniflar import KOK, agac, dogrula
 from kaynak import konak
 
 TABLO = Path(__file__).with_name("bellek.tsv")
@@ -35,10 +35,20 @@ def main():
         cpu, mem = konak()
         print(json.dumps({"cpu": cpu, "kullanilabilir_mib": mem}))
         return
-    siniflar = dogrula(tarifleri_oku(KOK))
+    tarifler = tarifleri_oku(KOK)
+    siniflar = dogrula(tarifler)
     qemu = {k for k, s in siniflar.items() if s in ("x86-qemu", "arm-qemu")}
     # ARM ve x86 konuklarını birlikte açan karma kapı.
     qemu.add("calistir_bm_x86_ag_iki")
+    # Uzun deneylerin bellek tavanını da doğrula. Kısa takımın sınıf
+    # denetimine ve zamanlayıcısına uzun kapı sokma.
+    uzun = agac(tarifler, ("test_surucu_genis", "test_dayaniklilik")) - siniflar.keys()
+    for mimari in ("arm", "x86"):
+        sinif = tarifler.get(f"kapi_sinifi_uzun-{mimari}-qemu")
+        for ad in sinif.onkosullar if sinif else ():
+            if ad not in uzun or ad in qemu:
+                p.exit(1, f"Geçersiz veya tekrarlı uzun QEMU kapısı: {ad}\n")
+            qemu.add(ad)
     mevcut = tablo_oku().keys()
     if mevcut != qemu:
         p.exit(1, f"QEMU bellek tablosu: eksik={sorted(qemu - mevcut)}, fazla={sorted(mevcut - qemu)}\n")

@@ -1,5 +1,6 @@
 """RAMFB masaüstü piksellerini gerçek virtio-tablet olaylarıyla denetle."""
 from pathlib import Path
+import ramfb_eski
 import subprocess
 from traceback import print_exc
 
@@ -118,7 +119,7 @@ if __name__ == '__main__':
     try:
         with calisma_dizini(prefix=f'd33-arm-masa-{ad}-') as td:
             w = Path(td)
-            kos(w, derle(w / 'cekirdek', Path('build') / ad, Path('build/kem_os_comb.kem')))
+            kos(w, derle(w / 'cekirdek', Path('build') / ad, ramfb_eski.yaz(w)))
     except (AssertionError, RuntimeError, subprocess.CalledProcessError, TimeoutError) as e:
         print_exc()
         hatalar.append((ad, str(e)))

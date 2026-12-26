@@ -26,3 +26,5 @@ lint104:
 	@git diff --check origin/main -- tests/qemu/*104* tests/drivers/mk/104-* test/kapi_haritasi.d/104-* docs/drivers/codex104_*
 	@python3 -B -Werror -c 'import sys, pathlib; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*104.py tests/qemu/program103.py
 endif
+
+include tests/drivers/mk/105-oturum.mk

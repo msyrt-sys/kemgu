@@ -2,6 +2,7 @@
 import argparse
 from functools import partial
 from pathlib import Path
+import ramfb_eski
 from tempfile import TemporaryDirectory
 
 from PIL import Image
@@ -33,7 +34,7 @@ def kos(w, yaz=False):
     dosya = {"sistem": {"kullanicilar": kayit("yon", 1001, 0, "yonparola")},
              "ayarlar": {"sistem.cfg": b"ekran=1024x768\nklavye=us\n"},
              "": {"a-rapor.txt": "Bugün hava açık.".encode(), "resim.png": ornek[1]}}
-    with kabuk_ac(w / "vm", Path("build/kem_os.img").resolve(), True,
+    with kabuk_ac(w / "vm", ramfb_eski.imaj().resolve(), True,
                   dosyalar=dosya, ek=EK) as (c, q, _):
         parola_yurut(c, "giris yon", "yonparola", b"GIRIS yon\n")
         c.yaz(b"baslat masaustu oturum\n")
