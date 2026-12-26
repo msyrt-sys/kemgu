@@ -23,9 +23,9 @@ SKALER = (*TAM, *KES, 'metin', 'mantıksal')
 AD_HAVUZU = 'al ilk son gor v x y d o a b s u m k f q e r i c'.split()
 ADIM_SINIRI, CIKTI_SINIRI = 20000, 400
 DUGUM_SINIRI, DEYIM_BUTCESI = 2500, 60     # ifade düğümü: program başına (aşan program atılır), deyim başına (aşınca yaprak)
-ACIK = ('yük', 'tekkez_dizi', 'aynı_T', 'görev_işlevde', 'varsayılan_modül', 'kapanış_kapanış', 'hiç_desen', 'işlevli_ref', 'yapı_desen',
-        'metot_bağlam', 'alan_bağlam', 'mantıksal_yük', 'turbo_tip', 'desen_tip', 'kapanış_beklenen', 'ad_çakışması',
-        'alan_metot_adaş', 'en_küçük', 'ref_kapanış', 'metin_desen', 'iki_tip', 'özyineli_özellik', 'modül_adaş')
+ACIK = ('yük', 'tekkez_dizi', 'görev_işlevde', 'varsayılan_modül', 'kapanış_kapanış', 'hiç_desen', 'işlevli_ref', 'yapı_desen',
+        'metot_bağlam', 'alan_bağlam', 'mantıksal_yük', 'turbo_tip', 'desen_tip', 'ad_çakışması',
+        'ref_kapanış', 'metin_desen', 'iki_tip', 'özyineli_özellik', 'modül_adaş')
 
 
 class Olmaz(Exception):
@@ -287,7 +287,6 @@ class Uretici:
         self.kacin = kacin        # açık kusurların biçimleri (kapıda üretilmez)
         self.bozuk, self.bozuk_yeri = None, self.r.randrange(1, 26) if bozuk else 0
         self.kd = 0      # kapanış derinliği
-        self.serbest = False      # `kapanış_beklenen`: işlev tipli değer yalnız annotasyonsuz bağlamada çağrıdan gelir
         self.dugum, self.butce = 0, DEYIM_BUTCESI
         self.mantiksiz = 'mantıksal_yük' in kacin and self.r.random() < .5
         self.yuksuz = 'mantıksal_yük' in kacin and not self.mantiksiz
@@ -378,7 +377,7 @@ class Uretici:
     def sayi(self, t):
         bit, isaret = TAM[t]
         alt, ust = (-(1 << bit-1), (1 << bit-1)-1) if isaret else (0, (1 << min(bit, 63))-1)
-        v = self.r.choice([alt+1, alt+(t == 'tam32' and 'en_küçük' in self.kacin), ust, ust-1, 0, 1, 2, self.r.randint(-9 if isaret else 0, 9), self.r.randint(alt, ust)])
+        v = self.r.choice([alt+1, alt, ust, ust-1, 0, 1, 2, self.r.randint(-9 if isaret else 0, 9), self.r.randint(alt, ust)])
         if v < 0:
             s = f'(-{-v})'
         else:
@@ -496,8 +495,7 @@ class Uretici:
             d = 0
         if self.saf:
             return self.lit(t, d)
-        serbest, self.serbest = self.serbest, False
-        if d <= 0 or t[0] == 'İ' and not serbest and 'kapanış_beklenen' in self.kacin:
+        if d <= 0:
             return self.sans(.7) and self.degisken_oku(t) or self.lit(t, 0)
         c = [(3, 'ad'), (3, 'lit'), (3, 'çağrı'), (2, 'alan'), (1, 'metot'), (1, 'goz'), (1, 'kap'), (1, 'seç')]
         if t in TAM or t in KES or t in ('metin', 'mantıksal'):
@@ -964,12 +962,8 @@ class Uretici:
             if n.tur == 'ad':
                 raise Olmaz
         else:
-            self.serbest = True
-            try:
-                n, kacmaz = self.ifade(t, 3), False
-            finally:
-                self.serbest = False
-        anno = n.bag or self.sans(.5) and not (t[0] == 'İ' and n.k and n.tur != 'kapanış' and 'kapanış_beklenen' in self.kacin)
+            n, kacmaz = self.ifade(t, 3), False
+        anno = n.bag or self.sans(.5)
         v = V(self.ad(), t, kacmaz=kacmaz, kilit=t[0] == 'İ')
         s = N(None, [f'değişken {v.ad}{": "+ty(t) if anno else ""} = ', 0, ';'], [n], lambda o, k: o.__setitem__(v.no, kopya(k[0].ev(o))), False, 'değişken')
         self.ekle(v)
@@ -1556,12 +1550,11 @@ class Uretici:
                 self.ana.govde.d.append(self.yazdir(self.oku(v) if not v.kacmaz else self.yol_kok(v)))
 
     def yardimcilar(self):
-        q = 'Q' if 'aynı_T' in self.kacin else 'T'
-        T = ('T', q)
+        T = ('T', 'T')
 
         def ham(ad, imza, govde, par, ret, f):
-            b = Islev(self, ad, [(q, None)], par, ret)
-            b.metin = N(None, [f'işlev {b.im}<{q}>({imza}) -> {q} {{ {govde} }}'.replace('T>', q+'>').replace(': T', ': '+q)], [], None)
+            b = Islev(self, ad, [('T', None)], par, ret)
+            b.metin = N(None, [f'işlev {b.im}<T>({imza}) -> T {{ {govde} }}'], [], None)
             b.cagir = f
             return b
         self.kimlik = ham('kimlik', 'x: T', 'ver x;', [V('x', T)], T, lambda a: a[0])
@@ -1571,15 +1564,14 @@ class Uretici:
 
     def tps(self, n=None):
         n = self.r.choice([0, 0, 1, 1, 2]) if n is None else n
-        ek = str(len(self.bil)) if 'aynı_T' in self.kacin else ''
-        return [(a+ek, None) for a in self.r.sample(['T', 'A', 'U'], n)]
+        return [(a, None) for a in self.r.sample(['T', 'A', 'U'], n)]
 
     def b_yapi(self):
         r = self.r
         b = Tip(self, 'yapı', f'Y{len(self.bil)}')
         b.tps = self.tps()
         self.bag = Baglam('boş', b.tps)
-        adlar = r.sample(AD_HAVUZU[::2] if 'alan_metot_adaş' in self.kacin else AD_HAVUZU, r.randrange(1, 5))
+        adlar = r.sample(AD_HAVUZU, r.randrange(1, 5))
         b.alan = []
         for a in adlar:
             t = self.tip(1)
@@ -1656,7 +1648,7 @@ class Uretici:
             b.govde = govde
         b.par.append(n)
         v = V(self.ad('z'), b.ret)
-        cag = N(None, [f'eğer {n.ad} > 0 {{ değişken {v.ad}{"" if b.ret[0] == "İ" and "kapanış_beklenen" in self.kacin else ": "+ty(b.ret)} = {b.im}'+('::<'+', '.join(a for a, _ in b.tps)+'>' if b.tps else '')+'(',
+        cag = N(None, [f'eğer {n.ad} > 0 {{ değişken {v.ad}: {ty(b.ret)} = {b.im}'+('::<'+', '.join(a for a, _ in b.tps)+'>' if b.tps else '')+'(',
                        *self.arali(len(k)), f'{", " if k else ""}{n.ad} % 5 - 1); ver {v.ad}; }}'], k,
                 lambda o, k: (_ for _ in ()).throw(Don(b.cagir([*[kopya(x.ev(o)) for x in k], abs(o[n.no]) % 5-1]))) if o[n.no] > 0 else None, False, 'özyineleme')
         b.govde.d.insert(0, cag)
@@ -1697,7 +1689,7 @@ class Uretici:
             else:
                 ref = r.choice(['', 'r', 'm']) if t.tur == 'yapı' else r.choice(['', 'r'])
                 par, ret = self.imza([V('kendin', s, ref, kilit=ref == 'r')])
-                ad = r.choice(AD_HAVUZU[1::2] if 'alan_metot_adaş' in self.kacin else AD_HAVUZU)     # demetteki öteki programların alanlarıyla da çakışmasın
+                ad = r.choice(AD_HAVUZU)     # demetteki öteki programların alanlarıyla da çakışmasın
                 if (t.no, ad) in self.uygun_met or t.tur == 'yapı' and any(a == ad for a, _ in t.alan):
                     ad = f'm{len(self.bil)}'
                 m = Islev(self, ad, [], par, ret, s)

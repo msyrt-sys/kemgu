@@ -1,0 +1,12 @@
+// [D-1174] Yüksüz varyant yalın, yüklüsü çağrıyla yazılır; desende yük yazılmayabilir.
+çeşit C { A(Dizi<tam8>), B }
+çeşit G<T> { D(T), Y }
+yapı S { c: C; }
+işlev al(c: C) -> tam32 { eşleş c { C::A => { ver 1; } C::B => { ver 2; } } }
+işlev main() -> tam32 {
+    değişken c: C = C::B;
+    değişken g: G<tam32> = G::Y;
+    g = G::D(3);
+    değişken s = S { c: C::A([1]) };
+    ver al(C::A([])) + al(s.c) + al(c);
+}
