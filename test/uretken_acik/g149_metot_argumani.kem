@@ -1,0 +1,7 @@
+// beklenen: 42
+çeşit C { A, B(tam8) }
+uygula C { işlev f(kendin, x: Dizi<tam8>) -> tam32 { ver 42; } }
+işlev main() -> tam32 {
+    değişken c = C::A;
+    ver c.f([]);
+}

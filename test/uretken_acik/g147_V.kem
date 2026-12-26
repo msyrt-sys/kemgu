@@ -1,0 +1,5 @@
+genel çeşit C { B(tam8), D }
+özellik O {
+    işlev a(kendin) -> C { ver C::B(5); }
+}
+uygula O için C { }

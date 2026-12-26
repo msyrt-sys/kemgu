@@ -11,10 +11,14 @@ import signal
 import subprocess
 import tempfile
 import time
+try:
+    import resource
+except ImportError:      # Windows
+    resource = None
 
 BELLEK = 2_000_000 << 10            # `ulimit -v 2000000`
 CIKTI = 64 << 20
-POSIX = os.name != 'nt'
+POSIX = resource is not None
 _kapsam = None
 
 
@@ -26,7 +30,6 @@ class Sonuc:
 
 def _sinirla(bellek):
     def f():
-        import resource
         if bellek:
             resource.setrlimit(resource.RLIMIT_AS, (bellek, bellek))
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))

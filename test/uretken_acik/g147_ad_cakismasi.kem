@@ -1,0 +1,10 @@
+// beklenen: 42
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev f<T>(p: T) -> tam32 {
+    eşleş kimlik::<seçimlik<işlev() -> T>>(hiç) { değer(_) => { ver 1; } hiç => { ver 42; } }
+}
+işlev main() -> tam32 {
+    değişken s: sonuç<metin, metin> = kimlik::<sonuç<metin, metin>>(hata(""));
+    değişken b: tam32 = 1;
+    ver f(b);
+}

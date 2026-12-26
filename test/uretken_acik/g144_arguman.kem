@@ -1,0 +1,8 @@
+// beklenen: RET
+yapı Y { a: tam32; }
+uygula Y { işlev i(&kendin) -> dtam32 { ver 300; } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    kimlik::<Y>(Y { a: 1 }).i("x", 2);
+    ver 42;
+}

@@ -1085,6 +1085,55 @@
   0,063 → 0,556 sn (8,9 kat); dalga 102 ağacının (`kc102`) derleyicisinde 0,048 → 0,203 (4,2 kat). `calistir_girdi98`in eşiği 9: kapı yük altında kırmızı/yeşil oynuyor.
 - [ ] G154 [S] (D-1074 sırasında ölçüldü, eski) `generic` şekli `--llvm` n = 2000 → 8000'de 7,7 kat (0,032 → 0,249 sn, hızlı çekirdekte en az): eşik 9'a yakın,
   yük altında aynı kapıyı düşürebiliyor (10,1 ölçüldü).
+- G140–G149 ve G155–G159'un ortak notu: üretken sınama (`tools/derleme/uretken.py --karma`, `--karma --red`) bulguları. En küçük örnekler `test/uretken_acik/g<no>_*.kem`; ilk
+  satır doğru sonucu, `python3 tools/derleme/uretken_acik.py --yaz` ölçüleni yazar. Örnek düzelince `calistir_uretken` kırmızı olur ("KAPANDI"): maddeyi kapat,
+  örneği kalıcı korpusa taşı, `uretken_karma.py` `ACIK` / `uretken_bozuk.py` `ACIK_IHLAL` listesinden biçimi sil. Satır numaraları `selfhost/codegen.kem` 4a9915f0.
+- [ ] G140 [M] (SESSİZ YANLIŞ, bellek; üretken sınama) kapanış tutan alanın adı BAŞKA bir tipin metot adıyla aynıysa `y.m()` o metodun dönüş tipini alıyor.
+  Ölçülen: `m: işlev() -> dtam8` 200 → -56; `m: işlev() -> Dizi<tam64>` elemanı `Dizi<tam8>` gibi okunuyor (5000000000 → 705032704); `için d: ….r()` ÜRETİM hatası.
+  Olası kök: `metod_cagri_adi` (3037) son çare olarak adı tek olan metodu alıcının tipine bakmadan döndürüyor; `ifade_isz`/`fn_reisz_bul` onu okuyor. Alıcının tipi biliniyorsa "" dönmeli.
+- [ ] G141 [M] (SESSİZ YANLIŞ; üretken sınama) bağlamanın beklenen kapanış tipi, değerin İÇİNDEKİ çağrının kapanış argümanına sızıyor.
+  Ölçülen: `değişken z: işlev() -> tam8 = f(|| 300);` (f'nin parametresi `işlev() -> tam64`) içeride 44; kesirli dönüşte geçersiz IR. Yapı alanı ve dizi elemanı bağlamında da aynı.
+  Olası kök: `p.lam_bek_ret` bütün ilk değer boyunca kurulu kalıyor (13079, 12115, 12275); çağrı argümanı sınırında temizlenip parametre tipinden kurulmalı (12405 okuyor).
+- [ ] G142 [S] (SESSİZ YANLIŞ; üretken sınama) `tam32` işlemde yalın `-2147483648` işlemi 64 bite taşıyor.
+  Ölçülen: a = 2: `(a - (-2147483648)) olarak tam64` 2147483650 (doğrusu sarma: -2147483646); `(a - (-2147483648)) > 0` doğru çıkıyor. tam8/tam16/tam64 doğru.
+  Olası kök: literal genişliği eksiden önce, değere göre seçiliyor (`ifade_uret_ic` 10282: `lvc > 2147483647` → i64); tekli eksi altında 2147483648 i32 sayılmalı.
+- [ ] G143 [M] (SESSİZ, bellek; üretken sınama) yük isteyen varyant yüksüz yazılınca (`C::A`, `A(Dizi<tam8>)`) kabul ediliyor, yük ilklenmemiş kalıyor.
+  Ölçülen: Örnek SIGSEGV; sayı/metin yükünde çöp değer. `C::A()` doğru biçimde M003.
+  Olası kök: `m002_yapici_kontrol` (24700) yalnız ÇAĞRI düğümünde soruyor; değer konumundaki yalın `TK_YOL` için `cesit_varyant_pc != 0` → M003 yok.
+- [ ] G144 [M] (SESSİZ YANLIŞ; üretken sınama) alıcısı turbofish çağrı olan metot (`kimlik::<Y>(…).i()`) hiç denetlenmiyor.
+  Ölçülen: `değişken z: tam8 = kimlik::<Y>(..).i();` (i → dtam32 300) kabul, z = 44; yanlış tipli ve fazla argüman da kabul. `g().i()`, `d[0].i()` denetleniyor.
+  Olası kök: `metot_alici_tipi` (18549) → `tam_yapi_adi` bu alıcıda "?" veriyor, anahtar boş kalınca arite/argüman/dönüş denetimleri atlanıyor.
+- [ ] G145 [S] (SESSİZ YANLIŞ; üretken sınama) NaN için `n != n` yanlış.
+  Ölçülen: `n = 0.0 / 0.0; n != n` → yanlış (IEEE-754 ve C: doğru). `==`, `<` doğru.
+  Olası kök: `fcmp_pred` (4260) `!=` için `one` üretiyor, `une` olmalı.
+- [ ] G146 [S] (ÜRETİM; üretken sınama) işlevde `&Çeşit` referansı okunduysa (`*k`) sonraki `eşleş <metin> { "yb" => …}` üretilemiyor.
+  Ölçülen: "esles: bu tipte literal desen". Literal desen olmasa da metin baytlarından çeşit yükleniyor (sınır dışı okuma).
+  Olası kök: `p.son_ref` yapışkan: metin literali onu temizlemiyor, `eşleş` (12943) metni çeşit referansı sanıp yüklüyor. Skrutiniden önce `p.son_ref = ""`.
+- [ ] G147 [L] (ÜRETİM/IR; üretken sınama) generic örnek toplanmıyor ya da yanlış adla çakışıyor; `--check` OK, clang reddediyor.
+  Ölçülen: (a) örnek yalnız turbofish'te (`kimlik::<Dizi<Y<Y<dtam8>>>>([])`); (b) modüldeki generic tipin metodunda kurulan örnek; (c) modülde metot → generic işlev zinciri; (d) yük `T = mantıksal` (`{i8,i1}`/`{i8,i32}`); (e) modül özelliğinin varsayılan gövdesi kendi tipini kurunca; (f) `kimlik::<sonuç<metin,metin>>` ile `kimlik::<seçimlik<işlev() -> T>>` aynı `kimlik$i8ptrptr`; (g) özellik sınırlı generic'i çağıran (ya da özyineli) generic hiç çağrılmıyorsa kendi `U`suyla örnekleniyor; (h) `kimlik(hiç)` kabul edilip `@hiç` üretiyor (T014 olmalı).
+  Olası kök: a–c, e, g: örnek toplama geçişi turbofish argümanlarını ve modül kopyalarını gezmiyor; f: örnek adı düzleştirilmiş IR tipinden kuruluyor; d: yük tipi `mantıksal` için i32'ye düşüyor.
+- [ ] G148 [L] (KABUL; üretken sınama) reddedilmesi gereken on üç şekil geçiyor.
+  Ölçülen: Çalışanlar (en önemlisi önce): `T`li dizinin gözüne yanlış tip (`b[0] = "a"`, `m.c[0] = a`, desenden gelen `y.c[0] = "x"`: dizi belleği bozuluyor); yapı literalinde yinelenen alan (son değer kalır); çeşitte yinelenen varyant; `uygula O için Y`de özellikte olmayan metot; kısıtsız `T`de `a + a`; `kanal_al(gönderen(k))` (kilitlenir); değersiz işlevde `ver kendin.a`. IR'de düşenler: `değer(a, b)` deseni; çeşitte/`T`de olmayan metot; `kendin = "a"`; değersiz generic işlevde `ver x`.
+  Olası kök: göz ataması hedef tipi "?" iken susuyor (`tam_ifade` kullanılmalı); `m002_desen_kontrol` (24810) yalnız çeşit yolunu sayıyor; çeşit alıcı `yapi_var_mi`den geçmiyor (28599).
+- [ ] G149 [M] (YANLIŞ RET; üretken sınama) `[]`, `hiç` ve büyük literal bazı yerlerde beklenen tipi alamıyor (T014/T001/T013).
+  Ölçülen: `tekkez_olustur([])`; `C::B(tamam([]))`; `y.t = [Y { t: [], .. }]`; `d[0][0] = []`; çeşit metoduna `c.f([])`; `sonuç<Y, Dizi<tam64>> = hata([9223372036854775806, 0])`; iç desende `hiç` (`S::A(hiç)`) geçtikten sonra başka yerdeki `= hiç`; yapı deseninden gelen `a: Dizi<Y<U>>` adına ekleme; metot sonucundan annotasyonsuz bağlanan `a: Dizi<dtam64>`e `a = [1, dtam64 değer]` (T013).
+  Olası kök: beklenen tip düğümü (`dizi_bek_tn`/`gyb_bul`) bu kenarlarda kurulmuyor; iç desendeki `hiç` düğüm tipi düz ad tablosuna yazılıyor.
+- [ ] G155 [S] (YANLIŞ RET; üretken sınama) generic ve kapanış çevresinde beş yanlış ret.
+  Ölçülen: `f<T>` içinde `kimlik::<Y>(..).x()`, iki işlevin parametresi de `T` ise T007 (adlar farklıysa geçer); `f(y, y)` f herhangi bir görev başlatıyorsa L002; kapanış yükü olabilen çeşit döndüren metoda `kendin.a([])` G006; iki tip parametreli `f::<T, T>([], || x, x)` ve kapanışsız `f::<T>(&c, hiç, c, p)` G006 (`T` dönen çağrı; kampanyada ~700 programda bir).
+  Olası kök: T007: 28603 `aktif_gp_mi(p, mt)` ikame edilmemiş `T`yi çağıranınki sanıyor; L002: 27313 `ortak` dizinin göreve gerçekten gittiğine bakmıyor; G006: `[]` argümanın tipi bilinmeyince dönüş kapanış sayılıyor.
+- [ ] G156 [S] (KABUL; üretken sınama) başka modülün özel küreselini okumak (`güvensiz { L::G }`) geçiyor, üretim düşüyor ("yol cozulemedi").
+  Ölçülen: `L::G = 5` T022, `sabit` için T041 doğru; okumada T041 bekleniyor.
+  Olası kök: yol çözümünde gizlilik sorusu `sabit`/işlev/tip için var, `küresel` için yok.
+- [ ] G157 [S] (KABUL; üretken sınama) tekkez denetiminde iki açık.
+  Ölçülen: `iken doğru { değişken b = tekkez_olustur(1); … eğer i > 5 { imha(b); ver 42; } }` her turda bir değer sızdırıyor, L001 yok (`iken i > 0`da var); `b == b` tüketmeden okuyor.
+  Olası kök: sonsuz döngü gövdesinin sonu ulaşılamaz sayılıp kapsam sonu denetimi atlanıyor; `==` işleneninde lineer soru yok.
+- [ ] G158 [M] (ÇÖKME; üretken sınama) kullanıcının generic işlevi içe aktarılan modülün generic işleviyle adaşsa derleyici `--llvm`de yığın taşmasıyla ölüyor (139).
+  Ölçülen: modülde `g<Q>`, `C<A>`nın metodunda `g::<Dizi<A>>([])` ve `yapı W<U> { t: seçimlik<U>; }`; ana dosyada `işlev g<A>` içinde `C<Dizi<A>>` üzerinden o metot. `--check` OK.
+  Ana dosyadaki `g`nin adı değişince geçiyor.
+  Olası kök: örnekleme sırasında ikame ada bağlı kuruluyor; iki `g`nin/`C`nin `A`sı karışınca `A := Dizi<A>` oluşuyor, `tn_acik_mi` ↔ `tn_somut` (`subst_dugum`) sonsuz iniyor.
+- [ ] G159 [S] (BELLEK; üretken sınama) `T`yi birden çok varyantta taşıyan çeşit iç içe geçince tipin IR metni üstel büyüyor (yükler yan yana duruyor).
+  Ölçülen: `çeşit C<T> { A(T), B(T), D(T, T) }`, `C<C<…<tam8>…>>` derinlik 6: 0,3 MB IR, 7: 1,3 MB, 8: `--llvm` 2 GB sınırında "bellek bitti" (yalnız 65 bin alan). Rastgele programlarda 14 binde iki.
+  Olası kök: örnek tipi her kullanımda açık yazılıyor, adlandırılmış tip (`%C$…`) yok; ara dizgiler de bırakılmıyor. G123 ile birlikte bakılmalı.
 - [x] G123 (✓ D-1075, ölçüldü, değişiklik yok) [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
   FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.

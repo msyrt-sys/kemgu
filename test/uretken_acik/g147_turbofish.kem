@@ -1,0 +1,7 @@
+// beklenen: 42 0
+yapı Y<T> { a: T; }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    yazdir_tam(dizi_boyut(kimlik::<Dizi<Y<Y<dtam8>>>>([])));
+    ver 42;
+}

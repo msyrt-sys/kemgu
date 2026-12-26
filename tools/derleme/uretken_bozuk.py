@@ -7,6 +7,9 @@ import re
 from uretken_karma import KES, SKALER, TAM, Bildirim, N, Olmaz, Tip, V, ik, opak, parcalari, ty
 
 TAMLAR = list(TAM)
+# Açık kusurların ihlalleri (test/uretken_acik, LOOP): kapıda üretilmez, `--acik` ile üretilir. Kusur kapanınca satırı SİL.
+ACIK_IHLAL = ('yük eksik (parantezsiz)', 'metot alıcısı', 'desen yükü sayısı', 'alan yinelenen', 'yinelenen varyant', 'fazla özellik yöntemi',
+              'opak T +', 'kendin atama', 'generic göz', 'lineer aritmetik', 'kanal yönü', 'gizli küresel', 'boş işlevde metot', 'lineer sonsuz döngüde')
 
 
 def baska(u, t):
@@ -66,11 +69,23 @@ def b_bagla(u):
 
 def b_ata(u):
     h, kor = u.yol(True)
+    if generic_goz(u, h) or 'kendin atama' in u.kacin and h.v is not None and h.t not in SKALER:
+        raise Olmaz
     return 'atama '+h.tur, *korumali(u, kor, [0, ' = ', 1, ';'], [h, yanlis(u, h.t)])
+
+
+def generic_goz(u, h):
+    """`generic göz`: elemanı kullanıcı tipi ya da `T` olan dizinin gözüne yanlış tipte yazma sorulmuyor."""
+    x = h
+    while x.v is None and x.k:
+        x = x.k[0]
+    return 'generic göz' in u.kacin and (opak(h.t) or bool(u.bag.tps) or x.v is not None and (x.v.zayif or x.v.t is not None and any(y[0] == 'B' and y[2] for y in parcalari(x.v.t))))
 
 
 def b_ekle(u):
     h, kor = u.yol(lambda t: t[0] == 'Dizi')
+    if generic_goz(u, h):
+        raise Olmaz
     if u.sans(.5):
         return 'dizi_ekle ögesi', *korumali(u, kor, ['dizi_ekle(', 0, ', ', 1, ');'], [h, yanlis(u, h.t[1])])
     return 'dizi_yaz ögesi', *korumali(u, kor, ['dizi_yaz(', 0, ', 0, ', 1, ');'], [h, yanlis(u, h.t[1])])
@@ -142,7 +157,7 @@ def b_opak(u):
     if not a:
         raise Olmaz
     v = u.r.choice(a)
-    k = u.r.randrange(5)
+    k = u.r.randrange('opak T +' in u.kacin, 5)
     return [('opak T +', [f'değişken zz = {v.ad} + {v.ad};'], []), ('opak T alanı', [f'değişken zz = {v.ad}.x;'], []),
             ('opak T metodu', [f'{v.ad}.yokmetot();'], []), ('opak T → tam32', [f'değişken zz: tam32 = {v.ad};'], []),
             ('opak T olarak', [f'değişken zz = {v.ad} olarak tam32;'], [])][k]
@@ -158,7 +173,7 @@ def b_metot(u):
         try:
             y = u.gorunen(lambda x: x.t == s and not x.kilit and x.ref != 'r')
             al = u.yol_kok(u.r.choice(y)) if y else u.tipli(u.lit(s, 1))
-            if b.par[0].ref == 'm' and not y:
+            if not y and (b.par[0].ref == 'm' or 'metot alıcısı' in u.kacin):
                 continue
             c, p = u.argumanlar(b.par[1:], m, 2, False, 1)
         except Olmaz:
@@ -184,6 +199,8 @@ def b_ver(u):
     if u.versiz:
         raise Olmaz
     if u.bag.ret == 'boş':
+        if 'boş işlevde metot' in u.kacin:
+            return 'boş işlevde değer', ['eğer ', 0, ' { ver 1; }'], [kesin(u, 'mantıksal')]
         return 'boş işlevde değer', ['eğer ', 0, ' { ver ', 1, '; }'], [kesin(u, 'mantıksal'), kesin(u, u.skaler())]
     if u.sans(.15):
         return 'değersiz ver', ['eğer ', 0, ' { ver; }'], [kesin(u, 'mantıksal')]
@@ -203,7 +220,7 @@ def b_yapi(u):
     b, m, t = kullanici(u, 'yapı')
     ad = [a for a, _ in b.alan]
     k = [kesin(u, ik(x, m)) for _, x in b.alan]
-    i, s = u.r.randrange(len(ad)), u.r.randrange(4)
+    i, s = u.r.randrange(len(ad)), u.r.randrange(3 if 'alan yinelenen' in u.kacin else 4)
     if s == 0:
         k[i] = yanlis(u, ik(b.alan[i][1], m))
         e = 'alan tipi'
@@ -233,7 +250,7 @@ def b_varyant(u):
         i = u.r.randrange(len(k))
         k[i] = yanlis(u, ik(yuk[i], m))
         e = 'yük tipi'
-    elif s == 1 and k:
+    elif s == 1 and len(k) > ('yük eksik (parantezsiz)' in u.kacin):
         k.pop()
         e = 'yük eksik'
     elif s == 2:
@@ -267,7 +284,7 @@ def b_islec(u):
         return f'{x} aritmetiği', ['değişken zz = ', 0, f' {r.choice("-*/%&|^")} ', 1, ';'], [kesin(u, x), kesin(u, x)]
     if k == 4:
         x = r.choice(KES)
-        return 'kesirli bit işlemi', ['değişken zz = ', 0, f' {r.choice(["%", "&", "|", "^", "<<", ">>"])} ', 1, ';'], [kesin(u, x), kesin(u, x)]
+        return 'kesirli bit işlemi', ['değişken zz = ', 0, f' {r.choice(["&", "|", "^", "<<", ">>"])} ', 1, ';'], [kesin(u, x), kesin(u, x)]
     if k == 5:
         op, x = r.choice([('değil ', a), ('-', 'metin'), ('-', 'mantıksal'), ('~', 'kesirli64'), ('değil ', 'metin'), ('*', a), ('~', 'mantıksal')])
         return f'tekli {op.strip()} {x}', [f'değişken zz = {op}', 0, ';'], [kesin(u, x)]
@@ -328,8 +345,7 @@ def b_esles(u):
     if s < 3:
         kol = [d for d, _, _ in u.kollar(t, 2)]
         if t in TAM or t == 'metin':
-            kol = kol[:-1]
-            e = 'joker yok'
+            raise Olmaz      # tamsayı/metinde tümü yakalayan kol istenmez (DT-TIP-007 yalnız üç aile)
         else:
             a = [i for i, d in enumerate(kol) if not LITERALLI.search(d)]
             if not a or len(kol) < 2 or any(d == '_' or re.fullmatch(r'\w+', d) and d not in ('hiç', 'doğru', 'yanlış') for d in kol):
@@ -344,6 +360,8 @@ def b_esles(u):
             raise Olmaz
         d = {'seçimlik': 'değer(zz) => { } hiç => { }', 'sonuç': 'tamam(zz) => { } hata(zy) => { }'}.get(t2[0], 'doğru => { } yanlış => { }')
         return 'desen tipi', ['eşleş ', 0, ' { '+d+' }'], [n]
+    if 'desen yükü sayısı' in u.kacin:
+        raise Olmaz
     if t[0] == 'seçimlik':
         return 'desen yükü sayısı', ['eşleş ', 0, ' { değer(zz, zy) => { } hiç => { } }'], [n]
     if t[0] == 'B' and t[1].tur == 'çeşit':
@@ -398,7 +416,7 @@ def b_lineer(u):
     t = u.r.choice(SKALER)
     bas = f'değişken zb: tekkez<{t}> = tekkez_olustur('
     n, c = kesin(u, t), kesin(u, 'mantıksal')
-    e, s = u.r.choice([
+    e, s = u.r.choice([x for x in [
         ('lineer sızıntı', ''),
         ('lineer çift tüketim', 'değişken zv = kullan(zb); değişken zw = kullan(zb);'),
         ('lineer imha sonrası', 'imha(zb); değişken zv = kullan(zb);'),
@@ -409,7 +427,8 @@ def b_lineer(u):
         ('lineer eşleş kolunda', 'eşleş değer(1) { değer(_) => { imha(zb); } hiç => { } }'),
         ('lineer koşullu + sonra', 'eğer @ { imha(zb); } imha(zb);'),
         ('lineer aritmetik', 'değişken zc = zb == zb; imha(zb);'),
-    ])
+        ('lineer sonsuz döngüde', 'imha(zb); iken doğru { değişken zc: tekkez<tam8> = tekkez_olustur(1); }'),
+    ] if x[0] not in u.kacin])
     a, *z = s.split('@')
     return e, [bas, 0, '); '+a, *([1, z[0]] if z else [])], [n, c]
 
@@ -423,8 +442,7 @@ def b_gizli(u):
         ('gizli dallanma', 'eğer zs > 3 { }'), ('gizli döngü', 'iken zs > 3 { }'), ('gizli bölme', f'değişken zv = zs / zs;'),
         ('gizli açık atama', f'değişken zv: {t} = zs;'), ('gizli yazdırma', 'yazdir_tam64(zs olarak tam64);'),
         ('gizli indeks', 'değişken za = [1, 2, 3]; değişken zv = za[zs];'), ('gizli eşleş', 'eşleş zs { 1 => { } _ => { } }'),
-        ('gizli argüman', f'değişken zv: {t} = {u.kimlik.im}::<{t}>(zs);'), ('gizli kaydırma', 'değişken zv = 1 << zs;'),
-        ('gizli kısa devre', 'değişken zv = zs > 1 ve doğru;')])
+        ('gizli argüman', f'değişken zv: {t} = {u.kimlik.im}::<{t}>(zs);'), ('gizli kaydırma', 'değişken zv = 1 << zs;')])
     return e, [bas, 0, '); '+s], [kesin(u, t)]
 
 
@@ -447,7 +465,7 @@ def b_kanal(u):
     if u.kisitli or u.gorevde or u.bag.lam:
         raise Olmaz
     t = u.r.choice(['tam32', 'metin', 'dtam8'])
-    k = u.r.randrange(3)
+    k = u.r.randrange(2 if 'kanal yönü' in u.kacin else 3)
     if k == 0:
         return 'kanal öge tipi', [f'{{ değişken zk: kanal<{t}> = kanal_oluştur(2); kanal_gönder(zk, ', 0, '); }'], [yanlis(u, t)]
     if k == 1:
@@ -461,7 +479,7 @@ def b_kuresel(u):
         raise Olmaz
     b = u.r.choice(a)
     if b.dosya != u.dosya:
-        if not u.gorur(b.dosya):
+        if not u.gorur(b.dosya) or 'gizli küresel' in u.kacin:
             raise Olmaz
         return 'başka modülün gizli küreseli', [f'güvensiz {{ değişken zz = {b.im}; }}'], []
     if u.sans(.5):
@@ -518,7 +536,7 @@ def b_bildirim(u):
         ('yerel yakalayan kapanış dönüyor', f'işlev {i}(d: Dizi<tam32>) -> işlev() -> tam32 {{ değişken y: Dizi<tam32> = [1]; ver || dizi_boyut(y); }}'),
         ('başvuru yakalayan kapanış', f'işlev {i}(x: &değişken Dizi<tam32>) -> işlev() -> tam32 {{ ver || dizi_boyut(x); }}'),
     ]
-    e, s = r.choice(n)
+    e, s = r.choice([x for x in n if x[0] not in u.kacin])
     b.metin = N(None, [s], [], None)
     return 'bildirim: '+e, ['{ /* '+s.split('\n')[-1].replace('*/', '')+' */ }'], []
 

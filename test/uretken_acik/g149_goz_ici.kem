@@ -1,0 +1,6 @@
+// beklenen: 42
+işlev main() -> tam32 {
+    değişken d: Dizi<Dizi<Dizi<tam8>>> = [[[1]]];
+    d[0][0] = [];
+    ver 42;
+}

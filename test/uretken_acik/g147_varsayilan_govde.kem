@@ -1,0 +1,8 @@
+// beklenen: 42
+kullan g147_V::*;
+işlev main() -> tam32 {
+    değişken y = C::D;
+    eşleş y.a() { C::B(n) => { ver 42;
+    } C::D => { ver 1;
+    } }
+}

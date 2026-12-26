@@ -1,0 +1,6 @@
+// beklenen: RET
+kullan g156_K;
+işlev main() -> tam32 {
+    güvensiz { yazdir_tam(g156_K::G);
+    } ver 42;
+}

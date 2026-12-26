@@ -1,0 +1,7 @@
+// beklenen: 42
+yapı Y<U> { a: Dizi<Y<U>>; }
+işlev main() -> tam32 {
+    değişken y: Y<tam8> = Y { a: [] };
+    eşleş y { Y { a } => { dizi_ekle(a, Y { a: [] });
+    } } ver 42;
+}

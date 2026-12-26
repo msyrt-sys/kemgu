@@ -52,7 +52,8 @@ def karma(a):
     """Karma programını ağacından küçült: deyim ve bildirim siler, ifadeyi aynı tipli alt ifadesiyle ya da literalle değiştirir.
     Beklenen çıktı her adımda yeniden yürütülerek bulunur; kusurun sınıfı ve iletisi korunur."""
     import uretken_karma as k
-    u, _ = k.uret(a.karma, a.red, () if a.acik else k.ACIK)
+    from uretken_bozuk import ACIK_IHLAL
+    u, _ = k.uret(a.karma, a.red, () if a.acik else (*k.ACIK, *ACIK_IHLAL))
     a.sakla, a.demet, kok = True, 1, f'k{a.karma}'
     Path(a.cikti).mkdir(parents=True, exist_ok=True)
 

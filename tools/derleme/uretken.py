@@ -398,7 +398,8 @@ def kos(a, tohum):
 
 def karma(a):
     import uretken_karma as k
-    a.kacin = () if a.acik else k.ACIK
+    from uretken_bozuk import ACIK_IHLAL
+    a.kacin = () if a.acik else (*k.ACIK, *ACIK_IHLAL)
     if a.goster:
         for ad, s in k.demet([k.uret(a.tohum, a.red, a.kacin)[0]], f'u{a.tohum}').items():
             sys.stdout.write(f'// --- {ad or "ana"}\n{s}')
