@@ -13186,6 +13186,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         }
         eğer annot == 0 {   // annotasyon yok → değerden çıkar
             vtip = p.son_tip;
+            eğer metin_esit(vtip, "void") { vtip = "i32"; }   // [D-1101] değer dönmeyen çağrı: `x: boş = f()` gibi birim değer (0)
             velem = "";
             eğer metin_esit(vtip, "ptr") { velem = p.son_elem; }
         }

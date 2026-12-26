@@ -253,6 +253,9 @@ test/cg_korpus/cg_bolge_kapali.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_bolge_ozet.kem	99cdae8559019dcb0140ecb8c5c34853b8b7bae840e61027012672d073ae8767	bölge	-	-	-	{"dizi":"YGG","ortam":""}
 test/cg_korpus/cg_bolge_ozet.kem	=	yapı	-	-	-	{"imza":["aynen:ptr","main:i32","sakla:{ptr}","topla:i32"],"volatile":0}
 test/cg_korpus/cg_bolge_ozet.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_bos_baglama.kem	740fbc41424261369ee5409bdde4a1af0bf8d394fc1ffdc422675519921fc64e	bölge	-	-	-	{"dizi":"G","ortam":""}
+test/cg_korpus/cg_bos_baglama.kem	=	yapı	-	-	-	{"imza":["Sayac.artir:void","ekle$i32:i32","ekle:i32","main:i32","yaz$i32:void","yaz:void"],"volatile":0}
+test/cg_korpus/cg_bos_baglama.kem	=	çalışma	42	f80ee7cb459981a7d7c3256dd152c84f34a3651fdae4f01c593c37987263efe2	["12Ab0xff","3","m"]	-
 test/cg_korpus/cg_bos_donus.kem	9673db32ded2a2ed43b9ef2e6465f2f1ff898a29895b38cb259d8f92884e96ba	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_bos_donus.kem	=	yapı	-	-	-	{"imza":["ascii_bicim:void","main:i32","sayaci_artir:void"],"volatile":0}
 test/cg_korpus/cg_bos_donus.kem	=	çalışma	42	f1534392279bddbf9d43dde8701cb5be14b82f76ec6607bf8d6ad557f60f304e	["00"]	-
