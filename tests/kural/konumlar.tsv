@@ -1,5 +1,6 @@
 girdi	satır	sütun
 dil/DT-BEL-001-1	dil	-
+dil/DT-BEL-001-3	dil	-
 dil/DT-BEL-002-1	dil	-
 dil/DT-BEL-003-1	dil	-
 dil/DT-BEL-004-1	dil	-
@@ -24,6 +25,8 @@ dil/DT-SOZ-001-2	dil	-
 dil/DT-SOZ-001-3	dil	-
 dil/DT-SOZ-002-1	dil	-
 dil/DT-SOZ-003-1	dil	-
+dil/DT-SOZ-003-2	dil	-
+dil/DT-SOZ-003-3	dil	-
 dil/DT-SOZDIZIM-001-1	dil	-
 dil/DT-SOZDIZIM-002-1	dil	-
 dil/DT-SOZDIZIM-003-1	dil	-
@@ -163,12 +166,14 @@ test/check_korpus/tc157_01_ic_modul_tipi.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc158_01_modul_sabit_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc158_02_modul_ad_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc158_03_modul_genel_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc159_01_cesit_257_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc159_02_vektor_yukle_baglam.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc159_03_vektor_yukle_tip.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc159_04_vektor_yerlestir.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc159_05_vektor_yukle_ad.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc15_01_g002_g003_g004.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc15_02_g00x_temiz.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc160_01_goze_adresi_kacar.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc16_01_e013.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_01_mmio_yetki.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_03_cp005.kem	insan,sonuç	insan,sonuç
@@ -988,6 +993,7 @@ test/moduller/ana_d1073_disari_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1073_giris_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1073_uye_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1073_yok_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1098_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_nitelikli_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_ozel_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_secili_hata.kem	insan,sonuç	insan,sonuç
@@ -1032,6 +1038,7 @@ test/moduller/ana_takma_ayri.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_takma_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_yeniden_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/bozuk_mod.kem	insan,sonuç	insan,sonuç
+test/moduller/d1098_genis.kem	insan,sonuç	insan,sonuç
 test/moduller/g48_mod.kem	insan,sonuç	insan,sonuç
 test/moduller/gizli_generic_cagiran.kem	insan,sonuç	insan,sonuç
 test/moduller/govde_ma.kem	insan,sonuç	insan,sonuç
