@@ -3,13 +3,13 @@ ifndef DALGA84_TAKIM_DAHIL
 DALGA84_TAKIM_DAHIL := 1
 
 D84_UZUN := dalga41-bosta dalga47-dayanik dalga45-bellek dalga43-yuk dalga46-kabuk-dort-saat \
-	dalga48-dayanik dalga41-uzun dalga53-acilis-olcum
+	dalga48-dayanik dalga41-uzun dalga53-acilis-olcum dalga46-acilis-olcum
 
 # TCG'de konuk TSC'si, vCPU'nun konakta sıra beklediği süreyi de görüyor.
 # Soğuk açılış çiftlerini kısa kapıların yoğun evresinden sonra ölç.
 ifeq ($(D84_BIRLIKTE),1)
 ifneq ($(filter dalga48-dayanik,$(MAKECMDGOALS)),)
-dalga53-acilis-olcum: | dalga48-dayanik
+dalga53-acilis-olcum dalga46-acilis-olcum: | dalga48-dayanik
 endif
 endif
 
@@ -54,7 +54,10 @@ D84_TEMEL := calistir_blk_oku_test calistir_dalga25 calistir_dalga26_arm_acilis 
 	dalga39-pem dalga39-psk-qemu dalga39-rsa dalga39-sha384-p256 dalga39-tls-negatif-qemu \
 	dalga39-tls-p256-qemu dalga39-tls-qemu dalga39-zincir dalga41-paket
 
-D84_MASA := calistir_dalga28_kilavuz calistir_dalga29_kilavuz \
+# İç diske kurulum deneyleri. C84-001 yüzünden dışarıdaydılar, dalga 88 onardı (D-1121).
+D84_KUR := dalga41-ag-kur dalga41-kur dalga41-kur-saglamlik dalga41-sifreli-kur dalga41-yayinci-esp \
+	dalga44-cift-disk dalga46-kur-onay dalga54-m2
+D84_MASA := $(D84_KUR) calistir_dalga28_kilavuz calistir_dalga29_kilavuz \
 	dalga41-ab dalga41-ayar-duzenle dalga41-ayarlar dalga41-durum dalga41-guc-kes dalga41-guncelle \
 	dalga41-kalici dalga41-kanal dalga41-kapanis dalga41-oturum dalga41-yedek \
 	dalga42-acilis dalga42-arm dalga42-belgeler dalga42-bildirim dalga42-cizim dalga42-cubuk \
