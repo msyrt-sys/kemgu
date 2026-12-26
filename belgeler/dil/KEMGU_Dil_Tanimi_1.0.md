@@ -874,9 +874,12 @@ değiştirme için aynı yere başvurur. `&Dizi<T>` üzerinden
 başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
 birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
 yaşamalıdır. Yerel hücrenin ve geçici değerin adresi döndürülemez.
-`&x`, `&x.alan` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
-Dizide `&d[i]` öğenin o anki değerini gösterir; dizi sonra değişirse
-başvuru eski değeri okur. Öğeyi değiştirmek için `d[i] = v` yazılır.
+`&x`, `&x.alan`, `&*p` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
+Dizide `&d[i]` öğenin o anki değerinin kopyasını gösterir; dizi sonra
+değişir ya da büyürse başvuru eski değeri okur. `&d[i].alan` ve `&f().alan`
+da kopyadır. Kopya geçici değerdir: alındığı blokla birlikte ölür, adresi
+bloğun dışına çıkamaz (G006). `&değişken d[i]` yoktur (T022); öğeyi
+değiştirmek için `d[i] = v` yazılır.
 Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba
 koyamaz (G006). Bölge ataması ve
 gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
@@ -901,6 +904,27 @@ işlev main() -> tam32 {
 işlev yerel() -> &tam32 {
     değişken n = 3;
     ver &n;
+}
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [3];
+    değişken p = &d[0];
+    d[0] = 6;
+    yazdir_tam(*p);
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<!-- ret G006 satir=2 -->
+```kemgu
+işlev ilk(d: Dizi<tam32>) -> &tam32 {
+    ver &d[0];
 }
 ```
 

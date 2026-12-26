@@ -1022,7 +1022,7 @@
       Yapilacak: `alici_tn`e lambda ve secimlik/sonuc kurucusu icin turetilmis tip dugumu (`tn_uret`).
 - [x] (KAPANDI D-1038; sessizdi: `kimlik(&n).b` 0 veriyordu) G87 [M] (D-1024, H2) generic islev BASVURU tipiyle cagrilinca ozellestirme bozuk: `kimlik(&m)` (m: tam64) `kimlik$i64`e, `kutula(&n)`
       `K$i32`ye gidiyor (isaretci yerine deger genisligi). Cogu gecersiz IR (SESLI), `kutula`da imza uyusmazligi sessiz olabilir. Eskiden beri.
-- [ ] G88 [S] (D-1024, H3) garanti envanterinde ACIK kalan tek satir: B `&d[0]` gozenin KOPYASINI gosterir, dizi degisince eski
+- [x] (KAPANDI D-1110: kopya anlami korunur, kacan adres G006) G88 [S] (D-1024, H3) garanti envanterinde ACIK kalan tek satir: B `&d[0]` gozenin KOPYASINI gosterir, dizi degisince eski
       degeri okur. Lineer 13 + yetki 2 D-1027, sabit sure 3 + degismezlik 2 D-1028, paylasim 8 D-1039.
 - [x] (KAPANDI D-1042) G89 [S] (D-1027, H4) dogrudan arguman verilen yakalayan kapanisin ortami `malloc`la ayrilir, serbest birakilmaz (`tek(|| k)`; D-507'nin bilinen
       siniri). `tekkez<işlev(..)>` parametresi tam bir kez cagrildigi icin cagridan sonra serbest birakilabilir; duz `işlev` icin kacis kaniti gerekir.
@@ -1050,8 +1050,16 @@
 - [x] G107 (✓ D-1056) [M] (D-1040, H2) iki modülün aynı adlı yapılarının aynı adlı metotları ve `uygula K<tam64>` + `uygula K<metin>` aynı simgeyi
       paylaşır; bugün T024 ile reddedilir (sessiz değil). Kaldırmak için metot anahtarına modül ve tip argümanı girmeli.
 - [x] (KAPANDI D-1043) G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
-- [ ] G109 [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
+- [x] G109 (✓ D-1110) [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
       isteyen kullanım için derleyici uyarısı düşünülmeli.
+- [ ] G170 [S] (D-1110 sırasında ölçüldü, eski, SESLİ) vektörde `v[0]` denetimden geçiyor ("OK"), üretilen IR geçersiz (`kdl_dizi_al_tam(ptr <4 x i32>)`, clang reddi).
+      Ya `v[i]` `vektor_eleman_al`a inmeli ya da denetleyici T0xx ile reddetmeli; `&v[i]` de aynı yoldan.
+- [ ] G172 [S] (D-1110 sırasında ölçüldü, D-1076'dan beri) `calistir_anotasyon` kırmızı: `cg_vektor_yukle.kem:98` `f: vektör<kesirli32, 2> = vektor_doldur(0.5)` annotasyonu silinince
+      42 → 9, sessiz. Bağlamsız `vektor_doldur` 4 şerit varsayar (D-1037), `vektor_yukle` ise V011 verir. Karar: `vektor_doldur` da V011 versin (kabul edilen programı daraltır)
+      ya da 4 şerit dil tanımına yazılsın ve örnek şeritleri tek tek sınasın.
+- [ ] G171 [M] (D-1110 sırasında ölçüldü, eski, ÇÖKME) `iken` KOŞULUNDAKİ geçici yığını her turda büyütüyor: `iken d[0].a + i < 5000000` (d: Dizi<yapı>) `-O0/-O1/-O2`de
+      SEGFAULT; `iken f(&d[0]) + i < n` yalnız `-O0`da. D-753/D-763 yığın kaydını gövdenin başında alıyor, koşul onun dışında. Öneri: `yigin_kaydet` döngü başlığına
+      (koşuldan önce) taşınsın; bütün döngülerin IR'ı değişir, altın yapı tablosu ve kabuk süresi yeniden ölçülmeli.
 - [x] G111 (✓ D-1054) [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
       yol kabul edilsin mi, dil 1.0 donmadan karar.
 - [x] G112 (✓ D-1053) [S] (D-1044, H2) `tamam(g) => { ver g; }` ile dönen yakalamalı kapanış G006 akışında izlenmiyor (av e kalıntısı); G42 ile birlikte.
@@ -6369,3 +6377,14 @@
   KVM 45 ile eski 4/4 kırmızı, yeni 4/4 yeşil. Sabotaj: CPU 3 tıkı durunca 3,2 sn'de, SGI yanıtı kesilince 1,2 sn'de kırmızı. Kâhinin 1 sn'lik duvar gecikmesi sınırı kalktı, sınırı çekirdek koyar.
 - 2026-12-25 D-1079 (G121): `calistir_kem_os_x86` `test_tumu`da. QEMU yoksa çekirdek kurulur, kanıt 1-2 koşar, 3-29'un atlandığı yazılır. `timeout 8` yerine `pvh_kos.py` son satırı bekler,
   süre yeni seri satırıyla yenilenir: kapı 21 → 11 sn. 60 yük süreciyle eski yol boş çıktı, yeni yol yeşil. Sabotaj: son satır değişince ve istisna sonrası çekirdek durmayınca kırmızı.
+- 2026-12-26 D-1110 (G88, G109, H3): DİZİ GÖZESİNİN ADRESİ. Ölçüldü (`-O0` ve `-O2` aynı): `&x`, `&x.alan`, `&(*p).a`, ham `&q[i]` yerin kendisi; `&d[i]`, `&d[i].a`, `&y.d[i]`,
+  `&d[i][j]` o anki değerin kopyası; `&değişken d[i]` (alan, argüman, metot alıcısı dahil) T022, yani dizi öğesine başvuruyla yerinde yazma hiç yok. `için x: d` bağlaması kopya.
+  ASIL AÇIK başkaydı: üretici kopyayı bloğun yığın yuvasına koyuyor, G006 ise "gözenin adresi kabın ömründedir" sayıyordu. `işlev h(d: Dizi<tam32>) -> &tam32 { ver &d[0]; }`
+  "OK" alıyor, `-O2`de başka işlevin değerini (7 yerine 420) okuyordu; seçimlik/yapı/dizi içinde, metotla, generic'le, döngüde saklayınca da. Artık G006: kopyanın ömrü bloğudur
+  (`om_adres`, `om_kopya_koklu_mu`; `&d[0].r.a` ve `&f().a` da kopyadır). `&*p` de kopyaydı (`ver &*p` ölü çerçeve veriyordu): artık p'nin kendisi. Gözesi başvuru olan
+  dizide `ver d[0]` ve `d[0].adr()` geçerli kalır. 4086 `.kem` ve birleşik x86 çekirdeğinde tanı farkı 0. Sabotaj: eski derleyici tc160_01'e "OK", cg_goze_adresi'ne 7 verir;
+  alan kökü kuralı silinince iki satır kaçar, alıcı kuralı silinince tc160_02 kırmızı.
+  YER ANLAMI (`&d[i]` = göze) denendi ve REDDEDİLDİ, iki karşı örnek: (1) araya başka tahsis giren büyümede başvuru eski bloğa bakar, girmeyende yeni değeri görür: sonuç bölge
+  yerleşimine bağlı (eski blok bölgede durduğu için sarkmaz, ama 9 mu 1 mi belirsiz); (2) ömür boyu döngüde `d = [..]; p = &d[0]` sonrası tahliye tamponu taşır, `&tam32` kök
+  sayılmaz: ASan `heap-use-after-free`. KARAR SEÇENEKLERİ (1.0 sonrası): (a) bugünkü kopya + G006 [seçildi]; (b) yer anlamı: tahliyeye iç işaretçi (konak ve çekirdek),
+  büyüyen dizide canlı göze başvurusunu reddeden ödünç kuralı ister; (c) `&d[i]`yi yalnız argümanda kabul etmek: bugün geçerli programları reddeder. Yeni: G170, G171.

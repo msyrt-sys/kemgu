@@ -632,6 +632,9 @@ test/cg_korpus/cg_gorev_ver_ic_ice.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_gorev_yuk_tipi.kem	d69df80b61962f4b76bd4943d5c78e64b7a98ab0797ab6a3da7a64ec3c38088a	bölge	-	-	-	{"dizi":"GGGGCCC","ortam":""}
 test/cg_korpus/cg_gorev_yuk_tipi.kem	=	yapı	-	-	-	{"imza":["\"kim$Dizi<Dizi<tam32>>\":ptr","kim$ptr:ptr","kim:i32","lambda_0:i64","lambda_1:i64","lambda_2:i64","main:i32"],"volatile":0}
 test/cg_korpus/cg_gorev_yuk_tipi.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_goze_adresi.kem	3b3773367c084d4b7e3a4dee0a807b30237c4a7b1a7b2376b86a7b85ea84d8b5	bölge	-	-	-	{"dizi":"YYGGG","ortam":""}
+test/cg_korpus/cg_goze_adresi.kem	=	yapı	-	-	-	{"imza":["N.adr:ptr","ac:ptr","ac_goze:ptr","ac_yapi:ptr","alici:ptr","ez:i32","main:i32","oku:i32","yazip_oku:i32"],"volatile":0}
+test/cg_korpus/cg_goze_adresi.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_guvensiz.kem	e7ff13bf85460b65c52cb9a5439aa8e87b25f16ddeb89a71da93e2ed33a6385c	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_guvensiz.kem	=	yapı	-	-	-	{"imza":["main:i32","yardimci:i32"],"volatile":0}
 test/cg_korpus/cg_guvensiz.kem	=	çalışma	42	boş	[]	-
@@ -1361,6 +1364,8 @@ test/check_korpus/tc159_04_vektor_yerlestir.kem	1f30ca5f2459d15da3f52fb2ee32749b
 test/check_korpus/tc159_05_vektor_yukle_ad.kem	0850c5acd5f0bcc0d3fe89fab619402fc46522a9515e3ad7a441ab1734bec25d	tanı	-	-	["T024:2:1","T024:3:1","T024:4:1"]	-
 test/check_korpus/tc15_01_g002_g003_g004.kem	ae4cf8569d477da7d5b0d2cebf130ec614ae1de3935e40233ba8ef917ed63ccb	tanı	-	-	["G002:4:5","AS001:4:5","G003:12:15","G004:16:5"]	-
 test/check_korpus/tc15_02_g00x_temiz.kem	1e5f7509cd1ec9de60f463a3212ee72370d271700e3f6320e3f2efb86ee714b9	tanı	-	-	["AS001:11:17"]	-
+test/check_korpus/tc160_01_goze_adresi_kacar.kem	a4c24967b6ead52dd2ade5beeadd4e16bc95d94651aad72c59d944ccb9ebfbcc	tanı	-	-	["G006:8:48","G006:10:43","G006:11:65","G006:12:39","G006:13:44","G006:14:44","G006:15:34","G006:16:45","G006:17:53","G006:18:59","G006:19:60","G006:20:38","G006:21:47","G006:22:39","G006:23:34","G006:24:45","G006:25:95","G006:26:102"]	-
+test/check_korpus/tc160_02_goze_adresi_kabul.kem	9e3600a02b8de0c2dac9d3c00404b93f2030810e0d1b0a3945178c9c46e61452	tanı	-	-	["OK"]	-
 test/check_korpus/tc16_01_e013.kem	51eee3c9daf3194b052b55ff089a9a0f7a37e23872a650c33edb5daaa63afb2b	tanı	-	-	["E013:12:15"]	-
 test/check_korpus/tc17_01_mmio_yetki.kem	d052a7ccc4254573b8c9996d62f125eab1598be77cf8c1b4e36abe02954d529e	tanı	-	-	["MM001:6:37","MM002:12:38","MM003:18:41","CP004:24:13"]	-
 test/check_korpus/tc17_02_mmio_temiz.kem	68bbc99afe06f3dc0d114b162db951dcb5cd9ce78f750e9539f495e7ee5d9589	tanı	-	-	["OK"]	-

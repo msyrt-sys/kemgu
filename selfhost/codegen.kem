@@ -668,7 +668,7 @@ yapı Ayr {
     om_sev: Dizi<tam32>; om_id: Dizi<tam32>;       // yerel (indeks − yerel_basla) → derinlik · değişken
     om_q: Dizi<tam32>; om_cq: Dizi<tam32>;   // değere akan kapanış parametresinin çerçevesi · denetimin çerçevesi
     om_ust: Dizi<tam32>; om_a: Dizi<tam32>; om_r: Dizi<tam32>;   // birleştirme kökü · kabın yaşadığı en dış derinlik · taşınan en iç derinlik
-    om_ks: Dizi<tam32>; om_kd: Dizi<tam32>; om_kt: Dizi<tam32>;  // akış kaynak → hedef (tür 1: kabın adresi, 2: ortamsız, 3: ortam değerin içindekidir)
+    om_ks: Dizi<tam32>; om_kd: Dizi<tam32>; om_kt: Dizi<tam32>;  // akış kaynak → hedef (tür 0: hepsi, 2: ortamsız, 3: ortam değerin içindekidir)
     om_cv: Dizi<tam32>; om_cl: Dizi<tam32>; om_ca: Dizi<tam32>; om_cn: Dizi<tam32>;   // denetim: değişken, sınır | kap, düğüm
     om_ta: Dizi<metin>; om_tb: Dizi<tam32>;        // tip adı → omur bayrakları
     lin_tek: Dizi<tam32>;    // D-355: 1 = bağlamanın KESİN `yapı tekkez` olduğu biliniyor.
@@ -12000,6 +12000,12 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     p.son_tip = "ptr";
                     ver adres;
                 }
+            }
+            eğer (dizi_al(p.a_tk, opnode) == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, opnode), "deref*") {   // [D-1110] `&*p` = p (kopyanın adresiydi)
+                değişken dy: metin = ifade_uret(p, dizi_al(p.cocuk, dizi_al(p.a_cb, opnode)));
+                p.son_ref = gosterilen_yapi(p, opnode);
+                p.son_tip = "ptr";
+                ver dy;
             }
             değişken hgt: tam32 = ham_goze_tn(p, opnode);
             eğer hgt >= 0 {   // `&q[i]` (q: *T): kopyanın adresiydi, üstüne yazılan kayboluyordu
@@ -29824,9 +29830,20 @@ işlev om_yol_kok(p: &değişken Ayr, e: tam32) -> tam32 {
     }
     ver 0 - 1;
 }
-// `&yol`: başvurudan geçen yol o başvurunun ömrünü, dizi gözesi kabın ömrünü, kalan yol kök yerelin derinliğini taşır.
+işlev om_kopya_koklu_mu(p: &değişken Ayr, yol: tam32) -> mantıksal {   // `d[0].a`, `f().a`: alanın kökü adsız değer
+    eğer dizi_al(p.a_tk, yol) != TK_ERISIM { ver yanlış; }
+    değişken n: tam32 = yol;
+    iken dizi_al(p.a_tk, n) == TK_ERISIM { n = dizi_al(p.cocuk, dizi_al(p.a_cb, n)); }
+    değişken k: tam32 = dizi_al(p.a_tk, n);
+    eğer k == TK_INDEKS { ver metin_baslar(tam_ifade(p, dizi_al(p.cocuk, dizi_al(p.a_cb, n))), "*") == yanlış; }
+    eğer k == TK_TEKLI { ver metin_esit(dizi_al(p.a_deg, n), "deref*") == yanlış; }
+    ver (k != TK_TANIMLAYICI) ve (k != TK_YOL);
+}
+// `&yol`: başvurudan geçen yol o başvurunun ömrünü, kopyalanan değer bloğun yuvasını, kalan yol kök yerelin derinliğini taşır.
+// [D-1110] Üretici dizi gözesinin ve `d[0].r.a`, `f().a` yolunun KOPYASINI bloğun yuvasına koyar (`alan_koku_yer_mi`): adresi geçicidir.
 işlev om_adres(p: &değişken Ayr, yol: tam32, h: tam32) -> tam32 {
     değişken n: tam32 = yol;
+    eğer om_kopya_koklu_mu(p, yol) { ver om_sabit(p, h, p.om_d); }
     iken n >= 0 {
         değişken k: tam32 = dizi_al(p.a_tk, n);
         eğer k == TK_TANIMLAYICI {
@@ -29845,13 +29862,9 @@ işlev om_adres(p: &değişken Ayr, yol: tam32, h: tam32) -> tam32 {
         değişken alt: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, n));
         eğer (k == TK_ERISIM) veya (k == TK_INDEKS) {
             değişken bt: metin = tam_ifade(p, alt);
+            eğer (k == TK_INDEKS) ve (metin_baslar(bt, "*") == yanlış) { ver om_sabit(p, h, p.om_d); }
             eğer metin_baslar(bt, "&") { ver om_topla(p, alt, h); }
             eğer metin_baslar(bt, "*") { ver 0; }
-            eğer (k == TK_INDEKS) ve metin_baslar(bt, "Dizi<") {
-                değişken kb: tam32 = om_yol_kok(p, alt);
-                eğer kb >= 0 { om_akis(p, om_bag(p, kb), h, 1); }
-                ver 0;
-            }
             n = alt;
         } değilse {
             eğer (k == TK_TEKLI) ve metin_esit(dizi_al(p.a_deg, n), "deref*") { ver om_topla(p, alt, h); }   // `&*p`
@@ -29929,7 +29942,12 @@ işlev om_topla(p: &değişken Ayr, e: tam32, h: tam32) -> tam32 {
                 eğer metot_kendinli_mi(p, ck) { ofs = 1; }
                 değişken degerli: mantıksal = yanlış;
                 eğer dn >= 0 { degerli = (om_tn_bayrak(p, dn, gez) % 2) == 0; }
-                eğer (degerli == yanlış) ve (kref_sfn_mi(p, ck) veya metot_dref_alici_mi(p, ck)) { om_adres(p, al, hv); }
+                eğer (degerli == yanlış) ve (kref_sfn_mi(p, ck) veya metot_dref_alici_mi(p, ck)) {
+                    // Alıcının kendisi başvuruysa (`d[0].m()`, d: Dizi<&N>) metot onu alır, kopyanın adresini değil.
+                    değişken bas: mantıksal = (dizi_al(p.a_tk, al) == TK_INDEKS) veya om_kopya_koklu_mu(p, al);
+                    eğer bas { bas = metin_baslar(tam_ifade(p, al), "&"); }
+                    eğer bas == yanlış { om_adres(p, al, hv); }
+                }
             }
         }
         değişken yerlesik: mantıksal = (dizi_al(p.a_tk, hd) == TK_TANIMLAYICI) ve (om_yapici_mi(p, e) == yanlış)
@@ -30134,11 +30152,10 @@ işlev om_coz(p: &değişken Ayr) -> tam32 {
             değişken s: tam32 = om_kok(p, dizi_al(p.om_ks, i));
             değişken h: tam32 = om_kok(p, dizi_al(p.om_kd, i));
             değişken r: tam32 = dizi_al(p.om_r, s);
-            eğer dizi_al(p.om_kt, i) == 1 { r = dizi_al(p.om_a, s); }
             eğer (dizi_al(p.om_kt, i) == 3) ve (dizi_al(p.om_e, s) > r) { r = dizi_al(p.om_e, s); }
             eğer r > dizi_al(p.om_r, h) { dizi_yaz(p.om_r, h, r); degisti = doğru; }
             eğer (dizi_al(p.om_kt, i) == 0) ve (dizi_al(p.om_e, s) > dizi_al(p.om_e, h)) { dizi_yaz(p.om_e, h, dizi_al(p.om_e, s)); degisti = doğru; }
-            eğer (dizi_al(p.om_kt, i) != 1) ve (dizi_al(p.om_q, s) > dizi_al(p.om_q, h)) { dizi_yaz(p.om_q, h, dizi_al(p.om_q, s)); degisti = doğru; }
+            eğer dizi_al(p.om_q, s) > dizi_al(p.om_q, h) { dizi_yaz(p.om_q, h, dizi_al(p.om_q, s)); degisti = doğru; }
             i = i + 1;
         }
     }
