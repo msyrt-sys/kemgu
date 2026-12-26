@@ -58,7 +58,7 @@ işlev kkanal_testi() -> tam32 {
         eğer kanal_al(k) != i * 7 + 1 { ver 0; }
         i = i + 1;
     }
-    // Varsayilan kapasite (0 -> 3 oge) + buyuk kapasite (16) ayni anda, ic ice.
+    // Varsayilan kapasite (0 -> 16 oge, D-1118) + buyuk kapasite (16) ayni anda, ic ice.
     değişken v: kanal<tam64> = kanal_oluştur(0);
     değişken b: kanal<tam64> = kanal_oluştur(16);
     değişken j: tam64 = 0;

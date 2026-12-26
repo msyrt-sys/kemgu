@@ -36,7 +36,9 @@ static int kdl_kanal_sayi = 0;
 KdlKanal *kdl_kanal_olustur(int kapasite) {
     /* Halka derleme-zamani sabit (en cok KAP-1 ogo). Istenen kapasite bunu
      * asiyorsa SESSIZCE kirpmak yerine BASARISIZ don — cagiran, istedigi
-     * kapasiteyle calistigini sanmasin. kapasite<=0 -> sabit halka. */
+     * kapasiteyle calistigini sanmasin. [D-1118] kapasite<=0 dilde 16 oge
+     * demektir; bu halkaya sigmaz, o da BASARISIZ doner. */
+    if (kapasite <= 0) kapasite = 16;
     if (kapasite > KDL_KANAL_KAP - 1) return 0;
     if (kdl_kanal_sayi >= KDL_KANAL_HAVUZ) return 0;
     struct KdlKanal *k = &kdl_kanal_havuz[kdl_kanal_sayi++];

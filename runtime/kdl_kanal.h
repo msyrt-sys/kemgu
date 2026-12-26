@@ -22,7 +22,7 @@ typedef struct KdlKanal KdlKanal;
  * `kapasite`: istenen kanal kapasitesi. Halka DERLEME-ZAMANI sabit boyutludur
  * (bkz. kdl_kanal.c: KDL_KANAL_KAP); istenen kapasite bunu aşarsa 0 döner —
  * SESSİZCE KIRPILMAZ (çağıran, istemediği bir kapasiteyle çalıştığını
- * sanmasın). kapasite <= 0 → sabit halka kullanılır.
+ * sanmasın). kapasite <= 0 dilde 16 öğedir (D-1118) → burada yine 0 döner.
  *
  * İmza, host sürümüyle (kdl_runtime.c: kdl_kanal_olustur(int32_t)) BİLEREK
  * AYNI: codegen `kanal_oluştur(n)` için tek bir @kdl_kanal_olustur(i32) çağırır

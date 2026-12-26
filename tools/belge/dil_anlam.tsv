@@ -99,7 +99,7 @@ görev_birleştir	(görev<T>) -> T	Sonucu bekler.
 ifşa	(sabitsüre<T>) -> T	Etiketi açıkça kaldırır.
 kanal_al	(kanal<T>) -> T	Kuyruğun başından alır. Alıcı ucu da kabul edilir.
 kanal_gönder	(kanal<T>, T) -> boş	Kuyruğa koyar. Gönderici ucu da kabul edilir.
-kanal_oluştur	(tam32) -> kanal<T>	Kapasite ile kanal kurar.
+kanal_oluştur	(tam32) -> kanal<T>	Kapasite ile kanal kurar; 0 ya da eksi kapasite 16 öğe demektir. Dolu kanala gönderen, boş kanaldan alan bekler.
 mmio_oku16	(yetki<MMIO>, tam64) -> tam16	Adresten 16 bit okur.
 mmio_oku32	(yetki<MMIO>, tam64) -> tam32	Adresten 32 bit okur.
 mmio_oku64	(yetki<MMIO>, tam64) -> tam64	Adresten 64 bit okur.

@@ -59,7 +59,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `ifşa(sabitsüre<T>) -> T` | ayrılmış | Etiketi açıkça kaldırır. |
 | `kanal_al(kanal<T>) -> T` | ayrılmış | Kuyruğun başından alır. Alıcı ucu da kabul edilir. |
 | `kanal_gönder(kanal<T>, T) -> boş` | ayrılmış | Kuyruğa koyar. Gönderici ucu da kabul edilir. |
-| `kanal_oluştur(tam32) -> kanal<T>` | ayrılmış | Kapasite ile kanal kurar. |
+| `kanal_oluştur(tam32) -> kanal<T>` | ayrılmış | Kapasite ile kanal kurar; 0 ya da eksi kapasite 16 öğe demektir. Dolu kanala gönderen, boş kanaldan alan bekler. |
 | `kesirli_metin(kesirli64) -> metin` | normal | Kesirli değeri metne çevirir. |
 | `kilit_al(metin) -> boş` | normal | Kilidi edinene dek bekler. |
 | `kilit_birak(metin) -> boş` | normal | Tutulan kilidi bırakır. |

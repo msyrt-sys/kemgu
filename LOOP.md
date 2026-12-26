@@ -1076,6 +1076,9 @@
   komşu eleman okunur. `fibonacci(-3)` da -3 dönüyor. Büyük tamponun önekiyle çağrı bugün geçerli olduğu için değiştirilmedi → karar.
 - [ ] G183 [S] (D-1117 sırasında ölçüldü) `stdlib::ag::al` modül dışından kullanılamıyor: `AlSonuc` alanları `genel` değil, `a.veri` ve `a.b` T045 veriyor. `calistir_ag_kosum` modülü
   test dosyasıyla birleştirip derlediği için görmüyor. Öneri: iki alana `genel` (`dosya` `SatirSonuc` gibi) + `kullan` ile derlenen bir örnek.
+- [ ] G184 [S] (G131'den kalan) çekirdek `metin_birlestir`inde 2^31 bayt sınırı yok (konakta D-1080 panik); yalnız 2 GB'tan büyük yığını olan çekirdekte görünür.
+- [ ] G185 [S] (D-1118 sırasında görüldü) `runtime/kdl_kanal.c` (sabit halka) 3'ten büyük kapasitede boş işaretçi döner, `gonder`/`al` boş işaretçiyi sınamaz. Yalnız `test/bare_metal/kanal_arm.c`
+  bağlıyor (kapasite 3). Çekirdek `kem_heap.kem` kullanıyor. Öneri: dosyayı ve örneğini kaldırmak.
 - [x] G128 [M] (D-1095) (sessiz yanlış avı, GÜVENLİK, SESSİZ) `otp_anahtar_uret` sabit tohumlu xorshift64 kullanıyor: iki ayrı koşu AYNI 16 baytı yazdı (`4d3bc3244c84572d…`). "Tek
   kullanımlık" anahtar öngörülebilir. Öneri: `os_rastgele` (`/dev/urandom`, hata → panik). Çıktıyı değiştirdiği ve `kdl_prng_seed` sözleşmesine dokunduğu için uygulanmadı.
 - [x] G127 [S] (D-1096) (sessiz yanlış avı, `codegen.kem`) kesirli taşan literal `--check`ten geçip geçersiz IR üretiyor: `değişken x: kesirli64 = 1e999;` → `store double inf.0`,
@@ -1084,7 +1087,7 @@
   kullanan örnekler olduğu için uygulanmadı; öneri: geçersiz tutamaç + örneklerin düzeltilmesi.
 - [ ] G130 [S] (sessiz yanlış avı, SESSİZ) konakta `yazdir_karakter`/`yaz_karakter` U+10FFFF üstü ve eksi kodda bozuk 4 bayt yazıyor; çekirdek eşi hiçbir şey yazmıyor.
   Onarım `test/ornekler/uart_echo.kem`in (girdi sonunda -1 yazdırır) altın çıktısını değiştiriyor → karar.
-- [ ] G131 [S] (sessiz yanlış avı) konak/çekirdek farkı: `kanal_oluştur(0)` konakta 16, çekirdekte 3 öğe alıyor (belgesiz); çekirdek `metin_birlestir`inde 2^31 sınırı yok (D-1080 eşi).
+- [x] G131 (✓ D-1118) [S] (sessiz yanlış avı) konak/çekirdek farkı: `kanal_oluştur(0)` konakta 16, çekirdekte 3 öğe alıyor (belgesiz); çekirdek `metin_birlestir`inde 2^31 sınırı yok (D-1080 eşi).
 - [x] G132 (✓ D-1115) [S] (sessiz yanlış avı, SESSİZ) stdlib'de dönüş tipine sığmayan sonuç sarıyor: `varyans`/`ist_varyans` (≥ 2^31), `ist_aralik`, `kombinasyon` (≥ C(67,33)), `mat_olustur`
   (boyut çarpımı). Ayrıca `us`/`kuvvet` eksi üste tabanı döner, `mat_topla` boyları farklı girdinin fazlasını atlar. Öneri: tam64 dönüş ya da `seçimlik` (imza değişir).
 - [x] G133 (✓ D-1117) [S] (sessiz yanlış avı) `dosya_var_mi` okunamayan (izin 000) dosyada yanlış döner ("dosya yok"); `stdlib::dosya::Dosya` tutamacına yazan/okuyan genel işlev yok
@@ -6395,3 +6398,7 @@
   `oku_metin`, `oku_satirlar`, `ikili_oku`, `boyut`, `kopyala` orada "dosya yok" yerine "dosya okunamadi" / "kaynak okunamadi" diyor. Yerleşik `dosya_var_mi` DEĞİŞMEDİ ve
   "var ve okunabilir" diye belgelendi: derleyicinin modül araması buna dayanıyor. Örnekler `test/bellek_bitti/uclar.kem`, `test/stdlib/test_dosya.kem`; eski davranışa döndürülen
   stdlib'de `uclar` 5 yanlış veriyor. Sınır: üst dizin listelenemiyorsa varlık bilinemez, `var_mi` yanlış döner. Açık: G183.
+- 2026-12-26 — **D-1118 (G131, kanal): `kanal_oluştur(0)` ve eksi kapasite her yerde 16 öğe.** Ölçüm: konakta 16, çekirdekte (`runtime/kem_heap.kem`) 3; 4. ileti çekirdekte sonsuza kadar
+  bekliyordu. Çekirdek 16'ya çıkarıldı: konağı 3'e indirmek çalışan programı kilitleyebilirdi, tersi kilitlemez. Depoda 0 ile kuran tek yer çekirdeğin öz sınaması (3 ileti, etkilenmez).
+  `runtime/kdl_dizi.inc`te kanal kodu yok, konak eşi `kdl_runtime.c`de. Dil tanımı DT-ES-001'e ve `yerlesik.md`ye yazıldı. Örnek: `test/bellek_bitti/kanal.kem` iki çalışma zamanıyla da koşar
+  (çekirdek kanal bölümü konakta bağlanır); eski çekirdekte kapasite 0 ve -5 kırmızıydı. QEMU'da koşulmadı. Kalanlar: G184, G185.

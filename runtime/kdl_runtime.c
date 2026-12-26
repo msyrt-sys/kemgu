@@ -1856,7 +1856,7 @@ static void kdl_kilit_yok_et(KdlKanal *k) {
 KdlKanal *kdl_kanal_olustur(int32_t kapasite) {
     KdlKanal *k = (KdlKanal *)malloc(sizeof(KdlKanal));
     if (!k) kdl_panik("bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
-    int32_t kap = kapasite > 0 ? kapasite : 16;
+    int32_t kap = kapasite > 0 ? kapasite : 16;   /* [D-1118] belgeli varsayılan; çekirdek eşi `kem_heap.kem` */
     k->veri = (int64_t *)malloc((size_t)kap * sizeof(int64_t));
     if (!k->veri) kdl_panik("bellek bitti");
     k->kapasite = kap;
