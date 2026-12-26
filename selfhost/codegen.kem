@@ -6485,7 +6485,7 @@ işlev tip_dugum_param_gecer(p: &değişken Ayr, td: tam32, yad: metin) -> mant�
     değişken ta: metin = dizi_al(p.a_ad, td);
     değişken ta_tk: tam32 = dizi_al(p.a_tk, td);   // [H0] tür kodu
     eğer (ta_tk == TK_TIP_BASIT) { ver param_mi(p, yad, dizi_al(p.a_deg, td)); }
-    eğer (ta_tk == TK_TIP_SECIMLIK) {
+    eğer (ta_tk == TK_TIP_SECIMLIK) veya (ta_tk == TK_TIP_VEKTOR) {   // [D-1103] `V(vektör<T, 4>)`: yerleşim T'ye bağlı
         ver tip_dugum_param_gecer(p, dizi_al(p.cocuk, dizi_al(p.a_cb, td)), yad);
     }
     eğer (ta_tk == TK_TIP_SONUC) {
@@ -19563,6 +19563,15 @@ işlev param_serit_mi(p: &değişken Ayr, ad: metin, par: metin, yol: metin) -> 
     }
     ver yanlış;
 }
+işlev seritli_yapi_mi(p: &değişken Ayr, ad: metin) -> mantıksal {   // `yapı K<T> { v: vektör<T, 4>; }`
+    eğer (p.vek_var == 0) veya (yapi_var_mi(p, ad) == yanlış) { ver yanlış; }
+    değişken g: tam32 = 0;
+    iken g < tip_param_say(p, ad) {
+        eğer param_serit_mi(p, ad, tip_param_ad(p, ad, g), "") { ver doğru; }
+        g = g + 1;
+    }
+    ver yanlış;
+}
 işlev tn_param_serit_mi(p: &değişken Ayr, tn: tam32, par: metin, yol: metin) -> mantıksal {
     eğer tn < 0 { ver yanlış; }
     değişken k: tam32 = dizi_al(p.a_tk, tn);
@@ -21634,6 +21643,10 @@ işlev tn_t_karsiligi(p: &değişken Ayr, tn: tam32, ad: metin, t: metin) -> met
         eğer metin_esit(dizi_al(p.a_deg, tn), ad) { ver t; }
         ver "?";
     }
+    eğer dizi_al(p.a_tk, tn) == TK_TIP_VEKTOR {   // [D-1103] tam tipte şerit sayısı da argümandır, düğümde değil
+        eğer vek_mi(t) == yanlış { ver "?"; }
+        ver tn_t_karsiligi(p, dizi_al(p.cocuk, dizi_al(p.a_cb, tn)), ad, vek_ic(t));
+    }
     değişken a: Dizi<metin> = tam_argler(t);
     değişken cb: tam32 = dizi_al(p.a_cb, tn);
     değişken k0: tam32 = dizi_al(p.a_cs, tn) - dizi_boyut(a);   // `Kutu<..>`: önde ad çocuğu olabilir
@@ -22197,7 +22210,10 @@ işlev yuk_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     eğer lit_uyumsuz(p, h, v) { ver doğru; }   // [D-1023] `ifade_tip` dizi literalinde beklenen tipi geri verir
     eğer sabitsure_ifade_mi(p, v) ve bilinen_skaler_mi(h) { ver doğru; }
     değişken g: metin = ifade_tip(p, v, h);
-    eğer bilinen_tip_mi(h) ve bilinen_tip_mi(g) { ver tip_atanabilir_s(g, h) == yanlış; }
+    eğer bilinen_tip_mi(h) ve bilinen_tip_mi(g) {
+        eğer metin_icerir(h, "?") { ver tam_atanamaz(h, g); }   // [D-1103] `Dizi<?>` / `vektör<?, 4>`: henüz bilinmeyen `T` jokerdir
+        ver tip_atanabilir_s(g, h) == yanlış;
+    }
     eğer tam_lit_agaci_mi(p, v) veya kes_lit_agaci_mi(p, v) { ver sayisal_mi(h) == yanlış; }
     ver tam_tip_uyumsuz(p, h, "?", v);
 }
@@ -22283,6 +22299,10 @@ işlev tam_tip_uyumsuz(p: &değişken Ayr, h: metin, bek: metin, v: tam32) -> ma
     eğer metin_baslar(h, "sabitsüre<") veya metin_baslar(g, "sabitsüre<") {   // yükseltme / CT003: kendi denetimleri
         eğer (metin_baslar(g, "&") ve metin_baslar(h, "sabitsüre<")) == yanlış { ver yanlış; }
     }
+    ver tam_atanamaz(h, g);
+}
+// `g` tam tipi `h` bekleyen yere giremez mi? `&değişken T` → `&T` daraltması dışında `tam_farkli`.
+işlev tam_atanamaz(h: metin, g: metin) -> mantıksal {
     eğer metin_baslar(g, "&değişken ") ve metin_baslar(h, "&") ve (metin_baslar(h, "&değişken ") == yanlış) {
         değişken u: tam32 = metin_uzunluk("&değişken ");
         ver tam_farkli(metin_kes(h, 1, metin_uzunluk(h) - 1), metin_kes(g, u, metin_uzunluk(g) - u));
@@ -25449,7 +25469,10 @@ işlev bolge_al_kontrol(p: &değişken Ayr, idx: tam32, fad: metin) -> mantıksa
 işlev eleman_farkli(p: &değişken Ayr, t: metin, bek: metin, dbt: tam32, e0: tam32, e: tam32) -> mantıksal {
     // [D-1023] Dizgide kullanıcı tipi "?" (`Dizi<?>`): tam tiple karşılaştırılır. Öncesinde `Dizi<Dizi<Dizi<S>>> = [[], [d]]`
     // sahte T013 alıyor, `Dizi<Dizi<S>> = [[], r]` (r: Dizi<R>) SESSİZCE geçiyordu.
-    eğer (metin_icerir(t, "?") veya metin_icerir(bek, "?")) == yanlış { ver metin_esit(t, bek) == yanlış; }
+    eğer (metin_icerir(t, "?") veya metin_icerir(bek, "?")) == yanlış {
+        eğer (e0 >= 0) ve seritli_yapi_mi(p, bek) { ver tam_farkli(tam_dogal(p, e0), tam_dogal(p, e)); }   // [D-1103] `[K { v: w }, K { v: b }]`: dizgide ikisi de "K"
+        ver metin_esit(t, bek) == yanlış;
+    }
     eğer dbt >= 0 { ver tam_tip_uyumsuz(p, tam_tip(p, dbt), "?", e); }
     eğer e0 >= 0 { ver tam_farkli(tam_dogal(p, e0), tam_dogal(p, e)); }
     ver tam_farkli(t, bek);
