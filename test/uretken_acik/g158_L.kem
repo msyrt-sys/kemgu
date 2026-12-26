@@ -1,0 +1,6 @@
+genel yapı W<U> { genel t: seçimlik<U>; }
+genel işlev g<Q>(x: Q) -> Q { ver x; }
+genel çeşit C<A> { S(A) }
+uygula<A> C<A> {
+    işlev d(kendin) { değişken t = g::<Dizi<A>>([]); }
+}

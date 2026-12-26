@@ -142,5 +142,8 @@ işlev main() -> tam32 {
     eğer test_karistir_tek_eleman() != 42 { ver 22; }
     eğer test_karistir_bos() != 0 { ver 23; }
     eğer değil test_zar_araliginda() { ver 24; }
+    // [D-1115] Genişlik 2^31'i aşınca sarıyordu: bütün tam32 aralığında hep `alt` dönüyordu.
+    eğer rastgele_aralikta(5, -2147483648, 2147483647) != -2147483643 { ver 25; }
+    eğer rastgele_aralikta(2147483646, 0 - 2000000000, 2000000000) != 147483646 { ver 26; }
     ver 42;
 }

@@ -1,0 +1,6 @@
+// beklenen: RET
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken a = kimlik(hiç);
+    ver 42;
+}

@@ -24,7 +24,7 @@ def kabuk14_kos(c):
     yardim = ''.join(' '.join(adlar[i:i+8])+'\n' for i in range(0,len(adlar),8))
     c.run("yardim",yardim.encode())
     yaz(c,"mer");tus(c,"tab");girdi(c,"merhaba")
-    enter(c,"merhaba","/diskler/usb0p2/bin/merhaba.elf\n[merhaba.elf pid=2 cikis=1]\n")
+    enter(c,"merhaba","/ev/bin/merhaba.elf\n[merhaba.elf pid=2 cikis=1]\n")
     c.run("sonuc",b"1\n")
     c.run("kedi /diskler/usb0p2/notlar/günlük.txt","Ağaç ve İş\n[kedi.elf pid=3 cikis=0]\n".encode())
     c.run("sonuc",b"0\n")

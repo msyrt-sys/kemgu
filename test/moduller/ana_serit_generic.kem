@@ -1,0 +1,12 @@
+// [D-1100] Şerit olabilen T ve T'yi şerit yapmayan generic modülden de kabul edilir.
+kullan serit_generic;
+kullan serit_generic::{Mk, Sm, dolayli};
+işlev main() -> tam32 {
+    değişken k = Mk { v: hiç, n: 2 };
+    değişken s = Sm { x: "ab" };
+    değişken t: tam64 = serit_generic::yay(8589934592);
+    eğer t != 8589934592 { ver 1; }
+    değişken a: tam32 = dolayli(20);
+    değişken b: tam32 = Sm { x: 18 }.ilk();
+    ver a + b + k.n + metin_uzunluk(serit_generic::gecir(s.al()));
+}

@@ -223,7 +223,7 @@ Ne yapar: `Dizi<tam32>` elemanlarının toplamını döner.
 ver toplam_tam([10, 20, 12]);  // 42
 ```
 
-Kenar durum: Boş dizide `0` döner.
+Kenar durum: Boş dizide `0` döner. `tam32`'ye sığmayan toplam panik verir.
 
 ### carpim_tam
 
@@ -238,7 +238,8 @@ Ne yapar: `Dizi<tam32>` elemanlarının çarpımını döner.
 ver carpim_tam([2, 3, 7]);  // 42
 ```
 
-Kenar durum: Boş dizide `1` döner (çarpımın birim elemanı).
+Kenar durum: Boş dizide `1` döner (çarpımın birim elemanı). `tam32`'ye sığmayan
+çarpım panik verir.
 
 ### min_tam
 

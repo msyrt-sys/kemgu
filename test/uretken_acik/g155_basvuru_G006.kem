@@ -1,0 +1,6 @@
+// beklenen: 42
+işlev f<U>(a: &Dizi<U>, d: seçimlik<metin>, i: Dizi<U>, b: U) -> U { ver b; }
+işlev g<T>(c: Dizi<T>, p: T) -> T { ver f::<T>(&c, hiç, c, p); }
+işlev main() -> tam32 {
+    ver g([1], 42);
+}

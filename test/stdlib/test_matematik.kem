@@ -235,5 +235,16 @@ işlev main() -> tam32 {
     eğer kombinasyon(62, 31) != k62 { ver 49; }
     eğer kombinasyon(66, 33) != k66 { ver 50; }
     eğer kok_tam(0 - 4) != 0 { ver 51; }
+    // [D-1115] Sığan en büyük uçlar panik vermez; sığmayanlar `test/bellek_bitti/tasma.kem`de.
+    eğer kuvvet(0 - 2, 31) != -2147483648 { ver 52; }
+    eğer fibonacci(46) != 1836311903 { ver 53; }
+    eğer mutlak(0 - 2147483647) != 2147483647 { ver 54; }
+    değişken kes: kesirli64 = -1.5;
+    eğer mutlak(kes) != 1.5 { ver 55; }                       // eskiden derlenmiyordu (G181)
+    değişken onda: kesirli64 = 0.1;
+    eğer kuvvet(onda, 3) != onda * onda * onda { ver 56; }    // yuvarlama taşma sayılmaz
+    değişken v: vektör<tam32, 4> = vektor_doldur(3);
+    değişken vk: vektör<tam32, 4> = kare(v);
+    eğer vektor_topla(vk) != 36 { ver 57; }
     ver 42;
 }

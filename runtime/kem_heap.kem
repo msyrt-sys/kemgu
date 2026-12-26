@@ -572,19 +572,16 @@ küresel değişken kem_yetki_sayac: tam64 = 1;   // id sayacı (0 değil yeter 
 
 // ============================================================================
 // SUBSYSTEM/kanal (D-623): SAF-.kem SPSC kanal — dilin `kanal_oluştur/gönder/al`
-// ilkellerinin ÇEKİRDEK karşılığı. D-592'den beri kem_os yalnız boot .S + SAF-.kem
-// bağlar; C `runtime/kdl_kanal.c` LİNKLENMİYORDU → `kanal_*` çağıran her kem_os kodu
-// tanımsız sembolle düşerdi (ABI yalnız D-527'de DERLENİYORDU, hiç ÇALIŞMIYORDU).
-// İmza host + C bare sürümüyle BİREBİR: @kdl_kanal_olustur(i32)->ptr,
+// ilkellerinin ÇEKİRDEK karşılığı; tek çekirdek sürümüdür (C sürümü D-1143'te kaldırıldı).
+// İmza host sürümüyle BİREBİR: @kdl_kanal_olustur(i32)->ptr,
 // @kdl_kanal_gonder(ptr,i64), @kdl_kanal_al(ptr)->i64 (D-295: taşıyıcı i64).
 //
 // Yerleşim (hep 8-bayt hücre): [0]=bas (okuma) [1]=son (yazma) [2]=N (halka boyu)
 // [3..3+N) = tampon. Klasik halka: bir slot rezerve → en çok N-1 öğe; dolu/boş
-// ayrımı indeks eşitliğiyle. C sürümünden FARK (bilinçli): halka SABİT KAP=4 değil,
-// istenen kapasite+1 — C sürümü büyük kapasiteyi REDDEDİYORDU, burada heap var.
-// kapasite <= 0 → C ile aynı varsayılan (3 öğe).
+// ayrımı indeks eşitliğiyle. Halka boyu istenen kapasite+1.
+// kapasite <= 0 → konakla aynı varsayılan: 16 öğe (D-1118; eskiden 3).
 //
-// Bloklama = busy-wait (C sürümüyle aynı). Çıplak deref VOLATILE (D-248) → indeks
+// Bloklama = busy-wait. Çıplak deref VOLATILE (D-248) → indeks
 // okumaları döngüde elenmez. ⚠ Tek görevli bağlamda dolu kanala gönder / boş
 // kanaldan al KALICI BEKLER (karşı taraf yok) — liveness, karşı görevin varlığına
 // bağlıdır (D-296'nın dersi). Çok gönderen ve çok alan D-1065'ten beri doğrudur.
@@ -624,7 +621,7 @@ küresel değişken kem_yetki_sayac: tam64 = 1;   // id sayacı (0 değil yeter 
 }
 
 çıplak işlev kdl_kanal_olustur(kapasite: tam32) -> *tam8 {
-    değişken n: tam64 = 4;                                   // varsayılan: 3 öğe
+    değişken n: tam64 = 17;                                  // varsayılan: 16 öğe
     eğer kapasite > 0 { n = (kapasite olarak tam64) + 1; }
     değişken p: *tam8 = malloc((n + 3) * 8);
     değişken taban: tam64 = p olarak tam64;

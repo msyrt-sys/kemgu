@@ -1,0 +1,9 @@
+// beklenen: 42 7
+yapı Z { a: tam8; }
+uygula Z { işlev r(&kendin) -> tam8 { ver 1; } }
+yapı Y<T> { r: T; }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    için d: kimlik::<Y<işlev() -> Dizi<tam16>>>(Y { r: || [7] }).r() { yazdir_tam(d olarak tam32);
+    } ver 42;
+}

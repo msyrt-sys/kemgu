@@ -1,6 +1,6 @@
 // [D-1085…D-1088] Linux dosya uçları: eskiden hepsi başarı ya da boş içerik bildiriyordu. Her uç kendi satırını yazar.
 // arg 1: yazılabilir çalışma dizini.
-kullan stdlib::dosya::{ oku_metin, oku_satirlar, yaz_metin, ekle, ekle_satir, ikili_yaz, kopyala, boyut };
+kullan stdlib::dosya::{ Dosya, ac, kapat, yaz, satir_oku, var_mi, oku_metin, oku_satirlar, yaz_metin, ekle, ekle_satir, ikili_oku, ikili_yaz, kopyala, boyut };
 
 işlev denetle(ad: metin, iyi: mantıksal) -> tam32 {
     eğer iyi { ver 0; }
@@ -13,6 +13,28 @@ işlev hata_mi<T>(s: sonuç<T, metin>) -> mantıksal {
         hata(e) => { ver doğru; }
     }
     ver yanlış;
+}
+işlev ileti<T>(s: sonuç<T, metin>) -> metin {
+    eşleş s {
+        tamam(x) => { ver "tamam"; }
+        hata(e) => { ver e; }
+    }
+    ver "";
+}
+// [D-1117] Tampondaki yazma ancak kapanışta düşer; `kapat` eskiden yine `tamam` diyordu.
+işlev dolu_kapat(yol: metin) -> metin {
+    eşleş ac(yol, "yazma") {
+        hata(e) => { ver "açılmadı"; }
+        tamam(d) => {
+            eşleş yaz(d, "abcd") { tamam(g) => { ver ileti(kapat(g)); } hata(e) => { ver e; } }
+        }
+    }
+}
+işlev satir_dene(yol: metin) -> metin {
+    eşleş ac(yol, "okuma") {
+        hata(e) => { ver "açılmadı"; }
+        tamam(d) => { eşleş satir_oku(d) { hata(e) => { ver e; } tamam(o) => { değişken d2: Dosya = o.d; imha(o); ver ileti(kapat(d2)); } } }
+    }
 }
 işlev main() -> tam32 {
     değişken h: tam32 = 0;
@@ -31,6 +53,19 @@ işlev main() -> tam32 {
     değişken kucuk: metin = metin_birlestir(w, "/kucuk");
     h = h + denetle("yaz_metin", hata_mi(yaz_metin(kucuk, "abcd")) == yanlış);
     h = h + denetle("dolu disk kopyala", hata_mi(kopyala(kucuk, dolu)));
+    h = h + denetle("dolu disk kapat", metin_esit(dolu_kapat(dolu), "yazma ya da okuma hatasi"));
+    h = h + denetle("dizin satir_oku", metin_esit(satir_dene(w), "okuma hatasi"));
+    h = h + denetle("iyi kapat", metin_esit(dolu_kapat(kucuk), "tamam"));
+    değişken izinsiz: metin = metin_birlestir(w, "/izinsiz");   // izin 000; root ise sınama kabuğu dosyayı kurmaz
+    eğer arg_sayi() > 2 {
+        h = h + denetle("izinsiz var_mi", var_mi(izinsiz));
+        h = h + denetle("izinsiz dosya_var_mi", dosya_var_mi(izinsiz) == yanlış);
+        h = h + denetle("izinsiz oku_metin", metin_esit(ileti(oku_metin(izinsiz)), "dosya okunamadi"));
+        h = h + denetle("izinsiz ikili_oku", metin_esit(ileti(ikili_oku(izinsiz)), "dosya okunamadi"));
+        h = h + denetle("izinsiz boyut", metin_esit(ileti(boyut(izinsiz)), "dosya okunamadi"));
+        h = h + denetle("izinsiz kopyala", metin_esit(ileti(kopyala(izinsiz, kucuk)), "kaynak okunamadi"));
+    }
+    h = h + denetle("olmayan oku_metin", metin_esit(ileti(oku_metin(metin_birlestir(w, "/yok"))), "dosya yok"));
     h = h + denetle("otp anahtarı", otp_anahtar_uret(metin_birlestir(w, "/anahtar"), 4) == 4);
     h = h + denetle("dolu disk otp anahtarı", otp_anahtar_uret(dolu, 4) == 0 - 1);
     h = h + denetle("dolu disk otp xor", otp_xor_uygula(kucuk, metin_birlestir(w, "/anahtar"), dolu) == 0 - 1);

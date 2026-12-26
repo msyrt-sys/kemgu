@@ -1,10 +1,12 @@
 """Üreticinin önkoşulları ve birleşim denetimleri."""
 import sys
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools/donusum'))
-from kapi import karsilastir
+from kapi import karar
 from kapsam import ADET, TOHUM, kapsam
 from kos import beklenen, kontrol, sapma
 from kucult import ayir, parcalar
@@ -66,16 +68,13 @@ class Karsilastirma(unittest.TestCase):
     def test_budama(self):
         self.assertIn('son', list(parcalar('işlev a() { eğer doğru { ver 1; } }son')))
 
-    def test_bayat_ve_yeni(self):
-        d = Deney('01_merhaba', ('esad',), 3)
-        h = dict(no=0, kip='duz', asan=False, adim=d.adim,
-                 sapma={'ret': 'T009,T009,T012,T017'})
-        kayit = [h, dict(h, kip='tahliye'), dict(h, kip='tahliye', asan=True)]
-        self.assertEqual(karsilastir([d], kayit), ({}, {}))
-        self.assertTrue(karsilastir([d], kayit[:-1])[1])
-        self.assertTrue(karsilastir([d], kayit+[h])[0])
-        yeni, eski = karsilastir([d], [dict(h, sapma={'ret': 'T009'})]+kayit[1:])
-        self.assertTrue(yeni and eski)
+    def test_karar(self):
+        ds = [Deney('01_merhaba', ('esad',), 3)]*68
+        h = dict(no=0, kip='duz', asan=False, adim=('esad',), sapma={'ret': 'T009,T009,T012,T017'})
+        with redirect_stdout(StringIO()):
+            self.assertEqual(karar(ds, {}, []), 0)
+            self.assertEqual(karar(ds, {}, [h]), 1)
+        self.assertRaises(ValueError, karar, ds[1:], {}, [])
 
 
 if __name__ == '__main__':

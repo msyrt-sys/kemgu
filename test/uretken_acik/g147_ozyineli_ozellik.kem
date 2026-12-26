@@ -1,0 +1,11 @@
+// beklenen: 42
+özellik O { işlev o(&kendin) -> Y; }
+yapı Y { a: tam8; }
+işlev g<U: O>(p: Y, q: U, n: tam32) -> U {
+    eğer n > 0 { ver g::<U>(p, q, n - 1); }
+    p = q.o();
+    ver q;
+}
+işlev main() -> tam32 {
+    ver 42;
+}

@@ -37,7 +37,7 @@ def dinleyici_bekle(c, port):
     # SYN göndermeden önce o porttaki gerçek kullanıcı soketinin LISTEN kaydını gör.
     tablo = c.sayi('sk_alan')
     def dinliyor():
-        for i in range(16):
+        for i in range(32):
             ref, tur, durum, yerel = struct.unpack('<Qiii', c.mem(tablo + 53248*i, 20))
             if ref and (tur, durum, yerel) == (1, 3, port):
                 return True

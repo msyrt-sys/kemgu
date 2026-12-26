@@ -34,7 +34,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dizi_olustur(tam32) -> Dizi<T>` | ayrılmış | Başlangıç kapasitesiyle boş dizi oluşturur. |
 | `dizi_yaz(Dizi<T>, tam32, T) -> boş` | ayrılmış | İndisteki öğeyi değiştirir. |
 | `dondur(&değişken T) -> &T` | ayrılmış | Okuma başvurusu verir. |
-| `dosya_ac(metin, metin) -> metin` | normal | Yol ve kipten dosya tutamacı alır. |
+| `dosya_ac(metin, metin) -> metin` | normal | Yol ve kipten dosya tutamacı alır. Kip `okuma`, `yazma` (varsa içeriği siler) ya da `ekleme`dir; başka kipte ve açılamayan dosyada tutamaç geçersizdir. |
 | `dosya_bayt_oku(metin) -> tam32` | normal | Tutamaçtan bir bayt okur. |
 | `dosya_bayt_yaz(metin, tam32) -> tam32` | normal | Tutamaca bir bayt yazar. |
 | `dosya_boyut(metin) -> tam64` | normal | Dosya boyutunu bayt olarak bildirir; okunamazsa -1 döner. |
@@ -47,7 +47,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dosya_kapat(metin) -> boş` | normal | Dosya tutamacını kapatır. |
 | `dosya_oku(metin) -> metin` | normal | Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `dosya_gecerli` ile geçersizdir. |
 | `dosya_sil(metin) -> tam32` | normal | Dosyayı silme sonucunu verir. |
-| `dosya_var_mi(metin) -> mantıksal` | normal | Yoldaki dosyanın varlığını sınar. |
+| `dosya_var_mi(metin) -> mantıksal` | normal | Yoldaki dosyanın var ve okunabilir olduğunu sınar; okuma izni yoksa yanlıştır. |
 | `dosya_yaz(metin, metin) -> tam32` | normal | Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner. |
 | `dosya_yeniden_adlandir(metin, metin) -> tam32` | normal | Eski yolu yeni ada taşır. |
 | `geri_al(yetki<R>) -> boş` | anahtar | Yetkiyi iptal edip tüketir. |
@@ -59,7 +59,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `ifşa(sabitsüre<T>) -> T` | ayrılmış | Etiketi açıkça kaldırır. |
 | `kanal_al(kanal<T>) -> T` | ayrılmış | Kuyruğun başından alır. Alıcı ucu da kabul edilir. |
 | `kanal_gönder(kanal<T>, T) -> boş` | ayrılmış | Kuyruğa koyar. Gönderici ucu da kabul edilir. |
-| `kanal_oluştur(tam32) -> kanal<T>` | ayrılmış | Kapasite ile kanal kurar. |
+| `kanal_oluştur(tam32) -> kanal<T>` | ayrılmış | Kapasite ile kanal kurar; 0 ya da eksi kapasite 16 öğe demektir. Dolu kanala gönderen, boş kanaldan alan bekler. |
 | `kesirli_metin(kesirli64) -> metin` | normal | Kesirli değeri metne çevirir. |
 | `kilit_al(metin) -> boş` | normal | Kilidi edinene dek bekler. |
 | `kilit_birak(metin) -> boş` | normal | Tutulan kilidi bırakır. |

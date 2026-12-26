@@ -1,0 +1,8 @@
+// beklenen: 42 var
+yapı Y<U> { t: seçimlik<U>; }
+işlev f(x: seçimlik<mantıksal>) -> Y<mantıksal> { ver Y { t: x }; }
+işlev main() -> tam32 {
+    değişken y = f(değer(doğru));
+    eşleş y.t { değer(_) => { yazdir_metin("var");
+    } hiç => { } } ver 42;
+}

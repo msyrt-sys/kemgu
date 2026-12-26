@@ -17,9 +17,13 @@
 //   - Tüm adlar `ist_` önekli: dizi.kem `aralik`/`toplam_tam`,
 //     matematik.kem `kok_tam` adlarını zaten kullanıyor; import
 //     sistemi öncesi tek isim alanı varsayımıyla önek şart.
+//   - [D-1115] tam32'ye sığmayan aralık ve varyans da `hiç`tir (sarmaz); `ist_toplam` panik verir.
+//     Boş diziyi ayırmak gerekiyorsa çağıran önce boya bakar.
 //   - Varyans POPÜLASYON varyansı (n'e bölüm, n-1 değil) ve ortalama
 //     kırpılmış tamsayı olduğu için küçük bir sapma taşır; tam
 //     değerli örneklerde (ör. [2,4,4,4,5,5,7,9] -> 4) kesindir.
+
+kullan stdlib::temel::denetli::{ tam32_sigdir };
 
 // --- Yardımcılar ---
 
@@ -69,13 +73,13 @@ genel işlev ist_kok_tam(x: tam32) -> tam32 {
 
 // --- Merkezî eğilim ---
 
-// Toplam.
+// Toplam. tam32'ye sığmıyorsa panik.
 genel işlev ist_toplam(xs: Dizi<tam32>) -> tam32 {
-    değişken s: tam32 = 0;
+    değişken s: tam64 = 0;
     için x: xs {
-        s = s + x;
+        s = s + (x olarak tam64);
     }
-    ver s;
+    ver tam32_sigdir(s, "PANIK: sonuc donus tipine sigmiyor (ist_toplam)");
 }
 
 // (İç yardımcı) Ortalama, tam64 toplamla. n > 0 olmalı.
@@ -133,7 +137,7 @@ genel işlev ist_en_sik(xs: Dizi<tam32>) -> seçimlik<tam32> {
 
 // --- Yayılım ---
 
-// Aralık — en büyük ile en küçük fark. Boş dizide hiç; tek elemanda 0.
+// Aralık — en büyük ile en küçük fark. Boş dizide ve tam32'ye sığmayan farkta hiç; tek elemanda 0.
 genel işlev ist_aralik(xs: Dizi<tam32>) -> seçimlik<tam32> {
     değişken n: tam32 = ist_boyut(xs);
     eğer n == 0 { ver hiç; }
@@ -143,18 +147,26 @@ genel işlev ist_aralik(xs: Dizi<tam32>) -> seçimlik<tam32> {
         eğer x < kucuk { kucuk = x; }
         eğer x > buyuk { buyuk = x; }
     }
-    ver değer(buyuk - kucuk);
+    değişken fark: tam64 = (buyuk olarak tam64) - (kucuk olarak tam64);
+    eğer fark > 2147483647 { ver hiç; }
+    ver değer(fark olarak tam32);
 }
 
-// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^63'ü aşarsa sarar.
+// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^64'ü aşabilir; bölüm ve kalan ayrı toplanır.
 işlev ist_varyans64(xs: Dizi<tam32>, n: tam32) -> tam64 {
     değişken ort: tam64 = ist_ortalama64(xs, n);
-    değişken kareler: tam64 = 0;
+    değişken bolen: dtam64 = n olarak dtam64;
+    değişken bolum: tam64 = 0;
+    değişken kalan: dtam64 = 0;
     için x: xs {
         değişken d: tam64 = (x olarak tam64) - ort;
-        kareler = kareler + d * d;
+        eğer d < 0 { d = 0 - d; }
+        değişken k: dtam64 = (d olarak dtam64) * (d olarak dtam64);   // |d| < 2^32
+        bolum = bolum + ((k / bolen) olarak tam64);
+        kalan = kalan + k % bolen;
+        eğer kalan >= bolen { kalan = kalan - bolen; bolum = bolum + 1; }
     }
-    ver kareler / (n olarak tam64);
+    ver bolum;
 }
 
 // (İç yardımcı) tam64 varyansın karekökü: varyans tam32'ye sığmasa da sapma sığar.
@@ -171,14 +183,16 @@ işlev ist_kok64(n: tam64) -> tam32 {
 
 // Varyans (popülasyon: kare sapmaların ortalaması, n'e bölüm).
 // Ortalama ve bölüm kırpılmış tamsayı — tam bölünen örneklerde kesin.
-// Boş dizide hiç. Sonuç tam32'dir; 2^31'i aşan varyans sarar.
+// Boş dizide ve tam32'ye sığmayan varyansta hiç.
 genel işlev ist_varyans(xs: Dizi<tam32>) -> seçimlik<tam32> {
     değişken n: tam32 = ist_boyut(xs);
     eğer n == 0 { ver hiç; }
-    ver değer(ist_varyans64(xs, n) olarak tam32);
+    değişken v: tam64 = ist_varyans64(xs, n);
+    eğer v > 2147483647 { ver hiç; }
+    ver değer(v olarak tam32);
 }
 
-// Standart sapma — varyansın kırpılmış tam karekökü. Boş dizide hiç.
+// Standart sapma — varyansın kırpılmış tam karekökü. Boş dizide hiç. Sapma aralığın yarısını aşmaz, hep sığar.
 genel işlev ist_std_sapma(xs: Dizi<tam32>) -> seçimlik<tam32> {
     değişken n: tam32 = ist_boyut(xs);
     eğer n == 0 { ver hiç; }

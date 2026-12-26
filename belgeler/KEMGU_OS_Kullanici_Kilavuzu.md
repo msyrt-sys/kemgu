@@ -67,6 +67,8 @@ ayrı satırda yaz. Dosyaları korumak için anlık görüntü kipini kapat.
 6. Sorun yaşarsan `log kaydet /ev/veri/log.txt` ile günlüğü USB veri bölümüne kaydet.
 7. `kapat` yaz ve QEMU'nun kapanmasını bekle.
 
+İki mimaride de `baslat`, veri bölümünün bin dizininde bulduğu programın tam yolunu `argv[0]` içinde verir (örneğin `/ev/bin/merhaba.elf`).
+
 ### Kılavuzda arama
 
 `kilavuz konular` başlıkları listeler. `kilavuz ara pencere` ile metinde
@@ -334,7 +336,14 @@ Kurulu diskte ARM64 için derlenmiş `/ev/bin/masaustu.elf` varsa ve RAMFB
 bağlıysa `giris` başarılı olduğunda masaüstü açılır. Esc ile seri kabuğa
 dönebilirsin. RAMFB olmadan giriş doğrudan seri kabuğa döner. İki mimaride
 de program arama yoluna kurulan masaüstünü `baslat masaustu oturum` ile
-açabilirsin. ARM64 için virtio klavye ve tablet gerekir.
+açabilirsin. ARM64 için virtio klavye ve tablet gerekir. ELF kurulmamışsa
+çekirdek kendi masaüstünü açmaz. Terminalde örneğin
+`calistir /ev/bin/deneme.ks iki` yazabilirsin. Betik ayrı bir süreçte
+çalışır. Ön plandaki betiği Ctrl+C ile durdurabilirsin.
+`cd /ev/bin` ardından `calistir deneme.ks iki &` yazarsan aynı terminalde
+`echo` veya `pwd` kullanabilirsin. Pencere başına bir çocuk çalışır.
+İkinci iş için başka terminal aç ve Alt+Tab ile geçiş yap. Arka plandaki
+betiği Görev yöneticisinden durdurabilirsin. Bittiğinde çıkış kodu görünür.
 
 Yönetici oturumunda saat dilimi ve pencere yerleri etkin FAT32 veri
 bölümünün `/ayarlar` dizinine kaydedilir. Tema ve klavye düzeni

@@ -1,0 +1,10 @@
+// beklenen: 42
+kullan g158_L;
+işlev g<A>(x: A) {
+    değişken c: g158_L::C<Dizi<A>> = g158_L::C::S([]);
+    c.d();
+}
+işlev main() -> tam32 {
+    g(1);
+    ver 42;
+}

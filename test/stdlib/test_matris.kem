@@ -167,5 +167,14 @@ işlev main() -> tam32 {
     eğer test_cift_transpoze_kimlik() != 6 { ver 23; }
     eğer test_iz() != 5 { ver 24; }
     eğer mat_gecerli_mi(mat_olustur(0, 0, 0), 65536, 65536) { ver 25; }   // [D-1090] çarpım 0'a sarıyordu
+    // [D-1115] Ara toplam tam64'ü aşsa da son sonuç sığıyorsa doğrudur.
+    değişken b: tam32 = 2147483647;
+    eğer mat_al(mat_carp([b, b, b, 0 - b, 0 - b, 0 - b, 7], [b, b, b, b, b, b, 1], 1, 7, 1), 1, 0, 0) != 7 { ver 26; }
+    eğer mat_iz([b, 0, 0, 0, b, 0, 0, 0, 0 - b], 3) != b { ver 27; }
+    // [D-1140] Boş ortak boyut geçerli: 3x0 çarpı 0x2 sıfır matristir.
+    değişken bos: Dizi<tam32> = mat_olustur(0, 0, 0);
+    eğer mat_eleman_sayisi(mat_carp(bos, bos, 3, 0, 2)) != 6 { ver 28; }
+    eğer mat_eleman_sayisi(mat_transpoze(bos, 0, 5)) != 0 { ver 29; }
+    eğer mat_iz(bos, 0) != 0 { ver 30; }
     ver 42;
 }

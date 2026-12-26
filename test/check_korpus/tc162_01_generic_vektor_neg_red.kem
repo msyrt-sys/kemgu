@@ -1,0 +1,15 @@
+// D-1102 (G134/3): generic işlevde vektörün `-v`si `--check`ten geçip clang'da düşüyordu; somut `vektör<tam32, 4>` gibi T003.
+yapı K<T> { v: vektör<T, 4>; }
+
+işlev a1<T>(v: vektör<T, 4>) -> vektör<T, 4> { ver -v; }
+işlev a2<T>(v: vektör<T, 4>) { değişken w = -(v + v); }
+işlev a3<T>(x: T) { değişken w = -vektor_doldur(x); }
+işlev a4<T>(v: vektör<T, 4>) { değişken w = v; değişken z = -w; }
+işlev a5<T>(k: K<T>) { değişken w = -k.v; }
+işlev a6<T>(x: T) -> vektör<T, 4> { ver vektor_doldur(x); }
+işlev a7() { değişken w = -a6(3); }
+işlev a8<T>(x: T) { değişken w = -a6(x); }
+işlev a9<T>(v: &vektör<T, 4>) { değişken w = -v; }
+işlev somut(v: vektör<tam32, 4>) { değişken w = -v; }
+
+işlev main() -> tam32 { ver 0; }

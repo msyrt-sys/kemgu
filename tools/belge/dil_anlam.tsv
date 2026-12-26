@@ -37,7 +37,7 @@ yaz_onaltilik	On altı tabanında satır sonu eklemeden yazar.
 yazdir_karakter	Karakteri satır sonuyla yazar.
 yaz_karakter	Karakteri satır sonu eklemeden yazar.
 oku_karakter	Girdiden bir karakter okur.
-dosya_ac	Yol ve kipten dosya tutamacı alır.
+dosya_ac	Yol ve kipten dosya tutamacı alır. Kip `okuma`, `yazma` (varsa içeriği siler) ya da `ekleme`dir; başka kipte ve açılamayan dosyada tutamaç geçersizdir.
 dosya_oku	Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `dosya_gecerli` ile geçersizdir.
 dosya_yaz	Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner.
 dosya_kapat	Dosya tutamacını kapatır.
@@ -69,7 +69,7 @@ bariyer_olustur	Katılımcı sayısıyla bariyer kurar.
 bariyer_bekle	Katılımcıların buluşmasını bekler.
 bariyer_yok	Bariyer kaynağını kaldırır.
 dosya_gecerli	Dosya tutamacının geçerliliğini sınar.
-dosya_var_mi	Yoldaki dosyanın varlığını sınar.
+dosya_var_mi	Yoldaki dosyanın var ve okunabilir olduğunu sınar; okuma izni yoksa yanlıştır.
 dosya_sil	Dosyayı silme sonucunu verir.
 dosya_yeniden_adlandir	Eski yolu yeni ada taşır.
 dosya_boyut	Dosya boyutunu bayt olarak bildirir; okunamazsa -1 döner.
@@ -99,7 +99,7 @@ görev_birleştir	(görev<T>) -> T	Sonucu bekler.
 ifşa	(sabitsüre<T>) -> T	Etiketi açıkça kaldırır.
 kanal_al	(kanal<T>) -> T	Kuyruğun başından alır. Alıcı ucu da kabul edilir.
 kanal_gönder	(kanal<T>, T) -> boş	Kuyruğa koyar. Gönderici ucu da kabul edilir.
-kanal_oluştur	(tam32) -> kanal<T>	Kapasite ile kanal kurar.
+kanal_oluştur	(tam32) -> kanal<T>	Kapasite ile kanal kurar; 0 ya da eksi kapasite 16 öğe demektir. Dolu kanala gönderen, boş kanaldan alan bekler.
 mmio_oku16	(yetki<MMIO>, tam64) -> tam16	Adresten 16 bit okur.
 mmio_oku32	(yetki<MMIO>, tam64) -> tam32	Adresten 32 bit okur.
 mmio_oku64	(yetki<MMIO>, tam64) -> tam64	Adresten 64 bit okur.

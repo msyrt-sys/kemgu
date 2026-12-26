@@ -1489,7 +1489,7 @@ int64_t kdl_gorev_birlestir(KdlGorev *g) {
  *   - dolu kanalda kdl_kanal_gonder mesaji SESSIZCE DUSURUYORDU.
  * R-KANAL sahiplik transferi bunlarla bozulur (transfer edilmemis deger
  * alinmis gorunur). Artik her iki yon de kosul degiskeniyle BLOKLAR —
- * bare-metal kdl_kanal.c'nin (preemption altinda busy-wait) semantigiyle
+ * cekirdek kanalinin (kem_heap.kem, preemption altinda busy-wait) semantigiyle
  * ayni sozlesme, host'ta uygun ilkelle. */
 typedef struct {
     int64_t *veri;   /* D-295: i64 tasima (isaretci/tam64 T icin) */
@@ -1856,7 +1856,7 @@ static void kdl_kilit_yok_et(KdlKanal *k) {
 KdlKanal *kdl_kanal_olustur(int32_t kapasite) {
     KdlKanal *k = (KdlKanal *)malloc(sizeof(KdlKanal));
     if (!k) kdl_panik("bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
-    int32_t kap = kapasite > 0 ? kapasite : 16;
+    int32_t kap = kapasite > 0 ? kapasite : 16;   /* [D-1118] belgeli varsayılan; çekirdek eşi `kem_heap.kem` */
     k->veri = (int64_t *)malloc((size_t)kap * sizeof(int64_t));
     if (!k->veri) kdl_panik("bellek bitti");
     k->kapasite = kap;
@@ -1953,14 +1953,14 @@ static FILE *kdl_standart_akis(int yazma) {
     return f;
 }
 
-/* Dosya ac: mod stringi "okuma"/"yazma"/"ekleme" (UTF-8 KEMGU) -> "rb"/"wb"/"ab" */
+/* Dosya ac: mod stringi "okuma"/"yazma"/"ekleme" (UTF-8 KEMGU) -> "rb"/"wb"/"ab".
+ * [D-1116] Baska kip NULL'dur: "w", "yaz" gibi yazimlar OKUMA sayiliyor, yazmalar 0 bayt donup kayboluyordu. */
 void *kdl_dosya_ac(const char *yol, const char *mod) {
     if (!yol || !mod) return NULL;
-    if (strcmp(yol, "-") == 0) return (void *)kdl_standart_akis(strcmp(mod, "okuma") != 0);
-    const char *c_mod = "rb";
-    /* "okuma" 5 byte, "yazma" 5 byte, "ekleme" 6 byte */
-    if (strcmp(mod, "yazma") == 0) c_mod = "wb";
-    else if (strcmp(mod, "ekleme") == 0) c_mod = "ab";
+    const char *c_mod = strcmp(mod, "okuma") == 0 ? "rb" : strcmp(mod, "yazma") == 0 ? "wb"
+                      : strcmp(mod, "ekleme") == 0 ? "ab" : NULL;
+    if (!c_mod) return NULL;
+    if (strcmp(yol, "-") == 0) return (void *)kdl_standart_akis(c_mod[0] != 'r');
     return (void *)kdl_fopen_utf8(yol, c_mod);
 }
 
@@ -2108,6 +2108,8 @@ void *kdl_dosya_gecersiz(void) { return NULL; }
 
 int kdl_dosya_gecerli(void *f) { return f != NULL ? 1 : 0; }
 
+/* Var VE okunabilir mi. [D-1117] Okuma izni olmayan dosyada 0: derleyicinin modul arayisi buna dayanir (bulunan modul
+ * okunabilir olmali). Yalniz varlik soran stdlib `var_mi` ust dizinin listesine de bakar. */
 int kdl_dosya_var_mi(const char *yol) {
     if (!yol) return 0;
     FILE *f = kdl_fopen_utf8(yol, "rb");

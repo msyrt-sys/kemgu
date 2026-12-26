@@ -338,6 +338,7 @@ test_tumu: calistir_uretken
 calistir_uretken: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tools/derleme/uretken.py --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET) --is 4 --cikti $(BUILD)/uretken
 	@python3 -B -X utf8 tools/derleme/uretken.py --red --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET)0 --is 4 --cikti $(BUILD)/uretken_red
+	@python3 -B -X utf8 tools/derleme/uretken_acik.py --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o
 
 .PHONY: calistir_anotasyon
 test_tumu: calistir_anotasyon
@@ -615,7 +616,7 @@ calistir_stdlib_check: $(BUILD)/kemgu$(EXE) calistir_kripto_check | $(BUILD)
 	@# D-1094: 16 modulun testi (arama .. zaman) derleniyor ama HIC KOSMUYORDU; hepsi eklendi.
 	@for spec in json:0 metin:0 opsiyonel:0 karsilastir:0 sayisal:0 dosya:0 kilit:0 \
 	             semafor:0 bariyer:0 regex:0 ag:0 sonuc:0 \
-	             dizi:42 matematik:42 arama:42 bit:42 eslem:42 geometri:42 istatistik:42 karma:42 \
+	             denetli:42 dizi:42 matematik:42 arama:42 bit:42 eslem:42 geometri:42 istatistik:42 karma:42 \
 	             kesir:42 kuyruk:42 matris:42 obek:42 rastgele:42 sirali:42 tablo:42 yigin:42 zaman:42; do \
 		mod=$${spec%%:*}; bek=$${spec##*:}; \
 		f="stdlib/$$mod.kem"; \
@@ -881,8 +882,12 @@ $(BUILD)/bm_a64_mmu.o: runtime/kdl_mmu.c | $(BUILD)
 	$(BM_A64) $(BM_A64_CF) -c $< -o $@
 $(BUILD)/bm_a64_gorev.o: runtime/kdl_gorev.c | $(BUILD)
 	$(BM_A64) $(BM_A64_CF) -c $< -o $@
-$(BUILD)/bm_a64_kanal.o: runtime/kdl_kanal.c | $(BUILD)
-	$(BM_A64) $(BM_A64_CF) -c $< -o $@
+# [D-1143] Cekirdegin kendi kanali (kem_heap.kem bolumu); ayri C surumu kaldirildi.
+$(BUILD)/bm_a64_kanal.o: runtime/kem_heap.kem test/bellek_bitti/cekirdek_bolum.py $(BUILD)/kemgu$(EXE) | $(BUILD)
+	python3 -B test/bellek_bitti/cekirdek_bolum.py kaynak kanal $(@:.o=.kem)
+	$(BUILD)/kemgu$(EXE) --llvm --mimari arm64 $(@:.o=.kem) > $(@:.o=.ll)
+	python3 -B test/bellek_bitti/cekirdek_bolum.py ir $(@:.o=.ll)
+	$(BM_A64) -O2 -Wno-override-module -ffunction-sections -fdata-sections -c $(@:.o=.ll) -o $@
 $(BUILD)/bm_a64_virtio.o: runtime/kdl_virtio.c | $(BUILD)
 	$(BM_A64) $(BM_A64_CF) -c $< -o $@
 $(BUILD)/bm_a64_virtio_net.o: runtime/kdl_virtio_net.c | $(BUILD)
@@ -2208,7 +2213,7 @@ calistir_priority_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_
 
 # === C7d Kanal (SPSC IPC) testi (aarch64) — preemptive scheduler + mesaj geçişi ===
 # Üretici görev 1..10 gönderir, tüketici (main) FIFO sırayla alır+toplar (=55).
-# Küçük kanal (kap=4) → çift yönlü bloklama (dolu/boş) preemption altında ping-pong.
+# Küçük kanal (3 öğe) → çift yönlü bloklama (dolu/boş) preemption altında ping-pong.
 # KEMGU `kanal` ilkelinin (DRF V1) çekirdek-düzeyi kanıtı.
 calistir_kanal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_kanal.o
 	@echo "C7d aarch64 kanal (SPSC IPC) testi: kanal_arm.c -> ELF (gorevler-arasi mesaj)..."
@@ -4804,7 +4809,7 @@ kapi_sinifi_x86-qemu: \
 	calistir_bm_x86_girdi15 calistir_bm_x86_guc calistir_bm_x86_heap_uzat calistir_bm_x86_http \
 	calistir_bm_x86_istisna calistir_bm_x86_kabuk calistir_bm_x86_kabuk14 calistir_bm_x86_kabuk14_1 \
 	calistir_bm_x86_kabuk14_6 calistir_bm_x86_kabuk_tahliye calistir_bm_x86_kapat calistir_bm_x86_kaynak \
-	calistir_bm_x86_kaynak_cocuk calistir_bm_x86_kaynak_editor calistir_bm_x86_klavye16 calistir_bm_x86_log \
+	calistir_bm_x86_kaynak_cocuk calistir_bm_x86_kaynak_editor calistir_bm_x86_kaynak_omru calistir_bm_x86_klavye16 calistir_bm_x86_log \
 	calistir_bm_x86_msi calistir_bm_x86_nic_matris calistir_bm_x86_ntp calistir_bm_x86_nvme \
 	calistir_bm_x86_paket calistir_bm_x86_panik calistir_bm_x86_pat calistir_bm_x86_pci16 \
 	calistir_bm_x86_program15 calistir_bm_x86_ps2 calistir_bm_x86_ps2_irq \
@@ -4827,7 +4832,7 @@ kapi_sinifi_x86-qemu: \
 
 kapi_sinifi_arm-qemu: \
 	calistir_arm_ag_yalitim calistir_arm_bag_nesli calistir_arm_blok_bolum calistir_arm_fat32 \
-	calistir_arm_fat_kabuk calistir_arm_fd calistir_arm_fd_yalitim calistir_arm_mcs_ilerleme calistir_arm_smp calistir_arm_yigin \
+	calistir_arm_fat_kabuk calistir_arm_fd calistir_arm_fd_yalitim calistir_arm_kaynak_omru calistir_arm_mcs_ilerleme calistir_arm_smp calistir_arm_yigin \
 	calistir_arm_smp_asiri calistir_arm_smp_bellek calistir_arm_smp_ipi calistir_arm_smp_kilit \
 	calistir_arm_smp_paralel calistir_arm_smp_saglamlik calistir_arm_smp_surec calistir_arm_smp_tlb \
 	calistir_arm_zaman_orani calistir_kem_os_arm calistir_kem_os_arm_ag calistir_qemu_smoke \
@@ -5750,6 +5755,14 @@ test_tumu: calistir_bm_x86_smp_paralel
 calistir_bm_x86_smp_paralel: $(X86_SMP_ON)
 	@SUREC_KAHIN=smp_paralel_kahin bash test/bm_x86_surec_harness.sh
 
+# Süreç yuvası, ön plan kimliği, bekleme sınırı ve biten çocuğun kaynakları; iki mimaride 1 ve 4 vCPU (D-1125–D-1131).
+.PHONY: calistir_bm_x86_kaynak_omru calistir_arm_kaynak_omru
+test_tumu: calistir_bm_x86_kaynak_omru calistir_arm_kaynak_omru
+calistir_bm_x86_kaynak_omru: $(X86_SMP_ON)
+	@SUREC_KAHIN=kaynak_omru_kahin bash test/bm_x86_surec_harness.sh
+calistir_arm_kaynak_omru: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
+	@$(D102_ARM) tests/qemu/kaynak_omru_kahin.py arm64 build/codegen$(EXE)
+
 .PHONY: calistir_bm_x86_smp_saglamlik
 test_tumu: calistir_bm_x86_smp_saglamlik
 calistir_bm_x86_smp_saglamlik: $(X86_SMP_ON)
@@ -5892,17 +5905,21 @@ include tests/drivers/mk/84-takim.mk
 include tests/drivers/mk/86-dalga86.mk
 include tests/drivers/mk/96-birim.mk
 include tests/drivers/mk/97-gorev-bellek.mk
+include tests/drivers/mk/91-donusum.mk
+include tests/drivers/mk/110-mk-takim.mk
 
 # Yalnız bu iki bağımsız çağrının kendi zaman dosyaları var. Hata halinde de
 # tabloyu yayımla. Alt make aynı iş havuzunu kullanır, takım kilidi almaz.
+# `make -n` `+` satırlarını yine çalıştırır: hiçbir kapı koşmadan her birine rc 0 yazılmış tablo yayımlanıyordu (D-1121).
+D84_KURU = $(if $(findstring n,$(firstword -$(MAKEFLAGS))),rm -f "$$iz" "$$iz.kilit"; echo "Kuru koşum: sonuç tablosu yazılmadı"; exit $$rc;)
 .PHONY: test_surucu_genis test_dayaniklilik
 test_surucu_genis: | $(BUILD)
 	+@set -e; iz=$$(mktemp "$(BUILD)/surucu_genis.XXXXXX"); rc=0; \
 	 $(MAKE) -k ZAMAN_KAYDI="$$iz" $(D84_KISA) || rc=$$?; \
-	 python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/surucu_genis.tsv "$$rc" \
+	 $(D84_KURU) python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/surucu_genis.tsv "$$rc" \
 	   $(D84_KISA) $(D84_TEMEL) $(D84_MASA) $(D84_UYGULAMA) $(D84_BIRIM)
 test_dayaniklilik: | $(BUILD)
 	+@set -e; iz=$$(mktemp "$(BUILD)/dayaniklilik.XXXXXX"); rc=0; \
 	 $(MAKE) -k ZAMAN_KAYDI="$$iz" calistir_surucu84_uzun || rc=$$?; \
-	 python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/dayaniklilik.tsv "$$rc" \
+	 $(D84_KURU) python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/dayaniklilik.tsv "$$rc" \
 	   calistir_surucu84_uzun $(D84_UZUN)

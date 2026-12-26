@@ -1,0 +1,6 @@
+// beklenen: 42
+yapı Y { a: tam32; }
+işlev main() -> tam32 {
+    değişken d: sonuç<Y, Dizi<tam64>> = hata([9223372036854775806, 0]);
+    ver 42;
+}

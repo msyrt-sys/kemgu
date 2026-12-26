@@ -1,0 +1,2 @@
+# D-1125–D-1131: süreç kaynaklarının ömrü
+tests/qemu/kaynak_omru*	calistir_bm_x86_kaynak_omru calistir_arm_kaynak_omru

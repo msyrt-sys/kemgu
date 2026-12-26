@@ -1,0 +1,6 @@
+// beklenen: RET
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(2);
+    değişken v = kanal_al(gönderen(k));
+    ver 42;
+}

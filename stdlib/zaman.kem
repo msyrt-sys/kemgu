@@ -18,10 +18,14 @@
 //   - Geçersiz girdide çökme yok: doğrulama `tarih_gecerli_mi`nin
 //     işi; hesap işlevleri geçerli tarih SÖZLEŞMESİYLE çalışır
 //     (geçersizde toplam-tanımlı ama anlamsız değer dönebilir).
+//   - [D-1115] tam32'ye sığmayan gün numarası ve farkı panik verir
+//     (yıl yaklaşık 5,88 milyondan büyükse).
 //
 // Doğruluk çapaları (testte kilitli): 1970-01-01=0/Perşembe,
 // 2000-03-01=11017 (Hinnant makalesindeki değer), 2000-01-01
 // Cumartesi, 2024-01-01 Pazartesi.
+
+kullan stdlib::temel::denetli::{ tam32_sigdir };
 
 // --- Yıl / ay sorguları ---
 
@@ -66,25 +70,26 @@ genel işlev tarih_gecerli_mi(yil: tam32, ay: tam32, gun: tam32) -> mantıksal {
 // Gün numarası — 1970-01-01'den bu yana geçen gün (öncesi negatif).
 // Hinnant days_from_civil; alan yil >= 1 (bkz. başlık).
 genel işlev gun_numarasi(yil: tam32, ay: tam32, gun: tam32) -> tam32 {
-    değişken y: tam32 = yil;
+    ver tam32_sigdir(gun_numarasi64(yil, ay, gun), "PANIK: sonuc donus tipine sigmiyor (gun_numarasi)");
+}
+
+// (İç yardımcı) Gün numarası, tam64: hiçbir tam32 girdide taşmaz.
+işlev gun_numarasi64(yil: tam32, ay: tam32, gun: tam32) -> tam64 {
+    değişken y: tam64 = yil olarak tam64;
     eğer ay <= 2 { y = y - 1; }
-    değişken era: tam32 = y / 400;
-    değişken yoe: tam32 = y - era * 400;
-    değişken ay_kaydirilmis: tam32 = 0;
-    eğer ay > 2 {
-        ay_kaydirilmis = ay - 3;
-    } değilse {
-        ay_kaydirilmis = ay + 9;
-    }
-    değişken yilin_gunu_mart: tam32 = (153 * ay_kaydirilmis + 2) / 5 + gun - 1;
-    değişken eranin_gunu: tam32 = yoe * 365 + yoe / 4 - yoe / 100 + yilin_gunu_mart;
+    değişken era: tam64 = y / 400;
+    değişken yoe: tam64 = y - era * 400;
+    değişken ay_kaydirilmis: tam64 = (ay olarak tam64) + 9;
+    eğer ay > 2 { ay_kaydirilmis = (ay olarak tam64) - 3; }
+    değişken yilin_gunu_mart: tam64 = (153 * ay_kaydirilmis + 2) / 5 + (gun olarak tam64) - 1;
+    değişken eranin_gunu: tam64 = yoe * 365 + yoe / 4 - yoe / 100 + yilin_gunu_mart;
     ver era * 146097 + eranin_gunu - 719468;
 }
 
 // İki tarih arasındaki gün farkı (ikinci - birinci; ileri pozitif).
 genel işlev gun_farki(yil1: tam32, ay1: tam32, gun1: tam32,
                 yil2: tam32, ay2: tam32, gun2: tam32) -> tam32 {
-    ver gun_numarasi(yil2, ay2, gun2) - gun_numarasi(yil1, ay1, gun1);
+    ver tam32_sigdir(gun_numarasi64(yil2, ay2, gun2) - gun_numarasi64(yil1, ay1, gun1), "PANIK: sonuc donus tipine sigmiyor (gun_farki)");
 }
 
 // --- Türetilmiş sorgular ---
@@ -92,19 +97,19 @@ genel işlev gun_farki(yil1: tam32, ay1: tam32, gun1: tam32,
 // Haftanın günü — 0=Pazartesi .. 6=Pazar. Epoch (1970-01-01) Perşembe
 // olduğu için +3; iç içe % epoch-öncesi (negatif gün numarası) için.
 genel işlev haftanin_gunu(yil: tam32, ay: tam32, gun: tam32) -> tam32 {
-    değişken gn: tam32 = gun_numarasi(yil, ay, gun);
-    ver ((gn + 3) % 7 + 7) % 7;
+    değişken gn: tam64 = gun_numarasi64(yil, ay, gun);
+    ver (((gn + 3) % 7 + 7) % 7) olarak tam32;
 }
 
 // Yılın günü — 1 Ocak = 1 .. 365/366.
 genel işlev yilin_gunu(yil: tam32, ay: tam32, gun: tam32) -> tam32 {
-    değişken toplam: tam32 = gun;
+    değişken toplam: tam64 = gun olarak tam64;
     değişken a: tam32 = 1;
     iken a < ay {
-        toplam = toplam + ay_gun_sayisi(yil, a);
+        toplam = toplam + (ay_gun_sayisi(yil, a) olarak tam64);
         a = a + 1;
     }
-    ver toplam;
+    ver tam32_sigdir(toplam, "PANIK: sonuc donus tipine sigmiyor (yilin_gunu)");
 }
 
 // AÇIK SORU: ters dönüşüm (gün numarası -> yıl/ay/gün üçlüsü) çok-değerli

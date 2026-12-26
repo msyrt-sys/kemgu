@@ -1,0 +1,9 @@
+// beklenen: 42 200
+yapı Z { a: tam8; }
+uygula Z { işlev m(&kendin) -> tam8 { ver 1; } }
+yapı Y { m: işlev() -> dtam8; }
+işlev main() -> tam32 {
+    değişken y = Y { m: || 200 };
+    yazdir_tam64(y.m() olarak tam64);
+    ver 42;
+}
