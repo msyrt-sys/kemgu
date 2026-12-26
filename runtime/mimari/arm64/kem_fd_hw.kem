@@ -3,7 +3,8 @@
 sabit AFD_YUVA: tam64 = 48;
 sabit AFD_META: tam64 = 768;
 sabit AFD_SINYAL: tam64 = 70408;
-sabit AFD_TABLO: tam64 = AFD_SINYAL+848;
+// Sinyal alanı: bekleyen, etkin, işleyiciler (48), 800 bayt çerçeve, kesilen beklemenin iki zaman sınırı.
+sabit AFD_TABLO: tam64 = AFD_SINYAL+864;
 küresel değişken av_bagli_disk: tam64 = 0;
 
 çıplak işlev afd_tablo(r: tam64) -> tam64 {

@@ -2101,7 +2101,11 @@ işlev ks_durum_adi(durum: tam64) -> metin {
     değişken hazir: mantıksal = yanlış;
     eğer durum == KXS_BORU_BEKLIYOR { hazir=kb_hazir(b,olay); }
     eğer durum == KXS_UYUYOR { hazir=kem_tik_oku() >= olay; }
-    eğer durum == KXS_COCUK_BEKLIYOR { hazir=ks_bitti(ks_durum(olay)); }
+    // D-1126: sinyal işleyicisi çocuğu toplamış, yuva boşalmış ya da başkasına geçmiş olabilir. Çağrı yinelenir ve -10 alır.
+    eğer durum == KXS_COCUK_BEKLIYOR {
+        hazir=ks_bitti(ks_durum(olay)) veya ks_durum(olay)==KXS_BOS veya
+            kxm_o64(kxs_baglam(olay)+KXS_EBEVEYN_OFS)!=ks_pid(yuva);
+    }
     eğer durum == KXS_TUS_BEKLIYOR {
         eğer (b.olay_maskesi&1) != 0 {
             eğer b.klavye_indeksi < 0 { hazir=ps2_halka_var(ps2_irq_klavye); }
@@ -2115,6 +2119,20 @@ işlev ks_durum_adi(durum: tam64) -> metin {
     }
     eğer hazir { kxm_y64(r+KXS_DURUM_OFS,KXS_HAZIR); }
 }
+// D-1127: ön plan, biten sürecin bir torununda olabilir. Torun öksüz kalınca bekleyen ata ön planı bir daha alamazdı.
+// Zincir y'ye çıkıyorsa kimliği y'ye geri ver; atanın beklemesi ya da kabuk oradan devralır.
+çıplak işlev ks_onplan_topla(y: tam64) {
+    değişken pid: tam64=ks_pid(y);
+    değişken k: tam64=kxs_on_pid;
+    değişken n: tam64=0;
+    iken k>0 ve k!=pid ve n<KXS_YUVA_ADEDI {
+        değişken i: tam64=kxs_pid_yuva(k);
+        k=0;
+        eğer i>=0 { k=kxm_o64(kxs_baglam(i)+KXS_EBEVEYN_OFS); }
+        n=n+1;
+    }
+    eğer k==pid { kxs_on_pid=pid; }
+}
 işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     ks_muzik_durdur(ks_pid(y));
     güvensiz { eğer ksv_paket_sahibi==ks_pid(y) { ksv_paket_sahibi=0; } }
@@ -2124,6 +2142,7 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     // Tam kökün çekirdek dalları da silinecek. Aktif bir CR3'ü geri verme.
     eğer değil smp_alan_bos(fizik) { ver -16; }
     kxs_agac_bitti(y);
+    ks_onplan_topla(y);
     // Kapanan ön plan uygulamasının basılı tuşu yeni sahibin satırında yinelenmesin.
     güvensiz { eğer kxs_on_pid==ks_pid(y) { kt_kod=0; } }
     güvensiz { memset(fizik olarak *tam8,0,(yer.tablo olarak tam64)*4096); }
@@ -2139,10 +2158,7 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     eğer yarim_satir { ekran_cift_bayt(10); }
     değişken i: tam64 = 0;
     iken i < KXS_YUVA_ADEDI {
-        değişken cocuk: tam64 = kxs_baglam(i);
-        eğer ks_durum(i) != KXS_BOS ve kxm_o64(cocuk+KXS_EBEVEYN_OFS) == ks_pid(y) {
-            kxm_y64(cocuk+KXS_EBEVEYN_OFS,0);
-        }
+        eğer ks_durum(i) != KXS_BOS ve kxm_o64(kxs_baglam(i)+KXS_EBEVEYN_OFS) == ks_pid(y) { kxs_yetim_birak(i); }
         i=i+1;
     }
     ksv_fdleri_birak(b);

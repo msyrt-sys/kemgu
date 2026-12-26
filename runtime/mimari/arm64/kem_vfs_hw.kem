@@ -4220,8 +4220,8 @@ işlev av_elf_cocuk(d: &değişken KabukDisk,r: tam64,yol: tam64,adresler: tam64
         kg_yaz64(a,kg_oku64(a)&(~(1<<19))); kg_yaz64(r+24,1);
     } değilse {
         kg_yaz64(a,kg_oku64(a)|(1<<kod));
+        // Uyku sonu silinmez: ael_adim sinyali uykudan önce teslim eder, işleyici dönünce uyku sürer.
         eğer kod==15 { kg_yaz64(r+24,1); }
-        kg_yaz64(r+104,0);
     }
     ver 0;
 }
