@@ -1094,10 +1094,10 @@
   Yüksüz 257 varyantta `f(R::V256)` 256 yerine 0; yüklü 257 varyantta `V256(5)` 261 yerine başka varyantın yuvasını (çöp) veriyor; 256 varyant doğru.
   Seçenek: 256 üstünü tanıyla reddetmek ya da etiketi genişletmek. Reddedilirse `tests/girdi98`in `cesit*` şekilleri (n = 2000…20000) küçülmeli;
   genişletilirse G123'ün ölçümü yenilenmeli.
-- [ ] G151 [S] (D-1074 sırasında ölçüldü) L001 ve L002 de iki kuralı topluyor. Sözcükleyicide birer yer (`metin_emit` kapatılmamış metin, `ham_emit`
+- [x] G151 (✓ D-1112) [S] (D-1074 sırasında ölçüldü) L001 ve L002 de iki kuralı topluyor. Sözcükleyicide birer yer (`metin_emit` kapatılmamış metin, `ham_emit`
   kapatılmamış ham metin), gerisi lineer tüketim ve taşıma; kapatılmamış tırnak yazan kullanıcı "lineer deger tuketilmedi (kapsam sonunda sizar) ya da
   kapatilmamis metin" okuyor. L005'te izlenen yol: sözcük anlamı boş koda (L014, L015) taşınır, lineer anlam yerinde kalır.
-- [ ] G152 [S] (D-1074 sırasında görüldü) tanı dizininde L012 (kapatılmamış yorum) DT-SOZ-003'e bağlı, kuralı DT-SOZ-001'de yazılı (`dil_uret.py` `ilgili`).
+- [x] G152 (✓ D-1112) [S] (D-1074 sırasında görüldü) tanı dizininde L012 (kapatılmamış yorum) DT-SOZ-003'e bağlı, kuralı DT-SOZ-001'de yazılı (`dil_uret.py` `ilgili`).
 - [x] G153 (✓ D-1099) [S] (D-1074 sırasında ölçüldü, D-1069 getirdi) modül sayısına göre denetim yeniden karesele yakındı: 2000 → 8000 `kullan`da CPU
   0,063 → 0,556 sn (8,9 kat); dalga 102 ağacının (`kc102`) derleyicisinde 0,048 → 0,203 (4,2 kat). `calistir_girdi98`in eşiği 9: kapı yük altında kırmızı/yeşil oynuyor.
 - [x] G155 (✓ D-1111) [S] (D-1099 sırasında ölçüldü, eski: D-1067'de de aynı) `fh_ozet` 8 bayttan uzun adda baş, orta, son üç bayt ve boya bakar. Sonu aynı olan adlar tek
@@ -6393,3 +6393,6 @@
   kendi `--llvm` 287 → 289 ms, kendi `--check` 148 → 143, birleşik kabuk `--llvm` 604 → 591, `--check` 323 → 317 (hepsi ölçüm oynaması içinde); her biri `oku_deger` dışa veren
   2000 modül 84 → 55, 8000 modül 1043 → 225; sonu ortak 2000 işlev 41 → 7, 8000 işlev 615 → 28. IR ve tanılar bayt bayt aynı (özet yalnız kova seçer).
   D-1099'un yolu ters çeviren `dosya_anahtari` dolaması gereksizleşti, kaldırıldı. Gerileme sınaması: `girdi98` ölçek şekli `ortak-sonek` (eski derleyici 17 kat, eşik 9).
+- 2026-12-26 D-1112 (G151, G152, H1): L001 ve L002 yalnız lineer anlamlarını taşır. Kapatılmamış metin L014, kapatılmamış ham metin L015 (ikisi de boştu; L005 → L013'teki yol,
+  D-1074). Kapatılmamış tırnak yazan kullanıcı artık "kapatilmamis metin literali" okur. Tanı dizininde L012 (kapatılmamış yorum) yazıldığı kurala, DT-SOZ-001'e bağlandı.
+  Kurallar DT-SOZ-003'te, `ret L014` ve `ret L015` örnekleriyle. Kabul/ret ve konumlar değişmedi, yalnız kod.

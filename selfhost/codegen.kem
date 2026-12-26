@@ -1097,7 +1097,7 @@ işlev dize_emit(p: &değişken Ayr, kaynak: Dizi<tam8>, pos: tam32, uz: tam32, 
         }
     }
     eğer durum == 1 { pp = pp + 1; tok_ekle(p, "METIN", satir, sutun, pos, pp - pos); ver pp - pos; }
-    hatali_ekle(p, "L001", satir, sutun, pos, pp - pos); ver pp - pos;
+    hatali_ekle(p, "L014", satir, sutun, pos, pp - pos); ver pp - pos;
 }
 işlev karakter_emit(p: &değişken Ayr, kaynak: Dizi<tam8>, pos: tam32, uz: tam32, satir: tam32, sutun: tam32) -> tam32 {
     değişken pp: tam32 = pos + 1;
@@ -1144,7 +1144,7 @@ işlev ham_emit(p: &değişken Ayr, kaynak: Dizi<tam8>, pos: tam32, uz: tam32, s
         }
     }
     eğer bitti == 1 { tok_ekle(p, "HAM_METIN", satir, sutun, pos, pp - pos); ver pp - pos; }
-    hatali_ekle(p, "L002", satir, sutun, pos, pp - pos); ver pp - pos;
+    hatali_ekle(p, "L015", satir, sutun, pos, pp - pos); ver pp - pos;
 }
 
 // [D-987] H0: `pos`taki `{`in eşi olan `}`den SONRAKİ konum; eşi yoksa 0. Yalnız daha önce HATASIZ ayrıştırılmış
@@ -17258,8 +17258,8 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "G004") { ver "islev/lambda degiskeni yeniden atanamaz (V1: KARMA closure temsili deger-bagimli; yeni bir 'degisken' ile baglayin)"; }
     eğer metin_esit(k, "G005") { ver "isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi bolgeyi asabilir): skaler yakalayin, degeri parametre olarak gecirin ya da V2'yi bekleyin"; }
     eğer metin_esit(k, "G006") { ver "yerelin adresi kapsamindan kacamaz (degeri kopyala)"; }
-    eğer metin_esit(k, "L001") { ver "lineer deger tuketilmedi (kapsam sonunda sizar) ya da kapatilmamis metin"; }
-    eğer metin_esit(k, "L002") { ver "tasima sonrasi erisim: deger tuketildi ya da kullandigi dizi suren bir goreve/kanala verildi (ya da kapatilmamis raw metin)"; }
+    eğer metin_esit(k, "L001") { ver "lineer deger tuketilmedi (kapsam sonunda sizar)"; }
+    eğer metin_esit(k, "L002") { ver "tasima sonrasi erisim: deger tuketildi ya da kullandigi dizi suren bir goreve/kanala verildi"; }
     eğer metin_esit(k, "L004") { ver "lineer degerin referansi alinamaz"; }
     eğer metin_esit(k, "L005") { ver "lineer tuketim dallar arasinda tutarsiz"; }
     eğer metin_esit(k, "L007") { ver "operand lineer tipte olmali"; }
@@ -17269,6 +17269,8 @@ işlev tani_metni(k: metin) -> metin {
     eğer metin_esit(k, "L012") { ver "kapatilmamis blok yorum"; }
     eğer metin_esit(k, "L011") { ver "gecersiz raw metin baslangici"; }
     eğer metin_esit(k, "L013") { ver "beklenmeyen karakter"; }
+    eğer metin_esit(k, "L014") { ver "kapatilmamis metin literali"; }
+    eğer metin_esit(k, "L015") { ver "kapatilmamis raw metin literali"; }
     eğer metin_esit(k, "LC001") { ver "lineer deger tuketen kapanis yalniz bir kez calisabilecek yerde kullanilabilir"; }
     eğer metin_esit(k, "LR002") { ver "lineer deger burada saklanamaz (dizi elemani, siradan yapi alani, tip parametresi, basvuru ya da gecici deger)"; }
     eğer metin_esit(k, "M001") { ver "esles butun varyantlari kapsamiyor"; }

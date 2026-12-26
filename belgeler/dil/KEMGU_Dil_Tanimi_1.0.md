@@ -115,7 +115,9 @@ işlev main() -> tam32 {
 Çift tırnak içindeki metinde kaçış dönüşümü yoktur. Ters bölü
 tarama sırasında sonraki baytı atlatır ama değerde kalır. Ham metin
 `r"..."` veya `r#"..."#` biçimindedir. Satır sonu içerebilir. Açılıştaki
-kadar `#` kapanış tırnağını izler. Tek tırnak tek karakteri sınırlar.
+kadar `#` kapanış tırnağını izler. Satır sonundan önce kapanmayan metin
+L014, dosya sonuna kadar kapanmayan ham metin L015 ile reddedilir.
+Tek tırnak tek karakteri sınırlar.
 Taşınabilir karakter örneğinde tek bayt kullanılır. Çok baytlı literal ilk UTF-8 baytını verir. Bu durum
 [açık kararlarda](#kararlar) ele alınır.
 
@@ -138,6 +140,22 @@ K
 ```kemgu
 işlev main() -> tam32 {
     değişken k: karakter = "K";
+    ver 0;
+}
+```
+
+<!-- ret L014 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin("a);
+    ver 0;
+}
+```
+
+<!-- ret L015 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin(r#"a");
     ver 0;
 }
 ```
