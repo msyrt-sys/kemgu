@@ -6,32 +6,32 @@
 import argparse
 from pathlib import Path
 import re
-import subprocess
 import sys
 import time
+
+import sinirli
 
 
 def sonuc(a, metin, yol):
     yol.write_text(metin, encoding='utf-8')
     ll = yol.with_suffix('.ll')
-    c = subprocess.run([a.derleyici, '--checkdump', str(yol)], capture_output=True, encoding='utf-8', timeout=30)
-    if c.stdout.strip() != 'OK':
-        return 'RET '+c.stdout.split('\t')[0]
+    c = sinirli.kos([a.derleyici, '--checkdump', yol], 30)
+    if c.durum:
+        return c.durum
+    h = c.cikti.decode('utf-8', 'replace').strip()
+    if h != 'OK':
+        return 'RET '+h.split('\t')[0]
     with ll.open('wb') as f:
-        c = subprocess.run([a.derleyici, '--llvm', str(yol)], stdout=f, stderr=subprocess.PIPE, timeout=30)
-    if c.returncode:
-        return 'ÜRETİM'
+        c = sinirli.kos([a.derleyici, '--llvm', yol], 30, stdout=f)
+    if c.kod:
+        return c.durum or 'ÜRETİM'
     ikili = yol.with_suffix('.exe')
-    c = subprocess.run(['clang', '-w', '-x', 'ir', str(ll), '-x', 'none', a.runtime, '-o', str(ikili), '-lm', '-lpthread'],
-                       capture_output=True, encoding='utf-8', timeout=120)
-    if c.returncode:
-        s = next((x for x in c.stderr.split('\n') if 'error:' in x), '')
-        return 'IR '+re.sub(r"[%@'][^ ]*", '', s.split('error:')[-1])
-    try:
-        r = subprocess.run([str(ikili)], capture_output=True, timeout=10).returncode
-    except subprocess.TimeoutExpired:
-        return 'ZAMAN'
-    return 'DOĞRU' if r == 42 else 'YANLIŞ' if 0 < r < 42 else f'ÇÖKME {r}'
+    c = sinirli.kos(['clang', '-w', '-x', 'ir', ll, '-x', 'none', a.runtime, '-o', ikili, '-lm', '-lpthread'], 120, bellek=2*sinirli.BELLEK)
+    if c.kod:
+        s = next((x for x in c.hata.decode('utf-8', 'replace').split('\n') if 'error:' in x), '')
+        return c.durum or 'IR '+re.sub(r"[%@'][^ ]*", '', s.split('error:')[-1])
+    c = sinirli.kos([ikili], 10)
+    return c.durum or ('DOĞRU' if c.kod == 42 else 'YANLIŞ' if 0 < c.kod < 42 else f'ÇÖKME {c.kod}')
 
 
 def parcalar(satir):
@@ -78,9 +78,11 @@ def karma(a):
         if not r:
             return None
         _, yol, sinif, ek = r[0]
+        if sinif in ('BELLEK', 'ZAMAN', 'ÇIKTI'):     # yarım küçültülmüş program sınırı aşabilir: aynı kusur sayılmaz
+            return None
         if sinif == 'RET':
-            c = k.kos_sinirli([a.derleyici, '--checkdump', f'{a.cikti}/{kok}.kem'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
-            return 'RET', frozenset(x.split('\t')[0] for x in c.stdout.decode().split('\n') if x)
+            c = sinirli.kos([a.derleyici, '--checkdump', f'{a.cikti}/{kok}.kem'], 30)
+            return 'RET', frozenset(x.split('\t')[0] for x in c.cikti.decode().split('\n') if x)
         return yol, sinif, re.sub(r"[%@'][^ ]*|\d+", '', ek.split('|')[0]) if sinif != 'YANLIŞ' else ''
 
     def kokler():
@@ -217,6 +219,8 @@ def main():
     hedef = sonuc(a, metin, yol)
     if hedef == 'DOĞRU':
         sys.exit('program doğru, küçültülecek kusur yok')
+    if hedef in ('BELLEK', 'ZAMAN', 'ÇIKTI'):
+        sys.exit(f'program sınırı aşıyor ({hedef}); küçültmede ayırt edici değil')
     degisti = True
     while degisti:
         degisti = False

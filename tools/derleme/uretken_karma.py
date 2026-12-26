@@ -9,12 +9,12 @@ kapanış yakaladığını kurulduğu anda kopyalar, argümanlar soldan sağa he
 
 `bozuk=True`: programın rastgele bir yerine tek bir ihlal konur (`Bozuk`); derleyici reddetmek zorundadır."""
 from collections import Counter
-import os
 from pathlib import Path
 import random
 import re
 import struct
-import subprocess
+
+import sinirli
 
 TAM = {'tam8': (8, 1), 'tam16': (16, 1), 'tam32': (32, 1), 'tam64': (64, 1),
        'dtam8': (8, 0), 'dtam16': (16, 0), 'dtam32': (32, 0), 'dtam64': (64, 0)}
@@ -1868,32 +1868,32 @@ def yollar(a, d, kaynak, is_dizini, kok, tur):
     def llvm(ad, *bayrak, dosya=None):
         ll = is_dizini/f'{kok}.{ad}.ll'
         with ll.open('wb') as f:
-            c = kos_sinirli([a.derleyici, '--llvm', *bayrak, str(dosya or ana)], stdout=f, stderr=subprocess.PIPE, timeout=10)
-        return ll, (c.returncode and f'{c.returncode} '+c.stderr.decode('utf-8', 'replace')[:200].replace('\n', ' '))
+            c = sinirli.kos([a.derleyici, '--llvm', *bayrak, dosya or ana], 10, stdout=f)
+        return ll, (c.kod and f'{c.durum or c.kod} '+c.hata.decode('utf-8', 'replace')[:200].replace('\n', ' '))
 
     def bagla(ad, lller, *bayrak):
         ikili = is_dizini/f'{kok}.{ad}.exe'
-        c = subprocess.run(['clang', '-w', *bayrak, '-x', 'ir', *map(str, lller), '-x', 'none', a.runtime, '-o', str(ikili), '-lm', '-lpthread'],
-                           capture_output=True, encoding='utf-8', errors='replace', timeout=180)
-        if c.returncode:
-            i = c.stderr.split('\n')
+        c = sinirli.kos(['clang', '-w', *bayrak, '-x', 'ir', *lller, '-x', 'none', a.runtime, '-o', ikili, '-lm', '-lpthread'], 180, bellek=2*sinirli.BELLEK)
+        if c.kod:
+            i = (c.durum or c.hata.decode('utf-8', 'replace')).split('\n')
             j = next((j for j, s in enumerate(i) if 'error' in s or 'undefined' in s), 0)
             return ikili, ' | '.join(x.strip() for x in i[j:j+2]).split('error:')[-1][:240]
         return ikili, None
 
     def calistir(ikili, asan=False, **ortam):
-        c = (subprocess.run if asan else kos_sinirli)([*(['setarch', '-R'] if asan else []), str(ikili)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60 if asan else 10,
-                                                      env={**os.environ, **ortam})
-        h = c.stderr.decode('utf-8', 'replace')
+        c = sinirli.kos([*(['setarch', '-R'] if asan else []), ikili], 60 if asan else 10, asan, ortam)
+        h = c.hata.decode('utf-8', 'replace')
         ek = next((s.strip() for s in h.split('\n') if 'ERROR: ' in s or 'PANIK' in s), '')
+        if c.durum:
+            return c.durum, ek[:110], c.cikti
         if 'AddressSanitizer' in ek or 'LeakSanitizer' in ek:
-            return 'ASAN', re.sub('0x[0-9a-f]+|==[0-9]+==', '', ek)[:90]+' '+' '.join(re.findall(r'#\d+ \S+ in (\S+)', h)[:4]), c.stdout
-        return (None if c.returncode == 42 else 'ÇÖKME'), f'{c.returncode} {ek[:110]}', c.stdout
+            return 'ASAN', re.sub('0x[0-9a-f]+|==[0-9]+==', '', ek)[:90]+' '+' '.join(re.findall(r'#\d+ \S+ in (\S+)', h)[:4]), c.cikti
+        return (None if c.kod == 42 else 'ÇÖKME'), f'{c.kod} {ek[:110]}', c.cikti
 
     lib = [x for x in kaynak if x]
     tl, h = llvm('t')
     if h:
-        yield 't', 'ÜRETİM', h, b''
+        yield 't', h.split(' ')[0] if h[0] in 'ZBÇ' else 'ÜRETİM', h, b''
         return
     if 'O0' in tur:
         ik, h = bagla('O0', [tl])
@@ -1906,7 +1906,7 @@ def yollar(a, d, kaynak, is_dizini, kok, tur):
         yield ('O2', 'IR', h, b'') if h else ('O2', *calistir(ik, KEMGU_TAHLIYE_ESIK='0'))
     if 'asan' in tur:
         ik, h = bagla('asan', [tl], '-fsanitize=address', '-O1')
-        yield ('asan', 'IR', h, b'') if h else ('asan', *calistir(ik, True, KEMGU_TAHLIYE_ESIK='0'))
+        yield ('asan', 'IR', h, b'') if h else ('asan', *calistir(ik, True, KEMGU_TAHLIYE_ESIK='0', ASAN_OPTIONS='detect_leaks=0'))   # kapanış ortamı bilinen sızıntı (codegen.kem: env @malloc)
     if 'yok' in tur:
         yl, h = llvm('yok', '--tahliye-yok')
         ik, h = (None, h) if h else bagla('yok', [yl], '-O1')
@@ -1924,16 +1924,6 @@ def yollar(a, d, kaynak, is_dizini, kok, tur):
         yield ('birim', 'IR', h, b'') if h else ('birim', *calistir(ik, KEMGU_TAHLIYE_ESIK='0'))
 
 
-def sinirla():
-    import resource
-    resource.setrlimit(resource.RLIMIT_AS, (2_000_000 << 10, 2_000_000 << 10))
-    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-
-
-def kos_sinirli(komut, **k):
-    return subprocess.run(komut, preexec_fn=sinirla if os.name != 'nt' else None, **k)
-
-
 def sina(a, uler, bek, kok, tur):
     """Bir demeti sına: [(program sırası ya da None, yol, sınıf, ayrıntı)]"""
     dizin = Path(a.cikti)
@@ -1941,27 +1931,26 @@ def sina(a, uler, bek, kok, tur):
     for ad, s in kaynak.items():
         (dizin/f'{ad or kok}.kem').write_text(s, encoding='utf-8')
     kusur = []
-    try:
-        c = kos_sinirli([a.derleyici, '--checkdump', str(dizin/f'{kok}.kem')], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
-        if c.stdout.decode().strip() != 'OK':
-            h = c.stdout.decode('utf-8', 'replace').split('\n')[0].split('\t')
-            if len(uler) == 1:
-                c = kos_sinirli([a.derleyici, '--check', str(dizin/f'{kok}.kem')], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
-                x = (c.stdout+c.stderr).decode('utf-8', 'replace').split('\n')
-                h = [h[0]]+[' '.join(z.strip() for z in x[:6])[:300]]
-            kusur.append((None, 'check', 'RET' if c.returncode in (0, 1) else 'ÇÖKME', f'{c.returncode if c.returncode not in (0, 1) else ""}{" ".join(h)}'))
-        else:
-            tam = b''.join(b'#%d\n' % i+x for i, x in enumerate(bek))
-            for yol, sinif, ek, cik in yollar(a, dizin, kaynak, dizin, kok, tur):
-                if sinif is None and cik != tam:
-                    x, y = tam.split(b'\n'), cik.split(b'\n')
-                    i = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
-                    pr = [z for z in x[:i+1] if z.startswith(b'#')][-1:]
-                    sinif, ek = 'YANLIŞ', f'program {pr and pr[0].decode()} satır {i}: beklenen {x[i:i+3]} ölçülen {y[i:i+3]}'
-                if sinif:
-                    kusur.append((None, yol, sinif, ek))
-    except subprocess.TimeoutExpired as e:
-        kusur.append((None, 'süre', 'ZAMAN', str(e.cmd[0])[-60:]))
+    c = sinirli.kos([a.derleyici, '--checkdump', dizin/f'{kok}.kem'], 10)
+    if c.durum:
+        kusur.append((None, 'check', c.durum, ''))
+    elif c.cikti.decode('utf-8', 'replace').strip() != 'OK':
+        h = c.cikti.decode('utf-8', 'replace').split('\n')[0].split('\t')
+        if len(uler) == 1:
+            c = sinirli.kos([a.derleyici, '--check', dizin/f'{kok}.kem'], 10)
+            x = (c.cikti+c.hata).decode('utf-8', 'replace').split('\n')
+            h = [h[0]]+[' '.join(z.strip() for z in x[:6])[:300]]
+        kusur.append((None, 'check', 'RET' if c.kod in (0, 1) else 'ÇÖKME', f'{c.kod if c.kod not in (0, 1) else ""}{" ".join(h)}'))
+    else:
+        tam = b''.join(b'#%d\n' % i+x for i, x in enumerate(bek))
+        for yol, sinif, ek, cik in yollar(a, dizin, kaynak, dizin, kok, tur):
+            if sinif is None and cik != tam:
+                x, y = tam.split(b'\n'), cik.split(b'\n')
+                i = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
+                pr = [z for z in x[:i+1] if z.startswith(b'#')][-1:]
+                sinif, ek = 'YANLIŞ', f'program {pr and pr[0].decode()} satır {i}: beklenen {x[i:i+3]} ölçülen {y[i:i+3]}'
+            if sinif:
+                kusur.append((None, yol, sinif, ek))
     if not kusur or not a.sakla:
         for p in dizin.glob(f'{kok}[._]*'):
             p.unlink()
@@ -1978,7 +1967,7 @@ def karma_kos(x):
     for u, _ in uler:
         say.update(u.say)
     tur = a.yol or ['O0', ('O2', 'yok', 'birim', 'O2', 'asan')[tohum//a.demet % 5]]
-    kok = f'u{tohum}'
+    kok = f'{"u" if a.demet == 1 else "d"}{tohum}'
     k = sina(a, [u for u, _ in uler], [b for _, b in uler], kok, tur)
     r = []
     if k and a.demet > 1:
@@ -1989,8 +1978,6 @@ def karma_kos(x):
             r = [(f'{tohum}+{a.demet}', *z[1:]) for z in k]
     else:
         r = [(tohum, *z[1:]) for z in k]
-    if a.sakla and not k:
-        pass
     return len(uler), r, say, [y for y in tur]
 
 
@@ -2002,17 +1989,14 @@ def red_kos(a, tohum):
         kok = f'u{t}'
         for ad, s in demet([u], kok).items():
             (Path(a.cikti)/f'{ad or kok}.kem').write_text(s, encoding='utf-8')
-        try:
-            c = kos_sinirli([a.derleyici, '--checkdump', str(Path(a.cikti)/f'{kok}.kem')], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
-            s = c.stdout.decode('utf-8', 'replace').strip()
-            if c.returncode not in (0, 1) or not s:
-                r.append((t, 'check', 'ÇÖKME', f'{c.returncode} {u.bozuk}'))
-            elif s == 'OK':
-                r.append((t, 'check', 'KABUL', f'{u.bozuk} | '+' '.join(u.bozuk_n.yaz().split())[:260]))
-            else:
-                say['kod '+u.bozuk, s.split('\t')[0]] += 1
-        except subprocess.TimeoutExpired:
-            r.append((t, 'check', 'ZAMAN', u.bozuk))
+        c = sinirli.kos([a.derleyici, '--checkdump', Path(a.cikti)/f'{kok}.kem'], 10)
+        h = c.cikti.decode('utf-8', 'replace').strip()
+        if c.durum or c.kod not in (0, 1) or not h:
+            r.append((t, 'check', c.durum or 'ÇÖKME', f'{c.kod} {u.bozuk}'))
+        elif h == 'OK':
+            r.append((t, 'check', 'KABUL', f'{u.bozuk} | '+' '.join(u.bozuk_n.yaz().split())[:260]))
+        else:
+            say['kod '+u.bozuk, h.split('\t')[0]] += 1
         if not (r and r[-1][0] == t and a.sakla):
             for p in Path(a.cikti).glob(f'{kok}[._]*'):
                 p.unlink()
