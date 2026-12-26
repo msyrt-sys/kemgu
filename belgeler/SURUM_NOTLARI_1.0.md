@@ -8,6 +8,8 @@
 
 ## Kullanım
 
+- x86_64 PXE hizmet imajı programları salt okunur RAM diskinden açar. HTTP sunucusu geçici dosyaları sunar. Seri konsol masaüstünün dört bölgesini özetler. QEMU denemesinde iç diske ve USB belleğe yazılmaz. (`calistir_pxe107`)
+- x86_64 masaüstünde fare hareketi menünün yalnız örtülen satırlarını yeniler. Pencere turunda çizim sayıları ve ekran görüntüsü denetlenir. (`calistir_gecikme107`)
 - Terminalde `calistir /ev/bin/a.ks` betiğin çıktısını ve çıkış kodunu gösterir. Görev yöneticisinde bir işi seçip Delete ile durdurabilir, Esc ile işlemden vazgeçebilirsiniz. (`calistir_betik105`)
 - Dosyalar, düzenleyici, görüntüleyici, ayarlar, terminal ve görev yöneticisi ARM64'te kullanıcı sürecinde çalışır. (`calistir_arm_masa103`)
 - Veriden bulunan `merhaba` programının ilk argümanı iki mimaride de `/ev/bin/merhaba.elf` olur. (`program103_iki_mimari`)

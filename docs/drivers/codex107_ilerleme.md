@@ -48,3 +48,22 @@ Deneyler 8 GiB kapsamlarında, make en çok üç işçiyle koşuyor.
   kapı sıralı 109,4 sn sürdü. İlk açılış ve dört pencere durumunda
   toplam 20 bölge karması bağımsız PSF modeliyle aynı. NVMe ve USB
   yazma sayaçları sıfır. Kapı kayıt denetimi ve lint107 geçti.
+- 14.30. B sonrasındaki bbe67ac6 arşivi, aynı derleyici, ARM imajı ve
+  x86 nesneleri ile `build/o107` içine kopyalandı. İki uzun komut
+  `make -j1 -n calistir_omur105_8s` tarifinden alındı. Üç konuk
+  sınırı nedeniyle çok konuklu kontroller önce çalışacak.
+- 14.31. B seçimi ağ 105, ARM FAT, belge ve betik 105 kontrollerini geçti.
+  Üretilen kılavuz, dizin ve iki harita eski olduğu için durdu.
+
+## D — Kılavuz ve sürüm notları
+
+- 14.31. Hizmet imajını, geçici depoyu ve seri ekran özetlerini yazdım.
+  Kılavuzda kullanılan örnek PID 2, kapıdaki ikinci dinleyicidir.
+  `make -j1 calistir_surum105` 13 maddeyi doğruladı. Kılavuz dizini
+  son üretimde yenilenecek.
+
+## E — Kapılar
+
+- 14.31. Yalnız make, Python, kabuk ve temel metin araçlarının olduğu
+  `build/yok107` PATH ile pxe107, gecikme107, sabotaj107 ve uzun107
+  kapılarının her biri ATLANDI yazdı. Toplam dönüş kodu 0.

@@ -28,8 +28,28 @@ Türkçe karakterler için terminali UTF-8'e ayarla. Satırlar kayıyorsa
 ### Ağdan açılış
 
 PXE imajında yükleyici, çekirdek ve RAM diski aynı yayından gelmeli.
-İmza reddedilirse kaynağı ve yayın anahtarını doğrula. RAM diskinde
-yer almayan programlar ağdan açılan sistemde bulunmayabilir.
+İmza reddedilirse kaynağı ve yayın anahtarını doğrula. x86_64 hizmet
+imajında `RAMDISK kok /ev salt okunur` satırını ara. `ls /ev/bin` ile
+programları listele. Bu imajda `merhaba`, `indir`, HTTP sunucusu, hizmet
+betiği ve masaüstü bulunur. Yalnız masaüstünü içeren eski imajda hizmet
+dizini bulunmaz.
+
+1. `ag dhcp` yaz. `ag durum` çıktısında bağlantıyı ve alınan IP adresini
+   denetle.
+2. `yaz /ram/h107.txt kemgu107` ile geçici bir dosya oluştur.
+   `/ev` ve `/bin` salt okunur. `/ram` içeriği yeniden başlatınca silinir.
+3. `sunucu http /ram &` yaz. Dönen PID'yi kaydet ve
+   `HTTP dinliyor 8080` satırını bekle. İstemciden 8080 numaralı
+   bağlantı noktasında `/h107.txt` iste. Yanıt gövdesi `kemgu107` olur.
+   Sunucu `/ram` içeriğini paylaşır. Buraya yalnız paylaşacağın dosyaları koy.
+4. Durdurmak için örneğin PID 2 ise `oldur -SONLANDIR 2` yaz.
+   Aynı hizmeti yeniden açmak için `calistir /ev/ayarlar/http.ks`
+   kullanabilirsin. Aynı anda ikinci bir dinleyici başlatma.
+
+Seri konsoldan `masaustu ac` yaz. `MASAUSTU HAZIR` satırı ekran boyutunu
+bildirir. `ekran ozet` ile duvar, çubuk, başlık ve içerik karmalarını
+oku. `masaustu kapat` ile kabuğa dön. Bu oturum ve yukarıdaki hizmet
+için iç diske kurulum veya USB belleğe yazma gerekmez.
 
 ## Kabuk
 
