@@ -5895,14 +5895,16 @@ include tests/drivers/mk/97-gorev-bellek.mk
 
 # Yalnız bu iki bağımsız çağrının kendi zaman dosyaları var. Hata halinde de
 # tabloyu yayımla. Alt make aynı iş havuzunu kullanır, takım kilidi almaz.
+# `make -n` `+` satırlarını yine çalıştırır: hiçbir kapı koşmadan her birine rc 0 yazılmış tablo yayımlanıyordu (D-1121).
+D84_KURU = $(if $(findstring n,$(firstword -$(MAKEFLAGS))),rm -f "$$iz" "$$iz.kilit"; echo "Kuru koşum: sonuç tablosu yazılmadı"; exit $$rc;)
 .PHONY: test_surucu_genis test_dayaniklilik
 test_surucu_genis: | $(BUILD)
 	+@set -e; iz=$$(mktemp "$(BUILD)/surucu_genis.XXXXXX"); rc=0; \
 	 $(MAKE) -k ZAMAN_KAYDI="$$iz" $(D84_KISA) || rc=$$?; \
-	 python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/surucu_genis.tsv "$$rc" \
+	 $(D84_KURU) python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/surucu_genis.tsv "$$rc" \
 	   $(D84_KISA) $(D84_TEMEL) $(D84_MASA) $(D84_UYGULAMA) $(D84_BIRIM)
 test_dayaniklilik: | $(BUILD)
 	+@set -e; iz=$$(mktemp "$(BUILD)/dayaniklilik.XXXXXX"); rc=0; \
 	 $(MAKE) -k ZAMAN_KAYDI="$$iz" calistir_surucu84_uzun || rc=$$?; \
-	 python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/dayaniklilik.tsv "$$rc" \
+	 $(D84_KURU) python3 -B tools/kosucu/surucu_raporu.py "$$iz" $(BUILD)/dayaniklilik.tsv "$$rc" \
 	   calistir_surucu84_uzun $(D84_UZUN)
