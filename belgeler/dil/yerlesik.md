@@ -117,7 +117,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `tamam(T) -> sonuç<T,H>` | anahtar | Başarılı sonuç kurar. |
 | `tekkez_olustur(T) -> tekkez<T>` | ayrılmış | Değeri lineer sarıcıya alır. |
 | `vektor_buyuk(V, V) -> M` | ayrılmış | Şeritlerde büyüklüğü sınar. |
-| `vektor_doldur(T) -> V` | ayrılmış | Her şeride aynı değeri yazar. |
+| `vektor_doldur(T) -> V` | ayrılmış | Her şeride aynı değeri yazar. Şerit sayısı ve tipi hedeften gelir; yazılı hedef yoksa 4 şerit ve değerin kendi tipidir. |
 | `vektor_eleman(V, tam32) -> T` | ayrılmış | Seçilen şeridi verir. |
 | `vektor_eleman_yerlestir(V, tam32, T) -> V` | ayrılmış | Seçilen şeridi değiştirilmiş kopyayı verir. |
 | `vektor_esit(V, V) -> M` | ayrılmış | Şeritlerde eşitliği sınar. |

@@ -110,7 +110,7 @@ sabitsüre_olustur	(T) -> sabitsüre<T>	Sabit süre etiketini ekler.
 soket_baglan	(yetki<Soket>, metin, tam32) -> metin	Bağlantı tutamacı verir.
 tekkez_olustur	(T) -> tekkez<T>	Değeri lineer sarıcıya alır.
 vektor_buyuk	(V, V) -> M	Şeritlerde büyüklüğü sınar.
-vektor_doldur	(T) -> V	Her şeride aynı değeri yazar.
+vektor_doldur	(T) -> V	Her şeride aynı değeri yazar. Şerit sayısı ve tipi hedeften gelir; yazılı hedef yoksa 4 şerit ve değerin kendi tipidir.
 vektor_eleman	(V, tam32) -> T	Seçilen şeridi verir.
 vektor_eleman_yerlestir	(V, tam32, T) -> V	Seçilen şeridi değiştirilmiş kopyayı verir.
 vektor_esit	(V, V) -> M	Şeritlerde eşitliği sınar.

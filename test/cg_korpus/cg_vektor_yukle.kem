@@ -100,7 +100,7 @@ işlev a9() -> mantıksal {
     değişken m: vektör<mantıksal, 2> = vektor_doldur(yanlış);
     m = vektor_eleman_yerlestir(m, 0, 3 > 2);
     ver (vektor_topla(v) == 51539607552) ve (vektor_eleman(w, 3) == -8589934593) ve (vektor_eleman(v, 3) == 25769803776)
-        ve (vektor_eleman(b, 1) == -56) ve (vektor_eleman(b, 0) == -5) ve (vektor_topla(f) == -1.0) ve vektor_eleman(m, 0) ve (vektor_eleman(m, 1) == yanlış);
+        ve (vektor_eleman(b, 1) == -56) ve (vektor_eleman(b, 0) == -5) ve (vektor_eleman(f, 0) == 0.5) ve (vektor_eleman(f, 1) == -1.5) ve vektor_eleman(m, 0) ve (vektor_eleman(m, 1) == yanlış);
 }
 işlev vektor_yukle_iki() -> vektör<tam8, 2> { ver vektor_yukle(t8(2), 0); }
 // bağlamın geldiği yerler: argüman, atama, alan, eleman, yapıcı yükü, çeşit yükü, kapanış
