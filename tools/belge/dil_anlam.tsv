@@ -37,7 +37,7 @@ yaz_onaltilik	On altı tabanında satır sonu eklemeden yazar.
 yazdir_karakter	Karakteri satır sonuyla yazar.
 yaz_karakter	Karakteri satır sonu eklemeden yazar.
 oku_karakter	Girdiden bir karakter okur.
-dosya_ac	Yol ve kipten dosya tutamacı alır.
+dosya_ac	Yol ve kipten dosya tutamacı alır. Kip `okuma`, `yazma` (varsa içeriği siler) ya da `ekleme`dir; başka kipte ve açılamayan dosyada tutamaç geçersizdir.
 dosya_oku	Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `dosya_gecerli` ile geçersizdir.
 dosya_yaz	Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner.
 dosya_kapat	Dosya tutamacını kapatır.

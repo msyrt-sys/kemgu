@@ -470,6 +470,38 @@ işlev yol_yardimcilari() -> tam32 {
     ver h;
 }
 
+işlev tamam_bekle(ad: metin, r: sonuç<tam32, metin>) -> tam32 {
+    eşleş r {
+        tamam(v) => { ver 0; }
+        hata(e) => { ver mesaj_bekle(ad, "tamam", e); }
+    }
+}
+
+// [D-1116] Yalnız `okuma`, `yazma`, `ekleme` geçerli. Eskiden başka yazım okuma sayılıyor, yazmalar kayboluyordu.
+işlev kip_uclari() -> tam32 {
+    değişken yol: metin = "build/_stdlib_dosya_kip.txt";
+    değişken h: tam32 = 0;
+    h = h + tamam_bekle("kip dosyası", yaz_metin(yol, "abcd"));
+    için kip: ["w", "r", "a", "yaz", "Okuma", "okuma ", ""] {
+        değişken t: metin = dosya_ac(yol, kip);
+        eğer dosya_gecerli(t) { dosya_kapat(t); yazdir_metin(metin_birlestir("K: geçersiz kip açıldı: ", kip)); h = h + 1; }
+    }
+    değişken s: metin = dosya_ac("-", "w");
+    eğer dosya_gecerli(s) { dosya_kapat(s); yazdir_metin("K: standart akış geçersiz kiple açıldı"); h = h + 1; }
+    h = h + mesaj_bekle("ac kipi", "gecersiz mod", ac_ileti(yol, "w"));
+    değişken o: metin = dosya_ac(yol, "okuma");
+    eğer değil dosya_gecerli(o) { yazdir_metin("K: okuma açılmadı"); h = h + 1; }
+    değilse { dosya_kapat(o); }
+    dosya_sil(yol);
+    ver h;
+}
+işlev ac_ileti(yol: metin, kip: metin) -> metin {
+    eşleş ac(yol, kip) {
+        tamam(d) => { eşleş kapat(d) { tamam(x) => { ver "açıldı"; } hata(e) => { ver e; } } }
+        hata(e) => { ver e; }
+    }
+}
+
 işlev main() -> tam32 {
     değişken h: tam32 = 0;
     // (1) handle + mod sabitleri
@@ -509,6 +541,7 @@ işlev main() -> tam32 {
     h = h + ham_bayt_uclari();
     h = h + dizin_yasam_dongusu();
     h = h + yol_yardimcilari();
+    h = h + kip_uclari();
     eğer h == 0 { yazdir_metin("dosya: TUM TESTLER GECTI"); ver 0; }
     yazdir_metin("dosya: BASARISIZ");
     ver 1;

@@ -5,33 +5,33 @@
 // ⚠ `dogru` ve `kosullu` POZİTİF ölçümlerdir (D-425).
 
 işlev dogru() -> tam32 {
-    değişken h: metin = dosya_ac("a.txt", "w");
+    değişken h: metin = dosya_ac("a.txt", "yazma");
     dosya_yaz(h, "veri");
     dosya_kapat(h);
     ver 42;
 }
 
 işlev kapatilmadi() -> tam32 {
-    değişken h: metin = dosya_ac("a.txt", "w");
+    değişken h: metin = dosya_ac("a.txt", "yazma");
     ver 1;                       // L001: cikista ACIK
 }
 
 işlev cift_kapat() -> tam32 {
-    değişken h: metin = dosya_ac("a.txt", "w");
+    değişken h: metin = dosya_ac("a.txt", "yazma");
     dosya_kapat(h);
     dosya_kapat(h);              // L002: kapali dosya tekrar kapatildi
     ver 2;
 }
 
 işlev kapandiktan_sonra() -> tam32 {
-    değişken h: metin = dosya_ac("a.txt", "w");
+    değişken h: metin = dosya_ac("a.txt", "yazma");
     dosya_kapat(h);
     dosya_yaz(h, "veri");        // CP005: olu handle
     ver 3;
 }
 
 işlev kosullu(p: mantıksal) -> tam32 {
-    değişken h: metin = dosya_ac("a.txt", "w");
+    değişken h: metin = dosya_ac("a.txt", "yazma");
     eğer p { dosya_kapat(h); }   // kosullu -> izleme BIRAKILIR, tani YOK
     ver 4;
 }

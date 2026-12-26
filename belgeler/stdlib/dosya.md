@@ -6,7 +6,14 @@ Tasarım felsefesi: Java `FileInputStream` + checked exception tuzağına düşm
 
 **Genel v1 sınırlamaları:**
 - Handle ABI henüz hazır olmadığından dosya handle'ları **metin** olarak temsil edilir; geçersiz handle boş metin (`""`) ile gösterilir (sentinel).
-- Dosya modları string tabanlıdır (`"okuma"`, `"yazma"`, `"ekleme"`) — runtime'ın beklediği biçim.
+- Kipler metindir ve yalnız üçü geçerlidir (D-1116). Başka yazımda (`"w"`, `"r"`, `"yaz"`, `""`) yerleşik
+  `dosya_ac` geçersiz tutamaç, `ac` hata döner:
+
+  | Kip | Dosya yoksa | Dosya varsa |
+  |---|---|---|
+  | `"okuma"` | açılmaz | baştan okunur |
+  | `"yazma"` | kurulur | içeriği silinir |
+  | `"ekleme"` | kurulur | yazılanlar sona eklenir |
 - `oku_satirlar` satırları LF veya CRLF sonlarında ayırır.
 
 ---
@@ -116,6 +123,7 @@ eşleş ac("veri.txt", "okuma") {
 **Kenar durumlar:**
 - Boş yol → `hata("bos yol")`.
 - Boş mod → `hata("bos mod")`.
+- Geçersiz kip → `hata("gecersiz mod")`.
 - Runtime geçersiz handle dönerse (açılamadı) → `hata("dosya acilamadi")`.
 
 ---

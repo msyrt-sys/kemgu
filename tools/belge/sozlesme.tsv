@@ -83,7 +83,7 @@ dosya.mod_okuma	Okuma kipi	Yol, kip veya G/Ç hatası	O(1)
 dosya.mod_yazma	Yazma kipi	Yol, kip veya G/Ç hatası	O(1)
 dosya.mod_ekleme	Ekleme kipi	Yol, kip veya G/Ç hatası	O(1)
 dosya.Dosya	Açık dosya	Alanlar imzada	—
-dosya.ac	Dosyayı açar	hata · Yol, kip veya G/Ç hatası	O(n)
+dosya.ac	Dosyayı açar	hata · Kip okuma, yazma, ekleme dışında ya da G/Ç hatası	O(n)
 dosya.kapat	Dosyayı tüketir	hata · Yol, kip veya G/Ç hatası	O(n)
 dosya.oku_metin	Tüm metni okur	hata · Yol, kip veya G/Ç hatası	O(n)
 dosya.oku_satirlar	Satırlara ayırır	hata · Yol, kip veya G/Ç hatası	O(n)

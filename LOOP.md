@@ -1078,7 +1078,7 @@
   kullanımlık" anahtar öngörülebilir. Öneri: `os_rastgele` (`/dev/urandom`, hata → panik). Çıktıyı değiştirdiği ve `kdl_prng_seed` sözleşmesine dokunduğu için uygulanmadı.
 - [x] G127 [S] (D-1096) (sessiz yanlış avı, `codegen.kem`) kesirli taşan literal `--check`ten geçip geçersiz IR üretiyor: `değişken x: kesirli64 = 1e999;` → `store double inf.0`,
   `değişken y: kesirli32 = 1e39;` → `store float 1.0e+39`; hatayı clang veriyor. Tamsayı literalindeki sığmama tanısının kesirli eşi eksik.
-- [ ] G129 [S] (sessiz yanlış avı, SESSİZ) `dosya_ac` bilinmeyen kipi ("yaz", "w", "r", "") okuma sayıyor; yazma 0 bayt döner. Çekirdek eşi geçersiz tutamaç veriyor. Depoda "w"
+- [x] G129 (✓ D-1116) [S] (sessiz yanlış avı, SESSİZ) `dosya_ac` bilinmeyen kipi ("yaz", "w", "r", "") okuma sayıyor; yazma 0 bayt döner. Çekirdek eşi geçersiz tutamaç veriyor. Depoda "w"
   kullanan örnekler olduğu için uygulanmadı; öneri: geçersiz tutamaç + örneklerin düzeltilmesi.
 - [ ] G130 [S] (sessiz yanlış avı, SESSİZ) konakta `yazdir_karakter`/`yaz_karakter` U+10FFFF üstü ve eksi kodda bozuk 4 bayt yazıyor; çekirdek eşi hiçbir şey yazmıyor.
   Onarım `test/ornekler/uart_echo.kem`in (girdi sonunda -1 yazdırır) altın çıktısını değiştiriyor → karar.
@@ -6383,3 +6383,7 @@
   `alt` dönüyordu), varyans ve matris çarpımında tam64'ü aşan ara toplam. Python tamsayılarıyla 7723 rastgele uç karşılaştırıldı, fark yok. 35 panik durumu
   `test/bellek_bitti/tasma.kem`de; eski stdlib'de 35'i de yanlış değer yazıp çıkış 0 veriyordu. `kare`, `kup`, `iki_kat` bilerek sarar (vektör ve `sabitsüre`de çalışan `*` kısaltması).
   Davranış değişikliği: `kuvvet`/`us` `sabitsüre` tabanı artık CT003 ile reddeder (taşma denetimi değere göre dallanır; depoda kullanan yok). Açık: G180, G181, G182.
+- 2026-12-26 — **D-1116 (G129): dosya kipleri yalnız `okuma`, `yazma`, `ekleme`.** Konak `dosya_ac` başka her yazımı okuma sayıyordu: `dosya_ac(y, "w")` tutamacına
+  yazılan metin 0 bayt dönüp kayboluyordu. Artık tutamaç geçersiz (KEMGU-OS kullanıcı çalışma zamanı gibi), `-` (standart akış) dâhil; `stdlib::dosya::ac` `gecersiz mod`
+  döner. "w" kullanan iki denetleyici örneği (tc47_02, tc89_01) `yazma`ya çevrildi; "r"/"a" kullanan yoktu. Kip tablosu `belgeler/stdlib/dosya.md`de. Örnek:
+  `test/stdlib/test_dosya.kem` `kip_uclari`; eski çalışma zamanında 7 geçersiz kipin 7'si ve `-` açılıyordu.

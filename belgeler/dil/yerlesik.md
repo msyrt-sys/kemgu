@@ -34,7 +34,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dizi_olustur(tam32) -> Dizi<T>` | ayrılmış | Başlangıç kapasitesiyle boş dizi oluşturur. |
 | `dizi_yaz(Dizi<T>, tam32, T) -> boş` | ayrılmış | İndisteki öğeyi değiştirir. |
 | `dondur(&değişken T) -> &T` | ayrılmış | Okuma başvurusu verir. |
-| `dosya_ac(metin, metin) -> metin` | normal | Yol ve kipten dosya tutamacı alır. |
+| `dosya_ac(metin, metin) -> metin` | normal | Yol ve kipten dosya tutamacı alır. Kip `okuma`, `yazma` (varsa içeriği siler) ya da `ekleme`dir; başka kipte ve açılamayan dosyada tutamaç geçersizdir. |
 | `dosya_bayt_oku(metin) -> tam32` | normal | Tutamaçtan bir bayt okur. |
 | `dosya_bayt_yaz(metin, tam32) -> tam32` | normal | Tutamaca bir bayt yazar. |
 | `dosya_boyut(metin) -> tam64` | normal | Dosya boyutunu bayt olarak bildirir; okunamazsa -1 döner. |

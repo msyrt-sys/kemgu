@@ -58,7 +58,10 @@ genel işlev handle_gecerli_mi(h: metin) -> mantıksal {
 // Açma / kapama
 // =============================================================================
 
-// Mod sabitleri (string tabanlı — runtime'ın bekledigi).
+// Kipler — yalnız bu üçü geçerlidir. [D-1116] Başka yazımda ("w", "r", "yaz", "") `dosya_ac` geçersiz tutamaç, `ac` hata döner.
+//   okuma   dosya var olmalı, baştan okunur
+//   yazma   dosya yoksa kurulur, varsa içeriği silinir
+//   ekleme  dosya yoksa kurulur, yazılanlar sona eklenir
 genel işlev mod_okuma() -> metin { ver "okuma"; }
 genel işlev mod_yazma() -> metin { ver "yazma"; }
 genel işlev mod_ekleme() -> metin { ver "ekleme"; }
@@ -90,6 +93,7 @@ genel yapı tekkez Dosya { h: metin; }
 genel işlev ac(yol: metin, mod: metin) -> sonuç<Dosya, metin> {
     eğer metin_uzunluk(yol) == 0 { ver hata("bos yol"); }
     eğer metin_uzunluk(mod) == 0 { ver hata("bos mod"); }
+    eğer (mod != "okuma") ve (mod != "yazma") ve (mod != "ekleme") { ver hata("gecersiz mod"); }
     değişken h: metin = dosya_ac(yol, mod);
     eğer değil handle_gecerli_mi(h) { ver hata("dosya acilamadi"); }
     ver tamam(Dosya { h: h });

@@ -114,7 +114,7 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 `genel işlev mod_yazma() -> metin` | Yazma kipi | Yol, kip veya G/Ç hatası | O(1) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel işlev mod_ekleme() -> metin` | Ekleme kipi | Yol, kip veya G/Ç hatası | O(1) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel yapı tekkez Dosya { h: metin; }` | Açık dosya | Alanlar imzada | — | [test_dosya](../../test/stdlib/test_dosya.kem) (ac)
-`genel işlev ac(yol: metin, mod: metin) -> sonuç<Dosya, metin>` | Dosyayı açar | hata · Yol, kip veya G/Ç hatası | O(n) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
+`genel işlev ac(yol: metin, mod: metin) -> sonuç<Dosya, metin>` | Dosyayı açar | hata · Kip okuma, yazma, ekleme dışında ya da G/Ç hatası | O(n) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel işlev kapat(d: Dosya) -> sonuç<tam32, metin>` | Dosyayı tüketir | hata · Yol, kip veya G/Ç hatası | O(n) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel işlev oku_metin(yol: metin) -> sonuç<metin, metin>` | Tüm metni okur | hata · Yol, kip veya G/Ç hatası | O(n) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin>` | Satırlara ayırır | hata · Yol, kip veya G/Ç hatası | O(n) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)

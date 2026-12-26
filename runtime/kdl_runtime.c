@@ -1953,14 +1953,14 @@ static FILE *kdl_standart_akis(int yazma) {
     return f;
 }
 
-/* Dosya ac: mod stringi "okuma"/"yazma"/"ekleme" (UTF-8 KEMGU) -> "rb"/"wb"/"ab" */
+/* Dosya ac: mod stringi "okuma"/"yazma"/"ekleme" (UTF-8 KEMGU) -> "rb"/"wb"/"ab".
+ * [D-1116] Baska kip NULL'dur: "w", "yaz" gibi yazimlar OKUMA sayiliyor, yazmalar 0 bayt donup kayboluyordu. */
 void *kdl_dosya_ac(const char *yol, const char *mod) {
     if (!yol || !mod) return NULL;
-    if (strcmp(yol, "-") == 0) return (void *)kdl_standart_akis(strcmp(mod, "okuma") != 0);
-    const char *c_mod = "rb";
-    /* "okuma" 5 byte, "yazma" 5 byte, "ekleme" 6 byte */
-    if (strcmp(mod, "yazma") == 0) c_mod = "wb";
-    else if (strcmp(mod, "ekleme") == 0) c_mod = "ab";
+    const char *c_mod = strcmp(mod, "okuma") == 0 ? "rb" : strcmp(mod, "yazma") == 0 ? "wb"
+                      : strcmp(mod, "ekleme") == 0 ? "ab" : NULL;
+    if (!c_mod) return NULL;
+    if (strcmp(yol, "-") == 0) return (void *)kdl_standart_akis(c_mod[0] != 'r');
     return (void *)kdl_fopen_utf8(yol, c_mod);
 }
 
