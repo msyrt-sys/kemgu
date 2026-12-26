@@ -18,7 +18,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `drivers/blok` | 179 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+173) |
 | `drivers/disk` | 175 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+169) |
 | `drivers/duzenle` | 151 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+145) |
-| `drivers/ekran` | 190 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+184) |
+| `drivers/ekran` | 191 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+185) |
 | `drivers/elf` | 168 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+162) |
 | `drivers/fs` | 180 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+174) |
 | `drivers/girdi` | 171 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+165) |
@@ -48,8 +48,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 33 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_fat32, arm_fat_kabuk (+27) |
 | `runtime/mimari/x86_64` | 176 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+170) |
 | `runtime/mimari/x86_64/kullanici` | 138 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+132) |
-| `selfhost` | 244 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+238) |
-| `stdlib` | 183 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+177) |
+| `selfhost` | 245 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+239) |
+| `stdlib` | 184 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+178) |
 | `stdlib/kripto` | 179 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+173) |
 | `stdlib/kripto/cekirdek` | 179 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+173) |
 | `stdlib/temel` | 5 | check_kapisi, kitap, stdlib_check, stdlib_ithal, u045_tavan |
@@ -88,6 +88,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/moduller/d1069/ic` | 5 | alan_uyari, altin_cikti, altin_sonuc, artimli, birim |
 | `test/moduller/d1069/sag` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/d1069/sol` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
+| `test/moduller/d1073` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
+| `test/moduller/d1073/alt` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/d988` | 4 | alan_uyari, altin_cikti, altin_sonuc, birim |
 | `test/moduller/f005/sag` | 153 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+147) |
 | `test/moduller/f005/sol` | 153 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+147) |
@@ -169,7 +171,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 311 | 0 |
+| test_tumu | 312 | 0 |
 | test_surucu_genis | 452 | 280 |
 | test_dayaniklilik | 13 | 8 |
-| Gerekçeli istisna | 104 | 11 |
+| Gerekçeli istisna | 103 | 11 |
