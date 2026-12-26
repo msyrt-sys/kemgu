@@ -69,3 +69,5 @@ lint105:
 	@git diff --check origin/main -- tests/qemu/*105* tests/drivers/mk/105-* test/kapi_haritasi.d/105-* docs/drivers/codex105_*
 	@python3 -B -Werror -c 'import sys, pathlib; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*105.py
 endif
+
+include tests/drivers/mk/107-pxe.mk

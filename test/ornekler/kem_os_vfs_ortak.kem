@@ -672,7 +672,8 @@ işlev kd_yol(d: &değişken KabukDisk,yol: metin) -> sonuç<KabukYol,metin> {
             değişken ad: metin=dizi_al(xs,0);
             eğer bm_esit(ad,"ram") {
                 takma=kv_ag_ram(d);
-                eğer takma<0 { takma=d.ram_bag; }
+                // Salt okunur ağ kökünün yanında ayrı, geçici RAM dosya sistemi.
+                eğer takma<0 veya takma==d.kok { takma=d.ram_bag; }
             }
             eğer bm_esit(ad,"sistem") {
                 değişken sistem: tam32=kd_sistem_bolumu(d);

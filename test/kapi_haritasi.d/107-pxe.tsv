@@ -1,0 +1,4 @@
+tests/drivers/mk/107-pxe.mk	calistir_pxe107 calistir_kapi_kayit calistir_kapi_butcesi
+tests/qemu/pxe107.py	calistir_pxe107
+tools/yuk/*107.py	calistir_pxe107
+docs/drivers/codex107_*	calistir_belge_kapisi
