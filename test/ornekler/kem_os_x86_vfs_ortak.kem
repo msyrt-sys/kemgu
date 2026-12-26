@@ -1973,6 +1973,12 @@ işlev kv_abi_masa(b: &değişken KsvBaglam, num: tam64,a: tam64,c: tam64,d: tam
     eğer num == KX_SIS_MASA_DURUM { ver ksv_masa_durum(b); }
     ver -38;
 }
+// D-1129: zaman sınırı tek bir çağrıya aittir. Beklemeye geçmeden biten her çağrı onu burada bırakır; hata dönüşleri tek tek
+// temizlemediğinde sonraki bekleme eski sınırı kullanıyordu (-24 alan sis_kabul ardından 300 ms yerine 10 sn).
+çıplak işlev ksv_bekleme_bitti(baglam: tam64) {
+    değişken b: *KsvBaglam=baglam olarak *KsvBaglam;
+    (*b).bekleme_kurulu=yanlış;
+}
 çıplak işlev ksv_cagir(rho: *tam8,baglam: tam64,num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
     değişken sonuc: tam64 = 0;
     güvensiz {
@@ -1998,6 +2004,7 @@ movq (%rsp), %rsp"#
             bozulan("~{memory}") bozulan("~{cc}")
         }
     }
+    eğer kxs_durum==KXS_KOSUYOR { ksv_bekleme_bitti(baglam); }
     ver sonuc;
 }
 çıplak işlev ksv_vekil(num: tam64,a: tam64,b: tam64,c: tam64) -> tam64 {
