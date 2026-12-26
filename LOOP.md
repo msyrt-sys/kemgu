@@ -1122,7 +1122,15 @@
   Konakta bölge görev başına oldu (D-1042). Çekirdekte iki görev aynı anda `metin_kes` ya da `malloc` çağırırsa aynı bayta yazabilir;
   bugünkü çekirdek görevleri metin üretmediği için ölçülmedi. Seçenek: ayırmada kesme kapatma ya da görev başına bölge.
 - [x] G106 (✓ D-1061) [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
-- [ ] G134 [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
+- [ ] G160 [M] (D-1103 sırasında ölçüldü, eski, GÜVENLİK, SESSİZ YANLIŞ) generic yapı literallerinden oluşan annotasyonsuz dizide elemanların tip argümanları karşılaştırılmıyor.
+      `[A { v: f }, A { v: d }]` (f: Dizi<tam32>, d: Dizi<sabitsüre<tam32>>) kabul ediliyor, `ver as[1].v[0]` gizli değeri `ifşa`sız döndürüyor (CT001/CT003 yok). Gizlilik dışında:
+      `[P { v: h }, P { v: g }]` (tam32, tam64) sessizce 8589934599 yerine 7 okuyor. Yer: `eleman_farkli` (dizgide ikisi de "P"); D-1103 yalnız şerit parametreli yapıyı kapattı (`seritli_yapi_mi`).
+- [ ] G161 [M] (D-1101 sırasında ölçüldü, eski) `boş` değer başka yerlerde `--check`ten geçip üreticide düşüyor: argüman (`a(bs(1))`, b: boş), generic T = boş (`id(bs(1))`), `boş` dönüşlü işlevde
+      `ver bs(1)` (üçü clang reddi), `eşleş bs(1) { .. }` (codegen hatası). Ya birim değer oralarda da taşınmalı ya da tanı verilmeli.
+- [ ] G162 [S] (D-1100 sırasında ölçüldü, eski) generic işlevde `vektör<T, 3>` V002 almıyor (somut `vektör<tam32, 3>` alıyor).
+- [ ] G163 [S] (D-1103 sırasında ölçüldü, eski) `yapı R<T> { r: &Dizi<T>; }` için annotasyonsuz `R { r: &d }` reddediliyor (önce T001, şimdi T014): `tn_t_karsiligi` ödüncün içine inmiyor.
+- [ ] G164 [S] (D-1100 sırasında okundu, ÖLÇÜLMEDİ) `goz_*` çizgesinin anahtarı işlevin yalın adı: iki modülde aynı adlı generic işlev varsa birinin gözlemi ötekine yazılıp yanlış CT003/V001 verebilir.
+- [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
 - [x] (KAPANDI D-1076) G104 [M] (D-1038, H2) şeritleri FARKLI vektör dilden kurulamıyor (yalnız `vektor_doldur`; `vektör_yükle`/`sakla` SIMD belgesinde var,
@@ -6422,3 +6430,18 @@
   bekliyordu. Çekirdek 16'ya çıkarıldı: konağı 3'e indirmek çalışan programı kilitleyebilirdi, tersi kilitlemez. Depoda 0 ile kuran tek yer çekirdeğin öz sınaması (3 ileti, etkilenmez).
   `runtime/kdl_dizi.inc`te kanal kodu yok, konak eşi `kdl_runtime.c`de. Dil tanımı DT-ES-001'e ve `yerlesik.md`ye yazıldı. Örnek: `test/bellek_bitti/kanal.kem` iki çalışma zamanıyla da koşar
   (çekirdek kanal bölümü konakta bağlanır); eski çekirdekte kapasite 0 ve -5 kırmızıydı. QEMU'da koşulmadı. Kalanlar: G184, G185.
+- 2026-12-26 D-1100 (G134/1, H2, GÜVENLİK, SESSİZ): vektör şeridi olamayan T ile özgünleme V001. `g<T>(x: T) -> vektör<T, 4>` gizli değerle çağrılınca `vektor_eleman` sonucu gizli
+  sayılmıyordu: `eğer vektor_eleman(g(k), 0) == 5` CT001 almadan derleniyordu. Ölçüm: somut `vektör<sabitsüre<..>, N>` tip düğümü de SESSİZCE kabul ediliyordu (yalnız `vektor_doldur(k)`
+  CT003), `vektör<Yapı, N>` ve `vektor_doldur(yapı)` da; SIMD belgesi (SD.1.2) `sabitsüre`yi V1 dışında sayar. Artık somut ve generic yol aynı: V001. T'yi şerit tipi yapan her yer sayılır:
+  imza, gövde, `vektor_doldur(x)`, başka generic'e aktarma, yapı alanı/varyant yükü (iç içe de), metot, modül. Düzenek D-1029'un gözlem çizgesi ("v:g|T"); `gz_iz` iki bit oldu.
+  Aynı yerde: `K { v: k }.m()` literal alıcının tip argümanları bilinmiyordu, gizli T'yi gözleyen metotta CT003 kaçıyordu. Örnekler tc160_01 (26 V001, 1 CT003), tc160_02 (geçerli), ana_serit_generic*.
+  Depodaki 4082 `.kem` dosyasının kararı değişmedi.
+- 2026-12-26 D-1101 (G134/2, H2): değer dönmeyen çağrı annotasyonsuz bağlanabilir. `değişken x = dizi_yaz(d, 0, 1)` denetleyiciden geçip clang'da düşüyordu (`alloca void`). Ölçüm: kullanıcı işlevinin
+  `boş` dönüşü de aynen öyleydi; hiçbir tanı çıkmıyordu, `değişken x: boş = bs(1)` ise çalışıyordu. `boş` dilde birim değerdir, bu yüzden tanı eklenmedi, üretici onarıldı: annotasyonsuz biçim annotasyonlu
+  gibi derlenir. Kullanıcı işlevi, metot, generic işlev ve değer dönmeyen yerleşikler (dizi_*, vektor_sakla, kilit_*, semafor_*, bariyer_*, yaz_*, yazdir_*) denendi. Örnek: cg_bos_baglama (42).
+- 2026-12-26 D-1102 (G134/3, H2): generic işlevde vektörün `-v`si T003. Somut `vektör<tam32, 4>` T003 alıyordu, `vektör<T, 4>` `--check`ten geçip clang'da düşüyordu. İşlenen parametre, `-(v + v)`,
+  `-vektor_doldur(x)`, yerel, alan, çağrı sonucu ve ödünç biçimleri de sorulur. `-x` (x: T), `-vektor_eleman(v, i)`, `-vektor_topla(v)` geçerli kalır. Örnekler: tc162_01 (9 T003), cg_generic_vektor_neg (42).
+- 2026-12-26 D-1103 (G134/4, H2): `vektör<T, N>` alanlı generic yapı literalinin yanlış T001'i. İki kök: (1) `tn_t_karsiligi` şerit sayısını tip argümanı sayıyor, T çözülmüyordu; (2) `yuk_uyumsuz` jokerli
+  tipi (`vektör<?, 4>`, `Dizi<?>`) düz dizgiyle karşılaştırıyordu. İkincisi `Dizi<T>` alanlı yapıda da vardı (`n.a = A { v: d }`, `ala(A { v: d })`). Artık annotasyonsuz bağlama, generic alana atama, generic
+  işleve argüman, iç içe literal, dizi elemanı ve `çeşit` yükü geçer. Bu kabulün açacağı iki yer aynı kayıtta kapandı: `[K { v: w }, K { v: b }]` (şerit tipleri farklı) T013; `V(vektör<T, 4>)`
+  yerleşimi T'ye göre kurulur (`C<tam64> = C::V(w)` annotasyonluyken de clang'da düşüyordu). Örnekler: tc163_01 (24 red), cg_vektor_alanli_literal (42).

@@ -1,0 +1,20 @@
+// D-1102 (G134/3): generic vektörde `-`: şeritten indirgenen sayının ve `T`nin işareti alınır, vektörün kendisininki `0 - v` ile yazılır.
+işlev ters<T>(v: vektör<T, 4>, sifir: vektör<T, 4>) -> vektör<T, 4> { ver sifir - v; }
+işlev topla_ters<T>(v: vektör<T, 4>) -> T { ver -vektor_topla(v); }
+işlev serit_ters<T>(v: vektör<T, 4>, x: T) -> T { ver -vektor_eleman(v, 2) + -x; }
+işlev yerel_ters<T>(v: vektör<T, 4>, d: Dizi<T>, x: T) -> T {
+    değişken e = vektor_eleman(v, 1);
+    ver -e + -d[0] + (x + -x);
+}
+
+işlev main() -> tam32 {
+    değişken v: vektör<tam64, 4> = vektor_doldur(8589934592);
+    değişken s: vektör<tam64, 4> = vektor_doldur(0);
+    eğer vektor_topla(ters(v, s)) != -34359738368 { ver 1; }
+    eğer topla_ters(v) != -34359738368 { ver 2; }
+    eğer serit_ters(v, 8589934592) != -17179869184 { ver 3; }
+    değişken h: vektör<kesirli64, 4> = vektor_doldur(1.5);
+    eğer topla_ters(h) != -6.0 { ver 4; }
+    eğer yerel_ters(v, [1], 5) != -8589934593 { ver 5; }
+    ver 42;
+}

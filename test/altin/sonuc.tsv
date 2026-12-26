@@ -253,6 +253,9 @@ test/cg_korpus/cg_bolge_kapali.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_bolge_ozet.kem	99cdae8559019dcb0140ecb8c5c34853b8b7bae840e61027012672d073ae8767	bölge	-	-	-	{"dizi":"YGG","ortam":""}
 test/cg_korpus/cg_bolge_ozet.kem	=	yapı	-	-	-	{"imza":["aynen:ptr","main:i32","sakla:{ptr}","topla:i32"],"volatile":0}
 test/cg_korpus/cg_bolge_ozet.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_bos_baglama.kem	740fbc41424261369ee5409bdde4a1af0bf8d394fc1ffdc422675519921fc64e	bölge	-	-	-	{"dizi":"G","ortam":""}
+test/cg_korpus/cg_bos_baglama.kem	=	yapı	-	-	-	{"imza":["Sayac.artir:void","ekle$i32:i32","ekle:i32","main:i32","yaz$i32:void","yaz:void"],"volatile":0}
+test/cg_korpus/cg_bos_baglama.kem	=	çalışma	42	f80ee7cb459981a7d7c3256dd152c84f34a3651fdae4f01c593c37987263efe2	["12Ab0xff","3","m"]	-
 test/cg_korpus/cg_bos_donus.kem	9673db32ded2a2ed43b9ef2e6465f2f1ff898a29895b38cb259d8f92884e96ba	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_bos_donus.kem	=	yapı	-	-	-	{"imza":["ascii_bicim:void","main:i32","sayaci_artir:void"],"volatile":0}
 test/cg_korpus/cg_bos_donus.kem	=	çalışma	42	f1534392279bddbf9d43dde8701cb5be14b82f76ec6607bf8d6ad557f60f304e	["00"]	-
@@ -580,6 +583,9 @@ test/cg_korpus/cg_generic_sonuc_ptr.kem	=	çalışma	7	boş	[]	-
 test/cg_korpus/cg_generic_uygula_metot.kem	946a3a2a40e655c456ad420c9c5ee4e427bdc7f7d60b9c1d1ab31c92af31718d	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_generic_uygula_metot.kem	=	yapı	-	-	-	{"imza":["Cift.iki$ptr$i32:ptr","Cift.ilk$ptr$i32:i32","Kutu.al$i32:i32","Kutu.al$i64:i64","Kutu.al$ptr:ptr","Kutu.artir$i64:void","Kutu.esit$ptr:i1","Kutu.koy$i64:%Kutu$i64","main:i32"],"volatile":0}
 test/cg_korpus/cg_generic_uygula_metot.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_generic_vektor_neg.kem	15bc2f6fe2db35b4502b6b0e8201299fae7796b6746186f54a697179359e975c	bölge	-	-	-	{"dizi":"G","ortam":""}
+test/cg_korpus/cg_generic_vektor_neg.kem	=	yapı	-	-	-	{"imza":["main:i32","serit_ters$i64:i64","serit_ters:i32","ters$i64:<4xi64>","ters:<4xi32>","topla_ters$double:double","topla_ters$i64:i64","topla_ters:i32","yerel_ters$i64:i64","yerel_ters:i32"],"volatile":0}
+test/cg_korpus/cg_generic_vektor_neg.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_generic_yapi.kem	ac1ef38614501bfe247f057c1628b2b69d8544357b9c16fa2a1700a8ba19815d	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_generic_yapi.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_generic_yapi.kem	=	çalışma	42	boş	[]	-
@@ -1132,6 +1138,9 @@ test/cg_korpus/cg_uzun_metin_parca.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_varyant_tipsiz.kem	1e2602cdcb708475a1baa8659a882f9c1527700c6d2589821c65b183cfed7f05	bölge	-	-	-	{"dizi":"G","ortam":""}
 test/cg_korpus/cg_varyant_tipsiz.kem	=	yapı	-	-	-	{"imza":["E1.olc:i64","E2.olc:i64","E3$m.olc:i64","main:i32","olcum$E1:i64","olcum$E2:i64","olcum$E3$m:i64","olcum:i64"],"volatile":0}
 test/cg_korpus/cg_varyant_tipsiz.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_vektor_alanli_literal.kem	c466fe2c91479883a3d77c0a872117c873c2cf2afc27488589622849bf51ae02	bölge	-	-	-	{"dizi":"GGGGG","ortam":""}
+test/cg_korpus/cg_vektor_alanli_literal.kem	=	yapı	-	-	-	{"imza":["al$i64:i64","al:i32","ala$i64:i64","ala:i32","kur$i64:%K$i64","kur:%K$i32","main:i32"],"volatile":0}
+test/cg_korpus/cg_vektor_alanli_literal.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_vektor_bolme.kem	0ed8ac997b264fbf8410b497c50d50d4958fdd27812d0b8ae9f07787a0c61ad4	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_vektor_bolme.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_vektor_bolme.kem	=	çalışma	42	boş	[]	-
@@ -1361,6 +1370,10 @@ test/check_korpus/tc159_04_vektor_yerlestir.kem	1f30ca5f2459d15da3f52fb2ee32749b
 test/check_korpus/tc159_05_vektor_yukle_ad.kem	0850c5acd5f0bcc0d3fe89fab619402fc46522a9515e3ad7a441ab1734bec25d	tanı	-	-	["T024:2:1","T024:3:1","T024:4:1"]	-
 test/check_korpus/tc15_01_g002_g003_g004.kem	ae4cf8569d477da7d5b0d2cebf130ec614ae1de3935e40233ba8ef917ed63ccb	tanı	-	-	["G002:4:5","AS001:4:5","G003:12:15","G004:16:5"]	-
 test/check_korpus/tc15_02_g00x_temiz.kem	1e5f7509cd1ec9de60f463a3212ee72370d271700e3f6320e3f2efb86ee714b9	tanı	-	-	["AS001:11:17"]	-
+test/check_korpus/tc160_01_generic_serit_red.kem	f1a418b56e61dd35ba9bb854c5293303c3dc9d697f1a0d61491d7411c8c9745d	tanı	-	-	["V001:37:14","V001:38:14","V001:41:14","V001:42:14","V001:43:14","V001:44:14","V001:45:14","V001:39:30","V001:40:34","V001:46:47","V001:22:63","V001:23:34","V001:24:34","V001:25:57","V001:26:55","V001:27:55","V001:28:54","V001:29:41","V001:30:47","V001:31:38","V001:32:36","V001:33:46","V001:34:35","V001:35:81","V001:36:60","V001:47:45","CT003:48:63"]	-
+test/check_korpus/tc160_02_generic_serit_ok.kem	29a7e756fab4a9de602e6b10b46b730079c3a6d2453b02c59d066a81f9b53985	tanı	-	-	["OK"]	-
+test/check_korpus/tc162_01_generic_vektor_neg_red.kem	2c69fac1abf7e00515f5baf3462db8cb85e5d43683fc432f2cf3a7fe176402db	tanı	-	-	["T003:4:55","T003:5:49","T003:6:37","T003:7:67","T003:8:40","T003:10:30","T003:11:37","T003:12:50","T003:13:53"]	-
+test/check_korpus/tc163_01_vektor_alanli_literal_red.kem	99a9b11daace93ef4677f302ac188258342d2d98893cbacf1e5186a057cdf76b	tanı	-	-	["T001:21:15","T001:22:15","T001:23:15","T001:25:15","T001:26:15","T001:27:20","T001:28:21","T001:29:13","T001:30:13","T001:31:44","T001:32:32","T001:33:32","T001:34:32","T001:35:41","T013:36:34","T001:38:13","T001:39:5","T001:40:5","T001:41:25","T013:42:43","T001:43:39","M004:44:32","M004:45:26","M004:46:26"]	-
 test/check_korpus/tc16_01_e013.kem	51eee3c9daf3194b052b55ff089a9a0f7a37e23872a650c33edb5daaa63afb2b	tanı	-	-	["E013:12:15"]	-
 test/check_korpus/tc17_01_mmio_yetki.kem	d052a7ccc4254573b8c9996d62f125eab1598be77cf8c1b4e36abe02954d529e	tanı	-	-	["MM001:6:37","MM002:12:38","MM003:18:41","CP004:24:13"]	-
 test/check_korpus/tc17_02_mmio_temiz.kem	68bbc99afe06f3dc0d114b162db951dcb5cd9ce78f750e9539f495e7ee5d9589	tanı	-	-	["OK"]	-
@@ -2834,6 +2847,8 @@ test/moduller/ana_sayi_transitif.kem	1428a0b573a9f4d791e9edda1db2d5d454ea8556031
 test/moduller/ana_secili.kem	314b8b7992606366f478476cfbdc1e6ddf41beb698880a0d532d8b813da9a7a0	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["mat"]}
 test/moduller/ana_secili_cakisma_hata.kem	964bfb57d55101a480c70a050cef5906ad0364ec6b6cdfd3b9a23b8a42470314	ret	1	-	["T024:5:1"]	-
 test/moduller/ana_secili_sabit.kem	de788d82c59b86fb83b068c39e19cd161ed43be6c2bc437dac2a2410663779d5	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["sbt_mod"]}
+test/moduller/ana_serit_generic.kem	7e90c48be99421d7b903f1cf2254d74460b613a722a8ddb0a752440727b8b184	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["Sm$serit_generic","serit_generic"]}
+test/moduller/ana_serit_generic_red.kem	a0839b43069dd6382dbb8e76b8e8e7d42b5cff4a12e6f61d1f1edb51406bc1e4	ret	1	-	["V001:7:13","V001:6:29","V001:4:47","V001:5:71","V001:8:64"]	-
 test/moduller/ana_son_parca.kem	a205e4987a392bac1a4f52684aa805bd12d9ffc92cf9c59cded3180fe5b02922	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["K$ad2$bir","ad2"]}
 test/moduller/ana_son_parca_hata.kem	be77339f186e9a9e920a0d039e9cbbeb21ac64566c32d986dbd1c257f601affb	ret	1	-	["T042:4:42"]	-
 test/moduller/ana_tahliye_birim.kem	4ad2b238c87f10f428abeee06af81c97f51fc7025e4b85fff980d3d8c8d85fac	çalışma	42	8dcaefb362590a4e5d48f135cab6959852ee7e25f3ddcaaf0cb6415e6ea25735	["b499b490500","a90","z499"]	{"tanı":["OK"],"önek":["kdl","tahliye_bir","tahliye_iki"]}
@@ -2964,6 +2979,7 @@ test/moduller/sayi.kem	343009e7f03a7909268ad87a529ebd7ce7abea3d5b427329af4132397
 test/moduller/sbt_mod.kem	b30000d248fadfaf3d1f394328f8143c51613a26f5d7dbd5660e2df458ffa924	modül	-	-	["OK"]	-
 test/moduller/sekil.kem	d3896745d427f9544db564ce49c486f15152d847682aadeadb507cf9ca18181c	modül	-	-	["OK"]	-
 test/moduller/sekil_kullan.kem	20b70f3efc8fe54787a087559f9e5caea0834b85d8c13871fbc43b1a7c9e21e9	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["sekil"]}
+test/moduller/serit_generic.kem	8487a13c933626658b5ecd63774fb8bef8c4075ad95b6835fa21986d6a061e06	modül	-	-	["OK"]	-
 test/moduller/tahliye_bir.kem	8465c57e1f4af7fa0dc76edfe52a3640726bbca0cc75eb27087a02ca596e68b3	modül	-	-	["OK"]	-
 test/moduller/tahliye_iki.kem	caf27ffc010e83324d6f403559636829a2679cf54282e223f24e47eeeebfd4a3	modül	-	-	["OK"]	-
 test/moduller/tek_tip.kem	651297272d054e3a1d21eb9c0e73dd4653eb74e99ae3210e360214fad218f251	modül	-	-	["OK"]	-

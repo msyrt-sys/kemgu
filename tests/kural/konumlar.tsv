@@ -36,8 +36,9 @@ dil/DT-TIP-005-1	dil	-
 dil/DT-TIP-006-1	dil	-
 dil/DT-TIP-007-1	dil	-
 dil/DT-TIP-008-1	dil	-
-dil/DT-TIP-008-3	dil	-
+dil/DT-TIP-008-2	dil	-
 dil/DT-TIP-008-4	dil	-
+dil/DT-TIP-008-5	dil	-
 dil/DT-TIP-009-1	dil	-
 dil/DT-TIP-010-1	dil	-
 dil/DT-TIP-011-1	dil	-
@@ -170,6 +171,9 @@ test/check_korpus/tc159_04_vektor_yerlestir.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc159_05_vektor_yukle_ad.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc15_01_g002_g003_g004.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc15_02_g00x_temiz.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc160_01_generic_serit_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc162_01_generic_vektor_neg_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc163_01_vektor_alanli_literal_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc16_01_e013.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_01_mmio_yetki.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_03_cp005.kem	insan,sonuç	insan,sonuç
@@ -956,6 +960,9 @@ test/kural_korpus/T047_kontrol_dugum_ic_1.kem	kural	kural
 test/kural_korpus/T048_t011_kontrol_1.kem	kural	kural
 test/kural_korpus/T049_uygunluk_kontrol_1.kem	kural	kural
 test/kural_korpus/T049_uygunluk_kontrol_2.kem	kural	kural
+test/kural_korpus/V001_goz_coz_1.kem	kural	kural
+test/kural_korpus/V001_serit_ornek_1.kem	kural	kural
+test/kural_korpus/V001_vek_cagri_kontrol_2.kem	kural	kural
 test/kural_korpus/V001_vek_dizi_kontrol_1.kem	kural	kural
 test/kural_korpus/V006_vek_ikili_kontrol_1.kem	kural	kural
 test/kural_korpus/V009_vek_cagri_kontrol_2.kem	kural	kural
@@ -1029,6 +1036,7 @@ test/moduller/ana_ozellik_ayri_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_rt_dongu_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_rt_ithal_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_secili_cakisma_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_serit_generic_red.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_son_parca_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_takma_ayri.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_takma_hata.kem	insan,sonuç	insan,sonuç
