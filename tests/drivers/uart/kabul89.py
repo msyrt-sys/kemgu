@@ -1,6 +1,7 @@
 """H6, aynı FAT girdisi ve metin düzenleme dizisiyle GOP ve RAMFB kabulü."""
 from functools import partial
 from pathlib import Path
+import ramfb_eski
 from tempfile import TemporaryDirectory
 import sys
 
@@ -176,7 +177,7 @@ def senaryo(bas, hucre, kare, boy, arm, ac):
 
 
 def arm_kos(w, boy):
-    with kabuk_ac(w/'vm', Path('build/kem_os.img').resolve(), True,
+    with kabuk_ac(w/'vm', ramfb_eski.imaj().resolve(), True,
                   dosyalar=fikstur(*boy), ek=EK) as (c, q, _):
         c.yaz(b'baslat masaustu oturum\n')
         hazir = arm_hazir(c)[0]

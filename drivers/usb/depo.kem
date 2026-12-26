@@ -44,7 +44,7 @@ genel yapı UsbDepo {
     cerceve_hedefi: tam64;
     dma: tam64; zil: tam64; erdp: tam64; yuva: tam32; out_uc: tam32; in_uc: tam32; arayuz: tam32;
     out_dongu: mantıksal; in_dongu: mantıksal; ctrl_dongu: mantıksal; genel olay_taban: tam64; genel olay_adet: tam32; genel olay_bas: tam32; genel olay_dongu: mantıksal;
-    genel t: tam32; giris: mantıksal; kontrol: mantıksal; genel boy: tam32; paket: Dizi<dtam8>; yanit: Dizi<dtam8>; bekleme_us: tam32; ilerleyen_olay: tam32; genel trb_adres: tam64; genel hedef: tam32;
+    genel t: tam32; giris: mantıksal; kontrol: mantıksal; genel boy: tam32; paket: Dizi<dtam8>; yanit: Dizi<dtam8>; genel bekleme_us: tam32; ilerleyen_olay: tam32; genel trb_adres: tam64; genel hedef: tam32;
     genel evre: tam32; genel is: tam32; etiket: tam64; cdb: Dizi<dtam8>; veri: Dizi<dtam8>; veri_boy: tam32; veri_giris: mantıksal;
     genel kapasite: tam64; genel blok_bayt: tam32; genel lba: tam64; kalan: tam32; parca: tam32; konum: tam32; girdi: Dizi<dtam8>; genel sonuc: Dizi<dtam8>;
     genel anahtar: tam32; genel asc: tam32; genel ascq: tam32; genel kurtarma: tam32; onceki_is: tam32; genel ua_deneme: tam32; genel deneme: tam32;
@@ -67,7 +67,11 @@ işlev aktar_baslat(s: &değişken UsbDepo, b: Dizi<dtam8>, giris: mantıksal, b
 işlev usb_hata(s: &değişken UsbDepo, m: metin) -> GcIstek { s.evre=-1; s.t=0; ver GcIstek::Hata(m); }
 işlev usb_olay_bekle(s: &değişken UsbDepo) -> GcIstek {
     // Yazılımın aynı olay yuvasında istediği toplam bekleme. Duvar saati değildir.
-    eğer s.bekleme_us >= 999000 { ver usb_hata(s,"usb zaman asimi"); }
+    // SYNCHRONIZE CACHE'in CSW'si, ortam bütün önbelleğini kalıcı yazınca gelir. Bir saniyeyi
+    // aşması arıza değildir (D-1077). Komut ve veri aşamalarının sınırı değişmez.
+    değişken sinir: tam32 = 999000;
+    eğer s.is == 12 ve s.evre == 3 { sinir=30000000; }
+    eğer s.bekleme_us >= sinir { ver usb_hata(s,"usb zaman asimi"); }
     // İlk milisaniyede yüksek hızlı USB mikroçerçevesi kadar bekle.
     değişken sure: tam32 = 1000;
     eğer s.bekleme_us < 1000 { sure=125; }

@@ -145,7 +145,8 @@ class TakimTest(unittest.TestCase):
     def test_pvh_ust_make_ortak_urunleri_bilir(self):
         tarifler = tarifleri_oku(KOK)
         self.assertEqual(tarifler["calistir_kem_os_x86"].onkosullar,
-                         tarifler["_kem_os_x86_kos"].onkosullar)
+                         tarifler["_kem_os_x86_derle"].onkosullar)
+        self.assertEqual(tarifler["_kem_os_x86_kos"].onkosullar, ("_kem_os_x86_derle",))
         self.assertIn("build/kemgu", tarifler["calistir_kem_os_x86"].onkosullar)
 
     def test_wsl_tcg_yalniz_secilen_tarifte(self):

@@ -495,9 +495,11 @@ işlev bd_sur_sinirli(d: &değişken BlokDonanim,son: tam64,yaz: mantıksal) -> 
        // Ortak HID halkası, iki TRB okuması ve CSW denetimi olağan yolda.
        değişken olay: tam64=0;
        değişken dongu: tam64=0;
+       değişken uzun: mantıksal=yanlış;
        eğer usb ve us>0 {
            eşleş d.aygit.durum {
                BlokCesidi::Usb(u)=>{
+                   uzun=u.bekleme_us>=999000;
                    eğer u.t==6 ve u.olay_taban!=0 ve u.olay_bas>=0 ve u.olay_bas<u.olay_adet {
                        olay=u.olay_taban+(u.olay_bas olarak tam64)*16+12;
                        eğer u.olay_dongu { dongu=1; }
@@ -508,6 +510,8 @@ işlev bd_sur_sinirli(d: &değişken BlokDonanim,son: tam64,yaz: mantıksal) -> 
        }
        y=gc_bos();
        y.basarili=bm_gc_olay_bekle(us,olay,dongu);
+       // Kalıcılaştırma bir saniyeyi aşabilir (D-1077). Sökülen aygıttan yanıt gelmez, süreyi doldurma.
+       eğer uzun ve değil bd_bagli(d) { y.basarili=yanlış; }
    }
    GcIstek::Yaz32(ofs,v) => { bd_msi_komut(d,ofs,v); y=gc_bos(); }
    _ => { y=bm_yurut(d.bar,r); }

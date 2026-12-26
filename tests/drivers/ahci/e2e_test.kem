@@ -1,7 +1,8 @@
 // Komut kâhini: python3 -c "import math; print(sum(math.ceil(n/128) for n in [34,1112,1114,1114])+1)"
 // Kâhin: python3 tools/codex/dalga4_depolama.py; GPT CRC ve FAT32 geometri bağımsız hesaplanır.
-kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_yaz, ahci_flush };
-kullan tests::drivers::ahci::sahte_ahci::{ SahteAhci, sahte_ahci_yeni };
+kullan drivers::ahci::cekirdek::{ AhciDurum, ahci_yeni, ahci_yaz, ahci_flush, ahci_adim };
+kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
+kullan tests::drivers::ahci::sahte_ahci::{ SahteAhci, sahte_ahci_yeni, sahte_ahci_yanit };
 kullan tests::drivers::ahci::sahte_ahci_sur::{ ahci_test_sur, ahci_test_oku };
 kullan tests::drivers::ortak::depolama_fikstur::{ depolama_ornek, depolama_verisi };
 kullan drivers::disk::bolum::{ Bolum, BolumHatasi, gpt_coz };
@@ -72,4 +73,25 @@ işlev test_olumsuz() -> mantıksal {
     }
     ver doğru;
 }
-işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_dosya() { yazdir_metin("ahci gpt fat32"); h=h+1; } eğer değil test_olumsuz() { yazdir_metin("ahci olumsuz"); h=h+1; } ver h; }
+// Kalıcılaştırma saniyeler sürebilir (D-1077). Biten okuma/yazmanın 1000 adımlık sınırı yukarıda (tur 2).
+işlev test_yavas_flush() -> mantıksal {
+    değişken a: SahteAhci = sahte_ahci_yeni();
+    eşleş ahci_yeni(65536,0-1) { hata(e) => { ver yanlış; } tamam(d) => {
+        değişken s: AhciDurum = d;
+        eğer değil kabul(ahci_test_sur(&değişken s,&değişken a)) { ver yanlış; }
+        a.ariza=2; a.bekleme=0;
+        eğer değil kabul(ahci_flush(&değişken s)) { ver yanlış; }
+        değişken y: GcYanit = gc_bos(); değişken i: tam32 = 0;
+        iken i < 200000 {
+            değişken istek: GcIstek = ahci_adim(&değişken s,y);
+            eşleş istek {
+                GcIstek::Bitti => { ver yanlış; }
+                GcIstek::Hata(m) => { ver metin_esit(m,"ahci zaman asimi") ve a.bekleme == 30000; }
+                _ => { y=sahte_ahci_yanit(&değişken a,istek); }
+            }
+            i=i+1;
+        }
+        ver yanlış;
+    } }
+}
+işlev main() -> tam32 { değişken h: tam32 = 0; eğer değil test_yavas_flush() { yazdir_metin("ahci yavas flush"); h=h+1; } eğer değil test_dosya() { yazdir_metin("ahci gpt fat32"); h=h+1; } eğer değil test_olumsuz() { yazdir_metin("ahci olumsuz"); h=h+1; } ver h; }

@@ -10,11 +10,18 @@ def kos(cikti, komut):
     with cikti.open("wb") as dosya, subprocess.Popen(
         komut, stdin=subprocess.PIPE, stdout=subprocess.PIPE
     ) as qemu:
-        # Konuk başarı işaretinden sonra hlt ile bekler. Sonsuz okuma için üst sınır.
-        sinir = threading.Timer(20, qemu.kill)
-        sinir.start()
+        # Konuk başarı işaretinden sonra hlt ile bekler. Her yeni satır süreyi yeniler (D-1079),
+        # yüklü konakta toplam süre değil susan konuk kırmızıdır.
+        def kur():
+            s = threading.Timer(20, qemu.kill)
+            s.start()
+            return s
+
+        sinir = kur()
         try:
             for satir in qemu.stdout:
+                sinir.cancel()
+                sinir = kur()
                 dosya.write(satir)
                 if satir.rstrip() == b"X86 DMA RAM BLK OK":
                     qemu.stdin.write(b"KEMGU-RX\n")

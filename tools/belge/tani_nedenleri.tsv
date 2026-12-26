@@ -406,6 +406,7 @@ T044	turbofish tip argumani sayisi islevin generic parametre sayisiyla uyumsuz
 T045	yapi alani 'genel' degil: %.*s.%.*s (%s)
 T046	kullan: aynı modül yolu iki ayrı dosyaya çözülüyor
 T051	main tanımlayan giriş dosyası içe aktarılamaz; ortak tanımları ayrı bir modüle taşıyın
+T052	çeşit en çok 256 varyant bildirebilir
 V001	vektor<T, N> tipinde T vektor-yetenekli skaler olmali (tam/dtam/kesirli/mantiksal)
 V001	vektor_doldur argumani vektor-yetenekli skaler olmali
 V002	vektor<T, N> tipinde N {2,4,8,16,32,64} setinde olmali

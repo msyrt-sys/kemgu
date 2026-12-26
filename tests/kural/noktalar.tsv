@@ -575,6 +575,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 387768273	T024	tpg_cakisma	1	tanı	3	test/kural_korpus/T024_tpg_cakisma_1.kem	yakalandı
 1894160211	T050	boy_gez	1	tanı	13	test/check_korpus/tc150_01_sonsuz_tip_red.kem	yakalandı
 741247747	T024	kontrol_yapi_alanlari_ic	1	tanı	121	bozma/43	yakalandı
+896847624	T052	kontrol_yapi_alanlari_ic	1	tanı	3	test/check_korpus/tc159_01_cesit_257_red.kem	yakalandı
 1716577088	G006	om_coz	1	tanı	144	test/check_korpus/tc141_02_sabit_adres_kacar.kem	yakalandı
 1243235316	G006	om_bildir	1	tanı	144	test/check_korpus/tc141_02_sabit_adres_kacar.kem	yakalandı
 1368613254	T024	kontrol_govde_ic	1	tanı	13	test/kural_korpus/T024_kontrol_govde_ic_1.kem	yakalandı

@@ -1,6 +1,7 @@
 """Virtio klavye ile RAMFB masaüstü, gerçek FAT ve ortak piksel kâhinleri."""
 from functools import partial
 from pathlib import Path
+import ramfb_eski
 from tempfile import TemporaryDirectory
 from time import monotonic
 
@@ -14,7 +15,9 @@ from masa_ozet import arm_hazir
 from masa_temel import duvar_ornekleri, resim_denetle, yazi_denetle, ODAK
 
 
-def kos(w, imaj=Path('build/kem_os.img'), *, dongu=None):
+def kos(w, imaj=None, *, dongu=None):
+    if imaj is None:
+        imaj = ramfb_eski.imaj()
     parola = 'yonparola'
     dosyalar = {'sistem': {'kullanicilar': kayit('yon', 1001, 0, parola)},
                 'ayarlar': {'sistem.cfg': b'ekran=1024x768\nklavye=us\n'},

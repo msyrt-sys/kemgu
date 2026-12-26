@@ -9,6 +9,15 @@ def tekrar(n, bicim, ilk=0):
     return "".join(bicim.replace("#-", str(i - 1)).replace("#", str(i)) for i in range(ilk, ilk + n))
 
 
+def bol(n):
+    # Bir çeşit en çok 256 varyant bildirir (T052): n varyant dolu çeşitlere bölünür.
+    return [(r, min(256, n - 256 * r)) for r in range((n + 255) // 256)]
+
+
+def cesit(r, b, yuk=""):
+    return f"çeşit R{r} {{ " + ", ".join(f"V{i}{yuk}" for i in range(b)) + " }\n"
+
+
 SEKILLER = {
     # Tek işlevin yerelleri: bildirim, okuma, yazma, kardeş kapsamlar, gölge, kapanış, küresel ad.
     "yerel": lambda n: ana(tekrar(n, "değişken x# = #;\n")),
@@ -37,11 +46,11 @@ SEKILLER = {
     "alan-literal": lambda n: "yapı A {\n" + tekrar(n, "x#: tam32;\n") + "}\n" + ana("değişken a: A = A { "
         + ", ".join(f"x{i}: {i}" for i in range(n)) + " };\n"),
     "yapi": lambda n: tekrar(n, "yapı A# { v: tam32; }\n") + ana(tekrar(n, "{ değişken a: A# = A# { v: # }; }\n")),
-    "cesit": lambda n: "çeşit R { " + ", ".join(f"V{i}" for i in range(n)) + " }\n" + ana(""),
-    "cesit-esles": lambda n: "çeşit R { " + ", ".join(f"V{i}" for i in range(n)) + " }\nişlev f(r: R) -> tam32 {\neşleş r {\n"
-        + tekrar(n, "R::V# => { ver #; }\n") + "}\nver 0;\n}\n" + ana(""),
-    "cesit-yuk": lambda n: "çeşit R { " + ", ".join(f"V{i}(tam32)" for i in range(n)) + " }\nişlev f(r: R) -> tam32 {\neşleş r {\n"
-        + tekrar(n, "R::V#(a) => { ver a; }\n") + "}\nver 0;\n}\n" + ana(""),
+    "cesit": lambda n: "".join(cesit(r, b) for r, b in bol(n)) + ana(""),
+    "cesit-esles": lambda n: "".join(cesit(r, b) + f"işlev f{r}(r: R{r}) -> tam32 {{\neşleş r {{\n"
+        + tekrar(b, f"R{r}::V# => {{ ver #; }}\n") + "}\nver 0;\n}\n" for r, b in bol(n)) + ana(""),
+    "cesit-yuk": lambda n: "".join(cesit(r, b, "(tam32)") + f"işlev f{r}(r: R{r}) -> tam32 {{\neşleş r {{\n"
+        + tekrar(b, f"R{r}::V#(a) => {{ ver a; }}\n") + "}\nver 0;\n}\n" for r, b in bol(n)) + ana(""),
     "esles-tam": lambda n: "işlev f(r: tam32) -> tam32 {\neşleş r {\n" + tekrar(n, "# => { ver #; }\n") + "_ => { ver 0; }\n}\nver 0;\n}\n" + ana(""),
     "metot": lambda n: "yapı S { s: tam32; }\nuygula S {\n" + tekrar(n, "işlev m#(&kendin) -> tam32 { ver kendin.s; }\n") + "}\n"
         + ana("değişken s: S = S { s: 1 };\ndeğişken t: tam32 = 0;\n" + tekrar(n, "t = t + s.m#();\n")),
