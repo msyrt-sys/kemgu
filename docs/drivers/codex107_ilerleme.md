@@ -23,3 +23,17 @@ Deneyler 8 GiB kapsamlarında, make en çok üç işçiyle koşuyor.
   İlk iş yüküyle tek seferlik 32.784 bayt artıştan sonra 171 örnek sabit.
 - 14.17. İki ısınma turu ile yeniden başlatılan kapı her dakikayı
   gerçek süresinde bekliyor. Isınma örnekleri karara girmiyor.
+- 14.22. `make -j1 -k calistir_arm_surec103 calistir_arm_sabotaj103 calistir_ag104 calistir_ag105 calistir_arm_smp105 program103_iki_mimari` yeşil. Son kapıda 74/74 çıktı ve dönüş kodu eşit.
+- 14.27. /ev bağını fiziksel disk takma adından ayırdım. Önceki
+  çekirdekte 10/10 dakika sabit kaynak kaydını gördükten sonra bu
+  koşuyu durdurdum. Son çekirdekle `make -j1 calistir_uzun107` başladı.
+
+## B — Gecikme
+
+- 14.18. Önceki ve yeni kullanıcı ELF'leriyle yedi RGB alanı eşleşti.
+  Yalnız sabit PSF hedefini önbelleğe alma deneyi yarar göstermedi.
+  Ortak kâhinde bu değişikliği bırakmadım.
+- 14.26. `python3 -u tests/qemu/gecikme107.py build/codegen --tur 120`
+  137,78/242,48 ms. Aynı yük altında sondasız `omur105.py build/codegen x86_64 --sure 90 --aralik 0`
+  500 turda 163,91/308,34 ms verdi. Süre hedefleri bu koşuda tutmadı.
+- 14.28. `make -j1 calistir_gecikme107` yeni çekirdekte geçti.

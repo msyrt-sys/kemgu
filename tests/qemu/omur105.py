@@ -19,6 +19,7 @@ from masa104 import (AYAR, KOMUT, CEKIRDEK, ACILIS, ODAK, Tablet, hucre, derle, 
                      kayit, yonetici_giris, parola_komut, disk_kur, tikla, Fat, veri_fat)
 from masa_eslik import kilit_kontrol
 from seri105 import SeriMasa
+from tur107 import tur as ps2_turu
 from yigin105 import tek_is, acik_fd, kullanici_canli
 
 
@@ -80,6 +81,8 @@ def oturum(c, elf, http, sure, aralik, seri=None):
         hucre(c, 72, 68, 'Terminal 1', arka=ODAK)
 
     def tur():
+        if not arm and not seri:
+            return ps2_turu(c)[0]
         t = monotonic()
         dokun(c, 40, 787)
         hucre(c, 8, 576, ' Terminal', arka=ODAK)

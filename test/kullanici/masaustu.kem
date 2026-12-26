@@ -252,6 +252,8 @@ yapı MasaOlcum {kurulu: mantıksal; disk: tam64; bellek: tam64; saat_dakika: ta
 yapı MasaCpuOlcum {adet: tam64; sure: tam64; bos: tam64; grafik: tam64;}
 yapı MasaMenu { sira: Dizi<tam32>; adlar: Dizi<metin>; acik: mantıksal; secim: tam32; guc: mantıksal; }
 yapı MasaHasar {
+    // Menü en son çizilen katmandır. Alttaki sunumun örttüğü satırlar yenilenir.
+    menu_sol: tam32; menu_ust: tam32; menu_alt: tam32; menu_ilk: tam32; menu_son: tam32;
     hucreler: Dizi<KonsolHucre>;
     taban: tam64;
     kapasite: tam64;
@@ -1103,7 +1105,7 @@ işlev masa_hasar_kur(m: &PencereMasa, istek: tam64, ayir_gen: tam32) -> MasaHas
     eğer m.denetimler {
         bellek=kag_ayir((ayir_gen olarak tam64)*(MASA_SUNUM_SATIR olarak tam64)*4);
     }
-    ver MasaHasar {hucreler:[],taban:bellek,kapasite:(ayir_gen*MASA_SUNUM_SATIR) olarak tam64,istek:istek,kirli:[],adet:0,once:[],once_adet:0,
+    ver MasaHasar {menu_sol:-1,menu_ust:0,menu_alt:0,menu_ilk:0,menu_son:0,hucreler:[],taban:bellek,kapasite:(ayir_gen*MASA_SUNUM_SATIR) olarak tam64,istek:istek,kirli:[],adet:0,once:[],once_adet:0,
         odak:-1,fare_x:0,fare_y:0};
 }
 işlev masa_dikdortgen(x: tam32, y: tam32, gen: tam32, yuk: tam32) -> PencereAlan {
@@ -1800,6 +1802,11 @@ işlev masa_arka_ciz(h: &değişken MasaHasar, m: &PencereMasa, baglam: tam64) -
     masa_klip_ayarla(baglam,0,m.gen,m.odak);
     iken i<h.adet {
         değişken a: PencereAlan=dizi_al(h.kirli,i);
+        eğer h.menu_sol>=0 ve a.x<h.menu_sol+144 ve a.x+a.gen>h.menu_sol ve
+            a.y<h.menu_alt ve a.y+a.yuk>h.menu_ust {
+            h.menu_ilk=masa_alt(h.menu_ilk,a.y);
+            h.menu_son=masa_ust(h.menu_son,a.y+a.yuk);
+        }
         değişken ilk: tam32=a.y;
         // Büyük dikdörtgenler aynı arka tamponu yatay şeritler halinde kullanır.
         iken ilk<a.y+a.yuk {
@@ -2405,15 +2412,24 @@ işlev masa_menu_sol(m: &PencereMasa,menu: &MasaMenu) -> tam32 {
 işlev masa_menu_satir(m: &PencereMasa, menu: &MasaMenu) -> tam32 {
     ver (m.yuk+8)/16-dizi_boyut(menu.sira)-1;
 }
-işlev masa_menu_ciz(m: &PencereMasa, menu: &MasaMenu) -> mantıksal {
+işlev masa_menu_ciz(h: &değişken MasaHasar,m: &PencereMasa,menu: &MasaMenu,fare: mantıksal) -> mantıksal {
+    değişken sol: tam32=masa_menu_sol(m,menu);
+    değişken ust: tam32=masa_menu_satir(m,menu)*16;
+    değişken alt: tam32=ust+16*dizi_boyut(menu.sira);
+    değişken tum: mantıksal=değil fare veya h.taban==0 veya h.menu_sol!=sol veya h.menu_ust!=ust veya h.menu_alt!=alt;
+    eğer değil tum ve h.menu_ilk>=h.menu_son { ver doğru; }
     değişken satir: tam64=masa_menu_satir(m,menu) olarak tam64;
     değişken i: tam32=0;
     için yazi: menu.adlar {
         değişken renk: tam32=PNC_BASLIK;
         eğer i==menu.secim { renk=PNC_ODAK; }
-        eğer masa_hucre(satir,(masa_menu_sol(m,menu)/8) olarak tam64,yazi,pnc_tema_renk(TERM_ON,m.tema) olarak tam64,pnc_tema_renk(renk,m.tema) olarak tam64)!=0 { ver yanlış; }
+        eğer tum veya (ust+i*16<h.menu_son ve ust+i*16+16>h.menu_ilk) {
+            eğer masa_hucre(satir,(sol/8) olarak tam64,yazi,pnc_tema_renk(TERM_ON,m.tema) olarak tam64,pnc_tema_renk(renk,m.tema) olarak tam64)!=0 { ver yanlış; }
+        }
         satir=satir+1; i=i+1;
     }
+    h.menu_sol=sol; h.menu_ust=ust; h.menu_alt=alt;
+    h.menu_ilk=alt; h.menu_son=ust;
     ver doğru;
 }
 işlev masa_menu_sil(h: &değişken MasaHasar, m: &PencereMasa, menu: &MasaMenu) {
@@ -9109,7 +9125,8 @@ işlev masa_yurut(olay: tam64, baglam: tam64, oturumlar: Dizi<MasaTerminal>, ade
         eğer pano_gecmis.acik ve (tur==1 veya yenile) ve değil pano_gecmis_ciz(&m,&pano_gecmis,is) { ver 3; }
         eğer son_dosyalar_acik ve (tur==1 veya yenile) ve
             değil masa_son_dosya_ciz(&m,son_dosya_sec,is,son_dosya_ileti) { ver 3; }
-        eğer menu.acik ve tur!=0 ve değil masa_menu_ciz(&m,&menu) { ver 3; }
+        eğer değil menu.acik { h.menu_sol=-1; }
+        değilse eğer tur!=0 ve değil masa_menu_ciz(&değişken h,&m,&menu,tur==2 ve değil yenile) { ver 3; }
     }
     ver 0;
 }
