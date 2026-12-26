@@ -1,4 +1,4 @@
-// D-1012: sözcük tanıları (L001/L002/L013/L009/L010) iki derleyicide aynı sırada.
+// D-1012: sözcük tanıları (L014/L015/L013/L009/L010) iki derleyicide aynı sırada.
 işlev a() -> tam32 { değişken c = ''; ver 0; }
 işlev b() -> tam32 { değişken c = 'abc'; ver 0; }
 işlev c() -> tam32 { ver 1 ! 2; }

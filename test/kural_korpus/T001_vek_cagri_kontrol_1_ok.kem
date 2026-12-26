@@ -1,2 +1,2 @@
 // OK 666220400
-işlev f(a: vektör<tam32, 4>) { vektor_eleman(a, 1); }
+işlev f(v: vektör<tam32, 2>, s: tam32) { vektor_eleman_yerlestir(v, 0, s); }

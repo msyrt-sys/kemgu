@@ -1,0 +1,48 @@
+// Yalnız QEMU testi. İki uç da konak döngü adresine bağlanan sanal
+// dinleyiciye gelir. Konuk dışarı bağlantı açmaz ve anahtar görmez.
+işlev sftp105_tasi(a: tam64,b: tam64,p: tam64) -> tam64 {
+    değişken n: tam64=sis_al(a,p,4096);
+    eğer n<=0 { ver n; }
+    değişken i: tam64=0;
+    iken i<n {
+        değişken k: tam64=sis_gonder(b,p+i,n-i);
+        eğer k<=0 { ver -1; }
+        i=i+k;
+    }
+    ver n;
+}
+işlev sftp105_oturum(a: tam64,b: tam64,p: tam64) -> tam64 {
+    değişken tur: tam32=0;
+    iken tur<4096 {
+        kag_bekleme(p,a,1); kag_bekleme(p+24,b,1);
+        eğer sis_bekle_coklu(p,2,30000)<=0 { ver 3; }
+        değişken x: tam64=sis_alan(p,2);
+        değişken y: tam64=sis_alan(p,5);
+        eğer (x&1)!=0 ve sftp105_tasi(a,b,p+48)<=0 { ver 0; }
+        eğer (y&1)!=0 ve sftp105_tasi(b,a,p+48)<=0 { ver 0; }
+        // Konak SFTP kanalını kapatınca POLLHUP gelebilir. Aktarımın
+        // eksiksizliği iki uçta dosyanın tamamı karşılaştırılarak sınanır.
+        eğer ((x|y)&4)!=0 { ver 0; }
+        tur=tur+1;
+    }
+    ver 5;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(4144);
+    değişken istemci: tam64=kag_dinle(2200,1,1);
+    değişken sunucu: tam64=kag_dinle(2201,1,1);
+    eğer p==0 veya istemci<3 veya sunucu<3 { ver 1; }
+    değişken i: tam32=0;
+    iken i<21 {
+        kag_satir("SFTP105 HAZIR");
+        değişken b: tam64=sis_kabul(sunucu);
+        değişken a: tam64=sis_kabul(istemci);
+        eğer a<3 veya b<3 { ver 2; }
+        değişken kod: tam64=sftp105_oturum(a,b,p);
+        eğer sis_kapat(a)!=0 veya sis_kapat(b)!=0 { ver 6; }
+        eğer kod!=0 { ver kod; }
+        i=i+1;
+    }
+    kag_satir("SFTP105 SON");
+    ver 0;
+}

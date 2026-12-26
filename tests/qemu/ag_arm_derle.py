@@ -1,5 +1,6 @@
 """İkinci ARM çekirdeğini aynı CAT kaynağından ve EL0 bölüm sözleşmesiyle üretir."""
 from pathlib import Path
+import ramfb_eski
 import filecmp
 import shutil
 import subprocess
@@ -74,8 +75,9 @@ def takim(w):
         kos(w/ad, cekirdek)
         kabuk_kos(w/('kabuk-'+ad), cekirdek)
         with TemporaryDirectory(dir=w) as ilk, TemporaryDirectory(dir=w) as ikinci:
-            sade(Path(ilk), cekirdek)
-            oturum(Path(ikinci), cekirdek, None)
+            eski = ramfb_eski.imaj('build/kemgu' if ad == 'c' else 'build/codegen')
+            sade(Path(ilk), eski)
+            oturum(Path(ikinci), eski, None)
         print(f'ARM ağ, kabuk ve masaüstü {ad} {monotonic()-bas:.2f} sn, {len(turlar)} farklı imaj')
 
     bas = monotonic()

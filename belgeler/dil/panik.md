@@ -15,6 +15,7 @@ panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 | Dinamik dizide geçersiz indis | `dizi sınır ihlali (i=1, boyut=1)` örneğindeki gibi indis ve boyut |
 | Yığın dizisinin denetimli erişimi | `dizi sinir ihlali (stack)`. Açıklamasız [4] örneğinde C bu biçimi, KEMGU dinamik dizi iletisini verdi. |
 | Vektörün dışında şerit | `vektor lane indeksi gecersiz` |
+| Diziye sığmayan `vektor_yukle` / `vektor_sakla` | `vektor dizi siniri asildi` |
 | Dizi büyümesi | `dizi kapasitesi tasti (buyume int32 sinirini asti)` veya `dizi buyutulemedi (tahsis basarisiz)` |
 | Bellek bitti (metin, dizi, yapı, kapanış, kanal, kilit) | `bellek bitti` |
 | Metin 2^31 bayta vardı | `metin cok uzun (2^31 bayt siniri)` |
@@ -22,6 +23,21 @@ panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 | Geçersiz görev | `gorev_birlestir: gecersiz (NULL) gorev tutamagi — gorev_baslat bellek yetersizliginden basarisiz olmus olabilir (D-296).` |
 | Rastgelelik kaynağı | `os_rastgele: BCryptGenRandom basarisiz`, `os_rastgele: /dev/urandom acilamadi` veya `os_rastgele: /dev/urandom kisa okuma` |
 | Bölge tahliyesi | `tahliye: ` ardından `metin kopyalanamadi`, `dizi basligi kopyalanamadi`, `dizi tamponu kopyalanamadi`, `is listesi buyutulemedi` veya `yukseltme baslatilamadi` |
+
+## Standart kütüphane
+
+Sonucu dönüş tipine sığmayan ya da girdisi geçersiz olan stdlib işlevi de panikler
+([denetli.kem](../../stdlib/temel/denetli.kem)). Dilde ileti alan bir panik yerleşiği olmadığı için
+standart hatada iki satır görünür: önce aşağıdaki ileti, sonra `PANIK: sifira bolme`. Neden ilk satırdadır.
+Çıkış aynıdır. `seçimlik` dönen istatistik işlevleri sığmayan sonuçta `hiç`, kesir işlevleri geçersiz kesir verir.
+
+| Neden | İlk satır |
+|---|---|
+| Sonuç dönüş tipine sığmıyor | `PANIK: sonuc donus tipine sigmiyor (<işlev>)` |
+| `kuvvet`, `us` ve `us_mod`da eksi üs | `PANIK: eksi us (<işlev>)` |
+| `mat_olustur`da eksi ya da `tam32`'ye sığmayan boyut | `PANIK: matris boyutu gecersiz (mat_olustur)` |
+| `mat_topla`da farklı boylar | `PANIK: matris boylari farkli (mat_topla)` |
+| `tablo_olustur`da 715827882'den büyük kapasite | `PANIK: tablo kapasitesi cok buyuk (tablo_olustur)` |
 
 İleti kaynağı [LLVM üretimi](../../selfhost/codegen.kem), [dizi işlemleri](../../runtime/kdl_dizi.inc)
 ve [konak çalışma zamanı](../../runtime/kdl_runtime.c). Kaynak tükenmesi

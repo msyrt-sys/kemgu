@@ -9,7 +9,7 @@ D102_KABUK := $(D102_KONAK) yalniz:x86_64 $(D102_YOLLAR) -- tests/qemu/kabuk102.
 test_tumu: calistir_arm_masa102 calistir_arm_yigin102 calistir_kabuk102
 kapi_sinifi_arm-qemu: calistir_arm_masa102 calistir_arm_yigin102
 kapi_sinifi_x86-qemu: calistir_kabuk102
-calistir_arm_masa102: calistir_kem_os_arm
+calistir_arm_masa102: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
 	@$(D102_ARM) tests/qemu/masa102.py $(if $(D102_GORSEL),--gorsel "$(D102_GORSEL)")
 calistir_arm_yigin102: calistir_kem_os_arm $(BUILD)/codegen$(EXE) $(BUILD)/kem_user.elf tests/qemu/masa102_el0.kem
 	@$(D102_ARM) tests/qemu/yigin102.py

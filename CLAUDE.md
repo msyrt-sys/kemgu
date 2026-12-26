@@ -156,7 +156,7 @@ Diğer spec'lerle birlikte: `olarak`, `sabitsüre`, `gerçekzamanlı`, `yetki`, 
 
 **Yerleşik adlar (D-787):** sembol tablosu yerleşikleri (`metin_uzunluk`, `kilit_al`,
 `dosya_oku`…) kullanıcı işleviyle **gölgelenebilir**; çağrı kullanıcıya gider (C009).
-**Dil içi (ada özel) 38 yerleşik AYRILMIŞTIR** (`dizi_*`, `kanal_*`, `görev_*`, `bir`, `sıfır`,
+**Dil içi (ada özel) 41 yerleşik AYRILMIŞTIR** (`dizi_*`, `kanal_*`, `görev_*`, `bir`, `sıfır`,
 `dondur`, `tekkez_olustur`, `sabitsüre_olustur`, `ifşa`, `mmio_*`, `vektor_*`, `bölge_al`,
 `soket_baglan`, `yetki_olustur`): bu adla işlev tanımı **T024**. Liste:
 `selfhost/codegen.kem` `ayrilmis_yerlesik_mi`. `alan`/`gönderen` (D-303) bilerek gölgelenebilir.

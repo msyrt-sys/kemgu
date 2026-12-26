@@ -189,7 +189,7 @@ def dene(elf, imaj, kullanici, n, hiz, gic, *, sanal_saat=False):
             ilk = kuyruklar(q, hiz, n)
             kayit = bekle('ARM SMP açılış sonucu', seri.read_bytes,
                           lambda b: b'KEMGU KEM-OS OK' in b.splitlines() or b'ARM SMP BASLATMA HATA' in b or b'ARM SMP TIK HATA' in b,
-                          sure=20, surec=p)
+                          sure=20, surec=p, ilerleme=len)
             assert b'KEMGU KEM-OS OK' in kayit.splitlines(), kayit[-500:]
             kuyruk = [y-x for x,y in zip(ilk,kuyruklar(q,hiz,n),strict=True)]
             host, oranlar, son_kuyruk = tik_oranlari(q, p, w, sim, n, hiz)

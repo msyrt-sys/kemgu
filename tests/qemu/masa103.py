@@ -25,7 +25,7 @@ class Masa:
         tikla(self.q, x, y, 1280, 800)
 
     def input(self, metin):
-        tr = {'ü': ('bracket_right', False), 'ö': ('comma', False),
+        tr = {'&': ('6', True), 'ü': ('bracket_right', False), 'ö': ('comma', False),
               '-': ('equal', False), '_': ('equal', True)}
         for ch in metin+'\n':
             ad, buyuk = tr.get(ch, keys(ch))

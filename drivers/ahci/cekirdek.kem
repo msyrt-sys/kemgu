@@ -32,7 +32,14 @@ genel işlev ahci_atapi_yeni(taban: tam64, port: tam32) -> sonuç<AhciDurum,meti
 }
 işlev hata_ver(s: &değişken AhciDurum, m: metin) -> GcIstek { s.adim=0-1; s.hazir=yanlış; s.mesaj=m; ver GcIstek::Hata(m); }
 işlev p(s: &değişken AhciDurum, o: tam64) -> tam64 { ver 256+(s.port olarak tam64)*128+o; }
-işlev bekle(s: &değişken AhciDurum, adim: tam32) -> GcIstek { eğer s.beklenen >= s.sinir { ver hata_ver(s,"ahci zaman asimi"); } s.beklenen=s.beklenen+1; s.adim=adim; ver GcIstek::Bekle(1000); }
+işlev bekle(s: &değişken AhciDurum, adim: tam32) -> GcIstek {
+    // FLUSH CACHE EXT, ortam bütün önbelleğini kalıcı yazınca biter. Bir saniyeyi aşması arıza
+    // değildir (D-1077). Yalnız onun tamamlanması uzun beklenir, öbür adımların sınırı değişmez.
+    değişken sinir: tam32 = s.sinir;
+    eğer adim == 43 ve s.hazir ve s.islem == 3 { sinir=30000; }
+    eğer s.beklenen >= sinir { ver hata_ver(s,"ahci zaman asimi"); }
+    s.beklenen=s.beklenen+1; s.adim=adim; ver GcIstek::Bekle(1000);
+}
 işlev tara(s: &değişken AhciDurum) -> GcIstek {
     iken s.aranan < s.nport {
         eğer (s.pi&((1 olarak tam64)<<s.aranan)) != 0 { s.adim=5; ver GcIstek::Oku32(256+(s.aranan olarak tam64)*128+40); }

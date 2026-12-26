@@ -39,6 +39,7 @@ MUAF = {
     "modul_yukle": ("metin_esit(kaynak_oku",),
 }
 KORUMA = {"(lane > 0) ve (sg == yanlış)": "SERIT",
+          "serit_say >= 2": "YUKLE",
           "sabit_sifirsiz == yanlış": "BOLME",
           "(gen > 0) ve (sabit_guvenli == yanlış)": "KAYDIRMA"}
 EK = """
@@ -208,7 +209,7 @@ def isaretle(s):
     ek(a, "} } ")
     if len(list(uclu.finditer(maske))) != len(re.findall(r'dizi_ekle\(\w+\.[pt]h_kod,', maske)):
         raise ValueError("Kapsanmayan tanı kaydı")
-    if sum(p.tur == "çalışma" for p in noktalar.values()) != 12:
+    if sum(p.tur == "çalışma" for p in noktalar.values()) != 13:
         raise ValueError("Çalışma zamanı noktaları değişti")
     parcalar, once = [], 0
     for i, yama in sorted(yamalar, key=lambda x: x[0]):

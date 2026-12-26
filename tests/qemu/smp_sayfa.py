@@ -5,7 +5,7 @@ import struct
 SAYFA = 4096
 UST = 2**32
 # kd_gecici_kur, ag_l3_kur, ag_l5_kur, ag_parca_kur, ag_tcp_kur, sk_kur.
-KABUK = {"ag_l3_alan": 7, "ag_l5": 3, "ag_parca_alan": 77, "ag_tcp_alan": 2060, "sk_alan": 208}
+KABUK = {"ag_l3_alan": 7, "ag_l5": 3, "ag_parca_alan": 77, "ag_tcp_alan": 2060, "sk_alan": 416}
 RAM = 8
 
 

@@ -32,8 +32,31 @@ dene() {
         echo "  🔴 $1 ${4:-}: çıkış $rc ($2 beklenir) · $(head -c 600 "$W/cikti" | tr '\0' '0') $(head -c 160 "$W/hata")"; hata=1
     fi
 }
+# [D-1115] stdlib'de dönüş tipine sığmayan sonuç: her durumun iletisi kaynaktaki yorumunda. İleti İLK satır olmalı.
+kur tasma; "$W/tasma" > "$W/say"; durum=0
+while IFS= read -r satir; do
+    ileti=${satir##*// }
+    dene tasma 134 "" $durum
+    [ "$(head -1 "$W/hata")" = "$ileti" ] || { echo "  🔴 tasma $durum: beklenen '$ileti', gelen '$(head -1 "$W/hata")'"; hata=1; }
+    durum=$((durum+1))
+done < <(command grep "^    eğer i == " test/bellek_bitti/tasma.kem)
+[ "$durum" = "$(cat "$W/say")" ] && [ "$durum" -gt 30 ] || { echo "  🔴 tasma: $durum durum okundu, program $(cat "$W/say") diyor"; hata=1; }
 kur uzun; dene uzun 134 "^PANIK: metin cok uzun"
-mkdir -p "$W/uc"; kur uclar; dene uclar 0 "" "$W/uc"
+mkdir -p "$W/uc"; kur uclar
+if [ "$(id -u)" = 0 ]; then echo "ATLANDI (root izin 000'ı görmez): izinsiz dosya uçları"; dene uclar 0 "" "$W/uc"
+else : > "$W/uc/izinsiz"; chmod 000 "$W/uc/izinsiz"; dene uclar 0 "" "$W/uc izinli"; fi
+# [D-1118] Kanal kapasitesi iki çalışma zamanında aynı: kapasite kadar ileti sığar, bir fazlası bekler (124 = süre doldu).
+kur kanal
+python3 -B test/bellek_bitti/kanal_cekirdek.py kaynak "$W/kanal_c.kem" && "$KEMGU" --llvm "$W/kanal_c.kem" > "$W/kanal_c.ll" &&
+    python3 -B test/bellek_bitti/kanal_cekirdek.py ir "$W/kanal_c.ll" &&
+    clang -O1 -w "$W/kanal_c.ll" "$RT" -Wl,--allow-multiple-definition -lm -lpthread -o "$W/kanal_c" || { echo "🔴 kurulamadı: kanal_c"; exit 2; }
+for k in kanal kanal_c; do
+    for olcu in "0 16 0" "0 17 124" "-5 16 0" "-5 17 124" "1 1 0" "1 2 124" "40 40 0" "40 41 124"; do
+        read -r istenen adet bek <<< "$olcu"
+        timeout 3 "$W/$k" "$istenen" "$adet"; rc=$?; n=$((n+1))
+        [ $rc = "$bek" ] || { echo "  🔴 $k kapasite=$istenen ileti=$adet: çıkış $rc ($bek beklenir)"; hata=1; }
+    done
+done
 kur karakter; dene karakter 0 ""
 [ "$(od -An -tx1 "$W/cikti" | tr -d ' \n')" = 000a410a ] || { echo "  🔴 karakter: $(od -An -tx1 "$W/cikti")"; hata=1; }
 kur soket

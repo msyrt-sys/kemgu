@@ -1,0 +1,2 @@
+// RET V020 2 69 499160343
+işlev f(d: tam32) { değişken v: vektör<tam32, 2> = vektor_yukle(d, 0); }

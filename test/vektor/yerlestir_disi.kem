@@ -1,0 +1,7 @@
+// [D-1076] `vektor_eleman_yerlestir`in şerit indisi `vektor_eleman` ile aynı denetimden geçer.
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(1);
+    değişken i: tam32 = 4;
+    v = vektor_eleman_yerlestir(v, i, 9);
+    ver vektor_topla(v);
+}

@@ -1,0 +1,5 @@
+// [D-1076] Üç yeni ad da ayrılmıştır (tc72_01 listesinin devamı).
+işlev vektor_yukle(a: tam32) -> tam32 { ver a; }                                           // T024
+işlev vektor_sakla(a: tam32) -> tam32 { ver a; }                                           // T024
+işlev vektor_eleman_yerlestir(a: tam32) -> tam32 { ver a; }                                // T024
+işlev main() -> tam32 { ver 0; }

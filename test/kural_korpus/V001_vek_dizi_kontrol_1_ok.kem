@@ -1,0 +1,2 @@
+// OK 906704811
+işlev f(d: Dizi<tam32>) { değişken v: vektör<tam32, 2> = vektor_yukle(d, 0); }

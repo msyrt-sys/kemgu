@@ -1,0 +1,3 @@
+// [D-1098] İçe aktarılan modülün 257 varyantlı çeşidi modül dosyasındaki yerinde, bir kez: T052.
+kullan d1098_genis;
+işlev main() -> tam32 { eşleş d1098_genis::son() { d1098_genis::G::V0 => { ver 1; } _ => { ver 42; } } }

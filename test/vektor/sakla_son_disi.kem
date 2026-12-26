@@ -1,0 +1,7 @@
+// [D-1076] Sığmayan saklama hiçbir gözeyi yazmadan durur; dizi büyümez.
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4];
+    değişken v: vektör<tam32, 4> = vektor_doldur(9);
+    vektor_sakla(d, 1, v);
+    ver d[0];
+}

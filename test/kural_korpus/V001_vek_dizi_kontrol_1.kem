@@ -1,0 +1,2 @@
+// RET V001 2 75 906704811
+işlev f(d: Dizi<metin>) { değişken v: vektör<tam32, 2> = vektor_yukle(d, 0); }

@@ -1,5 +1,6 @@
 """QMP, konuğun yayımladığı ham z sırasını bağımsız olay modeli ile karşılaştırır."""
 from pathlib import Path
+import ramfb_eski
 from random import Random
 from tempfile import TemporaryDirectory
 import struct
@@ -15,7 +16,7 @@ from masa_ozet import arm_hazir
 
 
 def olcum(w, derleyici):
-    kaynak = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
+    kaynak = ramfb_eski.metin()
     # Var olan profil tablosunu yalnız bu ölçüm imajında 36 sözcük uzat.
     for eski, yeni in (
         ('ARF_MASA_PROFIL: mantıksal=yanlış', 'ARF_MASA_PROFIL: mantıksal=doğru'),

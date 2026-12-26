@@ -1,2 +1,2 @@
-// OK 1488971133
+// OK 1357488913
 işlev f(a: vektör<tam32, 4>) { vektor_eleman(a, 1); }

@@ -1,0 +1,23 @@
+// [D-1076] Tek şerit yazma ve gizli indis.
+işlev e1(v: vektör<tam8, 4>) { değişken w = vektor_eleman_yerlestir(v, 0, 300); }                 // T043
+işlev e2(v: vektör<tam32, 4>) { değişken w = vektor_eleman_yerlestir(v, 0, 1.5); }                // T001
+işlev e3(v: vektör<tam32, 4>, s: tam64) { değişken w = vektor_eleman_yerlestir(v, 0, s); }        // T001
+işlev e4<T, U>(v: vektör<T, 4>, s: U) { değişken w = vektor_eleman_yerlestir(v, 0, s); }          // T001
+işlev e5(v: vektör<tam32, 4>, i: tam64) { değişken w = vektor_eleman_yerlestir(v, i, 1); }        // T001
+işlev e6(v: vektör<tam32, 4>) { değişken w = vektor_eleman_yerlestir(v, "a", 1); }                // V020
+işlev e7() { değişken w = vektor_eleman_yerlestir(5, 0, 1); }                                     // V020
+işlev e8(v: vektör<tam32, 4>) { değişken w = vektor_eleman_yerlestir(v, 0); }                     // V020
+işlev e9(v: vektör<tam32, 4>) { değişken w: vektör<tam32, 8> = vektor_eleman_yerlestir(v, 0, 1); }   // T001
+işlev f1(d: Dizi<tam32>, i: sabitsüre<tam32>) { değişken v: vektör<tam32, 4> = vektor_yukle(d, i); }   // CT002
+işlev f2(d: Dizi<tam32>, i: sabitsüre<tam32>, v: vektör<tam32, 4>) { vektor_sakla(d, i, v); }     // CT002
+işlev f3(i: sabitsüre<tam32>, v: vektör<tam32, 4>) { değişken w = vektor_eleman_yerlestir(v, i, 1); }   // CT002
+işlev f4(d: Dizi<sabitsüre<tam32>>) { değişken v: vektör<tam32, 2> = vektor_yukle(d, 0); }        // V001: gizli dizi şeritlerle açılmaz
+gerçekzamanlı işlev f5(d: &Dizi<tam32>) { değişken v: vektör<tam32, 4> = vektor_yukle(d, 0); }    // RT005 (dizi_al gibi)
+işlev g1<T, U>(d: Dizi<U>, v: vektör<T, 4>) { vektor_sakla(d, 0, v + v); }                         // T001
+işlev g2<T, U>(d: Dizi<U>, v: vektör<T, 4>) { vektor_sakla(d, 0, vektor_sec(vektor_esit(v, v), v, v)); }   // T001
+işlev g3<T, U>(d: Dizi<U>, x: T) { vektor_sakla(d, 0, vektor_doldur(x)); }                        // T001
+işlev g4<T, U>(v: vektör<T, 4>, x: U) { değişken w = vektor_eleman_yerlestir(v + v, 0, x); }      // T001
+işlev g5<T>(d: Dizi<T>, v: vektör<T, 4>) { vektor_sakla(d, 0, vektor_esit(v, v)); }               // V020
+işlev g6() { değişken d = [1, 2]; değişken v: vektör<tam32, 2> = vektor_yukle(d, 0); vektor_sakla(d, 0, v); }   // G003 (iki kez)
+işlev g7<T, U>(d: Dizi<T>, i: tam32) -> vektör<U, 4> { değişken v: vektör<T, 4> = vektor_yukle(d, i); ver vektor_eleman_yerlestir(v, 0, d[0]); }   // T020
+işlev main() -> tam32 { ver 0; }

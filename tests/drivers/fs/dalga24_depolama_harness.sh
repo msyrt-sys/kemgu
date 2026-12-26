@@ -16,7 +16,8 @@ tur() (
         usb_yuk)
             python3 tests/qemu/surec_elf.py "$w/buyuk.elf" --derleyici "$derleyici" \
                 --kaynak "${DALGA24_USB_KONUK:-tests/drivers/fs/buyuk_disk_konuk.kem}"
-            PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/fs/buyuk_disk_kahin.py "$w" --yalniz-usb ;;
+            PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/fs/buyuk_disk_kahin.py "$w" --yalniz-usb
+            PYTHONDONTWRITEBYTECODE=1 python3 tests/drivers/fs/yavas_flush.py "$w" ;;
         disk_dolu)
             PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/qemu \
                 python3 "${DALGA24_DOLULUK_KAHIN:-tests/drivers/fs/disk_dolu.py}" "$w" ;;

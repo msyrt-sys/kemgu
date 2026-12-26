@@ -1,2 +1,2 @@
-// RET T001 2 53 666220400
-işlev f(a: vektör<tam32, 4>) { vektor_eleman(a, 0 olarak dtam8); }
+// RET T001 2 74 666220400
+işlev f(v: vektör<tam32, 2>, s: tam64) { vektor_eleman_yerlestir(v, 0, s); }

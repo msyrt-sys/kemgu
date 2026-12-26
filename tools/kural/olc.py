@@ -11,7 +11,7 @@ from yuzey import Deney, donmus, esitlik, yuzey
 
 TABLO = Path("tests/kural/noktalar.tsv")
 IZ = re.compile(rb'K95=(\d+)\r?\n')
-PANIK = {"SERIT": b"vektor", "BOLME": b"sifir_bolme", "KAYDIRMA": b"kaydirma"}
+PANIK = {"SERIT": b"vektor", "YUKLE": b"vektor_dizi", "BOLME": b"sifir_bolme", "KAYDIRMA": b"kaydirma"}
 
 
 def karar(d, sonuc):

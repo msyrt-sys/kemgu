@@ -39,18 +39,19 @@ qemu-system-aarch64 -accel tcg -M virt,gic-version=2 -cpu cortex-a72 \
   -kernel build/kem_os.img -no-reboot -m 512M -nic none \
   -global virtio-mmio.force-legacy=false \
   -drive "file=$D/gpt.img,format=raw,if=none,id=d0,snapshot=on" \
-  -device virtio-blk-device,drive=d0 -device ramfb -device virtio-tablet-device \
+  -device virtio-blk-device,drive=d0 -device ramfb -device virtio-tablet-device -device virtio-keyboard-device \
   -monitor none -serial stdio
 ```
 
-Terminalde `kemgu>` görünce ilk satırı yaz. 640 × 400 ekranda iki numaralı
-pencere ve altta görev çubuğu belirir. Terminalde küçük `q` tuşuna Enter
-olmadan bas. İstem geri gelince son satırı yaz. Sanal makine kapanır.
+Seri terminalde `kemgu>` görünce ilk satırı yaz. Veri diskindeki
+`/ev/bin/masaustu.elf` açılır. 1280 × 800 ekranda **Terminal 1** başlığını
+görünce QEMU penceresine odaklan ve Esc tuşuna bas. Seri terminalde istem
+geri gelince son satırı yaz. Sanal makine kapanır.
 
 <!-- konuk arm -->
 ```text
 baslat masaustu oturum
-q
+Esc
 kapat
 ```
 

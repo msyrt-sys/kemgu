@@ -115,7 +115,9 @@ işlev main() -> tam32 {
 Çift tırnak içindeki metinde kaçış dönüşümü yoktur. Ters bölü
 tarama sırasında sonraki baytı atlatır ama değerde kalır. Ham metin
 `r"..."` veya `r#"..."#` biçimindedir. Satır sonu içerebilir. Açılıştaki
-kadar `#` kapanış tırnağını izler. Tek tırnak tek karakteri sınırlar.
+kadar `#` kapanış tırnağını izler. Satır sonundan önce kapanmayan metin
+L014, dosya sonuna kadar kapanmayan ham metin L015 ile reddedilir.
+Tek tırnak tek karakteri sınırlar.
 Taşınabilir karakter örneğinde tek bayt kullanılır. Çok baytlı literal ilk UTF-8 baytını verir. Bu durum
 [açık kararlarda](#kararlar) ele alınır.
 
@@ -138,6 +140,22 @@ K
 ```kemgu
 işlev main() -> tam32 {
     değişken k: karakter = "K";
+    ver 0;
+}
+```
+
+<!-- ret L014 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin("a);
+    ver 0;
+}
+```
+
+<!-- ret L015 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin(r#"a");
     ver 0;
 }
 ```
@@ -464,7 +482,8 @@ işlev main() -> tam32 { ver al::<tam32, tam8>(3); }
 
 ### DT-TIP-007 Kapalı tipler ve eşleşme
 
-Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır.
+Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır. Bir çeşit en çok
+256 varyant bildirir; fazlası T052 ile reddedilir.
 `seçimlik<T>` için `değer(x)` veya `hiç`, `sonuç<T,H>` için `tamam(x)`
 veya `hata(e)` kullanılır. `eşleş` kolları sırayla dener. Bir ad yükü
 bağlar. `_` kalanları kabul eder. Desenler iç içe yazılabilir ve
@@ -501,6 +520,9 @@ işlev al(x: sonuç<tam32, metin>) -> tam32 {
 Bir `vektör<T,N>` eş tipte N şerit taşır. T tamsayı, kayan
 nokta ya da mantıksal olabilir. N yalnız 2, 4, 8, 16, 32 veya 64 olur.
 Doldurma aynı değeri tüm şeritlere yayar. Şeritler sıfırdan sayılır.
+Başka bir T, `sabitsüre<tam32>` de içinde olmak üzere, V001 alır. Bir tip
+parametresini şerit tipi yapan generic işlev, yapı ya da çeşit için de kural
+aynıdır: T'yi böyle bir tiple bağlayan çağrı ya da tip V001'dir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -518,6 +540,63 @@ işlev main() -> tam32 {
 ```kemgu
 işlev main() -> tam32 {
     değişken v: vektör<tam32, 3> = vektor_doldur(3);
+    ver 0;
+}
+```
+
+<!-- ret V001 satir=4 -->
+```kemgu
+işlev yay<T>(x: T) -> vektör<T, 4> { ver vektor_doldur(x); }
+işlev main() -> tam32 {
+    değişken a = yay(3);
+    değişken b = yay("a");
+    ver 0;
+}
+```
+
+`vektor_yukle(d, i)`, `Dizi<T>` türünden `d`nin `i`den başlayan ardışık N
+elemanını bir vektöre okur. `vektor_sakla(d, i, v)` aynı yere yazar; dizi
+yazılabilir olmalıdır ve boyu değişmez. Dizi elemanı ile şerit tipi aynıdır,
+dönüşüm yapılmaz. `i` bir tam32'dir. `i` negatifse ya da `i + N` dizi boyunu
+aşarsa program panikler; kısmi okuma ve yazma yoktur.
+`vektor_eleman_yerlestir(v, i, s)`, `v`nin `i`. şeridi `s` olan kopyasını
+verir; `v` değişmez. Şeridin dışında indis paniktir.
+
+`vektor_yukle` N'yi bağlamdan alır: hedefin tipi `vektör<T, N>` olarak bilinen
+bildirim, atama, argüman, alan, dizi elemanı, yapıcı yükü ya da `ver`. Bağlam
+yoksa V011 verilir. İndis `sabitsüre<T>` olamaz (CT002).
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4, 5, 6];
+    değişken v: vektör<tam32, 4> = vektor_yukle(d, 2);
+    v = vektor_eleman_yerlestir(v, 0, 10);
+    vektor_sakla(d, 0, v);
+    yazdir_tam(vektor_topla(v));
+    yazdir_tam(d[0]);
+    ver 0;
+}
+```
+```cikti
+25
+10
+```
+
+<!-- ret V011 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4];
+    değişken v = vektor_yukle(d, 0);
+    ver 0;
+}
+```
+
+<!-- ret T001 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4];
+    değişken v: vektör<tam64, 4> = vektor_yukle(d, 0);
     ver 0;
 }
 ```
@@ -826,9 +905,12 @@ değiştirme için aynı yere başvurur. `&Dizi<T>` üzerinden
 başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
 birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
 yaşamalıdır. Yerel hücrenin ve geçici değerin adresi döndürülemez.
-`&x`, `&x.alan` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
-Dizide `&d[i]` öğenin o anki değerini gösterir; dizi sonra değişirse
-başvuru eski değeri okur. Öğeyi değiştirmek için `d[i] = v` yazılır.
+`&x`, `&x.alan`, `&*p` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
+Dizide `&d[i]` öğenin o anki değerinin kopyasını gösterir; dizi sonra
+değişir ya da büyürse başvuru eski değeri okur. `&d[i].alan` ve `&f().alan`
+da kopyadır. Kopya geçici değerdir: alındığı blokla birlikte ölür, adresi
+bloğun dışına çıkamaz (G006). `&değişken d[i]` yoktur (T022); öğeyi
+değiştirmek için `d[i] = v` yazılır.
 Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba
 koyamaz (G006). Bölge ataması ve
 gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
@@ -853,6 +935,27 @@ işlev main() -> tam32 {
 işlev yerel() -> &tam32 {
     değişken n = 3;
     ver &n;
+}
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [3];
+    değişken p = &d[0];
+    d[0] = 6;
+    yazdir_tam(*p);
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<!-- ret G006 satir=2 -->
+```kemgu
+işlev ilk(d: Dizi<tam32>) -> &tam32 {
+    ver &d[0];
 }
 ```
 
@@ -1059,6 +1162,7 @@ Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
 kapanış içindeki başvuru da sayılır (DRF008).
 Ada yeni bir dizi atanınca ad yeniden kullanılabilir.
 Kanal paylaşılan bir kuyruğa erişir. Gönderme yer, alma öğe bekler.
+Kapasite 0 ya da eksiyse kuyruk 16 öğe alır.
 Yönlü uçların sınırları DT-ES-004’te açıklanır.
 Görev sonucu ve kanal öğesi tamsayı, `mantıksal`, `karakter`, `metin`,
 yüksüz çeşit ya da dizidir. Kayan nokta, yapı, yüklü çeşit, `seçimlik` ve `sonuç` taşınmaz

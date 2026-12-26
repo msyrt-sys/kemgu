@@ -1,0 +1,32 @@
+// [D-1076] G104: `vektor_yukle` / `vektor_sakla` / `vektor_eleman_yerlestir`; şerit tipi bağlamdan gelir.
+yapı K<T> { v: vektör<T, 2>; }
+yapı S { v: vektör<dtam8, 8>; }
+çeşit Y { V(vektör<tam32, 2>), H }
+işlev al(d: &Dizi<tam32>) -> vektör<tam32, 4> { ver vektor_yukle(d, 0); }
+işlev al2(d: Dizi<tam32>) -> seçimlik<vektör<tam32, 4>> { ver değer(vektor_yukle(d, 0)); }
+işlev al3(d: Dizi<tam32>) -> sonuç<vektör<tam32, 4>, tam32> { ver tamam(vektor_yukle(d, 0)); }
+işlev gen<T>(d: Dizi<T>, i: tam32) -> vektör<T, 4> { ver vektor_yukle(d, i); }
+işlev koy<T>(d: &değişken Dizi<T>, v: vektör<T, 4>, s: T) { vektor_sakla(d, 0, vektor_eleman_yerlestir(v, 1, s)); }
+işlev top(v: vektör<tam32, 4>, w: vektör<tam32, 2>) -> tam32 { ver vektor_topla(v) + vektor_topla(w); }
+işlev gizli_indis(d: Dizi<tam32>, i: sabitsüre<tam32>) -> vektör<tam32, 4> { ver vektor_yukle(d, ifşa(i)); }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4, 5, 6, 7, 8];
+    değişken b: Dizi<dtam8> = [1, 2, 3, 4, 5, 6, 7, 8];
+    değişken v: vektör<tam32, 4> = vektor_yukle(d, 2);
+    v = vektor_yukle(d, 0);
+    v = vektor_eleman_yerlestir(v, 3, -7);
+    değişken w = vektor_eleman_yerlestir(gen(d, 1), 0, 9);
+    değişken s = S { v: vektor_yukle(b, 0) };
+    s.v = vektor_yukle(b, 0);
+    s.v = vektor_eleman_yerlestir(s.v, 0, 255);
+    değişken k: K<tam32> = K { v: vektor_yukle(d, 3) };
+    değişken y = Y::V(vektor_yukle(d, 1));
+    değişken l: Dizi<vektör<tam32, 2>> = [vektor_yukle(d, 0), vektor_yukle(d, 1)];
+    dizi_ekle(l, vektor_yukle(d, 2));
+    l[0] = vektor_yukle(d, 3);
+    vektor_sakla(d, 0, v);
+    vektor_sakla(&değişken d, dizi_boyut(d) - 4, w);
+    vektor_sakla(d, 4, vektor_doldur(5));   // bağlamsız doldurma dört şerittir
+    koy(&değişken d, w, 3);
+    ver top(vektor_yukle(d, 0), vektor_yukle(d, 6));
+}

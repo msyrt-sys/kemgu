@@ -1,0 +1,47 @@
+// [D-1076] Vektör erişimi göze genişliğini TİPTEN bilir, skaler erişim dizi başlığından: dizinin kurulduğu her yolda ikisi aynı olmalı.
+yapı K<T> { d: Dizi<T>; }
+yapı S { d: Dizi<tam8>; }
+çeşit Y { V(Dizi<tam8>), H }
+çeşit G<T> { V(Dizi<T>), H }
+işlev dol(d: &değişken Dizi<tam8>) { değişken i: tam32 = 0; iken i < 4 { dizi_ekle(d, (i + 1) olarak tam8); i = i + 1; } }
+işlev bak(d: Dizi<tam8>) -> tam32 {
+    eğer dizi_boyut(d) == 0 { dol(&değişken d); }
+    değişken v: vektör<tam8, 4> = vektor_yukle(d, 0);
+    değişken i: tam32 = 0;
+    iken i < 4 { eğer vektor_eleman(v, i) != d[i] { ver 1; } i = i + 1; }
+    vektor_sakla(d, 0, vektor_eleman_yerlestir(v, 0, d[1]));
+    eğer d[0] != d[1] { ver 1; }
+    eğer d[3] != vektor_eleman(v, 3) { ver 1; }
+    ver 0;
+}
+işlev bos() -> Dizi<tam8> { ver []; }
+işlev dolu() -> Dizi<tam8> { ver [1, 2, 3, 4]; }
+işlev gb<T>() -> Dizi<T> { ver []; }
+işlev gk<T>(x: T) -> Dizi<T> { değişken r: Dizi<T> = []; dizi_ekle(r, x); dizi_ekle(r, x); dizi_ekle(r, x); dizi_ekle(r, x); ver r; }
+işlev gk2<T>(x: T) -> Dizi<T> { ver [x, x, x, x]; }
+işlev gk3<T>(x: T) -> Dizi<T> { değişken r: Dizi<T> = [x]; dizi_ekle(r, x); dizi_ekle(r, x); dizi_ekle(r, x); ver r; }
+işlev gk4<T>(x: T) -> K<T> { ver K { d: [x, x, x, x] }; }
+işlev gk5<T>(x: Dizi<T>) -> Dizi<T> { değişken r: Dizi<T> = dizi_olustur(4); için e: x { dizi_ekle(r, e); } ver r; }
+işlev sec(o: seçimlik<Dizi<tam8>>) -> Dizi<tam8> { eşleş o { değer(x) => { ver x; } hiç => { ver []; } } }
+işlev main() -> tam32 {
+    değişken t: tam32 = 0;
+    değişken xl: Dizi<tam8> = [1, 2, 3, 4]; değişken x: tam8 = xl[2];
+    t = t + bak([]) + bak([1, 2, 3, 4]) + bak(bos()) * 2 + bak(dolu());
+    değişken a: Dizi<tam8> = dizi_olustur(4); t = t + bak(a) * 4;
+    değişken b: Dizi<tam8> = gb(); t = t + bak(b) * 8;
+    t = t + bak(gk(x)) * 16; t = t + bak(gk2(x)) * 16; t = t + bak(gk3(x)) * 16; t = t + bak(gk4(x).d) * 16; t = t + bak(gk5(dolu())) * 16;
+    değişken k: K<tam8> = K { d: [] }; t = t + bak(k.d) * 32;
+    k.d = []; t = t + bak(k.d) * 32;
+    değişken s = S { d: [] }; t = t + bak(s.d) * 32;
+    s.d = [1, 2, 3, 4]; t = t + bak(s.d) * 32;
+    t = t + bak(sec(değer([]))) * 64; t = t + bak(sec(değer([1, 2, 3, 4]))) * 64; t = t + bak(sec(hiç)) * 64;
+    değişken n: Dizi<Dizi<tam8>> = [[], [1, 2, 3, 4]]; dizi_ekle(n, []); n[1] = [];
+    t = t + bak(n[0]) + bak(n[1]) + bak(n[2]);
+    eşleş Y::V([]) { Y::V(q) => { t = t + bak(q); } Y::H => { t = t + 1; } }
+    değişken g: G<tam8> = G::V([]);
+    eşleş g { G::V(q) => { t = t + bak(q); } G::H => { t = t + 1; } }
+    değişken f: işlev() -> Dizi<tam8> = || { ver []; }; t = t + bak(f());
+    değişken f2: işlev() -> Dizi<tam8> = || [1, 2, 3, 4]; t = t + bak(f2());
+    eğer t == 0 { ver 42; }
+    ver 1;
+}

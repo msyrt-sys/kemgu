@@ -1,0 +1,9 @@
+// [D-1100] Modüldeki generic gövde T'yi şerit tipi yapıyor: şerit olamayan T ile çağrı V001.
+kullan serit_generic;
+kullan serit_generic::{Mk, Sm};
+işlev a() { değişken m = serit_generic::yay("a"); }
+işlev b(k: sabitsüre<tam32>) { değişken m = serit_generic::dolayli(k); }
+işlev c() { değişken m = Mk { v: hiç, n: [1] }; }
+işlev d(k: Mk<metin>) { }
+işlev e() { değişken s = Sm { x: "a" }; değişken m = s.ilk(); }
+işlev main() -> tam32 { ver 0; }

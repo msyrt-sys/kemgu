@@ -37,7 +37,7 @@ def sayaclar(c, *, bosta=False):
         assert bos <= uzunluk
         sk = c.sayi('sk_alan')
         soketler = sum(bool(int.from_bytes(c.mem(sk+i*53248, 8), 'little'))
-                       for i in range(16))
+                       for i in range(32))
         return (uzunluk-bos, c.bos_cerceve(), c.sayi('kxs_havuz_dolu'),
                 soketler, int.from_bytes(c.mem(c.symbols['ag_tcp_etkin'], 4), 'little'))
     finally:

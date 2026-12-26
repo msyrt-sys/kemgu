@@ -2,6 +2,7 @@
 from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import sleep
 import shutil
 import sys
 
@@ -17,7 +18,8 @@ from dalga43_masaustu import ayar_dosyasi
 from masa100 import (hucre, ODAK, pencere, terminal, ekran_denetle, menu, dosyalar, duzenle,
                      resim, dogrula, KAYNAK, TR, PNG, BOZUK, jpeg)
 from masa103 import Masa, pencere as isindir
-from smp_kahin import sayac
+from smp_kahin import bellek, sayac
+from struct import unpack
 from bekle import bekle
 from masa_eslik import kilit_kontrol
 from surec_elf import derle
@@ -25,10 +27,20 @@ from surec_imaj import kurulu_esp, dosyali_fat
 
 
 class Tablet(Masa):
+    def vurus(self, ad, *ek):
+        # Virtio klavye halkası, ilk çizim ve dosya G/Ç sırasında taşmasın.
+        sleep(.02)
+        super().vurus(ad, *ek)
+
     def hazir(self):
         assert self.bos() < 3584
-        r = sayac(self.q, self.w, sayac(self.q, self.w, self.sim['ael_isler']))
-        bekle('Olay bekleme', lambda: sayac(self.q, self.w, r+72), lambda n: n == 66, surec=self.p)
+        # PID ile dönen yuvayı bul. Önceki ELF kapandıktan sonra ilk
+        # hücre boş kalabilir. Tek masaüstünün olay çağrısını bekle.
+        tablo = sayac(self.q, self.w, self.sim['ael_isler'])
+        def hazir_mi():
+            isler = [r for r in unpack('<8Q', bellek(self.q, self.w, tablo, 64)) if r]
+            return len(isler) == 1 and sayac(self.q, self.w, isler[0]+72) == 66
+        bekle('Olay bekleme', hazir_mi, surec=self.p)
 
     def surukle(self, x, y, sx, sy):
         git(self.q, x, y, 1280, 800)
@@ -116,7 +128,7 @@ def ekran(w, img, elf):
         print('ARM ekran ve tekrar ayarları OK', tur+1)
 
 
-def kos(w, derleyici, ad, img):
+def kos(w, derleyici, ad, img, *, sure=0):
     elf = w/'masaustu.elf'
     derle(derleyici, Path('test/kullanici/masaustu.kem'), elf, arm=True)
     if ad == 'ekran':
@@ -143,7 +155,14 @@ def kos(w, derleyici, ad, img):
         if ad == 'pencere':
             # Dalga 103 ile aynı ilk dokunma turu. Sonra dalga 100'ün
             # fare ve yüz aç-kapat ölçümünü hiç değiştirmeden yürüt.
+            from time import monotonic
+            son = monotonic()+sure
             isindir(c, 0)
+            bos = c.bos()
+            while monotonic() < son:
+                isindir(c, 10)
+                assert c.bos() == bos
+                sleep(min(10, max(0, son-monotonic())))
             pencere(c, tikla=Tablet.tikla, surukle=Tablet.surukle)
         elif ad == 'dosya':
             dosyalar(c)

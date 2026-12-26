@@ -1,0 +1,27 @@
+// [D-1110] `&d[i]`, `&d[i].a` ve `&f().a` bloğun yuvasındaki kopyayı gösterir: adresi bloktan çıkamaz (G006). Önceden
+// kabın ömrü sayılıyordu; dizi parametreyse adres ölü çerçeveyi gösteriyor, `-O2`de başka işlevin değeri okunuyordu.
+yapı N { a: tam32; }
+yapı R { p: &tam32; }
+yapı S { r: &N; }
+yapı Y { d: Dizi<tam32>; }
+uygula N { işlev adr(&kendin) -> &tam32 { ver &kendin.a; } }
+uygula Y { işlev ilk(&kendin) -> &tam32 { ver &kendin.d[0]; } }
+işlev ayni(x: &N) -> &N { ver x; }
+işlev a1(d: Dizi<tam32>) -> &tam32 { ver &d[0]; }
+işlev a2(d: Dizi<tam32>) -> &tam32 { değişken p = &d[0]; ver p; }
+işlev a3(d: Dizi<N>) -> &tam32 { ver &d[0].a; }
+işlev a4(d: &Dizi<tam32>) -> &tam32 { ver &d[0]; }
+işlev a5(d: &Dizi<tam32>) -> &tam32 { ver &(*d)[0]; }
+işlev a6(y: &Y) -> &tam32 { ver &y.d[0]; }
+işlev a7(d: Dizi<tam32>) -> R { ver R { p: &d[0] }; }
+işlev a8(r: &değişken R, d: Dizi<tam32>) { r.p = &d[0]; }
+işlev a9(o: Dizi<&tam32>, d: Dizi<tam32>) { dizi_ekle(o, &d[0]); }
+işlev b1(d: Dizi<tam32>) -> seçimlik<&tam32> { ver değer(&d[0]); }
+işlev b2<T>(d: Dizi<T>) -> &T { ver &d[0]; }
+işlev b3(d: Dizi<N>) -> &tam32 { ver d[0].adr(); }
+işlev b4(d: Dizi<S>) -> &tam32 { ver &d[0].r.a; }
+işlev b5(y: &N) -> &tam32 { ver &ayni(y).a; }
+işlev b6(d: Dizi<&tam32>) -> &&tam32 { ver &d[0]; }
+işlev b7(d: Dizi<tam32>) -> tam32 { değişken p = &d[0]; değişken i = 0; iken i < 2 { p = &d[i]; i = i + 1; } ver *p; }
+işlev b8(d: Dizi<tam32>) -> tam32 { değişken o: Dizi<&tam32> = []; için i: [0, 1] { dizi_ekle(o, &d[i]); } ver *o[0]; }
+işlev main() -> tam32 { ver 0; }

@@ -5,14 +5,24 @@
 //
 // Tasarım kuralı: Hesap makinesi seviyesinde işlevler. Compile-time'da
 // her tip için ayrı specialized kod (monomorphization).
+//
+// [D-1115] Dönüş tipine sığmayan sonuç panik verir, sarmaz.
 
-// İki sayının ortalaması (taşma riski azaltılmış: (a/2 + b/2) yerine
-// basitleştirilmiş — tipler küçükse taşabilir; ileride güvenli versiyon).
+kullan stdlib::temel::denetli::{ denetli_carp, panikle, tam32_sigdir };
+
+// İki sayının ortalaması, sıfıra doğru. Sonuç hep sığar: toplam taşarsa (yalnız aynı işaretlilerde) yarılar toplanır.
 genel işlev ortalama<T>(a: T, b: T) -> T {
-    ver (a + b) / 2;
+    değişken sifir_t: T = sıfır();
+    değişken iki: T = bir();
+    iki = iki + iki;
+    değişken s: T = a + b;
+    değişken ustten: mantıksal = (a >= sifir_t) ve (b >= sifir_t) ve (s < a);
+    değişken alttan: mantıksal = (a < sifir_t) ve (b < sifir_t) ve (s > a);
+    eğer ustten veya alttan { ver a / iki + b / iki + (a % iki + b % iki) / iki; }
+    ver s / iki;
 }
 
-// Üs hesabi: x^n (n negatif olmaz). n=0 -> 1.
+// Üs hesabi: x^n. n=0 -> 1; n < 0 ve T'ye sığmayan sonuç panik.
 genel işlev us<T>(x: T, n: tam32) -> T {
     // [D-454] n=0 -> 1. ESKIDEN "ozur dilerim" olarak x donuyordu; yorumun
     // kendisi cozumu isaret ediyordu ("tipik bir yaklasim sifir<T>() +
@@ -20,11 +30,12 @@ genel işlev us<T>(x: T, n: tam32) -> T {
     // gelir, monomorfizasyonda somutlasir. `x / x` alternatifi tip
     // kontrolunden GECER ama x=0'da sifira bolme = COKME; yanlis cevabi
     // cokmeyle takas etmek iyilestirme degildir (D-441'de olculmustu).
+    eğer n < 0 { panikle("PANIK: eksi us (us)"); }
     eğer n == 0 { ver bir(); }
     değişken sonuc: T = x;
     değişken i: tam32 = 1;
     iken i < n {
-        sonuc = sonuc * x;
+        sonuc = denetli_carp(sonuc, x, "PANIK: sonuc donus tipine sigmiyor (us)");
         i = i + 1;
     }
     ver sonuc;
@@ -44,7 +55,7 @@ genel işlev obe<T>(a: T, b: T) -> T {
 
 // İki tamsayinin EKOK'u (LCM). [D-1089] Önce bölünür: `a * b` sonuç sığarken de taşıyordu.
 genel işlev ekok<T>(a: T, b: T) -> T {
-    ver (a / obe(a, b)) * b;
+    ver denetli_carp(a / obe(a, b), b, "PANIK: sonuc donus tipine sigmiyor (ekok)");
 }
 
 // =============================================================================
@@ -57,13 +68,13 @@ genel işlev ekok<T>(a: T, b: T) -> T {
 // Modülün generic `ortalama<T>(a, b)` fonksiyonuyla karışmaması için dizi
 // sürümleri `dizi_` ön ekiyle.
 
-// Dizi toplamı.
+// Dizi toplamı. tam32'ye sığmıyorsa panik.
 genel işlev dizi_toplam(xs: Dizi<tam32>) -> tam32 {
-    değişken s: tam32 = 0;
+    değişken s: tam64 = 0;
     için x: xs {
-        s = s + x;
+        s = s + (x olarak tam64);
     }
-    ver s;
+    ver tam32_sigdir(s, "PANIK: sonuc donus tipine sigmiyor (dizi_toplam)");
 }
 
 // Dizi eleman sayısı (yerel; modülün dizi bağımlılığı yok).
@@ -83,15 +94,21 @@ işlev ortalama64(xs: Dizi<tam32>, n: tam32) -> tam64 {
     ver t / (n olarak tam64);
 }
 
-// (İç yardımcı) Varyans, tam64. Kare farkların toplamı 2^63'ü aşarsa sarar.
+// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^64'ü aşabilir; bölüm ve kalan ayrı toplanır.
 işlev varyans64(xs: Dizi<tam32>, n: tam32) -> tam64 {
     değişken ort: tam64 = ortalama64(xs, n);
-    değişken ss: tam64 = 0;
+    değişken bolen: dtam64 = n olarak dtam64;
+    değişken bolum: tam64 = 0;
+    değişken kalan: dtam64 = 0;
     için x: xs {
         değişken d: tam64 = (x olarak tam64) - ort;
-        ss = ss + d * d;
+        eğer d < 0 { d = 0 - d; }
+        değişken k: dtam64 = (d olarak dtam64) * (d olarak dtam64);   // |d| < 2^32
+        bolum = bolum + ((k / bolen) olarak tam64);
+        kalan = kalan + k % bolen;
+        eğer kalan >= bolen { kalan = kalan - bolen; bolum = bolum + 1; }
     }
-    ver ss / (n olarak tam64);
+    ver bolum;
 }
 
 // (İç yardımcı) tam64 varyansın karekökü: varyans tam32'ye sığmasa da sapma sığar.
@@ -136,11 +153,11 @@ genel işlev dizi_maks(xs: Dizi<tam32>) -> seçimlik<tam32> {
 }
 
 // Popülasyon varyansı (tamsayı): sum((x - ort)^2) / n. Boş dizi -> 0.
-// İki geçiş: önce ortalama, sonra kare farklar. Sonuç tam32'dir; 2^31'i aşan varyans sarar.
+// İki geçiş: önce ortalama, sonra kare farklar. tam32'ye sığmayan varyans panik.
 genel işlev varyans(xs: Dizi<tam32>) -> tam32 {
     değişken n: tam32 = dizi_say(xs);
     eğer n == 0 { ver 0; }
-    ver varyans64(xs, n) olarak tam32;
+    ver tam32_sigdir(varyans64(xs, n), "PANIK: sonuc donus tipine sigmiyor (varyans)");
 }
 
 // Tamsayı karekök (Newton-Raphson). n < 2 için n döner. Modül kendi kendine
@@ -157,7 +174,7 @@ genel işlev karekok(n: tam32) -> tam32 {
     ver x;
 }
 
-// Standart sapma (tamsayı): varyansın tamsayı karekökü. Boş dizi -> 0.
+// Standart sapma (tamsayı): varyansın tamsayı karekökü. Boş dizi -> 0. Sapma aralığın yarısını aşmaz, hep sığar.
 genel işlev std_sapma(xs: Dizi<tam32>) -> tam32 {
     değişken n: tam32 = dizi_say(xs);
     eğer n == 0 { ver 0; }
@@ -216,7 +233,7 @@ genel işlev en_sik(xs: Dizi<tam32>) -> seçimlik<tam32> {
     ver değer(en_deger);
 }
 
-// Aralık (range) — maks - min. Boş dizi -> 0.
+// Aralık (range) — maks - min. Boş dizi -> 0; tam32'ye sığmıyorsa panik.
 genel işlev dizi_aralik(xs: Dizi<tam32>) -> tam32 {
     değişken n: tam32 = dizi_say(xs);
     eğer n == 0 { ver 0; }
@@ -226,5 +243,5 @@ genel işlev dizi_aralik(xs: Dizi<tam32>) -> tam32 {
         eğer x < mn { mn = x; }
         eğer x > mx { mx = x; }
     }
-    ver mx - mn;
+    ver tam32_sigdir((mx olarak tam64) - (mn olarak tam64), "PANIK: sonuc donus tipine sigmiyor (dizi_aralik)");
 }

@@ -1,0 +1,7 @@
+// [D-1076] i + N 32 bitte taşar: toplama 64 bitte yapılır.
+işlev main() -> tam32 {
+    değişken d: Dizi<tam64> = [1, 2, 3, 4, 5];
+    değişken i: tam32 = 2147483646;
+    değişken v: vektör<tam64, 2> = vektor_yukle(d, i);
+    ver vektor_eleman(v, 0) olarak tam32;
+}

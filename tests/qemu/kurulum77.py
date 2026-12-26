@@ -8,7 +8,8 @@ import shutil
 import subprocess
 import tempfile
 
-from arm_blok_kahin import disk_yap
+from dalga12_imaj import DATA, gpt
+from surec_imaj import dosyali_fat
 from arm_kabuk_parite import ArmKabuk, ISTEM
 from dalga73_pxe import derle, uret, pxe
 from ovmf_gop_kipi import gop_kipi
@@ -33,7 +34,13 @@ def tarif(w, ad, beklenen):
 
 
 def arm(w):
-    disk = disk_yap(w, "gpt")
+    masa = w / "masaustu-arm.elf"
+    elf("build/kemgu", Path("test/kullanici/masaustu.kem"), masa, arm=True)
+    disk = w / "gpt.img"
+    veri = w / "arm.fat"
+    dosyali_fat(veri, {"bin": {"masaustu.elf": masa.read_bytes()},
+                      "ayarlar": {"sistem.cfg": b"ekran=1280x800\n"}})
+    gpt(disk, [(veri, 0, DATA)])
     seri = w / "arm.log"
     cmd = komut(["-nographic", "-kernel", "build/kem_os.img", "-no-reboot",
                  "-m", "512M", "-nic", "none", "-global", "virtio-mmio.force-legacy=false",

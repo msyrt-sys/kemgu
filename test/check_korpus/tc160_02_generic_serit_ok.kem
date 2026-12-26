@@ -1,0 +1,19 @@
+// [D-1100] tc160_01'in geçerli ikizi: şerit olabilen T'ler ve T'yi şerit tipi yapmayan generic'ler (metin, gizli, yapı ile).
+yapı P { x: tam32; }
+yapı S<T> { x: T; }
+yapı KS<T, U> { v: seçimlik<vektör<T, 4>>; n: T; u: U; }
+çeşit C<T> { V(vektör<T, 4>), N(T) }
+uygula<T> S<T> { işlev vk(&kendin) -> vektör<T, 4> { ver vektor_doldur(kendin.x); } işlev al(&kendin) -> T { ver kendin.x; } }
+işlev imza<T>(x: T) -> vektör<T, 4> { ver vektor_doldur(x); }
+işlev govde<T>(d: Dizi<T>) -> tam32 { değişken v: vektör<T, 4> = vektor_yukle(d, 0); ver 0; }
+işlev ikinci<A, B>(a: A, b: B) -> A { değişken v = vektor_doldur(b); ver a; }
+işlev duz<T>(x: T) -> T { değişken v: vektör<tam32, 4> = vektor_doldur(1); ver x; }
+işlev zincir<U>(x: U) -> U { ver duz(x); }
+işlev boyu<T>(x: T) -> tam32 { ver vektor_eleman(vektor_doldur(3), 0); }
+işlev o1(m: mantıksal, k: kesirli32, d: Dizi<dtam8>) { değişken a = imza(m); değişken b = imza(k); govde(d); değişken c = imza(5); }
+işlev o2(k: sabitsüre<tam32>, p: P) { değişken a = ikinci(k, 1); değişken b = ikinci("a", 1.5); değişken c = ikinci(p, doğru); }
+işlev o3(k: sabitsüre<tam32>, p: P) { değişken a = duz(k); değişken b = zincir("a"); değişken c = zincir(p); değişken d = boyu(k); }
+işlev o4(k: sabitsüre<tam32>) { değişken s = S { x: k }; değişken a = s.al(); değişken t = S { x: 1.5 }; değişken v = t.vk(); }
+işlev o5(k: KS<tam8, metin>, c: C<kesirli64>) { değişken a = KS { v: hiç, n: 1, u: "a" }; değişken b = C::N(1); }
+işlev o6() { değişken v = S { x: 1 }.vk(); değişken m = S { x: "a" }.al(); }
+işlev main() -> tam32 { ver 0; }

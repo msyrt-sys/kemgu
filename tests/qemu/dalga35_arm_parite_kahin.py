@@ -80,7 +80,8 @@ def dns_dene(c, sunucu):
 
 def is_dene(c):
     c.komut('echo is-hazir &', b'IS %1\n')
-    c.komut('bekle 1', b'HATA is numarasi %N\n')
+    # Dalga 102'den beri ARM kabuğu da x86 gibi yüzdesiz PID kabul eder.
+    c.komut('bekle 9', b'HATA pid bulunamadi\n')
     c.komut('bekle %1', b'is-hazir\n')
     c.komut('echo $?', b'0\n')
     c.komut('bekle %1', b'HATA is bulunamadi\n')

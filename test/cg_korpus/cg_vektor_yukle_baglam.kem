@@ -1,0 +1,61 @@
+// [D-1076] `vektor_yukle` bağlamının geldiği her yer: kapanış gövdesi, metot argümanı, iç içe yük, eşleş kolu, turbofish, başvuru üstünden alan.
+yapı S { v: vektör<tam32, 2>; i: seçimlik<vektör<tam32, 2>>; }
+yapı U { t: tam32; }
+uygula U { işlev m(&kendin, v: vektör<tam32, 2>) -> tam32 { ver vektor_topla(v) + kendin.t; }
+  işlev gm<Q>(&kendin, v: vektör<Q, 2>, q: Q) -> Q { ver vektor_eleman(v, 1); } }
+yapı Z<T> { t: T; }
+uygula<T> Z<T> { işlev m(&kendin, v: vektör<T, 2>) -> T { ver vektor_topla(v); } }
+küresel değişken G: tam32 = 0;
+işlev h(v: vektör<tam32, 2>) -> tam32 { ver vektor_topla(v); }
+işlev so(d: Dizi<tam32>) -> sonuç<tam32, vektör<tam32, 2>> { ver hata(vektor_yukle(d, 0)); }
+işlev es(d: Dizi<tam32>, k: tam32) -> vektör<tam32, 2> { eşleş k { 0 => { ver vektor_yukle(d, 0); } _ => { ver vektor_yukle(d, 1); } } }
+işlev uy(f: işlev(tam32) -> vektör<tam32, 2>) -> tam32 { ver vektor_topla(f(1)); }
+işlev ga<T>(v: vektör<T, 2>, x: T) -> T { ver vektor_topla(v) + x; }
+işlev g<T>(v: vektör<T, 4>) -> T { ver vektor_topla(v); }
+// yazılı tipi olmayan yerde `vektor_eleman_yerlestir`in tipi ilk argümanınınkidir
+işlev cikarim() -> tam32 {
+    değişken v: vektör<tam64, 4> = vektor_doldur(8589934592);
+    değişken f = |i: tam32| vektor_eleman_yerlestir(v, i, 1);
+    değişken w = f(0);
+    eğer vektor_topla(w) != 25769803777 { ver 1; }
+    eğer g(vektor_eleman_yerlestir(v, 0, 1)) != 25769803777 { ver 2; }
+    değişken o = değer(vektor_eleman_yerlestir(v, 0, 1));
+    eşleş o { değer(x) => { eğer vektor_topla(x) != 25769803777 { ver 4; } } hiç => { ver 5; } }
+    değişken d: Dizi<tam64> = [1, 2, 3, 4, 5, 6];
+    değişken s = |i: tam32| vektor_sakla(d, i, v);
+    s(1);
+    s(2);
+    eğer (d[1] != 8589934592) veya (d[5] != 8589934592) veya (d[0] != 1) { ver 6; }
+    ver 0;
+}
+işlev main() -> tam32 {
+    eğer cikarim() != 0 { ver 17; }
+    değişken d: Dizi<tam32> = [1, 2, 4, 8];
+    değişken q: Dizi<tam64> = [8589934592, 2];
+    değişken t: tam32 = 0;
+    değişken f: işlev(tam32) -> vektör<tam32, 2> = |i: tam32| vektor_yukle(d, i);
+    eğer vektor_topla(f(0)) != 3 { ver 1; }
+    eğer uy(|i: tam32| vektor_yukle(d, i)) != 6 { ver 2; }
+    değişken u = U { t: 100 };
+    eğer u.m(vektor_yukle(d, 2)) != 112 { ver 3; }
+    değişken l: Dizi<vektör<tam32, 2>> = [];
+    dizi_ekle(l, vektor_yukle(d, 0)); dizi_yaz(l, 0, vektor_yukle(d, 1));
+    eğer h(l[0]) != 6 { ver 5; }
+    değişken s = S { v: vektor_yukle(d, 0), i: değer(vektor_yukle(d, 2)) };
+    s.i = değer(vektor_yukle(d, 1));
+    eşleş s.i { değer(x) => { eğer h(x) != 6 { ver 6; } } hiç => { ver 7; } }
+    eşleş so(d) { tamam(x) => { ver 8; } hata(x) => { eğer h(x) != 3 { ver 9; } } }
+    eğer h(es(d, 0)) + h(es(d, 5)) != 9 { ver 10; }
+    eğer ga::<tam64>(vektor_yukle(q, 0), 5) != 8589934599 { ver 12; }
+    değişken z = Z { t: q[0] };
+    eğer z.m(vektor_yukle(q, 0)) != 8589934594 { ver 13; }
+    değişken zz: Z<tam32> = Z { t: 1 };
+    eğer zz.m(vektor_yukle(d, 0)) != 3 { ver 14; }
+    değişken o: seçimlik<vektör<tam32, 2>> = hiç;
+    o = değer(vektor_yukle(d, 2));
+    eşleş o { değer(x) => { t = h(x); } hiç => { ver 15; } }
+    değişken r: &değişken S = &değişken s;
+    r.v = vektor_yukle(d, 2);
+    eğer h(s.v) != 12 { ver 16; }
+    ver t + 30;
+}
