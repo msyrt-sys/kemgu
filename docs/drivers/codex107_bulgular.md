@@ -79,3 +79,93 @@ Bu koşu sondalı tablodan farklıdır. İlk dakikasında 154,49/298,82 ms,
 geçiş 0,93, kullanıcı 62,24, hücre 9,74, aktarım 0,26, GOP 3,32,
 diğer sistem 1,31 ve dilim dışında 76,00 ms kaldı. Toplam sürenin
 yaklaşık yarısı hâlâ konuk dilimlerinin dışında geçiyor.
+
+## C — Tekrarlama
+
+Depo kökünde `python3 -B tools/yuk/pxe107.py build/pxe107-kok` yeni
+bir FAT kaynak dizini üretir. Kapıdaki paketleyici bu dizini test anahtarı
+ile imzalar. Anahtarlar her konuğa özeldir. Örnekteki üç programın
+yanında masaüstü ELF'i ve iki betik vardır. Açılış sonrası yönetici
+kabuğu hazır ve DHCP bağlı olmalıdır.
+
+`make -j1 calistir_pxe107 D105_GIRDI=seri` hem HTTP hem seri masaüstünü
+aynı açılışta sınar. Hazır bir kabuğu yalnız seri yoldan sürmek için
+`python3 -B tools/yuk/masa107.py --seri unix:build/seri.sock --gunluk build/masa.jsonl --tur 2`
+kullanılır. Seri yol yerine yerel TTY de verilebilir. Bu sürücü ilk
+pencere, ikinci terminal ve kapanışta duvarı, çubuğu, başlığı ve
+içeriği konuk çözünürlüğünde bağımsız PSF modeliyle karşılaştırır.
+Kayıt girişi açılır, her olayın işlendiği görülür ve kayıt kapatılır.
+Seri oturum denetimi için QMP gerekmez.
+
+Aynı hazır kabukta başka dinleyici yokken 24 saatlik sürücü örneği
+`python3 -B tools/yuk/uzun107.py --seri unix:build/seri.sock --konak 127.0.0.1 --port 8080 --gunluk build/seri107.jsonl >build/kabul107.jsonl`.
+Seri günlük yeni bir dosya olmalıdır. HTTP yönlendirme portu konaktan
+konuğa 8080'e gider. Kısa QEMU kapısı boş bir yerel port seçer.
+Her dakika HTTP yanıtı ile PID, ham yığın, geçici kapasite, net yığın,
+boş çerçeve, FD ve soketler kaydedilir. Her onuncu dakika ayrıca çocuk
+süreç, geçici dosya ve betik çalışır. Dakika kaçması, bozuk yanıt,
+yeniden açılış veya panik koşuyu keser. Newey–West standart hatasının
+dört katını aşan kaynak büyümesi veya boş çerçeve kaybı kırmızıdır.
+
+## B — Teslim ölçümü ve kalan süre
+
+`python3 -u tests/qemu/omur105.py build/codegen x86_64 --sure 180 --aralik 0`
+son kılavuz üretiminden sonra 1.054 tur tamamladı. Ortanca 159,76 ms
+(hedefin 9,76 ms üstü), p99 296,50 ms (sınırın 3,50 ms altı).
+Boş 37.084 çerçeve ve 0 FD korundu.
+
+Ayrı bir 318 turluk tanıda aynı çağrılara konak monoton saatiyle giriş ve
+çıkış zamanı koydum. Aşağıdaki dilimler konuk süresini de kapsar, önceki
+TSC tablosuna eklenmez. Üç PSF denetiminin 24,34 ms'si QMP görüntüsü,
+1,21 ms'si yazı tipi okumasıydı. Basma ve bırakmayı birlikte gönderen
+ikinci sürücü 445 turda 178,38 ms ortanca verdi. Bu denemeyi almadım.
+
+| Konak çağrısı | Tur içi ortanca ms |
+|---|---:|
+| Fareyi hedefe ve park konumuna götürme | 83,02 |
+| Düğme kesmelerini gönderme ve tüketimi bekleme | 33,09 |
+| Alt+F4 tuşlarını gönderme ve tüketimi bekleme | 30,11 |
+| Üç hücre alanını görüntüden doğrulama | 27,08 |
+| Tanı koşusunun tamamı, tur başına | 174,34 |
+
+104 ölçümünde ilk pencere ARM64'te 237,00 ms ve x86_64'te 621,60 ms
+(her mimaride 20 örnek). Bu ölçüm oturum içindeki pencere turundan ayrıdır.
+
+## A — Gerçek zamanlı QEMU kabulü
+
+Son dakikanın bitişi 3.600,67 sn. 60 dakikada altı iş yüküyle kesinti
+ve panik görülmedi. Ham yığın 8.495.696–8.954.784 bayt, kabuk bölgesi
+65.584–524.672 bayt aralığındaydı. Geçici blokların gerçek kapasitesi
+ile ham yığın aynı anda örneklendi. Sabit kalan net değer, bölge
+kapasitesini dışarıda tutar. Bu yüzden iki ham sayaç da günlükte kalır.
+
+| Kaynak | 60 örneğin her birindeki değer | Dakika başına eğim |
+|---|---:|---:|
+| Net yığın (bayt) | 8.430.112 | 0 |
+| Boş çerçeve | 90.306 | 0 |
+| Açık FD | 1 | 0 |
+| Soket | 1 | 0 |
+
+Aynı kayıtta her onuncu dakikadan itibaren birikimli 1.024 bayt
+eklenince eğim 101,12 bayt/dk oldu. Newey–West standart hatası 2,68
+ve eşik 10,73 bayt/dk. Kaynak denetimi bu seriyi reddetti. Bu deney
+24 saatlik fiziksel makine kabulünün yerine geçmez.
+
+## Ek havuz
+
+İlk pencere için 104 kapısının 20'şer örneğini iki aşamaya ayırdım.
+Süreç kimliği yayımlanana kadarki ortanca ARM64'te 200,26 ms,
+x86_64'te 225,70 ms. Her örnekte PID ile ilk pencere arasındaki süreyi
+hesaplayıp ortancasını alınca 29,39 ve 402,37 ms çıktı. Farkın büyük
+bölümü PID sonrasında. Karşılaştırma KVM ve TCG'yi de içeriyor.
+İlk pencere farkı kapanmadı. Ana turdaki 150 ms hedefi sürekli ölçümde
+sağlanamadığı için ek havuzda üretim kodu değiştirmedim.
+
+## 1.0 sonrası
+
+Ortak panik ekranı açık kaldı. x86_64 yolu önceden hazırlanan bir
+kayıttan ekrana çiziyor. ARM64 tanı kancası ise diskteki tanı kaydı
+için kuruluyor. Mevcut H5 ve H6 kabulünde iki mimaride aynı panik
+ekranı koşulu yok. Yeni bir panik yazma yolu eklenmedi.
+
+Doğrulanmış derleyici veya ayırıcı hatası yok. C107 numarası ayrılmadı.

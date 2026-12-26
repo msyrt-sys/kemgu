@@ -67,3 +67,49 @@ Deneyler 8 GiB kapsamlarında, make en çok üç işçiyle koşuyor.
 - 14.31. Yalnız make, Python, kabuk ve temel metin araçlarının olduğu
   `build/yok107` PATH ile pxe107, gecikme107, sabotaj107 ve uzun107
   kapılarının her biri ATLANDI yazdı. Toplam dönüş kodu 0.
+- 14.33. `make -j1 -k calistir_arm_masa103 calistir_arm_oturum104 calistir_ayar104 calistir_arm_sabotaj104 olcum104_iki_mimari calistir_betik105 calistir_arm_sabotaj105` yeşil.
+- 14.34. `make -j1 calistir_sabotaj107` 171 sn, yeşil. Tek tek
+  derlenen yazılabilir kök, dilimsiz USB hizmeti, sürekli bütün menüyü
+  çizme ve örtülen satırı onarmama bozmaları yakalandı. Eksik tur, ileri
+  sıçrayan süre, geri dönen konuk saati, açılış ve panik örnekleri reddedildi.
+- 14.35 ve 14.38. C ve D için tabandan seçili koşular da yalnız
+  yenileme bekleyen dört çıktıdan dolayı durdu.
+- 14.37. `make -j1 calistir_sftp105` iki konukla 146 sn, yeşil.
+- 14.38. `git fetch origin`, `git merge origin/main` ve
+  `git merge origin/entegre/105` sonrası iki dal da güncel. Tek
+  `make -j1 uretilenler_yenile` çağrısında 4 dosya yenilendi.
+  Yalnız üretici çıktıları 552f1947 içinde.
+- 14.40. `make -j1 -k calistir_kapi_kayit calistir_uretilenler calistir_chatgpt_kopru lint`
+  878 kayıt, 65 dosya, kart ve 322 köprü testi, dönüş 0.
+- 14.41. Ayrı kopyada önceden derlenen çekirdek ve derleyiciyle
+  `calistir_omur105 D105_SURE=90` iki mimaride geçti. Her birinde yedi
+  tur. ARM64 85,25/100,98 ms ve x86 158,80/194,31 ms, FD 0. Bu kısa
+  denemede eğim kararı çıkmadı. Varsayılan iki saatlik koşu ayrı yapılmadı.
+- 14.42. `make -j1 calistir_kilavuz` iki imajda 35 komutun çıktılarını doğruladı.
+- 15.03. Son üretimden sonra seçici `origin/entegre/105` tabanında
+  20 kapı buldu. `make -j1 test_secili TABAN=origin/entegre/105`
+  23 dk 43 sn, dönüş 0. Tam takım ve geniş şemsiyeler çalıştırılmadı.
+- 15.07. Son ikiliyle x86_64 oturumu 180 saniyede 1.054 tur,
+  ortanca 159,76 ms ve p99 296,50 ms. Ayrı kopyadaki 90 saniyelik
+  denemede de ortanca sınırı aşıldı.
+- 15.28. `make -j1 calistir_uzun107` 60 dk 57 sn, yeşil. Altı iş
+  yükü ve 60 HTTP örneği tamamlandı. Dört kaynak eğimi de sıfır.
+  Aynı kayıtta yapay 1 KiB/iş kırmızı. NVMe 5 ve USB 28 okuma,
+  iki aygıtta da 0 yazma.
+- 15.30. `make -j1 calistir_x86_masaustu_pxe` geçti. 50 geçişte
+  iki yığın eğimi de 0. On masaüstü adımında USB ile seri özetler aynı.
+- 15.30.24. `calistir_omur105_8s` hedefinin iki 28.800 sn komutu ayrı
+  kopyada paralel başlatıldı. Her biri 8 GiB sınırında, iki konuk.
+  Hizmetler `kc107-omur-aarch64` ve `kc107-omur-x86_64`.
+  Kayıtlar `build/o107/build/aarch64.log` ve `build/o107/build/x86_64.log`.
+  Bunlar yerel ve git dışında. Saatlik eğimler için ilk 60 örnek
+  ısınma sayılır. Uzun koşuların henüz kabul sonucu yok.
+- 15.31. Son fetch ve iki merge güncel. Görev commit'inden sonra
+  değişen 23 dosya izinli. `git diff --name-only origin/main` 89 dosya
+  gösteriyor. 66 yol yalnız devralınan farkta. Özellikle LOOP, görev
+  dosyaları ve süreç ömrü kodunda bu dalganın değişikliği yok.
+- 15.32. Teslim anındaki son tamamlanmış dakikalar aşağıda.
+  aarch64 için 120.5 sn, 9 tur, 2664 boş çerçeve, 0 FD.
+  p50 ve p99 64.77 ve 113.83 ms. Kalan süre yaklaşık 478 dk.
+  x86_64 için 120.5 sn, 9 tur, 37084 boş çerçeve, 0 FD.
+  p50 ve p99 177.52 ve 234.52 ms. Kalan süre yaklaşık 478 dk.
