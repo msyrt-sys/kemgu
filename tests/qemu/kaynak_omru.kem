@@ -12,7 +12,11 @@ küresel değişken om_kip: tam64=0;
 çıplak işlev om_al(i: tam64) -> tam64 { ver sis_alan(om_p,i); }
 çıplak işlev om_kur() { om_p=kag_ayir(1024); }
 çıplak işlev om_yer(i: tam64) -> tam64 { ver om_p+8*i; }
-çıplak işlev om_ms(bas: tam64) -> tam64 { ver (sis_tik()-bas)*10; }
+// Süreyi beklemenin kendi saatiyle ölç: ARM donanım sayacını, x86 tik sayısını verir. Yüklü konakta sis_tik kesme kaçırır.
+çıplak işlev om_saat(yer: tam64) -> tam64 {
+    eğer sis_sistem_olcum(yer,48)!=0 { ver -1000000; }
+    ver sis_alan(yer,0);
+}
 işlev om_satir(ad: metin,a: tam64,b: tam64) {
     değişken s: metin=metin_birlestir(metin_birlestir("OMUR ",ad)," ");
     s=metin_birlestir(metin_birlestir(s,tam_metin(a))," ");
@@ -39,9 +43,9 @@ işlev om_bekle(pid: tam64) -> tam64 {
     ver om_al(9);
 }
 çıplak işlev om_isle(kod: tam64) -> tam64 {
-    değişken bas: tam64=sis_tik();
+    değişken bas: tam64=om_saat(om_p+912);
     eğer om_kip==1 { om_ic_kod=sis_bekle(om_cocuk,om_p+640); om_ic=sis_alan(om_p+640,1); }
-    eğer om_kip==2 { om_ic_kod=sis_bekle_coklu(0,0,100); om_ic=om_ms(bas); }
+    eğer om_kip==2 { om_ic_kod=sis_bekle_coklu(0,0,100); om_ic=om_saat(om_p+912)-bas; }
     eğer om_kip==3 { om_ic_kod=1; }
     ver 0;
 }
@@ -57,7 +61,7 @@ işlev om_hedef(yol: metin,kip: tam64) -> tam64 {
     om_kip_kur(kip,cocuk);
     eğer sinyal_kaydol(15,om_yakala)!=0 { ver 91; }
     eğer sis_bayt_yaz(1,72)!=1 { ver 92; }
-    değişken bas: tam64=sis_tik();
+    değişken bas: tam64=om_saat(om_yer(100));
     eğer kip==1 {
         değişken r: tam64=sis_bekle(cocuk,om_yer(8));
         // İşleyici çocuğu topladı: özgün beklemenin çocuğu kalmamıştır.
@@ -67,11 +71,11 @@ işlev om_hedef(yol: metin,kip: tam64) -> tam64 {
     eğer kip==2 {
         değişken r: tam64=sis_bekle_coklu(0,0,1500);
         eğer r!=0 { ver 94; }
-        ver 10*(1+om_arada(om_ic_al(),50,900))+1+om_arada(om_ms(bas),1400,5000);
+        ver 10*(1+om_arada(om_ic_al(),50,900))+1+om_arada(om_saat(om_yer(100))-bas,1400,5000);
     }
     değişken r: tam64=sis_uyu(1500);
     eğer r!=0 veya om_ic_kod_al()!=1 { ver 95; }
-    ver 1+om_arada(om_ms(bas),1400,5000);
+    ver 1+om_arada(om_saat(om_yer(100))-bas,1400,5000);
 }
 işlev om_sinyal(yol: metin,ad: metin,kip: tam64) -> tam64 {
     eğer sis_boru(om_yer(0))!=0 { ver 2; }
@@ -99,9 +103,9 @@ işlev om_kabul(yol: metin) -> tam64 {
     iken i<16 { eğer sis_ac(yol,0)== -24 { i=100; } i=i+1; }
     eğer i<100 { ver 7; }
     değişken r: tam64=sis_kabul(l);
-    değişken bas: tam64=sis_tik();
+    değişken bas: tam64=om_saat(om_yer(100));
     değişken n: tam64=sis_bekle_coklu(0,0,300);
-    değişken a: tam64=om_arada(om_ms(bas),250,3000);
+    değişken a: tam64=om_arada(om_saat(om_yer(100))-bas,250,3000);
     sis_kapat(l); om_bekle(c);
     om_satir("kabul",r,a*10+n); ver 0;
 }
