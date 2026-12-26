@@ -1,5 +1,6 @@
 """ARM virtio halkalarında QMP ile gönderilen girişleri bağımsız say."""
 from pathlib import Path
+import ramfb_eski
 from tempfile import TemporaryDirectory
 import struct
 import subprocess
@@ -32,7 +33,7 @@ def karisik(q, i):
 
 
 def yuk(w, c, q, saniye):
-    nm = subprocess.check_output(['llvm-nm', 'build/kem_os.elf'], text=True)
+    nm = subprocess.check_output(['llvm-nm', ramfb_eski.imaj().with_suffix('.elf')], text=True)
     simge = {s.split()[-1]: int(s.split()[0], 16) for s in nm.splitlines() if len(s.split()) == 3}
     oku = [halka(w, q, simge, isim) for isim in ('avk_sahip', 'avt_sahip')]
     def say():
@@ -87,7 +88,7 @@ def yuk(w, c, q, saniye):
 def kos(saniye):
     with TemporaryDirectory(dir='build', prefix='g89-') as tmp:
         w = Path(tmp).resolve()
-        with kabuk_ac(w/'vm', Path('build/kem_os.img').resolve(), True,
+        with kabuk_ac(w/'vm', ramfb_eski.imaj().resolve(), True,
                       dosyalar={'ayarlar': {'sistem.cfg': b'ekran=1024x768\n'}}, ek=EK) as (c, q, _):
             c.yaz(b'baslat masaustu oturum\n')
             hazir = arm_hazir(c)[0]

@@ -28,8 +28,28 @@ Türkçe karakterler için terminali UTF-8'e ayarla. Satırlar kayıyorsa
 ### Ağdan açılış
 
 PXE imajında yükleyici, çekirdek ve RAM diski aynı yayından gelmeli.
-İmza reddedilirse kaynağı ve yayın anahtarını doğrula. RAM diskinde
-yer almayan programlar ağdan açılan sistemde bulunmayabilir.
+İmza reddedilirse kaynağı ve yayın anahtarını doğrula. x86_64 hizmet
+imajında `RAMDISK kok /ev salt okunur` satırını ara. `ls /ev/bin` ile
+programları listele. Bu imajda `merhaba`, `indir`, HTTP sunucusu, hizmet
+betiği ve masaüstü bulunur. Yalnız masaüstünü içeren eski imajda hizmet
+dizini bulunmaz.
+
+1. `ag dhcp` yaz. `ag durum` çıktısında bağlantıyı ve alınan IP adresini
+   denetle.
+2. `yaz /ram/h107.txt kemgu107` ile geçici bir dosya oluştur.
+   `/ev` ve `/bin` salt okunur. `/ram` içeriği yeniden başlatınca silinir.
+3. `sunucu http /ram &` yaz. Dönen PID'yi kaydet ve
+   `HTTP dinliyor 8080` satırını bekle. İstemciden 8080 numaralı
+   bağlantı noktasında `/h107.txt` iste. Yanıt gövdesi `kemgu107` olur.
+   Sunucu `/ram` içeriğini paylaşır. Buraya yalnız paylaşacağın dosyaları koy.
+4. Durdurmak için örneğin PID 2 ise `oldur -SONLANDIR 2` yaz.
+   Aynı hizmeti yeniden açmak için `calistir /ev/ayarlar/http.ks`
+   kullanabilirsin. Aynı anda ikinci bir dinleyici başlatma.
+
+Seri konsoldan `masaustu ac` yaz. `MASAUSTU HAZIR` satırı ekran boyutunu
+bildirir. `ekran ozet` ile duvar, çubuk, başlık ve içerik karmalarını
+oku. `masaustu kapat` ile kabuğa dön. Bu oturum ve yukarıdaki hizmet
+için iç diske kurulum veya USB belleğe yazma gerekmez.
 
 ## Kabuk
 
@@ -61,7 +81,8 @@ ayrı satırda yaz. Dosyaları korumak için anlık görüntü kipini kapat.
 
 1. Seri konsolda `KABUK_HAZIR` satırını bekle.
 2. `cd /ev/veri` yaz. `yaz not.txt ilk`, `cat not.txt`, `yaz not.txt son` (var olan dosya için HATA var), `cat not.txt`, `echo son > not.txt`, `cat not.txt` ile önce iki kez ilk, sonra son yazdığını gör.
-3. `baslat masaustu terminal 2` ile iki pencere aç. `Sol` tek başına pencereyi taşımaz. `Super+Sol` ve `Super+Sağ` ile ikinci pencereyi ekranın iki yarısına sırayla yerleştir. `Esc` ile çık.
+3. İki mimaride de `baslat`, veri bölümünün bin dizininde bulduğu programın tam yolunu `argv[0]` içinde verir (örneğin `/ev/bin/merhaba.elf`).
+   `baslat masaustu terminal 2` ile iki pencere aç. `Sol` tek başına pencereyi taşımaz. `Super+Sol` ve `Super+Sağ` ile ikinci pencereyi ekranın iki yarısına sırayla yerleştir. `Esc` ile çık.
 4. `ag ayarla 192.0.2.2/24 192.0.2.1` yaz. `indir http://192.0.2.1:8016/veri.bin sayfa.txt` ardından `cat sayfa.txt` ile Merhaba KEMGU satırını oku.
 5. `baslat duzenle /ev/veri/ilk.kem` yaz. Düzenleyicide `işlev main() -> tam32 { ver 42; }` yazıp `Enter`, `Ctrl+S` ve `Ctrl+Q` tuşlarına bas. `cat ilk.kem` ile kaynak satırını denetle. `kemgu derle ilk.kem` ardından `calistir /ev/veri/ilk.elf` yaz. Çıkış kodu 42 olmalı.
 6. Sorun yaşarsan `log kaydet /ev/veri/log.txt` ile günlüğü USB veri bölümüne kaydet.
@@ -334,7 +355,14 @@ Kurulu diskte ARM64 için derlenmiş `/ev/bin/masaustu.elf` varsa ve RAMFB
 bağlıysa `giris` başarılı olduğunda masaüstü açılır. Esc ile seri kabuğa
 dönebilirsin. RAMFB olmadan giriş doğrudan seri kabuğa döner. İki mimaride
 de program arama yoluna kurulan masaüstünü `baslat masaustu oturum` ile
-açabilirsin. ARM64 için virtio klavye ve tablet gerekir.
+açabilirsin. ARM64 için virtio klavye ve tablet gerekir. ELF kurulmamışsa
+çekirdek kendi masaüstünü açmaz. Terminalde örneğin
+`calistir /ev/bin/deneme.ks iki` yazabilirsin. Betik ayrı bir süreçte
+çalışır. Ön plandaki betiği Ctrl+C ile durdurabilirsin.
+`cd /ev/bin` ardından `calistir deneme.ks iki &` yazarsan aynı terminalde
+`echo` veya `pwd` kullanabilirsin. Pencere başına bir çocuk çalışır.
+İkinci iş için başka terminal aç ve Alt+Tab ile geçiş yap. Arka plandaki
+betiği Görev yöneticisinden durdurabilirsin. Bittiğinde çıkış kodu görünür.
 
 Yönetici oturumunda saat dilimi ve pencere yerleri etkin FAT32 veri
 bölümünün `/ayarlar` dizinine kaydedilir. Tema ve klavye düzeni

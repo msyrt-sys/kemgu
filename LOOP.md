@@ -1188,6 +1188,11 @@
       D-1077: iki belirtinin nedeni gösterildi ve onarıldı (USB/AHCI boşaltma sınırı çekirdekte; S5 çekirdekte 3d4b23b4 ile, kâhin sınırı D-1077 ile). AÇIK KALAN: `calistir_tcp_coklu`
       çekirdekte 10 ve 20 yük süreciyle kırmızı (konuk programının kendi 45 sn alma süresi doluyor, `cikis=5`); 2, 4, 6 süreçle yeşil.
 
+- [ ] G210 [M] (H0, 2026-12-26 ölçüldü) derleyicinin C'ye üstünlüğü eriyor: aynı çekirdek girdisinde (c-kahin-son dönemi, 30.594 satır) CPU süresi `--llvm` 0,70×C, `--check` 0,97×C
+      (D-1018'de 0,63 / 0,81). H0 sınırı 1,0. Kapı tohuma göre ölçtüğü için (tavan 1,15, her tohumda yeniden) küçük yavaşlamalar birikiyor: C'ye göre sabit bir taban eklenmeli.
+- [ ] G211 [L] (H0/H4, 2026-12-26 ölçüldü) üretilen programın C'ye CPU oranı (`tests/programlar/basarim.py` işleri, -O2): desen 10,0 · satır farkı 4,3 · zamanlayıcı 4,0 ·
+      sıkıştırma 2,8 · ışın 0,72. Yük `kdl_dizi_al_*`/`kdl_dizi_ekle_*` çağrıları, yapı kopyası ve metin boyu; öğe okuması satır içine alınmalı.
+
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
 - 2026-08-31 D-524: aritmetik tasma sabitlendi — yeni kapi `calistir_tasma` (12 olcum, C+SELF): -O0/-O2 ayni VE IR'da nsw/nuw yok. Sabotaj S99 (nsw enjekte) -> 3 dosya kirmizi, rc=2. Dil degisikligi YOK.
@@ -6360,6 +6365,10 @@
   Sınır taraması: 5 eleman tipi × N = 2, 4, 8 × 6 boy × 14 indis, -O0/-O2: 720 geçerli erişim doğru, 4320 geçersiz erişim panik. İlk sürüm generic işlevde
   `vektor_sakla(d, 0, v + v)`yi yanlış reddediyordu (korpusta o şekil yoktu); sabotaj turunda sessiz kalan on bir daldan dokuzu gereksiz
   çıktı ve silindi, ikisine örnek eklendi (cg_vektor_yukle_baglam, tc159_03).
+- 2026-12-26 (H6, H7, H8) Dalga 105 alındı: terminalde betik iki mimaride, eski ARM64 masaüstü kodu üretimden çıktı (1.717 satır), ortak 32 kayıtlı soket tablosu, ELF işleri
+  bütün ARM64 işlemcilerinde, kurulum kılavuzu temiz klonda koşuyor, sürüm notları taslağı. x86 yuva ayırmada D-1097 korundu (`kxs_yuva_ayir`). Açık: ARM64 konuğunda yerel SSH sunucusu yok.
+  - Dalga 93'ün iki 480 dakikalık koşusu: boş çerçeve, açık FD, TCP yuvası, soket ve kullanıcı yığını eğimi 0; çekirdek yığını +0,37 ± 144 ve −25,8 ± 254 bayt/dk → araç
+    "ÖLÇÜM YETERSİZ" diyor (sıfırdan ayırt edilemiyor, sınır da daraltılamadı). Kayıtlar depo dışında.
 - 2026-12-25 D-1077 (G76, çekirdek): USB diskte SYNCHRONIZE CACHE, SATA'da FLUSH CACHE EXT artık 30 sn bekler; öbür aktarımların sınırı değişmedi. Boşaltma süresi konağın
   fdatasync'ine bağlıdır ve 1 sn'yi aşınca çekirdek sağlam diski düşürüyordu: USB 1,5 sn'de `usb zaman asimi`, SATA 4 sn'de `ahci zaman asimi`. NVMe sınırı CAP.TO'dan okur, sağlamdı.
   Uzun beklemede sökülen USB diski hemen fark edilir (yalnız sınır uzatılınca 37 sn, şimdi 5 sn). `calistir_usb_yuk` boşaltmayı 4 sn geciktirir (`yavas_flush.py`); eski çekirdekte ve

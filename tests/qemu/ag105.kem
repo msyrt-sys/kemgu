@@ -1,0 +1,82 @@
+// Dört ayrı fd tablosu, dört dinleyici ve aynı anda on altı kabul.
+// Kabulden sonra dinleyiciyi açık bırak. Süreç çıkışındaki iade ayrıca sınanır.
+işlev ag105_dinle(no: tam64) -> tam64 {
+    değişken l: tam64=kag_dinle(9100+no,1,4);
+    eğer l<3 { ver -1; }
+    eğer sis_soket_secenek(l,1,1)!=0 veya sis_kabul(l)!= -11 veya sis_soket_secenek(l,1,0)!=0 { ver -2; }
+    eğer sis_soket_secenek(l,2,2)!= -22 veya sis_soket_secenek(l,3,60001)!= -22 { ver -3; }
+    eğer sis_soket_secenek(l,2,0)!=0 veya sis_soket_secenek(l,3,5000)!=0 veya sis_soket_secenek(l,4,30000)!=0 { ver -4; }
+    ver l;
+}
+// İlk yirmi kayıt doluyken yeni dinleyici ikinci yarıya düşmeli.
+// Komutun kullandığı ABI'de tam bir kere görünmesi gerekir.
+işlev ag105_ek_kayit(p: tam64) -> mantıksal {
+    değişken l: tam64=kag_dinle(9104,1,1);
+    eğer l<3 { ver yanlış; }
+    değişken i: tam64=48;
+    değişken adet: tam64=0;
+    iken i<66 {
+        eğer sis_ag_kayit(2,i,p)==1 ve sis_alan(p,1)==9104 ve sis_alan(p,4)==1 ve sis_alan(p,7)==1 {
+            adet=adet+1;
+        }
+        i=i+1;
+    }
+    ver sis_kapat(l)==0 ve adet==1;
+}
+işlev ag105_yanit(l: tam64,p: tam64) -> tam64 {
+    değişken akis: Dizi<tam64> = [];
+    değişken i: tam32=0;
+    iken i<4 {
+        değişken a: tam64=sis_kabul(l);
+        eğer a<3 { ver 11; }
+        eğer sis_soket_secenek(a,5,0)<=0 { ver 12; }
+        eğer sis_al(a,p,1)!=1 { ver 13; }
+        eğer sis_bayt_al(p)==80 ve değil ag105_ek_kayit(p+64) { kag_koy(p,0,33); }
+        eğer sis_gonder(a,p,1)!=1 { ver 13; }
+        dizi_ekle(akis,a); i=i+1;
+    }
+    için a: akis {
+        değişken n: tam64=sis_al(a,p,1);
+        eğer n<0 veya (n==1 ve sis_gonder(a,p,1)!=1) { ver 14; }
+    }
+    ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(128);
+    eğer p==0 { ver 1; }
+    eğer argc==2 {
+        değişken no: tam64=(metin_bayt(sis_argv(argv,1),0) olarak tam64)-48;
+        değişken l: tam64=ag105_dinle(no);
+        eğer l<0 { ver 2; }
+        eğer sis_bayt_yaz(1,65)!=1 { ver 3; }
+        ver ag105_yanit(l,p);
+    }
+    değişken l: tam64=ag105_dinle(0);
+    eğer l<0 { ver 4; }
+    değişken isler: Dizi<tam64> = [];
+    için arg: ["1","2","3"] {
+        eğer sis_boru(p)!=0 { ver 5; }
+        değişken rd: tam64=sis_alan(p,0);
+        değişken wr: tam64=sis_alan(p,1);
+        kag_koy(p,0,-1); kag_koy(p,2,sis_metin_adres(arg)); kag_koy(p,3,0);
+        değişken pid: tam64=sis_baslat_eslemeli(sis_argv(argv,0),p+16,p);
+        sis_kapat(wr);
+        eğer pid<=0 veya sis_oku(rd,p,1)!=1 veya sis_bayt_al(p)!=65 { ver 6; }
+        sis_kapat(rd);
+        dizi_ekle(isler,pid);
+    }
+    kag_satir("AG105 HAZIR");
+    değişken kod: tam64=ag105_yanit(l,p);
+    eğer kod!=0 { ver kod; }
+    için pid: isler {
+        eğer sis_bekle(pid,p)!=0 veya sis_alan(p,0)!=0 veya sis_alan(p,1)!=0 { ver 7; }
+    }
+    değişken i: tam64=1;
+    iken i<=3 {
+        değişken yeni: tam64=ag105_dinle(i);
+        eğer yeni<3 { ver 8; }
+        sis_kapat(yeni); i=i+1;
+    }
+    kag_satir("AG105 IADE");
+    ver 0;
+}
