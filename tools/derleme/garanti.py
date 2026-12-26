@@ -108,8 +108,20 @@ m('G ic blok', 'değişken m = 1; değişken p = &m; eğer doğru { değişken n
 m('G ic blok yapi', 'değişken m = 1; değişken r = R { p: &m }; eğer doğru { değişken n = 3; r = R { p: &n }; } yazdir_tam(*r.p);')
 m('G ic blok dizi', 'değişken d: Dizi<&tam32> = []; eğer doğru { değişken n = 3; dizi_ekle(d, &n); } yazdir_tam(*d[0]);')
 m('G ic blok kapanis', 'değişken m = 1; değişken p = &m; eğer doğru { değişken n = 3; p = kimlik(&n); } yazdir_tam(*p);')
-# --- goze adresi + buyume
-m('B goze adresi buyume', 'değişken d: Dizi<tam32> = [1]; değişken p = &d[0]; değişken i = 0; iken i < 1000 { dizi_ekle(d, i); i = i + 1; } yazdir_tam(*p);')
+# --- goze adresi: `&d[i]` bloğun yuvasındaki kopyayı gösterir, blokla birlikte ölür (D-1110)
+u('B goze ver','işlev h(d: Dizi<tam32>) -> &tam32 { ver &d[0]; }')
+u('B goze yerelle','işlev h(d: Dizi<tam32>) -> &tam32 { değişken p = &d[0]; ver p; }')
+u('B goze alan','işlev h(d: Dizi<K<tam32>>) -> &tam32 { ver &d[0].v; }')
+u('B goze basvurudan','işlev h(d: &Dizi<tam32>) -> &tam32 { ver &d[0]; }')
+u('B goze yapidan','işlev h(y: &DD) -> &tam32 { ver &y.d[0]; }')
+u('B goze generic','işlev h<T>(d: Dizi<T>) -> &T { ver &d[0]; }')
+u('B goze metot','uygula K<tam32> { işlev adr(&kendin) -> &tam32 { ver &kendin.v; } }\nişlev h(d: Dizi<K<tam32>>) -> &tam32 { ver d[0].adr(); }')
+u('B goze sakla','işlev h(o: Dizi<&tam32>, d: Dizi<tam32>) { dizi_ekle(o, &d[0]); }')
+u('B goze param alan','işlev h(r: &değişken R, d: Dizi<tam32>) { r.p = &d[0]; }')
+u('B goze icindeki basvuru','işlev h(d: Dizi<R>) -> &&tam32 { ver &d[0].p; }')
+u('B cagri alani','işlev h(k: &K<tam32>) -> &tam32 { ver &kimlik(k).v; }')
+m('B goze dongu', 'değişken d: Dizi<tam32> = [7, 8]; değişken p = &d[1]; değişken i = 0; iken i < 1 { p = &d[i]; i = i + 1; } yazdir_tam(*p);')
+m('B goze degisken', 'değişken d: Dizi<tam32> = [1]; değişken p = &değişken d[0];')
 # --- sabit suresi
 G='değişken s: sabitsüre<tam32> = sabitsüre_olustur(1); değişken d: Dizi<tam32> = [1, 2, 3]; '
 m('C eger alan', G+'değişken k: K<sabitsüre<tam32>> = K { v: s }; eğer k.v == 1 { ver 2; }')
@@ -291,6 +303,8 @@ g('omur dizi doner', 'işlev h(p: &tam32) -> Dizi<tam32> { değişken d: Dizi<ta
 g('omur hata yuku', 'işlev f(p: &tam32) -> sonuç<&tam32, metin> { ver tamam(p); }\nişlev h() -> sonuç<tam32, metin> { değişken n = 1; eşleş f(&n) { tamam(x) => { ver tamam(*x); } hata(e) => { ver hata(e); } } }\nişlev main() -> tam32 { ver 0; }')
 g('omur param alani', 'işlev h(r: &değişken R, p: &tam32) { r.p = p; }\nişlev main() -> tam32 { değişken n = 1; değişken m = 2; değişken r = R { p: &n }; r.p = &m; ver *r.p; }')
 g('omur kapanis deger', 'işlev h(n: tam32) -> işlev() -> tam32 { ver || n + 1; }\nişlev main() -> tam32 { değişken f = h(1); ver f(); }')
+g('goze adresi', 'işlev f(p: &tam32) -> tam32 { ver *p; }\nişlev h(d: Dizi<tam32>) -> tam32 { değişken p = &d[0]; dizi_ekle(d, 5); ver f(&d[1]) + f(p); }\nişlev ac(p: &tam32) -> &tam32 { ver &*p; }\nişlev main() -> tam32 { değişken n = 1; ver h([1, 2]) + *ac(&n); }')
+g('gozedeki basvuru', 'işlev h(d: Dizi<&tam32>) -> &tam32 { ver d[0]; }\nişlev h2(d: Dizi<&tam32>) -> &tam32 { ver &*d[0]; }\nuygula K<tam32> { işlev adr(&kendin) -> &tam32 { ver &kendin.v; } }\nişlev h3(d: Dizi<&K<tam32>>) -> &tam32 { ver d[0].adr(); }\nişlev main() -> tam32 { değişken n = 1; değişken k = K { v: 2 }; ver *h([&n]) + *h2([&n]) + *h3([&k]); }')
 g('sabit kopyasi', 'sabit SB: Dizi<tam32> = [1];\nişlev main() -> tam32 { değişken d = SB; d[0] = 2; ver dizi_al(SB, 0); }')
 g('gizli atama', 'işlev main() -> tam32 { değişken s: sabitsüre<tam32> = sabitsüre_olustur(1); değişken t = s; t = s; değişken n = 1; n = ifşa(t); ver n; }')
 # Gizli `ve`/`veya` dallanmaz; IR'da `gz_` ile başlayan işlevlerde koşullu dal olamaz.

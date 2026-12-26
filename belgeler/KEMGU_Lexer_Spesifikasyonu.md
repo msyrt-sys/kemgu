@@ -554,7 +554,7 @@ Lexer hataları kullanıcı dostu olmalıdır:
 ### 7.1 Hata Formatı
 
 ```
-hata[L001]: kapatılmamış metin literali
+hata[L014]: kapatılmamış metin literali
   --> dosya.kem:12:5
    |
 12 | değişken ad = "Mehmet
@@ -569,15 +569,15 @@ Derleyicinin sözcükleyicide verdiği kodlar [D-1074]:
 
 | Kod | Açıklama |
 |-----|----------|
-| L001 | Kapatılmamış metin literali |
-| L002 | Kapatılmamış raw metin literali |
 | L009 | Boş karakter literali |
 | L010 | Karakter literalinde birden fazla karakter (ya da kapatılmamış karakter literali) |
 | L011 | Geçersiz raw metin başlangıcı |
 | L012 | Kapatılmamış blok yorumu |
 | L013 | Beklenmeyen karakter (NUL baytı dahil) |
+| L014 | Kapatılmamış metin literali |
+| L015 | Kapatılmamış raw metin literali |
 
-L001 ve L002 lineer tiplerde de kullanılır; L004, L005, L007 ve L008 yalnız
+L001, L002, L004, L005, L007 ve L008 yalnız
 [lineer tip](KEMGU_Linear_Types_Spec_V1.md) kodlarıdır. Bu tablonun ilk sürümündeki geçersiz kaçış, sayı biçimi, UTF-8,
 alt çizgi konumu, taban dışı rakam, kod noktası ve ad uzunluğu kodları hiç uygulanmadı.
 

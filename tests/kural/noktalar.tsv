@@ -1,23 +1,23 @@
 nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
-1663208326	parse_hata_konum	hatali_bildir	1	tanı	56	-	gizli
+1663208326	parse_hata_konum	hatali_bildir	1	tanı	58	-	gizli
 1872699760	L013	op_emit	1	tanı	13	-	gizli
 1989570762	L013	op_emit	2	tanı	25	-	gizli
-2074244269	L001	dize_emit	1	tanı	17	-	gizli
+1171640611	L014	dize_emit	1	tanı	18	-	gizli
 1089226027	L009	karakter_emit	1	tanı	14	-	gizli
 2004949441	L010	karakter_emit	1	tanı	15	-	gizli
 1601475966	L011	ham_emit	1	tanı	0	-	izsiz
-1703824450	L002	ham_emit	1	tanı	12	-	gizli
+1484602786	L015	ham_emit	1	tanı	13	-	gizli
 1424673907	L013	lex_et	1	tanı	3	-	gizli
 1428727364	L012	lex_et	1	tanı	11	-	gizli
 491554991	ph_ekle	bekle_buyuk	1	tanı	515	test/check_korpus/tc79_04_sabitsure_buyuk.kem	yakalandı
 1888762465	ph_ekle	kapanis_bekle	1	tanı	1	-	gizli
 1169445354	bekle_k	kapanis_bekle	1	tanı	42	test/check_korpus/tc48_28_ozellik_sag_suslu.kem	yakalandı
 735720256	bekle_k	govde_ac	1	tanı	120	test/check_korpus/tc48_03_parse_blok_suslu.kem	yakalandı
-1653295201	parse_hata_konum	ph_ekle	1	tanı	4617	test/check_korpus/tc149_01_sozcuk_ad_red.kem	yakalandı
-255480014	kod	parse_hata_konum	1	tanı	4669	test/check_korpus/tc120_03_acik_yorum.kem	yakalandı
+1653295201	parse_hata_konum	ph_ekle	1	tanı	4618	test/check_korpus/tc149_01_sozcuk_ad_red.kem	yakalandı
+255480014	kod	parse_hata_konum	1	tanı	4671	test/check_korpus/tc120_03_acik_yorum.kem	yakalandı
 1323240795	ph_ekle	parse_hata_kaydet	1	tanı	3111	test/check_korpus/tc48_06_asm_bilinmeyen_clause.kem	yakalandı
 860445966	P046	bekle_k	1	tanı	75	test/check_korpus/tc48_24_islev_adi_anahtar.kem	yakalandı
-1805205242	ph_ekle	bekle_k	1	tanı	1714	test/check_korpus/tc48_01_parse_hatasi.kem	yakalandı
+1805205242	ph_ekle	bekle_k	1	tanı	1715	test/check_korpus/tc48_01_parse_hatasi.kem	yakalandı
 381481224	P000	bekle	1	tanı	0	-	izsiz
 888915558	P318	parse_generic_args	1	tanı	0	-	izsiz
 770873308	P318	parse_generic_args	2	tanı	36	test/check_korpus/tc79_24_kullanici_bos.kem	yakalandı
@@ -68,10 +68,10 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 770996984	P151	parse_birincil	1	tanı	19	test/kural_korpus/P151_parse_birincil_1.kem	yakalandı
 592742296	P110	parse_birincil	1	tanı	16	test/check_korpus/tc48_84_ifade_parantez.kem	yakalandı
 761733800	P046	parse_birincil	1	tanı	40	-	gizli
-506768936	P010	parse_birincil	1	tanı	739	bozma/3628	yakalandı
+506768936	P010	parse_birincil	1	tanı	741	bozma/3628	yakalandı
 1665245825	P120	parse_sonek	1	tanı	10	-	gizli
 1652803766	P121	parse_sonek	1	tanı	14	test/check_korpus/tc48_86_ifade_indeks_sag.kem	yakalandı
-1623553775	P122	parse_sonek	1	tanı	41	test/kural_korpus/P122_parse_sonek_1.kem	yakalandı
+1623553775	P122	parse_sonek	1	tanı	43	test/kural_korpus/P122_parse_sonek_1.kem	yakalandı
 1703567466	P125	parse_sonek	1	tanı	10	test/kural_korpus/P125_parse_sonek_1.kem	yakalandı
 1627856088	P123	parse_sonek	1	tanı	11	test/kural_korpus/P123_parse_sonek_1.kem	yakalandı
 1653999406	P090	parse_ver	1	tanı	41	test/check_korpus/tc48_01_parse_hatasi.kem	yakalandı
@@ -79,7 +79,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 293463762	P081	parse_degisken	1	tanı	427	test/kural_korpus/P081_parse_degisken_1.kem	yakalandı
 322656395	P082	parse_degisken	1	tanı	502	dil/DT-SOZ-002-1	yakalandı
 334102140	P100	parse_ifade_veya_atama	1	tanı	10	test/check_korpus/tc48_51_atama_nv.kem	yakalandı
-304845899	P101	parse_ifade_veya_atama	1	tanı	248	test/kural_korpus/P101_parse_ifade_veya_atama_1.kem	yakalandı
+304845899	P101	parse_ifade_veya_atama	1	tanı	250	test/kural_korpus/P101_parse_ifade_veya_atama_1.kem	yakalandı
 40202225	P200	parse_icin	1	tanı	9	test/kural_korpus/P200_parse_icin_1.kem	yakalandı
 61277638	P201	parse_icin	1	tanı	19	test/check_korpus/tc48_53_icin_iki_nokta.kem	yakalandı
 1948483811	P240	parse_guvensiz	1	tanı	4	test/kural_korpus/P240_parse_guvensiz_1.kem	yakalandı
@@ -124,7 +124,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 960568609	P267	parse_satirici_asm	1	tanı	28	test/kural_korpus/P267_parse_satirici_asm_1.kem	yakalandı
 211988239	P070	parse_blok	1	tanı	26	test/check_korpus/tc48_03_parse_blok_suslu.kem	yakalandı
 701100243	P010	parse_blok	1	tanı	2	-	gizli
-224445752	P071	parse_blok	1	tanı	54	test/kural_korpus/P071_parse_blok_1.kem	yakalandı
+224445752	P071	parse_blok	1	tanı	55	test/kural_korpus/P071_parse_blok_1.kem	yakalandı
 105950073	RT006	parse_islev_genel	1	tanı	8	test/check_korpus/tc48_74_degistirici_rt_iki_kez.kem	yakalandı
 1359129947	P039	parse_islev_genel	1	tanı	10	test/check_korpus/tc48_75_degistirici_ciplak_iki_kez.kem	yakalandı
 2059997159	P018	parse_islev_genel	1	tanı	17	test/check_korpus/tc48_76_degistirici_islev_yok.kem	yakalandı
@@ -175,27 +175,27 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 971322050	P001	parse_ust_oge	1	tanı	2100	test/gomulu_korpus/lsp_614894decf.kem	yakalandı
 1768129008	T024	bag_cakismalari	1	tanı	2	test/kural_korpus/T024_bag_cakismalari_1.kem	yakalandı
 1288943714	SERIT	vek_serit_denetle	1	çalışma	4	test/cg_korpus/cg_vektor_yukle.kem	yakalandı
-816392645	YUKLE	vek_dizi_uret	1	çalışma	12	test/cg_korpus/cg_bos_baglama.kem	yakalandı
+816392645	YUKLE	vek_dizi_uret	1	çalışma	10	test/cg_korpus/cg_vektor_yukle.kem	yakalandı
 645569621	DIZI_AL	dizi_yapi_al_emit	1	çalışma	90	stdlib/json.kem	yakalandı
 163343847	DIZI_YAZ	dizi_yapi_yaz_emit	1	çalışma	13	test/cg_korpus/cg_baglam_yazma.kem	yakalandı
 1206242971	BOLME	ifade_uret_ic	1	çalışma	54	stdlib/bit.kem	yakalandı
 2079968438	KAYDIRMA	ifade_uret_ic	1	çalışma	20	stdlib/kripto/anahtar.kem	yakalandı
-646475966	DIZI_YAZ	ifade_uret_ic	1	çalışma	35	stdlib/eslem.kem	yakalandı
+646475966	DIZI_YAZ	ifade_uret_ic	1	çalışma	34	stdlib/eslem.kem	yakalandı
 1796751060	DIZI_AL	ifade_uret_ic	1	çalışma	132	stdlib/dosya.kem	yakalandı
-1913745262	DIZI_AL	ifade_uret_ic	2	çalışma	156	stdlib/arama.kem	yakalandı
+1913745262	DIZI_AL	ifade_uret_ic	2	çalışma	157	stdlib/arama.kem	yakalandı
 523084080	KOD_GECERLI	ifade_uret_ic	1	çalışma	4	stdlib/json.kem	yakalandı
 482274766	KOD_METIN	ifade_uret_ic	1	çalışma	14	stdlib/dosya.kem	yakalandı
-1071061946	DIZI_AL	deyim_uret	1	çalışma	102	stdlib/arama.kem	yakalandı
-207025092	DIZI_YAZ	deyim_uret	1	çalışma	39	stdlib/dizi.kem	yakalandı
+1071061946	DIZI_AL	deyim_uret	1	çalışma	103	stdlib/arama.kem	yakalandı
+207025092	DIZI_YAZ	deyim_uret	1	çalışma	41	stdlib/dizi.kem	yakalandı
 693059675	CP006	odunc_kacis	1	tanı	202	test/check_korpus/d3_odunc_cesit.kem	yakalandı
-1822347675	MUAF	odunc_kacis	1	muafiyet	15146	stdlib/ag.kem	yakalandı
+1822347675	MUAF	odunc_kacis	1	muafiyet	15156	stdlib/ag.kem	yakalandı
 28141651	E013	arite_arg_kontrol	1	tanı	20	test/check_korpus/tc16_01_e013.kem	yakalandı
 1316036785	LR002	arite_arg_kontrol	1	tanı	2	garanti/ihlal/L turbofish iki	yakalandı
 1914636902	T001	arite_arg_kontrol	1	tanı	2	garanti/ihlal/T yerlesik	yakalandı
 1796627420	T001	arite_arg_kontrol	2	tanı	16	-	gizli
 470903626	T001	arite_arg_kontrol	3	tanı	3	-	aynı
 41287401	T001	arite_arg_kontrol	4	tanı	4	-	aynı
-1970458239	T001	arite_arg_kontrol	5	tanı	22	bozma/8573	yakalandı
+1970458239	T001	arite_arg_kontrol	5	tanı	21	bozma/8573	yakalandı
 1872943474	CT003	arite_arg_kontrol	1	tanı	1	garanti/ihlal/C uygula1	yakalandı
 1820041157	T001	arite_arg_kontrol	6	tanı	28	test/gomulu_korpus/tip_kontrol_8f574fba70.kem	yakalandı
 1281929192	T014	arite_arg_kontrol	1	tanı	4	test/kural_korpus/T014_arite_arg_kontrol_1.kem	yakalandı
@@ -217,16 +217,15 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1915150567	T001	metot_arg_kontrol	5	tanı	35	bozma/3795	yakalandı
 1798287709	T001	metot_arg_kontrol	6	tanı	11	test/kural_korpus/T001_metot_arg_kontrol_6.kem	yakalandı
 1873813656	T044	tf_on_kontrol	1	tanı	21	test/moduller/ana_c27_turbofish_hata.kem	yakalandı
-288319334	MUAF	tf_on_kontrol	1	muafiyet	66	test/cg_korpus/cg_dizi_literal_cikarsama.kem	yakalandı
-1294733103	V001	vek_tip_kontrol	1	tanı	13	bozma/4462	yakalandı
+288319334	MUAF	tf_on_kontrol	1	muafiyet	65	test/cg_korpus/cg_dizi_literal_cikarsama.kem	yakalandı
+1294733103	V001	vek_tip_kontrol	1	tanı	12	bozma/4462	yakalandı
 1332392310	V002	vek_tip_kontrol	1	tanı	18	test/gomulu_korpus/simd_00440bef53.kem	yakalandı
-245180111	V001	serit_ornek	1	tanı	3	test/kural_korpus/V001_serit_ornek_1.kem	yakalandı
 174770390	V006	vek_ikili_kontrol	1	tanı	1	test/kural_korpus/V006_vek_ikili_kontrol_1.kem	yakalandı
 166599864	V004	vek_ikili_kontrol	1	tanı	12	test/gomulu_korpus/simd_684f8d1445.kem	yakalandı
 211880509	V003	vek_ikili_kontrol	1	tanı	21	test/gomulu_korpus/simd_a5d19765fe.kem	yakalandı
 137131663	V005	vek_ikili_kontrol	1	tanı	9	test/gomulu_korpus/simd_e17c78834e.kem	yakalandı
 903572762	MUAF	vek_ikili_kontrol	1	muafiyet	1	-	değişti
-1682352305	sekil_hata	vek_hata	1	tanı	70	test/gomulu_korpus/simd_a484388143.kem	yakalandı
+1682352305	sekil_hata	vek_hata	1	tanı	68	test/gomulu_korpus/simd_a484388143.kem	yakalandı
 509625043	T028	dizi_arite_kontrol	1	tanı	33	bozma/148	yakalandı
 1001959895	T001	dizi_arite_kontrol	1	tanı	2	test/kural_korpus/T001_dizi_arite_kontrol_1.kem	yakalandı
 582082669	T001	dizi_arite_kontrol	2	tanı	20	bozma/1426	yakalandı
@@ -239,11 +238,10 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 499160343	V020	vek_dizi_kontrol	1	tanı	2	test/kural_korpus/V020_vek_dizi_kontrol_1.kem	yakalandı
 906704811	V001	vek_dizi_kontrol	1	tanı	3	test/kural_korpus/V001_vek_dizi_kontrol_1.kem	yakalandı
 80331949	V020	vek_dizi_kontrol	2	tanı	2	test/kural_korpus/V020_vek_dizi_kontrol_2.kem	yakalandı
-246894798	V011	vek_dizi_kontrol	1	tanı	2	dil/DT-TIP-008-4	yakalandı
-2076415648	T001	vek_dizi_kontrol	1	tanı	4	dil/DT-TIP-008-5	yakalandı
+246894798	V011	vek_dizi_kontrol	1	tanı	2	dil/DT-TIP-008-3	yakalandı
+2076415648	T001	vek_dizi_kontrol	1	tanı	4	dil/DT-TIP-008-4	yakalandı
 1363599132	sekil_hata	vek_cagri_kontrol	1	tanı	57	test/gomulu_korpus/simd_d16ad0bfb9.kem	yakalandı
 1786582651	V001	vek_cagri_kontrol	1	tanı	24	bozma/4245	yakalandı
-1937000385	V001	vek_cagri_kontrol	2	tanı	2	test/kural_korpus/V001_vek_cagri_kontrol_2.kem	yakalandı
 1102492871	V020	vek_cagri_kontrol	1	tanı	3	bozma/4469	yakalandı
 666220400	T001	vek_cagri_kontrol	1	tanı	2	test/kural_korpus/T001_vek_cagri_kontrol_1.kem	yakalandı
 1684948931	V009	vek_cagri_kontrol	1	tanı	12	test/gomulu_korpus/simd_a484388143.kem	yakalandı
@@ -259,15 +257,15 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1143921359	T043	ifade_tip_ic	2	tanı	314	test/check_korpus/tc103_01_yapici_dizi_baglam.kem	yakalandı
 858384985	T043	ifade_tip_ic	3	tanı	1	test/check_korpus/tc144_01_kesirli_tasan_red.kem	yakalandı
 1508276674	DRF001	lam_donus_yaz	1	tanı	3	test/kural_korpus/DRF001_lam_donus_yaz_1.kem	yakalandı
-1293774477	T001	t001_lambda_kontrol	1	tanı	201	test/check_korpus/tc149_02_acik_tip_sonuc_red.kem	yakalandı
+1293774477	T001	t001_lambda_kontrol	1	tanı	200	test/check_korpus/tc149_02_acik_tip_sonuc_red.kem	yakalandı
 244295270	T001	t001_kontrol	1	tanı	0	-	izsiz
 823599072	T001	t001_kontrol_ic	1	tanı	0	-	izsiz
 673074778	T001	t001_kontrol_ic	2	tanı	1141	test/check_korpus/tc109_01_annotasyonsuz_cagri_yapi.kem	yakalandı
 1176571298	MUAF	t001_kontrol_ic	1	muafiyet	78	-	değişti
 1596480536	MUAF	t001_kontrol_ic	2	muafiyet	55	-	değişti
 1062485858	kod	yon_ters_ekle	1	tanı	16	-	gizli
-512781708	MUAF	yon_ters_ekle	1	muafiyet	15634	test/cg_korpus/cg7c_nested.kem	yakalandı
-127482934	MUAF	yon_ters_ekle	2	muafiyet	653	stdlib/json.kem	yakalandı
+512781708	MUAF	yon_ters_ekle	1	muafiyet	15644	test/cg_korpus/cg7c_nested.kem	yakalandı
+127482934	MUAF	yon_ters_ekle	2	muafiyet	652	stdlib/json.kem	yakalandı
 1889406112	MUAF	yon_ters_ekle	3	muafiyet	73	-	aynı
 821948988	T020	t020_ekle	1	tanı	128	garanti/modul/31 tek	yakalandı
 317055730	T020	t020_yapici	1	tanı	18	-	aynı
@@ -287,11 +285,11 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1570175391	T001	t001_ikili_kontrol	1	tanı	23	bozma/1037	yakalandı
 1151313957	T001	t001_ikili_kontrol	2	tanı	4	-	gizli
 865638579	T001	t001_ikili_kontrol	3	tanı	334	test/arayuz/imza_param_tipi.kem	yakalandı
-715189213	MUAF	t001_ikili_kontrol	1	muafiyet	7413	-	aynı
+715189213	MUAF	t001_ikili_kontrol	1	muafiyet	7414	-	aynı
 866761319	MUAF	t001_ikili_kontrol	2	muafiyet	60	-	değişti
-1152289521	MUAF	t001_ikili_kontrol	3	muafiyet	247	-	değişti
+1152289521	MUAF	t001_ikili_kontrol	3	muafiyet	246	-	değişti
 1523195730	MUAF	t001_ikili_kontrol	4	muafiyet	4	stdlib/temel/matematik.kem	yakalandı
-768421828	MUAF	t001_ikili_kontrol	5	muafiyet	831	stdlib/kripto/cekirdek/sifre_cekirdek.kem	yakalandı
+768421828	MUAF	t001_ikili_kontrol	5	muafiyet	828	stdlib/kripto/cekirdek/sifre_cekirdek.kem	yakalandı
 885292670	MUAF	t001_ikili_kontrol	6	muafiyet	2	-	aynı
 410284348	CT001	t004_kontrol	1	tanı	3	garanti/ihlal/C ve cagri	yakalandı
 1914550683	T004	t004_kontrol	1	tanı	108	test/check_korpus/tc3f_02_mantik_t004.kem	yakalandı
@@ -300,9 +298,9 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 325149522	T001	tekli_kontrol	1	tanı	4	bozma/7566	yakalandı
 174600936	T001	tekli_kontrol	2	tanı	5	bozma/7996	yakalandı
 371397479	G001	tekli_kontrol	1	tanı	56	test/check_korpus/tc8_01_g001_deref.kem	yakalandı
-992875904	T022	tekli_kontrol	1	tanı	228	test/check_korpus/c6_001_alan_indeks.kem	yakalandı
+992875904	T022	tekli_kontrol	1	tanı	229	test/check_korpus/c6_001_alan_indeks.kem	yakalandı
 572998714	T022	tekli_kontrol	2	tanı	14	garanti/ihlal/S ust sabit ref	yakalandı
-283490108	T003	tekli_kontrol	1	tanı	15	test/check_korpus/tc162_01_generic_vektor_neg_red.kem	yakalandı
+283490108	T003	tekli_kontrol	1	tanı	14	test/check_korpus/tc3f_03_tekli_neg_t003.kem	yakalandı
 918130774	T028	tekli_kontrol	1	tanı	12	test/check_korpus/tc5d_03_tekli_bit_t028.kem	yakalandı
 363504057	T004	tekli_kontrol	1	tanı	24	test/check_korpus/tc3f_04_tekli_degil_t004.kem	yakalandı
 2049909071	L004	tekli_kontrol	1	tanı	145	test/check_korpus/tc5b_03_l004.kem	yakalandı
@@ -317,7 +315,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 557636429	E004	cast_kontrol	2	tanı	7	test/kural_korpus/E004_cast_kontrol_2.kem	yakalandı
 984313877	E012	sabit_gez	1	tanı	15	test/kural_korpus/E012_sabit_gez_1.kem	yakalandı
 579306668	G001	g001_hata	1	tanı	87	test/check_korpus/tc42_01_ham_bellek_guvensiz.kem	yakalandı
-478388182	kod	sekil_hata	1	tanı	5540	test/arayuz/imza_param_tekkez.kem	yakalandı
+478388182	kod	sekil_hata	1	tanı	5550	test/arayuz/imza_param_tekkez.kem	yakalandı
 1781534678	sekil_hata	t011_kontrol	1	tanı	2	test/kural_korpus/T011_t011_kontrol_2.kem	yakalandı
 831851072	T011	t011_kontrol	1	tanı	109	test/gomulu_korpus/parser_ade1fa7ab4.kem	yakalandı
 161137149	T048	t011_kontrol	1	tanı	6	test/kural_korpus/T048_t011_kontrol_1.kem	yakalandı
@@ -331,16 +329,16 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1456970459	T024	uygunluk_kontrol	2	tanı	2	test/kural_korpus/T024_uygunluk_kontrol_2.kem	yakalandı
 1651312622	T049	uygunluk_kontrol	1	tanı	2	test/kural_korpus/T049_uygunluk_kontrol_1.kem	yakalandı
 2070173268	T049	uygunluk_kontrol	2	tanı	6	test/kural_korpus/T049_uygunluk_kontrol_2.kem	yakalandı
-338350915	MUAF	uygunluk_kontrol	1	muafiyet	618	test/cg_korpus/cg_ad_cakismasi.kem	yakalandı
+338350915	MUAF	uygunluk_kontrol	1	muafiyet	617	test/cg_korpus/cg_ad_cakismasi.kem	yakalandı
 367390857	T024	bildirim_sinirlari	1	tanı	3	test/kural_korpus/T024_bildirim_sinirlari_1.kem	yakalandı
 731010311	T031	bildirim_sinirlari	1	tanı	46	test/gomulu_korpus/parser_0b00f4c66f.kem	yakalandı
 1305168083	CT006	ct006_tip_kontrol	1	tanı	8	test/gomulu_korpus/sabitsure_59fa3cbc67.kem	yakalandı
 1422006633	CT006	ct006_tip_kontrol	2	tanı	44	test/kural_korpus/CT006_ct006_tip_kontrol_2.kem	yakalandı
 1941601345	sekil_hata	ct_arg_sizinti	1	tanı	2	-	değişti
-1518719007	MUAF	ct_arg_sizinti	1	muafiyet	1014	-	aynı
-1133281701	MUAF	ct_arg_sizinti	2	muafiyet	8150	stdlib/kripto/anahtar.kem	yakalandı
-881570099	MUAF	ct_arg_sizinti	3	muafiyet	2076	stdlib/kripto/cekirdek/sifre_cekirdek.kem	yakalandı
-720315536	MUAF	ct_arg_sizinti	4	muafiyet	367	-	aynı
+1518719007	MUAF	ct_arg_sizinti	1	muafiyet	1009	-	aynı
+1133281701	MUAF	ct_arg_sizinti	2	muafiyet	8145	stdlib/kripto/anahtar.kem	yakalandı
+881570099	MUAF	ct_arg_sizinti	3	muafiyet	2090	stdlib/kripto/cekirdek/sifre_cekirdek.kem	yakalandı
+720315536	MUAF	ct_arg_sizinti	4	muafiyet	366	-	aynı
 715190266	CT005	ct_cagri_kontrol	1	tanı	62	test/gomulu_korpus/sabitsure_71ca7af697.kem	yakalandı
 686182819	CT006	ct_cagri_kontrol	1	tanı	27	-	gizli
 837746713	CT006	ct_cagri_kontrol	2	tanı	44	bozma/11142	yakalandı
@@ -398,7 +396,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1690855021	T022	asm_operand_kontrol	1	tanı	13	test/kural_korpus/T022_asm_operand_kontrol_1.kem	yakalandı
 891727619	AS001	as001_kontrol	1	tanı	128	test/cg_korpus/cg_asm_cok_diyez.kem	yakalandı
 1073584893	G003	g003_kontrol	1	tanı	68	test/check_korpus/tc68_01_g003_yerlesik.kem	yakalandı
-1309486308	MUAF	g003_kontrol	1	muafiyet	6164	-	değişti
+1309486308	MUAF	g003_kontrol	1	muafiyet	6158	-	değişti
 2037505354	T042	m002_yol_kontrol	1	tanı	1	test/moduller/ana_son_parca_hata.kem	yakalandı
 1235649956	T016	m002_yol_kontrol	1	tanı	40	test/gomulu_korpus/parser_53b0c53384.kem	yakalandı
 1353700382	T016	m002_yol_kontrol	2	tanı	7	bozma/9761	yakalandı
@@ -412,7 +410,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1211870792	M003	m002_yapici_kontrol	1	tanı	41	bozma/122	yakalandı
 883039215	M004	m004_arg_kontrol	1	tanı	64	test/check_korpus/tc14_03_m004.kem	yakalandı
 766200405	M004	m004_arg_kontrol	2	tanı	2	test/kural_korpus/M004_m004_arg_kontrol_2.kem	yakalandı
-1521253059	M004	m004_arg_kontrol	3	tanı	11	bozma/3856	yakalandı
+1521253059	M004	m004_arg_kontrol	3	tanı	10	bozma/3856	yakalandı
 295921670	M002	m002_desen_kontrol	1	tanı	37	bozma/7355	yakalandı
 274793009	M003	m002_desen_kontrol	1	tanı	45	bozma/1898	yakalandı
 1064250823	E011	kuresel_kisit_kontrol	1	tanı	26	bozma/4756	yakalandı
@@ -433,16 +431,16 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 265027626	T013	dizi_eleman_kontrol	2	tanı	13	-	gizli
 2026582204	T013	dizi_eleman_kontrol	3	tanı	24	-	gizli
 1722787103	T013	dizi_eleman_kontrol	4	tanı	36	-	gizli
-296261001	T013	dizi_eleman_kontrol	5	tanı	2	-	gizli
+296261001	T013	dizi_eleman_kontrol	5	tanı	1	-	gizli
 144819251	T013	dizi_eleman_kontrol	6	tanı	4	-	gizli
 2141648037	T013	dizi_eleman_kontrol	7	tanı	33	test/kural_korpus/T013_dizi_eleman_kontrol_7.kem	yakalandı
 1863969076	T013	dizi_eleman_kontrol	8	tanı	5	garanti/modul/16 tek	yakalandı
 404674978	T013	dizi_eleman_kontrol	9	tanı	1	-	gizli
-79857972	T013	dizi_eleman_kontrol	10	tanı	45	test/check_korpus/tc47_02_dizi_sayisal_karisim.kem	yakalandı
+79857972	T013	dizi_eleman_kontrol	10	tanı	44	test/check_korpus/tc47_02_dizi_sayisal_karisim.kem	yakalandı
 1942337954	T013	dizi_eleman_kontrol	11	tanı	0	-	izsiz
 1791813656	T013	dizi_eleman_kontrol	12	tanı	20	test/kural_korpus/T013_dizi_eleman_kontrol_12.kem	yakalandı
 499898510	T013	dizi_eleman_kontrol	13	tanı	4	garanti/modul/17 tek	yakalandı
-1523314905	MUAF	dizi_eleman_kontrol	1	muafiyet	31	test/cg_korpus/cg_generic_cikarim.kem	yakalandı
+1523314905	MUAF	dizi_eleman_kontrol	1	muafiyet	29	test/cg_korpus/cg_generic_cikarim.kem	yakalandı
 176363183	T014	dizi_eleman_kontrol	2	muafiyet	1180	stdlib/dosya.kem	yakalandı
 1913491649	T045	t009_alan_kontrol	1	tanı	12	test/cli_korpus/ileti_ara.kem	yakalandı
 1953890034	T009	t009_alan_kontrol	1	tanı	161	test/check_korpus/tc110_01_esles_alan_skrutini.kem	yakalandı
@@ -450,7 +448,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1083892362	T007	t007_kontrol	2	tanı	13	garanti/ihlal/U alan	yakalandı
 933089820	T007	t007_kontrol	3	tanı	17	bozma/9678	yakalandı
 704202687	T007	t007_kontrol	4	tanı	6	garanti/ihlal/N secimlik alan	yakalandı
-707321280	MUAF	t007_kontrol	1	muafiyet	203	test/cg_korpus/cg_g107_ornek_metodu.kem	yakalandı
+707321280	MUAF	t007_kontrol	1	muafiyet	204	test/cg_korpus/cg_g107_ornek_metodu.kem	yakalandı
 857836666	MUAF	t007_kontrol	2	muafiyet	17	test/cg_korpus/cg_ozellik_dagitim.kem	yakalandı
 665250684	T027	t027_kontrol	1	tanı	26	test/cg_korpus/cg_red_icin_koleksiyon.kem	yakalandı
 1051704006	T027	t027_kontrol	2	tanı	3	bozma/10831	yakalandı
@@ -466,8 +464,8 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 406268346	T006	t006_kontrol	3	tanı	18	bozma/4406	yakalandı
 106150937	T006	t006_kontrol	4	tanı	87	bozma/728	yakalandı
 71322705	MUAF	t006_kontrol	1	muafiyet	1	test/cg_korpus/cg_kapanis_cagri_hedefi.kem	yakalandı
-491331051	MUAF	t006_kontrol	2	muafiyet	11756	stdlib/ag.kem	yakalandı
-1783508349	MUAF	t006_kontrol	3	muafiyet	1100	-	aynı
+491331051	MUAF	t006_kontrol	2	muafiyet	11760	stdlib/ag.kem	yakalandı
+1783508349	MUAF	t006_kontrol	3	muafiyet	1114	-	aynı
 1948956894	MUAF	t006_kontrol	4	muafiyet	0	-	izsiz
 53315656	MUAF	t006_kontrol	5	muafiyet	3	bozma/3352	yakalandı
 1975108929	CT002	indeks_kontrol	1	tanı	50	test/gomulu_korpus/sabitsure_1b0fb9b01b.kem	yakalandı
@@ -480,7 +478,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1803910265	T001	desen_tur_denetle	1	tanı	51	test/check_korpus/tc99_07_desen_turu.kem	yakalandı
 1610670055	M001	m001_yaz	1	tanı	132	test/gomulu_korpus/llvm_ac87bfc83a.kem	yakalandı
 1733776354	M001	m001_kontrol	1	tanı	132	test/gomulu_korpus/llvm_ac87bfc83a.kem	yakalandı
-884478707	MUAF	m001_kontrol	1	muafiyet	2472	stdlib/dosya.kem	yakalandı
+884478707	MUAF	m001_kontrol	1	muafiyet	2474	stdlib/dosya.kem	yakalandı
 380126217	L005	l005_yaz	1	tanı	75	test/gomulu_korpus/linear_10d0960a8c.kem	yakalandı
 77522464	L005	lin_dongu_birlestir	1	tanı	33	test/gomulu_korpus/linear_10d0960a8c.kem	yakalandı
 1812146183	L005	lin_kol_yaz	1	tanı	42	test/gomulu_korpus/linear_1857b666e2.kem	yakalandı
@@ -493,8 +491,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 690232601	L002	lin_atama	1	tanı	2	test/kural_korpus/L002_lin_atama_1.kem	yakalandı
 845935354	L001	lin_atama	2	tanı	2	test/kural_korpus/L001_lin_atama_2.kem	yakalandı
 869347828	MUAF	lin_atama	1	muafiyet	1	-	aynı
-1690974756	V001	goz_coz	1	tanı	4	dil/DT-TIP-008-2	yakalandı
-1626947031	CT003	goz_coz	1	tanı	13	test/moduller/ana_gizli_generic_modul_red.kem	yakalandı
+1626947031	CT003	goz_coz	1	tanı	12	test/moduller/ana_gizli_generic_modul_red.kem	yakalandı
 1876053157	LR002	lin_generic_kontrol	1	tanı	9	garanti/ihlal/L uygula1 iki	yakalandı
 1525476849	T009	desen_yapi_dogrula	1	tanı	18	test/gomulu_korpus/linear_bce83a2bce.kem	yakalandı
 1553236930	T045	desen_yapi_dogrula	1	tanı	5	test/kural_korpus/T045_desen_yapi_dogrula_1.kem	yakalandı
@@ -510,10 +507,10 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 392085890	G005	g005_dogrudan_kontrol	1	tanı	46	-	gizli
 1920598169	L002	lin_tuket_dugum	1	tanı	356	test/check_korpus/lineer_closure_hata.kem	yakalandı
 1802719523	L002	lin_tuket_dugum	2	tanı	17	test/gomulu_korpus/linear_a26c7513e9.kem	yakalandı
-1754213492	MUAF	lin_tuket_dugum	1	muafiyet	294	test/cg_korpus/cg_g107_ornek_metodu.kem	yakalandı
+1754213492	MUAF	lin_tuket_dugum	1	muafiyet	292	test/cg_korpus/cg_g107_ornek_metodu.kem	yakalandı
 50818990	L001	lin_kapanis	1	tanı	912	test/check_korpus/tc22_01_dosya_lineer.kem	yakalandı
 599989548	T022	salt_dizi_kontrol	1	tanı	23	test/check_korpus/tc140_05_salt_dizi_red.kem	yakalandı
-1719090876	RT005	kontrol_dugum	1	tanı	1206	-	gizli
+1719090876	RT005	kontrol_dugum	1	tanı	1220	-	gizli
 1187076135	T024	kontrol_dugum	1	tanı	536	dil/DT-MOD-001-1	yakalandı
 457315981	G002	kontrol_dugum_ic	1	tanı	37	test/gomulu_korpus/tip_kontrol_6ba79e9147.kem	yakalandı
 278961112	T043	kontrol_dugum_ic	1	tanı	11	test/kural_korpus/T043_kontrol_dugum_ic_1.kem	yakalandı
@@ -549,7 +546,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1814834286	T001	kontrol_dugum_ic	4	tanı	12	-	aynı
 455810296	T001	kontrol_dugum_ic	5	tanı	2	garanti/ihlal/T alan yaz	yakalandı
 1397558988	LR002	kontrol_dugum_ic	3	tanı	1	test/kural_korpus/LR002_kontrol_dugum_ic_3.kem	yakalandı
-35802434	T001	kontrol_dugum_ic	6	tanı	3	test/kural_korpus/T001_kontrol_dugum_ic_6.kem	yakalandı
+35802434	T001	kontrol_dugum_ic	6	tanı	2	test/kural_korpus/T001_kontrol_dugum_ic_6.kem	yakalandı
 396964612	T047	kontrol_dugum_ic	1	tanı	2	test/kural_korpus/T047_kontrol_dugum_ic_1.kem	yakalandı
 1849086179	E012	kontrol_dugum_ic	1	tanı	41	bozma/10877	yakalandı
 93964185	CT003	kontrol_dugum_ic	2	tanı	63	test/gomulu_korpus/sabitsure_a39fde5f7a.kem	yakalandı
@@ -564,19 +561,20 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 1965391316	T001	kontrol_dugum_ic	7	tanı	81	test/check_korpus/tc83_01_dizi_eleman_tipi.kem	yakalandı
 1147361980	T022	kontrol_dugum_ic	4	tanı	55	test/check_korpus/tc3h_03_lvalue_t022.kem	yakalandı
 1923020559	CT003	kontrol_dugum_ic	3	tanı	29	garanti/ihlal/C atama2	yakalandı
-1704616005	T001	kontrol_dugum_ic	8	tanı	170	test/check_korpus/tc3h_02_atama_t001.kem	yakalandı
+1704616005	T001	kontrol_dugum_ic	8	tanı	169	test/check_korpus/tc3h_02_atama_t001.kem	yakalandı
 312299731	T001	kontrol_dugum_ic	9	tanı	60	garanti/modul/09 tek	yakalandı
 2003026829	T002	kontrol_dugum_ic	7	tanı	79	test/check_korpus/tc4_05_bilinmeyen_yapi.kem	yakalandı
 544719670	T017	kontrol_dugum_ic	1	tanı	151	bozma/2468	yakalandı
 338552682	T045	kontrol_dugum_ic	1	tanı	4	test/kural_korpus/T045_kontrol_dugum_ic_1.kem	yakalandı
 592071447	T001	kontrol_dugum_ic	10	tanı	238	test/check_korpus/tc4_04_alan_tip.kem	yakalandı
-1414364033	T001	kontrol_dugum_ic	11	tanı	50	garanti/modul/14 tek	yakalandı
+1414364033	T001	kontrol_dugum_ic	11	tanı	49	garanti/modul/14 tek	yakalandı
 649855453	T012	kontrol_dugum_ic	1	tanı	82	test/check_korpus/tc4_03_eksik_alan.kem	yakalandı
 387768273	T024	tpg_cakisma	1	tanı	3	test/kural_korpus/T024_tpg_cakisma_1.kem	yakalandı
 1894160211	T050	boy_gez	1	tanı	13	test/check_korpus/tc150_01_sonsuz_tip_red.kem	yakalandı
 741247747	T024	kontrol_yapi_alanlari_ic	1	tanı	121	bozma/43	yakalandı
-1716577088	G006	om_coz	1	tanı	144	test/check_korpus/tc141_02_sabit_adres_kacar.kem	yakalandı
-1243235316	G006	om_bildir	1	tanı	144	test/check_korpus/tc141_02_sabit_adres_kacar.kem	yakalandı
+896847624	T052	kontrol_yapi_alanlari_ic	1	tanı	3	test/check_korpus/tc159_01_cesit_257_red.kem	yakalandı
+1716577088	G006	om_coz	1	tanı	158	test/check_korpus/tc141_02_sabit_adres_kacar.kem	yakalandı
+1243235316	G006	om_bildir	1	tanı	158	test/check_korpus/tc141_02_sabit_adres_kacar.kem	yakalandı
 1368613254	T024	kontrol_govde_ic	1	tanı	13	test/kural_korpus/T024_kontrol_govde_ic_1.kem	yakalandı
 1992196099	T047	kontrol_govde_ic	1	tanı	647	bozma/9	yakalandı
 2082052648	dup_kod	dup_isle	1	tanı	103	test/check_korpus/tc2_01_cift_tanim.kem	yakalandı
@@ -587,7 +585,7 @@ nokta	kod	işlev	sıra	tür	dosya	ilk_test	sınıf
 24865343	T041	yol_gizliligi	2	tanı	2	test/kural_korpus/T041_yol_gizliligi_2.kem	yakalandı
 18096037	dizi_al	modul_yukle	1	tanı	2	-	gizli
 80650661	gkod	modul_kullanlari	1	tanı	4	test/moduller/ana_d1069_ad_hata.kem	yakalandı
-213762203	dizi_al	modul_govde_tanilari_tasi	1	tanı	10	test/moduller/ana_g48_konum.kem	yakalandı
+213762203	dizi_al	modul_govde_tanilari_tasi	1	tanı	11	test/moduller/ana_d1098_hata.kem	yakalandı
 1790469164	T024	kullan_yukle_hepsi	1	tanı	7	test/moduller/ana_d1067_metot_hata.kem	yakalandı
 1280831390	T046	kullan_yukle_hepsi	1	tanı	3	test/kural_korpus/T046_kullan_yukle_hepsi_1.kem	yakalandı
 1906613886	T051	kullan_yukle_hepsi	1	tanı	2	test/moduller/ana_d1072_kendi_hata.kem	yakalandı

@@ -1022,7 +1022,7 @@
       Yapilacak: `alici_tn`e lambda ve secimlik/sonuc kurucusu icin turetilmis tip dugumu (`tn_uret`).
 - [x] (KAPANDI D-1038; sessizdi: `kimlik(&n).b` 0 veriyordu) G87 [M] (D-1024, H2) generic islev BASVURU tipiyle cagrilinca ozellestirme bozuk: `kimlik(&m)` (m: tam64) `kimlik$i64`e, `kutula(&n)`
       `K$i32`ye gidiyor (isaretci yerine deger genisligi). Cogu gecersiz IR (SESLI), `kutula`da imza uyusmazligi sessiz olabilir. Eskiden beri.
-- [ ] G88 [S] (D-1024, H3) garanti envanterinde ACIK kalan tek satir: B `&d[0]` gozenin KOPYASINI gosterir, dizi degisince eski
+- [x] (KAPANDI D-1110: kopya anlami korunur, kacan adres G006) G88 [S] (D-1024, H3) garanti envanterinde ACIK kalan tek satir: B `&d[0]` gozenin KOPYASINI gosterir, dizi degisince eski
       degeri okur. Lineer 13 + yetki 2 D-1027, sabit sure 3 + degismezlik 2 D-1028, paylasim 8 D-1039.
 - [x] (KAPANDI D-1042) G89 [S] (D-1027, H4) dogrudan arguman verilen yakalayan kapanisin ortami `malloc`la ayrilir, serbest birakilmaz (`tek(|| k)`; D-507'nin bilinen
       siniri). `tekkez<işlev(..)>` parametresi tam bir kez cagrildigi icin cagridan sonra serbest birakilabilir; duz `işlev` icin kacis kaniti gerekir.
@@ -1050,8 +1050,16 @@
 - [x] G107 (✓ D-1056) [M] (D-1040, H2) iki modülün aynı adlı yapılarının aynı adlı metotları ve `uygula K<tam64>` + `uygula K<metin>` aynı simgeyi
       paylaşır; bugün T024 ile reddedilir (sessiz değil). Kaldırmak için metot anahtarına modül ve tip argümanı girmeli.
 - [x] (KAPANDI D-1043) G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
-- [ ] G109 [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
+- [x] G109 (✓ D-1110) [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
       isteyen kullanım için derleyici uyarısı düşünülmeli.
+- [ ] G170 [S] (D-1110 sırasında ölçüldü, eski, SESLİ) vektörde `v[0]` denetimden geçiyor ("OK"), üretilen IR geçersiz (`kdl_dizi_al_tam(ptr <4 x i32>)`, clang reddi).
+      Ya `v[i]` `vektor_eleman_al`a inmeli ya da denetleyici T0xx ile reddetmeli; `&v[i]` de aynı yoldan.
+- [x] G172 (✓ 2026-12-26: varsayılan `yerlesik.md`de, örnek şeritten bağımsız) [S] (D-1110 sırasında ölçüldü, D-1076'dan beri) `calistir_anotasyon` kırmızı: `cg_vektor_yukle.kem:98` `f: vektör<kesirli32, 2> = vektor_doldur(0.5)` annotasyonu silinince
+      42 → 9, sessiz. Bağlamsız `vektor_doldur` 4 şerit varsayar (D-1037), `vektor_yukle` ise V011 verir. Karar: `vektor_doldur` da V011 versin (kabul edilen programı daraltır)
+      ya da 4 şerit dil tanımına yazılsın ve örnek şeritleri tek tek sınasın.
+- [ ] G171 [M] (D-1110 sırasında ölçüldü, eski, ÇÖKME) `iken` KOŞULUNDAKİ geçici yığını her turda büyütüyor: `iken d[0].a + i < 5000000` (d: Dizi<yapı>) `-O0/-O1/-O2`de
+      SEGFAULT; `iken f(&d[0]) + i < n` yalnız `-O0`da. D-753/D-763 yığın kaydını gövdenin başında alıyor, koşul onun dışında. Öneri: `yigin_kaydet` döngü başlığına
+      (koşuldan önce) taşınsın; bütün döngülerin IR'ı değişir, altın yapı tablosu ve kabuk süresi yeniden ölçülmeli.
 - [x] G111 (✓ D-1054) [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
       yol kabul edilsin mi, dil 1.0 donmadan karar.
 - [x] G112 (✓ D-1053) [S] (D-1044, H2) `tamam(g) => { ver g; }` ile dönen yakalamalı kapanış G006 akışında izlenmiyor (av e kalıntısı); G42 ile birlikte.
@@ -1098,13 +1106,13 @@
   Yüksüz 257 varyantta `f(R::V256)` 256 yerine 0; yüklü 257 varyantta `V256(5)` 261 yerine başka varyantın yuvasını (çöp) veriyor; 256 varyant doğru.
   Seçenek: 256 üstünü tanıyla reddetmek ya da etiketi genişletmek. Reddedilirse `tests/girdi98`in `cesit*` şekilleri (n = 2000…20000) küçülmeli;
   genişletilirse G123'ün ölçümü yenilenmeli.
-- [ ] G151 [S] (D-1074 sırasında ölçüldü) L001 ve L002 de iki kuralı topluyor. Sözcükleyicide birer yer (`metin_emit` kapatılmamış metin, `ham_emit`
+- [x] G151 (✓ D-1112) [S] (D-1074 sırasında ölçüldü) L001 ve L002 de iki kuralı topluyor. Sözcükleyicide birer yer (`metin_emit` kapatılmamış metin, `ham_emit`
   kapatılmamış ham metin), gerisi lineer tüketim ve taşıma; kapatılmamış tırnak yazan kullanıcı "lineer deger tuketilmedi (kapsam sonunda sizar) ya da
   kapatilmamis metin" okuyor. L005'te izlenen yol: sözcük anlamı boş koda (L014, L015) taşınır, lineer anlam yerinde kalır.
-- [ ] G152 [S] (D-1074 sırasında görüldü) tanı dizininde L012 (kapatılmamış yorum) DT-SOZ-003'e bağlı, kuralı DT-SOZ-001'de yazılı (`dil_uret.py` `ilgili`).
+- [x] G152 (✓ D-1112) [S] (D-1074 sırasında görüldü) tanı dizininde L012 (kapatılmamış yorum) DT-SOZ-003'e bağlı, kuralı DT-SOZ-001'de yazılı (`dil_uret.py` `ilgili`).
 - [x] G153 (✓ D-1099) [S] (D-1074 sırasında ölçüldü, D-1069 getirdi) modül sayısına göre denetim yeniden karesele yakındı: 2000 → 8000 `kullan`da CPU
   0,063 → 0,556 sn (8,9 kat); dalga 102 ağacının (`kc102`) derleyicisinde 0,048 → 0,203 (4,2 kat). `calistir_girdi98`in eşiği 9: kapı yük altında kırmızı/yeşil oynuyor.
-- [ ] G155 [S] (D-1099 sırasında ölçüldü, eski: D-1067'de de aynı) `fh_ozet` 8 bayttan uzun adda baş, orta, son üç bayt ve boya bakar. Sonu aynı olan adlar tek
+- [x] G155 (✓ D-1111) [S] (D-1099 sırasında ölçüldü, eski: D-1067'de de aynı) `fh_ozet` 8 bayttan uzun adda baş, orta, son üç bayt ve boya bakar. Sonu aynı olan adlar tek
   kovaya düşer: her biri `oku_deger` dışa veren 2000 → 8000 modülde denetim 0,084 → 0,962 sn (11,5 kat). Bütün metni karıştıran özet her aramayı pahalılaştırır; önce ölç.
 - [ ] G154 [S] (D-1074 sırasında ölçüldü, eski) `generic` şekli `--llvm` n = 2000 → 8000'de 7,7 kat (0,032 → 0,249 sn, hızlı çekirdekte en az): eşik 9'a yakın,
   yük altında aynı kapıyı düşürebiliyor (10,1 ölçüldü).
@@ -6445,3 +6453,22 @@
   tipi (`vektör<?, 4>`, `Dizi<?>`) düz dizgiyle karşılaştırıyordu. İkincisi `Dizi<T>` alanlı yapıda da vardı (`n.a = A { v: d }`, `ala(A { v: d })`). Artık annotasyonsuz bağlama, generic alana atama, generic
   işleve argüman, iç içe literal, dizi elemanı ve `çeşit` yükü geçer. Bu kabulün açacağı iki yer aynı kayıtta kapandı: `[K { v: w }, K { v: b }]` (şerit tipleri farklı) T013; `V(vektör<T, 4>)`
   yerleşimi T'ye göre kurulur (`C<tam64> = C::V(w)` annotasyonluyken de clang'da düşüyordu). Örnekler: tc163_01 (24 red), cg_vektor_alanli_literal (42).
+- 2026-12-26 D-1110 (G88, G109, H3): DİZİ GÖZESİNİN ADRESİ. Ölçüldü (`-O0` ve `-O2` aynı): `&x`, `&x.alan`, `&(*p).a`, ham `&q[i]` yerin kendisi; `&d[i]`, `&d[i].a`, `&y.d[i]`,
+  `&d[i][j]` o anki değerin kopyası; `&değişken d[i]` (alan, argüman, metot alıcısı dahil) T022, yani dizi öğesine başvuruyla yerinde yazma hiç yok. `için x: d` bağlaması kopya.
+  ASIL AÇIK başkaydı: üretici kopyayı bloğun yığın yuvasına koyuyor, G006 ise "gözenin adresi kabın ömründedir" sayıyordu. `işlev h(d: Dizi<tam32>) -> &tam32 { ver &d[0]; }`
+  "OK" alıyor, `-O2`de başka işlevin değerini (7 yerine 420) okuyordu; seçimlik/yapı/dizi içinde, metotla, generic'le, döngüde saklayınca da. Artık G006: kopyanın ömrü bloğudur
+  (`om_adres`, `om_kopya_koklu_mu`; `&d[0].r.a` ve `&f().a` da kopyadır). `&*p` de kopyaydı (`ver &*p` ölü çerçeve veriyordu): artık p'nin kendisi. Gözesi başvuru olan
+  dizide `ver d[0]` ve `d[0].adr()` geçerli kalır. 4086 `.kem` ve birleşik x86 çekirdeğinde tanı farkı 0. Sabotaj: eski derleyici tc160_01'e "OK", cg_goze_adresi'ne 7 verir;
+  alan kökü kuralı silinince iki satır kaçar, alıcı kuralı silinince tc160_02 kırmızı.
+  YER ANLAMI (`&d[i]` = göze) denendi ve REDDEDİLDİ, iki karşı örnek: (1) araya başka tahsis giren büyümede başvuru eski bloğa bakar, girmeyende yeni değeri görür: sonuç bölge
+  yerleşimine bağlı (eski blok bölgede durduğu için sarkmaz, ama 9 mu 1 mi belirsiz); (2) ömür boyu döngüde `d = [..]; p = &d[0]` sonrası tahliye tamponu taşır, `&tam32` kök
+  sayılmaz: ASan `heap-use-after-free`. KARAR SEÇENEKLERİ (1.0 sonrası): (a) bugünkü kopya + G006 [seçildi]; (b) yer anlamı: tahliyeye iç işaretçi (konak ve çekirdek),
+  büyüyen dizide canlı göze başvurusunu reddeden ödünç kuralı ister; (c) `&d[i]`yi yalnız argümanda kabul etmek: bugün geçerli programları reddeder. Yeni: G170, G171.
+- 2026-12-26 D-1111 (G155, H0): `fh_ozet` bütün baytlara bakıyor. Önceki özet 8 bayttan uzun adda baş, orta, son üç bayta bakıyordu; gerekçesi `bayt(s, i)`nin O(i) olmasıydı,
+  D-1051'in okuma sayacı bunu kaldırdı (döngü `metin_bayt`ı doğrudan çağırırsa tur O(1)). CPU süresi, hızlı çekirdek, 9 yinelemenin en azı, `make` bayraklarıyla, önce → sonra:
+  kendi `--llvm` 287 → 289 ms, kendi `--check` 148 → 143, birleşik kabuk `--llvm` 604 → 591, `--check` 323 → 317 (hepsi ölçüm oynaması içinde); her biri `oku_deger` dışa veren
+  2000 modül 84 → 55, 8000 modül 1043 → 225; sonu ortak 2000 işlev 41 → 7, 8000 işlev 615 → 28. IR ve tanılar bayt bayt aynı (özet yalnız kova seçer).
+  D-1099'un yolu ters çeviren `dosya_anahtari` dolaması gereksizleşti, kaldırıldı. Gerileme sınaması: `girdi98` ölçek şekli `ortak-sonek` (eski derleyici 17 kat, eşik 9).
+- 2026-12-26 D-1112 (G151, G152, H1): L001 ve L002 yalnız lineer anlamlarını taşır. Kapatılmamış metin L014, kapatılmamış ham metin L015 (ikisi de boştu; L005 → L013'teki yol,
+  D-1074). Kapatılmamış tırnak yazan kullanıcı artık "kapatilmamis metin literali" okur. Tanı dizininde L012 (kapatılmamış yorum) yazıldığı kurala, DT-SOZ-001'e bağlandı.
+  Kurallar DT-SOZ-003'te, `ret L014` ve `ret L015` örnekleriyle. Kabul/ret ve konumlar değişmedi, yalnız kod.

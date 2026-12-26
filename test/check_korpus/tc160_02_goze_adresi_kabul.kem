@@ -1,0 +1,15 @@
+// [D-1110] Kopyanın adresi aynı blokta ve argüman olarak kullanılır; başvuru taşıyan göze kendi başvurusunu verir.
+yapı N { a: tam32; }
+yapı S { r: &N; }
+yapı R { p: &tam32; }
+uygula N { işlev adr(&kendin) -> &tam32 { ver &kendin.a; } }
+işlev oku(p: &tam32) -> tam32 { ver *p; }
+işlev a1(d: Dizi<tam32>) -> tam32 { değişken p = &d[0]; değişken r = R { p: &d[1] }; ver *p + *r.p + oku(&d[0]); }
+işlev a2(d: Dizi<&tam32>) -> &tam32 { ver d[0]; }
+işlev a3(d: Dizi<&tam32>) -> &tam32 { ver &*d[0]; }
+işlev a4(d: Dizi<&N>) -> &tam32 { ver d[0].adr(); }
+işlev a5(d: Dizi<S>) -> &tam32 { ver d[0].r.adr(); }
+işlev a6(p: &N) -> &tam32 { ver &(*p).a; }
+işlev a7(d: Dizi<tam32>) -> tam32 { değişken t = 0; için i: [0, 1] { değişken p = &d[i]; t = t + *p; } ver t; }
+işlev a8(q: *tam32) -> &tam32 { güvensiz { ver &q[1]; } }
+işlev main() -> tam32 { değişken n = N { a: 1 }; ver a1([1, 2]) + *a2([&n.a]) + *a3([&n.a]) + *a4([&n]) + *a5([S { r: &n }]) + *a6(&n) + a7([1, 2]); }

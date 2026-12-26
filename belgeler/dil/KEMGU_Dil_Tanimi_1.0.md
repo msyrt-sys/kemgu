@@ -115,7 +115,9 @@ işlev main() -> tam32 {
 Çift tırnak içindeki metinde kaçış dönüşümü yoktur. Ters bölü
 tarama sırasında sonraki baytı atlatır ama değerde kalır. Ham metin
 `r"..."` veya `r#"..."#` biçimindedir. Satır sonu içerebilir. Açılıştaki
-kadar `#` kapanış tırnağını izler. Tek tırnak tek karakteri sınırlar.
+kadar `#` kapanış tırnağını izler. Satır sonundan önce kapanmayan metin
+L014, dosya sonuna kadar kapanmayan ham metin L015 ile reddedilir.
+Tek tırnak tek karakteri sınırlar.
 Taşınabilir karakter örneğinde tek bayt kullanılır. Çok baytlı literal ilk UTF-8 baytını verir. Bu durum
 [açık kararlarda](#kararlar) ele alınır.
 
@@ -138,6 +140,22 @@ K
 ```kemgu
 işlev main() -> tam32 {
     değişken k: karakter = "K";
+    ver 0;
+}
+```
+
+<!-- ret L014 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin("a);
+    ver 0;
+}
+```
+
+<!-- ret L015 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin(r#"a");
     ver 0;
 }
 ```
@@ -887,9 +905,12 @@ değiştirme için aynı yere başvurur. `&Dizi<T>` üzerinden
 başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
 birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
 yaşamalıdır. Yerel hücrenin ve geçici değerin adresi döndürülemez.
-`&x`, `&x.alan` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
-Dizide `&d[i]` öğenin o anki değerini gösterir; dizi sonra değişirse
-başvuru eski değeri okur. Öğeyi değiştirmek için `d[i] = v` yazılır.
+`&x`, `&x.alan`, `&*p` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
+Dizide `&d[i]` öğenin o anki değerinin kopyasını gösterir; dizi sonra
+değişir ya da büyürse başvuru eski değeri okur. `&d[i].alan` ve `&f().alan`
+da kopyadır. Kopya geçici değerdir: alındığı blokla birlikte ölür, adresi
+bloğun dışına çıkamaz (G006). `&değişken d[i]` yoktur (T022); öğeyi
+değiştirmek için `d[i] = v` yazılır.
 Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba
 koyamaz (G006). Bölge ataması ve
 gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
@@ -914,6 +935,27 @@ işlev main() -> tam32 {
 işlev yerel() -> &tam32 {
     değişken n = 3;
     ver &n;
+}
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [3];
+    değişken p = &d[0];
+    d[0] = 6;
+    yazdir_tam(*p);
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<!-- ret G006 satir=2 -->
+```kemgu
+işlev ilk(d: Dizi<tam32>) -> &tam32 {
+    ver &d[0];
 }
 ```
 
