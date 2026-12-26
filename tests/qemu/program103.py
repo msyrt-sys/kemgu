@@ -221,10 +221,7 @@ def x86(w):
 
 def karsilastir(a, x):
     assert set(a) == set(x) == {p.stem for p in KAYNAKLAR}
-    # Kısa ad ile tam disk yolu arasındaki argv[0] farkını örtme.
-    acik = {'merhaba'}
-    assert a['merhaba'] == (b'merhaba.elf\niki\n', b'2\n')
-    assert x['merhaba'] == (b'/diskler/usb0p2/bin/merhaba.elf\niki\n', b'2\n')
+    assert a['merhaba'] == x['merhaba'] == (b'/ev/bin/merhaba.elf\niki\n', b'2\n')
     for ad, beklenen in {
             'cozumle': (b'HATA DNS -2\n', b'1\n'),
             'soketdeney': (b'', b'2\n'),
@@ -239,7 +236,7 @@ def karsilastir(a, x):
     for ad in sorted(fark):
         print('FARK', komut(ad), 'ARM', a[ad], 'x86', x[ad])
     print('Aynı çıktı ve kod', len(a)-len(fark), '/', len(a), flush=True)
-    assert not fark-acik, fark-acik
+    assert not fark, fark
     for ad, beklenen in {'echo': b'bir iki\n', 'hesap': b'7\n', 'boruden': b'',
                          'buyukelf': b'', 'kemgu': b'OK\n', 'kedi': GIRDI['g.txt']}.items():
         assert a[ad] == x[ad] == (beklenen, b'0\n'), (ad, a[ad], x[ad])

@@ -163,6 +163,7 @@ test/check_korpus/tc157_01_ic_modul_tipi.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc158_01_modul_sabit_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc158_02_modul_ad_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc158_03_modul_genel_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc159_01_cesit_257_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc159_02_vektor_yukle_baglam.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc159_03_vektor_yukle_tip.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc159_04_vektor_yerlestir.kem	insan,sonuç	insan,sonuç
@@ -988,6 +989,7 @@ test/moduller/ana_d1073_disari_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1073_giris_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1073_uye_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1073_yok_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1098_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_nitelikli_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_ozel_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_secili_hata.kem	insan,sonuç	insan,sonuç
@@ -1032,6 +1034,7 @@ test/moduller/ana_takma_ayri.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_takma_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_yeniden_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/bozuk_mod.kem	insan,sonuç	insan,sonuç
+test/moduller/d1098_genis.kem	insan,sonuç	insan,sonuç
 test/moduller/g48_mod.kem	insan,sonuç	insan,sonuç
 test/moduller/gizli_generic_cagiran.kem	insan,sonuç	insan,sonuç
 test/moduller/govde_ma.kem	insan,sonuç	insan,sonuç

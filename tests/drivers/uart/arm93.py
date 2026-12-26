@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import ramfb_eski
 import re
 import secrets
 import struct
@@ -97,7 +98,7 @@ def tur(c, kare, hucre, bas, baslik, ara, kapat):
 
 def dongu(dakika, w, c, q, kare, *girdi):
     adres = {}
-    tablo = subprocess.check_output(['nm', '-S', 'build/kem_os.elf'], text=True)
+    tablo = subprocess.check_output(['nm', '-S', ramfb_eski.imaj().with_suffix('.elf')], text=True)
     for satir in tablo.splitlines():
         s = satir.split()
         if len(s) >= 3:
@@ -107,7 +108,7 @@ def dongu(dakika, w, c, q, kare, *girdi):
     kimlik = 'arm93-'+secrets.token_hex(6)
     kayit = []
     yol = Path('build', kimlik+'.jsonl')
-    imza = sha256(Path('build/kem_os.img').read_bytes()).hexdigest()
+    imza = sha256(ramfb_eski.imaj().read_bytes()).hexdigest()
     print('H6 ARM64', yol, imza, flush=True)
     bas = monotonic()
     n = 0

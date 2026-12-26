@@ -190,6 +190,8 @@ sabit KAP_SIG_CERCEVE: tam64=48;
 }
 // Vektör girişi tüm yazmaçları kaydetti; PID ve TTBR EL0 SVC'si sırasında ölçülür.
 çıplak işlev kap_istisna(sp: tam64, r: tam64, tur: tam64) -> tam64 {
+    değişken alan: tam64=kg_oku64(r+144);
+    eğer kg_oku64(alan+120)!=0 { kg_yaz64(alan+96,kak_sahip()); }
     eğer tur == 1 { kdl_irq_isle(sp); ver 1; }
     eğer kg_oku64(kg_oku64(r+144)+120)!=0 { ver ael_istisna(sp,r); }
     eğer (kmmu_esr_oku() >> 26) != 21 {
@@ -229,10 +231,13 @@ sabit KAP_SIG_CERCEVE: tam64=48;
 çıplak işlev kap_dilim(r: tam64) -> tam64 {
     değişken sp: tam64 = kg_oku64(r); değişken tt: tam64 = kg_oku64(r+8);
     değişken sebep: tam64 = 0;
+    // Yaprak işleve açıldığında da bl öncesi dönüş adresini koru.
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $1
 mov x1, $2
 mov x2, $3
+stp x29, x30, [sp, #-16]!
 bl kap_el0_gir
+ldp x29, x30, [sp], #16
 mov $0, x0"# çıktı("=&r",&sebep) girdi("r",sp) girdi("r",tt) girdi("r",r)
 bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}")
 bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}")
@@ -313,9 +318,9 @@ bozulan("~{v28}") bozulan("~{v29}") bozulan("~{v30}") bozulan("~{v31}") bozulan(
         eğer maske != 0 {
             değişken i: tam64=kg_hazir_sec(maske,kg_oku64(kendi+16),n);
             eğer i<0 { ver 0; }
-            kg_yaz64(kendi+16,(i+1)%n); kg_yaz64(q, maske-((1 olarak tam64)<<i));
             değişken r: tam64 = d+KAP_KAYIT+i*KAP_BOY;
-            kg_yaz64(r+16,cpu+1); kg_is_sahiplen(r+24,r+56,cpu+1);
+            kg_yaz64(r+16,cpu+1);
+            kg_kuyruktan_al(q,kendi+16,(i+1)%n,i,r+24,r+56,cpu+1);
             kg_yaz64(r+32,kg_oku64(r+32) | ((1 olarak tam64)<<cpu));
             kg_yaz64(kendi+8,i+1);
             ver r;
@@ -525,6 +530,7 @@ işlev ael_havuz() {
         }
         i=i+1;
     }
+    kg_yuva_birak(((&ael_dolu) olarak *tam64) olarak tam64,kg_oku64(kg_oku64(r+144)+120)-32);
     free(kg_oku64(r+144) olarak *tam8);
 }
 çıplak işlev ael_sayfa(r: tam64,va: tam64,izin: tam32) -> tam64 {
@@ -581,14 +587,9 @@ küresel değişken ael_isler: tam64=0;
     ver kg_is_kaydi(ael_isler,0,0,kg_pid_yuva(ael_isler,0,0,64,pid));
 }
 küresel değişken ael_son_pid: tam64=0;
+küresel değişken ael_dolu: tam64=0;
 çıplak işlev ael_yuva(pid: tam64) -> tam64 {
-    değişken dolu: tam64=0;
-    değişken i: tam64=0;
-    iken i<8 ve ael_isler!=0 {
-        eğer kg_is_kaydi(ael_isler,0,0,i)!=0 { dolu=dolu|(1<<i); }
-        i=i+1;
-    }
-    ver kg_surec_yuvasi(pid-1,dolu);
+    ver kg_surec_yuvasi(pid-1,ael_dolu);
 }
 çıplak işlev ael_yeni(pid: tam64) -> tam64 {
     eğer değil ael_kur() { ver 0; }
@@ -596,11 +597,11 @@ küresel değişken ael_son_pid: tam64=0;
         ael_isler=malloc(64) olarak tam64; eğer ael_isler==0 { ver 0; }
         kap_sifir(ael_isler,64);
     }
-    değişken i: tam64=ael_yuva(pid);
+    değişken i: tam64=kg_yuva_ayir(pid-1,((&ael_dolu) olarak *tam64) olarak tam64);
     eğer i<0 { ver 0; }
     değişken boy: tam64=KAP_KAYIT+KAP_BOY+AFD_TABLO+16384;
     değişken d: tam64=malloc(boy) olarak tam64;
-    eğer d==0 { ver 0; }
+    eğer d==0 { kg_yuva_birak(((&ael_dolu) olarak *tam64) olarak tam64,i); ver 0; }
     kap_sifir(d,boy); kak_kur(d,10);
     kg_yaz64(d+72,1); kg_yaz64(d+120,i+32);
     değişken r: tam64=d+KAP_KAYIT;
@@ -693,7 +694,7 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
     eğer (esr>>26)!=21 {
         değişken va: tam64=kmmu_far_mrs();
         // Yalnız EL0 veri çevirisinin L3 yokluğu talep üzerine sayfa alır.
-        eğer (esr>>26)==36 ve (esr&63)==7 ve ael_buyut(r,va) { ver 0; }
+        eğer (esr>>26)==36 ve (esr&63)==7 { kg_yaz64(r+152,va); ver 6; }
         kg_yaz64(r+40,139); kg_yaz64(r+152,va); ver 2;
     }
     değişken num: tam64=kg_oku64(sp+64);
@@ -711,22 +712,91 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
     }
     kg_yaz64(r+72,num); ver 3;
 }
+// Her ELF kaydında d+80 bekleyen dilim sonucu, d+88 AP kutusu,
+// d+96 son istisnayı alan işlemcidir. Kuyruğun tek yazarı BSP'dir.
+// İşçi EL0'a girer, ayırıcı ve dosya işlemleri bütün kutular döndükten
+// sonra BSP'de yürür. Aynı kaydı iki işlemciye vermek mümkün değildir.
+çıplak işlev ael_isci(p: tam64,r: tam64) {
+    değişken d: tam64=kg_oku64(r+144);
+    değişken bas: tam64=kgic_sayac();
+    değişken sebep: tam64=kap_dilim(r);
+    kg_yaz64(r+32,kg_oku64(r+32)+1);
+    kg_yaz64(r+48,kg_oku64(r+48)+kgic_sayac()-bas);
+    kg_yaz64(d+80,sebep+1);
+}
+çıplak işlev ael_isci_adr() -> tam64 {
+    değişken a: tam64=0;
+    güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"adrp $0, ael_isci
+add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
+    ver a;
+}
+çıplak işlev ael_bit(r: tam64) -> tam64 {
+    ver (1 olarak tam64)<<(kg_oku64(kg_oku64(r+144)+120)-32);
+}
+çıplak işlev ael_dilimler(hazir: tam64) {
+    değişken adet: tam64=kas_adet;
+    eğer adet<1 { adet=1; }
+    değişken kuyruk: tam64=hazir&255;
+    değişken bas: tam64=0;
+    değişken q: *tam64=(&kuyruk) olarak *tam64;
+    değişken imlec: *tam64=(&bas) olarak *tam64;
+    değişken yerel: tam64=0;
+    değişken isler: tam64=0;
+    iken kuyruk!=0 {
+        değişken i: tam64=kg_hazir_sec(kuyruk,bas,8);
+        değişken r: tam64=kg_oku64(ael_isler+i*8);
+        değişken d: tam64=kg_oku64(r+144);
+        değişken cpu: tam64=(kg_oku64(r+64)-1)%adet;
+        eğer kg_oku64(d+80)!=0 veya kg_oku64(r+24)!=1 veya kg_oku64(r+104)>kem_tik_oku() veya kap_sinyal_bekliyor(r) veya
+            (cpu==0 ve yerel!=0) veya (cpu!=0 ve kas_edin(kas_kayitlar+cpu*KAS_KAYIT+264)!=0) {
+            kuyruk=kuyruk^(1<<i);
+        } değilse {
+            kg_kuyruktan_al(q olarak tam64,imlec olarak tam64,(i+1)%8,i,r+24,r+56,cpu+1);
+            kg_yaz64(r+16,cpu+1);
+            eğer cpu==0 { yerel=r; }
+            değilse {
+                değişken kutu: tam64=kas_kayitlar+cpu*KAS_KAYIT;
+                eğer kas_is_ver(kutu,ael_isci_adr(),r) { kg_yaz64(d+88,kutu); }
+                değilse { kg_yaz64(r+16,0); kg_yaz64(r+24,1); }
+            }
+            eğer kg_oku64(r+16)!=0 { isler=isler|(1<<i); }
+        }
+    }
+    eğer yerel!=0 { ael_isci(0,yerel); }
+    iken isler!=0 {
+        değişken i: tam64=kg_hazir_sec(isler,0,8);
+        değişken r: tam64=kg_oku64(ael_isler+i*8);
+        değişken d: tam64=kg_oku64(r+144);
+        değişken kutu: tam64=kg_oku64(d+88);
+        eğer kutu!=0 {
+            iken kas_edin(kutu+264)!=0 { }
+            kg_yaz64(d+88,0);
+        }
+        kg_yaz64(r+16,0); kg_yaz64(r+24,1);
+        isler=isler^(1<<i);
+    }
+}
 // Hazır iş bir kesmeye veya bir hizmet isteğine kadar çalışır.
 çıplak işlev ael_adim(r: tam64) -> mantıksal {
-    // Tek BSP üzerinde bir turda her canlı çocuğa en fazla bir dilim.
+    // Her canlı çocuğa tur başına en fazla bir dilim.
     değişken i: tam64=0;
     iken i<8 {
         değişken c: tam64=kg_oku64(ael_isler+i*8);
         eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==r ve kg_oku64(c+24)==1 { ael_adim(c); }
         i=i+1;
     }
-    değişken sebep: tam64=kap_sinyal_hazirla(r);
+    değişken d: tam64=kg_oku64(r+144);
+    değişken sebep: tam64=0;
+    eğer kg_oku64(d+80)==0 { sebep=kap_sinyal_hazirla(r); }
     eğer sebep==0 {
-        eğer kg_oku64(r+104)>kem_tik_oku() { ver yanlış; }
-        değişken bas: tam64=kgic_sayac();
-        sebep=kap_dilim(r);
-        kg_yaz64(r+32,kg_oku64(r+32)+1);
-        kg_yaz64(r+48,kg_oku64(r+48)+kgic_sayac()-bas);
+        eğer kg_oku64(d+80)==0 { ael_dilimler(ael_bit(r)); }
+        eğer kg_oku64(d+80)==0 { ver yanlış; }
+        sebep=kg_oku64(d+80)-1; kg_yaz64(d+80,0);
+        eğer sebep==6 {
+            değişken va: tam64=kg_oku64(r+152);
+            eğer va>=KG_ELF_HEAP ve ael_buyut(r,va) { ver yanlış; }
+            kg_yaz64(r+40,139); sebep=2;
+        }
     }
     eğer sebep==2 { afd_uclari_birak(r); kg_yaz64(r+24,4); ver doğru; }
     eğer sebep==5 { kg_yaz64(r+24,5); ver yanlış; }

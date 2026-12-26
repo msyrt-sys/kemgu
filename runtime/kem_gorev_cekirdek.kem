@@ -515,8 +515,26 @@ işlev kg_yigin_kur(bas: tam64,sanal: tam64,argv: Dizi<metin>,ortam: Dizi<metin>
     kg_yaz64(son_cpu,sahip);
     kg_yaz64(durum,2);
 }
+// Seçilen işi sahiplenme ve kuyruktan çıkarma tek kritik bölgedir.
+// İmleci mimari belirler, böylece ağırlıklı dilim de korunur.
+çıplak işlev kg_kuyruktan_al(q: tam64,imlec: tam64,sonraki: tam64,yuva: tam64,durum: tam64,son_cpu: tam64,sahip: tam64) {
+    kg_yaz64(q,kg_oku64(q)&(~((1 olarak tam64)<<yuva)));
+    kg_yaz64(imlec,sonraki);
+    kg_is_sahiplen(durum,son_cpu,sahip);
+}
 çıplak işlev kg_surec_yuvasi(son: tam64,dolu: tam64) -> tam64 {
     ver kg_hazir_sec((~dolu)&255,son&7,8);
+}
+// İki mimaride de önce yuvayı ayır. Başarısız yüklemede ve son
+// beklemede aynı biti bırak. Tabloya yalnız hazır olan kayıt yayımlanır.
+çıplak işlev kg_yuva_ayir(son: tam64,maske: tam64) -> tam64 {
+    değişken dolu: tam64=kg_oku64(maske);
+    değişken i: tam64=kg_surec_yuvasi(son,dolu);
+    eğer i>=0 { kg_yaz64(maske,dolu|(1<<i)); }
+    ver i;
+}
+çıplak işlev kg_yuva_birak(maske: tam64,i: tam64) {
+    eğer i>=0 ve i<8 { kg_yaz64(maske,kg_oku64(maske)&(255^(1<<i))); }
 }
 çıplak işlev kg_sonraki_pid(son: tam64) -> tam64 {
     eğer son<0 veya son==9223372036854775807 { ver -1; }
