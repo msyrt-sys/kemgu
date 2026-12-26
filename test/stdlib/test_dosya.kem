@@ -502,6 +502,68 @@ işlev ac_ileti(yol: metin, kip: metin) -> metin {
     }
 }
 
+// [D-1117] Açık `Dosya` üzerinde yazma ve satır satır okuma. Dönüş: satırlar `|` ile, sonunda `.`; hata iletisi `!` ile.
+işlev yaz_dene(yol: metin, kip: metin) -> metin {
+    eşleş ac(yol, kip) {
+        hata(e) => { ver metin_birlestir("!", e); }
+        tamam(d) => { eşleş yaz(d, "bir") {
+            hata(e) => { ver metin_birlestir("yaz!", e); }
+            tamam(d2) => { eşleş yaz(d2, "") {
+                hata(e) => { ver metin_birlestir("boş!", e); }
+                tamam(d3) => { eşleş satir_yaz(d3, " çok") {
+                    hata(e) => { ver metin_birlestir("satır!", e); }
+                    tamam(d4) => { eşleş bosalt(d4) {
+                        hata(e) => { ver metin_birlestir("boşalt!", e); }
+                        tamam(d5) => { eşleş kapat(d5) { tamam(n) => { ver "iyi"; } hata(e) => { ver metin_birlestir("kapat!", e); } } }
+                    } }
+                } }
+            } }
+        } }
+    }
+}
+işlev satirlar_dene(yol: metin, kip: metin) -> metin {
+    eşleş ac(yol, kip) {
+        hata(e) => { ver metin_birlestir("!", e); }
+        tamam(ilk) => {
+            değişken d: Dosya = ilk;
+            değişken s: metin = "";
+            değişken sur: mantıksal = doğru;
+            iken sur {
+                eşleş satir_oku(d) {
+                    tamam(o) => {
+                        eşleş o.satir { değer(v) => { s = metin_birlestir(metin_birlestir(s, v), "|"); } hiç => { s = metin_birlestir(s, "."); sur = yanlış; } }
+                        d = o.d;
+                        imha(o);
+                    }
+                    hata(e) => { ver metin_birlestir(metin_birlestir(s, "!"), e); }
+                }
+            }
+            eşleş kapat(d) { tamam(n) => { ver s; } hata(e) => { ver metin_birlestir(metin_birlestir(s, "kapat!"), e); } }
+        }
+    }
+}
+işlev acik_dosya() -> tam32 {
+    değişken yol: metin = "build/_stdlib_dosya_acik.txt";
+    değişken h: tam32 = 0;
+    h = h + mesaj_bekle("yaz", "iyi", yaz_dene(yol, "yazma"));
+    h = h + mesaj_bekle("yaz (ekleme)", "iyi", yaz_dene(yol, "ekleme"));
+    h = h + mesaj_bekle("oku", "bir çok|bir çok|.", satirlar_dene(yol, "okuma"));
+    h = h + mesaj_bekle("okuma kipinde yaz", "yaz!yazma hatasi", yaz_dene(yol, "okuma"));
+    h = h + mesaj_bekle("yazma kipinde oku", "!okuma hatasi", satirlar_dene(yol, "ekleme"));
+    // a CRLF · boş · ç CR d CR (satır sonu yok)
+    h = h + tamam_bekle("ikili", ikili_yaz(yol, [97, 13, 10, 10, 195, 167, 13, 100, 13]));
+    h = h + mesaj_bekle("satır uçları", metin_birlestir(metin_birlestir("a||ç", kod_metin(13)), "d|."), satirlar_dene(yol, "okuma"));
+    h = h + tamam_bekle("ikili nul", ikili_yaz(yol, [97, 10, 98, 0, 99, 10, 100, 10]));
+    h = h + mesaj_bekle("nul satırı", "a|!satirda NUL bayti var", satirlar_dene(yol, "okuma"));
+    h = h + tamam_bekle("boş içerik", yaz_metin(yol, ""));
+    h = h + mesaj_bekle("boş dosya", ".", satirlar_dene(yol, "okuma"));
+    dosya_sil(yol);
+    // yol biçimleri: var_mi yokluğu üst dizin listesinden de sorar
+    eğer var_mi("build/_yok_olan") veya var_mi("_yok_olan") veya var_mi("yok/_yok_olan") veya var_mi("/_yok_olan") { yazdir_metin("A: var_mi yok"); h = h + 1; }
+    eğer değil (var_mi("Makefile") ve var_mi("build")) { yazdir_metin("A: var_mi var"); h = h + 1; }
+    ver h;
+}
+
 işlev main() -> tam32 {
     değişken h: tam32 = 0;
     // (1) handle + mod sabitleri
@@ -542,6 +604,7 @@ işlev main() -> tam32 {
     h = h + dizin_yasam_dongusu();
     h = h + yol_yardimcilari();
     h = h + kip_uclari();
+    h = h + acik_dosya();
     eğer h == 0 { yazdir_metin("dosya: TUM TESTLER GECTI"); ver 0; }
     yazdir_metin("dosya: BASARISIZ");
     ver 1;

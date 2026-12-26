@@ -42,7 +42,9 @@ while IFS= read -r satir; do
 done < <(command grep "^    eğer i == " test/bellek_bitti/tasma.kem)
 [ "$durum" = "$(cat "$W/say")" ] && [ "$durum" -gt 30 ] || { echo "  🔴 tasma: $durum durum okundu, program $(cat "$W/say") diyor"; hata=1; }
 kur uzun; dene uzun 134 "^PANIK: metin cok uzun"
-mkdir -p "$W/uc"; kur uclar; dene uclar 0 "" "$W/uc"
+mkdir -p "$W/uc"; kur uclar
+if [ "$(id -u)" = 0 ]; then echo "ATLANDI (root izin 000'ı görmez): izinsiz dosya uçları"; dene uclar 0 "" "$W/uc"
+else : > "$W/uc/izinsiz"; chmod 000 "$W/uc/izinsiz"; dene uclar 0 "" "$W/uc izinli"; fi
 kur karakter; dene karakter 0 ""
 [ "$(od -An -tx1 "$W/cikti" | tr -d ' \n')" = 000a410a ] || { echo "  🔴 karakter: $(od -An -tx1 "$W/cikti")"; hata=1; }
 kur soket

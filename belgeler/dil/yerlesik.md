@@ -47,7 +47,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dosya_kapat(metin) -> boş` | normal | Dosya tutamacını kapatır. |
 | `dosya_oku(metin) -> metin` | normal | Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `dosya_gecerli` ile geçersizdir. |
 | `dosya_sil(metin) -> tam32` | normal | Dosyayı silme sonucunu verir. |
-| `dosya_var_mi(metin) -> mantıksal` | normal | Yoldaki dosyanın varlığını sınar. |
+| `dosya_var_mi(metin) -> mantıksal` | normal | Yoldaki dosyanın var ve okunabilir olduğunu sınar; okuma izni yoksa yanlıştır. |
 | `dosya_yaz(metin, metin) -> tam32` | normal | Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner. |
 | `dosya_yeniden_adlandir(metin, metin) -> tam32` | normal | Eski yolu yeni ada taşır. |
 | `geri_al(yetki<R>) -> boş` | anahtar | Yetkiyi iptal edip tüketir. |

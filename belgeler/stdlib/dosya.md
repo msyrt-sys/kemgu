@@ -5,7 +5,8 @@ Bu modül, KEMGU runtime'ının düşük seviye dosya primitifleri (`runtime/kdl
 Tasarım felsefesi: Java `FileInputStream` + checked exception tuzağına düşmemek — her hata bir `sonuç<T, metin>` ile temsil edilir (hata gövdesi açıklayıcı bir `metin`).
 
 **Genel v1 sınırlamaları:**
-- Handle ABI henüz hazır olmadığından dosya handle'ları **metin** olarak temsil edilir; geçersiz handle boş metin (`""`) ile gösterilir (sentinel).
+- Açık dosya lineer `Dosya` tipidir: kapatmamak (L001) ve iki kez kapatmak (L002) derlenmez. Yerleşik `dosya_ac`ın ham tutamacı
+  `metin` tipindedir, geçersizliği yalnız `dosya_gecerli` sınar.
 - Kipler metindir ve yalnız üçü geçerlidir (D-1116). Başka yazımda (`"w"`, `"r"`, `"yaz"`, `""`) yerleşik
   `dosya_ac` geçersiz tutamaç, `ac` hata döner:
 
@@ -107,15 +108,15 @@ ac("log.txt", mod_ekleme());
 ### ac
 
 ```kemgu
-işlev ac(yol: metin, mod: metin) -> sonuç<metin, metin>
+işlev ac(yol: metin, mod: metin) -> sonuç<Dosya, metin>
 ```
 
-Verilen yol ve mod ile bir dosya açar; başarılıysa `tamam(handle)`, aksi halde `hata(...)` döner. İçeride runtime `dosya_ac(yol, mod)` çağrılır ve dönen handle geçerlilik açısından kontrol edilir.
+Verilen yol ve mod ile bir dosya açar; başarılıysa `tamam(dosya)`, aksi halde `hata(...)` döner. İçeride runtime `dosya_ac(yol, mod)` çağrılır ve dönen handle geçerlilik açısından kontrol edilir.
 
 **Örnek:**
 ```kemgu
 eşleş ac("veri.txt", "okuma") {
-    tamam(h) => { /* h ile oku */ }
+    tamam(d) => { /* d ile oku, sonra kapat(d) */ }
     hata(e)  => { /* e: hata mesajı */ }
 }
 ```
@@ -131,17 +132,61 @@ eşleş ac("veri.txt", "okuma") {
 ### kapat
 
 ```kemgu
-işlev kapat(h: metin) -> sonuç<tam32, metin>
+işlev kapat(d: Dosya) -> sonuç<tam32, metin>
 ```
 
-Verilen handle'ı kapatır. Başarılıysa `tamam(0)` döner.
+Dosyayı kapatır ve tüketir. Başarılıysa `tamam(0)` döner.
 
 **Örnek:**
 ```kemgu
-kapat(h);   // tamam(0)
+kapat(d);   // tamam(0)
 ```
 
-**Kenar durum:** Geçersiz handle (boş metin) → `hata("gecersiz handle")` (runtime `dosya_kapat` çağrılmaz).
+**Kenar durum:** Tamponda kalan yazma diske verilemediyse (dolu disk) `hata("yazma ya da okuma hatasi")`.
+
+---
+
+## Açık dosyada okuma ve yazma
+
+```kemgu
+genel yapı tekkez SatirSonuc { genel d: Dosya; genel satir: seçimlik<metin>; }
+işlev yaz(d: Dosya, s: metin) -> sonuç<Dosya, metin>
+işlev satir_yaz(d: Dosya, s: metin) -> sonuç<Dosya, metin>
+işlev bosalt(d: Dosya) -> sonuç<Dosya, metin>
+işlev satir_oku(d: Dosya) -> sonuç<SatirSonuc, metin>
+```
+
+Lineer değerin başvurusu alınamadığı için (L004) her işlem dosyayı sahiplenir ve `tamam` ile geri verir. `hata` kolunda dosya
+kapatılmıştır. `satir_oku` dosyayı belleğe almadan ilerler; satır kuralları `oku_satirlar` ile aynıdır, dosya bitince `satir` `hiç` olur.
+
+```kemgu
+işlev satir_say(yol: metin) -> sonuç<tam32, metin> {
+    eşleş ac(yol, "okuma") {
+        hata(e) => { ver hata(e); }
+        tamam(ilk) => {
+            değişken d: Dosya = ilk;
+            değişken n: tam32 = 0;
+            değişken sur: mantıksal = doğru;
+            iken sur {
+                eşleş satir_oku(d) {
+                    tamam(s) => {
+                        eşleş s.satir { değer(v) => { n = n + 1; } hiç => { sur = yanlış; } }
+                        d = s.d;
+                        imha(s);
+                    }
+                    hata(e) => { ver hata(e); }
+                }
+            }
+            eşleş kapat(d) { tamam(k) => { ver tamam(n); } hata(e) => { ver hata(e); } }
+        }
+    }
+}
+```
+
+**Kenar durumlar:**
+- Yazma tamponludur: dolu disk `yaz`da görünmeyebilir, `bosalt` ya da `kapat` bildirir.
+- Okuma kipindeki dosyaya yazmak → `hata("yazma hatasi")`; yazma kipindekinden okumak → `hata("okuma hatasi")`.
+- Metin NUL baytı taşıyamaz: NUL içeren satır kırpılmaz, `hata("satirda NUL bayti var")` döner.
 
 ---
 
@@ -165,7 +210,7 @@ eşleş oku_metin("ayar.txt") {
 
 **Kenar durumlar:**
 - Boş yol → `hata("bos yol")`.
-- Dosya yoksa (`dosya_var_mi` yanlış) → `hata("dosya yok")`.
+- Dosya yoksa → `hata("dosya yok")`; var ama okunamıyorsa (izin) → `hata("dosya okunamadi")`.
 
 ---
 
@@ -262,7 +307,8 @@ ekle_satir("log.txt", "olay olustu");   // tamam(n + 1)
 işlev var_mi(yol: metin) -> mantıksal
 ```
 
-Verilen yolda dosya olup olmadığını döndürür (runtime `dosya_var_mi`). `sonuç` değil, doğrudan `mantıksal` döner.
+Verilen yolda dosya olup olmadığını döndürür. Okuma izni olmayan dosyada da `doğru`dur (D-1117). Yerleşik `dosya_var_mi` farklıdır:
+"var ve okunabilir" demektir, izni kapalı dosyada `yanlış` döner. Üst dizin listelenemiyorsa varlık bilinemez, `yanlış` döner.
 
 **Örnek:**
 ```kemgu
@@ -310,7 +356,7 @@ eşleş boyut("veri.bin") {
 
 **Kenar durumlar:**
 - Boş yol → `hata("bos yol")`.
-- Dosya yoksa → `hata("dosya yok")`.
+- Dosya yoksa → `hata("dosya yok")`; okunamıyorsa → `hata("dosya okunamadi")`.
 - Runtime negatif boyut dönerse (`s < 0`) → `hata("boyut okunamadi")`.
 
 ---
@@ -351,5 +397,5 @@ kopyala("kaynak.txt", "yedek.txt");   // tamam(n)
 **Kenar durumlar:**
 - Boş kaynak → `hata("bos kaynak")`.
 - Boş hedef → `hata("bos hedef")`.
-- Kaynak dosya yoksa → `hata("kaynak yok")`.
+- Kaynak dosya yoksa → `hata("kaynak yok")`; okunamıyorsa → `hata("kaynak okunamadi")`.
 - Hedef açılamazsa → `hata("hedef acilamadi")`.

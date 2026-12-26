@@ -2108,6 +2108,8 @@ void *kdl_dosya_gecersiz(void) { return NULL; }
 
 int kdl_dosya_gecerli(void *f) { return f != NULL ? 1 : 0; }
 
+/* Var VE okunabilir mi. [D-1117] Okuma izni olmayan dosyada 0: derleyicinin modul arayisi buna dayanir (bulunan modul
+ * okunabilir olmali). Yalniz varlik soran stdlib `var_mi` ust dizinin listesine de bakar. */
 int kdl_dosya_var_mi(const char *yol) {
     if (!yol) return 0;
     FILE *f = kdl_fopen_utf8(yol, "rb");

@@ -69,7 +69,7 @@ bariyer_olustur	Katılımcı sayısıyla bariyer kurar.
 bariyer_bekle	Katılımcıların buluşmasını bekler.
 bariyer_yok	Bariyer kaynağını kaldırır.
 dosya_gecerli	Dosya tutamacının geçerliliğini sınar.
-dosya_var_mi	Yoldaki dosyanın varlığını sınar.
+dosya_var_mi	Yoldaki dosyanın var ve okunabilir olduğunu sınar; okuma izni yoksa yanlıştır.
 dosya_sil	Dosyayı silme sonucunu verir.
 dosya_yeniden_adlandir	Eski yolu yeni ada taşır.
 dosya_boyut	Dosya boyutunu bayt olarak bildirir; okunamazsa -1 döner.
