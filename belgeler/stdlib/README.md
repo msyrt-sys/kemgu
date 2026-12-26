@@ -15,7 +15,7 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 `genel yapı tekkez Baglanti { h: metin; }` | Açık TCP soketi | Alanlar imzada | — | [ag](../../tests/stdlib/ek/ag.kem) (tip)
 `genel işlev baglan(y: yetki<Soket>, host: metin, port: tam32) -> sonuç<Baglanti, metin>` | TCP bağlantısı açar | hata · Geçersiz girdi veya soket hatası | O(n) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
 `genel işlev gonder(b: Baglanti, veri: metin) -> sonuç<Baglanti, metin>` | Baytları yollar | hata · Geçersiz girdi veya soket hatası | O(n) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
-`genel yapı tekkez AlSonuc { b: Baglanti; veri: metin; }` | Bağlantı ve gelen veri | Alanlar imzada | — | [ag](../../tests/stdlib/ek/ag.kem) (al)
+`genel yapı tekkez AlSonuc { genel b: Baglanti; genel veri: metin; }` | Bağlantı ve gelen veri | Alanlar imzada | — | [ag](../../tests/stdlib/ek/ag.kem) (al)
 `genel işlev zaman_asimi_ayarla(b: Baglanti, ms: tam32) -> sonuç<Baglanti, metin>` | Okuma süresini ms olarak ayarlar | ms ≤ 0 süresiz, hatada bağlantı kapanır | O(1) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
 `genel işlev al(b: Baglanti, azami: tam32) -> sonuç<AlSonuc, metin>` | En çok azami bayt alır | hata · Geçersiz girdi veya soket hatası | O(n) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
 `genel işlev kapat(b: Baglanti) -> sonuç<tam32, metin>` | Soketi tüketir | hata · kapatma başarısız | O(1) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)

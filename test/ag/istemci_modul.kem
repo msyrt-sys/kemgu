@@ -1,0 +1,32 @@
+// [D-1141] `istemci.kem`in eşi, `stdlib::ag` modülü üzerinden: gönder, ZAMAN AŞIMI ayarla, al, kapat. Modül DIŞINDAN yazıldığı
+// için `al`ın sonucunun (`AlSonuc`) alanlarına erişilebildiğini de ölçer; eskiden T045 ile derlenmiyordu. Exit 42 = tam başarı.
+kullan stdlib::ag::{ Baglanti, AlSonuc, baglan, gonder, zaman_asimi_ayarla, al, kapat };
+
+işlev konus(b: Baglanti) -> sonuç<metin, metin> {
+    eşleş gonder(b, "SELAM-SUNUCU") {
+        hata(e) => { ver hata(e); }
+        tamam(b2) => { eşleş zaman_asimi_ayarla(b2, 5000) {
+            hata(e) => { ver hata(e); }
+            tamam(b3) => { eşleş al(b3, 64) {
+                hata(e) => { ver hata(e); }
+                tamam(s) => {
+                    değişken cevap: metin = s.veri;
+                    değişken b4: Baglanti = s.b;
+                    imha(s);
+                    eşleş kapat(b4) { tamam(n) => { ver tamam(cevap); } hata(e) => { ver hata(e); } }
+                }
+            } }
+        } }
+    }
+}
+
+işlev main() -> tam32 {
+    değişken y: yetki<Soket> = yetki_olustur(2, 3);
+    eşleş baglan(y, "127.0.0.1", 58421) {
+        hata(e) => { yazdir_metin(e); ver 1; }
+        tamam(b) => { eşleş konus(b) {
+            hata(e) => { yazdir_metin(e); ver 2; }
+            tamam(c) => { eğer c == "MERHABA-KEMGU" { ver 42; } yazdir_metin(c); ver 3; }
+        } }
+    }
+}

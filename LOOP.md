@@ -1074,7 +1074,7 @@
   Aynı sınıf: `kuvvet(vektör, n)` denetimden geçiyor, IR geçersiz.
 - [x] G182 (✓ D-1140) [S] (D-1115 sırasında, SESSİZ) `mat_carp`, `mat_transpoze`, `mat_iz` verilen boyutları dizinin boyuyla karşılaştırmıyor: dizi büyükse fazlası sessizce atlanır, biçim yanlışsa
   komşu eleman okunur. `fibonacci(-3)` da -3 dönüyor. Büyük tamponun önekiyle çağrı bugün geçerli olduğu için değiştirilmedi → karar.
-- [ ] G183 [S] (D-1117 sırasında ölçüldü) `stdlib::ag::al` modül dışından kullanılamıyor: `AlSonuc` alanları `genel` değil, `a.veri` ve `a.b` T045 veriyor. `calistir_ag_kosum` modülü
+- [x] G183 (✓ D-1141) [S] (D-1117 sırasında ölçüldü) `stdlib::ag::al` modül dışından kullanılamıyor: `AlSonuc` alanları `genel` değil, `a.veri` ve `a.b` T045 veriyor. `calistir_ag_kosum` modülü
   test dosyasıyla birleştirip derlediği için görmüyor. Öneri: iki alana `genel` (`dosya` `SatirSonuc` gibi) + `kullan` ile derlenen bir örnek.
 - [ ] G184 [S] (G131'den kalan) çekirdek `metin_birlestir`inde 2^31 bayt sınırı yok (konakta D-1080 panik); yalnız 2 GB'tan büyük yığını olan çekirdekte görünür.
 - [ ] G185 [S] (D-1118 sırasında görüldü) `runtime/kdl_kanal.c` (sabit halka) 3'ten büyük kapasitede boş işaretçi döner, `gonder`/`al` boş işaretçiyi sınamaz. Yalnız `test/bare_metal/kanal_arm.c`
@@ -6416,3 +6416,7 @@
   (<işlev>)`; eskiden fazla eleman atlanıyor ya da komşu eleman okunuyordu. `mat_al`/`mat_yaz` satır sayısını almadığı için sütun dizinin boyunu bölmüyorsa panik. `mat_birim`
   eksi ve sığmayan boyutta panik (eskiden boş matris). Boş ortak boyut (3x0 · 0x2) geçerli kalır. `test/bellek_bitti/tasma.kem` 35…42; eski `matris.kem`de 8'i de değer yazıp 0 ile çıkıyordu.
   Davranış değişikliği: büyük tamponun önekini matris diye vermek artık panik; `stdlib::dizi::dilimle` ile kesilmeli. Depoda kullanan yok. Kalan: G186.
+- 2026-12-26 — **D-1141 (G183): `stdlib::ag::al`ın sonucu modül dışından okunabiliyor.** `AlSonuc` alanları `genel` oldu. Örnek `test/ag/istemci_modul.kem`: `calistir_ag_kosum`da gerçek
+  dinleyiciyle bağlan, gönder, zaman aşımı, al, kapat; eskiden T045 ile derlenmiyordu. Sınıf taraması (stdlib'in bütün yapı ve çeşitleri): açık olan yalnız buydu. Kapalı alanlı öteki genel
+  yapılar tutamaçtır ve onları alan genel işlevleri var (`Baglanti`, `Dosya`, `Kilit`, `Semafor`, `Bariyer`, `Regex`, `RastgeleAygit`, `KSonuc`); `genel` olmayan hiçbir yapı genel
+  imzada geçmiyor. Kural `tools/belge/stdlib.py`de: genel işlevin döndürdüğü, kapalı alanlı, hiçbir genel işlevin almadığı yapı hata verir; eski kaynakta tam olarak `AlSonuc`u buldu.
