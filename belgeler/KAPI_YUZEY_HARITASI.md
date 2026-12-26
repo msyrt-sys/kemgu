@@ -37,7 +37,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `drivers/virtio` | 170 | ag104, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+164) |
 | `drivers/zaman` | 172 | ag104, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+166) |
 | `kütüphane` | 7 | alan_uyari, altin_cikti, altin_sonuc, birim, bozma_taramasi, modul_cifti (+1) |
-| `runtime` | 174 | ag104, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+168) |
+| `runtime` | 175 | ag104, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+169) |
 | `runtime/kullanici/arm64` | 54 | ag104, arm_ag_yalitim, arm_bag_nesli, arm_fat32, arm_fat_kabuk, arm_fd (+48) |
 | `runtime/kullanici/arm64/parcalar` | 54 | ag104, arm_ag_yalitim, arm_bag_nesli, arm_fat32, arm_fat_kabuk, arm_fd (+48) |
 | `runtime/kullanici/ortak` | 135 | ag104, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32, arm_fat_kabuk (+129) |
@@ -52,7 +52,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `stdlib` | 181 | ag104, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+175) |
 | `stdlib/kripto` | 176 | ag104, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+170) |
 | `stdlib/kripto/cekirdek` | 176 | ag104, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+170) |
-| `stdlib/temel` | 5 | check_kapisi, kitap, stdlib_check, stdlib_ithal, u045_tavan |
+| `stdlib/temel` | 152 | ag104, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+146) |
 | `test` | 2 | drf_gorunurluk, u045_tavan |
 | `test/ag` | 2 | ag_kosum, u045_tavan |
 | `test/arayuz` | 3 | altin_cikti, arayuz, u045_tavan |

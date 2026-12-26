@@ -1451,7 +1451,7 @@ test/check_korpus/tc46_03_realtime_asm.kem	b4582df35a6763ef419b411d29a205bd25db3
 test/check_korpus/tc47_01_annotsuz_bag_tipi.kem	ce13500ee00227b4dfd1eb95bf9c8da5cea35680a8402695cd02b06f13091f3c	tanı	-	-	["T001:18:5","T001:22:5","T001:26:5","T001:30:5","T001:34:5"]	-
 test/check_korpus/tc47_01_kilit_disiplin.kem	ca131835d6a948df2ad3a292a5e2c114d7c703b3f3e64cdc7922aa08c343dba0	tanı	-	-	["L001:17:1","L002:27:16","L002:34:13","CP005:41:13"]	-
 test/check_korpus/tc47_02_dizi_sayisal_karisim.kem	412ed99f664fec351d2608923ea19dcf96fe19aff0a3e908df41a05e749e6bae	tanı	-	-	["T013:16:24","T013:17:24","T013:18:24"]	-
-test/check_korpus/tc47_02_dosya_disiplin.kem	0c16b5cc511e416446ac36189495fe4060f01bc1b94b46a6a73d2b10fe973ef2	tanı	-	-	["L001:14:1","L002:22:16","CP005:29:14"]	-
+test/check_korpus/tc47_02_dosya_disiplin.kem	c47183a2f1d35c306f079e1af3feade6fa5e32f0247689ca4e00547cf02dff52	tanı	-	-	["L001:14:1","L002:22:16","CP005:29:14"]	-
 test/check_korpus/tc48_01_parse_hatasi.kem	16b3419b33f18ebf9912d4482eec8285af8187ee0669e79a573c73e27ba50bf2	tanı	-	-	["P090:18:1"]	-
 test/check_korpus/tc48_01_soket_disiplin.kem	5a703278cbfcad95dedace6d3b3cc6cbbcbed2311308325ec0ff25bf94cac8cf	tanı	-	-	["L001:8:1","L002:21:16","CP005:31:17"]	-
 test/check_korpus/tc48_02_parse_degisken_adi.kem	4d11185236312e0973e8b77e44b089567b2db0cee672e83dcab03b3aadd71128	tanı	-	-	["P080:4:16"]	-
@@ -1684,7 +1684,7 @@ test/check_korpus/tc86_01_annotasyonsuz_bagla.kem	1f32291725d5319d8f4840685cab2a
 test/check_korpus/tc87_01_generic_alan_ikame.kem	536ffe9dd16ce170798fde8fae1d50d0216fe9ee3a68e55f9ee6924ad9f6fbac	tanı	-	-	["T001:15:44","T001:17:40","T001:18:52","T001:19:47","T001:19:55","T001:22:37","T001:23:16","T001:28:36","T013:29:50","T001:30:46","T001:31:39","T001:32:56"]	-
 test/check_korpus/tc88_01_ref_alici_red.kem	869da03fb30b5312c9c71d49ed87d5909119b6507816132071cdf6edf47718cf	tanı	-	-	["P012:6:178"]	-
 test/check_korpus/tc88_01_yapici_literal_baglam.kem	562f378cea4ab329705eb05ec6a0ae9d6fbda22b6ddcb111d0d9562c4947a1ea	tanı	-	-	["OK"]	-
-test/check_korpus/tc89_01_tutamac_kacis.kem	8bad3918821743530fd8488465d0545f922fb4aafea9e922247b92dcebde0d53	tanı	-	-	["L002:9:16","L002:17:16","L002:25:16"]	-
+test/check_korpus/tc89_01_tutamac_kacis.kem	d7eedc87db9f229bae93246b2a074099e960199848b4a0427532bc99b52b0467	tanı	-	-	["L002:9:16","L002:17:16","L002:25:16"]	-
 test/check_korpus/tc8_01_g001_deref.kem	4acc813967b11f4487c1003e2036519fa256f5c309bbffdb35c764e7572b59a9	tanı	-	-	["G001:5:9"]	-
 test/check_korpus/tc8_02_g001_guvensiz_ok.kem	4387048784b20da9e2740499b3a8e61b2f0051ba8f941b499beb273b270d11ad	tanı	-	-	["OK"]	-
 test/check_korpus/tc8_03_g001_indeks.kem	8fff5317e791d5b3aae03321f16d2274b2f74fb5d3e9db24110a18a2d16cb463	tanı	-	-	["G001:4:10"]	-
