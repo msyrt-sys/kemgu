@@ -9,6 +9,7 @@ from time import monotonic
 
 from bekle import bekle
 from dalga76 import hazirla, gpt, DATA, ESP, oku, ram_paketi, pxe, gop_kipi, oturum
+from yuk.masa107 import oturum as seri_oturum
 from yuk.pxe107 import hazirla as sistem
 from yuk.uzun107 import baslat, durdur, komut, istek, kos, karar, yuk
 
@@ -24,7 +25,7 @@ def yazma(q):
 
 
 @contextmanager
-def konuk(w, c='codegen', masa=False):
+def konuk(w, c='codegen'):
     hazirla(w, c)
     d = w/'pxe'
     d.mkdir()
@@ -74,13 +75,17 @@ def sizinti(kayit):
     print('Yapay 1 KiB/iş', sonuc['durum'], sonuc['egilim']['heap'])
 
 
+def salt_okunur(s, satir):
+    v = s.komut(satir)
+    assert b'\nHATA ' in v and b'salt okunur' in v, (satir, v[-170:])
+
+
 def hizmet(s, adres):
     komut(s, 'diskler', b'/mnt/agram salt okunur')
     komut(s, 'ls /ev/bin', b'SUNUCU.ELF')
     for satir in ('yaz /ev/deneme.txt x', 'sil /bin/sunucu.elf', 'bagla yaz /mnt/agram',
                   'yaz /mnt/agram/deneme.txt x'):
-        v = s.komut(satir)
-        assert b'\nHATA ' in v and b'salt okunur' in v, (satir, v[-170:])
+        salt_okunur(s, satir)
     for satir, n in (('/diskler/usb0p2/BIN/sunucu.elf http /ram &', 1),
                      ('sunucu http /ram &', 200), ('calistir /ev/ayarlar/http.ks', 1)):
         pid = baslat(s, satir)
@@ -106,6 +111,7 @@ def hizmet(s, adres):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--dakika', type=int)
+    p.add_argument('--girdi', choices=['seri'], default='seri')
     a = p.parse_args()
     with TemporaryDirectory(dir='build', prefix='p107-') as td:
         with konuk(Path(td).resolve()/'w') as (s, adres):
@@ -113,4 +119,6 @@ if __name__ == '__main__':
                 sizinti(kos(s, adres, a.dakika))
             else:
                 hizmet(s, adres)
+                if a.girdi == 'seri':
+                    seri_oturum(s, 2)
     print('PXE107 OK')

@@ -37,3 +37,14 @@ Deneyler 8 GiB kapsamlarında, make en çok üç işçiyle koşuyor.
   137,78/242,48 ms. Aynı yük altında sondasız `omur105.py build/codegen x86_64 --sure 90 --aralik 0`
   500 turda 163,91/308,34 ms verdi. Süre hedefleri bu koşuda tutmadı.
 - 14.28. `make -j1 calistir_gecikme107` yeni çekirdekte geçti.
+- 14.29. B için seçici 19 kısa kapı seçti. `UEFI_ACILIS_ISCISI=1 make -j1 test_secili TABAN=origin/entegre/105` başladı. Tüm seçici çağrıları aynı -j1 sarmalayıcısını kullanıyor.
+
+## C — Seri masaüstü ve uzun oturum
+
+- 14.23. Sekiz menü satırı varsayımı yanlış uygulamayı açtı. Seri
+  kâhin başlık ve içerik farkını yakaladı. Menü düğmesi ve Enter ile
+  ilk uygulamayı seçen sürücü iki turu geçti.
+- 14.29. `make -j1 calistir_pxe107 D105_GIRDI=seri` geçti. İki kısa
+  kapı sıralı 109,4 sn sürdü. İlk açılış ve dört pencere durumunda
+  toplam 20 bölge karması bağımsız PSF modeliyle aynı. NVMe ve USB
+  yazma sayaçları sıfır. Kapı kayıt denetimi ve lint107 geçti.
