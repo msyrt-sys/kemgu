@@ -338,6 +338,7 @@ test_tumu: calistir_uretken
 calistir_uretken: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@python3 -B -X utf8 tools/derleme/uretken.py --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET) --is 4 --cikti $(BUILD)/uretken
 	@python3 -B -X utf8 tools/derleme/uretken.py --red --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET)0 --is 4 --cikti $(BUILD)/uretken_red
+	@python3 -B -X utf8 tools/derleme/uretken_acik.py --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o
 
 .PHONY: calistir_anotasyon
 test_tumu: calistir_anotasyon
