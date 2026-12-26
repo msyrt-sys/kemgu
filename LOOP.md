@@ -1177,11 +1177,12 @@
 - [x] G45 [S] ✓ D-923 (yapi_sembol_capraz_bul satir ici + ic ice modul kapsamlarina da bakar; tc98_01; check_genis 21_modul_kullan muafiyeti kalkti) ⚠ C SAHTE T002: SATIR ICI MODUL YAPISINA NITELIKLI ANNOTASYONLA BAGLANAN DEGERIN ALANI (D-917 yol ustu, ONCEDEN VAR — eski C ikilisinde de). `modül ic { genel yapı Kutu { genel v: tam32; } genel işlev yap() -> Kutu {..} }` + `değişken k: ic::Kutu = ic::yap(); ver k.v;` → C `T002 7 10` (alan erisiminde), self OK. Dosya modulunde (kullan m;) ayni sekil calisiyor. Muhtemel kok: nitelikli TIP_KULLANICI'nin satir ici modulde cozdugu yapi tipinin alan tablosuna erisim yolu (yol_tip_sembol_coz vs erisim). Fikstur G40'ta bilerek dosya modulu kullanir.
 - [x] G40 [S] ✓ D-917 (Mehmet karari 2026-12-04: destekle; iki ayristirici + C tip denetimi annotasyonla ORTAK `yol_tip_sembol_coz` + self modul uyeligi) NITELIKLI YAPI LITERALI (`m::K { x: 1 }`) IKI PARSER'DA P082 (D-889 yol ustu, onceden var). `kullan m;` ile nitelikli tip annotasyonu ve nitelikli cagri calisiyor ama yapi literali yalniz ciplak adla (`K { .. }`, secili import) kurulabiliyor. Dil yuzeyi: nitelikli literal desteklenmeli mi (Mehmet)? Destek gerekirse parser (C + self) + tip kontrol + codegen.
 - [x] G41 [M] ✓ D-898 (modul govdeleri taze Ayr'de `alt_modul` kipinde denetlenir; sira C: yukleme → modul govdeleri (yukleme sirasi) → giris; fikstur govde_ma/mc/mb + ana_modul_govde) SELF ICE AKTARILAN MODULUN GOVDESINI TIP DENETLEMIYOR (D-890 yol ustu, onceden var). Modul `ara2.kem` `genel işlev h() -> tam32 { değişken x: tam32 = "a"; ver x; }` + `kullan ara2::{h}` → C `T001 1 29` (modul dosyasindaki konum), self OK. Ayni sinif: gecisli bozuk modulu ithal eden ara modulun GOVDESINDEKI kullanim (C T002, self yok). Self `modul_yukle` modulu ayristirip yalniz imza/yapi tablolarini tasiyor; govde `kontrol_program`dan gecmiyor. Onarim: modulun KENDI Ayr'inde (mp) checker gecisi + tanilari (modul dosyasi konumlariyla, C'nin sirasiyla) iceri aktar; once C'nin modul govdesi tanilarini hangi sirada bastigini OLC (giris dosyasi tanilarindan once mi, sonra mi; gecisli zincirde sira).
-- [ ] G75 [M] SURUCU MK KAPILARI TAKIM DISINDA (2026-12-23 olculdu): yalniz `tests/drivers/mk/`te tarifi olan 132 `calistir_*`
-      kapisi test_tumu'dan kosmuyor (dalga 25-37 + tcp_kayip_pcap, tcp_sack, ext2_*, blk_oku_test, mmio_mock_test,
-      duzenle_pano). `kapi_disarida.tsv`de dalga basina gerekceli, ama yesil olup olmadiklari ve kok takimda karsiliklari
-      OLCULMEDI. Ayrica `calistir_` ile baslamayan `dalgaNN-*` hedefleri kayit denetiminin DISINDA. Yapilacak: dalga dalga
-      kostur, yesili semsiyeye al ve gerekce satirini sil, kirmiziyi bulgu yaz, karsiligi olani gerekcesiyle birak.
+- [x] G75 (✓ D-1120…D-1122) [M] sürücü mk kapıları takım dışında. Dalga 84 hepsini `test_surucu_genis`e bağlamıştı ama o takımın gerçek bir
+      koşum kaydı yok. 134 kapı ve dışarıdaki 11 hedef tek tek koştu: 137 yeşil, 8 kırmızı (ürün kusuru 0). Artıkları G190, G191.
+- [ ] G190 [S] (D-1122) `test_surucu_genis` hiçbir otomatik akışta koşmuyor: CI, `~/takim2.sh` ve takım günlüğünde yok. Bulunan tek
+      `build/surucu_genis.tsv` (ke, 25.12) kuru koşumdu: 353 kapı rc 0, `dalga26_arm_acilis` 0,1 sn (gerçekte 24 sn). Haftalık bir koşum ya da
+      birleşme öncesi zorunluluk kararı gerekir. Derleyici değişikliği `calistir_kural_sabotaj` tablolarını (342 sn CPU) hâlâ sessizce eskitebilir.
+- [ ] G191 [M] (D-1122) geniş takımın 280 `dalgaNN-*` hedefi ile kökte tarifi olan 31 `calistir_*` kapısı bugünkü ağaçta tek tek ÖLÇÜLMEDİ.
 - [ ] G76 [S] KONUK GERCEK-ZAMAN SINIRLARI ASIRI KONAK YUKUNDE (yuk 50-60, 20 cekirdek; 2026-12-22 olculdu): `calistir_usb_yuk`
       "surec dosya esitleme hatasi" ve `calistir_tcp_coklu` "ACPI S5 kapanmadi" → QEMU cikis 1. Yuk ~29'da 4/4 + 4/4 yesil.
       SUPHELI (kanitlanmadi): USB aktarim siniri 999 ms (`drivers/usb/depo.kem`), S5 beklemesi 250 ms (`kem_guc_hw.kem`).
@@ -6369,3 +6370,13 @@
   KVM 45 ile eski 4/4 kırmızı, yeni 4/4 yeşil. Sabotaj: CPU 3 tıkı durunca 3,2 sn'de, SGI yanıtı kesilince 1,2 sn'de kırmızı. Kâhinin 1 sn'lik duvar gecikmesi sınırı kalktı, sınırı çekirdek koyar.
 - 2026-12-25 D-1079 (G121): `calistir_kem_os_x86` `test_tumu`da. QEMU yoksa çekirdek kurulur, kanıt 1-2 koşar, 3-29'un atlandığı yazılır. `timeout 8` yerine `pvh_kos.py` son satırı bekler,
   süre yeni seri satırıyla yenilenir: kapı 21 → 11 sn. 60 yük süreciyle eski yol boş çıktı, yeni yol yeşil. Sabotaj: son satır değişince ve istisna sonrası çekirdek durmayınca kırmızı.
+- 2026-12-26 D-1120 (G75): takım dışında sanılan 134 sürücü kapısı + dışarıdaki 11 `dalga` hedefi tek tek koştu (145/145 sonuç verdi, 0 `ATLANDI`,
+  yük 11-34). 8 kırmızının nedenleri: ARM SSH ×3 (`ssh_arm`, `p256`, `sftp_olcum`), 33e7236b ile adı `kul_rastgele_tohum` olan işlev kâhinin bağlama
+  adımında EL0 sayfasına taşınıyor, çekirdek kipinde çağrılınca ESR 0x8600000e; `arm_parite` dalga 102'nin `bekle <pid>` sözleşmesini bilmiyordu;
+  `dalga26_profil` 8 komutu tek 10 ms dilime sığdırıyordu (artık 0,5 sn, 50 örnek); `donusum` kapanmış C91-001'i bekliyordu; `kural_sabotaj`
+  tabloları eskiydi; `dalga44-takim-kaydi` kapı değil, kayıt ister. Yedisi onarıldı ve yeşil, sekizincisi gerekçeyle dışarıda.
+- 2026-12-26 D-1121: C84-001/002 gerekçesiyle "kırmızı" yazılı on hedef yeşil çıktı (dalga 88 onarmıştı): sekizi geniş takıma, `dalga46-acilis-olcum`
+  dayanıklılığa (3 koşum, etki %3,5-4,5, sınır %5), `dalga41-ek-kapilari` ikiz olduğu için dışarıda. `make -n test_surucu_genis` artık tablo yazmıyor.
+- 2026-12-26 D-1122: 18 kısa deney `calistir_surucu_konak`, `calistir_x86_surucu_ssh`, `calistir_x86_surucu_kabuk`, `calistir_arm_surucu_ssh`
+  şemsiyeleriyle, `calistir_donusum` doğrudan `test_tumu`da. Ölçülen CPU 186 sn; 27 sn'si takımda zaten yapılan ARM çekirdeği, ek yük ~159 sn. Eksik gereç
+  (`tools/kapi/gerek.py`): QEMU'suz PATH'te ve paramiko/cryptography yokken `ATLANDI`, rc 0; gerek denetiminin hatası ve düşen alt kapı rc 2.
