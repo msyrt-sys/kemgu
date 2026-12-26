@@ -17,3 +17,9 @@ Deneyler 8 GiB kapsamlarında, make en çok üç işçiyle koşuyor.
   -j10 isteği yerel make sarmalayıcısında -j1 ile sınırlandı. ARM FAT
   kabuk geçti. Sonraki kapı iki üretilen haritanın eski olduğunu bildirdi.
   Ortak tablolar kapanışa kadar yenilenmedi.
+- 14.13. İlk koşuyu onuncu dakikada kestim. Kabuk tur bölgesindeki
+  bloklar iş başına 1 KiB yapay sızıntıdan daha fazla dalgalanıyordu.
+  180 hızlandırılmış örnekte ham değerlerden geçici kapasiteyi ayırdım.
+  İlk iş yüküyle tek seferlik 32.784 bayt artıştan sonra 171 örnek sabit.
+- 14.17. İki ısınma turu ile yeniden başlatılan kapı her dakikayı
+  gerçek süresinde bekliyor. Isınma örnekleri karara girmiyor.

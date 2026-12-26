@@ -3124,7 +3124,10 @@ işlev kd_sistem_durum(d: &değişken KabukDisk,p: &değişken KsKabukSureci) ->
         }
         y=y+1;
     }
-    ekran_cift_yaz(kd_tamsayi("CANLI heap",kd_canli_heap()));
+    // Aynı anda ölç: yazdırma işlemi de kabuk bölgesinde yer ayırır.
+    değişken canli: tam64=kd_canli_heap();
+    değişken gecici: tam64=kd_tur_kapasite();
+    ekran_cift_yaz(kd_tamsayi(kd_tamsayi("CANLI heap tur",canli),gecici));
     ekran_cift_yaz(kd_tamsayi("CALISMA ms",sure));
     ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("SAYFA bos kullanilan tepe",bos),kullanilan),tepe));
     ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("KAYNAK surec fd soket",surec),fdler),soket));
@@ -5407,6 +5410,23 @@ işlev ag_tcp_adim() {
         blok=kxm_o64(blok+8);
     }
     smp_bellek_kilit_birak(64,f);
+    ver boy;
+}
+
+// omur86.kapasite ile aynı ölçü: geçici kabuk bölgesinin bağlı blokları.
+// Blok adresinden 16 bayt önce ayırıcının gerçek boy alanı bulunur.
+çıplak işlev kd_tur_kapasite() -> tam64 {
+    değişken bolge: tam64=kabuk_tur_bolge_oku();
+    eğer bolge==0 { ver 0; }
+    değişken blok: tam64=kxm_o64(bolge);
+    değişken kalan: tam64=kem_mmio_oku32(bolge+8);
+    değişken boy: tam64=0;
+    iken kalan>0 ve blok!=0 {
+        boy=boy+kxm_o64(blok-16);
+        blok=kxm_o64(blok);
+        kalan=kalan-1;
+    }
+    eğer blok!=0 veya kalan!=0 { ver 0; }
     ver boy;
 }
 

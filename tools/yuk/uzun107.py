@@ -69,7 +69,7 @@ def olc(s, pid):
     son = monotonic()+10
     while True:
         v = komut(s, 'sistem durum')
-        heap, ms, bos, fd, soket = alan(v, rb'^CANLI heap (\d+)\nCALISMA ms (\d+)\n'
+        heap, tur, ms, bos, fd, soket = alan(v, rb'^CANLI heap tur (\d+) (\d+)\nCALISMA ms (\d+)\n'
                                        rb'SAYFA bos kullanilan tepe (\d+) \d+ \d+\n'
                                        rb'KAYNAK surec fd soket 1 (\d+) (\d+)$')
         if fd == soket == 1:
@@ -79,7 +79,9 @@ def olc(s, pid):
     ps = komut(s, 'ps')
     if not re.search(fr'^{pid} \S+ sunucu\.elf '.encode(), ps, re.M | re.I):
         raise ValueError(f'Hizmet kesildi {ps[-180:]!r}')
-    return dict(heap=heap, ms=ms, cerceve=bos, fd=fd, soket=soket)
+    if not 0 < tur < min(heap, 1024*1024):
+        raise ValueError(f'Geçici bölge kapasitesi {tur}')
+    return dict(heap=heap-tur, ham=heap, gecici=tur, ms=ms, cerceve=bos, fd=fd, soket=soket)
 
 
 def karar(kayit, dakika):
@@ -98,8 +100,9 @@ def kos(s, adres, dakika):
     pid = baslat(s)
     try:
         # İlk ELF yükleme ve kabuk geçmişinin sabit maliyeti örneklerin dışında.
-        yuk(s, 0)
-        olc(s, pid)
+        for tur in (-1, 0):
+            yuk(s, tur)
+            olc(s, pid)
         bas = monotonic()
         kayit = []
         for tur in range(1, dakika+1):
