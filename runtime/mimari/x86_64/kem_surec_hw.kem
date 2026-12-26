@@ -803,6 +803,9 @@ sabit SMP_IS_CAL: mantıksal = doğru;
         eğer v==14 { kxm_y64(r+KXS_CR2_OFS,ipi_oku(m+KZS_CR2)); }
         ipi_yaz(m,0); kilit_birak_kesmesiz(kzs_kilit(),f); ver;
     }
+    // D-1125: hizmet kilitsiz koşar. İş 3. evredeyken AP bu kaydı seçmez; sinyal ve iptal hizmetleri ise bu kilidi alır,
+    // iptal ayrıca AP'nin dilimi bırakmasını bekler. Kilit burada tutulursa çekirdek kendini kilitler. Kesmeler kapalı kalır.
+    smp_kilit_birak(kzs_kilit());
     değişken ana:tam64=kxm_cr3_oku();
     değişken yer:KxsYer=kxs_yer(kxm_o64(r+256));
     kxs_alt=yer.alt; kxs_ust=yer.ust;
@@ -824,6 +827,7 @@ sabit SMP_IS_CAL: mantıksal = doğru;
     eğer kxs_durum==KXS_KOSUYOR { kxs_durum=KXS_HAZIR; }
     kxm_y64(r+KXS_DURUM_OFS,kxs_durum); kxm_y64(r+KXS_CIKIS_OFS,kxs_cikis_kodu);
     kxs_etkin_kayit=0; kxs_pid=0; kxs_cr3=0; kxs_pt=0; kxs_durum=KXS_BOS;
+    smp_kilit_al(kzs_kilit());
     ipi_yaz(m,0);
     kilit_birak_kesmesiz(kzs_kilit(),f);
 }
