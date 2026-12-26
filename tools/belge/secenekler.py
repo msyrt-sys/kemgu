@@ -11,10 +11,11 @@ BAYRAK = r"-{1,2}[a-zA-Z][a-zA-Z0-9_-]*"
 ORTAK = {
     "ls": "--renk", "bag": "-s", "rm": "-r", "cp": "--ilerleme",
     "find": "-name -ad -tip -tur -boyut -yeni", "bul": "-ad -tip -tur -boyut -yeni",
-    "koşul": "-f -d -eq -ne -lt -le -gt -ge", "arsiv": "--sakli --deflate",
+    "koşul": "-f -d", "arsiv": "--sakli --deflate",
     "zip": "--deflate", "cozumle": "--aaaa --ters", "gizli": "--kip",
     "mavlink": "--hedef --kip --kaydet --ham", "kilavuz": "--kok", "tarih": "-I",
 }
+BETIK = {"koşul": "-eq -ne -lt -le -gt -ge"}   # iki mimarinin ve terminalin ortak yorumlayıcısı
 X86 = {
     "izle": "-r", "cp": "-r", "oldur": "-DURDUR -SURDUR -SONLANDIR -KULLANICI1",
     "ls": "-l --renk", "fsck": "--onar",
@@ -29,7 +30,7 @@ KISA = {"grep": "k", "sort": "b|metin_bayt\\(s,1\\)", "uniq": "b", "kes": "ad", 
 TAKMA = {"ara": "grep", "sirala": "sort", "tekil": "uniq", "bas": "head", "son": "tail"}
 # Başka programa iletilen parametreler. Hedef programda ayrıca denetlenir.
 IC = {"masaustu": {"--sayfa", "--okuyucu", "--okuyucu-post", "--okuyucu-etiket",
-                    "--check", "--llvm"}, "kemgu": {"--checkdump"}}
+                    "--check", "--llvm", "--betik"}, "kemgu": {"--checkdump"}}
 
 
 def esit(ad, kaynak, belge):
@@ -44,6 +45,7 @@ def sabitler(s):
 def kaynak():
     sonuc = defaultdict(set)
     for yol, sahip in [("test/ornekler/kem_os_vfs_ortak.kem", ORTAK),
+                       ("test/ornekler/kem_os_betik.kem", BETIK),
                        ("test/ornekler/kem_os_x86_kabuk.kem", X86),
                        ("runtime/mimari/arm64/kem_vfs_hw.kem", ARM)]:
         s = kullanici.oku(yol)

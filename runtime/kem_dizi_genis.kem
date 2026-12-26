@@ -7,7 +7,7 @@
 //   KdlDizi { veri@0(ptr), boyut@8(i32), kapasite@12(i32), eleman_byte@16(i32) }
 //   _tam64 / _ptr adımı 8 bayt; _yapi adımı d->eleman_byte (≤ 0 ise 1).
 // Bağımlılıklar AYNI derleme biriminde (CAT): kem_heap.kem'den kem_dizi_buyut,
-// kdl_dizi_oob, kdl_bolge_ayir, kdl_global_bolge_al, memcpy.
+// kdl_dizi_oob, kdl_bolge_ayir, kdl_global_bolge_al, memcpy, kem_panik.
 
 çıplak işlev kem_dizi_alan32(d: *tam8, ofs: tam64) -> tam32 {
     değişken p: *tam32 = ((d olarak tam64) + ofs) olarak *tam32;
@@ -137,6 +137,8 @@
 çıplak işlev kdl_metin_birlestir_b(kem_bolge: *tam8, a: *tam8, b: *tam8) -> *tam8 {
     değişken na: tam64 = kem_strlen(a);
     değişken nb: tam64 = kem_strlen(b);
+    // [D-1142] Konakla aynı sınır (D-1080): `metin_uzunluk` tam32'dir, 2^31 bayta varan metin eksi uzunluk bildirirdi.
+    eğer na + nb >= 2147483647 { kem_panik("PANIK: metin cok uzun (2^31 bayt siniri)"); }
     değişken yeni: *tam8 = kdl_bolge_ayir(kem_bolge, na + nb + 1);
     eğer (yeni olarak tam64) == 0 { ver yeni; }
     eğer na > 0 { memcpy(yeni, a, na); }

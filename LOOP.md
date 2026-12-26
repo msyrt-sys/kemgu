@@ -1080,13 +1080,14 @@
 - [ ] G181 [S] (D-1115 sırasında ölçüldü, `codegen.kem`) generic gövdede tamsayı literali kesirli T ile geçersiz IR üretiyor: `x < 0`, `x / 2` → `fcmp olt double %2, 0`;
   `--check` "OK", hatayı clang veriyor. `mutlak`, `ortalama` `sıfır()`/`bir()` ile yazılarak açıldı; `isaret`, `negatif_mi`, `iki_kat`, `yarisi` hâlâ kesirliyle derlenmiyor.
   Aynı sınıf: `kuvvet(vektör, n)` denetimden geçiyor, IR geçersiz.
-- [ ] G182 [S] (D-1115 sırasında, SESSİZ) `mat_carp`, `mat_transpoze`, `mat_iz` verilen boyutları dizinin boyuyla karşılaştırmıyor: dizi büyükse fazlası sessizce atlanır, biçim yanlışsa
+- [x] G182 (✓ D-1140) [S] (D-1115 sırasında, SESSİZ) `mat_carp`, `mat_transpoze`, `mat_iz` verilen boyutları dizinin boyuyla karşılaştırmıyor: dizi büyükse fazlası sessizce atlanır, biçim yanlışsa
   komşu eleman okunur. `fibonacci(-3)` da -3 dönüyor. Büyük tamponun önekiyle çağrı bugün geçerli olduğu için değiştirilmedi → karar.
-- [ ] G183 [S] (D-1117 sırasında ölçüldü) `stdlib::ag::al` modül dışından kullanılamıyor: `AlSonuc` alanları `genel` değil, `a.veri` ve `a.b` T045 veriyor. `calistir_ag_kosum` modülü
+- [x] G183 (✓ D-1141) [S] (D-1117 sırasında ölçüldü) `stdlib::ag::al` modül dışından kullanılamıyor: `AlSonuc` alanları `genel` değil, `a.veri` ve `a.b` T045 veriyor. `calistir_ag_kosum` modülü
   test dosyasıyla birleştirip derlediği için görmüyor. Öneri: iki alana `genel` (`dosya` `SatirSonuc` gibi) + `kullan` ile derlenen bir örnek.
-- [ ] G184 [S] (G131'den kalan) çekirdek `metin_birlestir`inde 2^31 bayt sınırı yok (konakta D-1080 panik); yalnız 2 GB'tan büyük yığını olan çekirdekte görünür.
-- [ ] G185 [S] (D-1118 sırasında görüldü) `runtime/kdl_kanal.c` (sabit halka) 3'ten büyük kapasitede boş işaretçi döner, `gonder`/`al` boş işaretçiyi sınamaz. Yalnız `test/bare_metal/kanal_arm.c`
+- [x] G184 (✓ D-1142) [S] (G131'den kalan) çekirdek `metin_birlestir`inde 2^31 bayt sınırı yok (konakta D-1080 panik); yalnız 2 GB'tan büyük yığını olan çekirdekte görünür.
+- [x] G185 (✓ D-1143) [S] (D-1118 sırasında görüldü) `runtime/kdl_kanal.c` (sabit halka) 3'ten büyük kapasitede boş işaretçi döner, `gonder`/`al` boş işaretçiyi sınamaz. Yalnız `test/bare_metal/kanal_arm.c`
   bağlıyor (kapasite 3). Çekirdek `kem_heap.kem` kullanıyor. Öneri: dosyayı ve örneğini kaldırmak.
+- [ ] G186 [S] (G182'den kalan) `fibonacci(-3)` -3, `faktoriyel(-3)` 1 dönüyor (matematikte tanımsız) → panik mi, belge mi, karar bekliyor.
 - [x] G128 [M] (D-1095) (sessiz yanlış avı, GÜVENLİK, SESSİZ) `otp_anahtar_uret` sabit tohumlu xorshift64 kullanıyor: iki ayrı koşu AYNI 16 baytı yazdı (`4d3bc3244c84572d…`). "Tek
   kullanımlık" anahtar öngörülebilir. Öneri: `os_rastgele` (`/dev/urandom`, hata → panik). Çıktıyı değiştirdiği ve `kdl_prng_seed` sözleşmesine dokunduğu için uygulanmadı.
 - [x] G127 [S] (D-1096) (sessiz yanlış avı, `codegen.kem`) kesirli taşan literal `--check`ten geçip geçersiz IR üretiyor: `değişken x: kesirli64 = 1e999;` → `store double inf.0`,
@@ -1152,7 +1153,7 @@
 - [ ] G149 [M] (YANLIŞ RET; üretken sınama) `[]`, `hiç` ve büyük literal bazı yerlerde beklenen tipi alamıyor (T014/T001/T013).
   Ölçülen: `tekkez_olustur([])`; `C::B(tamam([]))`; `y.t = [Y { t: [], .. }]`; `d[0][0] = []`; çeşit metoduna `c.f([])`; `sonuç<Y, Dizi<tam64>> = hata([9223372036854775806, 0])`; iç desende `hiç` (`S::A(hiç)`) geçtikten sonra başka yerdeki `= hiç`; yapı deseninden gelen `a: Dizi<Y<U>>` adına ekleme; metot sonucundan annotasyonsuz bağlanan `a: Dizi<dtam64>`e `a = [1, dtam64 değer]` (T013).
   Olası kök: beklenen tip düğümü (`dizi_bek_tn`/`gyb_bul`) bu kenarlarda kurulmuyor; iç desendeki `hiç` düğüm tipi düz ad tablosuna yazılıyor.
-- [ ] G155 [S] (YANLIŞ RET; üretken sınama) generic ve kapanış çevresinde beş yanlış ret.
+- [ ] G167 [S] (YANLIŞ RET; üretken sınama; örnekler `g155_*`) generic ve kapanış çevresinde beş yanlış ret.
   Ölçülen: `f<T>` içinde `kimlik::<Y>(..).x()`, iki işlevin parametresi de `T` ise T007 (adlar farklıysa geçer); `f(y, y)` f herhangi bir görev başlatıyorsa L002; kapanış yükü olabilen çeşit döndüren metoda `kendin.a([])` G006; iki tip parametreli `f::<T, T>([], || x, x)` ve kapanışsız `f::<T>(&c, hiç, c, p)` G006 (`T` dönen çağrı; kampanyada ~700 programda bir).
   Olası kök: T007: 28603 `aktif_gp_mi(p, mt)` ikame edilmemiş `T`yi çağıranınki sanıyor; L002: 27313 `ortak` dizinin göreve gerçekten gittiğine bakmıyor; G006: `[]` argümanın tipi bilinmeyince dönüş kapanış sayılıyor.
 - [ ] G156 [S] (KABUL; üretken sınama) başka modülün özel küreselini okumak (`güvensiz { L::G }`) geçiyor, üretim düşüyor ("yol cozulemedi").
@@ -1169,10 +1170,7 @@
   Ölçülen: `çeşit C<T> { A(T), B(T), D(T, T) }`, `C<C<…<tam8>…>>` derinlik 6: 0,3 MB IR, 7: 1,3 MB, 8: `--llvm` 2 GB sınırında "bellek bitti" (yalnız 65 bin alan). Rastgele programlarda 14 binde iki.
   Olası kök: örnek tipi her kullanımda açık yazılıyor, adlandırılmış tip (`%C$…`) yok; ara dizgiler de bırakılmıyor. G123 ile birlikte bakılmalı.
 - [x] G123 (✓ D-1075, ölçüldü, değişiklik yok) [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
-- [ ] G126 [S] (D-1069 sırasında görüldü, eski) yalnız İÇ modülde (`modül m { kullan … }`) yazılan `kullan` `--check`ten geçip IR üretiminde düşebiliyor.
 - [x] (KAPANDI D-1079) G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
-- [ ] G122 [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyor.
-- [ ] G123 [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
   FAT32 okuması mı düştü bilinmiyor: 30 tekrar açılışta yinelenmedi. Sınama artık hata anında ekranı `hata.ppm`e yazar; ilk yinelemede ona bak.
 - [x] G113 (✓ D-1051) [M] (D-1045) `metin_bayt(m, i)` boyu bilmediği için her çağrıda baştan arar: uzun metni bayt bayt taramak karesel (desen işi C'nin 13
@@ -6535,3 +6533,17 @@
   D-1130 (ARM): işleyicideki `sis_bekle_coklu` dıştaki beklemenin sınırını kullanıyordu; sinyal `sis_uyu`yu kısaltıp 0 döndürüyordu. İki sınır teslimde saklanır, dönüşte yüklenir.
   D-1131 (ARM): bitmiş ama beklenmemiş çocuk TCP kapısını (-98) ve dosya kilidini (-11) tutuyordu; x86 gibi çıkışta bırakılır.
   Yanlış giden: ilk ölçümde süre `sis_tik` ile alındı; konak yükü 41 iken ARM'da tik kaçtığı için sahte kırmızı verdi. Süre beklemenin kendi saatiyle ölçülüyor. Kalan: G200.
+- 2026-12-26 — **D-1140 (G182): matris boyutu diziyle uyuşmazsa panik.** `mat_carp` (iki girdi), `mat_transpoze` ve `mat_iz` satır × sütun ≠ dizi boyu ise `PANIK: matris boyutu diziye uymuyor
+  (<işlev>)`; eskiden fazla eleman atlanıyor ya da komşu eleman okunuyordu. `mat_al`/`mat_yaz` satır sayısını almadığı için sütun dizinin boyunu bölmüyorsa panik. `mat_birim`
+  eksi ve sığmayan boyutta panik (eskiden boş matris). Boş ortak boyut (3x0 · 0x2) geçerli kalır. `test/bellek_bitti/tasma.kem` 35…42; eski `matris.kem`de 8'i de değer yazıp 0 ile çıkıyordu.
+  Davranış değişikliği: büyük tamponun önekini matris diye vermek artık panik; `stdlib::dizi::dilimle` ile kesilmeli. Depoda kullanan yok. Kalan: G186.
+- 2026-12-26 — **D-1141 (G183): `stdlib::ag::al`ın sonucu modül dışından okunabiliyor.** `AlSonuc` alanları `genel` oldu. Örnek `test/ag/istemci_modul.kem`: `calistir_ag_kosum`da gerçek
+  dinleyiciyle bağlan, gönder, zaman aşımı, al, kapat; eskiden T045 ile derlenmiyordu. Sınıf taraması (stdlib'in bütün yapı ve çeşitleri): açık olan yalnız buydu. Kapalı alanlı öteki genel
+  yapılar tutamaçtır ve onları alan genel işlevleri var (`Baglanti`, `Dosya`, `Kilit`, `Semafor`, `Bariyer`, `Regex`, `RastgeleAygit`, `KSonuc`); `genel` olmayan hiçbir yapı genel
+  imzada geçmiyor. Kural `tools/belge/stdlib.py`de: genel işlevin döndürdüğü, kapalı alanlı, hiçbir genel işlevin almadığı yapı hata verir; eski kaynakta tam olarak `AlSonuc`u buldu.
+- 2026-12-26 — **D-1142 (G184): çekirdek `metin_birlestir`i konakla aynı sınırda panik verir.** Sonuç 2^31 bayta varınca `PANIK: metin cok uzun (2^31 bayt siniri)` (`runtime/kem_dizi_genis.kem`;
+  iki çekirdek ve kullanıcı süreçleri bunu bağlar). Çekirdekte metni büyüten başka işlev yok. Örnek: `test/bellek_bitti/uzun.kem` çekirdek bölümüyle de bağlanıp konakta koşar; eski hâli eksi
+  uzunluk veriyordu (çıkış 3). `kanal_cekirdek.py` yerine iki bölümü de kuran `test/bellek_bitti/cekirdek_bolum.py` geldi.
+- 2026-12-26 — **D-1143 (G185): `runtime/kdl_kanal.c`/`.h` kaldırıldı.** Sayım: tek kullanıcı `test/bare_metal/kanal_arm.c` (`calistir_kanal_test_arm`). Örnek artık çekirdeğin kendi kanalını
+  (`kem_heap.kem` kanal bölümü, `cekirdek_bolum.py` ile ayrılıp arm64'e derlenir) bağlıyor; iki görev, kapasite 3, 10 ileti yeşil (KVM'de gerçek ARM çekirdeği). Boş işaretçi dönen yol
+  dosyayla birlikte gitti: ortak kanal ya kurulur ya panik verir. `selfhost/codegen.kem` satır 7533'teki yorum eski dosya adını anıyor (bu dalda dokunulmadı).

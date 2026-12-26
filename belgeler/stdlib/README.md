@@ -15,7 +15,7 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 `genel yapı tekkez Baglanti { h: metin; }` | Açık TCP soketi | Alanlar imzada | — | [ag](../../tests/stdlib/ek/ag.kem) (tip)
 `genel işlev baglan(y: yetki<Soket>, host: metin, port: tam32) -> sonuç<Baglanti, metin>` | TCP bağlantısı açar | hata · Geçersiz girdi veya soket hatası | O(n) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
 `genel işlev gonder(b: Baglanti, veri: metin) -> sonuç<Baglanti, metin>` | Baytları yollar | hata · Geçersiz girdi veya soket hatası | O(n) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
-`genel yapı tekkez AlSonuc { b: Baglanti; veri: metin; }` | Bağlantı ve gelen veri | Alanlar imzada | — | [ag](../../tests/stdlib/ek/ag.kem) (al)
+`genel yapı tekkez AlSonuc { genel b: Baglanti; genel veri: metin; }` | Bağlantı ve gelen veri | Alanlar imzada | — | [ag](../../tests/stdlib/ek/ag.kem) (al)
 `genel işlev zaman_asimi_ayarla(b: Baglanti, ms: tam32) -> sonuç<Baglanti, metin>` | Okuma süresini ms olarak ayarlar | ms ≤ 0 süresiz, hatada bağlantı kapanır | O(1) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
 `genel işlev al(b: Baglanti, azami: tam32) -> sonuç<AlSonuc, metin>` | En çok azami bayt alır | hata · Geçersiz girdi veya soket hatası | O(n) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
 `genel işlev kapat(b: Baglanti) -> sonuç<tam32, metin>` | Soketi tüketir | hata · kapatma başarısız | O(1) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
@@ -352,17 +352,17 @@ Dışa açık bildirim yok.
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
 ---|---|---|---|---
-`genel işlev mat_eleman_sayisi(m: Dizi<tam32>) -> tam32` | Öğe sayısı | Boyut ve indisler düz diziye uymalı | O(1) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
-`genel işlev mat_gecerli_mi(m: Dizi<tam32>, satir: tam32, sutun: tam32) -> mantıksal` | Boyut denetimi | Boyut ve indisler düz diziye uymalı | O(1) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
-`genel işlev mat_al(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32) -> tam32` | Hücre okur | Boyut ve indisler düz diziye uymalı | O(1) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
-`genel işlev mat_yaz(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32, deger: tam32) -> Dizi<tam32>` | Hücre yazar | Boyut ve indisler düz diziye uymalı | O(1) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
+`genel işlev mat_eleman_sayisi(m: Dizi<tam32>) -> tam32` | Öğe sayısı | — | O(1) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
+`genel işlev mat_gecerli_mi(m: Dizi<tam32>, satir: tam32, sutun: tam32) -> mantıksal` | Boyut denetimi | Eksi boyutta yanlış | O(1) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
+`genel işlev mat_al(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32) -> tam32` | Hücre okur | Sütun dizinin boyunu bölmüyorsa ya da konum dışarıdaysa panik | O(1) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
+`genel işlev mat_yaz(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32, deger: tam32) -> Dizi<tam32>` | Hücre yazar | Sütun dizinin boyunu bölmüyorsa ya da konum dışarıdaysa panik | O(1) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
 `genel işlev mat_olustur(satir: tam32, sutun: tam32, deger: tam32) -> Dizi<tam32>` | Matris kurar | Eksi ya da sığmayan boyut panik | O(n) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
-`genel işlev mat_birim(n: tam32) -> Dizi<tam32>` | Birim matris | Boyut ve indisler düz diziye uymalı | O(n²) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
+`genel işlev mat_birim(n: tam32) -> Dizi<tam32>` | Birim matris | Eksi ya da sığmayan boyut panik | O(n²) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
 `genel işlev mat_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32>` | Elemanları toplar | Boylar farklıysa ya da eleman sığmıyorsa panik | O(n) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
 `genel işlev mat_skaler_carp(m: Dizi<tam32>, k: tam32) -> Dizi<tam32>` | Skalerle çarpar | Eleman sığmıyorsa panik | O(n) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
-`genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32, p: tam32) -> Dizi<tam32>` | Matris çarpımı | Boyut ve indisler düz diziye uymalı, eleman sığmıyorsa panik | O(m·n·p) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
-`genel işlev mat_transpoze(m: Dizi<tam32>, satir: tam32, sutun: tam32) -> Dizi<tam32>` | Satır ve sütunları değiştirir | Boyut ve indisler düz diziye uymalı | O(n) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
-`genel işlev mat_iz(m: Dizi<tam32>, n: tam32) -> tam32` | Köşegen toplamı | Boyut ve indisler düz diziye uymalı, sonuç sığmıyorsa panik | O(n) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
+`genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>, m: tam32, n: tam32, p: tam32) -> Dizi<tam32>` | Matris çarpımı | Boyutlar dizilere uymuyorsa ya da eleman sığmıyorsa panik | O(m·n·p) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
+`genel işlev mat_transpoze(m: Dizi<tam32>, satir: tam32, sutun: tam32) -> Dizi<tam32>` | Satır ve sütunları değiştirir | Boyutlar diziye uymuyorsa panik | O(n) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
+`genel işlev mat_iz(m: Dizi<tam32>, n: tam32) -> tam32` | Köşegen toplamı | Dizi n x n değilse ya da sonuç sığmıyorsa panik | O(n) | [test_matris](../../test/stdlib/test_matris.kem) (çağrı)
 
 ## [stdlib/metin.kem](../../stdlib/metin.kem)
 

@@ -5,7 +5,7 @@ kullan stdlib::temel::matematik::{ mutlak, kuvvet, us_mod, fibonacci, faktoriyel
 kullan stdlib::temel::sayisal::{ us, ekok, dizi_toplam, varyans, dizi_aralik };
 kullan stdlib::istatistik::{ ist_toplam };
 kullan stdlib::dizi::{ toplam_tam, carpim_tam };
-kullan stdlib::matris::{ mat_olustur, mat_topla, mat_skaler_carp, mat_carp, mat_iz };
+kullan stdlib::matris::{ mat_olustur, mat_topla, mat_skaler_carp, mat_carp, mat_iz, mat_transpoze, mat_al, mat_yaz, mat_birim };
 kullan stdlib::geometri::{ geo_capraz, geo_nokta_carpim, geo_manhattan, geo_uzaklik_kare, geo_alan_iki_kat_isaretli, geo_alan_iki_kat };
 kullan stdlib::zaman::{ gun_numarasi, gun_farki, yilin_gunu };
 kullan stdlib::tablo::{ tablo_olustur };
@@ -13,7 +13,7 @@ kullan stdlib::tablo::{ tablo_olustur };
 işlev uc(i: tam32) -> tam32 { eğer i == 0 { ver -2147483648; } ver 2147483647; }
 
 işlev main() -> tam32 {
-    eğer arg_sayi() < 2 { yazdir_tam(35); ver 0; }
+    eğer arg_sayi() < 2 { yazdir_tam(43); ver 0; }
     değişken i: tam64 = metin_tam(arg_al(1));
     değişken ust: Dizi<tam32> = [2147483647, 2147483647];
     eğer i == 0 { yazdir_tam(mutlak(uc(0))); }   // PANIK: sonuc donus tipine sigmiyor (mutlak)
@@ -51,5 +51,13 @@ işlev main() -> tam32 {
     eğer i == 32 { yazdir_tam(gun_farki(1, 1, 1, 5881000, 1, 1)); }   // PANIK: sonuc donus tipine sigmiyor (gun_farki)
     eğer i == 33 { yazdir_tam(yilin_gunu(2024, 3, uc(1))); }   // PANIK: sonuc donus tipine sigmiyor (yilin_gunu)
     eğer i == 34 { yazdir_tam(dizi_boyut(tablo_olustur(1431655766))); }   // PANIK: tablo kapasitesi cok buyuk (tablo_olustur)
+    eğer i == 35 { yazdir_tam(dizi_al(mat_carp([1, 2, 3, 4, 5], [1, 1], 2, 2, 1), 1)); }   // PANIK: matris boyutu diziye uymuyor (mat_carp)
+    eğer i == 36 { yazdir_tam(dizi_al(mat_carp([1, 2, 3, 4], [1, 1, 1], 2, 2, 1), 1)); }   // PANIK: matris boyutu diziye uymuyor (mat_carp)
+    eğer i == 37 { yazdir_tam(dizi_boyut(mat_transpoze([1, 2, 3, 4, 5, 6, 7], 2, 3))); }   // PANIK: matris boyutu diziye uymuyor (mat_transpoze)
+    eğer i == 38 { yazdir_tam(dizi_boyut(mat_transpoze([1, 2, 3], 0 - 1, 0 - 3))); }   // PANIK: matris boyutu diziye uymuyor (mat_transpoze)
+    eğer i == 39 { yazdir_tam(mat_iz([1, 2, 3, 4, 5], 2)); }   // PANIK: matris boyutu diziye uymuyor (mat_iz)
+    eğer i == 40 { yazdir_tam(mat_al([1, 2, 3, 4, 5], 2, 0, 1)); }   // PANIK: matris boyutu diziye uymuyor (mat_al, mat_yaz)
+    eğer i == 41 { yazdir_tam(dizi_boyut(mat_yaz([1, 2, 3, 4, 5], 3, 0, 1, 9))); }   // PANIK: matris boyutu diziye uymuyor (mat_al, mat_yaz)
+    eğer i == 42 { yazdir_tam(dizi_boyut(mat_birim(0 - 1))); }   // PANIK: matris boyutu gecersiz (mat_birim)
     ver 0;
 }

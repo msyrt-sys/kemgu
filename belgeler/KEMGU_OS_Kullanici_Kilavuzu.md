@@ -61,12 +61,13 @@ ayrı satırda yaz. Dosyaları korumak için anlık görüntü kipini kapat.
 
 1. Seri konsolda `KABUK_HAZIR` satırını bekle.
 2. `cd /ev/veri` yaz. `yaz not.txt ilk`, `cat not.txt`, `yaz not.txt son` (var olan dosya için HATA var), `cat not.txt`, `echo son > not.txt`, `cat not.txt` ile önce iki kez ilk, sonra son yazdığını gör.
-3. İki mimaride de `baslat`, veri bölümünün bin dizininde bulduğu programın tam yolunu `argv[0]` içinde verir (örneğin `/ev/bin/merhaba.elf`).
-   `baslat masaustu terminal 2` ile iki pencere aç. `Sol` tek başına pencereyi taşımaz. `Super+Sol` ve `Super+Sağ` ile ikinci pencereyi ekranın iki yarısına sırayla yerleştir. `Esc` ile çık.
+3. `baslat masaustu terminal 2` ile iki pencere aç. `Sol` tek başına pencereyi taşımaz. `Super+Sol` ve `Super+Sağ` ile ikinci pencereyi ekranın iki yarısına sırayla yerleştir. `Esc` ile çık.
 4. `ag ayarla 192.0.2.2/24 192.0.2.1` yaz. `indir http://192.0.2.1:8016/veri.bin sayfa.txt` ardından `cat sayfa.txt` ile Merhaba KEMGU satırını oku.
 5. `baslat duzenle /ev/veri/ilk.kem` yaz. Düzenleyicide `işlev main() -> tam32 { ver 42; }` yazıp `Enter`, `Ctrl+S` ve `Ctrl+Q` tuşlarına bas. `cat ilk.kem` ile kaynak satırını denetle. `kemgu derle ilk.kem` ardından `calistir /ev/veri/ilk.elf` yaz. Çıkış kodu 42 olmalı.
 6. Sorun yaşarsan `log kaydet /ev/veri/log.txt` ile günlüğü USB veri bölümüne kaydet.
 7. `kapat` yaz ve QEMU'nun kapanmasını bekle.
+
+İki mimaride de `baslat`, veri bölümünün bin dizininde bulduğu programın tam yolunu `argv[0]` içinde verir (örneğin `/ev/bin/merhaba.elf`).
 
 ### Kılavuzda arama
 

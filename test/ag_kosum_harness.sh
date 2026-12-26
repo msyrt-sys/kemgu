@@ -44,7 +44,7 @@ if ! $CC_HOST -O2 test/ag/dinleyici.c -o "$DINLE" -lws2_32 2>/dev/null; then
     fi
 fi
 
-kosum() (   # $1 = derleyici yolu, $2 = etiket
+kosum() (   # $1 = derleyici yolu, $2 = etiket, $3 = istemci kaynağı
     local ll="$TMP/$2.ll" exe="$TMP/$2.exe" log="$TMP/$2.srv" port spid='' deneme
     trap 'if [[ -n $spid ]]; then kill "$spid" 2>/dev/null; wait "$spid" 2>/dev/null; fi' EXIT
     # Çekirdeğin seçtiği geçici portu gerçek dinleyici sahiplenir. Seçim ile
@@ -59,10 +59,10 @@ kosum() (   # $1 = derleyici yolu, $2 = etiket
         wait "$spid"; spid=''
     done
     if [[ -z $spid ]]; then cat "$log" >&2; return 1; fi
-    python3 - "$port" "$TMP/$2.kem" <<'PORT_KEM' || return 1
+    python3 - "$port" "$TMP/$2.kem" "$3" <<'PORT_KEM' || return 1
 from pathlib import Path
 import sys
-s = Path('test/ag/istemci.kem').read_text(encoding='utf-8')
+s = Path(sys.argv[3]).read_text(encoding='utf-8')
 eski = '"127.0.0.1", 58421'
 assert s.count(eski) == 1
 Path(sys.argv[2]).write_text(s.replace(eski, f'"127.0.0.1", {int(sys.argv[1])}'), encoding='utf-8')
@@ -102,6 +102,7 @@ PORT_KEM
 )
 
 fail=0
-kosum "$CODEGEN" "self-host" || fail=$((fail+1))
-echo "=== ag gerçek gidiş-dönüş: $((1-fail))/1 derleyici ==="
+kosum "$CODEGEN" yerlesik test/ag/istemci.kem || fail=$((fail+1))
+kosum "$CODEGEN" modul test/ag/istemci_modul.kem || fail=$((fail+1))   # [D-1141] stdlib::ag modül dışından
+echo "=== ag gerçek gidiş-dönüş: $((2-fail))/2 istemci ==="
 [ "$fail" -eq 0 ]
