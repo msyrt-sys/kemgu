@@ -49,7 +49,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/x86_64` | 176 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+170) |
 | `runtime/mimari/x86_64/kullanici` | 138 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+132) |
 | `selfhost` | 245 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+239) |
-| `stdlib` | 184 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+178) |
+| `stdlib` | 185 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+179) |
 | `stdlib/kripto` | 179 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+173) |
 | `stdlib/kripto/cekirdek` | 179 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+173) |
 | `stdlib/temel` | 155 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+149) |
