@@ -4603,26 +4603,14 @@ işlev kullan_adlari(mp: &değişken Ayr, c: tam32, mdiz: metin) -> Dizi<metin> 
 // fn_*_bul doğrusal taramaları toplam ~100 M tur (ilk eşleşme). Dizin aramada ARTIMLI güncellenir (yeni
 // eklenen adlar); `fn_ad` yerinde değiştirilen sitelerde (`dizi_yaz`) `fh_kap = 0` ile tamamen yeniden kurulur.
 // Aynı ad birden çok kez kayıtlıysa İLK indeks tutulur (doğrusal taramanın anlamı).
+// [D-1111] Bütün baytlar karışır: sonu aynı adlar (`m7::oku`, `m8::oku`) tek kovaya düşüyordu. Döngü `metin_bayt`ı doğrudan çağırır,
+// okuma sayacı (D-1051) turu O(1) yapar; `bayt` sarmalayıcısıyla O(n²) olurdu. Eşitliği arama metin_esit ile denetler.
 işlev fh_ozet(s: metin) -> tam64 {
-    // [H0] `bayt` her çağrıda strlen öder (metin uzunluk taşımaz) → tam tarama O(n²) idi. Uzun adda
-    // yalnız ilk + orta + son 3 bayt + uzunluk karıştırılır (nitelikli adlar önekte ortak, sonda ayrışır); eşitliği tablo aramaları metin_esit ile
-    // ayrıca denetler (özet yalnız kova seçer, sonuç DEĞİŞMEZ).
     değişken h: tam64 = 5381;
     değişken n: tam32 = metin_uzunluk(s);
     değişken i: tam32 = 0;
-    // En çok 8 adım: 5381 * 33^8 < 2^53 → tam64 taşmaz.
-    eğer n <= 8 {
-        iken i < n { h = (h * 33) + (bayt(s, i) olarak tam64); i = i + 1; }
-    } değilse {
-        // bayt(s, i) O(i) öder → baştan 1, ortadan 1, sondan 3 bayt okunur.
-        h = (h * 33) + (bayt(s, 0) olarak tam64);
-        h = (h * 33) + (bayt(s, n / 2) olarak tam64);
-        h = (h * 33) + (bayt(s, n - 3) olarak tam64);
-        h = (h * 33) + (bayt(s, n - 2) olarak tam64);
-        h = (h * 33) + (bayt(s, n - 1) olarak tam64);
-        h = (h * 33) + (n olarak tam64);
-    }
-    ver h;
+    iken i < n { h = (h * 33) + (metin_bayt(s, i) olarak tam64); i = i + 1; }
+    ver h & 9223372036854775807;   // taşma sarar; `%` için eksi olamaz
 }
 // Genel yardımcılar: `anahtar` dizisinin karma tablosu (`tablo[j]` 0 boş, aksi hâlde indeks+1; doğrusal yoklama).
 işlev kh_ekle(anahtar: Dizi<metin>, tablo: Dizi<tam32>, kap: tam32, k: tam32) -> tam32 { ver kh_ekle_k(anahtar, tablo, kap, k, yanlış); }
@@ -31928,14 +31916,6 @@ işlev ith_degisen(t: &değişken Ith) -> mantıksal {
     iken i < dizi_boyut(t.yaz) { eğer metin_esit(dizi_al(t.yaz, i), dizi_al(t.ad, i)) == yanlış { ver doğru; } i = i + 1; }
     ver yanlış;
 }
-// `kn_dos` anahtarı: dosyanın düzgün yolu, uzantısı başa alınmış. [D-1099] Karma özeti uzun metnin son üç baytına bakar; ".kem"le biten yolların
-// hepsi aynı kovaya düşüyordu (8000 modülde arama başına 3458 yoklama).
-işlev dosya_anahtari(yol: metin) -> metin {
-    değişken d: metin = yol_norm(yol);
-    değişken n: tam32 = metin_uzunluk(d);
-    eğer n < 5 { ver d; }
-    ver metin_birlestir(metin_kes(d, n - 4, 4), metin_kes(d, 0, n - 4));
-}
 işlev ist_anahtari(kim: metin, y: metin) -> metin { ver metin_birlestir(metin_birlestir(kim, kod_metin(9)), y); }
 işlev arayuz_var_mi(p: &değişken Ayr, yol: metin) -> mantıksal {
     eğer metin_uzunluk(p.ay_dizin) == 0 { ver yanlış; }
@@ -31970,7 +31950,7 @@ işlev ithal_coz(p: &değişken Ayr, yollar: Dizi<metin>, kim: metin, onek: meti
                     eğer (metin_uzunluk(onek) > 0) ve arayuz_var_mi(p, yol_ekle(onek, y)) { ad = yol_ekle(onek, y); }   // yalnız arayüzü olan komşu
                 } değilse {
                     diz = dizin_al(dos);
-                    değişken nd: metin = dosya_anahtari(dos);
+                    değişken nd: metin = yol_norm(dos);
                     değişken k: tam32 = dz_ilk(&değişken p.kn_x, p.kn_dos, nd);
                     eğer k >= 0 { ad = dizi_al(p.kn_ad, k); } değilse { dizi_ekle(p.kn_dos, nd); dizi_ekle(p.kn_ad, ad); }
                 }
@@ -32148,7 +32128,7 @@ işlev modul_yukle(p: &değişken Ayr, modul_yol: metin, dosya: metin, diz: meti
     eğer metin_esit(mdos, "") == yanlış {
         ic = kaynak_oku(mdos);
         eğer p.alt_modul == 0 {
-            değişken nd: metin = dosya_anahtari(mdos);
+            değişken nd: metin = yol_norm(mdos);
             eğer dz_ilk(&değişken p.kn_x, p.kn_dos, nd) < 0 { dizi_ekle(p.kn_dos, nd); dizi_ekle(p.kn_ad, modul_yol); }
         }
     }
@@ -33639,7 +33619,7 @@ işlev llvm_on_coz(kaynak: metin, yol: metin, ay_dizin: metin, birim_modul: meti
     mp.govde_atla = 1;   // [D-987] yalnız `kullan` yolları aranır
     lex_et(&değişken mp);
     eğer metin_uzunluk(birim_modul) > 0 {   // döngüsel içe aktarmada kendi dosyasına dönen yol bu birimdir
-        dizi_ekle(mp.kn_dos, dosya_anahtari(yol)); dizi_ekle(mp.kn_ad, birim_modul);
+        dizi_ekle(mp.kn_dos, yol_norm(yol)); dizi_ekle(mp.kn_ad, birim_modul);
         dizi_ekle(mp.kullan_gorulen, birim_modul);
     }
     değişken ith: Ith = ithal_coz(&değişken mp, kullan_yollari_tara(&değişken mp), "", yol_ustu(birim_modul), dizin_al(yol));

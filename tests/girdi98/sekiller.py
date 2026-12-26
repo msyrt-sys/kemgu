@@ -36,6 +36,7 @@ SEKILLER = {
     "sabit": lambda n: tekrar(n, "sabit K#: tam32 = #;\n") + ana("değişken t: tam32 = 0;\n" + tekrar(n, "t = t + K#;\n")),
     "kuresel": lambda n: tekrar(n, "küresel değişken g#: tam32 = 0;\n") + ana("güvensiz {\n" + tekrar(n, "g# = g# + 1;\n") + "}\n"),
     "islev-cagri": lambda n: tekrar(n, "işlev f#() -> tam32 { ver #; }\n") + ana("değişken t: tam32 = 0;\n" + tekrar(n, "t = t + f#();\n")),
+    "ortak-sonek": lambda n: tekrar(n, "işlev is_#_sonuc_degeri() -> tam32 { ver #; }\n") + ana("değişken t: tam32 = 0;\n" + tekrar(n, "t = t + is_#_sonuc_degeri();\n")),
     "parametre": lambda n: "işlev f(" + ", ".join(f"a{i}: tam32" for i in range(n)) + ") -> tam32 {\nver " + "a0;\n}\n"
         + ana("f(" + ", ".join(str(i) for i in range(n)) + ");\n"),
     "metin": lambda n: ana(tekrar(n, "yazdir_metin(\"m#\");\n")),
