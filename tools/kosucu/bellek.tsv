@@ -206,3 +206,6 @@ calistir_arm_sabotaj105	512	1
 calistir_omur105	512	1
 calistir_omur105_8s	512	1
 calistir_sftp105	512	2
+calistir_x86_surucu_ssh	512	5
+calistir_x86_surucu_kabuk	512	3
+calistir_arm_surucu_ssh	512	2

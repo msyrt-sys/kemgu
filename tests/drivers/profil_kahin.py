@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import subprocess
+from time import monotonic
 
 from ag_arm_derle import derle
 from arm_kabuk_parite import ArmKabuk, ISTEM
@@ -58,9 +59,11 @@ def arm(w, derleyici):
         c.komut('profil durdur', b'HATA profil zaten durdu\n')
         c.komut('profil baslat', b'')
         c.komut('profil oku', b'HATA once profil durdur\n')
-        # Konsol döngüsü en az birkaç zamanlayıcı dilimi çalışır.
-        for i in range(8):
+        # Örnek sayısı geçen süreyle orantılıdır (dilim 10 ms). Sabit komut sayısı hızlı konakta tek dilime sığıyordu.
+        i, son = 0, monotonic() + 0.5
+        while i < 8 or monotonic() < son:
             c.komut(f'echo {i}', f'{i}\n'.encode())
+            i += 1
         c.komut('profil durdur', b'')
         dogrula(w/'kem_os.elf', c.komut('profil oku'))
 

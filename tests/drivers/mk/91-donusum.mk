@@ -2,9 +2,7 @@
 ifndef DALGA91_DAHIL
 DALGA91_DAHIL := 1
 .PHONY: calistir_donusum
-# Kök Makefile sürücü parçalarını yalnız alt make içinde topluca yüklüyor.
-# Geniş takımdaki derleme sınaması aynı konak derleyicisini kullanır.
-dalga57-derle: calistir_donusum
+# Tam takımda (110-mk-takim.mk): geniş takımdayken kapanan kayıt fark edilmemişti (D-1120).
 ifeq ($(filter Makefile,$(MAKEFILE_LIST)),)
 calistir_donusum:
 	+$(MAKE) -f Makefile -f tests/drivers/mk/91-donusum.mk calistir_donusum

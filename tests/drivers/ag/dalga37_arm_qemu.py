@@ -35,7 +35,10 @@ işlev kul_rastgele_tohum() -> sonuç<Dizi<dtam8>,metin> {
         tohum = ','.join(f'{b} olarak dtam8' for b in secrets.token_bytes(32))
         uretec.append(f'    eğer sira=={i} {{ ver tamam([{tohum}]); }}')
     uretec.append('    ver hata("ARM SSH kâhin tohum sınırı");\n}')
-    return tasima + '\n' + '\n'.join(uretec)
+    # Bağlama adımı `kul_` önekli işlevleri EL0 sayfasına (.user) taşır. Bu deney SSH'yi çekirdek kipinde
+    # koşar: adı aynı bırakılırsa ilk tohum çağrısı EL1'de yürütülemeyen sayfaya dallanıp istisnayla ölür.
+    metin = tasima + '\n' + '\n'.join(uretec)
+    return metin.replace('kul_rastgele_', 'k37_rastgele_')
 
 
 def qemu_argv(dizin, derleyici, kaynak):
