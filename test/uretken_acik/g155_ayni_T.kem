@@ -1,0 +1,8 @@
+// beklenen: 42
+yapı Y { a: tam32; }
+uygula Y { işlev x(&kendin) -> tam32 { ver kendin.a; } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev f<T>(a: T) -> tam32 { ver kimlik::<Y>(Y { a: 42 }).x(); }
+işlev main() -> tam32 {
+    ver f(1);
+}

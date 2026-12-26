@@ -1,0 +1,10 @@
+// beklenen: RET
+özellik O { işlev f(&kendin) -> tam8; }
+yapı Y { a: tam8; }
+uygula O için Y {
+    işlev f(&kendin) -> tam8 { ver 1; }
+    işlev g(&kendin) -> tam8 { ver 1; }
+}
+işlev main() -> tam32 {
+    ver 42;
+}

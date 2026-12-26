@@ -1,0 +1,9 @@
+// beklenen: 42 300
+işlev f(a: işlev() -> tam64) -> işlev() -> tam8 {
+    yazdir_tam64(a());
+    ver || 1;
+}
+işlev main() -> tam32 {
+    değişken z: işlev() -> tam8 = f(|| 300);
+    ver 42;
+}

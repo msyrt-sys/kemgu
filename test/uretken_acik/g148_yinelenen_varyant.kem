@@ -1,0 +1,6 @@
+// beklenen: RET
+çeşit C { A, B(tam8), A }
+işlev main() -> tam32 {
+    değişken c: C = C::A;
+    ver 42;
+}

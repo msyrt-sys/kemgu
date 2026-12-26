@@ -1,0 +1,9 @@
+// beklenen: RET
+yapı W<T> { a: T; }
+uygula<T> W<T> { işlev v(kendin) -> tam8 { ver 1; } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev f() { ver kimlik::<W<tam8>>(W { a: 1 }).v(); }
+işlev main() -> tam32 {
+    f();
+    ver 42;
+}

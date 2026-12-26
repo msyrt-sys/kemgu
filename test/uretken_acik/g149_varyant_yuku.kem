@@ -1,0 +1,6 @@
+// beklenen: 42
+çeşit C { B(sonuç<Dizi<tam32>, tam8>), V }
+işlev main() -> tam32 {
+    değişken c: C = C::B(tamam([]));
+    ver 42;
+}

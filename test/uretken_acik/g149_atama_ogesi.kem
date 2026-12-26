@@ -1,0 +1,9 @@
+// beklenen: 42
+çeşit C<T> { A(T), B }
+uygula<T> C<T> { işlev s(&kendin, p: T) -> T { ver p; } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    değişken a = kimlik::<C<Dizi<dtam64>>>(C::B).s(kimlik::<Dizi<dtam64>>([]));
+    a = [1, kimlik::<dtam64>(2)];
+    ver 42;
+}

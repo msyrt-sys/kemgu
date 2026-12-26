@@ -1,0 +1,8 @@
+genel işlev kimlik<T>(x: T) -> T { ver x; }
+genel yapı Y<T> { genel r: Dizi<T>; }
+uygula<T> Y<T> {
+    işlev x(&kendin) -> tam32 {
+        değişken y = kimlik::<Y<sonuç<dtam32, tam32>>>(Y { r: [] });
+        ver 42;
+    }
+}
