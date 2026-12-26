@@ -17,20 +17,40 @@
 //     karşılaştırma için kare yeterli — sıralama korunur.
 //   - Alan İKİ KATIYLA verilir (shoelace ×2): yamuk kesirli alanlar
 //     tamsayıda kalır. İşaretli sürüm yönelim de söyler (ccw pozitif).
-//   - TAŞMA SINIRI: çapraz çarpım koordinat FARKLARININ çarpımlarını
-//     toplar; |koordinat| <= 16000 iken kesin güvenli (fark < 32000,
-//     çarpım < 2^30, toplam < 2^31). Alan toplamı için köşe sayısıyla
-//     çarpılmış sınır geçerli — büyük çokgenlerde tam64 V2.
+//   - [D-1115] Yönelim, içerme ve kesişim bütün tam32 koordinatlarda
+//     kesindir. Sayı dönen işlevlerde (çapraz çarpım, mesafe, alan)
+//     tam32'ye sığmayan sonuç panik verir. |koordinat| <= 16000 iken
+//     çapraz çarpım ve uzaklık karesi hep sığar; alan toplamı köşe
+//     sayısıyla büyür.
 //
 // Kesişim algoritması: CLRS yönelim testi — iki uç karşı taraflardaysa
 // kesişir; doğrusal durumlar uç-nokta-parça-üzerinde testiyle.
 
+kullan stdlib::temel::denetli::{ genis_deger, tam32_sigdir };
+
 // --- Yardımcılar ---
 
 // (İç yardımcı) Mutlak değer.
-işlev geo_mutlak(x: tam32) -> tam32 {
+işlev geo_mutlak(x: tam64) -> tam64 {
     eğer x < 0 { ver 0 - x; }
     ver x;
+}
+
+// (İç yardımcı) a*b - c*d; girdiler koordinat farkı (|x| < 2^32), çarpım tam64'e sığmayabilir. `a` ve `c` 16 bitten
+// bölünür. |sonuç| 2^62'yi aşıyorsa ±2^62 döner: işaret hep doğrudur.
+işlev geo_carpim_farki(a: tam64, b: tam64, c: tam64, d: tam64) -> tam64 {
+    değişken y: tam64 = (a >> 16) * b - (c >> 16) * d;
+    değişken z: tam64 = (a & 65535) * b - (c & 65535) * d;
+    y = y + (z >> 16);
+    ver genis_deger(y >> 16, ((y & 65535) << 16) + (z & 65535));
+}
+
+// (İç yardımcı) Koordinat farkı, taşmasız.
+işlev geo_fark(a: tam32, b: tam32) -> tam64 { ver (a olarak tam64) - (b olarak tam64); }
+
+// (İç yardımcı) Çapraz çarpım, ±2^62'de doyan.
+işlev geo_capraz64(ox: tam32, oy: tam32, ax: tam32, ay: tam32, bx: tam32, by: tam32) -> tam64 {
+    ver geo_carpim_farki(geo_fark(ax, ox), geo_fark(by, oy), geo_fark(ay, oy), geo_fark(bx, ox));
 }
 
 // (İç yardımcı) Eleman sayısı — modül bağımsız derlensin diye yerel.
@@ -48,19 +68,19 @@ işlev geo_boyut(xs: Dizi<tam32>) -> tam32 {
 // yönünün SOLUNDA (saat tersi dönüş).
 genel işlev geo_capraz(ox: tam32, oy: tam32, ax: tam32, ay: tam32,
                  bx: tam32, by: tam32) -> tam32 {
-    ver (ax - ox) * (by - oy) - (ay - oy) * (bx - ox);
+    ver tam32_sigdir(geo_capraz64(ox, oy, ax, ay, bx, by), "PANIK: sonuc donus tipine sigmiyor (geo_capraz)");
 }
 
 // Nokta çarpım: a . b. Sıfır = dik.
 genel işlev geo_nokta_carpim(ax: tam32, ay: tam32, bx: tam32, by: tam32) -> tam32 {
-    ver ax * bx + ay * by;
+    ver tam32_sigdir(geo_carpim_farki(ax olarak tam64, bx olarak tam64, geo_fark(0, ay), by olarak tam64), "PANIK: sonuc donus tipine sigmiyor (geo_nokta_carpim)");
 }
 
 // Yönelim predikatı: o->a->b dönüşü. 1 = saat tersi (ccw),
 // -1 = saat yönü (cw), 0 = doğrusal. KESİN (epsilon yok).
 genel işlev geo_yon(ox: tam32, oy: tam32, ax: tam32, ay: tam32,
               bx: tam32, by: tam32) -> tam32 {
-    değişken c: tam32 = geo_capraz(ox, oy, ax, ay, bx, by);
+    değişken c: tam64 = geo_capraz64(ox, oy, ax, ay, bx, by);
     eğer c > 0 { ver 1; }
     eğer c < 0 { ver 0 - 1; }
     ver 0;
@@ -70,13 +90,13 @@ genel işlev geo_yon(ox: tam32, oy: tam32, ax: tam32, ay: tam32,
 
 // Manhattan mesafesi: |dx| + |dy|.
 genel işlev geo_manhattan(ax: tam32, ay: tam32, bx: tam32, by: tam32) -> tam32 {
-    ver geo_mutlak(bx - ax) + geo_mutlak(by - ay);
+    ver tam32_sigdir(geo_mutlak(geo_fark(bx, ax)) + geo_mutlak(geo_fark(by, ay)), "PANIK: sonuc donus tipine sigmiyor (geo_manhattan)");
 }
 
 // Öklid mesafesinin KARESİ: dx² + dy² (karekök yok — karşılaştırma
 // için kare yeterli, sıralama korunur).
 genel işlev geo_uzaklik_kare(ax: tam32, ay: tam32, bx: tam32, by: tam32) -> tam32 {
-    ver (bx - ax) * (bx - ax) + (by - ay) * (by - ay);
+    ver tam32_sigdir(geo_carpim_farki(geo_fark(bx, ax), geo_fark(bx, ax), geo_fark(ay, by), geo_fark(by, ay)), "PANIK: sonuc donus tipine sigmiyor (geo_uzaklik_kare)");
 }
 
 // --- İçerme testleri ---
@@ -128,27 +148,35 @@ genel işlev geo_parcalar_kesisir_mi(p1x: tam32, p1y: tam32, p2x: tam32, p2y: ta
 
 // --- Çokgen alanı (shoelace) ---
 
+// (İç yardımcı) İşaretli iki kat alan, ±2^62'de doyan.
+işlev geo_alan64(xs: Dizi<tam32>, ys: Dizi<tam32>) -> tam64 {
+    değişken n: tam32 = geo_boyut(xs);
+    eğer n < 3 { ver 0; }
+    değişken yuksek: tam64 = 0;   // toplam = yuksek * 2^32 + alcak: ara toplam tam64'ü aşabilir
+    değişken alcak: tam64 = 0;
+    değişken i: tam32 = 0;
+    iken i < n {
+        değişken j: tam32 = (i + 1) % n;
+        değişken p: tam64 = (xs[i] olarak tam64) * (ys[j] olarak tam64);
+        değişken q: tam64 = (xs[j] olarak tam64) * (ys[i] olarak tam64);
+        yuksek = yuksek + (p >> 32) - (q >> 32);
+        alcak = alcak + (p & 4294967295) - (q & 4294967295);
+        i = i + 1;
+    }
+    ver genis_deger(yuksek, alcak);
+}
+
 // Basit çokgenin alanının İKİ KATI, İŞARETLİ: köşeler saat tersi
 // (ccw) sıralıysa pozitif, saat yönünde negatif. Köşeler paralel
 // xs/ys dizileri; n < 3 -> 0.
 genel işlev geo_alan_iki_kat_isaretli(xs: Dizi<tam32>, ys: Dizi<tam32>) -> tam32 {
-    değişken n: tam32 = geo_boyut(xs);
-    eğer n < 3 { ver 0; }
-    değişken toplam: tam32 = 0;
-    değişken i: tam32 = 0;
-    iken i < n {
-        değişken j: tam32 = (i + 1) % n;
-        toplam = toplam + xs[i] * ys[j] - xs[j] * ys[i];
-        i = i + 1;
-    }
-    ver toplam;
+    ver tam32_sigdir(geo_alan64(xs, ys), "PANIK: sonuc donus tipine sigmiyor (geo_alan_iki_kat_isaretli)");
 }
 
 // Basit çokgenin alanının İKİ KATI (mutlak — yönelimden bağımsız).
 genel işlev geo_alan_iki_kat(xs: Dizi<tam32>, ys: Dizi<tam32>) -> tam32 {
-    ver geo_mutlak(geo_alan_iki_kat_isaretli(xs, ys));
+    ver tam32_sigdir(geo_mutlak(geo_alan64(xs, ys)), "PANIK: sonuc donus tipine sigmiyor (geo_alan_iki_kat)");
 }
 
-// AÇIK SORU: büyük koordinat alanı (|k| > 16000) için tam64 iç
-// aritmetik; dışbükey örtü (convex hull) ve nokta-çokgen-içinde
+// AÇIK SORU: dışbükey örtü (convex hull) ve nokta-çokgen-içinde
 // (ray casting) bu predikatlar üzerine V2'de kurulabilir.

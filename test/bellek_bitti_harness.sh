@@ -32,6 +32,15 @@ dene() {
         echo "  🔴 $1 ${4:-}: çıkış $rc ($2 beklenir) · $(head -c 600 "$W/cikti" | tr '\0' '0') $(head -c 160 "$W/hata")"; hata=1
     fi
 }
+# [D-1115] stdlib'de dönüş tipine sığmayan sonuç: her durumun iletisi kaynaktaki yorumunda. İleti İLK satır olmalı.
+kur tasma; "$W/tasma" > "$W/say"; durum=0
+while IFS= read -r satir; do
+    ileti=${satir##*// }
+    dene tasma 134 "" $durum
+    [ "$(head -1 "$W/hata")" = "$ileti" ] || { echo "  🔴 tasma $durum: beklenen '$ileti', gelen '$(head -1 "$W/hata")'"; hata=1; }
+    durum=$((durum+1))
+done < <(command grep "^    eğer i == " test/bellek_bitti/tasma.kem)
+[ "$durum" = "$(cat "$W/say")" ] && [ "$durum" -gt 30 ] || { echo "  🔴 tasma: $durum durum okundu, program $(cat "$W/say") diyor"; hata=1; }
 kur uzun; dene uzun 134 "^PANIK: metin cok uzun"
 mkdir -p "$W/uc"; kur uclar; dene uclar 0 "" "$W/uc"
 kur karakter; dene karakter 0 ""

@@ -18,8 +18,11 @@
 //     sözleşmesi sessiz çöp değil gürültülü hata üretir.
 //   - mat_topla/skaler_carp BİÇİMDEN BAĞIMSIZ eleman-bazlı çalışır
 //     (aynı uzunluk yeter); mat_carp/transpoze/birim/iz biçim ister.
+//   - [D-1115] tam32'ye sığmayan eleman, boyları farklı `mat_topla` ve geçersiz boyutlu `mat_olustur` panik verir.
 //   - Üretenler YENİ dizi döner (girdi değişmez); tek yerinde işlem
 //     mat_yaz (dizi_yaz sarmalayıcısı).
+
+kullan stdlib::temel::denetli::{ genis_deger, panikle, tam32_sigdir };
 
 // --- Yardımcılar / doğrulama ---
 
@@ -60,10 +63,12 @@ genel işlev mat_yaz(m: Dizi<tam32>, sutun: tam32, i: tam32, j: tam32, deger: ta
 
 // --- Kurucular ---
 
-// Sabit değerle doldurulmuş satir x sutun matris.
+// Sabit değerle doldurulmuş satir x sutun matris. Eksi boyut ve tam32'ye sığmayan eleman sayısı panik.
 genel işlev mat_olustur(satir: tam32, sutun: tam32, deger: tam32) -> Dizi<tam32> {
     değişken sonuc: Dizi<tam32> = dizi_olustur(0);
-    değişken n: tam32 = satir * sutun;
+    değişken boy: tam64 = (satir olarak tam64) * (sutun olarak tam64);
+    eğer (satir < 0) veya (sutun < 0) veya (boy > 2147483647) { panikle("PANIK: matris boyutu gecersiz (mat_olustur)"); }
+    değişken n: tam32 = boy olarak tam32;
     değişken i: tam32 = 0;
     iken i < n {
         dizi_ekle(sonuc, deger);
@@ -93,13 +98,14 @@ genel işlev mat_birim(n: tam32) -> Dizi<tam32> {
 
 // --- Eleman-bazlı işlemler (biçimden bağımsız — aynı uzunluk yeter) ---
 
-// Toplam — a + b, eleman bazlı. Sözleşme: aynı boyut (aynı biçim).
+// Toplam — a + b, eleman bazlı. Boyları farklıysa panik (eskiden b'nin fazlası atlanıyordu).
 genel işlev mat_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
     değişken sonuc: Dizi<tam32> = dizi_olustur(0);
     değişken n: tam32 = mat_eleman_sayisi(a);
+    eğer mat_eleman_sayisi(b) != n { panikle("PANIK: matris boylari farkli (mat_topla)"); }
     değişken i: tam32 = 0;
     iken i < n {
-        dizi_ekle(sonuc, a[i] + b[i]);
+        dizi_ekle(sonuc, tam32_sigdir((a[i] olarak tam64) + (b[i] olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_topla)"));
         i = i + 1;
     }
     ver sonuc;
@@ -109,7 +115,7 @@ genel işlev mat_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
 genel işlev mat_skaler_carp(m: Dizi<tam32>, k: tam32) -> Dizi<tam32> {
     değişken sonuc: Dizi<tam32> = dizi_olustur(0);
     için x: m {
-        dizi_ekle(sonuc, k * x);
+        dizi_ekle(sonuc, tam32_sigdir((k olarak tam64) * (x olarak tam64), "PANIK: sonuc donus tipine sigmiyor (mat_skaler_carp)"));
     }
     ver sonuc;
 }
@@ -124,13 +130,16 @@ genel işlev mat_carp(a: Dizi<tam32>, b: Dizi<tam32>,
     iken i < m {
         değişken j: tam32 = 0;
         iken j < p {
-            değişken t: tam32 = 0;
+            değişken yuksek: tam64 = 0;   // toplam = yuksek * 2^32 + alcak: ara toplam tam64'ü aşabilir
+            değişken alcak: tam64 = 0;
             değişken k: tam32 = 0;
             iken k < n {
-                t = t + a[i * n + k] * b[k * p + j];
+                değişken c: tam64 = (a[i * n + k] olarak tam64) * (b[k * p + j] olarak tam64);
+                yuksek = yuksek + (c >> 32);
+                alcak = alcak + (c & 4294967295);
                 k = k + 1;
             }
-            dizi_ekle(sonuc, t);
+            dizi_ekle(sonuc, tam32_sigdir(genis_deger(yuksek, alcak), "PANIK: sonuc donus tipine sigmiyor (mat_carp)"));
             j = j + 1;
         }
         i = i + 1;
@@ -155,13 +164,13 @@ genel işlev mat_transpoze(m: Dizi<tam32>, satir: tam32, sutun: tam32) -> Dizi<t
 
 // İz (trace) — n x n matrisin köşegen toplamı.
 genel işlev mat_iz(m: Dizi<tam32>, n: tam32) -> tam32 {
-    değişken toplam: tam32 = 0;
+    değişken toplam: tam64 = 0;
     değişken i: tam32 = 0;
     iken i < n {
-        toplam = toplam + m[i * n + i];
+        toplam = toplam + (m[i * n + i] olarak tam64);
         i = i + 1;
     }
-    ver toplam;
+    ver tam32_sigdir(toplam, "PANIK: sonuc donus tipine sigmiyor (mat_iz)");
 }
 
 // AÇIK SORU: boyutları taşıyan `yapı Matris { veri, satir, sutun }`
