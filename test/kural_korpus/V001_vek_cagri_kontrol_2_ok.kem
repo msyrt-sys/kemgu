@@ -1,0 +1,3 @@
+// OK 1937000385
+yapı P { x: tam32; }
+işlev f(p: P) { değişken v = vektor_doldur(p.x); }

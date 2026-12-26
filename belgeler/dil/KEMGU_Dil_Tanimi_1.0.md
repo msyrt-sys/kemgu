@@ -501,6 +501,9 @@ işlev al(x: sonuç<tam32, metin>) -> tam32 {
 Bir `vektör<T,N>` eş tipte N şerit taşır. T tamsayı, kayan
 nokta ya da mantıksal olabilir. N yalnız 2, 4, 8, 16, 32 veya 64 olur.
 Doldurma aynı değeri tüm şeritlere yayar. Şeritler sıfırdan sayılır.
+Başka bir T, `sabitsüre<tam32>` de içinde olmak üzere, V001 alır. Bir tip
+parametresini şerit tipi yapan generic işlev, yapı ya da çeşit için de kural
+aynıdır: T'yi böyle bir tiple bağlayan çağrı ya da tip V001'dir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -518,6 +521,16 @@ işlev main() -> tam32 {
 ```kemgu
 işlev main() -> tam32 {
     değişken v: vektör<tam32, 3> = vektor_doldur(3);
+    ver 0;
+}
+```
+
+<!-- ret V001 satir=4 -->
+```kemgu
+işlev yay<T>(x: T) -> vektör<T, 4> { ver vektor_doldur(x); }
+işlev main() -> tam32 {
+    değişken a = yay(3);
+    değişken b = yay("a");
     ver 0;
 }
 ```

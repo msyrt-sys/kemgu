@@ -6334,3 +6334,9 @@
   Sınır taraması: 5 eleman tipi × N = 2, 4, 8 × 6 boy × 14 indis, -O0/-O2: 720 geçerli erişim doğru, 4320 geçersiz erişim panik. İlk sürüm generic işlevde
   `vektor_sakla(d, 0, v + v)`yi yanlış reddediyordu (korpusta o şekil yoktu); sabotaj turunda sessiz kalan on bir daldan dokuzu gereksiz
   çıktı ve silindi, ikisine örnek eklendi (cg_vektor_yukle_baglam, tc159_03).
+- 2026-12-26 D-1100 (G134/1, H2, GÜVENLİK, SESSİZ): vektör şeridi olamayan T ile özgünleme V001. `g<T>(x: T) -> vektör<T, 4>` gizli değerle çağrılınca `vektor_eleman` sonucu gizli
+  sayılmıyordu: `eğer vektor_eleman(g(k), 0) == 5` CT001 almadan derleniyordu. Ölçüm: somut `vektör<sabitsüre<..>, N>` tip düğümü de SESSİZCE kabul ediliyordu (yalnız `vektor_doldur(k)`
+  CT003), `vektör<Yapı, N>` ve `vektor_doldur(yapı)` da; SIMD belgesi (SD.1.2) `sabitsüre`yi V1 dışında sayar. Artık somut ve generic yol aynı: V001. T'yi şerit tipi yapan her yer sayılır:
+  imza, gövde, `vektor_doldur(x)`, başka generic'e aktarma, yapı alanı/varyant yükü (iç içe de), metot, modül. Düzenek D-1029'un gözlem çizgesi ("v:g|T"); `gz_iz` iki bit oldu.
+  Aynı yerde: `K { v: k }.m()` literal alıcının tip argümanları bilinmiyordu, gizli T'yi gözleyen metotta CT003 kaçıyordu. Örnekler tc160_01 (26 V001, 1 CT003), tc160_02 (geçerli), ana_serit_generic*.
+  Depodaki 4082 `.kem` dosyasının kararı değişmedi.

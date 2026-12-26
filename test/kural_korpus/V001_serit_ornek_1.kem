@@ -1,0 +1,3 @@
+// RET V001 3 13 245180111
+yapı K<T> { v: vektör<T, 4>; }
+işlev f(k: K<sabitsüre<tam32>>) { }
