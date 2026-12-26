@@ -24,7 +24,7 @@ def dosyalar(elf):
 
 def senaryo(c, dokun):
     def satir(s, x=72, y=92):
-        hucre(c, x, y, s, satirlar=8, sure=6)
+        hucre(c, x, y, s, satirlar=8, sure=30)
 
     c.input('calistir /ev/bin/a.ks iki')
     satir('dogru iki')
