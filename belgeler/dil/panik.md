@@ -36,6 +36,9 @@ standart hatada iki satır görünür: önce aşağıdaki ileti, sonra `PANIK: s
 | Sonuç dönüş tipine sığmıyor | `PANIK: sonuc donus tipine sigmiyor (<işlev>)` |
 | `kuvvet`, `us` ve `us_mod`da eksi üs | `PANIK: eksi us (<işlev>)` |
 | `mat_olustur`da eksi ya da `tam32`'ye sığmayan boyut | `PANIK: matris boyutu gecersiz (mat_olustur)` |
+| `mat_birim`de eksi ya da `tam32`'ye sığmayan boyut | `PANIK: matris boyutu gecersiz (mat_birim)` |
+| `mat_carp`, `mat_transpoze`, `mat_iz`e dizinin boyuna uymayan satır ve sütun | `PANIK: matris boyutu diziye uymuyor (<işlev>)` |
+| `mat_al`, `mat_yaz`a dizinin boyunu bölmeyen sütun | `PANIK: matris boyutu diziye uymuyor (mat_al, mat_yaz)` |
 | `mat_topla`da farklı boylar | `PANIK: matris boylari farkli (mat_topla)` |
 | `tablo_olustur`da 715827882'den büyük kapasite | `PANIK: tablo kapasitesi cok buyuk (tablo_olustur)` |
 

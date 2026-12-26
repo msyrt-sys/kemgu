@@ -882,8 +882,12 @@ $(BUILD)/bm_a64_mmu.o: runtime/kdl_mmu.c | $(BUILD)
 	$(BM_A64) $(BM_A64_CF) -c $< -o $@
 $(BUILD)/bm_a64_gorev.o: runtime/kdl_gorev.c | $(BUILD)
 	$(BM_A64) $(BM_A64_CF) -c $< -o $@
-$(BUILD)/bm_a64_kanal.o: runtime/kdl_kanal.c | $(BUILD)
-	$(BM_A64) $(BM_A64_CF) -c $< -o $@
+# [D-1143] Cekirdegin kendi kanali (kem_heap.kem bolumu); ayri C surumu kaldirildi.
+$(BUILD)/bm_a64_kanal.o: runtime/kem_heap.kem test/bellek_bitti/cekirdek_bolum.py $(BUILD)/kemgu$(EXE) | $(BUILD)
+	python3 -B test/bellek_bitti/cekirdek_bolum.py kaynak kanal $(@:.o=.kem)
+	$(BUILD)/kemgu$(EXE) --llvm --mimari arm64 $(@:.o=.kem) > $(@:.o=.ll)
+	python3 -B test/bellek_bitti/cekirdek_bolum.py ir $(@:.o=.ll)
+	$(BM_A64) -O2 -Wno-override-module -ffunction-sections -fdata-sections -c $(@:.o=.ll) -o $@
 $(BUILD)/bm_a64_virtio.o: runtime/kdl_virtio.c | $(BUILD)
 	$(BM_A64) $(BM_A64_CF) -c $< -o $@
 $(BUILD)/bm_a64_virtio_net.o: runtime/kdl_virtio_net.c | $(BUILD)
@@ -2209,7 +2213,7 @@ calistir_priority_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_
 
 # === C7d Kanal (SPSC IPC) testi (aarch64) — preemptive scheduler + mesaj geçişi ===
 # Üretici görev 1..10 gönderir, tüketici (main) FIFO sırayla alır+toplar (=55).
-# Küçük kanal (kap=4) → çift yönlü bloklama (dolu/boş) preemption altında ping-pong.
+# Küçük kanal (3 öğe) → çift yönlü bloklama (dolu/boş) preemption altında ping-pong.
 # KEMGU `kanal` ilkelinin (DRF V1) çekirdek-düzeyi kanıtı.
 calistir_kanal_test_arm: $(BUILD)/kemgu$(EXE) $(BM_A64_OBJS) $(BUILD)/bm_a64_gic.o $(BUILD)/bm_a64_kanal.o
 	@echo "C7d aarch64 kanal (SPSC IPC) testi: kanal_arm.c -> ELF (gorevler-arasi mesaj)..."

@@ -52,7 +52,22 @@ def kanit(tur, ad, kod, test):
     return None
 
 
+def okunamayanlar(kaynaklar):
+    """[D-1141] Genel işlevin döndürdüğü, kapalı alanı olan ve hiçbir genel işlevin almadığı yapılar: dışarıdan içeriğine
+    ulaşılamaz. Tutamaç yapıları (`Kilit`, `Regex`) onları alan işlevler olduğu için geçer."""
+    hepsi = [i for kod in kaynaklar for i in imzalar(kod)]
+    islevler = [imza.rpartition("->") for tur, _, imza in hepsi if tur == "işlev" and "->" in imza]
+    for tur, ad, imza in hepsi:
+        alanlar = [a for a in imza[imza.index("{") + 1 : -1].split(";") if a.strip()] if tur == "yapı" else []
+        ad_re = re.compile(rf"\b{ad}\b")
+        if any(not a.strip().startswith("genel ") for a in alanlar) and any(ad_re.search(d) for _, _, d in islevler):
+            if not any(ad_re.search(p) for p, _, _ in islevler):
+                yield ad
+
+
 def uret():
+    if kapali := list(okunamayanlar(temizle(oku(p)) for p in Path("stdlib").rglob("*.kem"))):
+        raise ValueError(f"Dışarıdan okunamayan dönüş yapısı {kapali}")
     bilgi = {}
     for satir in oku("tools/belge/sozlesme.tsv").splitlines():
         anahtar, anlam, hata, maliyet = satir.split("\t")

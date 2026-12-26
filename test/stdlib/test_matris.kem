@@ -171,5 +171,10 @@ işlev main() -> tam32 {
     değişken b: tam32 = 2147483647;
     eğer mat_al(mat_carp([b, b, b, 0 - b, 0 - b, 0 - b, 7], [b, b, b, b, b, b, 1], 1, 7, 1), 1, 0, 0) != 7 { ver 26; }
     eğer mat_iz([b, 0, 0, 0, b, 0, 0, 0, 0 - b], 3) != b { ver 27; }
+    // [D-1140] Boş ortak boyut geçerli: 3x0 çarpı 0x2 sıfır matristir.
+    değişken bos: Dizi<tam32> = mat_olustur(0, 0, 0);
+    eğer mat_eleman_sayisi(mat_carp(bos, bos, 3, 0, 2)) != 6 { ver 28; }
+    eğer mat_eleman_sayisi(mat_transpoze(bos, 0, 5)) != 0 { ver 29; }
+    eğer mat_iz(bos, 0) != 0 { ver 30; }
     ver 42;
 }
