@@ -13,42 +13,41 @@ dalga53-acilis-olcum dalga46-acilis-olcum: | dalga48-dayanik
 endif
 endif
 
-D84_TEMEL := calistir_blk_oku_test calistir_dalga25 calistir_dalga26_arm_acilis calistir_dalga26_arm_omur \
+D84_TEMEL := calistir_dalga25 calistir_dalga26_arm_acilis calistir_dalga26_arm_omur \
 	calistir_dalga26_arm_ramfb calistir_dalga26_arm_usb calistir_dalga26_karisik \
 	calistir_dalga26_pc calistir_dalga26_profil calistir_dalga26_uygulama calistir_dalga27_acilis \
 	calistir_dalga27_acilis_ekran calistir_dalga27_arm_ag calistir_dalga27_arm_fat32 \
 	calistir_dalga27_arm_nvme calistir_dalga27_istatistik calistir_dalga27_kabuk \
 	calistir_dalga27_sohbet calistir_dalga27_tcp32 calistir_dalga28_arm_acilis \
 	calistir_dalga28_arm_ext2 calistir_dalga28_arm_izleme calistir_dalga28_arsiv \
-	calistir_dalga28_betik calistir_dalga28_daha calistir_dalga28_ext2 calistir_dalga28_ext2_dizin \
+	calistir_dalga28_daha calistir_dalga28_ext2 calistir_dalga28_ext2_dizin \
 	calistir_dalga28_ext2_dolu calistir_dalga28_ext2_fsck calistir_dalga28_gzip \
 	calistir_dalga28_gzip_yaz calistir_dalga28_ortam \
-	calistir_dalga28_qmp_akisi calistir_dalga28_tablo calistir_dalga28_targz calistir_dalga29_alan \
+	calistir_dalga28_tablo calistir_dalga28_targz calistir_dalga29_alan \
 	calistir_dalga29_arac calistir_dalga29_arm_ag calistir_dalga29_arm_dosya calistir_dalga29_bmp \
 	calistir_dalga29_ciz calistir_dalga29_dns6 calistir_dalga29_durum calistir_dalga29_ext4 \
 	calistir_dalga29_fare calistir_dalga29_fark_ara calistir_dalga29_fark_r calistir_dalga29_grup \
 	calistir_dalga29_htree calistir_dalga29_ipv6 calistir_dalga29_kes_cevir \
-	calistir_dalga29_ses calistir_dalga29_wav_cal calistir_dalga30_arm6 \
+	calistir_dalga29_wav_cal calistir_dalga30_arm6 \
 	calistir_dalga30_armmedya calistir_dalga30_x86 calistir_dalga31_arm calistir_dalga31_x86 \
 	calistir_dalga32_arm calistir_dalga32_x86 calistir_dalga33_arm calistir_dalga33_x86 \
 	calistir_dalga34_arm calistir_dalga34_x86 calistir_dalga35_ag_boru calistir_dalga35_arm_omur \
-	calistir_dalga35_arm_parite calistir_dalga35_bag calistir_dalga35_bul calistir_dalga35_dns \
+	calistir_dalga35_bag calistir_dalga35_bul calistir_dalga35_dns \
 	calistir_dalga35_duzenle calistir_dalga35_gezgin calistir_dalga35_http calistir_dalga35_is \
 	calistir_dalga35_izle calistir_dalga35_lfn calistir_dalga35_omur calistir_dalga35_resim \
 	calistir_dalga35_tab calistir_dalga35_zip calistir_dalga36_ag_acilis calistir_dalga36_arm \
 	calistir_dalga36_dhcp calistir_dalga36_donanim calistir_dalga36_donanim_paket \
 	calistir_dalga36_egri calistir_dalga36_egri_arm calistir_dalga36_fare calistir_dalga36_guc \
-	calistir_dalga36_intel calistir_dalga36_kripto calistir_dalga36_masaustu_donanim \
-	calistir_dalga36_pty calistir_dalga36_rastgele calistir_dalga36_rndis calistir_dalga36_seri \
-	calistir_dalga36_seri_dosya calistir_dalga36_sha512 calistir_dalga36_ssh \
-	calistir_dalga36_terminal calistir_dalga36_tus calistir_dalga36_vt calistir_dalga37_canli \
-	calistir_dalga37_kanal calistir_dalga37_kex calistir_dalga37_kimlik calistir_dalga37_konak \
+	calistir_dalga36_intel calistir_dalga36_masaustu_donanim \
+	calistir_dalga36_pty calistir_dalga36_rndis calistir_dalga36_seri \
+	calistir_dalga36_seri_dosya calistir_dalga36_ssh \
+	calistir_dalga36_terminal calistir_dalga36_tus calistir_dalga37_canli \
+	calistir_dalga37_kanal calistir_dalga37_kex calistir_dalga37_kimlik \
 	calistir_dalga37_kripto calistir_dalga37_masaustu calistir_dalga37_p256 \
-	calistir_dalga37_p256_vektor calistir_dalga37_sftp calistir_dalga37_sftp_olcum \
-	calistir_dalga37_sifre calistir_dalga37_sil calistir_dalga37_spark calistir_dalga37_ssh_arm \
-	calistir_dalga37_tani calistir_dalga37_terminal calistir_dalga37_yeniden calistir_dalga37_yon \
-	calistir_duzenle_pano calistir_ext2_buyuk calistir_ext2_meta calistir_ext2_vfs \
-	calistir_mmio_mock_test calistir_tcp_kayip_pcap calistir_tcp_sack dalga39-arm-https-qemu \
+	calistir_dalga37_sftp calistir_dalga37_sftp_olcum \
+	calistir_dalga37_sifre calistir_dalga37_sil calistir_dalga37_spark \
+	calistir_dalga37_tani calistir_dalga37_yeniden calistir_dalga37_yon \
+	calistir_tcp_kayip_pcap calistir_tcp_sack dalga39-arm-https-qemu \
 	dalga39-der-x509 dalga39-derleyiciler dalga39-gcm dalga39-guven-qemu dalga39-https-olcum \
 	dalga39-https-qemu dalga39-keyupdate-qemu dalga39-kripto-qemu dalga39-ocsp dalga39-ocsp-qemu \
 	dalga39-pem dalga39-psk-qemu dalga39-rsa dalga39-sha384-p256 dalga39-tls-negatif-qemu \
