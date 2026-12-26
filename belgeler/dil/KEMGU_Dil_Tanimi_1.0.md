@@ -1107,6 +1107,7 @@ Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
 kapanış içindeki başvuru da sayılır (DRF008).
 Ada yeni bir dizi atanınca ad yeniden kullanılabilir.
 Kanal paylaşılan bir kuyruğa erişir. Gönderme yer, alma öğe bekler.
+Kapasite 0 ya da eksiyse kuyruk 16 öğe alır.
 Yönlü uçların sınırları DT-ES-004’te açıklanır.
 Görev sonucu ve kanal öğesi tamsayı, `mantıksal`, `karakter`, `metin`,
 yüksüz çeşit ya da dizidir. Kayan nokta, yapı, yüklü çeşit, `seçimlik` ve `sonuç` taşınmaz

@@ -582,7 +582,7 @@ küresel değişken kem_yetki_sayac: tam64 = 1;   // id sayacı (0 değil yeter 
 // [3..3+N) = tampon. Klasik halka: bir slot rezerve → en çok N-1 öğe; dolu/boş
 // ayrımı indeks eşitliğiyle. C sürümünden FARK (bilinçli): halka SABİT KAP=4 değil,
 // istenen kapasite+1 — C sürümü büyük kapasiteyi REDDEDİYORDU, burada heap var.
-// kapasite <= 0 → C ile aynı varsayılan (3 öğe).
+// kapasite <= 0 → konakla aynı varsayılan: 16 öğe (D-1118; eskiden 3).
 //
 // Bloklama = busy-wait (C sürümüyle aynı). Çıplak deref VOLATILE (D-248) → indeks
 // okumaları döngüde elenmez. ⚠ Tek görevli bağlamda dolu kanala gönder / boş
@@ -624,7 +624,7 @@ küresel değişken kem_yetki_sayac: tam64 = 1;   // id sayacı (0 değil yeter 
 }
 
 çıplak işlev kdl_kanal_olustur(kapasite: tam32) -> *tam8 {
-    değişken n: tam64 = 4;                                   // varsayılan: 3 öğe
+    değişken n: tam64 = 17;                                  // varsayılan: 16 öğe
     eğer kapasite > 0 { n = (kapasite olarak tam64) + 1; }
     değişken p: *tam8 = malloc((n + 3) * 8);
     değişken taban: tam64 = p olarak tam64;

@@ -615,7 +615,7 @@ calistir_stdlib_check: $(BUILD)/kemgu$(EXE) calistir_kripto_check | $(BUILD)
 	@# D-1094: 16 modulun testi (arama .. zaman) derleniyor ama HIC KOSMUYORDU; hepsi eklendi.
 	@for spec in json:0 metin:0 opsiyonel:0 karsilastir:0 sayisal:0 dosya:0 kilit:0 \
 	             semafor:0 bariyer:0 regex:0 ag:0 sonuc:0 \
-	             dizi:42 matematik:42 arama:42 bit:42 eslem:42 geometri:42 istatistik:42 karma:42 \
+	             denetli:42 dizi:42 matematik:42 arama:42 bit:42 eslem:42 geometri:42 istatistik:42 karma:42 \
 	             kesir:42 kuyruk:42 matris:42 obek:42 rastgele:42 sirali:42 tablo:42 yigin:42 zaman:42; do \
 		mod=$${spec%%:*}; bek=$${spec##*:}; \
 		f="stdlib/$$mod.kem"; \

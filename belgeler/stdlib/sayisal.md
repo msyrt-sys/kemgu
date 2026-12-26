@@ -8,11 +8,8 @@ FFI bağımlılığı yoktur ve aritmetik operatörler (`+`, `-`, `*`, `/`, `%`)
 karşılaştırma ile `iken` döngüsü gibi dil primitifleri üzerine kuruludur.
 
 **Genel v1 sınırlamaları:**
-- Generic'lerin gerçek bir **constraint sistemi** henüz yoktur. Bu yüzden bir
-  literali (`1` gibi) `T` tipine güvenli biçimde üretmek mümkün değildir —
-  `us` işlevinin `n == 0` durumundaki davranışı bu kısıtlamadan etkilenir
-  (aşağıya bakın).
-- Taşma (overflow) koruması zayıftır; küçük tiplerde ara hesaplar taşabilir.
+- Dönüş tipine sığmayan sonuç sarmaz, program
+  `PANIK: sonuc donus tipine sigmiyor (<işlev>)` ile durur (D-1115).
 - `obe`/`ekok` Öklid algoritması `%` operatörü gerektirdiğinden pratikte
   tamsayı tipleriyle anlamlıdır.
 
@@ -24,7 +21,7 @@ karşılaştırma ile `iken` döngüsü gibi dil primitifleri üzerine kuruludur
 
 ```kem
 işlev ortalama<T>(a: T, b: T) -> T {
-    ver (a + b) / 2;
+    ...
 }
 ```
 
@@ -35,10 +32,8 @@ işlev ortalama<T>(a: T, b: T) -> T {
 ortalama(10, 20)   // -> 15
 ```
 
-**Kenar durum:** Toplam `a + b` ara hesabı tipin sınırını aşarsa taşar
-(kaynak yorumu: taşma riski tam giderilmemiştir; ileride "güvenli versiyon"
-planlanıyor). Tamsayı tipinde `/ 2` tam bölme olduğundan tek toplamlarda
-sonuç aşağı yuvarlanır (ör. `ortalama(10, 21)` -> `15`).
+**Kenar durum:** Toplam tipin sınırını aşsa da sonuç doğrudur. Tamsayıda
+bölme sıfıra doğru kırpar (`ortalama(10, 21)` -> `15`, `ortalama(3, -4)` -> `0`).
 
 ---
 
@@ -60,15 +55,9 @@ us(2, 3)   // -> 8   (2 * 2 * 2)
 us(5, 1)   // -> 5
 ```
 
-**Kenar durum (v1 sınırı — kaynaktan):**
-- `n` **negatif olmamalıdır** (sözleşme gereği; negatif `n` için döngü hiç
-  çalışmaz ve `x` döner — anlamlı değildir).
-- `n == 0` durumu **doğru `1` döndüremez.** Generic constraint sistemi
-  olmadığından `1`'i `T` tipinde üretmek mümkün değildir; kaynak yorumunda bu
-  açıkça "özür dilerim sonucu" olarak nitelenir ve fonksiyon `1` yerine
-  başlangıç değeri `x`'i (`sonuc`) döndürür. Pratik öneri: işlevi her zaman
-  `n > 0` ile çağırın. (`sifir<T>()` / `bir<T>()` helper'ları veya constraint
-  sistemi geldiğinde düzeltilecektir.)
+**Kenar durum:**
+- `n == 0` için `1` döner.
+- Eksi üs `PANIK: eksi us (us)`, `T`'ye sığmayan sonuç panik verir.
 
 ---
 
@@ -102,12 +91,12 @@ obe(17, 5)    // -> 1   (aralarında asal)
 
 ```kem
 işlev ekok<T>(a: T, b: T) -> T {
-    ver (a * b) / obe(a, b);
+    ...
 }
 ```
 
 **Ne yapar:** İki tamsayının en küçük ortak katını (EKOK / LCM)
-`(a * b) / obe(a, b)` formülüyle hesaplar. İçeride `obe` işlevini çağırır.
+`(a / obe(a, b)) * b` formülüyle hesaplar. İçeride `obe` işlevini çağırır.
 
 **Örnek:**
 ```kem
@@ -116,11 +105,9 @@ ekok(21, 6)   // -> 42
 ```
 
 **Kenar durum:**
-- `a == 0` ve `b == 0` ise `obe(0, 0)` `0` döner ve `(a * b) / 0` **sıfıra
+- `a == 0` ve `b == 0` ise `obe(0, 0)` `0` döner ve `a / 0` **sıfıra
   bölme** üretir — bu girdiden kaçınılmalıdır.
-- `a * b` ara çarpımı tipin sınırını aşabilir (taşma riski); büyük değerlerde
-  dikkatli olunmalıdır. (`obe(a, b)`'ye bölme yapılması taşma olasılığını
-  tek başına gidermez, çünkü çarpım bölmeden önce yapılır.)
+- `T`'ye sığmayan sonuç panik verir.
 
 ---
 

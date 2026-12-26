@@ -1067,18 +1067,30 @@
   `test/ornekler/d1069_kok.kem`.
 - [ ] G139 [S] (D-1073 sırasında ölçüldü) dönüşü olan kısa `iken doğru` döngüsü her çağrıda tahliye bölgesi açıyor: kabukta +51 MB. Ömür boyu döngüden ayrılmalı.
 - [x] G126 [S] (D-1073) (D-1069 sırasında görüldü, eski) yalnız İÇ modülde (`modül m { kullan … }`) yazılan `kullan` `--check`ten geçip IR üretiminde düşebiliyor.
+- [ ] G180 [S] (D-1115 sırasında) dilde ileti alan panik yerleşiği yok: stdlib iletiyi `yazdir_hata` ile yazıp sıfıra bölerek duruyor, standart hatada iki `PANIK:` satırı
+  çıkıyor. Öneri: `panik(metin)` yerleşiği (`kdl_panik` her hedefte var; `codegen.kem` işi). Gelince yalnız `stdlib/temel/denetli.kem` `panikle` değişir.
+- [ ] G181 [S] (D-1115 sırasında ölçüldü, `codegen.kem`) generic gövdede tamsayı literali kesirli T ile geçersiz IR üretiyor: `x < 0`, `x / 2` → `fcmp olt double %2, 0`;
+  `--check` "OK", hatayı clang veriyor. `mutlak`, `ortalama` `sıfır()`/`bir()` ile yazılarak açıldı; `isaret`, `negatif_mi`, `iki_kat`, `yarisi` hâlâ kesirliyle derlenmiyor.
+  Aynı sınıf: `kuvvet(vektör, n)` denetimden geçiyor, IR geçersiz.
+- [ ] G182 [S] (D-1115 sırasında, SESSİZ) `mat_carp`, `mat_transpoze`, `mat_iz` verilen boyutları dizinin boyuyla karşılaştırmıyor: dizi büyükse fazlası sessizce atlanır, biçim yanlışsa
+  komşu eleman okunur. `fibonacci(-3)` da -3 dönüyor. Büyük tamponun önekiyle çağrı bugün geçerli olduğu için değiştirilmedi → karar.
+- [ ] G183 [S] (D-1117 sırasında ölçüldü) `stdlib::ag::al` modül dışından kullanılamıyor: `AlSonuc` alanları `genel` değil, `a.veri` ve `a.b` T045 veriyor. `calistir_ag_kosum` modülü
+  test dosyasıyla birleştirip derlediği için görmüyor. Öneri: iki alana `genel` (`dosya` `SatirSonuc` gibi) + `kullan` ile derlenen bir örnek.
+- [ ] G184 [S] (G131'den kalan) çekirdek `metin_birlestir`inde 2^31 bayt sınırı yok (konakta D-1080 panik); yalnız 2 GB'tan büyük yığını olan çekirdekte görünür.
+- [ ] G185 [S] (D-1118 sırasında görüldü) `runtime/kdl_kanal.c` (sabit halka) 3'ten büyük kapasitede boş işaretçi döner, `gonder`/`al` boş işaretçiyi sınamaz. Yalnız `test/bare_metal/kanal_arm.c`
+  bağlıyor (kapasite 3). Çekirdek `kem_heap.kem` kullanıyor. Öneri: dosyayı ve örneğini kaldırmak.
 - [x] G128 [M] (D-1095) (sessiz yanlış avı, GÜVENLİK, SESSİZ) `otp_anahtar_uret` sabit tohumlu xorshift64 kullanıyor: iki ayrı koşu AYNI 16 baytı yazdı (`4d3bc3244c84572d…`). "Tek
   kullanımlık" anahtar öngörülebilir. Öneri: `os_rastgele` (`/dev/urandom`, hata → panik). Çıktıyı değiştirdiği ve `kdl_prng_seed` sözleşmesine dokunduğu için uygulanmadı.
 - [x] G127 [S] (D-1096) (sessiz yanlış avı, `codegen.kem`) kesirli taşan literal `--check`ten geçip geçersiz IR üretiyor: `değişken x: kesirli64 = 1e999;` → `store double inf.0`,
   `değişken y: kesirli32 = 1e39;` → `store float 1.0e+39`; hatayı clang veriyor. Tamsayı literalindeki sığmama tanısının kesirli eşi eksik.
-- [ ] G129 [S] (sessiz yanlış avı, SESSİZ) `dosya_ac` bilinmeyen kipi ("yaz", "w", "r", "") okuma sayıyor; yazma 0 bayt döner. Çekirdek eşi geçersiz tutamaç veriyor. Depoda "w"
+- [x] G129 (✓ D-1116) [S] (sessiz yanlış avı, SESSİZ) `dosya_ac` bilinmeyen kipi ("yaz", "w", "r", "") okuma sayıyor; yazma 0 bayt döner. Çekirdek eşi geçersiz tutamaç veriyor. Depoda "w"
   kullanan örnekler olduğu için uygulanmadı; öneri: geçersiz tutamaç + örneklerin düzeltilmesi.
 - [ ] G130 [S] (sessiz yanlış avı, SESSİZ) konakta `yazdir_karakter`/`yaz_karakter` U+10FFFF üstü ve eksi kodda bozuk 4 bayt yazıyor; çekirdek eşi hiçbir şey yazmıyor.
   Onarım `test/ornekler/uart_echo.kem`in (girdi sonunda -1 yazdırır) altın çıktısını değiştiriyor → karar.
-- [ ] G131 [S] (sessiz yanlış avı) konak/çekirdek farkı: `kanal_oluştur(0)` konakta 16, çekirdekte 3 öğe alıyor (belgesiz); çekirdek `metin_birlestir`inde 2^31 sınırı yok (D-1080 eşi).
-- [ ] G132 [S] (sessiz yanlış avı, SESSİZ) stdlib'de dönüş tipine sığmayan sonuç sarıyor: `varyans`/`ist_varyans` (≥ 2^31), `ist_aralik`, `kombinasyon` (≥ C(67,33)), `mat_olustur`
+- [x] G131 (✓ D-1118) [S] (sessiz yanlış avı) konak/çekirdek farkı: `kanal_oluştur(0)` konakta 16, çekirdekte 3 öğe alıyor (belgesiz); çekirdek `metin_birlestir`inde 2^31 sınırı yok (D-1080 eşi).
+- [x] G132 (✓ D-1115) [S] (sessiz yanlış avı, SESSİZ) stdlib'de dönüş tipine sığmayan sonuç sarıyor: `varyans`/`ist_varyans` (≥ 2^31), `ist_aralik`, `kombinasyon` (≥ C(67,33)), `mat_olustur`
   (boyut çarpımı). Ayrıca `us`/`kuvvet` eksi üste tabanı döner, `mat_topla` boyları farklı girdinin fazlasını atlar. Öneri: tam64 dönüş ya da `seçimlik` (imza değişir).
-- [ ] G133 [S] (sessiz yanlış avı) `dosya_var_mi` okunamayan (izin 000) dosyada yanlış döner ("dosya yok"); `stdlib::dosya::Dosya` tutamacına yazan/okuyan genel işlev yok
+- [x] G133 (✓ D-1117) [S] (sessiz yanlış avı) `dosya_var_mi` okunamayan (izin 000) dosyada yanlış döner ("dosya yok"); `stdlib::dosya::Dosya` tutamacına yazan/okuyan genel işlev yok
   (`ac` + `kapat` tek başına işe yaramıyor), `h` alanı özel.
 - [ ] G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [x] G122 (✓ D-1074) [S] L005 iletisi iki ayrı kuralı (lineer tüketim, beklenmeyen karakter) tek kodda topluyordu; beklenmeyen karakter artık L013.
@@ -6389,3 +6401,24 @@
 - 2026-12-26 D-1122: 18 kısa deney `calistir_surucu_konak`, `calistir_x86_surucu_ssh`, `calistir_x86_surucu_kabuk`, `calistir_arm_surucu_ssh`
   şemsiyeleriyle, `calistir_donusum` doğrudan `test_tumu`da. Ölçülen CPU 186 sn; 27 sn'si takımda zaten yapılan ARM çekirdeği, ek yük ~159 sn. Eksik gereç
   (`tools/kapi/gerek.py`): QEMU'suz PATH'te ve paramiko/cryptography yokken `ATLANDI`, rc 0; gerek denetiminin hatası ve düşen alt kapı rc 2.
+- 2026-12-26 D-1115 (G132, H3): stdlib'de DÖNÜŞ TİPİNE SIĞMAYAN SONUÇ SARMAZ. İmzalar aynı; `seçimlik` dönen istatistik işlevleri `hiç`, ötekiler
+  `PANIK: sonuc donus tipine sigmiyor (<işlev>)` verir. Yeni modül `stdlib/temel/denetli.kem` (`panikle`, `tam32_sigdir`, `denetli_topla`, `denetli_carp`, `genis_deger`).
+  Kapsam: matematik, sayisal, istatistik, dizi, matris, geometri, zaman, tablo. Eksi üs (`kuvvet`, `us`, `us_mod`), `mat_topla` boy uyuşmazlığı, `mat_olustur` boyutu da panik.
+  Yanlış yanıt yerine DOĞRU yanıt verenler: `ortalama(a, b)`, `geo_yon` ve kesişim yüklemleri (bütün tam32 koordinatlarda kesin), `rastgele_aralikta` (2^31'den geniş aralıkta hep
+  `alt` dönüyordu), varyans ve matris çarpımında tam64'ü aşan ara toplam. Python tamsayılarıyla 7723 rastgele uç karşılaştırıldı, fark yok. 35 panik durumu
+  `test/bellek_bitti/tasma.kem`de; eski stdlib'de 35'i de yanlış değer yazıp çıkış 0 veriyordu. `kare`, `kup`, `iki_kat` bilerek sarar (vektör ve `sabitsüre`de çalışan `*` kısaltması).
+  Davranış değişikliği: `kuvvet`/`us` `sabitsüre` tabanı artık CT003 ile reddeder (taşma denetimi değere göre dallanır; depoda kullanan yok). Açık: G180, G181, G182.
+- 2026-12-26 — **D-1116 (G129): dosya kipleri yalnız `okuma`, `yazma`, `ekleme`.** Konak `dosya_ac` başka her yazımı okuma sayıyordu: `dosya_ac(y, "w")` tutamacına
+  yazılan metin 0 bayt dönüp kayboluyordu. Artık tutamaç geçersiz (KEMGU-OS kullanıcı çalışma zamanı gibi), `-` (standart akış) dâhil; `stdlib::dosya::ac` `gecersiz mod`
+  döner. "w" kullanan iki denetleyici örneği (tc47_02, tc89_01) `yazma`ya çevrildi; "r"/"a" kullanan yoktu. Kip tablosu `belgeler/stdlib/dosya.md`de. Örnek:
+  `test/stdlib/test_dosya.kem` `kip_uclari`; eski çalışma zamanında 7 geçersiz kipin 7'si ve `-` açılıyordu.
+- 2026-12-26 — **D-1117 (G133): açık `Dosya` ile okuma ve yazma; "yok" ile "okunamadı" ayrı.** `stdlib::dosya`ya `yaz`, `satir_yaz`, `bosalt`, `satir_oku` ve `SatirSonuc` geldi.
+  Lineer değerin başvurusu alınamadığı için (L004) `stdlib::ag` biçimi kullanıldı: işlem dosyayı sahiplenir, `tamam` ile geri verir, hatada kapatır. `satir_oku` NUL içeren satırı
+  kırpmaz, hata verir. `kapat` tamponda kalan yazmanın kaybını artık bildiriyor (`/dev/full`e yazıp kapatmak `tamam` dönüyordu). `var_mi` izni kapalı dosyada doğru;
+  `oku_metin`, `oku_satirlar`, `ikili_oku`, `boyut`, `kopyala` orada "dosya yok" yerine "dosya okunamadi" / "kaynak okunamadi" diyor. Yerleşik `dosya_var_mi` DEĞİŞMEDİ ve
+  "var ve okunabilir" diye belgelendi: derleyicinin modül araması buna dayanıyor. Örnekler `test/bellek_bitti/uclar.kem`, `test/stdlib/test_dosya.kem`; eski davranışa döndürülen
+  stdlib'de `uclar` 5 yanlış veriyor. Sınır: üst dizin listelenemiyorsa varlık bilinemez, `var_mi` yanlış döner. Açık: G183.
+- 2026-12-26 — **D-1118 (G131, kanal): `kanal_oluştur(0)` ve eksi kapasite her yerde 16 öğe.** Ölçüm: konakta 16, çekirdekte (`runtime/kem_heap.kem`) 3; 4. ileti çekirdekte sonsuza kadar
+  bekliyordu. Çekirdek 16'ya çıkarıldı: konağı 3'e indirmek çalışan programı kilitleyebilirdi, tersi kilitlemez. Depoda 0 ile kuran tek yer çekirdeğin öz sınaması (3 ileti, etkilenmez).
+  `runtime/kdl_dizi.inc`te kanal kodu yok, konak eşi `kdl_runtime.c`de. Dil tanımı DT-ES-001'e ve `yerlesik.md`ye yazıldı. Örnek: `test/bellek_bitti/kanal.kem` iki çalışma zamanıyla da koşar
+  (çekirdek kanal bölümü konakta bağlanır); eski çekirdekte kapasite 0 ve -5 kırmızıydı. QEMU'da koşulmadı. Kalanlar: G184, G185.
