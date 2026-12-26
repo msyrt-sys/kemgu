@@ -580,6 +580,9 @@ test/cg_korpus/cg_generic_sonuc_ptr.kem	=	çalışma	7	boş	[]	-
 test/cg_korpus/cg_generic_uygula_metot.kem	946a3a2a40e655c456ad420c9c5ee4e427bdc7f7d60b9c1d1ab31c92af31718d	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_generic_uygula_metot.kem	=	yapı	-	-	-	{"imza":["Cift.iki$ptr$i32:ptr","Cift.ilk$ptr$i32:i32","Kutu.al$i32:i32","Kutu.al$i64:i64","Kutu.al$ptr:ptr","Kutu.artir$i64:void","Kutu.esit$ptr:i1","Kutu.koy$i64:%Kutu$i64","main:i32"],"volatile":0}
 test/cg_korpus/cg_generic_uygula_metot.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_generic_vektor_neg.kem	15bc2f6fe2db35b4502b6b0e8201299fae7796b6746186f54a697179359e975c	bölge	-	-	-	{"dizi":"G","ortam":""}
+test/cg_korpus/cg_generic_vektor_neg.kem	=	yapı	-	-	-	{"imza":["main:i32","serit_ters$i64:i64","serit_ters:i32","ters$i64:<4xi64>","ters:<4xi32>","topla_ters$double:double","topla_ters$i64:i64","topla_ters:i32","yerel_ters$i64:i64","yerel_ters:i32"],"volatile":0}
+test/cg_korpus/cg_generic_vektor_neg.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_generic_yapi.kem	ac1ef38614501bfe247f057c1628b2b69d8544357b9c16fa2a1700a8ba19815d	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_generic_yapi.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_generic_yapi.kem	=	çalışma	42	boş	[]	-
@@ -1362,6 +1365,7 @@ test/check_korpus/tc15_01_g002_g003_g004.kem	ae4cf8569d477da7d5b0d2cebf130ec614a
 test/check_korpus/tc15_02_g00x_temiz.kem	1e5f7509cd1ec9de60f463a3212ee72370d271700e3f6320e3f2efb86ee714b9	tanı	-	-	["AS001:11:17"]	-
 test/check_korpus/tc160_01_generic_serit_red.kem	f1a418b56e61dd35ba9bb854c5293303c3dc9d697f1a0d61491d7411c8c9745d	tanı	-	-	["V001:37:14","V001:38:14","V001:41:14","V001:42:14","V001:43:14","V001:44:14","V001:45:14","V001:39:30","V001:40:34","V001:46:47","V001:22:63","V001:23:34","V001:24:34","V001:25:57","V001:26:55","V001:27:55","V001:28:54","V001:29:41","V001:30:47","V001:31:38","V001:32:36","V001:33:46","V001:34:35","V001:35:81","V001:36:60","V001:47:45","CT003:48:63"]	-
 test/check_korpus/tc160_02_generic_serit_ok.kem	29a7e756fab4a9de602e6b10b46b730079c3a6d2453b02c59d066a81f9b53985	tanı	-	-	["OK"]	-
+test/check_korpus/tc162_01_generic_vektor_neg_red.kem	2c69fac1abf7e00515f5baf3462db8cb85e5d43683fc432f2cf3a7fe176402db	tanı	-	-	["T003:4:55","T003:5:49","T003:6:37","T003:7:67","T003:8:40","T003:10:30","T003:11:37","T003:12:50","T003:13:53"]	-
 test/check_korpus/tc16_01_e013.kem	51eee3c9daf3194b052b55ff089a9a0f7a37e23872a650c33edb5daaa63afb2b	tanı	-	-	["E013:12:15"]	-
 test/check_korpus/tc17_01_mmio_yetki.kem	d052a7ccc4254573b8c9996d62f125eab1598be77cf8c1b4e36abe02954d529e	tanı	-	-	["MM001:6:37","MM002:12:38","MM003:18:41","CP004:24:13"]	-
 test/check_korpus/tc17_02_mmio_temiz.kem	68bbc99afe06f3dc0d114b162db951dcb5cd9ce78f750e9539f495e7ee5d9589	tanı	-	-	["OK"]	-

@@ -22775,7 +22775,9 @@ işlev tekli_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken operand: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, idx));
     eğer metin_esit(op, "neg") {
         değişken t: metin = ifade_tip(p, operand, "?");
-        eğer bilinen_sayisal_degil(t) {
+        değişken vt: mantıksal = yanlış;
+        eğer (p.vek_var == 1) ve metin_esit(t, "?") { vt = vek_mi(vek_tam_tip(p, operand)); }   // [D-1102] `vektör<T, 4>`; `%T` skalerdir
+        eğer vt veya bilinen_sayisal_degil(t) {
             dizi_ekle(p.th_kod, "T003");
             dizi_ekle(p.th_sat, dizi_al(p.a_sat, idx));
             dizi_ekle(p.th_sut, dizi_al(p.a_sut, idx));

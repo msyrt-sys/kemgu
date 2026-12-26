@@ -6343,3 +6343,5 @@
 - 2026-12-26 D-1101 (G134/2, H2): değer dönmeyen çağrı annotasyonsuz bağlanabilir. `değişken x = dizi_yaz(d, 0, 1)` denetleyiciden geçip clang'da düşüyordu (`alloca void`). Ölçüm: kullanıcı işlevinin
   `boş` dönüşü de aynen öyleydi; hiçbir tanı çıkmıyordu, `değişken x: boş = bs(1)` ise çalışıyordu. `boş` dilde birim değerdir, bu yüzden tanı eklenmedi, üretici onarıldı: annotasyonsuz biçim annotasyonlu
   gibi derlenir. Kullanıcı işlevi, metot, generic işlev ve değer dönmeyen yerleşikler (dizi_*, vektor_sakla, kilit_*, semafor_*, bariyer_*, yaz_*, yazdir_*) denendi. Örnek: cg_bos_baglama (42).
+- 2026-12-26 D-1102 (G134/3, H2): generic işlevde vektörün `-v`si T003. Somut `vektör<tam32, 4>` T003 alıyordu, `vektör<T, 4>` `--check`ten geçip clang'da düşüyordu. İşlenen parametre, `-(v + v)`,
+  `-vektor_doldur(x)`, yerel, alan, çağrı sonucu ve ödünç biçimleri de sorulur. `-x` (x: T), `-vektor_eleman(v, i)`, `-vektor_topla(v)` geçerli kalır. Örnekler: tc162_01 (9 T003), cg_generic_vektor_neg (42).
