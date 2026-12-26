@@ -117,7 +117,7 @@ işlev om_dinle(port: tam64) -> tam64 {
 // ARM kabuğu programa yalnız dosya adını verir.
 işlev om_dosya(yol: metin) -> tam64 {
     değişken fd: tam64=sis_ac(yol,0);
-    eğer fd<0 { fd=sis_ac("/ev/bin/omur.elf",0); }
+    eğer fd<0 { fd=sis_ac("/ev/bin/kaynak_omru.elf",0); }
     ver fd;
 }
 işlev om_miras(yol: metin) -> tam64 {

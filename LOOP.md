@@ -1094,6 +1094,9 @@
   0,063 → 0,556 sn (8,9 kat); dalga 102 ağacının (`kc102`) derleyicisinde 0,048 → 0,203 (4,2 kat). `calistir_girdi98`in eşiği 9: kapı yük altında kırmızı/yeşil oynuyor.
 - [ ] G155 [S] (D-1099 sırasında ölçüldü, eski: D-1067'de de aynı) `fh_ozet` 8 bayttan uzun adda baş, orta, son üç bayt ve boya bakar. Sonu aynı olan adlar tek
   kovaya düşer: her biri `oku_deger` dışa veren 2000 → 8000 modülde denetim 0,084 → 0,962 sn (11,5 kat). Bütün metni karıştıran özet her aramayı pahalılaştırır; önce ölç.
+- [ ] G200 [M] (D-1131 sırasında ölçüldü, H5, PARİTE) ARM64'te ebeveyni biten süreç yarım kalıyor: A, B'yi başlatır; B, 300 ms sonra dosya yazacak C'yi başlatıp
+  beklemeden çıkar. A, B'yi bekleyince `ael_kapat` C'yi de öldürür; dosya oluşmaz (-2), 1 ve 4 vCPU. x86'da C öksüz sürer, dosya oluşur. Çocuk yalnız ebeveyninin
+  `ael_adim`ında koştuğu için B bittikten sonra C zaten hiç dilim almıyor. Yapılacak: öksüzleri kabuk döngüsü koştursun, `ael_kapat` yalnız ebeveyn bağını koparsın.
 - [ ] G154 [S] (D-1074 sırasında ölçüldü, eski) `generic` şekli `--llvm` n = 2000 → 8000'de 7,7 kat (0,032 → 0,249 sn, hızlı çekirdekte en az): eşik 9'a yakın,
   yük altında aynı kapıyı düşürebiliyor (10,1 ölçüldü).
 - [x] G123 (✓ D-1075, ölçüldü, değişiklik yok) [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
@@ -6369,3 +6372,14 @@
   KVM 45 ile eski 4/4 kırmızı, yeni 4/4 yeşil. Sabotaj: CPU 3 tıkı durunca 3,2 sn'de, SGI yanıtı kesilince 1,2 sn'de kırmızı. Kâhinin 1 sn'lik duvar gecikmesi sınırı kalktı, sınırı çekirdek koyar.
 - 2026-12-25 D-1079 (G121): `calistir_kem_os_x86` `test_tumu`da. QEMU yoksa çekirdek kurulur, kanıt 1-2 koşar, 3-29'un atlandığı yazılır. `timeout 8` yerine `pvh_kos.py` son satırı bekler,
   süre yeni seri satırıyla yenilenir: kapı 21 → 11 sn. 60 yük süreciyle eski yol boş çıktı, yeni yol yeşil. Sabotaj: son satır değişince ve istisna sonrası çekirdek durmayınca kırmızı.
+- 2026-12-26 D-1125…D-1131 (H5, çekirdek): kaynağın bırakıldığı an ile son okunduğu an arasındaki boşluklar tarandı. Kanıt programı `tests/qemu/kaynak_omru.kem`, kâhini
+  `kaynak_omru_kahin.py`; kapılar `calistir_bm_x86_kaynak_omru` ve `calistir_arm_kaynak_omru`, 1 ve 4 vCPU. Aynı test değişmemiş çekirdeklerde aşağıdaki yerlerde kırmızı.
+  D-1125 (x86, 4 vCPU, EN AĞIR): `kzs_hizmet` sistem çağrısı boyunca iş kuyruğu kilidini tutuyordu; `sis_sinyal_gonder` aynı özyinelemesiz kilidi isteyince çekirdek donuyordu.
+  D-1126 (x86): `sis_bekle` sürerken sinyal işleyicisi çocuğu toplarsa özgün bekleme boş yuvayı sonsuza dek bekliyordu; artık -10. ARM çağrıyı yinelediği için etkilenmez.
+  D-1127 (x86): torunu ön plana alıp beklemeden çıkan çocuk ön planı götürüyordu; ata `sis_onplan_baslat`ta -13 alıyordu. `ks_birak` kimliği biten sürece geri verir.
+  D-1128 (x86): D-1097'nin kalan dar durumu kapandı. Dolu tabloda kabuğun bitmiş boru aşamasının yuvası veriliyor, kabuk 37 yerine başka sürecin 55'ini okuyordu.
+  Yeniden kullanılabilen tek kayıt artık bitmiş VE öksüz olandır (`kxs_yetim`).
+  D-1129 (x86): hata dönen `sis_kabul` zaman sınırını kurulu bırakıyor, sonraki 300 ms'lik bekleme 10 sn sürüyordu. Sınır çağrının bittiği tek yerde temizlenir.
+  D-1130 (ARM): işleyicideki `sis_bekle_coklu` dıştaki beklemenin sınırını kullanıyordu; sinyal `sis_uyu`yu kısaltıp 0 döndürüyordu. İki sınır teslimde saklanır, dönüşte yüklenir.
+  D-1131 (ARM): bitmiş ama beklenmemiş çocuk TCP kapısını (-98) ve dosya kilidini (-11) tutuyordu; x86 gibi çıkışta bırakılır.
+  Yanlış giden: ilk ölçümde süre `sis_tik` ile alındı; konak yükü 41 iken ARM'da tik kaçtığı için sahte kırmızı verdi. Süre beklemenin kendi saatiyle ölçülüyor. Kalan: G200.

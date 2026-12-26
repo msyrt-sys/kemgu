@@ -4804,7 +4804,7 @@ kapi_sinifi_x86-qemu: \
 	calistir_bm_x86_girdi15 calistir_bm_x86_guc calistir_bm_x86_heap_uzat calistir_bm_x86_http \
 	calistir_bm_x86_istisna calistir_bm_x86_kabuk calistir_bm_x86_kabuk14 calistir_bm_x86_kabuk14_1 \
 	calistir_bm_x86_kabuk14_6 calistir_bm_x86_kabuk_tahliye calistir_bm_x86_kapat calistir_bm_x86_kaynak \
-	calistir_bm_x86_kaynak_cocuk calistir_bm_x86_kaynak_editor calistir_bm_x86_klavye16 calistir_bm_x86_log \
+	calistir_bm_x86_kaynak_cocuk calistir_bm_x86_kaynak_editor calistir_bm_x86_kaynak_omru calistir_bm_x86_klavye16 calistir_bm_x86_log \
 	calistir_bm_x86_msi calistir_bm_x86_nic_matris calistir_bm_x86_ntp calistir_bm_x86_nvme \
 	calistir_bm_x86_paket calistir_bm_x86_panik calistir_bm_x86_pat calistir_bm_x86_pci16 \
 	calistir_bm_x86_program15 calistir_bm_x86_ps2 calistir_bm_x86_ps2_irq \
@@ -4827,7 +4827,7 @@ kapi_sinifi_x86-qemu: \
 
 kapi_sinifi_arm-qemu: \
 	calistir_arm_ag_yalitim calistir_arm_bag_nesli calistir_arm_blok_bolum calistir_arm_fat32 \
-	calistir_arm_fat_kabuk calistir_arm_fd calistir_arm_fd_yalitim calistir_arm_mcs_ilerleme calistir_arm_smp calistir_arm_yigin \
+	calistir_arm_fat_kabuk calistir_arm_fd calistir_arm_fd_yalitim calistir_arm_kaynak_omru calistir_arm_mcs_ilerleme calistir_arm_smp calistir_arm_yigin \
 	calistir_arm_smp_asiri calistir_arm_smp_bellek calistir_arm_smp_ipi calistir_arm_smp_kilit \
 	calistir_arm_smp_paralel calistir_arm_smp_saglamlik calistir_arm_smp_surec calistir_arm_smp_tlb \
 	calistir_arm_zaman_orani calistir_kem_os_arm calistir_kem_os_arm_ag calistir_qemu_smoke \
@@ -5749,6 +5749,14 @@ calistir_bm_x86_smp_surec_dosyalar:
 test_tumu: calistir_bm_x86_smp_paralel
 calistir_bm_x86_smp_paralel: $(X86_SMP_ON)
 	@SUREC_KAHIN=smp_paralel_kahin bash test/bm_x86_surec_harness.sh
+
+# Süreç yuvası, ön plan kimliği, bekleme sınırı ve biten çocuğun kaynakları; iki mimaride 1 ve 4 vCPU (D-1125–D-1131).
+.PHONY: calistir_bm_x86_kaynak_omru calistir_arm_kaynak_omru
+test_tumu: calistir_bm_x86_kaynak_omru calistir_arm_kaynak_omru
+calistir_bm_x86_kaynak_omru: $(X86_SMP_ON)
+	@SUREC_KAHIN=kaynak_omru_kahin bash test/bm_x86_surec_harness.sh
+calistir_arm_kaynak_omru: calistir_kem_os_arm $(BUILD)/codegen$(EXE)
+	@$(D102_ARM) tests/qemu/kaynak_omru_kahin.py arm64 build/codegen$(EXE)
 
 .PHONY: calistir_bm_x86_smp_saglamlik
 test_tumu: calistir_bm_x86_smp_saglamlik

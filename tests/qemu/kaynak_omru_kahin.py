@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 from bekle import bekle, BeklemeAsimi
 
-ELF = "omur.elf"
+ELF = "kaynak_omru.elf"
 # "OMUR ad a b" satırları iki mimaride aynıdır.
 ORTAK = (
     # Dıştaki bekleme: işleyici çocuğu topladıktan sonra -10. Hedef 100-r ile bildirir.
@@ -100,7 +100,7 @@ def arm(kok, imaj, elf, cpu, secili, hatalar):
             while kalan:
                 ad, beklenen = kalan.pop(0)
                 try:
-                    veri = c.komut(f"baslat omur {ad}", sure=40)
+                    veri = c.komut(f"baslat kaynak_omru {ad}", sure=40)
                 except BeklemeAsimi as e:
                     print(e.son_durum, flush=True)
                     bildir("arm64", cpu, ad, "ASILDI", beklenen, hatalar)
@@ -111,7 +111,8 @@ def arm(kok, imaj, elf, cpu, secili, hatalar):
 
 
 if __name__ == "__main__":
-    mimari, girdi, *secili = sys.argv[1:]
+    # kaynak_omru_kahin.py <x86 çalışma dizini | arm64 derleyici> [senaryo…]
+    mimari, girdi, *secili = sys.argv[1:] if sys.argv[1] == "arm64" else ["x86_64", *sys.argv[1:]]
     hatalar = []
     if mimari == "arm64":
         from surec_elf import derle
