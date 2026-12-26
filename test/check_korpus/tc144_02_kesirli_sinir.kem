@@ -1,0 +1,12 @@
+// D-1096: sığan sınır değerleri ve alttan taşma (0'a yuvarlanır) geçerlidir. Beklenen: OK.
+sabit S: kesirli32 = 3.4028235e38;
+işlev main() -> tam32 {
+    değişken a: kesirli64 = 1.7976931348623157e308;
+    değişken b: kesirli32 = -3.4028235e38;
+    değişken c: kesirli64 = 1e-999;
+    değişken d: kesirli32 = 1e-60;
+    değişken e: kesirli64 = 1e39;
+    değişken g: kesirli32 = 16777216.0;
+    eğer (a > e) ve (b < d) ve (c == 0.0) ve (g < S) { ver 42; }
+    ver 1;
+}

@@ -749,14 +749,6 @@ küresel değişken ksv_imlec_acik: tam64 = 0;
 küresel değişken ksv_sunulan_piksel: tam64 = 0;
 küresel değişken ksv_parlaklik: tam64 = 100;
 
-çıplak işlev ksv_renk_karart(renk: tam64,duzey: tam64) -> tam64 {
-    eğer duzey==100 { ver renk; }
-    değişken r: tam64=(((renk>>16)&255)*duzey)/100;
-    değişken g: tam64=(((renk>>8)&255)*duzey)/100;
-    değişken b: tam64=((renk&255)*duzey)/100;
-    ver (r<<16)|(g<<8)|b;
-}
-
 çıplak işlev ksv_gop_satir(hedef: tam64,kaynak: tam64,n: tam64,bicim: tam32) {
     eğer ksv_parlaklik==100 { lfb_satir_kopyala(hedef,kaynak,n,bicim); ver; }
     değişken i: tam64=0;
@@ -778,7 +770,7 @@ işlev ksv_gop_dikdortgen(e: Ekran,x: tam64,y: tam64,gen: tam64,yuk: tam64,kayna
 }
 
 işlev ksv_gop_parlaklik(n: tam64) -> tam64 {
-    eğer n<25 veya n>100 { ver -22; }
+    eğer değil kv_parlaklik_gecerli(n) { ver -22; }
     güvensiz {
         eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
         ksv_parlaklik=n;
@@ -1270,6 +1262,7 @@ işlev sk_coklu(b: &değişken KsvBaglam,p: tam64,adet: tam64,ms: tam64) -> tam6
 işlev sk_dns(ad: tam64,out: tam64) -> tam64 {
     eğer değil kxs_aralik(out,8,doğru) { ver -14; }
     değişken n: tam64 = kxs_dize_boyu(ad,255); eğer n<=0 { ver -22; }
+    eğer bm_esit(ksv_metin(ad),"localhost") { kxm_y64(out,2130706433); ver 0; }
     eşleş ag_dns_bul(ksv_metin(ad)) { hata(e) => { ver -2; } tamam(ip) => { kxm_y64(out,ip); ver 0; } }
 }
 işlev sk_bilgi(out: tam64,n: tam64) -> tam64 {
@@ -1585,7 +1578,7 @@ işlev ksv_masa_gop(b: &değişken KsvBaglam,no: tam64) -> tam64 {
     değişken kip: tam64=no;
     eğer no<0 { kip= -no; }
     güvensiz {
-        eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
+        eğer b.disk.uid!=0 { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 veya ksv_ekran_adr==0 { ver -19; }
         değişken ptr: *KabukEkran=ksv_ekran_adr olarak *KabukEkran;
         değişken ke: KabukEkran=*ptr;
@@ -1626,43 +1619,6 @@ işlev ksv_masa_gop(b: &değişken KsvBaglam,no: tam64) -> tam64 {
             }
         }
     }
-}
-
-işlev ksv_masa_kisisel(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) -> tam64 {
-    güvensiz { eğer kxs_pid!=ks_grafik_pid() { ver -13; } }
-    eğer değil b.disk.oturum veya b.disk.uid<0 { ver -13; }
-    eğer n!=2 { ver -22; }
-    eğer değil kxs_aralik(p,n,tur==7) { ver -14; }
-    değişken tema: tam32=kis_buf_oku8(p,0);
-    değişken tus: tam32=kis_buf_oku8(p,1);
-    eğer tema>3 veya tus>2 { ver -22; }
-
-    // Yolu çağıran belirlemez. Oturum kimliği yalnız kendi kaydına erişebilir.
-    değişken sistem: KabukDisk=b.disk;
-    değişken ad: metin=metin_birlestir("/sistem/masa-",tam_metin(sistem.uid olarak tam64));
-    değişken y: KabukYol=KabukYol {indeks:kd_sistem_bolumu(&değişken sistem),yol:ad};
-    eğer y.indeks<0 { ver -19; }
-    sistem.uid=0; sistem.gid=0;
-    eğer tur==6 {
-        değişken x: Dizi<dtam8> = [tema olarak dtam8,tus olarak dtam8];
-        eşleş kd_kayit_yaz(&değişken sistem,y,x) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
-        eşleş kd_sync(&değişken sistem) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
-    } değilse {
-        eşleş kv_tum(&değişken sistem,y,2) {
-            hata(e)=>{
-                eğer ksv_hata(e)!=-2 { ver ksv_hata(e); }
-                klavye_duzen_ayarla(&değişken b.tr,tus==1,tus==2);
-                ver 1;
-            }
-            tamam(x)=>{
-                eğer dizi_boyut(x)!=2 veya ag_b8(x,0)>3 veya ag_b8(x,1)>2 { ver -22; }
-                tema=ag_b8(x,0); tus=ag_b8(x,1);
-                kis_buf_yaz8(p,0,tema); kis_buf_yaz8(p,1,tus);
-            }
-        }
-    }
-    klavye_duzen_ayarla(&değişken b.tr,tus==1,tus==2);
-    ver 0;
 }
 
 // Masaüstü bildirimleri yalnız etkin grafik sürecinden kabul edilir.
@@ -1738,9 +1694,10 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
         }
         ver 0;
     }
+    güvensiz { eğer kxs_pid==0 veya kxs_pid!=ks_grafik_pid() { ver -13; } }
     eğer tur==6 veya tur==7 { ver ksv_masa_kisisel(b,tur,p,n); }
     güvensiz {
-        eğer b.disk.uid!=0 veya kxs_pid!=ks_grafik_pid() { ver -13; }
+        eğer b.disk.uid!=0 { ver -13; }
         eğer kv_ayar_sira<=0 veya kv_ayar_sira!=b.disk.veri+1 { ver -19; }
         // Kimliği doğrulanmış hesap için açılışta okunan ESP durumunu kullan.
         eğer tur==10 ve b.disk.oturum {
@@ -1787,12 +1744,15 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
             ver 0;
         }
     }
-    eğer tur<0 veya (tur>5 ve tur!=14) veya n<1 veya n>34592 { ver -22; }
-    eğer (tur==0 ve (n<3 veya n>258)) veya (tur==1 ve n>1024) veya (tur==2 ve n<32) veya (tur==3 ve n!=7) veya (tur==4 ve n!=3) veya (tur==5 ve n>255) veya (tur==14 ve n!=2) { ver -22; }
-    eğer değil kxs_aralik(p,n,yanlış) { ver -14; }
-    değişken x: Dizi<dtam8> = bayt_sifir(n olarak tam32);
-    değişken i: tam32=0;
-    iken (i olarak tam64)<n { yaz_u8(x,i,kis_buf_oku8(p,i) olarak tam64); i=i+1; }
+    ver kv_masa_kaydet(b,b.disk.veri,tur,p,n);
+}
+
+işlev kv_masa_aralik(p: tam64,n: tam64,yaz: mantıksal) -> mantıksal { ver kxs_aralik(p,n,yaz); }
+işlev kv_masa_klavye(b: &değişken KsvBaglam,us: mantıksal,f: mantıksal) {
+    klavye_duzen_ayarla(&değişken b.tr,us,f);
+}
+işlev kv_masa_esitle(b: &değişken KsvBaglam) -> tam64 { b.degisti=doğru; ver ksv_esitle(b); }
+işlev kv_masa_sistem(b: &değişken KsvBaglam,tur: tam64,x: Dizi<dtam8>,n: tam64) -> tam64 {
     eğer tur==5 {
         değişken s: metin=utf8_kodla(utf8_bayt_coz(x,0,n olarak tam32));
         eşleş kd_efi_ayar_degistir(&değişken b.disk,s) {
@@ -1821,26 +1781,7 @@ işlev ksv_masa_ayar_yaz(b: &değişken KsvBaglam,tur: tam64,p: tam64,n: tam64) 
             }
         }
     }
-    değişken yol: metin="/ayarlar/erisim";
-    eğer tur==2 { yol="/ayarlar/masa.dat"; }
-    değilse eğer tur==3 {
-        eğer dizi_al(x,0)!=1 { ver -22; }
-        yol="/ayarlar/kisayol";
-    } değilse eğer tur==4 {
-        eğer ses_ayar_coz(oku_u8(x,0),oku_u8(x,1),oku_u8(x,2))<0 { ver -22; }
-        yol="/ayarlar/ses";
-    } değilse eğer tur==14 {
-        // Parlaklık yüzdesi ve beş saniyelik boşta kalma dilimleri.
-        değişken oran: tam32=oku_u8(x,0);
-        değişken sure: tam32=oku_u8(x,1);
-        eğer oran<25 veya oran>100 veya oran%25!=0 { ver -22; }
-        eğer sure!=60 ve sure!=12 ve sure!=3 ve sure!=1 { ver -22; }
-        yol="/ayarlar/ekran";
-    }
-    değişken y: KabukYol=KabukYol {indeks:b.disk.veri,yol:yol};
-    b.degisti=doğru;
-    eşleş kd_kayit_yaz(&değişken b.disk,y,x) { hata(e)=>{ver ksv_hata(e);} tamam(v)=>{} }
-    ver ksv_esitle(b);
+    ver -22;
 }
 
 işlev ksv_usb_cikar(b: &değişken KsvBaglam,p: tam64) -> tam64 {
@@ -1938,66 +1879,21 @@ işlev ksv_masa_ses(b: &değişken KsvBaglam,yol: tam64,duzey: tam64,kip: tam64)
     ver 0;
 }
 
-küresel değişken ksv_kilit_pid: tam64=0;
-küresel değişken ksv_kilit_uid: tam32=0;
-küresel değişken ksv_kilit_deneme: tam32=0;
-küresel değişken ksv_kilit_sonu: tam64=0;
-
 işlev ksv_masa_kilit(b: &değişken KsvBaglam,p: tam64,n: tam64) -> tam64 {
     değişken pid: tam64=0;
     güvensiz { pid=kxs_pid; }
     eğer pid<=0 veya pid!=ks_grafik_pid() { ver -13; }
-    eğer n<0 veya n>128 veya (n==0 ve (p<0 veya p>1)) { ver -22; }
     eğer n==0 ve p==1 {
         güvensiz { eğer pid!=ks_masa_pid veya değil b.disk.oturum { ver -13; } }
     }
-    eğer n>0 ve değil kxs_aralik(p,n,yanlış) { ver -14; }
-    değişken uid: tam32=b.disk.uid;
-    eşleş kd_kullanicilar(&değişken b.disk) {
-        hata(e)=>{ver -2;}
-        tamam(kullanicilar)=>{
-            değişken liste: Dizi<Kullanici> = kullanicilar;
-            için k: liste {
-                eğer k.uid==uid {
-                    eğer n==0 {
-                        eğer p==0 { ver 0; }
-                        b.masa_askida=doğru;
-                        b.olay_konum=0; b.olay_adet=0;
-                        ver ksv_uyu(10);
-                    }
-                    güvensiz {
-                        eğer ksv_kilit_pid!=pid veya ksv_kilit_uid!=uid {
-                            ksv_kilit_pid=pid; ksv_kilit_uid=uid;
-                            ksv_kilit_deneme=0; ksv_kilit_sonu=0;
-                        }
-                        değişken simdi: tam64=kd_giris_ms();
-                        eğer ksv_kilit_sonu>simdi { ver -11; }
-                        eğer ksv_kilit_sonu!=0 { ksv_kilit_sonu=0; ksv_kilit_deneme=0; }
-                        değişken kopya: *tam8=malloc(n+1);
-                        eğer (kopya olarak tam64)==0 { ver -12; }
-                        değişken adres: tam64=kopya olarak tam64;
-                        değişken i: tam32=0;
-                        değişken gecerli: mantıksal=doğru;
-                        iken (i olarak tam64)<n {
-                            değişken v: tam32=kis_buf_oku8(p,i);
-                            eğer v==0 { gecerli=yanlış; }
-                            kis_buf_yaz8(adres,i,v);
-                            i=i+1;
-                        }
-                        kis_buf_yaz8(adres,i,0);
-                        gecerli=gecerli ve kullanici_parola_dogrula(k,ksv_metin(adres));
-                        memset(kopya,0,n+1); free(kopya);
-                        eğer gecerli { ksv_kilit_deneme=0; ver 0; }
-                        ksv_kilit_deneme=ksv_kilit_deneme+1;
-                        eğer ksv_kilit_deneme>=KD_GIRIS_SINIR { ksv_kilit_sonu=simdi+KD_GIRIS_KILIT_MS; }
-                        ver -13;
-                    }
-                }
-            }
-        }
-    }
-    ver -2;
+    ver kv_masa_kilit(b,pid,p,n);
 }
+işlev kv_masa_aski(b: &değişken KsvBaglam) -> tam64 {
+    b.masa_askida=doğru;
+    b.olay_konum=0; b.olay_adet=0;
+    ver ksv_uyu(10);
+}
+işlev kv_masa_metin(adres: tam64) -> metin { ver ksv_metin(adres); }
 
 işlev kv_ekran_isle(b: &değişken KsvBaglam,num: tam64,a: tam64,c: tam64,d: tam64) -> tam64 {
     ver ksv_ekran_isle(num,a,c,d);

@@ -1,0 +1,4 @@
+// Yalnız iç modüllerinde `kullan` olan dosya; `yay` yeniden yayımlar, `ic` yayımlamaz.
+modül ic { kullan say::{kat}; genel işlev f() -> tam32 { ver kat(3); } }
+modül yay { genel kullan say::{kat, K}; }
+genel işlev g() -> tam32 { ver ic::f() + yay::kat(1); }

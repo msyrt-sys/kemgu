@@ -78,11 +78,19 @@ genel işlev ist_toplam(xs: Dizi<tam32>) -> tam32 {
     ver s;
 }
 
+// (İç yardımcı) Ortalama, tam64 toplamla. n > 0 olmalı.
+// [D-1089] Toplam tam64: tam32'de taşan toplam sessizce yanlış ortalama veriyordu.
+işlev ist_ortalama64(xs: Dizi<tam32>, n: tam32) -> tam64 {
+    değişken t: tam64 = 0;
+    için x: xs { t = t + (x olarak tam64); }
+    ver t / (n olarak tam64);
+}
+
 // Ortalama (aritmetik, kırpılmış). Boş dizide hiç.
 genel işlev ist_ortalama(xs: Dizi<tam32>) -> seçimlik<tam32> {
     değişken n: tam32 = ist_boyut(xs);
     eğer n == 0 { ver hiç; }
-    ver değer(ist_toplam(xs) / n);
+    ver değer(ist_ortalama64(xs, n) olarak tam32);
 }
 
 // Medyan — sıralı kopyanın ortası. Çift boyutta iki ortancanın
@@ -138,27 +146,43 @@ genel işlev ist_aralik(xs: Dizi<tam32>) -> seçimlik<tam32> {
     ver değer(buyuk - kucuk);
 }
 
+// (İç yardımcı) Varyans, tam64. n > 0 olmalı. Kare farkların toplamı 2^63'ü aşarsa sarar.
+işlev ist_varyans64(xs: Dizi<tam32>, n: tam32) -> tam64 {
+    değişken ort: tam64 = ist_ortalama64(xs, n);
+    değişken kareler: tam64 = 0;
+    için x: xs {
+        değişken d: tam64 = (x olarak tam64) - ort;
+        kareler = kareler + d * d;
+    }
+    ver kareler / (n olarak tam64);
+}
+
+// (İç yardımcı) tam64 varyansın karekökü: varyans tam32'ye sığmasa da sapma sığar.
+işlev ist_kok64(n: tam64) -> tam32 {
+    eğer n < 2 { ver n olarak tam32; }
+    değişken x: tam64 = n;
+    değişken y: tam64 = x / 2 + x % 2;
+    iken y < x {
+        x = y;
+        y = (x + n / x) / 2;
+    }
+    ver x olarak tam32;
+}
+
 // Varyans (popülasyon: kare sapmaların ortalaması, n'e bölüm).
 // Ortalama ve bölüm kırpılmış tamsayı — tam bölünen örneklerde kesin.
-// Boş dizide hiç.
+// Boş dizide hiç. Sonuç tam32'dir; 2^31'i aşan varyans sarar.
 genel işlev ist_varyans(xs: Dizi<tam32>) -> seçimlik<tam32> {
     değişken n: tam32 = ist_boyut(xs);
     eğer n == 0 { ver hiç; }
-    değişken ort: tam32 = ist_toplam(xs) / n;
-    değişken kareler: tam32 = 0;
-    için x: xs {
-        kareler = kareler + (x - ort) * (x - ort);
-    }
-    ver değer(kareler / n);
+    ver değer(ist_varyans64(xs, n) olarak tam32);
 }
 
 // Standart sapma — varyansın kırpılmış tam karekökü. Boş dizide hiç.
 genel işlev ist_std_sapma(xs: Dizi<tam32>) -> seçimlik<tam32> {
-    eşleş ist_varyans(xs) {
-        değer(v) => { ver değer(ist_kok_tam(v)); }
-        hiç => { ver hiç; }
-    }
-    ver hiç;
+    değişken n: tam32 = ist_boyut(xs);
+    eğer n == 0 { ver hiç; }
+    ver değer(ist_kok64(ist_varyans64(xs, n)));
 }
 
 // AÇIK SORU: kesirli32/64 sürümleri (ist_ortalama_kesirli vb.) kesirli

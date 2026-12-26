@@ -1,0 +1,2 @@
+// OK 921346214
+işlev f(a: vektör<tam32, 4>) { vektor_eleman(a, 1); }

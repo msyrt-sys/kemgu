@@ -331,7 +331,7 @@ SIMD intrinsics V1 tamamlandı (belgeler/KEMGU_SIMD_Spec_V1.md). Aşağıdaki
 - **Önerilen çözüm:** `ad_yaz` fonksiyonu non-ASCII byte algılarsa
   identifier'i `@"..."` quote ile sarmala. LLVM destekler.
 
-### B. vektor_yukle / vektor_sakla (Dizi<T> + bounds)
+### B. vektor_yukle / vektor_sakla (Dizi<T> + bounds) — KAPANDI (D-1076)
 
 - **Kategori:** runtime + tip kontrol genişlemesi
 - **Bağlam:** SD.2.1'de tanımlı `vektor_yukle(p, ofs)` ve `vektor_sakla(p, ofs, v)`

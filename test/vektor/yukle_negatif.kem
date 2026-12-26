@@ -1,0 +1,7 @@
+// [D-1076] Negatif başlangıç: işaretsiz genişleme aynı dala düşer (i + N küçük pozitif olsa da).
+işlev bas(n: tam32) -> tam32 { ver n - 6; }
+işlev main() -> tam32 {
+    değişken d: Dizi<tam8> = [1, 2, 3, 4, 5];
+    değişken v: vektör<tam8, 4> = vektor_yukle(d, bas(dizi_boyut(d)));
+    ver vektor_eleman(v, 0) olarak tam32;
+}

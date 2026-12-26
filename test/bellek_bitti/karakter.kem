@@ -1,0 +1,6 @@
+// [D-1081] 0 baytı düşüyordu. Beklenen: 00 0a 41 0a.
+işlev main() -> tam32 {
+    yazdir_karakter(0 olarak karakter);
+    yazdir_karakter(65 olarak karakter);
+    ver 0;
+}

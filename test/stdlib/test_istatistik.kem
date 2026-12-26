@@ -191,6 +191,14 @@ işlev test_kok_0() -> tam32 { ver ist_kok_tam(0); }       // 0
 
 // Sentinel sürücü: tüm kontroller geçerse 42, aksi halde ilk başarısız
 // kontrolün indeksi.
+işlev deger_ya_da(s: seçimlik<tam32>) -> tam32 {
+    eşleş s {
+        değer(v) => { ver v; }
+        hiç => { ver 0 - 7; }
+    }
+    ver 0 - 7;
+}
+
 işlev main() -> tam32 {
     eğer test_toplam() != 42 { ver 1; }
     eğer test_ortalama() != 20 { ver 2; }
@@ -215,5 +223,9 @@ işlev main() -> tam32 {
     eğer test_kok_144() != 12 { ver 21; }
     eğer test_kok_2() != 1 { ver 22; }
     eğer test_kok_0() != 0 { ver 23; }
+    // [D-1089] tam32 toplamı taşıyordu.
+    eğer deger_ya_da(ist_ortalama([2000000000, 2000000000])) != 2000000000 { ver 24; }
+    eğer deger_ya_da(ist_varyans([0, 60000, 0, 60000])) != 900000000 { ver 25; }
+    eğer deger_ya_da(ist_std_sapma([0 - 2000000000, 2000000000])) != 2000000000 { ver 26; }
     ver 42;
 }

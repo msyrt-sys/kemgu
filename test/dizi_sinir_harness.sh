@@ -403,5 +403,18 @@ panic_bekle genis_dtam64 'yapı S { a: tam32; }
 işlev main() -> tam32 { değişken d: Dizi<S> = [S { a: 5 }]; değişken i: dtam64 = 18446744073709551615; ver d[i].a - 5; }'
 deger_bekle genis_gecerli 42 'işlev main() -> tam32 { değişken d: Dizi<tam32> = [5, 6]; değişken i: tam64 = 1; d[i] = 42; ver dizi_al(d, i); }'
 
+# [D-1090] Sütun aşımı düz dizinin içinde kalıyor, komşu satırın elemanı dönüyor/eziliyordu.
+MAT='kullan stdlib::matris::{ mat_al, mat_yaz };'
+panic_bekle matris_sutun_oku "$MAT
+işlev main() -> tam32 { değişken m: Dizi<tam32> = [1, 2, 3, 4]; ver mat_al(m, 2, 0, 2) - 3; }"
+panic_bekle matris_sutun_yaz "$MAT
+işlev main() -> tam32 { değişken m: Dizi<tam32> = [1, 2, 3, 4]; mat_yaz(m, 2, 0, 3, 9); ver 0; }"
+panic_bekle matris_sutun_eksi "$MAT
+işlev main() -> tam32 { değişken m: Dizi<tam32> = [1, 2, 3, 4]; ver mat_al(m, 2, 1, 0 - 1) - 2; }"
+panic_bekle matris_satir_sarma "$MAT
+işlev main() -> tam32 { değişken m: Dizi<tam32> = [1, 2, 3, 4]; ver mat_al(m, 65536, 65536, 0) - 1; }"
+deger_bekle matris_gecerli 4 "$MAT
+işlev main() -> tam32 { değişken m: Dizi<tam32> = [1, 2, 3, 4]; ver mat_al(m, 2, 1, 1); }"
+
 echo "=== dizi sınır-güvenliği: $pass/$((pass+fail)) ==="
 [ "$fail" -eq 0 ]

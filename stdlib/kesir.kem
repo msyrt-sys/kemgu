@@ -17,18 +17,18 @@
 //     döner — çökme YOK (çökmezlik ilkesi), sessiz yanlış sayı da YOK
 //     (kesir_gecerli_mi ile her an denetlenebilir).
 //
-// SINIR: ara çarpımlar (pay1*payda2 vb.) tam32'de taşabilir —
-// güvenli alan kabaca |pay|,|payda| < 46341. tam64 sürümü, tam64
-// codegen yolu stdlib'de doğrulanınca.
+// SINIR: pay ve payda tam32'dir. [D-1092] Ara çarpımlar tam64'tür ve taşmaz;
+// indirgenmiş sonuç tam32'ye sığmıyorsa GEÇERSİZ kesir döner (eskiden sessizce
+// sarıyordu: 1/50000 + 1/50000 = -3125/56092728).
 
 // --- Yardımcılar ---
 
 // (İç yardımcı) OBEB — Öklid, negatif olmayan girdiler. obeb(0,x)=x.
-işlev kesir_obeb(a: tam32, b: tam32) -> tam32 {
-    değişken x: tam32 = a;
-    değişken y: tam32 = b;
+işlev kesir_obeb(a: tam64, b: tam64) -> tam64 {
+    değişken x: tam64 = a;
+    değişken y: tam64 = b;
     iken y != 0 {
-        değişken t: tam32 = x % y;
+        değişken t: tam64 = x % y;
         x = y;
         y = t;
     }
@@ -48,9 +48,14 @@ genel işlev kesir_gecersiz() -> Dizi<tam32> {
 // Kesir kur — normalize eder (payda > 0, indirgenmiş, 0 -> [0,1]).
 // payda 0 -> geçersiz kesir [0,0].
 genel işlev kesir_olustur(pay: tam32, payda: tam32) -> Dizi<tam32> {
+    ver kesir_indirge(pay olarak tam64, payda olarak tam64);
+}
+
+// (İç yardımcı) tam64 pay/paydadan normalize kesir; tam32'ye sığmazsa geçersiz.
+işlev kesir_indirge(pay: tam64, payda: tam64) -> Dizi<tam32> {
     eğer payda == 0 { ver kesir_gecersiz(); }
-    değişken p: tam32 = pay;
-    değişken q: tam32 = payda;
+    değişken p: tam64 = pay;
+    değişken q: tam64 = payda;
     eğer q < 0 {
         p = 0 - p;
         q = 0 - q;
@@ -61,12 +66,20 @@ genel işlev kesir_olustur(pay: tam32, payda: tam32) -> Dizi<tam32> {
         dizi_ekle(sonuc, 1);
         ver sonuc;
     }
-    değişken m: tam32 = p;
+    değişken m: tam64 = p;
     eğer m < 0 { m = 0 - m; }
-    değişken g: tam32 = kesir_obeb(m, q);
-    dizi_ekle(sonuc, p / g);
-    dizi_ekle(sonuc, q / g);
+    değişken g: tam64 = kesir_obeb(m, q);
+    p = p / g;
+    q = q / g;
+    eğer (p > 2147483647) veya (p < 0 - 2147483648) veya (q > 2147483647) { ver kesir_gecersiz(); }
+    dizi_ekle(sonuc, p olarak tam32);
+    dizi_ekle(sonuc, q olarak tam32);
     ver sonuc;
+}
+
+// (İç yardımcı) Taşmayan çarpım.
+işlev kesir_carpim(x: tam32, y: tam32) -> tam64 {
+    ver (x olarak tam64) * (y olarak tam64);
 }
 
 // Pay (geçersizde 0).
@@ -95,21 +108,21 @@ genel işlev kesir_gecerli_mi(k: Dizi<tam32>) -> mantıksal {
 genel işlev kesir_topla(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
     eğer değil kesir_gecerli_mi(a) { ver kesir_gecersiz(); }
     eğer değil kesir_gecerli_mi(b) { ver kesir_gecersiz(); }
-    ver kesir_olustur(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+    ver kesir_indirge(kesir_carpim(a[0], b[1]) + kesir_carpim(b[0], a[1]), kesir_carpim(a[1], b[1]));
 }
 
 // Çıkarma: a/b - c/d = (ad - cb) / bd.
 genel işlev kesir_cikar(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
     eğer değil kesir_gecerli_mi(a) { ver kesir_gecersiz(); }
     eğer değil kesir_gecerli_mi(b) { ver kesir_gecersiz(); }
-    ver kesir_olustur(a[0] * b[1] - b[0] * a[1], a[1] * b[1]);
+    ver kesir_indirge(kesir_carpim(a[0], b[1]) - kesir_carpim(b[0], a[1]), kesir_carpim(a[1], b[1]));
 }
 
 // Çarpma: (a/b) * (c/d) = ac / bd.
 genel işlev kesir_carp(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
     eğer değil kesir_gecerli_mi(a) { ver kesir_gecersiz(); }
     eğer değil kesir_gecerli_mi(b) { ver kesir_gecersiz(); }
-    ver kesir_olustur(a[0] * b[0], a[1] * b[1]);
+    ver kesir_indirge(kesir_carpim(a[0], b[0]), kesir_carpim(a[1], b[1]));
 }
 
 // Bölme: (a/b) / (c/d) = ad / bc. Sıfıra bölme -> geçersiz.
@@ -117,13 +130,13 @@ genel işlev kesir_bol(a: Dizi<tam32>, b: Dizi<tam32>) -> Dizi<tam32> {
     eğer değil kesir_gecerli_mi(a) { ver kesir_gecersiz(); }
     eğer değil kesir_gecerli_mi(b) { ver kesir_gecersiz(); }
     eğer b[0] == 0 { ver kesir_gecersiz(); }
-    ver kesir_olustur(a[0] * b[1], a[1] * b[0]);
+    ver kesir_indirge(kesir_carpim(a[0], b[1]), kesir_carpim(a[1], b[0]));
 }
 
 // Olumsuzlama: -(a/b).
 genel işlev kesir_neg(a: Dizi<tam32>) -> Dizi<tam32> {
     eğer değil kesir_gecerli_mi(a) { ver kesir_gecersiz(); }
-    ver kesir_olustur(0 - a[0], a[1]);
+    ver kesir_indirge(0 - (a[0] olarak tam64), a[1] olarak tam64);
 }
 
 // Ters (çarpmaya göre): b/a. 0'ın tersi -> geçersiz.
@@ -147,7 +160,7 @@ genel işlev kesir_esit_mi(a: Dizi<tam32>, b: Dizi<tam32>) -> mantıksal {
 genel işlev kesir_kucuk_mu(a: Dizi<tam32>, b: Dizi<tam32>) -> mantıksal {
     eğer değil kesir_gecerli_mi(a) { ver yanlış; }
     eğer değil kesir_gecerli_mi(b) { ver yanlış; }
-    ver a[0] * b[1] < b[0] * a[1];
+    ver kesir_carpim(a[0], b[1]) < kesir_carpim(b[0], a[1]);
 }
 
 // --- Dönüşüm ---
@@ -161,4 +174,4 @@ genel işlev kesir_tam_kisim(a: Dizi<tam32>) -> tam32 {
 
 // AÇIK SORU: yapı-dönüş codegen'i her yolda doğrulanınca temsil
 // `yapı Kesir { pay, payda }`ya taşınmalı (dizi-uzunluk hatası sınıfı
-// tümden kalkar); tam64 iç aritmetikle taşma alanı da genişletilmeli.
+// tümden kalkar).

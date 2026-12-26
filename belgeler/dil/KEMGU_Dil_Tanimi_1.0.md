@@ -38,7 +38,8 @@ Kaynak UTF-8 olarak okunur; dosya başındaki BOM atılır. Adlar ASCII harf, `_
 başlar. Devamında ASCII rakam da olabilir. Büyük ve küçük harf ayrıdır.
 Boşluk, sekme ve satır sonu sözcükleri ayırır. `//` satırın kalanını
 örter. `/* … */` yorumları iç içe geçebilir. Kapanmayan
-yorum L012 ile reddedilir. [Anahtar sözcükler](anahtar.md)
+yorum L012 ile reddedilir. Hiçbir sözcüğe giremeyen karakter ve dosyanın herhangi bir
+yerindeki NUL baytı L013 ile reddedilir. [Anahtar sözcükler](anahtar.md)
 sıradan ad yerinde kullanılamaz. `opak` yapı adının önünde, `Dizi`
 tip uygulamasında, `mimari`, `şablon`, `çevrim`, `girdi`, `çıktı` ve
 `bozulan` ise assembly bloğunda özel anlam kazanır.
@@ -67,6 +68,13 @@ işlev main() -> tam32 {
 ```kemgu
 işlev main() -> tam32 { ver 0; }
 /* açık /* iç */
+```
+
+<!-- ret L013 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    ver 1 @ 2;
+}
 ```
 
 <a id="dt-soz-002"></a>
@@ -275,7 +283,9 @@ Açıklamasız bağlama sağ tarafın tipini alır. Bağlamsız pozitif
 tamsayı ilk sığdığı `tam32`, `tam64`, `dtam64` tipini, kesir `kesirli64`
 tipini alır. Beklenen sayısal tip, aynı aileden yalın literale ve salt
 literal aritmetiğine bağlam sağlar. Tamsayı literali hedefe sığmalıdır; işaretsiz tipe eksi literal de
-sığmaz (T043). Sarma istenirse `0 - 1` yazılır.
+sığmaz (T043). Sarma istenirse `0 - 1` yazılır. Kesirli literal en yakın
+değere yuvarlanır; sonsuza taşarsa T043’tür (`kesirli32` için `1e39`),
+sıfıra yuvarlanan çok küçük değer geçerlidir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -454,7 +464,8 @@ işlev main() -> tam32 { ver al::<tam32, tam8>(3); }
 
 ### DT-TIP-007 Kapalı tipler ve eşleşme
 
-Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır.
+Bir `çeşit` değeri bir varyantı ve varsa yükünü taşır. Bir çeşit en çok
+256 varyant bildirir; fazlası T052 ile reddedilir.
 `seçimlik<T>` için `değer(x)` veya `hiç`, `sonuç<T,H>` için `tamam(x)`
 veya `hata(e)` kullanılır. `eşleş` kolları sırayla dener. Bir ad yükü
 bağlar. `_` kalanları kabul eder. Desenler iç içe yazılabilir ve
@@ -508,6 +519,53 @@ işlev main() -> tam32 {
 ```kemgu
 işlev main() -> tam32 {
     değişken v: vektör<tam32, 3> = vektor_doldur(3);
+    ver 0;
+}
+```
+
+`vektor_yukle(d, i)`, `Dizi<T>` türünden `d`nin `i`den başlayan ardışık N
+elemanını bir vektöre okur. `vektor_sakla(d, i, v)` aynı yere yazar; dizi
+yazılabilir olmalıdır ve boyu değişmez. Dizi elemanı ile şerit tipi aynıdır,
+dönüşüm yapılmaz. `i` bir tam32'dir. `i` negatifse ya da `i + N` dizi boyunu
+aşarsa program panikler; kısmi okuma ve yazma yoktur.
+`vektor_eleman_yerlestir(v, i, s)`, `v`nin `i`. şeridi `s` olan kopyasını
+verir; `v` değişmez. Şeridin dışında indis paniktir.
+
+`vektor_yukle` N'yi bağlamdan alır: hedefin tipi `vektör<T, N>` olarak bilinen
+bildirim, atama, argüman, alan, dizi elemanı, yapıcı yükü ya da `ver`. Bağlam
+yoksa V011 verilir. İndis `sabitsüre<T>` olamaz (CT002).
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4, 5, 6];
+    değişken v: vektör<tam32, 4> = vektor_yukle(d, 2);
+    v = vektor_eleman_yerlestir(v, 0, 10);
+    vektor_sakla(d, 0, v);
+    yazdir_tam(vektor_topla(v));
+    yazdir_tam(d[0]);
+    ver 0;
+}
+```
+```cikti
+25
+10
+```
+
+<!-- ret V011 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4];
+    değişken v = vektor_yukle(d, 0);
+    ver 0;
+}
+```
+
+<!-- ret T001 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4];
+    değişken v: vektör<tam64, 4> = vektor_yukle(d, 0);
     ver 0;
 }
 ```
@@ -705,7 +763,8 @@ Yol önce içe aktaran dosyanın dizininde, sonra çalışma dizininde, en son
 hangi yolla gidilirse gidilsin tek modül yüklenir; işlevleri, küresel
 değişkenleri ve tipleri tektir. Aynı yazılı yol programın iki yerinde
 içeriği farklı iki dosyaya çözülürse ya da iki dosya aynı modül adına
-varırsa T046 verilir.
+varırsa T046 verilir. `main` tanımlayan giriş dosyasını kendi modülü içe
+aktaramaz (T051): dosya hem program hem modül olarak iki kez yüklenirdi.
 
 Gizlilik sınırı dosyadır. Bir dosyanın iç modülündeki `genel` olmayan
 üye aynı dosyada açık, başka dosyada kapalıdır (T041). Özel tipin adı
@@ -721,7 +780,10 @@ yazılır: `modül::Yapı { alan }`.
 
 Ayrı modüllerdeki aynı adlı yapı, çeşit ve özellikler ayrı tiplerdir.
 `kullan` adı yazıldığı dosya ya da modül gövdesinde geçerlidir; aynı
-yerde bir adı iki ayrı modüle bağlamak T024’tür.
+yerde bir adı iki ayrı modüle bağlamak T024’tür. İç modülde yazılan
+`kullan` da dosyayı yükler; getirdiği ad o modülün gövdesinde ve onun iç
+modüllerinde görünür, dışarıda görünmez (T002, T016). Düz `kullan` iç
+modüle üye katmaz: `ic::ad` yolunu yalnız `genel kullan` açar.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -754,6 +816,24 @@ işlev main() -> tam32 {
 ```kemgu
 kullan tanimsiz_dil_modulu;
 işlev main() -> tam32 { ver 0; }
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+modül ölçü {
+    kullan stdlib::temel::karsilastir::{en_buyuk_uc};
+    genel işlev tepe() -> tam32 { ver en_buyuk_uc(4, 9, 6); }
+}
+işlev main() -> tam32 { yazdir_tam(ölçü::tepe()); ver 0; }
+```
+```cikti
+9
+```
+
+<!-- ret T002 satir=2 -->
+```kemgu
+modül ölçü { kullan stdlib::temel::karsilastir::{en_buyuk_uc}; }
+işlev main() -> tam32 { ver en_buyuk_uc(4, 9, 6); }
 ```
 
 <a id="dt-mod-003"></a>

@@ -115,10 +115,15 @@ kos "$bin" "$et" test/kaydirma/normal.kem 42
 # ⚠ `degisken_disi.kem` derleme-zamanı reddin KAÇIRACAĞI şekli ölçer.
 # ⚠ `normal.kem` (21+21 -> 42) ZORUNLU: yalnız negatif şekiller olsaydı
 #   "her vektor_eleman'i panikletir" sabotajı kapıdan GEÇERDİ (D-425).
-for f in test/vektor/sabit_disi.kem test/vektor/negatif.kem              test/vektor/degisken_disi.kem; do
+for f in test/vektor/sabit_disi.kem test/vektor/negatif.kem test/vektor/degisken_disi.kem test/vektor/yerlestir_disi.kem; do
     kos "$bin" "$et" "$f" "$ABORT_RC" "PANIK: vektor lane indeksi gecersiz"
 done
 kos "$bin" "$et" test/vektor/normal.kem 42
+# [D-1076] Diziden yükleme ve diziye saklama: i + N <= boyut değilse durur (son göze, negatif, 32 bit taşma, boş dizi).
+# Geçerli sınır indisleri `test/cg_korpus/cg_vektor_yukle.kem`de.
+for f in test/vektor/yukle_*.kem test/vektor/sakla_*.kem; do
+    kos "$bin" "$et" "$f" "$ABORT_RC" "PANIK: vektor dizi siniri asildi"
+done
 
 
 if [ "$olculen" -eq 0 ]; then

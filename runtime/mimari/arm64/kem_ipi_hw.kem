@@ -56,10 +56,13 @@
     kg_yaz64(ben + 312, sira); kg_yaz64(p + 320, kg_oku64(ben));
     kas_yayin(p + 328, sira);
     değişken iyi: mantıksal = kas_sgi_yolla(p, 1);
-    değişken bas: tam64 = kgic_sayac();
-    değişken sinir: tam64 = kz_cntfrq();
+    değişken son: tam64 = kgic_sayac();
+    değişken hz: tam64 = kz_cntfrq();
+    değişken gecen: tam64 = 0;
     iken iyi ve kas_edin(ben + 344) != sira {
-        eğer kgic_sayac() - bas >= sinir { iyi = yanlış; }
+        eğer gecen >= hz { iyi = yanlış; }
+        değişken an: tam64 = kgic_sayac();
+        gecen = gecen + kas_kosan_sure(son, an, hz); son = an;
     }
     eğer değil iyi { kg_yaz64(p + 440, 1); kg_yaz64(ben + 448, 1); }
     kak_birak(p + 384);

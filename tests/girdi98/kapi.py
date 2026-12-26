@@ -87,18 +87,18 @@ def nul(k):
         d = Path(tmp)
         for ad, (veri, s, u) in ornek.items():
             rc, t = denetle(veri)
-            esit("nul " + ad, (rc, [x[:3] for x in t], "NUL bayti" in t[0][3]), (1, [("L005", s, u)], True))
+            esit("nul " + ad, (rc, [x[:3] for x in t], "NUL bayti" in t[0][3]), (1, [("L013", s, u)], True))
             (d / "a.kem").write_bytes(veri)
             for kip in ("--llvm", "--arayuz", "--bagimliliklar"):
                 p = subprocess.run([KEM, kip, d / "a.kem"], capture_output=True, timeout=10)
                 esit(f"nul {ad} {kip}", (p.returncode, p.stdout), (1, b""))
             with open(d / "a.kem", "rb") as f:
                 p = subprocess.run([KEM, "--checkdump", "-"], stdin=f, capture_output=True, timeout=10)
-            esit("nul girdi " + ad, p.stdout.decode(), f"L005\t{s}\t{u}\n")
+            esit("nul girdi " + ad, p.stdout.decode(), f"L013\t{s}\t{u}\n")
         # Boyu bilinmeyen dosya (boru) eksiksiz okunur.
         p = subprocess.run(["sh", "-c", 'cat "$2" | "$1" --checkdump /dev/stdin', "sh", KEM, d / "a.kem"],
                            capture_output=True, timeout=10)
-        esit("nul boru", p.stdout, b"L005\t2\t4\n")
+        esit("nul boru", p.stdout, b"L013\t2\t4\n")
         (d / "ana.kem").write_text("kullan mod;\nişlev main() -> tam32 { ver mod::iki98(); }\n", encoding="utf-8")
         mod = "genel işlev iki98() -> tam32 { ver 1; }\n".encode()
         ll = {}
@@ -106,7 +106,7 @@ def nul(k):
             (d / "mod.kem").write_bytes(veri)
             p = subprocess.run([KEM, "--check", d / "ana.kem"], capture_output=True, timeout=10)
             q = subprocess.run([KEM, "--llvm", d / "ana.kem"], capture_output=True, timeout=10)
-            ll[ad] = (p.returncode, p.stderr.count(b"hata[L005]"), b"mod.kem:2:1\n" in p.stderr, q.returncode, bool(q.stdout))
+            ll[ad] = (p.returncode, p.stderr.count(b"hata[L013]"), b"mod.kem:2:1\n" in p.stderr, q.returncode, bool(q.stdout))
         esit("nul modül", ll, {"saglam": (0, 0, False, 0, True), "bozuk": (1, 1, True, 1, False)})
         # Arayüz: kaynağı NUL'lu, arayüzü sağlam → arayüz okunur; arayüz NUL'lu → kaynağa düşülür, kırpık imza kullanılmaz.
         (d / "mod.kem").write_bytes(mod)
@@ -124,7 +124,7 @@ def nul(k):
     for ad, ileti in (("kaçış", ac), ("ham", b"Content-Length: %d\r\n\r\n" % len(ham) + ham)):
         p = subprocess.run([KEM, "--lsp"], input=paket("initialize", dict(capabilities={}), 1) + ileti + paket("shutdown", no=9) + paket("exit"),
                            capture_output=True, timeout=10)
-        esit("nul LSP " + ad, (p.returncode, p.stdout.count(b'"L005"'), p.stdout.count(b'"code"'),
+        esit("nul LSP " + ad, (p.returncode, p.stdout.count(b'"L013"'), p.stdout.count(b'"code"'),
                                b'"start":{"line":1,"character":0}' in p.stdout, b'"id":9' in p.stdout), (0, 1, 1, True, True))
     print("B ·", len(ornek), "NUL örneği, 5 kip, boru, modül, arayüz, dil sunucusu")
 
@@ -152,7 +152,7 @@ def boyut(k):
     import boyut
     for ad, veri in bayt.ornekler():
         rc, t = denetle(veri)
-        kod = "L005"
+        kod = "L013"
         if ad in ("turkce", "bom", "cr", "crlf", "sekme"):
             kod = "OK"
         elif ad in ("ayrim", "buyuk"):

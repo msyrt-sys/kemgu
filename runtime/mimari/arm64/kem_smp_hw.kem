@@ -160,6 +160,13 @@ bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{m
     ver r;
 }
 
+// İki yoklama arasında gözleyen vCPU'nun koştuğu süre (D-1078). Konak onu ya da bütün makineyi
+// bekletirse aralık açılır. Bekleme en çok bir tık (10 ms) sayılır ve zaman aşımı üretmez.
+çıplak işlev kas_kosan_sure(son: tam64, an: tam64, hz: tam64) -> tam64 {
+    eğer an - son > hz / 100 { ver hz / 100; }
+    ver an - son;
+}
+
 çıplak işlev kas_baslat() -> tam64 {
     değişken dt: tam64 = kdtb_adres();
     eğer dt == 0 { ver 1; }
@@ -222,10 +229,15 @@ dsb sy"# girdi("r",p) bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}") bozul
         eğer ret == -1 ve smc == 0 { ret = kas_cpu_on(aff, p, 1); }
         kg_yaz64(p + 136, ret);
         eğer ret != 0 { ver -1; }
-        değişken sure: tam64 = kz_cntfrq() * 2;
-        iken kas_edin(p + 64) == 0 ve kgic_sayac() - bas < sure { }
+        değişken hz: tam64 = kz_cntfrq();
+        değişken son: tam64 = kgic_sayac();
+        değişken gecen: tam64 = kas_kosan_sure(bas, son, hz);
+        iken kas_edin(p + 64) == 0 ve gecen < 2 * hz {
+            değişken an: tam64 = kgic_sayac();
+            gecen = gecen + kas_kosan_sure(son, an, hz); son = an;
+        }
         eğer kas_edin(p + 64) != 1 { ver -1; }
-        kg_yaz64(p + 144, kgic_sayac() - bas); kg_yaz64(p + 152, kz_cntfrq());
+        kg_yaz64(p + 144, gecen); kg_yaz64(p + 152, hz);
         i = i + 1;
     }
     ver n;
@@ -283,10 +295,13 @@ küresel değişken kas_ppi_iz: tam64=0;
         // Her çekirdekte 25 PPI zorunlu. Yalnız yeni bir tık durma süresini sıfırlar.
         değişken once: tam64 = kg_oku64(p + 192);
         değişken son: tam64 = kgic_sayac();
+        değişken gecen: tam64 = 0;
         iken once - kg_oku64(p + 192) < 25 {
+            değişken an: tam64 = kgic_sayac();
             değişken n: tam64 = kas_edin(p + 128);
-            eğer n > once { once = n; son = kgic_sayac(); }
-            değilse eğer kgic_sayac() - son >= 2 * hz { ver yanlış; }
+            gecen = gecen + kas_kosan_sure(son, an, hz); son = an;
+            eğer n > once { once = n; gecen = 0; }
+            değilse eğer gecen >= 2 * hz { ver yanlış; }
         }
         i = i + 1;
     }

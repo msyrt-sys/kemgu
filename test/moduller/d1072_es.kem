@@ -1,0 +1,2 @@
+kullan ana_d1072_giris_hata;
+genel işlev iki() -> tam32 { ver ana_d1072_giris_hata::artir(); }

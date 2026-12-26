@@ -1,0 +1,3 @@
+// [D-1072] `main`siz iki dosya birbirini içe aktarır: tek başına denetlenirken de geçerlidir.
+kullan d1072_y;
+genel işlev tek(n: tam32) -> tam32 { eğer n == 0 { ver 0; } ver d1072_y::cift(n - 1) + 1; }

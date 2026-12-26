@@ -1,0 +1,15 @@
+// D-1096: kesirli literal hedef tipte sonsuza taşarsa T043; eskiden denetimden geçip geçersiz IR üretiyordu.
+yapı N { a: kesirli32; }
+sabit S: kesirli32 = 1e39;                                        // T043
+işlev f(x: kesirli32) -> kesirli32 { ver 1e39; }                  // T043
+işlev main() -> tam32 {
+    değişken a: kesirli64 = 1e999;                               // T043
+    değişken b = 1e309;                                          // T043
+    değişken c: kesirli32 = 3.4028236e38;                        // T043
+    değişken d: kesirli32 = -1e39;                               // T043
+    değişken e: Dizi<kesirli32> = [1.0, 1e39];                   // T043
+    değişken g: N = N { a: 1e39 };                               // T043
+    değişken h: kesirli32 = f(1e39) * 1e39;                      // T043 ×2
+    h = 1e39;                                                    // T043
+    ver 0;
+}

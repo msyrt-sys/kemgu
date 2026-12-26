@@ -1,0 +1,162 @@
+// [D-1076] G104: şeritleri farklı vektör. `vektor_yukle(d, i)`, `vektor_sakla(d, i, v)`, `vektor_eleman_yerlestir(v, i, s)`.
+// Göze genişliği 1, 2, 4 ve 8 bayt; N = 2..64; ilk ve son geçerli indis; bağlamın geldiği her yer.
+yapı K { v: vektör<tam64, 2>; n: tam32; }
+yapı G<T> { d: Dizi<T>; }
+uygula<T> G<T> {
+    işlev al(&kendin, i: tam32) -> vektör<T, 4> { ver vektor_yukle(kendin.d, i); }
+    işlev koy(&değişken kendin, v: vektör<T, 4>, i: tam32) { vektor_sakla(kendin.d, i, v); }
+}
+çeşit Y { V(vektör<tam8, 4>), H }
+işlev t8(n: tam32) -> Dizi<tam8> {
+    değişken d: Dizi<tam8> = [];
+    değişken i: tam32 = 0; iken i < n { dizi_ekle(d, (i * 3 - 5) olarak tam8); i = i + 1; }
+    ver d;
+}
+işlev t32(n: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = [];
+    değişken i: tam32 = 0; iken i < n { dizi_ekle(d, i * i + 1); i = i + 1; }
+    ver d;
+}
+işlev t64(n: tam32) -> Dizi<tam64> {
+    değişken d: Dizi<tam64> = [];
+    değişken i: tam32 = 0; iken i < n { dizi_ekle(d, 8589934592 + (i olarak tam64)); i = i + 1; }
+    ver d;
+}
+işlev top4(v: vektör<tam32, 4>) -> tam32 { ver vektor_topla(v); }
+işlev don8(d: &Dizi<tam32>, i: tam32) -> vektör<tam32, 8> { ver vektor_yukle(d, i); }
+işlev gen<T>(d: Dizi<T>, i: tam32) -> vektör<T, 4> { ver vektor_yukle(d, i); }
+işlev genyaz<T>(d: Dizi<T>, i: tam32, v: vektör<T, 4>) { vektor_sakla(d, i, v); }
+işlev genyer<T>(v: vektör<T, 4>, i: tam32, s: T) -> vektör<T, 4> { ver vektor_eleman_yerlestir(v, i, s); }
+işlev fark<T>(a: vektör<T, 4>, b: vektör<T, 4>) -> vektör<T, 4> { ver b - a; }
+// tam8: 1 baytlık göze, son geçerli indis
+işlev a1() -> mantıksal {
+    değişken d = t8(11);
+    değişken v: vektör<tam8, 8> = vektor_yukle(d, 3);
+    değişken i: tam32 = 0; iken i < 8 { eğer vektor_eleman(v, i) != d[i + 3] { ver yanlış; } i = i + 1; }
+    değişken w: vektör<tam8, 8> = vektor_yukle(d, 0);
+    ver (vektor_eleman(w, 0) == -5) ve (vektor_eleman(w, 7) == 16);
+}
+// tam32: 2, 4, 8; tam N gözeli dizi
+işlev a2() -> mantıksal {
+    değişken d = t32(8);
+    değişken b: vektör<tam32, 2> = vektor_yukle(d, 6);
+    değişken c: vektör<tam32, 4> = vektor_yukle(d, 1);
+    ver (vektor_topla(b) == 87) ve (vektor_topla(c) == 34) ve (vektor_topla(don8(&d, 0)) == 148);
+}
+işlev a3() -> mantıksal {
+    değişken d = t64(5);
+    değişken v: vektör<tam64, 2> = vektor_yukle(d, 3);
+    değişken k = K { v: vektor_yukle(d, 1), n: 7 };
+    ver (vektor_eleman(v, 0) == 8589934595) ve (vektor_eleman(v, 1) == 8589934596) ve (vektor_eleman(k.v, 1) == 8589934594) ve (k.n == 7);
+}
+işlev a4() -> mantıksal {
+    değişken d: Dizi<kesirli32> = [0.5, 1.5, -2.25, 4.0, 8.0];
+    değişken v: vektör<kesirli32, 4> = vektor_yukle(d, 1);
+    değişken q: Dizi<kesirli64> = [0.5, 1.5, -2.25];
+    değişken w: vektör<kesirli64, 2> = vektor_yukle(q, 1);
+    ver (vektor_eleman(v, 0) == 1.5) ve (vektor_eleman(v, 1) == -2.25) ve (vektor_topla(v) == 11.25) ve (vektor_min(w) == -2.25) ve (vektor_max(w) == 1.5);
+}
+işlev a5() -> mantıksal {
+    değişken d: Dizi<mantıksal> = [yanlış, doğru, yanlış, doğru, doğru];
+    değişken m: vektör<mantıksal, 4> = vektor_yukle(d, 1);
+    değişken n: vektör<mantıksal, 2> = vektor_yukle(d, 3);
+    değişken a: vektör<tam32, 4> = vektor_doldur(1);
+    değişken b: vektör<tam32, 4> = vektor_doldur(10);
+    eğer vektor_eleman(m, 1) { ver yanlış; }
+    vektor_sakla(d, 0, vektor_esit(vektor_sec(m, a, b), a));
+    ver (vektor_topla(vektor_sec(m, a, b)) == 13) ve vektor_ve_azalt(n) ve (vektor_ve_azalt(m) == yanlış) ve d[0] ve (d[1] == yanlış) ve d[2] ve d[3];
+}
+// 16 bitlik ve işaretsiz göze, geniş N
+işlev a6() -> mantıksal {
+    değişken d: Dizi<dtam16> = [];
+    değişken i: tam32 = 0; iken i < 64 { dizi_ekle(d, (65535 - i) olarak dtam16); i = i + 1; }
+    değişken v: vektör<dtam16, 64> = vektor_yukle(d, 0);
+    değişken u: vektör<dtam16, 32> = vektor_yukle(d, 32);
+    ver ((vektor_min(v) olarak tam32) == 65472) ve ((vektor_max(u) olarak tam32) == 65503) ve ((vektor_eleman(v, 63) olarak tam32) == 65472);
+}
+// saklama yalnız N gözeyi değiştirir; boy değişmez
+işlev a7() -> mantıksal {
+    değişken d = t8(12);
+    değişken v: vektör<tam8, 4> = vektor_yukle(d, 0);
+    vektor_sakla(d, 8, v);
+    vektor_sakla(&değişken d, 3, v);
+    ver (dizi_boyut(d) == 12) ve (d[2] == 1) ve (d[3] == -5) ve (d[6] == 4) ve (d[7] == 16) ve (d[8] == -5) ve (d[11] == 4);
+}
+// kaynak ve hedef örtüşür: önce tamamı okunur
+işlev a8() -> mantıksal {
+    değişken d = t32(6);
+    değişken v: vektör<tam32, 4> = vektor_yukle(d, 0);
+    vektor_sakla(d, 1, v);
+    vektor_sakla(d, 0, v + v);
+    ver (d[0] == 2) ve (d[1] == 4) ve (d[2] == 10) ve (d[3] == 20) ve (d[4] == 10) ve (d[5] == 26);
+}
+işlev a9() -> mantıksal {
+    değişken v: vektör<tam64, 4> = vektor_doldur(1);
+    değişken i: tam32 = 0; iken i < 4 { v = vektor_eleman_yerlestir(v, i, 8589934592 * (i olarak tam64)); i = i + 1; }
+    değişken w = vektor_eleman_yerlestir(v, 3, -(8589934592 + 1));
+    değişken b: vektör<tam8, 2> = vektor_eleman_yerlestir(vektor_yukle_iki(), 1, -56);
+    değişken f: vektör<kesirli32, 2> = vektor_doldur(0.5);
+    f = vektor_eleman_yerlestir(f, 1, -1.5);
+    değişken m: vektör<mantıksal, 2> = vektor_doldur(yanlış);
+    m = vektor_eleman_yerlestir(m, 0, 3 > 2);
+    ver (vektor_topla(v) == 51539607552) ve (vektor_eleman(w, 3) == -8589934593) ve (vektor_eleman(v, 3) == 25769803776)
+        ve (vektor_eleman(b, 1) == -56) ve (vektor_eleman(b, 0) == -5) ve (vektor_eleman(f, 0) == 0.5) ve (vektor_eleman(f, 1) == -1.5) ve vektor_eleman(m, 0) ve (vektor_eleman(m, 1) == yanlış);
+}
+işlev vektor_yukle_iki() -> vektör<tam8, 2> { ver vektor_yukle(t8(2), 0); }
+// bağlamın geldiği yerler: argüman, atama, alan, eleman, yapıcı yükü, çeşit yükü, kapanış
+işlev b1() -> mantıksal {
+    değişken d = t32(8);
+    değişken v: vektör<tam32, 4> = vektor_doldur(0);
+    v = vektor_yukle(d, 4);
+    değişken l: Dizi<vektör<tam32, 4>> = [vektor_yukle(d, 0), vektor_yukle(d, 1)];
+    dizi_ekle(l, vektor_yukle(d, 2));
+    l[0] = vektor_yukle(d, 3);
+    değişken o: seçimlik<vektör<tam32, 2>> = değer(vektor_yukle(d, 6));
+    değişken s: tam32 = 0;
+    eşleş o { değer(x) => { s = vektor_topla(x); } hiç => { ver yanlış; } }
+    değişken q: işlev(tam32) -> vektör<tam32, 2> = |i: tam32| { ver vektor_yukle(d, i); };
+    ver (top4(vektor_yukle(d, 0)) == 18) ve (vektor_topla(v) == 130) ve (vektor_topla(l[0]) == 90) ve (vektor_topla(l[1]) == 34)
+        ve (vektor_topla(l[2]) == 58) ve (s == 87) ve (vektor_topla(q(0)) == 3);
+}
+işlev b2() -> mantıksal {
+    değişken e = Y::V(vektor_yukle(t8(6), 2));
+    değişken k = K { v: vektor_doldur(0), n: 1 };
+    k.v = vektor_yukle(t64(2), 0);
+    eşleş e { Y::V(x) => { ver (vektor_eleman(x, 3) == 10) ve (vektor_topla(k.v) == 17179869185); } Y::H => { ver yanlış; } }
+}
+// generic: şerit tipi özelleştirmede belli olur
+işlev b3() -> mantıksal {
+    değişken a = t8(6);
+    değişken b = t64(6);
+    değişken x = gen(a, 2);
+    değişken y = gen(b, 2);
+    genyaz(b, 0, fark(y, vektor_yukle(b, 1)));
+    değişken g = G { d: b };
+    değişken z = g.al(0);
+    g.koy(vektor_yukle(b, 2), 0);
+    ver (vektor_eleman(x, 0) == 1) ve (vektor_eleman(y, 3) == 8589934597) ve (vektor_eleman(z, 3) == -1) ve (b[4] == 8589934596) ve (b[0] == -1)
+        ve (b[2] == 8589934596) ve (vektor_eleman(genyer(y, 1, 3), 1) == 3);
+}
+// indis bir kez, diziden sonra hesaplanır; indis hesabında büyüyen dizinin yeni tamponu okunur
+işlev buyut(d: &değişken Dizi<tam32>) -> tam32 { değişken i: tam32 = 0; iken i < 100 { dizi_ekle(d, i); i = i + 1; } ver dizi_boyut(d) - 4; }
+işlev b4() -> mantıksal {
+    değişken d = t32(1);
+    değişken v: vektör<tam32, 4> = vektor_yukle(d, buyut(&değişken d));
+    ver (vektor_topla(v) == 390) ve (dizi_boyut(d) == 101);
+}
+işlev main() -> tam32 {
+    eğer a1() == yanlış { ver 1; }
+    eğer a2() == yanlış { ver 2; }
+    eğer a3() == yanlış { ver 3; }
+    eğer a4() == yanlış { ver 4; }
+    eğer a5() == yanlış { ver 5; }
+    eğer a6() == yanlış { ver 6; }
+    eğer a7() == yanlış { ver 7; }
+    eğer a8() == yanlış { ver 8; }
+    eğer a9() == yanlış { ver 9; }
+    eğer b1() == yanlış { ver 11; }
+    eğer b2() == yanlış { ver 12; }
+    eğer b3() == yanlış { ver 13; }
+    eğer b4() == yanlış { ver 14; }
+    ver 42;
+}

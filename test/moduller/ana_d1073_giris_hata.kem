@@ -1,0 +1,3 @@
+// [D-1073] Giriş dosyası iç modülden de içe aktarılamaz: T051.
+modül ic { kullan ana_d1073_giris_hata; genel işlev f() -> tam32 { ver 1; } }
+işlev main() -> tam32 { ver ic::f(); }

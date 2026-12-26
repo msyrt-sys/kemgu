@@ -1,0 +1,2 @@
+kullan d1072_x;
+işlev main() -> tam32 { ver d1072_x::tek(41); }

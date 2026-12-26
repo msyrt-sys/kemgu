@@ -229,5 +229,11 @@ işlev main() -> tam32 {
     eğer test_kuvvet_5_0()   != 1   { ver 46; }   // [D-454] 5^0 = 1
     eğer test_isaret_negatif() != (0 - 1) { ver 47; }
     eğer test_mutlak_negatif() != 7 { ver 48; }
+    // [D-1089] Ara çarpım tam64'ü aşıyordu; eksi sayının kökü sayının kendisiydi.
+    değişken k62: tam64 = 465428353255261088;
+    değişken k66: tam64 = 7219428434016265740;
+    eğer kombinasyon(62, 31) != k62 { ver 49; }
+    eğer kombinasyon(66, 33) != k66 { ver 50; }
+    eğer kok_tam(0 - 4) != 0 { ver 51; }
     ver 42;
 }
