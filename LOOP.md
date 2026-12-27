@@ -6449,6 +6449,11 @@
   Sınır taraması: 5 eleman tipi × N = 2, 4, 8 × 6 boy × 14 indis, -O0/-O2: 720 geçerli erişim doğru, 4320 geçersiz erişim panik. İlk sürüm generic işlevde
   `vektor_sakla(d, 0, v + v)`yi yanlış reddediyordu (korpusta o şekil yoktu); sabotaj turunda sessiz kalan on bir daldan dokuzu gereksiz
   çıktı ve silindi, ikisine örnek eklendi (cg_vektor_yukle_baglam, tc159_03).
+- 2026-12-27 (H5, H6, H8) Dalga 107 alındı: PXE imajı programları salt okunur RAM kökünden açar, `sunucu` ağdan açılan QEMU makinesinde 200/200 yanıt verir (kök neden: seri bekleme
+  döngüsü hazır çocuğa dilim vermiyordu; G6'daki retle aynı olduğu fiziksel olarak DOĞRULANMADI), 24 saatlik koşunun sürücüsü `tools/yuk/uzun107.py`. Masaüstü menüsü yalnız örtülen
+  satırları çizer: x86 tur ortancası 460 → 160 ms (3 dk'lık koşu; hedef 150).
+  SEKİZ SAAT (28.800 sn, QEMU, 1.921 tur, iki mimari, `calistir_omur105_8s`, 26.12 15.30–23.30, rc=0): boş çerçeve, FD ve kullanıcı yığını eğimi 0; çekirdek yığını x86'da 0, ARM64'te
+  -0,68 ± 0,26 bayt/sn (artış yok). Saatlik ortanca x86 194 → 114 ms, ARM64 77 → 62 ms; ilk saatler makine başka işlerle yüklüydü. H6'nın G6 koşusu hâlâ açık.
 - 2026-12-26 (H6, H7, H8) Dalga 105 alındı: terminalde betik iki mimaride, eski ARM64 masaüstü kodu üretimden çıktı (1.717 satır), ortak 32 kayıtlı soket tablosu, ELF işleri
   bütün ARM64 işlemcilerinde, kurulum kılavuzu temiz klonda koşuyor, sürüm notları taslağı. x86 yuva ayırmada D-1097 korundu (`kxs_yuva_ayir`). Açık: ARM64 konuğunda yerel SSH sunucusu yok.
   - Dalga 93'ün iki 480 dakikalık koşusu: boş çerçeve, açık FD, TCP yuvası, soket ve kullanıcı yığını eğimi 0; çekirdek yığını +0,37 ± 144 ve −25,8 ± 254 bayt/dk → araç
