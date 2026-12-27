@@ -2,7 +2,7 @@
 
 27 Aralık 2026, İstanbul. Başlangıç 11.43, görev a38e78d6, taban
 `origin/entegre/107` (703ff5be). Ölçümde başka ağaç kullanılmadı.
-Sınır her komuta 8 GiB, aynı anda en çok üç QEMU. Deney diskleri
+Sınır her komuta 8 GiB, QEMU bütçesi üç konuk. Deney diskleri
 `build/` altında, istemci bağlantıları yalnızca 127.0.0.1 üzerinde.
 
 - 11.49 · G191 için görev anındaki ağacın `build/g` kopyasında tekil
@@ -96,3 +96,48 @@ Sınır her komuta 8 GiB, aynı anda en çok üç QEMU. Deney diskleri
   136,93 ms, p99 246,26 ms. Ayrıca 50 sondalı tur ve yedi görüntü
   geçti. QMP yanıt süresi ayrı yazıldı. Ana ve taban dalları yeniden
   alınıp birleştirildi. İkisi de günceldi.
+
+- 15.27 · `make -j1 uretilenler_yenile` tek koşumda 65 dosyanın ikisini
+  yeniledi. Yüzey ve kapı tabloları ayrı commit'te. Teslim seçimi
+  `make test_secili TABAN=origin/entegre/107` ile 31 kapı.
+- 15.30 · `calistir_sabotaj108 calistir_sabotaj107 calistir_ilk108`
+  rc 0. GOP alanındaki son piksel bozması yakalandı. Yeniden ölçülen
+  20 açılışta PID sonrası ortanca 136,80 ms ve aktarım 20,55 ms.
+- 15.39 · `dalga43-kilavuz` kapısının tamamı üretimden sonra geçti.
+- 15.42 · `calistir_kapi_kayit calistir_uretilenler calistir_chatgpt_kopru
+  lint calistir_belge_baglari calistir_kilavuz calistir_kapi_butcesi`
+  rc 0. 889 kapı, 65 üretim dosyası, QEMU'da 35 kılavuz girdisi.
+  `dalga43-envanter dalga63-konak` teslim ağacında da geçti.
+- 15.58 · `make test_secili TABAN=origin/entegre/107` 31 hedefle rc 0.
+  Önceki iki koşumda bekleyen belge15 ve kapı seçici de geçti.
+  8 vCPU TCG bu kez tek turda 49,914 konak saniyesi ve 28,25 konuk
+  saniyesiyle 16.384 bilet tamamladı. İlerleme sürdüğü için 20 saniyelik
+  durma sınırı aşılmadı.
+- 16.01 · `program103_iki_mimari` rc 0. ARM64 ve x86_64 karşılaştırmasında
+  74 programın 74'ünde çıktı ve çıkış kodu aynı.
+- 16.01 · Son fetch ve iki merge sonrasında her iki dal da güncel.
+  108 commitlerinde 39 farklı yol kapsam içinde. Ana dal farkının
+  tabandan devraldığı 15 dosya arasında `LOOP.md` ve `test/altin/sonuc.tsv`
+  var. Bu ikisi ve görev metni başlangıçtaki içerikle birebir aynı.
+- 16.05 · Diğer dalgalardaki gibi `lint108` için `origin/main` kullanıldı.
+  Böylece geçici taban dalı kaldırılırsa denetim çalışmaya devam eder.
+  `calistir_kapi_kayit calistir_uretilenler calistir_chatgpt_kopru lint`
+  yeniden rc 0. Köprü kartı ve 322 test geçti.
+- 16.07 · `calistir_uzun107` 60 dakikada rc 0. PID 1, yığın
+  9.875.792 bayt, 90.305 boş çerçeve, bir FD ve bir soket sabit.
+  Dört eğim sıfır. Yapay sızıntı reddedildi. İç diske ve USB'ye
+  yazma sıfır. Bu saatlik koşumda hat kopmadı. Zorunlu kesinti
+  ayrı masaüstü deneyi sırasında sınandı.
+
+### Koşum sınırları
+
+Tam takım veya dayanıklılık üst hedefi çağrılmadı. Kısa 108 kapıları
+mevcut zincire, uzun 108 kapıları dayanıklılığa kayıtlı. İki ve sekiz
+saatlik çift mimari 105 ömür kapıları bu koşumda çalıştırılmadı.
+Sürekli PS/2 ölçümü 105'in 90 saniyelik x86 yolunu kullandı.
+
+G191'in ilk geçişinde Dalga 44'ün bazı betikleri tek make işinden iki
+konuk başlattı. Bu sırada ikinci çalışan ve saatlik deney de etkindi.
+Anlık toplam için ayrıntılı kayıt bulunmadığından kısa süreli dört
+konuk çakışması dışlanamıyor. Tekrarlar ayrı konuk kilitleriyle
+sıralandı. İki konuklu kapılar için iki yer boşaltıldı.

@@ -124,12 +124,12 @@ başarı ölçütü olamaz. Örneğin `calistir_x86_sabotaj100` son karşı
   ayrıştırıcı metnini arıyordu. Yeni test tek bir kurtarma bildirimi,
   ilk yedek yolu, bozuk dosyayla bayt eşitliği, tek varsayılan klavye
   satırı, UTC ve sıfır DNS denetliyor. Tekil yeniden koşum geçti.
-- **Ölçüm ortamı** — `dalga63-konak` ve `dalga43-envanter`. Arşiv kopyasında `git ls-files`
+- **Eski beklenti (ölçüm ortamı)** — `dalga63-konak` ve `dalga43-envanter`. Arşiv kopyasında `git ls-files`
   boş döndüğü için yüzey haritası karşılaştırması yanıltıcıydı. Görev
   commit'inin dizini ve Git indeksi aynı hale getirildi. Envanterin
   kullandığı `origin/main` referansı da kopyaya eklendi. Kaynak veya
   üretilmiş tablo değişmeden ikinci ölçüm geçti.
-- **Ölçüm ortamı** — `dalga73-hat`. Tek konuk için konan yerel kilit
+- **Eski beklenti (ölçüm ortamı)** — `dalga73-hat`. Tek konuk için konan yerel kilit
   eşzamanlı ikinci konuğun QMP soketini engelledi. İki konuklu kapılara
   iki yer ayrıldı.
 - **Eski beklenti** — `dalga42-saglamlik` çalıştırıcısı varsayılan
@@ -167,6 +167,15 @@ başarı ölçütü olamaz. Örneğin `calistir_x86_sabotaj100` son karşı
   `Makefile` içindeki `calistir_bm_x86_rtc_stres` de yalnız on RTC
   kapısına bağlı. Tekil ölçümde alt kapılar zaten sayılıyorsa bu iki
   üst adın ikinci kez ölçülmemesi önerilir. Hedefler kaldırılmadı.
+
+### Tekrarların sonucu
+
+İlk 20 kırmızının 18'i geçti. Dokuz hedefte ürün düzeltmesi gerekliydi
+(uzak Ctrl+C ve yatay Alt okları), altısında eski test beklentisi ve
+üçünde ölçüm ortamı düzeltildi. Bir kapının başka bir tekil kapının
+birebir kopyası olduğu kanıtlanmadı. Yukarıdaki iki öneri yalnız alt
+hedeflerin tekrarını önlemeye yöneliktir. Açık kalanlar 30 dakikalık
+`dalga42-saglamlik` ve aşağıdaki derleme süresi deneyidir.
 
 ### Süre sınırları ve açık bulgu
 
