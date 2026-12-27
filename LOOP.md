@@ -6743,7 +6743,8 @@
 - 2026-12-27 D-1207 (H4, Windows): TAHLİYE YIĞIN SINIRI. #572 CI'ında `tahliye_dongu` ölçek `h` Windows'ta 120 MB'ı aşıp çıkış 127 verdi (Linux: 3 MB). Kök: ham yazımın hedefi
   yığında mı sorusunun üst sınırı `llvm.frameaddress`ti; Win64'te bu `rbp` değil `rsp`dir, yereller üstünde kalır. Yığındaki kök küresel bölgeye kopyalanıp birikiyordu (sızıntı; değer doğru).
   Windows üçlüsünde sınır artık `llvm.addressofreturnaddress`; öteki hedeflerin IR'ı aynı. Kanıt: x86_64-pc-windows-gnu derleme çıktısı; davranış yalnız Windows CI'ında ölçülür.
-  `gorev_bellek` kâhini: LLVM ayır + sıfırla döngüsünü `calloc`a çeviriyordu (çekirdekte yok; yalnız kâhinin küçültülmüş derlemesinde), `-fno-builtin-calloc`.
+  `gorev_bellek` kâhini: LLVM ayır + sıfırla döngüsünü `calloc`a çeviriyordu (çekirdekte yok; yalnız kâhinin küçültülmüş derlemesinde), tanımlara `"no-builtin-calloc"` özniteliği (`-fno-builtin` IR girdisinde etkisiz).
+  ARM süreç içi derleyici 0x540f0000 sınırını 3,4 KB aştı (`calistir_kem_os_arm_ag`); `-Os` → `-Oz` ile 84 KB boşluk. Yeniden dolarsa kalıcı çözüm yığını (0x54100000) pencerenin üst yarısına taşımak.
   Aynı koşumda: `cg_boy_yardimci` 4 MB ölçeği `olcek.kem` `b` kipine taşındı (`calistir_esdeger` başka yazımda 30 sn'yi aşıyordu; değer yanlış değildi).
 - 2026-12-27 D-1206 (H3): TUTAMAÇ ONARIMLARI (D-1205'in bağımsız incelemesi; altı bulgunun altısı yeniden koşturularak doğrulandı). (1) `soket_baglan` sonucu tipsizdi:
   `m: metin = soket_baglan(..)` denetimden geçip clang'de düşüyordu; artık `SoketTutamacı`. (2) T053 tutamacı yalnız solda arıyordu (`bir() == k`). (3) Bariyeri son gelen yok edip

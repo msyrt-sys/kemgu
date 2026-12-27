@@ -102,10 +102,6 @@ BASLANGIC = {'arm': ['build/bm_a64_start.o'],
              'x86': [f'build/bm_x86_{o}.o' for o in ('start', 'kesme', 'gorev', 'uart', 'yazdir', 'panik')]}
 
 
-# LLVM `malloc` + sıfırlama döngüsünü `calloc`a çevirir; çekirdekte `calloc` yoktur.
-CALLOC_YOK = ('-fno-builtin-calloc',)
-
-
 def kucult(w, ad):
     """Ulaşılmayan çekirdeği at (9 MB IR → 0,4 MB; clang 40 sn → 2 sn). Asm'den adla erişilen simgeler korunur;
     ölü işlevin asm'i de başkasını canlı tuttuğu için sabit noktaya kadar yinelenir."""
@@ -152,16 +148,20 @@ def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konu
     (w / 'ham.ll').write_bytes(ham)
     (w / 'k.ll').write_bytes(kos(arac('awk'), '-f', KOK / 'test/strip_defined_declares.awk', w / 'ham.ll'))
     kucult(w, ad)
+    # LLVM `malloc` + `memset`i `calloc`a çevirir; çekirdekte `calloc` yok. IR girdisinde -fno-builtin etkisiz.
+    metin, n = re.subn(r'^(define .*\)(?: #\d+)?) \{$', r'\1 "no-builtin-calloc" {', (w / 'k.ll').read_text(encoding='utf-8'), flags=re.M)
+    assert n, 'özniteliği taşıyacak tanım yok'
+    (w / 'k.ll').write_text(metin, encoding='utf-8')
     elf = w / 'k.elf'
     if ad == 'arm':
         kos(arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib', '-O2',
-            '-Wno-override-module', *CALLOC_YOK, '-ffunction-sections', '-fdata-sections', '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
+            '-Wno-override-module', '-ffunction-sections', '-fdata-sections', '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
         kos(arac('ld.lld'), '-m', 'aarch64linux', '-T', 'linker/bare-metal-aarch64.ld',
             '--defsym=__kem_yukleme_tabani=0x40080000', '--gc-sections', '-o', elf, w / 'k.o', *nesneler)
         kos(arac('llvm-objcopy'), '-O', 'binary', elf, w / 'k.img')
         return w / 'k.img'
     kos(arac('clang'), '-target', 'x86_64-unknown-none', '-ffreestanding', '-nostdlib', '-mgeneral-regs-only', '-O2',
-        '-Wno-override-module', *CALLOC_YOK, '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
+        '-Wno-override-module', '-x', 'ir', w / 'k.ll', '-c', '-o', w / 'k.o')
     kos(arac('ld.lld'), '-m', 'elf_x86_64', '-T', 'linker/bare-metal-x86_64.ld', '-o', elf, w / 'k.o',
         *nesneler)
     return elf

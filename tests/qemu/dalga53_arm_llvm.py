@@ -35,7 +35,7 @@ def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     derleyici_kaynak = w / 'llvm-surucu.kem'
     derleyici_kaynak.write_bytes(surucu.read_bytes() + giris.read_bytes())
     # Derleyici 2 MB'lık süreç penceresinde yığının (0x54100000) altına sığmalı: hız değil boyut.
-    ek = ('-mgeneral-regs-only', '-Os')
+    ek = ('-mgeneral-regs-only', '-Oz')
     arac_nesne = nesne(w, derleyici, arac_kaynak, 'arac', ek=ek)
     surucu_nesne = nesne(w, derleyici, derleyici_kaynak, 'surucu', ek=ek)
     subprocess.run([arac('llvm-objcopy'), '--keep-global-symbol', 'kemgu_arm_llvm_main', surucu_nesne], check=True)
