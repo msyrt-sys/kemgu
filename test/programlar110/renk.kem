@@ -177,13 +177,15 @@ işlev sayı(t: &değişken Tarama) -> metin {
     ver "sayi";
 }
 
-// KEMGU dizgilerinde ters bölü sonraki baytı atlatmaz.
+// Ters bölü değerde kalır, tarayıcı sonraki baytı kapanış saymaz.
 işlev dizgi(t: &değişken Tarama, b: tam32) -> metin {
     geç(t);
     iken t.i < t.n {
         değişken c = bak(t, 0);
         geç(t);
-        eğer c == b {
+        eğer c == 92 ve b == 34 ve t.i < t.n {
+            geç(t);
+        } değilse eğer c == b {
             eğer b == 34 {
                 ver "metin";
             }

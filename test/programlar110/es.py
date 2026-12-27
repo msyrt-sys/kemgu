@@ -331,7 +331,7 @@ def renk(ss):
         "tam8 tam16 tam32 tam64 dtam8 dtam16 dtam32 dtam64 kesirli32 kesirli64 metin karakter mantıksal Dizi sonuç seçimlik".split()
     )
     token = re.compile(
-        r"""[ \t]+|//.*|/\*|[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*|0[xX][0-9a-fA-F_]*|[0-9][0-9_]*(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?|"[^"]*"?|'[^']*'?|[=!<>]=|[-=]>|::|."""
+        r"""[ \t]+|//.*|/\*|[a-zA-Z_\x80-\U0010ffff][a-zA-Z0-9_\x80-\U0010ffff]*|0[xX][0-9a-fA-F_]*|[0-9][0-9_]*(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?|"(?:\\.|[^"\\])*"?|'[^']*'?|[=!<>]=|[-=]>|::|."""
     )
     derin = 0
     ad = False

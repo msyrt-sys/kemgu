@@ -115,6 +115,7 @@ def veri(ad, uzun):
             "}",
             "'a' 'x",
             '"bitmedi',
+            r'"+\"iç\"+"',
         ]
         d += oku(KOK / "ifade.kem").splitlines() * (12 if uzun else 1)
     return ("\r\n".join(d) + "\r\n").encode()

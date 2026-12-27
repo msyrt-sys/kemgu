@@ -22,3 +22,7 @@ Seçici iç yapımda sabit `-j10` kullanıyor. Tam takım kararı çıktığınd
 - [x] Altı dosya programı (300–315 satır), C ve Python eşleri. Boş, kısa ve büyük girdilerde stdout ve üretilen dosyalar aynı. Kısa kapı, CPU/RSS, altı çekirdek ve kayıt kapısı geçti. Seçim `test_tumu`.
 - [x] Altı geçici bozma da çıktı farkında kırmızı. Çarpma yerine toplama, liste imi, aralık toplamı, RR2 dilimi, paket boyu ve HTML kaçışı. Geçici derleme dizinleri silindi.
 - [x] C110-001 zamanlayıcıdan yedi satıra indirildi. Sayısal sonuçlar bulgularda.
+
+### D takibi · 18.54
+
+DT-SOZ-003 okumalarında renk örneğinin tırnak öncesi ters bölüyü yanlış yorumladığı görüldü. Üç eş güncellendi, girişe iç tırnak eklendi. Altı kısa karşılaştırma geçti.

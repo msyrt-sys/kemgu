@@ -96,8 +96,11 @@ static void isle(char *s) {
                 }
             } else if (*s == 34 || *s == 39) {
                 char b = *s++;
-                while (*s && *s != b)
+                while (*s && *s != b) {
+                    if (b == 34 && *s == 92 && s[1])
+                        s++;
                     s++;
+                }
                 c = !*s ? "eksik" : b == 34 ? "metin" : "karakter";
                 if (*s)
                     s++;
