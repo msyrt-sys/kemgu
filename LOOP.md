@@ -6600,6 +6600,8 @@
   **Yan bulgu (eski hata):** ARM ve x86 PVH çekirdeklerinin 16 KB'lık ana yığını kabukta zaten TAŞIYORDU (23,5 KB ve 21,2 KB; taşan kısım `.bss`in sonuna yazıyor). Bu iş x86'da derinliği 27,4 KB'a
   çıkardı. İkisi de 64 KB (`__stack_alt` sembolü); x86'da 48 KB heap'ten alındı, `__heap_end` yerinde. `arm_kabuk_parite` artık payı ölçer (en çok dörtte üç). UEFI çekirdeğin yığını 512 KB'tı, etkilenmiyordu.
   Bedel: büyük yapılar alan alan yazmaca açılıp yığına döküldüğünden masaüstünün statik en derin zinciri 39 → 93 KB (`masa_yurut` 14 → 54 KB); kullanıcı yığını 1 MB, altı korumalı.
+  Kural sabotajı D-1136'dan beri kırmızıydı (o işte koşulmamıştı): araç `islev_simgesi` satırının eski biçimine tutunuyordu, 13 çalışma noktasından ikisini (`KOD_GECERLI`, `KOD_METIN`) bulamıyordu. Nokta yine
+  13; `noktalar.tsv`de 21 satırın yalnız dosya sayısı arttı (yeni örnek), hüküm değişmedi.
 - 2026-12-27 D-1136 (H4): METİN BOYU SAYACI İŞLEV SINIRINI AŞIYOR. D-1051/G211 sayacı yalnız adın kendi işlevinde işe yarıyordu: `işlev bayt(s: metin, i: tam32)` her çağrıda `s`yi
   baştan ölçüyor, metni böyle gezen döngü karesel oluyordu (desen: süresinin üçte biri `strlen`). Metin parametresini değişken konumda yalnız okuyan işlevin bir kopyası (`f$boy`,
   `internal`) sayacın adresini ek parametre olarak alır; çağrı döngüdeyse (koşul dâhil) ya da kopyanın içindeyse kopyaya gider, zincir `sozcuk → atla → bayt` boyunca sürer. Aslı
