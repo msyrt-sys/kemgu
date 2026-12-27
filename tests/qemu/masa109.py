@@ -101,7 +101,9 @@ class ArmMasa(Masa):
         hucre(self.c, 104, 124, 'Gorev yuku hazir', satirlar=5, sure=20)
         self.c.vurus('tab', 'alt')
         hucre(self.c, 240, 164, '/ev/bin/yuk.elf', sure=20)
-        self.c.tikla(120, 169)
+        # Tablet.tikla imleci duvar örneğinin üstüne koyar. GOP ile aynı
+        # boş noktaya dön ve son imleç dahil tüm pikselleri karşılaştır.
+        self.fare(120, 169)
         hucre(self.c, 128, 164, '>', sure=20)
         self.c.vurus('delete')
         self.c.vurus('ret')

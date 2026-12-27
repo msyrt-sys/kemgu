@@ -57,7 +57,7 @@ def baski(m, c, i):
     komut(s, 'yaz koru once')
     komut(s, 'yaz gecici sil')
     once = bos(s)
-    v = komut(s, 'baslat baski &')
+    v = komut(s, '/ev/bin/baski.elf &')
     pid, = alan(v, rb'^pid=(\d+)$')
     if b'Baski hazir\n' not in v:
         dogrula(s.bekle(b'Baski hazir\n', sure=15))
