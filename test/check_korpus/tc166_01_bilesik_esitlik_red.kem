@@ -1,0 +1,33 @@
+// [D-1162] Bileşik değerde `==`/`!=` tanımlı değildir (T053). Yapı, çeşit, seçimlik, sonuç, vektör ve kapanış geçersiz IR veriyordu; `Dizi` sessizce
+// ADRES karşılaştırıyordu (`[1] == [1]` yanlış). Generic gövdedeki `==` çağrının bağladığı tiple, çağrı yerinde sorulur.
+yapı K { a: tam32; }
+yapı Kutu<T> { v: T; }
+uygula<T> Kutu<T> { işlev ayni(kendin, b: T) -> mantıksal { ver kendin.v == b; } }
+çeşit E { A(tam32), B }
+çeşit Renk { Kirmizi, Mavi }
+işlev es<T>(a: T, b: T) -> mantıksal { ver a == b; }
+işlev dolayli<T>(a: T) -> mantıksal { ver es(a, a); }
+işlev kutuda<T>(a: Kutu<T>, b: Kutu<T>) -> mantıksal { ver a.v != b.v; }
+işlev yapi(k: K) -> mantıksal { ver k == k; }                                     // T053
+işlev cesit(e: E) -> mantıksal { ver e != e; }                                    // T053
+işlev yuksuz(r: Renk) -> mantıksal { ver r == Renk::Mavi; }                       // T053
+işlev secimlik(s: seçimlik<tam32>) -> mantıksal { ver s == hiç; }                 // T053
+işlev sonuclu(s: sonuç<tam32, metin>) -> mantıksal { ver s == s; }                // T053
+işlev dizi(d: Dizi<tam32>) -> mantıksal { ver d == d; }                           // T053
+işlev serit(v: vektör<tam32, 4>) -> mantıksal { ver v == v; }                     // T053
+işlev kapanis(f: işlev(tam32) -> tam32) -> mantıksal { ver f == f; }              // T053
+işlev kutulu(k: Kutu<tam32>) -> mantıksal { ver k == k; }                         // T053
+işlev generic_dizi<T>(d: Dizi<T>) -> mantıksal { ver d == d; }                    // T053
+işlev main() -> tam32 {
+    değişken k = K { a: 1 };
+    değişken q = Kutu { v: k };
+    değişken d: Dizi<tam32> = [1];
+    değişken t = es(k, k);                                                        // T053
+    t = es(d, d);                                                                 // T053
+    t = es::<Renk>(Renk::Mavi, Renk::Mavi);                                       // T053
+    t = dolayli(k);                                                               // T053
+    t = kutuda(q, q);                                                             // T053
+    t = q.ayni(k);                                                                // T053
+    eğer t { ver 1; }
+    ver 0;
+}

@@ -110,7 +110,7 @@ def ilgili(kod):
             "MOD-002": {16, 40, 41, 42, 45, 46}, "MOD-001": {2, 24, 26},
             "TIP-006": {30, 31, 44}, "TIP-004": {7, 8, 9, 12, 13, 14, 17},
             "TIP-005": {6, 10, 15}, "SOZDIZIM-002": {20, 21, 22, 23, 27},
-            "TIP-002": {3, 4, 11, 43}, "TIP-007": {52}, "CAL-001": {28}, "CAL-002": {5},
+            "TIP-002": {3, 4, 11, 43}, "TIP-007": {52}, "TIP-013": {53}, "CAL-001": {28}, "CAL-002": {5},
         }
         return next((a for a, ns in gruplar.items() if n in ns), "TIP-001")
     if onek == "E":
@@ -131,7 +131,7 @@ def kodla(s):
 def tanilar():
     ileti, neden = tani_metinleri(), nedenler()
     diger_kural = {
-        "T001": "TIP-009", "T010": "YER-002", "T030": "TIP-010", "T041": "MOD-003",
+        "T001": "TIP-009", "T010": "YER-002", "T030": "TIP-010", "T003": "TIP-013", "T041": "MOD-003",
         "M002": "TIP-011", "M003": "TIP-011", "M004": "TIP-011", "G003": "BEL-005",
         "L001": "BEL-006", "G001": "BEL-007", "DRF007": "ES-004", "CT001": "ES-005",
         "RT004": "ES-006", "P080": "SOZ-001", "P082": "SOZ-002", "T022": "SOZDIZIM-001",

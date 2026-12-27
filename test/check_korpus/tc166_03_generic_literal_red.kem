@@ -1,0 +1,20 @@
+// [D-1164] Generic gövde `T`yi sayı işleminde kullanıyorsa T sayı olmayan tiple (T003), kesirli sabitle kullanıyorsa tamsayıyla (T001) bağlanamaz.
+yapı K { a: tam32; }
+işlev isaret<T>(x: T) -> tam32 { eğer x < 0 { ver 0 - 1; } ver 1; }
+işlev yarisi<T>(x: T) -> T { ver x / 2; }
+işlev eksi<T>(x: T) -> T { ver -x; }
+işlev kare_arti<T>(x: T) -> T { ver x * x + 1; }
+işlev kare<T>(x: T) -> T { ver x * x; }
+işlev bir_bucuk<T>(x: T) -> T { ver x * 1.5; }
+işlev main() -> tam32 {
+    değişken k = K { a: 1 };
+    değişken v: vektör<tam32, 4> = vektor_doldur(3);
+    değişken a = isaret("a");                                                     // T003
+    değişken b = yarisi(k);                                                       // T003
+    değişken c = eksi("a");                                                       // T003
+    değişken d = kare_arti(v);                                                    // T003
+    değişken e = kare("a");                                                       // T003
+    değişken f = yarisi(v);                                                       // T003
+    değişken g = bir_bucuk(4);                                                    // T001
+    ver vektor_topla(kare(v));
+}

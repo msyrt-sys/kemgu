@@ -567,6 +567,9 @@ test/cg_korpus/cg_generic_islev_donusu.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_generic_islev_tipi.kem	44daf422fda9c95a361a4e13aa8a80210289b83b69c777439320380884a89b82	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_generic_islev_tipi.kem	=	yapı	-	-	-	{"imza":["kes:i1","main:i32","poz:i1","tut$i1:i1","tut:i32","uy$i32$i1:i1","uy:i32"],"volatile":0}
 test/cg_korpus/cg_generic_islev_tipi.kem	=	çalışma	0	10159baf262b43a92d95db59dae1f72c645127301661e0a3ce4e38b295a97c58	["7",""]	-
+test/cg_korpus/cg_generic_literal_kesirli.kem	0ac23d790d55cd1f60d10f2cc0c0ea6af4be464c2ac7e1b679bc94ed80ea2c3d	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_generic_literal_kesirli.kem	=	yapı	-	-	-	{"imza":["bir_bucuk$double:double","bir_bucuk$float:float","bir_bucuk:i32","f32:float","isaret$double:i32","isaret:i32","kare_arti$double:double","kare_arti:i32","main:i32","ters$float:float","ters:i32","yarisi$double:double","yarisi$float:float","yarisi$i32:i32","yarisi$i64:i64","yarisi:i32"],"volatile":0}
+test/cg_korpus/cg_generic_literal_kesirli.kem	=	çalışma	0	fafc53ca3f5a330faf28c60dbb1344f2f0d93849fa428aac8f74941087cb03e5	["9","250","250"]	-
 test/cg_korpus/cg_generic_mono.kem	a52ebe5a8aa2a48c3137ffb43dc204f83152d0e602a3cba28438dd157386f53e	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_generic_mono.kem	=	yapı	-	-	-	{"imza":["ikile$i32:i32","ikile:i32","kimlik$double:double","kimlik$i32:i32","kimlik$i64:i64","kimlik:i32","main:i32"],"volatile":0}
 test/cg_korpus/cg_generic_mono.kem	=	çalışma	42	boş	[]	-
@@ -810,6 +813,9 @@ test/cg_korpus/cg_kapsam_shadow_dongu.kem	=	çalışma	120	boş	[]	-
 test/cg_korpus/cg_kapsayici_esles_donus.kem	f2ce7c49e015ed8c8d3e9556d98142e96b025d602f30ca343d788bfbd54589c0	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_kapsayici_esles_donus.kem	=	yapı	-	-	-	{"imza":["kesirli_ver:double","main:i32","metin_ver:ptr","sonuc_metin:ptr"],"volatile":0}
 test/cg_korpus/cg_kapsayici_esles_donus.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_karakter_gecersiz.kem	3a6a93890fd9a2bed22b6380199bcd17044bde514219b0227ab0c171ef20c3a0	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_karakter_gecersiz.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
+test/cg_korpus/cg_karakter_gecersiz.kem	=	çalışma	0	78f6bbe013e0f84fcead72a7621f9b3929c192b5e83d078749c13a6a60c6671d	["�����","퟿􏿿","ğ"]	-
 test/cg_korpus/cg_karakter_literal.kem	98bdd299d3365c1148b1e5bd165c385be92d217b7a12cdaa2cd4f7fdcbeb6f7c	bölge	-	-	-	{"dizi":"Y","ortam":""}
 test/cg_korpus/cg_karakter_literal.kem	=	yapı	-	-	-	{"imza":["cok_baytli:i32","harf:i32","main:i32"],"volatile":0}
 test/cg_korpus/cg_karakter_literal.kem	=	çalışma	42	084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0	["42",""]	-
@@ -1384,6 +1390,10 @@ test/check_korpus/tc162_01_generic_vektor_neg_red.kem	2c69fac1abf7e00515f5baf346
 test/check_korpus/tc163_01_vektor_alanli_literal_red.kem	99a9b11daace93ef4677f302ac188258342d2d98893cbacf1e5186a057cdf76b	tanı	-	-	["T001:21:15","T001:22:15","T001:23:15","T001:25:15","T001:26:15","T001:27:20","T001:28:21","T001:29:13","T001:30:13","T001:31:44","T001:32:32","T001:33:32","T001:34:32","T001:35:41","T013:36:34","T001:38:13","T001:39:5","T001:40:5","T001:41:25","T013:42:43","T001:43:39","M004:44:32","M004:45:26","M004:46:26"]	-
 test/check_korpus/tc165_01_vektor_dizin_red.kem	7735920be31acb819af88f34e32c30e8ab27da57324d477db94baaae9869e3bb	tanı	-	-	["T008:5:50","T008:6:37","T008:7:55","T008:8:73","T008:9:61","T008:10:36","T008:11:38","T008:12:62","T008:13:53","T008:14:49","T007:15:55","T027:16:36"]	-
 test/check_korpus/tc165_02_vektor_dizin_kabul.kem	d3974b27bf98022594369bc79b4bf7e92dd0a381e178154a99d8c6ddbe9cd823	tanı	-	-	["OK"]	-
+test/check_korpus/tc166_01_bilesik_esitlik_red.kem	991711f865356598bf078fb068a4c46723a67fd605a3a330ba3b98e8f0b284dd	tanı	-	-	["T053:11:41","T053:12:42","T053:13:46","T053:14:60","T053:15:63","T053:16:51","T053:17:58","T053:18:65","T053:19:53","T053:20:58","T053:25:22","T053:26:11","T053:27:19","T053:28:16","T053:29:15","T053:30:15"]	-
+test/check_korpus/tc166_02_bilesik_esitlik_kabul.kem	8599f18d6fa7a25648818fbd478e76aeb7556e70826461ff5d924a9428da31bb	tanı	-	-	["OK"]	-
+test/check_korpus/tc166_03_generic_literal_red.kem	90257d3a144f858e662bbbfc303638443af91210fa1131d0b6d4fa3e52013b24	tanı	-	-	["T003:12:26","T003:13:26","T003:14:24","T003:15:29","T003:16:24","T003:17:26","T001:18:29"]	-
+test/check_korpus/tc166_04_vektor_donusum_red.kem	dfbb96c83f3024fb18ab24b234d2c997eb23be4be69270fad1ce5d2ce93aa6f5	tanı	-	-	["E002:2:55","E002:3:47","E002:4:68","E002:5:70"]	-
 test/check_korpus/tc16_01_e013.kem	51eee3c9daf3194b052b55ff089a9a0f7a37e23872a650c33edb5daaa63afb2b	tanı	-	-	["E013:12:15"]	-
 test/check_korpus/tc17_01_mmio_yetki.kem	d052a7ccc4254573b8c9996d62f125eab1598be77cf8c1b4e36abe02954d529e	tanı	-	-	["MM001:6:37","MM002:12:38","MM003:18:41","CP004:24:13"]	-
 test/check_korpus/tc17_02_mmio_temiz.kem	68bbc99afe06f3dc0d114b162db951dcb5cd9ce78f750e9539f495e7ee5d9589	tanı	-	-	["OK"]	-
@@ -3093,7 +3103,7 @@ test/ornekler/sifrele_dosya.kem	0843671928bf7ed902c089544297616d95dab1c041dadfb5
 test/ornekler/sifrele_dosya.kem	=	ret	1	-	-	-
 test/ornekler/siralama_demo.kem	1f506ecb7520928ec9334845ea7d131bb7868235529853126172c03308191fe4	çalışma	42	boş	[]	-
 test/ornekler/toplama.kem	9081ba42f9ab1850c367e88b1d32a5659b9653733f0f2e4dfff1eeb5f20fff2a	çalışma	42	boş	[]	-
-test/ornekler/uart_echo.kem	e79f4b725907e9fb27e75b213594e3aeca0af4a1f2fbab385856805e87930471	çalışma	0	c246b7a2e5ff481dbf8d79d6b2b45dd7b364ee96f58a5b0ed510ff55eba125c4	["KEMGU UART Echo — bir karakter giriniz:","����","Tamam."]	-
+test/ornekler/uart_echo.kem	e79f4b725907e9fb27e75b213594e3aeca0af4a1f2fbab385856805e87930471	çalışma	0	525fb6f4d3d9967dfe0d473a1c7c4b0fe2d301ae0ab4eed12e2dcfbc87bacde7	["KEMGU UART Echo — bir karakter giriniz:","�","Tamam."]	-
 test/ornekler/uart_merhaba.kem	d8ebc086e0e855bd9ba99069aadac48bd7c8387a822bdfb7b183447d4e8e508b	çalışma	0	90f1a45dcc0f6ceb2903d83b69472b13c1594a0180c93edc19895111db452f3d	["Merhaba KEMGU - Bare Metal","42",""]	-
 test/ornekler/uygula_metod.kem	18ef005caae606deb37513308ec6e6d63bdfbec8a057a44ef712346fc297d56d	çalışma	42	boş	[]	-
 test/ornekler/virtio_blk_config_selfhost.kem	b715536bce90f548268d8d525fbb317f9610aaf2f98e6f0dc8fbe6915ecfedfa	çalışma	MMIO	boş	[]	-

@@ -1,0 +1,23 @@
+// [D-1162] Skaler, karakter, mantıksal ve metin değeriyle, `&T` ve `*T` adresiyle karşılaştırılır; generic gövde bu tiplerle çağrılabilir.
+// Aynı adlı iki generic işlev karışmaz (G164): `gevsek::es` karşılaştırmaz, yapıyla çağrılır.
+modül siki { genel işlev es<T>(a: T, b: T) -> mantıksal { ver a == b; } }
+modül gevsek { genel işlev es<T>(a: T, b: T) -> mantıksal { ver doğru; } }
+yapı K { a: tam32; }
+yapı Kutu<T> { v: T; }
+uygula<T> Kutu<T> { işlev ayni(kendin, b: T) -> mantıksal { ver kendin.v == b; } }
+çeşit Renk { Kirmizi, Mavi }
+işlev icerir<T>(d: Dizi<T>, x: T) -> mantıksal { için e: d { eğer e == x { ver doğru; } } ver yanlış; }
+işlev mavi_mi(r: Renk) -> mantıksal { eşleş r { Renk::Mavi => { ver doğru; } Renk::Kirmizi => { ver yanlış; } } }
+işlev main() -> tam32 {
+    değişken k = K { a: 1 };
+    değişken l = K { a: 1 };
+    değişken q = Kutu { v: "x" };
+    değişken t: tam32 = 0;
+    eğer siki::es(3, 3) ve siki::es("ab", metin_birlestir("a", "b")) ve siki::es('a', 'a') ve siki::es(1.5, 1.5) ve siki::es(doğru, doğru) { t = t + 1; }
+    eğer gevsek::es(k, l) { t = t + 2; }
+    eğer icerir(["bir", "iki"], metin_birlestir("i", "ki")) ve (icerir([1, 2], 3) == yanlış) { t = t + 4; }
+    eğer q.ayni("x") ve (k.a == l.a) ve mavi_mi(Renk::Mavi) { t = t + 8; }
+    eğer (&k == &k) ve (&k != &l) { t = t + 16; }
+    güvensiz { değişken p: *K = (&k) olarak *K; değişken r: *K = (&l) olarak *K; eğer (p == p) ve (p != r) { t = t + 32; } }
+    ver t;
+}
