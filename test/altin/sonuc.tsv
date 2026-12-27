@@ -263,6 +263,9 @@ test/cg_korpus/cg_bolge_ozet.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_bos_baglama.kem	740fbc41424261369ee5409bdde4a1af0bf8d394fc1ffdc422675519921fc64e	bölge	-	-	-	{"dizi":"G","ortam":""}
 test/cg_korpus/cg_bos_baglama.kem	=	yapı	-	-	-	{"imza":["Sayac.artir:void","ekle$i32:i32","main:i32","yaz$i32:void"],"volatile":0}
 test/cg_korpus/cg_bos_baglama.kem	=	çalışma	42	f80ee7cb459981a7d7c3256dd152c84f34a3651fdae4f01c593c37987263efe2	["12Ab0xff","3","m"]	-
+test/cg_korpus/cg_bos_deger.kem	89ed49f83adbaa5cf09e049cb7fde84fa47d79ec93adc2aa4bde69663238346a	bölge	-	-	-	{"dizi":"Y","ortam":""}
+test/cg_korpus/cg_bos_deger.kem	=	yapı	-	-	-	{"imza":["\"al$boş\":void","\"id$boş\":i32","K.m$i32:void","K.n$i32:void","azal:void","bir_bos:void","bs:void","dizili:void","duz:void","ileri2:void","ileri3:void","ileri:void","lambda_0:i32","main:i32","oku:i32","yaz:void"],"volatile":0}
+test/cg_korpus/cg_bos_deger.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_bos_donus.kem	9673db32ded2a2ed43b9ef2e6465f2f1ff898a29895b38cb259d8f92884e96ba	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_bos_donus.kem	=	yapı	-	-	-	{"imza":["ascii_bicim:void","main:i32","sayaci_artir:void"],"volatile":0}
 test/cg_korpus/cg_bos_donus.kem	=	çalışma	42	f1534392279bddbf9d43dde8701cb5be14b82f76ec6607bf8d6ad557f60f304e	["00"]	-

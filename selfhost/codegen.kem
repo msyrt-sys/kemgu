@@ -10355,6 +10355,7 @@ işlev sabit_uret(p: &değişken Ayr, si: tam32) -> metin {
 }
 işlev ifade_uret(p: &değişken Ayr, idx: tam32) -> metin {
     değişken v: metin = ifade_uret_ic(p, idx);
+    eğer metin_esit(p.son_tip, "void") { p.son_tip = "i32"; ver "0"; }   // [D-1154] değer dönmeyen çağrı birim değerdir: `a(bs(1))`, `id(bs(1))`, `eşleş bs(1)`
     // [D-1022] `k.a[0][1]` (k: Y<Dizi<tam64>>): eleman tipi ikameden gelir; bilinmezse i32 okunuyordu.
     eğer metin_esit(p.son_tip, "ptr") ve metin_esit(p.son_elem, "") {
         değişken gtn: tam32 = tip_ref_soy(p, kaynak_tn(p, idx));
@@ -12808,7 +12809,8 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             değilse { op = ret_uydur(p, op, ifade_isz(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)))); }
             rho_iter_serbest_emit(p);    // F4.3 a2: döngü-içi ver → ρ_iter (iç) önce
             rho_yerel_serbest_emit(p);   // V2-F4.2b (b2): sonra ρ_yerel (dış); dönüş değeri materyalize sonrası
-            yaz_str("  ret "); yaz_str(p.cur_ret); yaz_str(" "); yaz_str(op); yb(10);
+            eğer metin_esit(p.cur_ret, "void") { ret_bos_yaz(p); }   // [D-1154] `boş` dönüşlü işlevde `ver bs(1)`: değer hesaplandı, taşınmaz
+            değilse { yaz_str("  ret "); yaz_str(p.cur_ret); yaz_str(" "); yaz_str(op); yb(10); }
         } değilse { rho_iter_serbest_emit(p); rho_yerel_serbest_emit(p); ret_bos_yaz(p); }
         p.bb_term = 1;   // ret = terminatör
         ver 0;
@@ -13194,7 +13196,6 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         }
         eğer annot == 0 {   // annotasyon yok → değerden çıkar
             vtip = p.son_tip;
-            eğer metin_esit(vtip, "void") { vtip = "i32"; }   // [D-1101] değer dönmeyen çağrı: `x: boş = f()` gibi birim değer (0)
             velem = "";
             eğer metin_esit(vtip, "ptr") { velem = p.son_elem; }
         }
