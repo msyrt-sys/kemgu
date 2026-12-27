@@ -1,0 +1,26 @@
+// [D-1183] Yükünün tipi hiçbir yerden gelmeyen `hiç` generic çağrıda da T014 (G147). Önceden `T` boş kalıyor, `@hiç` yayılıyordu.
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev iki<T>(x: T, y: T) -> tam32 { ver 1; }
+işlev bos<T>() -> Dizi<T> { ver []; }
+işlev yarim<T>(x: seçimlik<T>, y: T) -> tam32 { ver 1; }
+yapı J { a: tam32; }
+uygula J { işlev k<U>(&kendin, x: U) -> U { ver x; } işlev n<U>(&kendin, x: U) -> tam32 { ver 1; } işlev o<U>(&kendin) -> tam32 { ver 1; } }
+işlev main() -> tam32 {
+    değişken j = J { a: 1 };
+    değişken a = kimlik(hiç);
+    değişken b = kimlik(tamam(1));
+    değişken c = kimlik([hiç]);
+    değişken d = kimlik(kimlik(değer(hiç)));
+    değişken e = iki(hiç, hiç);
+    değişken f = j.k(hiç);
+    değişken g = j.n(hiç);
+    yarim(hiç, hiç);
+    j.o();
+    kimlik(hiç);
+    hiç;
+    değer(hiç);
+    eşleş kimlik(hiç) { değer(_) => { ver 1; } hiç => { ver 2; } }
+    eşleş değer(hiç) { değer(_) => { ver 1; } hiç => { ver 2; } }
+    için x: bos() { ver 3; }
+    ver 0;
+}

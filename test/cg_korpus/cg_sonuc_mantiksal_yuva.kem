@@ -1,5 +1,5 @@
-// [D-747] C8-001: `sonuç<mantıksal,_>` / `seçimlik<mantıksal>` payload yuvası C'de i1
-// ({i8, i1, ptr}); self i32 yayıyordu → bare-metal birleşik birimde imzalar ayrışıyordu.
+// [D-747, D-1179] `sonuç<mantıksal,_>` / `seçimlik<mantıksal>` yük yuvası bellekte i32: `T = mantıksal` generic örneğiyle aynı
+// yerleşim. Yuva bir ara yalnız burada i1 idi; generic gövdenin i32 yazdığı değer başka yerleşimle okunuyordu (G147).
 // Her kol FARKLI değer taşır (10/20/5/4/3 → 42); doğru/yanlış ikisi de bağlanır.
 işlev kucuk(a: tam32, b: tam32) -> sonuç<mantıksal, metin> {
     eğer a > 100 { ver hata("buyuk"); }
