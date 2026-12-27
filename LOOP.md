@@ -1202,6 +1202,7 @@
   Örnek: `test/uretken_acik/g233_desen_ornegi.kem`.
 - [ ] G234 [S] (YANLIŞ RET; üretken sınama, ~1.500 geçerli programda bir, eski) `f<A>(q: işlev() -> metin, p: A) -> A`, `A` kapanış tutabilen bir çeşit/yapı iken yakalayan kapanışla çağrılıp
   döndürülünce G006. `q`nun tipi `A`nın içindeki işlev tipiyle uyuşmuyor, sonuç `q`yu taşıyamaz; kural yalnız "A kapanış tutabilir" diye soruyor. Örnek: `test/uretken_acik/g234_kapanis_G006.kem`.
+  Aynı ailenin sık biçimi: `&değişken` alıcıya ya da parametreye kapanış argümanı (`kendin.o(|u| .., ..)`; biçim açılınca 2.000 programda 8, hepsi tabanda da var; `ACIK` `ref_kapanış`).
 - [ ] G235 [E] (SESSİZ KABUL, bellek güvenliği; eski, tabanda da var) `uygulat<T>(k: &N, f: işlev(&N) -> T) -> T` yerelin başvurusunu dışarı veriyor, G006 yok: `ver uygulat(&n, sar)`, `sar(k: &N) -> H { r: k }`.
   Generic olmayan eşi (`f: işlev(&N) -> &N`, dönüş `&N`) G006 alıyor. Neden: `om_topla`daki `adres` "dönüş tipi `T` başvuru içermez, argümanın adresini taşıyamaz" diyor; oysa işlev değeri argümanı
   `T`ye çeviriyor (`om_cevirmez` bu soruyu yalnız kapanış taşıyamayan sonuçta soruyor). `T` = `&N` olunca ayrıca geçersiz IR (`ret ptr` ile `%N`). Örnek: `test/uretken_acik/g235_cevirici_kacis.kem`.
@@ -1209,7 +1210,7 @@
   ana dosyada `lib::f(y, y)` OK; `m2::g(y, y)` doğrudan çağrılınca L002. Neden: `py_bas` yalnız doğrudan içe aktarılan modülden taşınıyor (`py_baslatan_topla(mp)`), `lib` kendi içe aktardığının listesini görmüyor.
 - [ ] G237 [S] (YANLIŞ RET ve ÜRETİM; üretken sınamanın kapıda kapalı tuttuğu biçimler, `ACIK`) `görev_işlevde`: görev başlatan özyineli işlevin kendi çağrısında `f4(sec(doğru, r, r), f, p1, n - 1)` L002 (1.200 programda 49);
   maske özyinelemede "hepsi" sayılıyor (`py_islev` başlangıçta -1 yazar), en küçük sabit noktadan başlasa dar kalırdı. `yük`: 1.200 programda 5 (3 T013: çeşit yükündeki işlev değerinin dönüşünden gelen tipe
-  `d = tamam([-9223372036854775808, -2])`; 2 geçersiz IR: "must be sized", G233 ailesi). `iki_tip`: G234.
+  `d = tamam([-9223372036854775808, -2])`; 2 geçersiz IR: "must be sized", G233 ailesi). `iki_tip`, `ref_kapanış`: G234.
 - [x] G123 (✓ D-1075, ölçüldü, değişiklik yok) [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
 - [x] (KAPANDI D-1079) G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
@@ -6730,7 +6731,7 @@
   | D-1193 | maske boş · geçişlilik · kanala verme · öteki parametre | tc172_06: L002 eksik (dördü) |
   42 bozmanın hepsi kırmızı. Sessiz kalıp SİLİNEN kod: `tip_str` → `tam_tip`in altı yeri (argüman, atama, alan, `ver`, dizi, öğe bağlamı), generic alanın düğümünü saklayan `bek_dn` ve
   `om_ifade_bayrak`ın boş değer satırı; tek tek ve birlikte 4175 `.kem`de fark 0 (D-1152 ve `baglam_ver` aynı işi görüyor).
-  Üretici: `ACIK_IHLAL` boşaldı; bütün ihlaller kapıda üretiliyor. Kapıda kapalı 13 biçimin 10'u tek tek açılıp ölçüldü (1.200'er program), temiz çıktı ve koşulları silindi; kalan üçü G234, G237.
+  Üretici: `ACIK_IHLAL` boşaldı; bütün ihlaller kapıda üretiliyor. Kapıda kapalı 13 biçim tek tek açılıp ölçüldü (1.200'er program); 9'unun koşulu silindi, kalan dördü G234 ve G237.
   Üretimin dizgi kümesi sırasına bağlı kısmı düzeltildi: aynı tohum 80 programın 8'inde süreçten sürece başka program veriyordu. Yanlış giden: ilk sürüm hedefli kapılarda ve `calistir_uretken`de yeşildi, ama 3.000 yeni tohumlu geçerli program
   altı YANLIŞ RET gösterdi (beşi çeşit tutan alanda metot T007, biri desenden gelen diziyi alana koyma T001; tabanda hepsi geçiyordu). İkisi de kökte düzeltildi, şekilleri cg_tam_tip_kabul'de.
   Son sürüm: 4.000 yeni tohumlu geçerli programda 3 kusur (üçü de G234, tabanda da var); 4.000 programlık ret koşusunda gerçek kaçak yok.

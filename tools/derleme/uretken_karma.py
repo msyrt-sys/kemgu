@@ -25,7 +25,7 @@ AD_HAVUZU = 'al ilk son gor v x y d o a b s u m k f q e r i c'.split()
 ADIM_SINIRI, CIKTI_SINIRI = 20000, 400
 TIP_GENISLIGI = 40
 DUGUM_SINIRI, DEYIM_BUTCESI = 2500, 60     # ifade düğümü: program başına (aşan program atılır), deyim başına (aşınca yaprak)
-ACIK = ('yük', 'görev_işlevde', 'iki_tip')     # G237, G234
+ACIK = ('yük', 'görev_işlevde', 'ref_kapanış', 'iki_tip')     # G237, G237, G234, G234
 
 
 class Olmaz(Exception):
@@ -703,6 +703,8 @@ class Uretici:
 
     def gorev_cifti(self, b, m):
         dizili = lambda t: t is not None and iceren(ik(t, m), lambda x: x[0] in ('Dizi', 'T'))
+        if 'ref_kapanış' in self.kacin and any(v.ref == 'm' for v in b.par) and any(v.t is not None and islevli(ik(v.t, m)) for v in b.par):
+            raise Olmaz
         if 'iki_tip' in self.kacin and len(b.tps) > 1 and any(v.t is not None and v.t[0] == 'İ' for v in b.par) and any(
                 v.t is not None and iceren(v.t, lambda x: x[0] in ('Dizi', 'seçimlik', 'sonuç')) for v in b.par):
             raise Olmaz
@@ -812,7 +814,7 @@ class Uretici:
         eski = self.kap, self.bag, self.kisitli, getattr(self, 'kisit_ic', None), self.versiz
         ust, kd = Baglam(t[2], self.bag.tps.items(), True, self.bag.isl), self.kd
         try:
-            self.kap = [[v for v in self.gorunen() if not v.ref], []]
+            self.kap = [[v for v in self.gorunen() if not v.ref and not ('ref_kapanış' in self.kacin and v.t[0] != 'İ' and islevli(v.t))], []]
             self.kap[0].reverse()
             self.bag = ust
             self.versiz = False
