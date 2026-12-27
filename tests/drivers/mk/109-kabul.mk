@@ -15,4 +15,12 @@ calistir_usb109: $(X86_KAHIN_ON)
 	@KEMGU_USB_TUR=50 SUREC_SENARYO=fd-yalitim SUREC_KAHIN=usb109 bash test/bm_x86_surec_harness.sh
 calistir_arm_yanki109: calistir_kem_os_arm $(BUILD)/codegen$(EXE) tests/qemu/yanki109.kem
 	@$(D102_ARM) tests/qemu/yanki109.py
+
+# Dalga 83'te kaldırılan ikinci derleyici turunun varsayımını koru.
+.PHONY: calistir_eslik109
+test_tumu: calistir_eslik109
+kapi_sinifi_diger: calistir_eslik109
+calistir_eslik109: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
+	@cmp $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tools/kosucu/genis109.py --denetle
 endif

@@ -44,3 +44,29 @@ kısayolların ayrı ayrı bu koşumda uygulandığını göstermez.
 ## 1.0 sonrası
 
 Fiziksel kart, gerçek disk ve dış ağ deneyi yapılmadı.
+
+## G80 ve G190
+
+Dalga 83'ün [girdi tablosu](codex83_tekrar.tsv) ile güncel tariflerin
+karşılaştırması `python3 tools/kapi/kapsam_listesi.py` içinde yapılıyor.
+Dalga 109 tabanında zaten tek tur var. Aynı girdiyi tekrar silmek bir
+denetimi kaybettirir. İki bağlamanın farklı imaj ürettiği ARM deneyinde
+`ag_arm_derle.py` iki ürünü de koruyor. Yeni `calistir_eslik109` kapısı
+derleyici kopyalarını karşılaştırır.
+
+| Kayıt | Eski çağrı | 109 başlangıcı | 109 sonu |
+|---|---:|---:|---:|
+| Aynı girdili derleyici çiftleri | 1250 | 625 | 625 |
+| Tohum veya imajı farklı girdiler | 6 | 6 | 6 |
+
+Bu dalgada yeniden kaldırılan tur yok. Süre kazancı ÖLÇÜLEMEDİ.
+Tek tek denetim adlarını ve kipleri karşılaştırmak için
+`python3 tools/kapi/kapsam_listesi.py --envanter` kullanılır.
+
+Geniş takım için temiz bir commit üzerinde
+`python3 -B tools/kosucu/genis109.py --adet 12` çalıştırılır. Aynı komut
+sonraki parçaya devam eder. Dönüş 2 bekleyen iş, 1 başarısız veya
+atlanan kapı, 0 tüm parçalar başarılı anlamına gelir. Bir sonraki çalıştırma
+kırmızı ve atlananları yeniden dener. Sonuçlar ve tekil günlükler
+`build/genis109/<commit>/sonuc.tsv` yanında tutulur. POSIX kilidi iki
+koşucunun aynı anda aynı çalışma ağacına yazmasını önler.

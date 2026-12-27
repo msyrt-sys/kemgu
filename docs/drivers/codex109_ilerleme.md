@@ -10,3 +10,9 @@ Görev commit'i `f634f0dd`. Tam takımlar entegrasyona bırakıldı.
   sayımı eklendi. Dört kurulum birim sınaması geçti. Kılavuzun
   178 komut ve 20 pencere kaydı ayrıştırıldı. QEMU ve derleme
   `kemgu-te110b` nedeniyle henüz başlamadı.
+
+## D · Takım
+
+- 16.25 · 631 çağrı kalıbı ve 631 girdi eşleşti. Kayıt denetimi ve
+  423 tekil tarifi ayıran plan geçti. Sekiz üst ad tekrar çalıştırılmıyor.
+  Yapay kesinti, hata, atlama ve devam sınandı. Geniş takım çalıştırılmadı.
