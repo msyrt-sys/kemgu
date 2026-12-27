@@ -37,4 +37,13 @@ kapi_sinifi_arm-qemu: calistir_arm_kesme111
 calistir_arm_kesme111: export KEMGU_ELF_ONBELLEK := 1
 calistir_arm_kesme111: calistir_kem_os_arm $(BUILD)/codegen$(EXE) tests/qemu/kesme111.kem
 	@$(D102_ARM) tests/qemu/kesme111.py build/codegen$(EXE)
+
+# Durana dek çalışan sunucular istek başına bellek büyütmez (G243). Ölçü konuğun yığın ve çerçeve sayaçlarıdır.
+.PHONY: calistir_hizmet111
+test_tumu: calistir_hizmet111
+kapi_sinifi_x86-qemu: calistir_hizmet111
+calistir_hizmet111: export KEMGU_ELF_ONBELLEK := 1
+calistir_hizmet111: calistir_kem_os_arm $(X86_KAHIN_ON) $(BUILD)/codegen$(EXE) test/kullanici/sunucu.kem
+	@$(D102_ARM) tests/qemu/hizmet111.py build/codegen$(EXE) aarch64
+	@$(D102_KONAK) yalniz:x86_64 $(D102_YOLLAR) -- tests/qemu/hizmet111.py build/codegen$(EXE) x86_64
 endif

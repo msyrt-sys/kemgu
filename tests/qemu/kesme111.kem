@@ -5,10 +5,11 @@ işlev sonsuz() -> tam64 {
     iken x!=0 { x=x|((x*6364136223846793005)^x); }
     ver 9;
 }
-// Bağlantı gelmez. Kapanan süreç kapıyı bırakmazsa sıradaki dinleyemez.
+// Bağlantı gelmez. Kesilen süreç kapıyı bırakmazsa sıradaki hiç dinleyemez.
 işlev kabul_bekle() -> tam64 {
-    değişken l: tam64=kag_dinle(9106,1,1);
-    eğer l<3 veya sis_soket_secenek(l,3,60000)!=0 { ver 2; }
+    değişken l: tam64= -1;
+    iken l<3 { l=kag_dinle(9106,1,1); eğer l<3 { sis_uyu(20); } }
+    eğer sis_soket_secenek(l,3,60000)!=0 { ver 2; }
     kag_satir("KESME OKUMA");
     sis_kabul(l);
     ver 3;
@@ -17,6 +18,17 @@ işlev cocuk(p: tam64,yol: metin,kip: metin,cift: tam64) -> tam64 {
     kag_koy(p+128,0,sis_metin_adres(kip)); kag_koy(p+128,1,0);
     eğer cift==0 { ver sis_onplan_baslat(yol,p+128); }
     ver sis_baslat_eslemeli(yol,p+128,cift);
+}
+// 9106 boş olana (ya da dolana) dek dener.
+işlev kapi_bekle(bos: mantıksal) -> tam64 {
+    değişken i: tam64=0;
+    iken i<400 {
+        değişken l: tam64=kag_dinle(9106,1,1);
+        eğer l>=3 { sis_kapat(l); }
+        eğer (l>=3)==bos { ver 1; }
+        sis_uyu(20); i=i+1;
+    }
+    ver 0;
 }
 işlev bekle_yaz(p: tam64,pid: tam64) -> tam64 {
     eğer pid<1 veya sis_bekle(pid,p+160)!=0 { ver 4; }
@@ -68,6 +80,14 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     eğer kag_esit(kip,"ham") { ver ham(p); }
     // Ön planı çocuk alır. Kesilen odur, ebeveyn sonucunu okuyup sürer.
     eğer kag_esit(kip,"onplan") { ver bekle_yaz(p,cocuk(p,yol,"hesap",0)); }
+    eğer kag_esit(kip,"kapi") {
+        // Kesilen çocuğun kapısı, ebeveyn sonucunu okumadan önce boşalır.
+        değişken pid: tam64=cocuk(p,yol,"okuma",0);
+        eğer kapi_bekle(yanlış)==0 { ver 4; }
+        kag_satir("KAPI TUTULU");
+        eğer kapi_bekle(doğru)==0 { kag_satir("KAPI DOLU"); ver 5; }
+        kag_satir("KAPI BOS"); ver bekle_yaz(p,pid);
+    }
     eğer kag_esit(kip,"yetim") {
         // Çocuk ebeveynin borusundan okur. Ebeveyn kesilince ucu kapanır ve çocuk da biter.
         eğer sis_boru(p)!=0 { ver 2; }
