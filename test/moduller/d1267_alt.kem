@@ -1,0 +1,4 @@
+// [D-1267] Özel yapının işlev alanından çağrı: alan arayüze yazılmaz, görev kenarı yazılmalıdır.
+yapı Gizli { fp: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+genel işlev cagir(f: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { değişken g = Gizli { fp: f }; ver (g.fp)(a, b); }
+genel işlev bak(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }

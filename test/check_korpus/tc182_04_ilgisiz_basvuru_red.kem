@@ -1,4 +1,4 @@
-// [D-1257] Kaçışta özelliğin yalnız dönüşte geçen parametresine bakılır: `Iki<U, &N>`de `B` ilgisizdir, `Iki<&N, U>`de dönen odur (G006).
+// [D-1257] `kotu` yereli döndürür (G006). `iyi` geçerlidir (`Iki<U, &N>`de dönen `A` = `U`), ama D-1269'ten beri kanıt aranmaz: o da G006 (G289).
 yapı N { v: tam64; }
 yapı G<T> { v: T; }
 yapı W<T> { v: T; }

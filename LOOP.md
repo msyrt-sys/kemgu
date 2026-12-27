@@ -1278,7 +1278,10 @@
 - [x] (✓ D-1241) G286 [S] (YANLIŞ RET, eski) `m::al_x(&n, H { r: ext })` G006; aynı işlevin yerel ikizi geçiyor (`om_topla` `TK_YOL`u çözmüyor).
 - [x] (✓ D-1242) G287 [S] (`--check` geçer clang düşer; C110-001) adında Türkçe harf olan yapının alanına atama.
 - [x] (✓ D-1244) G288 [M] (SESSİZ YANLIŞ; D-1237 sırasında ölçüldü, eski) özellik sınırının tip argümanı ayrıştırmada düşüyor (`sinir_oku`, `gp_bl` yalnız ad taşır): `f<X: Cv<tam64>>(x: &X)` içinde `x.w("a")` kabul ediliyor; `Cv<metin>` uygulayan `M` ile `f(&m)` de kabul ediliyor, clang düşüyor. `X: Cv` (argümansız) sınırında `T` bilinmezken de `x.w("a")` sessiz.
-- [x] (✓ D-1246) G289 [S] (YANLIŞ RET; D-1239 sırasında ölçüldü, eski) `uygula<U> Cv<U> için G<U>` ile `f<Z>(g: &G<Z>) -> Z { ver g.d(); }` (`d` varsayılan metot) G006; uygulamada yazılı `g.c()` geçiyor. `om_sinirsiz`/`om_tn_bayrak` özelliğin `T`sini başvuru olabilir sayıyor.
+- [ ] G289 [M] (YANLIŞ RET; D-1246 ve D-1264 ile gevşetildi, üç kaçış açtığı için D-1269 ile geri alındı; D-1239 sırasında ölçüldü, eski) `uygula<U> Cv<U> için G<U>` ile `f<Z>(g: &G<Z>) -> Z { ver g.d(); }` (`d` varsayılan metot) G006; uygulamada yazılı `g.c()` geçiyor. `om_sinirsiz`/`om_tn_bayrak` özelliğin `T`sini başvuru olabilir sayıyor.
+      Kabul için ne kanıtlanmalı: (1) varsayılan gövdenin ULAŞTIĞI her metot (`kendin.ic(..)`), yalnız çağrılanın imzası değil; (2) uygulayan `uygula`nın ve metodun bütün sınırları (sınırlı parametre `&n`den değer kurabilir);
+      (3) dönüşte geçmese de `T`nin aktığı her yer (`&değişken K<T>`, `&değişken kendin`); (4) adların kapsamı: metodun `<T>`si özelliğin `T`sini gölgeleyebilir. Delikler: `g4_d1246_sec_clob` (2), `t1_with_bound` (2, 3),
+      `t23_golge_kendin_kacis` / `t11_golge_tp_clob` / `t15_golge_min` (1, 4); üçü de `tc185_02`de. Kabul edilmesi istenen geçerli programlar `tc185_01`, `tc182_04` `iyi`, `tc185_02` `iyi1`, `iyi2`.
 - [x] (✓ D-1247) G290 [S] (YANLIŞ RET; D-1238 sırasında ölçüldü, eski) işlevle adaş yerelin kapsamı dışındaki işlev DEĞERİ yerelin tipini alıyor: `{ değişken sp: metin = "a"; } değişken h = sp; h(1)` T006; `ara(sp); değişken sp: tam32 = 1;` T001.
 - [ ] G294 [M] (SESSİZ YANLIŞ; G288'in kalanı, eski) argümansız `X: Cv` sınırında `T` bilinmiyor: `x.w("a")` gövdede kabul, `P: Cv<tam64>` ile çağrılınca da sorulmuyor.
       `Cv<metin>` uygulayanla aynı gövde geçerlidir, bu yüzden tanımda reddedilemez; argümanın tipi çağrı yerinde sorulmalı (yeni bir istek türü) ya da sınırda argüman zorunlu olmalı.
@@ -7020,3 +7023,16 @@
   yerelin adresi kaba kaçıyordu. `om_sinirsiz` ters çevrildi: varsayılan yanıt hayır; alıcının tipi, uygulayan `uygula`, bütün sınırlar ve metotta anılan özellik argümanları kanıtlanınca evet. G289'un kabulleri korunur
   (`cg_varsayilan_donus`); 4331 `.kem`in `--check` sonucu tabanla aynı. Örnekler `tc184_01`, `cg_varsayilan_metot_kabi`.
 - 2026-12-28 D-1257 (inceleme 4 madde 6, H3, YANLIŞ RET): kaçışta özelliğin yalnız metotta anılan parametresine bakılır; `Iki<U, &N>`de ilgisiz `&N` G006 vermez. `tc182_04`, `cg_ilgisiz_basvuru`.
+- 2026-12-28 D-1265 (H3, SESSİZ BELLEK HATASI, inceleme 5 madde 2): generic yapının/çeşidin `Dizi<T>`, `&değişken T` alanı `K<&N>`de başvuru tutan kap sayılmıyordu; yerelin adresi kaba kaçıyordu. Tanımın bayrağı "tip parametresini tutar" bilgisini
+  taşır, argümanla somutlanır; `K<tam32>` etkilenmez. `tc184_02`, `cg_generic_alan_kabi`.
+- 2026-12-28 D-1266 (H3, VERİ YARIŞI, inceleme 5 madde 3): aynı kör nokta L002'de: `kanal<T>` ve `Dizi<T>` alanı `K<Dizi<..>>`de yük taşımıyor sayılıyordu (TSan yarışı doğruladı). `tc184_03`.
+- 2026-12-28 D-1267 (H3, inceleme 5 madde 4): özel yapının işlev alanından çağrı `.kemi`ye görev kenarı olarak yazılır; L002 yalnız arayüzle derlenince kayboluyordu. `ana_d1267_ozel_alan_hata` (arayüz kapısında).
+- 2026-12-28 D-1268 (H3, inceleme 5 madde 5): `değer(x).m()`, `(-x).m()`, `(5).m()` alıcısı tipinden çözülür; birden çok `uygula` varken geçerli programa sessizce `llvm.trap` üretiliyordu. `cg_deger_alicisi`.
+- [ ] G320 (YANLIŞ RET): aynı adlı parametresi (`T`) olan iki generic özellikten ilki varsayılan metot taşıyorsa ikincinin somut `uygula`sı T049 alır (`özellik Is<T> { işlev s(&kendin, y: T) -> T { ver y; } }`, sonra `uygula Ek<tam64> için tam64`).
+- [ ] G321: metot çağrısının sonucu alıcıysa (`(değer(değer(x)).e(değer(x))).s(x)`) ve birden çok `uygula` varsa hâlâ `llvm.trap` üretilir (gürültülü ama derlemede değil).
+- 2026-12-28 D-1269 (H3, SESSİZ BELLEK HATASI, bağımsız inceleme 6 madde 1): D-1246 gevşetmesi (ve onu daraltan D-1264) tümüyle geri alındı: metodun kendi `<T>`si özelliğin `T`sini gölgeleyince yerelin adresi yine kaçıyordu. Varsayılan metotta
+  karar D-1246 öncesidir; G289 yeniden açık. Kalan sıkılaştırmalar: D-1258 (`uygula` sınırı her hedefte okunur), çözülemeyen ad ve alıcı G006 (D-1264). D-1257 yalnız o kabul yoluna dayanıyordu, onunla gitti.
+  Özelliğin gövdesinde `x.c()` (`x: &X`, `X` özelliğin parametresi) kabul kalır: D-1260 dönüş tipini çözünce D-1246 öncesinde geçen program G006 alırdı. Örnekler: `cg_varsayilan_donus` → `tc185_01` (hepsi G006); `cg_varsayilan_metot_kabi`nin
+  generic yarısı → `tc185_02`; `cg_ilgisiz_basvuru` silindi (aynı şekil `tc182_04` `iyi`); `cg_sinir_argumani`de `iki`, `once` artık sonucu döndürmüyor; `cg_uygula_siniri_hedef` ve
+  `ana_d1258_sinir_hata` `s2` varsayılan `d` yerine `uygula`daki `c`yi çağırır (varsayılan ikizleri `tc185_01`).
+- [ ] G324 (YANLIŞ RET, inceleme 6 madde 2, eski): somut generic `uygula`da (`uygula G<tam64> { işlev al<Z>(&kendin, k: &N, z: Z) -> Z }`) `g.al(&n, z)` G006: `metot_dugum_hep` `G<tam64>.al` anahtarını bulamıyor.

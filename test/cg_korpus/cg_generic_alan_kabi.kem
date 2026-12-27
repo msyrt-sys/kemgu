@@ -1,0 +1,34 @@
+// [D-1265] `tc184_02`nin kabul ikizi: başvuru taşımayan argümanda kap da taşımaz; yaşayan başvuru konabilir.
+yapı N { v: tam64; }
+yapı K<T> { genel v: Dizi<T>; }
+yapı R<T> { genel r: &değişken T; }
+yapı L<T> { genel k: K<T>; }
+yapı M { genel a: K<tam64>; genel b: K<metin>; }
+çeşit C<T> { V(Dizi<T>), Y }
+işlev k(x: K<tam64>, r: &N) { dizi_ekle(x.v, r.v); }
+işlev kr(x: R<tam64>, r: &N) { güvensiz { *x.r = r.v; } }
+işlev kl(x: L<tam64>, r: &N) { dizi_ekle(x.k.v, r.v); }
+işlev km(x: M, r: &N) { dizi_ekle(x.a.v, r.v); }
+işlev kc(x: C<tam64>, r: &N) { eşleş x { C::V(d) => { dizi_ekle(d, r.v); } C::Y => {} } }
+işlev kn(x: K<&N>, r: &N) { dizi_ekle(x.v, r); }
+işlev hepsi(d: Dizi<tam64>, y: &değişken tam64) {
+    değişken n = N { v: 8589934592 };
+    değişken bm: Dizi<metin> = [];
+    k(K { v: d }, &n);
+    kr(R { r: y }, &n);
+    kl(L { k: K { v: d } }, &n);
+    km(M { a: K { v: d }, b: K { v: bm } }, &n);
+    kc(C::V(d), &n);
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam64> = [];
+    değişken y: tam64 = 0;
+    hepsi(d, &değişken y);
+    değişken t: tam64 = y;
+    için e: d { t = t + e; }
+    değişken n = N { v: 2 };
+    değişken bos: Dizi<&N> = [];
+    değişken x = K { v: bos };
+    kn(x, &n);
+    ver ((t >> 33) olarak tam32) * 8 + (x.v[0].v olarak tam32);
+}

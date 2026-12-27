@@ -32,7 +32,7 @@ for k in $(cut -d' ' -f1 "$W/karmalar" | sort | uniq -d); do
 done
 # [D-1210] Görev başlatan işlev kaç modül ötede olursa olsun tanı ARAYÜZDEN de aynıdır. Kaynaklar $W/yok'ta yoktur: yalnız .kemi okunur.
 gorev=0; mkdir -p "$W/ay/d1210_dizin" "$W/yok"
-for f in test/moduller/d1210_*.kem test/moduller/d1259_*.kem test/moduller/d1210_dizin/*.kem; do
+for f in test/moduller/d1210_*.kem test/moduller/d1259_*.kem test/moduller/d1267_*.kem test/moduller/d1210_dizin/*.kem; do
     m=${f#test/moduller/}; "$CODEGEN" --arayuz "$f" > "$W/ay/${m%.kem}.kemi" || { echo "  🔴 GÖREV $m: arayüz üretilemedi"; hata=1; }
 done
 while IFS=$'\t' read -r b bek; do

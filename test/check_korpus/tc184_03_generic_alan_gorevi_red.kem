@@ -1,0 +1,31 @@
+// [D-1266] Generic tanımın `kanal<T>` alanı `K<Dizi<..>>`de yük taşır, `Dizi<T>` alanı diziyi tutar: gönderilen/saklanan dizi göreve geçmiştir (L002).
+yapı K<T> { genel ch: kanal<T>; }
+yapı D<T> { genel v: Dizi<T>; }
+yapı L<T> { genel k: K<T>; }
+yapı S<T> { genel ch: kanal<T>; genel s: Dizi<S<T>>; }
+yapı M { genel a: S<tam32>; genel b: S<Dizi<tam32>>; }
+işlev yolla(k: K<Dizi<tam32>>, d: Dizi<tam32>) { kanal_gönder(k.ch, d); }
+işlev yollal(k: L<Dizi<tam32>>, d: Dizi<tam32>) { kanal_gönder(k.k.ch, d); }
+işlev yollam(k: M, d: Dizi<tam32>) { kanal_gönder(k.b.ch, d); }
+işlev sayi(k: K<tam32>, d: Dizi<tam32>) { kanal_gönder(k.ch, d[0]); }
+işlev koy(k: D<Dizi<tam32>>, d: Dizi<tam32>) { dizi_ekle(k.v, d); }
+işlev koys(k: D<tam32>, d: Dizi<tam32>) { dizi_ekle(k.v, d[0]); }
+işlev a1(k: K<Dizi<tam32>>) { değişken d: Dizi<tam32> = [0]; yolla(k, d); dizi_ekle(d, 1); }
+işlev a2(k: L<Dizi<tam32>>) { değişken d: Dizi<tam32> = [0]; yollal(k, d); dizi_ekle(d, 1); }
+işlev a3(k: M) { değişken d: Dizi<tam32> = [0]; yollam(k, d); dizi_ekle(d, 1); }
+işlev a4() -> tam32 {
+    değişken d: Dizi<tam32> = [0];
+    değişken bos: Dizi<Dizi<tam32>> = [];
+    değişken k = D { v: bos };
+    koy(k, d);
+    eşleş görev_başlat(|| dizi_boyut(k.v[0])) { tamam(h) => { dizi_ekle(d, 1); ver görev_birleştir(h); } hata(_) => { ver 0; } }
+}
+işlev iyi1(k: K<tam32>) { değişken d: Dizi<tam32> = [0]; sayi(k, d); dizi_ekle(d, 1); }
+işlev iyi2() -> tam32 {
+    değişken d: Dizi<tam32> = [0];
+    değişken bos: Dizi<tam32> = [];
+    değişken k = D { v: bos };
+    koys(k, d);
+    eşleş görev_başlat(|| dizi_boyut(k.v)) { tamam(h) => { dizi_ekle(d, 1); ver görev_birleştir(h); } hata(_) => { ver 0; } }
+}
+işlev main() -> tam32 { ver 0; }

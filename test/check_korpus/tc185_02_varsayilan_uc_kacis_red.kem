@@ -1,0 +1,29 @@
+// [D-1269] G289 gevşetmesinin üç deliği; her biri kabul edilip ezilmiş yığın okudu (G006): `uygula` sınırı (`kotu1`), dönüşte geçmeyen `T` (`kotu2`),
+// özelliğin `T`sini gölgeleyen metot `<T>`si (`kotu3`..`kotu5`). Son ikisi geçerli ama kanıtlanamayan ikizler.
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı K<T> { genel v: T; }
+yapı G<T> { genel v: T; }
+özellik Yap<R> { işlev kur(&kendin, n: &N) -> R; }
+uygula Yap<H> için H { işlev kur(&kendin, n: &N) -> H { ver H { r: n }; } }
+özellik Cv<T> { işlev c(&kendin, n: &N, y: T) -> T; işlev d(&kendin, n: &N, y: T) -> T { ver kendin.c(n, y); } }
+uygula<U: Yap<U>> Cv<U> için seçimlik<U> { işlev c(&kendin, n: &N, y: U) -> U { eşleş *kendin { değer(x) => { ver x.kur(n); } hiç => { ver y; } } } }
+işlev kotu1(h0: H) -> H { değişken n = N { v: 1 }; değişken s: seçimlik<H> = değer(h0); ver s.d(&n, h0); }
+özellik Sakla<T> { işlev ic(&kendin, k: &N, kap: &değişken K<T>) -> tam32; işlev koy(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic(k, kap); } }
+uygula<U: Yap<U>> Sakla<U> için G<U> { işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v.kur(k); ver 0; } }
+işlev kotu2<Z: Yap<Z>>(g: &G<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.koy(&n, kap); }
+özellik Gol<T> { işlev ic(&kendin) -> T; işlev g<T>(&kendin) -> T { ver kendin.ic(); } }
+uygula Gol<H> için N { işlev ic(&kendin) -> H { ver H { r: kendin }; } }
+işlev kotu3() -> H { değişken n = N { v: 1 }; ver n.g(); }
+özellik Gok<T> { işlev ick(&kendin, k: &N) -> T; işlev gk<T>(&kendin, k: &N) -> T { ver kendin.ick(k); } }
+uygula Gok<H> için N { işlev ick(&kendin, k: &N) -> H { ver H { r: k }; } }
+uygula Gok<&N> için H { işlev ick(&kendin, k: &N) -> &N { ver k; } }
+işlev kotu4(m: &N) -> H { değişken n = N { v: 1 }; ver m.gk(&n); }
+işlev kotu5(h: &H) -> &N { değişken n = N { v: 1 }; ver h.gk(&n); }
+yapı W<T> { genel v: T; }
+uygula<U> Sakla<U> için W<U> { işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v; ver 0; } }
+özellik Yalin { işlev ic2(&değişken kendin, k: &N) -> tam32; işlev koy2(&değişken kendin, k: &N) -> tam32 { ver kendin.ic2(k); } }
+uygula<U> Yalin için W<U> { işlev ic2(&değişken kendin, k: &N) -> tam32 { ver k.v olarak tam32; } }
+işlev iyi1<Z>(g: &W<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.koy(&n, kap); }
+işlev iyi2<Z>(g: &değişken W<Z>) -> tam32 { değişken n = N { v: 2 }; ver g.koy2(&n); }
+işlev main() -> tam32 { ver 0; }
