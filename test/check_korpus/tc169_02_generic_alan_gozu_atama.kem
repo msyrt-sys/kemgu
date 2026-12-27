@@ -1,4 +1,4 @@
-// beklenen: RET
+// D-1150 (G148'in parçası): alandaki `T`li dizinin gözüne başka parametrenin değeri.
 yapı Y<T> { c: Dizi<T>; }
 işlev f<A>(m: Y<A>, a: tam32) { m.c[0] = a; }
 işlev main() -> tam32 {

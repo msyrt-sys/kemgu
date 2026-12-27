@@ -1,0 +1,19 @@
+// D-1152 (G220): `Dizi<Dizi<T>>` parametresine generic yapı/çeşit literali. Öncesinde ilk satırlar yanlış T013 alıyordu.
+yapı P<T> { v: T; }
+çeşit C<T> { V(T), Y }
+işlev iki<T>(x: Dizi<Dizi<T>>) { }
+işlev uc<T>(x: Dizi<Dizi<Dizi<T>>>) { }
+işlev ikip<T>(x: Dizi<Dizi<P<T>>>) { }
+işlev f(h: tam32, u: tam64, s: sabitsüre<tam32>) {
+    iki([[P { v: h }], [P { v: h }]]);
+    iki([[C::V(h)], [C::V(h), C::Y]]);
+    iki([[değer(h)], [değer(h)]]);
+    uc([[[P { v: h }]], [[P { v: h }]]]);
+    ikip([[P { v: h }], [P { v: h }]]);
+    iki([[P { v: h }], [P { v: u }]]);
+    iki([[P { v: h }], [P { v: s }]]);
+    iki([[C::V(h)], [C::V(u)]]);
+    ikip([[P { v: h }], [P { v: u }]]);
+    uc([[[P { v: h }]], [[P { v: u }]]]);
+}
+işlev main() -> tam32 { ver 0; }

@@ -1,4 +1,4 @@
-// beklenen: RET
+// D-1150 (G148'in parçası): `kendin`e yanlış tip; IR'de düşüyordu.
 yapı Y { a: tam8; }
 uygula Y { işlev f(kendin) { kendin = "a"; } }
 işlev main() -> tam32 {

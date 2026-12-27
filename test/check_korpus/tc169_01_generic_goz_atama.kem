@@ -1,4 +1,4 @@
-// beklenen: RET
+// D-1150 (G148'in parçası): `T`li dizinin gözüne yanlış tip; dizi belleği bozuluyordu.
 işlev f<A>(x: Dizi<Dizi<A>>) {
     için b: x { b[0] = "a"; }
 }

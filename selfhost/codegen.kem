@@ -21220,6 +21220,7 @@ işlev tam_terim_son(s: metin, i: tam32) -> tam32 {
     iken j < n {
         değişken c: tam32 = metin_bayt(s, j) olarak tam32;
         eğer c == 60 { d = d + 1; }
+        eğer (c == 35) ve (d > 0) { d = d - 1; }   // [D-1152] `P<#`: argümanları bilinmeyen ad, `>`si yoktur (dıştaki `Dizi<`inkini yutuyordu)
         eğer c == 62 { eğer d == 0 { ver j; } d = d - 1; }
         eğer (c == 44) ve (d == 0) { ver j; }
         j = j + 1;
