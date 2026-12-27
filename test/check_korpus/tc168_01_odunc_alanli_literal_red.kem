@@ -1,0 +1,16 @@
+// D-1155 (G163): ödüncün içinden çıkan T kesindir; uymayan alan ve gizli öğe reddedilir.
+yapı R<T> { r: &Dizi<T>; v: T; }
+yapı Q<T> { r: &T; }
+işlev al(x: Q<tam32>) { }
+işlev f(d: Dizi<tam32>, g: tam64, s: sabitsüre<tam32>, h: tam32) {
+    değişken a = R { r: &d, v: h };
+    değişken b = R { r: &d, v: g };
+    değişken c = R { r: &d, v: s };
+    değişken e = Q { r: &h };
+    al(e);
+    değişken k = Q { r: &g };
+    al(k);
+    değişken m = Q { r: &h };
+    m = k;
+}
+işlev main() -> tam32 { ver 0; }

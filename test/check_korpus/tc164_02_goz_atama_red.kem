@@ -1,0 +1,17 @@
+// [D-1150] Tipi `T`den gelen göze, alana ve `kendin`e yanlış tipte değer atanamaz (T001). Hedefin tipi bilinmeyince kural
+// susuyordu: dizi belleği bozuluyordu (üretken sınama, G148).
+yapı Y<T> { c: Dizi<T>; }
+yapı K { a: tam8; }
+uygula K { işlev f(kendin) { kendin = "a"; } }
+işlev alan<A>(m: Y<A>, a: tam32) { m.c[0] = a; }
+işlev goz<A>(x: Dizi<Dizi<A>>) { için b: x { b[0] = "a"; } }
+işlev kopya<A>(x: Dizi<Dizi<A>>, y: Y<A>) { için b: x { b[0] = y.c[0]; } }
+işlev main() -> tam32 {
+    değişken y: Y<metin> = Y { c: ["a"] };
+    alan(y, 1);
+    değişken x: Dizi<Dizi<tam8>> = [[1]];
+    goz(x);
+    değişken k = K { a: 1 };
+    k.f();
+    ver 42;
+}

@@ -16,6 +16,10 @@ import ornek_denetle
 import sonuc
 
 
+# İkinci kip barındırılan hedeftir: dizi erişimi orada satır içi, çıplak hedefte çalışma zamanı çağrısıdır (D-1120).
+IR_KIP = {"--llvm": "arm64", "--llvm-konak": "x86_64"}
+
+
 @dataclass(frozen=True)
 class Deney:
     ad: str
@@ -24,8 +28,8 @@ class Deney:
 
     def kos(self, der, kural=""):
         secim = ["--kural", kural] if kural else []
-        hedef = [] if self.kip == "--bagimliliklar" else ["--mimari", "arm64"]
-        p = subprocess.run([der, *secim, self.kip, *hedef, self.yol], capture_output=True,
+        hedef = [] if self.kip == "--bagimliliklar" else ["--mimari", IR_KIP.get(self.kip, "arm64")]
+        p = subprocess.run([der, *secim, self.kip.removesuffix("-konak"), *hedef, self.yol], capture_output=True,
                            stdin=subprocess.DEVNULL, timeout=45)
         if p.returncode not in ((0,) if self.kip == "--checkdump" else (0, 1)):
             raise ValueError(f"{self.ad} {self.kip} {kural} rc={p.returncode} {p.stderr[-240:]!r}")
@@ -88,6 +92,8 @@ def esitlik(asli, kopya, deneyler, isci):
     with ThreadPoolExecutor(isci) as havuz:
         ir = [Deney(d.ad, d.yol, "--llvm") for d, kabul in
               zip(deneyler, havuz.map(karsilastir, deneyler)) if kabul and not d.ad.startswith("bozma/")]
+        ir += [Deney(d.ad, d.yol, "--llvm-konak") for d in ir if d.yol.is_relative_to("test/cg_korpus")
+               and "satıriçi_asm" not in d.yol.read_text(encoding="utf-8")]
         list(havuz.map(karsilastir, ir))
     print(f"Bayt eşitliği {len(deneyler)} tanı/bağımlılık + {len(ir)} IR", flush=True)
     return deneyler + ir

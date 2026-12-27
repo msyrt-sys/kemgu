@@ -1,0 +1,18 @@
+// D-1151 (G164): aynı adlı generic işlevlerden yalnız gözleyeni gizli T'yi reddeder. Öncesinde adaşının gözlemi buna da yazılıyordu.
+kullan adas_gozlu;
+kullan adas_duz;
+kullan adas_duz olarak takma;
+kullan adas_ara;
+kullan adas_ara::{gecir};
+işlev bak<T>(x: T, n: tam32) -> T { ver x; }
+modül m { genel işlev serit<T>(x: T) -> T { ver x; } genel işlev al<T>(x: T) -> T { ver serit(x); } }
+işlev main() -> tam32 {
+    değişken s: sabitsüre<tam32> = sabitsüre_olustur(5);
+    değişken t = ifşa(adas_duz::bak(s)) + ifşa(takma::bak(s)) + ifşa(bak(s, 1)) + ifşa(adas_ara::gecir(s));
+    t = t + ifşa(adas_duz::bak::<sabitsüre<tam32>>(s));
+    t = t + ifşa(gecir::<sabitsüre<tam32>>(s)) - ifşa(gecir(s));
+    eğer metin_uzunluk(adas_duz::serit("abc")) != 3 { ver 1; }
+    eğer metin_uzunluk(m::al("abc")) != 3 { ver 2; }
+    eğer adas_gozlu::bak(1) + adas_gozlu::serit(1) != 2 { ver 3; }
+    ver t + 17;
+}

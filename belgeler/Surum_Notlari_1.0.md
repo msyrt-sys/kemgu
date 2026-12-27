@@ -13,6 +13,8 @@ kapsamı](surum/1.0.md) ve aşağıdaki deneyler taslağın durumunu gösterir.
 - [Kullanıcı programlarını](KEMGU_OS_Program_Yazma.md) derleyip x86_64 konuğunda çalıştırmak için `make calistir_bm_x86_belge15` kullan.
 - Terminalde `calistir /ev/bin/a.ks` betiğin çıktısını ve çıkış kodunu gösterir. Görev yöneticisinde bir işi seçip Delete ile durdur. `make calistir_betik105` iki mimaride sınar.
 - Dosyalar, düzenleyici, görüntüleyici, ayarlar, terminal ve görev yöneticisi ARM64'te kullanıcı sürecinde çalışır. `make calistir_arm_masa103` bu uygulamaları açar.
+- x86_64 PXE hizmet imajı programları salt okunur RAM diskinden açar. HTTP sunucusu geçici dosyaları sunar. QEMU denemesinde iç diske ve USB belleğe yazılmaz. `make calistir_pxe107` bunu sınar.
+- x86_64 masaüstünde fare hareketi menünün yalnız örtülen satırlarını yeniler. `make calistir_gecikme107` çizim sayılarını ve ekran görüntüsünü denetler.
 - ARM64'te dört sanal işlemci sekiz ELF işini paylaşır. `make calistir_arm_smp105` 200 süreç kapandıktan sonra açık veri dosyası kalmadığını sayar.
 
 ## Bilinen sınırlar
@@ -21,5 +23,5 @@ kapsamı](surum/1.0.md) ve aşağıdaki deneyler taslağın durumunu gösterir.
 - Çok baytlı karakter sabitlerinin değerine dayanarak taşınabilir kod yazma. [C81-003](../docs/drivers/codex81_bulgular.md) ve [açık dil kararları](dil/KEMGU_Dil_Tanimi_1.0.md#kararlar) bu davranışı uyumluluk kapsamı dışında tutuyor. `make calistir_dil_tanimi` örnekleri denetler.
 - Tanı ve panik iletilerinin birebir metni değişebilir. Otomasyonda tanı kodunu ve hata sınıfını kullan. [C81-005 ve C81-006](../docs/drivers/codex81_bulgular.md) bu ayrımı açıklar. `make calistir_kitap` ret ve panik örneklerini çalıştırır.
 - Ağ deneyi dört dinleyici, 16 etkin TCP akışı ve bir dinleyicide dört bekleyen bağlantıyı kapsar. ARM64 konuğunda yerel SSH sunucusu yok. [Dalga 105](../docs/drivers/codex105_bulgular.md) sınırları açıklar. `make calistir_ag105` ölçer.
-- Masaüstü oturumu iki saat ölçüldü, sekiz saatlik kabul henüz yok. [Dalga 105](../docs/drivers/codex105_bulgular.md) tabloyu verir. `make calistir_omur105` iki saatlik koşuyu yineler.
+- Masaüstü oturumu iki mimaride QEMU'da sekiz saat ölçüldü. [Dalga 107](../docs/drivers/codex107_bulgular.md) tabloyu verir. Fiziksel makinede sekiz saatlik kabul henüz yok. `make calistir_omur105_8s` koşuyu yineler.
 - Sınanan donanım QEMU ile sınırlıdır. Fiziksel ARM64 kartı için kurulum sonucu yok. [Dalga 105](../docs/drivers/codex105_bulgular.md) bu sınırı kaydeder. `make calistir_kurulum_qemu` sanal açılışları sınar.

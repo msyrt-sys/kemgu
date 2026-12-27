@@ -83,6 +83,7 @@ for f in test/gorev_rho/r*.kem; do
         echo "  🔴 $b $et BEKLENTİ: bayrak=[$g] beklenen=[$bek]"; hata=1
     fi
     [ "$kosum" -eq 1 ] || continue
+    python3 tools/derleme/ir_isaretle.py address "$W/$et.ll" || { echo "🔴 IR işaretlenemedi"; exit 1; }
     if ! clang -fsanitize=address -x ir "$W/$et.ll" -x none "$W/rt.o" "$W/mmio.o" -o "$W/$et.a" 2>/dev/null; then
         echo "  🔴 $b $et: ASan ikilisi linklenemedi"; hata=1; continue
     fi

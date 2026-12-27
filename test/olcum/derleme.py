@@ -2,11 +2,17 @@
 
 Göreli sınırların tabanı TOHUM derleyicisidir (`build/kurucu`: depodaki tohumdan aynı bayraklarla kurulan önceki
 KEMGU). Aynı koşuda ölçüldüğü için sonuç makine hızına bağlı değildir. Tohum tazelenince taban da tazelenir:
-tazeleyen, eski ve yeni oranı karar satırına yazar."""
+tazeleyen, eski ve yeni oranı karar satırına yazar.
+
+[G210] Tohum tabanı her tazelemede kaydığı için küçük yavaşlamalar birikir. İkinci taban sabittir: süre, aynı koşuda ve aynı
+çekirdekte ölçülen dondurulmuş bir C iş biriminin (`is_birimi.c`) süresine oranlanır ve `sure_taban.json`daki sayıyla
+karşılaştırılır. Sayı yalnız `--sabit-taban-yaz` ile değişir; büyüten, nedenini karar satırına yazar."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import resource
 import statistics
@@ -124,6 +130,79 @@ def sure_hatalari(kabuk, kucuk, buyuk):
     return hatalar
 
 
+# [G210] Oran işlemci türüne bağlıdır → taban işlemci türü başınadır. Tabanı yazılmamış işlemcide (CI koşucuları) ölçü
+# yalnız raporlanır; orada tohum tabanı ve ölçekleme kapısı koşar.
+SABIT_KATI = 1.15
+SABIT_TABAN = Path('test/olcum/sure_taban.json')
+IS_BIRIMI = Path('test/olcum/is_birimi.c')
+
+
+def hizli_cekirdekler():
+    """İzinli çekirdeklerden en hızlı türdekiler ve türün adı (hızlı ve yavaş çekirdek karışık makinelerde oran değişir)."""
+    tur={}
+    n=None
+    for satir in Path('/proc/cpuinfo').read_text(encoding='utf-8').splitlines():
+        ad,_,deger=(p.strip() for p in satir.partition(':'))
+        if ad=='processor':
+            n=int(deger)
+            tur[n]=platform.machine()
+        elif ad in ('CPU implementer','CPU part','model name') and n is not None:
+            tur[n]+=' '+deger
+    def guc(i):
+        d=Path(f'/sys/devices/system/cpu/cpu{i}')
+        for y in (d/'cpu_capacity',d/'cpufreq/cpuinfo_max_freq'):
+            if y.exists():
+                return int(y.read_text())
+        return 0
+    izinli=sorted(os.sched_getaffinity(0))
+    ad=tur[max(izinli,key=guc)]
+    return ad,[i for i in izinli if tur[i]==ad]
+
+
+def sabit_oran(kabuk, dizin, kip, taban, derleyici='build/codegen'):
+    birim=dizin/'is_birimi'
+    if not birim.exists():
+        subprocess.run(['clang','-std=c11','-O2','-Wall','-Wextra','-Wpedantic',str(IS_BIRIMI),'-o',str(birim)],check=True)
+    _,cekirdek=hizli_cekirdekler()
+    once=os.sched_getaffinity(0)
+    sayac=0
+    def olcer(komut):   # bir çiftin iki yarısı aynı çekirdekte, çiftler sırayla bütün hızlı çekirdeklerde
+        nonlocal sayac
+        os.sched_setaffinity(0,{cekirdek[sayac//2%len(cekirdek)]})
+        sayac+=1
+        return cpu_olc(komut)
+    try:
+        return oran_olc([derleyici,kip,'--mimari','x86_64-none',kabuk],[str(birim)],taban*SABIT_KATI,olcer)
+    finally:
+        os.sched_setaffinity(0,once)
+
+
+def sabit_hatalari(kabuk, dizin, yaz=False, derleyici='build/codegen'):
+    veri=json.loads(SABIT_TABAN.read_text(encoding='utf-8'))
+    karma=hashlib.sha256(IS_BIRIMI.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+    if veri['is_birimi_sha256']!=karma and not yaz:
+        return [f'{IS_BIRIMI} değişti: {SABIT_TABAN} sayıları geçersiz']
+    ad,_=hizli_cekirdekler()
+    taban={} if yaz else veri['taban'].get(ad,{})
+    hatalar=[]
+    olculen={}
+    for kip in ('--llvm','--check'):
+        t=taban.get(kip)
+        # Taban yoksa bütün turlar ölçülür (0: tavanın altına hiç inmez).
+        oran,a,b=sabit_oran(kabuk,dizin,kip,t or 0,derleyici)
+        olculen[kip]=round(oran,3)
+        son=f'taban {t}, tavan {t*SABIT_KATI:.2f}' if t else f'"{ad}" için taban yok, yalnız rapor'
+        print(f'kabuk {kip} süre/iş birimi: {oran:.2f} ({son}; {a:.3f}/{b:.3f} sn CPU)',flush=True)
+        if t and oran>t*SABIT_KATI:
+            hatalar.append(f'kabuk {kip} süre/iş birimi {oran:.2f} > {t} x {SABIT_KATI}')
+    if yaz:
+        if veri['is_birimi_sha256']!=karma:
+            veri=dict(is_birimi_sha256=karma,taban={})
+        veri['taban'][ad]=olculen
+        SABIT_TABAN.write_text(json.dumps(veri,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    return hatalar
+
+
 def olc(kaynak, dizin, derleyici='codegen'):
     ir = dizin/f'{derleyici}-{kaynak.stem}.ll'
     sure = ir.with_suffix('.time')
@@ -188,6 +267,7 @@ def main():
     # otomasyon/chatgpt/codex16_bulgular.md'yi yeniden yazıyordu (kirli ağaç).
     # Belgeyi bilerek güncellemek için: --rapor otomasyon/chatgpt/codex16_bulgular.md
     p.add_argument('--rapor',type=Path,default=None)
+    p.add_argument('--sabit-taban-yaz',action='store_true')
     a=p.parse_args()
     a.dizin.mkdir(parents=True,exist_ok=True)
     kaynaklar={}
@@ -225,6 +305,7 @@ def main():
             hatalar.append(f'kabuk {kip} bellek yeni/tohum {yeni/taban:.2f} > {BELLEK_KATI}')
         if kip=='--check' and yeni>kc:
             hatalar.append(f'kabuk_check rss_kib {yeni} > {kc}')
+    hatalar+=sabit_hatalari(str(a.cekirdek),a.dizin,a.sabit_taban_yaz)
     hatalar+=sure_hatalari(str(a.cekirdek),str(kaynaklar['5000']),str(kaynaklar['20000']))
     (a.dizin/'olcum.json').write_text(json.dumps(satirlar,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     metin=tablo(satirlar)

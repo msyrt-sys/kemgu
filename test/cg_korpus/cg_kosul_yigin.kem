@@ -1,0 +1,66 @@
+// [D-1160] G171: döngü KOŞULUNDA açılan geçici yuva da her turda geri verilir. Yığın kaydı gövdenin başında alınıyordu; `d[0].a`,
+// `f(&d[0])`, `f(&g())`, yapı/birlik argümanı ve kapanış çağrısı koşulda her turda 16+ bayt bırakıyor, uzun döngü çöküyordu.
+// Tur sayısı 8 MB yığını aşacak kadar büyük; `calistir_yigin_geri` aynı dosyayı 5 milyon tur ve 256 KB yığınla koşar.
+sabit TUR: tam32 = 1_000_000;
+yapı N { a: tam32; b: tam32; }
+yapı Kutu<T> { v: T; }
+yapı K { d: Dizi<tam32>; }
+çeşit E { V(tam32), W }
+uygula N { işlev al(kendin) -> tam32 { ver kendin.a; } }
+işlev oku(p: &N) -> tam32 { ver p.a; }
+işlev deger_oku(n: N) -> tam32 { ver n.a; }
+işlev yap(k: tam32) -> N { ver N { a: k, b: 0 }; }
+işlev cesit_oku(e: E) -> tam32 { eşleş e { E::V(n) => { ver n; } E::W => { ver 0; } } ver 0; }
+işlev sec_oku(e: seçimlik<tam32>) -> tam32 { eşleş e { değer(n) => { ver n; } hiç => { ver 0; } } ver 0; }
+işlev sec_yap(k: tam32) -> seçimlik<N> { ver değer(N { a: k, b: 0 }); }
+işlev vek(k: tam32) -> vektör<tam32, 4> { ver vektor_doldur(k); }
+işlev kutu_bak<T>(k: Kutu<T>) -> mantıksal { ver doğru; }
+
+işlev eleman(d: Dizi<N>) -> tam32 { değişken i = 0; iken d[0].a + i <= TUR { i = i + 1; } ver i; }
+işlev eleman_al(d: Dizi<N>) -> tam32 { değişken i = 0; iken dizi_al(d, 0).a + i <= TUR { i = i + 1; } ver i; }
+işlev goze_adresi(d: Dizi<N>) -> tam32 { değişken i = 0; iken oku(&d[0]) + i <= TUR { i = i + 1; } ver i; }
+işlev gecici_adresi() -> tam32 { değişken i = 0; iken oku(&yap(i)) < TUR { i = i + 1; } ver i; }
+işlev literal() -> tam32 { değişken i = 0; iken deger_oku(N { a: i, b: 0 }) < TUR { i = i + 1; } ver i; }
+işlev birlik() -> tam32 { değişken i = 0; iken cesit_oku(E::V(i)) < TUR { i = i + 1; } ver i; }
+işlev secimlik() -> tam32 { değişken i = 0; iken sec_oku(değer(i)) < TUR { i = i + 1; } ver i; }
+işlev metot() -> tam32 { değişken i = 0; iken yap(i).al() < TUR { i = i + 1; } ver i; }
+işlev vektorlu(d: Dizi<N>) -> tam32 { değişken i = 0; iken vektor_topla(vek(d[0].a)) + i < TUR + 4 { i = i + 1; } ver i; }
+işlev generic<T>(d: Dizi<Kutu<T>>) -> tam32 { değişken i = 0; iken kutu_bak(d[0]) ve i < TUR { i = i + 1; } ver i; }
+işlev kisa_ve(d: Dizi<N>) -> tam32 { değişken i = 0; iken d[0].b > 0 ve d[0].a + i <= TUR { i = i + 1; } ver i; }
+işlev kisa_veya(d: Dizi<N>) -> tam32 { değişken i = 0; iken i < 0 veya d[0].a + i <= TUR { i = i + 1; } ver i; }
+işlev erken_ver(d: Dizi<N>, s: tam32) -> tam32 { değişken i = 0; iken d[0].a > 0 { eğer i == s { ver i; } i = i + 1; } ver 0; }
+işlev kapanis() -> tam32 {
+    değişken f: işlev(tam32) -> tam32 = |x: tam32| { ver x + 1; };
+    değişken i = 0; iken f(i) <= TUR { i = i + 1; } ver i;
+}
+işlev kapanis_govdesi(d: Dizi<N>) -> tam32 {
+    değişken f: işlev(tam32) -> tam32 = |x: tam32| { değişken j: tam32 = 0; iken d[0].a + j <= x { j = j + 1; } ver j; };
+    ver f(TUR);
+}
+// İç döngünün koşulu; içeri hiç girilmediğinde de dış tur geri verir. Dış koşul ve iç koşul birlikte.
+işlev ic_ice(d: Dizi<N>) -> tam32 { değişken i = 0; iken d[0].a + i <= TUR { iken d[0].a > 5 { ver 0; } i = i + 1; } ver i; }
+işlev ic_uzun(d: Dizi<N>) -> tam32 {
+    değişken i = 0; değişken k = 0;
+    iken d[0].a + k <= 2 { değişken j = 0; iken d[0].a + j <= TUR / 2 { j = j + 1; i = i + 1; } k = k + 1; }
+    ver i;
+}
+// Gövde: `eşleş` konusu, `için` koleksiyonu; döngü `iken doğru`.
+işlev govde(w: Dizi<K>) -> tam32 {
+    değişken i = 0; değişken t = 0;
+    iken doğru {
+        eşleş sec_yap(i) { değer(n) => { t = n.b; } hiç => { t = 9; } }
+        için x: w[0].d { i = i + x; }
+        eğer i == TUR { ver i + t; }
+    }
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<N> = [N { a: 1, b: 2 }];
+    değişken ku: Dizi<Kutu<tam64>> = [Kutu { v: 1 }];
+    değişken w: Dizi<K> = [K { d: [1] }];
+    değişken s: Dizi<tam32> = [eleman(d), eleman_al(d), goze_adresi(d), gecici_adresi(), literal(), birlik(), secimlik(), metot(), vektorlu(d), generic(ku),
+        kisa_ve(d), kisa_veya(d), erken_ver(d, TUR), kapanis(), kapanis_govdesi(d), ic_ice(d), ic_uzun(d), govde(w)];
+    değişken dogru = 0;
+    için x: s { eğer x == TUR { dogru = dogru + 1; } }
+    eğer dogru == 18 { ver 42; }
+    ver dogru;
+}

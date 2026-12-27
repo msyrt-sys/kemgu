@@ -1,0 +1,50 @@
+// D-1154 (G161): değer dönmeyen çağrı birim değerdir ve değer beklenen her yerde durabilir. Öncesinde `--check`ten geçip
+// clang'da düşüyordu (`void type only allowed for function results`, `ret void 0`).
+küresel değişken iz: tam32 = 0;
+işlev oku() -> tam32 { güvensiz { ver iz; } }
+işlev yaz(x: tam32) { güvensiz { iz = x; } }
+işlev bs(x: tam32) -> boş { yaz(oku() * 3 + x); }
+işlev id<T>(x: T) -> T { ver x; }
+işlev al<T>(x: T) { yaz(oku() + 1); }
+işlev bir_bos(b: boş) { yaz(oku() + 1); }
+işlev ileri() -> boş { ver bs(1); }
+işlev ileri2() { ver bs(2); }
+işlev ileri3() -> boş { ver id(bs(1)); }
+işlev duz() -> boş { ver boş; }
+işlev azal(n: tam32) -> boş { eğer n > 0 { ver azal(n - 1); } ver bs(n); }
+işlev dizili(d: Dizi<tam32>) -> boş { ver dizi_yaz(d, 0, 9); }
+yapı K<T> { v: T; }
+uygula<T> K<T> { işlev m(kendin) -> boş { ver bs(1); } işlev n(kendin, b: boş) { yaz(oku() + 1); } }
+
+işlev main() -> tam32 {
+    bir_bos(bs(1));                       // iz: 1, 2
+    eğer oku() != 2 { ver 1; }
+    al(bs(1));                            // 7, 8
+    id(bs(1));                            // 25
+    değişken x = id(bs(1));               // 76
+    bir_bos(x);                           // 77
+    eğer oku() != 77 { ver 2; }
+    yaz(0);
+    ileri(); ileri2(); ileri3(); duz(); azal(2);   // 1, 5, 16, 16, 48
+    eğer oku() != 48 { ver 3; }
+    yaz(0);
+    değişken k = K { v: 1 };
+    bir_bos(k.m());                       // 1, 2
+    k.n(bs(1));                           // 7, 8
+    eğer oku() != 8 { ver 4; }
+    değişken d: Dizi<tam32> = [1];
+    bir_bos(dizi_yaz(d, 0, 5));
+    eğer d[0] != 5 { ver 5; }
+    dizili(d);
+    eğer d[0] != 9 { ver 6; }
+    yaz(0);
+    eşleş bs(1) { boş => { yaz(oku() + 1); } }   // 2
+    eşleş bs(1) { q => { bir_bos(q); } }      // 7, 8
+    eğer oku() != 8 { ver 7; }
+    değişken f = |e: mantıksal| { eğer e { ver bs(1); } ver bs(2); };
+    yaz(0);
+    f(doğru);
+    bir_bos(f(yanlış));                   // 1, 5, 6
+    eğer oku() != 6 { ver 8; }
+    ver 42;
+}

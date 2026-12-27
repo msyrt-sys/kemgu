@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Depodaki tohumları güncel KEMGU derleyicisinden yeniden üretir (üç üçlü) ve karmaları sabitler.
-# Ne zaman: YALNIZ selfhost/codegen.kem, bugünkü tohumun derleyemediği bir dil özelliği kullanacaksa. Önce o özelliği taşıyan
+# Ne zaman: selfhost/codegen.kem, bugünkü tohumun derleyemediği bir dil özelliği kullanacaksa. Önce o özelliği taşıyan
 # derleyici birleşir, tohum yenilenir, sonra kaynak özelliği kullanır.
+# Bir de üretilen kod hızlandığında: derleyici, tohumun ürettiği kodla koşar; kazanç ancak tohum yenilenince görünür (G211).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 W=$(mktemp -d build/tohum-yeni.XXXXXX)

@@ -1,4 +1,5 @@
 """ARM virtio halkalarında QMP ile gönderilen girişleri bağımsız say."""
+from os import cpu_count, getloadavg
 from pathlib import Path
 import ramfb_eski
 from tempfile import TemporaryDirectory
@@ -67,8 +68,13 @@ def yuk(w, c, q, saniye):
     kayip = [n-b//2 for _, b in son]
     print('GİRDİ saniye', round(sure, 3), 'beklenen', 2*n, 'halkalar', son,
           'bekleyen tepe', bekleyen, 'kayıp klavye/tablet', *kayip, flush=True)
-    # Kayıp sıfır olmalı. Yüklü konakta üretici konuğu bekler ve süre uzar; %10'a kadar kabul.
-    assert son == [(2*n, 2*n)]*2 and saniye-.5 < sure < saniye*1.1
+    # Kayıp her koşulda sıfır olmalı. Üretici konuğu beklediği için süre konağın yüküyle uzar: hız sınırı ancak
+    # işlemci sayısından az iş varken anlamlıdır.
+    assert son == [(2*n, 2*n)]*2 and saniye-.5 < sure
+    if sure >= saniye*1.1:
+        is_sayisi, cpu = getloadavg()[0], cpu_count()
+        assert is_sayisi > cpu, f'Hız düştü: {sure:.1f} sn, yük {is_sayisi:.0f}/{cpu}'
+        print(f'GİRDİ HIZ ÖLÇÜLEMEDİ: {sure:.1f} sn, konak yükü {is_sayisi:.0f}/{cpu}', flush=True)
     # Tek QMP paketiyle 64 tanıtıcıya sığmayan bir rapor.
     adet = 64
     q.call('input-send-event', {'events': [

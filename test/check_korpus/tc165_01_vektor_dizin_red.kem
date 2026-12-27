@@ -1,0 +1,17 @@
+// [D-1161] Vektör dizi değildir: dizinlenemez (T008), alanı yoktur (T007), gezilemez (T027). `v[0]` denetimden geçip geçersiz IR veriyordu;
+// `r = &v` üzerinden `r[0]` ise IR'dan da geçiyor, vektörün baytlarını dizi başlığı sanıp çöküyordu (139). Şerit: `vektor_eleman(v, i)`.
+yapı KV { v: vektör<tam32, 4>; }
+işlev yap() -> vektör<tam32, 4> { ver vektor_doldur(7); }
+işlev oku(v: vektör<tam32, 4>) -> tam32 { ver v[0]; }                            // T008
+işlev yaz(v: vektör<tam32, 4>) { v[0] = 5; }                                     // T008
+işlev adres(v: vektör<tam32, 4>) { değişken x = &v[0]; }                         // T008
+işlev basvuru(v: vektör<tam32, 4>) -> tam32 { değişken r = &v; ver r[0]; }       // T008
+işlev basvuru_param(r: &vektör<tam32, 4>) -> tam32 { ver r[0]; }                 // T008
+işlev cagri() -> tam32 { ver yap()[1]; }                                         // T008
+işlev alan(k: KV) -> tam32 { ver k.v[0]; }                                       // T008
+işlev eleman(d: Dizi<vektör<tam32, 4>>) -> tam32 { ver d[0][1]; }                // T008
+işlev eleman_yaz(d: Dizi<vektör<tam32, 4>>) { d[0][1] = 3; }                     // T008
+işlev generic<T>(v: vektör<T, 4>) -> T { ver v[0]; }                             // T008
+işlev alan_adi(v: vektör<tam32, 4>) -> tam32 { ver v.uzunluk; }                  // T007
+işlev gez(v: vektör<tam32, 4>) { için x: v { yazdir_tam(x); } }                  // T027
+işlev main() -> tam32 { ver generic(yap()); }
