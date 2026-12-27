@@ -1,0 +1,73 @@
+tip	biçim	vektör	sonra	C_us	K_us	D_us	K/C	K/D	IR	LLVM
+tam8	parametre	hayır	evet	6932	25278	8004	3.647	3.158	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam8	main	hayır	evet	6925	25435	7431	3.673	3.423	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam8	icice	hayır	evet	12929	49385	13266	3.82	3.723	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam8	icin	hayır	evet	7037	25316	7237	3.598	3.498	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam8	sabit	hayır	evet	6806	25295	7323	3.717	3.454	genişlik+umin	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: could not determine number of loop iterations
+tam8	degisken	hayır	evet	6847	25431	7245	3.714	3.51	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam8	alan	hayır	evet	6804	25210	7151	3.705	3.525	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam8	kapanis	hayır	evet	6802	25171	7996	3.701	3.148	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam8	iki	hayır	evet	14424	37835	14921	2.623	2.536	genişlik+umin	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: could not determine number of loop iterations
+tam8	yaz	hayır	evet	40031	34430	18854	0.86	1.826	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam8	cagri	hayır	evet	19122	32086	38377	1.678	0.836	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam8	parametre_icin	hayır	evet	7040	25402	8177	3.608	3.107	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	parametre	hayır	evet	5268	25453	5725	4.832	4.446	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	main	hayır	evet	5238	25263	5769	4.823	4.379	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	icice	hayır	evet	10022	49309	10599	4.92	4.652	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	icin	hayır	evet	5347	25249	5853	4.722	4.314	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	sabit	hayır	evet	5266	25211	5808	4.788	4.341	genişlik+umin	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: could not determine number of loop iterations
+tam16	degisken	hayır	evet	5290	25194	5884	4.763	4.282	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	alan	hayır	evet	5340	25226	5786	4.724	4.36	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	kapanis	hayır	evet	5308	25172	5814	4.742	4.33	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	iki	hayır	evet	11701	37987	12419	3.246	3.059	genişlik+umin	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: could not determine number of loop iterations
+tam16	yaz	hayır	evet	39939	34611	16978	0.867	2.039	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	cagri	hayır	evet	18935	31987	13342	1.689	2.397	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam16	parametre_icin	hayır	evet	5255	25345	5709	4.823	4.439	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	parametre	hayır	evet	4268	25451	4543	5.963	5.602	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	main	hayır	evet	4528	25575	4742	5.648	5.393	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	icice	hayır	evet	7482	49808	7830	6.657	6.361	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	icin	hayır	evet	4210	25318	4465	6.014	5.67	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	sabit	hayır	evet	4241	25623	4586	6.042	5.587	genişlik+umin	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: could not determine number of loop iterations
+tam32	degisken	hayır	evet	4273	25649	4753	6.003	5.396	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	alan	hayır	evet	4130	25359	4734	6.14	5.357	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	kapanis	hayır	evet	4200	25339	4415	6.033	5.739	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	iki	hayır	evet	8067	38271	8610	4.744	4.445	genişlik+umin	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: could not determine number of loop iterations
+tam32	yaz	hayır	evet	39717	34346	16123	0.865	2.13	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	cagri	hayır	evet	15202	31748	10658	2.088	2.979	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam32	parametre_icin	hayır	evet	4498	25274	4656	5.619	5.428	genişlik	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+tam64	parametre	evet	evet	8369	8722	8608	1.042	1.013	aynı	vectorized loop
+tam64	main	evet	evet	7882	8669	8672	1.1	1.0	aynı	vectorized loop
+tam64	icice	evet	evet	13899	14228	14404	1.024	0.988	aynı	vectorized loop
+tam64	icin	evet	evet	7125	7960	7944	1.117	1.002	aynı	vectorized loop
+tam64	sabit	hayır	evet	7789	19989	8187	2.566	2.442	umin	loop not vectorized: could not determine number of loop iterations
+tam64	degisken	evet	evet	7378	8149	8370	1.104	0.974	aynı	vectorized loop
+tam64	alan	evet	evet	7747	8357	8434	1.079	0.991	aynı	vectorized loop
+tam64	kapanis	evet	evet	7636	8179	8328	1.071	0.982	aynı	vectorized loop
+tam64	iki	hayır	evet	16137	28260	16181	1.751	1.746	umin	loop not vectorized: could not determine number of loop iterations
+tam64	yaz	hayır	evet	39940	25060	19468	0.627	1.287	VF4	the cost-model indicates that vectorization is not beneficial
+tam64	cagri	hayır	evet	16401	16784	20719	1.023	0.81	VF4	the cost-model indicates that vectorization is not beneficial
+tam64	parametre_icin	evet	evet	7958	8697	8982	1.093	0.968	aynı	vectorized loop
+kesirli32	parametre	hayır	evet	13028	26013	25576	1.997	1.017	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli32	main	hayır	evet	12973	26068	25633	2.009	1.017	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli32	icice	hayır	evet	25213	51004	49704	2.023	1.026	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli32	icin	hayır	evet	13164	26127	25515	1.985	1.024	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli32	sabit	hayır	evet	13002	30121	25329	2.317	1.189	genişlik+umin+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: could not determine number of loop iterations
+kesirli32	degisken	hayır	evet	12986	26141	25728	2.013	1.016	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli32	alan	hayır	evet	13158	26141	25440	1.987	1.028	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli32	kapanis	hayır	evet	13394	26012	25724	1.942	1.011	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli32	iki	hayır	evet	28976	43526	48363	1.502	0.9	genişlik+umin+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: could not determine number of loop iterations
+kesirli32	yaz	hayır	evet	39982	44436	40325	1.111	1.102	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli32	cagri	hayır	evet	26596	33653	28826	1.265	1.167	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli32	parametre_icin	hayır	evet	12959	25875	25460	1.997	1.016	genişlik+VF4	loop not vectorized: control flow cannot be substituted for a select | loop not vectorized: call instruction cannot be vectorized | loop not vectorized: instruction cannot be vectorized
+kesirli64	parametre	evet	evet	8445	8466	8397	1.002	1.008	aynı	vectorized loop
+kesirli64	main	evet	evet	8016	8610	8852	1.074	0.973	aynı	vectorized loop
+kesirli64	icice	evet	evet	15440	15574	15209	1.009	1.024	aynı	vectorized loop
+kesirli64	icin	evet	evet	8145	8600	8290	1.056	1.037	aynı	vectorized loop
+kesirli64	sabit	hayır	evet	7669	24669	9114	3.217	2.707	umin	loop not vectorized: could not determine number of loop iterations
+kesirli64	degisken	evet	evet	9956	8935	8823	0.897	1.013	aynı	vectorized loop
+kesirli64	alan	evet	evet	8021	8248	8352	1.028	0.988	aynı	vectorized loop
+kesirli64	kapanis	evet	evet	7889	8132	8147	1.031	0.998	aynı	vectorized loop
+kesirli64	iki	hayır	evet	15661	41697	16136	2.662	2.584	umin	loop not vectorized: could not determine number of loop iterations
+kesirli64	yaz	hayır	evet	39939	31929	29410	0.799	1.086	VF4	the cost-model indicates that vectorization is not beneficial
+kesirli64	cagri	hayır	evet	27095	27718	24716	1.023	1.121	VF4	the cost-model indicates that vectorization is not beneficial
+kesirli64	parametre_icin	evet	evet	8210	8532	8921	1.039	0.956	aynı	vectorized loop
