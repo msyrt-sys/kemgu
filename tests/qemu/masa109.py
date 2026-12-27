@@ -92,13 +92,13 @@ class ArmMasa(Masa):
         git(self.c.q, 500, 450, *BOY)
 
     def gorev(self):
-        # ARM'da ikinci işi ilk terminalden başlat. Ayrı HTTP komutu gerekmez.
+        # İlk terminalin içeriğini değiştirmeden ikinci işi ayrı pencerede başlat.
         self.ac(6)
         self.denetle('Görev yöneticisi', GOREV, 'Görev yöneticisi')
-        self.c.vurus('tab', 'alt')
-        hucre(self.c, 72, 68, 'Terminal 1', arka=ODAK)
+        self.ac(0)
+        hucre(self.c, 104, 84, 'Terminal 3', arka=ODAK)
         self.c.input('calistir /ev/bin/yuk.elf')
-        hucre(self.c, 72, 108, 'Gorev yuku hazir', satirlar=5, sure=20)
+        hucre(self.c, 104, 124, 'Gorev yuku hazir', satirlar=5, sure=20)
         self.c.vurus('tab', 'alt')
         hucre(self.c, 240, 164, '/ev/bin/yuk.elf', sure=20)
         self.c.tikla(120, 169)
@@ -108,6 +108,8 @@ class ArmMasa(Masa):
         hucre(self.c, 88, 276, 'Sonlandırma istendi', sure=20)
         hucre(self.c, 240, 164, '       ', sure=20)
         self.denetle('Durdur', GOREV, 'Görev yöneticisi')
+        self.c.vurus('f4', 'alt')
+        hucre(self.c, 104, 84, 'Terminal 3', arka=ODAK)
         self.kapat('Görev yöneticisi')
 
 
