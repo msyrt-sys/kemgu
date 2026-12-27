@@ -843,6 +843,9 @@ test/cg_korpus/cg_kod_metin.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kol_ifade.kem	484c43a3afbbe471b596708a6df6c03d5da737253b330f1afcf57cb78df1f925	bölge	-	-	-	{"dizi":"G","ortam":""}
 test/cg_korpus/cg_kol_ifade.kem	=	yapı	-	-	-	{"imza":["art:void","main:i32","tuket:i32"],"volatile":0}
 test/cg_korpus/cg_kol_ifade.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_kosul_yigin.kem	a7b47dc743b7ff436cd6ecb3f440ad1b8cf9ff967f49d0510f66d8433413b576	bölge	-	-	-	{"dizi":"GGGGG","ortam":"B"}
+test/cg_korpus/cg_kosul_yigin.kem	=	yapı	-	-	-	{"imza":["N.al:i32","birlik:i32","cesit_oku:i32","deger_oku:i32","eleman:i32","eleman_al:i32","erken_ver:i32","gecici_adresi:i32","generic$i64:i32","generic:i32","govde:i32","goze_adresi:i32","ic_ice:i32","ic_uzun:i32","kapanis:i32","kapanis_govdesi:i32","kisa_ve:i32","kisa_veya:i32","kutu_bak$i32:i1","kutu_bak$i64:i1","kutu_bak:i1","lambda_0:i32","lambda_1:i32","literal:i32","main:i32","metot:i32","oku:i32","sec_oku:i32","sec_yap:{i8,%N}","secimlik:i32","vek:<4xi32>","vektorlu:i32","yap:{i32,i32}"],"volatile":0}
+test/cg_korpus/cg_kosul_yigin.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kosulda_yapi_literali.kem	c08f005441c3e2cf95ded15417e7997ff3e91756d933b0428f78462257f5de3d	bölge	-	-	-	{"dizi":"GGG","ortam":""}
 test/cg_korpus/cg_kosulda_yapi_literali.kem	=	yapı	-	-	-	{"imza":["H.bul:{i8,i32}","f:i32","main:i32"],"volatile":0}
 test/cg_korpus/cg_kosulda_yapi_literali.kem	=	çalışma	42	boş	[]	-

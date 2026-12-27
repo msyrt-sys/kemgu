@@ -238,6 +238,7 @@ yapı Ayr {
     sc_slot: metin;        // B4: ve/veya kısa-devre i32 slot reg'i — fn girişinde (entry) BİR KEZ alloca, tüm ve/veya tekrar kullanır (döngü-içi alloca yığın taşmasını önler)
     rho_iter: metin;       // F4.3: en-dış döngü ρ_iter IR reg ("%N") — gövde-girişinde yarat, her gövde-çıkışında serbest; ""=döngü-dışı
     dongu_d: tam32;        // F4.3: emisyon döngü-derinliği (0=döngü-dışı; 1=en-dış → ρ_iter sahibi; >1=iç, ρ_iter'a dokunmaz)
+    yuva_say: tam32;       // [D-1160] açılan yığın yuvası sayısı (`yuva_ac`): döngü koşulu yuva açtı mı
     ciplak_aktif: tam32;   // D-256: aktif fn çıplak mı (1) → ρ_iter (döngü region-prologue) DA bastırılır (C paritesi)
     // D-300: lifted-lambda kuyruğu (görev_başlat closure emisyonu). Lambda düğümü
     // görev_başlat argümanında görüldüğünde: (a) mangled ad atanır + fat value/env
@@ -4121,6 +4122,13 @@ işlev yeni_reg(p: &değişken Ayr) -> tam32 {
 }
 // [D-1012] Küresel ad (`@` hariç): ASCII dışı ad tırnaklanır (C81-004). Tırnak kuralı `ir_tip_ad` ile tek yerde.
 işlev ir_kur_ad(s: metin) -> metin { değişken t: metin = ir_tip_ad(s); ver metin_kes(t, 1, metin_uzunluk(t) - 1); }
+// [D-1160] Yığın yuvası açan TEK yer. Döngü üreticisi `yuva_say`dan koşulun yuva açıp açmadığını öğrenir; `alloca`yı elle
+// yazmak o döngüde yığını her turda büyütür (`calistir_yigin_geri` IR'da arar).
+işlev yuva_ac(p: &değişken Ayr, r: metin, t: metin) -> tam32 {
+    p.yuva_say = p.yuva_say + 1;
+    yaz_str("  "); yaz_str(r); yaz_str(" = alloca "); yaz_str(t); yb(10);
+    ver 0;
+}
 işlev reg_str(r: tam32) -> metin { ver metin_birlestir("%", tam64_str(r olarak tam64)); }
 // D-409: YEREL TİP ADI (`%Ad`). LLVM'de ASCII-dışı ya da özel karakter içeren
 // adlar TIRNAKLANMALIDIR: `%"Köşe"`. Self-host tırnaksız `%Köşe` yayıyordu ve
@@ -5052,7 +5060,7 @@ işlev bg_kur(p: &değişken Ayr) -> tam32 {
     eğer k < 0 { ver 0; }
     eğer dizi_al(p.bg_der, k) <= p.dongu_d { ver 0; }
     değişken r: metin = reg_str(yeni_reg(p));
-    yaz_str("  "); yaz_str(r); yaz_str(" = alloca { i32, i32 }"); yb(10);
+    yuva_ac(p, r, "{ i32, i32 }");
     yaz_str("  store { i32, i32 } { i32 0, i32 -1 }, ptr "); yaz_str(r); yb(10);
     dizi_yaz(p.cg_abg, y, r);
     ver 0;
@@ -5532,7 +5540,7 @@ işlev desen_tumu_bagla(p: &değişken Ayr, skr: tam32, ad: metin, deger: metin,
         j = cg_ara(p, dizi_al(p.a_deg, skr));
     }
     değişken ar: metin = reg_str(yeni_reg(p));
-    yaz_str("  "); yaz_str(ar); yaz_str(" = alloca "); yaz_str(tip); yb(10);
+    yuva_ac(p, ar, tip);
     yaz_str("  store "); yaz_str(tip); yaz_str(" "); yaz_str(deger); yaz_str(", ptr "); yaz_str(ar); yb(10);
     değişken stn: tam32 = 0 - 1;
     eğer j < 0 { stn = deger_tn(p, skr); }   // eklemeden önce: skrutini aynı adı kullanabilir (`eşleş f(x) { x => .. }`)
@@ -5575,7 +5583,7 @@ işlev desen_ad_bagla(p: &değişken Ayr, ad: metin, v: metin, t: metin, tn: tam
     değişken y: metin = t;
     eğer metin_esit(t, "i1") { d = zext_i1(p, v); y = "i32"; }   // birlik yuvasında i1 duran `mantıksal`, yerelde i32
     değişken a: metin = reg_str(yeni_reg(p));
-    yaz_str("  "); yaz_str(a); yaz_str(" = alloca "); yaz_str(y); yb(10);
+    yuva_ac(p, a, y);
     yaz_str("  store "); yaz_str(y); yaz_str(" "); yaz_str(d); yaz_str(", ptr "); yaz_str(a); yb(10);
     cg_var_ekle(p, ad, a, y, "", elem);
     cg_var_tnden(p, tn);
@@ -10094,7 +10102,7 @@ işlev dizi_eleman_bek_ll(elem: metin) -> metin {
 işlev dizi_yapi_ekle_emit(p: &değişken Ayr, bolge: metin, dr: metin,
                           et: metin, val: metin) -> tam32 {
     değişken ts: tam32 = yeni_reg(p);
-    yaz_str("  "); yaz_str(reg_str(ts)); yaz_str(" = alloca "); yaz_str(et); yb(10);
+    yuva_ac(p, reg_str(ts), et);
     yaz_str("  store "); yaz_str(et); yaz_str(" "); yaz_str(val);
     yaz_str(", ptr "); yaz_str(reg_str(ts)); yb(10);
     yaz_str("  call void @kdl_dizi_ekle_yapi(ptr "); yaz_str(bolge);
@@ -10104,7 +10112,7 @@ işlev dizi_yapi_ekle_emit(p: &değişken Ayr, bolge: metin, dr: metin,
 }
 işlev dizi_yapi_al_emit(p: &değişken Ayr, arr: metin, i: metin, et: metin) -> metin {
     değişken dst: tam32 = yeni_reg(p);
-    yaz_str("  "); yaz_str(reg_str(dst)); yaz_str(" = alloca "); yaz_str(et); yb(10);
+    yuva_ac(p, reg_str(dst), et);
     yaz_str("  call void @kdl_dizi_al_yapi(ptr "); yaz_str(arr);
     yaz_str(", i32 "); yaz_str(i); yaz_str(", ptr "); yaz_str(reg_str(dst));
     yaz_str(")"); yb(10);
@@ -10137,7 +10145,7 @@ işlev gecici_eleman(p: &değişken Ayr, yon: metin, arr: metin, i: metin, yuva:
 işlev dizi_yapi_yaz_emit(p: &değişken Ayr, arr: metin, i: metin,
                          et: metin, val: metin) -> tam32 {
     değişken ts: tam32 = yeni_reg(p);
-    yaz_str("  "); yaz_str(reg_str(ts)); yaz_str(" = alloca "); yaz_str(et); yb(10);
+    yuva_ac(p, reg_str(ts), et);
     yaz_str("  store "); yaz_str(et); yaz_str(" "); yaz_str(val);
     yaz_str(", ptr "); yaz_str(reg_str(ts)); yb(10);
     yaz_str("  call void @kdl_dizi_yaz_yapi(ptr "); yaz_str(arr);
@@ -10222,7 +10230,7 @@ işlev fat_cagri_uret(p: &değişken Ayr, fv: metin, kret: metin,
     yaz_str("  "); yaz_str(reg_str(kenv));
     yaz_str(" = extractvalue { ptr, ptr } "); yaz_str(fv); yaz_str(", 1"); yb(10);
     değişken kslot: tam32 = yeni_reg(p);
-    yaz_str("  "); yaz_str(reg_str(kslot)); yaz_str(" = alloca "); yaz_str(kret); yb(10);
+    yuva_ac(p, reg_str(kslot), kret);
     değişken knul: tam32 = yeni_reg(p);
     yaz_str("  "); yaz_str(reg_str(knul));
     yaz_str(" = icmp eq ptr "); yaz_str(reg_str(kenv)); yaz_str(", null"); yb(10);
@@ -10410,7 +10418,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                 eğer bayt(p.beklenen_ll, 0) == 123 {
                     değişken agg: metin = p.beklenen_ll;
                     değişken ar: metin = reg_str(yeni_reg(p));
-                    yaz_str("  "); yaz_str(ar); yaz_str(" = alloca "); yaz_str(agg); yb(10);
+                    yuva_ac(p, ar, agg);
                     değişken g0: metin = reg_str(yeni_reg(p));
                     yaz_str("  "); yaz_str(g0); yaz_str(" = getelementptr "); yaz_str(agg);
                     yaz_str(", ptr "); yaz_str(ar); yaz_str(", i32 0, i32 0"); yb(10);
@@ -10510,7 +10518,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     değişken disc: tam32 = cesit_disc(p, hcad, hvary);
                     değişken ofs: tam32 = cesit_var_ofset(p, hcad, disc);
                     değişken ar: metin = reg_str(yeni_reg(p));
-                    yaz_str("  "); yaz_str(ar); yaz_str(" = alloca "); yaz_str(agg); yb(10);
+                    yuva_ac(p, ar, agg);
                     değişken g0: metin = reg_str(yeni_reg(p));
                     yaz_str("  "); yaz_str(g0); yaz_str(" = getelementptr "); yaz_str(agg); yaz_str(", ptr "); yaz_str(ar); yaz_str(", i32 0, i32 0"); yb(10);
                     yaz_str("  store i8 "); yaz_str(tam64_str(disc olarak tam64)); yaz_str(", ptr "); yaz_str(g0); yb(10);
@@ -10576,7 +10584,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     eğer metin_esit(fad, "hata") { tag = 1; pf = 2; }
                     değişken pt: metin = agg_alan(agg, pf);
                     değişken ar: metin = reg_str(yeni_reg(p));
-                    yaz_str("  "); yaz_str(ar); yaz_str(" = alloca "); yaz_str(agg); yb(10);
+                    yuva_ac(p, ar, agg);
                     değişken g0: metin = reg_str(yeni_reg(p));
                     yaz_str("  "); yaz_str(g0); yaz_str(" = getelementptr "); yaz_str(agg);
                     yaz_str(", ptr "); yaz_str(ar); yaz_str(", i32 0, i32 0"); yb(10);
@@ -10683,8 +10691,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             yaz_str("  "); yaz_str(reg_str(tg));
             yaz_str(" = zext i1 "); yaz_str(reg_str(isn)); yaz_str(" to i8"); yb(10);
             değişken slot: tam32 = yeni_reg(p);
-            yaz_str("  "); yaz_str(reg_str(slot));
-            yaz_str(" = alloca { i8, ptr, ptr }"); yb(10);
+            yuva_ac(p, reg_str(slot), "{ i8, ptr, ptr }");
             değişken f0: tam32 = yeni_reg(p);
             yaz_str("  "); yaz_str(reg_str(f0));
             yaz_str(" = getelementptr { i8, ptr, ptr }, ptr "); yaz_str(reg_str(slot));
@@ -10858,7 +10865,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             p.son_tip = ktt; kt = int_uydur(p, kt, "i16", 0);
             p.son_tip = izt; iz = int_uydur(p, iz, "i16", 0);
             değişken slot: metin = reg_str(yeni_reg(p));
-            yaz_str("  "); yaz_str(slot); yaz_str(" = alloca %kdl_yetki"); yb(10);
+            yuva_ac(p, slot, "%kdl_yetki");
             yaz_str("  call void @kdl_yetki_olustur(ptr "); yaz_str(slot);
             yaz_str(", i16 "); yaz_str(kt); yaz_str(", i16 "); yaz_str(iz); yaz_str(")"); yb(10);
             değişken yv: metin = reg_str(yeni_reg(p));
@@ -10878,7 +10885,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             eğer metin_esit(adr, "") {
                 değişken v: metin = ifade_uret(p, an);
                 değişken ts: metin = reg_str(yeni_reg(p));
-                yaz_str("  "); yaz_str(ts); yaz_str(" = alloca %kdl_yetki"); yb(10);
+                yuva_ac(p, ts, "%kdl_yetki");
                 yaz_str("  store %kdl_yetki "); yaz_str(v); yaz_str(", ptr "); yaz_str(ts); yb(10);
                 adr = ts;
             }
@@ -10903,11 +10910,11 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             değişken dys: metin = dy;
             eğer dy_ref == yanlış {
                 dys = reg_str(yeni_reg(p));
-                yaz_str("  "); yaz_str(dys); yaz_str(" = alloca %kdl_yetki"); yb(10);
+                yuva_ac(p, dys, "%kdl_yetki");
                 yaz_str("  store %kdl_yetki "); yaz_str(dy); yaz_str(", ptr "); yaz_str(dys); yb(10);
             }
             değişken dos: metin = reg_str(yeni_reg(p));
-            yaz_str("  "); yaz_str(dos); yaz_str(" = alloca %kdl_yetki"); yb(10);
+            yuva_ac(p, dos, "%kdl_yetki");
             yaz_str("  call void @kdl_yetki_delege(ptr "); yaz_str(dos); yaz_str(", ptr ");
             yaz_str(dys); yaz_str(", i16 "); yaz_str(di); yaz_str(")"); yb(10);
             değişken dv: metin = reg_str(yeni_reg(p));
@@ -11456,7 +11463,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     }
                     eğer metin_uzunluk(adr) == 0 {
                         adr = reg_str(yeni_reg(p));
-                        yaz_str("  "); yaz_str(adr); yaz_str(" = alloca "); yaz_str(mrt); yb(10);
+                        yuva_ac(p, adr, mrt);
                         yaz_str("  store "); yaz_str(mrt); yaz_str(" "); yaz_str(mrv); yaz_str(", ptr "); yaz_str(adr); yb(10);
                     }
                     mrv = adr; mrt = "ptr";
@@ -12025,7 +12032,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
             değişken at: metin = p.son_tip;
             değişken ats: tam32 = yeni_reg(p);
             değişken atss: metin = reg_str(ats);
-            yaz_str("  "); yaz_str(atss); yaz_str(" = alloca "); yaz_str(at); yb(10);
+            yuva_ac(p, atss, at);
             yaz_str("  store "); yaz_str(at); yaz_str(" "); yaz_str(av);
             yaz_str(", ptr "); yaz_str(atss); yb(10);
             p.son_tip = "ptr"; p.son_ref = "";
@@ -12203,7 +12210,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
         }
         değişken ap: tam32 = yeni_reg(p);
         değişken apr: metin = reg_str(ap);
-        yaz_str("  "); yaz_str(apr); yaz_str(" = alloca "); yaz_str(lltip); yb(10);
+        yuva_ac(p, apr, lltip);
         i = 0;
         iken i < dizi_boyut(a_deg) {
             değişken g: tam32 = yeni_reg(p);
@@ -12619,7 +12626,7 @@ işlev ifade_uret_ic(p: &değişken Ayr, idx: tam32) -> metin {
                     }
                 }
                 değişken ar: metin = reg_str(yeni_reg(p));
-                yaz_str("  "); yaz_str(ar); yaz_str(" = alloca "); yaz_str(agg); yb(10);
+                yuva_ac(p, ar, agg);
                 değişken g0: metin = reg_str(yeni_reg(p));
                 yaz_str("  "); yaz_str(g0); yaz_str(" = getelementptr "); yaz_str(agg); yaz_str(", ptr "); yaz_str(ar); yaz_str(", i32 0, i32 0"); yb(10);
                 yaz_str("  store i8 "); yaz_str(tam64_str(cesit_disc(p, cad, vary) olarak tam64)); yaz_str(", ptr "); yaz_str(g0); yb(10);
@@ -12839,13 +12846,17 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         değişken Lhead: metin = yeni_label(p);
         değişken Lbody: metin = yeni_label(p);
         değişken Lend: metin = yeni_label(p);
+        // [D-1160] Koşul da her turda yuva açabilir (`d[0].a`, `f(&g())`): o zaman gövde sonu DÖNGÜ ÖNCESİNE döner. Koşul yuva
+        // açmıyorsa kayıt gövdenin başında kalır (aynı bloktaki kayıt/geri alma çiftini LLVM siler; baştaki kullanılmayan kayıt da silinir).
+        değişken dss: metin = yigin_kaydet(p);
+        değişken ys: tam32 = p.yuva_say;
         br_to(p, Lhead);
         etiket_yaz(p, Lhead);
         değişken c: metin = kosul_i1(p, ifade_uret(p, dizi_al(p.cocuk, cb)));
         yaz_str("  br i1 "); yaz_str(c); yaz_str(", label %"); yaz_str(Lbody);
         yaz_str(", label %"); yaz_str(Lend); yb(10); p.bb_term = 1;
         etiket_yaz(p, Lbody);
-        değişken dss: metin = yigin_kaydet(p);   // [D-763] tur yığını (gövde sonunda geri)
+        eğer p.yuva_say == ys { dss = yigin_kaydet(p); }   // [D-763] tur yığını (gövde sonunda geri)
         // F4.3 a2: en-dış döngü (dongu_d 0→1) → gövde-girişinde ρ_iter YARAT (per-iterasyon;
         // Lbody re-entry → %ri her iter yeniden). İç döngü (dongu_d>1) ρ_iter'a dokunmaz.
         p.dongu_d = p.dongu_d + 1;
@@ -12913,11 +12924,11 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         yaz_str("  "); yaz_str(nr); yaz_str(" = call i32 @kdl_dizi_boyut(ptr "); yaz_str(kp); yaz_str(")"); yb(10);
         // i alloca = 0
         değişken ia: metin = reg_str(yeni_reg(p));
-        yaz_str("  "); yaz_str(ia); yaz_str(" = alloca i32"); yb(10);
+        yuva_ac(p, ia, "i32");
         yaz_str("  store i32 0, ptr "); yaz_str(ia); yb(10);
         // x alloca (eleman) + döngü değişkenini bağla
         değişken xa: metin = reg_str(yeni_reg(p));
-        yaz_str("  "); yaz_str(xa); yaz_str(" = alloca "); yaz_str(et); yb(10);
+        yuva_ac(p, xa, et);
         // CG-SCOPE: döngü değişkeni `dvar` yalnız gövdede görünür. Bağlamadan önce
         // slice'ı al; döngü çıkışında kapat (dış aynı-ad bağlamasını shadow'lamasın).
         değişken kapsam_bas: tam32 = dizi_boyut(p.cg_ad);
@@ -13208,7 +13219,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         eğer metin_esit(areg, "") {
             değişken a: tam32 = yeni_reg(p);
             areg = reg_str(a);
-            yaz_str("  "); yaz_str(areg); yaz_str(" = alloca "); yaz_str(vtip); yb(10);
+            yuva_ac(p, areg, vtip);
         }
         yaz_str("  store "); yaz_str(vtip); yaz_str(" "); yaz_str(v); yaz_str(", ptr "); yaz_str(areg); yb(10);
         // C003: sonuç annotasyonunun yük bilgisi [] başlangıç bağlamı değildir.
@@ -13333,7 +13344,7 @@ işlev deyim_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
                     gyi = ifade_uret(p, dizi_al(p.cocuk, dizi_al(p.a_cb, gyk) + 1));
                     gyi = indeks_uydur(p, gyi, dizi_al(p.cocuk, dizi_al(p.a_cb, gyk) + 1));
                     gyy = reg_str(yeni_reg(p));
-                    yaz_str("  "); yaz_str(gyy); yaz_str(" = alloca %"); yaz_str(gosterilen_yapi(p, gyk)); yb(10);
+                    yuva_ac(p, gyy, metin_birlestir("%", gosterilen_yapi(p, gyk)));
                     p.gyd = gyk; p.gya = gyy;
                     gecici_eleman(p, "al", gyt, gyi, gyy);
                 }
@@ -13477,7 +13488,7 @@ işlev alloca_hoist_pass(p: &değişken Ayr, idx: tam32) -> tam32 {
             değişken tip: metin = ll_tip(p, dizi_al(p.cocuk, dizi_al(p.a_cb, idx)));
             değişken r: tam32 = yeni_reg(p);
             değişken rs: metin = reg_str(r);
-            yaz_str("  "); yaz_str(rs); yaz_str(" = alloca "); yaz_str(tip); yb(10);
+            yuva_ac(p, rs, tip);
             dizi_ekle(p.pa_node, idx);
             dizi_ekle(p.pa_reg, rs);
         }
@@ -15430,7 +15441,7 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
     yaz_str("entry:"); yb(10);
     // [D-1017] `ve`/`veya` yuvası kapanışın KENDİ girişinde: önce kapsayan işlevin yazmacı kullanılıyordu (LLVM-RED).
     değişken lsc: tam32 = yeni_reg(p);
-    yaz_str("  "); yaz_str(reg_str(lsc)); yaz_str(" = alloca i32"); yb(10);
+    yuva_ac(p, reg_str(lsc), "i32");
     p.sc_slot = reg_str(lsc);
     // Parametreleri alloca'ya indir (gövde isimle erişir; islev_uret aynası).
     pi = 0;
@@ -15441,7 +15452,7 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
             değişken pir: metin = ll_tip(p, son_cocuk(p, pn2));
             değişken pad: metin = dizi_al(p.a_deg, pn2);
             değişken pa: tam32 = yeni_reg(p);
-            yaz_str("  "); yaz_str(reg_str(pa)); yaz_str(" = alloca "); yaz_str(pir); yb(10);
+            yuva_ac(p, reg_str(pa), pir);
             yaz_str("  store "); yaz_str(pir); yaz_str(" %a"); yaz_str(tam64_str(lpk olarak tam64));
             lpk = lpk + 1;
             yaz_str(", ptr "); yaz_str(reg_str(pa)); yb(10);
@@ -15463,7 +15474,7 @@ işlev lam_emit(p: &değişken Ayr, qi: tam32) -> tam32 {
         yaz_str("  "); yaz_str(reg_str(lv)); yaz_str(" = load "); yaz_str(cir);
         yaz_str(", ptr "); yaz_str(reg_str(gp)); yb(10);
         değişken al: tam32 = yeni_reg(p);
-        yaz_str("  "); yaz_str(reg_str(al)); yaz_str(" = alloca "); yaz_str(cir); yb(10);
+        yuva_ac(p, reg_str(al), cir);
         yaz_str("  store "); yaz_str(cir); yaz_str(" "); yaz_str(reg_str(lv));
         yaz_str(", ptr "); yaz_str(reg_str(al)); yb(10);
         // [D-876] spawn yerinde okunan yan kanalları geri yükle (G21: iç tip · G24: eleman tipi/işaretsizlik/metin).
@@ -15853,7 +15864,7 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
             değişken pt: metin = param_tip(p, c);
             değişken a: tam32 = yeni_reg(p);
             değişken areg: metin = reg_str(a);
-            yaz_str("  "); yaz_str(areg); yaz_str(" = alloca "); yaz_str(pt); yb(10);
+            yuva_ac(p, areg, pt);
             yaz_str("  store "); yaz_str(pt); yaz_str(" %a"); yaz_str(tam64_str(pj olarak tam64));
             yaz_str(", ptr "); yaz_str(areg); yb(10);
             cg_var_ekle(p, dizi_al(p.a_deg, c), areg, pt, param_ref_yapi(p, c), param_elem(p, c));
@@ -15959,7 +15970,7 @@ işlev islev_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     // zararsız (entry alloca). Reuse sound: her ve/veya load'u sonraki store'dan önce
     // materyalize olur (iç-içe/ardışık ve/veya çakışmaz).
     değişken sc: tam32 = yeni_reg(p);
-    yaz_str("  "); yaz_str(reg_str(sc)); yaz_str(" = alloca i32"); yb(10);
+    yuva_ac(p, reg_str(sc), "i32");
     p.sc_slot = reg_str(sc);
     // [D-543/D-544] Kanal ömrü kanıtı — gövde BLOK'u üzerinde kurulur.
     p.kanal_dn = []; p.kanal_yv = [];
@@ -16986,7 +16997,7 @@ işlev tah_yukselt_emit(p: &değişken Ayr, deger: tam32, v: metin, vt: metin, h
     p.tah_gerek = 1;
     değişken slot: metin = reg_str(yeni_reg(p));
     değişken sp: metin = reg_str(yeni_reg(p));
-    yaz_str("  "); yaz_str(slot); yaz_str(" = alloca "); yaz_str(vt); yb(10);
+    yuva_ac(p, slot, vt);
     yaz_str("  store "); yaz_str(vt); yaz_str(" "); yaz_str(v); yaz_str(", ptr "); yaz_str(slot); yb(10);
     yaz_str("  "); yaz_str(sp); yaz_str(" = call ptr @llvm.stacksave.p0()"); yb(10);
     // [D-841] A4a-1: runtime dolaylı çağrı yapmaz — başla / yürüyücü + kdl.tasi.isle / bitir burada
@@ -17031,8 +17042,8 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     değişken es: metin = reg_str(yeni_reg(p));
     değişken r0: metin = reg_str(yeni_reg(p));
     değişken e0: metin = reg_str(yeni_reg(p));
-    yaz_str("  "); yaz_str(rs); yaz_str(" = alloca ptr"); yb(10);
-    yaz_str("  "); yaz_str(es); yaz_str(" = alloca i64"); yb(10);
+    yuva_ac(p, rs, "ptr");
+    yuva_ac(p, es, "i64");
     yaz_str("  call void @kdl_tahliye_etkinlestir()"); yb(10);   // [D-838] elle başlık → küresel
     yaz_str("  "); yaz_str(r0); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
     yaz_str("  store ptr "); yaz_str(r0); yaz_str(", ptr "); yaz_str(rs); yb(10);
@@ -33468,7 +33479,7 @@ işlev ayr_olustur(kaynak: metin) -> Ayr {
         lbl: 0, bb_term: 0,
         ea_devam: [], ea_derinlik: 0, ds_ad: [], ds_dz: [], ds_n: 0, ds_yig: [], ds_yn: 0, ds_alici: 0 - 1, ds_onb_ad: [], ds_onb_r: [], fn_mo: [], fn_ad: [], fh_k: [], fh_kap: 0, fh_boy: 0, gh_k: [], gh_kap: 0, gh_boy: 0, yh_k: [], yh_kap: 0, yh_boy: 0, kuh_k: [], kuh_kap: 0, kuh_boy: 0, fgh_k: [], fgh_kap: 0, fgh_boy: 0, sih_k: [], sih_kap: 0, sih_boy: 0, sih_snr: [], sih_son: [], oh_k: [], oh_kap: 0, oh_boy: 0, oh_snr: [], oh_son: [], gch_k: [], gch_kap: 0, gch_boy: 0, gch_ad: [], gch_snr: [], gch_son: [], dob_k: [], dob_kap: 0, dob_boy: 0, ut_kok: 0 - 1, ut_ad: [], ut_k: [], ut_kap: 0, pih_k: [], pih_kap: 0, pih_boy: 0, sh_k: [], sh_kap: 0, sh_boy: 0, fn_yerlesik_n: 0, fn_ret: [], fn_risz: [], fn_relem: [], fn_reisz: [], fn_remet: [], fn_node: [], son_tip: "i32", cur_ret: "i32", cur_ret_elem: "", rho_ref: "%rho",
         uyg_somut: 0,
-        bk_node: [], bk_durum: [], ky_node: [], ky_base: 0, ky_iter_node: [], ky_iter_base: 0, k_modu: 0, kanal_dn: [], kanal_yv: [], kanit_kok: 0 - 1, k_derin: 0, gorev_lam: 0 - 1, rho_tp: [], gyd: 0 - 1, gya: "", bsz: [], rho_yerel: "", metod_ad: [], uygula_hedef: "", mod_onek: "", gz_iz: 0, goz_k: [], goz_a: [], goz_b: [], gzb_k: [], gzb_sat: [], gzb_sut: [], gzb_mod: [], gizli_var: 0, sc_slot: "", rho_iter: "", dongu_d: 0, ciplak_aktif: 0,
+        bk_node: [], bk_durum: [], ky_node: [], ky_base: 0, ky_iter_node: [], ky_iter_base: 0, k_modu: 0, kanal_dn: [], kanal_yv: [], kanit_kok: 0 - 1, k_derin: 0, gorev_lam: 0 - 1, rho_tp: [], gyd: 0 - 1, gya: "", bsz: [], rho_yerel: "", metod_ad: [], uygula_hedef: "", mod_onek: "", gz_iz: 0, goz_k: [], goz_a: [], goz_b: [], gzb_k: [], gzb_sat: [], gzb_sut: [], gzb_mod: [], gizli_var: 0, sc_slot: "", rho_iter: "", dongu_d: 0, yuva_say: 0, ciplak_aktif: 0,
         pa_node: [], pa_reg: [], pa_base: 0,
         lam_node: [], lam_ad: [], lam_capbase: [], lam_capcount: [], lam_capisim: [], lam_captn: [], lam_capimza: [], lam_capir: [], lam_capelem: [], lam_capelem2: [], lam_capic: [], lam_capref: [], lam_capbit: [], lam_sayac: 0, lam_i64: 0, lam_ret: [], lam_bek_ret: "", son_lam_ret: "",
         str_deg: [],

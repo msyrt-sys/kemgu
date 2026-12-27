@@ -1057,7 +1057,7 @@
 - [x] G172 (✓ 2026-12-26: varsayılan `yerlesik.md`de, örnek şeritten bağımsız) [S] (D-1110 sırasında ölçüldü, D-1076'dan beri) `calistir_anotasyon` kırmızı: `cg_vektor_yukle.kem:98` `f: vektör<kesirli32, 2> = vektor_doldur(0.5)` annotasyonu silinince
       42 → 9, sessiz. Bağlamsız `vektor_doldur` 4 şerit varsayar (D-1037), `vektor_yukle` ise V011 verir. Karar: `vektor_doldur` da V011 versin (kabul edilen programı daraltır)
       ya da 4 şerit dil tanımına yazılsın ve örnek şeritleri tek tek sınasın.
-- [ ] G171 [M] (D-1110 sırasında ölçüldü, eski, ÇÖKME) `iken` KOŞULUNDAKİ geçici yığını her turda büyütüyor: `iken d[0].a + i < 5000000` (d: Dizi<yapı>) `-O0/-O1/-O2`de
+- [x] G171 (✓ D-1160) [M] (D-1110 sırasında ölçüldü, eski, ÇÖKME) `iken` KOŞULUNDAKİ geçici yığını her turda büyütüyor: `iken d[0].a + i < 5000000` (d: Dizi<yapı>) `-O0/-O1/-O2`de
       SEGFAULT; `iken f(&d[0]) + i < n` yalnız `-O0`da. D-753/D-763 yığın kaydını gövdenin başında alıyor, koşul onun dışında. Öneri: `yigin_kaydet` döngü başlığına
       (koşuldan önce) taşınsın; bütün döngülerin IR'ı değişir, altın yapı tablosu ve kabuk süresi yeniden ölçülmeli.
 - [x] G111 (✓ D-1054) [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
@@ -6547,3 +6547,17 @@
 - 2026-12-26 — **D-1143 (G185): `runtime/kdl_kanal.c`/`.h` kaldırıldı.** Sayım: tek kullanıcı `test/bare_metal/kanal_arm.c` (`calistir_kanal_test_arm`). Örnek artık çekirdeğin kendi kanalını
   (`kem_heap.kem` kanal bölümü, `cekirdek_bolum.py` ile ayrılıp arm64'e derlenir) bağlıyor; iki görev, kapasite 3, 10 ileti yeşil (KVM'de gerçek ARM çekirdeği). Boş işaretçi dönen yol
   dosyayla birlikte gitti: ortak kanal ya kurulur ya panik verir. `selfhost/codegen.kem` satır 7533'teki yorum eski dosya adını anıyor (bu dalda dokunulmadı).
+- 2026-12-27 D-1160 (G171, H3, ÇÖKME): `iken` KOŞULUNUN açtığı yığın yuvası da her turda geri veriliyor. D-763 kaydı gövdenin başında alıyordu, koşul onun
+  dışındaydı: `iken d[0].a + i < n` her turda 16 bayt bırakıp uzun döngüde SEGFAULT veriyordu. Ölçüm: 27 şekil × (`-O0`, `-O2`) × (8 MB, 256 KB yığın) × (`--tahliye`
+  var, yok), 5 milyon tur. Önce 17 şekil çöküyordu (yapı öğesi, `&d[0]`, `&g()`, yapı/birlik/`seçimlik` argümanı, kapanış çağrısı, `ve`/`veya`nın iki yanı, generic,
+  vektör, kapanış gövdesindeki döngü, erken `ver`li döngü); üçü yalnız `-O0`da. Şimdi hepsi geçiyor. Sağlam çıkanlar: `için` koleksiyonu (bir kez hesaplanır),
+  `eşleş` konusu ve gövde içindeki her şey (D-763 kaydı kapsıyor), `iken doğru`nun tahliyeli biçimi. Dilde `devam`/`kır` yok.
+  Çözüm: döngüden ÖNCE bir kayıt; koşul yuva açtıysa gövde sonu ona döner, açmadıysa kayıt eskisi gibi gövdenin başında (LLVM aynı bloktaki çifti siler; baştaki
+  kullanılmayan kayıt da silinir). Geri alma yine yalnız gövdenin sonunda, yani D-763'ün kesme tuzağı açılmadı. "Yuva açtı mı" sorusunu ağaçtan tahmin yok:
+  bütün `alloca`lar tek yerden (`yuva_ac`) geçiyor ve sayılıyor. Yuvaları işlev girişine taşımak elendi: IR akarak yazılıyor, giriş bloğu koşuldan önce kapanıyor.
+  Yapısal kapı: `calistir_yigin_geri` artık IR'da döngü içi her `alloca` için, ondan ÖNCE alınmış kayda dönen geri alma arıyor (`tools/derleme/yigin_dongu.py`,
+  baskınlık çözümlemesi); 390 korpus birimi + birleşik kabuk; ayrıca `cg_kosul_yigin.kem`i 5 milyon tur ve 256 KB yığınla koşuyor. Depodaki IR veren 2518
+  `.kem`de korumasız `alloca` 843 → 0 (95 dosya; çekirdekte `gz_baslik`, `gz_yaz_govde`, `kb_ac`, `kd_iz_ozet` dahil). Sabotaj: eski derleyicide kapı 3/9; bir
+  `alloca` elle yazılınca (sayaç atlanınca) kırmızı.
+  Bedel: IR +%0,6; birleşik kabuğun metin kesimi 56 bayt KÜÇÜLDÜ; CPU süresi (hızlı çekirdek, 11 yinelemenin ortancası) kendi `--llvm` 283 → 283 ms, `--check`
+  140 → 140, kabuk 604 → 604 ve 334 → 332; çıktı aynı.

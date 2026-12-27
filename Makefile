@@ -5331,8 +5331,8 @@ calistir_e4k_bellek: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_ru
 	@bash test/e4k_harness.sh
 
 .PHONY: calistir_yigin_geri
-calistir_yigin_geri: $(BUILD)/codegen$(EXE)
-	@CODEGEN=$(BUILD)/codegen$(EXE) bash test/yigin_geri_harness.sh
+calistir_yigin_geri: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
+	@CODEGEN=$(BUILD)/codegen$(EXE) RT_O=$(BUILD)/kdl_runtime.o bash test/yigin_geri_harness.sh
 test_tumu: calistir_yigin_geri
 
 .PHONY: calistir_bm_x86_saglamlik
