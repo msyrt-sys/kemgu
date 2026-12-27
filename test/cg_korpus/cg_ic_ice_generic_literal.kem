@@ -1,0 +1,12 @@
+// D-1152 (G220): iç içe dizide generic literal argüman; öğeler kendi tipinde kurulur.
+yapı P<T> { v: T; }
+çeşit C<T> { V(T), Y }
+işlev say<T>(x: Dizi<Dizi<T>>) -> tam32 { değişken n = 0; için a: x { n = n + dizi_boyut(a); } ver n; }
+işlev ilk<T>(x: Dizi<Dizi<T>>) -> T { ver x[1][0]; }
+işlev main() -> tam32 {
+    değişken g: tam64 = 8589934599;
+    eğer say([[P { v: g }], [P { v: g }, P { v: g }]]) != 3 { ver 1; }
+    eğer ilk([[P { v: g }], [P { v: g + 1 }]]).v != 8589934600 { ver 2; }
+    eşleş ilk([[C::V(g)], [C::V(g + 2)]]) { C::V(q) => { eğer q != 8589934601 { ver 3; } } C::Y => { ver 4; } }
+    ver 42;
+}

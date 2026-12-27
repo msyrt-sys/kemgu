@@ -1,4 +1,4 @@
-// beklenen: 42
+// D-1152 (G149'un parçası): `y.t = [Y { t: [], .. }]` yanlış T001 alıyordu; literalin argümanları bilinmeyen `Y<#` terimi kapanmıyordu.
 yapı Y<T> { e: tam8; t: Dizi<T>; }
 işlev main() -> tam32 {
     değişken y: Y<Y<tam8>> = Y { t: [], e: 3 };
