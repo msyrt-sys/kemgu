@@ -6,4 +6,13 @@ kapi_sinifi_uzun-x86-qemu: calistir_masa109_8s
 calistir_masa109_8s: export KEMGU_ELF_ONBELLEK := 1
 calistir_masa109_8s: $(D107_ON)
 	@$(D105_PY) tests/qemu/masa108.py --gen 1024 --sure 28800
+
+.PHONY: calistir_usb109 calistir_arm_yanki109
+test_dayaniklilik: calistir_usb109 calistir_arm_yanki109
+kapi_sinifi_uzun-x86-qemu: calistir_usb109
+kapi_sinifi_uzun-arm-qemu: calistir_arm_yanki109
+calistir_usb109: $(X86_KAHIN_ON)
+	@KEMGU_USB_TUR=50 SUREC_SENARYO=fd-yalitim SUREC_KAHIN=usb109 bash test/bm_x86_surec_harness.sh
+calistir_arm_yanki109: calistir_kem_os_arm $(BUILD)/codegen$(EXE) tests/qemu/yanki109.kem
+	@$(D102_ARM) tests/qemu/yanki109.py
 endif

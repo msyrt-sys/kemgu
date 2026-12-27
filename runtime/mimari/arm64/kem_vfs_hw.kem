@@ -2734,6 +2734,26 @@ işlev av_acik_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin) -
     }
     eşleş r { hata(e) => { eğer p.son_kod==0 { p.son_kod=1; } ver hata(e); } tamam(v) => { ver tamam(v); } }
 }
+// Yalnız BSP, etkileşimli kabuğun boşta geçirdiği turda doldurur.
+// AP tamamlanmadan yeni komut çalıştırma veya süreç tablosuna dokunma.
+// İlk denetim karakterini sırada tut. Satır sonu ve silme tek yerde işlenir.
+küresel değişken av_ap_satir: tam64=0;
+küresel değişken av_ap_boy: tam32=0;
+küresel değişken av_ap_bekleyen: tam32= -1;
+küresel değişken av_ap_yanki: tam64=0;
+
+işlev av_ap_girdi() {
+    güvensiz {
+        eğer av_ap_satir==0 veya av_ap_bekleyen>=0 { ver; }
+        değişken ch: tam32=arm_seri_oku(kmmu_uart_taban());
+        eğer ch<0 { ver; }
+        eğer ch<32 veya ch==127 veya av_ap_boy>=4095 { av_ap_bekleyen=ch; ver; }
+        kis_buf_yaz8(av_ap_satir,av_ap_boy,ch);
+        av_ap_boy=av_ap_boy+1;
+        uart_bayt(ch);
+        av_ap_yanki=av_ap_yanki+1;
+    }
+}
 işlev av_kabuk(d: &değişken KabukDisk) {
     ael_havuz();
     değişken p: tam64=0;
@@ -2755,7 +2775,9 @@ işlev av_kabuk(d: &değişken KabukDisk) {
     }
     uart_metin("kemgu> ");
     iken doğru {
-        değişken ch: tam32=arm_seri_oku(taban);
+        değişken ch: tam32= -1;
+        güvensiz { ch=av_ap_bekleyen; av_ap_bekleyen= -1; }
+        eğer ch<0 { ch=arm_seri_oku(taban); }
         eğer ch>=0 {
             eğer ch==10 ve durum.cr { durum.cr=yanlış; }
             değilse eğer ch==10 veya ch==13 {
@@ -2774,7 +2796,15 @@ işlev av_kabuk(d: &değişken KabukDisk) {
                 değilse eğer ch>=32 ve i<4095 { kis_buf_yaz8(p,i,ch); i=i+1; uart_bayt(ch); }
                 değilse eğer ch>=32 { uzun=doğru; }
             }
-        } değilse { av_is_adim(d,&değişken durum); av_ag_bosta(&değişken durum); }
+        } değilse {
+            güvensiz { av_ap_satir=p; av_ap_boy=i; }
+            av_is_adim(d,&değişken durum);
+            güvensiz {
+                av_ap_satir=0;
+                eğer av_ap_boy!=i { i=av_ap_boy; durum.cr=yanlış; }
+            }
+            av_ag_bosta(&değişken durum);
+        }
     }
 }
 

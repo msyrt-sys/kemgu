@@ -1,3 +1,6 @@
 tests/drivers/mk/109-kabul.mk	calistir_kapi_kayit calistir_kapi_butcesi calistir_masa108
 docs/drivers/codex109_*	calistir_belge_kapisi
 tests/qemu/sorun109.py	calistir_kurulum_qemu
+tests/qemu/yanki109.*	calistir_arm_smp105 calistir_arm_smp_kilit
+tests/qemu/usb_cikar_tak.py	calistir_x86_usb_cikar_tak
+tests/qemu/usb109.py	calistir_x86_usb_cikar_tak

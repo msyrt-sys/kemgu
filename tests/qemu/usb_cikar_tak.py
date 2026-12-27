@@ -1,6 +1,7 @@
 """Sökme sırasında diski, klavyeyi ve hub alt ağacını gerçek QMP ile izle."""
 from surec_elf import CODEGEN
 from pathlib import Path
+import os
 import re
 import struct
 import subprocess
@@ -35,20 +36,20 @@ def veri_tak(c, disk):
     yuva_bekle(c)
 
 
-def klavye_gecisi(c, tak, agac):
+def klavye_gecisi(c, tak, agac, aygit):
     """QEMU portunu, konuk seçimini ve ilk komutu ayrı ayrı gözle."""
     q = c.q
     bas = monotonic()
     if tak:
-        q.call('device_add', {'driver':'usb-kbd', 'id':'kl2', 'bus':'x.0', 'port':'1.1'})
+        q.call('device_add', {'driver':'usb-kbd', 'id':aygit, 'bus':'x.0', 'port':'1.1'})
     else:
-        q.call('device_del', {'id':'ikinci'})
+        q.call('device_del', {'id':aygit})
     komut_sonu = monotonic()
 
     def port():
         if not tak and not any(e['event'] == 'DEVICE_DELETED' and
-                               e['data'].get('device') == 'ikinci' for e in q.olaylar):
-            if 'ikinci' in q.call('human-monitor-command', {'command-line':'info qtree'}):
+                               e['data'].get('device') == aygit for e in q.olaylar):
+            if aygit in q.call('human-monitor-command', {'command-line':'info qtree'}):
                 return 'sökülüyor'
         return hmp_agaci(q).get((1, 1))
 
@@ -141,31 +142,41 @@ def kos(kok):
         veri_tak(c,nvme.disk)
         komut(c,'cat /diskler/usb1p1/iz.txt',b'iz\n')
         print('USB_CIK 2 aynı depo yeniden bulundu',flush=True)
-        c.key('shift',True)
-        klavye_gecisi(c, False, agac)
-        c.key('shift',False)
-        print('USB_CIK 3 USB klavye çıkarıldı, PS/2 kullanılabilir',flush=True)
-        klavye_gecisi(c, True, agac)
-        assert int.from_bytes(c.mem(c.symbols['kl_hid_indeksi'],4),'little',signed=True)>=0
-        sayac=c.sayi('kl_rapor_sayisi')
-        komut(c,'pwd',b'/ev\n')
-        wait_for(p,lambda:c.sayi('kl_rapor_sayisi')>=sayac+8)
-        print('USB_CIK 4 yeniden takılan klavyeden komut',flush=True)
+        aygit = 'ikinci'
+        adet = int(os.environ.get('KEMGU_USB_TUR', '1'))
+        if adet < 1:
+            raise ValueError('En az bir klavye ve fare turu gerekli')
+        for tur in range(1, adet+1):
+            c.key('shift',True)
+            klavye_gecisi(c, False, agac, aygit)
+            c.key('shift',False)
+            print('USB_CIK 3 USB klavye çıkarıldı, PS/2 kullanılabilir',flush=True)
+            aygit = f'klavye{tur}x'
+            klavye_gecisi(c, True, agac, aygit)
+            assert int.from_bytes(c.mem(c.symbols['kl_hid_indeksi'],4),'little',signed=True)>=0
+            sayac=c.sayi('kl_rapor_sayisi')
+            cevap = komut(c,'pwd',b'/ev\n')
+            assert cevap.count(b'/ev\n') == 1, cevap
+            wait_for(p,lambda:c.sayi('kl_rapor_sayisi')>=sayac+8)
+            print('USB_CIK 4 yeniden takılan klavyeden komut',flush=True)
 
-        q.call('device_add', {'driver':'usb-mouse','id':'fare2','bus':'x.0','port':'1.3'})
-        wait_for(p, lambda: hmp_agaci(q).get((1,3)) == 3 and
-                 struct.unpack('<i', c.mem(c.symbols['bh_fare_indeks'], 4))[0] >= 0)
-        assert agac()[(1,3)]==3
-        ofs = ser.stat().st_size
-        c.input('calistir /ev/bin/usbfd.elf')
-        wait_for(p,lambda:b'USB FARE BEKLIYOR\n' in ser.read_bytes()[ofs:])
-        q.call('input-send-event',{'events':[{'type':'rel','data':{'axis':'x','value':12}}]})
-        wait_for(p,lambda:ser.read_bytes()[ofs:].endswith(b'KABUK_HAZIR\n'))
-        hareket = ser.read_bytes()[ofs:]
-        assert b'USB FARE HAREKET\n' in hareket, hareket
-        kaldir(c,'fare2')
-        assert (1,3) not in agac()
-        print('USB_CIK fare: takma, hareket, çıkarma',flush=True)
+            fare = f'fare{tur}x'
+            q.call('device_add', {'driver':'usb-mouse','id':fare,'bus':'x.0','port':'1.3'})
+            wait_for(p, lambda: hmp_agaci(q).get((1,3)) == 3 and
+                     struct.unpack('<i', c.mem(c.symbols['bh_fare_indeks'], 4))[0] >= 0)
+            assert agac()[(1,3)]==3
+            ofs = ser.stat().st_size
+            c.input('calistir /ev/bin/usbfd.elf')
+            wait_for(p,lambda:b'USB FARE BEKLIYOR\n' in ser.read_bytes()[ofs:])
+            q.call('input-send-event',{'events':[{'type':'rel','data':{'axis':'x','value':12}}]})
+            wait_for(p,lambda:ser.read_bytes()[ofs:].endswith(b'KABUK_HAZIR\n'))
+            hareket = ser.read_bytes()[ofs:]
+            assert b'USB FARE HAREKET\n' in hareket, hareket
+            kaldir(c,fare)
+            assert (1,3) not in agac()
+            print('USB_CIK fare: takma, hareket, çıkarma',flush=True)
+
+            print(f'USB109 {tur}/{adet} PS/2, HID ve fare OK', flush=True)
 
         # Büyük dosya okunurken QEMU blok katmanında gerçek G/Ç tamamlanmasını bekle.
         surucu=next(a for a in q.call('query-block') if a.get('inserted',{}).get('node-name')=='geri')
