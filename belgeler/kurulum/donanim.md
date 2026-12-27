@@ -7,9 +7,15 @@ ayarlarını kaydet ve geri dönüş için çalışan bir ortam hazır tut.
 
 ## USB bellek
 
-1. Depo kökünde normal kullanıcı olarak
-   `make -f tests/drivers/Makefile.drivers m900-tiny.img` çalıştır.
-   Çıktı `build/m900-tiny.img` dosyasıdır.
+Yalnız fiziksel denemeye hazırlanıyorsan depo kökünde normal kullanıcı
+olarak şu komutu çalıştır. Sanal kurulum provası bu bloğu atlar.
+
+<!-- fiziksel usb -->
+```bash
+make -f tests/drivers/Makefile.drivers m900-tiny.img
+```
+
+1. Çıktının `build/m900-tiny.img` olduğunu doğrula.
 2. Yedeklenmiş boş USB belleği tak. Diskler uygulamasında çıkarıp
    yeniden takarak aygıtı belirle. Modeli, seri numarasını ve kapasiteyi
    ikinci kez karşılaştır. Bölümlerini ayır.

@@ -126,7 +126,7 @@ static void ram_muhur(const U8 *b,U64 n){
 static void ram_indir(Servis *bs,Pxe *p,U64 surum){
  U64 n=128+16773120,blok=1400;
  U8 *rd=0;
- if(bs->havuz(2,n,(void**)&rd)){seri_yaz(L"RAMDISK RED bellek\r\n");return;}
+ if(bs->havuz(2,n,(void**)&rd)){seri_yaz(L"RAMDISK RED bellek. Sanal makineye 512 MiB RAM ayirin.\r\n");return;}
  U16 *red=L"RAMDISK RED tftp\r\n";
  if(p->tftp(p,2,rd,0,&n,&blok,sunucu,(U8*)"KEMGU.RD",0,0))goto son;
  red=L"RAMDISK RED boy\r\n";
@@ -138,7 +138,7 @@ static void ram_indir(Servis *bs,Pxe *p,U64 surum){
  U64 boy=le(rd+128,8),adres=0xffffffff;
  if(boy<1024||boy>134217728||boy%512||n-136>boy)goto son;
  /* AllocateMaxAddress, EfiLoaderData: ayırıcı bu sayfaları geri almaz. */
- if(bs->sayfa(1,2,(boy+4095)/4096,&adres)){red=L"RAMDISK RED bellek\r\n";goto son;}
+ if(bs->sayfa(1,2,(boy+4095)/4096,&adres)){red=L"RAMDISK RED bellek. Sanal makineye 512 MiB RAM ayirin.\r\n";goto son;}
  kopya((void*)adres,rd+136,n-136);
  sifir((void*)(adres+n-136),boy-(n-136));
  ram_muhur((const U8*)adres,boy);
@@ -171,7 +171,7 @@ static Durum ag_indir(Servis *bs,void *aygit,U8 *paket,U64 *n){
  if(!red)ram_indir(bs,p,le(paket+16,8));
 #endif
  if(baslatti)p->durdur(p);
- if(red)return hata(red==1?L"AG IMZA":L"AG PAKET",HATA|26);
+ if(red)return hata(red==1?L"AG IMZA. EFI ve KGU dosyalarini ayni guvenilir paketten yenileyin.":L"AG PAKET",HATA|26);
 #ifdef KEMGU_PXE_ONBELLEK
  for(U32 i=0;i<128;i++)if(paket[i]!=beklenen[i])return hata(L"AG SURUM",HATA|26);
 #endif

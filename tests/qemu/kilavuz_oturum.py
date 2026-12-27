@@ -40,6 +40,15 @@ def yardimi_ac(c, metin):
     print("USB yardim.txt Dosyalar → Düzenle OK", flush=True)
     tus_vur(c, "f4", "alt")
     tus_vur(c, "f4", "alt")
+    # Güç menüsünün ilk satırı. Boyutları ilk karenin PPM başlığından oku.
+    from psf_kahin import screendump
+    g, h, _ = screendump(c.q.f, c.w / "boy.ppm", c.q.response)
+    git(c, g-98, h-12)
+    dugme_bekle(c, True)
+    dugme_bekle(c, False)
+    tus_vur(c, "ret")
+    uygulama_hucre(c, 88, 76, "Sistem Bilgisi", arka=0x326fb2)
+    tus_vur(c, "f4", "alt")
     uygulamayi_kapat(c, konum, komut)
 
 
@@ -90,6 +99,20 @@ def kos(w):
             assert sorted(veri.decode().split()) == beklenen, veri
 
         kabuk.run("yardim", kurulu_adlar)
+        # İkinci imajda kurulu araçların yardımını ve seçeneklerin etkisini aynı
+        # oturumda dene. Temiz USB provası bunlar için yalnız eksik araç yanıtını alır.
+        from dalga27_yardim import tablo
+        yardimlar = dict(tablo())
+        ek = sorted(set(imaj_konulari(programlar)) - set(imaj_konulari(yalin)))
+        if not {"ara", "grep", "son", "tail", "sort", "sirala"} <= set(ek):
+            raise ValueError(ek)
+        for ad in ek:
+            kabuk.run("yardim " + ad, (yardimlar[ad] + "\n").encode())
+        eksik = sorted(yardimlar.keys() - set(imaj_konulari(programlar)))
+        print("Ek yardım denetimleri", len(ek), *ek, flush=True)
+        print("İki imajda da kurulu olmayan yardım konuları", len(eksik), *eksik)
+        for ad in eksik:
+            kabuk.run("yardim " + ad, b"HATA bu imajda yok\n")
         ileti97.dene(kabuk)
         kabuk.shutdown()
     print(f"QEMU kılavuz: {len(komutlar)} komut ve çıktı eşit")

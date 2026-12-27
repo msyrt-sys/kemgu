@@ -14443,7 +14443,10 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
             kd_acilis_surucu_esp(&değişken d,12,ag_biti);
             eşleş ag_kur() { hata(e) => { bm_yaz(metin_birlestir("KABUK HATA ag ",e)); kgun_son_duzey(3); } tamam(v) => { } }
             güvensiz { eğer ag_model==0 ve değil uefi_surucu_kapali(128) { için a: x.aygitlar { eğer a.yuva>0 ve a.ecm.denetim>=0 ve ag_model==0 { ag_ecm_tanit(a,xb); } } } }
-            güvensiz { eğer ag_model==0 { kgun_ilet("ag aygiti bulunamadi",2); } }
+            güvensiz { eğer ag_model==0 {
+                kgun_ilet("ag aygiti bulunamadi",2);
+                bm_yaz("Ag karti yok. Ag icin desteklenen bir kart ekleyip yeniden baslatin.");
+            } }
             eğer değil ag_l3_kur() { bm_yaz("KABUK HATA ag L3 belleği veya zaman kaynağı"); kgun_son_duzey(3); } }
         eğer uefi_mi() { ag_ntp_kur(&değişken d); kd_esp_ayar_kur(&değişken d); }
         eğer uefi_mi() ve d.kok >= 0 {
@@ -14453,6 +14456,9 @@ işlev hazir(xb: tam64, x: &değişken XhciDurum, ke: &değişken KabukEkran) ->
                     hata(e) => { bm_yaz(metin_birlestir("KABUK HATA donanim.txt ",e)); } tamam(v) => { bm_yaz("DONANIM_KAYDI /donanim.txt"); }
                 }
             }
+        }
+        eğer uefi_mi() ve değil ke.var {
+            bm_yaz("Ekran kipi yok. Seri konsolu kullanin veya UEFI grafik kipini etkinlestirin.");
         }
         acilis_goster(4,0);
         kap_damga("diskler");

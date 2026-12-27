@@ -137,3 +137,5 @@ if __name__ == "__main__":
             pencere_kesitleri(Path(td))
             arm(Path(td))
             x86(Path(td))
+            from sorun109 import dene
+            dene(Path(td).resolve())
