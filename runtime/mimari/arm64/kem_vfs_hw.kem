@@ -1460,12 +1460,14 @@ işlev av_http_sunucu_yurut(d: &değişken KabukDisk,p: &değişken AvKabuk,dizi
             değişken c: tam32=av_medya_tusu(&değişken tus,uart,arm_ag_sayac(),gecikme);
             eğer c==3 veya c==27 {
                 av_http_birak(&değişken h);
-                a.gelen=hiç; a.tcp_dinle=yanlış; a.tcp_yanki=doğru; a.tcp_port=9001;
+                a.gelen=hiç; a.bekleyen_adet=0; a.tcp_dinle=yanlış; a.tcp_yanki=doğru; a.tcp_port=9001;
                 p.ag=değer(a); p.cr=tus.cr;
                 ver tamam(doğru);
             }
             arm_ag_bosta(&değişken a);
             av_http_al(d,&değişken a,&değişken h,dizin);
+            // Yuva boşaldıysa sıradaki bağlantı uyumadan kabul edilir.
+            eşleş a.gelen { hiç=>{ eğer a.bekleyen_adet>0 { güvensiz { kbk_is=kbk_is+1; } } } değer(g)=>{} }
             kbk_bekle();
         }
         ver tamam(doğru);

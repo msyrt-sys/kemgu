@@ -9,23 +9,21 @@
 KEMGU-OS telefonda Termux içindeki QEMU'da bir konuk olarak açılır.
 Telefonun kendi sistemine dokunmaz, kök yetkisi istemez.
 
-## Bilgisayarda iki dosyayı hazırla
+## Bilgisayarda paketi hazırla
 
-[Sanal makine sayfasındaki](qemu.md) “İmajları hazırla” bölümünü
-uygula ve `D` değerini ata. Aynı
-terminalde aşağıdaki satırları çalıştır. `qemu-img`, Ubuntu'da
-`qemu-utils` paketindedir.
+Deponun kökünde çalıştır. Yalnız ARM64 Linux'ta denendi. `qemu-img`,
+Ubuntu'da `qemu-utils` paketindedir.
 
 <!-- telefon paket -->
 ```bash
-mkdir -p build/telefon
-gzip -9nc build/kem_os.img > build/telefon/kem_os.img.gz
-qemu-img convert -c -O qcow2 "$D/gpt.img" build/telefon/kemgu.qcow2
+make telefon_paketi
 ```
 
-Telefona yalnız bu iki dosya gerekir. Birlikte yaklaşık 2 MB tutar.
-Çekirdeği açman gerekmez, QEMU sıkıştırılmış dosyayı kendisi okur.
-Disk, yazdıkça telefonda büyür.
+Komut önce çekirdeği QEMU'da dener, sonra
+`build/telefon/kemgu-telefon.tar.gz` dosyasını yazar. Telefona yalnız bu
+dosya gerekir, yaklaşık 1,5 MB tutar. İçinde çekirdek, ilk disk, `baslat.sh`,
+kısa bir `OKU.md`, git karmasını taşıyan `SURUM` ve `SHA256SUMS` vardır.
+Aynı commit ve aynı araçlarla yeniden üretilen paketin baytları aynıdır.
 
 ## Termux'u hazırla
 
@@ -38,57 +36,47 @@ Disk, yazdıkça telefonda büyür.
 pkg install qemu-system-aarch64-headless
 ```
 
-2. İki dosyayı USB ile telefonun `Download` klasörüne kopyala.
-   Depolama izni istenirse ver, sonra dosyaları Termux'a al.
+2. Paketi USB ile telefonun `Download` klasörüne kopyala. Depolama izni
+   istenirse ver, sonra paketi Termux'ta aç.
 
 <!-- telefon kopya -->
 ```bash
 termux-setup-storage
-mkdir -p ~/kemgu
-cp ~/storage/downloads/kem_os.img.gz ~/storage/downloads/kemgu.qcow2 ~/kemgu/
-cd ~/kemgu
+tar xzf ~/storage/downloads/kemgu-telefon.tar.gz -C ~
+cd ~/kemgu-telefon
 ```
+
+Paketin QEMU dışında bir isteği yoktur ve ağdan bir şey indirmez.
 
 ## Metin konsolunda aç
 
-`~/kemgu` dizininde tek komut yeter.
-
 <!-- telefon metin -->
 ```bash
-qemu-system-aarch64 -accel tcg -M virt,gic-version=2 -cpu cortex-a72 \
-  -smp 1 -m 128M -nographic -kernel kem_os.img.gz -no-reboot -nic none \
-  -global virtio-mmio.force-legacy=false \
-  -drive file=kemgu.qcow2,format=qcow2,if=none,id=d0 \
-  -device virtio-blk-device,drive=d0
+sh baslat.sh
 ```
 
 `kemgu>` gelince `yardim` yaz. `/ev` altına yazdığın dosyalar bir sonraki
 açılışta da durur. Çıkmak için `kapat` yaz. Konuk yanıt vermezse
 Ctrl+A, ardından X QEMU'yu kapatır. Bu yolda son yazılanlar kaybolabilir.
 
+Dosyaların `kemgu.qcow2` içindedir ve yazdıkça büyür. Yeni bir paketi aynı
+yere açmak bu dosyayı değiştirmez. Silersen disk ilk hâline döner.
+
 ## Masaüstünü VNC ile aç
 
 Telefona ayrıca bir VNC görüntüleyici gerekir. Burada belirli bir uygulama
 sınanmadı.
 
-<!-- telefon vnc -->
+<!-- telefon masaustu -->
 ```bash
-qemu-system-aarch64 -accel tcg -M virt,gic-version=2 -cpu cortex-a72 \
-  -smp 1 -m 128M -kernel kem_os.img.gz -no-reboot -nic none \
-  -global virtio-mmio.force-legacy=false \
-  -drive file=kemgu.qcow2,format=qcow2,if=none,id=d0 \
-  -device virtio-blk-device,drive=d0 -device ramfb \
-  -device virtio-tablet-device -device virtio-keyboard-device \
-  -display vnc=127.0.0.1:1 -k tr -serial mon:stdio
+sh baslat.sh masaustu
 ```
 
 1. Termux'ta `kemgu>` gelince `baslat masaustu oturum` yaz.
 2. Görüntüleyicide `127.0.0.1:5901` adresine bağlan. Parola yoktur.
-   Adresi `0.0.0.0` yapma, yoksa aynı ağdaki herkes bağlanabilir.
+   Adres yalnız telefonun içinden açılır, ama telefondaki öteki uygulamalar
+   da bağlanabilir.
 3. Masaüstünden Esc ile çık. Termux'ta `kapat` yaz.
-
-`-k tr` gereklidir. KEMGU'nun varsayılan klavyesi Türkçe Q olduğu için
-bu seçenek olmadan `i` tuşu `ı` yazar.
 
 ## Bilinen sınırlar
 
