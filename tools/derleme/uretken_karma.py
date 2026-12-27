@@ -24,8 +24,8 @@ AD_HAVUZU = 'al ilk son gor v x y d o a b s u m k f q e r i c'.split()
 ADIM_SINIRI, CIKTI_SINIRI = 20000, 400
 DUGUM_SINIRI, DEYIM_BUTCESI = 2500, 60     # ifade düğümü: program başına (aşan program atılır), deyim başına (aşınca yaprak)
 ACIK = ('yük', 'tekkez_dizi', 'görev_işlevde', 'varsayılan_modül', 'kapanış_kapanış', 'hiç_desen', 'işlevli_ref', 'yapı_desen',
-        'metot_bağlam', 'alan_bağlam', 'mantıksal_yük', 'turbo_tip', 'desen_tip', 'ad_çakışması',
-        'ref_kapanış', 'metin_desen', 'iki_tip', 'özyineli_özellik', 'modül_adaş')
+        'metot_bağlam', 'alan_bağlam', 'mantıksal_yük', 'turbo_tip', 'desen_tip',
+        'ref_kapanış', 'metin_desen', 'iki_tip')
 
 
 class Olmaz(Exception):
@@ -466,8 +466,6 @@ class Uretici:
 
     def turbo_tip(self, t):
         """`turbo_tip`: generic yapı/çeşit örneği yalnız `f::<…>` argümanında geçerse IR'de bildirilmez; tip ayrıca anılır."""
-        if 'ad_çakışması' in self.kacin and self.bag.tps and any(x[0] in ('seçimlik', 'sonuç') and any(y[0] in ('İ', 'seçimlik', 'sonuç') or y[0] == 'B' and y[1].tur == 'çeşit' for y in x[1:]) for x in parcalari(t)):
-            raise Olmaz
         if 'turbo_tip' in self.kacin and any(x[0] == 'B' and x[2] for x in parcalari(t)):
             if opak(t) or self.dosya:
                 raise Olmaz
@@ -726,8 +724,6 @@ class Uretici:
         if 'işlevli_ref' in self.kacin and any(v.ref for v in b.par) and islevli(ik(b.ret, m)):
             raise Olmaz
         if 'ref_kapanış' in self.kacin and any(v.ref == 'm' for v in b.par) and any(v.t is not None and islevli(ik(v.t, m)) for v in b.par):
-            raise Olmaz
-        if 'özyineli_özellik' in self.kacin and any(self.bag.tps.values()) and any(x for _, x in b.tps):
             raise Olmaz
         if 'iki_tip' in self.kacin and len(b.tps) > 1 and any(v.t is not None and v.t[0] == 'İ' for v in b.par) and any(
                 v.t is not None and iceren(v.t, lambda x: x[0] in ('Dizi', 'seçimlik', 'sonuç')) for v in b.par):
@@ -1634,7 +1630,7 @@ class Uretici:
                 par.append(V(self.ad('p'), ('T', a)))
         b = Islev(self, f'f{len(self.bil)}', tps, par, ret)
         self.govdele(b, tps)
-        if self.sans(.2) and ret != 'boş' and not any(p.ref for p in par) and not ('özyineli_özellik' in self.kacin and any(x for _, x in tps)):
+        if self.sans(.2) and ret != 'boş' and not any(p.ref for p in par):
             self.ozyinele(b)
 
     def ozyinele(self, b):
@@ -1777,8 +1773,7 @@ class Uretici:
             gorunen[b.no] = b.ad+ek if b.tur not in ('metot', 'özmetot') else b.ad
         for b in self.bil:   # yolla anılan modül öğesi ana dosyadaki bir adla adaş olabilir
             if b.dosya and all(self.bicem.get((f, b.dosya)) in ('nitelikli', 'takma') for f in (0, 2) if f != b.dosya and f <= self.lib and (f == 0 or b.dosya < f)):
-                es = [x for x in ana if x.tur == b.tur and x.tur in ('yapı', 'çeşit', 'işlev')
-                      and not ('modül_adaş' in self.kacin and x.tur == 'işlev' and x.tps)]
+                es = [x for x in ana if x.tur == b.tur and x.tur in ('yapı', 'çeşit', 'işlev')]
                 if es and r.random() < .5:
                     ad = r.choice(es).ad+ek
                     if all(gorunen[x.no] != ad for x in self.bil if x.dosya == b.dosya):

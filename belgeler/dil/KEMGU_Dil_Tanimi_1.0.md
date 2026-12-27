@@ -340,6 +340,8 @@ daraltması üst bitleri atar. İşaretli genişletme işareti korur.
 Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır. Sonuç hedefe
 sığmıyorsa hedefin en yakın sınırıdır; sayı olmayan değer (NaN) 0 verir.
 Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
+NaN hiçbir sayıya, kendine de eşit değildir: `!=` doğru, öteki
+karşılaştırmalar yanlış verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -699,6 +701,15 @@ işlev main() -> tam32 {
 çeşit Yön { Dur, Git(tam32) }
 işlev main() -> tam32 {
     değişken y: Yön = Yön::Git("dört");
+    ver 0;
+}
+```
+
+<!-- ret M003 satir=3 -->
+```kemgu
+çeşit Yön { Dur, Git(tam32) }
+işlev main() -> tam32 {
+    değişken y: Yön = Yön::Git;
     ver 0;
 }
 ```
