@@ -1706,7 +1706,7 @@ işlev ks_sonuc(ad: metin,s: &KxsSonuc) {
 // Önbellek ELF'in segmentlerini ve bu segmentlerin disk konumlarını tutar.
 // FAT32 nesli değiştiğinde eski okuma planı yeniden kullanılmaz.
 yapı KsElfParca { lba: tam64; sektor: tam32; bas: tam32; boy: tam32; sanal: tam64; kacis: tam32; }
-yapı KsProgram { bolge: tam64; onbellek: tam64; sektor_tamponu: Dizi<dtam8>; sicak: mantıksal; var: mantıksal; surum: tam64; yol: metin; cwd: metin; ad: metin; aygit: tam32; parcalar: Dizi<KsElfParca>; plan: Elf64; }
+yapı KsProgram { bolge: tam64; onbellek: tam64; kapasite: tam64; sektor_tamponu: Dizi<dtam8>; sicak: mantıksal; var: mantıksal; surum: tam64; yol: metin; cwd: metin; ad: metin; aygit: tam32; parcalar: Dizi<KsElfParca>; plan: Elf64; }
 işlev ks_ext2_elf_parcalari(d: &değişken KabukDisk,y: KabukYol,k: KabukBag,fs: Ext2Super,p: &değişken KsProgram) -> sonuç<mantıksal,metin> {
     değişken a: KvExt2Aygit=kv_ext2_aygit(d,k);
     değişken alan: tam64=kv_ext2_baglami(&değişken a);
@@ -1859,14 +1859,18 @@ işlev ks_program_hazirla(d: &değişken KabukDisk,p: &değişken KsProgram,gird
 }
 
 çıplak işlev ks_parca_kopyala(b: Dizi<dtam8>,bas: tam32,boy: tam32,hedef: tam64) -> mantıksal {
-    eğer bas < 0 veya boy > dizi_boyut(b)-bas { ver yanlış; }
-    değişken i: tam32 = 0;
-    iken i < boy { kxr_y8(hedef+(i olarak tam64),dizi_al(b,bas+i)); i=i+1; }
+    eğer bas < 0 veya boy < 0 veya boy > dizi_boyut(b)-bas { ver yanlış; }
+    eğer boy==0 { ver doğru; }
+    güvensiz {
+        değişken baslik: *tam64=(&b) olarak *tam64;
+        değişken kaynak: tam64=kem_dizi_veri((*baslik) olarak *tam8)+(bas olarak tam64);
+        memcpy(hedef olarak *tam8,kaynak olarak *tam8,boy olarak tam64);
+    }
     ver doğru;
 }
 // Son programın yüklenebilir segmentleri bu alana sığıyorsa onları yeniden kullan.
 // Disk okumaları 16 KiB'da kalır. FAT nesli değiştiğinde görünüm geçersizleşir.
-sabit KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;
+sabit KS_PROGRAM_ONBELLEK_BOYU: tam64 = 1572864;
 çıplak işlev ks_on_kopyala(p: &değişken KsProgram,y: tam64,doldur: mantıksal) {
     güvensiz {
         değişken yer: KxsYer = kxs_yer(p.plan.giris);
@@ -1874,8 +1878,16 @@ sabit KS_PROGRAM_ONBELLEK_BOYU: tam64 = 32768;
         değişken n: tam64 = 0;
         için q: p.parcalar { n=n+(q.boy olarak tam64); }
         eğer n > KS_PROGRAM_ONBELLEK_BOYU { ver; }
-        eğer p.onbellek == 0 { p.onbellek=malloc(KS_PROGRAM_ONBELLEK_BOYU) olarak tam64; }
-        eğer p.onbellek == 0 { ver; }
+        // Küçük komutlar 32 KiB ile başlar. Üst sınırda tek program tutulur.
+        // Ayırma başarısızsa diskteki kopya geçerli kalır, bir sonraki yükleme soğuktur.
+        eğer n > p.kapasite {
+            değişken boy: tam64=32768;
+            eğer n>boy { boy=KS_PROGRAM_ONBELLEK_BOYU; }
+            değişken yeni: tam64=malloc(boy) olarak tam64;
+            eğer yeni==0 { ver; }
+            eğer p.onbellek!=0 { free(p.onbellek olarak *tam8); }
+            p.onbellek=yeni; p.kapasite=boy;
+        }
         değişken i: tam64 = 0;
         için q: p.parcalar {
             değişken f: tam64 = fizik+q.sanal-yer.alt;
@@ -13748,7 +13760,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     }
     eğer kd_giris_var(d) { kd_kilitle(d); }
     değilse { eşleş kd_gecmis(d,&değişken satir,yanlış) { hata(e)=>{bm_yaz(metin_birlestir("UYARI gecmis ",e));} tamam(v)=>{} } }
-    değişken bos_program: KsProgram = KsProgram {bolge:0,onbellek:0,sektor_tamponu:bayt_sifir(512),sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
+    değişken bos_program: KsProgram = KsProgram {bolge:0,onbellek:0,kapasite:0,sektor_tamponu:bayt_sifir(512),sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
     değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],program_adlari:[],program_adi_sirasi:0,sonraki:0,son_kod:0,beklenen:-1,
         ortam:[],disari:[],takmalar:[],betik_derinligi:0,betik_args:[],betik_iz:yanlış,betik_dur:yanlış,isler:[],duraklar:[],son_is:0,bitmis_isler:[],islevler:[],islev_derinligi:0,donuyor:yanlış,
