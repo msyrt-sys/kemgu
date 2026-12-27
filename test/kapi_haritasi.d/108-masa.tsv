@@ -1,0 +1,8 @@
+tests/drivers/mk/108-masa.mk	calistir_masa108 calistir_arm_surec108 calistir_kapi_kayit calistir_kapi_butcesi
+tests/qemu/masa108.py	calistir_masa108
+tests/qemu/surec108.*	calistir_arm_surec108
+tests/qemu/ilk108.py	calistir_gecikme107
+tests/qemu/sabotaj108.py	calistir_masa108 calistir_arm_surec108
+tools/yuk/*108.py	calistir_masa108
+tools/kosucu/genis108.py	calistir_kapi_kayit
+docs/drivers/codex108_*	calistir_belge_kapisi
