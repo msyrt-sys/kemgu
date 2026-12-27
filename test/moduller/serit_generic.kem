@@ -1,0 +1,7 @@
+// [D-1100] ana_serit_generic*.kem için: T'yi şerit tipi yapan (kendisi, başka işlev, yapı alanı, metot) ve yapmayan generic'ler.
+genel yapı Mk<T> { genel v: seçimlik<vektör<T, 4>>; genel n: T; }
+genel yapı Sm<T> { genel x: T; }
+uygula<T> Sm<T> { işlev ilk(&kendin) -> T { ver vektor_eleman(vektor_doldur(kendin.x), 0); } işlev al(&kendin) -> T { ver kendin.x; } }
+genel işlev yay<T>(x: T) -> T { değişken v = vektor_doldur(x); ver vektor_eleman(v, 3); }
+genel işlev dolayli<T>(x: T) -> T { ver yay(x); }
+genel işlev gecir<T>(x: T) -> T { ver x; }

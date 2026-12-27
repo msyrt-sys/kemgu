@@ -82,7 +82,9 @@ str x9, [$0, #168]"# girdi("r",p) bozulan("~{x9}") bozulan("~{memory}") } }
 çıplak işlev kas_ap_cagir(p: tam64, veri: tam64, adr: tam64) {
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"mov x0, $0
 mov x1, $1
-blr $2"# girdi("r",p) girdi("r",veri) girdi("r",adr)
+stp x29, x30, [sp, #-16]!
+blr $2
+ldp x29, x30, [sp], #16"# girdi("r",p) girdi("r",veri) girdi("r",adr)
 bozulan("~{x0}") bozulan("~{x1}") bozulan("~{x2}") bozulan("~{x3}") bozulan("~{x4}") bozulan("~{x5}")
 bozulan("~{x6}") bozulan("~{x7}") bozulan("~{x8}") bozulan("~{x9}") bozulan("~{x10}") bozulan("~{x11}")
 bozulan("~{x12}") bozulan("~{x13}") bozulan("~{x14}") bozulan("~{x15}") bozulan("~{x16}") bozulan("~{x17}")

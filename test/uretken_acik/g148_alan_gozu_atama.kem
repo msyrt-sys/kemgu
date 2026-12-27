@@ -1,0 +1,8 @@
+// beklenen: RET
+yapı Y<T> { c: Dizi<T>; }
+işlev f<A>(m: Y<A>, a: tam32) { m.c[0] = a; }
+işlev main() -> tam32 {
+    değişken y: Y<metin> = Y { c: ["a"] };
+    f(y, 1);
+    ver 42;
+}

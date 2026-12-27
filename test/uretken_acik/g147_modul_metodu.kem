@@ -1,0 +1,6 @@
+// beklenen: 42
+kullan g147_L;
+işlev main() -> tam32 {
+    değişken y: g147_L::Y<tam8> = g147_L::Y { r: [] };
+    ver y.x();
+}

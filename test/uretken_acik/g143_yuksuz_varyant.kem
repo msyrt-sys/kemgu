@@ -1,0 +1,7 @@
+// beklenen: RET
+çeşit C { A(Dizi<tam8>), B }
+işlev main() -> tam32 {
+    değişken c: C = C::A;
+    eşleş c { C::A(d) => { dizi_ekle(d, 1);
+    } C::B => { } } ver 42;
+}

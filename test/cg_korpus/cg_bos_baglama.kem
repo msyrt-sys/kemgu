@@ -1,0 +1,62 @@
+// D-1101 (G134/2): değer dönmeyen çağrı annotasyonsuz bağlanınca denetleyici geçiriyor, üretici `alloca void` yayıyordu (clang reddi).
+// `değişken x: boş = f()` nasıl çalışıyorsa annotasyonsuz biçimi de öyle çalışır: çağrı koşar, x birim değerdir.
+yapı Sayac { n: tam32; }
+uygula Sayac {
+    işlev artir(&değişken kendin) { kendin.n = kendin.n + 1; }
+}
+
+işlev yaz<T>(d: &değişken Dizi<T>, x: T) { dizi_yaz(d, 0, x); }
+
+işlev ekle<T>(d: &değişken Dizi<T>, x: T) -> tam32 {
+    değişken y = yaz(d, x);
+    değişken z = dizi_ekle(d, x);
+    ver dizi_boyut(d);
+}
+
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2, 3, 4];
+    değişken a = dizi_yaz(d, 1, 20);
+    değişken b = dizi_ekle(d, 5);
+    değişken c = dizi_kapasite_ayarla(d, 16);
+    eğer (d[1] != 20) veya (d[4] != 5) { ver 1; }
+
+    değişken v: vektör<tam32, 4> = vektor_doldur(7);
+    değişken e = vektor_sakla(d, 0, v);
+    eğer d[3] != 7 { ver 2; }
+
+    değişken s = Sayac { n: 0 };
+    değişken i: tam32 = 0;
+    iken i < 3 {
+        değişken m = s.artir();
+        i = i + 1;
+    }
+    eğer s.n != 3 { ver 3; }
+
+    eğer ekle(&değişken d, 9) != 6 { ver 4; }
+    eğer (d[0] != 9) veya (d[5] != 9) { ver 5; }
+
+    değişken k = kilit_olustur();
+    değişken k1 = kilit_al(k);
+    değişken k2 = kilit_birak(k);
+    değişken k3 = kilit_yok(k);
+    değişken p = semafor_olustur(1);
+    değişken p1 = semafor_al(p);
+    değişken p2 = semafor_birak(p);
+    değişken p3 = semafor_yok(p);
+    değişken q = bariyer_olustur(1);
+    değişken q1 = bariyer_bekle(q);
+    değişken q2 = bariyer_yok(q);
+
+    değişken y1 = yaz_tam(1);
+    değişken y2 = yaz_tam64(2);
+    değişken y3 = yaz_bayt(65);
+    değişken y4 = yaz_karakter('b');
+    değişken y5 = yaz_onaltilik(255);
+    değişken y6 = yazdir_satir();
+    değişken y7 = yazdir_tam(3);
+    değişken y8 = yazdir_metin("m");
+    değişken y9 = yazdir_karakter('c');
+    y7 = yazdir_tam(4);
+    değişken y10 = y7;
+    ver 42;
+}

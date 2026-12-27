@@ -1,0 +1,168 @@
+// Kaynak ömrü: serbest bırakılan yuva, ön plan kimliği, zaman sınırı ve çocuk kaynakları.
+// Her senaryo tek satır "OMUR ad a b" yazar. Sıra boru ve çıkışla kurulur, süreler geniş aralıklıdır.
+küresel değişken om_p: tam64=0;
+küresel değişken om_cocuk: tam64=0;
+küresel değişken om_ic: tam64=0;
+küresel değişken om_ic_kod: tam64=0;
+küresel değişken om_kip: tam64=0;
+
+çıplak işlev om_koy(i: tam64,v: tam64) {
+    değişken q: *tam64=(om_p+8*i) olarak *tam64; *q=v;
+}
+çıplak işlev om_al(i: tam64) -> tam64 { ver sis_alan(om_p,i); }
+çıplak işlev om_kur() { om_p=kag_ayir(1024); }
+çıplak işlev om_yer(i: tam64) -> tam64 { ver om_p+8*i; }
+// Süreyi beklemenin kendi saatiyle ölç: ARM donanım sayacını, x86 tik sayısını verir. Yüklü konakta sis_tik kesme kaçırır.
+çıplak işlev om_saat(yer: tam64) -> tam64 {
+    eğer sis_sistem_olcum(yer,48)!=0 { ver -1000000; }
+    ver sis_alan(yer,0);
+}
+işlev om_satir(ad: metin,a: tam64,b: tam64) {
+    değişken s: metin=metin_birlestir(metin_birlestir("OMUR ",ad)," ");
+    s=metin_birlestir(metin_birlestir(s,tam_metin(a))," ");
+    sis_metin(metin_birlestir(s,tam_metin(b)));
+    sis_bayt_yaz(1,10);
+}
+// Süre tam sınırda oynar. Yalnız geniş aralığın içinde olup olmadığını bildir.
+işlev om_arada(ms: tam64,alt: tam64,ust: tam64) -> tam64 {
+    eğer ms<alt { ver -1; }
+    eğer ms>ust { ver 1; }
+    ver 0;
+}
+işlev om_ac(yol: metin,ad: metin,sayi: tam64,kip: tam64) -> tam64 {
+    om_koy(4,sis_metin_adres(ad)); om_koy(5,sis_metin_adres(tam_metin(sayi))); om_koy(6,0);
+    eğer kip==1 { ver sis_onplan_baslat(yol,om_yer(4)); }
+    eğer kip==2 { ver sis_baslat_eslemeli(yol,om_yer(4),om_yer(2)); }
+    ver sis_baslat(yol,om_yer(4));
+}
+// Alanlar 8-9: sis_bekle sonucu. Başarısızlık -1000 tabanından ayrılır.
+işlev om_bekle(pid: tam64) -> tam64 {
+    değişken r: tam64=sis_bekle(pid,om_yer(8));
+    eğer r!=0 { ver -1000+r; }
+    eğer om_al(8)!=0 { ver 1000+om_al(9); }
+    ver om_al(9);
+}
+çıplak işlev om_isle(kod: tam64) -> tam64 {
+    değişken bas: tam64=om_saat(om_p+912);
+    eğer om_kip==1 { om_ic_kod=sis_bekle(om_cocuk,om_p+640); om_ic=sis_alan(om_p+640,1); }
+    eğer om_kip==2 { om_ic_kod=sis_bekle_coklu(0,0,100); om_ic=om_saat(om_p+912)-bas; }
+    eğer om_kip==3 { om_ic_kod=1; }
+    ver 0;
+}
+işlev om_yakala(kod: tam64) -> tam64 { ver om_isle(kod); }
+çıplak işlev om_kip_kur(kip: tam64,cocuk: tam64) { om_kip=kip; om_cocuk=cocuk; }
+çıplak işlev om_ic_al() -> tam64 { ver om_ic; }
+çıplak işlev om_ic_kod_al() -> tam64 { ver om_ic_kod; }
+
+// Sinyali alan süreç hazır olduğunu standart çıktısındaki boruyla bildirir.
+işlev om_hedef(yol: metin,kip: tam64) -> tam64 {
+    değişken cocuk: tam64=0;
+    eğer kip==1 { cocuk=om_ac(yol,"uyu",900,0); eğer cocuk<1 { ver 90; } }
+    om_kip_kur(kip,cocuk);
+    eğer sinyal_kaydol(15,om_yakala)!=0 { ver 91; }
+    eğer sis_bayt_yaz(1,72)!=1 { ver 92; }
+    değişken bas: tam64=om_saat(om_yer(100));
+    eğer kip==1 {
+        değişken r: tam64=sis_bekle(cocuk,om_yer(8));
+        // İşleyici çocuğu topladı: özgün beklemenin çocuğu kalmamıştır.
+        eğer om_ic_kod_al()!=0 veya om_ic_al()!=31 { ver 93; }
+        ver 100-r;
+    }
+    eğer kip==2 {
+        değişken r: tam64=sis_bekle_coklu(0,0,1500);
+        eğer r!=0 { ver 94; }
+        ver 10*(1+om_arada(om_ic_al(),50,900))+1+om_arada(om_saat(om_yer(100))-bas,1400,5000);
+    }
+    değişken r: tam64=sis_uyu(1500);
+    eğer r!=0 veya om_ic_kod_al()!=1 { ver 95; }
+    ver 1+om_arada(om_saat(om_yer(100))-bas,1400,5000);
+}
+işlev om_sinyal(yol: metin,ad: metin,kip: tam64) -> tam64 {
+    eğer sis_boru(om_yer(0))!=0 { ver 2; }
+    om_koy(2,-1); om_koy(3,om_al(1));
+    değişken pid: tam64=om_ac(yol,"hedef",kip,2);
+    eğer pid<1 veya sis_oku(om_al(0),om_yer(10),1)!=1 { ver 3; }
+    sis_uyu(300);
+    değişken g: tam64=sis_sinyal_gonder(pid,15);
+    om_satir(ad,g,om_bekle(pid)); ver 0;
+}
+işlev om_onplan(yol: metin) -> tam64 {
+    değişken b: tam64=om_ac(yol,"torun",0,1);
+    eğer b<1 { ver 4; }
+    değişken k: tam64=om_bekle(b);
+    değişken d: tam64=om_ac(yol,"cik",7,1);
+    eğer d>0 { d=om_bekle(d); }
+    om_satir("onplan",k,d); ver 0;
+}
+işlev om_kabul(yol: metin) -> tam64 {
+    değişken l: tam64=sis_soket(1);
+    eğer l<0 veya sis_baglan_dinle(l,9301,1)!=0 { ver 5; }
+    değişken c: tam64=om_ac(yol,"baglan",9301,0);
+    eğer c<1 { ver 6; }
+    değişken i: tam64=0;
+    iken i<16 { eğer sis_ac(yol,0)== -24 { i=100; } i=i+1; }
+    eğer i<100 { ver 7; }
+    değişken r: tam64=sis_kabul(l);
+    değişken bas: tam64=om_saat(om_yer(100));
+    değişken n: tam64=sis_bekle_coklu(0,0,300);
+    değişken a: tam64=om_arada(om_saat(om_yer(100))-bas,250,3000);
+    sis_kapat(l); om_bekle(c);
+    om_satir("kabul",r,a*10+n); ver 0;
+}
+işlev om_dinle(port: tam64) -> tam64 {
+    değişken l: tam64=sis_soket(1);
+    eğer l<0 { ver l; }
+    ver sis_baglan_dinle(l,port,1);
+}
+// ARM kabuğu programa yalnız dosya adını verir.
+işlev om_dosya(yol: metin) -> tam64 {
+    değişken fd: tam64=sis_ac(yol,0);
+    eğer fd<0 { fd=sis_ac("/ev/bin/kaynak_omru.elf",0); }
+    ver fd;
+}
+işlev om_miras(yol: metin) -> tam64 {
+    // Çocuk biter ama beklenmez: kapı ve dosya kilidi yine de boşalmış olmalı.
+    değişken c: tam64=om_ac(yol,"tut",9302,0);
+    eğer c<1 { ver 8; }
+    sis_uyu(700);
+    değişken k: tam64=om_dinle(9302);
+    değişken fd: tam64=om_dosya(yol);
+    değişken m: tam64=sis_kilitle(fd,2);
+    değişken s: tam64=om_bekle(c);
+    eğer s!=0 { ver 20+s; }
+    om_satir("miras",k,m); ver 0;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    om_kur();
+    değişken yol: metin=sis_argv(argv,0);
+    değişken ad: metin="";
+    değişken n: tam64=0;
+    eğer argc>1 { ad=sis_argv(argv,1); }
+    eğer argc>2 { n=kag_sayi(sis_argv(argv,2),1000000); }
+    eğer kag_esit(ad,"cik") { ver n; }
+    eğer kag_esit(ad,"uyu") { sis_uyu(n); ver 31; }
+    eğer kag_esit(ad,"hedef") { ver om_hedef(yol,n); }
+    eğer kag_esit(ad,"torun") { eğer om_ac(yol,"uyu",200,1)<1 { ver 9; } ver 5; }
+    eğer kag_esit(ad,"baglan") {
+        sis_uyu(500); değişken f: tam64=sis_soket(1);
+        eğer sis_bagla(f,2130706433,n)!=0 { ver 1; } sis_uyu(300); ver 0;
+    }
+    eğer kag_esit(ad,"tut") {
+        değişken fd: tam64=om_dosya(yol);
+        eğer om_dinle(n)!=0 { ver 1; }
+        eğer sis_kilitle(fd,2)!=0 { ver 2; }
+        ver 0;
+    }
+    eğer kag_esit(ad,"bekle-sinyal") { ver om_sinyal(yol,ad,1); }
+    eğer kag_esit(ad,"coklu-sinyal") { ver om_sinyal(yol,ad,2); }
+    eğer kag_esit(ad,"uyu-sinyal") { ver om_sinyal(yol,ad,3); }
+    eğer kag_esit(ad,"onplan") { ver om_onplan(yol); }
+    eğer kag_esit(ad,"kabul") { ver om_kabul(yol); }
+    eğer kag_esit(ad,"miras") { ver om_miras(yol); }
+    // Borunun ilk aşaması: ikinci aşama bittikten sonra dolu tabloda süreç açmayı dener.
+    eğer kag_esit(ad,"doldur") {
+        sis_uyu(1000); değişken c: tam64=om_ac(yol,"cik",55,0);
+        sis_uyu(500); eğer c== -11 { ver 0; } eğer c<1 { ver 3; } ver 4;
+    }
+    ver 1;
+}

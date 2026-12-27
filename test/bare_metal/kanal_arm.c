@@ -3,7 +3,7 @@
  * görevler-arası iletişim.
  *
  * Üretici görev 1..10 değerlerini kanala SIRAYLA gönderir; tüketici (main) 10
- * değer alıp toplar + FIFO sırayı doğrular. Kanal kapasitesi küçük (4) → üretici
+ * değer alıp toplar + FIFO sırayı doğrular. Kanal kapasitesi küçük (3) → üretici
  * dolu-bloklar, tüketici boş-bloklar; timer-IRQ preemption karşı göreve geçirir
  * (çift yönlü ping-pong akış denetimi). toplam=55 + sıra=1..10 → "KANAL OK toplam=55".
  *
@@ -11,7 +11,17 @@
  * görev + çift-yönlü bloklama + FIFO mesaj geçişi birlikte çalışır. (D-121 IRQ
  * x0-koruma onarımı bu cap=4 ping-pong yolunu sağlamlaştırdı.)
  */
-#include "kdl_kanal.h"
+#include <stdint.h>
+
+/* [D-1143] Kanal çekirdeğin kendisidir: runtime/kem_heap.kem'in kanal bölümü (Makefile bm_a64_kanal.o). */
+typedef struct KdlKanal KdlKanal;
+extern KdlKanal *kdl_kanal_olustur(int32_t kapasite);
+extern void kdl_kanal_gonder(KdlKanal *k, int64_t deger);
+extern int64_t kdl_kanal_al(KdlKanal *k);
+extern void kdl_uart_pl011_putc(char c);
+/* Kanal paniğinin (kem_panik) çıkışı. */
+void kem_uart_bayt(int32_t b);
+void kem_uart_bayt(int32_t b) { kdl_uart_pl011_putc((char)b); }
 
 extern void kdl_yaz_metin(const char *);
 extern void kdl_yazdir_metin(const char *);
@@ -35,9 +45,8 @@ static void uretici(void) {
 
 int main(void) {
     kdl_yazdir_metin("KANAL BASLA");
-    /* 3 = KDL_KANAL_KAP-1 (kdl_kanal.c'deki sabit halkanin tuttugu en cok oge).
-     * Bilincli olarak dusuk: uretici sik dolu-bloklar, tuketici sik bos-bloklar
-     * -> CIFT YONLU akis denetimi gercekten sinanir (bkz. kdl_kanal.c notu). */
+    /* Bilincli olarak dusuk: uretici sik dolu-bloklar, tuketici sik bos-bloklar
+     * -> CIFT YONLU akis denetimi gercekten sinanir. */
     kanal = kdl_kanal_olustur(3);
 
     kdl_preempt_baslat();
@@ -50,9 +59,9 @@ int main(void) {
     int toplam = 0;
     int sira_ok = 1;
     for (int i = 1; i <= 10; i++) {
-        int v = kdl_kanal_al(kanal);
+        int64_t v = kdl_kanal_al(kanal);
         if (v != i) sira_ok = 0;
-        toplam += v;
+        toplam += (int)v;
     }
 
     if (toplam == 55 && sira_ok) {

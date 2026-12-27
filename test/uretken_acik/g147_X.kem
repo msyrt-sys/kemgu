@@ -1,0 +1,7 @@
+genel yapı Y<A, B> { genel o: B; genel t: seçimlik<A>; }
+genel işlev f<U>(p: U) -> U {
+    değişken d: Y<U, U> = Y { o: p, t: hiç };
+    ver d.o;
+}
+genel yapı X<T> { genel c: T; }
+uygula<T> X<T> { işlev s(&kendin) -> T { ver f::<T>(kendin.c); } }

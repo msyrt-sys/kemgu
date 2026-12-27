@@ -50,7 +50,7 @@ def gozle(dizin, yol, kip, asan=False, der=DER):
         if not sayi:
             raise ValueError('ASan işlev bulamadı')
         ek = ['-fsanitize=address', '-fno-omit-frame-pointer']
-    ikili = dizin / 'program'
+    ikili = dizin / ('program.exe' if os.name == 'nt' else 'program')   # Windows bağlayıcısı uzantıyı kendisi ekler
     c = komut(['clang', '-w', '-O0', *ek, '-x', 'ir', '-', '-x', 'none',
                KOK/'build/kdl_runtime.o', '-lm', '-lpthread', '-o', ikili], ir)
     if c.returncode:
@@ -75,7 +75,8 @@ def gozle(dizin, yol, kip, asan=False, der=DER):
         if p.returncode < 0 or b'AddressSanitizer' in p.stderr:
             sonuc[ad] = 'asan' if b'AddressSanitizer' in p.stderr else f'sinyal {p.returncode}'
         else:
-            sonuc[ad] = (p.returncode, p.stdout)
+            # Windows'ta stdout metin kipinde; satır sonu programın davranışı değildir.
+            sonuc[ad] = (p.returncode, p.stdout.replace(b'\r\n', b'\n') if os.name == 'nt' else p.stdout)
     return sonuc
 
 

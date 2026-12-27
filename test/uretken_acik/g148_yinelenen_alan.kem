@@ -1,0 +1,6 @@
+// beklenen: RET
+yapı Y { a: tam8; }
+işlev main() -> tam32 {
+    değişken y = Y { a: 1, a: 41 };
+    ver y.a olarak tam32;
+}

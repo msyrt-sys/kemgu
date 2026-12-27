@@ -14,8 +14,8 @@ DENEYLER = [
     ('ekran', 'ver kg_ekran_bilgisi(a,e.gen,e.yuk);', 'ver -19;', 'abi103', b'21\n'),
     ('boru', 'ver av_elf_cocuk(d,r,a,b,num==67,gir,cik);',
      'eğer num==70 { ver -95; } ver av_elf_cocuk(d,r,a,b,num==67,gir,cik);', 'boruden', b'2\n'),
-    ('heap', 've ael_buyut(r,va) { ver 0; }',
-     've va<KG_ELF_HEAP+2097152 ve ael_buyut(r,va) { ver 0; }', 'buyukelf', b'139\n'),
+    ('heap', 've ael_buyut(r,va) { ver yanlış; }',
+     've va<KG_ELF_HEAP+2097152 ve ael_buyut(r,va) { ver yanlış; }', 'buyukelf', b'139\n'),
     ('bekle', 'kg_yaz64(b+8,kg_oku64(cocuk+40));',
      'kg_yaz64(b+8,0);', 'surecden', b'48\n'),
 ]

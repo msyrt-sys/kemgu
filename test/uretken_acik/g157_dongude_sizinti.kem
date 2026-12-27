@@ -1,0 +1,9 @@
+// beklenen: RET
+işlev main() -> tam32 {
+    değişken i: tam32 = 0;
+    iken doğru { değişken b: tekkez<tam8> = tekkez_olustur(1);
+    i = i + 1;
+    eğer i > 5 { imha(b);
+    ver 42;
+    } }
+}

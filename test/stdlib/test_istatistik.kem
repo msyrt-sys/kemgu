@@ -227,5 +227,11 @@ işlev main() -> tam32 {
     eğer deger_ya_da(ist_ortalama([2000000000, 2000000000])) != 2000000000 { ver 24; }
     eğer deger_ya_da(ist_varyans([0, 60000, 0, 60000])) != 900000000 { ver 25; }
     eğer deger_ya_da(ist_std_sapma([0 - 2000000000, 2000000000])) != 2000000000 { ver 26; }
+    // [D-1115] tam32'ye sığmayan aralık ve varyans hiç; eskiden -2147483648 ve -1794967296 dönüyordu.
+    eğer deger_ya_da(ist_aralik([0 - 2147483647, 1])) != deger_ya_da(ist_aralik([])) { ver 27; }
+    eğer deger_ya_da(ist_varyans([0, 100000])) != deger_ya_da(ist_aralik([])) { ver 28; }
+    eğer deger_ya_da(ist_aralik([0 - 2147483647, 0])) != 2147483647 { ver 29; }
+    eğer deger_ya_da(ist_std_sapma([-2147483648, -2147483648, 2147483647, 2147483647])) != 2147483647 { ver 30; }
+    eğer ist_toplam([2147483647, 1, 0 - 1]) != 2147483647 { ver 31; }
     ver 42;
 }

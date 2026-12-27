@@ -109,7 +109,7 @@ def kos(w, imaj, dosya):
         calistir('abi103')
         calistir('surecden yigin-sinir')
         calistir('surecden yigin-asim', 139)
-        calistir('merhaba iki', 2, b'merhaba.elf\niki\n')
+        calistir('merhaba iki', 2, b'/ev/bin/merhaba.elf\niki\n')
         calistir('buyukelf')
         calistir('boruden')
         calistir('surecden')

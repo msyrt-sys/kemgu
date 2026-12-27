@@ -73,7 +73,19 @@ ihlal	G ic blok	G006
 ihlal	G ic blok yapi	G006
 ihlal	G ic blok dizi	G006
 ihlal	G ic blok kapanis	G006
-ihlal	B goze adresi buyume	ACIK
+ihlal	B goze ver	G006
+ihlal	B goze yerelle	G006
+ihlal	B goze alan	G006
+ihlal	B goze basvurudan	G006
+ihlal	B goze yapidan	G006
+ihlal	B goze generic	G006
+ihlal	B goze metot	G006
+ihlal	B goze sakla	G006
+ihlal	B goze param alan	G006
+ihlal	B goze icindeki basvuru	G006
+ihlal	B cagri alani	G006
+ihlal	B goze dongu	G006
+ihlal	B goze degisken	T022
 ihlal	C eger alan	CT001
 ihlal	C eger dizi	CT001
 ihlal	C eger generic	CT001
@@ -339,6 +351,8 @@ gecerli	omur dizi doner	OK
 gecerli	omur hata yuku	OK
 gecerli	omur param alani	OK
 gecerli	omur kapanis deger	OK
+gecerli	goze adresi	OK
+gecerli	gozedeki basvuru	OK
 gecerli	sabit kopyasi	OK
 gecerli	gizli atama	OK
 gecerli	gizli ve dallanmasiz	OK

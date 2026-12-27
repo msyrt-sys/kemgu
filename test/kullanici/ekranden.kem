@@ -3,8 +3,12 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
     güvensiz {
         değişken p: tam64 = malloc(56) olarak tam64;
         eğer sis_ekran_bilgi(p) != 0 veya sis_alan(p,0)*8 != sis_alan(p,2) veya sis_alan(p,1)*16 != sis_alan(p,3) { ver 1; }
-        değişken ilk: tam64 = sis_tik();
-        eğer sis_olay_bekle(p,2,60) != 0 veya sis_alan(p,0) != 0 veya sis_tik()-ilk < 6 { ver 2; }
+        // ARM64 bekleme sınırını donanım sayacıyla kurar. Askıda geçen
+        // sürede her 10 ms için ayrı kesme gelmeyebilir.
+        eğer sis_sistem_olcum(p,48) != 0 { ver 2; }
+        değişken ilk: tam64 = sis_alan(p,0);
+        eğer sis_olay_bekle(p,2,60) != 0 veya sis_alan(p,0) != 0 { ver 2; }
+        eğer sis_sistem_olcum(p,48) != 0 veya sis_alan(p,0)-ilk < 60 { ver 2; }
         sis_metin("EKRAN_HAZIR"); sis_bayt_yaz(1,10);
         eğer sis_ekran_temizle(2109504) != 0 veya sis_hucre(2,5,"Ağaç İş",16777215,2109504) != 0 veya sis_imlec(4,3,1) != 0 { ver 3; }
         eğer sis_fare_bekle(p) != 0 { ver 4; }

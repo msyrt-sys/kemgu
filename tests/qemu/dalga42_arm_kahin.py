@@ -1,6 +1,7 @@
 """ARM64 RAMFB ve virtio tablet ile masaüstü oturumunu sına."""
 import argparse
 from pathlib import Path
+import ramfb_eski
 
 from ag_arm_derle import derle
 from arm_kabuk_parite import ISTEM
@@ -112,7 +113,7 @@ def main():
     p.add_argument('--ornek',type=Path)
     a=p.parse_args()
     w=a.calisma.resolve()
-    kos(w,derle(w/'cekirdek',a.derleyici,a.kaynak),a.ornek)
+    kos(w,derle(w/'cekirdek',a.derleyici,ramfb_eski.yaz(w, a.kaynak)),a.ornek)
 
 
 if __name__=='__main__':

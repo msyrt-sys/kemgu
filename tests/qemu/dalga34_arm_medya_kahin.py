@@ -1,5 +1,6 @@
 """Pillow, RAMFB ve yerel UDP ile ARM medya/izleyici kâhini."""
 from pathlib import Path
+import ramfb_eski
 import sys
 from traceback import print_exc
 
@@ -89,7 +90,7 @@ if __name__=='__main__':
     try:
         with calisma_dizini(prefix=f'a15-{ad[0]}-') as tmp:
             w=Path(tmp)
-            imaj=derle(w/'cekirdek',Path('build')/ad,Path('build/kem_os_comb.kem'))
+            imaj=derle(w/'cekirdek',Path('build')/ad,ramfb_eski.yaz(w))
             medya(w/'medya',imaj)
             grafik(w/'grafik',imaj)
     except Exception as e:
