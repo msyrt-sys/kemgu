@@ -36,6 +36,11 @@ def veri_tak(c, disk):
     yuva_bekle(c)
 
 
+def hazir_mi(tak, durum):
+    hid, r, w, _ = durum
+    return hid >= 0 if tak else hid < 0 and r is not None and r == w
+
+
 def klavye_gecisi(c, tak, agac, aygit):
     """QEMU portunu, konuk seçimini ve ilk komutu ayrı ayrı gözle."""
     q = c.q
@@ -64,8 +69,7 @@ def klavye_gecisi(c, tak, agac, aygit):
         return hid, r, w, c.tik()
 
     def hazir(d):
-        hid, r, w, _ = d
-        return hid >= 0 if tak else hid < 0 and r is not None and r == w
+        return hazir_mi(tak, d)
 
     # Seçim değiştikten sonra da ilerleme gör. PS/2'de önceki olaylar
     # tüketilmeden ilk 'd' tuşunun halka tabanını alma.

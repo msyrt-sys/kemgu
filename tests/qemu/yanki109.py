@@ -41,7 +41,7 @@ def olc(w, img, veri, yeni):
         c.yaz(b'X\x7f\r\n')
         assert c.bekle(ISTEM) == b'X\x08 \x08\n'+b'abcdefghij'*6+b'\n'+ISTEM
         assert all(oku(r+32) > n for r, n in zip(isler, once))
-        yanki = oku('av_ap_yanki') if yeni else 0
+        yanki = oku('av_ap_yanki') if 'av_ap_yanki' in sim else 0
         print('Yeni' if yeni else 'Önce', 'AP sırasında yankı', yanki, 'tuş', len(sureler),
               'yük', max(yuk), 'ortanca ms', 'ÖLÇÜLEMEDİ' if max(yuk)>20 else median(sureler),
               flush=True)

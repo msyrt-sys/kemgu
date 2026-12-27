@@ -17,6 +17,11 @@ def iletiler():
     return [s.encode() for _, s in satirlar]
 
 
+def karsilastir(ad, v, beklenen):
+    if v.count(b'KEMGU EFI GIRIS') != 1 or any(v.splitlines().count(s) != 1 for s in beklenen):
+        raise AssertionError((ad, v[-1400:]))
+
+
 def dene(w):
     mesaj = iletiler()
     for ad, beklenen in (('usb', mesaj[:3]), ('imza', mesaj[3:4]), ('bellek', mesaj[4:])):
@@ -49,6 +54,5 @@ def dene(w):
                 else:
                     v = c.bekle(beklenen[0]+b'\r\n', sure=150)
                     assert b'KABUK_HAZIR' not in v and b'KEMGU EFI DEVIR' not in v
-                if v.count(b'KEMGU EFI GIRIS') != 1 or any(v.splitlines().count(s) != 1 for s in beklenen):
-                    raise AssertionError((ad, v[-1400:]))
+                karsilastir(ad, v, beklenen)
                 print('Kurulum', ad, *[s.decode() for s in beklenen], sep='\n', flush=True)
