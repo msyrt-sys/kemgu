@@ -59,6 +59,10 @@ def kos(w):
         cekirdek = havuz.submit(derle, w, "kemgu")
         elf("build/kemgu", Path("test/kullanici/masaustu.kem"), masa)
         programlar = ileti97.araclar(w)
+        for ad in ("wc", "head", "uniq", "kedi", "tee", "herbiri", "echo"):
+            hedef = w / (ad + ".elf")
+            elf("build/kemgu", Path("test/kullanici", ad + ".kem"), hedef)
+            programlar[hedef.name] = hedef.read_bytes()
         programlar[masa.name] = masa.read_bytes()
         cekirdek.result()
     yardim = kisa_yardim()
@@ -95,7 +99,7 @@ def kos(w):
         def kurulu_adlar(veri):
             beklenen = sorted(imaj_konulari(programlar))
             assert {'grep', 'ara', 'tail', 'son', 'sort', 'sirala'} <= set(beklenen)
-            assert not {'wc', 'head', 'bas'} & set(beklenen)
+            assert {'wc', 'head', 'bas', 'uniq', 'tekil'} <= set(beklenen)
             assert sorted(veri.decode().split()) == beklenen, veri
 
         kabuk.run("yardim", kurulu_adlar)
@@ -114,6 +118,23 @@ def kos(w):
         for ad in eksik:
             kabuk.run("yardim " + ad, b"HATA bu imajda yok\n")
         ileti97.dene(kabuk)
+        # Son konum /veri. Sadece canlı imajın geçici /ram alanına yaz.
+        veri = ileti97.DOSYALAR["zveri.txt"]
+        for satir, cikti in (
+            ("kedi < zveri.txt | wc -l", b"3\n"),
+            ("wc -w < zveri.txt", b"3\n"),
+            ("wc -c < zveri.txt", f"{len(veri)}\n".encode()),
+            ("head -n 1 < zveri.txt", b"10,armut\n"),
+            ("bas -n 2 < zveri.txt", b"10,armut\n2,elma\n"),
+            ("uniq -cd < zveri.txt", b"      2 2,elma\n"),
+            ("tekil -d < zveri.txt", b"2,elma\n"),
+            ("tee /ram/a < zson.txt", b"ilk\nson\n"),
+            ("tee -a /ram/a < zveri.txt", veri),
+            ("kedi < /ram/a", b"ilk\nson\n"+veri),
+            ("herbiri -n 2 echo < zson.txt", b"ilk son\n"),
+        ):
+            kabuk.run(satir, cikti)
+            kabuk.run("echo $?", b"0\n")
         kabuk.shutdown()
     print(f"QEMU kılavuz: {len(komutlar)} komut ve çıktı eşit")
 

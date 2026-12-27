@@ -6,17 +6,16 @@
 komutunu ve komut dizininin 178 yardım sorgusunu okur. ARM64'te aynı
 kapı seri kılavuzun üç örneğini ve yedi dosya işlemini sınar.
 `calistir_kilavuz` başvuru kılavuzundan 35 girdi, yalın ve araçlı
-imajdaki yardım listeleri, on bir ek yardım yanıtı ve `ileti97`
+imajdaki yardım listeleri, ek yardım yanıtları, 11 yönlendirme örneği ve `ileti97`
 seçenek örneklerini karşılaştırır. İmajda olmayan komut için doğru
 yanıt `HATA bu imajda yok`. Bu yanıt komutun seçeneklerini sınamaz.
 
 İki örnek imajda da kurulu olmayanlar aşağıdadır. Listeyi ikinci imajın
 gerçek yardım adlarıyla karşılaştıran kapı her koşumda yeniden yazar.
 
-`bas ciz daha diff dosyalar duzenle fark goster guven head herbiri hesap
-hesapla indir kedi kelime_avi kemgu kilitle merhaba nc notlar paket ping
-resim sohbet ssh ssh-anahtar sunucu tablo tee tekil teshis tftp tls uniq
-wc yilan`
+`ciz daha diff dosyalar duzenle fark goster guven hesap
+hesapla indir kelime_avi kemgu kilitle merhaba nc notlar paket ping
+resim sohbet ssh ssh-anahtar sunucu tablo teshis tftp tls yilan`
 
 | Pencere | İlk işlem için başvurulan kapı |
 |---|---|
