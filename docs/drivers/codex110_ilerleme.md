@@ -26,3 +26,8 @@ Seçici iç yapımda sabit `-j10` kullanıyor. Tam takım kararı çıktığınd
 ### D takibi · 18.54
 
 DT-SOZ-003 okumalarında renk örneğinin tırnak öncesi ters bölüyü yanlış yorumladığı görüldü. Üç eş güncellendi, girişe iç tırnak eklendi. Altı kısa karşılaştırma geçti.
+
+## E · 18.54–18.57
+
+- [x] İlk kitapta 96 koşum, 30 ret, 0 parça. Üç yeni koşum ve bir ret sonrası `tools/belge/ornek_denetle.py` ve bağımsız -O2 denetimi 99 çıktı ile 31 tanıyı doğruladı. Derslerdeki ek tanı ve program kapıları geçti. Kural dizini 39/39. Seçim `test_tumu`.
+- [x] Ham metnin beklenen çıktısına X eklenince karşılaştırma 20. baytta kırmızı oldu. Yeni P051 açıklaması örneksizken düzyazı kapısı da kırmızı oldu. Örneği ekledikten sonra geçti.

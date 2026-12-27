@@ -82,6 +82,42 @@ Ham adresi açtığın yerde ömrün sürdüğünü kendin doğrula. Adresi
 `güvensiz` dışında açmak G001 verir. Küresel değişkene erişmek de
 `güvensiz` ister. Bu blok eşzamanlı yazmaları kendiliğinden sıralamaz.
 
+## Modülün sayacı
+
+Aynı işlevi iki kez çağırdığında sayacın kaldığı yerden devam etmesini
+istiyorsun. Modülün küresel değişkenine erişimi tek işlevde topla.
+Küresel değişkenin başlangıç değeri kendi tipinde bir literal olmalı.
+Bu örnekte aynı anda yalnız bir görev çalışıyor.
+
+<!-- kos cikis=0 -->
+```kemgu
+küresel değişken sıra: tam32 = 40;
+işlev sonraki() -> tam32 {
+    güvensiz {
+        sıra = sıra + 1;
+        ver sıra;
+    }
+}
+işlev main() -> tam32 {
+    yazdir_tam(sonraki());
+    yazdir_tam(sonraki());
+    ver 0;
+}
+```
+```cikti
+41
+42
+```
+
+Başka bir dosyadan erişmek istersen işlevi `genel` olarak bildir.
+Küresel değişkeni `genel` yapmak P051 verir. Ayrıntılar
+[DT-BEL-004](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-bel-004) kuralında.
+
+<!-- ret P051 -->
+```kemgu
+genel küresel değişken sıra: tam32 = 40;
+```
+
 ## Alıştırma 1
 
 Boş dizinin son öğesini güvenle sorgula. Yokluğu `hiç` ile bildir.

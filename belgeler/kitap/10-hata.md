@@ -60,6 +60,31 @@ Burada sözdizimi geçerli. `json_sayi_al` yalnız tam sayı varyantını açar.
 `hiç` değerine uygulamanın bildiği nedeni ekledik. Ayrıştırıcının kendi hatası
 varsa onu değiştirmeden üst katmana taşıyoruz.
 
+## Kalan ve çıkış kodu
+
+Bölünen negatifse sıfırdan farklı kalan da negatiftir. Aşağıdaki
+örnekte bölüm ile kalandan ilk sayıyı yeniden kurabilirsin.
+
+<!-- kos cikis=7 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken n = -11;
+    yazdir_tam(n / 3);
+    yazdir_tam(n % 3);
+    ver 7;
+}
+```
+```cikti
+-3
+-2
+```
+
+Üç kere −3 ile −2'nin toplamı −11 eder. `main` işlevinin döndürdüğü 7
+ekrana yazılmaz. Programı çalıştırdıktan hemen sonra Bash'te `echo $?`
+ile çıkış kodunu görebilirsin. Bu örnek sıfırdan farklı kodla sonlanır.
+[Aritmetik ve sonlanma](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-cal-001)
+bölümünde diğer aritmetik işlemleri de bulabilirsin.
+
 ## Alıştırma 1
 
 Boş ad için neden içeren bir hata döndür. Hatayı yazdır.

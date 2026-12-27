@@ -14,11 +14,11 @@ def oku(yol):
     return Path(yol).read_text(encoding="utf-8")
 
 
-def kos(komut, program=False, sure=60):
+def kos(komut, program=False, sure=60, beklenen=0):
     if program and SINIR.is_file():
         komut = [SINIR, *komut]
     p = subprocess.run(komut, capture_output=True, timeout=sure)
-    if p.returncode:
+    if p.returncode != beklenen:
         raise RuntimeError(f"{komut[:3]} çıkış {p.returncode}\n"
                            + (p.stderr+p.stdout).decode("utf-8", "replace")[:2000])
     return p.stdout.replace(b"\r\n", b"\n")

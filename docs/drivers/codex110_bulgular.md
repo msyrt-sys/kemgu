@@ -94,3 +94,13 @@ Beklenen çıktı 8. `--check` ve `--llvm` başarılı. Clang -O0 ve -O2 alan ya
 Tekrar komutu `build/kemgu --llvm test/dilsinama110/acik/C110-001.kem | clang -O0 -x ir -c -o /dev/null -`.
 
 ## 1.0 sonrası
+
+## E · Kitap
+
+[Dizin](../../belgeler/kitap/dizin/kurallar.md) tanımdaki 39 başlığı da bir derse bağlıyor.
+Bağlantı denetimi her alt kuralın öğretildiğini göstermez. Doğrudan örneği eksik olan
+üç noktayı tamamladık. 04'te modülün küresel durumu ve P051, 09'da ham metin ile
+ters bölü, 10'da negatif kalan ve süreç çıkış kodunun ekrandaki çıktıdan farkı var.
+`calistir_kitap110_uzun` alt dizinler dahil bütün KEMGU bloklarını sayar, her geçerli
+örneği -O2 ile çalıştırıp çıktıyı ve çıkış kodunu karşılaştırır. Tanı dizini ve kural
+dizini örnek içermiyor. Kabuk komutları KEMGU blok sayısına dahil değildir.

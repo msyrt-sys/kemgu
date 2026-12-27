@@ -50,6 +50,29 @@ tek bayt seç. Çok baytlı harfi çift tırnakla metin olarak taşı.
 İçeriği `metin_esit` ile karşılaştır. Özellikle birleştirmeden sonra
 aynı yazının bellekteki adresi farklı olabilir.
 
+## Metnin içinde tırnak
+
+Çift tırnaklı metinde ters bölü, tarayıcıya bir sonraki baytı atlatır.
+Değerde iki bayt da kalır. Tırnakları ters bölü eklemeden yazmak
+için ham metnin başına ve sonuna aynı sayıda `#` koy.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_tam(metin_uzunluk("\n"));
+    yazdir_metin(r#"Bir "örnek" yaz."#);
+    ver 0;
+}
+```
+```cikti
+2
+Bir "örnek" yaz.
+```
+
+İlk satırdaki iki bayt ters bölü ve `n` harfidir. Gerçek satır sonu
+için `kod_metin(10)` kullan. Ham metin kuralları
+[DT-SOZ-003](../dil/KEMGU_Dil_Tanimi_1.0.md#dt-soz-003) altında.
+
 ## Alıştırma 1
 
 `çığ` sözcüğünün hem bayt hem kod noktası sayısını yaz.
