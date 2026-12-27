@@ -68,6 +68,7 @@ for f in "$DIR"/m*.kem; do
 # exit=127 verdi (beklenen 134) — kusur derleyicide degil ORTAMDAYDI.
     calisma_127_dene timeout 60 "$TMP/n.exe" >/dev/null 2>&1; nrc=$?
     # 2) ASan/UBSan: bellek güvenliği (exit 42 + 0 ihlal)
+    python3 tools/derleme/ir_isaretle.py address "$TMP/m.ll" || { echo "  ✗ $b: IR işaretlenemedi"; fail=$((fail+1)); continue; }
     clang -fsanitize=address,undefined -x ir "$TMP/m.ll" -x none $RT_SRC -o "$TMP/a.exe" 2>/dev/null
     aout=$($ASAN_RUN timeout 60 "$TMP/a.exe" 2>&1); arc=$?
     viol=$(echo "$aout" | grep -ciE "AddressSanitizer|runtime error|SUMMARY:.*[Ss]anitizer")

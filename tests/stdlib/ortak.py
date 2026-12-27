@@ -78,7 +78,7 @@ def kos(ikili, *arg):
 
 def asan_ekle(ir):
     # Elle üretilmiş LLVM IR'da salt bağlayıcı bayrağı yükleri denetlemez.
-    kod, adet = re.subn(r"^(define .*\)) \{", r"\1 sanitize_address {", oku(ir), flags=re.M)
+    kod, adet = re.subn(r"^(define .*\)(?: \w+)*) \{", r"\1 sanitize_address {", oku(ir), flags=re.M)
     if not adet:
         raise ValueError("ASan işlev bulamadı")
     ir.write_text(kod, encoding="utf-8")

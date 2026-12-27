@@ -18,6 +18,7 @@
  * Bölge-sahipli (kdl_bolge_ayir) — realloc YOK, büyümede yeni bölge tamponu +
  * canlı kopya (eski tampon bölgede sızar; bölge kapanışında topluca serbest).
  */
+#include <stddef.h>
 
 typedef struct {
     void *veri;
@@ -30,6 +31,13 @@ typedef struct {
      * (zincir boyunca main'in = kuresel bolgeye) siziyordu. */
     KdlBolge *bolge;
 } KdlDizi;
+
+/* [G211] Derleyici konakta öğe erişimini satır içi yazar (`selfhost/codegen.kem` `ici_yardimcilar`): sınır denetimi bu
+ * yerleşimden okunur. Sayılar değişirse iki yer birlikte değişmeli. */
+_Static_assert(offsetof(KdlDizi, veri) == 0, "KdlDizi veri: codegen.kem ici_yardimcilar");
+_Static_assert(offsetof(KdlDizi, boyut) == 8, "KdlDizi boyut: codegen.kem ici_yardimcilar");
+_Static_assert(offsetof(KdlDizi, kapasite) == 12, "KdlDizi kapasite: codegen.kem ici_yardimcilar");
+_Static_assert(offsetof(KdlDizi, eleman_byte) == 16, "KdlDizi eleman_byte: codegen.kem ici_yardimcilar");
 
 /* [D-838] E4k-A3a (tasarım §10.2-6): ELLE kurulmuş başlık (`bolge = 0`, ör. fiziksel sayfadaki ağ tabloları)
  * izlenmeyen bellekte durur. Tahliye etkinken büyümesi çağıranın bölgesinden (= döngü bölgesi R) yapılırsa

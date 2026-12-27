@@ -636,21 +636,6 @@ değişebilirlik, işlevde parametre sırası ve dönüş tipi eşleşir. Sarıc
 tipler iç tiplerine, vektör ayrıca şerit sayısına bakar. Tip parametresi
 somutlaşana kadar bazı karşılaştırmalar ertelenir.
 
-`==` ve `!=` sayı, `mantıksal`, `karakter`, `metin`, yük taşımayan çeşit
-ve adreslerde tanımlıdır. Yapı, yüklü çeşit, `seçimlik`, `sonuç`, işlev,
-görev, kanal ve lineer değerde T003 verilir: alanlar ayrı ayrı
-karşılaştırılır, varyant `eşleş` ile sorulur.
-
-<!-- ret T003 satir=4 -->
-```kemgu
-yapı Nokta { x: tam32; }
-işlev main() -> tam32 {
-    değişken n = Nokta { x: 1 };
-    eğer n == n { ver 1; }
-    ver 0;
-}
-```
-
 <!-- kos cikis=0 -->
 ```kemgu
 işlev arti(n: tam32) -> tam32 { ver n + 1; }
@@ -794,12 +779,13 @@ işlev main() -> tam32 { ver 0; }
 
 ### DT-TIP-013 Eşitlik ve generic işlem
 
-`==` ve `!=` sayı, `karakter` ve `mantıksal` değerini, `metin`in ise
-içeriğini karşılaştırır. `&T` ve `*T` adres karşılaştırır. Yapı, çeşit
-(yüksüz olan da), `seçimlik`, `sonuç`, `Dizi`, vektör ve işlev
-değerinde eşitlik yoktur (T053): alanlar tek tek, öğeler döngüde
-karşılaştırılır, varyant `eşleş` ile ayrılır, vektörde `vektor_esit`
-kullanılır.
+`==` ve `!=` sayı, `karakter`, `mantıksal` ve hiçbir varyantı yük
+taşımayan çeşit değerini, `metin`in ise içeriğini karşılaştırır. `&T` ve
+`*T` adres karşılaştırır. Yapı, yüklü çeşit, `seçimlik`, `sonuç`,
+`Dizi`, vektör, işlev, görev, kanal, `yetki` ve `tekkez` değerinde
+eşitlik yoktur (T053): alanlar tek tek, öğeler döngüde karşılaştırılır,
+varyant `eşleş` ile ayrılır, vektörde `vektor_esit` kullanılır, `tekkez`
+değer önce `kullan` ile açılır.
 
 Generic gövdedeki işlem, tip parametresinin bağlandığı tiple çağrı
 yerinde sorulur. Gövde `T` değerlerini `==` ile karşılaştırıyorsa `T`
@@ -814,8 +800,10 @@ işlev icerir<T>(d: Dizi<T>, x: T) -> mantıksal {
     ver yanlış;
 }
 işlev yarisi<T>(x: T) -> T { ver x / 2; }
+çeşit Renk { Kirmizi, Mavi }
 işlev main() -> tam32 {
     eğer icerir(["bir", "iki"], "iki") { yazdir_tam(1); }
+    eğer icerir([Renk::Mavi], Renk::Mavi) { yazdir_tam(2); }
     yazdir_tam(yarisi(5));
     yazdir_tam((yarisi(5.0) * 10.0) olarak tam32);
     ver 0;
@@ -823,6 +811,7 @@ işlev main() -> tam32 {
 ```
 ```cikti
 1
+2
 2
 25
 ```
@@ -839,11 +828,11 @@ işlev main() -> tam32 {
 
 <!-- ret T053 satir=5 -->
 ```kemgu
-çeşit Renk { Kirmizi, Mavi }
-işlev icerir<T>(d: Dizi<T>, x: T) -> mantıksal { ver d[0] == x; }
+çeşit Olay { Dur, Git(tam32) }
+işlev ilk_mi<T>(d: Dizi<T>, x: T) -> mantıksal { ver d[0] == x; }
 işlev main() -> tam32 {
-    değişken d: Dizi<Renk> = [Renk::Mavi];
-    eğer icerir(d, Renk::Mavi) { ver 1; }
+    değişken d: Dizi<Olay> = [Olay::Dur];
+    eğer ilk_mi(d, Olay::Dur) { ver 1; }
     ver 0;
 }
 ```

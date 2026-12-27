@@ -1,0 +1,10 @@
+// [D-1162] İçe aktarılan YÜKLÜ çeşitte `==` yok (T053): doğrudan, ithal generic ve yerel generic işlevde.
+kullan d1162_cesit::{Olay, ayni};
+işlev burada<T>(a: T, b: T) -> mantıksal { ver a != b; }
+işlev main() -> tam32 {
+    değişken o: Olay = Olay::Dur;
+    eğer o == Olay::Dur { ver 1; }
+    eğer ayni(o, o) { ver 2; }
+    eğer burada(o, o) { ver 3; }
+    ver 0;
+}

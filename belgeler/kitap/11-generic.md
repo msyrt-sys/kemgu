@@ -19,9 +19,9 @@ aynı tipe uymalıdır. `tam32` ve `dtam32` aynı genişliktedir ama işaretleri
 farklıdır. Bir yapı için alanların aynı olması da tek başına tip eşitliği sağlamaz.
 
 İşlevin gövdesi `T` için neyi kullanıyorsa çağrıda onu ister. `a == b` yazan
-gövde sayı ve metinle çağrılır. Yapı, çeşit ya da dizide `==` olmadığı için
-aşağıdaki çağrı reddedilir. Yapının alanlarını kendin karşılaştır, çeşidi
-`eşleş` ile ayır.
+gövde sayı, metin ve yük taşımayan çeşitle çağrılır. Yapıda, yüklü çeşitte
+ve dizide `==` olmadığı için aşağıdaki çağrı reddedilir. Yapının alanlarını
+kendin karşılaştır, yüklü çeşidi `eşleş` ile ayır.
 
 <!-- ret T053 -->
 ```kemgu

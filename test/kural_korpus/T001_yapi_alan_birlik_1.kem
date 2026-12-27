@@ -1,0 +1,4 @@
+// RET T001 4 58 771414850
+yapı I<T> { a: T; b: T; }
+işlev gec<T>(x: T) { }
+işlev f(h: tam32, s: sabitsüre<tam32>) { gec(I { a: h, b: s }); }
