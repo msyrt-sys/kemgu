@@ -16,3 +16,9 @@ Seçici iç yapımda sabit `-j10` kullanıyor. Tam takım kararı çıktığınd
 ### C takibi · 18.52
 
 - [x] D'nin küçük örneklerinde görülen satır dilimleme maliyeti ve JSON'daki artık maliyet giderildi. 200 bin satırlık Python karşılaştırması, sekiz rastgele küme, ek eşler ve `calistir_stdlib_check` geçti.
+
+## D · 18.39–18.54
+
+- [x] Altı dosya programı (300–315 satır), C ve Python eşleri. Boş, kısa ve büyük girdilerde stdout ve üretilen dosyalar aynı. Kısa kapı, CPU/RSS, altı çekirdek ve kayıt kapısı geçti. Seçim `test_tumu`.
+- [x] Altı geçici bozma da çıktı farkında kırmızı. Çarpma yerine toplama, liste imi, aralık toplamı, RR2 dilimi, paket boyu ve HTML kaçışı. Geçici derleme dizinleri silindi.
+- [x] C110-001 zamanlayıcıdan yedi satıra indirildi. Sayısal sonuçlar bulgularda.

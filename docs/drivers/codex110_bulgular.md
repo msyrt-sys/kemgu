@@ -2,6 +2,7 @@
 
 | Kayıt | Sınıf | Kök | Program |
 |---|---|---|---|
+| C110-001 | DERLEME DÜŞÜYOR | Türkçe yapı adına alan atamasında LLVM tipinin tırnakları eksik | 1 (zamanlayıcı) |
 
 ## C · Standart kitaplık
 
@@ -46,5 +47,50 @@ Ek uyum kapısında Python `cryptography` paketi gerekir.
 |---|---|
 | `k_hata::<tam32, tam32>(n)` çağrısında başarılı tip bağımsız | Kitapta açık tür parametreli biçimi de göster. |
 | `al` tek TCP parçası döndürüyor | Uç örnekte okuma döngüsü veya tek baytlık yanıt kullan. |
+| `Özet` alanına atama | C110-001 kapanana dek örnekte `Ozet` kullanıldı. |
+| `işlev boş(...)` için P046 | Boşluk sınamasını `boşluk_mu` olarak adlandır. |
+| Dosya satırlarını ayırırken tekrar tekrar `metin_kes` | C takibinde bir kez bayt dizisine çevrildi. |
+
+## D · Gerçek programlar
+
+Linux aarch64, Clang -O2, beş koşumun ortancası. CPU kullanıcı ve sistem toplamı (µs), RSS KiB.
+Her iki program da aynı dosyaları okur. Ölçümde derleme ve Python eşinin maliyeti yoktur.
+
+| İş | C CPU | K CPU | Oran | C RSS | K RSS | Oran |
+|---|---:|---:|---:|---:|---:|---:|
+| ifade |2138|6976|3,26|1260|2948|2,34|
+| bicim |2340|6294|2,69|1260|8004|6,35|
+| depo |2818|6842|2,43|1580|7428|4,70|
+| zamanlayici |1570|7119|4,53|1260|1980|1,57|
+| sikistir |4956|19608|3,96|3020|5980|1,98|
+| renk |4572|4110|0,90|1260|2308|1,83|
+
+Küçük örnekler `tools/derleme/dilsinama110_cekirdek.py` içinde. C ve KEMGU sırasıyla üçer koşum.
+Süreler kısa, makine paylaşımlı. Bu deneyler tek bir nedeni kesin olarak ayıramaz.
+
+| İşlem | CPU (C / K) | RSS (C / K) | Yorum |
+|---|---:|---:|---|
+| Satır okuma ve sayıya çevirme |3060 / 11279|1256 / 10460|Satırlar ayrı dizgiler olarak birlikte tutuluyor.|
+| Beş sözcüğü ayırma |2991 / 15008|1256 / 24224|Dizi ve alt metin tahsisi biçim ve depo yollarında ortak.|
+| Sıralı anahtar arama |12819 / 11288|1256 / 1812|Arama tek başına depo farkını açıklamıyor.|
+| Diziye ekleme ve koşullu tarama |2330 / 6422|4904 / 9812|Hazır işlerin taranmasındaki büyüyen diziler.|
+| İkili okuma ve toplama |592 / 3948|1256 / 3740|Tüm bayt dizisi ile C'nin 8 KiB tamponu karşılaştırıldı.|
+| Dosyayı bayt bayt yazma |6115 / 3597|1256 / 2772|Bellek farkı dosyanın tümüyle tutulmasında tekrarlandı.|
+
+### C110-001
+
+```kemgu
+yapı Özet { a: tam32; }
+işlev main() -> tam32 {
+    değişken x = Özet { a: 7 };
+    x.a = 8;
+    yazdir_tam(x.a);
+    ver 0;
+}
+```
+
+Beklenen çıktı 8. `--check` ve `--llvm` başarılı. Clang -O0 ve -O2 alan yazarken
+`getelementptr %Özet` için `expected type` veriyor. Tanım ve okuma `%"Özet"` kullanıyor.
+Tekrar komutu `build/kemgu --llvm test/dilsinama110/acik/C110-001.kem | clang -O0 -x ir -c -o /dev/null -`.
 
 ## 1.0 sonrası

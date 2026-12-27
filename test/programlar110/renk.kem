@@ -1,0 +1,315 @@
+// KEMGU kaynak metnini satır bağlantıları olan HTML parçasına dönüştürür.
+// Çok satırlı yorumun derinliği satırlar arasında taşınır.
+kullan stdlib::dosya::{oku_satirlar};
+
+yapı Tarama {
+    s: metin;
+    n: tam32;
+    i: tam32;
+    ilk: tam32;
+    satır: tam32;
+    derinlik: tam32;
+    ad_bekle: mantıksal;
+    anahtarlar: Dizi<metin>;
+    türler: Dizi<metin>;
+}
+
+işlev bas(s: metin) {
+    değişken i = 0;
+    değişken n = metin_uzunluk(s);
+    iken i < n {
+        yaz_bayt((metin_bayt(s, i) olarak tam32) & 255);
+        i = i + 1;
+    }
+}
+
+işlev bak(t: &değişken Tarama, k: tam32) -> tam32 {
+    eğer t.i + k >= t.n {
+        ver -1;
+    }
+    ver (metin_bayt(t.s, t.i + k) olarak tam32) & 255;
+}
+
+işlev geç(t: &değişken Tarama) {
+    t.i = t.i + 1;
+}
+
+işlev boşluk_mu(b: tam32) -> mantıksal {
+    ver b == 32 veya b == 9;
+}
+
+işlev rakam(b: tam32) -> mantıksal {
+    ver b >= 48 ve b <= 57;
+}
+
+işlev onaltı(b: tam32) -> mantıksal {
+    eğer rakam(b) {
+        ver doğru;
+    }
+    eğer b >= 65 ve b <= 70 {
+        ver doğru;
+    }
+    ver b >= 97 ve b <= 102;
+}
+
+işlev harf(b: tam32) -> mantıksal {
+    eğer b == 95 veya b >= 128 {
+        ver doğru;
+    }
+    eğer b >= 65 ve b <= 90 {
+        ver doğru;
+    }
+    ver b >= 97 ve b <= 122;
+}
+
+işlev kaçır(b: tam32) {
+    eğer b == 38 {
+        bas("&amp;");
+    }
+    değilse eğer b == 60 {
+        bas("&lt;");
+    }
+    değilse eğer b == 62 {
+        bas("&gt;");
+    }
+    değilse eğer b == 34 {
+        bas("&quot;");
+    }
+    değilse eğer b == 39 {
+        bas("&#39;");
+    }
+    değilse {
+        yaz_bayt(b);
+    }
+}
+
+işlev boya(t: &değişken Tarama, sınıf: metin) {
+    değişken renkli = metin_uzunluk(sınıf) > 0;
+    eğer renkli {
+        bas("<span class=");
+        bas(sınıf);
+        bas(">");
+    }
+    değişken i = t.ilk;
+    iken i < t.i {
+        kaçır((metin_bayt(t.s, i) olarak tam32) & 255);
+        i = i + 1;
+    }
+    eğer renkli {
+        bas("</span>");
+    }
+}
+
+işlev satır_başı(n: tam32) {
+    bas("<a id=L");
+    yaz_tam(n);
+    bas(" href=#L");
+    yaz_tam(n);
+    bas(">");
+    yaz_tam(n);
+    bas("</a> ");
+}
+
+işlev içerir(ss: Dizi<metin>, hedef: metin) -> mantıksal {
+    için s: ss {
+        eğer metin_esit(s, hedef) {
+            ver doğru;
+        }
+    }
+    ver yanlış;
+}
+
+işlev tanıtıcı(t: &değişken Tarama) -> metin {
+    iken harf(bak(t, 0)) veya rakam(bak(t, 0)) {
+        geç(t);
+    }
+    değişken s = metin_kes(t.s, t.ilk, t.i - t.ilk);
+    eğer t.ad_bekle {
+        t.ad_bekle = yanlış;
+        ver "ad";
+    }
+    eğer içerir(t.anahtarlar, s) {
+        t.ad_bekle = metin_esit(s, "işlev") veya metin_esit(s, "yapı") veya metin_esit(s, "çeşit");
+        ver "anahtar";
+    }
+    eğer içerir(t.türler, s) {
+        ver "tur";
+    }
+    eğer bak(t, 0) == 40 {
+        ver "cagri";
+    }
+    ver "isim";
+}
+
+işlev sayı(t: &değişken Tarama) -> metin {
+    değişken b = bak(t, 0);
+    değişken c = bak(t, 1);
+    eğer b == 48 ve (c == 120 veya c == 88) {
+        t.i = t.i + 2;
+        iken onaltı(bak(t, 0)) veya bak(t, 0) == 95 {
+            geç(t);
+        }
+        ver "sayi";
+    }
+    iken rakam(bak(t, 0)) veya bak(t, 0) == 95 {
+        geç(t);
+    }
+    eğer bak(t, 0) == 46 ve rakam(bak(t, 1)) {
+        geç(t);
+        iken rakam(bak(t, 0)) {
+            geç(t);
+        }
+    }
+    eğer bak(t, 0) == 101 veya bak(t, 0) == 69 {
+        değişken önce = t.i;
+        geç(t);
+        eğer bak(t, 0) == 43 veya bak(t, 0) == 45 {
+            geç(t);
+        }
+        eğer değil rakam(bak(t, 0)) {
+            t.i = önce;
+            ver "sayi";
+        }
+        iken rakam(bak(t, 0)) {
+            geç(t);
+        }
+    }
+    ver "sayi";
+}
+
+// KEMGU dizgilerinde ters bölü sonraki baytı atlatmaz.
+işlev dizgi(t: &değişken Tarama, b: tam32) -> metin {
+    geç(t);
+    iken t.i < t.n {
+        değişken c = bak(t, 0);
+        geç(t);
+        eğer c == b {
+            eğer b == 34 {
+                ver "metin";
+            }
+            ver "karakter";
+        }
+    }
+    ver "eksik";
+}
+
+işlev yorum(t: &değişken Tarama) -> metin {
+    iken t.i < t.n {
+        değişken b = bak(t, 0);
+        değişken c = bak(t, 1);
+        eğer b == 47 ve c == 42 {
+            t.derinlik = t.derinlik + 1;
+            t.i = t.i + 2;
+        } değilse eğer b == 42 ve c == 47 {
+            t.derinlik = t.derinlik - 1;
+            t.i = t.i + 2;
+            eğer t.derinlik == 0 {
+                ver "yorum";
+            }
+        } değilse {
+            geç(t);
+        }
+    }
+    ver "yorum";
+}
+
+işlev sıradaki(t: &değişken Tarama) -> metin {
+    değişken b = bak(t, 0);
+    değişken c = bak(t, 1);
+    eğer t.derinlik > 0 {
+        ver yorum(t);
+    }
+    eğer boşluk_mu(b) {
+        iken boşluk_mu(bak(t, 0)) {
+            geç(t);
+        }
+        ver "";
+    }
+    eğer b == 47 ve c == 47 {
+        t.i = t.n;
+        ver "yorum";
+    }
+    eğer b == 47 ve c == 42 {
+        ver yorum(t);
+    }
+    eğer harf(b) {
+        ver tanıtıcı(t);
+    }
+    t.ad_bekle = yanlış;
+    eğer rakam(b) {
+        ver sayı(t);
+    }
+    eğer b == 34 veya b == 39 {
+        ver dizgi(t, b);
+    }
+    geç(t);
+    eğer c == 61 ve (b == 61 veya b == 33 veya b == 60 veya b == 62) {
+        geç(t);
+    }
+    değilse eğer c == 62 ve (b == 45 veya b == 61) {
+        geç(t);
+    }
+    değilse eğer c == 58 ve b == 58 {
+        geç(t);
+    }
+    ver "im";
+}
+
+işlev satır(t: &değişken Tarama, s: metin) -> mantıksal {
+    t.s = s;
+    t.n = metin_uzunluk(s);
+    t.i = 0;
+    t.satır = t.satır + 1;
+    satır_başı(t.satır);
+    iken t.i < t.n {
+        t.ilk = t.i;
+        değişken sınıf = sıradaki(t);
+        eğer t.i <= t.ilk veya t.i > t.n {
+            ver yanlış;
+        }
+        boya(t, sınıf);
+    }
+    yazdir_satir();
+    ver doğru;
+}
+
+işlev çalıştır(ss: Dizi<metin>) -> tam32 {
+    değişken k: Dizi<metin> = [
+    "işlev", "yapı", "çeşit", "değişken", "sabit", "kullan", "genel",
+    "eğer", "değilse", "iken", "için", "ver", "eşleş", "uygula", "olarak",
+    "doğru", "yanlış", "ve", "veya", "değil", "hiç", "değer", "tamam", "hata"
+    ];
+    değişken d: Dizi<metin> = [
+    "tam8", "tam16", "tam32", "tam64", "dtam8", "dtam16", "dtam32", "dtam64",
+    "kesirli32", "kesirli64", "metin", "karakter", "mantıksal", "Dizi", "sonuç", "seçimlik"
+    ];
+    değişken t = Tarama {
+        s: "", n: 0, i: 0, ilk: 0, satır: 0, derinlik: 0, ad_bekle: yanlış,
+        anahtarlar: k, türler: d
+    };
+    yazdir_metin("<pre class=kemgu>");
+    için s: ss {
+        eğer değil satır(&değişken t, s) {
+            ver 3;
+        }
+    }
+    yazdir_metin("</pre>");
+    ver 0;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yazdir_hata("renk kaynak");
+        ver 2;
+    }
+    eşleş oku_satirlar(arg_al(1)) {
+        hata(m) => {
+            yazdir_hata(m);
+            ver 1;
+        }
+        tamam(ss) => {
+            ver çalıştır(ss);
+        }
+    }
+    ver 1;
+}
