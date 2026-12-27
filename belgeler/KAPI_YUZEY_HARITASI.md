@@ -63,7 +63,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/birim_korpus/c96_001` | 2 | birim96, u045_tavan |
 | `test/bolme` | 2 | sifir_bolme, u045_tavan |
 | `test/c_mirasi` | 3 | c_mirasi, modul_cifti, u045_tavan |
-| `test/cg_korpus` | 161 | ag104, ag105, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim (+155) |
+| `test/cg_korpus` | 162 | ag104, ag105, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim (+156) |
 | `test/check_korpus` | 6 | altin_cikti, altin_sonuc, bozma_taramasi, codegen_bootstrap, kitap, modul_cifti |
 | `test/cli_korpus` | 1 | cli_kahin |
 | `test/crossfile` | 5 | altin_cikti, altin_sonuc, bozma_taramasi, modul_cifti, u045_tavan |
@@ -100,7 +100,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/olu_bolge` | 2 | olu_bolge, u045_tavan |
 | `test/ornekler` | 198 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+192) |
 | `test/ornekler/eski` | 2 | altin_cikti, u045_tavan |
-| `test/ornekler/programlar` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar` | 4 | dil_tanimi, kitap, u045_tavan, yigin_geri |
 | `test/ornekler/programlar/betik` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/depo` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/desen` | 3 | dil_tanimi, kitap, u045_tavan |
@@ -112,7 +112,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/ornekler/programlar/oyun` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/sanal` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/satranc` | 3 | dil_tanimi, kitap, u045_tavan |
-| `test/ornekler/programlar/sikistir` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/sikistir` | 4 | dil_tanimi, kitap, u045_tavan, yigin_geri |
 | `test/ornekler/programlar/tablo` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/takvim` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/zaman` | 3 | dil_tanimi, kitap, u045_tavan |

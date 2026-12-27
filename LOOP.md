@@ -6744,7 +6744,7 @@
 - 2026-12-27 D-1155 (G163, H2): `yapı R<T> { r: &Dizi<T>; }` için annotasyonsuz `R { r: &d }` yanlış T014 alıyordu; T artık ödüncün içinden de çıkarılır (`&T`, `&P<T>`, `&değişken Dizi<T>`). Uymayan
   öteki alan ve sonraki kullanım kesin tiple reddedilir. Örnekler: tc168_01 (4 T001), cg_odunc_alanli_literal (42).
 - 2026-12-27 D-1186…D-1189, D-1192, D-1193 (G148, G149, G146, G167; H2, H3): üretken sınamanın bıraktığı yanlış kabul ve yanlış retler.
-  D-1186: yapı literalinde yinelenen alan ve çeşitte yinelenen varyant T024, `uygula O için Y`de özellikte olmayan metot T049, `değer`/`tamam`/`hata` deseninde bir addan fazlası ya da eksiği M003 (donmuş bozma taramasında 40 yeni bilinçli sapma).
+  D-1186: yapı literalinde yinelenen alan ve çeşitte yinelenen varyant T024, `uygula O için Y`de özellikte olmayan metot T049, `değer`/`tamam`/`hata` deseninde bir addan fazlası ya da eksiği M003 (donmuş bozma taramasında 38 yeni bilinçli sapma).
   D-1187: tipi dizgide "?" olan yerler tam tiple sorulur: `kanal_al(gönderen(k))` DRF007 (program kilitleniyordu; yönü bağlama adında tutan `yerel_yon` silindi), değersiz işlevde `ver x` T020,
   yapı deseninden gelen adlar kendi tam tipini taşır (`tb_ad`; `y.c[0] = "x"` dizinin belleğini bozuyordu); öğesi kullanıcı tipi olan dizi dizgide "?" kalır (`tam_dizgi`). D-1188: çeşitte, işlev değerinde ve kısıtsız `T`de (öğe, alan, desen, `uygula<A>`)
   olmayan metot T007; sınır sorusu tek yerde (`tp_sinirlari`). Alıcı generic alansa (`y.m`, `yapı Y<A> { m: A; }`) düğümdeki `A` yapınındır, alıcının tipi tam tipten okunur:
@@ -6752,7 +6752,7 @@
   `iki(hiç, b)`. `değer(hiç)` deseni `hiç` adlı yerel bağlamaz (sonraki her `hiç` T001 alıyordu; `desen_bagla_tip` de `desen_ad_mi`ye sorar). Yükü M004 alan argümana bağlam verilmez (tek kusura tek tanı). D-1192: `*k`nin bıraktığı `son_ref` sonraki `eşleş "x"`e sızmaz; `[]`/`hiç` argümanı ömür taşımaz ve
   dönen kapanış alıcının adresini taşıyamaz (sahte G006). D-1193: `f(y, y)` yalnız `f` parametrelerden birini göreve ya da kanala veriyorsa L002 (geçişli, `py_gorev_maske`).
   Görev başlatan işlevi olan modülün arayüzü `JENERIK GOREV` taşır, modül kaynaktan okunur (eskiden arayüz yolunda L002 kayboluyordu; `calistir_modul_cifti` tc172_06 ile gösterdi).
-  Tarama (4175 `.kem`, entegre/111'e karşı, son sürümle): eski dosyaların IR'si aynı; tanısı değişen eski dosya yalnız ana_d975_gizli_bos_dizi (ikincil T014 düştü). Belge: DT-TIP-010/011, DT-ES-001/004.
+  Tarama (4193 `.kem`, entegre/111 be4d1e88'e karşı, son sürümle): eski dosyaların IR'si aynı; tanısı değişen eski dosya yalnız ana_d975_gizli_bos_dizi (ikincil T014 düştü). Belge: DT-TIP-010/011, DT-ES-001/004.
   | Kural | Bozulan | Kırmızı |
   |---|---|---|
   | D-1186 | varyant · literal · fazla metot · desen | tc172_01: T024 · T024 · T049 · M003 eksik |
@@ -6770,8 +6770,9 @@
   Üretici: `ACIK_IHLAL` boşaldı; bütün ihlaller kapıda üretiliyor. Kapıda kapalı 13 biçim tek tek açılıp ölçüldü (1.200'er program); 9'unun koşulu silindi, kalan dördü G234 ve G237.
   Üretimin dizgi kümesi sırasına bağlı kısmı düzeltildi: aynı tohum 80 programın 8'inde süreçten sürece başka program veriyordu. Yanlış giden: ilk sürüm hedefli kapılarda ve `calistir_uretken`de yeşildi, ama 3.000 yeni tohumlu geçerli program
   altı YANLIŞ RET gösterdi (beşi çeşit tutan alanda metot T007, biri desenden gelen diziyi alana koyma T001; tabanda hepsi geçiyordu). İkisi de kökte düzeltildi, şekilleri cg_tam_tip_kabul'de.
-  Son sürüm: 4.000 yeni tohumlu geçerli programda 3 kusur (üçü de G234, tabanda da var); 4.000 programlık ret koşusunda gerçek kaçak yok.
-  Ret koşularında çıkan iki "görev … diziyi yazıyor" kabulü (tohum 50640, 402042) kusur değil: ihlal, her kolu dönen bir `eşleş`ten sonra, satıra ulaşılmıyor; dönüş silinince L002 çıkıyor.
+  Son derleyici ve son üretici: 2.000 yeni tohumlu geçerli programda 4 ret (hepsi G006, G234 ailesi); 3.000 programlık ret koşusunda 1 kabul (satıra ulaşılmıyor).
+  `calistir_uretken` 61,0 sn, makinenin 1 dakikalık yükü 67–72 iken (20 çekirdek); 40 sn hedefinin üstünde, sakin makinede ölçülmedi, sayılar değiştirilmedi.
+  Ret koşularında çıkan "görev … diziyi yazıyor" kabulleri (tohum 50640, 402042, 700285) kusur değil: ihlal, her kolu dönen bir `eşleş`ten sonra, satıra ulaşılmıyor; dönüş silinince L002 çıkıyor.
 - 2026-12-27 — **D-1190: ARM64 çekirdeği boşta uyuyor.** Kabuk, ön plandaki ELF, parola, `goster`, yılan ve HTTP sunucusu döngüleri dönerek bekliyordu; AP'ler `wfe`deydi ve QEMU
   çok iş parçacıklı TCG'de `wfe` uyutmaz. Artık her döngü turun sonunda `kbk_bekle`yi çağırır (`kem_smp_hw.kem`): turda iş yapıldıysa döner; yoksa DAIF kapalıyken virtio
   InterruptStatus'u onaylar, FIFO'ya ve en yakın vadeye bakar, hatları açar, `wfi` yapar, hatları kapatır. UART RX, virtio ağ ve giriş SPI'ları aygıt ağacından kurulur; hiçbiri
