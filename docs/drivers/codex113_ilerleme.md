@@ -44,3 +44,21 @@ yenileneceği için bağımlı kapıları o zaman yeniden çalıştıracağım.
   örneği 2 bayt 7'de, & kaçışını bozunca şablon örneği 2 bayt 4'te ayrıldı.
 - calistir_derleme_olcum, calistir_chatgpt_kopru (kart ve 322 test), lint geçti.
   Sürücü, çekirdek ve QEMU değişikliği yapılmadı.
+
+## D · kapanış, 23.13
+
+- İlk belge denetimi sürüm notunda kapı adını, kitap denetimi iki yeni programın
+  kaydını eksik buldu. Sürüm satırına gerçek davranış kapısını yazdım. Kitap
+  kaynağı denetimi hem altı eski hem iki yeni programı artık zorunlu sayıyor.
+- Son koşuların tümü geçti. calistir_uretilenler 65/65, calistir_kapi_kayit 910,
+  calistir_belge_baglari 136, calistir_paylasim_denetimi 0 çakışma,
+  calistir_editor_gramer 4.299 kaynakta 0 fark, calistir_kitap 106 koşum ve
+  31 ret, calistir_olcum112 11 iş × 9 sayaç, lint temiz. Son calistir_std113
+  7,18 saniye. Atlanan kapı görülmedi. Tam takım entegrasyona kaldı.
+- git fetch origin ve git merge origin/main başarılı. main d1728817 zaten ata,
+  origin/entegre/113 yok, origin/codex/dalga112 ata. 1e441404 sonrasında yeni
+  kapsam dışı yol yok. main'e göre farkın içinde 13 eski yol görev kapsamının
+  dışında kalıyor. Onu 111 ve 112'nin belgeleri, ikisi bu dalgaların kapı
+  haritaları, biri tools/kosucu/bellek.tsv. Devralınan içerik korunmuştur.
+- Dokuz derlenebilir bozma reddedildi. Derleyici, runtime ve görev kaynağı değişmedi.
+  C113-001 okuma ve C113-002 yazma sözleşmeleri bulgularda. Toplam süre yaklaşık 27 dakika.

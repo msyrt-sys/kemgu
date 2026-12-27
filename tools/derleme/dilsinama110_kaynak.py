@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 
 from dilsinama110_ortak import DER, kos, oku
 from dilsinama110_program import ADLAR
+from program113 import PROGRAMLAR
 
 
 def denetle(d):
@@ -26,7 +27,7 @@ def denetle(d):
         adet += 1
 
     dosyalar = sorted(Path("test/programlar110").glob("*.kem"))
-    if {p.stem for p in dosyalar} != set(ADLAR):
+    if {p.stem for p in dosyalar} != set(ADLAR) | set(PROGRAMLAR):
         raise ValueError("Program listesi ve KEMGU kaynakları farklı")
     dosyalar.extend(Path("test/dilsinama110").glob("*.kem"))
     dosyalar.extend(Path("test/dilsinama110/acik").glob("*.kem"))

@@ -60,11 +60,17 @@ görünür
     yield "x=ğ\n---\n" + "{{x}}"*4096, 0, "ğ"*4096+"\n"
 
 
+PROGRAMLAR = {"gunluk": gunluk, "sablon": sablon}
+
+
 def ana():
     with TemporaryDirectory(dir="build", prefix="p113-") as td:
         d = Path(td)
         g = d / "girdi"
-        for ad, ornekler in [("gunluk", gunluk), ("sablon", sablon)]:
+        for ad, ornekler in PROGRAMLAR.items():
+            for uzanti in (".kem", ".c"):
+                if len(oku(KOK / (ad + uzanti)).splitlines()) < 200:
+                    raise ValueError(ad + uzanti)
             c = c_derle(d, ad)
             k = derle(d, oku(KOK / (ad + ".kem")), ad)
             for no, (s, rc, beklenen) in enumerate(ornekler(), 1):

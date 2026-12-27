@@ -6,7 +6,7 @@ kapsamı](surum/1.0.md) ve aşağıdaki deneyler taslağın durumunu gösterir.
 
 ## Denenebilen özellikler
 
-- Tek baytlı metin aramaları, JSON kaçışı ve ikili yazma hızlandı. [Ölçümler ve bellek maliyeti](../docs/drivers/codex113_bulgular.md) aynı girdide eski ve yeni sürümü karşılaştırıyor.
+- Tek baytlı metin aramaları, JSON kaçışı ve ikili yazma hızlandı. `make calistir_stdlib_check` davranışı sınar. [Ölçümler](../docs/drivers/codex113_bulgular.md) CPU süresini ve bellek maliyetini karşılaştırır.
 - [Derleyiciyi kur](kurulum/README.md) ve [ilk programı](../README.md#ilk-program) çalıştır. Temiz kopyada tohumdan derleme, 42 ve 21 çıktıları ile dil sunucusu bağlantısı `make calistir_kurulum` ile sınanır.
 - [Dil kitabında](kitap/01-baslangic.md) çalışan örnekler ve reddedilen programlar var. Çıktı ve tanı kodlarını `make calistir_kitap` denetler.
 - [Sanal makinede](KEMGU_Kurulum.md) ARM64 seri kabuğunu, x86_64 USB açılışını ve imzalı PXE ile masaüstünü `make calistir_kurulum_qemu` ile dene.
