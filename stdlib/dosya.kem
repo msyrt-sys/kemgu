@@ -207,16 +207,18 @@ genel işlev oku_satirlar(yol: metin) -> sonuç<Dizi<metin>, metin> {
     eğer değil dosya_var_mi(yol) { ver hata(okunamama_nedeni(yol)); }
     değişken icerik: metin = dosya_oku(yol);
     eğer değil dosya_gecerli(icerik) { ver hata("dosya okunamadi"); }   // [D-1086] dizin, okuma hatası: boş metin değil
+    // Her satırda kaynak uzunluğunu yeniden aramadan diziden dilimle.
+    değişken baytlar = metin_baytlari(icerik);
     değişken satirlar: Dizi<metin> = [];
     değişken n: tam32 = metin_uzunluk(icerik);
     değişken bas: tam32 = 0;
     değişken i: tam32 = 0;
     iken i <= n {
-        eğer i == n veya (metin_bayt(icerik, i) olarak tam32) == 10 {
+        eğer i == n veya (baytlar[i] olarak tam32) == 10 {
             eğer i < n veya i > bas {
                 değişken son: tam32 = i;
-                eğer son > bas ve (metin_bayt(icerik, son - 1) olarak tam32) == 13 { son = son - 1; }
-                dizi_ekle(satirlar, metin_kes(icerik, bas, son - bas));
+                eğer son > bas ve (baytlar[son - 1] olarak tam32) == 13 { son = son - 1; }
+                dizi_ekle(satirlar, metin_baytlardan(baytlar, bas, son - bas));
             }
             bas = i + 1;
         }

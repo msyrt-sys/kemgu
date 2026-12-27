@@ -206,7 +206,7 @@ işlev nesne_yaz(anahtarlar: Dizi<metin>, degerler: Dizi<JsonDeger>) -> metin {
 // ⚠ Bu satır önceden `\b` ve `\f`yi "desteklenir" sayıyordu ama KOLLARI YOKTU
 // (ölçüldü) — belge kodu YANLIŞ anlatıyordu; eksik kollar eklendi.
 
-yapı JsonAyristirici { boy: tam32; girdi: metin; poz: tam32; derinlik: tam32; }
+yapı JsonAyristirici { boy: tam32; baytlar: Dizi<tam8>; poz: tam32; derinlik: tam32; }
 
 işlev ja_bitti(a: &değişken JsonAyristirici) -> mantıksal {
     ver a.poz >= a.boy;
@@ -215,7 +215,7 @@ işlev ja_bitti(a: &değişken JsonAyristirici) -> mantıksal {
 // Geçerli bayt; dosya sonunda 0 döner (JSON'da 0 baytı geçerli değil).
 işlev ja_bak(a: &değişken JsonAyristirici) -> tam32 {
     eğer ja_bitti(a) { ver 0; }
-    ver metin_bayt(a.girdi, a.poz) olarak tam32;
+    ver dizi_al(a.baytlar, a.poz) olarak tam32;
 }
 
 işlev ja_bosluk_atla(a: &değişken JsonAyristirici) -> tam32 {
@@ -232,7 +232,7 @@ işlev ja_bosluk_atla(a: &değişken JsonAyristirici) -> tam32 {
 işlev ja_sozcuk_mu(a: &değişken JsonAyristirici, s: metin) -> mantıksal {
     değişken n: tam32 = metin_uzunluk(s);
     eğer a.poz + n > a.boy { ver yanlış; }
-    ver metin_esit(metin_kes(a.girdi, a.poz, n), s);
+    ver metin_esit(metin_baytlardan(a.baytlar, a.poz, n), s);
 }
 
 işlev ja_deger(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
@@ -343,11 +343,18 @@ işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
                 ver hata("desteklenmeyen kacis");
             } } } } } } } } }
         } değilse {
-            değişken en: tam32 = ja_genislik(a.girdi, a.poz);
+            değişken en = 1;
+            // İşaretli tam8: üst biti dolu baytlar negatif. ASCII dışı
+            // kod noktası için en çok dört baytı doğrulamak yeterli.
+            eğer b < 32 {
+                değişken kalan = a.boy - a.poz;
+                eğer kalan > 4 { kalan = 4; }
+                en = ja_genislik(metin_baytlardan(a.baytlar, a.poz, kalan), 0);
+            }
             eğer en == 0 { ver hata("geçersiz UTF-8 veya denetim baytı"); }
             değişken j = 0;
             iken j < en {
-                dizi_ekle(sonuc, metin_bayt(a.girdi, a.poz + j));
+                dizi_ekle(sonuc, dizi_al(a.baytlar, a.poz + j));
                 j = j + 1;
             }
             a.poz = a.poz + en;
@@ -466,14 +473,14 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
                 }
             }
         }
-        değişken ham: metin = metin_kes(a.girdi, bas, a.poz - bas);
+        değişken ham: metin = metin_baytlardan(a.baytlar, bas, a.poz - bas);
         // Yüklem ZORUNLU: `metin_kesirli` geçersizde 0 döner ve bu gerçek bir
         // 0'dan ayırt edilemezdi (D-459'un aynı gerekçesi).
         eğer metin_kesirli_gecerli(ham) == yanlış { ver hata("gecersiz ondalik sayi"); }
         ver tamam(JsonDeger::Ondalik(metin_kesirli(ham)));
     }
     // strtoll sınırda doyurur. Kanonik metne dönerek taşmayı ayır.
-    değişken sayi: metin = metin_kes(a.girdi, bas, a.poz - bas);
+    değişken sayi: metin = metin_baytlardan(a.baytlar, bas, a.poz - bas);
     değişken deger: tam64 = metin_tam(sayi);
     eğer değil metin_esit(sayi, "-0") ve değil metin_esit(sayi, tam_metin(deger)) {
         ver hata("tam64 sınırı");
@@ -551,7 +558,7 @@ işlev ja_nesne(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
 
 // Genel giriş noktası: tüm girdiyi tüketmeli (arta kalan = hata).
 genel işlev json_ayristir(girdi: metin) -> sonuç<JsonDeger, metin> {
-    değişken a: JsonAyristirici = JsonAyristirici { boy: metin_uzunluk(girdi), girdi: girdi, poz: 0, derinlik: 0 };
+    değişken a: JsonAyristirici = JsonAyristirici { boy: metin_uzunluk(girdi), baytlar: metin_baytlari(girdi), poz: 0, derinlik: 0 };
     değişken r: sonuç<JsonDeger, metin> = ja_deger(&değişken a);
     eşleş r {
         hata(m) => { ver hata(m); }

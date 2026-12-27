@@ -23,7 +23,7 @@ Her boyun çıktısı ayrıca sınandı. Bunlar gerçek girdi büyüklükleridir
 | ist_medyan ve ist_en_sik |22.62|25.99|33.94|42.60|
 | medyan ve en_sik |23.40|26.68|38.10|51.64|
 | birlestir_liste ve yansit |19.66|19.87|21.29|25.05|
-| JSON oku ve yaz |38.06|59.12|90.51|285.02|
+| JSON oku ve yaz |22.11|26.23|21.61|26.25|
 | regex degistir |28.32|38.76|35.86|56.87|
 
 İlk beş iş eski kodda 100 bin öğede 1 saniyeyi aştı (124). JSON ve regex aynı boyda
@@ -31,7 +31,11 @@ Her boyun çıktısı ayrıca sınandı. Bunlar gerçek girdi büyüklükleridir
 Sıralı ve ters girdide son pivot, kabarcık sıralaması ve modun iç içe sayımı yerine kararlı
 birleştirme ve alt sınır araması kullanıldı. Eşit sıklıkta özgün sıra korunur.
 Metin, JSON ve regex büyüyen öneki kopyalamadan çıktı baytlarını biriktiriyor.
-JSON'da uzunluk önbelleğiyle 100 bin bayt 608 ms'den 285 ms'ye düştü, artık süre hâlâ doğrusal görünmüyor.
+JSON'da 100 bin bayt önce 608 ms, uzunluk önbelleğiyle 285 ms, bayt dizisinden okuma ile 26 ms.
+D ölçümünde ortaya çıkan `oku_satirlar` da artık tek bayt dizisinden dilimliyor.
+İlk ölçümde 500 bin bayt 1 saniyeyi aştı. Bir milyon bayt, 200 bin satırdaki
+okuma ve sayıya çevirme işleminde CPU süresi 2.384.423 µs'den 11.279 µs'ye indi.
+Çağrı tablosu bu ikinci iyileştirmeden önceki C ölçümüdür.
 `eslem_gecerli_mi` ve `benzersiz` yalnız eşitlik kabul eder. Sıra veya karma işlevi varsaymadan
 genel durumda çift karşılaştırması kaldı. Her işlev için ayrı artan veri boyu ölçülmedi.
 Ek uyum kapısında Python `cryptography` paketi gerekir.

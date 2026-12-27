@@ -59,6 +59,14 @@ def yerel(calistir):
 
 
 def dene(d):
+    exe = derle(d, oku(KOK/"satir.kem"), "satir")
+    yol = d/"satirlar"
+    for girdi in ("", "öğe", "a\n\n", "1\r\n2", "1203\n"*200000):
+        yol.write_bytes(girdi.encode())
+        xs = girdi.splitlines()
+        beklenen = "".join(f"{x}\n" for x in [len(xs), *xs])
+        karsilastir("satırlar", kos([exe, yol], True), beklenen.encode())
+    print("satırlar OK", flush=True)
     for ad in ("opsiyonel", "sonuc", "dizi", "ek", "ag", "uyum"):
         kaynak = "" if ad in ("ek", "uyum") else oku(f"stdlib/{ad}.kem")
         kaynak += oku(KOK/(ad+".kem"))
