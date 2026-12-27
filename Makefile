@@ -1960,7 +1960,7 @@ _kem_os_x86_kos: _kem_os_x86_derle
 	@# onu tasimali — imaj bugun kirmizi bolgeyi kullanan kod icermese bile derleyici
 	@# gerilemesi gorunur kalsin.
 	@echo "  Kanit 27: kirmizi bolge yok (derleyici noredzone: her define; RSP-alti erisim = 0)..."
-	@d=`grep -c '^define ' $(BUILD)/kem_os_x86.ll`; z=`grep -c '^define .*) noredzone {$$' $(BUILD)/kem_os_x86.ll`; \
+	@d=`grep -c '^define ' $(BUILD)/kem_os_x86.ll`; z=`grep -c '^define .*) \(noinline \)\{0,1\}noredzone {$$' $(BUILD)/kem_os_x86.ll`; \
 	if [ "$$d" -gt 0 ] && [ "$$d" -eq "$$z" ]; then echo "    noredzone = $$z / $$d define"; \
 	else echo "FAIL: noredzone $$z / $$d define (derleyici yaymiyor)"; exit 1; fi
 	@n=`llvm-objdump -d --no-show-raw-insn $(BUILD)/kem_os_x86.elf | grep -cE -- '-0x[0-9a-f]+\(%rsp'`; \

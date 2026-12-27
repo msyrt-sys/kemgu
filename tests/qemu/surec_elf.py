@@ -48,7 +48,7 @@ KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, KEMGU_KESIR_ABI,
 METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir", "fark", "degistir", "alanla"}
 # Aynı adlar ELF içinde kendi kullanıcı çalışma zamanından çözülebilir.
 KULLANICI_SEMBOLLERI = {
-    "_start", "__heap_start", "__heap_end", "memset", "memcpy", "malloc", "free",
+    "_start", "__heap_start", "__heap_end", "memset", "memcpy", "memmove", "malloc", "free",
     "kullanici_main", "kem_heap_kur", "kem_panik", "kem_uart_bayt",
     "kdl_panik", "kdl_dizi_oob", "kdl_mimari_dizi_oob",
     "kdl_bolge_olustur", "kdl_bolge_ayir", "kdl_bolge_ayir_dene", "kdl_bolge_serbest", "kdl_global_bolge_al",

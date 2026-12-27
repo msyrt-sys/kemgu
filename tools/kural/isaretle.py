@@ -209,8 +209,9 @@ def isaretle(s):
             ek(s.index("{", a), f"ve k95acik({nokta(a, 'P000')}) ")
             ek(s.index("iken ai < arg_sayi()", im.end(), son),
                'eğer arg_sayi() >= 5 { eğer metin_esit(arg_al(1), "--kural") { ai = 3; } }\n    ')
-        if "eğer kullanici == 1 { fname = islev_simgesi(p, fname);" in s[im.end():son]:
-            a = s.index("eğer kullanici == 1 { fname = islev_simgesi(p, fname);", im.end(), son)
+        m = re.compile(r"eğer kullanici == 1 \{[^{}]*(?:\{[^{}]*\}[^{}]*)*?\bfname = islev_simgesi\(p, fname\);").search(s, im.end(), son)
+        if m:
+            a = m.start()
             for ad in ("kod_gecerli", "kod_metin"):
                 n = nokta(a, ad.upper(), "çalışma")
                 ek(a, f'eğer metin_esit(fname, "kdl_{ad}") ve (k95acik({n}) == yanlış) {{ fname = "k95_{ad}"; }}\n        ')

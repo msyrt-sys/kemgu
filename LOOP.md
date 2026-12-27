@@ -1321,6 +1321,9 @@
       Çıplak hedefte (`-none`) kapalı: yerleşim aynı, ama konuktaki IR çeviricisi (`test/kullanici/parcalar/ir_elf.kem`) bu şekilleri okumuyor (G217).
 - [x] G215 (✓ D-1120) [S] `calistir_donusum` kırmızıydı ("Kapanan kayıt 136"): kapanmış C91-001 `tools/donusum/kapi.py` `ACIK` tablosunda açık duruyordu.
 - [x] G216 (✓ D-1135) [M] (H4) birikimli metin (`s = metin_birlestir(s, x)`) karesel kopya ve sayfa hatası üretiyordu. Satır farkı 3,1 → 1,6 × C.
+- [x] (✓ D-1136) [M] (H4) `bayt(s, i)` gibi konumla okuyan yardımcı metnin boyunu her çağrıda yeniden ölçüyordu: metni yardımcıyla gezen döngü kareseldi. Desen 2,8 → 1,9 × C;
+      63 bin karakterlik girdi 76 → 1,8 ms. Desende kalan 1,9'un sayaçlı deneydeki payları (aynı döngü C'de, ms): düz C 3,2 · `Atom` dizisi yerleşimi 3,9 · sınır denetimi 4,7 ·
+      `eleman_byte` denetimi 5,5 · kalan (boş işaretçi ayrımı, başlıkların döngüde yeniden okunması) 7,0. Bunlar güvenlik denetimi ve ortak dizi başlığıdır; dar bir kazanç kalmadı.
 - [ ] G218 [M] (H4) birikim ALANDA (`y.cikti = metin_birlestir(y.cikti, x)`), dizi gözünde, kapanışta yakalanan ya da `&değişken metin` ile geçirilen adda hâlâ tam kopyadır
       (D-1135 yalnız yerel ve parametre). Alan için sahiplik yuvası yapının içinde durmalı ya da yapının kaçmadığı kanıtlanmalı. Bugünkü yol: yerelde biriktirip sonda alana koymak.
 - [ ] G217 [M] (H4) satır içi dizi erişimi çıplak hedefte de açılsın (çekirdek + kullanıcı); önce `ir_elf.kem`/`tests/qemu/dalga55_ir.py` alt kümesi genişlemeli.
@@ -1335,6 +1338,9 @@
       döngüsü tuşa bakmıyor; bitmeyen program kabuğu geri vermez. Çekirdek içi `sunucu http` Ctrl+C ile kapanıyor.
 - [ ] G243 [S] (D-1200 sırasında ölçüldü, önceki çekirdekte de birebir aynı) ARM64 `sunucu http` her 300 istekte çekirdek yığınını 65.584 bayt büyütüyor (`kem_bump`, istek başına
       ~219 bayt). Yeri aranmadı.
+- [x] G217 (✓ D-1137) [M] (H4) satır içi dizi erişimi çıplak hedefte de açık, ama yalnız çalışma zamanı AYNI birimdeyse (çekirdek, kullanıcı programı). Masaüstü turunda kullanıcı payı
+      en küçük 28,0 → 18,7 ms. `ir_elf.kem` alt kümesi GENİŞLETİLMEDİ: konukta derlenen kaynak çalışma zamanını içermez, çağrı biçiminde kalır (iyileştirmeyen çevirici satır içi biçimden kazanmaz).
+- [x] G219 (✓ entegre/110: çevirici `fcmp une` okuyor, `ir_kesir.c` 6. durum + `kesir_nan`) [S] (H4) `test/kullanici/parcalar/ir_elf.kem` `fcmp une` okumuyor (`!=` kesirli): `dalga56-arm` `cg_kesirli_ustel.kem`de kırmızı ("desteklenmeyen IR"). D-1137'den önce de öyleydi (IR aynı).
 
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
@@ -6636,6 +6642,25 @@
   Kanıt: `cg_metin_birikim.kem` 24 durum; üretilen IR'daki pay sıfırlamaları tek tek silinince eski değeri sonradan büyüyen 22 yerin hepsi yolunun numarasıyla düşüyor,
   yasak listesi kapatılınca kapanış ve `&s` düşüyor. ASan'da bırakılan tampon ve payın sonu zehirlenir (`kdl_metin_biriktir`), yani takma ad okuması sessiz kalamaz; `calistir_asan_matris` örneği her turda tahliyeyle koşar.
   Tepe bellek: 1,2 milyon parça 2/3/9/40'lık metinler hâlinde saklanınca 42,4/46,4/97,9/373 MB → 42,6/27,5/36,0/30,3 MB; pay eski boy kadardır. 200.000 eklemelik tek metin 8 GB'ta ölüyordu, 7 MB.
+- 2026-12-27 D-1137 (G217, H4): SATIR İÇİ DİZİ ERİŞİMİ ÇIPLAK HEDEFTE, ANA YIĞIN TAŞMASI KAPANDI. Yardımcılar (`kdl.al/yaz/ekle/boy.*`) çıplak üçlüde `kdl_dizi_al_tam` aynı birimde
+  tanımlıysa üretilir; tek başına derlenen kaynağın IR'ı değişmez (407 örnek × 2 hedef bire bir). Orada `alwaysinline` değildir: zorla gömmek masaüstü ELF'ini %32 büyütüyor, konuk
+  derleyicisini 960 KB sınırının üstüne taşıyordu; LLVM'e bırakınca hız aynı, ikili küçülüyor (ARM çekirdek metni 2.275 → 2.034 KB, masaüstü ELF 1.335 → 1.278 KB). Büyük yapı kopyası
+  `memmove` ister, `kem_heap.kem`e eklendi. Ölçüm (yük 45-60, TCG, 3 dönüşümlü çift × 20 tur, ms, en küçük / ortanca): tur 114 → 89 / 185 → 114, kullanıcı payı 28,0 → 18,7 / 66 → 28.
+  Yerli mikro: sıralama 4,2 → 1,8 · tam64 toplama 0,94 → 0,51 · yapı dizisi 15,9 → 0,97. Sınır denetimi her okuma/yazmanın önünde; panik işlevi, iletisi ve ayırma yapmaması aynı
+  (`bm_x86_istisna` `oob`/`eksi`; `dizi_sinir` çıplak bölümü 9 öğe biçimi × oku/yaz × iç/üst/alt × -O0/-O2 = 108 koşum; beş sabotajın beşi düşüyor). Eski yol `volatile` okuyordu:
+  kesme köklerinden dizi işlevine yol yok, iyileştirilmiş çekirdekte dizi okuyan çıkışsız döngü yok.
+  **Yan bulgu (eski hata):** ARM ve x86 PVH çekirdeklerinin 16 KB'lık ana yığını kabukta zaten TAŞIYORDU (23,5 KB ve 21,2 KB; taşan kısım `.bss`in sonuna yazıyor). Bu iş x86'da derinliği 27,4 KB'a
+  çıkardı. İkisi de 64 KB (`__stack_alt` sembolü); x86'da 48 KB heap'ten alındı, `__heap_end` yerinde. `arm_kabuk_parite` artık payı ölçer (en çok dörtte üç). UEFI çekirdeğin yığını 512 KB'tı, etkilenmiyordu.
+  Bedel: büyük yapılar alan alan yazmaca açılıp yığına döküldüğünden masaüstünün statik en derin zinciri 39 → 93 KB (`masa_yurut` 14 → 54 KB); kullanıcı yığını 1 MB, altı korumalı.
+  Kural sabotajı D-1136'dan beri kırmızıydı (o işte koşulmamıştı): araç `islev_simgesi` satırının eski biçimine tutunuyordu, 13 çalışma noktasından ikisini (`KOD_GECERLI`, `KOD_METIN`) bulamıyordu. Nokta yine
+  13; `noktalar.tsv`de 21 satırın yalnız dosya sayısı arttı (yeni örnek), hüküm değişmedi.
+- 2026-12-27 D-1136 (H4): METİN BOYU SAYACI İŞLEV SINIRINI AŞIYOR. D-1051/G211 sayacı yalnız adın kendi işlevinde işe yarıyordu: `işlev bayt(s: metin, i: tam32)` her çağrıda `s`yi
+  baştan ölçüyor, metni böyle gezen döngü karesel oluyordu (desen: süresinin üçte biri `strlen`). Metin parametresini değişken konumda yalnız okuyan işlevin bir kopyası (`f$boy`,
+  `internal`) sayacın adresini ek parametre olarak alır; çağrı döngüdeyse (koşul dâhil) ya da kopyanın içindeyse kopyaya gider, zincir `sozcuk → atla → bayt` boyunca sürer. Aslı
+  değişmeden kalır: dış birim, işlev değeri, sayaçsız ad onu çağırır. Parametresi atanan, adresi alınan, gövdesinde kapanış olan, generic, çıplak ya da yöntem olan işlevin kopyası
+  yoktur; `--birim` kipinde ve çıplak hedefte kapalı. Yeniden atanan adın (`b = birlestir(b, b)`) sayacı yoktur, onu gezen döngü karesel kalır. Derleyicinin kendisinde 4 kopya, süre ve
+  boy aynı. Kanıt: `cg_boy_yardimci.kem` (4 MB metin; eski hâli 60 sn'de bitmiyor, şimdi 0,03 sn), altı sabotajdan beşi düşüyor (atanan parametreye izin: 19; kapanışa izin: bağlanmıyor;
+  yanlış argüman, koşulu atlamak, sayacı bağlamamak: zaman aşımı; sayacı metin olmayan parametreye bağlamak yalnız yavaşlatır), 778 örnekte eski-yeni çıktı aynı, ASan ve `--tahliye` temiz.
 - 2026-12-27 D-1160 (G171, H3, ÇÖKME): `iken` KOŞULUNUN açtığı yığın yuvası da her turda geri veriliyor. D-763 kaydı gövdenin başında alıyordu, koşul onun
   dışındaydı: `iken d[0].a + i < n` her turda 16 bayt bırakıp uzun döngüde SEGFAULT veriyordu. Ölçüm: 27 şekil × (`-O0`, `-O2`) × (8 MB, 256 KB yığın) × (`--tahliye`
   var, yok), 5 milyon tur. Önce 17 şekil çöküyordu (yapı öğesi, `&d[0]`, `&g()`, yapı/birlik/`seçimlik` argümanı, kapanış çağrısı, `ve`/`veya`nın iki yanı, generic,
