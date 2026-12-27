@@ -9,7 +9,7 @@ from uretken_karma import KES, SKALER, TAM, Bildirim, N, Olmaz, Tip, V, ik, opak
 TAMLAR = list(TAM)
 # Açık kusurların ihlalleri (test/uretken_acik, LOOP): kapıda üretilmez, `--acik` ile üretilir. Kusur kapanınca satırı SİL.
 ACIK_IHLAL = ('desen yükü sayısı', 'alan yinelenen', 'yinelenen varyant', 'fazla özellik yöntemi',
-              'opak T +', 'kendin atama', 'generic göz', 'kanal yönü', 'opak T metodu', 'atama göz')
+              'kendin atama', 'generic göz', 'kanal yönü', 'opak T metodu', 'atama göz')
 
 
 def baska(u, t):
@@ -152,13 +152,13 @@ def b_generic(u):
 
 
 def b_opak(u):
-    """Kısıtsız tip parametresiyle işlem."""
+    """Kısıtsız tip parametresiyle işlem. `+` burada yok: gövdede geçerlidir, sayı olmayan tiple çağrı reddedilir (D-1164, tc166_03)."""
     a = [v for v in u.gorunen(lambda v: v.t[0] == 'T' and not v.ref) if not u.bag.tps.get(v.t[1])]
     if not a:
         raise Olmaz
     v = u.r.choice(a)
-    k = u.r.choice([i for i, x in enumerate(('opak T +', '', 'opak T metodu', '', '')) if x not in u.kacin])
-    return [('opak T +', [f'değişken zz = {v.ad} + {v.ad};'], []), ('opak T alanı', [f'değişken zz = {v.ad}.x;'], []),
+    k = u.r.choice([i for i, x in enumerate(('', 'opak T metodu', '', '')) if x not in u.kacin])
+    return [('opak T alanı', [f'değişken zz = {v.ad}.x;'], []),
             ('opak T metodu', [f'{v.ad}.yokmetot();'], []), ('opak T → tam32', [f'değişken zz: tam32 = {v.ad};'], []),
             ('opak T olarak', [f'değişken zz = {v.ad} olarak tam32;'], [])][k]
 
