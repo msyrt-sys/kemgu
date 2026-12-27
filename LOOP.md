@@ -6454,6 +6454,10 @@
   Sınır taraması: 5 eleman tipi × N = 2, 4, 8 × 6 boy × 14 indis, -O0/-O2: 720 geçerli erişim doğru, 4320 geçersiz erişim panik. İlk sürüm generic işlevde
   `vektor_sakla(d, 0, v + v)`yi yanlış reddediyordu (korpusta o şekil yoktu); sabotaj turunda sessiz kalan on bir daldan dokuzu gereksiz
   çıktı ve silindi, ikisine örnek eklendi (cg_vektor_yukle_baglam, tc159_03).
+- 2026-12-27 (H5) D-1195: G6'da (gerçek donanım, AMT SOL) kabuk çıktısının ortasından bayt düşüyordu (`KABUK_HAZIR` → `UK_HAZIR`). `kem_uart_pci_yaz` 2 ms dolu kalan uçta baytı atıyordu;
+  canlı uç artık 100 ms beklenir, açılmayan uç tıkalı sayılıp beklemeden atlanır (panik yolunun toplam beklemesi bir sınır). `tests/yuk/uart_tikanma.py` (`calistir_yuk_arac`): 20 ms dolu
+  uçta kayıp 0, üç sabotaj kırmızı. Yük altında yanlış kırmızı: `calistir_arm_masa103` beklemeleri 4 → 20 sn; `calistir_arm_girdi89` kayıp denetimi aynı, hız sınırı konak yükü
+  işlemci sayısını aşınca "ÖLÇÜLEMEDİ" yazar.
 - 2026-12-27 (H5, H6, H8) Dalga 107 alındı: PXE imajı programları salt okunur RAM kökünden açar, `sunucu` ağdan açılan QEMU makinesinde 200/200 yanıt verir (kök neden: seri bekleme
   döngüsü hazır çocuğa dilim vermiyordu; G6'daki retle aynı olduğu fiziksel olarak DOĞRULANMADI), 24 saatlik koşunun sürücüsü `tools/yuk/uzun107.py`. Masaüstü menüsü yalnız örtülen
   satırları çizer: x86 tur ortancası 460 → 160 ms (3 dk'lık koşu; hedef 150).
