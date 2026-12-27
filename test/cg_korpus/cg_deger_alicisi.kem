@@ -1,0 +1,18 @@
+// [D-1268] Metot alıcısı adsız `değer(..)`, dizi, `&` ya da işlemse `uygula` tipinden seçilir (önce `llvm.trap`, tek `uygula`da G42).
+özellik Is<T> { işlev e(&kendin, y: T) -> T; işlev s(&kendin, y: T) -> T { ver kendin.e(y) + kendin.e(y); } }
+yapı G<T> { v: T; }
+uygula<T> Is<T> için seçimlik<T> { işlev e(&kendin, y: T) -> T { eşleş *kendin { değer(q) => { ver q; } hiç => { ver y; } } } }
+uygula<T> Is<T> için Dizi<T> { işlev e(&kendin, y: T) -> T { ver kendin[0]; } }
+uygula<T> Is<T> için G<T> { işlev e(&kendin, y: T) -> T { ver kendin.v; } }
+özellik Ek<U> { işlev ek(&kendin, y: U) -> U; }
+uygula Ek<tam64> için tam64 { işlev ek(&kendin, y: tam64) -> tam64 { ver *kendin + y; } }
+uygula Ek<mantıksal> için mantıksal { işlev ek(&kendin, y: mantıksal) -> mantıksal { ver *kendin ve y; } }
+işlev f<T>(t: T) -> T { ver değer(t).s(t) + [t].s(t); }
+işlev main() -> tam32 {
+    değişken x: tam64 = 8589934592;
+    eğer (değer(x).s(x)) != x * 2 { ver 1; }
+    eğer ([x].s(x) + (&değer(x)).s(x) + (G { v: x }).s(x)) != x * 6 { ver 2; }
+    eğer f(x) != x * 4 { ver 3; }
+    eğer (-x).ek(x) + (x + 1).ek(x) != x * 2 + 1 { ver 4; }
+    ver değer(21).s(1);
+}

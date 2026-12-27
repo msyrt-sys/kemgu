@@ -7009,3 +7009,10 @@
   yerelin adresi kaba kaçıyordu. `om_sinirsiz` ters çevrildi: varsayılan yanıt hayır; alıcının tipi, uygulayan `uygula`, bütün sınırlar ve metotta anılan özellik argümanları kanıtlanınca evet. G289'un kabulleri korunur
   (`cg_varsayilan_donus`); 4331 `.kem`in `--check` sonucu tabanla aynı. Örnekler `tc184_01`, `cg_varsayilan_metot_kabi`.
 - 2026-12-28 D-1257 (inceleme 4 madde 6, H3, YANLIŞ RET): kaçışta özelliğin yalnız metotta anılan parametresine bakılır; `Iki<U, &N>`de ilgisiz `&N` G006 vermez. `tc182_04`, `cg_ilgisiz_basvuru`.
+- 2026-12-28 D-1265 (H3, SESSİZ BELLEK HATASI, inceleme 5 madde 2): generic yapının/çeşidin `Dizi<T>`, `&değişken T` alanı `K<&N>`de başvuru tutan kap sayılmıyordu; yerelin adresi kaba kaçıyordu. Tanımın bayrağı "tip parametresini tutar" bilgisini
+  taşır, argümanla somutlanır; `K<tam32>` etkilenmez. `tc184_02`, `cg_generic_alan_kabi`.
+- 2026-12-28 D-1266 (H3, VERİ YARIŞI, inceleme 5 madde 3): aynı kör nokta L002'de: `kanal<T>` ve `Dizi<T>` alanı `K<Dizi<..>>`de yük taşımıyor sayılıyordu (TSan yarışı doğruladı). `tc184_03`.
+- 2026-12-28 D-1267 (H3, inceleme 5 madde 4): özel yapının işlev alanından çağrı `.kemi`ye görev kenarı olarak yazılır; L002 yalnız arayüzle derlenince kayboluyordu. `ana_d1267_ozel_alan_hata` (arayüz kapısında).
+- 2026-12-28 D-1268 (H3, inceleme 5 madde 5): `değer(x).m()`, `(-x).m()`, `(5).m()` alıcısı tipinden çözülür; birden çok `uygula` varken geçerli programa sessizce `llvm.trap` üretiliyordu. `cg_deger_alicisi`.
+- [ ] G320 (YANLIŞ RET): aynı adlı parametresi (`T`) olan iki generic özellikten ilki varsayılan metot taşıyorsa ikincinin somut `uygula`sı T049 alır (`özellik Is<T> { işlev s(&kendin, y: T) -> T { ver y; } }`, sonra `uygula Ek<tam64> için tam64`).
+- [ ] G321: metot çağrısının sonucu alıcıysa (`(değer(değer(x)).e(değer(x))).s(x)`) ve birden çok `uygula` varsa hâlâ `llvm.trap` üretilir (gürültülü ama derlemede değil).

@@ -441,6 +441,9 @@ test/cg_korpus/cg_ciplak_islev_degeri.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_dar_eleman_kapasite.kem	6281d2edd3ecaf5fdcaf6f50cc6c1499b56817d74eaff22811a1bd988d0fff98	bölge	-	-	-	{"dizi":"YYYYY","ortam":""}
 test/cg_korpus/cg_dar_eleman_kapasite.kem	=	yapı	-	-	-	{"imza":["bayt_kontrol:i32","genis_kontrol:i32","main:i32","yarim_kontrol:i32"],"volatile":0}
 test/cg_korpus/cg_dar_eleman_kapasite.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_deger_alicisi.kem	916d5003183b1223e1fa7acf734b0cc315c4805b1a135d6a9404ddd1e13c780d	bölge	-	-	-	{"dizi":"GC","ortam":""}
+test/cg_korpus/cg_deger_alicisi.kem	=	yapı	-	-	-	{"imza":["\"mantıksal.ek\":i1","\"seçimlik.e$i32\":i32","\"seçimlik.e$i64\":i64","\"seçimlik.s$i32\":i32","\"seçimlik.s$i64\":i64","Dizi.e$i64:i64","Dizi.s$i64:i64","G.e$i64:i64","G.s$i64:i64","f$i64:i64","main:i32","tam64.ek:i64"],"volatile":0}
+test/cg_korpus/cg_deger_alicisi.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_deref_donusturme.kem	db97ca72c740b7806c035a571d468267d6e35d8c98804135f6ff16fdf25f2da3	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_deref_donusturme.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":2}
 test/cg_korpus/cg_deref_donusturme.kem	=	çalışma	42	boş	[]	-
@@ -584,6 +587,9 @@ test/cg_korpus/cg_g107_ornek_adi.kem	=	çalışma	42	8ba10a92e544532e6e71b33c668
 test/cg_korpus/cg_g107_ornek_metodu.kem	413b4a83836d2a3dda29c4c800cfd2f97d4113080f4db561c6a494889c621551	bölge	-	-	-	{"dizi":"GG","ortam":"B"}
 test/cg_korpus/cg_g107_ornek_metodu.kem	=	yapı	-	-	-	{"imza":["\"Dizi<metin>.iki\":i64","\"Dizi<metin>.temel\":i64","\"Dizi<tam32>.iki\":i64","\"Dizi<tam32>.temel\":i64","\"K<metin>.alt\":ptr","\"K<metin>.iki\":i64","\"K<metin>.temel\":i64","\"K<tam64>.alt\":i64","\"K<tam64>.iki\":i64","\"K<tam64>.temel\":i64","\"g$Dizi<metin>\":i64","\"g$Dizi<tam32>\":i64","g$_K$i64:i64","g$_K$ptr:i64","lambda_0:i64","lambda_1:i64","main:i32"],"volatile":0}
 test/cg_korpus/cg_g107_ornek_metodu.kem	=	çalışma	42	0cd2ef9746db0b7d34463e85137a7029b07defd1ffbf65c063350d6bbe3832fd	["17179869184","6","17179869184"]	-
+test/cg_korpus/cg_generic_alan_kabi.kem	f968c860ce7c6dfe5509ed34838c57a5ab7d36bd297d84203b676f6392a75955	bölge	-	-	-	{"dizi":"CGG","ortam":""}
+test/cg_korpus/cg_generic_alan_kabi.kem	=	yapı	-	-	-	{"imza":["hepsi:void","k:void","kc:void","kl:void","km:void","kn:void","kr:void","main:i32"],"volatile":1}
+test/cg_korpus/cg_generic_alan_kabi.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_generic_arg_genislik.kem	2db63a9f5c7d41cffd85a1deb30668331dec0c23f239b6f7369331ca53aa2ad5	bölge	-	-	-	{"dizi":"Y","ortam":""}
 test/cg_korpus/cg_generic_arg_genislik.kem	=	yapı	-	-	-	{"imza":["K.sec$i64:i64","gd$i64:i64","gen$i64:i64","gk$i64:i64","iki$i32:i32","iki$i64:i64","main:i32"],"volatile":0}
 test/cg_korpus/cg_generic_arg_genislik.kem	=	çalışma	42	boş	[]	-
@@ -1621,6 +1627,8 @@ test/check_korpus/tc181_02_ozellik_parametre_siniri_red.kem	0c687bd5e0215390ab07
 test/check_korpus/tc181_03_alici_istegi_red.kem	8edc620f854bf3cfec3e0643c8978773fb5d1d4b7344ce753bf73d4d3b6789c2	tanı	-	-	["T003:7:33","T003:8:22","T003:9:23","T003:10:44","T003:11:43"]	-
 test/check_korpus/tc182_04_ilgisiz_basvuru_red.kem	e071cff9ddc3d883e7542898d247ab26ea9b21ebc358967ca58cf57be3904b39	tanı	-	-	["G006:9:91"]	-
 test/check_korpus/tc184_01_varsayilan_metot_kacisi_red.kem	0e971517903430e17a6009ec72a77c4158014ed9301b4bffed7e3e087bcd26ab	tanı	-	-	["G006:16:103","G006:17:92","G006:18:111","G006:19:99","G006:20:89","G006:21:105","G006:22:92"]	-
+test/check_korpus/tc184_02_generic_alan_kabi_red.kem	03a62378eebb97db9506fd843694e15236a7c788ae06def3a4caf748e5b950fd	tanı	-	-	["G006:17:55","G006:18:56","G006:19:56","G006:20:52","G006:21:63","G006:22:56","G006:23:56"]	-
+test/check_korpus/tc184_03_generic_alan_gorevi_red.kem	713c58c10430b46462f60ad055513dd9b0dd21ccd665877c057f59eb40a04d0a	tanı	-	-	["L002:13:88","L002:14:89","L002:15:76","L002:21:77"]	-
 test/check_korpus/tc18_01_drf.kem	43931909564006b2cf25908451b474a873b5ef1b100e8d869c46576083d98019	tanı	-	-	["DRF001:6:19","DRF001:6:54","DRF006:10:19","DRF006:10:52","DRF002:14:26","DRF003:18:18","DRF004:22:17","DRF005:25:11","DRF007:31:19"]	-
 test/check_korpus/tc18_02_drf_temiz.kem	4846e5dc8a2ff1b14a1a6c3e636701f80f7bc7b6b627c2acc7b2860c47716264	tanı	-	-	["OK"]	-
 test/check_korpus/tc19_01_sabitsure.kem	b077802878ffc74bd001c97953f0ee6ba7eb105f0aa84482cc82d12742fecb5d	bariyer	-	-	-	"ret"
@@ -3031,6 +3039,7 @@ test/moduller/ana_d1245_kilma_hata.kem	d64cc2938c696426d15bc4a4d17e577d4c451fecb
 test/moduller/ana_d1247_adas_hata.kem	ac005a03acc0a093672d6f3833b078d50d196de21dc0f7de2e058c63625424b9	ret	1	-	["T007:6:11"]	-
 test/moduller/ana_d1258_sinir_hata.kem	2354123cabc8175178904cc52a6f5e942e63710ad95783a2bcb50607f374e8a8	ret	1	-	["G006:3:142","T030:9:12"]	-
 test/moduller/ana_d1259_adas_hata.kem	7e6ada6990e26b09a68ec188dc207ee6a7ea83c70bed6df4c7e0725a91f77729	ret	1	-	["L002:5:47","L002:6:21","L002:7:27","L002:8:25"]	-
+test/moduller/ana_d1267_ozel_alan_hata.kem	07fceed00f8c59e4561f2b2383cc6e9b058389865a39e8eef8dc0fd1c39dbdfc	ret	1	-	["L002:7:47"]	-
 test/moduller/ana_d3_c001_alias.kem	6bab1504da0f8683a517cad6d6b5b7194fa957e6f65fd78a823859511a290b7c	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_alias_ayri.kem	5785bfb0c5dd78d7614400807552c453ca93c989254708651e76eeb1f94b0e8f	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
 test/moduller/ana_d3_c001_nitelikli.kem	498fee0fe87edc108dd01564221191734b135183bfb80c4fbce1b3fa8cfe9691	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["c001_ad"]}
@@ -3209,6 +3218,7 @@ test/moduller/d1244_oz.kem	f975907715918639ac1f7d1ce550917f2060387d09a0408eff86f
 test/moduller/d1245_oz.kem	c933c7b782cef9f259a6c7f2e8ca0e583b3f2e0b9bf680ca03e0159c114aa946	modül	-	-	["OK"]	-
 test/moduller/d1258_alt.kem	6b716bc86a5742040b152f86270e433297455278929effe76d542e6db8ed5c7b	modül	-	-	["OK"]	-
 test/moduller/d1259_alt.kem	9a583f757472c7f52fdacc0311fc6c8726d1c0dfe96c69f9cd1c2d6e9f459f3e	modül	-	-	["OK"]	-
+test/moduller/d1267_alt.kem	740958c4f61c053ae0a8634c7547625aef7b05f767f667e39f265eddfca5e930	modül	-	-	["OK"]	-
 test/moduller/d3_asli_surucu_api.kem	65c6e4feb4d3be93764198a10612d5339e7ff45bc84424cce56b977f0e7a86eb	çalışma	42	boş	[]	{"tanı":["OK"],"önek":["drivers"]}
 test/moduller/d3_c007_api.kem	e5f51fae60807ceb0477ebf516f6aaacc74d3552833534d940c374b915e174ae	modül	-	-	["OK"]	-
 test/moduller/d3_c007_tipler.kem	a08650acdb6b0f89245adac94b9856040ea4bacdaaecf984204885fadd408fab	modül	-	-	["OK"]	-
