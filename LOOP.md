@@ -6461,6 +6461,9 @@
   Sınır taraması: 5 eleman tipi × N = 2, 4, 8 × 6 boy × 14 indis, -O0/-O2: 720 geçerli erişim doğru, 4320 geçersiz erişim panik. İlk sürüm generic işlevde
   `vektor_sakla(d, 0, v + v)`yi yanlış reddediyordu (korpusta o şekil yoktu); sabotaj turunda sessiz kalan on bir daldan dokuzu gereksiz
   çıktı ve silindi, ikisine örnek eklendi (cg_vektor_yukle_baglam, tc159_03).
+- 2026-12-27 (H0, H1) Entegrasyon 110: satır içi dizi erişimi (G211), tek yığın yuvası sayacı (G171), gizlilik birleşme noktaları (D-1150), üretken onarımlar (D-1170–1177) ve dalga 107 birleşti; tohum
+  yenilendi. Kural sabotajı satır içine alınan sınır denetimini göremiyordu ("Çalışma zamanı noktaları değişti"): araç artık çıplak hedefte `dizi_islem_ad`ı, barındırılan hedefte
+  (`--llvm-konak`) `ici_sinir` ve `ici_ekle_yaz` dallarını bozuyor; 13 koruma noktasının 13'ü yakalandı.
 - 2026-12-27 (H5) D-1195: G6'da (gerçek donanım, AMT SOL) kabuk çıktısının ortasından bayt düşüyordu (`KABUK_HAZIR` → `UK_HAZIR`). `kem_uart_pci_yaz` 2 ms dolu kalan uçta baytı atıyordu;
   canlı uç artık 100 ms beklenir, açılmayan uç tıkalı sayılıp beklemeden atlanır (panik yolunun toplam beklemesi bir sınır). `tests/yuk/uart_tikanma.py` (`calistir_yuk_arac`): 20 ms dolu
   uçta kayıp 0, üç sabotaj kırmızı. Yük altında yanlış kırmızı: `calistir_arm_masa103` beklemeleri 4 → 20 sn; `calistir_arm_girdi89` kayıp denetimi aynı, hız sınırı konak yükü

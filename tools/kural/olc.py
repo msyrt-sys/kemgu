@@ -7,9 +7,10 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 
 from isaretle import kur
-from yuzey import Deney, donmus, esitlik, yuzey
+from yuzey import IR_KIP, Deney, donmus, esitlik, yuzey
 
 TABLO = Path("tests/kural/noktalar.tsv")
+ICI = re.compile(rb'^define internal [^@\n]*@kdl\.(al|yaz|ekle)\.\w+\([^\n]*\n(?:(?!\}).*\n)*?  br i1 %u, label %ic,', re.M)
 IZ = re.compile(rb'K95=(\d+)\r?\n')
 PANIK = {"SERIT": b"vektor", "YUKLE": b"vektor_dizi", "BOLME": b"sifir_bolme", "KAYDIRMA": b"kaydirma"}
 
@@ -22,12 +23,13 @@ def karar(d, sonuc):
         return rc
     if rc:
         raise ValueError(f"{d.ad} IR üretilemedi {hata[:150]!r}")
-    return Counter(re.findall(rb'call void @kdl_panik\(ptr @\.str\.(\w+)_panik\)|'
+    sayim = Counter((b"", b"dizi_" + islem + b".ici") for islem in ICI.findall(cikti))
+    return sayim + Counter(re.findall(rb'call void @kdl_panik\(ptr @\.str\.(\w+)_panik\)|'
                               rb'call \w+ @kdl_(dizi_(?:al|yaz)_\w+|kod_gecerli|kod_metin)\(', cikti))
 
 
 def etki(d, once, sonra, p):
-    if d.kip == "--llvm":
+    if d.kip in IR_KIP:
         # Salt IR farkı yeterli değildir. İlgili korumanın azaldığını doğrula.
         if p.kod in PANIK:
             anahtar = (PANIK[p.kod], b"")
@@ -54,8 +56,8 @@ def tara(der, noktalar, deneyler, isci):
         if iz - noktalar.keys():
             raise ValueError(f"Bilinmeyen iz {iz - noktalar.keys()}")
         # IR yolunda da tip kapısı çalışır; çift sayma.
-        iz = {n for n in iz if (noktalar[n].tur == "çalışma") == (d.kip == "--llvm")}
-        if not iz and d.kip == "--llvm":
+        iz = {n for n in iz if (noktalar[n].tur == "çalışma") == (d.kip in IR_KIP)}
+        if not iz and d.kip in IR_KIP:
             return None, iz
         return karar(d, (rc, cikti, IZ.sub(b"", hata))), iz
 
