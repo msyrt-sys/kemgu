@@ -1,0 +1,6 @@
+// Tek katılımcı hemen geçer.
+işlev main() -> tam32 {
+    değişken b = olustur(1);
+    bekle(b);
+    ver yok_et(b);
+}

@@ -1,0 +1,15 @@
+işlev sına(g: metin) {
+    değişken i = 0;
+    iken metin_bayt(g, i) != 58 { i = i + 1; }
+    değişken s = metin_kes(g, i + 1, -1);
+    eşleş derle(metin_kes(g, 0, i)) {
+        hata(_) => { yazdir_metin("ret"); }
+        tamam(r) => {
+            yazdir_tam(grup_sayisi(&değişken r));
+            eşleş ara(&değişken r, s) {
+                değer(e) => { yazdir_tam(e.baslangic); yazdir_tam(e.uzunluk); }
+                hiç => { yazdir_tam(-1); }
+            }
+        }
+    }
+}

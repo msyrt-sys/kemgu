@@ -1,0 +1,14 @@
+test/stdlib/dalga110/*	calistir_surucu_konak calistir_stdlib_check
+tools/derleme/dilsinama110_std.py	calistir_surucu_konak
+tools/derleme/dilsinama110_ek.py	calistir_surucu_konak
+tools/derleme/dilsinama110_olcek.py	calistir_surucu_konak
+tools/derleme/dilsinama110_kapsam.py	calistir_surucu_konak
+tests/drivers/mk/110-dil.mk	calistir_surucu_konak calistir_kapi_kayit
+tools/derleme/dilsinama110_program.py	calistir_surucu_konak
+tools/derleme/dilsinama110_cekirdek.py	calistir_surucu_konak
+test/programlar110/*	calistir_surucu_konak
+tools/derleme/dilsinama110_kitap.py	calistir_kitap calistir_surucu_konak
+test/dilsinama110/*	calistir_surucu_konak
+tools/derleme/dilsinama110.py	calistir_surucu_konak
+tools/derleme/dilsinama110_ortak.py	calistir_surucu_konak
+tools/derleme/dilsinama110_kaynak.py	calistir_kitap calistir_surucu_konak

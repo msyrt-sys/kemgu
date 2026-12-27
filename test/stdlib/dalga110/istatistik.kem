@@ -1,0 +1,10 @@
+işlev sına(s: metin) {
+    değişken d = sayılar(s);
+    göster(ist_medyan(d));
+    göster(ist_en_sik(d));
+    göster(ist_ortalama(d));
+    göster(ist_aralik(d));
+    göster(ist_varyans(d));
+    göster(ist_std_sapma(d));
+    dök(d);
+}

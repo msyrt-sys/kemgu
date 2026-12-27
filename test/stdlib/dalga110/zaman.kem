@@ -1,0 +1,14 @@
+işlev sına(s: metin) {
+    değişken d = sayılar(s);
+    değişken y = d[0];
+    değişken a = d[1];
+    değişken g = d[2];
+    işaret(tarih_gecerli_mi(y, a, g));
+    yazdir_tam(ay_gun_sayisi(y, a));
+    yazdir_tam(yil_gun_sayisi(y));
+    işaret(artik_yil_mi(y));
+    yazdir_tam(gun_numarasi(y, a, g));
+    yazdir_tam(gun_farki(2000, 1, 1, y, a, g));
+    yazdir_tam(haftanin_gunu(y, a, g));
+    yazdir_tam(yilin_gunu(y, a, g));
+}

@@ -50,9 +50,9 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/x86_64/kullanici` | 148 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+142) |
 | `selfhost` | 263 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+257) |
 | `stdlib` | 199 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+193) |
-| `stdlib/kripto` | 193 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+187) |
-| `stdlib/kripto/cekirdek` | 193 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+187) |
-| `stdlib/temel` | 167 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+161) |
+| `stdlib/kripto` | 194 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+188) |
+| `stdlib/kripto/cekirdek` | 194 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+188) |
+| `stdlib/temel` | 168 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+162) |
 | `test` | 2 | drf_gorunurluk, u045_tavan |
 | `test/ag` | 2 | ag_kosum, u045_tavan |
 | `test/arayuz` | 3 | altin_cikti, arayuz, u045_tavan |
@@ -67,6 +67,8 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/check_korpus` | 6 | altin_cikti, altin_sonuc, bozma_taramasi, codegen_bootstrap, kitap, modul_cifti |
 | `test/cli_korpus` | 1 | cli_kahin |
 | `test/crossfile` | 5 | altin_cikti, altin_sonuc, bozma_taramasi, modul_cifti, u045_tavan |
+| `test/dilsinama110` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/dilsinama110/acik` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/e4k` | 2 | e4k_bellek, u045_tavan |
 | `test/eszamanli` | 2 | eszamanli_kosum, u045_tavan |
 | `test/gomulu_korpus` | 5 | altin_cikti, altin_sonuc, bozma_taramasi, modul_cifti, u045_tavan |
@@ -119,9 +121,11 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/ornekler/programlar/zaman` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/parse_korpus` | 3 | altin_cikti, parser_diff, u045_tavan |
 | `test/perf` | 4 | altin_sonuc, bolge_tembel, perf_bellek, u045_tavan |
+| `test/programlar110` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/rt_korpus` | 2 | rt_kahin, u045_tavan |
 | `test/snapshots` | 7 | altin_cikti, anotasyon, asan_denetim, esdeger, lambda_test, modul_cifti (+1) |
 | `test/stdlib` | 10 | altin_cikti, belge_kapisi, imza_tara, kripto_check, kripto_kosum, modul_cifti (+4) |
+| `test/stdlib/dalga110` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/tahliye` | 3 | tahliye_dongu, tahliye_uret, u045_tavan |
 | `test/tasma` | 41 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+35) |
 | `test/tutamac` | 2 | tutamac, u045_tavan |
@@ -174,7 +178,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 346 | 0 |
+| test_tumu | 350 | 0 |
 | test_surucu_genis | 442 | 288 |
-| test_dayaniklilik | 19 | 9 |
+| test_dayaniklilik | 23 | 9 |
 | Gerekçeli istisna | 94 | 2 |

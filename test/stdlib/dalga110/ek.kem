@@ -1,0 +1,35 @@
+kullan stdlib::bit::{bit_ikinin_ussu};
+kullan stdlib::temel::matematik::{ikili_obeb, ikili_ekok, en_kucuk, en_buyuk, kare, kup, sinirla,
+    mod, cift_mi, tek_mi, negatif_mi, pozitif_mi, sifir_mi, iki_kat, yarisi};
+kullan stdlib::temel::sayisal::{us};
+kullan stdlib::temel::karsilastir::{farkli_mi, en_buyuk_uc};
+kullan stdlib::tablo::{tablo_olustur, tablo_koy, tablo_var_mi};
+kullan stdlib::kesir::{kesir_gecersiz};
+
+işlev sına(s: metin) {
+    değişken n = metin_tam(s) olarak tam32;
+    yazdir_tam(bit_ikinin_ussu(n));
+    yazdir_tam(ikili_obeb(n, 12));
+    yazdir_tam(ikili_ekok(n, 12));
+    yazdir_tam(us(2, n % 31));
+    işaret(farkli_mi(n, 1));
+    yazdir_tam(en_buyuk_uc(n, 3, 4));
+    değişken t = tablo_olustur(4);
+    işaret(tablo_var_mi(t, n));
+    tablo_koy(t, n, 11);
+    işaret(tablo_var_mi(t, n));
+    dök(kesir_gecersiz());
+    yazdir_tam(en_kucuk(n, 8));
+    yazdir_tam(en_buyuk(n, 8));
+    yazdir_tam(kare(n));
+    yazdir_tam(kup(n));
+    yazdir_tam(sinirla(n, 1, 30));
+    yazdir_tam(mod(n, 3));
+    işaret(cift_mi(n));
+    işaret(tek_mi(n));
+    işaret(negatif_mi(n));
+    işaret(pozitif_mi(n));
+    işaret(sifir_mi(n));
+    yazdir_tam(iki_kat(n));
+    yazdir_tam(yarisi(n));
+}

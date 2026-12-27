@@ -8,6 +8,7 @@
 //
 // [D-1115] Dönüş tipine sığmayan sonuç panik verir, sarmaz.
 
+kullan stdlib::istatistik::{ ist_medyan, ist_en_sik };
 kullan stdlib::temel::denetli::{ denetli_carp, panikle, tam32_sigdir };
 
 // İki sayının ortalaması, sıfıra doğru. Sonuç hep sığar: toplam taşarsa (yalnız aynı işaretlilerde) yarılar toplanır.
@@ -185,52 +186,12 @@ genel işlev std_sapma(xs: Dizi<tam32>) -> tam32 {
 // Tek uzunluk: ortadaki eleman; çift uzunluk: iki ortancanın (tamsayı)
 // ortalaması. Boş dizi -> hiç.
 genel işlev medyan(xs: Dizi<tam32>) -> seçimlik<tam32> {
-    değişken n: tam32 = dizi_say(xs);
-    eğer n == 0 { ver hiç; }
-    değişken c: Dizi<tam32> = dizi_olustur(0);
-    için x: xs {
-        dizi_ekle(c, x);
-    }
-    değişken i: tam32 = 0;
-    iken i < n {
-        değişken j: tam32 = 0;
-        iken j < n - i - 1 {
-            eğer c[j] > c[j + 1] {
-                değişken t: tam32 = c[j];
-                c[j] = c[j + 1];
-                c[j + 1] = t;
-            }
-            j = j + 1;
-        }
-        i = i + 1;
-    }
-    eğer n % 2 == 1 {
-        ver değer(c[n / 2]);
-    }
-    değişken a: tam32 = c[n / 2 - 1];
-    değişken b: tam32 = c[n / 2];
-    ver değer((((a olarak tam64) + (b olarak tam64)) / 2) olarak tam32);
+    ver ist_medyan(xs);
 }
 
-// Mod (tepe değer) — en sık görülen eleman. Beraberlikte ilk görülen kazanır.
-// O(n²) sayım. Boş dizi -> hiç. (Modülün `mod` modulo fonksiyonuyla karışmaması
-// için istatistiksel mod `en_sik` adıyla.)
+// Mod, eşit sıklıkta ilk görülen değer.
 genel işlev en_sik(xs: Dizi<tam32>) -> seçimlik<tam32> {
-    değişken n: tam32 = dizi_say(xs);
-    eğer n == 0 { ver hiç; }
-    değişken en_deger: tam32 = xs[0];
-    değişken en_say: tam32 = 0;
-    için x: xs {
-        değişken c: tam32 = 0;
-        için y: xs {
-            eğer y == x { c = c + 1; }
-        }
-        eğer c > en_say {
-            en_say = c;
-            en_deger = x;
-        }
-    }
-    ver değer(en_deger);
+    ver ist_en_sik(xs);
 }
 
 // Aralık (range) — maks - min. Boş dizi -> 0; tam32'ye sığmıyorsa panik.
