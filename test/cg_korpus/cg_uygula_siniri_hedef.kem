@@ -1,4 +1,4 @@
-// [D-1258] `tc181_01`in kabul ikizi: sınırsız `U` başvuruyu çeviremez, sınırı sağlayan argüman geçer.
+// [D-1258] `tc181_01`in kabul ikizi: sınırsız `U` başvuruyu çeviremez, sınırı sağlayan argüman geçer (varsayılan `d` ile: `tc185_01`, G289).
 yapı N { v: tam64; }
 yapı H { r: &N; }
 yapı G<T> { v: T; }
@@ -10,10 +10,10 @@ uygula<U> Cv<U> için seçimlik<U> { işlev c(&kendin, n: &N, y: U) -> U { ver y
 uygula<U> Cv<U> için sonuç<U, tam32> { işlev c(&kendin, n: &N, y: U) -> U { ver y; } }
 uygula<U> Cv<U> için G<U> { işlev c(&kendin, n: &N, y: U) -> U { ver kendin.v; } }
 uygula<U> Cv<U> için C<U> { işlev c(&kendin, n: &N, y: U) -> U { ver y; } }
-işlev s1(h: H) -> H { değişken n = N { v: 1 }; değişken s: seçimlik<H> = değer(h); ver s.d(&n, h); }
-işlev s2(h: H) -> H { değişken n = N { v: 1 }; değişken s: sonuç<H, tam32> = tamam(h); ver s.d(&n, h); }
-işlev s3(h: H) -> H { değişken n = N { v: 1 }; değişken s = G { v: h }; ver s.d(&n, h); }
-işlev s4(h: H) -> H { değişken n = N { v: 1 }; değişken s = C::V(h); ver s.d(&n, h); }
+işlev s1(h: H) -> H { değişken n = N { v: 1 }; değişken s: seçimlik<H> = değer(h); ver s.c(&n, h); }
+işlev s2(h: H) -> H { değişken n = N { v: 1 }; değişken s: sonuç<H, tam32> = tamam(h); ver s.c(&n, h); }
+işlev s3(h: H) -> H { değişken n = N { v: 1 }; değişken s = G { v: h }; ver s.c(&n, h); }
+işlev s4(h: H) -> H { değişken n = N { v: 1 }; değişken s = C::V(h); ver s.c(&n, h); }
 özellik Ad<T> { işlev ad(&kendin) -> T; }
 özellik P { işlev p(&kendin) -> tam64; }
 yapı K { n: tam64; }

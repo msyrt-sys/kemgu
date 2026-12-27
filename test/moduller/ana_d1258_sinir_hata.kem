@@ -1,7 +1,7 @@
 // [D-1258] Sınır modül ötesinden de okunur: `s1` G006, `Dizi<N>` T030; `s2` ve `Dizi<H>` geçer.
 kullan d1258_alt;
 işlev s1(h: d1258_alt::H) -> d1258_alt::H { değişken n = d1258_alt::N { v: 1 }; değişken s: seçimlik<d1258_alt::H> = değer(h); ver s.d(&n, h); }
-işlev s2(h: d1258_alt::H) -> d1258_alt::H { değişken n = d1258_alt::N { v: 1 }; değişken s: sonuç<d1258_alt::H, tam32> = tamam(h); ver s.d(&n, h); }
+işlev s2(h: d1258_alt::H) -> d1258_alt::H { değişken n = d1258_alt::N { v: 1 }; değişken s: sonuç<d1258_alt::H, tam32> = tamam(h); ver s.c(&n, h); }
 işlev main() -> tam32 {
     değişken n = d1258_alt::N { v: 1 };
     değişken a = [n];

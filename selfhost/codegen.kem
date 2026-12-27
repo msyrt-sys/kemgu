@@ -32020,8 +32020,10 @@ işlev om_topla(p: &değişken Ayr, e: tam32, h: tam32) -> tam32 {
                 değişken degerli: mantıksal = yanlış;
                 eğer dn >= 0 { degerli = ((om_tn_bayrak(p, dn, gez) & 8) == 0) ve (om_adres_cevirir(p, e, ck) == yanlış); }   // dönen kapanış da alıcının adresini taşıyamaz (`om_kapanis`)
                 eğer (degerli == yanlış) ve (kref_sfn_mi(p, ck) veya metot_dref_alici_mi(p, ck)) {
-                    // Alıcının kendisi başvuruysa (`x.m()`, x: &N; `d[0].m()`, d: Dizi<&N>) metot onu alır, yuvasının adresini değil. [D-1246]
-                    eğer metin_baslar(tam_ifade(p, al), "&") == yanlış { om_adres(p, al, hv); }
+                    // Alıcının kendisi başvuruysa (`d[0].m()`, d: Dizi<&N>) metot onu alır, kopyanın adresini değil.
+                    değişken bas: mantıksal = (dizi_al(p.a_tk, al) == TK_INDEKS) veya om_kopya_koklu_mu(p, al) veya oz_param_alici_mi(p, al);
+                    eğer bas { bas = metin_baslar(tam_ifade(p, al), "&"); }
+                    eğer bas == yanlış { om_adres(p, al, hv); }
                 }
             }
         }
@@ -32126,49 +32128,47 @@ işlev om_cevirmez(p: &değişken Ayr, c: tam32) -> mantıksal {
     }
     ver doğru;
 }
-// Çağrılan bilinen bir işlev ya da metot, tip parametrelerinin sınırı yok, alıcısı çevirici işlev değeri taşımıyor mu?
-// [D-1264] Varsayılan yanıt HAYIRdır: `doğru` ancak her adım kanıtlanınca döner (alıcının tipi, uygulayan `uygula`, bütün sınırlar, imzada
-// geçen özellik argümanları). Çözülemeyeni "sınırsız" saymak iki kez kaçış açtı (D-1246, D-1258).
+// Özelliğin gövdesinde `x.c()`, `x: &X` (`X` özelliğin parametresi): D-1260 dönüş tipini çözünce geçerli gövde G006 alıyordu. [D-1269]
+işlev oz_param_alici_mi(p: &değişken Ayr, al: tam32) -> mantıksal {
+    eğer p.oz_akt < 0 { ver yanlış; }
+    değişken t: metin = tam_soy(tam_ifade(p, al));
+    eğer metin_baslar(t, "%") == yanlış { ver yanlış; }
+    ver ay_metin_listede(ozellik_parametreleri(p, p.oz_akt), metin_kes(t, 1, metin_uzunluk(t) - 1));
+}
+// Çağrılan bilinen bir işlev ya da metot, tip parametrelerinin sınırı yok, alıcısı çevirici işlev değeri taşımıyor.
+// [D-1269] Varsayılan metotta `T`nin `uygula`daki karşılığına bakarak kabul etmek (D-1246, D-1264) üç kez kaçış açtı; G289'a bakmadan gevşetme.
 işlev om_sinirsiz(p: &değişken Ayr, c: tam32, adres: mantıksal) -> mantıksal {
     değişken hd: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, c));
     değişken k: tam32 = dizi_al(p.a_tk, hd);
     değişken fi: tam32 = 0 - 1;
-    eğer (k == TK_TANIMLAYICI) veya (k == TK_YOL) {
-        değişken key: metin = "";
-        eğer k == TK_YOL { key = yol_imza_anahtari(p, hd); }
-        değilse { eğer yerel_var_mi(p, dizi_al(p.a_deg, hd)) { ver yanlış; } key = secili_imza_anahtari(p, dizi_al(p.a_deg, hd)); }
+    eğer k == TK_TANIMLAYICI {
+        eğer yerel_var_mi(p, dizi_al(p.a_deg, hd)) { ver yanlış; }
+        değişken key: metin = secili_imza_anahtari(p, dizi_al(p.a_deg, hd));
         fi = fg_bul(p, key);
         eğer (fi < 0) ve (fn_psay_bul(p, key) < 0) { ver yanlış; }
+    } değilse eğer k == TK_YOL {
+        eğer fn_psay_bul(p, yol_imza_anahtari(p, hd)) < 0 { ver yanlış; }
+        fi = fg_bul(p, yol_imza_anahtari(p, hd));
     } değilse eğer (k == TK_ERISIM) ve (dizi_al(p.a_cs, hd) > 0) {
         değişken al: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, hd));
-        değişken at: metin = alici_tam(p, al);
+        değişken m: tam32 = metot_dugum_hep(p, metot_anahtari(p, al, dizi_al(p.a_deg, hd)));
+        değişken u: tam32 = metot_uyg_bul(p, m);
+        değişken at: metin = tam_soy(tam_ifade(p, al));
         eğer (metin_uzunluk(at) == 0) veya metin_baslar(at, "%") veya metin_icerir(at, "?") veya metin_icerir(at, "#") { ver yanlış; }
         değişken mk: metin = metot_anahtari(p, al, dizi_al(p.a_deg, hd));
-        değişken m: tam32 = metot_dugum_hep(p, mk);
-        değişken u: tam32 = metot_uyg_hep(p, m);
-        eğer m < 0 {   // özelliğin varsayılan metodu
-            değişken o: tam32 = ozellik_dugumu(p, nokta_onek(mk));
-            eğer o < 0 { ver yanlış; }
-            m = uye_metot(p, o, nokta_son(mk));
-            u = varsayilan_uyg_dugumu(p, al, mk);
-            eğer (m < 0) veya (u < 0) veya (metin_uzunluk(uygula_sinirlari(p, o)) > 0) { ver yanlış; }
-            değişken kp: Dizi<metin> = islev_tip_paramlari(p, m);
-            değişken on: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, u) + 1);
-            değişken i: tam32 = 0;
-            için oa: ozellik_parametreleri(p, o) {   // `T` yerine `uygula`da yazılan: `Cv<U>` opak, `Cv<&U>` değil; metotta anılmayanı ilgisizdir [D-1257]
-                i = i + 1;
-                eğer (ay_metin_listede(kp, oa) == yanlış) ve tn_param_icerir(p, m, [oa]) {
-                    eğer i >= dizi_al(p.a_cs, on) { ver yanlış; }
-                    değişken gy: Dizi<metin> = [];
-                    eğer (om_tn_bayrak(p, dizi_al(p.cocuk, dizi_al(p.a_cb, on) + i), gy) & 24) != 0 { ver yanlış; }
-                }
-            }
+        eğer adres ve (fn_ptn_bul(p, mk, 0) < 0) {   // içe aktarılan metodun alıcı düğümü taşınmaz
+            değişken gz: Dizi<metin> = [];
+            değişken ab: tam32 = 0;
+            eğer u >= 0 { ab = om_tn_bayrak(p, dizi_al(p.cocuk, dizi_al(p.a_cb, u)), gz); }
+            değilse eğer yapi_var_mi(p, at) veya cesit_var_mi(p, at) { ab = om_ad_bayrak(p, at, gz); }
+            değilse eğer islev_deger_alir(p, at) { ab = 64; }
+            eğer (ab & 64) != 0 { ver yanlış; }
         }
-        eğer u < 0 { ver yanlış; }
-        eğer metin_uzunluk(uygula_sinirlari(p, u)) > 0 { ver yanlış; }
-        değişken gz: Dizi<metin> = [];
-        eğer adres ve (fn_ptn_bul(p, mk, 0) < 0) { eğer (om_tn_bayrak(p, dizi_al(p.cocuk, dizi_al(p.a_cb, u)), gz) & 64) != 0 { ver yanlış; } }   // adreste alıcının bildirilen tipine bakılır
-        eğer (adres == yanlış) ve islev_deger_alir(p, at) { ver yanlış; }
+        eğer m < 0 { ver adres ve (metin_icerir(tam_tip(p, imza_donus_tn(p, mk)), "?") == yanlış); }   // özelliğin varsayılan gövdesi alanları göremez; `özellik O<T>`nin `T`si (`?`) başvuru olabilir
+        eğer (adres == yanlış) ve islev_deger_alir(p, at) { ver yanlış; }   // adreste alıcının bildirilen tipine bakılır
+        eğer u >= 0 {
+            eğer metin_uzunluk(uygula_sinirlari(p, u)) > 0 { ver yanlış; }
+        }
         fi = fg_ilk(p, m);
         eğer (fi < 0) ve (dizi_boyut(islev_tip_paramlari(p, m)) > 0) { ver yanlış; }
     } değilse { ver yanlış; }

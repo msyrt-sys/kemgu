@@ -16,8 +16,8 @@ işlev f<X: Cv<tam64>>(x: &X) -> tam64 { ver x.w(5) + x.c(); }
 işlev z<Z: Iz>(z: &Z) -> tam32 { ver z.iz(); }
 uygula<X: Cv<tam64>> S<X> { işlev al(&kendin) -> tam64 { ver kendin.v.w(6); } }
 işlev aktar<X: Cv<tam64>>(x: &X) -> tam64 { ver f(x); }
-işlev iki<T, X: Cv<T>>(x: &X, t: T) -> T { ver x.w(t); }
-işlev once<X: Cv<T>, T>(x: &X, t: T) -> T { ver x.w(t); }
+işlev iki<T, X: Cv<T>>(x: &X, t: T) -> tam32 { x.w(t); ver 1; }   // sonucu döndürmek G006 (G289)
+işlev once<X: Cv<T>, T>(x: &X, t: T) -> tam32 { x.w(t); ver 1; }
 işlev acik<X: Cv>(x: &X) -> tam32 { değişken q = x.w(x.c()); ver 1; }
 işlev main() -> tam32 {
     değişken p = P { x: 3 };
@@ -29,7 +29,7 @@ işlev main() -> tam32 {
     eğer f(&g) != 4294967301 { ver 2; }
     değişken n = N { x: 1 };
     eğer n.m(&p) != 4294967296 { ver 3; }
-    eğer iki(&p, 8589934592 olarak tam64) != 8589934592 { ver 4; }
+    eğer iki(&p, 8589934592 olarak tam64) != 1 { ver 4; }
     değişken r = (s.al() olarak tam32) + z(&s) + k.v.x + acik(&p) + acik(&m);   // 16
-    ver r + (metin_uzunluk(once(&m, "abc")) olarak tam32) + 23;
+    ver r + once(&m, "abc") + 25;
 }

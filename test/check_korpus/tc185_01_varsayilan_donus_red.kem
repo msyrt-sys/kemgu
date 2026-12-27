@@ -1,4 +1,4 @@
-// [D-1246] Varsayılan metodun sonucu yerel alıcının adresini taşımıyorsa döner (öncesinde yanlış G006). Beklenen çıkış: 42
+// [D-1269] GEÇERLİ ama bugün kanıtlanamayan program (G289): varsayılan metodun `T`si başvuru sayılır, G006. Gevşetme (D-1246, D-1264) üç kaçış açtı: `tc185_02`.
 yapı N { x: tam32; }
 özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } işlev e(&kendin, t: T) -> T { ver t; } işlev ka<K>(&kendin, x: K) -> K { ver x; } }
 yapı G<U> { v: U; }
@@ -15,6 +15,14 @@ işlev f6<Z>(z: Z) -> Z { değişken n = 4; ver n.ka(z); }
 işlev f7(x: &tam32) -> &tam32 { ver x.c(); }
 işlev f8(d: Dizi<&tam32>) -> &tam32 { için x: d { ver x.d(); } ver d[0]; }
 işlev f9<T, X: Cv<T>>(x: &X, t: T) -> T { ver x.c(); }
+yapı M { v: tam64; }
+yapı H { r: &M; }
+çeşit C<T> { V(T), Y }
+özellik Ik<T> { işlev ic(&kendin, n: &M, y: T) -> T; işlev id(&kendin, n: &M, y: T) -> T { ver kendin.ic(n, y); } }
+uygula<U> Ik<U> için seçimlik<U> { işlev ic(&kendin, n: &M, y: U) -> U { ver y; } }
+uygula<U> Ik<U> için C<U> { işlev ic(&kendin, n: &M, y: U) -> U { ver y; } }
+işlev s1(h: H) -> H { değişken n = M { v: 1 }; değişken s: seçimlik<H> = değer(h); ver s.id(&n, h); }
+işlev s4(h: H) -> H { değişken n = M { v: 1 }; değişken s = C::V(h); ver s.id(&n, h); }
 işlev main() -> tam32 {
     değişken g = G { v: 1 };
     değişken a = 7;
