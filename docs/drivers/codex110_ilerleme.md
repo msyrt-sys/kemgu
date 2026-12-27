@@ -31,3 +31,9 @@ DT-SOZ-003 okumalarında renk örneğinin tırnak öncesi ters bölüyü yanlı�
 
 - [x] İlk kitapta 96 koşum, 30 ret, 0 parça. Üç yeni koşum ve bir ret sonrası `tools/belge/ornek_denetle.py` ve bağımsız -O2 denetimi 99 çıktı ile 31 tanıyı doğruladı. Derslerdeki ek tanı ve program kapıları geçti. Kural dizini 39/39. Seçim `test_tumu`.
 - [x] Ham metnin beklenen çıktısına X eklenince karşılaştırma 20. baytta kırmızı oldu. Yeni P051 açıklaması örneksizken düzyazı kapısı da kırmızı oldu. Örneği ekledikten sonra geçti.
+
+## A · 18.57–19.01
+
+- [x] Devam notuna göre yalnız iyi biçimli örneklerde derleme ve çıktı denetimi. `--uzun --denetle` ve `--uzun` ile 781/781 geçti. -O0 ve -O2 toplam 1.562 doğru çıktı, iki işçiyle 90,81 sn.
+- [x] `calistir_dilsinama110` 3,73 sn, 27/27. Üç geçerli bozma da yanlış çıktıda yakalandı. C110-001 için ayrı açık örnek doğrulandı. Kayıt geçti, seçici `test_tumu` önerdi.
+- [x] Üretecin ilk halinde tek kullanımlık bilet bir kolda tüketilmiyordu (L001). Kuruluşu tüketildiği kola alındı. Bu bir derleyici bulgusu değil.

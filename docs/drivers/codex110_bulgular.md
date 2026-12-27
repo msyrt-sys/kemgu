@@ -104,3 +104,22 @@ ters bölü, 10'da negatif kalan ve süreç çıkış kodunun ekrandaki çıktı
 `calistir_kitap110_uzun` alt dizinler dahil bütün KEMGU bloklarını sayar, her geçerli
 örneği -O2 ile çalıştırıp çıktıyı ve çıkış kodunu karşılaştırır. Tanı dizini ve kural
 dizini örnek içermiyor. Kabuk komutları KEMGU blok sayısına dahil değildir.
+
+## A · Tip ve konum
+
+`python3 -B tools/derleme/dilsinama110.py --uzun` tohum 110 ile 15 konum, 27 tip,
+7 değer biçimi kullanır. Temel örnek ve 46 tek etmen, 564 uygun ikili,
+170 örneklenmiş üçlü. 781 programda -O0 ile -O2 çıktıları Python'da
+hesaplanan değerle aynı. Kısa kapı her eksenin bütün değerlerini kapsar.
+
+DT-SOZDIZIM-002'de `eğer` deyimdir. Koşullu değer, biri seçilen iki dönüşle
+kuruldu. Dizide lineer öğe, işlev bağlamasına yeniden atama, yerel başvuruyu
+döndürme ve çağrılı sabit üretilmedi. Görev başlatma sonucu açılıp görev beklenir.
+Küçültme geçerli şablonları koruyarak eksenleri temel değerlere döndürür.
+Kök başına sayı yalnız ölçülen örnekler içindir. D'den gelen C110-001
+matristeki 781 örnekten ayrıdır. Koruma ancak aynı Clang tanısını aynı
+işlemde görürse geçer. Örnek düzelirse `KAPANDI, taşı` ile durur.
+
+Atamayı kaldırma (15 → 2), 64 bit değerin üst bitini silme (17179869196 → 12)
+ve kapanışın UTF-8 metnini değiştirme (4 → 3) ayrı ayrı çıktı farkı verdi.
+Devam notu kapsamında A'da hatalı program, panik veya bellek taraması yapılmadı.
