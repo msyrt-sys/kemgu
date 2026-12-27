@@ -1,0 +1,17 @@
+// [D-1186] Yapı literalinde yinelenen alan ve çeşitte yinelenen varyant T024, `uygula O için Y`de özellikte olmayan metot T049,
+// `değer`/`tamam`/`hata` deseninde fazla ad M003 (G148). Önceden kabul ediliyor, son değer kalıyor ya da üretim düşüyordu.
+yapı Y { a: tam8; b: tam8; }
+çeşit C { A, B(tam8), A }
+özellik O { işlev f(&kendin) -> tam8; }
+uygula O için Y {
+    işlev f(&kendin) -> tam8 { ver 1; }
+    işlev g(&kendin) -> tam8 { ver 1; }
+}
+işlev main() -> tam32 {
+    değişken y = Y { a: 1, b: 2, a: 41 };
+    değişken s: seçimlik<tam8> = değer(1);
+    eşleş s { değer(a, b) => { } hiç => { } }
+    değişken r: sonuç<tam8, metin> = tamam(1);
+    eşleş r { tamam(a, b) => { } hata(c, d) => { } }
+    ver 0;
+}

@@ -1,0 +1,17 @@
+// [D-1189] Karşı örnek: bağlam yüke inince yanlış yük yine T001'dir; bağlamsız `tekkez_olustur([])` T014 kalır.
+çeşit C { A(Dizi<tam64>), B(sonuç<Dizi<tam64>, metin>), D(seçimlik<Dizi<tam8>>) }
+yapı W<T> { t: T; }
+yapı Z<T> { t: Dizi<T>; }
+işlev main() -> tam32 {
+    değişken c = C::B(tamam([1.5]));
+    c = C::D(değer([500]));
+    c = C::B(hata(5));
+    değişken b: tekkez<Dizi<metin>> = tekkez_olustur([1]);
+    imha(b);
+    değişken e = tekkez_olustur([]);
+    imha(e);
+    değişken y: Z<W<tam8>> = Z { t: [] };
+    y.t = [W { t: "a" }];
+    eşleş y { Z { t } => { dizi_ekle(t, W { t: "a" }); t[0] = 5; değişken q: tam16 = t[0].t; } }
+    ver 0;
+}

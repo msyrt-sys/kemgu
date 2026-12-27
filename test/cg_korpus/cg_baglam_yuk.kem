@@ -1,0 +1,81 @@
+// [D-1189] Bağlamın TAM tipi yüke, göze ve alana iner (G149): varyant yükü, `tekkez_olustur`, iç içe göz, `hata([..])`, generic alan,
+// yapı deseninden gelen ad, `iki(hiç, b)`. Önce geçerli program T001/T014 alıyor ya da literal 32 bitle üretiliyordu.
+yapı N { n: tam32; }
+yapı W<T> { t: T; }
+yapı Z<T> { e: tam8; t: Dizi<T>; }
+çeşit S { A(seçimlik<metin>) }
+yapı O<U> { a: Dizi<O<U>>; }
+çeşit C { A(Dizi<tam64>), B(sonuç<Dizi<tam64>, metin>), D(seçimlik<Dizi<tam8>>), F(seçimlik<metin>) }
+uygula C { işlev f(kendin, x: Dizi<tam64>) -> tam64 { eşleş kendin { C::A(d) => { ver d[0] + x[0]; } _ => { ver 0; } } } }
+işlev iki<T>(a: T, b: T) -> T { ver b; }
+işlev varyant() -> tam64 {
+    değişken t: tam64 = 0;
+    değişken c = C::B(tamam([]));
+    c = C::B(tamam([5_000_000_000]));
+    eşleş c { C::B(tamam(d)) => { t = d[0]; } _ => { } }
+    c = C::D(değer([]));
+    c = C::A([5_000_000_000]);
+    eğer C::F(hiç).f([]) != 0 { ver 0; }
+    ver t + c.f([5_000_000_000]);
+}
+işlev don() -> sonuç<N, Dizi<tam64>> { ver hata([5_000_000_000]); }
+işlev don2() -> seçimlik<Dizi<W<tam64>>> { ver değer([W { t: 5_000_000_000 }]); }
+işlev ic_hic() -> seçimlik<tam8> {   // aynı işlevde sonraki `hiç` kolu kusuru örter
+    eşleş S::A(hiç) { S::A(hiç) => { } S::A(değer(_)) => { } }
+    değişken h: seçimlik<tam8> = hiç;
+    h = hiç;
+    ver h;
+}
+işlev ic_hic2(k: seçimlik<seçimlik<metin>>) -> seçimlik<tam8> {   // `değer(hiç)` de ad bağlamaz
+    eşleş k { değer(hiç) => { değişken q: seçimlik<tam8> = hiç; ver q; } _ => { } }
+    değişken h: seçimlik<tam8> = hiç;
+    h = hiç;
+    ver h;
+}
+işlev boy(t: tekkez<Dizi<tam64>>) -> tam32 { ver dizi_boyut(kullan(t)); }
+işlev yuk() -> tam64 {
+    değişken s: sonuç<N, Dizi<tam64>> = hata([5_000_000_000, 0]);
+    s = hata([6_000_000_000]);
+    değişken t: tam64 = 0;
+    eşleş s { hata(d) => { t = d[0]; } tamam(_) => { } }
+    değişken u: seçimlik<sonuç<Dizi<tam64>, N>> = değer(tamam([]));
+    u = değer(tamam([4_000_000_000]));
+    eşleş u { değer(tamam(d)) => { t = t + d[0]; } _ => { } }
+    eğer boy(tekkez_olustur([])) != 0 { ver 0; }
+    eşleş don2() { değer(d) => { eğer d[0].t != 5_000_000_000 { ver 0; } } hiç => { ver 0; } }
+    eşleş don() { hata(d) => { eğer d[0] != 5_000_000_000 { ver 0; } } tamam(_) => { ver 0; } }
+    değişken b: tekkez<Dizi<tam64>> = tekkez_olustur([]);
+    imha(b);
+    değişken k: tekkez<Dizi<tam64>> = tekkez_olustur([5_000_000_000]);
+    ver t + kullan(k)[0];
+}
+işlev goz() -> tam64 {
+    değişken d: Dizi<Dizi<Dizi<tam64>>> = [[[1]]];
+    d[0][0] = [];
+    d[0] = [[], [5_000_000_000]];
+    değişken y: Z<Z<tam64>> = Z { t: [], e: 3 };
+    y.t = [Z { t: [5_000_000_000], e: 1 }];
+    ver d[0][1][0] + y.t[0].t[0];
+}
+işlev desen() -> tam64 {
+    değişken y: Z<W<tam64>> = Z { t: [], e: 1 };
+    eşleş y { Z { e, t } => { dizi_ekle(t, W { t: 5_000_000_000 }); } }
+    eşleş C::F(hiç) { C::F(hiç) => { } C::F(değer(_)) => { ver 0; } _ => { ver 0; } }
+    değişken o: O<tam8> = O { a: [] };
+    eşleş o { O { a } => { dizi_ekle(a, O { a: [] }); dizi_ekle(a[0].a, O { a: [] }); } }
+    eğer dizi_boyut(o.a[0].a) != 1 { ver 0; }
+    eşleş ic_hic() { değer(_) => { ver 0; } hiç => { } }
+    eşleş ic_hic2(değer(hiç)) { değer(_) => { ver 0; } hiç => { } }
+    değişken w: seçimlik<Dizi<W<tam64>>> = değer([W { t: 5_000_000_000 }]);   // generic literal, yükün öğe tipinden
+    eşleş w { değer(d) => { eğer d[0].t != 5_000_000_000 { ver 0; } } hiç => { ver 0; } }
+    değişken h: seçimlik<tam64> = hiç;
+    değişken b: seçimlik<tam64> = değer(5_000_000_000);
+    eşleş iki(hiç, b) { değer(x) => { ver y.t[0].t + x; } hiç => { ver 0; } }
+}
+işlev main() -> tam32 {
+    eğer varyant() != 15_000_000_000 { ver 1; }
+    eğer yuk() != 15_000_000_000 { ver 2; }
+    eğer goz() != 10_000_000_000 { ver 3; }
+    eğer desen() != 10_000_000_000 { ver 4; }
+    ver 42;
+}

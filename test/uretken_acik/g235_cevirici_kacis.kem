@@ -1,0 +1,8 @@
+// beklenen: RET
+yapı N { n: tam32; }
+yapı H { r: &N; }
+işlev uygulat<T>(k: &N, f: işlev(&N) -> T) -> T { ver f(k); }
+işlev sar(k: &N) -> H { ver H { r: k }; }
+işlev kacir() -> H { değişken n = N { n: 7 }; ver uygulat(&n, sar); }
+işlev ez(a: tam32) -> tam32 { değişken x = [a, a, a, a]; ver x[1]; }
+işlev main() -> tam32 { değişken h = kacir(); ez(99); ver h.r.n; }

@@ -222,7 +222,7 @@ Son sütundaki çizgi, kodun henüz bir derste geçmediğini gösterir.
 | T046 | <code>kullan: aynı modül yolu iki ayrı dosyaya çözülüyor</code> | — |
 | T047 | <code>donus tipi olan islevin sonuna 'ver' olmadan ulasilabiliyor</code> | — |
 | T048 | <code>tip argumani sayisi bildirimle uyusmuyor</code> | — |
-| T049 | <code>uygula ozelligin imzasina uymuyor (eksik metot ya da farkli alici, parametre, donus)</code> | — |
+| T049 | <code>uygula ozelligin imzasina uymuyor (eksik ya da fazla metot, farkli alici, parametre, donus)</code> | — |
 | T050 | <code>tip kendini deger olarak iceriyor, boyu sonsuz (arada Dizi&lt;..&gt; ya da &amp; olmali)</code> | [03-veri](03-veri.md) |
 | T051 | <code>main tanımlayan giriş dosyası içe aktarılamaz; ortak tanımları ayrı bir modüle taşıyın</code> | — |
 | T052 | <code>çeşit en çok 256 varyant bildirebilir</code> | — |

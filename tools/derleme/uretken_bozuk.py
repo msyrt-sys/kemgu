@@ -8,8 +8,7 @@ from uretken_karma import KES, SKALER, TAM, Bildirim, N, Olmaz, Tip, V, ik, opak
 
 TAMLAR = list(TAM)
 # Açık kusurların ihlalleri (test/uretken_acik, LOOP): kapıda üretilmez, `--acik` ile üretilir. Kusur kapanınca satırı SİL.
-ACIK_IHLAL = ('desen yükü sayısı', 'alan yinelenen', 'yinelenen varyant', 'fazla özellik yöntemi',
-              'opak T +', 'kendin atama', 'generic göz', 'kanal yönü', 'opak T metodu', 'atama göz')
+ACIK_IHLAL = ()
 
 
 def baska(u, t):
@@ -69,23 +68,11 @@ def b_bagla(u):
 
 def b_ata(u):
     h, kor = u.yol(True)
-    if h.tur == 'göz' and 'atama göz' in u.kacin or generic_goz(u, h) or 'kendin atama' in u.kacin and h.v is not None and h.t not in SKALER:
-        raise Olmaz
     return 'atama '+h.tur, *korumali(u, kor, [0, ' = ', 1, ';'], [h, yanlis(u, h.t)])
-
-
-def generic_goz(u, h):
-    """`generic göz`: elemanı kullanıcı tipi ya da `T` olan dizinin gözüne yanlış tipte yazma sorulmuyor."""
-    x = h
-    while x.v is None and x.k:
-        x = x.k[0]
-    return 'generic göz' in u.kacin and (opak(h.t) or bool(u.bag.tps) or x.v is not None and (x.v.zayif or x.v.t is not None and any(y[0] == 'B' and y[2] for y in parcalari(x.v.t))))
 
 
 def b_ekle(u):
     h, kor = u.yol(lambda t: t[0] == 'Dizi')
-    if generic_goz(u, h):
-        raise Olmaz
     if u.sans(.5):
         return 'dizi_ekle ögesi', *korumali(u, kor, ['dizi_ekle(', 0, ', ', 1, ');'], [h, yanlis(u, h.t[1])])
     return 'dizi_yaz ögesi', *korumali(u, kor, ['dizi_yaz(', 0, ', 0, ', 1, ');'], [h, yanlis(u, h.t[1])])
@@ -157,10 +144,8 @@ def b_opak(u):
     if not a:
         raise Olmaz
     v = u.r.choice(a)
-    k = u.r.choice([i for i, x in enumerate(('opak T +', '', 'opak T metodu', '', '')) if x not in u.kacin])
-    return [('opak T +', [f'değişken zz = {v.ad} + {v.ad};'], []), ('opak T alanı', [f'değişken zz = {v.ad}.x;'], []),
-            ('opak T metodu', [f'{v.ad}.yokmetot();'], []), ('opak T → tam32', [f'değişken zz: tam32 = {v.ad};'], []),
-            ('opak T olarak', [f'değişken zz = {v.ad} olarak tam32;'], [])][k]
+    return u.r.choice([('opak T alanı', [f'değişken zz = {v.ad}.x;'], []), ('opak T metodu', [f'{v.ad}.yokmetot();'], []),
+                       ('opak T → tam32', [f'değişken zz: tam32 = {v.ad};'], []), ('opak T olarak', [f'değişken zz = {v.ad} olarak tam32;'], [])])
 
 
 def b_metot(u):
@@ -218,7 +203,7 @@ def b_yapi(u):
     b, m, t = kullanici(u, 'yapı')
     ad = [a for a, _ in b.alan]
     k = [kesin(u, ik(x, m)) for _, x in b.alan]
-    i, s = u.r.randrange(len(ad)), u.r.randrange(3 if 'alan yinelenen' in u.kacin else 4)
+    i, s = u.r.randrange(len(ad)), u.r.randrange(4)
     if s == 0:
         k[i] = yanlis(u, ik(b.alan[i][1], m))
         e = 'alan tipi'
@@ -358,8 +343,6 @@ def b_esles(u):
             raise Olmaz
         d = {'seçimlik': 'değer(zz) => { } hiç => { }', 'sonuç': 'tamam(zz) => { } hata(zy) => { }'}.get(t2[0], 'doğru => { } yanlış => { }')
         return 'desen tipi', ['eşleş ', 0, ' { '+d+' }'], [n]
-    if 'desen yükü sayısı' in u.kacin:
-        raise Olmaz
     if t[0] == 'seçimlik':
         return 'desen yükü sayısı', ['eşleş ', 0, ' { değer(zz, zy) => { } hiç => { } }'], [n]
     if t[0] == 'B' and t[1].tur == 'çeşit':
@@ -463,7 +446,7 @@ def b_kanal(u):
     if u.kisitli or u.gorevde or u.bag.lam:
         raise Olmaz
     t = u.r.choice(['tam32', 'metin', 'dtam8'])
-    k = u.r.randrange(2 if 'kanal yönü' in u.kacin else 3)
+    k = u.r.randrange(3)
     if k == 0:
         return 'kanal öge tipi', [f'{{ değişken zk: kanal<{t}> = kanal_oluştur(2); kanal_gönder(zk, ', 0, '); }'], [yanlis(u, t)]
     if k == 1:
