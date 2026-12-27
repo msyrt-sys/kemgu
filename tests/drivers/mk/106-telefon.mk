@@ -29,4 +29,12 @@ test_tumu: calistir_arm_http111
 kapi_sinifi_arm-qemu: calistir_arm_http111
 calistir_arm_http111: calistir_kem_os_arm
 	@$(D102_ARM) tests/qemu/http111.py
+
+# Seriden Ctrl+C ön plandaki ELF'i keser (G242). Kabuk, arka plan işleri ve ham olay isteyen uygulama etkilenmez.
+.PHONY: calistir_arm_kesme111
+test_tumu: calistir_arm_kesme111
+kapi_sinifi_arm-qemu: calistir_arm_kesme111
+calistir_arm_kesme111: export KEMGU_ELF_ONBELLEK := 1
+calistir_arm_kesme111: calistir_kem_os_arm $(BUILD)/codegen$(EXE) tests/qemu/kesme111.kem
+	@$(D102_ARM) tests/qemu/kesme111.py build/codegen$(EXE)
 endif

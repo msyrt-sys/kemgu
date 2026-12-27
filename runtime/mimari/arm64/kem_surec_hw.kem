@@ -878,6 +878,30 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
     ver yanlış;
 }
 
+// Ön plan, sis_onplan_baslat zincirinin sonundaki yaşayan çocuktadır. Bitince ebeveyne döner.
+çıplak işlev ael_onplan(r: tam64) -> tam64 {
+    değişken y: tam64=r;
+    değişken son: tam64=0;
+    iken son!=y {
+        son=y;
+        değişken i: tam64=0;
+        değişken pid: tam64=0;
+        iken i<8 {
+            değişken c: tam64=kg_oku64(ael_isler+i*8);
+            eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==son ve kg_oku64(c+24)!=4 ve kg_oku64(c+112)!=0 ve kg_oku64(c+64)>pid {
+                y=c; pid=kg_oku64(c+64);
+            }
+            i=i+1;
+        }
+    }
+    ver y;
+}
+// [D-1202] Ctrl+C: x86'daki gibi işleyiciye sorulmadan SONLANDIR ile bitirir. Hiçbir dilim sürmezken çağrılır.
+çıplak işlev ael_kes(r: tam64) {
+    ael_cocuklari_ayir(r); ael_kaynak_birak(r);
+    kg_yaz64(r+40,128+KAP_SIG_TERM); kg_yaz64(r+24,4);
+}
+
 // Boru aşamaları kabuğun 64 KiB sınırına tabidir. Hizmet bölgesi her SVC'de
 // toplandığından iki uç da kalıcı süreç kaydında tutulur.
 işlev ael_akis_kur(r: tam64,girdi: Dizi<dtam8>) -> mantıksal {

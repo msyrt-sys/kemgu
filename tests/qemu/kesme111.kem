@@ -1,0 +1,97 @@
+// ARM64 kabuğunda ön plandaki ELF'in seriden Ctrl+C ile kesilmesi (kesme111.py). Kip ilk argümandır.
+işlev yakala(kod: tam64) -> tam64 { kag_satir("ISLEYICI KOSTU"); ver 0; }
+işlev sonsuz() -> tam64 {
+    değişken x: tam64=1;
+    iken x!=0 { x=x|((x*6364136223846793005)^x); }
+    ver 9;
+}
+// Bağlantı gelmez. Kapanan süreç kapıyı bırakmazsa sıradaki dinleyemez.
+işlev kabul_bekle() -> tam64 {
+    değişken l: tam64=kag_dinle(9106,1,1);
+    eğer l<3 veya sis_soket_secenek(l,3,60000)!=0 { ver 2; }
+    kag_satir("KESME OKUMA");
+    sis_kabul(l);
+    ver 3;
+}
+işlev cocuk(p: tam64,yol: metin,kip: metin,cift: tam64) -> tam64 {
+    kag_koy(p+128,0,sis_metin_adres(kip)); kag_koy(p+128,1,0);
+    eğer cift==0 { ver sis_onplan_baslat(yol,p+128); }
+    ver sis_baslat_eslemeli(yol,p+128,cift);
+}
+işlev bekle_yaz(p: tam64,pid: tam64) -> tam64 {
+    eğer pid<1 veya sis_bekle(pid,p+160)!=0 { ver 4; }
+    kag_satir(metin_birlestir("COCUK CIKIS ",tam_metin(sis_alan(p+160,1))));
+    ver 0;
+}
+// Seriden "." gelene dek okur. Bayt sayısı ve sıraya duyarlı toplam, kayıp ya da yinelenen baytı gösterir.
+işlev seri_topla(p: tam64) -> tam64 {
+    kag_satir("KESME SERI");
+    değişken n: tam64=0; değişken ozet: tam64=0;
+    iken doğru {
+        değişken k: tam64=sis_oku(0,p,512);
+        değişken i: tam64=0;
+        iken i<k {
+            değişken b: tam64=sis_bayt_al(p+i) olarak tam64;
+            eğer b==46 {
+                kag_satir(metin_birlestir(metin_birlestir("SERI ",tam_metin(n)),metin_birlestir(" ",tam_metin(ozet))));
+                ver 0;
+            }
+            n=n+1; ozet=(ozet*31+b)%1000003; i=i+1;
+        }
+        sis_uyu(20);
+    }
+    ver 5;
+}
+// Ham olay isteyen uygulama (x86 maskesi 4) Ctrl+C'yi kendisi alır.
+işlev ham(p: tam64) -> tam64 {
+    kag_satir("KESME HAM");
+    iken doğru {
+        eğer sis_olay_bekle(p,5,50)<0 { ver 6; }
+        eğer sis_oku(0,p,1)==1 ve sis_bayt_al(p)==3 { kag_satir("HAM 3"); ver 7; }
+    }
+    ver 8;
+}
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(4096);
+    // Çocuğa tek argüman verilir: kip adın yerindedir.
+    değişken kip: metin=sis_argv(argv,argc-1);
+    değişken yol: metin="/ev/bin/kesme111.elf";
+    eğer p==0 { ver 1; }
+    eğer kag_esit(kip,"hesap") { kag_satir("KESME HESAP"); ver sonsuz(); }
+    eğer kag_esit(kip,"sessiz") { ver sonsuz(); }
+    eğer kag_esit(kip,"yakala") {
+        eğer sinyal_kaydol(15,yakala)!=0 { ver 2; }
+        kag_satir("KESME YAKALA"); ver sonsuz();
+    }
+    eğer kag_esit(kip,"okuma") { ver kabul_bekle(); }
+    eğer kag_esit(kip,"seri") { ver seri_topla(p); }
+    eğer kag_esit(kip,"ham") { ver ham(p); }
+    // Ön planı çocuk alır. Kesilen odur, ebeveyn sonucunu okuyup sürer.
+    eğer kag_esit(kip,"onplan") { ver bekle_yaz(p,cocuk(p,yol,"hesap",0)); }
+    eğer kag_esit(kip,"yetim") {
+        // Çocuk ebeveynin borusundan okur. Ebeveyn kesilince ucu kapanır ve çocuk da biter.
+        eğer sis_boru(p)!=0 { ver 2; }
+        değişken oku: tam64=sis_alan(p,0);
+        kag_koy(p+192,0,oku); kag_koy(p+192,1,-1);
+        değişken pid: tam64=cocuk(p,yol,"bosalt",p+192);
+        kag_satir("KESME YETIM");
+        ver bekle_yaz(p,pid);
+    }
+    eğer kag_esit(kip,"boru") {
+        // Alt süreçli hat: yazma ucu uyuyan çocukta, okuma çocuk bitene dek bekler.
+        eğer sis_boru(p)!=0 { ver 2; }
+        kag_koy(p+192,0,-1); kag_koy(p+192,1,sis_alan(p,1));
+        eğer cocuk(p,yol,"uyku",p+192)<1 { ver 4; }
+        kag_satir("KESME BORU");
+        sis_oku(sis_alan(p,0),p+64,1);
+        ver 3;
+    }
+    eğer kag_esit(kip,"uyku") { sis_uyu(8000); ver 0; }
+    eğer kag_esit(kip,"bosalt") {
+        iken sis_oku(0,p,512)>0 { }
+        kag_satir("YETIM BITTI"); ver 0;
+    }
+    eğer kag_esit(kip,"gec") { sis_uyu(1500); kag_satir("GEC"); ver 0; }
+    eğer kag_esit(kip,"yaz") { kag_satir("ILK"); ver 0; }
+    ver 10;
+}
