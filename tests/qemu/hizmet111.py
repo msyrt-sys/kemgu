@@ -9,6 +9,7 @@ import shutil
 import socket
 import sys
 from tempfile import TemporaryDirectory
+from threading import Thread
 
 from ag104 import CEKIRDEK, SeriAkis, SurecConsole, boot, cekirdek_derle, derle, imajlar, kabuk_ac, seri_komut
 from arm_kabuk_parite import ISTEM
@@ -20,10 +21,15 @@ TAVAN = 128*1024
 ELF = Path('test/kullanici/sunucu.kem')
 
 
-def baglan(q, port):
+def baglan(q, port, tampon=None):
     bilgi = q.call('human-monitor-command', {'command-line': 'info usernet'})
     yerel = int(re.search(rf'HOST_FORWARD\]\s+\d+\s+127\.0\.0\.1\s+(\d+)\s+\S+\s+{port}', bilgi)[1])
-    return closing(socket.create_connection(('127.0.0.1', yerel), timeout=60))
+    s = socket.socket()
+    s.settimeout(60)
+    if tampon:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, tampon)
+    s.connect(('127.0.0.1', yerel))
+    return closing(s)
 
 
 def olc(ad, istek, tepe, cerceve=None):
@@ -46,11 +52,30 @@ def kalici(c):
     return istek
 
 
+def duran(baglanti, istek):
+    """Yanıtını okumayan istemcinin bekleyen başlığı, ötekiler döngü bölgesini tahliye ettirirken bozulmaz."""
+    n = 4000
+    with baglanti() as c:
+        gonder = Thread(target=c.sendall, args=(b'GET /B.TXT HTTP/1.1\r\nHost: a\r\n\r\n'*n,), daemon=True)
+        gonder.start()
+        for i in range(400):
+            istek(i)
+        veri = bytearray()
+        while not veri.endswith(b'kisa') or len(veri) % n or veri.count(b'kisa') < n:
+            parca = c.recv(1 << 20)
+            assert parca, ('sunucu bekleyen bağlantıyı kapattı', len(veri))
+            veri += parca
+        gonder.join(30)
+    ilk = veri[:len(veri)//n]
+    assert ilk.startswith(b'HTTP/1.1 200 OK\r\n') and veri == ilk*n, 'bekleyen başlık bozuldu'
+    print(f'{n} sıralı istek beklerken 400 istek: başlıklar aynı', flush=True)
+
+
 def arm(w, elf, img):
     sim = semboller(img.with_suffix('.elf'))
     ag = ('-netdev', 'user,id=n0,restrict=on,hostfwd=tcp:127.0.0.1:0-:8080,hostfwd=tcp:127.0.0.1:0-:9001',
           '-device', 'virtio-net-device,netdev=n0')
-    with kabuk_ac(w/'vm', img, dosyalar={'bin': {'sunucu.elf': elf}, 'VERI': {'A.BIN': VERI}}, ag=ag,
+    with kabuk_ac(w/'vm', img, dosyalar={'bin': {'sunucu.elf': elf}, 'VERI': {'A.BIN': VERI, 'B.TXT': b'kisa'}}, ag=ag,
                   ek=('-no-reboot',)) as (s, q, _):
         def tepe():
             return sayac(q, w, sim['kem_bump'])
@@ -74,6 +99,7 @@ def arm(w, elf, img):
         s.bekle(b'HTTP dinliyor 8080\n')
         with baglan(q, 8080) as c:
             olc('ARM64 sunucu ELF', kalici(c), tepe, lambda: sayac(q, w, sim['ael_bos']))
+            duran(lambda: baglan(q, 8080, 4096), kalici(c))
         s.yaz(b'\x03')
         s.bekle(b'^C\n'+ISTEM)
         s.komut('ag tcp dinle')

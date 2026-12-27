@@ -1331,10 +1331,14 @@
 - [x] G240 (D-1200) ARM64 kabuğunun `sunucu http` komutu ardışık ikinci isteğe 5,5–6,0 sn sonra yanıt veriyordu. Yeni SYN, önceki bağlantının FIN'iyle art arda gelip atılıyordu.
 - [ ] G241 [S] (D-1190) ARM64'te BSP, AP'ye verdiği dilimin bitmesini dönerek bekliyor (`ael_dilimler`, `kutu+264`). Boşta etkisi yok; tek hesap işi AP'deyken iki çekirdek de
       meşgul. Bekleme sırasında BSP öteki işleri de yürütmüyor.
-- [ ] G242 [S] (D-1200 sırasında ölçüldü) ARM64 kabuğunda ön plandaki ELF seri konsoldan Ctrl+C ile kesilemiyor (`baslat sunucu http /ev/VERI`, 12 sn beklendi). `av_elf_onplan`
-      döngüsü tuşa bakmıyor; bitmeyen program kabuğu geri vermez. Çekirdek içi `sunucu http` Ctrl+C ile kapanıyor.
-- [ ] G243 [S] (D-1200 sırasında ölçüldü, önceki çekirdekte de birebir aynı) ARM64 `sunucu http` her 300 istekte çekirdek yığınını 65.584 bayt büyütüyor (`kem_bump`, istek başına
-      ~219 bayt). Yeri aranmadı.
+- [x] G242 (D-1202) ARM64 kabuğunda ön plandaki ELF seri konsoldan Ctrl+C ile kesilemiyordu.
+- [x] G243 (D-1203) `sunucu http` ölçümü: çekirdek içi sunucuda sızıntı yok (300 istekte 65.584 bayt, tahliye eşiğine çıkan testere dişinin parçasıydı). Asıl sızıntı `sunucu` ELF'indeydi:
+      ~1540 istekte iki mimaride de `PANIK: bellek bitti`.
+- [ ] G244 [S] (D-1203 sırasında ölçüldü) x86_64'te `sunucu`ya art arda açılan 33. kısa bağlantı RST alıyor, ~4 sn sonra düzeliyor. 32 soket yuvası (`SK_ADET`) kapanışta 4 sn
+      `TCP_SURE_BEKLE`de kalıyor. ARM64'te aynı ELF 5000 kısa bağlantıyı aldı: orada `av_ag_birak` yuvayı hemen boşaltıyor.
+- [ ] G245 [S] (D-1203) Öteki uzun ömürlü ELF'ler (`masaustu`, `tarayici`, `nc`, `ssh -L`) da `--tahliye` olmadan derleniyor. Yığın eğimleri bu işte ölçülmedi. `TAHLIYELI` listesine almadan önce
+      saklanan ham adresler (`sis_metin_adres`) aranmalı: tahliye metni taşır, ham adresi düzeltmez.
+- [ ] G246 [S] (D-1202 sırasında okundu) ARM64'te `bekle <pid>` ve istemde yazılmakta olan satır Ctrl+C ile kesilmiyor. x86 `bekle`yi de kesmiyor, ama istemde satırı atıp `^C` yazıyor (çıkış 130).
 
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
@@ -6804,3 +6808,13 @@
   paket küçük bir qcow2 taşır. Kullanıcının diski ilk açılışta ondan kopyalanır, yeni paket üstüne açılınca korunur. `calistir_telefon` paketi iki kez üretir, belgedeki komutlarla
   boş bir ev dizinine açar, `baslat.sh` ile metin ve VNC kiplerini koşar. Telefonda sınanmadı, yayınlanmadı.
   Yanlış giden: betik elle yeşildi, make altında asıldı. make'in ortak QEMU başlatıcısı asıl QEMU'yu PATH'te arar ve kapının sahte `qemu-system-aarch64`ünü bulup sonsuz döngüye girdi.
+- 2026-12-27 — **D-1202: ARM64 kabuğunda ön plandaki ELF seriden Ctrl+C ile kesiliyor (G242).** Sözleşme x86'nınki: `^C` satırı, işleyiciye sorulmadan sonlandırma, çıkış 143. Ön planı
+  `sis_onplan_baslat` ile alan çocuk varsa kesilen odur, ebeveyn sonucunu okuyup sürer. Hatta kesilen aşama hattı bitirir (`HATA boru asamasi cikis 143`). `onplan` ile öne alınan iş de kesilir.
+  Ham olay isteyen uygulama (olay maskesi 4) baytı kendisi alır. Arka plan işleri ve kabuk etkilenmez. ELF koşarken seri donanım 4 KiB'lık halkaya boşaltılır, yoksa Ctrl+C okunmamış
+  baytların arkasında kalırdı. Halka dolunca gönderen bekler; program 2 sn hiç okumazsa fazlası `HATA seri girdi dolu` ile atılır. Kapı `calistir_arm_kesme111`: 1 ve 4 vCPU, önce kırmızı.
+  Yanlış giden: `ael_kes` kaynakları kendisi bırakıyordu ve iki sabotaj yeşil kaldı, çünkü kabuk `ael_kapat` ile zaten bırakıyordu. Bitiş `ael_adim` ile ortak işlev oldu (`ael_bitti`),
+  fark ebeveyni henüz beklemeyen çocuğun kapısıyla ölçülüyor.
+- 2026-12-27 — **D-1203: `sunucu` ELF'i istek başına ~3,6 KB sızdırıyordu, artık sızdırmıyor (G243).** Kullanıcı ELF'leri tahliyesiz derleniyordu; sonsuz döngünün metinleri 8 MiB'lık süreç yığınını
+  ~1540 istekte bitiriyordu (x86_64 ve ARM64). `sunucu` artık `--tahliye` ile derleniyor. Yanıt başlığı ham adres yerine `metin` alanında duruyor, çünkü tahliye ham adresi taşımaz.
+  Çekirdek içi HTTP, TCP/UDP yankısı ve `indir` zaten düzdü. Önceki "istek başına 219 bayt" ölçümü yanlış okunmuştu: tahliye eşiği dolmadan örneklenen artıştı, 5000 istekte tepe sabit.
+  Kapı `calistir_hizmet111`: 2000 istek, çekirdek yığınının tepesi ve ELF çerçeveleri.
