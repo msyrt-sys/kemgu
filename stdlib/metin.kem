@@ -185,22 +185,23 @@ genel işlev karakter_sayisi(s: metin) -> tam32 {
     ver sayi;
 }
 
-// Yansitma (reverse) — codepoint-aware ters cevirme. Her UTF-8 codepoint'i
-// bir butun olarak one ekler; multi-byte Turkce karakterler bozulmaz
-// (ornek: "açb" -> "bça"). Byte tabanli ters cevirmenin aksine UTF-8 guvenli.
+// Kod noktalarını sondan başa oku. Her noktanın bayt sırasını koru.
 genel işlev yansit(s: metin) -> metin {
-    değişken L: tam32 = metin_uzunluk(s);
-    değişken r: metin = "";
-    değişken i: tam32 = 0;
-    iken i < L {
-        değişken u: tam32 = metin_bayt(s, i) olarak tam32;
-        eğer u < 0 { u = u + 256; }   // tam8 isaretli -> isaretsiz 0..255
-        değişken cu: tam32 = cp_bayt_sayisi(u);
-        // i'den baslayan codepoint'i mevcut sonucun ONUNE ekle
-        r = birlestir(metin_kes(s, i, cu), r);
-        i = i + cu;
+    değişken son = metin_uzunluk(s);
+    değişken d: Dizi<tam8> = dizi_olustur(son);
+    iken son > 0 {
+        değişken baş = son - 1;
+        iken baş > 0 ve ((metin_bayt(s, baş) olarak tam32) & 192) == 128 {
+            baş = baş - 1;
+        }
+        değişken i = baş;
+        iken i < son {
+            dizi_ekle(d, metin_bayt(s, i));
+            i = i + 1;
+        }
+        son = baş;
     }
-    ver r;
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
 }
 
 // =============================================================================
@@ -244,17 +245,23 @@ genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
 // Birleştir_liste (join) — parçaları ayraç ile birleştir. bol_metin'in tersi.
 // Boş dizi -> "". Tek eleman -> o eleman (ayraç eklenmez).
 genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
-    değişken r: metin = "";
-    değişken ilk_mi: mantıksal = doğru;
+    değişken d: Dizi<tam8> = dizi_olustur(0);
+    değişken ilk_mi = doğru;
     için p: parcalar {
-        eğer ilk_mi {
-            r = p;
-            ilk_mi = yanlış;
-        } değilse {
-            r = birlestir(birlestir(r, ayrac), p);
-        }
+        eğer değil ilk_mi { metin_parca_ekle(d, ayrac); }
+        metin_parca_ekle(d, p);
+        ilk_mi = yanlış;
     }
-    ver r;
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
+}
+
+işlev metin_parca_ekle(d: Dizi<tam8>, s: metin) {
+    değişken n = metin_uzunluk(s);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(d, metin_bayt(s, i));
+        i = i + 1;
+    }
 }
 
 // İndeks — `alt` alt metninin `s` içindeki ilk BYTE konumu (yoksa hiç).

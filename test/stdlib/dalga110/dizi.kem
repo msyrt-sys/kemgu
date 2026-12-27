@@ -1,0 +1,6 @@
+işlev sına(s: metin) {
+    değişken d = sayılar(s);
+    dök(harita::<tam32, tam32>(d, |x: tam32| x + 1));
+    dök(filtre(d, |x: tam32| x > 0));
+    yazdir_tam(indirgeme(d, 0, |x: tam32, y: tam32| x + y));
+}

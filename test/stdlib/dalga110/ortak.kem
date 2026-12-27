@@ -1,0 +1,40 @@
+işlev göster(x: seçimlik<tam32>) {
+    eşleş x {
+        değer(v) => { yazdir_tam(v); }
+        hiç => { yazdir_metin("-"); }
+    }
+}
+
+işlev dök(xs: Dizi<tam32>) {
+    yazdir_tam(dizi_boyut(xs));
+    için x: xs { yazdir_tam(x); }
+}
+
+işlev işaret(b: mantıksal) {
+    eğer b { yazdir_tam(1); } değilse { yazdir_tam(0); }
+}
+
+// Virgülle ayrılmış işaretli sayılar. Boş metin boş dizidir.
+işlev sayılar(s: metin) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(0);
+    değişken i = 0;
+    değişken baş = 0;
+    iken i < metin_uzunluk(s) {
+        eğer metin_bayt(s, i) == 44 {
+            dizi_ekle(d, metin_tam(metin_kes(s, baş, i - baş)) olarak tam32);
+            baş = i + 1;
+        }
+        i = i + 1;
+    }
+    eğer baş < i { dizi_ekle(d, metin_tam(metin_kes(s, baş, i - baş)) olarak tam32); }
+    ver d;
+}
+
+işlev main() -> tam32 {
+    değişken i = 1;
+    iken i < arg_sayi() {
+        sına(arg_al(i));
+        i = i + 1;
+    }
+    ver 0;
+}

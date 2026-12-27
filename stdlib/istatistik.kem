@@ -23,6 +23,7 @@
 //     kırpılmış tamsayı olduğu için küçük bir sapma taşır; tam
 //     değerli örneklerde (ör. [2,4,4,4,5,5,7,9] -> 4) kesindir.
 
+kullan stdlib::sirali::{ hizli_sirala, sirali_konum };
 kullan stdlib::temel::denetli::{ tam32_sigdir };
 
 // --- Yardımcılar ---
@@ -36,28 +37,11 @@ işlev ist_boyut(xs: Dizi<tam32>) -> tam32 {
     ver n;
 }
 
-// (İç yardımcı) Kopyala + artan sırala (bubble, O(n²)) — medyan için.
-// Girdi değişmez.
+// Kopya sıralanır, çağıranın dizisi değişmez.
 işlev ist_sirala_kopya(xs: Dizi<tam32>) -> Dizi<tam32> {
-    değişken s: Dizi<tam32> = dizi_olustur(0);
-    için x: xs {
-        dizi_ekle(s, x);
-    }
-    değişken n: tam32 = ist_boyut(s);
-    değişken i: tam32 = 0;
-    iken i < n {
-        değişken j: tam32 = 0;
-        iken j < n - i - 1 {
-            eğer s[j] > s[j + 1] {
-                değişken t: tam32 = s[j];
-                s[j] = s[j + 1];
-                s[j + 1] = t;
-            }
-            j = j + 1;
-        }
-        i = i + 1;
-    }
-    ver s;
+    değişken s: Dizi<tam32> = dizi_olustur(dizi_boyut(xs));
+    için x: xs { dizi_ekle(s, x); }
+    ver hizli_sirala(s);
 }
 
 // (İç yardımcı) Kırpılmış tam karekök (floor(sqrt(x))) — std sapma için.
@@ -112,25 +96,29 @@ genel işlev ist_medyan(xs: Dizi<tam32>) -> seçimlik<tam32> {
 }
 
 // En sık eleman (mod) — beraberlikte İLK görülen kazanır. Boş dizide
-// hiç. O(n²) — küçük diziler için (dizi.kem benzersiz ile aynı sınıf).
+// hiç. Sıralı kopyadaki eşit koşuların başına uzunluklarını yaz.
+// Özgün sırada alt sınırla aramak, eşit sıklıkta ilk görüleni korur.
 genel işlev ist_en_sik(xs: Dizi<tam32>) -> seçimlik<tam32> {
-    değişken n: tam32 = ist_boyut(xs);
+    değişken n = dizi_boyut(xs);
     eğer n == 0 { ver hiç; }
-    değişken kazanan: tam32 = xs[0];
-    değişken en_cok: tam32 = 0;
-    değişken i: tam32 = 0;
+    değişken s = ist_sirala_kopya(xs);
+    değişken adet: Dizi<tam32> = dizi_olustur(n);
+    değişken baş = 0;
+    değişken i = 0;
     iken i < n {
-        değişken sayi: tam32 = 0;
-        değişken j: tam32 = 0;
-        iken j < n {
-            eğer xs[j] == xs[i] { sayi = sayi + 1; }
-            j = j + 1;
-        }
-        eğer sayi > en_cok {
-            en_cok = sayi;
-            kazanan = xs[i];
-        }
+        eğer s[i] != s[baş] { baş = i; }
+        dizi_ekle(adet, 0);
+        adet[baş] = i - baş + 1;
         i = i + 1;
+    }
+    değişken en = 0;
+    değişken kazanan = xs[0];
+    için x: xs {
+        değişken k = adet[sirali_konum(s, x)];
+        eğer k > en {
+            en = k;
+            kazanan = x;
+        }
     }
     ver değer(kazanan);
 }

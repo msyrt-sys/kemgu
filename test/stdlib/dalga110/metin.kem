@@ -1,0 +1,14 @@
+işlev sına(s: metin) {
+    yazdir_tam(uzunluk(s));
+    yazdir_tam(karakter_sayisi(s));
+    yazdir_metin(yansit(s));
+    yazdir_metin(birlestir_liste(bol(s, 'a'), "-"));
+    yazdir_metin(kucukharf(s));
+    yazdir_metin(buyukharf(s));
+    göster(indeks(s, "a"));
+    dök(kod_noktalari(s));
+    yazdir_metin(birlestir_uc("<", s, ">"));
+    yazdir_metin(kirp(s));
+    yazdir_tam(say(s, "a"));
+    dök(bul_tum(s, "a"));
+}

@@ -6,11 +6,8 @@
 // koruyarak ekleme, sıralı birleştirme (merge), ekleme-konumu sorgusu.
 //
 // Tasarım kuralı:
-//   - `hizli_sirala` dizi.kem `sirala`nın YERİNE GEÇMEZ, tamamlar:
-//     sirala kabarcık (O(n²), basit), bu Lomuto bölümlemeli hızlı
-//     sıralama (ortalama O(n log n)). Pivot SON eleman — zaten sıralı
-//     girdide en kötü duruma (O(n²), özyineleme derinliği n) düşer;
-//     küçük/orta diziler için yeterli, medyan-üçlü pivot V2.
+//   - İki sıralama girişi de aynı kararlı birleştirmeyi kullanır.
+//     Ters, sıralı ve eşit girdilerde de O(n log n); özyineleme yok.
 //   - `sirali_ekle` ve `birlestir_sirali` YENİ dizi döner (araya
 //     ekleme primitifi yok; dizi.kem dilimle ile aynı desen).
 //     `hizli_sirala` ise YERİNDE çalışır (sirala ile aynı sözleşme).
@@ -112,35 +109,42 @@ genel işlev birlestir_sirali<T>(a: Dizi<T>, b: Dizi<T>) -> Dizi<T> {
     ver sonuc;
 }
 
-// --- Hızlı sıralama ---
-
-// (İç yardımcı) [dus, yuk] aralığını Lomuto bölümlemesiyle sırala.
-// Pivot son eleman; özyinelemeli.
-işlev hizli_sirala_aralik<T>(xs: Dizi<T>, dus: tam32, yuk: tam32) -> Dizi<T> {
-    eğer dus >= yuk { ver xs; }
-    değişken pivot: T = xs[yuk];
-    değişken i: tam32 = dus;
-    değişken j: tam32 = dus;
-    iken j < yuk {
-        eğer xs[j] < pivot {
-            değişken t: T = xs[i];
-            xs[i] = xs[j];
-            xs[j] = t;
-            i = i + 1;
-        }
-        j = j + 1;
-    }
-    değişken t2: T = xs[i];
-    xs[i] = xs[yuk];
-    xs[yuk] = t2;
-    değişken ara: Dizi<T> = hizli_sirala_aralik(xs, dus, i - 1);
-    ver hizli_sirala_aralik(ara, i + 1, yuk);
-}
-
-// Hızlı sırala — diziyi YERİNDE artan sırala, aynı diziyi döner
-// (zincirleme). Ortalama O(n log n); sıralı girdide O(n²) — bkz. başlık.
+// Artan uzunluklu sıralı dilimleri birleştir. Geçici dizi bir kez kurulur.
+// Eşitlikte soldakini seçerek özgün sırayı ve dizinin kimliğini koru.
 genel işlev hizli_sirala<T>(xs: Dizi<T>) -> Dizi<T> {
-    ver hizli_sirala_aralik(xs, 0, sirali_boyut(xs) - 1);
+    değişken n = dizi_boyut(xs);
+    eğer n < 2 { ver xs; }
+    değişken ara: Dizi<T> = dizi_olustur(n);
+    için x: xs { dizi_ekle(ara, x); }
+    değişken en = 1;
+    iken en < n {
+        değişken baş = 0;
+        iken baş < n - en {
+            değişken orta = baş + en;
+            değişken son = n;
+            eğer en < n - orta { son = orta + en; }
+            değişken sol = baş;
+            değişken sağ = orta;
+            değişken i = baş;
+            iken i < son {
+                eğer sağ == son veya (sol < orta ve değil (xs[sağ] < xs[sol])) {
+                    ara[i] = xs[sol];
+                    sol = sol + 1;
+                } değilse {
+                    ara[i] = xs[sağ];
+                    sağ = sağ + 1;
+                }
+                i = i + 1;
+            }
+            iken baş < son {
+                xs[baş] = ara[baş];
+                baş = baş + 1;
+            }
+        }
+        eğer en >= n - en { ver xs; }
+        en = en * 2;
+    }
+    ver xs;
 }
 
 // AÇIK SORU: import/isim-alanı sistemi gelince sirali_dogrula ve

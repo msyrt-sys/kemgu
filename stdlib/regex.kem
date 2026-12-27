@@ -830,17 +830,27 @@ genel işlev tum_bul(r: &değişken Regex, s: metin) -> Dizi<Eslesme> {
 // Tüm eşleşmeleri `yeni` ile değiştir.
 genel işlev degistir(r: &değişken Regex, s: metin, yeni: metin) -> metin {
     değişken parcalar: Dizi<Eslesme> = tum_bul(r, s);
-    değişken cikti: metin = "";
+    değişken cikti: Dizi<tam8> = dizi_olustur(0);
     değişken son: tam32 = 0;
     değişken i: tam32 = 0;
     iken i < dizi_boyut(parcalar) {
         değişken e: Eslesme = dizi_al(parcalar, i);
         eğer e.baslangic >= son {
-            cikti = metin_birlestir(cikti, metin_kes(s, son, e.baslangic - son));
-            cikti = metin_birlestir(cikti, yeni);
+            rx_dilim_ekle(cikti, s, son, e.baslangic);
+            rx_dilim_ekle(cikti, yeni, 0, metin_uzunluk(yeni));
             son = e.baslangic + e.uzunluk;
         }
         i = i + 1;
     }
-    ver metin_birlestir(cikti, metin_kes(s, son, metin_uzunluk(s) - son));
+    rx_dilim_ekle(cikti, s, son, metin_uzunluk(s));
+    ver metin_baytlardan(cikti, 0, dizi_boyut(cikti));
+}
+
+// Her dilimi doğrudan sonuca kopyala, önceki dilimlere yeniden dokunma.
+işlev rx_dilim_ekle(d: Dizi<tam8>, s: metin, ilk: tam32, son: tam32) {
+    değişken i = ilk;
+    iken i < son {
+        dizi_ekle(d, metin_bayt(s, i));
+        i = i + 1;
+    }
 }

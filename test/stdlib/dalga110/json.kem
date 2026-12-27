@@ -1,0 +1,12 @@
+işlev sına(s: metin) {
+    eşleş json_ayristir(s) {
+        hata(_) => { yazdir_metin("ret"); }
+        tamam(d) => {
+            eşleş json_ondalik_al(d) {
+                değer(v) => { yazdir_tam((v * 2.0) olarak tam32); }
+                hiç => { yazdir_metin(yaz(d)); }
+            }
+        }
+    }
+    yazdir_tam(metin_bayt(satir_sonu(), 0) olarak tam32);
+}

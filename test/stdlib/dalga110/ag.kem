@@ -1,0 +1,31 @@
+// Yalnız yerel Python eşinin rastgele seçtiği porta bağlan.
+işlev main() -> tam32 {
+    // Tek bağlantı için soket açma yetkisi.
+    değişken y: yetki<Soket> = yetki_olustur(2, 3);
+    eşleş baglan(y, "127.0.0.1", metin_tam(arg_al(1)) olarak tam32) {
+        hata(_) => { ver 1; }
+        tamam(a) => {
+            eşleş zaman_asimi_ayarla(a, 3000) {
+                hata(_) => { ver 2; }
+                tamam(b) => {
+                    eşleş gonder(b, "öğe") {
+                        hata(_) => { ver 3; }
+                        tamam(c) => {
+                            eşleş al(c, 1) {
+                                hata(_) => { ver 4; }
+                                tamam(d) => {
+                                    yazdir_metin(d.veri);
+                                    eşleş kapat(d.b) {
+                                        tamam(_) => { imha(d); ver 0; }
+                                        hata(_) => { imha(d); ver 5; }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ver 6;
+}
