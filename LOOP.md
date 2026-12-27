@@ -1153,7 +1153,7 @@
   Kapanan (D-1176, D-1177): modüldeki generic tipin metodunda kurulan örnek; metot → generic işlev zinciri; çağrılmayan generic'in `T` = tam32 gövdesi; `kimlik$i8ptrptr` çakışmasının o gövdeden geleni.
   Açık: (a) örnek yalnız turbofish'te (`kimlik::<Dizi<Y<Y<dtam8>>>>([])`); (d) yük `T = mantıksal` (`{i8,i1}`/`{i8,i32}`); (e) modül özelliğinin varsayılan gövdesi kendi tipini kurunca; (h) `kimlik(hiç)` kabul edilip `@hiç` üretiyor (T014 olmalı).
   Olası kök: a, e: örnek toplama geçişi turbofish argümanlarını ve modül kopyalarını gezmiyor; d: yük tipi `mantıksal` için i32'ye düşüyor.
-- [ ] G148 [L] (KABUL; üretken sınama) reddedilmesi gereken on üç şekil geçiyor.
+- [ ] G148 [L] (KABUL; üretken sınama) reddedilmesi gereken on üç şekil geçiyor. (✓ D-1150: `T`li göze, alana ve `kendin`e yanlış tip → `tc164_02`)
   Ölçülen: Çalışanlar (en önemlisi önce): `T`li dizinin gözüne yanlış tip (`b[0] = "a"`, `m.c[0] = a`, desenden gelen `y.c[0] = "x"`: dizi belleği bozuluyor); yapı literalinde yinelenen alan (son değer kalır); çeşitte yinelenen varyant; `uygula O için Y`de özellikte olmayan metot; kısıtsız `T`de `a + a`; `kanal_al(gönderen(k))` (kilitlenir); değersiz işlevde `ver kendin.a`. IR'de düşenler: `değer(a, b)` deseni; çeşitte/`T`de olmayan metot; `kendin = "a"`; değersiz generic işlevde `ver x`. (`ver` + generic çağrının metodu D-1175 ile kapandı.)
   Olası kök: göz ataması hedef tipi "?" iken susuyor (`tam_ifade` kullanılmalı); `m002_desen_kontrol` (24810) yalnız çeşit yolunu sayıyor; çeşit alıcı `yapi_var_mi`den geçmiyor (28599).
 - [ ] G149 [M] (YANLIŞ RET; üretken sınama) `[]`, `hiç` ve büyük literal bazı yerlerde beklenen tipi alamıyor (T014/T001/T013).
