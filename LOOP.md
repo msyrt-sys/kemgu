@@ -1189,7 +1189,7 @@
   Konakta bölge görev başına oldu (D-1042). Çekirdekte iki görev aynı anda `metin_kes` ya da `malloc` çağırırsa aynı bayta yazabilir;
   bugünkü çekirdek görevleri metin üretmediği için ölçülmedi. Seçenek: ayırmada kesme kapatma ya da görev başına bölge.
 - [x] G106 (✓ D-1061) [S] (dalga 86) x86 PVH kapısının UART denetimi, yardımcı işleve taşınan port erişimini görmüyor.
-- [ ] G160 [M] (D-1103 sırasında ölçüldü, eski, GÜVENLİK, SESSİZ YANLIŞ) generic yapı literallerinden oluşan annotasyonsuz dizide elemanların tip argümanları karşılaştırılmıyor.
+- [x] (✓ D-1150) G160 [M] (D-1103 sırasında ölçüldü, eski, GÜVENLİK, SESSİZ YANLIŞ) generic yapı literallerinden oluşan annotasyonsuz dizide elemanların tip argümanları karşılaştırılmıyor.
       `[A { v: f }, A { v: d }]` (f: Dizi<tam32>, d: Dizi<sabitsüre<tam32>>) kabul ediliyor, `ver as[1].v[0]` gizli değeri `ifşa`sız döndürüyor (CT001/CT003 yok). Gizlilik dışında:
       `[P { v: h }, P { v: g }]` (tam32, tam64) sessizce 8589934599 yerine 7 okuyor. Yer: `eleman_farkli` (dizgide ikisi de "P"); D-1103 yalnız şerit parametreli yapıyı kapattı (`seritli_yapi_mi`).
 - [ ] G161 [M] (D-1101 sırasında ölçüldü, eski) `boş` değer başka yerlerde `--check`ten geçip üreticide düşüyor: argüman (`a(bs(1))`, b: boş), generic T = boş (`id(bs(1))`), `boş` dönüşlü işlevde
@@ -1197,6 +1197,7 @@
 - [ ] G162 [S] (D-1100 sırasında ölçüldü, eski) generic işlevde `vektör<T, 3>` V002 almıyor (somut `vektör<tam32, 3>` alıyor).
 - [ ] G163 [S] (D-1103 sırasında ölçüldü, eski) `yapı R<T> { r: &Dizi<T>; }` için annotasyonsuz `R { r: &d }` reddediliyor (önce T001, şimdi T014): `tn_t_karsiligi` ödüncün içine inmiyor.
 - [ ] G164 [S] (D-1100 sırasında okundu, ÖLÇÜLMEDİ) `goz_*` çizgesinin anahtarı işlevin yalın adı: iki modülde aynı adlı generic işlev varsa birinin gözlemi ötekine yazılıp yanlış CT003/V001 verebilir.
+- [ ] G220 [S] (D-1150 sırasında ölçüldü, eski) `işlev f<T>(x: Dizi<Dizi<T>>)` çağrısında `f([[P { v: h }], [P { v: h }]])` yanlış T013 alıyor: iç içe dizi literalinin öğesi generic yapı ya da `çeşit` literali.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
@@ -6589,3 +6590,10 @@
   `uygula K { işlev m<T>(..) { ver yardim(); } }` ana dosyadaki adaş `yardim`i çağırıyordu (1 yerine 100). D-1177: generic işlevin ikamesiz gövdesi yayılmıyor (D-401'in son çaresi;
   4181 `.kem`de yeni tanımsız ad yok; kalanlar G146, G147, G148, G156'nın açık örnekleri). Sabotaj: önceki derleyici dokuz yeni korpus dosyasının yedisinde kırmızı (çöküş, yanlış değer, "OK"); ikisi kabul örneği.
   Üretici: 'alan_metot_adaş', 'en_küçük', 'kapanış_beklenen', 'aynı_T' ve üç ihlal kapıda artık üretiliyor.
+- 2026-12-26 D-1150 (G160, H3, GÜVENLİK, SESSİZ): aynı tipte olması gereken iki değer tam tipiyle karşılaştırılır. `[P { v: h }, P { v: s }]` (s gizli) ve `[P { v: h }, P { v: g }]` (g: tam64) kabul
+  ediliyordu: denetim yalnız "P" adını soruyordu; gizli değer açık diziye giriyor, geniş değer kırpılıyordu. 37 değer çifti × 47 birleşme noktası denendi, 33 noktada kaçak vardı. Kapananlar:
+  dizi öğeleri (iç içe, `değer([..])`, kapanış öğesi) T013; annotasyonsuz hedefe atama (`z = ps`, `z[0] = ps`, desen ve döngü bağlaması) T001/CT003; bağlamı olmayan `C2::V(h, s)` M004;
+  `f(I { a: h, b: s })` ve `[I {..}]` T001; `iki(C::V(h), C::V(s))` T001; kapanışın iki `ver`i T020. Zaten sağlam olanlar: annotasyonlu bağlama/dizi/alan/kapanış, `dizi_ekle`, işlev dönüşü,
+  doğrudan bağlanan `I { a: h, b: s }`. Çıplak sayı en zayıf kanıt oldu: `C2::V(1, g)` artık C2<tam64> (önce `g` sessizce 7'ye kırpılıyordu).
+  Aynı sınıftan üretici kusuru: `için q: [P { v: g }, P { v: 5 }]` ve `[..][1].v` 4 baytlık öğeyi 8 baytlık gözeye kopyalıyor, çöp okuyordu; literal artık ilk öğenin tipine bağlanır.
+  `r = <generic yapı>` (r: `&değişken`) T001 oldu: somut tipte de öyleydi, kabul edilen biçim clang'da düşüyordu. Depodaki `.kem` dosyalarının kararı değişmedi. Örnekler: tc164_01 (40 red), cg_birlesme (42).
