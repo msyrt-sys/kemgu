@@ -1,5 +1,6 @@
 """Telefon paketini üret, belgedeki komutlarla aç ve bu makinede baslat.sh ile koş. Telefonda sınama değildir."""
 from contextlib import contextmanager
+import os
 from pathlib import Path
 import re
 import shutil
@@ -27,13 +28,14 @@ BEKLENEN = {
     "masaustu": "sh baslat.sh masaustu",
 }
 # QEMU'nun yerine geçer. Sabit VNC kapısı başka bir koşumla çakışmasın diye sokete döner, QMP eklenir.
+# Özgün ortam geri verilir: make'in ortak QEMU başlatıcısı da asıl QEMU'yu PATH'te arar, bu dosyayı bulmamalı.
 SARMAL = """#!{python}
 import os, sys
 a = sys.argv[1:]
 if {vnc!r} in a:
     a[a.index({vnc!r})] = "vnc=unix:{w}/v"
     a += ["-qmp", "unix:{w}/q,server=on,wait=off"]
-os.execv({qemu!r}, [{qemu!r}, *a])
+os.execve({qemu!r}, [{qemu!r}, *a], {ortam!r})
 """
 
 
@@ -60,7 +62,7 @@ def ac(w):
     if len(ilk) > 4 * 1024**2:
         raise ValueError(f"Paket büyüdü: {len(ilk)}")
     for ad, govde in (("termux-setup-storage", "#!/bin/sh\n"),
-                      ("qemu-system-aarch64", SARMAL.format(python=sys.executable, vnc=VNC, w=w,
+                      ("qemu-system-aarch64", SARMAL.format(python=sys.executable, vnc=VNC, w=w, ortam=dict(os.environ),
                                                             qemu=shutil.which("qemu-system-aarch64")))):
         (bin_ / ad).write_text(govde, encoding="utf-8")
         (bin_ / ad).chmod(0o755)

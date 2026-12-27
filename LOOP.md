@@ -6676,3 +6676,4 @@
   `SHA256SUMS`; 1.465.788 bayt. İki üretim aynı baytları verir (saat commit'ten, gzip başlığı boş). RAM diski yok: ARM64 çekirdeğinde RAM diski desteği yok, kabuk virtio-blk disk ister;
   paket küçük bir qcow2 taşır. Kullanıcının diski ilk açılışta ondan kopyalanır, yeni paket üstüne açılınca korunur. `calistir_telefon` paketi iki kez üretir, belgedeki komutlarla
   boş bir ev dizinine açar, `baslat.sh` ile metin ve VNC kiplerini koşar. Telefonda sınanmadı, yayınlanmadı.
+  Yanlış giden: betik elle yeşildi, make altında asıldı. make'in ortak QEMU başlatıcısı asıl QEMU'yu PATH'te arar ve kapının sahte `qemu-system-aarch64`ünü bulup sonsuz döngüye girdi.
