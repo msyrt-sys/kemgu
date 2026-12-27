@@ -1,0 +1,10 @@
+// [D-1259] `d1259_alt`ın gövdesi okunmadan (yalnız arayüzle) da aynı tanılar: başlatanlar L002, adaşları değil.
+kullan d1259_alt;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken t: tam32 = d1259_alt::icten(y, y) + d1259_alt::parametre(y, y) + d1259_alt::dongu(y, y) + d1259_alt::yerel(y, y);
+    d1259_alt::f(y, y);
+    d1259_alt::doludan(y, y);
+    d1259_alt::sonra(y, y);
+    ver t;
+}

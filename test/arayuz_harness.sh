@@ -3,7 +3,7 @@
 # Ayrık derleme `--arayuz` çıktısının yalnız imza değişince değişmesine dayanır:
 #   GÖVDE: test/arayuz/govde_*.kem → arayüz `taban.kem` ile AYNI (gövde, yorum, boşluk, parametre adı, gizli öğe).
 #   İMZA : test/arayuz/imza_*.kem → arayüz tabandan ve birbirinden FARKLI (her biri tek bir imza özelliğini değiştirir).
-#   GÖREV: test/arayuz/gorev.beklenen → test/moduller/ana_d1210_* yalnız arayüzlerle derlenince beklenen tanılar.
+#   GÖREV: test/arayuz/gorev.beklenen → test/moduller/ana_d12* yalnız arayüzlerle derlenince beklenen tanılar.
 # Çıktının kendisi calistir_altin_cikti'da donuktur.
 set -u
 CODEGEN="${CODEGEN:-build/codegen${EXE=}}"
@@ -32,7 +32,7 @@ for k in $(cut -d' ' -f1 "$W/karmalar" | sort | uniq -d); do
 done
 # [D-1210] Görev başlatan işlev kaç modül ötede olursa olsun tanı ARAYÜZDEN de aynıdır. Kaynaklar $W/yok'ta yoktur: yalnız .kemi okunur.
 gorev=0; mkdir -p "$W/ay/d1210_dizin" "$W/yok"
-for f in test/moduller/d1210_*.kem test/moduller/d1210_dizin/*.kem; do
+for f in test/moduller/d1210_*.kem test/moduller/d1259_*.kem test/moduller/d1210_dizin/*.kem; do
     m=${f#test/moduller/}; "$CODEGEN" --arayuz "$f" > "$W/ay/${m%.kem}.kemi" || { echo "  🔴 GÖREV $m: arayüz üretilemedi"; hata=1; }
 done
 while IFS=$'\t' read -r b bek; do

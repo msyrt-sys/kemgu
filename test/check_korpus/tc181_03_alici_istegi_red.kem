@@ -1,0 +1,17 @@
+// [D-1261] Alıcı `dizi_al(..)`, `&..`, `*&..` iken de T alan değerinden gelir: metin toplanamaz (T003), tam64 toplanır.
+özellik Is<T> { işlev e(&kendin) -> T; işlev s(&kendin) -> T { ver kendin.e() + kendin.e(); } }
+yapı G<T> { v: T; }
+uygula<T> Is<T> için G<T> { işlev e(&kendin) -> T { ver kendin.v; } }
+işlev main() -> tam32 {
+    değişken x: tam64 = 1;
+    dizi_al([G { v: "a" }], 0).s();
+    (&G { v: "a" }).s();
+    (*&G { v: "a" }).s();
+    dizi_al([G { v: G { v: "a" } }], 0).v.s();
+    kullan(tekkez_olustur(G { v: "a" })).s();
+    dizi_al([G { v: x }], 0).s();
+    (&G { v: x }).s();
+    (*&G { v: x }).s();
+    kullan(tekkez_olustur(G { v: x })).s();
+    ver 0;
+}
