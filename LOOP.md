@@ -1221,8 +1221,8 @@
   denetleniyor (T001); imzalar aynıysa tanı yok, IR "invalid redefinition of function 'kut.f'". Sessiz yanlış ölçülmedi.
 - [ ] G265 [S] (YANLIŞ RET; üretken sınama, 2.000 geçerli programda 2, eski) desenden bağlanan `Y4<tam32>` metodun alıcısıyken `&Y4<U>` parametresine kendisi verilince (`d.m7(&d)`) T001. Aynı değer bildirimli
   bağlamadayken ve generic olmayan işleve verilince geçiyor. Örnek: `test/uretken_acik/g265_desen_alici.kem`.
-- [ ] G266 [E] (SESSİZ YANLIŞ; D-1211 sırasında ölçüldü, eski) `özellik Cv<T>`nin varsayılan gövdesi `T`yi hep i32 üretiyor: `uygula Cv<tam64> için N`, `işlev d(&kendin) -> T { ver kendin.c(); }` 2^33'ü 0'a kırpıyor. `metin`, `kesirli64`
-  ve yapıda geçersiz IR ya da "alan cozulemedi". Örnek: `test/uretken_acik/g266_ozellik_tip_parametresi.kem`.
+- [x] (✓ D-1231) G266 [E] (SESSİZ YANLIŞ; D-1211 sırasında ölçüldü, eski) `özellik Cv<T>`nin varsayılan gövdesi `T`yi hep i32 üretiyor: `uygula Cv<tam64> için N`, `işlev d(&kendin) -> T { ver kendin.c(); }` 2^33'ü 0'a kırpıyor. `metin`, `kesirli64`
+  ve yapıda geçersiz IR ya da "alan cozulemedi". Örnek: `test/cg_korpus/cg_ozellik_tip_parametresi.kem`.
 - [x] G123 (✓ D-1075, ölçüldü, değişiklik yok) [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
 - [x] (KAPANDI D-1079) G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
@@ -1260,12 +1260,15 @@
 - [ ] G235 [S] (D-1197 taramasında ölçüldü, eski, SESSİZ KABUL; onarımı G227'nin tutamaç tiplerinde) `soket_baglan`ın dönüş tipi kayıtsız, sonucu her tipe uyuyor: `g(v: Dizi<A>)` + `g(soket_baglan(y, "a", 1)); geri_al(y);` `--check` OK. `soket_kapat` da `Dizi<A>` bağlamayı kabul ediyor. Kilit, semafor, bariyer ve dosya kurucuları yalnız `metin`e uyuyor.
 - [ ] G270 [S] (D-1221 sırasında ölçüldü, eski, YANLIŞ RET) annotasyonsuz ya da `&Dizi<A>` / `&C` / `&K<A>` bildirimli ödünç bağlamaya aynı tipte başvuru atanınca T001: `f(r: &Dizi<A>) { değişken q = r; q = r; }`.
   Yapıda (`&A`), skalerde ve `metin`de sorun yok.
-- [ ] G271 [M] (matris taramasında ölçüldü, eski, SESSİZ BELLEK BOZULMASI) annotasyonsuz `a = &değişken q` (q: dtam8/tam8/dtam16) üzerinden `güvensiz { *a = 7; }` 4 bayt yazıyor (`store volatile i32`, `q` 1 baytlık yuva);
+- [x] (✓ D-1230) G271 [M] (matris taramasında ölçüldü, eski, SESSİZ BELLEK BOZULMASI) annotasyonsuz `a = &değişken q` (q: dtam8/tam8/dtam16) üzerinden `güvensiz { *a = 7; }` 4 bayt yazıyor (`store volatile i32`, `q` 1 baytlık yuva);
   güvenli `**b` (b = &a) da dar tamsayıyı 4 bayt okuyor. ASan ikisini de yığın taşması diye yakalıyor. Genişlik gösterilen tipin düğümünden alınmalı (okuma D-1034'teki gibi); `alici_tn` `*`da tek kat soymalı.
 - [ ] G272 [M] (aynı tarama, eski, `--check` geçer üretim ya da clang düşer) (1) generic `uygula<T>` içinde kendi `<U>`su olan metot (G42 iletisi); (2) `vektor_sec` / `vektor_esit` / `vektor_veya_azalt` / `vektor_max` / `vektor_eleman_topla` vektör
   olmayan işlenenle; (3) yapıdan `olarak *tam32` ve `olarak sabitsüre<tam32>`. Tarama 19.275 programın yaklaşık yarısında durduruldu, sınıf sayımı eksik.
-- [ ] G273 [S] (aynı tarama, eski, ASan hatası; kökü araştırılmadı) alansız yapı yakalayan iç içe kapanış: `e1 = Bos {}; f = || { değişken g = || e1; ver g(); }; q = f();` (`Bos {}` alansız). Alanlı tiplerde görülmedi.
+- [x] (✓ D-1232) G273 [S] (aynı tarama, eski, ASan hatası; kökü araştırılmadı) alansız yapı yakalayan iç içe kapanış: `e1 = Bos {}; f = || { değişken g = || e1; ver g(); }; q = f();` (`Bos {}` alansız). Alanlı tiplerde görülmedi.
 - [ ] G274 [S] (D-1220 sırasında `calistir_anotasyon` buldu, eski, `--check` geçer clang reddeder) bildirimsiz `x = bir()` / `f = || bir()` tipsiz kalıyor: `işlev g() -> metin { değişken x = bir(); ver x; }`, generic gövdede `ver f()`. Üretici tam32 kuruyor.
+  D-1230'dan sonra aynı kökün `değişken u = bir(); *u` biçimi üreticide sesli ("`*` isleneninin gosterdigi tip bilinmiyor"). Karar gerekiyor: bağlamsız `bir()` literal gibi tam32 olursa, üreticinin bugün
+  dönüş tipine uydurduğu `işlev k() -> tam64 { değişken x = bir(); ver x; }` T001 alır; olmazsa bağlama yazılmadan reddedilmeli.
+- [ ] G280 [S] (SESSİZ YANLIŞ; D-1231 sırasında ölçüldü, eski) `özellik Cv<T>`nin varsayılan metodunun `t: T` ARGÜMANI denetlenmiyor (dönüşü artık denetleniyor): `uygula Cv<tam64> için N`de `n.w("a")` kabul ediliyor, işaretçi tam64 sayılıyor.
   Tipi `x = 1` gibi tam32 olmalı; `tam64` / `kesirli64` dönen aynı biçim bugün derleniyor, karar değişikliği ayrıca taranmalı.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
@@ -6938,3 +6941,9 @@
   ~1540 istekte bitiriyordu (x86_64 ve ARM64). `sunucu` artık `--tahliye` ile derleniyor. Yanıt başlığı ham adres yerine `metin` alanında duruyor, çünkü tahliye ham adresi taşımaz.
   Çekirdek içi HTTP, TCP/UDP yankısı ve `indir` zaten düzdü. Önceki "istek başına 219 bayt" ölçümü yanlış okunmuştu: tahliye eşiği dolmadan örneklenen artıştı, 5000 istekte tepe sabit.
   Kapı `calistir_hizmet111`: 2000 istek, çekirdek yığınının tepesi ve ELF çerçeveleri.
+- 2026-12-27 D-1230 (G271, H3): `*a` okuma, yazma ve işareti tek yerden sorar (`gosterilen_tn`: gösterilen tipin düğümü, tek kat). Öncesinde yazma yalnız `*tamN` bildirimli adı biliyordu: `&değişken` dtam8/tam8/dtam16/tam16
+  üzerinden her biçimde 4 bayt yazılıyor (annotasyonlu bağlama ve parametre dâhil), `&değişken tam64`e literal 4 bayt yazılıyor, `**b` 4 bayt okuyordu. Tip bilinmiyorsa i32 yerine üretim hatası. `cg_apisz` tablosu gereksiz kaldı, silindi.
+  Ölçüm: 49 biçim × 18 tip, ASan altında. Örnekler `cg_basvuru_genislik`, `m13_basvuru_genislik`.
+- 2026-12-27 D-1231 (G266, H3): varsayılan özellik metodu `uygula`ya kopyalanırken `T` sözcüğü yerine `uygula Cv<tam64>`ün argümanı ayrıştırılır; argüman `uygula`nın, gövdenin geri kalanı özelliğin modülünde bağlanır.
+  Denetleyici: dönüş tipi de o argümandır (`x: tam32 = n.d()` sessizdi, artık T001), gövdede `değişken a: T` T011 almaz. Örnekler `cg_ozellik_tip_parametresi`, `tc178_01`.
+- 2026-12-27 D-1232 (G273, H3): kök: alansız yapı 0 bayttı; iç kapanışın ortamı `malloc(0)` alıp ona 0 baytlık yazma yapıyordu (ASan adres-1'i denetler; komşu bellek bozulmuyordu). Alansız yapı artık 1 bayt (`{ i8 }`). Örnek `m14_alansiz_yapi`.

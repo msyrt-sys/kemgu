@@ -1,0 +1,3 @@
+// [D-1231] `cg_ozellik_tip_parametresi.kem`in modülü: `T` yerine gelen `Y` çağıranın, gövdedeki `Y` bu modülündür.
+yapı Y { gizli: tam8; }
+özellik Cm<T> { işlev cm(&kendin) -> T; işlev dm(&kendin) -> T { değişken y = Y { gizli: 7 }; değişken a: T = kendin.cm(); ver a; } }
