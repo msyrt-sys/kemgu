@@ -88,6 +88,30 @@ Sonuçlar iki alt deneyin aynı sanal makinede çalıştığı son uzun kapıya 
 
 Seri istemde Ctrl+C satırı temizler. Açıkça beklenen arka plan işinde yalnız bekleme iptal edilir. Her ikisinde sonuç 130'dur. Kâhin aynı PID'yi süreç listesinde bulur, sonlandırır ve toplar. ARM64 ön plan ELF kesmesinin 143 kuralı bir ve dört vCPU'da ayrıca doğrulandı.
 
+## E · Dört vCPU ve birlikte çalışma
+
+Her turda ikinci terminal açılır, betik çalışır, yerel HTTP sunucusuna bir GET gider ve terminal kapatılır. Betik çıktısı, dosya boyu, istek yolu ve kapanıştan sonra FAT içindeki dosya doğrulanır. QMP'de dört vCPU aranır. Ölçer tam bir kullanıcı sürecini, açık soketleri, standart üç akış dışındaki tanıtıcıları, boş çerçeveleri ve iki canlı yığın boyunu denetler. Çerçeve ve tanıtıcılar her turda, altı sayaç birlikte başlangıç ve bitişte karşılaştırılır. x86 kurulu imajında sık tahliye yalnız ölçüm konuğunun kabuğunda etkinleştirilir.
+
+| Mimari ve oturum | Ölçüm (sn) | Tur | Süreç / soket / tanıtıcı | Boş çerçeve | Çekirdek (B) | Kullanıcı (B) |
+|---|---:|---:|---:|---:|---:|---:|
+| ARM64 | 1800,5 | 55 | 1 / 0 / 0 | 2673 | 3514512 | 2117248 |
+| x86_64 kurulu | 1800,5 | 46 | 1 / 0 / 0 | 37035 | 3579168 | 3427968 |
+
+Tablodaki değerler hem ısınma sonrası başlangıç hem de son ölçümdür. x86_64'te yalnız sürecin bekliyor olması, çekirdekte bir geçici ayırmanın sürmediğini garanti etmiyor. Bu nedenle son ölçer BSP'nin HLT durumunu da arar. Kurulu imajda son 46 örnekte çekirdek canlı baytı değişmedi. Bu koşuda genel bölge 1.306.896, kabuk tur bölgesi 122.456 bayttı.
+
+### C111-001 · x86_64 kabuğundan ön planda açılan masaüstünde kalıcı fark
+
+`--tahliye` açıkken bir komut bitmeden art arda betik ve indirme çalıştırıldığında kullanıcı belleği ve çerçeveler geri geldi. Çekirdek canlı baytları 1.800,3 saniyede 3.644.928'den 3.775.968'e çıktı. İlk ve son kullanıcı belleği 3.427.968 bayt, boş çerçeve 37.035 idi. Sonuç kırmızı. Yeniden üretmek için depo kökünde aşağıdaki komut kullanılır.
+
+```sh
+PYTHONPATH=tests/qemu:tests/drivers/uart:tests/drivers/disk:tests/drivers/ag:tools:tools/codex \
+  ~/sinirli.sh python3 -B -u tests/qemu/oturum111.py x86_64 --on-plan
+```
+
+Konukta gereken betik tek satırdır. `/ev/bin/a.ks` dosyası `echo oturum105` içerir. Kabukta `baslat /ev/masaustu.elf oturum` ile başlayan komut, 30 dakika boyunca açık kalır. İkinci terminalde `calistir /ev/bin/a.ks` ve yerel sunucuya `indir.elf` komutları tekrarlanır. İlk koşuda iki ısınma turu vardı. Son ölçer en çok beş turda ardışık iki eşit örnek arar.
+
+Aynı ön plan yolunda her çevrimde tahliye isteyen kısa tanıda genel bölge 1.312.208 baytta sabit kaldı. Kabuk tur bölgesi altı indirmede 127.688'den 146.168 bayta çıktı. Bu gözlem tek başına derleyici kusuru veya komut bittikten sonra süren bir sızıntı kanıtlamıyor. Kaynaklar değiştirilmeden inceleme için açık bırakıldı. Kurulu masaüstü ana kabuk döngüsünden başlatılıyor. Bu iki açılış biçiminin sonuçları ayrı tutuldu.
+
 ## 1.0 sonrası
 
 Bu çalışmada 1.0 hedefleri dışına çıkan yeni bir özellik eklenmedi.
