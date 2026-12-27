@@ -14,3 +14,8 @@
 - 19.39'da x86 üzerinde bir kalıcı bağlantı açıkken 32. kısa bağlantı sıfırlandı. ARM64 aynı koşulda 500 yanıtı verdi. 19.43'te eski iki kabuğun kesme sınaması kırmızıydı.
 - 19.49–19.51 arasında `python3 tests/qemu/kapanis111.py` ile x86_64 üzerinde iki alt deneyi ayrı, aarch64 üzerinde birlikte çalıştırdım. İkisi de geçti. `make -j1 calistir_arm_kesme111` ve ARM çekirdeğinin kendi açılış kontrolleri geçti.
 - 19.55'te `bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/tcp_test.kem` geçti. 20.00'de alım kuyruğu koşulunu geçici kopyada kaldırınca aynı test 24 ile durdu. Seçici yine `test_tumu` istedi, bu takım çalıştırılmadı.
+
+### A ek ölçümleri
+
+- 19.56'daki ilk kanal denemesinde ARM64'te maskesiz çalışmayı yalnız veri kaybına bakarak yakalayamadım. 20.02'de `python3 tests/qemu/dalga101_sabotaj.py` iki mimaride geçti. Klasik ve yerleşik kanalların sağlam sürümlerinde sıra, tekrar ve kayıp sayısı sıfırdı. Korumasız dört sürümde yazma anındaki açık kesme görüldü.
+- 20.06–20.08 arası geçici imajlarda Pause, PS/2 ışıkları, dolu halka, Ctrl+C, GOP rengi ve SMP işlemci numarası bozuldu. Altısı da kırmızı verdi. İlk IRQ bozulması sayaç simgesini derlenmiş imajdan kaldırdı. İlk ekran ve hesap denemelerinde ortak `merhaba.elf` eksikti. Bu üç denemeyi kanıt saymadım.

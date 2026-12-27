@@ -10,6 +10,35 @@ Bir örnekte SMP açılışı 16,488 konak saniyesi aldı, en yoğun vCPU yalnı
 
 İzlenen kısa beklemelerde ilerleme bütçesi yenilenebilir. vCPU ve çıktı birlikte durunca en geç 15 saniye, sahte ilerleme sürse de en geç 55 saniye sonra hata verilir. Bu sınır tek bekleme içindir. QMP çağrısının kendisi veya tüm kapının süresi için garanti vermez. Süresi deneyin parçası olan boşta gözlemler aynı kaldı.
 
+### Bekleme payı
+
+Aşağıdaki değerler ilk koşudaki tek beklemelerin en uzun konak süresidir. Sabit sınırın bu süreye oranını aşağı yuvarlamadan iki ondalıkla gösterdim. Paylaşımlı makineyi boşaltma imkânı olmadığı için bunlar yüksüz ölçüm sayılmaz. Ölçülmemiş kapılara tahmini süre atamadım. Kaynak başına sabitler ve onları çağırabilen kapı kümeleri için `python3 -B tools/kapi/sure_envanteri.py --ozet` komutu kullanılabilir. AST taraması sabit sayıları bulur. Hesaplanan süreler, kabuk betikleri ve fiilen hangi dalın çalıştığı bu taramadan çıkarılamaz.
+
+| Kapı | Koşul | Önceki sınır (sn) | Gözlenen (sn) | Pay |
+|---|---|---:|---:|---:|
+| `calistir_bm_x86_klavye16` | Seri satır | 15 | 4,647 | 3,23 |
+| `calistir_bm_x86_klavye16` | Taşma sayımı | 30 | 10,528 | 2,85 |
+| `calistir_bm_x86_cok_surec_hesap` | Kabuk açılışı | 45 | 12,313 | 3,65 |
+| `calistir_bm_x86_cok_surec_hesap` | Komut sonucu | 15 | 4,588 | 3,27 |
+| `calistir_x86_erken_gop` | İstisna adımı | 20 | 6,858 | 2,92 |
+| `calistir_x86_erken_gop` | Normal açılış kaydı | 20 | 4,330 | 4,62 |
+| `calistir_x86_erken_gop` | Kabuk açılışı | 45 | 10,877 | 4,14 |
+| `calistir_bm_x86_ps2_irq` | UEFI çıktısı | 59,93 | 9,344 | 6,41 |
+| `calistir_bm_x86_disk` | Kabuk açılışı | 45 | 15,286 | 2,94 |
+| `calistir_bm_x86_disk` | İlk günlük başlığı | 15 | 8,537 | 1,76 |
+| `calistir_bm_x86_disk` | Yazma sayacı | 15 | 7,620 | 1,97 |
+| `calistir_bm_x86_ekran_fare_bolum_ps2` | Kabuk açılışı | 45 | 14,608 | 3,08 |
+| `calistir_bm_x86_smp_surec_hesap` | Kabuk açılışı | 45 | 16,488 | 2,73 |
+| `calistir_bm_x86_smp_surec_hesap` | Komut sonucu | 15 | 4,600 | 3,26 |
+| `calistir_bm_x86_smp_surec_hesap` | 100 çocuğun toplanması | 90 | 13,899 | 6,48 |
+| `calistir_bm_x86_es101` | 100.000 işin ömür deneyi | 90 | 15,600 | 5,77 |
+
+PS/2 ve ekran için 10 saniyelik gözetim sınırında 8,023 ve 8,098 saniye görülmesi beklenen sekiz saniyelik boşta gözlemden kaynaklandı. Bu iki deneyde gözlem süresi korunur. Diskte güç kesme kararı yazma sayacına, açılışta başarı özgün UART içeriğine bağlıdır.
+
+### Bozma denetimi
+
+Dalga 101'de ARM64 kanal maskesi kaldırılınca ilk denemede 200.000 iş kayıpsız bitti. Zamanlayıcının araya girmesine bağlı bu deneyde, yalnız geçici konukta yazma anındaki kesme bayrağı da okunuyor. Aynı ölçüm koduyla sağlam iki kanal yolu iki mimaride hatasız çalıştı. Maskeyi atlayan sürümler `PANIK: kanal yazarken kesme acik` verdi. Sıra ve veri kaybı kontrolleri de çalışıyor.
+
 ## C · G244 ve G246
 
 | Makine | Önce, bir kalıcı bağlantı açık | Sonra | Yakalanan TCP kesiti | RST |
