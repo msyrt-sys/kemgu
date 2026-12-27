@@ -211,7 +211,10 @@ Exception: YOK — sonuç<T,H> ile tamam/hata
 
 ### Self-host dizi temsili — KRİTİK güvenlik invaryantı
 - Derleyici **heap-uniform**: diziler **her zaman** heap'te (`KdlDizi*`), stack `[N×T]` yolu YOK.
-- Sonuç: heap dizi erişimi **runtime'da** sınır-kontrollü (`kdl_runtime.c` — hem `i < 0` hem `i >= boyut`) → self-host codegen'de **inline stack-OOB kontrolü hiç gerekmez**. `codegen.kem`'de `icmp uge = 0` olması "eksik kontrol" değil, "stack dizi yok" demektir.
+- Sınır denetimi (D-069, D-1137, D-1194): öğe okuma/yazma/ekleme **satır içi** yardımcılarla yapılır (`codegen.kem` `ici_yardimcilar`, `@kdl.*`). Her erişimin ÖNÜNDE
+  `icmp uge i, boyut` vardır (`i < 0` ile `i >= boyut` birlikte); tutmazsa çalışma zamanı işlevi panik verir. Çıplak hedefte yalnız çalışma zamanı aynı birimdeyse açıktır,
+  değilse `kdl_dizi_*` çağrılır (denetim orada). Yardımcılara `inbounds`, `nsw`, `assume` ya da `alwaysinline` EKLEME: ilk üçü denetimi iyileştiriciye sildirebilir,
+  sonuncusu `-O0`da yığını taşırdı (Windows, 1 MB). Kapılar: `calistir_dizi_sinir_test`, kural sabotajı.
 - **KURAL:** Self-host yoluna ileride stack dizi (`[N×T]`) EKLENİRSE, inline stack-OOB kontrolü **aynı commit'te** zorunludur. Kontrolsüz stack dizisi = bellek-güvenliği regresyonu.
 
 ---
