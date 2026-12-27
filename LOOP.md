@@ -1060,7 +1060,7 @@
 - [x] G227 (✓ D-1205) [S] (D-1162 sırasında ölçüldü, eski, SESSİZ) `kilit_olustur() == kilit_olustur()` doğru: tutamaçların dil tipi `metin` olduğu için `==` tutamacın gösterdiği baytları
       karşılaştırır. Öneri: tutamaçlara ayrı tip ya da bu yerleşiklerin sonucunda `==` reddi. (`tekkez == tekkez` D-1162 ile T053.)
 - [x] G232 (✓ D-1164) [S] (KABUL; üretken sınama) gövdesi `a + a` olan generic işlev mantıksal, karakter ve adresle çağrılabiliyordu.
-- [ ] G228 [S] (KABUL; D-1164 matrisi, eski) (a) bit işlemleri generic'te sorulmuyor: `a & a`, `a << a`, `~a` gövdesi kesirli, metin, `Dizi` ile çağrılınca `--check` OK (düz kodda T028).
+- [x] (✓ D-1248) G228 [S] (KABUL; D-1164 matrisi, eski) (a) bit işlemleri generic'te sorulmuyor: `a & a`, `a << a`, `~a` gövdesi kesirli, metin, `Dizi` ile çağrılınca `--check` OK (düz kodda T028).
       (b) düz kodda `-k`, `~k`, `k & k` (k: yapı, yüksüz çeşit ya da işlev) hiç tanı almıyor. Öneri: (a) "b:" isteği → T028; (b) `tekli_kontrol` ve `t028_kontrol` `sayisal_olamaz`ı sorsun.
       ARA DURUM: `h3/islec-tablosu` dalında tek tablo (`islec_sinifi`) ve örnekler var; kapılardan geçmedi. 18 işleç × 24 tip: denetim OK ama IR bozuk 131 → 0, generic'in kaçırdığı ret 131 → 1.
       Aynı dalda: iki ayrı tip parametresiyle `a + b` (T, U) generic'te SESSİZCE yanlış hesaplıyordu (tam8 -1 + tam64 2^33 → -1), artık T001. Kalan: sessiz bozmalar (`kesin`, `gizli_ic`,
@@ -1277,9 +1277,19 @@
 - [x] (✓ D-1238) G285 [S] (YANLIŞ RET, eski) dosyada ilgisiz `modül ic {}` varsa görev başlatmayan `m1::f(y, y)` L002 alıyor (`p.pg_ic` bütün noktalı anahtarları kapatıyor).
 - [x] (✓ D-1241) G286 [S] (YANLIŞ RET, eski) `m::al_x(&n, H { r: ext })` G006; aynı işlevin yerel ikizi geçiyor (`om_topla` `TK_YOL`u çözmüyor).
 - [x] (✓ D-1242) G287 [S] (`--check` geçer clang düşer; C110-001) adında Türkçe harf olan yapının alanına atama.
-- [ ] G288 [M] (SESSİZ YANLIŞ; D-1237 sırasında ölçüldü, eski) özellik sınırının tip argümanı ayrıştırmada düşüyor (`sinir_oku`, `gp_bl` yalnız ad taşır): `f<X: Cv<tam64>>(x: &X)` içinde `x.w("a")` kabul ediliyor; `Cv<metin>` uygulayan `M` ile `f(&m)` de kabul ediliyor, clang düşüyor. `X: Cv` (argümansız) sınırında `T` bilinmezken de `x.w("a")` sessiz.
-- [ ] G289 [S] (YANLIŞ RET; D-1239 sırasında ölçüldü, eski) `uygula<U> Cv<U> için G<U>` ile `f<Z>(g: &G<Z>) -> Z { ver g.d(); }` (`d` varsayılan metot) G006; uygulamada yazılı `g.c()` geçiyor. `om_sinirsiz`/`om_tn_bayrak` özelliğin `T`sini başvuru olabilir sayıyor.
-- [ ] G290 [S] (YANLIŞ RET; D-1238 sırasında ölçüldü, eski) işlevle adaş yerelin kapsamı dışındaki işlev DEĞERİ yerelin tipini alıyor: `{ değişken sp: metin = "a"; } değişken h = sp; h(1)` T006; `ara(sp); değişken sp: tam32 = 1;` T001.
+- [x] (✓ D-1244) G288 [M] (SESSİZ YANLIŞ; D-1237 sırasında ölçüldü, eski) özellik sınırının tip argümanı ayrıştırmada düşüyor (`sinir_oku`, `gp_bl` yalnız ad taşır): `f<X: Cv<tam64>>(x: &X)` içinde `x.w("a")` kabul ediliyor; `Cv<metin>` uygulayan `M` ile `f(&m)` de kabul ediliyor, clang düşüyor. `X: Cv` (argümansız) sınırında `T` bilinmezken de `x.w("a")` sessiz.
+- [x] (✓ D-1246) G289 [S] (YANLIŞ RET; D-1239 sırasında ölçüldü, eski) `uygula<U> Cv<U> için G<U>` ile `f<Z>(g: &G<Z>) -> Z { ver g.d(); }` (`d` varsayılan metot) G006; uygulamada yazılı `g.c()` geçiyor. `om_sinirsiz`/`om_tn_bayrak` özelliğin `T`sini başvuru olabilir sayıyor.
+- [x] (✓ D-1247) G290 [S] (YANLIŞ RET; D-1238 sırasında ölçüldü, eski) işlevle adaş yerelin kapsamı dışındaki işlev DEĞERİ yerelin tipini alıyor: `{ değişken sp: metin = "a"; } değişken h = sp; h(1)` T006; `ara(sp); değişken sp: tam32 = 1;` T001.
+- [ ] G294 [M] (SESSİZ YANLIŞ; G288'in kalanı, eski) argümansız `X: Cv` sınırında `T` bilinmiyor: `x.w("a")` gövdede kabul, `P: Cv<tam64>` ile çağrılınca da sorulmuyor.
+      `Cv<metin>` uygulayanla aynı gövde geçerlidir, bu yüzden tanımda reddedilemez; argümanın tipi çağrı yerinde sorulmalı (yeni bir istek türü) ya da sınırda argüman zorunlu olmalı.
+- [ ] G295 [M] (SESSİZ YANLIŞ; G228 (b)nin kalanı, eski) iki ayrı tip parametresiyle `a + b`, `a & b` (`f<T, U>(a: T, b: U) -> T`) çağrıda sorulmuyor: `f(1, 2 olarak tam64)` kabul.
+- [ ] G296 [S] (YANLIŞ RET; bağımsız inceleme 2, eski) alt modülün adı dıştaki güvenli modülle aynıysa L002 (`modül dis { modül m_saf13 {} }`): `py_pas` her derinlikteki modül adını `p.pg_ic`e ekliyor.
+- [ ] G297 [S] (YANLIŞ RET; bağımsız inceleme 2, eski) `p = &[1]; al(&p)` ve `al(&[1])` (`al<T>(x: &T)`) T001: `tam_dogal` `&` ifadesini çözmüyor (`&Dizi<?>`).
+- [ ] G298 [S] (`--check` geçer üretim düşer; bağımsız inceleme 2, eski) `uygula<U> Cv<U> için G<G<U>>`: `metot_mono_kur` yalnız düz tip argümanını eşliyor (G42 iletisi). G272'den ayrı.
+- [ ] G299 [S] (`--check` geçer clang düşer; bağımsız inceleme 2, eski) `q: &işlev(tam64) -> tam64 = &f; (*q)(41)`: dolaylı çağrı kolu `*` ifadesini tanımıyor (`@deref*`).
+- [ ] G300 [S] (KABUL; G288 sırasında ölçüldü, eski) `özellik Cv<T>` için `uygula Cv için Q` ve `uygula Cv<tam32, metin> için Q`: özelliğin argüman sayısı denetlenmiyor.
+- [ ] G301 [S] (SESSİZ YANLIŞ; D-1245 sırasında ölçüldü, eski) `x: tam32 = G { v: 8589934592 }.v` kabul, değer kırpılıyor: generic literalin alanı `#` tipli kalıyor (metot alıcısında onarıldı, alan okumada değil).
+- [ ] G302 [S] (kapı kırılganlığı; D-1248 sırasında görüldü) `calistir_kitap` `test_tani_sikligi` kitaptaki 15 kodun korpusta ilk 20'de olmasını ister; LR002 25 örnekle sınırda: `check_korpus`a bir T028, T007 ya da CT001 örneği eklemek kapıyı düşürüyor.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
@@ -6970,3 +6980,20 @@
 - 2026-12-27 D-1241 (G286, H3): `om_topla` modül yoluyla çağrılanın imzasını da okur (`ic::al_x(&n, H { r: ext })`); `&n`yi gerçekten döndüren ikizleri G006 kalır. Örnek `tc179_06`.
 - 2026-12-27 D-1242 (G287, H3): alan adresi, `d[i].alan` geri yazması ve generic örnek adı `ir_tip_ad`dan geçer (`%"Özet"`). Örnekler `cg_turkce_yapi_alani`, `cg_turkce_yapi_metot`.
   Ölçüm (D-1235…D-1242): depodaki 4312 `.kem`in `--check` çıktısı tabanla aynı (yalnız yeni örnekler farklı); birleşik ARM64 ve x86_64 çekirdek IR'ı bayt bayt aynı. Her kuralın sabotajı kendi örneğini kırmızıya çevirdi.
+- 2026-12-27 D-1244 (G288, H3, SESSİZ YANLIŞ): özellik sınırı tip argümanını taşır (`X: Cv<tam64>`; `gp_bl` "Cv@düğüm", modülden gelirken düğüm kopyalanır). `Cv<metin>` uygulayan T030, `x.w("a")` T001,
+  sınırdaki bilinmeyen tip T011; işlev, metot, yapı ve `uygula` sınırında, modül ötesinde. Argümansız `X: Cv` eskisi gibidir (kalan: G294); yalnız `X: Cv`den `X: Cv<tam64>` isteyene aktarım artık T030, çünkü
+  gelen tip `Cv<metin>` olabilir (öncesinde kabul edilip clang'da düşebiliyordu). Örnekler `tc180_01`, `cg_sinir_argumani`, `ana_d1244_sinir`, `ana_d1244_sinir_hata`.
+- 2026-12-27 D-1245 (H3, D-1236 ve D-1239'un getirdiği iki yanlış ret): (a) metot alıcısı generic yapı literaliyse `T` alan değerinden çözülür (`alici_tam`; alanı, dizi gözesi, iç içe literal dâhil): `G { v: x }.s()` yanlış
+  T003, `.l([])` yanlış T014 almaz; `.w("a")` ve dar hedef sessiz değil. (b) varsayılan metotların birbirine isteği `uygula`da yazılmış metotta durur (`oz_var`). Örnekler `tc180_02`, `tc180_03`, `cg_literal_alici`,
+  `cg_varsayilan_gecersiz_kilma`, `ana_d1245_kilma`, `ana_d1245_kilma_hata`.
+- 2026-12-27 D-1246 (G289, H3, YANLIŞ RET): kaçış çözümlemesi varsayılan metodun `T`si için `uygula`da yazılan argümana bakar (`Cv<U>` serbest, `Cv<&U>` ve başvuru taşıyan yapı G006 kalır); alıcı zaten başvuruysa
+  yuvasının adresi verilmiş sayılmaz. Örnekler `tc180_04`, `cg_varsayilan_donus` (ASan, dönüşten sonra kullanım denetimi açık).
+- 2026-12-27 D-1247 (G290, H3, YANLIŞ RET): yerelin tipi yalnız GÖRÜNEN bağlamadan okunur; kapsamı bitmiş ya da sonradan bildirilen adaş işlevi (sabiti) gizlemez. Sessiz kabuller de kapandı: `{ değişken sp: metin = "a"; } m2(sp)`,
+  `h: metin = sp`, `{ değişken SB: A1 = ..; } SB.m()`, adaş sayı yerelinden sonra işlev tipli yerele atama (G004). Örnekler `tc180_05`, `cg_adas_yerel_degeri`, `ana_d1247_adas_hata`.
+- 2026-12-27 D-1248 (G228, H3): generic gövdedeki bit işlemi çağrı yerinde sorulur: "i:" (tamsayı: `~`, kaydırma, literalle `&`) ve "b:" (`& | ^`: tamsayı ya da tamsayı vektörü) → T028. Düz kodda yüksüz çeşit, işlev adı ve
+  kapanışta `- ~ & değil ve` de sorulur. D-1030 DEĞİŞMEDİ: çıplak `değil a` (a: T) tanımda T004 kalır (`tc132_01` aynı), çünkü tek geçerli `T` mantıksaldır; `değil (a + a)`, `(a + a) ve ..`, `eğer a + a` da artık
+  aynı kurala uyar (öncesinde sessizdi). Kalan: G295. `h3/islec-tablosu` dalı birleştirilmedi. Örnekler `tc180_06`, `tc180_07`, `cg_bit_generic`.
+  Ölçüm (D-1244…D-1248): depodaki 4312 `.kem`in `--check` sonucu tabanla karşılaştırıldı, geçen hiçbir dosya reddedilmiyor; üç fark zaten hatalı dosyalarda (ikisinde sahte tanı düştü, `tip_kontrol_a7d10aca2f` artık C ile aynı
+  ve açık listesinden çıktı; tek başına derlenmeyen `kem_os_x86_kabuk`ta tanımsız adın yanına bir T001 geldi). Birleşik ARM64 ve x86_64 çekirdeğin tanıları ve IR'ı bayt bayt aynı. 31 sabotajın 29'u bir örneği kırmızıya çevirdi;
+  ikisi (`bag_lam`, `bag_dizi_yapi_cagri` kapsam dışına bakan eski arama geri konunca) hiçbir şekilde ayırt edilemedi, kalan kod eskisinden kısa.
+  `bozma_sapma.tsv`den iki satır düştü: `hata(görev_birleştir)` kolu komşu koldaki yerleşiği, `değişken mmio_oku32 = mmio_oku32(..)` kendi başlatanını artık gizlemiyor (C ile aynı).

@@ -1,0 +1,22 @@
+// [D-1246] Varsayılan metodun `T`si başvuru ya da başvuru taşıyan tipse yerel alıcının adresi dönebilir: G006 kalır.
+yapı N { x: tam32; }
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } işlev e(&kendin, t: T) -> T { ver t; } işlev ka<K>(&kendin, x: K) -> K { ver x; } }
+yapı G<U> { v: U; }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+yapı L { n: N; }
+uygula Cv<&N> için L { işlev c(&kendin) -> &N { ver &kendin.n; } }
+uygula Cv<&tam32> için tam32 { işlev c(&kendin) -> &tam32 { ver kendin; } }
+yapı H<U> { v: U; }
+uygula<U> Cv<&U> için H<U> { işlev c(&kendin) -> &U { ver &kendin.v; } }
+yapı R { r: &N; }
+yapı K { n: N; }
+uygula Cv<R> için K { işlev c(&kendin) -> R { ver R { r: &kendin.n }; } }
+işlev k1<Z>(z: Z) -> &Z { değişken g = H { v: z }; ver g.d(); }
+işlev k2() -> R { değişken k = K { n: N { x: 1 } }; ver k.d(); }
+işlev k3() -> &N { değişken k = L { n: N { x: 1 } }; ver k.d(); }
+işlev k4() -> &N { değişken n = N { x: 1 }; değişken g = G { v: &n }; ver g.d(); }
+işlev k5<T, X: Cv<T>>(x: X, t: T) -> T { ver x.c(); }
+işlev k6(x: tam32) -> &tam32 { ver x.c(); }
+işlev k7(y: tam32) -> &tam32 { değişken x = &y; ver x.d(); }
+işlev k8() -> &tam32 { değişken n = 4; değişken z = 5; ver n.ka(&z); }
+işlev main() -> tam32 { ver 0; }

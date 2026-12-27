@@ -17,11 +17,9 @@
 8583	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 8617	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 8901	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
-9307	L002	desen bağlaması dil içi yerleşiğin adını taşıyor; ad ayrılmıştır (D-787)
 9309	OK	`eşleş hata(..)` skrutininin `tamam` yükünün tipi yok; kol hiç koşmaz, kod üretimi durur (LOOP G81)
 9407	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 9408	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
-10462	CP005	bağlama dil içi yerleşiğin adını taşıyor; ad ayrılmıştır (D-787)
 16247	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 16248	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
 16656	T028	dizi kapasitesi tamsayı olmalı; C `&16`yı ve metni adres sayısı olarak alıyordu
