@@ -5,10 +5,11 @@ from pathlib import Path
 import time
 
 from bekle import bekle, gozle
+from dalga12_fat import Fat
 from dalga12_kahin import boot, screendump
 from dalga41_kur_qemu import acilis_konsolu, imaj, veri_yukle
 from dalga42_masaustu_kahin import uygulama_hucre, tus_vur
-from dalga43_masaustu import ACILIS, KOMUT, ayarlar_ac, baslat, kapat
+from dalga43_masaustu import ACILIS, KOMUT, ayar_dosyasi, ayarlar_ac, baslat, kapat
 from surec_imaj import kurulu_imaj
 
 
@@ -58,14 +59,16 @@ def deney(w, elf):
         kapat(c, konum)
         konum = len(c.output())
         c.input(KOMUT)
-        # Oturum geri yüklenirken Ayarlar açık ve terminalin önündedir.
-        satir(11, "Parlaklık %100 F5")
-        satir(12, "Boşta ekran (sn): 300 F6")
+        # Kurulu sistem Ayarlar penceresiyle birlikte ekran kaydını geri yükler.
+        satir(11, "Parlaklık %75 F5", 75)
+        satir(12, "Boşta ekran (sn): 5 F6", 75)
         tus_vur(c, "f2")
-        satir(11, "Parlaklık %100 F5", olcek=2)
-        satir(12, "Boşta ekran (sn): 300 F6", olcek=2)
+        satir(11, "Parlaklık %75 F5", 75, olcek=2)
+        satir(12, "Boşta ekran (sn): 5 F6", 75, olcek=2)
         kapat(c, konum)
-    print("DALGA44 GOP: %75 piksel çarpanı, 5 sn tam siyah, girişle dönüş ve oturum sıfırlama")
+        c.shutdown()
+    assert ayar_dosyasi(Fat(veri.read()), 'ekran') == bytes([75, 1])
+    print("DALGA44 GOP: %75 piksel çarpanı, 5 sn tam siyah, girişle dönüş ve kalıcı ayar")
 
 
 if __name__ == "__main__":

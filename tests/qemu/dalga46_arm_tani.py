@@ -175,7 +175,8 @@ def kos(w, kaynak, x86, derleyici):
 def ana(w, x86):
     kaynak = w / 'panik.kem'
     s = Path('build/kem_os_comb.kem').read_text(encoding='utf-8')
-    once = '    eğer bm_esit(cmd,"echo") { ekran_cift_yaz(arg); ver tamam(doğru); }'
+    # Komut dalını bul. Argümanın tırnaklarını açan çağrı değişebilir.
+    once = '    eğer bm_esit(cmd,"echo") { ekran_cift_yaz('
     assert s.count(once)==1
     ek = '    eğer bm_esit(cmd,"echo") ve bm_esit(arg,"dalga46-panik") { kah_panik(); }\n'
     kaynak.write_text(s.replace(once, ek+once), encoding='utf-8')

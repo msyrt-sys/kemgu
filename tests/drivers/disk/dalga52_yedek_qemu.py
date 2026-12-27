@@ -150,18 +150,22 @@ def kos(w, derleyici, kaynak):
 
 def kesinti(w, derleyici, aygitlar):
     metin = CEKIRDEK.read_text(encoding="utf-8")
-    nokta = ("        eğer yazildi {\n"
-             "            eşleş kd_tani_flush(a,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }")
-    assert metin.count(nokta) == 1
-    metin = metin.replace(nokta, nokta + """
+    # Koşul tanı diskinin günlük kipine göre değişebilir. Yalnız USB
+    # yedeğinin ilk veri FLUSH'ı başarıyla bittikten sonra dur.
+    bas = metin.index("işlev kd_yaz_adimlari(")
+    son = metin.index("\nişlev ", bas)
+    nokta = "eşleş kd_tani_flush(a,tani) { hata(e) => { ver hata(e); } tamam(v) => { } }"
+    assert metin.count(nokta, bas, son) == 1
+    yer = metin.index(nokta, bas, son) + len(nokta)
+    metin = metin[:yer] + """
                 güvensiz {
-                    eğer dalga52_kes ve asama==0 {
+                    eğer dalga52_kes ve veri ve değil tani ve asama==0 {
                         bm_yaz("D52 YEDEK KES");
                         satıriçi_asm { mimari: x86_64 şablon: r#"cli
 1: hlt
 jmp 1b"# }
                     }
-                }""")
+                }""" + metin[yer:]
     nokta = "eşleş kd_mutasyon(d,y,FatYazIslem::Yaz(b)) {"
     bas = metin.index("işlev kd_yedek_yaz(")
     i = metin.index(nokta, bas)
