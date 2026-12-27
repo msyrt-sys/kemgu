@@ -53,7 +53,7 @@ def kalici(c):
     return istek
 
 
-def duran(baglanti, istek, yanitlanan):
+def duran(baglanti, istekci, yanitlanan):
     """Yanıtını okumayan istemcinin bekleyen başlığı, ötekiler döngü bölgesini tahliye ettirirken bozulmaz."""
     # Aradaki tamponlar 10.600 yanıt dolayında dolar. Durmadan biten koşu bir şey ölçmez.
     n = 15000
@@ -65,8 +65,10 @@ def duran(baglanti, istek, yanitlanan):
             once = simdi
             sleep(1)
         assert 0 < simdi < n, ('bağlantı durmadı', simdi)
-        for i in range(400):
-            istek(i)
+        # Sunucu 30 sn boş duran bağlantıyı kapatır: istek bağlantısı tamponlar dolduktan sonra açılır.
+        with istekci() as d:
+            for i in range(400):
+                kalici(d)(i)
         veri = bytearray()
         while not veri.endswith(b'kisa') or len(veri) % n or veri.count(b'kisa') < n:
             parca = c.recv(1 << 20)
@@ -106,7 +108,7 @@ def arm(w, elf, img):
         s.bekle(b'HTTP dinliyor 8080\n')
         with baglan(q, 8080) as c:
             olc('ARM64 sunucu ELF', kalici(c), tepe, lambda: sayac(q, w, sim['ael_bos']))
-            duran(lambda: baglan(q, 8080, 4096), kalici(c), lambda: s.seri.read_bytes().count(b'/B.TXT\n'))
+            duran(lambda: baglan(q, 8080, 4096), lambda: baglan(q, 8080), lambda: s.seri.read_bytes().count(b'/B.TXT\n'))
         s.yaz(b'\x03')
         s.bekle(b'^C\n'+ISTEM)
         s.komut('ag tcp dinle')
