@@ -6565,10 +6565,10 @@
   InterruptStatus'u onaylar, FIFO'ya ve en yakın vadeye bakar, hatları açar, `wfi` yapar, hatları kapatır. UART RX, virtio ağ ve giriş SPI'ları aygıt ağacından kurulur; hiçbiri
   işleyiciye ulaşmaz. AP kutuya DAIF kapalıyken bakar, BSP işi SGI 0 ile bildirir. Tıktan kısa vade CNTV'yi öne alır ve tıkı bozmadan geri koyar.
   Boştaki konak CPU'su (TCG, yavaş çekirdek): kabuk %100 → %1 (1 işlemci), %200 → %2 (2 işlemci); masaüstü %100 → %3, %200 → %3. Seri yankı ortancası 1,0 → 0,3–0,8 ms.
-  QMP tuşundan piksele 6,7–9,7 → 6,6–7,4 ms, imleç 4,7–8,3 → 2,0–2,2 ms. x86_64 kabuğu zaten %1.
+  QMP tuşundan piksele ortanca 6,7–11,1 → 6,3–8,5 ms, imleç 3,9–8,6 → 2,0–4,0 ms; masaüstü açılışı 2 işlemcide 1,27 → 0,49 sn, 1 işlemcide 0,46 sn (aynı). x86_64 zaten uyuyor: kabuk %1, masaüstü %3–4.
   Kapı `calistir_arm_bosta106`: süre değil, konuğun tur/uyku/tık/uyanma sayaçları (TCG GICv2 ve GICv3, KVM). Dokuz sabotaj kırmızı; ICPENDR sabotajı olasılıklı (yarış penceresi).
   Yanlış giden: (1) giriş halkası kesmeyi bastırıyordu (avail bayrağı 1), tuş 4 ms gecikti; sayaç sıfır göstermeseydi yük sanılacaktı. (2) QEMU GICv2 yüksek hattı açılışta
   mandallıyor ve hiç IAR okunmadığı için `wfi` hemen dönüyordu (tık başına ~290 tur). (3) Kapının ilk uyanma sayacı kapalı hattı da sayıyordu, "hatlar kapalı" sabotajı yeşil kaldı.
 - 2026-12-27 — **D-1191: masaüstünde ilk tuş kaybolmuyor.** Kök neden QEMU iziyle görüldü: klavye kuyruğu ilk olay çağrısında, yani ilk kareden sonra kuruluyordu; `DRIVER_OK`tan 4 ms
   önce gelen tuşu aygıt atıyor. Kuyruklar artık ELF ilk kez koşmadan kurulur (`av_elf_giris_kur`). Halka indisi ile olay okuması arasına engel, onaydan sonra yeniden okuma eklendi.
-  `telefon.py`deki "bir kez yinele + UYARI" kalktı. Yük 45–65 iken önce ~211 açılışta 7 kayıp, sonra 687 açılışta 0. `calistir_arm_bosta106` ilk kare görünürken kuyruğu denetler.
+  `telefon.py`deki "bir kez yinele + UYARI" kalktı. Yük 45–65 iken önce ~211 açılışta 7 kayıp, sonra 767 açılışta 0 (son 80'i son çekirdekle). `calistir_arm_bosta106` ilk kare görünürken kuyruğu denetler.
