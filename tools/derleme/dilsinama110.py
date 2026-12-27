@@ -374,20 +374,13 @@ def sabotajlar():
         print("Bozma yakalandı", asil.ad, neden)
 
 
-def acik():
-    dosya = KOK / "acik/C110-001.kem"
-    ornek = Ornek(dosya.stem, oku(dosya), "8\n")
-    sinif, neden = dene(ornek)
-    if sinif == "OK":
-        raise ValueError(f"{ornek.ad} KAPANDI, taşı")
-    # Herhangi bir derleyici hatası bu kaydı doğrulamaz.
-    if (
-        sinif != "DERLEME DÜŞÜYOR"
-        or "error: expected type" not in neden
-        or "getelementptr %Özet," not in neden
-    ):
-        raise ValueError(f"{ornek.ad} belirti değişti: {sinif} {neden}")
-    print(f"{sinif} | {ornek.ad} | 1 açık örnek")
+def kapanan():
+    # [D-1242] C110-001 kapandı; örnek artık doğru çıktıyı vermelidir.
+    dosya = KOK / "C110-001.kem"
+    sonuc = dene(Ornek(dosya.stem, oku(dosya), "8\n"))
+    if sonuc[0] != "OK":
+        raise ValueError(f"{dosya.stem} yeniden açıldı: {sonuc}")
+    print(f"OK | {dosya.stem} | 1 kapanmış örnek")
 
 
 def kok(sonuc):
@@ -430,7 +423,7 @@ def ana():
                 raise ValueError((o.ad, sonuc))
         print("Denetim OK", len(ornekler))
         return 0
-    acik()
+    kapanan()
     sabotajlar()
     say = Counter()
     gruplar = {}

@@ -1,0 +1,35 @@
+// [D-1242] Adında Türkçe harf olan yapı: generic örneği, metodu, elemanı, başvurusu.
+yapı Özet { sayı: tam64; ad: metin; }
+yapı Kutuş<T> { değerş: T; b: tam64; }
+yapı İçerik { xs: Dizi<Özet>; k: Kutuş<Özet>; }
+uygula Özet { işlev oku(&kendin) -> tam64 { ver kendin.sayı; } işlev arttır(&değişken kendin) { kendin.sayı = kendin.sayı + 1; } işlev kopya(kendin) -> Özet { ver kendin; } }
+uygula<T> Kutuş<T> { işlev al(&kendin) -> T { ver kendin.değerş; } işlev koy(&değişken kendin, x: T) { kendin.değerş = x; } }
+işlev dış(ö: &Özet) -> tam64 { ver ö.oku() + ö.kopya().sayı; }
+işlev dışd(ö: &değişken Özet) -> tam64 { ö.arttır(); ver ö.oku(); }
+işlev gen<T>(k: &Kutuş<T>) -> T { ver k.al(); }
+işlev seç(d: &Dizi<Özet>, i: tam32) -> tam64 { ver (*d)[i].oku() + dizi_al(*d, i).oku(); }
+işlev üret() -> İçerik { ver İçerik { xs: [Özet { sayı: 8589934592, ad: "a" }], k: Kutuş { değerş: Özet { sayı: 3, ad: "b" }, b: 4 } }; }
+işlev main() -> tam32 {
+    değişken ö = Özet { sayı: 8589934592, ad: "a" };
+    eğer dış(&ö) != 17179869184 { ver 1; }
+    eğer dışd(&değişken ö) != 8589934593 { ver 2; }
+    değişken k: Kutuş<Özet> = Kutuş { değerş: ö, b: 1 };
+    eğer gen(&k).sayı != 8589934593 { ver 3; }
+    k.koy(Özet { sayı: 5, ad: "c" });
+    eğer k.al().oku() != 5 { ver 4; }
+    değişken d = [ö, k.al()];
+    eğer seç(&d, 1) != 10 { ver 5; }
+    eğer d[1].oku() != 5 { ver 6; }
+    değişken i = üret();
+    eğer i.xs[0].oku() != 8589934592 { ver 7; }
+    eğer i.k.al().oku() + i.k.değerş.oku() != 6 { ver 8; }
+    değişken r: &Özet = &d[0];
+    eğer r.oku() != 8589934593 { ver 9; }
+    için e: d { eğer e.oku() == 0 { ver 10; } }
+    değişken rk: &Kutuş<Özet> = &k;
+    eğer rk.al().sayı != 5 { ver 11; }
+    değişken kt: Kutuş<tam64> = Kutuş { değerş: 8589934592, b: 2 };
+    kt.değerş = kt.değerş + 1;
+    eğer kt.al() != 8589934593 { ver 12; }
+    ver 42;
+}

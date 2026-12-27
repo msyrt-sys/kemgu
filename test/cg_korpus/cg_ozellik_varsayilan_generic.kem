@@ -1,0 +1,32 @@
+// [D-1236] [D-1237] [D-1239] Varsayılan metot: generic `uygula`da `T` alıcıdan, argümanı `T` bağlamında, gövdesinden başka metoda `T` ile çağrı.
+yapı N { x: tam32; }
+yapı G<U> { v: U; }
+özellik Cv<T> {
+    işlev c(&kendin) -> T;
+    işlev e(&kendin, a: T) -> T { ver a; }
+    işlev d(&kendin) -> T { değişken a: T = kendin.c(); ver kendin.e(a) + bir(); }
+    işlev g(&kendin) -> mantıksal { ver kendin.e(kendin.c()) == kendin.c(); }
+    işlev h<K>(&kendin, k: K) -> K { değişken t: T = kendin.e(kendin.c()); ver k; }
+    işlev z(&değişken kendin, xs: Dizi<T>) -> T { değişken f = |q: T| kendin.e(q); ver f(xs[0]); }
+}
+uygula Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver 4294967296; } }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+yapı K<U> { v: U; }
+özellik Cw<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } işlev w(&kendin, t: T) -> T { ver t; } işlev ik<S>(&kendin, x: S) -> S { ver x + x; } }
+uygula<U> Cw<tam64> için K<U> { işlev c(&kendin) -> tam64 { ver 8589934592; } }
+işlev genel_u<Z>(g: &K<Z>) -> tam64 { ver g.d() + g.w(5); }
+işlev main() -> tam32 {
+    değişken n = N { x: 1 };
+    eğer n.d() != 4294967297 { ver 1; }
+    değişken g: G<tam64> = G { v: 4294967296 };
+    eğer g.d() != 4294967297 { ver 2; }
+    değişken s = G { v: "abc" };
+    eğer metin_uzunluk(s.e("ab")) != 2 { ver 3; }
+    eğer g.g() == yanlış { ver 4; }
+    eğer n.h("abc") == "abd" { ver 5; }
+    eğer n.z([5]) != 5 { ver 6; }
+    değişken k: K<metin> = K { v: "a" };
+    eğer genel_u(&k) != 8589934597 { ver 7; }
+    eğer k.w(8589934599) != 8589934599 { ver 8; }
+    ver 42;
+}
