@@ -95,6 +95,7 @@ def komutlar(satir, hedefler):
 KAYIT = {"AGENTS.md", "CLAUDE.md", "DECISIONS_LOG.md", "LOOP.md"}
 ARACLAR = set("""make mingw32-make python3 sudo export lsblk clang cat cd read grep chmod lake
 udisksctl ld.lld ssh-keygen umask mkdir curl ls dd amtterm bash ssh if fi pacman printf
+cp gzip qemu-img pkg termux-setup-storage
 qemu-system-aarch64 qemu-system-x86_64 python sh ./build/kemgu build/kemgu ./build/ilk.exe
 build/merhaba.exe""".split())
 

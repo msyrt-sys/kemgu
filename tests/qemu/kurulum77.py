@@ -33,7 +33,7 @@ def tarif(w, ad, beklenen):
     return argv
 
 
-def arm(w):
+def arm_disk(w):
     masa = w / "masaustu-arm.elf"
     elf("build/kemgu", Path("test/kullanici/masaustu.kem"), masa, arm=True)
     disk = w / "gpt.img"
@@ -41,6 +41,11 @@ def arm(w):
     dosyali_fat(veri, {"bin": {"masaustu.elf": masa.read_bytes()},
                       "ayarlar": {"sistem.cfg": b"ekran=1280x800\n"}})
     gpt(disk, [(veri, 0, DATA)])
+    return disk
+
+
+def arm(w):
+    disk = arm_disk(w)
     seri = w / "arm.log"
     cmd = komut(["-nographic", "-kernel", "build/kem_os.img", "-no-reboot",
                  "-m", "512M", "-nic", "none", "-global", "virtio-mmio.force-legacy=false",
