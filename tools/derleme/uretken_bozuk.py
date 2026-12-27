@@ -8,8 +8,8 @@ from uretken_karma import KES, SKALER, TAM, Bildirim, N, Olmaz, Tip, V, ik, opak
 
 TAMLAR = list(TAM)
 # Açık kusurların ihlalleri (test/uretken_acik, LOOP): kapıda üretilmez, `--acik` ile üretilir. Kusur kapanınca satırı SİL.
-ACIK_IHLAL = ('yük eksik (parantezsiz)', 'metot alıcısı', 'desen yükü sayısı', 'alan yinelenen', 'yinelenen varyant', 'fazla özellik yöntemi',
-              'opak T +', 'kendin atama', 'generic göz', 'lineer aritmetik', 'kanal yönü', 'gizli küresel', 'boş işlevde metot', 'lineer sonsuz döngüde')
+ACIK_IHLAL = ('desen yükü sayısı', 'alan yinelenen', 'yinelenen varyant', 'fazla özellik yöntemi',
+              'opak T +', 'kendin atama', 'generic göz', 'kanal yönü', 'opak T metodu', 'atama göz')
 
 
 def baska(u, t):
@@ -69,7 +69,7 @@ def b_bagla(u):
 
 def b_ata(u):
     h, kor = u.yol(True)
-    if generic_goz(u, h) or 'kendin atama' in u.kacin and h.v is not None and h.t not in SKALER:
+    if h.tur == 'göz' and 'atama göz' in u.kacin or generic_goz(u, h) or 'kendin atama' in u.kacin and h.v is not None and h.t not in SKALER:
         raise Olmaz
     return 'atama '+h.tur, *korumali(u, kor, [0, ' = ', 1, ';'], [h, yanlis(u, h.t)])
 
@@ -110,7 +110,7 @@ def cagrilar(u):
 
 def b_cagri(u):
     for b in cagrilar(u):
-        m = {a: u.targ(1) for a, _ in b.tps}
+        m = {a: u.tip(1) for a, _ in b.tps}
         bas = b.im+('::<'+', '.join(ty(m[a]) for a, _ in b.tps)+'>' if b.tps else '')+'('
         try:
             k, p = u.argumanlar(b.par, m, 2, True)
@@ -157,7 +157,7 @@ def b_opak(u):
     if not a:
         raise Olmaz
     v = u.r.choice(a)
-    k = u.r.randrange('opak T +' in u.kacin, 5)
+    k = u.r.choice([i for i, x in enumerate(('opak T +', '', 'opak T metodu', '', '')) if x not in u.kacin])
     return [('opak T +', [f'değişken zz = {v.ad} + {v.ad};'], []), ('opak T alanı', [f'değişken zz = {v.ad}.x;'], []),
             ('opak T metodu', [f'{v.ad}.yokmetot();'], []), ('opak T → tam32', [f'değişken zz: tam32 = {v.ad};'], []),
             ('opak T olarak', [f'değişken zz = {v.ad} olarak tam32;'], [])][k]
@@ -167,13 +167,13 @@ def b_metot(u):
     a = [b for b in u.bil if b.tur == 'metot' and b.govde is not None and u.gorur(b.uyg.dosya)]
     u.r.shuffle(a)
     for b in a:
-        m = {x: u.targ(2) for x, _ in b.sahip[1].tps}
+        m = {x: u.tip(2) for x, _ in b.sahip[1].tps}
         s = ik(b.sahip, m)
         k = u.r.randrange(3)
         try:
             y = u.gorunen(lambda x: x.t == s and not x.kilit and x.ref != 'r')
             al = u.yol_kok(u.r.choice(y)) if y else u.tipli(u.lit(s, 1))
-            if not y and (b.par[0].ref == 'm' or 'metot alıcısı' in u.kacin):
+            if b.par[0].ref == 'm' and not y:
                 continue
             c, p = u.argumanlar(b.par[1:], m, 2, False, 1)
         except Olmaz:
@@ -199,8 +199,6 @@ def b_ver(u):
     if u.versiz:
         raise Olmaz
     if u.bag.ret == 'boş':
-        if 'boş işlevde metot' in u.kacin:
-            return 'boş işlevde değer', ['eğer ', 0, ' { ver 1; }'], [kesin(u, 'mantıksal')]
         return 'boş işlevde değer', ['eğer ', 0, ' { ver ', 1, '; }'], [kesin(u, 'mantıksal'), kesin(u, u.skaler())]
     if u.sans(.15):
         return 'değersiz ver', ['eğer ', 0, ' { ver; }'], [kesin(u, 'mantıksal')]
@@ -212,7 +210,7 @@ def kullanici(u, tur):
     if not a:
         raise Olmaz
     b = u.r.choice(a)
-    m = {x: u.targ(2) for x, _ in b.tps}
+    m = {x: u.tip(2) for x, _ in b.tps}
     return b, m, ('B', b, tuple(m[x] for x, _ in b.tps))
 
 
@@ -250,7 +248,7 @@ def b_varyant(u):
         i = u.r.randrange(len(k))
         k[i] = yanlis(u, ik(yuk[i], m))
         e = 'yük tipi'
-    elif s == 1 and len(k) > ('yük eksik (parantezsiz)' in u.kacin):
+    elif s == 1 and k:
         k.pop()
         e = 'yük eksik'
     elif s == 2:
@@ -344,8 +342,8 @@ def b_esles(u):
     s = r.randrange(5)
     if s < 3:
         kol = [d for d, _, _ in u.kollar(t, 2)]
-        if t in TAM or t == 'metin':
-            raise Olmaz      # tamsayı/metinde tümü yakalayan kol istenmez (DT-TIP-007 yalnız üç aile)
+        if t in TAM or t in ('metin', 'mantıksal'):
+            raise Olmaz      # tamsayı/metin/mantıksalda tümü yakalayan kol istenmez (DT-TIP-007 yalnız üç aile)
         else:
             a = [i for i, d in enumerate(kol) if not LITERALLI.search(d)]
             if not a or len(kol) < 2 or any(d == '_' or re.fullmatch(r'\w+', d) and d not in ('hiç', 'doğru', 'yanlış') for d in kol):
@@ -479,7 +477,7 @@ def b_kuresel(u):
         raise Olmaz
     b = u.r.choice(a)
     if b.dosya != u.dosya:
-        if not u.gorur(b.dosya) or 'gizli küresel' in u.kacin:
+        if not u.gorur(b.dosya):
             raise Olmaz
         return 'başka modülün gizli küreseli', [f'güvensiz {{ değişken zz = {b.im}; }}'], []
     if u.sans(.5):

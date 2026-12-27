@@ -1,0 +1,5 @@
+küresel değişken G: tam32 = 7;
+sabit S: tam32 = 1;
+genel sabit A: tam32 = 2;
+genel işlev oku() -> tam32 { güvensiz { G = G + 1; ver G; } }
+modül ic { küresel değişken H: tam32 = 3; genel işlev oku() -> tam32 { güvensiz { ver H; } } }

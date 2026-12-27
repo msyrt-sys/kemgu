@@ -1,0 +1,28 @@
+// [D-1177] Generic işlev yalnız örnekleriyle yayılır; çağrılmayan için `T` = tam32 gövdesi yoktur. Önceden özellik sınırlı,
+// çağrılmayan işlev tanımsız ad (`@r`) yayıyor, `seçimlik<işlev() -> T>` örneği `sonuç<metin, metin>` örneğiyle çakışıyordu (G147).
+özellik O { işlev r(&kendin) -> dtam64; işlev o(&kendin) -> Y; }
+yapı Y { a: tam8; }
+uygula Y {
+    işlev x(&kendin) -> tam32 { ver kendin.a olarak tam32; }
+    işlev y<U: O>(&kendin, u: U) -> dtam64 { ver u.r(); }
+    işlev z<U: O>(&kendin, u: U) -> tam32 { f(kimlik::<dtam64>(2), u); ver dizi_boyut(kimlik::<Dizi<U>>([])); }
+}
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev f<T: O>(p: dtam64, o: T) { p = o.r(); }
+işlev g<U: O>(p: U) { f(kimlik::<dtam64>(2), p); }
+işlev h<U: O>(p: Y, q: U, n: tam32) -> U {
+    eğer n > 0 { ver h::<U>(p, q, n - 1); }
+    p = q.o();
+    ver q;
+}
+yapı W<U> { t: seçimlik<U>; }
+çeşit C<A> { S(A) }
+uygula<A> C<A> { işlev d(kendin) -> tam32 { değişken t = kimlik::<Dizi<A>>([]); ver dizi_boyut(t); } }
+uygula Y { işlev s<A>(&kendin, x: A) -> tam32 { değişken c: C<Dizi<A>> = C::S([]); ver c.d(); } }
+işlev b<T>(p: T) -> tam32 { eşleş kimlik::<seçimlik<işlev() -> T>>(hiç) { değer(_) => { ver 1; } hiç => { ver 40; } } }
+işlev a<T>(x: T) -> tam32 { ver kimlik::<Y>(Y { a: 2 }).x(); }
+işlev main() -> tam32 {
+    değişken s: sonuç<metin, metin> = kimlik::<sonuç<metin, metin>>(hata(""));
+    değişken z: tam32 = 1;
+    ver b(z) + a(1);
+}

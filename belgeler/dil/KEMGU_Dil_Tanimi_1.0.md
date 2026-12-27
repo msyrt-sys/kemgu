@@ -343,6 +343,8 @@ Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır. Sonuç hedefe
 sığmıyorsa hedefin en yakın sınırıdır; sayı olmayan değer (NaN) 0 verir.
 Vektörden ya da vektöre `olarak` yoktur (E002).
 Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
+NaN hiçbir sayıya, kendine de eşit değildir: `!=` doğru, öteki
+karşılaştırmalar yanlış verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -634,6 +636,21 @@ değişebilirlik, işlevde parametre sırası ve dönüş tipi eşleşir. Sarıc
 tipler iç tiplerine, vektör ayrıca şerit sayısına bakar. Tip parametresi
 somutlaşana kadar bazı karşılaştırmalar ertelenir.
 
+`==` ve `!=` sayı, `mantıksal`, `karakter`, `metin`, yük taşımayan çeşit
+ve adreslerde tanımlıdır. Yapı, yüklü çeşit, `seçimlik`, `sonuç`, işlev,
+görev, kanal ve lineer değerde T003 verilir: alanlar ayrı ayrı
+karşılaştırılır, varyant `eşleş` ile sorulur.
+
+<!-- ret T003 satir=4 -->
+```kemgu
+yapı Nokta { x: tam32; }
+işlev main() -> tam32 {
+    değişken n = Nokta { x: 1 };
+    eğer n == n { ver 1; }
+    ver 0;
+}
+```
+
 <!-- kos cikis=0 -->
 ```kemgu
 işlev arti(n: tam32) -> tam32 { ver n + 1; }
@@ -722,6 +739,15 @@ işlev main() -> tam32 {
 çeşit Yön { Dur, Git(tam32) }
 işlev main() -> tam32 {
     değişken y: Yön = Yön::Git("dört");
+    ver 0;
+}
+```
+
+<!-- ret M003 satir=3 -->
+```kemgu
+çeşit Yön { Dur, Git(tam32) }
+işlev main() -> tam32 {
+    değişken y: Yön = Yön::Git;
     ver 0;
 }
 ```
@@ -1126,6 +1152,8 @@ tamsayı ile işaretçi arasında dönüşüm yapmak, `satıriçi_asm` kullanmak
 ve küresel değişkene erişmek `güvensiz` blok gerektirir. Adresin ömrü,
 hizası ve erişim sınırı çağıranın sorumluluğundadır. Küresel değişken
 skaler veya ham işaretçi taşır. Başlangıcı kendi tipinde bir literal olmalıdır.
+Modülün küreseli yalnız o modülün gövdesinde görünür, `genel` olamaz (P051);
+`modül::ad` yolu T041 verir, değer modülün işlevleriyle okunur ve yazılır.
 `çıplak` işlevin çağrıları çıplak veya dış işlevlerle sınırlıdır.
 
 <!-- kos cikis=0 -->
@@ -1180,7 +1208,9 @@ işlev main() -> tam32 {
 ### DT-BEL-006 Tüketim yolları
 
 Her çıkış yolunda tüketilmesi gereken bir değer bırakılamaz.
-Bir dalda iptal, diğerinde açma da bu şartı sağlar.
+Bir dalda iptal, diğerinde açma da bu şartı sağlar. Değer, bağlandığı
+bloğun sonuna tüketilmeden varamaz: döngü gövdesinde bağlanan değer her
+turda tüketilir, döngü hiç bitmese de (L001).
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -1201,6 +1231,15 @@ işlev main() -> tam32 {
     // Sızıntı tanısını göstermek için açık bırakılır.
     değişken b: tekkez<tam32> = tekkez_olustur(7);
     ver 0;
+}
+```
+
+<!-- ret L001 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    iken doğru {
+        değişken b: tekkez<tam32> = tekkez_olustur(7);
+    }
 }
 ```
 

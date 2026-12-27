@@ -1,0 +1,23 @@
+// [D-1175] Alıcısı `-> T` dönen generic çağrı olan metot da denetlenir: arite, argüman, dönüş, ad (G144). Önceden işlevin
+// kendi `T`si anahtar sanılıyor, hiçbiri sorulmuyordu: `tam8`e 300 yazılıyordu.
+yapı Y { a: tam32; genel b: tam32; }
+yapı K<A> { v: A; }
+uygula Y { işlev i(&kendin) -> dtam32 { ver 300; } işlev j(&kendin, x: tam32) -> tam32 { ver x; } }
+uygula<A> K<A> { işlev al(&kendin) -> A { ver kendin.v; } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev ilk<T>(d: Dizi<T>) -> T { ver d[0]; }
+özellik O { işlev r(&kendin) -> dtam64; }
+işlev sinirli<U: O>(u: U) -> tam8 { ver kimlik(u).r(); }
+işlev main() -> tam32 {
+    değişken y = Y { a: 1, b: 2 };
+    değişken z: tam8 = kimlik::<Y>(y).i();
+    kimlik::<Y>(y).i("x", 2);
+    kimlik(y).j();
+    kimlik(y).j("x");
+    kimlik(y).yok();
+    değişken q: metin = ilk([y]).i();
+    değişken w: metin = kimlik::<K<tam32>>(K { v: 1 }).al();
+    değişken u: metin = kimlik(kimlik(y)).a;
+    değişken v: tam32 = kimlik(y).yok_alan;
+    ver 0;
+}

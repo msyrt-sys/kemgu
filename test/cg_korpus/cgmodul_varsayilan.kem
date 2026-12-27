@@ -1,0 +1,8 @@
+// [D-1180] `cg_varsayilan_modul.kem`in modülü.
+genel çeşit C { B(tam8), D }
+genel yapı N { genel c: C; }
+özellik O {
+    işlev a(kendin) -> C { ver C::B(5); }
+    işlev n(kendin) -> N { değişken k: N = N { c: C::B(6) }; eşleş k.c { C::B(_) => { ver k; } C::D => { ver N { c: C::D }; } } }
+}
+uygula O için C { }
