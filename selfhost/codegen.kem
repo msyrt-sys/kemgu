@@ -25645,6 +25645,7 @@ işlev t009_alan_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {
 işlev bilesik_deger_mi(t: metin) -> mantıksal {
     ver metin_baslar(t, "Dizi<") veya metin_baslar(t, "seçimlik<") veya metin_baslar(t, "sonuç<") veya metin_baslar(t, "yetki<")
       veya metin_baslar(t, "görev<") veya metin_baslar(t, "kanal<") veya metin_baslar(t, "%")   // [D-1030] opak `T`
+      veya metin_baslar(t, "vektör<")   // [D-1161] `v[0]` geçersiz IR, `(&v)[0]` bellek dışı okuma veriyordu
       veya metin_baslar(t, "&");   // [D-1034] `(&r)[0]`, `(&r).x`, r zaten başvuru: başvurunun adresi dizi sanılıyordu
 }
 işlev t007_kontrol(p: &değişken Ayr, idx: tam32) -> tam32 {

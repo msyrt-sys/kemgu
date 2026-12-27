@@ -1052,7 +1052,12 @@
 - [x] (KAPANDI D-1043) G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
 - [x] G109 (✓ D-1110) [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
       isteyen kullanım için derleyici uyarısı düşünülmeli.
-- [ ] G170 [S] (D-1110 sırasında ölçüldü, eski, SESLİ) vektörde `v[0]` denetimden geçiyor ("OK"), üretilen IR geçersiz (`kdl_dizi_al_tam(ptr <4 x i32>)`, clang reddi).
+- [ ] G225 [S] (D-1161 sırasında ölçüldü, eski) `==`/`!=` bileşik değerlerde denetimden geçiyor. SESLİ: yapı, çeşit, `seçimlik`, kapanış ve vektör `--check`te "OK", IR geçersiz
+      (`icmp eq %K`; vektörde `<N x i1>`). SESSİZ: `Dizi` ve `&x` içeriği değil ADRESİ karşılaştırıyor (`[1] == [1]` yanlış). KARAR: Dizi için T003 mü, belgeli kimlik mi?
+      Ötekiler bugün hiç derlenmediği için T003 yalnız tanıyı öne alır; vektörde öneri `vektor_esit`.
+- [ ] G226 [S] (D-1161 sırasında ölçüldü, eski, SESLİ) `v olarak tam32` ve `3 olarak vektör<tam32, 4>` denetimden geçiyor, IR geçersiz (`cast_kontrol` vektörü "başka kuralın işi"
+      sayıyor); `v olarak vektör<tam64, 4>` derleniyor ama belgede yok. Öneri: vektörden/vektöre `olarak` E002; şerit genişletme ayrı karar.
+- [x] G170 (✓ D-1161; "SESLİ" eksikti: `r = &v; r[0]` derlenip çöküyordu) [S] (D-1110 sırasında ölçüldü, eski, SESLİ) vektörde `v[0]` denetimden geçiyor ("OK"), üretilen IR geçersiz (`kdl_dizi_al_tam(ptr <4 x i32>)`, clang reddi).
       Ya `v[i]` `vektor_eleman_al`a inmeli ya da denetleyici T0xx ile reddetmeli; `&v[i]` de aynı yoldan.
 - [x] G172 (✓ 2026-12-26: varsayılan `yerlesik.md`de, örnek şeritten bağımsız) [S] (D-1110 sırasında ölçüldü, D-1076'dan beri) `calistir_anotasyon` kırmızı: `cg_vektor_yukle.kem:98` `f: vektör<kesirli32, 2> = vektor_doldur(0.5)` annotasyonu silinince
       42 → 9, sessiz. Bağlamsız `vektor_doldur` 4 şerit varsayar (D-1037), `vektor_yukle` ise V011 verir. Karar: `vektor_doldur` da V011 versin (kabul edilen programı daraltır)
@@ -6561,3 +6566,8 @@
   `alloca` elle yazılınca (sayaç atlanınca) kırmızı.
   Bedel: IR +%0,6; birleşik kabuğun metin kesimi 56 bayt KÜÇÜLDÜ; CPU süresi (hızlı çekirdek, 11 yinelemenin ortancası) kendi `--llvm` 283 → 283 ms, `--check`
   140 → 140, kabuk 604 → 604 ve 334 → 332; çıktı aynı.
+- 2026-12-27 D-1161 (G170, H3): VEKTÖR DİZİ DEĞİLDİR. `v[i]` okuma, yazma ve `&v[i]` T008; `v.alan` T007; `için x: v` T027. Üçü de `--check`ten geçiyordu. Kayıt "sesli, IR
+  geçersiz" diyordu; ölçüm daha kötüsünü buldu: başvuru üzerinden (`r = &v; r[0]`, `&vektör<..>` parametresi, `(&v)[0]`) IR da geçerliydi ve çalışma zamanı vektörün
+  baytlarını dizi başlığı sanıyordu: güvenli kodda SEGFAULT (çıkış 139, `-O0` ve `-O2`). Tek satır: `bilesik_deger_mi` vektörü de sayıyor; üç denetim de ona sorar. `v[i]`yi `vektor_eleman`a indirmek seçilmedi: yeni
+  sözdizimi 1.0 kapsamını genişletir, yazma biçimi de şeridi yerinde değiştirme anlamı ister. Kural DT-TIP-008'de. Örnekler: tc165_01 (12 red), tc165_02 (`Dizi<vektör>`
+  dizinleme, gezme, yerleşikler). Yeni: G225, G226.

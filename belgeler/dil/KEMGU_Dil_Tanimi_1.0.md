@@ -554,6 +554,18 @@ işlev main() -> tam32 {
 }
 ```
 
+Vektör dizi değildir. `v[i]` okumak, yazmak ya da adresini almak T008,
+`v.alan` T007, `için x: v` T027 alır. Şerit `vektor_eleman(v, i)` ile okunur,
+`vektor_eleman_yerlestir(v, i, x)` ile değiştirilmiş kopya elde edilir.
+
+<!-- ret T008 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(3);
+    ver v[0];
+}
+```
+
 `vektor_yukle(d, i)`, `Dizi<T>` türünden `d`nin `i`den başlayan ardışık N
 elemanını bir vektöre okur. `vektor_sakla(d, i, v)` aynı yere yazar; dizi
 yazılabilir olmalıdır ve boyu değişmez. Dizi elemanı ile şerit tipi aynıdır,
