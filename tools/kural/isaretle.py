@@ -42,6 +42,8 @@ KORUMA = {"(lane > 0) ve (sg == yanlış)": "SERIT",
           "serit_say >= 2": "YUKLE",
           "sabit_sifirsiz == yanlış": "BOLME",
           "(gen > 0) ve (sabit_guvenli == yanlış)": "KAYDIRMA"}
+SATIR_ICI = (("ici_sinir", "dis", (("DIZI_AL", "okur"), ("DIZI_YAZ", "okur == yanlış"))),
+             ("ici_ekle_yaz", "yavas", (("DIZI_EKLE", "doğru"),)))
 EK = """
 işlev k95acik(n: tam32) -> mantıksal {
     eğer n < 0 { ver yanlış; }
@@ -187,6 +189,21 @@ def isaretle(s):
             n = nokta(m.start(), "DIZI_" + m[3].upper(), "çalışma")
             ek(m.start(), f'eğer k95acik({n}) {{ ')
             ek(m.end(), f' }} değilse {{ yaz_str("{m[1]}k95_{m[2]}{"(ptr " if m[2].endswith("yapi") else ""}"); }}')
+        # Çıplak hedefte öğe erişimi çalışma zamanı çağrısıdır; adı burada seçilir.
+        if f == "dizi_islem_ad":
+            a = s.index("ver ici_calisma(islem, et);", im.end(), son)
+            for kod, islem in (("DIZI_AL", "al"), ("DIZI_YAZ", "yaz")):
+                ek(a, f'eğer metin_esit(islem, "{islem}") ve (k95acik({nokta(a, kod, "çalışma")}) == yanlış) {{ '
+                      'değişken k95ad: metin = ici_calisma(islem, et); '
+                      'ver metin_birlestir("k95_", metin_kes(k95ad, 4, metin_uzunluk(k95ad) - 4)); } ')
+        # Satır içi dizi erişiminin sınırı üretilen yardımcının dalıdır (D-1120). Sabotaj dalı koşulsuz yapar.
+        for ad, hedef, kosullar in SATIR_ICI:
+            if f == ad:
+                dal = f'ysat("  br i1 %u, label %ic, label %{hedef}, !prof !905");'
+                a = s.index(dal, im.end(), son)
+                kapali = [f"(({kosul}) ve (k95acik({nokta(a, kod, 'çalışma')}) == yanlış))" for kod, kosul in kosullar]
+                ek(a, f'eğer {" veya ".join(kapali)} {{ ysat("  br label %ic"); }} değilse {{ ')
+                ek(a+len(dal), " }")
         if f == "derleyici_ana":
             a = s.index('eğer (np == 0) ve (p.hata_say > 0) {', im.end(), son)
             ek(s.index("{", a), f"ve k95acik({nokta(a, 'P000')}) ")

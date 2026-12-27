@@ -1,8 +1,8 @@
 ifndef DALGA107_DAHIL
 DALGA107_DAHIL := 1
 
-# QEMU yoksa konak.py derleyici ve önyükleme nesnelerini beklemeden bildirir.
-D107_ON := $(if $(shell command -v qemu-system-x86_64 2>/dev/null),$(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o)
+# Koşulsuz: QEMU'ya bağlı ön koşul, kapı haritasını QEMU'suz makinede (CI) farklı üretiyordu.
+D107_ON := $(X86_KAHIN_ON) $(BUILD)/kdl_runtime.o
 
 .PHONY: calistir_pxe107 calistir_uzun107 lint107
 test_tumu: calistir_pxe107

@@ -27,7 +27,7 @@ def ir_denetle(der, noktalar, durum):
             if rc or not ir:
                 raise ValueError(f"{d.ad} {n} {hata[:180]!r}")
             # Silinmiş bir dal, etiketsiz bir hedef veya tanımsız çağrı geçemez.
-            subprocess.run(["clang", "-target", "aarch64-unknown-none-elf", "-x", "ir",
+            subprocess.run(["clang", "-Wno-override-module", "-target", "aarch64-unknown-none-elf", "-x", "ir",
                             "-c", "-", "-o", os.devnull], input=ir, check=True, timeout=30)
         sayi += 1
     print(f"{sayi} korumanın asıl ve değiştirilmiş LLVM çıktısı nesneye çevrildi.")

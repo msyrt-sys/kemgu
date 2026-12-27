@@ -1,0 +1,76 @@
+// D-1150 (G160, GÜVENLİK): aynı tipte olması gereken iki değer TAM tipiyle (tip argümanı ve gizlilik dâhil) karşılaştırılır.
+// Öncesinde yalnız yapı/çeşit adı soruluyordu: gizli değer açık yere giriyor, tam64 değer tam32 sanılıp kırpılıyordu.
+yapı P<T> { v: T; }
+yapı A<T> { v: Dizi<T>; }
+yapı I<T> { a: T; b: T; }
+yapı W<T> { f: T; }
+çeşit C<T> { V(T), Y }
+çeşit C2<T> { V(T, T), Y }
+uygula<T> W<T> { işlev koy(&değişken kendin, x: T) { kendin.f = x; } }
+işlev iki<T>(a: T, b: T) { }
+işlev gec<T>(x: T) -> T { ver x; }
+işlev alI<T>(x: I<T>) { }
+işlev alS<T>(x: seçimlik<I<T>>) { }
+işlev yap<T>(x: T) -> P<T> { ver P { v: x }; }
+işlev dizi<T>(x: T) -> Dizi<T> { ver [x]; }
+
+işlev ogeler(h: tam32, g: tam64, s: sabitsüre<tam32>, f: Dizi<tam32>, d: Dizi<sabitsüre<tam32>>) {
+    değişken a1 = [P { v: h }, P { v: g }];
+    değişken a2 = [P { v: h }, P { v: s }];
+    değişken a3 = [A { v: f }, A { v: f }, A { v: d }];
+    değişken a4 = [P { v: P { v: h } }, P { v: P { v: s } }];
+    değişken a5 = [|| h, || s];
+    değişken a6 = [|| P { v: h }, || P { v: s }];
+    değişken a7 = değer([P { v: h }, P { v: s }]);
+    değişken a8 = [P { v: 1 }, P { v: g }];
+    değişken a9 = [[P { v: h }], [P { v: s }]];
+}
+işlev atamalar(h: tam32, g: tam64, s: sabitsüre<tam32>, f: Dizi<tam32>, d: Dizi<sabitsüre<tam32>>) {
+    değişken ph = P { v: h };
+    değişken ps = P { v: s };
+    değişken z = ph;
+    z = ps;
+    z = yap(g);
+    değişken o = değer(h);
+    o = değer(s);
+    değişken e = dizi(h);
+    e[0] = s;
+    değişken k = dizi(ph);
+    k[0] = ps;
+    değişken kk = [[ph]];
+    kk[0][0] = ps;
+    değişken gd = dizi(d);
+    gd[0] = f;
+    değişken r = &değişken ph;
+    r = ps;
+    eşleş değer(ph) { değer(q) => { q = ps; } hiç => { } }
+    için q: [P { v: h }] { q = ps; }
+    için q: [değer(P { v: h })] { q = değer(P { v: s }); }
+    değişken w = [|| h];
+    w[0] = || s;
+}
+işlev literaller(h: tam32, g: tam64, s: sabitsüre<tam32>) {
+    gec(I { a: h, b: s });
+    değişken b1 = [I { a: h, b: s }];
+    değişken b2 = W { f: I { a: h, b: g } };
+    değişken b3 = I { a: || P { v: h }, b: || P { v: s } };
+    değişken b4 = C::V(I { a: h, b: s });
+    alI(I { a: h, b: s });
+    alS(değer(I { a: h, b: s }));
+    değişken c1 = C2::V(h, s);
+    değişken c2 = C2::V(h, g);
+    değişken c3 = C2::V(P { v: h }, P { v: s });
+    gec(C2::V(h, s));
+    değişken c4 = C2::V(|| h, || s);
+    iki(C::V(h), C::V(s));
+    iki(C::V(h), C::V(g));
+    iki(|| P { v: h }, || P { v: s });
+    değişken y = W { f: C::V(h) };
+    y.koy(C::V(s));
+}
+işlev donusler(h: tam32, g: tam64, s: sabitsüre<tam32>) {
+    değişken d1 = |k: mantıksal| { eğer k { ver P { v: h }; } ver P { v: s }; };
+    değişken d2 = |k: mantıksal| { eğer k { ver C::V(h); } ver C::V(g); };
+    değişken d3 = |k: mantıksal| { eğer k { ver değer(P { v: h }); } ver değer(P { v: s }); };
+}
+işlev main() -> tam32 { ver 0; }

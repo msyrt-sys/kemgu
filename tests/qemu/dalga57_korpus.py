@@ -23,6 +23,21 @@ işlev main() -> tam32 {
     yazdir_metin(kesirli_metin(a / 3.0));
     ver (b * 6.0) olarak tam32;
 }''',
+    'kesir_nan': '''işlev main() -> tam32 {
+    değişken s: kesirli64 = 0.0;
+    değişken n: kesirli64 = s / s;
+    değişken d: kesirli32 = 0.0;
+    değişken m: kesirli32 = d / d;
+    değişken b: tam32 = 0;
+    eğer n != n { b = b + 1; }
+    eğer n == n { b = b + 64; }
+    eğer m != m { b = b + 2; }
+    eğer n != 1.0 { b = b + 4; }
+    eğer n < 1.0 { b = b + 64; }
+    eğer s != 0.0 { b = b + 64; }
+    eğer s != 1.0 { b = b + 8; }
+    ver b + 27;
+}''',
     'yazmac': '''işlev main() -> tam32 {
     değişken a: tam32 = 42;
     değişken b: tam64 = 4294967338;

@@ -1,0 +1,18 @@
+// [D-1175] Aynı şekillerin geçerlisi; `T` çağıranın sınırlı parametresiyse metot onun özelliğinden gelir.
+özellik O { işlev r(&kendin) -> dtam64; }
+yapı Y { a: tam32; }
+yapı K<A> { v: A; }
+uygula O için Y { işlev r(&kendin) -> dtam64 { ver 7; } }
+uygula Y { işlev i(&kendin) -> dtam32 { ver 300; } işlev j(&kendin, x: tam32) -> tam32 { ver x; } }
+uygula<A> K<A> { işlev al(&kendin) -> A { ver kendin.v; } }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev ilk<T>(d: Dizi<T>) -> T { ver d[0]; }
+işlev sinirli<U: O>(u: U) -> dtam64 { ver kimlik(u).r() + kimlik::<U>(u).r() + ilk([u]).r(); }
+işlev opak<U>(u: U) -> U { ver kimlik(K { v: u }).al(); }
+işlev main() -> tam32 {
+    değişken y = Y { a: 1 };
+    değişken z: dtam32 = kimlik::<Y>(y).i();
+    değişken w: tam32 = kimlik::<K<tam32>>(K { v: 1 }).al() + kimlik(y).j(2) + ilk([y]).j(3) + kimlik(kimlik(y)).a;
+    değişken m: metin = opak("a");
+    ver (sinirli(y) olarak tam32) + w;
+}
