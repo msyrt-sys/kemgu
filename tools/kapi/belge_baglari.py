@@ -196,7 +196,7 @@ def ceviri():
 
 def surum(metin, hedefler):
     bolumler = re.split(r"^## ", metin, flags=re.M)[1:]
-    if [b.splitlines()[0] for b in bolumler] != ["Denenebilen özellikler", "Bilinen sınırlar"]:
+    if [b.splitlines()[0] for b in bolumler] != ["Denenebilen özellikler", "Kaynağını güncelle", "Bilinen sınırlar"]:
         raise ValueError("Sürüm bölümleri eksik")
     for bolum in bolumler:
         maddeler = re.split(r"^- ", bolum, flags=re.M)[1:]

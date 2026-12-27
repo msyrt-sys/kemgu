@@ -1,4 +1,5 @@
 """İlerleme, tersine giden sayaç, süreç çıkışı ve durdurulmuş gerçek konuk."""
+import argparse
 from pathlib import Path
 import shutil
 import subprocess
@@ -83,5 +84,9 @@ def durdur():
 
 
 if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--sanal', action='store_true')
+    a = ap.parse_args()
     sanal()
-    durdur()
+    if not a.sanal:
+        durdur()

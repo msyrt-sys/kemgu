@@ -36,3 +36,19 @@
 - 19.34–20.14 arasında iki mimaride ilk ölçümleri, yalnız tahliye bayrağının etkisini ve düzeltilen yolları karşılaştırdım. `bash otomasyon/chatgpt/dogrula.sh` ile UTF-8, geçmiş, indeks ve TCP denetimleri geçti. Geçici kopyada hatalı UTF-8 ve bozuk geri alma sırasıyla 92 ve 19 ile döndü.
 - 20.16–20.20 arasında ilk ölçeri aynı ısınmayla eski uygulamalar üzerinde tekrarladım. 20.25–20.29 arasında `python3 -u tests/qemu/bellek111.py` ile aarch64 ve x86_64 için son ölçeri koştum. Her mimaride altı kez 1.000 iş geçti. Sayaçları QMP'den okudum.
 - 20.30–20.33 arasında eski uygulama ve SSH terminal kaynaklarını geçici derleme girdisi yapıp son ölçerle tekrar koştum. On iki satırın her biri önceki eşit ısınmalı denemenin sayılarıyla aynı çıktı. Karşılaştırma bulgular belgesinde. Seçici `test_tumu` döndürdü. Paralel koşum gereği çalıştırmadım.
+
+## D · Kapılar
+
+`tests/drivers/mk/111-omur.mk` iki kısa ve üç uzun hedefi kaydeder. Kök Makefile değişmedi. Var olan son masaüstü parçası tek bir include ile yeni parçayı çağırır. Görevin 10. maddesi gereği beş hedefin bellek satırları `tools/kosucu/bellek.tsv` dosyasına eklendi. Sürüm belgesinde zaten bulunan “Kaynağını güncelle” bölümü, zorunlu bölüm sırasına alındı. Başlık veya kapı kontrolü kaldırılmadı.
+
+| 20.28–20.30, `make -j1 --trace calistir_bellek111 calistir_kapanis111` | Saniye |
+|---|---:|
+| Ortak önkoşullar ve ARM çekirdek derlemesi | 37,86 |
+| Bellek ve sanal saat örnekleri | 24,78 |
+| Ctrl+C ve 48 kısa bağlantı | 11,53 |
+| İki yeni tarifin takıma ek süresi | 36,31 |
+| Tek başına çağrının tamamı | 74,17 |
+
+Her iki mimarinin ölçüm ELF'leri bu koşuda derlendi. x86 çekirdek imajı önbellekteydi. Süreler bu makinedeki örneklerdir. Toplam ek süre 60 saniyenin, bellek tarifinin ek süresi 40 saniyenin altında kaldı. Ortak derlemeyi de içeren bağımsız çalıştırmada bu süreler aşılabiliyor. Net bir sınır koymak için konuk işini yarıda kesmedim.
+
+`test_tumu`, `test_surucu_genis` ve `test_dayaniklilik` çalıştırılmadı. Seçicinin tam takıma yönlendirdiği durumlarda yalnız bölüm hedefleri çalıştırıldı.
