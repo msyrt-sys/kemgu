@@ -31,6 +31,10 @@ Görev commit'i `f634f0dd`. Tam takımlar entegrasyona bırakıldı.
   sınamasını engelledi. Küçük sahte Makefile için koruma düzeltildi.
   `calistir_bm_x86_belge15` ve `calistir_kapi_secici` önkoşulda kaldı.
 
+- 19.17 · Tam program imajında ilk deneme `koşul` içindeki UTF-8
+  karakterini yarım gönderdi. Komutun tamamı gönderilince kılavuzla
+  178/178 eşit yanıt ve iki mimaride 74/74 eşit program sonucu alındı.
+
 ## B · Masaüstü
 
 - 17.09 · `calistir_masa109_8s` ayrı bir QEMU'da başladı.
@@ -71,8 +75,34 @@ Görev commit'i `f634f0dd`. Tam takımlar entegrasyona bırakıldı.
   44764 / 3622944, ARM 3584 / 2444848. ARM küresel bölge e1000e
   için 625384, virtio için 625320 bayt. Onar turluk tüm örnekler sabit.
 
+- 18.49 · `calistir_usb109` 50/50. Basılı kalan tuş ve kayıp 0.
+  `calistir_smp_queue_test_arm calistir_arm_kuyruk_hazir calistir_arm_smp_kilit
+  calistir_arm_smp_asiri calistir_arm_smp105` geçti. Hazır kuyruk 100/100.
+
 ## D · Takım
 
 - 16.25 · 631 çağrı kalıbı ve 631 girdi eşleşti. Kayıt denetimi ve
   423 tekil tarifi ayıran plan geçti. Sekiz üst ad tekrar çalıştırılmıyor.
   Yapay kesinti, hata, atlama ve devam sınandı. Geniş takım çalıştırılmadı.
+- 18.57 · `calistir_eslik109 calistir_kapi_kapsam calistir_kapi_kayit
+  calistir_kapi_butcesi` geçti. 58 koşucu birim sınaması, biri atlandı.
+- 19.04 · İlk kırmızıdan sonra bağımsız işleri ilerletme ve konuk içindeki
+  koşullu RAM denetimini kapı atlamasından ayırma sınamaları geçti.
+
+## E · Pi 4
+
+- 18.12 · `rpi4_sd109 calistir_pi109 calistir_rpi` döndü. Ürün ve
+  deney FAT32 geri okuma başarılı. `raspi4b` modeli yok, Pi 4 açılışı
+  ATLANDI. Gerçek karta erişilmedi.
+
+## F · Regresyonlar
+
+- 18.33 · `calistir_uzun107` 60 dakika, dört kaynak eğimi 0.
+- 18.44 · 109, 103, 104, 105, 107 ve 108 sabotajları, iki mimaride
+  104 ölçümü, 108 ilk pencere ve 103 program karşılaştırması geçti.
+  `calistir_sftp105` iki konuk istedi. İkinci konuk için yer yokken
+  QMP beklemesi doldu. Ayrı koşuma alındı.
+- 18.57 · `calistir_omur105 D105_SURE=180` iki mimaride geçti.
+  Üç dakika eğim kabulü sağlamaz.
+- 19.11 · 103 süreç ve masa, 104 oturum, ayar ve ağ, 105 betik, ağ ve
+  SMP, 107 PXE ve gecikme, 108 masa ve ARM süreç, kılavuz geçti.

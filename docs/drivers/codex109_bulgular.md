@@ -9,6 +9,10 @@ kapı seri kılavuzun üç örneğini ve yedi dosya işlemini sınar.
 imajdaki yardım listeleri, ek yardım yanıtları, 11 yönlendirme örneği ve `ileti97`
 seçenek örneklerini karşılaştırır. İmajda olmayan komut için doğru
 yanıt `HATA bu imajda yok`. Bu yanıt komutun seçeneklerini sınamaz.
+`program103_iki_mimari` tam kurulu imajda 178 yardım yanıtını
+kılavuzla bayt bayt karşılaştırır. Aynı kapı 74 programı ARM64 ve
+x86_64 üzerinde aynı girdilerle çalıştırır. Yardım satırı veya program
+başına bir örnek, her seçeneğin tüm birleşimlerini sınamaz.
 
 İki örnek imajda da kurulu olmayanlar aşağıdadır. Listeyi ikinci imajın
 gerçek yardım adlarıyla karşılaştıran kapı her koşumda yeniden yazar.
@@ -62,8 +66,8 @@ karşılaştırır. 631 satırlık tablo `build/esleme109.tsv` dosyasındadır.
 Geniş takım için temiz bir commit üzerinde
 `python3 -B tools/kosucu/genis109.py --adet 12` çalıştırılır. Aynı komut
 sonraki parçaya devam eder. Dönüş 2 bekleyen iş, 1 başarısız veya
-atlanan kapı, 0 tüm parçalar başarılı anlamına gelir. Bir sonraki çalıştırma
-kırmızı ve atlananları yeniden dener. Sonuçlar ve tekil günlükler
+atlanan kapı, 0 tüm parçalar başarılı anlamına gelir. Önce bağımsız, denenmemiş işler ilerler.
+Sonra kırmızı ve atlananlar yeniden denenir. Sonuçlar ve tekil günlükler
 `build/genis109/<commit>/sonuc.tsv` yanında tutulur. POSIX kilidi iki
 koşucunun aynı anda aynı çalışma ağacına yazmasını önler.
 
@@ -120,6 +124,32 @@ beklemesindeki yoklamayı kaldıran imajı ve olağan imajı çalıştırır.
 İki ayrı AP'nin iş sayaçları artarken BSP seri girişe yanıt verir.
 Geri silme ve komut çıktısı da karşılaştırılır. Ekran ile kayıt
 güncellemesi AP dönüşünden sonra yapılır. Ölçüm seri tuş yankısıdır.
+
+## G56 · USB geçişi
+
+`calistir_usb109` tek konuğu yeniden başlatmadan 50 kez Shift
+basılıyken klavyeyi çıkarır. QMP portu, konuk HID seçimi ve PS/2
+okuma ile yazma konumları ayrı kaydedilir. Her seferinde ilk
+`donanim` öncesi halka boştu. Komut yanıtı geldiğinde 16 olay
+yazılmış, 15 olay tüketilmişti. Enter bırakması beklerken de istem
+görünebildiği için tek başına istem değişimi yeni tuşa hazır
+olunduğunu kanıtlamaz. Yeniden takılan klavyede `pwd` ve USB
+farede konuk sürecine hareket iletimi her tur doğrulandı.
+
+Özgün sekiz saniyelik “Tüketilen tuş d” belirtisi tekrarlanmadı.
+Tabanda zaten seçim ve halka beklemesi vardı. Bu deney kayıp
+veya basılı kalan tuş göstermedi, geçmiş olayın konukta mı yoksa
+ölçümde mi başladığını kanıtlamadı. G56 açık izlenmeli.
+
+## H7 · Kart sınırı
+
+QEMU 8.2.2 makine listesinde `raspi4b` yok. İki 128 MiB SD imajı
+FAT32 denetimi ile geri okumadan geçti. `calistir_rpi` içindeki
+dört 32 turluk kuyrukta toplam 657280, kayıp, yinelenen,
+sıra hatası ve eksik CPU sıfırdı. Bu sonuç Pi 4 modeli üzerinde
+alınmadı. `build/pi4-firmware` bulunmadığından üretilen imajlarda
+kart üreticisinin dosyaları eksik. [Kart kılavuzu](../../belgeler/KEMGU_Raspberry_Pi.md)
+gereken dosyaları ve kartta izlenecek ilk 20 satırı listeler.
 
 ## 1.0 sonrası
 
