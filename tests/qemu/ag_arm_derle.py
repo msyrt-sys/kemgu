@@ -2,6 +2,9 @@
 from pathlib import Path
 import ramfb_eski
 import filecmp
+import os
+import cekirdek_ir
+import deney_nesne
 import shutil
 import subprocess
 import sys
@@ -17,7 +20,7 @@ def arac(ad):
     `.exe` eklemez (`ld.lld` → WinError 2, CI); shutil.which PATHEXT'i uygular."""
     return shutil.which(ad) or ad
 
-def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o',tahliye=None):
+def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o',tahliye=None, koru=None):
     # [D-1070] Üretim çekirdeği tahliyelidir; aynı kaynaktan kurulan deney de öyle derlenir.
     if tahliye is None:
         tahliye='küresel değişken kem_tahliye_sayisi' in Path(kaynak).read_text(encoding='utf-8')
@@ -34,8 +37,11 @@ def derle(w,derleyici,kaynak,*,baslangic='build/bm_a64_start.o',tahliye=None):
         subprocess.run([derleyici,'--llvm',*(['--tahliye'] if tahliye else []),'--mimari','arm64',kaynak],stdout=f,check=True)
     with ir.open('wb') as f:
         subprocess.run([arac('awk'),'-f','test/strip_defined_declares.awk',ham],stdout=f,check=True)
-    subprocess.run([arac('clang'),'-target','aarch64-unknown-none','-ffreestanding','-nostdlib','-O2',
-                    '-Wno-override-module','-ffunction-sections','-fdata-sections','-x','ir',ir,'-c','-o',nesne],check=True)
+    if koru is not None:
+        cekirdek_ir.kucult(ir, [baslangic], koru)
+    komut = [arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib', '-O2',
+             '-Wno-override-module', '-ffunction-sections', '-fdata-sections', '-x', 'ir', ir, '-c', '-o', nesne]
+    deney_nesne.derle(kaynak, derleyici, ('arm64', tahliye), ir, nesne, komut)
     # KEMGU-OS'un kullanıcı bölümlerini özgün bağlayıcı betiğinin karşıladığı adlara taşı.
     semboller=subprocess.check_output([arac('llvm-nm'),nesne],text=True)
     bayrak=[]
@@ -81,10 +87,18 @@ def takim(w):
         print(f'ARM ağ, kabuk ve masaüstü {ad} {monotonic()-bas:.2f} sn, {len(turlar)} farklı imaj')
 
     bas = monotonic()
-    for betik, ek in (('dalga52_arm_token', []), ('dalga53_arm_llvm', ['--ir'])):
-        subprocess.run([sys.executable, f'tests/qemu/{betik}.py', 'build/codegen', *ek], check=True)
+    # İki süreç sıralı, depo yalnız bu kapıya aittir. Sonraki koşum temiz başlar.
+    with TemporaryDirectory(dir=w) as depo:
+        ortam = dict(os.environ, KEMGU_ARM_DENEY_DEPO=depo)
+        for betik, ek in (('dalga52_arm_token', []), ('dalga53_arm_llvm', ['--ir'])):
+            subprocess.run([sys.executable, f'tests/qemu/{betik}.py', 'build/codegen', *ek],
+                           env=ortam, check=True)
     print(f'ARM token ve LLVM codegen {monotonic()-bas:.2f} sn')
 
 
 if __name__=='__main__':
-    takim(Path(sys.argv[1]).resolve())
+    from calisma_dizini import calisma_dizini
+
+    # Başarılı kapının ara imajlarını sil. Hata durumunda tanı dizini korunur.
+    with calisma_dizini(prefix='ag-', dir=Path(sys.argv[1])) as dizin:
+        takim(Path(dizin))

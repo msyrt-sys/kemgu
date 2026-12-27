@@ -94,7 +94,8 @@ popq $0"# çıktı("=r",&r) bozulan("~{memory}") } }
     smp_kilit_deney_say(p,0);
     j=1;
     iken j<n {
-        iken kem_mmio_oku64(p+264+(j olarak tam64)*64)==0 { }
+        // BSP artık bilet tutmuyor. AP bitişini açık saat kesmesiyle bekleyebilir.
+        iken kem_mmio_oku64(p+264+(j olarak tam64)*64)==0 { smp_kilit_tik_bekle(); }
         j=j+1;
     }
     kem_mmio_yaz64(p+152,1);
