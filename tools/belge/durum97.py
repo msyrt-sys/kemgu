@@ -16,6 +16,7 @@ OLCUM = {
     "belgeler/KEMGU_Kurulum.md": "Seri konsol komutları, calistir_kurulum_qemu",
     "belgeler/kurulum/README.md": "Temiz klonda konak ve LSP, calistir_kurulum",
     "belgeler/kurulum/qemu.md": "İki QEMU komutu ve konuk yanıtları, calistir_kurulum",
+    "belgeler/kurulum/telefon.md": "QEMU komutları ARM64 Linux'ta, calistir_telefon, telefonda sınanmadı",
     "belgeler/Surum_Notlari_1.0.md": "Maddelerde kapı ve sınırlarda bulgu bağı",
     "belgeler/KEMGU_OS_Ag.md": "Sanal Ethernet ve yerel HTTP, fiziksel aygıtlar sınanmadı",
     "belgeler/KEMGU_OS_Kullanici_Kilavuzu.md": "Komut, seçenek ve örnek oturumlar, ayrıntı iddialar.tsv",

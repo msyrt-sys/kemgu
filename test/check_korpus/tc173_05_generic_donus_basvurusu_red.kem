@@ -1,0 +1,39 @@
+// [D-1211] Dönüş tipi `R<T>` alanında başvuru taşıyor (`r: &N`); önceden alan sayılmıyor, yerelin başvurusu dışarı çıkıyordu.
+yapı N { n: tam32; }
+yapı R<T> { r: &N; d: T; }
+çeşit S<T> { Bos, Var(&N, T) }
+işlev kur<T>(k: &N, d: T) -> R<T> { ver R { r: k, d: d }; }
+işlev kurs<T>(k: &N, d: T) -> S<T> { ver S::Var(k, d); }
+uygula N { işlev kurm<T>(&kendin, d: T) -> R<T> { ver R { r: kendin, d: d }; } }
+işlev r1() -> R<tam32> { değişken n = N { n: 42 }; ver kur(&n, 1); }
+işlev r2() -> S<tam32> { değişken n = N { n: 42 }; ver kurs(&n, 1); }
+işlev r3() -> R<tam32> { değişken n = N { n: 42 }; ver n.kurm(1); }
+yapı H { r: &N; }
+yapı Ca<A, T> { f: işlev(A) -> T; }
+yapı W<T> { a: Ca<tam32, T>; b: Ca<&N, T>; }   // Ca iki kez, yalnız ikincisi başvuru alır
+işlev uyw<T>(k: &N, w: W<T>) -> T { ver (w.b.f)(k); }
+işlev r4(w: W<H>) -> H { değişken n = N { n: 42 }; ver uyw(&n, w); }
+yapı Tut<A, T> { n: N; f: işlev(A) -> T; }
+uygula<T> Tut<&N, T> { işlev cagir(&kendin) -> T { ver (kendin.f)(&kendin.n); } }   // alıcının kendi alanının adresi
+işlev sar(k: &N) -> H { ver H { r: k }; }
+işlev r5() -> H { değişken t = Tut { n: N { n: 42 }, f: sar }; ver t.cagir(); }
+çeşit Cg<A, T> { F(işlev(A) -> T), B }
+yapı Ic<A, T> { n: tam32; c: Ca<A, T>; }
+yapı Cp<A, T> { f: işlev(Dizi<A>) -> T; }
+işlev uyg<T>(k: &N, c: Cg<&N, T>, d: T) -> T { eşleş c { Cg::F(f) => { ver f(k); } Cg::B => { ver d; } } }
+işlev uyi<T>(k: &N, c: Ic<&N, T>) -> T { ver (c.c.f)(k); }
+işlev uyp<T>(k: &N, c: Cp<&N, T>) -> T { ver (c.f)([k]); }
+işlev r6(h: H) -> H { değişken n = N { n: 42 }; ver uyg(&n, Cg::F(sar), h); }
+işlev r7() -> H { değişken n = N { n: 42 }; ver uyi(&n, Ic { n: 1, c: Ca { f: sar } }); }
+işlev r8() -> H { değişken n = N { n: 42 }; ver uyp(&n, Cp { f: |d: Dizi<&N>| H { r: d[0] } }); }
+yapı Dd<A, T> { f: Dizi<işlev(A) -> T>; }
+yapı Zc<T> { x: H; c: Ca<H, T>; }   // H, `Ca`nın argümanından önce bir kez geçti
+yapı Zf<T> { x: H; f: işlev(H) -> T; }
+işlev uydd<T>(k: &N, c: Dd<&N, T>) -> T { ver (c.f[0])(k); }
+işlev uyzc<T>(k: &N, c: Zc<T>) -> T { ver (c.c.f)(H { r: k }); }
+işlev uyzf<T>(k: &N, c: Zf<T>) -> T { ver (c.f)(H { r: k }); }
+işlev ay(h: H) -> H { ver h; }
+işlev r9() -> H { değişken n = N { n: 42 }; ver uydd(&n, Dd { f: [sar] }); }
+işlev s1(h: H) -> H { değişken n = N { n: 42 }; ver uyzc(&n, Zc { x: h, c: Ca { f: ay } }); }
+işlev s2(h: H) -> H { değişken n = N { n: 42 }; ver uyzf(&n, Zf { x: h, f: ay }); }
+işlev main() -> tam32 { ver 42; }

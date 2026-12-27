@@ -1,0 +1,7 @@
+// [D-1210] İki `d1210_saf`: kaynaktan T046; arayüzden okununca T046 yok, `orta`nın çağırdığı yanındakidir ve görev başlatır (L002).
+kullan d1210_saf;
+kullan d1210_dizin::orta;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    ver orta::komsudan(y, y) + d1210_saf::f(y, y);
+}

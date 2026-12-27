@@ -53,8 +53,8 @@ def konumlar(asli, der, temel, korpus, isci):
         ad, _, kip, _, _, dizi, yapi = satir.split("\t")
         if kip in ("tanı", "modül", "ret") and dizi != "-":
             bek[ad]["sonuç"] = json.loads(dizi)
-        elif yapi != "-" and "tanı" in json.loads(yapi):
-            bek[ad]["sonuç"] = json.loads(yapi)["tanı"]
+        elif yapi != "-" and isinstance(y := json.loads(yapi), dict) and "tanı" in y:
+            bek[ad]["sonuç"] = y["tanı"]
     for ad, ornekler in dil_denetle.oku(dil_denetle.TANIM.read_text(encoding="utf-8")).items():
         for i, (o, s) in enumerate(ornekler):
             if s:

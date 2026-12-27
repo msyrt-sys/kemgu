@@ -1,0 +1,2 @@
+// [D-1210] Yalnız kanala gönderir, görev başlatmaz.
+genel işlev gonder(k: kanal<Dizi<tam32>>, a: Dizi<tam32>) { kanal_gönder(k, a); }

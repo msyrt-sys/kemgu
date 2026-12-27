@@ -112,7 +112,8 @@ def kucult(w, ad):
         metin = ir.read_text(encoding='utf-8')
         tanim = set(re.findall(r'^(?:define [^@\n]*)?@([\w.$]+)(?:\(| = )', metin, re.M))
         asm = ' '.join(re.findall(r'asm sideeffect[^"]*"([^"]*)"', metin))
-        koru = tanim & (dis | set(re.findall(r'[\w.$]+', asm)) | {'main', 'kem_tik', 'kem_bump', 'kem_bos'})
+        koru = tanim & (dis | set(re.findall(r'[\w.$]+', asm)) | {'main', 'kem_tik', 'kem_bump', 'kem_bos',
+                                                                               'memcpy', 'memmove', 'memset'})   # LLVM sonradan üretir
         ir.write_bytes(kos(arac('opt'), '-S', '-passes=internalize,globaldce',
                            '-internalize-public-api-list=' + ','.join(sorted(koru)), ir))
         if ir.stat().st_size >= len(metin.encode()):
@@ -147,6 +148,10 @@ def derle(w, ad, *, sabotaj=None, tahliye=False, derleyici='build/codegen', konu
     (w / 'ham.ll').write_bytes(ham)
     (w / 'k.ll').write_bytes(kos(arac('awk'), '-f', KOK / 'test/strip_defined_declares.awk', w / 'ham.ll'))
     kucult(w, ad)
+    # LLVM `malloc` + `memset`i `calloc`a çevirir; çekirdekte `calloc` yok. IR girdisinde -fno-builtin etkisiz.
+    metin, n = re.subn(r'^(define .*\)(?: #\d+)?) \{$', r'\1 "no-builtin-calloc" {', (w / 'k.ll').read_text(encoding='utf-8'), flags=re.M)
+    assert n, 'özniteliği taşıyacak tanım yok'
+    (w / 'k.ll').write_text(metin, encoding='utf-8')
     elf = w / 'k.elf'
     if ad == 'arm':
         kos(arac('clang'), '-target', 'aarch64-unknown-none', '-ffreestanding', '-nostdlib', '-O2',

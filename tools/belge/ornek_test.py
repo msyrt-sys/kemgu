@@ -106,7 +106,8 @@ class Belge(unittest.TestCase):
         ders = Path("belgeler/kitap/15-hatalar.md").read_text(encoding="utf-8")
         baslik = re.findall(r"^## (\w+) · ", ders, re.M)
         self.assertEqual(len(set(baslik)), 15)
-        self.assertLessEqual(set(baslik), {k for k, _ in say.most_common(20)})
+        esik = say.most_common(20)[-1][1]   # 20. sırayla eşit sayıda görülen kodlar da sayılır
+        self.assertLessEqual(set(baslik), {k for k, n in say.items() if n >= esik})
         self.assertEqual(re.findall(r"<!-- ret (\w+) -->", ders), baslik)
 
     def test_cikis(self):

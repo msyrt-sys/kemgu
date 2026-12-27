@@ -308,6 +308,8 @@ A bunlara dokunmadan uygulanırsa **metin çöpü sızmaya devam eder**. Bu, A2'
 - **Yönlendirme tablosu (Cheney).** Aynı nesne bir kez kopyalanır; paylaşım ve döngüsel grafik
   korunur (`Dizi<Dugum>` kendi başlığını içerebilir). Ziyaret kümesi R dışı nesneleri de kapsar,
   böylece döngüsel bir R dışı grafikte izleme sonsuza dek yürümez.
+- **R geç açılır (konak, D-1166).** Döngü, işlevin bölgesinde eşik kadar yer harcayana dek sıradan döngüdür; birkaç turda `ver` ile
+  çıkan döngü bölge açmaz. Çekirdekte R döngü başında açılır.
 - **Kopyalar yeni bir R' bölgesine gider.** R topluca serbest bırakılır ve R' yeni döngü bölgesi
   olur.
 - **R dışındaki nesneler asla taşınmaz.** Ana bölgedeki açılış verisinin adresi bir tamsayıda
@@ -459,8 +461,8 @@ yapıyor. `mv` = okuma + `Yaz` planı + `DosyaSil` planı (`kd_kopyala`) → çe
 1. **Bölgede duran her `metin` ayrı bir tahsisin başıdır.** Metin üreten yerleşikler her çağrıda taze
    tahsis yapar. Güvenli kodda bir tahsisin ortasını gösteren `metin` yoktur. → Yönlendirme tablosu
    başlangıç adresiyle anahtarlanabilir.
-2. **`metin` tipli opak tutamaklar bölge dışındadır:** `bellek_al` → `malloc`, `dosya_oku` → `malloc`
-   tamponu, `dosya_ac` → `FILE*`, kilit/semafor/bariyer → runtime nesnesi, `arg_al` → argv. Üyelik
+2. **Bölge dışındaki `metin` değerleri:** `bellek_al` → `malloc`, `dosya_oku` → `malloc` tamponu, `arg_al` → argv.
+   (Kilit, semafor, bariyer, soket ve dosya tutamaçları D-1205'ten beri `metin` değil, nesilli `i64`tür.) Üyelik
    sınaması kesin kaldıkça (yalnız R blokları) bunlar asla "metin olarak kopyalanmaz". ⚠ Sınama
    gevşetilirse (ör. "ana bölge veya R") bu tutamaklar NUL'a kadar kopyalanıp bozulur → A1 birim
    testi: opak tutamak taşınmaz.

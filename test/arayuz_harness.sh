@@ -3,6 +3,7 @@
 # Ayrık derleme `--arayuz` çıktısının yalnız imza değişince değişmesine dayanır:
 #   GÖVDE: test/arayuz/govde_*.kem → arayüz `taban.kem` ile AYNI (gövde, yorum, boşluk, parametre adı, gizli öğe).
 #   İMZA : test/arayuz/imza_*.kem → arayüz tabandan ve birbirinden FARKLI (her biri tek bir imza özelliğini değiştirir).
+#   GÖREV: test/arayuz/gorev.beklenen → test/moduller/ana_d1210_* yalnız arayüzlerle derlenince beklenen tanılar.
 # Çıktının kendisi calistir_altin_cikti'da donuktur.
 set -u
 CODEGEN="${CODEGEN:-build/codegen${EXE=}}"
@@ -29,6 +30,18 @@ done
 for k in $(cut -d' ' -f1 "$W/karmalar" | sort | uniq -d); do
     echo "  🔴 İMZA: iki ikiz AYNI arayüzü verdi: $(command grep "^$k" "$W/karmalar" | cut -d' ' -f2 | tr '\n' ' ')"; hata=1
 done
+# [D-1210] Görev başlatan işlev kaç modül ötede olursa olsun tanı ARAYÜZDEN de aynıdır. Kaynaklar $W/yok'ta yoktur: yalnız .kemi okunur.
+gorev=0; mkdir -p "$W/ay/d1210_dizin" "$W/yok"
+for f in test/moduller/d1210_*.kem test/moduller/d1210_dizin/*.kem; do
+    m=${f#test/moduller/}; "$CODEGEN" --arayuz "$f" > "$W/ay/${m%.kem}.kemi" || { echo "  🔴 GÖREV $m: arayüz üretilemedi"; hata=1; }
+done
+while IFS=$'\t' read -r b bek; do
+    gorev=$((gorev+1)); cp "test/moduller/$b.kem" "$W/yok/"
+    if command grep -q "JENERIK" "$W/ay/d1210_alt.kemi"; then cp test/moduller/d1210_alt.kem "$W/yok/"; fi   # generic ve `uygula` kaynaktan okunur
+    ol=$("$CODEGEN" --checkdump --arayuz-dizini "$W/ay" "$W/yok/$b.kem" | tr '\t\n' ': ')
+    [ "$ol" = "$bek " ] || { echo "  🔴 GÖREV $b: beklenen '$bek', olan '$ol'"; hata=1; }
+done < "$d/gorev.beklenen"
+[ "$gorev" -gt 5 ] || { echo "🔴 test/arayuz/gorev.beklenen eksik ($gorev)"; hata=1; }
 [ "$govde" -gt 1 ] && [ "$imza" -gt 1 ] || { echo "🔴 test/arayuz ikizleri eksik (govde=$govde imza=$imza)"; hata=1; }
-[ "$hata" -eq 0 ] && { echo "=== modül arayüzü: gövde ikizi $govde · imza ikizi $imza ==="; exit 0; }
+[ "$hata" -eq 0 ] && { echo "=== modül arayüzü: gövde ikizi $govde · imza ikizi $imza · arayüzden görev tanısı $gorev ==="; exit 0; }
 echo "=== modül arayüzü: BAŞARISIZ ==="; exit 2

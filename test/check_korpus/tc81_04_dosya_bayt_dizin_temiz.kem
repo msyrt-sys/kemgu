@@ -1,6 +1,6 @@
 // [D-804] POZİTİF — bayt ve dizin yerleşiklerinin doğru kullanımı; tanı ÜRETMEMELİ (imza + dönüş tipleri).
 işlev f() -> tam32 {
-    değişken h: metin = dosya_ac("x.bin", "yazma");
+    değişken h: DosyaTutamacı = dosya_ac("x.bin", "yazma");
     dosya_bayt_yaz(h, 65);
     dosya_kapat(h);
     değişken r: tam32 = dosya_dizin_olustur("d");

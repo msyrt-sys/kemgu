@@ -15,9 +15,9 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `alan(kanal<T>) -> alan<T>` | bağlamsal | Kanalın alıcı ucunu seçer. |
 | `arg_al(tam32) -> metin` | normal | İndisle komut satırı argümanını okur. |
 | `arg_sayi() -> tam32` | normal | Komut satırı argüman sayısını verir. |
-| `bariyer_bekle(metin) -> boş` | normal | Katılımcıların buluşmasını bekler. |
-| `bariyer_olustur(tam32) -> metin` | normal | Katılımcı sayısıyla bariyer kurar. |
-| `bariyer_yok(metin) -> boş` | normal | Bariyer kaynağını kaldırır. |
+| `bariyer_bekle(BariyerTutamacı) -> boş` | normal | Katılımcıların buluşmasını bekler. |
+| `bariyer_olustur(tam32) -> BariyerTutamacı` | normal | Katılımcı sayısıyla bariyer kurar. |
+| `bariyer_yok(BariyerTutamacı) -> boş` | normal | Bariyer kaynağını kaldırır; bekleyen varsa panik. |
 | `bellek_al(tam64) -> metin` | normal | İstenen bayt sayısı kadar ham alan ayırır. |
 | `bellek_kopyala(metin, metin, tam64) -> metin` | normal | Kaynaktan hedefe belirtilen bayt sayısını kopyalar. |
 | `bellek_serbest(metin) -> boş` | normal | Ayrılmış ham alanı bırakır. |
@@ -34,21 +34,21 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `dizi_olustur(tam32) -> Dizi<T>` | ayrılmış | Başlangıç kapasitesiyle boş dizi oluşturur. |
 | `dizi_yaz(Dizi<T>, tam32, T) -> boş` | ayrılmış | İndisteki öğeyi değiştirir. |
 | `dondur(&değişken T) -> &T` | ayrılmış | Okuma başvurusu verir. |
-| `dosya_ac(metin, metin) -> metin` | normal | Yol ve kipten dosya tutamacı alır. Kip `okuma`, `yazma` (varsa içeriği siler) ya da `ekleme`dir; başka kipte ve açılamayan dosyada tutamaç geçersizdir. |
-| `dosya_bayt_oku(metin) -> tam32` | normal | Tutamaçtan bir bayt okur. |
-| `dosya_bayt_yaz(metin, tam32) -> tam32` | normal | Tutamaca bir bayt yazar. |
+| `dosya_ac(metin, metin) -> DosyaTutamacı` | normal | Yol ve kipten dosya tutamacı alır. Kip `okuma`, `yazma` (varsa içeriği siler) ya da `ekleme`dir; başka kipte ve açılamayan dosyada tutamaç geçersizdir. |
+| `dosya_bayt_oku(DosyaTutamacı) -> tam32` | normal | Tutamaçtan bir bayt okur. |
+| `dosya_bayt_yaz(DosyaTutamacı, tam32) -> tam32` | normal | Tutamaca bir bayt yazar. |
 | `dosya_boyut(metin) -> tam64` | normal | Dosya boyutunu bayt olarak bildirir; okunamazsa -1 döner. |
 | `dosya_dizin_listele(metin) -> metin` | normal | Dizin girdilerini metinde listeler. |
 | `dosya_dizin_olustur(metin) -> tam32` | normal | Dizin oluşturma sonucunu verir. |
 | `dosya_dizin_sil(metin) -> tam32` | normal | Dizin silme sonucunu verir. |
 | `dosya_dizin_var_mi(metin) -> mantıksal` | normal | Dizin varlığını sınar. |
-| `dosya_gecerli(metin) -> mantıksal` | normal | Dosya tutamacının geçerliliğini sınar. |
-| `dosya_gecersiz() -> metin` | normal | Geçersiz dosya tutamacı üretir. |
-| `dosya_kapat(metin) -> boş` | normal | Dosya tutamacını kapatır. |
-| `dosya_oku(metin) -> metin` | normal | Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `dosya_gecerli` ile geçersizdir. |
+| `dosya_gecerli(DosyaTutamacı) -> mantıksal` | normal | Tutamacın açık bir dosyayı gösterdiğini sınar. |
+| `dosya_gecersiz() -> DosyaTutamacı` | normal | Geçersiz dosya tutamacı üretir. |
+| `dosya_kapat(DosyaTutamacı) -> boş` | normal | Dosya tutamacını kapatır; kapalı tutamaçta panik. |
+| `dosya_oku(metin) -> metin` | normal | Yoldaki dosyanın tamamını metin olarak okur; okunamazsa sonuç `metin_gecerli` ile geçersizdir. |
 | `dosya_sil(metin) -> tam32` | normal | Dosyayı silme sonucunu verir. |
 | `dosya_var_mi(metin) -> mantıksal` | normal | Yoldaki dosyanın var ve okunabilir olduğunu sınar; okuma izni yoksa yanlıştır. |
-| `dosya_yaz(metin, metin) -> tam32` | normal | Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner. |
+| `dosya_yaz(DosyaTutamacı, metin) -> tam32` | normal | Tutamaca metin yazıp bayt sayısını döner; boş metin tamponu boşaltır, önceki yazmalardan biri başarısızsa -1 döner. |
 | `dosya_yeniden_adlandir(metin, metin) -> tam32` | normal | Eski yolu yeni ada taşır. |
 | `geri_al(yetki<R>) -> boş` | anahtar | Yetkiyi iptal edip tüketir. |
 | `gönderen(kanal<T>) -> gönderen<T>` | bağlamsal | Kanalın gönderici ucunu seçer. |
@@ -61,10 +61,10 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `kanal_gönder(kanal<T>, T) -> boş` | ayrılmış | Kuyruğa koyar. Gönderici ucu da kabul edilir. |
 | `kanal_oluştur(tam32) -> kanal<T>` | ayrılmış | Kapasite ile kanal kurar; 0 ya da eksi kapasite 16 öğe demektir. Dolu kanala gönderen, boş kanaldan alan bekler. |
 | `kesirli_metin(kesirli64) -> metin` | normal | Kesirli değeri metne çevirir. |
-| `kilit_al(metin) -> boş` | normal | Kilidi edinene dek bekler. |
-| `kilit_birak(metin) -> boş` | normal | Tutulan kilidi bırakır. |
-| `kilit_olustur() -> metin` | normal | Yeni kilit tutamacı verir. |
-| `kilit_yok(metin) -> boş` | normal | Kilit kaynağını kaldırır. |
+| `kilit_al(KilitTutamacı) -> boş` | normal | Kilidi edinene dek bekler. |
+| `kilit_birak(KilitTutamacı) -> boş` | normal | Tutulan kilidi bırakır. |
+| `kilit_olustur() -> KilitTutamacı` | normal | Yeni kilit tutamacı verir. |
+| `kilit_yok(KilitTutamacı) -> boş` | normal | Kilit kaynağını kaldırır; tutulan kilitte panik. |
 | `kod_gecerli(tam32) -> mantıksal` | normal | Kod noktasının metinde gösterilebilirliğini sınar. |
 | `kod_metin(tam32) -> metin` | normal | Kod noktasını UTF-8 metne çevirir. |
 | `metin_baslar(metin, metin) -> mantıksal` | normal | Öneki sınar. |
@@ -77,6 +77,7 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `metin_buyuk_ascii(metin) -> metin` | normal | Yalnız ASCII küçük harflerini büyütür. |
 | `metin_buyuk_tr(metin) -> metin` | normal | Türkçe büyük harf dönüşümünü açıkça seçer. |
 | `metin_esit(metin, metin) -> mantıksal` | normal | İçerikleri karşılaştırır. |
+| `metin_gecerli(metin) -> mantıksal` | normal | Okunamayan dosya, dizin ya da soketten gelen metni boş metinden ayırır. |
 | `metin_icerir(metin, metin) -> mantıksal` | normal | Alt metin varlığını sınar. |
 | `metin_kes(metin, tam32, tam32) -> metin` | normal | Başlangıç ve uzunlukla bir bayt dilimi seçer; eksi başlangıç 0, eksi uzunluk metnin kalanıdır. |
 | `metin_kesirli(metin) -> kesirli64` | normal | Metni kesirli sayı olarak ayrıştırır. |
@@ -101,16 +102,16 @@ Bu tabloyu `python3 tools/belge/dil_uret.py --yaz` üretir.
 | `otp_anahtar_uret(metin, tam32) -> tam32` | normal | Anahtar dosyası üretme işleminin durumunu verir. |
 | `otp_xor_uygula(metin, metin, metin) -> tam32` | normal | Dosya dönüşümünün durumunu verir. |
 | `sabitsüre_olustur(T) -> sabitsüre<T>` | ayrılmış | Sabit süre etiketini ekler. |
-| `semafor_al(metin) -> boş` | normal | Bir izin bekler ve alır. |
-| `semafor_birak(metin) -> boş` | normal | Bir izin ekler. |
-| `semafor_olustur(tam32) -> metin` | normal | Başlangıç sayacıyla semafor kurar. |
-| `semafor_yok(metin) -> boş` | normal | Semafor kaynağını kaldırır. |
-| `soket_al(metin, tam32) -> metin` | normal | Verilen sınır içinde veri okur. |
-| `soket_baglan(yetki<Soket>, metin, tam32) -> metin` | ayrılmış | Bağlantı tutamacı verir. |
-| `soket_gecerli(metin) -> mantıksal` | normal | Soket tutamacının geçerliliğini sınar. |
-| `soket_gonder(metin, metin) -> tam32` | normal | Tutamaç üzerinden metin gönderir. |
-| `soket_kapat(metin) -> tam32` | normal | Bağlantıyı kapatır ve sonucu verir. |
-| `soket_zaman_asimi(metin, tam32) -> tam32` | normal | Tutamaç için bekleme süresini ayarlar. |
+| `semafor_al(SemaforTutamacı) -> boş` | normal | Bir izin bekler ve alır. |
+| `semafor_birak(SemaforTutamacı) -> boş` | normal | Bir izin ekler. |
+| `semafor_olustur(tam32) -> SemaforTutamacı` | normal | Başlangıç sayacıyla semafor kurar. |
+| `semafor_yok(SemaforTutamacı) -> boş` | normal | Semafor kaynağını kaldırır; bekleyen varsa panik. |
+| `soket_al(SoketTutamacı, tam32) -> metin` | normal | Verilen sınır içinde veri okur. |
+| `soket_baglan(yetki<Soket>, metin, tam32) -> SoketTutamacı` | ayrılmış | Bağlantı tutamacı verir. |
+| `soket_gecerli(SoketTutamacı) -> mantıksal` | normal | Tutamacın açık bir bağlantıyı gösterdiğini sınar. |
+| `soket_gonder(SoketTutamacı, metin) -> tam32` | normal | Tutamaç üzerinden metin gönderir. |
+| `soket_kapat(SoketTutamacı) -> tam32` | normal | Bağlantıyı kapatır ve sonucu verir. |
+| `soket_zaman_asimi(SoketTutamacı, tam32) -> tam32` | normal | Tutamaç için bekleme süresini ayarlar. |
 | `soket_zaman_asti() -> mantıksal` | normal | Son işlemin zaman aşımını sınar. |
 | `sıfır() -> T` | ayrılmış | Beklenen sayısal tipin sıfır değerini verir. |
 | `tam_metin(tam64) -> metin` | normal | Tamsayıyı ondalık metne çevirir. |

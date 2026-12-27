@@ -288,6 +288,29 @@ küresel değişken kem_tah_son_yeni: tam64 = 0;        // son kem_tah_tasi: yen
     }
     ver d;
 }
+// [D-1137] Büyük yapıyı dizi gözesinden okuyup yazmayı LLVM `memmove`a çevirir (çakışmadığını bilemez).
+çıplak işlev memmove(d: *tam8, s: *tam8, n: tam64) -> *tam8 {
+    değişken da: tam64 = d olarak tam64;
+    değişken sa: tam64 = s olarak tam64;
+    değişken i: tam64 = 0;
+    eğer (da olarak dtam64) <= (sa olarak dtam64) {   // `memcpy` çağrılmaz: LLVM o ada çakışmazlık varsayımı ekler
+        iken i < n {
+            değişken ks: *tam8 = (sa + i) olarak *tam8;
+            değişken kd: *tam8 = (da + i) olarak *tam8;
+            *kd = *ks;
+            i = i + 1;
+        }
+        ver d;
+    }
+    i = n - 1;
+    iken i >= 0 {
+        değişken sp: *tam8 = (sa + i) olarak *tam8;
+        değişken dp: *tam8 = (da + i) olarak *tam8;
+        *dp = *sp;
+        i = i - 1;
+    }
+    ver d;
+}
 çıplak işlev memset(d: *tam8, c: tam32, n: tam64) -> *tam8 {
     değişken cb: tam8 = c olarak tam8;             // düşük bayt
     değişken i: tam64 = 0;

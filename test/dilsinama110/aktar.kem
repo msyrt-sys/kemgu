@@ -1,0 +1,2 @@
+// Modül sınırındaki tip çıkarımı ve değer aktarımı.
+genel işlev dışarıdan<T>(x: T) -> T { ver x; }

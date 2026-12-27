@@ -1,0 +1,6 @@
+// [D-1210] Görev başlatan tek şey gövdedeki bir kapanıştır; değer olarak çağrılınca L002.
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken n = |a: Dizi<tam32>, b: Dizi<tam32>| { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } };
+    ver n(y, y);
+}

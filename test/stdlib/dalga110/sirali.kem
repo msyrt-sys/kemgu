@@ -1,0 +1,8 @@
+işlev sına(s: metin) {
+    değişken d = hizli_sirala(sayılar(s));
+    dök(d);
+    yazdir_tam(sirali_konum(d, 0));
+    dök(sirali_ekle(d, 0));
+    dök(birlestir_sirali(d, [-3, 4]));
+    işaret(sirali_dogrula(d));
+}

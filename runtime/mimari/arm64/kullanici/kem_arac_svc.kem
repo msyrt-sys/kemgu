@@ -4,6 +4,7 @@ küresel değişken kat_tampon: tam64=0;
 küresel değişken kat_svc_bellek: tam64=0;
 küresel değişken kat_yazilan: tam32=0;
 küresel değişken kat_okuma_hatasi: mantıksal=yanlış;
+küresel değişken kat_cikis_adresi: tam64=0;   // çıkış kodunun yazıldığı yer; `_start` kurar
 
 çıplak işlev kat_metin(p: tam64) -> metin {
     değişken a: *metin=(&p) olarak *metin;
@@ -69,18 +70,22 @@ küresel değişken kat_okuma_hatasi: mantıksal=yanlış;
     eğer kat_tampon!=0 { kdl_yaz_karakter(b); }
     eğer b==10 {
         eğer kat_tampon!=0 { kat_bosalt(); }
-        kul_afd_svc(13,134,0,0);
+        kat_cik(134,kat_cikis_adresi);
     }
 }
 çıplak işlev kdl_panik(s: metin) {
+    eğer kat_tampon!=0 { kat_bosalt(); }
     kat_satir(s);
-    kul_afd_svc(13,134,0,0);
+    kat_cik(134,kat_cikis_adresi);
 }
 çıplak işlev kdl_mimari_dizi_oob(i: tam32,n: tam32) { kdl_panik("kemgu: dizi araligi"); }
 
+// Dönmez: çıkış çağrısından sonra süreç zamanlayıcı kesmesine dek koşmayı sürdürür, panikleyen işlev kaldığı yerden devam ederdi.
 çıplak işlev kat_cik(durum: tam64,sonuc: tam64) {
-    değişken p: *tam64=sonuc olarak *tam64;
-    *p=durum;
+    eğer sonuc!=0 {
+        değişken p: *tam64=sonuc olarak *tam64;
+        *p=durum;
+    }
     kul_afd_svc(13,durum,0,0);
     güvensiz { satıriçi_asm { mimari: arm64 şablon: r#"b ."# } }
 }

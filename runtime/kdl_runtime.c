@@ -57,6 +57,9 @@
 #include <io.h>          /* _setmode */
 #endif
 #include "kdl_bolge.h"   /* V2-F4.1: bölge (region) arena allokatörü (F4.0/D-099) */
+#ifdef KDL_ASAN
+#include <sanitizer/asan_interface.h>
+#endif
 
 /* === V2-F4.1 (D-100): sızan tahsisleri global bölgeye yönlendir ===
  * array (KdlDizi descriptor + büyüme) ve yeni-metin döndüren kdl_metin_*
@@ -132,6 +135,170 @@ static void *kdl_sizan_al(uint64_t n) {
 #define KDL_THREAD_POSIX 1
 #endif
 
+/* ============================================================================
+ * [D-1205] NESİLLİ TUTAMAÇ (G227): kilit, semafor, bariyer, dosya, soket.
+ *
+ * Tutamaç işaretçi değildir: (yuva sırası 32 bit | nesil 32 bit). Yuvalar parça parça ayrılır, taşınmaz ve geri verilmez;
+ * kapanan yuva serbest listesinden yeniden kullanılır. Açık yuvanın nesli TEKtir; açma ve kapama nesli bir artırır. Kapatılmış
+ * tutamacın nesli tutmaz: kullanım panik verir (öncesinde use-after-free / çift free). Nesli dolan yuva bir daha verilmez.
+ * 0 hiçbir zaman geçerli değildir (nesil tek olamaz).
+ *
+ * Yuvanın muteksi ve koşulu yuva ilk kullanıldığında bir kez kurulur, hiç yok edilmez: aramadan sonra yuva başkasına geçse bile
+ * geç kalan görev geçerli bir muteks alır ve nesli yeniden sorunca panik verir.
+ * ========================================================================= */
+enum { KDL_TUT_KILIT = 1, KDL_TUT_SEMAFOR, KDL_TUT_BARIYER, KDL_TUT_DOSYA, KDL_TUT_SOKET };
+#define KDL_YUVA_PARCA 1024u   /* parçadaki yuva */
+#define KDL_YUVA_DIZIN 4096u   /* parça sayısı tavanı: 4 milyon eşzamanlı açık tutamaç */
+
+#ifdef KDL_THREAD_WIN
+typedef SRWLOCK KdlMtx;
+typedef CONDITION_VARIABLE KdlKosul;
+#define KDL_MTX_ILK SRWLOCK_INIT
+static int kdl_mtx_kur(KdlMtx *m, KdlKosul *c) { InitializeSRWLock(m); InitializeConditionVariable(c); return 1; }
+static int kdl_mtx_dene(KdlMtx *m) { return TryAcquireSRWLockExclusive(m) != 0; }
+static void kdl_mtx_al(KdlMtx *m) { AcquireSRWLockExclusive(m); }
+static void kdl_mtx_birak(KdlMtx *m) { ReleaseSRWLockExclusive(m); }
+static void kdl_kosul_bekle(KdlKosul *c, KdlMtx *m) { SleepConditionVariableSRW(c, m, INFINITE, 0); }
+static void kdl_kosul_bir(KdlKosul *c) { WakeConditionVariable(c); }
+static void kdl_kosul_hep(KdlKosul *c) { WakeAllConditionVariable(c); }
+#elif defined(KDL_THREAD_POSIX)
+typedef pthread_mutex_t KdlMtx;
+typedef pthread_cond_t KdlKosul;
+#define KDL_MTX_ILK PTHREAD_MUTEX_INITIALIZER
+static int kdl_mtx_kur(KdlMtx *m, KdlKosul *c) { return pthread_mutex_init(m, NULL) == 0 && pthread_cond_init(c, NULL) == 0; }
+static int kdl_mtx_dene(KdlMtx *m) { return pthread_mutex_trylock(m) == 0; }
+static void kdl_mtx_al(KdlMtx *m) { pthread_mutex_lock(m); }
+static void kdl_mtx_birak(KdlMtx *m) { pthread_mutex_unlock(m); }
+static void kdl_kosul_bekle(KdlKosul *c, KdlMtx *m) { pthread_cond_wait(c, m); }
+static void kdl_kosul_bir(KdlKosul *c) { pthread_cond_signal(c); }
+static void kdl_kosul_hep(KdlKosul *c) { pthread_cond_broadcast(c); }
+#else   /* tek görev: kilit işlemsizdir */
+typedef int KdlMtx;
+typedef int KdlKosul;
+#define KDL_MTX_ILK 0
+static int kdl_mtx_kur(KdlMtx *m, KdlKosul *c) { *m = 0; *c = 0; return 1; }
+static int kdl_mtx_dene(KdlMtx *m) { (void)m; return 1; }
+static void kdl_mtx_al(KdlMtx *m) { (void)m; }
+static void kdl_mtx_birak(KdlMtx *m) { (void)m; }
+static void kdl_kosul_bir(KdlKosul *c) { (void)c; }
+static void kdl_kosul_hep(KdlKosul *c) { (void)c; }
+#endif
+
+typedef struct {
+    _Atomic uint32_t nesil;      /* tek = açık */
+    _Atomic uint32_t tur;        /* KDL_TUT_*; açılırken yazılır */
+    _Atomic uint32_t kullanan;   /* dosya/soket: süren işlem */
+    _Atomic uint64_t tutan;      /* kilidi alan görevin kimliği; 0 = alınmamış */
+    uint32_t sonraki;            /* serbest listesi (sıra + 1; 0 = son) */
+    int32_t kurulu;              /* muteks/koşul kuruldu mu */
+    int32_t sayac;               /* semafor izni; bariyer hedefi */
+    int32_t vardi;               /* semafor/bariyer: bekleyen (muteks altında) */
+    int32_t uyuyan;              /* bariyer: bekleme çağrısından henüz çıkmamış (muteks altında) */
+    uint32_t gecis;              /* bariyer turu; yeniden kullanımda sıfırlanmaz */
+    void *nesne;                 /* FILE * ya da KdlSoket * */
+    KdlMtx mtx;
+    KdlKosul kosul;
+} KdlYuva;
+
+static _Atomic(KdlYuva *) kdl_yuva_parca[KDL_YUVA_DIZIN];
+static KdlMtx kdl_yuva_mtx = KDL_MTX_ILK;   /* aşağıdaki ikisi */
+static uint32_t kdl_yuva_serbest;           /* sıra + 1; 0 = boş liste */
+static uint32_t kdl_yuva_sayi;              /* bugüne dek açılmış yuva */
+
+static KdlYuva *kdl_yuva_yer(uint32_t sira) {
+    if (sira >= KDL_YUVA_PARCA * KDL_YUVA_DIZIN) return NULL;
+    KdlYuva *b = atomic_load_explicit(&kdl_yuva_parca[sira / KDL_YUVA_PARCA], memory_order_acquire);
+    return b ? &b[sira % KDL_YUVA_PARCA] : NULL;
+}
+
+/* Kapalı bir yuva verir; açan `kdl_yuva_ac`tır. NULL: bellek ya da tavan bitti. */
+static KdlYuva *kdl_yuva_al(uint32_t *sira) {
+    KdlYuva *y = NULL;
+    kdl_mtx_al(&kdl_yuva_mtx);
+    if (kdl_yuva_serbest) {
+        *sira = kdl_yuva_serbest - 1;
+        y = kdl_yuva_yer(*sira);
+        kdl_yuva_serbest = y->sonraki;
+    } else if (kdl_yuva_sayi < KDL_YUVA_PARCA * KDL_YUVA_DIZIN) {
+        *sira = kdl_yuva_sayi;
+        if (*sira % KDL_YUVA_PARCA == 0) {
+            KdlYuva *b = (KdlYuva *)calloc(KDL_YUVA_PARCA, sizeof(KdlYuva));
+            if (b) atomic_store_explicit(&kdl_yuva_parca[*sira / KDL_YUVA_PARCA], b, memory_order_release);
+        }
+        y = kdl_yuva_yer(*sira);
+        if (y && !y->kurulu) {
+            if (kdl_mtx_kur(&y->mtx, &y->kosul)) y->kurulu = 1;
+            else y = NULL;
+        }
+        if (y) kdl_yuva_sayi++;
+    }
+    kdl_mtx_birak(&kdl_yuva_mtx);
+    return y;
+}
+
+static uint64_t kdl_yuva_ac(KdlYuva *y, uint32_t sira, uint32_t tur) {
+    uint32_t n = atomic_load_explicit(&y->nesil, memory_order_relaxed) + 1u;
+    atomic_store_explicit(&y->tur, tur, memory_order_relaxed);
+    atomic_store(&y->nesil, n);
+    return ((uint64_t)sira << 32) | n;
+}
+
+/* Nesli artırılmış (kapanmış) yuvayı listeye koyar. */
+static void kdl_yuva_ver(KdlYuva *y, uint32_t sira) {
+    if (atomic_load_explicit(&y->nesil, memory_order_relaxed) == UINT32_MAX - 1u) return;   /* nesil doldu: emekli */
+    kdl_mtx_al(&kdl_yuva_mtx);
+    y->sonraki = kdl_yuva_serbest;
+    kdl_yuva_serbest = sira + 1;
+    kdl_mtx_birak(&kdl_yuva_mtx);
+}
+
+static void kdl_yuva_kapali(void) { kdl_panik("kapatilmis tutamac kullanildi"); }
+
+static KdlYuva *kdl_yuva_yeri(uint64_t h) {
+    KdlYuva *y = kdl_yuva_yer((uint32_t)(h >> 32));
+    if (h == 0 || !y) kdl_panik("gecersiz tutamac");
+    return y;
+}
+static void kdl_yuva_sor(KdlYuva *y, uint64_t h, uint32_t tur) {
+    if (!(h & 1u)) kdl_panik("gecersiz tutamac");   /* [D-1206] çift nesil kapalı yuvanınkidir */
+    if (atomic_load(&y->nesil) != (uint32_t)h) kdl_yuva_kapali();
+    if (atomic_load_explicit(&y->tur, memory_order_relaxed) != tur) kdl_panik("tutamacin turu uymuyor");
+}
+/* Açık ve beklenen türde yuva; değilse panik. */
+static KdlYuva *kdl_yuva_bul(uint64_t h, uint32_t tur) {
+    KdlYuva *y = kdl_yuva_yeri(h);
+    kdl_yuva_sor(y, h, tur);
+    return y;
+}
+
+/* Dosya ve soket: işlem sürerken kapatılamaz. Giren önce sayaçta görünür, sonra nesli sorar; kapatan önce nesli artırır, sonra
+ * sayaca bakar (ikisi de sıralı tutarlı): ya giren kapandığını görür ya kapatan işlemi. */
+static KdlYuva *kdl_yuva_gir(uint64_t h, uint32_t tur) {
+    KdlYuva *y = kdl_yuva_yeri(h);
+    atomic_fetch_add(&y->kullanan, 1u);
+    kdl_yuva_sor(y, h, tur);
+    return y;
+}
+static void kdl_yuva_cik(KdlYuva *y) { atomic_fetch_sub_explicit(&y->kullanan, 1u, memory_order_release); }
+static void *kdl_yuva_kapat(uint64_t h, uint32_t tur) {
+    KdlYuva *y = kdl_yuva_yeri(h);
+    uint32_t n = (uint32_t)h;
+    void *nesne;
+    if (!(h & 1u)) kdl_panik("gecersiz tutamac");
+    if (!atomic_compare_exchange_strong(&y->nesil, &n, (uint32_t)h + 1u)) kdl_yuva_kapali();
+    if (atomic_load_explicit(&y->tur, memory_order_relaxed) != tur) kdl_panik("tutamacin turu uymuyor");
+    if (atomic_load(&y->kullanan) != 0) kdl_panik("islem surerken tutamac kapatildi");
+    nesne = y->nesne;
+    y->nesne = NULL;
+    kdl_yuva_ver(y, (uint32_t)(h >> 32));
+    return nesne;
+}
+static int32_t kdl_yuva_acik(uint64_t h, uint32_t tur) {   /* `dosya_gecerli`, `soket_gecerli` */
+    KdlYuva *y = h ? kdl_yuva_yer((uint32_t)(h >> 32)) : NULL;
+    return y && (h & 1u) && atomic_load_explicit(&y->nesil, memory_order_acquire) == (uint32_t)h
+        && atomic_load_explicit(&y->tur, memory_order_relaxed) == tur;
+}
+
 /* === D.1 IO === */
 
 void kdl_yazdir_metin(const char *s) {
@@ -177,28 +344,37 @@ void kdl_yazdir_mantiksal(_Bool b) {
     fputc('\n', stdout);
 }
 
-/* karakter -> UTF-8 byte dizisine cevirip yazdir.
- * KEMGU 'karakter' tipi i32 (Unicode code point). */
+/* karakter -> UTF-8 byte dizisi (1-4 bayt). KEMGU 'karakter' tipi i32 (Unicode code point).
+ * [D-1165] G130: kod noktasi olmayan deger (eksi, U+10FFFF ustu, vekil) U+FFFD yazilir; cekirdek
+ * esi `kdl_runtime_yazdir_bare.c` ayni kurali uygular. */
+static int kdl_utf8_kodla(int32_t cp, unsigned char buf[4]) {
+    uint32_t c = (uint32_t)cp;
+    if (c > 0x10FFFFu || (c >= 0xD800u && c <= 0xDFFFu)) c = 0xFFFDu;
+    if (c < 0x80u) {
+        buf[0] = (unsigned char)c;
+        return 1;
+    }
+    if (c < 0x800u) {
+        buf[0] = (unsigned char)(0xC0u | (c >> 6));
+        buf[1] = (unsigned char)(0x80u | (c & 0x3Fu));
+        return 2;
+    }
+    if (c < 0x10000u) {
+        buf[0] = (unsigned char)(0xE0u | (c >> 12));
+        buf[1] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
+        buf[2] = (unsigned char)(0x80u | (c & 0x3Fu));
+        return 3;
+    }
+    buf[0] = (unsigned char)(0xF0u | (c >> 18));
+    buf[1] = (unsigned char)(0x80u | ((c >> 12) & 0x3Fu));
+    buf[2] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
+    buf[3] = (unsigned char)(0x80u | (c & 0x3Fu));
+    return 4;
+}
+
 void kdl_yazdir_karakter(int32_t cp) {
     unsigned char buf[4];
-    int n = 0;
-    uint32_t c = (uint32_t)cp;
-    if (c < 0x80u) {
-        buf[n++] = (unsigned char)c;
-    } else if (c < 0x800u) {
-        buf[n++] = (unsigned char)(0xC0u | (c >> 6));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    } else if (c < 0x10000u) {
-        buf[n++] = (unsigned char)(0xE0u | (c >> 12));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    } else {
-        buf[n++] = (unsigned char)(0xF0u | (c >> 18));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 12) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    }
-    fwrite(buf, 1, (size_t)n, stdout);   /* [D-1081] fputs 0 baytını düşürüyordu */
+    fwrite(buf, 1, (size_t)kdl_utf8_kodla(cp, buf), stdout);   /* [D-1081] fputs 0 baytını düşürüyordu */
     fputc('\n', stdout);
 }
 
@@ -306,24 +482,7 @@ const char *kdl_ondalik_bicimle(const char *lex) {
 
 void kdl_yaz_karakter(int32_t cp) {
     unsigned char buf[4];
-    int n = 0;
-    uint32_t c = (uint32_t)cp;
-    if (c < 0x80u) {
-        buf[n++] = (unsigned char)c;
-    } else if (c < 0x800u) {
-        buf[n++] = (unsigned char)(0xC0u | (c >> 6));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    } else if (c < 0x10000u) {
-        buf[n++] = (unsigned char)(0xE0u | (c >> 12));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    } else {
-        buf[n++] = (unsigned char)(0xF0u | (c >> 18));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 12) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | ((c >> 6) & 0x3Fu));
-        buf[n++] = (unsigned char)(0x80u | (c & 0x3Fu));
-    }
-    fwrite(buf, 1, (size_t)n, stdout);
+    fwrite(buf, 1, (size_t)kdl_utf8_kodla(cp, buf), stdout);
 }
 
 /* === D.3 Metin === */
@@ -395,6 +554,49 @@ static const char *kdl_metin_birlestir_b(KdlBolge *kdl_b, const char *a, const c
  * bolgeyle (--tahliye: cagiranin %rho'su). */
 const char *kdl_metin_birlestir(const char *a, const char *b) { return kdl_metin_birlestir_b(kdl_global_bolge_al(), a, b); }
 const char *kdl_metin_birlestir_r(KdlBolge *rho, const char *a, const char *b) { return kdl_metin_birlestir_b(rho ? rho : kdl_global_bolge_al(), a, b); }
+
+/* [D-1135] `s = metin_birlestir(s, x)`: derleyici `d->kap`i yalniz `s` bu islevin eklemesinden cikan tamponu gosteriyor
+ * ve baska yerden gorulemiyorsa sifirdan farkli birakir (codegen.kem `br_topla`). O zaman x sona yazilir; tampon dolunca
+ * eski boyu kadar pay birakilir. Bolge ya da adres tutmuyorsa sahiplik yoktur: tam boy kopya (kdl_metin_birlestir ile ayni). */
+typedef struct { uint64_t kap, boy; KdlBolge *bolge; const char *adres; } KdlBirikim;
+const char *kdl_metin_biriktir(KdlBolge *rho, KdlBirikim *d, const char *s, const char *x) {
+    KdlBolge *b = rho ? rho : kdl_global_bolge_al();
+    int sahip = d->kap != 0 && d->bolge == b && d->adres == s;
+    if (!s) s = "";
+    if (!x) x = "";
+    size_t ns = sahip ? (size_t)d->boy : strlen(s);
+    size_t nx = strlen(x);
+    size_t n = kdl_metin_boyu(ns + nx);
+    char *t;
+    if (sahip && n < d->kap) {
+        t = (char *)(uintptr_t)s;
+    } else {
+        uint64_t kap = (uint64_t)n + 1;
+#ifdef KDL_ASAN   /* sik tasinir; birakilan tampon ve yeni tamponun sonu zehirlenir: eski degeri okuyan ya da tasan yazma yakalanir */
+        if (sahip) kap += 8;
+        t = (char *)kdl_bolge_ayir(b, kap + 32);
+        __asan_poison_memory_region(t + kap, 16);
+        memcpy(t, s, ns);
+        if (sahip) __asan_poison_memory_region(s, d->kap);
+#else
+        if (sahip) kap += ns;   /* en az iki kat; yerinde uzayinca tepe eski yolun (birakilan ns + yeni n) toplamini asmaz */
+        if (sahip && kdl_bolge_uzat(b, (void *)(uintptr_t)s, d->kap, kap)) {
+            t = (char *)(uintptr_t)s;
+        } else {
+            t = (char *)kdl_bolge_ayir(b, kap);
+            if (!t) return NULL;
+            memcpy(t, s, ns);
+        }
+#endif
+        d->kap = kap;
+    }
+    memcpy(t + ns, x, nx);
+    t[n] = '\0';
+    d->boy = n;
+    d->bolge = b;
+    d->adres = t;
+    return t;
+}
 
 /* [D-459] `kdl_metin_to_tam` KALDIRILDI: hicbir cagricisi yoktu (olculdu, iki
  * derleyicide de yerlesik olarak acilmamisti) ve `atoi` sarmali oldugu icin
@@ -644,9 +846,7 @@ static int kdl_wsa_baslat(void) {
  * ms <= 0  -> zaman asimini KALDIR (sonsuz bekleme). Kullanicinin acikca
  *             isteyebilecegi mesru bir secim; varsayilan DEGIL.
  * -------------------------------------------------------------------------- */
-static int kdl_soket_zaman_uygula(void *p, int32_t ms) {
-    KdlSoket *k = (KdlSoket *)p;
-    if (!k) return -1;
+static int kdl_soket_zaman_uygula(KdlSoket *k, int32_t ms) {
 #ifdef KDL_SOKET_WIN
     {
         DWORD t = (ms > 0) ? (DWORD)ms : 0;   /* 0 = sonsuz (Winsock) */
@@ -673,29 +873,45 @@ static KDL_IP int kdl_soket_zaman_asti_bayrak = 0;
 
 int32_t kdl_soket_zaman_asti(void) { return kdl_soket_zaman_asti_bayrak; }
 
-int32_t kdl_soket_zaman_asimi(void *p, int32_t ms) {
+int32_t kdl_soket_zaman_asimi(uint64_t h, int32_t ms) {
 #ifdef KDL_SOKET_VAR
-    return kdl_soket_zaman_uygula(p, ms);
+    KdlYuva *y;
+    int r;
+    if (!h) return -1;
+    y = kdl_yuva_gir(h, KDL_TUT_SOKET);
+    r = kdl_soket_zaman_uygula((KdlSoket *)y->nesne, ms);
+    kdl_yuva_cik(y);
+    return r;
 #else
-    (void)p; (void)ms;
+    (void)h; (void)ms;
     return -1;
 #endif
 }
 
-void *kdl_soket_baglan(const char *host, int32_t port) {
+#ifdef KDL_SOKET_VAR
+static uint64_t kdl_soket_tutamac(KdlSoket *k) {
+    uint32_t sira;
+    KdlYuva *y = kdl_yuva_al(&sira);
+    if (!y) { KDL_KAPAT_SOKET(k->s); free(k); return 0; }
+    y->nesne = k;
+    return kdl_yuva_ac(y, sira, KDL_TUT_SOKET);
+}
+#endif
+
+uint64_t kdl_soket_baglan(const char *host, int32_t port) {
 #ifdef KDL_SOKET_VAR
     struct addrinfo ipucu, *sonuc = NULL, *it;
     char pbuf[16];
     KdlSoket *k;
-    if (!host || port <= 0 || port > 65535) return NULL;
+    if (!host || port <= 0 || port > 65535) return 0;
 #ifdef KDL_SOKET_WIN
-    if (!kdl_wsa_baslat()) return NULL;
+    if (!kdl_wsa_baslat()) return 0;
 #endif
     snprintf(pbuf, sizeof(pbuf), "%d", (int)port);
     memset(&ipucu, 0, sizeof(ipucu));
     ipucu.ai_family = AF_UNSPEC;      /* IPv4 ve IPv6 ikisi de */
     ipucu.ai_socktype = SOCK_STREAM;  /* TCP */
-    if (KDL_GETADDRINFO(host, pbuf, &ipucu, &sonuc) != 0) return NULL;
+    if (KDL_GETADDRINFO(host, pbuf, &ipucu, &sonuc) != 0) return 0;
     /* Adres listesindeki HER adayi dene: getaddrinfo birden fazla dondurur ve
      * ilkinin basarisiz olmasi hosta ulasilamadigi anlamina GELMEZ (IPv6-only
      * ilk aday cok yaygin). */
@@ -706,9 +922,9 @@ void *kdl_soket_baglan(const char *host, int32_t port) {
         if (KDL_CONNECT(s, it->ai_addr, (int)it->ai_addrlen) == 0) {
             KDL_FREEADDRINFO(sonuc);
             k = (KdlSoket *)calloc(1, sizeof(KdlSoket));
-            if (!k) { KDL_KAPAT_SOKET(s); return NULL; }
+            if (!k) { KDL_KAPAT_SOKET(s); return 0; }
             k->s = s;
-            return (void *)k;
+            return kdl_soket_tutamac(k);
         }
         KDL_KAPAT_SOKET(s);
 #else
@@ -717,26 +933,24 @@ void *kdl_soket_baglan(const char *host, int32_t port) {
         if (KDL_CONNECT(s, it->ai_addr, it->ai_addrlen) == 0) {
             KDL_FREEADDRINFO(sonuc);
             k = (KdlSoket *)calloc(1, sizeof(KdlSoket));
-            if (!k) { KDL_KAPAT_SOKET(s); return NULL; }
+            if (!k) { KDL_KAPAT_SOKET(s); return 0; }
             k->s = s;
-            return (void *)k;
+            return kdl_soket_tutamac(k);
         }
         KDL_KAPAT_SOKET(s);
 #endif
     }
     KDL_FREEADDRINFO(sonuc);
-    return NULL;
+    return 0;
 #else
     (void)host; (void)port;
-    return NULL;   /* soket yok -> GUVENLI HATA (sessiz basari DEGIL) */
+    return 0;   /* soket yok -> GUVENLI HATA (sessiz basari DEGIL) */
 #endif
 }
 
-int32_t kdl_soket_gonder(void *p, const char *veri) {
 #ifdef KDL_SOKET_VAR
-    KdlSoket *k = (KdlSoket *)p;
+static int32_t kdl_soket_gonder_k(KdlSoket *k, const char *veri) {
     size_t n, yazilan = 0;
-    if (!k || !veri) return -1;
     n = strlen(veri);
     /* ⚠ send() KISMI yazabilir. Tek cagriyla yetinmek sessiz veri KAYBIDIR;
      * tamami yazilana dek donguye girilir. */
@@ -753,17 +967,26 @@ int32_t kdl_soket_gonder(void *p, const char *veri) {
         yazilan += (size_t)r;
     }
     return (int32_t)yazilan;
+}
+#endif
+int32_t kdl_soket_gonder(uint64_t h, const char *veri) {
+#ifdef KDL_SOKET_VAR
+    KdlYuva *y;
+    int32_t r;
+    if (!h) return -1;
+    y = kdl_yuva_gir(h, KDL_TUT_SOKET);   /* [D-1206] önce tutamaç, sonra argüman */
+    r = veri ? kdl_soket_gonder_k((KdlSoket *)y->nesne, veri) : -1;
+    kdl_yuva_cik(y);
+    return r;
 #else
-    (void)p; (void)veri;
+    (void)h; (void)veri;
     return -1;
 #endif
 }
 
-static const char *kdl_soket_al_b(KdlBolge *kdl_b, void *p, int32_t azami) {
 #ifdef KDL_SOKET_VAR
-    KdlSoket *k = (KdlSoket *)p;
+static const char *kdl_soket_al_k(KdlBolge *kdl_b, KdlSoket *k, int32_t azami) {
     char *buf;
-    if (!k || azami <= 0) return NULL;
     if (azami > 1048576) azami = 1048576;   /* 1 MiB tavan */
     buf = (char *)kdl_bolge_ayir(kdl_b, (size_t)azami + 1);
     if (!buf) return NULL;
@@ -795,30 +1018,42 @@ static const char *kdl_soket_al_b(KdlBolge *kdl_b, void *p, int32_t azami) {
      * ⚠ metin NUL-sonlandirmalidir (D-458): gomulu NUL iceren ikili veri
      * KIRPILIR. V1 bilincli olarak METIN protokolleri icindir. */
     return buf;
+}
+#endif
+static const char *kdl_soket_al_b(KdlBolge *kdl_b, uint64_t h, int32_t azami) {
+#ifdef KDL_SOKET_VAR
+    KdlYuva *y;
+    const char *r;
+    if (!h) return NULL;
+    y = kdl_yuva_gir(h, KDL_TUT_SOKET);
+    r = azami > 0 ? kdl_soket_al_k(kdl_b, (KdlSoket *)y->nesne, azami) : NULL;
+    kdl_yuva_cik(y);
+    return r;
 #else
-    (void)p; (void)azami;
+    (void)kdl_b; (void)h; (void)azami;
     return NULL;
 #endif
 }
 /* [D-833] E4k-A2a: tahsis bolgesi parametreli govde (_b); eski ad kuresel bolgeyle, _r verilen
  * bolgeyle (--tahliye: cagiranin %rho'su). */
-const char *kdl_soket_al(void *p, int32_t azami) { return kdl_soket_al_b(kdl_global_bolge_al(), p, azami); }
-const char *kdl_soket_al_r(KdlBolge *rho, void *p, int32_t azami) { return kdl_soket_al_b(rho ? rho : kdl_global_bolge_al(), p, azami); }
+const char *kdl_soket_al(uint64_t h, int32_t azami) { return kdl_soket_al_b(kdl_global_bolge_al(), h, azami); }
+const char *kdl_soket_al_r(KdlBolge *rho, uint64_t h, int32_t azami) { return kdl_soket_al_b(rho ? rho : kdl_global_bolge_al(), h, azami); }
 
-int32_t kdl_soket_kapat(void *p) {
+int32_t kdl_soket_kapat(uint64_t h) {
 #ifdef KDL_SOKET_VAR
-    KdlSoket *k = (KdlSoket *)p;
-    if (!k) return -1;
+    KdlSoket *k;
+    if (!h) return -1;
+    k = (KdlSoket *)kdl_yuva_kapat(h, KDL_TUT_SOKET);
     KDL_KAPAT_SOKET(k->s);
     free(k);
     return 0;
 #else
-    (void)p;
+    (void)h;
     return -1;
 #endif
 }
 
-int32_t kdl_soket_gecerli(void *p) { return p != NULL ? 1 : 0; }
+int32_t kdl_soket_gecerli(uint64_t h) { return kdl_yuva_acik(h, KDL_TUT_SOKET); }
 
 /* ============================================================================
  * [D-458] Unicode KOD NOKTASI -> metin (UTF-8).
@@ -1518,250 +1753,140 @@ typedef struct {
  * primitifleri hazir" demistim; OLCUM bunu duzeltti: hazir olan yalniz
  * kanal-ici kilit; bagimsiz kilit YENI runtime kodu ister.
  *
- * Handle OPAK bir isaretcidir; KEMGU tarafinda `yapi Kilit { h: metin; }`
- * icinde tasinir ve kullanici ONA HIC DOKUNMAZ — yalnizca `kilitle(k, ||{..})`
- * kapsamli API'si uzerinden kullanilir (bkz. stdlib/kilit.kem). Bu, D-443'te
- * kaydedilen "opak handle `metin` olarak tipleniyor" tuzagini onler: handle
- * KACMAZ, uzerinde `==`/`metin_uzunluk` cagrilmaz.
+ * [D-1205] Tutamaç nesillidir (yukarıda). Tutulan kilidi yok etmek paniktir; bekleyen varsa kilit tutuluyordur. Bırakma ile yok etme
+ * arasında kalan bekleyen muteksi alır, nesli yeniden sorar ve panik verir. Muteks yok edilmediği için bu sıra tanımlıdır.
  *
- * Thread'siz derlemede (KDL_THREAD_* tanimsiz) islemler NO-OP'tur: tek
- * thread'de kilit gereksizdir ve boylece bare-metal/host-thread'siz yollar
- * kirilmaz. */
-typedef struct {
-#ifdef KDL_THREAD_WIN
-    CRITICAL_SECTION cs;
-#endif
-#ifdef KDL_THREAD_POSIX
-    pthread_mutex_t mtx;
-#endif
-    int aktif;
-} KdlKilit;
+ * Tek görevli derlemede (KDL_THREAD_* tanimsiz) muteks islemsizdir. */
+static uint64_t kdl_es_ac(uint32_t tur, int32_t sayac, const char *kurulamadi) {
+    uint32_t sira = UINT32_MAX;
+    KdlYuva *y = kdl_yuva_al(&sira);
+    if (!y) kdl_panik(kdl_yuva_yer(sira) ? kurulamadi : "bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
+    y->sayac = sayac;
+    y->vardi = 0;
+    y->uyuyan = 0;
+    return kdl_yuva_ac(y, sira, tur);
+}
+/* Yuvayı muteksiyle birlikte alır; bu arada kapandıysa panik. */
+static KdlYuva *kdl_es_gir(uint64_t h, uint32_t tur) {
+    KdlYuva *y = kdl_yuva_bul(h, tur);
+    kdl_mtx_al(&y->mtx);
+    if (atomic_load_explicit(&y->nesil, memory_order_relaxed) != (uint32_t)h) kdl_yuva_kapali();
+    return y;
+}
+static void kdl_es_kapat(uint64_t h, KdlYuva *y) {   /* muteks tutuluyor */
+    atomic_store_explicit(&y->nesil, (uint32_t)h + 1u, memory_order_release);
+    kdl_mtx_birak(&y->mtx);
+    kdl_yuva_ver(y, (uint32_t)(h >> 32));
+}
 
-void *kdl_kilit_olustur(void) {
-    KdlKilit *k = (KdlKilit *)calloc(1, sizeof(KdlKilit));
-    if (!k) kdl_panik("bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
-#ifdef KDL_THREAD_WIN
-    InitializeCriticalSection(&k->cs);
-    k->aktif = 1;
-#elif defined(KDL_THREAD_POSIX)
-    if (pthread_mutex_init(&k->mtx, NULL) != 0) kdl_panik("kilit kurulamadi");   /* [D-1084] boş tutamaç = kilitsiz */
-    k->aktif = 1;
+uint64_t kdl_kilit_olustur(void) { return kdl_es_ac(KDL_TUT_KILIT, 0, "kilit kurulamadi"); }
+
+/* [D-1206] Görevin kimliği: hiç yinelenmez (iş parçacığı adresi/kimliği biten görevden yenisine geçebilir). */
+#ifdef KDL_THREAD_VAR
+static uint64_t kdl_gorev_kimligi(void) {
+    static _Atomic uint64_t son;
+    static _Thread_local uint64_t benim;
+    if (!benim) benim = atomic_fetch_add_explicit(&son, 1u, memory_order_relaxed) + 1u;
+    return benim;
+}
 #else
-    k->aktif = 0;   /* thread yok → no-op kilit */
+static uint64_t kdl_gorev_kimligi(void) { return 1u; }
 #endif
-    return (void *)k;
+
+void kdl_kilit_al(uint64_t h) {
+    KdlYuva *y = kdl_yuva_bul(h, KDL_TUT_KILIT);
+    uint64_t ben = kdl_gorev_kimligi();
+    if (atomic_load_explicit(&y->tutan, memory_order_relaxed) == ben) kdl_panik("tutulan kilit yeniden alindi");   /* kendini beklerdi */
+    kdl_mtx_al(&y->mtx);
+    if (atomic_load_explicit(&y->nesil, memory_order_relaxed) != (uint32_t)h) kdl_yuva_kapali();
+    atomic_store_explicit(&y->tutan, ben, memory_order_relaxed);
 }
 
-void kdl_kilit_al(void *p) {
-    KdlKilit *k = (KdlKilit *)p;
-    if (!k || !k->aktif) return;
-#ifdef KDL_THREAD_WIN
-    EnterCriticalSection(&k->cs);
-#elif defined(KDL_THREAD_POSIX)
-    pthread_mutex_lock(&k->mtx);
-#endif
+void kdl_kilit_birak(uint64_t h) {
+    KdlYuva *y = kdl_yuva_bul(h, KDL_TUT_KILIT);
+    uint64_t tutan = atomic_load_explicit(&y->tutan, memory_order_relaxed);
+    if (!tutan) kdl_panik("alinmamis kilit birakildi");
+    if (tutan != kdl_gorev_kimligi()) kdl_panik("baska gorevin kilidi birakildi");   /* [D-1206] muteksi yalnız alan bırakabilir */
+    atomic_store_explicit(&y->tutan, 0u, memory_order_relaxed);
+    kdl_mtx_birak(&y->mtx);
 }
 
-void kdl_kilit_birak(void *p) {
-    KdlKilit *k = (KdlKilit *)p;
-    if (!k || !k->aktif) return;
-#ifdef KDL_THREAD_WIN
-    LeaveCriticalSection(&k->cs);
-#elif defined(KDL_THREAD_POSIX)
-    pthread_mutex_unlock(&k->mtx);
-#endif
-}
-
-void kdl_kilit_yok(void *p) {
-    KdlKilit *k = (KdlKilit *)p;
-    if (!k) return;
-    if (k->aktif) {
-#ifdef KDL_THREAD_WIN
-        DeleteCriticalSection(&k->cs);
-#elif defined(KDL_THREAD_POSIX)
-        pthread_mutex_destroy(&k->mtx);
-#endif
-    }
-    free(k);
+void kdl_kilit_yok(uint64_t h) {
+    KdlYuva *y = kdl_yuva_bul(h, KDL_TUT_KILIT);
+    if (!kdl_mtx_dene(&y->mtx) || atomic_load_explicit(&y->tutan, memory_order_relaxed)) kdl_panik("tutulan kilit yok edildi");
+    if (atomic_load_explicit(&y->nesil, memory_order_relaxed) != (uint32_t)h) kdl_yuva_kapali();
+    kdl_es_kapat(h, y);
 }
 
 /* ============================================================================
  * [D-456] SEMAFOR + BARIYER — genel amacli eszamanlilik primitifleri.
  *
- * NEDEN YENI KOD: mevcut `kdl_kosul_*` yardimcilari `static` ve `KdlKanal *`
- * aliyor — kanal implementasyonuna gomuludurler, disa verilebilir bir API
- * DEGILLER. D-455'te `kdl_kilit_*` icin ayni durum olculmustu; bu blok o
- * blogun birebir kardesidir (opak `void *`, thread'siz derlemede NO-OP).
- *
  * Bekleme HER ZAMAN `while (kosul)` dongusundedir — sahte uyanma (spurious
  * wakeup) ve "uyandirdiktan sonra baskasi kapti" yarisi icin (kanal kodunun
  * ayni disiplini).
  * ========================================================================= */
+uint64_t kdl_semafor_olustur(int32_t baslangic) { return kdl_es_ac(KDL_TUT_SEMAFOR, baslangic < 0 ? 0 : baslangic, "semafor kurulamadi"); }
 
-typedef struct {
-#ifdef KDL_THREAD_WIN
-    CRITICAL_SECTION cs;
-    CONDITION_VARIABLE musait;
-#endif
-#ifdef KDL_THREAD_POSIX
-    pthread_mutex_t mtx;
-    pthread_cond_t musait;
-#endif
-    int sayac;     /* mevcut izin sayisi */
-    int aktif;
-} KdlSemafor;
-
-void *kdl_semafor_olustur(int32_t baslangic) {
-    KdlSemafor *s = (KdlSemafor *)calloc(1, sizeof(KdlSemafor));
-    if (!s) kdl_panik("bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
-    s->sayac = (baslangic < 0) ? 0 : (int)baslangic;
-#ifdef KDL_THREAD_WIN
-    InitializeCriticalSection(&s->cs);
-    InitializeConditionVariable(&s->musait);
-    s->aktif = 1;
-#elif defined(KDL_THREAD_POSIX)
-    if (pthread_mutex_init(&s->mtx, NULL) != 0 || pthread_cond_init(&s->musait, NULL) != 0)
-        kdl_panik("semafor kurulamadi");   /* [D-1084] */
-    s->aktif = 1;
-#else
-    s->aktif = 0;   /* thread yok -> no-op */
-#endif
-    return (void *)s;
-}
-
-void kdl_semafor_al(void *p) {
-    KdlSemafor *s = (KdlSemafor *)p;
-    if (!s) return;
-    if (!s->aktif) { if (s->sayac > 0) s->sayac--; return; }
-#ifdef KDL_THREAD_WIN
-    EnterCriticalSection(&s->cs);
-    while (s->sayac <= 0) SleepConditionVariableCS(&s->musait, &s->cs, INFINITE);
-    s->sayac--;
-    LeaveCriticalSection(&s->cs);
-#elif defined(KDL_THREAD_POSIX)
-    pthread_mutex_lock(&s->mtx);
-    while (s->sayac <= 0) pthread_cond_wait(&s->musait, &s->mtx);
-    s->sayac--;
-    pthread_mutex_unlock(&s->mtx);
-#endif
-}
-
-void kdl_semafor_birak(void *p) {
-    KdlSemafor *s = (KdlSemafor *)p;
-    if (!s) return;
-    if (!s->aktif) { s->sayac++; return; }
-#ifdef KDL_THREAD_WIN
-    EnterCriticalSection(&s->cs);
-    s->sayac++;
-    WakeConditionVariable(&s->musait);
-    LeaveCriticalSection(&s->cs);
-#elif defined(KDL_THREAD_POSIX)
-    pthread_mutex_lock(&s->mtx);
-    s->sayac++;
-    pthread_cond_signal(&s->musait);
-    pthread_mutex_unlock(&s->mtx);
-#endif
-}
-
-void kdl_semafor_yok(void *p) {
-    KdlSemafor *s = (KdlSemafor *)p;
-    if (!s) return;
-    if (s->aktif) {
-#ifdef KDL_THREAD_WIN
-        DeleteCriticalSection(&s->cs);
-        /* CONDITION_VARIABLE'in yok-etme cagrisi yok (Win32). */
-#elif defined(KDL_THREAD_POSIX)
-        pthread_cond_destroy(&s->musait);
-        pthread_mutex_destroy(&s->mtx);
-#endif
+void kdl_semafor_al(uint64_t h) {
+    KdlYuva *y = kdl_es_gir(h, KDL_TUT_SEMAFOR);
+#ifdef KDL_THREAD_VAR
+    while (y->sayac <= 0) {
+        y->vardi++;
+        kdl_kosul_bekle(&y->kosul, &y->mtx);
+        y->vardi--;
     }
-    free(s);
+#endif
+    if (y->sayac > 0) y->sayac--;
+    kdl_mtx_birak(&y->mtx);
 }
 
-/* --- Bariyer: `hedef` kadar katilimci bulusana dek HEPSI bekler. ---------
- * `nesil` sayaci YENIDEN KULLANIM icin sarttir: son gelen sayaci sifirlar ve
- * nesli artirir; bekleyenler KENDI nesillerinin degismesini bekler. Yalnizca
- * `vardi == hedef` beklemek, hizli bir thread ikinci tura girip sayaci tekrar
- * artirdiginda kacirilmis-uyandirma uretirdi. */
-typedef struct {
-#ifdef KDL_THREAD_WIN
-    CRITICAL_SECTION cs;
-    CONDITION_VARIABLE gecti;
-#endif
-#ifdef KDL_THREAD_POSIX
-    pthread_mutex_t mtx;
-    pthread_cond_t gecti;
-#endif
-    int hedef;
-    int vardi;
-    unsigned nesil;
-    int aktif;
-} KdlBariyer;
-
-void *kdl_bariyer_olustur(int32_t hedef) {
-    KdlBariyer *b = (KdlBariyer *)calloc(1, sizeof(KdlBariyer));
-    if (!b) kdl_panik("bellek bitti");   /* [D-1071] boş tutamaç işlemsiz sayılırdı */
-    b->hedef = (hedef < 1) ? 1 : (int)hedef;
-#ifdef KDL_THREAD_WIN
-    InitializeCriticalSection(&b->cs);
-    InitializeConditionVariable(&b->gecti);
-    b->aktif = 1;
-#elif defined(KDL_THREAD_POSIX)
-    if (pthread_mutex_init(&b->mtx, NULL) != 0 || pthread_cond_init(&b->gecti, NULL) != 0)
-        kdl_panik("bariyer kurulamadi");   /* [D-1084] */
-    b->aktif = 1;
-#else
-    b->aktif = 0;   /* thread yok -> tek katilimci, bekleme anlamsiz */
-#endif
-    return (void *)b;
+void kdl_semafor_birak(uint64_t h) {
+    KdlYuva *y = kdl_es_gir(h, KDL_TUT_SEMAFOR);
+    if (y->sayac < INT32_MAX) y->sayac++;
+    kdl_kosul_bir(&y->kosul);
+    kdl_mtx_birak(&y->mtx);
 }
 
-void kdl_bariyer_bekle(void *p) {
-    KdlBariyer *b = (KdlBariyer *)p;
-    if (!b || !b->aktif) return;   /* tek thread: bariyer no-op */
-#ifdef KDL_THREAD_WIN
-    EnterCriticalSection(&b->cs);
-    {
-        unsigned benim = b->nesil;
-        b->vardi++;
-        if (b->vardi >= b->hedef) {
-            b->vardi = 0; b->nesil++;
-            WakeAllConditionVariable(&b->gecti);
-        } else {
-            while (b->nesil == benim)
-                SleepConditionVariableCS(&b->gecti, &b->cs, INFINITE);
-        }
-    }
-    LeaveCriticalSection(&b->cs);
-#elif defined(KDL_THREAD_POSIX)
-    pthread_mutex_lock(&b->mtx);
-    {
-        unsigned benim = b->nesil;
-        b->vardi++;
-        if (b->vardi >= b->hedef) {
-            b->vardi = 0; b->nesil++;
-            pthread_cond_broadcast(&b->gecti);
-        } else {
-            while (b->nesil == benim)
-                pthread_cond_wait(&b->gecti, &b->mtx);
-        }
-    }
-    pthread_mutex_unlock(&b->mtx);
-#endif
+void kdl_semafor_yok(uint64_t h) {
+    KdlYuva *y = kdl_es_gir(h, KDL_TUT_SEMAFOR);
+    if (y->vardi) kdl_panik("beklenen semafor yok edildi");
+    kdl_es_kapat(h, y);
 }
 
-void kdl_bariyer_yok(void *p) {
-    KdlBariyer *b = (KdlBariyer *)p;
-    if (!b) return;
-    if (b->aktif) {
-#ifdef KDL_THREAD_WIN
-        DeleteCriticalSection(&b->cs);
-#elif defined(KDL_THREAD_POSIX)
-        pthread_cond_destroy(&b->gecti);
-        pthread_mutex_destroy(&b->mtx);
-#endif
+/* --- Bariyer: `sayac` kadar katilimci bulusana dek HEPSI bekler. ---------
+ * `gecis` YENIDEN KULLANIM icin sarttir: son gelen sayaci sifirlar ve
+ * gecisi artirir; bekleyenler KENDI gecislerinin degismesini bekler. Yalnizca
+ * `vardi == sayac` beklemek, hizli bir thread ikinci tura girip sayaci tekrar
+ * artirdiginda kacirilmis-uyandirma uretirdi. Bariyeri son gelen yok edebilir: yok etme, uyanmakta olan
+ * görevler çıkana dek bekler (`uyuyan`). [D-1206] Beklemezse çıkan görev muteksi, yuvayı devralan yeni kilitte tutar ve hiç alınmamış
+ * kilidin `kilit_yok`u "tutulan kilit" diye panik verirdi. */
+uint64_t kdl_bariyer_olustur(int32_t hedef) { return kdl_es_ac(KDL_TUT_BARIYER, hedef < 1 ? 1 : hedef, "bariyer kurulamadi"); }
+
+void kdl_bariyer_bekle(uint64_t h) {
+    KdlYuva *y = kdl_es_gir(h, KDL_TUT_BARIYER);
+#ifdef KDL_THREAD_VAR   /* tek görev: bariyer işlemsiz */
+    uint32_t benim = y->gecis;
+    if (++y->vardi >= y->sayac) {
+        y->vardi = 0;
+        y->gecis++;
+        kdl_kosul_hep(&y->kosul);
+    } else {
+        y->uyuyan++;
+        while (y->gecis == benim) kdl_kosul_bekle(&y->kosul, &y->mtx);
+        if (--y->uyuyan == 0) kdl_kosul_hep(&y->kosul);
     }
-    free(b);
+#endif
+    kdl_mtx_birak(&y->mtx);
+}
+
+void kdl_bariyer_yok(uint64_t h) {
+    KdlYuva *y = kdl_es_gir(h, KDL_TUT_BARIYER);
+#ifdef KDL_THREAD_VAR
+    while (y->uyuyan && !y->vardi) kdl_kosul_bekle(&y->kosul, &y->mtx);
+    if (atomic_load_explicit(&y->nesil, memory_order_relaxed) != (uint32_t)h) kdl_yuva_kapali();
+#endif
+    if (y->vardi) kdl_panik("beklenen bariyer yok edildi");
+    kdl_es_kapat(h, y);
 }
 
 
@@ -1955,65 +2080,46 @@ static FILE *kdl_standart_akis(int yazma) {
 
 /* Dosya ac: mod stringi "okuma"/"yazma"/"ekleme" (UTF-8 KEMGU) -> "rb"/"wb"/"ab".
  * [D-1116] Baska kip NULL'dur: "w", "yaz" gibi yazimlar OKUMA sayiliyor, yazmalar 0 bayt donup kayboluyordu. */
-void *kdl_dosya_ac(const char *yol, const char *mod) {
-    if (!yol || !mod) return NULL;
-    const char *c_mod = strcmp(mod, "okuma") == 0 ? "rb" : strcmp(mod, "yazma") == 0 ? "wb"
-                      : strcmp(mod, "ekleme") == 0 ? "ab" : NULL;
-    if (!c_mod) return NULL;
-    if (strcmp(yol, "-") == 0) return (void *)kdl_standart_akis(c_mod[0] != 'r');
-    return (void *)kdl_fopen_utf8(yol, c_mod);
-}
-
-/* Dosyadan satir oku — heap'te metin doner (null = EOF) */
-const char *kdl_dosya_satir_oku(void *f) {
-    if (!f) return NULL;
-    size_t kap = 4096, n = 0;   /* uzun satır bölünmez */
-    char *buf = (char *)malloc(kap);
-    if (!buf) return NULL;
-    while (fgets(buf + n, (int)(kap - n), (FILE *)f)) {
-        n += strlen(buf + n);
-        if (n + 1 < kap || buf[n-1] == '\n' || kap > INT32_MAX / 2) break;
-        char *y = (char *)realloc(buf, kap *= 2);
-        if (!y) { free(buf); return NULL; }
-        buf = y;
-    }
-    if (n == 0) {
-        free(buf);
-        return NULL;
-    }
-    /* Satir sonu '\n' kaldir */
-    if (n > 0 && buf[n-1] == '\n') buf[n-1] = '\0';
-    if (n > 1 && buf[n-2] == '\r') buf[n-2] = '\0';
-    return buf;
+uint64_t kdl_dosya_ac(const char *yol, const char *mod) {
+    const char *c_mod;
+    uint32_t sira;
+    KdlYuva *y;
+    FILE *f;
+    if (!yol || !mod) return 0;
+    c_mod = strcmp(mod, "okuma") == 0 ? "rb" : strcmp(mod, "yazma") == 0 ? "wb"
+          : strcmp(mod, "ekleme") == 0 ? "ab" : NULL;
+    if (!c_mod) return 0;
+    y = kdl_yuva_al(&sira);   /* dosyadan önce: yer yoksa dosya kırpılmasın */
+    if (!y) return 0;
+    f = strcmp(yol, "-") == 0 ? kdl_standart_akis(c_mod[0] != 'r') : kdl_fopen_utf8(yol, c_mod);
+    if (!f) { kdl_yuva_ver(y, sira); return 0; }
+    y->nesne = f;
+    return kdl_yuva_ac(y, sira, KDL_TUT_DOSYA);
 }
 
 /* Dosyaya metin yaz (newline eklenmez). [D-1063] C98-017: BOS metin yazmak tamponu bosaltir ve o ana
  * kadarki butun yazmalarin sonucunu bildirir: hepsi basariliysa 0, biri bile basarisizsa -1 (dolu disk, kapali stdout).
  * [D-1085] Yalniz stdout icindi; dosyada tampondaki yazma hatasi `dosya_kapat`ta kayboluyordu (`-> boş`). */
-int32_t kdl_dosya_yaz(void *f, const char *s) {
-    if (!f || !s) return 0;
-    if (s[0] == '\0') return (fflush((FILE *)f) != 0 || ferror((FILE *)f)) ? -1 : 0;
-    return (int32_t)fwrite(s, 1, strlen(s), (FILE *)f);
+int32_t kdl_dosya_yaz(uint64_t h, const char *s) {
+    KdlYuva *y;
+    FILE *f;
+    int32_t r;
+    if (!h) return 0;
+    y = kdl_yuva_gir(h, KDL_TUT_DOSYA);
+    f = (FILE *)y->nesne;
+    if (!s) r = 0;
+    else if (s[0] == '\0') r = (fflush(f) != 0 || ferror(f)) ? -1 : 0;
+    else r = (int32_t)fwrite(s, 1, strlen(s), f);
+    kdl_yuva_cik(y);
+    return r;
 }
 
-int32_t kdl_dosya_yazdir(void *f, const char *s) {
-    if (!f || !s) return 0;
-    size_t n = strlen(s);
-    fwrite(s, 1, n, (FILE *)f);
-    fputc('\n', (FILE *)f);
-    return (int32_t)(n + 1);
-}
-
-void kdl_dosya_kapat(void *f) {
-    if (kdl_standart_akis_mi(f)) {
-        if (f == (void *)stdout) fflush(stdout);
-        return;
-    }
-    if (f) fclose((FILE *)f);
-}
-
-int32_t kdl_dosya_bitti_mi(void *f) {
-    return f ? feof((FILE *)f) : 1;
+void kdl_dosya_kapat(uint64_t h) {
+    FILE *f;
+    if (!h) return;
+    f = (FILE *)kdl_yuva_kapat(h, KDL_TUT_DOSYA);
+    if (!kdl_standart_akis_mi(f)) fclose(f);
+    else if (f == stdout) fflush(stdout);
 }
 
 /* Akisi sonuna kadar oku (boyu onceden bilinmez). Okuma hatasi, bellek yoklugu ya da tam32'yi asan boy: NULL. */
@@ -2104,9 +2210,12 @@ const char *kdl_dosya_oku_r(KdlBolge *rho, const char *yol) {
  * coktu; ayrica `dosya_ac` basarisizlikta NULL doner, yani GECERSIZLIGIN
  * IKI FARKLI TEMSILI vardi ve her kod yolu yalnizca BIRINI yakaliyordu.
  * Tek temsil: NULL. */
-void *kdl_dosya_gecersiz(void) { return NULL; }
+uint64_t kdl_dosya_gecersiz(void) { return 0; }
 
-int kdl_dosya_gecerli(void *f) { return f != NULL ? 1 : 0; }
+int kdl_dosya_gecerli(uint64_t h) { return kdl_yuva_acik(h, KDL_TUT_DOSYA); }
+
+/* [D-1205] `dosya_oku`, `dosya_dizin_listele`, `soket_al` sonucu: okuma başarısızsa NULL döner (boş metin değil). */
+int kdl_metin_gecerli(const char *s) { return s != NULL; }
 
 /* Var VE okunabilir mi. [D-1117] Okuma izni olmayan dosyada 0: derleyicinin modul arayisi buna dayanir (bulunan modul
  * okunabilir olmali). Yalniz varlik soran stdlib `var_mi` ust dizinin listesine de bakar. */
@@ -2180,19 +2289,28 @@ int64_t kdl_dosya_boyut(const char *yol) {
  * ya da NULL handle -2. EOF ile hata AYRI: Linux'ta bir DIZIN `rb` ile
  * acilabilir ve fgetc hemen EOF doner (EISDIR) — ayrim olmasa bos dosya
  * gibi SESSIZCE `tamam([])` donerdi. */
-int32_t kdl_dosya_bayt_oku(void *f) {
-    if (!f) return -2;
-    int c = fgetc((FILE *)f);
-    if (c == EOF) return ferror((FILE *)f) ? -2 : -1;
-    return (int32_t)(unsigned char)c;
+int32_t kdl_dosya_bayt_oku(uint64_t h) {
+    KdlYuva *y;
+    int c;
+    if (!h) return -2;
+    y = kdl_yuva_gir(h, KDL_TUT_DOSYA);
+    c = fgetc((FILE *)y->nesne);
+    if (c == EOF) c = ferror((FILE *)y->nesne) ? -2 : -1;
+    kdl_yuva_cik(y);
+    return (int32_t)c;
 }
 
 /* dosya_bayt_yaz: handle'a BIR bayt. Yazildiysa 1; NULL handle, 0..255 DISI
  * deger ya da yazma hatasi 0. Aralik disi deger KIRPILMAZ (sessiz yanlis
  * bayt yerine acik basarisizlik). */
-int32_t kdl_dosya_bayt_yaz(void *f, int32_t b) {
-    if (!f || b < 0 || b > 255) return 0;
-    return fputc(b, (FILE *)f) == EOF ? 0 : 1;
+int32_t kdl_dosya_bayt_yaz(uint64_t h, int32_t b) {
+    KdlYuva *y;
+    int32_t r;
+    if (!h) return 0;
+    y = kdl_yuva_gir(h, KDL_TUT_DOSYA);
+    r = b < 0 || b > 255 || fputc(b, (FILE *)y->nesne) == EOF ? 0 : 1;
+    kdl_yuva_cik(y);
+    return r;
 }
 
 /* dosya_dizin_olustur: 0 basari, -1 hata (zaten varsa da -1). */

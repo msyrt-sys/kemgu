@@ -1,0 +1,9 @@
+// [D-1193] Aynı dizi iki parametreye verildi (G167): çağrılan ikisini de göreve vermiyorsa paylaşım yoktur (önce L002).
+işlev a1(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| 1) { tamam(g) => { ver görev_birleştir(g) + a[0] + b[0]; } hata(_) => { ver 0; } } }
+işlev a2(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(g) => { ver görev_birleştir(g) + b[0]; } hata(_) => { ver 0; } } }
+işlev a5(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a2([1], a) + b[0]; }
+işlev a6(k: işlev() -> tam32, d: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| 1) { tamam(g) => { ver görev_birleştir(g) + k() + d[0]; } hata(_) => { ver 0; } } }
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [5];
+    ver a1(y, y) + a5(y, y) + a6(|| y[0], y) + a2([4], y);
+}

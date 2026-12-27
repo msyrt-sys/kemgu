@@ -1,0 +1,7 @@
+// [D-1210] İç modül, dolaylı yüklenen dosyanın adaşı: `d1210_alt::temiz` burada görev başlatır, dosyadaki başlatmaz.
+kullan d1210_orta;
+modül d1210_alt { genel işlev temiz(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } } }
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    ver d1210_alt::temiz(y, y) + d1210_orta::saf(y, y);
+}

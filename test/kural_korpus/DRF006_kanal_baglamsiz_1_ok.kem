@@ -1,0 +1,3 @@
+// OK 1108206344
+işlev id<T>(x: T) -> T { ver x; }
+işlev f(k: kanal<tam32>) { değişken a = id(k); }

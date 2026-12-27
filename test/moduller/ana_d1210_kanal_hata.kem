@@ -1,0 +1,8 @@
+// [D-1210] Programda yalnız kanal var, ana dosyada ne `görev_başlat` ne `kanal_gönder` geçiyor: gönderilen dizi okunamaz.
+kullan d1210_kanal;
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [42];
+    değişken k: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    d1210_kanal::gonder(k, y);
+    ver y[0];
+}

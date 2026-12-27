@@ -17,6 +17,7 @@ sxtw $0, w0"#
 }
 çıplak işlev _start(kip: tam64,yol: tam64,sonuc: tam64,svc_bellek: tam64) {
     kat_svc_bellek=svc_bellek;
+    kat_cikis_adresi=sonuc;
     kem_heap_kur(0x54020000,0x540e0000);
     eğer kat_metin(kip)!="--token" {
         kat_satir("Kullanim: kemgu --token <MiniFS-adi>"); kat_cik(2,sonuc); ver;

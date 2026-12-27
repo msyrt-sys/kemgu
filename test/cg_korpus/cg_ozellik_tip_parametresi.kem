@@ -1,0 +1,44 @@
+// beklenen: 42
+// [D-1231] `özellik Cv<T>`nin varsayılan metodu `T`yi `uygula`daki argümanla üretir. Öncesinde hep i32: 2^33 sıfıra iniyordu,
+// `metin`/`kesirli64`/yapı geçersiz IR; gövdede `değişken a: T` T011 alıyordu.
+kullan cgmodul_ozellik;
+yapı Y { a: tam64; b: tam64; }   // modülün kendi `Y`si başka
+yapı N { n: tam32; }
+yapı K { a: tam64; m: metin; }
+yapı G<T> { v: T; }
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { ver kendin.c(); } işlev ç(&kendin) -> Dizi<T> { değişken a: T = kendin.c(); değişken y: Dizi<T> = [a, kendin.c()]; ver y; } işlev ob<U>(&kendin, u: U, t: T) -> T { ver t; } işlev w(&kendin, t: T) -> seçimlik<T> { değişken f = |z: T| z; ver değer(f(t)); } }
+özellik Iki<A, B> { işlev a(&kendin) -> A; işlev b(&kendin) -> B; işlev s(&kendin) -> A { değişken y: B = kendin.b(); ver kendin.a(); } işlev t(&kendin) -> B { ver kendin.b(); } }
+uygula Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver 8589934592; } }
+uygula Cv<metin> için K { işlev c(&kendin) -> metin { ver kendin.m; } }
+uygula<T> Cv<T> için G<T> { işlev c(&kendin) -> T { ver kendin.v; } }
+uygula Iki<metin, kesirli64> için N { işlev a(&kendin) -> metin { ver "s"; } işlev b(&kendin) -> kesirli64 { ver 2.5; } }
+uygula Iki<K, dtam8> için K { işlev a(&kendin) -> K { ver K { a: 8589934593, m: "q" }; } işlev b(&kendin) -> dtam8 { ver 200; } }
+özellik Go<T> { işlev c2(&kendin) -> T; işlev go<T>(&kendin, u: T) -> T { ver u; } }   // metodun kendi `T`si gölgeler
+uygula Go<tam64> için N { işlev c2(&kendin) -> tam64 { ver 1; } }
+uygula cgmodul_ozellik::Cm<Y> için N { işlev cm(&kendin) -> Y { ver Y { a: 1, b: 8589934592 }; } }
+uygula cgmodul_ozellik::Cm<Dizi<Y>> için Y { işlev cm(&kendin) -> Dizi<Y> { ver [Y { a: 1, b: 8589934593 }]; } }
+işlev main() -> tam32 {
+    değişken n = N { n: 1 };
+    değişken k = K { a: 1, m: "abc" };
+    değişken g = G { v: 1.5 };
+    değişken x: tam64 = n.d();
+    eğer x != 8589934592 { ver 1; }
+    eğer metin_uzunluk(k.d()) != 3 { ver 2; }
+    eğer g.d() != 1.5 { ver 3; }
+    eğer n.ç()[1] != 8589934592 { ver 4; }
+    eğer metin_uzunluk(k.ç()[1]) != 3 { ver 5; }
+    eğer g.ç()[1] != 1.5 { ver 6; }
+    eğer n.t() != 2.5 { ver 7; }
+    eğer metin_uzunluk(n.s()) != 1 { ver 8; }
+    eğer k.s().a != 8589934593 { ver 9; }
+    eğer k.t() != 200 { ver 10; }
+    eşleş n.w(8589934599) { değer(q) => { eğer q != 8589934599 { ver 11; } } hiç => { ver 12; } }
+    eşleş k.w("abcd") { değer(q) => { eğer metin_uzunluk(q) != 4 { ver 13; } } hiç => { ver 14; } }
+    eğer n.ob(doğru, 8589934599) != 8589934599 { ver 15; }
+    eğer metin_uzunluk(n.go("abc")) != 3 { ver 16; }
+    eğer n.go(2.5) != 2.5 { ver 19; }
+    eğer n.dm().b != 8589934592 { ver 17; }
+    değişken y = Y { a: 1, b: 2 };
+    eğer y.dm()[0].b != 8589934593 { ver 18; }
+    ver 42;
+}

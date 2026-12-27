@@ -1,0 +1,37 @@
+// D-1159 (G223) ikizi: açıktan gizliye yükseltme ve gizliden gizliye geçiş her konumda serbest (exit 42).
+yapı A { x: tam32; }
+yapı G<T> { v: T; }
+yapı S { s: sabitsüre<tam32>; d: Dizi<sabitsüre<tam32>>; }
+uygula A {
+    işlev m(&kendin, v: sabitsüre<tam32>) -> tam32 { ver ifşa(v); }
+}
+işlev f(v: sabitsüre<tam32>) -> tam32 { ver ifşa(v); }
+işlev fd(v: Dizi<sabitsüre<tam32>>) -> tam32 { ver ifşa(v[0]); }
+işlev fg(v: G<sabitsüre<tam32>>) -> tam32 { ver ifşa(v.v); }
+işlev fs(v: seçimlik<sabitsüre<tam32>>) -> tam32 { eşleş v { değer(x) => { ver ifşa(x); } hiç => { ver 0; } } }
+işlev id<T>(x: T) -> T { ver x; }
+işlev yuk(x: tam32) -> sabitsüre<tam32> { ver x; }
+işlev degilse(x: sabitsüre<tam32>, y: sabitsüre<tam32>) -> sabitsüre<mantıksal> {
+    değişken b: sabitsüre<mantıksal> = değil (x == y);
+    ver b;
+}
+işlev main() -> tam32 {
+    değişken a: A = A { x: 1 };
+    değişken acik: tam32 = 2;
+    değişken z: sabitsüre<tam32> = 3;
+    değişken t: tam32 = 0;
+    t = t + f(1) + f(acik) + f(z) + f(z + 1) + f(-z);          // 1 + 2 + 3 + 4 - 3 = 7
+    t = t + a.m(1) + a.m(acik) + a.m(z);                       // 6 -> 13
+    t = t + fd([z]) + fd([z, z]) + fg(G { v: z });             // 9 -> 22
+    t = t + fs(değer(z)) + fs(hiç) + ifşa(id(z));              // 6 -> 28
+    t = t + ifşa(yuk(acik)) + ifşa(yuk(4));                    // 6 -> 34
+    değişken s: S = S { s: z, d: [z] };
+    s.s = z + 1;
+    dizi_ekle(s.d, z);
+    s.d[0] = z;
+    t = t + ifşa(s.s) + ifşa(s.d[1]);                          // 7 -> 41
+    değişken k = |v: sabitsüre<tam32>| ifşa(v);
+    t = t + k(z) - 2;                                          // 42
+    eğer ifşa(degilse(z, z)) { ver 1; }
+    ver t;
+}

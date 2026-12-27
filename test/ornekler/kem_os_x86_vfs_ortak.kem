@@ -1631,7 +1631,9 @@ işlev ksv_bolge_ozet(e: Ekran,ad: metin,x: tam32,y: tam32,g: tam32,h: tam32) {
 }
 
 küresel değişken ksv_masa_alan: tam64=0;
-işlev ksv_masa_ozet() -> tam64 {
+işlev ksv_masa_ozet() -> tam64 { ver ksv_masa_bolgeleri(yanlış); }
+
+işlev ksv_masa_bolgeleri(liste: mantıksal) -> tam64 {
     güvensiz {
         eğer ks_masa_pid==0 veya ksv_hazir_pid!=ks_masa_pid veya ksv_ekran_adr==0 { ver -19; }
         değişken ptr: *KabukEkran=ksv_ekran_adr olarak *KabukEkran;
@@ -1647,6 +1649,11 @@ işlev ksv_masa_ozet() -> tam64 {
             değişken h: tam32=((a>>48)&65535) olarak tam32;
             eğer g>160 { g=160; }
             ksv_bolge_ozet(e,"baslik",x,y,g,24);
+            // Görev yöneticisinde yüzde sayaçlarının altındaki sabit sütun başlıkları.
+            eğer liste ve h>=76 {
+                ksv_bolge_ozet(e,"liste",x,y+60,g,16);
+                ver 0;
+            }
             eğer h>56 { h=56; }
             ksv_bolge_ozet(e,"icerik",x,y+24,g,h-24);
         }

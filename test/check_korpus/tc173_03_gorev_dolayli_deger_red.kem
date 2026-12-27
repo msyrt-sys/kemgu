@@ -1,0 +1,12 @@
+// [D-1210] İşlev değerini dizi öğesinden ya da alandan çağıran işlev de başlatır: 9, 10, 11.
+işlev g(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } }
+işlev dol(d: Dizi<işlev(Dizi<tam32>, Dizi<tam32>) -> tam32>, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver d[0](a, b); }
+yapı K { alan: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+işlev alandan(k: K, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver (k.alan)(a, b); }
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken d = [g];
+    dol(d, y, y);
+    alandan(K { alan: g }, y, y);
+    ver dol([g], y, y);
+}

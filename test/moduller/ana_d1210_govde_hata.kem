@@ -1,0 +1,3 @@
+// [D-1210] Modülün gövdesindeki paylaşım (d1210_govde 4, 5) da L002.
+kullan d1210_govde;
+işlev main() -> tam32 { ver d1210_govde::k() + d1210_govde::k2(); }

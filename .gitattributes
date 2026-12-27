@@ -36,3 +36,6 @@ Makefile text eol=lf
 # [D-1015] Derleyici tohumu: sıkıştırılmış ikili; karma listesi her platformda aynı bayt.
 *.gz binary
 tohum/SHA256 text eol=lf
+
+# Kabuk betiği satırı bayt bayt karşılaştırır (arayuz, D-1210).
+test/arayuz/gorev.beklenen text eol=lf

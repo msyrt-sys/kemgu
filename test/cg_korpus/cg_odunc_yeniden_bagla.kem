@@ -1,0 +1,24 @@
+// [D-1220] [D-1221] `T` bağlamında `bir()` / `sıfır()` sayı tiplerinde; `q = al(r)` (-> &A) `&A`dır: `*q` ve yeniden bağlama (yanlış T001 idi).
+yapı A { x: tam64; m: metin; }
+yapı S<T> { v: T; }
+uygula<T> S<T> { işlev m(&kendin) -> T { ver bir(); } }
+işlev al(a: &A) -> &A { ver a; }
+işlev b<T>() -> T { ver bir(); }
+işlev s<T>(x: T) -> T { değişken a = x; a = sıfır(); ver a; }
+işlev f(r: &A, a: &A) -> tam64 {
+    değişken q = al(r);
+    değişken z = *q;
+    q = a;
+    değişken t: &A = q;
+    q = al(r);
+    ver z.x * 100 + t.x * 10 + q.x;
+}
+işlev main() -> tam32 {
+    değişken k = A { x: 1, m: "k" };
+    değişken n = A { x: 2, m: "n" };
+    eğer f(&k, &n) != 121 { ver 1; }
+    eğer (b::<tam64>() != 1) veya (b::<kesirli64>() != 1.0) { ver 2; }
+    eğer (s(8589934592) != 0) veya (s(1.5) != 0.0) { ver 3; }
+    eğer ((S { v: 2.5 }).m() != 1.0) veya ((S { v: 7 }).m() != 1) { ver 5; }
+    ver 42;
+}

@@ -1,0 +1,300 @@
+// K110 paket biçimi. İmza, açılmış uzunluk ve Adler-32 küçük uçludur.
+// Etiket 0..127 için 1..128 düz bayt, 128..255 için 3..130 tekrar.
+kullan stdlib::dosya::{ikili_oku, ikili_yaz};
+
+yapı Paket {
+    d: Dizi<dtam8>;
+    i: tam32;
+    düz: tam32;
+    tekrar: tam32;
+    en: tam32;
+}
+
+işlev bayt(d: Dizi<dtam8>, i: tam32) -> tam32 {
+    ver d[i] olarak tam32;
+}
+
+işlev ekle(d: Dizi<dtam8>, x: tam32) {
+    dizi_ekle(d, x olarak dtam8);
+}
+
+işlev yaz32(d: Dizi<dtam8>, sayı: tam64) {
+    değişken x = sayı;
+    değişken i = 0;
+    iken i < 4 {
+        ekle(d, (x % 256) olarak tam32);
+        x = x / 256;
+        i = i + 1;
+    }
+}
+
+işlev oku32(d: Dizi<dtam8>, ilk: tam32) -> tam64 {
+    değişken i = 3;
+    değişken x: tam64 = 0;
+    iken i >= 0 {
+        x = x * 256 + (d[ilk + i] olarak tam64);
+        i = i - 1;
+    }
+    ver x;
+}
+
+işlev sağlama(d: Dizi<dtam8>) -> tam64 {
+    değişken a = 1;
+    değişken b = 0;
+    için x: d {
+        a = (a + (x olarak tam32)) % 65521;
+        b = (b + a) % 65521;
+    }
+    ver (b olarak tam64) * 65536 + (a olarak tam64);
+}
+
+işlev imza(d: Dizi<dtam8>) {
+    ekle(d, 75);
+    ekle(d, 49);
+    ekle(d, 49);
+    ekle(d, 48);
+}
+
+işlev tanı(d: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(d) < 12 {
+        ver yanlış;
+    }
+    eğer bayt(d, 0) != 75 {
+        ver yanlış;
+    }
+    eğer bayt(d, 1) != 49 veya bayt(d, 2) != 49 {
+        ver yanlış;
+    }
+    ver bayt(d, 3) == 48;
+}
+
+işlev koşu(d: Dizi<dtam8>, i: tam32) -> tam32 {
+    değişken n = dizi_boyut(d);
+    değişken boy = 1;
+    iken boy < 130 ve boy < n - i {
+        eğer d[i + boy] != d[i] {
+            ver boy;
+        }
+        boy = boy + 1;
+    }
+    ver boy;
+}
+
+// Üçlü tekrara veya paketin kapasitesine kadar düz parçayı genişlet.
+işlev uzunluk(d: Dizi<dtam8>, i: tam32) -> tam32 {
+    değişken n = dizi_boyut(d);
+    değişken boy = 1;
+    iken boy < 128 ve boy < n - i {
+        eğer koşu(d, i + boy) >= 3 {
+            ver boy;
+        }
+        boy = boy + 1;
+    }
+    ver boy;
+}
+
+işlev ölç(p: &değişken Paket, n: tam32, tekrarlı: mantıksal) {
+    eğer tekrarlı {
+        p.tekrar = p.tekrar + 1;
+    }
+    değilse {
+        p.düz = p.düz + 1;
+    }
+    eğer n > p.en {
+        p.en = n;
+    }
+}
+
+işlev kopyala(d: Dizi<dtam8>, çıktı: Dizi<dtam8>, ilk: tam32, n: tam32) {
+    değişken j = 0;
+    iken j < n {
+        dizi_ekle(çıktı, d[ilk + j]);
+        j = j + 1;
+    }
+}
+
+işlev sıkıştır(d: Dizi<dtam8>) -> Paket {
+    değişken p = Paket {
+        d: [], i: 0, düz: 0, tekrar: 0, en: 0
+    };
+    değişken n = dizi_boyut(d);
+    imza(p.d);
+    yaz32(p.d, n olarak tam64);
+    yaz32(p.d, sağlama(d));
+    iken p.i < n {
+        değişken k = koşu(d, p.i);
+        eğer k >= 3 {
+            ekle(p.d, 128 + k - 3);
+            dizi_ekle(p.d, d[p.i]);
+            ölç(&değişken p, k, doğru);
+        } değilse {
+            k = uzunluk(d, p.i);
+            ekle(p.d, k - 1);
+            kopyala(d, p.d, p.i, k);
+            ölç(&değişken p, k, yanlış);
+        }
+        p.i = p.i + k;
+    }
+    ver p;
+}
+
+işlev oku_düz(p: &değişken Paket, d: Dizi<dtam8>, n: tam32) -> mantıksal {
+    eğer n > dizi_boyut(d) - p.i {
+        ver yanlış;
+    }
+    kopyala(d, p.d, p.i, n);
+    p.i = p.i + n;
+    ölç(p, n, yanlış);
+    ver doğru;
+}
+
+işlev oku_tekrar(p: &değişken Paket, d: Dizi<dtam8>, n: tam32) -> mantıksal {
+    eğer p.i >= dizi_boyut(d) {
+        ver yanlış;
+    }
+    değişken x = d[p.i];
+    p.i = p.i + 1;
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(p.d, x);
+        i = i + 1;
+    }
+    ölç(p, n, doğru);
+    ver doğru;
+}
+
+işlev aç(d: Dizi<dtam8>) -> sonuç<Paket, metin> {
+    eğer değil tanı(d) {
+        ver hata("imza");
+    }
+    değişken boy = oku32(d, 4);
+    eğer boy > 2147483647 {
+        ver hata("boy");
+    }
+    değişken p = Paket {
+        d: [], i: 12, düz: 0, tekrar: 0, en: 0
+    };
+    iken p.i < dizi_boyut(d) {
+        değişken tür = bayt(d, p.i);
+        p.i = p.i + 1;
+        değişken n = tür + 1;
+        eğer tür >= 128 {
+            n = tür - 125;
+        }
+        eğer n > (boy olarak tam32) - dizi_boyut(p.d) {
+            ver hata("fazla");
+        }
+        eğer tür < 128 {
+            eğer değil oku_düz(&değişken p, d, n) {
+                ver hata("eksik");
+            }
+        } değilse {
+            eğer değil oku_tekrar(&değişken p, d, n) {
+                ver hata("tekrar");
+            }
+        }
+    }
+    eğer dizi_boyut(p.d) != (boy olarak tam32) {
+        ver hata("uzunluk");
+    }
+    eğer sağlama(p.d) != oku32(d, 8) {
+        ver hata("sağlama");
+    }
+    ver tamam(p);
+}
+
+// Adler-32'den bağımsız olarak açılmış tüm baytları karşılaştır.
+işlev aynı(a: Dizi<dtam8>, b: Dizi<dtam8>) -> mantıksal {
+    eğer dizi_boyut(a) != dizi_boyut(b) {
+        ver yanlış;
+    }
+    değişken i = 0;
+    için x: a {
+        eğer x != b[i] {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver doğru;
+}
+
+işlev rapor(p: Paket, n: tam32) {
+    // Önce boylar, sonra paket sayıları ve en büyük paket.
+    yazdir_tam(n);
+    yazdir_tam(dizi_boyut(p.d));
+    yazdir_tam(p.düz);
+    yazdir_tam(p.tekrar);
+    yazdir_tam(p.en);
+}
+
+// Yazma sonucu ile beklenen uzunluğu karşılaştır.
+işlev kaydet(p: Paket, n: tam32) -> tam32 {
+    eşleş ikili_yaz(arg_al(2), p.d) {
+        hata(m) => {
+            yazdir_hata(m);
+            ver 1;
+        }
+        tamam(k) => {
+            eğer k != dizi_boyut(p.d) {
+                ver 2;
+            }
+            rapor(p, n);
+            ver 0;
+        }
+    }
+    ver 1;
+}
+
+işlev çalıştır(d: Dizi<dtam8>) -> tam32 {
+    eğer arg_sayi() == 4 {
+        eşleş aç(d) {
+            hata(m) => {
+                yazdir_hata(m);
+                ver 3;
+            }
+            tamam(p) => {
+                ver kaydet(p, dizi_boyut(d));
+            }
+        }
+        ver 3;
+    }
+    değişken p = sıkıştır(d);
+    eşleş aç(p.d) {
+        hata(m) => {
+            yazdir_hata(m);
+            ver 4;
+        }
+        tamam(q) => {
+            eğer değil aynı(d, q.d) {
+                ver 5;
+            }
+            ver kaydet(p, dizi_boyut(d));
+        }
+    }
+    ver 4;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() < 3 veya arg_sayi() > 4 {
+        yazdir_hata("sikistir girdi çıktı [ac]");
+        ver 2;
+    }
+    eğer metin_esit(arg_al(1), arg_al(2)) {
+        yazdir_hata("Girdi ile çıktı aynı olamaz.");
+        ver 2;
+    }
+    eğer arg_sayi() == 4 ve değil metin_esit(arg_al(3), "ac") {
+        yazdir_hata("Bilinmeyen işlem.");
+        ver 2;
+    }
+    eşleş ikili_oku(arg_al(1)) {
+        hata(m) => {
+            yazdir_hata(m);
+            ver 1;
+        }
+        tamam(d) => {
+            ver çalıştır(d);
+        }
+    }
+    ver 1;
+}

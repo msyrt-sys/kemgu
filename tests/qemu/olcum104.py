@@ -72,7 +72,7 @@ def arm(w, elf):
         return olc(c, gonder, canli, c.bos, kapat)
 
 
-def x86(w, elf):
+def x86(w, elf, gozle=None):
     usb, nvme, sata = imajlar(w, elf)
     with boot(w, usb[0], nvme, sata, klavye='ps2', seri_stdio=True,
               ag_aygitlari=('-nic', 'none'), gop_coz=(1280, 800), smp=1) as (q, p, ser):
@@ -91,6 +91,8 @@ def x86(w, elf):
                     seri.gonder(b)
 
             def kapat():
+                if gozle:
+                    gozle(c)
                 c.vurus('esc')
                 b = seri.bekle(b'KABUK_HAZIR\n', 10)
                 assert b' cikis=0]' in b, b

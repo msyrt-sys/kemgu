@@ -1,0 +1,9 @@
+işlev sına(s: metin) {
+    değişken d = sayılar(s);
+    değişken n = 0;
+    iken n * n < dizi_boyut(d) { n = n + 1; }
+    değişken t = mat_transpoze(d, n, n);
+    dök(t);
+    dök(mat_carp(d, t, n, n, n));
+    yazdir_tam(mat_iz(d, n));
+}

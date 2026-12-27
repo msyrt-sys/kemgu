@@ -6,7 +6,7 @@ Tasarım felsefesi: Java `FileInputStream` + checked exception tuzağına düşm
 
 **Genel v1 sınırlamaları:**
 - Açık dosya lineer `Dosya` tipidir: kapatmamak (L001) ve iki kez kapatmak (L002) derlenmez. Yerleşik `dosya_ac`ın ham tutamacı
-  `metin` tipindedir, geçersizliği yalnız `dosya_gecerli` sınar.
+  `DosyaTutamacı` tipindedir; `dosya_gecerli` açık olduğunu sınar, kapatılmış tutamacı kullanmak paniktir.
 - Kipler metindir ve yalnız üçü geçerlidir (D-1116). Başka yazımda (`"w"`, `"r"`, `"yaz"`, `""`) yerleşik
   `dosya_ac` geçersiz tutamaç, `ac` hata döner:
 
@@ -24,35 +24,38 @@ Tasarım felsefesi: Java `FileInputStream` + checked exception tuzağına düşm
 ### gecersiz_handle (yardımcı)
 
 ```kemgu
-işlev gecersiz_handle() -> metin
+işlev gecersiz_handle() -> DosyaTutamacı
 ```
 
-Geçersiz handle göstergesini (boş metin) döndürür. Handle ABI gelene kadar handle'lar metin tabanlı temsil edildiğinden, `""` "geçersiz handle" anlamına gelir.
+Geçersiz tutamacı döndürür; `dosya_ac` açılamayan dosyada aynı değeri verir.
 
 **Örnek:**
 ```kemgu
-değişken h: metin = gecersiz_handle();   // h == ""
+değişken h = gecersiz_handle();
+dosya_bayt_oku(h);            // -2
 ```
 
-**Kenar durum:** Her zaman boş metin döner; yan etkisi yoktur.
+**Kenar durum:** Geçersiz tutamacı kapatmak etkisizdir.
 
 ---
 
 ### handle_gecerli_mi (yardımcı)
 
 ```kemgu
-işlev handle_gecerli_mi(h: metin) -> mantıksal
+işlev handle_gecerli_mi(h: DosyaTutamacı) -> mantıksal
 ```
 
-Verilen handle'ın geçerli olup olmadığını döndürür — boş olmayan metin geçerli kabul edilir.
+Tutamacın açık bir dosyayı gösterip göstermediğini döndürür.
 
 **Örnek:**
 ```kemgu
-handle_gecerli_mi("");        // yanlış
-handle_gecerli_mi("dosya#3"); // doğru
+değişken h = dosya_ac("not.txt", "okuma");
+handle_gecerli_mi(h);         // dosya açıldıysa doğru
+dosya_kapat(h);
+handle_gecerli_mi(h);         // yanlış
 ```
 
-**Kenar durum:** Boş metin (`""`) → `yanlış`; diğer her metin → `doğru`.
+**Kenar durum:** Kapatılmış tutamacın kopyaları da geçersizdir.
 
 ---
 

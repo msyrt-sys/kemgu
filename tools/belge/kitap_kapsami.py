@@ -23,6 +23,7 @@ KONU = {
         (0, 11, "T030"),
         (3, 3, "Bildirim::Oku"),
         (0, 3, "kendini"),
+        (0, 11, "T053"),
     ],
     "MOD": [(0, 14, "gölgeler"), (6, 6, "kullan stdlib"), (0, 14, "T041")],
     "BEL": [
@@ -43,7 +44,7 @@ KONU = {
         (0, 8, "RT004"),
     ],
     "CAL": [(1, 10, "Sıfıra"), (4, 4, "sınır paniği")],
-    "YER": [(0, 13, "Ayrılmış"), (3, 13, "metin_uzunluk")],
+    "YER": [(0, 13, "Ayrılmış"), (3, 13, "metin_uzunluk"), (0, 7, "KilitTutamacı")],
 }
 
 

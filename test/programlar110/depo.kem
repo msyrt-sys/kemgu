@@ -1,0 +1,301 @@
+// Sıralı sayısal anahtarlar, tek düzey işlem ve metin anlık görüntüsü.
+// Girdi bir komut dosyasıdır. İkinci yol yalnız bu çalışmanın çıktısıdır.
+kullan stdlib::dosya::{oku_satirlar, yaz_metin};
+kullan stdlib::metin::{bol_metin, birlestir_liste};
+kullan stdlib::sirali::{sirali_konum};
+
+yapı Tablo {
+    k: Dizi<tam32>;
+    v: Dizi<tam64>;
+    eski_k: Dizi<tam32>;
+    eski_v: Dizi<tam64>;
+    işlem: mantıksal;
+    yol: metin;
+}
+
+işlev var_mı(t: &değişken Tablo, k: tam32, i: tam32) -> mantıksal {
+    ver i < dizi_boyut(t.k) ve dizi_al(t.k, i) == k;
+}
+
+işlev yaz(t: &değişken Tablo, k: tam32, v: tam64) {
+    değişken i = sirali_konum(t.k, k);
+    eğer var_mı(t, k, i) {
+        dizi_yaz(t.v, i, v);
+        ver;
+    }
+    değişken j = dizi_boyut(t.k);
+    dizi_ekle(t.k, k);
+    dizi_ekle(t.v, v);
+    iken j > i {
+        dizi_yaz(t.k, j, dizi_al(t.k, j - 1));
+        dizi_yaz(t.v, j, dizi_al(t.v, j - 1));
+        j = j - 1;
+    }
+    dizi_yaz(t.k, i, k);
+    dizi_yaz(t.v, i, v);
+}
+
+işlev sil(t: &değişken Tablo, k: tam32) {
+    değişken i = sirali_konum(t.k, k);
+    eğer değil var_mı(t, k, i) {
+        ver;
+    }
+    değişken a: Dizi<tam32> = [];
+    değişken b: Dizi<tam64> = [];
+    değişken j = 0;
+    için x: t.k {
+        eğer i != j {
+            dizi_ekle(a, x);
+            dizi_ekle(b, dizi_al(t.v, j));
+        }
+        j = j + 1;
+    }
+    t.k = a;
+    t.v = b;
+}
+
+işlev başlat(t: &değişken Tablo) -> mantıksal {
+    eğer t.işlem {
+        ver yanlış;
+    }
+    değişken a: Dizi<tam32> = [];
+    değişken b: Dizi<tam64> = [];
+    için k: t.k {
+        dizi_ekle(a, k);
+    }
+    için v: t.v {
+        dizi_ekle(b, v);
+    }
+    t.eski_k = a;
+    t.eski_v = b;
+    t.işlem = doğru;
+    ver doğru;
+}
+
+işlev bitir(t: &değişken Tablo, vazgeç: mantıksal) -> mantıksal {
+    eğer değil t.işlem {
+        ver yanlış;
+    }
+    eğer vazgeç {
+        t.k = t.eski_k;
+        t.v = t.eski_v;
+    }
+    t.işlem = yanlış;
+    ver doğru;
+}
+
+işlev kayıt(k: tam32, v: tam64) -> metin {
+    değişken baş = metin_birlestir(tam_metin(k olarak tam64), " ");
+    ver metin_birlestir(baş, tam_metin(v));
+}
+
+işlev göster(t: &değişken Tablo, alt: tam32, üst: tam32, kip: metin) {
+    değişken i = sirali_konum(t.k, alt);
+    değişken toplam: tam64 = 0;
+    değişken n = 0;
+    iken i < dizi_boyut(t.k) ve dizi_al(t.k, i) <= üst {
+        değişken v = dizi_al(t.v, i);
+        toplam = toplam + v;
+        n = n + 1;
+        eğer metin_esit(kip, "list") {
+            yazdir_metin(kayıt(dizi_al(t.k, i), v));
+        }
+        i = i + 1;
+    }
+    eğer metin_esit(kip, "sum") {
+        yazdir_tam64(toplam);
+    }
+    değilse eğer metin_esit(kip, "count") {
+        yazdir_tam(n);
+    }
+    değilse {
+        yazdir_metin(".");
+    }
+}
+
+işlev sakla(t: &değişken Tablo) -> mantıksal {
+    eğer t.işlem {
+        ver yanlış;
+    }
+    değişken ss: Dizi<metin> = ["K110"];
+    değişken i = 0;
+    için k: t.k {
+        dizi_ekle(ss, kayıt(k, dizi_al(t.v, i)));
+        i = i + 1;
+    }
+    dizi_ekle(ss, "");
+    değişken s = birlestir_liste(ss, kod_metin(10));
+    eşleş yaz_metin(t.yol, s) {
+        hata(_) => {
+            ver yanlış;
+        }
+        tamam(n) => {
+            ver n == metin_uzunluk(s);
+        }
+    }
+    ver yanlış;
+}
+
+işlev anahtar(s: metin) -> mantıksal {
+    eğer değil metin_tam_gecerli(s) {
+        ver yanlış;
+    }
+    değişken x = metin_tam(s);
+    ver x >= -2147483648 ve x <= 2147483647;
+}
+
+// Önce bütün dosyayı doğrula. Yarım kayıt önceki tabloyu etkilemez.
+işlev kur(t: &değişken Tablo, satırlar: Dizi<metin>) -> mantıksal {
+    eğer dizi_boyut(satırlar) == 0 {
+        ver yanlış;
+    }
+    eğer değil metin_esit(satırlar[0], "K110") {
+        ver yanlış;
+    }
+    değişken a: Dizi<tam32> = [];
+    değişken b: Dizi<tam64> = [];
+    değişken i = 1;
+    iken i < dizi_boyut(satırlar) {
+        değişken d = bol_metin(satırlar[i], " ");
+        eğer dizi_boyut(d) != 2 {
+            ver yanlış;
+        }
+        eğer değil anahtar(d[0]) veya değil metin_tam_gecerli(d[1]) {
+            ver yanlış;
+        }
+        değişken k = metin_tam(d[0]) olarak tam32;
+        eğer i > 1 ve a[i - 2] >= k {
+            ver yanlış;
+        }
+        dizi_ekle(a, k);
+        dizi_ekle(b, metin_tam(d[1]));
+        i = i + 1;
+    }
+    t.k = a;
+    t.v = b;
+    ver doğru;
+}
+
+işlev yükle(t: &değişken Tablo) -> mantıksal {
+    eğer t.işlem {
+        ver yanlış;
+    }
+    eşleş oku_satirlar(t.yol) {
+        hata(_) => {
+            ver yanlış;
+        }
+        tamam(ss) => {
+            ver kur(t, ss);
+        }
+    }
+    ver yanlış;
+}
+
+işlev tek(t: &değişken Tablo, ad: metin) -> mantıksal {
+    eğer metin_esit(ad, "save") {
+        ver sakla(t);
+    }
+    eğer metin_esit(ad, "load") {
+        ver yükle(t);
+    }
+    eğer metin_esit(ad, "begin") {
+        ver başlat(t);
+    }
+    eğer metin_esit(ad, "commit") {
+        ver bitir(t, yanlış);
+    }
+    eğer metin_esit(ad, "rollback") {
+        ver bitir(t, doğru);
+    }
+    ver yanlış;
+}
+
+işlev çalıştır(t: &değişken Tablo, s: metin) -> mantıksal {
+    değişken d = bol_metin(s, " ");
+    değişken n = dizi_boyut(d);
+    eğer n == 0 {
+        ver doğru;
+    }
+    değişken ad = d[0];
+    eğer n == 1 {
+        ver tek(t, ad);
+    }
+    eğer değil anahtar(d[1]) {
+        ver yanlış;
+    }
+    değişken k = metin_tam(d[1]) olarak tam32;
+    değişken i = sirali_konum(t.k, k);
+    eğer n == 2 {
+        eğer metin_esit(ad, "del") {
+            sil(t, k);
+            ver doğru;
+        }
+        eğer metin_esit(ad, "get") {
+            eğer var_mı(t, k, i) {
+                yazdir_tam64(dizi_al(t.v, i));
+            }
+            değilse {
+                yazdir_metin("?");
+            }
+            ver doğru;
+        }
+        ver yanlış;
+    }
+    eğer n != 3 veya değil metin_tam_gecerli(d[2]) {
+        ver yanlış;
+    }
+    değişken v = metin_tam(d[2]);
+    eğer metin_esit(ad, "put") {
+        yaz(t, k, v);
+        ver doğru;
+    }
+    eğer metin_esit(ad, "add") {
+        eğer var_mı(t, k, i) {
+            v = v + dizi_al(t.v, i);
+        }
+        yaz(t, k, v);
+        ver doğru;
+    }
+    eğer değil anahtar(d[2]) {
+        ver yanlış;
+    }
+    eğer metin_esit(ad, "sum") veya metin_esit(ad, "count") veya metin_esit(ad, "list") {
+        göster(t, k, v olarak tam32, ad);
+        ver doğru;
+    }
+    ver yanlış;
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 3 {
+        yazdir_hata("depo komutlar çıktı");
+        ver 2;
+    }
+    eğer metin_esit(arg_al(1), arg_al(2)) {
+        yazdir_hata("Komut dosyası çıktı olarak kullanılamaz.");
+        ver 2;
+    }
+    değişken t = Tablo {
+        k: [], v: [], eski_k: [], eski_v: [], işlem: yanlış, yol: arg_al(2)
+    };
+    eşleş oku_satirlar(arg_al(1)) {
+        hata(m) => {
+            yazdir_hata(m);
+            ver 1;
+        }
+        tamam(ss) => {
+            için s: ss {
+                eğer değil çalıştır(&değişken t, s) {
+                    yazdir_metin("!");
+                }
+            }
+        }
+    }
+    eğer t.işlem {
+        bitir(&değişken t, doğru);
+    }
+    eğer değil sakla(&değişken t) {
+        ver 3;
+    }
+    ver 0;
+}

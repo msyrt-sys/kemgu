@@ -1,0 +1,5 @@
+# Nesilli tutamaçlar (D-1205)
+test/test_tutamac.c	calistir_tutamac
+test/tutamac*	calistir_tutamac
+runtime/kullanici/ortak/kem_dosya_tutamac.kem	calistir_kem_os_arm_ag
+test/kullanici/parcalar/dosya_tutamac.kem	calistir_kem_os_arm_ag

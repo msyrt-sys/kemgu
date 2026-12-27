@@ -2,6 +2,8 @@
 from argparse import ArgumentParser
 from http.client import HTTPConnection
 import os
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import time
@@ -130,6 +132,10 @@ def main():
                 derle(d, ad, "tahliye")
             olc(d, 600)
             return
+        if not sec.ad:
+            # Kitapta kullanılan dosya programlarının girdi kümesini de doğrula.
+            subprocess.run([sys.executable, "-B", "tools/derleme/dilsinama110_kaynak.py"],
+                           check=True, timeout=60)
         for ad in sec.ad or ADLAR:
             sina(d, ad, 200 if sec.genis else 12, sec.genis)
     sure = time.monotonic() - bas

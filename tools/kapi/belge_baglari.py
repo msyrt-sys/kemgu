@@ -61,6 +61,10 @@ def baglanti(p, ham):
                 return "satır"
 
 
+# Açılan paketin içinden koşan betik ve depodaki kaynağı.
+PAKET_BETIK = {"baslat.sh": "tools/telefon/baslat.sh"}
+
+
 def komutlar(satir, hedefler):
     satir = re.sub(r"^(?:[A-Z_0-9]+=\S+ +)+", "", satir.split("#", 1)[0])
     if re.fullmatch(r"(?:calistir|test|kapi)_\w+|dalga\d+-[\w-]+", satir):
@@ -85,7 +89,7 @@ def komutlar(satir, hedefler):
         for ad in satir.split()[1:]:
             if ad.startswith("-") or ad == "utf8":
                 continue
-            if KAYNAK.fullmatch(ad) and not ad.startswith("build/") and not Path(ad).is_file():
+            if KAYNAK.fullmatch(ad) and not ad.startswith("build/") and not Path(PAKET_BETIK.get(ad, ad)).is_file():
                 yield "betik", ad
             break
 
@@ -95,6 +99,7 @@ def komutlar(satir, hedefler):
 KAYIT = {"AGENTS.md", "CLAUDE.md", "DECISIONS_LOG.md", "LOOP.md"}
 ARACLAR = set("""make mingw32-make python3 sudo export lsblk clang cat cd read grep chmod lake
 udisksctl ld.lld ssh-keygen umask mkdir curl ls dd amtterm bash ssh if fi pacman printf
+cp gzip tar qemu-img pkg termux-setup-storage
 qemu-system-aarch64 qemu-system-x86_64 python sh ./build/kemgu build/kemgu ./build/ilk.exe
 build/merhaba.exe""".split())
 

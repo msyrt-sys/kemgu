@@ -576,6 +576,7 @@ kemgu_self: $(BUILD)/kemgu$(EXE) selfhost/konak.kem $(BUILD)/kdl_runtime.o
 
 
 calistir_stdlib_check: $(BUILD)/kemgu$(EXE) calistir_kripto_check | $(BUILD)
+	@# Gecici adlar kabuk PID'i tasir: takimda bu tarif ic make'lerle ayni anda birden cok kez kosar.
 	@echo "stdlib tip kontrolu (kutuphane + test birlestirilerek)..."
 	@for f in stdlib/temel/*.kem stdlib/*.kem; do \
 		[ -f "$$f" ] || continue; \
@@ -585,7 +586,7 @@ calistir_stdlib_check: $(BUILD)/kemgu$(EXE) calistir_kripto_check | $(BUILD)
 		mod=$$(basename "$$f" .kem); \
 		test_f="test/stdlib/test_$$mod.kem"; \
 		if [ -f "$$test_f" ]; then \
-			combined="$(BUILD)/_stdlib_$$mod.kem"; \
+			combined="$(BUILD)/_stdlib_$$$$_$$mod.kem"; \
 			cat "$$f" "$$test_f" > "$$combined"; \
 			./$(BUILD)/kemgu$(EXE) --check "$$combined" || \
 				{ echo "FAIL: $$f + $$test_f"; rm -f "$$combined"; exit 1; }; \
@@ -631,16 +632,16 @@ calistir_stdlib_check: $(BUILD)/kemgu$(EXE) calistir_kripto_check | $(BUILD)
 		if [ "$$mod" = bariyer ]; then test_f="test/olcum/bariyer_kosum.kem"; kosucu="timeout 10"; fi; \
 		[ -f "$$f" ] || { echo "FAIL(kaynak yok): $$mod"; exit 1; }; \
 		[ -f "$$test_f" ] || { echo "FAIL(test yok): $$mod"; exit 1; }; \
-		c="$(BUILD)/_run_$$mod.kem"; cat "$$f" "$$test_f" > "$$c"; \
-		./$(BUILD)/kemgu$(EXE) --llvm "$$c" > "$(BUILD)/_run_$$mod.ll" 2>/dev/null || \
+		c="$(BUILD)/_run_$$$$_$$mod.kem"; cat "$$f" "$$test_f" > "$$c"; \
+		./$(BUILD)/kemgu$(EXE) --llvm "$$c" > "$(BUILD)/_run_$$$$_$$mod.ll" 2>/dev/null || \
 			{ echo "FAIL(IR): $$mod"; exit 1; }; \
-		clang -x ir "$(BUILD)/_run_$$mod.ll" -x none $(BUILD)/kdl_runtime.o \
-			-o "$(BUILD)/_run_$$mod$(EXE)" 2>/dev/null || \
+		clang -x ir "$(BUILD)/_run_$$$$_$$mod.ll" -x none $(BUILD)/kdl_runtime.o \
+			-o "$(BUILD)/_run_$$$$_$$mod$(EXE)" 2>/dev/null || \
 			{ echo "FAIL(link): $$mod"; exit 1; }; \
-		$$kosucu ./$(BUILD)/_run_$$mod$(EXE); rc=$$?; \
+		$$kosucu ./$(BUILD)/_run_$$$$_$$mod$(EXE); rc=$$?; \
 		[ "$$rc" = "$$bek" ] || \
 			{ echo "FAIL(kosum): $$mod - beklenen cikis $$bek, gelen $$rc"; exit 1; }; \
-		rm -f "$$c" "$(BUILD)/_run_$$mod.ll" "$(BUILD)/_run_$$mod$(EXE)"; \
+		rm -f "$$c" "$(BUILD)/_run_$$$$_$$mod.ll" "$(BUILD)/_run_$$$$_$$mod$(EXE)"; \
 	done
 	@echo "stdlib davranis testleri gecti!"
 
@@ -650,14 +651,14 @@ calistir_stdlib_check: $(BUILD)/kemgu$(EXE) calistir_kripto_check | $(BUILD)
 # modulleri (karma, sifre, rastgele, anahtar) base API + birbirine atif yapar.)
 calistir_kripto_check: $(BUILD)/kemgu$(EXE) | $(BUILD)
 	@echo "kripto bundle tip kontrolu..."
-	@bundle_base="$(BUILD)/_kripto_base.kem"; \
+	@bundle_base="$(BUILD)/_kripto_$$$$_base.kem"; \
 	cat stdlib/kripto.kem stdlib/kripto/*.kem > "$$bundle_base"; \
 	./$(BUILD)/kemgu$(EXE) --check "$$bundle_base" || \
 		{ echo "FAIL: kripto bundle base"; rm -f "$$bundle_base"; exit 1; }; \
 	for test_f in test/stdlib/test_kripto*.kem; do \
 		[ -f "$$test_f" ] || continue; \
 		bname=$$(basename "$$test_f" .kem); \
-		combined="$(BUILD)/_kripto_$$bname.kem"; \
+		combined="$(BUILD)/_kripto_$$$$_$$bname.kem"; \
 		cat "$$bundle_base" "$$test_f" > "$$combined"; \
 		./$(BUILD)/kemgu$(EXE) --check "$$combined" || \
 			{ echo "FAIL: kripto + $$test_f"; rm -f "$$combined" "$$bundle_base"; exit 1; }; \
@@ -1960,7 +1961,7 @@ _kem_os_x86_kos: _kem_os_x86_derle
 	@# onu tasimali — imaj bugun kirmizi bolgeyi kullanan kod icermese bile derleyici
 	@# gerilemesi gorunur kalsin.
 	@echo "  Kanit 27: kirmizi bolge yok (derleyici noredzone: her define; RSP-alti erisim = 0)..."
-	@d=`grep -c '^define ' $(BUILD)/kem_os_x86.ll`; z=`grep -c '^define .*) noredzone {$$' $(BUILD)/kem_os_x86.ll`; \
+	@d=`grep -c '^define ' $(BUILD)/kem_os_x86.ll`; z=`grep -c '^define .*) \(noinline \)\{0,1\}noredzone {$$' $(BUILD)/kem_os_x86.ll`; \
 	if [ "$$d" -gt 0 ] && [ "$$d" -eq "$$z" ]; then echo "    noredzone = $$z / $$d define"; \
 	else echo "FAIL: noredzone $$z / $$d define (derleyici yaymiyor)"; exit 1; fi
 	@n=`llvm-objdump -d --no-show-raw-insn $(BUILD)/kem_os_x86.elf | grep -cE -- '-0x[0-9a-f]+\(%rsp'`; \
@@ -4871,7 +4872,7 @@ kapi_sinifi_diger: \
 	calistir_kapi_yuzey calistir_kdl_bolge_test calistir_kem_malloc_kompozisyon calistir_kripto_kosum \
 	calistir_lean_sorry calistir_lean_tam calistir_otp_cli_test calistir_panik_test \
 	calistir_paylasim_denetimi calistir_perf_bellek calistir_qemu_cekirdek calistir_runtime_link_test \
-	calistir_surucu_kosum calistir_uart_16550_test calistir_uart_pl011_test \
+	calistir_surucu_kosum calistir_tutamac calistir_uart_16550_test calistir_uart_pl011_test \
 	calistir_uart_vtable_test calistir_yazdir_bare_test
 
 # [D-772] Ölçümlü tam koşum: her tarif satırı zaman_kabuk.sh üzerinden koşar, sonunda kapı başına
@@ -5146,6 +5147,10 @@ calistir_eszamanli_kosum: $(BUILD)/kemgu$(EXE) $(BUILD)/kdl_runtime.o
 	@bash test/eszamanli_kosum_harness.sh
 
 
+.PHONY: calistir_tutamac
+test_tumu: calistir_tutamac
+calistir_tutamac: $(BUILD)/kemgu$(EXE)
+	@bash test/tutamac_harness.sh
 calistir_bolge_tembel: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
 	@CODEGEN=$(BUILD)/codegen$(EXE) bash test/bolge_tembel_harness.sh
 

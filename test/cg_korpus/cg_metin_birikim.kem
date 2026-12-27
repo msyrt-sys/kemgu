@@ -1,0 +1,291 @@
+// [D-1135] Yerinde büyüyen metin: `s = metin_birlestir(s, x)`. Eski değer başka yerden görülebiliyorsa üstüne yazılmaz.
+// Her `yN`: `s` payı olan bir tampona getirilir, eski değer bir yoldan saklanır, sonra eklenir. Çıkış 42; değilse yolun numarası.
+yapı Y { a: metin; n: tam32; }
+çeşit C { A(metin), B }
+uygula Y { işlev al(&kendin, m: metin) -> metin { ver m; } işlev koy(&değişken kendin, m: metin) -> tam32 { kendin.a = m; ver 0; } }
+işlev ayni(m: metin) -> metin { ver m; }
+işlev koy(d: Dizi<metin>, m: metin) -> tam32 { dizi_ekle(d, m); ver 0; }
+işlev iki(a: metin, b: metin) -> metin { ver metin_birlestir(a, b); }
+işlev uc(a: metin, b: metin, c: metin) -> metin { ver iki(iki(a, b), c); }
+işlev sar(a: metin) -> metin { ver metin_birlestir(metin_birlestir("<", a), ">"); }
+işlev ters(a: metin, b: metin) -> metin { ver metin_birlestir(b, a); }
+işlev kati(a: metin) -> metin { ver metin_birlestir(a, a); }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev son(eski: metin, s: metin) -> mantıksal { ver metin_esit(eski, "abcdef") ve metin_esit(s, "abcdefXY"); }
+
+işlev y1() -> mantıksal {   // bildirim
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken t: metin = s;
+    s = metin_birlestir(s, "XY");
+    ver son(t, s);
+}
+işlev y2() -> mantıksal {   // tipi yazılmamış bildirim
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken t = s;
+    s = metin_birlestir(s, "XY");
+    ver son(t, s);
+}
+işlev y3() -> mantıksal {   // atama; sonra iki ad da büyür
+    değişken s: metin = "";
+    değişken t: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    t = s;
+    s = metin_birlestir(s, "XY");
+    eğer son(t, s) == yanlış { ver yanlış; }
+    t = metin_birlestir(t, "1"); t = metin_birlestir(t, "2");
+    s = t;
+    t = metin_birlestir(t, "3");
+    ver metin_esit(s, "abcdef12") ve metin_esit(t, "abcdef123");
+}
+işlev y4() -> mantıksal {   // argüman, geri dönen
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken t: metin = ayni(s);
+    s = metin_birlestir(s, "XY");
+    ver son(t, s);
+}
+işlev y5() -> mantıksal {   // argüman, çağrılanda diziye giren
+    değişken d: Dizi<metin> = [];
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    koy(d, s);
+    s = metin_birlestir(s, "XY");
+    ver son(d[0], s);
+}
+işlev y6() -> mantıksal {   // dizi_ekle, dizi_yaz, göz ataması
+    değişken d: Dizi<metin> = [];
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    dizi_ekle(d, s);
+    s = metin_birlestir(s, "XY");
+    eğer son(d[0], s) == yanlış { ver yanlış; }
+    s = ""; s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    dizi_yaz(d, 0, s);
+    s = metin_birlestir(s, "XY");
+    eğer son(d[0], s) == yanlış { ver yanlış; }
+    s = ""; s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    d[0] = s;
+    s = metin_birlestir(s, "XY");
+    ver son(d[0], s);
+}
+işlev y7() -> mantıksal {   // dizi ve yapı literali
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken d: Dizi<metin> = [s];
+    s = metin_birlestir(s, "XY");
+    eğer son(d[0], s) == yanlış { ver yanlış; }
+    s = ""; s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken y: Y = Y { a: s, n: 1 };
+    s = metin_birlestir(s, "XY");
+    ver son(y.a, s);
+}
+işlev y8() -> mantıksal {   // alan ataması
+    değişken y: Y = Y { a: "", n: 1 };
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    y.a = s;
+    s = metin_birlestir(s, "XY");
+    ver son(y.a, s);
+}
+işlev y9() -> mantıksal {   // seçimlik, sonuç, çeşit yükü
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken o: seçimlik<metin> = değer(s);
+    s = metin_birlestir(s, "XY");
+    eşleş o { değer(v) => { eğer son(v, s) == yanlış { ver yanlış; } } hiç => { ver yanlış; } }
+    s = ""; s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken r: sonuç<metin, metin> = tamam(s);
+    s = metin_birlestir(s, "XY");
+    eşleş r { tamam(v) => { eğer son(v, s) == yanlış { ver yanlış; } } hata(h) => { ver yanlış; } }
+    s = ""; s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    r = hata(s);
+    s = metin_birlestir(s, "XY");
+    eşleş r { hata(v) => { eğer son(v, s) == yanlış { ver yanlış; } } tamam(h) => { ver yanlış; } }
+    ver doğru;
+}
+işlev y10() -> mantıksal {   // çeşit kurucusu
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken c: C = C::A(s);
+    s = metin_birlestir(s, "XY");
+    eşleş c { C::A(v) => { ver son(v, s); } C::B => { ver yanlış; } }
+    ver yanlış;
+}
+işlev y11() -> mantıksal {   // kapanış yakalaması
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken f: işlev() -> metin = || s;
+    s = metin_birlestir(s, "XY");
+    ver son(f(), s);
+}
+işlev y12() -> mantıksal {   // adresi alınan
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken r: &metin = &s;
+    değişken t: metin = *r;
+    s = metin_birlestir(s, "XY");
+    ver son(t, s);
+}
+işlev y13() -> mantıksal {   // desen bağlaması: yükün kendisi değişmez
+    değişken o: seçimlik<metin> = değer(iki("abc", "def"));
+    eşleş o { değer(s) => { s = metin_birlestir(s, "X"); s = metin_birlestir(s, "Y"); eğer metin_esit(s, "abcdefXY") == yanlış { ver yanlış; } } hiç => { ver yanlış; } }
+    eşleş o { değer(s) => { ver metin_esit(s, "abcdef"); } hiç => { ver yanlış; } }
+    ver yanlış;
+}
+işlev y14() -> mantıksal {   // görev eski değeri okurken büyür
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken t: metin = s;
+    eşleş görev_başlat(|| { değişken i: tam32 = 0; değişken k: tam32 = 0; iken i < 20000 { k = k + metin_uzunluk(t); i = i + 1; } ver k; }) {
+        tamam(g) => {
+            değişken j: tam32 = 0;
+            iken j < 20000 { s = metin_birlestir(s, "X"); j = j + 1; }
+            eğer görev_birleştir(g) != 120000 { ver yanlış; }
+        }
+        hata(h) => { ver yanlış; }
+    }
+    ver metin_uzunluk(s) == 20006 ve metin_esit(t, "abcdef");
+}
+işlev y15() -> mantıksal {   // kanala giden
+    değişken k: kanal<metin> = kanal_oluştur(2);
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken t: metin = s;
+    kanal_gönder(k, t);
+    s = metin_birlestir(s, "XY");
+    eğer son(kanal_al(k), s) == yanlış { ver yanlış; }
+    değişken u: metin = "";
+    u = metin_birlestir(u, "abcd"); u = metin_birlestir(u, "e"); u = metin_birlestir(u, "f");
+    kanal_gönder(k, u);
+    u = metin_birlestir(u, "XY");
+    ver son(kanal_al(k), u);
+}
+işlev ek3(s: metin) -> metin { s = metin_birlestir(s, "X"); s = metin_birlestir(s, "Y"); ver s; }
+işlev y16() -> mantıksal {   // parametre: çağıranın değeri değişmez; çağıranın payı çağrılana geçmez
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken t: metin = ek3(s);
+    ver son(s, t) ve metin_esit(ek3(s), t);
+}
+işlev y17() -> mantıksal {   // iç blokta aynı ad
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    eğer metin_uzunluk(s) == 6 {
+        değişken s: metin = "k";
+        s = metin_birlestir(s, "l"); s = metin_birlestir(s, "m"); s = metin_birlestir(s, "n");
+        eğer metin_esit(s, "klmn") == yanlış { ver yanlış; }
+    }
+    s = metin_birlestir(s, "XY");
+    ver metin_esit(s, "abcdefXY");
+}
+işlev y18() -> mantıksal {   // sağ tarafta kendisi
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abc"); s = metin_birlestir(s, "d"); s = metin_birlestir(s, "e");
+    s = metin_birlestir(metin_birlestir(s, "-"), s);
+    eğer metin_esit(s, "abcde-abcde") == yanlış { ver yanlış; }
+    s = metin_birlestir(s, s);
+    s = metin_birlestir(s, metin_kes(s, 0, 2));
+    s = iki(s, ayni(s));
+    ver metin_esit(s, "abcde-abcdeabcde-abcdeababcde-abcdeabcde-abcdeab");
+}
+işlev y19() -> mantıksal {   // yalnız birleştiren işlevler açılır, sıra bozan ve iki kez kullanan açılmaz
+    değişken s: metin = "a";
+    s = uc(s, "b", iki("c", "d")); s = uc(s, sar("e"), ayni("f"));
+    eğer metin_esit(s, "abcd<e>f") == yanlış { ver yanlış; }
+    s = ters(s, "0"); s = kati(s); s = sar(s);
+    ver metin_esit(s, "<0abcd<e>f0abcd<e>f>");
+}
+işlev y20() -> mantıksal {   // metot argümanı, generic argümanı
+    değişken y: Y = Y { a: "", n: 1 };
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken t: metin = y.al(s);
+    s = metin_birlestir(s, "XY");
+    eğer son(t, s) == yanlış { ver yanlış; }
+    s = ""; s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    y.koy(s);
+    s = metin_birlestir(s, "XY");
+    ver son(y.a, s);
+}
+işlev y21() -> mantıksal {
+    değişken d: Dizi<metin> = [];
+    değişken s: metin = "";
+    s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    değişken t: metin = kimlik(s);
+    s = metin_birlestir(s, "XY");
+    eğer son(t, s) == yanlış { ver yanlış; }
+    s = ""; s = metin_birlestir(s, "abcd"); s = metin_birlestir(s, "e"); s = metin_birlestir(s, "f");
+    dizi_ekle(d, kimlik::<metin>(s));
+    s = metin_birlestir(s, "XY");
+    ver son(d[0], s);
+}
+işlev y22() -> mantıksal {   // döngü: her turdaki önek saklanır, her beşincide yeniden başlar
+    değişken d: Dizi<metin> = [];
+    değişken s: metin = "";
+    değişken i: tam32 = 0;
+    iken i < 200 {
+        s = metin_birlestir(s, tam_metin((i % 7) olarak tam64));
+        s = metin_birlestir(s, ".");
+        eğer i % 3 == 0 { dizi_ekle(d, s); }
+        eğer i % 50 == 49 { s = "q"; }
+        i = i + 1;
+    }
+    i = 0;
+    değişken top: tam32 = 0;
+    iken i < dizi_boyut(d) { top = top + metin_uzunluk(d[i]); eğer (i > 0) ve (i < 17) { eğer metin_baslar(d[i], d[i - 1]) == yanlış { ver yanlış; } } i = i + 1; }
+    ver top == 3450;
+}
+işlev y23(n: tam32) -> tam32 {   // tahliye: `s` iki tahliyede bir ESKİ adresine taşınır; eski payı geçerli sayılırsa ekleme `ard`ın üstüne yazar
+    değişken on: metin = "0";
+    değişken s: metin = "";
+    değişken ard: metin = "0";
+    değişken i: tam32 = 0;
+    iken doğru {
+        eğer i == n { ver 1; }
+        değişken k: tam32 = 0;
+        eğer i % 4 == 0 { iken k < 9 { s = metin_birlestir(s, "ssss"); k = k + 1; } }
+        eğer i % 4 == 2 { iken k < 11 { s = metin_birlestir(s, "ssss"); k = k + 1; } }
+        eğer metin_esit(on, tam_metin(i olarak tam64)) == yanlış { ver 0 - i; }
+        eğer (i % 4 != 0) ve (metin_esit(on, ard) == yanlış) { ver 0 - i; }
+        eğer i % 4 == 3 { eğer metin_uzunluk(s) != 80 { ver 0 - i; } s = ""; }
+        on = tam_metin((i + 1) olarak tam64);
+        ard = tam_metin((i + 1) olarak tam64);
+        i = i + 1;
+        eğer i % 4 == 0 { ard = ""; }   // `s`den önce yalnız `on` taşınsın: adres tutar
+    }
+    ver 0;
+}
+işlev y24() -> mantıksal {   // dönen değerler ayrıdır; özyineleme
+    değişken a: metin = ek3("1");
+    değişken b: metin = ek3("2");
+    ver metin_esit(a, "1XY") ve metin_esit(b, "2XY");
+}
+işlev main() -> tam32 {
+    eğer y1() == yanlış { ver 1; }
+    eğer y2() == yanlış { ver 2; }
+    eğer y3() == yanlış { ver 3; }
+    eğer y4() == yanlış { ver 4; }
+    eğer y5() == yanlış { ver 5; }
+    eğer y6() == yanlış { ver 6; }
+    eğer y7() == yanlış { ver 7; }
+    eğer y8() == yanlış { ver 8; }
+    eğer y9() == yanlış { ver 9; }
+    eğer y10() == yanlış { ver 10; }
+    eğer y11() == yanlış { ver 11; }
+    eğer y12() == yanlış { ver 12; }
+    eğer y13() == yanlış { ver 13; }
+    eğer y14() == yanlış { ver 14; }
+    eğer y15() == yanlış { ver 15; }
+    eğer y16() == yanlış { ver 16; }
+    eğer y17() == yanlış { ver 17; }
+    eğer y18() == yanlış { ver 18; }
+    eğer y19() == yanlış { ver 19; }
+    eğer y20() == yanlış { ver 20; }
+    eğer y21() == yanlış { ver 21; }
+    eğer y22() == yanlış { ver 22; }
+    eğer y23(1000) != 1 { ver 23; }
+    eğer y24() == yanlış { ver 24; }
+    ver 42;
+}

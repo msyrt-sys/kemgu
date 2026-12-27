@@ -43,9 +43,19 @@ genel çeşit JsonDeger {
 genel işlev tirnak() -> metin { ver metin_kes("\"", 1, 1); }   // tek `"` (bayt 34)
 genel işlev ters_bolu() -> metin { ver metin_kes("\\", 1, 1); } // tek `\` (bayt 92)
 
+// Artan çıktıyı her adımda kopyalamak yerine baytları bir kez biriktir.
+işlev json_ekle(d: Dizi<tam8>, s: metin) {
+    değişken i = 0;
+    değişken n = metin_uzunluk(s);
+    iken i < n {
+        dizi_ekle(d, metin_bayt(s, i));
+        i = i + 1;
+    }
+}
+
 // JSON dizgi kaçışı: `"` ve `\` ters-bölü ile, kontrol karakterleri \u00XX.
 işlev kacisla(s: metin) -> metin {
-    değişken sonuc: metin = "";
+    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
     değişken i: tam32 = 0;
     değişken n: tam32 = metin_uzunluk(s);
     iken i < n {
@@ -53,24 +63,24 @@ işlev kacisla(s: metin) -> metin {
         eğer b >= 0 ve b < 32 ve b != 10 ve b != 13 ve b != 9 {
             değişken h: metin = "0123456789abcdef";
             değişken v: tam32 = b olarak tam32;
-            sonuc = metin_birlestir(sonuc, metin_birlestir(ters_bolu(), "u00"));
-            sonuc = metin_birlestir(sonuc, metin_kes(h, v / 16, 1));
-            sonuc = metin_birlestir(sonuc, metin_kes(h, v % 16, 1));
+            json_ekle(sonuc, metin_birlestir(ters_bolu(), "u00"));
+            json_ekle(sonuc, metin_kes(h, v / 16, 1));
+            json_ekle(sonuc, metin_kes(h, v % 16, 1));
         } değilse eğer b == 34 {
-            sonuc = metin_birlestir(sonuc, metin_birlestir(ters_bolu(), tirnak()));
+            json_ekle(sonuc, metin_birlestir(ters_bolu(), tirnak()));
         } değilse {
             eğer b == 92 {
-                sonuc = metin_birlestir(sonuc, metin_birlestir(ters_bolu(), ters_bolu()));
+                json_ekle(sonuc, metin_birlestir(ters_bolu(), ters_bolu()));
             } değilse {
-                eğer b == 10 { sonuc = metin_birlestir(sonuc, metin_birlestir(ters_bolu(), "n")); }
+                eğer b == 10 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "n")); }
                 değilse {
-                    eğer b == 13 { sonuc = metin_birlestir(sonuc, metin_birlestir(ters_bolu(), "r")); }
+                    eğer b == 13 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "r")); }
                     değilse {
-                        eğer b == 9 { sonuc = metin_birlestir(sonuc, metin_birlestir(ters_bolu(), "t")); }
+                        eğer b == 9 { json_ekle(sonuc, metin_birlestir(ters_bolu(), "t")); }
                         değilse {
                             // Diğer her bayt AYNEN geçer (UTF-8 çok baytlıları dâhil —
                             // JSON UTF-8'i doğrudan kabul eder, \u kaçışı ZORUNLU değil).
-                            sonuc = metin_birlestir(sonuc, metin_kes(s, i, 1));
+                            dizi_ekle(sonuc, b);
                         }
                     }
                 }
@@ -78,7 +88,7 @@ işlev kacisla(s: metin) -> metin {
         }
         i = i + 1;
     }
-    ver sonuc;
+    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
 // -----------------------------------------------------------------------------
@@ -106,41 +116,45 @@ genel işlev yaz(d: JsonDeger) -> metin {
 }
 
 işlev json_dizi_yaz(ogeler: Dizi<JsonDeger>) -> metin {
-    değişken sonuc: metin = "[";
+    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
+    json_ekle(sonuc, "[");
     değişken i: tam32 = 0;
     değişken n: tam32 = dizi_boyut(ogeler);
     iken i < n {
-        eğer i > 0 { sonuc = metin_birlestir(sonuc, ","); }
+        eğer i > 0 { json_ekle(sonuc, ","); }
         değişken parca: metin = yaz(dizi_al(ogeler, i));
         eğer metin_uzunluk(parca) == 0 { ver ""; }
-        sonuc = metin_birlestir(sonuc, parca);
+        json_ekle(sonuc, parca);
         i = i + 1;
     }
-    ver metin_birlestir(sonuc, "]");
+    json_ekle(sonuc, "]");
+    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
 // ⚠ Anahtar sayısı değer sayısından FAZLAysa fazlalık ATLANIR (kısa olanı esas
 // alırız). Sessiz kırpma yerine patlamak daha iyi olurdu ama bu modülde panik
 // yok — çağıran iki diziyi eşit uzunlukta kurmakla yükümlü.
 işlev nesne_yaz(anahtarlar: Dizi<metin>, degerler: Dizi<JsonDeger>) -> metin {
-    değişken sonuc: metin = "{";
+    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
+    json_ekle(sonuc, "{");
     değişken n: tam32 = dizi_boyut(anahtarlar);
     değişken m: tam32 = dizi_boyut(degerler);
     eğer m < n { n = m; }
     değişken t: metin = tirnak();
     değişken i: tam32 = 0;
     iken i < n {
-        eğer i > 0 { sonuc = metin_birlestir(sonuc, ","); }
-        sonuc = metin_birlestir(sonuc, t);
-        sonuc = metin_birlestir(sonuc, kacisla(dizi_al(anahtarlar, i)));
-        sonuc = metin_birlestir(sonuc, t);
-        sonuc = metin_birlestir(sonuc, ":");
+        eğer i > 0 { json_ekle(sonuc, ","); }
+        json_ekle(sonuc, t);
+        json_ekle(sonuc, kacisla(dizi_al(anahtarlar, i)));
+        json_ekle(sonuc, t);
+        json_ekle(sonuc, ":");
         değişken parca: metin = yaz(dizi_al(degerler, i));
         eğer metin_uzunluk(parca) == 0 { ver ""; }
-        sonuc = metin_birlestir(sonuc, parca);
+        json_ekle(sonuc, parca);
         i = i + 1;
     }
-    ver metin_birlestir(sonuc, "}");
+    json_ekle(sonuc, "}");
+    ver metin_baytlardan(sonuc, 0, dizi_boyut(sonuc));
 }
 
 // tam64 → ondalık metin (negatif dâhil). KEMGU'da sayı→metin yerleşiği yok.
@@ -192,16 +206,16 @@ işlev nesne_yaz(anahtarlar: Dizi<metin>, degerler: Dizi<JsonDeger>) -> metin {
 // ⚠ Bu satır önceden `\b` ve `\f`yi "desteklenir" sayıyordu ama KOLLARI YOKTU
 // (ölçüldü) — belge kodu YANLIŞ anlatıyordu; eksik kollar eklendi.
 
-yapı JsonAyristirici { girdi: metin; poz: tam32; derinlik: tam32; }
+yapı JsonAyristirici { boy: tam32; baytlar: Dizi<tam8>; poz: tam32; derinlik: tam32; }
 
 işlev ja_bitti(a: &değişken JsonAyristirici) -> mantıksal {
-    ver a.poz >= metin_uzunluk(a.girdi);
+    ver a.poz >= a.boy;
 }
 
 // Geçerli bayt; dosya sonunda 0 döner (JSON'da 0 baytı geçerli değil).
 işlev ja_bak(a: &değişken JsonAyristirici) -> tam32 {
     eğer ja_bitti(a) { ver 0; }
-    ver metin_bayt(a.girdi, a.poz) olarak tam32;
+    ver dizi_al(a.baytlar, a.poz) olarak tam32;
 }
 
 işlev ja_bosluk_atla(a: &değişken JsonAyristirici) -> tam32 {
@@ -217,8 +231,8 @@ işlev ja_bosluk_atla(a: &değişken JsonAyristirici) -> tam32 {
 // Beklenen sabit sözcük (`true`/`false`/`null`) girdide bu konumda mı?
 işlev ja_sozcuk_mu(a: &değişken JsonAyristirici, s: metin) -> mantıksal {
     değişken n: tam32 = metin_uzunluk(s);
-    eğer a.poz + n > metin_uzunluk(a.girdi) { ver yanlış; }
-    ver metin_esit(metin_kes(a.girdi, a.poz, n), s);
+    eğer a.poz + n > a.boy { ver yanlış; }
+    ver metin_esit(metin_baytlardan(a.baytlar, a.poz, n), s);
 }
 
 işlev ja_deger(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
@@ -278,28 +292,28 @@ işlev ja_genislik(s: metin, i: tam32) -> tam32 {
 // Dizgi: açılış `"` tüketilmiş DEĞİL — burada tüketilir.
 işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
     a.poz = a.poz + 1;                       // açılış tırnağı
-    değişken sonuc: metin = "";
+    değişken sonuc: Dizi<tam8> = dizi_olustur(0);
     iken doğru {
         eğer ja_bitti(a) { ver hata("dizgi kapanmadan girdi bitti"); }
         değişken b: tam32 = ja_bak(a);
-        eğer b == 34 { a.poz = a.poz + 1; ver tamam(JsonDeger::Metin(sonuc)); }
+        eğer b == 34 { a.poz = a.poz + 1; ver tamam(JsonDeger::Metin(metin_baytlardan(sonuc, 0, dizi_boyut(sonuc)))); }
         eğer b == 92 {                       // ters bölü → kaçış
             a.poz = a.poz + 1;
             eğer ja_bitti(a) { ver hata("kacis yarim kaldi"); }
             değişken k: tam32 = ja_bak(a);
             a.poz = a.poz + 1;
-            eğer k == 34 { sonuc = metin_birlestir(sonuc, tirnak()); }
-            değilse { eğer k == 92 { sonuc = metin_birlestir(sonuc, ters_bolu()); }
-            değilse { eğer k == 47 { sonuc = metin_birlestir(sonuc, "/"); }
-            değilse { eğer k == 110 { sonuc = metin_birlestir(sonuc, satir_sonu()); }
-            değilse { eğer k == 116 { sonuc = metin_birlestir(sonuc, sekme()); }
-            değilse { eğer k == 114 { sonuc = metin_birlestir(sonuc, satir_basi()); }
+            eğer k == 34 { json_ekle(sonuc, tirnak()); }
+            değilse { eğer k == 92 { json_ekle(sonuc, ters_bolu()); }
+            değilse { eğer k == 47 { json_ekle(sonuc, "/"); }
+            değilse { eğer k == 110 { json_ekle(sonuc, satir_sonu()); }
+            değilse { eğer k == 116 { json_ekle(sonuc, sekme()); }
+            değilse { eğer k == 114 { json_ekle(sonuc, satir_basi()); }
             // [D-458] `\b` ve `\f` KOLLARI EKSİKTİ: başlık yorumu ikisini de
             // "desteklenir" diye sayıyordu ama hiçbir kol 98/102 değildi →
             // geçerli JSON reddediliyordu. Belgeyi koda uydurmak yerine EKSİK
             // KOLLAR eklendi (JSON standardı ikisini de gerektirir).
-            değilse { eğer k == 98 { sonuc = metin_birlestir(sonuc, geri_sil()); }
-            değilse { eğer k == 102 { sonuc = metin_birlestir(sonuc, sayfa_ileri()); }
+            değilse { eğer k == 98 { json_ekle(sonuc, geri_sil()); }
+            değilse { eğer k == 102 { json_ekle(sonuc, sayfa_ileri()); }
             değilse { eğer k == 117 {
                 // [D-458] `\uXXXX`. Vekil çifti aritmetiği SAF KEMGU'dadır;
                 // yerleşik (`kod_metin`) yalnız TEK kod noktasını kodlar.
@@ -322,16 +336,27 @@ işlev ja_metin(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
                 // ⚠ U+0000 GEÇERSİZDİR: KEMGU `metin`i NUL-sonlandırmalıdır,
                 // gömülü NUL temsil edilemez — sessizce düşürmek yerine açık hata.
                 eğer kod_gecerli(kod) == yanlış { ver hata("temsil edilemeyen kod noktasi"); }
-                sonuc = metin_birlestir(sonuc, kod_metin(kod));
+                json_ekle(sonuc, kod_metin(kod));
             }
             değilse {
                 // Bilinmeyen kaçışlar: SESSİZ KABUL ETME.
                 ver hata("desteklenmeyen kacis");
             } } } } } } } } }
         } değilse {
-            değişken en: tam32 = ja_genislik(a.girdi, a.poz);
+            değişken en = 1;
+            // İşaretli tam8: üst biti dolu baytlar negatif. ASCII dışı
+            // kod noktası için en çok dört baytı doğrulamak yeterli.
+            eğer b < 32 {
+                değişken kalan = a.boy - a.poz;
+                eğer kalan > 4 { kalan = 4; }
+                en = ja_genislik(metin_baytlardan(a.baytlar, a.poz, kalan), 0);
+            }
             eğer en == 0 { ver hata("geçersiz UTF-8 veya denetim baytı"); }
-            sonuc = metin_birlestir(sonuc, metin_kes(a.girdi, a.poz, en));
+            değişken j = 0;
+            iken j < en {
+                dizi_ekle(sonuc, dizi_al(a.baytlar, a.poz + j));
+                j = j + 1;
+            }
             a.poz = a.poz + en;
         }
     }
@@ -448,14 +473,14 @@ işlev ja_sayi(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
                 }
             }
         }
-        değişken ham: metin = metin_kes(a.girdi, bas, a.poz - bas);
+        değişken ham: metin = metin_baytlardan(a.baytlar, bas, a.poz - bas);
         // Yüklem ZORUNLU: `metin_kesirli` geçersizde 0 döner ve bu gerçek bir
         // 0'dan ayırt edilemezdi (D-459'un aynı gerekçesi).
         eğer metin_kesirli_gecerli(ham) == yanlış { ver hata("gecersiz ondalik sayi"); }
         ver tamam(JsonDeger::Ondalik(metin_kesirli(ham)));
     }
     // strtoll sınırda doyurur. Kanonik metne dönerek taşmayı ayır.
-    değişken sayi: metin = metin_kes(a.girdi, bas, a.poz - bas);
+    değişken sayi: metin = metin_baytlardan(a.baytlar, bas, a.poz - bas);
     değişken deger: tam64 = metin_tam(sayi);
     eğer değil metin_esit(sayi, "-0") ve değil metin_esit(sayi, tam_metin(deger)) {
         ver hata("tam64 sınırı");
@@ -533,7 +558,7 @@ işlev ja_nesne(a: &değişken JsonAyristirici) -> sonuç<JsonDeger, metin> {
 
 // Genel giriş noktası: tüm girdiyi tüketmeli (arta kalan = hata).
 genel işlev json_ayristir(girdi: metin) -> sonuç<JsonDeger, metin> {
-    değişken a: JsonAyristirici = JsonAyristirici { girdi: girdi, poz: 0, derinlik: 0 };
+    değişken a: JsonAyristirici = JsonAyristirici { boy: metin_uzunluk(girdi), baytlar: metin_baytlari(girdi), poz: 0, derinlik: 0 };
     değişken r: sonuç<JsonDeger, metin> = ja_deger(&değişken a);
     eşleş r {
         hata(m) => { ver hata(m); }

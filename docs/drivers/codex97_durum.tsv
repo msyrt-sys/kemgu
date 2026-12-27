@@ -117,6 +117,7 @@ belgeler/kullanici/komutlar.md	güncel	Yalnız yerel başvurular, içerik ayrıc
 belgeler/kurulum/README.md	güncel	Temiz klonda konak ve LSP, calistir_kurulum
 belgeler/kurulum/donanim.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
 belgeler/kurulum/qemu.md	güncel	İki QEMU komutu ve konuk yanıtları, calistir_kurulum
+belgeler/kurulum/telefon.md	güncel	QEMU komutları ARM64 Linux'ta, calistir_telefon, telefonda sınanmadı
 belgeler/stdlib/README.md	güncel	Yalnız yerel başvurular, içerik ayrıca sınanmadı
 belgeler/stdlib/dizi.md	güncel	Seçili örnek çıktıları, calistir_kitap
 belgeler/stdlib/dosya.md	güncel	Seçili örnek çıktıları, calistir_kitap

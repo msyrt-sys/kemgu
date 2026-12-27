@@ -614,7 +614,7 @@ küresel değişken ael_dolu: tam64=0;
     }
     değişken i: tam64=kg_yuva_ayir(pid-1,((&ael_dolu) olarak *tam64) olarak tam64);
     eğer i<0 { ver 0; }
-    değişken boy: tam64=KAP_KAYIT+KAP_BOY+AFD_TABLO+16384;
+    değişken boy: tam64=KAP_KAYIT+KAP_BOY+AFD_TABLO+4096+16384;
     değişken d: tam64=malloc(boy) olarak tam64;
     eğer d==0 { kg_yuva_birak(((&ael_dolu) olarak *tam64) olarak tam64,i); ver 0; }
     kap_sifir(d,boy); kak_kur(d,10);
@@ -670,7 +670,20 @@ işlev ael_yukle(r: tam64,e: Elf64,b: Dizi<dtam8>,argv: Dizi<metin>,ortam: Dizi<
         eğer ust==0 { ver yanlış; }
         va=va+4096;
     }
-    ver kg_yigin_kur(ust,va-4096,argv,ortam);
+    eğer değil kg_yigin_kur(ust,va-4096,argv,ortam) { ver yanlış; }
+    // ELF yüklenirken aktarılan ortamın çekirdek kopyası. Kullanıcı yığınındaki
+    // işaretçiler sonradan değişebilir. Kopya süreç kaydıyla birlikte bırakılır.
+    değişken k: tam64=afd_tablo(r)+AFD_TABLO;
+    ver kg_yigin_diz(k,k,0,ortam,8*((dizi_boyut(ortam) olarak tam64)+1))>=0;
+}
+işlev ael_ortam(r: tam64) -> Dizi<metin> {
+    değişken k: tam64=afd_tablo(r)+AFD_TABLO;
+    değişken xs: Dizi<metin> = [];
+    iken kg_oku64(k)!=0 {
+        dizi_ekle(xs,afd_metin(kg_oku64(k)));
+        k=k+8;
+    }
+    ver xs;
 }
 işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi<metin>,pid: tam64) -> sonuç<tam64,metin> {
     eşleş kv_tum_izinle(d,y,4194304,1) { hata(e)=>{ver hata(e);} tamam(b)=>{
@@ -684,6 +697,9 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
             }
             afd_kopyala(kg_oku64(r+144)+128,dizi_al(argv,0));
             afd_kopyala(afd_tablo(r)+8+AFD_META,d.cwd);
+            // Öksüz sürerken kabuğun sonradan değişen kimliğini kullanma.
+            kg_yaz64(kg_oku64(r+144)+248,d.uid olarak tam64);
+            kg_yaz64(kg_oku64(r+144)+256,d.gid olarak tam64);
             ael_yayin(r,e.giris);
             ver tamam(r);
         } }
@@ -697,15 +713,36 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
     afd_uclari_birak(r); afd_sonlandir(r);
     kak_irq_geri(f);
 }
-çıplak işlev ael_kapat(r: tam64) {
-    değişken d: tam64=kg_oku64(r+144);
-    // Beklenmeden çıkılan çocuklar üst sürecin kayıtlarını tutmamalı.
+// Sıfır kabuğun kendi işi, -1 kabuğun bekleyeni olmayan çocuk demektir.
+sabit AEL_OKSUZ: tam64= -1;
+çıplak işlev ael_ekran_ayir(r: tam64) {
+    // Ön plan ekranı kabuğun yığınında. Alt soyda ödünç alan da kalmamalı.
+    kg_yaz64(r+112,0);
     değişken i: tam64=0;
     iken i<8 {
         değişken c: tam64=kg_oku64(ael_isler+i*8);
-        eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==r { ael_kapat(c); }
+        eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==r { ael_ekran_ayir(c); }
         i=i+1;
     }
+}
+çıplak işlev ael_cocuklari_ayir(r: tam64) {
+    değişken i: tam64=0;
+    iken i<8 {
+        değişken c: tam64=kg_oku64(ael_isler+i*8);
+        eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==r {
+            // Eşlemeli uçlar ebeveynin FD tablosuna bakar.
+            afd_uclari_birak(c);
+            ael_ekran_ayir(c);
+            kg_yaz64(kg_oku64(c+144)+200,AEL_OKSUZ);
+        }
+        i=i+1;
+    }
+}
+// Ebeveyn sonucu okuyana dek kayıt durur, kaynaklar durmaz.
+çıplak işlev ael_bitti(r: tam64) { ael_cocuklari_ayir(r); ael_kaynak_birak(r); kg_yaz64(r+24,4); }
+çıplak işlev ael_kapat(r: tam64) {
+    değişken d: tam64=kg_oku64(r+144);
+    ael_cocuklari_ayir(r);
     ael_kaynak_birak(r);
     eğer kg_oku64(r+96)!=0 { free(kg_oku64(r+96) olarak *tam8); }
     kg_yaz64(ael_isler+(kg_oku64(d+120)-32)*8,0);
@@ -815,13 +852,14 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
         eğer kg_oku64(d+80)==0 { ael_dilimler(ael_bit(r)); }
         eğer kg_oku64(d+80)==0 { ver yanlış; }
         sebep=kg_oku64(d+80)-1; kg_yaz64(d+80,0);
+        kbk_is=kbk_is+1;
         eğer sebep==6 {
             değişken va: tam64=kg_oku64(r+152);
             eğer va>=KG_ELF_HEAP ve ael_buyut(r,va) { ver yanlış; }
             kg_yaz64(r+40,139); sebep=2;
         }
     }
-    eğer sebep==2 { ael_kaynak_birak(r); kg_yaz64(r+24,4); ver doğru; }
+    eğer sebep==2 { ael_bitti(r); ver doğru; }
     eğer sebep==5 { kg_yaz64(r+24,5); ver yanlış; }
     eğer sebep==3 {
         değişken sonuc: tam64= -38;
@@ -835,11 +873,33 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
             sonuc=afd_vekil(r);
             kap_ttbr_sec(eski); kak_irq_geri(f);
         }
-        eğer sonuc==AFD_BEKLIYOR { kg_yaz64(kg_oku64(r)+248,kg_oku64(kg_oku64(r)+248)-4); }
+        // Yalnız beklemeyi yineleyen dilim iş değildir (kbk_bekle).
+        eğer sonuc==AFD_BEKLIYOR { kg_yaz64(kg_oku64(r)+248,kg_oku64(kg_oku64(r)+248)-4); kbk_is=kbk_is-1; }
         değilse { kg_yaz64(kg_oku64(r),sonuc); }
     }
     ver yanlış;
 }
+
+// Ön plan, sis_onplan_baslat zincirinin sonundaki yaşayan çocuktadır. Bitince ebeveyne döner.
+çıplak işlev ael_onplan(r: tam64) -> tam64 {
+    değişken y: tam64=r;
+    değişken son: tam64=0;
+    iken son!=y {
+        son=y;
+        değişken i: tam64=0;
+        değişken pid: tam64=0;
+        iken i<8 {
+            değişken c: tam64=kg_oku64(ael_isler+i*8);
+            eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==son ve kg_oku64(c+24)!=4 ve kg_oku64(c+112)!=0 ve kg_oku64(c+64)>pid {
+                y=c; pid=kg_oku64(c+64);
+            }
+            i=i+1;
+        }
+    }
+    ver y;
+}
+// [D-1202] Ctrl+C: x86'daki gibi işleyiciye sorulmadan SONLANDIR ile bitirir. Hiçbir dilim sürmezken çağrılır.
+çıplak işlev ael_kes(r: tam64) { kg_yaz64(r+40,128+KAP_SIG_TERM); ael_bitti(r); }
 
 // Boru aşamaları kabuğun 64 KiB sınırına tabidir. Hizmet bölgesi her SVC'de
 // toplandığından iki uç da kalıcı süreç kaydında tutulur.

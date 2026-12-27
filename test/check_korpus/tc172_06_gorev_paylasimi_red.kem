@@ -1,0 +1,22 @@
+// [D-1193] Karşı örnek: parametrelerden biri göreve ya da kanala (dolaylı da olsa) gidiyorsa aynı dizi iki kez verilemez.
+işlev a1(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| 1) { tamam(g) => { ver görev_birleştir(g) + a[0] + b[0]; } hata(_) => { ver 0; } } }
+işlev a2(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(g) => { ver görev_birleştir(g) + b[0]; } hata(_) => { ver 0; } } }
+işlev a3(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| b[0]) { tamam(g) => { ver görev_birleştir(g) + a[0]; } hata(_) => { ver 0; } } }
+işlev a4(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a2(a, [1]) + b[0]; }
+işlev a5(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a2([1], a) + b[0]; }
+işlev a6(k: işlev() -> tam32) -> tam32 { eşleş görev_başlat(|| 1) { tamam(g) => { ver görev_birleştir(g) + k(); } hata(_) => { ver 0; } } }
+işlev a7(a: Dizi<tam32>, b: Dizi<tam32>, n: tam32) -> tam32 { eğer n > 0 { ver a7(a, b, n - 1); } ver a2(a, b); }
+yapı K { d: Dizi<tam32>; }
+işlev a8(k: K, b: Dizi<tam32>) -> tam32 { değişken x = k.d; ver a2(x, [1]) + b[0]; }
+işlev a9(a: Dizi<tam32>, b: Dizi<tam32>, c: kanal<Dizi<tam32>>) -> tam32 { kanal_gönder(c, a); ver a1(b, b); }
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken c: kanal<Dizi<tam32>> = kanal_oluştur(1);
+    a2(y, y);
+    a3(y, y);
+    a4(y, y);
+    a7(y, y, 3);
+    a8(K { d: y }, y);
+    a9(y, y, c);
+    ver 0;
+}

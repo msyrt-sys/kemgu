@@ -19,7 +19,7 @@
 // ⚠ Thread'siz derlemede `bekle` NO-OP'tur (tek katılımcı zaten "buluşmuş"tur).
 
 genel yapı Bariyer {
-    h: metin;   // opak runtime handle'ı (KdlBariyer*)
+    h: BariyerTutamacı;
 }
 
 // `hedef` katılımcılı yeni bir bariyer yarat.

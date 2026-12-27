@@ -16,13 +16,16 @@ def kos(w, derleyici, kaynak):
     kod = kaynak.read_text(encoding='utf-8')
     kurulum = 'm.denetimler=denetimler; m.duvar=oturum;'
     assert kod.count(kurulum) == 1
-    golgeli = w / 'golgeli.kem'
+    # surec_elf mimariye özgü parçaları kaynak dosyasının adıyla eşler.
+    golgeli = w / 'golgeli' / 'masaustu.kem'
+    golgeli.parent.mkdir(exist_ok=True)
     golgeli.write_text(kod.replace(kurulum, kurulum + ' m.golge=tam_ekran ve değil oturum;'), encoding='utf-8')
     elfler = {}
     for acik, yol in ((False, kaynak), (True, golgeli)):
         elf = w / ('acik.elf' if acik else 'kapali.elf')
         derle(derleyici, yol, elf)
         elfler[acik] = elf.read_bytes()
+    assert elfler[True] != elfler[False], 'İki etki kipi aynı ELF dosyasını kullanıyor'
     for i in range(3):
         for acik in (False, True):
             konuk = w / f'{i+1}-{acik}'

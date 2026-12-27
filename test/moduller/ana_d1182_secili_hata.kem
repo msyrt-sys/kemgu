@@ -1,0 +1,3 @@
+// [D-1182] Modülün küreseli seçerek de içe alınamaz (T041).
+kullan d1182_kuresel::{G, A};
+işlev main() -> tam32 { güvensiz { ver G + A; } }

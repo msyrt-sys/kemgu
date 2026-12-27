@@ -1,0 +1,78 @@
+// beklenen: 42
+// [D-1230] `*a = v` ve `**b`: genişlik gösterilen tipten. Öncesinde `&değişken dtam8` üzerinden 4 bayt yazılıyor (komşu alanlar
+// bozuluyordu), `**b` 4 bayt okuyordu. Her ölçüm yazılan değere VE komşulara bakar.
+yapı S<T> { a: dtam8; b: T; c: T; d: dtam8; }
+yapı H<T> { r: &değişken T; }
+yapı Ic { h: H<tam8>; }
+uygula Ic { işlev koy(&kendin, v: tam8) { güvensiz { *kendin.h.r = v; } } }
+
+işlev yaz<T>(r: &değişken T, v: T) { değişken s = r; güvensiz { *s = v; } }
+işlev yaz8(r: &değişken dtam8) { güvensiz { *r = 7; } }
+işlev ayni(r: &değişken tam16) -> &değişken tam16 { ver r; }
+işlev oku2<T>(r: &&T) -> T { ver **r; }
+işlev s8(b: dtam8) -> S<dtam8> { ver S { a: 11, b: b, c: 22, d: 33 }; }
+işlev tamam_mi(s: S<dtam8>) -> mantıksal { ver (s.a == 11) ve (s.b == 7) ve (s.c == 22) ve (s.d == 33); }
+
+işlev main() -> tam32 {
+    // annotasyonsuz bağlama, kopyası, annotasyonlu bağlama
+    değişken s1 = s8(200);
+    değişken a = &değişken s1.b;
+    güvensiz { *a = 7; }
+    eğer tamam_mi(s1) == yanlış { ver 1; }
+    değişken s2 = s8(200);
+    değişken b: &değişken dtam8 = &değişken s2.b;
+    değişken b2 = b;
+    güvensiz { *b2 = 7; }
+    eğer tamam_mi(s2) == yanlış { ver 2; }
+    // çift başvuru: okuma ve yazma
+    değişken s3 = s8(200);
+    değişken c = &değişken s3.b;
+    değişken c2 = &değişken c;
+    eğer **c2 != 200 { ver 3; }
+    değişken gen: tam64 = (**c2) olarak tam64;
+    eğer gen != 200 { ver 4; }
+    değişken c3 = &s3.b;
+    eğer oku2(&c3) != 200 { ver 5; }
+    güvensiz { **c2 = 7; }
+    eğer tamam_mi(s3) == yanlış { ver 6; }
+    // argüman, generic argüman
+    değişken s4 = s8(200);
+    yaz8(&değişken s4.b);
+    eğer tamam_mi(s4) == yanlış { ver 7; }
+    değişken s5 = s8(200);
+    yaz(&değişken s5.b, 7);
+    eğer tamam_mi(s5) == yanlış { ver 8; }
+    // alan ve iç içe alan
+    değişken s6: S<tam8> = S { a: 11, b: -5, c: -6, d: 33 };
+    değişken i = Ic { h: H { r: &değişken s6.b } };
+    i.koy(-9);
+    eğer (s6.b != -9) veya (s6.c != -6) veya (*i.h.r != -9) { ver 9; }
+    // dönüş, dizi gözü, `için`
+    değişken s7: S<tam16> = S { a: 11, b: -300, c: -400, d: 33 };
+    güvensiz { *ayni(&değişken s7.b) = -301; }
+    eğer (s7.b != -301) veya (s7.c != -400) { ver 10; }
+    değişken d = [&değişken s7.b];
+    güvensiz { *d[0] = -302; }
+    eğer (s7.b != -302) veya (s7.c != -400) { ver 11; }
+    için r: d { güvensiz { *r = -303; } }
+    eğer (s7.b != -303) veya (s7.c != -400) { ver 12; }
+    // kapanış: yakalanan ve parametre
+    değişken s8b = s8(200);
+    değişken e = &değişken s8b.b;
+    değişken f = || { güvensiz { *e = 9; } };
+    f();
+    eğer (s8b.b != 9) veya (s8b.c != 22) { ver 13; }
+    değişken g = |r: &değişken dtam8| { güvensiz { *r = 7; } };
+    g(&değişken s8b.b);
+    eğer tamam_mi(s8b) == yanlış { ver 14; }
+    // 8 baytlık hedef: literal tüm genişliğe yazılır; kesirli32
+    değişken s9: S<tam64> = S { a: 11, b: -1, c: -2, d: 33 };
+    değişken h = &değişken s9.b;
+    güvensiz { *h = 5; }
+    eğer (s9.b != 5) veya (s9.c != -2) { ver 15; }
+    değişken k: S<kesirli32> = S { a: 11, b: 1.5, c: 2.5, d: 33 };
+    değişken m = &değişken k.b;
+    güvensiz { *m = 0.5; }
+    eğer (k.b != 0.5) veya (k.c != 2.5) { ver 16; }
+    ver 42;
+}

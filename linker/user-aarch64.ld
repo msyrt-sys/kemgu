@@ -32,6 +32,10 @@ SECTIONS
         *(.srodata*)
     }
 
+    /* Yazılır bölümler kod sayfasını paylaşamaz: `kelf_yukle` kodun değdiği her
+     * sayfayı salt okunur yapar (W^X), küçük programın .bss'ine ilk yazma tuzağa düşerdi. */
+    . = ALIGN(4096);
+
     .data : ALIGN(16) {
         *(.data*)
         *(.data.*)

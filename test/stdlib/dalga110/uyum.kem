@@ -1,0 +1,90 @@
+// Açık, sabit test verisi. Eşleri Python'un hashlib ve cryptography kitaplıklarında.
+kullan stdlib::kripto::sha384::{sha384_ozet};
+kullan stdlib::kripto::sha512::{sha512_ozet, hmac_sha512};
+kullan stdlib::kripto::karma::{sha256_bayt, hmac_sha256};
+kullan stdlib::kripto::hkdf_sha256::{hkdf_sha256_cikar, hkdf_sha256_genislet};
+kullan stdlib::kripto::egri25519::{ed25519_acik_anahtar, ed25519_imzala, ed25519_dogrula, x25519};
+kullan stdlib::kripto::drbg_chacha20::{rastgele_aygit_ac, rastgele_aygit_oku};
+kullan stdlib::kripto::sifre;
+kullan stdlib::kripto::cekirdek::sifre_cekirdek;
+
+işlev baytlar(n: tam32) -> Dizi<sabitsüre<dtam8>> {
+    değişken d: Dizi<sabitsüre<dtam8>> = dizi_olustur(n);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(d, sabitsüre_olustur(i olarak dtam8));
+        i = i + 1;
+    }
+    ver d;
+}
+
+işlev göster_bayt(d: Dizi<sabitsüre<dtam8>>) {
+    için x: d { yazdir_tam(ifşa(x) olarak tam32); }
+}
+
+işlev aç(s: sonuç<Dizi<sabitsüre<dtam8>>, metin>) -> Dizi<sabitsüre<dtam8>> {
+    eşleş s {
+        tamam(v) => { ver v; }
+        hata(m) => { yazdir_metin(m); }
+    }
+    ver baytlar(0);
+}
+
+işlev main() -> tam32 {
+    değişken tohum = baytlar(32);
+    değişken m = baytlar(metin_tam(arg_al(1)) olarak tam32);
+    göster_bayt(sha384_ozet(m));
+    göster_bayt(sha512_ozet(m));
+    göster_bayt(hmac_sha512(tohum, m));
+    değişken prk = hkdf_sha256_cikar(hmac_sha256, tohum, m);
+    göster_bayt(prk);
+    göster_bayt(aç(hkdf_sha256_genislet(hmac_sha256, prk, baytlar(0), 42)));
+    değişken pk = aç(ed25519_acik_anahtar(sha512_ozet, tohum));
+    değişken imza = aç(ed25519_imzala(sha512_ozet, tohum, m));
+    göster_bayt(pk);
+    göster_bayt(imza);
+    eğer değil ed25519_dogrula(sha512_ozet, pk, m, imza) { ver 1; }
+    göster_bayt(aç(x25519(tohum, tohum)));
+    eşleş rastgele_aygit_ac(tohum, sha256_bayt, sifre::chacha20_blok) {
+        tamam(r) => { göster_bayt(aç(rastgele_aygit_oku(&değişken r, 32))); }
+        hata(_) => { ver 2; }
+    }
+    değişken k = sifre_cekirdek::sifre_sifir32(8);
+    değişken nonce = sifre_cekirdek::sifre_sifir32(3);
+    değişken i = 0;
+    iken i < 8 {
+        k[i] = sifre::sifre_le32(tohum, i * 4);
+        i = i + 1;
+    }
+    eğer değil sifre_cekirdek::sifre_sozcuk_sinir(k, 8) { ver 3; }
+    değişken etiket = sifre::poly1305_etiket(k, m);
+    göster_bayt(sifre_cekirdek::sifre_baytlara(etiket, 4));
+    eğer değil ifşa(sifre::poly1305_esit(etiket, etiket)) { ver 4; }
+    değişken çıktı = baytlar(dizi_boyut(m));
+    değişken boşluk = baytlar(0);
+    eğer sifre::chacha20_akis(k, nonce, 1, m, çıktı) != 0 { ver 5; }
+    göster_bayt(çıktı);
+    eğer sifre::aead_chacha20_poly1305_bayt_sifrele(k, nonce, boşluk, m, çıktı, etiket) != 0 { ver 6; }
+    göster_bayt(çıktı);
+    göster_bayt(sifre_cekirdek::sifre_baytlara(etiket, 4));
+    değişken geri = baytlar(dizi_boyut(m));
+    eğer değil ifşa(sifre::aead_chacha20_poly1305_bayt_dogrula(k, nonce, boşluk, çıktı, etiket, geri)) { ver 7; }
+    göster_bayt(geri);
+    değişken h = sifre_cekirdek::sifre_sifir32(5);
+    değişken sıfır = sifre_cekirdek::sifre_sifir32(4);
+    değişken w = sifre_cekirdek::sifre_sifir32(4);
+    değişken z = sifre_cekirdek::sifre_sifir32(4);
+    sifre_cekirdek::chacha20_xor_blok(k, sıfır, w, 4);
+    göster_bayt(sifre_cekirdek::sifre_baytlara(w, 4));
+    eğer sifre::poly1305_blok_birikim(h, sıfır, w) != 0 { ver 8; }
+    göster_bayt(sifre_cekirdek::sifre_baytlara(h, 5));
+    eğer sifre::aead_chacha20_poly1305_sifrele(k, nonce, sıfır, 0, w, 4, z, etiket) != 0 { ver 9; }
+    göster_bayt(sifre_cekirdek::sifre_baytlara(z, 4));
+    göster_bayt(sifre_cekirdek::sifre_baytlara(etiket, 4));
+    eğer değil ifşa(sifre::aead_chacha20_poly1305_dogrula(k, nonce, sıfır, 0, z, 4, etiket, sıfır)) { ver 10; }
+    göster_bayt(sifre_cekirdek::sifre_baytlara(sıfır, 4));
+    değişken r = baytlar(16);
+    eğer sifre::poly1305_r_clamp(r) != 0 { ver 11; }
+    göster_bayt(r);
+    ver 0;
+}

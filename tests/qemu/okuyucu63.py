@@ -155,6 +155,8 @@ def sekme(c, git, satir, acik, web, yabanci, ornek):
     assert web.ziyaretler == ['/bir', '/uzun', '/iki'], web.ziyaretler
     tus_vur(c, 'left', 'alt')
     oku('İlk')
+    tus_vur(c, 'right', 'alt')
+    oku('Konu 0')
     tus_vur(c, 'w', 'ctrl')
     oku('Diğer')
     for no in (1, 3, 4, 5, 6, 7, 8):
@@ -225,7 +227,7 @@ def hatalar(c, git, satir, acik, web, yabanci, ornek):
     assert not yabanci.ziyaretler
 
 
-def dene(derleyici, kip, ornek=None):
+def dene(derleyici, kip, ornek=None, *, kaynak=Path('test/kullanici/masaustu.kem')):
     with TemporaryDirectory(dir='build', prefix='ok63-') as td:
         sinama = {'ses': ses, 'kutu': kutu, 'sekme': sekme, 'onbellek': onbellek, 'indir': indir, 'hatalar': hatalar}[kip]
         ayar = {}
@@ -235,7 +237,7 @@ def dene(derleyici, kip, ornek=None):
             ayar = dict(disk_denetle=ses_denetle)
         if kip == 'indir':
             ayar = dict(disk_denetle=dosya_denetle, ek_dizinler={'': {'eski.txt': b'koru'}})
-        kos(Path(td).resolve(), derleyici, Path('test/kullanici/masaustu.kem'), ornek,
+        kos(Path(td).resolve(), derleyici, kaynak, ornek,
             sunucu_sinifi=Sunucu, sinama=sinama, menu=b'okuyucu', **ayar)
         print('T5 QEMU', derleyici, kip, 'OK', flush=True)
 

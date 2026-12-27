@@ -1124,7 +1124,7 @@ işlev arf_betigi_ilerlet(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &Pe
     iken i<dizi_boyut(p.isler) {
         değişken y: AvIs=dizi_al(p.isler,i);
         eğer y.pencere==0 {
-            eğer değil kapat ve y.durum==1 { av_is_kos(d,p,i,yanlış); }
+            eğer değil kapat ve y.durum==1 { av_is_kos(d,p,i,yanlış,yanlış); }
         } değilse eğer y.durum!=0 {
             // Kapatılıp yeniden kullanılan yuvaya önceki işin çıktısı düşmesin.
             değişken j: tam32=y.pencere-1;
@@ -1133,7 +1133,7 @@ işlev arf_betigi_ilerlet(d: &değişken KabukDisk,p: &değişken AvKabuk,m: &Pe
                 eğer y.surec!=0 { ael_kapat(y.surec); y.surec=0; }
                 y.durum=0; dizi_yaz(p.isler,i,y); degisti=doğru;
             } değilse {
-                eğer y.durum==1 { av_is_kos(d,p,i,yanlış); y=dizi_al(p.isler,i); }
+                eğer y.durum==1 { av_is_kos(d,p,i,yanlış,yanlış); y=dizi_al(p.isler,i); }
                 eğer y.durum==2 veya y.durum==3 {
                     eğer y.durum==3 { arf_ekle(&değişken h,utf8_coz("^C")); }
                     değilse { arf_akis_yaz(&değişken h,y.cikti); }

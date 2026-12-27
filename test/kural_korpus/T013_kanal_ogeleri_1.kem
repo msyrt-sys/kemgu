@@ -1,0 +1,2 @@
+// RET T013 2 64 660665721
+işlev f(k: kanal<tam32>) { değişken d = ["a", kanal_oluştur(1)]; }

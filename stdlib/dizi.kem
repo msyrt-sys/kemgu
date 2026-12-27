@@ -18,6 +18,7 @@
 //   - dilimle, birleştir: yeni allocate gerek
 //   v1 çözümleri: harita_yerinde_tam (mutasyon), filtre_say_tam (sadece sayı)
 
+kullan stdlib::sirali::{ hizli_sirala };
 kullan stdlib::temel::denetli::{ tam32_sigdir };
 
 // --- Sorgular (tam generic) ---
@@ -106,26 +107,9 @@ genel işlev ters_cevir<T>(xs: Dizi<T>) -> Dizi<T> {
     ver xs;
 }
 
-// Sırala — in-place bubble sort. T tipi < destekli olmalı.
-// Performans: O(n²) — küçük diziler için yeterli. Hızlı sıralama
-// constraint sistemi + recursive helper API ile sonra.
+// Aynı diziye kararlı sıralama, O(n log n).
 genel işlev sirala<T>(xs: Dizi<T>) -> Dizi<T> {
-    değişken n: tam32 = uzunluk(xs);
-    eğer n < 2 { ver xs; }
-    değişken i: tam32 = 0;
-    iken i < n {
-        değişken j: tam32 = 0;
-        iken j < n - i - 1 {
-            eğer xs[j] > xs[j + 1] {
-                değişken t: T = xs[j];
-                xs[j] = xs[j + 1];
-                xs[j + 1] = t;
-            }
-            j = j + 1;
-        }
-        i = i + 1;
-    }
-    ver xs;
+    ver hizli_sirala(xs);
 }
 
 // --- Fold / Reduce (concrete tam32) ---

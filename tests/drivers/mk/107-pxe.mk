@@ -34,3 +34,5 @@ lint107:
 	@git diff --check origin/main -- tests/qemu/*107* tests/drivers/mk/107-* test/kapi_haritasi.d/107-* docs/drivers/codex107_* tools/yuk/*107.py
 	@python3 -B -Werror -c 'import sys, pathlib; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]' tests/qemu/*107.py tools/yuk/*107.py
 endif
+
+include tests/drivers/mk/108-masa.mk

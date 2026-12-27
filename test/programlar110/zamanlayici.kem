@@ -1,0 +1,306 @@
+// Bir satır bir iş: geliş, çalışma süresi, öncelik, son tarih.
+// Sıra numarası dosyadaki konumdur. Birim süre tamsayı bir saat adımıdır.
+kullan stdlib::dosya::{oku_satirlar};
+kullan stdlib::metin::{bol_metin};
+
+yapı Isler {
+    geliş: Dizi<tam32>;
+    süre: Dizi<tam32>;
+    önem: Dizi<tam32>;
+    sınır: Dizi<tam32>;
+}
+
+yapı Durum {
+    kalan: Dizi<tam32>;
+    ilk: Dizi<tam32>;
+    son: Dizi<tam32>;
+    sıra: Dizi<tam32>;
+    sayaç: tam32;
+    saat: tam32;
+    boşta: tam32;
+    çalışan: tam32;
+    geçiş: tam32;
+    tamamlanan: tam32;
+}
+
+yapı Ozet {
+    bekleme: tam64;
+    yanıt: tam64;
+    dönüş: tam64;
+    geciken: tam32;
+    en_uzun: tam32;
+}
+
+işlev ekle(j: &değişken Isler, satır: metin) -> mantıksal {
+    değişken d = bol_metin(satır, " ");
+    eğer dizi_boyut(d) != 4 {
+        ver yanlış;
+    }
+    için s: d {
+        eğer değil metin_tam_gecerli(s) {
+            ver yanlış;
+        }
+        eğer metin_tam(s) < 0 veya metin_tam(s) > 100000 {
+            ver yanlış;
+        }
+    }
+    değişken geliş = metin_tam(d[0]) olarak tam32;
+    değişken süre = metin_tam(d[1]) olarak tam32;
+    eğer süre == 0 {
+        ver yanlış;
+    }
+    değişken n = dizi_boyut(j.geliş);
+    eğer n > 0 ve geliş < dizi_al(j.geliş, n - 1) {
+        ver yanlış;
+    }
+    eğer n >= 10000 {
+        ver yanlış;
+    }
+    dizi_ekle(j.geliş, geliş);
+    dizi_ekle(j.süre, süre);
+    dizi_ekle(j.önem, metin_tam(d[2]) olarak tam32);
+    dizi_ekle(j.sınır, metin_tam(d[3]) olarak tam32);
+    ver doğru;
+}
+
+işlev yükle(j: &değişken Isler, yol: metin) -> mantıksal {
+    eşleş oku_satirlar(yol) {
+        hata(m) => {
+            yazdir_hata(m);
+            ver yanlış;
+        }
+        tamam(ss) => {
+            değişken n = 0;
+            için s: ss {
+                n = n + 1;
+                eğer metin_uzunluk(s) > 0 ve değil metin_baslar(s, "#") {
+                    eğer değil ekle(j, s) {
+                        yazdir_tam(n);
+                        ver yanlış;
+                    }
+                }
+            }
+            ver doğru;
+        }
+    }
+    ver yanlış;
+}
+
+işlev kur(j: &değişken Isler) -> Durum {
+    değişken a: Dizi<tam32> = [];
+    değişken b: Dizi<tam32> = [];
+    değişken c: Dizi<tam32> = [];
+    değişken d: Dizi<tam32> = [];
+    için süre: j.süre {
+        dizi_ekle(a, süre);
+        dizi_ekle(b, -1);
+        dizi_ekle(c, -1);
+        dizi_ekle(d, -1);
+    }
+    ver Durum {
+        kalan: a, ilk: b, son: c, sıra: d,
+        sayaç: 0, saat: 0, boşta: 0, çalışan: -1, geçiş: 0, tamamlanan: 0
+    };
+}
+
+işlev kuyruğa(d: &değişken Durum, i: tam32) {
+    dizi_yaz(d.sıra, i, d.sayaç);
+    d.sayaç = d.sayaç + 1;
+}
+
+// Gelişler dilimi biten işten önce kuyruğa girer.
+işlev al(j: &değişken Isler, d: &değişken Durum) {
+    değişken i = 0;
+    için t: j.geliş {
+        eğer t > d.saat {
+            ver;
+        }
+        eğer dizi_al(d.sıra, i) < 0 {
+            kuyruğa(d, i);
+        }
+        i = i + 1;
+    }
+}
+
+işlev puan(j: &değişken Isler, d: &değişken Durum, kip: metin, i: tam32) -> tam32 {
+    eğer metin_esit(kip, "SJF") {
+        ver dizi_al(j.süre, i);
+    }
+    eğer metin_esit(kip, "PRI") {
+        ver dizi_al(j.önem, i);
+    }
+    eğer metin_esit(kip, "EDF") {
+        ver dizi_al(j.sınır, i);
+    }
+    ver dizi_al(d.sıra, i);
+}
+
+işlev seç(j: &değişken Isler, d: &değişken Durum, kip: metin) -> tam32 {
+    değişken i = 0;
+    değişken aday = -1;
+    değişken en = 0;
+    için kalan: d.kalan {
+        eğer kalan > 0 ve dizi_al(d.sıra, i) >= 0 {
+            değişken p = puan(j, d, kip, i);
+            eğer aday < 0 veya p < en {
+                aday = i;
+                en = p;
+            }
+        }
+        i = i + 1;
+    }
+    ver aday;
+}
+
+işlev bekle(j: &değişken Isler, d: &değişken Durum) {
+    için geliş: j.geliş {
+        eğer geliş > d.saat {
+            d.boşta = d.boşta + geliş - d.saat;
+            d.saat = geliş;
+            d.çalışan = -1;
+            al(j, d);
+            ver;
+        }
+    }
+}
+
+işlev adım(j: &değişken Isler, d: &değişken Durum, i: tam32, dilim: tam32) {
+    eğer d.çalışan >= 0 ve d.çalışan != i {
+        d.geçiş = d.geçiş + 1;
+    }
+    d.çalışan = i;
+    eğer dizi_al(d.ilk, i) < 0 {
+        dizi_yaz(d.ilk, i, d.saat);
+    }
+    değişken kalan = dizi_al(d.kalan, i);
+    değişken süre = kalan;
+    eğer dilim > 0 ve süre > dilim {
+        süre = dilim;
+    }
+    d.saat = d.saat + süre;
+    kalan = kalan - süre;
+    dizi_yaz(d.kalan, i, kalan);
+    al(j, d);
+    eğer kalan == 0 {
+        dizi_yaz(d.son, i, d.saat);
+        d.tamamlanan = d.tamamlanan + 1;
+    } değilse {
+        kuyruğa(d, i);
+    }
+}
+
+işlev yaz(x: tam32) {
+    yaz_tam(x);
+    yaz_bayt(32);
+}
+
+işlev geniş(x: tam64) {
+    yaz_tam64(x);
+    yaz_bayt(32);
+}
+
+// Her iş bir kez başlar ve tamamlanır. İlk yanıt ile bitiş arasındaki
+// süre, kesintiler nedeniyle çalışma süresinden uzun olabilir.
+işlev tutarlı(j: &değişken Isler, d: &değişken Durum) -> mantıksal {
+    değişken i = 0;
+    için süre: j.süre {
+        eğer dizi_al(d.kalan, i) != 0 {
+            ver yanlış;
+        }
+        değişken ilk = dizi_al(d.ilk, i);
+        eğer ilk < dizi_al(j.geliş, i) {
+            ver yanlış;
+        }
+        eğer dizi_al(d.son, i) - ilk < süre {
+            ver yanlış;
+        }
+        i = i + 1;
+    }
+    ver d.tamamlanan == i;
+}
+
+işlev rapor(j: &değişken Isler, d: &değişken Durum) -> mantıksal {
+    değişken ö = Ozet {
+        bekleme: 0, yanıt: 0, dönüş: 0, geciken: 0, en_uzun: 0
+    };
+    değişken i = 0;
+    değişken toplam = 0;
+    için süre: j.süre {
+        değişken geliş = dizi_al(j.geliş, i);
+        değişken son = dizi_al(d.son, i);
+        değişken yanıt = dizi_al(d.ilk, i) - geliş;
+        değişken dönüş = son - geliş;
+        değişken bekleme = dönüş - süre;
+        eğer yanıt < 0 veya bekleme < yanıt {
+            ver yanlış;
+        }
+        toplam = toplam + süre;
+        ö.bekleme = ö.bekleme + (bekleme olarak tam64);
+        ö.dönüş = ö.dönüş + (dönüş olarak tam64);
+        ö.yanıt = ö.yanıt + (yanıt olarak tam64);
+        eğer bekleme > ö.en_uzun {
+            ö.en_uzun = bekleme;
+        }
+        eğer son > dizi_al(j.sınır, i) {
+            ö.geciken = ö.geciken + 1;
+        }
+        yaz(i);
+        yaz(yanıt);
+        yaz(bekleme);
+        yazdir_tam(son);
+        i = i + 1;
+    }
+    yaz(d.saat);
+    yaz(d.boşta);
+    yaz(d.geçiş);
+    geniş(ö.bekleme);
+    geniş(ö.yanıt);
+    geniş(ö.dönüş);
+    yaz(ö.geciken);
+    yazdir_tam(ö.en_uzun);
+    ver toplam + d.boşta == d.saat;
+}
+
+işlev benzet(j: &değişken Isler, kip: metin, dilim: tam32) -> mantıksal {
+    değişken d = kur(j);
+    yazdir_metin(kip);
+    al(j, &değişken d);
+    iken d.tamamlanan < dizi_boyut(j.süre) {
+        değişken i = seç(j, &değişken d, kip);
+        eğer i < 0 {
+            bekle(j, &değişken d);
+        }
+        değilse {
+            adım(j, &değişken d, i, dilim);
+        }
+    }
+    eğer değil tutarlı(j, &değişken d) {
+        ver yanlış;
+    }
+    ver rapor(j, &değişken d);
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yazdir_hata("zamanlayici dosya");
+        ver 2;
+    }
+    değişken işler = Isler {
+        geliş: [], süre: [], önem: [], sınır: []
+    };
+    eğer değil yükle(&değişken işler, arg_al(1)) {
+        ver 1;
+    }
+    için kip: ["FCFS", "SJF", "PRI", "EDF"] {
+        eğer değil benzet(&değişken işler, kip, 0) {
+            ver 3;
+        }
+    }
+    eğer değil benzet(&değişken işler, "RR2", 2) {
+        ver 3;
+    }
+    eğer değil benzet(&değişken işler, "RR5", 5) {
+        ver 3;
+    }
+    ver 0;
+}

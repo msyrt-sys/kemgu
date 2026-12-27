@@ -1,0 +1,13 @@
+// D-1153 (G162): şerit sayısı T'yi beklemez; `vektör<T, 3>` somut `vektör<tam32, 3>` gibi V002.
+işlev a<T>(v: vektör<T, 3>) { }
+işlev b<T>(x: T) -> T { değişken v: vektör<T, 5> = vektor_doldur(x); ver x; }
+işlev c<T>(x: T) -> vektör<T, 1> { ver vektor_doldur(x); }
+işlev d<T>(v: vektör<T, 128>, w: Dizi<vektör<T, 6>>) { }
+işlev e<T>(f: işlev(vektör<T, 3>) -> tam32) { }
+yapı K<T> { v: vektör<T, 5>; w: Dizi<vektör<T, 3>>; }
+çeşit C<T> { V(vektör<T, 0>), Y }
+işlev g(v: vektör<tam32, 3>) { }
+// geçerli: kümedeki sayılar
+işlev i<T>(a: vektör<T, 2>, b: vektör<T, 4>, c: vektör<T, 8>, d: vektör<T, 16>, e: vektör<T, 32>, f: vektör<T, 64>) { }
+yapı L<T> { v: vektör<T, 8>; }
+işlev main() -> tam32 { ver 0; }

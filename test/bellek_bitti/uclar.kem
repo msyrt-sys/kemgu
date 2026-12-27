@@ -42,10 +42,10 @@ işlev main() -> tam32 {
     değişken dolu: metin = "/dev/full";
     h = h + denetle("dizin oku_metin", hata_mi(oku_metin(w)));
     h = h + denetle("dizin oku_satirlar", hata_mi(oku_satirlar(w)));
-    h = h + denetle("dizin dosya_oku", dosya_gecerli(dosya_oku(w)) == yanlış);
+    h = h + denetle("dizin dosya_oku", metin_gecerli(dosya_oku(w)) == yanlış);
     h = h + denetle("dizin boyut", hata_mi(boyut(w)));
     h = h + denetle("/proc içeriği", metin_uzunluk(dosya_oku("/proc/self/status")) > 100);
-    h = h + denetle("boş dosya geçerli", dosya_gecerli(dosya_oku("/dev/null")));
+    h = h + denetle("boş dosya geçerli", metin_gecerli(dosya_oku("/dev/null")));
     h = h + denetle("dolu disk yaz_metin", hata_mi(yaz_metin(dolu, "abcd")));
     h = h + denetle("dolu disk ekle", hata_mi(ekle(dolu, "abcd")));
     h = h + denetle("dolu disk ekle_satir", hata_mi(ekle_satir(dolu, "abcd")));

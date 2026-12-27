@@ -1,0 +1,24 @@
+// [D-1232] Alansız yapı yakalayan iç içe kapanış: ortam `malloc(0)` ile ayrılıp içine yazılıyordu.
+yapı Bos { }
+yapı Gb<T> { }
+yapı S { a: Bos; n: tam32; b: Bos; }
+çeşit C { V(Bos), Y }
+işlev al(b: Bos) -> Bos { ver b; }
+işlev id<T>(x: T) -> T { ver x; }
+uygula Bos { işlev kac(&kendin) -> tam32 { ver 3; } }
+işlev main() -> tam32 {
+    değişken e1 = Bos {};
+    değişken f = || { değişken g = || e1; ver g(); };
+    değişken q = f();
+    değişken d: Dizi<Bos> = [q, Bos {}];
+    dizi_ekle(d, id(al(e1)));
+    değişken s = S { a: e1, n: 7, b: d[2] };
+    değişken c = C::V(s.b);
+    değişken o: seçimlik<Bos> = değer(e1);
+    değişken gb: Gb<tam64> = Gb {};
+    değişken h = || gb;
+    değişken gb2 = h();
+    eğer s.n != 7 { ver 1; }
+    eğer dizi_boyut(d) != 3 { ver 2; }
+    ver 39 + q.kac();
+}

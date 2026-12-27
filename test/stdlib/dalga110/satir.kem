@@ -1,0 +1,12 @@
+kullan stdlib::dosya::{oku_satirlar};
+
+işlev main() -> tam32 {
+    eşleş oku_satirlar(arg_al(1)) {
+        hata(_) => { ver 1; }
+        tamam(ss) => {
+            yazdir_tam(dizi_boyut(ss));
+            için s: ss { yazdir_metin(s); }
+        }
+    }
+    ver 0;
+}

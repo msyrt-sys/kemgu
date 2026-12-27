@@ -131,7 +131,7 @@ def satir(c,metin,on,arka):
         return b''.join(p[y*w*3:y*w*3+gen*3] for y in range(16))
     wait_for(c.p,lambda:oku()==renk,seconds=15)
 
-def kos(derleyici,sabotaj,masaustu,genis=False,ornek=None):
+def kos(derleyici,sabotaj,masaustu,genis=False,ornek=None,*,masa_kaynak=None):
     with TemporaryDirectory(prefix='openssh-vt-',dir=Path('build/dalga37').resolve()) as gecici:
         w=Path(gecici)
         elf=w/'ssh.elf'
@@ -150,7 +150,7 @@ def kos(derleyici,sabotaj,masaustu,genis=False,ornek=None):
             programlar[indir.name]=indir.read_bytes()
         if masaustu:
             masa=w/'masaustu.elf'
-            kaynak=Path('test/kullanici/masaustu.kem')
+            kaynak=masa_kaynak or Path('test/kullanici/masaustu.kem')
             if sabotaj:
                 s=kaynak.read_text(encoding='utf-8')
                 once='eğer t.pid>0 { sis_terminal_boyutu_bildir(t.pid,sutun olarak tam64,satir olarak tam64); }'
@@ -235,7 +235,9 @@ def kos(derleyici,sabotaj,masaustu,genis=False,ornek=None):
                 c.input('Ağaç İş')
                 beklenen=b'\x1b[A\x03'+'Ağaç İş\r'.encode()
                 tuslar=w/'tuslar'
-                wait_for(p,lambda:tuslar.exists() and tuslar.stat().st_size>=len(beklenen),seconds=15)
+                def pty_tuslari():
+                    return tuslar.exists() and tuslar.stat().st_size>=len(beklenen)
+                wait_for(p,pty_tuslari,seconds=15)
                 assert tuslar.read_bytes()==beklenen
                 if masaustu:
                     satiri_bul(c,'ANA EKRAN')

@@ -1,0 +1,13 @@
+// [D-1162] İçe aktarılan yapının karşılaştıran metodu yapıyla çağrılamaz (T053); buradaki adaşı çağrılır.
+kullan d1162_kap;
+yapı K { a: tam32; }
+yapı Kap<T> { v: T; }
+uygula<T> Kap<T> { işlev ayni(kendin, b: T) -> mantıksal { ver doğru; } }
+işlev main() -> tam32 {
+    değişken k = K { a: 1 };
+    değişken q: Kap<K> = Kap { v: k };
+    değişken r = d1162_kap::kapla(k);
+    eğer q.ayni(k) { ver 1; }
+    eğer r.ayni(k) { ver 2; }
+    ver 0;
+}

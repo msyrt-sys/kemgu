@@ -1,0 +1,14 @@
+// [D-1230] Dar yerele başvurudan yazma ve çift başvurudan okuma: yuva 1-2 bayttır, 4 bayt erişim yığın taşması.
+işlev main() -> tam32 {
+    değişken q: dtam8 = 200;
+    değişken a = &değişken q;
+    değişken b = &a;
+    eğer **b != 200 { ver 1; }
+    güvensiz { *a = 7; }
+    eğer q != 7 { ver 2; }
+    değişken t: tam16 = -300;
+    değişken d = [&değişken t];
+    güvensiz { *d[0] = -301; }
+    eğer t != -301 { ver 3; }
+    ver 42;
+}

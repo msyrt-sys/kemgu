@@ -23,7 +23,7 @@
     kat_bosalt();
 }
 çıplak işlev _start(kip: tam64,yol: tam64,sonuc: tam64,svc: tam64) {
-    kat_svc_bellek=svc; kat_tampon=svc;
+    kat_svc_bellek=svc; kat_tampon=svc; kat_cikis_adresi=sonuc;
     kem_heap_kur(0x54110000,0x541a0000);
     değişken p: tam64=0;
     güvensiz {

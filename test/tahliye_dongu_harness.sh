@@ -54,10 +54,12 @@ ne=$(grep -c 'call void @kdl_tahliye_etkinlestir()' "$W/tah.ll")
 [ "$ne" = 7 ] || kirmizi "kdl_tahliye_etkinlestir çağrısı $ne (beklenen 7: her döngü bölgesinde bir)"
 [ "$nd" = 3 ] && [ "$nk" = 1 ] && echo "✓ yapı: 3 döngü bölgesi + kapanışlı döngü kapalı (notlu)" \
     || kirmizi "yapı: döngü bölgesi $nd (beklenen 3), kapalı notu $nk (beklenen 1)"
-# [D-840] ham yazımda yükseltme: tahliyede her turda TAM bir (yığın dışı yazım), yığın yazımı sayılmaz; kapalıda 0
+# [D-840] ham yazımda yükseltme: R açıkken her turda TAM bir (yığın dışı yazım), yığın yazımı sayılmaz; kapalıda 0.
+# [D-1166] Eşik 0'da R ilk turun sonunda açılır: ilk yazım sıradan döngüdeki gibi çağıranın bölgesindedir, sayı n - 1.
+KEMGU_TAHLIYE_ESIK=0 timeout 120 "$W/tah${EXE}" 1000 4000 > "$W/tah0.out" 2>&1 || kirmizi "tah (eşik 0) koşum rc=$?"
 for n in 1000 4000; do
-    ty=$(deger "$W/tah.out" $n yukselt); dy=$(deger "$W/duz.out" $n yukselt)
-    [ "$ty" = "$n" ] && [ "$dy" = 0 ] || kirmizi "n=$n yükseltme sayısı: tahliye $ty (beklenen $n), kapalı $dy (beklenen 0)"
+    ty=$(deger "$W/tah0.out" $n yukselt); dy=$(deger "$W/duz.out" $n yukselt)
+    [ "$ty" = $((n - 1)) ] && [ "$dy" = 0 ] || kirmizi "n=$n yükseltme sayısı: tahliye $ty (beklenen $((n - 1))), kapalı $dy (beklenen 0)"
 done
 # Ölçüt TEPE canlı blok baytı (bitişte ölçülen bayt, dönüşte serbest kalan ρ_yerel büyümesini görmez)
 d1=$(deger "$W/duz.out" 1000 tepe); d4=$(deger "$W/duz.out" 4000 tepe)
@@ -91,14 +93,30 @@ if $CC $ASAN_FLAGS -g -w -c "$W/tah_a.ll" -o "$W/tah_a.o" 2> "$W/a.cc" && \
 else
     kirmizi "ASan derlemesi başarısız: $(head -3 "$W/a.cc")"
 fi
+# [D-1166] geç açılan R: sonuç eşikten bağımsız, ASan temiz
+gec_bek="7898 1 60685 700 4294 639 900 $(printf 'a%.0s' 1)$(printf 'b%.0s' 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20) ab"
+if "$KEMGU" --llvm test/tahliye/gec.kem > "$W/g.ll" 2> "$W/g.err" && python3 tools/derleme/ir_isaretle.py address "$W/g.ll" && \
+   $CC $ASAN_FLAGS -g -w -Iruntime "$W/g.ll" runtime/kdl_runtime.c -o "$W/g${EXE}" -lpthread -lm 2>> "$W/g.err"; then
+    gt=1
+    for e in 0 3000 60000 ""; do
+        KEMGU_TAHLIYE_ESIK=$e timeout 300 $ASAN_RUN "$W/g${EXE}" > "$W/g.out" 2>&1; rc=$?
+        [ "$rc" = 0 ] && [ "$(tr -s '\r\n' '  ' < "$W/g.out" | sed 's/ $//')" = "$gec_bek" ] || { gt=0; kirmizi "geç bölge (eşik '${e}'): çıkış $rc, $(head -c 300 "$W/g.out")"; }
+    done
+    [ "$gt" = 1 ] && echo "✓ geç açılan bölge: dört eşikte aynı sonuç, ASan temiz"
+else
+    kirmizi "gec.kem derlenemedi: $(head -3 "$W/g.err")"
+fi
 # [D-1066] Ölçek: üç yol da doğrusal olmalı. Sınır İŞLEMCİ saniyesidir (`ulimit -t`, makine yükünden bağımsız); doğrusal
-# hâlleri 0,1-2 sn sürer, karesel hâlleri 14 sn'yi geçiyordu. `c` kipinde sanal bellek de sınırlı: 200 bin çağrı × 64 KB = 13 GB.
-if "$KEMGU" --llvm test/tahliye/olcek.kem > "$W/o.ll" 2> "$W/o.err" && $CC -O1 -w "$W/o.ll" build/kdl_runtime.o -o "$W/o${EXE}" -lpthread -lm 2>> "$W/o.err"; then
-    for ks in c:200000 y:22888890 k:55888890; do
-        k=${ks%%:*}; b=${ks#*:}
-        g=$( ulimit -t 8 2>/dev/null; [ "$k" = c ] && ulimit -v 2000000 2>/dev/null; "$W/o${EXE}" $k 2>/dev/null ); rc=$?
-        if [ "$rc" = 0 ] && [ "$g" = "$b" ]; then echo "✓ ölçek ($k): 8 işlemci saniyesi içinde, sonuç doğru"
-        else kirmizi "ölçek ($k): çıkış $rc, sonuç '$g' (beklenen $b)"; fi
+# hâlleri 0,1-2 sn sürer, karesel hâlleri 14 sn'yi geçiyordu. `c` kipinde sanal bellek de sınırlı: kısa döngü bölge açmaz
+# ([D-1166]; ölçülen 18 MB, her çağrıda açınca 222 MB).
+if "$KEMGU" --llvm test/tahliye/olcek.kem > "$W/o.ll" 2> "$W/o.err" && printf '%s\n' '#include <stdio.h>' '#include "kdl_runtime.c"' '__attribute__((destructor)) static void say(void) { fprintf(stderr, "tahliye=%llu\n", (unsigned long long)kdl_tahliye_sayisi); }' > "$W/say.c" && $CC -O0 -w -Iruntime "$W/o.ll" "$W/say.c" -o "$W/o${EXE}" -lpthread -lm 2>> "$W/o.err"; then
+    # [D-1166] Tahliye sayısı süre gibi oynamaz: `k`de eşik, R açılmadan kurulan canlı duruma göre büyümezse 365 olur.
+    for ks in c:200000:0 y:22888890:26 k:55888890:16 h:100000:1000 b:4194304:0; do
+        k=${ks%%:*}; tt=${ks##*:}; b=${ks#*:}; b=${b%:*}
+        g=$( ulimit -t 8 2>/dev/null; { [ "$k" = c ] || [ "$k" = h ]; } && ulimit -v 120000 2>/dev/null; "$W/o${EXE}" $k 2> "$W/o.say" ); rc=$?
+        ts=$(sed -n 's/^tahliye=\([0-9]*\).*/\1/p' "$W/o.say")
+        if [ "$rc" = 0 ] && [ "$g" = "$b" ] && [ "${ts:-999999}" -le "$tt" ]; then echo "✓ ölçek ($k): 8 işlemci saniyesi içinde, sonuç doğru, $ts tahliye (tavan $tt)"
+        else kirmizi "ölçek ($k): çıkış $rc, sonuç '$g' (beklenen $b), tahliye ${ts:-?} (tavan $tt)"; fi
     done
     # Tahsissiz döngüde bölge açılmaz (döngü başına çağrı bedeli); aynı dosyadaki tahsisli döngüler açar.
     awk '/^define/{ad=$0; sub(/\(.*/, "", ad); sub(/.*@/, "", ad); n[ad]=0} /@kdl_tahliye_esik_ilk\(\)/{n[ad]++} END{print n["bosluk"], n["adla"], n["canli"]}' "$W/o.ll" > "$W/o.say"
