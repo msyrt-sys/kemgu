@@ -44,7 +44,7 @@ genel yapı Gunluk {
     genel yarim: mantıksal;
 }
 
-işlev tara(h: metin) -> sonuç<Gunluk, metin> {
+işlev tara(h: DosyaTutamacı) -> sonuç<Gunluk, metin> {
     değişken b: Dizi<tam8> = [];
     değişken d: Dizi<metin> = [];
     değişken x = dosya_bayt_oku(h);

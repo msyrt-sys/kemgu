@@ -1,0 +1,33 @@
+// [D-1205] Nesilli tutamaç (i64) her taşıyıcıda: yerel, alan, dizi, seçimlik, çeşit yükü, kapanış, generic, tekkez. Beklenen çıkış 42.
+yapı Kap { k: KilitTutamacı; n: tam32; }
+çeşit Kaynak { yok, kilit(KilitTutamacı) }
+işlev don(k: KilitTutamacı) -> KilitTutamacı { kilit_al(k); kilit_birak(k); ver k; }
+işlev ayni<T>(x: T) -> T { ver x; }
+işlev bul(v: mantıksal) -> seçimlik<SemaforTutamacı> { eğer v { ver değer(semafor_olustur(1)); } ver hiç; }
+işlev main() -> tam32 {
+    değişken k: KilitTutamacı = kilit_olustur();
+    değişken kap: Kap = Kap { k: ayni(don(k)), n: 3 };
+    kilit_al(kap.k); kilit_birak(k);
+    değişken xs: Dizi<KilitTutamacı> = [k, kilit_olustur()];
+    dizi_ekle(xs, kilit_olustur());
+    için e: xs { kilit_al(e); kilit_birak(e); }
+    değişken c: Kaynak = Kaynak::kilit(k);
+    eşleş c { Kaynak::kilit(z) => { kilit_al(z); kilit_birak(z); } Kaynak::yok => { ver 9; } }
+    eşleş bul(doğru) { değer(s) => { semafor_al(s); semafor_birak(s); semafor_yok(s); } hiç => { ver 8; } }
+    değişken b = bariyer_olustur(1); bariyer_bekle(b); bariyer_yok(b);
+    değişken f = |h: KilitTutamacı| { kilit_al(h); kilit_birak(h); ver 7; };
+    eğer f(dizi_al(xs, 2)) != 7 { ver 6; }
+    değişken d: DosyaTutamacı = dosya_gecersiz();
+    eğer dosya_gecerli(d) { ver 1; }
+    d = dosya_ac("-", "yazma");
+    eğer dosya_gecerli(d) == yanlış { ver 2; }
+    değişken sahip: tekkez<DosyaTutamacı> = tekkez_olustur(d);
+    değişken yazilan = dosya_yaz(d, "abc");
+    dosya_kapat(kullan(sahip));
+    eğer yazilan != 3 { ver 3; }
+    eğer dosya_gecerli(d) { ver 4; }
+    eğer metin_gecerli(dosya_oku("yok/yok")) { ver 5; }
+    eğer metin_gecerli("") == yanlış { ver 10; }
+    kilit_yok(xs[1]); kilit_yok(k); kilit_yok(dizi_al(xs, 2));
+    ver 42;
+}

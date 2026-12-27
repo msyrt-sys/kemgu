@@ -461,8 +461,8 @@ yapıyor. `mv` = okuma + `Yaz` planı + `DosyaSil` planı (`kd_kopyala`) → çe
 1. **Bölgede duran her `metin` ayrı bir tahsisin başıdır.** Metin üreten yerleşikler her çağrıda taze
    tahsis yapar. Güvenli kodda bir tahsisin ortasını gösteren `metin` yoktur. → Yönlendirme tablosu
    başlangıç adresiyle anahtarlanabilir.
-2. **`metin` tipli opak tutamaklar bölge dışındadır:** `bellek_al` → `malloc`, `dosya_oku` → `malloc`
-   tamponu, `dosya_ac` → `FILE*`, kilit/semafor/bariyer → runtime nesnesi, `arg_al` → argv. Üyelik
+2. **Bölge dışındaki `metin` değerleri:** `bellek_al` → `malloc`, `dosya_oku` → `malloc` tamponu, `arg_al` → argv.
+   (Kilit, semafor, bariyer, soket ve dosya tutamaçları D-1205'ten beri `metin` değil, nesilli `i64`tür.) Üyelik
    sınaması kesin kaldıkça (yalnız R blokları) bunlar asla "metin olarak kopyalanmaz". ⚠ Sınama
    gevşetilirse (ör. "ana bölge veya R") bu tutamaklar NUL'a kadar kopyalanıp bozulur → A1 birim
    testi: opak tutamak taşınmaz.

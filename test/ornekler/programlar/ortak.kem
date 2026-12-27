@@ -115,7 +115,7 @@ genel işlev metne(b: Dizi<tam8>) -> sonuç<metin, metin> {
 }
 
 // -1 boyu sona kadar oku demektir. Başlık varsa kısa okumayı bildir.
-işlev oku(h: metin, boy: tam32) -> sonuç<metin, metin> {
+işlev oku(h: DosyaTutamacı, boy: tam32) -> sonuç<metin, metin> {
     değişken b: Dizi<tam8> = [];
     iken dizi_boyut(b) != boy {
         değişken x = dosya_bayt_oku(h);
@@ -139,7 +139,7 @@ genel işlev dosyadan(yol: metin) -> sonuç<metin, metin> {
         ver hata("dosya açılamadı");
     }
     // Açılan dosyanın kapatma hakkını okuma hatasında da bir kez tüket.
-    değişken sahip: tekkez<metin> = tekkez_olustur(h);
+    değişken sahip: tekkez<DosyaTutamacı> = tekkez_olustur(h);
     değişken r = oku(h, -1);
     dosya_kapat(kullan(sahip));
     ver r;
@@ -155,7 +155,7 @@ genel işlev girdi() -> sonuç<metin, metin> {
     ver hata("metin | --dosya YOL | --akis");
 }
 
-işlev cerceve(h: metin) -> sonuç<metin, metin> {
+işlev cerceve(h: DosyaTutamacı) -> sonuç<metin, metin> {
     değişken b = dosya_bayt_oku(h);
     eğer b == -1 {
         ver hata("son");

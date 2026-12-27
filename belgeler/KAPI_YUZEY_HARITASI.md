@@ -48,7 +48,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `runtime/mimari/arm64/rpi` | 36 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_fat32, arm_fat_kabuk (+30) |
 | `runtime/mimari/x86_64` | 181 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+175) |
 | `runtime/mimari/x86_64/kullanici` | 142 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_fat32 (+136) |
-| `selfhost` | 255 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+249) |
+| `selfhost` | 256 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+250) |
 | `stdlib` | 192 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+186) |
 | `stdlib/kripto` | 186 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+180) |
 | `stdlib/kripto/cekirdek` | 186 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+180) |
@@ -123,6 +123,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/stdlib` | 10 | altin_cikti, belge_kapisi, imza_tara, kripto_check, kripto_kosum, modul_cifti (+4) |
 | `test/tahliye` | 3 | tahliye_dongu, tahliye_uret, u045_tavan |
 | `test/tasma` | 35 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_fat32, arm_fat_kabuk (+29) |
+| `test/tutamac` | 2 | tutamac, u045_tavan |
 | `test/uretken_acik` | 2 | u045_tavan, uretken |
 | `test/vektor` | 2 | sifir_bolme, u045_tavan |
 | `tests/drivers/acilis` | 2 | chatgpt_kopru, u045_tavan |
@@ -172,7 +173,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 338 | 0 |
+| test_tumu | 339 | 0 |
 | test_surucu_genis | 442 | 288 |
 | test_dayaniklilik | 15 | 9 |
 | Gerekçeli istisna | 94 | 2 |

@@ -1586,6 +1586,70 @@ işlev main() -> tam32 {
 }
 ```
 
+<a id="dt-yer-003"></a>
+
+### DT-YER-003 Çalışma zamanı tutamaçları
+
+`kilit_olustur`, `semafor_olustur`, `bariyer_olustur`, `soket_baglan` ve
+`dosya_ac` ayrı tiplerde tutamaç verir: `KilitTutamacı`,
+`SemaforTutamacı`, `BariyerTutamacı`, `SoketTutamacı`, `DosyaTutamacı`.
+Bu tiplerin literali, alanı ve dönüşümü yoktur (E002); eşitlik
+işleçleriyle karşılaştırılmaz (T053), metin yerine geçmez (T001).
+Kopyalanabilir, yapıda ve dizide durabilir. Bu beş ad ve öteki temel tip
+adları yapı ya da çeşit adı olamaz (T026).
+
+Kapatılan ya da yok edilen tutamaç bir daha geçerli olmaz; aynı kaynağın
+kopyaları da geçersizleşir. Kapalı tutamacı kullanmak, ikinci kez
+kapatmak ve tutulan ya da beklenen kilidi, semaforu, bariyeri yok etmek
+paniktir. `dosya_gecerli` ve `soket_gecerli` kapalı tutamaçta yanlış
+verir. Açılamayan dosyanın tutamacında okuma -2, yazma 0 döner, kapatma
+etkisizdir. Okunamayan dosyanın metnini `metin_gecerli` ayırır.
+
+<!-- kos cikis=0 -->
+```kemgu
+yapı Sayac { kilit: KilitTutamacı; deger: tam32; }
+işlev main() -> tam32 {
+    değişken s = Sayac { kilit: kilit_olustur(), deger: 4 };
+    kilit_al(s.kilit);
+    s.deger = s.deger + 1;
+    kilit_birak(s.kilit);
+    kilit_yok(s.kilit);
+    yazdir_tam(s.deger);
+    değişken d = dosya_ac("olmayan dosya", "okuma");
+    eğer değil dosya_gecerli(d) { yazdir_tam(dosya_bayt_oku(d)); }
+    eğer değil metin_gecerli(dosya_oku("olmayan dosya")) { yazdir_tam(0); }
+    ver 0;
+}
+```
+```cikti
+5
+-2
+0
+```
+
+<!-- ret T001 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    kilit_al("abc");
+    ver 0;
+}
+```
+
+<!-- ret T001 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken k = kilit_olustur();
+    dosya_kapat(k);
+    ver 0;
+}
+```
+
+<!-- ret T026 satir=1 -->
+```kemgu
+yapı DosyaTutamacı { a: tam32; }
+işlev main() -> tam32 { ver 0; }
+```
+
 <a id="kararlar"></a>
 
 ## Açık dil kararları

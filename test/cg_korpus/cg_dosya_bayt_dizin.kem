@@ -10,7 +10,7 @@ işlev main() -> tam32 {
     eğer dosya_dizin_sil("") != -1 { ver 4; }
     eğer dosya_dizin_var_mi("") { ver 5; }
     eğer değil dosya_dizin_var_mi(".") { ver 6; }
-    eğer dosya_gecerli(dosya_dizin_listele("")) { ver 7; }
-    eğer değil dosya_gecerli(dosya_dizin_listele(".")) { ver 8; }
+    eğer metin_gecerli(dosya_dizin_listele("")) { ver 7; }
+    eğer değil metin_gecerli(dosya_dizin_listele(".")) { ver 8; }
     ver 42;
 }

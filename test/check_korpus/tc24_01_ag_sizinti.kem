@@ -1,10 +1,10 @@
 // [D-466] Bağlantı KAPATILMADI -> L001 (soket sızıntısı derleme zamanında).
 // Bu, `yapı tekkez Baglanti` tasarımının tüm gerekçesidir: kapatmayı unutmak
 // çalışma zamanında sessizce fd sızdırmak yerine PROGRAMI DERLETMEZ.
-yapı tekkez Baglanti { h: metin; }
+yapı tekkez Baglanti { h: SoketTutamacı; }
 
 işlev ac(y: yetki<Soket>) -> Baglanti {
-    değişken h: metin = soket_baglan(y, "127.0.0.1", 9);
+    değişken h: SoketTutamacı = soket_baglan(y, "127.0.0.1", 9);
     geri_al(y);
     ver Baglanti { h: h };
 }

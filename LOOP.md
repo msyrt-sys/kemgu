@@ -1057,11 +1057,14 @@
       Ötekiler bugün hiç derlenmediği için T003 yalnız tanıyı öne alır; vektörde öneri `vektor_esit`.
 - [x] G226 (✓ D-1163) [S] (D-1161 sırasında ölçüldü, eski, SESLİ) `v olarak tam32` ve `3 olarak vektör<tam32, 4>` denetimden geçiyor, IR geçersiz (`cast_kontrol` vektörü "başka kuralın işi"
       sayıyor); `v olarak vektör<tam64, 4>` derleniyor ama belgede yok. Öneri: vektörden/vektöre `olarak` E002; şerit genişletme ayrı karar.
-- [ ] G227 [S] (D-1162 sırasında ölçüldü, eski, SESSİZ) `kilit_olustur() == kilit_olustur()` doğru: tutamaçların dil tipi `metin` olduğu için `==` tutamacın gösterdiği baytları
+- [x] G227 (✓ D-1205) [S] (D-1162 sırasında ölçüldü, eski, SESSİZ) `kilit_olustur() == kilit_olustur()` doğru: tutamaçların dil tipi `metin` olduğu için `==` tutamacın gösterdiği baytları
       karşılaştırır. Öneri: tutamaçlara ayrı tip ya da bu yerleşiklerin sonucunda `==` reddi. (`tekkez == tekkez` D-1162 ile T053.)
 - [x] G232 (✓ D-1164) [S] (KABUL; üretken sınama) gövdesi `a + a` olan generic işlev mantıksal, karakter ve adresle çağrılabiliyordu.
 - [ ] G228 [S] (KABUL; D-1164 matrisi, eski) (a) bit işlemleri generic'te sorulmuyor: `a & a`, `a << a`, `~a` gövdesi kesirli, metin, `Dizi` ile çağrılınca `--check` OK (düz kodda T028).
       (b) düz kodda `-k`, `~k`, `k & k` (k: yapı, yüksüz çeşit ya da işlev) hiç tanı almıyor. Öneri: (a) "b:" isteği → T028; (b) `tekli_kontrol` ve `t028_kontrol` `sayisal_olamaz`ı sorsun.
+      ARA DURUM: `h3/islec-tablosu` dalında tek tablo (`islec_sinifi`) ve örnekler var; kapılardan geçmedi. 18 işleç × 24 tip: denetim OK ama IR bozuk 131 → 0, generic'in kaçırdığı ret 131 → 1.
+      Aynı dalda: iki ayrı tip parametresiyle `a + b` (T, U) generic'te SESSİZCE yanlış hesaplıyordu (tam8 -1 + tam64 2^33 → -1), artık T001. Kalan: sessiz bozmalar (`kesin`, `gizli_ic`,
+      `tam`, `bek_m`, `opak_sol`, `opak_kayma`, `t001_yinele`, `iste_m`, `kisa_goz`, `maske20`, `v006`) için örnek ya da silme; altın tablolar; kapılar.
 - [x] G170 (✓ D-1161; "SESLİ" eksikti: `r = &v; r[0]` derlenip çöküyordu) [S] (D-1110 sırasında ölçüldü, eski, SESLİ) vektörde `v[0]` denetimden geçiyor ("OK"), üretilen IR geçersiz (`kdl_dizi_al_tam(ptr <4 x i32>)`, clang reddi).
       Ya `v[i]` `vektor_eleman_al`a inmeli ya da denetleyici T0xx ile reddetmeli; `&v[i]` de aynı yoldan.
 - [x] G172 (✓ 2026-12-26: varsayılan `yerlesik.md`de, örnek şeritten bağımsız) [S] (D-1110 sırasında ölçüldü, D-1076'dan beri) `calistir_anotasyon` kırmızı: `cg_vektor_yukle.kem:98` `f: vektör<kesirli32, 2> = vektor_doldur(0.5)` annotasyonu silinince
@@ -6626,6 +6629,19 @@
   Değişmeyen: `*T`, `&T` adres; `metin` tipli tutamaçlar (kilit, dosya) İÇERİK karşılaştırır (G227).
   SABOTAJ (her satır tek tek bozuldu): çeşit ayrımı iki yönde · tekkez · tutamaç · yapı · `Dizi` · işlev · `seçimlik`/`sonuç` · vektör · kanca · "e:" · aktarım → tc166_01/02, tc171_05/06,
   ana_d1162_cesit(_hata); "n:" · "n:"de çeşit · "a:" iki yönde · "k:" → tc166_03. T001 varken susma önce sessizdi (tc166_01'e satır eklendi); işlev adı için ayrı koşul hiçbir şekli ayırmadı, silindi.
+- 2026-12-27 D-1205 (G227, H3): TUTAMAÇLAR AYRI TİP VE NESİLLİ. Kilit, semafor, bariyer, soket ve dosya tutamacının tipi `metin`, değeri çıplak işaretçiydi: `kilit_al("abc")`,
+  `dosya_kapat("abc")` SEGV; `semafor_birak(kilit)` yığın taşması; takma adla ikinci `kilit_yok` ve stdlib `yok_et; kilitle` serbest bellek kullanımı; `==` ilk baytları karşılaştırıyordu.
+  (1) Beş opak tip (`KilitTutamacı` …): literal, alan, dönüşüm (E002), eşitlik (T053), metin yerine kullanım (T001) yok; adları ve öteki temel tip adları yapı/çeşit adı olamaz (T026).
+  (2) Değer 64 bit: yuva sırası (32) | nesil (32). Yuvalar 1024'lük, taşınmayan parçalarda; kapatınca nesil artar, eski takma ad belirli panik alır; nesli dolan yuva emekli; 0 hiç
+  geçerli değil. Yuva muteksiyle birlikte yaşar, yok edilmez: bekleyenle yok edenin yarışı tanımlıdır (panik). Kullanıcı ELF'lerinde (x86_64, arm64) 16 yuvalık sabit dosya tablosu;
+  dolunca `dosya_ac` geçersiz tutamaç döner. Konuk IR çeviricisinde (`ir_elf.kem`) dosya/kilit/semafor/soket yerleşiği ve kullanıcı ELF'inde kilit/semafor/bariyer/soket YOK.
+  (3) `metin_gecerli(metin)`: `dosya_oku`, `dosya_dizin_listele`, `soket_al` sonucunu sınar (eskiden `dosya_gecerli`ye metin veriliyordu).
+  Ölçüm: 1 milyon aç/kapa (kilit + semafor + dosya) 1 yuva, RSS 6528 KB sabit. `kilit_al` + `kilit_birak`: çekişmesiz 4,8 → 7,2 ns, tek çekirdekte 4 görev 14,7 → 18,6 ns.
+  Konukta bulunan iki eski kusur: ARM kullanıcı aracında `kdl_panik` çıkış çağrısından sonra dönüyor, program panikten sonra koşmayı sürdürüyordu (artık `kat_cik`, dönmez);
+  `linker/user-aarch64.ld`de küçük programın .bss'i kod sayfasına düşüp ilk yazmada tuzağa düşüyordu (yazılır bölümler sayfa başına alındı).
+  `calistir_tutamac` (19 C paniği + 3 yarış şekli, ASan ve TSan çekişmesi, 8 KEMGU paniği). TSan'da `detect_deadlocks=0`: yuva muteksi yeniden kullanıldığı için kilit sırası uyarısı sahte.
+  Bozma (çalışma zamanı): nesil · tür (iki yer) · muteksten sonra nesil (iki yer) · emeklilik · serbest listesi · CAS · tutulan · semafor/bariyer bekleyeni · bırakma bayrağı ·
+  işlem sayacı (iki yer) → 14/14 kırmızı. İlk koşuda yanlış yol yüzünden dört panik örneği çalışmadan geçmişti; kapı artık iletiyi arar.
 - 2026-12-27 D-1166 (G139): TAHLİYE BÖLGESİ GEÇ AÇILIR. `iken doğru` döngüsü bölge R'yi (D-835) işlevin bölgesinde eşik (512 KB) kadar yer harcayınca açar; o zamana dek
   sıradan döngüdür. İlk eşik, R'den önce kurulan canlı durumun boyundan küçük olmaz (her tahliye onu gezer). Ölçüm (tahliye/olcek.kem): 200 bin kısa çağrı 222 → 18 MB; 1 milyon
   öğelik durumda tahliye 16 → 3, işlemci 1,5 → 0,34 sn; bellek 122 → 128 MB (R'den önceki çöp eşik kadar kalır); büyüyen durum aynı. Çekirdekte (`-none`) davranış değişmedi:

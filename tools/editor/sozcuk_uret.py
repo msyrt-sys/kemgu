@@ -34,6 +34,7 @@ def uret():
     # Tip konumunda yazılan adlar: yerleşik tipler ve tip kuran anahtar sözcükler.
     tipler = sorted([*(o + n for o in ("tam", "dtam") for n in ("8", "16", "32", "64")), "kesirli32", "kesirli64",
                      "mantıksal", "karakter", "metin", "bos", "Dizi",
+                     *(o + "Tutamacı" for o in ("Kilit", "Semafor", "Bariyer", "Soket", "Dosya")),   # [D-1205]
                      *(k for k, v in anahtar.items() if v in TIP_KURAN)])
     # Tek, çift ve üçlü operatörleri lexer'ın kendi en uzun eşleşmesiyle ölç.
     imler = string.punctuation.translate(str.maketrans("", "", "_'\""))

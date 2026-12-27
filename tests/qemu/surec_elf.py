@@ -39,6 +39,8 @@ KEMGU_LEXER = Path("selfhost/lexer.kem")
 KEMGU_SURUCU = Path("selfhost/codegen.kem")
 KEMGU_DENETIM = Path("test/kullanici/kemgu_denetim.kem.in")
 KEMGU_ARAC_RT = Path("runtime/mimari/x86_64/kullanici/kem_kullanici_arac.kem")
+KEMGU_TUTAMAC_RT = Path("runtime/kullanici/ortak/kem_dosya_tutamac.kem")
+TUTAMAC_DENEME = Path("test/kullanici/parcalar/dosya_tutamac.kem")
 KEMGU_METIN_ABI = Path("test/kullanici/parcalar/kemgu_arac_metin.kem")
 KEMGU_KESIR_ABI = Path("test/kullanici/kemgu_kesir_abi.c")
 KEMGU_ONDALIK = Path("test/kullanici/kemgu_ondalik.c")
@@ -220,7 +222,9 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
             ek += ("runtime/mimari/x86_64/kullanici/kem_fark.kem",)
         kemgu_araci = Path(kaynak).stem == "kemgu"
         if kemgu_araci:
-            ek += (kemgu_arac_rt, KEMGU_METIN_ABI)
+            ek += (KEMGU_TUTAMAC_RT, kemgu_arac_rt, KEMGU_METIN_ABI)
+        elif Path(kaynak).stem == "dosya_tutamac":
+            ek += (KEMGU_TUTAMAC_RT, kemgu_arac_rt, KEMGU_METIN_ABI, TUTAMAC_DENEME)
         ortak = tuple(p.replace("kullanici/x86_64/", "kullanici/arm64/") for p in ORTAK) if arm else ORTAK
         ek_asm = Path("runtime/kullanici", "arm64" if arm else "x86_64", "parcalar", Path(kaynak).name)
         if ek_asm.is_file():

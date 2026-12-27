@@ -20,6 +20,9 @@ panik yolu UART'a yazıp durur. Panik bir `sonuç` değeri üretmez.
 | Bellek bitti (metin, dizi, yapı, kapanış, kanal, kilit) | `bellek bitti` |
 | Metin 2^31 bayta vardı | `metin cok uzun (2^31 bayt siniri)` |
 | Eşzamanlılık nesnesi kurulamadı | `kilit kurulamadi`, `semafor kurulamadi`, `bariyer kurulamadi` veya `kanal kurulamadi` |
+| Kapatılmış, geçersiz ya da başka türden [tutamaç](KEMGU_Dil_Tanimi_1.0.md#dt-yer-003) | `kapatilmis tutamac kullanildi`, `gecersiz tutamac` veya `tutamacin turu uymuyor` |
+| Kullanımdaki tutamacın kapatılması | `tutulan kilit yok edildi`, `beklenen semafor yok edildi`, `beklenen bariyer yok edildi` veya `islem surerken tutamac kapatildi` |
+| Alınmamış kilidin bırakılması | `alinmamis kilit birakildi` |
 | Geçersiz görev | `gorev_birlestir: gecersiz (NULL) gorev tutamagi — gorev_baslat bellek yetersizliginden basarisiz olmus olabilir (D-296).` |
 | Rastgelelik kaynağı | `os_rastgele: BCryptGenRandom basarisiz`, `os_rastgele: /dev/urandom acilamadi` veya `os_rastgele: /dev/urandom kisa okuma` |
 | Bölge tahliyesi | `tahliye: ` ardından `metin kopyalanamadi`, `dizi basligi kopyalanamadi`, `dizi tamponu kopyalanamadi`, `is listesi buyutulemedi` veya `yukseltme baslatilamadi` |

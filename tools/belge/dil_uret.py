@@ -132,7 +132,7 @@ def tanilar():
     ileti, neden = tani_metinleri(), nedenler()
     diger_kural = {
         "T001": "TIP-009", "T010": "YER-002", "T030": "TIP-010", "T003": "TIP-013", "T041": "MOD-003",
-        "M002": "TIP-011", "M003": "TIP-011", "M004": "TIP-011", "G003": "BEL-005",
+        "T026": "YER-003", "M002": "TIP-011", "M003": "TIP-011", "M004": "TIP-011", "G003": "BEL-005",
         "L001": "BEL-006", "G001": "BEL-007", "DRF007": "ES-004", "CT001": "ES-005",
         "RT004": "ES-006", "P080": "SOZ-001", "P082": "SOZ-002", "T022": "SOZDIZIM-001",
         "P210": "TIP-007", "P211": "TIP-007", "P200": "SOZDIZIM-002", "P201": "SOZDIZIM-002",
