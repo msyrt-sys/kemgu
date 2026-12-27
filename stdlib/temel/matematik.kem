@@ -9,9 +9,19 @@
 //   - C: int taşması serbest; KEMGU: tipe göre kontrollü
 //   - Python: sayısal tip muğlak; KEMGU: explicit tip
 //   - Go: yıllarca generic yoktu; KEMGU: gün 1'den generic
+//
+// [D-1115] Dönüş tipine sığmayan sonuç panik verir, sarmaz. `kare`, `kup` ve `iki_kat` ayrıktır: `*` işlecinin kısa
+// adıdırlar, vektörde ve `sabitsüre`de de çalışırlar; orada sınama yazılamadığı için işleç gibi sararlar.
+
+kullan stdlib::temel::denetli::{ denetli_carp, denetli_topla, panikle };
 
 genel işlev mutlak<T>(x: T) -> T {
-    eğer x < 0 { ver 0 - x; }
+    değişken sifir_t: T = sıfır();
+    eğer x < sifir_t {
+        değişken y: T = sifir_t - x;
+        eğer y < sifir_t { panikle("PANIK: sonuc donus tipine sigmiyor (mutlak)"); }   // en küçük değerin karşıtı yok
+        ver y;
+    }
     ver x;
 }
 
@@ -58,18 +68,19 @@ genel işlev isaret<T>(x: T) -> tam32 {
 // tam32 sabit tip kullanıyoruz (literal 2 generic T'ye atanamıyor).
 // Generic versiyon constraint satisfaction (Sayı/Tam özelliği) sonrası.
 
-// Kuvvet — x^n. n=0 için x döner (constraint sistemi yokken "bir<T>()" yazılamaz).
+// Kuvvet — x^n. n < 0 ve T'ye sığmayan sonuç panik verir.
 // [D-454] x⁰ = 1. ESKİDEN `ver x;` idi — matematiksel olarak YANLIŞTI ama
 // generic `T` içinde `ver 1;` yazmak T020 veriyordu (sayısal literali T'ye
 // bağlayacak constraint sistemi yok). `bir()` intrinsic'i tam bu boşluk için
 // eklendi: dönüş tipi BEKLENEN'den gelir, monomorfizasyonda somutlaşır.
 // D-441 bu kusuru testle SABİTLEMİŞTİ; artık gerçek değer dönüyor.
 genel işlev kuvvet<T>(x: T, n: tam32) -> T {
+    eğer n < 0 { panikle("PANIK: eksi us (kuvvet)"); }
     eğer n == 0 { ver bir(); }
     değişken sonuc: T = x;
     değişken i: tam32 = 1;
     iken i < n {
-        sonuc = sonuc * x;
+        sonuc = denetli_carp(sonuc, x, "PANIK: sonuc donus tipine sigmiyor (kuvvet)");
         i = i + 1;
     }
     ver sonuc;
@@ -107,15 +118,14 @@ genel işlev asal_mi(n: tam32) -> mantıksal {
 }
 
 // Fibonacci — n. terim (0-tabanlı: fib(0)=0, fib(1)=1, fib(2)=1, ...).
-// tam32 döner — overflow ~46. terimde. tam64 versiyonu için
-// fibonacci_genis (tip int conversion'i olmadığı için ayrı imza).
+// tam32 döner: 46. terim sığar, 47. terimden itibaren panik.
 genel işlev fibonacci(n: tam32) -> tam32 {
     eğer n < 2 { ver n; }
     değişken a: tam32 = 0;
     değişken b: tam32 = 1;
     değişken i: tam32 = 2;
     iken i <= n {
-        değişken t: tam32 = a + b;
+        değişken t: tam32 = denetli_topla(a, b, "PANIK: sonuc donus tipine sigmiyor (fibonacci)");
         a = b;
         b = t;
         i = i + 1;
@@ -124,13 +134,13 @@ genel işlev fibonacci(n: tam32) -> tam32 {
 }
 
 // Faktöriyel — n! (n < 0 için 1, n=0 için 1).
-// tam32 döner — 12! sığar, 13! taşar.
+// tam32 döner: 12! sığar, 13! ve sonrası panik.
 genel işlev faktoriyel(n: tam32) -> tam32 {
     eğer n < 1 { ver 1; }
     değişken sonuc: tam32 = 1;
     değişken i: tam32 = 1;
     iken i <= n {
-        sonuc = sonuc * i;
+        sonuc = denetli_carp(sonuc, i, "PANIK: sonuc donus tipine sigmiyor (faktoriyel)");
         i = i + 1;
     }
     ver sonuc;
@@ -193,11 +203,11 @@ genel işlev ikili_obeb(a: tam32, b: tam32) -> tam32 {
 }
 
 // İki tamsayının EKOK'u (LCM). a veya b sıfırsa 0 (taşmayı önlemek için
-// önce böl: a / obeb * b).
+// önce böl: a / obeb * b). tam32'ye sığmayan sonuç panik.
 genel işlev ikili_ekok(a: tam32, b: tam32) -> tam32 {
     eğer a == 0 { ver 0; }
     eğer b == 0 { ver 0; }
-    ver (a / ikili_obeb(a, b)) * b;
+    ver denetli_carp(a / ikili_obeb(a, b), b, "PANIK: sonuc donus tipine sigmiyor (ikili_ekok)");
 }
 
 // OBEB_dizi — dizideki tüm sayıların OBEB'i. Boş dizi -> 0; negatifler
@@ -221,9 +231,10 @@ genel işlev ekok_dizi(xs: Dizi<tam32>) -> tam32 {
 }
 
 // Modüler üs — (taban^us) mod m, hızlı üs (kareleme yöntemi). Ara çarpımlar
-// tam64'te hesaplanır → tam32 taşması önlenir. us >= 0, m >= 1 varsayılır;
+// tam64'te hesaplanır → tam32 taşması önlenir. us < 0 panik (eskiden 1 dönüyordu); m >= 1 varsayılır;
 // m == 1 -> 0. Negatif taban normalleştirilir.
 genel işlev us_mod(taban: tam32, us: tam32, m: tam32) -> tam32 {
+    eğer us < 0 { panikle("PANIK: eksi us (us_mod)"); }
     değişken mm: tam64 = m olarak tam64;
     eğer mm == 1 { ver 0; }
     değişken sonuc: tam64 = 1;
@@ -242,6 +253,7 @@ genel işlev us_mod(taban: tam32, us: tam32, m: tam32) -> tam32 {
 // bölünme garantili) + tam64 ara değer. k < 0 veya k > n -> 0; simetri ile
 // k = min(k, n-k) alınarak iterasyon azaltılır.
 // [D-1089] Önce bölen sadeleşir: sonuç tam64'e sığıyorsa ara değer de sığar (eskiden C(62, 31) taşıyordu).
+// tam64'e sığmayan sonuç (ör. C(67, 33)) panik.
 genel işlev kombinasyon(n: tam32, k: tam32) -> tam64 {
     eğer k < 0 { ver 0; }
     eğer k > n { ver 0; }
@@ -258,21 +270,21 @@ genel işlev kombinasyon(n: tam32, k: tam32) -> tam64 {
             g = r;
             r = t;
         }
-        sonuc = (sonuc / g) * (((n - i) olarak tam64) / (bol / g));
+        sonuc = denetli_carp(sonuc / g, ((n - i) olarak tam64) / (bol / g), "PANIK: sonuc donus tipine sigmiyor (kombinasyon)");
         i = i + 1;
     }
     ver sonuc;
 }
 
 // Permütasyon — P(n, k) = n!/(n-k)! = n·(n-1)···(n-k+1). tam64 ara değer.
-// k < 0 veya k > n -> 0; k = 0 -> 1.
+// k < 0 veya k > n -> 0; k = 0 -> 1. tam64'e sığmayan sonuç panik.
 genel işlev permutasyon(n: tam32, k: tam32) -> tam64 {
     eğer k < 0 { ver 0; }
     eğer k > n { ver 0; }
     değişken sonuc: tam64 = 1;
     değişken i: tam32 = 0;
     iken i < k {
-        sonuc = sonuc * ((n - i) olarak tam64);
+        sonuc = denetli_carp(sonuc, (n - i) olarak tam64, "PANIK: sonuc donus tipine sigmiyor (permutasyon)");
         i = i + 1;
     }
     ver sonuc;

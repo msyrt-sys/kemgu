@@ -60,7 +60,8 @@ genel işlev rastgele_sonraki(durum: tam32) -> tam32 {
 // alt döner. Modulo bias notu başlıkta.
 genel işlev rastgele_aralikta(durum: tam32, alt: tam32, ust: tam32) -> tam32 {
     eğer ust <= alt { ver alt; }
-    ver alt + durum % (ust - alt);
+    // [D-1115] Genişlik tam64'te: `ust - alt` 2^31'i aşınca sarıyordu (bütün tam32 aralığında hep `alt` dönüyordu).
+    ver ((alt olarak tam64) + (durum olarak tam64) % ((ust olarak tam64) - (alt olarak tam64))) olarak tam32;
 }
 
 // n adet ham değer — tohum önce rastgele_tohumla ile indirgenir,

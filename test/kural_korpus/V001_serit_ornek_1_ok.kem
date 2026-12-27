@@ -1,0 +1,3 @@
+// OK 245180111
+yapı K<T> { v: vektör<T, 4>; }
+işlev f(k: K<tam32>) { }

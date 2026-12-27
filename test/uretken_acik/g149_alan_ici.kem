@@ -1,0 +1,7 @@
+// beklenen: 42
+yapı Y<T> { e: tam8; t: Dizi<T>; }
+işlev main() -> tam32 {
+    değişken y: Y<Y<tam8>> = Y { t: [], e: 3 };
+    y.t = [Y { t: [], e: 1 }];
+    ver 42;
+}

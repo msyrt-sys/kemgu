@@ -1,0 +1,48 @@
+// D-1103 (G134/4): vektör/dizi alanlı generic yapı literalinde gerçek uyumsuzluk hâlâ reddedilir (şerit tipi, şerit sayısı, tür).
+yapı K<T> { v: vektör<T, 4>; }
+yapı A<T> { v: Dizi<T>; }
+yapı M<T> { k: K<T>; }
+yapı N<T> { a: A<T>; }
+yapı M2<T> { k: K<T>; n: T; }
+yapı Q<T> { s: seçimlik<Dizi<T>>; d: Dizi<Dizi<T>>; }
+çeşit C<T> { V(seçimlik<Dizi<T>>), W(Dizi<T>), X(vektör<T, 4>), Y }
+işlev al<T>(k: K<T>, x: T) { }
+işlev ala<T>(k: A<T>, x: T) { }
+işlev al1<T>(k: K<T>) { }
+işlev main() -> tam32 {
+    değişken w: vektör<tam32, 4> = vektor_doldur(3);
+    değişken w8: vektör<tam32, 8> = vektor_doldur(3);
+    değişken b: vektör<tam64, 4> = vektor_doldur(3);
+    değişken d: Dizi<tam32> = [1];
+    değişken e: Dizi<tam64> = [1];
+    değişken g: tam64 = 1;
+    değişken h: tam32 = 1;
+    değişken m: M<tam32> = M { k: K { v: w } };
+    m.k = K { v: b };
+    m.k = K { v: w8 };
+    m.k = K { v: 5 };
+    değişken n: N<tam32> = N { a: A { v: d } };
+    n.a = A { v: e };
+    n.a = A { v: 5 };
+    al(K { v: w }, g);
+    ala(A { v: d }, g);
+    al1(K { v: w8 });
+    al1(K { v: d });
+    al(K { v: vektor_doldur(8589934592) }, h);
+    değişken p1 = M { k: K { v: w8 } };
+    değişken p2 = N { a: A { v: 5 } };
+    değişken p3 = N { a: A { v: w } };
+    değişken p4 = M2 { k: K { v: w }, n: g };
+    değişken ks = [K { v: w }, K { v: b }];
+    değişken z = K { v: w };
+    z = K { v: b };
+    z.v = b;
+    değişken y: K<tam64> = z;
+    değişken t1 = Q { s: değer(w), d: [d] };
+    değişken t2 = Q { s: değer(d), d: [w] };
+    değişken t3 = Q { s: değer(d), d: [d, e] };
+    değişken c1 = C::V(değer(w));
+    değişken c2 = C::W(w);
+    değişken c3 = C::X(w8);
+    ver 0;
+}

@@ -152,7 +152,7 @@ def olc(ikili, yol):
     if ir is None:
         tanilar = yaz(tani(ikili, yol)) if dizin == "moduller" else "-"
         return ["ret", "1", "-", tanilar, "-"]
-    if yol.stem in ("cgmodul_mat", "cgmodul_zincir"):
+    if yol.stem.startswith("cgmodul_"):
         if "@main(" in ir:
             raise ValueError(f"{yol}: artık program")
         return ["modül", "-", "-", yaz(tani(ikili, yol)), "-"]

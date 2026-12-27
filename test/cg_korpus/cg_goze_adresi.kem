@@ -1,0 +1,50 @@
+// [D-1110] Adresin gösterdiği yer: `&x`, `&x.alan`, `&*p` ve ham `&q[i]` yerin kendisidir; `&d[i]` o anki değerin
+// bloktaki kopyasıdır (dizi yazılsa ya da büyüse de değişmez). Her sapma ayrı çıkış kodu verir, doğru çıkış 42.
+yapı N { a: tam32; b: tam64; }
+yapı Y { x: tam32; d: Dizi<tam32>; n: N; }
+uygula N { işlev adr(&kendin) -> &tam32 { ver &kendin.a; } }
+işlev oku(p: &tam32) -> tam32 { ver *p; }
+işlev yazip_oku(p: &tam32, d: Dizi<tam32>) -> tam32 { d[0] = 9; ver *p; }
+işlev ac(p: &tam32) -> &tam32 { ver &*p; }
+işlev ac_yapi(p: &N) -> &N { ver &*p; }
+işlev ac_goze(d: Dizi<&tam32>) -> &tam32 { ver &*d[0]; }
+işlev alici(d: Dizi<&N>) -> &tam32 { ver d[0].adr(); }
+işlev ez(k: tam32) -> tam32 {   // yığını kirletir: ölü çerçeveye bakan adres burada bozulur
+    değişken a: Dizi<tam32> = [k, k];
+    değişken p = &a[1];
+    eğer k == 0 { ver *p; }
+    ver ez(k - 1) + *p;
+}
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [1, 2];
+    değişken p = &d[0];
+    d[0] = 5;
+    eğer *p != 1 { ver 1; }
+    eğer oku(&d[0]) != 5 { ver 2; }
+    değişken i = 0;
+    iken i < 100 { dizi_ekle(d, i); i = i + 1; }
+    eğer (*p != 1) veya (d[0] != 5) { ver 3; }
+    eğer (yazip_oku(&d[0], d) != 5) veya (d[0] != 9) { ver 4; }
+    değişken y = Y { x: 1, d: [1], n: N { a: 1, b: 2 } };
+    değişken px = &y.x;
+    değişken pa = &y.n.a;
+    değişken pg = &y.d[0];
+    y.x = 6; y.n.a = 7; y.d[0] = 8;
+    eğer (*px != 6) veya (*pa != 7) veya (*pg != 1) { ver 5; }
+    değişken n = 1;
+    değişken r = &n;
+    değişken s = &*r;
+    değişken t = ac(&n);
+    değişken u = ac_goze([&n]);
+    değişken m = N { a: 1, b: 8589934592 };
+    değişken v = ac_yapi(&m);
+    değişken w = alici([&m]);
+    n = 3; m.a = 4;
+    eğer ez(20) != 210 { ver 6; }
+    eğer *s != 3 { ver 7; }
+    eğer *t != 3 { ver 8; }
+    eğer *u != 3 { ver 9; }
+    eğer (v.a != 4) veya (v.b != 8589934592) { ver 10; }
+    eğer *w != 4 { ver 11; }
+    ver 42;
+}

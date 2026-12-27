@@ -1,0 +1,8 @@
+// beklenen: RET
+yapı Y { a: tam8; }
+uygula Y { işlev f(kendin) { kendin = "a"; } }
+işlev main() -> tam32 {
+    değişken y = Y { a: 1 };
+    y.f();
+    ver 42;
+}

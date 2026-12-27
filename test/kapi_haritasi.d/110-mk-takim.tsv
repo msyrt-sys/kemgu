@@ -1,0 +1,13 @@
+tests/drivers/mk/110-mk-takim.mk	calistir_surucu_konak calistir_x86_surucu_ssh calistir_x86_surucu_kabuk calistir_arm_surucu_ssh calistir_donusum calistir_kapi_kayit calistir_kapi_butcesi
+tools/kapi/gerek.py	calistir_surucu_konak calistir_x86_surucu_ssh calistir_x86_surucu_kabuk calistir_arm_surucu_ssh
+tests/drivers/ag/dalga37_arm_*	calistir_arm_surucu_ssh
+tests/drivers/ag/dalga37_openssh_qemu.py	calistir_x86_surucu_ssh calistir_arm_surucu_ssh
+tests/drivers/ag/dalga37_ssh_qemu.py	calistir_x86_surucu_ssh calistir_arm_surucu_ssh
+tests/drivers/ag/dalga37_konak_qemu.py	calistir_x86_surucu_ssh
+tests/drivers/ag/dalga37_p256_vektor.py	calistir_x86_surucu_ssh
+tests/drivers/kripto/dalga36_*	calistir_x86_surucu_ssh calistir_arm_surucu_ssh
+tests/qemu/dalga35_arm_parite_kahin.py	calistir_arm_surucu_ssh
+tests/drivers/fs/ext2_vfs_kahin.py	calistir_x86_surucu_kabuk
+tests/qemu/dalga28_betik_kahin.py	calistir_x86_surucu_kabuk
+tests/drivers/fs/ext2_meta_kahin.py	calistir_surucu_konak
+tests/drivers/fs/ext2_buyuk_kahin.py	calistir_surucu_konak

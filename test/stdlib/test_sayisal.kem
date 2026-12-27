@@ -140,6 +140,13 @@ işlev main() -> tam32 {
     eğer dizi_ortalama([2000000000, 2000000000]) != 2000000000 { yazdir_metin("S: ortalama_buyuk"); h = h + 1; }
     eğer varyans([0, 60000, 0, 60000]) != 900000000 { yazdir_metin("S: varyans_buyuk"); h = h + 1; }
     eğer std_sapma([0 - 2000000000, 2000000000]) != 2000000000 { yazdir_metin("S: std_sapma_buyuk"); h = h + 1; }
+    // [D-1115] Toplam taşınca ortalama sarıyordu.
+    eğer ortalama(2147483647, 2147483645) != 2147483646 { yazdir_metin("S: ortalama_ust"); h = h + 1; }
+    eğer ortalama(-2147483648, -2147483647) != -2147483647 { yazdir_metin("S: ortalama_alt"); h = h + 1; }
+    eğer ortalama(3, -4) != 0 { yazdir_metin("S: ortalama_karisik"); h = h + 1; }
+    değişken d1: dtam8 = 255;  değişken d2: dtam8 = 253;
+    eğer (ortalama(d1, d2) olarak tam32) != 254 { yazdir_metin("S: ortalama_dtam8"); h = h + 1; }
+    eğer dizi_toplam([2147483647, 1, 0 - 1]) != 2147483647 { yazdir_metin("S: toplam_ara"); h = h + 1; }
     eğer h == 0 { yazdir_metin("sayisal: TUM TESTLER GECTI"); ver 0; }
     yazdir_metin("sayisal: BASARISIZ");
     ver 1;

@@ -162,5 +162,13 @@ işlev main() -> tam32 {
     eğer test_alan_isaretli_cw() != 0 - 32 { ver 28; }
     eğer test_alan_az_kose() != 0 { ver 29; }
     eğer değil test_yon_alan_tutarli() { ver 30; }
+    // [D-1115] Yönelim bütün tam32 koordinatlarda kesin; eskiden sarma yüzünden 0 ve ters işaret dönüyordu.
+    değişken u: tam32 = 2147483647;  değişken k: tam32 = -2147483648;
+    eğer geo_yon(0, 0, 65536, 0, 0, 65536) != 1 { ver 31; }
+    eğer geo_yon(k, k, u, k, u, u) != 1 { ver 32; }
+    eğer geo_yon(k, k, u, u, u, k) != 0 - 1 { ver 33; }
+    eğer geo_yon(k, k, 0, 0, u, u) != 0 { ver 34; }
+    eğer değil geo_parcalar_kesisir_mi(k, k, u, u, k, u, u, k) { ver 35; }
+    eğer geo_capraz(k, k, 0, 0, u, u) != 0 { ver 36; }
     ver 42;
 }

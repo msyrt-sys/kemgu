@@ -1,0 +1,49 @@
+// [D-1100] Vektör şeridi olamayan T ile özgünleme çağrı yerinde V001: somut `vektör<metin, 4>` gibi. Gizli T'de `vektor_eleman` sonucu
+// gizli sayılmıyor, CT001 kaçıyordu. Somut `vektör<sabitsüre<..>, N>` ve `vektör<Yapı, N>` de V001'dir.
+yapı P { x: tam32; }
+yapı S<T> { x: T; }
+yapı KD<T> { n: T; d: Dizi<T>; }
+yapı KS<T> { v: seçimlik<vektör<T, 4>>; n: T; }
+yapı DIS<T> { k: Dizi<KS<T>>; }
+çeşit C<T> { V(vektör<T, 4>), N(T) }
+çeşit R { A, B }
+uygula<T> S<T> { işlev vk(&kendin) -> vektör<T, 4> { ver vektor_doldur(kendin.x); } işlev es(&kendin) -> mantıksal { ver kendin.x == kendin.x; } işlev u<U>(&kendin, y: U) -> U { değişken w = vektor_doldur(y); ver y; } }
+işlev imza<T>(x: T) -> vektör<T, 4> { ver vektor_doldur(x); }
+işlev govde<T>(d: Dizi<T>) -> tam32 { değişken v: vektör<T, 4> = vektor_yukle(d, 0); ver 0; }
+işlev cikarim<T>(x: T) -> T { ver vektor_eleman(vektor_doldur(x), 1); }
+işlev islem<T>(x: T) -> T { ver vektor_eleman(vektor_doldur(x + x), 0); }
+işlev yerel<T>(x: T) -> T { değişken y = x + x; ver vektor_eleman(vektor_doldur(y), 0); }
+işlev alan<T>(k: KD<T>) -> T { ver vektor_eleman(vektor_doldur(k.d[0]), 0); }
+işlev kapanis<T>(x: T) -> T { değişken f = || vektor_doldur(x); ver x; }
+işlev yapida<T>(k: &KS<T>) -> T { ver k.n; }
+işlev zincir<U>(x: U) -> U { ver cikarim(x); }
+işlev ozyineli<T>(n: tam32, x: T) -> T { eğer n > 0 { ver ozyineli(n - 1, x); } ver zincir(x); }
+işlev ikinci<A, B>(a: A, b: B) -> A { değişken v = vektor_doldur(b); ver a; }
+işlev s1(k: sabitsüre<tam32>) -> tam32 { değişken v = imza(k); eğer vektor_eleman(v, 0) == 5 { ver 1; } ver 0; }
+işlev s2() { değişken v = imza("a"); }
+işlev s3(d: Dizi<metin>) { govde(d); }
+işlev s4(k: sabitsüre<tam32>) { değişken a = cikarim(k); }
+işlev s5(k: sabitsüre<tam32>) { değişken a = islem(k); }
+işlev s6(k: sabitsüre<tam32>) { değişken a = yerel(k); }
+işlev s7(k: sabitsüre<tam32>) { değişken a = alan(KD { n: k, d: [k] }); }
+işlev s8(p: P) { değişken a = kapanis(p); }
+işlev s9(x: karakter) { değişken a = zincir(x); }
+işlev t1() { değişken a = ozyineli(1, "a"); }
+işlev t2() { değişken a = ikinci(1, "a"); }
+işlev t3() { değişken a = cikarim::<metin>("a"); }
+işlev t4() { yazdir_metin(cikarim("a")); }
+işlev t5(k: sabitsüre<tam32>) { değişken s = S { x: k }; değişken v = s.vk(); }
+işlev t6() { değişken s = S { x: 1 }; değişken v = s.u("a"); }
+işlev u1(k: KS<metin>) { }
+işlev u2(k: DIS<sabitsüre<tam32>>) { }
+işlev u3() { değişken k = KS { v: hiç, n: [1] }; }
+işlev u4() { değişken c = C::N("a"); }
+işlev u5(c: C<P>) { }
+işlev v1(v: vektör<sabitsüre<tam32>, 4>) { }
+işlev v2(v: vektör<P, 4>) { }
+işlev v3(v: vektör<R, 4>) { }
+işlev v4(v: vektör<S<tam32>, 4>) { }
+işlev v5(p: P) { değişken v = vektor_doldur(p); }
+işlev w1() { değişken v = S { x: "a" }.vk(); }
+işlev w2(k: sabitsüre<tam32>) { değişken v = S { x: k }.es(); }   // CT003
+işlev main() -> tam32 { ver 0; }

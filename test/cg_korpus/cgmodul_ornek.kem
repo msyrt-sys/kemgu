@@ -1,0 +1,17 @@
+// [D-1176] `cg_ornek_modulu.kem`in modülü.
+işlev yardim() -> tam32 { ver 1; }
+genel yapı K { genel a: tam32; }
+uygula K {
+    işlev m<T>(&kendin, x: T) -> tam32 { ver yardim(); }
+    işlev n(&kendin) -> tam32 { ver yardim(); }
+}
+genel yapı W<U> { genel t: seçimlik<U>; }
+genel işlev g<Q>(x: Q) -> Q { ver x; }
+genel çeşit C<A> { S(A) }
+uygula<A> C<A> { işlev d(kendin) -> tam32 { değişken t = g::<Dizi<A>>([]); ver yardim() + dizi_boyut(t); } }
+genel yapı Y<T> { genel r: Dizi<T>; }
+uygula<T> Y<T> { işlev x(&kendin) -> tam32 { değişken y = g::<Y<sonuç<dtam32, tam32>>>(Y { r: [] }); ver dizi_boyut(y.r) + 5; } }
+genel yapı P<A, B> { genel o: B; genel t: seçimlik<A>; }
+genel işlev f<U>(p: U) -> U { değişken d: P<U, U> = P { o: p, t: hiç }; ver d.o; }
+genel yapı X<T> { genel c: T; }
+uygula<T> X<T> { işlev s(&kendin) -> T { ver f::<T>(kendin.c); } }

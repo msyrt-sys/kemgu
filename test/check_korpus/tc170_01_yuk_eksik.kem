@@ -1,0 +1,17 @@
+// [D-1174] Yük isteyen varyant yüksüz yazılamaz (M003). Önceden kabul ediliyor, yük ilklenmemiş kalıyordu: `Dizi` yükünde
+// SIGSEGV, sayı ve metinde çöp değer (G143).
+çeşit C { A(Dizi<tam8>), B }
+çeşit G<T> { D(T), Y }
+yapı S { c: C; }
+işlev al(c: C) -> tam32 { ver 1; }
+işlev d1() -> C { ver C::A; }
+işlev d2(d: Dizi<C>) { d[0] = C::A; dizi_ekle(d, C::A); }
+işlev main() -> tam32 {
+    değişken c: C = C::A;
+    değişken g: G<tam32> = G::D;
+    değişken s = S { c: C::A };
+    değişken l: Dizi<C> = [C::B, C::A];
+    değişken o: seçimlik<C> = değer(C::A);
+    s.c = C::A;
+    ver al(C::A);
+}
