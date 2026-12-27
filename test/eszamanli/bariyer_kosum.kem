@@ -27,7 +27,7 @@ küresel değişken vardi: tam64 = 0;
 küresel değişken ihlal: tam64 = 0;
 küresel değişken bos: tam64 = 0;
 
-işlev kos(b: Bariyer, k: metin, id: tam64) -> tam32 {
+işlev kos(b: Bariyer, k: KilitTutamacı, id: tam64) -> tam32 {
     değişken tur: tam64 = 0;
     iken tur < 5 {
         // 1) kademeli gecikme: id 0 en hizli, id 3 en yavas
@@ -52,7 +52,7 @@ işlev kos(b: Bariyer, k: metin, id: tam64) -> tam32 {
 
 işlev main() -> tam32 {
     değişken b: Bariyer = olustur(4);
-    değişken k: metin = kilit_olustur();
+    değişken k: KilitTutamacı = kilit_olustur();
     eşleş görev_başlat(|| kos(b, k, 1)) {
         tamam(g1) => {
             eşleş görev_başlat(|| kos(b, k, 2)) {

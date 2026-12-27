@@ -106,7 +106,11 @@ YENIDEN  modül_yolu  ad               ([D-819] `genel kullan m::{a}`; ad başı
 OZEL  ad                                 ([D-1046] sıradaki YAPI/CESIT `genel` değil ama `genel` bir imzadan ulaşılıyor)
 MODUL  ad … MODUL_SON  ad                ([D-1046] iç modül; arasındaki kayıtlar onun `genel` üyeleri, iç içe olabilir)
 ITHAL    modül_yolu  kip [ad...]      ([D-822] modülün kendi `kullan`ı; [D-823] kip `-` | `*` | `{` adlar | `olarak` ad)
+GOREV    x  y                         ([D-1210] `y` görev başlatıyorsa `x` de başlatır; gövdeden türer, L002 için)
 ```
+`GOREV` gövdeden türeyen tek kayıttır: çağrılan modülün görev başlatıp başlatmadığı çağıranın L002 kararını değiştirir. Düğümler:
+` m.f` işlev (`@.f`: arayüzün kendi modülü), ` ~ m.f` metot, `f` ad, `*` işlev değeri çağrısı, `·h` alan. Kapanışı okuyan derleyici alır,
+böylece yalnız doğrudan içe aktarılan modüller değil bütün zincir görülür; değişmeyen kenar kümesi arayüzü değiştirmez.
 `çıplak` çağrı ABI'sini değiştirir (ρ parametresi yok), `gerçekzamanlı` çağıranı ilgilendirir (RT004) →
 ikisi de imzanın parçasıdır. Dönüşsüz işlev `boş` yazılır. `sabit` değeri literal biçimlerde (tamsayı,
 eksi tamsayı, kesirli, mantıksal, metin); başka biçim `?` (depoda ölçüldü: 0 kayıt).

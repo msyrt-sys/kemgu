@@ -72,35 +72,11 @@ küresel değişken kem_arac_uz: tam64 = 0;
     free(kayit);
     ver boy;
 }
-// Açık dosya kaydı: içerik, boy, konum. Yalnız okuma kipi vardır; öteki kipler geçersiz döner.
-çıplak işlev kem_arac_kayit(veri: tam64,boy: tam64) -> *tam8 {
-    değişken k: *tam8 = malloc(24);
-    eğer (k olarak tam64) == 0 { ver k; }
-    değişken p: *tam64 = (k olarak tam64) olarak *tam64;
-    *p = veri;
-    p = ((k olarak tam64)+8) olarak *tam64;
-    *p = boy;
-    p = ((k olarak tam64)+16) olarak *tam64;
-    *p = 0;
-    ver k;
-}
-çıplak işlev kdl_dosya_gecerli(k: *tam8) -> mantıksal { ver (k olarak tam64) != 0; }
-çıplak işlev kdl_dosya_bayt_oku(k: *tam8) -> tam32 {
-    eğer (k olarak tam64) == 0 { ver 0-2; }
-    değişken veri: *tam64 = (k olarak tam64) olarak *tam64;
-    değişken boy: *tam64 = ((k olarak tam64)+8) olarak *tam64;
-    değişken konum: *tam64 = ((k olarak tam64)+16) olarak *tam64;
-    değişken i: tam64 = *konum;
-    eğer i >= *boy { ver 0-1; }
-    değişken b: *dtam8 = (*veri+i) olarak *dtam8;
-    *konum = i+1;
-    ver (*b) olarak tam32;
-}
-çıplak işlev kdl_dosya_kapat(k: *tam8) { eğer (k olarak tam64) != 0 { free(k); } }
-çıplak işlev kdl_dosya_ac(yol: metin,kip: metin) -> *tam8 {
-    eğer kip != "okuma" { ver 0 olarak *tam8; }
+// Tutamaç tablosu: runtime/kullanici/ortak/kem_dosya_tutamac.kem. Yalnız okuma kipi vardır; öteki kipler geçersiz döner.
+çıplak işlev kdl_dosya_ac(yol: metin,kip: metin) -> tam64 {
+    eğer kip != "okuma" { ver 0; }
     değişken veri: tam64 = kem_arac_dosya(yol);
-    eğer veri == 0 { ver 0 olarak *tam8; }
+    eğer veri == 0 { ver 0; }
     ver kem_arac_kayit(veri,kdl_dosya_boyut(yol));
 }
 
@@ -135,8 +111,9 @@ küresel değişken kem_arac_uz: tam64 = 0;
     eğer kem_arac_uz == KEM_ARAC_CIKTI_KAP { kem_arac_bosalt(); }
 }
 
-çıplak işlev kdl_yaz_karakter(c: tam32) {
-    eğer c <= 0 { ver; }
+çıplak işlev kdl_yaz_karakter(cp: tam32) {
+    değişken c: tam32 = cp;
+    eğer (c < 0) veya (c > 1114111) veya ((c >= 55296) ve (c <= 57343)) { c = 65533; }   // [D-1165] kod noktası değil: U+FFFD
     eğer c < 128 { kem_arac_bayt(c); ver; }
     eğer c < 2048 { kem_arac_bayt(192 | (c >> 6)); }
     değilse {

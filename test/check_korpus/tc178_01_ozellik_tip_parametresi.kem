@@ -1,0 +1,20 @@
+// [D-1231] `özellik Cv<T>`nin varsayılan metodu: dönüşü `uygula`daki argümandır (T001, öncesinde sessiz); gövdesinde `T` bilinen
+// tiptir (öncesinde T011), başka özelliğin parametresi değildir (T011). `u` generic `uygula<U>`: `U` bilinmez, tanı yok.
+yapı N { n: tam32; }
+yapı G<T> { v: T; }
+özellik Cv<T> { işlev c(&kendin) -> T; işlev d(&kendin) -> T { değişken a: T = kendin.c(); ver a; } işlev e(&kendin) -> Dizi<T> { ver [kendin.c()]; } }
+özellik Oz<S> { işlev s(&kendin) -> S; işlev k(&kendin) -> tam32 { değişken b: T = 1; ver 1; } }
+uygula Cv<tam64> için N { işlev c(&kendin) -> tam64 { ver 8589934592; } }
+uygula<U> Cv<U> için G<U> { işlev c(&kendin) -> U { ver kendin.v; } }
+işlev kotu(n: N) {
+    değişken a: tam32 = n.d();
+    değişken b: metin = n.d();
+    değişken c: Dizi<tam32> = n.e();
+}
+işlev iyi(n: N, g: G<metin>) -> tam64 {
+    değişken a: tam64 = n.d();
+    değişken c: Dizi<tam64> = n.e();
+    değişken u: metin = g.d();
+    ver n.d() + a + c[0];
+}
+işlev main() -> tam32 { ver 0; }

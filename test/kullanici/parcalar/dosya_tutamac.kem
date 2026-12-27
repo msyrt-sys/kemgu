@@ -1,0 +1,24 @@
+// [D-1205] Dosya tutamacının konuk örnekleri; iki mimaride aynı gövde (x86: dosya_tutamac.kem, ARM64: dalga53_arm_llvm.py).
+// 0: kapatılmış dosyayı oku, 1: iki kez kapat -> panik. 2: dolan tabloda `dosya_ac` geçersiz döner, kapatınca yer açılır.
+işlev tutamac_dene(ornek: tam32,yol: metin) -> tam32 {
+    değişken a = dosya_ac(yol,"okuma");
+    eğer dosya_gecerli(a)==yanlış veya dosya_bayt_oku(a)<0 { ver 3; }
+    değişken b = a;
+    eğer ornek==2 {
+        değişken xs: Dizi<DosyaTutamacı> = [];
+        değişken c = dosya_ac(yol,"okuma");
+        iken dosya_gecerli(c) ve dizi_boyut(xs)<100 { dizi_ekle(xs,c); c=dosya_ac(yol,"okuma"); }
+        eğer dizi_boyut(xs)!=15 { ver 4; }
+        eğer dosya_bayt_oku(c)!= -2 { ver 5; }
+        dosya_kapat(c);
+        dosya_kapat(dizi_al(xs,3));
+        c=dosya_ac(yol,"okuma");
+        eğer dosya_gecerli(c)==yanlış veya dosya_gecerli(dizi_al(xs,3)) { ver 6; }
+        ver 0;
+    }
+    dosya_kapat(a);
+    eğer dosya_gecerli(b) { ver 7; }
+    eğer ornek==0 { ver dosya_bayt_oku(b); }
+    dosya_kapat(b);
+    ver 8;
+}

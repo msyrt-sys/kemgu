@@ -79,7 +79,7 @@ def dogrula(q, w, sim, seri, n):
     ham = bellek(q, w, alan, n * 512)
     kayit = list(struct.iter_unpack('<64Q', ham))
     assert sorted(row[1] for row in kayit) == sorted(aff)
-    yiginlar = [(sim['__stack_top']-16384, sim['__stack_top'])]
+    yiginlar = [(sim['__stack_alt'], sim['__stack_top'])]
     for i, r in enumerate(kayit):
         assert r[0] == i and r[8] == 1 and (r[9] & 0xff00ffffff) == r[1], (i, r[:16])
         assert r[11] == sim['kdl_vektor_tablosu'] and r[12] == alan+i*512

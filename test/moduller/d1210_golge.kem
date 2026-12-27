@@ -1,0 +1,6 @@
+// [D-1210] Yerel `yr`, üst düzey `yr`nin adaşı. Değer olarak dolaşan görev başlatan yüzünden programdaki her işlev değeri şüphelidir;
+// kabul ikizi (ana_d1210_uzak) bu yüzden bu modülü almaz.
+kullan d1210_disa;
+işlev yr(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+genel işlev golge(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { değişken yr = d1210_disa::g; ver yr(a, b); }
+genel işlev ustten(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver yr(a, b); }

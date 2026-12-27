@@ -22,6 +22,10 @@ yapı ArmAg6 {
     gecerli_son: tam64; tercih_son: tam64;
     hedef: Ip6Adres; kaynak: Ip6Adres; mac: tam64; bekleme: tam32; kimlik: tam32;
 }
+// Tek bağlantı sürerken gelen SYN. Bağlantı yuvası boşalınca sırayla kabul edilir.
+yapı ArmTcpSyn { ip: tam64; mac: tam64; v: TcpBaslik; }
+sabit ARM_TCP_BEKLEYEN: tam32=8;
+sabit ARM_TCP_SESSIZ: tam64=2000;
 yapı ArmAg {
     ip6: ArmAg6;
     taban: tam64; frekans: tam64; ar: AgArayuz; l3: AgL3; kira: DhcpKirasi;
@@ -31,6 +35,7 @@ yapı ArmAg {
     rx: Dizi<dtam8>; tx: Dizi<dtam8>;
     udp_yanki: mantıksal; tcp_dinle: mantıksal; tcp_port: tam32; tcp_yanki: mantıksal; tcp_olcek: tam32; gelen: seçimlik<TcpBag>; gelen_mac: tam64;
     gelen_rx: Dizi<dtam8>; gelen_tx: Dizi<dtam8>; gelen_bayt: Dizi<dtam8>;
+    bekleyen: Dizi<ArmTcpSyn>; bekleyen_adet: tam32;
     tcp_rx: Dizi<dtam8>; tcp_tx: Dizi<dtam8>; tcp_bayt: Dizi<dtam8>; tcp_sira: tam32;
 }
 çıplak işlev arm_ag_sayac() -> tam64 {
@@ -193,7 +198,7 @@ işlev arm_ag_yeni(hazir: tam32) -> ArmAg {
         l3:l3_yeni(mac,t),kira:dhcp_yeni((mac^arm_ag_sayac())&4294967295),rx:bayt_sifir(1536),tx:bayt_sifir(1536),
         dhcp_acik:yanlış,dhcp_mac:0,dhcp_s:hiç,dns_adet:0,dns_kayit:[],dns_ad:[],
         dns_tcp:0,dns_elle:0,dns_elle2:0,dns_on_ad:[],dns_on_ip:0,dns_on_son:0,
-        udp_yanki:yanlış,tcp_dinle:yanlış,tcp_port:9001,tcp_yanki:doğru,tcp_olcek:2,gelen:hiç,gelen_mac:0,gelen_rx:[],gelen_tx:[],gelen_bayt:[],
+        udp_yanki:yanlış,tcp_dinle:yanlış,tcp_port:9001,tcp_yanki:doğru,tcp_olcek:2,gelen:hiç,gelen_mac:0,gelen_rx:[],gelen_tx:[],gelen_bayt:[],bekleyen:[],bekleyen_adet:0,
         tcp_rx:[],tcp_tx:[],tcp_bayt:[],tcp_sira:0};
 }
 işlev arm_ag_gonder(a: &değişken ArmAg,n: tam32) -> mantıksal {
@@ -528,7 +533,7 @@ işlev arm_ag_ad(a: &değişken ArmAg,ad: metin) -> tam64 {
 // Ağ modüllerinin bölme/sınır denetimleri ARM çekirdeğinin mevcut panik yolunu kullanır.
 çıplak işlev kdl_panik(m: metin) { kem_panik(m); }
 
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_cikar, tcp_kapat_iste, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, TCP_SURE_BEKLE };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, tcp_yeni, tcp_aktif, tcp_baslik, tcp_al, tcp_yaz, tcp_oku, tcp_cikar, tcp_kapat_iste, tcp_red, TCP_BAGLI, TCP_FIN_2, TCP_KAPAT_BEKLE, TCP_KAPALI, TCP_SURE_BEKLE };
 kullan drivers::ag::http::{ HttpBaslik, http_yeni, http_ilk, http_alan, http_istek, http_parca_boyu, HttpUrl, http_url, http_yon,
     http_indirme_istegi, http_icerik_araligi_oku, HTTP_GZIP, HTTP_DIGER, http_crlf, http_goreli, http_gzip_kabul,
     http_aralik_oku, http_aralik_sinirla, http_icerik_araligi_yaz };
@@ -808,6 +813,44 @@ işlev arm_ag_udp_yanki(a: &değişken ArmAg,n: tam32) -> mantıksal {
     }
     ver doğru;
 }
+işlev arm_ag_tcp_kabul(a: &değişken ArmAg,ip: tam64,mac: tam64,v: &TcpBaslik) {
+    eğer dizi_boyut(a.gelen_rx)==0 {
+        a.gelen_rx=bayt_sifir(ARM_TCP_HALKA); a.gelen_tx=bayt_sifir(ARM_TCP_HALKA); a.gelen_bayt=bayt_sifir(4096);
+    }
+    değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,a.tcp_port,v.sp,arm_ag_sayac()&4294967295,a.gelen_rx,a.gelen_tx);
+    arm_ag_tcp_secenek(a,&değişken s);
+    s.durum=TCP_DINLE;
+    tcp_al(&değişken s,v,a.rx,0,arm_ag_ms(a));
+    a.gelen=değer(s); a.gelen_mac=mac;
+}
+// Yuvası bırakılmış bağlantının geç kesiti. RST eşi yeniden iletimden kurtarır.
+işlev arm_ag_tcp_yabanci(a: &değişken ArmAg,ip: tam64,v: &TcpBaslik) {
+    değişken n: tam32=tcp_red(a.tx,34,a.l3.ip,ip,v);
+    eğer n>0 {
+        eth_yaz(a.tx,eth_mac(a.rx,6),a.ar.mac,2048);
+        ip4_yaz(a.tx,a.l3.ip,ip,6,n,1);
+        arm_ag_gonder(a,34+n);
+    }
+}
+işlev arm_ag_bekleyen_sil(a: &değişken ArmAg,i: tam32) {
+    a.bekleyen_adet=a.bekleyen_adet-1;
+    iken i<a.bekleyen_adet { dizi_yaz(a.bekleyen,i,dizi_al(a.bekleyen,i+1)); i=i+1; }
+}
+// Eş, önceki bağlantının FIN'i ile yeni SYN'i art arda yollayabilir. SYN burada atılırsa
+// eş onu ancak yeniden iletim süresi dolunca yineler (QEMU kullanıcı ağında 6 sn).
+işlev arm_ag_tcp_beklet(a: &değişken ArmAg,ip: tam64,v: TcpBaslik) {
+    değişken i: tam32=0; değişken var: mantıksal=yanlış;
+    iken i<a.bekleyen_adet ve değil var {
+        değişken k: ArmTcpSyn=dizi_al(a.bekleyen,i);
+        eğer k.ip==ip ve k.v.sp==v.sp { var=doğru; } değilse { i=i+1; }
+    }
+    eğer (v.bayrak&4)!=0 { eğer var { arm_ag_bekleyen_sil(a,i); } ver; }
+    eğer (v.bayrak&22)!=2 veya v.sp<=0 { arm_ag_tcp_yabanci(a,ip,&v); ver; }
+    eğer i==ARM_TCP_BEKLEYEN { ver; }
+    değişken yeni: ArmTcpSyn=ArmTcpSyn{ip:ip,mac:eth_mac(a.rx,6),v:v};
+    eğer i==dizi_boyut(a.bekleyen) { dizi_ekle(a.bekleyen,yeni); } değilse { dizi_yaz(a.bekleyen,i,yeni); }
+    eğer değil var { a.bekleyen_adet=a.bekleyen_adet+1; }
+}
 işlev arm_ag_tcp_pasif(a: &değişken ArmAg,n: tam32) -> mantıksal {
     eğer değil a.tcp_dinle veya n<54 veya eth_tur(a.rx,n,a.ar.mac)!=2048 veya ag_b8(a.rx,23)!=6 { ver yanlış; }
     değişken h: tam32=ip4_baslik(a.rx,n);
@@ -821,19 +864,11 @@ işlev arm_ag_tcp_pasif(a: &değişken ArmAg,n: tam32) -> mantıksal {
                 değişken yeni: TcpBag=s;
                 tcp_al(&değişken yeni,&v,a.rx,h,arm_ag_ms(a));
                 a.gelen=değer(yeni);
-            }
+            } değilse { arm_ag_tcp_beklet(a,ip,v); }
         }
         hiç => {
-            eğer (v.bayrak&22)==2 ve v.sp>0 {
-                eğer dizi_boyut(a.gelen_rx)==0 {
-                    a.gelen_rx=bayt_sifir(ARM_TCP_HALKA); a.gelen_tx=bayt_sifir(ARM_TCP_HALKA); a.gelen_bayt=bayt_sifir(4096);
-                }
-                değişken s: TcpBag=tcp_yeni(a.l3.ip,ip,a.tcp_port,v.sp,arm_ag_sayac()&4294967295,a.gelen_rx,a.gelen_tx);
-                arm_ag_tcp_secenek(a,&değişken s);
-                s.durum=TCP_DINLE;
-                tcp_al(&değişken s,&v,a.rx,h,arm_ag_ms(a));
-                a.gelen=değer(s); a.gelen_mac=eth_mac(a.rx,6);
-            }
+            eğer (v.bayrak&22)==2 ve v.sp>0 { arm_ag_tcp_kabul(a,ip,eth_mac(a.rx,6),&v); }
+            değilse { arm_ag_tcp_yabanci(a,ip,&v); }
         }
     }
     ver doğru;
@@ -845,6 +880,17 @@ işlev arm_ag_bosta(a: &değişken ArmAg) {
     }
     arm_ag_dhcp_tik(a);
     eğer a.ip6.acik { arm_ag6_tik(a); }
+    // Boş yuvayı bir önceki turun sonunda sunucu da gördü ve istek durumunu sıfırladı.
+    eğer a.tcp_dinle ve a.bekleyen_adet>0 {
+        eşleş a.gelen {
+            değer(s) => { }
+            hiç => {
+                değişken k: ArmTcpSyn=dizi_al(a.bekleyen,0);
+                arm_ag_bekleyen_sil(a,0);
+                arm_ag_tcp_kabul(a,k.ip,k.mac,&k.v);
+            }
+        }
+    }
     değişken i: tam32=0;
     iken i<8 {
         değişken n: tam32=arm_ag_oku(a);
@@ -861,13 +907,16 @@ işlev arm_ag_bosta(a: &değişken ArmAg) {
                 eğer n>0 { tcp_yaz(&değişken b,a.gelen_bayt,0,n); }
             }
             eğer b.durum==TCP_KAPAT_BEKLE ve b.rx_boy==0 { tcp_kapat_iste(&değişken b); }
+            // Başkası beklerken istek yollamayan ya da yanıttan sonra kapanmayan eş yuvayı tutamaz.
+            değişken bekleyen: mantıksal=değil a.tcp_yanki ve a.bekleyen_adet>0;
+            eğer bekleyen ve b.durum==TCP_BAGLI ve b.tx_boy==0 ve arm_ag_ms(a)-b.canli_son>=ARM_TCP_SESSIZ { tcp_kapat_iste(&değişken b); }
             değişken n: tam32=tcp_cikar(&değişken b,a.tx,34,arm_ag_ms(a));
             eğer n>0 {
                 eth_yaz(a.tx,a.gelen_mac,a.ar.mac,2048);
                 ip4_yaz(a.tx,b.ip,b.es,6,n,1);
                 arm_ag_gonder(a,34+n);
             }
-            eğer b.durum==TCP_KAPALI veya (değil a.tcp_yanki ve b.durum==TCP_SURE_BEKLE) { a.gelen=hiç; }
+            eğer b.durum==TCP_KAPALI veya (değil a.tcp_yanki ve b.durum==TCP_SURE_BEKLE) veya (bekleyen ve b.durum==TCP_FIN_2) { a.gelen=hiç; }
             değilse { a.gelen=değer(b); }
         }
     }

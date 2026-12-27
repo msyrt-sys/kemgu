@@ -1,0 +1,17 @@
+// D-1156 (G221): ithal edilen tipler metot imzasında yalın adla ve yoluyla yazılabilir.
+kullan metot_imza;
+kullan metot_imza::{P, G, Oz, K};
+yapı Y { n: tam32; }
+uygula Y {
+    işlev a(kendin, v: P, w: G<P>, r: metot_imza::R) -> Dizi<P> { ver [v, w.v]; }
+    işlev b(&kendin, v: metot_imza::P, w: metot_imza::G<metot_imza::P>) -> seçimlik<metot_imza::P> { ver değer(w.v); }
+}
+uygula Oz için Y { işlev oz(kendin, v: P) -> tam32 { ver v.x; } }
+işlev main() -> tam32 {
+    değişken y: Y = Y { n: 1 };
+    değişken k: K = K { n: 2 };
+    değişken p: P = P { x: 10 };
+    değişken t: tam32 = dizi_boyut(y.a(p, G { v: p }, metot_imza::R::Iki)) + y.oz(p) + k.a(p, 5) + k.b([p]).x;
+    eşleş y.b(p, G { v: P { x: 8 } }) { değer(q) => { t = t + q.x; } hiç => { ver 1; } }
+    ver t;
+}

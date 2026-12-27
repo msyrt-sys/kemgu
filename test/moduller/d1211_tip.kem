@@ -1,0 +1,6 @@
+// [D-1211] Metotları içe aktarılan yapılar; işlev değerleri başvuru almıyor.
+genel yapı N { genel n: tam32; }
+genel yapı S2 { genel n: N; genel f: Dizi<işlev(tam32) -> tam32>; }
+genel yapı K<T> { genel t: T; genel g: işlev(tam32) -> tam32; }
+uygula S2 { işlev c<T>(&kendin, d: T) -> T { ver d; } }
+uygula<T> K<T> { işlev c(&kendin, d: T) -> T { ver d; } }

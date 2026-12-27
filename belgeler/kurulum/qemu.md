@@ -102,3 +102,4 @@ Grafik penceresi açılamıyorsa önce imaj üretiminin seri günlüklerini
 incele. Dizin içinde `arm.log`, `x86.jsonl` ve `pxe.jsonl` vardır.
 Bu denemenin imajlarını ve anahtarlarını gerçek bilgisayarda kullanma.
 [USB ve ağdan açılış](donanim.md) ayrı bir hazırlık gerektirir.
+Android telefon için [sınanmamış bir taslak](telefon.md) var.

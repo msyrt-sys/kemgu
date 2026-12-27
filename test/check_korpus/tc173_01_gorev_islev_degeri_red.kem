@@ -1,0 +1,22 @@
+// [D-1210] Görev başlatan işlev ya da kapanış DEĞER olarak çağrılınca da aynı dizi iki kez verilemez (tek dosyada da kaçıyordu).
+işlev g(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } }
+işlev saf(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+işlev uy(h: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver h(a, b); }
+yapı K { h: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+işlev sec() -> işlev(Dizi<tam32>, Dizi<tam32>) -> tam32 { ver g; }
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [14];
+    değişken h = g;
+    h(y, y);
+    uy(g, y, y);
+    değişken k = K { h: g };
+    k.h(y, y);
+    değişken l = |a: Dizi<tam32>, b: Dizi<tam32>| g(a, b);
+    l(y, y);
+    değişken d = [g];
+    d[0](y, y);
+    sec()(y, y);
+    değişken n = |a: Dizi<tam32>, b: Dizi<tam32>| { eşleş görev_başlat(|| a[0]) { tamam(q) => { ver görev_birleştir(q) + b[0]; } hata(_) => { ver 0; } } };
+    n(y, y);
+    ver 0;
+}

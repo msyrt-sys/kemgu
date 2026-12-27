@@ -1,0 +1,16 @@
+// D-1159, D-1196, D-1199: ithal işlevde gizli, kanal ve işlev değeri argümanları (hepsi sessizce giriyordu).
+kullan gizli_hedef;
+kullan gizli_hedef::{A, C, tek};
+işlev ters(v: Dizi<tam32>) -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken z: sabitsüre<tam32> = 3;
+    gizli_hedef::dizi(z); gizli_hedef::tek(z); tek(z); gizli_hedef::cesit(z); gizli_hedef::met(z);
+    gizli_hedef::gen(5, z); gizli_hedef::gizli(C::Iki); gizli_hedef::gizli(A { x: 1 });
+    gizli_hedef::met(kanal_oluştur(1)); gizli_hedef::tek(kanal_oluştur(1));
+    gizli_hedef::al(ters);
+    değişken q = gizli_hedef::dizi;
+    q(5); q([1]);
+    değişken r = tek;
+    r(5);
+    ver 0;
+}

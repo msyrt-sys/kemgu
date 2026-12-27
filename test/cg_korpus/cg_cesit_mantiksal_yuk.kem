@@ -1,5 +1,5 @@
-// [D-862] E4r: çeşit `mantıksal` yükü C ile AYNI yerleşimde (i1): yapıcıda daraltılır, `eşleş` bağlamasında
-// i32ye genişletilir (D-747 seçimlik/sonuç aynası). Generic çeşit, yapı alanı, dizi elemanı, hem doğru hem yanlış.
+// [D-862, D-1179] Çeşidin `mantıksal` yükü bellekte i32 (generic örnekle aynı yerleşim): yapıcı ve `eşleş` bağlaması
+// aynı genişliği kullanır. Generic çeşit, yapı alanı, dizi elemanı, hem doğru hem yanlış.
 // Beklenen çıkış 42.
 çeşit Secim<T> { Hic, Var(T) }
 çeşit Olay { Yok, Ozel(tam32, mantıksal) }

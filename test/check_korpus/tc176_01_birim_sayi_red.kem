@@ -1,0 +1,15 @@
+// D-1220 (G233): bağlamı `T` olan `bir()` / `sıfır()` sayı ister; sayı olmayan T ile çağrı clang'da düşüyordu.
+yapı A { x: tam32; }
+yapı S<T> { v: T; }
+uygula<T> S<T> { işlev m(&kendin) -> T { ver bir(); } }
+işlev g1<T>() -> T { ver bir(); }
+işlev g2<T>(x: T) -> T { değişken a = x; a = sıfır(); ver a; }
+işlev g3<T>(x: T) -> Dizi<T> { ver [bir()]; }
+işlev g4<T>(x: T) -> T { değişken f: işlev() -> T = || bir(); ver f(); }
+işlev g5<T>(x: T) -> T { ver g1::<T>(); }
+işlev main() -> tam32 {
+    g1::<metin>(); g2("a"); g3(A { x: 1 }); g4([1]); g5("a"); S { v: "a" }.m();
+    değişken f: işlev() -> metin = || bir();
+    g1::<tam8>(); g2(1.5); g3(1); g4(1); g5(2); S { v: 1 }.m();
+    ver 0;
+}

@@ -12,19 +12,18 @@
 // Kapı depo kökünde koştuğu için temizlik zorunludur.
 
 // --- handle yardımcıları ---
-// [D-449] Sentinel artik NULL; `h == ""` ile sinanamaz (icerik karsilastirmasi
-// NULL'i dizgi gibi okumaya calisir). Dogru sinama gecerlilik yuklemidir.
 işlev test_gecersiz_handle() -> mantıksal {
-    değişken h: metin = gecersiz_handle();
+    değişken h: DosyaTutamacı = gecersiz_handle();
     ver değil handle_gecerli_mi(h);
 }
 
 işlev test_handle_gecerli_evet() -> mantıksal {
-    ver handle_gecerli_mi("dosya.txt");
+    değişken h = dosya_ac("test/stdlib/test_dosya.kem", "okuma");
+    değişken acik = handle_gecerli_mi(h);
+    dosya_kapat(h);
+    ver acik ve değil handle_gecerli_mi(h);   // [D-1205] kapatılmış tutamaç geçersizdir
 }
 
-// [D-449] Gecersizlik artik NULL ile temsil edilir; bos dizgi GECERLI bir
-// isaretcidir. Yuklem sentinel'e karsi sinanir.
 işlev test_handle_gecerli_hayir() -> mantıksal {
     ver handle_gecerli_mi(gecersiz_handle());
 }
@@ -366,7 +365,7 @@ işlev ham_bayt_uclari() -> tam32 {
     eğer dosya_bayt_oku(dosya_gecersiz()) != -2 { yazdir_metin("BASARISIZ bayt_oku(NULL) -2 degil"); h = h + 1; }
     eğer dosya_bayt_yaz(dosya_gecersiz(), 65) != 0 { yazdir_metin("BASARISIZ bayt_yaz(NULL) 0 degil"); h = h + 1; }
     değişken yol: metin = "kemgu_test_d804_ham.bin";
-    değişken f: metin = dosya_ac(yol, "yazma");
+    değişken f: DosyaTutamacı = dosya_ac(yol, "yazma");
     eğer dosya_bayt_yaz(f, 256) != 0 { yazdir_metin("BASARISIZ bayt_yaz(256) yazildi"); h = h + 1; }
     eğer dosya_bayt_yaz(f, -1) != 0 { yazdir_metin("BASARISIZ bayt_yaz(-1) yazildi"); h = h + 1; }
     eğer dosya_bayt_yaz(f, 255) != 1 { yazdir_metin("BASARISIZ bayt_yaz(255) yazilmadi"); h = h + 1; }
@@ -380,7 +379,7 @@ işlev ham_bayt_uclari() -> tam32 {
         hata(e) => { yazdir_metin(metin_birlestir("BASARISIZ ham oku: ", e)); h = h + 1; }
     }
     h = h + bekle_tamam_t("sil ham", sil(yol));
-    eğer dosya_gecerli(dosya_dizin_listele("")) { yazdir_metin("BASARISIZ dizin_listele(bos) NULL degil"); h = h + 1; }
+    eğer metin_gecerli(dosya_dizin_listele("")) { yazdir_metin("BASARISIZ dizin_listele(bos) NULL degil"); h = h + 1; }
     ver h;
 }
 
@@ -483,13 +482,13 @@ işlev kip_uclari() -> tam32 {
     değişken h: tam32 = 0;
     h = h + tamam_bekle("kip dosyası", yaz_metin(yol, "abcd"));
     için kip: ["w", "r", "a", "yaz", "Okuma", "okuma ", ""] {
-        değişken t: metin = dosya_ac(yol, kip);
+        değişken t: DosyaTutamacı = dosya_ac(yol, kip);
         eğer dosya_gecerli(t) { dosya_kapat(t); yazdir_metin(metin_birlestir("K: geçersiz kip açıldı: ", kip)); h = h + 1; }
     }
-    değişken s: metin = dosya_ac("-", "w");
+    değişken s: DosyaTutamacı = dosya_ac("-", "w");
     eğer dosya_gecerli(s) { dosya_kapat(s); yazdir_metin("K: standart akış geçersiz kiple açıldı"); h = h + 1; }
     h = h + mesaj_bekle("ac kipi", "gecersiz mod", ac_ileti(yol, "w"));
-    değişken o: metin = dosya_ac(yol, "okuma");
+    değişken o: DosyaTutamacı = dosya_ac(yol, "okuma");
     eğer değil dosya_gecerli(o) { yazdir_metin("K: okuma açılmadı"); h = h + 1; }
     değilse { dosya_kapat(o); }
     dosya_sil(yol);

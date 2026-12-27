@@ -185,32 +185,60 @@ genel işlev karakter_sayisi(s: metin) -> tam32 {
     ver sayi;
 }
 
-// Yansitma (reverse) — codepoint-aware ters cevirme. Her UTF-8 codepoint'i
-// bir butun olarak one ekler; multi-byte Turkce karakterler bozulmaz
-// (ornek: "açb" -> "bça"). Byte tabanli ters cevirmenin aksine UTF-8 guvenli.
+// Kod noktalarını sondan başa oku. Her noktanın bayt sırasını koru.
 genel işlev yansit(s: metin) -> metin {
-    değişken L: tam32 = metin_uzunluk(s);
-    değişken r: metin = "";
-    değişken i: tam32 = 0;
-    iken i < L {
-        değişken u: tam32 = metin_bayt(s, i) olarak tam32;
-        eğer u < 0 { u = u + 256; }   // tam8 isaretli -> isaretsiz 0..255
-        değişken cu: tam32 = cp_bayt_sayisi(u);
-        // i'den baslayan codepoint'i mevcut sonucun ONUNE ekle
-        r = birlestir(metin_kes(s, i, cu), r);
-        i = i + cu;
+    değişken son = metin_uzunluk(s);
+    değişken d: Dizi<tam8> = dizi_olustur(son);
+    iken son > 0 {
+        değişken baş = son - 1;
+        iken baş > 0 ve ((metin_bayt(s, baş) olarak tam32) & 192) == 128 {
+            baş = baş - 1;
+        }
+        değişken i = baş;
+        iken i < son {
+            dizi_ekle(d, metin_bayt(s, i));
+            i = i + 1;
+        }
+        son = baş;
     }
-    ver r;
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
 }
 
 // =============================================================================
-// Genişletme — gerçek bölme/birleştirme/arama (metin_bayt + metin_kes tabanlı)
+// Bayt konumlarıyla bölme, birleştirme ve arama
 // =============================================================================
-//
-// Hepsi byte-indeksli runtime primitifleri (metin_uzunluk, metin_bayt,
-// metin_kes, metin_esit, metin_birlestir) üzerine; yeni runtime gerekmez.
-// `metin` ayraç alan sürümler `karakter` tipindeki kısıtlamayı aşar
-// (karakter tamsayı ile karşılaştırılamaz).
+
+// Knuth–Morris–Pratt. Eşleşme bozulunca yeniden denenebilecek en uzun
+// öz öneke dön. Her iki taramada da kaynak işaretçisi geri gitmez.
+işlev metin_eslesmeleri(d: Dizi<tam8>, alt: metin, ilk: mantıksal, örtüş: mantıksal) -> Dizi<tam32> {
+    değişken yerler: Dizi<tam32> = dizi_olustur(0);
+    değişken m = metin_uzunluk(alt);
+    eğer m == 0 veya m > dizi_boyut(d) { ver yerler; }
+    değişken p = metin_baytlari(alt);
+    değişken önek: Dizi<tam32> = dizi_olustur(m);
+    dizi_ekle(önek, 0);
+    değişken j = 0;
+    değişken i = 1;
+    iken i < m {
+        iken j > 0 ve p[i] != p[j] { j = önek[j - 1]; }
+        eğer p[i] == p[j] { j = j + 1; }
+        dizi_ekle(önek, j);
+        i = i + 1;
+    }
+    j = 0;
+    i = 0;
+    iken i < dizi_boyut(d) {
+        iken j > 0 ve d[i] != p[j] { j = önek[j - 1]; }
+        eğer d[i] == p[j] { j = j + 1; }
+        eğer j == m {
+            dizi_ekle(yerler, i + 1 - m);
+            eğer ilk { ver yerler; }
+            eğer örtüş { j = önek[m - 1]; } değilse { j = 0; }
+        }
+        i = i + 1;
+    }
+    ver yerler;
+}
 
 // Bol_metin (split) — `ayrac` alt metnine göre böl, Dizi<metin> ver.
 // `bol`'un (karakter ayraç) gerçek işlevsel eşi. Ardışık ayraçlar boş parça
@@ -219,76 +247,51 @@ genel işlev yansit(s: metin) -> metin {
 genel işlev bol_metin(s: metin, ayrac: metin) -> Dizi<metin> {
     değişken sonuc: Dizi<metin> = dizi_olustur(0);
     eğer bos_mu(s) { ver sonuc; }
-    değişken M: tam32 = metin_uzunluk(ayrac);
-    eğer M == 0 {
-        dizi_ekle(sonuc, s);
-        ver sonuc;
+    değişken d = metin_baytlari(s);
+    değişken m = metin_uzunluk(ayrac);
+    değişken baş = 0;
+    için i: metin_eslesmeleri(d, ayrac, yanlış, yanlış) {
+        dizi_ekle(sonuc, metin_baytlardan(d, baş, i - baş));
+        baş = i + m;
     }
-    değişken L: tam32 = metin_uzunluk(s);
-    değişken parca_bas: tam32 = 0;
-    değişken i: tam32 = 0;
-    iken i <= L - M {
-        eğer metin_esit(metin_kes(s, i, M), ayrac) {
-            dizi_ekle(sonuc, metin_kes(s, parca_bas, i - parca_bas));
-            i = i + M;
-            parca_bas = i;
-        } değilse {
-            i = i + 1;
-        }
-    }
-    // Son parçayı ekle (son ayraçtan sonu).
-    dizi_ekle(sonuc, metin_kes(s, parca_bas, L - parca_bas));
+    dizi_ekle(sonuc, metin_baytlardan(d, baş, dizi_boyut(d) - baş));
     ver sonuc;
 }
 
 // Birleştir_liste (join) — parçaları ayraç ile birleştir. bol_metin'in tersi.
 // Boş dizi -> "". Tek eleman -> o eleman (ayraç eklenmez).
 genel işlev birlestir_liste(parcalar: Dizi<metin>, ayrac: metin) -> metin {
-    değişken r: metin = "";
-    değişken ilk_mi: mantıksal = doğru;
+    değişken d: Dizi<tam8> = dizi_olustur(0);
+    değişken ilk_mi = doğru;
     için p: parcalar {
-        eğer ilk_mi {
-            r = p;
-            ilk_mi = yanlış;
-        } değilse {
-            r = birlestir(birlestir(r, ayrac), p);
-        }
+        eğer değil ilk_mi { metin_parca_ekle(d, ayrac); }
+        metin_parca_ekle(d, p);
+        ilk_mi = yanlış;
     }
-    ver r;
+    ver metin_baytlardan(d, 0, dizi_boyut(d));
+}
+
+işlev metin_parca_ekle(d: Dizi<tam8>, s: metin) {
+    değişken n = metin_uzunluk(s);
+    değişken i = 0;
+    iken i < n {
+        dizi_ekle(d, metin_bayt(s, i));
+        i = i + 1;
+    }
 }
 
 // İndeks — `alt` alt metninin `s` içindeki ilk BYTE konumu (yoksa hiç).
 // Boş alt -> değer(0). Byte-indeksli (codepoint değil).
 genel işlev indeks(s: metin, alt: metin) -> seçimlik<tam32> {
-    değişken M: tam32 = metin_uzunluk(alt);
-    eğer M == 0 { ver değer(0); }
-    değişken L: tam32 = metin_uzunluk(s);
-    eğer M > L { ver hiç; }
-    değişken i: tam32 = 0;
-    iken i <= L - M {
-        eğer metin_esit(metin_kes(s, i, M), alt) { ver değer(i); }
-        i = i + 1;
-    }
-    ver hiç;
+    eğer bos_mu(alt) { ver değer(0); }
+    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, doğru, yanlış);
+    eğer dizi_boyut(yerler) == 0 { ver hiç; }
+    ver değer(yerler[0]);
 }
 
 // Say — `alt` alt metninin örtüşmeyen geçiş sayısı. Boş alt -> 0.
 genel işlev say(s: metin, alt: metin) -> tam32 {
-    değişken M: tam32 = metin_uzunluk(alt);
-    eğer M == 0 { ver 0; }
-    değişken L: tam32 = metin_uzunluk(s);
-    eğer M > L { ver 0; }
-    değişken n: tam32 = 0;
-    değişken i: tam32 = 0;
-    iken i <= L - M {
-        eğer metin_esit(metin_kes(s, i, M), alt) {
-            n = n + 1;
-            i = i + M;   // örtüşmeyen
-        } değilse {
-            i = i + 1;
-        }
-    }
-    ver n;
+    ver dizi_boyut(bul_tum(s, alt));
 }
 
 // Ön_ek_kaldir — `on` ile başlıyorsa o ön eki sil; değilse aynen ver.
@@ -351,21 +354,7 @@ genel işlev basharf_buyut(s: metin) -> metin {
 // Bul_tüm — `alt` alt metninin TÜM (örtüşmeyen) başlangıç byte indeksleri.
 // `say` ile tutarlı: eşleşince M kadar atlar. Boş alt -> boş dizi.
 genel işlev bul_tum(s: metin, alt: metin) -> Dizi<tam32> {
-    değişken sonuc: Dizi<tam32> = dizi_olustur(0);
-    değişken M: tam32 = metin_uzunluk(alt);
-    eğer M == 0 { ver sonuc; }
-    değişken L: tam32 = metin_uzunluk(s);
-    eğer M > L { ver sonuc; }
-    değişken i: tam32 = 0;
-    iken i <= L - M {
-        eğer metin_esit(metin_kes(s, i, M), alt) {
-            dizi_ekle(sonuc, i);
-            i = i + M;   // örtüşmeyen
-        } değilse {
-            i = i + 1;
-        }
-    }
-    ver sonuc;
+    ver metin_eslesmeleri(metin_baytlari(s), alt, yanlış, yanlış);
 }
 
 // Değiştir_ilk — `hedef`in YALNIZ ilk geçişini `yeni` ile değiştir. `yer_degistir`
@@ -484,16 +473,11 @@ genel işlev sadece_harf_mi(s: metin) -> mantıksal {
 
 // [D-731] son_indeks — `alt`ın SON geçişinin bayt indeksi; boş alt -> uzunluk; yoksa hiç.
 genel işlev son_indeks(s: metin, alt: metin) -> seçimlik<tam32> {
-    değişken M: tam32 = metin_uzunluk(alt);
-    eğer M == 0 { ver değer(metin_uzunluk(s)); }
-    değişken L: tam32 = metin_uzunluk(s);
-    eğer M > L { ver hiç; }
-    değişken i: tam32 = L - M;
-    iken i >= 0 {
-        eğer metin_esit(metin_kes(s, i, M), alt) { ver değer(i); }
-        i = i - 1;
-    }
-    ver hiç;
+    eğer bos_mu(alt) { ver değer(metin_uzunluk(s)); }
+    değişken yerler = metin_eslesmeleri(metin_baytlari(s), alt, yanlış, doğru);
+    değişken n = dizi_boyut(yerler);
+    eğer n == 0 { ver hiç; }
+    ver değer(yerler[n - 1]);
 }
 
 // [D-731] bosluk_bayt_mi — bayt boşluk mu (boşluk, sekme, satır sonu, CR).

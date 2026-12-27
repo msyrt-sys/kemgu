@@ -1,0 +1,13 @@
+// [D-1192] Karşı örnek: boş argüman kuralı gerçek kaçışı örtmez.
+yapı N { n: tam32; }
+yapı K { f: işlev() -> tam32; p: Dizi<&N>; }
+uygula N {
+    işlev g(&kendin, q: Dizi<tam32>) -> &N { ver kendin; }
+    işlev k(&kendin, q: Dizi<tam32>) -> K { ver K { f: || kendin.n, p: [] }; }
+}
+işlev f(d: Dizi<&N>, n: &N) -> Dizi<&N> { dizi_ekle(d, n); ver d; }
+işlev f1() -> Dizi<&N> { değişken n = N { n: 1 }; ver f([], &n); }
+işlev f2() -> &N { değişken n = N { n: 1 }; ver n.g([]); }
+işlev f3() -> seçimlik<&N> { değişken n = N { n: 1 }; değişken d: seçimlik<&N> = hiç; d = değer(&n); ver d; }
+işlev f4() -> Dizi<Dizi<&N>> { değişken n = N { n: 1 }; değişken d: Dizi<Dizi<&N>> = [[]]; dizi_ekle(d[0], &n); ver d; }
+işlev main() -> tam32 { ver 0; }

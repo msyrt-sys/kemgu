@@ -1,0 +1,15 @@
+// D-1156, D-1157 (G221): metot imzasındaki ithal yol ve ithal metodun argümanı denetlenir.
+kullan metot_imza;
+kullan metot_imza::{P, Oz, K};
+yapı Y { n: tam32; }
+uygula Y {
+    işlev a(kendin, v: metot_imza::Yok) -> metot_imza::Yok2 { iken doğru { } }
+    işlev b(kendin, v: yok::P, w: metot_imza::G) -> tam32 { ver 1; }
+    işlev c(kendin, v: Dizi<metot_imza::Yok>, w: seçimlik<metot_imza::Gizli>) -> tam32 { ver 1; }
+}
+uygula Oz için Y { işlev oz(kendin, v: Yok) -> tam32 { ver 1; } }
+işlev main() -> tam32 {
+    değişken k: K = K { n: 1 };
+    değişken p: P = P { x: 1 };
+    ver k.a(p, "a") + k.a(p, k) + k.a(5, 5) + k.b([1]).x;
+}

@@ -1,7 +1,0 @@
-// beklenen: RET
-işlev f<T>(p: Dizi<T>) {
-    için b: p { b.yok(); }
-}
-işlev main() -> tam32 {
-    ver 42;
-}

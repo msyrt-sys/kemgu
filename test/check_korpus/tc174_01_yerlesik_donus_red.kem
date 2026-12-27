@@ -1,0 +1,15 @@
+// D-1197, D-1198: dönüş tipi kaydedilmemiş yerleşikler her tipe uyuyordu.
+yapı A { x: tam32; }
+işlev f(v: metin) { }
+işlev g(v: Dizi<A>) { }
+işlev v1(k: kanal<tam32>) -> metin { ver kanal_gönder(k, 1); }
+işlev v2(y: yetki<Bellek>) -> metin { ver geri_al(y); }
+işlev v4<T>() -> T { ver dizi_olustur(4); }     // `v4::<metin>()` dizi başlığını metin diye okurdu
+işlev v5<T>() -> seçimlik<T> { ver değer(dizi_olustur(4)); }
+işlev main() -> tam32 {
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    f(kanal_gönder(k, 1)); g(kanal_gönder(k, 1));
+    değişken b: metin = kanal_gönder(k, 1);
+    b = kanal_gönder(k, 1);
+    ver 0;
+}

@@ -1,7 +1,7 @@
 // Stdlib dosya I/O testi: yaz + tum_oku
 
 işlev main() -> tam32 {
-    değişken f: metin = dosya_ac("build/io_test.txt", "yazma");
+    değişken f: DosyaTutamacı = dosya_ac("build/io_test.txt", "yazma");
     dosya_yazdır(f, "Birinci satir");
     dosya_yazdır(f, "Ikinci satir");
     dosya_yazdır(f, "Ucuncu satir");

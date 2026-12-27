@@ -1,0 +1,10 @@
+// [D-1181] Dosya içi modülün generic işlevi yalın adla bulunmaz: üst düzeydeki adaşının çağrısı onun tip parametrelerini alıyor,
+// `g(1)` sahte T014 veriyordu (G230). Modülün kendi içinde yalın ad yine kendi üyesidir.
+modül lib {
+    genel işlev g<Q>(x: Q) -> Q { ver x; }
+    genel işlev iki<Q, R>(x: Q, y: R) -> R { ver y; }
+    genel işlev ara(x: tam32) -> tam32 { ver g(x) + iki("a", 3) + g::<tam32>(4); }
+}
+işlev g<A>(x: A) -> tam32 { ver 7; }
+işlev iki<A>(x: Dizi<A>) -> tam32 { ver dizi_boyut(x); }
+işlev main() -> tam32 { ver g("a") + iki([1, 2]) + lib::g(6) + lib::iki(yanlış, 5) + lib::ara(15); }

@@ -1,0 +1,85 @@
+// [D-1136] Metni konumla okuyan yardımcı (`bayt(s, i)`) çağıranın boy sayacını kullanır (`f$boy`). Çıkış 42; değilse yolun numarası.
+// Ölçeği (4 MB metin) test/tahliye/olcek.kem `b` kipi sınar.
+modül m {
+    genel işlev bayt(s: metin, i: tam32) -> tam32 {
+        eğer i < 0 veya i >= metin_uzunluk(s) { ver -1; }
+        ver (metin_bayt(s, i) olarak tam32) & 255;
+    }
+    genel işlev atla(s: metin, i: tam32) -> tam32 {
+        değişken j: tam32 = i;
+        iken bayt(s, j) == 32 { j = j + 1; }
+        ver j;
+    }
+}
+işlev sonda(s: metin, i: tam32) -> mantıksal { ver metin_uzunluk(s) <= i; }
+işlev ikinci(on: tam32, a: metin, b: metin, i: tam32) -> tam32 { ver on + m::bayt(b, i) + metin_uzunluk(a); }
+işlev cift(s: metin, i: tam32) -> tam32 { eğer i <= 0 { ver 0; } ver tek(s, i - 1) + m::bayt(s, i); }
+işlev tek(s: metin, i: tam32) -> tam32 { eğer i <= 0 { ver 1; } ver cift(s, i - 1) + (metin_uzunluk(s) - i); }
+// Parametresini değiştiren, adresini veren ya da kapanışa alan işlevin kopyası yoktur.
+işlev uzat(s: metin, i: tam32) -> tam32 {
+    eğer i >= metin_uzunluk(s) { s = metin_birlestir(s, "xyz"); }
+    ver metin_uzunluk(s) + (metin_bayt(s, i) olarak tam32);
+}
+işlev boy(s: &değişken metin) -> tam32 { ver metin_uzunluk(*s); }
+işlev adresli(s: metin, i: tam32) -> tam32 { ver boy(&değişken s) + metin_uzunluk(s) - i; }
+işlev kapanisli(s: metin, i: tam32) -> tam32 {
+    değişken f: işlev() -> tam32 = || metin_uzunluk(s) - i;
+    ver f();
+}
+işlev ver_(n: tam32) -> sonuç<metin, metin> { eğer n % 2 == 0 { ver tamam("çift"); } ver hata("tekil"); }
+işlev katla(s: metin, n: tam32) -> metin { eğer n == 0 { ver s; } ver katla(metin_birlestir(s, s), n - 1); }
+
+işlev main() -> tam32 {
+    // Her turda yeni metin, yeni sayaç; kısa metin uzunun ardından.
+    değişken l: Dizi<metin> = ["bir iki   uc", "", "a", "  a b ", "ığ"];
+    değişken t: tam32 = 0;
+    için s: l {
+        değişken i: tam32 = -1;
+        iken i < 14 {
+            değişken b: tam32 = m::bayt(s, i);
+            eğer (b == -1) != (i < 0 veya i >= metin_uzunluk(s)) { ver 1; }
+            eğer sonda(s, i) != (i >= metin_uzunluk(s)) { ver 2; }
+            t = (t * 31 + b + m::atla(s, i)) & 0xffff;
+            i = i + 1;
+        }
+    }
+    eğer t != 56524 { yaz_tam(t); ver 3; }
+    // Bildirim döngünün içinde; ad içeride gölgelenir.
+    değişken g: metin = "abc";
+    değişken k: tam32 = 0;
+    iken k < 6 {
+        değişken u: metin = metin_kes("abcdef", 0, k);
+        eğer m::bayt(u, k) != -1 { ver 4; }
+        eğer k > 0 { eğer m::bayt(u, k - 1) != 96 + k { ver 5; } }
+        eğer (m::bayt(g, k) == -1) != (k > 2) { ver 6; }
+        { değişken g: metin = "abcde"; eğer (m::bayt(g, k) == -1) != (k > 4) { ver 7; } }
+        k = k + 1;
+    }
+    // Döngüde yeniden atanan adın sayacı yoktur.
+    değişken d: metin = "";
+    k = 0;
+    iken k < 5 { eğer m::bayt(d, k) != -1 { ver 8; } d = metin_birlestir(d, "z"); eğer m::bayt(d, k) != 122 { ver 9; } k = k + 1; }
+    k = 0;
+    iken k < 4 {
+        eğer uzat("ab", k) != [99, 100, 125, 126][k] { ver 10; }
+        eğer uzat(g, k) != [100, 101, 102, 126][k] { ver 19; }
+        eğer (m::bayt(g, k + 1) == -1) != (k > 1) { ver 20; }
+        eğer adresli(g, k) != 6 - k { ver 11; }
+        eğer kapanisli(g, k) != 3 - k { ver 12; }
+        eğer ikinci(100, g, d, k) != 225 { ver 13; }
+        eğer ikinci(100, d, g, k) != 105 + m::bayt("abc", k) { ver 14; }
+        eğer cift(g, k) != [0, 99, 101, 99][k] { ver 15; }
+        eşleş ver_(k) {
+            tamam(x) => { eğer m::bayt(x, 4) != 116 { ver 16; } }
+            hata(x) => { eğer m::bayt(x, 5) != -1 { ver 17; } }
+        }
+        k = k + 1;
+    }
+    değişken b: metin = katla("0123456789abcdef", 10);
+    değişken top: tam32 = 0;
+    k = 0;
+    iken m::bayt(b, k) != -1 { top = (top + m::bayt(b, k)) & 0xffffff; k = k + 1; }
+    eğer k != 16384 { ver 18; }
+    yaz_tam(top); yazdir_satir();
+    ver 42;
+}

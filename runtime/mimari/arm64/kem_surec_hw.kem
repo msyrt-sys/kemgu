@@ -738,6 +738,8 @@ sabit AEL_OKSUZ: tam64= -1;
         i=i+1;
     }
 }
+// Ebeveyn sonucu okuyana dek kayıt durur, kaynaklar durmaz.
+çıplak işlev ael_bitti(r: tam64) { ael_cocuklari_ayir(r); ael_kaynak_birak(r); kg_yaz64(r+24,4); }
 çıplak işlev ael_kapat(r: tam64) {
     değişken d: tam64=kg_oku64(r+144);
     ael_cocuklari_ayir(r);
@@ -855,13 +857,14 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
         eğer kg_oku64(d+80)==0 { ael_dilimler(ael_bit(r)); }
         eğer kg_oku64(d+80)==0 { ver yanlış; }
         sebep=kg_oku64(d+80)-1; kg_yaz64(d+80,0);
+        kbk_is=kbk_is+1;
         eğer sebep==6 {
             değişken va: tam64=kg_oku64(r+152);
             eğer va>=KG_ELF_HEAP ve ael_buyut(r,va) { ver yanlış; }
             kg_yaz64(r+40,139); sebep=2;
         }
     }
-    eğer sebep==2 { ael_cocuklari_ayir(r); ael_kaynak_birak(r); kg_yaz64(r+24,4); ver doğru; }
+    eğer sebep==2 { ael_bitti(r); ver doğru; }
     eğer sebep==5 { kg_yaz64(r+24,5); ver yanlış; }
     eğer sebep==3 {
         değişken sonuc: tam64= -38;
@@ -875,11 +878,33 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
             sonuc=afd_vekil(r);
             kap_ttbr_sec(eski); kak_irq_geri(f);
         }
-        eğer sonuc==AFD_BEKLIYOR { kg_yaz64(kg_oku64(r)+248,kg_oku64(kg_oku64(r)+248)-4); }
+        // Yalnız beklemeyi yineleyen dilim iş değildir (kbk_bekle).
+        eğer sonuc==AFD_BEKLIYOR { kg_yaz64(kg_oku64(r)+248,kg_oku64(kg_oku64(r)+248)-4); kbk_is=kbk_is-1; }
         değilse { kg_yaz64(kg_oku64(r),sonuc); }
     }
     ver yanlış;
 }
+
+// Ön plan, sis_onplan_baslat zincirinin sonundaki yaşayan çocuktadır. Bitince ebeveyne döner.
+çıplak işlev ael_onplan(r: tam64) -> tam64 {
+    değişken y: tam64=r;
+    değişken son: tam64=0;
+    iken son!=y {
+        son=y;
+        değişken i: tam64=0;
+        değişken pid: tam64=0;
+        iken i<8 {
+            değişken c: tam64=kg_oku64(ael_isler+i*8);
+            eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==son ve kg_oku64(c+24)!=4 ve kg_oku64(c+112)!=0 ve kg_oku64(c+64)>pid {
+                y=c; pid=kg_oku64(c+64);
+            }
+            i=i+1;
+        }
+    }
+    ver y;
+}
+// [D-1202] Ctrl+C: x86'daki gibi işleyiciye sorulmadan SONLANDIR ile bitirir. Hiçbir dilim sürmezken çağrılır.
+çıplak işlev ael_kes(r: tam64) { kg_yaz64(r+40,128+KAP_SIG_TERM); ael_bitti(r); }
 
 // Boru aşamaları kabuğun 64 KiB sınırına tabidir. Hizmet bölgesi her SVC'de
 // toplandığından iki uç da kalıcı süreç kaydında tutulur.

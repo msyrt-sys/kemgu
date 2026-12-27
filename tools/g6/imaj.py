@@ -54,8 +54,9 @@ def uret(elf, cikti, anahtar, surum, sunucu='10.57.0.1', derleyici='kemgu', onbe
             calistir(KOK/'build'/derleyici, '--llvm', '--mimari', 'x86_64-none', birim, stdout=f)
         with (w/'ag.ll').open('wb') as f:
             calistir('awk', '-f', 'test/strip_defined_declares.awk', w/'ham.ll', stdout=f)
+        # Bellek işlevleri de açık kalır: yapı kopyasının `memcpy` çağrısını IR'da kimse anmaz, arka uç ekler.
         calistir('opt', '-passes=internalize,globaldce,default<O2>',
-                 '-internalize-public-api-list=ag_dogrula,ag_ram_dogrula,kem_heap_kur,kdl_global_bolge_al',
+                 '-internalize-public-api-list=ag_dogrula,ag_ram_dogrula,kem_heap_kur,kdl_global_bolge_al,memcpy,memmove,memset',
                  w/'ag.ll', '-o', w/'ag.bc')
         clang = ['clang', '--target=x86_64-unknown-windows', '-mno-red-zone', '-O2', '-c']
         calistir(*clang, '-Wno-override-module', w/'ag.bc', '-o', w/'ag.obj')

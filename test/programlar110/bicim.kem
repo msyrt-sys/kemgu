@@ -1,0 +1,300 @@
+// Paragrafları kod noktası sayısına göre sarar. Uzun sözcükleri bölmez.
+// Noktayla başlayan komutlar kendi satırlarında bulunur.
+kullan stdlib::dosya::{oku_satirlar};
+kullan stdlib::metin::{karakter_sayisi, tekrarla, bol_metin};
+
+yapı Sayfa {
+    en: tam32;
+    girinti: tam32;
+    hizalama: metin;
+    sözcükler: Dizi<metin>;
+    dolu: tam32;
+    ilk: metin;
+    devamı: metin;
+    ham: mantıksal;
+    satır: tam32;
+    başlık: tam32;
+    madde: tam32;
+}
+
+işlev bas(s: metin) {
+    değişken n = metin_uzunluk(s);
+    değişken i = 0;
+    iken i < n {
+        yaz_bayt((metin_bayt(s, i) olarak tam32) & 255);
+        i = i + 1;
+    }
+}
+
+işlev boşluk(n: tam32) {
+    değişken i = 0;
+    iken i < n {
+        yaz_bayt(32);
+        i = i + 1;
+    }
+}
+
+işlev alan(p: &değişken Sayfa) -> tam32 {
+    ver p.en - p.girinti - karakter_sayisi(p.ilk);
+}
+
+// Son satır iki yana yaslanmaz. Artan boşluklar soldan dağıtılır.
+işlev dök(p: &değişken Sayfa, son: mantıksal) {
+    değişken n = dizi_boyut(p.sözcükler);
+    eğer n == 0 {
+        ver;
+    }
+    değişken fark = alan(p) - p.dolu;
+    eğer fark < 0 {
+        fark = 0;
+    }
+    boşluk(p.girinti);
+    bas(p.ilk);
+    eğer metin_esit(p.hizalama, "orta") {
+        boşluk(fark / 2);
+    }
+    eğer metin_esit(p.hizalama, "sag") {
+        boşluk(fark);
+    }
+    değişken ek = 0;
+    değişken artan = 0;
+    eğer metin_esit(p.hizalama, "iki") ve değil son ve n > 1 {
+        ek = fark / (n - 1);
+        artan = fark % (n - 1);
+    }
+    değişken i = 0;
+    için s: p.sözcükler {
+        eğer i > 0 {
+            boşluk(1 + ek);
+            eğer i <= artan {
+                yaz_bayt(32);
+            }
+        }
+        bas(s);
+        i = i + 1;
+    }
+    yazdir_satir();
+    p.ilk = p.devamı;
+    değişken yeni: Dizi<metin> = [];
+    p.sözcükler = yeni;
+    p.dolu = 0;
+}
+
+işlev bitir(p: &değişken Sayfa) {
+    dök(p, doğru);
+    p.ilk = "";
+    p.devamı = "";
+}
+
+işlev ekle(p: &değişken Sayfa, s: metin) {
+    değişken boy = karakter_sayisi(s);
+    eğer boy == 0 {
+        ver;
+    }
+    eğer p.dolu > 0 ve p.dolu + 1 + boy > alan(p) {
+        dök(p, yanlış);
+    }
+    eğer p.dolu > 0 {
+        p.dolu = p.dolu + 1;
+    }
+    p.dolu = p.dolu + boy;
+    dizi_ekle(p.sözcükler, s);
+}
+
+işlev paragraf(p: &değişken Sayfa, s: metin) {
+    değişken t = metin_yer_degistir(s, kod_metin(9), " ");
+    için x: bol_metin(t, " ") {
+        ekle(p, x);
+    }
+}
+
+işlev çizgi(p: &değişken Sayfa, iş: metin) {
+    boşluk(p.girinti);
+    yazdir_metin(tekrarla(iş, p.en - p.girinti));
+}
+
+işlev sayı(s: metin, alt: tam32, üst: tam32) -> tam32 {
+    eğer değil metin_tam_gecerli(s) {
+        ver -1;
+    }
+    değişken n = metin_tam(s);
+    eğer n < (alt olarak tam64) veya n > (üst olarak tam64) {
+        ver -1;
+    }
+    ver n olarak tam32;
+}
+
+// İçindekiler satırı. Sağ sütunu koru, taşan sol sütunu ayrı satıra al.
+işlev çift(p: &değişken Sayfa, içerik: metin) -> mantıksal {
+    değişken d = bol_metin(içerik, "|");
+    eğer dizi_boyut(d) != 2 {
+        ver yanlış;
+    }
+    değişken sol = metin_kirp(d[0]);
+    değişken sağ = metin_kirp(d[1]);
+    değişken a = karakter_sayisi(sol);
+    değişken b = karakter_sayisi(sağ);
+    eğer a == 0 veya b == 0 {
+        ver yanlış;
+    }
+    değişken ara = p.en - p.girinti - a - b;
+    boşluk(p.girinti);
+    bas(sol);
+    eğer ara < 3 {
+        yazdir_satir();
+        boşluk(p.girinti);
+        boşluk(p.en - p.girinti - b);
+    } değilse {
+        yaz_bayt(32);
+        bas(tekrarla(".", ara - 2));
+        yaz_bayt(32);
+    }
+    yazdir_metin(sağ);
+    ver doğru;
+}
+
+işlev komut(p: &değişken Sayfa, s: metin) -> mantıksal {
+    bitir(p);
+    eğer metin_baslar(s, ".cift ") {
+        ver çift(p, metin_kes(s, 6, -1));
+    }
+    eğer metin_esit(s, ".ham") {
+        p.ham = doğru;
+        ver doğru;
+    }
+    eğer metin_esit(s, ".ciz") {
+        çizgi(p, "-");
+        ver doğru;
+    }
+    eğer metin_esit(s, ".br") {
+        ver doğru;
+    }
+    eğer metin_esit(s, ".sifir") {
+        p.en = 40;
+        p.girinti = 0;
+        p.hizalama = "sol";
+        p.madde = 0;
+        ver doğru;
+    }
+    eğer metin_baslar(s, ".en ") {
+        değişken n = sayı(metin_kes(s, 4, -1), p.girinti + 8, 200);
+        eğer n < 0 {
+            ver yanlış;
+        }
+        p.en = n;
+        ver doğru;
+    }
+    eğer metin_baslar(s, ".gir ") {
+        değişken n = sayı(metin_kes(s, 5, -1), 0, p.en - 8);
+        eğer n < 0 {
+            ver yanlış;
+        }
+        p.girinti = n;
+        ver doğru;
+    }
+    eğer metin_baslar(s, ".hiza ") {
+        değişken a = metin_kes(s, 6, -1);
+        için kip: ["sol", "orta", "sag", "iki"] {
+            eğer metin_esit(a, kip) {
+                p.hizalama = a;
+                ver doğru;
+            }
+        }
+        ver yanlış;
+    }
+    eğer metin_baslar(s, ".baslik ") {
+        p.başlık = p.başlık + 1;
+        p.madde = 0;
+        boşluk(p.girinti);
+        yaz_tam(p.başlık);
+        bas(". ");
+        yazdir_metin(metin_kes(s, 8, -1));
+        çizgi(p, "=");
+        ver doğru;
+    }
+    ver yanlış;
+}
+
+işlev liste(p: &değişken Sayfa, s: metin, önek: metin) {
+    bitir(p);
+    p.ilk = önek;
+    p.devamı = tekrarla(" ", karakter_sayisi(önek));
+    paragraf(p, metin_kes(s, 2, -1));
+}
+
+işlev işle(p: &değişken Sayfa, s: metin) {
+    p.satır = p.satır + 1;
+    eğer p.ham {
+        eğer metin_esit(s, ".son") {
+            p.ham = yanlış;
+        }
+        değilse {
+            yazdir_metin(s);
+        }
+        ver;
+    }
+    değişken t = metin_kirp(s);
+    eğer metin_uzunluk(t) == 0 {
+        bitir(p);
+        yazdir_satir();
+        ver;
+    }
+    eğer metin_baslar(t, "..") {
+        paragraf(p, metin_kes(t, 1, -1));
+        ver;
+    }
+    eğer metin_baslar(t, ".") {
+        eğer değil komut(p, t) {
+            bas("!");
+            yazdir_tam(p.satır);
+        }
+        ver;
+    }
+    eğer metin_baslar(t, "- ") {
+        liste(p, t, "* ");
+        ver;
+    }
+    eğer metin_baslar(t, "+ ") {
+        p.madde = p.madde + 1;
+        liste(p, t, metin_birlestir(tam_metin(p.madde olarak tam64), ". "));
+        ver;
+    }
+    eğer metin_baslar(t, "> ") {
+        bitir(p);
+        p.ilk = "| ";
+        p.devamı = "| ";
+        paragraf(p, metin_kes(t, 2, -1));
+        bitir(p);
+        ver;
+    }
+    paragraf(p, t);
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yazdir_hata("bicim dosya");
+        ver 2;
+    }
+    değişken d: Dizi<metin> = [];
+    değişken p = Sayfa {
+        en: 40, girinti: 0, hizalama: "sol",
+        sözcükler: d, dolu: 0, ilk: "", devamı: "",
+        ham: yanlış, satır: 0, başlık: 0, madde: 0
+    };
+    eşleş oku_satirlar(arg_al(1)) {
+        hata(m) => {
+            yazdir_hata(m);
+            ver 1;
+        }
+        tamam(ss) => {
+            için s: ss {
+                işle(&değişken p, s);
+            }
+            bitir(&değişken p);
+            eğer p.ham {
+                yazdir_metin("!son");
+            }
+        }
+    }
+    ver 0;
+}

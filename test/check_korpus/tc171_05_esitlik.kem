@@ -1,0 +1,28 @@
+// [D-1185] `==`/`!=` yalnız tek yazmaçta duran değerlerde tanımlı: T053 (G157; kural D-1162). Önceden tekkez değer tüketilmeden okunuyor,
+// yapı/`seçimlik`/yüklü çeşitte geçersiz IR yayılıyordu.
+yapı K { a: tam32; }
+çeşit Ç { A(tam32), B }
+yapı tekkez S { t: tekkez<tam8>; n: tam32; }
+işlev f() -> tam32 { ver 1; }
+işlev main() -> tam32 {
+    değişken b: tekkez<tam8> = tekkez_olustur(1);
+    değişken c1 = b == b;
+    değişken c2 = b != b;
+    imha(b);
+    değişken s: S = S { t: tekkez_olustur(1), n: 5 };
+    değişken c3 = s == s;
+    imha(s);
+    değişken k = K { a: 1 };
+    değişken c4 = k == K { a: 1 };
+    değişken o: seçimlik<tam32> = değer(1);
+    değişken c5 = o == hiç;
+    değişken r: sonuç<tam32, metin> = tamam(1);
+    değişken c6 = r != r;
+    değişken c7 = Ç::A(1) == Ç::B;
+    değişken g = || 1;
+    değişken c8 = g == g;
+    değişken c9 = f == f;
+    değişken c11 = hiç == o;
+    değişken c10 = k == 5;   // yalnız T001
+    ver 0;
+}

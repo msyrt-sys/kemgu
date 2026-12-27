@@ -1,0 +1,14 @@
+// D-1221 (G234): ödünç bağlamaya değer ataması göstericiye değer yazıyordu (clang reddi).
+yapı A { x: tam32; }
+yapı R { r: &A; }
+çeşit C { Bir(tam32), Yok }
+işlev al(a: &A) -> &A { ver a; }
+işlev alc(a: &C) -> &C { ver a; }
+işlev f1(r: &A, d: Dizi<A>) { değişken q: &A = r; q = dizi_al(d, 0); q = d[0]; }
+işlev f2(r: &A) { değişken q = al(r); q = A { x: 1 }; }
+işlev f3(r: &A, a: A) { değişken q = al(r); q = a; q = *r; }
+işlev f4(r: &C) { değişken q = alc(r); q = C::Yok; }
+işlev f5<T>(r: &T, a: T) { değişken q: &T = r; q = a; }
+işlev f6(s: R, a: A) { değişken t = s; t.r = a; }
+işlev iyi(r: &A, a: A) -> tam32 { değişken q = al(r); q = &a; q = r; q = al(r); değişken z = *q; değişken t: &A = q; ver z.x + t.x; }
+işlev main() -> tam32 { ver 0; }

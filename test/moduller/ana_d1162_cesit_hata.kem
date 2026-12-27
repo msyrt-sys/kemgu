@@ -1,0 +1,15 @@
+// [D-1162] İçe aktarılan YÜKLÜ çeşitte `==` yok (T053): doğrudan, ithal generic, yerel generic ve isteği başka modülden
+// aktaran (`d1162_orta`) işlevde. `d1162_tanili`nin kendi tanısı bir kez basılır.
+kullan d1162_cesit::{Olay, ayni};
+kullan d1162_orta;
+kullan d1162_tanili;
+işlev burada<T>(a: T, b: T) -> mantıksal { ver a != b; }
+işlev main() -> tam32 {
+    değişken o: Olay = Olay::Dur;
+    eğer o == Olay::Dur { ver 1; }
+    eğer ayni(o, o) { ver 2; }
+    eğer burada(o, o) { ver 3; }
+    eğer d1162_orta::aktar(o) { ver 4; }
+    eğer d1162_tanili::esit(o, o) { ver d1162_tanili::bozuk(); }
+    ver 0;
+}

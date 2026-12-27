@@ -1,0 +1,15 @@
+// [D-1180] Özelliğin varsayılan gövdesi `uygula`ya kopyalanır; kopyadaki tip adları özelliğin modülünde çözülür (G147). Önceden
+// ad bağlama geçişi bittikten sonra üretildiği için `C` yalın kalıyor, dönüş tipi `i32` oluyordu. Ana dosyanın adaşları tuzaktır.
+kullan cgmodul_varsayilan olarak v;
+çeşit C { X, Y }
+yapı N { z: metin; }
+yapı J { t: tam32; }
+uygula v::O için J { }
+işlev oku(c: v::C) -> tam32 { eşleş c { v::C::B(n) => { ver n olarak tam32; } v::C::D => { ver 0; } } }
+işlev main() -> tam32 {
+    değişken y = v::C::D;
+    değişken j = J { t: 1 };
+    değişken n = N { z: "abc" };
+    eğer C::X == C::Y { ver 1; }
+    ver oku(y.a()) + oku(y.n().c) + oku(j.a()) + oku(j.n().c) + metin_uzunluk(n.z) + 17;
+}

@@ -1,0 +1,28 @@
+işlev sına(s: metin) {
+    değişken n = metin_tam(s) olarak tam32;
+    değişken a: sonuç<tam32, tam32> = tamam(n);
+    değişken b: sonuç<tam32, tam32> = hata(n);
+    işaret(basarili_mi(a));
+    işaret(basarili_mi(b));
+    değişken c = harita::<tam32, tam32, tam32>(a, |x: tam32| x + 1);
+    değişken d = harita_hata::<tam32, tam32, tam32>(b, |x: tam32| x - 1);
+    değişken e = bagla::<tam32, tam32, tam32>(a, |x: tam32| tamam(x));
+    göster(sonuc_to_opsiyonel(c));
+    göster(sonuc_hata_opsiyonel(d));
+    göster(sonuc_to_opsiyonel(e));
+    değişken f = k_hata::<tam32, tam32>(n);
+    göster(k_hata_secimlik(f));
+    işaret(basarisiz_mi(hata_yap::<tam32, tam32>(n)));
+    yazdir_tam(ya_da(tamam_yap::<tam32, tam32>(n), 9));
+    yazdir_tam(ya_da(opsiyonel_to_sonuc(k_hata_secimlik(f), 4), 9));
+    değişken iyi = k_tamam::<tam32, metin>(n);
+    değişken kötü = k_hata::<tam32, metin>("x");
+    işaret(k_basarisiz_mi(kötü));
+    göster(k_secimlik(k_alternatif(kötü, iyi)));
+    yazdir_tam(k_ya_da(k_harita_tam(iyi, |x: tam32| x * 2), 9));
+    yazdir_metin(k_hata_ya_da(k_harita_hata_tam(kötü, |x: metin| metin_birlestir(x, "y")), ""));
+    değişken art = |x: tam32| k_tamam::<tam32, metin>(x + 1);
+    göster(k_secimlik(k_bagla_tam(iyi, art)));
+    göster(k_secimlik(k_dene_tam(iyi, art)));
+    işaret(k_esit_mi(iyi, kötü));
+}

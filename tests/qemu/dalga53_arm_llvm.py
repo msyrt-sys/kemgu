@@ -12,7 +12,7 @@ from bekle import bekle
 from calisma_dizini import calisma_dizini
 from dalga52_arm_token import BAS, ORTAK, SON, disk_yaz, nesne
 from qemu_arm import hizlandirici
-from surec_elf import KEMGU_KESIR_ABI, KEMGU_METIN_ABI, KEMGU_ONDALIK, KEMGU_SURUCU
+from surec_elf import KEMGU_KESIR_ABI, KEMGU_METIN_ABI, KEMGU_ONDALIK, KEMGU_SURUCU, KEMGU_TUTAMAC_RT, TUTAMAC_DENEME
 
 RUNTIME = Path('runtime/mimari/arm64/kullanici/kem_llvm.kem')
 GIRIS = Path('test/kullanici/kemgu_arm_llvm.kem.in')
@@ -24,18 +24,18 @@ KAYNAKLAR = {
 }
 
 
-def elf_derle(w, derleyici, giris, *, girdi=None):
+def elf_derle(w, derleyici, giris, *, girdi=None, surucu=KEMGU_SURUCU):
     arac_kaynak = w / 'llvm-arac.kem'
-    arac_kaynak.write_bytes(b'\n'.join(p.read_bytes() for p in (*ORTAK, RUNTIME, KEMGU_METIN_ABI)))
+    arac_kaynak.write_bytes(b'\n'.join(p.read_bytes() for p in (*ORTAK, KEMGU_TUTAMAC_RT, RUNTIME, KEMGU_METIN_ABI)))
     with arac_kaynak.open('ab') as f:
         if girdi is None:
             f.write('\nçıplak işlev kat_ana_kaynak(ad: metin) -> metin { ver kdl_dosya_oku(ad); }\n'.encode())
         else:
             f.write(Path('test/kullanici/parcalar/ir_arm_kaynak.kem').read_bytes())
     derleyici_kaynak = w / 'llvm-surucu.kem'
-    derleyici_kaynak.write_bytes(KEMGU_SURUCU.read_bytes() + giris.read_bytes())
+    derleyici_kaynak.write_bytes(surucu.read_bytes() + giris.read_bytes())
     # Derleyici 2 MB'lık süreç penceresinde yığının (0x54100000) altına sığmalı: hız değil boyut.
-    ek = ('-mgeneral-regs-only', '-Os')
+    ek = ('-mgeneral-regs-only', '-Oz')
     arac_nesne = nesne(w, derleyici, arac_kaynak, 'arac', ek=ek)
     surucu_nesne = nesne(w, derleyici, derleyici_kaynak, 'surucu', ek=ek)
     subprocess.run([arac('llvm-objcopy'), '--keep-global-symbol', 'kemgu_arm_llvm_main', surucu_nesne], check=True)
@@ -63,10 +63,34 @@ def elf_derle(w, derleyici, giris, *, girdi=None):
     return elf
 
 
+def tutamac_kos(w, derleyici, cekirdek, bicim):
+    """[D-1205] Nesilli dosya tutamacı: kapatılmış dosyayı kullanan ve iki kez kapatan süreç paniktir; dolan tablo değildir."""
+    w = w / 'tutamac'
+    w.mkdir()
+    giris = w / 'tutamac.kem.in'
+    giris.write_text('işlev kemgu_arm_llvm_main(kaynak: metin,yol: metin) -> tam32 { ver tutamac_dene(bayt(kaynak,0) olarak tam32-48,yol); }\n'
+                     'işlev bayt(s: metin,i: tam32) -> tam32 { ver metin_bayt(s,i) olarak tam32; }\n', encoding='utf-8')
+    elf = elf_derle(w, derleyici, giris, surucu=TUTAMAC_DENEME)
+    kapali = b'kapatilmis tutamac kullanildi\n'
+    for ornek, beklenen, kod in ((0, kapali, 134), (1, kapali, 134), (2, b'', 0)):
+        tur = w / str(ornek)
+        tur.mkdir()
+        disk = tur / 'disk.img'
+        disk_yaz(disk, elf.read_bytes(), str(ornek).encode(), b'--llvm', b'KAYN')
+        with makine(tur, cekirdek, elf, 1, bicim, 3, disk=disk, netdev=None) as (q, p, seri):
+            bitis = SON + b'\n' + str(kod).encode() + b'\n'
+            ham = bekle(f'tutamaç {ornek}', seri.read_bytes, lambda b: bitis in b or b'ARM TOKEN HATA' in b, sure=20, surec=p, bildirim=seri)
+            assert bitis in ham, (ornek, ham[-300:])
+            veri = ham.split(BAS + b'\n', 1)[1].split(SON + b'\n', 1)[0]
+            assert veri == beklenen, (ornek, veri[:200])
+    print(f'ARM DOSYA TUTAMACI OK {derleyici}', flush=True)
+
+
 def kos(w, derleyici, giris, ir=False):
     elf = elf_derle(w, derleyici, giris)
     cekirdek = deney_derle(w, 'dalga52_arm_token_konuk.kem', derleyici=Path(derleyici))
     bicim = hizlandirici()
+    tutamac_kos(w, derleyici, cekirdek, bicim)
     vakalar = []
     kaynaklar = dict(KAYNAKLAR)
     for ad in ('cg5_gcd', 'cg5_fib', 'cg6_i64param'):

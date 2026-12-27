@@ -151,7 +151,7 @@ def cekirdek(ikili, ad, yol, hedef):
         kapsam(ir)
     if ad in ("os", "x86", "kabuk", "blok"):
         olcum = {k: say(ir, d) for k, d in (("asm", "asm sideeffect"), ("volatile", "load volatile|store volatile"),
-                                            ("inttoptr", "inttoptr"), ("noredzone", r"\) noredzone \{"))}
+                                            ("inttoptr", "inttoptr"), ("noredzone", r"\)(?: noinline)? noredzone \{"))}
         # Kırmızı bölge yalnız çıplak x86'da, orada da her işlevde kapalıdır (D-704).
         if olcum["noredzone"] != (0 if ad == "os" else islev) or not (olcum["asm"] and olcum["volatile"]
                                                                        and olcum["inttoptr"]):

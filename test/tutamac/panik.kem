@@ -1,0 +1,70 @@
+// [D-1205] Kapatılmış ya da takma adla kapatılmış tutamaç: her örnek belirli panik verir. Kapı: test/tutamac_harness.sh (argüman = örnek).
+// Takma ad düz disiplin denetiminden (L002/CP005) kaçar; yakalayan çalışma zamanıdır.
+yapı KilitKabi { k: KilitTutamacı; }
+işlev ayni<T>(x: T) -> T { ver x; }
+
+işlev dosya_iki_kez(yol: metin) -> tam32 {
+    değişken a = dosya_ac(yol, "okuma");
+    eğer dosya_gecerli(a) == yanlış { ver 9; }
+    değişken b = a;
+    dosya_kapat(a);
+    eğer dosya_gecerli(b) { ver 9; }
+    dosya_kapat(b);
+    ver 0;
+}
+işlev dosya_kapali_oku(yol: metin) -> tam32 {
+    değişken xs: Dizi<DosyaTutamacı> = [dosya_ac(yol, "okuma")];
+    dosya_kapat(dizi_al(xs, 0));
+    ver dosya_bayt_oku(xs[0]) - dosya_bayt_oku(xs[0]);
+}
+işlev kilit_kopya() -> tam32 {
+    değişken kap = KilitKabi { k: kilit_olustur() };
+    değişken k = ayni(kap.k);
+    kilit_yok(kap.k);
+    kilit_al(k);
+    ver 0;
+}
+işlev kilit_iki_kez() -> tam32 {
+    değişken kap = KilitKabi { k: kilit_olustur() };
+    kilit_yok(kap.k);
+    kilit_yok(kap.k);
+    ver 0;
+}
+işlev kilit_tutulan() -> tam32 {
+    değişken kap = KilitKabi { k: kilit_olustur() };
+    kilit_al(kap.k);
+    kilit_yok(kap.k);
+    ver 0;
+}
+işlev semafor_kapali() -> tam32 {
+    değişken s = semafor_olustur(1);
+    semafor_yok(s);
+    semafor_al(s);
+    ver 0;
+}
+işlev bariyer_kapali() -> tam32 {
+    değişken b = bariyer_olustur(1);
+    bariyer_yok(b);
+    bariyer_bekle(b);
+    ver 0;
+}
+işlev gorevde_kapali() -> tam32 {
+    değişken k = kilit_olustur();
+    değişken t = k;
+    kilit_yok(k);
+    eşleş görev_başlat(|| { kilit_al(t); ver 0; }) { tamam(g) => { görev_birleştir(g); } hata(e) => { ver 9; } }
+    ver 0;
+}
+işlev main() -> tam32 {
+    değişken n = metin_tam(arg_al(1)) olarak tam32;
+    değişken yol = arg_al(2);
+    eğer n == 0 { ver dosya_iki_kez(yol); }
+    eğer n == 1 { ver dosya_kapali_oku(yol); }
+    eğer n == 2 { ver kilit_kopya(); }
+    eğer n == 3 { ver kilit_iki_kez(); }
+    eğer n == 4 { ver kilit_tutulan(); }
+    eğer n == 5 { ver semafor_kapali(); }
+    eğer n == 6 { ver bariyer_kapali(); }
+    eğer n == 7 { ver gorevde_kapali(); }
+    ver 8;
+}

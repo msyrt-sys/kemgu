@@ -1,0 +1,14 @@
+işlev sına(s: metin) {
+    değişken k: Dizi<tam32> = dizi_olustur(0);
+    değişken v: Dizi<tam32> = dizi_olustur(0);
+    değişken i = 0;
+    için x: sayılar(s) {
+        işaret(eslem_koy(k, v, x, i));
+        i = i + 1;
+    }
+    dök(k);
+    dök(v);
+    göster(eslem_bul(k, v, 0));
+    dök(eslem_sil_anahtar(k, 0));
+    dök(eslem_sil_deger(k, v, 0));
+}

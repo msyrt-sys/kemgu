@@ -1,0 +1,46 @@
+// [D-1205] G227: çalışma zamanı tutamaçları ayrı opak tiplerdir. Hepsi `metin`di: `kilit_al("abc")` SEGV, `dosya_kapat(kilit)` heap
+// bozulması veriyordu; `yazdir(kilit)` sessizce adresi metin sanıyordu.
+yapı Kap { k: KilitTutamacı; }
+işlev esit<T>(a: T, b: T) -> mantıksal { ver a == b; }
+işlev duz_metin() -> tam32 {
+    kilit_al("abc");                                    // T001
+    dosya_yaz("a", "b");                                // T001
+    değişken k: metin = kilit_olustur();                // T001
+    değişken n: tam64 = semafor_olustur(1);             // T001
+    ver 0;
+}
+işlev karisim() -> tam32 {
+    değişken k = kilit_olustur();
+    dosya_kapat(k);                                     // T001
+    semafor_birak(k);                                   // T001
+    k = bariyer_olustur(2);                             // T001
+    değişken kap = Kap { k: dosya_gecersiz() };         // T001
+    değişken xs: Dizi<SemaforTutamacı> = [];
+    dizi_ekle(xs, k);                                   // T001
+    ver 0;
+}
+işlev opak(k: KilitTutamacı, d: DosyaTutamacı) -> tam32 {
+    değişken a: KilitTutamacı = 5;                      // T001
+    değişken b = k == k;                                // T053
+    değişken c = esit(d, d);                            // T053
+    değişken u = bir() == k;                            // T053 [D-1206] tutamaç sağda, solun tipi bilinmiyor
+    değişken e = k olarak tam64;                        // E002
+    değişken f = 5 olarak DosyaTutamacı;                // E002
+    değişken g = k olarak SemaforTutamacı;              // E002
+    değişken h = k + k;                                 // T003
+    yazdir(k);                                          // T001
+    yazdir_tam(metin_uzunluk(d));                       // T001
+    eğer dosya_gecerli("a") { ver 1; }                  // T001
+    eğer metin_gecerli(d) { ver 1; }                    // T001
+    ver k;                                              // T020
+}
+işlev soketli(y: yetki<Soket>, k: KilitTutamacı) -> tam32 {   // [D-1206] `soket_baglan` sonucu tipsizdi
+    değişken s = soket_baglan(y, "127.0.0.1", 1);
+    değişken m: metin = s;                              // T001
+    değişken n: tam64 = soket_baglan(y, "a", 1);        // T001
+    değişken b = s == s;                                // T053
+    kilit_al(s);                                        // T001
+    geri_al(y);
+    ver 0;
+}
+işlev main() -> tam32 { ver 0; }

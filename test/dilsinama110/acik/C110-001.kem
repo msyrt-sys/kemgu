@@ -1,0 +1,7 @@
+yapı Özet { a: tam32; }
+işlev main() -> tam32 {
+    değişken x = Özet { a: 7 };
+    x.a = 8;
+    yazdir_tam(x.a);
+    ver 0;
+}

@@ -1,0 +1,9 @@
+// [D-1192] `*k`den kalan ad sonraki `eşleş "x"`i çeşit başvurusu saydırıyordu (G146): geçersiz IR.
+çeşit C { A, B(tam8) }
+işlev al(k: &C, m: metin) -> tam32 {
+    değişken y: C = *k;
+    eşleş "x" { "yb" => { ver 1; } _ => { } }
+    y = *k;
+    eşleş m { "yb" => { ver 42; } _ => { ver 2; } }
+}
+işlev main() -> tam32 { değişken c: C = C::A; ver al(&c, "yb"); }

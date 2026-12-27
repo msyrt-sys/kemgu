@@ -1,0 +1,31 @@
+// D-1156 (G221): `uygula` metodunun imzasındaki tipler serbest işlevinkiler gibi denetlenir. Öncesinde `v: Yok` tanısızdı,
+// `k.a(5)` ile `k.a("x")` birlikte kabul edilip koşuyordu.
+yapı K { n: tam32; }
+yapı G<T> { v: T; }
+özellik Oz { işlev oz(kendin, v: tam32) -> tam32; }
+uygula K {
+    işlev a(kendin, v: Yok) -> tam32 { ver 1; }
+    işlev b(&kendin) -> Yok { iken doğru { } }
+    işlev c(&değişken kendin, v: Dizi<Yok>, w: seçimlik<Yok>, x: &Yok) { }
+    işlev d(kendin, v: sonuç<tam32, Yok>, w: işlev(Yok) -> tam32, x: G<Yok>) { }
+    işlev e(kendin, v: G, w: G<tam32, tam32>, x: K<tam32>) { }
+    işlev f(kendin, v: vektör<tam32, 3>, w: vektör<metin, 4>) { }
+    işlev g(kendin, v: sabitsüre<K>, w: kanal<kesirli64>) { }
+    işlev h(kendin, v: Oz, w: T, x: yok::K) { }
+    işlev i<U>(kendin, v: U, w: S) -> Dizi<U> { ver [v]; }
+}
+uygula Oz için K { işlev oz(kendin, v: Yok) -> tam32 { ver 1; } }
+uygula<T> G<T> {
+    işlev a(kendin, v: T, w: U) -> T { ver v; }
+    işlev b(kendin) -> Dizi<S> { iken doğru { } }
+}
+uygula G<metin> { işlev c(kendin, v: T) { } }
+uygula tam32 { işlev a(kendin, v: Yok) { } }
+modül m {
+    yapı K { n: tam32; }
+    uygula K { işlev a(kendin, v: Yok) { } }
+}
+işlev main() -> tam32 {
+    değişken k: K = K { n: 1 };
+    ver k.a(5) + k.a("x");
+}

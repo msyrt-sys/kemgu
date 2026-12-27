@@ -1,0 +1,3 @@
+genel yapı Kap<T> { genel v: T; }
+uygula<T> Kap<T> { işlev ayni(kendin, b: T) -> mantıksal { ver kendin.v == b; } }
+genel işlev kapla<T>(x: T) -> Kap<T> { ver Kap { v: x }; }

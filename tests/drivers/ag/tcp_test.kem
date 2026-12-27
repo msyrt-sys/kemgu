@@ -45,5 +45,19 @@ işlev main() -> tam32 {
     eğer v.bayrak!=16 veya v.ack!=10 veya v.pencere!=1216 { ver 13; }
     n=tcp_bas_yaz(b,0,0,2,1,20,10,10,0,4,0); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken dar,&v,b,0,3);
     eğer dar.durum!=TCP_KAPALI veya dar.hata_kodu!= -104 { ver 18; }
+
+    // İki FIN yolda kesişir. Eş, bizimkinin onayını yalnız kendi FIN'ini yineleyerek verir.
+    değişken es: TcpBag = tcp_yeni(1,2,10,20,100,rx,tx);
+    es.durum=TCP_BAGLI; es.beklenen=10;
+    tcp_kapat_iste(&değişken es); n=tcp_cikar(&değişken es,b,0,1);
+    n=tcp_bas_yaz(b,0,0,2,1,20,10,10,100,17,20); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken es,&v,b,0,2);
+    eğer es.durum!=TCP_KAPANIYOR veya tcp_cikar(&değişken es,b,0,2)!=20 { ver 19; }
+    n=tcp_bas_yaz(b,0,0,2,1,20,10,10,101,17,20); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken es,&v,b,0,3);
+    eğer es.durum!=TCP_SURE_BEKLE veya es.alarm!=0 veya es.beklenen!=11 veya es.rx_boy!=0 { ver 20; }
+    eğer tcp_cikar(&değişken es,b,0,3)!=20 veya tcp_cikar(&değişken es,b,0,2000)!=0 { ver 21; }
+    // Yine yinelenen FIN bekleme süresini yeniden başlatır.
+    tcp_al(&değişken es,&v,b,0,3000); tcp_sure(&değişken es,4003);
+    eğer es.durum!=TCP_SURE_BEKLE { ver 22; }
+    tcp_sure(&değişken es,7000); eğer es.durum!=TCP_KAPALI { ver 23; }
     ver 0;
 }

@@ -1,0 +1,6 @@
+// [D-1163] Vektörden ve vektöre `olarak` yoktur (E002): `v olarak tam32` ve `3 olarak vektör<..>` geçersiz IR veriyordu.
+işlev skalere(v: vektör<tam32, 4>) -> tam32 { ver v olarak tam32; }               // E002
+işlev vektore() -> vektör<tam32, 4> { ver 3 olarak vektör<tam32, 4>; }            // E002
+işlev genislet(v: vektör<tam32, 4>) -> vektör<tam64, 4> { ver v olarak vektör<tam64, 4>; }   // E002
+işlev bitler(v: vektör<kesirli32, 4>) -> vektör<tam32, 4> { ver v olarak vektör<tam32, 4>; } // E002
+işlev main() -> tam32 { ver skalere(vektore()); }

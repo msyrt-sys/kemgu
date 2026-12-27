@@ -1,0 +1,9 @@
+işlev sına(s: metin) {
+    değişken n = metin_tam(s) olarak tam32;
+    değişken a: seçimlik<tam32> = değer(n);
+    değişken b: seçimlik<tam32> = bos_olustur(n);
+    göster(harita::<tam32, tam32>(a, |x: tam32| x + 1));
+    göster(filtre(a, |x: tam32| x > 0));
+    göster(bagla::<tam32, tam32>(a, |x: tam32| değer(x)));
+    yazdir_tam(ya_da_cagir(b, || 19));
+}

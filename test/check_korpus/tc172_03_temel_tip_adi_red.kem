@@ -1,0 +1,7 @@
+// [D-1205] Temel tip adı yapı ya da çeşit adı olamaz: tanım kabul ediliyor, ad her kullanımda yine temel tipi seçiyordu (T007).
+yapı KilitTutamacı { a: tam32; }   // T026
+çeşit karakter { a, b }            // T026
+yapı metin { a: tam32; }           // T026
+modül m { yapı DosyaTutamacı { a: tam32; } }   // T026
+yapı KilitTutamaci { a: tam32; }
+işlev main() -> tam32 { ver KilitTutamaci { a: 0 }.a; }

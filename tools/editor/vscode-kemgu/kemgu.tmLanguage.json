@@ -34,7 +34,7 @@
       "match": "0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*|[0-9][0-9_]*(?:\\.(?!\\.)[0-9_]*)?(?:[eE][+-]?[0-9_]*)?"
     },
     {
-      "match": "(işlev)[ \\t]+((?!(?:eğer|değilse|eşleş|için|iken|ver|değil|ve|veya|olarak|bölge|delege|geri_al|güvensiz|imha|kullan|çıplak|gerçekzamanlı|satıriçi_asm|görev|kanal|sabitsüre|tekkez|yetki|boş|seçimlik|sonuç|vektör|çeşit|değişken|dışa|genel|işlev|küresel|modül|özellik|sabit|uygula|yapı|doğru|yanlış|hiç|değer|hata|tamam|kendin|Dizi|bos|dtam16|dtam32|dtam64|dtam8|karakter|kesirli32|kesirli64|mantıksal|metin|tam16|tam32|tam64|tam8)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9]))[A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z_ÇĞİÖŞÜçğıöşü0-9]*)",
+      "match": "(işlev)[ \\t]+((?!(?:eğer|değilse|eşleş|için|iken|ver|değil|ve|veya|olarak|bölge|delege|geri_al|güvensiz|imha|kullan|çıplak|gerçekzamanlı|satıriçi_asm|görev|kanal|sabitsüre|tekkez|yetki|boş|seçimlik|sonuç|vektör|çeşit|değişken|dışa|genel|işlev|küresel|modül|özellik|sabit|uygula|yapı|doğru|yanlış|hiç|değer|hata|tamam|kendin|BariyerTutamacı|Dizi|DosyaTutamacı|KilitTutamacı|SemaforTutamacı|SoketTutamacı|bos|dtam16|dtam32|dtam64|dtam8|karakter|kesirli32|kesirli64|mantıksal|metin|tam16|tam32|tam64|tam8)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9]))[A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z_ÇĞİÖŞÜçğıöşü0-9]*)",
       "captures": {
         "1": {
           "name": "storage.type.declaration.kemgu"
@@ -45,7 +45,7 @@
       }
     },
     {
-      "match": "(yapı|çeşit|özellik)[ \\t]+((?!(?:eğer|değilse|eşleş|için|iken|ver|değil|ve|veya|olarak|bölge|delege|geri_al|güvensiz|imha|kullan|çıplak|gerçekzamanlı|satıriçi_asm|görev|kanal|sabitsüre|tekkez|yetki|boş|seçimlik|sonuç|vektör|çeşit|değişken|dışa|genel|işlev|küresel|modül|özellik|sabit|uygula|yapı|doğru|yanlış|hiç|değer|hata|tamam|kendin|Dizi|bos|dtam16|dtam32|dtam64|dtam8|karakter|kesirli32|kesirli64|mantıksal|metin|tam16|tam32|tam64|tam8)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9]))[A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z_ÇĞİÖŞÜçğıöşü0-9]*)",
+      "match": "(yapı|çeşit|özellik)[ \\t]+((?!(?:eğer|değilse|eşleş|için|iken|ver|değil|ve|veya|olarak|bölge|delege|geri_al|güvensiz|imha|kullan|çıplak|gerçekzamanlı|satıriçi_asm|görev|kanal|sabitsüre|tekkez|yetki|boş|seçimlik|sonuç|vektör|çeşit|değişken|dışa|genel|işlev|küresel|modül|özellik|sabit|uygula|yapı|doğru|yanlış|hiç|değer|hata|tamam|kendin|BariyerTutamacı|Dizi|DosyaTutamacı|KilitTutamacı|SemaforTutamacı|SoketTutamacı|bos|dtam16|dtam32|dtam64|dtam8|karakter|kesirli32|kesirli64|mantıksal|metin|tam16|tam32|tam64|tam8)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9]))[A-Za-z_ÇĞİÖŞÜçğıöşü][A-Za-z_ÇĞİÖŞÜçğıöşü0-9]*)",
       "captures": {
         "1": {
           "name": "storage.type.declaration.kemgu"
@@ -85,7 +85,7 @@
     },
     {
       "name": "storage.type.kemgu",
-      "match": "(?:Dizi|bos|boş|dtam16|dtam32|dtam64|dtam8|karakter|kesirli32|kesirli64|mantıksal|metin|seçimlik|sonuç|tam16|tam32|tam64|tam8|vektör)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
+      "match": "(?:BariyerTutamacı|Dizi|DosyaTutamacı|KilitTutamacı|SemaforTutamacı|SoketTutamacı|bos|boş|dtam16|dtam32|dtam64|dtam8|karakter|kesirli32|kesirli64|mantıksal|metin|seçimlik|sonuç|tam16|tam32|tam64|tam8|vektör)(?![A-Za-z_ÇĞİÖŞÜçğıöşü0-9])"
     },
     {
       "name": "storage.type.declaration.kemgu",

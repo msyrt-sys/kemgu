@@ -1643,7 +1643,7 @@ static void test_dosya_yaz_oku(void) {
     /* yaz + close + oku tum dosya -> uzunluk dogru */
     int rc = derle_ve_calistir(
         "i\xc5\x9flev main() -> tam32 { "
-        "de\xc4\x9fi\xc5\x9fken h: metin = dosya_ac(\"build/test_G_io.tmp\", \"yazma\"); "
+        "de\xc4\x9fi\xc5\x9fken h = dosya_ac(\"build/test_G_io.tmp\", \"yazma\"); "
         "dosya_yaz(h, \"merhaba\"); "
         "dosya_kapat(h); "
         "de\xc4\x9fi\xc5\x9fken icerik: metin = dosya_oku(\"build/test_G_io.tmp\"); "
@@ -1657,7 +1657,7 @@ static void test_dosya_boyut(void) {
     /* yaz "hi" (2 byte) -> boyut 2 -> int32 dondurelim */
     int rc = derle_ve_calistir(
         "i\xc5\x9flev main() -> tam32 { "
-        "de\xc4\x9fi\xc5\x9fken h: metin = dosya_ac(\"build/test_G_boyut.tmp\", \"yazma\"); "
+        "de\xc4\x9fi\xc5\x9fken h = dosya_ac(\"build/test_G_boyut.tmp\", \"yazma\"); "
         "dosya_yaz(h, \"hi\"); "
         "dosya_kapat(h); "
         "de\xc4\x9fi\xc5\x9fken b: tam64 = dosya_boyut(\"build/test_G_boyut.tmp\"); "
@@ -1671,7 +1671,7 @@ static void test_dosya_boyut(void) {
 static void test_dosya_yeniden_adlandir(void) {
     int rc = derle_ve_calistir(
         "i\xc5\x9flev main() -> tam32 { "
-        "de\xc4\x9fi\xc5\x9fken h: metin = dosya_ac(\"build/test_G_ren.tmp\", \"yazma\"); "
+        "de\xc4\x9fi\xc5\x9fken h = dosya_ac(\"build/test_G_ren.tmp\", \"yazma\"); "
         "dosya_yaz(h, \"ok\"); "
         "dosya_kapat(h); "
         "dosya_yeniden_adlandir(\"build/test_G_ren.tmp\", \"build/test_G_renamed.tmp\"); "
