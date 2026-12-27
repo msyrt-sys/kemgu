@@ -169,7 +169,8 @@ def olc(ikili, yol):
         uclu, = re.findall('^target triple = "(.*)"', ir, re.M)
         if uclu != konak_uclusu():
             raise ValueError(f"{yol} beklenmeyen hedef üçlüsü {uclu}")
-        onek = sorted(set(re.findall(r'^define [^@\n]+@"?([^.(\n"]+)\.[^(]+\(', ir, re.M)))
+        # `kdl.` derleyicinin kendi iç yardımcılarıdır (dizi erişimi, metin sayacı), modül öneki değil.
+        onek = sorted(set(re.findall(r'^define [^@\n]+@"?([^.(\n"]+)\.[^(]+\(', ir, re.M)) - {"kdl"})
         yapi = yaz({"önek": onek, "tanı": tani(ikili, yol)})
     rc, cikti = program(yol, ir, hedef != KONAK)
     ilk = cikti.decode("utf-8", errors="replace").split("\n")[:3] if cikti else []

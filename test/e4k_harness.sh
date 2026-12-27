@@ -35,6 +35,7 @@ for o in donus_saf donus_saf_modul kapanis_dizi; do for kip in "" --tahliye; do
   if ! diff -u test/e4k/$o.beklenen "$y.tablo" > "$y.fark"; then
     echo "🔴 E4K $c $o $kip: ρ yönlendirme tablosu beklenenden farklı"; cat "$y.fark"; fail=1
   else echo "E4K OK $c $o $kip yönlendirme $(wc -l < "$y.tablo") çağrı"; fi
+  python3 tools/derleme/ir_isaretle.py address "$y.ll" || { echo "🔴 IR işaretlenemedi"; fail=1; exit 1; }
   if [ -n "$RT_ASAN" ] && clang -w -fsanitize=address -g -x ir "$y.ll" -x none "$RT_ASAN" -lpthread -o "$y.bin" 2>/dev/null; then
     ASAN_OPTIONS=detect_leaks=0 "$y.bin" > "$y.out" 2>&1; r=$?
     if [ "$r" != 42 ] || grep -q "AddressSanitizer" "$y.out"; then echo "🔴 E4K $c $o $kip ASan: rc=$r"; head -20 "$y.out"; fail=1
@@ -71,6 +72,7 @@ else
   clang -std=c11 -g -O1 -fsanitize=thread -Iruntime -c runtime/kdl_runtime.c -o "$W/rt_tsan.o" || { echo "🔴 TSan runtime derlenemedi"; exit 1; }
   c=codegen
     "build/$c$EXE" --llvm test/e4k/gorev_buyume.kem > "$W/g_$c.ll" || { echo "🔴 $c gorev_buyume --llvm"; fail=1; exit 1; }
+    python3 tools/derleme/ir_isaretle.py thread "$W/g_$c.ll" || { echo "🔴 IR işaretlenemedi"; fail=1; exit 1; }
     clang -w -fsanitize=thread -x ir "$W/g_$c.ll" -x none "$W/rt_tsan.o" -lpthread -o "$W/g_$c" || { echo "🔴 $c gorev_buyume bağlama"; fail=1; exit 1; }
     iyi=0
     for r in 1 2 3; do

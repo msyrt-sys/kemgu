@@ -18,6 +18,8 @@ import random
 import subprocess
 import sys
 
+from ir_isaretle import isaretle
+
 TAM = {'tam8': (8, 1), 'tam16': (16, 1), 'tam32': (32, 1), 'tam64': (64, 1),
        'dtam8': (8, 0), 'dtam16': (16, 0), 'dtam32': (32, 0), 'dtam64': (64, 0)}
 YAPILAR = {'S1': [('a', 'tam64'), ('b', 'metin')], 'S2': [('u', 'dtam8'), ('m', 'mantıksal'), ('k', 'kesirli64')],
@@ -379,6 +381,8 @@ def kos(a, tohum):
             c = subprocess.run([a.derleyici, '--llvm', str(kaynak)], stdout=f, stderr=subprocess.PIPE, timeout=30)
         if c.returncode:
             return tohum, 'RET', c.stderr.decode('utf-8', 'replace')[:150]
+        if a.asan:
+            ll.write_text(isaretle(ll.read_text(encoding='utf-8')), encoding='utf-8')
         c = subprocess.run(['clang', '-w', *(['-fsanitize=address'] if a.asan else []), '-x', 'ir', str(ll), '-x', 'none',
                             a.runtime, '-o', str(ikili), '-lm', '-lpthread'], capture_output=True, encoding='utf-8', timeout=120)
         if c.returncode:

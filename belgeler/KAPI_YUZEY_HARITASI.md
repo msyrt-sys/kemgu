@@ -100,7 +100,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/olu_bolge` | 2 | olu_bolge, u045_tavan |
 | `test/ornekler` | 191 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+185) |
 | `test/ornekler/eski` | 2 | altin_cikti, u045_tavan |
-| `test/ornekler/programlar` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar` | 4 | dil_tanimi, kitap, u045_tavan, yigin_geri |
 | `test/ornekler/programlar/betik` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/depo` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/desen` | 3 | dil_tanimi, kitap, u045_tavan |
@@ -112,7 +112,7 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `test/ornekler/programlar/oyun` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/sanal` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/satranc` | 3 | dil_tanimi, kitap, u045_tavan |
-| `test/ornekler/programlar/sikistir` | 3 | dil_tanimi, kitap, u045_tavan |
+| `test/ornekler/programlar/sikistir` | 4 | dil_tanimi, kitap, u045_tavan, yigin_geri |
 | `test/ornekler/programlar/tablo` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/takvim` | 3 | dil_tanimi, kitap, u045_tavan |
 | `test/ornekler/programlar/zaman` | 3 | dil_tanimi, kitap, u045_tavan |

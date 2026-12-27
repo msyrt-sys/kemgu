@@ -60,6 +60,7 @@ olc() {   # $1 = etiket, $2 = derleyici
         echo "🔴 $et: fikstur linklenemedi"; hata=1
     fi
 
+    python3 tools/derleme/ir_isaretle.py address "$W/$et.ll" || { echo "🔴 IR işaretlenemedi"; exit 1; }
     if clang -fsanitize=address -x ir "$W/$et.ll" -x none build/kdl_runtime.o -o "$W/${et}a" 2>/dev/null; then
         timeout 60 $ASAN_RUN "$W/${et}a" >/dev/null 2>"$W/$et.err"; local arc=$?
         # ⚠ POZİTİF KANIT: ikili GERÇEKTEN koştu mu? Boş hata dosyası hem

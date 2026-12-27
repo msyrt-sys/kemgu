@@ -49,6 +49,7 @@ kapi() {   # $1 = etiket (C|S), $2 = derleyici
     if grep -q 'kdl\.tasi\|kdl_tahliye\|@kdl_[a-z_]*_r(' "$W/$et.duz.ll"; then kirmizi "[$et] --tahliye-yok çıktısında tahliye izi var"
     else echo "✓ [$et] --tahliye-yok çıktısı tahliye içermiyor"; fi
     # 3) davranış (ASan)
+    python3 tools/derleme/ir_isaretle.py address "$W/$et.ll" || kirmizi "[$et] IR işaretlenemedi"
     if ! $CC_ASAN $ASAN_FLAGS -g -w -c "$W/$et.ll" -o "$W/$et.o" 2> "$W/$et.cc"; then
         kirmizi "[$et] IR derlenemedi: $(head -3 "$W/$et.cc")"
     elif ! $CC_ASAN -std=c11 -Wall -Wextra -Wpedantic -g $ASAN_FLAGS -Iruntime -o "$W/$et.tt${EXE}" \
