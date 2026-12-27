@@ -18,14 +18,14 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `drivers/blok` | 192 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+186) |
 | `drivers/disk` | 188 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+182) |
 | `drivers/duzenle` | 161 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+155) |
-| `drivers/ekran` | 207 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+201) |
+| `drivers/ekran` | 208 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+202) |
 | `drivers/elf` | 178 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+172) |
 | `drivers/fs` | 194 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+188) |
 | `drivers/girdi` | 182 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+176) |
 | `drivers/kripto` | 189 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+183) |
 | `drivers/mavlink` | 188 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+182) |
 | `drivers/nvme` | 189 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+183) |
-| `drivers/ortak` | 204 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+198) |
+| `drivers/ortak` | 205 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+199) |
 | `drivers/pci` | 188 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+182) |
 | `drivers/ps2` | 190 | ag104, ag105, alan_uyari, altin_cikti, altin_sonuc, anotasyon (+184) |
 | `drivers/rpi` | 2 | rpi, u045_tavan |
@@ -37,18 +37,18 @@ Kapı listesi 6'dan uzunsa ilk 6'sı + kalan sayı gösterilir.
 | `drivers/virtio` | 184 | ag104, ag105, altin_cikti, altin_sonuc, anotasyon, arm_ag_yalitim (+178) |
 | `drivers/zaman` | 188 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+182) |
 | `kütüphane` | 8 | alan_uyari, altin_cikti, altin_sonuc, arayuz, birim, bozma_taramasi (+2) |
-| `runtime` | 189 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+183) |
+| `runtime` | 190 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+184) |
 | `runtime/kullanici/arm64` | 67 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+61) |
 | `runtime/kullanici/arm64/parcalar` | 67 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+61) |
 | `runtime/kullanici/ortak` | 148 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+142) |
 | `runtime/kullanici/x86_64` | 148 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+142) |
 | `runtime/kullanici/x86_64/parcalar` | 67 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+61) |
-| `runtime/mimari/arm64` | 81 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+75) |
+| `runtime/mimari/arm64` | 82 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+76) |
 | `runtime/mimari/arm64/kullanici` | 147 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+141) |
-| `runtime/mimari/arm64/rpi` | 42 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+36) |
+| `runtime/mimari/arm64/rpi` | 43 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_bosta106, arm_fat32 (+37) |
 | `runtime/mimari/x86_64` | 187 | ag104, ag105, altin_sonuc, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum (+181) |
 | `runtime/mimari/x86_64/kullanici` | 148 | ag104, ag105, arm_ag_yalitim, arm_bag_nesli, arm_blok_bolum, arm_bosta106 (+142) |
-| `selfhost` | 263 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+257) |
+| `selfhost` | 265 | ag104, ag105, ag_kosum, alan_uyari, altin_cikti, altin_sonuc (+259) |
 | `stdlib` | 199 | ag104, ag105, ag_kosum, altin_sonuc, anotasyon, arm_ag_yalitim (+193) |
 | `stdlib/kripto` | 194 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+188) |
 | `stdlib/kripto/cekirdek` | 194 | ag104, ag105, altin_sonuc, anotasyon, arm_ag_yalitim, arm_bag_nesli (+188) |
@@ -178,7 +178,7 @@ Ortak önkoşullar her ilgili satırda sayılır.
 
 | takım | kapı | dalga hedefi |
 |---|---:|---:|
-| test_tumu | 350 | 0 |
-| test_surucu_genis | 442 | 288 |
-| test_dayaniklilik | 23 | 9 |
+| test_tumu | 352 | 0 |
+| test_surucu_genis | 441 | 287 |
+| test_dayaniklilik | 33 | 10 |
 | Gerekçeli istisna | 94 | 2 |
