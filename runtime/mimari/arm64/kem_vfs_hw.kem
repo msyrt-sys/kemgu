@@ -993,12 +993,18 @@ işlev av_du_ac(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,metin> 
 }
 işlev av_ag_arayuzler() -> sonuç<mantıksal,metin> {
     değişken taban: tam64=vnet_bul();
-    eğer taban==0 { ver hata("ag arayuzu yok"); }
     değişken m: metin="virtio-net-mmio MAC ";
+    değişken mac: tam64=0;
+    eğer taban==0 {
+        eğer değil ae_bul() { ver hata("ag arayuzu yok"); }
+        güvensiz { mac=ae_mac; }
+        m="e1000e MAC ";
+    }
     değişken i: tam32=0;
     iken i<6 {
         eğer i>0 { m=metin_birlestir(m,":"); }
-        değişken b: tam32=(vnet_mac_bayt(taban,i) olarak tam32)&255;
+        değişken b: tam32=((mac>>(i*8)) olarak tam32)&255;
+        eğer taban!=0 { b=(vnet_mac_bayt(taban,i) olarak tam32)&255; }
         m=metin_birlestir(m,metin_kes("0123456789abcdef",b>>4,1));
         m=metin_birlestir(m,metin_kes("0123456789abcdef",b&15,1));
         i=i+1;
@@ -1100,7 +1106,7 @@ işlev av_ag_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
         eğer değil arm_ag_kira(&değişken yeni) { ver hata("ag DHCP zaman asimi"); }
         p.ag=değer(yeni); ver tamam(yeni);
     } hiç => { } }
-    değişken a: ArmAg=arm_ag_yeni(net_dev_testi());
+    değişken a: ArmAg=arm_ag_ac();
     eğer a.taban==0 { ver hata("ag arayuzu yok"); }
     eğer değil arm_ag_kira(&değişken a) { ver hata("ag DHCP zaman asimi"); }
     p.ag=değer(a);
@@ -1108,7 +1114,7 @@ işlev av_ag_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
 }
 işlev av_ag6_baglan(p: &değişken AvKabuk) -> sonuç<ArmAg,metin> {
     eşleş p.ag { değer(a)=>{ver tamam(a);} hiç=>{} }
-    değişken a: ArmAg=arm_ag_yeni(net_dev_testi());
+    değişken a: ArmAg=arm_ag_ac();
     eğer a.taban==0 { ver hata("ping6 ag arayuzu yok"); }
     ver tamam(a);
 }
@@ -4668,7 +4674,7 @@ işlev av_elf_ag_kur(d: &değişken KabukDisk,p: &değişken AvKabuk) {
     eğer dizi_boyut(d.elf_ag)>0 { ver; }
     değişken a: ArmAg=arm_ag_yeni(0);
     eşleş p.ag {
-        hiç=>{ eğer vnet_bul()!=0 { a=arm_ag_yeni(net_dev_testi()); } }
+        hiç=>{ a=arm_ag_ac(); }
         değer(eski)=>{ a=eski; }
     }
     a.tcp_dinle=yanlış; a.tcp_yanki=yanlış; a.gelen=hiç;

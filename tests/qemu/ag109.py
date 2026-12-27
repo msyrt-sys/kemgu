@@ -1,5 +1,6 @@
 """QMP bağlantı kaybını, konuğun gönderdiği gerçek paketlerle eşzamanla."""
 import argparse
+import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -39,7 +40,6 @@ class Tel:
 
     def tut(self, evre):
         if self.evre == evre:
-            self.evre = None
             self.devam.clear()
             self.dur.set()
             assert self.devam.wait(20), evre
@@ -73,6 +73,7 @@ class Tel:
             return self.dur.is_set()
         try:
             bekle('Tel '+self.evre, hazir, sure=18)
+            self.evre = None
             self.dur.clear()
             bag(q, False)
         finally:
@@ -152,18 +153,22 @@ def sanal(w, model, arm, adet, img=IMG):
         ag = ('-netdev', hat.qemu_netdev(), '-device', model+',id=nic,netdev=n0,mac='+MAC)
         if arm:
             sim = semboller(img.with_suffix('.elf'))
-            with kabuk_ac(w/'vm', img, ag=ag, acilista=lambda q: bag(q, False)) as (c, q, _):
-                if model == 'e1000e':
-                    bag(q, True)
-                    v = c.komut('ag dhcp istemci')
-                    assert b'ag arayuzu yok' in v and not t.kira, v
-                    print('ARM64 e1000e desteklenmiyor', v, flush=True)
-                    return
+            elf = w/'merhaba.elf'
+            derle('build/codegen', Path('test/kullanici/merhaba.kem'), elf, arm=True)
+            ek = ('-machine', 'highmem=off') if model == 'e1000e' else ()
+            with kabuk_ac(w/'vm', img, ag=ag, ek=ek, dosyalar={'bin': {elf.name: elf.read_bytes()}},
+                          acilista=lambda q: bag(q, False)) as (c, q, _):
+                ad = 'e1000e' if model == 'e1000e' else 'virtio-net-mmio'
+                c.komut('ag arayuzler', (ad+' MAC '+MAC+'\n').encode())
+                c.komut('baslat merhaba')
+                c.komut('sonuc', b'1\n')
 
                 def kaynak():
                     sk = sayac(q, w, sim['sk_alan'])
                     assert sk and not any(bellek(q, w, sk, 32*1024)[::1024])
-                    return sayac(q, w, sim['ael_bos']), sayac(q, w, sim['ael_dolu'])
+                    bos = sayac(q, w, sim['ael_bos'])
+                    assert bos == 3584 and not sayac(q, w, sim['ael_dolu'])
+                    return bos, 0
                 dene(t, q, lambda cmd: c.komut(cmd, sure=60), kaynak, True, len(veri), adet)
             fat = veri_fat(w/'vm/disk.img')
         else:
@@ -186,7 +191,12 @@ def sanal(w, model, arm, adet, img=IMG):
                     def kaynak():
                         v = seri_komut(s, 'sistem durum')
                         assert b'KAYNAK surec fd soket 0 0 0' in v, v
-                        return c.bos_cerceve(), c.heap()
+                        # kem_bump serbest havuzu da içerir. Canlı baytlardan
+                        # durum komutunun geçici bölgesini çıkar.
+                        satir, = re.findall(rb'^CANLI heap tur (\d+) (\d+)$', v, re.M)
+                        heap, gecici = map(int, satir)
+                        assert 0 < gecici < heap
+                        return c.bos_cerceve(), heap-gecici
                     dene(t, q, lambda cmd: seri_komut(s, cmd), kaynak, False, len(veri), adet)
                     seri_komut(s, 'sync')
             fat = Fat(usb[1].read())
