@@ -1,5 +1,6 @@
 girdi	satır	sütun
 dil/DT-BEL-001-1	dil	-
+dil/DT-BEL-001-3	dil	-
 dil/DT-BEL-002-1	dil	-
 dil/DT-BEL-003-1	dil	-
 dil/DT-BEL-004-1	dil	-
@@ -24,6 +25,8 @@ dil/DT-SOZ-001-2	dil	-
 dil/DT-SOZ-001-3	dil	-
 dil/DT-SOZ-002-1	dil	-
 dil/DT-SOZ-003-1	dil	-
+dil/DT-SOZ-003-2	dil	-
+dil/DT-SOZ-003-3	dil	-
 dil/DT-SOZDIZIM-001-1	dil	-
 dil/DT-SOZDIZIM-002-1	dil	-
 dil/DT-SOZDIZIM-003-1	dil	-
@@ -37,11 +40,13 @@ dil/DT-TIP-006-1	dil	-
 dil/DT-TIP-007-1	dil	-
 dil/DT-TIP-008-1	dil	-
 dil/DT-TIP-008-2	dil	-
-dil/DT-TIP-008-4	dil	-
+dil/DT-TIP-008-3	dil	-
 dil/DT-TIP-008-5	dil	-
+dil/DT-TIP-008-6	dil	-
 dil/DT-TIP-009-1	dil	-
 dil/DT-TIP-010-1	dil	-
 dil/DT-TIP-011-1	dil	-
+dil/DT-TIP-011-2	dil	-
 dil/DT-TIP-012-1	dil	-
 dil/DT-YER-001-1	dil	-
 dil/DT-YER-002-1	dil	-
@@ -172,10 +177,14 @@ test/check_korpus/tc159_05_vektor_yukle_ad.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc15_01_g002_g003_g004.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc15_02_g00x_temiz.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc160_01_generic_serit_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc160_01_goze_adresi_kacar.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc162_01_generic_vektor_neg_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc163_01_vektor_alanli_literal_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc164_01_birlesme_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc165_01_vektor_dizin_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc16_01_e013.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc170_01_yuk_eksik.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc170_03_generic_alici.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_01_mmio_yetki.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_03_cp005.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc18_01_drf.kem	insan,sonuç	insan,sonuç
@@ -1087,6 +1096,7 @@ test/stdlib/test_ag.kem	tanı	tanı
 test/stdlib/test_arama.kem	tanı	tanı
 test/stdlib/test_bariyer.kem	tanı	tanı
 test/stdlib/test_bit.kem	tanı	tanı
+test/stdlib/test_denetli.kem	tanı	tanı
 test/stdlib/test_dizi.kem	tanı	tanı
 test/stdlib/test_dosya.kem	tanı	tanı
 test/stdlib/test_eslem.kem	tanı	tanı
