@@ -19,13 +19,17 @@ Her boyun çıktısı ayrıca sınandı. Bunlar gerçek girdi büyüklükleridir
 
 | İş | 12500 | 25000 | 50000 | 100000 |
 |---|---:|---:|---:|---:|
-| hizli_sirala |25.31|23.02|29.05|29.95|
-| sirala |21.96|12.53|28.21|33.04|
-| ist_medyan ve ist_en_sik |22.62|25.99|33.94|42.60|
-| medyan ve en_sik |23.40|26.68|38.10|51.64|
-| birlestir_liste ve yansit |19.66|19.87|21.29|25.05|
-| JSON oku ve yaz |22.11|26.23|21.61|26.25|
-| regex degistir |28.32|38.76|35.86|56.87|
+| hizli_sirala |24.98|25.76|22.61|25.06|
+| sirala |20.59|23.95|25.60|26.10|
+| ist_medyan ve ist_en_sik |21.86|28.86|32.94|37.22|
+| medyan ve en_sik |20.36|18.83|24.18|27.22|
+| birlestir_liste ve yansit |23.75|22.96|18.27|24.80|
+| İlk ve son konum, sayma, bölme |21.03|24.40|26.07|28.89|
+| Eşlem arama ve silme |20.31|23.46|24.84|25.85|
+| Matris çarpımı (1 × n ve n × 1), toplama |22.41|20.86|26.28|21.38|
+| n tarihin haftanın günü toplamı |20.41|23.01|23.68|24.66|
+| JSON oku ve yaz |23.32|21.02|20.16|23.56|
+| regex degistir |27.06|30.23|34.55|63.76|
 
 İlk beş iş eski kodda 100 bin öğede 1 saniyeyi aştı (124). JSON ve regex aynı boyda
 180 ms sınırını aştı. Bunlar yerel teşhis eşikleridir. Paylaşımlı konakta süre kabul ölçütü yapılmadı.
@@ -36,7 +40,14 @@ JSON'da 100 bin bayt önce 608 ms, uzunluk önbelleğiyle 285 ms, bayt dizisinde
 D ölçümünde ortaya çıkan `oku_satirlar` da artık tek bayt dizisinden dilimliyor.
 İlk ölçümde 500 bin bayt 1 saniyeyi aştı. Bir milyon bayt, 200 bin satırdaki
 okuma ve sayıya çevirme işleminde CPU süresi 2.384.423 µs'den 11.279 µs'ye indi.
-Çağrı tablosu bu ikinci iyileştirmeden önceki C ölçümüdür.
+Birleşmeden sonra aynı harfi n kez tekrarlayıp sonunda farklı harf olan
+yarı uzunluktaki deseni aradık. Arama, sayma ve bölme birlikte 70,46 / 218,30 /
+751,85 / 2781,86 ms sürdü. Her adayda alt metin oluşturan döngüler yerine
+Knuth–Morris–Pratt önek tablosu kullanıldı. İlk ölçüm 100 bin baytta 23,35 ms,
+tekrar ölçümü yukarıda. Bayt dizisi ve eşleşmeler için ek bellek doğrusal.
+Son konum araması örtüşmeye izin verir. Sayma ve bölme eşleşme sonundan sürer.
+Python karşılaştırmasında boş ayraç, çok baytlı ayraç ve örtüşen desenler de var.
+
 `eslem_gecerli_mi` ve `benzersiz` yalnız eşitlik kabul eder. Sıra veya karma işlevi varsaymadan
 genel durumda çift karşılaştırması kaldı. Her işlev için ayrı artan veri boyu ölçülmedi.
 Ek uyum kapısında Python `cryptography` paketi gerekir.
@@ -93,11 +104,9 @@ Beklenen çıktı 8. `--check` ve `--llvm` başarılı. Clang -O0 ve -O2 alan ya
 `getelementptr %Özet` için `expected type` veriyor. Tanım ve okuma `%"Özet"` kullanıyor.
 Tekrar komutu `build/kemgu --llvm test/dilsinama110/acik/C110-001.kem | clang -O0 -x ir -c -o /dev/null -`.
 
-## 1.0 sonrası
-
 ## E · Kitap
 
-[Dizin](../../belgeler/kitap/dizin/kurallar.md) tanımdaki 39 başlığı da bir derse bağlıyor.
+[Dizin](../../belgeler/kitap/dizin/kurallar.md) birleşme sonrasında tanımdaki 40 başlığı da bir derse bağlıyor.
 Bağlantı denetimi her alt kuralın öğretildiğini göstermez. Doğrudan örneği eksik olan
 üç noktayı tamamladık. 04'te modülün küresel durumu ve P051, 09'da ham metin ile
 ters bölü, 10'da negatif kalan ve süreç çıkış kodunun ekrandaki çıktıdan farkı var.
@@ -123,3 +132,7 @@ işlemde görürse geçer. Örnek düzelirse `KAPANDI, taşı` ile durur.
 Atamayı kaldırma (15 → 2), 64 bit değerin üst bitini silme (17179869196 → 12)
 ve kapanışın UTF-8 metnini değiştirme (4 → 3) ayrı ayrı çıktı farkı verdi.
 Devam notu kapsamında A'da hatalı program, panik veya bellek taraması yapılmadı.
+
+## 1.0 sonrası
+
+Bu koşumda ayrıca uygulanacak bir madde ayrılmadı.

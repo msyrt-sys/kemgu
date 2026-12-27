@@ -11,4 +11,13 @@ işlev sına(s: metin) {
     yazdir_metin(kirp(s));
     yazdir_tam(say(s, "a"));
     dök(bul_tum(s, "a"));
+    için alt: ["aa", "aba", "aaba", "🙂", "ış", ""] {
+        göster(indeks(s, alt));
+        göster(son_indeks(s, alt));
+        yazdir_tam(say(s, alt));
+        dök(bul_tum(s, alt));
+        değişken parçalar = bol_metin(s, alt);
+        yazdir_tam(dizi_boyut(parçalar));
+        için x: parçalar { yazdir_metin(x); }
+    }
 }

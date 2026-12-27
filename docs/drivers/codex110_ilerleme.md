@@ -37,3 +37,8 @@ DT-SOZ-003 okumalarında renk örneğinin tırnak öncesi ters bölüyü yanlı�
 - [x] Devam notuna göre yalnız iyi biçimli örneklerde derleme ve çıktı denetimi. `--uzun --denetle` ve `--uzun` ile 781/781 geçti. -O0 ve -O2 toplam 1.562 doğru çıktı, iki işçiyle 90,81 sn.
 - [x] `calistir_dilsinama110` 3,73 sn, 27/27. Üç geçerli bozma da yanlış çıktıda yakalandı. C110-001 için ayrı açık örnek doğrulandı. Kayıt geçti, seçici `test_tumu` önerdi.
 - [x] Üretecin ilk halinde tek kullanımlık bilet bir kolda tüketilmiyordu (L001). Kuruluşu tüketildiği kola alındı. Bu bir derleyici bulgusu değil.
+
+### C takibi · 19.07–19.11
+
+- [x] Birleşmeden gelen dosya testi geçici dizinde kendi kaynağını bulamadı. Aynı dizin düzeninde kaynak kopyasıyla açık ve kapalı tutamaç denetimi geçti.
+- [x] Ölçek deneyi 11 işe çıktı. 100 bin baytlık aramada eski kod bir saniyeyi aştı. Önek tablosuyla 23,35 ms ölçüldü. 16.000 rastgele ve 43 sınır örneği, ek eşler, `calistir_stdlib_check` ve kısa kapılar yeşil. Seçim `test_tumu`.
