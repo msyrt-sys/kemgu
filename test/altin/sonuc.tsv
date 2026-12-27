@@ -843,6 +843,9 @@ test/cg_korpus/cg_kod_metin.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kol_ifade.kem	484c43a3afbbe471b596708a6df6c03d5da737253b330f1afcf57cb78df1f925	bölge	-	-	-	{"dizi":"G","ortam":""}
 test/cg_korpus/cg_kol_ifade.kem	=	yapı	-	-	-	{"imza":["art:void","main:i32","tuket:i32"],"volatile":0}
 test/cg_korpus/cg_kol_ifade.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_kosul_yigin.kem	a7b47dc743b7ff436cd6ecb3f440ad1b8cf9ff967f49d0510f66d8433413b576	bölge	-	-	-	{"dizi":"GGGGG","ortam":"B"}
+test/cg_korpus/cg_kosul_yigin.kem	=	yapı	-	-	-	{"imza":["N.al:i32","birlik:i32","cesit_oku:i32","deger_oku:i32","eleman:i32","eleman_al:i32","erken_ver:i32","gecici_adresi:i32","generic$i64:i32","generic:i32","govde:i32","goze_adresi:i32","ic_ice:i32","ic_uzun:i32","kapanis:i32","kapanis_govdesi:i32","kisa_ve:i32","kisa_veya:i32","kutu_bak$i32:i1","kutu_bak$i64:i1","kutu_bak:i1","lambda_0:i32","lambda_1:i32","literal:i32","main:i32","metot:i32","oku:i32","sec_oku:i32","sec_yap:{i8,%N}","secimlik:i32","vek:<4xi32>","vektorlu:i32","yap:{i32,i32}"],"volatile":0}
+test/cg_korpus/cg_kosul_yigin.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_kosulda_yapi_literali.kem	c08f005441c3e2cf95ded15417e7997ff3e91756d933b0428f78462257f5de3d	bölge	-	-	-	{"dizi":"GGG","ortam":""}
 test/cg_korpus/cg_kosulda_yapi_literali.kem	=	yapı	-	-	-	{"imza":["H.bul:{i8,i32}","f:i32","main:i32"],"volatile":0}
 test/cg_korpus/cg_kosulda_yapi_literali.kem	=	çalışma	42	boş	[]	-
@@ -1379,6 +1382,8 @@ test/check_korpus/tc160_02_generic_serit_ok.kem	29a7e756fab4a9de602e6b10b46b7300
 test/check_korpus/tc160_02_goze_adresi_kabul.kem	9e3600a02b8de0c2dac9d3c00404b93f2030810e0d1b0a3945178c9c46e61452	tanı	-	-	["OK"]	-
 test/check_korpus/tc162_01_generic_vektor_neg_red.kem	2c69fac1abf7e00515f5baf3462db8cb85e5d43683fc432f2cf3a7fe176402db	tanı	-	-	["T003:4:55","T003:5:49","T003:6:37","T003:7:67","T003:8:40","T003:10:30","T003:11:37","T003:12:50","T003:13:53"]	-
 test/check_korpus/tc163_01_vektor_alanli_literal_red.kem	99a9b11daace93ef4677f302ac188258342d2d98893cbacf1e5186a057cdf76b	tanı	-	-	["T001:21:15","T001:22:15","T001:23:15","T001:25:15","T001:26:15","T001:27:20","T001:28:21","T001:29:13","T001:30:13","T001:31:44","T001:32:32","T001:33:32","T001:34:32","T001:35:41","T013:36:34","T001:38:13","T001:39:5","T001:40:5","T001:41:25","T013:42:43","T001:43:39","M004:44:32","M004:45:26","M004:46:26"]	-
+test/check_korpus/tc165_01_vektor_dizin_red.kem	7735920be31acb819af88f34e32c30e8ab27da57324d477db94baaae9869e3bb	tanı	-	-	["T008:5:50","T008:6:37","T008:7:55","T008:8:73","T008:9:61","T008:10:36","T008:11:38","T008:12:62","T008:13:53","T008:14:49","T007:15:55","T027:16:36"]	-
+test/check_korpus/tc165_02_vektor_dizin_kabul.kem	d3974b27bf98022594369bc79b4bf7e92dd0a381e178154a99d8c6ddbe9cd823	tanı	-	-	["OK"]	-
 test/check_korpus/tc16_01_e013.kem	51eee3c9daf3194b052b55ff089a9a0f7a37e23872a650c33edb5daaa63afb2b	tanı	-	-	["E013:12:15"]	-
 test/check_korpus/tc17_01_mmio_yetki.kem	d052a7ccc4254573b8c9996d62f125eab1598be77cf8c1b4e36abe02954d529e	tanı	-	-	["MM001:6:37","MM002:12:38","MM003:18:41","CP004:24:13"]	-
 test/check_korpus/tc17_02_mmio_temiz.kem	68bbc99afe06f3dc0d114b162db951dcb5cd9ce78f750e9539f495e7ee5d9589	tanı	-	-	["OK"]	-

@@ -40,8 +40,9 @@ dil/DT-TIP-006-1	dil	-
 dil/DT-TIP-007-1	dil	-
 dil/DT-TIP-008-1	dil	-
 dil/DT-TIP-008-2	dil	-
-dil/DT-TIP-008-4	dil	-
+dil/DT-TIP-008-3	dil	-
 dil/DT-TIP-008-5	dil	-
+dil/DT-TIP-008-6	dil	-
 dil/DT-TIP-009-1	dil	-
 dil/DT-TIP-010-1	dil	-
 dil/DT-TIP-011-1	dil	-
@@ -178,6 +179,7 @@ test/check_korpus/tc160_01_generic_serit_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc160_01_goze_adresi_kacar.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc162_01_generic_vektor_neg_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc163_01_vektor_alanli_literal_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc165_01_vektor_dizin_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc16_01_e013.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_01_mmio_yetki.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_03_cp005.kem	insan,sonuç	insan,sonuç

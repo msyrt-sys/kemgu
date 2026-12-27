@@ -1052,12 +1052,17 @@
 - [x] (KAPANDI D-1043) G108 [S] (D-1040, H2) `kesirli64 → dtam64` dönüşümü aralık dışında tanımsız (LLVM `fptoui`); dil tanımı doyurma ya da panik demeli.
 - [x] G109 (✓ D-1110) [S] (D-1040, H3) `B goze adresi buyume`: `&d[i]` (Dizi) öğenin kopyasını gösterir. Dil tanımı böyle yazıyor (DT-OMUR); öğe yeri
       isteyen kullanım için derleyici uyarısı düşünülmeli.
-- [ ] G170 [S] (D-1110 sırasında ölçüldü, eski, SESLİ) vektörde `v[0]` denetimden geçiyor ("OK"), üretilen IR geçersiz (`kdl_dizi_al_tam(ptr <4 x i32>)`, clang reddi).
+- [ ] G225 [S] (D-1161 sırasında ölçüldü, eski) `==`/`!=` bileşik değerlerde denetimden geçiyor. SESLİ: yapı, çeşit, `seçimlik`, kapanış ve vektör `--check`te "OK", IR geçersiz
+      (`icmp eq %K`; vektörde `<N x i1>`). SESSİZ: `Dizi` ve `&x` içeriği değil ADRESİ karşılaştırıyor (`[1] == [1]` yanlış). KARAR: Dizi için T003 mü, belgeli kimlik mi?
+      Ötekiler bugün hiç derlenmediği için T003 yalnız tanıyı öne alır; vektörde öneri `vektor_esit`.
+- [ ] G226 [S] (D-1161 sırasında ölçüldü, eski, SESLİ) `v olarak tam32` ve `3 olarak vektör<tam32, 4>` denetimden geçiyor, IR geçersiz (`cast_kontrol` vektörü "başka kuralın işi"
+      sayıyor); `v olarak vektör<tam64, 4>` derleniyor ama belgede yok. Öneri: vektörden/vektöre `olarak` E002; şerit genişletme ayrı karar.
+- [x] G170 (✓ D-1161; "SESLİ" eksikti: `r = &v; r[0]` derlenip çöküyordu) [S] (D-1110 sırasında ölçüldü, eski, SESLİ) vektörde `v[0]` denetimden geçiyor ("OK"), üretilen IR geçersiz (`kdl_dizi_al_tam(ptr <4 x i32>)`, clang reddi).
       Ya `v[i]` `vektor_eleman_al`a inmeli ya da denetleyici T0xx ile reddetmeli; `&v[i]` de aynı yoldan.
 - [x] G172 (✓ 2026-12-26: varsayılan `yerlesik.md`de, örnek şeritten bağımsız) [S] (D-1110 sırasında ölçüldü, D-1076'dan beri) `calistir_anotasyon` kırmızı: `cg_vektor_yukle.kem:98` `f: vektör<kesirli32, 2> = vektor_doldur(0.5)` annotasyonu silinince
       42 → 9, sessiz. Bağlamsız `vektor_doldur` 4 şerit varsayar (D-1037), `vektor_yukle` ise V011 verir. Karar: `vektor_doldur` da V011 versin (kabul edilen programı daraltır)
       ya da 4 şerit dil tanımına yazılsın ve örnek şeritleri tek tek sınasın.
-- [ ] G171 [M] (D-1110 sırasında ölçüldü, eski, ÇÖKME) `iken` KOŞULUNDAKİ geçici yığını her turda büyütüyor: `iken d[0].a + i < 5000000` (d: Dizi<yapı>) `-O0/-O1/-O2`de
+- [x] G171 (✓ D-1160) [M] (D-1110 sırasında ölçüldü, eski, ÇÖKME) `iken` KOŞULUNDAKİ geçici yığını her turda büyütüyor: `iken d[0].a + i < 5000000` (d: Dizi<yapı>) `-O0/-O1/-O2`de
       SEGFAULT; `iken f(&d[0]) + i < n` yalnız `-O0`da. D-753/D-763 yığın kaydını gövdenin başında alıyor, koşul onun dışında. Öneri: `yigin_kaydet` döngü başlığına
       (koşuldan önce) taşınsın; bütün döngülerin IR'ı değişir, altın yapı tablosu ve kabuk süresi yeniden ölçülmeli.
 - [x] G111 (✓ D-1054) [S] (D-1044, H2) desen yolu iki parçalıdır: `eşleş e { lib::E::A(n) => ..}` P220; `E` seçili alınmalı ya da yalın yazılmalı. Üç parçalı
@@ -6552,3 +6557,22 @@
 - 2026-12-26 — **D-1143 (G185): `runtime/kdl_kanal.c`/`.h` kaldırıldı.** Sayım: tek kullanıcı `test/bare_metal/kanal_arm.c` (`calistir_kanal_test_arm`). Örnek artık çekirdeğin kendi kanalını
   (`kem_heap.kem` kanal bölümü, `cekirdek_bolum.py` ile ayrılıp arm64'e derlenir) bağlıyor; iki görev, kapasite 3, 10 ileti yeşil (KVM'de gerçek ARM çekirdeği). Boş işaretçi dönen yol
   dosyayla birlikte gitti: ortak kanal ya kurulur ya panik verir. `selfhost/codegen.kem` satır 7533'teki yorum eski dosya adını anıyor (bu dalda dokunulmadı).
+- 2026-12-27 D-1160 (G171, H3, ÇÖKME): `iken` KOŞULUNUN açtığı yığın yuvası da her turda geri veriliyor. D-763 kaydı gövdenin başında alıyordu, koşul onun
+  dışındaydı: `iken d[0].a + i < n` her turda 16 bayt bırakıp uzun döngüde SEGFAULT veriyordu. Ölçüm: 27 şekil × (`-O0`, `-O2`) × (8 MB, 256 KB yığın) × (`--tahliye`
+  var, yok), 5 milyon tur. Önce 17 şekil çöküyordu (yapı öğesi, `&d[0]`, `&g()`, yapı/birlik/`seçimlik` argümanı, kapanış çağrısı, `ve`/`veya`nın iki yanı, generic,
+  vektör, kapanış gövdesindeki döngü, erken `ver`li döngü); üçü yalnız `-O0`da. Şimdi hepsi geçiyor. Sağlam çıkanlar: `için` koleksiyonu (bir kez hesaplanır),
+  `eşleş` konusu ve gövde içindeki her şey (D-763 kaydı kapsıyor), `iken doğru`nun tahliyeli biçimi. Dilde `devam`/`kır` yok.
+  Çözüm: döngüden ÖNCE bir kayıt; koşul yuva açtıysa gövde sonu ona döner, açmadıysa kayıt eskisi gibi gövdenin başında (LLVM aynı bloktaki çifti siler; baştaki
+  kullanılmayan kayıt da silinir). Geri alma yine yalnız gövdenin sonunda, yani D-763'ün kesme tuzağı açılmadı. "Yuva açtı mı" sorusunu ağaçtan tahmin yok:
+  bütün `alloca`lar tek yerden (`yuva_ac`) geçiyor ve sayılıyor. Yuvaları işlev girişine taşımak elendi: IR akarak yazılıyor, giriş bloğu koşuldan önce kapanıyor.
+  Yapısal kapı: `calistir_yigin_geri` artık IR'da döngü içi her `alloca` için, ondan ÖNCE alınmış kayda dönen geri alma arıyor (`tools/derleme/yigin_dongu.py`,
+  baskınlık çözümlemesi); 390 korpus birimi + birleşik kabuk; ayrıca `cg_kosul_yigin.kem`i 5 milyon tur ve 256 KB yığınla koşuyor. Depodaki IR veren 2518
+  `.kem`de korumasız `alloca` 843 → 0 (95 dosya; çekirdekte `gz_baslik`, `gz_yaz_govde`, `kb_ac`, `kd_iz_ozet` dahil). Sabotaj: eski derleyicide kapı 3/9; bir
+  `alloca` elle yazılınca (sayaç atlanınca) kırmızı.
+  Bedel: IR +%0,6; birleşik kabuğun metin kesimi 56 bayt KÜÇÜLDÜ; CPU süresi (hızlı çekirdek, 11 yinelemenin ortancası) kendi `--llvm` 283 → 283 ms, `--check`
+  140 → 140, kabuk 604 → 604 ve 334 → 332; çıktı aynı.
+- 2026-12-27 D-1161 (G170, H3): VEKTÖR DİZİ DEĞİLDİR. `v[i]` okuma, yazma ve `&v[i]` T008; `v.alan` T007; `için x: v` T027. Üçü de `--check`ten geçiyordu. Kayıt "sesli, IR
+  geçersiz" diyordu; ölçüm daha kötüsünü buldu: başvuru üzerinden (`r = &v; r[0]`, `&vektör<..>` parametresi, `(&v)[0]`) IR da geçerliydi ve çalışma zamanı vektörün
+  baytlarını dizi başlığı sanıyordu: güvenli kodda SEGFAULT (çıkış 139, `-O0` ve `-O2`). Tek satır: `bilesik_deger_mi` vektörü de sayıyor; üç denetim de ona sorar. `v[i]`yi `vektor_eleman`a indirmek seçilmedi: yeni
+  sözdizimi 1.0 kapsamını genişletir, yazma biçimi de şeridi yerinde değiştirme anlamı ister. Kural DT-TIP-008'de. Örnekler: tc165_01 (12 red), tc165_02 (`Dizi<vektör>`
+  dizinleme, gezme, yerleşikler). Yeni: G225, G226.
