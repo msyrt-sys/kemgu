@@ -1,0 +1,13 @@
+// [D-1165] G130: kod noktası olmayan `karakter` (eksi, U+10FFFF üstü, vekil) U+FFFD yazılır. Öncesinde konak bozuk 4 bayt yazıyor, çekirdek hiçbir şey yazmıyordu.
+işlev main() -> tam32 {
+    yaz_karakter((0 - 1) olarak karakter);
+    yaz_karakter(1114112 olarak karakter);
+    yaz_karakter(55296 olarak karakter);
+    yaz_karakter(57343 olarak karakter);
+    yazdir_karakter(2147483647 olarak karakter);
+    yaz_karakter(55295 olarak karakter);
+    yaz_karakter(57344 olarak karakter);
+    yazdir_karakter(1114111 olarak karakter);
+    yazdir_karakter(287 olarak karakter);
+    ver 0;
+}

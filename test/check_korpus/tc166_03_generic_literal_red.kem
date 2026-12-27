@@ -1,0 +1,39 @@
+// [D-1164] Generic gövde `T`yi sayı işleminde kullanıyorsa T sayı olmayan tiple (T003), kesirli sabitle kullanıyorsa tamsayıyla (T001) bağlanamaz.
+yapı K { a: tam32; }
+çeşit Renk { Kirmizi, Mavi }
+işlev isaret<T>(x: T) -> tam32 { eğer x < 0 { ver 0 - 1; } ver 1; }
+işlev yarisi<T>(x: T) -> T { ver x / 2; }
+işlev eksi<T>(x: T) -> T { ver -x; }
+işlev kare_arti<T>(x: T) -> T { ver x * x + 1; }
+işlev kare<T>(x: T) -> T { ver x * x; }
+işlev bir_bucuk<T>(x: T) -> T { ver x * 1.5; }
+işlev dolayli<T>(x: T) -> T { ver yarisi(x); }
+işlev topla<T>(a: T) -> T { ver a + a; }
+işlev kucuk<T>(a: T, b: T) -> mantıksal { ver a < b; }
+işlev main() -> tam32 {
+    değişken k = K { a: 1 };
+    değişken v: vektör<tam32, 4> = vektor_doldur(3);
+    değişken a = isaret("a");                                                     // T003
+    değişken b = yarisi(k);                                                       // T003
+    değişken c = eksi("a");                                                       // T003
+    değişken d = kare_arti(v);                                                    // T003
+    değişken e = kare("a");                                                       // T003
+    değişken f = yarisi(v);                                                       // T003
+    değişken g = bir_bucuk(4);                                                    // T001
+    değişken h = yarisi(Renk::Mavi);                                              // T003: yüksüz çeşitte `==` var, sayı işlemi yok
+    değişken i = dolayli("a");                                                    // T003: istek aktarılır
+    // G232: sayı olmayan her tip; önce yalnız metin ve bileşikler sorulurdu.
+    değişken j = topla(doğru);                                                    // T003
+    değişken l = topla('a');                                                      // T003
+    değişken m = topla(&k.a);                                                     // T003
+    değişken n = topla(yazdir_tam);                                               // T003
+    değişken o = topla("a");                                                      // T003
+    değişken q = kucuk('a', 'b');                                                 // T003
+    değişken r = eksi(doğru);                                                     // T003
+    değişken u = bir_bucuk('a');                                                  // T003: kesirli sabitle, ama sayı bile değil
+    güvensiz { değişken y = topla((&k.a) olarak *tam32); }                        // T003
+    değişken z: tekkez<tam32> = tekkez_olustur(1);
+    değişken w = topla(z);                                                        // T003, LR002: T lineer olamaz
+    imha(z);
+    ver vektor_topla(kare(v)) + topla(21) + (topla(1.5) olarak tam32) + ifşa(topla(sabitsüre_olustur(3)));
+}

@@ -283,6 +283,23 @@ static void T30_yazdir_karakter_turk_g(void) {
                kdl_uart_pl011_mock_buf[2] == '\n');
 }
 
+/* [D-1165] G130: kod noktasi olmayan deger U+FFFD (konak kdl_runtime.c ile ayni) */
+static void T30b_yaz_karakter_gecersiz(void) {
+    static const int32_t kotu[5] = { -1, INT32_MIN, 0x110000, 0xD800, 0xDFFF };
+    int tamam = 1;
+    for (int i = 0; i < 5; i++) {
+        kdl_uart_pl011_mock_temizle();
+        kdl_yaz_karakter(kotu[i]);
+        if (kdl_uart_pl011_mock_pos != 3 ||
+            memcmp(kdl_uart_pl011_mock_buf, "\xEF\xBF\xBD", 3) != 0) tamam = 0;
+    }
+    kdl_uart_pl011_mock_temizle();
+    kdl_yaz_karakter(0x10FFFF);
+    if (kdl_uart_pl011_mock_pos != 4 ||
+        memcmp(kdl_uart_pl011_mock_buf, "\xF4\x8F\xBF\xBF", 4) != 0) tamam = 0;
+    test_sonuc("yaz_karakter gecersiz kod -> U+FFFD, U+10FFFF gecerli", tamam);
+}
+
 /* === D2: oku_karakter (mock RX) === */
 
 static void T31_oku_karakter_basit(void) {
@@ -383,6 +400,7 @@ int main(void) {
     T25_yazdir_karakter_ascii(); T26_yazdir_karakter_2byte();
     T27_yazdir_karakter_3byte(); T28_yazdir_karakter_4byte();
     T29_yaz_karakter_no_satir(); T30_yazdir_karakter_turk_g();
+    T30b_yaz_karakter_gecersiz();
 
     puts("\n--- D2: oku_karakter ---");
     T31_oku_karakter_basit(); T32_oku_karakter_yuksek_bit();

@@ -139,7 +139,7 @@ def b_generic(u):
 
 
 def b_opak(u):
-    """Kısıtsız tip parametresiyle işlem."""
+    """Kısıtsız tip parametresiyle işlem. `+` burada yok: gövdede geçerlidir, sayı olmayan tiple çağrı reddedilir (D-1164, tc166_03)."""
     a = [v for v in u.gorunen(lambda v: v.t[0] == 'T' and not v.ref) if not u.bag.tps.get(v.t[1])]
     if not a:
         raise Olmaz

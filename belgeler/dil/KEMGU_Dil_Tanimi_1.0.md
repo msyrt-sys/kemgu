@@ -120,6 +120,8 @@ L014, dosya sonuna kadar kapanmayan ham metin L015 ile reddedilir.
 Tek tırnak tek karakteri sınırlar.
 Taşınabilir karakter örneğinde tek bayt kullanılır. Çok baytlı literal ilk UTF-8 baytını verir. Bu durum
 [açık kararlarda](#kararlar) ele alınır.
+`yaz_karakter` ve `yazdir_karakter` değeri UTF-8 olarak yazar; kod noktası
+olmayan değer (eksi, U+10FFFF üstü, vekil aralığı) yerine U+FFFD yazılır.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -339,6 +341,7 @@ daraltması üst bitleri atar. İşaretli genişletme işareti korur.
 `kesirli32`ye kayıplı dönüşüm E004 verir. `metin` için ayrıştırma gerekir.
 Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır. Sonuç hedefe
 sığmıyorsa hedefin en yakın sınırıdır; sayı olmayan değer (NaN) 0 verir.
+Vektörden ya da vektöre `olarak` yoktur (E002).
 Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
 NaN hiçbir sayıya, kendine de eşit değildir: `!=` doğru, öteki
 karşılaştırmalar yanlış verir.
@@ -377,6 +380,14 @@ işlev main() -> tam32 {
 işlev main() -> tam32 {
     değişken x = "1" olarak tam32;
     ver 0;
+}
+```
+
+<!-- ret E002 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(3);
+    ver v olarak tam32;
 }
 ```
 
@@ -625,21 +636,6 @@ değişebilirlik, işlevde parametre sırası ve dönüş tipi eşleşir. Sarıc
 tipler iç tiplerine, vektör ayrıca şerit sayısına bakar. Tip parametresi
 somutlaşana kadar bazı karşılaştırmalar ertelenir.
 
-`==` ve `!=` sayı, `mantıksal`, `karakter`, `metin`, yük taşımayan çeşit
-ve adreslerde tanımlıdır. Yapı, yüklü çeşit, `seçimlik`, `sonuç`, işlev,
-görev, kanal ve lineer değerde T003 verilir: alanlar ayrı ayrı
-karşılaştırılır, varyant `eşleş` ile sorulur.
-
-<!-- ret T003 satir=4 -->
-```kemgu
-yapı Nokta { x: tam32; }
-işlev main() -> tam32 {
-    değişken n = Nokta { x: 1 };
-    eğer n == n { ver 1; }
-    ver 0;
-}
-```
-
 <!-- kos cikis=0 -->
 ```kemgu
 işlev arti(n: tam32) -> tam32 { ver n + 1; }
@@ -799,6 +795,74 @@ işlev main() -> tam32 {
 ```kemgu
 yapı Dugum { n: tam32; sonraki: seçimlik<Dugum>; }
 işlev main() -> tam32 { ver 0; }
+```
+
+<a id="dt-tip-013"></a>
+
+### DT-TIP-013 Eşitlik ve generic işlem
+
+`==` ve `!=` sayı, `karakter`, `mantıksal` ve hiçbir varyantı yük
+taşımayan çeşit değerini, `metin`in ise içeriğini karşılaştırır. `&T` ve
+`*T` adres karşılaştırır. Yapı, yüklü çeşit, `seçimlik`, `sonuç`,
+`Dizi`, vektör, işlev, görev, kanal, `yetki` ve `tekkez` değerinde
+eşitlik yoktur (T053): alanlar tek tek, öğeler döngüde karşılaştırılır,
+varyant `eşleş` ile ayrılır, vektörde `vektor_esit` kullanılır, `tekkez`
+değer önce `kullan` ile açılır.
+
+Generic gövdedeki işlem, tip parametresinin bağlandığı tiple çağrı
+yerinde sorulur. Gövde `T` değerlerini `==` ile karşılaştırıyorsa `T`
+eşitliği olan bir tip (T053), sayı işleminde kullanıyorsa sayı olur
+(T003). İleti işlevi ve tipi anar. Gövdedeki tamsayı literali `T`nin
+tipini alır; kesirli literal `T`nin kesirli olmasını ister (T001).
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev icerir<T>(d: Dizi<T>, x: T) -> mantıksal {
+    için e: d { eğer e == x { ver doğru; } }
+    ver yanlış;
+}
+işlev yarisi<T>(x: T) -> T { ver x / 2; }
+çeşit Renk { Kirmizi, Mavi }
+işlev main() -> tam32 {
+    eğer icerir(["bir", "iki"], "iki") { yazdir_tam(1); }
+    eğer icerir([Renk::Mavi], Renk::Mavi) { yazdir_tam(2); }
+    yazdir_tam(yarisi(5));
+    yazdir_tam((yarisi(5.0) * 10.0) olarak tam32);
+    ver 0;
+}
+```
+```cikti
+1
+2
+2
+25
+```
+
+<!-- ret T053 satir=4 -->
+```kemgu
+yapı K { n: tam32; }
+işlev main() -> tam32 {
+    değişken k = K { n: 8 };
+    eğer k == k { ver 1; }
+    ver 0;
+}
+```
+
+<!-- ret T053 satir=5 -->
+```kemgu
+çeşit Olay { Dur, Git(tam32) }
+işlev ilk_mi<T>(d: Dizi<T>, x: T) -> mantıksal { ver d[0] == x; }
+işlev main() -> tam32 {
+    değişken d: Dizi<Olay> = [Olay::Dur];
+    eğer ilk_mi(d, Olay::Dur) { ver 1; }
+    ver 0;
+}
+```
+
+<!-- ret T003 satir=2 -->
+```kemgu
+işlev yarisi<T>(x: T) -> T { ver x / 2; }
+işlev main() -> tam32 { yazdir_metin(yarisi("a")); ver 0; }
 ```
 
 ## Adlar ve modüller

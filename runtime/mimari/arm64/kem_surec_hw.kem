@@ -815,6 +815,7 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
         eğer kg_oku64(d+80)==0 { ael_dilimler(ael_bit(r)); }
         eğer kg_oku64(d+80)==0 { ver yanlış; }
         sebep=kg_oku64(d+80)-1; kg_yaz64(d+80,0);
+        kbk_is=kbk_is+1;
         eğer sebep==6 {
             değişken va: tam64=kg_oku64(r+152);
             eğer va>=KG_ELF_HEAP ve ael_buyut(r,va) { ver yanlış; }
@@ -835,7 +836,8 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
             sonuc=afd_vekil(r);
             kap_ttbr_sec(eski); kak_irq_geri(f);
         }
-        eğer sonuc==AFD_BEKLIYOR { kg_yaz64(kg_oku64(r)+248,kg_oku64(kg_oku64(r)+248)-4); }
+        // Yalnız beklemeyi yineleyen dilim iş değildir (kbk_bekle).
+        eğer sonuc==AFD_BEKLIYOR { kg_yaz64(kg_oku64(r)+248,kg_oku64(kg_oku64(r)+248)-4); kbk_is=kbk_is-1; }
         değilse { kg_yaz64(kg_oku64(r),sonuc); }
     }
     ver yanlış;

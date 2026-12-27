@@ -1,0 +1,70 @@
+// [D-1166] Tahliye bölgesi R geç açılır: döngü kendi bölgelerinde eşik kadar yer harcayana dek sıradan döngüdür. Kapı bunu birkaç eşikte
+// ASan ile koşar; sonuç eşikten bağımsızdır. Ham yazımlar R açılmadan önce, açılırken ve dış döngünün R'si etkinken yapılır.
+yapı Kap { xs: Dizi<tam64>; }
+işlev koy(adr: tam64, k: Kap) -> tam32 { güvensiz { değişken p: *Kap = adr olarak *Kap; *p = k; } ver 0; }
+işlev oku(adr: tam64) -> tam64 { değişken k: Kap = Kap { xs: [0, 0] }; güvensiz { değişken p: *Kap = adr olarak *Kap; k = *p; } ver dizi_al(k.xs, 0); }
+işlev yap(i: tam64) -> Dizi<tam64> { değişken d: Dizi<tam64> = [i, i]; değişken j: tam32 = 0; iken j < 200 { dizi_ekle(d, i); j = j + 1; } ver d; }
+// ham yazım bir kez (tur == n0), sonra m tur çöp: eşik ortada aşılır
+işlev uzun(adr: tam64, n0: tam64, m: tam64) -> tam64 {
+    değişken i: tam64 = 0; değişken t: tam64 = 0;
+    değişken durum: Dizi<tam64> = [5];
+    iken doğru {
+        eğer i == m { ver t + dizi_al(durum, 0); }
+        değişken d: Dizi<tam64> = yap(i);
+        eğer i == n0 { değişken k: Kap = Kap { xs: d }; koy(adr, k); }
+        eğer i > n0 { t = t + oku(adr); }
+        eğer i % 100 == 0 { durum = yap(i); }
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev ic(adr: tam64, n: tam64) -> tam64 {
+    değişken i: tam64 = 0; değişken t: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver t; }
+        değişken d: Dizi<tam64> = yap(i + 40);
+        t = t + uzun(adr, 1, 3);
+        eğer dizi_al(d, 1) != i + 40 { ver 0 - 1; }
+        değişken k: Kap = Kap { xs: d }; koy(adr, k);
+        t = t + oku(adr);
+        i = i + 1;
+    }
+    ver 0;
+}
+// Yazım yalnız iç döngüde: iç döngü R açmadan döner, değer dış döngünün tahliyesinden sonra okunur.
+işlev kisa(adr: tam64, i: tam64) -> tam64 {
+    değişken j: tam64 = 0;
+    iken doğru {
+        eğer j == 2 { ver j; }
+        değişken k: Kap = Kap { xs: yap(i + j) }; koy(adr, k);
+        j = j + 1;
+    }
+    ver 0;
+}
+işlev dis(adr: tam64, n: tam64) -> tam64 {
+    değişken i: tam64 = 0; değişken t: tam64 = 0;
+    iken doğru {
+        eğer i == n { ver t; }
+        değişken d: Dizi<tam64> = yap(i);
+        eğer i > 0 { t = t + oku(adr) - dizi_al(d, 1); }   // (i - 1 + 1) - i = 0
+        t = t + kisa(adr, i) - 1;
+        i = i + 1;
+    }
+    ver 0;
+}
+işlev metinli(n: tam32) -> metin {
+    değişken s: metin = "a"; değişken i: tam32 = 0;
+    iken doğru { eğer i == n { ver s; } değişken e: metin = metin_birlestir(s, "b"); eğer i % 50 == 0 { s = e; } i = i + 1; }
+    ver "";
+}
+işlev main() -> tam32 {
+    değişken bellek: metin = ""; değişken adr: tam64 = 0;
+    güvensiz { bellek = bellek_al(64); değişken pp: *tam64 = (&bellek) olarak *tam64; adr = *pp; }
+    yazdir_tam((uzun(adr, 1, 4000) % 100003) olarak tam32); yazdir_tam((oku(adr) % 100003) olarak tam32);
+    yazdir_tam((uzun(adr, 700, 1500) % 100003) olarak tam32); yazdir_tam((oku(adr) % 100003) olarak tam32);
+    yazdir_tam((ic(adr, 600) % 100003) olarak tam32); yazdir_tam((oku(adr) % 100003) olarak tam32);
+    yazdir_tam((dis(adr, 900) % 100003) olarak tam32);
+    yazdir_metin(metinli(1000)); yazdir_metin(metinli(2));
+    güvensiz { bellek_serbest(bellek); }
+    ver 0;
+}

@@ -6,6 +6,7 @@ dil/DT-BEL-003-1	dil	-
 dil/DT-BEL-004-1	dil	-
 dil/DT-BEL-005-1	dil	-
 dil/DT-BEL-006-1	dil	-
+dil/DT-BEL-006-2	dil	-
 dil/DT-BEL-007-1	dil	-
 dil/DT-CAL-001-1	dil	-
 dil/DT-CAL-002-1	dil	-
@@ -34,6 +35,7 @@ dil/DT-SOZDIZIM-003-2	dil	-
 dil/DT-TIP-001-1	dil	-
 dil/DT-TIP-002-1	dil	-
 dil/DT-TIP-003-2	dil	-
+dil/DT-TIP-003-3	dil	-
 dil/DT-TIP-004-1	dil	-
 dil/DT-TIP-005-1	dil	-
 dil/DT-TIP-006-1	dil	-
@@ -48,6 +50,9 @@ dil/DT-TIP-010-1	dil	-
 dil/DT-TIP-011-1	dil	-
 dil/DT-TIP-011-2	dil	-
 dil/DT-TIP-012-1	dil	-
+dil/DT-TIP-013-1	dil	-
+dil/DT-TIP-013-2	dil	-
+dil/DT-TIP-013-3	dil	-
 dil/DT-YER-001-1	dil	-
 dil/DT-YER-002-1	dil	-
 test/check_korpus/c006_bos_tip.kem	insan,sonuç	insan,sonuç
@@ -183,15 +188,18 @@ test/check_korpus/tc163_01_vektor_alanli_literal_red.kem	insan,sonuç	insan,sonu
 test/check_korpus/tc164_01_birlesme_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc164_02_goz_atama_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc165_01_vektor_dizin_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc166_01_bilesik_esitlik_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc166_01_ic_ice_generic_literal.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc166_03_generic_literal_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc166_04_vektor_donusum_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc167_01_generic_serit_sayisi_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc168_01_odunc_alanli_literal_red.kem	insan,sonuç	insan,sonuç
-test/check_korpus/tc169_01_generic_goz_atama.kem	insan,sonuç	insan,sonuç
-test/check_korpus/tc169_02_generic_alan_gozu_atama.kem	insan,sonuç	insan,sonuç
-test/check_korpus/tc169_03_kendin_atama.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc16_01_e013.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc170_01_yuk_eksik.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc170_03_generic_alici.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc171_01_hic_baglamsiz.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc171_03_tekkez_kapsam.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc171_05_esitlik.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_01_mmio_yetki.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_03_cp005.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc18_01_drf.kem	insan,sonuç	insan,sonuç
@@ -1016,6 +1024,10 @@ test/moduller/ana_d1073_giris_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1073_uye_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1073_yok_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d1098_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1162_adas_metot_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1162_cesit_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1182_kuresel_hata.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_d1182_secili_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_nitelikli_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_ozel_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_d3_imza_secili_hata.kem	insan,sonuç	insan,sonuç
@@ -1062,6 +1074,7 @@ test/moduller/ana_takma_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_yeniden_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/bozuk_mod.kem	insan,sonuç	insan,sonuç
 test/moduller/d1098_genis.kem	insan,sonuç	insan,sonuç
+test/moduller/d1162_tanili.kem	insan,sonuç	insan,sonuç
 test/moduller/g48_mod.kem	insan,sonuç	insan,sonuç
 test/moduller/gizli_generic_cagiran.kem	insan,sonuç	insan,sonuç
 test/moduller/govde_ma.kem	insan,sonuç	insan,sonuç

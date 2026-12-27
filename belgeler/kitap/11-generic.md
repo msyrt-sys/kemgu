@@ -18,6 +18,23 @@ Her çağrıda `T` yeniden belirlenir. Tek bir çağrıdaki iki argüman ise
 aynı tipe uymalıdır. `tam32` ve `dtam32` aynı genişliktedir ama işaretleri
 farklıdır. Bir yapı için alanların aynı olması da tek başına tip eşitliği sağlamaz.
 
+İşlevin gövdesi `T` için neyi kullanıyorsa çağrıda onu ister. `a == b` yazan
+gövde sayı, metin ve yük taşımayan çeşitle çağrılır. Yapıda, yüklü çeşitte
+ve dizide `==` olmadığı için aşağıdaki çağrı reddedilir. Yapının alanlarını
+kendin karşılaştır, yüklü çeşidi `eşleş` ile ayır.
+
+<!-- ret T053 -->
+```kemgu
+yapı Bilet { no: tam32; }
+işlev ayni<T>(a: T, b: T) -> mantıksal { ver a == b; }
+işlev main() -> tam32 {
+    değişken b = Bilet { no: 4 };
+    eğer ayni(b.no, 4) { yazdir_tam(b.no); }
+    eğer ayni(b, b) { ver 1; }
+    ver 0;
+}
+```
+
 ## Yöntem isteyen bir işlev
 
 <!-- kos cikis=0 -->

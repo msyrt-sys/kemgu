@@ -1,4 +1,4 @@
-// [D-1185] `==`/`!=` yalnız tek yazmaçta duran değerlerde tanımlı: T003 (G157). Önceden tekkez değer tüketilmeden okunuyor,
+// [D-1185] `==`/`!=` yalnız tek yazmaçta duran değerlerde tanımlı: T053 (G157; kural D-1162). Önceden tekkez değer tüketilmeden okunuyor,
 // yapı/`seçimlik`/yüklü çeşitte geçersiz IR yayılıyordu.
 yapı K { a: tam32; }
 çeşit Ç { A(tam32), B }

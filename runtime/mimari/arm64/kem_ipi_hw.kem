@@ -1,4 +1,4 @@
-// 1: çağrı, 2: yanıt, 3: duruş. Her hedefin gelen kutusunda tek yayımlayıcı
+// 0: boştaki AP'yi uyandırma (işleyicisi yalnız EOI yazar), 1: çağrı, 2: yanıt, 3: duruş. Her hedefin gelen kutusunda tek yayımlayıcı
 // olmasını hedef kilidi sağlar. Yanıt işleyicisi kilit almaz.
 çıplak işlev kas_ipi_kur(p: tam64) -> mantıksal {
     değişken banka: tam64 = kgic_dist;
@@ -8,7 +8,7 @@
         eğer maske == 0 veya (maske & (maske - 1)) != 0 { ver yanlış; }
         kg_yaz64(p + 248, maske);
     }
-    kgic_yaz32(banka + 256, 14);
+    kgic_yaz32(banka + 256, 15);
     kak_kur(p + 384, 40);
     ver doğru;
 }
