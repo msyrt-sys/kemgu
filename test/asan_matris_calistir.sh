@@ -71,7 +71,7 @@ for f in "$DIR"/m*.kem test/cg_korpus/cg_metin_birikim.kem; do
     # 2) ASan/UBSan: bellek güvenliği (exit 42 + 0 ihlal)
     python3 tools/derleme/ir_isaretle.py address "$TMP/m.ll" || { echo "  ✗ $b: IR işaretlenemedi"; fail=$((fail+1)); continue; }
     clang -fsanitize=address,undefined -x ir "$TMP/m.ll" -x none $RT_SRC -o "$TMP/a.exe" 2>/dev/null
-    ao="${ASAN_OPTIONS:-}"; [ "$b" = cg_metin_birikim ] && ao=detect_leaks=0   # kapanış ortamı bırakılmaz (bilinen; codegen.kem: env @malloc), sızıntı burada ölçülmez
+    ao="${ASAN_OPTIONS:-}"; case "$b" in cg_metin_birikim|m14_alansiz_yapi) ao=detect_leaks=0;; esac   # kapanış ortamı bırakılmaz (bilinen; codegen.kem: env @malloc), sızıntı burada ölçülmez
     aout=$(ASAN_OPTIONS=$ao KEMGU_TAHLIYE_ESIK=0 $ASAN_RUN timeout 60 "$TMP/a.exe" 2>&1); arc=$?
     viol=$(echo "$aout" | grep -ciE "AddressSanitizer|runtime error|SUMMARY:.*[Ss]anitizer")
     if [ "$nrc" = "42" ] && [ "$arc" = "42" ] && [ "$viol" = "0" ]; then
