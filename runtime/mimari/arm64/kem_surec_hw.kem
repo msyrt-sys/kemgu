@@ -117,10 +117,24 @@ sabit KAP_SIG_CERCEVE: tam64=48;
     kg_yaz64(a,isleyici); kg_yaz64(a+8,kosucu);
     ver 0;
 }
+// D-1130: çoklu bekleme sınırı (tablo+8) ve ELF uyku sonu (r+104) kesilen çağrıya aittir. İşleyici kendi beklemesini
+// kurabilsin diye teslimde saklanıp sıfırlanır, dönüşte geri yüklenir. ELF dışı kümede r+104 sayfa tablosudur.
+çıplak işlev kap_sinyal_sinir(r: tam64,a: tam64,sakla: mantıksal) {
+    değişken t: tam64=afd_tablo(r)+8;
+    değişken elf: mantıksal=kg_oku64(kg_oku64(r+144)+120)!=0;
+    eğer sakla {
+        kg_yaz64(a+848,kg_oku64(t)); kg_yaz64(t,0);
+        eğer elf { kg_yaz64(a+856,kg_oku64(r+104)); kg_yaz64(r+104,0); }
+        ver;
+    }
+    kg_yaz64(t,kg_oku64(a+848));
+    eğer elf { kg_yaz64(r+104,kg_oku64(a+856)); }
+}
 çıplak işlev kap_sinyal_don(r: tam64,sp: tam64) -> mantıksal {
     değişken a: tam64=kap_sinyal_alani(r);
     eğer kg_oku64(a+8)==0 { ver yanlış; }
     kap_sinyal_kopya(sp,a+KAP_SIG_CERCEVE);
+    kap_sinyal_sinir(r,a,yanlış);
     kg_yaz64(a+8,0);
     ver doğru;
 }
@@ -177,6 +191,7 @@ sabit KAP_SIG_CERCEVE: tam64=48;
         kg_yaz64(r+40,128+kod); ver 2;
     }
     kap_sinyal_kopya(a+KAP_SIG_CERCEVE,sp);
+    kap_sinyal_sinir(r,a,doğru);
     // ELF çağırıcısı işlev çiftinin ortamını x2'de alır. Eski kullanıcı
     // yazmacı, kaydedilen normal işlevi çıplak işlev gibi çağırtmamalı.
     eğer kg_oku64(kg_oku64(r+144)+120)!=0 { kg_yaz64(sp+16,0); }
@@ -674,6 +689,14 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
         } }
     } }
 }
+// D-1131: soket, dosya kilidi ve paket kaydı çıkışta bırakılır; ebeveynin beklemesine dek yalnız çıkış kodu yaşar.
+// afd_sonlandir tabloyu bir kez kapatır, ael_kapat'taki ikinci çağrı iş yapmaz.
+çıplak işlev ael_kaynak_birak(r: tam64) {
+    eğer av_paket_sahibi==r { av_paket_sahibi=0; }
+    değişken f: tam64=kak_irq_kapat();
+    afd_uclari_birak(r); afd_sonlandir(r);
+    kak_irq_geri(f);
+}
 çıplak işlev ael_kapat(r: tam64) {
     değişken d: tam64=kg_oku64(r+144);
     // Beklenmeden çıkılan çocuklar üst sürecin kayıtlarını tutmamalı.
@@ -683,8 +706,7 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
         eğer c!=0 ve kg_oku64(kg_oku64(c+144)+200)==r { ael_kapat(c); }
         i=i+1;
     }
-    eğer av_paket_sahibi==r { av_paket_sahibi=0; }
-    afd_uclari_birak(r); afd_sonlandir(r);
+    ael_kaynak_birak(r);
     eğer kg_oku64(r+96)!=0 { free(kg_oku64(r+96) olarak *tam8); }
     kg_yaz64(ael_isler+(kg_oku64(d+120)-32)*8,0);
     ael_iade(r);
@@ -707,8 +729,9 @@ işlev ael_ac(d: &değişken KabukDisk,y: KabukYol,argv: Dizi<metin>,ortam: Dizi
         kg_yaz64(sp,bitti); ver 0;
     }
     eğer num==97 {
-        eğer değil kap_sinyal_don(r,sp) { kg_yaz64(sp,-22); }
-        ver 0;
+        eğer değil kap_sinyal_don(r,sp) { kg_yaz64(sp,-22); ver 0; }
+        // Geri yüklenen uyku sonuna ael_adim bakar. Dilim bitmezse uyuyan süreç hemen sürerdi.
+        ver 1;
     }
     kg_yaz64(r+72,num); ver 3;
 }
@@ -798,7 +821,7 @@ add $0, $0, :lo12:ael_isci"# çıktı("=r",&a) } }
             kg_yaz64(r+40,139); sebep=2;
         }
     }
-    eğer sebep==2 { afd_uclari_birak(r); kg_yaz64(r+24,4); ver doğru; }
+    eğer sebep==2 { ael_kaynak_birak(r); kg_yaz64(r+24,4); ver doğru; }
     eğer sebep==5 { kg_yaz64(r+24,5); ver yanlış; }
     eğer sebep==3 {
         değişken sonuc: tam64= -38;

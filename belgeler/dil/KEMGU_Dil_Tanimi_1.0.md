@@ -115,7 +115,9 @@ işlev main() -> tam32 {
 Çift tırnak içindeki metinde kaçış dönüşümü yoktur. Ters bölü
 tarama sırasında sonraki baytı atlatır ama değerde kalır. Ham metin
 `r"..."` veya `r#"..."#` biçimindedir. Satır sonu içerebilir. Açılıştaki
-kadar `#` kapanış tırnağını izler. Tek tırnak tek karakteri sınırlar.
+kadar `#` kapanış tırnağını izler. Satır sonundan önce kapanmayan metin
+L014, dosya sonuna kadar kapanmayan ham metin L015 ile reddedilir.
+Tek tırnak tek karakteri sınırlar.
 Taşınabilir karakter örneğinde tek bayt kullanılır. Çok baytlı literal ilk UTF-8 baytını verir. Bu durum
 [açık kararlarda](#kararlar) ele alınır.
 
@@ -138,6 +140,22 @@ K
 ```kemgu
 işlev main() -> tam32 {
     değişken k: karakter = "K";
+    ver 0;
+}
+```
+
+<!-- ret L014 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin("a);
+    ver 0;
+}
+```
+
+<!-- ret L015 satir=2 -->
+```kemgu
+işlev main() -> tam32 {
+    yazdir_metin(r#"a");
     ver 0;
 }
 ```
@@ -322,6 +340,8 @@ daraltması üst bitleri atar. İşaretli genişletme işareti korur.
 Kesirli sayı tamsayıya dönüşürken kesir bölümü atılır. Sonuç hedefe
 sığmıyorsa hedefin en yakın sınırıdır; sayı olmayan değer (NaN) 0 verir.
 Kesirli sayılarda tekli `-` işareti çevirir; `-0.0` eksi sıfırdır.
+NaN hiçbir sayıya, kendine de eşit değildir: `!=` doğru, öteki
+karşılaştırmalar yanlış verir.
 
 <!-- kos cikis=0 -->
 ```kemgu
@@ -536,6 +556,18 @@ işlev main() -> tam32 {
 }
 ```
 
+Vektör dizi değildir. `v[i]` okumak, yazmak ya da adresini almak T008,
+`v.alan` T007, `için x: v` T027 alır. Şerit `vektor_eleman(v, i)` ile okunur,
+`vektor_eleman_yerlestir(v, i, x)` ile değiştirilmiş kopya elde edilir.
+
+<!-- ret T008 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken v: vektör<tam32, 4> = vektor_doldur(3);
+    ver v[0];
+}
+```
+
 `vektor_yukle(d, i)`, `Dizi<T>` türünden `d`nin `i`den başlayan ardışık N
 elemanını bir vektöre okur. `vektor_sakla(d, i, v)` aynı yere yazar; dizi
 yazılabilir olmalıdır ve boyu değişmez. Dizi elemanı ile şerit tipi aynıdır,
@@ -681,6 +713,15 @@ işlev main() -> tam32 {
 çeşit Yön { Dur, Git(tam32) }
 işlev main() -> tam32 {
     değişken y: Yön = Yön::Git("dört");
+    ver 0;
+}
+```
+
+<!-- ret M003 satir=3 -->
+```kemgu
+çeşit Yön { Dur, Git(tam32) }
+işlev main() -> tam32 {
+    değişken y: Yön = Yön::Git;
     ver 0;
 }
 ```
@@ -887,9 +928,12 @@ değiştirme için aynı yere başvurur. `&Dizi<T>` üzerinden
 başlığını geçirmek elemanların derin kopyasını oluşturmaz. Bölge,
 birlikte bırakılan tahsisleri toplar. İşlevden kaçan değerin verisi
 yaşamalıdır. Yerel hücrenin ve geçici değerin adresi döndürülemez.
-`&x`, `&x.alan` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
-Dizide `&d[i]` öğenin o anki değerini gösterir; dizi sonra değişirse
-başvuru eski değeri okur. Öğeyi değiştirmek için `d[i] = v` yazılır.
+`&x`, `&x.alan`, `&*p` ve ham işaretçide `&q[i]` yerin kendisini gösterir.
+Dizide `&d[i]` öğenin o anki değerinin kopyasını gösterir; dizi sonra
+değişir ya da büyürse başvuru eski değeri okur. `&d[i].alan` ve `&f().alan`
+da kopyadır. Kopya geçici değerdir: alındığı blokla birlikte ölür, adresi
+bloğun dışına çıkamaz (G006). `&değişken d[i]` yoktur (T022); öğeyi
+değiştirmek için `d[i] = v` yazılır.
 Kapanış, kendi parametresinden gelen başvuruyu dışarıdaki bir kaba
 koyamaz (G006). Bölge ataması ve
 gerektiğinde verinin üst bölgeye taşınması derleyiciye aittir.
@@ -914,6 +958,27 @@ işlev main() -> tam32 {
 işlev yerel() -> &tam32 {
     değişken n = 3;
     ver &n;
+}
+```
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken d: Dizi<tam32> = [3];
+    değişken p = &d[0];
+    d[0] = 6;
+    yazdir_tam(*p);
+    ver 0;
+}
+```
+```cikti
+3
+```
+
+<!-- ret G006 satir=2 -->
+```kemgu
+işlev ilk(d: Dizi<tam32>) -> &tam32 {
+    ver &d[0];
 }
 ```
 
@@ -1120,6 +1185,7 @@ Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
 kapanış içindeki başvuru da sayılır (DRF008).
 Ada yeni bir dizi atanınca ad yeniden kullanılabilir.
 Kanal paylaşılan bir kuyruğa erişir. Gönderme yer, alma öğe bekler.
+Kapasite 0 ya da eksiyse kuyruk 16 öğe alır.
 Yönlü uçların sınırları DT-ES-004’te açıklanır.
 Görev sonucu ve kanal öğesi tamsayı, `mantıksal`, `karakter`, `metin`,
 yüksüz çeşit ya da dizidir. Kayan nokta, yapı, yüklü çeşit, `seçimlik` ve `sonuç` taşınmaz

@@ -10,6 +10,4 @@ tests/qemu/omur105.py	calistir_betik105 calistir_ag105 calistir_kapi_butcesi
 tests/qemu/seri105.py	calistir_betik105 calistir_kapi_butcesi
 tests/qemu/sabotaj105.py	calistir_arm_smp105 calistir_betik105 calistir_ag105
 tests/qemu/sftp105.*	calistir_ag105 calistir_ag104
-belgeler/SURUM_NOTLARI_1.0.md	calistir_surum105
-tools/kapi/surum105.py	calistir_surum105
 tests/qemu/yigin105.py	calistir_arm_smp105 calistir_ag105

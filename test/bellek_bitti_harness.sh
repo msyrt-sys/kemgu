@@ -25,6 +25,12 @@ for p in metin dizi sayi; do
 done
 # [D-1080…D-1088] Sessiz yanlış uçları (yalnız Linux'ta kurulabilenler): kur <ad> · dene <ad> <beklenen çıkış> <ileti> [arg]
 kur() { "$KEMGU" --llvm test/bellek_bitti/$1.kem > "$W/$1.ll" && clang -O1 -w "$W/$1.ll" "$RT" -lm -lpthread -o "$W/$1" || { echo "🔴 kurulamadı: $1"; exit 2; }; }
+# [D-1118] cekirdek_kur <bölüm> <ad>: aynı programı çekirdek çalışma zamanının bölümüyle bağlar → $W/cekirdek_<bölüm>
+cekirdek_kur() {
+    local c="$W/cekirdek_$1" b=test/bellek_bitti/cekirdek_bolum.py
+    python3 -B $b kaynak "$1" "$c.kem" "test/bellek_bitti/$2.kem" && "$KEMGU" --llvm "$c.kem" > "$c.ll" && python3 -B $b ir "$c.ll" &&
+        clang -O1 -w "$c.ll" test/bellek_bitti/uart.c "$RT" -Wl,--allow-multiple-definition -lm -lpthread -o "$c" || { echo "🔴 kurulamadı: çekirdek $1"; exit 2; }
+}
 dene() {
     { (ulimit -c 0; ulimit -v 7000000; exec env ${ONCE:+LD_PRELOAD="$ONCE"} "$W/$1" ${4:-}) > "$W/cikti" 2> "$W/hata"; rc=$?; } 2>/dev/null
     n=$((n+1))
@@ -32,8 +38,30 @@ dene() {
         echo "  🔴 $1 ${4:-}: çıkış $rc ($2 beklenir) · $(head -c 600 "$W/cikti" | tr '\0' '0') $(head -c 160 "$W/hata")"; hata=1
     fi
 }
+# [D-1115] stdlib'de dönüş tipine sığmayan sonuç: her durumun iletisi kaynaktaki yorumunda. İleti İLK satır olmalı.
+kur tasma; "$W/tasma" > "$W/say"; durum=0
+while IFS= read -r satir; do
+    ileti=${satir##*// }
+    dene tasma 134 "" $durum
+    [ "$(head -1 "$W/hata")" = "$ileti" ] || { echo "  🔴 tasma $durum: beklenen '$ileti', gelen '$(head -1 "$W/hata")'"; hata=1; }
+    durum=$((durum+1))
+done < <(command grep "^    eğer i == " test/bellek_bitti/tasma.kem)
+[ "$durum" = "$(cat "$W/say")" ] && [ "$durum" -gt 30 ] || { echo "  🔴 tasma: $durum durum okundu, program $(cat "$W/say") diyor"; hata=1; }
 kur uzun; dene uzun 134 "^PANIK: metin cok uzun"
-mkdir -p "$W/uc"; kur uclar; dene uclar 0 "" "$W/uc"
+cekirdek_kur metin uzun; dene cekirdek_metin 134 "^PANIK: metin cok uzun"   # [D-1142]
+mkdir -p "$W/uc"; kur uclar
+if [ "$(id -u)" = 0 ]; then echo "ATLANDI (root izin 000'ı görmez): izinsiz dosya uçları"; dene uclar 0 "" "$W/uc"
+else : > "$W/uc/izinsiz"; chmod 000 "$W/uc/izinsiz"; dene uclar 0 "" "$W/uc izinli"; fi
+# [D-1118] Kanal kapasitesi iki çalışma zamanında aynı: kapasite kadar ileti sığar, bir fazlası bekler (124 = süre doldu).
+kur kanal
+cekirdek_kur kanal kanal
+for k in kanal cekirdek_kanal; do
+    for olcu in "0 16 0" "0 17 124" "-5 16 0" "-5 17 124" "1 1 0" "1 2 124" "40 40 0" "40 41 124"; do
+        read -r istenen adet bek <<< "$olcu"
+        timeout 3 "$W/$k" "$istenen" "$adet"; rc=$?; n=$((n+1))
+        [ $rc = "$bek" ] || { echo "  🔴 $k kapasite=$istenen ileti=$adet: çıkış $rc ($bek beklenir)"; hata=1; }
+    done
+done
 kur karakter; dene karakter 0 ""
 [ "$(od -An -tx1 "$W/cikti" | tr -d ' \n')" = 000a410a ] || { echo "  🔴 karakter: $(od -An -tx1 "$W/cikti")"; hata=1; }
 kur soket

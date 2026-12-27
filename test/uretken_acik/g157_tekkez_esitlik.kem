@@ -1,0 +1,7 @@
+// beklenen: RET
+işlev main() -> tam32 {
+    değişken b: tekkez<tam8> = tekkez_olustur(1);
+    değişken c = b == b;
+    imha(b);
+    ver 42;
+}

@@ -1,0 +1,6 @@
+// beklenen: 42
+işlev f<A, U>(p: Dizi<tam64>, q: işlev() -> A, r: A) -> A { ver r; }
+işlev g<T>(x: T) -> T { ver f::<T, T>([], || x, x); }
+işlev main() -> tam32 {
+    ver g(42);
+}

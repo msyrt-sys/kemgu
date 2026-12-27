@@ -32,12 +32,15 @@
 //     anahtar için yeterli; genel karma karma.kem'de — metin anahtar
 //     oraya karakter erişimi gelince bağlanır.
 
+kullan stdlib::temel::denetli::{ panikle };
+
 // --- Kurucu ---
 
-// Kapasitesi verilen boş tablo. kapasite < 1 -> 1'e yükseltilir.
+// Kapasitesi verilen boş tablo. kapasite < 1 -> 1'e yükseltilir. [D-1115] 3 * kapasite + 1 göze tam32'ye sığmıyorsa panik.
 genel işlev tablo_olustur(kapasite: tam32) -> Dizi<tam32> {
     değişken k: tam32 = kapasite;
     eğer k < 1 { k = 1; }
+    eğer k > 715827882 { panikle("PANIK: tablo kapasitesi cok buyuk (tablo_olustur)"); }
     değişken t: Dizi<tam32> = dizi_olustur(0);
     dizi_ekle(t, k);
     değişken i: tam32 = 0;

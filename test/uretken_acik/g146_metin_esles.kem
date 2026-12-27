@@ -1,0 +1,13 @@
+// beklenen: 42
+çeşit C { A, B(tam8) }
+işlev al(k: &C) -> tam32 {
+    değişken y: C = *k;
+    eşleş "x" {
+        "yb" => { ver 1; }
+        _ => { ver 42; }
+    }
+}
+işlev main() -> tam32 {
+    değişken c: C = C::A;
+    ver al(&c);
+}

@@ -893,9 +893,24 @@ işlev kd_ag_ram(d: &değişken KabukDisk,adres: tam64,boy: tam64) -> sonuç<man
                 k.yazilabilir=doğru;
                 dizi_ekle(d.aygitlar,aday.aygitlar[0]);
                 dizi_ekle(d.baglar,k);
+                // İmzalı BIN dizini sistem imajını eski yazılabilir veri imajından ayırır.
+                // Bağ kaydının kok biti yazma izni de verir, bu yüzden yalnız VFS kökünü seç.
+                değişken sira: tam32=dizi_boyut(d.baglar)-1;
+                eğer d.kok<0 {
+                    eşleş kd_yol_bilgisi(d,KabukYol {indeks:sira,yol:"/bin"}) {
+                        hata(e)=>{}
+                        tamam(g)=>{ eğer g.dizin_mi {
+                            k.yazilabilir=yanlış;
+                            dizi_yaz(d.baglar,sira,k);
+                            d.kok=sira;
+                            d.cwd="/ev";
+                        } }
+                    }
+                }
                 ks_masa_muhurle(d);
                 bm_yaz(kd_ag_ram_satir(boy));
-                bm_yaz("RAMDISK bagli /mnt/agram yazilabilir");
+                eğer d.kok==sira { bm_yaz("RAMDISK kok /ev salt okunur"); }
+                değilse { bm_yaz("RAMDISK bagli /mnt/agram yazilabilir"); }
                 ver tamam(doğru);
             } }
         } }
@@ -1063,6 +1078,7 @@ işlev kd_yazilabilir(d: &değişken KabukDisk,ad: metin) -> sonuç<mantıksal,m
     iken i < dizi_boyut(d.baglar) {
         değişken k: KabukBag = dizi_al(d.baglar,i);
         eğer bm_esit(k.kayit.ad,ad) veya bm_esit(k.kayit.ad,metin_birlestir("/diskler/",ad)) {
+            eğer i==d.kok ve bm_esit(k.kayit.ad,"/mnt/agram") { ver hata("PXE kok salt okunur"); }
             eşleş k.ext2 { değer(s) => { ver hata("ext2 salt okunur"); } hiç => { } }
             eşleş yazma_izni(k.kayit,doğru) {
                 hata(e) => { ver hata(e); }
@@ -2101,7 +2117,11 @@ işlev ks_durum_adi(durum: tam64) -> metin {
     değişken hazir: mantıksal = yanlış;
     eğer durum == KXS_BORU_BEKLIYOR { hazir=kb_hazir(b,olay); }
     eğer durum == KXS_UYUYOR { hazir=kem_tik_oku() >= olay; }
-    eğer durum == KXS_COCUK_BEKLIYOR { hazir=ks_bitti(ks_durum(olay)); }
+    // D-1126: sinyal işleyicisi çocuğu toplamış, yuva boşalmış ya da başkasına geçmiş olabilir. Çağrı yinelenir ve -10 alır.
+    eğer durum == KXS_COCUK_BEKLIYOR {
+        hazir=ks_bitti(ks_durum(olay)) veya ks_durum(olay)==KXS_BOS veya
+            kxm_o64(kxs_baglam(olay)+KXS_EBEVEYN_OFS)!=ks_pid(yuva);
+    }
     eğer durum == KXS_TUS_BEKLIYOR {
         eğer (b.olay_maskesi&1) != 0 {
             eğer b.klavye_indeksi < 0 { hazir=ps2_halka_var(ps2_irq_klavye); }
@@ -2115,6 +2135,20 @@ işlev ks_durum_adi(durum: tam64) -> metin {
     }
     eğer hazir { kxm_y64(r+KXS_DURUM_OFS,KXS_HAZIR); }
 }
+// D-1127: ön plan, biten sürecin bir torununda olabilir. Torun öksüz kalınca bekleyen ata ön planı bir daha alamazdı.
+// Zincir y'ye çıkıyorsa kimliği y'ye geri ver; atanın beklemesi ya da kabuk oradan devralır.
+çıplak işlev ks_onplan_topla(y: tam64) {
+    değişken pid: tam64=ks_pid(y);
+    değişken k: tam64=kxs_on_pid;
+    değişken n: tam64=0;
+    iken k>0 ve k!=pid ve n<KXS_YUVA_ADEDI {
+        değişken i: tam64=kxs_pid_yuva(k);
+        k=0;
+        eğer i>=0 { k=kxm_o64(kxs_baglam(i)+KXS_EBEVEYN_OFS); }
+        n=n+1;
+    }
+    eğer k==pid { kxs_on_pid=pid; }
+}
 işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     ks_muzik_durdur(ks_pid(y));
     güvensiz { eğer ksv_paket_sahibi==ks_pid(y) { ksv_paket_sahibi=0; } }
@@ -2124,6 +2158,7 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     // Tam kökün çekirdek dalları da silinecek. Aktif bir CR3'ü geri verme.
     eğer değil smp_alan_bos(fizik) { ver -16; }
     kxs_agac_bitti(y);
+    ks_onplan_topla(y);
     // Kapanan ön plan uygulamasının basılı tuşu yeni sahibin satırında yinelenmesin.
     güvensiz { eğer kxs_on_pid==ks_pid(y) { kt_kod=0; } }
     güvensiz { memset(fizik olarak *tam8,0,(yer.tablo olarak tam64)*4096); }
@@ -2139,10 +2174,7 @@ işlev ks_birak(y: tam64,b: &değişken KsvBaglam) -> tam64 {
     eğer yarim_satir { ekran_cift_bayt(10); }
     değişken i: tam64 = 0;
     iken i < KXS_YUVA_ADEDI {
-        değişken cocuk: tam64 = kxs_baglam(i);
-        eğer ks_durum(i) != KXS_BOS ve kxm_o64(cocuk+KXS_EBEVEYN_OFS) == ks_pid(y) {
-            kxm_y64(cocuk+KXS_EBEVEYN_OFS,0);
-        }
+        eğer ks_durum(i) != KXS_BOS ve kxm_o64(kxs_baglam(i)+KXS_EBEVEYN_OFS) == ks_pid(y) { kxs_yetim_birak(i); }
         i=i+1;
     }
     ksv_fdleri_birak(b);
@@ -2514,6 +2546,8 @@ işlev kd_adaylar(d: &değişken KabukDisk,yol: metin) -> sonuç<Dizi<DizinGirdi
     } }
 }
 işlev ks_program_dizinleri(d: &değişken KabukDisk) -> Dizi<metin> {
+    // Sistem imajında adla başlatılan programlar yalnız imzalı kökten gelir.
+    eğer d.kok>=0 ve d.kok==kv_ag_ram(d) { ver ["/ev/bin"]; }
     değişken yollar: Dizi<metin> = ["/bin"];
     eğer d.kok >= 0 {
         değişken kok: KabukBag = dizi_al(d.baglar,d.kok);
@@ -3105,6 +3139,10 @@ işlev kd_sistem_durum(d: &değişken KabukDisk,p: &değişken KsKabukSureci) ->
         }
         y=y+1;
     }
+    // Aynı anda ölç: yazdırma işlemi de kabuk bölgesinde yer ayırır.
+    değişken canli: tam64=kd_canli_heap();
+    değişken gecici: tam64=kd_tur_kapasite();
+    ekran_cift_yaz(kd_tamsayi(kd_tamsayi("CANLI heap tur",canli),gecici));
     ekran_cift_yaz(kd_tamsayi("CALISMA ms",sure));
     ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("SAYFA bos kullanilan tepe",bos),kullanilan),tepe));
     ekran_cift_yaz(kd_tamsayi(kd_tamsayi(kd_tamsayi("KAYNAK surec fd soket",surec),fdler),soket));
@@ -5387,6 +5425,23 @@ işlev ag_tcp_adim() {
         blok=kxm_o64(blok+8);
     }
     smp_bellek_kilit_birak(64,f);
+    ver boy;
+}
+
+// omur86.kapasite ile aynı ölçü: geçici kabuk bölgesinin bağlı blokları.
+// Blok adresinden 16 bayt önce ayırıcının gerçek boy alanı bulunur.
+işlev kd_tur_kapasite() -> tam64 {
+    değişken bolge: tam64=kabuk_tur_bolge_oku();
+    eğer bolge==0 { ver 0; }
+    değişken blok: tam64=kxm_o64(bolge);
+    değişken kalan: tam64=kxm_o64(bolge+8)&4294967295;
+    değişken boy: tam64=0;
+    iken kalan>0 ve blok!=0 {
+        boy=boy+kxm_o64(blok-16);
+        blok=kxm_o64(blok);
+        kalan=kalan-1;
+    }
+    eğer blok!=0 veya kalan!=0 { ver 0; }
     ver boy;
 }
 
@@ -13594,7 +13649,7 @@ işlev ks_masa_muhurle(d: &değişken KabukDisk) {
 işlev ks_masa_kaynak(d: &değişken KabukDisk,elle: mantıksal) -> sonuç<metin,metin> {
     güvensiz {
         eğer ks_masa_pxe {
-            eğer d.kok>=0 veya ks_masa_muhur==0 { ver hata("imzali masaustu yok"); }
+            eğer (d.kok>=0 ve d.kok!=kv_ag_ram(d)) veya ks_masa_muhur==0 { ver hata("imzali masaustu yok"); }
             eğer değil elle ve değil ks_masa_oto { ver hata("otomatik acilis kapali"); }
             eğer değil bm_esit(ks_masa_ag_ozet(d),ksv_metin(ks_masa_muhur)) { ver hata("masaustu degisti"); }
             ver tamam("/mnt/agram/KEMGU/MASAUSTU.ELF");
@@ -13740,7 +13795,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             değişken k: KabukBag = dizi_al(d.baglar,d.kok);
             değişken kok_aygit: BlokDonanim = dizi_al(d.aygitlar,k.indeks);
             değişken tur: metin = kd_tur(kok_aygit);
-            eğer bm_esit(tur,"nvme") { ekran_cift_yaz("DISK NVMe"); }
+            eğer d.kok==kv_ag_ram(d) { ekran_cift_yaz("DISK RAM"); }
+            değilse eğer bm_esit(tur,"nvme") { ekran_cift_yaz("DISK NVMe"); }
             değilse eğer bm_esit(tur,"sata") { ekran_cift_yaz("DISK AHCI"); }
             değilse { ekran_cift_yaz("DISK USB"); }
         }
@@ -13893,7 +13949,10 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             // Bozuk USB klavye ya da hiç klavye/8042 yok: yalnız seri girdi beklenir (PS/2 portu okunmaz).
             eğer (indeks >= 0 ve kb_bozuk) veya (indeks < 0 ve değil guc_ps2_izin()) {
                 iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
-                    güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } }
+                    // Yalnız seri uç varken de hazır çocuk ilk dilimini ve ağ hizmetini almalı.
+                    eğer değil ks_etkin_mi() veya değil ks_adim(&değişken p,x,&değişken h,&değişken tr) {
+                        güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } }
+                    }
                     ag_al(); bh_olaylar();
                 }
             } değilse eğer indeks >= 0 {
@@ -13934,7 +13993,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         değişken yoklanan: tam32 = -1;
         eğer masa_yuva<0 ve indeks < 0 ve guc_ps2_izin() ve değil ps2_kesme_etkin() {
             iken yoklanan < 0 ve kis_rx_hazir()==0 ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
-                // Klavye yoklamasında da RX halkasını ve TCP kapanış sürelerini ilerlet.
+                // Kesmesiz PS/2 yolunda da seri arka plan işlerini ilerlet.
+                eğer ks_etkin_mi() { ks_adim(&değişken p,x,&değişken h,&değişken tr); }
                 ag_al();
                 yoklanan=ps2_bekle();
             }

@@ -1,0 +1,6 @@
+// beklenen: RET
+işlev f<T>(x: T) { ver x; }
+işlev main() -> tam32 {
+    f(1);
+    ver 42;
+}

@@ -80,7 +80,6 @@ G005	isaretci yakalayan closure frame'i asamaz (kopyalanan isaretci gosterdigi b
 G006	yerelin adresi cerceveyi asamaz (donen isaretci olu yigin gozesini gosterir): degeri KOPYALA olarak dondur, cagirandan referans al ya da bolgeden tahsis et
 G006	yerelin adresi kapsamindan kacamaz (hedef baglama daha uzun yasar; kapsam bitince isaretci olu gozeyi gosterir): hedefi ayni kapsamda tanimla ya da degeri KOPYALA
 L001	dosya islev cikisinda ACIK (kapatilmadi)
-L001	kapatilmamis metin literali
 L001	kilit islev cikisinda TUTULU (birakilmadi)
 L001	lineer baglama scope sonunda tuketilmedi
 L001	lineer deger uretildi ama TUKETILMEDI (sonuc bir degiskene baglanip `esles` ile acilmali)
@@ -89,7 +88,6 @@ L002	alinmamis kilit birakildi (eslesmeyen/cift birak)
 L002	ayni kilit iki kez alindi (self-deadlock)
 L002	kapali dosya tekrar kapatildi (cift kapat)
 L002	kapali soket tekrar kapatildi (cift kapat)
-L002	kapatilmamis raw metin literali
 L002	kismi tasinmis lineer yapi butun olarak tasinamaz (alani disari alinmis; yalniz imha edilebilir)
 L002	lineer alan zaten disari tasindi (kismi tasima sonrasi yeniden erisim)
 L002	lineer baglama iki kez tuketildi (move sonrasi erisim)
@@ -109,6 +107,8 @@ L011	gecersiz raw metin baslangici
 L012	kapatilmamis blok yorum
 L013	beklenmeyen karakter
 L013	beklenmeyen karakter '!'
+L014	kapatilmamis metin literali
+L015	kapatilmamis raw metin literali
 LR002	dizi elemani lineer tipte olamaz (lineer deger dizi uzerinden iki kez tuketilebilirdi)
 LR002	dizi elemani tekkez tipinde olamaz (V1: dizi lineer eleman iceremez)
 LR002	lineer alan yalniz bir BAGLAMA uzerinden tasinabilir (gecici deger veya 32+ alanli yapi desteklenmiyor)

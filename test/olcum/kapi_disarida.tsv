@@ -6,17 +6,8 @@ calistir_lean_aksiyom	test/lean_aksiyom_harness.sh Lean projesinde derleme yapı
 calistir_uart_echo_bare_metal	0,52 sn, rc 2. ARM bağlayıcısı kem_heap_kur ve kdl_mmu_kur dahil tanımsız simgeler bildirdi.
 calistir_x86_dayanim_uzun	Tarifte varsayılan SURE=3600 konuk saniyesi. Kök kısa biçimi aynı dalga75.py ile en az 32 saniye.
 calistir_x86_masaustu_dayanim_uzun	dalga76.py uzun döngüsü 8×3600 saniye. Kısa döngü kökte, sekiz saatlik koşum görev dışında.
-dalga41-ag-kur	kırmızı, 21.50 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
-dalga41-ek-kapilari	kırmızı, 24.57 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
-dalga41-kur	kırmızı, 17.55 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
-dalga41-kur-saglamlik	kırmızı, 130.21 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
-dalga41-sifreli-kur	kırmızı, 190.38 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
-dalga41-yayinci-esp	kırmızı, 11.42 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
-dalga44-cift-disk	kırmızı, 9.76 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
-dalga44-takim-kaydi	ölçülemez, 0.11 sn. İki tarihsel günlüğün ilki için build/dalga44/son1.rc yok.
-dalga46-acilis-olcum	kırmızı, 80.32 sn. C84-002, yedi çiftte ESP tanısı %12,106 ile %5 sınırını aştı.
-dalga46-kur-onay	kırmızı, 99.97 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
-dalga54-m2	kırmızı, 17.33 sn. C84-001, korumalı iç diske kurulum aşamasında durdu.
+dalga41-ek-kapilari	Yeşil, 178 sn (26.12). İkiz: dalga41-ag-kur, dalga41-kanal, dalga41-sifreli-kur ve dalga41-yedek tariflerini tek çağrıda toplar. Dördü de geniş takımda.
+dalga44-takim-kaydi	Kapı değil, tek seferlik teslim denetimi. İki tam takım koşumunun kaydını (DALGA44_TAKIM_ILK/IKINCI) ister, depo bu kaydı taşımaz.
 # Kök dosyada .PHONY olmayan eski OS açılış örnekleri. Adları jokerle genişletme.
 calistir_arp_scan_test_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/arp_scan_arm.c). H5 sürücü imajının dışında.
 calistir_capstone_arm	calistir_os_kernels eski bağımsız açılış örneği (test/bare_metal/capstone.c). H5 sürücü imajının dışında.

@@ -1,0 +1,6 @@
+// beklenen: 42
+çeşit S { A(seçimlik<metin>) }
+işlev main() -> tam32 {
+    eşleş S::A(hiç) { S::A(hiç) => { } S::A(değer(_)) => { } } değişken d: seçimlik<tam8> = hiç;
+    ver 42;
+}
