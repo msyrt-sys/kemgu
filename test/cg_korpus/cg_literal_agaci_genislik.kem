@@ -1,0 +1,23 @@
+// [D-1172] Literal ağacı öteki işlenenin tipindedir: `a - (-2147483648)` (a: tam32) 32 bitte sarar (G142).
+// [D-1173] NaN hiçbir şeye eşit değildir, kendine de: `n != n` doğru (G145).
+işlev fark(a: tam32) -> tam64 { ver (a - (-2147483648)) olarak tam64; }
+işlev isaretsiz(a: dtam32) -> dtam64 { ver (a + (4294967295 - 1)) olarak dtam64; }
+işlev genis(a: tam64) -> tam64 { ver a - (-2147483648); }
+işlev nan() -> kesirli64 { değişken s: kesirli64 = 0.0; ver s / s; }
+işlev main() -> tam32 {
+    eğer fark(2) != -2147483646 { ver 1; }
+    değişken a: tam32 = 2;
+    eğer (a - (-2147483648)) > 0 { ver 2; }
+    eğer ((-2147483648) - a) < 0 { ver 3; }
+    eğer isaretsiz(10) != 8 { ver 4; }
+    eğer genis(2) != 2147483650 { ver 5; }
+    eğer a == (-2147483648) { ver 6; }
+    değişken n = nan();
+    eğer (n != n) == yanlış { ver 7; }
+    eğer (n == n) veya (n < n) veya (n >= n) { ver 8; }
+    değişken k: kesirli32 = 0.0;
+    eğer (k / k) == (k / k) { ver 9; }
+    eğer ((k / k) != (k / k)) == yanlış { ver 10; }
+    eğer 1.5 != 1.5 { ver 11; }
+    ver 42;
+}

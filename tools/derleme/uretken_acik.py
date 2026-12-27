@@ -4,29 +4,34 @@
 olduğunu denetler. Doğru sonuç veren örnek kapanmıştır: `cg_korpus` ya da `check_korpus`a taşınmadan kapı yeşil olmaz.
 İlk satırı böyle başlamayan dosya, örneklerin içe aktardığı modüldür.
 """
-import argparse, subprocess, sys, tempfile
+import argparse, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sinirli
 
 DIZIN = Path('test/uretken_acik')
 ON = '// beklenen: '
 
 
 def dogru_mu(a, yol, bek, ikili):
-    def kos(*k, **o):
-        return subprocess.run([str(x) for x in k], capture_output=True, timeout=60, **o)
-    c = kos(a.derleyici, '--check', yol)
+    """Her süreç `sinirli.kos`tan geçer: açık kusurların bir bölümü derleyiciyi sınırsız büyütür (g158, g159)."""
+    c = sinirli.kos([a.derleyici, '--check', yol], 60)
     if bek == 'RET':
-        return c.returncode == 1
-    i = kos(a.derleyici, '--llvm', yol)
-    if c.returncode or i.returncode:
+        return c.kod == 1 and not c.durum
+    if c.kod or c.durum:
         return False
-    if kos('clang', '-w', '-O0', '-x', 'ir', '-', '-x', 'none', a.runtime, '-lm', '-lpthread', '-o', ikili,
-           input=i.stdout).returncode:
+    ll = ikili.with_suffix('.ll')
+    with open(ll, 'wb') as f:
+        i = sinirli.kos([a.derleyici, '--llvm', yol], 60, stdout=f)
+    if i.kod or i.durum:
         return False
-    r = kos(ikili)
+    if sinirli.kos(['clang', '-w', '-O0', '-x', 'ir', ll, '-x', 'none', a.runtime, '-lm', '-lpthread', '-o', ikili], 60).kod:
+        return False
+    r = sinirli.kos([ikili], 10)
     kod, _, metin = bek.partition(' ')
-    return r.returncode == int(kod) and r.stdout.decode('utf-8', 'replace').split() == metin.split()
+    return not r.durum and r.kod == int(kod) and r.cikti.decode('utf-8', 'replace').split() == metin.split()
 
 
 def main():

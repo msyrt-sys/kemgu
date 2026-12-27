@@ -331,13 +331,19 @@ BOZMA_ADIM := $(if $(EXE),30,1)
 calistir_bozma_taramasi: $(BUILD)/codegen$(EXE)
 	@python3 -B tools/derleme/bozma_taramasi.py --adim $(BOZMA_ADIM) --derleyici $(BUILD)/codegen$(EXE) --cikti $(BUILD)/bozma
 
-# Üretken sınama (D-1023, G72): rastgele geçerli programlar beklenen değeri vermeli, tipi bilerek bozulanlar reddedilmeli.
-URETKEN_ADET := $(if $(EXE),40,600)
+# Üretken sınama (D-1023, G72): rastgele geçerli programlar beklenen değeri vermeli, tipi bilerek bozulanlar reddedilmeli. `--karma`
+# biçimleri birleştirir (iç içe generic, desen, kapanış, özellik, modül, görev) ve programı her yoldan koşar (O0/O2/tahliye/birim/ASan).
+# Açık kusurların biçimleri kapıda üretilmez (`ACIK`, `ACIK_IHLAL`); örnekleri test/uretken_acik'te durur, kusur kapanınca kapı söyler.
+URETKEN_ADET := $(if $(EXE),40,300)
+URETKEN_KARMA := $(if $(EXE),12,120)
+URETKEN = python3 -B -X utf8 tools/derleme/uretken.py --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --is 4
 .PHONY: calistir_uretken
 test_tumu: calistir_uretken
 calistir_uretken: $(BUILD)/codegen$(EXE) $(BUILD)/kdl_runtime.o
-	@python3 -B -X utf8 tools/derleme/uretken.py --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET) --is 4 --cikti $(BUILD)/uretken
-	@python3 -B -X utf8 tools/derleme/uretken.py --red --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o --adet $(URETKEN_ADET)0 --is 4 --cikti $(BUILD)/uretken_red
+	@$(URETKEN) --adet $(URETKEN_ADET) --cikti $(BUILD)/uretken
+	@$(URETKEN) --red --adet $(URETKEN_ADET)0 --cikti $(BUILD)/uretken_red
+	@$(URETKEN) --karma --demet 6 --adet $(URETKEN_KARMA) --cikti $(BUILD)/uretken_karma
+	@$(URETKEN) --karma --red --adet $(URETKEN_KARMA)0 --cikti $(BUILD)/uretken_karma_red
 	@python3 -B -X utf8 tools/derleme/uretken_acik.py --derleyici $(BUILD)/codegen$(EXE) --runtime $(BUILD)/kdl_runtime.o
 
 .PHONY: calistir_anotasyon

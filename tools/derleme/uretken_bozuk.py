@@ -8,8 +8,8 @@ from uretken_karma import KES, SKALER, TAM, Bildirim, N, Olmaz, Tip, V, ik, opak
 
 TAMLAR = list(TAM)
 # Açık kusurların ihlalleri (test/uretken_acik, LOOP): kapıda üretilmez, `--acik` ile üretilir. Kusur kapanınca satırı SİL.
-ACIK_IHLAL = ('yük eksik (parantezsiz)', 'metot alıcısı', 'desen yükü sayısı', 'alan yinelenen', 'yinelenen varyant', 'fazla özellik yöntemi',
-              'opak T +', 'kendin atama', 'generic göz', 'lineer aritmetik', 'kanal yönü', 'gizli küresel', 'boş işlevde metot', 'lineer sonsuz döngüde')
+ACIK_IHLAL = ('desen yükü sayısı', 'alan yinelenen', 'yinelenen varyant', 'fazla özellik yöntemi',
+              'opak T +', 'kendin atama', 'generic göz', 'lineer aritmetik', 'kanal yönü', 'gizli küresel', 'lineer sonsuz döngüde')
 
 
 def baska(u, t):
@@ -173,7 +173,7 @@ def b_metot(u):
         try:
             y = u.gorunen(lambda x: x.t == s and not x.kilit and x.ref != 'r')
             al = u.yol_kok(u.r.choice(y)) if y else u.tipli(u.lit(s, 1))
-            if not y and (b.par[0].ref == 'm' or 'metot alıcısı' in u.kacin):
+            if b.par[0].ref == 'm' and not y:
                 continue
             c, p = u.argumanlar(b.par[1:], m, 2, False, 1)
         except Olmaz:
@@ -199,8 +199,6 @@ def b_ver(u):
     if u.versiz:
         raise Olmaz
     if u.bag.ret == 'boş':
-        if 'boş işlevde metot' in u.kacin:
-            return 'boş işlevde değer', ['eğer ', 0, ' { ver 1; }'], [kesin(u, 'mantıksal')]
         return 'boş işlevde değer', ['eğer ', 0, ' { ver ', 1, '; }'], [kesin(u, 'mantıksal'), kesin(u, u.skaler())]
     if u.sans(.15):
         return 'değersiz ver', ['eğer ', 0, ' { ver; }'], [kesin(u, 'mantıksal')]
@@ -250,7 +248,7 @@ def b_varyant(u):
         i = u.r.randrange(len(k))
         k[i] = yanlis(u, ik(yuk[i], m))
         e = 'yük tipi'
-    elif s == 1 and len(k) > ('yük eksik (parantezsiz)' in u.kacin):
+    elif s == 1 and k:
         k.pop()
         e = 'yük eksik'
     elif s == 2:
