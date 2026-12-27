@@ -171,7 +171,13 @@ static Durum ag_indir(Servis *bs,void *aygit,U8 *paket,U64 *n){
  if(!red)ram_indir(bs,p,le(paket+16,8));
 #endif
  if(baslatti)p->durdur(p);
- if(red)return hata(red==1?L"AG IMZA. EFI ve KGU dosyalarini ayni guvenilir paketten yenileyin.":L"AG PAKET",HATA|26);
+ /* OVMF konsolu seri uca da bağlı olabilir. Önek ile açıklama arasına
+  * ikinci bir önek girmemesi için tüm satırı tek seferde gönder. */
+ if(red==1){
+  gorunur(L"EFI HATA AG IMZA. EFI ve KGU dosyalarini ayni guvenilir paketten yenileyin.\r\n");
+  return HATA|26;
+ }
+ if(red)return hata(L"AG PAKET",HATA|26);
 #ifdef KEMGU_PXE_ONBELLEK
  for(U32 i=0;i<128;i++)if(paket[i]!=beklenen[i])return hata(L"AG SURUM",HATA|26);
 #endif
