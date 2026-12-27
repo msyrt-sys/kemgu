@@ -1270,6 +1270,9 @@
   dönüş tipine uydurduğu `işlev k() -> tam64 { değişken x = bir(); ver x; }` T001 alır; olmazsa bağlama yazılmadan reddedilmeli.
 - [ ] G280 [S] (SESSİZ YANLIŞ; D-1231 sırasında ölçüldü, eski) `özellik Cv<T>`nin varsayılan metodunun `t: T` ARGÜMANI denetlenmiyor (dönüşü artık denetleniyor): `uygula Cv<tam64> için N`de `n.w("a")` kabul ediliyor, işaretçi tam64 sayılıyor.
   Tipi `x = 1` gibi tam32 olmalı; `tam64` / `kesirli64` dönen aynı biçim bugün derleniyor, karar değişikliği ayrıca taranmalı.
+- [ ] G316 [M] (HIZ, H0; C113 B) `Dizi<tam32>` / dar öğe erişiminde her turda genişlik dalı ve `noinline kdl.al_genel` çağrısı LLVM'in vektörleştirmesini engelliyor: 10 milyon öğe × 900 toplama 5,27 sn, dalsız 1,44 sn (C 1,39). Üretici genişliği kanıtlanabilen dizide doğrudan yol; parametre tipine tek başına güvenilemez. 72 biçimin dökümü `docs/drivers/codex113_dongu.tsv`.
+- [ ] G317 [S] (HIZ; C113-001/002) NUL güvenli toplu dosya yerleşikleri `dosya_parca_oku` / `dosya_parca_yaz`: bugün her baytta tutamaç denetimi ve kilit var (akımda 1,32 sn, 64 KiB'lik okumayla 0,045 sn). Sözleşme `docs/drivers/codex113_bulgular.md` A bölümünde.
+- [ ] G318 [S] (HIZ; C113 C) en çok dokuz basamaklı sayıda okuma/yazma hızlı yolu: yama `docs/drivers/codex113_oneri.patch` (3–8 kat), 10.100 girdide aynı sonuç.
 - [ ] G281 [S] (SESSİZ YANLIŞ, bellek; bağımsız inceleme, eski) `al<T>(r: &T) -> T`ye `&&N` verilince T = N sanılıyor (doğrusu `&N`): 8 baytlık yuvadan 16 bayt okunuyor. Kök `tip_esle_tp`: bütün `&` katmanlarını soyuyor.
 - [ ] G282 [S] (SESSİZ KIRPMA, eski) `uygula<U> Cv<tam64> için G<U>`: varsayılan metodun dönüşü denetlenmiyor (`x: tam32 = g.d()` 2^33'ü 0 yapıyor). Kök `tam_ozellik_ikame`: somut argüman da "?" oluyor.
 - [ ] G283 [S] (YANLIŞ RET, YENİ: D-1210 getirdi) görev başlatan işlevle adaş YEREL değişken ilgisiz kapanış çağrısına L002 verdiriyor. Kök `py_anilan`: gölgelemeyi sormuyor.
