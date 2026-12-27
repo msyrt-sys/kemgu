@@ -1,0 +1,34 @@
+// D-1196 (G224) ikizi: kanal bekleyen her konum öğe tipini verir (exit 42).
+yapı S { k: kanal<tam32>; }
+yapı G<T> { k: kanal<T>; n: T; }
+çeşit V { Ka(kanal<tam32>), O }
+uygula S { işlev m(&kendin, k: kanal<tam32>) -> tam32 { ver gec(k, 1); } }
+işlev gec(k: kanal<tam32>, n: tam32) -> tam32 { kanal_gönder(k, n); ver kanal_al(k); }
+işlev ggec<T>(n: T, k: kanal<T>) -> T { kanal_gönder(k, n); ver kanal_al(k); }
+işlev yap() -> kanal<tam32> { ver kanal_oluştur(2); }
+işlev gyap<T>(n: T) -> G<T> { ver G { k: kanal_oluştur(2), n: n }; }
+işlev sec(b: mantıksal) -> seçimlik<kanal<tam32>> { eğer b { ver değer(kanal_oluştur(2)); } ver hiç; }
+işlev listele(k: kanal<tam32>) -> tam32 {
+    değişken d = [k, kanal_oluştur(1)];
+    ver gec(d[1], 1);
+}
+işlev main() -> tam32 {
+    değişken t: tam32 = gec(kanal_oluştur(1), 5) + ggec(5, kanal_oluştur(1)) + ggec::<tam32>(5, kanal_oluştur(1));   // 15
+    değişken k: kanal<tam32> = kanal_oluştur(1);
+    k = kanal_oluştur(2);
+    t = t + gec(k, 5) + gec(yap(), 5);                          // 25
+    değişken s: S = S { k: kanal_oluştur(1) };
+    s.k = kanal_oluştur(1);
+    t = t + gec(s.k, 5) + s.m(kanal_oluştur(1));                // 31
+    değişken g: G<tam32> = gyap(5);
+    g.k = kanal_oluştur(3);
+    t = t + gec(g.k, g.n);                                      // 36
+    değişken d: Dizi<kanal<tam32>> = [kanal_oluştur(1), kanal_oluştur(1)];
+    dizi_ekle(d, kanal_oluştur(1));
+    d[0] = kanal_oluştur(1);
+    t = t + gec(d[2], 1) + gec(d[0], 1) + listele(d[1]);        // 39
+    eşleş sec(doğru) { değer(x) => { t = t + gec(x, 1); } hiç => { t = 0; } }                 // 40
+    eşleş V::Ka(kanal_oluştur(1)) { V::Ka(x) => { t = t + gec(x, 1); } V::O => { t = 0; } }   // 41
+    değişken f: işlev() -> kanal<tam32> = || kanal_oluştur(1);
+    ver t + gec(f(), 1);                                        // 42
+}

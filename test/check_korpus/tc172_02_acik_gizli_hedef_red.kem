@@ -1,0 +1,22 @@
+// D-1159 (G223): açık değer gizli hedefe yükselir ama iç tipe uymalıdır; yapı ve çeşit sessizce giriyordu.
+yapı A { x: tam32; }
+yapı G<T> { v: T; }
+çeşit C { Bir(tam32), Iki }
+yapı S { s: sabitsüre<tam32>; }
+işlev f(v: sabitsüre<tam32>) { }
+işlev v1() -> sabitsüre<tam32> { ver C::Iki; }
+işlev v2(a: A) -> sabitsüre<tam32> { ver a; }
+işlev v3(g: G<tam32>) -> seçimlik<sabitsüre<tam32>> { ver değer(g); }
+işlev main() -> tam32 {
+    değişken a: A = A { x: 1 };
+    değişken g: G<tam32> = G { v: 1 };
+    f(C::Iki); f(a); f(g); f("a"); f([1]);
+    değişken b1: sabitsüre<tam32> = C::Iki;
+    değişken b2: sabitsüre<tam32> = g;
+    değişken b3: seçimlik<sabitsüre<tam32>> = değer("a");
+    değişken b4: seçimlik<sabitsüre<tam32>> = değer(a);
+    değişken b5: Dizi<sabitsüre<tam32>> = [a];
+    değişken s: S = S { s: C::Iki };
+    s.s = a;
+    ver 0;
+}

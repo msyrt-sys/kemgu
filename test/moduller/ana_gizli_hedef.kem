@@ -1,0 +1,14 @@
+// D-1159, D-1196, D-1199 ikizi (exit 42).
+kullan gizli_hedef;
+kullan gizli_hedef::{A, C, tek};
+işlev main() -> tam32 {
+    değişken z: sabitsüre<tam32> = 3;
+    değişken a: tam32 = 4;
+    değişken t: tam32 = gizli_hedef::gizli(z) + gizli_hedef::gizli(a) + gizli_hedef::gizli(5);        // 12
+    t = t + gizli_hedef::dizi([A { x: 5 }]) + tek(A { x: 5 }) + gizli_hedef::cesit(C::Iki);          // 23
+    t = t + gizli_hedef::gen(5, [1, 2]) + gizli_hedef::met("abc") + gizli_hedef::kan(kanal_oluştur(1));   // 30
+    t = t + gizli_hedef::al(gizli_hedef::dizi) + gizli_hedef::al(|v: Dizi<A>| 1);                    // 36
+    değişken q = gizli_hedef::dizi;
+    değişken r = tek;
+    ver t + q([A { x: 3 }]) + r(A { x: 3 });                                                         // 42
+}

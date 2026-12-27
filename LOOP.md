@@ -1201,13 +1201,18 @@
 - [x] (✓ D-1156, D-1157) G221 [M] (D-1153 sırasında ölçüldü, eski, SESSİZ KABUL) `uygula` metotlarının imzasındaki tip düğümleri denetlenmiyor: `uygula K { işlev a(kendin, v: Yok) -> tam32 {..} }` T011 almıyor, `k.a(5)` ve
   `k.a("x")` birlikte kabul edilip koşuyor; `-> Yok2`, `v: vektör<tam32, 3>` (V002), `v: vektör<metin, 4>` (V001), `v: G<tam32, tam32>` (T048) de tanısız. Aynı imza serbest işlevde ve `özellik`te tanı alıyor.
 - [x] (✓ D-1158, kusur DEĞİL) G222 [S] (D-1154 sırasında ölçüldü, eski, YANLIŞ RET sanıldı) `değişken g: görev<boş> = görev_başlat(|| bs(1))` T001; annotasyonsuz `g` da `görev_birleştir(g)`de DRF002. Üreticide `görev<boş>` kolu var.
-- [ ] G223 [L] (D-1157 sırasında ölçüldü, eski, SESSİZ KABUL, BELLEK GÜVENLİĞİ) gizli değer skaler olmayan hedefe, skaler olmayan değer gizli hedefe tanısız gidiyor. `işlev f(v: Dizi<A>)` + `f(z)` (z: `sabitsüre<tam32>`)
+- [x] (✓ D-1159, D-1199) G223 [L] (D-1157 sırasında ölçüldü, eski, SESSİZ KABUL, BELLEK GÜVENLİĞİ) gizli değer skaler olmayan hedefe, skaler olmayan değer gizli hedefe tanısız gidiyor. `işlev f(v: Dizi<A>)` + `f(z)` (z: `sabitsüre<tam32>`)
   `güvensiz` olmadan exit 139; `v: A` çöp okuyor (16). Hedef yapı, çeşit, işlev tipi ve onları taşıyan `Dizi`/`seçimlik`/`sonuç` iken: argüman (serbest işlev, metot), `ver`, yapı alanı, `değer(z)`. Ters yön:
   `v: sabitsüre<tam32>` yerine `C::Iki` ya da `G<tam32>` (bildirimde de), `seçimlik<sabitsüre<tam32>>` yerine `değer("a")` (clang reddi), `Dizi<Dizi<tam32>>` yerine `[gz()]`. Generic metotta `Dizi<T>`, `seçimlik<T>`, `&Dizi<T>`,
   `vektör<T, 4>`, `kanal<T>`, `&değişken T` parametreleri de. Kök `tam_tip_uyumsuz`: iki taraftan biri `sabitsüre<` ise "kendi denetimleri" diye susuyor, o denetimler yalnız skaler hedefi soruyor. Bildirim ve atama bu
   yönü CT003 ile yakalıyor.
-- [ ] G224 [M] (D-1157 sırasında ölçüldü, eski, SESSİZ KABUL, BELLEK GÜVENLİĞİ) `kanal_oluştur(1)` her tipe uyuyor: `s: metin = kanal_oluştur(1)`, `f(kanal_oluştur(1))` (v: metin; koşunca çöp okur), `ver`, atama, yapı alanı, dizi
+- [x] (✓ D-1196…D-1198) G224 [M] (D-1157 sırasında ölçüldü, eski, SESSİZ KABUL, BELLEK GÜVENLİĞİ) `kanal_oluştur(1)` her tipe uyuyor: `s: metin = kanal_oluştur(1)`, `f(kanal_oluştur(1))` (v: metin; koşunca çöp okur), `ver`, atama, yapı alanı, dizi
   öğesi tanısız. Bağlamdan `kanal<T>` beklenmiyorsa tipi `kanal<?>` olmalı (T001).
+- [ ] G233 [S] (D-1198 sırasında ölçüldü, eski, `--check` geçer clang reddeder) `işlev g<T>() -> T { ver bir(); }` (`sıfır()` da) sayı olmayan T ile özelleşebiliyor: `g::<metin>()`, `g::<A>()`. Bellek güvenliğini
+  bozmaz, ikili kurulmaz. `T`nin sayı olması çağrıda sorulmalı (G134'teki vektör elemanı gibi).
+- [ ] G234 [S] (D-1159 sırasında ölçüldü, eski, `--check` geçer clang reddeder) ödünç bağlamaya değer ataması: `q: &A = r; q = dizi_al(d, 0)`, annotasyonsuz `q = al(); q = A { .. }`. `q = a` (a: A, `q` bildirimli)
+  T001 alıyor; aynı karar bu üç biçimde de verilmeli.
+- [ ] G235 [S] (D-1197 taramasında ölçüldü, eski, SESSİZ KABUL; onarımı G227'nin tutamaç tiplerinde) `soket_baglan`ın dönüş tipi kayıtsız, sonucu her tipe uyuyor: `g(v: Dizi<A>)` + `g(soket_baglan(y, "a", 1)); geri_al(y);` `--check` OK. `soket_kapat` da `Dizi<A>` bağlamayı kabul ediyor. Kilit, semafor, bariyer ve dosya kurucuları yalnız `metin`e uyuyor.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
@@ -6655,3 +6660,17 @@
   yalnız yeni örneklerde. Örnekler: tc171_02 (12 tanı), ana_metot_imza (42), ana_metot_imza_red (11 tanı). Ayrı kusurlar: G223, G224.
 - 2026-12-27 D-1158 (G222): kusur değildi, kod değişmedi. `görev_başlat` `görev<T>` değil `sonuç<görev<T>, metin>` döndürür; `g: görev<tam32> = görev_başlat(..)` da aynı T001'i alır. `görev<boş>` dokuz biçimde (dönüş,
   parametre, bildirim, desen, adlı işlev, blok gövde) kabul edilip koşuyor. Kapsamda hiç örneği yoktu: cg_gorev_bos (42), tc171_03 (5 tanı).
+- 2026-12-27 D-1159 (G223, H3, SESSİZ KABUL, BELLEK GÜVENLİĞİ): gizli (`sabitsüre`) değer açık hedefe hiçbir konumda giremez. `tam_tip_uyumsuz` iki taraftan biri gizliyse susuyordu, öteki denetimler yalnız skaler hedefi
+  soruyordu: `f(v: Dizi<A>)` + gizli sayı exit 139. Artık gizli → açık her zaman uyumsuz (argüman, `ver`, atama, bildirim CT003; alan T001, öğe T013, varyant M004), açık → gizli yükseltmede değer iç tipe uyar.
+  `z + 1`, `-z`, `sabitsüre_olustur(1)`, `[z]` de gizli sayılır. Yükseltme ve gizli → gizli serbest. Ölçüm (37 hedef tip, 220 değer, 30 konum; önce/sonra aynı 136268 program): uymadığı hâlde kabul edilen 12155 → 3 (G234, clang reddi);
+  yeni yanlış ret 0. 4197 `.kem`de yeni örnekler dışında tek fark tc142_02: `Dizi<sabitsüre<dtam8>> = [1.5]` T001 yerine öğede T013. Birleşik ARM ve x86 çekirdekleri temiz. Örnekler: tc172_01 (37 tanı), tc172_02 (15),
+  cg_gizli_yukseltme (42), ana_gizli_hedef (42), ana_gizli_hedef_red (14).
+- 2026-12-27 D-1196 (G224, H3, SESSİZ KABUL, BELLEK GÜVENLİĞİ): `kanal_oluştur` öğe tipini bağlamdan alır; kanal beklenmeyen yerde konumun uyumsuzluk kodu, tip veren bağlam yoksa DRF006 (`id(kanal_oluştur(1))`, `değer(..)`, `[..]`,
+  `alan(..)`, `kanal_al(..)`, dönüşü bildirilmemiş kapanış, ifade deyimi). `[k, kanal_oluştur(1)]` ilk öğeden, işlev tipi beklenen kapanış ondan alır. Örnekler: tc173_01 (27 tanı), cg_kanal_baglam (42; 20 geçerli konum).
+- 2026-12-27 D-1197 (H3, SESSİZ KABUL): yerleşik dönüş taraması. 131 yerleşik, dönüş tipi uymayan hedeflere verildi. Dönüş tipi hiç kaydedilmemiş DÖRT yerleşik vardı: `kanal_oluştur` (D-1196), `kanal_gönder` ve `geri_al` (değersiz;
+  `s: metin = kanal_gönder(k, 1)` kabul), `soket_baglan`. İlk üçü onarıldı; `soket_baglan` G227'ye bırakıldı (G235). Örnek: tc174_01 (8 tanı).
+- 2026-12-27 D-1198 (H3, SESSİZ KABUL, BELLEK GÜVENLİĞİ): `işlev g<T>() -> T { ver dizi_olustur(1); }` kabul ediliyordu; `g::<metin>()` dizi başlığını metin diye okuyordu. `dizi_olustur` yalnız `Dizi<..>` bekleyen yere uyar.
+  `bir`/`sıfır`ın aynı biçimi clang'da reddediliyor (G233).
+- 2026-12-27 D-1199 (H3, SESSİZ KABUL, BELLEK GÜVENLİĞİ): işlev DEĞERİNİN parametre tipleri. D-1159 matrisinde bulundu: `f = |v: Dizi<A>| v[0].x; f(5)` exit 139. Dizgide bilinmeyen parametre (yapı, çeşit, generic, bunların
+  `Dizi`/`seçimlik`i, gizli) "?" kalıyor, çağrı ve işlev tipi karşılaştırması susuyordu. Tam tip bildirimden okunur; adlı ve ithal işlevde de. `kanal<Dizi<A>>`e her şey gönderilebiliyordu, o da soruluyor (DRF003).
+  Ölçüm: 36 × 36 parametre/dönüş tipi, 5 biçim (6480 program): sessiz kabul 2292 → 0. Örnekler: tc175_01 (18 tanı), cg_islev_degeri_parametresi (42).

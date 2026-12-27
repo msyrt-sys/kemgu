@@ -1,0 +1,21 @@
+// D-1199 ikizi: aynı parametre biçimlerine uyan argümanlar geçer (exit 42).
+yapı A { x: tam32; }
+yapı G<T> { v: T; }
+çeşit C { Bir(tam32), Iki }
+işlev ad(v: Dizi<A>) -> tam32 { ver v[0].x; }
+işlev al(h: işlev(Dizi<A>) -> tam32) -> tam32 { ver h([A { x: 5 }]); }
+işlev gen<T>(v: Dizi<T>) -> tam32 { değişken f = |q: Dizi<T>| dizi_boyut(q); ver f(v); }
+işlev gonder(k: kanal<Dizi<A>>) -> tam32 { kanal_gönder(k, [A { x: 4 }]); değişken d = kanal_al(k); ver d[0].x; }
+işlev main() -> tam32 {
+    değişken z: sabitsüre<tam32> = 3;
+    değişken f1 = |v: Dizi<A>| v[0].x;
+    değişken f2 = |v: G<tam32>| v.v;
+    değişken f3 = |v: sabitsüre<tam32>| ifşa(v);
+    değişken f4 = |v: G<Dizi<A>>| v.v[0].x;
+    değişken f5 = ad;
+    değişken f6 = |v: C| 1;
+    değişken t: tam32 = f1([A { x: 5 }]) + f2(G { v: 5 }) + f3(z) + f3(4);              // 17
+    t = t + f4(G { v: [A { x: 5 }] }) + f5([A { x: 5 }]) + f6(C::Iki) + f6(C::Bir(1));   // 29
+    t = t + al(|v: Dizi<A>| v[0].x) + al(ad);                                            // 39 - 0
+    ver t + gen([1, 2, 3]) - 4 + gonder(kanal_oluştur(1));                               // 42
+}

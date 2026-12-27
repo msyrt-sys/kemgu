@@ -1,0 +1,55 @@
+// D-1159 (G223): gizli değer açık hedefe hiçbir konumda giremez. Öncesinde yalnız skaler hedefte soruluyordu;
+// `f(v: Dizi<A>)`ya verilen gizli sayı adres olarak okunuyordu (exit 139).
+yapı A { x: tam32; }
+yapı G<T> { v: T; }
+yapı S { a: A; d: Dizi<A>; }
+yapı GS<T> { a: Dizi<T>; n: T; }
+çeşit C { Bir(tam32), Iki }
+çeşit V { Yap(A), Say(tam32), Diz(Dizi<tam32>), O }
+uygula A {
+    işlev m(&kendin, v: Dizi<A>) { }
+}
+uygula<T> G<T> {
+    işlev m(&kendin, v: Dizi<T>) { }
+}
+işlev f1(v: A) { }
+işlev f2(v: Dizi<A>) { }
+işlev f3(v: C) { }
+işlev f4(v: seçimlik<A>) { }
+işlev f5(v: işlev() -> tam32) { }
+işlev f6(v: G<tam32>) { }
+işlev g1<T>(q: T, v: Dizi<T>) { }
+işlev g2<T>(q: T, v: T) { }
+işlev v1(z: sabitsüre<tam32>) -> A { ver z; }
+işlev v2(z: sabitsüre<tam32>) -> Dizi<A> { ver z; }
+işlev v3(z: sabitsüre<tam32>) -> C { ver -z; }
+işlev v4(z: sabitsüre<tam32>) -> seçimlik<A> { ver değer(z); }
+işlev v5<T>(z: sabitsüre<tam32>, y: T) -> T { ver z; }
+işlev argumanlar(z: sabitsüre<tam32>, a: A, g: G<tam32>) {
+    f1(z); f2(z); f3(z); f4(z); f5(z); f6(z);
+    f1(z + 1); f2(sabitsüre_olustur(1)); f3(-z); f4(değer(z));
+    g1(5, z); g1::<tam32>(5, z); g2(5, z + 1);
+    a.m(z); g.m(z);
+}
+işlev baglama(z: sabitsüre<tam32>, da: Dizi<A>, ds: Dizi<tam32>, sa: S) {
+    değişken b1: A = z;
+    değişken b2: seçimlik<A> = değer(z);
+    değişken b3: Dizi<Dizi<tam32>> = [z];
+    değişken b4: Dizi<seçimlik<tam32>> = [z];
+    değişken b5: sonuç<A, metin> = tamam(z);
+    değişken s: S = S { a: z, d: z };
+    değişken gs: GS<tam32> = GS { a: z, n: 5 };
+    s = sa;
+    s.a = z;
+    s.d = z;
+    gs.a = z;
+    değişken d: Dizi<A> = da;
+    d[0] = z;
+    dizi_ekle(d, z);
+    dizi_ekle(ds, z + 1);
+    dizi_yaz(d, 0, z);
+    değişken k1 = V::Yap(z);
+    değişken k2 = V::Say(z + 1);
+    değişken k3 = V::Diz([z]);
+}
+işlev main() -> tam32 { ver 0; }

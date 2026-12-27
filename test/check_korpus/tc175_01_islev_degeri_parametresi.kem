@@ -1,0 +1,22 @@
+// D-1199: işlev DEĞERİNİN parametre tipi dizgide bilinmiyorsa (yapı, generic, bunların dizisi, gizli) argüman hiç
+// sorulmuyordu: `f = |v: Dizi<A>| v[0].x; f(5)` exit 139. `kanal<Dizi<A>>`e her şey gönderiliyordu.
+yapı A { x: tam32; }
+yapı B { y: metin; }
+yapı G<T> { v: T; }
+çeşit C { Bir(tam32), Iki }
+işlev ad(v: Dizi<A>) -> tam32 { ver v[0].x; }
+işlev al(h: işlev(Dizi<A>) -> tam32) -> tam32 { ver h([A { x: 1 }]); }
+işlev gonder(k: kanal<Dizi<A>>, b: Dizi<B>) { kanal_gönder(k, 5); kanal_gönder(k, "a"); kanal_gönder(k, b); }
+işlev main() -> tam32 {
+    değişken f1 = |v: Dizi<A>| v[0].x;
+    değişken f2 = |v: G<tam32>| v.v;
+    değişken f3 = |v: seçimlik<A>| 1;
+    değişken f4 = |v: sabitsüre<tam32>| ifşa(v);
+    değişken f5 = |v: C| 1;
+    değişken f6 = ad;
+    f1(5); f1("a"); f1([5]); f1([B { y: "a" }]);
+    f2(5); f2(G { v: "a" }); f3(5); f3(değer(5)); f4("a"); f4(A { x: 1 }); f5(5);
+    f6(5); f6([B { y: "a" }]);
+    al(|v: Dizi<B>| 1); al(|v: G<tam32>| 1);
+    ver 0;
+}
