@@ -186,12 +186,12 @@ test/check_korpus/tc165_01_vektor_dizin_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc166_01_ic_ice_generic_literal.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc167_01_generic_serit_sayisi_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc168_01_odunc_alanli_literal_red.kem	insan,sonuç	insan,sonuç
-test/check_korpus/tc169_01_generic_goz_atama.kem	insan,sonuç	insan,sonuç
-test/check_korpus/tc169_02_generic_alan_gozu_atama.kem	insan,sonuç	insan,sonuç
-test/check_korpus/tc169_03_kendin_atama.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc16_01_e013.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc170_01_yuk_eksik.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc170_03_generic_alici.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc171_01_metot_imza_tipi_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc171_02_metot_gizli_arguman.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc171_03_gorev_sonuc_sarmali.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_01_mmio_yetki.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_03_cp005.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc18_01_drf.kem	insan,sonuç	insan,sonuç
@@ -1047,6 +1047,7 @@ test/moduller/ana_ithal_kural_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_ithal_yalin_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_kutuphane.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_legacy_gizlilik.kem	insan,sonuç	insan,sonuç
+test/moduller/ana_metot_imza_red.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_modul_govde.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_nitelikli_literal_hata.kem	insan,sonuç	insan,sonuç
 test/moduller/ana_opak_hata.kem	insan,sonuç	insan,sonuç
