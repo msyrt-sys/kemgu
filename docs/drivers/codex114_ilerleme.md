@@ -44,3 +44,8 @@ python3 -B test/olcum/cpu114_rapor.py ~/te112_tumu_kopya.log build/olcum-114-*
 - Karşılaştırılan aileler arasında önbellek kararları ve bayt eşitliği, kullanıcı ELF boyu ve segmentleri, Süreç OVMF, matris hücreleri, Dalga 42/52/53/56 sonuçları, kilit sayaçları, görev belleği bozmaları, ASan ve MCS tur numaraları var. İlk 40 ve ek örnekler için tabanda 5517 sonuç satırı, sonraki ölçümler ile seçicide 5840 satır. Çokluk karşılaştırmasında eksik sonuç yok. Dinamik zaman, geçici ad, anahtar, bekleme ve bilgi amaçlı KVM farkları ayrıldı. Çizim 12 kare, kare başına 45440 piksel. Eski 39/56 ms ile yeni 27,2/30,5 ms değerleri aynı koşulu sağladı. Fiziksel açılış kayıtları ayrıca sayıldı. Günlüklerin tüm baytları eşit değil.
 - 02.03–02.04, `PYTHONPATH=tests/qemu:tools ~/sinirli.sh python3 -B tests/qemu/dalga101_sabotaj.py` geçti. UART yankısı, kayan nokta, yığın, ömür ve kanal sıra/veri/maske bozmaları iki mimaride sınandı.
 - 02.05–02.21, `make -j3 test_secili TABAN=bcad1bfd` C doğrulamasında 25 hedef geçti. ARM’de zorunlu bozmalar yine 15/15. Bilgi turunda sahip 3/4, diğerleri 4/4.
+
+## D — Teslim denetimleri
+
+- 02.21–02.23, `~/sinirli.sh make -o selfhost/konak.kem -j3 -k --output-sync=target -f Makefile -f tests/drivers/Makefile.drivers calistir_uretilenler calistir_kapi_kayit calistir_kapi_kapsam calistir_belge_baglari calistir_paylasim_denetimi calistir_editor_gramer calistir_chatgpt_kopru lint` geçti. 910 farklı kapı, 94 gerekçeli istisna. Gramer 4299 kaynakta 2622794 karşılaştırma, sıfır fark. Köprü kart ve 322 testi geçti.
+- Son tablolar ek havuzdan ve kapanış birleşiminden sonra ayrı commit'e bırakıldı. Entegrasyon takımları koşulmadı.
