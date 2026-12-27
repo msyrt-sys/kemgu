@@ -1878,6 +1878,8 @@ def yollar(a, d, kaynak, is_dizini, kok, tur):
 
     def calistir(ikili, asan=False, **ortam):
         c = sinirli.kos([*(['setarch', '-R'] if asan else []), ikili], 60 if asan else 10, asan, ortam)
+        if not sinirli.POSIX:      # Windows'ta stdout metin kipindedir, satır sonu \r\n yazılır
+            c.cikti = c.cikti.replace(b'\r\n', b'\n')
         h = c.hata.decode('utf-8', 'replace')
         ek = next((s.strip() for s in h.split('\n') if 'ERROR: ' in s or 'PANIK' in s), '')
         if c.durum:
