@@ -39,6 +39,12 @@ def plan():
     return {ad: baglar[ad] for ad in TopologicalSorter(baglar).static_order()}
 
 
+# Konuk [24] gibi tek bir RAM hücresini atlayabilir. Kapı düzeyindeki
+# atlama biçimleri tools/yuk/tekrar.py ile aynı anlamdadır.
+ATLAMA = re.compile(r'^\s*\(?\s*(?:atland[ıi]\b|skipped\b|(?:qemu|ovmf|kvm)\b.*'
+                    r'\b(?:yok|bulunamad[ıi])\b.*\batland[ıi]\b)', re.I)
+
+
 def calistir(d, ad, once):
     log = d/(ad+'.log')
     komut = [make_programi(), '-j1', '-f', 'Makefile', '-f', MK, 'D84_BIRLIKTE=1']
@@ -52,7 +58,7 @@ def calistir(d, ad, once):
     with log.open('wb') as f:
         kod = subprocess.run([*komut, ad], cwd=KOK, stdout=f, stderr=subprocess.STDOUT, env=ortam).returncode
     with log.open(encoding='utf-8', errors='replace') as f:
-        atlama = sum('ATLANDI' in s for s in f)
+        atlama = sum(bool(ATLAMA.match(s)) for s in f)
     return kod, monotonic()-bas, atlama, log.name
 
 
@@ -72,7 +78,10 @@ def ilerle(d, baglar, adet, kos=calistir):
     def gecti(ad):
         return ad in kayit and kayit[ad][0] == kayit[ad][2] == 0 and (d/kayit[ad][3]).is_file()
 
-    for ad, once in baglar.items():
+    # Kısa parçada aynı kırmızı kapı sonraki bağımsız işleri engellemesin.
+    # Her iki grubun içinde topolojik sıra korunur.
+    for ad in sorted(baglar, key=kayit.__contains__):
+        once = baglar[ad]
         if gecti(ad) or not all(map(gecti, once)):
             continue
         kayit[ad] = kos(d, ad, once)
@@ -127,7 +136,19 @@ def denetle():
                 raise AssertionError(sira)
         if sira != ['a', 'b', 'b', 'b', 'c']:
             raise AssertionError(sira)
-    print('Kesinti, kırmızı, atlama ve tekrar OK')
+        sira.clear()
+        tablo = d/'sonuc.tsv'
+        tablo.unlink()
+        baglar = {'a': [], 'b': [], 'c': []}
+        for rc in (2, 1, 1, 1, 0):
+            if ilerle(d, baglar, 1, deneme) != rc:
+                raise AssertionError(sira)
+        if sira != ['a', 'b', 'c', 'b', 'c']:
+            raise AssertionError(sira)
+    if ATLAMA.match('[24] UST BELLEK ATLANDI (RAM <= 1 GiB)') or not all(
+            ATLAMA.match(s) for s in ('ATLANDI (QEMU yok)', 'qemu yok, atlandı', 'Skipped')):
+        raise AssertionError('Kapı atlaması ile bellek hücresi karıştı')
+    print('Kesinti, kırmızı, bağımsız iş, atlama ve tekrar OK')
 
 
 def main():
