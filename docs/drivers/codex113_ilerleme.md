@@ -34,3 +34,13 @@ Alt yapım komutlarında `make -j2 -f Makefile -f tests/drivers/Makefile.drivers
 Kayıt (910 kapı), paylaşım (0 çakışma) ve gramer (18 test) geçti.
 Kitap önkoşulu yüzey haritasının bayat olduğunu bildirdi. Ortak türevler son adımda
 yenileneceği için bağımlı kapıları o zaman yeniden çalıştıracağım.
+
+## E · 23.09
+
+- Altı büyük program, dizi ve üç tek etkenli deney beşer tur tamamlandı.
+  Yeni gunluk 239, sablon 226 satır KEMGU. C eşleri 206 ve 228 satır.
+- calistir_std113 5,90 saniye, atlama yok. Dört günlük ve on üç şablon örneği,
+  KEMGU ve C çıktıları ile dönüş kodları aynı. 400 yıl kuralını bozunca günlük
+  örneği 2 bayt 7'de, & kaçışını bozunca şablon örneği 2 bayt 4'te ayrıldı.
+- calistir_derleme_olcum, calistir_chatgpt_kopru (kart ve 322 test), lint geçti.
+  Sürücü, çekirdek ve QEMU değişikliği yapılmadı.

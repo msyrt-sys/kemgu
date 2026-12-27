@@ -14,6 +14,12 @@
 | kesirli oku | 70.602 / 1.496 | 11.326 / 1.488 | — |
 | tam → metin | 68.848 / 29.976 | 34.035 / 29.976 | — |
 | kesirli → metin | 288.039 / 43.896 | 33.312 / 43.896 | — |
+| ifade | 5.056.123 / 2.122.564 | 5.232.286 / 2.122.628 | 1.247.132 / 1.260 |
+| bicim | 3.601.762 / 3.823.260 | 2.844.346 / 3.330.304 | 1.370.081 / 1.260 |
+| depo | 4.070.217 / 6.873.348 | 3.624.888 / 6.218.304 | 1.126.858 / 1.580 |
+| zamanlayici | 3.886.097 / 8.212 | 3.976.033 / 7.268 | 1.448.776 / 1.580 |
+| sikistir | 8.857.206 / 1.209.012 | 7.438.677 / 1.331.268 | 1.258.874 / 553.100 |
+| renk | 2.187.838 / 341.336 | 2.217.513 / 341.348 | 1.296.110 / 1.260 |
 
 ## A · H0 ve H4
 
@@ -107,3 +113,32 @@ dokuz basamaklı tam değer olduğunda hızlandırıldı. Ondalıklı sayılar i
 [Öneri](codex113_oneri.patch) `--yama` çıktısıdır. Yalnız build altındaki kopya derlendi.
 10.100 girdide geçerlilik, tam değer, kesirli değerin onaltılık yazımı ve iki metin
 çıktısı aynı. Tam64 sınırları, taşma, alt normal, ±0 ve bozuk yazımlar dahil.
+
+## E · Altı dosya programı
+
+Son altı satırın önce sütunu [Dalga 112 ortancaları](codex112_yayilim.tsv).
+Sonra ve C yeni kütüphaneyle aynı dosyalar üzerinde ölçülen beşer turun ortancaları.
+Ayrı oturumlarda çekirdek ve yük değiştiği için küçük oynamaları kütüphane kazancı
+saymıyorum. [Ham ölçümlerde](codex113_program.tsv) CPU ve RSS var. Çıktılar ve
+depo ile sıkıştırmanın dosyaları C ile bayt bayt karşılaştırıldı.
+
+En büyük üç CPU farkı sırasıyla sıkıştırma, ifade ve zamanlayıcıda.
+`python3 -Bu tools/derleme/ayir113.py` her birinde tek etkeni değiştiriyor.
+Süreler saniye, bu kez her çift aynı derleme seçenekleriyle aynı koşumda ölçüldü.
+
+- Sıkıştırmada özel dosyadan 64 KiB okuma ile 7,352 → 4,272. Sabit test dosyasını
+  bir kez daha özel açan deney, ilk tutamacı kullanmıyor. Paylaşım veya dosyanın
+  o sırada değişmesi için geçerli bir uygulama değil. Üretim koduna alınmadı.
+- İfadede 1–9 basamağı tararken hesaplamak 5,064 → 4,284. Tam sayıya çevirme ve
+  dilim maliyetlerini birlikte kaldırıyor. C bölümündeki farkla toplanamaz.
+- Zamanlayıcıda puan dizisini aday döngüsünden önce seçmek 3,985 → 2,581.
+  Kalan süre farkları bu üç deneyle bütünüyle açıklanamıyor.
+
+[Günlük çözümleyicisi ve şablon motoru](../../test/programlar110/README.md)
+H0 ve H4 için dosya, ayırma, arama ve metin oluşturma örnekleridir.
+Günlükte ilk görülen hizmet sırası ile geçersiz tarihleri, şablonda ham ve
+kaçışlı değerler ile gizli iç içe bölümleri karşılaştırıyoruz.
+
+## 1.0 sonrası
+
+Ölçüt dışı özellik eklenmedi. Masaüstü veya çekirdek değişikliği yok.

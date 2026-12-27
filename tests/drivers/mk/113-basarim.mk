@@ -7,4 +7,5 @@ calistir_std113: build/kemgu$(EXE) build/kdl_runtime.o
 	@python3 -B -X utf8 tools/derleme/stdlib113.py
 	@python3 -B -X utf8 tools/derleme/kapi113.py
 	@python3 -B -X utf8 tools/derleme/sayi113.py
+	@python3 -B -X utf8 tools/derleme/program113.py
 endif

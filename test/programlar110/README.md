@@ -17,3 +17,42 @@ Satırlar UTF-8, LF veya CRLF. Depo ve sıkıştırıcıya ayrıca **ayrı bir �
 | renk | KEMGU metninden numaralı HTML. Satır içi dizgiler ve iç içe blok yorumları tanınır. |
 
 Eşler bu girdi altkümesinde karşılaştırılır. Tanılar ve kapsam dışındaki girdilerde davranış eşitliği iddia edilmez.
+
+## Günlük ve şablon
+
+`make -j2 -f Makefile -f tests/drivers/Makefile.drivers calistir_std113`
+iki yeni aracı ve C eşlerini de derler. Her ikisi tek dosya yolu alır.
+Girdi NUL içermeyen UTF-8 metnidir. LF, CRLF ve sonlandırılmamış son satır kabul edilir.
+
+`gunluk` için bir satır örneği aşağıda. İlk beş sütunu tek boşlukla ayır.
+Düzey DEBUG, INFO, WARN veya ERROR olabilir. Hizmet adında boşluk olmaz.
+Süre 1–6 basamaklı milisaniyedir. İleti boş olamaz. Boş ve # ile başlayan
+satırlar sayılmaz. Hatalı kayıtları ayrı sayar.
+
+```text
+2024-02-29 23:59:59 INFO arama 20 istek tamamlandı
+2024-02-29 23:59:59 ERROR arama 45 işlem durdu
+```
+
+Çıktıda geçerli ve bozuk kayıt sayısını, dört düzeyin sayılarını, en yoğun
+saati ve en uzun isteğin satırını bulabilirsin. Eşitlikte en erken saat ve
+ilk satır seçilir. Hizmet satırında ad, adet, hata sayısı, aşağı yuvarlanmış
+ortalama ve en yüksek süre yer alır.
+
+`sablon` ilk bölümde her adı son atanan değere bağlar. Adlar ASCII harf veya
+alt çizgiyle başlar, sonraki baytlarda rakam da kullanılabilir. Sınır 64 bayt.
+Aşağıdaki örnek `<p>Ayşe &amp; Ali</p>` üretir.
+
+```text
+ad=Ayşe & Ali
+---
+{{#ad}}
+<p>{{ad}}</p>
+{{/ad}}
+```
+
+`{{ad}}` HTML metin içeriği için beş özel işareti kaçışlar. `{{&ad}}` ham metin
+içindir. Eksik ad boş metin verir. Bölüm etiketleri ve `{{!yorum}}` tek başına
+bir satır kaplar. `{{^ad}}` boş veya eksik değerde açılır. İç içe 64 bölüm
+kullanabilirsin. İlk hatada önceki çıktı korunur, `!satır_numarası` yazılır
+ve program 3 döndürür. Eksik ayraç veya kapanış dosya sonunu izleyen satırda bildirilir.

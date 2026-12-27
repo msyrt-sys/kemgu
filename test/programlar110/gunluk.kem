@@ -1,0 +1,239 @@
+// Günlük özeti. Sütunlar tarih, saat, düzey, hizmet, milisaniye ve iletidir.
+// Hatalı kayıt istatistiğe girmez. Hizmetler ilk görülme sırasıyla yazılır.
+kullan stdlib::dosya::{oku_satirlar};
+kullan stdlib::metin::{bol_metin, birlestir_liste};
+
+yapı Rapor {
+    adlar: Dizi<metin>;
+    adet: Dizi<tam32>;
+    hata_sayıları: Dizi<tam32>;
+    süreler: Dizi<tam64>;
+    tepe: Dizi<tam32>;
+    saatler: Dizi<tam32>;
+    düzeyler: Dizi<tam32>;
+    geçerli: tam32;
+    bozuk: tam32;
+    yavaş: tam32;
+    ilk: tam32;
+}
+
+işlev sıfırlar(n: tam32) -> Dizi<tam32> {
+    değişken d: Dizi<tam32> = dizi_olustur(n);
+    iken dizi_boyut(d) < n {
+        dizi_ekle(d, 0);
+    }
+    ver d;
+}
+
+işlev başla() -> Rapor {
+    ver Rapor {
+        adlar: [],
+        adet: [],
+        hata_sayıları: [],
+        süreler: [],
+        tepe: [],
+        saatler: sıfırlar(24),
+        düzeyler: sıfırlar(4),
+        geçerli: 0,
+        bozuk: 0,
+        yavaş: 0,
+        ilk: 0
+    };
+}
+
+// Yalnız ASCII rakamları. Çağıran en fazla altı basamak ister.
+işlev sayı(s: metin, baş: tam32, n: tam32) -> tam32 {
+    değişken i = baş;
+    değişken x = 0;
+    iken i < baş + n {
+        değişken b = metin_bayt(s, i) olarak tam32;
+        eğer b < 48 veya b > 57 {
+            ver -1;
+        }
+        x = x * 10 + b - 48;
+        i = i + 1;
+    }
+    ver x;
+}
+
+işlev gün_sayısı(yıl: tam32, ay: tam32) -> tam32 {
+    eğer ay == 2 {
+        eğer yıl % 400 == 0 veya (yıl % 4 == 0 ve yıl % 100 != 0) {
+            ver 29;
+        }
+        ver 28;
+    }
+    eğer ay == 4 veya ay == 6 veya ay == 9 veya ay == 11 {
+        ver 30;
+    }
+    ver 31;
+}
+
+işlev tarih(s: metin) -> mantıksal {
+    eğer metin_uzunluk(s) != 10 {
+        ver yanlış;
+    }
+    eğer metin_bayt(s, 4) != 45 veya metin_bayt(s, 7) != 45 {
+        ver yanlış;
+    }
+    değişken y = sayı(s, 0, 4);
+    değişken a = sayı(s, 5, 2);
+    değişken g = sayı(s, 8, 2);
+    eğer y < 1 veya a < 1 veya a > 12 {
+        ver yanlış;
+    }
+    ver g >= 1 ve g <= gün_sayısı(y, a);
+}
+
+işlev saat(s: metin) -> tam32 {
+    eğer metin_uzunluk(s) != 8 {
+        ver -1;
+    }
+    eğer metin_bayt(s, 2) != 58 veya metin_bayt(s, 5) != 58 {
+        ver -1;
+    }
+    değişken h = sayı(s, 0, 2);
+    değişken m = sayı(s, 3, 2);
+    değişken k = sayı(s, 6, 2);
+    eğer h > 23 veya m < 0 veya m > 59 veya k < 0 veya k > 59 {
+        ver -1;
+    }
+    ver h;
+}
+
+işlev düzey(s: metin) -> tam32 {
+    eğer metin_esit(s, "DEBUG") { ver 0; }
+    eğer metin_esit(s, "INFO") { ver 1; }
+    eğer metin_esit(s, "WARN") { ver 2; }
+    eğer metin_esit(s, "ERROR") { ver 3; }
+    ver -1;
+}
+
+işlev hizmet(r: &değişken Rapor, ad: metin) -> tam32 {
+    değişken i = 0;
+    için s: r.adlar {
+        eğer metin_esit(ad, s) {
+            ver i;
+        }
+        i = i + 1;
+    }
+    dizi_ekle(r.adlar, ad);
+    dizi_ekle(r.adet, 0);
+    dizi_ekle(r.hata_sayıları, 0);
+    dizi_ekle(r.süreler, 0);
+    dizi_ekle(r.tepe, 0);
+    ver i;
+}
+
+işlev artır(d: Dizi<tam32>, i: tam32) {
+    dizi_yaz(d, i, d[i] + 1);
+}
+
+işlev kaydet(r: &değişken Rapor, s: metin, no: tam32) -> mantıksal {
+    değişken p = bol_metin(s, " ");
+    eğer dizi_boyut(p) < 6 {
+        ver yanlış;
+    }
+    eğer değil tarih(p[0]) veya metin_uzunluk(p[3]) == 0 {
+        ver yanlış;
+    }
+    değişken h = saat(p[1]);
+    değişken k = düzey(p[2]);
+    değişken n = metin_uzunluk(p[4]);
+    eğer h < 0 veya k < 0 veya n < 1 veya n > 6 {
+        ver yanlış;
+    }
+    değişken ms = sayı(p[4], 0, n);
+    eğer ms < 0 veya metin_uzunluk(p[5]) == 0 {
+        ver yanlış;
+    }
+    değişken i = hizmet(r, p[3]);
+    artır(r.adet, i);
+    artır(r.saatler, h);
+    artır(r.düzeyler, k);
+    eğer k == 3 {
+        artır(r.hata_sayıları, i);
+    }
+    dizi_yaz(r.süreler, i, r.süreler[i] + (ms olarak tam64));
+    eğer r.tepe[i] < ms {
+        dizi_yaz(r.tepe, i, ms);
+    }
+    eğer r.geçerli == 0 veya r.yavaş < ms {
+        r.yavaş = ms;
+        r.ilk = no;
+    }
+    r.geçerli = r.geçerli + 1;
+    ver doğru;
+}
+
+işlev metne(x: tam32) -> metin {
+    ver tam_metin(x olarak tam64);
+}
+
+işlev yoğun(d: Dizi<tam32>) -> tam32 {
+    değişken h = 0;
+    değişken i = 1;
+    iken i < dizi_boyut(d) {
+        eğer d[i] > d[h] {
+            h = i;
+        }
+        i = i + 1;
+    }
+    ver h;
+}
+
+işlev bildir(r: &değişken Rapor) {
+    değişken özet: Dizi<metin> = ["kayıt", metne(r.geçerli), metne(r.bozuk)];
+    yazdir_metin(birlestir_liste(özet, " "));
+    değişken sayılar: Dizi<metin> = ["düzey"];
+    için x: r.düzeyler {
+        dizi_ekle(sayılar, metne(x));
+    }
+    yazdir_metin(birlestir_liste(sayılar, " "));
+    eğer r.geçerli == 0 { ver; }
+    değişken h = yoğun(r.saatler);
+    değişken saatler: Dizi<metin> = ["yoğun", metne(h), metne(r.saatler[h])];
+    yazdir_metin(birlestir_liste(saatler, " "));
+    değişken yavaş: Dizi<metin> = ["yavaş", metne(r.ilk), metne(r.yavaş)];
+    yazdir_metin(birlestir_liste(yavaş, " "));
+    değişken i = 0;
+    için ad: r.adlar {
+        değişken ort = r.süreler[i] / (r.adet[i] olarak tam64);
+        değişken satır: Dizi<metin> = [ad, metne(r.adet[i]), metne(r.hata_sayıları[i]),
+            tam_metin(ort), metne(r.tepe[i])];
+        yazdir_metin(birlestir_liste(satır, " "));
+        i = i + 1;
+    }
+}
+
+işlev işle(ss: Dizi<metin>) {
+    değişken r = başla();
+    değişken no = 0;
+    için s: ss {
+        no = no + 1;
+        eğer metin_uzunluk(s) > 0 ve metin_bayt(s, 0) != 35 {
+            eğer değil kaydet(&değişken r, s, no) {
+                r.bozuk = r.bozuk + 1;
+            }
+        }
+    }
+    bildir(&değişken r);
+}
+
+işlev main() -> tam32 {
+    eğer arg_sayi() != 2 {
+        yazdir_hata("gunluk dosya");
+        ver 2;
+    }
+    eşleş oku_satirlar(arg_al(1)) {
+        hata(e) => {
+            yazdir_hata(e);
+            ver 1;
+        }
+        tamam(ss) => {
+            işle(ss);
+            ver 0;
+        }
+    }
+    ver 1;
+}
