@@ -1,6 +1,6 @@
 # Dil tanımından derse
 
-İlk sekiz bölümde 39 kuralın 17 tanesi için ayrı bir açıklama eksikti. Çizgi o boşluğu gösterir. Son sütun güncel dersin bağlantısıdır. Eşleme editör değerlendirmesidir. Kapı kural listesini ve dersteki işareti doğrular.
+İlk sekiz bölümde 40 kuralın 18 tanesi için ayrı bir açıklama eksikti. Çizgi o boşluğu gösterir. Son sütun güncel dersin bağlantısıdır. Eşleme editör değerlendirmesidir. Kapı kural listesini ve dersteki işareti doğrular.
 
 Kural | Konu | Önce | Şimdi
 ---|---|---|---
@@ -43,3 +43,4 @@ Kural | Konu | Önce | Şimdi
 [DT-CAL-002](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-cal-002) | Sınırlar ve panik | 4 | [04-bellek](../04-bellek.md)
 [DT-YER-001](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-yer-001) | Yerleşik adlar | — | [13-araclar](../13-araclar.md)
 [DT-YER-002](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-yer-002) | Normal işlev imzaları | 3 | [13-araclar](../13-araclar.md)
+[DT-YER-003](../../dil/KEMGU_Dil_Tanimi_1.0.md#dt-yer-003) | Çalışma zamanı tutamaçları | — | [07-gorev](../07-gorev.md)

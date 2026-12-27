@@ -239,7 +239,7 @@ sabit AFD_BORU_YAZ: tam64=-4;
 sabit AFD_BORU_BOY: tam64=4096;
 
 çıplak işlev afd_uart_hazir() -> mantıksal {
-    ver (kdl_mmio_oku32(kmmu_uart_taban()+UART_FR)&16)==0;
+    ver arm_seri_hazir(kmmu_uart_taban());
 }
 işlev afd_uart_oku(p: tam64,n: tam64) -> tam64 {
     eğer n<0 veya n>4096 { ver -22; }
@@ -247,7 +247,7 @@ işlev afd_uart_oku(p: tam64,n: tam64) -> tam64 {
     eğer değil afd_aralik(p,n,doğru) { ver -14; }
     değişken i: tam32=0;
     iken (i olarak tam64)<n ve afd_uart_hazir() {
-        kis_buf_yaz8(p,i,kdl_mmio_oku32(kmmu_uart_taban())&255); i=i+1;
+        kis_buf_yaz8(p,i,arm_seri_oku(kmmu_uart_taban())); i=i+1;
     }
     eğer i==0 { ver -11; }
     ver i olarak tam64;

@@ -7,11 +7,11 @@
 kullan drivers::ortak::gc::{ GcIstek, GcYanit, gc_bos };
 kullan drivers::pci::yapilandirma::{ PciAygit, pci_coz };
 
-genel yapı Qt { h: metin; tampon: metin; hata_sayisi: tam32; genel xhci_mfindex: tam64; }
+genel yapı Qt { h: SoketTutamacı; tampon: metin; hata_sayisi: tam32; genel xhci_mfindex: tam64; }
 
 genel işlev qt_ac(port: tam32) -> sonuç<Qt, metin> {
     değişken y: yetki<Soket> = yetki_olustur(2, 1);
-    değişken h: metin = soket_baglan(y, "127.0.0.1", port);
+    değişken h: SoketTutamacı = soket_baglan(y, "127.0.0.1", port);
     geri_al(y);
     eğer soket_gecerli(h) == yanlış { ver hata("qtest baglantisi kurulamadi"); }
     soket_zaman_asimi(h, 30000);
@@ -64,7 +64,7 @@ genel işlev qt_komut(q: &değişken Qt, komut: metin) -> sonuç<metin, metin> {
             }
         } değilse {
             değişken parca: metin = soket_al(q.h, 65536);
-            eğer soket_gecerli(parca) == yanlış { ver hata("qtest okuma basarisiz"); }
+            eğer metin_gecerli(parca) == yanlış { ver hata("qtest okuma basarisiz"); }
             eğer metin_uzunluk(parca) == 0 { ver hata("qtest baglantisi kapandi"); }
             q.tampon = metin_birlestir(q.tampon, parca);
         }

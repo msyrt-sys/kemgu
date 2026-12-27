@@ -1,0 +1,36 @@
+// [D-1211] G259: yerelin başvurusunu alan işlev değeri onu opak `T`ye çevirip dışarı veriyordu; her satır G006.
+yapı N { n: tam32; }
+yapı H { r: &N; }
+yapı Cv<T> { f: işlev(&N) -> T; }
+yapı Ca<A, T> { f: işlev(A) -> T; }
+yapı W<T> { a: Ca<tam32, T>; b: Ca<&N, T>; }
+yapı Kp<T> { d: T; }
+uygula N { işlev ile<T>(&kendin, f: işlev(&N) -> T) -> T { ver f(kendin); } işlev kopya<T>(&kendin, d: T) -> T { ver d; } }
+işlev uy<T>(k: &N, f: işlev(&N) -> T) -> T { ver f(k); }
+işlev uyc<T>(k: &N, c: Cv<T>) -> T { ver (c.f)(k); }
+işlev uya<T>(k: &N, c: Ca<&N, T>) -> T { ver (c.f)(k); }
+işlev uyw<T>(k: &N, w: W<T>) -> T { ver (w.b.f)(k); }
+işlev uyd<T>(k: &N, d: Dizi<işlev(&N) -> T>) -> T { ver d[0](k); }
+işlev uy2<T>(k: &N, n: tam32, f: işlev(tam32, &N) -> T) -> T { ver f(n, k); }
+işlev kim(k: &N) -> &N { ver k; }
+işlev sar(k: &N) -> H { ver H { r: k }; }
+işlev a1() -> &N { değişken n = N { n: 42 }; ver uy(&n, kim); }
+işlev a2() -> H { değişken n = N { n: 42 }; ver uy(&n, sar); }
+işlev a3() -> H { değişken n = N { n: 42 }; ver uy(&n, |k: &N| H { r: k }); }
+işlev a4() -> H { değişken n = N { n: 42 }; değişken f = sar; ver uy(&n, f); }
+işlev a5() -> H { değişken n = N { n: 42 }; değişken h = uy(&n, sar); ver h; }
+işlev a6() -> H { değişken n = N { n: 42 }; ver uyc(&n, Cv { f: sar }); }
+işlev a7() -> H { değişken n = N { n: 42 }; ver uya(&n, Ca { f: sar }); }
+işlev a8() -> H { değişken n = N { n: 42 }; ver uyd(&n, [sar]); }
+işlev a9(w: W<H>) -> H { değişken n = N { n: 42 }; ver uyw(&n, w); }
+işlev b1() -> H { değişken n = N { n: 42 }; ver n.ile(sar); }
+işlev b2() -> &N { değişken n = N { n: 42 }; ver n.ile(kim); }
+işlev b3() -> seçimlik<&N> { değişken n = N { n: 42 }; ver uy(&n, |k: &N| değer(k)); }
+işlev b4() -> Dizi<&N> { değişken n = N { n: 42 }; ver uy(&n, |k: &N| [k]); }
+işlev b5() -> H { değişken n = N { n: 42 }; ver uy2(&n, 1, |i: tam32, k: &N| H { r: k }); }
+işlev b6() -> H { değişken n = N { n: 42 }; ver uy::<H>(&n, sar); }
+işlev b7(d: Dizi<H>) { değişken n = N { n: 42 }; dizi_ekle(d, uy(&n, sar)); }
+özellik Ge<T> { işlev c(&kendin) -> T; işlev dv(&kendin) -> T { ver kendin.c(); } }
+uygula Ge<H> için N { işlev c(&kendin) -> H { ver H { r: kendin }; } }
+işlev b8() -> H { değişken n = N { n: 42 }; ver n.dv(); }   // varsayılan gövde; `T` = H
+işlev main() -> tam32 { ver 42; }

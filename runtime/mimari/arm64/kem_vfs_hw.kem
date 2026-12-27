@@ -611,11 +611,11 @@ yapı AvKabuk {
     disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>;
     ortam: Dizi<KbOrtamGirdisi>; son_kod: tam64; derinlik: tam32;
     betik_args: Dizi<metin>; isler: Dizi<AvIs>; son_is: tam32; is_sira: tam32; arka: mantıksal; ag: seçimlik<ArmAg>; lo: seçimlik<ArmAg>;
-    konsollar: Dizi<AvKonsol>; etkin_konsol: tam32; cr: mantıksal;
+    konsollar: Dizi<AvKonsol>; etkin_konsol: tam32; cr: mantıksal; kesildi: mantıksal;
 }
 işlev av_kabuk_yeni(arka: mantıksal) -> AvKabuk {
     ver AvKabuk {duzen:"",islevler:[],islev_derinligi:0,donuyor:yanlış,disari:[],takmalar:[],ortam:[],son_kod:0,derinlik:0,betik_args:[],isler:[],son_is:0,is_sira:0,arka:arka,
-        ag:hiç,lo:hiç,konsollar:[],etkin_konsol:0,cr:yanlış};
+        ag:hiç,lo:hiç,konsollar:[],etkin_konsol:0,cr:yanlış,kesildi:yanlış};
 }
 işlev av_konsol_bos(cwd: metin) -> AvKonsol {
     ver AvKonsol {islevler:[],disari:[],takmalar:[],cwd:cwd,ortam:[],kod:0,son_is:0,kare:0,x:0,y:0,olcek:1};
@@ -2261,6 +2261,19 @@ işlev av_metin(d: &değişken KabukDisk,args: Dizi<metin>,girdi: Dizi<dtam8>) -
         ver tamam(ma_uc(b,sec,bm_esit(ad,"tail")));
     } }
 }
+// [D-1202] Ön plandaki ELF turunun başında seriye bakar. Ctrl+C ön plan zincirinin sonundaki süreci bitirir.
+// Ham olay isteyen uygulama (x86 maskesi 4) baytı kendisi okur. r bittiyse doğru döner.
+işlev av_kesme(p: &değişken AvKabuk,r: tam64,ham: tam64) -> mantıksal {
+    eğer p.arka { ver yanlış; }
+    değişken y: tam64=ael_onplan(r);
+    değişken s: tam32=arm_seri_topla(kmmu_uart_taban(),ham!=0 ve ham==kg_oku64(y+64),kgic_sayac(),2*kz_cntfrq());
+    eğer s==2 { ekran_cift_yaz("HATA seri girdi dolu"); }
+    eğer s!=1 { ver yanlış; }
+    ekran_cift_yaz("^C");
+    ael_kes(y);
+    p.kesildi=y==r;
+    ver p.kesildi;
+}
 işlev av_yon_hat(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki: tam64) -> sonuç<mantıksal,metin> {
     eşleş kb_bol(s) { hata(e) => { ver hata(e); } tamam(adimlar) => {
         değişken akis: Dizi<dtam8> = [];
@@ -2283,6 +2296,7 @@ işlev av_yon_hat(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,oncek
             }
             değişken args: Dizi<metin> = [];
             için sozcuk: a.argv { dizi_ekle(args,kb_genislet_arg(sozcuk,p.ortam,onceki,p.betik_args)); }
+            p.kesildi=yanlış;
             eşleş kb_joker_args(d,args,1) { hata(e)=>{ver hata(e);} tamam(genis)=>{
                 eşleş av_yon_asama(d,p,genis,akis,i>0 veya metin_uzunluk(a.gir)>0) {
                     hata(e) => {
@@ -2302,6 +2316,8 @@ işlev av_yon_hat(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,oncek
                     tamam(b) => { akis=b; }
                 }
             } }
+            // Kesilen aşama hattı bitirir. Son aşamanın o ana dek yazdığı yine yerine gider.
+            eğer p.kesildi ve i+1<dizi_boyut(adimlar) { ver hata("boru asamasi cikis 143"); }
             eğer metin_uzunluk(hata_yolu)>0 {
                 eşleş av_yol_yaz(d,hata_yolu,tani,yanlış) { hata(e)=>{ver hata(e);} tamam(v)=>{} }
             }
@@ -2309,6 +2325,7 @@ işlev av_yon_hat(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,oncek
             i=i+1;
         }
         için b: akis { ekran_cift_bayt(b olarak tam32); }
+        eğer p.kesildi ve i>1 { ver hata("boru asamasi cikis 143"); }
         ver tamam(doğru);
     } }
 }
@@ -2327,7 +2344,7 @@ işlev av_yon_asama(d: &değişken KabukDisk,p: &değişken AvKabuk,args: Dizi<m
         değişken kalan: Dizi<metin> = [];
         iken j<dizi_boyut(args) { dizi_ekle(kalan,dizi_al(args,j)); j=j+1; }
         eşleş av_elf_baslat(d,p,yol,kalan,doğru,girdi) { hata(e)=>{ver hata(e);} tamam(r)=>{
-            iken değil ael_adim(r) { av_is_adim(d,p); kbk_bekle(); }
+            iken değil av_kesme(p,r,0) ve değil ael_adim(r) { av_is_adim(d,p); kbk_bekle(); }
             p.son_kod=kg_oku64(r+40);
             değişken veri: Dizi<dtam8> = ael_cikti(r);
             ael_kapat(r); ver tamam(veri);
@@ -2451,7 +2468,7 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
     ver tamam(doğru);
 }
 // PL011 tek tüketicidir. Betik her satırdan sonra UART'a tekrar sıra verir.
-işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir: mantıksal) {
+işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir: mantıksal,on: mantıksal) {
     değişken y: AvIs=dizi_al(p.isler,i);
     eğer y.durum!=1 { ver; }
     değişken bas: tam64=kgic_sayac();
@@ -2462,8 +2479,10 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
         değişken ilerle: mantıksal=doğru;
         iken ilerle {
             ilerle=bitir;
-            eğer ael_adim(y.surec) {
-                y.durum=2; y.kod=kg_oku64(y.surec+40);
+            değişken kesik: mantıksal=on ve av_kesme(p,y.surec,0);
+            eğer kesik veya ael_adim(y.surec) {
+                y.durum=2; eğer kesik { y.durum=3; }
+                y.kod=kg_oku64(y.surec+40);
                 y.cikti=ael_cikti(y.surec);
                 ael_kapat(y.surec); y.surec=0; ilerle=yanlış;
             } değilse eğer kg_oku64(y.surec+24)==5 { y.durum=4; ilerle=yanlış; }
@@ -2559,7 +2578,7 @@ işlev av_is_adim(d: &değişken KabukDisk,p: &değişken AvKabuk) -> mantıksal
     değişken ilerledi: mantıksal=av_oksuz_adim(d);
     iken i<dizi_boyut(p.isler) {
         değişken y: AvIs=dizi_al(p.isler,i);
-        eğer y.durum==1 ve kgic_sayac()>=y.sonraki { av_is_kos(d,p,i,yanlış); ilerledi=doğru; }
+        eğer y.durum==1 ve kgic_sayac()>=y.sonraki { av_is_kos(d,p,i,yanlış,yanlış); ilerledi=doğru; }
         i=i+1;
     }
     ver ilerledi;
@@ -2676,7 +2695,7 @@ işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,ar
                 eğer y.surec!=0 { kg_yaz64(y.surec+24,1); }
                 y.durum=1; dizi_yaz(p.isler,i,y);
             }
-            av_is_kos(d,p,i,doğru); y=dizi_al(p.isler,i);
+            av_is_kos(d,p,i,doğru,on); y=dizi_al(p.isler,i);
             için b: y.cikti { ekran_cift_bayt(b olarak tam32); }
             eğer metin_uzunluk(y.program)>0 {
                 kb_is_sonucu(y.program,no olarak tam64,y.kod,y.durum!=3,"sonlandir");
@@ -4385,6 +4404,10 @@ işlev av_elf_hizmet(d: &değişken KabukDisk,r: tam64,num: tam64,a: tam64,b: ta
             // saklanıp dönüşte yüklenir. Ekran birden çok süreçte ortak olabilir.
             değişken zaman: tam64=afd_tablo(r)+8;
             ekran.son=kg_oku64(zaman);
+            eğer num==55 veya num==65 veya num==66 {
+                ekran.ham=0;
+                eğer num==66 ve (b==5 veya b==7) { ekran.ham=kg_oku64(r+64); }
+            }
             değişken sonuc: tam64=av_elf_ekran(&değişken ekran,num,a,b,c);
             eğer sonuc!=AFD_BEKLIYOR { ekran.son=0; }
             kg_yaz64(zaman,ekran.son);
@@ -4402,9 +4425,10 @@ yapı AvElfEkran {
     parlaklik: tam64;
     fb: tam64; gen: tam64; yuk: tam64; kurulu: mantıksal; son: tam64; imlec: tam64;
     k: seçimlik<AvTablet>; t: seçimlik<AvTablet>; tus: KlavyeDurumu;
+    ham: tam64;   // Ctrl+C'yi olay olarak isteyen sürecin PID'si
 }
 işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,masa: mantıksal) {
-    değişken e: AvElfEkran=AvElfEkran {parlaklik:100,imlec:0,son:0,fb:0,gen:640,yuk:400,kurulu:yanlış,k:hiç,t:hiç,tus:klavye_yeni()};
+    değişken e: AvElfEkran=AvElfEkran {parlaklik:100,imlec:0,son:0,fb:0,gen:640,yuk:400,kurulu:yanlış,k:hiç,t:hiç,tus:klavye_yeni(),ham:0};
     güvensiz {
         değişken ekran: *ArfEkran=arf_adres olarak *ArfEkran;
         eğer arf_adres!=0 {
@@ -4432,7 +4456,7 @@ işlev av_elf_onplan(d: &değişken KabukDisk,p: &değişken AvKabuk,r: tam64,ma
         // Aygıt DRIVER_OK görmeden gelen tuşu atar. Kuyruk masaüstünün ilk karesinden önce hazır olmalı.
         av_elf_giris_kur(&değişken e);
     }
-    iken değil ael_adim(r) { av_is_adim(d,p); kbk_bekle(); }
+    iken değil av_kesme(p,r,e.ham) ve değil ael_adim(r) { av_is_adim(d,p); kbk_bekle(); }
     av_elf_imlec(e.imlec,e.gen);
     kg_yaz64(r+112,0);
     eşleş e.k { hiç=>{} değer(k)=>{avt_birak(k.aygit);} }

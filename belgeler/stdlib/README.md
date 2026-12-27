@@ -12,7 +12,7 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
 ---|---|---|---|---
-`genel yapı tekkez Baglanti { h: metin; }` | Açık TCP soketi | Alanlar imzada | — | [ag](../../tests/stdlib/ek/ag.kem) (tip)
+`genel yapı tekkez Baglanti { h: SoketTutamacı; }` | Açık TCP soketi | Alanlar imzada | — | [ag](../../tests/stdlib/ek/ag.kem) (tip)
 `genel işlev baglan(y: yetki<Soket>, host: metin, port: tam32) -> sonuç<Baglanti, metin>` | TCP bağlantısı açar | hata · Geçersiz girdi veya soket hatası | O(n) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
 `genel işlev gonder(b: Baglanti, veri: metin) -> sonuç<Baglanti, metin>` | Baytları yollar | hata · Geçersiz girdi veya soket hatası | O(n) | [ag](../../tests/stdlib/ek/ag.kem) (çağrı)
 `genel yapı tekkez AlSonuc { genel b: Baglanti; genel veri: metin; }` | Bağlantı ve gelen veri | Alanlar imzada | — | [ag](../../tests/stdlib/ek/ag.kem) (al)
@@ -35,7 +35,7 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
 ---|---|---|---|---
-`genel yapı Bariyer { h: metin; }` | Bariyer | Alanlar imzada | — | [test_bariyer](../../test/stdlib/test_bariyer.kem) (tip)
+`genel yapı Bariyer { h: BariyerTutamacı; }` | Bariyer | Alanlar imzada | — | [test_bariyer](../../test/stdlib/test_bariyer.kem) (tip)
 `genel işlev olustur(hedef: tam32) -> Bariyer` | Katılımcı sayısını kurar | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_bariyer](../../test/stdlib/test_bariyer.kem) (çağrı)
 `genel işlev bekle(b: Bariyer) -> tam32` | Tüm katılımcıları bekler | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_bariyer](../../test/stdlib/test_bariyer.kem) (çağrı)
 `genel işlev yok_et(b: Bariyer) -> tam32` | Bariyeri bırakır | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_bariyer](../../test/stdlib/test_bariyer.kem) (çağrı)
@@ -108,12 +108,12 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
 ---|---|---|---|---
-`genel işlev gecersiz_handle() -> metin` | Geçersiz tutamaç | Yol, kip veya G/Ç hatası | O(1) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
-`genel işlev handle_gecerli_mi(h: metin) -> mantıksal` | Tutamaç denetimi | Yol, kip veya G/Ç hatası | O(n) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
+`genel işlev gecersiz_handle() -> DosyaTutamacı` | Geçersiz tutamaç | Yol, kip veya G/Ç hatası | O(1) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
+`genel işlev handle_gecerli_mi(h: DosyaTutamacı) -> mantıksal` | Tutamaç denetimi | Yol, kip veya G/Ç hatası | O(n) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel işlev mod_okuma() -> metin` | Okuma kipi | Yol, kip veya G/Ç hatası | O(1) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel işlev mod_yazma() -> metin` | Yazma kipi | Yol, kip veya G/Ç hatası | O(1) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel işlev mod_ekleme() -> metin` | Ekleme kipi | Yol, kip veya G/Ç hatası | O(1) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
-`genel yapı tekkez Dosya { h: metin; }` | Açık dosya | Alanlar imzada | — | [test_dosya](../../test/stdlib/test_dosya.kem) (tip)
+`genel yapı tekkez Dosya { h: DosyaTutamacı; }` | Açık dosya | Alanlar imzada | — | [test_dosya](../../test/stdlib/test_dosya.kem) (tip)
 `genel işlev ac(yol: metin, mod: metin) -> sonuç<Dosya, metin>` | Dosyayı açar | hata · Kip okuma, yazma, ekleme dışında ya da G/Ç hatası | O(n) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel işlev kapat(d: Dosya) -> sonuç<tam32, metin>` | Dosyayı tüketir | hata · Bekleyen yazma ya da okuma başarısız | O(n) | [test_dosya](../../test/stdlib/test_dosya.kem) (çağrı)
 `genel yapı tekkez SatirSonuc { genel d: Dosya; genel satir: seçimlik<metin>; }` | Dosya ve okunan satır | Alanlar imzada | — | [test_dosya](../../test/stdlib/test_dosya.kem) (satir_oku)
@@ -233,7 +233,7 @@ Ayrıntılı örnekler için [dizi](dizi.md), [dosya](dosya.md), [karsilastir](k
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
 ---|---|---|---|---
-`genel yapı Kilit { h: metin; }` | Karşılıklı dışlama | Alanlar imzada | — | [test_kilit](../../test/stdlib/test_kilit.kem) (tip)
+`genel yapı Kilit { h: KilitTutamacı; }` | Karşılıklı dışlama | Alanlar imzada | — | [test_kilit](../../test/stdlib/test_kilit.kem) (tip)
 `genel işlev olustur() -> Kilit` | Kilit oluşturur | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_kilit](../../test/stdlib/test_kilit.kem) (çağrı)
 `genel işlev kilitle(k: Kilit, f: işlev() -> tam32) -> tam32` | İşlevi kilit altında çağırır | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_kilit](../../test/stdlib/test_kilit.kem) (çağrı)
 `genel işlev yok_et(k: Kilit) -> tam32` | Kilidi bırakıp siler | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_kilit](../../test/stdlib/test_kilit.kem) (çağrı)
@@ -477,7 +477,7 @@ Dışa açık bildirim yok.
 
 İmza | Anlam | Hata veya önkoşul | Süre | Test
 ---|---|---|---|---
-`genel yapı Semafor { h: metin; }` | Sayma semaforu | Alanlar imzada | — | [test_semafor](../../test/stdlib/test_semafor.kem) (tip)
+`genel yapı Semafor { h: SemaforTutamacı; }` | Sayma semaforu | Alanlar imzada | — | [test_semafor](../../test/stdlib/test_semafor.kem) (tip)
 `genel işlev olustur(baslangic: tam32) -> Semafor` | İzin sayısını kurar | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_semafor](../../test/stdlib/test_semafor.kem) (çağrı)
 `genel işlev semaforda(s: Semafor, f: işlev() -> tam32) -> tam32` | İzin alır, çalıştırır ve iade eder | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_semafor](../../test/stdlib/test_semafor.kem) (çağrı)
 `genel işlev yok_et(s: Semafor) -> tam32` | Semaforu siler | Canlı tutamaç, silerken bekleyen olmamalı | O(1) | [test_semafor](../../test/stdlib/test_semafor.kem) (çağrı)

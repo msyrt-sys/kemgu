@@ -111,7 +111,7 @@ fi
 # ([D-1166]; ölçülen 18 MB, her çağrıda açınca 222 MB).
 if "$KEMGU" --llvm test/tahliye/olcek.kem > "$W/o.ll" 2> "$W/o.err" && printf '%s\n' '#include <stdio.h>' '#include "kdl_runtime.c"' '__attribute__((destructor)) static void say(void) { fprintf(stderr, "tahliye=%llu\n", (unsigned long long)kdl_tahliye_sayisi); }' > "$W/say.c" && $CC -O0 -w -Iruntime "$W/o.ll" "$W/say.c" -o "$W/o${EXE}" -lpthread -lm 2>> "$W/o.err"; then
     # [D-1166] Tahliye sayısı süre gibi oynamaz: `k`de eşik, R açılmadan kurulan canlı duruma göre büyümezse 365 olur.
-    for ks in c:200000:0 y:22888890:26 k:55888890:16 h:100000:1000; do
+    for ks in c:200000:0 y:22888890:26 k:55888890:16 h:100000:1000 b:4194304:0; do
         k=${ks%%:*}; tt=${ks##*:}; b=${ks#*:}; b=${b%:*}
         g=$( ulimit -t 8 2>/dev/null; { [ "$k" = c ] || [ "$k" = h ]; } && ulimit -v 120000 2>/dev/null; "$W/o${EXE}" $k 2> "$W/o.say" ); rc=$?
         ts=$(sed -n 's/^tahliye=\([0-9]*\).*/\1/p' "$W/o.say")

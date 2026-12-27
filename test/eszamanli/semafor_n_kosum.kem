@@ -32,7 +32,7 @@ küresel değişken icerde: tam64 = 0;
 küresel değişken tepe: tam64 = 0;
 küresel değişken bos: tam64 = 0;
 
-işlev kos(s: Semafor, k: metin) -> tam32 {
+işlev kos(s: Semafor, k: KilitTutamacı) -> tam32 {
     değişken i: tam32 = 0;
     iken i < 200 {
         semaforda(s, || {
@@ -59,7 +59,7 @@ işlev kos(s: Semafor, k: metin) -> tam32 {
 
 işlev main() -> tam32 {
     değişken s: Semafor = olustur(2);    // N = 2
-    değişken k: metin = kilit_olustur();  // icerde/tepe korumasi (BAGIMSIZ ilkel)
+    değişken k: KilitTutamacı = kilit_olustur();  // icerde/tepe korumasi (BAGIMSIZ ilkel)
     eşleş görev_başlat(|| kos(s, k)) {
         tamam(g1) => {
             eşleş görev_başlat(|| kos(s, k)) {

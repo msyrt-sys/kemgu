@@ -7,7 +7,7 @@
 //   üretmemek için) — o dal sessiz kalmalı.
 
 işlev dogru() -> tam32 {
-    değişken k: metin = kilit_olustur();
+    değişken k: KilitTutamacı = kilit_olustur();
     kilit_al(k);
     kilit_birak(k);
     kilit_yok(k);
@@ -15,13 +15,13 @@ işlev dogru() -> tam32 {
 }
 
 işlev tutulu_kaldi() -> tam32 {
-    değişken k: metin = kilit_olustur();
+    değişken k: KilitTutamacı = kilit_olustur();
     kilit_al(k);                 // L001: cikista TUTULU
     ver 1;
 }
 
 işlev cift_birak() -> tam32 {
-    değişken k: metin = kilit_olustur();
+    değişken k: KilitTutamacı = kilit_olustur();
     kilit_al(k);
     kilit_birak(k);
     kilit_birak(k);              // L002: alinmamis kilit birakildi
@@ -29,21 +29,21 @@ işlev cift_birak() -> tam32 {
 }
 
 işlev iki_kez_al() -> tam32 {
-    değişken k: metin = kilit_olustur();
+    değişken k: KilitTutamacı = kilit_olustur();
     kilit_al(k);
     kilit_al(k);                 // L002: self-deadlock
     ver 3;
 }
 
 işlev olu_handle() -> tam32 {
-    değişken k: metin = kilit_olustur();
+    değişken k: KilitTutamacı = kilit_olustur();
     kilit_yok(k);
     kilit_al(k);                 // CP005: olu handle
     ver 4;
 }
 
 işlev kosullu(p: mantıksal) -> tam32 {
-    değişken k: metin = kilit_olustur();
+    değişken k: KilitTutamacı = kilit_olustur();
     eğer p { kilit_al(k); }      // kosullu -> izleme BIRAKILIR, tani YOK
     ver 5;
 }

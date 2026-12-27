@@ -80,6 +80,34 @@ işlev main() -> tam32 {
 ucunu seçersin. Ters yönde kullanım DRF007 verir. Dolu kanalda
 gönderici, boş kanalda alıcı bekler.
 
+## Kilidi tipiyle taşı
+
+`kilit_olustur` bir `KilitTutamacı` verir. Onu işleve geçirebilir, yapıda
+saklayabilirsin. Metin ya da başka tür bir tutamaç yerine kullanamazsın.
+
+<!-- kos cikis=0 -->
+```kemgu
+işlev iki_kez(k: KilitTutamacı) -> tam32 {
+    kilit_al(k);
+    kilit_birak(k);
+    kilit_al(k);
+    kilit_birak(k);
+    ver 2;
+}
+işlev main() -> tam32 {
+    değişken k = kilit_olustur();
+    yazdir_tam(iki_kez(k));
+    kilit_yok(k);
+    ver 0;
+}
+```
+```cikti
+2
+```
+
+`kilit_yok` sonrasında aynı kilidi kullanan program panikle durur. Kilidi
+elle bırakmayı unutma riskini `stdlib::kilit` modülündeki `kilitle` kaldırır.
+
 ## Alıştırma 1
 
 Bir göreve sayı yakalat. Görevin karesini hesapladığı sayının sonucunu ana görevde yaz.

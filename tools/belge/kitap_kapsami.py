@@ -44,7 +44,7 @@ KONU = {
         (0, 8, "RT004"),
     ],
     "CAL": [(1, 10, "Sıfıra"), (4, 4, "sınır paniği")],
-    "YER": [(0, 13, "Ayrılmış"), (3, 13, "metin_uzunluk")],
+    "YER": [(0, 13, "Ayrılmış"), (3, 13, "metin_uzunluk"), (0, 7, "KilitTutamacı")],
 }
 
 

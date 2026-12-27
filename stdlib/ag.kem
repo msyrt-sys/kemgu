@@ -36,21 +36,18 @@
 //     döngü kurmalıdır (TCP akış protokolüdür, mesaj sınırı YOKTUR).
 // =============================================================================
 
-genel yapı tekkez Baglanti { h: metin; }
+genel yapı tekkez Baglanti { h: SoketTutamacı; }
 
 // Bağlan — host:port'a TCP bağlantısı açar. `y` TÜKETİLİR (yukarıdaki not).
-// ⚠ Doğrulamalar `geri_al`DAN ÖNCE yapılamaz: erken `ver` yetkiyi tüketmeden
-// çıkardı ve CP005 verirdi. Bu yüzden yetki ÖNCE iade edilir, hata sonra
-// döndürülür — sıra keyfi değil, lineerlik gereği.
+// Yetki her çıkıştan önce iade edilir (`geri_al`); edilmezse CP005.
 genel işlev baglan(y: yetki<Soket>, host: metin, port: tam32) -> sonuç<Baglanti, metin> {
     değişken gecerli_giris: mantıksal = doğru;
     eğer metin_uzunluk(host) == 0 { gecerli_giris = yanlış; }
     eğer port < 1 { gecerli_giris = yanlış; }
     eğer port > 65535 { gecerli_giris = yanlış; }
-    değişken h: metin = "";
-    eğer gecerli_giris { h = soket_baglan(y, host, port); }
+    eğer gecerli_giris == yanlış { geri_al(y); ver hata("gecersiz host veya port"); }
+    değişken h = soket_baglan(y, host, port);
     geri_al(y);
-    eğer gecerli_giris == yanlış { ver hata("gecersiz host veya port"); }
     eğer soket_gecerli(h) == yanlış { ver hata("baglanti kurulamadi"); }
     // [D-470] VARSAYILAN OKUMA ZAMAN AŞIMI: 30 sn. Varsayılan olmadan zaman
     // aşımı "isteğe bağlı özellik" olurdu ve kimse çağırmazdı → asılma riski
@@ -132,7 +129,7 @@ genel işlev al(b: Baglanti, azami: tam32) -> sonuç<AlSonuc, metin> {
     değişken okundu: mantıksal = yanlış;
     eğer azami >= 1 {
         s = soket_al(b.h, azami);
-        okundu = soket_gecerli(s);
+        okundu = metin_gecerli(s);
     }
     eğer okundu == yanlış {
         // [D-470] ZAMAN AŞIMI ile GERÇEK HATA AYRILIR. Ayırmasaydık ikisi de
@@ -154,7 +151,7 @@ genel işlev al(b: Baglanti, azami: tam32) -> sonuç<AlSonuc, metin> {
 
 // Kapat — bağlantıyı TÜKETİR. Çağrıdan sonra `b` kullanılamaz (L002).
 genel işlev kapat(b: Baglanti) -> sonuç<tam32, metin> {
-    değişken hh: metin = b.h;
+    değişken hh = b.h;
     imha(b);
     eğer soket_kapat(hh) != 0 { ver hata("kapatma basarisiz"); }
     ver tamam(0);

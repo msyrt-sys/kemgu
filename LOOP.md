@@ -1057,11 +1057,14 @@
       Ötekiler bugün hiç derlenmediği için T003 yalnız tanıyı öne alır; vektörde öneri `vektor_esit`.
 - [x] G226 (✓ D-1163) [S] (D-1161 sırasında ölçüldü, eski, SESLİ) `v olarak tam32` ve `3 olarak vektör<tam32, 4>` denetimden geçiyor, IR geçersiz (`cast_kontrol` vektörü "başka kuralın işi"
       sayıyor); `v olarak vektör<tam64, 4>` derleniyor ama belgede yok. Öneri: vektörden/vektöre `olarak` E002; şerit genişletme ayrı karar.
-- [ ] G227 [S] (D-1162 sırasında ölçüldü, eski, SESSİZ) `kilit_olustur() == kilit_olustur()` doğru: tutamaçların dil tipi `metin` olduğu için `==` tutamacın gösterdiği baytları
+- [x] G227 (✓ D-1205) [S] (D-1162 sırasında ölçüldü, eski, SESSİZ) `kilit_olustur() == kilit_olustur()` doğru: tutamaçların dil tipi `metin` olduğu için `==` tutamacın gösterdiği baytları
       karşılaştırır. Öneri: tutamaçlara ayrı tip ya da bu yerleşiklerin sonucunda `==` reddi. (`tekkez == tekkez` D-1162 ile T053.)
 - [x] G232 (✓ D-1164) [S] (KABUL; üretken sınama) gövdesi `a + a` olan generic işlev mantıksal, karakter ve adresle çağrılabiliyordu.
 - [ ] G228 [S] (KABUL; D-1164 matrisi, eski) (a) bit işlemleri generic'te sorulmuyor: `a & a`, `a << a`, `~a` gövdesi kesirli, metin, `Dizi` ile çağrılınca `--check` OK (düz kodda T028).
       (b) düz kodda `-k`, `~k`, `k & k` (k: yapı, yüksüz çeşit ya da işlev) hiç tanı almıyor. Öneri: (a) "b:" isteği → T028; (b) `tekli_kontrol` ve `t028_kontrol` `sayisal_olamaz`ı sorsun.
+      ARA DURUM: `h3/islec-tablosu` dalında tek tablo (`islec_sinifi`) ve örnekler var; kapılardan geçmedi. 18 işleç × 24 tip: denetim OK ama IR bozuk 131 → 0, generic'in kaçırdığı ret 131 → 1.
+      Aynı dalda: iki ayrı tip parametresiyle `a + b` (T, U) generic'te SESSİZCE yanlış hesaplıyordu (tam8 -1 + tam64 2^33 → -1), artık T001. Kalan: sessiz bozmalar (`kesin`, `gizli_ic`,
+      `tam`, `bek_m`, `opak_sol`, `opak_kayma`, `t001_yinele`, `iste_m`, `kisa_goz`, `maske20`, `v006`) için örnek ya da silme; altın tablolar; kapılar.
 - [x] G170 (✓ D-1161; "SESLİ" eksikti: `r = &v; r[0]` derlenip çöküyordu) [S] (D-1110 sırasında ölçüldü, eski, SESLİ) vektörde `v[0]` denetimden geçiyor ("OK"), üretilen IR geçersiz (`kdl_dizi_al_tam(ptr <4 x i32>)`, clang reddi).
       Ya `v[i]` `vektor_eleman_al`a inmeli ya da denetleyici T0xx ile reddetmeli; `&v[i]` de aynı yoldan.
 - [x] G172 (✓ 2026-12-26: varsayılan `yerlesik.md`de, örnek şeritten bağımsız) [S] (D-1110 sırasında ölçüldü, D-1076'dan beri) `calistir_anotasyon` kırmızı: `cg_vektor_yukle.kem:98` `f: vektör<kesirli32, 2> = vektor_doldur(0.5)` annotasyonu silinince
@@ -1196,20 +1199,30 @@
   Öneri: yükler üst üste binmeli (`{etiket, en büyük yükün boyu ve hizası}`), alan erişimi varyantın kendi tipiyle adresten. Yerleşimi `{i8, ..}` metninden
   okuyan yirmiden çok yer (`agg_alan`, `alan_cikar`, `beklenen_ll`) değişir; tahliye haritası ve runtime'ın `seçimlik`/`sonuç` yerleşimi ayrıca denetlenmeli → ayrı iş.
 - [x] G231 (✓ D-1162: T053) [S] (SESSİZ; D-1185 sırasında ölçüldü, eski) `Dizi == Dizi` içeriği değil işaretçiyi karşılaştırıyordu: `[1] == [1]` yanlış, `a == a` doğru, tanı yok.
-- [ ] G233 [S] (ÜRETİM; üretken sınama, 11 bin geçerli programda bir, eski) generic yapının yalnız desenden ve çağrının turbofish'inden doğan örneği (`Y<işlev(..)>`) IR'de bildirilmiyor.
+- [ ] G257 [S] (ÜRETİM; üretken sınama, 11 bin geçerli programda bir, eski) generic yapının yalnız desenden ve çağrının turbofish'inden doğan örneği (`Y<işlev(..)>`) IR'de bildirilmiyor.
   Ölçülen: `eşleş kimlik::<C<işlev(metin) -> tam32>>(C::S) { C::K(u) => { u[0].a[0] = [1]; } .. }` → clang "invalid indices for extractvalue"; `C<tam8>` ile geçiyor.
-  Örnek: `test/uretken_acik/g233_desen_ornegi.kem`.
-- [ ] G234 [S] (YANLIŞ RET; üretken sınama, ~1.500 geçerli programda bir, eski) `f<A>(q: işlev() -> metin, p: A) -> A`, `A` kapanış tutabilen bir çeşit/yapı iken yakalayan kapanışla çağrılıp
-  döndürülünce G006. `q`nun tipi `A`nın içindeki işlev tipiyle uyuşmuyor, sonuç `q`yu taşıyamaz; kural yalnız "A kapanış tutabilir" diye soruyor. Örnek: `test/uretken_acik/g234_kapanis_G006.kem`.
+  Örnek: `test/uretken_acik/g257_desen_ornegi.kem`.
+- [ ] G258 [S] (YANLIŞ RET; üretken sınama, ~1.500 geçerli programda bir, eski) `f<A>(q: işlev() -> metin, p: A) -> A`, `A` kapanış tutabilen bir çeşit/yapı iken yakalayan kapanışla çağrılıp
+  döndürülünce G006. `q`nun tipi `A`nın içindeki işlev tipiyle uyuşmuyor, sonuç `q`yu taşıyamaz; kural yalnız "A kapanış tutabilir" diye soruyor. Örnek: `test/uretken_acik/g258_kapanis_G006.kem`.
   Aynı ailenin sık biçimi: `&değişken` alıcıya ya da parametreye kapanış argümanı (`kendin.o(|u| .., ..)`; biçim açılınca 2.000 programda 8, hepsi tabanda da var; `ACIK` `ref_kapanış`).
-- [ ] G235 [E] (SESSİZ KABUL, bellek güvenliği; eski, tabanda da var) `uygulat<T>(k: &N, f: işlev(&N) -> T) -> T` yerelin başvurusunu dışarı veriyor, G006 yok: `ver uygulat(&n, sar)`, `sar(k: &N) -> H { r: k }`.
+- [x] G259 (✓ D-1211) [E] (SESSİZ KABUL, bellek güvenliği) `uygulat<T>(k: &N, f: işlev(&N) -> T) -> T` yerelin başvurusunu dışarı veriyor, G006 yok: `ver uygulat(&n, sar)`, `sar(k: &N) -> H { r: k }`.
   Generic olmayan eşi (`f: işlev(&N) -> &N`, dönüş `&N`) G006 alıyor. Neden: `om_topla`daki `adres` "dönüş tipi `T` başvuru içermez, argümanın adresini taşıyamaz" diyor; oysa işlev değeri argümanı
-  `T`ye çeviriyor (`om_cevirmez` bu soruyu yalnız kapanış taşıyamayan sonuçta soruyor). `T` = `&N` olunca ayrıca geçersiz IR (`ret ptr` ile `%N`). Örnek: `test/uretken_acik/g235_cevirici_kacis.kem`.
-- [ ] G236 [E] (SESSİZ KABUL, veri yarışı; eski, tabanda da var) görev başlatan işlev iki modül ötedeyse ortak dizi L002 almıyor: `m2::g(a, b)` görev başlatır, `lib::f(a, b)` onu çağırır (`kullan m2;`),
+  `T`ye çeviriyor (`om_cevirmez` bu soruyu yalnız kapanış taşıyamayan sonuçta soruyor). `T` = `&N` olunca ayrıca geçersiz IR (`ret ptr` ile `%N`). Örnekler `tc173_04`, `tc173_05`, kabul ikizleri `cg_cevirici_kabul`.
+- [x] G260 (✓ D-1210) [E] (SESSİZ KABUL, veri yarışı) görev başlatan işlev iki modül ötedeyse ortak dizi L002 almıyor: `m2::g(a, b)` görev başlatır, `lib::f(a, b)` onu çağırır (`kullan m2;`),
   ana dosyada `lib::f(y, y)` OK; `m2::g(y, y)` doğrudan çağrılınca L002. Neden: `py_bas` yalnız doğrudan içe aktarılan modülden taşınıyor (`py_baslatan_topla(mp)`), `lib` kendi içe aktardığının listesini görmüyor.
-- [ ] G237 [S] (YANLIŞ RET ve ÜRETİM; üretken sınamanın kapıda kapalı tuttuğu biçimler, `ACIK`) `görev_işlevde`: görev başlatan özyineli işlevin kendi çağrısında `f4(sec(doğru, r, r), f, p1, n - 1)` L002 (1.200 programda 49);
+- [ ] G261 [S] (YANLIŞ RET ve ÜRETİM; üretken sınamanın kapıda kapalı tuttuğu biçimler, `ACIK`) `görev_işlevde`: görev başlatan özyineli işlevin kendi çağrısında `f4(sec(doğru, r, r), f, p1, n - 1)` L002 (1.200 programda 49);
   maske özyinelemede "hepsi" sayılıyor (`py_islev` başlangıçta -1 yazar), en küçük sabit noktadan başlasa dar kalırdı. `yük`: 1.200 programda 5 (3 T013: çeşit yükündeki işlev değerinin dönüşünden gelen tipe
-  `d = tamam([-9223372036854775808, -2])`; 2 geçersiz IR: "must be sized", G233 ailesi). `iki_tip`, `ref_kapanış`: G234.
+  `d = tamam([-9223372036854775808, -2])`; 2 geçersiz IR: "must be sized", G257 ailesi). `iki_tip`, `ref_kapanış`: G258.
+- [x] G262 (✓ D-1212) [E] (SESSİZ YANLIŞ; eski, tabanda da var) `&N` başvurusu iç içe konumdaki `T`ye bağlanınca (`işlev(..) -> T`, `Kp<T>`, `Dizi<T>`, `seçimlik<T>`) `T` = `N` sayılıyordu: `al<T>(k: &Kp<T>) -> T`, `Kp { d: &n }`.
+  Ölçülen: 42 yerine 152, 200, 88 gibi değerler, bir biçimde çıkış 139, ötekilerde geçersiz IR.
+- [x] G263 (✓ D-1213) [E] (SESSİZ YANLIŞ; eski, tabanda da var; generic gerekmez) `al(&a).n`, `al(a: &A) -> &B`: `n` B'de değil argümanın yapısı A'da aranıyordu; iki yapıda da `n` varsa sırası yanlış alan okunuyordu (42 yerine 7).
+  Ara değişkenle (`değişken w = al(&a); w.n`) doğruydu.
+- [ ] G264 [S] (YANLIŞ RET ve ÜRETİM; D-1210 sırasında ölçüldü, eski) dosya içi modül, dolaylı yüklenen bir dosya modülüyle adaşsa (`modül kut { .. }` + `kullan orta;`, `orta` `kut.kem`i alıyor) `kut::f(1)` dosyadakinin imzasıyla
+  denetleniyor (T001); imzalar aynıysa tanı yok, IR "invalid redefinition of function 'kut.f'". Sessiz yanlış ölçülmedi.
+- [ ] G265 [S] (YANLIŞ RET; üretken sınama, 2.000 geçerli programda 2, eski) desenden bağlanan `Y4<tam32>` metodun alıcısıyken `&Y4<U>` parametresine kendisi verilince (`d.m7(&d)`) T001. Aynı değer bildirimli
+  bağlamadayken ve generic olmayan işleve verilince geçiyor. Örnek: `test/uretken_acik/g265_desen_alici.kem`.
+- [ ] G266 [E] (SESSİZ YANLIŞ; D-1211 sırasında ölçüldü, eski) `özellik Cv<T>`nin varsayılan gövdesi `T`yi hep i32 üretiyor: `uygula Cv<tam64> için N`, `işlev d(&kendin) -> T { ver kendin.c(); }` 2^33'ü 0'a kırpıyor. `metin`, `kesirli64`
+  ve yapıda geçersiz IR ya da "alan cozulemedi". Örnek: `test/uretken_acik/g266_ozellik_tip_parametresi.kem`.
 - [x] G123 (✓ D-1075, ölçüldü, değişiklik yok) [S] (D-1064) çeşit yükünün IR metni n² büyüyor; (✓ D-1067) bare-metal `kdl_bolge_ekle` (`runtime/kem_tahliye.kem`) blok listesini baştan yürüyor.
 - [x] (KAPANDI D-1079) G121 [S] `calistir_kem_os_x86` yerelde yeşil (34 sn) ama QEMU yokken sert hata verdiği için `test_tumu` dışında.
 - [x] G114 (✓ D-1061) [M] `calistir_bm_x86_ps2_karma` yük altında on açılıştan birinde `cat /merhaba.txt`e `HATA bulunamadi` aldı (te93, 25.12). Tuş mu kayboldu,
@@ -1240,11 +1253,20 @@
   yönü CT003 ile yakalıyor.
 - [x] (✓ D-1196…D-1198) G224 [M] (D-1157 sırasında ölçüldü, eski, SESSİZ KABUL, BELLEK GÜVENLİĞİ) `kanal_oluştur(1)` her tipe uyuyor: `s: metin = kanal_oluştur(1)`, `f(kanal_oluştur(1))` (v: metin; koşunca çöp okur), `ver`, atama, yapı alanı, dizi
   öğesi tanısız. Bağlamdan `kanal<T>` beklenmiyorsa tipi `kanal<?>` olmalı (T001).
-- [ ] G233 [S] (D-1198 sırasında ölçüldü, eski, `--check` geçer clang reddeder) `işlev g<T>() -> T { ver bir(); }` (`sıfır()` da) sayı olmayan T ile özelleşebiliyor: `g::<metin>()`, `g::<A>()`. Bellek güvenliğini
+- [x] (✓ D-1220) G233 [S] (D-1198 sırasında ölçüldü, eski, `--check` geçer clang reddeder) `işlev g<T>() -> T { ver bir(); }` (`sıfır()` da) sayı olmayan T ile özelleşebiliyor: `g::<metin>()`, `g::<A>()`. Bellek güvenliğini
   bozmaz, ikili kurulmaz. `T`nin sayı olması çağrıda sorulmalı (G134'teki vektör elemanı gibi).
-- [ ] G234 [S] (D-1159 sırasında ölçüldü, eski, `--check` geçer clang reddeder) ödünç bağlamaya değer ataması: `q: &A = r; q = dizi_al(d, 0)`, annotasyonsuz `q = al(); q = A { .. }`. `q = a` (a: A, `q` bildirimli)
+- [x] (✓ D-1221) G234 [S] (D-1159 sırasında ölçüldü, eski, `--check` geçer clang reddeder) ödünç bağlamaya değer ataması: `q: &A = r; q = dizi_al(d, 0)`, annotasyonsuz `q = al(); q = A { .. }`. `q = a` (a: A, `q` bildirimli)
   T001 alıyor; aynı karar bu üç biçimde de verilmeli.
 - [ ] G235 [S] (D-1197 taramasında ölçüldü, eski, SESSİZ KABUL; onarımı G227'nin tutamaç tiplerinde) `soket_baglan`ın dönüş tipi kayıtsız, sonucu her tipe uyuyor: `g(v: Dizi<A>)` + `g(soket_baglan(y, "a", 1)); geri_al(y);` `--check` OK. `soket_kapat` da `Dizi<A>` bağlamayı kabul ediyor. Kilit, semafor, bariyer ve dosya kurucuları yalnız `metin`e uyuyor.
+- [ ] G270 [S] (D-1221 sırasında ölçüldü, eski, YANLIŞ RET) annotasyonsuz ya da `&Dizi<A>` / `&C` / `&K<A>` bildirimli ödünç bağlamaya aynı tipte başvuru atanınca T001: `f(r: &Dizi<A>) { değişken q = r; q = r; }`.
+  Yapıda (`&A`), skalerde ve `metin`de sorun yok.
+- [ ] G271 [M] (matris taramasında ölçüldü, eski, SESSİZ BELLEK BOZULMASI) annotasyonsuz `a = &değişken q` (q: dtam8/tam8/dtam16) üzerinden `güvensiz { *a = 7; }` 4 bayt yazıyor (`store volatile i32`, `q` 1 baytlık yuva);
+  güvenli `**b` (b = &a) da dar tamsayıyı 4 bayt okuyor. ASan ikisini de yığın taşması diye yakalıyor. Genişlik gösterilen tipin düğümünden alınmalı (okuma D-1034'teki gibi); `alici_tn` `*`da tek kat soymalı.
+- [ ] G272 [M] (aynı tarama, eski, `--check` geçer üretim ya da clang düşer) (1) generic `uygula<T>` içinde kendi `<U>`su olan metot (G42 iletisi); (2) `vektor_sec` / `vektor_esit` / `vektor_veya_azalt` / `vektor_max` / `vektor_eleman_topla` vektör
+  olmayan işlenenle; (3) yapıdan `olarak *tam32` ve `olarak sabitsüre<tam32>`. Tarama 19.275 programın yaklaşık yarısında durduruldu, sınıf sayımı eksik.
+- [ ] G273 [S] (aynı tarama, eski, ASan hatası; kökü araştırılmadı) alansız yapı yakalayan iç içe kapanış: `e1 = Bos {}; f = || { değişken g = || e1; ver g(); }; q = f();` (`Bos {}` alansız). Alanlı tiplerde görülmedi.
+- [ ] G274 [S] (D-1220 sırasında `calistir_anotasyon` buldu, eski, `--check` geçer clang reddeder) bildirimsiz `x = bir()` / `f = || bir()` tipsiz kalıyor: `işlev g() -> metin { değişken x = bir(); ver x; }`, generic gövdede `ver f()`. Üretici tam32 kuruyor.
+  Tipi `x = 1` gibi tam32 olmalı; `tam64` / `kesirli64` dönen aynı biçim bugün derleniyor, karar değişikliği ayrıca taranmalı.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
@@ -1348,6 +1370,14 @@
 - [x] G217 (✓ D-1137) [M] (H4) satır içi dizi erişimi çıplak hedefte de açık, ama yalnız çalışma zamanı AYNI birimdeyse (çekirdek, kullanıcı programı). Masaüstü turunda kullanıcı payı
       en küçük 28,0 → 18,7 ms. `ir_elf.kem` alt kümesi GENİŞLETİLMEDİ: konukta derlenen kaynak çalışma zamanını içermez, çağrı biçiminde kalır (iyileştirmeyen çevirici satır içi biçimden kazanmaz).
 - [x] G219 (✓ entegre/110: çevirici `fcmp une` okuyor, `ir_kesir.c` 6. durum + `kesir_nan`) [S] (H4) `test/kullanici/parcalar/ir_elf.kem` `fcmp une` okumuyor (`!=` kesirli): `dalga56-arm` `cg_kesirli_ustel.kem`de kırmızı ("desteklenmeyen IR"). D-1137'den önce de öyleydi (IR aynı).
+- [x] G242 (D-1202) ARM64 kabuğunda ön plandaki ELF seri konsoldan Ctrl+C ile kesilemiyordu.
+- [x] G243 (D-1203) `sunucu http` ölçümü: çekirdek içi sunucuda sızıntı yok (300 istekte 65.584 bayt, tahliye eşiğine çıkan testere dişinin parçasıydı). Asıl sızıntı `sunucu` ELF'indeydi:
+      ~1540 istekte iki mimaride de `PANIK: bellek bitti`.
+- [ ] G244 [S] (D-1203 sırasında ölçüldü) x86_64'te `sunucu`ya art arda açılan 33. kısa bağlantı RST alıyor, ~4 sn sonra düzeliyor. 32 soket yuvası (`SK_ADET`) kapanışta 4 sn
+      `TCP_SURE_BEKLE`de kalıyor. ARM64'te aynı ELF 5000 kısa bağlantıyı aldı: orada `av_ag_birak` yuvayı hemen boşaltıyor.
+- [ ] G245 [S] (D-1203) Öteki uzun ömürlü ELF'ler (`masaustu`, `tarayici`, `nc`, `ssh -L`) da `--tahliye` olmadan derleniyor. Yığın eğimleri bu işte ölçülmedi. `TAHLIYELI` listesine almadan önce
+      saklanan ham adresler (`sis_metin_adres`) aranmalı: tahliye metni taşır, ham adresi düzeltmez.
+- [ ] G246 [S] (D-1202 sırasında okundu) ARM64'te `bekle <pid>` ve istemde yazılmakta olan satır Ctrl+C ile kesilmiyor. x86 `bekle`yi de kesmiyor, ama istemde satırı atıp `^C` yazıyor (çıkış 130).
 
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
@@ -6699,6 +6729,29 @@
   Değişmeyen: `*T`, `&T` adres; `metin` tipli tutamaçlar (kilit, dosya) İÇERİK karşılaştırır (G227).
   SABOTAJ (her satır tek tek bozuldu): çeşit ayrımı iki yönde · tekkez · tutamaç · yapı · `Dizi` · işlev · `seçimlik`/`sonuç` · vektör · kanca · "e:" · aktarım → tc166_01/02, tc171_05/06,
   ana_d1162_cesit(_hata); "n:" · "n:"de çeşit · "a:" iki yönde · "k:" → tc166_03. T001 varken susma önce sessizdi (tc166_01'e satır eklendi); işlev adı için ayrı koşul hiçbir şekli ayırmadı, silindi.
+- 2026-12-27 D-1205 (G227, H3): TUTAMAÇLAR AYRI TİP VE NESİLLİ. Kilit, semafor, bariyer, soket ve dosya tutamacının tipi `metin`, değeri çıplak işaretçiydi: `kilit_al("abc")`,
+- 2026-12-27 D-1207 (H4, Windows): TAHLİYE YIĞIN SINIRI. #572 CI'ında `tahliye_dongu` ölçek `h` Windows'ta 120 MB'ı aşıp çıkış 127 verdi (Linux: 3 MB). Kök: ham yazımın hedefi
+  yığında mı sorusunun üst sınırı `llvm.frameaddress`ti; Win64'te bu `rbp` değil `rsp`dir, yereller üstünde kalır. Yığındaki kök küresel bölgeye kopyalanıp birikiyordu (sızıntı; değer doğru).
+  Windows üçlüsünde sınır artık `llvm.addressofreturnaddress`; öteki hedeflerin IR'ı aynı. Kanıt: x86_64-pc-windows-gnu derleme çıktısı; davranış yalnız Windows CI'ında ölçülür.
+  Aynı koşumda: `cg_boy_yardimci` 4 MB ölçeği `olcek.kem` `b` kipine taşındı (`calistir_esdeger` başka yazımda 30 sn'yi aşıyordu; değer yanlış değildi).
+- 2026-12-27 D-1206 (H3): TUTAMAÇ ONARIMLARI (D-1205'in bağımsız incelemesi; altı bulgunun altısı yeniden koşturularak doğrulandı). (1) `soket_baglan` sonucu tipsizdi:
+  `m: metin = soket_baglan(..)` denetimden geçip clang'de düşüyordu; artık `SoketTutamacı`. (2) T053 tutamacı yalnız solda arıyordu (`bir() == k`). (3) Bariyeri son gelen yok edip
+  yuva yeni kilide verilince uyanan görev o muteksi tutuyordu: hiç alınmamış kilitte "tutulan kilit yok edildi" paniği; `bariyer_yok` artık uyananlar çıkana dek bekler. (4) `kilit_birak`
+  sahibi sormuyordu: başka görevin kilidi bırakılıp yok ediliyordu (TSan); artık "baska gorevin kilidi birakildi", aynı görevin yeniden alması "tutulan kilit yeniden alindi" (önce kilitlenme).
+  Bedeli kilit başına ~0,7 ns. (5) Kapalı dosya/soket tutamacı, argüman da geçersizse (bayt 256, geçersiz metin) paniklemiyordu; önce tutamaç sorulur. (6) `güvensiz` ile üretilen çift nesil
+  "gecersiz tutamac"; `dosya_gecerli`/`soket_gecerli` türü de sorar. Kapı: `calistir_tutamac` 40/40 (altı yeni panik, bariyer→kilit çekişmesi), `tc172_01`.
+  `dosya_kapat("abc")` SEGV; `semafor_birak(kilit)` yığın taşması; takma adla ikinci `kilit_yok` ve stdlib `yok_et; kilitle` serbest bellek kullanımı; `==` ilk baytları karşılaştırıyordu.
+  (1) Beş opak tip (`KilitTutamacı` …): literal, alan, dönüşüm (E002), eşitlik (T053), metin yerine kullanım (T001) yok; adları ve öteki temel tip adları yapı/çeşit adı olamaz (T026).
+  (2) Değer 64 bit: yuva sırası (32) | nesil (32). Yuvalar 1024'lük, taşınmayan parçalarda; kapatınca nesil artar, eski takma ad belirli panik alır; nesli dolan yuva emekli; 0 hiç
+  geçerli değil. Yuva muteksiyle birlikte yaşar, yok edilmez: bekleyenle yok edenin yarışı tanımlıdır (panik). Kullanıcı ELF'lerinde (x86_64, arm64) 16 yuvalık sabit dosya tablosu;
+  dolunca `dosya_ac` geçersiz tutamaç döner. Konuk IR çeviricisinde (`ir_elf.kem`) dosya/kilit/semafor/soket yerleşiği ve kullanıcı ELF'inde kilit/semafor/bariyer/soket YOK.
+  (3) `metin_gecerli(metin)`: `dosya_oku`, `dosya_dizin_listele`, `soket_al` sonucunu sınar (eskiden `dosya_gecerli`ye metin veriliyordu).
+  Ölçüm: 1 milyon aç/kapa (kilit + semafor + dosya) 1 yuva, RSS 6528 KB sabit. `kilit_al` + `kilit_birak`: çekişmesiz 4,8 → 7,2 ns, tek çekirdekte 4 görev 14,7 → 18,6 ns.
+  Konukta bulunan iki eski kusur: ARM kullanıcı aracında `kdl_panik` çıkış çağrısından sonra dönüyor, program panikten sonra koşmayı sürdürüyordu (artık `kat_cik`, dönmez);
+  `linker/user-aarch64.ld`de küçük programın .bss'i kod sayfasına düşüp ilk yazmada tuzağa düşüyordu (yazılır bölümler sayfa başına alındı).
+  `calistir_tutamac` (19 C paniği + 3 yarış şekli, ASan ve TSan çekişmesi, 8 KEMGU paniği). TSan'da `detect_deadlocks=0`: yuva muteksi yeniden kullanıldığı için kilit sırası uyarısı sahte.
+  Bozma (çalışma zamanı): nesil · tür (iki yer) · muteksten sonra nesil (iki yer) · emeklilik · serbest listesi · CAS · tutulan · semafor/bariyer bekleyeni · bırakma bayrağı ·
+  işlem sayacı (iki yer) → 14/14 kırmızı. İlk koşuda yanlış yol yüzünden dört panik örneği çalışmadan geçmişti; kapı artık iletiyi arar.
 - 2026-12-27 D-1166 (G139): TAHLİYE BÖLGESİ GEÇ AÇILIR. `iken doğru` döngüsü bölge R'yi (D-835) işlevin bölgesinde eşik (512 KB) kadar yer harcayınca açar; o zamana dek
   sıradan döngüdür. İlk eşik, R'den önce kurulan canlı durumun boyundan küçük olmaz (her tahliye onu gezer). Ölçüm (tahliye/olcek.kem): 200 bin kısa çağrı 222 → 18 MB; 1 milyon
   öğelik durumda tahliye 16 → 3, işlemci 1,5 → 0,34 sn; bellek 122 → 128 MB (R'den önceki çöp eşik kadar kalır); büyüyen durum aynı. Çekirdekte (`-none`) davranış değişmedi:
@@ -6805,12 +6858,24 @@
   | D-1193 | maske boş · geçişlilik · kanala verme · öteki parametre | tc172_06: L002 eksik (dördü) |
   42 bozmanın hepsi kırmızı. Sessiz kalıp SİLİNEN kod: `tip_str` → `tam_tip`in altı yeri (argüman, atama, alan, `ver`, dizi, öğe bağlamı), generic alanın düğümünü saklayan `bek_dn` ve
   `om_ifade_bayrak`ın boş değer satırı; tek tek ve birlikte 4175 `.kem`de fark 0 (D-1152 ve `baglam_ver` aynı işi görüyor).
-  Üretici: `ACIK_IHLAL` boşaldı; bütün ihlaller kapıda üretiliyor. Kapıda kapalı 13 biçim tek tek açılıp ölçüldü (1.200'er program); 9'unun koşulu silindi, kalan dördü G234 ve G237.
+  Üretici: `ACIK_IHLAL` boşaldı; bütün ihlaller kapıda üretiliyor. Kapıda kapalı 13 biçim tek tek açılıp ölçüldü (1.200'er program); 9'unun koşulu silindi, kalan dördü G258 ve G261.
   Üretimin dizgi kümesi sırasına bağlı kısmı düzeltildi: aynı tohum 80 programın 8'inde süreçten sürece başka program veriyordu. Yanlış giden: ilk sürüm hedefli kapılarda ve `calistir_uretken`de yeşildi, ama 3.000 yeni tohumlu geçerli program
   altı YANLIŞ RET gösterdi (beşi çeşit tutan alanda metot T007, biri desenden gelen diziyi alana koyma T001; tabanda hepsi geçiyordu). İkisi de kökte düzeltildi, şekilleri cg_tam_tip_kabul'de.
-  Son derleyici ve son üretici: 2.000 yeni tohumlu geçerli programda 4 ret (hepsi G006, G234 ailesi); 3.000 programlık ret koşusunda 1 kabul (satıra ulaşılmıyor).
+  Son derleyici ve son üretici: 2.000 yeni tohumlu geçerli programda 4 ret (hepsi G006, G258 ailesi); 3.000 programlık ret koşusunda 1 kabul (satıra ulaşılmıyor).
   `calistir_uretken` 61,0 sn, makinenin 1 dakikalık yükü 67–72 iken (20 çekirdek); 40 sn hedefinin üstünde, sakin makinede ölçülmedi, sayılar değiştirilmedi.
   Ret koşularında çıkan "görev … diziyi yazıyor" kabulleri (tohum 50640, 402042, 700285) kusur değil: ihlal, her kolu dönen bir `eşleş`ten sonra, satıra ulaşılmıyor; dönüş silinince L002 çıkıyor.
+- 2026-12-27 D-1210…D-1213 (G260, G259, G262, G263; H2, H3): iki sessiz kabul (veri yarışı, yerelin başvurusunun kaçması) ve yol üstünde bulunan iki sessiz yanlış.
+  D-1210: görev başlatan işlev, çağrı çizgesinin kapanışından bulunur (`py_kenar_topla`, `py_baslatan_topla`): işlev, metot, dosya içi modül, `genel kullan`, alandaki ve dizideki işlev değeri, kapanış. Kaç modül ötede olduğu
+  fark etmez. Arayüz çizgeyi `GOREV x y` satırlarıyla taşır, `JENERIK GOREV` (modülü kaynaktan okutma) kalktı; aksi hâlde `--bagimliliklar` modülü `arayüz` sayıyor, artımlı derleme bayat OK verebiliyordu.
+  D-1211: `om_adres_cevirir`: bildirilen parametrelerden biri başvuru ya da kapanış alan işlev değeri taşıyorsa (doğrudan, dizide, yapıda, `Ca<&N, T>`de) opak `T` dönen çağrı yerelin adresini taşıyabilir → G006.
+  `kur(&n, 1) -> R<tam32>` (generic yapının başvuru alanı) da ilk kez sayılıyor. D-1212: `T` = `&N` iç içe konumda korunur. D-1213: çağrının ardından `son_ref` silinir.
+  Bilinen tutucu yanlış retler: işlev değeri çağrısı, programda görev başlatan bir işlev değer olarak dolaşıyorsa kuşkulu sayılır (L002); `uyb(k: &Dizi<&N>, f: işlev(&N) -> T)` yerel `d` ile, içindeki başvurular
+  çağıranın olsa da G006; özelliğin varsayılan gövdeli `d<T>(&kendin, a: T) -> T` metodu başvuru taşıyan `T`yle G006.
+  Bozma: D-1210'da 33, D-1211…D-1213'te 24 bozmanın hepsi kırmızı. Tarama (4.226 `.kem`): eski dosyaların tanısı aynı, IR'si değişen eski dosya yalnız tc130_02 (`al$&<tam32>`).
+  Yanlış giden: D-1211'in ilk sürümü korpusta ve taramada temizdi, üretken sınama dört yanlış ret gösterdi (varsayılan gövdeli metot, `A`yı almayan işlev alanı, aynı tipin iki kez geçmesi); şekilleri cg_cevirici_kabul'de.
+  `calistir_modul_cifti` içe aktarılan metotta aynı kaçışı kaçırdığını gösterdi (tc173_05), kapandı; ilk onarımı kabaydı (kampanyada 5 yanlış ret), artık `uygula`nın tipine bakar (ana_d1211_ice_metot). Son sürümle 3.000 yeni tohumlu geçerli programda 6 ret (5 G006, 1 T020), altısı da tabanda var.
+  Bilerek değişen: kapanış tutan generic yapı dönen `f(&değişken y)`, generic olmayan eşi gibi (G258, `ref_kapanış`) reddediliyor.
+  Bedel: birleşik çekirdek denetimi 68,8 → 71,1 MB, süre farkı ölçüm gürültüsünde; 250 sürücü modülünün arayüzü 190.211 → 320.547 bayt.
 - 2026-12-27 — **D-1190: ARM64 çekirdeği boşta uyuyor.** Kabuk, ön plandaki ELF, parola, `goster`, yılan ve HTTP sunucusu döngüleri dönerek bekliyordu; AP'ler `wfe`deydi ve QEMU
   çok iş parçacıklı TCG'de `wfe` uyutmaz. Artık her döngü turun sonunda `kbk_bekle`yi çağırır (`kem_smp_hw.kem`): turda iş yapıldıysa döner; yoksa DAIF kapalıyken virtio
   InterruptStatus'u onaylar, FIFO'ya ve en yakın vadeye bakar, hatları açar, `wfi` yapar, hatları kapatır. UART RX, virtio ağ ve giriş SPI'ları aygıt ağacından kurulur; hiçbiri
@@ -6859,3 +6924,17 @@
 - 2026-12-27 D-1199 (H3, SESSİZ KABUL, BELLEK GÜVENLİĞİ): işlev DEĞERİNİN parametre tipleri. D-1159 matrisinde bulundu: `f = |v: Dizi<A>| v[0].x; f(5)` exit 139. Dizgide bilinmeyen parametre (yapı, çeşit, generic, bunların
   `Dizi`/`seçimlik`i, gizli) "?" kalıyor, çağrı ve işlev tipi karşılaştırması susuyordu. Tam tip bildirimden okunur; adlı ve ithal işlevde de. `kanal<Dizi<A>>`e her şey gönderilebiliyordu, o da soruluyor (DRF003).
   Ölçüm: 36 × 36 parametre/dönüş tipi, 5 biçim (6480 program): sessiz kabul 2292 → 0. Örnekler: tc175_01 (18 tanı), cg_islev_degeri_parametresi (42).
+- 2026-12-27 D-1220 (G233, H3): bağlamı generic gövdenin `T`si olan `bir()` / `sıfır()` artık `T`den sayı ister (D-1164'ün "n:" isteği); sayı olmayan tiple bağlayan çağrı T003 alır (düz, turbofish, `uygula<T>` metodu, iç içe generic, dizi öğesi,
+  yapı alanı, çeşit yükü, atama, argüman, kapanış gövdesi). `mantıksal` ve `karakter` de reddedilir (doğrudan `m: mantıksal = bir()` gibi). `f: işlev() -> metin = || bir()` T001. Örnek: tc176_01, cg_odunc_yeniden_bagla (42).
+- 2026-12-27 D-1221 (G234, H3): `&T` hedefe değer ataması her biçimde T001 (`q = dizi_al(d, 0)`, `q = d[0]`, annotasyonsuz `q = al(r); q = A {..}`, `q = C::Yok`). `q = al(r)` (-> &A) bağlaması `A` sanılıyordu; artık `&A`: `*q`, `q = r`,
+  `t: &A = q` yanlış T001 almaz. Örnek: tc177_01 (8 tanı), cg_odunc_yeniden_bagla.
+- 2026-12-27 — **D-1202: ARM64 kabuğunda ön plandaki ELF seriden Ctrl+C ile kesiliyor (G242).** Sözleşme x86'nınki: `^C` satırı, işleyiciye sorulmadan sonlandırma, çıkış 143. Ön planı
+  `sis_onplan_baslat` ile alan çocuk varsa kesilen odur, ebeveyn sonucunu okuyup sürer. Hatta kesilen aşama hattı bitirir (`HATA boru asamasi cikis 143`). `onplan` ile öne alınan iş de kesilir.
+  Ham olay isteyen uygulama (olay maskesi 4) baytı kendisi alır. Arka plan işleri ve kabuk etkilenmez. ELF koşarken seri donanım 4 KiB'lık halkaya boşaltılır, yoksa Ctrl+C okunmamış
+  baytların arkasında kalırdı. Halka dolunca gönderen bekler; program 2 sn hiç okumazsa fazlası `HATA seri girdi dolu` ile atılır. Kapı `calistir_arm_kesme111`: 1 ve 4 vCPU, önce kırmızı.
+  Yanlış giden: `ael_kes` kaynakları kendisi bırakıyordu ve iki sabotaj yeşil kaldı, çünkü kabuk `ael_kapat` ile zaten bırakıyordu. Bitiş `ael_adim` ile ortak işlev oldu (`ael_bitti`),
+  fark ebeveyni henüz beklemeyen çocuğun kapısıyla ölçülüyor.
+- 2026-12-27 — **D-1203: `sunucu` ELF'i istek başına ~3,6 KB sızdırıyordu, artık sızdırmıyor (G243).** Kullanıcı ELF'leri tahliyesiz derleniyordu; sonsuz döngünün metinleri 8 MiB'lık süreç yığınını
+  ~1540 istekte bitiriyordu (x86_64 ve ARM64). `sunucu` artık `--tahliye` ile derleniyor. Yanıt başlığı ham adres yerine `metin` alanında duruyor, çünkü tahliye ham adresi taşımaz.
+  Çekirdek içi HTTP, TCP/UDP yankısı ve `indir` zaten düzdü. Önceki "istek başına 219 bayt" ölçümü yanlış okunmuştu: tahliye eşiği dolmadan örneklenen artıştı, 5000 istekte tepe sabit.
+  Kapı `calistir_hizmet111`: 2000 istek, çekirdek yığınının tepesi ve ELF çerçeveleri.

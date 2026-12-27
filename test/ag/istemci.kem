@@ -2,7 +2,7 @@
 // Yerel dinleyiciye baglanir, gonderir, okur, kapatir. Exit 42 = tam basari.
 işlev main() -> tam32 {
     değişken y: yetki<Soket> = yetki_olustur(2, 3);
-    değişken h: metin = soket_baglan(y, "127.0.0.1", 58421);
+    değişken h: SoketTutamacı = soket_baglan(y, "127.0.0.1", 58421);
     geri_al(y);
     eğer soket_gecerli(h) == yanlış { yazdir_metin("BAGLANAMADI"); ver 1; }
     eğer soket_gonder(h, "SELAM-SUNUCU") != 12 { yazdir_metin("GONDERIM YANLIS"); ver 2; }

@@ -9,9 +9,7 @@
 // kilidi açma yolu programcının elinden alınır, dilin kendi kapanışı
 // (D-322: iki derleyicide de çalışıyor) sahibi olur.
 //
-// Handle OPAKtır ve `Kilit` yapısı içinde taşınır. Kullanıcı ona HİÇ
-// DOKUNMAZ — bu, D-443'te kaydedilen "opak handle `metin` olarak tipleniyor"
-// tuzağını önler: handle KAÇMAZ, üzerinde `==`/`metin_uzunluk` çağrılmaz.
+// Handle `KilitTutamacı`dır (D-1205) ve `Kilit` yapısı içinde taşınır. `yok_et`ten sonra ya da kopyasından kullanmak paniktir.
 //
 // ⚠ `Kilit` LİNEER DEĞİLDİR (`yapı tekkez` değil) — ve bu bilinçlidir.
 // Dosya handle'ı (D-452) tam bir kez tüketilmelidir; kilit ise DEFALARCA
@@ -21,7 +19,7 @@
 // gereksizdir) — bare-metal/thread'siz yollar kırılmaz.
 
 genel yapı Kilit {
-    h: metin;   // opak runtime handle'ı (KdlKilit*)
+    h: KilitTutamacı;
 }
 
 // Yeni bir kilit yarat.

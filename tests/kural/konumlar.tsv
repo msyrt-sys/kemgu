@@ -216,6 +216,8 @@ test/check_korpus/tc172_06_gorev_paylasimi_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc173_01_kanal_baglamsiz_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc174_01_yerlesik_donus_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc175_01_islev_degeri_parametresi.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc176_01_birim_sayi_red.kem	insan,sonuç	insan,sonuç
+test/check_korpus/tc177_01_odunc_atama_red.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_01_mmio_yetki.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc17_03_cp005.kem	insan,sonuç	insan,sonuç
 test/check_korpus/tc18_01_drf.kem	insan,sonuç	insan,sonuç

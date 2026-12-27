@@ -9,13 +9,13 @@ işlev mmio_yanlis(y: yetki<Dosya>) -> tam32 {
     ver v;
 }
 işlev soket_yanlis(y: yetki<Dosya>) -> tam32 {
-    değişken h: metin = soket_baglan(y, "127.0.0.1", 80);   // MM002
+    değişken h: SoketTutamacı = soket_baglan(y, "127.0.0.1", 80);   // MM002
     soket_kapat(h);
     geri_al(y);
     ver 0;
 }
 işlev soket_port(y: yetki<Soket>) -> tam32 {
-    değişken h: metin = soket_baglan(y, "127.0.0.1", "x");  // MM003
+    değişken h: SoketTutamacı = soket_baglan(y, "127.0.0.1", "x");  // MM003
     soket_kapat(h);
     geri_al(y);
     ver 0;
@@ -27,7 +27,7 @@ işlev mmio_dogru(y: yetki<MMIO>) -> tam32 {
     ver v;
 }
 işlev soket_dogru(y: yetki<Soket>) -> tam32 {
-    değişken h: metin = soket_baglan(y, "127.0.0.1", 80);
+    değişken h: SoketTutamacı = soket_baglan(y, "127.0.0.1", 80);
     soket_kapat(h);
     geri_al(y);
     ver 0;

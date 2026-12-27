@@ -1,0 +1,16 @@
+// [D-1210] Kabul: görev başlatan işlev yalnız adıyla çağrılıyorsa işlev DEĞERİ üzerinden aynı dizi verilebilir.
+işlev g(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } }
+işlev saf(a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver a[0] + b[0]; }
+işlev uy(h: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { ver h(a, b); }
+yapı K { h: işlev(Dizi<tam32>, Dizi<tam32>) -> tam32; }
+yapı Z { n: tam32; }
+uygula Z { işlev saf(&kendin, a: Dizi<tam32>, b: Dizi<tam32>) -> tam32 { eşleş görev_başlat(|| a[0]) { tamam(h) => { ver görev_birleştir(h) + b[0]; } hata(_) => { ver 0; } } } }   // başlatan metot, saf işlevin adaşı
+işlev main() -> tam32 {
+    değişken y: Dizi<tam32> = [5];
+    değişken h = saf;
+    değişken k = K { h: saf };
+    değişken t: tam32 = h(y, y) + uy(saf, y, y) + k.h(y, y);   // 30
+    eşleş görev_başlat(|| g([1], [2])) { tamam(q) => { t = t + görev_birleştir(q) + saf(y, y) - 10; } hata(_) => { } }
+    değişken z = Z { n: 1 };
+    ver t + g([4], y) + z.saf([1], [2]) - 3;
+}

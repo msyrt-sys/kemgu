@@ -1,5 +1,5 @@
 // [D-1136] Metni konumla okuyan yardımcı (`bayt(s, i)`) çağıranın boy sayacını kullanır (`f$boy`). Çıkış 42; değilse yolun numarası.
-// Son yol 4 MB metni baytı baytına gezer: her çağrıda boy yeniden ölçülseydi dakikalar sürerdi.
+// Ölçeği (4 MB metin) test/tahliye/olcek.kem `b` kipi sınar.
 modül m {
     genel işlev bayt(s: metin, i: tam32) -> tam32 {
         eğer i < 0 veya i >= metin_uzunluk(s) { ver -1; }
@@ -75,11 +75,11 @@ işlev main() -> tam32 {
         }
         k = k + 1;
     }
-    değişken b: metin = katla("0123456789abcdef", 18);
+    değişken b: metin = katla("0123456789abcdef", 10);
     değişken top: tam32 = 0;
     k = 0;
     iken m::bayt(b, k) != -1 { top = (top + m::bayt(b, k)) & 0xffffff; k = k + 1; }
-    eğer k != 4194304 { ver 18; }
+    eğer k != 16384 { ver 18; }
     yaz_tam(top); yazdir_satir();
     ver 42;
 }
