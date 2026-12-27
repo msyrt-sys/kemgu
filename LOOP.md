@@ -1270,6 +1270,13 @@
   dönüş tipine uydurduğu `işlev k() -> tam64 { değişken x = bir(); ver x; }` T001 alır; olmazsa bağlama yazılmadan reddedilmeli.
 - [ ] G280 [S] (SESSİZ YANLIŞ; D-1231 sırasında ölçüldü, eski) `özellik Cv<T>`nin varsayılan metodunun `t: T` ARGÜMANI denetlenmiyor (dönüşü artık denetleniyor): `uygula Cv<tam64> için N`de `n.w("a")` kabul ediliyor, işaretçi tam64 sayılıyor.
   Tipi `x = 1` gibi tam32 olmalı; `tam64` / `kesirli64` dönen aynı biçim bugün derleniyor, karar değişikliği ayrıca taranmalı.
+- [ ] G281 [S] (SESSİZ YANLIŞ, bellek; bağımsız inceleme, eski) `al<T>(r: &T) -> T`ye `&&N` verilince T = N sanılıyor (doğrusu `&N`): 8 baytlık yuvadan 16 bayt okunuyor. Kök `tip_esle_tp`: bütün `&` katmanlarını soyuyor.
+- [ ] G282 [S] (SESSİZ KIRPMA, eski) `uygula<U> Cv<tam64> için G<U>`: varsayılan metodun dönüşü denetlenmiyor (`x: tam32 = g.d()` 2^33'ü 0 yapıyor). Kök `tam_ozellik_ikame`: somut argüman da "?" oluyor.
+- [ ] G283 [S] (YANLIŞ RET, YENİ: D-1210 getirdi) görev başlatan işlevle adaş YEREL değişken ilgisiz kapanış çağrısına L002 verdiriyor. Kök `py_anilan`: gölgelemeyi sormuyor.
+- [ ] G284 [S] (`--check` geçer clang düşer, eski) özelliğin varsayılan gövdesindeki `bir()` / `+` sayı olmayan `uygula Cv<metin>` için denetlenmiyor (`goz_k` istekleri argümanla eşleşmiyor).
+- [ ] G285 [S] (YANLIŞ RET, eski) dosyada ilgisiz `modül ic {}` varsa görev başlatmayan `m1::f(y, y)` L002 alıyor (`p.pg_ic` bütün noktalı anahtarları kapatıyor).
+- [ ] G286 [S] (YANLIŞ RET, eski) `m::al_x(&n, H { r: ext })` G006; aynı işlevin yerel ikizi geçiyor (`om_topla` `TK_YOL`u çözmüyor).
+- [ ] G287 [S] (`--check` geçer clang düşer; C110-001) adında Türkçe harf olan yapının alanına atama.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
