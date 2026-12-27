@@ -1198,9 +1198,16 @@
 - [x] (✓ D-1155) G163 [S] (D-1103 sırasında ölçüldü, eski) `yapı R<T> { r: &Dizi<T>; }` için annotasyonsuz `R { r: &d }` reddediliyor (önce T001, şimdi T014): `tn_t_karsiligi` ödüncün içine inmiyor.
 - [x] (✓ D-1151) G164 [S] (D-1100 sırasında okundu, ÖLÇÜLMEDİ) `goz_*` çizgesinin anahtarı işlevin yalın adı: iki modülde aynı adlı generic işlev varsa birinin gözlemi ötekine yazılıp yanlış CT003/V001 verebilir.
 - [x] (✓ D-1152) G220 [S] (D-1150 sırasında ölçüldü, eski) `işlev f<T>(x: Dizi<Dizi<T>>)` çağrısında `f([[P { v: h }], [P { v: h }]])` yanlış T013 alıyor: iç içe dizi literalinin öğesi generic yapı ya da `çeşit` literali.
-- [ ] G221 [M] (D-1153 sırasında ölçüldü, eski, SESSİZ KABUL) `uygula` metotlarının imzasındaki tip düğümleri denetlenmiyor: `uygula K { işlev a(kendin, v: Yok) -> tam32 {..} }` T011 almıyor, `k.a(5)` ve
+- [x] (✓ D-1156, D-1157) G221 [M] (D-1153 sırasında ölçüldü, eski, SESSİZ KABUL) `uygula` metotlarının imzasındaki tip düğümleri denetlenmiyor: `uygula K { işlev a(kendin, v: Yok) -> tam32 {..} }` T011 almıyor, `k.a(5)` ve
   `k.a("x")` birlikte kabul edilip koşuyor; `-> Yok2`, `v: vektör<tam32, 3>` (V002), `v: vektör<metin, 4>` (V001), `v: G<tam32, tam32>` (T048) de tanısız. Aynı imza serbest işlevde ve `özellik`te tanı alıyor.
-- [ ] G222 [S] (D-1154 sırasında ölçüldü, eski, YANLIŞ RET) `değişken g: görev<boş> = görev_başlat(|| bs(1))` T001; annotasyonsuz `g` da `görev_birleştir(g)`de DRF002. Üreticide `görev<boş>` kolu var.
+- [x] (✓ D-1158, kusur DEĞİL) G222 [S] (D-1154 sırasında ölçüldü, eski, YANLIŞ RET sanıldı) `değişken g: görev<boş> = görev_başlat(|| bs(1))` T001; annotasyonsuz `g` da `görev_birleştir(g)`de DRF002. Üreticide `görev<boş>` kolu var.
+- [ ] G223 [L] (D-1157 sırasında ölçüldü, eski, SESSİZ KABUL, BELLEK GÜVENLİĞİ) gizli değer skaler olmayan hedefe, skaler olmayan değer gizli hedefe tanısız gidiyor. `işlev f(v: Dizi<A>)` + `f(z)` (z: `sabitsüre<tam32>`)
+  `güvensiz` olmadan exit 139; `v: A` çöp okuyor (16). Hedef yapı, çeşit, işlev tipi ve onları taşıyan `Dizi`/`seçimlik`/`sonuç` iken: argüman (serbest işlev, metot), `ver`, yapı alanı, `değer(z)`. Ters yön:
+  `v: sabitsüre<tam32>` yerine `C::Iki` ya da `G<tam32>` (bildirimde de), `seçimlik<sabitsüre<tam32>>` yerine `değer("a")` (clang reddi), `Dizi<Dizi<tam32>>` yerine `[gz()]`. Generic metotta `Dizi<T>`, `seçimlik<T>`, `&Dizi<T>`,
+  `vektör<T, 4>`, `kanal<T>`, `&değişken T` parametreleri de. Kök `tam_tip_uyumsuz`: iki taraftan biri `sabitsüre<` ise "kendi denetimleri" diye susuyor, o denetimler yalnız skaler hedefi soruyor. Bildirim ve atama bu
+  yönü CT003 ile yakalıyor.
+- [ ] G224 [M] (D-1157 sırasında ölçüldü, eski, SESSİZ KABUL, BELLEK GÜVENLİĞİ) `kanal_oluştur(1)` her tipe uyuyor: `s: metin = kanal_oluştur(1)`, `f(kanal_oluştur(1))` (v: metin; koşunca çöp okur), `ver`, atama, yapı alanı, dizi
+  öğesi tanısız. Bağlamdan `kanal<T>` beklenmiyorsa tipi `kanal<?>` olmalı (T001).
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
@@ -6639,3 +6646,12 @@
   40 biçim denendi, hepsi koşuyor. Örnek: cg_bos_deger (42). Ayrı kusur: G222.
 - 2026-12-27 D-1155 (G163, H2): `yapı R<T> { r: &Dizi<T>; }` için annotasyonsuz `R { r: &d }` yanlış T014 alıyordu; T artık ödüncün içinden de çıkarılır (`&T`, `&P<T>`, `&değişken Dizi<T>`). Uymayan
   öteki alan ve sonraki kullanım kesin tiple reddedilir. Örnekler: tc168_01 (4 T001), cg_odunc_alanli_literal (42).
+- 2026-12-27 D-1156 (G221, H3, SESSİZ KABUL): `uygula` metotlarının imzasındaki tipler denetleniyor. Ön geçiş yalnız `ISLEV` düğümlerinin imzasına bakıyordu; metotlarınki hiç sorulmuyordu. Artık aynı
+  `kontrol_imza`dan geçer: T011 (bilinmeyen ad, başka bildirimin `T`si, özellik adı), T048, T016, V001/V002, CT006, DRF001/DRF006; `Dizi`/`seçimlik`/`sonuç`/`&`/işlev tipi içinde, dönüşte, `modül` içinde, generic ve
+  skaler hedefli `uygula`da, ithal yolda (`mod::Yok`) ve ithal edilen modülün kendi metotlarında. Özellik imzasıyla uyum zaten T049'du. Örnekler: tc171_01 (25 tanı), cg_metot_imza (42).
+- 2026-12-27 D-1157 (G221, H3, SESSİZ KABUL): metodun `sabitsüre<X>` parametresine her değer veriliyordu (`k.f("x")`, `k.f(8589934592)`, `k.f(d)`); `x.f("a")` (T: Oz) ve zincirli alıcıda da. Serbest işlevin D-949 satırı metot
+  yoluna eklendi. Ölçüm: aynı imza serbest işlevde ve metot biçimlerinde (`kendin`, `&kendin`, özellik, generic hedef, `<U>`lu), 42 parametre tipi × 74 argüman, 42 dönüş tipi × 74 gövde değeri, 42 × 42 sonuç ataması,
+  81 tip imzada: serbest işlevin reddedip metodun kabul ettiği biçim 83 → 0. İmzası `T`li generic metotta 159 → 50; kalan 50'nin hepsi gizli argüman, kökü G223. 4183 `.kem` ile birleşik ARM ve x86 çekirdeğinde tanı farkı
+  yalnız yeni örneklerde. Örnekler: tc171_02 (12 tanı), ana_metot_imza (42), ana_metot_imza_red (11 tanı). Ayrı kusurlar: G223, G224.
+- 2026-12-27 D-1158 (G222): kusur değildi, kod değişmedi. `görev_başlat` `görev<T>` değil `sonuç<görev<T>, metin>` döndürür; `g: görev<tam32> = görev_başlat(..)` da aynı T001'i alır. `görev<boş>` dokuz biçimde (dönüş,
+  parametre, bildirim, desen, adlı işlev, blok gövde) kabul edilip koşuyor. Kapsamda hiç örneği yoktu: cg_gorev_bos (42), tc171_03 (5 tanı).

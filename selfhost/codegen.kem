@@ -19822,6 +19822,7 @@ işlev metot_arg_kontrol(p: &değişken Ayr, idx: tam32, key: metin) -> tam32 {
             değişken gs: metin = gmetot_ikame(p, gm, dizi_al(p.cocuk, dizi_al(p.a_cb, dizi_al(p.cocuk, hb))), fn_ptn_bul(p, key, a - 1 + ofs));
             eğer metin_uzunluk(gs) > 0 { pt = gs; }
         }
+        eğer metin_esit(pt, "?") { pt = sab_hedef_ic(p, fn_ptn_bul(p, key, a - 1 + ofs)); }   // [D-1157] `v: sabitsüre<tam32>`
         eğer metin_esit(pt, "?") == yanlış {
             değişken at: metin = ifade_tip(p, arg, pt);
             eğer metin_esit(at, "?") { at = gizli_ic_tip(p, arg); }   // [D-950]
@@ -31332,6 +31333,14 @@ işlev kontrol_ust(p: &değişken Ayr, kok: tam32) -> tam32 {
         }
         p.yerel_basla = dizi_boyut(p.yerel);
         eğer metin_esit(fa, "ISLEV") { kontrol_imza(p, fc); }
+        eğer dizi_al(p.a_tk, fc) == TK_UYGULA {   // [D-1156] metot imzasının tipleri de (T011/T048/V00x/CT006/DRF00x)
+            değişken mi: tam32 = 1;
+            iken mi < dizi_al(p.a_cs, fc) {
+                değişken mt: tam32 = dizi_al(p.cocuk, dizi_al(p.a_cb, fc) + mi);
+                eğer dizi_al(p.a_tk, mt) == TK_ISLEV { kontrol_imza(p, mt); }
+                mi = mi + 1;
+            }
+        }
         i = i + 1;
     }
     // ---- GÖVDE GEÇİŞİ ----
