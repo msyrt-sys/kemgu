@@ -1,6 +1,7 @@
 """İmzalı canlı sistemin uygulamalarında baskı, silme, dolu disk ve kapanış."""
 from contextlib import contextmanager
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
@@ -9,7 +10,7 @@ from masa100 import ALT, ODAK, hucre
 from pxe107 import konuk
 from surec_elf import derle
 from yuk.masa108 import Masa, RESIM
-from yuk.uzun107 import komut, dogrula, alan
+from yuk.uzun107 import komut, dogrula
 
 BOY = (1024, 768)
 ADLAR = ('Terminal 2', 'Dosyalar', 'Düzenle', 'Görüntüleyici', 'Ayarlar',
@@ -28,7 +29,9 @@ def hazirla(rd):
 
 
 def bos(s):
-    return alan(komut(s, 'sistem durum'), rb'^SAYFA bos kullanilan tepe (\d+) \d+ \d+$')[0]
+    v = komut(s, 'sistem durum')
+    deger, = re.findall(rb'^SAYFA bos kullanilan tepe (\d+) \d+ \d+$', v, re.M)
+    return int(deger)
 
 
 def baski(m, c, i):
@@ -58,7 +61,7 @@ def baski(m, c, i):
     komut(s, 'yaz gecici sil')
     once = bos(s)
     v = komut(s, '/ev/bin/baski.elf &')
-    pid, = alan(v, rb'^pid=(\d+)$')
+    pid, = map(int, re.findall(rb'^pid=(\d+)$', v, re.M))
     if b'Baski hazir\n' not in v:
         dogrula(s.bekle(b'Baski hazir\n', sure=15))
     az = bos(s)
