@@ -217,7 +217,7 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
                    ssh_kimlik or "runtime/kullanici/ortak/kem_ssh_kimlik.kem")
         if Path(kaynak).stem == "ssh":
             ek += (ssh_kanal or "runtime/kullanici/ortak/kem_ssh_kanal.kem",
-                   ssh_terminal or "runtime/kullanici/ortak/kem_ssh_terminal.kem",
+                   ssh_terminal or "test/kullanici/ssh_terminal.kem.in",
                    ssh_sftp or "runtime/kullanici/ortak/kem_ssh_sftp.kem",
                    ssh_yon or "runtime/kullanici/ortak/kem_ssh_yon.kem")
         if Path(kaynak).stem in TAHLIYELI:

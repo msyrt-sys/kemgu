@@ -1,7 +1,12 @@
-kullan drivers::duzenle::tampon::{ DuTampon, du_bos };
-kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, du_duzelt, du_metin_baytlari, du_geri_al, du_degistir, du_bul };
+kullan drivers::ortak::utf8::{ utf8_birim };
+kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_bayt };
+kullan drivers::duzenle::islem::{ DuGecmis, du_gecmis, du_tus, du_duzelt, du_metin_baytlari, du_geri_al, du_degistir, du_bul };
 
 işlev main() -> tam32 {
+    // python3 -c "for c in 'ağ€🍎': print(ord(c), int.from_bytes(c.encode(),'little'))"
+    eğer utf8_birim(97)!=97 veya utf8_birim(287)!=40900 { ver 91; }
+    eğer utf8_birim(8364)!=11305698 veya utf8_birim(127822)!=2391646192 { ver 92; }
+    eğer utf8_birim(0)!=0 veya utf8_birim(55296)!=0 veya utf8_birim(1114112)!=0 { ver 93; }
     değişken t: DuTampon=du_bos();
     değişken g: DuGecmis=du_gecmis();
     değişken a: Dizi<dtam8> = du_metin_baytlari("a");
@@ -27,5 +32,23 @@ işlev main() -> tam32 {
     eğer du_bul(&değişken t,"çğıiöşü",yanlış,doğru)!=0 { ver 9; }
     eğer du_degistir(&değişken t,&değişken g,"çğıiöşü","x",doğru,doğru)!=2 { ver 10; }
     eğer t.boy!=17 veya değil du_geri_al(&değişken t,&değişken g,yanlış) veya t.boy!=41 { ver 11; }
+    // python3 -c "print(list('🍎'.encode()), len('ağ€🍎'.encode()))"
+    t=du_bos(); g=du_gecmis();
+    değişken kodlar: Dizi<tam32> = [97,287,8364,127822];
+    i=0;
+    iken i<256 {
+        eğer değil du_tus(&değişken t,&değişken g,t.yer,t.yer,dizi_al(kodlar,i%4)) { ver 12; }
+        i=i+1;
+    }
+    eğer t.boy!=640 veya du_bayt(&değişken t,639)!=142 { ver 13; }
+    eğer du_tus(&değişken t,&değişken g,0,0,55296) veya du_tus(&değişken t,&değişken g,0,5,0) { ver 14; }
+    i=0;
+    iken i<128 { eğer değil du_geri_al(&değişken t,&değişken g,yanlış) { ver 15; } i=i+1; }
+    eğer t.boy!=320 veya du_geri_al(&değişken t,&değişken g,yanlış) { ver 16; }
+    iken i>0 { eğer değil du_geri_al(&değişken t,&değişken g,doğru) { ver 17; } i=i-1; }
+    eğer t.boy!=640 veya değil du_tus(&değişken t,&değişken g,636,640,0) veya t.boy!=636 { ver 18; }
+    eğer değil du_geri_al(&değişken t,&değişken g,yanlış) veya du_bayt(&değişken t,636)!=240 { ver 19; }
+    eğer değil du_tus(&değişken t,&değişken g,0,0,287) veya du_geri_al(&değişken t,&değişken g,doğru) { ver 20; }
+    eğer t.boy!=642 veya du_bayt(&değişken t,1)!=159 { ver 21; }
     ver 0;
 }

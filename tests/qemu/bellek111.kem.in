@@ -1,0 +1,87 @@
+// Ölçüm kodu yalnız geçici ELF'e eklenir. Yazarken metin ayırma.
+işlev olcu_rakam(n: tam64) {
+    eğer n>9 { olcu_rakam(n/10); }
+    sis_bayt_yaz(1,48+(n%10) olarak tam32);
+}
+işlev olcu_dur(n: tam64,p: tam64) {
+    eğer n!=0 ve n!=ISINMA111 ve n!=ISINMA111+ADET111 { ver; }
+    sis_metin("OLCU111 ");
+    olcu_rakam(n);
+    sis_bayt_yaz(1,10);
+    // Kâhin bu aralıkta QMP ile çekirdeği ve süreç çerçevelerini okur.
+    iken doğru {
+        eğer sis_tus_bekle(p)>=0 ve sis_alan(p,2)==1 ve sis_alan(p,1)==97 { ver; }
+    }
+}
+// --- masaustu
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(16384);
+    eğer p==0 { ver 1; }
+    eşleş term_yeni("/ev",doğru) {
+        hata(e)=>{ ver 2; }
+        tamam(x)=>{
+            değişken t: MasaTerminal=x;
+            değişken i: tam64=0;
+            olcu_dur(i,p);
+            iken i<ISINMA111+ADET111 {
+                term_duzen(&değişken t,term_tus(30,97),yanlış,"");
+                eğer dizi_boyut(t.duzen.kodlar)!=1 { ver 3; }
+                term_duzen(&değişken t,term_tus(14,0),yanlış,"");
+                eğer dizi_boyut(t.duzen.kodlar)!=0 { ver 4; }
+                i=i+1; olcu_dur(i,p);
+            }
+            // Ağdan gelmiş sayfanın aynı pencerede yeniden açılması.
+            değişken html: metin="<html><title>Kemgu</title><p>Merhaba</p></html>";
+            t.tur=MENU_TARAYICI;
+            t.web.govde=p+8192; t.web.govde_boy=metin_uzunluk(html);
+            değişken j: tam32=0;
+            iken j<t.web.govde_boy {
+                sis_bayt_koy(t.web.govde+(j olarak tam64),metin_bayt(html,j) olarak tam32); j=j+1;
+            }
+            i=0;
+            olcu_dur(i,p);
+            iken i<ISINMA111+ADET111 {
+                web_sayfa_birak(&değişken t.web);
+                web_paket_ac(&değişken t,p,doğru);
+                eğer değil kag_esit(t.web.belge.baslik,"Kemgu") { ver 5; }
+                i=i+1; olcu_dur(i,p);
+            }
+            term_bolgeleri_birak(&değişken t);
+            ver 0;
+        }
+    }
+}
+// --- nc
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(4096);
+    eğer p==0 { ver 1; }
+    değişken i: tam64=0;
+    olcu_dur(i,p);
+    iken i<ISINMA111+ADET111 {
+        kag_koy(p,0,30); kag_koy(p,1,97); kag_koy(p,2,1); kag_koy(p,3,0);
+        eğer nc_tus(p,p+64)!=1 veya sis_bayt_al(p+64)!=97 { ver 2; }
+        i=i+1; olcu_dur(i,p);
+    }
+    ver 0;
+}
+// --- ssh
+işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 {
+    değişken p: tam64=kag_ayir(4096);
+    eğer p==0 { ver 1; }
+    // 12 sütun, 3 satır. Her karakterde gerçek VT ve kirli satır çizimi.
+    değişken boy: Dizi<dtam8> = [0,0,0,12,0,0,0,3];
+    değişken harf: Dizi<dtam8> = [97];
+    eşleş ssh_terminal_kur(boy,doğru) {
+        hata(e)=>{ ver 2; }
+        tamam(x)=>{
+            değişken t: SshTerminal=x;
+            değişken i: tam64=0;
+            olcu_dur(i,p);
+            iken i<ISINMA111+ADET111 {
+                eğer değil ssh_terminal_yaz(&değişken t,harf) { ver 3; }
+                i=i+1; olcu_dur(i,p);
+            }
+            ver 0;
+        }
+    }
+}

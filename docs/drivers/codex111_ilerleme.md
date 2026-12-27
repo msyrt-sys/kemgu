@@ -30,3 +30,9 @@
 - 20.06–20.08 arasında geçici yük betiği `yuk` paketiyle çakıştı. On işçi istemeden ikinci kez başladı. Yaklaşık 113 saniyede yalnız bu işçileri durdurup betiği yeniden adlandırdım. İlk deneme de ikinci deneme de üç dakikayı aşmadı.
 - 20.09–20.15 arasında geçici imajlarda sekiz disk bozmasının yedisi ile eksik hazırlığı düzeltilen IRQ, ekran ve hesap bozmaları kırmızıydı. Ekranda 55 saniyelik mutlak sınır da gerçek bir konukta görüldü.
 - 20.20 ve 20.29'da xHCI konum denetimiyle önce ayrı kopyada, sonra son çekirdekte iki eşli koşu yaptım. Dalga 12 çoklu USB bozması iki kez `xhci olay halkasi konumu degisti` verdi. Sağlam sürümler iki kez `DALGA12_KANIT OK multi` verdi.
+
+## B · Uygulama belleği
+
+- 19.34–20.14 arasında iki mimaride ilk ölçümleri, yalnız tahliye bayrağının etkisini ve düzeltilen yolları karşılaştırdım. `bash otomasyon/chatgpt/dogrula.sh` ile UTF-8, geçmiş, indeks ve TCP denetimleri geçti. Geçici kopyada hatalı UTF-8 ve bozuk geri alma sırasıyla 92 ve 19 ile döndü.
+- 20.16–20.20 arasında ilk ölçeri aynı ısınmayla eski uygulamalar üzerinde tekrarladım. 20.25–20.29 arasında `python3 -u tests/qemu/bellek111.py` ile aarch64 ve x86_64 için son ölçeri koştum. Her mimaride altı kez 1.000 iş geçti. Sayaçları QMP'den okudum.
+- 20.30–20.33 arasında eski uygulama ve SSH terminal kaynaklarını geçici derleme girdisi yapıp son ölçerle tekrar koştum. On iki satırın her biri önceki eşit ısınmalı denemenin sayılarıyla aynı çıktı. Karşılaştırma bulgular belgesinde. Seçici `test_tumu` döndürdü. Paralel koşum gereği çalıştırmadım.

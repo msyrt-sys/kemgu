@@ -54,6 +54,29 @@ Dalga 101'de ARM64 kanal maskesi kaldırılınca ilk denemede 200.000 iş kayıp
 
 [Bekleme envanteri](codex111_sureler.tsv) önce kaynak ve kapı kümelerini, sonunda ölçüm alınabilen çağrıları gösterir. `--ornek KAPI=TSV` seçeneği kaynak, satır, olay adı, sınır ve konak süresi sütunlarını alır. 50 ms üstündeki beklemeler kaydedildi. Satır numaraları ölçüm sırasındaki sürüme aittir. Yalnızca gözetim süresi olan boşta gözlemlerin payı, uzatılması gereken iş süresini göstermez. es101 kendi iş süresini raporlar. Ortak bekleme dökümü oluşmayan bu kapının ömür ölçümü yukarıdaki tabloda yer alır.
 
+## B · Aynı süreçte 1.000 iş
+
+İki uçta QMP ile çekirdek tepesini (`kem_bump`) ve boş çerçeveyi okudum. Geçici ELF yalnızca iş numarasını seri hatta bildirir. Konuk durdurulduğunda test aracı CR3 veya TTBR0 ile kullanıcı adreslerini çevirir. ELF'in `kem_bump` değerini ve genel bölgenin bloklarında kullanılan baytların toplamını okur. ELF'in çerçeve havuzu sabitken de süreç içindeki büyüme böyle görülebiliyor. Her ELF'in çıkışından sonra boş çerçeve sayısı geri dönmeli. Seri kabukta ayrı kullanıcı ELF'i yok.
+
+Eski uygulama kaynakları `5c0e258e` sürümünden alındı. İki tarafta aynı geçici ölçer ve aynı çekirdek kullanıldı. İlk durak giriş tamponunu hazırlar. Uygulamalarda 256 iş, ARM64 kabuğunda 256 satır ve x86_64 kabuğunda 1.024 satır ısınmanın ardından ölçüm başlar. Sayılar 1.000 işteki toplam artıştır. Çerçevede pozitif sayı ilave kullanılan sayfaları gösterir. Bölge sütununun 1.000'e bölümü iş başına bayt eğimidir.
+
+| İş | Önce çekirdek x86 / ARM (B) | Önce çerçeve x86 / ARM | Önce ELF tepesi (B) | Önce bölge (B/iş) | Sonra iki mimaride çekirdek / çerçeve / ELF / bölge |
+|---|---:|---:|---:|---:|---:|
+| Masaüstü terminalinde yaz ve sil | 0 / 0 | 0 / 0 | 0 | 0 | 0 / 0 / 0 / 0 |
+| Tarayıcıda HTML sayfasını bırak ve aç | 0 / 0 | 0 / 71 | 262336 | 288,032 | 0 / 0 / 0 / 0 |
+| nc tuşu | 0 / 0 | 0 / 3 | 0 | 16 | 0 / 0 / 0 / 0 |
+| SSH karakteri ve VT satır çizimi | 0 / 0 | 0 / 109 | 459088 | 447,800 | 0 / 0 / 0 / 0 |
+| Düzenleyicide ekleme veya silme, yeniden çizim | 0 / 0 | 0 / 86 | 327920 | 352,040 | 0 / 0 / 0 / 0 |
+| Kabukta `echo a` | 0 / 0 | 0 / 0 | — | — | 0 / 0 / — / — |
+
+- Tarayıcı, masaüstü ELF'inde çalışır. Boş sayfanın dizi alanları pencere ömrü boyunca saklanır. Her turda aynı HTML açılır ve başlık denetlenir.
+- nc için hazır tuş verilir. SSH'da VT gerçek ekran hücrelerine yazar. UTF-8 skalerini paketleyen yardımcı ve yeniden kullanılan satır tamponu geçici metinleri kaldırır. Uygulamanın terminal eki `test/kullanici/ssh_terminal.kem.in` üzerinden seçilir. Ortak çalışma zamanı kaynağı değişmedi.
+- Düzenleyicide olay girdisi geçici ELF'e verilir. 128 geçmiş yuvasında tek skaler için ayrılmış kısa diziler döngüsel kullanılır. Durum satırı çizim tamponunda oluşturulur. Yapıştırma ve toplu değiştirme ayrı yollar olarak kaldı.
+- İlk x86 kabuk ölçümünde 100 ısınma satırından sonra tepe 196.752 bayt yükseldi. 512 KiB tahliye eşiği ilk defa ölçüm penceresinde aşılıyordu. İlk tahliye devrini kapsayan ısınma ile aynı kabukta artış kayboldu. Kabuğun tahliye ayarı değişmedi.
+- Ayrı bir `--tahliye` denemesinde düzenleyicinin genel bölge farkı sıfıra indi, ELF tepesi yine 327.920 bayt arttı. Diğer üç artış da sürdü. Bu gözlem tek başına bir derleyici kusuru göstermedi. Uygulamalara yeni tahliye bayrağı eklenmedi.
+
+Kısa deney nc, SSH, düzenleyici ve kabuğu örnekler. Uzun deney altı yolu da çalıştırır. Kapı, çerçeve ve uygulama farklarında sıfır ister. Çekirdek tepesi için `hizmet111` gibi 128 KiB üst sınır kullanır. Bu örnekler tüm ağ protokolünü, her web içeriğini veya tüm düzenleme işlemlerini kapsamaz.
+
 ## C · G244 ve G246
 
 | Makine | Önce, bir kalıcı bağlantı açık | Sonra | Yakalanan TCP kesiti | RST |

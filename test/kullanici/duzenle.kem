@@ -1,5 +1,5 @@
 kullan drivers::duzenle::islem::{ DuGecmis, DuOturum, DuBelge, du_oturum, du_etkin_yaz, du_belge_ekle, du_belge_sec,
-    du_belge_bul, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_yapistir, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_sonraki_eslesme, du_degistir, du_goto, DU_GECMIS_SINIRI };
+    du_belge_bul, du_sonraki_belge, du_kirli_belge, du_satir_kopyala, du_yapistir, du_tus, du_duzelt, du_geri_al, du_metin_baytlari, du_bul, du_sonraki_eslesme, du_degistir, du_goto, DU_GECMIS_SINIRI };
 kullan drivers::duzenle::tampon::{ DuTampon, du_bos, du_ekle, du_sil, du_atla, du_ileri, du_geri, du_bas, du_son, du_bayt, du_dikey, du_goster, du_satir, du_sutun };
 kullan drivers::duzenle::renk::{ DuRenkDurumu, du_renk_durumu, du_renkler };
 kullan drivers::ortak::utf8::{ utf8_coz };
@@ -38,6 +38,22 @@ işlev du_kaydet(t: &değişken DuTampon,yol: metin,p: tam64) -> tam64 {
     ver sis_esitle();
 }
 
+// Durum satırı bir sonraki çizime kadar bile tutulmaz.
+// İlk 8192 bayt çizim ve dosya tamponu, ikinci yarı iletişim içindir.
+işlev du_durum_ekle(p: tam64,n: tam32,m: metin) -> tam32 {
+    değişken i: tam32=0;
+    iken i<metin_uzunluk(m) ve n+i<8191 {
+        sis_bayt_koy(p+((n+i) olarak tam64),metin_bayt(m,i) olarak tam32);
+        i=i+1;
+    }
+    ver n+i;
+}
+işlev du_durum_sayi(p: tam64,n: tam32,a: tam32) -> tam32 {
+    değişken i: tam32=n;
+    eğer a>=10 { i=du_durum_sayi(p,n,a/10); }
+    eğer i<8191 { sis_bayt_koy(p+(i olarak tam64),48+a%10); i=i+1; }
+    ver i;
+}
 işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam32,sut: tam32,numara: mantıksal) {
     değişken pay: tam32 = 0;
     eğer numara ve sut>8 { pay=8; }
@@ -82,13 +98,16 @@ işlev du_ciz(t: &değişken DuTampon,yol: metin,ileti: metin,p: tam64,sat: tam3
         bas=satir_son+1; y=y+1;
     }
     değişken sy: tam32 = du_satir(t,t.yer); değişken sx: tam32 = du_sutun(t,t.yer);
-    değişken durum: metin = metin_birlestir(yol,"  ");
-    durum=metin_birlestir(durum,tam_metin((sy+1) olarak tam64));
-    durum=metin_birlestir(durum,":"); durum=metin_birlestir(durum,tam_metin((sx+1) olarak tam64));
-    eğer t.kirli { durum=metin_birlestir(durum," *"); }
-    durum=metin_birlestir(durum,ileti);
+    değişken boy: tam32=du_durum_ekle(p,0,yol);
+    boy=du_durum_ekle(p,boy,"  ");
+    boy=du_durum_sayi(p,boy,sy+1); boy=du_durum_ekle(p,boy,":"); boy=du_durum_sayi(p,boy,sx+1);
+    eğer t.kirli { boy=du_durum_ekle(p,boy," *"); }
+    boy=du_durum_ekle(p,boy,ileti);
+    sis_bayt_koy(p+(boy olarak tam64),0);
     // Uzun yol durum satırını taşırsa iletinin görünmesine öncelik ver.
-    eğer sis_hucre((sat-1) olarak tam64,0,durum,0,16777215) < 0 { sis_hucre((sat-1) olarak tam64,0,ileti,0,16777215); }
+    eğer boy==8191 veya sis_hucre((sat-1) olarak tam64,0,sis_dize(p),0,16777215) < 0 {
+        sis_hucre((sat-1) olarak tam64,0,ileti,0,16777215);
+    }
     sis_imlec((sy-t.ust) olarak tam64,(pay+sx-t.sol) olarak tam64,1);
 }
 
@@ -292,10 +311,10 @@ işlev kullanici_main(argc: tam64,argv: tam64) -> tam64 { güvensiz {
                 değilse eğer kod == 337 { du_dikey(&değişken t,sat-1); }
                 değilse eğer kod == 14 veya kod == 339 { değişken bas: tam32 = t.yer; değişken son: tam32 = t.yer;
                     eğer kod == 14 { bas=du_geri(&değişken t,bas); } değilse { son=du_ileri(&değişken t,son); }
-                    değişken bos: Dizi<dtam8> = []; du_duzelt(&değişken t,&değişken gecmis,bas,son,bos); }
+                    du_tus(&değişken t,&değişken gecmis,bas,son,0); }
                 değilse eğer kod == 28 veya un >= 32 {
-                    değişken harf: metin = kod_metin(10); eğer kod != 28 { harf=kod_metin(un olarak tam32); }
-                    eğer değil du_duzelt(&değişken t,&değişken gecmis,t.yer,t.yer,du_metin_baytlari(harf)) { ileti="  Tampon dolu"; }
+                    değişken harf: tam32=un olarak tam32; eğer kod==28 { harf=10; }
+                    eğer değil du_tus(&değişken t,&değişken gecmis,t.yer,t.yer,harf) { ileti="  Tampon dolu"; }
                 } değilse { ciz=yanlış; }
                 eğer ciz { onay=yanlış; }
                 değilse { ileti=onceki_ileti; }

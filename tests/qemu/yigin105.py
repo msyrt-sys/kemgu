@@ -15,7 +15,7 @@ def acik_fd(q, w, r):
     return sum(sayac(q, w, r+160+16+i*48) == 1 for i in range(3, 16))
 
 
-def kullanici_canli(q, w, r, sim):
+def kullanici_okuyucu(q, w, r):
     def oku(p):
         return sayac(q, w, p)
 
@@ -33,6 +33,11 @@ def kullanici_canli(q, w, r, sim):
             sonuc.extend(bellek(q, w, pa+va%4096, k))
             va, n = va+k, n-k
         return sonuc
+    return veri
+
+
+def kullanici_canli(q, w, r, sim):
+    veri = kullanici_okuyucu(q, w, r)
     bas = sim['__heap_start']
     son, serbest = (int.from_bytes(veri(sim[ad], 8), 'little') for ad in ('kem_bump', 'kem_bos'))
     assert bas < son <= sim['__heap_end']
