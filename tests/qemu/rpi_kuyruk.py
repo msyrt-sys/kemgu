@@ -32,16 +32,19 @@ def karsilastir(urun, deney, elf):
     print('Pi imaj farkı', len(yerler), 'DC/DSB çifti', flush=True)
 
 
-def calistir(w, imaj, deney):
+def calistir(w, imaj, deney, *, kart=3, ek=()):
     sim = semboller(w/'pi.elf')
-    with makine(w, imaj, agac()) as (q, p, seri):
+    with makine(w, imaj, agac(kart), ek, kart=kart) as (q, p, seri):
         acilis = bekle('Pi istemi', seri.read_bytes, lambda b: b.endswith(b'pi> '), surec=p)
         assert acilis.count(b'KEMGU EL') == 1 and b'CPU 4\r\n' in acilis, acilis
         assert acilis.count(b'DENEY BARIYERSIZ\r\n') == int(deney)
         assert len(q.call('query-cpus-fast')) == 4
-        for _ in range(2):
-            yanit = komut(p, seri, b'kuyruk')
-            m = re.fullmatch(rb'kuyruk\r\nKUYRUK tur=(\d+) kayip=(\d+) yinelenen=(\d+) sira=(\d+) '
+        assert f'PLATFORM Pi {kart}\r\n'.encode() in acilis
+        assert b'yardim | donanim rapor' in komut(p, seri, b'yardim')
+        assert b'CPU 4\r\n' in komut(p, seri, b'donanim rapor')
+        for ad in (b'kuyruk', b'smp_queue'):
+            yanit = komut(p, seri, ad)
+            m = re.fullmatch(ad+rb'\r\nKUYRUK tur=(\d+) kayip=(\d+) yinelenen=(\d+) sira=(\d+) '
                              rb'us=(\d+) toplam=(\d+) eksik_cpu=(\d+)\r\npi> ', yanit)
             assert m, yanit
             tur, kayip, tekrar, sira, sure, toplam, eksik = map(int, m.groups())

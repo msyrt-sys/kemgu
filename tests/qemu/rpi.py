@@ -19,7 +19,7 @@ from rpi_qmp import Qmp, bellek, semboller, sayac
 
 
 @contextmanager
-def makine(w, imaj, dtb, ek=()):
+def makine(w, imaj, dtb, ek=(), *, kart=3):
     soket = w/'qmp'
     seri = w/'seri'
     seri.touch()
@@ -28,7 +28,7 @@ def makine(w, imaj, dtb, ek=()):
     if dtb is not None:
         (w/'kart.dtb').write_bytes(dtb)
         agac_arg = ['-dtb', w/'kart.dtb']
-    komut = ['qemu-system-aarch64', '-M', 'raspi3b', '-accel', 'tcg', '-no-reboot',
+    komut = ['qemu-system-aarch64', '-M', f'raspi{kart}b', '-accel', 'tcg', '-no-reboot',
              '-trace', f'events={w}/iz,file={w}/sd.log',
              '-display', 'none', '-serial', 'stdio', '-kernel', imaj,
              *agac_arg, '-qmp', f'unix:{soket},server=on,wait=off', *ek]

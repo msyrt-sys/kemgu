@@ -23,4 +23,10 @@ kapi_sinifi_diger: calistir_eslik109
 calistir_eslik109: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@cmp $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
 	@python3 -B -X utf8 tools/kosucu/genis109.py --denetle
+
+.PHONY: calistir_pi109 rpi4_sd109
+test_tumu: calistir_pi109
+kapi_sinifi_arm-qemu: calistir_pi109
+calistir_pi109 rpi4_sd109: $(BUILD)/kemgu$(EXE) $(BUILD)/codegen$(EXE)
+	@python3 -B -X utf8 tests/qemu/rpi109.py $(if $(filter rpi4_sd109,$@),--paket)
 endif

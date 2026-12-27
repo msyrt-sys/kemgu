@@ -89,3 +89,60 @@ ve pencere ayarları gözden geçirilmelidir.
 | UART3 | GPIO4/5 | ALT4 | Pi 4 |
 | UART4 | GPIO8/9 | ALT4 | Pi 4, SPI ile çakışabilir |
 | UART5 | GPIO12/13 | ALT4 | Pi 4, PWM ile çakışabilir |
+
+## Pi 4 ile kuyruk deneyi
+
+`make rpi4_sd109` komutu yalnız `build/pi4-urun.img` ve
+`build/pi4-deney.img` dosyalarını üretir. Her imajda ilk MBR bölümü
+FAT32'dir. Araç kopyaladığı her dosyayı bölümden okuyup karşılaştırır.
+Firmware dağıtılmaz. Elindeki uyumlu sürümden `start4.elf`, `fixup4.dat`,
+`bcm2711-rpi-4-b.dtb` ve `overlays/disable-bt.dtbo` dosyalarını
+`build/pi4-firmware/` altında aynı yollarla sağla. Dizin yoksa iki
+imaj da yalnız KEMGU içeriğidir ve fiziksel açılışa hazır değildir.
+
+`make calistir_pi109` aynı içerikleri geçici dizinde üretir. Model
+varsa QEMU `raspi4b` üzerinde çekirdeği doğrudan yükler. Her iki
+imajda dört vCPU, seri kabuk, yardım ve donanım raporunu sınar.
+`smp_queue` ve `kuyruk` aynı işi çalıştırır. Deneyde yalnız önbellek
+bakımı ve ona eşlik eden DSB çiftleri NOP olur. Üründe 32 turda
+beklenen toplam `32 × (0² + … + 39²) = 657280`. Dört CPU da iş
+almalı. Konuk sayıları QMP ile RAM'den ayrıca okunur.
+
+### Fiziksel denetim listesi
+
+- [ ] Yalnız kartta. Seri bağlantıyı yukarıdaki GPIO ve 115200 8N1
+  ayarlarıyla, ürün yazılımı ve microSD içeriğini kart listesiyle denetle.
+- [ ] Önce ürün imajında aşağıdaki oturumu kaydet. İlk 20 satır tek
+  bellek bölgesi ve başarılı SD bağlaması içindir. Açılış tek başına
+  20 satır üretmez. Köşeli alanlar kart ve zamana göre değişir.
+  Ek bellek bölgesi başına bir BELLEK satırı daha bekle.
+
+```text
+KEMGU EL2 -> EL1 DTB [adres]
+PLATFORM Pi 4
+CPU 4
+VC RAM [bayt] KART [revizyon] UART [Hz] ARM [Hz]
+BELLEK [taban] [boy]
+FAT32 /diskler/sd0p1 4bit HS=[0 veya 1] RO
+pi> yardim
+yardim | donanim rapor | kuyruk (smp_queue) | oku /diskler/sd0p1/AD | yaz /diskler/sd0p1/AD VERI
+pi> donanim rapor
+PLATFORM Pi 4
+CPU 4
+VC RAM [bayt] KART [revizyon] UART [Hz] ARM [Hz]
+BELLEK [taban] [boy]
+pi> kuyruk
+KUYRUK tur=32 kayip=0 yinelenen=0 sira=0 us=[süre] toplam=657280 eksik_cpu=0
+pi> smp_queue
+KUYRUK tur=32 kayip=0 yinelenen=0 sira=0 us=[süre] toplam=657280 eksik_cpu=0
+pi> smp_queue
+KUYRUK tur=32 kayip=0 yinelenen=0 sira=0 us=[süre] toplam=657280 eksik_cpu=0
+pi>
+```
+
+- [ ] Deney imajında ikinci satırın `DENEY BARIYERSIZ` olduğunu
+  doğrula. Aynı komutlarla dört sayacı, toplamı ve süreyi kaydet.
+  Deneyde hata görülmemesi bariyerlerin gereksizliğini kanıtlamaz.
+- [ ] Yalnız kartta. Gerçek önbellek görünürlüğünü, EMMC2 hızını,
+  HDMI çıkışını ve güç kesilip yeniden verildikten sonra ürün imajının
+  açıldığını ayrıca denetle. QEMU firmware zincirini ölçmez.
