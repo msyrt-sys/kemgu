@@ -19,9 +19,11 @@ yapı HsIstemci {
     liste: tam64; liste_boy: tam64; kod: tam32; kapat: mantıksal; betik: mantıksal; ims: tam64; degisim: metin;
     gzip_iste: mantıksal; gzip_yanit: mantıksal; statik: mantıksal; bellek_govde: tam64;
     aralik: metin; icerik_araligi: metin;
+    // Yanıt başlığı. veri 0 iken gönderilen budur: döngü tahliyesi metni taşır, saklanan ham adres bayatlardı.
+    ust: metin;
 }
 işlev hs_yeni(p: tam64) -> HsIstemci {
-    ver HsIstemci {fd:-1,tampon:p,alinan:0,evre:0,hazir:0,sure:0,dosya:-1,yol:"",kalan:0,veri:0,boy:0,giden:0,yuk:p+49152,yuk_boy:0,yuklanan:0,put:yanlış,liste:p+12288,liste_boy:0,kod:0,kapat:yanlış,betik:yanlış,ims:-1,degisim:"",gzip_iste:yanlış,gzip_yanit:yanlış,statik:yanlış,bellek_govde:p+12288,aralik:"",icerik_araligi:""};
+    ver HsIstemci {fd:-1,tampon:p,alinan:0,evre:0,hazir:0,sure:0,dosya:-1,yol:"",kalan:0,veri:0,boy:0,giden:0,yuk:p+49152,yuk_boy:0,yuklanan:0,put:yanlış,liste:p+12288,liste_boy:0,kod:0,kapat:yanlış,betik:yanlış,ims:-1,degisim:"",gzip_iste:yanlış,gzip_yanit:yanlış,statik:yanlış,bellek_govde:p+12288,aralik:"",icerik_araligi:"",ust:""};
 }
 işlev hs_kapat(s: &değişken HsIstemci) {
     eğer s.dosya>=0 { sis_kapat(s.dosya); s.dosya= -1; }
@@ -53,7 +55,7 @@ işlev hs_yanit_tur(s: &değişken HsIstemci,kod: tam32,n: tam64,tur: metin) {
     eğer s.gzip_yanit { h=metin_birlestir(metin_birlestir(h,"Content-Encoding: gzip"),cr); }
     eğer s.kapat { h=metin_birlestir(h,"Connection: close"); } değilse { h=metin_birlestir(h,"Connection: keep-alive"); }
     h=metin_birlestir(metin_birlestir(h,cr),cr);
-    s.kod=kod; s.veri=sis_metin_adres(h); s.boy=metin_uzunluk(h) olarak tam64; s.giden=0; s.kalan=n; s.evre=3;
+    s.kod=kod; s.ust=h; s.veri=0; s.boy=metin_uzunluk(h) olarak tam64; s.giden=0; s.kalan=n; s.evre=3;
     değişken metot: metin = " GET ";
     eğer s.put { metot=" PUT "; }
     değişken log: metin=metin_birlestir(metin_birlestir("HTTP ",ad),metot);
@@ -346,7 +348,8 @@ işlev hs_iste(s: &değişken HsIstemci,kok: metin,cgi: metin) {
 işlev hs_gonder(s: &değişken HsIstemci,kok: metin,cgi: metin) -> mantıksal {
     eğer s.giden<s.boy {
         değişken n: tam64=s.boy-s.giden; eğer n>4096 { n=4096; }
-        değişken v: tam64=sis_gonder(s.fd,s.veri+s.giden,n);
+        değişken veri: tam64=s.veri; eğer veri==0 { veri=sis_metin_adres(s.ust); }
+        değişken v: tam64=sis_gonder(s.fd,veri+s.giden,n);
         eğer v== -11 { ver doğru; } eğer v<=0 { ver yanlış; }
         s.giden=s.giden+v; s.sure=sis_tik()+3000;
         eğer s.giden<s.boy { ver doğru; }

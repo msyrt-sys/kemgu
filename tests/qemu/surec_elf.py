@@ -47,6 +47,9 @@ KEMGU_ONDALIK = Path("test/kullanici/kemgu_ondalik.c")
 MASA_YARDIM = Path("boot/masa_yardim.dat")
 KEMGU_ARAC_GIRDI = (KEMGU_LEXER, KEMGU_SURUCU, KEMGU_DENETIM, KEMGU_KESIR_ABI,
                    KEMGU_ONDALIK, Path("selfhost/konak.kem"))
+# Durana dek çalışan hizmetler. Döngülerinin geçici metinleri --tahliye ile bırakılır, yoksa süreç yığını dolar (D-1203).
+TAHLIYELI = {"sunucu"}
+TAHLIYE = Path("runtime/kem_tahliye.kem")
 METIN_ARACLARI = {"wc", "head", "tail", "sort", "uniq", "grep", "diff", "say", "kes", "cevir", "fark", "degistir", "alanla"}
 # Aynı adlar ELF içinde kendi kullanıcı çalışma zamanından çözülebilir.
 KULLANICI_SEMBOLLERI = {
@@ -135,7 +138,8 @@ def denetle(elf, arm=False):
     )
     semboller = {satir.split()[-1] for satir in tanimli.splitlines() if satir.strip()}
     cekirdek = cekirdek_sembolleri()
-    yabanci = {s for s in semboller - KULLANICI_SEMBOLLERI if s in cekirdek or s.startswith("kdl_")}
+    tahliye = set(re.findall(r"işlev\s+(kdl_\w+)\(", TAHLIYE.read_text(encoding="utf-8")))
+    yabanci = {s for s in semboller - KULLANICI_SEMBOLLERI - tahliye if s in cekirdek or s.startswith("kdl_")}
     if yabanci:
         raise ValueError(f"Kullanıcı ELF'inde dış semboller var: {sorted(yabanci)}")
     print(f"✓ {elf.name}: ET_EXEC {'arm64' if arm else 'x86_64'}, {boy} bayt, {adet} PT_LOAD, çözümsüz veya çekirdek sembolü yok")
@@ -216,6 +220,8 @@ def derle(derleyici, kaynak, hedef, eski=False, *, arm=False, ssh_ulasim=None, s
                    ssh_terminal or "runtime/kullanici/ortak/kem_ssh_terminal.kem",
                    ssh_sftp or "runtime/kullanici/ortak/kem_ssh_sftp.kem",
                    ssh_yon or "runtime/kullanici/ortak/kem_ssh_yon.kem")
+        if Path(kaynak).stem in TAHLIYELI:
+            ek += (TAHLIYE,)
         if Path(kaynak).stem in METIN_ARACLARI:
             ek += ("runtime/kullanici/ortak/kem_metin_arac.kem",)
         if Path(kaynak).stem in {"diff", "fark"}:
@@ -298,7 +304,8 @@ def derlemeyi_yurut(derleyici, kaynak, birlesik, ham, ir, nesne, elf, linker, ke
     mim = "arm64" if arm else "x86_64-none"
     subprocess.run([derleyici, "--check", "--mimari", mim, birlesik], check=True)
     with ham.open("wb") as cikti:
-        subprocess.run([derleyici, "--llvm", "--mimari", mim, birlesik], stdout=cikti, check=True)
+        tahliye = ["--tahliye"] if Path(kaynak).stem in TAHLIYELI else []
+        subprocess.run([derleyici, "--llvm", *tahliye, "--mimari", mim, birlesik], stdout=cikti, check=True)
     with ir.open("wb") as cikti:
         subprocess.run([arac("awk"), "-f", "test/strip_defined_declares.awk", ham], stdout=cikti, check=True)
     if not arm and Path(kaynak).stem in {"paket", "ssh_kex", "ssh", "ssh-anahtar", "tls", "tls_probe", "indir", "sunucu"}:
