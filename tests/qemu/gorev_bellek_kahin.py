@@ -15,9 +15,9 @@ import shutil
 import struct
 import subprocess
 import sys
-from time import monotonic, sleep
+from time import monotonic
 
-from bekle import qmp_baglan
+from bekle import BeklemeAsimi, bekle, konuk_izle, qmp_baglan
 from calisma_dizini import calisma_dizini
 from dalga12_kahin import Qmp
 from smp_kahin import bellek, sayac, semboller
@@ -202,18 +202,25 @@ def calistir(w, ad, imaj, *, shift=0, sure=240, tik_ust=TIK_UST):
         try:
             with qmp_baglan(Path(os.path.relpath(soket)), p) as s, s.makefile('rwb', buffering=0) as f:
                 q = Qmp(f, f)
-                while b'GB SON\n' not in (cikti := seri.read_bytes()):
-                    if re.search(rb'ISTISNA|PANIK', cikti):
-                        tani = 'çekirdek durdu; '
-                    elif sayac(q, w, sim['kem_tik']) > tik_ust:
-                        tani = f'{tik_ust} kesmede bitmedi; '
-                    elif monotonic() - bas > sure:
-                        tani = f'{sure} sn içinde bitmedi; '
-                    if tani:
-                        q.call('stop')
-                        tani += liste_tanisi(q, w, sim)
-                        break
-                    sleep(.05)
+                konuk_izle(p, q.call, seri)
+
+                def durum():
+                    cikti = seri.read_bytes()
+                    return cikti, sayac(q, w, sim['kem_tik'])
+
+                def bitti(v):
+                    return re.search(rb'GB SON\n|ISTISNA|PANIK', v[0]) or v[1] > tik_ust
+
+                try:
+                    cikti, tik = bekle('görev kesmeleri', durum, bitti, sure=min(30, sure) if sure <= 90 else sure,
+                                       aralik=.05, surec=p, ilerleme=(lambda v: (v[1], len(v[0]))) if sure <= 90 else None)
+                    if b'GB SON\n' not in cikti:
+                        tani = 'çekirdek durdu; ' if re.search(rb'ISTISNA|PANIK', cikti) else f'{tik_ust} kesmede bitmedi; '
+                except BeklemeAsimi as hata:
+                    tani = f'{hata}; '
+                if tani:
+                    q.call('stop')
+                    tani += liste_tanisi(q, w, sim)
         finally:
             p.kill()
     return seri.read_text(encoding='utf-8', errors='replace').replace('\r', ''), tani, monotonic() - bas

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gerçek OVMF: EFI yükleme, ABI ve kendi CR3/GDT'si; KEMGU'dan bağımsız kâhin."""
-from bekle import bekle, seri_oku, qmp_baglan
+from bekle import bekle, seri_oku, qmp_baglan, konuk_izle
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -57,6 +57,7 @@ def boot(n=1,negative=False,ram='256M',mode='nvme',W=W):
                 if args is not None:d['arguments']=args
                 f.write(json.dumps(d).encode()+b'\n');return response()
             command('qmp_capabilities')
+            konuk_izle(p, command, ser)
             target=('EFI HATA '+negative).encode() if negative else (b'KABUK_HAZIR' if KABUK else b'UEFI_HAZIR')
             if os.environ.get('UEFI_GUC_DOGRUDAN')=='1':target=b'GUC_HAZIR\n'
             def seri_hazir(data):

@@ -1,0 +1,15 @@
+# Dalga 111 bulguları
+
+[1.0 hedefleri](../../belgeler/KEMGU_1.0_Hedefi.md) H4'ü bellek, H5'i KEMGU-OS ve H6'yı masaüstü için kullanıyor. H7 fiziksel ARM64 kartı gerektiriyor. A, H4–H6 ölçümlerinin güvenilirliğini sınar. B, H4'e, C, H5'e, E ise H4–H6'ya kanıt sağlar. QEMU sonuçları fiziksel donanım kabulü sayılmaz.
+
+## A · Olay kaybı ile konak bekleyişini ayırma
+
+QMP `query-cpus-fast` ile bulunan iş parçacıklarının Linux kullanıcı ve sistem sürelerinin en büyüğü örneklendi. Bu, konuğa ayrılmış işlemci süresinin göstergesidir. Emekli komut sayısı veya birebir konuk saati değildir. Birlikte çalışan vCPU'ların süreleri toplanmadı. UART dosyasının büyümesi, PID ve görev kesme sayacı da koşula göre izlenir. Süreç çıkışı ve özgün çıktı kontrolleri korunur. Linux sayacı okunamıyorsa monoton saat kullanılır.
+
+Bir örnekte SMP açılışı 16,488 konak saniyesi aldı, en yoğun vCPU yalnız 5,19 saniye çalıştı. GOP adım 2'de 5,112 konak saniyesi ve 4,16 vCPU saniyesi sonunda kayıt doğru adıma ulaştı. Başarısız eski koşuların ham olay kayıtları elde bulunmadığından bu sonuçlar geçmişteki her kırmızının nedenini kesinleştirmez.
+
+İzlenen kısa beklemelerde ilerleme bütçesi yenilenebilir. vCPU ve çıktı birlikte durunca en geç 15 saniye, sahte ilerleme sürse de en geç 55 saniye sonra hata verilir. Bu sınır tek bekleme içindir. QMP çağrısının kendisi veya tüm kapının süresi için garanti vermez. Süresi deneyin parçası olan boşta gözlemler aynı kaldı.
+
+## 1.0 sonrası
+
+Bu çalışmada 1.0 hedefleri dışına çıkan yeni bir özellik eklenmedi.
