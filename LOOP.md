@@ -1292,6 +1292,14 @@
 - [ ] G218 [M] (H4) birikim ALANDA (`y.cikti = metin_birlestir(y.cikti, x)`), dizi gözünde, kapanışta yakalanan ya da `&değişken metin` ile geçirilen adda hâlâ tam kopyadır
       (D-1135 yalnız yerel ve parametre). Alan için sahiplik yuvası yapının içinde durmalı ya da yapının kaçmadığı kanıtlanmalı. Bugünkü yol: yerelde biriktirip sonda alana koymak.
 - [ ] G217 [M] (H4) satır içi dizi erişimi çıplak hedefte de açılsın (çekirdek + kullanıcı); önce `ir_elf.kem`/`tests/qemu/dalga55_ir.py` alt kümesi genişlemeli.
+- [ ] G210 [M] (H0, 2026-12-26 ölçüldü) derleyicinin C'ye üstünlüğü eriyor: aynı çekirdek girdisinde (c-kahin-son dönemi, 30.594 satır) CPU süresi `--llvm` 0,70×C, `--check` 0,97×C
+      (D-1018'de 0,63 / 0,81). H0 sınırı 1,0. Kapı tohuma göre ölçtüğü için (tavan 1,15, her tohumda yeniden) küçük yavaşlamalar birikiyor: C'ye göre sabit bir taban eklenmeli.
+- [ ] G211 [L] (H0/H4, 2026-12-26 ölçüldü) üretilen programın C'ye CPU oranı (`tests/programlar/basarim.py` işleri, -O2): desen 10,0 · satır farkı 4,3 · zamanlayıcı 4,0 ·
+      sıkıştırma 2,8 · ışın 0,72. Yük `kdl_dizi_al_*`/`kdl_dizi_ekle_*` çağrıları, yapı kopyası ve metin boyu; öğe okuması satır içine alınmalı.
+- [ ] G240 [S] (D-1190 sırasında ölçüldü, eski çekirdekte de aynı) ARM64 kabuğunun `sunucu http` komutu ardışık ikinci isteğe 5,5–6,0 sn sonra yanıt veriyor (ilki 9–33 ms).
+      Olası neden, doğrulanmadı: tek bağlantı kaydı kapanış beklemesindeyken yeni SYN alınmıyor (`runtime/kem_ag_arm.kem`, `av_http_al`).
+- [ ] G241 [S] (D-1190) ARM64'te BSP, AP'ye verdiği dilimin bitmesini dönerek bekliyor (`ael_dilimler`, `kutu+264`). Boşta etkisi yok; tek hesap işi AP'deyken iki çekirdek de
+      meşgul. Bekleme sırasında BSP öteki işleri de yürütmüyor.
 
 ## Gunluk
 - 2026-08-31 D-523: `Dizi<T>` iceren kullanici yapisi goreve yakalanirsa L002 (C + checker.kem + codegen.kem). Skaler alanli yapi MUAF. checker_diff 169/169, ct_bariyer 14/14, codegen_diff 162/162, drf_test 54/54.
@@ -6639,3 +6647,15 @@
   40 biçim denendi, hepsi koşuyor. Örnek: cg_bos_deger (42). Ayrı kusur: G222.
 - 2026-12-27 D-1155 (G163, H2): `yapı R<T> { r: &Dizi<T>; }` için annotasyonsuz `R { r: &d }` yanlış T014 alıyordu; T artık ödüncün içinden de çıkarılır (`&T`, `&P<T>`, `&değişken Dizi<T>`). Uymayan
   öteki alan ve sonraki kullanım kesin tiple reddedilir. Örnekler: tc168_01 (4 T001), cg_odunc_alanli_literal (42).
+- 2026-12-27 — **D-1190: ARM64 çekirdeği boşta uyuyor.** Kabuk, ön plandaki ELF, parola, `goster`, yılan ve HTTP sunucusu döngüleri dönerek bekliyordu; AP'ler `wfe`deydi ve QEMU
+  çok iş parçacıklı TCG'de `wfe` uyutmaz. Artık her döngü turun sonunda `kbk_bekle`yi çağırır (`kem_smp_hw.kem`): turda iş yapıldıysa döner; yoksa DAIF kapalıyken virtio
+  InterruptStatus'u onaylar, FIFO'ya ve en yakın vadeye bakar, hatları açar, `wfi` yapar, hatları kapatır. UART RX, virtio ağ ve giriş SPI'ları aygıt ağacından kurulur; hiçbiri
+  işleyiciye ulaşmaz. AP kutuya DAIF kapalıyken bakar, BSP işi SGI 0 ile bildirir. Tıktan kısa vade CNTV'yi öne alır ve tıkı bozmadan geri koyar.
+  Boştaki konak CPU'su (TCG, yavaş çekirdek): kabuk %100 → %1 (1 işlemci), %200 → %2 (2 işlemci); masaüstü %100 → %3, %200 → %3. Seri yankı ortancası 1,0 → 0,3–0,8 ms.
+  QMP tuşundan piksele ortanca 6,7–11,1 → 6,3–8,5 ms, imleç 3,9–8,6 → 2,0–4,0 ms; masaüstü açılışı 2 işlemcide 1,27 → 0,49 sn, 1 işlemcide 0,46 sn (aynı). x86_64 zaten uyuyor: kabuk %1, masaüstü %3–4.
+  Kapı `calistir_arm_bosta106`: süre değil, konuğun tur/uyku/tık/uyanma sayaçları (TCG GICv2 ve GICv3, KVM). Dokuz sabotaj kırmızı; ICPENDR sabotajı olasılıklı (yarış penceresi).
+  Yanlış giden: (1) giriş halkası kesmeyi bastırıyordu (avail bayrağı 1), tuş 4 ms gecikti; sayaç sıfır göstermeseydi yük sanılacaktı. (2) QEMU GICv2 yüksek hattı açılışta
+  mandallıyor ve hiç IAR okunmadığı için `wfi` hemen dönüyordu (tık başına ~290 tur). (3) Kapının ilk uyanma sayacı kapalı hattı da sayıyordu, "hatlar kapalı" sabotajı yeşil kaldı.
+- 2026-12-27 — **D-1191: masaüstünde ilk tuş kaybolmuyor.** Kök neden QEMU iziyle görüldü: klavye kuyruğu ilk olay çağrısında, yani ilk kareden sonra kuruluyordu; `DRIVER_OK`tan 4 ms
+  önce gelen tuşu aygıt atıyor. Kuyruklar artık ELF ilk kez koşmadan kurulur (`av_elf_giris_kur`). Halka indisi ile olay okuması arasına engel, onaydan sonra yeniden okuma eklendi.
+  `telefon.py`deki "bir kez yinele + UYARI" kalktı. Yük 45–65 iken önce ~211 açılışta 7 kayıp, sonra 767 açılışta 0 (son 80'i son çekirdekle). `calistir_arm_bosta106` ilk kare görünürken kuyruğu denetler.
