@@ -85,6 +85,18 @@ OVMF ekransız çalışırken EFI konsolunu seri porta yönlendiriyor.
 Önek, açıklama ve satır sonu ayrı yazıldığında iki önek ve bitişik iki
 açıklama geldi. İmza uyarısını tek satırda göndermek bunu düzeltti.
 
+## H6 · Sekiz saatlik masaüstü
+
+27 Aralık'ta birleşimden önce açılan tek imzalı PXE konuğunda
+1024×768 masaüstü, dakikada bir 39 işlemle sınandı. 480 örneğin
+hepsinde aynı kaynak değerleri okundu. Panik görülmedi. Son örnek
+ısınmadan 28.810,96 saniye sonra alındı. Tur gecikmesinin ham eğimi
++3,919 ms/dakika, standart hatası 0,846 ms/dakika. Ham eğim
+3,384 ms/dakikalık istatistiksel sınırı aşıyor. Konak yükü 21,60
+ile 76,22 arasındaydı. Bu yüzden hız kararı ÖLÇÜLEMEDİ. Sessiz bir
+konakta aynı deneyi yinelemek gerekiyor. Kaynak ölçümünün yeşil
+olması gecikmenin sabit kaldığını göstermez.
+
 ## H6 · Kaynak azaldığında
 
 `calistir_hata109` canlı imajda 18, kurulu USB imajının yazma
@@ -150,6 +162,31 @@ sıra hatası ve eksik CPU sıfırdı. Bu sonuç Pi 4 modeli üzerinde
 alınmadı. `build/pi4-firmware` bulunmadığından üretilen imajlarda
 kart üreticisinin dosyaları eksik. [Kart kılavuzu](../../belgeler/KEMGU_Raspberry_Pi.md)
 gereken dosyaları ve kartta izlenecek ilk 20 satırı listeler.
+
+## Ek havuz
+
+G121, D-1079 ile zaten kapatılmış. `calistir_kem_os_x86` kısa
+takıma bağlı. QEMU ile 29. kanıt görüldü. QEMU olmayan PATH ile
+derleme ve ilk iki kanıt geçti, 3–29'un atlandığı bildirildi.
+
+G73 için `KEMGU_KESINTI_SAYAC=1 make -j1 calistir_x86_bolum_kesinti`
+ile 22 FLUSH, iki tohumla 20 kesinti ve 20 kurtarma doğrulandı.
+KVM, 41 QMP sorgusunun tamamında kapalıydı. ARM64 konaktaki x86
+QEMU sadece TCG sunuyor. Ham toplam 80,40 sn. Açılış ve kurtarma
+ortancaları 603,20 ve 720,97 ms. Komuttan NBD kilidine 533,08 ms,
+kilitten bildirime 0,054 ms kaydedildi. Sıra denemesinde 19 yazmanın
+QMP toplamı 3,79 ms. Bu süreler örtüşüyor. Yük 20'nin üzerindeydi.
+KVM ile TCG arasındaki farkın nedeni ÖLÇÜLEMEDİ.
+
+`calistir_arm_ilk109`, 104'ün seri Enter → canlı PID → ilk başlık
+ölçümüne QMP'den iki gerçek virtio tuşu ekler. Her tuş için 1280×800
+RAMFB'de istem ile yazının birlikte değiştiğini PSF hücrelerinden
+doğrular. İlk çizimden sonra olay bekleyen EL0 sürecinde tuşu yollar.
+Her kapanışta süreç tablosu ve boş çerçeve sayısı eski değerine
+dönmelidir. Her 1 ve 4 vCPU oturumunda 20 açılış ve 40 tuş geçti.
+Ölçüm konak saatiyle yapılır ve ekranı okuma maliyetini içerir.
+x86 TSC aşamaları ARM üzerinde ölçülmedi. Yük 25,22 ve 25,57
+değerlerine ulaştı. Ortanca süreler ÖLÇÜLEMEDİ.
 
 ## 1.0 sonrası
 

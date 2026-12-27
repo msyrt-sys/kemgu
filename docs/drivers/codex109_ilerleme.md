@@ -64,7 +64,7 @@ Görev commit'i `f634f0dd`. Tam takımlar entegrasyona bırakıldı.
 - 17.33 · Virtio ile ara ölçümde 65.584 baytlık artış, doğal tahliyede
   geri geldi. Tahliyeden hemen sonra örnek alan ARM64 ölçümü 30'ar
   tur sonunda iki ağ modelinde de 2.444.848 canlı bayt ve 3.584 boş
-  çerçeve verdi. 100 turda ve sabotajda da aynı denetim kullanılacak.
+  çerçeve verdi. 100 tur ve sabotaj sonuçları aşağıdadır.
 
 - 18.10 · `calistir_arm_yanki109` ve `calistir_ag109` geçti. İlk
   `calistir_arm_ag109` içinde e1000e 100 turdan geçti, virtio için
@@ -106,3 +106,80 @@ Görev commit'i `f634f0dd`. Tam takımlar entegrasyona bırakıldı.
   Üç dakika eğim kabulü sağlamaz.
 - 19.11 · 103 süreç ve masa, 104 oturum, ayar ve ağ, 105 betik, ağ ve
   SMP, 107 PXE ve gecikme, 108 masa ve ARM süreç, kılavuz geçti.
+- 19.34 · `calistir_saat108` 60 dakika geçti. Dört kaynak eğimi 0.
+  Gecikme kararı yüksek yük nedeniyle ÖLÇÜLEMEDİ.
+- 19.55 · İki konuk için yer açıldıktan sonra `calistir_sftp105`
+  iki QEMU ile 20/20 geçti.
+- 21.46 · `lint calistir_eslik109 calistir_kapi_kayit calistir_kapi_butcesi`
+  geçti. QEMU olmayan PATH ile 109'un konuk kapıları ATLANDI yazdı.
+- 23.56 · `calistir_omur105` 7.200 saniye ARM64 ve 7.200 saniye
+  x86_64 geçti. Her iki konukta FD, boş çerçeve ve kullanıcı belleği
+  eğimi 0. Çekirdek eğimi x86_64 için 0, ARM64 için −5,29 bayt/sn
+  ve 17,47 bayt/sn sınırı içinde. Ayrı `calistir_omur105_8s`
+  (iki mimaride sekizer saat) koşulmadı.
+- 23.56 · Kart üreticisi dosyalarının konumlarında yapay içerikle uzun
+  adlar, alt dizin ve geri okuma sınandı. Yapay imaj geçici dizindeydi.
+
+## Bölüm seçimleri
+
+Her biri `make -j1 test_secili TABAN=6730c726cd3a716644a0a2455c846e7ddb3cac5e`.
+İç make paralelliği de bire indirildi. A'dan sonra tüm programları
+içeren imaja eklenen yardım denetimi seçim kümesini büyüttü.
+
+| Bölüm | Bitiş | Seçilen | Sonuç |
+|---|---|---:|---|
+| A | 17.59 | 37 | Haritalar ve koşucu birim sınamaları |
+| B | 19.54 | 40 | Yalnız haritalar |
+| C | 20.33 | 40 | Yalnız haritalar |
+| D | 21.09 | 40 | Yalnız haritalar |
+| E | 21.45 | 40 | Yalnız haritalar |
+
+Beş seçim de sıfırdan farklı döndü. `calistir_uretilenler` bağımlılığı
+nedeniyle `calistir_bm_x86_belge15` ve `calistir_kapi_secici` de
+yeniden yapılmadı. Haritaların tek seferde yenilenmesi kapanışa bırakıldı.
+
+## Birleşim ve son denetimler
+
+- 27 Aralık 23.57 · `git fetch origin`, ardından `git merge origin/main`
+  (`d1728817`). `origin/entegre/110` ve `origin/codex/dalga108`
+  günceldi. Üretilmiş yüzey haritasında main sürümü alındı.
+  ARM kabuğu, AP'de beklerken özel tuş alınmadıysa ana dalın
+  `kbk_bekle` çağrısını koruyor.
+- İlk taban birleşimden sonra ana dalın 197 eşlenmeyen dosyasını
+  da içerdiği için seçici `test_tumu` önerdi. Çalıştırılmadı.
+  Son seçim PR farkını almak için `TABAN=origin/main` kullanıyor.
+- 28 Aralık 00.32 · ARM yankı ve iki ağ, GOP ve RAMFB, süreç,
+  kuyruk, kilit, aşırı abonelik, sabotajlar, yirmi pencere, USB,
+  x86 ağı, Pi imajları, kurulum QEMU ve kılavuz kapıları tekrar geçti.
+  Pi 4 model atlaması sürüyor. ARM ağ kaynakları 3584 / 2449232,
+  x86 ağ kaynakları 44795 / 3557360 olarak yine sabit kaldı.
+- 01.02 · Birleşimden sonra ayarlar, betikler, 107 gecikme,
+  ARM süreç, SFTP, tam imajda 178 yardım yanıtı, program çiftleri,
+  boş evde temiz kurulum, kapı kaydı, eşlik ve lint geçti.
+  `calistir_kapi_butcesi` içindeki sahte koşucu konuk havuzunu
+  −3451 MiB hesapladı. Konak belleği o sırada kısıtlıydı.
+- 01.04 · `taskset -c 5 make -j1 calistir_kapi_butcesi` ile tek CPU
+  kullanan koşucuda 58 birim sınaması başarılı, bunlardan biri atlandı.
+  Bellek sınırı ve koşucu hesabı değiştirilmedi.
+- 01.05 · `git fetch origin` sonrasında ana dal yine `d1728817`.
+  Birleşim sonrası 65 tuşluk AP denemesinde ham yankı sayacı 0 → 58,
+  sabotaj tekrarında 0 → 46 oldu. Yük 33,36 ve üzeri olduğu için
+  ortanca ÖLÇÜLEMEDİ.
+- 01.09 · `calistir_arm_bosta106` TCG tek çekirdek GICv2,
+  TCG ve KVM iki çekirdek GICv3 ile geçti. 108 ve 105 ARM
+  sabotajları da geçti.
+- 01.11 · `calistir_masa109_8s` 480 dakika, 480 tur, 18.720 adım,
+  panik 0. Canlı yığın 9.851.216 bayt, boş çerçeve 93.898,
+  FD ve soket 0. Dört eğim de 0. İki seri kopması ısınmadan önce
+  kasıtlıydı. Ölçümde yeni kopma yok. İki disk için yazma 0.
+  Yapay 1 KiB/iş artışı yakalandı. Bu oturum birleşim öncesi
+  imajla yapıldı. Birleşimden sonra 39 adım tekrarlandı.
+
+## Ek havuz ve kapanış
+
+- 01.13 · G121 zaten bağlıydı. `calistir_kem_os_x86` hem QEMU
+  ile hem QEMU'suz PATH ile geçti. G73 için sayaçlı
+  `calistir_x86_bolum_kesinti` iki tohumla 10 + 10 kurtarma yaptı.
+  `query-kvm` 41/41 kapalı, x86 için yalnız TCG mevcut.
+- 01.14 · `calistir_arm_ilk109` bir ve dört vCPU'da toplam 40 ilk
+  pencere ve 80 tuş doğruladı. Yükten dolayı süre ÖLÇÜLEMEDİ.
