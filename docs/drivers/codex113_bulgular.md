@@ -10,6 +10,10 @@
 | Yazma (NUL yok) | 376.337 / 13.984 | 134.728 / 26.628 | — |
 | Yazma (0…255) | 376.632 / 13.984 | 142.787 / 26.468 | — |
 | Akım deneyi | 1.318.461 / 1.496 | 45.366 / 1.656 | 730.850 / 1.496 |
+| tam oku | 39.817 / 1.496 | 12.649 / 1.496 | — |
+| kesirli oku | 70.602 / 1.496 | 11.326 / 1.488 | — |
+| tam → metin | 68.848 / 29.976 | 34.035 / 29.976 | — |
+| kesirli → metin | 288.039 / 43.896 | 33.312 / 43.896 | — |
 
 ## A · H0 ve H4
 
@@ -88,3 +92,18 @@ Bu deneyi `python3 -Bu tools/derleme/tekrar113.py` çalıştırır.
   kapi113.py içe alınacak yardımcıları ve kitaplık kodunu saymıyor. Gerçek bir hızlanma
   sağlayacak umin veya VF4 örneği bu sayımla belirlenemez. Altı programın hiçbirine
   doğrulanmamış genişlik varsayımı uygulanmadı.
+
+## C · H0, sayı okuma ve yazma
+
+`python3 -B tools/derleme/sayi113.py --olc` her işte 900.000 değer kullanır.
+Tablodaki iki sütun da C çalışma zamanı üzerinden ölçüldü. KEMGU'da görevin
+tam_oku ve kesirli_oku dediği işlemler metin_tam_gecerli + metin_tam ve
+metin_kesirli_gecerli + metin_kesirli çiftleriyle yapılıyor. Dokuz ASCII basamağa
+kadar tamsayı büyüklüğü hem tam64'e hem kesirli64'e kayıpsız sığıyor. Kesirli okumada
+artı kabul edilmiyor, eksi sıfır korunuyor. Noktalı veya üslü girdiler, uzun sayılar ve
+hatalar eski yoldan geçiyor. Yazmada kesirli değerler yalnız sıfırdan farklı, en çok
+dokuz basamaklı tam değer olduğunda hızlandırıldı. Ondalıklı sayılar için hız iddiası yok.
+
+[Öneri](codex113_oneri.patch) `--yama` çıktısıdır. Yalnız build altındaki kopya derlendi.
+10.100 girdide geçerlilik, tam değer, kesirli değerin onaltılık yazımı ve iki metin
+çıktısı aynı. Tam64 sınırları, taşma, alt normal, ±0 ve bozuk yazımlar dahil.

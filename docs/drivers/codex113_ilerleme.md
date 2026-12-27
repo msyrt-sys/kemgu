@@ -22,3 +22,9 @@ Alt yapım komutlarında `make -j2 -f Makefile -f tests/drivers/Makefile.drivers
   Her satırda üç sürümün çıktısı, ayrıca iki sınır aşımının çıkışı ve tam panik metni eşit.
 - calistir_std113 geçti. Deney IR'sinde toplamayı çıkarmaya çevirince beklenen
   33795 yerine -33795 alındı ve kapı reddetti. Dizi işini özgün boyunda da ölçtüm.
+
+## C · 22.58
+
+- calistir_std113 geçti. sayi113.py --olc 10.100/10.100, dört iş beşer tur.
+  Geçici öneride eksi sıfırı artı sıfır yapınca 57. baytta ayrıldı.
+  git apply --check geçti. Çalışma zamanına yama uygulanmadı.
