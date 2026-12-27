@@ -744,6 +744,9 @@ test/cg_korpus/cg_ifsa_isaretsiz.kem	ec7f0807cf66cdd40e0e50268153a28b9a994ce1147
 test/cg_korpus/cg_ifsa_isaretsiz.kem	=	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_ifsa_isaretsiz.kem	=	yapı	-	-	-	{"imza":["buyuk_mu:i1","g16:i64","g8:i32","isaretli:i32","main:i32","sag:i8","yarim:i8"],"volatile":0}
 test/cg_korpus/cg_ifsa_isaretsiz.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_ilgisiz_basvuru.kem	a58a918b272f9f8ee940ad979292c6d82debc00aed1d2e3fc69c60da5b806940	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_ilgisiz_basvuru.kem	=	yapı	-	-	-	{"imza":["G.a$i64:i64","G.a$ptr:ptr","G.d$i64:i64","G.d$ptr:ptr","f$i64:i64","f$ptr:ptr","main:i32"],"volatile":0}
+test/cg_korpus/cg_ilgisiz_basvuru.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_indeks_atama_dizi_literal.kem	a44ffc0e0386faadee5bcc01bbde394e11020cb34737ea43713d43a574810f35	bölge	-	-	-	{"dizi":"GGGGGGY","ortam":""}
 test/cg_korpus/cg_indeks_atama_dizi_literal.kem	=	yapı	-	-	-	{"imza":["main:i32"],"volatile":0}
 test/cg_korpus/cg_indeks_atama_dizi_literal.kem	=	çalışma	42	boş	[]	-
@@ -1286,6 +1289,9 @@ test/cg_korpus/cg_varsayilan_donus.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_varsayilan_gecersiz_kilma.kem	dad1ee2fde5eb34490edf76b48c390b4db6e755d1ec5e56c5852b5c580615b98	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_varsayilan_gecersiz_kilma.kem	=	yapı	-	-	-	{"imza":["A.c:ptr","A.d:ptr","A.e:ptr","A.f:ptr","A.ik$ptr:ptr","A.iy$ptr:ptr","D.c:ptr","D.p:ptr","D.q:ptr","Y.d$ptr:ptr","Y.e$ptr:ptr","Y.f$ptr:ptr","main:i32","u:i32"],"volatile":0}
 test/cg_korpus/cg_varsayilan_gecersiz_kilma.kem	=	çalışma	42	boş	[]	-
+test/cg_korpus/cg_varsayilan_metot_kabi.kem	9761f559f4c64eb37339e9837282ff309b806e4bb33b4c35c01595e954161656	bölge	-	-	-	{"dizi":"","ortam":""}
+test/cg_korpus/cg_varsayilan_metot_kabi.kem	=	yapı	-	-	-	{"imza":["G.ic$i64:i32","G.ic2$i64:i32","G.koy$i64:i32","G.koy2$i64:i32","H.yap:{ptr}","N.ic:i32","N.koy:i32","k1$i64:i32","k2$i64:i32","k5:i32","main:i32"],"volatile":0}
+test/cg_korpus/cg_varsayilan_metot_kabi.kem	=	çalışma	42	boş	[]	-
 test/cg_korpus/cg_varsayilan_modul.kem	d70eb70dc2cadd8a2e3dfab968cd92a80ff6b82bd42256d8bd1be3fcac387bb4	bölge	-	-	-	{"dizi":"","ortam":""}
 test/cg_korpus/cg_varsayilan_modul.kem	=	yapı	-	-	-	{"imza":["C$cgmodul_varsayilan.a:{i8,i8}","C$cgmodul_varsayilan.n:%N$cgmodul_varsayilan","J.a:{i8,i8}","J.n:%N$cgmodul_varsayilan","main:i32","oku:i32"],"volatile":0}
 test/cg_korpus/cg_varsayilan_modul.kem	=	çalışma	42	boş	[]	-
@@ -1613,6 +1619,8 @@ test/check_korpus/tc180_07_mantiksal_islenen.kem	f0036c7103d018029dd72f619853e98
 test/check_korpus/tc181_01_uygula_siniri_hedef_red.kem	5135947bd49553ba84413592323e498b7d464f9bf8891fa80179d69afc531c2b	tanı	-	-	["G006:12:98","G006:13:98","G006:14:101","G006:15:94","T030:28:6","T030:29:8","T030:31:6","T030:33:6","T030:34:8"]	-
 test/check_korpus/tc181_02_ozellik_parametre_siniri_red.kem	0c687bd5e0215390ab0718bbc8af5ea35b1174af0bcad91616eaa87ca63c15a4	tanı	-	-	["T020:8:115","T011:11:20","T048:12:17","T030:13:12","T030:14:12","T030:15:12","T030:15:15","T030:16:19","T030:17:15","T030:18:26"]	-
 test/check_korpus/tc181_03_alici_istegi_red.kem	8edc620f854bf3cfec3e0643c8978773fb5d1d4b7344ce753bf73d4d3b6789c2	tanı	-	-	["T003:7:33","T003:8:22","T003:9:23","T003:10:44","T003:11:43"]	-
+test/check_korpus/tc182_04_ilgisiz_basvuru_red.kem	e071cff9ddc3d883e7542898d247ab26ea9b21ebc358967ca58cf57be3904b39	tanı	-	-	["G006:9:91"]	-
+test/check_korpus/tc184_01_varsayilan_metot_kacisi_red.kem	0e971517903430e17a6009ec72a77c4158014ed9301b4bffed7e3e087bcd26ab	tanı	-	-	["G006:16:103","G006:17:92","G006:18:111","G006:19:99","G006:20:89","G006:21:105","G006:22:92"]	-
 test/check_korpus/tc18_01_drf.kem	43931909564006b2cf25908451b474a873b5ef1b100e8d869c46576083d98019	tanı	-	-	["DRF001:6:19","DRF001:6:54","DRF006:10:19","DRF006:10:52","DRF002:14:26","DRF003:18:18","DRF004:22:17","DRF005:25:11","DRF007:31:19"]	-
 test/check_korpus/tc18_02_drf_temiz.kem	4846e5dc8a2ff1b14a1a6c3e636701f80f7bc7b6b627c2acc7b2860c47716264	tanı	-	-	["OK"]	-
 test/check_korpus/tc19_01_sabitsure.kem	b077802878ffc74bd001c97953f0ee6ba7eb105f0aa84482cc82d12742fecb5d	bariyer	-	-	-	"ret"

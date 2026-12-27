@@ -1,0 +1,10 @@
+// [D-1257] `tc182_04`ün koşan ikizi.
+yapı N { v: tam64; }
+yapı G<T> { v: T; }
+özellik Iki<A, B> { işlev a(&kendin) -> A; işlev d(&kendin) -> A { ver kendin.a(); } }
+uygula<U> Iki<U, &N> için G<U> { işlev a(&kendin) -> U { ver kendin.v; } }
+işlev f<Z>(z: Z) -> Z { değişken g = G { v: z }; ver g.d(); }
+işlev main() -> tam32 {
+    eğer (f(8589934592 olarak tam64) != 8589934592) { ver 1; }
+    ver metin_uzunluk(f("abc")) + 39;
+}

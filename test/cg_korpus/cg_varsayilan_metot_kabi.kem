@@ -1,0 +1,23 @@
+// [D-1264] `tc184_01`in kabul ikizi: sınırsız `U` ve başvuru taşımayan argüman kanıtlanır.
+yapı N { v: tam64; }
+yapı H { r: &N; }
+yapı K<T> { genel v: T; }
+yapı G<T> { genel v: T; }
+özellik Yap<U> { işlev yap(&kendin, k: &N) -> U; }
+uygula Yap<H> için H { işlev yap(&kendin, k: &N) -> H { ver H { r: k }; } }
+özellik Sakla<T> { işlev ic(&kendin, k: &N, kap: &değişken K<T>) -> tam32; işlev koy(&kendin, k: &N, kap: &değişken K<T>) -> tam32 { ver kendin.ic(k, kap); } }
+özellik Yalin { işlev ic2(&değişken kendin, k: &N) -> tam32; işlev koy2(&değişken kendin, k: &N) -> tam32 { ver kendin.ic2(k); } }
+uygula<U> Sakla<U> için G<U> { işlev ic(&kendin, k: &N, kap: &değişken K<U>) -> tam32 { kap.v = kendin.v; ver k.v olarak tam32; } }
+uygula<U> Yalin için G<U> { işlev ic2(&değişken kendin, k: &N) -> tam32 { ver k.v olarak tam32; } }
+uygula Sakla<tam64> için N { işlev ic(&kendin, k: &N, kap: &değişken K<tam64>) -> tam32 { kap.v = k.v; ver 0; } }
+işlev k1<Z>(g: &G<Z>, kap: &değişken K<Z>) -> tam32 { değişken n = N { v: 1 }; ver g.koy(&n, kap); }
+işlev k2<Z>(g: &değişken G<Z>) -> tam32 { değişken n = N { v: 2 }; ver g.koy2(&n); }
+işlev k5(d: &N, kap: &değişken K<tam64>) -> tam32 { değişken n = N { v: 38 }; ver d.koy(&n, kap); }
+işlev main() -> tam32 {
+    değişken x: tam64 = 0;
+    değişken kap = K { v: x };
+    değişken g = G { v: 1 olarak tam64 };
+    değişken t: tam32 = k1(&g, &değişken kap) + k2(&değişken g) + (kap.v olarak tam32);
+    k5(&N { v: 0 }, &değişken kap);
+    ver t + (kap.v olarak tam32);
+}
