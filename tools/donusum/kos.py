@@ -50,7 +50,7 @@ def gozle(dizin, yol, kip, asan=False, der=DER):
         if not sayi:
             raise ValueError('ASan işlev bulamadı')
         ek = ['-fsanitize=address', '-fno-omit-frame-pointer']
-    ikili = dizin / 'program'
+    ikili = dizin / ('program.exe' if os.name == 'nt' else 'program')   # Windows bağlayıcısı uzantıyı kendisi ekler
     c = komut(['clang', '-w', '-O0', *ek, '-x', 'ir', '-', '-x', 'none',
                KOK/'build/kdl_runtime.o', '-lm', '-lpthread', '-o', ikili], ir)
     if c.returncode:
