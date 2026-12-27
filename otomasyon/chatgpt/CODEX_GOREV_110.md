@@ -19,8 +19,8 @@ Bu koşum **insansızdır**: soru sorma, durma. Bir madde 120 dakikada bitmezse 
 2. Değişmezler: (a) `--check` OK ise `--llvm` + `clang -O0` hatasız; (b) çıktı beklenenle aynı; (c) -O2 aynı; (d) ASan/UBSan temiz; (e) `--check` RET ise tanı kodu dil tanımında o ihlal için yazılı kod. Tek etmen, ikili, sonra örneklenmiş üçlü birleşimler.
 3. Küçültücü ve kök gruplama: her ihlal en küçük programa iner; aynı kökten gelenler tek kayıt. Sonuç tablosu: sınıf × kök × etkilenen program.
 4. Kapı `calistir_dilsinama110`: sabit tohum, en çok 20 sn; açık kusurların en küçük örnekleri `test/dilsinama110/acik/` altında, kusur kapanınca kapı "KAPANDI, taşı" der. Üretecin kendisi üç sabotajla sınanır.
-## B. Düşmanca programlar (H3)
-5. Dilin ilan ettiği her garanti için (sınır denetimi, sıfıra bölme, kaydırma, taşma sarması, null yokluğu, lineer tüketim, görevler arası paylaşım, gizli değerin dallanmaya girmemesi, `güvensiz` dışında ham işaretçi) `belgeler/dil/`den cümle cümle 10'ar düşmanca program. Beklenen: derlemede red ya da belirli panik. Sessiz kabul her zaman C110 kaydı.
+## B. (bu dalgadan çıkarıldı; Claude yapıyor)
+**SIRA:** C → D → E → A → F.
 ## C. Standart kütüphane (H2, H8)
 6. `stdlib/**` dışa verilen her işlev için: çağrılıyor mu, hangi testte, sınır değerleri var mı? Tablo. Testsiz olanlara Python kâhinli test (boş girdi, tek öğe, en büyük/en küçük sayı, UTF-8 çok baytlı, 100 bin öğe).
 7. `metin`, `json`, `regex`, `sirali`, `eslem`, `matris`, `istatistik`, `zaman`: Python eşine karşı 2.000'er rastgele girdi. Kütüphane kusuru stdlib'de ONARILIR (imza değişmeden, önce kırmızı test); derleyici kusuru kayda geçer.
