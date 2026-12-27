@@ -27,6 +27,8 @@ tur() (
         kaynaklar=(test/kullanici/hesap.kem)
     elif [[ ${SUREC_KAHIN:-} == smp_paralel_kahin ]]; then
         kaynaklar=(test/kullanici/paralel.kem)
+    elif [[ ${SUREC_KAHIN:-} == kaynak_omru_kahin ]]; then
+        kaynaklar=(tests/qemu/kaynak_omru.kem)
     fi
     for kaynak in "${kaynaklar[@]}"; do
         ad="${kaynak##*/}"

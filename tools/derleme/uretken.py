@@ -9,14 +9,15 @@ yaprak yaprak beklenenle karşılaştırılır. Çıkış 42 = doğru; 1..41 = k
 
 `--red`: programa tipi bilerek yanlış TEK bir kullanım eklenir; derleyici reddetmek zorundadır, kabulü KABUL sayılır.
 
-Ret (geçerli program reddedildi), IR (LLVM reddetti), YANLIŞ (değer bozuldu), ÇÖKME ve ZAMAN ayrı sayılır; hepsi kırmızıdır."""
+Ret (geçerli program reddedildi), IR (LLVM reddetti), YANLIŞ (değer bozuldu), ÇÖKME, ZAMAN ve BELLEK (sınır: `sinirli.py`) ayrı sayılır; hepsi kırmızıdır."""
 import argparse
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 import random
-import subprocess
 import sys
+
+import sinirli
 
 TAM = {'tam8': (8, 1), 'tam16': (16, 1), 'tam32': (32, 1), 'tam64': (64, 1),
        'dtam8': (8, 0), 'dtam16': (16, 0), 'dtam32': (32, 0), 'dtam64': (64, 0)}
@@ -364,34 +365,63 @@ def kos(a, tohum):
     kok = Path(a.cikti)/f'u{tohum}'
     kaynak, ll, ikili = (kok.with_suffix(x) for x in ('.kem', '.ll', '.exe'))
     kaynak.write_text(Uret(tohum).program(a.red), encoding='utf-8')
-    try:
-        c = subprocess.run([a.derleyici, '--checkdump', str(kaynak)], capture_output=True, encoding='utf-8', timeout=30)
-        if a.red:
-            if c.returncode not in (0, 1) or not c.stdout.strip():
-                return tohum, 'ÇÖKME', f'derleyici {c.returncode}'
-            if c.stdout.strip() == 'OK':
-                return tohum, 'KABUL', next(s.strip() for s in kaynak.read_text(encoding='utf-8').split('\n')[-4:] if ' yz' in s or 'yy = ' in s)
-            kaynak.unlink()
-            return tohum, 'DOĞRU', ''
-        if c.stdout.strip() != 'OK':
-            return tohum, 'RET', c.stdout.split('\n')[0]
-        with ll.open('wb') as f:
-            c = subprocess.run([a.derleyici, '--llvm', str(kaynak)], stdout=f, stderr=subprocess.PIPE, timeout=30)
-        if c.returncode:
-            return tohum, 'RET', c.stderr.decode('utf-8', 'replace')[:150]
-        c = subprocess.run(['clang', '-w', *(['-fsanitize=address'] if a.asan else []), '-x', 'ir', str(ll), '-x', 'none',
-                            a.runtime, '-o', str(ikili), '-lm', '-lpthread'], capture_output=True, encoding='utf-8', timeout=120)
-        if c.returncode:
-            return tohum, 'IR', next((s for s in c.stderr.split('\n') if 'error' in s), c.stderr[:100]).split('error:')[-1]
-        c = subprocess.run([*(['setarch', '-R'] if a.asan else []), str(ikili)], capture_output=True, timeout=20)
-        if c.returncode == 42:
-            for p in (kaynak, ll, ikili):
-                p.unlink()
-            return tohum, 'DOĞRU', ''
-        ek = next((s for s in c.stderr.decode('utf-8', 'replace').split('\n') if 'ERROR' in s or 'PAN' in s), '')
-        return tohum, 'YANLIŞ' if 0 < c.returncode < 42 and not ek else 'ÇÖKME', f'{c.returncode} {ek[:110]}'
-    except subprocess.TimeoutExpired as e:
-        return tohum, 'ZAMAN', e.cmd[0]
+    c = sinirli.kos([a.derleyici, '--checkdump', kaynak], 30)
+    h = c.cikti.decode('utf-8', 'replace').strip()
+    if c.durum:
+        return tohum, c.durum, 'derleyici --check'
+    if a.red:
+        if c.kod not in (0, 1) or not h:
+            return tohum, 'ÇÖKME', f'derleyici {c.kod}'
+        if h == 'OK':
+            return tohum, 'KABUL', next(s.strip() for s in kaynak.read_text(encoding='utf-8').split('\n')[-4:] if ' yz' in s or 'yy = ' in s)
+        kaynak.unlink()
+        return tohum, 'DOĞRU', ''
+    if h != 'OK':
+        return tohum, 'RET', h.split('\n')[0]
+    with ll.open('wb') as f:
+        c = sinirli.kos([a.derleyici, '--llvm', kaynak], 30, stdout=f)
+    if c.kod:
+        return tohum, c.durum or 'RET', c.hata.decode('utf-8', 'replace')[:150]
+    c = sinirli.kos(['clang', '-w', *(['-fsanitize=address'] if a.asan else []), '-x', 'ir', ll, '-x', 'none', a.runtime, '-o', ikili, '-lm', '-lpthread'],
+                    120, bellek=2*sinirli.BELLEK)
+    if c.kod:
+        h = c.hata.decode('utf-8', 'replace')
+        return tohum, c.durum or 'IR', next((s for s in h.split('\n') if 'error' in s), h[:100]).split('error:')[-1]
+    c = sinirli.kos([*(['setarch', '-R'] if a.asan else []), ikili], 20, a.asan)
+    if c.kod == 42:
+        for p in (kaynak, ll, ikili):
+            p.unlink()
+        return tohum, 'DOĞRU', ''
+    ek = next((s for s in c.hata.decode('utf-8', 'replace').split('\n') if 'ERROR' in s or 'PAN' in s), '')
+    return tohum, c.durum or ('YANLIŞ' if 0 < c.kod < 42 and not ek else 'ÇÖKME'), f'{c.kod} {ek[:110]}'
+
+
+def karma(a):
+    import uretken_karma as k
+    from uretken_bozuk import ACIK_IHLAL
+    a.kacin = () if a.acik else (*k.ACIK, *ACIK_IHLAL)
+    if a.goster:
+        for ad, s in k.demet([k.uret(a.tohum, a.red, a.kacin)[0]], f'u{a.tohum}').items():
+            sys.stdout.write(f'// --- {ad or "ana"}\n{s}')
+        return 0
+    Path(a.cikti).mkdir(parents=True, exist_ok=True)
+    say, kap, n, kusurlu = Counter(), Counter(), 0, set()
+    a.derleyici, a.runtime = (str(Path(x).resolve()) for x in (a.derleyici, a.runtime))
+    with ProcessPoolExecutor(a.isler) as h:
+        for m, r, c, yol in h.map(k.karma_kos, [(a, t) for t in range(a.tohum, a.tohum+a.adet, a.demet)]):
+            n += m
+            kap.update(c)
+            for y in yol:
+                say[y] += m
+            for tohum, y, sinif, ek in r:
+                kusurlu.add(tohum)
+                say[sinif] += 1
+                print(f'{sinif:7} u{tohum} [{y}]  {ek}', flush=True)
+    if a.kapsama:
+        for x, y in sorted(kap.items(), key=lambda z: str(z[0])):
+            print('KAPSAMA', x if isinstance(x, str) else ' > '.join(x), y)
+    print(f'üretken karma{" --red" if a.red else ""}: {n} program (tohum {a.tohum}), {len(kusurlu)} kusurlu, {len(kap)} biçim çifti: {dict(say)}')
+    return int(bool(kusurlu))
 
 
 def main():
@@ -405,7 +435,15 @@ def main():
     p.add_argument('--red', action='store_true')
     p.add_argument('--cikti', default='build/uretken')
     p.add_argument('--goster', action='store_true', help='yalnız --tohum programını yaz')
+    p.add_argument('--karma', action='store_true', help='birleşim üreticisi (uretken_karma.py)')
+    p.add_argument('--demet', type=int, default=6, help='karma: tek ana dosyadaki program sayısı')
+    p.add_argument('--yol', nargs='*', choices=['O0', 'O2', 'yok', 'birim', 'asan'], help='karma: koşum yolları (varsayılan: O0 + tohuma göre biri)')
+    p.add_argument('--sakla', action='store_true', help='kusurlu programın dosyalarını bırak')
+    p.add_argument('--kapsama', action='store_true', help='karma: biçim çiftlerinin sayımını yaz')
+    p.add_argument('--acik', action='store_true', help='karma: açık kusurların biçimlerini de üret')
     a = p.parse_args()
+    if a.karma:
+        return karma(a)
     if a.goster:
         sys.stdout.write(Uret(a.tohum).program(a.red))
         return 0

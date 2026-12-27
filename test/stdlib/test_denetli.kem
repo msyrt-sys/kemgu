@@ -1,0 +1,31 @@
+// stdlib/temel/denetli.kem — [D-1115] geçerli uçlar. Panik uçları `calistir_bellek_bitti`de (test/bellek_bitti/tasma.kem).
+// Başarı çıkışı 42.
+
+işlev main() -> tam32 {
+    değişken n: metin = "PANIK: beklenmeyen";
+    eğer arg_sayi() > 1 { panikle("PANIK: elle istendi"); }
+    eğer tam32_sigdir(2147483647, n) != 2147483647 { ver 1; }
+    eğer tam32_sigdir(-2147483648, n) != -2147483648 { ver 2; }
+    eğer denetli_topla(2147483600, 47, n) != 2147483647 { ver 3; }
+    eğer denetli_topla(-2147483600, -48, n) != -2147483648 { ver 4; }
+    değişken ds: dtam8 = 200;  değişken dt: dtam8 = 55;
+    eğer (denetli_topla(ds, dt, n) olarak tam32) != 255 { ver 5; }
+    değişken kucuk: tam8 = -128;  değişken bir8: tam8 = 1;  değişken eksi: tam8 = -1;  değişken k127: tam8 = 127;
+    eğer denetli_carp(kucuk, bir8, n) != kucuk { ver 6; }
+    eğer (denetli_carp(k127, eksi, n) olarak tam32) != -127 { ver 7; }
+    eğer denetli_carp(-65536, 32768, n) != -2147483648 { ver 8; }
+    değişken dg: dtam64 = 4294967295;  değişken dh: dtam64 = 4294967297;
+    eğer denetli_carp(dg, dh, n) != 18446744073709551615 { ver 9; }
+    değişken sf: tam64 = 0;  değişken g: tam64 = -9223372036854775808;
+    eğer denetli_carp(g, sf, n) != sf { ver 10; }
+    değişken k: kesirli64 = 0.1;  değişken m: kesirli64 = 3.0;
+    eğer denetli_carp(k, m, n) != k * m { ver 11; }
+    değişken buyuk: kesirli64 = 1e308;
+    eğer denetli_topla(buyuk, buyuk, n) <= buyuk { ver 12; }          // sonsuz: panik değil
+    eğer genis_deger(0, 5) != 5 { ver 13; }
+    eğer genis_deger(-1, 4294967295) != -1 { ver 14; }
+    eğer genis_deger(-3, 8589934592) != -4294967296 { ver 15; }
+    eğer genis_deger(4294967296, 0) != 4611686018427387904 { ver 16; }
+    eğer genis_deger(-4294967296, 0) != -4611686018427387904 { ver 17; }
+    ver 42;
+}

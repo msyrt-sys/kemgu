@@ -1,0 +1,8 @@
+// beklenen: 42
+özellik O { işlev r(&kendin) -> dtam64; }
+işlev f<T: O>(p: dtam64, o: T) { p = o.r(); }
+işlev g<U: O>(p: U) { f(kimlik::<dtam64>(2), p); }
+işlev kimlik<T>(x: T) -> T { ver x; }
+işlev main() -> tam32 {
+    ver 42;
+}

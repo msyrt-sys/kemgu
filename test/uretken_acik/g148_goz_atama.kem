@@ -1,0 +1,9 @@
+// beklenen: RET
+işlev f<A>(x: Dizi<Dizi<A>>) {
+    için b: x { b[0] = "a"; }
+}
+işlev main() -> tam32 {
+    değişken x: Dizi<Dizi<tam8>> = [[1]];
+    f(x);
+    ver x[0][0] olarak tam32;
+}

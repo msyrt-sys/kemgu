@@ -1,0 +1,5 @@
+// beklenen: RET
+işlev main() -> tam32 {
+    değişken s: seçimlik<tam8> = değer(1);
+    eşleş s { değer(a, b) => { } hiç => { } } ver 42;
+}

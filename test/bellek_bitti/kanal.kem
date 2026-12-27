@@ -1,0 +1,13 @@
+// [D-1118] Kapasitesi 0 ya da eksi istenen kanal 16 öğe alır: konakta da çekirdekte de. Bu dosya iki kez bağlanır
+// (`bellek_bitti_harness.sh`): konak çalışma zamanıyla ve `runtime/kem_heap.kem`in kanal bölümüyle.
+// Argüman: istenen kapasite, gönderilecek ileti. Kapasiteyi aşan gönderme bekler; tek görevde sonsuza kadar.
+işlev main() -> tam32 {
+    değişken istenen: tam32 = metin_tam(arg_al(1)) olarak tam32;
+    değişken adet: tam32 = metin_tam(arg_al(2)) olarak tam32;
+    değişken k: kanal<tam32> = kanal_oluştur(istenen);
+    değişken i: tam32 = 0;
+    iken i < adet { kanal_gönder(k, i * 3); i = i + 1; }
+    i = 0;
+    iken i < adet { eğer kanal_al(k) != i * 3 { ver 1; } i = i + 1; }
+    ver 0;
+}

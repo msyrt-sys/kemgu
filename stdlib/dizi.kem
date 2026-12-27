@@ -18,6 +18,8 @@
 //   - dilimle, birleştir: yeni allocate gerek
 //   v1 çözümleri: harita_yerinde_tam (mutasyon), filtre_say_tam (sadece sayı)
 
+kullan stdlib::temel::denetli::{ tam32_sigdir };
+
 // --- Sorgular (tam generic) ---
 
 // Uzunluk — eleman sayısı.
@@ -139,22 +141,25 @@ genel işlev indirgeme_tam(xs: Dizi<tam32>, baslangic: tam32,
     ver sonuc;
 }
 
-// Toplam — sayısal Dizi<tam32> toplamı.
+// Toplam — sayısal Dizi<tam32> toplamı. [D-1115] tam32'ye sığmıyorsa panik.
 genel işlev toplam_tam(xs: Dizi<tam32>) -> tam32 {
-    değişken s: tam32 = 0;
+    değişken s: tam64 = 0;
     için x: xs {
-        s = s + x;
+        s = s + (x olarak tam64);
     }
-    ver s;
+    ver tam32_sigdir(s, "PANIK: sonuc donus tipine sigmiyor (toplam_tam)");
 }
 
-// Çarpım — sayısal Dizi<tam32> çarpımı.
+// Çarpım — sayısal Dizi<tam32> çarpımı. [D-1115] tam32'ye sığmıyorsa panik. Sıfır içeren dizinin çarpımı 0'dır.
 genel işlev carpim_tam(xs: Dizi<tam32>) -> tam32 {
-    değişken s: tam32 = 1;
+    için x: xs { eğer x == 0 { ver 0; } }
+    değişken s: tam64 = 1;
     için x: xs {
-        s = s * x;
+        s = s * (x olarak tam64);
+        // Sıfır yok, büyüklük azalmaz: 2^31'i aşan ara çarpım geri dönmez (2^31 × -1 döner, onu son sınama ayırır).
+        eğer (s > 2147483648) veya (s < -2147483648) { ver tam32_sigdir(s, "PANIK: sonuc donus tipine sigmiyor (carpim_tam)"); }
     }
-    ver s;
+    ver tam32_sigdir(s, "PANIK: sonuc donus tipine sigmiyor (carpim_tam)");
 }
 
 // Min — en küçük (boş ise hiç).

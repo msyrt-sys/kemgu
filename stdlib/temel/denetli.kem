@@ -1,0 +1,61 @@
+// KEMGU Stdlib — Denetli Aritmetik
+// =================================
+//
+// [D-1115] Dilin `+`, `-`, `*` işlemleri taşınca sarar. stdlib'in sonucu dönüş tipine sığmıyorsa sarmaz: ya modülün
+// kendi yokluk değeri döner (`seçimlik`, geçersiz kesir) ya da program buradaki açık panikle durur.
+//
+// Dilde ileti alan bir panik yerleşiği yok (G180). `panikle` iletiyi standart hataya yazar, sonra dilin kendi sıfıra
+// bölme paniğiyle durur; bu yüzden standart hatada iki `PANIK:` satırı görünür. Neden İLK satırdadır.
+//
+// Gizli değerde (`sabitsüre`) kullanılamaz: sınama değere göre dallanır, derleyici CT003 ile reddeder.
+
+// İletiyi standart hataya yaz ve programı durdur. Geri dönmez.
+genel işlev panikle(ileti: metin) {
+    yazdir_hata(ileti);
+    değişken sifir: tam32 = 0;
+    yazdir_tam(1 / sifir);
+}
+
+// tam64 değeri tam32'ye çevirir; sığmıyorsa `ileti` ile panik.
+genel işlev tam32_sigdir(x: tam64, ileti: metin) -> tam32 {
+    eğer (x > 2147483647) veya (x < -2147483648) { panikle(ileti); }
+    ver x olarak tam32;
+}
+
+// a + b; tamsayıda T'ye sığmıyorsa panik. Kesirli T'de olağan toplama (sonsuz da geçerli sonuçtur).
+genel işlev denetli_topla<T>(a: T, b: T, ileti: metin) -> T {
+    değişken s: T = a + b;
+    değişken sifir_t: T = sıfır();
+    eğer ((b >= sifir_t) ve (s < a)) veya ((b < sifir_t) ve (s > a)) { panikle(ileti); }
+    ver s;
+}
+
+// (İç yardımcı) T bir tamsayı tipi mi: 1 / 2 yalnız tamsayıda 0'dır.
+işlev tamsayi_turu_mu<T>(ornek: T) -> mantıksal {
+    değişken bir_t: T = bir();
+    değişken yarim: T = bir_t / (bir_t + bir_t);
+    ver yarim == sıfır();
+}
+
+// a * b; tamsayıda T'ye sığmıyorsa panik. Kesirli T'de olağan çarpma.
+genel işlev denetli_carp<T>(a: T, b: T, ileti: metin) -> T {
+    değişken c: T = a * b;
+    değişken sifir_t: T = sıfır();
+    eğer (a == sifir_t) veya (b == sifir_t) { ver c; }
+    eğer tamsayi_turu_mu(a) {
+        // İşaret sınaması önce: en küçük değer × -1 bölme sınamasından geçerdi (en küçük / -1 = en küçük).
+        değişken isaret_yanlis: mantıksal = (c < sifir_t) != ((a < sifir_t) != (b < sifir_t));
+        eğer isaret_yanlis veya (c / b != a) { panikle(ileti); }
+    }
+    ver c;
+}
+
+// yuksek * 2^32 + alcak, tam64'te. |sonuç| 2^62'yi aşıyorsa ±2^62 döner: çağıran bunu dar tipe sığdıramaz.
+// Çarpım toplamları böyle taşınır: ara toplam tam64'ü aşsa da son sonuç tam bilinir.
+genel işlev genis_deger(yuksek: tam64, alcak: tam64) -> tam64 {
+    değişken y: tam64 = yuksek + (alcak >> 32);
+    değişken a: tam64 = alcak & 4294967295;
+    eğer y >= 1073741824 { ver 4611686018427387904; }
+    eğer y < -1073741824 { ver -4611686018427387904; }
+    ver y * 4294967296 + a;
+}

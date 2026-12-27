@@ -1,0 +1,6 @@
+// beklenen: 42 -2147483646
+işlev main() -> tam32 {
+    değişken a: tam32 = 2;
+    yazdir_tam64((a - (-2147483648)) olarak tam64);
+    ver 42;
+}

@@ -1,0 +1,6 @@
+// beklenen: RET
+yapı Y<T> { a: T; }
+uygula<T> Y<T> { işlev f(kendin) { ver kendin.a; } }
+işlev main() -> tam32 {
+    ver 42;
+}

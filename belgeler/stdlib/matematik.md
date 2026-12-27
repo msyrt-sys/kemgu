@@ -5,8 +5,8 @@ mutlak değer, en küçük/en büyük, kare/küp, sınırlama, işaret, kuvvet, 
 modulo, asallık, fibonacci, faktöriyel, parite testleri, OBEB/EKOK (tekil ve
 dizi), modüler üs, kombinatorik (kombinasyon/permütasyon) ve sayı palindromu.
 
-Modül tamamen **saf KEMGU**'dur — hiçbir runtime/FFI bağımlılığı yoktur ve
-`import` kullanmaz (self-contained). İşlevlerin çoğu generic'tir (`<T>`) ve
+Modül saf KEMGU'dur. Yalnız denetli aritmetik için `stdlib::temel::denetli`yi
+içe alır. İşlevlerin çoğu generic'tir (`<T>`) ve
 derleme sırasında her sayısal tip için ayrı instantiation üretilir. Tasarım
 kuralı: her işlev tek sorumluluk, açık adlandırma, yan-etki yok.
 
@@ -17,14 +17,11 @@ kuralı: her işlev tek sorumluluk, açık adlandırma, yan-etki yok.
   gerektiren işlevler generic değil, sabit `tam32` tipinde yazılmıştır. Generic
   versiyonları, constraint satisfaction (Sayı/Tam özelliği) tamamlandıktan sonra
   gelecektir.
-- **Taşma (overflow):** Tamsayı tipleri (`tam32` vb.) C tarzı serbest taşma
-  yerine tipe göre kontrollüdür; ancak işlevler taşmayı otomatik tespit etmez.
-  Belirli işlevler (`fibonacci` ~46. terim, `faktoriyel` 13!) taşar — bu sınırlar
-  ilgili işlev bölümünde belirtilmiştir. Taşma riski olan hesaplar (modüler üs,
-  kombinatorik, palindrom ters çevirme) ara değerleri `tam64`'te tutar.
-- **Constraint yokluğu:** `bir<T>()` gibi tip-nötr sabit üreticileri henüz
-  yazılamadığından bazı işlevler (örn. `kuvvet`) kenar durumlarda uzlaşımsal
-  davranış sergiler (aşağıda belirtilmiştir).
+- **Taşma:** Dönüş tipine sığmayan sonuç sarmaz, program
+  `PANIK: sonuc donus tipine sigmiyor (<işlev>)` ile durur (D-1115). `kare`,
+  `kup` ve `iki_kat` ayrıktır: `*` işlecinin kısa adıdırlar, vektörde ve
+  `sabitsüre`de de çalışırlar ve işleç gibi sararlar. Taşma denetimi değere
+  göre dallandığı için `kuvvet` ve `mutlak` `sabitsüre` değer kabul etmez (CT003).
 
 ---
 
@@ -97,8 +94,7 @@ Ne yapar: `x * x` değerini döndürür. Generic; her sayısal tip için çalı�
 değişken k: tam32 = kare(5);   // k = 25
 ```
 
-Kenar durum: Sonuç tip `T`'de hesaplanır — büyük `x` değerlerinde taşma
-mümkündür (tipe bağlı).
+Kenar durum: Sığmayan sonuç `*` işlecindeki gibi sarar.
 
 ---
 
@@ -116,8 +112,7 @@ Ne yapar: `x * x * x` değerini döndürür.
 değişken k: tam32 = kup(3);   // k = 27
 ```
 
-Kenar durum: Sonuç tip `T`'de hesaplanır — büyük `x` değerlerinde taşma
-mümkündür (tipe bağlı).
+Kenar durum: Sığmayan sonuç `*` işlecindeki gibi sarar.
 
 ---
 
@@ -177,9 +172,8 @@ Ne yapar: `x` tabanını `n` defa kendisiyle çarparak `x^n`'i hesaplar (iterati
 değişken p: tam32 = kuvvet(2, 10);   // p = 1024
 ```
 
-Kenar durum: `n == 0` için **`x` döner** (1 değil). Bunun sebebi, constraint
-sistemi olmadan tip-nötr `bir<T>()` (birim eleman) yazılamamasıdır — bu v1
-uzlaşımıdır. Büyük üslerde sonuç tipi `T`'de taşabilir.
+Kenar durum: `n == 0` için `1` döner. Eksi üs `PANIK: eksi us (kuvvet)`,
+`T`'ye sığmayan sonuç panik verir. Kesirli `T`'de taşma sonsuzdur, panik değildir.
 
 ---
 
@@ -259,10 +253,8 @@ Ne yapar: 0-tabanlı Fibonacci dizisinin `n`. terimini hesaplar
 değişken f: tam32 = fibonacci(10);   // f = 55
 ```
 
-Kenar durum: `n < 2` için `n` döner. **Taşma:** `tam32` döndürür; yaklaşık 46.
-terimde taşar. `tam64` versiyonu için ayrı bir `fibonacci_genis` imzası
-planlanmıştır (tip int conversion olmadığından ayrı imza gerekir — v1'de henüz
-mevcut değil).
+Kenar durum: `n < 2` için `n` döner. 46. terim `tam32`'ye sığan son terimdir;
+`n > 46` panik verir.
 
 ---
 
@@ -281,7 +273,7 @@ değişken f: tam32 = faktoriyel(5);   // f = 120
 ```
 
 Kenar durum: `n < 1` için `1` döner (yani `n == 0` ve negatif `n` için `1`).
-**Taşma:** `tam32` döndürür; `12!` sığar, `13!` taşar.
+`12!` `tam32`'ye sığan son değerdir; `n > 12` panik verir.
 
 ---
 
@@ -391,7 +383,7 @@ Ne yapar: `x * 2` (ikiyle çarpım) değerini döndürür.
 değişken d: tam32 = iki_kat(21);   // d = 42
 ```
 
-Kenar durum: Büyük `x` değerlerinde tip `T`'de taşma mümkündür.
+Kenar durum: Sığmayan sonuç `*` işlecindeki gibi sarar.
 
 ---
 
@@ -450,7 +442,8 @@ Ne yapar: İki tamsayının en küçük ortak katını (EKOK/LCM) hesaplar. Taş
 değişken l: tam32 = ikili_ekok(4, 6);   // l = 12
 ```
 
-Kenar durum: `a == 0` veya `b == 0` ise `0` döner.
+Kenar durum: `a == 0` veya `b == 0` ise `0` döner. `tam32`'ye sığmayan sonuç
+panik verir.
 
 ---
 
@@ -491,7 +484,7 @@ değişken l: tam32 = ekok_dizi([4, 6, 8]);   // l = 24
 ```
 
 Kenar durum: **Boş dizi -> `1`** (çarpımsal birim). Herhangi bir eleman `0` ise
-sonuç `0`. Negatifler mutlak değere indirgenir.
+sonuç `0`. Negatifler mutlak değere indirgenir. Sığmayan sonuç panik verir.
 
 ---
 
@@ -511,8 +504,8 @@ Negatif taban modüle göre normalleştirilir.
 değişken r: tam32 = us_mod(2, 10, 1000);   // r = 24  (1024 mod 1000)
 ```
 
-Kenar durum: `m == 1` için `0`. `us >= 0` ve `m >= 1` varsayılır (bu önkoşullar
-kontrol edilmez). Negatif `taban`, `t < 0` ise `t + m` ile pozitife çekilir.
+Kenar durum: `m == 1` için `0`. Eksi üs `PANIK: eksi us (us_mod)` verir. `m >= 1`
+varsayılır. Negatif `taban`, `t < 0` ise `t + m` ile pozitife çekilir.
 
 ---
 
@@ -532,7 +525,8 @@ tam bölünme garantilidir; ara değerler `tam64`'te tutulur. Simetri kullanıla
 değişken c: tam64 = kombinasyon(5, 2);   // c = 10
 ```
 
-Kenar durum: `k < 0` veya `k > n` için `0`. `k == 0` -> `1`.
+Kenar durum: `k < 0` veya `k > n` için `0`. `k == 0` -> `1`. `tam64`'e sığmayan
+sonuç panik verir.
 
 ---
 
@@ -551,7 +545,8 @@ hesaplar. Ara değerler `tam64`'te tutulur.
 değişken p: tam64 = permutasyon(5, 2);   // p = 20
 ```
 
-Kenar durum: `k < 0` veya `k > n` için `0`. `k == 0` -> `1`.
+Kenar durum: `k < 0` veya `k > n` için `0`. `k == 0` -> `1`. `tam64`'e sığmayan
+sonuç panik verir.
 
 ---
 

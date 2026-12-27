@@ -1,0 +1,8 @@
+// beklenen: 42 farklı
+işlev main() -> tam32 {
+    değişken s: kesirli64 = 0.0;
+    değişken n: kesirli64 = s / s;
+    eğer n != n { yazdir_metin("farklı");
+    } değilse { yazdir_metin("eşit");
+    } ver 42;
+}
