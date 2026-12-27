@@ -85,7 +85,7 @@ kullan drivers::fs::ext3_gunluk::{ ext3_oynat, ext3_yamali_oku, ext3_yama_bul, e
 kullan drivers::virtio::dokuzp::{ P9Oturum, P9_ILETI_BOYU, p9_baglan, p9_ayir, p9_oku, p9_liste, p9_yaz, p9_sil, p9_tasi, p9_nitelik_oku, p9_nitelik_yaz };
 kullan drivers::fs::gzip::{ deflate_coz, gzip_boyut, gzip_coz, gzip_yaz_sinir, gzip_yaz } olarak deflate;
 kullan drivers::fs::zip::{ ZipGirdi, zip_liste, zip_yaz, zip_ac };
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_sure, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_DINLE, TCP_BAGLI, TCP_KAPAT_BEKLE, TCP_KAPALI, tcp_yeni, tcp_aktif, tcp_al, tcp_bosaltma_vadesi, tcp_sure, tcp_cikar, tcp_baslik, tcp_red, tcp_yaz, tcp_oku, tcp_rx_tuket, tcp_kapat_iste };
 kullan drivers::ag::tasima6::{ tcp6_baslik, tcp6_cikar, udp6_oku, udp6_yaz };
 kullan drivers::ekran::font_tr16::{ font_tr16 } olarak ft;
 kullan drivers::fs::yol_harf::{ yol_bilesen_esit, yol_bilesen_kod_esit };
@@ -1996,6 +1996,7 @@ yapı KsKabukSureci {
     son_program: KsProgram; baglamlar: Dizi<KsvBaglam>; adlar: Dizi<metin>;
     program_adlari: Dizi<metin>; program_adi_sirasi: tam32;
     sonraki: tam64; son_kod: tam64; beklenen: tam64;
+    seri_girdi: Dizi<dtam8>; seri_bas: tam32; seri_adet: tam32;
     ortam: Dizi<KbOrtamGirdisi>; disari: Dizi<metin>; takmalar: Dizi<KbOrtamGirdisi>; betik_derinligi: tam32; betik_args: Dizi<metin>; betik_iz: mantıksal; betik_dur: mantıksal;
     isler: Dizi<tam64>; duraklar: Dizi<tam64>; son_is: tam64; bitmis_isler: Dizi<KsBitmisIs>;
     islevler: Dizi<KbIslev>; islev_derinligi: tam32;
@@ -2482,8 +2483,34 @@ movq $$0,kdl_cekirdek_bsp+200(%rip)"# bozulan("~{memory}") } } }
         p.olcum_cpu=p.olcum_cpu+kxs_agac_cpu(y);
     }
 }
+// Bekle sırasında önceden yazılan baytlar sonraki isteme aittir.
+// Ctrl+C yalnız kendinden önceki girdiyi ve beklemeyi iptal eder.
+işlev ks_bekle_iptal(p: &değişken KsKabukSureci) -> mantıksal {
+    değişken n: tam32=0;
+    iken n<4096 ve kis_rx_hazir()==1 {
+        değişken b: tam32=kis_rx_oku();
+        eğer b==3 { p.seri_bas=0; p.seri_adet=0; ver doğru; }
+        eğer p.seri_adet<4096 {
+            değişken i: tam32=(p.seri_bas+p.seri_adet)%4096;
+            eğer i==dizi_boyut(p.seri_girdi) { dizi_ekle(p.seri_girdi,b olarak dtam8); }
+            değilse { dizi_yaz(p.seri_girdi,i,b olarak dtam8); }
+            p.seri_adet=p.seri_adet+1;
+        }
+        n=n+1;
+    }
+    ver yanlış;
+}
+işlev ks_seri_oku(p: &değişken KsKabukSureci) -> tam32 {
+    eğer p.seri_adet==0 { ver kis_rx_oku(); }
+    değişken b: tam32=dizi_al(p.seri_girdi,p.seri_bas) olarak tam32;
+    p.seri_bas=(p.seri_bas+1)%4096; p.seri_adet=p.seri_adet-1;
+    ver b&255;
+}
 işlev ks_bekle(p: &değişken KsKabukSureci,y: tam64,x: &değişken XhciDurum,h: &değişken HidKlavye,tr: &değişken KlavyeDurumu) {
     iken değil ks_bitti(ks_durum(y)) ve ks_durum(y)!=KXS_DURDU {
+        eğer p.beklenen==y ve ks_grafik_pid()==0 ve ks_bekle_iptal(p) {
+            ekran_cift_yaz("^C"); p.son_kod=130; p.tuzak_kesildi=doğru; ver;
+        }
         eğer değil ks_adim(p,x,h,tr) { ks_hlt(); }
     }
     ks_olcum_ekle(p,y);
@@ -5145,9 +5172,17 @@ işlev ag_tcp_kur() -> mantıksal {
 işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: mantıksal) -> tam64 {
     güvensiz {
         eğer ag_tcp_alan==0 { ver 0; } değişken i: tam32 = 0;
-        iken i<ag_tcp_yuva_sayisi {
-            değişken k: tam64 = ag_tcp_yuva(i); i=i+1;
-            eğer kem_mmio_oku32(k+576)==0 {
+        // G244. Boş bir yuva her zaman öncelikli. Ancak büyüme olanağı da
+        // tükenmişse son turda sahipsiz kapanışların en eski vadelisini kullan.
+        değişken aday: tam64=0; değişken vade: tam64=0;
+        iken i<ag_tcp_yuva_sayisi veya aday!=0 {
+            değişken k: tam64=aday;
+            eğer i<ag_tcp_yuva_sayisi { k=ag_tcp_yuva(i); }
+            i=i+1;
+            değişken tur: tam64=kem_mmio_oku32(k+576);
+            değişken p: *TcpBag = k olarak *TcpBag;
+            eğer tur==0 veya i>ag_tcp_yuva_sayisi {
+                eğer tur!=0 { ag_tcp_etkin=ag_tcp_etkin-1; ag_tcp_bitti=ag_tcp_bitti+1; }
                 // Küçük E1000 halkasında yankının her MSS'si için bir veri ve bir
                 // onay tanımlayıcısı gerekir. İki yuva denetim trafiğine ayrılır.
                 değişken al_boyu:tam32=131072;
@@ -5159,8 +5194,12 @@ işlev ag_tcp_ac(ip: tam64,es: tam64,port: tam32,ep: tam32,uyg: tam32,aktif: man
                 değişken b: TcpBag = tcp_yeni(ip,es,port,ep,(ag_us()*4+ag_tcp_kim*65537)&4294967295,ag_dizi8(k+512),ag_dizi8(k+544));
                 b.olcek_iste=ag_tcp_olcek; b.damga_iste=doğru; b.sack_iste=doğru; b.gecikmeli=ag_tcp_gecikmeli; b.nagle=ag_tcp_nagle; b.canli_ms=ag_tcp_canli_ms; b.canli_son=ag_us()/1000;
                 eğer aktif { tcp_aktif(&değişken b,ag_us()/1000); } değilse { b.durum=TCP_DINLE; }
-                değişken p: *TcpBag = k olarak *TcpBag; *p=b; kem_mmio_yaz32(k+576,uyg olarak tam64);
+                *p=b; kem_mmio_yaz32(k+576,uyg olarak tam64);
                 kxm_y64(k+608,0); kxm_y64(k+616,0); ag_tcp_etkin=ag_tcp_etkin+1; ver k;
+            }
+            eğer ag_tcp_etkin==AG_TCP_COKLU ve tur==5 ve kxm_o64(k+608)==0 {
+                değişken son: tam64=tcp_bosaltma_vadesi(&(*p));
+                eğer son>0 ve (aday==0 veya son<vade) { aday=k; vade=son; }
             }
         } ver 0;
     }
@@ -13763,6 +13802,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
     değişken bos_program: KsProgram = KsProgram {bolge:0,onbellek:0,kapasite:0,sektor_tamponu:bayt_sifir(512),sicak:yanlış,var:yanlış,surum:0,yol:"",cwd:"",ad:"",aygit:0,parcalar:[],
         plan:Elf64 {tur:0,makine:0,giris:0,yuklemeler:[]}};
     değişken p: KsKabukSureci = KsKabukSureci {son_program:bos_program,baglamlar:[],adlar:[],program_adlari:[],program_adi_sirasi:0,sonraki:0,son_kod:0,beklenen:-1,
+        seri_girdi:[],seri_bas:0,seri_adet:0,
         ortam:[],disari:[],takmalar:[],betik_derinligi:0,betik_args:[],betik_iz:yanlış,betik_dur:yanlış,isler:[],duraklar:[],son_is:0,bitmis_isler:[],islevler:[],islev_derinligi:0,donuyor:yanlış,
         zamanli:[],zaman_no:0,olcum_etkin:yanlış,olcum_pid:0,olcum_cpu:0,
         tuzak_int:"",tuzak_cikis:"",tuzak_etkin:yanlış,tuzak_kesildi:yanlış};
@@ -13945,7 +13985,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 ksv_kabugu_ciz();
                 ke_kabuk_hazir(ke,d,&değişken p,satir);
             } değilse {
-                eğer ((değil kd_yedek_takvim_hazir() ve ks_masa_bos(&p,masa_yuva,indeks)) veya değil ks_adim(&değişken p,x,&değişken h,&değişken tr)) ve kis_rx_hazir()==0 {
+                eğer ((değil kd_yedek_takvim_hazir() ve ks_masa_bos(&p,masa_yuva,indeks)) veya değil ks_adim(&değişken p,x,&değişken h,&değişken tr)) ve p.seri_adet==0 ve kis_rx_hazir()==0 {
                     ks_hlt();
                 }
             }
@@ -13960,7 +14000,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
             }
             // Bozuk USB klavye ya da hiç klavye/8042 yok: yalnız seri girdi beklenir (PS/2 portu okunmaz).
             eğer (indeks >= 0 ve kb_bozuk) veya (indeks < 0 ve değil guc_ps2_izin()) {
-                iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
+                iken p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
                     // Yalnız seri uç varken de hazır çocuk ilk dilimini ve ağ hizmetini almalı.
                     eğer değil ks_etkin_mi() veya değil ks_adim(&değişken p,x,&değişken h,&değişken tr) {
                         güvensiz { eğer kap_lapic != 0 { ag_kesme_bekle(); } değilse { kem_bekle_us(50); } }
@@ -13969,7 +14009,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 }
             } değilse eğer indeks >= 0 {
                 bh_olaylar();
-                iken bh_durum(0) == 1 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
+                iken bh_durum(0) == 1 ve p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
                     kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
                     değişken kos: mantıksal = yanlış;
                     eğer ks_etkin_mi() { kos=ks_adim(&değişken p,x,&değişken h,&değişken tr); }
@@ -13980,7 +14020,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                 }
             } değilse eğer ps2_kesme_etkin() {
                 bh_olaylar();
-                iken ks_etkin_mi() ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
+                iken ks_etkin_mi() ve p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
                     kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
                     değişken kos: mantıksal = ks_adim(&değişken p,x,&değişken h,&değişken tr);
                     ke_arka_girdi(ke,satir,&değişken im);
@@ -13988,7 +14028,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
                     eğer değil kos { ks_hlt(); }
                 }
                 eğer değil ks_etkin_mi() {
-                    iken kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
+                    iken p.seri_adet==0 ve kis_rx_hazir()==0 ve değil kt_hazir() ve değil ps2_tus_var() ve değil ps2_kesme_fare_var() ve değil bh_hub_olayi() ve değil guc_dugme_var() ve
                         kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
                         ag_kesme_bekle(); ag_al(); bh_olaylar(); kabuk_usb_fare(ke,satir,&değişken im,x,xb);
                     }
@@ -14004,7 +14044,7 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         // Eski yoklamalı kabukta kullanıcı gelene kadar heap ayırma.
         değişken yoklanan: tam32 = -1;
         eğer masa_yuva<0 ve indeks < 0 ve guc_ps2_izin() ve değil ps2_kesme_etkin() {
-            iken yoklanan < 0 ve kis_rx_hazir()==0 ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
+            iken yoklanan < 0 ve p.seri_adet==0 ve kis_rx_hazir()==0 ve değil guc_dugme_var() ve kb_zaman_bekliyor(&değişken p) ve değil xa_arka_hazir(&değişken d.ayna) {
                 // Kesmesiz PS/2 yolunda da seri arka plan işlerini ilerlet.
                 eğer ks_etkin_mi() { ks_adim(&değişken p,x,&değişken h,&değişken tr); }
                 ag_al();
@@ -14036,8 +14076,8 @@ işlev kabuk(d: &değişken KabukDisk, x: &değişken XhciDurum, xb: tam64, inde
         }
         değişken hi: tam32=0;
         değişken seri_olay: tam32=-1;
-        eğer kis_rx_hazir()==1 {
-            değişken bayt: tam32=kis_rx_oku();
+        eğer p.seri_adet>0 veya kis_rx_hazir()==1 {
+            değişken bayt: tam32=ks_seri_oku(&değişken p);
             değişken tus: seçimlik<TusHamOlay> = hiç;
             eğer bayt==21 {
                 seri=seri_tus_yeni();

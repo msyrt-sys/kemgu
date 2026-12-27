@@ -2468,6 +2468,10 @@ işlev av_is_al(d: &değişken KabukDisk,p: &değişken AvKabuk,s: metin,onceki:
     ver tamam(doğru);
 }
 // PL011 tek tüketicidir. Betik her satırdan sonra UART'a tekrar sıra verir.
+// Beklenen iş arka planda kalır. Ön plan ELF'inin 143 kuralı av_kesme'de.
+işlev av_bekle_iptal() -> mantıksal {
+    ver arm_seri_topla(kmmu_uart_taban(),yanlış,kgic_sayac(),2*kz_cntfrq())==1;
+}
 işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir: mantıksal,on: mantıksal) {
     değişken y: AvIs=dizi_al(p.isler,i);
     eğer y.durum!=1 { ver; }
@@ -2477,7 +2481,7 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
         d.uid=y.uid; d.gid=y.gid;
         değişken once: tam64=0; güvensiz { once=kbk_is; }
         değişken ilerle: mantıksal=doğru;
-        iken ilerle {
+        iken ilerle ve değil (bitir ve değil on ve av_bekle_iptal()) {
             ilerle=bitir;
             değişken kesik: mantıksal=on ve av_kesme(p,y.surec,0);
             eğer kesik veya ael_adim(y.surec) {
@@ -2512,7 +2516,7 @@ işlev av_is_kos(d: &değişken KabukDisk,p: &değişken AvKabuk,i: tam32,bitir:
     eğer y.satirli {
         alt.derinlik=1;
         değişken bir: mantıksal=doğru;
-        iken y.betik.konum<dizi_boyut(y.betik.plan) ve (bir veya bitir) {
+        iken y.betik.konum<dizi_boyut(y.betik.plan) ve (bir veya bitir) ve değil (bitir ve değil on ve av_bekle_iptal()) {
             eşleş av_betik_adim(d,&değişken alt,&değişken y.betik) {
                 hata(e) => {
                     ekran_cift_yaz(metin_birlestir("HATA ",e));
@@ -2696,6 +2700,9 @@ işlev av_is_komut(d: &değişken KabukDisk,p: &değişken AvKabuk,cmd: metin,ar
                 y.durum=1; dizi_yaz(p.isler,i,y);
             }
             av_is_kos(d,p,i,doğru,on); y=dizi_al(p.isler,i);
+            eğer değil on ve y.durum==1 {
+                ekran_cift_yaz("^C"); p.son_kod=130; ver tamam(doğru);
+            }
             için b: y.cikti { ekran_cift_bayt(b olarak tam32); }
             eğer metin_uzunluk(y.program)>0 {
                 kb_is_sonucu(y.program,no olarak tam64,y.kod,y.durum!=3,"sonlandir");
@@ -2784,7 +2791,10 @@ işlev av_kabuk(d: &değişken KabukDisk) {
     iken doğru {
         değişken ch: tam32=arm_seri_oku(taban);
         eğer ch>=0 {
-            eğer ch==10 ve durum.cr { durum.cr=yanlış; }
+            eğer ch==3 {
+                i=0; uzun=yanlış; durum.cr=yanlış; durum.son_kod=130;
+                uart_satir("^C"); uart_metin("kemgu> ");
+            } değilse eğer ch==10 ve durum.cr { durum.cr=yanlış; }
             değilse eğer ch==10 veya ch==13 {
                 durum.cr=ch==13; uart_satir(""); kis_buf_yaz8(p,i,0);
                 eğer uzun { uart_satir("HATA satir siniri"); }

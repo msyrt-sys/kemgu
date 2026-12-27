@@ -149,7 +149,14 @@ yapı MasaErisim {
     kisisel: mantıksal; ortak_tema: tam32; ortak_klavye: tam32;
 }
 işlev web_mi(tur: tam32) -> mantıksal { ver tur==MENU_TARAYICI veya tur==MENU_OKUYUCU; }
+// Pencerenin değişmez boş görünümü sayfa bölgesinden uzun yaşar.
+// Sayfa açılırken her alanın yerini o sayfanın kendi dizisi alır.
+yapı MasaBosSayfa {
+    html: Dizi<dtam8>; form: Formlar; okuma: Dizi<Okuma>; kaynak: Dizi<dtam8>;
+    stiller: Dizi<metin>; resimler: Dizi<Resim>; belge: HtmlBelge; satirlar: Dizi<HtmlSatir>;
+}
 yapı MasaWeb {
+    bos: MasaBosSayfa;
     sorun: tam64; indirme: tam32; aday: tam64; yakin_son: tam64; omur: tam32;
     sekme: tam32; acik: tam32; yeniden_ac: mantıksal;
     acilan: tam32; ham_html: Dizi<dtam8>; kod_tani: mantıksal; sade: tam32; yakin: tam32; bag_odak: tam32; capa: tam32; uc: tam32; kayit_onay: mantıksal;
@@ -3779,7 +3786,8 @@ işlev dosya_satir(t: &değişken MasaTerminal, metinler: metin, x: tam32,y: tam
 }
 
 işlev web_bos() -> MasaWeb {
-    ver MasaWeb {sorun:0,indirme:0,aday:0,yakin_son:0,omur:-1,sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:[],kod_tani:yanlış,sade:0,yakin:1,bag_odak:-1,kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos_form(),uyari:yanlış,tuval:0,yuk:0,okuma:[],resimler:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
+    değişken bos: MasaBosSayfa=MasaBosSayfa {html:[],form:bos_form(),okuma:[],kaynak:[],stiller:[],resimler:[],belge:html_belge_bos(),satirlar:[]};
+    ver MasaWeb {bos:bos,sorun:0,indirme:0,aday:0,yakin_son:0,omur:-1,sekme:0,acik:1,yeniden_ac:yanlış,acilan:0,ham_html:[],kod_tani:yanlış,sade:0,yakin:1,bag_odak:-1,kayit_onay:yanlış,capa:0,uc:0,sol_kay:0,atla:yanlış,depo:0,cerez_adet:0,an:0,form:bos_form(),uyari:yanlış,tuval:0,yuk:0,okuma:[],resimler:[],stiller:[],ek_tani:0,kaynak:[],bellek:0,bolge:0,govde:0,govde_boy:0,yanit:0,yanit_boy:0,yanit_tamam:yanlış,
         bas:0,konum:0,adet:0,kaydir:0,
         girdi:0,ileti:"Ctrl+L ile HTTP veya HTTPS adresi girin",belge:html_belge_bos(),
         aranan:0,eslesme_bas:-1,eslesme_son:-1,
@@ -3790,8 +3798,9 @@ işlev web_sayfa_birak(w: &değişken MasaWeb) {
         eğer w.plan_bolge!=0 { kdl_bolge_serbest(w.plan_bolge olarak *tam8); w.plan_bolge=0; }
         eğer w.bolge!=0 { kdl_bolge_serbest(w.bolge olarak *tam8); w.bolge=0; }
     }
-    w.acilan=0; w.ham_html=[]; w.kod_tani=yanlış; w.bag_odak= -1; w.kayit_onay=yanlış; w.capa=0; w.uc=0; w.form=bos_form(); w.uyari=yanlış; w.okuma=[]; w.kaynak=[]; w.stiller=[]; w.resimler=[]; w.ek_tani=0; w.yuk=0;
-    w.belge=html_belge_bos(); w.satirlar=[]; w.kaydir=0; w.sol_kay=0; w.plan_gen=0;
+    w.acilan=0; w.ham_html=w.bos.html; w.kod_tani=yanlış; w.bag_odak= -1; w.kayit_onay=yanlış; w.capa=0; w.uc=0; w.form=w.bos.form; w.uyari=yanlış;
+    w.okuma=w.bos.okuma; w.kaynak=w.bos.kaynak; w.stiller=w.bos.stiller; w.resimler=w.bos.resimler; w.ek_tani=0; w.yuk=0;
+    w.belge=w.bos.belge; w.satirlar=w.bos.satirlar; w.kaydir=0; w.sol_kay=0; w.plan_gen=0;
     w.eslesme_bas= -1; w.eslesme_son= -1;
 }
 işlev web_birak(w: &değişken MasaWeb) {

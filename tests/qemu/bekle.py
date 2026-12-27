@@ -22,21 +22,51 @@ class BeklemeAsimi(AssertionError):
 
 
 def vcpu_saati(q):
-    """Tek vCPU'nun Linux zamanlayıcısında gerçekten çalıştığı saniyeler."""
-    cpular = q.call('query-cpus-fast')
-    if len(cpular) != 1 or not Path('/proc/self/stat').exists():
+    return _saat(q.call('query-cpus-fast'))
+
+
+def _saat(cpular):
+    """En çok çalışan vCPU. SMP'de eşzamanlı süreler toplanmaz."""
+    if not cpular or not Path('/proc/self/stat').exists():
         return time.monotonic
-    dosya = Path(f"/proc/{cpular[0]['thread-id']}/stat")
+    yollar = [Path(f"/proc/{c['thread-id']}/stat") for c in cpular]
     hz = os.sysconf('SC_CLK_TCK')
+
+    def tik(yol):
+        # comm boşluk ve parantez içerebilir. utime/stime alanları 14 ve 15.
+        v = yol.read_bytes().rsplit(b')', 1)[1].split()
+        return int(v[11]) + int(v[12])
 
     def oku():
         try:
-            # comm boşluk ve parantez içerebilir. utime/stime alanları 14 ve 15.
-            v = dosya.read_bytes().rsplit(b')', 1)[1].split()
-            return (int(v[11]) + int(v[12])) / hz
+            return max(map(tik, yollar)) / hz
+        except OSError:
+            # Süreç çıkışını poll() bildirecek. Saat kökenini değiştirme.
+            return None
+
+    son = oku()
+    if son is None:
+        return time.monotonic
+
+    def saat():
+        nonlocal son
+        son = max(son, oku() or 0)
+        return son
+    return saat
+
+
+def konuk_izle(surec, komut, seri):
+    """Aynı QEMU'nun olay beklemelerine zaman ve UART kaynağını bağla."""
+    saat = _saat(komut('query-cpus-fast'))
+
+    def boy(_):
+        try:
+            return seri.stat().st_size
         except FileNotFoundError:
-            return time.monotonic()
-    return oku
+            return 0
+
+    surec.kemgu_iz = saat, boy
+    return saat
 
 
 @contextmanager
@@ -77,6 +107,12 @@ def dosya_bildirimi(yol):
 
 def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
           ilerleme=None, saat=time.monotonic, bildirim=None):
+    iz = getattr(surec, 'kemgu_iz', None)
+    if iz and sure <= 60:
+        if saat is time.monotonic:
+            saat = iz[0]
+        if ilerleme is None:
+            ilerleme = iz[1]
     with dosya_bildirimi(bildirim) as degisim:
         return _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim)
 
@@ -84,26 +120,43 @@ def bekle(ad, oku, uygun=bool, *, sure=15, aralik=.01, surec=None,
 def _bekle(ad, oku, uygun, sure, aralik, surec, ilerleme, saat, degisim):
     # Sabit üst sınır, sahte ilerleme ve durmuş vCPU için de geçerli.
     etkin = ilerleme is not None or saat is not time.monotonic
-    son = time.monotonic() + sure * (4 if etkin else 1)
-    durma = saat() + sure if etkin else None
+    iz = getattr(surec, 'kemgu_iz', None) if sure <= 60 else None
+    bas = time.monotonic()
+    sinir = sure * (4 if etkin else 1)
+    # Sahte seri hareketi ve hiç koşmayan vCPU için de sonlu bütçe.
+    son = bas + (min(55, sinir) if iz else sinir)
+    ilk = saat()
+    durma = ilk + sure
+    son_cpu, hareket = ilk, bas
     en_ileri = None
     while True:
         durum = oku()
         if uygun(durum):
             return durum
-        kalan = son - time.monotonic()
+        duvar = time.monotonic()
+        kalan = son - duvar
         if etkin:
             simdi = saat()
             konum = ilerleme(durum) if ilerleme else None
             if ilerleme and (en_ileri is None or konum > en_ileri):
                 en_ileri = konum
                 durma = simdi + sure
+                hareket = duvar
+            if iz:
+                # Durdurulmuş QEMU'da bile QMP birkaç zaman dilimi tüketir.
+                if simdi - son_cpu >= .1:
+                    son_cpu, hareket = simdi, duvar
+                kalan = min(kalan, hareket + min(sure, 15) - duvar)
             kalan = min(kalan, durma - simdi)
         rc = surec.poll() if surec is not None else None
         if rc is not None or kalan <= 0:
             ozet = repr(durum)
             if len(ozet) > 1200:
                 ozet = ozet[:160] + ' … ' + ozet[-1024:]
+            if iz:
+                kaynak = 'duvar' if saat is time.monotonic else 'etkin'
+                ozet += (f', konak={duvar-bas:.3f} sn, {kaynak}={simdi-ilk:.3f} sn, '
+                         f'ilerleme={en_ileri!r}, seri={iz[1](None)} bayt')
             raise BeklemeAsimi(ad, sure, rc, ozet)
         if degisim:
             degisim(kalan)

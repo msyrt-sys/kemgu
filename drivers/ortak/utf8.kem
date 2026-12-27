@@ -48,6 +48,19 @@ genel işlev utf8_coz(s: metin) -> Dizi<tam32> {
     }
     ver utf8_bayt_coz(baytlar, 0, n);
 }
+// Tek skaler için metin ayırmadan, ilk bayt düşük sekiz bitte.
+// NUL ve geçersiz kodlar kod_metin gibi boş diziyi verir.
+genel işlev utf8_birim(k: tam32) -> tam64 {
+    eğer değil skaler_mi(k) veya k==0 { ver 0; }
+    değişken a: tam64=k olarak tam64;
+    eğer k<128 { ver a; }
+    değişken son: tam64=128|(a&63);
+    eğer k<2048 { ver 192|(a>>6)|(son<<8); }
+    son=(son<<8)|128|((a>>6)&63);
+    eğer k<65536 { ver 224|(a>>12)|(son<<8); }
+    son=(son<<8)|128|((a>>12)&63);
+    ver 240|(a>>18)|(son<<8);
+}
 genel işlev utf8_kodla(k: Dizi<tam32>) -> metin {
     değişken s: metin = "";
     değişken i: tam32 = 0;

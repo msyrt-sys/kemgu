@@ -1,12 +1,15 @@
+kullan drivers::ortak::utf8::{ utf8_birim };
+
 // Standart girdiyi ve ağı aynı bekleme listesinde izler. Kısa yazı sonraki turda sürer.
 işlev nc_tus(p: tam64,tampon: tam64) -> tam64 {
     değişken r: tam64=sis_tus_bekle(p); eğer r<0 { ver r; }
     eğer sis_alan(p,2)==0 { ver -11; } değişken un: tam64=sis_alan(p,1);
     eğer un==4 veya (sis_alan(p,0)==32 ve (sis_alan(p,3)&2)!=0) { ver 0; }
     eğer sis_alan(p,0)==28 { un=10; } eğer un<1 { ver -11; }
-    değişken m: metin=kod_metin(un olarak tam32); değişken n: tam32=metin_uzunluk(m);
-    değişken i: tam32=0; iken i<n { sis_bayt_koy(tampon+(i olarak tam64),metin_bayt(m,i) olarak tam32); i=i+1; }
-    ver n olarak tam64;
+    değişken b: tam64=utf8_birim(un olarak tam32);
+    değişken n: tam64=0;
+    iken b!=0 { sis_bayt_koy(tampon+n,(b&255) olarak tam32); b=b>>8; n=n+1; }
+    ver n;
 }
 işlev nc_aktar(fd: tam64,udp: mantıksal,dinle: mantıksal,ms: tam64,p: tam64) -> tam64 {
     değişken dis: tam64=p+128; değişken ic: tam64=p+4352; değişken io: tam64=p+8600; değişken uc: tam64=p+8624;

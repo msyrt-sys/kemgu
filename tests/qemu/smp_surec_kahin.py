@@ -202,7 +202,7 @@ def tur(w, n):
             "çocuk sonuçları ve bekle sonrası kabuk",
             kuyruk,
             lambda s: s.endswith(b"KABUK_HAZIR\n"),
-            sure=120,
+            sure=30, ilerleme=len, bildirim=seri,
             surec=p,
         )
         gecen = monotonic() - bas

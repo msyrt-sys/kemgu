@@ -28,12 +28,13 @@ def kos(kok):
             def oku():return ser.read_bytes() if ser.exists() else b''
             if adim:
                 try:
-                    wait_for(p,lambda:re.search(rb'^ADIM [0-9A-F]{16}',oku(),re.M),20)
+                    wait_for(p,lambda:re.search(rb'^ADIM [0-9A-F]{16}',oku(),re.M),20,bildirim=ser)
                 except AssertionError:
                     if p.poll() is None:
                         _, piksel = kare(q,w)
                         sayi = piksel.count(bytes.fromhex('402040'))
-                        print(f'ERKEN_EKRAN_HATA adım={adim} hata_renkli_piksel={sayi}', flush=True)
+                        print(f'ERKEN_EKRAN_HATA adım={adim} hata_renkli_piksel={sayi} '
+                              f'QMP={q.call("query-status")} seri={oku()[-240:]!r}', flush=True)
                     raise
                 kayit=oku()
                 for ad in ('VEKTOR','HATA','RIP','CR2','ADIM'):
@@ -45,7 +46,7 @@ def kos(kok):
                     satir=b[i*32*gen*3:(i+1)*32*gen*3]
                     assert satir.count(bytes.fromhex('402040'))>100 and satir.count(b'\xff\xff\xff')>5,i
             else:
-                wait_for(p,lambda:b'TANI ACILIS' in oku(),20)
+                wait_for(p,lambda:b'TANI ACILIS' in oku(),20,bildirim=ser)
                 gen,b=kare(q,w)
                 assert b.count(bytes.fromhex('182818'))>100
                 c=Console(w,q,p,ser);c.shutdown()

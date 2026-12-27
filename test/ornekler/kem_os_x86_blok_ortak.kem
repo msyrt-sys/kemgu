@@ -1106,6 +1106,11 @@ işlev bd_usb_diskleri(x: &değişken XhciDurum,xb: tam64,ds: Dizi<BlokDonanim>)
    eğer değil x.devredildi { hazir=xhci_depo_hazir(x,i); }
    değilse { hazir=xhci_depo_ekle(x,i,bd_usb_bas_al(),bd_usb_dongu_al()); }
    eşleş hazir { hata(e) => { ver hata(e); } tamam(v) => { } }
+   // Aynı olay halkasında bekleyen yönetim komutu henüz ilerlemedi.
+   // Eski bir konumu yeniden okumak başka aygıtın olayını tüketebilir.
+   eğer x.devredildi ve (x.olay.bas!=bd_usb_bas_al() veya x.olay.dongu!=bd_usb_dongu_al()) {
+       ver hata("xhci olay halkasi konumu degisti");
+   }
    eşleş bd_xsur(xb,x) { hata(e) => { ver hata(e); } tamam(v) => { } }
    bd_usb_konum_koy(x.olay.taban,x.olay.bas,x.olay.dongu);
    // G6 (2026-12-18): devirde denetleyici durdurulur; gerçek donanımda ilk CBW "Transaction Error"
