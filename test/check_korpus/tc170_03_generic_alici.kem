@@ -6,6 +6,8 @@ uygula Y { işlev i(&kendin) -> dtam32 { ver 300; } işlev j(&kendin, x: tam32) 
 uygula<A> K<A> { işlev al(&kendin) -> A { ver kendin.v; } }
 işlev kimlik<T>(x: T) -> T { ver x; }
 işlev ilk<T>(d: Dizi<T>) -> T { ver d[0]; }
+özellik O { işlev r(&kendin) -> dtam64; }
+işlev sinirli<U: O>(u: U) -> tam8 { ver kimlik(u).r(); }
 işlev main() -> tam32 {
     değişken y = Y { a: 1, b: 2 };
     değişken z: tam8 = kimlik::<Y>(y).i();

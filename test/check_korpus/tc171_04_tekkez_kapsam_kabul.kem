@@ -1,0 +1,12 @@
+// [D-1184] Karşı örnek: her turda tüketilen ya da sonuna ulaşılmayan kapsamdaki değer sızmaz; kapanan kapsamın değeri sonraki `ver`de sorulmaz.
+işlev kos() -> mantıksal { ver doğru; }
+işlev a() -> tam32 { iken doğru { değişken b: tekkez<tam8> = tekkez_olustur(1); imha(b); eğer kos() { ver 42; } } }
+işlev b() -> tam32 { iken doğru { değişken b: tekkez<tam8> = tekkez_olustur(1); eğer kos() { imha(b); ver 42; } değilse { imha(b); } } }
+işlev c() -> tam32 { değişken b: tekkez<tam8> = tekkez_olustur(1); iken doğru { eğer kos() { imha(b); ver 42; } } }
+işlev d(n: tam32) -> tam32 {
+    eğer n > 1 { değişken b: tekkez<tam8> = tekkez_olustur(1); iken doğru { eğer kos() { imha(b); ver 42; } } }
+    ver 1;
+}
+işlev al(k: işlev() -> tam32) -> tam32 { ver k(); }
+işlev e() -> tam32 { ver al(|| { eğer kos() { değişken b = tekkez_olustur(1); imha(b); } ver 1; }); }   // argüman kapanışı iki kez gezilir
+işlev main() -> tam32 { ver 0; }

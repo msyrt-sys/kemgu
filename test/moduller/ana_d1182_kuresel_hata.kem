@@ -1,0 +1,13 @@
+// [D-1182] Modülün küreseli `genel` olamaz, dışarıdan yolla okunmaz: T041 (G156). Önceden kabul ediliyor, üretim düşüyordu.
+kullan d1182_kuresel;
+modül yerel { küresel değişken K: tam32 = 5; }
+işlev main() -> tam32 {
+    güvensiz {
+        yazdir_tam(d1182_kuresel::G);
+        değişken a: tam32 = d1182_kuresel::ic::H;
+        değişken p = &d1182_kuresel::G;
+        d1182_kuresel::G = 5;
+        yazdir_tam(yerel::K);
+    }
+    ver d1182_kuresel::S;
+}

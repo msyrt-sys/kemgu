@@ -1,0 +1,6 @@
+// cg_kacis_modulu'nün modülü: `yardim` diziyi saklar, `say` büyütür; ikisi de modülün kendi (özel) işlevidir.
+genel yapı Kap { genel xs: Dizi<tam32>; }
+işlev yardim(k: &değişken Kap, d: Dizi<tam32>) -> tam32 { k.xs = d; ver 0; }
+işlev say(d: Dizi<tam32>) -> tam32 { değişken i: tam32 = 0; iken i < 5000 { dizi_ekle(d, 5); i = i + 1; } ver dizi_boyut(d); }
+genel işlev ara(k: &değişken Kap, d: Dizi<tam32>) -> tam32 { ver yardim(k, d); }
+genel işlev buyut(d: Dizi<tam32>) -> tam32 { ver say(d); }

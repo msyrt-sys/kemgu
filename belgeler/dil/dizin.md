@@ -50,6 +50,7 @@
 | [DT-TIP-010](KEMGU_Dil_Tanimi_1.0.md#dt-tip-010) | Özellik sınırı |
 | [DT-TIP-011](KEMGU_Dil_Tanimi_1.0.md#dt-tip-011) | Varyant yükü |
 | [DT-TIP-012](KEMGU_Dil_Tanimi_1.0.md#dt-tip-012) | Özyineli tipler |
+| [DT-TIP-013](KEMGU_Dil_Tanimi_1.0.md#dt-tip-013) | Eşitlik ve generic işlem |
 | [DT-MOD-001](KEMGU_Dil_Tanimi_1.0.md#dt-mod-001) | Ad çözümü ve gölgeleme |
 | [DT-MOD-002](KEMGU_Dil_Tanimi_1.0.md#dt-mod-002) | Modül yolları ve görünürlük |
 | [DT-MOD-003](KEMGU_Dil_Tanimi_1.0.md#dt-mod-003) | Dosya sınırında erişim |

@@ -135,8 +135,9 @@ küresel değişken kem_arac_uz: tam64 = 0;
     eğer kem_arac_uz == KEM_ARAC_CIKTI_KAP { kem_arac_bosalt(); }
 }
 
-çıplak işlev kdl_yaz_karakter(c: tam32) {
-    eğer c <= 0 { ver; }
+çıplak işlev kdl_yaz_karakter(cp: tam32) {
+    değişken c: tam32 = cp;
+    eğer (c < 0) veya (c > 1114111) veya ((c >= 55296) ve (c <= 57343)) { c = 65533; }   // [D-1165] kod noktası değil: U+FFFD
     eğer c < 128 { kem_arac_bayt(c); ver; }
     eğer c < 2048 { kem_arac_bayt(192 | (c >> 6)); }
     değilse {
