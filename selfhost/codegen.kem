@@ -23374,7 +23374,8 @@ işlev kanal_kur_mi(p: &değişken Ayr, v: tam32) -> mantıksal {
 işlev lit_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     eğer metin_baslar(h, "?") veya metin_baslar(h, "#") { ver yanlış; }
     eğer hic_mi(p, v) { ver metin_baslar(h, "seçimlik<") == yanlış; }
-    eğer birim_deger_mi(p, v) { ver ((sayisal_mi(h)) veya metin_baslar(h, "%") veya metin_baslar(h, "sabitsüre<")) == yanlış; }
+    // [D-1220] G233: bağlamı `T` olan `bir()` / `sıfır()`: T sayı olmalı (metinle bağlayan çağrı T003 alır).
+    eğer birim_deger_mi(p, v) { t_iste(p, "n:", h); ver ((sayisal_mi(h)) veya metin_baslar(h, "%") veya metin_baslar(h, "sabitsüre<")) == yanlış; }
     eğer kanal_kur_mi(p, v) {   // [D-1196] G224
         eğer metin_baslar(h, "kanal<?") veya metin_baslar(h, "kanal<#") { ver yanlış; }
         dizi_ekle(p.ko_c, v);
@@ -23419,7 +23420,7 @@ işlev lit_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     }
     eğer (k == TK_LAMBDA) ve metin_baslar(h, "işlev<") {
         değişken g: tam32 = son_cocuk(p, v);
-        eğer ic_literal_mi(p, g) veya hic_mi(p, g) veya kanal_kur_mi(p, g) {
+        eğer ic_literal_mi(p, g) veya hic_mi(p, g) veya kanal_kur_mi(p, g) veya birim_deger_mi(p, g) {
             değişken a: Dizi<metin> = tam_argler(h);
             ver yuk_uyumsuz(p, dizi_al(a, dizi_boyut(a) - 1), g);
         }
@@ -29388,7 +29389,11 @@ işlev bag_literal_tip(p: &değişken Ayr, idx: tam32) -> metin {
     // C T001; self alan tipini bilmediği için SESSİZDİ — annotasyonlu `o: G` zaten yakalanıyordu). Generic HARİÇ.
     eğer (ad_tk == TK_CAGRI) {
         değişken cy: metin = cagri_donus_yapi(p, idx);
-        eğer (metin_uzunluk(cy) > 0) ve (tip_param_say(p, cy) == 0) { ver cy; }
+        eğer (metin_uzunluk(cy) > 0) ve (tip_param_say(p, cy) == 0) {
+            değişken cdn: tam32 = ifade_tip_dugumu(p, idx);   // [D-1221] `q = al(r)` (-> &A): q `&A`dır; A sanılınca `q = A {..}` geçiyor, `*q` T001 alıyordu
+            eğer cdn >= 0 { eğer dizi_al(p.a_tk, cdn) == TK_TIP_REFERANS { ver tip_str(p, cdn); } }
+            ver cy;
+        }
         eğer cagri_adi_mi(p, idx, "görev_başlat") { ver intrinsik_donus(p, idx, "görev_başlat"); }   // [D-994]
         eğer cagri_adi_mi(p, idx, "yetki_olustur") { ver yetki_olustur_tipi(p, idx); }   // [D-999]
     }
@@ -30474,9 +30479,10 @@ işlev kontrol_dugum_ic(p: &değişken Ayr, idx: tam32) -> tam32 {
         }
         // [D-1030] generic yapının alanı: düğüm `T`dir, dizgi susar; tip alıcının argümanıdır (`k: K<tam32>` → `k.v = "x"`).
         // [D-1150] düğümü olmayan her hedef de: `z = ph; z = ps`, `z[0] = ps`, desen ve döngü bağlaması. Gizli değer açık yapıya sessizce giriyordu.
-        eğer (g004 == yanlış) ve (dizi_boyut(p.th_kod) == th_deg) ve ((htn < 0) veya tn_generic_icerir(p, htn)) {
+        eğer (g004 == yanlış) ve (dizi_boyut(p.th_kod) == th_deg) {
             değişken hgt: metin = tam_ifade(p, hedef);
-            eğer yuk_uyumsuz(p, hgt, deger) { sekil_hata(p, idx, "T001"); }
+            // [D-1221] G234: `hedef_tn` başvuruyu soyar; `q: &A = r; q = dizi_al(d, 0)` göstericiye değer yazıyordu
+            eğer ((htn < 0) veya metin_baslar(hgt, "&") veya tn_generic_icerir(p, htn)) ve yuk_uyumsuz(p, hgt, deger) { sekil_hata(p, idx, "T001"); }
         }
         lin_atama(p, idx, hedef, deger, dizi_boyut(p.th_kod) == th_ata);   // [D-1027]
         ver 0;

@@ -1243,11 +1243,20 @@
   yönü CT003 ile yakalıyor.
 - [x] (✓ D-1196…D-1198) G224 [M] (D-1157 sırasında ölçüldü, eski, SESSİZ KABUL, BELLEK GÜVENLİĞİ) `kanal_oluştur(1)` her tipe uyuyor: `s: metin = kanal_oluştur(1)`, `f(kanal_oluştur(1))` (v: metin; koşunca çöp okur), `ver`, atama, yapı alanı, dizi
   öğesi tanısız. Bağlamdan `kanal<T>` beklenmiyorsa tipi `kanal<?>` olmalı (T001).
-- [ ] G233 [S] (D-1198 sırasında ölçüldü, eski, `--check` geçer clang reddeder) `işlev g<T>() -> T { ver bir(); }` (`sıfır()` da) sayı olmayan T ile özelleşebiliyor: `g::<metin>()`, `g::<A>()`. Bellek güvenliğini
+- [x] (✓ D-1220) G233 [S] (D-1198 sırasında ölçüldü, eski, `--check` geçer clang reddeder) `işlev g<T>() -> T { ver bir(); }` (`sıfır()` da) sayı olmayan T ile özelleşebiliyor: `g::<metin>()`, `g::<A>()`. Bellek güvenliğini
   bozmaz, ikili kurulmaz. `T`nin sayı olması çağrıda sorulmalı (G134'teki vektör elemanı gibi).
-- [ ] G234 [S] (D-1159 sırasında ölçüldü, eski, `--check` geçer clang reddeder) ödünç bağlamaya değer ataması: `q: &A = r; q = dizi_al(d, 0)`, annotasyonsuz `q = al(); q = A { .. }`. `q = a` (a: A, `q` bildirimli)
+- [x] (✓ D-1221) G234 [S] (D-1159 sırasında ölçüldü, eski, `--check` geçer clang reddeder) ödünç bağlamaya değer ataması: `q: &A = r; q = dizi_al(d, 0)`, annotasyonsuz `q = al(); q = A { .. }`. `q = a` (a: A, `q` bildirimli)
   T001 alıyor; aynı karar bu üç biçimde de verilmeli.
 - [ ] G235 [S] (D-1197 taramasında ölçüldü, eski, SESSİZ KABUL; onarımı G227'nin tutamaç tiplerinde) `soket_baglan`ın dönüş tipi kayıtsız, sonucu her tipe uyuyor: `g(v: Dizi<A>)` + `g(soket_baglan(y, "a", 1)); geri_al(y);` `--check` OK. `soket_kapat` da `Dizi<A>` bağlamayı kabul ediyor. Kilit, semafor, bariyer ve dosya kurucuları yalnız `metin`e uyuyor.
+- [ ] G270 [S] (D-1221 sırasında ölçüldü, eski, YANLIŞ RET) annotasyonsuz ya da `&Dizi<A>` / `&C` / `&K<A>` bildirimli ödünç bağlamaya aynı tipte başvuru atanınca T001: `f(r: &Dizi<A>) { değişken q = r; q = r; }`.
+  Yapıda (`&A`), skalerde ve `metin`de sorun yok.
+- [ ] G271 [M] (matris taramasında ölçüldü, eski, SESSİZ BELLEK BOZULMASI) annotasyonsuz `a = &değişken q` (q: dtam8/tam8/dtam16) üzerinden `güvensiz { *a = 7; }` 4 bayt yazıyor (`store volatile i32`, `q` 1 baytlık yuva);
+  güvenli `**b` (b = &a) da dar tamsayıyı 4 bayt okuyor. ASan ikisini de yığın taşması diye yakalıyor. Genişlik gösterilen tipin düğümünden alınmalı (okuma D-1034'teki gibi); `alici_tn` `*`da tek kat soymalı.
+- [ ] G272 [M] (aynı tarama, eski, `--check` geçer üretim ya da clang düşer) (1) generic `uygula<T>` içinde kendi `<U>`su olan metot (G42 iletisi); (2) `vektor_sec` / `vektor_esit` / `vektor_veya_azalt` / `vektor_max` / `vektor_eleman_topla` vektör
+  olmayan işlenenle; (3) yapıdan `olarak *tam32` ve `olarak sabitsüre<tam32>`. Tarama 19.275 programın yaklaşık yarısında durduruldu, sınıf sayımı eksik.
+- [ ] G273 [S] (aynı tarama, eski, ASan hatası; kökü araştırılmadı) alansız yapı yakalayan iç içe kapanış: `e1 = Bos {}; f = || { değişken g = || e1; ver g(); }; q = f();` (`Bos {}` alansız). Alanlı tiplerde görülmedi.
+- [ ] G274 [S] (D-1220 sırasında `calistir_anotasyon` buldu, eski, `--check` geçer clang reddeder) bildirimsiz `x = bir()` / `f = || bir()` tipsiz kalıyor: `işlev g() -> metin { değişken x = bir(); ver x; }`, generic gövdede `ver f()`. Üretici tam32 kuruyor.
+  Tipi `x = 1` gibi tam32 olmalı; `tam64` / `kesirli64` dönen aynı biçim bugün derleniyor, karar değişikliği ayrıca taranmalı.
 - [x] G134 (✓ D-1100…D-1103) [M] (D-1076 sırasında görüldü, eski) generic `vektör<T, N>` imzasında T'nin vektör elemanı olabileceği çağrıda sorulmuyor: `g<T>(x: T) -> vektör<T, 4>`
       metin ya da `sabitsüre<..>` ile özelleşebiliyor; ikincisinde `vektor_eleman` sonucu gizli sayılmıyor (CT001 kaçar). Ayrıca `değişken x = dizi_yaz(..)` gibi
       değersiz yerleşik sonucunun bağlanması ve generic işlevde vektörün `-v`si (somut tipte T003) `--check`ten geçip clang'da düşüyor. Alanı `vektör<T, 4>` olan generic yapının literali annotasyonsuz bağlamada ve `m.k = K { v: w }` atamasında yanlış T001 alıyor.
@@ -6881,3 +6890,7 @@
 - 2026-12-27 D-1199 (H3, SESSİZ KABUL, BELLEK GÜVENLİĞİ): işlev DEĞERİNİN parametre tipleri. D-1159 matrisinde bulundu: `f = |v: Dizi<A>| v[0].x; f(5)` exit 139. Dizgide bilinmeyen parametre (yapı, çeşit, generic, bunların
   `Dizi`/`seçimlik`i, gizli) "?" kalıyor, çağrı ve işlev tipi karşılaştırması susuyordu. Tam tip bildirimden okunur; adlı ve ithal işlevde de. `kanal<Dizi<A>>`e her şey gönderilebiliyordu, o da soruluyor (DRF003).
   Ölçüm: 36 × 36 parametre/dönüş tipi, 5 biçim (6480 program): sessiz kabul 2292 → 0. Örnekler: tc175_01 (18 tanı), cg_islev_degeri_parametresi (42).
+- 2026-12-27 D-1220 (G233, H3): bağlamı generic gövdenin `T`si olan `bir()` / `sıfır()` artık `T`den sayı ister (D-1164'ün "n:" isteği); sayı olmayan tiple bağlayan çağrı T003 alır (düz, turbofish, `uygula<T>` metodu, iç içe generic, dizi öğesi,
+  yapı alanı, çeşit yükü, atama, argüman, kapanış gövdesi). `mantıksal` ve `karakter` de reddedilir (doğrudan `m: mantıksal = bir()` gibi). `f: işlev() -> metin = || bir()` T001. Örnek: tc176_01, cg_odunc_yeniden_bagla (42).
+- 2026-12-27 D-1221 (G234, H3): `&T` hedefe değer ataması her biçimde T001 (`q = dizi_al(d, 0)`, `q = d[0]`, annotasyonsuz `q = al(r); q = A {..}`, `q = C::Yok`). `q = al(r)` (-> &A) bağlaması `A` sanılıyordu; artık `&A`: `*q`, `q = r`,
+  `t: &A = q` yanlış T001 almaz. Örnek: tc177_01 (8 tanı), cg_odunc_yeniden_bagla.
