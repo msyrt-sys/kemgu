@@ -8,6 +8,7 @@ yapı GS<T> { a: Dizi<T>; n: T; }
 çeşit V { Yap(A), Say(tam32), Diz(Dizi<tam32>), O }
 uygula A {
     işlev m(&kendin, v: Dizi<A>) { }
+    işlev u<U>(&kendin, a: U, b: U) { }
 }
 uygula<T> G<T> {
     işlev m(&kendin, v: Dizi<T>) { }
@@ -30,6 +31,8 @@ işlev argumanlar(z: sabitsüre<tam32>, a: A, g: G<tam32>) {
     f1(z + 1); f2(sabitsüre_olustur(1)); f3(-z); f4(değer(z));
     g1(5, z); g1::<tam32>(5, z); g2(5, z + 1);
     a.m(z); g.m(z);
+    değişken x: tam32 = 5;
+    a.u(x, z); a.u(x, z + 1); a.u(z, z + 1);   // sonuncusu geçerli: U gizlidir
 }
 işlev baglama(z: sabitsüre<tam32>, da: Dizi<A>, ds: Dizi<tam32>, sa: S) {
     değişken b1: A = z;

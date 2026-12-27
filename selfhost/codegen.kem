@@ -22600,7 +22600,7 @@ işlev tam_islev(p: &değişken Ayr, v: tam32) -> metin {
     }
     ver t;
 }
-// İşlev değerinin `k`. parametresinin bildirilen tam tipi; generic işlevde ya da bildirim yoksa "?".
+// İşlev değerinin `k`. parametresinin bildirilen tam tipi; bildirim yoksa "?" (generic işlev adı değer olarak zaten T014).
 işlev islev_param_tam(p: &değişken Ayr, v: tam32, k: tam32) -> metin {
     değişken n: tam32 = v;
     eğer dizi_al(p.a_tk, v) == TK_TANIMLAYICI { eğer yerel_var_mi(p, dizi_al(p.a_deg, v)) { n = bag_lam(p, dizi_al(p.a_deg, v)); } }
@@ -22616,8 +22616,6 @@ işlev islev_param_tam(p: &değişken Ayr, v: tam32, k: tam32) -> metin {
     değişken ad: metin = dizi_al(p.a_deg, n);
     eğer dizi_al(p.a_tk, n) == TK_YOL { ad = yol_imza_anahtari(p, n); }
     değilse eğer (dizi_al(p.a_tk, n) != TK_TANIMLAYICI) veya ((n != v) ve yerel_var_mi(p, ad)) { ver "?"; }
-    değişken gi: tam32 = fg_bul(p, ad);
-    eğer gi >= 0 { eğer dizi_al(p.fg_gs, gi) > 0 { ver "?"; } }
     değişken tn: tam32 = fn_ptn_bul(p, ad, k);
     eğer tn < 0 { ver "?"; }
     ver tam_tip(p, tn);
@@ -23010,7 +23008,7 @@ işlev yuk_uyumsuz(p: &değişken Ayr, h: metin, v: tam32) -> mantıksal {
     eğer metin_baslar(h, "sabitsüre<") ve sayi_lit_agaci_mi(p, v) { ver yuk_uyumsuz(p, tam_ic(h, "sabitsüre"), v); }   // `s: sabitsüre<T> = 5` yükseltmesi
     eğer yapici_mi(p, v) { ver yapici_uyumsuz(p, h, v); }
     eğer lit_uyumsuz(p, h, v) { ver doğru; }   // [D-1023] `ifade_tip` dizi literalinde beklenen tipi geri verir
-    eğer sabitsure_ifade_mi(p, v) ve (metin_baslar(h, "sabitsüre<") == yanlış) { ver doğru; }   // [D-1159] yalnız skalerde soruluyordu
+    eğer sabitsure_ifade_mi(p, v) ve bilinen_skaler_mi(h) { ver doğru; }
     değişken g: metin = ifade_tip(p, v, h);
     eğer bilinen_tip_mi(h) ve bilinen_tip_mi(g) {
         eğer metin_icerir(h, "?") { ver tam_atanamaz(h, g); }   // [D-1103] `Dizi<?>` / `vektör<?, 4>`: henüz bilinmeyen `T` jokerdir

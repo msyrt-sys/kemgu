@@ -6663,7 +6663,7 @@
 - 2026-12-27 D-1159 (G223, H3, SESSİZ KABUL, BELLEK GÜVENLİĞİ): gizli (`sabitsüre`) değer açık hedefe hiçbir konumda giremez. `tam_tip_uyumsuz` iki taraftan biri gizliyse susuyordu, öteki denetimler yalnız skaler hedefi
   soruyordu: `f(v: Dizi<A>)` + gizli sayı exit 139. Artık gizli → açık her zaman uyumsuz (argüman, `ver`, atama, bildirim CT003; alan T001, öğe T013, varyant M004), açık → gizli yükseltmede değer iç tipe uyar.
   `z + 1`, `-z`, `sabitsüre_olustur(1)`, `[z]` de gizli sayılır. Yükseltme ve gizli → gizli serbest. Ölçüm (37 hedef tip, 220 değer, 30 konum; önce/sonra aynı 136268 program): uymadığı hâlde kabul edilen 12155 → 3 (G234, clang reddi);
-  yeni yanlış ret 0. 4197 `.kem`de yeni örnekler dışında tek fark tc142_02: `Dizi<sabitsüre<dtam8>> = [1.5]` T001 yerine öğede T013. Birleşik ARM ve x86 çekirdekleri temiz. Örnekler: tc172_01 (37 tanı), tc172_02 (15),
+  yeni yanlış ret 0. 4197 `.kem`de yeni örnekler dışında tek fark tc142_02: `Dizi<sabitsüre<dtam8>> = [1.5]` T001 yerine öğede T013. Birleşik ARM ve x86 çekirdekleri temiz. Örnekler: tc172_01 (39 tanı), tc172_02 (15),
   cg_gizli_yukseltme (42), ana_gizli_hedef (42), ana_gizli_hedef_red (14).
 - 2026-12-27 D-1196 (G224, H3, SESSİZ KABUL, BELLEK GÜVENLİĞİ): `kanal_oluştur` öğe tipini bağlamdan alır; kanal beklenmeyen yerde konumun uyumsuzluk kodu, tip veren bağlam yoksa DRF006 (`id(kanal_oluştur(1))`, `değer(..)`, `[..]`,
   `alan(..)`, `kanal_al(..)`, dönüşü bildirilmemiş kapanış, ifade deyimi). `[k, kanal_oluştur(1)]` ilk öğeden, işlev tipi beklenen kapanış ondan alır. Örnekler: tc173_01 (27 tanı), cg_kanal_baglam (42; 20 geçerli konum).
