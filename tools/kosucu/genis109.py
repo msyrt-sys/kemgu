@@ -94,6 +94,23 @@ def ilerle(d, baglar, adet, kos=calistir):
     return 2 if kalan else 0
 
 
+def esleme():
+    from tekrar import oku, satirlar
+    # Dalga 83 tablosunun anahtarı komut, kip, tohum ve imajı da kapsar.
+    kalan = oku('Makefile')
+    satir = ['önce\tsonra\tbetik\tderleyici boyutu\tgirdi\t83 öncesi\t109 tabanı\tşimdi\n']
+    for ad, yol, yer, arg, sayi in satirlar():
+        bolen = 1 if yer.endswith(' + ayrı girdi') else 2
+        once, fark = divmod(int(sayi), bolen)
+        sonra = kalan.pop((ad, yol, yer, arg), 0)
+        if fark or once != sonra:
+            raise ValueError((ad, yol, yer, arg, once, sonra))
+        satir.append(f'{ad}\t{ad}\t{yol}\t{yer}\t{arg}\t{sayi}\t{once}\t{sonra}\n')
+    if kalan:
+        raise ValueError(kalan)
+    return ''.join(satir)
+
+
 def denetle():
     with TemporaryDirectory(dir=KOK/'build') as td:
         d = Path(td)
@@ -118,7 +135,11 @@ def main():
     sec = p.add_mutually_exclusive_group(required=True)
     sec.add_argument('--denetle', action='store_true')
     sec.add_argument('--adet', type=int)
+    sec.add_argument('--esleme', action='store_true')
     a = p.parse_args()
+    if a.esleme:
+        print(esleme(), end='')
+        return 0
     baglar = plan()
     if a.denetle:
         denetle()

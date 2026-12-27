@@ -59,8 +59,9 @@ derleyici kopyalarını karşılaştırır.
 | Tohum veya imajı farklı girdiler | 6 | 6 | 6 |
 
 Bu dalgada yeniden kaldırılan tur yok. Süre kazancı ÖLÇÜLEMEDİ.
-Tek tek denetim adlarını ve kipleri karşılaştırmak için
-`python3 tools/kapi/kapsam_listesi.py --envanter` kullanılır.
+`calistir_eslik109` adı, betiği, kipi ve çağrı sayısını bire bir
+karşılaştırır. 631 satırlık tablo `build/esleme109.tsv` dosyasındadır.
+`python3 tools/kosucu/genis109.py --esleme` aynı tabloyu ekrana yazar.
 
 Geniş takım için temiz bir commit üzerinde
 `python3 -B tools/kosucu/genis109.py --adet 12` çalıştırılır. Aynı komut
