@@ -1,0 +1,19 @@
+// [D-1188] Metodu olmayan alıcıda çağrı T007 (G148): kısıtsız `T` (öğe, alan, desen), çeşit, işlev değeri. Önceden IR'de düşüyordu.
+çeşit C { A, B(tam8) }
+yapı Y<A> { v: A; s: seçimlik<A>; }
+uygula<A> Y<A> { işlev k(&kendin) -> tam32 { kendin.v.yok(); ver 1; } }
+işlev f<T>(p: Dizi<T>, y: Y<T>, x: T) {
+    için b: p { b.yok(); }
+    p[0].yok();
+    y.v.yok();
+    eşleş y.s { değer(q) => { q.yok(); } hiç => { } }
+    x.yok();
+}
+işlev main() -> tam32 {
+    değişken c = C::A;
+    c.yok();
+    [c][0].yok();
+    eşleş değer(c) { değer(q) => { q.yok(); } hiç => { } }
+    (|| 1).yok();
+    ver 0;
+}

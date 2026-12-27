@@ -668,7 +668,8 @@ T030, bilinmeyen özellik T031 verir. Sınır her kullanımda sorulur: işlev
 ve metot çağrısı, yapı tipi, yapı literali ve generic gövde içindeki çağrı.
 
 `uygula P için S`, `P`nin her yöntemini aynı alıcı, parametre ve dönüş
-tipiyle tanımlar; eksik ya da farklı yöntem T049’dur. Özellikte gövdesi
+tipiyle tanımlar; eksik, fazla ya da farklı yöntem T049’dur (özellikte
+olmayan yöntem `uygula S` içinde tanımlanır). Özellikte gövdesi
 yazılmış yöntem varsayılandır, `uygula` içinde yazılmayınca o koşar. Bir
 tipte aynı adlı iki yöntem T024’tür; `uygula K<tam64>` ile `uygula
 K<metin>` de aynı tipi paylaşır. `K<tam64>` için tanımlanan yöntem başka
@@ -734,6 +735,27 @@ işlev main() -> tam32 {
 işlev main() -> tam32 {
     değişken y: Yön = Yön::Git;
     ver 0;
+}
+```
+
+Desen de yük sayısına uyar: `değer`, `tamam` ve `hata` tek ad alır (M003).
+Bir çeşitte aynı varyant, bir yapıda ya da yapı literalinde aynı alan iki
+kez yazılamaz (T024).
+
+<!-- ret M003 satir=3 -->
+```kemgu
+işlev main() -> tam32 {
+    değişken s: seçimlik<tam32> = değer(1);
+    eşleş s { değer(a, b) => { ver a; } hiç => { ver 0; } }
+}
+```
+
+<!-- ret T024 satir=3 -->
+```kemgu
+yapı Nokta { x: tam32; }
+işlev main() -> tam32 {
+    değişken n = Nokta { x: 1, x: 2 };
+    ver n.x;
 }
 ```
 
@@ -1272,6 +1294,8 @@ Birleştirme görevin bitmesini bekler. Sayılar kopyalanır.
 Yakalanan değişebilir dizi görev sürerken yalnız görevindir. Dizinin
 kendisine, ona ulaşan başka bir ada, yapıya, varyanta ya da kapanışa
 dokunmak L002’dir; yardımcı işlev ve döngü turu ayrıcalık getirmez.
+Aynı dizi bir çağrının iki parametresine verilebilir; işlev bunlardan
+birini göreve ya da kanala veriyorsa L002’dir.
 Görev birleştirilince dizi geri gelir. Kanala gönderilen dizi geri gelmez.
 Görev kapanışı ve kanal öğesi başvuru taşıyamaz; yapı, dizi ya da
 kapanış içindeki başvuru da sayılır (DRF008).
@@ -1371,7 +1395,8 @@ gerçekzamanlı işlev say() -> tam32 {
 
 Kanal uçları `gönderen(k)` ve `alan(k)` çağrılarıyla seçilir.
 Kanal doğrudan uç tipindeki parametreye uydurulmaz. Alıcıdan gönderim
-ve göndericiden alım, uç işlev parametresi olsa da DRF007 ile reddedilir.
+ve göndericiden alım, uç işlev parametresi, alan ya da çağrı sonucu olsa
+da DRF007 ile reddedilir.
 
 <!-- kos cikis=0 -->
 ```kemgu

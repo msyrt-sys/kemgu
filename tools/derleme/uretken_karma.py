@@ -25,9 +25,7 @@ AD_HAVUZU = 'al ilk son gor v x y d o a b s u m k f q e r i c'.split()
 ADIM_SINIRI, CIKTI_SINIRI = 20000, 400
 TIP_GENISLIGI = 40
 DUGUM_SINIRI, DEYIM_BUTCESI = 2500, 60     # ifade düğümü: program başına (aşan program atılır), deyim başına (aşınca yaprak)
-ACIK = ('yük', 'tekkez_dizi', 'görev_işlevde', 'kapanış_kapanış', 'hiç_desen', 'işlevli_ref', 'yapı_desen',
-        'metot_bağlam', 'alan_bağlam', 'desen_tip',
-        'ref_kapanış', 'metin_desen', 'iki_tip')
+ACIK = ('yük', 'görev_işlevde', 'ref_kapanış', 'iki_tip')     # G237, G237, G234, G234
 
 
 class Olmaz(Exception):
@@ -146,7 +144,6 @@ class V:
         V._n += 1
         self.ad, self.t, self.ref, self.kilit, self.kacmaz, self.no = ad, t, ref, kilit, kacmaz, V._n
         self.deger = None     # üst düzey `sabit`
-        self.zayif = False    # `desen_tip`: desenle bağlanan generic tipli ad
 
 
 class Bildirim:
@@ -474,7 +471,7 @@ class Uretici:
         return self.yol_kok(v)
 
     def degisken_oku(self, t, kacan=True):
-        a = self.gorunen(lambda v: v.t == t and not (kacan and v.kacmaz) and not (v.ref and 'işlevli_ref' in self.kacin and islevli(t)))
+        a = self.gorunen(lambda v: v.t == t and not (kacan and v.kacmaz))
         return self.oku(self.r.choice(a)) if a else None
 
     def ifade1(self, t, d):
@@ -650,8 +647,6 @@ class Uretici:
 
     def i_kap(self, t, d):
         """Görünen bir kapanışı ya da yapı alanındaki kapanışı çağır."""
-        if t[0] == 'İ' and 'kapanış_kapanış' in self.kacin:
-            raise Olmaz
         a = self.gorunen(lambda v: v.t[0] == 'İ' and v.t[2] == t)
         if a:
             f = self.yol_kok(v := self.r.choice(a))
@@ -708,8 +703,6 @@ class Uretici:
 
     def gorev_cifti(self, b, m):
         dizili = lambda t: t is not None and iceren(ik(t, m), lambda x: x[0] in ('Dizi', 'T'))
-        if 'işlevli_ref' in self.kacin and any(v.ref for v in b.par) and islevli(ik(b.ret, m)):
-            raise Olmaz
         if 'ref_kapanış' in self.kacin and any(v.ref == 'm' for v in b.par) and any(v.t is not None and islevli(ik(v.t, m)) for v in b.par):
             raise Olmaz
         if 'iki_tip' in self.kacin and len(b.tps) > 1 and any(v.t is not None and v.t[0] == 'İ' for v in b.par) and any(
@@ -732,7 +725,7 @@ class Uretici:
         for v in par:
             t = ik(v.t, m)
             if v.ref:
-                aday = self.gorunen(lambda x: x.t == t and x.no not in kul and (v.ref == 'r' or not x.kilit and x.ref != 'r') and not (x.kacmaz and v.ref == 'm') and not x.zayif)
+                aday = self.gorunen(lambda x: x.t == t and x.no not in kul and (v.ref == 'r' or not x.kilit and x.ref != 'r') and not (x.kacmaz and v.ref == 'm'))
                 if not aday:
                     raise Olmaz
                 x = self.r.choice(aday)
@@ -789,7 +782,7 @@ class Uretici:
             if al.tur == 'yapı':
                 al = self.tipli(al)
         self.gorev_cifti(b, m)
-        k, p = self.argumanlar(b.par[1:], m, d, not m and (al.tur == 'ad' and not al.v.zayif and s[0] == 'B' and s[1].tur == 'yapı' or 'metot_bağlam' not in self.kacin), 1)
+        k, p = self.argumanlar(b.par[1:], m, d, not m, 1)
         self.bulas(b)
 
         def f(o, k):
@@ -1016,7 +1009,7 @@ class Uretici:
         h, kor = self.yol(True)
         if islevli(h.t):      # yerel kapanış başvurulan nesneye kaçabilir (G004/G006)
             raise Olmaz
-        n = self.ifade(h.t, 2, self.baglamli(h))
+        n = self.ifade(h.t, 2)
         if h.tur == 'göz' and self.sans(.3):
             def yaz(o, k):
                 x, v = k[0].ev(o), kopya(k[1].ev(o))
@@ -1032,7 +1025,7 @@ class Uretici:
         h, kor = self.yol(lambda t: (t[0] not in 'BT' or t[0] == 'B' and t[1].tur != 'yapı') and not islevli(t))
         if not kor:
             raise Olmaz
-        s = [N(None, [0, ' = ', 1, ';'], [h, self.ifade(h.t, 2, self.baglamli(h))], self.f_ata, False, 'atama')]
+        s = [N(None, [0, ' = ', 1, ';'], [h, self.ifade(h.t, 2)], self.f_ata, False, 'atama')]
         if h.t[0] == 'Dizi':
             s.append(self.ekle_deyimi(h))
         if not opak(h.t) and not self.dosya:
@@ -1046,7 +1039,7 @@ class Uretici:
             if len(x) > 60:
                 raise Atla('uzun dizi')
             x.append(v)
-        return N(None, ['dizi_ekle(', 0, ', ', 1, ');'], [h, self.ifade(h.t[1], 2, self.baglamli(h) or h.tur == 'alan' and 'alan_bağlam' not in self.kacin)], f, False, 'dizi_ekle')
+        return N(None, ['dizi_ekle(', 0, ', ', 1, ');'], [h, self.ifade(h.t[1], 2)], f, False, 'dizi_ekle')
 
     def d_ekle(self, d):
         h, kor = self.yol(lambda t: t[0] == 'Dizi' and not islevli(t))
@@ -1172,7 +1165,6 @@ class Uretici:
             if self.sans(.12):
                 return ('_', lambda v, o: True, [])
             v = V(self.ad(), x, kilit=x[0] == 'İ')
-            v.zayif = self.zayif_mi(x)
             if any(v.ad == w.ad for w in self.desen_ad):
                 v.ad = f'p{v.no}'
             self.desen_ad.append(v)
@@ -1187,7 +1179,7 @@ class Uretici:
             if not yuk:
                 return [(yol, lambda v, o: v[0] == ad, [])]
             ayir = r.randrange(len(yuk)) if d > 0 and self.sans(.4) else -1
-            if ayir >= 0 and (yuk[ayir][0] in ('T', 'İ') or yuk[ayir][0] == 'seçimlik' and 'hiç_desen' in self.kacin):
+            if ayir >= 0 and yuk[ayir][0] in ('T', 'İ'):
                 ayir = -1
             kume = self.desenler(yuk[ayir], d-1) if ayir >= 0 else [None]
             kol = []
@@ -1199,9 +1191,9 @@ class Uretici:
                             lambda v, o, p=p: v[0] == ad and all(q[1](y, o) for q, y in zip(p, v[1:])), [b for q in p for b in q[2]]))
             return kol
         self.isaret('desen:'+(t if isinstance(t, str) else t[0] if t[0] != 'B' else t[1].tur)+f':{d}')
-        if t in TAM or t == 'metin' and not ('metin_desen' in self.kacin and any(b.tur == 'çeşit' for b in self.bil)):
+        if t in TAM or t == 'metin':
             kol = []
-            for v in {abs(self.sayi(t).f(0, 0)) % (1 << TAM[t][0]-1) if t in TAM else self.lit(t).f(0, 0) for _ in range(r.randrange(1, 3))}:
+            for v in dict.fromkeys(abs(self.sayi(t).f(0, 0)) % (1 << TAM[t][0]-1) if t in TAM else self.lit(t).f(0, 0) for _ in range(r.randrange(1, 3))):   # küme sırası süreçten sürece değişir
                 kol.append((f'"{v.decode()}"' if t == 'metin' else str(v), lambda y, o, v=v: y == v, []))
             return [*kol, bagla(t)]
         if t == 'mantıksal':
@@ -1215,11 +1207,9 @@ class Uretici:
             if t[1].tur == 'çeşit':
                 return [y for a, yuk in t[1].var for y in varyant(f'{t[1].im}::{a}', a, [ik(x, m) for x in yuk])]
             alan = [(a, V(a, ik(x, m), kilit=ik(x, m)[0] == 'İ')) for a, x in t[1].alan]
-            if any(w.ad == a for a, _ in alan for w in self.desen_ad) or t[2] and 'yapı_desen' in self.kacin and any(v.t[0] in ('B', 'Dizi') for _, v in alan):
+            if any(w.ad == a for a, _ in alan for w in self.desen_ad):
                 return [bagla(t)]
             self.desen_ad += [v for _, v in alan]
-            for _, v in alan:
-                v.zayif = self.zayif_mi(v.t)
 
             def f(y, o):
                 for a, v in alan:
@@ -1227,19 +1217,6 @@ class Uretici:
                 return True
             return [(f'{t[1].im} {{ '+', '.join(a for a, _ in alan)+' }', f, [v for _, v in alan])]
         return [bagla(t)]
-
-    def zayif_mi(self, t):
-        return 'desen_tip' in self.kacin and t not in SKALER
-
-    @staticmethod
-    def zayif_kok(x):
-        while x.v is None and x.k:
-            x = x.k[0]
-        return x.v is not None and x.v.zayif
-
-    def baglamli(self, h):
-        """Atama/ekleme hedefi değerine tip bağlamı verir mi."""
-        return not self.zayif_kok(h) and not (h.tur == 'göz' and h.k[0].tur == 'göz' and 'alan_bağlam' in self.kacin) and (h.tur != 'alan' or 'alan_bağlam' not in self.kacin or h.t in SKALER)
 
     def eslesen_tip(self):
         for _ in range(10):
@@ -1365,7 +1342,7 @@ class Uretici:
         t = self.tip(2, False)
         if t[0] == 'T' or self.kisitli:
             raise Olmaz
-        n, b = self.ifade(t, 2, not isinstance(t, tuple) or 'tekkez_dizi' not in self.kacin), self.ad('b')
+        n, b = self.ifade(t, 2), self.ad('b')
         v = V(self.ad(), t)
         k = self.r.randrange(3)
         kos = self.ifade('mantıksal', 1)
