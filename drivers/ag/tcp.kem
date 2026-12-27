@@ -114,6 +114,12 @@ genel işlev tcp_oku(s: &değişken TcpBag,b: Dizi<dtam8>,ofs: tam32,n: tam32) -
 }
 genel işlev tcp_kapat_iste(s: &değişken TcpBag) { s.kapat=doğru; }
 işlev tcp_zaman_bekle(s: &değişken TcpBag,ms: tam64) { s.durum=TCP_SURE_BEKLE; s.son_ms=ms+4000; }
+// Yalnız iki FIN'i de tamamlanmış ve verisi tükenmiş bir bağ yer açabilir.
+// Son ACK daha çıkmadıysa ya da yinelenen FIN yeni bir ACK bekliyorsa koru.
+genel işlev tcp_bosaltma_vadesi(s: &TcpBag) -> tam64 {
+    eğer s.durum!=TCP_SURE_BEKLE veya s.onay veya s.rx_boy!=0 veya s.tx_boy!=0 veya s.tx_ucus!=0 { ver 0; }
+    ver s.son_ms;
+}
 genel işlev tcp_sure(s: &değişken TcpBag,ms: tam64) {
     eğer s.son_ms!=0 ve ms>=s.son_ms {
         eğer s.durum!=TCP_SURE_BEKLE { s.hata_kodu= -110; } s.durum=TCP_KAPALI; s.son_ms=0;

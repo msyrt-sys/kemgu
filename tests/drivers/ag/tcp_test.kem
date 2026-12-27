@@ -1,4 +1,4 @@
-kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_FIN_1, TCP_KAPANIYOR, TCP_SURE_BEKLE, TCP_KAPALI, tcp_once, tcp_sira, tcp_yeni, tcp_aktif, tcp_cikar, tcp_baslik, tcp_bas_yaz, tcp_al, tcp_yaz, tcp_oku, tcp_kapat_iste, tcp_sure };
+kullan drivers::ag::tcp::{ TcpBag, TcpBaslik, TCP_BAGLI, TCP_FIN_1, TCP_KAPANIYOR, TCP_SURE_BEKLE, TCP_KAPALI, tcp_once, tcp_sira, tcp_yeni, tcp_aktif, tcp_cikar, tcp_baslik, tcp_bas_yaz, tcp_al, tcp_yaz, tcp_oku, tcp_kapat_iste, tcp_bosaltma_vadesi, tcp_sure };
 kullan drivers::ortak::bayt::{ bayt_sifir };
 işlev main() -> tam32 {
     değişken b: Dizi<dtam8> = bayt_sifir(1600);
@@ -29,9 +29,12 @@ işlev main() -> tam32 {
     eğer v.bayrak!=16 veya v.ack!=11 veya v.pencere!=248 { ver 14; }
     eğer tcp_oku(&değişken s,b,0,1024)!=1024 veya tcp_cikar(&değişken s,b,0,10)!=0 { ver 15; }
     n=tcp_bas_yaz(b,0,0,2,1,20,10,11,0,4,0); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken s,&v,b,0,11);
+    eğer tcp_bosaltma_vadesi(&s)!=0 { ver 24; }
     tcp_sure(&değişken s,4008);
     eğer s.durum!=TCP_SURE_BEKLE veya s.hata_kodu!=0 { ver 16; }
     eğer tcp_oku(&değişken s,b,0,1024)!=776 veya tcp_oku(&değişken s,b,0,1)!=0 { ver 17; }
+    // Python: 9+4000=4009. Henüz kapalı olmayan eski bağ, son okuma ile aday olur.
+    eğer tcp_bosaltma_vadesi(&s)!=4009 { ver 25; }
     tcp_sure(&değişken s,4009); eğer s.durum!=TCP_KAPALI { ver 9; }
 
     değişken dar: TcpBag = tcp_yeni(1,2,10,20,100,rx,tx);
@@ -54,10 +57,13 @@ işlev main() -> tam32 {
     eğer es.durum!=TCP_KAPANIYOR veya tcp_cikar(&değişken es,b,0,2)!=20 { ver 19; }
     n=tcp_bas_yaz(b,0,0,2,1,20,10,10,101,17,20); v=tcp_baslik(b,0,n,2,1); tcp_al(&değişken es,&v,b,0,3);
     eğer es.durum!=TCP_SURE_BEKLE veya es.alarm!=0 veya es.beklenen!=11 veya es.rx_boy!=0 { ver 20; }
+    eğer tcp_bosaltma_vadesi(&es)!=0 { ver 26; }
     eğer tcp_cikar(&değişken es,b,0,3)!=20 veya tcp_cikar(&değişken es,b,0,2000)!=0 { ver 21; }
     // Yine yinelenen FIN bekleme süresini yeniden başlatır.
     tcp_al(&değişken es,&v,b,0,3000); tcp_sure(&değişken es,4003);
     eğer es.durum!=TCP_SURE_BEKLE { ver 22; }
+    eğer tcp_bosaltma_vadesi(&es)!=0 { ver 27; }
+    eğer tcp_cikar(&değişken es,b,0,4004)!=20 veya tcp_bosaltma_vadesi(&es)!=7000 { ver 28; }
     tcp_sure(&değişken es,7000); eğer es.durum!=TCP_KAPALI { ver 23; }
     ver 0;
 }

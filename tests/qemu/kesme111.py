@@ -76,12 +76,16 @@ def kos(w, img, elf, cekirdek):
         ilk = adim(s, pid)
         kes(s, on+'hesap', b'KESME HESAP\n')
         s.yaz(b'\x03')
+        s.bekle(b'^C\n'+ISTEM)
+        s.komut('sonuc', b'130\n')
         s.komut('pwd', b'/\n')
         ikinci = adim(s, pid)
         assert ikinci > ilk, ('arka plan işi durdu', ilk, ikinci)
         # Arka plandaki hat da kabuğun işidir: istemden sonra gelen Ctrl+C onu bitirmez.
         no = int(re.search(rb'IS %(\d+)', s.komut(on+'gec | wc -c &'))[1])
         s.yaz(b'\x03')
+        s.bekle(b'^C\n'+ISTEM)
+        s.komut('sonuc', b'130\n')
         s.komut(f'onplan %{no}', b'4\n')
         # Öne alınan iş ön plandır.
         s.yaz(f'onplan %{pid}\n'.encode())

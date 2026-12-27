@@ -8,3 +8,9 @@
 - 19.31 sonrası sekiz kapıda tekrarları başlattım. İlk yüklü turda GOP renkleri, çocuk çıkışları, klavye, fare, PS/2, disk ve görev sayaçlarında kayıp kanıtı çıkmadı. Tam sayılar kapanış tablosunda.
 - 19.51'de `tests/qemu/bekle111.py` geçti. QMP durumu prelaunch olan iki vCPU'lu gerçek konukta bekleme 15,00 saniyede kesildi. Sanal saatli testler ilerleyen, duran, gerileyen, sahte ilerlemeli ve kapanan süreçleri ayırdı.
 - 19.52'de `python3 -B tools/kapi/kapi_secici.py --taban 6a66301d` sonucu `test_tumu` oldu. Paralel koşum kuralı gereği bu seçimi çalıştırmadım. Bölüm kapılarını doğrudan koştum.
+
+## C · Ağ kapanışı ve kabuk kesmesi
+
+- 19.39'da x86 üzerinde bir kalıcı bağlantı açıkken 32. kısa bağlantı sıfırlandı. ARM64 aynı koşulda 500 yanıtı verdi. 19.43'te eski iki kabuğun kesme sınaması kırmızıydı.
+- 19.49–19.51 arasında `python3 tests/qemu/kapanis111.py` ile x86_64 üzerinde iki alt deneyi ayrı, aarch64 üzerinde birlikte çalıştırdım. İkisi de geçti. `make -j1 calistir_arm_kesme111` ve ARM çekirdeğinin kendi açılış kontrolleri geçti.
+- 19.55'te `bash otomasyon/chatgpt/dogrula.sh tests/drivers/ag/tcp_test.kem` geçti. 20.00'de alım kuyruğu koşulunu geçici kopyada kaldırınca aynı test 24 ile durdu. Seçici yine `test_tumu` istedi, bu takım çalıştırılmadı.

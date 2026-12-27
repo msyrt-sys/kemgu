@@ -10,6 +10,17 @@ Bir örnekte SMP açılışı 16,488 konak saniyesi aldı, en yoğun vCPU yalnı
 
 İzlenen kısa beklemelerde ilerleme bütçesi yenilenebilir. vCPU ve çıktı birlikte durunca en geç 15 saniye, sahte ilerleme sürse de en geç 55 saniye sonra hata verilir. Bu sınır tek bekleme içindir. QMP çağrısının kendisi veya tüm kapının süresi için garanti vermez. Süresi deneyin parçası olan boşta gözlemler aynı kaldı.
 
+## C · G244 ve G246
+
+| Makine | Önce, bir kalıcı bağlantı açık | Sonra | Yakalanan TCP kesiti | RST |
+|---|---|---|---:|---:|
+| x86_64 | 32. kısa istekte bağlantı sıfırlandı | 500 kısa ve aynı kalıcıda iki yanıt | 6.805 | 0 |
+| ARM64 | 500 kısa ve aynı kalıcıda iki yanıt | 500 kısa ve aynı kalıcıda iki yanıt | 7.693 | 0 |
+
+x86'da 32 yuva doluysa yalnız sahipsiz ve iki yönde kapanmış bağlar taranır. Okunmamış veri, gönderilecek veri, uçuşta veri veya gönderilmeyi bekleyen ACK varsa bağ korunur. Uygun bağlar arasından dört saniyelik vadesi ilk dolacak olanın yuvası yeniden kullanılır. Normal durumda süre korunur. ARM64'te sorun üremedi. Kâhin yanıtları bayt düzeyinde, açılış ve kapanışları paket kaydında denetler. Bu deney gecikmiş paketlerin her olası sıralamasını kapsamaz.
+
+Seri istemde Ctrl+C satırı temizler. Açıkça beklenen arka plan işinde yalnız bekleme iptal edilir. Her ikisinde sonuç 130'dur. Kâhin aynı PID'yi süreç listesinde bulur, sonlandırır ve toplar. ARM64 ön plan ELF kesmesinin 143 kuralı bir ve dört vCPU'da ayrıca doğrulandı.
+
 ## 1.0 sonrası
 
 Bu çalışmada 1.0 hedefleri dışına çıkan yeni bir özellik eklenmedi.
