@@ -3,6 +3,7 @@ nokta	girdi	kip	sınıf	asıl	tekil
 41287401	bozma/16773	--checkdump	aynı	T001:3:13	T001:3:13
 144819251	garanti/modul/23 nitelikli	--checkdump	gizli	T013:5:145	T001:5:144
 207840962	test/check_korpus/tc172_01_yinelenen_bildirim.kem	--checkdump	değişti	T049:8:5,T024:11:36,M003:13:17,M003:15:17,M003:15:36,T024:4:25	T024:11:36,M003:13:17,M003:15:17,M003:15:36,T024:4:25
+255171790	test/check_korpus/tc181_02_ozellik_parametre_siniri_red.kem	--checkdump	değişti	T020:8:115,T011:11:20,T048:12:17,T030:13:12,T030:14:12,T030:15:12,T030:15:15,T030:16:19,T030:17:15,T030:18:26	T020:8:115,T011:11:20,T030:13:12,T030:14:12,T030:15:12,T030:15:15,T030:16:19,T030:17:15,T030:18:26
 265027626	garanti/ihlal/C dizi tip	--checkdump	gizli	T013:13:126	T001:13:97
 296261001	test/check_korpus/tc142_02_sarma_literal_red.kem	--checkdump	gizli	T043:3:46,T013:4:46,T043:5:50,T001:6:5,T043:8:27,T001:9:5	T043:3:46,T001:4:5,T043:5:50,T001:6:5,T043:8:27,T001:9:5
 317055730	bozma/4503	--checkdump	aynı	T020:6:5	T020:6:5
