@@ -86,3 +86,28 @@ işlev main() -> tam32 {
 -1
 -1
 ```
+
+## Alıştırma 1
+
+Puanları 7, 2 ve 2 olan adaylardan ilk en küçük puana sahip olanın
+dizinini bul. Dizinler sıfırdan başlıyor. Eşitlikte seçimin değişmemesi
+için hangi karşılaştırmayı kullanırsın?
+
+[Çözümü aç](cozumler.md#ders-17-1)
+
+## Alıştırma 2
+
+`000000042` ve `0000000042` aynı sayıyı gösteriyor. Dokuz basamaklık
+kısa yoldan hangisi geçer? Rakam sayısını sayının değerinden ayrı izle.
+
+[Çözümü aç](cozumler.md#ders-17-2)
+
+## Alıştırma 3
+
+Beş koşum 4242, 4280, 4191, 4310 ve 4230 milisaniye sürdü.
+Ortanca değeri bul. En yavaş koşum 9000 milisaniye sürseydi
+ortanca değişir miydi?
+
+[Çözümü aç](cozumler.md#ders-17-3)
+
+[İlk bölüme dön](01-baslangic.md)

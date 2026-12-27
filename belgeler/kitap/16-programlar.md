@@ -149,4 +149,4 @@ kaçırılır? Çıktının tamamını yazdır.
 
 [Çözümü aç](cozumler.md#ders-16-3)
 
-[İlk bölüme dön](01-baslangic.md)
+[Sonraki bölüm · Hızlı program yazmak](17-hizli-program.md)
