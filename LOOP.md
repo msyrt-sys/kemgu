@@ -6466,6 +6466,9 @@
   (`--llvm-konak`) `ici_sinir` ve `ici_ekle_yaz` dallarını bozuyor; 13 koruma noktasının 13'ü yakalandı.
   Tam takım (4e907379, Spark + G6): bütün kapılar koştu, 2 kırmızı, tek neden: konuk IR çeviricisi (`ir_elf.kem`, `ir_kesir.c`) yeni `fcmp une`yi (kesirli `!=`, NaN) tanımıyordu.
   Çeviriciye eklendi, `kesir_nan` örneği iki mimaride koşuyor; `calistir_kem_os_arm_ag` ve `calistir_bm_x86_boru` yeşil. Ders: derleyicinin yeni IR biçimi konuk çeviriciyi de bağlar.
+  CI üç kusur daha buldu. (1) D-1194: `alwaysinline` dizi yardımcıları `-O0`da da açıldığı için `ifade_uret_ic`in çerçevesi 7 → 24 KB, `-O0` kuşağın yığın ihtiyacı 477 → 1366 KB
+  oldu ve Windows'ta (1 MB) taştı; `inlinehint` ile 477 KB. `-O2`de beş program ve derleyici süresi ölçü gürültüsü içinde aynı, programlarda çağrı olarak kalan yardımcı 0.
+  Sabit nokta kapısı artık 900 KB yığınla koşar. (2) `D107_ON` QEMU yoksa boştu, kapı haritası CI'da farklı üretiliyordu. (3) `ir_isaretle.py` `\r\n` satır sonunu tanımıyordu.
 - 2026-12-27 (H5) D-1195: G6'da (gerçek donanım, AMT SOL) kabuk çıktısının ortasından bayt düşüyordu (`KABUK_HAZIR` → `UK_HAZIR`). `kem_uart_pci_yaz` 2 ms dolu kalan uçta baytı atıyordu;
   canlı uç artık 100 ms beklenir, açılmayan uç tıkalı sayılıp beklemeden atlanır (panik yolunun toplam beklemesi bir sınır). `tests/yuk/uart_tikanma.py` (`calistir_yuk_arac`): 20 ms dolu
   uçta kayıp 0, üç sabotaj kırmızı. Yük altında yanlış kırmızı: `calistir_arm_masa103` beklemeleri 4 → 20 sn; `calistir_arm_girdi89` kayıp denetimi aynı, hız sınırı konak yükü

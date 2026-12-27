@@ -1,4 +1,4 @@
 # sha256 (açılmış IR)  dosya. Üretim: tools/tohum/yenile.sh
-144153f50e71ee65edf02522871844d230f064166f9624d63ed608e9f8d53a84  codegen.aarch64-unknown-linux-gnu.ll
-6d665395fe3c3512ebee3d055082aa40060076b10af2837c551d40eed38a57a9  codegen.x86_64-pc-linux-gnu.ll
-c31589f0f482a7029332ec9850fa2bdd18cdcb5a4c6dfc77b277e8deadd586d4  codegen.x86_64-pc-windows-gnu.ll
+1b97696ae3eb69e1ccf4c7d767225a4c5b260056bda559a879a2e9bdc39e5ca8  codegen.aarch64-unknown-linux-gnu.ll
+58521eb8767870566c9bea62916f99c68c609c47703e0dec596ecbe9c77f7f65  codegen.x86_64-pc-linux-gnu.ll
+59ce00e7405e0a8e6c988025ba9e49e97cdc49b31fc087e1cc62572d7ad5ce00  codegen.x86_64-pc-windows-gnu.ll

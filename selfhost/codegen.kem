@@ -10085,7 +10085,8 @@ işlev kosul_i1(p: &değişken Ayr, c: metin) -> metin {
 }
 
 // [G211] DİZİ ERİŞİMİ SATIR İÇİNDE. Barındırılan hedefte öğe okuma/yazma/ekleme ve boy, çalışma zamanı çağrısı yerine modül
-// sonunda yazılan `alwaysinline` yardımcılardır. `KdlDizi` yerleşimi (veri 0 · boyut 8 · kapasite 12 · eleman_byte 16) IR'da
+// sonunda yazılan `inlinehint` yardımcılardır (D-1194: `alwaysinline` -O0'da da açılır, özyinelemeli işlevin
+// yığın çerçevesini 7'den 24 KB'a çıkarır; Windows'un 1 MB yığını taşıyordu). `KdlDizi` yerleşimi (veri 0 · boyut 8 · kapasite 12 · eleman_byte 16) IR'da
 // YALNIZ `ici_*` işlevlerinde geçer; C tarafı `kdl_dizi.inc`te aynı sayıları `_Static_assert` ile tutar.
 // GÜVENLİK (D-069): `i <u boyut` denetimi (`i < 0` ile `i >= boyut` birlikte; boyut hiç eksi olmaz, D-579) her okuma ve
 // yazmanın ÖNÜNDEDİR. Tutmazsa aynı çalışma zamanı işlevi çağrılır (panik iletisi ve çıkış kodu onundur), dönerse `llvm.trap`.
@@ -10115,7 +10116,7 @@ işlev metin_esit_ad(p: &değişken Ayr) -> metin {   // ilk baytı satır için
     ver "kdl.esit";
 }
 işlev ici_esit_yaz() -> tam32 {
-    ysat("define internal i1 @kdl.esit(ptr %a, ptr %b) alwaysinline {");
+    ysat("define internal i1 @kdl.esit(ptr %a, ptr %b) inlinehint {");
     ysat("giris:");
     ysat("  %e = icmp eq ptr %a, %b");
     ysat("  br i1 %e, label %bir, label %ayri");
@@ -10250,7 +10251,7 @@ işlev ici_yardimcilar(p: &değişken Ayr) -> tam32 {
 }
 işlev ici_tb(a: metin, ad: metin, son: metin) -> tam32 { yaz_str(a); yb(34); yaz_str(ad); yb(34); ysat(son); ver 0; }
 işlev ici_boy_yaz() -> tam32 {
-    ysat("define internal i32 @kdl.boy(ptr %d) alwaysinline {");
+    ysat("define internal i32 @kdl.boy(ptr %d) inlinehint {");
     ysat("giris:");
     ici_baslik();
     ysat("  ret i32 %n");
@@ -10267,9 +10268,9 @@ işlev ici_islem_yaz(islem: metin, t: metin, ad: metin) -> tam32 {
     değişken okur: mantıksal = metin_esit(islem, "al");
     yaz_str("define internal "); eğer okur { yaz_str(w); } değilse { yaz_str("void"); }
     yaz_str(" @"); yaz_str(ad);
-    eğer okur { ysat("(ptr %d, i32 %i) alwaysinline {"); }
-    değilse eğer metin_esit(islem, "yaz") { isat("(ptr %d, i32 %i, #W %w) alwaysinline {", t, b, r, w); }
-    değilse { isat("(ptr %rho, ptr %d, #W %w) alwaysinline {", t, b, r, w); }
+    eğer okur { ysat("(ptr %d, i32 %i) inlinehint {"); }
+    değilse eğer metin_esit(islem, "yaz") { isat("(ptr %d, i32 %i, #W %w) inlinehint {", t, b, r, w); }
+    değilse { isat("(ptr %rho, ptr %d, #W %w) inlinehint {", t, b, r, w); }
     ysat("giris:");
     eğer yapi { isat("  %s = alloca #T", t, b, r, w); }
     eğer metin_esit(islem, "ekle") { ver ici_ekle_yaz(t, b, r, w, yapi, dar); }
