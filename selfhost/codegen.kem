@@ -17753,6 +17753,17 @@ işlev tah_yukselt_emit(p: &değişken Ayr, deger: tam32, v: metin, vt: metin, h
     ver yeni;
 }
 
+işlev tah_sec(p: &değişken Ayr, k: metin, a: metin, b: metin) -> metin {
+    değişken r: metin = reg_str(yeni_reg(p));
+    yaz_str("  "); yaz_str(r); yaz_str(" = select i1 "); yaz_str(k); yaz_str(", ptr "); yaz_str(a); yaz_str(", ptr "); yaz_str(b); yb(10);
+    ver r;
+}
+// İşlevin tahsis ettiği bölgenin kullanılan baytı.
+işlev tah_ust_kullanim(p: &değişken Ayr) -> metin {
+    değişken a: metin = reg_str(yeni_reg(p));
+    yaz_str("  "); yaz_str(a); yaz_str(" = call i64 @kdl_bolge_kullanim(ptr "); yaz_str(p.rho_ref); yaz_str(")"); yb(10);
+    ver a;
+}
 işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     tah_hazirla(p);
     değişken kreg: Dizi<metin> = [];
@@ -17769,15 +17780,31 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     p.tah_gerek = 1;
     değişken rs: metin = reg_str(yeni_reg(p));
     değişken es: metin = reg_str(yeni_reg(p));
-    değişken r0: metin = reg_str(yeni_reg(p));
-    değişken e0: metin = reg_str(yeni_reg(p));
     yuva_ac(p, rs, "ptr");
     yuva_ac(p, es, "i64");
     yaz_str("  call void @kdl_tahliye_etkinlestir()"); yb(10);   // [D-838] elle başlık → küresel
-    yaz_str("  "); yaz_str(r0); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
-    yaz_str("  store ptr "); yaz_str(r0); yaz_str(", ptr "); yaz_str(rs); yb(10);
+    değişken e0: metin = reg_str(yeni_reg(p));
     yaz_str("  "); yaz_str(e0); yaz_str(" = call i64 @kdl_tahliye_esik_ilk()"); yb(10);
-    yaz_str("  store i64 "); yaz_str(e0); yaz_str(", ptr "); yaz_str(es); yb(10);
+    // [D-1166] G139: konakta R, döngü işlevin bölgesinde eşik kadar yer harcayınca açılır; o zamana dek döngü sıradan döngü gibi
+    // tahsis eder. Birkaç turda `ver` ile çıkan döngü bölge açmaz, çağırana bir şey bağlamaz. Geçişten önceki nesneler, döngüden önce
+    // kurulmuş olanlarla aynı yerdedir (R dışı). Çekirdekte `kdl_bolge_kullanim` blokları gezer: orada R baştan açılır.
+    değişken gec: mantıksal = metin_icerir(p.hedef_triple, "-none") == yanlış;
+    değişken b0: metin = "";
+    değişken eb: metin = "";   // yuva: bu döngünün eşik tabanı
+    eğer gec {
+        eb = reg_str(yeni_reg(p));
+        yuva_ac(p, eb, "i64");
+        b0 = tah_ust_kullanim(p);
+        değişken t0: metin = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(t0); yaz_str(" = add i64 "); yaz_str(b0); yaz_str(", "); yaz_str(e0); yb(10);
+        yaz_str("  store ptr null, ptr "); yaz_str(rs); yb(10);
+        yaz_str("  store i64 "); yaz_str(t0); yaz_str(", ptr "); yaz_str(es); yb(10);
+    } değilse {
+        değişken r0: metin = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(r0); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
+        yaz_str("  store ptr "); yaz_str(r0); yaz_str(", ptr "); yaz_str(rs); yb(10);
+        yaz_str("  store i64 "); yaz_str(e0); yaz_str(", ptr "); yaz_str(es); yb(10);
+    }
     // [D-840] iç içe tahliye döngüsü: önceki etkin bölge/çerçeve `ver`de geri yüklenir
     değişken onr: metin = reg_str(yeni_reg(p));
     değişken onu: metin = reg_str(yeni_reg(p));
@@ -17794,12 +17821,23 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     yaz_str("  "); yaz_str(rc); yaz_str(" = load ptr, ptr "); yaz_str(rs); yb(10);
     değişken fa: metin = reg_str(yeni_reg(p));   // [D-840] döngü çerçevesi: ham yazım hedefinin yığın üst sınırı
     yaz_str("  "); yaz_str(fa); yaz_str(" = call ptr @llvm.frameaddress.p0(i32 0)"); yb(10);
-    yaz_str("  call void @kdl_tahliye_dongu_gir(ptr "); yaz_str(rc); yaz_str(", ptr "); yaz_str(fa); yaz_str(")"); yb(10);
+    değişken faz: metin = "";
+    değişken rr: metin = rc;
+    değişken ga: metin = rc;
+    değişken gf: metin = fa;
+    eğer gec {   // R yok: ham yazım koruması önceki etkin bölgeninki kalır
+        faz = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(faz); yaz_str(" = icmp eq ptr "); yaz_str(rc); yaz_str(", null"); yb(10);
+        rr = tah_sec(p, faz, p.rho_ref, rc);
+        ga = tah_sec(p, faz, onr, rc);
+        gf = tah_sec(p, faz, onu, fa);
+    }
+    yaz_str("  call void @kdl_tahliye_dongu_gir(ptr "); yaz_str(ga); yaz_str(", ptr "); yaz_str(gf); yaz_str(")"); yb(10);
     p.tahliye_onr = onr; p.tahliye_onu = onu;
     değişken eski_ref: metin = p.rho_ref;
     değişken eski_yerel: metin = p.rho_yerel;
     p.tahliye_R = rc; p.tahliye_ust = eski_ref; p.tahliye_gyerel = eski_yerel;
-    p.rho_ref = rc; p.rho_yerel = rc;
+    p.rho_ref = rr; p.rho_yerel = rr;
     değişken dss_n: tam32 = p.yuva_say;
     değişken dss: metin = yigin_kaydet(p);
     p.dongu_d = p.dongu_d + 1;
@@ -17815,6 +17853,37 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
     eğer p.dongu_d == 0 { p.rho_iter = ""; }
     p.rho_ref = eski_ref; p.rho_yerel = eski_yerel;
     p.tahliye_R = ""; p.tahliye_ust = ""; p.tahliye_gyerel = "";
+    eğer (p.bb_term == 0) ve gec {   // R henüz yok: eşik aşıldıysa aç
+        değişken L0: metin = yeni_label(p);
+        değişken L1: metin = yeni_label(p);
+        değişken Lac: metin = yeni_label(p);
+        yaz_str("  br i1 "); yaz_str(faz); yaz_str(", label %"); yaz_str(L0); yaz_str(", label %"); yaz_str(L1); yb(10);
+        p.bb_term = 1;
+        etiket_yaz(p, L0);
+        değişken u0: metin = tah_ust_kullanim(p);
+        değişken e1: metin = reg_str(yeni_reg(p));
+        değişken c0: metin = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(e1); yaz_str(" = load i64, ptr "); yaz_str(es); yb(10);
+        yaz_str("  "); yaz_str(c0); yaz_str(" = icmp ugt i64 "); yaz_str(u0); yaz_str(", "); yaz_str(e1); yb(10);
+        yaz_str("  br i1 "); yaz_str(c0); yaz_str(", label %"); yaz_str(Lac); yaz_str(", label %"); yaz_str(Lhead); yb(10);
+        p.bb_term = 1;
+        etiket_yaz(p, Lac);
+        // Şimdiye dek kurulan durum R dışında kalır ama her tahliyede gezilir: taban onun boyudur, yoksa büyük durumda küçük çöp için sık
+        // tahliye olur. Eşik 0 (sınama) her turda tahliye demektir.
+        değişken gb: metin = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(gb); yaz_str(" = sub i64 "); yaz_str(u0); yaz_str(", "); yaz_str(b0); yb(10);
+        değişken gz: metin = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(gz); yaz_str(" = icmp eq i64 "); yaz_str(e0); yaz_str(", 0"); yb(10);
+        değişken gt: metin = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(gt); yaz_str(" = select i1 "); yaz_str(gz); yaz_str(", i64 0, i64 "); yaz_str(gb); yb(10);
+        değişken r0: metin = reg_str(yeni_reg(p));
+        yaz_str("  "); yaz_str(r0); yaz_str(" = call ptr @kdl_bolge_olustur()"); yb(10);
+        yaz_str("  store ptr "); yaz_str(r0); yaz_str(", ptr "); yaz_str(rs); yb(10);
+        yaz_str("  store i64 "); yaz_str(gt); yaz_str(", ptr "); yaz_str(eb); yb(10);
+        yaz_str("  store i64 "); yaz_str(gt); yaz_str(", ptr "); yaz_str(es); yb(10);
+        br_to(p, Lhead);
+        etiket_yaz(p, L1);
+    }
     eğer p.bb_term == 0 {
         değişken u: metin = reg_str(yeni_reg(p));
         değişken e: metin = reg_str(yeni_reg(p));
@@ -17843,6 +17912,15 @@ işlev tah_iken_uret(p: &değişken Ayr, idx: tam32) -> tam32 {
         iken k < dizi_boyut(p.br_reg) { br_birak(p, dizi_al(p.br_ad, k)); k = k + 1; }   // [D-1135] tamponlar taşındı, eskileri bırakıldı
         değişken e2: metin = reg_str(yeni_reg(p));
         yaz_str("  "); yaz_str(e2); yaz_str(" = call i64 @kdl_tahliye_esik_sonra(ptr "); yaz_str(r2); yaz_str(")"); yb(10);
+        eğer gec {
+            değişken f0: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(f0); yaz_str(" = load i64, ptr "); yaz_str(eb); yb(10);
+            değişken f1: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(f1); yaz_str(" = icmp ugt i64 "); yaz_str(e2); yaz_str(", "); yaz_str(f0); yb(10);
+            değişken f2: metin = reg_str(yeni_reg(p));
+            yaz_str("  "); yaz_str(f2); yaz_str(" = select i1 "); yaz_str(f1); yaz_str(", i64 "); yaz_str(e2); yaz_str(", i64 "); yaz_str(f0); yb(10);
+            e2 = f2;
+        }
         yaz_str("  store i64 "); yaz_str(e2); yaz_str(", ptr "); yaz_str(es); yb(10);
         br_to(p, Lhead);
     }

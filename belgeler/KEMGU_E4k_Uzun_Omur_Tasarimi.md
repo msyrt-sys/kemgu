@@ -308,6 +308,8 @@ A bunlara dokunmadan uygulanırsa **metin çöpü sızmaya devam eder**. Bu, A2'
 - **Yönlendirme tablosu (Cheney).** Aynı nesne bir kez kopyalanır; paylaşım ve döngüsel grafik
   korunur (`Dizi<Dugum>` kendi başlığını içerebilir). Ziyaret kümesi R dışı nesneleri de kapsar,
   böylece döngüsel bir R dışı grafikte izleme sonsuza dek yürümez.
+- **R geç açılır (konak, D-1166).** Döngü, işlevin bölgesinde eşik kadar yer harcayana dek sıradan döngüdür; birkaç turda `ver` ile
+  çıkan döngü bölge açmaz. Çekirdekte R döngü başında açılır.
 - **Kopyalar yeni bir R' bölgesine gider.** R topluca serbest bırakılır ve R' yeni döngü bölgesi
   olur.
 - **R dışındaki nesneler asla taşınmaz.** Ana bölgedeki açılış verisinin adresi bir tamsayıda
