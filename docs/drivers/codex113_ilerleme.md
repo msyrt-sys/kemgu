@@ -13,3 +13,12 @@ Alt yapım komutlarında `make -j2 -f Makefile -f tests/drivers/Makefile.drivers
 - Geçici kaynakta ayraç eşitliğini ters çevirme 1, sayıyı iki artırma 2, JSON LF yerine o 7,
   dizinde / yerine nokta 16 ile durdu. NUL yerine 1 yazınca dış bayt karşılaştırması reddetti.
 - 112'nin değişen sayaçları dört programda kaydedildi. Tablo kapanışta ayrı commit ile güncellenecek.
+
+## B · 22.57
+
+- `python3 -Bu tools/derleme/dongu113.py` iki ayrı tip grubunda 36 + 36 satır,
+  her iki işlem de 0 döndü. Ortak kabuktaki son tail komutunun yazımı hatalıydı.
+  İki hata günlüğü boş, TSV başlıkları hariç 72 ayrı çift doğrulandı.
+  Her satırda üç sürümün çıktısı, ayrıca iki sınır aşımının çıkışı ve tam panik metni eşit.
+- calistir_std113 geçti. Deney IR'sinde toplamayı çıkarmaya çevirince beklenen
+  33795 yerine -33795 alındı ve kapı reddetti. Dizi işini özgün boyunda da ölçtüm.

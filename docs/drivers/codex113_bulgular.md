@@ -48,3 +48,43 @@ tutamaçta geri veremeyiz. ikili_oku ve satir_oku bu nedenle olduğu gibi kaldı
   ayrı özel FILE üzerinde 64 KiB fread, C sütunu aynı FILE deneyi tek bayt fread.
   Bayt sayısı, toplam ve LF sayısı aynı. Bu kaba üst sınır, diziye ekleme ve satır
   ayırma maliyetlerini içermez. Çalışma zamanı değiştirilmedi.
+
+## B · H0, döngülerin LLVM çıktısı
+
+[72 biçimin sonuçları](codex113_dongu.tsv) üç ölçümün ortanca CPU sürelerini µs olarak verir.
+`python3 -Bu tools/derleme/dongu113.py --ir` her biçimin IR çiftini, optimize edilmiş hallerini ve
+clang 18 raporlarını build altında benzersiz dizine yazar. 65.536 eleman ve 512 dış tur,
+her tur bir elemanı değiştirir. İç içe biçim iki kez toplar. Kesirli elemanlar tam değerli,
+her eleman tam64'e çevrilerek toplanır. Kapanış diziyi yakalar. C karşılığı aynı veriyi ve
+işlemleri kullanır, tek bir düz döngü temelidir. Dizinin kurulumu ve süreç maliyeti dahildir.
+Raporlar -Rpass-missed ve -Rpass-analysis son grubundan, vektör kararı optimize IR'deki
+vector.reduce.add çağrısından gelir. İki test grubunun ölçülen süreçleri aynı çekirdeğe bağlandı.
+
+Ev dizinindeki örneğin ayırt edici özelliği tam64. Dalga 112'de tam32 kullanılıyor.
+tam64'te ayrı işlev ve main'de erişim doğrudan yükleme. tam32'de sınır denetimi elense bile
+eleman genişliği dalı ve noinline genel çağrı kalıyor. Dalga 112'nin 10 milyon × 900 işi
+beş turda 5.273.719 → 1.443.909 µs, C 1.389.164 µs. İki KEMGU tepe değeri de 40.856 KiB.
+Bu deneyi `python3 -Bu tools/derleme/tekrar113.py` çalıştırır.
+
+- Genişlik ailesinde 24 örnek, ortanca 4,37 kat. Deneyde aynı tip ve genişlikte üretildiği bilinen
+  diziler için `br i1 %k, label %hiz, label %genel` yerine `br label %hiz`.
+  Sınır için `icmp ult i32 %i, %n` ve panik dalı korunuyor. Genel derleyicide üretici
+  genişliği kanıtlanamıyorsa özgün yol gerekli. Parametre tipine tek başına güvenilemez.
+- Sabit üst sınır veya iki dizi için tur sayısı kanıtlanamıyor. Tek başına umin 4 örnek,
+  ortanca 2,51 kat. Genişlikle beraber 6 örnek, 3,90 kat. Önce `icmp slt i32 %i, 65536`
+  ve içeride her erişime sınır dalı. Sonra negatif olamayan uzunluklarda
+  `%son = call i32 @llvm.umin.i32(i32 %n, i32 65536)`, `icmp ult i32 %i, %son`.
+  İki dizide sabit yerine ikinci boy. Eksikse ilk geçersiz elemanda eski erişimi yap.
+  Min ve kuyruk kodu geçici KEMGU gövdesinden üretildi, iki karşılaştırma IR'de işaretsiz yapıldı.
+- Maliyet modeli kalan yazma, işlev çağrısı ve kesirli32 örneklerinde vektörü seçmeyebiliyor.
+  Geri kenardaki `br label %bbN` komutuna `!llvm.loop` üzerinden `llvm.loop.vectorize.width = 4`
+  ekledim. Tek başına 4, genişlikle 16, genişlik ve umin ile 2 örnekte ortanca kazanç sırasıyla
+  1,10, 1,03 ve 1,04 kat. En düşüğü 0,81. Bu ipucu genel kural olmamalı.
+- Başta 16, deneyde 72 vektörleşme. Her iki IR'de toplama erişimini i+1'e kaydıran ayrı ikili
+  i=65536, boyut=65536 ile aynı paniği verdi. Hız ölçümünde bu değişiklik yok.
+- Altı programın kendi işlevlerinde geri dalların kapladığı IR satırlarında üç aday var.
+  Depo 7 dar okuma ve 1 yazma, zamanlayıcı 16 dar okuma, sıkıştırma 8 dar okuma.
+  Depoda ayrıca 5 geniş okuma ve 1 geniş yazma. Diğer üçünde bu sayım sıfır.
+  kapi113.py içe alınacak yardımcıları ve kitaplık kodunu saymıyor. Gerçek bir hızlanma
+  sağlayacak umin veya VF4 örneği bu sayımla belirlenemez. Altı programın hiçbirine
+  doğrulanmamış genişlik varsayımı uygulanmadı.

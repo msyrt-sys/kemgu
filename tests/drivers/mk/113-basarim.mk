@@ -5,4 +5,5 @@ DALGA113_DAHIL := 1
 calistir_mmio_mock_test kapi_sinifi_derleyici: calistir_std113
 calistir_std113: build/kemgu$(EXE) build/kdl_runtime.o
 	@python3 -B -X utf8 tools/derleme/stdlib113.py
+	@python3 -B -X utf8 tools/derleme/kapi113.py
 endif
