@@ -1,0 +1,585 @@
+kapı grubu	kaynak	sabit bekleme (sn)
+1	tests/drivers/ag/dalga36_intel_qemu.py	8, 22, 25
+1	tests/drivers/ag/dalga36_ssh_qemu.py	15, 25, 40
+1	tests/drivers/ag/dalga37_arm_olcum_qemu.py	10, 30, 300
+1	tests/drivers/ag/dalga37_arm_pty_qemu.py	65
+1	tests/drivers/ag/dalga37_arm_qemu.py	8, 25, 65
+1	tests/drivers/ag/dalga37_kanal_qemu.py	10, 15, 20, 25, 30, 35, 45
+1	tests/drivers/ag/dalga37_kimlik_qemu.py	15, 20, 22, 25, 35
+1	tests/drivers/ag/dalga37_konak_qemu.py	15, 20, 25, 30, 35
+1	tests/drivers/ag/dalga37_openssh_qemu.py	10, 15, 20, 35
+1	tests/drivers/ag/dalga37_p256_qemu.py	15, 35
+1	tests/drivers/ag/dalga37_p256_vektor.py	90
+1	tests/drivers/ag/dalga37_sftp_qemu.py	10, 15, 20, 30, 35
+1	tests/drivers/ag/dalga37_sil_qemu.py	5, 15, 25, 35
+1	tests/drivers/ag/dalga37_spark_qemu.py	15, 25
+1	tests/drivers/ag/dalga37_ssh_qemu.py	15, 20, 25, 30, 40
+1	tests/drivers/ag/dalga37_tani_qemu.py	5, 15, 25, 35
+1	tests/drivers/ag/dalga37_yeniden_qemu.py	10, 12, 15, 20, 25
+1	tests/drivers/ag/dalga37_yon_qemu.py	2, 8, 10, 15, 20, 25, 30
+1	tests/drivers/ag/dalga39_guven_qemu.py	30
+1	tests/drivers/ag/dalga39_https_olcum.py	300, 600
+1	tests/drivers/ag/dalga39_https_qemu.py	5, 15, 20, 55
+1	tests/drivers/ag/dalga39_tls_keyupdate_qemu.py	5, 45
+1	tests/drivers/ag/dalga39_tls_negatif_qemu.py	5, 15, 45
+1	tests/drivers/ag/dalga39_tls_qemu.py	45
+1	tests/drivers/ag/dalga39_tls_sunucu_kahin.py	15
+1	tests/drivers/ag/dalga44_bag_qemu.py	5, 7, 8, 15, 20, 25
+1	tests/drivers/ag/dalga44_intel_qemu.py	10, 25, 35, 50
+1	tests/drivers/ag/dhcp_kira.py	7, 15
+1	tests/drivers/ag/http_kalici.py	12, 15, 20, 180
+1	tests/drivers/ag/tcp_coklu.py	10, 15, 20, 30
+1	tests/drivers/d70/iki.py	10, 15, 20
+2	tests/drivers/d70/kapi.py	10, 360
+1	tests/drivers/dalga23_yuk.py	0.2
+3	tests/drivers/dalga99/sabotaj.py	10
+1	tests/drivers/disk/dalga41_ag_kur_qemu.py	120, 180
+1	tests/drivers/disk/dalga41_bosta_qemu.py	10, 20
+1	tests/drivers/disk/dalga41_guncel_qemu.py	55, 70
+1	tests/drivers/disk/dalga41_kur_qemu.py	10, 15, 30, 70, 120
+1	tests/drivers/disk/dalga41_sifreli_kur_qemu.py	10, 25, 180
+1	tests/drivers/disk/dalga41_uzun_qemu.py	20, 25, 30
+1	tests/drivers/disk/dalga52_yedek_qemu.py	10, 30
+1	tests/drivers/disk/dalga52_zamanli_yedek.py	5, 12, 20
+1	tests/drivers/ekran/dalga25_ekran.py	10, 15
+1	tests/drivers/ekran/dalga36_vt_arm_kahin.py	45
+1	tests/drivers/ekran/dalga36_vt_kahin.py	5
+4	tests/drivers/fs/buyuk_disk_kahin.py	150
+1	tests/drivers/fs/dalga25_dosya.py	6
+1	tests/drivers/fs/dalga49_acilis_olcum.py	10, 45
+1	tests/drivers/fs/dalga49_arm_fs.py	10, 30
+1	tests/drivers/fs/dalga49_fsck_acilis.py	5
+1	tests/drivers/fs/dalga49_kesinti.py	10, 45
+1	tests/drivers/fs/ext2_buyuk_kahin.py	90
+1	tests/drivers/fs/ext2_meta_kahin.py	60
+5	tests/drivers/fs/guckes_kahin.py	5, 10, 15
+4	tests/drivers/fs/kabuk_gecikme.py	15, 45
+1	tests/drivers/fs/yavas_flush.py	10, 20, 30
+1	tests/drivers/gizli/hibrit.py	30
+1	tests/drivers/gizli/iki.py	15
+1	tests/drivers/gizli/qemu66.py	10, 15
+1	tests/drivers/kripto/dalga36_kripto_kahin.py	120
+1	tests/drivers/kripto/dalga36_rastgele_kahin.py	12, 45, 120
+1	tests/drivers/kripto/dalga39_kripto_qemu.py	120, 180
+1	tests/drivers/mavlink/kahin.py	8, 10, 15
+1	tests/drivers/mavlink/otp.py	15
+1	tests/drivers/mavlink/ucus_benzetici.py	15
+1	tests/drivers/mavlink/yer.py	10, 15
+1	tests/drivers/profil_kahin.py	15
+1	tests/drivers/ses/dalga44_kayit_qemu.py	5
+1	tests/drivers/ses/dalga44_masa_ses_qemu.py	15
+1	tests/drivers/ses/dalga44_pcm_qemu.py	10, 18
+1	tests/drivers/ses/dalga65.py	3, 5, 10, 18
+1	tests/drivers/tarayici/olcum.py	30
+1	tests/drivers/tarayici/olcum_t2.py	30
+1	tests/drivers/tarayici/olcum_t4.py	30
+6	tests/drivers/uart/arm80.py	5, 10, 25
+7	tests/drivers/uart/arm86.py	15
+7	tests/drivers/uart/arm93.py	5, 15
+8	tests/drivers/uart/bag78.py	5, 10, 15, 25, 80
+9	tests/drivers/uart/bozuk86.py	15, 120
+1	tests/drivers/uart/dalga36_ag_acilis_qemu.py	3, 5, 60
+1	tests/drivers/uart/dalga36_donanim_paket.py	5, 15, 45, 100
+1	tests/drivers/uart/dalga36_guc_qemu.py	5, 10
+1	tests/drivers/uart/dalga36_masaustu_donanim.py	25, 75, 90, 120
+10	tests/drivers/uart/dalga36_pty_qemu.py	5, 10, 15
+1	tests/drivers/uart/dalga36_seri_dosya_qemu.py	15, 55
+1	tests/drivers/uart/dalga36_seri_qemu.py	5, 10, 15, 60
+1	tests/drivers/uart/dalga44_donanim_qemu.py	5
+1	tests/drivers/uart/dalga44_ekran_qemu.py	10
+1	tests/drivers/uart/dalga44_guc_qemu.py	15
+1	tests/drivers/uart/dalga44_pil_qemu.py	15
+1	tests/drivers/uart/dalga44_psci_qemu.py	5, 7
+1	tests/drivers/uart/dalga44_usb_qemu.py	5
+1	tests/drivers/uart/dalga44_uyku_qemu.py	15, 20, 50
+1	tests/drivers/uart/dalga44_yeniden_qemu.py	55
+10	tests/drivers/uart/dalga58_pxe.py	5, 75, 120
+1	tests/drivers/uart/dalga59_sol.py	3.4, 4, 5, 6
+1	tests/drivers/uart/dalga65_seri.py	10
+1	tests/drivers/uart/dalga73_muhur.py	150
+11	tests/drivers/uart/dalga73_pxe.py	150
+11	tests/drivers/uart/dalga75.py	15, 150
+12	tests/drivers/uart/dalga76.py	30, 45, 150
+13	tests/drivers/uart/dayanim_test.py	5, 15
+14	tests/drivers/uart/girdi89.py	15
+15	tests/drivers/uart/kabul78_arm.py	10
+16	tests/drivers/uart/kabul78_test.py	5
+17	tests/drivers/uart/kabul89.py	15
+18	tests/drivers/uart/kesinti80.py	15, 25
+19	tests/drivers/uart/kur87.py	60
+20	tests/drivers/uart/masa_dayanim.py	5, 15
+12	tests/drivers/uart/masa_gecis.py	30, 45
+21	tests/drivers/uart/masa_olay.py	20, 30, 45
+22	tests/drivers/uart/masa_oyna_test.py	10
+23	tests/drivers/uart/masa_soket.py	10
+12	tests/drivers/uart/masa_tur.py	15
+18	tests/drivers/uart/nbd80.py	10, 15, 45, 50
+1	tests/drivers/uart/omur86_ek.py	15
+24	tests/drivers/uart/ortak80.py	5
+14	tests/drivers/uart/pencere89.py	15
+14	tests/drivers/uart/sira89.py	15
+25	tests/drivers/uart/usb80.py	3, 5, 10, 15
+1	tests/drivers/usb/dalga36_rndis_qemu.py	18
+1	tests/drivers/usb/seri_qmp.py	6
+1	tests/drivers/uygulama/ps_qmp.py	10
+26	tests/qemu/acilis93.py	90
+27	tests/qemu/acilis_karar.py	15
+27	tests/qemu/acilis_suresi.py	20
+26	tests/qemu/ag104.py	10, 15, 25
+26	tests/qemu/ag105.py	15
+28	tests/qemu/ag_arac_es.py	3, 4, 8, 15
+29	tests/qemu/ag_arac_kahin.py	3, 5, 6, 12, 15, 40, 90
+30	tests/qemu/ag_arm_kahin.py	15, 90
+28	tests/qemu/ag_dayaniklilik.py	5, 15, 25, 45
+28	tests/qemu/ag_dns_kahin.py	2, 8, 12
+31	tests/qemu/ag_es_test.py	5
+28	tests/qemu/ag_gercek_sinir.py	3, 6
+28	tests/qemu/ag_http_ham_es.py	3
+30	tests/qemu/ag_http_kahin.py	5, 10, 12, 15, 18, 20, 35, 60
+30	tests/qemu/ag_iki_konuk.py	100
+32	tests/qemu/ag_l3_kahin.py	90
+28	tests/qemu/ag_ntp_kahin.py	8, 12
+28	tests/qemu/ag_paket_buyuk.py	15
+30	tests/qemu/ag_paket_kahin.py	5, 15
+28	tests/qemu/ag_parca_kahin.py	3, 6
+28	tests/qemu/ag_pc_matris.py	22
+28	tests/qemu/ag_saglamlik_tel.py	15, 20
+28	tests/qemu/ag_soket_kahin.py	18
+28	tests/qemu/ag_tcp_kahin.py	8, 15, 20
+28	tests/qemu/ag_tcp_kayip.py	9
+28	tests/qemu/ag_tcp_secenek.py	3, 9
+28	tests/qemu/ag_tftp_kahin.py	5, 15
+28	tests/qemu/ag_udp_kahin.py	3, 5, 12, 14, 15, 20
+28	tests/qemu/ag_usb_kahin.py	12, 25
+33	tests/qemu/akicilik89.py	60
+26	tests/qemu/arm100.py	15
+26	tests/qemu/arm_ag_yalitim.py	10, 15
+26	tests/qemu/arm_bag_nesli.py	10, 20
+26	tests/qemu/arm_bellek_kahin.py	15
+26	tests/qemu/arm_dtb_ornegi.py	15
+26	tests/qemu/arm_fat_kahin.py	5, 10, 25
+34	tests/qemu/arm_gic_kahin.py	10, 12
+26	tests/qemu/arm_ipi_kahin.py	2, 12
+26	tests/qemu/arm_kabuk_parite.py	10
+26	tests/qemu/arm_kabuk_tahliye.py	10, 20
+26	tests/qemu/arm_kilit_kahin.py	20
+35	tests/qemu/arm_mcs_kahin.py	10
+26	tests/qemu/arm_nvme_kahin.py	10, 20
+26	tests/qemu/arm_omur_kahin.py	3, 180
+26	tests/qemu/arm_paralel_kahin.py	35
+26	tests/qemu/arm_paralel_tara.py	35
+26	tests/qemu/arm_ramfb_kahin.py	10
+26	tests/qemu/arm_saglamlik_kahin.py	0.5, 1.5, 2, 10
+36	tests/qemu/arm_smp_kahin.py	5, 10, 20
+26	tests/qemu/arm_surec_kahin.py	10, 12
+26	tests/qemu/arm_tlb_kahin.py	10
+26	tests/qemu/arm_tlb_yayin.py	20
+26	tests/qemu/arm_usb_kahin.py	10, 15
+26	tests/qemu/arm_yigin_kahin.py	15
+34	tests/qemu/arm_zaman_kahin.py	5, 8, 10
+37	tests/qemu/bekle.py	5
+26	tests/qemu/bekle111.py	10, 15
+38	tests/qemu/belge15_kahin.py	15
+26	tests/qemu/bellek111.py	45
+26	tests/qemu/betik105.py	30
+39	tests/qemu/blok_kahin.py	60
+40	tests/qemu/bm_ekran.py	10, 60
+41	tests/qemu/bm_istisna.py	5, 10, 15
+42	tests/qemu/bm_kabuk.py	5, 10, 15, 60
+43	tests/qemu/bm_panik.py	5, 10, 15
+44	tests/qemu/bm_ps2.py	10, 15, 30
+45	tests/qemu/bm_uefi.py	5, 60
+26	tests/qemu/bosta106.py	15, 30, 60
+46	tests/qemu/cpu_cekisme.py	15
+47	tests/qemu/dalga101_fp.py	30
+47	tests/qemu/dalga101_gecikme.py	20
+48	tests/qemu/dalga101_smp.py	180
+49	tests/qemu/dalga101_x86.py	35
+50	tests/qemu/dalga12_kahin.py	0.01, 5, 8, 15, 45
+26	tests/qemu/dalga26_uygulama.py	6, 15
+26	tests/qemu/dalga27_acilis_ekran.py	15, 25
+26	tests/qemu/dalga27_istatistik_kahin.py	15
+26	tests/qemu/dalga27_tcp32_kahin.py	5, 7, 15, 25
+26	tests/qemu/dalga28_daha_kahin.py	15
+26	tests/qemu/dalga29_arac_kahin.py	15
+26	tests/qemu/dalga29_arm_ag_kahin.py	2
+26	tests/qemu/dalga29_bmp_kahin.py	15, 16
+26	tests/qemu/dalga29_ciz_kahin.py	12, 15
+26	tests/qemu/dalga29_dns6_kahin.py	15
+26	tests/qemu/dalga29_durum_kahin.py	15
+26	tests/qemu/dalga29_ext4_kahin.py	15
+26	tests/qemu/dalga29_fare_kahin.py	10, 15
+26	tests/qemu/dalga29_htree_kahin.py	15
+26	tests/qemu/dalga29_ipv6_kahin.py	5, 6, 8, 35
+26	tests/qemu/dalga29_ses_kahin.py	8
+26	tests/qemu/dalga29_wav_cal_kahin.py	8, 15
+26	tests/qemu/dalga30_arm6_kahin.py	1.1, 4
+26	tests/qemu/dalga30_armmedya_kahin.py	8
+26	tests/qemu/dalga30_bul_kahin.py	15
+26	tests/qemu/dalga30_cgi_kahin.py	8, 20
+26	tests/qemu/dalga30_dhcp_kahin.py	5, 10, 20
+26	tests/qemu/dalga30_http304_kahin.py	1, 8, 20
+26	tests/qemu/dalga30_pano_kahin.py	5, 6
+26	tests/qemu/dalga30_sanal_kahin.py	6, 15
+26	tests/qemu/dalga30_tuzak_kahin.py	15
+26	tests/qemu/dalga30_usbnet_kahin.py	15, 25
+26	tests/qemu/dalga31_arm_kullanici_kahin.py	8
+26	tests/qemu/dalga31_arm_parite_kahin.py	8, 12
+26	tests/qemu/dalga31_ayna_kahin.py	15, 20
+26	tests/qemu/dalga31_izin_olcum_kahin.py	5
+51	tests/qemu/dalga31_kullanici_kahin.py	15
+26	tests/qemu/dalga31_parola_kahin.py	15
+26	tests/qemu/dalga31_png_kahin.py	12, 15
+26	tests/qemu/dalga31_ton_kahin.py	8
+26	tests/qemu/dalga31_yilan_kahin.py	7
+26	tests/qemu/dalga31_zaman_kahin.py	15
+26	tests/qemu/dalga32_arm_medya_kahin.py	8
+26	tests/qemu/dalga32_arm_tcp_kahin.py	0.7, 3, 8
+26	tests/qemu/dalga32_arm_ton_kahin.py	8
+29	tests/qemu/dalga32_betik_kahin.py	60
+26	tests/qemu/dalga32_ext_oku_kahin.py	300
+29	tests/qemu/dalga32_kilitle_kahin.py	15
+52	tests/qemu/dalga32_oncelik_kahin.py	15
+52	tests/qemu/dalga32_sinyal_kahin.py	15
+26	tests/qemu/dalga32_tcp_kucuk_kahin.py	3
+52	tests/qemu/dalga32_zaman_kahin.py	10
+26	tests/qemu/dalga33_arm_io_kahin.py	6
+26	tests/qemu/dalga33_arm_masaustu_kahin.py	5
+26	tests/qemu/dalga33_istem_kahin.py	8
+26	tests/qemu/dalga33_parola_kahin.py	15
+29	tests/qemu/dalga33_pencere_kahin.py	4, 5, 7, 10
+26	tests/qemu/dalga33_sifreli_kahin.py	10, 90
+26	tests/qemu/dalga33_takvim_kahin.py	8, 15
+26	tests/qemu/dalga34_arm_http_kahin.py	12
+26	tests/qemu/dalga34_arm_medya_kahin.py	3, 10, 12
+26	tests/qemu/dalga34_ifade_kahin.py	25
+26	tests/qemu/dalga34_izleme_kahin.py	10, 12, 14, 15, 18
+26	tests/qemu/dalga34_kelime_kahin.py	10, 12, 15
+26	tests/qemu/dalga34_metin_kahin.py	25
+26	tests/qemu/dalga34_resim_kahin.py	14, 15
+26	tests/qemu/dalga34_tablo_grafik_kahin.py	12, 15
+26	tests/qemu/dalga35_arm_omur_kahin.py	5, 10
+26	tests/qemu/dalga35_arm_parite_kahin.py	8
+26	tests/qemu/dalga35_dns_kahin.py	4, 8
+26	tests/qemu/dalga35_gezgin_kahin.py	5, 9
+26	tests/qemu/dalga35_http_kahin.py	15, 20, 40
+26	tests/qemu/dalga35_is_kahin.py	15
+26	tests/qemu/dalga35_resim_kahin.py	5, 7, 12
+26	tests/qemu/dalga35_tab_kahin.py	12, 15
+53	tests/qemu/dalga36_terminal_kahin.py	15
+26	tests/qemu/dalga42_arm_kahin.py	10
+29	tests/qemu/dalga42_masaustu_kahin.py	3, 4, 5, 15
+26	tests/qemu/dalga43_arm.py	15
+26	tests/qemu/dalga43_gorev.py	15, 90
+51	tests/qemu/dalga43_masaustu.py	0.5, 2, 3, 5, 12, 15, 35, 45, 60
+29	tests/qemu/dalga43_profil.py	3
+53	tests/qemu/dalga43_surec.py	15
+26	tests/qemu/dalga43_tarayici.py	20
+26	tests/qemu/dalga43_yuk.py	10, 15, 25, 30, 35
+26	tests/qemu/dalga46_acilis_menu.py	5, 35
+26	tests/qemu/dalga46_acilis_olcum.py	45
+26	tests/qemu/dalga46_arm_tani.py	8, 10, 15
+26	tests/qemu/dalga46_gunluk_uygulama.py	5, 18
+26	tests/qemu/dalga46_kur_onay.py	15, 90
+26	tests/qemu/dalga46_log_duzey.py	0.7, 18
+26	tests/qemu/dalga46_m900.py	5, 20
+26	tests/qemu/dalga46_m900_kurulu.py	15
+26	tests/qemu/dalga46_panik.py	8, 10, 15
+26	tests/qemu/dalga46_sol.py	5, 10, 45
+26	tests/qemu/dalga46_udp_gunluk.py	0.6, 12
+26	tests/qemu/dalga47_acilis_olcum.py	45
+26	tests/qemu/dalga47_dayanik.py	15, 30
+26	tests/qemu/dalga47_guc.py	5, 15
+26	tests/qemu/dalga47_karart.py	5, 15
+54	tests/qemu/dalga47_rapor.py	10, 35, 40
+26	tests/qemu/dalga47_saat.py	5
+26	tests/qemu/dalga48_erken.py	20, 35
+26	tests/qemu/dalga48_guvenli.py	15, 45
+26	tests/qemu/dalga48_http_ps2.py	18, 35
+26	tests/qemu/dalga50_oturum.py	5, 15
+26	tests/qemu/dalga51_acpi.py	3, 15
+26	tests/qemu/dalga51_arm.py	15
+26	tests/qemu/dalga51_cekirdek.py	12, 15, 16, 24
+26	tests/qemu/dalga51_guc_ayari.py	5, 10, 12, 15, 50
+54	tests/qemu/dalga51_guncel.py	15, 65
+26	tests/qemu/dalga51_kare.py	12
+54	tests/qemu/dalga51_yuva.py	12, 45
+26	tests/qemu/dalga52_arama.py	5
+26	tests/qemu/dalga52_arm_token.py	3, 15
+26	tests/qemu/dalga52_baslangic.py	5, 15
+26	tests/qemu/dalga52_duzenle.py	15
+26	tests/qemu/dalga52_son_dosyalar.py	5
+26	tests/qemu/dalga53_arm_llvm.py	3, 20
+54	tests/qemu/dalga53_ilk_acilis.py	10, 15
+26	tests/qemu/dalga53_ilk_acilis_olcum.py	15
+26	tests/qemu/dalga54_arm.py	8, 10
+26	tests/qemu/dalga54_g6.py	15
+26	tests/qemu/dalga54_menu.py	5, 15, 45
+26	tests/qemu/dalga54_solmenu.py	5, 10, 15, 45
+26	tests/qemu/dalga55_cavs.py	50
+29	tests/qemu/dalga55_korpus.py	5
+26	tests/qemu/dalga56_arm.py	18
+26	tests/qemu/dalga56_kapsam.py	60
+26	tests/qemu/dalga56_sinir.py	5
+26	tests/qemu/dalga60_ag.py	15, 25
+26	tests/qemu/dalga60_ekran.py	65
+26	tests/qemu/dalga61.py	15, 30
+26	tests/qemu/dalga62.py	15, 18, 40, 45, 60
+26	tests/qemu/dalga63.py	10, 50
+54	tests/qemu/dalga68.py	4, 5, 6, 8, 10, 12, 15, 20, 25, 70, 120
+55	tests/qemu/dalga71_hda.py	10, 60
+56	tests/qemu/dsdt_kahin.py	10, 45
+29	tests/qemu/duzenle_kahin.py	7, 15
+28	tests/qemu/e1000_kahin.py	3, 15
+57	tests/qemu/erken_gop.py	20
+26	tests/qemu/gecikme107.py	15
+58	tests/qemu/girdi15_kahin.py	15
+59	tests/qemu/gop100.py	45
+57	tests/qemu/gop_konsol_kahin.py	5, 8
+60	tests/qemu/gorev_bellek_kahin.py	10
+26	tests/qemu/goruntu97.py	15
+45	tests/qemu/guc_kahin.py	5
+26	tests/qemu/hizmet111.py	60
+26	tests/qemu/http111.py	60
+26	tests/qemu/ilk108.py	15
+52	tests/qemu/is_kahin.py	7, 15
+29	tests/qemu/kabuk14_kahin.py	6, 15
+61	tests/qemu/kabuk21_kahin.py	5, 6, 8, 15
+26	tests/qemu/kabul87.py	30, 90
+26	tests/qemu/kapanis111.py	8
+29	tests/qemu/kaynak14_kahin.py	5, 15
+26	tests/qemu/kaynak_omru_kahin.py	30, 40
+62	tests/qemu/kesinti93.py	45
+26	tests/qemu/kesme111.py	40, 60
+63	tests/qemu/klavye16_kahin.py	15, 20, 30, 60
+26	tests/qemu/kurulum77.py	45, 60, 90, 150
+26	tests/qemu/m900_usb_imaj.py	5, 45
+26	tests/qemu/masa103.py	15, 20
+64	tests/qemu/masa108.py	10
+26	tests/qemu/okuyucu63.py	5, 30, 35, 40, 45
+26	tests/qemu/okuyucu65.py	15
+26	tests/qemu/olcum104.py	15
+26	tests/qemu/omur105.py	15, 30
+54	tests/qemu/omur_kahin.py	10
+26	tests/qemu/oturum104.py	15
+26	tests/qemu/oturum111.py	30
+65	tests/qemu/pc21_matris.py	5, 15, 45
+26	tests/qemu/program103.py	15
+29	tests/qemu/program15_kahin.py	1, 12, 15
+50	tests/qemu/ps2_irq_kahin.py	3, 5, 15
+26	tests/qemu/pvh_kos.py	8
+66	tests/qemu/pxe107.py	15, 150
+26	tests/qemu/ramfb102.py	15
+67	tests/qemu/rpi.py	3, 4, 10, 15
+67	tests/qemu/rpi_kuyruk.py	15
+59	tests/qemu/sabotaj100.py	30
+26	tests/qemu/sabotaj102.py	15
+26	tests/qemu/sabotaj104.py	15
+68	tests/qemu/saglamlik_kahin.py	15
+69	tests/qemu/seri_belirteci.py	15
+26	tests/qemu/sftp105.py	15, 20, 30
+26	tests/qemu/smp105.py	15
+70	tests/qemu/smp_kahin.py	3, 10, 15, 20, 30, 45, 60, 150
+71	tests/qemu/smp_paralel_kahin.py	30, 60, 120
+72	tests/qemu/smp_saglamlik_kahin.py	5, 12
+73	tests/qemu/smp_surec_kahin.py	10, 30
+26	tests/qemu/surec103.py	10, 15, 25
+26	tests/qemu/surec108.py	180
+29	tests/qemu/surec_kahin.py	15
+74	tests/qemu/tani_urun.py	30
+26	tests/qemu/telefon.py	10, 20, 60
+26	tests/qemu/tur107.py	4, 15
+50	tests/qemu/tus.py	8
+50	tests/qemu/uefi_kabuk_kahin.py	5
+75	tests/qemu/usb_aygit_matris.py	15
+76	tests/qemu/usb_cikar_tak.py	15, 25, 30
+77	tests/qemu/usb_harness.py	2
+78	tests/qemu/usb_hub_kahin.py	15
+29	tests/qemu/v1_kahin.py	5
+26	tests/qemu/yedi_gorev.py	15
+26	tests/qemu/yigin102.py	20
+26	tests/qemu/yuklu_kahin_test.py	0.05, 5
+
+kapı grubu	tüketiciler
+1	alt takım
+2	calistir_kripto_kosum
+3	calistir_chatgpt_kopru
+4	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_disk, calistir_bm_x86_kaynak_omru, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+5	calistir_bm_x86_disk, calistir_cekirdek_onbellek
+6	calistir_arm_h5_bolum
+7	calistir_arm_masa_eslik
+8	calistir_x86_e1000e_kopma
+9	calistir_x86_bozuk_dosya
+10	calistir_arm_h5_bolum, calistir_arm_kabul_prova, calistir_g6_kabul_prova, calistir_gop_tam_hd, calistir_ortak_kur, calistir_x86_bolum_kesinti, calistir_x86_bozuk_dosya, calistir_x86_dayanim_kisa, calistir_x86_e1000e_kopma, calistir_x86_masaustu_dayanim_kisa, calistir_x86_masaustu_pxe, calistir_x86_masaustu_temel, calistir_x86_ortak_disk, calistir_x86_usb_girdi
+11	calistir_arm_kabul_prova, calistir_g6_kabul_prova, calistir_gop_tam_hd, calistir_x86_bozuk_dosya, calistir_x86_dayanim_kisa, calistir_x86_e1000e_kopma, calistir_x86_masaustu_dayanim_kisa, calistir_x86_masaustu_pxe, calistir_x86_masaustu_temel, calistir_x86_usb_girdi
+12	calistir_arm_kabul_prova, calistir_g6_kabul_prova, calistir_gop_tam_hd, calistir_x86_masaustu_dayanim_kisa, calistir_x86_masaustu_pxe, calistir_x86_masaustu_temel
+13	calistir_g6_gunluk
+14	calistir_arm_girdi89
+15	calistir_arm_kabul_prova
+16	calistir_g6_kabul_prova
+17	calistir_arm_kabul89, calistir_x86_kabul89
+18	calistir_ortak_kur, calistir_x86_bolum_kesinti
+19	calistir_ortak_kur
+20	calistir_arm_kabul_prova, calistir_g6_kabul_prova, calistir_gop_tam_hd, calistir_x86_bozuk_dosya, calistir_x86_e1000e_kopma, calistir_x86_masaustu_dayanim_kisa, calistir_x86_masaustu_pxe, calistir_x86_masaustu_temel, calistir_x86_usb_girdi
+21	calistir_arm_girdi89, calistir_arm_kabul89, calistir_arm_kabul_prova, calistir_arm_masa_eslik, calistir_g6_kabul_prova, calistir_gop_tam_hd, calistir_x86_bozuk_dosya, calistir_x86_e1000e_kopma, calistir_x86_kabul89, calistir_x86_masaustu_dayanim_kisa, calistir_x86_masaustu_pxe, calistir_x86_masaustu_temel, calistir_x86_usb_girdi
+22	calistir_x86_masaustu_pxe
+23	calistir_arm_h5_bolum, calistir_arm_kabul_prova, calistir_g6_kabul_prova, calistir_gop_tam_hd, calistir_ortak_kur, calistir_x86_bolum_kesinti, calistir_x86_bozuk_dosya, calistir_x86_e1000e_kopma, calistir_x86_masaustu_dayanim_kisa, calistir_x86_masaustu_pxe, calistir_x86_masaustu_temel, calistir_x86_ortak_disk, calistir_x86_usb_girdi
+24	calistir_arm_h5_bolum, calistir_ortak_kur, calistir_x86_bolum_kesinti, calistir_x86_ortak_disk
+25	calistir_x86_usb_girdi
+26	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+27	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_acilis_suresi, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_akicilik89
+28	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_ag_arac, calistir_bm_x86_ag_iki, calistir_bm_x86_ag_l3, calistir_bm_x86_ag_parca, calistir_bm_x86_ag_pc, calistir_bm_x86_ag_saglamlik_aktarim, calistir_bm_x86_ag_saglamlik_cerceve, calistir_bm_x86_ag_saglamlik_zaman, calistir_bm_x86_ag_udp, calistir_bm_x86_e1000, calistir_bm_x86_http, calistir_bm_x86_kaynak_omru, calistir_bm_x86_nic_matris, calistir_bm_x86_ntp, calistir_bm_x86_paket, calistir_bm_x86_soket, calistir_bm_x86_tcp_kayip, calistir_bm_x86_tcp_secenek, calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_verim_olcekli, calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tftp_teshis, calistir_bm_x86_usb_ag, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_ag_dayaniklilik
+29	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_blok_bolum, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_girdi89, calistir_arm_h5_bolum, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kabul89, calistir_arm_kabul_prova, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_mcs_ilerleme, calistir_arm_oturum104, calistir_arm_smp, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_surucu_ssh, calistir_arm_yigin, calistir_arm_yigin102, calistir_arm_zaman_orani, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_arm_es101, calistir_bm_arm_gorev_bellek, calistir_bm_x86_acilis_suresi, calistir_bm_x86_ag_arac, calistir_bm_x86_ag_iki, calistir_bm_x86_ag_l3, calistir_bm_x86_ag_parca, calistir_bm_x86_ag_pc, calistir_bm_x86_ag_saglamlik_aktarim, calistir_bm_x86_ag_saglamlik_cerceve, calistir_bm_x86_ag_saglamlik_zaman, calistir_bm_x86_ag_udp, calistir_bm_x86_arac16, calistir_bm_x86_belge15, calistir_bm_x86_boru, calistir_bm_x86_buyuk_elf, calistir_bm_x86_cok_surec_arka, calistir_bm_x86_cok_surec_cocuk, calistir_bm_x86_cok_surec_hesap, calistir_bm_x86_dayaniklilik, calistir_bm_x86_disk, calistir_bm_x86_disk_hata, calistir_bm_x86_donanim, calistir_bm_x86_dosyalar, calistir_bm_x86_duzenle, calistir_bm_x86_e1000, calistir_bm_x86_ekran_fare, calistir_bm_x86_es101, calistir_bm_x86_girdi15, calistir_bm_x86_gorev_bellek, calistir_bm_x86_hda_acilis, calistir_bm_x86_http, calistir_bm_x86_kabuk14_1, calistir_bm_x86_kabuk14_6, calistir_bm_x86_kabuk_tahliye, calistir_bm_x86_kapat, calistir_bm_x86_kaynak_cocuk, calistir_bm_x86_kaynak_editor, calistir_bm_x86_kaynak_omru, calistir_bm_x86_klavye16, calistir_bm_x86_log, calistir_bm_x86_nic_matris, calistir_bm_x86_ntp, calistir_bm_x86_paket, calistir_bm_x86_pci16, calistir_bm_x86_program15, calistir_bm_x86_ramdisk, calistir_bm_x86_saglamlik, calistir_bm_x86_smp_ap, calistir_bm_x86_smp_bellek, calistir_bm_x86_smp_ipi, calistir_bm_x86_smp_kesif, calistir_bm_x86_smp_kilit, calistir_bm_x86_smp_paralel, calistir_bm_x86_smp_saglamlik, calistir_bm_x86_smp_surec_boru, calistir_bm_x86_smp_surec_dosyalar, calistir_bm_x86_smp_surec_hesap, calistir_bm_x86_smp_surec_kabuk14, calistir_bm_x86_smp_tik, calistir_bm_x86_smp_tlb, calistir_bm_x86_soket, calistir_bm_x86_surec, calistir_bm_x86_tcp_kayip, calistir_bm_x86_tcp_secenek, calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_verim_olcekli, calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tftp_teshis, calistir_bm_x86_usb_ag, calistir_bm_x86_usb_hub, calistir_bm_x86_v1_kesinti, calistir_bm_x86_v1_tam, calistir_cekirdek_onbellek, calistir_ekran100, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm, calistir_kem_os_arm_ag, calistir_kem_os_ayristirici, calistir_kem_os_pc_matris_gpt, calistir_kem_os_pc_matris_mbr, calistir_kilavuz, calistir_kurulum_qemu, calistir_qemu_cekirdek, calistir_telefon, calistir_x86_acilis_kaydi, calistir_x86_ag_dayaniklilik, calistir_x86_akicilik89, calistir_x86_dsdt, calistir_x86_ek89, calistir_x86_erken_gop, calistir_x86_kabuk100, calistir_x86_kabuk_gecmisi, calistir_x86_kalici_ev, calistir_x86_kok_guvenligi, calistir_x86_masa100, calistir_x86_pc_genis, calistir_x86_rtc_fat, calistir_x86_tani_imaji, calistir_x86_usb_cikar_tak, calistir_x86_usb_cok_uc, calistir_x86_usb_matris
+30	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_ag_arac, calistir_bm_x86_ag_iki, calistir_bm_x86_ag_l3, calistir_bm_x86_ag_parca, calistir_bm_x86_ag_pc, calistir_bm_x86_ag_saglamlik_aktarim, calistir_bm_x86_ag_saglamlik_cerceve, calistir_bm_x86_ag_saglamlik_zaman, calistir_bm_x86_ag_udp, calistir_bm_x86_e1000, calistir_bm_x86_hda_acilis, calistir_bm_x86_http, calistir_bm_x86_kaynak_omru, calistir_bm_x86_nic_matris, calistir_bm_x86_ntp, calistir_bm_x86_paket, calistir_bm_x86_soket, calistir_bm_x86_tcp_kayip, calistir_bm_x86_tcp_secenek, calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_verim_olcekli, calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tftp_teshis, calistir_bm_x86_usb_ag, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_ag_dayaniklilik, calistir_x86_erken_gop, calistir_x86_pc_genis, calistir_x86_tani_imaji, calistir_x86_usb_cikar_tak, calistir_x86_usb_matris
+31	calistir_ag104, calistir_ag105, calistir_ag_es, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+32	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_ag_arac, calistir_bm_x86_ag_iki, calistir_bm_x86_ag_l3, calistir_bm_x86_ag_parca, calistir_bm_x86_ag_pc, calistir_bm_x86_ag_saglamlik_aktarim, calistir_bm_x86_ag_saglamlik_cerceve, calistir_bm_x86_ag_saglamlik_zaman, calistir_bm_x86_ag_udp, calistir_bm_x86_e1000, calistir_bm_x86_http, calistir_bm_x86_kaynak_omru, calistir_bm_x86_nic_matris, calistir_bm_x86_ntp, calistir_bm_x86_paket, calistir_bm_x86_smp_saglamlik, calistir_bm_x86_soket, calistir_bm_x86_tcp_kayip, calistir_bm_x86_tcp_secenek, calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_verim_olcekli, calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tftp_teshis, calistir_bm_x86_usb_ag, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_ag_dayaniklilik
+33	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_akicilik89
+34	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_blok_bolum, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_girdi89, calistir_arm_h5_bolum, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kabul89, calistir_arm_kabul_prova, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_surucu_ssh, calistir_arm_yigin, calistir_arm_yigin102, calistir_arm_zaman_orani, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_ag_iki, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_qemu_cekirdek, calistir_telefon
+35	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_mcs_ilerleme, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+36	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_arm_es101, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+37	calistir_ag104, calistir_ag105, calistir_altin_sonuc, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_blok_bolum, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_girdi89, calistir_arm_h5_bolum, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kabul89, calistir_arm_kabul_prova, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_mcs_ilerleme, calistir_arm_oturum104, calistir_arm_smp, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_surucu_ssh, calistir_arm_yigin, calistir_arm_yigin102, calistir_arm_zaman_orani, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_arm_es101, calistir_bm_arm_gorev_bellek, calistir_bm_x86_acilis_suresi, calistir_bm_x86_ag_arac, calistir_bm_x86_ag_iki, calistir_bm_x86_ag_l3, calistir_bm_x86_ag_parca, calistir_bm_x86_ag_pc, calistir_bm_x86_ag_saglamlik_aktarim, calistir_bm_x86_ag_saglamlik_cerceve, calistir_bm_x86_ag_saglamlik_zaman, calistir_bm_x86_ag_udp, calistir_bm_x86_apic, calistir_bm_x86_arac16, calistir_bm_x86_belge15, calistir_bm_x86_blok, calistir_bm_x86_boru, calistir_bm_x86_buyuk_elf, calistir_bm_x86_cok_surec_arka, calistir_bm_x86_cok_surec_cocuk, calistir_bm_x86_cok_surec_hesap, calistir_bm_x86_dayaniklilik, calistir_bm_x86_disk, calistir_bm_x86_disk_hata, calistir_bm_x86_donanim, calistir_bm_x86_dosyalar, calistir_bm_x86_duzenle, calistir_bm_x86_e1000, calistir_bm_x86_ekran, calistir_bm_x86_ekran_fare, calistir_bm_x86_es101, calistir_bm_x86_girdi15, calistir_bm_x86_gorev_bellek, calistir_bm_x86_guc, calistir_bm_x86_hda_acilis, calistir_bm_x86_http, calistir_bm_x86_istisna, calistir_bm_x86_kabuk, calistir_bm_x86_kabuk14_1, calistir_bm_x86_kabuk14_6, calistir_bm_x86_kabuk_tahliye, calistir_bm_x86_kapat, calistir_bm_x86_kaynak_cocuk, calistir_bm_x86_kaynak_editor, calistir_bm_x86_kaynak_omru, calistir_bm_x86_klavye16, calistir_bm_x86_log, calistir_bm_x86_msi, calistir_bm_x86_nic_matris, calistir_bm_x86_ntp, calistir_bm_x86_paket, calistir_bm_x86_panik, calistir_bm_x86_pat, calistir_bm_x86_pci16, calistir_bm_x86_program15, calistir_bm_x86_ps2, calistir_bm_x86_ps2_irq, calistir_bm_x86_ps2_karma, calistir_bm_x86_ramdisk, calistir_bm_x86_saglamlik, calistir_bm_x86_smp_ap, calistir_bm_x86_smp_bellek, calistir_bm_x86_smp_ipi, calistir_bm_x86_smp_kesif, calistir_bm_x86_smp_kilit, calistir_bm_x86_smp_paralel, calistir_bm_x86_smp_saglamlik, calistir_bm_x86_smp_surec_boru, calistir_bm_x86_smp_surec_dosyalar, calistir_bm_x86_smp_surec_hesap, calistir_bm_x86_smp_surec_kabuk14, calistir_bm_x86_smp_tik, calistir_bm_x86_smp_tlb, calistir_bm_x86_soket, calistir_bm_x86_surec, calistir_bm_x86_surec_abi, calistir_bm_x86_tcp_kayip, calistir_bm_x86_tcp_secenek, calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_verim_olcekli, calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tftp_teshis, calistir_bm_x86_uefi, calistir_bm_x86_uefi_kabuk, calistir_bm_x86_uefi_pc, calistir_bm_x86_usb_ag, calistir_bm_x86_usb_hub, calistir_bm_x86_v1_kesinti, calistir_bm_x86_v1_tam, calistir_cekirdek_onbellek, calistir_check_kapisi, calistir_derleme_olcum, calistir_ekran100, calistir_g6_kabul_prova, calistir_gecikme107, calistir_gop_tam_hd, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm, calistir_kem_os_arm_ag, calistir_kem_os_ayristirici, calistir_kem_os_pc_matris_gpt, calistir_kem_os_pc_matris_mbr, calistir_kilavuz, calistir_kurulum_qemu, calistir_masa108, calistir_mmio_volatile, calistir_ortak_kur, calistir_pi_kuyruk, calistir_pxe107, calistir_qemu_cekirdek, calistir_qtest, calistir_rpi, calistir_telefon, calistir_x86_acilis_kaydi, calistir_x86_ag_dayaniklilik, calistir_x86_akicilik89, calistir_x86_bolum_kesinti, calistir_x86_bozuk_dosya, calistir_x86_dayanim_kisa, calistir_x86_dsdt, calistir_x86_e1000e_kopma, calistir_x86_ek89, calistir_x86_erken_gop, calistir_x86_kabuk100, calistir_x86_kabuk_gecmisi, calistir_x86_kalici_ev, calistir_x86_kok_guvenligi, calistir_x86_masa100, calistir_x86_masaustu_dayanim_kisa, calistir_x86_masaustu_pxe, calistir_x86_masaustu_temel, calistir_x86_ortak_disk, calistir_x86_pc_genis, calistir_x86_rtc_fat, calistir_x86_tani_imaji, calistir_x86_usb_cikar_tak, calistir_x86_usb_cok_uc, calistir_x86_usb_girdi, calistir_x86_usb_matris, calistir_yigin_geri
+38	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_belge15, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+39	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_blok, calistir_bm_x86_kaynak_omru, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+40	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_ekran, calistir_bm_x86_kaynak_omru, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+41	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_istisna, calistir_bm_x86_kaynak_omru, calistir_bm_x86_surec_abi, calistir_cekirdek_onbellek, calistir_check_kapisi, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+42	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kabuk, calistir_bm_x86_kaynak_omru, calistir_bm_x86_ps2, calistir_cekirdek_onbellek, calistir_check_kapisi, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_ortak_kur, calistir_telefon, calistir_x86_bolum_kesinti
+43	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_bm_x86_panik, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+44	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_bm_x86_ps2, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+45	calistir_ag104, calistir_ag105, calistir_altin_sonuc, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_h5_bolum, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kabul_prova, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_acilis_suresi, calistir_bm_x86_ag_arac, calistir_bm_x86_ag_iki, calistir_bm_x86_ag_l3, calistir_bm_x86_ag_parca, calistir_bm_x86_ag_pc, calistir_bm_x86_ag_saglamlik_aktarim, calistir_bm_x86_ag_saglamlik_cerceve, calistir_bm_x86_ag_saglamlik_zaman, calistir_bm_x86_ag_udp, calistir_bm_x86_apic, calistir_bm_x86_arac16, calistir_bm_x86_belge15, calistir_bm_x86_blok, calistir_bm_x86_boru, calistir_bm_x86_buyuk_elf, calistir_bm_x86_cok_surec_arka, calistir_bm_x86_cok_surec_cocuk, calistir_bm_x86_cok_surec_hesap, calistir_bm_x86_dayaniklilik, calistir_bm_x86_disk, calistir_bm_x86_disk_hata, calistir_bm_x86_donanim, calistir_bm_x86_dosyalar, calistir_bm_x86_duzenle, calistir_bm_x86_e1000, calistir_bm_x86_ekran_fare, calistir_bm_x86_es101, calistir_bm_x86_girdi15, calistir_bm_x86_guc, calistir_bm_x86_hda_acilis, calistir_bm_x86_http, calistir_bm_x86_kabuk14_1, calistir_bm_x86_kabuk14_6, calistir_bm_x86_kabuk_tahliye, calistir_bm_x86_kapat, calistir_bm_x86_kaynak_cocuk, calistir_bm_x86_kaynak_editor, calistir_bm_x86_kaynak_omru, calistir_bm_x86_klavye16, calistir_bm_x86_log, calistir_bm_x86_msi, calistir_bm_x86_nic_matris, calistir_bm_x86_ntp, calistir_bm_x86_paket, calistir_bm_x86_pat, calistir_bm_x86_pci16, calistir_bm_x86_program15, calistir_bm_x86_ps2_irq, calistir_bm_x86_ps2_karma, calistir_bm_x86_ramdisk, calistir_bm_x86_saglamlik, calistir_bm_x86_smp_ap, calistir_bm_x86_smp_bellek, calistir_bm_x86_smp_ipi, calistir_bm_x86_smp_kesif, calistir_bm_x86_smp_kilit, calistir_bm_x86_smp_paralel, calistir_bm_x86_smp_saglamlik, calistir_bm_x86_smp_surec_boru, calistir_bm_x86_smp_surec_dosyalar, calistir_bm_x86_smp_surec_hesap, calistir_bm_x86_smp_surec_kabuk14, calistir_bm_x86_smp_tik, calistir_bm_x86_smp_tlb, calistir_bm_x86_soket, calistir_bm_x86_surec, calistir_bm_x86_tcp_kayip, calistir_bm_x86_tcp_secenek, calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_verim_olcekli, calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tftp_teshis, calistir_bm_x86_uefi, calistir_bm_x86_uefi_kabuk, calistir_bm_x86_uefi_pc, calistir_bm_x86_usb_ag, calistir_bm_x86_usb_hub, calistir_bm_x86_v1_kesinti, calistir_bm_x86_v1_tam, calistir_cekirdek_onbellek, calistir_derleme_olcum, calistir_ekran100, calistir_g6_kabul_prova, calistir_gecikme107, calistir_gop_tam_hd, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kem_os_ayristirici, calistir_kem_os_pc_matris_gpt, calistir_kem_os_pc_matris_mbr, calistir_kurulum_qemu, calistir_mmio_volatile, calistir_ortak_kur, calistir_telefon, calistir_x86_acilis_kaydi, calistir_x86_ag_dayaniklilik, calistir_x86_akicilik89, calistir_x86_bolum_kesinti, calistir_x86_bozuk_dosya, calistir_x86_dayanim_kisa, calistir_x86_dsdt, calistir_x86_e1000e_kopma, calistir_x86_ek89, calistir_x86_erken_gop, calistir_x86_kabuk100, calistir_x86_kabuk_gecmisi, calistir_x86_kalici_ev, calistir_x86_kok_guvenligi, calistir_x86_masa100, calistir_x86_masaustu_dayanim_kisa, calistir_x86_masaustu_pxe, calistir_x86_masaustu_temel, calistir_x86_ortak_disk, calistir_x86_pc_genis, calistir_x86_rtc_fat, calistir_x86_tani_imaji, calistir_x86_usb_cikar_tak, calistir_x86_usb_cok_uc, calistir_x86_usb_girdi, calistir_x86_usb_matris, calistir_yigin_geri
+46	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_blok_bolum, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_girdi89, calistir_arm_h5_bolum, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kabul89, calistir_arm_kabul_prova, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_mcs_ilerleme, calistir_arm_oturum104, calistir_arm_smp, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_surucu_ssh, calistir_arm_yigin, calistir_arm_yigin102, calistir_arm_zaman_orani, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_arm_es101, calistir_bm_arm_gorev_bellek, calistir_bm_x86_acilis_suresi, calistir_bm_x86_ag_arac, calistir_bm_x86_ag_iki, calistir_bm_x86_ag_l3, calistir_bm_x86_ag_parca, calistir_bm_x86_ag_pc, calistir_bm_x86_ag_saglamlik_aktarim, calistir_bm_x86_ag_saglamlik_cerceve, calistir_bm_x86_ag_saglamlik_zaman, calistir_bm_x86_ag_udp, calistir_bm_x86_e1000, calistir_bm_x86_es101, calistir_bm_x86_gorev_bellek, calistir_bm_x86_http, calistir_bm_x86_kaynak_omru, calistir_bm_x86_nic_matris, calistir_bm_x86_ntp, calistir_bm_x86_paket, calistir_bm_x86_smp_ap, calistir_bm_x86_smp_bellek, calistir_bm_x86_smp_ipi, calistir_bm_x86_smp_kesif, calistir_bm_x86_smp_kilit, calistir_bm_x86_smp_paralel, calistir_bm_x86_smp_saglamlik, calistir_bm_x86_smp_surec_hesap, calistir_bm_x86_smp_tik, calistir_bm_x86_smp_tlb, calistir_bm_x86_soket, calistir_bm_x86_tcp_kayip, calistir_bm_x86_tcp_secenek, calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_verim_olcekli, calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tftp_teshis, calistir_bm_x86_usb_ag, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_qemu_cekirdek, calistir_telefon, calistir_x86_ag_dayaniklilik, calistir_x86_akicilik89, calistir_x86_pc_genis, calistir_x86_rtc_fat, calistir_x86_usb_cikar_tak
+47	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_arm_es101, calistir_bm_x86_es101, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+48	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_arm_es101, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+49	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_es101, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+50	calistir_ag104, calistir_ag105, calistir_altin_sonuc, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_blok_bolum, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_girdi89, calistir_arm_h5_bolum, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kabul89, calistir_arm_kabul_prova, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_mcs_ilerleme, calistir_arm_oturum104, calistir_arm_smp, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_surucu_ssh, calistir_arm_yigin, calistir_arm_yigin102, calistir_arm_zaman_orani, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_arm_es101, calistir_bm_arm_gorev_bellek, calistir_bm_x86_acilis_suresi, calistir_bm_x86_ag_arac, calistir_bm_x86_ag_iki, calistir_bm_x86_ag_l3, calistir_bm_x86_ag_parca, calistir_bm_x86_ag_pc, calistir_bm_x86_ag_saglamlik_aktarim, calistir_bm_x86_ag_saglamlik_cerceve, calistir_bm_x86_ag_saglamlik_zaman, calistir_bm_x86_ag_udp, calistir_bm_x86_apic, calistir_bm_x86_arac16, calistir_bm_x86_belge15, calistir_bm_x86_blok, calistir_bm_x86_boru, calistir_bm_x86_buyuk_elf, calistir_bm_x86_cok_surec_arka, calistir_bm_x86_cok_surec_cocuk, calistir_bm_x86_cok_surec_hesap, calistir_bm_x86_dayaniklilik, calistir_bm_x86_disk, calistir_bm_x86_disk_hata, calistir_bm_x86_donanim, calistir_bm_x86_dosyalar, calistir_bm_x86_duzenle, calistir_bm_x86_e1000, calistir_bm_x86_ekran_fare, calistir_bm_x86_es101, calistir_bm_x86_girdi15, calistir_bm_x86_gorev_bellek, calistir_bm_x86_guc, calistir_bm_x86_hda_acilis, calistir_bm_x86_http, calistir_bm_x86_kabuk14_1, calistir_bm_x86_kabuk14_6, calistir_bm_x86_kabuk_tahliye, calistir_bm_x86_kapat, calistir_bm_x86_kaynak_cocuk, calistir_bm_x86_kaynak_editor, calistir_bm_x86_kaynak_omru, calistir_bm_x86_klavye16, calistir_bm_x86_log, calistir_bm_x86_msi, calistir_bm_x86_nic_matris, calistir_bm_x86_ntp, calistir_bm_x86_paket, calistir_bm_x86_pat, calistir_bm_x86_pci16, calistir_bm_x86_program15, calistir_bm_x86_ps2_irq, calistir_bm_x86_ps2_karma, calistir_bm_x86_ramdisk, calistir_bm_x86_saglamlik, calistir_bm_x86_smp_ap, calistir_bm_x86_smp_bellek, calistir_bm_x86_smp_ipi, calistir_bm_x86_smp_kesif, calistir_bm_x86_smp_kilit, calistir_bm_x86_smp_paralel, calistir_bm_x86_smp_saglamlik, calistir_bm_x86_smp_surec_boru, calistir_bm_x86_smp_surec_dosyalar, calistir_bm_x86_smp_surec_hesap, calistir_bm_x86_smp_surec_kabuk14, calistir_bm_x86_smp_tik, calistir_bm_x86_smp_tlb, calistir_bm_x86_soket, calistir_bm_x86_surec, calistir_bm_x86_tcp_kayip, calistir_bm_x86_tcp_secenek, calistir_bm_x86_tcp_temel, calistir_bm_x86_tcp_verim_olcekli, calistir_bm_x86_tcp_verim_olceksiz, calistir_bm_x86_tftp_teshis, calistir_bm_x86_uefi, calistir_bm_x86_uefi_kabuk, calistir_bm_x86_uefi_pc, calistir_bm_x86_usb_ag, calistir_bm_x86_usb_hub, calistir_bm_x86_v1_kesinti, calistir_bm_x86_v1_tam, calistir_cekirdek_onbellek, calistir_derleme_olcum, calistir_ekran100, calistir_g6_kabul_prova, calistir_gecikme107, calistir_gop_tam_hd, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm, calistir_kem_os_arm_ag, calistir_kem_os_ayristirici, calistir_kem_os_pc_matris_gpt, calistir_kem_os_pc_matris_mbr, calistir_kilavuz, calistir_kurulum_qemu, calistir_mmio_volatile, calistir_ortak_kur, calistir_qemu_cekirdek, calistir_telefon, calistir_x86_acilis_kaydi, calistir_x86_ag_dayaniklilik, calistir_x86_akicilik89, calistir_x86_bolum_kesinti, calistir_x86_bozuk_dosya, calistir_x86_dayanim_kisa, calistir_x86_dsdt, calistir_x86_e1000e_kopma, calistir_x86_ek89, calistir_x86_erken_gop, calistir_x86_kabuk100, calistir_x86_kabuk_gecmisi, calistir_x86_kalici_ev, calistir_x86_kok_guvenligi, calistir_x86_masa100, calistir_x86_masaustu_dayanim_kisa, calistir_x86_masaustu_pxe, calistir_x86_masaustu_temel, calistir_x86_ortak_disk, calistir_x86_pc_genis, calistir_x86_rtc_fat, calistir_x86_tani_imaji, calistir_x86_usb_cikar_tak, calistir_x86_usb_cok_uc, calistir_x86_usb_girdi, calistir_x86_usb_matris, calistir_yigin_geri
+51	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_dayaniklilik, calistir_bm_x86_kaynak_omru, calistir_ekran100, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_akicilik89, calistir_x86_ek89, calistir_x86_masa100
+52	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_acilis_suresi, calistir_bm_x86_arac16, calistir_bm_x86_belge15, calistir_bm_x86_boru, calistir_bm_x86_buyuk_elf, calistir_bm_x86_cok_surec_arka, calistir_bm_x86_cok_surec_cocuk, calistir_bm_x86_cok_surec_hesap, calistir_bm_x86_disk, calistir_bm_x86_disk_hata, calistir_bm_x86_donanim, calistir_bm_x86_dosyalar, calistir_bm_x86_duzenle, calistir_bm_x86_ekran_fare, calistir_bm_x86_girdi15, calistir_bm_x86_kabuk14_1, calistir_bm_x86_kabuk14_6, calistir_bm_x86_kabuk_tahliye, calistir_bm_x86_kapat, calistir_bm_x86_kaynak_cocuk, calistir_bm_x86_kaynak_editor, calistir_bm_x86_kaynak_omru, calistir_bm_x86_klavye16, calistir_bm_x86_log, calistir_bm_x86_pci16, calistir_bm_x86_program15, calistir_bm_x86_ramdisk, calistir_bm_x86_saglamlik, calistir_bm_x86_smp_ap, calistir_bm_x86_smp_bellek, calistir_bm_x86_smp_paralel, calistir_bm_x86_smp_saglamlik, calistir_bm_x86_smp_surec_boru, calistir_bm_x86_smp_surec_dosyalar, calistir_bm_x86_smp_surec_hesap, calistir_bm_x86_smp_surec_kabuk14, calistir_bm_x86_smp_tik, calistir_bm_x86_smp_tlb, calistir_bm_x86_surec, calistir_bm_x86_usb_hub, calistir_bm_x86_v1_kesinti, calistir_bm_x86_v1_tam, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kem_os_ayristirici, calistir_kem_os_pc_matris_gpt, calistir_kem_os_pc_matris_mbr, calistir_kurulum_qemu, calistir_telefon, calistir_x86_acilis_kaydi, calistir_x86_dsdt, calistir_x86_erken_gop, calistir_x86_kabuk_gecmisi, calistir_x86_kalici_ev, calistir_x86_kok_guvenligi, calistir_x86_pc_genis, calistir_x86_rtc_fat, calistir_x86_tani_imaji, calistir_x86_usb_cikar_tak, calistir_x86_usb_cok_uc, calistir_x86_usb_matris
+53	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_dayaniklilik, calistir_bm_x86_hda_acilis, calistir_bm_x86_kaynak_omru, calistir_ekran100, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_akicilik89, calistir_x86_ek89, calistir_x86_kabuk100, calistir_x86_masa100
+54	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_dayaniklilik, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+55	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_hda_acilis, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+56	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_dsdt
+57	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_erken_gop, calistir_x86_tani_imaji
+58	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_dayaniklilik, calistir_bm_x86_girdi15, calistir_bm_x86_kaynak_omru, calistir_ekran100, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_akicilik89, calistir_x86_ek89, calistir_x86_masa100
+59	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_ekran100, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+60	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_arm_es101, calistir_bm_arm_gorev_bellek, calistir_bm_x86_es101, calistir_bm_x86_gorev_bellek, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+61	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_kabuk_gecmisi
+62	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_acilis_suresi, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+63	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_bm_x86_klavye16, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+64	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_masa108, calistir_telefon
+65	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_pc_genis
+66	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_masa108, calistir_pxe107, calistir_telefon
+67	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_pi_kuyruk, calistir_rpi, calistir_telefon
+68	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_bm_x86_saglamlik, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+69	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_heap_uzat, calistir_bm_x86_kaynak_omru, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+70	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_blok_bolum, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_girdi89, calistir_arm_h5_bolum, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kabul89, calistir_arm_kabul_prova, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_mcs_ilerleme, calistir_arm_oturum104, calistir_arm_smp, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_surucu_ssh, calistir_arm_yigin, calistir_arm_yigin102, calistir_arm_zaman_orani, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_arm_es101, calistir_bm_arm_gorev_bellek, calistir_bm_x86_ag_iki, calistir_bm_x86_es101, calistir_bm_x86_gorev_bellek, calistir_bm_x86_kaynak_omru, calistir_bm_x86_smp_ap, calistir_bm_x86_smp_bellek, calistir_bm_x86_smp_ipi, calistir_bm_x86_smp_kesif, calistir_bm_x86_smp_kilit, calistir_bm_x86_smp_paralel, calistir_bm_x86_smp_saglamlik, calistir_bm_x86_smp_surec_hesap, calistir_bm_x86_smp_tik, calistir_bm_x86_smp_tlb, calistir_cekirdek_onbellek, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_qemu_cekirdek, calistir_telefon, calistir_x86_akicilik89, calistir_x86_pc_genis, calistir_x86_rtc_fat
+71	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_bm_x86_smp_paralel, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+72	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_bm_x86_smp_saglamlik, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+73	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_bm_x86_smp_surec_hesap, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon
+74	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_tani_imaji
+75	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_usb_matris
+76	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_usb_cikar_tak
+77	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_qtest, calistir_telefon
+78	calistir_ag104, calistir_ag105, calistir_arm_ag_yalitim, calistir_arm_bag_nesli, calistir_arm_bosta106, calistir_arm_fat32, calistir_arm_fat_kabuk, calistir_arm_fd, calistir_arm_fd_yalitim, calistir_arm_http111, calistir_arm_kabuk_tahliye, calistir_arm_kaynak_omru, calistir_arm_kesme111, calistir_arm_masa102, calistir_arm_masa103, calistir_arm_masa_eslik, calistir_arm_oturum104, calistir_arm_smp105, calistir_arm_smp_asiri, calistir_arm_smp_bellek, calistir_arm_smp_ipi, calistir_arm_smp_kilit, calistir_arm_smp_paralel, calistir_arm_smp_saglamlik, calistir_arm_smp_surec, calistir_arm_smp_tlb, calistir_arm_surec103, calistir_arm_surec108, calistir_arm_yigin, calistir_arm_yigin102, calistir_ayar104, calistir_bellek111, calistir_betik105, calistir_bm_x86_kaynak_omru, calistir_bm_x86_usb_hub, calistir_gecikme107, calistir_hizmet111, calistir_kabuk102, calistir_kapanis111, calistir_kem_os_arm_ag, calistir_kurulum_qemu, calistir_telefon, calistir_x86_usb_cikar_tak, calistir_x86_usb_matris
+
+kapı	kaynak	satır	sınır (sn)	örnek	en uzun (sn)	pay
+calistir_bm_x86_cok_surec_hesap	bekle.py	203	15	9	0.149	100.67
+calistir_bm_x86_cok_surec_hesap	bekle.py	204	15	27	0.142	105.63
+calistir_bm_x86_cok_surec_hesap	dalga12_kahin.py	277	45	50	11.159	4.03
+calistir_bm_x86_cok_surec_hesap	dalga12_kahin.py	349	15	100	4.952	3.03
+calistir_bm_x86_cok_surec_hesap	dalga12_kahin.py	402	5	47	0.179	27.93
+calistir_bm_x86_cok_surec_hesap	dalga12_kahin.py	420	15	1	0.101	148.51
+calistir_bm_x86_disk	bekle.py	203	15	50	0.175	85.71
+calistir_bm_x86_disk	bekle.py	204	15	139	0.156	96.15
+calistir_bm_x86_disk	buyuk_disk_kahin.py	65	150	25	3.625	41.38
+calistir_bm_x86_disk	dalga12_kahin.py	277	45	300	16.391	2.75
+calistir_bm_x86_disk	dalga12_kahin.py	349	15	93	0.442	33.94
+calistir_bm_x86_disk	dalga12_kahin.py	402	5	154	0.234	21.37
+calistir_bm_x86_disk	dalga12_kahin.py	420	15	4	0.078	192.31
+calistir_bm_x86_disk	guckes_kahin.py	86	15	5	5.948	2.52
+calistir_bm_x86_disk	guckes_kahin.py	119	10	105	0.206	48.54
+calistir_bm_x86_disk	guckes_kahin.py	133	15	100	7.629	1.97
+calistir_bm_x86_disk	tus.py	90	8	50	0.128	62.50
+calistir_bm_x86_disk	tus.py	120	8	46	0.114	70.18
+calistir_bm_x86_ekran_fare_bolum_ps2	bekle.py	172	10	10	8.099	1.23
+calistir_bm_x86_ekran_fare_bolum_ps2	bekle.py	173	10	40	8.101	1.23
+calistir_bm_x86_ekran_fare_bolum_ps2	bekle.py	203	15	10	0.142	105.63
+calistir_bm_x86_ekran_fare_bolum_ps2	bekle.py	204	15	40	0.113	132.74
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga12_kahin.py	277	45	75	11.515	3.91
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga12_kahin.py	349	15	60	0.733	20.46
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga12_kahin.py	402	5	67	0.179	27.93
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga12_kahin.py	420	15	2	0.062	241.94
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga33_pencere_kahin.py	122	7	94	1.061	6.60
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga33_pencere_kahin.py	135	4	16	0.091	43.96
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga33_pencere_kahin.py	189	7	5	1.016	6.89
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga33_pencere_kahin.py	216	10	5	0.105	95.24
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga42_masaustu_kahin.py	53	15	41	1.046	14.34
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga42_masaustu_kahin.py	111	4	20	0.126	31.75
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga42_masaustu_kahin.py	157	5	5	0.405	12.35
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga42_masaustu_kahin.py	281	15	5	0.433	34.64
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga42_masaustu_kahin.py	287	15	5	0.237	63.29
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga42_masaustu_kahin.py	398	15	20	1.314	11.42
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga42_masaustu_kahin.py	531	5	5	0.461	10.85
+calistir_bm_x86_ekran_fare_bolum_ps2	dalga42_masaustu_kahin.py	583	15	16	1.173	12.79
+calistir_bm_x86_ekran_fare_bolum_ps2	surec_kahin.py	177	15	100	0.231	64.94
+calistir_bm_x86_ekran_fare_bolum_ps2	surec_kahin.py	220	15	11	0.080	187.50
+calistir_bm_x86_ekran_fare_bolum_ps2	tus.py	120	8	57	0.181	44.20
+calistir_bm_x86_klavye16	bekle.py	203	15	3	0.073	205.48
+calistir_bm_x86_klavye16	bekle.py	204	15	9	0.184	81.52
+calistir_bm_x86_klavye16	dalga12_kahin.py	277	45	15	9.415	4.78
+calistir_bm_x86_klavye16	klavye16_kahin.py	16	15	183	4.811	3.12
+calistir_bm_x86_klavye16	klavye16_kahin.py	219	15	10	0.137	109.49
+calistir_bm_x86_klavye16	klavye16_kahin.py	246	30	5	11.330	2.65
+calistir_bm_x86_klavye16	klavye16_kahin.py	262	15	160	0.257	58.37
+calistir_bm_x86_klavye16	klavye16_kahin.py	293	60	5	9.198	6.52
+calistir_bm_x86_klavye16	klavye16_kahin.py	311	20	2	0.061	327.87
+calistir_bm_x86_klavye16	tus.py	90	8	80	0.149	53.69
+calistir_bm_x86_klavye16	tus.py	120	8	187	0.214	37.38
+calistir_bm_x86_ps2_irq	bekle.py	172	10	11	8.032	1.25
+calistir_bm_x86_ps2_irq	bekle.py	173	10	44	8.035	1.24
+calistir_bm_x86_ps2_irq	bekle.py	203	60	9	0.127	472.44
+calistir_bm_x86_ps2_irq	bekle.py	204	60	38	0.124	483.87
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.81	1	9.131	6.55
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.82	1	7.873	7.60
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.83	3	13.876	4.31
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.84	2	8.871	6.75
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.85	3	7.213	8.30
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.86	3	6.064	9.87
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.87	3	6.220	9.63
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.88	6	6.389	9.37
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.89	7	9.893	6.05
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.9	11	10.474	5.72
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.91	7	8.374	7.15
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.92	12	17.836	3.36
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.93	4	7.132	8.40
+calistir_bm_x86_ps2_irq	bm_uefi.py	66	59.94	7	14.236	4.21
+calistir_bm_x86_ps2_irq	ps2_irq_kahin.py	34	5	577	0.276	18.12
+calistir_bm_x86_ps2_irq	ps2_irq_kahin.py	45	5	649	0.228	21.93
+calistir_bm_x86_ps2_irq	uefi_kabuk_kahin.py	48	5	86	0.336	14.88
+calistir_bm_x86_smp_surec_hesap	bekle.py	203	15	2	0.100	150.00
+calistir_bm_x86_smp_surec_hesap	bekle.py	204	15	17	0.134	111.94
+calistir_bm_x86_smp_surec_hesap	dalga12_kahin.py	277	45	30	14.804	3.04
+calistir_bm_x86_smp_surec_hesap	dalga12_kahin.py	349	15	75	4.882	3.07
+calistir_bm_x86_smp_surec_hesap	dalga12_kahin.py	402	5	30	0.219	22.83
+calistir_bm_x86_smp_surec_hesap	dalga12_kahin.py	420	15	5	0.074	202.70
+calistir_bm_x86_smp_surec_hesap	dalga32_oncelik_kahin.py	37	15	10	0.241	62.24
+calistir_bm_x86_smp_surec_hesap	dalga32_oncelik_kahin.py	51	15	10	2.083	7.20
+calistir_bm_x86_smp_surec_hesap	dalga32_sinyal_kahin.py	27	15	25	0.227	66.08
+calistir_bm_x86_smp_surec_hesap	dalga32_zaman_kahin.py	46	10	5	0.091	109.89
+calistir_bm_x86_smp_surec_hesap	is_kahin.py	34	15	10	0.213	70.42
+calistir_bm_x86_smp_surec_hesap	is_kahin.py	40	7	1	0.067	104.48
+calistir_bm_x86_smp_surec_hesap	smp_surec_kahin.py	77	10	3	0.056	178.57
+calistir_bm_x86_smp_surec_hesap	smp_surec_kahin.py	87	10	10	0.683	14.64
+calistir_bm_x86_smp_surec_hesap	smp_surec_kahin.py	173	30	10	1.459	20.56
+calistir_bm_x86_smp_surec_hesap	smp_surec_kahin.py	192	30	2	0.086	348.84
+calistir_bm_x86_smp_surec_hesap	smp_surec_kahin.py	201	30	10	5.290	5.67
+calistir_bm_x86_smp_surec_hesap	surec_kahin.py	282	15	5	0.722	20.78
+calistir_bm_x86_smp_surec_hesap	surec_kahin.py	310	15	5	15.152	0.99
+calistir_bm_x86_smp_surec_hesap	tus.py	120	8	295	0.151	52.98
+calistir_x86_erken_gop	bekle.py	203	15	7	0.124	120.97
+calistir_x86_erken_gop	bekle.py	204	15	19	0.112	133.93
+calistir_x86_erken_gop	dalga12_kahin.py	277	45	20	9.769	4.61
+calistir_x86_erken_gop	dalga12_kahin.py	402	5	20	0.168	29.76
+calistir_x86_erken_gop	erken_gop.py	31	20	20	12.645	1.58
+calistir_x86_erken_gop	erken_gop.py	49	20	5	7.330	2.73
+calistir_x86_erken_gop	gop_konsol_kahin.py	32	8	11	0.175	45.71
+calistir_x86_erken_gop	tus.py	90	8	10	0.229	34.93
+calistir_x86_erken_gop	tus.py	120	8	75	0.169	47.34
